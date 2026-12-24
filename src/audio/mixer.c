@@ -202,6 +202,10 @@ static void effect(Mixer *m, const Game *g) {
             fx(m, S_STEEL, kind == BIG_COPPER ? 46 : kind == SKILLET ? 58 + v : 70 + v, amp * .7f);
         } else if (kind >= SNOWLING && kind <= BAD_WINTER_FOE) {
             fx(m, S_CHUFF, kind == BAD_WINTER_FOE ? 48 : kind == SNOWLING ? 72 + v : 80 + v, amp * .7f);
+        } else if (kind == GRUMBLE) {
+            fx(m, S_TURF, 45 + v, amp);
+        } else if (kind >= SNAFFLER && kind <= MA_SNAFFLE) {
+            fx(m, S_CHUFF, kind == MA_SNAFFLE ? 50 : 74 + v, amp * .8f);
         } else if (kind >= TIN_GUARD && kind <= EMPTY_ARMOR) {
             fx(m, S_BELL, kind == EMPTY_ARMOR ? 45 : kind == TIN_GUARD ? 64 + v : 88 + v, amp * .7f);
         } else if (kind >= BOTTLER && kind <= LOOKING) {
@@ -358,6 +362,24 @@ static void effect(Mixer *m, const Game *g) {
         fx(m, S_GOOSE, note + 7, .035f);
         break;
     }
+    case RIBBIT:
+        fx(m, S_REED, 43 + v, .12f);
+        fx(m, S_PLOP, 52 + v, .1f);
+        break;
+    case SEAL_BARK:
+        fx(m, S_GOOSE, 41 + v, .13f);
+        fx(m, S_CHUFF, 50, .08f);
+        break;
+    case SQUEAK:
+        fx(m, S_OTTERS, 74 + v, .1f);
+        break;
+    case SNUFFLE:
+        fx(m, S_CHUFF, 44 + v, .13f);
+        fx(m, S_TURF, 47, .1f);
+        break;
+    case SOFT_COO:
+        fx(m, S_WADER, 46 + v, .13f);
+        break;
     case HUSH_PLOP:
         fx(m, S_PLOP, 60, .2f);
         break;

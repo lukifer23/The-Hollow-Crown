@@ -68,6 +68,8 @@ static void floodLayout(int area, int startZ, int chair) {
     // One favor at a time. The pies are eaten long before the goose turns up.
     enum { ALL_FAVORS = 7 | 63 * DID_FAVOR, SETTLED = ALL_FAVORS | PARTNER | ALL_READY | MOVED_IN };
     g.p.club = IN_CLUB | 60u << (CLUB_MARKS + 14); // Every trail, rock and bed
+    g.p.frames = READ_FRAMES;
+    g.p.gully = READ_GULLY | ENTERED_GULLY | (area == GULLY && chair ? SAW_MA | BEAT_MA : 0); // Before, and after
     g.p.company = area == HOME || chair == -2 ? SETTLED : chair == -1 ? 7 | 2 * DID_FAVOR | DID_FAVOR << 2 : 7;
     if (chair == -2)
         g.p.clock = 4 * 60 * MINUTE_TICKS; // Ten o'clock, in the garden
@@ -77,7 +79,7 @@ static void floodLayout(int area, int startZ, int chair) {
         g.p.march |= ENTERED_MARCH | ROW_SET;
     bool reached[SITES] = {0};
     for (int i = JUNIPER; i < SITES; i++) // Not today, but another layout has it
-        reached[i] = !companyOpen(&g.p, i) || !clubOpen(&g.p, i);
+        reached[i] = !companyOpen(&g.p, i) || !clubOpen(&g.p, i) || !gullyOpen(&g.p, i);
     static const int dir[] = {-1, 1, -WIDTH, WIDTH};
     while (head < tail) {
         int q = queue[head++];
@@ -149,7 +151,7 @@ static void floodLayout(int area, int startZ, int chair) {
         }
     }
     for (int i = JUNIPER; i < SITES; i++)
-        newOnes[i] |= companyOpen(&g.p, i) && clubOpen(&g.p, i) && sites[i].area == area;
+        newOnes[i] |= companyOpen(&g.p, i) && clubOpen(&g.p, i) && gullyOpen(&g.p, i) && sites[i].area == area;
     for (int i = 0; i < SITES; i++) {
         int home = i >= HOBB && i <= TOLL_RULE ? liveSite(&g, i).area : sites[i].area;
         if (home == area && !reached[i]) {
@@ -242,6 +244,8 @@ void reachChecks(void) {
     flood(ROUND_ROOM, -7);
     flood(SUN_STORE, -9);
     flood(BAD_WINTER, -15);
+    flood(GULLY, -15);
+    floodLayout(GULLY, -15, 1);
     flood(VAULT, -10);
     flood(TRAINING, -5);
     flood(HOME, -2);

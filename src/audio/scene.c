@@ -195,6 +195,11 @@ Soundscape listenTo(const Game *g) {
         s.fire = .5f * nearSound(p, -9.4f, -17.8f, 8);
         s.owls = .3f * clamp((p->z + 16) / 24, 0, 1);
         s.water = .14f * nearSound(p, 11.6f, -18, 9);
+    } else if (a == GULLY) {
+        // A tune for tiptoeing to. Once everybody's friends it's only a tune.
+        s.theme = gullySettled(p) ? M_INN : M_BRIAR;
+        s.wind = .3f + .12f * clamp((p->z + 12) / 24, 0, 1);
+        s.fire = .5f * nearSound(p, -12.4f, 18.4f, 9);
     } else if (a == THORNWILD) {
         s.theme = M_THORNWILD;
         s.wind = .2f + .14f * clamp((p->z + 19) / 30, 0, 1);
@@ -402,7 +407,7 @@ Soundscape listenTo(const Game *g) {
             s.horn = .81f;
     }
     if (g->fight.conflict && a != MERIDIAN)
-        s.theme = a == VAULT || a == THORN_COURT || (a == INN_CELLAR && p->z > 3) || ((a == OLD_WORKINGS || a == UNLIT_ROOMS || a == LOOKING_ROOMS || a == ARMORY || a == BAD_WINTER) && p->z > 6) || ((a == CRYPT || a == BRIAR) && p->z > 6) ? M_BOSS : M_CHASE;
+        s.theme = a == VAULT || a == THORN_COURT || (a == INN_CELLAR && p->z > 3) || ((a == OLD_WORKINGS || a == UNLIT_ROOMS || a == LOOKING_ROOMS || a == ARMORY || a == BAD_WINTER) && p->z > 6) || ((a == CRYPT || a == BRIAR) && p->z > 6) || (a == GULLY && p->z > 10) ? M_BOSS : M_CHASE;
     if (g->page == FINALE)
         s.theme = M_DAWN;
     if (g->page == PLAYBILL || g->parade.active)

@@ -45,6 +45,12 @@ void beginCutaway(const Game *g) {
         z = b->at.z;
         h = 1;
         close = false;
+    } else if (g->page == PLAY && g->neighbors.glass) {
+        const Haunt *h_ = haunts + g->neighbors.looking - 1;
+        x = h_->at.x;
+        z = h_->at.z;
+        h = .5f;
+        close = false;
     } else if (g->page == PLAY && g->wild.road) {
         Roost h_ = roadPerch(g, g->wild.road - 1);
         x = h_.at.x;

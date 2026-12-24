@@ -166,6 +166,7 @@ const Task *roadTo(int from, int to) {
     static const Task store = {0, STORE_STAIRS, "Down to the sunlight store"};
     static const Task storeUp = {0, STORE_UP, "Up to the round room"};
     static const Task winter = {0, WINTER_DOOR, "The red sign in the hall"};
+    static const Task gullyIn = {0, GULLY_GATE, "The red sign up on the White Spine"}, gullyOut = {0, GULLY_OUT, "Out to the White Spine"};
     static const Task winterOut = {0, WINTER_OUT, "Out to the warm"};
     static const Task ladder = {0, ATTIC_DOWN, "Down the ladder"}, garden = {0, SUN_OUT, "Out to the garden"};
     static const Task glass = {0, SUN_DOOR, "The sunroom"}, cottage = {0, COTTAGE, "Your cottage"}, rungs = {0, ATTIC_LADDER, "Up to the loft"};
@@ -199,6 +200,13 @@ const Task *roadTo(int from, int to) {
         return homesWay(from, to);
     if (houseOf(to) >= 0)
         to = FIELD;
+    if (from == GULLY && to != GULLY)
+        return &gullyOut;
+    if (to == GULLY && from != GULLY) {
+        if (from == SPINE)
+            return &gullyIn;
+        to = SPINE;
+    }
     if (from == BAD_WINTER && to != BAD_WINTER)
         return &winterOut;
     if (from == SUN_STORE && to != SUN_STORE)

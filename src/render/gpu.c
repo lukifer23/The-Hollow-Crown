@@ -582,6 +582,10 @@ void cameraUniforms(GLuint id, int a) {
         hazeOver(id, .21f * f, .24f * f, .36f * f, 58);
         return;
     }
+    if (a == GULLY) {
+        hazeOver(id, .6f * f, .69f * f, .82f * f, 62);
+        return;
+    }
     if (a == THORN_COURT) {
         hazeOver(id, .27f, .17f, .27f, 62);
         return;

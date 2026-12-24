@@ -181,6 +181,14 @@ bool verifyRun(const Game *g, const char *name) {
     if (!strcmp(name, "saltdoors")) // Four doors by the sea, and one dry cat
         return s.area == FIELD && s.calls == p->calls && callsSeen(&s) == SALT_CALLS && (s.calls & KNOT_DONE) && (s.calls & CRABS_DONE) &&
                (s.calls & TIDE_DONE) && s.gold == p->gold && valid(p);
+    if (!strcmp(name, "neighbors")) // Two rows of four frames
+        return s.frames == p->frames && s.gold == p->gold && sideDone(&s, SIDE_FRAMES) && valid(p);
+    if (!strcmp(name, "onehotsupper")) // One trout, and nobody was so much as poked
+        return s.area == SPINE && s.gully == p->gully && (s.gully & HAD_SUPPER) && !(s.gully & BEAT_MA) && gullyDone(&s) && !s.weapon &&
+               !s.supper && s.gold == p->gold && valid(p);
+    if (!strcmp(name, "snaffles")) // One boss, one box of socks, one apology
+        return s.area == SPINE && s.gully == p->gully && (s.gully & BEAT_MA) && (s.gully & GULLY_HOARD) && gullyDone(&s) &&
+               s.gold == p->gold && s.xp == p->xp && valid(p);
     if (!strcmp(name, "treedoors")) // Three doors in a tree. Supper's off
         return s.area == BELLBOUGH && s.calls == p->calls && callsSeen(&s) == CALLS - SALT_CALLS && (s.calls & ECHOES_DONE) && (s.calls & TUNE_DONE) &&
                s.gold == p->gold && valid(p);

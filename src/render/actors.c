@@ -206,7 +206,7 @@ void scene(Game *g) {
               ? 1
               : clamp(.62 + .68 * sinf(p.clock * 2 * PI / 51840 + .54), 0, 1);
     if (a==FIELD && g->page>CREATE) day=weatherAt(&p).sun;
-    if (a == BRIAR || a == THORNWILD) // Brock's lamps keep it a clear dusk. Every warning has to be easy to see.
+    if (a == BRIAR || a == THORNWILD || a == GULLY) // Brock's lamps keep it a clear dusk. Every warning has to be easy to see.
         day = fmaxf(day, .5f);
     if (a == GLASS_COAST) // The sea holds on to the light. The sun gets into the observatory at any hour.
         day = fmaxf(day, .74f);
@@ -284,7 +284,7 @@ void scene(Game *g) {
         portrait = true;
     }
     bool sketch = g->page == PLAY &&
-                  ((g->wild.progress && g->wild.subject >= 0) || g->wild.glass || g->wild.road || g->stag.glass);
+                  ((g->wild.progress && g->wild.subject >= 0) || g->wild.glass || g->wild.road || g->neighbors.glass || g->stag.glass);
     if (g->page == PAPER_FLEET) {
         portrait = true;
         boatCamera(g);
@@ -672,6 +672,11 @@ void scene(Game *g) {
         trainingMotion(g);
     if ((!portrait || sketch) && g->page >= PLAY)
         roadLife(g);
+    if ((!portrait || sketch) && g->page >= PLAY) {
+        neighborScene(g);
+        gullyGate(g);
+        ivisFrames(g);
+    }
     foes(g);
     if (g->page == PLAY && g->attack && g->fight.action.form == STARWEAVE) {
         if (g->opt.firstPerson)
@@ -756,6 +761,8 @@ void scene(Game *g) {
         storeScene(g);
     else if (a == BAD_WINTER)
         badWinterScene(g);
+    else if (a == GULLY)
+        gullyScene(g);
     else if (houseOf(a) >= 0)
         homeScene(g);
     else if (callOf(a) >= 0)

@@ -168,7 +168,10 @@ enum {
     QUEST_COUNT
 };
 #include "storypages.h"
-enum { LIST_SIDES = 19 }; // Notices after the stories, numbered from QUEST_COUNT
+typedef struct {
+    uint64_t chapters, sides; // One bit each, and room for 64 of either
+} BoardNews;
+enum { LIST_SIDES = 21 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_ASIDE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -231,7 +234,12 @@ enum {
     HUSH_PLOP,
     HORN_LOW, // Perrin's
     HORN_MIDDLE,
-    HORN_NOTE
+    HORN_NOTE,
+    RIBBIT, // Eight neighbors, four voices
+    SEAL_BARK,
+    SQUEAK,
+    SNUFFLE,
+    SOFT_COO
 };
 // These IDs are part of the persistent world format.
 enum {
@@ -317,6 +325,7 @@ enum {
     PAINT_ROOM = 79,
     TOY_ROOM = 80,
     COCOA_ROOM = 81,
+    GULLY = 82,
     AREAS
 };
 typedef struct {
@@ -846,7 +855,7 @@ enum {
     SPOOR_LAST = SPOOR + 4,
     HOMELY, // Six. One more thing to do in each house.
     WAYBELL = HOMELY + 6, // One for each place on the world map, in the same order. See waybell.h.
-    WAYBELL_LAST = WAYBELL + 26,
+    WAYBELL_LAST = WAYBELL + 27,
     CALL_DOOR, // Seven of each, in the order of callers.h
     CALL_OUT = CALL_DOOR + 7,
     CALL_AGAIN = CALL_OUT + 7,
@@ -882,7 +891,16 @@ enum {
     RATCHET,
     WIND_UP, // Snail, duck, mouse
     FUDGE = WIND_UP + 3,
-    LAST_SITE = FUDGE,
+    IVI_FRAMES, // See wilds.h
+    GULLY_GATE, // Snaffle Gully, off the White Spine. See gully.h
+    GULLY_OUT,
+    GULLY_LAMP,
+    POCKET,
+    HEAP,
+    MA_STAND,
+    GULLY_CHEST,
+    PEG, // Three washing lines
+    LAST_SITE = PEG + 2,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -998,12 +1016,14 @@ int nearbyDistrict(const Save *p, float radius);
 #include "homes.h"
 #include "callers.h"
 #include "visits.h"
+#include "wilds.h"
 #include "hillside.h"
 #include "housemate.h"
 #include "trades.h"
 #include "finery.h"
 #include "farmap.h"
 #include "table.h"
+#include "gully.h"
 #include "sluice.h"
 #include "winter.h"
 #include "flight.h"
@@ -1236,6 +1256,7 @@ typedef struct {
     } deskBook;
     Lodge lodge;
     Household household;
+    Neighbors neighbors;
     Call call;
     Drawing drawing;
     Company company;
@@ -1258,11 +1279,12 @@ typedef struct {
     bool dawnSure;             // Asked once. It asks twice.
     int dawnTurn, bellSwing;   // The light, and then the bell
     unsigned stovesLit;
+    short sheets[PEGS]; // Ticks until each washing line is up again
     bool sitting; // Only ever somebody else's
     Cable line;
     HillCart cart;
     StoryPages finishedStories;
-    uint64_t posted; // What was on the board last time anybody looked
+    BoardNews posted; // What was on the board last time anybody looked
     bool freshNotice;
     struct {
         int at, from, row;
@@ -1471,6 +1493,21 @@ const char *homeWords(const Save *p, int site); // What a friend says once the b
 const char *tableVisit(Game *g, int site);
 void dawnInput(Game *g, unsigned h);
 void finaleInput(Game *g, unsigned h);
+bool gullySolid(float x, float z, float r, float height);
+bool gullySettled(const Save *p); // One way or the other
+int gaveBack(const Save *p);
+bool gullyDone(const Save *p);
+bool validGully(const Save *p);
+const Task *gullyTask(const Save *p);
+bool gullyOpen(const Save *p, int site);
+bool gullyFoe(int n);
+void wakeGully(Game *g);
+bool showingOff(const Game *g, int n);
+int gullyBlow(Game *g, int n, int amount);
+void gullyWon(Game *g, int n);
+void washdayMood(Game *g, int n, float d);
+void gullyTick(Game *g);
+const char *gullyVisit(Game *g, int site);
 bool winterFoe(int n);
 void wakeWinter(Game *g);
 int stovesBurning(const Game *g);
@@ -1538,6 +1575,23 @@ void feedCaller(Game *g);
 int nextVisit(const Save *p);
 bool visitsAllDone(const Save *p);
 bool validVisits(const Save *p);
+Beast beastAt(const Game *g, int spot, int i);
+bool upAndAbout(const Save *p, int kind);
+bool wildNoted(const Save *p, int kind);
+int wildCount(const Save *p);
+bool wildFriend(const Save *p); // Nobody wild runs away from one
+bool validWilds(const Save *p);
+Point wildLead(const Game *g, int kind);
+int wildArea(int kind);
+int wildPin(const Game *g);
+const Task *wildTask(const Game *g);
+int nextNeighbor(const Save *p);
+int framesNext(const Save *p);
+bool studyNeighbors(Game *g, Cmd c);
+bool framesOpen(const Save *p);
+const char *framesVisit(Game *g);
+const char *wildHint(int kind);
+bool beenTo(const Save *p, int stop);
 const char *visitsVisit(Game *g, int site);
 void visitTick(Game *g);
 int toastStage(int clock);
@@ -1795,7 +1849,7 @@ bool sideOpen(const Save *p, int k);
 bool sideDone(const Save *p, int k);
 int sideArea(const Save *p, int k);
 int sidesOpen(const Save *p);
-uint64_t boardNews(const Save *p);
+BoardNews boardNews(const Save *p);
 const char *jobProblem(const Game *g, int slot);
 bool acceptJob(Game *g, int slot);
 void followJob(Game *g, int slot);

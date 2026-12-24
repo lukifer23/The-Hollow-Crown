@@ -439,6 +439,12 @@ static const Fixture fixtures[] = {{BELLBOUGH, -1, -17, -12, 2.926f, 1.08f, 2.29
                                    {POST_LOFT, -1, -6.8f, -.5f, 3.85f, 1.23f, 5.6f},
                                    {POST_LOFT, -1, 6.8f, -.5f, 3.85f, 1.23f, 5.6f},
                                    {POST_LOFT, -1, 6.8f, 7.5f, 3.85f, 1.23f, 5.6f},
+                                   {GULLY, GULLY_LAMP, 5.8f, -17, .4f, .4f, 2},
+                                   {GULLY, POCKET, -5.6f, -16.2f, .5f, .5f, 1.3f},
+                                   {GULLY, GULLY_CHEST, 17.4f, -1.4f, .5f, .8f, .8f},
+                                   {GULLY, MA_STAND, 6.4f, 20.4f, .9f, .9f, 1.6f},
+                                   {GULLY, HEAP, 0, 22.4f, 1.9f, 1, 1.5f},
+                                   {FIELD, IVI_FRAMES, -2.75f, 16.9f, 1.02f, .16f, 2},
                                    {BLACKROOT, NIGHT_WELL, 29, 39, .87f, 0, 1.4f},
                                    {BLACKROOT, FOX_PERCH, -29, 44, .43f, 0, 1.8f},
                                    {BLACKROOT, WICK, -24, 15, .497f, 0, 1.63f},
@@ -555,6 +561,8 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
         if (area >= KINGS_REST && area <= ARMORY && citySolid(area, x, z, r, height))
             return true;
         if (area >= ROUND_ROOM && area <= BAD_WINTER && tableSolid(area, x, z, r, height))
+            return true;
+        if (area == GULLY && gullySolid(x, z, r, height))
             return true;
         if (area == THORNWILD && wildSolid(x, z, r, height))
             return true;

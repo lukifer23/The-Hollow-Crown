@@ -3030,6 +3030,62 @@ This release hasn't run on a Tekko yet, so there are no frame rates for the new 
 
 The package is 27,694,449 bytes, SHA-256 `6bcb3ccd693c03e121d7249dff28a9958fdaf2b19d88a4ec2945a9ce0067146b`. The ARM executable is `bffcbb852cdb7fc1543dbf2091016a3c47b263710c1a80d997dec1328e649fac`.
 
+## 0.994 · Wild Things
+
+The owner asked for more kinds of wildlife, more of it, and more hostile creatures where they belong. Nothing was removed.
+
+![Eight wild neighbors](shots/wild/neighbors.jpg)
+![Snaffle Gully](shots/wild/gully.jpg)
+![Afterwards](shots/wild/supper.jpg)
+
+* **Eight new animals** in 33 places, each with one thing it does, a page in the book and a frame at Ivi's.
+* **Thirty more of the older ones**, some in regions that had none.
+* **Snaffle Gully.** Four new opponents, one of them a boss, behind a signed gate off the road. One hot supper settles it with nobody hurt.
+* **A bigger notice board.** Chapters and side notices have a 64-bit word each. It was full.
+* **A 28th waybell**, a stop on the world map, a floor plan, two side adventures and twelve pages in the book.
+
+There are ten new records. Format 29 stays, and profiles from earlier versions load.
+
+### Found while testing
+
+* Inside the gully the story's needle pointed at somebody in Brindlewick, with no way shown. It points at whatever's next in the gully now, or the way out.
+* Ma threw her socks from wherever she stood, so she hardly ever walked under the washing. The one trick in the fight seldom worked. She comes after you now.
+* Pocket stood behind a rock nobody could walk through.
+* Ivi's frames blocked the path past the house. They have their own stand now.
+* The Snaffles' tents had two colors on one surface and would have flashed. `flicker` caught it.
+* An older check looked for every owl, goose and ibex in Hearthvale. It follows each one to its own region now, and is stricter for it.
+
+### Checks
+
+* All 182 routes and check groups passed on the plain build, under ASan and UBSan and on ARMv7 under QEMU, with all 97 packaged replays. Migration, sound, assets, conversations, poses and storage failures passed too.
+* **Three new routes.** One meets all eight neighbors. One goes into the gully with no sword and one trout. One fights its way to Ma, drops a sheet on her and sends everything home.
+* **Nothing crosses the gold line** in 30 seconds of trying, at three places in all three modes, and nothing can be hit from behind it.
+* Each sheet catches whoever's under it and nobody else. The twins come once. Losing costs nothing. A full bag loses nothing. Nothing pays twice.
+* Every page, notice, map and bell in the game was checked again by the permanent discovery test.
+* Of the 92 earlier recorded routes, 86 have exactly the same input as in 0.993. The other six walk past Ivi's house and step round the new frames.
+* All picture checks passed. All 46 visibility routes matched full geometry, and `flicker` found nothing flashing in 102 places.
+
+No child has tried this release yet.
+
+The package is 29,283,647 bytes, SHA-256 `a2d671d2a2625a3289d41cd4d0aca1c77af15c461308ae6e224d2443b1f7356e`. The ARM executable is `c3a95c4eac78f5abf166aa779e860cf7036adfcfe546750853b4a37bb11a1004`.
+
+### Physical 0.994
+
+On the original Tekko, from staging, with temporary profiles. 480×360 world, 640×480 interface. Times are in milliseconds, for frames in play. The first row is a whole recorded journey, from a new traveler to an empty heap. The rest are turning round on the spot.
+
+| Place | Frames | Median | p95 | p99 | Worst | FPS | Over 50 ms | Peak memory |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [The whole supper route](../benchmarks/tekko/0.994-supperwalk-480.csv.gz) | 2,449 | 18.15 | 36.32 | 37.07 | 42.06 | 47.62 | 0 | 48,812 KiB |
+| [Snaffle Gully, among the Snafflers](../benchmarks/tekko/0.994-fight-480.csv.gz) | 797 | 18.14 | 18.37 | 19.07 | 29.34 | 55.09 | 0 | 47,916 KiB |
+| [Snaffle Gully, after supper](../benchmarks/tekko/0.994-supper-480.csv.gz) | 797 | 18.14 | 18.31 | 19.00 | 19.23 | 55.14 | 0 | 47,852 KiB |
+| [The White Spine, by the ibex](../benchmarks/tekko/0.994-spine-480.csv.gz) | 797 | 18.14 | 18.52 | 25.00 | 36.32 | 54.62 | 0 | 47,680 KiB |
+| [Greywater, by the frogs](../benchmarks/tekko/0.994-frogs-480.csv.gz) | 797 | 18.14 | 36.19 | 36.37 | 37.27 | 51.21 | 0 | 47,920 KiB |
+| [King's Rest, by the pigeons](../benchmarks/tekko/0.994-crowns-480.csv.gz) | 797 | 18.14 | 18.34 | 19.11 | 24.53 | 55.11 | 0 | 47,724 KiB |
+
+The journey averages 41 FPS in Hearthvale and Windmere, and 55 in the gully and on the Spine. Its longest save took 2.0 ms. The fight with Ma and most of the new animals haven't been played through on the handheld.
+
+0.994 was then installed. The unit was idle and its saves were backed up first. All 101 packaged files matched, every save was identical afterwards, and 0.993 is kept under `.pre-0994`.
+
 ## 0.993 · Nobody Ever Knocks
 
 The second half of the doors the owner asked for: three each in Emberfall, Hushwater and King's Rest, with people, purpose and no plain rooms. Nothing was removed.

@@ -10,7 +10,9 @@ static const Save everywhere = {.cottage = 127, .company = 7 | 63 * DID_FAVOR, .
                                 .knock = ENTERED_BOUGH | MET_JOSS, .frost = FROST_KNOWN, .crypt = CRYPT_BITS, .briar = BRIAR_BITS, .wild = WILD_BITS, .court = COURT_BITS,
                                 .inn = INN_OPENED | (CELLAR_HOARD * 2 - READ_CELLAR) | (HIRED_FIG * 2 - 1),
                                 .hold = HOLD_BITS, .march = MARCH_BITS, .marchSites = MARCH_SIGHTS, .choir = (CHOIR_BITS & ~BELL_CHOSEN) | BELL_HOME, .ember = EMBER_BITS & ~SEAM_TODAY, .deep = DEEP_BITS,
-                                .coast = COAST_BITS, .city = CITY_BITS, .table = TABLE_BITS & ~RETURNED_HOURS, .bells = 1, .calls = 4095, .visits = TOAST_SHARE - 1, .sunrises = 1};
+                                .coast = COAST_BITS, .city = CITY_BITS, .table = TABLE_BITS & ~RETURNED_HOURS, .bells = 1, .calls = 4095, .visits = TOAST_SHARE - 1, .sunrises = 1, .frames = FRAMES_BITS, .snow = MET_YARA, .gully = (GULLY_BITS & ~(HAD_SUPPER | 7 * GAVE_BACK)) | BORROWED * GAVE_BACK,
+                                .wildLife = {WILLOWS_DISTRICT | ACTION_NOTED, GREYWATER | ACTION_NOTED, WHITE_SPINE | ACTION_NOTED, ROOT_EDGE | ACTION_NOTED,
+                                             BOUGH_PATHS | ACTION_NOTED, EMBER_TOWN | ACTION_NOTED, SHINING_SHORE | ACTION_NOTED, CAPITAL_STREETS | ACTION_NOTED}};
 
 // Beside the door, wherever there's floor to stand on, and then through it.
 static bool throughDoor(int site) {
@@ -242,6 +244,12 @@ void boardChecks(void) {
                 break;
             case SIDE_VISITS:
                 p.visits = 1;
+                break;
+            case SIDE_FRAMES:
+                p.frames = 0;
+                break;
+            case SIDE_GULLY:
+                p.gully = 0;
                 break;
             case SIDE_BELLS:
                 p.bells = 0;

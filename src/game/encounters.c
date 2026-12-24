@@ -108,6 +108,18 @@ const Encounter encounters[] = {
     [WINTER_FOES + 5] = {"Flurry", FLURRY, BAD_WINTER, -11, -2.6f, 30, 0, 0, 0, 0},
     [WINTER_FOES + 6] = {"Flurry", FLURRY, BAD_WINTER, 11, -2.6f, 30, 0, 0, 0, 0},
     [WINTER_FOE] = {"The Bad Winter", BAD_WINTER_FOE, BAD_WINTER, 0, 11.6f, 280, 0, 0, 0, 0},
+    [GULLY_FOES] = {"Snaffler", SNAFFLER, GULLY, -2.6f, -2.4f, 38, 0, 0, 0, 0},
+    [GULLY_FOES + 1] = {"Snaffler", SNAFFLER, GULLY, 2.6f, .6f, 38, 0, 0, 0, 0},
+    [GULLY_FOES + 2] = {"Snaffler", SNAFFLER, GULLY, -2.4f, 6.8f, 38, 0, 0, 0, 0},
+    [GULLY_FOES + 3] = {"Snaffler", SNAFFLER, GULLY, 12, -4.6f, 38, 0, 0, 0, 0},
+    [GULLY_FOES + 4] = {"Slinger", SLINGER, GULLY, -11.4f, -4.4f, 32, 0, 0, 0, 0},
+    [GULLY_FOES + 5] = {"Slinger", SLINGER, GULLY, 9.6f, 8, 32, 0, 0, 0, 0},
+    [GULLY_FOES + 6] = {"Grumblestone", GRUMBLE, GULLY, 13, 3.6f, 60, 0, 0, 0, 0},
+    [GULLY_FOES + 7] = {"Grumblestone", GRUMBLE, GULLY, -13, 2.6f, 60, 0, 0, 0, 0},
+    [GULLY_FOES + 8] = {"Grumblestone", GRUMBLE, GULLY, -15.6f, 6.8f, 60, 0, 0, 0, 0},
+    [MA_FOE] = {"Ma Snaffle", MA_SNAFFLE, GULLY, 0, 19, 240, 0, 0, 0, 0},
+    [MA_GANG] = {"Snaffler", SNAFFLER, GULLY, -9, 20.4f, 38, 0, 0, 0, 0},
+    [MA_GANG + 1] = {"Snaffler", SNAFFLER, GULLY, 10.4f, 20.4f, 38, 0, 0, 0, 0},
 };
 const Species species[] = {
     // pace, hearing, home radius, body, reach, anticipation, rest, strength
@@ -147,6 +159,10 @@ const Species species[] = {
     [SNOWLING] = {2.3f, 8.4f, 12, .4f, 2.4f, 52, 74, 10, 0},
     [FLURRY] = {2.5f, 8.6f, 12, .4f, 8.2f, 56, 86, 9, 0},
     [BAD_WINTER_FOE] = {1.7f, 13, 16, 1, 4.1f, 66, 80, 15, MASSIVE},
+    [SNAFFLER] = {2.9f, 8.2f, 12, .38f, 2.3f, 44, 84, 9, 0}, // A long rest, for showing off in
+    [SLINGER] = {2, 9.4f, 12, .38f, 8.6f, 56, 92, 8, 0},
+    [GRUMBLE] = {1.9f, 7.6f, 10, .56f, 7, 50, 76, 13, CHARGER},
+    [MA_SNAFFLE] = {1.9f, 12.4f, 16, .84f, 3.8f, 64, 80, 13, MASSIVE},
     [OLD_CORD] = {.1f, 1, 1, .5f, 1, 40, 40, 0, 0},
 };
 
@@ -169,6 +185,7 @@ void populate(Game *g) {
     wakeLooking(g);
     wakeArmory(g);
     wakeWinter(g);
+    wakeGully(g);
 }
 bool hostile(const Game *g, int n) {
     return (unsigned)n < ENCOUNTERS && g->enemy[n].hp > 0 && !g->enemy[n].under && encounters[n].area == g->p.area &&
@@ -262,11 +279,11 @@ static void release(Game *g, int n, bool line, float distance) {
         // Two hot stones, one either side of where you were. One, in the gentlest mode.
         for (int k = g->opt.mode ? -1 : 0; k <= (g->opt.mode ? 1 : 0); k += 2)
             fire(g, n, 0, e->x, e->z, e->aim + .2f * k, 14, s->damage * 2 / 3);
-    } else if ((kind == BIG_DIM || kind == LOOKING || kind == EMPTY_ARMOR || kind == BAD_WINTER_FOE) && e->move == BLOTS) {
+    } else if ((kind == BIG_DIM || kind == LOOKING || kind == EMPTY_ARMOR || kind == BAD_WINTER_FOE || kind == MA_SNAFFLE) && e->move == BLOTS) {
         // Three blots with gaps to stand in. Two, in the gentlest mode.
         for (int k = g->opt.mode ? -1 : 0; k <= 1; k++)
             fire(g, n, 0, e->x, e->z, e->aim + (g->opt.mode ? .3f * k : .5f * k - .25f), 14, s->damage * 2 / 3);
-    } else if (kind == LANTERN_MOTH || kind == SNUFFER || kind == MOTHLIGHT || kind == FLURRY) {
+    } else if (kind == LANTERN_MOTH || kind == SNUFFER || kind == MOTHLIGHT || kind == FLURRY || kind == SLINGER) {
         fire(g, n, 0, e->x, e->z, e->aim, s->reach + 1.5f, s->damage);
     } else {
         float x = g->p.x - e->x, z = g->p.z - e->z;
@@ -362,8 +379,8 @@ void advanceEnemy(Game *g, int n) {
          king = spawn->kind == BRIAR_KING,
          copper = spawn->kind == BIG_COPPER,
          colossus = spawn->kind == COLOSSUS,
-         dim = spawn->kind == BIG_DIM, mirror = spawn->kind == LOOKING, empty = spawn->kind == EMPTY_ARMOR, cold = spawn->kind == BAD_WINTER_FOE,
-         keeper = spawn->kind == WARDEN || captain || old || king || copper || colossus || dim || mirror || empty || cold;
+         dim = spawn->kind == BIG_DIM, mirror = spawn->kind == LOOKING, empty = spawn->kind == EMPTY_ARMOR, cold = spawn->kind == BAD_WINTER_FOE, ma = spawn->kind == MA_SNAFFLE,
+         keeper = spawn->kind == WARDEN || captain || old || king || copper || colossus || dim || mirror || empty || cold || ma;
     float dx = p->x - e->x, dz = p->z - e->z, d = dist(dx, dz);
     float pace = e->speed;
     e->speed = 0;
@@ -404,7 +421,7 @@ void advanceEnemy(Game *g, int n) {
         e->speed = pace;
         return;
     }
-    if (e->drive && (briarFoe(n) || wildFoe(n) || courtFoe(n) || workFoe(n) || lookFoe(n))) {
+    if (e->drive && (briarFoe(n) || wildFoe(n) || courtFoe(n) || workFoe(n) || lookFoe(n) || gullyFoe(n))) {
         if (spawn->kind == HUFFER)
             huff(g, n);
         else
@@ -476,6 +493,8 @@ void advanceEnemy(Game *g, int n) {
         emptyMood(g, n, d);
     else if (cold)
         winterMood(g, n, d);
+    else if (ma)
+        washdayMood(g, n, d);
     else
         e->pulse = captain                  ? e->move && e->attacks % 2
                    : spawn->kind == GLOAMCAP || spawn->kind == BIG_CAP ? 1
@@ -489,7 +508,7 @@ void advanceEnemy(Game *g, int n) {
                           : king && e->move      ? 15
                           : copper && e->move    ? 9.5f
                           : colossus && e->move  ? 12
-                          : (dim || mirror || empty || cold) && e->move ? 12
+                          : (dim || mirror || empty || cold || ma) && e->move ? 12
                                                  : s->reach - .38f)) {
         e->state = WARNING;
         e->aim = e->yaw = atan2f(dx, dz);

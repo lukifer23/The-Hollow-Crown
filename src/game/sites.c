@@ -80,7 +80,8 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [BOOK_ROOM] = {"The Whispering Library", 6, 5, true},
                              [PAINT_ROOM] = {"Dab's Studio", 6, 5, true},
                              [TOY_ROOM] = {"The Toy Mender", 6, 5, true},
-                             [COCOA_ROOM] = {"The Chocolate Tap", 6, 5, true}};
+                             [COCOA_ROOM] = {"The Chocolate Tap", 6, 5, true},
+                             [GULLY] = {"Snaffle Gully", 20, 24, false}};
 const Site sites[SITES] = {
     [LARCH_GATE] = {BLACKROOT, 47, 29, 0xffbc74, "East to Bellbough", ""},
     [BOUGH_GATE] = {BELLBOUGH, -47, 16, 0x85ecd9, "West to Blackroot", ""},
@@ -438,6 +439,7 @@ const Site sites[SITES] = {
     [WAYBELL + MAP_PALACE] = {LONG_HALL, -6, -16.8f, 0xffd25a, "The waybell", ""},
     [WAYBELL + MAP_ARMORY] = {ARMORY, -6, -17.8f, 0xffd25a, "The waybell", ""},
     [WAYBELL + MAP_WINTER] = {BAD_WINTER, -6, -17.8f, 0xffd25a, "The waybell", ""},
+    [WAYBELL + MAP_GULLY] = {GULLY, -6, -21.4f, 0xffd25a, "The waybell", ""},
     // Seven more doors, in Saltwake and Bellbough. See callers.c.
     [CALL_DOOR + 0] = {FIELD, 46.2f, -569, 0x59b6a6, "Into the Tangle", ""},
     [CALL_DOOR + 1] = {FIELD, 56.5f, -570, 0xffa65a, "Into the Second Bowl", ""},
@@ -540,6 +542,17 @@ const Site sites[SITES] = {
     [WIND_UP + 1] = {TOY_ROOM, -3.9f, 0.3f, 0xffd66e, "Wind up the duck", ""},
     [WIND_UP + 2] = {TOY_ROOM, -3.9f, 2, 0xffd66e, "Wind up the mouse", ""},
     [FUDGE] = {COCOA_ROOM, 0, 1, 0xffc07a, "Fudge  /  Chocolate", ""},
+    [IVI_FRAMES] = {FIELD, -2.75f, 15.8f, 0xb7e39a, "Ivi's frames", ""},
+    [GULLY_GATE] = {SPINE, -17, 61, 0xe96452, "Snaffle Gully   /   Danger", ""},
+    [GULLY_OUT] = {GULLY, 0, -21.6f, 0xffd66e, "Out to the White Spine", ""},
+    [GULLY_LAMP] = {GULLY, 5, -16.2f, 0xffd06a, "Rest by the lamp", ""},
+    [POCKET] = {GULLY, -4.5f, -15.1f, 0xf2c86a, "Pocket  /  Lookout", ""},
+    [HEAP] = {GULLY, 0, 20.4f, 0xffc64a, "Look in the heap", ""},
+    [MA_STAND] = {GULLY, 6.4f, 18.6f, 0xf2c86a, "Ma Snaffle  /  Washing", ""},
+    [GULLY_CHEST] = {GULLY, 16.2f, -1.4f, 0xffc64a, "Look in the sock box", ""},
+    [PEG] = {GULLY, -6, 15, 0xffe3a3, "Pull the peg out", ""},
+    [PEG + 1] = {GULLY, 6, 15, 0xffe3a3, "Pull the peg out", ""},
+    [PEG + 2] = {GULLY, -1.2f, 12.3f, 0xffe3a3, "Pull the peg out", ""},
     [BURDOCK] = {FIELD, 21.4f, -33.8f, 0xb8d86a, "Burdock  /  Muddy Knees Club", ""},
     [PLOT] = {FIELD, 18.6f, -38.2f, 0xb8d86a, "An empty bed", ""},
     [PLOT + 1] = {FIELD, 21.2f, -38.2f, 0xb8d86a, "An empty bed", ""},
@@ -1002,5 +1015,5 @@ Site liveSite(const Game *g, int id) {
     return s;
 }
 bool openAir(int area) {
-    return area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST;
+    return area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY;
 }

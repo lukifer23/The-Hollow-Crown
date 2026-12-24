@@ -276,7 +276,7 @@ static void roamChecks(void) {
         if (h->kind < IVI_PAGES)
             continue;
         int airborne = 0, grounded = 0;
-        Game watch = {.p = {.hp = 100, .area = FIELD, .x = h->den.x + 9, .z = h->den.z}};
+        Game watch = {.p = {.hp = 100, .area = h->area, .x = h->den.x + 9, .z = h->den.z}};
         placeWildlife(&watch);
         for (int tick = 0; tick < DAY_TICKS; tick++) {
             watch.tick = tick;
@@ -285,7 +285,7 @@ static void roamChecks(void) {
             const Animal *a = &watch.wild.animal[findAnimal(&watch, n)];
             assert(dist(h->den.x - a->at.x, h->den.z - a->at.z) <= 7.11f);
             if (h->kind == LOCKET_OWL) {
-                if (!flightClear(FIELD, a->at.x, a->at.z, a->lift)) {
+                if (!flightClear(h->area, a->at.x, a->at.z, a->lift)) {
                     fprintf(stderr, "Owl %d blocked %.2f %.2f at %.2f in tick %d\n", h->key,
                             a->at.x, a->at.z, a->lift, tick);
                     assert(0);
@@ -296,7 +296,7 @@ static void roamChecks(void) {
                 if (localMinute(&watch.p) < 17 * 60 && localMinute(&watch.p) >= 7 * 60)
                     assert(a->flight == 0);
             } else {
-                assert(!solid(FIELD, a->at.x, a->at.z, kinds[h->kind].radius));
+                assert(!solid(h->area, a->at.x, a->at.z, kinds[h->kind].radius));
             }
         }
         if (h->kind == LOCKET_OWL)

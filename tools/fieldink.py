@@ -2621,6 +2621,383 @@ def the_sleeper(n, key):
     return finish(p)
 
 
+@artist("LEAF_BADGER")
+def broom_badger(n, key):
+    p = setting(n, "night")
+    coat("#56713f", "14 190 Q 40 92 118 84 Q 206 90 232 190 Z")
+    dot(150, 144, 33, "#7b4a35", INK)
+    dot(150, 144, 27, "#c4553c", INK, 1.3)
+    for x in (138, 150, 162):
+        line("#8f3a2c", 1.4, (x, 120), (x, 168))
+    dot(168, 146, 3.4, SUN, INK, 1)
+    coat("#8d6a4b", "110 182 L 226 178 L 230 194 L 106 196 Z")
+    coat("#7c8291", "52 188 Q 42 132 74 116 Q 106 116 110 152 Q 112 182 98 190 Z")
+    coat(WHITE, "66 186 Q 62 148 80 136 Q 98 146 94 186 Z", INK, 1.2)
+    for a, b in (((100, 146), (90, 158)),):
+        line(INK, 10, a, b)
+        line("#5f6472", 6.6, a, b)
+    dot(56, 82, 8, "#5f6472", INK)
+    dot(100, 82, 8, "#5f6472", INK)
+    coat(WHITE, "52 94 Q 54 74 78 72 Q 102 74 104 94 Q 100 112 88 122 Q 78 128 68 122 Q 56 112 52 94")
+    coat(DARK, "60 82 Q 66 76 72 78 L 74 118 Q 64 112 60 98 Z", None)
+    coat(DARK, "96 82 Q 90 76 84 78 L 82 118 Q 92 112 96 98 Z", None)
+    dot(67, 95, 3, WHITE)
+    dot(89, 95, 3, WHITE)
+    dot(78, 122, 4.6, DARK, INK, 1)
+    trace(INK, 1.4, "70 128 Q 78 134 86 128")
+    line(INK, 6.6, (38, 118), (44, 176))
+    line(TAN, 3.8, (38, 118), (44, 176))
+    for i in range(9):
+        line(SUN if i % 2 else BRASS, 3, (44, 172), (28 + i * 4, 200 - abs(i - 4)))
+    line(BRICK, 3, (39, 178), (50, 176))
+    line(INK, 10, (62, 138), (41, 142))
+    line("#5f6472", 6.6, (62, 138), (41, 142))
+    return finish(p)
+
+
+@artist("LEAF_FROG")
+def puddle_frogs(n, key):
+    p = setting(n, "water")
+    for x in (28, 46, 204, 218):
+        trace(REED, 3, f"{x} 194 Q {x+3} 140 {x-7} 96")
+        coat(WALNUT, f"{x-11} 104 L {x-3} 104 L {x-5} 78 L {x-9} 78 Z", INK, 1)
+    trace(WHITE, 2, "56 152 Q 74 66 122 60 Q 164 62 178 128")
+
+    def frog(x, y, r, c, leap):
+        if leap:
+            for d in (-1, 1):
+                line(INK, 7, (x + d * r * .5, y + r * .5), (x + d * r * 1.3, y + r * 1.2), (x + d * r * .9, y + r * 1.9))
+                line(c, 4, (x + d * r * .5, y + r * .5), (x + d * r * 1.3, y + r * 1.2), (x + d * r * .9, y + r * 1.9))
+        else:
+            for d in (-1, 1):
+                coat(c, f"{x+d*r*.4} {y+r*.2} Q {x+d*r*1.6} {y} {x+d*r*1.3} {y+r*.9} L {x+d*r*.4} {y+r*.9} Z")
+        dot(x, y + r * .25, r, c, INK, 1.8, r * .82)
+        dot(x, y + r * .5, r * .62, "#e6efb0", None, 1, r * .4)
+        for d in (-1, 1):
+            dot(x + d * r * .52, y - r * .55, r * .36, c, INK, 1.4)
+            dot(x + d * r * .52, y - r * .55, r * .22, SUN)
+            dot(x + d * r * .52, y - r * .55, r * .11, DARK)
+        trace(INK, 1.6, f"{x-r*.55} {y+r*.1} Q {x} {y+r*.5} {x+r*.55} {y+r*.1}")
+
+    frog(64, 164, 21, "#6d9c45", False)
+    frog(122, 170, 23, "#82b14f", False)
+    frog(180, 162, 19, "#5c8c50", False)
+    frog(124, 78, 21, "#97c255", True)
+    for x, y in ((92, 190), (150, 192), (206, 184)):
+        dot(x, y, 9, None, WHITE, 1.2, 2.6)
+    return finish(p)
+
+
+@artist("LEAF_FOX")
+def mitten_fox(n, key):
+    p = setting(n, "ice")
+    coat(WHITE, "8 168 Q 90 146 236 164 L 226 204 L 18 204 Z", None)
+    coat("#eef3f4", "160 128 Q 214 122 224 82 Q 236 118 214 146 Q 194 164 164 154 Z")
+    coat("#cfdce2", "222 84 Q 234 112 216 136 Q 224 108 222 84", None)
+    for x, y in ((94, 188), (118, 192), (150, 192), (170, 186)):
+        line(INK, 11, (x, 146), (x, y))
+        line("#eef3f4", 7.6, (x, 146), (x, y - 18))
+        line(DARK, 8.6, (x, y - 17), (x, y - 1), (x - 5, y))
+    coat("#eef3f4", "80 142 Q 86 112 126 112 Q 170 110 178 140 Q 172 162 128 160 Q 88 162 80 142")
+    wash("#cfdce2", "92 150 Q 130 162 172 148 Q 162 160 126 160 Q 100 160 92 150")
+    for a in ("48 96 L 50 58 L 74 82 Z", "82 82 L 100 54 L 106 92 Z"):
+        coat("#eef3f4", a)
+    wash(ROSE, "54 86 L 54 68 L 67 82 Z")
+    wash(ROSE, "88 82 L 97 65 L 100 86 Z")
+    coat("#f7fafa", "46 98 Q 58 78 82 80 Q 104 82 108 100 Q 104 122 84 130 L 62 142 Q 54 132 52 120 Q 44 110 46 98")
+    eye(66, 104, 3.6, SUN, -1)
+    eye(90, 103, 3.6, SUN, -1)
+    dot(63, 137, 5, DARK, INK, 1)
+    trace(INK, 1.4, "66 140 Q 74 142 80 134")
+    for i in range(16):
+        x, y = ray(121, 107, 30 + (i * 23) % 52, i * 1.9)
+        dot(x, y, 1.7, WHITE)
+    return finish(p, "paw")
+
+
+@artist("LEAF_PIG")
+def truffle_pigs(n, key):
+    p = setting(n, "grass")
+    coat("#6d7d47", "22 182 Q 120 172 224 182 L 214 200 L 34 200 Z", None)
+
+    def pig(x, y, k, c, stripes):
+        for d in (-22, -10, 14, 24):
+            line(INK, 8 * k + 1.6, (x + d * k, y), (x + d * k, y + 30 * k))
+            line(c, 8 * k - 1.2, (x + d * k, y), (x + d * k, y + 29 * k))
+        trace(INK, 2.4, f"{x+34*k} {y-8*k} Q {x+48*k} {y-18*k} {x+42*k} {y-4*k}")
+        dot(x, y - 4 * k, 36 * k, c, INK, 1.8, 24 * k)
+        if stripes:
+            for d in (-10, 0, 10):
+                trace("#f0cf98", 3 * k + .6, f"{x-14*k} {y+d*k-6*k} Q {x+4*k} {y+d*k-12*k} {x+26*k} {y+d*k-5*k}")
+        dot(x - 32 * k, y - 8 * k, 20 * k, c, INK, 1.8, 18 * k)
+        for d in (-1, 1):
+            coat(c, f"{x-32*k+d*4*k} {y-24*k} L {x-32*k+d*16*k} {y-34*k} L {x-32*k+d*15*k} {y-16*k} Z", INK, 1.4)
+        dot(x - 47 * k, y - 4 * k, 8.6 * k, ROSE, INK, 1.4, 7.4 * k)
+        dot(x - 50 * k, y - 4 * k, 1.6 * k, DARK)
+        dot(x - 44 * k, y - 4 * k, 1.6 * k, DARK)
+        dot(x - 37 * k, y - 13 * k, 2.7 * k, DARK)
+
+    pig(90, 134, 1.25, "#7c5243", False)
+    pig(150, 172, .5, "#a8703f", True)
+    pig(186, 174, .46, "#b27a46", True)
+    line(REED, 2, (216, 184), (216, 152))
+    flower(216, 148, 6, WHITE)
+    pig(214, 180, .4, "#a8703f", True)
+    coat(DARK, "30 178 Q 34 166 44 168 Q 54 170 52 180 Z", INK, 1.2)
+    return finish(p)
+
+
+@artist("LEAF_SQUIRREL")
+def button_squirrel(n, key):
+    p = setting(n, "grass")
+    coat("#82623f", "26 184 Q 120 172 222 184 L 210 202 L 36 202 Z")
+    coat("#c4602f", "148 176 Q 214 172 208 112 Q 208 66 170 58 Q 194 80 176 104 Q 152 124 146 152 Z")
+    coat("#e58a4a", "160 164 Q 200 150 196 108 Q 194 82 184 70 Q 196 94 180 116 Q 160 136 156 160 Z", None)
+    coat("#c4602f", "92 180 Q 84 138 112 122 Q 146 122 152 152 Q 154 180 140 182 Z")
+    wash("#fbe6c2", "100 176 Q 96 146 114 132 Q 126 148 120 178 Z")
+    line(INK, 11, (132, 178), (112, 184))
+    line("#c4602f", 7.4, (132, 178), (112, 184))
+    dot(106, 104, 25, "#c4602f", INK, 1.8, 23)
+    for a in ("88 88 L 84 60 L 102 82 Z", "108 82 L 122 58 L 126 90 Z"):
+        coat("#c4602f", a)
+    dot(93, 112, 11, "#fbe6c2", None, 1, 9)
+    dot(97, 100, 4.6, DARK)
+    dot(95.6, 98.4, 1.5, WHITE)
+    dot(83, 109, 3.2, WALNUT)
+    for y in (111, 115):
+        line(PAPER, 1, (92, y), (68, y - 4 + (y - 111) * 2))
+    for a in ((104, 138), (118, 142)):
+        line(INK, 8, a, (74, 132))
+        line("#c4602f", 5, a, (74, 132))
+    dot(64, 132, 17, "#4aa3a8", INK)
+    dot(64, 132, 12.4, "#76c9c4", INK, 1)
+    for x, y in ((60, 128), (68, 128), (60, 136), (68, 136)):
+        dot(x, y, 2, DARK)
+    for x, y, c in ((40, 188, RED), (170, 190, SUN), (192, 186, "#8c6fc0")):
+        dot(x, y, 7, c, INK, 1.2, 4)
+    return finish(p)
+
+
+@artist("LEAF_MOUSE")
+def cinder_mice(n, key):
+    p = setting(n, "stone")
+    coat("#7a4336", "14 184 L 232 184 L 226 202 L 22 202 Z")
+    coat("#b4553a", "24 150 L 92 150 L 92 186 L 24 186 Z")
+    wash("#f08b46", "30 154 L 86 154 L 86 162 L 30 162 Z")
+    for x in (40, 58, 76):
+        trace(SUN, 2.4, f"{x} 142 Q {x-7} 130 {x} 120 Q {x+7} 110 {x} 98")
+
+    def mouse(x, y, k, c, back):
+        trace("#e59a90", 3, f"{x+18*k} {y+8*k} Q {x+44*k} {y+12*k} {x+40*k} {y-12*k}")
+        dot(x, y, 20 * k, c, INK, 1.8, 18 * k)
+        dot(x - (0 if back else 15 * k), y - 16 * k, 14 * k, c, INK, 1.8)
+        for d in (-1, 1):
+            dot(x - (0 if back else 14 * k) + d * 11 * k, y - 29 * k, 8.4 * k, c, INK, 1.6)
+            dot(x - (0 if back else 14 * k) + d * 11 * k, y - 29 * k, 5 * k, "#e59a90")
+        if back:
+            dot(x - 5 * k, y - 17 * k, 2.2 * k, DARK)
+            dot(x + 5 * k, y - 17 * k, 2.2 * k, DARK)
+            dot(x, y - 12 * k, 2 * k, "#e59a90")
+            trace(INK, 1.3, f"{x-5*k} {y-8*k} Q {x} {y-4*k} {x+5*k} {y-8*k}")
+        else:
+            dot(x - 18 * k, y - 18 * k, 2.4 * k, DARK)
+            dot(x - 28 * k, y - 13 * k, 2.4 * k, "#e59a90")
+
+    mouse(58, 136, .92, "#6d6673", True)
+    mouse(126, 168, .9, "#7f7683", False)
+    mouse(168, 170, .82, "#5d5763", False)
+    mouse(206, 172, .76, "#8d8490", False)
+    return finish(p)
+
+
+@artist("LEAF_SANDSEAL")
+def sand_seals(n, key):
+    p = setting(n, "water")
+    coat("#efd6a2", "4 150 Q 120 132 238 152 L 226 206 L 16 206 Z")
+    wash("#fbe9c0", "20 158 Q 118 144 220 160 Q 120 152 20 158")
+
+    def seal(x, y, k, c, wave):
+        coat(c, f"{x+62*k} {y-10*k} L {x+92*k} {y-40*k} L {x+90*k} {y-22*k} L {x+104*k} {y-26*k} L {x+76*k} {y+2*k} Z")
+        coat(c, f"{x-44*k} {y+14*k} Q {x-56*k} {y-34*k} {x-24*k} {y-44*k} Q {x+4*k} {y-40*k} {x+10*k} {y-22*k} Q {x+50*k} {y-26*k} {x+76*k} {y-8*k} Q {x+60*k} {y+16*k} {x} {y+20*k} Q {x-32*k} {y+22*k} {x-44*k} {y+14*k}")
+        for a, b in ((14, -12), (30, -8), (44, -4), (22, -2)):
+            dot(x + a * k, y + b * k, 3 * k, "#9a8064")
+        dot(x - 34 * k, y - 24 * k, 4.4 * k, DARK)
+        dot(x - 14 * k, y - 25 * k, 4.4 * k, DARK)
+        dot(x - 35 * k, y - 26 * k, 1.5 * k, WHITE)
+        dot(x - 15 * k, y - 27 * k, 1.5 * k, WHITE)
+        dot(x - 25 * k, y - 16 * k, 12 * k, "#f4e6c8", INK, 1.2, 7.4 * k)
+        dot(x - 25 * k, y - 20 * k, 3.8 * k, DARK)
+        for d in (-1, 1):
+            for q in (-3, 2):
+                line(INK, 1, (x - 25 * k + d * 8 * k, y - 15 * k), (x - 25 * k + d * 24 * k, y - 15 * k + q * k))
+        if wave:
+            coat(c, f"{x+2*k} {y+4*k} Q {x+20*k} {y-34*k} {x+4*k} {y-62*k} Q {x-10*k} {y-50*k} {x-8*k} {y-6*k} Z")
+        else:
+            coat(c, f"{x-10*k} {y+12*k} L {x+12*k} {y+26*k} L {x+18*k} {y+14*k} Z")
+
+    seal(172, 142, .56, "#bfa583", False)
+    seal(92, 172, 1, "#cdb491", True)
+    return finish(p)
+
+
+@artist("LEAF_PIGEON")
+def crown_pigeon(n, key):
+    p = setting(n, "stone")
+    coat("#8f8aa4", "12 182 L 232 180 L 226 202 L 20 204 Z")
+    for x in range(30, 226, 32):
+        line("#6f6a86", 1.6, (x, 182), (x - 5, 202))
+
+    def pigeon(x, y, k, bow):
+        for d in (-6, 8):
+            line(INK, 4.4, (x + d * k, y + 26 * k), (x + d * k, y + 46 * k))
+            line(ROSE, 2.4, (x + d * k, y + 26 * k), (x + d * k, y + 46 * k))
+        coat("#7f88a6", f"{x+34*k} {y-4*k} L {x+72*k} {y+16*k} L {x+34*k} {y+22*k} Z")
+        dot(x, y, 38 * k, "#98a1bd", INK, 1.8, 30 * k)
+        for i in range(3):
+            plume((x - 6 * k, y - 8 * k + i * 9 * k), (x + 46 * k - i * 5 * k, y + 6 * k + i * 8 * k), 12 * k, "#7f88a6", INK, LILAC)
+        hx, hy = (x - 44 * k, y + 8 * k) if bow else (x - 28 * k, y - 44 * k)
+        line(INK, 25 * k, (x - 22 * k, y - 8 * k), (hx, hy))
+        line("#6f9c97", 21 * k, (x - 22 * k, y - 8 * k), (hx, hy))
+        dot(hx, hy, 16 * k, "#98a1bd", INK, 1.8)
+        dot(hx - 5 * k, hy - 2 * k, 4.4 * k, SUN, INK, 1)
+        dot(hx - 5 * k, hy - 2 * k, 2 * k, DARK)
+        coat(TAN, f"{hx-13*k} {hy-1*k} L {hx-28*k} {hy+6*k} L {hx-12*k} {hy+8*k} Z", INK, 1.2)
+        for i in range(-1, 2):
+            line(BRASS, 4 * k, (hx + 2 * k + i * 4 * k, hy - 13 * k), (hx + 2 * k + i * 10 * k, hy - 30 * k + abs(i) * 4 * k))
+            dot(hx + 2 * k + i * 10 * k, hy - 31 * k + abs(i) * 4 * k, 3.6 * k, SUN, INK, 1)
+
+    pigeon(194, 160, .56, True)
+    pigeon(104, 128, 1.12, False)
+    pigeon(30, 170, .42, True)
+    coat("#e0b06a", "38 88 L 50 78 L 58 90 L 47 98 Z", INK, 1.2)
+    return finish(p, "bird")
+
+
+def snaffle(x, y, k, shirt, hat, up=False):
+    """One raccoon, by the middle. They hold still if there are biscuits."""
+    for i in range(6):  # The tail goes on first
+        u, v = x - (34 + i * 9) * k, y + (34 - i * 11) * k
+        dot(u, v, (15 - abs(i - 3)) * k, INK if i % 2 else "#d9d2da", INK, 1.2)
+    for d in (-1, 1):
+        coat("#4a4458", f"{x+d*22*k-9*k} {y+38*k} L {x+d*22*k+9*k} {y+38*k} L {x+d*24*k+13*k} {y+66*k} L {x+d*24*k-11*k} {y+66*k} Z")
+    coat(shirt, f"{x-24*k} {y-16*k} Q {x-44*k} {y+20*k} {x-32*k} {y+46*k} Q {x} {y+56*k} {x+32*k} {y+46*k} Q {x+44*k} {y+20*k} {x+24*k} {y-16*k} Z")
+    for i in range(2):
+        trace(PAPER, 5 * k, f"{x-34*k} {y+(8+i*20)*k} Q {x} {y+(18+i*20)*k} {x+34*k} {y+(8+i*20)*k}")
+    hy = y - 40 * k
+    for d in (-1, 1):
+        coat("#4a4458", f"{x+d*16*k} {hy-22*k} Q {x+d*24*k} {hy-50*k} {x+d*38*k} {hy-42*k} Q {x+d*42*k} {hy-26*k} {x+d*32*k} {hy-10*k} Z")
+    coat("#9a93a4", f"{x-40*k} {hy+4*k} Q {x-36*k} {hy-34*k} {x} {hy-34*k} Q {x+36*k} {hy-34*k} {x+40*k} {hy+4*k} L {x+50*k} {hy+16*k} Q {x+24*k} {hy+32*k} {x} {hy+32*k} Q {x-24*k} {hy+32*k} {x-50*k} {hy+16*k} Z")
+    wash("#e6dfe4", f"{x-46*k} {hy+15*k} Q {x-20*k} {hy+4*k} {x} {hy-8*k} Q {x+20*k} {hy+4*k} {x+46*k} {hy+15*k} Q {x+22*k} {hy+30*k} {x} {hy+30*k} Q {x-22*k} {hy+30*k} {x-46*k} {hy+15*k} Z")
+    for d in (-1, 1):
+        coat("#4a4458", f"{x+d*4*k} {hy-6*k} Q {x+d*20*k} {hy-20*k} {x+d*38*k} {hy+2*k} Q {x+d*26*k} {hy+14*k} {x+d*6*k} {hy+6*k} Z", None)
+        dot(x + d * 17 * k, hy - 3 * k, 6.4 * k, WHITE)
+        dot(x + d * 15.6 * k, hy - 2.4 * k, 3.4 * k, DARK)
+    dot(x, hy + 11 * k, 6 * k, DARK, None, 1, 4.6 * k)
+    trace(INK, 2 * k + .6, f"{x-10*k} {hy+20*k} Q {x} {hy+26*k} {x+10*k} {hy+20*k}")
+    if hat == "bobble":
+        coat(shirt, f"{x-30*k} {hy-26*k} Q {x-20*k} {hy-60*k} {x} {hy-62*k} Q {x+20*k} {hy-60*k} {x+30*k} {hy-26*k} Z")
+        coat(PAPER, f"{x-33*k} {hy-22*k} L {x-31*k} {hy-34*k} Q {x} {hy-42*k} {x+31*k} {hy-34*k} L {x+33*k} {hy-22*k} Q {x} {hy-31*k} {x-33*k} {hy-22*k} Z", INK, 1.4)
+        dot(x, hy - 66 * k, 9 * k, PAPER, INK)
+    elif hat == "cap":
+        coat("#6a5b72", f"{x-34*k} {hy-24*k} Q {x-26*k} {hy-52*k} {x+6*k} {hy-50*k} Q {x+34*k} {hy-48*k} {x+34*k} {hy-26*k} Z")
+        coat("#584a62", f"{x+8*k} {hy-28*k} Q {x+42*k} {hy-32*k} {x+56*k} {hy-20*k} Q {x+34*k} {hy-18*k} {x+8*k} {hy-20*k} Z")
+    else:
+        coat(RED, f"{x-36*k} {hy-16*k} Q {x-28*k} {hy-52*k} {x} {hy-52*k} Q {x+28*k} {hy-52*k} {x+36*k} {hy-16*k} Q {x} {hy-34*k} {x-36*k} {hy-16*k} Z")
+        for d in (-1, 1):
+            coat(RED, f"{x} {hy-48*k} Q {x+d*10*k} {hy-70*k} {x+d*26*k} {hy-64*k} Q {x+d*24*k} {hy-50*k} {x} {hy-48*k} Z", INK, 1.4)
+        for i in range(5):
+            dot(x + (i - 2) * 12 * k, hy - (40 - abs(i - 2) * 5) * k, 2.6 * k, PAPER)
+
+
+def arm(c, w, *pts):
+    line(INK, w + 3.4, *pts)
+    line(c, w, *pts)
+    dot(*pts[-1], w * .72, "#4a4458", INK, 1.4)
+
+
+def snowbank():
+    coat("#eef6fc", "0 184 Q 70 172 128 180 Q 190 188 242 176 L 242 220 L 0 220 Z", None)
+
+
+@artist("LEAF_SNAFFLER")
+def snaffler(n, key):
+    p = setting(n, "ice")
+    snowbank()
+    coat("#e2cfa4", "56 104 Q 34 128 46 166 Q 74 180 98 166 Q 108 130 84 104 Z")
+    coat("#b89a6c", "58 106 L 84 106 L 92 88 L 50 90 Z", INK, 1.4)
+    snaffle(136, 126, .98, "#c9564c", "bobble")
+    arm("#c9564c", 13, (164, 118), (186, 104), (190, 78))
+    line(INK, 9, (176, 62), (206, 74))
+    line("#c98a52", 5, (176, 62), (206, 74))
+    line(INK, 21, (182, 64), (200, 71))
+    line("#e0b078", 16, (182, 64), (200, 71))
+    arm("#c9564c", 13, (108, 118), (92, 128), (84, 112))
+    coat("#7fc0d8", "26 60 L 40 58 L 42 84 L 58 88 L 54 98 L 30 94 Z", INK, 1.4)
+    return finish(p, "step")
+
+
+@artist("LEAF_SLINGER")
+def slinger(n, key):
+    p = setting(n, "ice")
+    snowbank()
+    snaffle(112, 128, .98, "#3f8a8c", "cap")
+    arm("#3f8a8c", 13, (140, 120), (166, 104), (172, 78))
+    trace(WALNUT, 2.4, "172 74 Q 188 52 206 48")
+    trace(STEM, 1.4, "132 40 Q 176 8 214 34 Q 232 58 212 76")
+    dot(206, 48, 13, "#6b4c36", INK)
+    dot(202, 44, 4, "#8f6a4c")
+    arm("#3f8a8c", 13, (84, 120), (70, 138), (78, 154))
+    coat(IRON, "56 156 L 92 156 L 86 188 L 62 188 Z")
+    for x, y in ((64, 153), (75, 150), (85, 154)):
+        dot(x, y, 8, "#6b4c36", INK, 1.2)
+    for x, y, r in ((206, 118, 7), (190, 142, 5), (218, 150, 4)):
+        dot(x, y, r, "#6b4c36")
+    return finish(p, "step")
+
+
+@artist("LEAF_GRUMBLE")
+def grumblestone(n, key):
+    p = setting(n, "ice")
+    snowbank()
+    for d in (-1, 1):
+        coat("#6b7590", f"{122+d*30-13} 154 L {122+d*30+13} 154 L {122+d*34+15} 188 L {122+d*34-15} 188 Z")
+    coat("#7f8aa6", "50 140 L 44 104 L 66 68 L 104 48 L 150 50 L 186 78 L 200 116 L 190 150 L 156 172 L 88 172 Z")
+    wash("#a3aec6", "56 104 L 72 74 L 106 56 L 146 58 L 118 84 L 80 100 Z")
+    coat("#eef6fc", "66 68 L 104 42 L 152 45 L 186 78 Q 160 70 148 82 Q 130 64 112 78 Q 92 62 66 68 Z", INK, 1.4)
+    wash("#8fb07a", "176 122 Q 198 116 196 138 Q 182 154 168 146 Z")
+    for d in (-1, 1):
+        dot(122 + d * 26, 114, 11, BUTTER, INK)
+        dot(122 + d * 24, 116, 5, DARK)
+        line(INK, 13, (122 + d * 8, 104), (122 + d * 46, 90))
+        line("#5b6480", 9, (122 + d * 8, 104), (122 + d * 46, 90))
+    trace(INK, 4, "98 146 Q 122 134 146 146")
+    coat("#f0c7c0", "152 40 L 176 48 L 170 72 L 148 62 Z", INK, 1.2)  # Somebody's vest
+    return finish(p, "step")
+
+
+@artist("LEAF_MA")
+def ma_snaffle(n, key):
+    p = setting(n, "ice")
+    snowbank()
+    trace(WALNUT, 2.4, "0 42 Q 122 60 242 34")
+    for x, c in ((18, "#bfe0de"), (206, "#f6dd9a")):
+        coat(c, f"{x} {46 if x < 99 else 41} L {x+26} {49 if x < 99 else 37} L {x+24} 88 L {x+2} 90 Z", INK, 1.4)
+    snaffle(118, 122, 1.14, "#5f7fa8", "scarf")
+    coat(WHITE, "92 112 Q 118 122 144 112 L 156 168 Q 118 184 80 168 Z")
+    coat(TEAL, "104 140 L 132 140 L 130 160 L 106 160 Z", INK, 1.2)
+    for x in (111, 124):
+        line(TAN, 3.4, (x, 130), (x, 146))
+    arm("#9a93a4", 15, (148, 112), (178, 118), (192, 98))
+    line(INK, 11, (186, 124), (206, 40))
+    line("#d29a62", 7, (186, 124), (206, 40))
+    coat("#d29a62", "192 66 L 212 70 L 222 24 L 200 20 Z")
+    arm("#9a93a4", 15, (88, 112), (60, 124), (72, 144))
+    coat("#a87048", "14 160 L 74 160 L 66 202 L 22 202 Z")
+    for x, y in ((24, 156), (38, 150), (52, 153), (65, 157)):
+        dot(x, y, 10, WHITE, INK, 1.2)
+    return finish(p, "step")
+
+
 def main():
     book = load()
     if {p["key"] for p in book} != subjects.keys():

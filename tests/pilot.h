@@ -82,6 +82,12 @@ void saltDoorsWalk(void);
 void treeDoorsWalk(void);
 void callersChecks(void);
 void farDoorsWalk(void);
+void neighborsWalk(void);
+void neighborsChecks(void);
+void supperWalk(void);
+void ringFor(int stop); // By the bells
+void snafflesWalk(void);
+void gullyChecks(void);
 void visitsChecks(void);
 void knockEntry(void);
 void hillsideWalk(void);

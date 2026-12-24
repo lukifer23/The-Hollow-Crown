@@ -253,7 +253,7 @@ static void riverMap(const Save *p) {
 void underMap(Game *g) {
     const Save *p = &g->p;
     Place area = places[p->area];
-    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS || p->area == UNLIT_ROOMS ? 7.2f : p->area == UNDERDEEP ? 7.2f : p->area == GLASS_COAST ? 6.6f : p->area == TIDE_CAVES || p->area == OBSERVATORY ? 9.4f : p->area == LOOKING_ROOMS || p->area == ARMORY ? 7.9f : p->area == ROUND_ROOM ? 13.2f : p->area == SUN_STORE ? 11 : p->area == BAD_WINTER ? 7.1f : houseOf(p->area) >= 0 || callOf(p->area) >= 0 ? 21 : ownRoom(p->area) ? 25 : p->area == KINGS_REST ? 6.6f : p->area == LONG_HALL ? 8.8f : p->area == PILLOW ? 9.4f : 10.6f;
+    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == GULLY ? 5.9f : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS || p->area == UNLIT_ROOMS ? 7.2f : p->area == UNDERDEEP ? 7.2f : p->area == GLASS_COAST ? 6.6f : p->area == TIDE_CAVES || p->area == OBSERVATORY ? 9.4f : p->area == LOOKING_ROOMS || p->area == ARMORY ? 7.9f : p->area == ROUND_ROOM ? 13.2f : p->area == SUN_STORE ? 11 : p->area == BAD_WINTER ? 7.1f : houseOf(p->area) >= 0 || callOf(p->area) >= 0 ? 21 : ownRoom(p->area) ? 25 : p->area == KINGS_REST ? 6.6f : p->area == LONG_HALL ? 8.8f : p->area == PILLOW ? 9.4f : 10.6f;
     panel(24, 17, 592, 446);
     label(-320, inSkyworks(p->area) ? 22 : 31, 1, GOLD, "%s", p->area == ROADHOUSE ? innTitle(p) : area.name);
     int w = mx(area.width) - 193, d = 232 - my(area.depth);
@@ -805,6 +805,25 @@ void underMap(Game *g) {
         line = tradeShare(p, COCOA_TRADE) ? "Your mug's on the counter. It fills up while you're out." : "Ask Fudge for a cup. There's a share for sale, too.";
         break;
 #undef BLOCK
+    case GULLY:
+        for (int i = 0; i < gullyWallCount; i++) {
+            const CryptWall *w = gullyWalls + i;
+            rect(mx(w->x - w->wide), my(w->z + w->deep), mx(w->x + w->wide) - mx(w->x - w->wide), my(w->z - w->deep) - my(w->z + w->deep), 0x9db8dc, 255);
+        }
+        for (int i = 0; i < PEGS; i++)
+            rect(mx(washLines[i].x - 1.9f), my(washLines[i].z) - 2, mx(washLines[i].x + 1.9f) - mx(washLines[i].x - 1.9f), 4, CREAM, 255);
+        rect(mx(-5), my(GULLY_LINE - .9f) - 1, mx(5) - mx(-5), 3, GOLD, 255);
+        source(GULLY_LAMP, I_LAMP, GOLD);
+        source(POCKET, I_PEOPLE, GOLD);
+        source(GULLY_CHEST, I_PACK, p->gully & GULLY_HOARD ? TEAL : GOLD);
+        if (gullySettled(p)) {
+            source(HEAP, I_PACK, gullyDone(p) ? TEAL : GOLD);
+            source(MA_STAND, I_PEOPLE, GOLD);
+        }
+        line = gullyDone(p)       ? "Snaffle and Children, Washing. The stones in the side yards are still cross."
+               : gullySettled(p) ? "They've said sorry. Send everything in the heap back home."
+                                 : "Everything south of the gold line is safe. Pocket would like a hot supper.";
+        break;
     case BAD_WINTER:
         for (int i = 0; i < winterWallCount; i++) {
             const CryptWall *w = winterWalls + i;
@@ -1201,6 +1220,7 @@ void underMap(Game *g) {
           : p->area == CRYPT                    ? "Up to the choir"
           : p->area == BRIAR                    ? "Back to Blackroot"
           : p->area == THORNWILD                ? "Back to Briar Edge"
+          : p->area == GULLY                    ? "Out to the Spine"
           : p->area == THORN_COURT              ? "Back to the wood"
           : p->area == ROADHOUSE                ? "Out to Bellwater"
           : p->area == INN_CELLAR               ? "Up to the inn"

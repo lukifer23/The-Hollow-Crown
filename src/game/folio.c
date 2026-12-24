@@ -3,7 +3,7 @@
 
 const char *const divisions[DIVISIONS] = {"Wild trails", "Familiar faces", "High country",
                                           "Patrol",      "Clockwork",      "Water",
-                                          "Small wings", "Legends",      "The night road"};
+                                          "Small wings", "Legends",      "The night road",  "Neighbors"};
 _Static_assert((int)KINDS == (int)FIELD_PAGES && (int)LEAF_REED == (int)KINDS,
                "Preserve old sketch and lamp records");
 _Static_assert(PLATE_COUNT <= UINT16_MAX, "Reserve new bookmark space");
@@ -30,7 +30,11 @@ static const char *const locations[] = {"",
                                         "Bellbough",
                                         "Owlhold",
                                         "The March",
-                                        "Drowned choir"};
+                                        "Drowned choir",
+                                        "White Spine",
+                                        "Emberfall",
+                                        "Glass Coast",
+                                        "King's Rest"};
 _Static_assert(COUNT(locations) == LOCATIONS, "Name every sighting place");
 
 // A sighting belongs to the region of the den. Never keep a slot or
@@ -42,6 +46,8 @@ unsigned firstStamp(const Save *p, int k) {
         return p->wings[k - LEAF_FAN];
     if (k >= LEAF_TOAST && k <= LEAF_PANEFISH)
         return p->roadLife[k - LEAF_TOAST];
+    if (k >= LEAF_BADGER && k <= LEAF_PIGEON)
+        return p->wildLife[k - LEAF_BADGER];
     return 0;
 }
 const char *firstPlace(const Save *p, int k) {
@@ -66,7 +72,7 @@ int research(const Save *p, int i) {
             return p->observations[i] ? GLIMPSE : NO_SIGN;
         return (p->observations[i] & ACTION_NOTED) ? FIELD_NOTE : PICTURE;
     }
-    if ((i >= LEAF_FAN && i <= LEAF_ECHO) || (i >= LEAF_TOAST && i <= LEAF_PANEFISH)) {
+    if ((i >= LEAF_FAN && i <= LEAF_ECHO) || (i >= LEAF_TOAST && i <= LEAF_PANEFISH) || (i >= LEAF_BADGER && i <= LEAF_PIGEON)) {
         unsigned v = firstStamp(p, i);
         return known(v != 0, v & ACTION_NOTED);
     }
@@ -91,6 +97,12 @@ int research(const Save *p, int i) {
         return known(p->briar & SAW_STRAW, p->briar & BEAT_STRAW);
     case LEAF_OLD_HEDGE:
         return known(p->briar & SAW_OLD_HEDGE, p->briar & BEAT_OLD_HEDGE);
+    case LEAF_SNAFFLER:
+    case LEAF_SLINGER:
+    case LEAF_GRUMBLE:
+    case LEAF_MA: // Supper counts as well as the other thing.
+        return known(p->gully & (SAW_SNAFFLER << (i - LEAF_SNAFFLER)),
+                     p->gully & (BEAT_SNAFFLER << (i - LEAF_SNAFFLER)) || (i != LEAF_GRUMBLE && p->gully & HAD_SUPPER));
     case LEAF_RATTLEBRIAR:
     case LEAF_LAMPWICK:
     case LEAF_LONG_TOM:
@@ -189,14 +201,14 @@ static const unsigned range[KINDS] = {
     [MEADOW_HARE] = AT(BRINDLEWICK_LANES) | AT(WEST_MILL_DISTRICT) | AT(DEEP_CUT) |
                     AT(LAUREL_DISTRICT) | AT(OX_ROAD) | AT(GREEN_LEAS) | AT(SALT_BANK) |
                     AT(GREYWATER) | AT(UPPER_FIELDS) | AT(ROOT_EDGE) | AT(STONE_WAY) |
-                    AT(GREAT_WOOD),
+                    AT(GREAT_WOOD) | AT(WHITE_SPINE) | AT(BELL_STREAM),
     [FOLD_LAMB] = AT(BRINDLEWICK_LANES) | AT(GREEN_LEAS) | AT(STONE_WAY) | AT(UPPER_FIELDS),
-    [WIND_FAWN] = AT(WEST_MILL_DISTRICT),
+    [WIND_FAWN] = AT(WEST_MILL_DISTRICT) | AT(ROOT_EDGE),
     [SKIMMER] = AT(BELL_STREAM),
-    [BARLEY_GOOSE] = AT(GOLDEN_DISTRICT) | AT(GREYWATER),
+    [BARLEY_GOOSE] = AT(GOLDEN_DISTRICT) | AT(GREYWATER) | AT(BELL_STREAM) | AT(WEST_MILL_DISTRICT),
     [LOCKET_OWL] = AT(WILLOWS_DISTRICT) | AT(DEEP_CUT) | AT(LAUREL_DISTRICT) | AT(OX_ROAD) |
-                   AT(STONE_WAY) | AT(SALT_BANK),
-    [FLINT_IBEX] = AT(RIDGE_TRAIL) | AT(DEEP_CUT) | AT(LAUREL_DISTRICT),
+                   AT(STONE_WAY) | AT(SALT_BANK) | AT(ROOT_EDGE),
+    [FLINT_IBEX] = AT(RIDGE_TRAIL) | AT(DEEP_CUT) | AT(LAUREL_DISTRICT) | AT(WHITE_SPINE),
     [KETTLE_CRAB] = AT(TIDAL)};
 _Static_assert(LOCATIONS <= 32, "Extend the list of historical districts");
 #undef AT

@@ -59,6 +59,8 @@ const Task *questStep(const Game *g, int quest) {
         return roadTo(BRIAR, FIELD);
     if (p->area == THORNWILD)
         return huntTask(p);
+    if (p->area == GULLY)
+        return gullyTask(p);
     if (p->area == THORN_COURT)
         return courtTask(p);
     if (p->area == ROADHOUSE || p->area == INN_CELLAR)
@@ -148,6 +150,8 @@ static const Task *errand(const Game *g) {
     const Task *spot = spotTask(g);
     if (spot)
         return spot;
+    if (wildPin(g) >= 0)
+        return wildTask(g);
     if (areaPin(g) >= 0 && routed(g->p.area) && g->p.area != areaPin(g))
         return areaWay(g->p.area, areaPin(g));
     if (guidedTravel(g) && outside(g->p.area))
@@ -225,6 +229,11 @@ const char *hintFor(const Game *g, int quest) {
         return p->court & BEAT_KING ? "He's listening. Go up to the throne and talk to him."
                                     : "Three old cords hold him up. Cut one and he wobbles. The lamp by the way in is "
                                       "safe, and going home is allowed.";
+    if (p->area == GULLY)
+        return gullyDone(p)       ? "Everything's gone home. Ma has the pan on. The stones in the side yards are still cross."
+               : gullySettled(p) ? "The heap is behind Ma's tub. Send each thing back to whoever it belongs to."
+                                 : "Nothing crosses the gold line. Pocket is by the lamp, and would love a hot supper. "
+                                   "If you'd rather not go in, that's fine too.";
     if (p->area == THORNWILD)
         return "The camp is at the south end, and nothing crosses the gold line. The hunt book at Owlhold says what "
                "to look for. Read three signs and then look around.";
@@ -548,6 +557,12 @@ static bool locate(const Game *g, Point *to, bool crossing, const Task *task, bo
         if (p->area != workArea(g, workSlot(g)) || !jobPoint(g, workSlot(g), to))
             return false;
         if (crossing && p->area == FIELD) guideCrossing(p, to);
+        return true;
+    }
+    if (id == NEIGHBOR_TARGET) {
+        *to = wildLead(g, wildPin(g));
+        if (crossing && p->area == FIELD)
+            guideCrossing(p, to);
         return true;
     }
     if (id == FOLD_TARGET && p->area == FIELD) {

@@ -105,8 +105,8 @@ void finishSave(Game *g) {
         StoryPages done = finishedStories(&snapshot);
         StoryPages earned = withoutPages(done, g->finishedStories);
         g->finishedStories = done;
-        uint64_t up = boardNews(&snapshot);
-        g->freshNotice |= (up & ~g->posted) != 0;
+        BoardNews up = boardNews(&snapshot);
+        g->freshNotice |= (up.chapters & ~g->posted.chapters) || (up.sides & ~g->posted.sides);
         g->posted = up;
         if (anyPages(earned)) {
             g->lastStory =
@@ -667,6 +667,7 @@ static void playTick(Game *g, Cmd c) {
     coastTick(g);
     cityTick(g);
     tableTick(g);
+    gullyTick(g);
     if (g->saved)
         g->saved--;
     if (g->respond)
@@ -903,7 +904,7 @@ static void playTick(Game *g, Cmd c) {
     if (g->stag.glass)
         study.held &= ~L;
     studyWildlife(g, study);
-    if (!studyRoad(g, study))
+    if (!studyNeighbors(g, study) && !studyRoad(g, study))
         studyWings(g, study);
     if (!(g->tick & 7) && (p->area == FIELD || p->area == VAULT))
         observePatrol(g);

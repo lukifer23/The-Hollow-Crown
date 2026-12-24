@@ -309,7 +309,7 @@ static void bigFights(void) {
     int big = 0;
     for (int n = 0; n < ENCOUNTERS; n++)
         big += bigFoe(n);
-    assert(big == 12 && !bigFoe(BRASS_KEEPER) && !bigFoe(CRYPT_FOES) && !bigFoe(CORD_FOES));
+    assert(big == 13 && !bigFoe(BRASS_KEEPER) && !bigFoe(CRYPT_FOES) && !bigFoe(CORD_FOES));
     for (int mode = 0; mode < 3; mode++) {
         resume(&t, byTheLamp);
         t.page = PLAY;

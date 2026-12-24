@@ -27,6 +27,10 @@ bool siteStands(const Game *g, int i) {
     if (i >= FROST_TUB && !(frostOpen(p, i) && briarOpen(p, i) && wildOpen(p, i) && courtOpen(p, i) && innOpen(p, i) && emberOpen(p, i) &&
                             deepOpen(p, i) && coastOpen(p, i) && cityOpen(p, i) && tableOpen(p, i) && againOpen(p, i) && homesOpen(p, i) && cottageOpen(p, i) && companyOpen(p, i) && clubOpen(p, i)))
         return false;
+    if (i == IVI_FRAMES && !framesOpen(p))
+        return false;
+    if (i >= GULLY_GATE && !gullyOpen(p, i))
+        return false;
     if (i >= CHOIR_STEPS && i <= OAR_RACK && !choirOpen(p, i))
         return false;
     if (i >= DOTS_LOG && i <= QUAY_LINE && !trackSiteOpen(p, i))

@@ -307,8 +307,9 @@ void studyWildlife(Game *g, Cmd c) {
     bool response = w->answer && !--w->answer;
     float heard = 25.f;
     int voice = -1;
-    bool loud = g->attack || g->dodge ||
-                (g->moving && !(c.held & L) && (p->riding || p->outfit != MOSSCLOAK));
+    bool loud = !wildFriend(p) &&
+                (g->attack || g->dodge ||
+                 (g->moving && !(c.held & L) && (p->riding || p->outfit != MOSSCLOAK)));
     for (int i = 0; i < w->count; i++) {
         const Habitat *h = homeOf(w, i);
         Animal *a = g->wild.animal + i;

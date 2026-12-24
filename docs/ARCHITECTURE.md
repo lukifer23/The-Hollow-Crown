@@ -570,7 +570,29 @@ A new room also needs a case in `plans.c`, and `tests/survey.py` fails without o
 
 **The portrait is drawn from the save**: hair, skin and coat. Nothing about it is stored except that it was painted.
 
-The next free tags are `0x20000f` and `0x210009`. **The notice board is full.** Chapters and side notices share one 64-bit word, and there are exactly 64. Widen it before adding another.
+The next free tags are in the section below.
+
+## Wild things
+
+[wilds.c](../src/game/wilds.c) has eight neighbors with 33 places to be found. **Nothing about where they are is stored.** Place, pose and shyness come from the clock, so they cost no simulation when nobody's near. [render/wilds.c](../src/render/wilds.c) draws them. They aren't in `habitat[]`, which is still the eight older animals. That table went from 151 dens to 181, and `tools/habitats.py` refuses more than fourteen within reach of any spot.
+
+[gully.c](../src/game/gully.c) has the rules of Snaffle Gully, area 82, and [render/gully.c](../src/render/gully.c) draws it. Its walls and washing lines are in [gullyplan.c](../src/game/gullyplan.c), because the map tools link the world without the fights.
+
+| Key | Stored facts |
+|---|---|
+| `0xa0501` to `0xa0508` | Where and when each neighbor was first seen, packed like the older field notes. |
+| `0x20000f` | Two bits for Ivi's frames: read, and filled. |
+| `0x200010` | Sixteen bits for the gully. See [gully.h](../src/game/gully.h). Beating Ma and having supper with her can't both be set. |
+
+**Two ways, one ending.** `gullySettled` is true after either. Everything else asks that, not which one it was.
+
+**The safe line.** Nothing passes `GULLY_LINE`, in any mode, and nothing can be hit from behind it.
+
+**Sheets aren't saved.** `Game.sheets` counts down until each one is hung up again.
+
+**The notice board has 128 places now.** `BoardNews` has one 64-bit word for chapters and one for side notices.
+
+The next free tags are `0x200011` and `0x210009`.
 
 ## Waybells
 

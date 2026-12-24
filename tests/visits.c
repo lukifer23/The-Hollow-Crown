@@ -279,8 +279,8 @@ void visitsChecks(void) {
     // Every sentence fits its box, before and after, whichever order anybody tries things in.
     int said = 0;
     for (int done = 0; done < 2; done++)
-        for (int first = VISIT_AGAIN; first <= LAST_SITE; first++)
-            for (int then = VISIT_AGAIN; then <= LAST_SITE; then++) {
+        for (int first = VISIT_AGAIN; first < IVI_FRAMES; first++)
+            for (int then = VISIT_AGAIN; then < IVI_FRAMES; then++) {
                 if (sites[first].area != sites[then].area)
                     continue;
                 resume(&g, within(callOf(sites[first].area), ALL | (done ? PUZZLES : 0)));

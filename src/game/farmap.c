@@ -55,7 +55,9 @@ const FarStop farStops[FAR_STOPS] = {
     [MAP_ARMORY] = {ARMORY, 508, 150, MAP_CITY, true, "Armor that still thinks it's on duty. It's safe by the lamp.",
                     "There's a red sign by the palace. You never have to go in."},
     [MAP_WINTER] = {BAD_WINTER, 580, 180, MAP_PALACE, true, "The winter he was so frightened of. It's safe by the door.",
-                    "There's a red sign in the Long Hall. You never have to go in."}};
+                    "There's a red sign in the Long Hall. You never have to go in."},
+    [MAP_GULLY] = {GULLY, 88, 84, MAP_SPINE, true, "The Snaffles live here, and so does everybody's other sock. It's safe by the lamp.",
+                   "There's a red sign high up on the White Spine. You never have to go in."}};
 
 static int landmarksSeen(const Save *p, int area) {
 #define SEEN(place, image, size, flags)                                                            \
@@ -122,12 +124,14 @@ static bool steppedIn(const Save *p, int i) {
         return p->city & ENTERED_ARMORY;
     case MAP_WINTER:
         return p->table & ENTERED_WINTER;
+    case MAP_GULLY:
+        return p->gully & ENTERED_GULLY;
     default:
         return false;
     }
 }
 // Nobody gets to the far end of a road without passing the near one.
-static bool beenTo(const Save *p, int i) {
+bool beenTo(const Save *p, int i) {
     if (steppedIn(p, i) || i == farStopOf(p->area))
         return true;
     for (int k = 0; k < FAR_STOPS; k++)
@@ -190,6 +194,8 @@ static bool wayOpen(const Save *p, int i) {
         return p->city & ENTERED_CITY;
     case MAP_WINTER:
         return p->table & ENTERED_ROUND;
+    case MAP_GULLY:
+        return beenTo(p, MAP_SPINE);
     default:
         return false;
     }
@@ -358,7 +364,11 @@ static const SideNotice sides[SIDE_NOTICES] = {
     [SIDE_CALLS] = {"Do come in", "NEW. Seven doors that open! Four are down in Saltwake and three are in our big tree. Wipe your feet, except at Ebb's.   - Tansy",
                     "Knock at the doors in Saltwake and Bellbough."},
     [SIDE_VISITS] = {"Nobody ever knocks", "Nine people are sitting at home with the kettle on. Three in Emberfall, three in Hushwater, three in King's Rest.   - Posy",
-                     "Knock in Emberfall, Hushwater or King's Rest."}};
+                     "Knock in Emberfall, Hushwater or King's Rest."},
+    [SIDE_FRAMES] = {"Eight empty frames", "Eight neighbors live in eight places and NOBODY has drawn them. Stand still and they'll come out. Frames by my house. - Ivi",
+                     "Look at the frames beside Ivi's house."},
+    [SIDE_GULLY] = {"Who took my sock?", "One sock, one rolling pin, one tea cozy. ALL GONE. There are small muddy feet going up the mountain.   - Yara",
+                    "Find the red sign on the White Spine. Take a hot supper."}};
 const SideNotice *sideNotice(int k) {
     return (unsigned)k < SIDE_NOTICES ? sides + k : NULL;
 }
@@ -394,6 +404,10 @@ bool sideDone(const Save *p, int k) {
         return callsAllDone(p);
     case SIDE_VISITS:
         return visitsAllDone(p);
+    case SIDE_FRAMES:
+        return wildFriend(p);
+    case SIDE_GULLY:
+        return gullyDone(p);
     case SIDE_CLUB:
         return fullMember(p);
     case SIDE_NEWCOMERS:
@@ -441,6 +455,10 @@ bool sideOpen(const Save *p, int k) {
         return beenTo(p, farStopOf(callTown(nextVisit(p))));
     case SIDE_CALLS: // Saltwake is a walk from the first morning
         return (completed(p, Q_BELL) || p->calls) && (nextCall(p) < SALT_CALLS || beenTo(p, MAP_BELLBOUGH));
+    case SIDE_FRAMES:
+        return framesOpen(p);
+    case SIDE_GULLY:
+        return p->snow & MET_YARA || p->gully;
     case SIDE_CLUB:
     case SIDE_NEWCOMERS:
         return completed(p, Q_BELL);
@@ -452,11 +470,19 @@ bool sideOpen(const Save *p, int k) {
         return false;
     }
 }
+// Which neighbor the needle goes to, or none when it's time for the frames.
+int framesNext(const Save *p) {
+    return p->frames & READ_FRAMES ? nextNeighbor(p) : -1;
+}
 int sideArea(const Save *p, int k) {
     static const int areas[SIDE_NOTICES] = {ROADHOUSE, INN_CELLAR, BRIAR, THORNWILD, THORN_COURT, CRYPT, OLD_WORKINGS, UNLIT_ROOMS,
                                             LOOKING_ROOMS, ARMORY, BAD_WINTER, FIELD, CAT_HOTEL, FIELD, FIELD, FIELD, FIELD};
     if (k == SIDE_CALLS || k == SIDE_VISITS)
         return sites[sideSite(p, k)].area;
+    if (k == SIDE_FRAMES)
+        return framesNext(p) < 0 ? FIELD : wildArea(framesNext(p));
+    if (k == SIDE_GULLY)
+        return GULLY;
     if (k == SIDE_INN)
         return BELLWATER; // The board with the price on it is outside.
     if (k == SIDE_HUNTS && !(p->wild & READ_HUNTS))
@@ -484,6 +510,10 @@ int sideSite(const Save *p, int k) {
             if (!metNew(p, i))
                 return JUNIPER + i;
         return -1;
+    case SIDE_FRAMES:
+        return framesNext(p) < 0 ? IVI_FRAMES : -1;
+    case SIDE_GULLY:
+        return gullySettled(p) ? HEAP : -1;
     case SIDE_CLUB:
         return BURDOCK;
     case SIDE_CALLS:
@@ -503,13 +533,13 @@ int sidesOpen(const Save *p) {
     return n;
 }
 // Everything on the board at once, so that something new can be noticed.
-uint64_t boardNews(const Save *p) {
-    uint64_t up = 0;
+BoardNews boardNews(const Save *p) {
+    BoardNews up = {0};
     StoryPages leads = pendingStories(p);
     for (int id = 0; id < QUEST_COUNT; id++)
-        up |= (uint64_t)hasPage(leads, id) << id;
-    _Static_assert(QUEST_COUNT + SIDE_NOTICES <= 64, "one bit for each notice");
+        up.chapters |= (uint64_t)hasPage(leads, id) << id;
+    _Static_assert(QUEST_COUNT <= 64 && SIDE_NOTICES <= 64, "one bit for each notice");
     for (int k = 0; k < SIDE_NOTICES; k++)
-        up |= (uint64_t)sideOpen(p, k) << (QUEST_COUNT + k);
+        up.sides |= (uint64_t)sideOpen(p, k) << k;
     return up;
 }

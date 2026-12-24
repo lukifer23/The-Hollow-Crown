@@ -68,6 +68,8 @@ static void followSide(Game *g, int k, bool map) {
     int spot = sideSite(&g->p, k);
     if (spot >= 0)
         followSpot(g, spot);
+    else if (k == SIDE_FRAMES)
+        pinDirection(g, WILD_PIN - framesNext(&g->p));
     else
         followArea(g, sideArea(&g->p, k));
     g->page = PLAY;

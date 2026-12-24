@@ -355,6 +355,8 @@ void room(int a) {
         sunStore();
     else if (a == BAD_WINTER)
         badWinterRoom();
+    else if (a == GULLY)
+        gullyRoom();
     else if (houseOf(a) >= 0)
         homeRoom(a);
     else if (callOf(a) >= 0)

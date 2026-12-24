@@ -597,10 +597,10 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x200003,1<<16), # a hat nobody's made yet
                       current[:92]+pack('<4I',0x200003,1,0x210001,1<<30), # worn somewhere new
                       current[:92]+pack('<II',0x210002,2000), # a place nobody's drawn yet
-                      current[:92]+pack('<II',0x20000f,1),
+                      current[:92]+pack('<II',0x200011,1),
                       current[:92]+pack('<II',0x20000e,1<<22), # a tenth far door
                       current[:92]+pack('<II',0x20000d,1<<16), # an eighth door
-                      current[:92]+pack('<II',0x20000c,1<<27), # a twenty-eighth bell
+                      current[:92]+pack('<II',0x20000c,1<<28), # a twenty-ninth bell
                       current[:92]+pack('<II',0x210009,1), # whatever comes next
                       current[:92]+pack('<II',0x110011,1<<28),
                       current[:92]+pack('<II',0x110013,1<<28),

@@ -130,7 +130,7 @@ static Cmd duel(int n, bool frost) {
     float x = e->x - g.p.x, z = e->z - g.p.z, d = dist(x, z), face = atan2f(x, z);
     Point to = {e->x, e->z};
     bool chase = true, guard = false;
-    for (int k = BRIAR_FOES; k < WINTER_END; k++) {
+    for (int k = BRIAR_FOES; k < GULLY_END; k++) {
         const Enemy *f = g.enemy + k;
         if (!hostile(&g, k) || decoy(k))
             continue;

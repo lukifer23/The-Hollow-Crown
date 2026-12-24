@@ -74,6 +74,10 @@ compare("roomtogrow", "newPaint windowBoxes".split())
 compare("newcomers", "juniper goose gooseCaught lullaby redFlag".split())
 compare("muddyknees", "burdock atHome tuft".split())
 compare("saltdoors", "tangleDoor tangle secondBowl rightShell dryRoom dryCat".split())
+compare("neighbors", ("crownPigeons pigeonBow sandSeals sealWave mouseQueue warmBrick mittenFox foxPounce buttonSquirrels buttonFound "
+                      "trufflePigs lastPiglet sixFrames broomBadger sweptStep leapfrog overTheTop fullFrames").split())
+compare("onehotsupper", "gullySign goldLineSnow lookout comeIn maAtTheTub theHeap heapGone backwardLookout".split())
+compare("snaffles", "snafflerSwing slingerWhirl grumbleRush grumbleAsleep sockBox wetSheet maSaysSorry".split())
 compare("treedoors", "bakeryDoor upsideBakery echoOffice ropeDoor twillsRopes".split())
 compare("fardoors", ("toastDoor toastWorks purl bubbleHouse bubbles quietDoor midnightKitchen newtNursery oneEye moonBooks paintDoor portrait "
                      "toyMender cocoaDoor chocolateTap").split())

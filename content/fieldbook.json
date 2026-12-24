@@ -781,6 +781,138 @@
       "text": "Swifts eat, sleep and argue without ever landing. They come back every spring. This year there was a sky to come back to.",
       "look": "Once the lid is off King's Rest, look up.",
       "note": "Thirty-one of them, all shouting. Posy waved at every single one."
+    },
+    {
+      "id": 71,
+      "key": "LEAF_BADGER",
+      "group": "NEIGHBOR_BOOK",
+      "name": "Broom badger",
+      "type": "Very clean badger",
+      "home": "Willowwood, after dark",
+      "text": "Grey coat, striped face and a broom of dry grass. It sweeps its front step every single night.",
+      "look": "Go to Willowwood when it's dark. Stand still by a little round door in a bank.",
+      "note": "It isn't tidy because somebody might come. It's tidy because somebody did, once. It was so pleased."
+    },
+    {
+      "id": 72,
+      "key": "LEAF_FROG",
+      "group": "NEIGHBOR_BOOK",
+      "name": "Puddle frog",
+      "type": "Frog, one of many",
+      "home": "Greywater and Bellwater",
+      "text": "Green, damp and never on its own. There's a lot of shouting. Nobody is cross.",
+      "look": "Find the wet grass by the river. Stand still and count the jumps.",
+      "note": "They're playing leapfrog. They invented it. They would like that written down."
+    },
+    {
+      "id": 73,
+      "key": "LEAF_FOX",
+      "group": "NEIGHBOR_BOOK",
+      "name": "Mitten fox",
+      "type": "Snow fox",
+      "home": "The White Spine",
+      "text": "White all over, with four black paws. In the snow you see the mittens first and the fox afterwards.",
+      "look": "Look for something walking in circles above Yara's lake. Then don't move.",
+      "note": "It listens, jumps, and goes in head first. There was nothing there. It does it again. It likes it."
+    },
+    {
+      "id": 74,
+      "key": "LEAF_PIG",
+      "group": "NEIGHBOR_BOOK",
+      "name": "Truffle pig",
+      "type": "Family of pigs",
+      "home": "Blackroot, in a line",
+      "text": "A big one and some little striped ones, nose to tail. They can smell a mushroom through a door.",
+      "look": "Stay still in Blackroot when a line goes by. Watch whoever's last.",
+      "note": "The last piglet stops for the same flower every time. The mother always counts. She always waits."
+    },
+    {
+      "id": 75,
+      "key": "LEAF_SQUIRREL",
+      "group": "NEIGHBOR_BOOK",
+      "name": "Button squirrel",
+      "type": "Collector",
+      "home": "Bellbough, by the roots",
+      "text": "A red squirrel with a very good tail. It's burying something shiny and hoping you didn't see.",
+      "look": "Stand still under a Bellbough tree. Is that your button?",
+      "note": "It has buried four hundred buttons and forgotten all of them. Every day it finds one. Every day is its birthday."
+    },
+    {
+      "id": 76,
+      "key": "LEAF_MOUSE",
+      "group": "NEIGHBOR_BOOK",
+      "name": "Cinder mouse",
+      "type": "Mouse, slightly singed",
+      "home": "A warm brick in Emberfall",
+      "text": "Small, sooty and round. They wait in a queue for one warm brick, and nobody pushes.",
+      "look": "Look near the walls in Emberfall, low down. Stand still until the queue moves up.",
+      "note": "Front paws first, then a slow turn to do the other end. Then back to the end of the queue. No one says 'hurry up'."
+    },
+    {
+      "id": 77,
+      "key": "LEAF_SANDSEAL",
+      "group": "NEIGHBOR_BOOK",
+      "name": "Sand seal",
+      "type": "Seal, off duty",
+      "home": "The Glass Coast",
+      "text": "It's the same color as the beach and it lies like a banana. It's not stuck. It's busy.",
+      "look": "Walk softly on the Glass Coast. Stand still by a rock with whiskers.",
+      "note": "If you wait, one of them waves. It might be a scratch. Wave back anyway."
+    },
+    {
+      "id": 78,
+      "key": "LEAF_PIGEON",
+      "group": "NEIGHBOR_BOOK",
+      "name": "Crown pigeon",
+      "type": "City bird",
+      "home": "King's Rest, by crumbs",
+      "text": "A plump grey bird with a tuft like a small gold crown. They walk about as if they own the place. They sort of do.",
+      "look": "Stand still near some pigeons in King's Rest. See who gets the crumb.",
+      "note": "Whoever finds the crumb is king, and the rest all bow. Then the crumb's gone and nobody is. It works very well."
+    },
+    {
+      "id": 79,
+      "key": "LEAF_SNAFFLER",
+      "group": "NEIGHBOR_BOOK",
+      "name": "Snaffler",
+      "type": "Borrower, in a bobble hat",
+      "home": "Snaffle Gully",
+      "text": "It has rings on its tail and somebody else's rolling pin. It'll have your sock off without undoing your boot. Then it washes the sock.",
+      "look": "Read the red sign high on the White Spine. The gully is past it.",
+      "note": "It can't resist showing off after a good swing. That's when to act. Or bring supper, and it carries your bags."
+    },
+    {
+      "id": 80,
+      "key": "LEAF_SLINGER",
+      "group": "NEIGHBOR_BOOK",
+      "name": "Slinger",
+      "type": "Mud expert",
+      "home": "Snaffle Gully",
+      "text": "It says there are eleven kinds of mud and only four of them fly properly. It'll show you all four. Stand somewhere else.",
+      "look": "Read the red sign high on the White Spine. The gully is past it.",
+      "note": "Step sideways when the string starts to whirl. It has never once missed a bowl of soup."
+    },
+    {
+      "id": 81,
+      "key": "LEAF_GRUMBLE",
+      "group": "NEIGHBOR_BOOK",
+      "name": "Grumblestone",
+      "type": "Boulder, just woken up",
+      "home": "Snaffle Gully",
+      "text": "It sat down for a think, a very long time ago. Then somebody hung washing on it. It has legs, and it's cross about those too.",
+      "look": "Read the red sign high on the White Spine. The gully is past it.",
+      "note": "Stand near a wall and step away. It gets stuck with its feet in the air. It nods off again after a while."
+    },
+    {
+      "id": 82,
+      "key": "LEAF_MA",
+      "group": "NEIGHBOR_BOOK",
+      "name": "Ma Snaffle",
+      "type": "Mother of rather a lot",
+      "home": "Snaffle Gully",
+      "text": "She can do forty sheets before breakfast. She cooks far too much, because you never know who'll come. Nobody had ever come.",
+      "look": "Read the red sign high on the White Spine. The gully is past it.",
+      "note": "A wet sheet stops her. So does somebody turning up with a hot supper, and that's quicker and nicer."
     }
   ]
 }

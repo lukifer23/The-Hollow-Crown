@@ -143,7 +143,7 @@ void interact(Game *g, int i) {
         const Gate *other = gateAt(gate->other);
         Point pt = arrival(other);
         int area = sites[other->site].area;
-        int trail = fieldPin(g) >= 0 || visitingSite(g) >= 0 || guidedTravel(g) ? g->pin : 0;
+        int trail = fieldPin(g) >= 0 || wildPin(g) >= 0 || visitingSite(g) >= 0 || guidedTravel(g) ? g->pin : 0;
         enter(g, area, pt.x, pt.z);
         g->pin=trail;
         g->face = p->yaw = atan2f(other->dx, other->dz);
@@ -203,7 +203,9 @@ void interact(Game *g, int i) {
                                : i < BURDOCK ? companyVisit(g, i)
                                : i < HOMELY ? clubVisit(g, i)
                                : i < CALL_DOOR ? homesVisit(g, i)
-                                               : callsVisit(g, i);
+                               : i < IVI_FRAMES ? callsVisit(g, i)
+                               : i < GULLY_GATE ? framesVisit(g)
+                                                : gullyVisit(g, i);
         if (!line)
             return;
     }

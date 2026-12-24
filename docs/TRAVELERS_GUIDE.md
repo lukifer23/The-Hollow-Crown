@@ -2341,6 +2341,64 @@ Saltwake is a walk south from Brindlewick on the salt road, and it's open from y
 
 </details>
 
+## Wild Neighbors
+
+Eight animals live here who weren't in anybody's book. Ivi has put up eight empty frames by the house in Brindlewick, and there's a notice about it on the board.
+
+![Eight wild neighbors](shots/wild/neighbors.jpg)
+
+**To fill a frame:** walk up slowly, stop, and wait. When the name comes up, hold **L1** until the bar fills. If you run, they hide. Wait a moment and they'll come out again. Nobody gets hurt, and nothing runs away for good.
+
+| Neighbor | Where | Watch for |
+|---|---|---|
+| **Broom badger** | Willowwood, after dark | Sweeping the step |
+| **Puddle frogs** | Greywater, and the river at Bellwater | Leapfrog |
+| **Mitten fox** | The White Spine | Going in head first |
+| **Truffle pigs** | Blackroot | The last piglet, who's always late |
+| **Button squirrels** | Bellbough, under the trees | Your button |
+| **Cinder mice** | Emberfall | The queue for the warm brick |
+| **Sand seals** | The Glass Coast | A wave |
+| **Crown pigeons** | King's Rest | Who bows to whom |
+
+Look at the frames again and the needle goes to somebody you haven't met. When all eight are full, Ivi gives you 120 coins.
+
+**There are more of the old friends too.** Hares and ibex have come up to the White Spine, geese to Bellwater and Windmere, owls and fawns to Blackroot, and more lambs, geese and hares to Hearthvale.
+
+![Ivi's frames, all full](shots/wild/frames.jpg)
+
+## Snaffle Gully
+
+Socks are going missing all over Avarra. The notice says **Who took my sock?**, and it goes up once you've met Yara on the White Spine.
+
+**It's dangerous, and it's signed.** The gate is off the road in the south of the Spine, with a red flag on it. The first press reads the sign and the second goes in. You never have to go.
+
+![The sign, the lookout, a wet sheet and the washing](shots/wild/gully.jpg)
+
+**Nothing crosses the gold line.** Pocket, the lookout, is on the safe side of it by the lamp.
+
+### The supper way
+
+Say hello to Pocket, come back with **a hot supper**, and say hello again. That's all. You don't need a sword and nobody fights. You can cook a supper on your own hearth with a fish and some honey.
+
+### The other way
+
+| Who | What they do | What to do |
+|---|---|---|
+| **Snaffler** | Swings, then does a little dance | Hit during the dance. It counts for more |
+| **Slinger** | Throws mud from behind | Go round, or put a shield up |
+| **Grumblestone** | Rolls at you. It's solid rock | Stand by a wall and step aside. It gets stuck |
+| **Ma Snaffle** | A paddle, wet socks and an apron like a door | Get her under the washing and **pull a peg** |
+
+When Ma's had about enough she shouts for the twins. If you fall over you wake up by the lamp with everything you had. Drink from the lamp whenever you like.
+
+### Afterwards
+
+Either way Ma says sorry. Behind her tub there's a heap of other people's things. **Look in it five times** and each one goes home, with 12 coins for you. When it's empty Ma starches your coat, and knocks land a bit softer from then on.
+
+The grumblestones in the side yards stay cross. There's a sock box over there with 45 coins and two bits of sky glass in it.
+
+![Ma at the tub, the heap, and no more heap](shots/wild/supper.jpg)
+
 ## Nobody Ever Knocks
 
 Nine more people are sitting at home with the kettle on, in the three far towns. Look for a picture sign, over the door in Emberfall and on a post beside it in Hushwater and King's Rest. Posy put up the notice. It waits until you've been to each town.

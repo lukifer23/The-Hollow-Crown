@@ -265,6 +265,10 @@ void sketchView(const Game *g) {
         lensScale = r / 5.52f;
         return;
     }
+    if (g->neighbors.glass) {
+        neighborLens(g);
+        return;
+    }
     if (g->wild.road) {
         roadLens(g);
         return;
@@ -322,10 +326,11 @@ void sketchMeter(const Game *g) {
         rect(189, 446, ink ? 262 : 262 * g->stag.still / STAG_WATCH, 5, TEAL, 255);
         return;
     }
-    if (g->wild.road) {
-        int hold = g->wild.still, k = LEAF_TOAST + g->wild.road - 1;
+    if (g->wild.road || g->neighbors.glass) {
+        int hold = g->wild.still, k = g->neighbors.glass ? LEAF_BADGER + haunts[g->neighbors.looking - 1].kind : LEAF_TOAST + g->wild.road - 1;
         rect(132, 408, 376, 54, INK, 214);
-        label(-320, 414, 0, CREAM, "%s    /    %s", folio[k].name, hold >= FLOWER_STUDY ? "Field note" : "Watch");
+        label(-320, 414, 0, CREAM, "%s    /    %s", folio[k].name,
+              hold >= FLOWER_STUDY ? "Field note" : g->neighbors.glass && !upAndAbout(&g->p, haunts[g->neighbors.looking - 1].kind) ? "Fast asleep" : "Watch");
         rect(189, 446, 262, 5, 0x536075, 255);
         rect(189, 446, 262 * hold / FLOWER_STUDY, 5, TEAL, 255);
         return;

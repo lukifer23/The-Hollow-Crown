@@ -52,7 +52,7 @@ void fire(Game *g, int n, int weaponId, float x, float z, float yaw, float reach
 }
 bool bigFoe(int n) {
     return n == UNDERTOW || n == OLD_HEDGE_FOE || (n >= QUARRY_FOES && n < QUARRY_FOES + QUARRIES) || n == KING_FOE ||
-           n == COPPER_FOE || n == COLOSSUS_FOE || n == BIG_DIM_FOE || n == LOOKING_FOE || n == EMPTY_FOE || n == WINTER_FOE;
+           n == COPPER_FOE || n == COLOSSUS_FOE || n == BIG_DIM_FOE || n == LOOKING_FOE || n == EMPTY_FOE || n == WINTER_FOE || n == MA_FOE;
 }
 // Heavy blows stop anybody once. Something this big then plants its feet, so
 // that one move can't keep it from ever having a turn. A caught blow still does.
@@ -109,6 +109,8 @@ void strike(Game *g, int n, int id, int amount) {
     if (armorFoe(n) && !(amount = armorBlow(g, n, id, amount)))
         return;
     if (winterFoe(n) && !(amount = winterBlow(g, n, amount)))
+        return;
+    if (gullyFoe(n) && !(amount = gullyBlow(g, n, amount)))
         return;
     amount = lands(g, n, amount);
     f->amount = amount;
@@ -196,6 +198,10 @@ void strike(Game *g, int n, int id, int amount) {
     }
     if (winterFoe(n)) {
         winterWon(g, n);
+        return;
+    }
+    if (gullyFoe(n)) {
+        gullyWon(g, n);
         return;
     }
     if (n >= ASH_WOLVES) {
@@ -335,6 +341,8 @@ void hurt(Game *g, int n, bool wave) {
     }
     if (loss > 0 && g->p.outfit == FEATHER_MAIL)
         loss = (3 * loss + 2) / 4;
+    if (loss > 0 && gullyDone(&g->p)) // Starch
+        loss = (9 * loss + 5) / 10;
     if (g->parade.active) {
         if (!g->shield && g->parade.ribbons > 0)
             --g->parade.ribbons;

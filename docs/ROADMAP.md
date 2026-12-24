@@ -34,7 +34,7 @@ The owner approved this order on 23 December 2026. Each release is finished, tes
 * [x] **0.991 · Quick ways round.** [Waybells](TRAVELERS_GUIDE.md#waybells) between found places, no more flashing, a lighter frame everywhere, six furnished rooms, and permanent checks that nothing to do can go missing from the lists and maps.
 * [x] **0.992 · Doors in Saltwake and Bellbough.** [Seven of them](TRAVELERS_GUIDE.md#do-come-in), with five puzzles, two shops to buy into and somebody in every one. No plain or empty rooms.
 * [x] **0.993 · Doors in Hushwater, Emberfall and King's Rest.** [Nine of them](TRAVELERS_GUIDE.md#nobody-ever-knocks), with seven things to work out, three more shops and a portrait of whoever's playing.
-* [ ] **0.994 · Wild things.** More kinds of animals, more of them, and new enemies where they belong. Danger is signed, and stays away from towns and main roads.
+* [x] **0.994 · Wild things.** [Eight new neighbors](TRAVELERS_GUIDE.md#wild-neighbors), thirty more of the old ones, and [Snaffle Gully](TRAVELERS_GUIDE.md#snaffle-gully), where the danger is signed and one hot supper settles it.
 * [ ] **0.995 · Treasures.** Weapons, one-of-a-kind items, collections and somewhere at home to show them. Better uses for Frost, Glow and the bell maul.
 * [ ] **0.996 · Music and weather.**
 * [ ] **0.997 · Work, play and money.** Bounties, fishing, more for the club, fairer earnings measured in coins per hour, and more to invest in.
@@ -53,7 +53,7 @@ The owner asked for these on 23 December 2026. The order is a proposal. What's t
 * [x] **A bigger cottage.** Paid improvements that change how it looks. [0.97](TRAVELERS_GUIDE.md#room-to-grow) has a porch, a loft, a sunroom, paint, lamps, flowers and a weathervane.
 * [x] **Somebody to share it with.** [0.98](TRAVELERS_GUIDE.md#room-for-two) has three newcomers, nine funny favors and a party on the green. The player picks "get married" or "best friends", and it works the same either way. Everybody in it is a grown-up. The owner has approved the best friend choice.
 * [x] **Garden, hunting and prospecting.** Each one is a skill with things to learn, find and make. [0.99](TRAVELERS_GUIDE.md#muddy-knees) has a club for them. The hunting is following footprints, and nobody gets hurt.
-* [ ] **A livelier wild.** More kinds of animals and more of them, and more hostile creatures and people in the places that suit them. Danger stays behind its signs.
+* [x] **A livelier wild.** [0.994](TRAVELERS_GUIDE.md#wild-neighbors). More kinds of animals and more of them, and more hostile creatures and people in the places that suit them. Danger stays behind its signs.
 * [ ] **Things to find.** Weapons, unique items and collections worth hunting for.
 * [ ] **Music and weather.** More tunes, and weather that changes how a place looks and sounds. [0.98](VALIDATION.md#098--room-for-two) has rainbows and drifting petals.
 * [ ] **More to look at.** Buildings, bosses and interiors, alongside all of the above.

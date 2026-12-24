@@ -66,6 +66,18 @@ enum {
     LEAF_FLURRY,
     LEAF_WINTER,
     LEAF_SWIFT,
+    LEAF_BADGER, // In the order of wilds.h
+    LEAF_FROG,
+    LEAF_FOX,
+    LEAF_PIG,
+    LEAF_SQUIRREL,
+    LEAF_MOUSE,
+    LEAF_SANDSEAL,
+    LEAF_PIGEON,
+    LEAF_SNAFFLER, // In the order of the species
+    LEAF_SLINGER,
+    LEAF_GRUMBLE,
+    LEAF_MA,
     PLATE_COUNT
 };
 enum {
@@ -78,6 +90,7 @@ enum {
     LITTLE_WINGS,
     LEGENDS,
     NIGHT_BOOK,
+    NEIGHBOR_BOOK,
     DIVISIONS
 };
 enum { NO_SIGN, GLIMPSE, PICTURE, FIELD_NOTE };
@@ -104,6 +117,10 @@ enum {
     WARDENS_HALL,
     MARCH_TOWN,
     SUNK_CHOIR,
+    WHITE_SPINE,
+    EMBER_TOWN,
+    SHINING_SHORE,
+    CAPITAL_STREETS,
     LOCATIONS
 };
 enum { LOCALE_BITS = 4095, DUSK_NOTED = 4096, RAIN_NOTED = 8192, ACTION_NOTED = 16384 };

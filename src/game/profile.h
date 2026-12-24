@@ -5,7 +5,7 @@
 // Later changes use tagged, bounded 32-bit values. Missing tags default to zero.
 // A contact has a permanent one-based ID in content/conversations.json.
 // The table never uses the order of a scene, quilt or schedule.
-enum { CONTACTS = 44, MAP_FLAGS = 4, FIELD_PAGES = 8, WING_PAGES = 3, ROAD_PAGES = 7 };
+enum { CONTACTS = 44, MAP_FLAGS = 4, FIELD_PAGES = 8, WING_PAGES = 3, ROAD_PAGES = 7, WILD_PAGES = 8 };
 // IDs also index the packed save records. Append new values. Never base
 // recovery on map position, site ordinals, or the current inventory.
 enum {
@@ -232,6 +232,9 @@ typedef struct {
     int bowlTill, bakeryTill;
     unsigned visits; // Nine more, in Emberfall, Hushwater and King's Rest. See visits.h.
     int toastTill, quietTill, cocoaTill;
+    uint16_t wildLife[WILD_PAGES]; // Eight neighbors, and the frames they go in. See wilds.h.
+    unsigned frames;
+    unsigned gully; // Snaffle Gully, and what went home. See gully.h.
     unsigned company; // Three newcomers, and which of them moved in. See housemate.h.
     unsigned cottage; // What Talla has built, and the colors. See hillside.h.
     unsigned finery, dressed; // Pretty things, and which of them are on. See finery.h.

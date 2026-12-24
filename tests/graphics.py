@@ -1862,3 +1862,35 @@ least(grown,"patch",(0,120,640,384),lambda r,g,b:r>200 and 110<g<190 and b<90,22
 least(grown,"patch",(0,120,640,384),lambda r,g,b:b>185 and g>170 and 110<r<190,400)
 least(grown,"patch",(0,120,640,480),lambda r,g,b:80<r<140 and 150<g<205 and 130<b<190,3800)
 print("PASS the club's barrow, four beds, a rock, three sets of feet and a hare who stayed to look")
+
+# Eight neighbors, each caught at its favorite trick. Then the Snaffles, before supper and after it.
+wild = capture(("sealWave","warmBrick","foxPounce","buttonFound","lastPiglet","sweptStep","overTheTop","sixFrames","fullFrames"),
+               width=320, route="build/neighbors.txt", index="build/neighbors-points.txt", verify=True)
+least(wild,"sealWave",(40,180,640,300),lambda r,g,b:r>205 and g>185 and b>160,900) # Three bibs
+least(wild,"warmBrick",(260,320,400,440),lambda r,g,b:r>230 and 175<g<215 and b<120,2600) # Whoever's first gets the warm bit
+least(wild,"foxPounce",(220,130,420,310),lambda r,g,b:r<45 and g<45 and b<60,900) # Two black socks, and no head
+least(wild,"buttonFound",(50,120,480,300),lambda r,g,b:70<r<140 and 35<g<75 and b<60,5000)
+least(wild,"lastPiglet",(340,170,560,320),lambda r,g,b:r<70 and g<45 and b<55 and r>=b,8000)
+least(wild,"sweptStep",(320,150,460,420),lambda r,g,b:min(r,g,b)>105 and max(r,g,b)-min(r,g,b)<45,3500)
+least(wild,"overTheTop",(90,110,600,440),lambda r,g,b:g>r+15 and g>b+30 and g>70,3500)
+def drawn(image): # Ink on the paper in the frames
+    return pixels_in(image,(150,170,390,300),lambda r,g,b:r>215 and g>190 and b>105)
+assert drawn(wild["sixFrames"])>1200 and drawn(wild["fullFrames"])>1200
+assert ImageChops.difference(wild["sixFrames"].crop((150,190,390,300)),wild["fullFrames"].crop((150,190,390,300))).getbbox()
+supper = capture(("gullySign","lookout","comeIn","maAtTheTub","theHeap","heapGone"), width=320, route="build/onehotsupper.txt",
+                 index="build/onehotsupper-points.txt", verify=True)
+least(supper,"gullySign",(220,130,360,190),lambda r,g,b:r>180 and g<85 and b<75,3500) # You can't say it wasn't signed
+least(supper,"lookout",(130,200,230,300),lambda r,g,b:r>200 and 150<g<215 and b<120,450) # A very smart raincoat
+least(supper,"maAtTheTub",(200,60,640,130),lambda r,g,b:r>200 and g>180 and 110<b<170,1500)
+least(supper,"theHeap",(180,220,420,340),lambda r,g,b:r>190 and 140<g<200 and b<110,900)
+def gully_budget(frames): # No dearer than anywhere else with a gold line in it
+    inside = [r for r in frames if int(r['area'])==82]
+    tris = sorted(int(r['tris']) for r in inside)
+    assert len(inside)>2000 and tris[len(tris)//2]<17000 and sum(int(r['upload_bytes'])>0 for r in inside)<=2, (len(inside),tris[len(tris)//2])
+fight = capture(("snafflerSwing","grumbleRush","wetSheet"), width=320, route="build/snaffles.txt",
+                index="build/snaffles-points.txt", verify=True, metrics=gully_budget)
+orange = lambda r,g,b:r>235 and 125<g<175 and 60<b<125
+least(fight,"snafflerSwing",(120,250,400,360),orange,700) # Where not to stand
+least(fight,"grumbleRush",(0,170,640,480),orange,2500)
+least(fight,"wetSheet",(200,130,420,330),lambda r,g,b:170<r<205 and g>200 and b>200,4500) # Mostly laundry
+print("PASS eight neighbors at it, one signed gully, and a family before and after supper")

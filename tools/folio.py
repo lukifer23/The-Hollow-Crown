@@ -14,6 +14,7 @@ GROUPS = (
     "LITTLE_WINGS",
     "LEGENDS",
     "NIGHT_BOOK",
+    "NEIGHBOR_BOOK",
 )
 KEYS = ("key", "group", "name", "type", "home", "text", "look", "note")
 
