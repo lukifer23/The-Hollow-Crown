@@ -400,7 +400,7 @@ static void rival(const Game *g) {
     float x = s->x + 3.6f, z = s->z - .7f;
     for (int k = -1; k <= 1; k += 2) {
         quad((V){x + 1.05f * k, 0, z - 1.1f}, (V){x, 1.35f, z - 1.1f}, (V){x, 1.35f, z + 1.1f}, (V){x + 1.05f * k, 0, z + 1.1f}, k > 0 ? 0xe8c04a : 0xc99a34);
-        quad((V){x, 1.35f, z - 1.1f}, (V){x + 1.05f * k, 0, z - 1.1f}, (V){x + 1.05f * k, 0, z + 1.1f}, (V){x, 1.35f, z + 1.1f}, 0x8a6a2c);
+        quad((V){x, 1.31f, z - 1.08f}, (V){x + 1.02f * k, 0, z - 1.08f}, (V){x + 1.02f * k, 0, z + 1.08f}, (V){x, 1.31f, z + 1.08f}, 0x8a6a2c);
     }
     tri((V){x - 1, 0, z + 1.04f}, (V){x + 1, 0, z + 1.04f}, (V){x, 1.3f, z + 1.04f}, 0x3b2430);
     tri((V){x + 1, 0, z - 1.04f}, (V){x - 1, 0, z - 1.04f}, (V){x, 1.3f, z - 1.04f}, 0x3b2430);

@@ -841,7 +841,7 @@ void cellarBody(const Enemy *e, int kind, V pos, float t) {
     }
     float rim = .28f + 1.56f * k;
     if (e->toy > 0 && e->hp > 0) { // Bare. You can see the soup it wishes it had.
-        taper(at.x, rim - .02f, at.z, .84f * k, .84f * k, .02f, 14, SOOT);
+        taper(at.x, rim - .02f, at.z, .84f * k, .84f * k, .035f, 14, SOOT);
         smoke((V){at.x, rim, at.z}, t * 1.6f, .7f);
     } else
         lid((V){at.x, rim + .03f + (e->move == LID_TOSS ? .5f * wind : .04f * fabsf(sinf(t * 5))), at.z}, .06f + .3f * wind * (e->move == LID_TOSS), t * .7f, .98f * k);

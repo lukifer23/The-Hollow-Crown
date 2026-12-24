@@ -420,7 +420,7 @@ static void hoard(int gone, bool done) {
         limb((V){x - .9f, .9f, z - .5f}, (V){x - .2f, 1.2f, z - .5f}, .08f, .08f, 7, 0xe0b078);
     if (gone < 2) { // Tansy's cup
         taper(x + .4f, .95f, z - .5f, .1f, .16f, .2f, 9, 0x4f86c0);
-        taper(x + .4f, 1.13f, z - .5f, .13f, .13f, .02f, 9, 0x2c4a70);
+        taper(x + .4f, 1.13f, z - .5f, .13f, .13f, .03f, 9, 0x2c4a70);
     }
     if (gone < 3) // Nub's glove
         for (int k = 0; k < 4; k++)

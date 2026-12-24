@@ -95,15 +95,15 @@ void larkEmblem(V center, float size, LarkSide side, bool key, bool lit) {
     // A rising fan of long primaries in three bands.
     V joint = pt(m, 11, -4, .014f);
     tri(joint, pt(m, -45, 9, .014f), pt(m, -74, 74, .014f), tip);
-    tri(joint, pt(m, -76, 48, .014f), pt(m, -53, 4, .014f), blue);
-    tri(joint, pt(m, -72, 23, .014f), pt(m, -40, -12, .014f), dark);
-    tri(joint, pt(m, -34, 2, .019f), pt(m, -70, 70, .019f), pale);
+    tri(joint, pt(m, -76, 48, .018f), pt(m, -53, 4, .018f), blue);
+    tri(joint, pt(m, -72, 23, .022f), pt(m, -40, -12, .022f), dark);
+    tri(joint, pt(m, -34, 2, .026f), pt(m, -70, 70, .026f), pale);
     tri(pt(m, -32, 1, .019f), pt(m, -16, -2, .019f), pt(m, -70, 45, .019f), tip);
     tri(joint, pt(m, -48, -9, .021f), pt(m, -28, -20, .021f), blue);
     tri(pt(m, -26, -15, .023f), pt(m, 5, -9, .023f), pt(m, -33, -10, .023f), tip);
     // Head, copper cheek, eye ring, beak and the two fine plumes.
     tri(pt(m, 27, 26, .012f), pt(m, 14, 51, .012f), pt(m, 47, 40, .012f), tip);
-    tri(pt(m, 31, 29, .012f), pt(m, 30, 58, .012f), pt(m, 49, 39, .012f), blue);
+    tri(pt(m, 31, 29, .0135f), pt(m, 30, 58, .0135f), pt(m, 49, 39, .0135f), blue);
     oval(m, 40, 21, 27, 23, .015f, tip);
     tri(pt(m, 13, 20, .018f), pt(m, 65, 20, .018f), pt(m, 39, -9, .018f), pale);
     oval(m, 31, 10, 8, 6, .022f, sun);

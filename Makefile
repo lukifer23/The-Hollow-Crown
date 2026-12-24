@@ -184,6 +184,16 @@ build/crown: $(native_game)
 	$(CC) $(OPT) $(CFLAGS) $(LDFLAGS) $^ $(SDL_LIBS) -lm -o $@
 build/fullview: $(native_game) build/native/tests/fullview.o
 	$(CC) $(OPT) $^ $(SDL_LIBS) -lm -Wl,--wrap=inFrustum -o $@
+build/twice.c: src/render/land.c
+	sed 's/^void tri(V a, V b, V c, Color col) {/void noteFace(V a, V b, V c, Color col);\n&\n    noteFace(a, b, c, col);/' $< > $@
+build/twice-rig.c: src/render/rig.c
+	sed 's/^    nv += 3 \* m->triangles;/    void noteModel(int first, int n);\n    noteModel(nv, 3 * m->triangles);\n&/' $< > $@
+build/twice: $(filter-out build/native/src/render/land.o build/native/src/render/rig.o,$(native_game)) build/twice.c build/twice-rig.c tests/twice.c
+	$(CC) -O1 -g -no-pie -fno-omit-frame-pointer $(WARN) $(SDL_CFLAGS) $^ $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=endLandmark -Wl,--wrap=treerange -o $@
+check-mash: build/mash trace
+	python3 tests/mash.py
+check-flashes: build/twice trace
+	python3 tests/flashes.py
 check-visibility: desktop build/fullview trace
 	python3 tests/visibility.py
 debug: build/debug
@@ -200,6 +210,8 @@ headless: build/adventure
 build/adventure: $(native_test)
 	$(CC) $(OPT) $(CFLAGS) $(LDFLAGS) $^ -lm -o $@
 build/sanitize: $(san_test)
+	$(CC) $(SAN) $^ -lm -o $@
+build/mash: $(call debugobj,$(CORE) tests/mash.c)
 	$(CC) $(SAN) $^ -lm -o $@
 build/failures: $(call native,$(CORE) tests/failures.c)
 	$(CC) $(OPT) $^ -lm -Wl,--wrap=write,--wrap=fsync,--wrap=renameat,--wrap=fstatvfs -o $@
@@ -274,5 +286,5 @@ tour: desktop trace
 clean:
 	rm -f build/folio.inc build/bestiary.h build/naturalist.h build/bank.h build/score.h
 	rm -rf build/native build/san build/cross
-	rm -f build/coaster.inc build/bedtime.inc build/signs.inc build/procession.inc build/habitats.inc build/classroll.inc build/footpaths build/footpaths.inc build/fullview build/village.png build/routines.inc build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/shelf build/pad build/pages build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/tippet.h build/paperlock.inc build/osier.inc build/workshop.h build/survey build/survey.txt build/survey-*.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
-.PHONY: check-map check-routes check-visibility endurance music desktop headless tekko debug test emulate package benchmark trace clean capture tour
+	rm -f build/coaster.inc build/bedtime.inc build/signs.inc build/procession.inc build/habitats.inc build/classroll.inc build/footpaths build/footpaths.inc build/fullview build/mash build/twice build/twice.c build/twice-rig.c build/village.png build/routines.inc build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/shelf build/pad build/pages build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/tippet.h build/paperlock.inc build/osier.inc build/workshop.h build/survey build/survey.txt build/survey-*.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
+.PHONY: check-mash check-flashes check-map check-routes check-visibility endurance music desktop headless tekko debug test emulate package benchmark trace clean capture tour

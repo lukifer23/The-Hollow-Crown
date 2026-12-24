@@ -399,7 +399,7 @@ void storeScene(const Game *g) {
         glowPool(SUN_STORE, x, z, 2 + 2.2f * level, 60 + (int)(120 * level), MORNING);
         if ((k & RETURNED_HOURS) && i == 2 && !g->dawnTurn) { // One goldfish. Best house in Avarra.
             first = nv;
-            taper(x, .54f, z, 1.5f, 1.5f, 1.6f, 14, 0x6fb4d8);
+            taper(x, .54f, z, 1.52f, 1.52f, 1.6f, 14, 0x6fb4d8);
             aglow(first);
             float a = t * .5f;
             V f = {x + 1.56f * sinf(PI + .5f * sinf(a)), 1.3f + .16f * sinf(t), z + 1.56f * cosf(PI + .5f * sinf(a))};
@@ -547,7 +547,7 @@ void badWinterScene(const Game *g) {
     if (spring && inView(0, 14.6f, 6)) {
         for (int i = 0; i < 9; i++) { // Grass first
             float a = i * 2.4f, r = .85f * sqrtf(i);
-            taper(r * sinf(a), .012f, 14.6f + r * cosf(a), 1.05f, .9f, .014f, 9, i % 2 ? SPRINGGREEN : 0x92c47e);
+            taper(r * sinf(a), .012f + .002f * i, 14.6f + r * cosf(a), 1.05f, .9f, .014f, 9, i % 2 ? SPRINGGREEN : 0x92c47e);
         }
         for (int i = 0; i < 24; i++) {
             float a = i * 2.4f, r = .55f * sqrtf(i), x = r * sinf(a), z = 14.6f + r * cosf(a), sway = .05f * sinf(t * 1.4f + i), h = .4f + .16f * speck(i);

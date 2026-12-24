@@ -157,7 +157,7 @@ static void houseFront(const Face *f, float half, Color door, int seed, bool sho
         quoins(f, s * half, -s, .62f, 2.6f, 0xc9a088);
         plate(f, s * half * .34f, 2.35f, .07f, .07f, .95f, TIMBER);
     }
-    plate(f, 0, 2.3f, .1f, half, .14f, TIMBER);
+    plate(f, 0, 2.3f, .086f, half, .14f, TIMBER);
     plate(f, 0, 3.16f, .16f, half + .1f, .16f, TIMBER);
     float at = -half * .42f;
     doorway(f, at, .5f, 1.35f, 0xb98a72, door, BRASSWORK);

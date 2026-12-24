@@ -47,7 +47,7 @@ static void wheel(const Game *g, int ring, int lit) {
     float inner = .38f + ring * .52f, outer = inner + .52f;
     Color edge = focus ? 0xffe391 : 0x452c43;
     float f = ring < lit ? .91f : focus ? .653f : .376f;
-    float z = 6.804f;
+    float z = 6.804f + .002f * ring; // Corners of one ring cross the next as it turns
     for (int k = 0; k < PANES; k++) {
         float turn = a + k;
         V p = pane(turn - .464f, inner + .015f, z), q = pane(turn + .464f, inner + .015f, z);

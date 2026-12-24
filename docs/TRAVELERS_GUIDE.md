@@ -1,5 +1,7 @@
 # A traveler's guide to Avarra
 
+In a hurry? [Start here](START_HERE.md). It's one page.
+
 ## Before you put the game away
 
 Press **Start → Save now**. Look for **Saved**. When you’re done, use **Save and return to title**, then **Exit game**. Choose the power icon at the launcher and confirm. A dark display can still be using the battery.
@@ -72,7 +74,7 @@ Every place you've found is on one big sheet of paper. Open it with **Start → 
 
 ### Waybells
 
-There's a bell on a post in the middle of Brindlewick, humming. There's another in every place on the world map, 27 in all. Nobody remembers who hung them.
+There's a bell on a post in the middle of Brindlewick, humming. There's another in every place on the world map, 29 in all. Nobody remembers who hung them.
 
 ![The waybell in Brindlewick](shots/bells/waybell.jpg)
 ![Ring for where?](shots/bells/ring.png)

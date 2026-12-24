@@ -148,7 +148,7 @@ void devices(Game *g) {
                 limb((V){s.x, 1.191, s.z}, (V){0, 4.25, 13.164}, .025, .025, 4, c);
             }
             rune(i, (V){s.x, 1.823f + .156f * sinf(t * 2.4f + i), s.z}, .522, true, c);
-            wheel((V){s.x, 1.823f + .156f * sinf(t * 2.4f + i), s.z}, .674, .067, 16,
+            wheel((V){s.x, 1.823f + .156f * sinf(t * 2.4f + i), s.z + .015f}, .674, .067, 16,
                   lit ? PEARL : BRONZE);
         }
         rune(RUNE_SUN, (V){0, 4.25, 13.132}, 1.72, true,

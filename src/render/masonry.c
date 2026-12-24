@@ -79,9 +79,9 @@ void window(const Face *f, float u, float y, float half, float high, bool pointe
 void shutterPair(const Face *f, float u, float y, float half, float high, Color c) {
     for (int s = -1; s <= 1; s += 2) {
         float at = u + s * (half + .13f + half * .5f);
-        facing(f, at, y, .09f, half * .48f, high, c);
+        facing(f, at, y, .105f, half * .48f, high, c);
         for (int i = 0; i < 3; i++)
-            facing(f, at, y + high * (.1f + .29f * i), .1f, half * .36f, high * .2f, shade(c, i % 2 ? .74f : .8f));
+            facing(f, at, y + high * (.1f + .29f * i), .115f, half * .36f, high * .2f, shade(c, i % 2 ? .74f : .8f));
     }
 }
 void doorway(const Face *f, float u, float half, float high, Color stone, Color wood, Color metal) {
@@ -317,7 +317,7 @@ void barrelVault(float w, float d, float spring, float rise, int bays, Color roo
     }
     for (int s = -1; s <= 1; s += 2)
         for (int i = 0; i < STEPS; i++)
-            tri((V){0, spring, s * d}, (V){p[i].x, p[i].y, s * d}, (V){p[i + 1].x, p[i + 1].y, s * d}, shade(roof, s > 0 ? 1.02f : .84f));
+            tri((V){0, spring, s * (d + .01f)}, (V){p[i].x, p[i].y, s * (d + .01f)}, (V){p[i + 1].x, p[i + 1].y, s * (d + .01f)}, shade(roof, s > 0 ? 1.02f : .84f));
 }
 // Everybody important in the last three hundred years, and a duck.
 void painting(const Face *f, float u, float y, float half, float high, int subject, Color frame) {

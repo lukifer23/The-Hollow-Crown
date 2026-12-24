@@ -3030,6 +3030,52 @@ This release hasn't run on a Tekko yet, so there are no frame rates for the new 
 
 The package is 27,694,449 bytes, SHA-256 `6bcb3ccd693c03e121d7249dff28a9958fdaf2b19d88a4ec2945a9ce0067146b`. The ARM executable is `bffcbb852cdb7fc1543dbf2091016a3c47b263710c1a80d997dec1328e649fac`.
 
+## 0.9999 · Nothing Flickers
+
+The candidate for 1.0. There's nothing new to play.
+
+![Four places that used to flash: teal water beside the stepping stones, a red awning on the green, a yellow tent in the woods and a big glass drum, all painted solid](shots/flash/mended.jpg)
+
+### Flashing
+
+The owner saw flashing by the porch in 0.99, and that was mended. Before 1.0 the whole game was due another look. The old detector said nothing was wrong. A new one watches the finished picture over every recorded journey, and it found **81 kinds of flashing**.
+
+| | First look | Now |
+|---|---:|---:|
+| Kinds of flashing found | 81 | 0 |
+| Biggest patch, of 307,200 pixels | 48,190 | under 50 |
+| Times it looked | about 23,700 | 61,991 |
+
+* **The biggest** was the water in the Singing Rill, right across the floor. The two layers were a millimeter apart.
+* **Most of the rest** was cloth painted on both sides in two colors: Ivi's awning, a tent, the washing in the Drowned March and a cloak in the Low Crypt.
+* **The others** were things like shutters, a drum, lids, rugs, a pear tree, road signs and Yara's rope. Some shadows were at exactly the same height as the rugs they fell on.
+* **Two more turned up at the very end,** when the test got stricter. Tansy the line mender's cuff flickered while you talked. And a hedgeback that backed into the camera filled the screen with a flat green slab. Now a creature isn't drawn while the camera is inside it. Its shadow and its warnings still are.
+* **What it lets by:** a patch under 50 pixels, and the soft edges of a painted face when it's close enough to fill the screen. With Tansy's old cuff put back, it still fails.
+
+It only looks where the journeys go. Somewhere they don't go could still have a small patch.
+
+### Pressing everything
+
+A new test plays part of a journey, then does what a small child does and presses everything. **315 of them played for an hour each,** three from each journey, with the memory checkers on. Nothing crashed, nobody got stuck in a page, and there was always a save that loads. They're random button presses and not children, so they can't say whether it's fun or clear.
+
+### A long session
+
+An hour of play, twelve times round the valley with 24 saves and reloads. Memory went from 175 MB to 182 MB, and the slowest one in twenty frames took 0.4 ms at the start and at the end. A first run climbed to 5.9 GB. That was the test getting ahead of the graphics card while other tests were using it. Told to wait for the card, as a real screen makes it, it stayed between 160 and 166 MB with the card just as busy.
+
+### Checks
+
+All on a desktop computer. The ARM results are the handheld's own program run under emulation, not on a handheld.
+
+* **Every route and check: 199 of 199,** and 199 of 199 with the memory and arithmetic checkers on.
+* **Pictures:** all 107 graphics checks pass, and all six parts of the visibility survey.
+* **The old flashing detector:** 171 places.
+* **ARMv7, under emulation:** all 105 packaged replays, 199 of 199 routes and checks, the old saves and the sound all pass.
+* **Cost:** the same. Outdoors on `gonefishing` the middle frame has 37,619 triangles, and had 37,623. The most is still 47,972.
+
+This release hasn't run on a Tekko, and no child has played it. Both of those still matter more than anything on this page.
+
+The package's SHA-256 is `07891039a734c725057653d0f9ac643b72e180b7802a18fd63fa164a855aa8a9`. The handheld program's is `2d28c6ae9820dcdbde370cd258f00d51730b2eadc60a7ad63acc678fc3503191`.
+
 ## 0.999 · Ready or Not
 
 The first chapter of the Age of Dawn: a gap in the stars, a lamp for a dragon and a very long game of hide-and-seek.

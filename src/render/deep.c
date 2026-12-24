@@ -308,7 +308,7 @@ void pillowRoom(void) {
         int n = i == 2 ? 2 : 3;
         for (int k = 0; k < n + 1; k++) {
             float y = k < n ? 0 : .8f, x = r->x + (k < n ? (k - (n - 1) * .5f) * 1.1f : 0);
-            limb((V){x, y + .46f, r->z - r->deep * .9f}, (V){x, y + .46f, r->z + r->deep * .9f}, .5f, .5f, 9, patches[(i * 2 + k) % 6]);
+            limb((V){x, y + .46f, r->z - r->deep * .9f - .02f * k}, (V){x, y + .46f, r->z + r->deep * .9f + .02f * k}, .5f, .5f, 9, patches[(i * 2 + k) % 6]);
         }
     }
     // Eider's chair, a small table and a cup.

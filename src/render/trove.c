@@ -629,7 +629,7 @@ void treasureHall(void) {
     }
     // The sun in the middle, with its sky
     ringBand(0, 0, .02f, 1.9f, 4.1f, 24, LAPIS, shade(LAPIS, .88f));
-    ringBand(0, 0, .034f, 4, 4.24f, 32, GILDED, 0xffdc86);
+    ringBand(0, 0, .042f, 4, 4.24f, 32, GILDED, 0xffdc86);
     for (int i = 0; i < 16; i++) {
         float a = i * PI / 8, r = i % 2 ? 3.2f : 3.8f, h = .1f;
         tri((V){1.95f * sinf(a - h), .036f, 1.95f * cosf(a - h)}, (V){r * sinf(a), .036f, r * cosf(a)}, (V){1.95f * sinf(a + h), .036f, 1.95f * cosf(a + h)}, i % 2 ? 0xffe6a0 : GILDED);

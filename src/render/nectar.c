@@ -18,7 +18,8 @@ static void stalk(V base, V tip, int host, float n, float d) {
         V out = {a * .18f * c, .18f, a * .18f * s};
         tri(base, addV(mid, out), mid, stem);
         if (host == SILVER_REED) {
-            tri(base, mid, addV(tip, scaleV(out, 1.31f)), 0x7caa72);
+            V turn = {-.03f * s, 0, .03f * c}; // In front of the leaf below, not in it
+            tri(base, addV(mid, turn), addV(addV(tip, scaleV(out, 1.31f)), turn), 0x7caa72);
         } else if (host == HUMMING_FERN) {
             for (int j = 0; j < 3; j++) {
                 V b = addV(mid, (V){0, .086f * j, 0});

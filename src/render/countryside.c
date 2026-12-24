@@ -155,6 +155,7 @@ static void roadSeal(float x, float y, float z, int side, int area, Color tile) 
         tri(INLAY(.034f, .217f), INLAY(.016f, .553f), INLAY(.182f, .573f), 0xfada88);
     } else if (area == SPINE) {
         tri(INLAY(-.65f, -.324f), INLAY(-.324f, .257f), INLAY(.05f, -.324f), 0x87ceff);
+        x += .015f * side; // The near mountain, in front of the far one
         tri(INLAY(-.396f, -.324f), INLAY(.134f, .582f), INLAY(.614f, -.324f), 0xb6e9fd);
         x += .03f * side;
         tri(INLAY(-.192f, .024f), INLAY(.134f, .582f), INLAY(.426f, .031f), 0xffffff);
@@ -164,14 +165,17 @@ static void roadSeal(float x, float y, float z, int side, int area, Color tile) 
             float h = .25f * s;
             quad(INLAY(-.48f, h - .061f), INLAY(.047f, h - .061f), INLAY(.047f, h + .061f),
                  INLAY(-.48f, h + .061f), 0xffcd75);
+            x += .015f * side;
             quad(INLAY(0, h - .072f), INLAY(.47f, h - .19f), INLAY(.47f, h + .19f),
                  INLAY(0, h + .072f), s > 0 ? 0x80ffea : 0xffaf61);
         }
     } else if (area == BLACKROOT) {
         quad(INLAY(-.344f, -.33f), INLAY(-.449f, .255f), INLAY(.394f, .571f), INLAY(-.146f, .018f),
              0x82ffcf);
+        x += .015f * side;
         quad(INLAY(-.246f, -.388f), INLAY(.02f, -.041f), INLAY(.394f, .571f), INLAY(.409f, -.176f),
              0x49dcb9);
+        x += .015f * side;
         tri(INLAY(-.477f, -.576f), INLAY(-.326f, -.569f), INLAY(.051f, .109f), 0xffdd82);
     } else if (area == BELLWATER) {
         for (int n = -1; n <= 1; n++) {

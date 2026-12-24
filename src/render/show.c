@@ -299,7 +299,7 @@ void showScene(const Game *g) {
     if (who == 0) { // His tuba, which he isn't allowed to play indoors
         limb((V){at.x + .55f, at.y + .1f, at.z + .2f}, (V){at.x + .55f, at.y + .75f, at.z + .2f}, .12f, .09f, 9, 0xe2b45a);
         taper(at.x + .55f, at.y + .72f, at.z + .2f, .1f, .36f, .4f, 12, 0xf2c86a);
-        taper(at.x + .55f, at.y + 1.1f, at.z + .2f, .33f, .1f, .02f, 12, 0x7a5236);
+        taper(at.x + .55f, at.y + 1.1f, at.z + .2f, .33f, .1f, .035f, 12, 0x7a5236);
     } else if (who == 1) { // A moth. It's fallen asleep again
         V m = {at.x + .1f, at.y + 1.86f, at.z};
         for (int e = -1; e <= 1; e += 2)

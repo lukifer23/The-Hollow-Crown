@@ -467,7 +467,7 @@ static void stove(void) {
             (V){u + .76f, y + .78f - .24f * (i / 3), z + .24f * (i % 3 - 1)}, 0x86766f);
     limb((V){x + .6f, 1.68f, z}, (V){x + 1, 1.68f, z}, .035f, .035f, 5, IRONWORK);
     taper(x + .98f, .82f, z, .2f, .36f, .34f, 9, IRONWORK);
-    taper(x + .98f, 1.14f, z, .33f, .33f, .02f, 9, 0xe8c787);
+    taper(x + .98f, 1.14f, z, .33f, .33f, .035f, 9, 0xe8c787);
     limb((V){x + .98f, 1.66f, z}, (V){x + .98f, 1.2f, z}, .02f, .02f, 4, IRONWORK);
 }
 static void furniture(void) {

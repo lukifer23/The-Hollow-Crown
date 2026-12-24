@@ -204,7 +204,7 @@ static void paradeDrum(const Game *g, float t) {
     V middle = {x, 1.51f, z}, toward = {-.66f, 0, .7513f}, side = {.7513f, 0, .66f};
     for (int i = 0; i < 3; i++) {
         V v = addV(middle, scaleV(toward, .196f * i - .294f));
-        V w = addV(v, scaleV(toward, .214f));
+        V w = addV(v, scaleV(toward, .196f));
         limb(v, w, .591f, .591f, 12, i == 1 ? 0xb73537 : 0xe69a33);
     }
     for (int i = 0; i < 12; i++) {

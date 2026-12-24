@@ -70,7 +70,7 @@ static void way(Face f, Color c, bool great, bool inner) {
     for (int j = -1; j <= 1; j += 2) {
         band(f, j * (w + .27f), 0, .185f, .14f, h, .125f, 0x867083);
         band(f, j * (w + .27f), h - .23f, .189f, .248f, .26f, .153f, c);
-        band(f, j * (w + .27f), 0, .16f, .233f, .47f, .15f, 0x4e445f);
+        band(f, j * (w + .27f), 0, .16f, .233f, .47f, .162f, 0x4e445f);
         hoop(f, .33f * j, 1.43f, .25f, .215f, .063f, 12, c);
     }
     hoop(f, 0, h + .24f * w, .218f, w * .34f, .126f, 16, c);

@@ -294,10 +294,10 @@ static void paving(float w, float d) {
             float z = -22.6f + 1.52f * i;
             if (fabsf(z - cz) < round - .6f)
                 continue;
-            box3(3.12f * s, -.02f, z, .11f, .045f, .73f, shade(STONEPALE, .82f + .2f * speck(i + 9 * s + 20)));
+            box3(3.12f * s, -.02f, z, .11f, .04f, .73f, shade(STONEPALE, .82f + .2f * speck(i + 9 * s + 20)));
         }
     // A sun in the square. The clock stands where the middle would be.
-    dais(cx, .008f, cz, round, .26f, 28, STONEPALE);
+    dais(cx, .0105f, cz, round, .26f, 28, STONEPALE);
     for (int i = 0; i < 32; i++) {
         float a = i * PI / 16, b = a + PI / 16, tip = i % 2 ? round - .4f : 3, next = i % 2 ? 3 : round - .4f;
         quad((V){cx + 1.7f * sinf(a), .009f, cz + 1.7f * cosf(a)}, (V){cx + tip * sinf(a), .009f, cz + tip * cosf(a)}, (V){cx + next * sinf(b), .009f, cz + next * cosf(b)},

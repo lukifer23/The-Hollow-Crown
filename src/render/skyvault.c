@@ -78,7 +78,7 @@ static void hallShell(int a) {
         } else
             vaultWall(a, j, w, d, top, high);
         quad((V){x, top, -d}, (V){x, top, d}, (V){0, top + 3, d}, (V){0, top + 3, -d}, 0x161934);
-        tri((V){-w, top, z}, (V){w, top, z}, (V){0, top + 3, z}, BASALT);
+        tri((V){-w, top, z + .01f * j}, (V){w, top, z + .01f * j}, (V){0, top + 3, z + .01f * j}, BASALT);
         for (int i = 0; i < 3; i++) {
             float y = top - .38f - i * .447f;
             box3(x - .077f * j, y, 0, .127f, .1f, d, i == 1 ? SUNLIT : BRONZE);

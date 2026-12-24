@@ -319,7 +319,7 @@ static void groundPrint(Point a, Point b, Point c, int tone, void *to) {
     for (int i = 0; i < 3; i++) {
         float x = p[i].x * q->size, z = p[i].z * q->size;
         v[i] = (V){q->o.x + x * q->cos + z * q->sin, 0, q->o.z - x * q->sin + z * q->cos};
-        v[i].y = surface(q->area, v[i].x, v[i].z) + .03f;
+        v[i].y = surface(q->area, v[i].x, v[i].z) + .03f + .004f * tone;
     }
     // The shapes are listed for paper, where y runs down. Turn them over here.
     tri(v[0], v[1], v[2], q->ink[tone]);

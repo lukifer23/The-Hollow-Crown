@@ -528,7 +528,7 @@ static void newtRoom(void) {
     pot(4.9f, 4.1f, 1.2f, 1);
     for (int i = 0; i < 9; i++) // Small wet footprints, going everywhere
         for (int k = -1; k <= 1; k += 2)
-            taper(-2.6f + .62f * i, .012f, -.6f + 1.1f * sinf(i * .8f) + .13f * k, .06f, .06f, .005f, 5, 0x9fc8c0);
+            taper(-2.6f + .62f * i, .023f, -.6f + 1.1f * sinf(i * .8f) + .13f * k, .06f, .06f, .005f, 5, 0x9fc8c0);
     rug(.6f, -1.6f, 1.4f, 0x4f7f70, 0xffd66e);
 }
 static void newtScene(const Game *g, float t) {
@@ -736,7 +736,7 @@ static void paintRoom(void) {
         float u = -1.8f + 1.15f * i;
         framed(&east, u, 1.75f, .42f, .6f, OAK, dusk[i]);
         for (int k = 0; k < 3 - (i > 1) - (i > 2); k++)
-            pear(&east, u - .2f + .22f * k + .2f * (i > 2), 2 + .02f * (k % 2), .105f, .7f, 0xc8d05a);
+            pear(&east, u - .2f + .22f * k + .2f * (i > 2), 2 + .02f * (k % 2), .105f + .025f * (k % 2), .7f, 0xc8d05a);
         facing(&east, u, 1.84f, .1f, .41f, .12f, shade(dusk[i], .7f));
     }
     framed(&east, -3.6f, 1.6f, .55f, .8f, HONEYPINE, 0xf0e4c8);
@@ -775,7 +775,7 @@ static void paintScene(const Game *g, float t) {
     else { // The best place on the wall, with a bowl of pears in it
         framed(&north, -.8f, 1.55f, .675f, 1.45f, BRASSY, 0xb8c8d8);
         for (int k = 0; k < 3; k++)
-            pear(&north, -1.15f + .35f * k, 2.1f + .1f * (k % 2), .105f, 1.3f, k % 2 ? 0xdcd878 : 0xc8d05a);
+            pear(&north, -1.15f + .35f * k, 2.1f + .1f * (k % 2), .105f + .025f * (k % 2), 1.3f, k % 2 ? 0xdcd878 : 0xc8d05a);
         facing(&north, -.8f, 1.65f, .1f, .66f, .3f, 0x8a6a52);
     }
     // The brush goes when there's somebody to paint

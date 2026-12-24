@@ -42,7 +42,7 @@ void roomShell(const Decor *c, float w, float d) {
             facing(&f, -half + (2 * i + 1) * half / bays, .2f, .05f, half / bays - .04f, .84f, shade(c->panel, lit * (i % 2 ? 1.04f : .95f)));
         plate(&f, 0, 0, .09f, half, .2f, shade(c->panel, lit * .7f));
         plate(&f, 0, 1.06f, .12f, half, .09f, shade(c->trim, lit));
-        plate(&f, 0, CEILING - .2f, .1f, half, .2f, OAKDARK);
+        plate(&f, 0, CEILING - .2f, .088f, half, .2f, OAKDARK);
     }
     Face south = inside(SOUTH_WALL, w, d);
     doorway(&south, 0, .8f, 2.1f, shade(c->trim, .92f), OAK, BRASSY);

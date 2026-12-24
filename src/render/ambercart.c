@@ -136,12 +136,13 @@ static void workshop(const Save *p, float x, float y, float z, bool far) {
     float v = z - .373f, h = y + 3.84f;
     box3(x, h - .63f, v + .052f, .128f, .523f, .069f, PLUM);
     for (int s = -1; s <= 1; s += 2) {
-        V root = {x + s * .36f, h + .12f, v};
+        float back = v + .008f; // Behind the painted sun
+        V root = {x + s * .36f, h + .12f, back};
         for (int j = 0; j < 3; j++) {
             float extent = s * (1.705f - .242f * j);
             float rise = .639f - .28f * j;
-            quad(root, (V){x + extent, h + rise, v}, (V){x + extent * .89f, h + rise - .166f, v},
-                 (V){root.x, root.y - .173f, v}, j == 0 ? TAFFY : OCHRE);
+            quad(root, (V){x + extent, h + rise, back}, (V){x + extent * .89f, h + rise - .166f, back},
+                 (V){root.x, root.y - .173f, back}, j == 0 ? TAFFY : OCHRE);
             root.y -= .173f;
         }
     }

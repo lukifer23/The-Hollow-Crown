@@ -216,7 +216,7 @@ void briarWood(void) {
     box3(-7, .42f, -14.6f, .92f, .09f, .28f, 0xd8553f);
     limb((V){-5.2f, 0, -21}, (V){-5.2f, .9f, -21}, .09f, .07f, 6, 0x7a4c3a);
     quad((V){-5.6f, .86f, -20.75f}, (V){-4.8f, .86f, -20.75f}, (V){-4.8f, 1.1f, -21.25f}, (V){-5.6f, 1.1f, -21.25f}, 0xf2e2b8);
-    quad((V){-5.6f, 1.1f, -21.25f}, (V){-4.8f, 1.1f, -21.25f}, (V){-4.8f, .86f, -20.75f}, (V){-5.6f, .86f, -20.75f}, 0x7a4c3a);
+    quad((V){-5.6f, 1.08f, -21.26f}, (V){-4.8f, 1.08f, -21.26f}, (V){-4.8f, .84f, -20.76f}, (V){-5.6f, .84f, -20.76f}, 0x7a4c3a);
     for (int i = 0; i < 7; i++) {
         float a = i * 2 * PI / 7;
         taper(-9.4f + .5f * sinf(a), 0, -17.8f + .5f * cosf(a), .15f, .1f, .16f, 5, 0x7d8796);
@@ -633,8 +633,8 @@ static void iceRows(const Game *g, float t) {
             float x = w->x + (w->east ? u * w->wide : side), z = w->z + (w->east ? side : u * w->deep);
             if (cold) {
                 float low = w->area == MARCH ? -1.2f : 0;
-                taper(x, low, z, .95f, .78f, w->top - low, 8, k % 2 ? 0xa9deec : 0xbdeaf4);
-                taper(x, w->top, z, .72f, .7f, .025f, 8, ICEWHITE);
+                taper(x, low, z, .95f, .78f, w->top + .015f - low, 8, k % 2 ? 0xa9deec : 0xbdeaf4);
+                taper(x, w->top, z, .72f, .7f, .033f, 8, ICEWHITE);
                 crystal(x + .6f, w->top - .05f, z + .3f, .1f, .3f, ICEWHITE);
             } else {
                 int first = nv;

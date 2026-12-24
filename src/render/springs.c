@@ -161,7 +161,7 @@ static void behindFalls(const Game *g, float opening) {
             box3(j * 1.913f, .814f + i * 1.465f, 60.793f, .481f, .17f, .16f, COPPER);
     }
     for (int i = 0; i < 6; i++)
-        box3(0, -.411f, 59.44f + .28f * i, 1.47f, .73f + .239f * i, .232f, i % 2 ? SLAB : SLATE);
+        box3(0, -.411f, 59.44f + .28f * i, 1.47f - .005f * i, .73f + .239f * i, .232f, i % 2 ? SLAB : SLATE);
     for (int i = 0; i < 14; i++) {
         float a = i * PI / 14, b = (i + 1) * PI / 14;
         V u = {1.865f * cosf(a), 4.206f + 1.855f * sinf(a), 60.897f};

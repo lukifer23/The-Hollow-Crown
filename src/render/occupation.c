@@ -274,7 +274,7 @@ void toolsInHand(const Rig *r, const Pose *p, bool fine) {
         limb(c, b, .016f, .015f, 5, 0xf5a449);
         V rim = between(a, r->pose[NECK].pos, .24f);
         limb(a, rim, .06f, .114f, 7, 0x97502c);
-        limb(between(a, rim, .79f), rim, .117f, .122f, 7, 0xffc456);
+        limb(between(a, rim, .79f), between(a, rim, 1.06f), .117f, .122f, 7, 0xffc456); // Past the end, so only one of them closes it
         taper(b.x, b.y - .107f, b.z, .073f, .072f, .219f, 7, 0x823f29);
         taper(b.x, b.y - .073f, b.z, .088f, .088f, .156f, 7, 0x56cee8);
         return;

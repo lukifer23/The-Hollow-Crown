@@ -159,7 +159,7 @@ static void street(int s) {
     // A cross beam for the two independently counterweighted leaves.
     box3(s * 12.21f, -.14f, -11, .5f, 5.4f, 1.23f, 0x4b3444);
     box3(s * 12.21f, 4.68f, -11, .74f, .47f, 1.43f, 0xa65c46);
-    box3(s * 12.21f, .95f, -11, .56f, .175f, 1.23f, 0xde8946);
+    box3(s * 12.21f, .95f, -11, .56f, .175f, 1.27f, 0xde8946);
     box3(s * 13.84f, -2, 0, .19f, 5.08f, 3.06f, 0x142038);
     for (int i = 0; i < 12; i++) {
         float a = i * PI / 12, b = a + PI / 12;

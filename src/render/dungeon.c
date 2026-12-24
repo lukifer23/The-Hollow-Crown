@@ -52,7 +52,7 @@ static void floorTiles(int area) {
     Place p = places[area];
     bool water = area == RILL;
     Color c = water ? 0x315967 : area == ARCHIVE ? 0x775063 : 0x454665;
-    box3(0, -1.82, 0, p.width, 1.79, p.depth, water ? 0x18677a : BASALT);
+    box3(0, -1.82, 0, p.width, water ? 1.74 : 1.79, p.depth, water ? 0x18677a : BASALT);
     for (int z = -p.depth; z < p.depth; z += 2) {
         float a = z, b = z + 2;
         if (water && b > -7.5 && a < 7.5) {
@@ -89,8 +89,8 @@ static void floorTiles(int area) {
                      (V){x, .019, k - .31f}, k % 3 ? BRONZE : COPPER);
             }
         if (area == HUSH) {
-            dais(0, .016, 0, 5.67, .25, 32, BRONZE);
-            dais(0, .017, 0, 5.28, .088, 32, SUNLIT);
+            dais(0, .023, 0, 5.67, .25, 32, BRONZE);
+            dais(0, .027, 0, 5.28, .088, 32, SUNLIT);
             for (int i = 0; i < 24; i++) {
                 float a = PI * i / 12;
                 V u = polar((V){0, .017, 0}, a, 5.041f, false);

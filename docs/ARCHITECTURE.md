@@ -612,6 +612,14 @@ The next free tags are in the section below.
 
 **Directions.** `roadTo` knows Owlhold's two doors. In `localTask`, a later chapter with no road from an old room lets the room answer.
 
+## Looking twice
+
+`tests/flicker.c` knows the shapes, and compares them two at a time, a place at a time. It never sees people, creatures or anything that moves, and it lets small patches through. `tests/twice.c` looks at the finished picture instead. It links the real game, plays a recorded journey, and every so often draws the same moment four more times with the camera less than half a millimeter away. An edge hardly moves. Two surfaces in the same place swap over in patches. If it's still happening in the next frame, it counts.
+
+Then it sends a ray through the patch, builds the area again, and prints the addresses that drew whatever the ray hits first. `land.c` and `rig.c` are copied into `build/` with one line added each, so the game itself has no test code in it.
+
+`tests/mash.c` has no pictures. It plays part of a journey, then presses buttons at random with the memory checkers on. Every half second there has to be a save that's valid. Every two minutes it has to be able to get back to walking about by pressing B, A and Start.
+
 ## The Starless Isles
 
 `isleplan.c` has nine round islands and nine round things on them. `isleSolid` says no to anywhere that isn't on an island, but only for somebody on the ground. In the air `isleStep` moves the traveler with nothing underneath, and a quarter of the usual weight (`ISLE_FALL`, `ISLE_JUMP`). On landing, `islesTick` checks the ground. A near miss slides to the edge, and a real one is carried back by a cloud to the last place they stood. A save made in mid air keeps that place too.

@@ -677,7 +677,7 @@ static void sixChairs(float t) {
     onEast(z - .13f, 1.44f, z + .13f, 1.9f, 7, 0x2c4a78);
     onEast(z - .2f, 1.36f, z + .2f, 1.46f, 8, 0xfff0c0);
     for (int k = -1; k <= 1; k += 2)
-        onEast(z + .17f * k - .03f, .94f, z + .17f * k + .03f, 1.4f, 8, 0xffd98a);
+        onEast(z + .17f * k - .03f, .94f, z + .17f * k + .03f, 1.4f, 9, 0xffd98a);
     aglow(first);
 }
 void starRoom(void) {
@@ -772,7 +772,7 @@ void starScene(const Game *g) {
     int n = sunPath(turn, way, COUNT(way)), first = nv;
     for (int i = 1; i < n; i++) {
         V a = {way[i - 1].x, 1.45f, way[i - 1].z}, b = {way[i].x, 1.45f, way[i].z};
-        limb(a, b, .045f, .045f, 5, SUNBEAM);
+        limb(a, b, .045f + .003f * i, .045f + .003f * i, 5, SUNBEAM); // It can come back the way it went
         for (int j = 0; j < 7; j++) { // Dust in it
             float u = fmodf(j / 7.f + t * .03f, 1);
             taper(a.x + (b.x - a.x) * u + .1f * sinf(t + j * 2), 1.45f + .14f * sinf(t * .7f + j * 3), a.z + (b.z - a.z) * u + .1f * cosf(t + j), .02f, .015f, .03f, 4, 0xffffff);

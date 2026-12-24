@@ -283,7 +283,7 @@ static void plumage(void) {
                     float len = .96f + 1.12f * sinf((n + 1) * .281f);
                     V tip = {x, y - 2.18f, z + len * k};
                     tri((V){x, y, z}, tip, (V){x, y - .591f, z}, (n + i) % 3 ? 0x965159 : 0xc57552);
-                    tri((V){x, y, z}, tip, (V){x, y - .623f, z + k * len * .617f},
+                    tri((V){x + .02f, y, z}, (V){tip.x + .02f, tip.y, tip.z}, (V){x + .02f, y - .623f, z + k * len * .617f},
                         (n + i) % 3 ? 0x7e4454 : 0x984b42);
                 }
             }

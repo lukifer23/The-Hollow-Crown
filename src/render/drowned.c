@@ -263,8 +263,12 @@ static void washing(V a, V b, int n, int seedling) {
             }
         else {
             quad(l, r, up(r, -drop), up(l, -drop), c);
-            quad(up(r, -drop * .7f), up(l, -drop * .7f), up(l, -drop * .8f), up(r, -drop * .8f),
-                 shade(c, .8f));
+            // The stripe goes all the way round, a finger's width off the cloth
+            float w = .012f / dist(r.x - l.x, r.z - l.z), nx = (r.z - l.z) * w, nz = (l.x - r.x) * w;
+            for (int s = -1; s <= 1; s += 2) {
+                V p = {l.x + nx * s, l.y, l.z + nz * s}, q = {r.x + nx * s, r.y, r.z + nz * s};
+                quad(up(q, -drop * .7f), up(p, -drop * .7f), up(p, -drop * .8f), up(q, -drop * .8f), shade(c, .8f));
+            }
         }
         last = p;
     }

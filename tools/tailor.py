@@ -195,8 +195,8 @@ def outfits():
                 for k in range(10):
                     def ring(i):
                         u=i*pi/5
-                        return (.164*cos(u)-.12,1.01+.241*sin(u),.213+j*.018)
-                    m.stem("RIBS","BRASS" if j==1 else "POUCH",ring(k),ring(k+1),.023,.022,4)
+                        return (.164*cos(u)-.12,1.01+.241*sin(u),.207+j*.036)
+                    m.stem("RIBS","BRASS" if j==1 else "POUCH",ring(k),ring(k+1),.023,.022,5)
         if i==14:
             # Indigo head scarf, copper hair stick and a glazier's half-apron.
             m.profile("NECK",["WOOL","COLLAR","WOOL","DEEP"],10,

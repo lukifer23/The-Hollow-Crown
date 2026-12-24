@@ -14,7 +14,9 @@ void hoofMark(int area, Point a, float angle, float r, Color ink, int toes) {
         V heel = onSoil(area, a, s, c, .56f * k, -1.f);
         V in = onSoil(area, a, s, c, .116f * k, -.65f);
         quad(tip, out, heel, in, ink);
-        tri(onSoil(area, a, s, c, .39f * k, .5f), out, heel, shade(ink, .65f));
+        V top = onSoil(area, a, s, c, .39f * k, .5f);
+        top.y += .006f, out.y += .006f, heel.y += .006f; // The deep half, on the shallow one
+        tri(top, out, heel, shade(ink, .65f));
     }
     if (toes == 3)
         tri(onSoil(area, a, s, c, -.5f, -1.19f), onSoil(area, a, s, c, .5f, -1.19f),
@@ -101,7 +103,6 @@ static void speakingRoot(const Game *g, int i) {
         limb(center, b, .329f, .286f, 9, 0x85464f);
         limb(b, tail, .29f, .09f, 7, 0x503552);
         V u = addV(center, scaleV(addV(b, scaleV(center, -1)), .61f));
-        limb(u, b, .215f, .274f, 8, 0x324653);
         limb(addV(u, (V){0, .172f, 0}), addV(b, (V){0, .172f, 0}), .099f, .134f, 8, 0x2f897c);
         for (int k = 0; k < 6; k++)
             fanLeaf(b, j + k, .69f);

@@ -43,7 +43,7 @@ The owner approved this order on 23 December 2026. Each release is finished, tes
 * [x] **0.9985 · Gone Fishing.** [Twenty fish in nine waters, a tank and a book](TRAVELERS_GUIDE.md#gone-fishing), and six new slips on the board. Not yet tried on a real Tekko.
 * [x] **0.9987 · The Muddy Show.** [A contest by the south gate](TRAVELERS_GUIDE.md#the-muddy-show) for growers, anglers and cooks, and two new plants. Not yet tried on a real Tekko.
 * [x] **0.999 · Ready or Not.** [The first chapter of the Age of Dawn](TRAVELERS_GUIDE.md#ready-or-not). A lamp for Rime, the first of the Starless Isles, and four new stars over Brindlewick. It follows on from either ending and changes neither. Not yet tried on a real Tekko. The other islands wait for 1.2.
-* [ ] **0.9999 · The candidate.** Nothing new. Everything played, checked and measured, with the flashing detector over the whole game again, with a one-page guide for the owner's children. They play it when a handheld is back, and what they trip over is fixed in the next small release.
+* [x] **0.9999 · Nothing flickers.** The candidate. [Every journey played and looked at](VALIDATION.md#09999--nothing-flickers), the flashing mended, a new test that presses everything, and [one page](START_HERE.md) for the owner's children. Not yet tried on a real Tekko. They play it when a handheld is back, and what they trip over is fixed in the next small release.
 * [ ] **1.0.** The owner gave the go-ahead on 23 December 2026 to publish it on the way to 1.1, without a handheld. The notes will say so.
 
 Then **1.1** is fixes, reliability and continuity only, and **1.2** is something big, planned with the owner.

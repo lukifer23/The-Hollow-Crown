@@ -319,9 +319,9 @@ void foes(Game *g) {
         }
         if (shadeAlpha)
             contact(a, x, z, guard ? 1.432f : .827f, 1, shadeAlpha);
-        // Backed up against somebody enormous, the lens can end up inside them.
+        // Backed up against somebody, the lens can end up inside them.
         // Their shadow and every warning stay on the floor.
-        if (guard && dist(eye.x - x, eye.z - z) < species[def->kind].radius + .2f && eye.y < surface(a, x, z) + 4.6f)
+        if (dist(eye.x - x, eye.z - z) < species[def->kind].radius + .2f && eye.y < surface(a, x, z) + (guard ? 4.6f : 1.5f))
             continue;
         Point grade = def->kind == HOUND ? footing(a, x, z, e->yaw, 1) : (Point){0};
         if (e->chill && !e->fading)

@@ -99,7 +99,7 @@ static void facade(Wall w, int style, float h, float peak, Color roof, bool fron
                      : style == 1 ? 0x416a82
                                   : shade(roof, .96f);
     panelAt(w, 0, .46, a, .14, .042, heartwood);
-    panelAt(w, 0, h - .26, a, .26, .052, shadow);
+    panelAt(w, 0, h - .26, a, .26, .047, shadow);
     panelAt(w, 0, h - .32, a, .09, .069, oak);
     for (int j = -1; j <= 1; j += 2) {
         float edge = (a - .12f) * j;
@@ -365,8 +365,8 @@ static void signboard(Wall wall, float u, float y, int sign) {
             panelAt(plaque, 0, -1.046, .262, .288, .114, lamp);
             panelAt(plaque, 0, -.772, .311, .059, .114, copper);
             panelAt(plaque, 0, -.689, .094, .083, .114, lamp);
-            slant(plaque, .191, .37, -.965, -.69, .068, .114, lamp);
-            slant(plaque, -.215, -.369, -.981, -.826, .063, .114, copper);
+            slant(plaque, .191, .37, -.965, -.69, .068, .119, lamp);
+            slant(plaque, -.215, -.369, -.981, -.826, .063, .119, copper);
         } else if (sign > TANKARD)
             signArt(plaque, sign);
         else {

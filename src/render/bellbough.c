@@ -528,7 +528,7 @@ static void station(V p, int id) {
                      .73f, LEAF);
     } else if (!high) {
         V c = lift(p, 2.44f);
-        limb(addV(c, (V){-.84f, 0, 0}), addV(c, (V){.84f, 0, 0}), .57f, .57f, 12, 0x58bdda);
+        limb(addV(c, (V){-.87f, 0, 0}), addV(c, (V){.87f, 0, 0}), .57f, .57f, 12, 0x58bdda);
         for (int i = -2; i <= 2; i++)
             limb(addV(c, (V){i * .39f - .06f, 0, 0}), addV(c, (V){i * .39f + .06f, 0, 0}), .601f,
                  .601f, 12, SAPWOOD);
@@ -631,7 +631,10 @@ static void pennant(V p, float t, Color cloth) {
         } else {
             quad(a, c, d, b, j == 2 ? shade(cloth, .77f) : cloth);
             if (j == 1)
-                quad(lift(a, -.147f), lift(c, -.147f), lift(c, -.256f), lift(a, -.256f), LAMP);
+                for (int s = -1; s <= 1; s += 2) {
+                    V f = {0, 0, .012f * s}, u = addV(a, f), v = addV(c, f);
+                    quad(lift(u, -.147f), lift(v, -.147f), lift(v, -.256f), lift(u, -.256f), LAMP);
+                }
         }
         a = c;
         b = d;

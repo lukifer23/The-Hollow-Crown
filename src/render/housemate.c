@@ -93,8 +93,9 @@ static void mapDesk(const Game *g, float t) {
     for (int i = 0; i < 4; i++) {
         float h = y + 2.3f - .34f * i, a = .1f * sinf(i * 2.3f);
         Color c = bunting[i];
-        quad((V){x + 1.02f, h - .12f, z - 1.17f}, (V){x + .1f, h - .12f + a, z - 1.2f}, (V){x + .1f, h + .12f + a, z - 1.2f}, (V){x + 1.02f, h + .12f, z - 1.17f}, c);
-        tri((V){x + .1f, h - .17f + a, z - 1.2f}, (V){x - .14f, h + a, z - 1.2f}, (V){x + .1f, h + .17f + a, z - 1.2f}, c);
+        float v = z - 1.2f - .015f * i; // Each behind the last
+        quad((V){x + 1.02f, h - .12f, v + .03f}, (V){x + .1f, h - .12f + a, v}, (V){x + .1f, h + .12f + a, v}, (V){x + 1.02f, h + .12f, v + .03f}, c);
+        tri((V){x + .1f, h - .17f + a, v}, (V){x - .14f, h + a, v}, (V){x + .1f, h + .17f + a, v}, c);
     }
 }
 static void bigHorn(const Game *g, float t) {

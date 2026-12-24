@@ -433,8 +433,6 @@ void ivisFrames(const Game *g) {
     V e = {x - 1.2f, y + 1.86f, z + .42f}, f = {x + 1.2f, y + 1.86f, z + .42f};
     quad(b, a, d, c, 0xc4553c); // For the rain
     quad(e, f, c, d, 0xb14a34);
-    quad(a, b, c, d, 0x8f3a2c);
-    quad(f, e, d, c, 0x8f3a2c);
     for (int k = 0; k < WILD_KINDS; k++) {
         float u = x - .72f + .48f * (k % 4), v = y + (k < 4 ? 1.24f : .64f);
         bool full = wildNoted(&g->p, k);

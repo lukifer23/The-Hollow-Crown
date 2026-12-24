@@ -161,7 +161,7 @@ static void cryptThings(void) {
     // The hall at the end: a table for the tide book, and a stand for one helmet.
     box3(-9.9f, 0, 20.6f, .7f, .86f, .5f, 0x5b3f3a);
     box3(-9.9f, .86f, 20.5f, .42f, .08f, .3f, BONEWHITE);
-    dais(0, 0, 20.4f, 1.3f, .3f, 12, shade(COLDSTONE, 1.2f));
+    dais(0, .012f, 20.4f, 1.3f, .3f, 12, shade(COLDSTONE, 1.2f));
     limb((V){0, .3f, 20.5f}, (V){0, 1.25f, 20.5f}, .16f, .12f, 7, OLDBRASS);
     for (int i = 0; i < cryptLampCount; i++)
         lampPost(cryptLamps[i].x, cryptLamps[i].z, i < 3 ? LAMPLIGHT : i % 3 == 2 ? DEADLIGHT : WISPLIGHT);
@@ -209,7 +209,6 @@ static void sheet(const Stand *q, const V *p, Color c) {
     V a = in(q, p[0].x, p[0].y, p[0].z), b = in(q, p[1].x, p[1].y, p[1].z), d = in(q, p[2].x, p[2].y, p[2].z),
       e = in(q, p[3].x, p[3].y, p[3].z);
     quad(a, b, d, e, c);
-    quad(e, d, b, a, shade(c, .7f));
 }
 static float ease(float u) {
     u = clamp(u, 0, 1);
