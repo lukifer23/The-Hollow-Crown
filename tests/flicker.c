@@ -11,6 +11,8 @@
 #include <string.h>
 
 void fishTank(const Game *g);
+void showScene(const Game *g);
+void showOff(const Game *g);
 void fathomsPitch(const Game *g);
 void fishingStools(const Game *g);
 
@@ -390,6 +392,31 @@ int main(int argc, char **argv) {
         scan("The fish tank", false, one ? 20 : 0);
         country = FIELD;
         places_ += 2;
+    }
+    if (MINE(307)) { // The Muddy Show, on every morning's tables, and a mantelpiece with cups on
+        allowed = .012f;
+        for (int day = 0; day < SHOW_JUDGES; day++) {
+            g = (Game){.page = PLAY, .poseTime = 77 + 40 * day};
+            g.p = (Save){.hp = 100, .weapon = SWORD, .area = FIELD, .x = showPlan.x, .z = showPlan.z - 3, .flags = ARMED | DEED, .sunrises = day};
+            g.p.show = BEEN_TO_SHOW | (1 | 2 << 2 | 3 << 4) << TODAYS_RIBBONS | 1u << JUDGES_PLEASED | 3u << RED_RIBBONS | 1u << SHOW_CUPS;
+            g.p.showbook = (unsigned)(1 + day) | (unsigned)(4 + 3 * day) << 5 | (unsigned)(1 + day) << 10 | (1u | 2u << 2 | 3u << 4) << BEST_RIBBON;
+            country = FIELD;
+            eye = (V){g.p.x, 2, g.p.z - 2};
+            nv = 0;
+            showScene(&g);
+            assert(nv);
+            scan("The Muddy Show", true, one ? 20 : 0);
+            places_++;
+        }
+        g.p.show |= 2u << SHOW_CUPS;
+        g.p.area = country = BIG_ROOM;
+        eye = (V){-4, 2, -1.3f};
+        nv = 0;
+        showOff(&g);
+        assert(nv);
+        scan("The mantelpiece", false, one ? 20 : 0);
+        country = FIELD;
+        places_++;
     }
     fflush(stdout);
     assert(!failed);

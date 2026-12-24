@@ -67,6 +67,7 @@ static void perchTree(float x, float z) {
         taper(px, 1.05f, pz, .14f, .14f, .012f, 9, k ? 0x8fd4ee : 0xd8a85e);
     }
 }
+void showOff(const Game *g); // Ribbons and cups
 static void shelfOfBooks(const Face *f, float u, float half, float y, int seed) {
     float at = -half + .08f;
     for (int i = 0; at < half - .16f; i++) {
@@ -276,6 +277,7 @@ void bigRoom(void) {
 }
 void bigRoomScene(const Game *g) {
     fishTank(g);
+    showOff(g);
     const PetsNow *n = &g->pets;
     float t = g->poseTime * DT;
     int first = nv;

@@ -238,6 +238,7 @@ typedef struct {
     unsigned skies, heardTunes[2]; // The weather book, and every tune so far. See skies.h.
     unsigned pets;                 // Who you've met and how well you get on. See pets.h.
     unsigned pot;                  // The copper pot, and whether the shops' books are right. See money.h.
+    unsigned show, showbook;       // Ribbons, judges, cups and two new plants. See show.h.
     unsigned tackle, shoal[5];     // Whether you've met Fathom, and the longest of each new fish. See tackle.h.
     int boxTune;                   // On the musical box, counted from one
     unsigned arms, oddities, keeping; // Everything in the cellar under the rug. See trove.h.

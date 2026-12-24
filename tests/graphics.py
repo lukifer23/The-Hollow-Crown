@@ -1930,3 +1930,12 @@ least(angling,"wheelPerch",(260,120,410,220),lambda r,g,b:80<r<215 and 55<g<160 
 least(angling,"fishTank",(210,170,470,300),lambda r,g,b:r<110 and 80<g<200 and b>130,6000) # Water, indoors, on purpose
 least(angling,"fishBook",(380,140,640,300),lambda r,g,b:r>150 and 50<g<120 and b<90,4000) # The same perch, much bigger
 print("PASS one striped perch, on the line, in the tank and in the book")
+
+show = capture(("muddyShow","theJudge","showTable","redRibbon","onTheTable"), width=320, route="build/muddyshow.txt",
+               index="build/muddyshow-points.txt", verify=True)
+least(show,"muddyShow",(60,60,470,200),lambda r,g,b:r>180 and 60<g<110 and b<105,3000) # Red stripes
+least(show,"muddyShow",(60,60,470,200),lambda r,g,b:r>225 and g>210 and 170<b<235,3000) # And cream ones
+least(show,"theJudge",(140,140,250,210),lambda r,g,b:r>200 and 120<g<220 and b<90,900) # A beak, close up
+least(show,"redRibbon",(60,95,220,320),lambda r,g,b:r>190 and g<90 and b<110,5000) # First
+assert ImageChops.difference(show["showTable"].crop((60,80,600,310)),show["redRibbon"].crop((60,80,600,310))).getbbox()
+print("PASS a striped tent, and a very big red ribbon")

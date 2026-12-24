@@ -3030,6 +3030,49 @@ This release hasn't run on a Tekko yet, so there are no frame rates for the new 
 
 The package is 27,694,449 bytes, SHA-256 `6bcb3ccd693c03e121d7249dff28a9958fdaf2b19d88a4ec2945a9ce0067146b`. The ARM executable is `bffcbb852cdb7fc1543dbf2091016a3c47b263710c1a80d997dec1328e649fac`.
 
+## 0.9987 · The Muddy Show
+
+A tent by the south gate, six judges, and a ribbon for everybody.
+
+![A striped tent by the south gate, a red ribbon for a jar of star jam, grumpy sprouts beside cloud melons on strings, and ribbons and cups along the mantelpiece](shots/show/show.jpg)
+
+* **Three tables,** for things you grew, caught or cooked. Every entry gets a ribbon and a few coins.
+* **Six judges,** one a day, who each care about one thing.
+* **Two new plants,** cloud melons and grumpy sprouts, won as seeds.
+* **A mantelpiece in the big room** for ribbons and cups.
+* **A notice and a journal page,** done at six red ribbons.
+
+The save gains tags `0x200020` and `0x200021`. Format 29 stays. An older version won't open a save with those tags, and won't write over it either.
+
+### Found while making it
+
+* **The tent was in the way.** Its first three places blocked the road for Iris's wagons, covered a trail of footprints, or stood behind the gate horn. It's been moved clear of all of them.
+* **The striped cloth flashed.** Two sheets were drawn in the same place, one for each side. There's one now.
+
+### Checks
+
+All on a desktop computer. The ARM results are the handheld's own program run under emulation, not on a handheld.
+
+* **Every route and check: 197 of 197,** and 197 of 197 with the memory and arithmetic checkers on.
+* **Every judge has a favorite on every table,** so a red ribbon can be won on any day.
+* **A new route, `muddyshow`,** cooks a jar of star jam, meets the judge, wins a red ribbon and sees the jar on the table.
+* **Pictures:** all 105 graphics checks pass, one of them new.
+* **Packaged replays:** all 104 give the same result in the finished program.
+* **Flashing:** 156 places, and nothing flashes.
+* **Seeing the traveler:** all six parts of the visibility survey passed.
+* **Old saves:** the migration check passed, with new cases for ribbons from a later version.
+* **ARMv7, under emulation:** all 104 packaged replays, 197 of 197 routes and checks, the old saves and the sound all pass.
+
+| `gonefishing` route, outdoors | 0.9985 | 0.9987 |
+|---|---:|---:|
+| Middle frame, triangles | 37,129 | 37,623 |
+| 95th percentile | 45,896 | 46,293 |
+| The most in any frame | 47,972 | 47,972 |
+
+The new `muddyshow` route goes past the tent itself. Its most was 48,354. This release hasn't run on a Tekko, so there are no frame rates for it on real hardware. No child has tried it yet.
+
+The package's SHA-256 is `27a82ba866937144920877a1dc0d679f858a25f5cfefe83cc80b19cb8feb2a32`. The handheld program's is `9e19f76d633e2e4ce0029556dd53ef5a7a29d361fefbfe0af3745226e016da41`.
+
 ## 0.9985 · Gone Fishing
 
 Twenty kinds of fish, a tank to keep them in, and six new slips on the board.

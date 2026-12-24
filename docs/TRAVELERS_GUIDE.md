@@ -2418,6 +2418,46 @@ Lost bells, odd socks and painted stones are lying about on the ground, one at a
 
 </details>
 
+## The Muddy Show
+
+There's a striped tent just outside Brindlewick's south gate, and somebody in it is very hard to please. It's somebody else tomorrow.
+
+![A striped tent by the south gate, a red ribbon for a jar of star jam, grumpy sprouts beside cloud melons on strings, and ribbons and cups along the mantelpiece](shots/show/show.jpg)
+
+**Three tables.** One's for things that grew, one's for things that swim and one's for supper. You can put one thing on each, every day. Vegetables and dinners get eaten. Fish only come for the day, and you can bring any kind you've ever caught.
+
+**Six judges.** Each only cares about one thing. Ask, and they'll tell you what it is, more or less. Then look through your wheelbarrow, your fish book and your cookbook for something that fits.
+
+![Six judges: a goose on a crate, a major with a tuba, a grandfather in four jumpers, a lady trying not to laugh, somebody very small, and somebody with a moth asleep on their head](shots/show/judges.jpg)
+
+| Ribbon | For | You get |
+|---|---|---:|
+| Red | Exactly what the judge likes | 10 coins and 8 XP |
+| Blue | Something that took some doing | 5 coins and 4 XP |
+| Yellow | Everything else. Nobody goes home without one | 2 coins and 2 XP |
+
+* **Your first red ribbon** comes with cloud melon seeds.
+* **A red ribbon from all six judges** gets you grumpy sprouts.
+* **Three red ribbons in one day** is Best in Show. That's 20 more coins and a silver cup.
+* Your best ribbons and first two cups go on the mantelpiece in your [big room](#four-new-friends).
+
+The two new plants go in Burdock's beds, and each has a secret like the others. Six red ribbons finish the notice on the board.
+
+<details><summary>Stuck? What each judge likes</summary>
+
+| Judge | Likes | Grown | Caught | Cooked |
+|---|---|---|---|---|
+| Mrs. Puddle | Shiny | Moon cabbage | Raindrop minnow, moon carp, snowglobe puffer, lantern guppy, mirror mullet | Star jam, moon soup, rainbow stew |
+| Major Toots | Loud | Giggling gourd, singing marrow | Foghorn goby, kettle cod, the one that got away | Giggle pie, marrow boat |
+| Grandpa Woolly | Warm | Sunbean, grumpy sprout | Pancake flounder, mitten fish, toast fish, kettle cod | Beans on trout, blushing cake |
+| Lady Almost | Silly | Giggling gourd, cloud melon | Wheel perch, umbrella bream, flying plaice, toast fish, mirror mullet, tomorrow trout | Giggle pie, rainbow stew |
+| Inch | Big | Singing marrow, cloud melon | Stair eel, moon carp, slipper eel, the one that got away | Marrow boat, long noodles, rainbow stew |
+| Miss Tiptoe | Quiet | Shy carrot, grumpy sprout | Hushfin, lantern guppy, nobody fish, slipper eel | Blue trout, moon soup, hush pie |
+
+They come in that order, one a day, and then start again.
+
+</details>
+
 ## Gone Fishing
 
 There are twenty kinds of fish now, and somebody who's been waiting forty years to hear about them.
@@ -2730,6 +2770,8 @@ You can join on the very first morning. Each of the three trades is a skill with
 | Moon cabbage | 2 | 2 | 4 | 1 |
 | Shy carrot | 3 | 2 | 4 | 2 |
 | Singing marrow | 3 | 3 | 5 | 3 |
+| Cloud melon | 2 | 2 | 5 | 0, and a red ribbon at the [Muddy Show](#the-muddy-show) |
+| Grumpy sprout | 1 | 2 | 4 | 0, and a red ribbon from all six judges |
 
 **Prospecting.** Six gray rocks with a bright seam have something hollow inside. Knock on a square and you'll hear how many steps away the hollow is, counting along and up or down. You get five knocks to find it, and more as you get better. The rocks are by the club, over the river, in Windmere, Bellwater and Blackroot and up on the Spine. Each holds two treasures, and the second needs rank 2. Every rock is ready again each morning.
 
@@ -2760,6 +2802,8 @@ Find every secret, treasure and pair of feet and there's an election.
 * **Moon cabbages** like their water after dark.
 * **Shy carrots** don't want any water at all.
 * **Marrows** sing in pairs. Plant two at once.
+* **Cloud melons** like being watered in the rain.
+* **Grumpy sprouts** like being watered between five and nine in the morning. They'd never say so.
 * **Rocks:** start near the middle. Then knock on a square that's the right number of steps from every number you've got. Five knocks are always enough.
 * **Trails** start in Hearthvale, Bellwater, Windmere, the Spine and Blackroot. The last three need ranks 1, 2 and 3.
 

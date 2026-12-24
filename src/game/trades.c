@@ -13,7 +13,11 @@ const Crop crops[CROPS + 1] = {
     [SHY_CARROT] = {"Shy carrot", "shy carrots", 3, 2, 4, 2, "They only grow when nobody's making a fuss.",
                     "Don't water them at all. Just leave them be.", "It went red when you pulled it. Redder, anyway."},
     [MARROW] = {"Singing marrow", "marrows", 3, 3, 5, 3, "You can't sing a duet by yourself.",
-                "Plant two marrows at once.", "It held the last note for ages."}};
+                "Plant two marrows at once.", "It held the last note for ages."},
+    [CLOUD_MELON] = {"Cloud melon", "cloud melons", 2, 2, 5, 0, "It's mostly sky. It likes to feel at home.",
+                     "Water them while it's raining.", "It's tied to your wrist with string. It keeps tugging."},
+    [GRUMPY_SPROUT] = {"Grumpy sprout", "grumpy sprouts", 1, 2, 4, 0, "It isn't a morning person. Try it anyway.",
+                       "Water them between five and nine in the morning.", "It says it doesn't want to be picked. It's holding your thumb."}};
 const Curio curios[CURIOS] = {
     {"A stone biscuit", "Somebody dropped it in the mud a very long time ago. It's got a bite out of it."},
     {"A snail's front door", "It's got a knocker. It's a very small knocker."},
@@ -61,8 +65,18 @@ int tradeRank(const Save *p, int trade) {
 bool madeIt(const Save *p, int make) {
     return p->club >> (CLUB_MADE + make) & 1;
 }
+// The wheelbarrow's word is full, so the two from the show ride with the ribbons
 int cropsHeld(const Save *p, int crop) {
-    return p->barrow >> 5 * (crop - 1) & 31;
+    return crop > BARROW_CROPS ? p->show >> (MELONS + 5 * (crop - CLOUD_MELON)) & 31 : p->barrow >> 5 * (crop - 1) & 31;
+}
+bool knowsLike(const Save *p, int crop) {
+    return crop > BARROW_CROPS ? p->showbook >> (SHOW_SECRETS + crop - CLOUD_MELON) & 1 : p->finds >> (KNOWS_LIKE + crop - 1) & 1;
+}
+static void learnLike(Save *p, int crop) {
+    if (crop > BARROW_CROPS)
+        p->showbook |= 1u << (SHOW_SECRETS + crop - CLOUD_MELON);
+    else
+        p->finds |= 1u << (KNOWS_LIKE + crop - 1);
 }
 int giftsHeld(const Save *p, int trail) {
     return p->spoor >> 5 * trail & 31;
@@ -70,7 +84,16 @@ int giftsHeld(const Save *p, int trail) {
 static void addCrop(Save *p, int crop, int n) {
     int have = cropsHeld(p, crop);
     n = have + n > MOST ? MOST - have : n;
-    p->barrow += (unsigned)n << 5 * (crop - 1);
+    if (crop > BARROW_CROPS)
+        p->show += (unsigned)n << (MELONS + 5 * (crop - CLOUD_MELON));
+    else
+        p->barrow += (unsigned)n << 5 * (crop - 1);
+}
+bool useCrop(Save *p, int crop) {
+    if (!cropsHeld(p, crop))
+        return false;
+    addCrop(p, crop, -1);
+    return true;
 }
 static void addGift(Save *p, int trail) {
     if (giftsHeld(p, trail) < MOST)
@@ -112,7 +135,7 @@ bool validClub(const Save *p) {
             return false;
     for (int i = 0; i < PLOTS; i++) {
         int bed = bedAt(p->patch, i), crop = bedCrop(bed);
-        if (crop > CROPS || (!crop && bed) || (crop && (tradeRank(p, GROWING) < crops[crop].rank || bedNights(bed) > crops[crop].nights)))
+        if (crop > CROPS || (!crop && bed) || (crop && (!cropOpen(p, crop) || bedNights(bed) > crops[crop].nights)))
             return false;
     }
     return !(p->club & PRESIDENT) || knowsAll(p);
@@ -195,7 +218,7 @@ void openClubBook(Game *g, int page) {
     openClub(g, CLUB_BOOK, page);
 }
 bool cropOpen(const Save *p, int crop) {
-    return tradeRank(p, GROWING) >= crops[crop].rank;
+    return tradeRank(p, GROWING) >= crops[crop].rank && seedsWon(p, crop);
 }
 bool clubBlocks(const Save *p, int area, float x, float z, float r) {
     (void)p;
@@ -337,12 +360,12 @@ static const char *tendBed(Game *g, int i) {
     if (bedReady(p, i)) {
         if (cropsHeld(p, crop) == MOST)
             return "Your half of the wheelbarrow's full of these. Sell a few to Burdock first.";
-        bool happy = bed & HAPPY, news = happy && !(p->finds >> (KNOWS_LIKE + crop - 1) & 1);
+        bool happy = bed & HAPPY, news = happy && !knowsLike(p, crop);
         int n = 1 + tradeRank(p, GROWING) / 2 + happy;
         setBed(p, i, 0);
         addCrop(p, crop, n);
         if (happy)
-            p->finds |= 1u << (KNOWS_LIKE + crop - 1);
+            learnLike(p, crop);
         earn(g, GROWING, 3 + crops[crop].nights);
         g->sound = CHIME;
         if (news)
@@ -361,12 +384,14 @@ static const char *tendBed(Game *g, int i) {
     int hour = localMinute(p) / 60;
     if (crop == MOON_CABBAGE && (hour >= 19 || hour < 6))
         bed |= HAPPY;
+    if ((crop == CLOUD_MELON && weatherAt(p).rain > .1f) || (crop == GRUMPY_SPROUT && hour >= 5 && hour < 9))
+        bed |= HAPPY;
     if (crop == SHY_CARROT)
         bed &= ~HAPPY;
     setBed(p, i, bed);
     g->save = 1;
     g->sound = SPLASH;
-    note(g, crop == SHY_CARROT ? "The carrot hides behind its own leaves" : bed & HAPPY && crop == MOON_CABBAGE ? "It shines a bit" : "Watered");
+    note(g, crop == SHY_CARROT ? "The carrot hides behind its own leaves" : bed & HAPPY && crop == MOON_CABBAGE ? "It shines a bit" : bed & HAPPY && crop == CLOUD_MELON ? "It bobs up and down" : bed & HAPPY && crop == GRUMPY_SPROUT ? "It nearly smiled" : "Watered");
     return NULL;
 }
 const char *clubVisit(Game *g, int site) {
@@ -410,6 +435,7 @@ static void cartPress(Game *g, int row) {
             return;
         }
         p->barrow &= ~0u << WALKED;
+        p->show &= ~(1023u << MELONS);
         p->spoor = 0;
         pay(g, coins);
         g->save = 1;

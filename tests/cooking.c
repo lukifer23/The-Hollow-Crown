@@ -13,7 +13,7 @@ static void tap(unsigned b) {
 static Save cook(void) {
     Save p = {.hp = 100, .z = -5, .gold = 100, .herbs = 9, .honey = 9, .fish = 9};
     p.club = IN_CLUB | 100u << (CLUB_MARKS + 7 * GROWING);
-    for (int c = 0; c < CROPS; c++)
+    for (int c = 0; c < BARROW_CROPS; c++)
         p.barrow |= 9u << 5 * c;
     p.flags = PRINTS | BOSS | HATCH;
     p.puzzle = 3;
@@ -148,7 +148,7 @@ static void hungryPeople(void) {
     for (int day = 0; day < 40; day++) {
         int d = orderToday(&t.p, NULL), gold = t.p.gold;
         t.p.herbs = t.p.honey = t.p.fish = 9;
-        for (int c = 0; c < CROPS; c++)
+        for (int c = 0; c < BARROW_CROPS; c++)
             t.p.barrow |= 9u << 5 * c;
         openPot(&t);
         put(dishes[d].needs);

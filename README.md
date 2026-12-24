@@ -19,6 +19,7 @@ The campaign is finished from the first morning to the last meeting. Now the who
 
 | Version | What changed |
 |---|---|
+| **0.9987 · The Muddy Show** | A striped tent by the south gate, with a different judge every morning. One only likes loud things and one's a goose. Bring something you grew, caught or cooked, and nobody goes home without a ribbon. Win seeds for a melon that floats and a sprout that's in a bad mood. [Who likes what](docs/TRAVELERS_GUIDE.md#the-muddy-show) |
 | **0.9985 · Gone Fishing** | Fathom has fished for forty years and never caught one. There are twenty kinds, in nine waters, from a toast fish to a snowglobe with a village in it. Some want rain and some want the dark. Nobody eats the new ones: they live in a tank in your big room. The notice board has six new jobs as well, for people who like rivers or vegetables. [Where they bite](docs/TRAVELERS_GUIDE.md#gone-fishing) |
 | **0.998 · Something in the Pot** | There's a copper pot in every kitchen. Put things in it and stir: there are ten dishes to find, and everything else goes BLORP. Each dish is good for something until sunrise, and somebody in the village is always hungry. There's also a [Money page](docs/TRAVELERS_GUIDE.md#money) that says, for all eight businesses, what to pay, what comes back and how soon. [What's cooking](docs/TRAVELERS_GUIDE.md#something-in-the-pot) |
 | **0.9975 · Best Behavior** | Stellum, Claude, Sasha and Andarna have been made all over again, with real fur, feathers and faces. They stretch, wash, nap, sneeze, blush, bow, gallop and roll over, and when it says that Sasha gives you a paw, she gives you a paw. She runs to meet you at the gate now, too. [What they get up to](docs/TRAVELERS_GUIDE.md#what-they-get-up-to) |
@@ -26,13 +27,13 @@ The campaign is finished from the first morning to the last meeting. Now the who
 | **0.996 · Whatever the Weather** | Snow on the roofs, fog in the lanes, wind in the windsock and thunder a very long way off. Izzy is always wrong about the weather and a hen is always right. Build a snowman, fill a book with seven skies and win an umbrella. There are fifteen new tunes, and a musical box that plays the ones you've heard. [What to look for](docs/TRAVELERS_GUIDE.md#whatever-the-weather) |
 | **0.995 · Finders Keepers** | There's a palace under your rug. A mole called Velvet has twelve empty stands and four empty arches, and it's up to you to fill them. Find a sword that gets there first, a bow whose arrows hop, a staff whose light comes home and a very loud frying pan. Then there are eight lost bells, eight odd socks and eight stones with faces. [How to start](docs/TRAVELERS_GUIDE.md#finders-keepers) |
 | **0.994 · Wild Things** | Eight new neighbors to watch, from a badger who sweeps the step to a seal who waves, and thirty more of the animals you know. Up on the White Spine there's a signed gully full of raccoons who pinch washing. Fight them, or bring a hot supper. [Where they live](docs/TRAVELERS_GUIDE.md#wild-neighbors) |
-| **0.993 · Nobody Ever Knocks** | Nine more front doors, three each in Emberfall, Hushwater and King's Rest. Catch the toast when it's gold, pop seven bubbles, tiptoe past Old Moss, put five moons in order and have your portrait painted. Three of them are shops you can own part of. [How to find them](docs/TRAVELERS_GUIDE.md#nobody-ever-knocks) |
 
 <details>
 <summary>Earlier releases</summary>
 
 | Version | What changed |
 |---|---|
+| **0.993 · Nobody Ever Knocks** | Nine more front doors, three each in Emberfall, Hushwater and King's Rest. Catch the toast when it's gold, pop seven bubbles, tiptoe past Old Moss, put five moons in order and have your portrait painted. Three of them are shops you can own part of. [How to find them](docs/TRAVELERS_GUIDE.md#nobody-ever-knocks) |
 | **0.992 · Do Come In** | Seven more front doors, four in Saltwake and three in the big tree at Bellbough. Pull a crab out of a knot, find the right shell for a shy one, get a cat above the tide and send lost echoes home. Two of them are shops you can own part of. [How to find them](docs/TRAVELERS_GUIDE.md#do-come-in) |
 | **0.991 · Quick Ways Round** | Twenty-seven waybells, one in every place you can find. Ring one and it takes you to any other you've been to. Side adventures have their own page in the quest list, the six open houses are properly furnished, the flashing round the porch is gone and the whole game draws a little faster. [How to ring](docs/TRAVELERS_GUIDE.md#waybells) |
 | **0.99 · Muddy Knees** | A club for getting dirty. Grow gourds that giggle, find the hollow in a rock by knocking, and follow fresh footprints to see who made them. Three new skills, five plants with secrets, twelve odd treasures and one very large pair of boots. [How to join](docs/TRAVELERS_GUIDE.md#muddy-knees) |
@@ -53,6 +54,8 @@ The campaign is finished from the first morning to the last meeting. Now the who
 ![Four portraits: Stellum, a blue and gold macaw with a white face; Claude, a fluffy cream and orange cat with round blue eyes and a very flat face; Sasha, an enormous shaggy dog, holding out a paw; and Andarna, a yellow bearded dragon in spectacles, waving from a rock by the sea](docs/shots/pets/faces.jpg)
 
 ![Claude having a long stretch, Claude washing one paw, Sasha bowing because she'd like the ball thrown again, and a walk in the woods with Sasha at heel and Stellum on one shoulder](docs/shots/pets/moves.jpg)
+
+![A striped tent by the south gate, a red ribbon for a jar of star jam, grumpy sprouts beside cloud melons on strings, and ribbons and cups along the mantelpiece](docs/shots/show/show.jpg)
 
 ![Fathom on a stool by the river, a hole in the ice on Mirror Lake, the fish tank in the big room, and the page about the foghorn goby](docs/shots/fish/gone.jpg)
 

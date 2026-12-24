@@ -27,6 +27,15 @@ bool portraitCamera(const Game *g) {
         cableCamera(g);
         return true;
     }
+    if (g->page == TALK && g->dialog == SHOW_JUDGE) { // Round the tent pole, and down a bit for the small ones
+        const Site *s = sites + SHOW_JUDGE;
+        int who = judgeToday(&g->p);
+        float low = who == 3 ? .22f : who == 5 ? .42f : 0;
+        eye = (V){s->x + .95f, ground(s->x, s->z) + 1.62f - low, s->z - 1.35f};
+        yaw = -.613f;
+        pitch = .2f;
+        return true;
+    }
     bool ringing = g->page == PLAY && g->tern.call > 1 && !g->opt.firstPerson;
     if (ringing || (g->page == TALK && g->dialog >= SALT_ROOST && g->dialog <= LOFT_BEACON)) {
         const Site *s = sites + (ringing ? REED_BEACON + g->tern.leg : g->dialog);

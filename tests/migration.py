@@ -605,7 +605,9 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x200018,1<<25), # a fifth friend
                       current[:92]+pack('<II',0x200019,1<<30),
                       current[:92]+pack('<II',0x20001a,1<<20),
-                      current[:92]+pack('<II',0x200020,1),
+                      current[:92]+pack('<II',0x200020,1<<31),
+                      current[:92]+pack('<II',0x200021,1<<23),
+                      current[:92]+pack('<II',0x200022,1),
                       current[:92]+pack('<II',0x200014,1<<16), # an eighth sky
                       current[:92]+pack('<II',0x200016,1<<24), # and one nobody's written
                       current[:92]+pack('<II',0x20000e,1<<22), # a tenth far door

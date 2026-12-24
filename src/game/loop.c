@@ -252,6 +252,10 @@ static void menu(Game *g, Cmd c) {
         finaleInput(g, h);
         return;
     }
+    if (g->page == SHOW_TABLE) {
+        showInput(g, h);
+        return;
+    }
     if (g->page == FISH_BOOK) {
         fishBookInput(g, h);
         return;

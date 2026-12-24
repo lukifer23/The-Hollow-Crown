@@ -37,7 +37,7 @@ static void enterHouse(int house, const char *frame) {
     pauseSteps(80);
     mark(frame);
 }
-static void leaveHouse(int house) {
+void leaveHouse(int house) {
     go(0, -2.9f);
     look(0, -4.2f, .1f);
     assert(nearest(&g) == HOUSE_OUT + house);

@@ -645,6 +645,10 @@ const Site sites[SITES] = {
     [DOG_LEAD] = {BACK_YARD, -5.6f, -8.6f, 0xe8d0b0, "Walkies, Sasha!", ""},
     [ANDARNA] = {GLASS_COAST, -5.5f, -3, 0xffd23e, "Andarna", ""},
     [STIR_POT] = {BIG_ROOM, -6.2f, 1.9f, 0xff9a4e, "Cook something", ""},
+    [SHOW_JUDGE] = {FIELD, -3.1f, -28.3f, 0xffd23e, "The judge  /  Muddy Show", ""},
+    [SHOW_BENCH] = {FIELD, -8.4f, -27.65f, 0x8fce78, "Things that grew", ""},
+    [SHOW_BENCH + 1] = {FIELD, -6.4f, -27.65f, 0x6cceff, "Things that swim", ""},
+    [SHOW_BENCH + 2] = {FIELD, -4.4f, -27.65f, 0xff9a4e, "Things for supper", ""},
     [FATHOM] = {FIELD, -14.4f, 22.6f, 0xffd23e, "Fathom  /  Fishing", ""},
     [FISH_SPOT] = {BELLWATER, 5.6f, -6, 0x6cceff, "Fish below the mill", ""},
     [FISH_SPOT + 1] = {FIELD, 0, -541.6f, 0x6cceff, "Fish off the beach", ""},
@@ -1058,6 +1062,12 @@ int partnerOf(const Save *p) {
 Point gooseAt(const Game *g) {
     return gooseStops[g->page == TALK && g->dialog == PIN_GOOSE ? GOOSE_HOPS - 1 : g->company.hop % GOOSE_HOPS];
 }
+// Their names are here so that the maps can be drawn without the rest of the show
+static const char *const judgeNames[SHOW_JUDGES] = {"Major Toots", "Miss Tiptoe", "Lady Almost", "Mrs. Puddle", "Grandpa Woolly", "Inch"};
+int judgeToday(const Save *p) { // All six in six mornings, and never in an obvious order
+    static const unsigned char order[SHOW_JUDGES] = {3, 0, 4, 2, 5, 1};
+    return order[p->sunrises % SHOW_JUDGES];
+}
 Site liveSite(const Game *g, int id) {
     if (g && id >= HOBB && id <= TOLL_RULE)
         return amberSite(g, id);
@@ -1078,10 +1088,12 @@ Site liveSite(const Game *g, int id) {
     }
     if (g && (id == GARDEN_MATE || id == INDOOR_MATE) && partnerOf(&g->p) >= 0)
         s.name = newNames[partnerOf(&g->p)];
+    if (g && id == SHOW_JUDGE && g->p.show & BEEN_TO_SHOW)
+        s.name = judgeNames[judgeToday(&g->p)];
     if (g && id >= PLOT && id < PLOT + PLOTS) {
-        static const char *const wet[CROPS + 1] = {"An empty bed", "Water the sunbeans", "Water the gourds", "Water the moon cabbages", "Shy carrots", "Water the marrows"};
-        static const char *const ripe[CROPS + 1] = {"", "Pick the sunbeans", "Pick the gourds", "Pick the moon cabbages", "Pick the shy carrots", "Pick the marrows"};
-        static const char nights[CROPS + 1] = {0, 1, 2, 2, 3, 3};
+        static const char *const wet[CROPS + 1] = {"An empty bed", "Water the sunbeans", "Water the gourds", "Water the moon cabbages", "Shy carrots", "Water the marrows", "Water the cloud melons", "Water the grumpy sprouts"};
+        static const char *const ripe[CROPS + 1] = {"", "Pick the sunbeans", "Pick the gourds", "Pick the moon cabbages", "Pick the shy carrots", "Pick the marrows", "Untie the cloud melons", "Pick the grumpy sprouts"};
+        static const char nights[CROPS + 1] = {0, 1, 2, 2, 3, 3, 2, 1};
         int bed = bedAt(g->p.patch, id - PLOT), crop = bedCrop(bed);
         s.name = crop && bedNights(bed) >= nights[crop] ? ripe[crop] : crop && bed & WET ? "A nice wet bed" : wet[crop];
     }

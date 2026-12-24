@@ -1,6 +1,7 @@
 #include "dungeon.h"
 #include "interface.h"
 #include "masonry.h"
+#include "joinery.h"
 #include "rig.h"
 #include "animal.h"
 
@@ -65,7 +66,45 @@ static void plant(int crop, int age, V foot, float t, int k) {
             taper(foot.x + len, foot.y + r + bob - .04f, foot.z, .07f, .05f, .08f, 5, 0x8c3b34); // Singing
         break;
     }
+    case CLOUD_MELON: { // It'd be off if you let it
+        float r = .27f * grow, bob = .05f * sinf(t * 1.3f + k * 2), h = foot.y + .12f + (ripe ? .55f : .2f * grow) + bob;
+        V c = {foot.x + 1.4f * s, h + r, foot.z};
+        limb(foot, (V){c.x, h, c.z}, .012f, .012f, 3, 0xd9b483);
+        for (int i = 0; i < 6; i++) { // Puffs, in two shades of sky
+            float a = i * PI / 3;
+            ball((V){c.x + .52f * r * sinf(a), c.y + (i % 2 ? .16f : -.12f) * r, c.z + .52f * r * cosf(a)}, .62f * r, i % 2 ? 0xf4fbff : 0xbfe4f6);
+        }
+        ball(c, .85f * r, 0xe4f4fc);
+        limb((V){c.x, c.y + .75f * r, c.z}, (V){c.x + .05f, c.y + 1.2f * r, c.z}, .025f, .015f, 4, 0x4d8f45);
+        if (ripe)
+            for (int e = -1; e <= 1; e += 2)
+                ball((V){c.x + .3f * r * e, c.y + .1f * r, c.z + 1.02f * r}, .1f * r, 0x2c2a44);
+        break;
     }
+    case GRUMPY_SPROUT: { // Arms folded, if it had arms
+        float r = .2f * grow, h = foot.y + .22f * grow;
+        limb(foot, (V){foot.x + .4f * s, h, foot.z}, .05f, .04f, 5, 0x9cc06a);
+        ball((V){foot.x + .4f * s, h + .8f * r, foot.z}, r, 0x86b64e);
+        for (int i = 0; i < 7; i++) {
+            float a = i * 2 * PI / 7, q = 1.12f * r;
+            V b = {foot.x + .4f * s, h + .2f * r, foot.z};
+            tri((V){b.x + q * sinf(a - .45f), b.y + .5f * r, b.z + q * cosf(a - .45f)}, (V){b.x + q * sinf(a + .45f), b.y + .5f * r, b.z + q * cosf(a + .45f)}, (V){b.x + .7f * q * sinf(a), b.y + 1.7f * r, b.z + .7f * q * cosf(a)}, i % 2 ? 0x6d9c40 : 0xa3cf68);
+        }
+        if (ripe) {
+            V f = {foot.x + .4f * s, h + .85f * r, foot.z + 1.16f * r};
+            for (int e = -1; e <= 1; e += 2) {
+                ball((V){f.x + .34f * r * e, f.y, f.z}, .13f * r, 0x2c2a44);
+                limb((V){f.x + .12f * r * e, f.y + .2f * r, f.z + .02f}, (V){f.x + .62f * r * e, f.y + .42f * r, f.z}, .05f * r, .05f * r, 3, 0x3f5a28);
+            }
+            limb((V){f.x - .22f * r, f.y - .48f * r, f.z}, (V){f.x, f.y - .36f * r, f.z + .02f}, .05f * r, .05f * r, 3, 0x3f5a28);
+            limb((V){f.x, f.y - .36f * r, f.z + .02f}, (V){f.x + .22f * r, f.y - .48f * r, f.z}, .05f * r, .05f * r, 3, 0x3f5a28);
+        }
+        break;
+    }
+    }
+}
+void ripeCrop(int crop, V foot, float t, int k) {
+    plant(crop, crops[crop].nights, foot, t, k);
 }
 static void bed(const Game *g, int i, float t) {
     const Site *s = sites + PLOT + i;
@@ -117,7 +156,7 @@ static void barrow(const Game *g) {
     }
     // What you've brought, in a heap
     int n = 0;
-    static const Color heap[CROPS + 1] = {0, 0xffd23e, 0xf09a3e, 0xb9dbe4, 0xff7d3c, 0x4f9a50};
+    static const Color heap[CROPS + 1] = {0, 0xffd23e, 0xf09a3e, 0xb9dbe4, 0xff7d3c, 0x4f9a50, 0xd9f2ff, 0x7fae4a};
     for (int k = 1; k <= CROPS; k++)
         for (int i = 0; i < cropsHeld(&g->p, k) && i < 3; i++, n++)
             taper(x - .48f + .19f * (n % 6), y + .78f + .1f * (n / 6), z - .2f + .2f * (n % 3), .1f, .06f, .16f, 6, heap[k]);
@@ -333,23 +372,24 @@ static void cartPage(const Game *g) {
 static void seedPage(const Game *g) {
     const Save *p = &g->p;
     int row = g->club.row + 1;
-    panel(40, 78, 560, 344);
-    label(-320, 94, 1, GOLD, "What shall we grow?");
+    panel(40, 52, 560, 372);
+    label(-320, 66, 1, GOLD, "What shall we grow?");
     for (int i = 1; i <= CROPS; i++) {
-        int y = 140 + 33 * (i - 1);
+        int y = 106 + 29 * (i - 1);
         bool open = cropOpen(p, i);
         if (row == i)
-            rect(54, y, 532, 32, SELECTED, 255);
-        icon(64, y + 6, 20, open ? I_LEAF : I_LOCK, open ? 0x8fce78 : MUTED);
-        label(98, y + 7, 0, open ? row == i ? GOLD : CREAM : MUTED, "%s", crops[i].name);
+            rect(54, y, 532, 28, SELECTED, 255);
+        icon(64, y + 4, 20, open ? I_LEAF : I_LOCK, open ? 0x8fce78 : MUTED);
+        label(98, y + 5, 0, open ? row == i ? GOLD : CREAM : MUTED, "%s", crops[i].name);
         if (open)
-            label(322, y + 7, 0, TEAL, "%d %s   seeds %d   sells %d", crops[i].nights, crops[i].nights == 1 ? "night" : "nights", crops[i].seed, crops[i].price);
+            label(322, y + 5, 0, TEAL, "%d %s   seeds %d   sells %d", crops[i].nights, crops[i].nights == 1 ? "night" : "nights", crops[i].seed, crops[i].price);
         else
-            label(322, y + 7, 0, MUTED, "Gardening rank %d", crops[i].rank);
+            label(322, y + 5, 0, MUTED, seedsWon(p, i) ? "Gardening rank %d" : "Won at the Muddy Show", crops[i].rank);
     }
     rect(62, 316, 516, 1, GOLD, 145);
-    paragraph(!cropOpen(p, row) ? "Burdock's keeping these on a high shelf until you've had some practice."
-              : p->finds >> (KNOWS_LIKE + row - 1) & 1 ? crops[row].secret : crops[row].hint, 62, 328, 510, TEAL);
+    paragraph(!seedsWon(p, row) ? row == CLOUD_MELON ? "Win a red ribbon in the tent by the south gate, and somebody will give you a packet." : "Win a red ribbon from every one of the six judges. They're very proud of these."
+              : !cropOpen(p, row) ? "Burdock's keeping these on a high shelf until you've had some practice."
+              : knowsLike(p, row) ? crops[row].secret : crops[row].hint, 62, 328, 510, TEAL);
     label(62, 380, 0, CREAM, "Your purse   %d", p->gold);
     footer(g, "A  Plant     B  Not now");
 }
@@ -400,11 +440,11 @@ static void bookPage(const Game *g) {
     label(410, 46, 0, TEAL, "Rank %d    %d / 100", tradeRank(p, page), marksIn(p, page));
     if (page == GROWING)
         for (int k = 1; k <= CROPS; k++) {
-            int y = 84 + 60 * (k - 1);
-            bool known = p->finds >> (KNOWS_LIKE + k - 1) & 1;
+            int y = 82 + 48 * (k - 1);
+            bool known = knowsLike(p, k);
             icon(48, y + 4, 26, known ? I_CHECK : I_LEAF, known ? GOLD : MUTED);
             label(90, y, 0, CREAM, "%s", crops[k].name);
-            paragraph(!cropOpen(p, k) ? "A page with a flower pot drawn on it. Practice some more." : known ? crops[k].secret : crops[k].hint, 90, y + 22, 490, known ? TEAL : MUTED);
+            paragraph(!seedsWon(p, k) ? "Somebody at the Muddy Show has the seeds." : !cropOpen(p, k) ? "A page with a flower pot drawn on it. Practice some more." : known ? crops[k].secret : crops[k].hint, 90, y + 21, 490, known ? TEAL : MUTED);
         }
     else if (page == KNOCKING) {
         int n = 0;

@@ -5,8 +5,8 @@
 // growing things, knocking on rocks and following feet. Nothing in it is ever
 // hurt, and a bad day in the garden only means trying again tomorrow.
 enum { GROWING, KNOCKING, FOLLOWING, TRADES };
-enum { PLOTS = 4, CROPS = 5, ROCKS_HERE = 6, CURIOS = 12, SPOORS = 5, CLUES = 5, MAKES = 3, FULL_MARKS = 100, MOST = 31 };
-enum { SUNBEAN = 1, GOURD, MOON_CABBAGE, SHY_CARROT, MARROW };
+enum { PLOTS = 4, CROPS = 7, BARROW_CROPS = 5, ROCKS_HERE = 6, CURIOS = 12, SPOORS = 5, CLUES = 5, MAKES = 3, FULL_MARKS = 100, MOST = 31 };
+enum { SUNBEAN = 1, GOURD, MOON_CABBAGE, SHY_CARROT, MARROW, CLOUD_MELON, GRUMPY_SPROUT }; // The last two are only won, at the Muddy Show
 enum { COMPOST, LONG_HAMMER, SOFT_BOOTS };
 enum { ROCK_WIDE = 6, ROCK_HIGH = 4, FEET = 3 };
 // Save words. `club` holds who you are, `patch` the four beds.

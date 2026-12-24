@@ -118,7 +118,8 @@ enum {
     FAR_MAP,
     MONEY,
     STEWPOT,
-    FISH_BOOK
+    FISH_BOOK,
+    SHOW_TABLE
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -174,7 +175,7 @@ enum {
 typedef struct {
     uint64_t chapters, sides; // One bit each, and room for 64 of either
 } BoardNews;
-enum { LIST_SIDES = 34 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_SIDES = 35 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_ASIDE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -948,7 +949,9 @@ enum {
     FATHOM,   // Gone fishing. See tackle.h
     FISH_SPOT,
     FISH_TANK = FISH_SPOT + 6,
-    LAST_SITE = FISH_TANK,
+    SHOW_JUDGE, // The Muddy Show. See show.h
+    SHOW_BENCH,
+    LAST_SITE = SHOW_BENCH + 2,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1077,6 +1080,8 @@ int nearbyDistrict(const Save *p, float radius);
 #include "money.h"
 #include "cooking.h"
 #include "tackle.h"
+#include "show.h"
+enum { SHOW_ROWS = FISH_KINDS };
 #include "skies.h"
 #include "sluice.h"
 #include "winter.h"
@@ -1353,6 +1358,7 @@ typedef struct {
         int from, row;
     } money;
     CookingPot stew;
+    ShowTent show;
     int lastStory, storyTimer;
     bool regionChart, peopleChart;
     int chartPan; // -1 north, +1 Bellcut, +2 Saltwake, 0 follows the landmark
@@ -1693,6 +1699,27 @@ int ordersSent(const Save *p);
 const char *cookTitle(const Save *p);
 bool validPot(const Save *p);
 void potMorning(Save *p);
+bool dishReady(const Save *p, int dish); // Everything it needs, in the pack and the barrow
+bool dishUp(Save *p, int dish);
+int judgeToday(const Save *p);
+int ribbonToday(const Save *p, int table);
+int onTable(const Save *p, int table);
+int bestRibbon(const Save *p, int table);
+int redRibbons(const Save *p);
+int judgesPleased(const Save *p);
+int showCups(const Save *p);
+bool seedsWon(const Save *p, int crop);
+int entryLikes(int table, int k);
+const char *entryName(int table, int k);
+const char *tableName(int table);
+int showEntries(const Save *p, int table, int list[]);
+bool validShow(const Save *p);
+void showMorning(Save *p);
+const char *showVisit(Game *g, int site);
+void showInput(Game *g, unsigned hit);
+extern const char *const rivals[SHOW_TABLES][RIVALS];
+bool useCrop(Save *p, int crop);
+bool knowsLike(const Save *p, int crop);
 bool dishPossible(const Save *p, int dish);
 int orderToday(const Save *p, int *who);
 bool wantedNow(const Save *p, int dish);

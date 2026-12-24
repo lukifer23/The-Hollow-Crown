@@ -1,4 +1,5 @@
 #include "shoal.h"
+void showScene(const Game *g);
 #include "dungeon.h"
 #include "memories.h"
 #include "rig.h"
@@ -482,6 +483,8 @@ void scene(Game *g) {
             continue; // You can see them perfectly well
         if (g->page == TALK && i == g->dialog && (a == ROUND_ROOM || i == RIME_QUAY)) // Not in front of his face
             continue;
+        if (g->page == TALK && g->dialog == SHOW_JUDGE && i >= SHOW_JUDGE && i <= SHOW_BENCH + 2)
+            continue;
         Site b = liveSite(g,i);
         if (a != b.area || dist(b.x - p.x, b.z - p.z) > 44 || !inView(b.x, b.z, 2.2f))
             continue;
@@ -682,6 +685,8 @@ void scene(Game *g) {
         glowRound(g);
     if (g->page >= PLAY && (a == BELLBOUGH || a == MARCH || a == BLACKROOT || signedDanger(a) || a == VAULT))
         frostScene(g);
+    if (g->page >= PLAY)
+        showScene(g);
     if (a == TRAINING)
         trainingMotion(g);
     if ((!portrait || sketch) && g->page >= PLAY)

@@ -394,7 +394,9 @@ static const SideNotice sides[SIDE_NOTICES] = {
     [SIDE_POT] = {"Something in the pot", "A big pot, and no ideas! Put things in and stir. If it goes wrong it only goes BLORP. Somebody's always hungry.   - Marn",
                   "Find six dishes. Press Y in any kitchen."},
     [SIDE_FISH] = {"Gone fishing", "I've been at it for forty years and I've never caught one. YOU have a go. There are twenty kinds. I'm by the river.   - Fathom",
-                   "Find ten kinds of fish, by the river and further off."}};
+                   "Find ten kinds of fish, by the river and further off."},
+    [SIDE_SHOW] = {"The Muddy Show", "Bring something you grew, caught or cooked. A new judge every day. Ribbons for everybody. The striped tent, by the south gate.",
+                   "Win six red ribbons in the tent by the south gate."}};
 const SideNotice *sideNotice(int k) {
     return (unsigned)k < SIDE_NOTICES ? sides + k : NULL;
 }
@@ -446,6 +448,8 @@ bool sideDone(const Save *p, int k) {
         return dishesKnown(p) >= ENOUGH_DISHES;
     case SIDE_FISH:
         return p->tackle & OWNS_FLOAT;
+    case SIDE_SHOW:
+        return redRibbons(p) >= ENOUGH_RIBBONS;
     case SIDE_SAGE:
         return lessonsLearned(p) == ALL_LESSONS;
     case SIDE_BODKIN:
@@ -529,6 +533,7 @@ bool sideOpen(const Save *p, int k) {
     case SIDE_MONEY:
     case SIDE_POT:
     case SIDE_FISH:
+    case SIDE_SHOW:
     case SIDE_CLUB:
     case SIDE_NEWCOMERS:
         return completed(p, Q_BELL);
@@ -547,7 +552,7 @@ int framesNext(const Save *p) {
 int sideArea(const Save *p, int k) {
     static const int areas[SIDE_NOTICES] = {ROADHOUSE, INN_CELLAR, BRIAR, THORNWILD, THORN_COURT, CRYPT, OLD_WORKINGS, UNLIT_ROOMS,
                                             LOOKING_ROOMS, ARMORY, BAD_WINTER, FIELD, CAT_HOTEL, FIELD, FIELD, FIELD, FIELD};
-    if (k == SIDE_CALLS || k == SIDE_VISITS || k == SIDE_FRIENDS || k == SIDE_SAGE || k == SIDE_MONEY || k == SIDE_POT || k == SIDE_FISH)
+    if (k == SIDE_CALLS || k == SIDE_VISITS || k == SIDE_FRIENDS || k == SIDE_SAGE || k == SIDE_MONEY || k == SIDE_POT || k == SIDE_FISH || k == SIDE_SHOW)
         return sites[sideSite(p, k)].area;
     if (k == SIDE_FRAMES)
         return framesNext(p) < 0 ? FIELD : wildArea(framesNext(p));
@@ -622,6 +627,8 @@ int sideSite(const Save *p, int k) {
         return ANDARNA;
     case SIDE_POT:
         return p->flags & DEED ? STIR_POT : HEARTH;
+    case SIDE_SHOW:
+        return SHOW_JUDGE;
     case SIDE_FISH: {
         int next = fishNext(p), w = next < 0 ? -1 : fishes[next].water;
         if (!(p->tackle & MET_FATHOM) || fishKnown(p) >= FLOAT_AT || w < 0 || !waterReached(p, w))

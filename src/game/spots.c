@@ -31,7 +31,7 @@ bool siteStands(const Game *g, int i) {
         return false;
     if (i >= BIG_DOOR && i < STIR_POT && !petsOpen(p, i))
         return false;
-    if (i >= FATHOM && !tackleOpen(p, i))
+    if (i >= FATHOM && i < SHOW_JUDGE && !tackleOpen(p, i))
         return false;
     if (i >= IZZY_BARR && i < BIG_DOOR && !skyOpen(p, i))
         return false;

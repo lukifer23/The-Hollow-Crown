@@ -612,6 +612,14 @@ The next free tags are in the section below.
 
 **Directions.** `roadTo` knows Owlhold's two doors. In `localTask`, a later chapter with no road from an old room lets the room answer.
 
+## The Muddy Show
+
+`show.c` owns the judges, what each entry is like (`entryLikes`), the ribbons and the rivals. `showPlan` in the same file says where the tent stands, and `render/show.c` draws it from there. The seats and tables that stop the traveler are in `world.c`.
+
+Two words are saved. `show` has today's ribbons, the judges who've been pleased, the red ribbons and cups, and how many cloud melons and grumpy sprouts are in the barrow. `showbook` has what's on the tables, the two plants' secrets and the best ribbon from each table. `showMorning` clears the tables. `validShow` refuses ribbons that couldn't have been won.
+
+The judge is chosen by the day, so all six come round in six mornings. `tests/show.c` checks that every judge likes something on every table that can be had without winning anything first.
+
 ## Gone fishing
 
 * **[tackle.c](../src/game/tackle.c)** has the twenty fish. The first three are the old `Water` catches and still go in the pack. `whoBites` picks one when the line goes in, from the water, the hour and the sky. It never picks a special one before `MET_FATHOM`.

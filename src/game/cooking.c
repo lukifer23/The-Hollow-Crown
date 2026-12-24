@@ -2,7 +2,7 @@
 
 enum { L_BLOOM = 1, L_COMB, L_TROUT, L_HUSHFIN, L_EEL, L_BEAN, L_GOURD, L_CABBAGE, L_CARROT, L_MARROW };
 static const int packed[LARDER + 1] = {0, STARBLOOM, COMB, TROUT, HUSHFIN_FISH, STAIR_EEL};
-static const char *const grown[CROPS + 1] = {0, "Sunbean", "Giggling gourd", "Moon cabbage", "Shy carrot", "Singing marrow"};
+static const char *const grown[BARROW_CROPS + 1] = {0, "Sunbean", "Giggling gourd", "Moon cabbage", "Shy carrot", "Singing marrow"};
 const Dish dishes[DISHES + 1] = {
     {{0}, 0, "", "", "", ""},
     [STAR_JAM] = {{L_BLOOM, L_BLOOM, L_COMB}, 16, "Star jam", "Your mana fills up faster.", "Two blue flowers, and something sticky.",
@@ -144,6 +144,18 @@ static bool useUp(Save *p, const CookingPot *c) {
     }
     *p = next;
     return true;
+}
+// For the Muddy Show, where somebody else does the tasting
+bool dishUp(Save *p, int dish) {
+    CookingPot c = {0};
+    for (int i = 0; i < IN_THE_POT; i++)
+        if (dishes[dish].needs[i])
+            c.in[c.count++] = dishes[dish].needs[i];
+    return useUp(p, &c);
+}
+bool dishReady(const Save *p, int dish) {
+    Save copy = *p;
+    return dishUp(&copy, dish);
 }
 static void emptied(CookingPot *c) {
     c->count = c->came = c->which = c->stirred = 0;
