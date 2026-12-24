@@ -90,10 +90,19 @@ bool ownRoom(int area) {
     return area == COTTAGE_LOFT || area == SUNROOM;
 }
 int callOf(int area) {
-    return area >= NET_LOFT && area < NET_LOFT + CALLS ? area - NET_LOFT : -1;
+    return area >= NET_LOFT && area < NET_LOFT + ALL_CALLS ? area - NET_LOFT : -1;
 }
 int callTown(int call) {
-    return call < SALT_CALLS ? FIELD : BELLBOUGH;
+    return call < SALT_CALLS ? FIELD : call < FIRST_VISIT ? BELLBOUGH : call < EMBER_END ? EMBERFALL : call < HUSH_END ? UNDERDEEP : KINGS_REST;
+}
+int callDoor(int call) {
+    return call < FIRST_VISIT ? CALL_DOOR + call : VISIT_DOOR + call - FIRST_VISIT;
+}
+int callOut(int call) {
+    return call < FIRST_VISIT ? CALL_OUT + call : VISIT_OUT + call - FIRST_VISIT;
+}
+int callAgain(int call) {
+    return call < FIRST_VISIT ? CALL_AGAIN + call : VISIT_AGAIN + call - FIRST_VISIT;
 }
 static const Task *homesWay(int from, int to) {
     static Task in[HOUSEHOLDS], out;
@@ -169,17 +178,17 @@ const Task *roadTo(int from, int to) {
             return to == SUNROOM ? &glass : &cottage;
         to = FIELD;
     }
-    // Seven doors in two other towns, on the same plan.
+    // Sixteen doors in five other towns, on the same plan.
     if (from != to && callOf(from) >= 0) {
         static Task outward;
-        outward = (Task){0, CALL_OUT + callOf(from), sites[CALL_OUT + callOf(from)].name};
+        outward = (Task){0, callOut(callOf(from)), sites[callOut(callOf(from))].name};
         return &outward;
     }
     if (from != to && callOf(to) >= 0) {
-        static Task in[CALLS];
+        static Task in[ALL_CALLS];
         int call = callOf(to);
         if (from == callTown(call)) {
-            in[call] = (Task){0, CALL_DOOR + call, places[to].name};
+            in[call] = (Task){0, callDoor(call), places[to].name};
             return in + call;
         }
         to = callTown(call);

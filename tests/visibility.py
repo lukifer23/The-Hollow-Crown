@@ -75,3 +75,5 @@ compare("newcomers", "juniper goose gooseCaught lullaby redFlag".split())
 compare("muddyknees", "burdock atHome tuft".split())
 compare("saltdoors", "tangleDoor tangle secondBowl rightShell dryRoom dryCat".split())
 compare("treedoors", "bakeryDoor upsideBakery echoOffice ropeDoor twillsRopes".split())
+compare("fardoors", ("toastDoor toastWorks purl bubbleHouse bubbles quietDoor midnightKitchen newtNursery oneEye moonBooks paintDoor portrait "
+                     "toyMender cocoaDoor chocolateTap").split())

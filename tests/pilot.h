@@ -81,6 +81,8 @@ void homesChecks(void);
 void saltDoorsWalk(void);
 void treeDoorsWalk(void);
 void callersChecks(void);
+void farDoorsWalk(void);
+void visitsChecks(void);
 void knockEntry(void);
 void hillsideWalk(void);
 void hillsideChecks(void);

@@ -350,6 +350,8 @@ void kingsRest(void) {
     bridgeRoom(-13.6f, -5.3f, 2.14f, 1, 0x86789e);
     bridgeRoom(-14, 6, 2.04f, 1, 0x5f769f);
     bridgeRoom(14.4f, -3.8f, 1.66f, -1, 0xa07086);
+    for (int i = HUSH_END; i < ALL_CALLS; i++)
+        callFront(i);
     hillside();
     clockTower();
     palaceFront();
@@ -367,7 +369,7 @@ void kingsRest(void) {
     limb((V){px, .56f, -7.6f}, (V){px + .4f, 3.5f, -13.8f}, .5f, .4f, 9, PIPEGOLD);
     archPipe(px + .4f, -24.4f, -13.8f, 3.5f, .4f, 0);
     archPipe(px - .3f, -2, 19.6f, 3.5f, .4f, 4);
-    archPipe(10.6f, 1.4f, 19.6f, 3.9f, .34f, 3);
+    archPipe(10.6f, 1.4f, 19.6f, 3.9f, .34f, 4); // Nobody wants a pillar in front of the door
     limb((V){10.6f, 3.9f, 1.4f}, (V){11.6f, 3.2f, -6.6f}, .34f, .3f, 8, PIPEGOLD);
     // The bakery has a striped blind and a tray of buns.
     float bx = 11.2f;

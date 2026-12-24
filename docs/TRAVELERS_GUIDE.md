@@ -2341,6 +2341,51 @@ Saltwake is a walk south from Brindlewick on the salt road, and it's open from y
 
 </details>
 
+## Nobody Ever Knocks
+
+Nine more people are sitting at home with the kettle on, in the three far towns. Look for a picture sign, over the door in Emberfall and on a post beside it in Hushwater and King's Rest. Posy put up the notice. It waits until you've been to each town.
+
+![Signs in Emberfall, Hushwater and King's Rest](shots/visits/signs.jpg)
+
+| Sign | Door | Where | What's inside |
+|---|---|---|---|
+| Buttered toast | **The Toast Works** | Emberfall | Pop makes toast, and only toast. The toaster has a chimney. You can buy into it. |
+| A bobble hat | **Hats for Chimneys** | Emberfall | Purl has lost the end of the wool. It's gone for a walk. |
+| Three bubbles | **The Bubble House** | Emberfall | Blow the big pipe and walk into all seven. |
+| A finger on some lips | **The Midnight Kitchen** | Hushwater | Nibble cooks without a sound. Everything has slippers on. You can buy into it. |
+| A newt | **The Newt Nursery** | Hushwater | Three small newts, three blankets, and Old Moss, who sleeps with one eye. |
+| A book | **The Whispering Library** | Hushwater | Five books that talk in their sleep. They're in the wrong order. |
+| A picture | **Dab's Studio** | King's Rest | Dab has only had pears to paint. Stand on the cross. |
+| A duck with a key in it | **The Toy Mender** | King's Rest | A snail, a duck and a mouse want to meet at the bell, all together. |
+| Something hot | **The Chocolate Tap** | King's Rest | Fudge has a tap on the pipe. You can buy into it. |
+
+| ![Old Moss with one eye open](shots/visits/oldMoss.jpg) | ![A portrait on Dab's wall](shots/visits/portrait.jpg) |
+|---|---|
+| Stand very still | It's you |
+
+**Seven things to work out**, worth 20 coins each. You can't lose any of them. If the toast burns, or Old Moss sees you, or the mouse gets bored, just try again. Old Moss naps a bit longer each time.
+
+**The portrait is really you**, with your own hair and coat. Change your coat and stand on the cross again whenever you like.
+
+| Shop | First share | Second | Third | Coins a day |
+|---|---:|---:|---:|---|
+| The Toast Works | 90 | 130, a second slot | 170, a butter machine | 5, then 9, then 14 |
+| The Midnight Kitchen | 100 | 140, felt for the pans | 180, a window hatch for newts | 5, then 10, then 15 |
+| The Chocolate Tap | 120 | 160, a pipe up the hill | 220, forty warm mugs | 6, then 12, then 18 |
+
+**As often as you like:** make more toast, try on a chimney hat, blow more bubbles, eat a carrot quietly, hum to Old Moss, read a quiet book, look at the pears, turn the handle on the box or turn the tap. Gold toast, the carrot and the chocolate make you feel ready for anything.
+
+<details><summary>Stuck? The answers are in here</summary>
+
+* **Toast:** pull the lever, wait about three seconds until it says GOLD, and pull it again.
+* **The wool:** armchair, tall clock, teapot, window, stove.
+* **The newts:** take a blanket from the basket and walk while Old Moss snores. When it says he's waking, stop, and stay stopped until you see "Zzz".
+* **The books:** from the thinnest moon on the left to the full moon on the right. One way is: first two, third pair, second pair, last two, third pair.
+* **The portrait:** let go of the stick for about four seconds.
+* **The toys:** wind the snail, wait a moment, then the duck, wait again, then the mouse.
+
+</details>
+
 ### Muddy knees
 
 Burdock has started a club. It's for growing things, knocking on rocks and following feet, and it has one member. Look for the turquoise wheelbarrow and the yellow flag just south-east of Brindlewick. The notice board has a card for it, and it's on the village map.

@@ -1,5 +1,4 @@
 #include "conversations.h"
-#include "callers.h"
 #include <stdio.h>
 
 static const Sweet bowls[SWEETS] = {
@@ -12,6 +11,33 @@ static const Sweet buns[SWEETS] = {
     {"Acorn loaf", "Nutty. It was a squirrel's idea. She gets a slice.", "It crunches, and then it's soft, and then a squirrel is looking at you.", 2},
     {"Ceiling cake", "It fell up. It took two people and a broom to get it back.", "It's so light you hold on to it with both hands, to be on the safe side.", 3},
     {"Doughnut middle", "The bit from the hole. Somebody has to look after them.", "It's tiny and round and perfect. Where does the hole go? Don't ask.", 1}};
+static const Sweet toasts[SWEETS] = {
+    {"Toast", "Hot, gold and dripping. It's the only thing Pop makes. Pop makes it well.", "Crunch. Butter goes down your chin. You're not sorry at all.", 2},
+    {"Toast on toast", "A toast sandwich. The filling is toast.", "It's toast all the way through! You check. Yes. All the way through.", 3},
+    {"Toast soldier", "He stands guard over an egg. He salutes, and then he's dipped.", "In he goes, without a word. Brave to the last crumb.", 2},
+    {"The crust", "Nobody else wanted it. It says so on the card.", "It's the best bit! Everybody was wrong! You tell the crust so.", 1}};
+static const Sweet quiets[SWEETS] = {
+    {"Quiet biscuit", "Baked in a sock, so that it doesn't crunch.", "Mff. You bite it. Nothing happens, very deliciously.", 2},
+    {"Soup with no slurp", "It comes with a straw, and a cushion for the straw.", "It slips down like a secret. Somewhere, a spoon isn't clinking.", 3},
+    {"A hush puppy", "It isn't a dog. People do ask. They ask in whispers.", "Warm, round and golden. It would never bark. It only thinks about it.", 2},
+    {"Popcorn, already popped", "All the noise was done outside, on a Tuesday, a mile away.", "Soft as a cloud. You feel somebody should thank the person with the pan.", 1}};
+static const Sweet cocoas[SWEETS] = {
+    {"A cup of chocolate", "It comes straight out of the pipe. It's been over most of the city.", "It goes all the way down to your toes, and then it waves at you.", 2},
+    {"With a raft", "One marshmallow, with a flag on it. The flag's a leaf.", "Captain Marshmallow goes down with his ship. So does the ship.", 3},
+    {"With a duck", "The duck's made of sugar. She's in charge of the cup.", "She looks at you all the way to the bottom. You leave her the last sip.", 3},
+    {"Just the foam", "For people who only want the moustache.", "It's a very good one! It curls up at the ends. Fudge salutes it.", 1}};
+static const ShopPart toastParts[SHOP_PARTS] = {
+    {"A share in the toast", "Pop buys more bread. Pop has never bought anything else.", "You're a partner in toast! You get a small, hot badge.", 90, 5},
+    {"A second slot", "So that two people can have toast at the same time.", "Two at once! They race. Everybody in the shop picks a slice.", 130, 9},
+    {"A butter machine", "It butters both sides. Nobody has asked it to.", "Now you hold the toast with a fork, and the fork with a cloth.", 170, 14}};
+static const ShopPart quietParts[SHOP_PARTS] = {
+    {"A share in the hush", "Nibble buys more flour, and more socks.", "Nibble shakes your hand for a long time. It doesn't make a sound.", 100, 5},
+    {"Felt for the pans", "Then nobody would wake up when they're washed.", "Every pan has slippers on. One has a bobble hat.", 140, 10},
+    {"A little window hatch", "For newts, who'd like supper but don't like doors.", "There's a queue already. It's a very low queue. It's all newts.", 180, 15}};
+static const ShopPart cocoaParts[SHOP_PARTS] = {
+    {"A share in the tap", "Fudge buys more chocolate, and a bigger spanner.", "You own part of a pipe! It gurgles when it sees you.", 120, 6},
+    {"A pipe up the hill", "So that people at the top can have some while it's hot.", "Everybody up the hill has a tap now. They've all got moustaches.", 160, 12},
+    {"Forty warm mugs", "They hang on the pipe, so your hands get warm as well.", "Forty mugs, all different. One of them has your name on it.", 220, 18}};
 static const ShopPart bowlParts[SHOP_PARTS] = {
     {"A share in the pot", "Brim buys more potatoes. You get some of what comes back.", "You own part of a pot! It's the part with the handle.", 70, 3},
     {"A second pot", "One for first bowls, and one for second bowls.", "Now there are two queues. Everybody joins the wrong one, and then the other.", 100, 7},
@@ -23,16 +49,27 @@ static const ShopPart bakeryParts[SHOP_PARTS] = {
 const Counter counters[TRADES_OPEN] = {
     [SWEET_TRADE] = {"The Sugar Mouse", "Dilly", "sweets", "Dilly keeps an empty jar here. It's for a partner, if one ever turns up.", "Dilly has everything she needs", sweets, shopParts},
     [BOWL_TRADE] = {"The Second Bowl", "Brim", "chowder", "There's an empty jar by the ladle. Brim says it's for a partner. It has a fish on it.", "Brim has everything the pot needs", bowls, bowlParts},
-    [BAKERY_TRADE] = {"The Upside-Down Bakery", "Madder", "buns", "An empty jar, glued to the underside of a shelf. It's for a partner.", "Madder has everything she needs", buns, bakeryParts}};
+    [BAKERY_TRADE] = {"The Upside-Down Bakery", "Madder", "buns", "An empty jar, glued to the underside of a shelf. It's for a partner.", "Madder has everything she needs", buns, bakeryParts},
+    [TOAST_TRADE] = {"The Toast Works", "Pop", "toast", "There's an empty toast rack here. Pop says it's for a partner's coins.", "Pop has everything a toaster needs", toasts, toastParts},
+    [QUIET_TRADE] = {"The Midnight Kitchen", "Nibble", "being quiet", "An empty jar, in a sock. It's for a partner. Coins do clink so.", "Nibble has everything, and it's all in felt", quiets, quietParts},
+    [COCOA_TRADE] = {"The Chocolate Tap", "Fudge", "chocolate", "There's one mug with nothing in it. It's for a partner, if anybody ever comes.", "Fudge has all the pipe in the city", cocoas, cocoaParts}};
+// Where each shop writes down who owns it, and where it keeps the coins.
+static const struct { bool visit; unsigned one; } books[TRADES_OPEN] = {
+    [BOWL_TRADE] = {false, BOWL_SHARE}, [BAKERY_TRADE] = {false, BAKERY_SHARE},
+    [TOAST_TRADE] = {true, TOAST_SHARE}, [QUIET_TRADE] = {true, QUIET_SHARE}, [COCOA_TRADE] = {true, COCOA_SHARE}};
 
 // Which way somebody faces on the way out. The tree's doors look in at the square.
 float callFacing(int call) {
+    // The last nine are houses that were there already, so they face wherever they always have.
+    static const float doors[FAR_CALLS] = {0, 0, -PI / 2, -.745f, -1.808f, 1.4916f, PI / 2, -PI / 2, -PI / 2};
+    if (call >= FIRST_VISIT)
+        return doors[call - FIRST_VISIT];
     if (call < SALT_CALLS)
         return sites[CALL_DOOR + call].x > 50 ? -PI / 2 : PI / 2;
     return atan2f(-sites[CALL_DOOR + call].x, TREE_COURT_Z - sites[CALL_DOOR + call].z);
 }
-static bool sawCall(const Save *p, int call) {
-    return p->calls >> call & 1;
+bool sawCall(const Save *p, int call) {
+    return call < FIRST_VISIT ? p->calls >> call & 1 : p->visits >> (call - FIRST_VISIT) & 1;
 }
 int callsSeen(const Save *p) {
     return __builtin_popcount(p->calls & ((SAW_CALL << CALLS) - 1));
@@ -52,21 +89,24 @@ bool callsAllDone(const Save *p) {
 
 // Shares. The sweet shop kept its own records before there were any others.
 int tradeShare(const Save *p, int trade) {
-    return trade == SWEET_TRADE ? shopShare(p) : (int)(p->calls / (trade == BOWL_TRADE ? BOWL_SHARE : BAKERY_SHARE) & 3);
+    return trade == SWEET_TRADE ? shopShare(p) : (int)((books[trade].visit ? p->visits : p->calls) / books[trade].one & 3);
 }
 int tradeRate(const Save *p, int trade) {
     int n = tradeShare(p, trade);
     return n ? counters[trade].parts[n - 1].rate : 0;
 }
 int *tradeTill(Save *p, int trade) {
-    return trade == SWEET_TRADE ? &p->sweetTill : trade == BOWL_TRADE ? &p->bowlTill : &p->bakeryTill;
+    int *const tills[TRADES_OPEN] = {&p->sweetTill, &p->bowlTill, &p->bakeryTill, &p->toastTill, &p->quietTill, &p->cocoaTill};
+    return tills[trade];
 }
 int tradeLimit(int trade) {
     return counters[trade].parts[SHOP_PARTS - 1].rate * SHOP_DAYS * DAY_TICKS;
 }
 void buyShare(Save *p, int trade) {
-    unsigned one = trade == SWEET_TRADE ? SHOP_SHARE : trade == BOWL_TRADE ? BOWL_SHARE : BAKERY_SHARE;
-    *(trade == SWEET_TRADE ? &p->homes : &p->calls) += one;
+    if (trade == SWEET_TRADE)
+        p->homes += SHOP_SHARE;
+    else
+        *(books[trade].visit ? &p->visits : &p->calls) += books[trade].one;
 }
 bool validCalls(const Save *p) {
     unsigned k = p->calls;
@@ -76,7 +116,7 @@ bool validCalls(const Save *p) {
     if (k & ~(unsigned)CALLS_BITS)
         return false;
     int here = callOf(p->area);
-    if (here >= 0 && !sawCall(p, here))
+    if (here >= 0 && here < CALLS && !sawCall(p, here))
         return false;
     for (int i = 0; i < (int)(sizeof needs / sizeof *needs); i++)
         if ((k & needs[i].done) && !sawCall(p, needs[i].call))
@@ -88,15 +128,18 @@ bool validCalls(const Save *p) {
     return true;
 }
 
-static void reward(Game *g, unsigned done, int coins, int xp) {
+void callReward(Game *g, unsigned *word, unsigned done, int coins, int xp) {
     Save *p = &g->p;
-    p->calls |= done;
+    *word |= done;
     p->gold = p->gold + coins > 9999 ? 9999 : p->gold + coins;
     gainExperience(p, xp);
     g->save = 1;
     g->sound = TRUE_NOTE;
 }
-static void fed(Game *g) {
+static void reward(Game *g, unsigned done, int coins, int xp) {
+    callReward(g, &g->p.calls, done, coins, xp);
+}
+void feedCaller(Game *g) {
     g->p.hp = 100;
     g->energy = g->mana = 100;
     g->sound = CHIME;
@@ -104,7 +147,10 @@ static void fed(Game *g) {
 static void goIn(Game *g, int call) {
     int pin = guidedTravel(g) || visitingSite(g) >= 0 ? g->pin : 0;
     bool first = !sawCall(&g->p, call);
-    g->p.calls |= 1u << call;
+    if (call < FIRST_VISIT)
+        g->p.calls |= 1u << call;
+    else
+        g->p.visits |= 1u << (call - FIRST_VISIT);
     g->page = PLAY;
     enter(g, NET_LOFT + call, 0, -2.2f);
     g->p.yaw = g->face = 0;
@@ -116,14 +162,14 @@ static void goIn(Game *g, int call) {
 }
 static void goOut(Game *g, int call) {
     int pin = guidedTravel(g) || visitingSite(g) >= 0 ? g->pin : 0;
-    const Site *s = sites + CALL_DOOR + call;
+    const Site *s = sites + callDoor(call);
     // Straight out from the wall, whichever way the wall faces.
     float turn = callFacing(call);
     g->page = PLAY;
     enter(g, callTown(call), s->x + 1.1f * sinf(turn), s->z + 1.1f * cosf(turn));
     g->p.yaw = g->face = turn;
     g->pin = pin;
-    note(g, call < SALT_CALLS ? "Saltwake" : "Bellbough");
+    note(g, call < SALT_CALLS ? "Saltwake" : places[callTown(call)].name);
 }
 
 // The Tangle. Green lies on top of red, and red lies on top of blue.
@@ -320,7 +366,7 @@ static const char *again(Game *g, int call) {
          "You try to jump rope with a rope as thick as your arm. The whole tree wobbles. You stop at one."}};
     int turn = (g->call.again++ + (int)g->p.sunrises) % TURNS;
     if (call == SECOND_BOWL || call == UPSIDE_BAKERY)
-        fed(g);
+        feedCaller(g);
     else
         g->sound = call == ECHO_OFFICE ? TRUE_NOTE : RUSTLE;
     return words[call][turn];
@@ -331,6 +377,16 @@ const char *callsVisit(Game *g, int site) {
         goIn(g, site - CALL_DOOR);
         return NULL;
     }
+    if (AMONG(VISIT_DOOR, FAR_CALLS)) {
+        goIn(g, FIRST_VISIT + site - VISIT_DOOR);
+        return NULL;
+    }
+    if (AMONG(VISIT_OUT, FAR_CALLS)) {
+        goOut(g, FIRST_VISIT + site - VISIT_OUT);
+        return NULL;
+    }
+    if (site >= VISIT_AGAIN)
+        return visitsVisit(g, site);
     if (AMONG(CALL_OUT, CALLS)) {
         goOut(g, site - CALL_OUT);
         return NULL;

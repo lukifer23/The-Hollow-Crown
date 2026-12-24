@@ -441,6 +441,7 @@ static void (*const checks[])(void) = {
     spotChecks,
     homesChecks,
     callersChecks,
+    visitsChecks,
     hillsideChecks,
     housemateChecks,
     tradesChecks,
@@ -731,6 +732,13 @@ int main(int argc, char **argv) {
         saltDoorsWalk();
     else if (!strcmp(argv[2], "treedoors"))
         treeDoorsWalk();
+    else if (!strcmp(argv[2], "fardoors")) {
+        owlholdWalk(false);
+        marchWalk(true);
+        keeperWalk(false, true);
+        frostWalk();
+        farDoorsWalk();
+    }
     else if (!strcmp(argv[2], "roomtogrow")) {
         beforeBellWalk();
         hillsideWalk();

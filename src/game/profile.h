@@ -230,6 +230,8 @@ typedef struct {
     unsigned bells; // Which waybells have been rung. See waybell.h.
     unsigned calls; // Seven doors in Saltwake and Bellbough. See callers.h.
     int bowlTill, bakeryTill;
+    unsigned visits; // Nine more, in Emberfall, Hushwater and King's Rest. See visits.h.
+    int toastTill, quietTill, cocoaTill;
     unsigned company; // Three newcomers, and which of them moved in. See housemate.h.
     unsigned cottage; // What Talla has built, and the colors. See hillside.h.
     unsigned finery, dressed; // Pretty things, and which of them are on. See finery.h.

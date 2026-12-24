@@ -742,6 +742,68 @@ void underMap(Game *g) {
         line = p->calls & TUNE_DONE ? "Play what you like. They'll bring their own spoons." : "Red, gold, green, gold, blue. That's the tune for supper.";
         break;
     }
+    case TOAST_ROOM:
+        BLOCK(-2.2f, 1.4f, 2.2f, 2.4f, 0xb5573f);
+        BLOCK(4.1f, -.5f, 5.7f, 1.7f, 0xb8bece);
+        source(VISIT_AGAIN, I_HEART, p->visits & TOAST_GOLDEN ? TEAL : GOLD);
+        source(POP, I_PEOPLE, GOLD);
+        line = p->visits & TOAST_GOLDEN ? "Gold all over! The big toaster's ready whenever you are." : "Pull the lever on the big toaster, and pull it again when the toast's GOLD.";
+        break;
+    case HAT_ROOM:
+        source(VISIT_AGAIN + 1, I_PACK, CREAM);
+        source(PURL, I_PEOPLE, GOLD);
+        for (int i = 0; i < WOOL_STOPS; i++)
+            source(WOOL_STOP + i, I_PACK, p->visits & WOOL_WOUND ? TEAL : GOLD);
+        line = p->visits & WOOL_WOUND ? "All wound up. Check your feet, though." : "Follow the pink wool. It starts at the armchair, on the west side.";
+        break;
+    case BUBBLE_ROOM:
+        BLOCK(2.7f, 1.9f, 5.3f, 4.1f, 0xe4fafa);
+        source(VISIT_AGAIN + 2, I_HEART, p->visits & BUBBLES_DONE ? TEAL : GOLD);
+        source(SUDS, I_PEOPLE, GOLD);
+        line = p->visits & BUBBLES_DONE ? "Seven bubbles, one soapy duck. Blow the pipe for more." : "Blow the big pipe by the tub, and walk into all seven bubbles.";
+        break;
+    case QUIET_ROOM:
+        BLOCK(-2.2f, 1.4f, 2.2f, 2.4f, 0x746cac);
+        source(VISIT_AGAIN + 3, I_HEART, CREAM);
+        source(NIBBLE, I_PEOPLE, GOLD);
+        line = tradeShare(p, QUIET_TRADE) ? "Your jar has a sock on. It fills up while you're out." : "Ask Nibble for something quiet. There's a share for sale, too.";
+        break;
+    case NEWT_ROOM:
+        BLOCK(4.3f, -2.6f, 5.9f, .6f, 0x6f8f7a);
+        source(VISIT_AGAIN + 4, I_PAW, CREAM);
+        source(LULL, I_PEOPLE, GOLD);
+        source(BLANKETS, I_PACK, p->visits & NEWTS_TUCKED ? TEAL : GOLD);
+        for (int i = 0; i < COTS; i++)
+            source(COT + i, I_HEART, p->visits & NEWTS_TUCKED || (g->p.area == NEWT_ROOM && g->call.filed >> i & 1) ? TEAL : GOLD);
+        line = p->visits & NEWTS_TUCKED ? "Three newts, fast asleep. Old Moss winked at you." : "One blanket for each cot. Stand still when Old Moss opens his eye.";
+        break;
+    case BOOK_ROOM:
+        BLOCK(-3.4f, 3.5f, 3.4f, 4.6f, 0x5a5ea0);
+        source(VISIT_AGAIN + 5, I_BOOK, CREAM);
+        source(MUMBLE, I_PEOPLE, GOLD);
+        for (int i = 0; i < MOON_BOOKS - 1; i++)
+            source(MOON_SWAP + i, I_BOOK, p->visits & BOOKS_SORTED ? TEAL : GOLD);
+        line = p->visits & BOOKS_SORTED ? "It's one story now, about a moon who goes for a walk." : "Thin moon on the left, full moon on the right. Swap two at a time.";
+        break;
+    case PAINT_ROOM:
+        source(VISIT_AGAIN + 6, I_BOOK, CREAM);
+        source(DAB, I_PEOPLE, GOLD);
+        source(PAINT_SPOT, I_HEART, p->visits & PORTRAIT_DONE ? TEAL : GOLD);
+        line = p->visits & PORTRAIT_DONE ? "You're on the wall! Stand on the cross for another." : "Stand on the cross and don't move, until Dab's finished.";
+        break;
+    case TOY_ROOM:
+        source(VISIT_AGAIN + 7, I_PACK, CREAM);
+        source(RATCHET, I_PEOPLE, GOLD);
+        for (int i = 0; i < TOYS; i++)
+            source(WIND_UP + i, I_HAMMER, p->visits & TOYS_MET ? TEAL : GOLD);
+        line = p->visits & TOYS_MET ? "Snail, duck and mouse, all at the bell. They're still talking." : "All three want to meet at the bell. The snail's the slowest.";
+        break;
+    case COCOA_ROOM:
+        BLOCK(-2.2f, 1.4f, 2.2f, 2.4f, 0x8a5444);
+        source(VISIT_AGAIN + 8, I_HEART, CREAM);
+        source(FUDGE, I_PEOPLE, GOLD);
+        line = tradeShare(p, COCOA_TRADE) ? "Your mug's on the counter. It fills up while you're out." : "Ask Fudge for a cup. There's a share for sale, too.";
+        break;
 #undef BLOCK
     case BAD_WINTER:
         for (int i = 0; i < winterWallCount; i++) {
@@ -1160,7 +1222,7 @@ void underMap(Game *g) {
           : p->area == SUN_STORE                ? "Up to the round room"
           : p->area == BAD_WINTER               ? "Out to the warm"
           : houseOf(p->area) >= 0               ? "Out to Brindlewick"
-          : callOf(p->area) >= 0                ? sites[CALL_OUT + callOf(p->area)].name
+          : callOf(p->area) >= 0                ? sites[callOut(callOf(p->area))].name
           : p->area == COTTAGE_LOFT             ? "Down the ladder"
           : p->area == SUNROOM                  ? "Out to the garden"
           : p->area == HOURWELL                 ? "To the Noon Cage"

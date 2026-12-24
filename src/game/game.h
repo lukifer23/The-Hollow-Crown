@@ -168,7 +168,7 @@ enum {
     QUEST_COUNT
 };
 #include "storypages.h"
-enum { LIST_SIDES = 18 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_SIDES = 19 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_ASIDE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -308,6 +308,15 @@ enum {
     TOP_BAKERY = 70,
     ECHO_ROOM = 71,
     ROPE_ROOM = 72,
+    TOAST_ROOM = 73, // Three each in Emberfall, Hushwater and King's Rest. See visits.h.
+    HAT_ROOM = 74,
+    BUBBLE_ROOM = 75,
+    QUIET_ROOM = 76,
+    NEWT_ROOM = 77,
+    BOOK_ROOM = 78,
+    PAINT_ROOM = 79,
+    TOY_ROOM = 80,
+    COCOA_ROOM = 81,
     AREAS
 };
 typedef struct {
@@ -855,6 +864,25 @@ enum {
     TWILL = ECHO_HOLE + 3,
     SMALL_BELL, // Red, gold, green, blue
     SMALL_BELL_LAST = SMALL_BELL + 3,
+    VISIT_DOOR, // Nine of each, in the order of visits.h
+    VISIT_OUT = VISIT_DOOR + 9,
+    VISIT_AGAIN = VISIT_OUT + 9,
+    POP = VISIT_AGAIN + 9,
+    PURL,
+    WOOL_STOP, // Armchair, clock, teapot, window, stove
+    SUDS = WOOL_STOP + 5,
+    NIBBLE,
+    LULL,
+    BLANKETS,
+    COT, // Three
+    MUMBLE = COT + 3,
+    MOON_SWAP, // Four, one between each book and the next
+    DAB = MOON_SWAP + 4,
+    PAINT_SPOT,
+    RATCHET,
+    WIND_UP, // Snail, duck, mouse
+    FUDGE = WIND_UP + 3,
+    LAST_SITE = FUDGE,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -969,6 +997,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "again.h"
 #include "homes.h"
 #include "callers.h"
+#include "visits.h"
 #include "hillside.h"
 #include "housemate.h"
 #include "trades.h"
@@ -1500,6 +1529,22 @@ int *tradeTill(Save *p, int trade);
 void buyShare(Save *p, int trade);
 int tuneNote(int at);
 const char *callsVisit(Game *g, int site);
+bool sawCall(const Save *p, int call);
+int callDoor(int call); // The sites that go with any of the sixteen
+int callOut(int call);
+int callAgain(int call);
+void callReward(Game *g, unsigned *word, unsigned done, int coins, int xp);
+void feedCaller(Game *g);
+int nextVisit(const Save *p);
+bool visitsAllDone(const Save *p);
+bool validVisits(const Save *p);
+const char *visitsVisit(Game *g, int site);
+void visitTick(Game *g);
+int toastStage(int clock);
+Point bubbleAt(int k, int clock, float *high);
+int mossWatch(const Call *c);
+int toyRun(int toy); // How long it takes to get to the bell
+float toyAt(int toy, int since); // Nought at home, one at the bell
 void homesMorning(Save *p);
 void sweetInput(Game *g, unsigned hit);
 #define SUNROOM_X 14.45f
@@ -1765,7 +1810,7 @@ void callPack(Game *g);
 void routWolf(Game *g, int n);
 void pinDirection(Game *g, int pin);
 bool visitedPlace(const Save *p, int id);
-bool validVisits(const Save *p);
+bool validFarCalls(const Save *p);
 int visitCount(const Save *p);
 void reachPlace(Game *g);
 int nearbySign(const Game *g);

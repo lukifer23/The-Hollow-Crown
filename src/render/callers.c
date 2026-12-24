@@ -1,7 +1,4 @@
-#include "dungeon.h"
-#include "interface.h"
-#include "joinery.h"
-#include "thicket.h"
+#include "callroom.h"
 
 // Seven rooms in two other towns. The same carpenter, or the same carpenter's
 // cousin, and then whoever lives there.
@@ -15,19 +12,18 @@ static const Decor callDecor[CALLS] = {
     {0xc4dca0, 0x5f7f4a, 0xe9cf98, 0x8a5a3e}  // Twill's Ropes
 };
 static const Color sprig[CALLS] = {0xe4f4ea, 0xfff0cc, 0xfff0e6, 0xd6ecf4, 0xfff4d6, 0xe8dcf4, 0xe2f0c8};
-static const Color gay[] = {0xe85a42, 0xffc55e, 0x6fc06a, 0x5f93d8, 0xd99cf0, 0xff9fb4};
-static const float W = 6, D = 5;
+const Color gay[] = {0xe85a42, 0xffc55e, 0x6fc06a, 0x5f93d8, 0xd99cf0, 0xff9fb4};
 
-static void table(float x, float z, float w, float d, float h, Color top) {
+void table(float x, float z, float w, float d, float h, Color top) {
     legs(x, z, w - .1f, d - .1f, h, OAKDARK);
     box3(x, h, z, w, .07f, d, top);
 }
-static void bowl(float x, float y, float z, float r, Color c, Color soup) {
+void bowl(float x, float y, float z, float r, Color c, Color soup) {
     taper(x, y, z, r * .55f, r, r * .7f, 9, c);
     taper(x, y + r * .6f, z, r * .88f, r * .88f, .02f, 9, soup);
 }
 // Loops of rope, flat on something or hung on a hook.
-static void coil(V c, float r, int turns, Color col) {
+void coil(V c, float r, int turns, Color col) {
     for (int k = 0; k < turns; k++)
         for (int i = 0; i < 8; i++) {
             float a = i * PI / 4, b = a + PI / 4, y = c.y + .09f * k;
@@ -204,7 +200,7 @@ static void bowlRoom(void) {
         facing(&east, 3.3f - .06f * (i % 2), 2.5f - .17f * i, .09f, .34f + .08f * (i % 2), .035f, LINEN);
     rug(0, -1, 1.45f, 0xc85a42, 0xffd9a0);
 }
-static void till(float x, float y, float z, int coins) {
+void till(float x, float y, float z, int coins) {
     taper(x, y, z, .17f, .17f, .05f, 9, 0x9fd4e0);
     for (int i = 0; i < (coins > 12 ? 12 : coins); i++)
         taper(x + .07f * sinf(i * 2.4f), y + .05f + .028f * i, z + .07f * cosf(i * 2.4f), .08f, .08f, .025f, 7, 0xffc64a);
@@ -244,7 +240,7 @@ static void bowlScene(const Game *g, float t) {
 }
 
 // The Right Shell
-static void teapot(V m, float s, Color c, bool lid) {
+void teapot(V m, float s, Color c, bool lid) {
     taper(m.x, m.y, m.z, .17f * s, .3f * s, .2f * s, 10, c);
     taper(m.x, m.y + .2f * s, m.z, .3f * s, .16f * s, .2f * s, 10, shade(c, 1.08f));
     limb((V){m.x + .26f * s, m.y + .2f * s, m.z}, (V){m.x + .5f * s, m.y + .4f * s, m.z}, .06f * s, .035f * s, 6, c);
@@ -403,7 +399,7 @@ static void dryRoom(void) {
         slab(&west, -1.7f + .5f * i, 2.6f, .12f, .1f, .42f, .05f, gay[i]);
     slab(&west, -.7f, 3.02f, .12f, 1.35f, .02f, .02f, LINEN);
 }
-static void chair(V m, Color c) {
+void chair(V m, Color c) {
     legs(m.x, m.z, .24f, .24f, .001f, c);
     for (int k = 0; k < 4; k++)
         box3(m.x + (k & 1 ? .24f : -.24f), m.y, m.z + (k & 2 ? .24f : -.24f), .035f, .42f, .035f, c);
@@ -708,14 +704,10 @@ static void ropeScene(const Game *g, float t) {
 
 // Outside. A mat to wipe your feet on, a lamp that's always lit, and a sign
 // with a picture, for people who are still learning to read.
-typedef struct {
-    V at;
-    float s, c;
-} Wall; // Anywhere, facing anywhere
-static V off(const Wall *w, float u, float y, float d) {
+V off(const Wall *w, float u, float y, float d) {
     return (V){w->at.x + u * w->c + d * w->s, w->at.y + y, w->at.z - u * w->s + d * w->c};
 }
-static void panel4(const Wall *w, float u, float y, float d, float wide, float high, Color c) {
+void panel4(const Wall *w, float u, float y, float d, float wide, float high, Color c) {
     quad(off(w, u - wide, y, d), off(w, u + wide, y, d), off(w, u + wide, y + high, d), off(w, u - wide, y + high, d), c);
 }
 static void signPicture(const Wall *w, int call, float u, float y, float d) {
@@ -762,6 +754,10 @@ static void signPicture(const Wall *w, int call, float u, float y, float d) {
 #undef P
 }
 void callFront(int call) {
+    if (call >= FIRST_VISIT) {
+        visitFront(call);
+        return;
+    }
     const Site *site = sites + CALL_DOOR + call;
     float turn = callFacing(call), back = .7f;
     bool tree = call >= SALT_CALLS;
@@ -820,6 +816,10 @@ void callFront(int call) {
 void callRoom(int area) {
     static void (*const furnish[CALLS])(void) = {tangleRoom, bowlRoom, shellRoom, dryRoom, bakeryRoom, echoRoom, ropeRoom};
     int call = callOf(area);
+    if (call >= FIRST_VISIT) {
+        visitRoom(call);
+        return;
+    }
     roomShell(callDecor + call, W, D);
     papered(W, D, callDecor[call].wall, sprig[call]);
     doorway2(W, D, call + 1);
@@ -828,6 +828,10 @@ void callRoom(int area) {
 void callScene(const Game *g) {
     static void (*const live[CALLS])(const Game *, float) = {tangleScene, bowlScene, shellScene, dryScene, bakeryScene, echoScene, ropeScene};
     int call = callOf(g->p.area);
+    if (call >= FIRST_VISIT) {
+        visitScene(g, call);
+        return;
+    }
     live[call](g, g->poseTime * DT);
     roomLamps(g->p.area, callDecor[call].panel);
 }

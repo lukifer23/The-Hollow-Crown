@@ -551,7 +551,26 @@ Records are written in rising order and the reader insists on it. `check74` save
 
 **`journeysEnd` stops when it would go back the way it came.** For a story nobody has begun, two places can point at each other. Where it used to stop depended on how many areas there were.
 
-The next free tags are `0x20000e` and `0x210006`. A new room also needs a case in `plans.c`, and `tests/survey.py` fails without one.
+A new room also needs a case in `plans.c`, and `tests/survey.py` fails without one.
+
+## Nobody ever knocks
+
+[visits.c](../src/game/visits.c) holds nine more, areas 73 to 81, and [render/visits.c](../src/render/visits.c) draws them. They're calls 7 to 15 in the same row as the seven above. `callDoor`, `callOut`, `callAgain`, `callFacing` and `callTown` answer for all sixteen. The shared furniture is in [callroom.h](../src/render/callroom.h).
+
+| Key | Stored facts |
+|---|---|
+| `0x20000e` | One word of 22 bits: nine doors seen, seven things finished and two bits for the share in each shop. See [visits.h](../src/game/visits.h). |
+| `0x210006` | The Toast Works' jar, in day-ticks. It needs a share. |
+| `0x210007` | The Midnight Kitchen's jar. |
+| `0x210008` | The Chocolate Tap's jar. |
+
+**`visitTick` runs once a step indoors**, for the toaster, the bubbles, Old Moss, the easel and the toys. It keeps its clocks in `Call`, which isn't saved. Nothing in it can fail for good: the clocks wait, or go round again.
+
+**`bubbleAt` and `toyAt` are used by the rules and the pictures**, so what's drawn is what can be walked into.
+
+**The portrait is drawn from the save**: hair, skin and coat. Nothing about it is stored except that it was painted.
+
+The next free tags are `0x20000f` and `0x210009`. **The notice board is full.** Chapters and side notices share one 64-bit word, and there are exactly 64. Widen it before adding another.
 
 ## Waybells
 

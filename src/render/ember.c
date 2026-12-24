@@ -284,6 +284,8 @@ void emberTown(void) {
     for (int i = 0; i < 3; i++)
         rockHouse(emberWalls + i, doors[i], i);
     cliffStreet(w, d);
+    for (int i = FIRST_VISIT; i < EMBER_END; i++)
+        callFront(i);
     // The forge has the whole north wall and a chimney that goes up through the roof.
     const CryptWall *f = emberWalls + 3;
     box3(f->x, 0, f->z, f->wide, 1.1f, f->deep, ROCKDEEP);

@@ -1790,7 +1790,20 @@ least(salt,"dryRoom",room,lambda r,g,b:b>g+8 and g>r+25 and b>185,40000)
 least(tree,"upsideBakery",room,lambda r,g,b:r>235 and 195<g<235 and 130<b<190,40000)
 least(tree,"echoOffice",room,lambda r,g,b:b>g+25 and r>g+8 and b>190,45000)
 least(tree,"twillsRopes",room,lambda r,g,b:g>r+15 and r>b+15 and g>190,30000)
-print("PASS seven doors with a picture over each, one crab in a knot, one dry cat and three ropes of the right color")
+far = capture(("toastDoor","toastWorks","goldToast","hatDoor","chimneyHats","bubbleDoor","bubbleHouse","bubbles","quietDoor","midnightKitchen","newtDoor","newtNursery",
+               "bookDoor","whisperLibrary","moonBooks","paintDoor","dabsStudio","holdStill","portrait","toyDoor","toyMender","cocoaDoor","chocolateTap"),
+              width=320, route="build/fardoors.txt", index="build/fardoors-points.txt", verify=True, metrics=calls_budget(73,82))
+def near(R,G,B): # A color of paint, a bit lighter or darker
+    return lambda r,g,b:abs(r-R)<9 and abs(g-G)<9 and abs(b-B)<9
+for name, paint in dict(toastWorks=(252,215,154),midnightKitchen=(216,196,228),toyMender=(240,216,144),chocolateTap=(230,190,160),
+                        moonBooks=(192,196,238),holdStill=(253,241,216)).items():
+    least(far,name,room,near(*paint),25000)
+least(far,"goldToast",room,near(173,146,104),25000)
+pears = lambda r,g,b:abs(r-200)<14 and abs(g-208)<14 and 75<b<105
+least(far,"holdStill",(400,60,560,260),pears,300)
+assert pixels_in(far["portrait"],(200,60,460,230),pears)<60 # Somebody's hung in front of them
+least(far,"portrait",(230,60,380,230),near(255,200,138),1500)
+print("PASS sixteen doors with a picture by each, one crab in a knot, one dry cat, one gold slice and a portrait where the pears were")
 
 # A cottage before and after. The drawing on the plans changes with it.
 grown = capture(("firstPlans","skyAndPlum","newPaint","windowBoxes"), width=320, route="build/roomtogrow.txt",

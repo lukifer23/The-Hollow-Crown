@@ -139,7 +139,7 @@ bool valid(const Save *p) {
         return false;
     if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p) || !validTern(p) ||
         !validWind(p) || !validWatch(p) || !validSky(p) || !validKeeper(p) || !validPrinter(p) ||
-        !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validChoir(p) || !validCrypt(p) || !validFrost(p) || !validBriar(p) || !validWild(p) || !validCourt(p) || !validInn(p) || !validEmber(p) || !validDeep(p) || !validCoast(p) || !validCity(p) || !validTable(p) || !validAgain(p) || !validHomes(p) || !validCottage(p) || !validCompany(p) || !validClub(p) || p->bells & ~(unsigned)WAYBELL_BITS || !validCalls(p) || !validFinery(p) || (unsigned)p->followArea > AREAS || (p->followArea && (p->followFlag || p->followPlace || p->followWork)) || !validJobs(p) || !validName(p))
+        !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validChoir(p) || !validCrypt(p) || !validFrost(p) || !validBriar(p) || !validWild(p) || !validCourt(p) || !validInn(p) || !validEmber(p) || !validDeep(p) || !validCoast(p) || !validCity(p) || !validTable(p) || !validAgain(p) || !validHomes(p) || !validCottage(p) || !validCompany(p) || !validClub(p) || p->bells & ~(unsigned)WAYBELL_BITS || !validCalls(p) || !validFarCalls(p) || !validFinery(p) || (unsigned)p->followArea > AREAS || (p->followArea && (p->followFlag || p->followPlace || p->followWork)) || !validJobs(p) || !validName(p))
         return false;
 #define CHECK(n, m)                                                                                \
     if ((unsigned)p->n > m)                                                                        \
@@ -288,11 +288,15 @@ enum {
     CLUB_HISTORY = 0x200007, // Five words, see trades.h
     BELL_HISTORY = 0x20000c,
     CALL_HISTORY = 0x20000d,
+    VISIT_HISTORY = 0x20000e,
     FINERY_WORN = 0x210001,
     AREA_FOLLOWED = 0x210002,
     SWEET_TILL = 0x210003,
     BOWL_TILL = 0x210004,
     BAKERY_TILL = 0x210005,
+    TOAST_TILL = 0x210006,
+    QUIET_TILL = 0x210007,
+    COCOA_TILL = 0x210008,
     JOB_FOLLOWED = 1u << 18,
     EXTRA_PATCHES = (1u << (PATCHES - 18)) - 1
 };
@@ -573,6 +577,20 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 if (!value)
                     return -1;
                 r->p.calls = value;
+                continue;
+            }
+            if (tag == VISIT_HISTORY) {
+                if (value & ~(unsigned)VISITS_BITS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.visits = value;
+                continue;
+            }
+            if (tag >= TOAST_TILL && tag <= COCOA_TILL) {
+                if (!value || value > 1u << 24)
+                    return -1;
+                *(tag == TOAST_TILL ? &r->p.toastTill : tag == QUIET_TILL ? &r->p.quietTill : &r->p.cocoaTill) = (int)value;
                 continue;
             }
             if (tag == BOWL_TILL || tag == BAKERY_TILL) {
@@ -1628,6 +1646,10 @@ static int accessSlot(int slot, Record *val, bool putIt) {
             put(&b, CALL_HISTORY);
             put(&b, val->p.calls);
         }
+        if (val->p.visits) {
+            put(&b, VISIT_HISTORY);
+            put(&b, val->p.visits);
+        }
         if (val->p.dressed) {
             put(&b, FINERY_WORN);
             put(&b, val->p.dressed);
@@ -1648,6 +1670,12 @@ static int accessSlot(int slot, Record *val, bool putIt) {
             put(&b, BAKERY_TILL);
             put(&b, val->p.bakeryTill);
         }
+        const int tills[] = {val->p.toastTill, val->p.quietTill, val->p.cocoaTill};
+        for (int k = 0; k < 3; k++)
+            if (tills[k]) {
+                put(&b, TOAST_TILL + k);
+                put(&b, tills[k]);
+            }
     }
     if (b.i > BANK_BYTES - 4 || b.i > (4 + (slot == 3 ? MAX_PREF : MAX_DATA)) * 4)
         return failed(CARD_STATE);

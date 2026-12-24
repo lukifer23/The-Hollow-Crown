@@ -184,6 +184,9 @@ bool verifyRun(const Game *g, const char *name) {
     if (!strcmp(name, "treedoors")) // Three doors in a tree. Supper's off
         return s.area == BELLBOUGH && s.calls == p->calls && callsSeen(&s) == CALLS - SALT_CALLS && (s.calls & ECHOES_DONE) && (s.calls & TUNE_DONE) &&
                s.gold == p->gold && valid(p);
+    if (!strcmp(name, "fardoors")) // Nine more, a long way from anywhere. The snail went first
+        return s.area == KINGS_REST && s.visits == p->visits && visitsAllDone(&s) && s.gold == p->gold && s.xp == p->xp &&
+               s.ember == p->ember && s.deep == p->deep && completed(&s, Q_CITY) && valid(p);
     if (!strcmp(name, "opendoors")) // Six houses before breakfast. And breakfast.
         return s.area == FIELD && s.gold == 21 && !s.flags && s.homes == p->homes && shopShare(&s) == 1 && houseCat(&s) == 0 &&
                (s.homes & CATS_HOME) && (s.homes & CLOCKS_DONE) && (s.homes & SHADES_DONE) && (s.homes & TOAST_DONE) && valid(p);

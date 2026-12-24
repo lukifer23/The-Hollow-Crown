@@ -3030,6 +3030,60 @@ This release hasn't run on a Tekko yet, so there are no frame rates for the new 
 
 The package is 27,694,449 bytes, SHA-256 `6bcb3ccd693c03e121d7249dff28a9958fdaf2b19d88a4ec2945a9ce0067146b`. The ARM executable is `bffcbb852cdb7fc1543dbf2091016a3c47b263710c1a80d997dec1328e649fac`.
 
+## 0.993 · Nobody Ever Knocks
+
+The second half of the doors the owner asked for: three each in Emberfall, Hushwater and King's Rest, with people, purpose and no plain rooms. Nothing was removed.
+
+![Signs in Emberfall, Hushwater and King's Rest](shots/visits/signs.jpg)
+![Nine rooms](shots/visits/rooms.jpg)
+![Five books with moons on](shots/visits/books.jpg)
+![Nibble's counter](shots/visits/kitchen.png)
+
+* **Nine furnished rooms**, each with somebody in it, its own colors and one thing to do as often as you like.
+* **Seven things to work out.** Four of them move by themselves: a toaster, seven bubbles, an old newt's eye and three wind-up toys. None can be lost. Each pays 20 coins once.
+* **A portrait of whoever's playing**, with their own hair, skin and coat.
+* **Three more shops to own part of**, at the same counter as the first three.
+* **A picture sign and a mat at each door.** The notice waits for each town in turn. The Side page, the maps and the needle all know about them.
+
+There are four new records. Format 29 stays, and profiles from earlier versions load.
+
+### Found while testing
+
+* Two of the doors in Emberfall were on the backs of their houses, with the sign on a blank wall. Every map and rule had been happy with that. A picture wasn't. They're at the front now.
+* A pillar under the warm pipe in King's Rest stood in front of the Chocolate Tap. The pillars are spaced differently.
+* Old Moss could catch somebody twice with one look, if they picked the next blanket up straight away. He looks away now.
+* The notice board has room for 64 chapters and side adventures, and there are now exactly 64. It has to be made bigger before anything else goes on it. That's the first job in 0.994.
+
+### Checks
+
+* All 177 routes and check groups passed on the plain build, under ASan and UBSan and on ARMv7 under QEMU, with all 94 packaged replays. Migration, sound, assets, conversations, poses and storage failures passed too.
+* **One new route** goes through the story as far as King's Rest and finishes all nine rooms by the front door. It pulls the toast too soon and fidgets on the cross first.
+* **Every pair of things to do in each room** was tried in turn, before and after. Every line fits its box and nothing is paid for twice.
+* The toaster was tried at every stage, the toys in both orders, and every bubble comes within reach. Standing still in front of Old Moss is always safe.
+* Every door leads out onto open ground. All nine rooms were flooded for dead ends.
+* All 92 earlier recorded routes have exactly the same input as in 0.992.
+* All picture checks passed. All 43 visibility routes matched full geometry, and `flicker` found nothing flashing in 101 places. The fullest new room drew 11,089 triangles on its route.
+
+No child has tried this release yet.
+
+The package is 28,519,979 bytes, SHA-256 `e338e83eb4a42cde96052d5953d7c659cd8734c8b9608e5fdc0f47d6d62b1c5a`. The ARM executable is `f408f252d08eae9831716ca45fcdbd645288b52c217614b0bd0cefc1ad565b71`.
+
+### Physical 0.993
+
+On the original Tekko, from staging, with temporary profiles, turning round on the spot. 480×360 world, 640×480 interface. Times are in milliseconds, for frames in play.
+
+| Place | Frames | Median | p95 | p99 | Worst | FPS | Over 50 ms | Peak memory |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Emberfall](../benchmarks/tekko/0.993-ember-480.csv.gz) | 787 | 18.14 | 18.34 | 18.99 | 19.09 | 55.13 | 0 | 47,712 KiB |
+| [Hushwater](../benchmarks/tekko/0.993-hush-480.csv.gz) | 787 | 18.14 | 18.30 | 19.04 | 25.78 | 55.10 | 0 | 47,764 KiB |
+| [King's Rest](../benchmarks/tekko/0.993-city-480.csv.gz) | 787 | 18.14 | 18.30 | 19.14 | 31.14 | 55.08 | 0 | 47,860 KiB |
+| [Hats for Chimneys](../benchmarks/tekko/0.993-hat-480.csv.gz) | 787 | 18.14 | 18.25 | 18.98 | 19.09 | 55.13 | 0 | 48,020 KiB |
+| [The Newt Nursery](../benchmarks/tekko/0.993-newt-480.csv.gz) | 787 | 18.14 | 18.26 | 19.01 | 19.16 | 55.13 | 0 | 47,824 KiB |
+
+These are short looks round, not walks. The new doors and puzzles haven't been walked through on the handheld, and no save was timed. The display proof passed.
+
+0.993 was then installed. The unit was idle and its saves were backed up first. All 98 packaged files matched, every save was identical afterwards, and 0.992 is kept under `.pre-0993`.
+
 ## 0.992 · Do Come In
 
 The owner asked for more of the buildings to open, with people inside, something to do and no plain rooms. Seven do, four in Saltwake and three in Bellbough's Common Tree. Nothing was removed.

@@ -20,10 +20,12 @@ enum {
 typedef struct {
     int step, jar, played, again;
     unsigned filed;
+    int clock, woke, book[5], toy[3]; // For the ones in visits.h that don't keep still
+    float wasX, wasZ;
 } Call;
 
 // Every counter works the same way. The Sugar Mouse was the first.
-enum { SWEET_TRADE, BOWL_TRADE, BAKERY_TRADE, TRADES_OPEN };
+enum { SWEET_TRADE, BOWL_TRADE, BAKERY_TRADE, TOAST_TRADE, QUIET_TRADE, COCOA_TRADE, TRADES_OPEN };
 typedef struct {
     const char *title, *keeper, *like, *empty, *full;
     const Sweet *goods;

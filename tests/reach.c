@@ -247,7 +247,7 @@ void reachChecks(void) {
     flood(HOME, -2);
     for (int house = 0; house < HOUSEHOLDS; house++)
         flood(SWEET_SHOP + house, -2);
-    for (int call = 0; call < CALLS; call++)
+    for (int call = 0; call < ALL_CALLS; call++)
         flood(NET_LOFT + call, -2);
     // The tide has a walk of its own, in coast.c. The bell there is just inside the gap.
     const Site *shelly = sites + WAYBELL + MAP_COAST;

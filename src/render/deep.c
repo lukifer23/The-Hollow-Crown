@@ -146,6 +146,8 @@ void hushwater(void) {
     for (int i = 0; i < TOWN_LAMPS; i++)
         cosyLamp(townLamps[i].x, townLamps[i].z, i);
     hushShelves(w, d);
+    for (int i = EMBER_END; i < HUSH_END; i++)
+        callFront(i);
     // The lake, and a rim of stones with moss put on for sitting.
     taper(0, .012f, LAKE_Z, LAKE_R + .1f, LAKE_R - .1f, .05f, 32, LAKEDARK);
     for (int i = 0; i < 34; i++) {

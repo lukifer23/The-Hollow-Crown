@@ -6,7 +6,7 @@
 
 * **Start here.** [Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md)
 * **The story, in order.** [Side adventures](#leave-the-main-road) · [Waypoints](#the-way-home) · [The mountain pass](#the-laurel-stair) · [The dragon in the pass](#the-shadow-shepherd) · [Inside the Citadel](#the-right-to-refuse) · [The Vault and Vesper](#the-vault-beneath-the-watch) · [Bellbough](#the-second-knock) · [Owlhold](#leave-a-light-on) · [The Drowned March](#the-bell-in-the-water) · [The Drowned Choir](#the-keeper-under-the-water) · [Emberfall](#a-splinter-in-the-mountain) · [Hushwater](#somebody-singing-low) · [The Glass Coast](#whose-chair-is-it) · [King's Rest](#letter-forty-two) · [The last meeting](#the-last-meeting) · [Another dawn](#another-dawn)
-* **Things to do.** [Waybells](docs/TRAVELERS_GUIDE.md#waybells) · [Muddy knees](docs/TRAVELERS_GUIDE.md#muddy-knees) · [Room for two](docs/TRAVELERS_GUIDE.md#room-for-two) · [Room to grow](docs/TRAVELERS_GUIDE.md#room-to-grow) · [Open doors](docs/TRAVELERS_GUIDE.md#open-doors) · [Do come in](docs/TRAVELERS_GUIDE.md#do-come-in) · [Find a lead](#scraps-by-the-bell) · [Work slips](#work-at-the-bell) · [Bestiary](#the-grand-bestiary) · [Six Feet Trading](#six-feet-trading) · [The Amber Caravan](#the-amber-caravan) · [An inn to own](#an-inn-of-your-own) · [Frost and Briar Edge](#a-fair-fight) · [Hunts](#the-nightwardens) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork)
+* **Things to do.** [Waybells](docs/TRAVELERS_GUIDE.md#waybells) · [Muddy knees](docs/TRAVELERS_GUIDE.md#muddy-knees) · [Room for two](docs/TRAVELERS_GUIDE.md#room-for-two) · [Room to grow](docs/TRAVELERS_GUIDE.md#room-to-grow) · [Open doors](docs/TRAVELERS_GUIDE.md#open-doors) · [Do come in](docs/TRAVELERS_GUIDE.md#do-come-in) · [Nobody ever knocks](docs/TRAVELERS_GUIDE.md#nobody-ever-knocks) · [Find a lead](#scraps-by-the-bell) · [Work slips](#work-at-the-bell) · [Bestiary](#the-grand-bestiary) · [Six Feet Trading](#six-feet-trading) · [The Amber Caravan](#the-amber-caravan) · [An inn to own](#an-inn-of-your-own) · [Frost and Briar Edge](#a-fair-fight) · [Hunts](#the-nightwardens) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork)
 * **How it is made.** [Engineering](#engineering) · [What comes next](docs/ROADMAP.md#the-refinement-pass)
 
 For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindlewick rang. Its clapper lies buried in the churchyard.
@@ -19,6 +19,7 @@ The campaign is finished from the first morning to the last meeting. Now the who
 
 | Version | What changed |
 |---|---|
+| **0.993 · Nobody Ever Knocks** | Nine more front doors, three each in Emberfall, Hushwater and King's Rest. Catch the toast when it's gold, pop seven bubbles, tiptoe past Old Moss, put five moons in order and have your portrait painted. Three of them are shops you can own part of. [How to find them](docs/TRAVELERS_GUIDE.md#nobody-ever-knocks) |
 | **0.992 · Do Come In** | Seven more front doors, four in Saltwake and three in the big tree at Bellbough. Pull a crab out of a knot, find the right shell for a shy one, get a cat above the tide and send lost echoes home. Two of them are shops you can own part of. [How to find them](docs/TRAVELERS_GUIDE.md#do-come-in) |
 | **0.991 · Quick Ways Round** | Twenty-seven waybells, one in every place you can find. Ring one and it takes you to any other you've been to. Side adventures have their own page in the quest list, the six open houses are properly furnished, the flashing round the porch is gone and the whole game draws a little faster. [How to ring](docs/TRAVELERS_GUIDE.md#waybells) |
 | **0.99 · Muddy Knees** | A club for getting dirty. Grow gourds that giggle, find the hollow in a rock by knocking, and follow fresh footprints to see who made them. Three new skills, five plants with secrets, twelve odd treasures and one very large pair of boots. [How to join](docs/TRAVELERS_GUIDE.md#muddy-knees) |
@@ -26,13 +27,13 @@ The campaign is finished from the first morning to the last meeting. Now the who
 | **0.97 · Room to Grow** | Your cottage can grow. Talla will build a porch with a swing, a loft with a telescope, a sunroom with four odd plants, lamps, flowers and a copper hare. Paint the walls and the roof any color she's got. [How it works](docs/TRAVELERS_GUIDE.md#room-to-grow) |
 | **0.96 · Open Doors** | Six houses in Brindlewick open. There's a sweet shop you can own part of, a breakfast machine, a hotel for cats with no cats in it, three clocks that disagree, and Tor. One of the kittens comes home with you. [How to find them](docs/TRAVELERS_GUIDE.md#open-doors) |
 | **0.95 · Finding Your Way** | Every map has names on it now, for the doors, the people and the things, and the needle will take you to any of them. Look closer at anywhere you've been from the world map. A gold star shows where your story goes on. 0.95.1 fixes [a save fault](docs/VALIDATION.md#0951--a-bow-and-a-needle) in 0.94 and 0.95. |
-| **0.94 · A Proper Map** | One map of the whole world, and a needle that takes you anywhere on it. The notice board shows the next chapter first and twelve side adventures it never mentioned before. Vico sells sixteen pretty things for you, Rowan and your pets. [What was fixed](docs/VALIDATION.md#094--a-proper-map) |
 
 <details>
 <summary>Earlier releases</summary>
 
 | Version | What changed |
 |---|---|
+| **0.94 · A Proper Map** | One map of the whole world, and a needle that takes you anywhere on it. The notice board shows the next chapter first and twelve side adventures it never mentioned before. Vico sells sixteen pretty things for you, Rowan and your pets. [What was fixed](docs/VALIDATION.md#094--a-proper-map) |
 | **0.93 · Leaves and Little Things** | Every leafy tree in the valley has a new crown. Saltwake has shutters, nets and supper drying on a line. Eight small creatures have been dressed. One has a fried egg on its back. [Pictures and checks](docs/VALIDATION.md#093--leaves-and-little-things) |
 | **0.92 · Somebody Lives Here** | Homes on ledges in Emberfall and Hushwater, a real chalk cliff on the Glass Coast, dressed stone in the choir and crypt, leafier woods and a furnished inn. [Pictures and checks](docs/VALIDATION.md#092--somebody-lives-here) |
 | **0.91 · Best Clothes** | King's Rest and its palace built again, and ten bosses redrawn. [Pictures and checks](docs/VALIDATION.md#091--best-clothes) |
@@ -42,7 +43,10 @@ The campaign is finished from the first morning to the last meeting. Now the who
 
 </details>
 
+![Nine rooms: a toast works, a hat knitter for chimneys, a bubble house, a very quiet kitchen, a newt nursery, a whispering library, a painter's studio, a toy mender and a chocolate tap](docs/shots/visits/rooms.jpg)
+
 ![Six rooms in Saltwake and Bellbough: a net loft, a chowder house, a house shop for crabs, a dry room that isn't, a bakery and an echo office](docs/shots/callers/rooms.jpg)
+
 
 | Look for the sign | Three round doors in the Common Tree |
 |---|---|
@@ -77,7 +81,7 @@ The campaign is finished from the first morning to the last meeting. Now the who
 
 ## Play the development preview
 
-**On the three configured Tekkos (0.992, 0.97 and 0.94)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-0992) · [Second](docs/VALIDATION.md#physical-097) · [Third](docs/VALIDATION.md#physical-094)
+**On the three configured Tekkos (0.993, 0.97 and 0.94)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-0993) · [Second](docs/VALIDATION.md#physical-097) · [Third](docs/VALIDATION.md#physical-094)
 
 Linux requires Make, GCC, pkg-config, SDL2 development files, GLES2, Python with Pillow, and Liberation Sans and Serif Bold (set FONT_DIR if outside /usr/share/fonts/liberation).
 
