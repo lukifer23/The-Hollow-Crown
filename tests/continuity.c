@@ -283,6 +283,15 @@ static void foxSideTrip(void) {
                 t.p.city = CITY_BITS;
                 t.p.table = ASKED_CHAIRS;
             }
+            if (id == Q_STARS) {
+                t.p.ember = EMBER_BITS & ~SEAM_TODAY;
+                t.p.deep = DEEP_BITS;
+                t.p.coast = COAST_BITS;
+                t.p.city = CITY_BITS;
+                t.p.table = TABLE_BITS & ~RETURNED_HOURS;
+                t.p.snow = MET_YARA | WOKE_RIME, t.p.suns = SUNS_ALL;
+                t.p.isles = ASKED_YARA;
+            }
             if (id == Q_COAST) {
                 t.p.ember = EMBER_BITS & ~SEAM_TODAY;
                 t.p.deep = DEEP_BITS;

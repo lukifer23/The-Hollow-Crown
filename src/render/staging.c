@@ -36,6 +36,20 @@ bool portraitCamera(const Game *g) {
         pitch = .2f;
         return true;
     }
+    if (g->page == TALK && (g->dialog == NOUGHT || g->dialog == LAST_STAR || g->dialog == SNEEZY_BUCKET || g->dialog == RUNAWAY + CHASES - 1)) {
+        bool keeper = g->dialog == NOUGHT, bucket = g->dialog == SNEEZY_BUCKET;
+        Point s = g->dialog == LAST_STAR ? (Point){isleRocks[7].x, isleRocks[7].z} : bucket ? (Point){isleRocks[2].x, isleRocks[2].z} : (Point){sites[g->dialog].x, sites[g->dialog].z};
+        float viewing = atan2f(s.x - g->p.x, s.z - g->p.z), r = keeper ? 1.95f : bucket ? 2.2f : 1.75f;
+        for (int i = 0; i < 6; i++) { // Over a shoulder, whichever has more room
+            float a = viewing + (i % 2 ? -1 : 1) * (.62f + .3f * (i / 2)), x = s.x - r * sinf(a), z = s.z - r * cosf(a);
+            if (isleSolid(x, z, .25f, 1.4f) && i < 5)
+                continue;
+            eye = (V){x, keeper ? 1.5f : bucket ? 1.7f : g->dialog == LAST_STAR ? 1.3f : 1.1f, z};
+            yaw = a;
+            pitch = keeper ? .33f : .35f;
+            return true;
+        }
+    }
     bool ringing = g->page == PLAY && g->tern.call > 1 && !g->opt.firstPerson;
     if (ringing || (g->page == TALK && g->dialog >= SALT_ROOST && g->dialog <= LOFT_BEACON)) {
         const Site *s = sites + (ringing ? REED_BEACON + g->tern.leg : g->dialog);

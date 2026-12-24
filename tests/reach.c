@@ -81,6 +81,7 @@ static void floodLayout(int area, int startZ, int chair) {
     g.p.choir = CHOIR_BITS & ~(BELL_CHOSEN | TOLD_JOSS);
     if (area == MARCH)
         g.p.march |= ENTERED_MARCH | ROW_SET;
+    g.p.isles = LOOKED_UP * 2 - 1;
     bool reached[SITES] = {0};
     for (int i = JUNIPER; i < SITES; i++) // Not today, but another layout has it
         reached[i] = !companyOpen(&g.p, i) || !clubOpen(&g.p, i) || !gullyOpen(&g.p, i);
@@ -120,6 +121,25 @@ static void floodLayout(int area, int startZ, int chair) {
                     reached[mine] = true;
             }
             g.p.table = done;
+        }
+        if (area == STARLESS) {
+            const unsigned done = g.p.isles, met = HEARD_COUNT * 2 - 1; // While they're hiding, and while one's running
+            for (int k = 0; k < CHASES; k++) {
+                g.p.isles = met | k * RAN_OFF;
+                int mine = nearest(&g);
+                if (mine >= 0)
+                    reached[mine] = true;
+            }
+            g.p.isles = done;
+            for (int i = 0; i < 4; i++) // From stone to stone. tests/isles.c does the jumping
+                for (int k = 2; k <= 16; k++) {
+                    int next = q + dir[i] * k;
+                    float u = (next % WIDTH - WIDTH / 2) * .5f, v = (next / WIDTH - WIDTH / 2) * .5f + centerZ;
+                    if (next < 0 || next >= POINTS || seen[next] || fabsf(u - x) > .5f * k || solid(area, u, v, .32f))
+                        continue;
+                    seen[next] = true;
+                    queue[tail++] = next;
+                }
         }
         if (area >= SWEET_SHOP && area <= CLOCK_ROOM) {
             // Before anybody has been found, when all but one have, and with everyone asleep.
@@ -259,6 +279,7 @@ void reachChecks(void) {
     flood(BACK_YARD, -7);
     flood(GULLY, -15);
     floodLayout(GULLY, -15, 1);
+    flood(STARLESS, -19);
     flood(VAULT, -10);
     flood(TRAINING, -5);
     flood(HOME, -2);

@@ -97,6 +97,8 @@ static StoryPages discoveredPages(const Save *p) {
         addPage(&pages, Q_CITY);
     if (p->table)
         addPage(&pages, Q_MEETING);
+    if (p->isles)
+        addPage(&pages, Q_STARS);
     return pages;
 }
 StoryPages pendingStories(const Save *p) {
@@ -118,6 +120,8 @@ StoryPages pendingStories(const Save *p) {
         posted = withoutPages(posted, onePage(Q_CITY));
     if (!(p->city & TOLD_QUILL))
         posted = withoutPages(posted, onePage(Q_MEETING));
+    if (!journeyDone(p) || !(p->snow & WOKE_RIME))
+        posted = withoutPages(posted, onePage(Q_STARS));
     if (!(p->keeper & COURT_SIGNAL))
         posted = withoutPages(posted, onePage(Q_PRINTER));
     if (!(p->amber & AMBER_RETURN))
@@ -154,6 +158,8 @@ StoryPages availableLeads(const Save *p) {
         addPage(&blocked, Q_CITY);
     if (!(p->city & TOLD_QUILL))
         addPage(&blocked, Q_MEETING);
+    if (!journeyDone(p) || !(p->snow & WOKE_RIME))
+        addPage(&blocked, Q_STARS);
     if (!(p->keeper & COURT_SIGNAL))
         addPage(&blocked, Q_PRINTER);
     if (!(p->amber & AMBER_RETURN))
@@ -244,6 +250,8 @@ const char *loosePage(const Save *p) {
             if (completed(p, Q_EMBER) && !p->deep && !hasLead(p, Q_DEEP))
                 return "A tiny note in blue wool. 'You fixed the sore bit! Thank you! (That was me shouting.) There's a round lid by "
                        "the lift in the mine. Knock softly.   - Nod'";
+            if (journeyDone(p) && p->snow & WOKE_RIME && !p->isles && !hasLead(p, Q_STARS))
+                return "A page with frost on it. 'There's a bit of the night with no stars in. Rime won't stop looking at it. Come up?   - Yara'";
             if (completed(p, Q_CITY) && !p->table && !hasLead(p, Q_MEETING))
                 return "A very neat page. 'They have all written back. ALL of them. I would be glad of your help with the chairs. Number five, please.   - Quill'";
             if (completed(p, Q_COAST) && !p->city && !hasLead(p, Q_CITY))

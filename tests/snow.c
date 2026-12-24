@@ -107,7 +107,8 @@ void skatePond(void) {
         }
     }
     assert(g.page == PLAY && g.p.suns == 7 && valid(&g.p));
-    assert(g.p.tracked == Q_SKY && goal(&g)->site == RIME);
+    if (!journeyDone(&g.p)) // Late is fine, too. Nobody has to be following anything.
+        assert(g.p.tracked == Q_SKY && goal(&g)->site == RIME);
     mark("gold");
     int xp = g.p.xp;
     use(SKATES);

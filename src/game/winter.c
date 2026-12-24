@@ -44,6 +44,11 @@ const char *winterVisit(Game *g, int id) {
                "Your strength returns.";
     }
     if (id == YARA) {
+        const char *lamp = lampWords(g, YARA);
+        if (lamp)
+            return lamp;
+    }
+    if (id == YARA) {
         if (!(p->snow & RANG_GONG))
             leadQuest(g, Q_RIME);
         p->snow |= MET_YARA;

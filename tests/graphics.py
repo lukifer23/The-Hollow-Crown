@@ -1939,3 +1939,21 @@ least(show,"theJudge",(140,140,250,210),lambda r,g,b:r>200 and 120<g<220 and b<9
 least(show,"redRibbon",(60,95,220,320),lambda r,g,b:r>190 and g<90 and b<110,5000) # First
 assert ImageChops.difference(show["showTable"].crop((60,80,600,310)),show["redRibbon"].crop((60,80,600,310))).getbbox()
 print("PASS a striped tent, and a very big red ribbon")
+
+isles = capture(("rimesLamp","starlessIsle","nought","lastStar","allFour","fourNewStars"), width=320, route="build/readyornot.txt",
+                index="build/readyornot-points.txt", verify=True)
+least(isles,"rimesLamp",(80,0,320,240),lambda r,g,b:r>235 and 190<g<225 and 70<b<130,2500) # Lit, and you can't miss it
+least(isles,"starlessIsle",(0,110,640,480),lambda r,g,b:60<r<125 and 130<g<195 and 140<b<195,30000) # Somewhere to stand
+least(isles,"starlessIsle",(0,0,640,480),lambda r,g,b:25<r<100 and 20<g<75 and 60<b<150,60000) # And a great deal of nothing
+least(isles,"nought",(200,100,420,280),lambda r,g,b:r>190 and 130<g<190 and 90<b<145,2500) # A nose worth having
+least(isles,"nought",(180,0,420,160),lambda r,g,b:40<r<100 and 90<g<160 and 120<b<215,6000) # And a nightcap
+least(isles,"lastStar",(180,20,460,260),lambda r,g,b:r>215 and g>200 and 110<b<190,9000) # Five points
+least(isles,"lastStar",(180,120,460,200),lambda r,g,b:r>120 and g<100 and b<90,1500) # No peeking
+least(isles,"allFour",(150,120,420,260),lambda r,g,b:r>220 and g>180 and b<185,2500)
+near = isles["fourNewStars"].convert("RGB"); bright=[(x,y) for x in range(200,440) for y in range(0,110) if min(near.getpixel((x,y))[:2])>225 and near.getpixel((x,y))[2]>150]
+heaps=[]
+for q in bright: # Close enough to be one star
+    home=next((h for h in heaps if min(abs(q[0]-x)+abs(q[1]-y) for x,y in h)<9),None)
+    (home.append(q) if home else heaps.append([q]))
+assert sum(len(h)>3 for h in heaps)>=4, [len(h) for h in heaps]
+print("PASS a gap in the stars, and who was in it")

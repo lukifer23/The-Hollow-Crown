@@ -105,6 +105,9 @@ void goneFishingWalk(void);
 void showChecks(void);
 void leaveHouse(int house);
 void muddyShowWalk(void);
+void islesChecks(void);
+void readyOrNotWalk(void);
+void starsWalk(void); // From Yara to the front gate
 void visitsChecks(void);
 void knockEntry(void);
 void hillsideWalk(void);

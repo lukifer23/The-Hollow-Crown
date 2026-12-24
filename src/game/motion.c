@@ -54,6 +54,8 @@ void slide(int area, float *x, float *z, float dx, float dz, float radius) {
 void moveTraveler(Game *g, float dx, float dz) {
     Save *p = &g->p;
     float radius = p->riding ? .49f : .32f;
+    if (isleStep(g, dx, dz, radius))
+        return;
     // Moored boats are no bridge until their decks make a stair.
     if (boatsStop(p, p->x + dx, p->z, 0))
         dx = 0;
@@ -429,7 +431,7 @@ static void jump(Game *g, Cmd c, bool vault) {
         if (!g->y && !g->dodge) {
             const WindFlower *spring = onLily(&g->p);
             bool rail = vault || (g->p.area == FIELD && railBlocks(g->p.x, g->p.z, 3.2f, 0));
-            g->vy = spring ? 10.26f : rail ? 7.79f : fedOn(&g->p, GIGGLE_PIE) ? 6.7f : 6;
+            g->vy = g->p.area == STARLESS ? ISLE_JUMP * (fedOn(&g->p, GIGGLE_PIE) ? 1.12f : 1) : spring ? 10.26f : rail ? 7.79f : fedOn(&g->p, GIGGLE_PIE) ? 6.7f : 6;
             tally(&g->p, LEDGER_JUMPS, 1);
             if (rail)
                 g->sound = RUSTLE;

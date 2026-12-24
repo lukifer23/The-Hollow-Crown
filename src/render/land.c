@@ -374,6 +374,8 @@ void room(int a) {
         badWinterRoom();
     else if (a == GULLY)
         gullyRoom();
+    else if (a == STARLESS)
+        islesRoom();
     else if (houseOf(a) >= 0)
         homeRoom(a);
     else if (callOf(a) >= 0)

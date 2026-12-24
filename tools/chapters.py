@@ -1679,6 +1679,37 @@ def untied_rope(a):
         for j in range(3): a.line(MILK,1.8,(x,58+j*16),(x+k*9,54+j*18))
 
 
+def gap_in_the_stars(a):
+    # A dragon, looking at the one bit of the night with nothing in it.
+    a.stars()
+    a.disc(96,46,40,INK); a.disc(96,46,37,INDIGO)
+    a.poly(INK,(0,150),(38,128),(74,146),(120,122),(168,140),(168,192),(0,192)); a.poly(MILK,(0,155),(38,133),(74,151),(120,127),(168,145),(168,192),(0,192)); a.poly(MINT,(0,176),(60,164),(168,180),(168,192),(0,192))
+    a.line(INK,7,(134,172),(134,84)); a.line(RUST,3.6,(134,170),(134,87)); a.line(INK,6,(134,86),(116,82)); a.line(RUST,2.6,(134,86),(117,82))
+    a.halo(115,98,22); a.poly(INK,(103,90),(127,90),(123,112),(107,112)); a.poly(HONEY,(106,92),(124,92),(121,109),(109,109)); a.disc(115,101,5,MILK)
+    body=[(18,178),(16,152),(30,136),(50,134),(62,122),(60,104),(50,90),(56,76),(72,70),(88,76),(104,80),(107,89),(94,95),(80,97),(79,108),(82,124),(79,146),(70,178)]
+    for x,y in ((26,134),(40,130),(54,122),(54,108),(48,94)): a.poly(INK,(x-5,y+7),(x-9,y-8),(x+7,y+3)); a.poly(HONEY,(x-3.4,y+4.6),(x-6.4,y-4.6),(x+3.6,y+2.4)) # All down her back
+    for h in ((58,78),(68,72)): a.poly(INK,h,(h[0]-18,h[1]-24),(h[0]+9,h[1]-2)); a.poly(GILT,(h[0]+1,h[1]-3),(h[0]-13,h[1]-19),(h[0]+5,h[1]-4))
+    a.poly(INK,*[(48+(x-48)*1.07,128+(y-128)*1.045) for x,y in body]); a.poly(MILK,*body)
+    a.poly(MINT,(64,176),(74,146),(77,126),(72,124),(62,140),(54,176)); a.line(INK,1.6,(84,91),(98,90)); a.disc(76,82,4,INK); a.disc(77.2,80.8,1.4,MILK); a.disc(101,82,1.2,INK)
+    a.poly(INK,(24,160),(4,112),(32,122),(44,108),(58,150)); a.poly(SEA,(27,156),(10,117),(32,127),(43,114),(54,148)); a.line(INK,1.6,(30,154),(32,127)); a.line(INK,1.6,(40,151),(43,115))
+
+
+def ready_or_not(a):
+    # Three of them, found. One of them, who has only just opened its eyes.
+    a.stars()
+    def star(x,y,r,c,shut=False,turn=0):
+        pts=[polar(x,y,r if k%2==0 else r*.52,-pi/2+turn+k*pi/5) for k in range(10)]; big=[polar(x,y,(r if k%2==0 else r*.52)+3.4,-pi/2+turn+k*pi/5) for k in range(10)]
+        a.disc(x,y,r*1.32,GILT); a.disc(x,y,r*1.2,MILK); a.poly(INK,*big); a.poly(c,*pts)
+        for e in (-1,1):
+            if shut: a.line(INK,1.8,(x+e*r*.26-2.6,y),(x+e*r*.26,y+2),(x+e*r*.26+2.6,y))
+            else: a.disc(x+e*r*.24,y-1,r*.1+1,INK)
+        a.line(INK,1.8,(x-r*.16,y+r*.22),(x,y+r*.33),(x+r*.16,y+r*.22))
+    a.halo(84,108,35); star(40,46,20,HONEY,False,-.2); star(126,38,22,GILT,False,.25); star(136,100,17,POP,True,.1)
+    a.poly(INK,(6,150),(84,128),(162,150),(128,176),(84,192),(40,176)); a.poly(PINE,(12,151),(84,132),(156,151),(126,173),(84,188),(42,173)); a.poly(MINT,(12,151),(84,132),(156,151),(84,160))
+    a.line(INK,6,(72,146),(70,166)); a.line(INK,6,(96,146),(98,166)); a.poly(INK,(62,138),(106,138),(104,150),(64,150)); a.poly(RUST,(65,140),(103,140),(101,147),(67,147))
+    star(84,108,29,MILK)
+
+
 def main():
     pages = [(morning, WINE, POP), (tune, INDIGO, SEA), (road, PINE, MILK),
              (wheel, INK, SEA), (school, INK, PINE), (band, INDIGO, WINE),
@@ -1698,8 +1729,8 @@ def main():
     pages[35:35] = [(town_that_whispers, INDIGO, PINE), (the_low_song, INK, WINE), (afraid_of_the_dark, INK, WINE)]
     pages[38:38] = [(the_sea_gives_it_back, INDIGO, SEA), (the_small_chair, INK, WINE), (nice_to_look_at, INDIGO, WINE)]
     pages[41:41] = [(one_lit_window, INDIGO, WINE), (the_same_cough, INK, WINE), (behind_the_curtain, INDIGO, WINE)]
-    pages[44:44] = [(five_chairs, INDIGO, INK), (he_got_up, WINE, POP), (shared_dawn, INDIGO, SEA), (returned_hours, INDIGO, WINE), (untied_rope, INK, SEA), (same_road, INDIGO, WINE)]
-    assert len(pages)==53
+    pages[44:44] = [(five_chairs, INDIGO, INK), (he_got_up, WINE, POP), (shared_dawn, INDIGO, SEA), (returned_hours, INDIGO, WINE), (untied_rope, INK, SEA), (same_road, INDIGO, WINE), (gap_in_the_stars, INDIGO, SEA), (ready_or_not, INK, WINE)]
+    assert len(pages)==55
     # As many rows as it takes. The game counts the same way.
     art = Image.new("RGB", (W*8, H*((len(pages)+7)//8)), INK)
     for i, (carve, top, bottom) in enumerate(pages):

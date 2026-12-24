@@ -294,6 +294,11 @@ Soundscape listenTo(const Game *g) {
         s.theme = p->table & DAWN_CAME ? M_DAWN : M_KING;
         s.room = .6f;
         s.fire = .3f;
+    } else if (a == STARLESS) {
+        s.theme = M_ISLES;
+        s.room = .3f;
+        s.wind = .1f;
+        s.fire = .3f * nearSound(p, 4.6f, .2f, 6);
     } else if (a == TREASURE_HALL) {
         s.theme = homeTune(p, M_TREASURE);
         s.room = .55f;

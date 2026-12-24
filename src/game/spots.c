@@ -37,6 +37,8 @@ bool siteStands(const Game *g, int i) {
         return false;
     if (i >= ODD_PLACE && i < IZZY_BARR && !troveOpen(p, i))
         return false;
+    if (i >= HOMEWARD_LAMP && !islesOpen(p, i))
+        return false;
     if (i >= GULLY_GATE && i < ODD_PLACE && !gullyOpen(p, i))
         return false;
     if (i >= CHOIR_STEPS && i <= OAR_RACK && !choirOpen(p, i))

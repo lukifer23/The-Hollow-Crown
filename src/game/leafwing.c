@@ -26,7 +26,7 @@ void windLift(Game *g, Cmd c) {
         else
             g->vy = fmaxf(-1.21f, g->vy - 17 * DT);
     } else {
-        g->vy -= 17 * DT;
+        g->vy -= (g->p.area == STARLESS ? ISLE_FALL : 17) * DT;
         if (was && (c.hit & B))
             g->vy = fminf(-5.6f, g->vy);
     }
@@ -52,6 +52,9 @@ Save safeProfile(const Game *g) {
     } else if (g->page == SKY_LIFT && g->wind.voyage != SKY_RESCUE) {
         p.x = g->wind.origin.x;
         p.z = g->wind.origin.z;
+    } else if (p.area == STARLESS && (g->y > 0 || g->isle.puff || isleSolid(p.x, p.z, .32f, 0))) {
+        p.x = isleFooting(g).x;
+        p.z = isleFooting(g).z;
     } else if (g->gait.over) {
         p.x = g->gait.lastGround.x;
         p.z = g->gait.lastGround.z;

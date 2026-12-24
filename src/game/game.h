@@ -169,6 +169,7 @@ enum {
     Q_COAST = 42,
     Q_CITY = 43,
     Q_MEETING = 44,
+    Q_STARS = 45,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -343,6 +344,7 @@ enum {
     TREASURE_HALL = 83, // Under your rug. See trove.h.
     BIG_ROOM = 84,      // Through the new door in the cottage. See pets.h.
     BACK_YARD = 85,
+    STARLESS = 86, // The first of the Starless Isles. See isles.h.
     AREAS
 };
 typedef struct {
@@ -872,7 +874,7 @@ enum {
     SPOOR_LAST = SPOOR + 4,
     HOMELY, // Six. One more thing to do in each house.
     WAYBELL = HOMELY + 6, // One for each place on the world map, in the same order. See waybell.h.
-    WAYBELL_LAST = WAYBELL + 27,
+    WAYBELL_LAST = WAYBELL + 28,
     CALL_DOOR, // Seven of each, in the order of callers.h
     CALL_OUT = CALL_DOOR + 7,
     CALL_AGAIN = CALL_OUT + 7,
@@ -951,7 +953,17 @@ enum {
     FISH_TANK = FISH_SPOT + 6,
     SHOW_JUDGE, // The Muddy Show. See show.h
     SHOW_BENCH,
-    LAST_SITE = SHOW_BENCH + 2,
+    HOMEWARD_LAMP = SHOW_BENCH + 3, // Rime's lamp, and the isle that it's for. See isles.h
+    ISLE_FLIGHT,
+    NOUGHT,
+    LAST_STAR,
+    SNEEZY_BUCKET,
+    HIGH_STAR,
+    RUNAWAY,
+    GAME_SPOT = RUNAWAY + 3,
+    ISLE_KETTLE = GAME_SPOT + 6,
+    ISLE_EDGE,
+    LAST_SITE = ISLE_EDGE,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1081,6 +1093,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "cooking.h"
 #include "tackle.h"
 #include "show.h"
+#include "isles.h"
 enum { SHOW_ROWS = FISH_KINDS };
 #include "skies.h"
 #include "sluice.h"
@@ -1359,6 +1372,7 @@ typedef struct {
     } money;
     CookingPot stew;
     ShowTent show;
+    IsleGame isle;
     int lastStory, storyTimer;
     bool regionChart, peopleChart;
     int chartPan; // -1 north, +1 Bellcut, +2 Saltwake, 0 follows the landmark
@@ -1714,6 +1728,22 @@ const char *entryName(int table, int k);
 const char *tableName(int table);
 int showEntries(const Save *p, int table, int list[]);
 bool validShow(const Save *p);
+bool validIsles(const Save *p);
+bool isleGround(float x, float z, float r);
+bool isleSolid(float x, float z, float r, float height);
+Point isleEdge(float x, float z, float *miss);
+bool isleStep(Game *g, float dx, float dz, float radius);
+Point isleFooting(const Game *g);
+void islesTick(Game *g);
+bool islesOpen(const Save *p, int site);
+int starsFound(const Save *p);
+int gamesWon(const Save *p);
+int hidingNow(const Game *g);
+const Chapter *islesChapter(const Save *p);
+const Task *islesTask(const Save *p, int quest);
+const char *islesHint(const Game *g, int quest);
+const char *lampWords(Game *g, int site); // From anybody with something to give to it, or NULL
+const char *islesVisit(Game *g, int site);
 void showMorning(Save *p);
 const char *showVisit(Game *g, int site);
 void showInput(Game *g, unsigned hit);
@@ -2187,9 +2217,9 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { STORY_PRINTS = 50 };
+enum { STORY_PRINTS = 52 };
 // The last five woodcuts. The closing pages use them as well.
-enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE };
+enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 StoryCard finaleCard(const Save *p, int page);

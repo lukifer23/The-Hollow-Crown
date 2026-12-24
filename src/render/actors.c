@@ -483,6 +483,8 @@ void scene(Game *g) {
             continue; // You can see them perfectly well
         if (g->page == TALK && i == g->dialog && (a == ROUND_ROOM || i == RIME_QUAY)) // Not in front of his face
             continue;
+        if (i >= NOUGHT && i <= RUNAWAY + 2) // They do their own glowing
+            continue;
         if (g->page == TALK && g->dialog == SHOW_JUDGE && i >= SHOW_JUDGE && i <= SHOW_BENCH + 2)
             continue;
         Site b = liveSite(g,i);
@@ -694,6 +696,7 @@ void scene(Game *g) {
     if ((!portrait || sketch) && g->page >= PLAY) {
         neighborScene(g);
         gullyGate(g);
+        homewardLamp(g);
         weatherStation(g);
         fathomsPitch(g);
         fishingStools(g);
@@ -788,6 +791,8 @@ void scene(Game *g) {
         badWinterScene(g);
     else if (a == GULLY)
         gullyScene(g);
+    else if (a == STARLESS)
+        islesScene(g);
     else if (houseOf(a) >= 0)
         homeScene(g);
     else if (callOf(a) >= 0)

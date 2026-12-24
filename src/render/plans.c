@@ -253,7 +253,7 @@ static void riverMap(const Save *p) {
 void underMap(Game *g) {
     const Save *p = &g->p;
     Place area = places[p->area];
-    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == GULLY ? 5.9f : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS || p->area == UNLIT_ROOMS ? 7.2f : p->area == UNDERDEEP ? 7.2f : p->area == GLASS_COAST ? 6.6f : p->area == TIDE_CAVES || p->area == OBSERVATORY ? 9.4f : p->area == LOOKING_ROOMS || p->area == ARMORY ? 7.9f : p->area == ROUND_ROOM ? 13.2f : p->area == SUN_STORE ? 11 : p->area == BAD_WINTER ? 7.1f : houseOf(p->area) >= 0 || callOf(p->area) >= 0 ? 21 : p->area == TREASURE_HALL ? 10.6f : p->area == BIG_ROOM ? 17 : p->area == BACK_YARD ? 12.6f : ownRoom(p->area) ? 25 : p->area == KINGS_REST ? 6.6f : p->area == LONG_HALL ? 8.8f : p->area == PILLOW ? 9.4f : 10.6f;
+    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == GULLY ? 5.9f : p->area == STARLESS ? 5.7f : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS || p->area == UNLIT_ROOMS ? 7.2f : p->area == UNDERDEEP ? 7.2f : p->area == GLASS_COAST ? 6.6f : p->area == TIDE_CAVES || p->area == OBSERVATORY ? 9.4f : p->area == LOOKING_ROOMS || p->area == ARMORY ? 7.9f : p->area == ROUND_ROOM ? 13.2f : p->area == SUN_STORE ? 11 : p->area == BAD_WINTER ? 7.1f : houseOf(p->area) >= 0 || callOf(p->area) >= 0 ? 21 : p->area == TREASURE_HALL ? 10.6f : p->area == BIG_ROOM ? 17 : p->area == BACK_YARD ? 12.6f : ownRoom(p->area) ? 25 : p->area == KINGS_REST ? 6.6f : p->area == LONG_HALL ? 8.8f : p->area == PILLOW ? 9.4f : 10.6f;
     panel(24, 17, 592, 446);
     label(-320, inSkyworks(p->area) ? 22 : 31, 1, GOLD, "%s", p->area == ROADHOUSE ? innTitle(p) : area.name);
     int w = mx(area.width) - 193, d = 232 - my(area.depth);
@@ -845,6 +845,22 @@ void underMap(Game *g) {
         line = tradeShare(p, COCOA_TRADE) ? "Your mug's on the counter. It fills up while you're out." : "Ask Fudge for a cup. There's a share for sale, too.";
         break;
 #undef BLOCK
+    case STARLESS:
+        rect(mx(-ISLE_WIDE), my(ISLE_DEEP), mx(ISLE_WIDE) - mx(-ISLE_WIDE), my(-ISLE_DEEP) - my(ISLE_DEEP), 0x241f45, 255);
+        for (int i = 0; i < ISLETS; i++) {
+            Point m = {mx(islets[i].x), my(islets[i].z)};
+            float r = mx(islets[i].x + islets[i].r) - m.x;
+            for (int k = 0; k < 14; k++) {
+                float a = k * PI / 7, b = a + PI / 7;
+                inkFace(m, (Point){m.x + r * sinf(a), m.z + r * cosf(a)}, (Point){m.x + r * sinf(b), m.z + r * cosf(b)}, 0x5fa9ab, 255);
+            }
+        }
+        source(NOUGHT, I_HOME, GOLD);
+        source(ISLE_FLIGHT, I_LAMP, GOLD);
+        source(ISLE_KETTLE, I_TEA, GOLD);
+        line = p->isles & LOOKED_UP ? "Four of them are up. Nought always knows when the others fancy another game."
+                                    : "Jump from stone to stone. If you miss, a cloud puts you back.";
+        break;
     case GULLY:
         for (int i = 0; i < gullyWallCount; i++) {
             const CryptWall *w = gullyWalls + i;
@@ -1255,7 +1271,7 @@ void underMap(Game *g) {
           : p->area == GREAT_HALL   ? "West door"
           : p->area == SHIELD_FORGE ? "North door"
            : p->area == BIG_ROOM     ? "West door"
-                                   : "South door");
+                                   : p->area == STARLESS ? "South end" : "South door");
     label(left, 351, 0, CREAM, "%s",
           p->area == UNDERFAIR                  ? "South to the road"
           : p->area == NIGHT_ROOM               ? "To the well"
@@ -1265,6 +1281,7 @@ void underMap(Game *g) {
           : p->area == BRIAR                    ? "Back to Blackroot"
           : p->area == THORNWILD                ? "Back to Briar Edge"
           : p->area == GULLY                    ? "Out to the Spine"
+          : p->area == STARLESS                 ? "Fly home with Rime"
           : p->area == THORN_COURT              ? "Back to the wood"
           : p->area == ROADHOUSE                ? "Out to Bellwater"
           : p->area == INN_CELLAR               ? "Up to the inn"

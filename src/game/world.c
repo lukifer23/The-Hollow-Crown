@@ -598,6 +598,8 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
             return true;
         if (area >= ROUND_ROOM && area <= BAD_WINTER && tableSolid(area, x, z, r, height))
             return true;
+        if (area == STARLESS && isleSolid(x, z, r, height))
+            return true;
         if (area == GULLY && gullySolid(x, z, r, height))
             return true;
         if (area == TREASURE_HALL && troveSolid(x, z, r, height))

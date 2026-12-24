@@ -598,7 +598,7 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x1f0001,1<<31), # one more at the table
                       current[:92]+pack('<II',0x1f0002,1),
                       current[:92]+pack('<II',0x200001,1<<17), # further round than anybody's been
-                      current[:92]+pack('<II',0x200002,1<<16), # a coat nobody's sewn yet
+                      current[:92]+pack('<II',0x200002,1<<17), # a coat nobody's sewn yet
                       current[:92]+pack('<II',0x200003,1<<16), # a hat nobody's made yet
                       current[:92]+pack('<4I',0x200003,1,0x210001,1<<30), # worn somewhere new
                       current[:92]+pack('<II',0x210002,2000), # a place nobody's drawn yet
@@ -607,12 +607,13 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x20001a,1<<20),
                       current[:92]+pack('<II',0x200020,1<<31),
                       current[:92]+pack('<II',0x200021,1<<23),
-                      current[:92]+pack('<II',0x200022,1),
+                      current[:92]+pack('<II',0x200022,1<<21), # more hiding than anybody's done yet
+                      current[:92]+pack('<II',0x200023,1),
                       current[:92]+pack('<II',0x200014,1<<16), # an eighth sky
-                      current[:92]+pack('<II',0x200016,1<<24), # and one nobody's written
+                      current[:92]+pack('<II',0x200016,1<<25), # and one nobody's written
                       current[:92]+pack('<II',0x20000e,1<<22), # a tenth far door
                       current[:92]+pack('<II',0x20000d,1<<16), # an eighth door
-                      current[:92]+pack('<II',0x20000c,1<<28), # a twenty-ninth bell
+                      current[:92]+pack('<II',0x20000c,1<<29), # a thirtieth bell
                       current[:92]+pack('<II',0x210009,1), # whatever comes next
                       current[:92]+pack('<II',0x110011,1<<28),
                       current[:92]+pack('<II',0x110013,1<<28),

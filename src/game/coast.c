@@ -246,6 +246,9 @@ static const char *askMarram(Game *g) {
         return learn(g, TOLD_MARRAM, TRUE_NOTE,
                      "A little chair, and it's EMPTY? On purpose? Oh, I need to sit down. Not in that one. Here, have my good coat, and the wonky green pane.");
     }
+    const char *lamp = lampWords(g, MARRAM);
+    if (lamp)
+        return lamp;
     const char *news = homeWords(p, MARRAM);
     if (news)
         return news;

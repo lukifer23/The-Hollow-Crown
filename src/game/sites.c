@@ -84,7 +84,8 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [GULLY] = {"Snaffle Gully", 20, 24, false},
                              [TREASURE_HALL] = {"The Treasure Cellar", 13, 12, true},
                              [BIG_ROOM] = {"The big room", BIG_WIDE, BIG_DEEP, true},
-                             [BACK_YARD] = {"The back yard", YARD_WIDE, YARD_DEEP, false}};
+                             [BACK_YARD] = {"The back yard", YARD_WIDE, YARD_DEEP, false},
+                             [STARLESS] = {"The Starless Isles", ISLE_WIDE, ISLE_DEEP, true}};
 const Site sites[SITES] = {
     [LARCH_GATE] = {BLACKROOT, 47, 29, 0xffbc74, "East to Bellbough", ""},
     [BOUGH_GATE] = {BELLBOUGH, -47, 16, 0x85ecd9, "West to Blackroot", ""},
@@ -443,6 +444,24 @@ const Site sites[SITES] = {
     [WAYBELL + MAP_ARMORY] = {ARMORY, -6, -17.8f, 0xffd25a, "The waybell", ""},
     [WAYBELL + MAP_WINTER] = {BAD_WINTER, -6, -17.8f, 0xffd25a, "The waybell", ""},
     [WAYBELL + MAP_GULLY] = {GULLY, -6, -21.4f, 0xffd25a, "The waybell", ""},
+    [WAYBELL + MAP_ISLES] = {STARLESS, -2.6f, -21.4f, 0xffd25a, "The waybell", ""},
+    [HOMEWARD_LAMP] = {SPINE, 21, 36.4f, 0xffd25a, "Rime's lamp", ""},
+    [ISLE_FLIGHT] = {STARLESS, 2.4f, -20.4f, 0x8fd8ff, "Fly home with Rime", ""},
+    [NOUGHT] = {STARLESS, -1.4f, 4.6f, 0xd8c8ff, "Nought  /  Keeper of the last star", ""},
+    [LAST_STAR] = {STARLESS, 1.4f, 4.8f, 0xffe38a, "The last star", ""},
+    [SNEEZY_BUCKET] = {STARLESS, -12.4f, 4.1f, 0xffe38a, "Look under the bucket", ""},
+    [HIGH_STAR] = {STARLESS, .6f, 15, 0xffe38a, "Look up", ""},
+    [RUNAWAY + 0] = {STARLESS, 12.5f, 4.9f, 0xffe38a, "A star that giggles", ""},
+    [RUNAWAY + 1] = {STARLESS, 13.8f, 12.2f, 0xffe38a, "A star that giggles", ""},
+    [RUNAWAY + 2] = {STARLESS, 8.2f, 17.2f, 0xffe38a, "Got you!", ""},
+    [GAME_SPOT + 0] = {STARLESS, -2.9f, -12, 0xd8c8ff, "Look behind the mushroom", ""},
+    [GAME_SPOT + 1] = {STARLESS, 3, -6.6f, 0xd8c8ff, "Look in the boot", ""},
+    [GAME_SPOT + 2] = {STARLESS, -3.5f, 3.6f, 0xd8c8ff, "Look under the mat", ""},
+    [GAME_SPOT + 3] = {STARLESS, 3.8f, 4, 0xd8c8ff, "Look in the wheelbarrow", ""},
+    [GAME_SPOT + 4] = {STARLESS, -12.4f, 4.1f, 0xd8c8ff, "Look under the bucket", ""},
+    [GAME_SPOT + 5] = {STARLESS, 8.9f, 18, 0xd8c8ff, "Look through the stone", ""},
+    [ISLE_KETTLE] = {STARLESS, 4, -.6f, 0xff9a5c, "Have some floating tea", ""},
+    [ISLE_EDGE] = {STARLESS, -4.4f, -.4f, 0x8fd8ff, "Look over the edge", ""},
     // Seven more doors, in Saltwake and Bellbough. See callers.c.
     [CALL_DOOR + 0] = {FIELD, 46.2f, -569, 0x59b6a6, "Into the Tangle", ""},
     [CALL_DOOR + 1] = {FIELD, 56.5f, -570, 0xffa65a, "Into the Second Bowl", ""},
@@ -1088,6 +1107,8 @@ Site liveSite(const Game *g, int id) {
     }
     if (g && (id == GARDEN_MATE || id == INDOOR_MATE) && partnerOf(&g->p) >= 0)
         s.name = newNames[partnerOf(&g->p)];
+    if (g && id == HOMEWARD_LAMP && g->p.isles & LIT_HOMEWARD)
+        s.name = "Fly with Rime";
     if (g && id == SHOW_JUDGE && g->p.show & BEEN_TO_SHOW)
         s.name = judgeNames[judgeToday(&g->p)];
     if (g && id >= PLOT && id < PLOT + PLOTS) {

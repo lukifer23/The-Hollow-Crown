@@ -11,7 +11,7 @@ static const Save everywhere = {.pot = 63 << STAR_JAM, .show = BEEN_TO_SHOW | 6u
                                 .knock = ENTERED_BOUGH | MET_JOSS, .frost = FROST_KNOWN, .crypt = CRYPT_BITS, .briar = BRIAR_BITS, .wild = WILD_BITS, .court = COURT_BITS,
                                 .inn = INN_OPENED | (CELLAR_HOARD * 2 - READ_CELLAR) | (HIRED_FIG * 2 - 1),
                                 .hold = HOLD_BITS, .march = MARCH_BITS, .marchSites = MARCH_SIGHTS, .choir = (CHOIR_BITS & ~BELL_CHOSEN) | BELL_HOME, .ember = EMBER_BITS & ~SEAM_TODAY, .deep = DEEP_BITS,
-                                .coast = COAST_BITS, .city = CITY_BITS, .table = TABLE_BITS & ~RETURNED_HOURS, .skies = 0x1ff, .pets = 15u * MET_PET | 4u << BOND | 4u << (BOND + 3) | 4u << (BOND + 6) | 3u << LESSONS, .heardTunes = {~0u, 0xffffff}, .bells = 1, .calls = 4095, .visits = TOAST_SHARE - 1, .sunrises = 1, .frames = FRAMES_BITS, .arms = SAW_CELLAR | MET_VELVET | 0xff, .oddities = ODD_BITS, .keeping = 0xffffff | 7u * SET_SHOWN, .snow = MET_YARA, .gully = (GULLY_BITS & ~(HAD_SUPPER | 7 * GAVE_BACK)) | BORROWED * GAVE_BACK,
+                                .coast = COAST_BITS, .city = CITY_BITS, .table = TABLE_BITS & ~RETURNED_HOURS, .skies = 0x1ff, .pets = 15u * MET_PET | 4u << BOND | 4u << (BOND + 3) | 4u << (BOND + 6) | 3u << LESSONS, .heardTunes = {~0u, (1u << (THEMES - 32)) - 1}, .bells = 1, .calls = 4095, .visits = TOAST_SHARE - 1, .sunrises = 1, .frames = FRAMES_BITS, .arms = SAW_CELLAR | MET_VELVET | 0xff, .oddities = ODD_BITS, .keeping = 0xffffff | 7u * SET_SHOWN, .snow = MET_YARA | WOKE_RIME | RANG_GONG, .suns = SUNS_ALL, .isles = LOOKED_UP * 2 - 1, .gully = (GULLY_BITS & ~(HAD_SUPPER | 7 * GAVE_BACK)) | BORROWED * GAVE_BACK,
                                 .wildLife = {WILLOWS_DISTRICT | ACTION_NOTED, GREYWATER | ACTION_NOTED, WHITE_SPINE | ACTION_NOTED, ROOT_EDGE | ACTION_NOTED,
                                              BOUGH_PATHS | ACTION_NOTED, EMBER_TOWN | ACTION_NOTED, SHINING_SHORE | ACTION_NOTED, CAPITAL_STREETS | ACTION_NOTED}};
 
@@ -165,9 +165,10 @@ static void openBoard(void) {
 }
 void boardChecks(void) {
     // The next chapter is always the first thing on the board.
-    static const int chapters[] = {Q_KEEPER, Q_EMBER, Q_DEEP, Q_COAST, Q_CITY};
+    static const int chapters[] = {Q_KEEPER, Q_EMBER, Q_DEEP, Q_COAST, Q_CITY, Q_MEETING};
     for (int i = 0; i < COUNT(chapters); i++) {
         Save p = everywhere;
+        p.isles = 0;
         if (chapters[i] < Q_MEETING)
             p.table = 0;
         if (chapters[i] < Q_CITY)
@@ -742,6 +743,10 @@ void spotChecks(void) {
     int asked = 0;
     stepsAgree((Save){.hp = 100, .z = -27, .tea = 2}, &stories);
     p.again = 0;
+    static const unsigned gap[] = {STARS_UP * 2 - 1, STARS_UP - 1, (HEARD_COUNT * 2 - 1) | FOUND_SNEEZER | FOUND_HIGH | RAN_OFF, (HEARD_COUNT * 2 - 1) | FOUND_SNEEZER, HEARD_COUNT * 2 - 1, MET_NOUGHT * 2 - 1,
+                                   ON_ISLE * 2 - 1, LIT_HOMEWARD * 2 - 1, ASKED_YARA | LAMP_BITS, ASKED_YARA | GOT_RING | GOT_GLASS, ASKED_YARA | GOT_WICK, ASKED_YARA, 0};
+    for (int i = 0; i < COUNT(gap); i++)
+        p.isles = gap[i], stepsAgree(p, &stories), waysFromEverywhere(p, &asked);
     p.table = 0, stepsAgree(p, &stories), waysFromEverywhere(p, &asked);
     p.city = 0, stepsAgree(p, &stories), waysFromEverywhere(p, &asked);
     p.coast = 0, stepsAgree(p, &stories), waysFromEverywhere(p, &asked);

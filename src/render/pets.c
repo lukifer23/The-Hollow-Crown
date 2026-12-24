@@ -67,8 +67,10 @@ void petsAlong(const Game *g, V at, float face, bool riding) {
         macaw(&(Sitter){.at = left, .turn = face + .25f, .t = t, .size = .72f, .mood = n->bird.mood == STRETCH ? DANCE : n->bird.mood == UPSIDE_DOWN || n->bird.mood == BIRD_NAP ? SIT : n->bird.mood, .who = OUT_WITH_YOU, .look = NOWHERE});
     }
     if (p->pets & WALKIES) {
-        contact(p->area, n->dog.x, n->dog.z, .56f, .8f, 130);
-        bigDog(&(Sitter){.at = {n->dog.x, surface(p->area, n->dog.x, n->dog.z), n->dog.z}, .turn = n->dog.yaw, .t = t, .size = 1.4f, .mood = n->dog.mood, .who = OUT_WITH_YOU, .look = towards(g, n->dog.x, n->dog.z, n->dog.yaw, 4), .step = n->dog.step, .pace = n->dog.pace, .happy = n->dog.happy});
+        bool paddling = p->area == STARLESS && !isleGround(n->dog.x, n->dog.z, .1f); // It works, so nobody has told her
+        if (!paddling)
+            contact(p->area, n->dog.x, n->dog.z, .56f, .8f, 130);
+        bigDog(&(Sitter){.at = {n->dog.x, surface(p->area, n->dog.x, n->dog.z) + (paddling ? .16f + .1f * sinf(t * 2.6f) : 0), n->dog.z}, .turn = n->dog.yaw, .t = t, .size = 1.4f, .mood = n->dog.mood, .who = OUT_WITH_YOU, .look = towards(g, n->dog.x, n->dog.z, n->dog.yaw, 4), .step = n->dog.step + (paddling ? 7 * t : 0), .pace = paddling ? fmaxf(n->dog.pace, .3f) : n->dog.pace, .happy = n->dog.happy});
     }
 }
 void yardDog(const Game *g) {

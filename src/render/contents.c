@@ -57,6 +57,8 @@ static const char *storyKind(int id) {
     case Q_CITY:
     case Q_MEETING:
         return "Main story";
+    case Q_STARS:
+        return "The Age of Dawn";
     case Q_AMBER:
     case Q_PRINTER:
     case Q_TRACKS:

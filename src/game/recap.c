@@ -48,7 +48,7 @@ enum Plate {
     WINDOW_PLATE,
     VOICE_PLATE,
     COAT_PLATE,
-    PLATES = AGAIN_PLATE + 1
+    PLATES = FOUND_PLATE + 1
 };
 _Static_assert(COAT_PLATE + 1 == TABLE_PLATE, "The last five follow on");
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
@@ -153,6 +153,10 @@ static unsigned long long witnessed(const Save *p) {
         pages |= 1ull << ROPE_PLATE;
     if (p->again)
         pages |= 1ull << AGAIN_PLATE;
+    if (p->isles & LIT_HOMEWARD)
+        pages |= 1ull << GAP_PLATE;
+    if (p->isles & STARS_UP)
+        pages |= 1ull << FOUND_PLATE;
     return pages;
 }
 
@@ -1014,13 +1018,29 @@ static StoryCard sameRoad(const Save *p) {
         card.question = "Eight lights on a hill. What are they waiting for?";
     return card;
 }
+static StoryCard gapInTheStars(const Save *p) {
+    StoryCard card = {GAP_PLATE, Q_STARS, "A gap in the stars",
+                      "There's a bit of the night with nothing in it. Three friends stopped what they were building and helped me make a lamp for a dragon.",
+                      "Who lives where there aren't any stars?"};
+    if (p->isles & HEARD_COUNT)
+        card.question = "If you're the best at hiding, who comes to find you?";
+    return card;
+}
+static StoryCard readyOrNot(const Save *p) {
+    StoryCard card = {FOUND_PLATE, Q_STARS, "Ready or not",
+                      "The stars never went out. They were playing hide-and-seek, and nobody came to look. I found three, and the last one got to ten.",
+                      "Can you see them from home?"};
+    if (p->isles & LOOKED_UP)
+        card.question = "There are four now. Where are the others hiding?";
+    return card;
+}
 StoryCard storyCard(const Save *p, int row) {
     static StoryCard (*const compose[])(const Save *) = {
         sunrise, chimes,      towpath, millRecord, pupils,     band,       flight,    doors,
         post,    meal,        letter,  coast,      shellHouse, shepherd,   lastWatch, almanac,
         cradle,  heronMemory, sixFeet, whiteStag,  nurserySky, secondKnock,
         nightRoad, bellInWater, nobodyTrod, riverKeeper, deepSleeper, holdStill, crossHedges, oneWord, bootsOnTheStep, bigCopper,
-        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope, sameRoad};
+        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope, sameRoad, gapInTheStars, readyOrNot};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
     unsigned long long pages = witnessed(p);
     if (p->again && row) { // Second in the book, so the last page is still the latest news
@@ -1028,8 +1048,8 @@ StoryCard storyCard(const Save *p, int row) {
             return sameRoad(p);
         row--;
     }
-    for (int i = 0; i < AGAIN_PLATE; ++i)
-        if ((pages & (1ull << i)) && row-- == 0)
+    for (int i = 0; i < PLATES; ++i)
+        if (i != AGAIN_PLATE && (pages & (1ull << i)) && row-- == 0)
             return compose[i](p);
     return sunrise(p);
 }

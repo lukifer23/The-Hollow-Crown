@@ -2418,6 +2418,42 @@ Lost bells, odd socks and painted stones are lying about on the ground, one at a
 
 </details>
 
+## Ready or Not
+
+There's a bit of the night sky with no stars in it. It's always been there. Look north from Brindlewick after dark.
+
+![Rime on her own small cloud, floating islands with a tea cozy for a house, Nought in a nightcap, and four new stars over Brindlewick at night](shots/isles/isle.jpg)
+
+**When it starts.** After [the last meeting](#the-last-meeting), whichever way that went, and once you've woken [Rime](#flying-with-rime) on the White Spine. The bell board puts Yara's note first. It's the first chapter of the Age of Dawn, and it doesn't change how your story ended.
+
+1. **Ask Yara** on the White Spine. Rime wants to fly up there, and she'll need a lamp to get home by.
+2. **Collect three pieces,** in any order: a ring from Ondra in Emberfall, a glass from Marram on the Glass Coast and a wick from Nod in Hushwater. They're all busy building things. They'll stop for a dragon.
+3. **Light the lamp** next to Rime's nest, then press **A** there again. She does the flying.
+
+**Up there** you hardly weigh anything. Press **Y** and you'll be in the air for about two seconds, so you can jump from one island to the next. If you miss, a cloud puts you back. It costs nothing, and there's nothing to fight.
+
+![Rime's lamp blazing beside her nest, the last star with its hands over its eyes, a star popping out from under a bucket, and stars holding hands on their way up](shots/isles/found.jpg)
+
+<details><summary>Stuck? Where they're hiding</summary>
+
+Talk to Nought by the tea cozy, then to the star on the stool. After that:
+
+* **West:** there's a bucket, and it sneezes.
+* **North:** stand under the bent post and jump straight up.
+* **East:** one of them giggles. It runs to the next island when you get close, and there are only three islands. Then press **A**.
+
+Go back and tell the star on the stool. When all four have gone up, fly home with Rime and look north.
+
+</details>
+
+You get the **Star-finder's cape**, and the four stars stay over Brindlewick for good.
+
+**Playing again.** Go back whenever you like and talk to Nought. Three stars hide in six places, and it's different every time. The journal counts your games. There's no prize, because it's hide-and-seek.
+
+* The kettle on the big island fills up your health, stamina and mana.
+* There's a [waybell](#waybells) by the landing. Its name is Feather.
+* Sasha can come. She can do the doggy paddle in midair, and nobody has told her that it shouldn't work.
+
 ## The Muddy Show
 
 There's a striped tent just outside Brindlewick's south gate, and somebody in it is very hard to please. It's somebody else tomorrow.

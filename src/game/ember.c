@@ -330,6 +330,9 @@ static const char *askOndra(Game *g) {
         return learn(g, TOLD_ONDRA, TRUE_NOTE,
                      "That's good iron! Five hinges and a stool. We always make one extra. Nobody remembers why. The stool's yours, and the apron. You earned the burn marks.");
     }
+    const char *lamp = lampWords(g, ONDRA);
+    if (lamp)
+        return lamp;
     const char *news = homeWords(p, ONDRA);
     if (news)
         return news;

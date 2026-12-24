@@ -139,7 +139,7 @@ bool valid(const Save *p) {
         return false;
     if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p) || !validTern(p) ||
         !validWind(p) || !validWatch(p) || !validSky(p) || !validKeeper(p) || !validPrinter(p) ||
-        !validGully(p) || !validTrove(p) || !validSkies(p) || !validPets(p) || !validPot(p) || !validFish(p) || !validShow(p) || !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validChoir(p) || !validCrypt(p) || !validFrost(p) || !validBriar(p) || !validWild(p) || !validCourt(p) || !validInn(p) || !validEmber(p) || !validDeep(p) || !validCoast(p) || !validCity(p) || !validTable(p) || !validAgain(p) || !validHomes(p) || !validCottage(p) || !validCompany(p) || !validClub(p) || p->bells & ~(unsigned)WAYBELL_BITS || !validCalls(p) || !validFarCalls(p) || !validWilds(p) || !validFinery(p) || (unsigned)p->followArea > AREAS || (p->followArea && (p->followFlag || p->followPlace || p->followWork)) || !validJobs(p) || !validName(p))
+        !validGully(p) || !validTrove(p) || !validSkies(p) || !validPets(p) || !validPot(p) || !validFish(p) || !validShow(p) || !validIsles(p) || !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validChoir(p) || !validCrypt(p) || !validFrost(p) || !validBriar(p) || !validWild(p) || !validCourt(p) || !validInn(p) || !validEmber(p) || !validDeep(p) || !validCoast(p) || !validCity(p) || !validTable(p) || !validAgain(p) || !validHomes(p) || !validCottage(p) || !validCompany(p) || !validClub(p) || p->bells & ~(unsigned)WAYBELL_BITS || !validCalls(p) || !validFarCalls(p) || !validWilds(p) || !validFinery(p) || (unsigned)p->followArea > AREAS || (p->followArea && (p->followFlag || p->followPlace || p->followWork)) || !validJobs(p) || !validName(p))
         return false;
 #define CHECK(n, m)                                                                                \
     if ((unsigned)p->n > m)                                                                        \
@@ -304,6 +304,7 @@ enum {
     FISH_LENGTHS = 0x20001b,
     SHOW_HISTORY = 0x200020, // Ribbons, and then what's on the tables
     SHOW_NOTES = 0x200021,
+    ISLE_HISTORY = 0x200022,
     FINERY_WORN = 0x210001,
     AREA_FOLLOWED = 0x210002,
     SWEET_TILL = 0x210003,
@@ -547,6 +548,14 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 if (!value)
                     return -1;
                 r->p.pot = value;
+                continue;
+            }
+            if (tag == ISLE_HISTORY) {
+                if (value & ~(unsigned)ISLES_BITS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.isles = value;
                 continue;
             }
             if (tag == SHOW_HISTORY || tag == SHOW_NOTES) {
@@ -1270,6 +1279,8 @@ static int decode(Record *r, int slot, Buf *b, int n) {
             (p->area >= KINGS_REST && p->area <= ARMORY && !(p->city & ENTERED_CITY)) ||
             (p->tracked == Q_CITY && !p->city && !hasLead(p, Q_CITY)) ||
             (p->area >= ROUND_ROOM && p->area <= BAD_WINTER && !(p->table & ASKED_CHAIRS)) ||
+            (p->area == STARLESS && !(p->isles & ON_ISLE)) ||
+            (p->tracked == Q_STARS && !p->isles && !hasLead(p, Q_STARS)) ||
             (p->tracked == Q_MEETING && !p->table && !hasLead(p, Q_MEETING)) ||
             (p->tracked == Q_EMBER && !p->ember && !hasLead(p, Q_EMBER)) ||
             (p->tracked == Q_WATERBELL && !(p->march & ENTERED_MARCH) &&
@@ -1817,6 +1828,10 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (val->p.showbook) {
             put(&b, SHOW_NOTES);
             put(&b, val->p.showbook);
+        }
+        if (val->p.isles) {
+            put(&b, ISLE_HISTORY);
+            put(&b, val->p.isles);
         }
         if (val->p.dressed) {
             put(&b, FINERY_WORN);

@@ -684,6 +684,7 @@ static void playTick(Game *g, Cmd c) {
     cityTick(g);
     tableTick(g);
     gullyTick(g);
+    islesTick(g);
     troveTick(g);
     skyTick(g);
     petsTick(g);

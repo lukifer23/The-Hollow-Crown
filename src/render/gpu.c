@@ -613,6 +613,10 @@ void cameraUniforms(GLuint id, int a) {
         hazeOver(id, .21f * f, .24f * f, .36f * f, 58);
         return;
     }
+    if (a == STARLESS) {
+        hazeOver(id, .2f, .17f, .37f, 96);
+        return;
+    }
     if (a == GULLY) {
         hazeOver(id, .6f * f, .69f * f, .82f * f, 62);
         return;
@@ -753,6 +757,40 @@ void cameraUniforms(GLuint id, int a) {
     hazeOver(id, room ? .12f : .73f * f, room ? .11f : .82f * f,
               room ? .2f : .85f * f, room ? 32 : 76);
 }
+// Four of them, close together, where there didn't use to be any.
+static void fourStars(const Game *g, float u, float v, float scale) {
+    static const signed char at[4][2] = {{0, 0}, {-34, 15}, {29, 22}, {5, -27}};
+    float t = g->poseTime * DT;
+    for (int i = 0; i < 4; i++) {
+        int x = 320 + u + at[i][0] * scale, y = v + at[i][1] * scale;
+        float glint = .75f + .25f * sinf(t * (1.6f + .3f * i) + i * 2);
+        int r = (int)((i ? 5 : 7) * scale * glint) + 1;
+        for (int k = 0; k < 3; k++) { // Long and thin, then short and fat
+            int arm = r * (3 - k) / 3 + 1, w = k + 1;
+            rect(x - arm, y - w / 2, 2 * arm + 1, w, 0xfff0b4, 110 + 60 * k);
+            rect(x - w / 2, y - arm, w, 2 * arm + 1, 0xfff0b4, 110 + 60 * k);
+        }
+        rect(x - 1, y - 1, 3, 3, 0xffffff, 255);
+    }
+}
+// Nothing at all, going a long way up, with a bit of purple round the edges.
+static void starlessSky(const Game *g) {
+    float level = 240 - 500 * lensScale * tanf(pitch);
+    for (int k = 0; k < 60; k++) {
+        float u = clamp((level + 40 - 8 * k) / 420, 0, 1); // How far above the edge of things
+        int r = 24 + 54 * (1 - u) * (1 - u), gr = 19 + 42 * (1 - u) * (1 - u), b = 58 + 72 * (1 - u) * (1 - u);
+        rect(0, 8 * k, 640, 8, r << 16 | gr << 8 | b, 255);
+    }
+    flush(atlas, 1);
+    if (g->p.isles & STARS_UP && !g->isle.rising) {
+        Enable(GL_BLEND);
+        float u = remainderf(yaw, 2 * PI);
+        if (fabsf(u) < 1)
+            fourStars(g, -485 * lensScale * tanf(u), level - 205 * lensScale, 1.5f);
+        flush(atlas, 1);
+        Disable(GL_BLEND);
+    }
+}
 // The far plane goes in last. Whatever already stands in front of it costs
 // nothing here, and most views of a valley have very little sky in them.
 static void backdrop(const Game *g, int a, bool fitting) {
@@ -765,6 +803,8 @@ static void backdrop(const Game *g, int a, bool fitting) {
         sprite(0, 0, 640, 480, .395f + yaw / (2 * PI), .206f + pitch * .706f, .21f, .806f,
                shade(0xffffff, .32f + day * .68f), 255);
         flush(airtex, 0);
+    } else if (a == STARLESS && g->page != MOVES) {
+        starlessSky(g);
     } else if (outside(a) || openAir(a) || g->page == MOVES) {
         float halfSky = .105f / lensScale, top = .666f - .403f / lensScale + pitch * .60f;
         sprite(0, 0, 640, 480, .5f - halfSky + yaw / (2 * PI), top, 2 * halfSky, .806f / lensScale,
@@ -794,9 +834,15 @@ static void backdrop(const Game *g, int a, bool fitting) {
             for (int j = 0; j < 430; j++) {
                 float u = fmodf(j * .61803399f + .5f - yaw / (2 * PI) + 1, 1) - .5f;
                 float v = (j * 53 % 137) * .003f - top;
-                if (fabsf(u) < halfSky && v > 0)
+                bool gap = fabsf(fmodf(j * .61803399f, 1) - .5f) < .021f && fabsf((j * 53 % 137) * .003f - .235f) < .075f; // It has always been there
+                if (fabsf(u) < halfSky && v > 0 && !gap)
                     rect(320 + 3047 * u * lensScale, 595 * v * lensScale, j % 2 + 1, j % 2 + 1,
                          0xc6eafc, (.6f - day) * 370);
+            }
+            if (a == FIELD && g->p.isles & LOOKED_UP && weather.fog < .4f && weather.cloud < .8f) {
+                float u = fmodf(1.5f - yaw / (2 * PI) + 1, 1) - .5f, v = .235f - top;
+                if (fabsf(u) < halfSky + .02f && v > -.05f)
+                    fourStars(g, 3047 * u * lensScale, 595 * v * lensScale, 1.15f);
             }
             flush(atlas, 1);
             Disable(GL_BLEND);

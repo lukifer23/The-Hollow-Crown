@@ -3030,6 +3030,53 @@ This release hasn't run on a Tekko yet, so there are no frame rates for the new 
 
 The package is 27,694,449 bytes, SHA-256 `6bcb3ccd693c03e121d7249dff28a9958fdaf2b19d88a4ec2945a9ce0067146b`. The ARM executable is `bffcbb852cdb7fc1543dbf2091016a3c47b263710c1a80d997dec1328e649fac`.
 
+## 0.999 · Ready or Not
+
+The first chapter of the Age of Dawn: a gap in the stars, a lamp for a dragon and a very long game of hide-and-seek.
+
+![Rime on her own small cloud, floating islands with a tea cozy for a house, Nought in a nightcap, and four new stars over Brindlewick at night](shots/isles/isle.jpg)
+
+* **A new chapter,** the 46th in the journal. It opens after the last meeting, whichever way that ended, once Rime is awake.
+* **The first of the Starless Isles:** nine floating islands, and jumps that last about two seconds. A cloud puts back anybody who misses.
+* **Nought,** the last star, and three more in hiding. There's nothing to fight.
+* **Four new stars over Brindlewick,** in a gap that's now there from the first evening of every journey.
+* **Hide-and-seek whenever you like,** in six places. The journal counts the games.
+* **The Star-finder's cape,** a 29th waybell, a new tune and two story cards.
+
+The save gains tag `0x200022`. Format 29 stays. An older version won't open a save with that tag, and won't write over it either.
+
+### Found while making it
+
+* **Saving in mid air could lose a save.** The first version kept the traveler's place over nothing, and the game would then have refused to load it. It keeps the last ground they stood on now, and the test saves all the way through hundreds of jumps.
+* **Two things wanted the same A button.** The giggling star's last island had a hiding place right behind it. That one waits until the star's been caught.
+* **Sasha walked on thin air.** She paddles now.
+
+### Checks
+
+All on a desktop computer. The ARM results are the handheld's own program run under emulation, not on a handheld.
+
+* **Every route and check: 199 of 199,** and 199 of 199 with the memory and arithmetic checkers on.
+* **Nobody falls.** The test walks and jumps off every island in sixteen directions. Everybody ends up standing on something, with full health.
+* **It can always be found.** The bell board puts Yara's note first after the last meeting. At 13 stages of the chapter, the journal knows the next step from every place in the game.
+* **Two routes play it with real button presses.** `readyornot` is new, and starts by waking Rime. `odyssey` now goes from the first morning to the new stars.
+* **Both endings** go through the whole chapter.
+* **Pictures:** all 107 graphics checks pass.
+* **Packaged replays:** all 105 give the same result in the finished program.
+* **Flashing:** the old detector passes at 171 places, but it misses things. A new one that watches the finished picture found real flashing in older parts of the game: the water in the Singing Rill, the awning over Ivi's frames, the glass drum in Bellbough, a tent in the Thornwild, washing in the Drowned March and some smaller patches. **They're all still in this release.** 0.9999 is for mending them.
+* **Seeing the traveler:** all six parts of the visibility survey passed, with eleven new views.
+* **Old saves:** the migration check passed, with new cases for a chapter from a later version.
+* **ARMv7, under emulation:** all 105 packaged replays, 199 of 199 routes and checks, the old saves and the sound all pass. Two of the longest routes, `bothjourneys` and `bothreturned`, stopped partway the first time, with no failed check. A big job of mine was filling the same disk just then, which is the likely cause but isn't proved. Each one passed twice when run again.
+
+| Triangles in a frame | Middle | 95th percentile | The most |
+|---|---:|---:|---:|
+| The isle, on `readyornot` | 13,762 | 20,149 | 20,498 |
+| Outdoors on `gonefishing`, 0.9987 | 37,623 | 46,293 | 47,972 |
+| Outdoors on `gonefishing`, 0.999 | 37,623 | 46,293 | 47,972 |
+
+This release hasn't run on a Tekko, so there are no frame rates for it on real hardware. No child has tried it yet, so whether the jumps feel easy enough is still to be seen.
+
+The package's SHA-256 is `f3fab736c1b88f118ee5f2a64b9c6e26104e18c0d916ca68a0750b04e87e32c1`. The handheld program's is `b3ff4c433917f850af33bf881805fdce96b8c1eb58d5be11b22bb77ca3bbf7d1`.
+
 ## 0.9987 · The Muddy Show
 
 A tent by the south gate, six judges, and a ribbon for everybody.

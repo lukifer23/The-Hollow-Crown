@@ -10,7 +10,7 @@ int questIcon(int id) {
         I_SHIELD, I_BOOK,    I_BOW,  I_PEOPLE, I_LEAF, I_BLOOM, I_COMPASS, I_BOOK,  I_LAMP,
         I_SUN,    I_BLOOM,   I_PAW,  I_PEOPLE, I_LAMP, I_SPARK, I_TEA,     I_PAW,   I_CROWN,
         I_LAMP,   I_COMPASS, I_SUN,  I_SHIELD, I_LAMP, I_PAW,   I_LEAF,    I_SPARK, I_BELL,
-        I_LAMP,   I_BELL,    I_PAW,  I_TEA,    I_HAMMER, I_LAMP, I_COMPASS, I_CROWN, I_SUN};
+        I_LAMP,   I_BELL,    I_PAW,  I_TEA,    I_HAMMER, I_LAMP, I_COMPASS, I_CROWN, I_SUN, I_SPARK};
     _Static_assert(COUNT(symbols) == QUEST_COUNT, "One icon per quest");
     return symbols[id];
 }
@@ -25,7 +25,7 @@ const char *questRegion(int id) {
         "Laurel Stair", "Last Watch",      "Pear tree",      "Ox road",     "Sky vault",
         "Noon Cage",    "West Weighhouse", "South wagon",    "Blackroot",   "Sky vault",
         "Bellbough",    "Owlhold",
-        "Drowned March", "Lamp road", "Drowned choir", "Emberfall", "Hushwater", "Glass Coast", "King's Rest", "Everywhere"};
+        "Drowned March", "Lamp road", "Drowned choir", "Emberfall", "Hushwater", "Glass Coast", "King's Rest", "Everywhere", "Starless Isles"};
     _Static_assert(COUNT(names) == QUEST_COUNT, "One label per quest");
     return names[id];
 }
@@ -151,6 +151,15 @@ static void quests(Game *g) {
                              {"Tooth", p->ember & PULLED_SPLINTER}});
         if (done)
             label(55, 366, 0, TEAL, "Smith's apron   /   A stool from Ondra");
+        else
+            label(55, 366, 0, MUTED, "Nothing to fight    /    Y   Read a hint");
+    } else if (g->row == Q_STARS) {
+        milestones((Entry[]){{"Lamp", p->isles & LIT_HOMEWARD},
+                             {"Isle", p->isles & HEARD_COUNT},
+                             {"Found", starsFound(p) == HIDING},
+                             {"Stars", p->isles & LOOKED_UP}});
+        if (done)
+            label(55, 366, 0, TEAL, "Star-finder's cape   /   %d games won", gamesWon(p));
         else
             label(55, 366, 0, MUTED, "Nothing to fight    /    Y   Read a hint");
     } else if (g->row == Q_MEETING) {

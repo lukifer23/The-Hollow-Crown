@@ -80,7 +80,8 @@ enum {
     BEACH_COAT = 167,
     LAMP_CAPE = 179,
     DAWN_COAT = 180,
-    STORY_COAT = 181
+    STORY_COAT = 181,
+    STAR_CAPE = 182
 };
 typedef struct {
     int id, quest;

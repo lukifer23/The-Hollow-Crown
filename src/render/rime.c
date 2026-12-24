@@ -163,6 +163,13 @@ void quayRime(const Game *g) {
     restingDragon(g, quay, KINGS_REST, 1, g->page == TALK && g->dialog == RIME_QUAY);
 }
 
+// On her own cloud, at the south end. She's nearly eaten the lunch.
+void isleRime(const Game *g) {
+    Joint perch;
+    rootJoint(&perch, (V){8.9f, -.42f + .1f * sinf(g->poseTime * DT * .9f), -18.6f}, -PI / 2, 1);
+    restingDragon(g, perch, STARLESS, 1, g->page == TALK && g->dialog == ISLE_FLIGHT);
+}
+
 // A stroke starts at the breast, then runs out through wrist and primary
 // feathers. Upstroke draws them aft. At speed the whole arm sweeps back.
 float courierPose(Joint *j, const Game *g) {

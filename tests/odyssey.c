@@ -783,15 +783,17 @@ void odysseyWalk(void) {
     assert(g.page == PLAY);
     meetingWalk(false);
     reached(Q_MEETING);
-    assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
+    assert(samePages(finishedStories(&g.p), firstPages(Q_STARS)));
     press(SELECT);
     press(SHOT);
-    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT &&
-           !anyPages(g.index.missing));
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_STARS && samePages(g.index.missing, onePage(Q_STARS)));
     mark("allFortyFive");
     press(B);
     press(X);
-    assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+    // And one more, with frost on it.
+    assert(g.page == BOOK && g.hint == 2 && strstr(loosePage(&g.p), "no stars in"));
+    press(B);
+    assert(g.page == PLAY);
     resumeTrip();
     visitReader(YARA, NULL);
     greetReader(YARA, NULL);
@@ -814,6 +816,19 @@ void odysseyWalk(void) {
     resumeTrip();
     assert(g.p.xp == xp + 550 && g.p.gold == 44 && g.p.outfit == DAWN_COAT && (g.p.table & RANG_HOME) && !(g.p.table & READ_WINTER) && (g.p.city & TOLD_QUILL) && !(g.p.city & READ_ARMORY) && (g.p.coast & TOLD_MARRAM) && !(g.p.coast & READ_LOOK) && (g.p.deep & TOLD_NOD) && !(g.p.deep & READ_UNLIT) && g.p.area == HOME &&
            (g.p.ember & TOLD_ONDRA) && !(g.p.ember & READ_WORKINGS) && valid(&g.p));
+    go(0, -3);
+    use(LEAVE);
+    starsWalk();
+    reached(Q_STARS);
+    assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
+    press(SELECT);
+    press(SHOT);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT && !anyPages(g.index.missing));
+    mark("allFortySix");
+    press(B);
+    press(X);
+    assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
+    resumeTrip();
 }
 
 static int primedPipe(int side) {

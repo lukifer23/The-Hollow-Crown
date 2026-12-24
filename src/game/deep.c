@@ -345,6 +345,9 @@ static const char *askNod(Game *g) {
         return learn(g, TOLD_NOD, TRUE_NOTE,
                      "It slept! Here, a nightcoat, a night light, and letter forty-two. Don't post it. They come back. Carry it, and put it in somebody's hand.");
     }
+    const char *lamp = lampWords(g, NOD);
+    if (lamp)
+        return lamp;
     const char *news = homeWords(p, NOD);
     if (news)
         return news;

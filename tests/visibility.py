@@ -89,3 +89,4 @@ compare("snaffles", "snafflerSwing slingerWhirl grumbleRush grumbleAsleep sockBo
 compare("treedoors", "bakeryDoor upsideBakery echoOffice ropeDoor twillsRopes".split())
 compare("fardoors", ("toastDoor toastWorks purl bubbleHouse bubbles quietDoor midnightKitchen newtNursery oneEye moonBooks paintDoor portrait "
                      "toyMender cocoaDoor chocolateTap").split())
+compare("readyornot", "gapInTheStars rimesLamp starlessIsle teaCozy nought lastStar atchoo upHigh gotYou allFour fourNewStars".split())

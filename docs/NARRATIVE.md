@@ -359,6 +359,18 @@ Playable since 0.78. The largest person in Avarra keeps the smallest cup.
 * **The low crypt is separate.** Old armor was told to guard and never told to stop. There is nobody inside it, so beating it is a rest and not a death. **Undertow is the exception.** The River Warden told him the job was over. He decided it was a trick, because he wants to be Warden himself. The tide book and the shelf of kept things reward a visit, but no fact the story needs is hidden down there.
 * **Keep the Warden a "they".** They hum the low part. It's the most important part.
 
+## Ready or Not
+
+The first chapter of the Age of Dawn. It comes after either ending.
+
+* **What it's about.** Being good at hiding is only fun if somebody comes to look. Nobody did, for three hundred years, and they waited.
+* **The gap.** The stars there never went out. They're playing hide-and-seek. Three are found, and the one that was counting opens its eyes. The rest are on other islands and pleased about it.
+* **Rebuilding.** Ondra is making doors that open. Marram is making two thousand windows. Hushwater is knitting King's Rest a blanket. All three stop to find something for a dragon.
+* **Nought** looks after the last star and lives in a tea cozy. Nought isn't sad, isn't a ghost and isn't anybody from an older story. Use the name, or "they".
+* **The two endings stay level.** After The Shared Dawn, a thimble of the winter share lights the lamp. After The Returned Hours, it's candle ends from every house in Avarra. Both light the whole mountain.
+* **Don't connect it to the mountain's sleeper** or to who tied the bell rope. Those stay open.
+* **For 1.2:** the other islands, who else lives there, and why this part of the sky floats at all.
+
 ## Another Dawn
 
 Playable since 0.87. The same story from the first morning, for somebody who has heard the end.

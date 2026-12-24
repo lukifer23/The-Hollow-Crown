@@ -18,6 +18,6 @@ enum {
     LIGHTS = 8
 };
 enum { WOODEN_SPOON, PAPER_BOAT, GLASS_BUTTON, LITTLE_CHAIR, SOUVENIRS };
-// What came along in the trunk. Bits 1 to 15 are coats, 24 and up are cloak signs.
-enum { TRUNK_COATS = 15, TRUNK_SIGNS = 24 };
-#define TRUNK_BITS (0xfffeu | 0x38u << TRUNK_SIGNS) // Hare, wing and kettle
+// What came along in the trunk. Bits 1 to 16 are coats, 24 and up are cloak signs.
+enum { TRUNK_COATS = 16, TRUNK_SIGNS = 24 };
+#define TRUNK_BITS (0x1fffeu | 0x38u << TRUNK_SIGNS) // Hare, wing and kettle

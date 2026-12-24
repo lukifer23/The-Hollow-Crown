@@ -4,7 +4,7 @@
 // These are saved as bits, so the order is for good. New coats go on the end.
 static const int packed[TRUNK_COATS] = {FEATHER_MAIL, POST_RIDER, GLASSBINDER, STORMWEAVE,  PATCHWORK,
                                         SUN_HERON,    MOSSCLOAK,  WARDEN_SASH, FERRY_COAT,  SMITH_APRON,
-                                        NIGHTCOAT,    BEACH_COAT, LAMP_CAPE,   DAWN_COAT,   STORY_COAT};
+                                        NIGHTCOAT,    BEACH_COAT, LAMP_CAPE,   DAWN_COAT,   STORY_COAT, STAR_CAPE};
 static const struct {
     const char *name, *words;
 } souvenirs[SOUVENIRS] = {

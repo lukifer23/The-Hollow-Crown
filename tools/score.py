@@ -56,6 +56,12 @@ phrases = {
     "rest": ("Bm G Em As", ". . b f# - - / . d g . . . / . . b e - - / . . . . . ."),
     "night": ("Bm Em G F#m", "D - - C# - b / . . g e - - / . . b a - g / f# - - - . ."),
     "star": ("G Bm Em Ds", ". . . b - - / D - - F# - - / E - - b - - / a - - - . ."),
+    # Somebody counting, who isn't good at ten. It climbs, gets as far as nine,
+    # and has to go back. Only the last line ever lands.
+    "nearlyten": ("G Em C D", "g - b D - . / e - g b - . / c - e g a b / a - - . . ."),
+    "ninenine": ("G Bm C Ds", "g - b D - . / F# - D b - . / E . E . E . / D - - . . ."),
+    "biscuit": ("C G Am D", ". . g E - - / . . b D - - / . . c a - e / f# - - . . ."),
+    "ten": ("C D Em G", "E - D c - g / a - b C - D / b - g E - F# / G - - - . ."),
     # Two hammers and a hum. The smith sings, and the mountain takes the low part.
     "anvil": ("Dm C F Am","d - a d . a / c - g e - - / f . a c . a / e - - . . ."),
     "lowbit": ("Dm Gm F Am","D - - a - f / d - g bb - - / a - f c - - / e - - - . ."),
@@ -269,6 +275,7 @@ pieces = [
     ("PILLOW", 66, "harp", "reed", "bigsleep _turnover lullow bigsleep turnover _lullow _bigsleep turnover"),
     ("STARS", 104, "harp", "mallet", "longglass countingstars _longglass star countingstars _countingstars longglass countingstars"),
     ("CAVES", 98, "harp", "mallet", "plink _greenlight plink pebbles greenlight _plink _greenlight plink"),
+    ("ISLES", 88, "harp", "bell", "nearlyten biscuit _nearlyten ninenine biscuit _ninenine nearlyten ten"),
 ]
 
 def pitch(token):
@@ -285,7 +292,7 @@ def arrange(theme, tempo, strings, lead, steps):
         events.append((round(at*beat), round(duration*beat), instrument, key, round(level*255)))
 
     rush = theme in ("CHASE","BOSS","ECLIPSE")
-    quiet = theme in ("HUSH","NIGHT","WICK","WATCH","SKYWORKS","EXCHANGE","HOLD","MARCH","CHOIR","CRYPT","BRIAR","THORNWILD","COURT","WORKINGS","DEEP","DIM","COAST","LOOKING","CITY","VOICE","ARMORY","ROUND","KING","WINTER","DAWN","PASS","SALT","TIPTOE","TREASURE","PILLOW","STARS","CAVES")
+    quiet = theme in ("HUSH","NIGHT","WICK","WATCH","SKYWORKS","EXCHANGE","HOLD","MARCH","CHOIR","CRYPT","BRIAR","THORNWILD","COURT","WORKINGS","DEEP","DIM","COAST","LOOKING","CITY","VOICE","ARMORY","ROUND","KING","WINTER","DAWN","PASS","SALT","TIPTOE","TREASURE","PILLOW","STARS","CAVES","ISLES")
     dance = theme in ("INN","HEARTH","ORCHARD","POST","PARADE","BRANCHES","FAIR","SNOWDAY","GULLY","COTTAGE","NEIGHBOR","VISITS","SCHOOL")
     ticking = theme == "CLOCK"
     for line, code in enumerate(bars):

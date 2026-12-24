@@ -6,6 +6,8 @@ typedef struct {
     const char *paper, *action;
 } Notice;
 static const Notice notices[] = {
+    [Q_STARS] = {"There's a bit of the night with NO STARS IN IT. Rime keeps staring at it. She's packed a lunch. Could somebody come up?   - Yara",
+                 "On the White Spine, ask Yara about the gap in the stars."},
     [Q_WATERBELL] = {"Something under the water keeps ringing. It's very big and nobody is "
                      "pulling the rope. Would a warden take a look?   - Brock",
                      "In Owlhold, lift the bar on the east doors."},
@@ -107,6 +109,10 @@ int leadFirst(const Save *p, int id) {
         return leadFirst(p, Q_DEEP);
     if (id == Q_CITY && !(p->coast & TOLD_MARRAM))
         return leadFirst(p, Q_COAST);
+    if (id == Q_STARS && !journeyDone(p))
+        return leadFirst(p, Q_MEETING);
+    if (id == Q_STARS && !(p->snow & WOKE_RIME))
+        return Q_RIME;
     if (id == Q_MEETING && !(p->city & TOLD_QUILL))
         return leadFirst(p, Q_CITY);
     if (id == Q_EMBER && !(p->choir & HEARD_BREATHER))

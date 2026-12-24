@@ -612,6 +612,16 @@ The next free tags are in the section below.
 
 **Directions.** `roadTo` knows Owlhold's two doors. In `localTask`, a later chapter with no road from an old room lets the room answer.
 
+## The Starless Isles
+
+`isleplan.c` has nine round islands and nine round things on them. `isleSolid` says no to anywhere that isn't on an island, but only for somebody on the ground. In the air `isleStep` moves the traveler with nothing underneath, and a quarter of the usual weight (`ISLE_FALL`, `ISLE_JUMP`). On landing, `islesTick` checks the ground. A near miss slides to the edge, and a real one is carried back by a cloud to the last place they stood. A save made in mid air keeps that place too.
+
+One word is saved, `isles`: the lamp's three pieces, who's been met, who's been found, how far the giggling one has run, and how many games have been won. `validIsles` checks that they happened in order, and that the ending and Rime came first. Which spots have a star in them during a game isn't saved.
+
+The area has its own sky, `starlessSky` in `gpu.c`, drawn as plain bands behind everything. The gap in the vale's night sky is a hole in the same loop that draws the ordinary stars. `fourStars` fills it once `LOOKED_UP` is set.
+
+`tests/isles.c` walks and jumps off every island in sixteen directions. `tests/reach.c` finds every place to press A, and `tests/discover.c` asks the journal for the next step at each stage from every area.
+
 ## The Muddy Show
 
 `show.c` owns the judges, what each entry is like (`entryLikes`), the ribbons and the rivals. `showPlan` in the same file says where the tent stands, and `render/show.c` draws it from there. The seats and tables that stop the traveler are in `world.c`.

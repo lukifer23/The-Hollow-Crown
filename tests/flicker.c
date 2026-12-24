@@ -321,7 +321,7 @@ int main(int argc, char **argv) {
             scan("The weather station", true, one ? 20 : 0);
             places_++;
         }
-        g.p = (Save){.hp = 100, .area = TREASURE_HALL, .x = 0, .z = 4.6f, .heardTunes = {~0u, 0xffffff}, .boxTune = 3, .weapon = SWORD, .flags = ARMED | DEED};
+        g.p = (Save){.hp = 100, .area = TREASURE_HALL, .x = 0, .z = 4.6f, .heardTunes = {~0u, (1u << (THEMES - 32)) - 1}, .boxTune = 3, .weapon = SWORD, .flags = ARMED | DEED};
         nv = 0;
         country = TREASURE_HALL;
         eye = (V){0, 2, 4};
@@ -417,6 +417,41 @@ int main(int argc, char **argv) {
         scan("The mantelpiece", false, one ? 20 : 0);
         country = FIELD;
         places_++;
+    }
+    if (MINE(308)) { // The isle, with one star, with four, and with nobody at home. And the lamp, as it fills up
+        const unsigned met = HEARD_COUNT * 2 - 1;
+        const unsigned when[] = {ON_ISLE * 2 - 1, met, met | FOUND_SNEEZER | RAN_OFF, met | FOUND_SNEEZER | FOUND_HIGH | 2 * RAN_OFF, STARS_UP - 1, STARS_UP * 2 - 1, LOOKED_UP * 2 - 1};
+        allowed = .012f;
+        for (int k = 0; k < COUNT(when) + 2; k++) {
+            g = (Game){.page = PLAY, .poseTime = 77 + 40 * k};
+            g.p = (Save){.hp = 100, .weapon = SWORD, .area = STARLESS, .x = 0, .z = 0, .flags = ARMED | DEED, .snow = MET_YARA | WOKE_RIME, .isles = when[k < COUNT(when) ? k : 5]};
+            if (k == COUNT(when))
+                g.isle.rising = RISING_TICKS - 70;
+            if (k > COUNT(when))
+                g.isle.spotted = 20, g.isle.lastSpot = 2;
+            country = STARLESS;
+            wide = places[STARLESS].width + 3, deep = places[STARLESS].depth + 3;
+            eye = (V){0, 2, -6};
+            nv = 0;
+            room(STARLESS);
+            islesScene(&g);
+            scan("The first isle", false, one ? 20 : 0);
+            places_++;
+        }
+        wide = deep = 1e9f;
+        const unsigned lamps[] = {ASKED_YARA, ASKED_YARA | GOT_RING, ASKED_YARA | GOT_RING | GOT_GLASS, ASKED_YARA | LAMP_BITS, ASKED_YARA | LAMP_BITS | LIT_HOMEWARD};
+        for (int k = 0; k < COUNT(lamps); k++) {
+            g = (Game){.page = PLAY, .poseTime = 77 + 40 * k};
+            g.p = (Save){.hp = 100, .weapon = SWORD, .area = SPINE, .x = sites[HOMEWARD_LAMP].x, .z = sites[HOMEWARD_LAMP].z - 2, .flags = ARMED | DEED, .snow = MET_YARA | WOKE_RIME, .isles = lamps[k]};
+            country = SPINE;
+            eye = (V){g.p.x, surface(SPINE, g.p.x, g.p.z) + 2, g.p.z - 2};
+            nv = 0;
+            homewardLamp(&g);
+            assert(nv);
+            scan("Rime's lamp", true, one ? 20 : 0);
+            places_++;
+        }
+        country = FIELD;
     }
     fflush(stdout);
     assert(!failed);

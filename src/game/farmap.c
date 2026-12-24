@@ -57,7 +57,9 @@ const FarStop farStops[FAR_STOPS] = {
     [MAP_WINTER] = {BAD_WINTER, 580, 180, MAP_PALACE, true, "The winter he was so frightened of. It's safe by the door.",
                     "There's a red sign in the Long Hall. You never have to go in."},
     [MAP_GULLY] = {GULLY, 88, 84, MAP_SPINE, true, "The Snaffles live here, and so does everybody's other sock. It's safe by the lamp.",
-                   "There's a red sign high up on the White Spine. You never have to go in."}};
+                   "There's a red sign high up on the White Spine. You never have to go in."},
+    [MAP_ISLES] = {STARLESS, 46, 100, MAP_SPINE, false, "Nought lives in a tea cozy up here. If you miss a jump, a cloud puts you back.",
+                   "There's a gap in the stars. Rime will fly you, once she has a lamp to get home by."}};
 
 static int landmarksSeen(const Save *p, int area) {
 #define SEEN(place, image, size, flags)                                                            \
@@ -126,6 +128,8 @@ static bool steppedIn(const Save *p, int i) {
         return p->table & ENTERED_WINTER;
     case MAP_GULLY:
         return p->gully & ENTERED_GULLY;
+    case MAP_ISLES:
+        return p->isles & ON_ISLE;
     default:
         return false;
     }
@@ -196,6 +200,8 @@ static bool wayOpen(const Save *p, int i) {
         return p->table & ENTERED_ROUND;
     case MAP_GULLY:
         return beenTo(p, MAP_SPINE);
+    case MAP_ISLES:
+        return p->isles & ASKED_YARA;
     default:
         return false;
     }
