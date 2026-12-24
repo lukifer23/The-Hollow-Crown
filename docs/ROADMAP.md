@@ -13,17 +13,17 @@ The Long Road joined Brindlewick, the wedding tree, Bellcut and Saltwake. The cl
 
 ## The refinement pass
 
-**This comes first.** In December 2026, with the campaign finished, the owner asked for the entire existing game to be made exceptionally good before it grows again. The owner decides when the game is 1.0. See [the road to 1.0](#the-road-to-10).
+In December 2026, with the campaign finished, the owner asked for the entire existing game to be made exceptionally good before it grows again. 1.0 came out on 24 December 2026, at the end of [the road to 1.0](#the-road-to-10). What's still open here goes on into 1.1.
 
 Choose work by rough share: engine, speed and stability 25%, story, quests, pacing and exploration 20%, art, animation and atmosphere 20%, combat, magic and progression 15%, money, trades and property 10%, menus, sound, access and first steps 10%. Do not spend the whole pass on the first of those. The [audit](AUDIT.md) lists each finding with its state.
 
 * [x] **A · Baseline.** The released 0.87 game, its measurements and its save fixtures.
-* [ ] **B · Engine and speed.** The [frame rate](VALIDATION.md#088--the-clear-road) rose across the outdoor game in 0.88. Still to do: long sessions, memory growth and a route through every busy place.
+* [ ] **B · Engine and speed.** The [frame rate](VALIDATION.md#088--the-clear-road) rose across the outdoor game in 0.88. [An hour's play](VALIDATION.md#a-long-session) held steady on a desktop in 0.9999. Still to do: the same on a handheld, and a route through every busy place.
 * [ ] **C · Whole journeys.** [0.95](VALIDATION.md#095--finding-your-way) linked every map together. [0.94](VALIDATION.md#094--a-proper-map) put every optional adventure on the board, added a map of the whole world and gave the later places their share of the work. [0.89](VALIDATION.md#089--honest-work) made every work slip finishable, let eight friends hear the ending and put six puzzle hints in plainer words. Still to do: play as a new, peaceful, fighting, exploring, collecting, trading, returning and unpredictable traveler. Fix leads, gaps and dead ends. Measure real playing time and say plainly what is an estimate.
-* [ ] **D · World and pictures. Nearly done.** The owner has asked for this especially. The bones are good and now they need meat. Bosses, creatures, towns, buildings, trees, interiors and open country, with matched pictures before and after and the frame rate held on the handheld. The newest places go first: King's Rest, then the bosses, then Emberfall, Hushwater, the Glass Coast, the March, Owlhold and the inn. Older country follows, plainest first. The work on money and trade under E keeps its own releases. The Briar King has his new shape in 0.90. [King's Rest, its palace and ten bosses](VALIDATION.md#091--best-clothes) followed in 0.91, and [the later towns, woods and interiors](VALIDATION.md#092--somebody-lives-here) in 0.92. [Valley trees, Saltwake and eight small creatures](VALIDATION.md#093--leaves-and-little-things) are done in 0.93. Still to do: the coast road at night, weather, and a last look at every place side by side.
-* [ ] **E · Systems. Next.** [Sixteen pretty things](TRAVELERS_GUIDE.md#pretty-things) to save up for arrived in 0.94. The inn earns by itself since 0.89. [Big opponents](TRAVELERS_GUIDE.md#big-ones-take-a-while) last longer and find their feet since 0.90. Still to do: fights at human reaction speed, gear that stacks, uses for Frost and Glow outside their own regions, earnings per minute, the inn, companions and the cottage.
+* [ ] **D · World and pictures. Nearly done.** The owner has asked for this especially. The bones are good and now they need meat. Bosses, creatures, towns, buildings, trees, interiors and open country, with matched pictures before and after and the frame rate held on the handheld. The newest places go first: King's Rest, then the bosses, then Emberfall, Hushwater, the Glass Coast, the March, Owlhold and the inn. Older country follows, plainest first. The work on money and trade under E keeps its own releases. The Briar King has his new shape in 0.90. [King's Rest, its palace and ten bosses](VALIDATION.md#091--best-clothes) followed in 0.91, and [the later towns, woods and interiors](VALIDATION.md#092--somebody-lives-here) in 0.92. [Valley trees, Saltwake and eight small creatures](VALIDATION.md#093--leaves-and-little-things) are done in 0.93. Weather came in 0.996, and [the flickering went](VALIDATION.md#09999--nothing-flickers) in 0.9999. Still to do: the coast road at night, and a last look at every place side by side.
+* [ ] **E · Systems.** [Sixteen pretty things](TRAVELERS_GUIDE.md#pretty-things) to save up for arrived in 0.94. The inn earns by itself since 0.89. [Big opponents](TRAVELERS_GUIDE.md#big-ones-take-a-while) last longer and find their feet since 0.90. Frost, Glow and the bell maul found uses everywhere in 0.995, the cottage grew in 0.97 and 0.997, and [all eight businesses](TRAVELERS_GUIDE.md#money) were made fairer in 0.998. Still to do: fights at human reaction speed, and gear that stacks.
 * [ ] **F · Menus, sound and access.** Every page at 640×480, every prompt on the real buttons, every sound cue with something to see.
-* [ ] **G · The whole game again.** Migrations, endurance, the handheld and a short guide for playing with children.
+* [ ] **G · The whole game again.** Old saves, a long session and [a short guide](START_HERE.md) are done in 0.9999. Still to do: the handheld.
 * [ ] **H · What next.** What was fixed, what remains and which expansion would help the game most.
 
 ### The road to 1.0
@@ -44,16 +44,22 @@ The owner approved this order on 23 December 2026. Each release is finished, tes
 * [x] **0.9987 · The Muddy Show.** [A contest by the south gate](TRAVELERS_GUIDE.md#the-muddy-show) for growers, anglers and cooks, and two new plants. Not yet tried on a real Tekko.
 * [x] **0.999 · Ready or Not.** [The first chapter of the Age of Dawn](TRAVELERS_GUIDE.md#ready-or-not). A lamp for Rime, the first of the Starless Isles, and four new stars over Brindlewick. It follows on from either ending and changes neither. Not yet tried on a real Tekko. The other islands wait for 1.2.
 * [x] **0.9999 · Nothing flickers.** The candidate. [Every journey played and looked at](VALIDATION.md#09999--nothing-flickers), the flashing mended, a new test that presses everything, and [one page](START_HERE.md) for the owner's children. Not yet tried on a real Tekko. They play it when a handheld is back, and what they trip over is fixed in the next small release.
-* [ ] **1.0.** The owner gave the go-ahead on 23 December 2026 to publish it on the way to 1.1, without a handheld. The notes will say so.
+* [x] **1.0 · The Hollow Crown.** [The candidate, unchanged](VALIDATION.md#10--the-hollow-crown). The owner gave the go-ahead on 23 December 2026 to publish it without a handheld.
 
-Then **1.1** is fixes, reliability and continuity only, and **1.2** is something big, planned with the owner.
+### After 1.0
+
+* [ ] **On a real Tekko.** Nothing since 0.994 has run on one. When a handheld is back: copy its saves, install, play every place that's new, and measure the frame rate in the big room, the back yard, the show tent and the Starless Isles.
+* [ ] **Played by children.** Watch where they get stuck, what they skip and what makes them laugh. Nothing in this list matters more.
+* [ ] **1.01, 1.02 and on.** Small fixes, as they turn up.
+* [ ] **1.1.** Fixes, reliability and continuity only.
+* [ ] **1.2.** Something big, planned with the owner. The other Starless Isles are waiting there.
 
 ### Asked for next
 
 The owner asked for these on 23 December 2026. The order is a proposal. What's ticked is built.
 
 * [x] **Finding your way.** [0.95](VALIDATION.md#095--finding-your-way) gave every local map its names, joined them to the world map and put a star on the story. How it feels to a child is still to be seen.
-* [ ] **Open doors. Brindlewick is done.** Homes and shops that couldn't be entered get an inside and a reason to visit: people to meet, things to buy, a business to put money into, a funny story or a small puzzle. [0.96](TRAVELERS_GUIDE.md#open-doors) opened six houses. Saltwake, Bellbough, Hushwater, Emberfall and King's Rest are still to do, one town at a time.
+* [x] **Open doors.** Homes and shops that couldn't be entered get an inside and a reason to visit: people to meet, things to buy, a business to put money into, a funny story or a small puzzle. [0.96](TRAVELERS_GUIDE.md#open-doors) opened six houses. [Seven more](TRAVELERS_GUIDE.md#do-come-in) followed in Saltwake and Bellbough, and [nine](TRAVELERS_GUIDE.md#nobody-ever-knocks) in Emberfall, Hushwater and King's Rest.
 * [x] **A bigger cottage.** Paid improvements that change how it looks. [0.97](TRAVELERS_GUIDE.md#room-to-grow) has a porch, a loft, a sunroom, paint, lamps, flowers and a weathervane.
 * [x] **Somebody to share it with.** [0.98](TRAVELERS_GUIDE.md#room-for-two) has three newcomers, nine funny favors and a party on the green. The player picks "get married" or "best friends", and it works the same either way. Everybody in it is a grown-up. The owner has approved the best friend choice.
 * [x] **Garden, hunting and prospecting.** Each one is a skill with things to learn, find and make. [0.99](TRAVELERS_GUIDE.md#muddy-knees) has a club for them. The hunting is following footprints, and nobody gets hurt.

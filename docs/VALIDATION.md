@@ -3030,6 +3030,23 @@ This release hasn't run on a Tekko yet, so there are no frame rates for the new 
 
 The package is 27,694,449 bytes, SHA-256 `6bcb3ccd693c03e121d7249dff28a9958fdaf2b19d88a4ec2945a9ce0067146b`. The ARM executable is `bffcbb852cdb7fc1543dbf2091016a3c47b263710c1a80d997dec1328e649fac`.
 
+## 1.0 · The Hollow Crown
+
+![Nine places: a village lane, a bridge by a mill, a walk with a very large dog, a flight on a dragon, a wolf having its ears scratched, a town of quilted houses underground, a beach with seals, a snowy town, and a dragon on a cloud above floating islands](shots/one/avarra.jpg)
+
+1.0 is the candidate with nothing changed. All of [0.9999's results](#09999--nothing-flickers) are results for this program, because it is the same program.
+
+* **It can be built again.** A fresh copy of the public source made the same handheld program, byte for byte. So did the 105 recorded journeys that go in the package with it.
+* **The package is new on the outside only.** It used to have the time and the name of the computer's owner written on it. Now it has neither, and the fresh copy makes exactly the same package too. The 110 files inside match 0.9999's.
+
+### What nobody has checked
+
+* **A real handheld.** The last version to run on a Tekko was 0.994. Everything since has run on a desktop computer and on an emulated ARM processor. How fast it draws, how it sounds and how it feels in two hands aren't known.
+* **Children.** No child has played anything after 0.994 as far as these notes know.
+* **The slow parts.** The big room, the back yard, the show tent and the Starless Isles are the most likely places to run below 40 frames a second.
+
+The package's SHA-256 is `9fc50af925adf7e8975863cd21d51f255db4d83b5ec468fe794688af682f4a9a`. The handheld program's is `2d28c6ae9820dcdbde370cd258f00d51730b2eadc60a7ad63acc678fc3503191`, the same as before.
+
 ## 0.9999 · Nothing Flickers
 
 The candidate for 1.0. There's nothing new to play.

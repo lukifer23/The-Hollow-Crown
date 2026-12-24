@@ -4,21 +4,31 @@
 
 **[What's new](#whats-new)**
 
-* **Start here.** [One page for new players](docs/START_HERE.md) · [Play and controls](#play-the-development-preview) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md)
+* **Start here.** [One page for new players](docs/START_HERE.md) · [Play and controls](#play) · [First morning](#your-first-morning) · [Combat and magic](#a-sword-a-bow-and-a-spark) · [Traveler’s guide](docs/TRAVELERS_GUIDE.md)
 * **The story, in order.** [Side adventures](#leave-the-main-road) · [Waypoints](#the-way-home) · [The mountain pass](#the-laurel-stair) · [The dragon in the pass](#the-shadow-shepherd) · [Inside the Citadel](#the-right-to-refuse) · [The Vault and Vesper](#the-vault-beneath-the-watch) · [Bellbough](#the-second-knock) · [Owlhold](#leave-a-light-on) · [The Drowned March](#the-bell-in-the-water) · [The Drowned Choir](#the-keeper-under-the-water) · [Emberfall](#a-splinter-in-the-mountain) · [Hushwater](#somebody-singing-low) · [The Glass Coast](#whose-chair-is-it) · [King's Rest](#letter-forty-two) · [The last meeting](#the-last-meeting) · [Another dawn](#another-dawn)
 * **Things to do.** [Ready or Not](docs/TRAVELERS_GUIDE.md#ready-or-not) · [Waybells](docs/TRAVELERS_GUIDE.md#waybells) · [Muddy knees](docs/TRAVELERS_GUIDE.md#muddy-knees) · [Room for two](docs/TRAVELERS_GUIDE.md#room-for-two) · [Room to grow](docs/TRAVELERS_GUIDE.md#room-to-grow) · [Open doors](docs/TRAVELERS_GUIDE.md#open-doors) · [Finders keepers](docs/TRAVELERS_GUIDE.md#finders-keepers) · [Whatever the weather](docs/TRAVELERS_GUIDE.md#whatever-the-weather) · [Four new friends](docs/TRAVELERS_GUIDE.md#four-new-friends) · [Wild neighbors](docs/TRAVELERS_GUIDE.md#wild-neighbors) · [Snaffle Gully](docs/TRAVELERS_GUIDE.md#snaffle-gully) · [Do come in](docs/TRAVELERS_GUIDE.md#do-come-in) · [Nobody ever knocks](docs/TRAVELERS_GUIDE.md#nobody-ever-knocks) · [Find a lead](#scraps-by-the-bell) · [Work slips](#work-at-the-bell) · [Bestiary](#the-grand-bestiary) · [Six Feet Trading](#six-feet-trading) · [The Amber Caravan](#the-amber-caravan) · [An inn to own](#an-inn-of-your-own) · [Frost and Briar Edge](#a-fair-fight) · [Hunts](#the-nightwardens) · [Brake cart](#wake-me-at-the-barley) · [Road signs](#at-the-fork)
-* **How it is made.** [Engineering](#engineering) · [What comes next](docs/ROADMAP.md#the-refinement-pass)
+* **How it is made.** [Engineering](#engineering) · [What comes next](docs/ROADMAP.md#after-10)
 
 For three hundred years nobody in Avarra saw the sun. At dawn the bell of Brindlewick rang. Its clapper lies buried in the churchyard.
+
+![Nine places: a village lane, a bridge by a mill, a walk with a very large dog, a flight on a dragon, a wolf having its ears scratched, a town of quilted houses underground, a beach with seals, a snowy town, and a dragon on a cloud above floating islands](docs/shots/one/avarra.jpg)
+
+**This is 1.0.** The whole story is here, from the first morning to the last meeting and a little way past it.
+
+* **46 stories** to follow, or ignore. Most have a way through without fighting, and anything dangerous has a red sign on it.
+* **29 waybells** to travel by, 20 fish to find, ten dinners to discover, eight businesses to own part of and a palace under the rug to fill.
+* **Four animals who are always pleased to see you,** a horse who comes when he's called, and dragons.
+* **It never needs the internet.** There's nothing to buy with real money, and nobody else can talk to whoever's playing.
 
 ![The Meridian from inside Brindlewick](docs/shots/skyline.png)
 
 ## What's new
 
-The campaign is finished from the first morning to the last meeting. Now the whole game is being made better, one release at a time, on [the road to 1.0](docs/ROADMAP.md#the-road-to-10).
+1.0 is the finished game, after [a long road](docs/ROADMAP.md#the-road-to-10). Small fixes come next, and then [something big](docs/ROADMAP.md#after-10).
 
 | Version | What changed |
 |---|---|
+| **1.0 · The Hollow Crown** | The candidate passed, so this is it: the same game as 0.9999, down to the last byte. It hasn't been on a real Tekko yet. [What that means](docs/VALIDATION.md#10--the-hollow-crown) |
 | **0.9999 · Nothing Flickers** | No new places this time. Lots of small patches all over the game used to flicker as you walked past: water, a tent, an awning, the washing. They've been found and mended. The game's also been played by hundreds of pretend small children who press everything, and it's still in one piece. There's a [one-page guide](docs/START_HERE.md) for whoever's holding the handheld. [What was checked](docs/VALIDATION.md#09999--nothing-flickers) |
 | **0.999 · Ready or Not** | The Age of Dawn begins. There's a bit of the night with no stars in it, and Rime the dragon wants to know why. Three old friends help you make her a lamp. Then she flies you up to a place where you hardly weigh anything, somebody lives in a tea cozy, and one small star has been counting to ten for three hundred years. Look up when you get home. [How to get there](docs/TRAVELERS_GUIDE.md#ready-or-not) |
 | **0.9987 · The Muddy Show** | A striped tent by the south gate, with a different judge every morning. One only likes loud things and one's a goose. Bring something you grew, caught or cooked, and nobody goes home without a ribbon. Win seeds for a melon that floats and a sprout that's in a bad mood. [Who likes what](docs/TRAVELERS_GUIDE.md#the-muddy-show) |
@@ -26,13 +36,13 @@ The campaign is finished from the first morning to the last meeting. Now the who
 | **0.998 · Something in the Pot** | There's a copper pot in every kitchen. Put things in it and stir: there are ten dishes to find, and everything else goes BLORP. Each dish is good for something until sunrise, and somebody in the village is always hungry. There's also a [Money page](docs/TRAVELERS_GUIDE.md#money) that says, for all eight businesses, what to pay, what comes back and how soon. [What's cooking](docs/TRAVELERS_GUIDE.md#something-in-the-pot) |
 | **0.9975 · Best Behavior** | Stellum, Claude, Sasha and Andarna have been made all over again, with real fur, feathers and faces. They stretch, wash, nap, sneeze, blush, bow, gallop and roll over, and when it says that Sasha gives you a paw, she gives you a paw. She runs to meet you at the gate now, too. [What they get up to](docs/TRAVELERS_GUIDE.md#what-they-get-up-to) |
 | **0.997 · Four New Friends** | There's a new door in your cottage, with paw prints going to it. Stellum the macaw talks all day long, Claude the cat has a perfectly flat face, and Sasha is a dog the size of a sofa with a yard of her own. Stroke them, feed them, and they'll come on adventures. Far away on a warm rock, a very small dragon called Andarna knows three things. [How to meet them](docs/TRAVELERS_GUIDE.md#four-new-friends) |
-| **0.996 · Whatever the Weather** | Snow on the roofs, fog in the lanes, wind in the windsock and thunder a very long way off. Izzy is always wrong about the weather and a hen is always right. Build a snowman, fill a book with seven skies and win an umbrella. There are fifteen new tunes, and a musical box that plays the ones you've heard. [What to look for](docs/TRAVELERS_GUIDE.md#whatever-the-weather) |
 
 <details>
 <summary>Earlier releases</summary>
 
 | Version | What changed |
 |---|---|
+| **0.996 · Whatever the Weather** | Snow on the roofs, fog in the lanes, wind in the windsock and thunder a very long way off. Izzy is always wrong about the weather and a hen is always right. Build a snowman, fill a book with seven skies and win an umbrella. There are fifteen new tunes, and a musical box that plays the ones you've heard. [What to look for](docs/TRAVELERS_GUIDE.md#whatever-the-weather) |
 | **0.995 · Finders Keepers** | There's a palace under your rug. A mole called Velvet has twelve empty stands and four empty arches, and it's up to you to fill them. Find a sword that gets there first, a bow whose arrows hop, a staff whose light comes home and a very loud frying pan. Then there are eight lost bells, eight odd socks and eight stones with faces. [How to start](docs/TRAVELERS_GUIDE.md#finders-keepers) |
 | **0.994 · Wild Things** | Eight new neighbors to watch, from a badger who sweeps the step to a seal who waves, and thirty more of the animals you know. Up on the White Spine there's a signed gully full of raccoons who pinch washing. Fight them, or bring a hot supper. [Where they live](docs/TRAVELERS_GUIDE.md#wild-neighbors) |
 | **0.993 · Nobody Ever Knocks** | Nine more front doors, three each in Emberfall, Hushwater and King's Rest. Catch the toast when it's gold, pop seven bubbles, tiptoe past Old Moss, put five moons in order and have your portrait painted. Three of them are shops you can own part of. [How to find them](docs/TRAVELERS_GUIDE.md#nobody-ever-knocks) |
@@ -113,9 +123,9 @@ The campaign is finished from the first morning to the last meeting. Now the who
 
 </details>
 
-[What comes next](docs/ROADMAP.md#the-refinement-pass) · [Everything found and fixed](docs/AUDIT.md)
+[What comes next](docs/ROADMAP.md#after-10) · [Everything found and fixed](docs/AUDIT.md)
 
-## Play the development preview
+## Play
 
 **On the three configured Tekkos (0.994, 0.97 and 0.94)** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu and rollback](docs/TEKKO.md#home-menu) · [First unit](docs/VALIDATION.md#physical-0994) · [Second](docs/VALIDATION.md#physical-097) · [Third](docs/VALIDATION.md#physical-094)
 
@@ -1070,6 +1080,8 @@ On the [original Tekko at 480×360](docs/VALIDATION.md#physical-061) the 0.61 vi
 ./build.sh check-routes       # Render all controller traces and verify saves
 ./build.sh check-visibility   # Compare against full scenery
 make check-map                # Probe 98,304 routes with riding clearance
+make check-flashes            # Look for anything that flickers, over every journey
+make check-mash               # Press everything, from the middle of every journey
 ROUTE=kettle ./build.sh capture  # Full walk with sound and pauses to read
 ROUTE=flags WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 ./build.sh package            # ARM SDK required

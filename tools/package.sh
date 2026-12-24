@@ -27,5 +27,7 @@ done
     sha256sum "${files[@]}" >SHA256SUMS
     sha256sum -c SHA256SUMS
 )
-tar -C build -czf build/First-Light.tar.gz hollow-crown-preview/SHA256SUMS "${files[@]/#/hollow-crown-preview/}"
+# The same files always make the same package. No clock and no names on it.
+tar -C build --format=ustar --owner=0 --group=0 --numeric-owner --mtime=@0 -cf - \
+    hollow-crown-preview/SHA256SUMS "${files[@]/#/hollow-crown-preview/}" | gzip -n >build/First-Light.tar.gz
 sha256sum build/First-Light.tar.gz
