@@ -1251,6 +1251,9 @@ void underMap(Game *g) {
     for (int i = 0; i < LIGHTS; i++)
         if (sites[DAWN_LIGHT + i].area == p->area && againOpen(p, DAWN_LIGHT + i))
             source(DAWN_LIGHT + i, I_SUN, GOLD);
+    for (int i = 0; i < CHAIRS; i++)
+        if (sites[VISITOR_CHAIR + i].area == p->area && chairOut(p, i))
+            source(VISITOR_CHAIR + i, I_HOME, chairTried(p, i) ? TEAL : GOLD);
     if (!g->far.look) {
         rect(x - 6, y - 6, 13, 13, INK, 255);
         rect(x - 4, y - 4, 9, 9, 0xffffff, 255);

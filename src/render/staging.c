@@ -16,6 +16,36 @@ static bool clearPortrait(const Game *g, Site actor, float x, float z) {
 
 // Place the camera on open ground on the speaker's side of the conversation.
 // A short arc of alternate views handles conversations against a wall.
+// Some people stand back from where you talk to them, behind a counter or up a step
+float behindCounter(int site, float z) {
+    switch (site) {
+    case HETTIE:
+        return 7.8f;
+    case BRAM:
+        return 5.4f;
+    case FIG:
+        return 7.7f;
+    case MARRAM:
+        return -9.6f;
+    case BOOM:
+        return -5.2f;
+    case POSY:
+        return -12.2f;
+    case BETTANY:
+        return -5.2f;
+    case DILLY:
+        return 2.9f;
+    case TOR_SITE:
+        return 3.9f;
+    case TIBB:
+    case MABEL:
+        return 1.9f;
+    case COBB:
+        return 1.7f;
+    default:
+        return z;
+    }
+}
 bool portraitCamera(const Game *g) {
     if (partyCamera(g))
         return true;
@@ -119,6 +149,20 @@ bool portraitCamera(const Game *g) {
         pitch = .3f;
         return true;
     }
+    if (chairSat(g) >= 0) { // In front of whoever's sitting down, and a bit to one side
+        Point c = chairPlace(chairSat(g));
+        float face = chairFace(chairSat(g));
+        for (int k = 0; k < 6; k++) {
+            float a = face + (k & 1 ? -1 : 1) * (.72f + .25f * (k / 2)), x = c.x + 3.7f * sinf(a), z = c.z + 3.7f * cosf(a);
+            // Nobody's back in the way, if that can be helped
+            if (cameraBlocked(g->p.area, x, z, 1.5f) || (k < 5 && (occupied(g, g->p.area, x, z, .7f) || occupied(g, g->p.area, (x + c.x) / 2, (z + c.z) / 2, .5f))))
+                continue;
+            eye = (V){x, surface(g->p.area, c.x, c.z) + 1.7f, z};
+            yaw = a + PI;
+            pitch = .4f;
+            return true;
+        }
+    }
     if (g->page == TALK && g->dialog == GOLD_CHAIR) { // Past all the gold, at what's on the seat
         eye = (V){1.1f, 2.5f, 12.9f};
         yaw = -.41f;
@@ -153,7 +197,7 @@ bool portraitCamera(const Game *g) {
     if (g->page == TALK && ((g->dialog >= JUNIPER && g->dialog <= PERRIN) || g->dialog == BURDOCK || g->dialog == PIN_GOOSE || g->dialog == GARDEN_MATE || g->dialog == INDOOR_MATE || g->dialog == HETTIE || g->dialog == BRAM || g->dialog == FIG || g->dialog == ONDRA || g->dialog == SHALE || g->dialog == NUB || g->dialog == NOD || g->dialog == TUCK || g->dialog == EIDER || g->dialog == MARRAM || (g->dialog >= SQUARE_GUEST && g->dialog < SQUARE_GUEST + FIRES) || g->dialog == BOOM || g->dialog == POSY || g->dialog == BETTANY || g->dialog == DILLY || g->dialog == TOR_SITE || g->dialog == TIBB || g->dialog == MABEL || g->dialog == COBB ||
                             (g->dialog >= FIRST_GUEST && g->dialog < FIRST_GUEST + INN_GUESTS))) {
         const Site live = liveSite(g, g->dialog), *s = &live;
-        V at = {s->x, surface(s->area, s->x, s->z), g->dialog == HETTIE ? 7.8f : g->dialog == BRAM ? 5.4f : g->dialog == FIG ? 7.7f : g->dialog == MARRAM ? -9.6f : g->dialog == BOOM ? -5.2f : g->dialog == POSY ? -12.2f : g->dialog == BETTANY ? -5.2f : g->dialog == DILLY ? 2.9f : g->dialog == TOR_SITE ? 3.9f : g->dialog == TIBB || g->dialog == MABEL ? 1.9f : g->dialog == COBB ? 1.7f : s->z};
+        V at = {s->x, surface(s->area, s->x, s->z), behindCounter(g->dialog, s->z)};
         float to = atan2f(at.x - g->p.x, at.z - g->p.z);
         for (int k = 1; k >= -1; k -= 2) {
             float a = to + .5f * k, x = at.x - 2.3f * sinf(a), z = at.z - 2.3f * cosf(a);

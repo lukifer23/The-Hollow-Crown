@@ -1,5 +1,6 @@
 #pragma once
 #include "furniture.h"
+#include "news.h"
 
 // The ordered core is shared with the first preview. Never reuse an ID.
 // Later changes use tagged, bounded 32-bit values. Missing tags default to zero.
@@ -234,6 +235,7 @@ typedef struct {
     int toastTill, quietTill, cocoaTill;
     uint16_t wildLife[WILD_PAGES]; // Eight neighbors, and the frames they go in. See wilds.h.
     unsigned frames;
+    unsigned news[NEWS_WORDS]; // Who has told you theirs, and which chairs you've sat in. See news.h.
     unsigned gully; // Snaffle Gully, and what went home. See gully.h.
     unsigned skies, heardTunes[2]; // The weather book, and every tune so far. See skies.h.
     unsigned pets;                 // Who you've met and how well you get on. See pets.h.

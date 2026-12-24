@@ -7,6 +7,9 @@ import ast
 from pathlib import Path
 import sys
 
+from fresh import fresh
+
+fresh("build/crown")
 path = Path(__file__).with_name(sys.argv[1])
 part, parts = int(sys.argv[2]), int(sys.argv[3])
 body = ast.parse(path.read_text(), str(path)).body

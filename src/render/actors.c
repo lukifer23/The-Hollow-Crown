@@ -441,6 +441,8 @@ void scene(Game *g) {
     float room = mounted ? 1.88f : backcountry ? 1.97f : 1.15f;
     if (g->page == TITLE)
         coverCompany(g);
+    if (chairSat(g) >= 0) // Whatever that town's own camera thinks
+        portrait = portraitCamera(g);
     bool showPlayer = !portrait && (g->page != TITLE || coverTraveler(g)) && (g->cart.active || g->line.active || g->page == SKATING ||
                                     dist(eye.x - p.x, eye.z - p.z) > room);
     if (showPlayer && g->cart.active)
@@ -481,6 +483,8 @@ void scene(Game *g) {
     for (int i = 0; i < SITES; i++) {
         if ((i >= GILT_KID && i <= HIGH_CALL) || (i >= JUNIPER && i < HOMELY) || (i >= WAYBELL && i <= WAYBELL_LAST) || i == STELLUM || i == CLAUDE || i == SASHA || i == ANDARNA || petTalk(g))
             continue; // You can see them perfectly well
+        if (i >= VISITOR_CHAIR)
+            continue;
         if (g->page == TALK && i == g->dialog && (a == ROUND_ROOM || i == RIME_QUAY)) // Not in front of his face
             continue;
         if (i >= NOUGHT && i <= RUNAWAY + 2) // They do their own glowing
@@ -691,6 +695,8 @@ void scene(Game *g) {
         frostScene(g);
     if (g->page >= PLAY)
         showScene(g);
+    if (g->page >= PLAY && !fittingRoom(g))
+        chairScene(g, portrait);
     if (a == TRAINING)
         trainingMotion(g);
     if ((!portrait || sketch) && g->page >= PLAY)

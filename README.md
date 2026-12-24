@@ -25,6 +25,8 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 ![Rime on her own small cloud, floating islands with a tea cozy for a house, Nought in a nightcap, and four new stars over Brindlewick at night](docs/shots/isles/isle.jpg)
 
+![The same traveler in twelve different chairs, one in each town: at the green table, on an apple crate, a mill wheel, half a boat, a sledge, a tree stump, a soup barrel, a ferry seat with oars, a warm iron chair, a heap of cushions, driftwood with green glass and a small yellow chair](docs/shots/news/chairs.jpg)
+
 ![Four portraits: Stellum, a blue and gold macaw with a white face; Claude, a fluffy cream and orange cat with round blue eyes and a very flat face; Sasha, an enormous shaggy dog, holding out a paw; and Andarna, a yellow bearded dragon in spectacles, waving from a rock by the sea](docs/shots/pets/faces.jpg)
 
 ![Nine rooms: a toast works, a hat knitter for chimneys, a bubble house, a very quiet kitchen, a newt nursery, a whispering library, a painter's studio, a toy mender and a chocolate tap](docs/shots/visits/rooms.jpg)
@@ -43,11 +45,11 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 | Version | What changed |
 |---|---|
+| **1.04 · What Happened Next** | The bell has rung, and everybody has something to tell you about it. Look for the little speech bubbles: seventy-five people have news, from Orrin to a mole. And somebody has started putting a spare chair out. There's one in every town, no two match, and you can sit in all twelve. [How it works](docs/TRAVELERS_GUIDE.md#what-happened-next) |
 | **1.03 · A Lighter Valley** | The middle of Brindlewick is the busiest place in the game, and the handheld used to stumble there. Not now: it went from 44 frames a second to 50 on a real Tekko, and nothing's missing. The glass tracks in the village go somewhere at last, too. Follow them, and see who was in such a hurry. [What changed](docs/VALIDATION.md#103--a-lighter-valley) |
 | **1.02 · Tied Together** | Every line in the game has been read against the story, and well over a hundred now fit it better. People who hadn't heard how the story ended have heard, the diary stops asking questions you've answered, and it finally says who ran over the bridge. One job on the notice board could stop the game. That's mended. [What changed](docs/VALIDATION.md#102--tied-together) |
 | **1.01 · Light on Its Feet** | Windmere, Blackroot, Bellbough and three more places give the handheld a lot less to do. In a busy view of Windmere it draws a third less, and you can't see what's gone: it was apples two pixels wide. Mirror Lake has its bottom corners back, too. [What changed](docs/VALIDATION.md#101--light-on-its-feet) |
 | **1.0 · The Hollow Crown** | The candidate passed, so this is it: the same game as 0.9999, down to the last byte. [What that means](docs/VALIDATION.md#10--the-hollow-crown) |
-| **0.9999 · Nothing Flickers** | No new places this time. Lots of small patches all over the game used to flicker as you walked past: water, a tent, an awning, the washing. They've been found and mended. The game's also been played by hundreds of pretend small children who press everything, and it's still in one piece. There's a [one-page guide](docs/START_HERE.md) for whoever's holding the handheld. [What was checked](docs/VALIDATION.md#09999--nothing-flickers) |
 
 [Every version](docs/CHANGELOG.md) · [What comes next](docs/ROADMAP.md) · [Everything found and fixed](docs/AUDIT.md)
 
@@ -157,10 +159,11 @@ Recorded journeys played on real Tekko One handhelds, with a 480×360 world and 
 | Blackroot | 55.0 | [1.03](docs/VALIDATION.md#physical-103) |
 | Bellbough | 53.8 | [1.03](docs/VALIDATION.md#physical-103) |
 | Brindlewick, turning right round beside the bell | 50.6 | [1.03](docs/VALIDATION.md#physical-103) |
+| Brindlewick, in a crowd of nine or ten | 44.1 | [1.04](docs/VALIDATION.md#physical-104) |
 | Emberfall, Hushwater, the Glass Coast and Briar Edge | 55.1 | [0.92](docs/VALIDATION.md#physical-092) |
 | King's Rest and the long hall | 55.0 and 55.1 | [0.91](docs/VALIDATION.md#physical-091) |
 
-The middle of Brindlewick is still the slowest place: about one frame in ten there is late. [Every measurement](docs/SPEED.md)
+The middle of Brindlewick is still the slowest place. About one frame in ten there is late, and one in four in a crowd. [Every measurement](docs/SPEED.md)
 
 ```sh
 ./build.sh test               # Gameplay, sanitizers, saves, graphics, sound and controller checks

@@ -1,12 +1,22 @@
-# The Hollow Crown · 1.03 · A Lighter Valley
+# The Hollow Crown · 1.04 · What Happened Next
 
-**1.03 is built, tested and [installed on two Tekkos](VALIDATION.md#physical-103),** the original and the second. The third still has 0.94. **It has a [save fault](VALIDATION.md#0951--a-bow-and-a-needle), so update it as soon as it's connected.** For any handheld that comes back: copy its saves off, install the newest build and run the short check. The original gets the full physical check at 1.10. See [the plan](ROADMAP.md#102-to-125).
+**1.04 is built, tested and [installed on the original Tekko](VALIDATION.md#physical-104).** The second has 1.03 and the third still has 0.94. **It has a [save fault](VALIDATION.md#0951--a-bow-and-a-needle), so update it as soon as it's connected.** For any handheld that comes back: copy its saves off, install the newest build and run the short check. The original gets the full physical check at 1.10. See [the plan](ROADMAP.md#102-to-125).
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
-The original Tekko has [1.03](VALIDATION.md#physical-103), with 0.994 under `.pre-103`, 0.993 under `.pre-0994`, 0.992 under `.pre-0993`, 0.991 under `.pre-0992`, 0.99 under `.pre-0991`, 0.97 under `.pre-099` and 0.94 under `.pre-097`. The [third](VALIDATION.md#physical-094) has 0.94, with 0.93 under `.pre-094` and 0.76 under `.pre-093`. The [second](VALIDATION.md#physical-103) has 1.03, with 1.01 under `.pre-103`, 0.97 under `.pre-101` and 0.76 under `.pre-097`. Each keeps its older game and saves under `.pre-076`. All three use /home/player/hollow-crown-preview and a reversible [menu tile](TEKKO.md#home-menu). Down three times from Barrelwing, then A. Doom is under X → Left → Native. 0.49 verified the letter and wing color, Gannet, both records and the east-first ferry. 0.50 verified both jumps on the courier route and a trip through the flock on the installed game. 0.51 verified an unarmed watchtower visit, the farm and Long Road. The 0.31 measurements cover the story, Fox, Long Road, Kestrel, Crossing and Ridge. The original unit's previous 0.67 game and verified data snapshot carry the suffix `.pre-069`. Preserve the older `.pre-093`, `.pre-092`, `.pre-091`, `.pre-090`, `.pre-089`, `.pre-088`, `.pre-087`, `.pre-086`, `.pre-085`, `.pre-084`, `.pre-083`, `.pre-082`, `.pre-081`, `.pre-080`, `.pre-079`, `.pre-078`, `.pre-077`, `.pre-076`, `.pre-075`, `.pre-074`, `.pre-073`, `.pre-072`, `.pre-071`, `.pre-071a`, `.pre-067`, `.pre-066`, `.pre-061`, `.pre-060`, `.pre-059`, `.pre-057`, `.pre-0531`, `.pre-052`, `.pre-051`, `.pre-050`, `.pre-049`, `.pre-047`, `.pre-046`, `.pre-045`, `.pre-0431`, `.pre-042`, `.pre-041`, `.pre-040`, `.pre-039`, `.pre-038`, `.pre-037`, `.pre-036`, `.pre-035`, `.pre-034` and `.pre-031` recovery pairs too. The second ran a 200-frame startup and walk with an isolated profile. On the third, story and score (0.63), signs and lamps (0.68) ran with temporary profiles. All three menu hashes matched on their last checks. Keep the previous preview, menu backups and original saves. Recheck device identity and supervisor state before any further work. Never interrupt a game or automate input into a real profile. The test runner uses a temporary directory and the package includes its command traces.
+The original Tekko has [1.04](VALIDATION.md#physical-104), with 1.03 under `.pre-104`, 0.994 under `.pre-103`, 0.993 under `.pre-0994`, 0.992 under `.pre-0993`, 0.991 under `.pre-0992`, 0.99 under `.pre-0991`, 0.97 under `.pre-099` and 0.94 under `.pre-097`. The [third](VALIDATION.md#physical-094) has 0.94, with 0.93 under `.pre-094` and 0.76 under `.pre-093`. The [second](VALIDATION.md#physical-103) has 1.03, with 1.01 under `.pre-103`, 0.97 under `.pre-101` and 0.76 under `.pre-097`. Each keeps its older game and saves under `.pre-076`. All three use /home/player/hollow-crown-preview and a reversible [menu tile](TEKKO.md#home-menu). Down three times from Barrelwing, then A. Doom is under X → Left → Native. 0.49 verified the letter and wing color, Gannet, both records and the east-first ferry. 0.50 verified both jumps on the courier route and a trip through the flock on the installed game. 0.51 verified an unarmed watchtower visit, the farm and Long Road. The 0.31 measurements cover the story, Fox, Long Road, Kestrel, Crossing and Ridge. The original unit's previous 0.67 game and verified data snapshot carry the suffix `.pre-069`. Preserve the older `.pre-093`, `.pre-092`, `.pre-091`, `.pre-090`, `.pre-089`, `.pre-088`, `.pre-087`, `.pre-086`, `.pre-085`, `.pre-084`, `.pre-083`, `.pre-082`, `.pre-081`, `.pre-080`, `.pre-079`, `.pre-078`, `.pre-077`, `.pre-076`, `.pre-075`, `.pre-074`, `.pre-073`, `.pre-072`, `.pre-071`, `.pre-071a`, `.pre-067`, `.pre-066`, `.pre-061`, `.pre-060`, `.pre-059`, `.pre-057`, `.pre-0531`, `.pre-052`, `.pre-051`, `.pre-050`, `.pre-049`, `.pre-047`, `.pre-046`, `.pre-045`, `.pre-0431`, `.pre-042`, `.pre-041`, `.pre-040`, `.pre-039`, `.pre-038`, `.pre-037`, `.pre-036`, `.pre-035`, `.pre-034` and `.pre-031` recovery pairs too. The second ran a 200-frame startup and walk with an isolated profile. On the third, story and score (0.63), signs and lamps (0.68) ran with temporary profiles. All three menu hashes matched on their last checks. Keep the previous preview, menu backups and original saves. Recheck device identity and supervisor state before any further work. Never interrupt a game or automate input into a real profile. The test runner uses a temporary directory and the package includes its command traces.
 
 ## Current build
+
+1.04 is what happens after the ending. It adds saved state. See [validation](VALIDATION.md#104--what-happened-next).
+
+* **News is in `src/game/news.c`:** one line each for 75 people, with a second for the few whose news depends on the ending. `tellNews` runs at the start of `interact`, once, and changes nothing else. A new person in a town should get a line there, and then `NEWS_FOLK` and the saved bits grow. **Add new people after the last one and move the chairs' bits only with a new tag.** Old saves count on the order.
+* **The chairs** are twelve sites from `VISITOR_CHAIR`. The first is the sixth chair at the green table. They're drawn in `src/render/chairs.c`, which also draws the speech bubbles. If somebody stands back from where you talk to them, put it in `behindCounter`, and the camera and the bubble will both know.
+* **A test that talks to somebody after the ending** hears their news first. `readSite` in `tests/briar.c` allows for it.
+* **Save format 29.** 1.04 took tags `0x200023` to `0x200025` and furniture `0x60022`. The next free save tag is `0x200026`, the next free job is 61, contact is `0x1002d` and furniture is `0x60023`.
+* The local archive is `build/archive/Long-Road-1.04.tar.gz`.
+
+## Previous build · 1.03
 
 1.03 is speed, and the glass tracks. No new saved state. See [validation](VALIDATION.md#103--a-lighter-valley) and [where a frame goes](ARCHITECTURE.md#where-a-frame-goes).
 
@@ -14,7 +24,6 @@ The original Tekko has [1.03](VALIDATION.md#physical-103), with 0.994 under `.pr
 * **`make` marks the backs of faces** in the 12 model headers with `tools/backs.c`. A new model header needs the same line in the Makefile.
 * **Time it on a real Tekko before believing it.** Three good ideas made no difference or made it worse.
 * **Run three or four picture checks at a time, not ten.** `/tmp` is memory on the development computer.
-* The next free save tag is still `0x200023`, and the next free job is 61.
 * The local archive is `build/archive/Long-Road-1.03.tar.gz`.
 
 ## Previous build · 1.02
@@ -26,7 +35,7 @@ The original Tekko has [1.03](VALIDATION.md#physical-103), with 0.994 under `.pr
 * **`homeWords` in `table.c` is where people hear how the story ended.** One morning in four it says nothing, so older news still gets a turn. `villageRequest` asks it last.
 * **Crops aren't items.** `item()` gives nothing back for a crop. Use `crops[id - CROP_GOODS]`, and `jobGoods` to count them.
 * **The front page is short now.** The story in pictures is in [JOURNEY](JOURNEY.md), old releases in [CHANGELOG](CHANGELOG.md), measurements in [SPEED](SPEED.md) and pictures in [GALLERY](GALLERY.md). A new release adds a row at the top of both tables, and the front page keeps five.
-* **Save format 29.** The next free save tag is `0x200023`, the next free job is 61, contact is `0x1002d` and furniture is `0x60022`.
+* **Save format 29.**
 * The local archive is `build/archive/Long-Road-1.02.tar.gz`.
 
 ## Previous build · 1.01
@@ -111,7 +120,7 @@ The original Tekko has [1.03](VALIDATION.md#physical-103), with 0.994 under `.pr
 * **`pets.c` is the rules, `petsplan.c` is the furniture, and the pictures are `render/pets.c` and `render/bigroom.c`.** See [architecture](ARCHITECTURE.md#four-new-friends).
 * **Nothing a pet feels depends on time away.** Keep it like that.
 * **On the Glass Coast, ask `seaStops` as well as `solid`** before putting anything down.
-* **Rebuild `build/fullview` before `tests/visibility.py`.** An old one reports missing scenery that isn't missing.
+* **Rebuild a test program before you believe it.** `tests/fresh.py` stops the picture checks if `build/crown`, `build/fullview` or `build/twice` is older than the source.
 * The local archive is `build/archive/Long-Road-0997.tar.gz`.
 
 ## Previous build · 0.996

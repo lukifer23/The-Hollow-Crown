@@ -4,7 +4,10 @@ import sys
 
 from PIL import ImageChops
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from fresh import fresh
 from tour import capture
+
+fresh("build/crown", "build/fullview")
 
 # With "2 4", only the second quarter of the routes, so that several can run at once.
 part, parts = map(int, sys.argv[1:3]) if len(sys.argv) > 2 else (0, 1)
@@ -89,4 +92,5 @@ compare("snaffles", "snafflerSwing slingerWhirl grumbleRush grumbleAsleep sockBo
 compare("treedoors", "bakeryDoor upsideBakery echoOffice ropeDoor twillsRopes".split())
 compare("fardoors", ("toastDoor toastWorks purl bubbleHouse bubbles quietDoor midnightKitchen newtNursery oneEye moonBooks paintDoor portrait "
                      "toyMender cocoaDoor chocolateTap").split())
+compare("whatsnext", ("card1 card2 card4 card6 card8 card11 chairWheel chairBarrel chairDrift newsSoFar").split())
 compare("readyornot", "gapInTheStars rimesLamp starlessIsle teaCozy nought lastStar atchoo upHigh gotYou allFour fourNewStars".split())

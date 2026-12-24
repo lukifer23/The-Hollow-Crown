@@ -4,6 +4,18 @@
 
 Real Tekko One handhelds, 480×360 world and 640×480 output, playing recorded journeys. Newest first. The screen can show 55 frames a second.
 
+## 1.04 on the original Tekko
+
+Harder places than before: after the ending, with nine or ten people in view and a speech bubble over most of them.
+
+| Where | 1.03 | 1.04 | Late frames, 1.03 | Late frames, 1.04 |
+|---|---:|---:|---:|---:|
+| Brindlewick, in the crowd by the bell | 44.9 | 44.1 | 22.9% | 25.4% |
+| Brindlewick, in the lane | 43.8 | 43.7 | 26.5% | 26.4% |
+| Bellbough, beside the chair | 55.1 | 55.0 | 0.2% | 0.3% |
+
+[What was run](VALIDATION.md#physical-104)
+
 ## 1.03 on both Tekkos
 
 The same slow walk in the same places, eleven seconds each. 1.02 and 1.03 are the original Tekko.

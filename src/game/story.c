@@ -168,6 +168,16 @@ void interact(Game *g, int i) {
     if (p->riding)
         dismount(g);
     g->sound = UI;
+    const char *latest = tellNews(g, i);
+    if (latest) {
+        g->page = TALK;
+        g->stories.mode = 0;
+        g->speaking = 0;
+        g->dialog = i;
+        snprintf(g->msg, sizeof g->msg, "%s", latest);
+        g->notice = 0;
+        return;
+    }
     if (i >= NIGHT_SHUTTER && i <= POST_SIGHT) {
         line = printerInteract(g, i);
         if (!line)
@@ -212,7 +222,7 @@ void interact(Game *g, int i) {
                                : i < BIG_DOOR  ? skyVisit(g, i)
                                : i < STIR_POT  ? petsVisit(g, i)
                                : i == STIR_POT ? (openPot(g), NULL)
-                                               : i >= HOMEWARD_LAMP ? islesVisit(g, i) : i >= SHOW_JUDGE ? showVisit(g, i) : tackleVisit(g, i);
+                                               : i >= VISITOR_CHAIR ? chairVisit(g, i) : i >= HOMEWARD_LAMP ? islesVisit(g, i) : i >= SHOW_JUDGE ? showVisit(g, i) : tackleVisit(g, i);
         if (!line)
             return;
     }

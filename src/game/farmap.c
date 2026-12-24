@@ -402,7 +402,11 @@ static const SideNotice sides[SIDE_NOTICES] = {
     [SIDE_FISH] = {"Gone fishing", "I've been at it for forty years and I've never caught one. YOU have a go. There are twenty kinds. I'm by the river.   - Fathom",
                    "Find ten kinds of fish, by the river and further off."},
     [SIDE_SHOW] = {"The Muddy Show", "Bring something you grew, caught or cooked. A new judge every day. Ribbons for everybody. The striped tent, by the south gate.",
-                   "Win six red ribbons in the tent by the south gate."}};
+                   "Win six red ribbons in the tent by the south gate."},
+    [SIDE_NEWS] = {"What happened next", "EVERYBODY'S got news, and they all want to tell YOU. I've started a list. I ran out of paper, so this is it.   - Tansy",
+                   "Say hello to forty people. The needle finds them."},
+    [SIDE_CHAIRS] = {"A chair for whoever's next", "We've put a chair out by the bunks, for nobody. Every town's got one now! Somebody should sit in them ALL.   - Dot",
+                     "Sit in the spare chair in all twelve towns."}};
 const SideNotice *sideNotice(int k) {
     return (unsigned)k < SIDE_NOTICES ? sides + k : NULL;
 }
@@ -456,6 +460,10 @@ bool sideDone(const Save *p, int k) {
         return p->tackle & OWNS_FLOAT;
     case SIDE_SHOW:
         return redRibbons(p) >= ENOUGH_RIBBONS;
+    case SIDE_NEWS:
+        return newsHeard(p) >= ENOUGH_NEWS;
+    case SIDE_CHAIRS:
+        return chairsTried(p) == CHAIRS;
     case SIDE_SAGE:
         return lessonsLearned(p) == ALL_LESSONS;
     case SIDE_BODKIN:
@@ -506,6 +514,9 @@ bool sideOpen(const Save *p, int k) {
         return p->city & TOLD_QUILL;
     case SIDE_WINTER:
         return p->table & DAWN_CAME;
+    case SIDE_NEWS:
+    case SIDE_CHAIRS:
+        return journeyDone(p);
     case SIDE_LIGHTS:
         return p->again;
     case SIDE_BELLS:
@@ -560,6 +571,8 @@ int sideArea(const Save *p, int k) {
                                             LOOKING_ROOMS, ARMORY, BAD_WINTER, FIELD, CAT_HOTEL, FIELD, FIELD, FIELD, FIELD};
     if (k == SIDE_CALLS || k == SIDE_VISITS || k == SIDE_FRIENDS || k == SIDE_SAGE || k == SIDE_MONEY || k == SIDE_POT || k == SIDE_FISH || k == SIDE_SHOW)
         return sites[sideSite(p, k)].area;
+    if (k == SIDE_NEWS || k == SIDE_CHAIRS)
+        return sideSite(p, k) < 0 ? FIELD : sites[sideSite(p, k)].area;
     if (k == SIDE_FRAMES)
         return framesNext(p) < 0 ? FIELD : wildArea(framesNext(p));
     if (k == SIDE_GULLY)
@@ -635,6 +648,10 @@ int sideSite(const Save *p, int k) {
         return p->flags & DEED ? STIR_POT : HEARTH;
     case SIDE_SHOW:
         return SHOW_JUDGE;
+    case SIDE_NEWS:
+        return nextNews(p) < 0 ? -1 : newsSite(nextNews(p));
+    case SIDE_CHAIRS:
+        return nextChair(p) < 0 ? -1 : VISITOR_CHAIR + nextChair(p);
     case SIDE_FISH: {
         int next = fishNext(p), w = next < 0 ? -1 : fishes[next].water;
         if (!(p->tackle & MET_FATHOM) || fishKnown(p) >= FLOAT_AT || w < 0 || !waterReached(p, w))

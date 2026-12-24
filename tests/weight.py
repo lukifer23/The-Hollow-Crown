@@ -10,6 +10,10 @@ import subprocess
 import sys
 import tempfile
 
+from fresh import fresh
+
+fresh("build/crown")
+
 LIMITS = {0: ("Hearthvale", 44000), 7: ("Windmere", 40500), 8: ("Bellwater", 32000), 10: ("The White Spine", 30800),
           13: ("Blackroot", 43500), 31: ("Bellbough", 46500), 33: ("The Drowned March", 35500)}
 # Whatever moves is built and sent again every frame, so it costs the most.

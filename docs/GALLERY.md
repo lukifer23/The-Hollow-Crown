@@ -6,6 +6,10 @@
 
 ![Glowing blue hoofprints: over the bridge into Brindlewick at dusk, along the road into Windmere, and up to a sunhart beside Ama](shots/story/glassTrail.jpg)
 
+![The same traveler in twelve different chairs, one in each town: at the green table, on an apple crate, a mill wheel, half a boat, a sledge, a tree stump, a soup barrel, a ferry seat with oars, a warm iron chair, a heap of cushions, driftwood with green glass and a small yellow chair](shots/news/chairs.jpg)
+
+![Speech bubbles over the shepherd and the sage, Orrin's news, Tor with something to say, and a patchwork chair in the cottage](shots/news/news.jpg)
+
 ![Rime on her own small cloud, floating islands with a tea cozy for a house, Nought in a nightcap, and four new stars over Brindlewick at night](shots/isles/isle.jpg)
 
 ![Rime's lamp blazing beside her nest, the last star with its hands over its eyes, a star popping out from under a bucket, and stars holding hands on their way up](shots/isles/found.jpg)

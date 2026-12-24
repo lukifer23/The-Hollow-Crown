@@ -6,7 +6,7 @@
 
 // Can everything be found? The world map, the notices that aren't chapters,
 // the work from the newest places, and the pretty things on Vico's stall.
-static const Save everywhere = {.pot = 63 << STAR_JAM, .show = BEEN_TO_SHOW | 6u << RED_RIBBONS | 3u << JUDGES_PLEASED, .showbook = RED_RIBBON << BEST_RIBBON, .tackle = MET_FATHOM | OWNS_FLOAT, // Ten fish, all of them small
+static const Save everywhere = {.news = {~0u, ~0u, (1u << (NEWS_LAST - 64)) - 1}, .pot = 63 << STAR_JAM, .show = BEEN_TO_SHOW | 6u << RED_RIBBONS | 3u << JUDGES_PLEASED, .showbook = RED_RIBBON << BEST_RIBBON, .tackle = MET_FATHOM | OWNS_FLOAT, // Ten fish, all of them small
                                 .shoal = {4 | 30 << 7 | 14 << 14 | 20 << 21, 18 | 22 << 7 | 10 << 14 | 10 << 21, 12 | 12 << 7}, .cottage = 127, .company = 7 | 63 * DID_FAVOR, .club = IN_CLUB | 15u << CLUB_MARKS | 15u << (CLUB_MARKS + 7) | 15u << (CLUB_MARKS + 14), .homes = 63 | ALL_KITTENS | MET_TIBB | CATS_HOME, .z = -27, .hp = 100, .area = FIELD, .gold = 2000, .xp = 900, .flags = ARMED | BOSS | HATCH | PAID | DEED, .puzzle = 3, .weapon = SWORD,
                                 .knock = ENTERED_BOUGH | MET_JOSS, .frost = FROST_KNOWN, .crypt = CRYPT_BITS, .briar = BRIAR_BITS, .wild = WILD_BITS, .court = COURT_BITS,
                                 .inn = INN_OPENED | (CELLAR_HOARD * 2 - READ_CELLAR) | (HIRED_FIG * 2 - 1),
@@ -14,6 +14,10 @@ static const Save everywhere = {.pot = 63 << STAR_JAM, .show = BEEN_TO_SHOW | 6u
                                 .coast = COAST_BITS, .city = CITY_BITS, .table = TABLE_BITS & ~RETURNED_HOURS, .skies = 0x1ff, .pets = 15u * MET_PET | 4u << BOND | 4u << (BOND + 3) | 4u << (BOND + 6) | 3u << LESSONS, .heardTunes = {~0u, (1u << (THEMES - 32)) - 1}, .bells = 1, .calls = 4095, .visits = TOAST_SHARE - 1, .sunrises = 1, .frames = FRAMES_BITS, .arms = SAW_CELLAR | MET_VELVET | 0xff, .oddities = ODD_BITS, .keeping = 0xffffff | 7u * SET_SHOWN, .snow = MET_YARA | WOKE_RIME | RANG_GONG, .suns = SUNS_ALL, .isles = LOOKED_UP * 2 - 1, .gully = (GULLY_BITS & ~(HAD_SUPPER | 7 * GAVE_BACK)) | BORROWED * GAVE_BACK,
                                 .wildLife = {WILLOWS_DISTRICT | ACTION_NOTED, GREYWATER | ACTION_NOTED, WHITE_SPINE | ACTION_NOTED, ROOT_EDGE | ACTION_NOTED,
                                              BOUGH_PATHS | ACTION_NOTED, EMBER_TOWN | ACTION_NOTED, SHINING_SHORE | ACTION_NOTED, CAPITAL_STREETS | ACTION_NOTED}};
+
+Save beenEverywhere(void) {
+    return everywhere;
+}
 
 // Beside the door, wherever there's floor to stand on, and then through it.
 static bool throughDoor(int site) {
@@ -170,7 +174,7 @@ void boardChecks(void) {
         Save p = everywhere;
         p.isles = 0;
         if (chapters[i] < Q_MEETING)
-            p.table = 0;
+            p.table = 0, memset(p.news, 0, sizeof p.news);
         if (chapters[i] < Q_CITY)
             p.city = 0;
         if (chapters[i] < Q_COAST)
@@ -280,6 +284,12 @@ void boardChecks(void) {
                 break;
             case SIDE_SHOW:
                 p.show = p.showbook = 0;
+                break;
+            case SIDE_NEWS:
+                p.news[0] = p.news[1] = 0;
+                break;
+            case SIDE_CHAIRS:
+                p.news[2] &= (1u << (NEWS_FOLK - 64)) - 1;
                 break;
             case SIDE_FISH:
                 p.tackle = 0;
@@ -747,7 +757,7 @@ void spotChecks(void) {
                                    ON_ISLE * 2 - 1, LIT_HOMEWARD * 2 - 1, ASKED_YARA | LAMP_BITS, ASKED_YARA | GOT_RING | GOT_GLASS, ASKED_YARA | GOT_WICK, ASKED_YARA, 0};
     for (int i = 0; i < COUNT(gap); i++)
         p.isles = gap[i], stepsAgree(p, &stories), waysFromEverywhere(p, &asked);
-    p.table = 0, stepsAgree(p, &stories), waysFromEverywhere(p, &asked);
+    p.table = 0, memset(p.news, 0, sizeof p.news), stepsAgree(p, &stories), waysFromEverywhere(p, &asked);
     p.city = 0, stepsAgree(p, &stories), waysFromEverywhere(p, &asked);
     p.coast = 0, stepsAgree(p, &stories), waysFromEverywhere(p, &asked);
     p.deep = 0, stepsAgree(p, &stories), waysFromEverywhere(p, &asked);

@@ -38,7 +38,13 @@ static void readSite(int site, const char *word, const char *frame) {
     if (nearest(&g) != site)
         fprintf(stderr, "Wanted %d, nearest is %d at %.1f %.1f\n", site, nearest(&g), g.p.x, g.p.z);
     assert(nearest(&g) == site);
+    bool news = hasNews(&g.p, site);
     press(A);
+    if (news && !hasNews(&g.p, site)) { // Theirs first, and then yours
+        press(A);
+        assert(g.page == PLAY);
+        press(A);
+    }
     if (!strstr(g.msg, word) || g.dialog != site)
         fprintf(stderr, "Site %d says: %s\n", site, g.msg);
     assert(g.page == TALK && g.dialog == site && strstr(g.msg, word));

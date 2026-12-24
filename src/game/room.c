@@ -25,6 +25,9 @@ static const Furnishing catalogue[FURNITURE_IDS] = {
                     .source = "Put letter forty-two in somebody's hand."},
     [COAT_HOOK] = {.name = "Hook for a visitor's coat",
                    .source = "Come home from the last meeting."},
+    [VISITORS_CHAIR] = {.name = "Chair for whoever's next",
+                        .source = "Sit in the spare chair in all twelve towns.",
+                        .nook = true},
     [SOUVENIR] = {.name = "Something from last time",
                   .source = "Bring one thing along on another dawn."},
     [BARLEY_BOX] = {.name = "Barley music box",
@@ -122,6 +125,8 @@ bool knownDesign(const Save *p, int id) {
         return p->city & TOLD_QUILL;
     case COAT_HOOK:
         return p->table & RANG_HOME;
+    case VISITORS_CHAIR:
+        return chairsTried(p) == CHAIRS;
     case SOUVENIR:
         return p->again;
     case OTTER_PRINT:

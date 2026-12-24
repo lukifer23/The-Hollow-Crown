@@ -9,6 +9,10 @@ import subprocess
 import sys
 import tempfile
 
+from fresh import fresh
+
+fresh("build/twice")
+
 BIG = 50  # Pixels of 640 by 480. Less than that is a crease between two leaves
 part, parts = map(int, sys.argv[1:3]) if len(sys.argv) > 2 else (0, 1)
 names = Path("tests/routes.txt").read_text().split() + ["adventure", "visor"]

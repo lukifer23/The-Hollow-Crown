@@ -203,6 +203,9 @@ bool verifyRun(const Game *g, const char *name) {
     if (!strcmp(name, "onehotsupper")) // One trout, and nobody was so much as poked
         return s.area == SPINE && s.gully == p->gully && (s.gully & HAD_SUPPER) && !(s.gully & BEAT_MA) && gullyDone(&s) && !s.weapon &&
                !s.supper && s.gold == p->gold && valid(p);
+    if (!strcmp(name, "whatsnext")) // Four friends with news, and somewhere to sit in every town
+        return s.area == FIELD && newsHeard(&s) == 4 && chairsTried(&s) == CHAIRS && !memcmp(s.news, p->news, sizeof s.news) &&
+               s.gold == p->gold && s.xp == p->xp && s.table == p->table && valid(p);
     if (!strcmp(name, "snaffles")) // One boss, one box of socks, one apology
         return s.area == SPINE && s.gully == p->gully && (s.gully & BEAT_MA) && (s.gully & GULLY_HOARD) && gullyDone(&s) &&
                s.gold == p->gold && s.xp == p->xp && valid(p);
@@ -454,7 +457,7 @@ bool verifyRun(const Game *g, const char *name) {
                valid(&s);
     if (!strcmp(name, "odyssey"))
         return research(&s, LEAF_VESPER) == FIELD_NOTE && research(&s, LEAF_PENNY) == FIELD_NOTE &&
-               s.area == FIELD && s.xp == 2956 + (s.march & WALKED_ROUND ? 24 : 0) && s.amber == p->amber &&
+               s.area == FIELD && s.xp == 2956 + 2 * newsHeard(&s) + (s.march & WALKED_ROUND ? 24 : 0) && !memcmp(s.news, p->news, sizeof s.news) && s.amber == p->amber &&
                panGoods(s.amber, 0) == 18 && panGoods(s.amber, 1) == 37 &&
                (s.keeper & SOUND_HORN) && s.keeper == p->keeper && s.carriage == CART_OPEN &&
                s.chimes == CART_SONG && placedAt(&s, BARLEY_BOX) == SILL_FIRST + 1 &&

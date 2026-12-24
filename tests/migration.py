@@ -563,7 +563,7 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0xc0100,1<<24),
                       current[:92]+pack('<II',0xc0103,1),
                       current[:92]+pack('<II',0xd0001,61), # next job after the club's three
-                      current[:92]+pack('<II',0x60022,255), # next piece after the souvenir
+                      current[:92]+pack('<II',0x60023,255), # next piece after everybody's chair
                       current[:92]+pack('<II',0xd0005,13 | 1<<27), # reserved board bit
                       current[:92]+pack('<II',0xd0006,1), # sixth slot
                       current[:92]+pack('<II',0xb0101,1<<16), # unsupported cache in a known group
@@ -608,7 +608,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x200020,1<<31),
                       current[:92]+pack('<II',0x200021,1<<23),
                       current[:92]+pack('<II',0x200022,1<<21), # more hiding than anybody's done yet
-                      current[:92]+pack('<II',0x200023,1),
+                      current[:92]+pack('<II',0x200025,1<<23), # a thirteenth chair
+                      current[:92]+pack('<II',0x200026,1),
                       current[:92]+pack('<II',0x200014,1<<16), # an eighth sky
                       current[:92]+pack('<II',0x200016,1<<25), # and one nobody's written
                       current[:92]+pack('<II',0x20000e,1<<22), # a tenth far door

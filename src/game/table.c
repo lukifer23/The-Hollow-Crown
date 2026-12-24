@@ -84,6 +84,8 @@ bool tableOpen(const Save *p, int site) {
 
 // People, one dragon, and nobody at all once they've gone in.
 bool companyAt(const Save *p, int area, float x, float z, float r) {
+    if (chairAt(p, area, x, z, r) >= 0)
+        return true;
     if (area == FIELD) // Six chairs and a table, for good
         return p->table & RANG_HOME && dist(x - GREEN_TABLE_X, z - GREEN_TABLE_Z) < 2.35f + r;
     if (area == ROUND_ROOM)

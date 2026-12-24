@@ -20,7 +20,9 @@ int storiesTold(const Save *p) {
     return n;
 }
 void travelsPanel(const Save *p, int x, const char *foot) {
-    enum { LINES = 12, STEP = 28, W = 330 };
+    enum { LINES = 12, W = 330 };
+    const bool both = p->again && journeyDone(p);
+    const int step = both ? 27 : 28;
     const int *t = p->travels;
     bool guess = ledgerGuessed(p);
     char value[LINES][32], name[NAME_LETTERS + 1];
@@ -52,9 +54,9 @@ void travelsPanel(const Save *p, int x, const char *foot) {
     label(-x - W / 2, 17, 1, GOLD, "%s", *name ? name : "Your travels");
     rect(x + 16, 52, W - 32, 1, GOLD, 110);
     for (int i = 0; i < LINES; i++) {
-        int y = 58 + i * STEP;
+        int y = 58 + i * step;
         if (i % 2 == 0)
-            rect(x + 10, y, W - 20, STEP - 1, 0x25374d, 150);
+            rect(x + 10, y, W - 20, step - 1, 0x25374d, 150);
         icon(x + 17, y + 2, 23, lines[i].icon, GOLD);
         label(x + 48, y + 2, 0, CREAM, "%s", lines[i].text);
         label(x + W - 18 - textWidth(value[i], 0), y + 2, 0, TEAL, "%s", value[i]);
@@ -62,8 +64,13 @@ void travelsPanel(const Save *p, int x, const char *foot) {
     if (p->again) {
         char line[64];
         lightLine(p, line, sizeof line);
-        label(-x - W / 2, 398, 0, TEAL, "%s", line);
-    } else if (guess)
+        label(-x - W / 2, both ? 383 : 398, 0, TEAL, "%s", line);
+    }
+    if (journeyDone(p)) {
+        char line[64];
+        newsLines(p, line, sizeof line);
+        label(-x - W / 2, both ? 402 : 398, 0, TEAL, "%s", line);
+    } else if (!p->again && guess)
         label(-x - W / 2, 398, 0, MUTED, "~ best guess before day %d", t[LEDGER_SINCE] - 1);
     rect(x + 16, 425, W - 32, 1, GOLD, 110);
     label(-x - W / 2, 435, 0, CREAM, "%s", foot);

@@ -1940,6 +1940,15 @@ least(show,"redRibbon",(60,95,220,320),lambda r,g,b:r>190 and g<90 and b<110,500
 assert ImageChops.difference(show["showTable"].crop((60,80,600,310)),show["redRibbon"].crop((60,80,600,310))).getbbox()
 print("PASS a striped tent, and a very big red ribbon")
 
+chairs = capture(("card6","chairStump","chairWheel","chairYellow","newsSoFar"), width=320, route="build/whatsnext.txt",
+                 index="build/whatsnext-points.txt", verify=True)
+least(chairs,"card6",(315,215,375,275),lambda r,g,b:r>235 and g>220 and b>180,60) # An owl, in chalk
+least(chairs,"card6",(90,105,145,155),lambda r,g,b:r>235 and g>220 and b>180,600) # And Dot, with something to say
+least(chairs,"chairYellow",(200,60,470,290),lambda r,g,b:r>225 and 170<g<225 and b<90,300) # Exactly the right size
+least(chairs,"newsSoFar",(160,395,480,425),lambda r,g,b:r<150 and g>200 and b>180,300) # How many so far
+assert ImageChops.difference(chairs["chairStump"].crop((100,40,540,280)),chairs["chairWheel"].crop((100,40,540,280))).getbbox()
+print("PASS twelve spare chairs, and somebody sitting in them")
+
 isles = capture(("rimesLamp","starlessIsle","nought","lastStar","allFour","fourNewStars"), width=320, route="build/readyornot.txt",
                 index="build/readyornot-points.txt", verify=True)
 least(isles,"rimesLamp",(80,0,320,240),lambda r,g,b:r>235 and 190<g<225 and 70<b<130,2500) # Lit, and you can't miss it

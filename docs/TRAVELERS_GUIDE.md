@@ -2424,6 +2424,52 @@ Lost bells, odd socks and painted stones are lying about on the ground, one at a
 
 </details>
 
+## What Happened Next
+
+The bell has rung, so your story's over. Everybody else's isn't.
+
+![Speech bubbles over the shepherd and the sage, Orrin's news, Tor with something to say, and a patchwork chair in the cottage](shots/news/news.jpg)
+
+**When it starts.** As soon as you've rung the bell at home, at the end of [the last meeting](#the-last-meeting). It doesn't matter which ending you chose.
+
+### Who has news
+
+**Look for a small speech bubble** over somebody's head. Talk to them and they'll tell you their news before anything else. They say it once. Press **A** again and it's back to whatever they usually do, so nothing's in the way of a job or a story.
+
+* **Seventy-five people have some,** in every town and most of the houses. So do a dragon, a king and a mole.
+* **Not everybody's about yet.** Some have to be hired, found or made friends with first.
+* **Can't find anybody?** Choose **What happened next** on the notice board, or in **Side adventures**. The needle takes you to one after another, nearest first.
+* **Forty people** finishes the notice and pays 60 coins. All seventy-five pays 60 more.
+
+### A chair for whoever's next
+
+There was a spare chair at the last meeting. Somebody liked the idea.
+
+![The same traveler in twelve different chairs, one in each town](shots/news/chairs.jpg)
+
+There's one in every town now. Press **A** to sit down. It fills up your health, stamina and mana, every time. A chair with a card on it hasn't been sat in yet.
+
+<details><summary>Where all twelve are</summary>
+
+| Town | Look by | What it is |
+|---|---|---|
+| Brindlewick | the green table | the sixth chair |
+| Windmere | Ama | an apple crate |
+| Bellwater | Orla | a mill wheel, and it turns |
+| Saltwake | the row of tall lamps | half a boat |
+| The White Spine | Yara | a sledge, with knitting |
+| Bellbough | Tansy | a tree stump |
+| Owlhold | Dot, near the bunks | a soup barrel |
+| The Drowned March | Pollard | a ferry seat. The oars came too |
+| Emberfall | Ondra's anvil | iron, with a hot brick |
+| Hushwater | the red doors, near Nod | cushions, mostly |
+| The Glass Coast | Marram's kiln | driftwood and green glass |
+| King's Rest | Posy | small and yellow, with a pear |
+
+</details>
+
+**A chair for whoever's next** on the notice board takes you round them. Sit in all twelve for 60 coins and a chair of your own, which goes in any nook in your cottage. **Start → R1** shows how much news you've heard and how many chairs you've tried.
+
 ## Ready or Not
 
 There's a bit of the night sky with no stars in it. It's always been there. Look north from Brindlewick after dark.

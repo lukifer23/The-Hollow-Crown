@@ -510,6 +510,16 @@ Playable since 0.98. All three are grown-ups with jobs, and so is a traveler who
 * **Tor gets to be outside.** Ivi said yes, with two blankets. He's still poorly, and it's one afternoon.
 * **The goose wasn't invited.** Nobody ever finds out who told her.
 
+## What happened next
+
+Playable since 1.04. It's small news. Nobody makes a speech.
+
+* **The world got a bit kinder by itself.** People went home, said sorry, wrote to their dads, learned to climb. The traveler isn't thanked for all of it, because they didn't do all of it.
+* **The same news in both endings,** except where the ending is the news. Neither is the better one.
+* **Nobody arranged the chairs.** Twelve towns had the same idea about the same time, and nobody knows who was first. Don't explain it.
+* **The card always says the same thing:** FOR WHOEVER'S NEXT. Hushwater's is in small letters.
+* **What it's setting up:** Quill said sorry in Hushwater, Joss wrote to his dad, and Dab has painted the real sun.
+
 ## Talla and the cottage
 
 Playable since 0.97. Talla draws because she likes it. She builds while nobody's watching and she's never late.

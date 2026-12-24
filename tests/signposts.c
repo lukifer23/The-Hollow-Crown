@@ -74,7 +74,8 @@ void reachByGuide(int site) {
     bool stand = site >= CART_HIGH && site <= CART_LOW;
     bool door = site >= CALL_DOOR && site < CALL_DOOR + SALT_CALLS;
     bool bank = site == FATHOM || site == FISH_SPOT + SALT_WATER - BELL_WATER;
-    assert((actorIndex(site) >= 0 || bank || lamp || wing || court || stand || lift || trail || barge || hill || door) &&
+    bool chair = site == VISITOR_CHAIR + 3; // Once there's been a last meeting
+    assert((actorIndex(site) >= 0 || chair || bank || lamp || wing || court || stand || lift || trail || barge || hill || door) &&
            sites[site].area == FIELD);
     Game walk={0};
     Save p={.hp=100,.x=0,.z=-27,.flags=HEARD|ARMED|PRINTS|WOOD,.weapon=SWORD,
@@ -96,6 +97,14 @@ void reachByGuide(int site) {
             walk.p.followFlag = 1;
             walk.pin = PERSONAL;
             assert(valid(&walk.p));
+        } else if (chair) {
+            Save after = beenEverywhere();
+            after.clock = p.clock, after.riding = p.riding, after.sunhart = p.sunhart, after.apples = p.apples;
+            after.news[2] = 0;
+            resume(&walk, after);
+            assert(valid(&walk.p));
+            followSpot(&walk, site);
+            assert(goal(&walk)->site == site);
         } else if (door || bank) { // From the map, or from the notice on the board
             followSpot(&walk, site);
             assert(goal(&walk)->site == site);
@@ -154,6 +163,8 @@ void reachByGuide(int site) {
             assert(!walk.pin && !walk.p.riding && valid(&walk.p));
             assert(walk.p.area == GREAT_HALL + (site - HALL_DOOR) &&
                    !solid(walk.p.area, walk.p.x, walk.p.z, .32f));
+        } else if (chair) {
+            assert(chairSat(&walk) == 3 && chairTried(&walk.p, 3) && !walk.p.riding && valid(&walk.p));
         } else if (door) {
             assert(walk.page == PLAY && walk.p.area == NET_LOFT + site - CALL_DOOR && !walk.p.riding && valid(&walk.p));
         } else if (lift) {

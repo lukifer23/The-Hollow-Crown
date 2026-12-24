@@ -336,6 +336,7 @@ static void nightLight(float t) {
         verts[i].a = 0;
 }
 
+void visitorsChair(void); // chairs.c
 void nookFurniture(const Game *g) {
     for (int spot = BAY_FIRST; spot <= BAY_LAST; spot++) {
         V at = bayPos(spot);
@@ -347,6 +348,9 @@ void nookFurniture(const Game *g) {
         switch (id) {
         case EXTRA_STOOL:
             extraStool();
+            break;
+        case VISITORS_CHAIR:
+            visitorsChair();
             break;
         case NIGHT_LIGHT:
             nightLight(g->poseTime * DT);

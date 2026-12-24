@@ -3030,6 +3030,57 @@ This release hasn't run on a Tekko yet, so there are no frame rates for the new 
 
 The package is 27,694,449 bytes, SHA-256 `6bcb3ccd693c03e121d7249dff28a9958fdaf2b19d88a4ec2945a9ce0067146b`. The ARM executable is `bffcbb852cdb7fc1543dbf2091016a3c47b263710c1a80d997dec1328e649fac`.
 
+## 1.04 · What Happened Next
+
+The bell has rung. Everybody has news, and there's somewhere to sit.
+
+![The same traveler in twelve different chairs, one in each town](shots/news/chairs.jpg)
+
+### What's new
+
+* **Seventy-five people have a line of news** after the ending. It works for both endings, and four of them have a different line for each. They say it once, before anything else, and nothing they usually do has moved.
+* **A speech bubble** shows who hasn't told you yet.
+* **Twelve spare chairs,** one in each town. Sitting down fills up health, stamina and mana.
+* **Two notices on the board,** two entries in Side adventures, marks on the maps and a line on the travels page. The needle can finish both lists by itself.
+* **A chair for the cottage** once you've sat in all twelve.
+
+The save gains tags `0x200023` to `0x200025` and furniture `0x60022`. Format 29 stays. Old saves open unchanged. An older version won't open a save that has news in it, and won't write over it either.
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-104).
+
+* **Every route and check: 201 of 201,** and 201 of 201 with the memory and arithmetic checkers on. Two are new: a check on every person and chair, and `whatsnext`, a journey that sits in all twelve.
+* **The new check** walks up to all seventy-five people in both endings and hears each of them out. It makes sure that every line fits, that nobody says it twice, that everybody can be reached without standing in a wall, and that the needle finds them all.
+* **Words:** 10,891 lines read, no slips.
+* **Pictures:** all the graphics checks, with one new one, and all six parts of the visibility survey.
+* **Packaged journeys:** 106 of 106 play from start to finish with their rewards checked. `whatsnext` is new.
+* **Flashing:** nothing flashes in 107 journeys. **It found something first.** The barrel chair in Owlhold and the boat chair in Saltwake had two colors in one place, taking turns. Their boards have a real thickness now.
+* **Old tests on old programs.** That flashing was nearly missed, because the flicker finder had been built that morning and didn't know about the chairs. `tests/fresh.py` is new. The flicker, scenery, weight and picture checks now refuse to start if the program is older than the source.
+* **Old saves:** every layout since the first opens. A save from a newer game, with a thirteenth chair in it, is left alone.
+* **Mashing buttons:** 106 pretend children, two minutes each, found nothing.
+* **ARMv7, under emulation:** 201 of 201 routes and checks, the old saves and the sound. The first run turned out to be testing the program from 1.03, so it was thrown away. The script now stops if the program is older than the source.
+
+### Physical 1.04
+
+24 December 2026. The original Tekko, idle, plugged in and full. The package was copied beside the installed game and run from there, with throwaway saves. These are new places to measure, chosen to be hard: after the ending, with a crowd and a bubble over every head. The same walk was run with 1.03.
+
+| Where, for eleven seconds | 1.03 per second | 1.04 per second | Median | 95th | 99th | Worst | Late |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [Brindlewick, in the crowd by the bell](../benchmarks/tekko/1.04-bell-with-1.04-480.csv.gz) | [44.9](../benchmarks/tekko/1.04-bell-with-1.03-480.csv.gz) | 44.1 | 18.2 | 36.4 | 37.1 | 37.3 | 25.4% |
+| [Brindlewick, in the lane](../benchmarks/tekko/1.04-green-with-1.04-480.csv.gz) | [43.8](../benchmarks/tekko/1.04-green-with-1.03-480.csv.gz) | 43.7 | 18.2 | 36.4 | 37.2 | 37.5 | 26.4% |
+| [Bellbough, beside the chair](../benchmarks/tekko/1.04-bellbough-with-1.04-480.csv.gz) | [55.1](../benchmarks/tekko/1.04-bellbough-with-1.03-480.csv.gz) | 55.0 | 18.1 | 18.4 | 19.2 | 35.7 | 0.3% |
+
+Times are in milliseconds. Late means over 20 ms. Memory stayed under 50 MB. The two village walks were run twice each, and averaged 44.3 with 1.03 and 43.9 with 1.04.
+
+* **A crowd is still slow.** 1.03 measured the bell with five or six people in view and got 50.6. With nine or ten it's 44, and it was before 1.04 too. The bubbles cost a little under half a frame a second. That's for [1.10](ROADMAP.md).
+* **Sat in a chair** in Bellbough on the handheld. Its picture was fetched and looks the same as the desktop's.
+* **The chair picture was taken** just before the boards were mended. The Bellbough chair is a tree stump, and it didn't change.
+* **Installed.** The three real saves were copied off first and tried in 1.04 on the desktop, where they opened with nothing lost. On the handheld they're the same, byte for byte, before and after. 1.03 and its saves are under `.pre-104`. It started from its own launcher in 3.2 seconds, with sound and the gamepad, and stopped cleanly.
+* **Not done:** nobody has listened to it, read it at arm's length or played it for an evening.
+
+The package's SHA-256 is `79d11e6050ff511eedd88c1b87d66acf89c28ac65bb119b794435cb2f56cea3f`. The handheld program's is `a55a55bb94ee0471cd6af51aec8b60115cd902bf0b2e7cfd7c4901073e3c2c04`.
+
 ## 1.03 · A Lighter Valley
 
 The middle of Brindlewick was the slowest place left. It's lighter now, and the glass tracks go somewhere.

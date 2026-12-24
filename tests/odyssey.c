@@ -814,7 +814,7 @@ void odysseyWalk(void) {
         press(B);
     findCottage("homeFromTheMeeting");
     resumeTrip();
-    assert(g.p.xp == xp + 550 && g.p.gold == 44 && g.p.outfit == DAWN_COAT && (g.p.table & RANG_HOME) && !(g.p.table & READ_WINTER) && (g.p.city & TOLD_QUILL) && !(g.p.city & READ_ARMORY) && (g.p.coast & TOLD_MARRAM) && !(g.p.coast & READ_LOOK) && (g.p.deep & TOLD_NOD) && !(g.p.deep & READ_UNLIT) && g.p.area == HOME &&
+    assert(g.p.xp == xp + 550 + 2 * newsHeard(&g.p) && g.p.gold == 44 && g.p.outfit == DAWN_COAT && (g.p.table & RANG_HOME) && !(g.p.table & READ_WINTER) && (g.p.city & TOLD_QUILL) && !(g.p.city & READ_ARMORY) && (g.p.coast & TOLD_MARRAM) && !(g.p.coast & READ_LOOK) && (g.p.deep & TOLD_NOD) && !(g.p.deep & READ_UNLIT) && g.p.area == HOME &&
            (g.p.ember & TOLD_ONDRA) && !(g.p.ember & READ_WORKINGS) && valid(&g.p));
     go(0, -3);
     use(LEAVE);

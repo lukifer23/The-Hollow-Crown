@@ -4,6 +4,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include "news.h"
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
 #define DT (1.f / 60)
@@ -176,7 +177,7 @@ enum {
 typedef struct {
     uint64_t chapters, sides; // One bit each, and room for 64 of either
 } BoardNews;
-enum { LIST_SIDES = 35 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_SIDES = 37 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_ASIDE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -963,7 +964,8 @@ enum {
     GAME_SPOT = RUNAWAY + 3,
     ISLE_KETTLE = GAME_SPOT + 6,
     ISLE_EDGE,
-    LAST_SITE = ISLE_EDGE,
+    VISITOR_CHAIR, // One in every town. See news.h
+    LAST_SITE = VISITOR_CHAIR + CHAIRS - 1,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1571,6 +1573,23 @@ const Chapter *meetingChapter(const Save *p);
 const Task *tableTask(const Save *p, int quest); // NULL when it's somebody else's business
 const char *tableHint(const Game *g, int quest);
 const char *tableWords(Game *g, int site); // What the city says now, or NULL
+bool hasNews(const Save *p, int site); // Something to tell you, once the bell has rung at home
+const char *tellNews(Game *g, int site); // Said once, or NULL
+int newsHeard(const Save *p);
+int nextNews(const Save *p); // The nearest person with any, or -1
+int newsSite(int person);
+const char *newsLine(const Save *p, int person);
+bool validNews(const Save *p);
+bool chairOut(const Save *p, int k);
+bool chairTried(const Save *p, int k);
+int chairsTried(const Save *p);
+int nextChair(const Save *p); // -1 once you've sat in all of them
+int chairAt(const Save *p, int area, float x, float z, float r);
+float chairFace(int k);
+Point chairPlace(int k); // Where the legs are. The site is just in front
+int chairSat(const Game *g); // The one you're sitting in, or -1
+const char *chairVisit(Game *g, int site);
+void newsLines(const Save *p, char *out, int size);
 const char *homeWords(const Save *p, int site); // What a friend says once the bell has rung at home, or NULL
 const char *tableVisit(Game *g, int site);
 void dawnInput(Game *g, unsigned h);
