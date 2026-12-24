@@ -87,7 +87,7 @@ int houseOf(int area) {
     return area >= SWEET_SHOP && area < SWEET_SHOP + HOUSEHOLDS ? area - SWEET_SHOP : -1;
 }
 bool ownRoom(int area) {
-    return area == COTTAGE_LOFT || area == SUNROOM;
+    return area == COTTAGE_LOFT || area == SUNROOM || area == TREASURE_HALL;
 }
 int callOf(int area) {
     return area >= NET_LOFT && area < NET_LOFT + ALL_CALLS ? area - NET_LOFT : -1;
@@ -120,6 +120,7 @@ static const Task *homesWay(int from, int to) {
 const Task *roadTo(int from, int to) {
     // The March is reached through the wardens' hall, not under an arch.
     static const Task fort = {0, HOLD_DOOR, "East to Owlhold"};
+    static const Task west = {0, HOLD_OUT, "Out to Bellbough"}, east = {0, MARCH_DOOR, "The big east doors"};
     static const Task out = {0, MARCH_OUT, "Back to Owlhold"};
     static const Task gate = {0, BRIAR_GATE, "The red sign in Blackroot"};
     static const Task leave = {0, BRIAR_OUT, "Back to Blackroot"};
@@ -170,11 +171,14 @@ const Task *roadTo(int from, int to) {
     static const Task winterOut = {0, WINTER_OUT, "Out to the warm"};
     static const Task ladder = {0, ATTIC_DOWN, "Down the ladder"}, garden = {0, SUN_OUT, "Out to the garden"};
     static const Task glass = {0, SUN_DOOR, "The sunroom"}, cottage = {0, COTTAGE, "Your cottage"}, rungs = {0, ATTIC_LADDER, "Up to the loft"};
+    static const Task under = {0, CELLAR_HATCH, "Down under the rug"}, upstairs = {0, CELLAR_OUT, "Up to the cottage"};
     if (ownRoom(from) && to != from)
-        return from == SUNROOM ? &garden : &ladder;
+        return from == SUNROOM ? &garden : from == TREASURE_HALL ? &upstairs : &ladder;
     if (ownRoom(to) && to != from) {
         if (from == HOME && to == COTTAGE_LOFT)
             return &rungs;
+        if (from == HOME && to == TREASURE_HALL)
+            return &under;
         if (from == FIELD)
             return to == SUNROOM ? &glass : &cottage;
         to = FIELD;
@@ -200,6 +204,8 @@ const Task *roadTo(int from, int to) {
         return homesWay(from, to);
     if (houseOf(to) >= 0)
         to = FIELD;
+    if (from == OWLHOLD && to != OWLHOLD)
+        return to == MARCH || to == CHOIR || to == CRYPT ? &east : &west;
     if (from == GULLY && to != GULLY)
         return &gullyOut;
     if (to == GULLY && from != GULLY) {

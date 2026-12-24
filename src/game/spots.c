@@ -29,7 +29,9 @@ bool siteStands(const Game *g, int i) {
         return false;
     if (i == IVI_FRAMES && !framesOpen(p))
         return false;
-    if (i >= GULLY_GATE && !gullyOpen(p, i))
+    if (i >= ODD_PLACE && !troveOpen(p, i))
+        return false;
+    if (i >= GULLY_GATE && i < ODD_PLACE && !gullyOpen(p, i))
         return false;
     if (i >= CHOIR_STEPS && i <= OAR_RACK && !choirOpen(p, i))
         return false;
@@ -51,7 +53,7 @@ int wayTo(int site) {
     static short led[SITES]; // Two more than the answer
     if ((unsigned)site >= SITES || site == COTTAGE) // Your own front door is just your own front door
         return -1;
-    if (site == ATTIC_DOWN) // The needle goes on outside. The ladder doesn't.
+    if (site == ATTIC_DOWN || site == CELLAR_OUT) // The needle goes on outside. The ladder doesn't.
         return HOME;
     if (led[site])
         return led[site] - 2;

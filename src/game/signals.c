@@ -92,7 +92,16 @@ bool validSignals(const Save *p) {
     return (p->flags & ARMED) && p->archery >= count * 5;
 }
 const char *gearName(const Save *p, int id) {
+    if (holds(p, id))
+        return armTrails[armOf(id)].name;
     return id == BOW && p->signals == KINGFISHER ? "Kingfisher" : weapon(id)->name;
+}
+
+// What the other one of the pair is called
+const char *pairName(const Save *p, int id) {
+    Save other = *p;
+    swapArm(&other, id);
+    return gearName(&other, id);
 }
 
 // This is a shooting lane, not a new kind of enemy. A road vane is

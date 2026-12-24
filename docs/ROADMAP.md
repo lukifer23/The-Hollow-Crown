@@ -35,12 +35,12 @@ The owner approved this order on 23 December 2026. Each release is finished, tes
 * [x] **0.992 · Doors in Saltwake and Bellbough.** [Seven of them](TRAVELERS_GUIDE.md#do-come-in), with five puzzles, two shops to buy into and somebody in every one. No plain or empty rooms.
 * [x] **0.993 · Doors in Hushwater, Emberfall and King's Rest.** [Nine of them](TRAVELERS_GUIDE.md#nobody-ever-knocks), with seven things to work out, three more shops and a portrait of whoever's playing.
 * [x] **0.994 · Wild things.** [Eight new neighbors](TRAVELERS_GUIDE.md#wild-neighbors), thirty more of the old ones, and [Snaffle Gully](TRAVELERS_GUIDE.md#snaffle-gully), where the danger is signed and one hot supper settles it.
-* [ ] **0.995 · Treasures.** Weapons, one-of-a-kind items, collections and somewhere at home to show them. Better uses for Frost, Glow and the bell maul.
+* [x] **0.995 · Finders keepers.** [Four weapons, twelve treasures and three collections](TRAVELERS_GUIDE.md#finders-keepers), and a palace under the rug to keep them in. Frost, Glow and the bell maul open hiding places all over the kingdom. Not yet tried on a Tekko.
 * [ ] **0.996 · Music and weather.**
 * [ ] **0.997 · Work, play and money.** Bounties, fishing, more for the club, fairer earnings measured in coins per hour, and more to invest in.
 * [ ] **0.998 · The Age of Dawn, first chapter.** Rebuilding after the ending, and Rime's way to the Starless Isles. It never undoes an ending.
-* [ ] **0.999 · The candidate.** Nothing new. Everything played, checked and measured, with the flashing detector over the whole game again, then the owner's children play it and what they trip over is fixed.
-* [ ] **1.0.** When the owner says so.
+* [ ] **0.999 · The candidate.** Nothing new. Everything played, checked and measured, with the flashing detector over the whole game again, with a one-page guide for the owner's children. They play it when a handheld is back, and what they trip over is fixed in the next small release.
+* [ ] **1.0.** The owner gave the go-ahead on 23 December 2026 to publish it on the way to 1.1, without a handheld. The notes will say so.
 
 Then **1.1** is fixes, reliability and continuity only, and **1.2** is something big, planned with the owner.
 
@@ -54,7 +54,7 @@ The owner asked for these on 23 December 2026. The order is a proposal. What's t
 * [x] **Somebody to share it with.** [0.98](TRAVELERS_GUIDE.md#room-for-two) has three newcomers, nine funny favors and a party on the green. The player picks "get married" or "best friends", and it works the same either way. Everybody in it is a grown-up. The owner has approved the best friend choice.
 * [x] **Garden, hunting and prospecting.** Each one is a skill with things to learn, find and make. [0.99](TRAVELERS_GUIDE.md#muddy-knees) has a club for them. The hunting is following footprints, and nobody gets hurt.
 * [x] **A livelier wild.** [0.994](TRAVELERS_GUIDE.md#wild-neighbors). More kinds of animals and more of them, and more hostile creatures and people in the places that suit them. Danger stays behind its signs.
-* [ ] **Things to find.** Weapons, unique items and collections worth hunting for.
+* [x] **Things to find.** [0.995](TRAVELERS_GUIDE.md#finders-keepers). Weapons, unique items and collections worth hunting for.
 * [ ] **Music and weather.** More tunes, and weather that changes how a place looks and sounds. [0.98](VALIDATION.md#098--room-for-two) has rainbows and drifting petals.
 * [ ] **More to look at.** Buildings, bosses and interiors, alongside all of the above.
 

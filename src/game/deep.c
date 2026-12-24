@@ -585,7 +585,7 @@ bool askGlow(Game *g, Cmd *c) {
         g->attack || g->dodge || g->parade.active)
         return false;
     bool dark = p->area >= LISTENING_MINE && p->area <= UNLIT_ROOMS;
-    if (!dark && ((!outside(p->area) && p->area != VAULT && !signedDanger(p->area)) || !foesNear(g, GLOW_REACH + 2)))
+    if (!dark && ((!outside(p->area) && p->area != VAULT && !signedDanger(p->area)) || !foesNear(g, GLOW_REACH + 2)) && propNear(g, ASKS_GLOW, GLOW_REACH) < 0)
         return false;
     for (int n = 0; n < ENCOUNTERS; n++)
         if (hostile(g, n) && g->enemy[n].pulse && (g->enemy[n].wind || g->enemy[n].wave) &&
@@ -607,8 +607,9 @@ bool askGlow(Game *g, Cmd *c) {
 void glowSpell(Game *g) {
     const Save *p = &g->p;
     int dazzled = 0;
-    g->fight.glow = GLOW_TICKS + (p->deep & SPARE_LIGHT ? GLOW_TICKS / 2 : 0);
+    g->fight.glow = GLOW_TICKS + (p->deep & SPARE_LIGHT ? GLOW_TICKS / 2 : 0) + (treasured(p, POCKET_DARK) ? GLOW_TICKS / 3 : 0);
     g->sound = MAGIC;
+    askProps(g, ASKS_GLOW, GLOW_REACH);
     for (int n = 0; n < ENCOUNTERS; n++) {
         Enemy *e = g->enemy + n;
         if (!canChill(g, n) || is(encounters[n].kind, LEADER) || dist(e->x - p->x, e->z - p->z) > GLOW_REACH ||

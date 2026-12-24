@@ -444,6 +444,7 @@ static void (*const checks[])(void) = {
     visitsChecks,
     neighborsChecks,
     gullyChecks,
+    troveChecks,
     hillsideChecks,
     housemateChecks,
     tradesChecks,
@@ -752,6 +753,24 @@ int main(int argc, char **argv) {
         coastWalk();
         cityWalk();
         neighborsWalk();
+    }
+    else if (!strcmp(argv[2], "underarug")) {
+        beforeBellWalk();
+        cellarWalk();
+    } else if (!strcmp(argv[2], "fullhall"))
+        fullHallWalk();
+    else if (!strcmp(argv[2], "treasures")) {
+        owlholdWalk(false);
+        marchWalk(true);
+        keeperWalk(false, true);
+        frostWalk();
+        emberWalk();
+        deepWalk();
+        travelTo(PILLOW_DOOR);
+        use(PILLOW_DOOR);
+        coastWalk();
+        cityWalk();
+        treasuresWalk();
     }
     else if (!strcmp(argv[2], "onehotsupper"))
         supperWalk();

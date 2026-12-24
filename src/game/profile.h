@@ -235,6 +235,7 @@ typedef struct {
     uint16_t wildLife[WILD_PAGES]; // Eight neighbors, and the frames they go in. See wilds.h.
     unsigned frames;
     unsigned gully; // Snaffle Gully, and what went home. See gully.h.
+    unsigned arms, oddities, keeping; // Everything in the cellar under the rug. See trove.h.
     unsigned company; // Three newcomers, and which of them moved in. See housemate.h.
     unsigned cottage; // What Talla has built, and the colors. See hillside.h.
     unsigned finery, dressed; // Pretty things, and which of them are on. See finery.h.

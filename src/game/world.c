@@ -444,6 +444,26 @@ static const Fixture fixtures[] = {{BELLBOUGH, -1, -17, -12, 2.926f, 1.08f, 2.29
                                    {GULLY, GULLY_CHEST, 17.4f, -1.4f, .5f, .8f, .8f},
                                    {GULLY, MA_STAND, 6.4f, 20.4f, .9f, .9f, 1.6f},
                                    {GULLY, HEAP, 0, 22.4f, 1.9f, 1, 1.5f},
+                                   {FIELD, ODD_PLACE + 0, 32.9f, 1.2f, .55f, 0, 1.1f},
+                                   {WINDMERE, ODD_PLACE + 1, -19.1f, 43.5f, .55f, 0, 1.1f},
+                                   {SPINE, ODD_PLACE + 3, 16.4f, -6.7f, .55f, 0, 1.1f},
+                                   {BLACKROOT, ODD_PLACE + 4, -21.5f, -8.8f, .55f, 0, 1.1f},
+                                   {BELLBOUGH, ODD_PLACE + 5, -6.6f, 57.9f, .55f, 0, 1.1f},
+                                   {OWLHOLD, ODD_PLACE + 6, -7.9f, -6.6f, .55f, 0, 1.6f},
+                                   {MARCH, ODD_PLACE + 7, 20.5f, 16.5f, .55f, 0, 1.1f},
+                                   {EMBERFALL, ODD_PLACE + 8, 8.3f, 0, .55f, 0, 1.1f},
+                                   {UNDERDEEP, ODD_PLACE + 9, -7.5f, -10.3f, .55f, 0, 1.6f},
+                                   {KINGS_REST, ODD_PLACE + 11, 18.5f, -20.4f, .55f, 0, 1.1f},
+                                   {WINDMERE, ODD_PLACE + 15, 25.3f, 1.3f, .55f, 0, 1.6f},
+                                   {OWLHOLD, ODD_PLACE + 16, -8, 10.4f, .55f, 0, 1.6f},
+                                   {FIELD, ODD_PLACE + 17, -27.3f, 3.3f, .55f, 0, 1.6f},
+                                   {FIELD, ODD_PLACE + 18, -60.7f, 18.3f, .55f, 0, 1.1f},
+                                   {BLACKROOT, ODD_PLACE + 19, 17.8f, 52.7f, .55f, 0, 1.1f},
+                                   {EMBERFALL, ODD_PLACE + 20, 5.3f, -15.3f, .55f, 0, 1.1f},
+                                   {KINGS_REST, ODD_PLACE + 22, -4.6f, -5.6f, .55f, 0, 1.6f},
+                                   {FIELD, ODD_PLACE + 23, 59.7f, 17.2f, .55f, 0, 1.1f},
+                                   {TREASURE_HALL, VELVET_MOLE, 3.6f, -7.6f, .36f, 0, 1.2f},
+                                   {TREASURE_HALL, CELLAR_GUEST, -4, -7.4f, .34f, 0, 1.6f},
                                    {FIELD, IVI_FRAMES, -2.75f, 16.9f, 1.02f, .16f, 2},
                                    {BLACKROOT, NIGHT_WELL, 29, 39, .87f, 0, 1.4f},
                                    {BLACKROOT, FOX_PERCH, -29, 44, .43f, 0, 1.8f},
@@ -563,6 +583,8 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
         if (area >= ROUND_ROOM && area <= BAD_WINTER && tableSolid(area, x, z, r, height))
             return true;
         if (area == GULLY && gullySolid(x, z, r, height))
+            return true;
+        if (area == TREASURE_HALL && troveSolid(x, z, r, height))
             return true;
         if (area == THORNWILD && wildSolid(x, z, r, height))
             return true;

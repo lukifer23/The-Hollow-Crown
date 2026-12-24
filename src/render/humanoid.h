@@ -69,6 +69,7 @@ typedef struct {
     Dive dive;
     bool surfing, handrail, reading, offDuty, laden, leading;
     int activity;
+    bool other; // The second of a pair. See trove.h
     bool fisher, mirror, guard, seated, riding, atTable, skating, airborne, display, talking,
         evading;
 } Pose;

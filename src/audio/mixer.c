@@ -383,6 +383,12 @@ static void effect(Mixer *m, const Game *g) {
     case HUSH_PLOP:
         fx(m, S_PLOP, 60, .2f);
         break;
+    case PAN_DONG:
+        // One frying pan, held by the handle, and very pleased with itself.
+        fx(m, S_BELL, 67 + v, .2f);
+        fx(m, S_BELL, 74 + v, .07f);
+        fx(m, S_DRUM, 57, .16f);
+        break;
     case DEEP_BELL:
         // Osier's bell, from under the water. More felt than heard.
         fx(m, S_DRUM, 38, .27f);

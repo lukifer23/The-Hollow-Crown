@@ -183,6 +183,11 @@ bool verifyRun(const Game *g, const char *name) {
                (s.calls & TIDE_DONE) && s.gold == p->gold && valid(p);
     if (!strcmp(name, "neighbors")) // Two rows of four frames
         return s.frames == p->frames && s.gold == p->gold && sideDone(&s, SIDE_FRAMES) && valid(p);
+    if (!strcmp(name, "underarug")) // One boot, a few small things, and a visitor already
+        return s.area == TREASURE_HALL && s.arms == p->arms && treasured(&s, LEFT_BOOT) && s.keeping == p->keeping && cellarGuest(&s) && s.gold == p->gold && valid(p);
+    if (!strcmp(name, "treasures")) // All forty
+        return s.arms == p->arms && s.oddities == p->oddities && s.keeping == p->keeping && armsOwned(&s) == ARMS && treasuresFound(&s) == ODDITIES &&
+               onShow(&s) == ODDITIES + ARMS + SETS * SET_SIZE && s.gold == p->gold && valid(p);
     if (!strcmp(name, "onehotsupper")) // One trout, and nobody was so much as poked
         return s.area == SPINE && s.gully == p->gully && (s.gully & HAD_SUPPER) && !(s.gully & BEAT_MA) && gullyDone(&s) && !s.weapon &&
                !s.supper && s.gold == p->gold && valid(p);

@@ -56,7 +56,7 @@ int mastery(const Save *p, int id) {
     return 2 * rank(p, discipline(id));
 }
 int teaHealing(const Save *p) {
-    return 50 + 5 * rank(p, CRAFT);
+    return 50 + 5 * rank(p, CRAFT) + (treasured(p, LAST_SUMMER) ? 10 : 0);
 }
 void gainExperience(Save *p, int xp) {
     if (xp > 0)

@@ -1,12 +1,23 @@
-# The Hollow Crown · 0.994 · Wild Things
+# The Hollow Crown · 0.995 · Finders Keepers
 
-**0.994 is built, tested and installed on the original Tekko.** The second has 0.97. Both are released for play. **The third still has 0.94, which has a [save fault](VALIDATION.md#0951--a-bow-and-a-needle), so update it as soon as it's connected.** The [refinement pass](ROADMAP.md#the-refinement-pass) is under way. See [Next](#next).
+**0.995 is built and tested on Linux and on ARMv7 under emulation. It has never run on a real Tekko.** The original Tekko has 0.994 and the second has 0.97. Both are released for play. The owner has unplugged the handhelds and asked for the work to go on through 1.1 without one, 1.0 included. **When one comes back:** back up its saves, install the newest build, then do the full physical check. **The third still has 0.94, which has a [save fault](VALIDATION.md#0951--a-bow-and-a-needle), so update it as soon as it's connected.** The [refinement pass](ROADMAP.md#the-refinement-pass) is under way. See [Next](#next).
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
 The original Tekko has [0.994](VALIDATION.md#physical-0994), with 0.993 under `.pre-0994`, 0.992 under `.pre-0993`, 0.991 under `.pre-0992`, 0.99 under `.pre-0991`, 0.97 under `.pre-099` and 0.94 under `.pre-097`. The [third](VALIDATION.md#physical-094) has 0.94, with 0.93 under `.pre-094` and 0.76 under `.pre-093`. The [second](VALIDATION.md#physical-097) has 0.97, with 0.76 under `.pre-097`. Each keeps its older game and saves under `.pre-076`. All three use /home/player/hollow-crown-preview and a reversible [menu tile](TEKKO.md#home-menu). Down three times from Barrelwing, then A. Doom is under X → Left → Native. 0.49 verified the letter and wing color, Gannet, both records and the east-first ferry. 0.50 verified both jumps on the courier route and a trip through the flock on the installed game. 0.51 verified an unarmed watchtower visit, the farm and Long Road. The 0.31 measurements cover the story, Fox, Long Road, Kestrel, Crossing and Ridge. The original unit's previous 0.67 game and verified data snapshot carry the suffix `.pre-069`. Preserve the older `.pre-093`, `.pre-092`, `.pre-091`, `.pre-090`, `.pre-089`, `.pre-088`, `.pre-087`, `.pre-086`, `.pre-085`, `.pre-084`, `.pre-083`, `.pre-082`, `.pre-081`, `.pre-080`, `.pre-079`, `.pre-078`, `.pre-077`, `.pre-076`, `.pre-075`, `.pre-074`, `.pre-073`, `.pre-072`, `.pre-071`, `.pre-071a`, `.pre-067`, `.pre-066`, `.pre-061`, `.pre-060`, `.pre-059`, `.pre-057`, `.pre-0531`, `.pre-052`, `.pre-051`, `.pre-050`, `.pre-049`, `.pre-047`, `.pre-046`, `.pre-045`, `.pre-0431`, `.pre-042`, `.pre-041`, `.pre-040`, `.pre-039`, `.pre-038`, `.pre-037`, `.pre-036`, `.pre-035`, `.pre-034` and `.pre-031` recovery pairs too. The second ran a 200-frame startup and walk with an isolated profile. On the third, story and score (0.63), signs and lamps (0.68) ran with temporary profiles. All three menu hashes matched on their last checks. Keep the previous preview, menu backups and original saves. Recheck device identity and supervisor state before any further work. Never interrupt a game or automate input into a real profile. The test runner uses a temporary directory and the package includes its command traces.
 
 ## Current build
+
+0.995 adds the Treasure Cellar, twelve treasures, four weapons and three collections. Three new records, and format 29 stays. See [validation](VALIDATION.md#0995--finders-keepers).
+
+* **`trove.c` is the rules, `troveplan.c` is the floor and the names, and `render/trove.c` is the pictures.** See [architecture](ARCHITECTURE.md#finders-keepers).
+* **Ask `holds`, not `p->weapon`,** when it matters which of a pair is in hand. The four new weapons share the old four's numbers.
+* **Every chapter has to give a direction from every place.** `waysFromEverywhere` in `tests/discover.c` asks 14,300 times. It found chapters that said "Explore the valley" from inside Owlhold and the older rooms.
+* **Little pools are solid until they're frozen.** The road tools know. The simple walker in the older tests doesn't, so keep pools off its lines.
+* **`flicker` now looks at everything on show and at every hiding place, shut and open,** with a limit for small things. It also fails if opening one adds nothing that can be seen.
+* The local archive is `build/archive/Long-Road-0995.tar.gz`.
+
+## Previous build · 0.994
 
 0.994 adds eight wild neighbors, thirty more of the older animals and Snaffle Gully. Ten new records, and format 29 stays. See [validation](VALIDATION.md#0994--wild-things).
 

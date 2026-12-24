@@ -613,6 +613,7 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.stride = p.lean = p.lift = 0;
         if (packView(g)) {
             p.weapon = gear[g->row].id;
+            p.other = holds(&g->p, p.weapon);
             p.fisher = g->p.signals == KINGFISHER;
             p.turn = 0;
             p.roll = -.014f;

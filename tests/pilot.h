@@ -88,6 +88,10 @@ void supperWalk(void);
 void ringFor(int stop); // By the bells
 void snafflesWalk(void);
 void gullyChecks(void);
+void cellarWalk(void);
+void treasuresWalk(void);
+void fullHallWalk(void);
+void troveChecks(void);
 void visitsChecks(void);
 void knockEntry(void);
 void hillsideWalk(void);

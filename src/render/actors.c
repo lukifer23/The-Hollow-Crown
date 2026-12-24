@@ -675,6 +675,7 @@ void scene(Game *g) {
     if ((!portrait || sketch) && g->page >= PLAY) {
         neighborScene(g);
         gullyGate(g);
+        troveOutdoors(g);
         ivisFrames(g);
     }
     foes(g);
@@ -696,6 +697,8 @@ void scene(Game *g) {
         schoolScene(g);
     if (a == HOME || a == INN)
         furnishings(g);
+    if (a == HOME && g->page >= PLAY)
+        cellarHatch(g);
     if (a == UNDERFAIR)
         fairScene(g);
     else if (a == NIGHT_ROOM)
@@ -767,6 +770,8 @@ void scene(Game *g) {
         homeScene(g);
     else if (callOf(a) >= 0)
         callScene(g);
+    else if (a == TREASURE_HALL)
+        treasureScene(g);
     else if (ownRoom(a))
         annexScene(g);
     else if (a == BRIAR) {

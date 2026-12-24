@@ -213,7 +213,8 @@ const char *hintFor(const Game *g, int quest) {
                "here ever crosses the gold line.";
     if (ownRoom(p->area))
         return p->area == SUNROOM ? "This is your sunroom. The pots like water once a day. The door's at the south end."
-                                  : "This is your loft. The ladder's at the south end.";
+               : p->area == TREASURE_HALL ? "This is under your rug. Everything that you find goes on show by itself. The stairs are at the south end."
+                                          : "This is your loft. The ladder's at the south end.";
     if (houseOf(p->area) >= 0 || callOf(p->area) >= 0)
         return "You're in somebody's house. Have a good look round. The door out is at the south end.";
     if (p->area == INN_CELLAR)
@@ -1000,7 +1001,12 @@ void journalInput(Game *g, Cmd c) {
         g->row = 0;
         g->notice = 0;
     } else if (g->bookTab == PACK && (h & A) && g->p.weapon) {
-        g->p.weapon = gear[g->row].id;
+        int id = gear[g->row].id;
+        if (g->p.weapon == id && ownsArm(&g->p, armOf(id))) { // Pressed again, it's the other one of the pair
+            swapArm(&g->p, id);
+            g->save = 1;
+        }
+        g->p.weapon = id;
         g->sound = STEEL;
     }
 }

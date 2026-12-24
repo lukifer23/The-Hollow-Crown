@@ -1,3 +1,4 @@
+#include "dungeon.h"
 #include "animal.h"
 #include "thicket.h"
 #include "interface.h"
@@ -258,7 +259,7 @@ int rowansPost(const Save *p, int blanket, int antlers) {
                : blanket == STAR_BLANKET ? STAR_POST
                : p->fold & WOOL_GIFT     ? HILL_BLANKET
                                          : LETTER_POST;
-    return post | (antlers + 1) << POST_FINERY;
+    return post | (antlers + 1) << POST_FINERY | (rowanSock(p, 0, 0) ? SOCKED : 0);
 }
 void fittingScene(const Game *g) {
     float t = g->poseTime * DT, angle = PI - .52f + g->spin;

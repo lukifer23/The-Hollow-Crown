@@ -111,12 +111,16 @@ static int bigger(const void *a, const void *b) {
 }
 static float worst, total;
 static int failed;
+static float allowed = .2f; // Treasures are small, and get looked at closely
 static void scan(const char *name, bool outdoors, int show) {
     static Clash found[9000];
     const float near = .0002f; // With 24 bits, enough at the far end of the longest hall
     int n = 0;
     float sum = 0;
     gather();
+    if (show)
+        printf("%s: %d faces\n", name, count);
+    assert(count || allowed > .1f); // An empty place never flashes, and proves nothing
     for (int i = 0; i < count; i++)
         for (int j = i + 1; j < count && facets[j].lo.x <= facets[i].hi.x + near; j++) {
             const Facet *a = facets + i, *b = facets + j;
@@ -145,12 +149,42 @@ static void scan(const char *name, bool outdoors, int show) {
     if (n && found[0].size > worst)
         worst = found[0].size;
     total += sum;
-    bool bad = (n && found[0].size > .2f) || sum > 4.5f;
+    bool bad = (n && found[0].size > allowed) || sum > 4.5f;
     if (bad || (show && n))
         printf("%s: %d clashes, %.2f square metres\n", name, n, sum);
     for (int k = 0; k < n && k < (show ? show : bad ? 6 : 0); k++)
         printf("  %.3f at %.2f %.2f %.2f   %06x and %06x\n", found[k].size, found[k].at.x, found[k].at.y, found[k].at.z, found[k].a, found[k].b);
     failed += bad;
+}
+// Whatever opening a hiding place adds has to be somewhere that can be seen.
+// The chalk pictures were once a finger's width inside their stones.
+static Facet shut[20000];
+static int shutCount;
+static void somethingToSee(const char *name, const Site *s) {
+    // From a few steps off, on the side that most people come from
+    float y = surface(s->area, s->x, s->z), way = outside(s->area) ? atan2f(-s->x, 24 - s->z) : s->x > 0 ? -PI / 2 : PI / 2;
+    V from = {s->x + 2.6f * sinf(way), y + 1.7f, s->z + 2.6f * cosf(way)};
+    int added = 0, seen = 0;
+    for (int i = 0; i < count; i++) {
+        const Facet *f = facets + i;
+        V at = blend(f, .34f, .33f, .33f), d = minus(at, from);
+        bool old = f->size < .0004f || fabsf(dot(f->n, d)) < .05f; // Nothing edge on
+        for (int k = 0; k < shutCount && !old; k++)
+            old = !memcmp(shut[k].p, f->p, sizeof f->p);
+        if (old)
+            continue;
+        added++;
+        bool hidden = false;
+        for (int j = 0; j < count && !hidden; j++) {
+            const Facet *o = facets + j;
+            float k = dot(o->n, d), t = fabsf(k) < 1e-5f ? 0 : (o->d - dot(o->n, from)) / k;
+            hidden = t > .01f && t < .996f && covers(o, along(from, d, t), .01f);
+        }
+        seen += !hidden;
+    }
+    if (seen < 30)
+        printf("%s opens, and %d of %d new faces can be seen\n", name, seen, added);
+    assert(seen >= 30);
 }
 int main(int argc, char **argv) {
     static Game g;
@@ -222,6 +256,50 @@ int main(int argc, char **argv) {
         bellboughCell(0, (int)floorf(TREE_COURT_Z / 16.f) * 16);
         scan("The Common Tree", true, one ? 20 : 0);
         places_++;
+    }
+    if (MINE(302)) { // Everything on show, a guest to see it, and the way down
+        allowed = .012f;
+        g.p.flags |= DEED;
+        g.p.arms = SAW_CELLAR | MET_VELVET | 0xff;
+        g.p.oddities = (1 << ODDITIES) - 1;
+        g.p.keeping = SET_BITS & ~SOCKS_OFF;
+        g.p.area = TREASURE_HALL;
+        wide = places[TREASURE_HALL].width + .1f, deep = places[TREASURE_HALL].depth + .1f;
+        for (int day = 0; day < 8; day++) {
+            nv = 0;
+            g.p.sunrises = day;
+            treasureScene(&g);
+            scan("Treasures on show", false, one ? 20 : 0);
+        }
+        wide = deep = 1e9f;
+        g.p.area = HOME;
+        g.p.x = -2.7f, g.p.z = -2.6f;
+        nv = 0;
+        cellarHatch(&g);
+        scan("The hatch", false, one ? 20 : 0);
+        places_ += 2;
+    }
+    if (MINE(303)) { // Every hiding place, shut and open
+        allowed = .012f;
+        for (int k = 0; k < PROPS; k++) {
+            const Site *s = sites + ODD_PLACE + k;
+            for (int open = 0; open < 2; open++) {
+                g.p = (Save){.hp = 100, .area = s->area, .x = s->x, .z = s->z - 1.4f, .weapon = MAUL, .flags = ARMED};
+                g.trove.open = open ? k + 1 : 0, g.trove.openFor = 99;
+                nv = 0;
+                country = s->area;
+                eye = (V){s->x, surface(s->area, s->x, s->z) + 2, s->z - 4};
+                troveOutdoors(&g);
+                scan(s->name, true, one ? 20 : 0);
+                if (open && propAsks(k) != ASKS_FROST) // Ice is only ice
+                    somethingToSee(s->name, s);
+                shutCount = count;
+                assert(count < COUNT(shut));
+                memcpy(shut, facets, count * sizeof *facets);
+            }
+            country = FIELD;
+            places_++;
+        }
     }
     fflush(stdout);
     assert(!failed);

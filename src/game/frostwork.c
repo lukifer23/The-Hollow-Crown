@@ -36,7 +36,7 @@ bool canChill(const Game *g, int n) {
 bool askFrost(Game *g, Cmd c) {
     const Save *p = &g->p;
     if (!(c.held & L) || !knowsFrost(p) || !p->weapon || p->riding || g->parade.active ||
-        (!outside(p->area) && p->area != VAULT && !signedDanger(p->area)))
+        (!outside(p->area) && p->area != VAULT && !signedDanger(p->area) && propNear(g, ASKS_FROST, 4) < 0))
         return false;
     g->fight.askFrost = true;
     return true;
@@ -47,6 +47,7 @@ void frostSpell(Game *g) {
     float s = sinf(g->face), c = cosf(g->face);
     int found = 0;
     g->sound = FROST_SOUND;
+    askProps(g, ASKS_FROST, 4);
     for (int n = 0; n < ENCOUNTERS; n++) {
         if (!canChill(g, n))
             continue;
@@ -56,7 +57,7 @@ void frostSpell(Game *g) {
         if (d > FROST_REACH + r || x * s + z * c < d * .86f - r ||
             !clear(p->area, p->x, p->z, e->x, e->z))
             continue;
-        e->chill = CHILL + 15 * rank(p, SORCERY) + (g->opt.mode ? 0 : 90) + (p->table & LAST_ICICLE ? 60 : 0);
+        e->chill = CHILL + 15 * rank(p, SORCERY) + (g->opt.mode ? 0 : 90) + (p->table & LAST_ICICLE ? 60 : 0) + (treasured(p, STAYED_WAVE) ? 60 : 0);
         e->flash = 6;
         e->last = (Point){p->x, p->z};
         e->memory = 174;

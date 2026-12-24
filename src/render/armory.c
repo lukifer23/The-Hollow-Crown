@@ -185,8 +185,13 @@ void armory(Game *g) {
     }
     rect(281, 266, 320, 1, GOLD, 133);
     label(285, 277, 0, CREAM, "%d damage", power);
-    label(451, 277, 0, CREAM, "%.0f m reach", w->reach);
-    if (ready)
+    label(451, 277, 0, CREAM, "%.0f m reach", weaponReach(p, w->id));
+    bool pair = ownsArm(p, armOf(w->id)), other = holds(p, w->id);
+    if (pair) {
+        rect(281, 304, 322, 28, INK, 170);
+        icon(289, 307, 21, I_CROWN, GOLD);
+        label(317, 308, 0, TEAL, ready ? "A   Swap for %s" : "One of a pair, with %s", pairName(p, w->id));
+    } else if (ready)
         label(285, 308, 0, TEAL, "%s", forged ? "Talla's upgrade" : "Equipped");
     else
         label(285, 308, 0, difference >= 0 ? TEAL : RUST, "%+d damage per hit", difference);
@@ -203,10 +208,11 @@ void armory(Game *g) {
                               : "R2 fires. Hold L1 + R2 for a stronger shot. Release R2.",
         mana, "Hold X for a 24 stamina slam. Release on blue for a clear note."};
     _Static_assert(COUNT(tips) == COUNT(gear), "one tip per tool");
-    paragraph(tips[g->row], 285, 346, 309, MUTED);
+    paragraph(other ? armTrails[armOf(w->id)].trick : tips[g->row], 285, 346, 309, other ? CREAM : MUTED);
     rect(18, 428, 604, 38, INK, 242);
     label(-320, 435, 0, CREAM, "%s",
-          g->p.amber & AMBER_RETURN ? "A Equip   X Moves   Y Supplies   R2 Ledger   B Close"
+          g->p.amber & AMBER_RETURN ? (pair && ready ? "A Swap   X Moves   Y Supplies   R2 Ledger   B Close" : "A Equip   X Moves   Y Supplies   R2 Ledger   B Close")
+          : pair && ready           ? "A  Swap     X  Moves     Y  Supplies     B  Close"
                                     : "A  Equip     X  Moves     Y  Supplies     B  Close");
 }
 

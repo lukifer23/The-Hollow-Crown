@@ -368,7 +368,19 @@ static const SideNotice sides[SIDE_NOTICES] = {
     [SIDE_FRAMES] = {"Eight empty frames", "Eight neighbors live in eight places and NOBODY has drawn them. Stand still and they'll come out. Frames by my house. - Ivi",
                      "Look at the frames beside Ivi's house."},
     [SIDE_GULLY] = {"Who took my sock?", "One sock, one rolling pin, one tea cozy. ALL GONE. There are small muddy feet going up the mountain.   - Yara",
-                    "Find the red sign on the White Spine. Take a hot supper."}};
+                    "Find the red sign on the White Spine. Take a hot supper."},
+    [SIDE_BODKIN] = {"A very small knight", "Dame Pipkin was so short that she had to be QUICK. Her sword's under one of the cold pools. Three pools. Try Bellwater.   - V",
+                     "Freeze the little pools. Joss teaches Frost."},
+    [SIDE_HOPSCOTCH] = {"The duck was fine", "There's a story in chalk that only shows when you Glow. A girl, a bow and a duck. It starts on a stone at Windmere.   - V",
+                        "Glow by the blank old stones. Tuck teaches Glow."},
+    [SIDE_COME_BACK] = {"Lost: one staff", "LOST by a wizard, a long time ago. It ALWAYS comes back, he said. It hasn't. He left clues. Start at the Glass Coast.   - V",
+                        "Follow the clues. A pool, a picture and a rock."},
+    [SIDE_NUMBER_NINE] = {"Something goes clang", "A giant hid her best frying pan, and wrote on the rocks. COLD, WARMER, HOT. The COLD one's west of the bell.   - V",
+                          "Crack the rocks. Talla makes the bell maul."},
+    [SIDE_TREASURES] = {"Wanted: treasures", "Twelve empty stands, very well dusted. If you find something odd, I'd love to look after it. I'm under your rug.   - Velvet",
+                        "Look for something odd in every place you go."},
+    [SIDE_KEEPING] = {"Eight of everything", "Lost bells. Odd socks. Stones with faces. There are eight of each, and they're ever so small. Mind your feet.   - Velvet",
+                      "Look on the ground, all over the kingdom."}};
 const SideNotice *sideNotice(int k) {
     return (unsigned)k < SIDE_NOTICES ? sides + k : NULL;
 }
@@ -408,6 +420,15 @@ bool sideDone(const Save *p, int k) {
         return wildFriend(p);
     case SIDE_GULLY:
         return gullyDone(p);
+    case SIDE_BODKIN:
+    case SIDE_HOPSCOTCH:
+    case SIDE_COME_BACK:
+    case SIDE_NUMBER_NINE:
+        return ownsArm(p, k - SIDE_BODKIN);
+    case SIDE_TREASURES:
+        return treasuresFound(p) == ODDITIES;
+    case SIDE_KEEPING:
+        return setShown(p, LOST_BELLS) && setShown(p, ODD_SOCKS) && setShown(p, PAINTED_STONES);
     case SIDE_CLUB:
         return fullMember(p);
     case SIDE_NEWCOMERS:
@@ -459,6 +480,17 @@ bool sideOpen(const Save *p, int k) {
         return framesOpen(p);
     case SIDE_GULLY:
         return p->snow & MET_YARA || p->gully;
+    case SIDE_BODKIN: // Each goes up once you've been where it starts, or near whoever can teach you
+        return beenTo(p, MAP_BELLBOUGH) || armStep(p, BODKIN);
+    case SIDE_HOPSCOTCH:
+        return beenTo(p, MAP_HUSHWATER) || armStep(p, HOPSCOTCH);
+    case SIDE_COME_BACK:
+        return beenTo(p, MAP_COAST) || armStep(p, COME_BACK);
+    case SIDE_NUMBER_NINE:
+        return p->maul || armStep(p, NUMBER_NINE);
+    case SIDE_TREASURES:
+    case SIDE_KEEPING:
+        return p->flags & DEED || onShow(p);
     case SIDE_CLUB:
     case SIDE_NEWCOMERS:
         return completed(p, Q_BELL);
@@ -483,6 +515,8 @@ int sideArea(const Save *p, int k) {
         return framesNext(p) < 0 ? FIELD : wildArea(framesNext(p));
     if (k == SIDE_GULLY)
         return GULLY;
+    if (k >= SIDE_BODKIN && k <= SIDE_KEEPING)
+        return sideSite(p, k) < 0 ? FIELD : sites[sideSite(p, k)].area;
     if (k == SIDE_INN)
         return BELLWATER; // The board with the price on it is outside.
     if (k == SIDE_HUNTS && !(p->wild & READ_HUNTS))
@@ -514,6 +548,26 @@ int sideSite(const Save *p, int k) {
         return framesNext(p) < 0 ? IVI_FRAMES : -1;
     case SIDE_GULLY:
         return gullySettled(p) ? HEAP : -1;
+    case SIDE_BODKIN:
+    case SIDE_HOPSCOTCH:
+    case SIDE_COME_BACK:
+    case SIDE_NUMBER_NINE: {
+        int arm = k - SIDE_BODKIN;
+        return ownsArm(p, arm) ? -1 : propSite(p, armTrails[arm].steps[armStep(p, arm)]);
+    }
+    case SIDE_TREASURES:
+        return nextTreasure(p) < 0 ? -1 : propSite(p, nextTreasure(p));
+    case SIDE_KEEPING: // A finished set wants taking home first.
+        for (int i = 0; i < SETS; i++)
+            if (setCount(p, i) == SET_SIZE && !setShown(p, i) && p->flags & DEED)
+                return SET_WALL + i;
+        for (int i = 0; i < SETS; i++)
+            if (nextPiece(p, i) >= 0 && (sites[KEEPING + nextPiece(p, i)].area == p->area || beenTo(p, farStopOf(sites[KEEPING + nextPiece(p, i)].area))))
+                return KEEPING + nextPiece(p, i);
+        for (int i = 0; i < SETS; i++)
+            if (nextPiece(p, i) >= 0)
+                return KEEPING + nextPiece(p, i);
+        return -1;
     case SIDE_CLUB:
         return BURDOCK;
     case SIDE_CALLS:

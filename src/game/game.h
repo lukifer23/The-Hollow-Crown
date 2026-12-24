@@ -171,7 +171,7 @@ enum {
 typedef struct {
     uint64_t chapters, sides; // One bit each, and room for 64 of either
 } BoardNews;
-enum { LIST_SIDES = 21 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_SIDES = 27 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_ASIDE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -239,7 +239,8 @@ enum {
     SEAL_BARK,
     SQUEAK,
     SNUFFLE,
-    SOFT_COO
+    SOFT_COO,
+    PAN_DONG // Number Nine
 };
 // These IDs are part of the persistent world format.
 enum {
@@ -326,6 +327,7 @@ enum {
     TOY_ROOM = 80,
     COCOA_ROOM = 81,
     GULLY = 82,
+    TREASURE_HALL = 83, // Under your rug. See trove.h.
     AREAS
 };
 typedef struct {
@@ -900,7 +902,16 @@ enum {
     MA_STAND,
     GULLY_CHEST,
     PEG, // Three washing lines
-    LAST_SITE = PEG + 2,
+    ODD_PLACE = PEG + 3, // Twenty-four hiding places, and twenty-four small things. See trove.h
+    KEEPING = ODD_PLACE + 24,
+    CELLAR_HATCH = KEEPING + 24,
+    CELLAR_OUT,
+    ARM_ARCH,
+    PLINTH = ARM_ARCH + 4,
+    SET_WALL = PLINTH + 12,
+    VELVET_MOLE = SET_WALL + 3,
+    CELLAR_GUEST,
+    LAST_SITE = CELLAR_GUEST,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1024,6 +1035,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "farmap.h"
 #include "table.h"
 #include "gully.h"
+#include "trove.h"
 #include "sluice.h"
 #include "winter.h"
 #include "flight.h"
@@ -1279,6 +1291,7 @@ typedef struct {
     bool dawnSure;             // Asked once. It asks twice.
     int dawnTurn, bellSwing;   // The light, and then the bell
     unsigned stovesLit;
+    Trove trove;
     short sheets[PEGS]; // Ticks until each washing line is up again
     bool sitting; // Only ever somebody else's
     Cable line;
@@ -1508,6 +1521,42 @@ void gullyWon(Game *g, int n);
 void washdayMood(Game *g, int n, float d);
 void gullyTick(Game *g);
 const char *gullyVisit(Game *g, int site);
+extern const CryptWall trovePillars[];
+extern const int trovePillarCount;
+bool troveSolid(float x, float z, float r, float height);
+bool poolBlocks(const Save *p, float x, float z, float r);
+int propAsks(int prop);
+int armStep(const Save *p, int k);
+bool ownsArm(const Save *p, int k);
+int armsOwned(const Save *p);
+bool wields(const Save *p, int k);
+int armOf(int weaponId);
+bool holds(const Save *p, int weaponId); // The other one of the pair
+void swapArm(Save *p, int weaponId);
+const char *pairName(const Save *p, int id);
+bool treasured(const Save *p, int k);
+int treasuresFound(const Save *p);
+int setCount(const Save *p, int set);
+bool setShown(const Save *p, int set);
+int onShow(const Save *p);
+bool validTrove(const Save *p);
+bool propDone(const Save *p, int prop);
+bool poolFrozen(const Save *p, int prop);
+bool propOpen(const Game *g, int prop);
+int propNear(const Game *g, int asks, float reach);
+void askProps(Game *g, int asks, float reach);
+int propSite(const Save *p, int prop);
+int nextPiece(const Save *p, int set);
+int nextTreasure(const Save *p);
+bool cellarGuest(const Save *p);
+int guestToday(const Save *p);
+const char *troveVisit(Game *g, int site);
+bool troveOpen(const Save *p, int site);
+float dodgeEase(const Save *p);
+int troveDamage(const Save *p, int id);
+float weaponReach(const Save *p, int id);
+void troveMorning(Save *p);
+void troveTick(Game *g);
 bool winterFoe(int n);
 void wakeWinter(Game *g);
 int stovesBurning(const Game *g);

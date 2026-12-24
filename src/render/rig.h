@@ -65,7 +65,9 @@ typedef struct {
     const TineRest *rest;
 } HartSpring;
 HartSpring hartSpring(const Game *g);
+void drawSocks(const Joint *feet);
 enum { WILD_HART, LETTER_POST, WEDDING_POST, HILL_BLANKET, LISTENING_STAG, CLOUD_POST, STAR_POST };
+enum { SOCKED = 1 << 20 }; // Four, and none of them match
 enum { POST_FINERY = 8 }; // What's on the antlers goes above the post, counted from one
 void drawHat(const Joint *neck, int id, int style, float t);
 void drawAntlers(const Joint *skull, int id, float t, float speed);

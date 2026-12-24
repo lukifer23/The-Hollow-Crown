@@ -10,7 +10,7 @@ static const Save everywhere = {.cottage = 127, .company = 7 | 63 * DID_FAVOR, .
                                 .knock = ENTERED_BOUGH | MET_JOSS, .frost = FROST_KNOWN, .crypt = CRYPT_BITS, .briar = BRIAR_BITS, .wild = WILD_BITS, .court = COURT_BITS,
                                 .inn = INN_OPENED | (CELLAR_HOARD * 2 - READ_CELLAR) | (HIRED_FIG * 2 - 1),
                                 .hold = HOLD_BITS, .march = MARCH_BITS, .marchSites = MARCH_SIGHTS, .choir = (CHOIR_BITS & ~BELL_CHOSEN) | BELL_HOME, .ember = EMBER_BITS & ~SEAM_TODAY, .deep = DEEP_BITS,
-                                .coast = COAST_BITS, .city = CITY_BITS, .table = TABLE_BITS & ~RETURNED_HOURS, .bells = 1, .calls = 4095, .visits = TOAST_SHARE - 1, .sunrises = 1, .frames = FRAMES_BITS, .snow = MET_YARA, .gully = (GULLY_BITS & ~(HAD_SUPPER | 7 * GAVE_BACK)) | BORROWED * GAVE_BACK,
+                                .coast = COAST_BITS, .city = CITY_BITS, .table = TABLE_BITS & ~RETURNED_HOURS, .bells = 1, .calls = 4095, .visits = TOAST_SHARE - 1, .sunrises = 1, .frames = FRAMES_BITS, .arms = SAW_CELLAR | MET_VELVET | 0xff, .oddities = ODD_BITS, .keeping = 0xffffff | 7u * SET_SHOWN, .snow = MET_YARA, .gully = (GULLY_BITS & ~(HAD_SUPPER | 7 * GAVE_BACK)) | BORROWED * GAVE_BACK,
                                 .wildLife = {WILLOWS_DISTRICT | ACTION_NOTED, GREYWATER | ACTION_NOTED, WHITE_SPINE | ACTION_NOTED, ROOT_EDGE | ACTION_NOTED,
                                              BOUGH_PATHS | ACTION_NOTED, EMBER_TOWN | ACTION_NOTED, SHINING_SHORE | ACTION_NOTED, CAPITAL_STREETS | ACTION_NOTED}};
 
@@ -250,6 +250,19 @@ void boardChecks(void) {
                 break;
             case SIDE_GULLY:
                 p.gully = 0;
+                break;
+            case SIDE_BODKIN:
+            case SIDE_HOPSCOTCH:
+            case SIDE_COME_BACK:
+            case SIDE_NUMBER_NINE:
+                p.maul |= k == SIDE_NUMBER_NINE; // Talla makes one, and then the rock's worth a visit
+                p.arms &= ~(3u << 2 * (k - SIDE_BODKIN));
+                break;
+            case SIDE_TREASURES:
+                p.oddities = 0;
+                break;
+            case SIDE_KEEPING:
+                p.keeping = 0;
                 break;
             case SIDE_BELLS:
                 p.bells = 0;
@@ -549,6 +562,38 @@ static void stepsAgree(Save p, int *stories) {
         ++*stories;
     }
 }
+// Every chapter, from every place, at every stage of the later story. Wherever
+// a traveler happens to be standing, the journal has to know the next step.
+static void waysFromEverywhere(Save p, int *asked) {
+    int lost = 0;
+    for (int area = 0; area < AREAS; area++) {
+        if (area == KITE_SEA)
+            continue;
+        resume(&g, p);
+        for (int i = 0; i < SITES; i++) { // Beside anything that's in there
+            if (sites[i].area != area || solid(area, sites[i].x + .9f, sites[i].z, .32f))
+                continue;
+            g.p.x = sites[i].x + .9f, g.p.z = sites[i].z;
+            break;
+        }
+        g.p.area = area;
+        g.page = PLAY;
+        // Nobody's in an old room without having begun the story that opens it.
+        // The later ones can be open anywhere.
+        for (int quest = outside(area) || area >= OWLHOLD ? 0 : Q_KNOCK; quest < QUEST_COUNT; quest++) {
+            trackQuest(&g, quest);
+            const Task *t = questStep(&g, quest);
+            Point way;
+            bool there = t->site < 0 || (t->site < SITES && liveSite(&g, t->site).area == area);
+            if (!there || (!waypoint(&g, &way) && !(outside(area) && completed(&g.p, quest)))) {
+                fprintf(stderr, "%s, from %s: %s (%d) isn't an answer\n", questTitle(quest), places[area].name, t->goal, t->site);
+                lost++;
+            }
+            ++*asked;
+        }
+    }
+    assert(!lost);
+}
 void spotChecks(void) {
     int spots = 0, ways = 0, stories = 0;
     for (int area = 0; area < AREAS; area++) {
@@ -654,12 +699,13 @@ void spotChecks(void) {
     assert(g.page == PLAY && !g.far.look);
 
     // Each story's star, at the start of each of the later chapters.
+    int asked = 0;
     stepsAgree((Save){.hp = 100, .z = -27, .tea = 2}, &stories);
     p.again = 0;
-    p.table = 0, stepsAgree(p, &stories);
-    p.city = 0, stepsAgree(p, &stories);
-    p.coast = 0, stepsAgree(p, &stories);
-    p.deep = 0, stepsAgree(p, &stories);
-    p.ember = 0, stepsAgree(p, &stories);
-    printf("PASS %d named places, %d ways that go where they say and %d stars\n", spots, ways, stories);
+    p.table = 0, stepsAgree(p, &stories), waysFromEverywhere(p, &asked);
+    p.city = 0, stepsAgree(p, &stories), waysFromEverywhere(p, &asked);
+    p.coast = 0, stepsAgree(p, &stories), waysFromEverywhere(p, &asked);
+    p.deep = 0, stepsAgree(p, &stories), waysFromEverywhere(p, &asked);
+    p.ember = 0, stepsAgree(p, &stories), waysFromEverywhere(p, &asked);
+    printf("PASS %d named places, %d ways that go where they say %d stars and directions asked for %d times\n", spots, ways, stories, asked);
 }

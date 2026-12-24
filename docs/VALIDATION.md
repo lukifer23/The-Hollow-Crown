@@ -3030,6 +3030,49 @@ This release hasn't run on a Tekko yet, so there are no frame rates for the new 
 
 The package is 27,694,449 bytes, SHA-256 `6bcb3ccd693c03e121d7249dff28a9958fdaf2b19d88a4ec2945a9ce0067146b`. The ARM executable is `bffcbb852cdb7fc1543dbf2091016a3c47b263710c1a80d997dec1328e649fac`.
 
+## 0.995 · Finders Keepers
+
+The owner asked for weapons, unique items and collections worth hunting for, and then for the room that shows them to live up to its name. Nothing was removed.
+
+![The Treasure Cellar](shots/treasures/hall.jpg)
+![The four arches](shots/treasures/arches.jpg)
+![Hiding places](shots/treasures/hunt.jpg)
+![Socks](shots/treasures/socks.jpg)
+
+* **The Treasure Cellar.** A hall under the cottage with twelve stands, four arches, a bell tree, a sock line, a fountain, Velvet and visitors.
+* **Twelve treasures** in twelve places, each with its own small gift.
+* **Four weapons**, one of each kind, each at the end of a trail of three clues. The old four are as good as they were, and both stay in the pack.
+* **Three collections of eight**, each with something to see at home when it's finished.
+* **Frost, Glow and the bell maul have work to do outside a fight.** The maul's quick swing comes round a little sooner too.
+* **Six more notices**, a floor plan and marks on the maps.
+
+There are three new records. Format 29 stays, and profiles from earlier versions load.
+
+### Found while testing
+
+* **Some chapters lost their way indoors.** From Owlhold, and from the older rooms, later chapters only said "Explore the valley". Now all 45 chapters are asked for a direction from every place, at six stages of the story, on every test run.
+* A small pool in Saltwake lay across a guided road. The guides go round pools now.
+* A post that wants walking round stood too close to a wall, and another place for it blocked a road.
+* A pool on the Glass Coast lay across the way to the raft.
+* **The chalk pictures were inside their stones.** The game said "There's a picture" and there wasn't. Every test had passed. Now the drawing floats off the stone, and a check looks at each hiding place from where a child would stand.
+* A full stand still said "An empty stand".
+* The hatch and the ferry ticket had two colors on one surface and would have flashed. The detector looks at all of these now, and fails if the old ticket is put back.
+
+### Checks
+
+* All 186 routes and check groups passed on the plain build, under ASan and UBSan and on ARMv7 under QEMU, with all 99 packaged replays. Migration, sound, assets, conversations, poses and storage failures passed too.
+* **Two new recorded routes.** One goes under the rug for the first time. The other finds all four weapons, all twelve treasures and all twenty-four small things, and brings them home. A third check walks a full cellar.
+* **Every hiding place** can be reached, opened and seen from where a child would stand. None is across a road.
+* **Chapters know the way from everywhere.** About 14,300 directions are checked on every run.
+* Of the 95 earlier recorded routes, 77 behave exactly as in 0.994. The other 18 walk round the new pools, rocks and stones.
+* All picture checks passed, every visibility route matched full geometry, and `flicker` found nothing flashing in 129 places.
+
+No child has tried this release yet.
+
+The package is 30,143,393 bytes, SHA-256 `88ca30528e02e1139ab054670a00f248d2d7944967ef953981054d21f0ad07c8`. The ARM executable is `50f0adc5eb5994bc7ee8f9d9ba25738ab37abf9aae9998cf81cf59867fa88e02`.
+
+**No physical test.** The handhelds were unplugged while this was made, at the owner's request. Nothing here has been measured on a Tekko, and there are no frame rates to report. The full cellar draws up to about 32,000 triangles, which is less than the busiest places outdoors. That's a desktop count and not a promise about speed.
+
 ## 0.994 · Wild Things
 
 The owner asked for more kinds of wildlife, more of it, and more hostile creatures where they belong. Nothing was removed.

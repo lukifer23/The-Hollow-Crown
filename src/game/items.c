@@ -154,7 +154,9 @@ int spellCost(const Save *p) {
     return (improved(p, STAFF) ? 15 : 20) - (p->outfit == GLASSBINDER ? 4 : 0);
 }
 int weaponDelay(const Save *p, int id) {
-    return id == MAUL ? 43 : id == SWORD ? 26 : id == BOW && improved(p, id) ? 30 : 37;
+    if (holds(p, id) && (id == SWORD || id == MAUL)) // Bodkin's in a hurry. So is Number Nine, for a pan.
+        return id == SWORD ? 18 : 37;
+    return id == MAUL ? 40 : id == SWORD ? 26 : id == BOW && improved(p, id) ? 30 : 37;
 }
 
 // A positive price is paid to the traveler. A zero is a recipe.

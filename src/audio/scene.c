@@ -290,6 +290,12 @@ Soundscape listenTo(const Game *g) {
         s.theme = p->table & DAWN_CAME ? M_DAWN : M_KING;
         s.room = .6f;
         s.fire = .3f;
+    } else if (a == TREASURE_HALL) {
+        s.theme = M_INN;
+        s.room = .55f;
+        s.water = setShown(p, PAINTED_STONES) ? .5f * nearSound(p, 0, 0, 11) : 0;
+        s.drips = setShown(p, PAINTED_STONES) ? 0 : .16f;
+        s.wind = .02f;
     } else if (ownRoom(a)) {
         s.theme = M_INN;
         s.room = a == SUNROOM ? .1f : .18f;

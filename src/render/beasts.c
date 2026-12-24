@@ -461,6 +461,8 @@ void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
 }
 Joint sunhart(V origin, float angle, float t, float phase, float speed, float size, int post,
               float graze, Point grade, HartSpring spring) {
+    bool socks = post & SOCKED;
+    post &= ~SOCKED;
     int antlers = (post >> POST_FINERY) - 1;
     post &= (1 << POST_FINERY) - 1;
     static const Color fur[] = {0xcf7137, 0x158b95, 0xffebbd, 0xffc348, 0xffbb39,
@@ -502,6 +504,8 @@ Joint sunhart(V origin, float angle, float t, float phase, float speed, float si
     }
     if (post && post != LISTENING_STAG)
         drawModel(&r, post==WEDDING_POST ? &bridalBells : &postBags);
+    if (socks)
+        drawSocks(r.pose + FOOT0);
     if (!far)
         drawBlanket(r.pose + BODY, post == CLOUD_POST ? CLOUD_BLANKET : post == STAR_POST ? STAR_BLANKET : -1, t);
     return r.pose[BODY];

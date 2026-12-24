@@ -31,7 +31,7 @@ void fire(Game *g, int n, int weaponId, float x, float z, float yaw, float reach
                        0,
                        false,
                        false,
-                       false,0};
+                       .hopped = false};
         if (n<0 && g->p.area==FIELD &&
             (g->y>4.5f || dist(x,z-24)>58 ||
              dist(x+b->dx*reach,z+b->dz*reach-24)>58)) {
@@ -45,6 +45,10 @@ void fire(Game *g, int n, int weaponId, float x, float z, float yaw, float reach
             g->fight.action.tension == STRING_POWER) {
             b->charged = true;
             b->pierce = rank(&g->p, ARCHERY) >= 2;
+        }
+        if (n < 0 && holds(&g->p, weaponId)) {
+            b->hops = weaponId == BOW ? 2 : 0;
+            b->home = weaponId == STAFF && g->attack && g->fight.action.form == KINDLE;
         }
         g->sound = weaponId == BOW ? LOOSE : MAGIC;
         return;
@@ -144,6 +148,8 @@ void strike(Game *g, int n, int id, int amount) {
     if (e->hp > 0)
         return;
     tally(&g->p, LEDGER_FOES, 1);
+    if (treasured(&g->p, ROYAL_LIST) && g->p.gold < 9999)
+        g->p.gold++;
     e->wind = e->wave = e->drive = 0;
     e->fading = STILL_TICKS;
     float dx = e->x - g->p.x, dz = e->z - g->p.z;
@@ -353,6 +359,55 @@ void hurt(Game *g, int n, bool wave) {
     g->invul = 48;
 }
 
+// Whoever else it can see from here. It never picks the one it has just hit.
+static bool hop(Game *g, Missile *b) {
+    int to = -1;
+    float best = HOP_REACH;
+    if (!b->hops || b->rise > 3) // Up over the trees, there's nothing to hop off
+        return false;
+    for (int j = 0; j < ENCOUNTERS; j++) {
+        const Enemy *e = g->enemy + j;
+        float d = dist(e->x - b->x, e->z - b->z);
+        if (d < best && d > .01f && !(b->passed & foe(j)) && j != CAPTAIN && j != VESPER && hostile(g, j) && missileLine(g->p.area, b->x, b->z, e->x, e->z)) {
+            best = d;
+            to = j;
+        }
+    }
+    if (to < 0)
+        return false;
+    b->hops--;
+    b->hopped = true;
+    b->dx = (g->enemy[to].x - b->x) / best;
+    b->dz = (g->enemy[to].z - b->z) / best;
+    b->left = best + 1;
+    b->rise = fminf(b->rise, .3f);
+    b->freeFlight = false;
+    b->damage = (3 * b->damage + 2) / 5;
+    b->charged = b->amber = false;
+    impact(g, b->x, b->z, 1.2f, 0xffa8d0, 2);
+    g->sound = b->hops ? WOOD_HIGH : WOOD_LOW;
+    return true;
+}
+// Out, and round, and home. It can hit everybody again on the way.
+static void turnBack(Game *g, Missile *b) {
+    b->home = 2;
+    b->passed = (Foes)0;
+    b->left = 30;
+    b->freeFlight = false;
+    b->rise = 0;
+    impact(g, b->x, b->z, 1.23f, 0xc9b6ff, 1);
+}
+static void homing(Game *g, Missile *b) {
+    float x = g->p.x - b->x, z = g->p.z - b->z, d = dist(x, z);
+    if (d < .7f) { // Caught. It says thank you.
+        b->left = 0;
+        g->mana = fminf(100, g->mana + 5);
+        impact(g, b->x, b->z, 1.23f, 0xe6dcff, 1);
+        return;
+    }
+    b->dx = x / d;
+    b->dz = z / d;
+}
 static void projectileStep(Game *g, Missile *b, float length) {
     const Save *p = &g->p;
     float x = b->x + b->dx * length, z = b->z + b->dz * length;
@@ -367,7 +422,10 @@ static void projectileStep(Game *g, Missile *b, float length) {
         pass=missileLine(p->area,b->x,b->z,x,z);
     if (!pass) {
         impact(g, b->x, b->z, 1.19f + b->rise, 0xffae55, 1);
-        b->left = 0;
+        if (b->home == 1)
+            turnBack(g, b);
+        else if (!hop(g, b))
+            b->left = 0;
         return;
     }
     b->x = x;
@@ -445,10 +503,13 @@ static void projectileStep(Game *g, Missile *b, float length) {
             else if (!(AIM_MARK & (g->bout.running ? g->bout.marks : p->badges)))
                 note(g, "Try an arrow outside the gold ring");
         }
-        if (b->pierce && !b->passed) {
+        if ((b->pierce && !b->passed) || b->home) {
             b->passed |= foe(j);
             continue;
         }
+        b->passed |= foe(j);
+        if (hop(g, b))
+            return;
         b->left = 0;
         return;
     }
@@ -469,7 +530,12 @@ static void projectiles(Game *g) {
             float speed = b->owner >= 0 ? 7.54f : b->weapon == BOW ? 32.f : 21.f;
             float length = fminf(b->left, speed * DT);
             if(!b->freeFlight) b->rise *= 1 - length * .261f;
-            projectileStep(g, b, length);
+            if (b->home == 2)
+                homing(g, b);
+            if (b->left > 0)
+                projectileStep(g, b, length);
+            if (b->home == 1 && b->left <= 0)
+                turnBack(g, b);
         }
     }
 }

@@ -2341,6 +2341,83 @@ Saltwake is a walk south from Brindlewick on the salt road, and it's open from y
 
 </details>
 
+## Finders Keepers
+
+Somebody called **V** has been putting notices on the board. When you own the cottage, look on the floor beside the bed. There's a hatch under the rug, and there's a palace under the hatch.
+
+![The Treasure Cellar, with everything found](shots/treasures/hall.jpg)
+
+**Velvet** is a mole with a duster. They've looked after the cellar all their life, and there's never been anything in it. Whatever you find goes on show by itself. You don't have to carry it home. Once three things are out, visitors start coming to look.
+
+You can start hunting before you own the cottage. Everything waits for you.
+
+### Four more things to fight with
+
+They aren't better than your old ones. They're different, and you keep both. Each has a notice on the board and three clues, and the needle goes to the next one.
+
+| Find | What's odd about it | You'll need | Start at |
+|---|---|---|---|
+| **Bodkin**, a sword | Very quick and rather long. The first cut steps in | Frost, from Joss | Bellwater |
+| **Hopscotch**, a bow | Arrows hop off a wall, or off a foe, to the next one | Glow, from Tuck | Windmere |
+| **Come-Back**, a staff | Its light flies out, turns round and comes home. It hits both ways | Frost and Glow, and the bell maul | The Glass Coast |
+| **Number Nine**, a frying pan | DONG. Small foes see stars, and shots go back where they came from | The bell maul, from Talla | West of the bell in Hearthvale |
+
+**To change over**, open your pack, pick the weapon and press **A**. Press it again to change back.
+
+![The four arches, all full](shots/treasures/arches.jpg)
+
+### Twelve odd things
+
+There's one hidden in every big place. Each hiding place wants something done, and it always tells you what.
+
+| It might want | So |
+|---|---|
+| Walking round | Go all the way round it once. You'll hear it count |
+| A good jump | Jump three times beside it |
+| Quiet | Stand still. No, stiller than that |
+| Cold | Use Frost, or press **A**, and walk out on the ice |
+| Light | Use Glow, or press **A**, and look at the picture |
+| A loud noise | Hit it with the bell maul, or press **A** |
+
+![A boot with a path round it, a glowing picture and two frozen pools](shots/treasures/hunt.jpg)
+
+Every one of them helps a little for ever.
+
+<details>
+<summary>Where they are and what they do</summary>
+
+| Treasure | Where | What it does |
+|---|---|---|
+| Sir Nearly's Left Boot | Hearthvale, east of the bell | Dodges take less puff |
+| A Jar of Last Summer | Windmere, in the north | Sun tea does you more good |
+| The Fish Who Knew | Bellwater, in the northwest | Mana comes back quicker |
+| A Pebble with Ambitions | The White Spine, in the south | The maul hits harder |
+| An Owl's Spare Ear | Blackroot, in the west | Arrows hit harder |
+| The Acorn That Said No | Bellbough, far in the north | Stamina comes back quicker |
+| The Emergency Biscuit | Owlhold, by the west wall | Mends you a bit at a time when you're badly hurt |
+| Half a Ferry Ticket | Saltwake, in the east | Three coins every sunrise |
+| A Sneeze in a Bottle | Emberfall, on the east side | The staff hits harder |
+| A Pocketful of Dark | Hushwater, in the southwest | Glow lasts longer |
+| The Wave That Stayed | The Glass Coast, in the south | Frost lasts longer |
+| The King's Shopping List | King's Rest, by the water | One more coin from everybody you beat |
+
+</details>
+
+### Eight of everything
+
+Lost bells, odd socks and painted stones are lying about on the ground, one at a time, all over the kingdom. When you've got all eight of one kind, take them home to the cellar and see what happens.
+
+![Socks on the line, and socks on Rowan](shots/treasures/socks.jpg)
+
+<details>
+<summary>What happens</summary>
+
+* **The bells** hang over your front door and ring when you come home.
+* **The socks** go on Rowan. None of them match. Press **A** at the sock line if you'd like them off again.
+* **The stones** line your garden path, and they watch you go by.
+
+</details>
+
 ## Wild Neighbors
 
 Eight animals live here who weren't in anybody's book. Ivi has put up eight empty frames by the house in Brindlewick, and there's a notice about it on the board.

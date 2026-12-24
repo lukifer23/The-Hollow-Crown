@@ -194,7 +194,7 @@ const Task *tableTask(const Save *p, int quest) {
         return &warmUp;
     bool mine = quest == Q_MEETING && !completed(p, Q_MEETING);
     const Task *next = &meetingChapter(p)->task;
-    if (mine && !(p->city & TOLD_QUILL))
+    if (mine && !(p->city & TOLD_QUILL) && p->area != SUN_STORE && p->area != ROUND_ROOM)
         return cityTask(p, Q_CITY);
     if (mine && next->site >= 0) {
         int to = sites[next->site].area;

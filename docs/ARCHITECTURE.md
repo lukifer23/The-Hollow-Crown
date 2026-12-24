@@ -592,7 +592,27 @@ The next free tags are in the section below.
 
 **The notice board has 128 places now.** `BoardNews` has one 64-bit word for chapters and one for side notices.
 
-The next free tags are `0x200011` and `0x210009`.
+The next free tags are in the section below.
+
+## Finders keepers
+
+[trove.c](../src/game/trove.c) has the rules for treasures, trails, collections and Velvet. [troveplan.c](../src/game/troveplan.c) has the cellar's walls and furniture and the treasures' names, because the map tools link the world without the rules. [render/trove.c](../src/render/trove.c) draws all of it. The cellar is area 83, reached by a hatch in the cottage.
+
+| Key | Stored facts |
+|---|---|
+| `0x200011` | Fourteen bits for the arms. Two for each trail, one each for which of a pair is in hand, then the cellar seen and Velvet met. |
+| `0x200012` | Twelve treasures and six small pools that stay frozen once somebody's frozen them. |
+| `0x200013` | Twenty-four small finds, three finished sets on show, and whether Rowan's socks are off. |
+
+**Pairs, not replacements.** A new weapon has the same number as the old one of its kind. `holds(p, SWORD)` says that Bodkin is in hand. Damage, reach, pace and the picture all ask that. A trail has to be finished before its bit is valid.
+
+**Tricks.** `Missile.hops` and `Missile.home` belong to a flight and are never saved. An arrow can hop twice, and only to somebody it could have reached. Light from Come-Back can hit each foe once on the way out and once on the way back.
+
+**Hiding places are data.** `props` says where, what it asks for and what's in it. Nothing about an open one is saved until its treasure is taken.
+
+**Directions.** `roadTo` knows Owlhold's two doors. In `localTask`, a later chapter with no road from an old room lets the room answer.
+
+The next free tags are `0x200014` and `0x210009`.
 
 ## Waybells
 

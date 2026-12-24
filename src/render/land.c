@@ -361,6 +361,8 @@ void room(int a) {
         homeRoom(a);
     else if (callOf(a) >= 0)
         callRoom(a);
+    else if (a == TREASURE_HALL)
+        treasureHall();
     else if (ownRoom(a))
         annexRoom(a);
     else if (inSkyworks(a) || a == NIGHT_ROOM)

@@ -97,8 +97,8 @@ def sword(awakened, field=False):
     return m
 
 
-def bow(proud):
-    m=Mesh("rowanBow" if proud else "ashBow")
+def bow(proud,hop=False):
+    m=Mesh("hopBow" if hop else "rowanBow" if proud else "ashBow")
     m.profile("GRIP",["GILT","HIDE","GILT"],6,
               (-.151,.046,.056),(-.087,.042,.041),(.087,.042,.041),(.151,.046,.056))
     for s in (-1,1):
@@ -116,7 +116,9 @@ def bow(proud):
             tip = "GRIP" if i<2 else arm
             for j in range(5):
                 paint = ("AMBER","ASH_GRAIN","ASH_GRAIN","HIDE","GILT","GILT","SHINE")[i]
-                if j==0 and i<4:
+                if hop: # Chalk squares, one after another, all the way to the end
+                    paint = ("IVORY","FLETCH","IVORY","GEMSTONE","IVORY","AMBER","IVORY")[i]
+                if j==0 and i<4 and not hop:
                     paint = "GEMSTONE" if proud else "AMBER"
                 m.poly((base,base,tip,tip),paint,x[j-1],x[j],y[j],y[j-1],light=(14,9,7,5,11)[j])
         wing(m,"GRIP","GILT","AMBER",
@@ -393,6 +395,94 @@ def maul():
     return m
 
 
+def bodkin():
+    """Dame Pipkin's sword. A long thin point, and a cup to hide a small fist in."""
+    m=Mesh("bodkin")
+    barrel(m,"GRIP",["GILT","SUN_INK","GILT"],6,
+           (-.262,.012,.012,0),(-.226,.05,.05,0),(-.182,.034,.034,0),(-.16,.03,.03,0))
+    barrel(m,"GRIP","WRAP",6,(-.16,.031,.031,0),(-.03,.036,.036,0),(.1,.03,.03,0),caps="")
+    # A round cup with eight petals, open towards the hand
+    barrel(m,"GRIP",["GILT","SHINE","GILT","AMBER"],10,
+           (.085,.152,.152,0),(.118,.14,.14,0),(.158,.1,.1,0),(.186,.05,.05,0),(.21,.03,.03,0),caps="")
+    barrel(m,"GRIP","AMBER",10,(.186,.05,.05,0),(.15,.092,.092,0),(.085,.146,.146,0),caps="")
+    for j in range(8):
+        a=tau*j/8
+        def petal(t,r,z):
+            return (r*cos(a+t),r*sin(a+t),z)
+        m.poly("GRIP","GEMSTONE" if j%2 else "IVORY",petal(-.2,.137,.128),petal(0,.158,.112),petal(.2,.137,.128),petal(0,.092,.171),light=14)
+    # The bow over the knuckles, and two crossed quillons
+    loop=[(0,.13,.1),(0,.158,.03),(0,.15,-.08),(0,.1,-.17),(0,.035,-.205)]
+    for a,b in zip(loop,loop[1:]):
+        m.stem("GRIP","GILT",a,b,.013,.013,4)
+    for s in (-1,1):
+        m.stem("GRIP","GILT",(0,0,.15),(s*.2,0,.165),.017,.012,5)
+        m.stem("GRIP","GEMSTONE",(s*.2,0,.165),(s*.232,0,.168),.026,.004,5)
+    # Three faces to the blade, so there's always one catching the light
+    rings=[]
+    for z,r in ((.2,.031),(.42,.027),(.95,.02),(1.36,.013),(1.55,0)):
+        rings.append([(r*cos(tau*(j+.25)/3),r*1.25*sin(tau*(j+.25)/3),z) for j in range(3)])
+    for a,b in zip(rings,rings[1:]):
+        for j,ink in enumerate(("WHITE","SHINE","FACE")):
+            m.poly("GRIP",ink,a[j-1],a[j],b[j],b[j-1],light=(15,12,9)[j])
+    # A ribbon on the pommel. She won it.
+    for s in (-1,1):
+        m.poly("GRIP","FLETCH",(0,-.02,-.235),(s*.05,-.13,-.262),(s*.085,-.2,-.24),(s*.022,-.12,-.225),light=12)
+    return m
+
+
+def wendle_staff():
+    """Come-Back. The head is the shape of the way home."""
+    m=Mesh("wendleStaff")
+    m.profile("GRIP",["GILT","AMBER","ASH_GRAIN","GEMSTONE","WRAP","GEMSTONE","ASH_GRAIN","GILT","SUN_INK"],7,
+              (-.762,.003,.003),(-.69,.052,.052),(-.6,.036,.036),(-.2,.034,.034),(-.165,.045,.045),
+              (.12,.04,.04),(.155,.034,.034),(.6,.03,.03),(.655,.062,.062),(.72,.036,.036))
+    # A small climbing thread, wound round once for each time that it came back
+    for j in range(14):
+        def at(t):
+            a=tau*t/5
+            return (.042*sin(a),.17+.03*t,.042*cos(a))
+        m.stem("GRIP","GILT",at(j),at(j+1),.011,.011,3)
+    # Two arms, one longer than the other, with painted ends
+    for s,long in ((-1,1.0),(1,.8)):
+        arm=[(0,.72,.052),(s*.1*long,.735,.064),(s*.2*long,.8,.062),(s*.285*long,.92,.052),(s*.31*long,1.06,.036),(s*.27*long,1.16,.004)]
+        for i,(a,b) in enumerate(zip(arm,arm[1:])):
+            def ring(p):
+                x,y,w=p
+                return [(x,y+w,0),(x,y,.55*w),(x,y-w*.8,0),(x,y,-.55*w)] if i<2 else [(x+s*w,y,0),(x,y,.55*w),(x-s*w,y,0),(x,y,-.55*w)]
+            x,y=ring(a),ring(b)
+            for j in range(4):
+                m.poly("GRIP",("IVORY","GEMSTONE","IVORY","GILT","GEMSTONE")[i],x[j-1],x[j],y[j],y[j-1],light=(14,12,8,10)[j])
+    m.profile("STONE",["GEMSTONE","WATER","GLINT"],6,
+              (-.12,0,0),(-.01,.085,.085),(.05,.075,.075),(.19,0,0))
+    return m
+
+
+def number_nine():
+    """A giant's best frying pan. The bottom of it rings, and has a nine on it."""
+    m=Mesh("numberNine")
+    barrel(m,"GRIP",["GILT","HIDE","WRAP","HIDE","BLUED","FACE"],7,
+           (-.5,.05,.05,0),(-.455,.066,.05,0),(-.3,.05,.042,0),(.1,.05,.042,0),(.18,.06,.048,0),(.62,.046,.036,0),(.7,.075,.03,-.015))
+    m.stem("GRIP","GILT",(0,0,-.5),(0,0,-.56),.034,.03,6)
+    z=.98
+    # Outside, over the lip, and down into it
+    m.profile("GRIP",["BLUED","FACE","SHINE","FACE","SUN_INK"],14,
+              (-.095,.255,.255,0,z),(-.06,.29,.29,0,z),(.07,.345,.345,0,z),
+              (.082,.33,.33,0,z),(-.03,.272,.272,0,z),(-.045,.2,.2,0,z))
+    floor=[(.2*sin(tau*(j+.5)/14),-.045,z+.2*cos(tau*(j+.5)/14)) for j in range(14)]
+    base=[(.255*sin(tau*(j+.5)/14),-.095,z+.255*cos(tau*(j+.5)/14)) for j in range(14)]
+    for j in range(14):
+        m.poly("GRIP","SUN_INK",(0,-.045,z),floor[j-1],floor[j],light=9)
+        m.poly("GRIP","FACE",(0,-.1,z),base[j],base[j-1],light=12 if j%2 else 10)
+    for s in (-1,1): # Three rivets, and one of them is only there for company
+        m.profile("GRIP","GILT",5,(.052,.02,.02,s*.034,.72),(.07,0,0,s*.034,.72))
+    # The nine
+    pts=[(.055,.05),(.03,.1),(-.03,.1),(-.06,.05),(-.03,0),(.03,0),(.055,.05),(.05,-.05),(.02,-.12),(-.04,-.12)]
+    for a,b in zip(pts,pts[1:]):
+        m.stem("GRIP","GILT",(a[0],-.102,z+a[1]),(b[0],-.102,z+b[1]),.014,.014,4)
+    return m
+
+
 if __name__=="__main__":
     export("arsenal.h",[f(level) for f in (sword,bow,staff) for level in (False,True)]
-           +[sword(False,True),sword(True,True),river_knot(),halo(),inlay(),inlay(False),quiver(),crest(),shield(),backplate(),backplate(True),maul()])
+           +[sword(False,True),sword(True,True),river_knot(),halo(),inlay(),inlay(False),quiver(),crest(),shield(),backplate(),backplate(True),maul(),
+            bodkin(),bow(False,True),wendle_staff(),number_nine()])

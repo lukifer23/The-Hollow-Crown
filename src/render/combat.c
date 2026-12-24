@@ -1,6 +1,7 @@
 #include "interface.h"
 #include <string.h>
 #include "rig.h"
+#include "thicket.h"
 static V at(int area, const Enemy *e, float a, float r, float h) {
     float x = e->x + sinf(a) * r, z = e->z + cosf(a) * r;
     return (V){x, surface(area, x, z) + h, z};
@@ -130,10 +131,33 @@ static void warning(int area, const Enemy *e, int kind, int mode) {
         }
     }
 }
+// Come-Back throws a slice of moon. It spins one way going out, and the other way coming home.
+static void crescent(const Missile *b, V m) {
+    float spin = b->home == 2 ? -b->left : b->left, t = spin * 1.3f;
+    float d = dist(m.x - eye.x, m.z - eye.z), s = clamp(.16f * d, .3f, 1);
+    int first = nv;
+    V was = {0};
+    for (int i = 0; i <= 8; i++) {
+        float a = t + (i - 4) * .36f, fat = .012f + .1f * sinf(PI * i / 8);
+        V p = {m.x + .5f * s * sinf(a), m.y + .05f * s * sinf(a * 2), m.z + .5f * s * cosf(a)};
+        if (i)
+            limb(was, p, (.012f + .1f * sinf(PI * (i - 1) / 8)) * s, fat * s, 5, i % 2 ? 0xf4ecff : 0xc9b0ff);
+        was = p;
+    }
+    for (int i = 0; i < 5; i++) { // Bits of evening
+        float a = t * .7f - i * .5f, r = (.5f + .12f * i) * s;
+        taper(m.x + r * sinf(a), m.y - .03f, m.z + r * cosf(a), .004f, .045f * s * (1 - i * .15f), .06f * s, 4, i % 2 ? 0xb79cff : 0xffffff);
+    }
+    aglow(first);
+}
 void projectile(const Game *g, float base, const Missile *b) {
     float x = b->x, z = b->z;
     float h = base + 1.23f + b->rise;
     V tip = {x, h, z};
+    if (b->home) {
+        crescent(b, tip);
+        return;
+    }
     if (b->weapon == BOW) {
         float depth = dist(x - eye.x, z - eye.z);
         float far = clamp((depth - .92f) / 4.93f, 0, 1);
@@ -154,7 +178,11 @@ void projectile(const Game *g, float base, const Missile *b) {
                     tri(streak, barb, tip, b->pierce ? 0xffdb55 : 0xadffff);
                 }
         }
-        broadhead(end, tip, size, 0xed5036);
+        broadhead(end, tip, size, b->hops || b->hopped ? 0xff8fb4 : 0xed5036);
+        for (int i = 0; b->hopped && i < 4; i++) { // Chalk dust
+            V p = addV(tip, scaleV(dir, -(.5f + .32f * i)));
+            taper(p.x, p.y + .05f * (i % 2), p.z, .07f - .012f * i, .02f, .07f, 5, i % 2 ? 0x7fd8e8 : 0xffd05a);
+        }
     } else {
         Color glow = b->owner >= 0 ? 0xff795e : b->reflected ? 0xffdd48 : 0x75fffa;
         float scale = 1.f;

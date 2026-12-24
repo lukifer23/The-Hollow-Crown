@@ -28,7 +28,9 @@ static void build(int area, Footmap m) {
     for (int z = 0; z < height; z++)
         for (int x = 0; x < width; x++) {
             Point a = spot(m, x, z);
-            bool safe = !solid(area, a.x, a.z, radius);
+            // A cold pool is water until somebody asks it not to be. Every road goes round it.
+            Save thawed = {.area = area};
+            bool safe = !solid(area, a.x, a.z, radius) && !poolBlocks(&thawed, a.x, a.z, radius);
             // Leave room to round a bend. One-metre zigzags along a
             // contour can pass the centre-line test on a near-vertical wall.
             if (safe && area == FIELD && (a.z < SOUTH_EDGE + FIELD_CELL || a.x > 228)) {

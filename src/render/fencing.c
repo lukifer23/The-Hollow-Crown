@@ -298,6 +298,7 @@ void carryWeapon(Pose *p, const Game *g) {
     p->previous = ease((CHAIN_TICKS + 7.f - a->fromWindow) / 11);
     p->attacking = g->attack || p->ready > 0;
     const Handling *h = &g->fight.hand;
+    p->other = holds(&g->p, h->id ? h->id : p->weapon);
     if (h->id) {
         if (h->id != p->weapon) {
             p->attacking = false;

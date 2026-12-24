@@ -468,6 +468,7 @@ void travel(Game *g, Cmd c) {
     float rollCost = p->outfit == STORMWEAVE ? 18.f : 25.f;
     if (keepsake(p, RATTLEBRIAR))
         rollCost *= 2 / 3.f;
+    rollCost *= dodgeEase(p);
     // A press during a quick cut waits for the edge to pass, however early it
     // came. The long techniques only remember a late one.
     if (m->queueDodge && !(g->attack && forms[g->fight.action.form].duration <= 30))
@@ -528,8 +529,8 @@ void travel(Game *g, Cmd c) {
         if (g->energy <= 1)
             g->tired = true;
     } else
-        g->energy = fminf(100, g->energy + .24f + (following(p, HARE) ? .033f * bond(p, HARE) : 0));
-    g->mana = fminf(100, g->mana + (p->outfit == GLASSBINDER ? .24f : .16f) +
+        g->energy = fminf(100, g->energy + .24f + (treasured(p, ACORN_NO) ? .05f : 0) + (following(p, HARE) ? .033f * bond(p, HARE) : 0));
+    g->mana = fminf(100, g->mana + (p->outfit == GLASSBINDER ? .24f : .16f) + (treasured(p, KNOWING_FISH) ? .035f : 0) +
                              (following(p, BELLWING) ? .014f * bond(p, BELLWING) : 0));
     float turn = 0;
     // Up on a wind lily lines up the traveller as well as the camera.

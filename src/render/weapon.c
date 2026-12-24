@@ -95,6 +95,21 @@ void broadhead(V tail, V tip, float scale, Color plume) {
         tri(edge, stripe, addV(tail, scaleV(d, .124f)), 0xffe6ae);
     }
 }
+// Hopscotch is every color of chalk in the box, and Come-Back is the color of
+// the sky at the time that you're called in.
+static void chalky(Rig *r) {
+    pigment(r, IVORY, 0xfff6e4);
+    pigment(r, FLETCH, 0xff8fb4);
+    pigment(r, GEMSTONE, 0x7fd8e8);
+    pigment(r, AMBER, 0xffd05a);
+}
+static void homely(Rig *r) {
+    pigment(r, ASH_GRAIN, 0x5d4a86);
+    pigment(r, WRAP, 0x3d3566);
+    pigment(r, GEMSTONE, 0xb79cff);
+    pigment(r, IVORY, 0xf4ecff);
+    pigment(r, WATER, 0xd8c6ff);
+}
 static void bow(Rig *r, const Rig *body, const Pose *p, bool forged) {
     Joint *h = r->pose + GRIP;
     if (p->guard) {
@@ -154,8 +169,12 @@ static void bow(Rig *r, const Rig *body, const Pose *p, bool forged) {
                 }
         }
     }
-    drawModel(r, forged ? &rowanBow : &ashBow);
-    if (!p->guard)
+    if (p->other) {
+        chalky(r);
+        drawModel(r, &hopBow);
+    } else
+        drawModel(r, forged ? &rowanBow : &ashBow);
+    if (!p->guard && !p->other)
         drawModel(r, p->firstPerson ? &inlay : &roadInlay);
     if (p->firstPerson)
         return;
@@ -189,8 +208,12 @@ static void staff(Rig *r, const Pose *p, bool forged) {
         pigment(r, HIDE, 0x1e284f);
         pigment(r, ENAMEL, 0x20b3b7);
     }
-    drawModel(r, forged ? &floodStaff : &rillStaff);
-    if (!p->guard && !p->fold) {
+    if (p->other) {
+        homely(r);
+        drawModel(r, &wendleStaff);
+    } else
+        drawModel(r, forged ? &floodStaff : &rillStaff);
+    if (!p->guard && !p->fold && !p->other) {
         if (forged)
             drawModel(r, &tidalRing);
         if (p->firstPerson || p->display)
@@ -304,7 +327,7 @@ static void ringMaul(Rig *r, const Rig *body, const Pose *p) {
         pigment(r, BLUED, 0x3992dd);
         pigment(r, FACE, 0xbafff4);
     }
-    drawModel(r, &bellMaul);
+    drawModel(r, p->other ? &numberNine : &bellMaul);
     if (!p->attacking)
         return;
     if (toll && p->age > RAISE_MAUL && p->age < 32) {
@@ -380,7 +403,11 @@ void dressHands(const Rig *body, const Pose *p, bool sharp) {
             h->y = scaleV(h->y, sqrtf(size));
     }
     if (p->weapon == SWORD && p->fold < 1) {
-        if (p->display || p->firstPerson)
+        if (p->other) {
+            pigment(&r, GEMSTONE, 0xe07aa8);
+            pigment(&r, FLETCH, 0xe07aa8);
+            drawModel(&r, &bodkin);
+        } else if (p->display || p->firstPerson)
             drawModel(&r, sharp ? &noonEdge : &morningEdge);
         else
             drawModel(&r, sharp ? &noonEdgeField : &morningEdgeField);
@@ -418,4 +445,33 @@ void dressHands(const Rig *body, const Pose *p, bool sharp) {
             }
         }
     }
+}
+
+// Standing on its end in an arch, being looked at.
+void armOnShow(int k, V at, float turn) {
+    Rig r;
+    plate(&r, false);
+    Joint floor = {at, {1.4f, 0, 0}, {0, 1.4f, 0}, {0, 0, 1.4f}}, *h = r.pose + GRIP;
+    bool upright = k == HOPSCOTCH || k == COME_BACK;
+    rotateJoint(h, &floor, (V){0}, upright ? 0 : -PI / 2, turn, 0);
+    h->pos = at;
+    if (k == BODKIN) {
+        pigment(&r, GEMSTONE, 0xe07aa8);
+        pigment(&r, FLETCH, 0xe07aa8);
+        drawModel(&r, &bodkin);
+    } else if (k == HOPSCOTCH) {
+        chalky(&r);
+        for (int i = 0; i < 2; i++) {
+            Joint *tip = r.pose + (i ? TIP_UP : TIP_DOWN);
+            rotateJoint(tip, h, (V){0, i ? .391f : -.391f, .063f}, 0, 0, 0);
+        }
+        drawModel(&r, &hopBow);
+        limb(transform(r.pose + TIP_UP, (V){0, .682f, -.19f}), transform(r.pose + TIP_DOWN, (V){0, -.682f, -.19f}), .01f, .01f, 3, 0xfff3cd);
+    } else if (k == COME_BACK) {
+        homely(&r);
+        r.pose[STONE] = *h;
+        r.pose[STONE].pos = transform(h, (V){0, .98f, 0});
+        drawModel(&r, &wendleStaff);
+    } else
+        drawModel(&r, &numberNine);
 }

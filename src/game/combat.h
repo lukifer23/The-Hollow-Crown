@@ -152,6 +152,8 @@ typedef struct {
     bool charged, pierce;
     bool freeFlight;
     float gradient;
+    bool hopped;
+    signed char hops, home; // Hopscotch has two left. Come-Back is on its way out (1), or home (2).
 } Missile;
 typedef struct {
     int life, strength;
@@ -247,6 +249,7 @@ typedef struct {
     int broken; // Ticks until the shield arm recovers from a broken guard.
 } Fight;
 enum { STEADY = 240, LAPSE = 20 };
+enum { HOP_REACH = 8 };
 enum { FROST_COST = 14, FROST_CONTACT = 13, CHILL = 210, SHATTER = 60 };
 #define FROST_REACH 8.5f
 enum { GUARD_BROKEN = 42, SIGHT_FOE = 15, TURN_GAP = 16 };

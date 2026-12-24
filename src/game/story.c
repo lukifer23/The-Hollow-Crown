@@ -16,7 +16,7 @@ const Weapon *weapon(int id) {
 }
 int damage(Game *g, int id) {
     return weapon(id)->damage + (int)clamp(g->p.xp / 50, 0, 8) * 2 + mastery(&g->p, id) +
-           weaponBonus(&g->p, id) + (g->p.outfit == STORMWEAVE && id == BOW ? 4 : 0);
+           weaponBonus(&g->p, id) + troveDamage(&g->p, id) + (g->p.outfit == STORMWEAVE && id == BOW ? 4 : 0);
 }
 int nearest(Game *g) {
     Save p = g->p;
@@ -205,7 +205,8 @@ void interact(Game *g, int i) {
                                : i < CALL_DOOR ? homesVisit(g, i)
                                : i < IVI_FRAMES ? callsVisit(g, i)
                                : i < GULLY_GATE ? framesVisit(g)
-                                                : gullyVisit(g, i);
+                               : i < ODD_PLACE ? gullyVisit(g, i)
+                                               : troveVisit(g, i);
         if (!line)
             return;
     }

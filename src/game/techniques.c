@@ -36,7 +36,7 @@ int assistedTarget(const Game *g, int id) {
     int picked = g->fight.chosen - 1;
     if (hostile(g, picked)) {
         const Enemy *e = g->enemy + picked;
-        if (dist(e->x - p->x, e->z - p->z) <= w->reach + .6f &&
+        if (dist(e->x - p->x, e->z - p->z) <= weaponReach(p, id) + .6f &&
             (id == SWORD || id == MAUL ? clear(p->area, p->x, p->z, e->x, e->z)
                                        : missileLine(p->area, p->x, p->z, e->x, e->z)))
             return picked;
@@ -48,7 +48,7 @@ int assistedTarget(const Game *g, int id) {
             continue;
         const Enemy *e = g->enemy + i;
         float dx = e->x - p->x, dz = e->z - p->z, d = dist(dx, dz);
-        if (d > w->reach + .6f)
+        if (d > weaponReach(p, id) + .6f)
             continue;
         float dot = (dx * sinf(p->yaw) + dz * cosf(p->yaw)) / fmaxf(.001f, d);
         if (dot < .19f && d > 3.5f)
@@ -113,7 +113,7 @@ bool clipSpark(const Game *g, float x, float z) {
         return false;
     const Save *p = &g->p;
     float dx = x - p->x, dz = z - p->z, d = dist(dx, dz);
-    return d <= weapon(SWORD)->reach && d >= .44f &&
+    return d <= weaponReach(p, SWORD) && d >= .44f &&
            inArc(WHEEL_EDGE + wheelSpin(age), .384f, d, atan2f(dx, dz) - g->face) &&
            missileLine(p->area, p->x, p->z, x, z);
 }
@@ -132,11 +132,12 @@ static void sweep(Game *g, int age) {
                                                            : a->form == SLIPCUT    ? .71f
                                                                                    : 0);
     int id = g->attackId;
-    float radius = weapon(id)->reach;
+    float radius = weaponReach(p, id);
+    bool other = holds(p, id);
     float extent = a->form == SUNWHEEL  ? .318f
                    : a->form == SUNFALL ? .84f
                    : a->form == RIPOSTE ? .67f
-                                        : .72f;
+                                        : other && id == SWORD ? .46f : .72f; // A point, not an edge
     for (int i = 0; i < ENCOUNTERS; ++i) {
         if ((a->struck & foe(i)) || !hostile(g, i))
             continue;
@@ -164,6 +165,10 @@ static void sweep(Game *g, int age) {
             e->state = RECOVER;
             e->wind = 0;
         }
+        // Small foes hear the bell for a while. A pan's a good deal closer to the ear.
+        if (e->hp > 0 && a->form == SWING_BELL && i != CAPTAIN && i != ROOK && i != VESPER && !bigFoe(i) && encounters[i].kind != WARDEN &&
+            !is(encounters[i].kind, ROOTED) && staggered(g, i, other ? 34 : 20) && other && !g->notice)
+            note(g, "Dong!");
     }
 }
 
@@ -173,6 +178,36 @@ static void advanceCut(Game *g, int age) {
     static const float travel[] = {.068f, .167f, .255f, .262f, .197f, .116f, .048f};
     int n = age - 3;
     if ((unsigned)n < COUNT(travel))
+        moveTraveler(g, sinf(g->face) * travel[n], cosf(g->face) * travel[n]);
+}
+
+// The bottom of a frying pan is the best shield anybody ever ate an egg out of.
+static void batAway(Game *g, int age) {
+    const Save *p = &g->p;
+    for (int i = 0; i < PROJECTILES; i++) {
+        Missile *b = g->fight.shots + i;
+        float dx = b->x - p->x, dz = b->z - p->z, d = dist(dx, dz);
+        if (b->left <= 0 || b->owner < 0 || d > 2.7f || !inArc(swingAngle(age), .8f, d, atan2f(dx, dz) - g->face) || !missileLine(p->area, p->x, p->z, b->x, b->z))
+            continue;
+        float x = -b->dx, z = -b->dz;
+        if (hostile(g, b->owner)) {
+            const Enemy *e = g->enemy + b->owner;
+            float far = fmaxf(.001f, dist(e->x - b->x, e->z - b->z));
+            x = (e->x - b->x) / far, z = (e->z - b->z) / far;
+        }
+        *b = (Missile){.owner = -1, .weapon = STAFF, .damage = 24, .x = b->x, .z = b->z, .dx = x, .dz = z, .left = 20, .reflected = true, .origin = {b->x, b->z}};
+        impact(g, b->x, b->z, 1.23f, 0xffd66e, 2);
+        note(g, "Dong!   /   Return to sender");
+        g->sound = PAN_DONG;
+    }
+}
+// Dame Pipkin never waited for anybody to come to her.
+static void stepIn(Game *g, int age) {
+    static const float travel[] = {.05f, .13f, .16f, .12f, .06f};
+    int n = age - 3, at = assistedTarget(g, SWORD);
+    if (at >= 0 && dist(g->enemy[at].x - g->p.x, g->enemy[at].z - g->p.z) < 1.5f)
+        return;
+    if ((unsigned)n < COUNT(travel) && !g->y)
         moveTraveler(g, sinf(g->face) * travel[n], cosf(g->face) * travel[n]);
 }
 
@@ -219,6 +254,10 @@ static void playMove(Game *g) {
         faceTarget(g, w->id, false);
     if (a->form == SLIPCUT)
         advanceCut(g, age);
+    if (a->form == SWEEP_OUT && holds(&g->p, SWORD))
+        stepIn(g, age);
+    if ((a->form == SWING_BELL || a->form == GREAT_TOLL) && age == move->contact)
+        askProps(g, ASKS_RING, 3.2f);
     if (age < move->contact || age > move->through)
         return;
     if (a->form == FROST_FAN)
@@ -229,11 +268,19 @@ static void playMove(Game *g) {
         weaveSpell(g, age);
     else if (a->form == GREAT_TOLL)
         toll(g, age);
-    else if (w->id == SWORD || w->id == MAUL)
+    else if (w->id == SWORD || w->id == MAUL) {
+        if (a->form == SWING_BELL && holds(&g->p, MAUL)) {
+            if (age == move->contact)
+                g->sound = PAN_DONG;
+            batAway(g, age);
+        }
         sweep(g, age);
+    }
     else if (age == move->contact) {
         int bonus = a->form == SUNSTRING ? a->tension * move->bonus / STRING_POWER : 0;
         float range = a->form == SUNSTRING ? arrowReach(g) : w->reach;
+        if (w->id == STAFF)
+            range = weaponReach(&g->p, STAFF);
         fire(g, -1, w->id, g->p.x, g->p.z, g->face, range, damage(g, w->id) + bonus);
     }
 }

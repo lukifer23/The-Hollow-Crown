@@ -73,6 +73,8 @@ static void floodLayout(int area, int startZ, int chair) {
     g.p.company = area == HOME || chair == -2 ? SETTLED : chair == -1 ? 7 | 2 * DID_FAVOR | DID_FAVOR << 2 : 7;
     if (chair == -2)
         g.p.clock = 4 * 60 * MINUTE_TICKS; // Ten o'clock, in the garden
+    if (area == TREASURE_HALL) // With things on show, and somebody come to look at them
+        g.p.flags |= DEED, g.p.arms = SAW_CELLAR | MET_VELVET, g.p.oddities = 7, g.p.clock = 5 * 60 * MINUTE_TICKS;
     g.p.court = COURT_BITS;
     g.p.choir = CHOIR_BITS & ~(BELL_CHOSEN | TOLD_JOSS);
     if (area == MARCH)
@@ -244,6 +246,7 @@ void reachChecks(void) {
     flood(ROUND_ROOM, -7);
     flood(SUN_STORE, -9);
     flood(BAD_WINTER, -15);
+    flood(TREASURE_HALL, -9);
     flood(GULLY, -15);
     floodLayout(GULLY, -15, 1);
     flood(VAULT, -10);
@@ -256,8 +259,13 @@ void reachChecks(void) {
     // The tide has a walk of its own, in coast.c. The bell there is just inside the gap.
     const Site *shelly = sites + WAYBELL + MAP_COAST;
     newOnes[WAYBELL + MAP_COAST] = clear(GLASS_COAST, 0, -22.4f, shelly->x, shelly->z) && !occupied(&g, GLASS_COAST, shelly->x, shelly->z, .32f);
-    for (int i = JUNIPER; i < SITES; i++)
+    for (int i = JUNIPER; i < SITES; i++) {
+        if (sites[i].area == GLASS_COAST && i >= ODD_PLACE) // Every one of these is walked to in the treasure hunt
+            continue;
+        if (!newOnes[i])
+            fprintf(stderr, "Nobody ever got to %d, %s in %s\n", i, sites[i].name, places[sites[i].area].name);
         assert(newOnes[i]);
+    }
     flood(INN, -2);
     flood(HUSH, -10);
     flood(RILL, -10);

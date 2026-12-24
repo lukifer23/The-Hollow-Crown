@@ -230,27 +230,32 @@ StoryPages finishedStories(const Save *p) {
     return mask;
 }
 
+// A later chapter can't point anywhere from an old room with no road of its
+// own. Then the room gets to answer, because it knows where its door is.
+static const Task *ifKnown(const Task *t) {
+    return t && t->site == -1 && t == roadTo(VAULT, FIELD) ? NULL : t;
+}
 const Task *localTask(const Game *g, int quest) {
     const Save *p = &g->p;
     const Chapter *c = chapter(p, quest);
     if (p->area == UNDERFAIR || (quest == Q_AMBER && p->area == FIELD))
         return fairGoal(g, quest);
-    const Task *table = tableTask(p, quest);
+    const Task *table = ifKnown(tableTask(p, quest));
     if (table)
         return table;
-    const Task *city = cityTask(p, quest);
+    const Task *city = ifKnown(cityTask(p, quest));
     if (city)
         return city;
-    const Task *shore = coastTask(p, quest);
+    const Task *shore = ifKnown(coastTask(p, quest));
     if (shore)
         return shore;
-    const Task *under = deepTask(p, quest);
+    const Task *under = ifKnown(deepTask(p, quest));
     if (under)
         return under;
-    const Task *inside = emberTask(p, quest);
+    const Task *inside = ifKnown(emberTask(p, quest));
     if (inside)
         return inside;
-    const Task *below = choirTask(p, quest);
+    const Task *below = ifKnown(choirTask(p, quest));
     if (below)
         return below;
     if (quest == Q_TRACKS && (p->area == OWLHOLD || outside(p->area))) {
