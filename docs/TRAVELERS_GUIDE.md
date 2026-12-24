@@ -1575,6 +1575,19 @@ Read **The ninth goat** all the way to the wet boots. Go back and ask Len about 
 
 In Places press **A** for directions and a map, **X** to head straight out or **B** to return. Choosing a place leaves your four personal flags alone. Your region map still turns with **L1 / R1**. Up and Down browse your notes, or your visits if you haven't made a note yet. Older travelers keep every recorded landmark. Start collecting signs and passing visits on your next walk.
 
+## Things to walk to
+
+**1.08** · These are only for looking at, climbing round and making up stories about. None of them is on a path.
+
+| Where | What |
+|---|---|
+| Windmere, up the hill to the east | Half of a great stone arch. Nobody remembers what it carried. |
+| Windmere, north-west, behind the wheat | Hay bales. Somebody got one up on top, and put a flag on it. |
+| Bellwater, in the trees to the north-east | The bottom of an old watchtower |
+| The White Spine, west of the way down to Windmere | An igloo, with a light on |
+| The White Spine, on the hill to the east | An arch made of ice |
+| Blackroot, in the trees to the south-east | A ring of tall mushrooms. Go at night. |
+
 ## My flags
 
 From the open country of Hearthvale, including Brindlewick, the Bellcut, Saltwake and the Last Watch, press **Select → A → R2**. On a keyboard use **Tab → E → C**. The world pauses while you plan.

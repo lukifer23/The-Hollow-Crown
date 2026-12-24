@@ -4265,7 +4265,7 @@ On a desktop computer. The ARM results are the handheld's own program run under 
 
 * **Every route and check: 205 of 205,** and 205 of 205 with the memory and arithmetic checkers on.
 * **Filming:** the new check walks up to everybody who has news, talks to them and walks away. 67 people, and nobody's hand, boot or head goes further than 13 centimeters in a tick. The other eight aren't built like people. It's part of `make test`.
-* **Jumps:** the other new check follows everything with joints, except you, through all 108 journeys: 7,476,491 movements. Nothing jumps by its own size. With the old Wick put back, it finds him.
+* **Jumps:** the other new check follows everything with joints, except you, through all 108 journeys: 7,476,481 movements. Nothing jumps by its own size. With the old Wick put back, it finds him.
 * **Pictures:** all the graphics checks and all six parts of the visibility survey. They found that a resting arm hid the light in the blue cup, so the cup hangs lower now.
 * **Packaged journeys:** 108 of 108 play from start to finish with their rewards checked.
 * **Words:** 11,323 lines read, no slips.
@@ -4293,3 +4293,66 @@ Times are in milliseconds. All the new movement costs nothing that shows.
 * **Installed on the original.** On the handheld the saves are the same, byte for byte, after installing and starting. It starts in 3.2 seconds. 1.06 is kept at `.pre-107`.
 * **Installed on the second,** straight from 1.03, with only the short check. Its saves are the same, byte for byte, after installing and starting. It starts in 3.4 seconds. 1.03 is kept at `.pre-107`.
 * **Still to do by hand:** whether people feel friendlier or fussier, and whether anybody waves too often.
+
+## 1.08 · Big and Beautiful
+
+The first places we made had become the plainest. Now they've had their turn.
+
+![Three spots in Brindlewick, before and after: the sweet shop has spots and flowers, the inn has roof windows and a stony square, and your cottage has a rose growing up it](shots/big/before-after.jpg)
+
+### What's new
+
+* **Brindlewick.** All nine houses have stone footings and windows in the roof, and most have something growing up them. Each has a touch of whoever lives there: spots on the sweet shop, flowers painted by somebody who can't leave a wall alone, iron at the forge, umbrellas, paw prints and brass cogs. Worn stones cross the square to the shop, the forge and the inn.
+* **Your cottage** has roses and roof windows, in whatever color you've painted it. Flower boxes, the porch and the rest are still up to you and Talla.
+* **Both mills,** the inn at Bellwater, the snowy cabins, the weighhouse and the courtyard at the High Watch.
+* **Six things to walk to,** in places where there was only grass: half an arch and some hay in Windmere, a watchtower in the woods at Bellwater, an igloo and an arch of ice on the White Spine, and a ring of mushrooms in Blackroot that shine at night. None of them is on a path, and you can't get stuck in them.
+
+![A broken stone arch among pink trees, an igloo with a lit window, a ring of spotted mushrooms glowing in a dark wood, and a stack of hay bales with a red flag on top](shots/big/landmarks.jpg)
+
+Saves haven't changed.
+
+### Paying for it
+
+The first try cost the Tekko nearly two frames a second in the village crowd. Then we noticed it was drawing all four walls of every house, when the house itself always hides at least two. Now each wall is kept by itself, and the ones you can't see are left out. Sixty pictures taken from all over the village are the same, dot for dot, with that switched on and off.
+
+That still wasn't enough. The check on how much a busy view asks of the handheld said no in Brindlewick, Windmere, Bellwater and on the White Spine. So the small things on a village house, like flowers, vines and stone footings, are only drawn from 28 meters or nearer. Windows round the back of the bigger buildings are plainer, and a few vines and barrels went. No limit was raised. Bellwater fits with 29 triangles to spare and Windmere with 59, so whatever comes next there has to pay its own way.
+
+### Found on the way
+
+* **The igloo** was on top of a hare's front door, and the ice arch was on a fox's way home. The tests noticed. Both moved.
+* **Too much in one place.** Windmere and Blackroot are nearly as full as the handheld allows. At first the new things didn't fit, and the game left out a patch of ground rather than saying so. Now they fit, and on a desktop computer the game stops if that ever happens, so a test can't miss it.
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-108).
+
+* **Every route and check: 205 of 205,** and 205 of 205 with the memory and arithmetic checkers on. The trimming came after these. It only changed drawing, which they don't include, and everything below that looks at a picture was run again afterwards.
+* **Pictures:** all 109 graphics checks and all six parts of the visibility survey.
+* **Busy views:** all seven places are inside their limits. This is the check that said no.
+* **Flashing:** nothing flashes, in 24,974 looks at every journey and 222 places around the village.
+* **Filming and jumps:** 67 people, none of them moving badly, and nothing jumps in 7,476,481 movements.
+* **Packaged journeys:** 108 of 108 play from start to finish with their rewards checked.
+* **Words:** 11,324 lines read, no slips.
+* **Old saves:** every layout since the first opens.
+* **Mashing buttons and nosy children:** 108 of each, and nobody found anything. The nosy ones looked at 301,994 things.
+* **ARMv7, under emulation:** 205 of 205 routes and checks, the old saves and the sound, also before the trimming.
+
+The package is 32.8 MB, SHA-256 `e1bc443041301bad0767c3a732934ad02771c1e9fd639b4e190dcee2d372baac`.
+
+### Physical 1.08
+
+The original Tekko, plugged in, at 480 wide with sound on. The village walk is the eleven seconds from 1.04, in the crowd by the bell, run in the order 1.07, 1.08, 1.08, 1.07.
+
+| | Per second | Median | 95th | 99th | Worst |
+|---|---|---|---|---|---|
+| [The crowd by the bell, 1.07](../benchmarks/tekko/1.08-bell-with-1.07-480.csv.gz) | 43.7, 43.6 | 18.2 | 36.4 | 37.1 | 38.0 |
+| [The crowd by the bell, 1.08](../benchmarks/tekko/1.08-bell-with-1.08-480.csv.gz) | 43.5, 43.2 | 18.2 | 36.4 | 37.2 | 37.5 |
+| [`trail`, playing](../benchmarks/tekko/1.08-trail-480.csv.gz) | 49.1 | 18.1 | 36.3 | 36.5 | 42.6 |
+| [`wardens`, playing, through three of the far places](../benchmarks/tekko/1.08-wardens-480.csv.gz) | 53.3 | 18.1 | 19.1 | 36.3 | 41.9 |
+
+Times are in milliseconds. The dressed-up village costs about a third of a frame a second.
+
+* **Saving** took 33 ms at the most. Memory stayed under 53 MB. Both journeys still had their rewards after reloading.
+* **The original still has 1.07 installed.** These runs used a copy beside it, with their own temporary saves. It was unplugged before the last desktop checks were done.
+* **Installed on the second,** over 1.07, and **on the third,** straight from 1.05. Both had only the short check. Their saves were copied off first, and they're the same, byte for byte, after installing and starting. They start in 3.3 and 3.4 seconds. What they had before is kept at `.pre-108`.
+* **Still to do by hand:** whether the village feels cozier or just busier, and whether anybody finds the six new things without being told.

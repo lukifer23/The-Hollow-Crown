@@ -1,3 +1,4 @@
+#include "wall.h"
 #include "dungeon.h"
 
 // The village road, the river bend and the weighing arch share a mark.
@@ -112,6 +113,16 @@ static void weighhouse(float x, float y, float z, bool small) {
             (V){q - .1f, y + 3.39f + .09f * (i % 4), z + .071f}, 0x386941);
     }
     box3(x, y + 4.485f, z - 1, .13f, .274f, 1.96f, 0x713b36);
+    // Nobody's weighed anything here for years, except the ivy
+    Wall east = {x + 3.42f, y, v, 1, 0, 2.3f}, rear = {x, y, v - 2.3f, 0, -1, 3.4f}, tower = {u - 1.37f, y, z - 2.88f, -1, 0, 1.7f};
+    vine(east, -1.4f, 3.5f, .6f, 0xfff0d4, 101);
+    vine(rear, 2.6f, 3.9f, -.9f, 0, 103);
+    vine(rear, -.4f, 2.8f, .5f, 0xf2a0b8, 107);
+    vine(tower, .5f, 5.4f, -.5f, 0, 109);
+    for (int i = 0; i < 14; i++) // Bricks where the plaster's gone
+        panelAt(i < 7 ? rear : east, (i < 7 ? -2.4f : 1) + .42f * (i % 3) + .2f * (i / 3 & 1), .62f + .23f * (i % 7 / 3), .18f, .16f, .03f + .002f * (i % 5),
+                i & 1 ? 0xa9604c : 0xb87258);
+    barrel(rear, 1.5f, 0x7a5a44);
     balance(x, y + 3.57f, z + .69f);
     for (int i = 0; i < 3; i++)
         box3(x, y + .029f - i * .027f, z + .127f + i * .242f, 1.206f, .034f, .104f, 0xbb7c5e);

@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "dungeon.h"
+#include "wall.h"
 #include "interface.h"
 #include "manners.h"
 #include "rig.h"
@@ -91,6 +92,27 @@ void innHouse(void) {
     window(HX + 3, y + 1.15f, front, .62f);
     for (int i = -1; i <= 1; i++)
         window(HX + 2.6f * i, y + 3.4f, front + .16f, .56f);
+    // Every window has flowers, and the back's as much of a house as the front.
+    static const Color nasturtium[2] = {0xf0803a, 0xffd66e}, violets[2] = {0xa678d8, 0xfff0d4};
+    Wall face = {HX, y, front, 0, 1, 4}, rear = {HX, y, HZ - 2.96f, 0, -1, 4};
+    windowBox(face, 2.9f, 1.15f, .6f, 0x7a4a2c, nasturtium, 3); // u runs the other way on this side
+    windowBox(face, -1.5f, 1.15f, .6f, 0x7a4a2c, violets, 5);
+    windowBox(face, -3, 1.15f, .6f, 0x7a4a2c, nasturtium, 7);
+    for (int i = -1; i <= 1; i++) {
+        farPane((Wall){HX, y, HZ - 3.1f, 0, -1, 4}, 2.6f * i, 3.3f, .42f, 0x4a5876, false);
+        if (i) {
+            farPane(rear, 2.6f * i, 1.1f, .44f, 0x4f7f78, true);
+            windowBox(rear, 2.6f * i, 1.1f, .5f, 0x7a4a2c, i < 0 ? nasturtium : violets, 11 + i);
+        }
+    }
+    for (int i = -2; i <= 2; i++)
+        panelAt((Wall){HX, y, HZ - 3.15f, 0, -1, 4}, 1.98f * i, 2.92f, .1f, 1.95f, .05f, BEAM);
+    panelAt(rear, 0, .6f, 3.9f, .12f, .05f, BEAM);
+    vine(rear, .2f, 3.1f, .5f, 0xa678d8, 13);
+    vine((Wall){HX + 3.96f, y, HZ, 1, 0, 3}, 1.4f, 4.4f, -.5f, 0xf0803a, 19);
+    for (int k = -1; k <= 1; k += 2)
+        plinth((Wall){HX + 4.02f * k, y - .05f, HZ, k, 0, 3}, 31 + k);
+    plinth((Wall){HX, y - .05f, HZ - 3.02f, 0, -1, 4}, 43);
     // The arm that holds the sign, over the road.
     limb((V){HX + 3.9f, y + 3.4f, front + .1f}, (V){HX + 3.9f, y + 3.7f, front + 1.5f}, .06f, .05f, 5, IRONPOT);
     limb((V){HX + 3.9f, y + 2.8f, front + .1f}, (V){HX + 3.9f, y + 3.55f, front + .8f}, .04f, .04f, 5, IRONPOT);

@@ -45,6 +45,11 @@ LANDSCAPES(PAINT_SIZE)
 #undef PAINT_SIZE
 static int offset, oldest;
 static Cell middle[CHUNKS], buildings[CHUNKS];
+// Each house is its body, with the roof, and then each wall in turn: what's on
+// it, and the small things you only notice close up. The house hides at least
+// two of its own walls. See visibility.c.
+enum { HOUSES = 12, BODY = 0, SIDES = 4, PARTS = 1 + 2 * SIDES, SMALL_THINGS = 28 };
+static Cell homestead[HOUSES][PARTS];
 
 // The village buffer stays resident. Group the tower, each crossing,
 // arches and reaches of river by the actual bounds of each feature.
@@ -179,6 +184,72 @@ static void drawMonuments(const Frustum *f) {
         piece(start, count);
 }
 
+// Which wall is all of this in front of? Next to each other going round, so
+// the two you can see are usually one piece.
+static int wallOf(const House *b, float top, const Vertex *v) {
+    float out[SIDES] = {99, 99, 99, 99};
+    for (int k = 0; k < 3; k++) {
+        if (v[k].y > top)
+            return BODY;
+        out[0] = fminf(out[0], b->z - b->d - v[k].z);
+        out[1] = fminf(out[1], v[k].x - b->x - b->w);
+        out[2] = fminf(out[2], v[k].z - b->z - b->d);
+        out[3] = fminf(out[3], b->x - b->w - v[k].x);
+    }
+    for (int k = 0; k < SIDES; k++)
+        if (out[k] > .01f)
+            return 1 + k;
+    return BODY;
+}
+// Put what's in verts from start on into that order.
+static bool sortWalls(int index, int start, int total, Cell *part) {
+    const House *b = houses + index;
+    int count = nv - start;
+    Vertex *loose = malloc(count * sizeof *loose);
+    if (!loose)
+        return false;
+    memcpy(loose, verts + start, count * sizeof *loose);
+    float top = ground(b->x, b->z) + b->h + .01f;
+    nv = start;
+    for (int k = 0; k < PARTS; k++) {
+        int from = nv;
+        for (int i = 0; i < count; i += 3) {
+            int wall = wallOf(b, top, loose + i);
+            bool small = start + i >= upClose[0] && start + i < upClose[1];
+            if ((wall ? 2 * wall - 1 + small : BODY) == k) {
+                memcpy(verts + nv, loose + i, 3 * sizeof *loose);
+                nv += 3;
+            }
+        }
+        part[k] = (Cell){total + from - start, nv - from, b->x, b->z, measure(verts + from, nv - from)};
+    }
+    free(loose);
+    return true;
+}
+static bool partShows(const Cell *part, int k, const Frustum *f) {
+    if (!part[k].count || (k && k % 2 == 0 && dist(part->x - eye.x, part->z - eye.z) > SMALL_THINGS))
+        return false;
+    return inFrustum(f, &part[k].bounds);
+}
+static void drawHomesteads(const Frustum *f) {
+    int start = 0, count = 0;
+    for (int i = 0; i < nhouses; i++)
+        for (int k = 0; k < PARTS; k++) {
+            const Cell *m = &homestead[i][k];
+            if (partShows(homestead[i], k, f)) {
+                if (count && m->start != start + count) {
+                    piece(start, count);
+                    count = 0;
+                }
+                if (!count)
+                    start = m->start;
+                count += m->count;
+            }
+        }
+    if (count)
+        piece(start, count);
+}
+
 // The CPU staging array lives only for this transfer, never on steady frames.
 static bool makeScenery(int area) {
     Uint64 begin = SDL_GetPerformanceCounter();
@@ -205,6 +276,22 @@ static bool makeScenery(int area) {
             (homes?buildings:middle)[k]=(Cell){total,nv,x+8,z+8,measure(verts,nv)};
         }
         if (nv + total > STATIC_VERTICES) {
+            fprintf(stderr, "Static budget exceeded\n");
+            free(all);
+            return false;
+        }
+        memcpy(all + total, verts, nv * sizeof(Vertex));
+        total += nv;
+    }
+    if (nhouses > HOUSES)
+        abort();
+    for (int i = 0; area == FIELD && i < nhouses; i++) {
+        if (i == COTTAGE_HOUSE) // That one can change. See annex.c.
+            continue;
+        nv = 0;
+        house(i);
+        snowCaps(0);
+        if (!sortWalls(i, 0, total, homestead[i]) || nv + total > STATIC_VERTICES) {
             fprintf(stderr, "Static budget exceeded\n");
             free(all);
             return false;
@@ -358,6 +445,9 @@ static bool advance(int area) {
         buildPart(area, part, progress.used + progress.waiting);
         if (progress.used + progress.waiting + nv > REMOTE_VERTICES) {
             fprintf(stderr, "District %d exceeded the static vertex budget\n", area);
+#ifndef TEKKO
+            abort(); // Or the next frame carries on without this piece, and leaves a hole
+#endif
             return false;
         }
         memcpy(progress.batch + progress.waiting, verts, nv * sizeof(Vertex));
@@ -494,8 +584,7 @@ bool firstScenery(void) {
 static struct {
     GLuint vbo;
     unsigned key;
-    int count;
-    Bounds bounds;
+    Cell part[PARTS];
     bool made;
 } cottage;
 bool cottageGeometry(const Save *p, GLuint worldP, const Frustum *f) {
@@ -505,25 +594,37 @@ bool cottageGeometry(const Save *p, GLuint worldP, const Frustum *f) {
         int start = nv;
         cottageOutside(p);
         snowCaps(start);
-        cottage.count = nv - start;
-        cottage.bounds = measure(verts + start, cottage.count);
+        int count = nv - start;
+        if (!sortWalls(COTTAGE_HOUSE, start, 0, cottage.part)) {
+            nv = start;
+            return false;
+        }
         if (!cottage.vbo)
             GenBuffers(1, &cottage.vbo);
         BindBuffer(GL_ARRAY_BUFFER, cottage.vbo);
-        BufferData(GL_ARRAY_BUFFER, cottage.count * sizeof(Vertex), verts + start, GL_STATIC_DRAW);
-        stats.uploadBytes += cottage.count * sizeof(Vertex);
+        BufferData(GL_ARRAY_BUFFER, count * sizeof(Vertex), verts + start, GL_STATIC_DRAW);
+        stats.uploadBytes += count * sizeof(Vertex);
         stats.prepareMs += elapsedMs(begin);
         nv = start;
         cottage.key = key;
         cottage.made = GetError() == GL_NO_ERROR;
     }
-    if (!cottage.made || !inFrustum(f, &cottage.bounds))
+    bool seen[PARTS], any = false;
+    for (int k = 0; k < PARTS; k++)
+        any |= seen[k] = partShows(cottage.part, k, f);
+    if (!cottage.made || !any)
         return cottage.made;
     cameraUniforms(worldP, FIELD);
     BindBuffer(GL_ARRAY_BUFFER, cottage.vbo);
     VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), 0);
     VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), (void *)12);
-    batch(0, cottage.count);
+    for (int k = 0; k < PARTS; k++) {
+        int start = cottage.part[k].start, count = 0;
+        while (k < PARTS && seen[k])
+            count += cottage.part[k++].count;
+        if (count)
+            batch(start, count);
+    }
     return true;
 }
 
@@ -654,6 +755,7 @@ void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP, const Fru
     if (field) {
         submitCells(middle, woods, NULL, 0);
         submitCells(buildings, homes, NULL, 0);
+        drawHomesteads(f);
     }
     cameraUniforms(soilP, a);
     if (active->painted != surveyIndex(a))

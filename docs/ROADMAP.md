@@ -63,7 +63,7 @@ The owner approved this on 24 December 2026. Each release is finished, tested an
 * [x] **1.05 · The book of everybody.** [87 people and friends have a page](TRAVELERS_GUIDE.md#the-book-of-everybody) in the bestiary, with a portrait, a clue to where they are and something learned by knowing them.
 * [x] **1.06 · Never lost.** ["What shall I do next?"](TRAVELERS_GUIDE.md#what-shall-i-do-next) in one press, somewhere to look up any place or person, lights along the path, and easier controls for small hands.
 * [x] **1.07 · In motion.** [Better movement](VALIDATION.md#107--in-motion) for people, pets and creatures.
-* [ ] **1.08 · Big and beautiful.** Buildings, architecture and terrain, starting with the earliest places, which are now the plainest.
+* [x] **1.08 · Big and beautiful.** [Brindlewick, both mills, the inn, the cabins and the High Watch](VALIDATION.md#108--big-and-beautiful), and six new things to walk to.
 * [ ] **1.09 · A world that's busy.** More going on: people working and visiting, animals together, carts, boats and small surprises.
 * [ ] **1.10 · Safe and sound.** Nothing new. Reliability, and the full check on the original Tekko. A crowd in the village [still runs at 44 frames a second](VALIDATION.md#physical-104), so that too.
 
@@ -81,13 +81,13 @@ The owner approved this on 24 December 2026. Each release is finished, tested an
 
 **The Starless Isles**
 
-* [ ] **1.20 · Where the others are hiding.** A new campaign among the sky islands. The owner sees a plan of it before it is built.
+* [ ] **1.20 · Where the others are hiding.** A new campaign among the sky islands.
 * [ ] **1.21 to 1.24 · An island each.** Every one with its own town, puzzle, creatures and boss.
 * [ ] **1.25 · All the stars.** The finale, and another full check on a real Tekko.
 
 ### 1.26 to 1.51
 
-Approved the same day. The owner sees a short plan before 1.20, 1.28 and 1.44. 1.10, 1.30, 1.40 and 1.50 add nothing new and are for speed, saves, the story and a full check on a real Tekko.
+Approved the same day. The owner sees a short plan before 1.28 and 1.44. 1.10, 1.30, 1.40 and 1.50 add nothing new and are for speed, saves, the story and a full check on a real Tekko.
 
 **The Dragon Roads**
 

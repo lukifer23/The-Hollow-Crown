@@ -634,6 +634,12 @@ Measured on a real Tekko, for 1.03. The screen changes every 18.1 ms. The proces
 
 **Backs nobody sees** are marked when a model is made. `tools/backs.c` looks at each face from behind, in every direction, and if something's always in the way `drawModel` can skip it. That's a fifth of a person. A mirrored hand turns its faces over, so the sign comes from the joint.
 
+**A house hides its own walls.** `sortWalls` in `scenery.c` puts everything on a village house into its body and four walls, going round. Each wall has two parts: what's always drawn, and the small things between the two `upClose` marks in `village.c`, which are left out beyond 28 meters. `visibility.c` already knew what's behind a house, so each wall is one more thing to ask about. Anything on a wall that's no higher than the eaves sorts itself. `tests/twice.c` and `tests/flicker.c` add the houses themselves, because `villageCell` doesn't have them any more.
+
+**Every region has a limit,** `REMOTE_VERTICES`, which is 76,458 triangles. Windmere and Blackroot are within a few hundred of it. Use `linkBeam` where nobody can see the end. On a desktop computer the game stops if there's too much.
+
+**To see how a place looks,** `build/sights` stands a camera anywhere and takes a picture. The line to type is at the top of `tests/sights.c`.
+
 Two things were tried and taken out, because the Tekko said no. Sending each shared corner of a moving thing only once cost the processor 3 ms and saved nothing. Joining the far woods into fewer draws made no difference at all.
 
 ## Looking twice

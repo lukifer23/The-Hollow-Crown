@@ -1,17 +1,14 @@
-#include "render.h"
+#include "wall.h"
 
 // Architecture is authored against an outward-facing wall. Flat details are
 // two triangles each. Use solid geometry for the footprint, silhouette and eaves.
-typedef struct {
-    float x, y, z, nx, nz, width;
-} Wall;
 static const Color heartwood = 0x573033, shadow = 0x382339, oak = 0x915033, copper = 0xe69c42,
                    lamp = 0xffda83, chalk = 0xffe6af;
 
-static V pt(Wall w, float u, float y, float d) {
+V pt(Wall w, float u, float y, float d) {
     return (V){w.x - w.nz * u + w.nx * d, w.y + y, w.z + w.nx * u + w.nz * d};
 }
-static void panelAt(Wall w, float x, float y, float a, float h, float d, Color c) {
+void panelAt(Wall w, float x, float y, float a, float h, float d, Color c) {
     int first=nv;
     quad(pt(w, x - a, y, d), pt(w, x + a, y, d), pt(w, x + a, y + h, d), pt(w, x - a, y + h, d), c);
     // Zero alpha on an opaque batch identifies a luminous pane.
@@ -30,7 +27,7 @@ static void lampAt(Wall w, float u, float y) {
     taper(p.x, p.y + .367f, p.z, .208, .044, .14, 5, heartwood);
     limb(pt(w, u, y + .5f, .29f), pt(w, u, y + .565f, 0), .038, .048, 4, shadow);
 }
-static void glass(Wall w, float x, float y, float r, Color paint, bool shutters) {
+void glass(Wall w, float x, float y, float r, Color paint, bool shutters) {
     float h = r * 2.09f;
     // Four panes share edges with the mullions instead of overlapping
     // a bright backing plane. This avoids stippling on a 16-bit depth buffer.
@@ -55,6 +52,22 @@ static void glass(Wall w, float x, float y, float r, Color paint, bool shutters)
                   shade(paint, 1.31f));
         }
     }
+}
+void farPane(Wall w, float x, float y, float r, Color paint, bool shutters) {
+    float h = r * 2.09f;
+    const float d = .136f;
+    for (int side = -1; side <= 1; side += 2) {
+        panelAt(w, x + side * (r + .066f), y, .066f, h, d, heartwood);
+        panelAt(w, x + side * (r + .044f) * .5f, y, (r - .044f) * .5f, h, d, lamp);
+        if (shutters) {
+            float a = x + side * (r + .29f);
+            panelAt(w, a, y - .052f, .176f, h + .099f, .074f, paint);
+            slant(w, a - .13f, a + .13f, y + .16f, y + h - .188f, .042f, .146f, shade(paint, 1.31f));
+        }
+    }
+    panelAt(w, x, y, .044f, h, d, heartwood);
+    panelAt(w, x, y - .15f, r + .185f, .15f, d, shadow);
+    panelAt(w, x, y + h, r + .174f, .136f, d, heartwood);
 }
 static void threshold(Wall w, Color c) {
     panelAt(w, 0, .04, .854, 2.45, .045, shadow);
@@ -90,6 +103,232 @@ static void diamondPane(Wall w, float y, Color frame, Color fill) {
     panelAt(w, 0, y - .427f, .046, .854, .108, frame);
     panelAt(w, 0, y - .036f, .428, .072, .108, frame);
 }
+void disc(Wall w, float x, float y, float r, float d, Color c) {
+    for (int i = 0; i < 8; i++) {
+        float a = i * PI / 4 + .39f, b = a + PI / 4;
+        tri(pt(w, x, y, d), pt(w, x + r * cosf(a), y + r * sinf(a), d), pt(w, x + r * cosf(b), y + r * sinf(b), d), c);
+    }
+}
+
+// Each house belongs to somebody, and you can tell from outside. Everything on a
+// wall stays within a hand's width of it, because you can walk right up close.
+static void plank(Wall w, float u, float y, float d, float half, float h, float deep, Color c) {
+    V p = pt(w, u, y, d);
+    box3(p.x, p.y, p.z, w.nx ? deep : half, h, w.nx ? half : deep, c);
+}
+static unsigned hash(unsigned n) {
+    n = (n ^ n >> 15) * 2246822519u;
+    return n ^ n >> 13;
+}
+static float some(int seed) {
+    return hash((unsigned)seed * 7919u + 17u) % 1000 * .001f;
+}
+void plinth(Wall w, int seed) {
+    static const Color stones[] = {0x7d6d78, 0x8c7c80, 0x665762, 0x968688};
+    float at = -w.width + .24f;
+    for (int i = 0; at < w.width - .5f; i++) {
+        float half = .19f + .2f * some(seed + i), low = i & 1 ? .02f : .2f;
+        if (at + 2 * half > w.width - .14f)
+            break;
+        panelAt(w, at + half, low - .06f, half - .03f, .22f, .046f, stones[hash(seed + i) % 4]);
+        at += 2 * half + .14f * some(seed + i + 40);
+    }
+}
+// Four petals folded from one square, looking up and out
+static void blossom(Wall w, float u, float y, float d, float r, Color c) {
+    V heart = pt(w, u, y + .02f, d + .04f), p[4] = {pt(w, u - r, y + .02f, d), pt(w, u, y - r, d + .02f), pt(w, u + r, y + .02f, d), pt(w, u, y + r, d - .02f)};
+    for (int i = 0; i < 4; i++)
+        tri(p[i], p[(i + 1) & 3], heart, i & 1 ? c : shade(c, .86f));
+}
+void windowBox(Wall w, float u, float y, float half, Color box, const Color bloom[2], int seed) {
+    plank(w, u, y - .4f, .24f, half, .24f, .12f, box);
+    quad(pt(w, u - half + .04f, y - .15f, .13f), pt(w, u + half - .04f, y - .15f, .13f), pt(w, u + half - .04f, y - .15f, .35f), pt(w, u - half + .04f, y - .15f, .35f), 0x3f7d3f);
+    int n = half > .6f ? 6 : 4;
+    for (int i = 0; i < n; i++) {
+        float x = u + (i - (n - 1) * .5f) * 2 * half / n;
+        float d = .27f + .07f * (i & 1), tall = .13f + .08f * some(seed + i);
+        tri(pt(w, x - .1f, y - .15f, d), pt(w, x + .1f, y - .15f, d), pt(w, x, y - .1f + tall, d), i & 1 ? 0x5a9a45 : 0x468640);
+        blossom(w, x, y - .13f + tall, d + .02f, .095f, bloom[i & 1]);
+    }
+    for (int i = 0; i < 3; i++) // A little hangs over the edge
+        tri(pt(w, u + (i - 1) * half * .7f - .1f, y - .16f, .372f), pt(w, u + (i - 1) * half * .7f + .1f, y - .16f, .372f),
+            pt(w, u + (i - 1) * half * .7f, y - .36f - .1f * some(seed + i + 9), .372f), 0x4d8f41);
+}
+void vine(Wall w, float u, float top, float lean, Color bloom, int seed) {
+    limb(pt(w, u, -.1f, .07f), pt(w, u + lean * .5f, top * .55f, .09f), .05f, .036f, 4, 0x6b4a35);
+    limb(pt(w, u + lean * .5f, top * .55f, .09f), pt(w, u + lean, top * .95f, .08f), .036f, .02f, 4, 0x6b4a35);
+    static const Color green[] = {0x3f7c42, 0x58963f, 0x4b8a4c};
+    for (int i = 0; i < 11; i++) {
+        float v = (i + .5f) / 11, r = .22f + .13f * some(seed + i);
+        float x = u + lean * v + (some(seed + i + 50) - .5f) * (.5f + .5f * v), y = .1f + v * top, d = .1f + .012f * (i % 5);
+        quad(pt(w, x, y - r, d), pt(w, x + r, y, d + .06f), pt(w, x, y + r, d), pt(w, x - r, y, d + .06f), green[i % 3]);
+        if (bloom && i % 3 == 1) {
+            blossom(w, x + .06f, y + .03f, d + .07f, .1f, bloom);
+        }
+    }
+}
+// A little window in the roof with a roof of its own. The end wall sets the way.
+static void dormer(Wall end, int side, float along, float h, float peak, Color wall, Color roof) {
+    float w = end.width + .53f, f = .74f * w, low = h + .26f * peak + .02f, r = .52f;
+    float top = low + fminf(.8f, .31f * peak), tip = top + .42f;
+    float in = w * clamp(1.02f - (top - h) / peak, .06f, 1), back = w * clamp(1.02f - (tip - h) / peak, .02f, 1);
+#define D(out, u, v) pt(end, side *(out), v, along + (u))
+    quad(D(f, -r, low), D(f, r, low), D(f, r, top), D(f, -r, top), wall);
+    tri(D(f, -r, top), D(f, r, top), D(f, 0, tip - .06f), shade(wall, .85f));
+    for (int j = -1; j <= 1; j += 2) {
+        tri(D(f, j * r, low), D(f, j * r, top), D(in, j * r, top), shade(wall, j < 0 ? .72f : .9f));
+        quad(D(f + .16f, 0, tip), D(f + .16f, j * (r + .17f), top - .12f), D(in - .05f, j * (r + .17f), top - .12f), D(back, 0, tip),
+             shade(roof, j < 0 ? .86f : 1.12f));
+        quad(D(f + .17f, 0, tip + .02f), D(f + .17f, j * (r + .18f), top - .1f), D(f + .17f, j * (r + .18f), top - .24f), D(f + .17f, 0, tip - .13f), heartwood);
+        quad(D(f + .02f, j * r, low), D(f + .02f, j * (r - .11f), low), D(f + .02f, j * (r - .11f), top), D(f + .02f, j * r, top), heartwood);
+        int first = nv;
+        quad(D(f + .03f, j * .035f, low + .1f), D(f + .03f, j * .36f, low + .1f), D(f + .03f, j * .36f, top - .1f), D(f + .03f, j * .035f, top - .1f), lamp);
+        for (int i = first; i < nv; i++)
+            verts[i].a = 0;
+    }
+    quad(D(f + .025f, -r, low - .04f), D(f + .025f, r, low - .04f), D(f + .025f, r, low + .09f), D(f + .025f, -r, low + .09f), heartwood);
+#undef D
+}
+static void pawPrint(Wall w, float x, float y, Color c) {
+    const float d = .061f;
+    quad(pt(w, x - .13f, y, d), pt(w, x, y - .1f, d), pt(w, x + .13f, y, d), pt(w, x, y + .09f, d), c);
+    for (int i = -1; i <= 1; i++)
+        panelAt(w, x + .12f * i, y + (i ? .1f : .14f), .042f, .085f, d, c);
+}
+void barrel(Wall w, float u, Color c) {
+    V p = pt(w, u, 0, .37f);
+    linkBeam((V){p.x, p.y - .1f, p.z}, (V){p.x, p.y + .36f, p.z}, .24f, .3f, 7, c);
+    limb((V){p.x, p.y + .36f, p.z}, (V){p.x, p.y + .76f, p.z}, .3f, .25f, 7, shade(c, 1.1f));
+    linkBeam((V){p.x, p.y + .52f, p.z}, (V){p.x, p.y + .59f, p.z}, .3f, .29f, 7, 0x4a3b46);
+}
+static void dressed(int index, House b, float y, float peak, bool north) {
+    static const Color blooms[][2] = {
+        {0xf07ba4, 0xfff0d4}, {0}, {0xe8543c, 0xf5b53d}, {0xf08a34, 0xf7d060}, {0xf5c23f, 0x5aa9e0},
+        {0xb05a9e, 0xf3d9ef}, {0xf2a0b8, 0xffe08a}, {0x5a94e0, 0xf6f0ff}, {0xe0a03a, 0xb8d8f0}};
+    static const Color boxes[] = {0xe07a98, 0, 0x7a4a2c, 0x6d3a30, 0x3d7f9a, 0x6a3f58, 0x9c5f35, 0x3e5f8a, 0x6b5340};
+    float w = b.w, d = b.d, h = b.h;
+    Wall side[4] = {{b.x, y, b.z - d, 0, -1, w}, {b.x, y, b.z + d, 0, 1, w}, {b.x - w, y, b.z, -1, 0, d}, {b.x + w, y, b.z, 1, 0, d}};
+    for (int k = 0; k < 4; k++) {
+        plinth(side[k], index * 40 + k * 9);
+        if (!k) { // Beside the door
+            for (int j = -1; j <= 1; j += 2)
+                windowBox(side[k], j * w * .615f, 1.057f, .44f, boxes[index], blooms[index], index * 7 + j);
+        } else if (side[k].width <= 3.45f)
+            windowBox(side[k], 0, 1.035f, .68f, boxes[index], blooms[index], index * 11 + k);
+        else
+            for (int j = -1; j <= 1; j += 2)
+                windowBox(side[k], j * side[k].width * .615f, 1.057f, .56f, boxes[index], blooms[index], index * 13 + j + k);
+    }
+    Wall end = {b.x, y, b.z, north ? 0 : 1, north ? -1 : 0, north ? w : d};
+    float along = north ? d : w;
+    Color plain = 0xf6dfb0;
+    // The chimney's at .6 of the way along, so nothing else goes there.
+    if (index == 2 || index == 7) {
+        for (int j = -1; j <= 1; j += 2)
+            dormer(end, 1, j * along * .5f, h, peak, plain, b.roof);
+        dormer(end, -1, 0, h, peak, plain, b.roof);
+    } else {
+        dormer(end, 1, -.25f * along, h, peak, plain, b.roof);
+        dormer(end, -1, .2f * along, h, peak, plain, b.roof);
+    }
+    Wall west = side[2], east = side[3], back = side[1];
+    switch (index) {
+    case 0: // Sweets: striped sticks at the door and spots on the wall
+        for (int j = -1; j <= 1; j += 2) {
+            V p = pt(side[0], j * 2.75f, 0, .24f);
+            for (int i = 0; i < 6; i++)
+                taper(p.x, p.y + .3f * i, p.z, .07f, .07f, .3f, 5, i & 1 ? 0xf6ecd2 : 0xe2577f);
+            disc(side[0], j * 2.75f, 2.12f, .36f, .24f, j < 0 ? 0xe2577f : 0x59b5a8);
+            disc(side[0], j * 2.75f, 2.12f, .25f, .252f, 0xf6ecd2);
+            disc(side[0], j * 2.75f, 2.12f, .13f, .264f, j < 0 ? 0xe2577f : 0x59b5a8);
+        }
+        for (int i = 0; i < 9; i++)
+            disc(west, (i % 2 ? 1 : -1) * (1.5f + .9f * some(i)), .85f + .32f * i, .11f, .056f, i % 3 ? 0xf3a7bd : 0x8fd0c4);
+        vine(back, 2.2f, 3.2f, -.5f, 0xf07ba4, 3);
+        break;
+    case 2:
+        vine(back, -3.3f, 4.2f, .7f, 0xf6ecd2, 21);
+        vine(west, 2.5f, 3.9f, -.6f, 0, 25);
+        barrel(east, -2.3f, 0x8a5a34);
+        barrel(east, -1.66f, 0x9b6a3c);
+        break;
+    case 3: // Iron on the wall, and something to keep the fire in
+        for (int k = 0; k < 9; k++) {
+            int row = k < 4 ? 0 : k < 7 ? 1 : 2;
+            float u = -1.9f + .34f * (row ? row == 1 ? k - 3.5f : k - 6 : k);
+            limb(pt(back, u, .1f + .28f * row, .05f), pt(back, u, .1f + .28f * row, .42f), .15f, .15f, 5, k % 2 ? 0x8a5f3a : 0x9d6f45);
+        }
+        for (int j = 0; j < 3; j++)
+            for (int i = 0; i < 5; i++) {
+                float a = -.5f + i * 1.03f, e = a + 1.03f, u = 1.85f + (j - 1) * .5f * (j != 1), v = j == 1 ? 1.95f : 1.45f;
+                slant(back, u + .16f * cosf(a), u + .16f * cosf(e), v + .16f * sinf(a), v + .16f * sinf(e), .035f, .07f, 0x5a5263);
+            }
+        break;
+    case 4: // Somebody who paints can't leave a wall alone
+        for (int k = 0; k < 2; k++) {
+            Wall c = k ? east : west;
+            for (int j = -1; j <= 1; j += 2)
+                for (int i = 0; i < 2; i++) {
+                    float u = j * (1.5f + .72f * i), v = 1.35f + .62f * ((i + k) & 1) + .1f * j;
+                    Color petal = ((Color[]){0xe8703f, 0x4f9fd0, 0xf2b632, 0xc25a94})[(i * 2 + (j > 0) + k) % 4];
+                    slant(c, u, u + .06f * j, .5f, v, .04f, .056f, 0x4c8f56);
+                    slant(c, u, u + .3f, .8f, 1.02f, .07f, .06f, 0x5fa35f);
+                    for (int q = 0; q < 6; q++)
+                        disc(c, u + .06f * j + .24f * cosf(q * PI / 3), v + .24f * sinf(q * PI / 3), .13f, .058f + .002f * q, petal);
+                    disc(c, u + .06f * j, v, .15f, .074f, 0xffe08a);
+                }
+        }
+        break;
+    case 5:
+        vine(east, 2.2f, 3.1f, -.4f, 0, 51);
+        for (int j = -1; j <= 1; j += 2) { // Colors
+            panelAt(west, j * 1.9f, 1.3f, .3f, 1.5f, .06f, 0x2f6474);
+            tri(pt(west, j * 1.9f - .3f, 1.3f, .06f), pt(west, j * 1.9f + .3f, 1.3f, .06f), pt(west, j * 1.9f, .95f, .06f), 0x2f6474);
+            disc(west, j * 1.9f, 2.1f, .2f, .07f, 0xf2b632);
+            panelAt(west, j * 1.9f, 2.78f, .36f, .07f, .08f, oak);
+        }
+        break;
+    case 6:
+        for (int i = 0; i < 7; i++) {
+            pawPrint(east, -2.5f + .3f * i + (i > 3 ? 1.5f : 0), .72f + .4f * i + .1f * (i & 1), 0x9c5f35);
+            pawPrint(back, 2.4f - .28f * i - (i > 3 ? 1.5f : 0), .72f + .4f * i + .1f * (i & 1), 0x9c5f35);
+        }
+        vine(west, -2.2f, 3, .5f, 0xffe08a, 61);
+        break;
+    case 7: { // Umbrellas, and water barrels for the days they're for
+        static const Color cloth[] = {0xe2b04a, 0xc4574a, 0x4f9fd0, 0xf6ecd2, 0x5fa35f};
+        for (int k = 0; k < 2; k++)
+            for (int i = 0; i < 8; i++) {
+                float a = i * PI / 4, e = a + PI / 4;
+                Wall c = k ? back : west;
+                float u = k ? 0 : 2.05f, v = 1.95f;
+                tri(pt(c, u, v, .3f), pt(c, u + .62f * cosf(a), v + .62f * sinf(a), .08f), pt(c, u + .62f * cosf(e), v + .62f * sinf(e), .08f),
+                    cloth[(i & 1) + 2 * k]);
+            }
+        barrel(west, -2.35f, 0x5b7f96);
+        barrel(east, 2.3f, 0x5b7f96);
+        vine(back, 3.4f, 3.8f, -.4f, 0xf6f0ff, 71);
+        break;
+    }
+    case 8: // Cogs, for a house that ticks
+        for (int k = 0; k < 2; k++) {
+            Wall c = k ? east : west;
+            for (int i = 0; i < 3; i++) {
+                float u = ((float[]){-2, -1.55f, 1.9f})[i], v = ((float[]){1.2f, 1.86f, 1.5f})[i], r = ((float[]){.36f, .27f, .42f})[i];
+                Color brass = ((Color[]){0xc9913d, 0x9a6b45, 0xb5a05a})[i];
+                for (int q = 0; q < 8; q++) {
+                    float a = q * PI / 4 + .39f;
+                    slant(c, u + r * .8f * cosf(a), u + r * 1.2f * cosf(a), v + r * .8f * sinf(a), v + r * 1.2f * sinf(a), .05f, .064f, brass);
+                }
+                disc(c, u, v, r, .07f + .012f * i, brass);
+                disc(c, u, v, r * .4f, .084f + .012f * i, shade(brass, .55f));
+            }
+        }
+        vine(back, -2.3f, 2.7f, .4f, 0xe0a03a, 81);
+        break;
+    }
+}
+
 Color cottagePaint[2] = {0xffebbf, 0x315769}; // Walls and roof. See annex.c.
 static void facade(Wall w, int style, float h, float peak, Color roof, bool front, bool gable) {
     float a = w.width;
@@ -174,6 +413,7 @@ static void shingles(Wall end, float d, float h, float peak, Color roof) {
     }
 }
 
+int upClose[2]; // Which corners of a house are too small to see from across the village
 void house(int index) {
     static const Color plaster[] = {0xf4c37f, 0xffebbf, 0xeeb06a, 0xcd8553, 0xe9ddb3,
                                     0xffc28b, 0xd6a06f, 0xcc9867, 0xffc876};
@@ -192,6 +432,18 @@ void house(int index) {
     }
     shingles((Wall){x, y, z, north ? 0 : 1, north ? -1 : 0, north ? w : d}, north ? d : w, h, peak,
              b.roof);
+    upClose[0] = nv;
+    if (ours) { // The rest is up to you. See annex.c.
+        for (int j = -1; j <= 1; j += 2) {
+            plinth((Wall){x, y, z + d * j, 0, j, w}, 60 + j);
+            plinth((Wall){x + w * j, y, z, j, 0, d}, 70 + j);
+            dormer((Wall){x, y, z, 0, -1, w}, j, j < 0 ? .1f : .9f, h, peak, cottagePaint[0], b.roof);
+        }
+        vine((Wall){x, y, z + d, 0, 1, w}, .4f, 3.1f, -.5f, 0xf07ba4, 63);
+        vine((Wall){x - w, y, z, -1, 0, d}, 1.75f, 2.9f, .4f, 0xfff0d4, 67);
+    } else
+        dressed(index, b, y, peak, north);
+    upClose[1] = nv;
     if (index == 5)
         watchHouse(x, y, z - d);
     float top = y + h + peak + .7f;
@@ -204,6 +456,31 @@ void house(int index) {
     }
     box3(x, top - .18f, z, .534, .335, .546, heartwood);
     box3(x, top + .14f, z, .412, .246, .41, 0xb76c4c);
+}
+
+// Worn stones from the bell to the shop, the forge and the inn. Sunk well in.
+static void paving(void) {
+    static const Color worn[] = {0xb09a86, 0xa08d80, 0xbfa88e, 0x968478};
+    static const float way[][4] = {{-1, -1.6f, 5, -6}, {-.6f, 1.6f, 6, 1.4f}, {-5.2f, 1, -9.6f, 1.2f}, {-3, 3.4f, -1.4f, 9}};
+    for (int k = 0; k < (int)COUNT(way); k++) {
+        float dx = way[k][2] - way[k][0], dz = way[k][3] - way[k][1], far = dist(dx, dz);
+        int n = (int)(far / .82f);
+        for (int i = 0; i < n; i++) {
+            float v = (i + .5f) / n, off = (i & 1 ? .36f : -.36f) + .2f * (some(k * 50 + i) - .5f);
+            float x = way[k][0] + dx * v - dz / far * off, z = way[k][1] + dz * v + dx / far * off, r = .33f + .13f * some(k * 50 + i + 25);
+            // Only the top and the worn edge. Nobody will ever see under it.
+            float y = ground(x, z) + .035f;
+            int sides = 5 + (i & 1);
+            Color c = worn[hash(k * 31 + i) % 4];
+            for (int q = 0; q < sides; q++) {
+                float a = q * 2 * PI / sides, e = a + 2 * PI / sides;
+                V p = {x + r * .82f * cosf(a), y, z + r * .82f * sinf(a)}, o = {x + r * .82f * cosf(e), y, z + r * .82f * sinf(e)};
+                quad((V){x + r * cosf(a), y - .13f, z + r * sinf(a)}, p, o, (V){x + r * cosf(e), y - .13f, z + r * sinf(e)}, shade(c, .8f));
+                if (q > 0 && q < sides - 1)
+                    tri((V){x + r * .82f, y, z}, o, p, c);
+            }
+        }
+    }
 }
 
 // The flood bell hangs over an empty ring of paving stones.
@@ -298,12 +575,6 @@ static void shopCanopy(void) {
 
 // Every door you can go through has something hanging over it. You don't have to be able to read.
 enum { HAMMER, TANKARD, LOLLIPOP, PAINTED_SUN, PAW, UMBRELLA, CLOCK };
-static void disc(Wall w, float x, float y, float r, float d, Color c) {
-    for (int i = 0; i < 8; i++) {
-        float a = i * PI / 4 + .39f, b = a + PI / 4;
-        tri(pt(w, x, y, d), pt(w, x + r * cosf(a), y + r * sinf(a), d), pt(w, x + r * cosf(b), y + r * sinf(b), d), c);
-    }
-}
 static void signArt(Wall w, int sign) {
     const float d = .114f, m = -.86f;
     switch (sign) {
@@ -399,8 +670,10 @@ static void forge(void) {
 
 void villageDetails(int X, int Z) {
 #define WITHIN(x, z) ((x) >= X && (x) < X + 16 && (z) >= Z && (z) < Z + 16)
-    if (WITHIN(-3, 1))
+    if (WITHIN(-3, 1)) {
         belfry();
+        paving();
+    }
     if (WITHIN(6, -7))
         shopCanopy();
     if (WITHIN(7, 2)) {

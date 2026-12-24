@@ -25,6 +25,10 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 ## A look around
 
+![Three spots in Brindlewick, before and after: the sweet shop has spots and flowers, the inn has roof windows and a stony square, and your cottage has a rose growing up it](docs/shots/big/before-after.jpg)
+
+![A broken stone arch among pink trees, an igloo with a lit window, a ring of spotted mushrooms glowing in a dark wood, and a stack of hay bales with a red flag on top](docs/shots/big/landmarks.jpg)
+
 ![Strips of film, eight frames each: Nod lifts a hand and waves, Dilly talks with both hands and looks into the distance, a hare sits up, and an owl turns its head](docs/shots/motion/film.jpg)
 
 ![Five ideas for what to do next, lights along a path in Brindlewick, a list of places to ring a bell, change clothes and buy sweets, and two small gold lights on the way to the smith](docs/shots/lost/next.jpg)
@@ -53,11 +57,11 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 | Version | What changed |
 |---|---|
+| **1.08 · Big and Beautiful** | The earliest places had become the plainest, so they've been dressed up. Every house in Brindlewick has something of its own now: spots on the sweet shop, painted flowers, brass cogs, flower boxes, climbing roses, windows in the roof and stones across the square. There are new things to walk to, as well: a broken arch and a hay stack in Windmere, a watchtower in the trees at Bellwater, an igloo with a light on, an arch of ice, and a ring of mushrooms that shine at night. [What changed](docs/VALIDATION.md#108--big-and-beautiful) |
 | **1.07 · In Motion** | Everybody moves better. The people in the newer towns used to spin round to look at you and stand like posts. Now they turn with proper steps, wave hello with an open hand, shift from foot to foot, stretch, scratch their heads, and use their hands and mouths when they talk. Stand still and you'll look about a bit too. Hares sit up, geese flap, lambs shake themselves, and wild animals turn their heads to watch you go by. Wick, the owls and Brass the lantern bird no longer spin on the spot, and the big wolf's tail has stopped thrashing about. [What changed](docs/VALIDATION.md#107--in-motion) |
 | **1.06 · Never Lost** | Click a stick and ask "What shall I do next?" There are always five ideas, and **A** takes you: lights come up along both sides of the path. Turn the page to ask where you can cook, fish, sleep or buy sweets, or where anybody is that you've met. For small hands, you can run without holding a button and let the camera turn itself. The needle can find its way into your cottage now, too. And two far-off places where the game sometimes couldn't save have been mended. [How it works](docs/TRAVELERS_GUIDE.md#what-shall-i-do-next) |
 | **1.05 · The Book of Everybody** | Ivi's book had eighty creatures in it and not one person. Una has sewn in more pages. Say hello to anybody, from a bellkeeper to a hen, and they get a page with their portrait on it. Get to know them and there's something in the margin. Anybody you haven't met is a shadow, with a clue, and **A** shows you the way. [How it works](docs/TRAVELERS_GUIDE.md#the-book-of-everybody) |
 | **1.04 · What Happened Next** | The bell has rung, and everybody has something to tell you about it. Look for the little speech bubbles: seventy-five people have news, from Orrin to a mole. And somebody has started putting a spare chair out. There's one in every town, no two match, and you can sit in all twelve. [How it works](docs/TRAVELERS_GUIDE.md#what-happened-next) |
-| **1.03 · A Lighter Valley** | The middle of Brindlewick is the busiest place in the game, and the handheld used to stumble there. Not now: it went from 44 frames a second to 50 on a real Tekko, and nothing's missing. The glass tracks in the village go somewhere at last, too. Follow them, and see who was in such a hurry. [What changed](docs/VALIDATION.md#103--a-lighter-valley) |
 
 [Every version](docs/CHANGELOG.md) · [What comes next](docs/ROADMAP.md) · [Everything found and fixed](docs/AUDIT.md)
 

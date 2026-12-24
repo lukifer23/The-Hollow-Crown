@@ -333,9 +333,72 @@ static void wardHouse(const WatchWork *a, bool small) {
     }
 }
 
+// Colors by the door, a lamp for the late watch, and whatever the house is for
+static void livery(const WatchWork *a) {
+    bool keep = a->kind == WARD_HALL, north = a->kind == WARD_FORGE || a->kind == WARD_STORE;
+    float d = keep ? a->w : a->d, side = north ? -1 : 1, out = keep ? d + .84f : d + .06f;
+    V at = {a->x, COURT_Y, a->z};
+    Color cloth = keep ? OXIDE : a->kind == WARD_FORGE ? 0xa8402f : north ? 0x3f6f8a : 0x7a4a86;
+    for (int j = -1; j <= 1; j += 2) {
+        // Between the windows
+        float t = j * (keep ? 4.4f : .64f + (a->w - 1.64f) * .53f), half = keep ? .56f : .34f, top = keep ? 10.6f : 3.9f, low = keep ? 4.2f : 1.7f, mid = (top + low) * .5f;
+        band(at, keep, t, top, side * out, half + .12f, .1f, .07f, GILT);
+        V c[5] = {along(at, keep, t - half, top, side * (out + .03f)), along(at, keep, t + half, top, side * (out + .03f)), along(at, keep, t + half, low, side * (out + .05f)),
+                  along(at, keep, t, low - half * 1.1f, side * (out + .05f)), along(at, keep, t - half, low, side * (out + .05f))};
+        quad(c[0], c[1], c[2], c[4], cloth);
+        tri(c[4], c[2], c[3], cloth);
+        disc(along(at, keep, t, mid, side * (out + .09f)), keep, half * .62f, half * .34f, 10, GILT);
+        for (int k = 0; k < 5; k++) {
+            float g = k * 2 * PI / 5;
+            tri(along(at, keep, t + half * .7f * sinf(g - .16f), mid + half * .7f * cosf(g - .16f), side * (out + .09f)),
+                along(at, keep, t + half * .7f * sinf(g + .16f), mid + half * .7f * cosf(g + .16f), side * (out + .09f)),
+                along(at, keep, t + half * .95f * sinf(g), mid + half * .95f * cosf(g), side * (out + .09f)), GILT);
+        }
+        // The lamps burn all day. Somebody up here is always coming in from the cold.
+        V lamp = along(at, keep, j * (keep ? 3.05f : 1.27f), keep ? 3.1f : 2.55f, side * (d + (keep ? .5f : .34f)));
+        limb(along(lamp, keep, 0, .42f, -side * .34f), along(lamp, keep, 0, .42f, 0), .035f, .035f, 4, IRON);
+        taper(lamp.x, lamp.y + .28f, lamp.z, .16f, .03f, .16f, 5, IRON);
+        taper(lamp.x, lamp.y - .07f, lamp.z, .06f, .11f, .07f, 5, IRON);
+        int first = nv;
+        taper(lamp.x, lamp.y, lamp.z, .09f, .12f, .28f, 5, 0xffd27c);
+        for (int k = first; k < nv; k++)
+            verts[k].a = 0;
+        // Tubs of something hardy
+        V tub = along(at, keep, j * (keep ? 7.4f : a->w - .85f), 0, side * (d + .42f));
+        taper(tub.x, tub.y - .1f, tub.z, .27f, .34f, .56f, 7, 0x7d5140);
+        taper(tub.x, tub.y + .4f, tub.z, .35f, .08f, .62f, 6, 0x4f7f66);
+        for (int k = 0; k < 4; k++) {
+            float g = k * PI / 2 + j;
+            taper(tub.x + .2f * sinf(g), tub.y + .52f + .08f * (k & 1), tub.z + .2f * cosf(g), .07f, .02f, .1f, 4, k & 1 ? 0xfff0d4 : 0xe58fb0);
+        }
+    }
+    if (a->kind == WARD_FORGE) // Shields waiting for somebody to grow into them
+        for (int i = 0; i < 3; i++) {
+            V s = along(at, false, -a->w + 1.1f + .78f * i, .95f + .08f * (i & 1), side * (d + .2f));
+            disc(s, false, .34f, .24f, 9, GILT);
+            disc(s, false, .24f, 0, 9, (Color[]){OXIDE, 0xa8402f, 0xe9ddb3}[i]);
+        }
+}
+// The yard was laid by people who meant to stay
+static void courtyard(void) {
+    static const Color worn[] = {0x9c8d92, 0x857985, 0xaa9890, 0x776c7c};
+    for (int i = 0; i < 9; i++)
+        for (int j = 0; j < 7; j++) {
+            unsigned n = (unsigned)(i * 131 + j * 977 + 7) * 2654435761u;
+            n ^= n >> 15;
+            if (n % 7 == 0)
+                continue; // Grass wins a few
+            float x = 428.5f + 2.35f * i + .5f * (n % 11) / 11, z = -41 + 2.35f * j + .5f * (n / 11 % 13) / 13, r = .74f + .3f * (n / 200 % 9) / 9;
+            if (!solid(FIELD, x, z, r + .2f))
+                taper(x, ground(x, z) - .12f, z, r, r * .9f, .155f, 5 + n % 3, worn[n / 64 % 4]);
+        }
+}
+
 void watchPage(int i, int j, bool small) {
     if (i < 12 || i > 14 || j < -3 || j > -1)
         return;
+    if (!small && blockX(438) == i && blockZ(-34) == j)
+        courtyard();
     for (int n = 0; n < nWorks; n++) {
         const WatchWork *a = watchWorks + n;
         if (blockX(a->x) != i || blockZ(a->z) != j)
@@ -355,6 +418,8 @@ void watchPage(int i, int j, bool small) {
             break;
         default:
             wardHouse(a, small);
+            if (!small)
+                livery(a);
             break;
         }
     }

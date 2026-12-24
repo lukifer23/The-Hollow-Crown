@@ -215,6 +215,8 @@ build/sitting: $(filter-out build/native/src/render/gpu.o,$(native_game)) build/
 	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $^ $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=skeleton -o $@
 build/film: $(filter-out build/native/src/render/gpu.o,$(native_game)) build/sitting-gpu.c tests/film.c
 	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $^ $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=skeleton -o $@
+build/sights: $(native_game) tests/sights.c
+	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $^ $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -o $@
 build/jerks: $(native_game) tests/jerks.c
 	$(CC) $(OPT) -no-pie $(WARN) $(SDL_CFLAGS) $^ $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=drawModel -o $@
 check-mash: build/mash trace

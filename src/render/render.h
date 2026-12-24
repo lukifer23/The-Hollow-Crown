@@ -189,6 +189,7 @@ void canopy(Tree b, float y);
 // A broad-leaved crown: r is its reach, h its height from the lowest leaf.
 void foliage(float x, float y, float z, float r, float h, int n, Color c);
 void house(int index);
+extern int upClose[2];
 void watchtower(void);
 void villageDetails(int X, int Z);
 void treerange(int i, int start);

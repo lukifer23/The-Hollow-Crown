@@ -225,6 +225,9 @@ int main(int argc, char **argv) {
             for (int x = -112; x < 112; x += 16) {
                 nv = 0;
                 villageCell(x, z);
+                for (int i = 0; i < nhouses; i++) // Each house is kept by itself. See scenery.c.
+                    if (i != COTTAGE_HOUSE && houses[i].x >= x && houses[i].x < x + 16 && houses[i].z >= z && houses[i].z < z + 16)
+                        house(i);
                 char name[40];
                 snprintf(name, sizeof name, "Brindlewick %d %d", x, z);
                 scan(name, true, one ? 6 : 0);

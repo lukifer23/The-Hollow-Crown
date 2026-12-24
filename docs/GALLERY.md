@@ -6,6 +6,10 @@
 
 ![Glowing blue hoofprints: over the bridge into Brindlewick at dusk, along the road into Windmere, and up to a sunhart beside Ama](shots/story/glassTrail.jpg)
 
+![Three spots in Brindlewick, before and after: the sweet shop has spots and flowers, the inn has roof windows and a stony square, and your cottage has a rose growing up it](shots/big/before-after.jpg)
+
+![A broken stone arch among pink trees, an igloo with a lit window, a ring of spotted mushrooms glowing in a dark wood, and a stack of hay bales with a red flag on top](shots/big/landmarks.jpg)
+
 ![Strips of film, eight frames each: Nod lifts a hand and waves, Dilly talks with both hands and looks into the distance, a hare sits up, and an owl turns its head](shots/motion/film.jpg)
 
 ![Five ideas for what to do next, lights along a path in Brindlewick, a list of places to ring a bell, change clothes and buy sweets, and two small gold lights on the way to the smith](shots/lost/next.jpg)

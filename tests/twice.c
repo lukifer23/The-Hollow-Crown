@@ -97,9 +97,12 @@ static bool whoseFault(Game *g, int x, int y) {
                 if (dist(x + 8 - eye.x, z + 8 - eye.z) > 50)
                     continue;
                 nv = 0;
-                if (a == FIELD)
+                if (a == FIELD) {
                     villageCell(x, z);
-                else if (abs(x) <= 64 && z >= -40 && z < 88)
+                    for (int i = 0; i < nhouses; i++) // Each house is kept by itself. See scenery.c.
+                        if (i != COTTAGE_HOUSE && houses[i].x >= x && houses[i].x < x + 16 && houses[i].z >= z && houses[i].z < z + 16)
+                            house(i);
+                } else if (abs(x) <= 64 && z >= -40 && z < 88)
                     terrain(a, x, z, false);
             }
     }

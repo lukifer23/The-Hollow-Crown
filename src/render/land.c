@@ -312,12 +312,10 @@ void terrain(int area, int X, int Z, bool middle) {
 }
 
 void villageCell(int X, int Z) {
-    for (int i = 0; i < nhouses; i++)
-        if (HERE(houses[i].x, houses[i].z) && i != COTTAGE_HOUSE) // That one can change. See annex.c.
-            house(i);
     villageDetails(X, Z);
 #undef HERE
 }
+void farSights(int area);
 void buildLandmarks(int area) {
     for (int i = WEST_ROAD; i < SITES; ++i)
         if (sites[i].area == area && gateAt(i)) {
@@ -325,6 +323,7 @@ void buildLandmarks(int area) {
             if (area == FIELD)
                 endLandmark();
         }
+    farSights(area);
     if (area == BLACKROOT || area == BELLBOUGH || area == MARCH)
         return;
     if (area == SPINE) {

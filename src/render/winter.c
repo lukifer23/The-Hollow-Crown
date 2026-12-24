@@ -1,3 +1,4 @@
+#include "wall.h"
 #include "dungeon.h"
 
 enum {
@@ -98,6 +99,29 @@ static void lodge(float x, float z, bool crimson) {
         }
         box3(x, y + .81f, tip, .703f, 1.473f, .132f, 0x472d39);
         box3(x, y + 1.826f, tip + .16f * d, .322f, .307f, .047f, SUNLIT);
+    }
+    // Snowflakes somebody painted, a warm window at each side, and lamps under the eaves
+    static const Color lamps[] = {0xff9d5c, 0xffe08a, 0x8fe0d0, 0xf59ac0};
+    for (int d = -1; d <= 1; d += 2) {
+        Wall side = {x + 3.574f * d, y, z, d, 0, 3.4f};
+        farPane(side, 0, 1.1f, .5f, crimson ? 0x2f6f7f : 0xb14a37, true);
+        panelAt(side, 0, .93f, .72f, .1f, .2f, POWDER);
+        for (int j = -1; j <= 1; j += 2)
+            for (int i = 0; i < 6; i++) {
+                float a = i * PI / 3, u = 2.05f * j, c = cosf(a), q = sinf(a);
+                quad(pt(side, u - .035f * q, 1.6f + .035f * c, .064f), pt(side, u + .4f * c, 1.6f + .4f * q, .064f), pt(side, u + .035f * q, 1.6f - .035f * c, .064f),
+                     pt(side, u, 1.6f, .064f), POWDER);
+                quad(pt(side, u + .24f * c, 1.6f + .24f * q, .066f), pt(side, u + .33f * cosf(a + .4f), 1.6f + .33f * sinf(a + .4f), .066f), pt(side, u + .3f * c, 1.6f + .3f * q, .066f),
+                     pt(side, u + .33f * cosf(a - .4f), 1.6f + .33f * sinf(a - .4f), .066f), 0xffe0b0);
+            }
+        for (int i = 0; i < 7; i++) {
+            V p = {x + 3.75f * d, y + 2.44f, z - 3 + i};
+            int first = nv;
+            linkBeam(p, (V){p.x, p.y - .2f, p.z}, .1f, 0, 4, lamps[(i + (d > 0)) & 3]);
+            linkBeam(p, (V){p.x, p.y + .08f, p.z}, .1f, 0, 4, lamps[(i + (d > 0)) & 3]);
+            for (int k = first; k < nv; k++)
+                verts[k].a = 0;
+        }
     }
     box3(x, y + 6.88f, z, .223f, .206f, 4.113f, POWDER);
     taper(x + 2.09f, y + 4.1f, z + 1.36f, .56f, .43f, 2.71f, 7, ROCK);

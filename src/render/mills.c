@@ -1,6 +1,11 @@
-#include "render.h"
+#include "wall.h"
+#include "rig.h"
 
 enum { SLATE_ROOF = 0x2d5361, WALNUT = 0x54323b, OAK_PLANK = 0xb86b38, LINEN = 0xffda91 };
+static V up(V p, float h) {
+    p.y += h;
+    return p;
+}
 static void windmill(float h) {
     float x = -16, z = 21;
     taper(x, h - 2, z, 4.87, 4.01, 4.3, 12, 0x706372);
@@ -16,6 +21,29 @@ static void windmill(float h) {
             taper(x + u * 3.59f, h + 5.754f, z + v * 3.59f, .406f, .38f, 1.13f, 6, 0xffb847);
         }
     }
+    // A gallery to mend the sails from, and bunting for the harvest
+    const float rail = 5.15f, floor = h + 4.62f;
+    for (int i = 0; i < 12; i++) {
+        float a = i * PI / 6, b = a + PI / 6;
+        V p = {x + rail * sinf(a), floor, z + rail * cosf(a)}, q = {x + rail * sinf(b), floor, z + rail * cosf(b)};
+        V u = {x + 3.4f * sinf(a), floor, z + 3.4f * cosf(a)}, v = {x + 3.4f * sinf(b), floor, z + 3.4f * cosf(b)};
+        quad(u, p, q, v, i & 1 ? OAK_PLANK : 0xa65e33);
+        V drop = {0, -.17f, 0};
+        quad(p, q, addV(q, drop), addV(p, drop), WALNUT);
+        quad(addV(u, drop), addV(p, drop), addV(q, drop), addV(v, drop), 0x3d2630);
+        linkBeam(p, up(p, .95f), .06f, .05f, 4, WALNUT);
+        linkBeam(up(p, .92f), up(q, .92f), .05f, .05f, 4, OAK_PLANK);
+        linkBeam(up(p, .5f), up(q, .5f), .03f, .03f, 3, OAK_PLANK);
+        linkBeam((V){x + 3.7f * sinf(a), floor - 1.5f, z + 3.7f * cosf(a)}, (V){x + 4.95f * sinf(a), floor - .1f, z + 4.95f * cosf(a)}, .08f, .08f, 4, WALNUT);
+        for (int k = 0; k < 2; k++) {
+            V m = up(addV(scaleV(p, .72f - .5f * k), scaleV(q, .28f + .5f * k)), .84f);
+            V side = scaleV(addV(q, scaleV(p, -1)), .09f);
+            tri(addV(m, side), addV(m, scaleV(side, -1)), up(m, -.34f), (Color[]){0xc94737, 0xffdb8c, 0x3f8f8a}[(i * 2 + k) % 3]);
+        }
+    }
+    Wall front = {x, h - .1f, z - 4.3f, 0, -1, 2};
+    for (int k = -1; k <= 1; k += 2)
+        barrel(front, 1.75f * k, k < 0 ? 0x8a5a34 : 0xa06b3a);
     box3(x, h - .58, z - 4.08, 1.01, 3.51, .31, WALNUT);
     box3(x, h + .06, z - 4.35, .834, 2.616, .119, OAK_PLANK);
     for (int i = 0; i < 2; i++)
@@ -84,6 +112,29 @@ static void millHouse(void) {
     for (int i = 0; i < 4; ++i)
         box3(x, -.19f, z - 6.487f + i * .35f, 1.35, .32f + i * .133f, .184, 0xb19a87);
     limb((V){6, 3, 28}, (V){1.336, 3, 28}, .413, .426, 10, WALNUT);
+    // Flowers, sacks, and a beam to haul them up by
+    static const Color asters[2] = {0x7fa8f0, 0xfff0d4};
+    Wall front = {x, 0, z - 4.5f, 0, -1, 4}, back = {x, 0, z + 4.38f, 0, 1, 4}, bank = {x + 4.05f, 0, z, 1, 0, 4.4f};
+    for (int k = 0; k < 4; k++)
+        windowBox(front, (k & 1 ? 2.76f : -2.76f), k < 2 ? 2.4f : 5.2f, .6f, 0x416775, asters, 9 + k);
+    for (int i = 0; i < 2; i++)
+        for (int j = -1; j <= 1; j += 2) {
+            farPane(back, 1.97f * j * 1.5f, 2.5f + 2.6f * i, .42f, 0x416775, false);
+            farPane(bank, 1.07f + 2.143f * (j > 0 ? 0 : -1), 2.4f + 2.6f * i, .46f, 0x416775, false);
+        }
+    vine(bank, 3.3f, 5.6f, -.4f, 0x7fa8f0, 31);
+    plinth((Wall){x, 1.2f, z - 4.44f, 0, -1, 4.05f}, 11);
+    plinth((Wall){x, .7f, z + 4.42f, 0, 1, 4.05f}, 17);
+    limb((V){x, 9.1f, z - 4.3f}, (V){x, 9.1f, z - 6.1f}, .13f, .1f, 5, WALNUT);
+    limb((V){x, 9.05f, z - 5.8f}, (V){x, 6.3f, z - 5.8f}, .025f, .025f, 3, 0xd8b98a);
+    taper(x, 5.5f, z - 5.8f, .36f, .3f, .7f, 6, 0xd9c08d);
+    taper(x, 6.2f, z - 5.8f, .3f, .08f, .22f, 6, 0xc7ab76);
+    for (int i = 0; i < 3; i++) {
+        V p = pt(bank, -1.3f + .55f * i, .02f, .36f);
+        p.y = countryGround(BELLWATER, p.x, p.z) - .05f;
+        linkBeam(p, up(p, .5f), .27f, .24f, 5, 0xd9c08d);
+        linkBeam(up(p, .5f), up(p, .7f), .24f, 0, 5, 0xc7ab76);
+    }
 }
 static V spoke(float x, float a, float r) {
     return (V){x, 3.012f + r * sinf(a), 28 + r * cosf(a)};
