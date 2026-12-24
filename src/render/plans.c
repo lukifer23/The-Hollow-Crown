@@ -645,8 +645,9 @@ void underMap(Game *g) {
             source(CLAUDE, I_HEART, petBond(p, CLAUDE_PET) == BEST_OF_FRIENDS ? TEAL : GOLD);
             source(NUT_JAR, I_LEAF, p->pets & TREATED ? TEAL : CREAM);
             source(CAT_BRUSH, I_PACK, p->pets & TREATED << CLAUDE_PET ? TEAL : CREAM);
+            source(FISH_TANK, I_FISH, fishKnown(p) == FISH_KINDS ? TEAL : CREAM);
             source(STIR_POT, I_STOVE, dishesKnown(p) >= DISHES ? TEAL : GOLD);
-            line = "The copper pot's by the west wall. Nuts are by the window, and Claude's brush is on the south wall.";
+            line = "The copper pot's by the west wall, and the fish tank's along the south one. Nuts are by the window.";
         } else {
             source(SASHA, I_HEART, petBond(p, SASHA_PET) == BEST_OF_FRIENDS ? TEAL : GOLD);
             source(DOG_BOWL, I_LEAF, p->pets & TREATED << SASHA_PET ? TEAL : CREAM);

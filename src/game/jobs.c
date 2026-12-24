@@ -1,5 +1,7 @@
 #include "game.h"
 #include "hoofbeat.h"
+#include "tackle.h"
+#include "conversations.h"
 
 #define GO(text) {0, JOB_TARGET, text}
 static const Job jobs[JOB_END] = {
@@ -361,7 +363,40 @@ static const Job jobs[JOB_END] = {
                       {{-3, -20.6f}, {8, -4}, {3, 18}},
                       {GO("Look out from the quay"), GO("Look out by the bakery"), GO("Look out from the steps")},
                       {"Nine, and very fast", "Fourteen! Or seven, twice", "Too many. All of them, probably"},
-                      {KINGS_REST, KINGS_REST, KINGS_REST}}};
+                      {KINGS_REST, KINGS_REST, KINGS_REST}},
+    [CAT_SUPPER] = {GATHER, 12, "Supper for a cat", "Ebb",
+                    "My cat's stopped eating biscuits. She'd like two river trout, please, and she'd like them looking the other way. Leave them at the bell.",
+                    "She ate one and hid the other. We're all being very careful about where we sit.", TROUT, 2,
+                    .step = {GO("Catch 2 river trout")}},
+    [TUB_OF_WORMS] = {DELIVER, 13, "A tub with holes in the lid", "Fathom",
+                      "There's a tub of worms by my stool. A friend at Bellwater wants them. They're good company, so leave the lid on, but do talk to them.",
+                      "All forty got there. Forty-one, actually. Somebody made a friend on the way.", 0, 2,
+                      {{-17.2f, 20.8f}, {9.6f, -6}},
+                      {GO("Pick up the tub near Fathom"), GO("Take the worms to Bellwater")},
+                      {"Worms packed   /   They're humming", "Worms delivered. They waved. All of them"},
+                      {FIELD, BELLWATER}},
+    [HOW_THE_WATER] = {LOOKOUT, 10, "Has the river moved?", "Fathom",
+                       "I like to know it's all still there. Have a look at the river from three places, and tell me if any of it's missing.",
+                       "All of it? Even the wet bit? That's a weight off my mind. I'll sleep tonight.", 0, 3,
+                       {{-20, 23.5f}, {16, 22.6f}, {30, 22.6f}},
+                       {GO("Look at the river past Fathom"), GO("Look at the river by the reeds"), GO("Look at the river further east")},
+                       {"River's here. Very wet", "Still here. Going that way", "And here. It's kept going, then"}},
+    [FUNNY_GOURDS] = {GATHER, 13, "Something to laugh at", "Fen",
+                      "The night watch is a bit gloomy. Could you grow us three giggling gourds? We'll put them where the echo is. Bring them to the bell.",
+                      "One of them snorted at midnight, and that was that. Nobody watched anything. Best night in years.", CROP_GOODS + GOURD, 3,
+                      .step = {GO("Grow 3 giggling gourds")}},
+    [BIG_MARROW] = {DELIVER, 13, "Too big for the barrow", "Burdock",
+                    "I grew a marrow and now I can't see over it. It's by the club gate. Take it to the windmill for me. They've got a big door.",
+                    "It didn't fit through the big door. They've had soup out of it, and now two of the geese live inside.", 0, 2,
+                    {{16, -34}, {80, -63.5f}},
+                    {GO("Pick up the marrow by the club"), GO("Take the marrow to the windmill")},
+                    {"Marrow packed   /   Mostly", "Marrow delivered. The sails stopped to look"}},
+    [WHO_ATE_IT] = {LOOKOUT, 10, "Who's eating my cabbages?", "Burdock",
+                    "There's a bite out of my best cabbage. Have a look round the beds from three sides, and tell me who's chewing.",
+                    "Cabbage on ALL their whiskers? Well. I expect they were hungry. I'll plant one more, with a sign.", 0, 3,
+                    {{28, -31.5f}, {22.5f, -44}, {6.5f, -19.5f}},
+                    {GO("Look out past the club beds"), GO("Look out behind the beds"), GO("Look out by the kitchen garden")},
+                    {"A trail of very small crumbs", "Something hiccuped", "Four rabbits, whistling"}}};
 static const Task toBoard = GO("Collect your pay at the bell"), vico = GO("Vico has some to sell");
 static const Task toWardens = GO("Collect your pay at Owlhold");
 
@@ -384,7 +419,7 @@ _Static_assert(HUNT + 1 == JOB_SLOTS && LONG_NIGHT_TEA == 1 + JOB_SLOTS * JOB_PO
                    SNAIL_SUPPER == LONG_NIGHT_TEA + JOB_SLOTS * ROAD_POOL &&
                    HEDGE_FLOWERS == SNAIL_SUPPER + JOB_SLOTS && HICCUP_HONEY == HEDGE_FLOWERS + ESCORT &&
                    PIES_TONIGHT == HICCUP_HONEY + ESCORT && TWO_LENSES == PIES_TONIGHT + ESCORT &&
-                   SOFT_FEET == TWO_LENSES + ESCORT && FLASK_SOUP == SOFT_FEET + ESCORT && CORNER_BUNS == FLASK_SOUP + ESCORT && TABLE_FLOWERS == CORNER_BUNS + ESCORT && JOB_END == TABLE_FLOWERS + ESCORT,
+                   SOFT_FEET == TWO_LENSES + ESCORT && FLASK_SOUP == SOFT_FEET + ESCORT && CORNER_BUNS == FLASK_SOUP + ESCORT && TABLE_FLOWERS == CORNER_BUNS + ESCORT && CAT_SUPPER == TABLE_FLOWERS + ESCORT && FUNNY_GOURDS == CAT_SUPPER + ESCORT && JOB_END == FUNNY_GOURDS + ESCORT,
                "Fill each pool on both boards");
 _Static_assert(CRYPT_FOES == ASH_WOLVES + 6 * WOLVES, "One den for each hunt");
 _Static_assert(COUNT(((Save *)0)->jobs) == JOB_SLOTS, "One saved word for each slot");
@@ -442,13 +477,35 @@ bool cityJob(int id) {
     return id >= CORNER_BUNS && id < TABLE_FLOWERS;
 }
 bool tableJob(int id) {
-    return id >= TABLE_FLOWERS && id < JOB_END;
+    return id >= TABLE_FLOWERS && id < CAT_SUPPER;
+}
+bool riverJob(int id) {
+    return id >= CAT_SUPPER && id < FUNNY_GOURDS;
+}
+bool clubJob(int id) {
+    return id >= FUNNY_GOURDS && id < JOB_END;
+}
+int jobGoods(const Save *p, int good) {
+    return good > CROP_GOODS ? cropsHeld(p, good - CROP_GOODS) : stock(p, good);
+}
+bool giveGoods(Save *p, int good, int amount) {
+    if (good <= CROP_GOODS)
+        return changeStock(p, good, amount);
+    int now = cropsHeld(p, good - CROP_GOODS) + amount;
+    if (now < 0 || now > 31)
+        return false;
+    p->barrow += (uint32_t)amount << 5 * (good - CROP_GOODS - 1);
+    return true;
 }
 bool jobOpen(const Save *p, int id) {
     if (innJob(id))
         return p->inn & (id == PIES_TONIGHT ? HIRED_BRAM : id == FIDDLE_STRING ? HIRED_FIG : INN_OPENED);
     if (emberJob(id))
         return p->ember & (id == WARM_HINGE ? LIT_FORGE : MET_SHALE);
+    if (riverJob(id))
+        return p->tackle & MET_FATHOM && (id != TUB_OF_WORMS || waterReached(p, BELL_WATER));
+    if (clubJob(id))
+        return p->club & IN_CLUB;
     if (tableJob(id))
         return p->table & RANG_HOME;
     if (cityJob(id))
@@ -498,7 +555,7 @@ int boardSite(const Save *p) {
 // The newest places send their work first. One slip in three comes from the
 // latest chapter, one from the chapters before it and one from the village.
 static int laterOffer(const Save *p, int slot, int turns) {
-    static const int sets[] = {PIES_TONIGHT, TWO_LENSES, SOFT_FEET, FLASK_SOUP, CORNER_BUNS, TABLE_FLOWERS};
+    static const int sets[] = {CAT_SUPPER, FUNNY_GOURDS, PIES_TONIGHT, TWO_LENSES, SOFT_FEET, FLASK_SOUP, CORNER_BUNS, TABLE_FLOWERS};
     int open[COUNT(sets)], n = 0, day = p->sunrises + turns, round = day / 3;
     for (int i = 0; i < COUNT(sets); i++)
         if (jobOpen(p, sets[i] + slot))
@@ -554,7 +611,7 @@ bool jobReady(const Save *p, int slot) {
     const Job *j = jobAt(heldJob(p, slot));
     if (!j)
         return false;
-    return j->kind == GATHER ? stock(p, j->item) >= j->count
+    return j->kind == GATHER ? jobGoods(p, j->item) >= j->count
                              : jobProgress(p, slot) == jobGoal(heldJob(p, slot));
 }
 
@@ -683,7 +740,7 @@ bool finishJob(Game *g, int slot) {
         return false;
     const Job *j = jobs + id;
     Save next = g->p;
-    if (j->kind == GATHER && !changeStock(&next, j->item, -j->count))
+    if (j->kind == GATHER && !giveGoods(&next, j->item, -j->count))
         return false;
     next.gold += j->pay;
     int turns = turnsAt(&next, slot), tries = 0;
@@ -730,6 +787,8 @@ Point lanePoint(int id, float at) {
 static int nearestSource(const Save *p, int item) {
     int id = -1;
     float best = 1e6f;
+    if (item > CROP_GOODS)
+        return PLOT;
     if (item == TROUT)
         return FISH;
     if (item == STAIR_EEL)

@@ -1427,7 +1427,8 @@ assert pixels_in(road["birdLens"],(260,100,370,350),lambda r,g,b:r>200 and 110<g
 assert pixels_in(road["otterLens"],(180,120,440,360),lambda r,g,b:55<r<135 and 30<g<90 and b<75)>4500
 assert pixels_in(road["fishLens"],(200,180,440,360),lambda r,g,b:r>150 and g>170 and b>180)>700
 assert pixels_in(road["firstHushfin"],(200,140,440,260),lambda r,g,b:r>175 and g>190 and b>195)>1000
-assert pixels_in(road["firstEel"],(180,120,460,240),lambda r,g,b:r<130 and g<120 and b<70)>1900
+# Olive and gold, since the fish were drawn again. Nothing else in this frame is both
+assert pixels_in(road["firstEel"],(180,120,400,240),lambda r,g,b:r>b+30 and g>b+30 and b<115)>1900
 assert pixels_in(road["sashFront"],(60,150,235,400),lambda r,g,b:r>230 and 120<g<200 and b<100)>350
 assert pixels_in(road["sashBack"],(60,150,235,400),lambda r,g,b:r>240 and g>190 and b<150)>700
 delta = ImageChops.difference(print_at(24),road["ottersCut"].crop((47,95,215,287)))
@@ -1921,3 +1922,11 @@ least(dinner,"blorp",(360,190,560,260),lambda r,g,b:110<r<170 and 110<g<170 and 
 assert ImageChops.difference(dinner["cookbook"].crop((40,70,600,340)),dinner["starJam"].crop((40,70,600,340))).getbbox()
 least(dinner,"moneyPage",(460,20,520,60),lambda r,g,b:r>200 and g>150 and b<130,80) # Coins
 print("PASS a copper pot, a good jam, a bad one, and a page about money")
+
+angling = capture(("fathom","wheelPerch","fishTank","fishBook"), width=320, route="build/gonefishing.txt",
+                  index="build/gonefishing-points.txt", verify=True)
+least(angling,"wheelPerch",(260,120,410,220),lambda r,g,b:r>150 and 50<g<120 and b<90,1200) # Red fins, held up
+least(angling,"wheelPerch",(260,120,410,220),lambda r,g,b:80<r<215 and 55<g<160 and b<95 and r>b+45,1800) # On a striped brown fish
+least(angling,"fishTank",(210,170,470,300),lambda r,g,b:r<110 and 80<g<200 and b>130,6000) # Water, indoors, on purpose
+least(angling,"fishBook",(380,140,640,300),lambda r,g,b:r>150 and 50<g<120 and b<90,4000) # The same perch, much bigger
+print("PASS one striped perch, on the line, in the tank and in the book")

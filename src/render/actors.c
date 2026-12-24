@@ -1,3 +1,4 @@
+#include "shoal.h"
 #include "dungeon.h"
 #include "memories.h"
 #include "rig.h"
@@ -405,6 +406,10 @@ void scene(Game *g) {
             pitch = .541;
         }
     }
+    if (g->page == FISH_BOOK) {
+        portrait = true;
+        fishPage(g);
+    }
     if (g->page == ANGLING) {
         portrait = true;
         fishingScene(g);
@@ -685,6 +690,8 @@ void scene(Game *g) {
         neighborScene(g);
         gullyGate(g);
         weatherStation(g);
+        fathomsPitch(g);
+        fishingStools(g);
         troveOutdoors(g);
         ivisFrames(g);
     }

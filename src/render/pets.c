@@ -26,7 +26,7 @@ void macawPortrait(void) { // Everybody sat very nicely for theirs
     eye = (V){40, 0, 0}; // Painted small, and part of the wall
     macaw(&(Sitter){.at = {-7.8f, 2.36f, 1.9f}, .turn = PI / 2, .t = 1, .size = .95f, .mood = SIT, .who = IN_A_FRAME});
     flatCat(&(Sitter){.at = {-7.72f, 2.42f, 3.9f}, .turn = PI / 2, .t = 2, .size = .95f, .mood = SIT_CAT, .who = IN_A_FRAME});
-    bigDog(&(Sitter){.at = {-3.6f, 2.36f, -6.78f}, .t = 1.2f, .size = .62f, .mood = LIE, .who = IN_A_FRAME});
+    bigDog(&(Sitter){.at = {-3.2f, 2.74f, -6.78f}, .t = 1.2f, .size = .62f, .mood = LIE, .who = IN_A_FRAME});
 }
 // Sitting for the Friends page, on your own hearth rug.
 void petSitting(const Game *g, int pet) {

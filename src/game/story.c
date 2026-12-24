@@ -209,7 +209,8 @@ void interact(Game *g, int i) {
                                : i < IZZY_BARR ? troveVisit(g, i)
                                : i < BIG_DOOR  ? skyVisit(g, i)
                                : i < STIR_POT  ? petsVisit(g, i)
-                                               : (openPot(g), NULL);
+                               : i == STIR_POT ? (openPot(g), NULL)
+                                               : tackleVisit(g, i);
         if (!line)
             return;
     }

@@ -466,6 +466,7 @@ static const Fixture fixtures[] = {{BELLBOUGH, -1, -17, -12, 2.926f, 1.08f, 2.29
                                    {TREASURE_HALL, CELLAR_GUEST, -4, -7.4f, .34f, 0, 1.6f},
                                    {TREASURE_HALL, MUSIC_BOX, 0, 6.4f, .62f, 0, 1.2f},
                                    {FIELD, IZZY_BARR, -37, -30, .34f, 0, 1.6f},
+                                   {FIELD, FATHOM, -14.4f, 22.6f, .36f, 0, 1.5f},
                                    {FIELD, WEATHER_HEN, -35.1f, -29.5f, .34f, 0, 1.3f},
                                    {FIELD, -1, -33.9f, -32.2f, .24f, 0, 4},
                                    {GLASS_COAST, ANDARNA, -5.5f, -3, .8f, 0, .7f},

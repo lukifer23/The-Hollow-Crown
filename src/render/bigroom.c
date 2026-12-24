@@ -1,3 +1,4 @@
+#include "shoal.h"
 #include <stdlib.h>
 #include "petlook.h"
 #include "joinery.h"
@@ -247,17 +248,17 @@ void bigRoom(void) {
     }
     // Everybody's portrait
     Face walls_[] = {west, west, south};
-    float along[] = {1.9f, 3.9f, -3.6f};
+    float along[] = {1.9f, 3.9f, -3.2f};
     static const Color behind[] = {0xffe2a0, 0xa9d4e6, 0xbfe0b0};
     for (int i = 0; i < 3; i++) {
         float u = i < 2 ? along[i] : along[i] * (south.nz > 0 ? 1 : -1);
-        oval(walls_ + i, u, 2.75f, .52f, .66f, BRASSY, behind[i]);
-        paw(walls_ + i, u, 1.62f, .8f, i ? i == 1 ? FLAMEY : 0x8b7a70 : BIRDBLUE);
+        oval(walls_ + i, u, i < 2 ? 2.75f : 3.13f, .52f, .66f, BRASSY, behind[i]);
+        paw(walls_ + i, i < 2 ? u : u * 1.72f, 1.62f, .8f, i ? i == 1 ? FLAMEY : 0x8b7a70 : BIRDBLUE);
     }
-    // For visits. It's the biggest cushion that anybody sells, and she hangs over the edge
-    taper(-4.1f, .005f, -5.6f, 1.15f, 1.25f, .16f, 14, 0x5f86a4);
-    taper(-4.1f, .165f, -5.6f, 1.25f, .95f, .08f, 14, 0x7fa6c0);
-    taper(-4.1f, .246f, -5.6f, .8f, .74f, .02f, 14, 0xf2dcb4);
+    // For visits. It's the biggest cushion that anybody sells, and she hangs over the edge. By the fire, naturally
+    taper(-4.75f, .005f, -1.35f, 1.15f, 1.25f, .16f, 14, 0x5f86a4);
+    taper(-4.75f, .165f, -1.35f, 1.25f, .95f, .08f, 14, 0x7fa6c0);
+    taper(-4.75f, .246f, -1.35f, .8f, .74f, .02f, 14, 0xf2dcb4);
     macawPortrait();
     // The rug in the middle of everything
     static const Color bands[] = {0x2f6f8c, 0xf2d9a4, 0x3f88a4, 0xf7e6c4, 0xd9705a, 0xf7e6c4, 0xe9a05c};
@@ -274,6 +275,7 @@ void bigRoom(void) {
     limb((V){-1.1f, .012f, -2.7f}, (V){-.4f, .012f, -2.35f}, .012f, .012f, 3, toys[0]);
 }
 void bigRoomScene(const Game *g) {
+    fishTank(g);
     const PetsNow *n = &g->pets;
     float t = g->poseTime * DT;
     int first = nv;

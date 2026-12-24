@@ -10,6 +10,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+void fishTank(const Game *g);
+void fathomsPitch(const Game *g);
+void fishingStools(const Game *g);
+
 // Two colors painted on exactly the same spot take turns being in front, and
 // the wall flashes as somebody walks by. This looks for them in every room,
 // every house in the village, the cottage, the club and the landmarks.
@@ -354,6 +358,38 @@ int main(int argc, char **argv) {
         scan("A small dragon, a dog and a macaw", true, one ? 20 : 0);
         country = FIELD;
         places_ += 3;
+    }
+    if (MINE(306)) { // Every stool, a hole in the ice, and a very full tank
+        allowed = .012f;
+        g = (Game){.page = PLAY, .poseTime = 77};
+        g.p = (Save){.hp = 100, .weapon = SWORD, .flags = ARMED | DEED, .tackle = FATHOM_BITS, .catches = 1, .longest = 30, .marchCatch = {1, 1}, .marchBest = {20, 60}};
+        for (int k = OLD_FISH; k < FISH_KINDS; k++)
+            g.p.shoal[(k - OLD_FISH) / 4] |= (unsigned)fishes[k].high << (k - OLD_FISH) % 4 * 7;
+        for (int i = 0; i < SPOTS; i++) {
+            const Site *s = sites + FISH_SPOT + i;
+            g.p.area = country = s->area;
+            g.p.x = s->x, g.p.z = s->z;
+            eye = (V){s->x, surface(s->area, s->x, s->z) + 2, s->z - 3};
+            nv = 0;
+            fishingStools(&g);
+            assert(nv);
+            scan(s->name, true, one ? 20 : 0);
+            places_++;
+        }
+        g.p.area = country = FIELD;
+        eye = (V){sites[FATHOM].x, 2, sites[FATHOM].z - 3};
+        nv = 0;
+        fathomsPitch(&g);
+        assert(nv);
+        scan("Fathom's stool", true, one ? 20 : 0);
+        g.p.area = country = BIG_ROOM;
+        eye = (V){-3, 2, -3};
+        nv = 0;
+        fishTank(&g);
+        assert(nv);
+        scan("The fish tank", false, one ? 20 : 0);
+        country = FIELD;
+        places_ += 2;
     }
     fflush(stdout);
     assert(!failed);

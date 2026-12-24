@@ -2,6 +2,8 @@
 // Small paid work on the bell board. A job owns its client, target and
 // progress. It never writes a quest, a lead, a conversation or evidence.
 enum { GATHER, DELIVER, LOOKOUT, ESCORT, HUNT, JOB_SLOTS };
+// Vegetables live in the wheelbarrow, not the pack, so they count from here.
+enum { CROP_GOODS = 100 };
 enum {
     JOB_TARGET = -26,
     WORK_PIN = -4096, // One needle for each slot, below the personal flags.
@@ -80,6 +82,14 @@ enum {
     TABLE_FLOWERS,
     SPARE_JUMPER,
     COUNT_SWIFTS,
+    // From the riverbank, where nobody's in a hurry.
+    CAT_SUPPER,
+    TUB_OF_WORMS,
+    HOW_THE_WATER,
+    // And from the Muddy Knees Club, with a thumbprint on each one.
+    FUNNY_GOURDS,
+    BIG_MARROW,
+    WHO_ATE_IT,
     JOB_END
 };
 typedef struct {
@@ -107,6 +117,10 @@ bool deepJob(int id);
 bool coastJob(int id);
 bool cityJob(int id);
 bool tableJob(int id);
+bool riverJob(int id);
+bool clubJob(int id);
+int jobGoods(const Save *p, int good);
+bool giveGoods(Save *p, int good, int amount);
 bool jobOpen(const Save *p, int id);
 int offeredJob(const Save *p, int slot);
 int heldJob(const Save *p, int slot);

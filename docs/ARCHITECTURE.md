@@ -612,6 +612,14 @@ The next free tags are in the section below.
 
 **Directions.** `roadTo` knows Owlhold's two doors. In `localTask`, a later chapter with no road from an old room lets the room answer.
 
+## Gone fishing
+
+* **[tackle.c](../src/game/tackle.c)** has the twenty fish. The first three are the old `Water` catches and still go in the pack. `whoBites` picks one when the line goes in, from the water, the hour and the sky. It never picks a special one before `MET_FATHOM`.
+* **`Save.tackle`** (tag `0x20001a`) is Fathom, the float and the golden rod. **`Save.shoal`** (`0x20001b` to `0x20001f`) is the longest of each new kind, seven bits each, four to a word. `validFish` rejects a length that fish can't be.
+* **`fishNext`** is the easiest one left. Fathom, the notice board and the needle all ask it, so they always agree.
+* **[shoal.c](../src/render/shoal.c)** draws one body with twenty sets of clothes. `detail` drops the corners for the tank, where there can be twenty at once.
+* **Six slips** follow `COUNT_SWIFTS` in [jobs.c](../src/game/jobs.c), in two sets of three. `riverJob` and `clubJob` say who can see them.
+
 ## Something in the pot
 
 * **[cooking.c](../src/game/cooking.c)** has a larder of ten things: five from the pack and five from the barrow. `stirIt` compares what's in the pot with each recipe, in any order. Ingredients are only used by `useUp`, when something's eaten, kept or sent.

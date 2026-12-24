@@ -105,7 +105,7 @@ There are always five slips, one of each kind. Slips you haven't taken change at
 
 | Kind | What to do | Pay |
 |---|---|---|
-| Gather | Bring starblooms, honeycombs or river trout. Goods already in your bag count. | 8 to 12 |
+| Gather | Bring starblooms, honeycombs or river trout, or gourds from the wheelbarrow. Goods you've already got count. | 8 to 14 |
 | Deliver | Pick up a parcel in the village and carry it to the ribbon on a stake. | 11 to 13 |
 | Look out | Stand still for a moment at three stops, in order. | 8 to 10 |
 | Escort | Find a wandering goose and walk beside it to the farm. | 10 or 11 |
@@ -2417,6 +2417,45 @@ Lost bells, odd socks and painted stones are lying about on the ground, one at a
 * **The stones** line your garden path, and they watch you go by.
 
 </details>
+
+## Gone Fishing
+
+There are twenty kinds of fish now, and somebody who's been waiting forty years to hear about them.
+
+![Fathom on a stool by the river, a hole in the ice on Mirror Lake, the fish tank in the big room, and the page about the foghorn goby](shots/fish/gone.jpg)
+
+**Start with Fathom.** They sit on the south bank of the river in Brindlewick, west of the bridge. Fathom has never caught anything, and gives you a book with twenty pages in it. After that, unusual things start to bite. There's a notice on the board, and the needle knows the way.
+
+**Look for a stool, a tin and a sign.** There are six new places to fish: below the mill in Bellwater, off the beach at Saltwake, through the ice on Mirror Lake, in the hot spring at Emberfall, on the quiet lake in the Underdeep and off the Glass Coast. The river and the two places in the March have new fish as well. It works the way it always has. Wait for the splash, press **A**, then hold **A** and steer.
+
+**Some only come when it suits them.** One wants rain, one wants snow, and one likes the evening. The book says when, and how many days until the right weather. Press **A** on a page and the needle takes you there. **L1 / R1** turns to the other ten.
+
+**Nobody eats these.** The three old kinds still go in your pack for supper. Every new one goes to live in your [big room](#four-new-friends), in a tank with a castle. The first of each kind earns 10 XP and 4 coins, and you can always go back for a longer one.
+
+* **Ten kinds:** Fathom gives you a patient float. The fish come sooner.
+* **All twenty:** a golden rod with a wider gold band.
+
+<details><summary>Stuck? All twenty are in here</summary>
+
+![Every page of the fish book, with two of them only an outline](shots/fish/twenty.jpg)
+
+| Where | Any time | Now and then |
+|---|---|---|
+| The river, Brindlewick | River trout | Raindrop minnow in the rain, moon carp at night |
+| The quay, the March | Hushfin | |
+| The red steps, the March | Stair eel | Slipper eel at night |
+| Below the mill, Bellwater | Wheel perch | Umbrella bream in the rain |
+| Off the beach, Saltwake | Pancake flounder | Flying plaice on a windy day, foghorn goby in the fog |
+| Mirror Lake, the White Spine | Mitten fish | Snowglobe puffer while it's snowing |
+| The hot spring, Emberfall | Toast fish | Kettle cod from five until nine in the morning |
+| The quiet lake, the Underdeep | Lantern guppy | Nobody fish at night |
+| The Glass Coast | Mirror mullet | Tomorrow trout from five until nine in the morning |
+
+Night is from eight until five. The twentieth could be anywhere, and it's waiting until you've met the other nineteen.
+
+</details>
+
+**Six new slips on the board.** Three come from the river, once you know Fathom, and three from the [Muddy Knees Club](#muddy-knees), once you're in it. There's a cat who wants two trout, a tub of worms with a long way to go, a gloomy night watch who'd like three gourds, and a marrow that nobody can see over.
 
 ## Something in the Pot
 

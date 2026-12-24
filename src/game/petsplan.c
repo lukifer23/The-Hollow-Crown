@@ -14,7 +14,8 @@ const Lump bigLumps[] = {{-3.7f, 3.7f, .62f, 0, 4},       // Stellum's tree
                          {7.35f, 3.6f, .42f, 1.3f, 2.4f}, // Books
                          {-6.6f, 5.5f, .8f, .7f, .8f},    // Big plants
                          {3, -5.9f, 1.05f, .5f, .9f},     // Bowls and brushes
-                         {-7.35f, 1.9f, .6f, .95f, 1.3f}}; // The copper range
+                         {-7.35f, 1.9f, .6f, .95f, 1.3f}, // The copper range
+                         {-3.2f, -6.3f, 1.75f, .5f, 2.2f}}; // The tank
 const int bigLumpCount = COUNT(bigLumps);
 const Lump yardLumps[] = {{6.8f, 6.4f, 1.55f, 1.35f, 2.2f}, // A house, for a dog
                           {-6.9f, 5.9f, .55f, 0, 4},       // The apple tree

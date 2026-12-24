@@ -100,6 +100,8 @@ void petsChecks(void);
 void moneyChecks(void);
 void cookingChecks(void);
 void potluckWalk(void);
+void tackleChecks(void);
+void goneFishingWalk(void);
 void visitsChecks(void);
 void knockEntry(void);
 void hillsideWalk(void);

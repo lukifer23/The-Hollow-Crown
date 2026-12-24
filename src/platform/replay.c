@@ -189,6 +189,8 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == FIELD && s.pets == p->pets && bestOfFriends(&s) && s.pets & WALKIES && s.pets & ON_SHOULDER && sideDone(&s, SIDE_FRIENDS) && s.gold == p->gold && valid(p);
     if (!strcmp(name, "potluck")) // One dish, sent out and then eaten
         return s.area == SWEET_SHOP && s.pot == p->pot && knowsDish(&s, STAR_JAM) && mealToday(&s) == STAR_JAM && ordersSent(&s) == 1 && s.gold == p->gold && valid(p);
+    if (!strcmp(name, "gonefishing")) // One fish that nobody's going to eat
+        return s.area == BIG_ROOM && s.tackle == MET_FATHOM && !memcmp(s.shoal, p->shoal, sizeof s.shoal) && s.shoal[(WHEEL_PERCH - OLD_FISH) / 4] | s.shoal[0] && s.gold == p->gold && valid(p);
     if (!strcmp(name, "underarug")) // One boot, a few small things, and a visitor already
         return s.area == TREASURE_HALL && s.arms == p->arms && treasured(&s, LEFT_BOOT) && s.keeping == p->keeping && cellarGuest(&s) && s.gold == p->gold && valid(p);
     if (!strcmp(name, "treasures")) // All forty

@@ -11,7 +11,7 @@ void cast(Game *g) {
 }
 void castAt(Game *g, int water) {
     const Water *w = waters + water;
-    if (stock(&g->p, w->item) == 99) {
+    if (w->item && stock(&g->p, w->item) == 99) {
         note(g, water == RIVER ? "No room for trout" : "No room in your pack");
         return;
     }
@@ -20,13 +20,16 @@ void castAt(Game *g, int water) {
         return;
     }
     unsigned roll = ((unsigned)g->p.clock + 337u * catchCount(&g->p, water)) * 1103515245u + 12345u;
-    g->rod =
-        (Rod){.mode = CASTING, .delay = 74 + (int)(roll % 97), .water = water,
-              .size = w->low + (int)(roll >> 14) % (w->high - w->low + 1)};
+    int kind = whoBites(&g->p, water, (roll ^ (unsigned)g->tick) * 2654435761u >> 7);
+    const Fish *f = fishes + kind;
+    g->rod = (Rod){.mode = CASTING, .delay = 74 + (int)(roll % 97), .water = water, .kind = kind,
+                   .size = f->low + (int)(roll >> 14) % (f->high - f->low + 1)};
     // Rising insects bring the trout to the surface during a shower.
     float rain = weatherAt(&g->p).rain;
     g->rod.delay -= (int)(rain * g->rod.delay * .4f);
-    g->rod.size += (int)(rain * (w->high - g->rod.size) * .28f);
+    g->rod.size += (int)(rain * (f->high - g->rod.size) * .28f);
+    if (g->p.tackle & OWNS_FLOAT) // Fathom's. It's very patient, so they aren't
+        g->rod.delay = g->rod.delay * 3 / 5;
     g->page = ANGLING;
     g->notice = g->attack = g->shield = g->dodge = 0;
     g->sound = SWEEP;
@@ -38,6 +41,11 @@ static void phase(Game *g, int mode, int sound) {
 }
 static void catchTrout(Game *g) {
     Rod *r = &g->rod;
+    if (r->kind >= OLD_FISH) {
+        landed(g);
+        phase(g, LANDED, r->fresh ? TRUE_NOTE : CHIME);
+        return;
+    }
     if (!changeStock(&g->p, waters[r->water].item, 1)) {
         g->page = PLAY;
         note(g, "Pack full");
@@ -92,7 +100,7 @@ void angleLine(Game *g, Cmd c) {
         int keys = !!(c.held & RIGHT) - !!(c.held & LEFT);
         float direction = clamp(c.x + keys, -1, 1);
         r->cursor = clamp(r->cursor + .037f * direction, -1, 1);
-        r->aligned = fabsf(r->trout - r->cursor) <= hookWidth(difficulty);
+        r->aligned = fabsf(r->trout - r->cursor) <= reelWidth(g);
         if ((c.held & A) && r->aligned) {
             r->progress += difficulty == 0 ? 3 : 2;
             if (r->progress % 64 == 0)

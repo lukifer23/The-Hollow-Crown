@@ -40,7 +40,8 @@ The owner approved this order on 23 December 2026. Each release is finished, tes
 * [x] **0.997 · Four new friends.** [Meet them](TRAVELERS_GUIDE.md#four-new-friends). The owner asked for these on 23 December 2026. A bigger cottage with room for Stellum the blue and gold macaw, who talks, and Claude, a cream and orange long-haired cat with a very flat face. A fenced yard and a dog house for Sasha, a Caucasian Shepherd. Somewhere far away, Andarna, a wise yellow bearded dragon with blue markings. Not yet tried on a real Tekko.
 * [x] **0.9975 · Best behavior.** The owner saw the four animals and asked for much better models, movement and actions. [All four were made again](TRAVELERS_GUIDE.md#what-they-get-up-to). Not yet tried on a real Tekko.
 * [x] **0.998 · Something in the Pot.** [Ten dishes and a pot in every kitchen](TRAVELERS_GUIDE.md#something-in-the-pot), and [all eight businesses on one page](TRAVELERS_GUIDE.md#money) with fairer earnings. Not yet tried on a real Tekko.
-* [ ] **0.9985 · Work and play.** Fishing, bounties, and more for the garden and the club.
+* [x] **0.9985 · Gone Fishing.** [Twenty fish in nine waters, a tank and a book](TRAVELERS_GUIDE.md#gone-fishing), and six new slips on the board. Not yet tried on a real Tekko.
+* [ ] **0.9987 · The Muddy Show.** A contest on the green for growers, anglers and cooks, and more for the garden.
 * [ ] **0.999 · The Age of Dawn, first chapter.** Rebuilding after the ending, and Rime's way to the Starless Isles. It never undoes an ending.
 * [ ] **0.9999 · The candidate.** Nothing new. Everything played, checked and measured, with the flashing detector over the whole game again, with a one-page guide for the owner's children. They play it when a handheld is back, and what they trip over is fixed in the next small release.
 * [ ] **1.0.** The owner gave the go-ahead on 23 December 2026 to publish it on the way to 1.1, without a handheld. The notes will say so.

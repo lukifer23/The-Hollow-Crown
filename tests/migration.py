@@ -562,7 +562,7 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0xc0002,1<<17),
                       current[:92]+pack('<II',0xc0100,1<<24),
                       current[:92]+pack('<II',0xc0103,1),
-                      current[:92]+pack('<II',0xd0001,55), # next job after the meeting's three
+                      current[:92]+pack('<II',0xd0001,61), # next job after the club's three
                       current[:92]+pack('<II',0x60022,255), # next piece after the souvenir
                       current[:92]+pack('<II',0xd0005,13 | 1<<27), # reserved board bit
                       current[:92]+pack('<II',0xd0006,1), # sixth slot
@@ -604,7 +604,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x210002,2000), # a place nobody's drawn yet
                       current[:92]+pack('<II',0x200018,1<<25), # a fifth friend
                       current[:92]+pack('<II',0x200019,1<<30),
-                      current[:92]+pack('<II',0x20001a,1),
+                      current[:92]+pack('<II',0x20001a,1<<20),
+                      current[:92]+pack('<II',0x200020,1),
                       current[:92]+pack('<II',0x200014,1<<16), # an eighth sky
                       current[:92]+pack('<II',0x200016,1<<24), # and one nobody's written
                       current[:92]+pack('<II',0x20000e,1<<22), # a tenth far door

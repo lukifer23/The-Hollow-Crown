@@ -3030,6 +3030,49 @@ This release hasn't run on a Tekko yet, so there are no frame rates for the new 
 
 The package is 27,694,449 bytes, SHA-256 `6bcb3ccd693c03e121d7249dff28a9958fdaf2b19d88a4ec2945a9ce0067146b`. The ARM executable is `bffcbb852cdb7fc1543dbf2091016a3c47b263710c1a80d997dec1328e649fac`.
 
+## 0.9985 · Gone Fishing
+
+Twenty kinds of fish, a tank to keep them in, and six new slips on the board.
+
+![Fathom on a stool by the river, a hole in the ice on Mirror Lake, the fish tank in the big room, and the page about the foghorn goby](shots/fish/gone.jpg)
+
+* **Seventeen new fish** in nine waters. Some want rain, snow, wind, fog, night or early morning. The book works out how many days until each one's weather.
+* **Six new places to fish,** each with a stool, a tin and a sign.
+* **A tank in the big room** with every new fish you've met, a patient float at ten kinds and a golden rod at twenty.
+* **Six jobs for the notice board,** three about water and three about vegetables.
+
+The save gains tags `0x20001a` to `0x20001f`. Format 29 stays. An older version won't open a save with those tags, and won't write over it either.
+
+### Found while making it
+
+* **The redrawn fish were too dull.** The trout, the hushfin and the eel were all drawn again, and three old picture checks said that nobody would spot them. They were right. The eel had been drawn thinner than its own plan, too. All three are brighter now and the eel is stouter. The trout and hushfin checks haven't changed. The eel's now looks for olive and gold, because that's the color it is, and wants as much of it as before.
+* **Mirror Lake had no water in its hole.** The water was drawn five meters down, under the ice.
+* **The tank went through Sasha's cushion.** She's by the fire now, and her portrait hangs over the tank.
+* **A tub of worms stood inside a tree.** It's been moved.
+
+### Checks
+
+All on a desktop computer. The ARM results are the handheld's own program run under emulation, not on a handheld.
+
+* **Every route and check: 195 of 195,** and 195 of 195 with the memory and arithmetic checkers on. The fish were made brighter after that. That only changes the drawing, and the plain run was repeated.
+* **Every new fish is caught for real in the tests,** in the place and the weather the book gives, by playing the reel.
+* **A new route, `gonefishing`,** meets Fathom, walks to Bellwater, lands one and finds it in the tank.
+* **Pictures:** all 104 graphics checks pass, one of them new.
+* **Packaged replays:** all 103 give the same result in the finished program.
+* **Flashing:** 149 places, and nothing flashes.
+* **Seeing the traveler:** all six parts of the visibility survey passed.
+* **Old saves:** the migration check passed, with new cases for fish from a later version.
+* **ARMv7, under emulation:** all 103 packaged replays, 195 of 195 routes and checks, the old saves and the sound all pass.
+
+| `friends` route, big room | 0.998 | 0.9985 |
+|---|---:|---:|
+| Middle frame, triangles | 15,128 | 15,050 |
+| The most in any frame | 23,531 | 25,177 |
+
+That's with an empty tank. With one fish in it, on `gonefishing`, the most was 20,727. A full tank on a real handheld is still to be measured. No child has tried this release yet.
+
+The package's SHA-256 is `b05b234f710e880649f46cfbb3a36e6231aa19686d5b0a835ff930ef046a6697`. The handheld program's is `18a448b645e574b983b46c12eebcd06cd825e8c155a1dec81fff980a1eeb25aa`.
+
 ## 0.998 · Something in the Pot
 
 A cooking pot, a page about money, and five shops that hadn't been paying.

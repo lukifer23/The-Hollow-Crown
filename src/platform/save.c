@@ -139,7 +139,7 @@ bool valid(const Save *p) {
         return false;
     if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p) || !validTern(p) ||
         !validWind(p) || !validWatch(p) || !validSky(p) || !validKeeper(p) || !validPrinter(p) ||
-        !validGully(p) || !validTrove(p) || !validSkies(p) || !validPets(p) || !validPot(p) || !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validChoir(p) || !validCrypt(p) || !validFrost(p) || !validBriar(p) || !validWild(p) || !validCourt(p) || !validInn(p) || !validEmber(p) || !validDeep(p) || !validCoast(p) || !validCity(p) || !validTable(p) || !validAgain(p) || !validHomes(p) || !validCottage(p) || !validCompany(p) || !validClub(p) || p->bells & ~(unsigned)WAYBELL_BITS || !validCalls(p) || !validFarCalls(p) || !validWilds(p) || !validFinery(p) || (unsigned)p->followArea > AREAS || (p->followArea && (p->followFlag || p->followPlace || p->followWork)) || !validJobs(p) || !validName(p))
+        !validGully(p) || !validTrove(p) || !validSkies(p) || !validPets(p) || !validPot(p) || !validFish(p) || !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validChoir(p) || !validCrypt(p) || !validFrost(p) || !validBriar(p) || !validWild(p) || !validCourt(p) || !validInn(p) || !validEmber(p) || !validDeep(p) || !validCoast(p) || !validCity(p) || !validTable(p) || !validAgain(p) || !validHomes(p) || !validCottage(p) || !validCompany(p) || !validClub(p) || p->bells & ~(unsigned)WAYBELL_BITS || !validCalls(p) || !validFarCalls(p) || !validWilds(p) || !validFinery(p) || (unsigned)p->followArea > AREAS || (p->followArea && (p->followFlag || p->followPlace || p->followWork)) || !validJobs(p) || !validName(p))
         return false;
 #define CHECK(n, m)                                                                                \
     if ((unsigned)p->n > m)                                                                        \
@@ -300,6 +300,8 @@ enum {
     BOX_TUNE = 0x200017,
     PETS_HISTORY = 0x200018,
     POT_HISTORY = 0x200019,
+    FISH_HISTORY = 0x20001a, // And five more words, for how long everybody was
+    FISH_LENGTHS = 0x20001b,
     FINERY_WORN = 0x210001,
     AREA_FOLLOWED = 0x210002,
     SWEET_TILL = 0x210003,
@@ -543,6 +545,23 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 if (!value)
                     return -1;
                 r->p.pot = value;
+                continue;
+            }
+            if (tag == FISH_HISTORY) {
+                if (value & ~(unsigned)FATHOM_BITS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.tackle = value;
+                continue;
+            }
+            if (tag >= FISH_LENGTHS && tag < FISH_LENGTHS + FISH_WORDS) {
+                int k = tag - FISH_LENGTHS;
+                if (value >> (k == NEW_FISH / 4 ? NEW_FISH % 4 * 7 : 28))
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.shoal[k] = value;
                 continue;
             }
             if (tag == PETS_HISTORY) {
@@ -1771,6 +1790,15 @@ static int accessSlot(int slot, Record *val, bool putIt) {
             put(&b, POT_HISTORY);
             put(&b, val->p.pot);
         }
+        if (val->p.tackle) {
+            put(&b, FISH_HISTORY);
+            put(&b, val->p.tackle);
+        }
+        for (int k = 0; k < FISH_WORDS; k++)
+            if (val->p.shoal[k]) {
+                put(&b, FISH_LENGTHS + k);
+                put(&b, val->p.shoal[k]);
+            }
         if (val->p.dressed) {
             put(&b, FINERY_WORN);
             put(&b, val->p.dressed);

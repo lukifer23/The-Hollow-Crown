@@ -431,7 +431,7 @@ void emberScene(const Game *g) {
             float a = i * 2.4f, r = .56f * sqrtf(i) + .05f, x = SPRING_X + r * sinf(a), z = SPRING_Z + r * cosf(a), k = .2f + .1f * sinf(t * 2 + i);
             quad((V){x - k, .14f, z}, (V){x, .145f, z - .06f}, (V){x + k, .14f, z}, (V){x, .145f, z + .06f}, i % 3 ? 0x8fdcdc : 0xc9f2ea);
         }
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < 3 && g->page != ANGLING; i++) // Somebody's trying to see their float
             steam(SPRING_X - 1.4f + 1.5f * i, .2f, SPRING_Z + .6f * (i - 1), t + i * 1.3f, .7f);
         glowPool(EMBERFALL, SPRING_X + 2.9f, SPRING_Z, 3, 90, 0x7fd8e0);
     }

@@ -13,7 +13,7 @@ bool roadHome(const Save *p, int kind);
 extern const uint16_t roadDistricts[ROAD_KINDS];
 
 // Two waters in the March. Index zero stays the river trout.
-enum { RIVER, QUAY_WATER, STEP_WATER, WATERS };
+enum { RIVER, QUAY_WATER, STEP_WATER, BELL_WATER, SALT_WATER, ICE_WATER, HOT_WATER, QUIET_WATER, GLASS_WATER, WATERS };
 typedef struct {
     int item, low, high; // Goods, then centimetres.
     const char *place, *name, *plural, *miss, *landed;

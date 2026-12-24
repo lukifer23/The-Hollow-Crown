@@ -117,7 +117,8 @@ enum {
     FINERY_BOX,
     FAR_MAP,
     MONEY,
-    STEWPOT
+    STEWPOT,
+    FISH_BOOK
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -173,7 +174,7 @@ enum {
 typedef struct {
     uint64_t chapters, sides; // One bit each, and room for 64 of either
 } BoardNews;
-enum { LIST_SIDES = 33 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_SIDES = 34 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_ASIDE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -944,7 +945,10 @@ enum {
     DOG_LEAD,
     ANDARNA,
     STIR_POT, // The copper range. See cooking.h
-    LAST_SITE = STIR_POT,
+    FATHOM,   // Gone fishing. See tackle.h
+    FISH_SPOT,
+    FISH_TANK = FISH_SPOT + 6,
+    LAST_SITE = FISH_TANK,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1072,6 +1076,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "pets.h"
 #include "money.h"
 #include "cooking.h"
+#include "tackle.h"
 #include "skies.h"
 #include "sluice.h"
 #include "winter.h"
@@ -1111,8 +1116,8 @@ enum FishingMode { CASTING, WAITING, BITE, REEL, LANDED, SLIPPED };
 typedef struct {
     int mode, time, delay, size, progress;
     float cursor, trout;
-    int water;
-    bool aligned, record;
+    int water, kind; // Whose turn it is to bite. See tackle.h
+    bool aligned, record, fresh;
 } Rod;
 typedef struct {
     int fabric, emblem, shelf;
@@ -1693,6 +1698,20 @@ int orderToday(const Save *p, int *who);
 bool wantedNow(const Save *p, int dish);
 int stirIt(const int in[], int count, int *which);
 void openPot(Game *g);
+int fishBest(const Save *p, int kind);
+int fishKnown(const Save *p);
+bool bitesNow(const Save *p, int kind);
+int whoBites(const Save *p, int water, unsigned roll);
+int fishNext(const Save *p); // The one to try for next, or -1
+const char *fishWhen(const Save *p, int kind, char *line, int size);
+bool validFish(const Save *p);
+const char *tackleVisit(Game *g, int site);
+bool tackleOpen(const Save *p, int site);
+bool waterReached(const Save *p, int water);
+void openFishBook(Game *g);
+void fishBookInput(Game *g, unsigned hit);
+void landed(Game *g);
+float reelWidth(const Game *g);
 void stewInput(Game *g, unsigned hit);
 void openMoney(Game *g);
 void moneyInput(Game *g, unsigned hit);

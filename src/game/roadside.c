@@ -173,12 +173,18 @@ const Water waters[WATERS] = {
     [QUAY_WATER] = {HUSHFIN_FISH, 12, 34, "Cup house quay", "Hushfin", "Hushfins",
                     "They hide when the bell rings", "Quiet as a whisper!"},
     [STEP_WATER] = {STAIR_EEL, 40, 90, "The red steps", "Stair eel", "Eels",
-                    "Back down the stairs it went", "What a long one!"}};
+                    "Back down the stairs it went", "What a long one!"},
+    [BELL_WATER] = {NO_ITEM, 0, 0, "Below the mill", "", "", "It's gone round again.", ""},
+    [SALT_WATER] = {NO_ITEM, 0, 0, "Saltwake beach", "", "", "Off it went. It waved.", ""},
+    [ICE_WATER] = {NO_ITEM, 0, 0, "Mirror Lake", "", "", "It's gone to warm up.", ""},
+    [HOT_WATER] = {NO_ITEM, 0, 0, "Emberfall spring", "", "", "Too hot to hold!", ""},
+    [QUIET_WATER] = {NO_ITEM, 0, 0, "The quiet lake", "", "", "Shh. It's gone back to its book.", ""},
+    [GLASS_WATER] = {NO_ITEM, 0, 0, "The Glass Coast", "", "", "You nearly had yourself, there.", ""}};
 int catchCount(const Save *p, int water) {
-    return water == RIVER ? p->catches : p->marchCatch[water - 1];
+    return water == RIVER ? p->catches : water <= STEP_WATER ? p->marchCatch[water - 1] : 0;
 }
 int catchBest(const Save *p, int water) {
-    return water == RIVER ? p->longest : p->marchBest[water - 1];
+    return water == RIVER ? p->longest : water <= STEP_WATER ? p->marchBest[water - 1] : 0;
 }
 
 // Five prints between the first lamp post and the old slipway. The order of

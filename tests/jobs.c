@@ -39,9 +39,9 @@ static void ready(Game *v, int slot) {
     int id = heldJob(&v->p, slot);
     const Job *j = jobAt(id);
     if (j->kind == GATHER) {
-        int now = stock(&v->p, j->item);
+        int now = jobGoods(&v->p, j->item);
         if (now < j->count)
-            assert(changeStock(&v->p, j->item, j->count - now));
+            assert(giveGoods(&v->p, j->item, j->count - now));
     } else
         v->p.jobs[slot] |= (uint32_t)jobGoal(id) << 8;
     assert(jobReady(&v->p, slot) && valid(&v->p));
@@ -58,7 +58,9 @@ static void tables(void) {
                j->thanks && j->pay >= 6 && j->pay <= 14);
         assert(j->step[0].goal && j->step[0].site == JOB_TARGET);
         if (j->kind == GATHER) {
-            assert(item(j->item) && j->count > 0);
+            assert((clubJob(id) ? !!crops[j->item - CROP_GOODS].name : !!item(j->item)) && j->count > 0);
+            if (clubJob(id)) // Worth more than Burdock would give you, or why bother?
+                assert(j->pay > crops[j->item - CROP_GOODS].price * j->count);
             // Never worth buying at one stall to sell to the board.
             for (int k = 0; k < stalls[BUY].count; k++)
                 if (stalls[BUY].deals[k].item == j->item)
@@ -72,8 +74,10 @@ static void tables(void) {
             for (int k = 0; k < j->count; k++) {
                 Point at = j->stop[k];
                 int area = j->where[k];
+                if (solid(area, at.x, at.z, .5f))
+                    fprintf(stderr, "Slip %d stands in something at %.1f %.1f, area %d\n", id, at.x, at.z, area);
                 assert(j->step[k].goal && j->done[k] && !solid(area, at.x, at.z, .5f));
-                assert(innJob(id) ? area == ROADHOUSE || area == BELLWATER || !k : tableJob(id) ? area == KINGS_REST || area == EMBERFALL || area == FIELD : cityJob(id) ? area == KINGS_REST || area == LONG_HALL || area == UNDERDEEP || area == FIELD : coastJob(id) ? area == GLASS_COAST || area == UNDERDEEP || area == FIELD : deepJob(id) ? area == UNDERDEEP || area == PILLOW || k || area == FIELD : emberJob(id) ? area == EMBERFALL || area == LISTENING_MINE || k : roadJob(id) ? area != FIELD : area == FIELD);
+                assert(riverJob(id) ? area == FIELD || area == BELLWATER : clubJob(id) ? area == FIELD : innJob(id) ? area == ROADHOUSE || area == BELLWATER || !k : tableJob(id) ? area == KINGS_REST || area == EMBERFALL || area == FIELD : cityJob(id) ? area == KINGS_REST || area == LONG_HALL || area == UNDERDEEP || area == FIELD : coastJob(id) ? area == GLASS_COAST || area == UNDERDEEP || area == FIELD : deepJob(id) ? area == UNDERDEEP || area == PILLOW || k || area == FIELD : emberJob(id) ? area == EMBERFALL || area == LISTENING_MINE || k : roadJob(id) ? area != FIELD : area == FIELD);
                 // A stop never sits on a story's evidence.
                 for (int s = 0; s < SITES; s++)
                     if (area == FIELD && sites[s].area == FIELD && memoryIndex(s) < 0 && s != CART_LOW)

@@ -73,7 +73,8 @@ void reachByGuide(int site) {
     bool hill = site == HILL_SEAT; // No arrow goes there. Somebody has to put a flag on it.
     bool stand = site >= CART_HIGH && site <= CART_LOW;
     bool door = site >= CALL_DOOR && site < CALL_DOOR + SALT_CALLS;
-    assert((actorIndex(site) >= 0 || lamp || wing || court || stand || lift || trail || barge || hill || door) &&
+    bool bank = site == FATHOM || site == FISH_SPOT + SALT_WATER - BELL_WATER;
+    assert((actorIndex(site) >= 0 || bank || lamp || wing || court || stand || lift || trail || barge || hill || door) &&
            sites[site].area == FIELD);
     Game walk={0};
     Save p={.hp=100,.x=0,.z=-27,.flags=HEARD|ARMED|PRINTS|WOOD,.weapon=SWORD,
@@ -95,7 +96,7 @@ void reachByGuide(int site) {
             walk.p.followFlag = 1;
             walk.pin = PERSONAL;
             assert(valid(&walk.p));
-        } else if (door) { // From the map, or from the notice on the board
+        } else if (door || bank) { // From the map, or from the notice on the board
             followSpot(&walk, site);
             assert(goal(&walk)->site == site);
         } else if (trail) {

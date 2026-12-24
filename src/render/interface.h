@@ -75,6 +75,7 @@ void innPanel(const Game *g);
 void sweetPanel(const Game *g);
 void moneyPanel(const Game *g);
 void stewPanel(const Game *g);
+void fishBook(const Game *g);
 int goodsIcon(int id);
 Color goodsTint(int id);
 void plansPanel(const Game *g);

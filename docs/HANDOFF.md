@@ -1,6 +1,6 @@
-# The Hollow Crown · 0.998 · Something in the Pot
+# The Hollow Crown · 0.9985 · Gone Fishing
 
-**0.998 is built and tested on Linux and on ARMv7 under emulation. Neither it, 0.9975, 0.997, 0.996 nor 0.995 has ever run on a real Tekko.** The original Tekko has 0.994 and the second has 0.97. Both are released for play. The owner has unplugged the handhelds and asked for the work to go on through 1.1 without one, 1.0 included. **When one comes back:** back up its saves, install the newest build, then do the full physical check. **The third still has 0.94, which has a [save fault](VALIDATION.md#0951--a-bow-and-a-needle), so update it as soon as it's connected.** The [refinement pass](ROADMAP.md#the-refinement-pass) is under way. See [Next](#next).
+**0.9985 is built and tested on Linux and on ARMv7 under emulation. Neither it, 0.998, 0.9975, 0.997, 0.996 nor 0.995 has ever run on a real Tekko.** The original Tekko has 0.994 and the second has 0.97. Both are released for play. The owner has unplugged the handhelds and asked for the work to go on through 1.1 without one, 1.0 included. **When one comes back:** back up its saves, install the newest build, then do the full physical check. **The third still has 0.94, which has a [save fault](VALIDATION.md#0951--a-bow-and-a-needle), so update it as soon as it's connected.** The [refinement pass](ROADMAP.md#the-refinement-pass) is under way. See [Next](#next).
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
@@ -8,15 +8,25 @@ The original Tekko has [0.994](VALIDATION.md#physical-0994), with 0.993 under `.
 
 ## Current build
 
+0.9985 adds seventeen fish, six waters, Fathom, a tank, a book and six slips. The save gains tags `0x20001a` to `0x20001f`. See [validation](VALIDATION.md#09985--gone-fishing).
+
+* **`tackle.c` is the rules, `tackleplan.c` is where the stools are, `shoal.c` draws the fish and `angler.c` draws everything else.** See [architecture](ARCHITECTURE.md#gone-fishing).
+* **The special fish only bite once somebody's met Fathom.** Every older route still catches what it always caught.
+* **`stock` doesn't know about vegetables.** A slip asks `jobGoods`, and anything over `CROP_GOODS` comes out of the barrow.
+* **A probe that links the rules without the trees will put things inside them.** Ask `solid` from `tests/`, where the valley's been grown.
+* **Fixtures:** the next free save tag is `0x200020`, and the next free job is 61. The next free contact tag is `0x1002d`, and furniture is `0x60022`.
+* The local archive is `build/archive/Long-Road-09985.tar.gz`.
+
+## Previous build · 0.998
+
 0.998 adds a cooking pot and a Money page, and mends five shops that never paid. The save gains tag `0x200019`. See [validation](VALIDATION.md#0998--something-in-the-pot).
 
 * **`cooking.c` has the ten dishes, `money.c` reads out the eight businesses.** See [architecture](ARCHITECTURE.md#something-in-the-pot).
 * **`fedOn(p, dish)` is how a rule asks what somebody had for dinner.** `promises` in `tests/cooking.c` walks, runs, jumps, dodges and rests on every dish. A new effect goes in there too.
 * **`inBusiness` decides whether the tills run.** The old guard only knew about three of the eight. `tests/money.c` takes each one for a walk by itself.
-* **Fixtures:** the next free save tag is `0x20001a`. The next free contact tag is `0x1002d`, and furniture is `0x60022`.
 * The local archive is `build/archive/Long-Road-0998.tar.gz`.
 
-## Previous build · 0.9975
+## Before that · 0.9975
 
 0.9975 makes Stellum, Claude, Sasha and Andarna again. Nothing new is saved, and format 29 stays. See [validation](VALIDATION.md#09975--best-behavior).
 

@@ -1,4 +1,5 @@
 #include "interface.h"
+#include "shoal.h"
 
 static void ringWave(float x, float z, float radius, Color color) {
     for (int i = 0; i < 18; i++) {
@@ -10,66 +11,6 @@ static void ringWave(float x, float z, float radius, Color color) {
     }
 }
 
-static void trout(float x, float y, float z, float t, float length) {
-    float s = length;
-#define P(u, v, w)                                                                                 \
-    (V) {                                                                                          \
-        x + s *(u), y + s *(v), z + s *(w)                                                         \
-    }
-    float wag = .15f * sinf(t * 5);
-    limb(P(-.75, 0, 0), P(-.09, .004, 0), s * .069f, s * .231f, 8, 0x5c9ea2);
-    limb(P(-.09, .004, 0), P(.44, 0, 0), s * .231f, s * .191f, 8, 0x86d1c2);
-    limb(P(.44, 0, 0), P(.727, -.033, 0), s * .191f, s * .066f, 8, 0x5299a6);
-    limb(P(.489, -.015, 0), P(.759, -.054, 0), s * .118f, s * .044f, 6, 0xffdda6);
-    tri(P(-.66, 0, 0), P(-1.034, .298, wag), P(-.95, -.028, wag), 0xf47648);
-    tri(P(-.66, 0, 0), P(-.95, -.028, wag), P(-1.068, -.281, wag), 0xffab4f);
-    tri(P(-.39, .12, 0), P(-.317, .38, 0), P(.038, .19, 0), 0x266475);
-    for (int j = -1; j <= 1; j += 2) {
-        tri(P(.31, -.018, .18 * j), P(-.044, -.311, .304 * j), P(.045, -.087, .21 * j), 0xf29049);
-        limb(P(.519, .036, .124 * j), P(.519, .036, .183 * j), .063 * s, .06 * s, 7, 0xf6d783);
-        limb(P(.519, .036, .183 * j), P(.519, .036, .192 * j), .043 * s, .043 * s, 7, 0x152e40);
-        for (int i = 0; i < 6; i++) {
-            float u = .304f - .127f * i;
-            float v = i % 2 == 0 ? .091f : .033f;
-            float depth = .213f - .084f * fabsf(u);
-            limb(P(u, v, (depth - .033) * j), P(u, v, (depth + .014) * j), s * .029, s * .028, 5,
-                 0xf7e5ac);
-        }
-    }
-#undef P
-}
-
-// Small and round shouldered, with its eyes politely shut.
-static void hushfin(V o, float s, float t) {
-    float wag = .12f * sinf(t * 5);
-#define P(u, v, w) (V){o.x + s *(u), o.y + s *(v), o.z + s *(w)}
-    limb(P(-.62f, 0, 0), P(-.05f, .02f, 0), .06f * s, .25f * s, 8, 0x8aa3b4);
-    limb(P(-.05f, .02f, 0), P(.36f, .01f, 0), .25f * s, .2f * s, 8, 0xb9ccd2);
-    limb(P(.36f, .01f, 0), P(.62f, -.02f, 0), .2f * s, .09f * s, 8, 0xdbe8e4);
-    tri(P(-.56f, 0, 0), P(-.95f, .27f, wag), P(-.84f, 0, wag), 0x7d93a8);
-    tri(P(-.56f, 0, 0), P(-.84f, 0, wag), P(-.95f, -.27f, wag), 0x6c8299);
-    tri(P(-.3f, .16f, 0), P(-.2f, .42f, 0), P(.12f, .23f, 0), 0x6c8299);
-    for (int j = -1; j <= 1; j += 2) {
-        tri(P(.2f, -.04f, .2f * j), P(-.12f, -.24f, .33f * j), P(-.04f, -.05f, .22f * j), 0xd5e4e6);
-        limb(P(.36f, .05f, .185f * j), P(.42f, .035f, .185f * j), .016f * s, .016f * s, 4, 0x283147);
-        limb(P(.42f, .035f, .185f * j), P(.48f, .05f, .17f * j), .016f * s, .016f * s, 4, 0x283147);
-    }
-#undef P
-}
-// Long enough to be on two stairs at once.
-static void stairEel(V o, float s, float t) {
-    V last = o;
-    for (int i = 0; i <= 14; i++) {
-        float u = i / 14.f, r = .13f * (1 - .75f * u * u);
-        V at = {o.x + s * (.95f - 1.9f * u), o.y + s * .13f * sinf(u * 7.5f - t * 3), o.z + s * .1f * cosf(u * 6 - t * 2)};
-        if (i)
-            limb(last, at, s * (.13f * (1 - .75f * (u - .0714f) * (u - .0714f))), s * r, 8, i % 3 == 1 ? 0xe0b154 : 0x5d6b3f);
-        else
-            for (int j = -1; j <= 1; j += 2)
-                limb((V){at.x - .04f * s, at.y + .05f * s, at.z + .1f * s * j}, (V){at.x - .02f * s, at.y + .055f * s, at.z + .15f * s * j}, .04f * s, .035f * s, 7, 0xf4e7b4);
-        last = at;
-    }
-}
 static void castView(const Game *g, float raise) {
     const Rod *r = &g->rod;
     float t = g->poseTime * DT;
@@ -83,12 +24,20 @@ static void castView(const Game *g, float raise) {
     if (r->mode == LANDED) {
         ringWave(center, 28, .73f + .108f * sinf(t * 3), 0x9ee9ec);
         float rise = .38f + .091f * sinf(t * 2.6f) + .42f * raise;
-        if (r->water == QUAY_WATER)
-            hushfin((V){center, rise, 28}, .82f + r->size * .012f, t);
-        else if (r->water == STEP_WATER)
-            stairEel((V){center, rise, 28}, 1 + r->size * .009f, t);
-        else
-            trout(center + .051f, rise, 28.14f, t, 1.27f + r->size * .009f);
+        bool eel = r->kind == AN_EEL || r->kind == SLIPPER_EEL, flat = r->kind == PANCAKE || r->kind == FLYING_PLAICE;
+        const Fish *k = fishes + r->kind;
+        float grown = (r->size - k->low) / (float)(k->high - k->low + 1), size = (eel ? 1.45f : r->kind == GOT_AWAY ? 1.85f : 1.35f) * (.85f + .3f * grown);
+        Frame f = stood((V){center, rise + (r->fresh ? .1f : 0), 28}, -PI / 2 - .25f + .5f * sinf(t * .9f), size);
+        if (flat)
+            f = joint(&f, (V){0, 0, 0}, 0, .15f, .8f);
+        detail = 1;
+        int first = nv;
+        drawFish(r->kind, &f, t, .3f * sinf(t * 6));
+        for (int i = first; i < nv; i++) { // Held up to the light, so everybody can see
+            verts[i].r = fminf(255, verts[i].r * 1.24f);
+            verts[i].g = fminf(255, verts[i].g * 1.24f);
+            verts[i].b = fminf(255, verts[i].b * 1.24f);
+        }
         return;
     }
     if (r->mode == SLIPPED) {
@@ -131,8 +80,34 @@ static void castView(const Game *g, float raise) {
     taper(x, y + .06f, z, .025, .025, .123, 5, 0xffcb4c);
 }
 
+// The rod, the line and the ripples are all drawn at Minnow bend, and then
+// picked up and put down wherever you are.
+static void carry(const Game *g, int start) {
+    const FishingSpot *k = fishingSpots + g->rod.water - BELL_WATER;
+    float s = sinf(k->yaw), c = cosf(k->yaw), mid = sites[FISH].x, z0 = k->z, up = k->level + .314f;
+    if (g->rod.water == GLASS_WATER) // You go down to wherever the sea's got to
+        z0 = g->p.coast & SEA_OUT ? CHANNEL_Z - .8f : SHORE_Z - .5f;
+#define PUT(v) (v) = (V){k->x + c * ((v).x - mid) + s * ((v).z - 23.49f), (v).y + up, z0 - s * ((v).x - mid) + c * ((v).z - 23.49f)}
+    PUT(eye);
+    yaw = k->yaw;
+    for (int i = start; i < nv; i++) {
+        V v = {verts[i].x, verts[i].y, verts[i].z};
+        PUT(v);
+        verts[i].x = v.x;
+        verts[i].y = v.y;
+        verts[i].z = v.z;
+    }
+#undef PUT
+}
 void fishingScene(const Game *g) {
     int start = nv;
+    if (g->rod.water >= BELL_WATER) {
+        castView(g, 0);
+        carry(g, start);
+        if (g->rod.water == ICE_WATER)
+            holeInTheIce(g->poseTime * DT);
+        return;
+    }
     bool march = g->p.area == MARCH, steps = march && g->rod.water == STEP_WATER;
     castView(g, steps ? 2.2f : march ? .5f : 0);
     if (march) {
@@ -180,13 +155,16 @@ void fishingScene(const Game *g) {
 void fishingHud(Game *g) {
     const Rod *r = &g->rod;
     const Water *bank = waters + r->water;
-    bool river = r->water == RIVER;
+    bool river = r->water == RIVER, far = r->water >= BELL_WATER;
     int best = catchBest(&g->p, r->water);
     panel(19, 14, 602, 55);
     icon(31, 25, 32, I_FISH, TEAL);
     label(77, 30, 0, GOLD, "%s", !river ? bank->place : g->p.area == WINDMERE ? "Wishing pool" : g->p.x < -120 ? "Osier School" : "Minnow bend");
-    label(257, 30, 0, CREAM, "%s   %d", bank->plural, catchCount(&g->p, r->water));
-    if (best)
+    if (!far)
+        label(257, 30, 0, CREAM, "%s   %d", bank->plural, catchCount(&g->p, r->water));
+    if (far)
+        label(417, 30, 0, CREAM, "Kinds   %d of %d", fishKnown(&g->p), FISH_KINDS);
+    else if (best)
         label(417, 30, 0, CREAM, "Best   %d cm", best);
     else
         label(417, 30, 0, CREAM, "Best   --");
@@ -195,7 +173,7 @@ void fishingHud(Game *g) {
         panel(19, 328, 602, 139);
         label(-320, 338, 0, CREAM, "Hold A or E   /   Keep the fish in the gold band");
         rect(48, 379, 544, 21, 0x38576e, 255);
-        int w = hookWidth(g->opt.mode) * 188;
+        int w = reelWidth(g) * 188;
         int x = 320 + 188 * r->cursor;
         rect(x - w, 376, w * 2, 27, GOLD, 233);
         icon(303 + 188 * r->trout, 373, 34, I_FISH, r->aligned ? INK : TEAL);
@@ -206,6 +184,13 @@ void fishingHud(Game *g) {
             int limit = g->opt.mode == 1 ? 1440 : 900;
             rect(20, 326, (limit - r->time) * 600 / limit, 4, RUST, 255);
         }
+    } else if (r->mode == LANDED && r->kind >= OLD_FISH) {
+        const Fish *f = fishes + r->kind;
+        panel(46, 315, 548, 149);
+        label(-320, 328, 1, GOLD, "%s     %d cm", f->name, r->size);
+        label(-320, 368, 0, CREAM, "%s", f->landed);
+        label(-320, 396, 0, r->fresh ? GOLD : MUTED, "%s", r->fresh ? "A new one! It's gone to live in your tank." : r->record ? "The longest yet! Back it goes." : "You've met. Back it goes.");
+        label(-320, 428, 0, TEAL, r->fresh ? "%d of %d in the book       A   Return" : "A   Return", fishKnown(&g->p), FISH_KINDS);
     } else if (r->mode == LANDED) {
         panel(46, 315, 548, 149);
         label(-320, 332, 1, GOLD, "%s     %d cm", river ? "River trout" : bank->name, r->size);
@@ -219,13 +204,13 @@ void fishingHud(Game *g) {
         label(-320, 420, 0, TEAL, "Packed and saved       A   Return");
     } else if (r->mode == SLIPPED) {
         panel(55, 353, 530, 97);
-        label(-320, 366, 0, GOLD, "%s", river ? "The trout slipped away." : bank->miss);
+        label(-320, 366, 0, GOLD, "%s", river && r->kind == A_TROUT ? "The trout slipped away." : river ? "Off it went. What WAS that?" : bank->miss);
         label(-320, 403, 0, CREAM, "A    Try again          B    Leave");
     } else {
         bool strike = r->mode == BITE;
         panel(55, 353, 530, 97);
         label(-320, 362, 1, strike ? GOLD : CREAM, "%s",
-              strike ? "A  /  E    Hook the fish!" : river ? "Wait for the splash..." : r->water == QUAY_WATER ? "Quiet now..." : "Something long down there...");
+              strike ? "A  /  E    Hook the fish!" : river || far ? "Wait for the splash..." : r->water == QUAY_WATER ? "Quiet now..." : "Something long down there...");
         label(-320,408,0,MUTED,"%s",river && !strike && weatherAt(&g->p).rain>.4f ?
               "Trout bite sooner in rain      B   Put rod away" : "B   Put rod away");
         if (strike) {
