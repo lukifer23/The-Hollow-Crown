@@ -468,6 +468,8 @@ void scene(Game *g) {
     if (a == UNDERFAIR || (a == FIELD && (p.amber & IN_YARD)))
         lampBeetle(g);
     // Tansy's little blue cup. A soft light underfoot, only outdoors after dark.
+    if (showPlayer && fedOn(&p, MOON_SOUP) && outside(a) && (localMinute(&p) >= 1170 || localMinute(&p) < 330) && g->page != TITLE)
+        glowPool(a, p.x, p.z, 3.2f + .08f * sinf(t * 1.7f), 130, 0xd8f0c8); // Very slightly shiny
     if (showPlayer && cupLight(&p) && g->page != TITLE)
         glowPool(a, p.x, p.z, 1.9f + .05f * sinf(t * 3), 120, 0x8fd8ff);
     for (int i = 0; i < SITES; i++) {

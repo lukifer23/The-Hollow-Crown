@@ -253,8 +253,8 @@ void callersChecks(void) {
     refuse(ALL, FIELD, 5, 0);
     refuse(ALL, FIELD, 0, 5);
     refuse(ALL | BOWL_SHARE, FIELD, -1, 0);
-    refuse(ALL | BOWL_SHARE, FIELD, 90 * DAY_TICKS, 0);
-    refuse(ALL | BAKERY_SHARE, FIELD, 0, 97 * DAY_TICKS);
+    refuse(ALL | BOWL_SHARE, FIELD, 169 * DAY_TICKS, 0);
+    refuse(ALL | BAKERY_SHARE, FIELD, 0, 177 * DAY_TICKS);
     // Both shops: ask, buy, fill, stop, and pay once.
     int paid = 0;
     for (int shop = BOWL_TRADE; shop <= BAKERY_TRADE; shop++) {

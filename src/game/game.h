@@ -115,7 +115,9 @@ enum {
     DAWN_CHOICE,
     FINALE,
     FINERY_BOX,
-    FAR_MAP
+    FAR_MAP,
+    MONEY,
+    STEWPOT
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -171,7 +173,7 @@ enum {
 typedef struct {
     uint64_t chapters, sides; // One bit each, and room for 64 of either
 } BoardNews;
-enum { LIST_SIDES = 31 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_SIDES = 33 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_ASIDE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -247,7 +249,9 @@ enum {
     SQUAWK,
     PURR,
     WOOF, // From a very long way down
-    CRUNCH
+    CRUNCH,
+    PLOP, // Something's gone in the pot
+    BLORP
 };
 // These IDs are part of the persistent world format.
 enum {
@@ -939,7 +943,8 @@ enum {
     DOG_BALL,
     DOG_LEAD,
     ANDARNA,
-    LAST_SITE = ANDARNA,
+    STIR_POT, // The copper range. See cooking.h
+    LAST_SITE = STIR_POT,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1065,6 +1070,8 @@ int nearbyDistrict(const Save *p, float radius);
 #include "gully.h"
 #include "trove.h"
 #include "pets.h"
+#include "money.h"
+#include "cooking.h"
 #include "skies.h"
 #include "sluice.h"
 #include "winter.h"
@@ -1337,6 +1344,10 @@ typedef struct {
         bool ring; // Standing at a waybell, with the rope in one hand
         int bell, peal; // Which one's ringing, and how much of it is left
     } far;
+    struct {
+        int from, row;
+    } money;
+    CookingPot stew;
     int lastStory, storyTimer;
     bool regionChart, peopleChart;
     int chartPan; // -1 north, +1 Bellcut, +2 Saltwake, 0 follows the landmark
@@ -1660,6 +1671,31 @@ const char *homesVisit(Game *g, int site);
 const char *handOver(Game *g, int site);
 void mindShop(Game *g);
 void openCounter(Game *g, int trade);
+// Money, all on one page
+Business business(const Save *p, int k);
+bool inBusiness(const Save *p);
+int coinsEachDay(const Save *p);
+int payback(const Business *b); // In days, rounded up. Nought when there's nothing to pay back.
+void settleJars(Game *g);
+// The copper pot
+const char *larderName(int k);
+int larderHas(const Save *p, int k);
+bool knowsDish(const Save *p, int dish);
+int dishesKnown(const Save *p);
+int mealToday(const Save *p);
+bool fedOn(const Save *p, int dish);
+int ordersSent(const Save *p);
+const char *cookTitle(const Save *p);
+bool validPot(const Save *p);
+void potMorning(Save *p);
+bool dishPossible(const Save *p, int dish);
+int orderToday(const Save *p, int *who);
+bool wantedNow(const Save *p, int dish);
+int stirIt(const int in[], int count, int *which);
+void openPot(Game *g);
+void stewInput(Game *g, unsigned hit);
+void openMoney(Game *g);
+void moneyInput(Game *g, unsigned hit);
 int callOf(int area); // One of the seven in callers.h, or -1
 int callTown(int call);
 float callFacing(int call);

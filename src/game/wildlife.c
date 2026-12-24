@@ -170,7 +170,7 @@ static void wander(Game *g, int n, bool alarm, float d) {
     bool answering = g->wild.chorus && h->kind == g->wild.call && d < 14;
     if (answering && !a->rethink && d > 3.48f && !g->attack) {
         choose(g, n, false);
-    } else if (!a->rethink && (d < 1.15f || (alarm && !answering && d < kind->shy * (1 - .4f * weatherAt(&g->p).fog)))) {
+    } else if (!a->rethink && (d < 1.15f || (alarm && !answering && d < kind->shy * (1 - .4f * weatherAt(&g->p).fog) * (fedOn(&g->p, BLUE_TROUT) ? .6f : 1)))) {
         choose(g, n, true);
         if (bird && !g->sound)
             g->sound = BIRD;

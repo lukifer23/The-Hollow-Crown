@@ -37,6 +37,7 @@ enum {
     LARDER_DAYS = 8,
     GUESTS_LIKE_FIG = 3,
     WAGE = 2,
+    BED_PRICE = 2,
     INN_GUESTS = 3,   // Friends who turn up in person
     GARDEN_KEEPS = 3  // Blooms you can carry before the garden keeps the next one
 };

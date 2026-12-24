@@ -187,6 +187,8 @@ bool verifyRun(const Game *g, const char *name) {
         return s.skies == p->skies && s.skies & OWNS_UMBRELLA && skiesSeen(&s) == SKIES && snowmen(&s) == 1 && s.boxTune == p->boxTune && s.boxTune && sideDone(&s, SIDE_SKIES) && valid(p);
     if (!strcmp(name, "friends")) // Two of them out for a walk, and one asleep
         return s.area == FIELD && s.pets == p->pets && bestOfFriends(&s) && s.pets & WALKIES && s.pets & ON_SHOULDER && sideDone(&s, SIDE_FRIENDS) && s.gold == p->gold && valid(p);
+    if (!strcmp(name, "potluck")) // One dish, sent out and then eaten
+        return s.area == SWEET_SHOP && s.pot == p->pot && knowsDish(&s, STAR_JAM) && mealToday(&s) == STAR_JAM && ordersSent(&s) == 1 && s.gold == p->gold && valid(p);
     if (!strcmp(name, "underarug")) // One boot, a few small things, and a visitor already
         return s.area == TREASURE_HALL && s.arms == p->arms && treasured(&s, LEFT_BOOT) && s.keeping == p->keeping && cellarGuest(&s) && s.gold == p->gold && valid(p);
     if (!strcmp(name, "treasures")) // All forty
@@ -454,7 +456,7 @@ bool verifyRun(const Game *g, const char *name) {
                !memcmp(s.conversations, p->conversations, sizeof s.conversations) &&
                s.sail == SKY_BITS && s.teaSet == CUP_SUN && s.lamps == LAMPS_KEPT &&
                metWriter(&s) && s.line == WIRE_ALL && p->line == s.line && s.gold == 44 &&
-               s.partnership == RUNS && freightRate(&s, RUNS) == 17 && s.cordial == 1 &&
+               s.partnership == RUNS && freightRate(&s, RUNS) == 29 && s.cordial == 1 &&
                s.till == p->till && s.till >= DAY_TICKS && s.dispatch == p->dispatch &&
                s.stitching.sign == SIGN_KETTLE && p->stitching.sign == SIGN_KETTLE &&
                s.stitching.cut == CLASSIC && s.stitching.trim == 1 &&

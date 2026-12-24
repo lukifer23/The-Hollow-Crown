@@ -1911,3 +1911,13 @@ least(pets,"claude",(220,60,450,290),lambda r,g,b:r>205 and g>190 and b>170 and 
 least(pets,"claude",(295,60,395,185),lambda r,g,b:r>150 and 80<g<190 and b<160 and r>g+40,1500) # With an orange face. Only his face: the bench is orange too
 least(pets,"sasha",(180,20,500,290),lambda r,g,b:110<r<235 and r>g+8 and g>b+15 and g>85,12000) # A lot of dog
 print("PASS a macaw in gold and blue, one very flat cat and a dog the size of a sofa")
+
+dinner = capture(("copperRange","blorp","starJam","cookbook","moneyPage"), width=320, route="build/potluck.txt",
+                 index="build/potluck-points.txt", verify=True)
+least(dinner,"copperRange",(180,230,340,330),lambda r,g,b:r<110 and 70<g<150 and 90<b<175,800) # A blue range
+least(dinner,"starJam",(340,180,580,330),lambda r,g,b:r>170 and 70<g<170 and b<110,9000) # A copper pot
+least(dinner,"starJam",(360,190,560,260),lambda r,g,b:r<175 and g>190 and b>150,1200) # With starblooms in it
+least(dinner,"blorp",(360,190,560,260),lambda r,g,b:110<r<170 and 110<g<170 and b<120,1200) # And with something else in it
+assert ImageChops.difference(dinner["cookbook"].crop((40,70,600,340)),dinner["starJam"].crop((40,70,600,340))).getbbox()
+least(dinner,"moneyPage",(460,20,520,60),lambda r,g,b:r>200 and g>150 and b<130,80) # Coins
+print("PASS a copper pot, a good jam, a bad one, and a page about money")

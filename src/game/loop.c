@@ -252,6 +252,14 @@ static void menu(Game *g, Cmd c) {
         finaleInput(g, h);
         return;
     }
+    if (g->page == STEWPOT) {
+        stewInput(g, h);
+        return;
+    }
+    if (g->page == MONEY) {
+        moneyInput(g, h);
+        return;
+    }
     if (g->page == SWEET_COUNTER) {
         sweetInput(g, c.hit);
         return;

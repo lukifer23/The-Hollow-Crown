@@ -22,6 +22,7 @@ void passTime(Save *p, int ticks) {
         troveMorning(p);
         skyMorning(p);
         petsMorning(p);
+        potMorning(p);
         companyMorning(p);
         clubMorning(p);
         p->works &= ~BED_PICKED;

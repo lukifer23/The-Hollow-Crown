@@ -452,6 +452,8 @@ static void (*const checks[])(void) = {
     asideChecks,
     skiesChecks,
     petsChecks,
+    moneyChecks,
+    cookingChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -762,6 +764,9 @@ int main(int argc, char **argv) {
     } else if (!strcmp(argv[2], "friends")) {
         beforeBellWalk();
         petsWalk();
+    } else if (!strcmp(argv[2], "potluck")) {
+        beforeBellWalk();
+        potluckWalk();
     } else if (!strcmp(argv[2], "underarug")) {
         beforeBellWalk();
         cellarWalk();

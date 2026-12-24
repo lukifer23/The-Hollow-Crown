@@ -262,11 +262,11 @@ int main(int argc, char **argv) {
         case 1:
             for (int n = 0; n < DAY_TICKS + 155; n++)
                 serveCustomers(&family, true);
-            assert(family.p.till == 2 * DAY_TICKS + 310);
+            assert(family.p.till == 3 * DAY_TICKS + 465);
             break;
         case 2:
             freightInput(&family, A);
-            assert(family.p.gold == 14 && family.p.till == 310);
+            assert(family.p.gold == 15 && family.p.till == 465);
             break;
         case 3:
             freightInput(&family, LEFT);
@@ -278,7 +278,7 @@ int main(int argc, char **argv) {
             freightInput(&family, X);
             freightInput(&family, RIGHT);
             freightInput(&family, A);
-            assert(family.p.gold == 26 && family.p.fish == 0 && delivered(&family.p, 0) == 1);
+            assert(family.p.gold == 27 && family.p.fish == 0 && delivered(&family.p, 0) == 1);
             break;
         case 4:
             freightInput(&family, RIGHT);
@@ -289,7 +289,7 @@ int main(int argc, char **argv) {
             freightInput(&family, A);
             freightInput(&family, RIGHT);
             freightInput(&family, A);
-            assert(family.p.gold == 21 && family.p.tea == 1 && !family.p.fish);
+            assert(family.p.gold == 22 && family.p.tea == 1 && !family.p.fish);
             break;
         }
         assert(valid(&family.p));

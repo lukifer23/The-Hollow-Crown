@@ -612,6 +612,14 @@ The next free tags are in the section below.
 
 **Directions.** `roadTo` knows Owlhold's two doors. In `localTask`, a later chapter with no road from an old room lets the room answer.
 
+## Something in the pot
+
+* **[cooking.c](../src/game/cooking.c)** has a larder of ten things: five from the pack and five from the barrow. `stirIt` compares what's in the pot with each recipe, in any order. Ingredients are only used by `useUp`, when something's eaten, kept or sent.
+* **`Save.pot`** (tag `0x200019`) holds ten dishes, today's meal, whether today's order went out, how many have, and `BOOKS_RIGHT`. `potMorning` clears the meal and the order.
+* **`orderToday`** comes from the sunrise, so it isn't saved. `dishPossible` leaves out anything whose ingredients the traveler couldn't have yet.
+* **[money.c](../src/game/money.c)** keeps no books. `business` asks each till what it's doing. For an inn that isn't open yet, it adds up everything there is to pay before the first guest.
+* **`settleJars`** pays one full jar to a save whose only shares were in the five far shops. It marks the save so that it can't happen twice. Buying any share marks it as well.
+
 ## Best behavior
 
 The four animals at home and on the coast are drawn by code of their own.

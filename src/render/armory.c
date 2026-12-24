@@ -211,9 +211,9 @@ void armory(Game *g) {
     paragraph(other ? armTrails[armOf(w->id)].trick : tips[g->row], 285, 346, 309, other ? CREAM : MUTED);
     rect(18, 428, 604, 38, INK, 242);
     label(-320, 435, 0, CREAM, "%s",
-          g->p.amber & AMBER_RETURN ? (pair && ready ? "A Swap   X Moves   Y Supplies   R2 Ledger   B Close" : "A Equip   X Moves   Y Supplies   R2 Ledger   B Close")
-          : pair && ready           ? "A  Swap     X  Moves     Y  Supplies     B  Close"
-                                    : "A  Equip     X  Moves     Y  Supplies     B  Close");
+          g->p.amber & AMBER_RETURN ? (pair && ready ? "A Swap  X Moves  Y Supplies  L2 Money  R2 Ledger  B Close" : "A Equip  X Moves  Y Supplies  L2 Money  R2 Ledger  B Close")
+          : pair && ready           ? "A  Swap   X  Moves   Y  Supplies   L2  Money   B  Close"
+                                    : "A  Equip   X  Moves   Y  Supplies   L2  Money   B  Close");
 }
 
 void fittingPanel(const Game *g) {

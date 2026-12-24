@@ -268,6 +268,10 @@ void trading(Game *g, Cmd c) {
         openFinery(g, true);
         return;
     }
+    if ((h & Y) && g->shop == KITCHEN) {
+        openPot(g);
+        return;
+    }
     const Stall *station = stalls + g->shop;
     int d = !!(h & DOWN) - !!(h & UP);
     int rows = stallRows(&g->p, g->shop);

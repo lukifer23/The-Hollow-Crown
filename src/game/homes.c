@@ -10,9 +10,9 @@ const Sweet sweets[SWEETS] = {
     {"Toffee dragon", "The wings snap off. The tail takes a while.", "You save the head till last. It has a kind face. You eat the kind face.", 3},
     {"Gobstopper", "It changes color five times. You'll want a mirror.", "Red. Blue. Green. A color you haven't met. Then blue again.", 2}};
 const ShopPart shopParts[SHOP_PARTS] = {
-    {"A share in the shop", "Dilly buys more sugar. You get some of what comes back.", "You own a bit of a sweet shop! Which bit? Dilly says the good bit.", 60, 3},
-    {"A toffee machine", "It pulls the toffee so that Dilly's arms can have a rest.", "It goes stretch, flop, stretch, flop. You could watch it all day.", 90, 6},
-    {"A big front window", "So that people stop, and look, and come in.", "There are already four noses on it. One is a goat's.", 120, 10}};
+    {"A share in the shop", "Dilly buys more sugar. You get some of what comes back.", "You own a bit of a sweet shop! Which bit? Dilly says the good bit.", 60, 6},
+    {"A toffee machine", "It pulls the toffee so that Dilly's arms can have a rest.", "It goes stretch, flop, stretch, flop. You could watch it all day.", 90, 12},
+    {"A big front window", "So that people stop, and look, and come in.", "There are already four noses on it. One is a goat's.", 120, 20}};
 
 static bool sawHouse(const Save *p, int house) {
     return p->homes >> house & 1;

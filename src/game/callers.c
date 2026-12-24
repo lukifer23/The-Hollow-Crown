@@ -27,25 +27,25 @@ static const Sweet cocoas[SWEETS] = {
     {"With a duck", "The duck's made of sugar. She's in charge of the cup.", "She looks at you all the way to the bottom. You leave her the last sip.", 3},
     {"Just the foam", "For people who only want the moustache.", "It's a very good one! It curls up at the ends. Fudge salutes it.", 1}};
 static const ShopPart toastParts[SHOP_PARTS] = {
-    {"A share in the toast", "Pop buys more bread. Pop has never bought anything else.", "You're a partner in toast! You get a small, hot badge.", 90, 5},
-    {"A second slot", "So that two people can have toast at the same time.", "Two at once! They race. Everybody in the shop picks a slice.", 130, 9},
-    {"A butter machine", "It butters both sides. Nobody has asked it to.", "Now you hold the toast with a fork, and the fork with a cloth.", 170, 14}};
+    {"A share in the toast", "Pop buys more bread. Pop has never bought anything else.", "You're a partner in toast! You get a small, hot badge.", 90, 8},
+    {"A second slot", "So that two people can have toast at the same time.", "Two at once! They race. Everybody in the shop picks a slice.", 130, 16},
+    {"A butter machine", "It butters both sides. Nobody has asked it to.", "Now you hold the toast with a fork, and the fork with a cloth.", 170, 25}};
 static const ShopPart quietParts[SHOP_PARTS] = {
-    {"A share in the hush", "Nibble buys more flour, and more socks.", "Nibble shakes your hand for a long time. It doesn't make a sound.", 100, 5},
-    {"Felt for the pans", "Then nobody would wake up when they're washed.", "Every pan has slippers on. One has a bobble hat.", 140, 10},
-    {"A little window hatch", "For newts, who'd like supper but don't like doors.", "There's a queue already. It's a very low queue. It's all newts.", 180, 15}};
+    {"A share in the hush", "Nibble buys more flour, and more socks.", "Nibble shakes your hand for a long time. It doesn't make a sound.", 100, 8},
+    {"Felt for the pans", "Then nobody would wake up when they're washed.", "Every pan has slippers on. One has a bobble hat.", 140, 17},
+    {"A little window hatch", "For newts, who'd like supper but don't like doors.", "There's a queue already. It's a very low queue. It's all newts.", 180, 27}};
 static const ShopPart cocoaParts[SHOP_PARTS] = {
-    {"A share in the tap", "Fudge buys more chocolate, and a bigger spanner.", "You own part of a pipe! It gurgles when it sees you.", 120, 6},
-    {"A pipe up the hill", "So that people at the top can have some while it's hot.", "Everybody up the hill has a tap now. They've all got moustaches.", 160, 12},
-    {"Forty warm mugs", "They hang on the pipe, so your hands get warm as well.", "Forty mugs, all different. One of them has your name on it.", 220, 18}};
+    {"A share in the tap", "Fudge buys more chocolate, and a bigger spanner.", "You own part of a pipe! It gurgles when it sees you.", 120, 10},
+    {"A pipe up the hill", "So that people at the top can have some while it's hot.", "Everybody up the hill has a tap now. They've all got moustaches.", 160, 21},
+    {"Forty warm mugs", "They hang on the pipe, so your hands get warm as well.", "Forty mugs, all different. One of them has your name on it.", 220, 34}};
 static const ShopPart bowlParts[SHOP_PARTS] = {
-    {"A share in the pot", "Brim buys more potatoes. You get some of what comes back.", "You own part of a pot! It's the part with the handle.", 70, 3},
-    {"A second pot", "One for first bowls, and one for second bowls.", "Now there are two queues. Everybody joins the wrong one, and then the other.", 100, 7},
-    {"A bench outside", "So that people can eat and look at the water.", "There are three gulls on it. They say they're waiting for a friend.", 130, 11}};
+    {"A share in the pot", "Brim buys more potatoes. You get some of what comes back.", "You own part of a pot! It's the part with the handle.", 70, 6},
+    {"A second pot", "One for first bowls, and one for second bowls.", "Now there are two queues. Everybody joins the wrong one, and then the other.", 100, 13},
+    {"A bench outside", "So that people can eat and look at the water.", "There are three gulls on it. They say they're waiting for a friend.", 130, 21}};
 static const ShopPart bakeryParts[SHOP_PARTS] = {
-    {"A share in the bakery", "Madder buys flour that hasn't been on the ceiling.", "You're a partner! Your name is over the door, upside down.", 80, 4},
-    {"A taller ladder", "She can reach the oven without being thrown.", "Nobody has been thrown since Tuesday. Madder says she quite misses it.", 110, 8},
-    {"A bun basket on a rope", "It goes down to the square, and the coins come up.", "Up go the coins, down go the buns. Once, up came a very surprised goose.", 140, 12}};
+    {"A share in the bakery", "Madder buys flour that hasn't been on the ceiling.", "You're a partner! Your name is over the door, upside down.", 80, 7},
+    {"A taller ladder", "She can reach the oven without being thrown.", "Nobody has been thrown since Tuesday. Madder says she quite misses it.", 110, 14},
+    {"A bun basket on a rope", "It goes down to the square, and the coins come up.", "Up go the coins, down go the buns. Once, up came a very surprised goose.", 140, 22}};
 const Counter counters[TRADES_OPEN] = {
     [SWEET_TRADE] = {"The Sugar Mouse", "Dilly", "sweets", "Dilly keeps an empty jar here. It's for a partner, if one ever turns up.", "Dilly has everything she needs", sweets, shopParts},
     [BOWL_TRADE] = {"The Second Bowl", "Brim", "chowder", "There's an empty jar by the ladle. Brim says it's for a partner. It has a fish on it.", "Brim has everything the pot needs", bowls, bowlParts},
@@ -103,6 +103,7 @@ int tradeLimit(int trade) {
     return counters[trade].parts[SHOP_PARTS - 1].rate * SHOP_DAYS * DAY_TICKS;
 }
 void buyShare(Save *p, int trade) {
+    p->pot |= BOOKS_RIGHT; // Nobody's owed anything for a share that has always paid
     if (trade == SWEET_TRADE)
         p->homes += SHOP_SHARE;
     else

@@ -518,6 +518,12 @@ void hud(Game *g) {
     case FINALE:
         finalePanel(g);
         break;
+    case STEWPOT:
+        stewPanel(g);
+        break;
+    case MONEY:
+        moneyPanel(g);
+        break;
     case SWEET_COUNTER:
         sweetPanel(g);
         break;

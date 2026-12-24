@@ -1,7 +1,7 @@
 #include "interface.h"
 #include "conversations.h"
 
-static int glyph(int id) {
+int goodsIcon(int id) {
     switch (id) {
     case SUN_TEA:
         return I_TEA;
@@ -24,7 +24,7 @@ static int glyph(int id) {
         return I_PACK;
     }
 }
-static Color tint(int id) {
+Color goodsTint(int id) {
     if (id == SUN_TEA || id == SUPPER)
         return RUST;
     if (id == COMB)
@@ -61,7 +61,7 @@ static void bag(const Game *g) {
         int y = 83 + (i - first) * 31;
         if (i == g->row)
             rect(45, y, 550, 30, SELECTED, 255);
-        icon(54, y + 2, 26, glyph(id), tint(id));
+        icon(54, y + 2, 26, goodsIcon(id), goodsTint(id));
         label(94, y + 3, 0, stock(p, id) ? CREAM : MUTED, "%s", goods[i].name);
         if (quickItem(p) == id)
             label(338, y + 3, 0, TEAL, "Quick");
@@ -80,7 +80,7 @@ static void recipe(const Save *p, const Deal *deal) {
         if (!c.item)
             continue;
         int n = stock(p, c.item);
-        icon(x, 279, 25, glyph(c.item), tint(c.item));
+        icon(x, 279, 25, goodsIcon(c.item), goodsTint(c.item));
         label(x + 31, 280, 0, n >= c.count ? TEAL : RUST, "%s    %d / %d", item(c.item)->name, n,
               c.count);
         x += 263;
@@ -136,7 +136,7 @@ static void station(const Game *g) {
                 label(463, v, 0, CREAM, "%d", -d->coins);
             }
         } else {
-            icon(57, v, 25, glyph(d->item), tint(d->item));
+            icon(57, v, 25, goodsIcon(d->item), goodsTint(d->item));
             label(94, v, 0, CREAM, "%s", item(d->item)->name);
             label(merchant ? 384 : 463, v, 0, CREAM, "%d", stock(p, d->item));
             if (merchant)
@@ -166,8 +166,10 @@ static void station(const Game *g) {
         label(-320, 418, 0, CREAM, "A   %s one        Y   Pretty things        B   Leave", s->verb);
         return;
     }
-    label(-320, 418, 0, CREAM, "A   %s one      Up / Down   Browse       B   %s",
-          sel->make ? "Make" : s->verb, g->campKitchen ? "Supplies" : "Leave");
+    if (g->shop == KITCHEN)
+        label(-320, 418, 0, CREAM, "A   Cook one       Y   The big pot       B   %s", g->campKitchen ? "Supplies" : "Leave");
+    else
+        label(-320, 418, 0, CREAM, "A   %s one      Up / Down   Browse       B   Leave", sel->make ? "Make" : s->verb);
 }
 
 void drawShop(Game *g) {
@@ -199,7 +201,7 @@ void pantryPanel(Game *g) {
         int id = goods[i].id;
         if (i == g->row)
             rect(47, y, 548, 31, SELECTED, 255);
-        icon(56, y + 3, 26, glyph(id), tint(id));
+        icon(56, y + 3, 26, goodsIcon(id), goodsTint(id));
         label(94, y + 4, 0, CREAM, "%s", goods[i].name);
         label(-370, y + 4, 0, GOLD, "%d", inPantry(&g->p, id));
         label(-501, y + 4, 0, TEAL, "%d", stock(&g->p, id));

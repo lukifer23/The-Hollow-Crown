@@ -149,7 +149,7 @@ static void dayOfTrade(void) {
     look(signs[coachStop(1)].x, signs[coachStop(1)].z, -.05f);
     mark("gannetPost");
     delivery(1, 2);
-    assert(g.p.gold == 44 && !g.p.glass && freightRate(&g.p, 2) == 5);
+    assert(g.p.gold == 44 && !g.p.glass && freightRate(&g.p, 2) == 7);
     printf("Savings %d / %d\n", g.p.till, DAY_TICKS);
     use(AMBER_WAGON);
     till = g.p.till;
@@ -352,7 +352,7 @@ void companyWalk(void) {
     use(AMBER_WAGON);
     newLine(3, "shopRoof");
     newLine(4, "twoTeams");
-    assert(g.p.gold == 44 && !g.p.glass && !g.p.herbs && freightRate(&g.p, 4) == 10);
+    assert(g.p.gold == 44 && !g.p.glass && !g.p.herbs && freightRate(&g.p, 4) == 18);
     press(LEFT);
     for (int i = 0; i < 3; i++)
         press(DOWN);
@@ -411,7 +411,7 @@ void companyWalk(void) {
     pauseSteps(162);
     mark("coastalCrew");
     delivery(4, 2);
-    assert(g.p.gold == 51 && !g.p.tea && freightRate(&g.p, 5) == 17);
+    assert(g.p.gold == 51 && !g.p.tea && freightRate(&g.p, 5) == 29);
     use(AMBER_WAGON);
     mark("fullCompany");
     press(RIGHT);
@@ -513,10 +513,10 @@ static void revenue(void) {
     assert(!t.p.till && t.p.sunrises == 2);
     for (int i = 0; i < DAY_TICKS; i++)
         serveCustomers(&t, true);
-    assert(t.p.till == 2 * DAY_TICKS);
+    assert(t.p.till == 3 * DAY_TICKS);
     for (int i = 0; i < DAY_TICKS; i++)
         serveCustomers(&t, false);
-    assert(t.p.till == 2 * (DAY_TICKS + 600));
+    assert(t.p.till == 3 * (DAY_TICKS + 600));
     int before = t.p.till;
     resume(&t, t.p);
     for (int i = 0; i < 1800; i++)
@@ -537,21 +537,21 @@ static void revenue(void) {
     freightInput(&t, A);
     assert(t.p.partnership == 2 && t.p.gold == 9975 && t.p.till == before - DAY_TICKS);
     freightInput(&t, A);
-    assert(t.p.gold == 9976 && t.p.till == 1200);
+    assert(t.p.gold == 9977 && t.p.till == 1800);
     // 180 active days. Alternate eight-day gaps and partial collections.
     t.p.partnership = 5;
     t.p.dispatch = ((1u << RUNS) - 1) << RUNS;
     t.p.gold = 0;
     int rate = freightRate(&t.p, 5);
-    assert(rate == 17);
-    long long earned = 1200;
+    assert(rate == 29);
+    long long earned = 1800;
     for (int day = 1; day <= 180; day++) {
         for (int tick = 0; tick < DAY_TICKS; tick++) {
             passTime(&t.p, 1);
             serveCustomers(&t, true);
         }
         earned += rate * DAY_TICKS;
-        long long limit = (long long)(t.p.gold + 8 * 17) * DAY_TICKS;
+        long long limit = (long long)(t.p.gold + 8 * 29) * DAY_TICKS;
         if (earned > limit)
             earned = limit;
         if (day % 9 == 0) {
@@ -568,7 +568,7 @@ static void revenue(void) {
         assert(valid(&t.p) && t.p.till >= 0 && t.p.till <= DAY_TICKS * tillLimit(&t.p));
         assert((long long)t.p.gold * DAY_TICKS + t.p.till == earned);
     }
-    assert(t.p.gold == 2720 && !t.p.till);
+    assert(t.p.gold == 4640 && !t.p.till);
     puts(
         "PASS 180 trading days, 100002 skips, rollover, grace, upgrade, cap and full-purse change");
 }

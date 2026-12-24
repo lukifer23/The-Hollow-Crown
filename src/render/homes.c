@@ -721,7 +721,8 @@ void sweetPanel(const Game *g) {
     rect(62, 306, 516, 1, GOLD, 145);
     char text[160];
     if (g->household.sure)
-        snprintf(text, sizeof text, "Pay %d coins? It'll bring in %d coins a day, for as long as people like %s.", parts[share].price, parts[share].rate, shop->like);
+        snprintf(text, sizeof text, "Pay %d coins? You'll get %d a day, for as long as people like %s. It's all paid back in %d days.", parts[share].price, parts[share].rate,
+                 shop->like, (parts[share].price + parts[share].rate - tradeRate(p, trade) - 1) / (parts[share].rate - tradeRate(p, trade)));
     else if (g->row < SWEETS)
         snprintf(text, sizeof text, "%s", g->household.eaten == g->row + 1 ? goods[g->row].eaten : goods[g->row].words);
     else if (g->row == SWEETS)

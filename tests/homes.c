@@ -230,7 +230,7 @@ void homesChecks(void) {
     refuse(ALL | CARRIED | RETURNED, FIELD, 0);
     refuse(ALL & ~1u & ~(unsigned)SHOP_SHARE, FIELD, 5);
     refuse(ALL | SHOP_SHARE, FIELD, -1);
-    refuse(ALL | SHOP_SHARE, FIELD, 81 * DAY_TICKS);
+    refuse(ALL | SHOP_SHARE, FIELD, 161 * DAY_TICKS);
     // The jar. It fills while you're out, stops when it's full, and pays once.
     int paid = 0;
     Save p = within(SWEET_HOUSE, ALL);
@@ -252,20 +252,20 @@ void homesChecks(void) {
     g.page = PLAY;
     for (int i = 0; i < DAY_TICKS; i++)
         mindShop(&g);
-    assert(g.p.sweetTill == 10 * DAY_TICKS);
+    assert(g.p.sweetTill == 20 * DAY_TICKS);
     for (int i = 0; i < 9 * DAY_TICKS; i++)
         mindShop(&g);
-    assert(g.p.sweetTill == 80 * DAY_TICKS && valid(&g.p));
+    assert(g.p.sweetTill == 160 * DAY_TICKS && valid(&g.p));
     g.page = SWEET_COUNTER;
     g.row = SWEETS + 1;
     g.p.gold = 9990;
     press(A);
-    assert(g.p.gold == 9999 && g.p.sweetTill == 71 * DAY_TICKS); // The rest waits
+    assert(g.p.gold == 9999 && g.p.sweetTill == 151 * DAY_TICKS); // The rest waits
     g.p.gold = 100;
     press(A);
-    assert(g.p.gold == 171 && !g.p.sweetTill);
+    assert(g.p.gold == 251 && !g.p.sweetTill);
     press(A);
-    assert(g.p.gold == 171);
+    assert(g.p.gold == 251);
     // Each lost thing goes to one person, once, and nobody else wants it.
     static const int whose[LOST_THINGS] = {SHEPHERD, GUARD, TRADER};
     for (int k = 0; k < LOST_THINGS; k++)

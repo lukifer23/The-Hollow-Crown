@@ -100,7 +100,7 @@ void roadhouseWalk(void) {
     mendAt(MEND_HEARTH, false, "mendHearth");
     assert(!innGuests(&g.p) && !innRate(&g.p));
     mendAt(MEND_KITCHEN, false, NULL);
-    assert((g.p.inn & INN_OPENED) && innGuests(&g.p) == 3 && innRate(&g.p) == 3);
+    assert((g.p.inn & INN_OPENED) && innGuests(&g.p) == 3 && innRate(&g.p) == 6);
     signSays(MEND_KITCHEN_SITE, stock(&g.p, SUN_TEA) ? "lonely" : "your name on it", NULL);
     travelTo(BRAM);
     say(BRAM, "soup in a pie", "bram");
@@ -117,7 +117,7 @@ void roadhouseWalk(void) {
     assert(g.lodge.review == INN_HIRE);
     choose(RIGHT);
     choose(A);
-    assert((g.p.inn & HIRED_BRAM) && g.lodge.tab == INN_WORK && innRate(&g.p) == 1);
+    assert((g.p.inn & HIRED_BRAM) && g.lodge.tab == INN_WORK && innRate(&g.p) == 4);
     for (int i = 0; i <= REPAIRS; i++)
         choose(DOWN);
     choose(A);
@@ -394,11 +394,11 @@ static void days(void) {
             if (!valid(&p))
                 continue;
             int rate = innRate(&p);
-            assert(rate >= 0 && rate <= 14 && (rate == 0 || (p.inn & INN_OPENED)));
+            assert(rate >= 0 && rate <= 23 && (rate == 0 || (p.inn & INN_OPENED)));
             stand(p);
             for (int i = 0; i < 40000; i++)
                 welcomeGuests(&t);
-            assert(t.p.gold == p.gold && t.p.innTill >= 0 && t.p.innTill <= 14 * 40000 && valid(&t.p));
+            assert(t.p.gold == p.gold && t.p.innTill >= 0 && t.p.innTill <= 23 * 40000 && valid(&t.p));
         }
     Save p = keeper;
     p.inn = 15 | ALL_REPAIRS | INN_OPENED | HIRED_BRAM | HIRED_FIG;
@@ -410,7 +410,7 @@ static void days(void) {
         for (int i = 0; i < DAY_TICKS; i++)
             welcomeGuests(&t);
         int made = t.p.innTill - before, full = innTillLimit(&t.p) * DAY_TICKS;
-        assert(t.p.innTill == full || made == (day < 3 ? 12 : 4) * DAY_TICKS);
+        assert(t.p.innTill == full || made == (day < 3 ? 20 : 12) * DAY_TICKS);
     }
     assert(t.p.innTill == innTillLimit(&t.p) * DAY_TICKS && !t.p.innLarder);
     // Sleeping through a month pays nothing, eats nothing and loses nothing.

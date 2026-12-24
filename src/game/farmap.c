@@ -388,7 +388,11 @@ static const SideNotice sides[SIDE_NOTICES] = {
     [SIDE_FRIENDS] = {"Three new lodgers", "I knocked a hole in your cottage. It's a room now! Three friends live in it. One's loud, one's flat, one's HUGE.   - Talla",
                       "Say hello to each, and give each a treat, every day."},
     [SIDE_SAGE] = {"A very small dragon", "She sits on a warm rock on the Glass Coast. She's yellow, and she's got a beard. She knows three things.   - Boom",
-                   "Learn Andarna's three things."}};
+                   "Learn Andarna's three things."},
+    [SIDE_MONEY] = {"Coins that come back", "Put coins into my shop and more come back, every day, all by themselves! It isn't magic. It's toffee.   - Dilly",
+                    "Buy a share in a shop, a wagon or an inn."},
+    [SIDE_POT] = {"Something in the pot", "A big pot, and no ideas! Put things in and stir. If it goes wrong it only goes BLORP. Somebody's always hungry.   - Marn",
+                  "Find six dishes. Press Y in any kitchen."}};
 const SideNotice *sideNotice(int k) {
     return (unsigned)k < SIDE_NOTICES ? sides + k : NULL;
 }
@@ -434,6 +438,10 @@ bool sideDone(const Save *p, int k) {
         return tunesHeard(p) >= TUNES_ENOUGH;
     case SIDE_FRIENDS:
         return bestOfFriends(p);
+    case SIDE_MONEY:
+        return inBusiness(p) || p->inn & OWN_INN;
+    case SIDE_POT:
+        return dishesKnown(p) >= ENOUGH_DISHES;
     case SIDE_SAGE:
         return lessonsLearned(p) == ALL_LESSONS;
     case SIDE_BODKIN:
@@ -514,6 +522,8 @@ bool sideOpen(const Save *p, int k) {
     case SIDE_TREASURES:
     case SIDE_KEEPING:
         return p->flags & DEED || onShow(p);
+    case SIDE_MONEY:
+    case SIDE_POT:
     case SIDE_CLUB:
     case SIDE_NEWCOMERS:
         return completed(p, Q_BELL);
@@ -532,7 +542,7 @@ int framesNext(const Save *p) {
 int sideArea(const Save *p, int k) {
     static const int areas[SIDE_NOTICES] = {ROADHOUSE, INN_CELLAR, BRIAR, THORNWILD, THORN_COURT, CRYPT, OLD_WORKINGS, UNLIT_ROOMS,
                                             LOOKING_ROOMS, ARMORY, BAD_WINTER, FIELD, CAT_HOTEL, FIELD, FIELD, FIELD, FIELD};
-    if (k == SIDE_CALLS || k == SIDE_VISITS || k == SIDE_FRIENDS || k == SIDE_SAGE)
+    if (k == SIDE_CALLS || k == SIDE_VISITS || k == SIDE_FRIENDS || k == SIDE_SAGE || k == SIDE_MONEY || k == SIDE_POT)
         return sites[sideSite(p, k)].area;
     if (k == SIDE_FRAMES)
         return framesNext(p) < 0 ? FIELD : wildArea(framesNext(p));
@@ -605,6 +615,10 @@ int sideSite(const Save *p, int k) {
         return BED; // They'd all like it to be tomorrow
     case SIDE_SAGE:
         return ANDARNA;
+    case SIDE_POT:
+        return p->flags & DEED ? STIR_POT : HEARTH;
+    case SIDE_MONEY: // The cheapest share, and the nearest
+        return p->homes >> SWEET_HOUSE & 1 ? DILLY : HOUSE_DOOR + SWEET_HOUSE;
     case SIDE_CLUB:
         return BURDOCK;
     case SIDE_CALLS:

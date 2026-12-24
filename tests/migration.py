@@ -603,7 +603,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<4I',0x200003,1,0x210001,1<<30), # worn somewhere new
                       current[:92]+pack('<II',0x210002,2000), # a place nobody's drawn yet
                       current[:92]+pack('<II',0x200018,1<<25), # a fifth friend
-                      current[:92]+pack('<II',0x200019,1),
+                      current[:92]+pack('<II',0x200019,1<<30),
+                      current[:92]+pack('<II',0x20001a,1),
                       current[:92]+pack('<II',0x200014,1<<16), # an eighth sky
                       current[:92]+pack('<II',0x200016,1<<24), # and one nobody's written
                       current[:92]+pack('<II',0x20000e,1<<22), # a tenth far door
@@ -628,7 +629,7 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0xa0301,4096), # reserved listener bit
                       current[:92]+pack('<II',0xa0302,1), # different legend
                       current[:92]+pack('<II',0x90001,6),
-                      current[:92]+pack('<II',0x90001,1<<26),
+                      current[:92]+pack('<II',0x90001,1<<27),
                       current[:92]+pack('<II',0x90002,1<<15),
                       current[:92]+pack('<II',0x60040,128),
                       current[:4]+pack('<I',28)+current[8:92]+pack('<II',65537,1),
@@ -1006,7 +1007,7 @@ with TemporaryDirectory() as directory:
         data=file.read_bytes()
         assert signed(data[:-4])==data and unpack_from("<I",data,12)[0]>653
         fields=dict(unpack_from("<II",data,i) for i in range(92,len(data)-4,8))
-        assert fields[0x90001]&7==5 and 51840<=fields[0x90001]>>3<=8*17*51840
+        assert fields[0x90001]&7==5 and 51840<=fields[0x90001]>>3<=8*29*51840
         assert fields[0x90002]==31<<5
         assert fields[0x2000c]==0x952fdf
         assert fields[0x10015]&1 and fields[0x10016]&1

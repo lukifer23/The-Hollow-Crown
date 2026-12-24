@@ -503,7 +503,7 @@ When **three** are done, the inn opens and guests start to come. People you've m
 
 Press **A** at the desk. **L1** and **R1** turn the page.
 
-* **Ledger.** What the beds and suppers bring in, what the wages cost and what's in the till. Empty the till here. Bram's larder is here too. One trout, honeycomb or starbloom makes a day of proper suppers.
+* **Ledger.** What the beds and suppers bring in: two coins a bed, and one more for a hot supper. Also what the wages cost and what's in the till. Empty the till here. Bram's larder is here too. One trout, honeycomb or starbloom makes a day of proper suppers.
 * **Work.** What's left to mend and who you could hire. **Bram** cooks, once there's a kitchen. **Fig** plays the fiddle, once there's a fire. They cost two coins a day each, and the inn pays them.
 * **Looks.** Choose a name for the sign, a color for the shutters and something to put over the fireplace. Change your mind as often as you like. More things for the fireplace come from your own adventures.
 
@@ -511,7 +511,7 @@ Press **A** at the desk. **L1** and **R1** turn the page.
 
 **The inn can't lose money.** If a day comes out badly it comes out at nothing. The till fills while you're out on the road and stops when it's full. It waits for you, and so does everybody else. Nobody minds if you're away for a week.
 
-You don't need a wagon or a shop for any of this. The inn earns by itself.
+You don't need a wagon or a shop for any of this. The inn earns by itself. See [Money](#money) for everything you own on one page.
 
 Your inn has a blue house on the Bellwater map. Once people work there, the notice board sometimes has jobs from Bram, Fig or Hettie.
 
@@ -1163,11 +1163,11 @@ Look for **Trade with Iris** on the orange wagon after [The Amber Caravan](#the-
 
 | Investment | Cost | Coins per active day | Visit first | Stock | Stop |
 |---|---:|---:|---|---|---|
-| Iron tyres | 12 | 2 | Muddy boots on the west road | Sun tea | Three woods |
-| Market awning | 24 | 4 | Gannet windmill | Honeycomb | Gannet turn |
-| Rope shop | 42 | 6 | Greywater mill | Sky glass | Greywater rise |
-| Two teams | 68 | 8 | Gate of the Last Watch | Trout supper | Drover's notch |
-| Six Feet Trading | 104 | 12 | Tide court in Saltwake | Honey cordial | Copper bend |
+| Iron tyres | 12 | 3 | Muddy boots on the west road | Sun tea | Three woods |
+| Market awning | 24 | 6 | Gannet windmill | Honeycomb | Gannet turn |
+| Rope shop | 42 | 10 | Greywater mill | Sky glass | Greywater rise |
+| Two teams | 68 | 16 | Gate of the Last Watch | Trout supper | Drover's notch |
+| Six Feet Trading | 104 | 24 | Tide court in Saltwake | Honey cordial | Copper bend |
 
 The rate shown replaces the previous rate. **Pantry** makes one kind of stock a coin cheaper. **Crew** adds one coin per day to the rate, including after upgrades. Both offers also pay on delivery. Try fishing by the village and bringing two trout along on the very first ride.
 
@@ -2282,7 +2282,7 @@ Six houses in Brindlewick have a picture sign over the door now. Walk up and pre
 
 **Six kittens.** There's one hiding in each house. When all six are home, one of them comes to live on the rug in your cottage. Ask at the baskets to swap. The notice board and the needle take you to the next house. Tibb pays 40 coins.
 
-**Part of a shop.** At Dilly's counter you can pay 60 coins for a share, then 90 for a toffee machine and 120 for a front window. The jar fills with 3, then 6, then 10 coins a day while you're out and about. It holds eight days' worth at the best rate. It never costs you anything more.
+**Part of a shop.** At Dilly's counter you can pay 60 coins for a share, then 90 for a toffee machine and 120 for a front window. The jar fills with 6, then 12, then 20 coins a day while you're out and about. It holds eight days' worth at the best rate. It never costs you anything more.
 
 | ![Dilly's counter with a share for sale](shots/doors/share.png) | ![A stag's shadow on Tor's wall](shots/doors/stag.jpg) |
 |---|---|
@@ -2326,8 +2326,8 @@ Saltwake is a walk south from Brindlewick on the salt road, and it's open from y
 
 | Shop | First share | Second | Third | Coins a day |
 |---|---:|---:|---:|---|
-| The Second Bowl | 70 | 100, another pot | 130, a bench outside | 3, then 7, then 11 |
-| The Upside-Down Bakery | 80 | 110, a taller ladder | 140, a basket on a rope | 4, then 8, then 12 |
+| The Second Bowl | 70 | 100, another pot | 130, a bench outside | 6, then 13, then 21 |
+| The Upside-Down Bakery | 80 | 110, a taller ladder | 140, a basket on a rope | 7, then 14, then 22 |
 
 **And one more thing in each** that you can do as often as you like: mend a net, taste the pot, look in the smallest house, read the marks on the wall, help with the dough, shout into the horn or try the longest rope. The pot and the dough make you feel ready for anything.
 
@@ -2417,6 +2417,58 @@ Lost bells, odd socks and painted stones are lying about on the ground, one at a
 * **The stones** line your garden path, and they watch you go by.
 
 </details>
+
+## Something in the Pot
+
+There's a pot in every kitchen now. Put two or three things in it, stir, and see what happens.
+
+![A copper range in the big room, a pot of star jam, a great deal of BLORP, and the cookbook](shots/pot/supper.jpg)
+
+**Where it is.** Press **Y** at Marn's stove in the Copper Kettle, or on a Pocket Stove. There's a big copper range in your own big room as well, on the west wall, once you've got the cottage.
+
+**How it goes.** Choose something with **Up / Down** and press **A** to put it in. **X** takes the last one out. **Y** stirs.
+
+* **If it's a dish,** it goes in your cookbook for good. **A** eats it. **B** puts everything back, and you'll still know how.
+* **If it isn't,** it goes BLORP. You get everything back. Nothing's ever wasted by trying, so try silly things.
+
+**Eating one does you good until sunrise.** You can have one at a time, and a new one takes over from the last. **R1** opens the cookbook. It has a hint for every dish you haven't found, and pressing **A** on one you know puts everything in for you.
+
+**Somebody's hungry.** One person in the village would like one dish every day. It says who, what and how much at the bottom of the page. It's only ever something you could make. Press **X** to send it, for 14 to 30 coins.
+
+The blue flowers, honey and trout come from the valley. The vegetables come from [the Muddy Knees Club](#muddy-knees). Two of the dishes want a fish from the March. You need six dishes to finish the notice on the board, and there are ten.
+
+<details><summary>Stuck? All ten are in here</summary>
+
+| Dish | What goes in | What it does |
+|---|---|---|
+| Star jam | Two starblooms, honeycomb | Mana fills up faster |
+| Blue trout | Starbloom, trout | Wild animals let you come closer |
+| Beans on trout | Sunbean, trout | Stamina comes back faster |
+| Giggle pie | Giggling gourd, honeycomb | You jump higher |
+| Moon soup | Moon cabbage, starbloom | A soft light goes with you after dark |
+| Blushing cake | Shy carrot, honeycomb | You walk and run faster |
+| Marrow boat | Singing marrow, trout | Health comes back a little at a time |
+| Long noodles | Stair eel, sunbean | Running costs less stamina |
+| Hush pie | Hushfin, moon cabbage | Dodging costs less stamina |
+| Rainbow stew | Sunbean, giggling gourd, shy carrot | Everything above |
+
+</details>
+
+## Money
+
+![Eight businesses on one page: what each one makes, what's waiting, and what to do next](shots/pot/money.png)
+
+**Pay once, and coins come back every day.** That's all investing is. There's nothing to lose, and nobody ever asks for more.
+
+1. Open **Select → Pack** and press **L2**. All eight businesses are on one page: a wagon, an inn and six shops.
+2. Choose one. It says what to pay, how many more coins that brings every day, and **how many days until you've got it all back**.
+3. Press **A** and the needle shows you the way. You pay there, and you empty your jar there.
+
+If you haven't been somewhere, it tells you where to look. The Sugar Mouse in Brindlewick is the cheapest shop, at 60 coins.
+
+A day is about 14 minutes of walking about. Nothing's earned while you're asleep or standing still. A jar holds at least eight days, and then it waits for you.
+
+**Everything pays better than it used to.** The shops and the wagon bring in about twice as much, and a bed at the inn costs two coins. If you only had a share in one of the five far shops, it hadn't been paying you. That was our mistake. Your jar will be full when you next go for a walk.
 
 ## Four New Friends
 
@@ -2603,9 +2655,9 @@ Nine more people are sitting at home with the kettle on, in the three far towns.
 
 | Shop | First share | Second | Third | Coins a day |
 |---|---:|---:|---:|---|
-| The Toast Works | 90 | 130, a second slot | 170, a butter machine | 5, then 9, then 14 |
-| The Midnight Kitchen | 100 | 140, felt for the pans | 180, a window hatch for newts | 5, then 10, then 15 |
-| The Chocolate Tap | 120 | 160, a pipe up the hill | 220, forty warm mugs | 6, then 12, then 18 |
+| The Toast Works | 90 | 130, a second slot | 170, a butter machine | 8, then 16, then 25 |
+| The Midnight Kitchen | 100 | 140, felt for the pans | 180, a window hatch for newts | 8, then 17, then 27 |
+| The Chocolate Tap | 120 | 160, a pipe up the hill | 220, forty warm mugs | 10, then 21, then 34 |
 
 **As often as you like:** make more toast, try on a chimney hat, blow more bubbles, eat a carrot quietly, hum to Old Moss, read a quiet book, look at the pears, turn the handle on the box or turn the tap. Gold toast, the carrot and the chocolate make you feel ready for anything.
 

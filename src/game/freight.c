@@ -4,7 +4,7 @@
 // once-only commission. Its reward cannot be farmed with the free cart.
 const Contract runs[RUNS] = {
     {12,
-     2,
+     3,
      109,
      -1,
      24,
@@ -16,7 +16,7 @@ const Contract runs[RUNS] = {
      "Find the muddy boots west of town.",
      "Steel on the rims. I can mend a rope on the road, but a wheel needs a fire."},
     {24,
-     4,
+     6,
      103,
      GOLDEN_MILL,
      29,
@@ -28,7 +28,7 @@ const Contract runs[RUNS] = {
      "Visit the windmill at Gannet Farm.",
      "A stall for the farmers. Mum used to say you can tell a good market by the smell of bread."},
     {42,
-     6,
+     10,
      106,
      SPLIT_MILL,
      45,
@@ -40,7 +40,7 @@ const Contract runs[RUNS] = {
      "Visit the wheel at Greywater mill.",
      "A roof over the bench at last. I'll make a sling for every jar the mill can fill."},
     {68,
-     8,
+     16,
      108,
      WATCH_SEAL,
      72,
@@ -52,7 +52,7 @@ const Contract runs[RUNS] = {
      "Reach the gate of the Last Watch.",
      "We'll run two teams. The one coming downhill can help haul the other up the pass."},
     {104,
-     12,
+     24,
      115,
      TIDE_COURT,
      138,
@@ -64,7 +64,7 @@ const Contract runs[RUNS] = {
      "Visit the tide court in Saltwake.",
      "A line all the way to the sea. Dad wanted to call it Hobb and Daughter. Penny had a word."}};
 _Static_assert(RUNS == 5, "Migrate the two work masks before adding lines");
-_Static_assert(17 * RESERVE_DAYS * DAY_TICKS < (1 << 23), "Credit must fit the agreement record");
+_Static_assert(29 * RESERVE_DAYS * DAY_TICKS < (1 << 24), "Credit must fit the agreement record");
 
 int delivered(const Save *p, int row) {
     if ((unsigned)row >= RUNS)
@@ -122,7 +122,7 @@ bool validFreight(const Save *p) {
 // taking a step. Idling, opening the book and loading can't renew that.
 void serveCustomers(Game *g, bool traveling) {
     Save *p = &g->p;
-    if (!p->partnership && !(p->inn & INN_OPENED) && !shopShare(p))
+    if (!inBusiness(p))
         return;
     if (traveling)
         g->deskBook.working = 600;
@@ -130,6 +130,7 @@ void serveCustomers(Game *g, bool traveling) {
         return;
     else
         --g->deskBook.working;
+    settleJars(g);
     welcomeGuests(g);
     mindShop(g);
     if (!p->partnership)

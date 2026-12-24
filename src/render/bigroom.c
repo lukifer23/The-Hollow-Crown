@@ -81,6 +81,43 @@ static void shelfOfBooks(const Face *f, float u, float half, float y, int seed) 
         at += 2 * w + .008f;
     }
 }
+// A copper range, and all that goes with one. The fire next door does the work.
+static void copperRange(void) {
+    const float x = -7.4f, z = 1.9f;
+    static const Color spice[] = {0xe0705a, 0xf0cf6a, 0x7fae62, 0x6cb0d6, 0xc98ad0, 0xf09a4a};
+    box3(x, 0, z, .52f, .1f, .92f, 0x5a4a52);
+    box3(x, .1f, z, .55f, .78f, .95f, 0x35586a);
+    box3(x, .88f, z, .6f, .07f, 1, 0xd9a55e);
+    box3(x - .5f, .95f, z, .08f, .42f, .95f, 0xe9dcc4); // Tiles behind
+    for (int i = 0; i < 5; i++)
+        box3(x - .415f, 1.03f + .16f * (i % 2), z - .76f + .38f * i, .012f, .055f, .11f, i % 2 ? 0x6cb0d6 : 0xd9705a);
+    for (int k = -1; k <= 1; k += 2) { // Two doors, two brass rails, one warm window
+        box3(x + .555f, .2f, z + .47f * k, .02f, .56f, .4f, 0x4a7688);
+        limb((V){x + .63f, .7f, z + .47f * k - .3f}, (V){x + .63f, .7f, z + .47f * k + .3f}, .022f, .022f, 6, BRASSY);
+    }
+    box3(x + .58f, .3f, z - .47f, .012f, .26f, .26f, 0xffa04a);
+    for (int i = 0; i < 4; i++)
+        ball((V){x + .62f, .83f, z - .6f + .4f * i}, .038f, BRASSY);
+    // The pot. It's as wide as Claude, which is how anybody knows he's tried it
+    taper(x + .06f, .95f, z - .3f, .3f, .44f, .3f, 14, 0xb8622f);
+    taper(x + .06f, 1.25f, z - .3f, .44f, .42f, .18f, 14, 0xd0803f);
+    taper(x + .06f, 1.43f, z - .3f, .47f, .47f, .045f, 14, 0xf0a468);
+    taper(x + .06f, 1.476f, z - .3f, .4f, .4f, .006f, 14, 0xd9b45a);
+    for (int k = -1; k <= 1; k += 2)
+        limb((V){x + .06f, 1.36f, z - .3f + .43f * k}, (V){x + .06f, 1.4f, z - .3f + .6f * k}, .035f, .035f, 6, 0x8a4524);
+    limb((V){x + .2f, 1.45f, z - .2f}, (V){x + .42f, 2.05f, z + .06f}, .025f, .03f, 6, HONEYPINE);
+    // A small one with a lid, for beans
+    taper(x + .1f, .95f, z + .55f, .2f, .22f, .24f, 12, 0x6cb0d6);
+    taper(x + .1f, 1.19f, z + .55f, .23f, .05f, .07f, 12, 0x4d8fb4);
+    ball((V){x + .1f, 1.29f, z + .55f}, .035f, BRASSY);
+    // Spices on a shelf, and pans on hooks, the big one first
+    box3(x - .4f, 1.62f, z, .16f, .045f, 1, HONEYPINE);
+    for (int i = 0; i < 6; i++) {
+        float at = z - .78f + .31f * i;
+        taper(x - .38f, 1.665f, at, .07f, .07f, .15f, 8, spice[i]);
+        taper(x - .38f, 1.815f, at, .055f, .055f, .04f, 8, OAK);
+    }
+}
 void bigRoom(void) {
     const float w = BIG_WIDE, d = BIG_DEEP;
     static const Decor look = {PLASTER, SAGEGREEN, CREAMTRIM, 0xc08a58};
@@ -165,6 +202,7 @@ void bigRoom(void) {
             z += 2 * half + .01f;
         }
     }
+    copperRange();
     // Plants, some with teeth marks
     static const Point pots[] = {{-6.6f, 5.5f}, {-7.2f, 4.6f}, {-5.7f, 6.4f}};
     for (int i = 0; i < 3; i++) {
@@ -244,6 +282,10 @@ void bigRoomScene(const Game *g) {
         limb((V){-7 + .03f * sinf(a), .2f, -1.7f + .17f * i}, (V){-6.98f, .22f + h, -1.68f + .17f * i + .04f * sinf(a * .7f)}, .09f, .006f, 5, i % 2 ? 0xffc04e : 0xff8a3c);
     }
     aglow(first);
+    for (int i = 0; i < 4; i++) { // There's always something on
+        float u = fmodf(t * .2f + .25f * i, 1);
+        ball((V){-7.3f + .08f * sinf(t * .9f + 2 * i), 1.5f + .85f * u, 1.6f + .1f * sinf(t * .7f + i)}, .1f * sinf(u * PI) + .01f, 0xf4eee4);
+    }
     glowPool(BIG_ROOM, -5.6f, -1.35f, 2.1f + .06f * sinf(t * 7), 120, 0xffb860);
     glowPool(BIG_ROOM, 0, 4.4f, 3.4f, 70, 0xe4f4ff);
     float x = n->cat.x, z = n->cat.z;

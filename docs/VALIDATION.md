@@ -3030,6 +3030,62 @@ This release hasn't run on a Tekko yet, so there are no frame rates for the new 
 
 The package is 27,694,449 bytes, SHA-256 `6bcb3ccd693c03e121d7249dff28a9958fdaf2b19d88a4ec2945a9ce0067146b`. The ARM executable is `bffcbb852cdb7fc1543dbf2091016a3c47b263710c1a80d997dec1328e649fac`.
 
+## 0.998 · Something in the Pot
+
+A cooking pot, a page about money, and five shops that hadn't been paying.
+
+![A copper range, a pot of star jam, a great deal of BLORP, and the cookbook](shots/pot/supper.jpg)
+![Eight businesses on one page](shots/pot/money.png)
+
+* **Ten dishes** from ten ingredients, in any order. A wrong guess costs nothing. Each dish does one thing until sunrise, and the last does them all.
+* **An order a day** from somebody in the village, only ever for something the traveler could make.
+* **All eight businesses on one page:** what to pay, what it adds each day, and how many days until it's paid for itself.
+* **Better rates.** The table has the best rate each can reach.
+
+| Coins a day, at the most | 0.9975 | 0.998 |
+|---|---:|---:|
+| Iris's wagon, with all five crew | 17 | 29 |
+| The Sugar Mouse | 10 | 20 |
+| The Second Bowl | 11 | 21 |
+| The Upside-Down Bakery | 12 | 22 |
+| The Toast Works | 14 | 25 |
+| The Midnight Kitchen | 15 | 27 |
+| The Chocolate Tap | 18 | 34 |
+
+The save gains tag `0x200019`. Format 29 stays. An older version won't open a save with that tag, and won't write over it either.
+
+### Found while making it
+
+* **Five shops paid nothing on their own.** Since 0.992, the tills only ran for somebody with a share in Iris's wagon, the inn or the Sugar Mouse. Anybody whose only share was in Saltwake, Bellbough, Hushwater, Emberfall or King's Rest got nothing back. The old tests filled the jar directly, so they never noticed. A permanent test now takes each of the eight for a walk by itself. Travelers who missed out get one full jar.
+* **The giggle pie didn't make anybody jump higher.** The words were there and the jump wasn't. Every dish is now tested by doing the thing it's for.
+* **Old numbers in old tests.** The new rates meant changing the expected coins in six test files and one replay. Each new number was worked out from the new rates.
+* **A notice that wouldn't fit.** Marn's was longer than a notice can be. The check for that caught it.
+
+### Checks
+
+All on a desktop computer. The ARM results are the handheld's own program run under emulation, not on a handheld.
+
+* **Every route and check: 193 of 193,** and 193 of 193 again with the memory and arithmetic checkers on. After that, two sounds were added. The sound check, the cooking and money checks and `potluck` were run again.
+* **A new route, `potluck`,** starts with an empty larder, buys what it needs from Vico, makes a mess, sends one dinner out, eats another and reads the money page.
+* **Pictures:** all 103 graphics checks pass, one of them new. The first run failed on the oldest replay. Its checker still wanted the wagon's old rate.
+* **Packaged replays:** all 102 give the same result in the finished program.
+* **Flashing:** 141 places, and nothing flashes.
+* **Seeing the traveler:** all six parts of the visibility survey passed.
+* **Old saves:** the migration check passed, with two new cases for a pot from a later version.
+* **Sound:** the plop and the blorp can both be heard and neither is loud.
+* **ARMv7, under emulation:** all 102 packaged replays, 193 of 193 routes and checks, the old saves and the sound all pass.
+
+| `friends` route, big room | 0.9975 | 0.998 |
+|---|---:|---:|
+| Middle frame, triangles | 14,860 | 15,128 |
+| The most in any frame | 22,174 | 23,531 |
+
+No child has tried this release yet.
+
+The package's SHA-256 is `710537935cdd97c5862498902f756eec17c590b89a0deaad11fa0a744727e169`. The handheld program's is `4d481e4c6cfebfcbdf86dd9b4a577993138dd6777e02f6fdbf1eff040d05c863`.
+
+**No physical test.** The handhelds are still unplugged, at the owner's request. Nothing here has been measured on a Tekko, and there are no frame rates to report.
+
 ## 0.9975 · Best Behavior
 
 The owner looked at the four animals in 0.997 and asked for another detailed pass over the models, the movement and the actions. All four were made again from nothing. The rooms, the words, the hearts and the lessons are as they were.

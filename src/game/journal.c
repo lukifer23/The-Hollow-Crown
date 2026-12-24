@@ -773,6 +773,10 @@ void journalInput(Game *g, Cmd c) {
         readFreight(g);
         return;
     }
+    if (g->page == BOOK && g->bookTab == PACK && (h & SPRINT) && !(h & B)) {
+        openMoney(g);
+        return;
+    }
     if (g->page == BOOK && g->bookTab == QUESTS && (h & SPRINT) && !(h & B)) {
         openContents(g);
         showLeads(g);

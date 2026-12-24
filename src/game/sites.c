@@ -644,6 +644,7 @@ const Site sites[SITES] = {
     [DOG_BALL] = {BACK_YARD, -3, -5.2f, 0xff6f5a, "Throw the ball", ""},
     [DOG_LEAD] = {BACK_YARD, -5.6f, -8.6f, 0xe8d0b0, "Walkies, Sasha!", ""},
     [ANDARNA] = {GLASS_COAST, -5.5f, -3, 0xffd23e, "Andarna", ""},
+    [STIR_POT] = {BIG_ROOM, -6.2f, 1.9f, 0xff9a4e, "Cook something", ""},
     [WEATHER_SEAT] = {FIELD, -37.4f, -34.2f, 0xffd98a, "Sit and wait for weather", ""},
     [MUSIC_BOX] = {TREASURE_HALL, 0, 6.4f, 0xffd25a, "Wind the musical box", ""},
     [BURDOCK] = {FIELD, 21.4f, -33.8f, 0xb8d86a, "Burdock  /  Muddy Knees Club", ""},

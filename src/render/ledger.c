@@ -150,7 +150,8 @@ static void slip(const Game *g) {
         else
             label(56, 240, 0, GOLD, "Invest %d now     /     %d coins left", c->cost,
                   p->gold - c->cost);
-        label(56, 273, 0, CREAM, "Earn %d per active day   /   No fees", freightRate(p, row + 1));
+        label(56, 273, 0, CREAM, "Earn %d a day   /   All paid back in %d days", freightRate(p, row + 1),
+              payback(&(Business){.cost = c->cost, .more = freightRate(p, row + 1) - freightRate(p, row)}));
         label(56, 306, 0, TEAL, "%s    /    %s for %d", c->road, item(c->offer.item)->name,
               -c->offer.coins);
         if (!lineVisited(p, row))

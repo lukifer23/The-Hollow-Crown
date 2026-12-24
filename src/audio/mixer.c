@@ -421,6 +421,15 @@ static void effect(Mixer *m, const Game *g) {
         fx(m, S_TWIG, 60 + 2 * v, .22f);
         fx(m, S_TURF, 66 + v, .1f);
         break;
+    case PLOP: // And the more there is in there, the lower it goes.
+        fx(m, S_PLOP, 62 - 4 * g->stew.count + v, .2f);
+        fx(m, S_TURF, 48 + v, .1f);
+        break;
+    case BLORP: // It's thinking about it.
+        fx(m, S_CHUFF, 30 + v, .27f);
+        fx(m, S_DRUM, 34, .2f);
+        cue(m, 1, S_REED, 34, MIX_HZ / 3, .12f);
+        break;
     case FOG_HORN:
         cue(m, 1, S_REED, 38, MIX_HZ * 2, .15f);
         cue(m, 1, S_VIOL, 33, MIX_HZ * 2, .06f);

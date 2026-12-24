@@ -286,12 +286,12 @@ static void soundChecks(void) {
     mixGame(&a, &g);
     mixFrames(&a, samples, 8192);
     assert(energy(samples + 6144, 2048) == 0);
-    // Three voices and a biscuit. Each can be heard, none is anybody else's, and
+    // Three voices, a biscuit and a cooking pot. Each can be heard, none is anybody else's, and
     // none is anywhere near loud enough to make a small person jump.
     g.opt.effects = 10;
-    static const int noises[] = {SQUAWK, PURR, WOOF, CRUNCH};
-    double heardAt[4] = {0};
-    for (int k = 0; k < 4; k++) {
+    static const int noises[] = {SQUAWK, PURR, WOOF, CRUNCH, PLOP, BLORP};
+    double heardAt[6] = {0};
+    for (int k = 0; k < 6; k++) {
         g.p.area = BIG_ROOM;
         g.p.x = g.p.z = 0;
         g.sound = 0;

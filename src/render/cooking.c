@@ -1,0 +1,191 @@
+#include "dungeon.h"
+#include "interface.h"
+#include <stdio.h>
+
+// The copper pot and the cookbook that goes with it.
+enum { COPPERY = 0xc9713a, COPPERLIT = 0xf0a468, COPPERDARK = 0x8a4524 };
+static const Color growing[CROPS + 1] = {0, 0xffd75a, 0xf09a4a, 0xc4e6f0, 0xff8258, 0x8fcf6a};
+static int pictureOf(int k) {
+    static const int goodsAt[] = {NO_ITEM, STARBLOOM, COMB, TROUT, HUSHFIN_FISH, STAIR_EEL};
+    return k < COUNT(goodsAt) ? goodsIcon(goodsAt[k]) : k == LARDER - 2 ? I_MOON : k == LARDER - 4 ? I_SUN : I_LEAF;
+}
+static Color toneOf(int k) {
+    static const int goodsAt[] = {NO_ITEM, STARBLOOM, COMB, TROUT, HUSHFIN_FISH, STAIR_EEL};
+    return k < COUNT(goodsAt) ? goodsTint(goodsAt[k]) : growing[k - COUNT(goodsAt) + 1];
+}
+static void oval2(float x, float y, float rx, float ry, Color c, int alpha) {
+    enum { N = 26 };
+    for (int i = 0; i < N; i++) {
+        float a = 2 * PI * i / N, b = 2 * PI * (i + 1) / N;
+        inkFace((Point){x, y}, (Point){x + rx * cosf(a), y + ry * sinf(a)}, (Point){x + rx * cosf(b), y + ry * sinf(b)}, c, alpha);
+    }
+}
+static Color stirred(Color a, Color b, float u) {
+    int r = 0;
+    for (int s = 0; s < 24; s += 8)
+        r |= (int)((a >> s & 255) + ((int)(b >> s & 255) - (int)(a >> s & 255)) * u) << s;
+    return (Color)r;
+}
+// Whatever's in it, going slowly round
+static void thePot(const Game *g, float x, float y) {
+    const CookingPot *c = &g->stew;
+    float t = g->poseTime * DT;
+    Color soup = 0x6a8fa0;
+    for (int i = 0; i < c->count; i++)
+        soup = stirred(soup, toneOf(c->in[i]), i ? .45f : .7f);
+    if (c->came == SLUDGE)
+        soup = stirred(soup, 0x7d8a5a, .8f);
+    for (int s = -1; s <= 1; s += 2) {
+        oval2(x + 101 * s, y + 24, 17, 15, COPPERDARK, 255);
+        oval2(x + 101 * s, y + 24, 9, 7, INK, 255);
+    }
+    oval2(x, y + 78, 76, 20, COPPERDARK, 255);
+    for (int i = 0; i < 9; i++) { // A round belly, a slice at a time
+        float u = i / 9.f, v = (i + 1) / 9.f, a = 92 + 8 * sinf(u * PI) - 17 * u * u, b = 92 + 8 * sinf(v * PI) - 17 * v * v;
+        float top = y + 80 * u, low = y + 80 * v;
+        for (int k = 0; k < 8; k++) {
+            float p = -1 + .25f * k, q = p + .25f;
+            Color shine = stirred(COPPERDARK, k < 4 ? COPPERLIT : COPPERY, k < 3 ? .35f + .3f * k : 1 - .13f * (k - 3));
+            inkFace((Point){x + a * p, top}, (Point){x + a * q, top}, (Point){x + b * q, low}, shine, 255);
+            inkFace((Point){x + a * p, top}, (Point){x + b * q, low}, (Point){x + b * p, low}, shine, 255);
+        }
+    }
+    oval2(x, y, 100, 25, COPPERLIT, 255);
+    oval2(x, y + 1, 92, 21, COPPERDARK, 255);
+    oval2(x, y + 4, 87, 17, soup, 255);
+    for (int i = 0; i < 3; i++) { // Swirls
+        float a = t * .8f + i * 2.1f;
+        oval2(x + 46 * cosf(a), y + 4 + 9 * sinf(a), 20, 3.4f, stirred(soup, CREAM, .28f), 150);
+    }
+    for (int i = 0; i < 5; i++) { // Bubbles, in no hurry
+        float u = fmodf(t * .35f + i * .23f, 1), a = i * 2.4f;
+        oval2(x + 62 * sinf(a), y + 4 + 8 * cosf(a * 1.7f), 3 + 5 * u, 2 + 3.4f * u, stirred(soup, CREAM, .45f), (int)(200 * (1 - u)));
+    }
+    // The spoon goes round with it
+    {
+        float a = t * .8f, sx = x + 40 * cosf(a), sy = y + 3 + 7 * sinf(a);
+        float ux = sx + 34, uy = sy - 74;
+        inkFace((Point){sx - 5, sy}, (Point){sx + 5, sy}, (Point){ux, uy}, 0xb98a55, 255);
+        inkFace((Point){sx + 5, sy}, (Point){ux + 7, uy}, (Point){ux, uy}, 0xd8ab72, 255);
+    }
+    if (c->count)
+        for (int i = 0; i < 3; i++) { // Steam
+            float u = fmodf(t * .22f + i * .33f, 1);
+            oval2(x - 50 + 48 * i + 8 * sinf(t + i * 2), y - 16 - 46 * u, 9 + 11 * u, 6 + 7 * u, CREAM, (int)(46 * sinf(u * PI)));
+        }
+}
+static void needsOf(const Save *p, const Dish *d, int x, int y) {
+    for (int i = 0; i < IN_THE_POT; i++)
+        if (d->needs[i]) {
+            int k = d->needs[i], want = 0;
+            for (int j = 0; j <= i; j++)
+                want += d->needs[j] == k;
+            bool have = larderHas(p, k) >= want;
+            icon(x, y, 25, pictureOf(k), toneOf(k));
+            label(x + 32, y + 2, 0, have ? TEAL : MUTED, "%s", larderName(k));
+            y += 30;
+        }
+}
+static void cookbook(const Game *g) {
+    const Save *p = &g->p;
+    for (int i = 0; i < DISHES; i++) {
+        int d = i + 1, y = 84 + 27 * i;
+        bool known = knowsDish(p, d);
+        if (g->row == i)
+            rect(42, y - 1, 250, 27, SELECTED, 255);
+        icon(50, y + 2, 21, known ? I_STOVE : I_LEAF, known ? GOLD : MUTED);
+        label(80, y + 2, 0, known ? g->row == i ? GOLD : CREAM : MUTED, "%s", known ? dishes[d].name : "? ? ?");
+        if (wantedNow(p, d))
+            icon(264, y + 3, 20, I_COIN, GOLD);
+    }
+    const Dish *d = dishes + g->row + 1;
+    bool known = knowsDish(p, g->row + 1);
+    label(314, 84, 1, known ? GOLD : MUTED, "%s", known ? d->name : "Not yet");
+    if (known) {
+        needsOf(p, d, 316, 132);
+        paragraph(d->does, 316, 232, 270, CREAM);
+    } else {
+        paragraph(d->hint, 316, 134, 270, CREAM);
+        if (!dishPossible(p, g->row + 1))
+            paragraph("You haven't met everything that goes in it yet.", 316, 232, 270, MUTED);
+    }
+    label(-320, 432, 0, CREAM, known ? "A  Put it all in      L1 / R1  The pot      B  Back" : "Up / Down      L1 / R1  The pot      B  Back");
+}
+static void ingredients(const Game *g) {
+    const Save *p = &g->p;
+    const CookingPot *c = &g->stew;
+    for (int i = 0; i < LARDER; i++) {
+        int k = i + 1, y = 84 + 27 * i, left = larderHas(p, k);
+        for (int j = 0; j < c->count; j++)
+            left -= c->in[j] == k;
+        if (g->row == i && !c->came)
+            rect(42, y - 1, 268, 27, SELECTED, 255);
+        icon(50, y + 2, 21, pictureOf(k), left > 0 ? toneOf(k) : MUTED);
+        label(80, y + 2, 0, left > 0 ? g->row == i ? GOLD : CREAM : MUTED, "%s", larderName(k));
+        label(280, y + 2, 0, left > 0 ? TEAL : MUTED, "%d", left);
+    }
+    for (int i = 0; i < IN_THE_POT; i++) { // What's gone in
+        int x = 370 + 62 * i;
+        rect(x, 84, 46, 40, 0x1f2e45, 255);
+        if (i < c->count)
+            icon(x + 9, 90, 28, pictureOf(c->in[i]), toneOf(c->in[i]));
+    }
+    thePot(g, 456, 226);
+}
+static void served(const Game *g) {
+    const Save *p = &g->p;
+    const CookingPot *c = &g->stew;
+    char text[220];
+    if (c->came == A_DISH) {
+        const Dish *d = dishes + c->which;
+        snprintf(text, sizeof text, "%s! %s %s", d->name, d->eaten, d->does);
+        paragraph(text, 52, 361, 536, CREAM);
+        char foot[90];
+        if (wantedNow(p, c->which)) {
+            int who;
+            orderToday(p, &who);
+            snprintf(foot, sizeof foot, "A  Eat it     X  Send it to %s   +%d     B  Put it all back", hungry[who], d->coins);
+        } else
+            snprintf(foot, sizeof foot, "A  Eat it, until sunrise      B  Put it all back");
+        label(-320, 436, 0, GOLD, "%s", foot);
+    } else if (c->came == AN_OLD_FRIEND) {
+        snprintf(text, sizeof text, "It's %s! You could do that one with your eyes shut. It'll keep in your pack.", item(c->which)->name);
+        paragraph(text, 52, 361, 536, CREAM);
+        label(-320, 436, 0, GOLD, "A  Keep it      B  Put it all back");
+    } else {
+        paragraph(sludges[c->which], 52, 361, 536, CREAM);
+        label(-320, 436, 0, GOLD, "A  Try something else");
+    }
+}
+void stewPanel(const Game *g) {
+    const Save *p = &g->p;
+    const CookingPot *c = &g->stew;
+    rect(0, 0, 640, 480, INK, 124);
+    panel(23, 14, 594, 452);
+    icon(48, 31, 30, c->page ? I_BOOK : I_STOVE, GOLD);
+    label(90, 28, 1, GOLD, "%s", c->page ? "Cookbook" : "The copper pot");
+    label(420, 36, 0, TEAL, "%d of %d dishes", dishesKnown(p), DISHES);
+    rect(48, 72, 545, 2, GOLD, 132);
+    if (c->page)
+        cookbook(g);
+    else
+        ingredients(g);
+    rect(48, 358, 545, 1, MUTED, 110);
+    if (c->came) {
+        served(g);
+        return;
+    }
+    int who, wanted = orderToday(p, &who), had = mealToday(p);
+    if (g->notice)
+        label(-320, 368, 0, GOLD, "%s", g->msg);
+    else if (p->pot & ORDER_SENT)
+        label(-320, 368, 0, TEAL, "Nobody else is hungry until tomorrow");
+    else
+        label(-320, 368, 0, GOLD, "%s would like %s   /   %d coins", hungry[who], dishes[wanted].name, dishes[wanted].coins);
+    if (had)
+        label(-320, 398, 0, TEAL, "Today: %s", dishes[had].does);
+    else
+        label(-320, 398, 0, MUTED, "%s", c->page ? cookTitle(p) : "A dish does you good until sunrise");
+    if (!c->page)
+        label(-320, 432, 0, CREAM, "A  Put in    X  Take out    Y  Stir    R1  Cookbook    B  Back");
+}

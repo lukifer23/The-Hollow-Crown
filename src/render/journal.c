@@ -430,8 +430,8 @@ static void pack(Game *g) {
     int quick = quickItem(p);
     label(53, 376, 0, MUTED, "Down   %s   x%d", item(quick)->name, stock(p, quick));
     label(-320, 417, 0, CREAM, "%s",
-          p->amber & AMBER_RETURN ? "Y   Supplies     R2   Ledger     B   Close"
-                                  : "Y   Supplies       B   Close");
+          p->amber & AMBER_RETURN ? "Y  Supplies    L2  Money    R2  Ledger    B  Close"
+                                  : "Y  Supplies     L2  Money     B  Close");
 }
 
 static void skills(Game *g) {

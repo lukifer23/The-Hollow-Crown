@@ -429,7 +429,7 @@ static void jump(Game *g, Cmd c, bool vault) {
         if (!g->y && !g->dodge) {
             const WindFlower *spring = onLily(&g->p);
             bool rail = vault || (g->p.area == FIELD && railBlocks(g->p.x, g->p.z, 3.2f, 0));
-            g->vy = spring ? 10.26f : rail ? 7.79f : 6;
+            g->vy = spring ? 10.26f : rail ? 7.79f : fedOn(&g->p, GIGGLE_PIE) ? 6.7f : 6;
             tally(&g->p, LEDGER_JUMPS, 1);
             if (rail)
                 g->sound = RUSTLE;
@@ -468,7 +468,7 @@ void travel(Game *g, Cmd c) {
     float rollCost = p->outfit == STORMWEAVE ? 18.f : 25.f;
     if (keepsake(p, RATTLEBRIAR))
         rollCost *= 2 / 3.f;
-    rollCost *= dodgeEase(p);
+    rollCost *= dodgeEase(p) * (fedOn(p, HUSH_PIE) ? .67f : 1);
     // A press during a quick cut waits for the edge to pass, however early it
     // came. The long techniques only remember a late one.
     if (m->queueDodge && !(g->attack && forms[g->fight.action.form].duration <= 30))
@@ -511,7 +511,9 @@ void travel(Game *g, Cmd c) {
     if (g->energy >= 22 || !(c.held & SPRINT))
         g->tired = false;
     bool dodging = g->dodge != 0, guard = (c.held & L) != 0;
-    float v = p->riding ? 7.8f : 4.4f;
+    float v = p->riding ? 7.8f : fedOn(p, BLUSHING_CAKE) ? 4.75f : 4.4f;
+    if (fedOn(p, MARROW_BOAT) && p->hp > 0 && p->hp < 100 && g->tick % 180 == 0) // Twenty in a minute
+        p->hp++;
     if (dodging) {
         // Short anticipation, a forceful push, then a controlled recovery.
         int age = EVADE_TICKS - g->dodge;
@@ -525,12 +527,16 @@ void travel(Game *g, Cmd c) {
         bool post = p->outfit == POST_RIDER && !p->riding;
         v = p->riding ? GALLOP_SPEED : post ? 7.3f * 1.12f : 7.3f;
         float cost = .32f - .025f * rank(p, EXPLORING) - (p->tales & STRIDER ? .058f : 0);
+        if (fedOn(p, LONG_NOODLES))
+            cost *= .67f;
+        if (fedOn(p, BLUSHING_CAKE) && !p->riding)
+            v *= 1.08f;
         g->energy -= p->riding ? .181f : post ? cost * .75f : cost;
         if (g->energy <= 1)
             g->tired = true;
     } else
-        g->energy = fminf(100, g->energy + .24f + (treasured(p, ACORN_NO) ? .05f : 0) + (following(p, HARE) ? .033f * bond(p, HARE) : 0));
-    g->mana = fminf(100, g->mana + (p->outfit == GLASSBINDER ? .24f : .16f) + (treasured(p, KNOWING_FISH) ? .035f : 0) +
+        g->energy = fminf(100, g->energy + .24f + (fedOn(p, BEANS_ON_TROUT) ? .12f : 0) + (treasured(p, ACORN_NO) ? .05f : 0) + (following(p, HARE) ? .033f * bond(p, HARE) : 0));
+    g->mana = fminf(100, g->mana + (p->outfit == GLASSBINDER ? .24f : .16f) + (fedOn(p, STAR_JAM) ? .08f : 0) + (treasured(p, KNOWING_FISH) ? .035f : 0) +
                              (following(p, BELLWING) ? .014f * bond(p, BELLWING) : 0));
     float turn = 0;
     // Up on a wind lily lines up the traveller as well as the camera.

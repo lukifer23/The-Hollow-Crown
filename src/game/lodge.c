@@ -70,7 +70,7 @@ const char *shelfName(int thing) {
     return names[thing & (SHELF_THINGS - 1)];
 }
 
-// Guests pay one coin for a bed, and one more when there's a proper supper.
+// Guests pay two coins for a bed, and one more when there's a proper supper.
 // Two people are paid two coins each. The sum can't come out below nothing.
 int innGuests(const Save *p) {
     if (!(p->inn & INN_OPENED))
@@ -84,11 +84,11 @@ bool suppers(const Save *p) {
     return (p->inn & HIRED_BRAM) && p->innLarder > 0;
 }
 int innRate(const Save *p) {
-    int take = innGuests(p) * (1 + suppers(p)) - innWages(p);
+    int take = innGuests(p) * (BED_PRICE + suppers(p)) - innWages(p);
     return take > 0 ? take : 0;
 }
-enum { MOST_GUESTS = REPAIRS + GUESTS_LIKE_FIG + 1, MOST_COINS = 2 * MOST_GUESTS - 2 * WAGE };
-_Static_assert((MOST_COINS * TILL_DAYS + 1) * DAY_TICKS < (1 << 23), "The till must fit its record");
+enum { MOST_GUESTS = REPAIRS + GUESTS_LIKE_FIG + 1, MOST_COINS = (BED_PRICE + 1) * MOST_GUESTS - 2 * WAGE };
+_Static_assert((MOST_COINS * TILL_DAYS + 1) * DAY_TICKS < (1 << 24), "The till must fit its record");
 int innTillLimit(const Save *p) {
     (void)p;
     return MOST_COINS * TILL_DAYS;

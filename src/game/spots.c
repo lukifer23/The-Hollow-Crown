@@ -29,7 +29,7 @@ bool siteStands(const Game *g, int i) {
         return false;
     if (i == IVI_FRAMES && !framesOpen(p))
         return false;
-    if (i >= BIG_DOOR && !petsOpen(p, i))
+    if (i >= BIG_DOOR && i < STIR_POT && !petsOpen(p, i))
         return false;
     if (i >= IZZY_BARR && i < BIG_DOOR && !skyOpen(p, i))
         return false;
