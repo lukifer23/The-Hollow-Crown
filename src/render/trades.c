@@ -112,13 +112,17 @@ static void bed(const Game *g, int i, float t) {
     contact(FIELD, s->x, s->z, 1.12f, .8f, 96);
     // Level, on a hillside. The planks go down to the lowest corner.
     float y = ground(s->x, s->z), low = y;
-    for (int k = 0; k < 4; k++)
-        low = fminf(low, ground(s->x + (k & 1 ? 1 : -1), s->z + (k & 2 ? .7f : -.7f)));
-    float tall = y + .3f - low + .1f;
-    box3(s->x, low - .1f, s->z, .95f, tall - .1f, .64f, what & WET ? WETSOIL : SOIL);
-    for (int k = -1; k <= 1; k += 2) {
-        box3(s->x, low - .1f, s->z + .66f * k, 1, tall, .05f, PLANK);
-        box3(s->x + .97f * k, low - .1f, s->z, .05f, tall, .66f, PLANK);
+    static Still still[PLOTS];
+    if (!stillAgain(still + i, what & WET)) {
+        for (int k = 0; k < 4; k++)
+            low = fminf(low, ground(s->x + (k & 1 ? 1 : -1), s->z + (k & 2 ? .7f : -.7f)));
+        float tall = y + .3f - low + .1f;
+        box3(s->x, low - .1f, s->z, .95f, tall - .1f, .64f, what & WET ? WETSOIL : SOIL);
+        for (int k = -1; k <= 1; k += 2) {
+            box3(s->x, low - .1f, s->z + .66f * k, 1, tall, .05f, PLANK);
+            box3(s->x + .97f * k, low - .1f, s->z, .05f, tall, .66f, PLANK);
+        }
+        stillKeep(still + i);
     }
     if (!crop)
         return;
@@ -131,10 +135,8 @@ static void bed(const Game *g, int i, float t) {
             tri((V){m.x - .06f, m.y, m.z}, (V){m.x + .06f, m.y, m.z}, (V){m.x, m.y - .1f, m.z}, 0xffd8ea);
         }
 }
-static void barrow(const Game *g) {
-    const Site *s = sites + BURDOCK;
-    float x = s->x + 1.9f, z = s->z - .2f, y = ground(x, z);
-    contact(FIELD, x, z, 1, .6f, 120);
+// The barrow, what you've put in it, and the sign. None of it goes anywhere.
+static void loadedBarrow(const Save *p, float x, float y, float z) {
     V low[4] = {{x - .5f, y + .4f, z - .28f}, {x + .5f, y + .4f, z - .28f}, {x + .5f, y + .4f, z + .28f}, {x - .5f, y + .4f, z + .28f}};
     V high[4] = {{x - .72f, y + .86f, z - .48f}, {x + .72f, y + .86f, z - .48f}, {x + .72f, y + .86f, z + .48f}, {x - .72f, y + .86f, z + .48f}};
     for (int i = 0; i < 4; i++) {
@@ -158,7 +160,7 @@ static void barrow(const Game *g) {
     int n = 0;
     static const Color heap[CROPS + 1] = {0, 0xffd23e, 0xf09a3e, 0xb9dbe4, 0xff7d3c, 0x4f9a50, 0xd9f2ff, 0x7fae4a};
     for (int k = 1; k <= CROPS; k++)
-        for (int i = 0; i < cropsHeld(&g->p, k) && i < 3; i++, n++)
+        for (int i = 0; i < cropsHeld(p, k) && i < 3; i++, n++)
             taper(x - .48f + .19f * (n % 6), y + .78f + .1f * (n / 6), z - .2f + .2f * (n % 3), .1f, .06f, .16f, 6, heap[k]);
     // The sign. Somebody has crossed out 'boots'.
     stick(x + 2.1f, 0, z + .5f, .06f, .05f, 1.7f, 5, POST);
@@ -169,6 +171,20 @@ static void barrow(const Game *g) {
         taper(sx + .22f * k, sy + 1.17f, sz - .075f, .13f, .13f, .02f, 9, 0x6b4632);
         limb((V){sx + .22f * k, sy + 1.3f, sz - .03f}, (V){sx + .22f * k, sy + 1.3f, sz - .07f}, .14f, .14f, 9, 0x6b4632);
     }
+}
+static void barrow(const Game *g) {
+    const Site *s = sites + BURDOCK;
+    float x = s->x + 1.9f, z = s->z - .2f, y = ground(x, z);
+    contact(FIELD, x, z, 1, .6f, 120);
+    static Still still;
+    unsigned load = 0;
+    for (int k = 1; k <= CROPS; k++)
+        load = load * 4 + (cropsHeld(&g->p, k) < 3 ? cropsHeld(&g->p, k) : 3);
+    if (!stillAgain(&still, load)) {
+        loadedBarrow(&g->p, x, y, z);
+        stillKeep(&still);
+    }
+    float sx = x + 2.1f, sz = z + .42f;
     if (g->p.club & PRESIDENT) { // A flag for you
         stick(sx - .9f, 0, sz + .1f, .045f, .03f, 2.7f, 5, PLANK);
         float w = .12f * sinf(g->poseTime * DT * 3);

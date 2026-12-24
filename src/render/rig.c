@@ -2,6 +2,7 @@
 #include <assert.h>
 #include <stddef.h>
 #include <stdlib.h>
+#include <string.h>
 
 void rootJoint(Joint *j, V base, float yaw, float scale) {
     float s = sinf(yaw) * scale, c = cosf(yaw) * scale;
@@ -39,8 +40,19 @@ void pigment(Rig *r, int index, Color tint) {
 #ifndef TEKKO
     r->paints |= UINT32_C(1) << index;
 #endif
-    for (int v = 0; v < 16; v++)
-        r->palette[index][v] = shade(tint, .63f + v / 22.f);
+    // Everybody's boots are the same brown. Mix each color once.
+    static struct {
+        Color tint, shades[16];
+        bool mixed;
+    } dye[256];
+    int k = (tint * 2654435761u) >> 24;
+    if (!dye[k].mixed || dye[k].tint != tint) {
+        dye[k].tint = tint;
+        dye[k].mixed = true;
+        for (int v = 0; v < 16; v++)
+            dye[k].shades[v] = shade(tint, .63f + v / 22.f);
+    }
+    memcpy(r->palette[index], dye[k].shades, sizeof dye[k].shades);
 }
 void paintRig(Rig *r, const Color *palette, int n) {
     assert(n <= MAX_PAINTS);
@@ -60,29 +72,49 @@ static void modelVertices(const Rig *r, const Model *m, V *out) {
     }
 }
 // People are most of what moves in a busy view, so this writes its vertices
-// in place. The bytes are the ones that tri() would have written.
+// in place. The bytes are the ones that tri() would have written. Faces whose
+// backs can't be seen are left out when they're turned away. See backs.c.
 void drawModel(const Rig *r, const Model *m) {
     _Static_assert(sizeof(Vertex) == 16 && offsetof(Vertex, r) == 12, "three floats and four bytes");
     V out[1024];
     modelVertices(r, m, out);
     if (nv + 3 * m->triangles > COUNT(verts))
         abort();
+    // Left hands are right hands in a mirror, and a mirror turns every face over.
+    float turned[MAX_JOINTS];
+    for (int i = 0; i < m->count; i++) {
+        int k = m->points[i].joint;
+        if (i && k == m->points[i - 1].joint)
+            continue;
+        const Joint *j = r->pose + k;
+        turned[k] = (j->x.y * j->y.z - j->x.z * j->y.y) * j->z.x + (j->x.z * j->y.x - j->x.x * j->y.z) * j->z.y +
+                            (j->x.x * j->y.y - j->x.y * j->y.x) * j->z.z < 0
+                        ? -1
+                        : 1;
+    }
     Vertex *to = verts + nv;
-    for (int i = 0; i < m->triangles; i++, to += 3) {
+    for (int i = 0; i < m->triangles; i++) {
         const Facet *t = m->faces + i;
-        assert(t->paint < MAX_PAINTS && t->light < 16 && t->a < m->count && t->b < m->count &&
+        assert(t->paint < MAX_PAINTS && t->light < 32 && t->a < m->count && t->b < m->count &&
                t->c < m->count);
 #ifndef TEKKO
         assert(r->paints & (UINT32_C(1) << t->paint));
 #endif
-        Color c = r->palette[t->paint][t->light];
         const V *a = out + t->a, *b = out + t->b, *d = out + t->c;
+        if (t->light & BACK_HIDDEN) {
+            float ux = b->x - a->x, uy = b->y - a->y, uz = b->z - a->z;
+            float vx = d->x - a->x, vy = d->y - a->y, vz = d->z - a->z;
+            if (((uy * vz - uz * vy) * (eye.x - a->x) + (uz * vx - ux * vz) * (eye.y - a->y) + (ux * vy - uy * vx) * (eye.z - a->z)) * turned[m->points[t->a].joint] < 0)
+                continue;
+        }
+        Color c = r->palette[t->paint][t->light & 15];
         unsigned char red = c >> 16, green = c >> 8, blue = c;
         to[0] = (Vertex){a->x, a->y, a->z, red, green, blue, 255};
         to[1] = (Vertex){b->x, b->y, b->z, red, green, blue, 255};
         to[2] = (Vertex){d->x, d->y, d->z, red, green, blue, 255};
+        to += 3;
     }
-    nv += 3 * m->triangles;
+    nv = to - verts;
 }
 
 // Sweep upward through the rest pose. Each facet keeps its neighbours
@@ -98,6 +130,7 @@ void drawEmbers(const Rig *r, const Model *m, int remaining, float height) {
     modelVertices(r, m, vertices);
     for (int i = 0; i < m->triangles; i++) {
         Facet f = m->faces[i];
+        f.light &= 15;
 #ifndef TEKKO
         assert(f.paint < MAX_PAINTS && (r->paints & (UINT32_C(1) << f.paint)));
 #endif

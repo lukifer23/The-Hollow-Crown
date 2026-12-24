@@ -1,4 +1,5 @@
 #include "room.h"
+#include <assert.h>
 const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADIUS, false},
                              [VAULT] = {"Cradle Hall", 8, 14, true},
                              [INN] = {"Copper Kettle", 5, 5, false},
@@ -812,8 +813,8 @@ const Site sites[SITES] = {
                   "A crown is a circle. A lock is a circle too. Which do you think they left under "
                   "the capital?"},
     [TRACK] = {FIELD, 0, 33, 0x68faff, "Glass tracks",
-               "Warm hoofprints under blue glass. Something dragged a brass chain toward the "
-               "watchtower."},
+               "Warm hoofprints under blue glass, and the scrape of a brass chain. One end of the "
+               "trail is at the watchtower."},
     [TOWER] = {FIELD, 8, 63.6f, 0xffdf84, "Descend the watchtower", ""},
     [CHEST] = {FIELD, -15, 48, 0xffb632, "Open river chest", ""},
     [DOOR] = {FIELD, -12, .8f, 0xffcf62, "Enter the Copper Kettle", ""},
@@ -1087,7 +1088,12 @@ int judgeToday(const Save *p) { // All six in six mornings, and never in an obvi
     static const unsigned char order[SHOW_JUDGES] = {3, 0, 4, 2, 5, 1};
     return order[p->sunrises % SHOW_JUDGES];
 }
-Site liveSite(const Game *g, int id) {
+// Most places never move. There are hundreds, and somebody asks about all of
+// them several times a frame, so rule out the ones in other areas first.
+bool couldBeIn(int id, int area) {
+    return sites[id].area == area || id == DOT || (id >= HOBB && id <= TOLL_RULE);
+}
+static Site siteNow(const Game *g, int id) {
     if (g && id >= HOBB && id <= TOLL_RULE)
         return amberSite(g, id);
     Site s=sites[id];
@@ -1107,6 +1113,8 @@ Site liveSite(const Game *g, int id) {
     }
     if (g && (id == GARDEN_MATE || id == INDOOR_MATE) && partnerOf(&g->p) >= 0)
         s.name = newNames[partnerOf(&g->p)];
+    if (g && id == TRACK && g->p.sunhart & FED_ROWAN)
+        s.name = "Rowan's glass tracks";
     if (g && id == HOMEWARD_LAMP && g->p.isles & LIT_HOMEWARD)
         s.name = "Fly with Rime";
     if (g && id == SHOW_JUDGE && g->p.show & BEEN_TO_SHOW)
@@ -1164,6 +1172,11 @@ Site liveSite(const Game *g, int id) {
         s.x=g->folk[k].at.x;
         s.z=g->folk[k].at.z;
     }
+    return s;
+}
+Site liveSite(const Game *g, int id) {
+    Site s = siteNow(g, id);
+    assert(s.area < 0 || couldBeIn(id, s.area));
     return s;
 }
 bool openAir(int area) {

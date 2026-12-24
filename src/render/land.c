@@ -1,4 +1,5 @@
 #include "dungeon.h"
+#include <assert.h>
 #include <stdlib.h>
 Color shade(Color c, float k) {
     return ((int)fminf(255, (c >> 16) * k) << 16) | ((int)fminf(255, ((c >> 8) & 255) * k) << 8) |
@@ -59,7 +60,21 @@ static V ring(V a, V u, V v, float s, float c, float r) {
     return (V){a.x + r * (s * u.x + c * v.x), a.y + r * (s * u.y + c * v.y),
                a.z + r * (s * u.z + c * v.z)};
 }
+// The corners of a ring with n sides, worked out once.
+enum { ROUND = 64 };
+static const Point *spokes(int n) {
+    static Point ring[ROUND + 1][ROUND];
+    static bool cut[ROUND + 1];
+    assert(n > 0 && n <= ROUND);
+    if (!cut[n]) {
+        for (int i = 1; i <= n; i++)
+            ring[n][i - 1] = (Point){sinf(i * 2 * PI / n), cosf(i * 2 * PI / n)};
+        cut[n] = true;
+    }
+    return ring[n];
+}
 static void beam(V a, V b, float r, float t, int n, Color col, bool cap) {
+    const Point *spoke = spokes(n);
     float x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, h = dist(x, z), l = dist(h, y);
     if (l < .00001f)
         return;
@@ -67,7 +82,7 @@ static void beam(V a, V b, float r, float t, int n, Color col, bool cap) {
       v = {y * u.z / l, (z * u.x - x * u.z) / l, -y * u.x / l};
     V p = ring(a, u, v, 0, 1, r), q = ring(b, u, v, 0, 1, t);
     for (int i = 1; i <= n; i++) {
-        float s = sinf(i * 2 * PI / n), c = cosf(i * 2 * PI / n);
+        float s = spoke[i - 1].x, c = spoke[i - 1].z;
         V f = ring(a, u, v, s, c, r), g = ring(b, u, v, s, c, t);
         Color m = shade(col, .84f + .18f * s - .10f * c);
         tri(p, f, q, m);

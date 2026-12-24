@@ -119,40 +119,56 @@ build/valley.bin build/fields.bin build/bellcut.bin build/reach.bin build/watch.
 	python3 tools/fields.py
 $(COUNTRY_MAPS): build/%.bin: tools/countryside.py tools/mipmaps.py build/survey-%.txt
 	python3 tools/countryside.py $* build/survey-$*.txt
-build/people.h: tools/tailor.py tools/storyhands.py tools/livery.py tools/wardrobe.py tools/folk.py tools/plaits.py tools/sculpt.py
+build/backs: tools/backs.c
+	cc -O3 -Wall -Wextra -Werror $< -o $@ -lm
+# A model without its marks would quietly be drawn the slow way
+.DELETE_ON_ERROR:
+build/people.h: tools/tailor.py tools/storyhands.py tools/livery.py tools/wardrobe.py tools/folk.py tools/plaits.py tools/sculpt.py build/backs
 	python3 tools/tailor.py
-build/workshop.h: tools/workshop.py tools/sculpt.py
+	@build/backs $@
+build/workshop.h: tools/workshop.py tools/sculpt.py build/backs
 	python3 tools/workshop.py
+	@build/backs $@
 build/native/src/render/occupation.o build/san/src/render/occupation.o build/cross/src/render/occupation.o: build/workshop.h
-build/tippet.h: tools/tippet.py tools/sculpt.py
+build/tippet.h: tools/tippet.py tools/sculpt.py build/backs
 	python3 tools/tippet.py
+	@build/backs $@
 build/native/src/render/courier.o build/san/src/render/courier.o build/cross/src/render/courier.o: build/tippet.h
-build/rook.h: tools/rook.py tools/sculpt.py
+build/rook.h: tools/rook.py tools/sculpt.py build/backs
 	python3 tools/rook.py
+	@build/backs $@
 build/native/src/render/rook.o build/san/src/render/rook.o build/cross/src/render/rook.o: build/rook.h
-build/captain.h: tools/captain.py tools/sculpt.py
+build/captain.h: tools/captain.py tools/sculpt.py build/backs
 	python3 tools/captain.py
+	@build/backs $@
 build/native/src/render/coach.o build/san/src/render/coach.o build/cross/src/render/coach.o: build/captain.h
-build/gloves.h: tools/grip.py tools/sculpt.py
+build/gloves.h: tools/grip.py tools/sculpt.py build/backs
 	python3 tools/grip.py
+	@build/backs $@
 build/native/src/render/visor.o build/san/src/render/visor.o build/cross/src/render/visor.o: build/gloves.h
-build/wick.h: tools/wick.py tools/sculpt.py
+build/wick.h: tools/wick.py tools/sculpt.py build/backs
 	python3 tools/wick.py
+	@build/backs $@
 build/native/src/render/wick.o build/san/src/render/wick.o build/cross/src/render/wick.o: build/wick.h
-build/vane.h: tools/vane.py tools/sculpt.py
+build/vane.h: tools/vane.py tools/sculpt.py build/backs
 	python3 tools/vane.py
+	@build/backs $@
 build/native/src/render/signals.o build/san/src/render/signals.o build/cross/src/render/signals.o: build/vane.h
-build/arsenal.h: tools/smith.py tools/sculpt.py
+build/arsenal.h: tools/smith.py tools/sculpt.py build/backs
 	python3 tools/smith.py
+	@build/backs $@
 build/native/src/render/weapon.o build/san/src/render/weapon.o build/cross/src/render/weapon.o: build/arsenal.h
-build/windwyrm.h: tools/windwyrm.py tools/sculpt.py
+build/windwyrm.h: tools/windwyrm.py tools/sculpt.py build/backs
 	python3 tools/windwyrm.py
+	@build/backs $@
 build/native/src/render/rime.o build/san/src/render/rime.o build/cross/src/render/rime.o: build/windwyrm.h
-build/naturalist.h: tools/naturalist.py tools/sculpt.py
+build/naturalist.h: tools/naturalist.py tools/sculpt.py build/backs
 	python3 tools/naturalist.py
+	@build/backs $@
 build/native/src/render/naturalist.o build/san/src/render/naturalist.o build/cross/src/render/naturalist.o build/native/src/render/jobs.o build/san/src/render/jobs.o build/cross/src/render/jobs.o: build/naturalist.h
-build/bestiary.h: tools/bestiary.py tools/tern.py tools/sculpt.py tools/guardians.py tools/stag.py tools/flock.py
+build/bestiary.h: tools/bestiary.py tools/tern.py tools/sculpt.py tools/guardians.py tools/stag.py tools/flock.py build/backs
 	python3 tools/bestiary.py
+	@build/backs $@
 build/native/src/render/beasts.o build/san/src/render/beasts.o build/cross/src/render/beasts.o: build/bestiary.h
 build/native/src/render/people.o build/san/src/render/people.o build/cross/src/render/people.o: build/people.h
 build/native/src/render/gpu.o build/san/src/render/gpu.o build/cross/src/render/gpu.o: build/width.h
@@ -186,10 +202,12 @@ build/fullview: $(native_game) build/native/tests/fullview.o
 	$(CC) $(OPT) $^ $(SDL_LIBS) -lm -Wl,--wrap=inFrustum -o $@
 build/twice.c: src/render/land.c
 	sed 's/^void tri(V a, V b, V c, Color col) {/void noteFace(V a, V b, V c, Color col);\n&\n    noteFace(a, b, c, col);/' $< > $@
+	grep -q noteFace $@
 build/twice-rig.c: src/render/rig.c
-	sed 's/^    nv += 3 \* m->triangles;/    void noteModel(int first, int n);\n    noteModel(nv, 3 * m->triangles);\n&/' $< > $@
+	sed 's/^    nv = to - verts;/    void noteModel(int first, int n);\n    noteModel(nv, to - verts - nv);\n&/' $< > $@
+	grep -q noteModel $@
 build/twice: $(filter-out build/native/src/render/land.o build/native/src/render/rig.o,$(native_game)) build/twice.c build/twice-rig.c tests/twice.c
-	$(CC) -O1 -g -no-pie -fno-omit-frame-pointer $(WARN) $(SDL_CFLAGS) $^ $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=endLandmark -Wl,--wrap=treerange -o $@
+	$(CC) -O1 -g -no-pie -fno-omit-frame-pointer $(WARN) $(SDL_CFLAGS) $^ $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=endLandmark -Wl,--wrap=treerange -Wl,--wrap=stillAgain -Wl,--wrap=stillKeep -o $@
 check-mash: build/mash trace
 	python3 tests/mash.py
 check-flashes: build/twice trace
@@ -288,5 +306,5 @@ tour: desktop trace
 clean:
 	rm -f build/folio.inc build/bestiary.h build/naturalist.h build/bank.h build/score.h
 	rm -rf build/native build/san build/cross
-	rm -f build/coaster.inc build/bedtime.inc build/signs.inc build/procession.inc build/habitats.inc build/classroll.inc build/footpaths build/footpaths.inc build/fullview build/mash build/twice build/twice.c build/twice-rig.c build/village.png build/routines.inc build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/shelf build/pad build/pages build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/tippet.h build/paperlock.inc build/osier.inc build/workshop.h build/survey build/survey.txt build/survey-*.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
+	rm -f build/backs build/coaster.inc build/bedtime.inc build/signs.inc build/procession.inc build/habitats.inc build/classroll.inc build/footpaths build/footpaths.inc build/fullview build/mash build/twice build/twice.c build/twice-rig.c build/village.png build/routines.inc build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/shelf build/pad build/pages build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/tippet.h build/paperlock.inc build/osier.inc build/workshop.h build/survey build/survey.txt build/survey-*.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
 .PHONY: check-mash check-flashes check-map check-routes check-visibility endurance music desktop headless tekko debug test emulate package benchmark trace clean capture tour

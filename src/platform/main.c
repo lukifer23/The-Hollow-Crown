@@ -198,6 +198,7 @@ int main(int argc, char **argv) {
     }
     void (*finish)(void) = syncGpu ? SDL_GL_GetProcAddress("glFinish") : NULL;
     void (*flush)(void) = SDL_GL_GetProcAddress("glFlush");
+    void (*catchUp)(void) = (bench || shots) && !strcmp(SDL_GetCurrentVideoDriver(), "offscreen") ? SDL_GL_GetProcAddress("glFinish") : NULL;
     if (!flush) {
         fprintf(stderr, "Missing glFlush\n");
         return 2;
@@ -250,7 +251,7 @@ int main(int argc, char **argv) {
                 "cpu_ms,row_upload_ms,ink_sheet,ink_bytes,ink_pending,ink_ms,render_area,"
                 "room_slots,room_built,room_hit,room_evicted,room_bytes,room_cpu_ms,room_upload_ms,"
                 "minute,rain,outdoors,wild_slots,wild_drawn,wild_framed,wild_tris,plate_bytes,"
-                "plate_ms,insects,wing_framed,nectar_tris\n");
+                "plate_ms,insects,wing_framed,nectar_tris,still_bytes\n");
     stats.census = bench;
     double prev = now(), last = prev, acc = 0;
     bool paused = false, grab = false;
@@ -379,6 +380,10 @@ int main(int argc, char **argv) {
         // at once and never waits for the picture.
         flush();
         SDL_GL_SwapWindow(w);
+        // With no screen to wait for, several test runs at once get so far
+        // ahead of the graphics card that the queue fills the computer's memory.
+        if (catchUp && i % 30 == 29)
+            catchUp();
         double t3 = now();
         if (pace && t3 - last < pace - 1)
             SDL_Delay((Uint32)(pace - (t3 - last)));
@@ -402,7 +407,7 @@ int main(int argc, char **argv) {
                 "%d,%s,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%d,%d,%d,%.3f,%d,%d,%.3f,%.3f,"
                 "%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d,%d,%"
                 "d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d,%.4f,%d,%d,%"
-                "d,%d,%d,%d,%.4f,%.4f,%d,%.3f,%d,%d,%d,%d,%d,%d,%.4f,%d,%d,%d\n",
+                "d,%d,%d,%d,%.4f,%.4f,%d,%.3f,%d,%d,%d,%d,%d,%d,%.4f,%d,%d,%d,%d\n",
                 i,
                 !i                                                                  ? "first"
                 : old != g.page || area != g.p.area                                 ? "transition"
@@ -427,7 +432,7 @@ int main(int argc, char **argv) {
                 stats.roomCpuMs, stats.roomUploadMs, localMinute(&g.p), weatherAt(&g.p).rain,
                 (int)outside(g.p.area), outside(g.p.area) ? g.wild.count : 0, stats.wildDrawn,
                 stats.wildFramed, stats.wildTris, stats.plateBytes, stats.plateMs, stats.insects,
-                stats.wingsInFrame, stats.nectarTris);
+                stats.wingsInFrame, stats.nectarTris, stats.stillBytes);
         if ((bench || shots) && i + 1 >= frames)
             break;
     }

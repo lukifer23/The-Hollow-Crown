@@ -4,6 +4,20 @@
 
 Real Tekko One handhelds, 480×360 world and 640×480 output, playing recorded journeys. Newest first. The screen can show 55 frames a second.
 
+## 1.03 on both Tekkos
+
+The same slow walk in the same places, eleven seconds each. 1.02 and 1.03 are the original Tekko.
+
+| Where | 1.02 | 1.03 | Late frames, 1.02 | Late frames, 1.03 | 1.03 on the second Tekko |
+|---|---:|---:|---:|---:|---:|
+| Brindlewick, by the bell | 44.2 | 50.6 | 25.0% | 9.1% | 50.6 |
+| Bellbough | 50.8 | 53.8 | 8.4% | 2.5% | 53.8 |
+| Windmere | 54.5 | 55.1 | 1.3% | 0.2% | 55.1 |
+| Blackroot | 54.3 | 55.0 | 1.5% | 0.2% | |
+| The Drowned March | 55.0 | 55.1 | 0.3% | 0.2% | |
+
+A frame is late here if it took more than 20 ms. Memory stayed under 50 MB. [What was run](VALIDATION.md#physical-103) and [where the time went](ARCHITECTURE.md#where-a-frame-goes)
+
 ## 1.01 on the second Tekko
 
 The same slow walk in the same five places, once with 1.0 and once with 1.01, eleven seconds each.

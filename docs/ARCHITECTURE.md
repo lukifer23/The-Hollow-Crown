@@ -621,11 +621,26 @@ The country outside Hearthvale is stored in squares of 16 meters. Since 1.01 a s
 * **Squares out of sight are skipped exactly,** by their real edges. Portraits push the picture sideways, so they keep the old, looser rule.
 * **What's left out has to be listed in the order it's stored,** or a tree that's in the way of the camera won't be hidden.
 
+## Where a frame goes
+
+Measured on a real Tekko, for 1.03. The screen changes every 18.1 ms. The processor gets a frame ready while the graphics chip draws the one before, so together they have two of those, 36.2 ms. **A millisecond saved on either side counts the same.** A frame that needs 37 waits for the next change and takes 36 instead of 18.
+
+* **The graphics chip works through corners, not pixels.** Drawing less than half as many pixels saves 3 ms. Drawing twice as many triangles costs 10.
+* **It works through every corner between the lowest and the highest in a draw,** whether or not they're used. The few hill pages that join the near ground to the far mentioned corners all over the sheet, so 300 triangles cost nearly a millisecond. `drawHorizon` in `stream.c` gathers them into a short list first.
+* **Whatever moves costs twice.** It's built and copied every frame. A thousand moving triangles take the processor about half a millisecond, and a thousand still ones take it almost nothing.
+* **Tell it what to forget.** `forgetDepth` in `gpu.c` says nobody wants the depth of a finished picture, and the screen is cleared before anything's drawn on it. Without that the chip copies both through memory. Two lines, and late frames went from 16% to 10%.
+
+**Things that stand still** go through `stillAgain` and `stillKeep`, in `stills.c`. Draw between the two. The first time, it's put on a shelf in graphics memory, and after that it's only pointed at. Anything that changes the shape has to be in the `look`, and anything that moves has to stay outside.
+
+**Backs nobody sees** are marked when a model is made. `tools/backs.c` looks at each face from behind, in every direction, and if something's always in the way `drawModel` can skip it. That's a fifth of a person. A mirrored hand turns its faces over, so the sign comes from the joint.
+
+Two things were tried and taken out, because the Tekko said no. Sending each shared corner of a moving thing only once cost the processor 3 ms and saved nothing. Joining the far woods into fewer draws made no difference at all.
+
 ## Looking twice
 
 `tests/flicker.c` knows the shapes, and compares them two at a time, a place at a time. It never sees people, creatures or anything that moves, and it lets small patches through. `tests/twice.c` looks at the finished picture instead. It links the real game, plays a recorded journey, and every so often draws the same moment four more times with the camera less than half a millimeter away. An edge hardly moves. Two surfaces in the same place swap over in patches. If it's still happening in the next frame, it counts.
 
-Then it sends a ray through the patch, builds the area again, and prints the addresses that drew whatever the ray hits first. `land.c` and `rig.c` are copied into `build/` with one line added each, so the game itself has no test code in it.
+Then it sends a ray through the patch, builds the area again, and prints the addresses that drew whatever the ray hits first. `land.c` and `rig.c` are copied into `build/` with one line added each, so the game itself has no test code in it. The build stops if either line can't be added. Still things are drawn again from the start while it's asking, because what's on the shelf has no address.
 
 `tests/mash.c` has no pictures. It plays part of a journey, then presses buttons at random with the memory checkers on. Every half second there has to be a save that's valid. Every two minutes it has to be able to get back to walking about by pressing B, A and Start.
 

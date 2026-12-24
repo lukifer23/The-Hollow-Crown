@@ -651,9 +651,18 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
         if (treesBlock(grove(area), x, z, r, height, except == CAMERA_RAY))
             return true;
     }
-    for (int i = 0; i < COUNT(fixtures); i++) {
-        const Fixture *f = fixtures + i;
-        if (f->area != area || height > f->h || f->site == except)
+    static short first[AREAS], next[COUNT(fixtures)]; // One more than the number, and none is 0
+    static bool sorted;
+    if (!sorted) {
+        for (int i = COUNT(fixtures); i--;) {
+            next[i] = first[fixtures[i].area];
+            first[fixtures[i].area] = i + 1;
+        }
+        sorted = true;
+    }
+    for (int i = first[area]; i; i = next[i - 1]) {
+        const Fixture *f = fixtures + i - 1;
+        if (height > f->h || f->site == except)
             continue;
         if (f->d > 0 ? box(x, z, f->x, f->z, f->w, f->d, r) : dist(x - f->x, z - f->z) < r + f->w)
             return true;

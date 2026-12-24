@@ -178,20 +178,11 @@ static void stopColours(const Save *p) {
     }
 }
 
-void amberCart(const Game *g) {
-    const Save *p = &g->p;
-    if (p->partnership)
-        stopColours(p);
-    float x = -10, z = -19.4f, y = ground(x, z);
-    float d = dist(eye.x - x, eye.z - z);
-    if (d > 53.f || !inView(x, z, 3.38f))
-        return;
-    bool far = d > 23.5f;
+// Nothing on it moves. It changes when Penny's luck does.
+static void cart(const Save *p, float x, float y, float z, bool far) {
     if (p->partnership)
         workshop(p, x, y, z, far);
     bool signedUp = (p->amber & AMBER_RETURN) != 0;
-    if (!far)
-        contact(FIELD, x, z, 2.63f, 1.45f, 151);
     box3(x, y + .651f, z, 2.18f, .224f, 1.017f, PLUM);
     box3(x, y + .875f, z, 2.266f, .47f, 1.021f, HEART);
     box3(x, y + 1.33f, z, 2.31f, .11f, 1.061f, 0xfcb154);
@@ -255,4 +246,26 @@ void amberCart(const Game *g) {
                       .067f, .067f, 5, TAFFY);
         }
     }
+}
+
+void amberCart(const Game *g) {
+    const Save *p = &g->p;
+    if (p->partnership)
+        stopColours(p);
+    float x = -10, z = -19.4f, y = ground(x, z);
+    float d = dist(eye.x - x, eye.z - z);
+    if (d > 53.f || !inView(x, z, 3.38f))
+        return;
+    bool far = d > 23.5f;
+    if (!far)
+        contact(FIELD, x, z, 2.63f, 1.45f, 151);
+    static Still still[2]; // Near and far
+    unsigned look = p->partnership * 2 + ((p->amber & AMBER_RETURN) != 0);
+    look = look * 2 + ((p->amber & IN_YARD) != 0);
+    for (int i = 0; i < p->partnership; i++)
+        look = look * 4 + (delivered(p, i) & 3);
+    if (stillAgain(still + far, look))
+        return;
+    cart(p, x, y, z, far);
+    stillKeep(still + far);
 }

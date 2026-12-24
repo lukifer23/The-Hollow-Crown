@@ -77,38 +77,11 @@ static void barometer(const Game *g, float t) {
     for (int k = -1; k <= 1; k++) // Tail
         part(&q, (V){.03f * k, .28f, -.16f}, (V){.07f * k, .47f - .03f * abs(k), -.28f}, .05f, .02f, 5, k ? shade(HENFEATHER, .75f) : 0x5c3a3a);
 }
-static void station(const Game *g, float t, const Weather *w) {
-    const Site *s = sites + IZZY_BARR;
-    if (inView(s->x, s->z, 1.2f)) {
-        figure(g, forecaster, up(s->x, 0, s->z), PI + .5f, 6, 61);
-    }
-    if (inView(sites[WEATHER_HEN].x, sites[WEATHER_HEN].z, 1.2f))
-        barometer(g, t);
-    float x = -33.9f, z = -32.2f;
-    if (!inView(x, z, 2.6f))
-        return;
+static void instruments(float x, float z) { // The parts the wind can't get at
     V m = up(x, 0, z);
-    contact(FIELD, x, z, .6f, .6f, 130);
     taper(x, m.y - .15f, z, .34f, .26f, .34f, 8, 0x8f98a8);
     for (int k = 0; k < 6; k++) // Red and white, so the clouds don't bump into it
         taper(x, m.y + .15f + .62f * k, z, .085f - .006f * k, .079f - .006f * k, .62f, 7, k % 2 ? VANE : MAST);
-    float top = m.y + 3.86f, turn = .7f + .35f * sinf(t * .31f) + .25f * w->wind * sinf(t * 2.3f), blow = clamp(w->wind, .12f, 1);
-    float a = sinf(turn), b = cosf(turn);
-    // The sock hangs limp, or stands straight out, or somewhere in between.
-    V last = {x, top - .24f, z};
-    for (int k = 0; k < 5; k++) {
-        float droop = (1 - blow) * (.5f + .12f * k) + .05f * sinf(t * (3 + 5 * blow) + k), out = .34f * cosf(droop * 1.3f), fall = .34f * sinf(droop * 1.3f);
-        V next = {last.x - out, last.y - fall, last.z + .07f * sinf(t * 2.6f + k) * blow};
-        limb(last, next, .17f - .022f * k, .155f - .022f * k, 8, k % 2 ? MAST : 0xff8a3a);
-        last = next;
-    }
-    // A fish, because the cockerel was frightened of Barometer
-    limb((V){x, top - .15f, z}, (V){x, top + .26f, z}, .025f, .02f, 5, BRASS);
-    float y = top + .34f;
-    limb((V){x - .42f * a, y, z - .42f * b}, (V){x, y + .01f, z}, .05f, .13f, 7, BRASS);
-    limb((V){x, y + .01f, z}, (V){x + .36f * a, y, z + .36f * b}, .13f, .03f, 7, shade(BRASS, 1.12f));
-    for (int k = -1; k <= 1; k += 2)
-        tri((V){x - .38f * a, y, z - .38f * b}, (V){x - .62f * a, y + .15f * k, z - .62f * b}, (V){x - .54f * a, y, z - .54f * b}, shade(BRASS, .85f));
     // Rain gauge, with a small boat in it. A thermometer that only goes up.
     V jar = up(x - 1.1f, 0, z + .5f);
     limb((V){jar.x, jar.y - .1f, jar.z}, (V){jar.x, jar.y + .72f, jar.z}, .04f, .035f, 5, 0x7a4a34);
@@ -118,7 +91,6 @@ static void station(const Game *g, float t, const Weather *w) {
     tri((V){jar.x, jar.y + 1.15f, jar.z}, (V){jar.x + .09f, jar.y + 1.19f, jar.z + .02f}, (V){jar.x, jar.y + 1.36f, jar.z}, 0xfff4dc);
     // Room for two, and one of them's a hen
     V b0 = up(sites[WEATHER_SEAT].x, 0, sites[WEATHER_SEAT].z);
-    contact(FIELD, b0.x, b0.z, .95f, .4f, 110);
     for (int k = -1; k <= 1; k += 2) {
         box3(b0.x + .62f * k, b0.y - .15f, b0.z, .07f, .53f, .17f, 0x7a4a34);
         box3(b0.x, b0.y + .38f, b0.z + .115f * k, .8f, .06f, .105f, k > 0 ? 0xb98352 : 0xa9764a);
@@ -136,6 +108,42 @@ static void station(const Game *g, float t, const Weather *w) {
         tri((V){n.x, cy, cz}, (V){n.x + .11f * sinf(q), cy + .11f * cosf(q), cz}, (V){n.x + .11f * sinf(u), cy + .11f * cosf(u), cz}, SOUWESTER);
         tri((V){n.x + .14f * sinf(q + .2f), cy + .14f * cosf(q + .2f), cz}, (V){n.x + .14f * sinf(u - .2f), cy + .14f * cosf(u - .2f), cz}, (V){n.x + .21f * sinf(q + .39f), cy + .21f * cosf(q + .39f), cz}, 0xffb04a);
     }
+}
+static void station(const Game *g, float t, const Weather *w) {
+    const Site *s = sites + IZZY_BARR;
+    if (inView(s->x, s->z, 1.2f)) {
+        figure(g, forecaster, up(s->x, 0, s->z), PI + .5f, 6, 61);
+    }
+    if (inView(sites[WEATHER_HEN].x, sites[WEATHER_HEN].z, 1.2f))
+        barometer(g, t);
+    float x = -33.9f, z = -32.2f;
+    if (!inView(x, z, 2.6f))
+        return;
+    V m = up(x, 0, z);
+    contact(FIELD, x, z, .6f, .6f, 130);
+    contact(FIELD, sites[WEATHER_SEAT].x, sites[WEATHER_SEAT].z, .95f, .4f, 110);
+    static Still still;
+    if (!stillAgain(&still, 0)) {
+        instruments(x, z);
+        stillKeep(&still);
+    }
+    float top = m.y + 3.86f, turn = .7f + .35f * sinf(t * .31f) + .25f * w->wind * sinf(t * 2.3f), blow = clamp(w->wind, .12f, 1);
+    float a = sinf(turn), b = cosf(turn);
+    // The sock hangs limp, or stands straight out, or somewhere in between.
+    V last = {x, top - .24f, z};
+    for (int k = 0; k < 5; k++) {
+        float droop = (1 - blow) * (.5f + .12f * k) + .05f * sinf(t * (3 + 5 * blow) + k), out = .34f * cosf(droop * 1.3f), fall = .34f * sinf(droop * 1.3f);
+        V next = {last.x - out, last.y - fall, last.z + .07f * sinf(t * 2.6f + k) * blow};
+        limb(last, next, .17f - .022f * k, .155f - .022f * k, 8, k % 2 ? MAST : 0xff8a3a);
+        last = next;
+    }
+    // A fish, because the cockerel was frightened of Barometer
+    limb((V){x, top - .15f, z}, (V){x, top + .26f, z}, .025f, .02f, 5, BRASS);
+    float y = top + .34f;
+    limb((V){x - .42f * a, y, z - .42f * b}, (V){x, y + .01f, z}, .05f, .13f, 7, BRASS);
+    limb((V){x, y + .01f, z}, (V){x + .36f * a, y, z + .36f * b}, .13f, .03f, 7, shade(BRASS, 1.12f));
+    for (int k = -1; k <= 1; k += 2)
+        tri((V){x - .38f * a, y, z - .38f * b}, (V){x - .62f * a, y + .15f * k, z - .62f * b}, (V){x - .54f * a, y, z - .54f * b}, shade(BRASS, .85f));
 }
 
 // Three snowballs, and what was lying about.

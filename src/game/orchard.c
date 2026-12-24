@@ -174,3 +174,20 @@ const char *orchard(Game *g, int site) {
     saddle(g, true);
     return NULL;
 }
+
+// From the tower, over the bridge and out by the west road. Then through
+// Windmere, past Ama, and as far as he could get from his own shadow.
+int wayHome(int area, Stride at[STRIDES]) {
+    static const Point village[] = {{7.4f, 60}, {4.6f, 50}, {.7f, 40}, {0, 33.9f}, {.5f, 20}, {.3f, 15}, {-4, 12.2f}, {-46, 12}},
+                       orchard[] = {{47, 12}, {30, 12}, {20, 10.2f}, {6, 12.6f}, {-1.7f, 22.2f}};
+    const Point *way = area == FIELD ? village : orchard;
+    int bends = area == FIELD ? COUNT(village) : area == WINDMERE ? COUNT(orchard) : 0, count = 0;
+    float left = 0;
+    for (int i = 1; i < bends; i++) {
+        float x = way[i].x - way[i - 1].x, z = way[i].z - way[i - 1].z, far = dist(x, z);
+        for (; left < far && count < STRIDES; left += 2.35f) // Long ones. He was in a hurry
+            at[count++] = (Stride){way[i - 1].x + x * left / far, way[i - 1].z + z * left / far, atan2f(x, z)};
+        left -= far;
+    }
+    return count;
+}

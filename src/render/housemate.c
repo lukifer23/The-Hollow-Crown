@@ -27,9 +27,7 @@ static void hoop(V m, float r, float w, Color c, bool across) {
         linkBeam(p, q, w, w, 4, c);
     }
 }
-static void pieCart(const Game *g, float t) {
-    const float x = 9.7f, z = 13.3f, y = ground(x, z);
-    contact(FIELD, x, z, 1.9f, .7f, 130);
+static void pieStall(float x, float y, float z, bool tasting) {
     box3(x, y + .5f, z, 1.85f, .34f, .5f, 0xf0c56a);
     box3(x, y + .84f, z, 1.95f, .07f, .6f, PALETIMBER);
     for (int k = -1; k <= 1; k += 2) {
@@ -45,7 +43,6 @@ static void pieCart(const Game *g, float t) {
         quad((V){a, y + 2.2f, z - .85f}, (V){a + .5125f, y + 2.2f, z - .85f}, (V){a + .5125f, y + 2.62f, z + .62f}, (V){a, y + 2.62f, z + .62f}, i % 2 ? REDDISH : CREAMY);
         tri((V){a + .5125f, y + 2.2f, z - .85f}, (V){a, y + 2.2f, z - .85f}, (V){a + .256f, y + 1.98f, z - .87f}, i % 2 ? REDDISH : CREAMY);
     }
-    bool tasting = companyOpen(&g->p, PIE_PLATE);
     static const float at[PIES] = {8.4f, 9.7f, 11};
     for (int i = 0; i < PIES; i++) {
         float px = at[i], py = y + .91f, pz = z - .25f, h = i == 2 ? .42f : .14f;
@@ -61,29 +58,28 @@ static void pieCart(const Game *g, float t) {
                 float a = k * 2 * PI / 5;
                 tri((V){px + .05f * sinf(a - .7f), py + .275f, pz + .05f * cosf(a - .7f)}, (V){px + .05f * sinf(a + .7f), py + .275f, pz + .05f * cosf(a + .7f)}, (V){px + .15f * sinf(a), py + .28f, pz + .15f * cosf(a)}, 0xfff0b0);
             }
-        if (i == 1)
-            for (int k = 0; k < 3; k++) {
-                float q = fmodf(t * .5f + k / 3.f, 1);
-                taper(px + .07f * sinf(t * 2 + 2 * k), py + .3f + .7f * q, pz, .05f + .05f * q, .06f + .05f * q, .1f, 5, 0xf6f2ea);
-            }
         if (i == 2) // A bit of stripy wool, sticking out
             limb((V){px + .2f, py + .3f, pz - .2f}, (V){px + .3f, py + .12f, pz - .3f}, .05f, .035f, 5, REDDISH);
     }
 }
-static void mapDesk(const Game *g, float t) {
-    const float x = 21.2f, z = 1.6f, y = ground(x, z);
-    contact(FIELD, x, z, .8f, 1.1f, 130);
+static void pieCart(const Game *g, float t) {
+    const float x = 9.7f, z = 13.3f, y = ground(x, z);
+    contact(FIELD, x, z, 1.9f, .7f, 130);
+    bool tasting = companyOpen(&g->p, PIE_PLATE);
+    static Still still;
+    if (!stillAgain(&still, tasting)) {
+        pieStall(x, y, z, tasting);
+        stillKeep(&still);
+    }
+    for (int k = 0; tasting && k < 3; k++) { // The middle one's hot
+        float q = fmodf(t * .5f + k / 3.f, 1);
+        taper(x + .07f * sinf(t * 2 + 2 * k), y + 1.21f + .7f * q, z - .25f, .05f + .05f * q, .06f + .05f * q, .1f, 5, 0xf6f2ea);
+    }
+}
+static void deskAndSign(float x, float y, float z) {
     for (int k = 0; k < 4; k++)
         limb(onGrass(x + (k & 1 ? .38f : -.38f), 0, z + (k & 2 ? .72f : -.72f)), (V){x + (k & 1 ? .34f : -.34f), y + .8f, z + (k & 2 ? .68f : -.68f)}, .04f, .05f, 5, TIMBER);
     box3(x, y + .78f, z, .5f, .07f, .85f, PALETIMBER);
-    float flap = .05f * sinf(t * 2.3f);
-    quad((V){x - .42f, y + .86f, z + .6f}, (V){x - .42f, y + .86f, z - .6f}, (V){x + .34f, y + .86f, z - .6f}, (V){x + .34f, y + .86f + flap, z + .6f}, 0xf6e6be);
-    int corners = 0;
-    for (int i = 0; i < MAP_CORNERS; i++)
-        corners += favorsDone(&g->p, HOLLIS_TOO) || (g->company.corners >> i & 1);
-    static const Color patch[] = {0x8fc07a, 0x7ab8d4, 0xe0a45a};
-    for (int i = 0; i < corners; i++)
-        quad((V){x - .36f + .23f * i, y + .872f, z + .2f}, (V){x - .36f + .23f * i, y + .872f, z - .4f}, (V){x - .16f + .23f * i, y + .872f, z - .4f}, (V){x - .16f + .23f * i, y + .872f, z + .2f}, patch[i]);
     for (int i = 0; i < 5; i++) // Rolled up, in a barrel that has been spoken to
         limb((V){x + .1f + .09f * sinf(i * 1.3f), y + .3f, z + 1.45f + .09f * cosf(i * 1.3f)}, (V){x + .1f + .3f * sinf(i * 1.3f), y + 1.05f + .1f * (i % 3), z + 1.45f + .3f * cosf(i * 1.3f)}, .05f, .05f, 6, i % 2 ? 0xf6e6be : 0xe8d2a0);
     cone(x + .1f, 0, z + 1.45f, .3f, .36f, .35f, 9, TIMBER);
@@ -98,11 +94,25 @@ static void mapDesk(const Game *g, float t) {
         tri((V){x + .1f, h - .17f + a, v}, (V){x - .14f, h + a, v}, (V){x + .1f, h + .17f + a, v}, c);
     }
 }
-static void bigHorn(const Game *g, float t) {
-    const float x = -16.6f, z = 13.4f, y = ground(x, z);
-    contact(FIELD, x, z, 1.5f, .8f, 140);
+static void mapDesk(const Game *g, float t) {
+    const float x = 21.2f, z = 1.6f, y = ground(x, z);
+    contact(FIELD, x, z, .8f, 1.1f, 130);
+    static Still still;
+    if (!stillAgain(&still, 0)) {
+        deskAndSign(x, y, z);
+        stillKeep(&still);
+    }
+    float flap = .05f * sinf(t * 2.3f);
+    quad((V){x - .42f, y + .86f, z + .6f}, (V){x - .42f, y + .86f, z - .6f}, (V){x + .34f, y + .86f, z - .6f}, (V){x + .34f, y + .86f + flap, z + .6f}, 0xf6e6be);
+    int corners = 0;
+    for (int i = 0; i < MAP_CORNERS; i++)
+        corners += favorsDone(&g->p, HOLLIS_TOO) || (g->company.corners >> i & 1);
+    static const Color patch[] = {0x8fc07a, 0x7ab8d4, 0xe0a45a};
+    for (int i = 0; i < corners; i++)
+        quad((V){x - .36f + .23f * i, y + .872f, z + .2f}, (V){x - .36f + .23f * i, y + .872f, z - .4f}, (V){x - .16f + .23f * i, y + .872f, z - .4f}, (V){x - .16f + .23f * i, y + .872f, z + .2f}, patch[i]);
+}
+static void hornAndPedals(float x, float y, float z, float blow) {
     static const float path[][3] = {{1.5f, .5f, 0}, {.9f, .42f, .16f}, {.1f, .5f, .26f}, {-.6f, .78f, .16f}, {-.8f, 1.3f, -.02f}, {-.45f, 1.75f, -.12f}, {.1f, 1.86f, -.06f}, {.46f, 1.6f, .1f}, {.3f, 1.2f, .2f}, {-.2f, 1.12f, .1f}, {-.5f, 1.5f, -.1f}, {-.5f, 2.2f, -.22f}};
-    float blow = g->sound == HORN_LOW || g->sound == HORN_MIDDLE || g->sound == HORN_NOTE ? .05f : 0;
     for (int i = 0; i + 1 < (int)COUNT(path); i++) {
         float r = .05f + .016f * i, s = .05f + .016f * (i + 1);
         linkBeam((V){x + path[i][0], y + path[i][1], z + path[i][2]}, (V){x + path[i + 1][0], y + path[i + 1][1], z + path[i + 1][2]}, r, s, 8, i % 2 ? BRASSWORK : 0xefc266);
@@ -120,6 +130,16 @@ static void bigHorn(const Game *g, float t) {
         crate(at[i], 0, z - .95f, .26f, .08f, .34f, TIMBER);
         crate(at[i], .1f, z - .98f, .22f, .06f, .3f, bunting[i]);
         limb(from, (V){x + .3f * (i - 1), y + .5f + .2f * i, z + .1f}, .025f, .025f, 4, BRASSWORK);
+    }
+}
+static void bigHorn(const Game *g, float t) {
+    const float x = -16.6f, z = 13.4f, y = ground(x, z);
+    contact(FIELD, x, z, 1.5f, .8f, 140);
+    float blow = g->sound == HORN_LOW || g->sound == HORN_MIDDLE || g->sound == HORN_NOTE ? .05f : 0;
+    static Still still[2]; // Quiet, and not
+    if (!stillAgain(still + (blow > 0), 0)) {
+        hornAndPedals(x, y, z, blow);
+        stillKeep(still + (blow > 0));
     }
     if (favorsDone(&g->p, PERRIN_TOO) == FAVORS) { // He's in the band now
         float hop = .06f * fabsf(sinf(t * 2.1f));
@@ -169,9 +189,25 @@ static void favorPieces(const Game *g, float t) {
         }
     }
 }
-static void archway(const Game *g, float t) {
-    const float x = ARCH_X, z = ARCH_Z, y = ground(x, z);
-    bool blooms = g->p.company & FLOWERS_UP;
+static void archFlags(float x, float y, float z, float t, bool strings) {
+    for (int k = -1; k <= 1; k += 2) { // Flags to a pole on each side
+        V pole = onGrass(x + 4.6f * k, 2.5f, z - .6f), top = {x + 1.25f * k, y + 2, z};
+        if (strings)
+            limb(onGrass(x + 4.6f * k, 0, z - .6f), pole, .05f, .04f, 5, CREAMY);
+        for (int i = 0; i < 7; i++) {
+            float u = i / 7.f, v = (i + 1) / 7.f, sag = .5f;
+            V a = {pole.x + (top.x - pole.x) * u, pole.y + (top.y - pole.y) * u - sag * u * (1 - u) * 4 * .5f, pole.z + (top.z - pole.z) * u};
+            V b = {pole.x + (top.x - pole.x) * v, pole.y + (top.y - pole.y) * v - sag * v * (1 - v) * 4 * .5f, pole.z + (top.z - pole.z) * v};
+            if (strings) {
+                limb(a, b, .01f, .01f, 3, CREAMY);
+                continue;
+            }
+            tri(a, b, (V){.5f * (a.x + b.x), .5f * (a.y + b.y) - .32f, a.z + .05f * sinf(t * 4 + i)}, bunting[(i + (k > 0) * 2) % 5]);
+            tri(b, a, (V){.5f * (a.x + b.x), .5f * (a.y + b.y) - .32f, a.z + .05f * sinf(t * 4 + i)}, bunting[(i + (k > 0) * 2) % 5]);
+        }
+    }
+}
+static void archAndTable(float x, float y, float z, bool blooms, bool cake) {
     for (int k = -1; k <= 1; k += 2)
         limb(onGrass(x + 1.25f * k, 0, z), (V){x + 1.25f * k, y + 1.7f, z}, .08f, .07f, 6, PALETIMBER);
     for (int i = 0; i < 9; i++) {
@@ -191,7 +227,7 @@ static void archway(const Game *g, float t) {
     taper(tx, ty, tz, .3f, .12f, .7f, 6, TIMBER);
     taper(tx, ty + .7f, tz, .75f, .75f, .07f, 12, CREAMY);
     taper(tx, ty + .77f, tz, .42f, .46f, .04f, 11, 0xdfe6ea);
-    if (g->p.company & CAKE_MADE && !livesWithYou(&g->p)) {
+    if (cake) {
         for (int i = 0; i < 5; i++)
             taper(tx, ty + .81f + .17f * i, tz, .4f - .07f * i, .4f - .07f * i, .15f, 11, i % 2 ? 0xf4b6bd : 0xfff6e6);
         for (int i = 0; i < 10; i++)
@@ -199,18 +235,17 @@ static void archway(const Game *g, float t) {
         taper(tx - .05f, ty + 1.66f, tz, .03f, .025f, .1f, 5, REDDISH);
         taper(tx + .05f, ty + 1.66f, tz, .03f, .025f, .1f, 5, 0x6fb0c0);
     }
-    for (int k = -1; k <= 1; k += 2) { // Flags to a pole on each side
-        V pole = onGrass(x + 4.6f * k, 2.5f, z - .6f), top = {x + 1.25f * k, y + 2, z};
-        limb(onGrass(x + 4.6f * k, 0, z - .6f), pole, .05f, .04f, 5, CREAMY);
-        for (int i = 0; i < 7; i++) {
-            float u = i / 7.f, v = (i + 1) / 7.f, sag = .5f;
-            V a = {pole.x + (top.x - pole.x) * u, pole.y + (top.y - pole.y) * u - sag * u * (1 - u) * 4 * .5f, pole.z + (top.z - pole.z) * u};
-            V b = {pole.x + (top.x - pole.x) * v, pole.y + (top.y - pole.y) * v - sag * v * (1 - v) * 4 * .5f, pole.z + (top.z - pole.z) * v};
-            limb(a, b, .01f, .01f, 3, CREAMY);
-            tri(a, b, (V){.5f * (a.x + b.x), .5f * (a.y + b.y) - .32f, a.z + .05f * sinf(t * 4 + i)}, bunting[(i + (k > 0) * 2) % 5]);
-            tri(b, a, (V){.5f * (a.x + b.x), .5f * (a.y + b.y) - .32f, a.z + .05f * sinf(t * 4 + i)}, bunting[(i + (k > 0) * 2) % 5]);
-        }
+    archFlags(x, y, z, 0, true);
+}
+static void archway(const Game *g, float t) {
+    const float x = ARCH_X, z = ARCH_Z, y = ground(x, z);
+    bool blooms = g->p.company & FLOWERS_UP, cake = g->p.company & CAKE_MADE && !livesWithYou(&g->p);
+    static Still still;
+    if (!stillAgain(&still, blooms * 2 + cake)) {
+        archAndTable(x, y, z, blooms, cake);
+        stillKeep(&still);
     }
+    archFlags(x, y, z, t, false);
 }
 // A chair with the biggest wheels Talla could find.
 static void frontRow(const Game *g, float x, float z, float yaw) {

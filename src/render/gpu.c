@@ -73,6 +73,14 @@ static void texture(GLuint *id, int w, int h, int fmt, const void *data) {
 }
 enum { DEPTH24 = 0x81A6 };
 static int depthBits;
+// This GPU works in small tiles. Unless it's told otherwise, it writes every
+// tile's depth out to memory at the end, and reads the old screen back in at
+// the start. Nobody looks at either.
+static void (*forget)(GLenum target, GLsizei count, const GLenum *what);
+static void forgetDepth(void) {
+    if (forget)
+        forget(GL_FRAMEBUFFER, 1, (GLenum[]){GL_DEPTH_ATTACHMENT});
+}
 static void resize(int w) {
     int h = w * 3 / 4;
     texture(&view, w, h, GL_RGBA, NULL);
@@ -95,6 +103,8 @@ static void resize(int w) {
         }
         coarse = true;
     }
+    if (offers && strstr(offers, "GL_EXT_discard_framebuffer"))
+        forget = SDL_GL_GetProcAddress("glDiscardFramebufferEXT");
     if (depthBits != (fine ? 24 : 16))
         fprintf(stderr, "Depth %d bits\n", depthBits = fine ? 24 : 16);
     width = w;
@@ -867,7 +877,7 @@ bool frame(Game *g) {
     stats.tris = stats.calls = stats.cells = stats.actors = 0;
     stats.plateMs = stats.plateBytes = 0;
     stats.wildDrawn = stats.wildFramed = stats.wildTris = 0;
-    stats.insects = stats.wingsInFrame = stats.nectarTris = 0;
+    stats.insects = stats.wingsInFrame = stats.nectarTris = stats.stillBytes = 0;
     stats.horizonBytes = stats.ridgeCuts = stats.wallCuts = stats.middleCells = stats.closeTris = stats.horizonTris = stats.townTris = stats.movingTris = 0;
     bool fitting = fittingRoom(g) || g->page == PLAYBILL;
     lensShift = fitting ? -188.f / 320 : 0;
@@ -944,6 +954,7 @@ bool frame(Game *g) {
     if (w != width)
         resize(w);
     nv = printCount = 0;
+    clearStills();
     Uint64 start = SDL_GetPerformanceCounter();
     scene(g);
     weather = ((outside(a) || (openAir(a) && a != TRAINING)) && g->page > CREATE && !fitting && g->page != MOVES)
@@ -980,6 +991,7 @@ bool frame(Game *g) {
     VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), &verts[0].r);
     batch(0, opaque);
     stats.movingTris = stats.tris - before;
+    drawStills();
     nearLight = false;
     Uint64 skyDone = SDL_GetPerformanceCounter();
     if (!fitting && g->page != MOVES && g->page != KEEPSAKES) {
@@ -1038,8 +1050,10 @@ bool frame(Game *g) {
     }
     stats.movingTris += stats.tris - before;
     Uint64 actorsDone = SDL_GetPerformanceCounter();
+    forgetDepth();
     BindFramebuffer(GL_FRAMEBUFFER, 0);
     Viewport(0, 0, 640, 480);
+    Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
     Disable(GL_DEPTH_TEST);
     sprite(0, 0, 640, 480, 0, 1, 1, -1, 0xffffff, 255);
     flush(view, 0);

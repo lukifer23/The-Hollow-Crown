@@ -9,6 +9,7 @@ typedef struct {
     uint16_t a, b, c;
     uint8_t paint, light;
 } Facet;
+enum { BACK_HIDDEN = 16 }; // Added to light by tools/backs.c
 typedef struct {
     const JointPoint *points;
     const Facet *faces;

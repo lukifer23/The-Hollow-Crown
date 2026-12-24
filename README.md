@@ -43,11 +43,11 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 | Version | What changed |
 |---|---|
+| **1.03 · A Lighter Valley** | The middle of Brindlewick is the busiest place in the game, and the handheld used to stumble there. Not now: it went from 44 frames a second to 50 on a real Tekko, and nothing's missing. The glass tracks in the village go somewhere at last, too. Follow them, and see who was in such a hurry. [What changed](docs/VALIDATION.md#103--a-lighter-valley) |
 | **1.02 · Tied Together** | Every line in the game has been read against the story, and well over a hundred now fit it better. People who hadn't heard how the story ended have heard, the diary stops asking questions you've answered, and it finally says who ran over the bridge. One job on the notice board could stop the game. That's mended. [What changed](docs/VALIDATION.md#102--tied-together) |
 | **1.01 · Light on Its Feet** | Windmere, Blackroot, Bellbough and three more places give the handheld a lot less to do. In a busy view of Windmere it draws a third less, and you can't see what's gone: it was apples two pixels wide. Mirror Lake has its bottom corners back, too. [What changed](docs/VALIDATION.md#101--light-on-its-feet) |
 | **1.0 · The Hollow Crown** | The candidate passed, so this is it: the same game as 0.9999, down to the last byte. [What that means](docs/VALIDATION.md#10--the-hollow-crown) |
 | **0.9999 · Nothing Flickers** | No new places this time. Lots of small patches all over the game used to flicker as you walked past: water, a tent, an awning, the washing. They've been found and mended. The game's also been played by hundreds of pretend small children who press everything, and it's still in one piece. There's a [one-page guide](docs/START_HERE.md) for whoever's holding the handheld. [What was checked](docs/VALIDATION.md#09999--nothing-flickers) |
-| **0.999 · Ready or Not** | The Age of Dawn begins. There's a bit of the night with no stars in it, and Rime the dragon wants to know why. Three old friends help you make her a lamp. Then she flies you up to a place where you hardly weigh anything, somebody lives in a tea cozy, and one small star has been counting to ten for three hundred years. Look up when you get home. [How to get there](docs/TRAVELERS_GUIDE.md#ready-or-not) |
 
 [Every version](docs/CHANGELOG.md) · [What comes next](docs/ROADMAP.md) · [Everything found and fixed](docs/AUDIT.md)
 
@@ -115,7 +115,7 @@ A few steps up the road, a man in a blue hat is standing underneath a bell. Ask 
 |---|---|
 | ![Talla offers three weapons](docs/shots/smithsCuff.png) | ![The sword, bow and staff in a new traveler's pack](docs/shots/firstWeapons.png) |
 
-**Follow the blue glass across the bridge.** Something heavy has been through the woods. Keep an eye on the hound’s ears. Past the trees, the stair beneath the watchtower leads to a well with three doors. Take either side first. If you go home halfway through [the old clock puzzle](docs/TRAVELERS_GUIDE.md#the-old-clock-remembers), your lights stay lit.
+**Follow the blue glass across the bridge.** Something heavy has been through the woods. The prints go the other way as well, through the village and out past Windmere. Keep an eye on the hound’s ears. Past the trees, the stair beneath the watchtower leads to a well with three doors. Take either side first. If you go home halfway through [the old clock puzzle](docs/TRAVELERS_GUIDE.md#the-old-clock-remembers), your lights stay lit.
 
 | West of the well | The keeper starts a shock wave | What’s inside? |
 |---|---|---|
@@ -152,16 +152,15 @@ Recorded journeys played on real Tekko One handhelds, with a 480×360 world and 
 
 | Where | Average FPS | Measured with |
 |---|---:|---|
-| Windmere | 54.8 | [1.01](docs/VALIDATION.md#physical-101) |
-| The Drowned March | 55.1 | [1.01](docs/VALIDATION.md#physical-101) |
-| Blackroot | 54.3 | [1.01](docs/VALIDATION.md#physical-101) |
-| Bellbough | 51.2 | [1.01](docs/VALIDATION.md#physical-101) |
-| Hearthvale | 44.7 | [1.01](docs/VALIDATION.md#physical-101) |
+| Windmere | 55.1 | [1.03](docs/VALIDATION.md#physical-103) |
+| The Drowned March | 55.1 | [1.03](docs/VALIDATION.md#physical-103) |
+| Blackroot | 55.0 | [1.03](docs/VALIDATION.md#physical-103) |
+| Bellbough | 53.8 | [1.03](docs/VALIDATION.md#physical-103) |
+| Brindlewick, turning right round beside the bell | 50.6 | [1.03](docs/VALIDATION.md#physical-103) |
 | Emberfall, Hushwater, the Glass Coast and Briar Edge | 55.1 | [0.92](docs/VALIDATION.md#physical-092) |
 | King's Rest and the long hall | 55.0 and 55.1 | [0.91](docs/VALIDATION.md#physical-091) |
-| Beside the bell in the middle of Brindlewick, the slowest place in the game | 36.4 | [0.991](docs/VALIDATION.md#physical-0991) |
 
-Brindlewick and Hearthvale are the next to be made faster. [Every measurement](docs/SPEED.md)
+The middle of Brindlewick is still the slowest place: about one frame in ten there is late. [Every measurement](docs/SPEED.md)
 
 ```sh
 ./build.sh test               # Gameplay, sanitizers, saves, graphics, sound and controller checks

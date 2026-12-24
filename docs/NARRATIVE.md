@@ -40,7 +40,7 @@ These are decisions for authors. Reveal them to the player through evidence, one
 
 **The waybells.** Twenty-nine small bells on posts, cast out of one pot on one afternoon, so when one rings the rest hum. Nobody remembers who hung them, and nobody in the game should explain it. Each has a name and a temperament. They are not Orrin's bell, the Palace bell or any other bell in the story, and no plot may depend on them.
 
-**Who crossed the bridge.** The warm hoofprints under the blue glass are Rowan's. He saw his shadow for the first time and ran all the way home to Ama, with a loose brass chain round one foot. The chain was the keeper's, from under the tower. A traveler who has fed Rowan works it out by looking at the prints again.
+**Who crossed the bridge.** The warm hoofprints under the blue glass are Rowan's. He saw his shadow for the first time and ran all the way home to Ama, with a loose brass chain round one foot. The chain was the keeper's, from under the tower. A traveler who has fed Rowan works it out by looking at the prints again. The prints can be followed the whole way, from the watchtower through the village to where he's standing.
 
 **A household bell.** Rime once carried a small clapper to Orrin's grandfather. When an empty church answered the song from beneath the hill, the family feared that Brindlewick might be next. Years ago Orrin buried that clapper. He kept climbing the steps to tell the bell the news. His bell, the bell on Rime's ear, the sky post bells, the pair behind the falls and the vast palace bell are separate instruments. The village rope really was tied in a bow.
 

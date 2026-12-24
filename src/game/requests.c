@@ -89,8 +89,8 @@ static const Chapter mail[] = {
      {0, AMA, "Meet Ama in Windmere"},
      "At sunrise the post stopped coming. Somebody saw the post runner hiding among the apple "
      "trees west of Brindlewick.",
-     "Take the west road from the village. Turn north at the first orchard. Ama wears a broad "
-     "straw hat."},
+     "Take the west road from the village. The glass hoofprints go the same way. Turn north at "
+     "the first orchard. Ama wears a broad straw hat."},
     {FRUIT_READY,
      {0, -10, "Find three kinds of apple"},
      "Rowan saw his own shadow on the road. It chased him all the way home. Ama thinks he might "

@@ -102,7 +102,7 @@ int spotList(const Game *g, short *ids) {
             int kind = area == FIELD && turn < SPOT_THING ? SPOT_PERSON - turn : turn;
             // The bell is as good as a neighbor.
             int is = area == FIELD && i >= WAYBELL && i <= WAYBELL_LAST ? SPOT_PERSON : kindOf(i);
-            if (liveSite(g, i).area != area || !*sites[i].name || is != kind || !siteStands(g, i) ||
+            if (!couldBeIn(i, area) || liveSite(g, i).area != area || !*sites[i].name || is != kind || !siteStands(g, i) ||
                 (area == FIELD && (wayTo(i) < 0 || kind != SPOT_WAY) && !(i >= JUNIPER && kind == SPOT_PERSON) && (i < WAYBELL || i > WAYBELL_LAST)) || (outside(area) && kind == SPOT_THING && i < WAYBELL))
                 continue;
             bool listed = false;

@@ -188,7 +188,12 @@ void showOff(const Game *g) {
     for (int i = 0; i < 2 && i < showCups(p); i++)
         silverCup((V){-7.05f, 2.23f, i ? -2.25f : -.45f}, 1, true);
 }
-static void tent(float t) {
+enum { STRIPES = 12 };
+static V bunting(int i) { // Where the string's tied, along the front
+    float u = i / 12.f, sag = .42f * 4 * fmodf(u * 2, 1) * (1 - fmodf(u * 2, 1)), w = showPlan.wide;
+    return (V){showPlan.x - w + 2 * w * u, ground(showPlan.x, showPlan.z) + 2.55f - .4f - .55f * sag, showPlan.z - showPlan.deep - .02f};
+}
+static void canvas(void) { // Everything about the tent that keeps still
     const float x = showPlan.x, z = showPlan.z, w = showPlan.wide, d = showPlan.deep, base = ground(x, z);
     float eaves = base + 2.55f, ridge = base + 3.75f;
     for (int k = 0; k < 4; k++) {
@@ -196,15 +201,11 @@ static void tent(float t) {
         taper(px, y - .1f, pz, .075f, .06f, eaves + .1f - y, 7, MAST);
         limb((V){px, eaves, pz}, (V){px + (k & 1 ? .95f : -.95f), ground(px, pz) - .05f, pz + (k & 2 ? .5f : -.5f)}, .014f, .014f, 3, 0xe9dcc0);
     }
-    for (int s = -1; s <= 1; s += 2) { // Two poles, a ridge between them, and somebody's flag on each
+    for (int s = -1; s <= 1; s += 2) { // Two poles and a ridge between them
         V top = {x + 1.7f * s, ridge, z};
         limb(top, above(top, .75f), .035f, .025f, 5, MAST);
-        float f = .1f * sinf(t * 4 + s);
-        V a = above(top, .73f), b = above(top, .43f), c = {top.x + .62f, top.y + .58f + .3f * f, z + f};
-        tri(a, b, c, s > 0 ? 0xffd25a : 0x8fce78);
         limb((V){top.x, base - .1f, z + 1.55f}, (V){top.x, eaves + .2f, z + 1.55f}, .06f, .05f, 6, MAST);
     }
-    enum { STRIPES = 12 };
     for (int i = 0; i < STRIPES; i++) { // Each side slopes up and in, one stripe at a time
         float u = -1 + 2.f * i / STRIPES, v = u + 2.f / STRIPES;
         Color c = i % 2 ? STRIPE : CANVAS;
@@ -214,8 +215,6 @@ static void tent(float t) {
             Color in = shade(c, .62f); // The underside, a finger lower
             a.y -= .04f, b.y -= .04f, m.y -= .04f, n.y -= .04f;
             quad3(b, a, m, n, in, in, shade(c, .74f), shade(c, .74f));
-            float sway = .03f * sinf(t * 2.2f + i + s);
-            tri3((V){a.x, eaves, a.z}, (V){b.x, eaves, b.z}, (V){(a.x + b.x) / 2, eaves - .34f, a.z + sway}, c, c, shade(c, .85f));
         }
     }
     for (int s = -1; s <= 1; s += 2) // And two ends
@@ -224,18 +223,52 @@ static void tent(float t) {
             V a = {x + (w + .3f) * s, eaves, z + (d + .28f) * u}, b = {a.x, eaves, z + (d + .28f) * v}, m = {x + 1.72f * s, ridge, z};
             Color c = i % 2 ? STRIPE : CANVAS;
             tri3(a, b, m, shade(c, .9f), shade(c, .9f), shade(c, 1.02f));
-            V q = {(a.x + b.x) / 2 + .03f * sinf(t * 2 + i), eaves - .34f, (a.z + b.z) / 2};
-            tri3(a, b, q, c, c, shade(c, .85f));
             a.y -= .04f, b.y -= .04f, m.y -= .04f;
             tri3(b, a, m, shade(c, .62f), shade(c, .62f), shade(c, .74f));
         }
-    // Bunting, across the front, tied to whatever would hold still
+    V last = {x - w, eaves - .4f, z - d}; // A string across the front, tied to whatever would hold still
+    for (int i = 1; i <= 12; i++) {
+        V now = bunting(i);
+        limb(last, now, .01f, .01f, 3, 0xe9dcc0);
+        last = now;
+    }
+}
+static void tent(float t) {
+    static Still still;
+    if (!stillAgain(&still, 0)) {
+        canvas();
+        stillKeep(&still);
+    }
+    const float x = showPlan.x, z = showPlan.z, w = showPlan.wide, d = showPlan.deep, base = ground(x, z);
+    float eaves = base + 2.55f, ridge = base + 3.75f;
+    for (int s = -1; s <= 1; s += 2) { // Somebody's flag on each pole
+        V top = {x + 1.7f * s, ridge, z};
+        float f = .1f * sinf(t * 4 + s);
+        V a = above(top, .73f), b = above(top, .43f), c = {top.x + .62f, top.y + .58f + .3f * f, z + f};
+        tri(a, b, c, s > 0 ? 0xffd25a : 0x8fce78);
+    }
+    for (int i = 0; i < STRIPES; i++) {
+        float u = -1 + 2.f * i / STRIPES, v = u + 2.f / STRIPES;
+        Color c = i % 2 ? STRIPE : CANVAS;
+        for (int s = -1; s <= 1; s += 2) {
+            V a = {x + (w + .3f) * u, eaves, z + (d + .28f) * s}, b = {x + (w + .3f) * v, eaves, a.z};
+            a.y -= .04f, b.y -= .04f;
+            float sway = .03f * sinf(t * 2.2f + i + s);
+            tri3((V){a.x, eaves, a.z}, (V){b.x, eaves, b.z}, (V){(a.x + b.x) / 2, eaves - .34f, a.z + sway}, c, c, shade(c, .85f));
+        }
+    }
+    for (int s = -1; s <= 1; s += 2)
+        for (int i = 0; i < 8; i++) {
+            float u = -1 + .25f * i, v = u + .25f;
+            V a = {x + (w + .3f) * s, eaves, z + (d + .28f) * u}, b = {a.x, eaves, z + (d + .28f) * v};
+            Color c = i % 2 ? STRIPE : CANVAS;
+            V q = {(a.x + b.x) / 2 + .03f * sinf(t * 2 + i), eaves - .34f, (a.z + b.z) / 2};
+            tri3(a, b, q, c, c, shade(c, .85f));
+        }
     static const Color flags[] = {0xffd25a, 0x5fb4e0, 0xe0705a, 0x8fce78, 0xd99cf0};
     V last = {x - w, eaves - .4f, z - d};
     for (int i = 1; i <= 12; i++) {
-        float u = i / 12.f, sag = .42f * 4 * fmodf(u * 2, 1) * (1 - fmodf(u * 2, 1));
-        V now = {x - w + 2 * w * u, eaves - .4f - .55f * sag, z - d - .02f};
-        limb(last, now, .01f, .01f, 3, 0xe9dcc0);
+        V now = bunting(i);
         V m = {(last.x + now.x) / 2, (last.y + now.y) / 2 - .24f, now.z - .03f + .05f * sinf(t * 3 + i)}, a = {last.x + .1f, last.y, now.z - .01f}, b = {now.x - .1f, now.y, now.z - .01f};
         tri(a, b, m, flags[i % 5]);
         last = now;
@@ -244,18 +277,32 @@ static void tent(float t) {
 static void tableTop(const Game *g, int i, float t) {
     const Save *p = &g->p;
     float x = showPlan.x - 2 + 2 * i, z = showPlan.z + .95f, y = ground(x, z), low = fminf(fminf(ground(x - .8f, z - .4f), ground(x + .8f, z - .4f)), ground(x - .8f, z + .4f)), top = y + .84f;
-    for (int k = 0; k < 4; k++)
+    static Still still[SHOW_TABLES];
+    bool again = stillAgain(still + i, 0);
+    for (int k = 0; k < 4 && !again; k++)
         taper(x + (k & 1 ? .68f : -.68f), low - .1f, z + (k & 2 ? .32f : -.32f), .04f, .045f, top - low + .1f, 5, MAST);
-    box3(x, top, z, .84f, .05f, .46f, MAST);
-    box3(x, top + .05f, z, .87f, .025f, .49f, CLOTHWHITE);
+    if (!again) {
+        box3(x, top, z, .84f, .05f, .46f, MAST);
+        box3(x, top + .05f, z, .87f, .025f, .49f, CLOTHWHITE);
+    }
     Color c = clothInk[i];
-    for (int k = 0; k < 7; k++) { // A cloth with a wavy edge
+    for (int k = 0; k < 7 && !again; k++) { // A cloth with a wavy edge
         float a = x - .87f + 1.74f * k / 7, b = a + 1.74f / 7, f = z - .5f;
         quad((V){b, top + .06f, f}, (V){a, top + .06f, f}, (V){a, top - .2f, f - .02f}, (V){b, top - .2f, f - .02f}, k % 2 ? c : CLOTHWHITE);
         tri((V){b, top - .2f, f - .02f}, (V){a, top - .2f, f - .02f}, (V){(a + b) / 2, top - .3f, f - .02f}, k % 2 ? c : CLOTHWHITE);
     }
+    if (!again)
+        stillKeep(still + i);
     V theirs = {x + .48f, top + .076f, z + .08f}, yours = {x - .34f, top + .076f, z};
-    rival(i, (p->sunrises + i) % RIVALS, theirs, t);
+    int k = (p->sunrises + i) % RIVALS;
+    static const unsigned char fidgets[SHOW_TABLES] = {[GREW_IT] = 1 << 3, [CAUGHT_IT] = 1 << 1 | 1 << 2, [COOKED_IT] = 1 << 0 | 1 << 2};
+    static Still theirsStill[SHOW_TABLES];
+    if (fidgets[i] >> k & 1)
+        rival(i, k, theirs, t);
+    else if (!stillAgain(theirsStill + i, k)) {
+        rival(i, k, theirs, 0);
+        stillKeep(theirsStill + i);
+    }
     int won = ribbonToday(p, i);
     if (onTable(p, i))
         entry(p, i, yours, t);
@@ -276,13 +323,17 @@ void showScene(const Game *g) {
         tableTop(g, i, t);
     { // The cup, on a barrel, once somebody's been best at everything
         float bx = x - 2.5f, bz = z - 1.5f, by = ground(bx, bz);
-        taper(bx, by - .1f, bz, .24f, .28f, .4f, 10, 0xb98a5e);
-        taper(bx, by + .3f, bz, .28f, .24f, .34f, 10, 0xa9774a);
-        taper(bx, by + .28f, bz, .29f, .29f, .05f, 10, 0x5c6270);
-        if (showCups(&g->p))
-            silverCup((V){bx, by + .64f, bz}, 1.15f, false);
-        else
-            box3(bx, by + .64f, bz, .12f, .012f, .08f, 0xf4ead2); // A note: BACK SOON
+        static Still still;
+        if (!stillAgain(&still, showCups(&g->p) > 0)) {
+            taper(bx, by - .1f, bz, .24f, .28f, .4f, 10, 0xb98a5e);
+            taper(bx, by + .3f, bz, .28f, .24f, .34f, 10, 0xa9774a);
+            taper(bx, by + .28f, bz, .29f, .29f, .05f, 10, 0x5c6270);
+            if (showCups(&g->p))
+                silverCup((V){bx, by + .64f, bz}, 1.15f, false);
+            else
+                box3(bx, by + .64f, bz, .12f, .012f, .08f, 0xf4ead2); // A note: BACK SOON
+            stillKeep(&still);
+        }
     }
     const Site *s = sites + SHOW_JUDGE;
     V at = {s->x, ground(s->x, s->z), s->z};

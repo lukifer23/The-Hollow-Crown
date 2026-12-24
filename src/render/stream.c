@@ -63,6 +63,9 @@ static uint16_t elements[SIDE * SIDE * MAX_INDICES];
 // highest index of a draw. Number the coarse ground first, row by row, so the
 // country behind the lens is not part of that range. Fine seams come after.
 static uint16_t seat[SHEETS][SHEET_VERTICES];
+// The few pages beside the fine ground use corners from both. They're gathered
+// into a short list of their own, from a copy of each sheet.
+static Vertex *corners[SHEETS];
 static int farBytes, nearBytes;
 static unsigned serial;
 static bool aloft;
@@ -145,6 +148,10 @@ static bool prepareSheet(int sheet, Row *rows) {
     for (int row = 0; row < map->side; row++)
         for (int col = 0; col < map->side; col++)
             renumber(sheet, &hills[pageIndex(map->left, row + map->bottom) + col].ground);
+    free(corners[sheet]);
+    if (!(corners[sheet] = malloc(kept * sizeof *out)))
+        return false;
+    memcpy(corners[sheet], verts, kept * sizeof *out);
     return upload(&view->ground, kept);
 }
 
@@ -300,6 +307,8 @@ void freeCountry(void) {
     for (int k = 0; k < SHEETS; k++) {
         DeleteBuffers(1, &vista[k].ground);
         DeleteTextures(1, &vista[k].paint);
+        free(corners[k]);
+        corners[k] = NULL;
     }
     DeleteTextures(1, &ink.texture);
     memset(&ink, 0, sizeof ink);
@@ -591,7 +600,24 @@ static void drawHorizon(int sheet, bool seams) {
     }
     if (!n)
         return;
-    linkBuffer(view->ground);
+    if (seams) {
+        static Vertex few[SHEET_VERTICES];
+        static uint16_t place[SHEET_VERTICES], owner[SHEET_VERTICES];
+        int kept = 0;
+        for (int k = 0; k < n; k++) {
+            int v = elements[k];
+            if (place[v] >= kept || owner[place[v]] != v) {
+                owner[kept] = v;
+                few[kept] = corners[sheet][v];
+                place[v] = kept++;
+            }
+            elements[k] = place[v];
+        }
+        BindBuffer(GL_ARRAY_BUFFER, 0);
+        VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), few);
+        VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), &few->r);
+    } else
+        linkBuffer(view->ground);
     DrawElements(GL_TRIANGLES, n, GL_UNSIGNED_SHORT, elements);
     ++stats.calls;
     stats.tris += n / 3;

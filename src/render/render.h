@@ -15,6 +15,7 @@ typedef struct {
     float plateMs;
     int wildDrawn, wildFramed, wildTris;
     int insects, wingsInFrame, nectarTris;
+    int stillBytes; // Put on the shelf this frame. See stills.c
     bool census;
     float streamMs, lastStreamMs, prepareMs, uploadMs;
     int uploadBytes, residentKiB, texturesKiB, residentMaps, cacheHits, prepared, evicted;
@@ -272,6 +273,19 @@ void limb(V a, V b, float r, float t, int n, Color c);
 void linkBeam(V a, V b, float r, float t, int n, Color c);
 void dialLights(const Game *g);
 Color shade(Color c, float k);
+// Something that's drawn the same way every frame. The first time, draw it
+// between stillAgain, which says no, and stillKeep. After that the graphics
+// chip has it, until the look changes. Anything that alters the shape belongs
+// in the look.
+typedef struct {
+    int start, count, room, from;
+    unsigned look, shelf;
+} Still;
+bool stillAgain(Still *s, unsigned look);
+void stillKeep(Still *s);
+void clearStills(void);
+void drawStills(void);
+void freeStills(void);
 
 void recordFrame(void);
 bool visiting(const Game *g);
@@ -282,6 +296,7 @@ void goalMarker(float x, float y, float z, Color c);
 bool faunaFramed(float x, float y, float z);
 void showWings(const Game *g);
 void listeningWood(const Game *g);
+void glassTrail(const Game *g);
 void hoofMark(int area, Point at, float angle, float width, Color ink, int toes);
 void keepsakePortrait(const Game *g);
 void keepsakePanel(const Game *g);

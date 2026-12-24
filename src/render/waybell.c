@@ -5,6 +5,17 @@
 // A crooked post, a bell about as big as a cabbage, and a rope with a knot in
 // it that has been held by a great many hands. The same one everywhere, so
 // that it always looks like an old friend.
+static void crook(float x, float y, float z) {
+    taper(x, y + .008f, z, .92f, .88f, .03f, 14, 0x6d6880);
+    taper(x, y + .042f, z, .74f, .74f, .012f, 14, 0xb98f4a);
+    taper(x, y + .058f, z, .62f, .62f, .012f, 14, 0x565273);
+    V foot = {x - .98f, y - .1f, z - .5f}, knee = {x - 1.04f, y + 1.25f, z - .52f}, top = {x - .84f, y + 2.22f, z - .5f}, arm = {x - .1f, y + 2.3f, z - .46f};
+    limb(foot, knee, .1f, .085f, 6, 0x6b4632);
+    limb(knee, top, .085f, .075f, 6, 0x7d5439);
+    limb(top, arm, .07f, .05f, 6, 0x8a6142);
+    limb((V){x - 1, y + 1.62f, z - .52f}, (V){x - .5f, y + 2.24f, z - .49f}, .045f, .04f, 5, 0x6b4632);
+    taper(x - .98f, y - .05f, z - .5f, .24f, .18f, .2f, 7, 0x807a90);
+}
 void waybell(const Game *g) {
     int area = g->p.area, stop = farStopOf(area);
     const Site *s = sites + bellSite(stop);
@@ -18,9 +29,11 @@ void waybell(const Game *g) {
     float swing = (near ? .2f : .05f) * sinf(t * (near ? 4.4f : 1.3f));
     if (g->far.peal > 0 && g->far.bell == stop) // Somebody has just this minute arrived
         swing += .55f * g->far.peal / 30.f * sinf(g->far.peal * .42f);
-    taper(x, y + .008f, z, .92f, .88f, .03f, 14, 0x6d6880);
-    taper(x, y + .042f, z, .74f, .74f, .012f, 14, 0xb98f4a);
-    taper(x, y + .058f, z, .62f, .62f, .012f, 14, 0x565273);
+    static Still still[FAR_STOPS];
+    if (!stillAgain(still + stop, 0)) {
+        crook(x, y, z);
+        stillKeep(still + stop);
+    }
     int first = nv;
     for (int k = 0; k < 8; k++) { // A little sun with one ray for each way you might go
         float a = k * PI / 4, w = .13f;
@@ -29,12 +42,7 @@ void waybell(const Game *g) {
     }
     if (rung)
         aglow(first);
-    V foot = {x - .98f, y - .1f, z - .5f}, knee = {x - 1.04f, y + 1.25f, z - .52f}, top = {x - .84f, y + 2.22f, z - .5f}, arm = {x - .1f, y + 2.3f, z - .46f};
-    limb(foot, knee, .1f, .085f, 6, 0x6b4632);
-    limb(knee, top, .085f, .075f, 6, 0x7d5439);
-    limb(top, arm, .07f, .05f, 6, 0x8a6142);
-    limb((V){x - 1, y + 1.62f, z - .52f}, (V){x - .5f, y + 2.24f, z - .49f}, .045f, .04f, 5, 0x6b4632);
-    taper(x - .98f, y - .05f, z - .5f, .24f, .18f, .2f, 7, 0x807a90);
+    V arm = {x - .1f, y + 2.3f, z - .46f};
     if (dist(eye.x - x, eye.z - z) > 12 && !near) { // Far off, a gold dot on a hook
         taper(arm.x, y + 1.82f, arm.z, .23f, .08f, .36f, 6, 0xe8b64c);
         return;

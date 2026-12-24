@@ -58,7 +58,7 @@ The owner approved this on 24 December 2026. Each release is finished, tested an
 **Tie it together**
 
 * [x] **1.02 · Tied together.** [The story pass](VALIDATION.md#102--tied-together), and a clearer front page.
-* [ ] **1.03 · A lighter valley.** Brindlewick and Hearthvale are the slowest places left. Aim for 50 frames a second on a real Tekko, to make room for everything below.
+* [x] **1.03 · A lighter valley.** [Brindlewick reached 50 frames a second](VALIDATION.md#103--a-lighter-valley) on two real Tekkos, up from 44, to make room for everything below. The glass tracks lead somewhere.
 * [ ] **1.04 · What happened next.** Everybody in every town has something new to say and do after the ending, whichever ending it was.
 * [ ] **1.05 · The book of everybody.** The bestiary grows to hold every animal, creature, pet and person, with a picture and something learned by meeting them.
 * [ ] **1.06 · Never lost.** Finding places, tasks and people. "What shall I do next?" in one press, and easier controls for small hands.

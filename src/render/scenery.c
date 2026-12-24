@@ -536,6 +536,7 @@ void freeScenery(void) {
     free(village.corner);
     memset(&village, 0, sizeof village);
     memset(mapsInUse, 0, sizeof mapsInUse);
+    freeStills();
     freeRooms();
     freeCountry();
 }

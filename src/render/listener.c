@@ -24,6 +24,45 @@ void hoofMark(int area, Point a, float angle, float r, Color ink, int toes) {
     for (int i = first; i < nv; i++)
         verts[i].a = 0;
 }
+// Rowan's way home, on the morning he met his shadow
+void glassTrail(const Game *g) {
+    enum { SHEET = 6 };
+    static struct {
+        Stride at[STRIDES];
+        int area, count;
+        Still sheets[STRIDES / SHEET];
+    } trail[2] = {{.area = FIELD}, {.area = WINDMERE}};
+    for (int w = 0; w < COUNT(trail); w++) {
+        if (trail[w].area != g->p.area)
+            continue;
+        Stride *at = trail[w].at;
+        if (!trail[w].count)
+            trail[w].count = wayHome(trail[w].area, at);
+        for (int i = 0; i < trail[w].count; i += SHEET) {
+            int end = i + SHEET < trail[w].count ? i + SHEET : trail[w].count;
+            Stride mid = at[(i + end) / 2];
+            if (dist(eye.x - mid.x, eye.z - mid.z) > 34 || !inView(mid.x, mid.z, 8))
+                continue;
+            Still *still = trail[w].sheets + i / SHEET;
+            if (stillAgain(still, 0))
+                continue;
+            for (int k = i; k < end; k++)
+                for (int foot = -1; foot <= 1; foot += 2) { // One a little ahead of the other
+                    float s = sinf(at[k].face), c = cosf(at[k].face), run = .24f * foot * (k % 2 ? 1 : -1);
+                    Point print = {at[k].x + .21f * foot * c + run * s, at[k].z - .21f * foot * s + run * c};
+                    hoofMark(g->p.area, print, at[k].face, .235f, foot > 0 ? 0x8fe9ff : 0x74d3f7, 2);
+                }
+            stillKeep(still);
+        }
+        // They're still warm. The ones you're beside light up, until you know whose they are.
+        if (g->p.flags & PRINTS && !(g->p.sunhart & FED_ROWAN))
+            for (int k = 0; k < trail[w].count; k++) {
+                float near = dist(g->p.x - at[k].x, g->p.z - at[k].z);
+                if (near < 5)
+                    glowPool(g->p.area, at[k].x, at[k].z, .85f, 150 * (1 - near / 5), 0x8fe9ff);
+            }
+    }
+}
 static V landMark(float x, float z, float h) {
     return (V){x, surface(BLACKROOT, x, z) + h, z};
 }

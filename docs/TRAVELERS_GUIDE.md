@@ -2039,6 +2039,10 @@ If you got to the stone hawk first, look on the lid. The reeds are northwest of 
 
 A sunhart with golden antlers saw his shadow for the first time and ran all the way home. Windmere has a pile of letters waiting for him.
 
+![Glowing blue hoofprints: over the bridge into Brindlewick at dusk, along the road into Windmere, and up to a sunhart beside Ama](shots/story/glassTrail.jpg)
+
+**He left a trail.** There are blue glass hoofprints from the watchtower, over the bridge, through the middle of Brindlewick and out by the west road. They carry on in Windmere, all the way to his feet. Press **A** by the ones near the bridge. After that they light up when you're close, until you find out whose they are.
+
 * Take the west arch from Brindlewick. In the orchard, find Ama in a straw hat. You can gather the fruit before you meet. Bring a red, gold and green apple to Rowan in the meadow west of the trees. Open **Select** and press **Y** on this story if you're missing one.
 * Feed him with **A**. Press **A** again to start. Ride through the eight pairs of gold flags. You can take a missed gate from either direction. A break in the middle stops the clock. Finish the ride to earn the coat anyway. **B** lets you get down and try again.
 * Ease the stick forward for a walk. Push it farther for a trot. Hold **L2** for a gallop. See if you can spot the instant all four hooves leave the ground.

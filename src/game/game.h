@@ -2177,6 +2177,7 @@ int localMinute(const Save *p);
 void passTime(Save *p, int ticks);
 void updateNeighbors(Game *g, bool place);
 Site liveSite(const Game *g, int site);
+bool couldBeIn(int site, int area); // Quick. liveSite has the last word
 void walkResident(Neighbor *n, int id, Point pt, bool remote);
 void routine(Game *g, int id, Neighbor *n, bool place, float direction);
 const char *stationName(const Game *g, int site);
@@ -2374,6 +2375,12 @@ void fire(Game *g, int n, int weapon, float x, float z, float yaw, float reach, 
 void impact(Game *g, float x, float z, float y, Color color, int strength);
 void note(Game *g, const char *s);
 void interact(Game *g, int i);
+// The glass hoofprints, from the watchtower to the meadow where Rowan stopped
+enum { STRIDES = 48 };
+typedef struct {
+    float x, z, face;
+} Stride;
+int wayHome(int area, Stride at[STRIDES]);
 const char *countHours(Game *g, int id);
 void crossingStep(Game *g, Cmd c);
 void startSkating(Game *g);

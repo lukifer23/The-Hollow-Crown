@@ -3030,6 +3030,71 @@ This release hasn't run on a Tekko yet, so there are no frame rates for the new 
 
 The package is 27,694,449 bytes, SHA-256 `6bcb3ccd693c03e121d7249dff28a9958fdaf2b19d88a4ec2945a9ce0067146b`. The ARM executable is `bffcbb852cdb7fc1543dbf2091016a3c47b263710c1a80d997dec1328e649fac`.
 
+## 1.03 · A Lighter Valley
+
+The middle of Brindlewick was the slowest place left. It's lighter now, and the glass tracks go somewhere.
+
+![Glowing blue hoofprints: over the bridge into Brindlewick at dusk, along the road into Windmere, and up to a sunhart beside Ama](shots/story/glassTrail.jpg)
+
+### The glass tracks
+
+A player noticed that the glass tracks in the village didn't seem to do anything. They were right. There was one patch of them, and the answer to it was a long way off.
+
+* **There's a trail now:** 63 strides, from the watchtower over the bridge, through the village, out by the west road and across Windmere to Rowan.
+* **It lights up near you** once you've looked at the prints, until you find out whose they are.
+* **Looking at them always says something useful,** whatever you've done so far, and following them picks up Rowan's story. The mail and the story so far mention them too.
+* **A new test** walks the trail and fails if a stride is inside something or the trail stops short.
+
+### Why it was slow
+
+A frame needs the processor and then the graphics chip, and on a Tekko the two together have 36.2 ms. By the bell they needed 37. [Where a frame goes](ARCHITECTURE.md#where-a-frame-goes) has the details.
+
+* **Backs nobody sees** aren't drawn. That's about a fifth of every person and animal.
+* **Things that stand still** are kept in graphics memory: the tent and its tables, the garden beds, the barrow, the amber cart, the pie cart, the map desk, the big horn, the archway, the green table, the weather instruments and the waybell posts. They used to be built or copied every frame. In a busy view of Hearthvale 9,242 triangles are sent again each frame. In 1.02 it was 14,252.
+* **The join between near and far hills** made the chip work through 8,000 corners for 300 triangles.
+* **The chip is told what it can forget,** which helps everywhere.
+* **The rules of the game** take a quarter less time to work out.
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What two real Tekkos did is [below](#physical-103).
+
+* **Every route and check: 199 of 199,** and 199 of 199 with the memory and arithmetic checkers on.
+* **The same pictures.** Keeping things still, the hills and what the chip forgets changed no pixels at all in 190 pictures from 13 journeys. Leaving out backs changes 6 to 20 pixels in most pictures, and 597 in the worst, all single specks.
+* **Pictures:** all the graphics checks and all six parts of the visibility survey.
+* **Flickering:** none, in 23,732 looks over every journey. The detector had stopped seeing people and animals while this was being built. It's mended, and the build stops if it ever happens again.
+* **Pressing everything:** 105 pretend children, two minutes each, and nothing found.
+* **ARMv7, under emulation:** 199 of 199 routes and checks, the old saves and the sound. All 105 packaged replays pass on the desktop.
+* **Two tests are stricter.** `tests/weight.py` now limits what's sent every frame as well, and fails if still things are sent more than once in fifty frames. Over 104 journeys it was fewer than one in a hundred.
+* **Memory.** Ten picture checks at once used up a desktop computer's memory. Test runs with no screen were getting too far ahead of the graphics card. They wait for it now, and a whole journey stays under 190 MB. The game itself was never affected.
+
+### Physical 1.03
+
+24 December 2026. The original Tekko, idle, plugged in and full. The package was copied beside the installed game and run from there, with throwaway saves.
+
+| Route | Frames | 1.02 per second | 1.03 per second | Median | 95th | 99th | Worst | Late |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Windmere, a walk](../benchmarks/tekko/1.03-windmere-480.csv.gz) | 607 | 54.5 | 55.1 | 18.1 | 18.3 | 19.1 | 24.7 | 0.2% |
+| [Blackroot, a walk](../benchmarks/tekko/1.03-blackroot-480.csv.gz) | 607 | 54.3 | 55.0 | 18.1 | 18.3 | 19.2 | 39.7 | 0.2% |
+| [Bellbough, a walk](../benchmarks/tekko/1.03-bellbough-480.csv.gz) | 607 | 50.8 | 53.8 | 18.1 | 19.0 | 36.3 | 37.1 | 2.5% |
+| [The Drowned March, a walk](../benchmarks/tekko/1.03-march-480.csv.gz) | 607 | 55.0 | 55.1 | 18.1 | 18.2 | 19.1 | 28.2 | 0.2% |
+| [Brindlewick, turning round by the bell](../benchmarks/tekko/1.03-hearthvale-480.csv.gz) | 607 | 44.2 | 50.6 | 18.1 | 36.3 | 36.4 | 37.3 | 9.1% |
+| [The village, talking](../benchmarks/tekko/1.03-social-480.csv.gz) | 1,807 | 44.7 | 50.4 | 18.1 | 36.3 | 36.4 | 38.0 | 9.5% |
+| [The four pets](../benchmarks/tekko/1.03-friends-480.csv.gz) | 5,920 | 48.8 | 52.4 | 18.1 | 35.1 | 36.4 | 38.2 | 5.4% |
+| [The Muddy Show](../benchmarks/tekko/1.03-muddyshow-480.csv.gz) | 4,139 | 45.3 | 50.2 | 18.1 | 36.3 | 36.4 | 37.3 | 10.2% |
+| [Vesper, the boss](../benchmarks/tekko/1.03-vesper-480.csv.gz) | 9,189 | 55.0 | 55.1 | 18.1 | 18.3 | 19.1 | 36.3 | 0.1% |
+
+Times are in milliseconds. Late means over 20 ms. Memory stayed under 50 MB.
+
+The second Tekko ran three of the same walks: [by the bell](../benchmarks/tekko/1.03-second-bell-480.csv.gz) 50.6 frames a second, [Bellbough](../benchmarks/tekko/1.03-second-bellbough-480.csv.gz) 53.8 and [Windmere](../benchmarks/tekko/1.03-second-windmere-480.csv.gz) 55.1. With 1.01 the same day, the bell was 44.0 and Bellbough 50.9.
+
+* **Installed on both.** The original went from 0.994 to 1.03 and the second from 1.01. Saves were copied off first, and every file was the same afterward. The game and saves from before are under `.pre-103` on each.
+* **Started from the installed copy on both,** as far as the title. On the original two journeys, `lamp` and `market`, were also played, saved to its card and loaded again.
+* **Still late sometimes.** Turning round by the bell, one frame in eleven misses its turn.
+* **Not done:** nobody has listened to it, read it at arm's length or played it for an evening.
+
+The package's SHA-256 is `125d4b20afeafc547974fc9bc354fc4b6a5523f010933d28a3e964391a0cfd5e`. The handheld program's is `35626ca27328ffa477aad97b2c22b017383c56bddf30cc6cb8e933bb9d52d6b3`.
+
 ## 1.02 · Tied Together
 
 The story pass. Every line somebody can say, and every page of the diary, sign, letter and map, was read against [the story notes](NARRATIVE.md).

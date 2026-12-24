@@ -487,6 +487,8 @@ void scene(Game *g) {
             continue;
         if (g->page == TALK && g->dialog == SHOW_JUDGE && i >= SHOW_JUDGE && i <= SHOW_BENCH + 2)
             continue;
+        if (!couldBeIn(i, a))
+            continue;
         Site b = liveSite(g,i);
         if (a != b.area || dist(b.x - p.x, b.z - p.z) > 44 || !inView(b.x, b.z, 2.2f))
             continue;
@@ -695,6 +697,7 @@ void scene(Game *g) {
         roadLife(g);
     if ((!portrait || sketch) && g->page >= PLAY) {
         neighborScene(g);
+        glassTrail(g);
         gullyGate(g);
         homewardLamp(g);
         weatherStation(g);

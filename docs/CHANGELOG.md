@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.03 · A Lighter Valley** | The middle of Brindlewick is the busiest place in the game, and the handheld used to stumble there. Not now: it went from 44 frames a second to 50 on a real Tekko, and nothing's missing. The glass tracks in the village go somewhere at last, too. Follow them, and see who was in such a hurry. [What changed](VALIDATION.md#103--a-lighter-valley) |
 | **1.02 · Tied Together** | Every line in the game has been read against the story, and well over a hundred now fit it better. People who hadn't heard how the story ended have heard, the diary stops asking questions you've answered, and it finally says who ran over the bridge. One job on the notice board could stop the game. That's mended. [What changed](VALIDATION.md#102--tied-together) |
 | **1.01 · Light on Its Feet** | Windmere, Blackroot, Bellbough and three more places give the handheld a lot less to do. In a busy view of Windmere it draws a third less, and you can't see what's gone: it was apples two pixels wide. Mirror Lake has its bottom corners back, too. [What changed](VALIDATION.md#101--light-on-its-feet) |
 | **1.0 · The Hollow Crown** | The candidate passed, so this is it: the same game as 0.9999, down to the last byte. [What that means](VALIDATION.md#10--the-hollow-crown) |

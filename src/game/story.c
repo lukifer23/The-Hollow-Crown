@@ -30,6 +30,8 @@ int nearest(Game *g) {
         if(dist(s.x-p.x,s.z-p.z)<best && visibleSite(g,p.x,p.z,visit)) return visit;
     }
     for (int i = 0; i < SITES; i++) {
+        if (!couldBeIn(i, p.area))
+            continue;
         Site s = liveSite(g,i);
         if (s.area != p.area || (g->parade.active && i == HOURGLASS) || (p.riding && i == ROWAN) || !siteStands(g, i))
             continue;
@@ -571,6 +573,15 @@ void interact(Game *g, int i) {
     case TRACK:
         if (!(p->flags & PRINTS))
             award(g, PRINTS, 0, 10);
+        else if (p->sunhart & MET_AMA)
+            line = "Long strides, two toes, all the way down the west road. Ama's Rowan ran home that morning! "
+                   "He might let you look at his feet if you bring him lunch.";
+        else {
+            if (p->flags & PAID) // The tower comes first
+                suggestQuest(g, Q_RIDE);
+            line = "The prints go over the bridge, through the village and away down the west road. Somebody was "
+                   "in a hurry to get home. They light up when you walk beside them.";
+        }
         if (p->sunhart & FED_ROWAN) // Ama said he ran all the way home that morning
             line = "Glass, and hoofprints. You know those feet! Rowan came this way that first morning, running from "
                    "his own shadow, with a brass chain round one foot.";

@@ -129,6 +129,17 @@ void __wrap_endLandmark(void) {
     if (!listening)
         __real_endLandmark();
 }
+// What's on the shelf isn't drawn a corner at a time any more. While we're
+// asking who drew what, everything's made again from the start.
+bool __real_stillAgain(Still *s, unsigned look);
+bool __wrap_stillAgain(Still *s, unsigned look) {
+    return !listening && __real_stillAgain(s, look);
+}
+void __real_stillKeep(Still *s);
+void __wrap_stillKeep(Still *s) {
+    if (!listening)
+        __real_stillKeep(s);
+}
 static unsigned char first[640 * 480 * 4], again[640 * 480 * 4], changed[640 * 480], inside[640 * 480];
 static int look(Game *g, int frameNumber, bool sure) {
     static const V hair[] = {{.0002f, 0, .0001f}, {-.0002f, .0001f, .0002f}, {.0001f, -.0002f, -.0003f}, {-.0003f, .0001f, -.0001f}};

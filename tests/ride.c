@@ -15,7 +15,39 @@ static void loadAgain(void) {
            before.sunhart == g.p.sunhart && before.apples == g.p.apples);
 }
 static void finishRide(void);
+// The tracks by the bridge always have something to say, and always lead on.
+static void tracksHome(void) {
+    static const struct {
+        int flags, sunhart;
+        const char *says;
+    } when[] = {{HEARD, 0, "watchtower"},        {HEARD | PRINTS, 0, "west road"},
+                {HEARD | PRINTS | PAID, 0, "west road"}, {HEARD | PRINTS, MET_AMA, "lunch"},
+                {HEARD | PRINTS, MET_AMA | FED_ROWAN, "Rowan came this way"}};
+    static Game h;
+    for (int i = 0; i < (int)COUNT(when); i++) {
+        h = (Game){.page = PLAY, .p = {.hp = 100, .area = FIELD, .z = 33, .flags = when[i].flags, .sunhart = when[i].sunhart, .apples = 7}};
+        interact(&h, TRACK);
+        assert(strstr(h.msg, when[i].says) && h.p.flags & PRINTS);
+        assert(!strcmp(liveSite(&h, TRACK).name, sites[TRACK].name) == !(when[i].sunhart & FED_ROWAN));
+    }
+    static Stride at[2][STRIDES], none[STRIDES];
+    int n = wayHome(FIELD, at[0]), m = wayHome(WINDMERE, at[1]);
+    assert(n > 30 && n < STRIDES && m > 20 && m < STRIDES && !wayHome(SPINE, none));
+    float near = 9;
+    for (int w = 0; w < 2; w++)
+        for (int i = 0; i < (w ? m : n); i++) {
+            assert(!solid(w ? WINDMERE : FIELD, at[w][i].x, at[w][i].z, .3f));
+            assert(!i || dist(at[w][i].x - at[w][i - 1].x, at[w][i].z - at[w][i - 1].z) < 2.6f);
+            if (!w)
+                near = fminf(near, dist(at[w][i].x - sites[TRACK].x, at[w][i].z - sites[TRACK].z));
+        }
+    assert(near < 1.5f && dist(at[0][n - 1].x - sites[WEST_ROAD].x, at[0][n - 1].z - sites[WEST_ROAD].z) < 6);
+    assert(dist(at[1][0].x - sites[WIND_BACK].x, at[1][0].z - sites[WIND_BACK].z) < 3);
+    assert(dist(at[1][m - 1].x - sites[ROWAN].x, at[1][m - 1].z - sites[ROWAN].z) < 5);
+    printf("PASS %d glass strides from the watchtower to Rowan\n", n + m);
+}
 void rideWalk(void) {
+    tracksHome();
     init(&g);
     press(A);
     press(RIGHT);

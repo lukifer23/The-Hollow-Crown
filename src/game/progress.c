@@ -72,7 +72,7 @@ const Landmark landmarks[] = {
     {16, FISH, "Minnow bend", "Cast from the grassy bank on the west of the bridge."},
     {32, SHEPHERD, "The fold", "Len keeps lambs here. They wear tiny bells like Orrin's."},
     {64, LANTERN, "Flood lantern", "The old lamps shared their warmth with the village."},
-    {128, TRACK, "Glass ford", "Blue marks in the stones point toward the watchtower."},
+    {128, TRACK, "Glass ford", "Glass hoofprints, from the watchtower to the west road and beyond."},
     {256, STRANGER, "Veil's hollow", "Ask the stranger why the old kings needed a crown."},
     {512, CHEST, "A hidden cache", "Somebody left their travel money here in a hurry."},
     {1024, TOWER, "The watchtower", "A blue light still shines over the old imperial road."},

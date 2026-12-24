@@ -720,15 +720,8 @@ void dawnLights(const Game *g) {
 
 // On the green by the bell, afterwards. Five that somebody carried, and one
 // that nobody has to.
-void greenTable(const Game *g) {
+static void setTable(float y, bool near) {
     static const Color wood[] = {0x5f8fae, 0xc9a070, 0xa6e6cc, 0x8a72a8, 0x5a5868, 0xd39a5e};
-    if (!(g->p.table & RANG_HOME) || !inView(GREEN_TABLE_X, GREEN_TABLE_Z, 3))
-        return;
-    // The middle of town is the busiest view there is. These are the plain
-    // versions of the chairs indoors, with the same colors and the same coat.
-    float y = surface(FIELD, GREEN_TABLE_X, GREEN_TABLE_Z);
-    bool near = dist(g->p.x - GREEN_TABLE_X, g->p.z - GREEN_TABLE_Z) < 9;
-    contact(FIELD, GREEN_TABLE_X, GREEN_TABLE_Z, 1.5f, 1.5f, 120);
     taper(GREEN_TABLE_X, y, GREEN_TABLE_Z, .34f, .2f, .7f, 5, 0x8a5a3a);
     taper(GREEN_TABLE_X, y + .7f, GREEN_TABLE_Z, 1.22f, 1.24f, .09f, 11, 0xc98a52);
     if (near)
@@ -749,6 +742,20 @@ void greenTable(const Game *g) {
             }
         if (near)
             taper(GREEN_TABLE_X + .86f * s, y + .79f, GREEN_TABLE_Z + .86f * c, .07f, .085f, .13f, 4, badges[i % FIRES]);
+    }
+}
+void greenTable(const Game *g) {
+    if (!(g->p.table & RANG_HOME) || !inView(GREEN_TABLE_X, GREEN_TABLE_Z, 3))
+        return;
+    // The middle of town is the busiest view there is. These are the plain
+    // versions of the chairs indoors, with the same colors and the same coat.
+    float y = surface(FIELD, GREEN_TABLE_X, GREEN_TABLE_Z);
+    bool near = dist(g->p.x - GREEN_TABLE_X, g->p.z - GREEN_TABLE_Z) < 9;
+    contact(FIELD, GREEN_TABLE_X, GREEN_TABLE_Z, 1.5f, 1.5f, 120);
+    static Still still[2]; // Far and near
+    if (!stillAgain(still + near, 0)) {
+        setTable(y, near);
+        stillKeep(still + near);
     }
 }
 void companyScene(const Game *g) {

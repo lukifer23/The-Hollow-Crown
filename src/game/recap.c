@@ -187,7 +187,7 @@ static StoryCard sunrise(const Save *p) {
         page.question = "What does the sound under the tower have to do with the bell?";
     } else if (f & PRINTS) {
         page.memory = "Blue glass over warm hoofprints on the far side of the village bridge. "
-                      "Something dragged a heavy chain toward the watchtower.";
+                      "Something had dragged a heavy chain along from the watchtower.";
         page.question = p->sunhart & FED_ROWAN ? "It was Rowan, running from his own shadow! Then whose was the chain?"
                                               : "What crossed the bridge at first light?";
     } else if (f & HEARD) {
