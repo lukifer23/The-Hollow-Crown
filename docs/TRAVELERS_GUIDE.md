@@ -2422,7 +2422,7 @@ Lost bells, odd socks and painted stones are lying about on the ground, one at a
 
 Once you've got a cottage, Talla knocks a hole in it. Look for the sign with a paw on it, behind the pantry, and follow the painted paw prints. Through there is a **big room**, and somebody's already moved in.
 
-![Stellum, Claude, Sasha and Andarna](shots/pets/friends.jpg)
+![Stellum, Claude, Sasha and Andarna](shots/pets/faces.jpg)
 
 | Who | Where | Loves |
 |---|---|---|
@@ -2441,7 +2441,20 @@ Say hello to the three at home by pressing **A**, and give each one a treat: a n
 
 **They're never hungry, lonely or cross while you're away.** Go for as long as you like. They'll only be pleased to see you.
 
-![The big room, the yard, a walk in the woods and a page in the Friends book](shots/pets/home.jpg)
+![The big room, Sasha with her ball, Claude asleep and a page in the Friends book](shots/pets/athome.jpg)
+
+### What they get up to
+
+![Claude stretching, Claude washing, Sasha bowing and a walk in the woods](shots/pets/moves.jpg)
+
+They've all got things to do, whether you're there or not. See how many you can catch.
+
+* **Stellum** preens, stretches one wing, hangs upside down, puffs up like a pine cone, and sleeps backward on one foot. If you say something nice, watch those white cheeks.
+* **Claude** loafs, sits, washes behind one ear and naps in a circle with his tail over his nose. He never gets up without a long stretch first. When he shuts both eyes slowly, that's "I love you". Watch his head when Stellum flies past.
+* **Sasha** comes running to meet you at the gate. She trots, gallops, naps, shakes herself all over and walks right round the fence every evening. When she's brought the ball back, she bows. That means "again".
+* **Andarna** does three push-ups. She does them every day.
+
+Say hello a few times. What it says they do, they do.
 
 ### The small dragon
 

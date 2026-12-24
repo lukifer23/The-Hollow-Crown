@@ -37,20 +37,24 @@ extern const struct SunnyRock {
 } sunnyRock;
 
 // What they're up to at the moment. None of it is saved.
-enum { SIT, TALKING, PREEN, DANCE, STRETCH, NIBBLING, UPSIDE_DOWN, BIRD_MOODS };
-enum { LOAF, KNEAD, FLOP, WALKING_CAT, WASH, CAT_MOODS };
-enum { LIE, STROLL, FETCHING, BRINGING, EATING_DOG, TUMMY, AT_HEEL, DOG_MOODS };
+enum { LEAP_TICKS = 26, FLIGHT_TICKS = 66 };
+enum { SIT, TALKING, PREEN, DANCE, STRETCH, NIBBLING, UPSIDE_DOWN, BIRD_NAP, RUFFLE, BLUSHING, BOWING, BIRD_MOODS };
+enum { LOAF, KNEAD, FLOP, WALKING_CAT, WASH, SIT_CAT, NAP, LONG_STRETCH, SNEEZE, SLOW_BLINK, CAT_MOODS };
+enum { LIE, STROLL, FETCHING, BRINGING, EATING_DOG, TUMMY, AT_HEEL, SIT_DOG, DOG_NAP, PLAY_BOW, SHAKE_DOG, GIVE_PAW, THUMP, GREETING, DOG_MOODS };
 typedef struct {
     int area;      // Where all this was set up
     unsigned seed;
     int line;      // The last thing Stellum said
     struct {
         int perch, was, mood, left, flying; // Flying counts down
+        int then;                           // What comes after the talking
     } bird;
     struct {
         float x, y, z, yaw, step;
         int spot, mood, left, brushed;
         bool down; // On his way to the rug
+        int leap;  // In the air, counting down
+        float fromX, fromY, fromZ;
     } cat;
     struct {
         float x, z, yaw, step, pace;

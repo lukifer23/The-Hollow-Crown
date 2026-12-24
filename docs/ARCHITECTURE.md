@@ -612,9 +612,26 @@ The next free tags are in the section below.
 
 **Directions.** `roadTo` knows Owlhold's two doors. In `localTask`, a later chapter with no road from an old room lets the room answer.
 
+## Best behavior
+
+The four animals at home and on the coast are drawn by code of their own.
+
+| File | What it does |
+|---|---|
+| [pelt.c](../src/render/pelt.c) | One skin over a row of hoops, colored corner by corner, with tufts that start the color the skin is. Eyes with lids that shut. |
+| [shaggy.c](../src/render/shaggy.c) | Claude and Sasha. The same bones, two coats and two heads. |
+| [macaw.c](../src/render/macaw.c) | Stellum. Every long feather is blue on top and gold underneath. |
+| [sage.c](../src/render/sage.c) | Andarna. |
+
+**A pose is only numbers.** `Bones` holds a backbone, four legs, a tail and a face. Each mood says where they should all be, and `settle` moves from the last pose to the next one, so sitting down looks like sitting down. If nobody's been looking for half a second, it starts where it should be.
+
+**Moods still aren't saved,** and nothing in the rules reads a pose. Claude's jump is the one new rule, `leap` in `catTick`. He always lands exactly on his spot.
+
+**Closer means finer, and three distances are enough.** `lookedAt` sets `detail`, and everything asks `sides`. Colors are mixed in whole numbers, because it happens for every corner.
+
 ## Four new friends
 
-[pets.c](../src/game/pets.c) is the rules and the words. [petsplan.c](../src/game/petsplan.c) is the furniture, the perches and the rock, without any rules, because the map tools link it. [render/pets.c](../src/render/pets.c) draws the four animals and [render/bigroom.c](../src/render/bigroom.c) draws the big room (area 84) and the yard (area 85).
+[pets.c](../src/game/pets.c) is the rules and the words. [petsplan.c](../src/game/petsplan.c) is the furniture, the perches and the rock, without any rules, because the map tools link it. [render/pets.c](../src/render/pets.c) puts the four animals where they belong and [render/bigroom.c](../src/render/bigroom.c) draws the big room (area 84) and the yard (area 85).
 
 | Key | Stored facts |
 |---|---|

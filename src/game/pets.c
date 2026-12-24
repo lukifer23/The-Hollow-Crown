@@ -118,7 +118,8 @@ static void flyTo(PetsNow *n, int perch) {
         return;
     n->bird.was = n->bird.perch;
     n->bird.perch = perch;
-    n->bird.flying = 48;
+    n->bird.flying = FLIGHT_TICKS;
+    n->bird.then = SIT;
 }
 static int catHour(const Save *p) { // He keeps the sun's hours, and then the fire's
     float h = hourOf(p);
@@ -167,6 +168,7 @@ static const char *stellum(Game *g) {
     if (petBond(p, STELLUM_PET) == BEST_OF_FRIENDS && first && p->name[0]) {
         char called[16];
         travelerName(p, called);
+        n->bird.then = DANCE;
         snprintf(line, sizeof line, "\"%s! It's %s! My %s! Squaaawk!\" Stellum bobs up and down until the whole tree is doing it too.", called, called, called);
         return line;
     }
@@ -175,7 +177,13 @@ static const char *stellum(Game *g) {
         n->line = 13;
     static const char *const does[] = {"Stellum looks at you upside down.", "Stellum puffs up, and shakes, and is smooth again.", "Stellum blushes. Macaws really do. It's the white part.",
                                        "Stellum leans over to have the top of that blue head scratched.", "Stellum does a small dance, from one foot to the other."};
-    snprintf(line, sizeof line, "\"%s\" %s", says[n->line], does[between(n, 0, COUNT(does))]);
+    static const int acts[] = {UPSIDE_DOWN, RUFFLE, BLUSHING, BOWING, DANCE};
+    int act = between(n, 0, COUNT(does));
+    if (!act && n->bird.perch > 1)
+        act = 4; // There's nothing over there to hang from
+    n->bird.then = acts[act];
+    n->bird.left = 100;
+    snprintf(line, sizeof line, "\"%s\" %s", says[n->line], does[act]);
     return line;
 }
 static const char *nut(Game *g) {
@@ -200,7 +208,7 @@ static const char *stepUp(Game *g) {
     g->save = 1;
     g->sound = SQUAWK;
     g->pets.bird.perch = 0;
-    g->pets.bird.flying = 0;
+    g->pets.bird.flying = g->pets.bird.then = 0;
     g->pets.bird.mood = DANCE;
     g->pets.bird.left = 200;
     note(g, p->pets & ON_SHOULDER ? "\"Step up!\" Stellum's coming too" : "\"Home again!\" says Stellum");
@@ -219,9 +227,11 @@ static const char *claude(Game *g) {
         "You tickle Claude under his chin. You have to look for it. There's a chin in there somewhere.",
         "Claude puts one orange paw on your hand. You may not leave yet. He's still helping."};
     g->sound = PURR;
+    static const int acts[COUNT(strokes)] = {SIT_CAT, KNEAD, SLOW_BLINK, KNEAD, SNEEZE, LOAF, SLOW_BLINK, KNEAD};
+    int act = between(n, 0, COUNT(strokes));
     if (n->cat.mood != WALKING_CAT) {
-        n->cat.mood = KNEAD;
-        n->cat.left = 240;
+        n->cat.mood = acts[act];
+        n->cat.left = 300;
     }
     if (!metPet(p, CLAUDE_PET)) {
         p->pets |= (unsigned)MET_PET << CLAUDE_PET;
@@ -230,7 +240,7 @@ static const char *claude(Game *g) {
         return "A big cream cat with orange ears, blue eyes and a perfectly flat face. The tag says CLAUDE. He's in your place. He's kept it warm.";
     }
     warmTo(g, CLAUDE_PET, CUDDLED);
-    return strokes[between(n, 0, COUNT(strokes))];
+    return strokes[act];
 }
 static const char *brush(Game *g) {
     PetsNow *n = &g->pets;
@@ -261,8 +271,12 @@ static const char *sasha(Game *g) {
         "\"Woof,\" says Sasha, very quietly, so as not to knock anybody over."};
     g->sound = WOOF;
     n->dog.happy = 300;
-    if (n->dog.mood == LIE || n->dog.mood == STROLL) {
-        n->dog.mood = petBond(p, SASHA_PET) > 1 && chance(n) < .6f ? TUMMY : LIE;
+    static const int acts[COUNT(pats)] = {SIT_DOG, GIVE_PAW, THUMP, SIT_DOG, TUMMY, SIT_DOG};
+    int act = between(n, 0, COUNT(pats));
+    if (petBond(p, SASHA_PET) < 2 && act == 4) // She'd like to know you a little first
+        act = 1;
+    if (n->dog.mood != FETCHING && n->dog.mood != BRINGING && n->dog.mood != EATING_DOG) {
+        n->dog.mood = metPet(p, SASHA_PET) ? acts[act] : SIT_DOG;
         n->dog.left = 360;
     }
     if (!metPet(p, SASHA_PET)) {
@@ -271,7 +285,7 @@ static const char *sasha(Game *g) {
         return "The rug gets up. It isn't a rug. It's SASHA, says the collar. She sniffs you all over, once, and sits down on your foot. You're one of hers now.";
     }
     warmTo(g, SASHA_PET, CUDDLED);
-    return pats[between(n, 0, COUNT(pats))];
+    return pats[act];
 }
 static const char *bowl(Game *g) {
     PetsNow *n = &g->pets;
@@ -440,13 +454,13 @@ void placePets(Game *g) {
     n->bird.perch = between(n, 0, 3);
     n->bird.mood = SIT;
     n->bird.left = between(n, 150, 420);
-    n->bird.flying = 0;
+    n->bird.flying = n->bird.then = 0;
     n->cat.spot = catHour(&g->p);
     const PetSpot *c = claudeSpots + n->cat.spot;
     n->cat.x = c->x, n->cat.y = c->y, n->cat.z = c->z, n->cat.yaw = c->yaw;
     n->cat.mood = LOAF;
     n->cat.left = 900;
-    n->cat.brushed = 0;
+    n->cat.brushed = n->cat.leap = 0;
     n->cat.down = false;
     n->dog.x = 4, n->dog.z = 3.4f, n->dog.yaw = 3.8f;
     n->dog.mood = LIE;
@@ -456,6 +470,10 @@ void placePets(Game *g) {
     n->sage.wave = 120;
     for (int i = 0; i < CRUMBS; i++)
         n->trail[i][0] = g->p.x - 1.4f * sinf(g->p.yaw), n->trail[i][1] = g->p.z - 1.4f * cosf(g->p.yaw);
+    if (g->p.area == BACK_YARD && metPet(&g->p, SASHA_PET)) { // You've been gone for AGES
+        n->dog.mood = GREETING;
+        n->dog.happy = 400;
+    }
     if (g->p.pets & WALKIES)
         n->dog.x = n->trail[0][0], n->dog.z = n->trail[0][1], n->dog.yaw = g->p.yaw;
 }
@@ -470,9 +488,15 @@ static void birdTick(Game *g, PetsNow *n) {
     }
     if (n->bird.left-- > 0)
         return;
+    if (n->bird.then) { // Said, and then done
+        n->bird.mood = n->bird.then;
+        n->bird.then = SIT;
+        n->bird.left = 260;
+        return;
+    }
     bool night = hourOf(&g->p) > 22;
     int roll = between(n, 0, 12);
-    n->bird.mood = night ? SIT : roll < 2 ? PREEN : roll < 4 ? DANCE : roll < 6 ? STRETCH : roll < 7 ? UPSIDE_DOWN : roll < 9 ? TALKING : SIT;
+    n->bird.mood = night ? BIRD_NAP : roll < 2 ? PREEN : roll < 4 ? DANCE : roll < 6 ? STRETCH : roll < 7 ? chance(n) < .5f ? UPSIDE_DOWN : RUFFLE : roll < 9 ? TALKING : SIT;
     n->bird.left = between(n, 180, 460);
     if (n->bird.mood == UPSIDE_DOWN && n->bird.perch > 1)
         n->bird.mood = DANCE; // There's nothing to hang from
@@ -485,13 +509,26 @@ static void birdTick(Game *g, PetsNow *n) {
     if (n->bird.perch == 4 && n->cat.spot == 2) // That's Claude's chair, and Claude's in it
         flyTo(n, 0);
 }
+static void springTo(PetsNow *n) { // One good look at it first, and then up
+    n->cat.leap = LEAP_TICKS;
+    n->cat.fromX = n->cat.x, n->cat.fromY = n->cat.y, n->cat.fromZ = n->cat.z;
+}
 static void catTick(Game *g, PetsNow *n) {
     if (n->cat.brushed)
         --n->cat.brushed;
     if (n->cat.mood == WALKING_CAT) {
         // Everywhere is by way of the rug, and so nothing is ever in the way.
-        const PetSpot *rug = claudeSpots + 1, *to = n->cat.down ? rug : claudeSpots + n->cat.spot;
+        const PetSpot *rug = claudeSpots + 1, *to = n->cat.down ? rug : claudeSpots + n->cat.spot, *from = claudeSpots + n->cat.spot;
         float dx = to->x - n->cat.x, dz = to->z - n->cat.z, far = dist(dx, dz);
+        if (n->cat.leap) {
+            // Down, it's one long step out from the edge. Up, it's all the way.
+            float u = 1 - --n->cat.leap / (float)LEAP_TICKS, gone = clamp((u - .2f) / .8f, 0, 1), aim = atan2f(rug->x - from->x, rug->z - from->z);
+            float x = n->cat.down ? from->x + .85f * sinf(aim) : to->x, z = n->cat.down ? from->z + .85f * cosf(aim) : to->z, y = n->cat.down ? 0 : to->y;
+            n->cat.x = n->cat.fromX + (x - n->cat.fromX) * gone;
+            n->cat.z = n->cat.fromZ + (z - n->cat.fromZ) * gone;
+            n->cat.y = n->cat.fromY + (y - n->cat.fromY) * gone + (n->cat.down ? .7f : 1.1f) * gone * (1 - gone);
+            return;
+        }
         if (far < .06f) {
             if (n->cat.down) {
                 n->cat.down = false;
@@ -504,27 +541,38 @@ static void catTick(Game *g, PetsNow *n) {
                 return;
             }
             n->cat.y = to->y;
-            n->cat.mood = LOAF;
-            n->cat.left = between(n, 900, 1800);
+            n->cat.mood = SIT_CAT; // Only until he's sure of it
+            n->cat.left = between(n, 240, 420);
             return;
         }
         turnTo(&n->cat.yaw, atan2f(dx, dz), .09f);
+        if (n->cat.down && n->cat.y > .2f && far > .1f) {
+            if (fabsf(remainderf(atan2f(dx, dz) - n->cat.yaw, 2 * PI)) < .1f)
+                springTo(n);
+            return;
+        }
+        if (!n->cat.down && to->y > .2f && far < .95f) {
+            springTo(n);
+            return;
+        }
         float pace = .0155f;
         n->cat.x += pace * dx / far;
         n->cat.z += pace * dz / far;
-        n->cat.step += pace * 9;
-        // Up at the last moment, and down at the first.
-        float high = to->y, edge = clamp(1 - (far - .25f) / .5f, 0, 1);
-        const PetSpot *from = claudeSpots + n->cat.spot;
-        n->cat.y = n->cat.down ? from->y * clamp(1 - (dist(n->cat.x - from->x, n->cat.z - from->z) - .2f) / .5f, 0, 1) : high * edge;
+        n->cat.step += pace * 15;
+        n->cat.y = n->cat.down ? 0 : fmaxf(0, to->y * clamp(1 - (far - .1f) / .4f, 0, 1));
         return;
     }
-    if (n->cat.mood == LOAF || n->cat.mood == WASH || n->cat.mood == KNEAD)
+    if (n->cat.mood != FLOP)
         turnTo(&n->cat.yaw, claudeSpots[n->cat.spot].yaw, .02f);
     if (n->cat.left-- > 0)
         return;
     int want = catHour(&g->p);
     if (want != n->cat.spot) {
+        if (n->cat.mood != LONG_STRETCH) { // Nobody gets up without one of these
+            n->cat.mood = LONG_STRETCH;
+            n->cat.left = 130;
+            return;
+        }
         // Down to the rug first, and up to the new place from there. His old
         // place is remembered until he's off it.
         if (n->cat.spot != 1) {
@@ -536,8 +584,21 @@ static void catTick(Game *g, PetsNow *n) {
             n->cat.spot = want, n->cat.mood = WALKING_CAT;
         return;
     }
-    n->cat.mood = n->cat.mood == LOAF && chance(n) < .5f ? WASH : LOAF;
-    n->cat.left = between(n, 300, 900);
+    // A wash, a sit, a think and a very long nap, more or less in that order
+    int was = n->cat.mood;
+    float roll = chance(n);
+    n->cat.mood = was == NAP ? LONG_STRETCH : was == LONG_STRETCH ? SIT_CAT : was == SIT_CAT ? roll < .6f ? WASH : LOAF : was == WASH ? LOAF : roll < .45f ? NAP : roll < .7f ? SIT_CAT : LOAF;
+    n->cat.left = n->cat.mood == LONG_STRETCH ? 150 : n->cat.mood == NAP ? between(n, 1200, 2400) : between(n, 420, 900);
+}
+static void dogTurn(PetsNow *n, float want, float most) { // On her feet. She isn't a turntable
+    float off = remainderf(want - n->dog.yaw, 2 * PI);
+    if (fabsf(off) < .35f && n->dog.pace < .06f)
+        return;
+    turnTo(&n->dog.yaw, want, most);
+    if (fabsf(off) > .1f) {
+        n->dog.pace += (.22f - n->dog.pace) * .2f;
+        n->dog.step += .11f;
+    }
 }
 static float dogStep(PetsNow *n, float x, float z, float pace) {
     float dx = x - n->dog.x, dz = z - n->dog.z, far = dist(dx, dz);
@@ -547,7 +608,7 @@ static float dogStep(PetsNow *n, float x, float z, float pace) {
     pace = fminf(pace, far);
     n->dog.x += pace * dx / far;
     n->dog.z += pace * dz / far;
-    n->dog.step += pace * 4.4f;
+    n->dog.step += pace * (5.2f - 2.3f * clamp(pace / .1f, 0, 1));
     n->dog.pace += (clamp(pace * 26, 0, 1.3f) - n->dog.pace) * .15f;
     return far;
 }
@@ -582,12 +643,20 @@ static void yardTick(Game *g, PetsNow *n) {
     case BRINGING:
         if (dogStep(n, px, pz, .036f) < 1.35f) {
             n->dog.ball = n->dog.carrying = false;
-            n->dog.mood = LIE;
-            n->dog.left = 240;
+            n->dog.mood = PLAY_BOW; // Again?
+            n->dog.left = 260;
             n->dog.happy = 260;
             g->sound = SQUEAK;
             if (!g->notice && g->page == PLAY)
                 note(g, "Sasha brings it back. It's a bit wet.");
+        }
+        break;
+    case GREETING:
+        n->dog.happy = n->dog.happy < 120 ? 120 : n->dog.happy;
+        if (dogStep(n, px, pz, .06f) < 1.7f) {
+            n->dog.mood = SIT_DOG;
+            n->dog.left = 420;
+            n->dog.happy = 420;
         }
         break;
     case EATING_DOG:
@@ -606,16 +675,23 @@ static void yardTick(Game *g, PetsNow *n) {
         break;
     }
     case LIE:
+    case SIT_DOG:
+    case PLAY_BOW:
+    case GIVE_PAW:
+    case THUMP:
         if (n->dog.happy)
-            turnTo(&n->dog.yaw, atan2f(px - n->dog.x, pz - n->dog.z), .04f);
+            dogTurn(n, atan2f(px - n->dog.x, pz - n->dog.z), .04f);
         break;
     }
     if (n->dog.left-- > 0)
         return;
     n->dog.ball = n->dog.carrying = false;
     bool dusk = hourOf(&g->p) > 18 && hourOf(&g->p) < 21; // Every evening she goes all the way round, to be sure
-    n->dog.mood = n->dog.mood == STROLL && !dusk ? LIE : dusk || chance(n) < .55f ? STROLL : LIE;
-    n->dog.left = between(n, 500, 1300);
+    int was = n->dog.mood;
+    float roll = chance(n);
+    // A good shake whenever she gets up, and then the rounds, a sit and a nap
+    n->dog.mood = was == DOG_NAP || was == TUMMY ? SHAKE_DOG : dusk || was == SHAKE_DOG ? STROLL : was == STROLL ? roll < .5f ? SIT_DOG : LIE : was == LIE ? roll < .5f ? DOG_NAP : STROLL : roll < .5f ? LIE : STROLL;
+    n->dog.left = n->dog.mood == SHAKE_DOG ? 70 : between(n, 500, 1300);
 }
 static void walkTick(Game *g, PetsNow *n) {
     // Where you were a moment ago is always somewhere that a dog can go.
@@ -646,7 +722,7 @@ static void walkTick(Game *g, PetsNow *n) {
         if (off > .35f || n->dog.pace > .2f)
             off = dogStep(n, sx, sz, clamp(.055f * off, .012f, .17f));
         if (off < .4f)
-            turnTo(&n->dog.yaw, p->yaw, .05f);
+            dogTurn(n, p->yaw, .05f);
         return;
     }
     float far = dist(p->x - n->dog.x, p->z - n->dog.z);
@@ -667,7 +743,7 @@ static void shoulderTick(Game *g, PetsNow *n) {
     if (n->bird.left > 0)
         --n->bird.left;
     else {
-        n->bird.mood = n->bird.mood == SIT ? between(n, PREEN, STRETCH + 1) : SIT;
+        n->bird.mood = n->bird.mood != SIT ? SIT : chance(n) < .3f ? RUFFLE : between(n, PREEN, STRETCH + 1);
         n->bird.left = between(n, 200, 500);
     }
     if (++n->chatter < 5400 || g->notice || g->fight.conflict)

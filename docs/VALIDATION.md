@@ -3030,6 +3030,56 @@ This release hasn't run on a Tekko yet, so there are no frame rates for the new 
 
 The package is 27,694,449 bytes, SHA-256 `6bcb3ccd693c03e121d7249dff28a9958fdaf2b19d88a4ec2945a9ce0067146b`. The ARM executable is `bffcbb852cdb7fc1543dbf2091016a3c47b263710c1a80d997dec1328e649fac`.
 
+## 0.9975 · Best Behavior
+
+The owner looked at the four animals in 0.997 and asked for another detailed pass over the models, the movement and the actions. All four were made again from nothing. The rooms, the words, the hearts and the lessons are as they were.
+
+![Stellum, Claude, Sasha and Andarna](shots/pets/faces.jpg)
+![Claude stretching, Claude washing, Sasha bowing and a walk in the woods](shots/pets/moves.jpg)
+
+* **One skin each.** The first ones were made of balls and sticks. These have a smooth body with colors that fade into one another, fur or feathers growing out of it, and eyes with lids.
+* **Smooth changes.** Sitting down, lying down and rolling over are movements now. Before, they were swaps.
+* **Proper steps.** Claude walks one foot at a time. Sasha walks, trots and gallops, and she gets up to turn round.
+* **New things to do.** Claude sits, naps, stretches, sneezes, shuts both eyes slowly and jumps up to things. Sasha sits, naps, bows, shakes, gives a paw and comes to meet you. Stellum ruffles, blushes, bows and sleeps backward. Andarna does push-ups.
+* **They notice you,** and Claude notices Stellum flying.
+* **What it says is what they do.** In 0.997 it could say that Sasha rolled over while she sat there.
+
+Nothing new is saved. Format 29 stays.
+
+### Found while making it
+
+* A new file was given the name of an old one, `beasts.c`, in the working copy, and the game wouldn't link. The old one was put back from the last release before anything went further. It's unchanged.
+* The first version took twice as long to work out each frame as 0.997's animals did. Adding up colors in whole numbers and working out each circle once took that nearly in half.
+* Claude's back went bald when he stretched, because the fur pointed along the floor. It points along him now.
+* The handheld's compiler found two missing `#include <stdlib.h>` lines that the desktop one had let through. They were added after the desktop runs. The code itself didn't change.
+* The cost measurement read an old results file, because the bench won't write over one. The numbers here are from new files.
+
+### Checks
+
+All on a desktop computer. The ARM results are the handheld's own program run under emulation, not on a handheld.
+
+* **Every route and check: 190 of 190,** and 190 of 190 again with the memory and arithmetic checkers on. The first try at that second run reported 190 failures, because the program for it hadn't been built. The script stops and says so now.
+* **Pictures:** all 102 graphics checks pass. Two of them had to change first. They counted the flat, bright yellow and orange of the old models, and feathers and fur have shade in them. Stellum still needs as much gold as before, counting the shaded gold. Claude is measured on his face alone now, and needs 1,500 there. The old check was counting some of his cushion. The first run was on a copy of 0.997 by mistake. It's been done again on this version, and the script has to be told which folder now.
+* **Flashing:** 141 places, and nothing flashes.
+* **Seeing the traveler:** all five parts of the visibility survey passed.
+* **Old journeys:** 99 of the recorded routes give exactly the same steps as in 0.997. `friends` differs, because the animals behave differently. `finish` can't be compared by itself in either version, since it carries on from `start`.
+* **Words and deeds:** a new permanent check, `wordsAndDeeds`, says hello to each of them until it has heard everything, and checks that they're doing what the words say.
+* **Moods:** the animals' check now covers jumping up and down, naps, and every mood they have.
+* **ARMv7, under emulation:** all 101 packaged replays, 190 of 190 routes and checks, the old saves and the sound all pass.
+
+| Middle frame, `friends` route | 0.997 | 0.9975 |
+|---|---:|---:|
+| Big room, triangles | 14,518 | 14,860 |
+| Big room, the most in any frame | 20,364 | 22,174 |
+| Back yard, triangles | 15,897 | 16,811 |
+| Back yard, the most in any frame | 18,554 | 19,310 |
+
+No child has tried this release yet.
+
+The package's SHA-256 is `bc8c0ecf84236e901b6669c484ca860cce92e2acf9520a30fef081c6d216d363`. The handheld program's is `f72f410e55d1e5bc8fd93a8d01765d05d3d73b316903ff2c088c66444008b7b2`.
+
+**No physical test.** The handhelds are still unplugged, at the owner's request. Nothing here has been measured on a Tekko, and there are no frame rates to report. The big room and the yard, close to the animals, are the things to measure first.
+
 ## 0.997 · Four New Friends
 
 The owner asked for four animals, with special care over how they look, move and behave, and for a bigger cottage to put them in. Nothing was removed.

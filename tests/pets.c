@@ -246,7 +246,7 @@ static void words(void) {
 static void days(void) {
     // Ten hours of being left to themselves. Nobody goes through anything, and
     // everybody can be reached whenever you come in.
-    int spots = 0, perches = 0, moods = 0;
+    int spots = 0, perches = 0, moods = 0, leaps = 0, naps = 0;
     t = (Game){0};
     Save p = owner;
     p.area = BIG_ROOM, p.x = -5.2f, p.z = -4.2f;
@@ -255,17 +255,23 @@ static void days(void) {
     for (int i = 0; i < 24 * 60 * 60; i++) {
         t.p.clock = (int)((long long)i * DAY_TICKS / (24 * 60 * 60));
         float x = t.pets.cat.x, z = t.pets.cat.z;
+        int up = t.pets.cat.leap;
         petsTick(&t);
-        assert(!i || dist(t.pets.cat.x - x, t.pets.cat.z - z) < .03f);
+        assert(!i || dist(t.pets.cat.x - x, t.pets.cat.z - z) < (up ? .08f : .03f)); // Quicker, but never from nowhere
+        leaps += t.pets.cat.leap == LEAP_TICKS;
+        naps |= 1 << t.pets.cat.mood;
+        if (t.pets.cat.mood == SIT_CAT || t.pets.cat.mood == NAP) // Wherever he lands, that's exactly where he meant to be
+            assert(dist(t.pets.cat.x - claudeSpots[t.pets.cat.spot].x, t.pets.cat.z - claudeSpots[t.pets.cat.spot].z) < .07f && fabsf(t.pets.cat.y - claudeSpots[t.pets.cat.spot].y) < .01f);
         assert(fabsf(t.pets.cat.x) < BIG_WIDE - .5f && fabsf(t.pets.cat.z) < BIG_DEEP - .5f && t.pets.cat.y >= 0 && t.pets.cat.y < 1.5f);
         spots |= 1 << t.pets.cat.spot, perches |= 1 << t.pets.bird.perch, moods |= 1 << t.pets.bird.mood;
         assert(t.p.hp == 100);
     }
-    assert(spots == 31 && perches == 31 && !(~moods & (1 << SIT | 1 << TALKING | 1 << PREEN | 1 << DANCE | 1 << STRETCH | 1 << UPSIDE_DOWN)));
+    assert(spots == 31 && perches == 31 && !(~moods & (1 << SIT | 1 << TALKING | 1 << PREEN | 1 << DANCE | 1 << STRETCH | 1 << UPSIDE_DOWN | 1 << RUFFLE | 1 << BIRD_NAP)));
+    assert(leaps >= 4 && !(~naps & (1 << LOAF | 1 << WASH | 1 << SIT_CAT | 1 << NAP | 1 << LONG_STRETCH | 1 << WALKING_CAT)));
     // The dog, for a day, with somebody standing in the way
     p.area = BACK_YARD, p.x = 0, p.z = 2;
     resume(&t, p);
-    int went = 0;
+    int went = 0, did = 0;
     for (int i = 0; i < 24 * 60 * 60; i++) {
         t.p.clock = (int)((long long)i * DAY_TICKS / (24 * 60 * 60));
         if (i % 9000 == 4500) {
@@ -279,9 +285,45 @@ static void days(void) {
             fprintf(stderr, "Sasha's in something at %.1f %.1f, %d\n", x, z, t.pets.dog.mood);
         assert(!petsSolid(BACK_YARD, x, z, .3f, 0) && fabsf(x) < YARD_WIDE - 1 && fabsf(z) < YARD_DEEP - 1);
         went |= 1 << ((x > 0) + 2 * (z > 0));
+        did |= 1 << t.pets.dog.mood;
     }
-    assert(went == 15);
+    assert(went == 15 && !(~did & (1 << LIE | 1 << STROLL | 1 << SIT_DOG | 1 << DOG_NAP | 1 << SHAKE_DOG | 1 << PLAY_BOW | 1 << GREETING)));
     puts("PASS a day in the life of all three");
+}
+// If it says that she gives you a paw, she gives you a paw.
+static void wordsAndDeeds(void) {
+    static const struct {
+        int site, mood;
+        const char *says;
+    } does[] = {{STELLUM, UPSIDE_DOWN, "looks at you upside down"}, {STELLUM, RUFFLE, "Stellum puffs up"}, {STELLUM, BLUSHING, "Stellum blushes"}, {STELLUM, BOWING, "leans over"}, {STELLUM, DANCE, "small dance"},
+                {CLAUDE, KNEAD, "orange paw"}, {CLAUDE, KNEAD, "against your hand"}, {CLAUDE, SLOW_BLINK, "very slowly"}, {CLAUDE, SNEEZE, "sneezes"},
+                {SASHA, GIVE_PAW, "gives you a paw"}, {SASHA, THUMP, "back leg"}, {SASHA, TUMMY, "rolls over"}, {SASHA, SIT_DOG, "both arms"}};
+    unsigned seen = 0;
+    for (int k = 0; k < HOUSE_PETS; k++)
+        for (int i = 0; i < 160; i++) {
+            Save p = owner;
+            p.area = k == SASHA_PET ? BACK_YARD : BIG_ROOM, p.x = 0, p.z = -3, p.clock = 9000 + 7 * i;
+            p.pets = 7u * MET_PET | 2u << BOND | 2u << (BOND + 3) | 2u << (BOND + 6);
+            t = (Game){0};
+            resume(&t, p);
+            placePets(&t);
+            int site = k == STELLUM_PET ? STELLUM : k == CLAUDE_PET ? CLAUDE : SASHA;
+            const char *line = petsVisit(&t, site);
+            assert(line);
+            t.page = PLAY;
+            for (int j = 0; k == STELLUM_PET && j < 110; j++)
+                petsTick(&t);
+            int mood = k == STELLUM_PET ? t.pets.bird.mood : k == CLAUDE_PET ? t.pets.cat.mood : t.pets.dog.mood;
+            for (unsigned j = 0; j < COUNT(does); j++)
+                if (does[j].site == site && strstr(line, does[j].says)) {
+                    if (mood != does[j].mood)
+                        fprintf(stderr, "Mood %d: %s\n", mood, line);
+                    assert(mood == does[j].mood);
+                    seen |= 1u << j;
+                }
+        }
+    assert(seen == (1u << COUNT(does)) - 1);
+    puts("PASS everybody does what it says they do");
 }
 // Everybody has a page in the Friends book, met or not, and every page can take you there.
 static void friendPages(void) {
@@ -390,6 +432,7 @@ void petsChecks(void) {
     records();
     words();
     days();
+    wordsAndDeeds();
     friendPages();
     lessons();
     walks();

@@ -1,12 +1,9 @@
 #include <stdlib.h>
-#include "thicket.h"
+#include "petlook.h"
 #include "joinery.h"
 
 // Two new places at home. The big room is a cat's idea of a room at one end
 // and a bird's idea at the other. The yard belongs to Sasha.
-void macaw(V at, float turn, float t, int mood, float flying, float size, bool hang);
-void flatCat(V at, float turn, float t, int mood, float step, float size);
-void bigDog(V at, float turn, float t, int mood, float step, float pace, float happy, bool ball, float size);
 void macawPortrait(void);
 void dogName(float x, float y, float z);
 void yardDog(const Game *g);
@@ -251,7 +248,10 @@ void bigRoomScene(const Game *g) {
     glowPool(BIG_ROOM, 0, 4.4f, 3.4f, 70, 0xe4f4ff);
     float x = n->cat.x, z = n->cat.z;
     contact(BIG_ROOM, x, z, .4f, .46f, n->cat.y > .2f ? 0 : 120);
-    flatCat((V){x, n->cat.y, z}, n->cat.yaw, t, n->cat.mood, n->cat.step, 1.15f);
+    bool fluttering = n->bird.flying > 0 && !(g->p.pets & ON_SHOULDER); // That, he'll always look at
+    const PetSpot *there = stellumPerches + n->bird.perch;
+    float notice = fluttering ? clamp(remainderf(atan2f(there->x - x, there->z - z) - n->cat.yaw, 2 * PI), -1.1f, 1.1f) : towards(g, x, z, n->cat.yaw, 3.4f);
+    flatCat(&(Sitter){.at = {x, n->cat.y, z}, .turn = n->cat.yaw, .t = t, .size = 1.15f, .mood = n->cat.mood, .look = notice, .step = n->cat.step, .leap = n->cat.leap});
     if (g->p.pets & ON_SHOULDER)
         return;
     const PetSpot *to = stellumPerches + n->bird.perch;
@@ -259,12 +259,12 @@ void bigRoomScene(const Game *g) {
     float face = to->yaw, flying = n->bird.flying;
     if (flying > 0) {
         const PetSpot *from = stellumPerches + n->bird.was;
-        float u = 1 - flying / 48;
+        float u = 1 - flying / FLIGHT_TICKS;
         u = u * u * (3 - 2 * u);
         at = (V){from->x + (to->x - from->x) * u, from->y + (to->y - from->y) * u + 1.3f * sinf(u * PI), from->z + (to->z - from->z) * u};
         face = atan2f(to->x - from->x, to->z - from->z);
     }
-    macaw(at, face, t, n->bird.mood, flying, 1.35f, n->bird.mood == UPSIDE_DOWN);
+    macaw(&(Sitter){.at = at, .turn = face, .t = t, .size = 1.35f, .mood = n->bird.mood, .look = towards(g, at.x, at.z, face, 6), .flying = flying});
 }
 static void panel(float x, float z, bool along, float half, int seed) { // One length of fence
     for (int i = 0; i < 6; i++) {
