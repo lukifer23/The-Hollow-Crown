@@ -20,7 +20,9 @@ static const struct {
     [ERRAND_SWING] = {"Sit on the swing", "It's on your own front porch. You don't have to do anything there. That's the idea."},
     [ERRAND_GROW] = {"Grow something", "Burdock has four empty beds and a lot of seeds. It's muddy. It's meant to be."},
     [ERRAND_SHOW] = {"Win a ribbon", "The striped tent by the south gate. Bring something you grew, caught or cooked."},
-    [ERRAND_TREASURE] = {"Look at your treasures", "They're all on show under your rug, and Velvet has dusted every one."}};
+    [ERRAND_TREASURE] = {"Look at your treasures", "They're all on show under your rug, and Velvet has dusted every one."},
+    [ERRAND_FIRE] = {"Sit by the fire", "In the Snug, behind the bookcase in your big room. Lay it, light it, put your feet up."},
+    [ERRAND_GAME] = {"Play a game", "The round table in the Snug. Jigsaws, pairs, and apples in a crate. Nobody minds who wins."}};
 
 // Where to go for it, or none if that isn't something you can do yet.
 int errandSite(const Game *g, int k) {
@@ -63,6 +65,10 @@ int errandSite(const Game *g, int k) {
         return bell ? BURDOCK : -1;
     case ERRAND_SHOW:
         return bell ? SHOW_JUDGE : -1;
+    case ERRAND_FIRE:
+        return home ? SNUG_FIRE : -1;
+    case ERRAND_GAME:
+        return home ? SNUG_TABLE : -1;
     case ERRAND_TREASURE:
         return home && onShow(p) ? CELLAR_HATCH : -1;
     default:
@@ -86,7 +92,7 @@ static int sideOrder(const Save *p, short *out) {
     return n;
 }
 static bool calm(int k) { // For the bottom of the page, when you'd rather not be busy
-    return k == ERRAND_FISH || k == ERRAND_COOK || k == ERRAND_SWEETS || k == ERRAND_PETS || k == ERRAND_SWING || k == ERRAND_GROW || k == ERRAND_SHOW;
+    return k == ERRAND_FISH || k == ERRAND_COOK || k == ERRAND_SWEETS || k == ERRAND_PETS || k == ERRAND_SWING || k == ERRAND_GROW || k == ERRAND_SHOW || k == ERRAND_FIRE || k == ERRAND_GAME;
 }
 // Five ideas: the long story, somebody, a notice, somewhere, and something
 // gentle. Whatever's missing is made up from the ones that are left.

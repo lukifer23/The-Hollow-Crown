@@ -137,6 +137,8 @@ void figure(const Game *g, Guest who, V at, float home, float reach, int seed) {
         return;
     bool close = dist(g->p.x - at.x, g->p.z - at.z) < reach;
     float to = atan2f(g->p.x - at.x, g->p.z - at.z);
+    if (dist(eye.x - at.x, eye.z - at.z) < .5f && eye.y < at.y + 2) // All you'd see is the inside of their hair
+        return;
     Manners m = mannersOf(g, seed, at, close ? to : home + .18f * sinf(g->poseTime * DT * .31f + seed), reach > 0, close);
     float face = m.face;
     m.asleep = who.outfit & DOZING_OFF;

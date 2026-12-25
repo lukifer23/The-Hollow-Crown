@@ -160,7 +160,9 @@ static void glasshouse(Color wall) {
 void cottageOutside(const Save *p) {
     cottagePaint[0] = walls[wallColor(p)];
     cottagePaint[1] = roofs[roofColor(p)];
+    cottagePaint[2] = doorInk(p);
     house(COTTAGE_HOUSE);
+    towerOutside(p, cottagePaint[0], cottagePaint[1]);
     float y = ground(10, -12);
     Face front = {10, -15, 0, -1};
     if (built(p, WORK_BOXES)) {
@@ -597,7 +599,15 @@ static void elevation(const Save *p, int hot, float pulse) {
     rect(x - 58, y - 62, 116, 62, wall, 255);
     FACE(-70, 58, 70, 58, 0, 132, roof, 255);
     FACE(-46, 62, 46, 62, 0, 112, shade(wall, .94f), 255);
-    rect(x - 13, y - 42, 26, 42, 0x4d9a8c, 255);
+    { // The tower's round the back. You can see the top of it from here
+        FACE(40, 74, 72, 74, 72, 104, shade(wall, .95f), 255);
+        FACE(40, 74, 72, 104, 40, 104, shade(wall, .95f), 255);
+        FACE(35, 102, 77, 102, 56, 146, roof, 255);
+        rect(x + 51, y - 98, 10, 15, 0xffe08a, 255);
+        rect(x + 55, y - 160, 2, 16, GOLD, 255);
+        FACE(57, 160, 57, 150, 72, 155, choiceInk(TOWER_FLAG, snugColor(p, TOWER_FLAG)), 255);
+    }
+    rect(x - 13, y - 42, 26, 42, doorInk(p), 255);
     rect(x + 6, y - 20, 3, 3, GOLD, 255);
     for (int k = -1; k <= 1; k += 2) {
         rect(x + 37 * k - 12, y - 44, 24, 22, 0xffe08a, 255);

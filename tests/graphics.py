@@ -1976,6 +1976,20 @@ for q in bright: # Close enough to be one star
 assert sum(len(h)>3 for h in heaps)>=4, [len(h) for h in heaps]
 print("PASS a gap in the stars, and who was in it")
 
+evening = capture(("theSnug","feetUp","jigsaw","allHome","pairs","fourInARow","bookOfColors","smokeFromTheTower"), width=320, route="build/eveningin.txt",
+                  index="build/eveningin-points.txt", verify=True)
+least(evening,"theSnug",(60,90,560,420),lambda r,g,b:r<70 and 95<g<150 and 95<b<160,8000) # Two armchairs
+least(evening,"theSnug",(290,200,350,280),lambda r,g,b:r>225 and 110<g<200 and b<100,120) # A fire in
+least(evening,"feetUp",(0,180,120,310),lambda r,g,b:b>190 and r<110 and 60<g<190,60) # And it's gone blue
+half, whole = (evening[k].crop((12,60,332,420)) for k in ("jigsaw","allHome"))
+assert ImageChops.difference(half,whole).getbbox() # Still in pieces, and then not
+light = lambda r,g,b:200<r<230 and 225<g<245 and 195<b<220
+least(evening,"pairs",(180,60,460,420),light,30000) # Every card face up
+least(evening,"fourInARow",(20,120,380,460),lambda r,g,b:r>210 and 50<g<95 and b<80,2500)
+least(evening,"bookOfColors",(0,0,640,220),lambda r,g,b:r<215 and g>200 and b>200 and g>r+12,20000) # Duck-egg walls
+least(evening,"smokeFromTheTower",(200,40,340,120),lambda r,g,b:r<80 and 80<g<130 and 100<b<150,700) # A pointed blue roof
+print("PASS a room with a fire in it, a whole picture, four apples in a row and a tower")
+
 lost = capture(("whatNext","moreIdeas","wheresTalla","followTheLights","lightsToTheRiver","smallHands"), width=320, route="build/whatnow.txt",
                index="build/whatnow-points.txt", verify=True)
 paper = lambda r,g,b:abs(r-248)<3 and abs(g-224)<3 and abs(b-176)<3

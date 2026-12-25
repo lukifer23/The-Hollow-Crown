@@ -460,6 +460,7 @@ static void (*const checks[])(void) = {
     newsChecks,
     everybodyChecks,
     bustleChecks,
+    firesideChecks,
     whatNextChecks,
 };
 enum { PARTS = 8 };
@@ -771,6 +772,9 @@ int main(int argc, char **argv) {
     } else if (!strcmp(argv[2], "friends")) {
         beforeBellWalk();
         petsWalk();
+    } else if (!strcmp(argv[2], "eveningin")) {
+        beforeBellWalk();
+        snugWalk();
     } else if (!strcmp(argv[2], "potluck")) {
         beforeBellWalk();
         potluckWalk();

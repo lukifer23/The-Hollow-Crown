@@ -149,6 +149,12 @@ bool portraitCamera(const Game *g) {
         pitch = .3f;
         return true;
     }
+    if (g->page == TALK && g->dialog == SNUG_CHAIR) { // Over the rug, with the fire in it
+        eye = (V){-1.5f, 1.55f, .1f};
+        yaw = atan2f(1.55f - eye.x, 2.3f - eye.z);
+        pitch = .13f;
+        return true;
+    }
     if (chairSat(g) >= 0) { // In front of whoever's sitting down, and a bit to one side
         Point c = chairPlace(chairSat(g));
         float face = chairFace(chairSat(g));

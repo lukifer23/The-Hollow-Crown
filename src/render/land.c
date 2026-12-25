@@ -430,6 +430,8 @@ void room(int a) {
         treasureHall();
     else if (a == BIG_ROOM)
         bigRoom();
+    else if (a == SNUG)
+        snugRoom();
     else if (a == BACK_YARD)
         backYard();
     else if (ownRoom(a))

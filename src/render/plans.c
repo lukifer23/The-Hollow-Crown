@@ -657,6 +657,19 @@ void underMap(Game *g) {
         }
         break;
     }
+    case SNUG:
+        rect(mx(-1.7f), my(5), mx(1.7f) - mx(-1.7f), my(4.2f) - my(5), 0xb87860, 255);
+        for (int k = -1; k <= 1; k += 2)
+            rect(mx(2.f * k - .5f), my(2.2f), mx(1) - mx(0), my(1.2f) - my(2.2f), choiceInk(SNUG_CHAIRS, snugColor(p, SNUG_CHAIRS)), 255);
+        rect(mx(2.5f), my(-.9f), mx(4.1f) - mx(2.5f), my(-2.5f) - my(-.9f), 0xc48a54, 255);
+        source(SNUG_FIRE, I_STOVE, p->snug & FIRE_LIT ? TEAL : GOLD);
+        source(SNUG_CHAIR, I_HOME, CREAM);
+        source(SNUG_TABLE, I_PEOPLE, picturesHung(p) == JIGSAWS ? TEAL : GOLD);
+        source(SNUG_BOOK, I_BOOK, CREAM);
+        if (snugCaller(p) >= 0)
+            source(SNUG_GUEST, I_PEOPLE, TEAL);
+        line = p->snug & FIRE_LIT ? "The fire's in until morning. Somebody's come to sit by it. The table's on the east side." : "The fire's on the north wall. The table's on the east side, and the book of colors is by the west wall.";
+        break;
     case COTTAGE_LOFT:
         rect(mx(4.3f), my(2.7f), mx(4.9f) - mx(4.3f), my(-1.9f) - my(2.7f), 0xb98b58, 255);
         rect(mx(-4.2f), my(2.7f), mx(-1.6f) - mx(-4.2f), my(-.7f) - my(2.7f), 0xe0705a, 255);
@@ -1310,6 +1323,7 @@ void underMap(Game *g) {
           : callOf(p->area) >= 0                ? sites[callOut(callOf(p->area))].name
           : p->area == TREASURE_HALL            ? "Up to the cottage"
           : p->area == BIG_ROOM                 ? "Back to the cottage"
+          : p->area == SNUG                     ? "To the big room"
           : p->area == BACK_YARD                ? "Back indoors"
           : p->area == COTTAGE_LOFT             ? "Down the ladder"
           : p->area == SUNROOM                  ? "Out to the garden"

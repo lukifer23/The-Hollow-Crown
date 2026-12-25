@@ -306,6 +306,19 @@ typedef struct {
     unsigned char r, g, b, a;
 } Sprite;
 static Sprite ui[12000];
+static PrintVertex woodcuts[6 * JIGSAWS];
+static int woodcutCount;
+void hangWoodcut(V a, V b, V c, V d, int plate) {
+    if (woodcutCount + 6 > COUNT(woodcuts))
+        return;
+    const V at[] = {a, b, c, d};
+    float left = plate % PRINT_COLS, top = plate / PRINT_COLS;
+    for (int j = 0; j < 6; j++) {
+        int i = j < 3 ? j : j == 3 ? 0 : j - 2;
+        float u = (left + (i == 1 || i == 2 ? .985f : .015f)) / PRINT_COLS, v = (top + (i > 1 ? .015f : .985f)) / PRINT_ROWS;
+        woodcuts[woodcutCount++] = (PrintVertex){at[i], 255, 255, 255, 226, (uint16_t)(u * 65535), (uint16_t)(v * 65535)};
+    }
+}
 static int count;
 static bool behind;
 static void sprite(float x, float y, float w, float h, float u, float v, float du, float dv,
@@ -421,6 +434,17 @@ void drawChapterAt(int x, int y, int w, int h, int i) {
 }
 void drawChapter(int x, int y, int i) {
     drawChapterAt(x, y, PRINT_W, PRINT_H, i);
+}
+// Some of a woodcut, in squares: which one goes in each place, left to right.
+void jigsawSheet(int x, int y, int w, int h, int plate, int side, const signed char *order, int gap) {
+    flush(atlas, 1);
+    float u = (plate % PRINT_COLS) / (float)PRINT_COLS, v = (plate / PRINT_COLS) / (float)PRINT_ROWS;
+    float du = 1.f / (PRINT_COLS * side), dv = 1.f / (PRINT_ROWS * side);
+    for (int i = 0; i < side * side; i++) {
+        int from = order[i], edge = from == i ? 0 : gap;
+        sprite(x + i % side * w + edge, y + i / side * h + edge, w - 2 * edge, h - 2 * edge, u + from % side * du, v + from / side * dv, du, dv, 0xffffff, 255);
+    }
+    flush(storyTex, 0);
 }
 enum { LETTER_W = 256, LETTER_H = 184 };
 static void showLetters(void) {
@@ -955,7 +979,7 @@ bool frame(Game *g) {
         return false;
     if (w != width)
         resize(w);
-    nv = printCount = 0;
+    nv = printCount = woodcutCount = 0;
     clearStills();
     Uint64 start = SDL_GetPerformanceCounter();
     scene(g);
@@ -986,6 +1010,16 @@ bool frame(Game *g) {
         VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(PrintVertex), &prints[0].r);
         VertexAttribPointer(2, 2, GL_UNSIGNED_SHORT, 1, sizeof(PrintVertex), &prints[0].u);
         batch(0, printCount);
+        DisableVertexAttribArray(2);
+    }
+    if (woodcutCount) {
+        cameraUniforms(facesP, a);
+        BindTexture(GL_TEXTURE_2D, storyTex);
+        EnableVertexAttribArray(2);
+        VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(PrintVertex), woodcuts);
+        VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(PrintVertex), &woodcuts[0].r);
+        VertexAttribPointer(2, 2, GL_UNSIGNED_SHORT, 1, sizeof(PrintVertex), &woodcuts[0].u);
+        batch(0, woodcutCount);
         DisableVertexAttribArray(2);
     }
     cameraUniforms(worldP, g->page == MOVES ? TRAINING : a);

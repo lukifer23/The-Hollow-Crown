@@ -4490,3 +4490,63 @@ Times are in milliseconds.
 * **Installed on all three,** the second and the third over 1.09, the original over 1.07. Their saves were copied off first, and they're the same, byte for byte, after installing and starting. What they had before is kept at `.pre-110`.
 * **They start** in 3.2 to 3.4 seconds.
 * **Still to do by hand:** nothing in this one needs a new pair of eyes.
+
+## 1.11 · Home Sweet Home
+
+One player asked for good reasons to stay at home: a fire you can light, a table you can sit at, puzzles to do, and a bigger cottage from outside. This is that.
+
+![The back of the cottage by day and at night, with a tall round tower, a blue roof and smoke from the chimney](shots/home/tower.jpg)
+
+### What's new
+
+* **The Snug,** a room behind the bookcase in the big room. It has a fire that's lit in three goes and burns until sunrise, armchairs to sit in, and six friends who take turns to come round when it's lit.
+* **Three games** at the round table: sixteen jigsaws made from the pictures in Story so far, pairs, and four apples in a row against three different players.
+* **The book of colors.** Six each for the front door, the tower's flag, the wallpaper, the curtains and the chairs.
+* **A tower and a parlor** on the back of the cottage, with smoke when the fire's in.
+
+![A jigsaw half done, the same one finished, a game of apples and the book of colors](shots/home/games.jpg)
+
+A save has two new things in it: the Snug, and what's been won there. Older saves open with the room not found yet, a sea green door and no pictures up.
+
+### How the games were tested
+
+* **Every jigsaw can be earned and finished,** and getting up in the middle never loses anything.
+* **A sensible player beat Claude 60 times out of 60, Pip 51 and Velvet 32.** Velvet used to win every single time, so now they lose track now and then. Nobody takes longer than a tenth of a millisecond to think.
+* **Anybody who saved the game where the tower is now** wakes up on the grass close by, on foot or on Barley. Every spot under it was tried.
+* **A new journey, `eveningin`,** goes in, lights the fire, plays everything, chooses colors and goes out to look at the smoke.
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-111).
+
+* **Every route and check: 207 of 207,** and 207 of 207 with the memory and arithmetic checkers on.
+* **Pictures:** all 110 graphics checks and all six parts of the visibility survey.
+* **Busy views:** all seven places are inside their limits, and no limit moved.
+* **Flashing:** nothing flashes, in 25,046 looks at every journey and 225 places. It found two things first: the back of an armchair, and somebody's hair when the view was inside their head. Both are fixed.
+* **Filming and jumps:** 67 people, none of them moving badly, and nobody jumps.
+* **Packaged journeys:** 109 of 109 play from start to finish with their rewards checked.
+* **Spoiled saves:** 148,273 of them, and none opened. 157,625 forged ones: 134,614 were refused and 23,011 made sense and were played safely.
+* **Words:** 11,516 lines read, no slips.
+* **Old saves:** every layout since the first opens.
+* **Mashing buttons and nosy children:** 109 of each, and nobody found anything. The nosy ones looked at 307,750 things.
+* **ARMv7, under emulation:** all 208 routes and checks, the old saves and the sound.
+
+The package is 32.9 MB, SHA-256 `cccd2248e3e554a84605efde8ff5fb3f6ff9e0518f9372392f401e3b7c39d4e1`.
+
+### Physical 1.11
+
+Two real Tekkos, plugged in, at 480 wide with sound on. This is the finished build. The village walk was on the second, for eleven seconds in the crowd by the bell, in the order 1.10, 1.11, 1.11, 1.10, 1.11, 1.10.
+
+| | Per second | Median | 95th | 99th | Worst |
+|---|---|---|---|---|---|
+| [The crowd by the bell, 1.10](../benchmarks/tekko/1.11-bell-with-1.10-480.csv.gz) | 44.4, 44.2, 44.2 | 18.2 | 36.4 | 37.1 | 37.4 |
+| [The crowd by the bell, 1.11](../benchmarks/tekko/1.11-bell-with-1.11-480.csv.gz) | 43.8, 43.7, 43.6 | 18.2 | 36.3 | 37.1 | 37.4 |
+| [`eveningin`, playing, on the original](../benchmarks/tekko/1.11-original-eveningin-480.csv.gz) | 49.4 | 18.1 | 36.3 | 36.5 | 48.6 |
+| [`eveningin`, playing, on the second](../benchmarks/tekko/1.11-second-eveningin-480.csv.gz) | 49.3 | 18.1 | 36.3 | 36.5 | 40.7 |
+
+Times are in milliseconds.
+
+* **Saving** took 56 ms at the most. Memory stayed under 50 MB. The journey still had its rewards after reloading, on both.
+* **Installed on the original and the second,** over 1.10. Their saves were copied off first, and they're the same, byte for byte, after installing and starting. They start in 3.2 to 3.3 seconds. What they had before is kept at `.pre-111`.
+* **The third was unplugged.** It still has 1.10, and gets the newest build when it's back.
+* **Still to do by hand:** whether anybody sits down by the fire without being told to, and whether four apples in a row is hard enough.

@@ -260,6 +260,14 @@ static void menu(Game *g, Cmd c) {
         fishBookInput(g, h);
         return;
     }
+    if (g->page == TABLE_GAMES) {
+        gamesInput(g, h);
+        return;
+    }
+    if (g->page == SWATCHES) {
+        swatchInput(g, h);
+        return;
+    }
     if (g->page == STEWPOT) {
         stewInput(g, h);
         return;

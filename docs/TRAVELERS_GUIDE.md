@@ -1575,6 +1575,40 @@ Read **The ninth goat** all the way to the wet boots. Go back and ask Len about 
 
 In Places press **A** for directions and a map, **X** to head straight out or **B** to return. Choosing a place leaves your four personal flags alone. Your region map still turns with **L1 / R1**. Up and Down browse your notes, or your visits if you haven't made a note yet. Older travelers keep every recorded landmark. Start collecting signs and passing visits on your next walk.
 
+## An Evening In
+
+**1.11** · There's a room behind the bookcase. It has a fire to light, two big armchairs, a round table with games on it, and somebody's usually coming round.
+
+![Four views of the Snug in different colors: a blue fire with lilac walls, a pink fire with green walls, and a wall full of finished pictures](shots/home/snug.jpg)
+
+**Finding it.** Go into your [big room](#four-new-friends) and look at the bookcase to the left of the fish tank. One book's red, and there's a scratch on the floor where something swings open. Pull it. The notice board and the needle know the way too.
+
+| What | What it does |
+|---|---|
+| **The fire** | Logs, then kindling, then a good blow. It burns until sunrise. Once it's going, press **A** again to change the color of the flames or make toast. |
+| **The armchairs** | Sit down for a while. It puts everything right. |
+| **The round table** | Jigsaws, pairs and apples. |
+| **The book of colors** | It's on its stand by the door. Six colors each for the front door, the flag on the tower, the wallpaper, the curtains and the armchairs. All free, and you can change your mind as often as you like. |
+| **Company** | Smoke from the chimney means that you're in. While the fire's lit, one friend a day comes and sits in the other chair. |
+
+Claude the cat gets there before you if the fire's lit. Nobody has ever seen how.
+
+### The round table
+
+![A jigsaw half done, the same one finished, a game of apples and the book of colors](shots/home/games.jpg)
+
+* **A jigsaw.** Pick a piece, then pick where it goes, and the two of them swap. When it's finished it goes in a frame, and the frame goes on the wall. There are sixteen, and they're all pictures from [your own story](#story-so-far), so you'll have more to choose from the further you've been. **B** puts it down and nothing's lost.
+* **Pairs.** Turn over two cards. If they match, they stay. There are six pairs, or ten if you'd like more to remember. Nobody's counting the time.
+* **Apples in a crate.** Take turns to drop an apple in. Four in a row wins, up, across or on a slant. **Claude** plays like a cat. **Pip** plays well, and tells you so. **Velvet** is very good, but thinks about socks sometimes.
+
+Losing doesn't cost anything. Finish three jigsaws and have one fire, and the notice on the board is done.
+
+### The tower
+
+![The back of the cottage by day and at night, with a tall round tower, a blue roof and smoke from the chimney](shots/home/tower.jpg)
+
+The cottage is bigger from outside now as well. There's a round tower with a flag on it, and a low room beside it with its own chimney. That's the Snug. Anybody who saved the game standing where they are now wakes up a few steps away, on the grass.
+
 ## I spy
 
 **1.09** · Things go by now, whether you're watching or not. There are twelve to spot, and none of them needs anything from you.

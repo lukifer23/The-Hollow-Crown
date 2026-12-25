@@ -126,6 +126,40 @@ bool __wrap_frame(Game *g) {
         outWalking(strdup(getenv("WALK")));
         exit(0);
     }
+    if (getenv("TABLETOP")) { // Buttons pressed at the round table, and ! for a picture
+        static Game h;
+        Save p = everywhere;
+        if (getenv("SNUG"))
+            sscanf(getenv("SNUG"), "%i,%i", (int *)&p.snug, (int *)&p.games);
+        p.area = SNUG, p.x = 2, p.z = -3;
+        h = (Game){.p = p, .opt = {.mode = 1, .res = 2, .steady = true}};
+        resume(&h, h.p);
+        h.p.x = 2, h.p.z = -3;
+        openGames(&h);
+        int n = 0;
+        for (const char *k = getenv("TABLETOP"); *k; k++) {
+            static const char keys[] = "abudlr";
+            static const int press[] = {A, B, UP, DOWN, LEFT, RIGHT};
+            const char *at = strchr(keys, *k);
+            if (*k == 'c')
+                h.page = SWATCHES;
+            else if (*k == '!') {
+                char name[16];
+                snprintf(name, sizeof name, "t%d", n++);
+                h.poseTime = 400;
+                for (int t = 0; t < 3; t++)
+                    __real_frame(&h);
+                picture(name);
+            } else if (h.page == SWATCHES)
+                swatchInput(&h, at ? press[at - keys] : 0);
+            else
+                for (int t = 0; t < (*k == 'w' ? 60 : 1); t++)
+                    gamesInput(&h, at ? press[at - keys] : 0);
+            if (h.notice)
+                h.notice--;
+        }
+        exit(0);
+    }
     char *list = strdup(getenv("SIGHTS"));
     for (char *s = strtok(list, ";"); s; s = strtok(NULL, ";")) {
         char name[40];
@@ -133,6 +167,8 @@ bool __wrap_frame(Game *g) {
         float y;
         assert(sscanf(s, "%39s %d %f %f %f %f %f %d", name, &area, &where.x, &y, &where.z, &toward, &tipped, &clock) == 8);
         Save p = everywhere;
+        if (getenv("SNUG")) // The fire, the colors, and what's on the wall
+            sscanf(getenv("SNUG"), "%i,%i", (int *)&p.snug, (int *)&p.games);
         p.area = area, p.x = where.x - 1.2f * sinf(toward), p.z = where.z - 1.2f * cosf(toward), p.yaw = toward, p.clock = clock;
         static Game h;
         h = (Game){.p = p, .opt = {.mode = 1, .res = 2, .steady = true}};
@@ -143,6 +179,8 @@ bool __wrap_frame(Game *g) {
         unsigned worst = 0;
         for (int t = 0; t < 12; t++) {
             h.page = PLAY, h.tick = h.poseTime = 400 + t;
+            if (getenv("SAYING"))
+                h.page = TALK, h.dialog = atoi(getenv("SAYING")), h.speaking = 200;
             __real_frame(&h);
         }
         placed = false;

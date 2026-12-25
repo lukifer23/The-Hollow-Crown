@@ -329,7 +329,7 @@ static void dressed(int index, House b, float y, float peak, bool north) {
     }
 }
 
-Color cottagePaint[2] = {0xffebbf, 0x315769}; // Walls and roof. See annex.c.
+Color cottagePaint[3] = {0xffebbf, 0x315769, 0x3d7773}; // Walls, roof and front door. See annex.c.
 static void facade(Wall w, int style, float h, float peak, Color roof, bool front, bool gable) {
     float a = w.width;
     bool tall = h > 4.18f;
@@ -360,7 +360,7 @@ static void facade(Wall w, int style, float h, float peak, Color roof, bool fron
             glass(w, i * a * .684f, 3.227, .385, shutters, false);
     }
     if (front)
-        threshold(w, style == 1 ? 0x3d7773 : 0x994c2d);
+        threshold(w, style == 1 ? cottagePaint[2] : 0x994c2d);
     else if (a <= 3.45f)
         glass(w, 0, 1.035f, .62, shutters, true);
     else
@@ -439,7 +439,7 @@ void house(int index) {
             plinth((Wall){x + w * j, y, z, j, 0, d}, 70 + j);
             dormer((Wall){x, y, z, 0, -1, w}, j, j < 0 ? .1f : .9f, h, peak, cottagePaint[0], b.roof);
         }
-        vine((Wall){x, y, z + d, 0, 1, w}, .4f, 3.1f, -.5f, 0xf07ba4, 63);
+        vine((Wall){PARLOR_X, ground(PARLOR_X, PARLOR_Z), PARLOR_Z, 0, 1, PARLOR_WIDE}, 0, 2, .12f, 0xf07ba4, 63);
         vine((Wall){x - w, y, z, -1, 0, d}, 1.75f, 2.9f, .4f, 0xfff0d4, 67);
     } else
         dressed(index, b, y, peak, north);

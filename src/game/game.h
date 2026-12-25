@@ -123,7 +123,9 @@ enum {
     STEWPOT,
     FISH_BOOK,
     SHOW_TABLE,
-    WHAT_NEXT
+    WHAT_NEXT,
+    TABLE_GAMES, // In the Snug. See fireside.h
+    SWATCHES
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -180,7 +182,7 @@ enum {
 typedef struct {
     uint64_t chapters, sides; // One bit each, and room for 64 of either
 } BoardNews;
-enum { LIST_SIDES = 39 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_SIDES = 40 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_ASIDE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -349,6 +351,7 @@ enum {
     BIG_ROOM = 84,      // Through the new door in the cottage. See pets.h.
     BACK_YARD = 85,
     STARLESS = 86, // The first of the Starless Isles. See isles.h.
+    SNUG = 87,     // Behind the bookcase in the big room. See fireside.h.
     AREAS
 };
 typedef struct {
@@ -967,6 +970,13 @@ enum {
     GAME_SPOT = RUNAWAY + 3,
     ISLE_KETTLE = GAME_SPOT + 6,
     ISLE_EDGE,
+    SNUG_DOOR, // The room in the tower. See fireside.h
+    SNUG_OUT,
+    SNUG_FIRE,
+    SNUG_CHAIR,
+    SNUG_TABLE,
+    SNUG_BOOK,
+    SNUG_GUEST,
     VISITOR_CHAIR, // One in every town. See news.h
     BOOK_STAND_SITE = VISITOR_CHAIR + CHAIRS, // In the cottage, if you've put it out
     LAST_SITE = BOOK_STAND_SITE,
@@ -1096,6 +1106,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "gully.h"
 #include "trove.h"
 #include "pets.h"
+#include "fireside.h"
 #include "money.h"
 #include "cooking.h"
 #include "tackle.h"
@@ -1364,6 +1375,8 @@ typedef struct {
     Trove trove;
     Skies skies;
     PetsNow pets;
+    Snug snug;
+    TableTop table;
     short sheets[PEGS]; // Ticks until each washing line is up again
     bool sitting; // Only ever somebody else's
     Cable line;
@@ -1693,6 +1706,26 @@ void petsMorning(Save *p);
 bool petsOpen(const Save *p, int site);
 bool petsSolid(int area, float x, float z, float r, float height);
 const char *petsVisit(Game *g, int site);
+bool validSnug(const Save *p);
+void snugMorning(Save *p);
+bool snugOpen(const Save *p, int site);
+int snugColor(const Save *p, int k); // One of the five things in the book of colors
+int sparkColor(const Save *p);
+int picturesHung(const Save *p);
+bool pictureHung(const Save *p, int k);
+enum { SNUG_CALLERS = 6 };
+int snugCaller(const Save *p); // Who's come to sit by the fire, or -1
+int callerSite(int k);
+const char *snugVisit(Game *g, int site);
+void swatchInput(Game *g, unsigned hit);
+bool printKnown(const Save *p, int plate); // Whether that woodcut is in the story so far
+bool jigsawKnown(const Save *p, int k);
+int jigsawsKnown(const Save *p);
+void openGames(Game *g);
+void gamesInput(Game *g, unsigned hit); // Every tick, because apples take time to fall
+int crateTop(const signed char *crate, int column);
+bool rowOfFour(const signed char *crate, int who, unsigned long long *where);
+int rivalColumn(TableTop *t);
 int petTalk(const Game *g);
 void placePets(Game *g);
 void petsTick(Game *g);
@@ -1932,7 +1965,7 @@ bool clubBlocks(const Save *p, int area, float x, float z, float r);
 void clubInput(Game *g, unsigned hit);
 void openClubBook(Game *g, int page);
 const char *clubVisit(Game *g, int site);
-bool ownRoom(int area); // The loft, the sunroom, the cellar, the big room and the yard
+bool ownRoom(int area); // The loft, the sunroom, the cellar, the big room, the Snug and the yard
 void kittenLine(const Save *p, char *out, int size);
 void lightLine(const Save *p, char *out, int size);
 bool roomForDawn(const Game *g);

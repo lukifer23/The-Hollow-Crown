@@ -410,7 +410,9 @@ static const SideNotice sides[SIDE_NOTICES] = {
     [SIDE_BOOK] = {"The Book of Everybody", "Ivi's book has eighty creatures in it and not ONE person. I've sewn in more pages. Would you go and say hello?   - Una",
                    "Say hello to sixty people. The needle finds them."},
     [SIDE_SPY] = {"I spy", "There's a goose teaching a class! And somebody's hat got away again. Una sewed me one more page, for things going by.   - Ivi",
-                  "Spot eight of the twelve. Press X in Ivi's book."}};
+                  "Spot eight of the twelve. Press X in Ivi's book."},
+    [SIDE_SNUG] = {"Pull the red book", "I bricked up a door in your big room, and put a bookcase over it. Then I felt bad about it. So pull the red book.   - Talla",
+                   "Light the fire in the Snug, and finish three jigsaws."}};
 const SideNotice *sideNotice(int k) {
     return (unsigned)k < SIDE_NOTICES ? sides + k : NULL;
 }
@@ -472,6 +474,8 @@ bool sideDone(const Save *p, int k) {
         return folkCount(p) >= ENOUGH_FOLK;
     case SIDE_SPY:
         return spiedCount(p) >= ENOUGH_SPIED;
+    case SIDE_SNUG:
+        return p->snug & LIT_ONCE && picturesHung(p) >= ENOUGH_JIGSAWS;
     case SIDE_SAGE:
         return lessonsLearned(p) == ALL_LESSONS;
     case SIDE_BODKIN:
@@ -541,6 +545,7 @@ bool sideOpen(const Save *p, int k) {
         return sideOpen(p, SIDE_CLUB) || sideDone(p, SIDE_CLUB) || p->skies & MET_IZZY;
     case SIDE_TUNES:
     case SIDE_FRIENDS:
+    case SIDE_SNUG:
         return p->flags & DEED;
     case SIDE_SAGE:
         return beenTo(p, MAP_COAST);
@@ -579,7 +584,7 @@ int framesNext(const Save *p) {
 int sideArea(const Save *p, int k) {
     static const int areas[SIDE_NOTICES] = {ROADHOUSE, INN_CELLAR, BRIAR, THORNWILD, THORN_COURT, CRYPT, OLD_WORKINGS, UNLIT_ROOMS,
                                             LOOKING_ROOMS, ARMORY, BAD_WINTER, FIELD, CAT_HOTEL, FIELD, FIELD, FIELD, FIELD};
-    if (k == SIDE_CALLS || k == SIDE_VISITS || k == SIDE_FRIENDS || k == SIDE_SAGE || k == SIDE_MONEY || k == SIDE_POT || k == SIDE_FISH || k == SIDE_SHOW)
+    if (k == SIDE_CALLS || k == SIDE_VISITS || k == SIDE_FRIENDS || k == SIDE_SAGE || k == SIDE_MONEY || k == SIDE_POT || k == SIDE_FISH || k == SIDE_SHOW || k == SIDE_SNUG)
         return sites[sideSite(p, k)].area;
     if (k == SIDE_NEWS || k == SIDE_CHAIRS || k == SIDE_BOOK || k == SIDE_SPY)
         return sideSite(p, k) < 0 ? FIELD : sites[sideSite(p, k)].area;
@@ -659,6 +664,8 @@ int sideSite(const Save *p, int k) {
         return BED; // They'd all like it to be tomorrow
     case SIDE_SAGE:
         return ANDARNA;
+    case SIDE_SNUG:
+        return !(p->snug & SAW_SNUG) ? SNUG_DOOR : p->snug & LIT_ONCE ? SNUG_TABLE : SNUG_FIRE;
     case SIDE_POT:
         return p->flags & DEED ? STIR_POT : HEARTH;
     case SIDE_SHOW:

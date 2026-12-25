@@ -366,6 +366,30 @@ int main(int argc, char **argv) {
         country = FIELD;
         places_ += 3;
     }
+    if (MINE(320)) { // The Snug, in every color, with every picture up and somebody round
+        allowed = .012f;
+        g = (Game){.page = PLAY, .poseTime = 77};
+        for (int k = 0; k < SNUG_COLORS; k++) {
+            g.p = (Save){.hp = 100, .area = SNUG, .z = -3, .clock = 9000, .sunrises = k, .weapon = SWORD, .flags = ARMED | DEED, .pets = 15u * MET_PET, .games = GAMES_BITS};
+            g.p.snug = SAW_SNUG | LIT_ONCE | FIRE_LIT | (k % SPARK_COLORS) * SPARKS;
+            for (int c = 0; c < SNUG_CHOICES; c++)
+                g.p.snug |= (unsigned)k << (CHOICES + 3 * c);
+            g.page = k % 2 ? TALK : PLAY, g.dialog = SNUG_CHAIR; // Sitting in it, every other time
+            country = SNUG;
+            eye = (V){0, 2, -3};
+            nv = 0;
+            snugRoom();
+            snugScene(&g);
+            scan("The Snug", false, one ? 20 : 0);
+        }
+        g.p.snug &= ~FIRE_LIT;
+        nv = 0;
+        snugRoom();
+        snugScene(&g);
+        scan("The Snug, with the fire out", false, one ? 20 : 0);
+        country = FIELD;
+        places_ += 2;
+    }
     if (MINE(306)) { // Every stool, a hole in the ice, and a very full tank
         allowed = .012f;
         g = (Game){.page = PLAY, .poseTime = 77};

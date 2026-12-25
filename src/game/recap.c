@@ -160,6 +160,9 @@ static unsigned long long witnessed(const Save *p) {
     return pages;
 }
 
+bool printKnown(const Save *p, int plate) {
+    return witnessed(p) >> plate & 1;
+}
 int recapCount(const Save *p) {
     return __builtin_popcountll(witnessed(p));
 }

@@ -529,6 +529,17 @@ static const Fixture fixtures[] = {{WINDMERE, -1, 28.8f, -10, .92f, .98f, 8},
                                    {SCHOOLROOM, -1, 2.51f, -2.65f, 1.61f, .69f, .88f},
                                    {SCHOOLROOM, -1, -2.51f, .13f, 1.61f, .69f, .88f},
                                    {SCHOOLROOM, -1, 2.51f, .13f, 1.61f, .69f, .88f},
+                                   {SNUG, SNUG_FIRE, 0, 4.6f, 1.7f, .4f, 4},
+                                   {SNUG, SNUG_CHAIR, 2, 1.7f, .55f, .5f, 1.1f},
+                                   {SNUG, SNUG_GUEST, -2, 1.7f, .55f, .5f, 1.1f},
+                                   {SNUG, SNUG_TABLE, 3.3f, -1.7f, .9f, 0, .9f},
+                                   {SNUG, -1, 4.8f, -1.7f, .3f, 0, .6f}, // Whoever you're playing sits there
+                                   {SNUG, SNUG_BOOK, -3.7f, -2.9f, .4f, .32f, 1.1f},
+                                   {SNUG, -1, 2.7f, 4.4f, .6f, .42f, 1}, // Logs
+                                   {SNUG, -1, -4.7f, 3.9f, .75f, .55f, 1.6f}, // A globe and some ferns
+                                   {SNUG, -1, 5.4f, 3.7f, .35f, .8f, 1.7f}, // Boxes of games
+                                   {FIELD, -1, 12.1f, -8.85f, 1.04f, 0, 6}, // The tower, and the parlor beside it
+                                   {FIELD, -1, 9.6f, -8.5f, 1.55f, .5f, 3},
                                    {HOME, LOOM, 0, 4.811, .9f, .21f, 3.22f},
                                    {HOME, BED, -3, 2, 1, 1.65f, .85f},
                                    {HOME, STORE, 3, 2, .81f, .49f, 2.2},

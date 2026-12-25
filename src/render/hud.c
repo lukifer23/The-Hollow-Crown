@@ -524,6 +524,12 @@ void hud(Game *g) {
     case FISH_BOOK:
         fishBook(g);
         break;
+    case TABLE_GAMES:
+        gamesPanel(g);
+        break;
+    case SWATCHES:
+        swatchPanel(g);
+        break;
     case STEWPOT:
         stewPanel(g);
         break;

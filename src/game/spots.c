@@ -38,6 +38,8 @@ bool siteStands(const Game *g, int i) {
         return false;
     if (i >= ODD_PLACE && i < IZZY_BARR && !troveOpen(p, i))
         return false;
+    if (i >= SNUG_DOOR && i <= SNUG_GUEST)
+        return snugOpen(p, i);
     if (i == BOOK_STAND_SITE)
         return placedAt(p, BOOK_STAND);
     if (i >= VISITOR_CHAIR && !chairOut(p, i - VISITOR_CHAIR))

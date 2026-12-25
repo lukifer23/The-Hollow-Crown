@@ -48,7 +48,12 @@ void homeRoom(int area);
 void homeScene(const Game *g);
 void cottageCat(const Game *g);
 
-extern Color cottagePaint[2];
+extern Color cottagePaint[3];
+Color doorInk(const Save *p);
+void towerOutside(const Save *p, Color wall, Color roof);
+void towerSmoke(const Game *g);
+void snugRoom(void);
+void snugScene(const Game *g);
 void house(int index);
 void cottageOutside(const Save *p);
 void cottageFittings(const Save *p);

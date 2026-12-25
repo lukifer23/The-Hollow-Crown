@@ -95,7 +95,7 @@ static bool windAgain(float x, float z, int tries) {
     }
     return true;
 }
-static bool wind(float x, float z) {
+bool wind(float x, float z) { // Round whatever's in the way
     return windAgain(x, z, 0);
 }
 // By the needle over any distance, and then the last few steps to wherever there's room to stand.

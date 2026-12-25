@@ -445,7 +445,7 @@ void scene(Game *g) {
     float room = mounted ? 1.88f : backcountry ? 1.97f : 1.15f;
     if (g->page == TITLE)
         coverCompany(g);
-    if (chairSat(g) >= 0) // Whatever that town's own camera thinks
+    if (chairSat(g) >= 0 || (g->page == TALK && g->dialog == SNUG_CHAIR)) // Whatever that town's own camera thinks
         portrait = portraitCamera(g);
     bool showPlayer = !portrait && (g->page != TITLE || coverTraveler(g)) && (g->cart.active || g->line.active || g->page == SKATING ||
                                     dist(eye.x - p.x, eye.z - p.z) > room);
@@ -485,7 +485,7 @@ void scene(Game *g) {
     if (showPlayer && cupLight(&p) && g->page != TITLE)
         glowPool(a, p.x, p.z, 1.9f + .05f * sinf(t * 3), 120, 0x8fd8ff);
     for (int i = 0; i < SITES; i++) {
-        if ((i >= GILT_KID && i <= HIGH_CALL) || (i >= JUNIPER && i < HOMELY) || (i >= WAYBELL && i <= WAYBELL_LAST) || i == STELLUM || i == CLAUDE || i == SASHA || i == ANDARNA || petTalk(g))
+        if ((i >= GILT_KID && i <= HIGH_CALL) || (i >= JUNIPER && i < HOMELY) || (i >= WAYBELL && i <= WAYBELL_LAST) || i == STELLUM || i == CLAUDE || i == SASHA || i == ANDARNA || i == SNUG_FIRE || i == SNUG_CHAIR || i == SNUG_GUEST || petTalk(g))
             continue; // You can see them perfectly well
         if (i >= VISITOR_CHAIR)
             continue;
@@ -712,6 +712,7 @@ void scene(Game *g) {
         glassTrail(g);
         gullyGate(g);
         homewardLamp(g);
+        towerSmoke(g);
         weatherStation(g);
         fathomsPitch(g);
         fishingStools(g);
@@ -816,6 +817,8 @@ void scene(Game *g) {
         treasureScene(g);
     else if (a == BIG_ROOM)
         bigRoomScene(g);
+    else if (a == SNUG)
+        snugScene(g);
     else if (a == BACK_YARD)
         backYardScene(g);
     else if (ownRoom(a))

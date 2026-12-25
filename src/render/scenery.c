@@ -599,7 +599,7 @@ static struct {
     bool made;
 } cottage;
 bool cottageGeometry(const Save *p, GLuint worldP, const Frustum *f) {
-    unsigned key = p->cottage & (POT_STAGE - 1);
+    unsigned key = (p->cottage & (POT_STAGE - 1)) + (p->snug >> CHOICES & 63) * POT_STAGE; // The door and the flag
     if (!cottage.made || cottage.key != key) {
         Uint64 begin = SDL_GetPerformanceCounter();
         int start = nv;

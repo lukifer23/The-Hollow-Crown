@@ -92,6 +92,7 @@ void cellarWalk(void);
 void treasuresWalk(void);
 void fullHallWalk(void);
 void troveChecks(void);
+bool wind(float x, float z);
 void strollTo(int site); // Over any distance, to wherever there's room to stand
 void weatherWalk(void);
 void skiesChecks(void);
@@ -107,6 +108,8 @@ void newsChecks(void);
 void whatsNextWalk(void);
 void everybodyChecks(void);
 void bustleChecks(void);
+void firesideChecks(void);
+void snugWalk(void);
 void sayHelloWalk(void);
 void whatNextChecks(void);
 int leadsTo(int site);

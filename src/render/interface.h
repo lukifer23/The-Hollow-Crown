@@ -123,6 +123,10 @@ enum {
 };
 void drawChapterAt(int x, int y, int w, int h, int i);
 void drawChapter(int x, int y, int i);
+void jigsawSheet(int x, int y, int w, int h, int plate, int side, const signed char *order, int gap);
+void gamesPanel(const Game *g);
+void swatchPanel(const Game *g);
+Color choiceInk(int k, int c);
 void drawJournal(Game *g);
 void surveyPanel(const Game *g);
 bool mapTrail(Game *g,int (*mx)(float),int (*my)(float),bool local);

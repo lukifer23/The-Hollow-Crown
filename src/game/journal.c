@@ -220,6 +220,7 @@ const char *hintFor(const Game *g, int quest) {
     if (ownRoom(p->area))
         return p->area == SUNROOM ? "This is your sunroom. The pots like water once a day. The door's at the south end."
                : p->area == BIG_ROOM  ? "This is your big room. Stellum and Claude live here. The cottage is to the west, and the yard's to the east."
+               : p->area == SNUG ? "This is the Snug. Lay a fire, sit down, and play something at the table. The way out is at the south end."
                : p->area == BACK_YARD ? "This is your back yard. Sasha looks after it. The way in is at the south end."
                : p->area == TREASURE_HALL ? "This is under your rug. Everything that you find goes on show by itself. The stairs are at the south end."
                                           : "This is your loft. The ladder's at the south end.";

@@ -135,6 +135,15 @@ void bigRoom(void) {
     }
     for (int k = -1; k <= 1; k += 2)
         slab(&south, 1.16f * k, 0, 0, .06f, 3.2f, .4f, HONEYPINE);
+    // One red book that's never dusty, and a curved scratch where the whole thing swings
+    slab(&south, .3f, 1.15f, .3f, .075f, .5f, .2f, 0xe03a34);
+    for (int k = 0; k < 2; k++)
+        plate(&south, .3f, 1.23f + .27f * k, .52f, .078f, .035f, BRASSY);
+    for (int i = 0; i < 9; i++) {
+        float a = .12f + i * .15f, b = a + .13f;
+        quad((V){-1.1f + 2.1f * cosf(a), .008f, -6.55f + 2.1f * sinf(a)}, (V){-1.1f + 2.1f * cosf(b), .008f, -6.55f + 2.1f * sinf(b)}, (V){-1.1f + 2.2f * cosf(b), .008f, -6.55f + 2.2f * sinf(b)},
+             (V){-1.1f + 2.2f * cosf(a), .008f, -6.55f + 2.2f * sinf(a)}, 0xe6bd8c);
+    }
     // Ways out: west to the cottage, east to the yard
     wayThrough(&west, -4.2f, 0x4d8a9c);
     wayThrough(&east, 2.3f, 0x5f9a5a);

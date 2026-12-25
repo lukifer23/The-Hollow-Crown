@@ -69,7 +69,7 @@ The owner approved this on 24 December 2026. Each release is finished, tested an
 
 **A bigger life**
 
-* [ ] **1.11 · Home sweet home.** Good reasons to stay in: a bigger cottage outside as well as in, a fire to light, a table to sit at, games and puzzles, and more ways to make it yours.
+* [x] **1.11 · Home sweet home.** [The Snug](TRAVELERS_GUIDE.md#an-evening-in), behind the bookcase: a fire, armchairs, company, three games and a book of colors. And a tower.
 * [ ] **1.12 · The second hunt book.** A pass just for hunting: more to track, signs to read, new optional bosses, clearly signed, keepsakes worth having and another kind of gentle magic. Still never an animal.
 * [ ] **1.13 · Loose threads.** Small stories that answer questions the game already asks.
 * [ ] **1.14 · Four seasons.** Snow, blossom and falling leaves, with gardens, fishing and animals to match.
