@@ -2024,3 +2024,21 @@ least(lost,"followTheLights",(300,200,400,320),glow,60)
 least(lost,"lightsToTheRiver",(360,170,560,330),glow,150) # Beside you, not behind you
 least(lost,"smallHands",(98,70,540,100),lambda r,g,b:r<70 and 80<g<120 and 80<b<120,4000)
 print("PASS five ideas, five more, and lights along the way")
+year = capture(("firstBud","autumnComes","whump","winterComes","robin","springComes","ducklings","blossom","summerComes"), width=640,
+               route="build/fourseasons.txt", index="build/fourseasons-points.txt", verify=True)
+# Snow has light and shade in it, so the side of a tree away from the sun is nearer gray
+sky, turned = (0,0,640,280), ("autumnComes","winterComes","springComes","summerComes")
+leaf, snow, petal = lambda r,g,b:r>190 and 90<g<190 and b<90, lambda r,g,b:min(r,g,b)>185, lambda r,g,b:r>200 and g<190 and b>130 and r-g>50
+least(year,"autumnComes",sky,leaf,11000)
+least(year,"winterComes",sky,snow,60000)
+least(year,"springComes",sky,petal,7000)
+count = lambda n,test:pixels_in(year[n],sky,test)
+assert max(count(n,snow) for n in turned if n != "winterComes") < 12000
+assert count("summerComes",petal) < 500 and count("summerComes",leaf) < 3000 # Green again
+least(year,"firstBud",sky,petal,1000) # It's awake
+least(year,"whump",sky,leaf,3500)
+least(year,"robin",sky,snow,90000)
+least(year,"robin",sky,lambda r,g,b:r>190 and g<120 and b<90,300) # One red front
+least(year,"ducklings",sky,lambda r,g,b:r>110 and g>80 and b<70 and r>g,60)
+least(year,"blossom",sky,lambda r,g,b:r>140 and b>95 and r-g>30,9000)
+print("PASS a bud that woke up, and all four seasons, one after another")

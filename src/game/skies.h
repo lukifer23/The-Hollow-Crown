@@ -12,7 +12,7 @@ enum {
     SNOWMEN = 12,           // Four bits: how many there have been
     SKIES_BITS = (1 << 16) - 1
 };
-enum { FULL_SNOWMAN = 3, DANCERS = 5, TUNES_ENOUGH = 40 };
+enum { NEVER_YET = 99, FULL_SNOWMAN = 3, DANCERS = 5, TUNES_ENOUGH = 40 };
 // What the valley has in mind, beyond its ordinary showers.
 enum { DAY_SHOWERY, DAY_WINDY, DAY_SNOWY, DAY_FOGGY };
 extern const char *const skyNames[SKIES];

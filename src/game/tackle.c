@@ -233,6 +233,17 @@ static const char *fathom(Game *g) {
         return "I went to see your tank. I sat in front of it all afternoon and didn't catch a thing. Best day's fishing I've ever had.";
     if (next == GOT_AWAY)
         return "Nineteen! There's only one left. It's THIS big. No, bigger. It could be in any water, and it knows about you by now. Good luck.";
+    if (p->year & YEAR_TURNS && (g->turning.said = !g->turning.said)) { // One thing, and then the other
+        int fat[FISH_KINDS], m = 0;
+        for (int k = 0; k < FISH_KINDS - 1; k++)
+            if (plump(p, k) && fishBest(p, k))
+                fat[m++] = k;
+        if (m) {
+            int k = fat[p->sunrises % m];
+            snprintf(line, sizeof line, "It's %s, so the %s has been eating. They're never bigger. Yours was %d cm. I'd have another go, if I was a person who had goes.", seasonNames[seasonOf(p)], fishes[k].name, fishBest(p, k));
+            return line;
+        }
+    }
     snprintf(line, sizeof line, "%d of 20 in the book. Next, try for the %s. %s", n, fishes[next].name, fishes[next].hint);
     return line;
 }

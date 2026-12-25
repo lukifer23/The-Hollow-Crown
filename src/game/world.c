@@ -489,6 +489,11 @@ static const Fixture fixtures[] = {{WINDMERE, -1, 28.8f, -10, .92f, .98f, 8},
                                    {TREASURE_HALL, CELLAR_GUEST, -4, -7.4f, .34f, 0, 1.6f},
                                    {TREASURE_HALL, MUSIC_BOX, 0, 6.4f, .62f, 0, 1.2f},
                                    {FIELD, IZZY_BARR, -37, -30, .34f, 0, 1.6f},
+                                   {FIELD, YEAR_WHEEL, -37, -25, .95f, .4f, 3.2f},
+                                   {FIELD, -1, -41, -21.1f, .3f, 0, .75f}, // Where the robin sits
+                                   {WINDMERE, -1, -21, 16, .1f, 0, 1.9f},
+                                   {WINDMERE, -1, -24, 26, .3f, 0, 2},
+                                   {BELLWATER, -1, -15, 28.8f, .46f, 0, .75f},
                                    {FIELD, SHOW_JUDGE, -3.1f, -28.3f, .34f, 0, 1.6f},
                                    {FIELD, -1, -8.4f, -26.45f, .82f, .42f, .95f}, // Three tables
                                    {FIELD, -1, -6.4f, -26.45f, .82f, .42f, .95f},

@@ -296,6 +296,13 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x200033, 1|1<<9), # given back before it was found
               current[:92] + pack('<II', 0x200033, 1|1<<17), # all tied, with nothing tied
               current[:92] + pack('<II', 0x200033, 0),
+              current[:92] + pack('<II', 0x200034, 1<<1), # a leaf for a wheel nobody has seen
+              current[:92] + pack('<II', 0x200034, 1|1<<4), # hung up before it was found
+              current[:92] + pack('<II', 0x200034, 1|1<<7), # turning, with nothing on it
+              current[:92] + pack('<II', 0x200034, 0xff|5<<11), # a sixth morning
+              current[:92] + pack('<II', 0x200034, 0xff|1<<22), # a full page with nothing on it
+              current[:92] + pack('<II', 0x200034, 1|1<<8), # a wedge in a wheel that is stuck
+              current[:92] + pack('<II', 0x200034, 0),
               current[:92] + pack('<II', 0x20001, 1), # stamp without invitation
               current[:92] + pack('<II', 0x30003, 0), # no east travel or pin
               current[:92] + pack('<II', 0x40001, (32768-34)<<16 | 32768+425), # east without stamp
@@ -616,7 +623,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x200028,1<<23), # somebody who hasn't moved in yet
                       current[:92]+pack('<II',0x200029,1),
                       current[:92]+pack('<II',0x200033,1<<18), # something that was never in the drawer
-                      current[:92]+pack('<II',0x200034,1), # nobody has thought of this yet
+                      current[:92]+pack('<II',0x200034,1<<24), # a fifth season
+                      current[:92]+pack('<II',0x200035,1), # nobody has thought of this yet
                       current[:92]+pack('<II',0x200031,1<<29), # a fifth thing to settle
                       current[:92]+pack('<II',0x200032,1<<8),
                       current[:92]+pack('<II',0x20002f,1<<20), # a sixth thing to paint

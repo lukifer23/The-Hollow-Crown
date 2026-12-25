@@ -657,6 +657,9 @@ void scene(Game *g) {
         } else if (i == BOTTOM_DRAWER || i == DADS_HAT) { // Not while you're looking into it, or once it's all gone home
             if (g->page != TALK && !threadsTied(&p) && threadsOpen(&p, i))
                 diamond(x, y + 1.7f + .06f * sinf(t * 3), z + (i == DADS_HAT ? -1 : .6f), b.color);
+        } else if (i >= YEAR_WHEEL && i <= YEAR_LAST) { // You can see what each of them is
+            if (g->page != TALK && (i == YEAR_WHEEL ? !yearTurns(&p) : i >= YEAR_SPOT && !yearSaw(&p, i - YEAR_SPOT)))
+                diamond(x, y + (i == YEAR_WHEEL ? 4.2f : 1.9f) + .06f * sinf(t * 3), z + (i == YEAR_WHEEL ? 1.5f : .9f), b.color);
         } else if (i == SECOND_BOOK) { // Over it, and not in front of the drawings
             if (secondOpen(&p))
                 diamond(x, y + 1.62f + .06f * sinf(t * 3), z - .9f, b.color);
@@ -729,6 +732,10 @@ void scene(Game *g) {
         troveOutdoors(g);
         ivisFrames(g);
     }
+    if (g->page >= PLAY && (!portrait || sketch || (g->page == TALK && g->dialog >= YEAR_WHEEL && g->dialog <= YEAR_LAST)))
+        seasonsScene(g);
+    if (portrait && !sketch && g->page == TALK && g->dialog == IZZY_BARR)
+        weatherStation(g);
     foes(g);
     if (g->page == PLAY && g->attack && g->fight.action.form == STARWEAVE) {
         if (g->opt.firstPerson)

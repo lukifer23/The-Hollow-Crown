@@ -4662,3 +4662,60 @@ Times are in milliseconds.
 * **Installed over 1.12,** with the saves the same to the last byte, and 1.12 kept beside it at `.pre-113`. It started in 3,245 ms.
 * **The original and the third were unplugged.** They have 1.11 and 1.10, and get the newest build when they're back.
 * **Still to do by hand:** whether the eight clues are easy enough to follow, and whether anybody goes back to look at what they gave.
+
+## 1.14 · Four Seasons
+
+A year that goes round, once you've given it a push.
+
+![Hearthvale's square and Windmere's windmill in spring, summer, autumn and winter](shots/year/four.jpg)
+
+### What's new
+
+* **The wheel,** three things to find for it, a wedge, and eight things to do, two in each season.
+* **Autumn, winter and spring** in Hearthvale, Windmere and Bellwater. The colors are worked out from the ones already there, so they add no triangles.
+* **Favorite seasons** for seven vegetables and twenty fish.
+* **A close-up of Izzy Barr,** who had never had one.
+* **On the notice board, in the journal and on the maps.**
+
+A save has one new thing in it. Older saves open in summer, and stay there until the wheel is pushed.
+
+### What the checks found before anybody else did
+
+* **Snow fell on the ground in Windmere and Bellwater, and on nothing else.** Trees and roofs hold it now.
+* **A big tree with snow on it was a flat white shape.** The snow keeps some of the light that was there.
+* **Izzy's notice was two letters too long for its paper.** It's shorter now.
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-114).
+
+* **Every route and check: 214 of 214,** and 214 of 214 with the memory and arithmetic checkers on.
+* **Pictures:** all five parts of the graphics checks, 113 different pictures among them, and all six parts of the visibility survey.
+* **One picture check was corrected.** It asks how bright a snowy tree is, and the shading that was added to the snow on purpose made it a little darker than the old number allowed. The number is 185 now, and it was 205. Snow that's missing altogether still fails it.
+* **Busy views:** all seven places are inside their limits, and no limit moved.
+* **Flashing:** nothing flashes, in 27,301 looks at every journey and 398 places.
+* **Filming and jumps:** 67 people, none of them moving badly, and nobody jumps. 8,100 poses for whoever you're up against.
+* **Packaged journeys:** 112 of 112 play from start to finish with their rewards checked.
+* **Rough handling:** 162,426 spoiled saves, and none of them opened. 172,725 forged ones: 147,678 were refused and 25,047 played safely.
+* **112 children** pressing everything for ten minutes each, with nothing found wrong. These are pretend children, made by a program.
+* **Words:** 11,790 lines read, no slips.
+* **Old saves:** every layout since the first opens.
+* **ARMv7, under emulation:** all 214 routes and checks, the old saves and the sound.
+
+The package is 34.2 MB, SHA-256 `8c47d700b4bca0611ba71949d88a7e1c2f48fda497c66f78510c2b2c8023f12b`.
+
+### Physical 1.14
+
+One real Tekko, the second, plugged in, at 480 wide with sound on. This is the finished build, played from a folder of its own before it was installed. Nobody's own traveler was used.
+
+| | Per second | Median | 95th | 99th | Worst |
+|---|---|---|---|---|---|
+| [`fourseasons`, playing, on the second](../benchmarks/tekko/1.14-second-fourseasons-480.csv.gz) | 52.0 | 18.1 | 36.1 | 36.4 | 42.9 |
+
+Times are in milliseconds.
+
+* **All four seasons,** snow and blossom included, with the rewards still there after reloading.
+* **Saving and memory:** the slowest save took 44 ms. An earlier try-out of the same journey, before the build was finished, had one save of 187 ms. It didn't happen again, and nobody has found out why. The most memory it used was 54,668 KB.
+* **Installed over 1.13,** with the saves the same to the last byte, and 1.13 kept beside it at `.pre-114`. It started in 3,217 ms.
+* **The original and the third weren't used.** They have 1.11 and 1.10, and get the newest build when they're back.
+* **Still to do by hand:** whether the snow is bright enough to be pretty and dark enough to see in, and whether anybody finds the wedge.

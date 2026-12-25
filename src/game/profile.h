@@ -242,6 +242,7 @@ typedef struct {
     unsigned news[NEWS_WORDS]; // Who has told you theirs, and which chairs you've sat in. See news.h.
     uint32_t folkMet[FOLK_WORDS], folkKnown[FOLK_WORDS]; // Everybody you've said hello to, and everybody you know. See everybody.h.
     unsigned threads; // What was in the bottom drawer. See threads.h.
+    unsigned year;    // Where the wheel on the green has got to. See seasons.h.
     unsigned spied; // Who you've spotted out and about. See bustle.h.
     unsigned gully; // Snaffle Gully, and what went home. See gully.h.
     unsigned skies, heardTunes[2]; // The weather book, and every tune so far. See skies.h.

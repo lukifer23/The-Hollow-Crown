@@ -107,25 +107,32 @@ void trailDrake(const Buddy *b, int area, float height, float t, float size, boo
     drawDrake(pos, b->yaw, t, size, 1 - settle, 0, false, b->bank, slope, true, worn);
 }
 
+// Wild ones go white when the wheel says it's winter. Pets have more sense.
+static bool snowCoats;
+void winterCoats(bool on) {
+    snowCoats = on;
+}
 // The same bones across a field, with a tenth of the corners.
 static void smallHare(const Joint *p) {
+    const Color coat = snowCoats ? 0xf2f6fb : 0xf0b878, face = snowCoats ? 0xfafcff : 0xf7c485, belly = snowCoats ? 0xffffff : 0xffe9c7, ear = snowCoats ? 0x8c98ab : 0xc57947;
     static const V stand[] = {{-.1f, .02f, .1f}, {.1f, .02f, .1f}, {-.184f, .02f, -.17f}, {.184f, .02f, -.17f}};
-    limb(transform(p + BODY, (V){0, .27f, -.33f}), transform(p + BODY, (V){0, .33f, .17f}), .185f, .125f, 6, 0xf0b878);
-    limb(transform(p + SKULL, (V){0, .42f, .16f}), transform(p + SKULL, (V){0, .37f, .43f}), .125f, .05f, 6, 0xf7c485);
-    limb(transform(p + TENDRIL0, (V){0, .29f, -.32f}), transform(p + TENDRIL0, (V){0, .36f, -.43f}), .085f, .03f, 5, 0xffe9c7);
+    limb(transform(p + BODY, (V){0, .27f, -.33f}), transform(p + BODY, (V){0, .33f, .17f}), .185f, .125f, 6, coat);
+    limb(transform(p + SKULL, (V){0, .42f, .16f}), transform(p + SKULL, (V){0, .37f, .43f}), .125f, .05f, 6, face);
+    limb(transform(p + TENDRIL0, (V){0, .29f, -.32f}), transform(p + TENDRIL0, (V){0, .36f, -.43f}), .085f, .03f, 5, belly);
     for (int i = 0; i < 2; i++) {
         float s = i ? 1 : -1;
-        limb(transform(p + FAN0 + i, (V){.08f * s, .44f, .2f}), transform(p + FAN0 + i, (V){.14f * s, .85f, .13f}), .05f, .02f, 3, 0xc57947);
+        limb(transform(p + FAN0 + i, (V){.08f * s, .44f, .2f}), transform(p + FAN0 + i, (V){.14f * s, .85f, .13f}), .05f, .02f, 3, ear);
     }
     for (int i = 0; i < 4; i++)
-        limb(transform(p + FOOT0 + i, stand[i]), transform(p + BODY, (V){stand[i].x * .8f, .24f, stand[i].z}), .045f, .06f, 3, i < 2 ? 0xffe9c7 : 0xc57947);
+        limb(transform(p + FOOT0 + i, stand[i]), transform(p + BODY, (V){stand[i].x * .8f, .24f, stand[i].z}), .045f, .06f, 3, i < 2 ? belly : ear);
 }
 static void drawHare(V origin, float angle, float t, float size, float phase, bool tame,
                      HareMotion motion, int worn) {
-    const Color colors[] = {[HIDE] = 0xf7c485,  [RIDGE] = 0x159e9e,   [BELLY] = 0xffe9c7,
+    const bool white = snowCoats && !tame && !motion.nest;
+    const Color colors[] = {[HIDE] = white ? 0xf6f9fe : 0xf7c485, [RIDGE] = 0x159e9e, [BELLY] = white ? 0xffffff : 0xffe9c7,
                             [CREST] = 0x9b4f2f, [SAFFRON] = 0xffb851, [MEMBRANE] = 0xeb7e70,
                             [AMBER] = 0xffbe36, [ONYX] = 0x231b2e,    [GLINT] = 0xffffff,
-                            [TAWNY] = 0xc57947};
+                            [TAWNY] = white ? 0xa9b6c9 : 0xc57947};
     Rig r;
     paintRig(&r, colors, COUNT(colors));
     Joint *p = r.pose;

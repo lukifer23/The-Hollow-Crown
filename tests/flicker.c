@@ -432,6 +432,31 @@ int main(int argc, char **argv) {
         }
         country = FIELD;
     }
+    if (MINE(323)) { // The wheel, stuck, with bits on it and going round, and whatever each season leaves about
+        static const int spot[] = {YEAR_WHEEL, YEAR_SPOT, YEAR_SPOT + 2, FIRST_LEAF, FIRST_LEAF + 1, FIRST_LEAF + 2, YEAR_SPOT + 3, YEAR_SPOT + 5, FIRST_FLAKE, FIRST_BUD, BUD_WATER, YEAR_SPOT + 1};
+        const unsigned found = WHEEL_SEEN | 7 * YEAR_FOUND, all = found | 7 * YEAR_HUNG | YEAR_TURNS;
+        unsigned drew = 0;
+        for (int k = 0; k < 4 + 2 * SEASONS; k++) {
+            unsigned year = k == 0 ? 0 : k == 1 ? WHEEL_SEEN : k == 2 ? found : k == 3 ? found | 3 * YEAR_HUNG
+                            : all | (unsigned)((k - 4) % SEASONS) << YEAR_NOW | (k >= 4 + SEASONS ? YEAR_WEDGED | 255 * YEAR_SAW : 0);
+            for (int i = 0; i < COUNT(spot); i++) {
+                const Site *s = sites + spot[i];
+                country = s->area;
+                g = (Game){.page = PLAY, .poseTime = 40 + 37 * k};
+                g.p = (Save){.hp = 100, .weapon = SWORD, .area = s->area, .x = s->x, .z = s->z + 2, .clock = 9000, .flags = ARMED | DEED, .year = year};
+                eye = (V){s->x + 1.7f, surface(s->area, s->x, s->z) + 1.9f, s->z + 3.1f};
+                nv = printCount = 0;
+                seasonsScene(&g);
+                if (!nv) // It isn't the time of year for it
+                    continue;
+                scan(s->name, false, one ? 20 : 0);
+                drew |= 1u << i;
+                places_++;
+            }
+        }
+        assert(drew == (1u << COUNT(spot)) - 1);
+        country = FIELD;
+    }
     if (MINE(320)) { // The Snug, in every color, with every picture up and somebody round
         allowed = .012f;
         g = (Game){.page = PLAY, .poseTime = 77};

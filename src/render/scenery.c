@@ -101,6 +101,8 @@ static void buildPart(int area, int i, int total) {
             }
         }
     }
+    if (blooming(area) && i < GROUND) // Wherever winter comes
+        snowCaps(0);
     if (i < CHUNKS)
         writing->meadow[i] = meadow;
     writing->cells[i] = (Cell){total, nv, x + 8, z + 8, measure(verts, nv)};
@@ -275,8 +277,6 @@ static bool makeScenery(int area) {
         if(i < normal)
             {
             buildPart(area, i, total);
-            if (area == FIELD && i < GROUND)
-                snowCaps(0);
             }
         else {
             int k=(i-normal)%CHUNKS, x=k%8*16-64, z=k/8*16-40;

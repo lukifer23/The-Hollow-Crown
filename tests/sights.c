@@ -169,6 +169,8 @@ bool __wrap_frame(Game *g) {
         Save p = everywhere;
         if (getenv("SNUG")) // The fire, the colors, and what's on the wall
             sscanf(getenv("SNUG"), "%i,%i", (int *)&p.snug, (int *)&p.games);
+        if (getenv("YEAR"))
+            p.year = WHEEL_SEEN | 7 * YEAR_FOUND | 7 * YEAR_HUNG | YEAR_TURNS | atoi(getenv("YEAR")) << YEAR_NOW;
         if (getenv("DRAWER"))
             p.threads = strtoul(getenv("DRAWER"), NULL, 0);
         if (getenv("HOLLOW")) // How far through Dot's book
@@ -192,6 +194,8 @@ bool __wrap_frame(Game *g) {
                     for (int i = 0; i < 9; i++)
                         h.hollow.furrow[i] = (Furrow){{e->x + .3f, e->z + 1 + .9f * i}, 80 - 7 * i};
             }
+            if (getenv("FISHES")) // A page of the fish book, with a few caught
+                h.page = FISH_BOOK, h.row = atoi(getenv("FISHES")), h.p.longest = 41, h.p.tackle = MET_FATHOM, h.p.shoal[0] = 7 | 52 << 7;
             if (getenv("SAYING"))
                 h.page = TALK, h.dialog = atoi(getenv("SAYING")), h.speaking = 200;
             __real_frame(&h);

@@ -27,6 +27,7 @@ void passTime(Save *p, int ticks) {
         showMorning(p);
         companyMorning(p);
         clubMorning(p);
+        yearMorning(p);
         p->works &= ~BED_PICKED;
         if (p->fold & WOOL_GIFT)
             p->fold |= TURNOUT;
@@ -138,6 +139,11 @@ Weather weatherAt(const Save *p) {
         w.mist = fmaxf(w.mist, w.fog);
         w.wind *= 1 - .6f * w.fog;
         break;
+    }
+    if (seasonOf(p) == WINTER && p->area != SPINE) { // Snow for as long as it's at the top, and no rain
+        w.lying = 1;
+        w.snow = fmaxf(w.snow, fmaxf(w.rain, .16f));
+        w.rain = w.bow = w.rumble = 0;
     }
     w.wind = fminf(w.wind, 1);
     return w;

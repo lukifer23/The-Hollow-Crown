@@ -149,6 +149,25 @@ bool portraitCamera(const Game *g) {
         pitch = .3f;
         return true;
     }
+    if (g->page == TALK && g->dialog == IZZY_BARR) { // With the weather going on behind
+        const Site *s = sites + IZZY_BARR;
+        yaw = PI + .5f;
+        pitch = .2f;
+        eye = (V){s->x - 2.1f * sinf(yaw), surface(FIELD, s->x, s->z) + 1.6f, s->z - 2.1f * cosf(yaw)};
+        return true;
+    }
+    if (g->page == TALK && g->dialog >= YEAR_WHEEL && g->dialog <= YEAR_LAST) { // Whatever it is, and not the back of your head
+        const Site *s = sites + g->dialog;
+        // How far back, how high, how far down it looks, and how far off to one side
+        static const float shot[][4] = {{4.9f, 2.2f, .16f, 0}, {1.5f, 1.4f, .62f, .6f}, {1.5f, 1.6f, .24f, 0}, {1.7f, 1.8f, .34f, 0}, {1.7f, 1.8f, .34f, 0}, {1.8f, 2.1f, .1f, 0}, {.5f, 1.1f, .68f, 0}, {.8f, 1.8f, .74f, 0},
+                                        {1.4f, 1.6f, .3f, 0}, {.5f, 2.3f, .68f, 0}, {2.7f, 2.4f, .42f, 0}, {3.6f, 2, .1f, .6f}, {.9f, 1.5f, .42f, 0}, {1.1f, 2.1f, .78f, 0}, {.5f, 2.3f, .68f, 0}, {3.6f, 1.9f, .06f, 0}};
+        int k = g->dialog - YEAR_WHEEL;
+        _Static_assert(COUNT(shot) == YEAR_LAST - YEAR_WHEEL + 1, "one each");
+        eye = (V){s->x + shot[k][3], surface(s->area, s->x, s->z) + shot[k][1], s->z - shot[k][0]};
+        yaw = atan2f(-shot[k][3] * .5f, 1 + shot[k][0]);
+        pitch = shot[k][2];
+        return true;
+    }
     if (g->page == TALK && g->dialog == BOTTOM_DRAWER) { // Over the top of your head, and straight down into it
         eye = (V){-4.2f, 2.25f, 3.05f};
         yaw = 0;

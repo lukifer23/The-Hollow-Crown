@@ -38,7 +38,9 @@ void skyMorning(Save *p) {
 
 // What it's going to do, and the hen's way of saying so. The pass and the
 // village keep the same calendar, so one answer does for both.
-static const char *truth(int sunrise) {
+static const char *truth(const Save *p, int days) {
+    int sunrise = p->sunrises + days;
+    bool winter = seasonIn(p, days) == WINTER;
     switch (dayInMind(sunrise)) {
     case DAY_WINDY:
         return "a proper wind";
@@ -47,9 +49,13 @@ static const char *truth(int sunrise) {
     case DAY_FOGGY:
         return "fog till dinner time";
     }
+    if (winter)
+        return "SNOW, and then some more";
     return sunrise % 5 == 0 ? "rain at about one" : sunrise % 5 == 1 ? "rain and rumbles at tea time" : sunrise % 5 == 2 ? "rain in the morning" : "rain and rumbles at bedtime";
 }
 static const char *when(int days, char *room, size_t n) {
+    if (days == NEVER_YET)
+        return "not while that wedge is in";
     if (days == 0)
         return "today";
     if (days == 1)
@@ -59,14 +65,15 @@ static const char *when(int days, char *room, size_t n) {
 }
 // How many sunrises until a page of the book has a chance of turning up
 int daysUntil(const Save *p, int sky) {
-    for (int k = 0; k < 15; k++) {
+    for (int k = 0; k < 35; k++) {
         int d = p->sunrises + k, mind = dayInMind(d);
-        bool on = sky == SKY_SHOWER ? !mind : sky == SKY_BOW ? !mind && d % 5 < 3 : sky == SKY_RUMBLE ? !mind && (d % 5 == 1 || d % 5 == 4)
-                : sky == SKY_FOG ? mind == DAY_FOGGY : sky == SKY_BLOW ? mind == DAY_WINDY : sky == SKY_VILLAGE_SNOW ? mind == DAY_SNOWY : mind != DAY_WINDY && mind != DAY_FOGGY;
+        bool winter = seasonIn(p, k) == WINTER, wet = !mind && !winter; // It all comes down as snow
+        bool on = sky == SKY_SHOWER ? wet : sky == SKY_BOW ? wet && d % 5 < 3 : sky == SKY_RUMBLE ? wet && (d % 5 == 1 || d % 5 == 4)
+                : sky == SKY_FOG ? mind == DAY_FOGGY : sky == SKY_BLOW ? mind == DAY_WINDY : sky == SKY_VILLAGE_SNOW ? mind == DAY_SNOWY || winter : mind != DAY_WINDY && mind != DAY_FOGGY;
         if (on)
             return k;
     }
-    return 0;
+    return NEVER_YET; // Somebody's put the wedge in
 }
 static const char *izzy(Game *g) {
     Save *p = &g->p;
@@ -92,7 +99,7 @@ static const char *izzy(Game *g) {
         return p->skies & SHUT_UMBRELLA ? "You'd like to get wet? I'll do up the button, then. Come back if you change your mind. Dry socks are on the line."
                                         : "Button undone! It'll pop up the next time it rains. Which it won't. I've got a very good feeling about today.";
     }
-    int want = -1, soon = 99;
+    int want = -1, soon = 999;
     for (int k = 0; k < SKIES; k++)
         if (!(p->skies & 1u << k) && daysUntil(p, k) < soon) {
             want = k;
@@ -109,8 +116,8 @@ static const char *hen(Game *g) {
     int mind = dayInMind(g->p.sunrises), next = dayInMind(g->p.sunrises + 1);
     g->sound = SOFT_COO;
     g->skies.hop = 40;
-    snprintf(line, sizeof line, "%s. That's %s, today. Then %s. That's %s, tomorrow.", ways[mind], truth(g->p.sunrises),
-             next == DAY_SHOWERY ? mind ? "she sits down flat" : "she wriggles" : next == DAY_WINDY ? "she turns her back" : next == DAY_SNOWY ? "she lifts a leg" : "she shuts her eyes", truth(g->p.sunrises + 1));
+    snprintf(line, sizeof line, "%s. That's %s, today. Then %s. That's %s, tomorrow.", ways[mind], truth(&g->p, 0),
+             next == DAY_SHOWERY ? mind ? "she sits down flat" : "she wriggles" : next == DAY_WINDY ? "she turns her back" : next == DAY_SNOWY ? "she lifts a leg" : "she shuts her eyes", truth(&g->p, 1));
     return line;
 }
 static const char *rollSnow(Game *g) {

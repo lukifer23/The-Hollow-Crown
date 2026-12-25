@@ -16,6 +16,7 @@ Vertex verts[90000];
 int nv;
 static float lensShift;
 static Weather weather;
+static int season; // Whichever quarter of the wheel is at the top
 static bool nearLight;
 static GLuint cloudTex, atlasTex, passTex, letterTex, storyTex, windowTex, facesP, facesTex, worldP,
     soilP, meadowP, soilSnowP, meadowSnowP, worldSnowP, leavesP, quadP, atlas, view, skytex, woodtex, airtex, depth, fbo;
@@ -195,7 +196,14 @@ bool renderer(const Game *start) {
                      "precision mediump float;varying lowp vec4 tint;"
                      "void main(){gl_FragColor=tint;}");
     // A white roof is a corner that says it's a roof, on a day when that matters.
-#define SETTLED "vec3 settled(){return mix(lit(),frost.rgb,frost.a*step(color.a,.998)*step(.994,color.a));}"
+    // Whatever's greener than it's anything else is a leaf, and leaves turn. The
+    // yellower ones go one way and the bluer ones go another, so no two trees
+    // match. A pine is nearly as blue as it's green, and keeps its color. Snow
+    // keeps a little of the light that was there, or a big tree is only a blob.
+#define SETTLED "uniform vec4 early,late;vec3 settled(){vec3 c=lit();"                             \
+    "float leaf=clamp((color.g-max(color.r,color.b)-.075)*early.a,0.,1.);"                              \
+    "c=mix(c,mix(late.rgb,early.rgb,clamp((color.r-color.b)*late.a,0.,1.))*c.g,leaf);"             \
+    "return mix(c,frost.rgb*(.74+.44*lit().g),frost.a*step(color.a,.998)*step(.994,color.a));}"
     worldSnowP = program(PLACE "uniform vec4 frost;varying lowp vec4 tint;" SETTLED "void main(){float v=place();"
                                "tint=vec4(mix(settled(),fog.rgb,v),color.a);}",
                          "precision mediump float;varying lowp vec4 tint;"
@@ -235,9 +243,9 @@ bool renderer(const Game *start) {
     // once, so a white field costs the fragments nothing, and a green one costs
     // nobody anything, because it never uses these two.
     const char *white =
-        PLACE "uniform vec4 frost;varying lowp vec4 tint,haze;varying mediump vec2 uv;void main(){float v=place();"
+        PLACE "uniform vec4 frost,sward;varying lowp vec4 tint,haze;varying mediump vec2 uv;void main(){float v=place();"
               "uv=(pos.xz+vec2(64.,40.))/128.;float a=1.-(1.-frost.a)*(1.-v);"
-              "haze=vec4(mix(frost.rgb,fog.rgb,v/max(a,.001)),a);tint=vec4(lit(),color.a);}";
+              "haze=vec4(mix(frost.rgb,fog.rgb,v/max(a,.001)),a);tint=vec4(lit()*sward.rgb,color.a);}";
     soilSnowP = program(white, "precision mediump float;varying lowp vec4 tint,haze;varying mediump vec2 uv;"
                                "uniform sampler2D tex;void main(){lowp vec3 c=texture2D(tex,uv).rgb*tint.rgb;"
                                "gl_FragColor=vec4(mix(c,haze.rgb,haze.a),1.);}");
@@ -606,8 +614,20 @@ void cameraUniforms(GLuint id, int a) {
     Uniform4f(GetUniformLocation(id, "lightScale"), r, g, b, 1);
     Uniform4f(GetUniformLocation(id, "gain"), r - 1, g - 1, b - 1, 0);
     murk = room || valley || lensShift != 0 ? 0 : fmaxf(.6f * weather.fog, .28f * weather.rain);
-    if (id == soilSnowP || id == meadowSnowP || id == worldSnowP || id == leavesP)
-        Uniform4f(GetUniformLocation(id, "frost"), fminf(1, .98f * r), fminf(1, g), fminf(1, 1.05f * b), valley ? .84f * weather.lying : 0);
+    if (id == soilSnowP || id == meadowSnowP || id == worldSnowP || id == leavesP) {
+        // What the year does to leaves, early and late, and to the grass
+        static const float turns[SEASONS][3][4] = {
+            [SUMMER] = {{1, 1, 1, 0}, {1, 1, 1, 0}, {1, 1, 1, 1}},
+            [AUTUMN] = {{1.62f, 1.02f, .3f, 14}, {1.55f, .62f, .3f, 5}, {1.2f, .97f, .76f, 1}},
+            [WINTER] = {{1.02f, 1.06f, 1.12f, 12}, {.86f, .96f, 1, 4}, {1.1f, 1.02f, 1.2f, 1}},
+            [SPRING] = {{1.42f, 1.04f, 1.2f, 14}, {.92f, 1.2f, .62f, 5}, {1.03f, 1.1f, .92f, 1}},
+        };
+        const float(*w)[4] = turns[blooming(a) ? season : SUMMER];
+        Uniform4f(GetUniformLocation(id, "early"), w[0][0], w[0][1], w[0][2], w[0][3]);
+        Uniform4f(GetUniformLocation(id, "late"), w[1][0], w[1][1], w[1][2], w[1][3]);
+        Uniform4f(GetUniformLocation(id, "sward"), w[2][0], w[2][1], w[2][2], w[2][3]);
+        Uniform4f(GetUniformLocation(id, "frost"), fminf(1, .98f * r), fminf(1, g), fminf(1, 1.05f * b), blooming(a) ? .84f * weather.lying : 0);
+    }
     if (a == KITE_SEA) {
         hazeOver(id, .745f * f, .863f * f, .941f * f, 178);
         return;
@@ -989,6 +1009,7 @@ bool frame(Game *g) {
     clearStills();
     Uint64 start = SDL_GetPerformanceCounter();
     scene(g);
+    season = g->page > CREATE && !fitting && g->page != MOVES ? seasonOf(&g->p) : SUMMER;
     weather = ((outside(a) || (openAir(a) && a != TRAINING)) && g->page > CREATE && !fitting && g->page != MOVES)
                   ? weatherAt(&g->p)
                   : (Weather){.sun = day};
@@ -1050,7 +1071,7 @@ bool frame(Game *g) {
         bool cull = a == FIELD || a == BELLBOUGH || a == MARCH || !lensShift;
         if (cull && a != FIELD)
             frustum = openLens(yaw, pitch, lensScale, eye);
-        bool white = a == FIELD && weather.lying > 0 && lensShift == 0;
+        bool white = ((a == FIELD && weather.lying > 0) || (season && blooming(a))) && lensShift == 0;
         GLuint settledP = white ? worldSnowP : worldP;
         staticGeometry(g, a, white ? soilSnowP : soilP, settledP, cull ? &frustum : NULL);
         if (a == FIELD) {

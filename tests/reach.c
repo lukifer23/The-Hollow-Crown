@@ -59,6 +59,7 @@ static void floodLayout(int area, int startZ, int chair) {
     g.p.frost = FROST_BITS;
     g.p.briar = BRIAR_BITS;
     g.p.threads = DRAWER_OPEN; // Or nobody would be looking for a hat
+    g.p.year = WHEEL_SEEN;
     g.p.wild = WILD_BITS;
     g.p.ember = EMBER_BITS;
     g.p.deep = DEEP_BITS;
@@ -128,6 +129,16 @@ static void floodLayout(int area, int startZ, int chair) {
                     reached[mine] = true;
             }
             g.p.table = done;
+        }
+        if (blooming(area) || area == SPINE) { // Whichever season it is, and wherever the leaf's got to
+            for (int k = 0; k < SEASONS + LEAF_HOPS; k++) {
+                g.p.year = k < SEASONS ? WHEEL_SEEN | 7 * YEAR_FOUND | 7 * YEAR_HUNG | YEAR_TURNS | (unsigned)k << YEAR_NOW : WHEEL_SEEN;
+                g.turning.hop = k < SEASONS ? 0 : k - SEASONS;
+                int mine = nearest(&g);
+                if (mine >= 0)
+                    reached[mine] = true;
+            }
+            g.p.year = WHEEL_SEEN, g.turning.hop = 0;
         }
         if (area == STARLESS) {
             const unsigned done = g.p.isles, met = HEARD_COUNT * 2 - 1; // While they're hiding, and while one's running

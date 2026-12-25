@@ -25,6 +25,10 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 ## A look around
 
+![Hearthvale's square and Windmere's windmill in spring, summer, autumn and winter](docs/shots/year/four.jpg)
+
+![A pink bud waking up, the year wheel turned to spring, six ducklings on a pond and a robin on a snowy stump](docs/shots/year/wheel.jpg)
+
 ![Mabel's bottom drawer with eight labels in it, and then with five balls of wool where some of the labels were](docs/shots/threads/drawer.jpg)
 
 ![A blanket in eight colors on the cottage bed, a hat on a stump by a small round pond, Uncle Boom shouting about a spoon and Tansy listening to a jar](docs/shots/threads/found.jpg)
@@ -75,6 +79,7 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 | Version | What changed |
 |---|---|
+| **1.14 · Four Seasons** | It has been summer for ever such a long time. By Izzy's weather station there's a wheel with four quarters, and it's stuck. Find the first leaf, the first snowflake and the first bud, hang them up and give it a push. Then the year goes round: orange leaves, snow on every roof, pink blossom, and two things to do in each. Vegetables and fish have favorite seasons too. |
 | **1.13 · Loose Threads** | Mabel at Lost Property has a bottom drawer. There are eight labels in it with nothing tied to them: a blue sock, a pair of shoes, a very late pear, the number a hundred. Everybody in the game has been missing something, and you're the one who goes everywhere. Take all eight home, and there's a blanket on your bed. |
 | **1.12 · The Second Hunt Book** | Dot has made a hunt book too, in crayon. There are four trails to follow across the open country, and at the end of each is something enchanted that wants settling: a plow that won't stop, a pump that's lost its bucket, a draught in seven scarves and a harp stuck in the middle of a tune. None of them was ever an animal. And Dot teaches you a song, so that anything tired can be sung to sleep instead. [How to find them](docs/TRAVELERS_GUIDE.md#dots-hunt-book) |
 | **1.11 · Home Sweet Home** | Good reasons to stay in. The cottage has grown a round tower with a flag on it, and behind a bookcase there's a snug: a fire to light, armchairs to sink into, and a friend who comes round when they see the smoke. At the round table there are sixteen jigsaws to do, which go up on the wall, and pairs, and four apples in a row against Pip, Velvet or the cat. And you can choose the colors, from the front door to the flames. [How to find it](docs/TRAVELERS_GUIDE.md#an-evening-in) |

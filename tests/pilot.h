@@ -115,6 +115,8 @@ void dotsBookWalk(void);
 void hollowChecks(void);
 void drawerChecks(void);
 void drawerWalk(void);
+void yearChecks(void);
+void yearWalk(void);
 int primedPipe(int side);
 void sayHelloWalk(void);
 void whatNextChecks(void);

@@ -10,6 +10,7 @@ static const Save byTheLamp = {.hp = 100, .area = BRIAR, .z = -18, .knock = ENTE
                                .flags = ARMED, .weapon = SWORD};
 
 static void walkTo(float x, float z) {
+    Point last = {g.p.x, g.p.z};
     for (int i = 0; i < 9000; i++) {
         float d = dist(x - g.p.x, z - g.p.z);
         if (d < .2f)
@@ -17,6 +18,11 @@ static void walkTo(float x, float z) {
         Point from = {g.p.x, g.p.z}, to = {x, z}, next = to;
         if (!walkableLine(g.p.area, from, to, .32f))
             nextStep(g.p.area, from, to, .32f, &next);
+        // Left and right round something can be equally good. Once you've set off, finish the step.
+        if (i && (next.x - from.x) * (last.x - from.x) + (next.z - from.z) * (last.z - from.z) < 0 && dist(last.x - from.x, last.z - from.z) > .15f &&
+            walkableLine(g.p.area, from, last, .32f))
+            next = last;
+        last = next;
         float a = atan2f(next.x - from.x, next.z - from.z) - g.p.yaw;
         cmd((Cmd){.x = sinf(a), .z = cosf(a), .held = SPRINT});
         assert(g.page == PLAY);

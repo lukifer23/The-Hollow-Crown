@@ -396,7 +396,7 @@ static void seedPage(const Game *g) {
         if (row == i)
             rect(54, y, 532, 28, SELECTED, 255);
         icon(64, y + 4, 20, open ? I_LEAF : I_LOCK, open ? 0x8fce78 : MUTED);
-        label(98, y + 5, 0, open ? row == i ? GOLD : CREAM : MUTED, "%s", crops[i].name);
+        label(98, y + 5, 0, open ? row == i ? GOLD : CREAM : MUTED, open && inSeason(p, i) ? "%s   (in season)" : "%s", crops[i].name);
         if (open)
             label(322, y + 5, 0, TEAL, "%d %s   seeds %d   sells %d", crops[i].nights, crops[i].nights == 1 ? "night" : "nights", crops[i].seed, crops[i].price);
         else

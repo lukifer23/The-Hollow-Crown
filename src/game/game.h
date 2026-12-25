@@ -179,10 +179,11 @@ enum {
     QUEST_COUNT
 };
 #include "storypages.h"
+#include "seasons.h"
 typedef struct {
     uint64_t chapters, sides; // One bit each, and room for 64 of either
 } BoardNews;
-enum { LIST_SIDES = 42 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_SIDES = 43 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_ASIDE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -993,6 +994,14 @@ enum {
     HOLLOW_LAST = HARP_PEG + 3,
     BOTTOM_DRAWER, // At Lost Property. See threads.h
     DADS_HAT,
+    YEAR_WHEEL, // On the green, by the weather station. See seasons.h
+    YEAR_CHOCK,
+    FIRST_LEAF, // Three places, one after another
+    FIRST_FLAKE = FIRST_LEAF + LEAF_HOPS,
+    FIRST_BUD,
+    BUD_WATER,
+    YEAR_SPOT, // Two for each season
+    YEAR_LAST = YEAR_SPOT + YEAR_SIGHTS - 1,
     VISITOR_CHAIR, // One in every town. See news.h
     BOOK_STAND_SITE = VISITOR_CHAIR + CHAIRS, // In the cottage, if you've put it out
     LAST_SITE = BOOK_STAND_SITE,
@@ -1396,6 +1405,7 @@ typedef struct {
     Snug snug;
     Hollow hollow;
     int drawer; // Which label comes out next
+    Turning turning;
     TableTop table;
     short sheets[PEGS]; // Ticks until each washing line is up again
     bool sitting; // Only ever somebody else's
@@ -1688,6 +1698,26 @@ int threadSite(const Save *p);
 const char *tellThread(Game *g, int site); // Said once, or NULL
 const char *threadsVisit(Game *g, int site);
 void threadLine(const Save *p, char *out, int size);
+bool validYear(const Save *p); // The wheel on the green. See seasons.h
+int seasonOf(const Save *p);
+int seasonIn(const Save *p, int days); // And if nobody touches it
+int cropSeason(int crop);
+bool inSeason(const Save *p, int crop); // It comes up a night sooner
+int fishSeason(int kind);
+bool plump(const Save *p, int kind); // It bites sooner, and it's been eating
+bool blooming(int area); // Where the leaves turn
+bool yearTurns(const Save *p);
+bool yearFound(const Save *p, int k);
+bool yearHung(const Save *p, int k);
+bool yearSaw(const Save *p, int k);
+int yearSights(const Save *p);
+bool yearOpen(const Game *g, int site);
+int yearSite(const Save *p);
+const char *yearVisit(Game *g, int site);
+const char *tellYear(Game *g, int site); // Izzy, once or twice
+void yearTick(Game *g);
+void yearLine(const Save *p, char *out, int size);
+void yearMorning(Save *p);
 bool validSecond(const Save *p);
 bool hollowOpen(const Save *p, int site);
 int nextNuisance(const Save *p);

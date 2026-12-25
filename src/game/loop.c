@@ -710,6 +710,7 @@ static void playTick(Game *g, Cmd c) {
     tableTick(g);
     gullyTick(g);
     hollowTick(g);
+    yearTick(g);
     islesTick(g);
     troveTick(g);
     skyTick(g);

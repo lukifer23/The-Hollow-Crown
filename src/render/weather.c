@@ -202,7 +202,8 @@ static void rainbow(const Game *g, float strength) {
 // Petals in the orchard country, leaves under the amber trees, all going the
 // way the wind is going.
 static void flecks(const Game *g, float strength) {
-    static const Color paint[4] = {0xffc3d6, 0xe59a45, 0xfff1dc, 0xb7c957};
+    static const Color paints[SEASONS][4] = {{0xffc3d6, 0xe59a45, 0xfff1dc, 0xb7c957}, {0xf0923a, 0xffc24a, 0xd0553e, 0xb8762f}, {0xffffff, 0xe6f4ff, 0xffffff, 0xe6f4ff}, {0xffc3d6, 0xffffff, 0xffafcc, 0xffe3ee}};
+    const Color *paint = paints[blooming(g->p.area) ? seasonOf(&g->p) : SUMMER];
     float t = g->poseTime * DT;
     int cx = (int)floorf(eye.x / 3), cz = (int)floorf(eye.z / 3);
     for (int j = cz - FLECK_REACH; j <= cz + FLECK_REACH; j++)
@@ -262,6 +263,9 @@ void weatherEffects(const Game *g, Weather w) {
         dusk(g, clamp((.68f - w.sun) * 1.72f, 0, 1), right);
     if (w.bow > .02f)
         rainbow(g, w.bow);
+    // Leaves come down all autumn, and petals all spring, whatever the wind's up to.
+    if (blooming(g->p.area) && (seasonOf(&g->p) == AUTUMN || seasonOf(&g->p) == SPRING))
+        w.wind = fmaxf(w.wind, .52f);
     // The gusts come with the clouds. Rain soaks them out of the air.
     if (g->p.area != SPINE && w.wind > .3f && w.rain < .1f && !w.snow && (w.sun > .4f || g->p.area != FIELD))
         flecks(g, clamp((w.wind - .3f) * 2.2f, 0, 1));

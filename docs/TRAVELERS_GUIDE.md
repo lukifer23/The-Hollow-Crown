@@ -2479,6 +2479,33 @@ Saltwake is a walk south from Brindlewick on the salt road, and it's open from y
 
 </details>
 
+## Four Seasons
+
+**Nothing changes until you push the wheel, and nothing here is dangerous.** Look for "It's still summer" on the notice board. The wheel is on the green in Hearthvale, beside Izzy's weather station.
+
+![Hearthvale's square and Windmere's windmill in spring, summer, autumn and winter](shots/year/four.jpg)
+
+It needs three things, and the needle will show you the way to each.
+
+<details>
+<summary>Where they are</summary>
+
+* **The first leaf** is by the windmill in Windmere. It has never been anywhere before, so it won't hold still. Follow it.
+* **The first snowflake** is on the White Spine. Hold out your hand, and stand very still.
+* **The first bud** is asleep in Bellwater. It's thirsty, and there's a barrel of rainwater along the path.
+
+</details>
+
+Hang them up and push. After that the year goes round by itself, with five days to a season. **You can push it whenever you like,** and there's a wedge beside it if you'd rather it stayed where it is.
+
+![A pink bud waking up, the year wheel turned to spring, six ducklings on a pond and a robin on a snowy stump](shots/year/wheel.jpg)
+
+There are two things to do in every season, in Hearthvale, Windmere and Bellwater. Izzy is keeping a page of all eight, and will tell you how many you've done.
+
+* **Vegetables** come up a night sooner in the season they like. The seed list says "in season".
+* **Fish** bite sooner and are bigger in theirs. The fish book says which. Nobody ever goes away, so there's nothing to wait for.
+* **Winter** is white in all three places, and so are the wild hares.
+
 ## The Bottom Drawer
 
 **For anybody who has rung the bell. Nothing here is dangerous, and nothing runs out.** At [Lost Property](#do-come-in) in Brindlewick there's a purple chest at the back. The bottom drawer is for things that somebody once said they missed, and nobody ever found. There are eight labels in it, with nothing tied to them.

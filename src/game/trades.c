@@ -174,6 +174,9 @@ void clubMorning(Save *p) {
             wet = true;
         if (!bedReady(p, i) && wet != shy)
             bed += 8;
+        setBed(p, i, bed);
+        if (inSeason(p, crop) && !bedReady(p, i) && wet != shy)
+            bed += 8; // Once more, because it likes it out here
         if (pleased(p, i))
             bed |= HAPPY;
         if (!madeIt(p, COMPOST) || shy)

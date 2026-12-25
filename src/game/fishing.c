@@ -28,6 +28,10 @@ void castAt(Game *g, int water) {
     float rain = weatherAt(&g->p).rain;
     g->rod.delay -= (int)(rain * g->rod.delay * .4f);
     g->rod.size += (int)(rain * (f->high - g->rod.size) * .28f);
+    if (plump(&g->p, kind)) {
+        g->rod.delay = g->rod.delay * 3 / 4;
+        g->rod.size += (f->high - g->rod.size + 1) / 2;
+    }
     if (g->p.tackle & OWNS_FLOAT) // Fathom's. It's very patient, so they aren't
         g->rod.delay = g->rod.delay * 3 / 5;
     g->page = ANGLING;

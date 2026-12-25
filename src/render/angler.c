@@ -276,8 +276,10 @@ void fishBook(const Game *g) {
     panel(16, 340, 608, 128);
     label(32, 348, 1, best ? GOLD : MUTED, "%s", best ? f->name : "Not yet");
     if (best)
-        label(500, 354, 0, TEAL, "%d cm", best);
+        label(348, 354, 0, TEAL, "%d cm", best);
     label(32, 386, 0, CREAM, "%s", best ? f->landed : f->hint);
     label(32, 411, 0, best ? MUTED : TEAL, "%s", k < OLD_FISH && best ? "Good with honey, or in soup" : best ? "In your tank, and very happy" : fishWhen(p, k, line, sizeof line));
+    if (p->year & YEAR_TURNS) // After the wheel goes round. On the right, where there's room
+        label(430, 354, 0, plump(p, k) ? GOLD : MUTED, "Biggest in %s", seasonNames[fishSeason(k)]);
     label(-320, 440, 0, CREAM, "Up / Down     L1 / R1  Page %d of 2     A  Show me     B  Back", k / 10 + 1);
 }

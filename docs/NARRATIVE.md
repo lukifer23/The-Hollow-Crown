@@ -564,3 +564,11 @@ Loose Threads, 1.13. Every one of the eight was already in somebody's story. Not
 * **The boat in a jar.** Sedge shouted in it, and put the lid on.
 * **The stray spoon** has Ondra's hammer on it. She and Talla both make the same spoon. Nobody has settled whose is better, and nobody should.
 * **Mabel** never throws a label away. An empty drawer is the nicest thing she's ever had.
+
+## The year wheel
+
+Four Seasons, 1.14.
+
+* **Why the year stopped** isn't explained, and nobody in the game knows. Izzy noticed because the weather book kept saying the same thing.
+* **The leaf, the snowflake and the bud** aren't being saved from anything. They're shy, because they're first.
+* **The wedge** is there so that somebody who likes snow can keep it. No season is the right one.
