@@ -683,7 +683,7 @@ static void playTick(Game *g, Cmd c) {
     g->household.feather -= g->household.feather > 0;
     g->sound = 0;
     if (g->page == PLAY && callOf(g->p.area) >= FIRST_VISIT)
-        visitTick(g);
+        callOf(g->p.area) >= FIRST_PARLOR ? parlorTick(g) : visitTick(g);
     if ((g->page == TALK || g->page == PLAY) && g->wake)
         --g->wake;
     if ((g->page == TALK || g->page == AIRMAIL) && g->speaking < 600)

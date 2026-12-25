@@ -1,5 +1,6 @@
 #include "wall.h"
 #include "rig.h"
+#include "dungeon.h"
 
 enum { SLATE_ROOF = 0x2d5361, WALNUT = 0x54323b, OAK_PLANK = 0xb86b38, LINEN = 0xffda91 };
 static V up(V p, float h) {
@@ -190,6 +191,7 @@ void countryBuildings(int area) {
     if (area == WINDMERE) {
         heron();
         windmill(countryGround(area, -16, 21));
+        callFront(WIND_MILL);
         // Water is below the bank. The sloping terrain masks the outline.
         box3(-10, -.58f, -10, 12, .51, 8, 0x3b9091);
     } else {
@@ -197,6 +199,7 @@ void countryBuildings(int area) {
         riverBridge();
         gorge();
         innHouse();
+        callFront(SOCK_MILL);
     }
 }
 void countryMotion(const Game *g) {

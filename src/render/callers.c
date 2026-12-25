@@ -49,7 +49,7 @@ static void netting(const Face *f, float u, float y, float half, float high, Col
     for (int k = 0; k < 7; k++) // Corks
         limb(upon(f, u - half + half * k / 3 - .06f, y + high, .1f), upon(f, u - half + half * k / 3 + .06f, y + high, .1f), .06f, .06f, 6, k % 2 ? 0xe85a42 : 0xfff0d2);
 }
-static void crab(V at, float s, Color c, float t) {
+void crab(V at, float s, Color c, float t) {
     taper(at.x, at.y + .05f * s, at.z, .16f * s, .2f * s, .07f * s, 8, c);
     taper(at.x, at.y + .12f * s, at.z, .2f * s, .1f * s, .08f * s, 8, shade(c, 1.1f));
     for (int k = -1; k <= 1; k += 2) {
@@ -754,6 +754,10 @@ static void signPicture(const Wall *w, int call, float u, float y, float d) {
 #undef P
 }
 void callFront(int call) {
+    if (call >= FIRST_PARLOR) {
+        parlorFront(call);
+        return;
+    }
     if (call >= FIRST_VISIT) {
         visitFront(call);
         return;
@@ -816,6 +820,10 @@ void callFront(int call) {
 void callRoom(int area) {
     static void (*const furnish[CALLS])(void) = {tangleRoom, bowlRoom, shellRoom, dryRoom, bakeryRoom, echoRoom, ropeRoom};
     int call = callOf(area);
+    if (call >= FIRST_PARLOR) {
+        parlorRoom(call);
+        return;
+    }
     if (call >= FIRST_VISIT) {
         visitRoom(call);
         return;
@@ -828,6 +836,10 @@ void callRoom(int area) {
 void callScene(const Game *g) {
     static void (*const live[CALLS])(const Game *, float) = {tangleScene, bowlScene, shellScene, dryScene, bakeryScene, echoScene, ropeScene};
     int call = callOf(g->p.area);
+    if (call >= FIRST_PARLOR) {
+        parlorScene(g, call);
+        return;
+    }
     if (call >= FIRST_VISIT) {
         visitScene(g, call);
         return;

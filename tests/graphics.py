@@ -2053,3 +2053,17 @@ least(band,"quaver",(160,60,420,290),lambda r,g,b:r>110 and b>140 and g<110 and 
 least(band,"concert",(140,20,520,240),roof,900)
 assert ImageChops.difference(band["emptyChairs"].crop((180,150,440,280)),band["concert"].crop((180,150,440,280))).getbbox()
 print("PASS a bandstand, eight colored notes and one concert")
+parlor = capture(("whiteWindmill","mouseScale","sockMill","sockPairs","tinyBites","lutesHum","greenFrog","ownBook","nipShows","bucketSwap","knockHouse"), width=640, route="build/eightdoors.txt", index="build/eightdoors-points.txt", verify=True)
+bucket, brass = lambda r,g,b:r>170 and g<110 and b<90 and r-g>90, lambda r,g,b:r>170 and g>120 and b<110
+least(parlor,"nipShows",(0,150,640,330),bucket,5500) # Three buckets, and one of them's in the air
+least(parlor,"bucketSwap",(0,150,640,330),bucket,5500)
+assert ImageChops.difference(parlor["nipShows"].crop((0,150,640,330)),parlor["bucketSwap"].crop((0,150,640,330))).getbbox()
+least(parlor,"greenFrog",(0,120,640,290),lambda r,g,b:g>110 and g-r>50 and g-b>50,2600) # You can hardly see it
+least(parlor,"tinyBites",(0,120,640,290),lambda r,g,b:r>230 and 190<g<235 and 90<b<140,16000) # A whole pie, nearly
+least(parlor,"ownBook",(0,120,640,290),lambda r,g,b:g>110 and g-r>50 and g-b>50,1800) # A small green dragon on the cover
+least(parlor,"mouseScale",(0,120,640,290),lambda r,g,b:min(r,g,b)>205,4000)
+least(parlor,"whiteWindmill",(0,120,640,290),brass,5500) # A hundred jars
+least(parlor,"sockPairs",(0,120,640,290),brass,7500) # Six round doors
+least(parlor,"lutesHum",(0,120,640,290),brass,3400)
+least(parlor,"knockHouse",(0,150,640,330),bucket,14000) # One red door
+print("PASS eight rooms, a frog in green and a crab under a bucket")

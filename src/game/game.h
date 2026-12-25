@@ -182,10 +182,11 @@ enum {
 #include "storypages.h"
 #include "seasons.h"
 #include "band.h"
+#include "parlor.h"
 typedef struct {
     uint64_t chapters, sides; // One bit each, and room for 64 of either
 } BoardNews;
-enum { LIST_SIDES = 44 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_SIDES = 45 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_ASIDE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -360,6 +361,14 @@ enum {
     DRIPPING_POOL = 89,
     DRAUGHTY_CORRIE = 90,
     HUMMING_HOLLOW = 91,
+    MILL_ROOM = 92, // Eight that had been shut all along. See parlor.h.
+    DRUM_ROOM = 93,
+    CRUMB_ROOM = 94,
+    LUTE_ROOM = 95,
+    COAT_ROOM = 96,
+    BINDING_ROOM = 97,
+    BUCKET_ROOM = 98,
+    KNOCK_ROOM = 99,
     AREAS
 };
 typedef struct {
@@ -1007,6 +1016,24 @@ enum {
     YEAR_LAST = YEAR_SPOT + YEAR_SIGHTS - 1,
     QUAVER, // On the green. See band.h
     BANDSTAND,
+    PARLOR_DOOR, // The two in Saltwake. The other six were always doors. See parlor.h
+    PARLOR_OUT = PARLOR_DOOR + 2,
+    PARLOR_AGAIN = PARLOR_OUT + 8,
+    BARLEY_KEEPER = PARLOR_AGAIN + 8,
+    TUMBLE,
+    CRUMB_BAKER,
+    FRET,
+    GALOSH,
+    VELLUM,
+    BOSUN_PLUM,
+    TITTER,
+    SACK, // Four, by color
+    SOCK_DRUM = SACK + 4,
+    MOONCAKE = SOCK_DRUM + 6,
+    DYE_VAT = MOONCAKE + 5, // Red, yellow, blue
+    STORY_PART = DYE_VAT + 3, // Who, where, the end
+    BUCKET = STORY_PART + 3,
+    JOKE_CHAIR = BUCKET + 3,
     VISITOR_CHAIR, // One in every town. See news.h
     BOOK_STAND_SITE = VISITOR_CHAIR + CHAIRS, // In the cottage, if you've put it out
     LAST_SITE = BOOK_STAND_SITE,
@@ -1383,6 +1410,7 @@ typedef struct {
     Household household;
     Neighbors neighbors;
     Call call;
+    int knocked; // A door that has been looked at and not gone through. See parlor.h
     Drawing drawing;
     Company company;
     Club club;
@@ -2001,6 +2029,28 @@ const char *wildHint(int kind);
 bool beenTo(const Save *p, int stop);
 const char *visitsVisit(Game *g, int site);
 void visitTick(Game *g);
+int callArea(int call);
+void goInside(Game *g, int call);
+void goOutside(Game *g, int call);
+int parlorDoor(int k); // Eight more. See parlor.h
+int parlorAt(int site); // Which of them this is the door of, or -1
+bool parlorOpen(const Save *p, int k);
+bool sawParlor(const Save *p, int k);
+bool parlorDone(const Save *p, int k);
+bool parlorsAllDone(const Save *p);
+int nextParlor(const Save *p); // -1 when there's nothing left within reach
+bool validParlors(const Save *p);
+int drumSock(const Call *c, int k);
+int pegPlaces(void);
+Point pegPlace(int k);
+int lutesHum(const Game *g);
+int ownBook(const Save *p);
+int bucketSwap(int round);
+int bucketSwaps(int round);
+float bucketPlace(const Call *c, int slot, float *toward);
+const char *knockJoke(int k);
+void parlorTick(Game *g);
+const char *parlorVisit(Game *g, int site);
 int toastStage(int clock);
 Point bubbleAt(int k, int clock, float *high);
 int mossWatch(const Call *c);

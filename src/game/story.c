@@ -245,7 +245,7 @@ void interact(Game *g, int i) {
                                : i < BIG_DOOR  ? skyVisit(g, i)
                                : i < STIR_POT  ? petsVisit(g, i)
                                : i == STIR_POT ? (openPot(g), NULL)
-                                               : i == BOOK_STAND_SITE ? (openEverybody(g), NULL) : i >= VISITOR_CHAIR ? chairVisit(g, i) : i >= QUAVER ? bandVisit(g, i) : i >= YEAR_WHEEL ? yearVisit(g, i) : i >= BOTTOM_DRAWER ? threadsVisit(g, i) : i >= SECOND_BOOK ? hollowVisit(g, i) : i >= SNUG_DOOR ? snugVisit(g, i) : i >= HOMEWARD_LAMP ? islesVisit(g, i) : i >= SHOW_JUDGE ? showVisit(g, i) : tackleVisit(g, i);
+                                               : i == BOOK_STAND_SITE ? (openEverybody(g), NULL) : i >= VISITOR_CHAIR ? chairVisit(g, i) : i >= PARLOR_DOOR ? parlorVisit(g, i) : i >= QUAVER ? bandVisit(g, i) : i >= YEAR_WHEEL ? yearVisit(g, i) : i >= BOTTOM_DRAWER ? threadsVisit(g, i) : i >= SECOND_BOOK ? hollowVisit(g, i) : i >= SNUG_DOOR ? snugVisit(g, i) : i >= HOMEWARD_LAMP ? islesVisit(g, i) : i >= SHOW_JUDGE ? showVisit(g, i) : tackleVisit(g, i);
         if (!line)
             return;
     }
@@ -362,6 +362,14 @@ void interact(Game *g, int i) {
         snprintf(g->msg, sizeof g->msg, "%s", thanks);
         g->notice = 0;
         return;
+    }
+    int parlor = parlorAt(i); // What it says on the door, the first time, and then you go in
+    if (parlor >= 0 && parlorOpen(p, parlor)) {
+        if (sawParlor(p, parlor) || g->knocked == i) {
+            goInside(g, FIRST_PARLOR + parlor);
+            return;
+        }
+        g->knocked = i;
     }
     switch (i) {
     case BESS:

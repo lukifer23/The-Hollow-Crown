@@ -62,6 +62,9 @@ static const struct { bool visit; unsigned one; } books[TRADES_OPEN] = {
 float callFacing(int call) {
     // The last nine are houses that were there already, so they face wherever they always have.
     static const float doors[FAR_CALLS] = {0, 0, -PI / 2, -.745f, -1.808f, 1.4916f, PI / 2, -PI / 2, -PI / 2};
+    static const float mills[PARLORS] = {PI, PI, 0, 0, 0, 0, PI / 2, -PI / 2};
+    if (call >= FIRST_PARLOR)
+        return mills[call - FIRST_PARLOR];
     if (call >= FIRST_VISIT)
         return doors[call - FIRST_VISIT];
     if (call < SALT_CALLS)
@@ -69,6 +72,8 @@ float callFacing(int call) {
     return atan2f(-sites[CALL_DOOR + call].x, TREE_COURT_Z - sites[CALL_DOOR + call].z);
 }
 bool sawCall(const Save *p, int call) {
+    if (call >= FIRST_PARLOR)
+        return sawParlor(p, call - FIRST_PARLOR);
     return call < FIRST_VISIT ? p->calls >> call & 1 : p->visits >> (call - FIRST_VISIT) & 1;
 }
 int callsSeen(const Save *p) {
@@ -145,15 +150,17 @@ void feedCaller(Game *g) {
     g->energy = g->mana = 100;
     g->sound = CHIME;
 }
-static void goIn(Game *g, int call) {
+void goInside(Game *g, int call) {
     int pin = guidedTravel(g) || visitingSite(g) >= 0 ? g->pin : 0;
     bool first = !sawCall(&g->p, call);
     if (call < FIRST_VISIT)
         g->p.calls |= 1u << call;
+    else if (call >= FIRST_PARLOR)
+        g->p.parlors |= SAW_PARLOR << (call - FIRST_PARLOR);
     else
         g->p.visits |= 1u << (call - FIRST_VISIT);
     g->page = PLAY;
-    enter(g, NET_LOFT + call, 0, -2.2f);
+    enter(g, callArea(call), 0, -2.2f);
     g->p.yaw = g->face = 0;
     g->pitch = .05f;
     g->pin = pin;
@@ -161,7 +168,7 @@ static void goIn(Game *g, int call) {
     g->call = (Call){0};
     note(g, places[g->p.area].name);
 }
-static void goOut(Game *g, int call) {
+void goOutside(Game *g, int call) {
     int pin = guidedTravel(g) || visitingSite(g) >= 0 ? g->pin : 0;
     const Site *s = sites + callDoor(call);
     // Straight out from the wall, whichever way the wall faces.
@@ -170,7 +177,7 @@ static void goOut(Game *g, int call) {
     enter(g, callTown(call), s->x + 1.1f * sinf(turn), s->z + 1.1f * cosf(turn));
     g->p.yaw = g->face = turn;
     g->pin = pin;
-    note(g, call < SALT_CALLS ? "Saltwake" : places[callTown(call)].name);
+    note(g, callTown(call) == FIELD ? "Saltwake" : places[callTown(call)].name);
 }
 
 // The Tangle. Green lies on top of red, and red lies on top of blue.
@@ -375,21 +382,21 @@ static const char *again(Game *g, int call) {
 const char *callsVisit(Game *g, int site) {
 #define AMONG(FIRST, N) (site >= (FIRST) && site < (FIRST) + (N))
     if (AMONG(CALL_DOOR, CALLS)) {
-        goIn(g, site - CALL_DOOR);
+        goInside(g, site - CALL_DOOR);
         return NULL;
     }
     if (AMONG(VISIT_DOOR, FAR_CALLS)) {
-        goIn(g, FIRST_VISIT + site - VISIT_DOOR);
+        goInside(g, FIRST_VISIT + site - VISIT_DOOR);
         return NULL;
     }
     if (AMONG(VISIT_OUT, FAR_CALLS)) {
-        goOut(g, FIRST_VISIT + site - VISIT_OUT);
+        goOutside(g, FIRST_VISIT + site - VISIT_OUT);
         return NULL;
     }
     if (site >= VISIT_AGAIN)
         return visitsVisit(g, site);
     if (AMONG(CALL_OUT, CALLS)) {
-        goOut(g, site - CALL_OUT);
+        goOutside(g, site - CALL_OUT);
         return NULL;
     }
     if (AMONG(CALL_AGAIN, CALLS))

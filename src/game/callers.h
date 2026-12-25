@@ -20,6 +20,9 @@ enum {
 typedef struct {
     int step, jar, played, again;
     unsigned filed;
+    bool ready; // The rest are for parlor.h
+    unsigned seed;
+    int open, pair, stage, peg[6];
     int clock, woke, book[5], toy[3]; // For the ones in visits.h that don't keep still
     float wasX, wasZ;
 } Call;

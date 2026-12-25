@@ -581,3 +581,12 @@ A Song for Everyone, 1.15.
 * **The stick** is a knitting needle with a cork on the end. What happened to the hat isn't explained.
 * **Nobody's tune is a secret from their story.** Orrin's is what the bell hums after it's stopped. He says the bell hums, not who's in it.
 * **Wick sings to the lamps, not against the dark.** The dark's all right.
+
+## Behind eight doors
+
+More Open Doors, 1.16.
+
+* **Barley, Tumble, Crumb, Fret, Galosh, Vellum, Bosun Plum and Titter** are all "they".
+* **Crumpet the mill mouse** is "she", and so is the mooncake moth. **Nip the crab** is "he".
+* **Nobody's cross with the moth.** She was hungry and it was a very good pie.
+* **Who's behind the red door isn't explained.** The door is in the middle of the room and there's nothing on the other side of it. Titter has stopped wondering.

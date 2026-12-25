@@ -303,6 +303,8 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x200034, 0xff|1<<22), # a full page with nothing on it
               current[:92] + pack('<II', 0x200034, 1|1<<8), # a wedge in a wheel that is stuck
               current[:92] + pack('<II', 0x200034, 0),
+              current[:92] + pack('<II', 0x200036, 1<<8), # a mouse woken in a mill nobody has been in
+              current[:92] + pack('<II', 0x200036, 1<<5 | 1<<13), # a book with no story in it
               current[:92] + pack('<II', 0x200035, 1<<1), # a tune from somebody, before there was a band
               current[:92] + pack('<II', 0x200035, 1|1<<12), # a concert with nobody at it
               current[:92] + pack('<II', 0x200035, 1|1<<9), # a drum that nobody's lent you
@@ -625,12 +627,13 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x200021,1<<23),
                       current[:92]+pack('<II',0x200022,1<<21), # more hiding than anybody's done yet
                       current[:92]+pack('<II',0x200025,1<<23), # a thirteenth chair
-                      current[:92]+pack('<II',0x200028,1<<24), # somebody who hasn't moved in yet
+                      current[:92]+pack('<II',0x200029,1), # somebody who hasn't moved in yet
                       current[:92]+pack('<II',0x200029,1),
                       current[:92]+pack('<II',0x200033,1<<18), # something that was never in the drawer
                       current[:92]+pack('<II',0x200034,1<<24), # a fifth season
+                      current[:92]+pack('<II',0x200036,1<<21), # a ninth door
                       current[:92]+pack('<II',0x200035,1<<13), # something else a band might do
-                      current[:92]+pack('<II',0x200036,1), # nobody has thought of this yet
+                      current[:92]+pack('<II',0x200037,1), # nobody has thought of this yet
                       current[:92]+pack('<II',0x200031,1<<29), # a fifth thing to settle
                       current[:92]+pack('<II',0x200032,1<<8),
                       current[:92]+pack('<II',0x20002f,1<<20), # a sixth thing to paint

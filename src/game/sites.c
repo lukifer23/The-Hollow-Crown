@@ -87,6 +87,14 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [DRIPPING_POOL] = {"The Dripping Pool", HOLLOW_WIDE, HOLLOW_DEEP, false},
                              [DRAUGHTY_CORRIE] = {"The Draughty Corrie", HOLLOW_WIDE, HOLLOW_DEEP, false},
                              [HUMMING_HOLLOW] = {"The Humming Hollow", HOLLOW_WIDE, HOLLOW_DEEP, false},
+                             [MILL_ROOM] = {"The white windmill", 6, 5, true},
+                             [DRUM_ROOM] = {"Bellwater mill", 6, 5, true},
+                             [CRUMB_ROOM] = {"Crumb Bakery", 6, 5, true},
+                             [LUTE_ROOM] = {"The Lute Maker", 6, 5, true},
+                             [COAT_ROOM] = {"Raincoat Row", 6, 5, true},
+                             [BINDING_ROOM] = {"The Bookbinder", 6, 5, true},
+                             [BUCKET_ROOM] = {"The Three Buckets", 6, 5, true},
+                             [KNOCK_ROOM] = {"The Knock-Knock House", 6, 5, true},
                              [TREASURE_HALL] = {"The Treasure Cellar", 13, 12, true},
                              [BIG_ROOM] = {"The big room", BIG_WIDE, BIG_DEEP, true},
                              [BACK_YARD] = {"The back yard", YARD_WIDE, YARD_DEEP, false},
@@ -628,6 +636,57 @@ const Site sites[SITES] = {
     [HARP_PEG + 3] = {HUMMING_HOLLOW, -5.504f, 9.4f, 0xffe3a3, "Turn the peg", ""},
     [QUAVER] = {FIELD, STAND_X + 1.3f, STAND_Z - 2.9f, 0xffd06a, "Quaver  /  Conductor", ""},
     [BANDSTAND] = {FIELD, STAND_X, STAND_Z - 3.4f, 0xffd06a, "The bandstand", ""},
+    [PARLOR_DOOR + 0] = {FIELD, 39.6f, -578, 0xc8a0e0, "Into the Three Buckets", ""},
+    [PARLOR_DOOR + 1] = {FIELD, 66.4f, -592, 0xffd070, "Into the Knock-Knock House", ""},
+    [PARLOR_OUT + 0] = {MILL_ROOM, 0, -4.2f, 0xffc55e, "Out to Windmere", ""},
+    [PARLOR_OUT + 1] = {DRUM_ROOM, 0, -4.2f, 0xffc55e, "Out to Bellwater", ""},
+    [PARLOR_OUT + 2] = {CRUMB_ROOM, 0, -4.2f, 0xffc55e, "Out to Blackroot", ""},
+    [PARLOR_OUT + 3] = {LUTE_ROOM, 0, -4.2f, 0xffc55e, "Out to Blackroot", ""},
+    [PARLOR_OUT + 4] = {COAT_ROOM, 0, -4.2f, 0xffc55e, "Out to Blackroot", ""},
+    [PARLOR_OUT + 5] = {BINDING_ROOM, 0, -4.2f, 0xffc55e, "Out to Blackroot", ""},
+    [PARLOR_OUT + 6] = {BUCKET_ROOM, 0, -4.2f, 0xffc55e, "Out to Saltwake", ""},
+    [PARLOR_OUT + 7] = {KNOCK_ROOM, 0, -4.2f, 0xffc55e, "Out to Saltwake", ""},
+    [PARLOR_AGAIN + 0] = {MILL_ROOM, 1.9f, 3.1f, 0xffdf9a, "Push the big stone", ""},
+    [PARLOR_AGAIN + 1] = {DRUM_ROOM, 3.9f, 1.2f, 0xffdf9a, "Spin the wheel", ""},
+    [PARLOR_AGAIN + 2] = {CRUMB_ROOM, -4.1f, 0.4f, 0xffdf9a, "Something from the oven", ""},
+    [PARLOR_AGAIN + 3] = {LUTE_ROOM, -4.3f, 0.4f, 0xffdf9a, "The big lute", ""},
+    [PARLOR_AGAIN + 4] = {COAT_ROOM, 3.6f, 2.9f, 0xffdf9a, "Brush past the coats", ""},
+    [PARLOR_AGAIN + 5] = {BINDING_ROOM, 0, -0.4f, 0xffdf9a, "The press", ""},
+    [PARLOR_AGAIN + 6] = {BUCKET_ROOM, -4.3f, -0.2f, 0xffdf9a, "The ship's bell", ""},
+    [PARLOR_AGAIN + 7] = {KNOCK_ROOM, 0, 1.4f, 0xffdf9a, "Knock on the door", ""},
+    [BARLEY_KEEPER] = {MILL_ROOM, 0, 0.6f, 0xffe2a0, "Barley  /  Miller", ""},
+    [TUMBLE] = {DRUM_ROOM, -3.9f, 0.4f, 0x9fdcf0, "Tumble  /  Socks", ""},
+    [CRUMB_BAKER] = {CRUMB_ROOM, 4, -0.6f, 0xffb070, "Crumb  /  Baker", ""},
+    [FRET] = {LUTE_ROOM, 0.2f, 1.3f, 0x8fe8e0, "Fret  /  Lute maker", ""},
+    [GALOSH] = {COAT_ROOM, -3.8f, -0.5f, 0xffa0d0, "Galosh  /  Raincoats", ""},
+    [VELLUM] = {BINDING_ROOM, 2.5f, 3.1f, 0xb8e8a0, "Vellum  /  Bookbinder", ""},
+    [BOSUN_PLUM] = {BUCKET_ROOM, 3.7f, 0.4f, 0xc8a0e0, "Bosun Plum  /  Buckets", ""},
+    [TITTER] = {KNOCK_ROOM, 3.3f, 0.9f, 0xffd070, "Titter  /  Giggler", ""},
+    [SACK + 0] = {MILL_ROOM, -4.1f, -2.4f, 0xe85a42, "The red sack", ""},
+    [SACK + 1] = {MILL_ROOM, -4.1f, -1, 0xffd23e, "The yellow sack", ""},
+    [SACK + 2] = {MILL_ROOM, -4.1f, 0.4f, 0x6fbf6a, "The green sack", ""},
+    [SACK + 3] = {MILL_ROOM, -4.1f, 1.8f, 0x5a9fe0, "The blue sack", ""},
+    [SOCK_DRUM + 0] = {DRUM_ROOM, -4, 3.2f, 0x9fdcf0, "Look in a drum", ""},
+    [SOCK_DRUM + 1] = {DRUM_ROOM, -2.4f, 3.2f, 0x9fdcf0, "Look in a drum", ""},
+    [SOCK_DRUM + 2] = {DRUM_ROOM, -0.8f, 3.2f, 0x9fdcf0, "Look in a drum", ""},
+    [SOCK_DRUM + 3] = {DRUM_ROOM, 0.8f, 3.2f, 0x9fdcf0, "Look in a drum", ""},
+    [SOCK_DRUM + 4] = {DRUM_ROOM, 2.4f, 3.2f, 0x9fdcf0, "Look in a drum", ""},
+    [SOCK_DRUM + 5] = {DRUM_ROOM, 4, 3.2f, 0x9fdcf0, "Look in a drum", ""},
+    [MOONCAKE + 0] = {CRUMB_ROOM, -2.8f, 1.3f, 0xffe0a0, "Look at the bite", ""},
+    [MOONCAKE + 1] = {CRUMB_ROOM, -1.4f, 1.3f, 0xffe0a0, "Look at the bite", ""},
+    [MOONCAKE + 2] = {CRUMB_ROOM, 0, 1.3f, 0xffe0a0, "Look at the bite", ""},
+    [MOONCAKE + 3] = {CRUMB_ROOM, 1.4f, 1.3f, 0xffe0a0, "Look at the bite", ""},
+    [MOONCAKE + 4] = {CRUMB_ROOM, 2.8f, 1.3f, 0xffe0a0, "Look at the bite", ""},
+    [DYE_VAT + 0] = {COAT_ROOM, -2.6f, 2.2f, 0xe85a42, "Dip it in the red", ""},
+    [DYE_VAT + 1] = {COAT_ROOM, -0.4f, 2.2f, 0xffd23e, "Dip it in the yellow", ""},
+    [DYE_VAT + 2] = {COAT_ROOM, 1.8f, 2.2f, 0x5a9fe0, "Dip it in the blue", ""},
+    [STORY_PART + 0] = {BINDING_ROOM, -4, 1.2f, 0xffdf9a, "The WHO shelf", ""},
+    [STORY_PART + 1] = {BINDING_ROOM, 0, 3.4f, 0xffdf9a, "The WHERE shelf", ""},
+    [STORY_PART + 2] = {BINDING_ROOM, 4, 1.2f, 0xffdf9a, "The END shelf", ""},
+    [BUCKET + 0] = {BUCKET_ROOM, -1.6f, 1.3f, 0x9fdcf0, "Look under this one", ""},
+    [BUCKET + 1] = {BUCKET_ROOM, 0, 1.3f, 0x9fdcf0, "Look under this one", ""},
+    [BUCKET + 2] = {BUCKET_ROOM, 1.6f, 1.3f, 0x9fdcf0, "Look under this one", ""},
+    [JOKE_CHAIR] = {KNOCK_ROOM, -3.5f, 1.8f, 0xe8a0c0, "The big soft chair", ""},
     [YEAR_WHEEL] = {FIELD, -37, -26.5f, 0xffc55e, "The wheel on the green", ""},
     [YEAR_CHOCK] = {FIELD, -34.8f, -25.6f, 0xffc55e, "The wedge", ""},
     [FIRST_LEAF + 0] = {WINDMERE, -21, 15, 0xffc64a, "The last leaf that never fell", ""},
@@ -1283,8 +1342,31 @@ static Site siteNow(const Game *g, int id) {
     }
     return s;
 }
+// Two mills, four shops and two houses. See parlor.c
+static const int doors[PARLORS] = {WHITE_MILL, PADDLE_HOUSE, BAKER, LUTE, DYER, BINDERY, PARLOR_DOOR, PARLOR_DOOR + 1};
+int parlorDoor(int k) {
+    return doors[k];
+}
+int parlorAt(int site) {
+    for (int k = 0; k < PARLORS; k++)
+        if (doors[k] == site)
+            return k;
+    return -1;
+}
+// Nobody's in at Blackroot until there's a light in the window.
+bool parlorOpen(const Save *p, int k) {
+    return doors[k] < BAKER || doors[k] > BINDERY || p->windows & 1 << (doors[k] - BAKER);
+}
+bool sawParlor(const Save *p, int k) {
+    return p->parlors >> k & 1;
+}
 Site liveSite(const Game *g, int id) {
+    static const char *const within[PARLORS] = {"Into the white windmill", "Into the Sock Mill", "Into the Crumb Bakery", "Into the lute maker's", "Into Raincoat Row", "Into the bookbinder's",
+                                                "Into the Three Buckets", "Into the Knock-Knock House"};
     Site s = siteNow(g, id);
+    int parlor = parlorAt(id);
+    if (g && parlor >= 0 && parlorOpen(&g->p, parlor) && (sawParlor(&g->p, parlor) || g->knocked == id))
+        s.name = within[parlor];
     assert(s.area < 0 || couldBeIn(id, s.area));
     return s;
 }

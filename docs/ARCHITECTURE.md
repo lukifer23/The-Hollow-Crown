@@ -1195,3 +1195,9 @@ The story never reads `0x130001`. A test compares every valid crypt history with
 Board jobs follow the traveler into areas 34 and 35. `goal` asks `workTask` there just as it does outdoors.
 
 Print plates sat in a sheet of six by five. Since 0.79 it is eight by four, 1,344 by 768 pixels.
+
+## Eight more rooms
+
+[parlor.c](../src/game/parlor.c) holds areas 92 to 99 and [render/parlor.c](../src/render/parlor.c) draws them. They're calls 16 to 23, in the same row as the sixteen in `callers.c` and `visits.c`, so going in, coming out, the marks on the map and the way home are all shared. `callArea` turns a call into an area and `callOf` turns it back. Don't add to `NET_LOFT` by hand: the rooms aren't all next to each other any more.
+
+Most of these doors existed already and said something. `g->knocked` remembers that you've heard it, so the second press goes in. What a room is up to lives in `g->call` and is forgotten when you leave. Only what you've finished is saved, in `p->parlors`, with your book in five bits at the top.

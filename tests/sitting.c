@@ -233,7 +233,9 @@ bool __wrap_frame(Game *g) {
         {"snowman", SNOW_HEAP, 0, {-39.5f, .3f, -31.6f}, 1.3f, 2.4f, PI - .2f, 8},
         {"pocket", POCKET, 0, {-5.6f, .85f, -16.2f}, .5f, 1.5f, PI + .4f, 1},
         {"nought", NOUGHT, 0, {0, 0, 0}, 1.4f, 2.4f, PI + .2f, 1},
-        {"iris", IRIS_WAIN, .day = 1}, {"jory", JORY, .day = 1}, {"quaver", QUAVER, .day = 1}};
+        {"iris", IRIS_WAIN, .day = 1}, {"jory", JORY, .day = 1}, {"quaver", QUAVER, .day = 1},
+        {"barley", BARLEY_KEEPER, .day = 1}, {"tumble", TUMBLE, .day = 1}, {"crumb", CRUMB_BAKER, .day = 1}, {"fret", FRET, .day = 1},
+        {"galosh", GALOSH, .day = 1}, {"vellum", VELLUM, .day = 1}, {"plum", BOSUN_PLUM, .day = 1}, {"titter", TITTER, .day = 1}};
     for (int i = 0; i < COUNT(extras); i++) {
         Extra e = extras[i];
         if (e.site == NOUGHT)

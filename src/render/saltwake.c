@@ -216,6 +216,9 @@ void tidePage(int i, int j, bool small) {
     for (int k = 0; k < SALT_CALLS && !small; k++)
         if (blockX(sites[CALL_DOOR + k].x) == i && blockZ(sites[CALL_DOOR + k].z) == j)
             callFront(k);
+    for (int k = THREE_BUCKETS; k < EVERY_CALL && !small; k++)
+        if (blockX(sites[callDoor(k)].x) == i && blockZ(sites[callDoor(k)].z) == j)
+            callFront(k);
 }
 
 static void daymark(float x, float y, float z, bool small) {

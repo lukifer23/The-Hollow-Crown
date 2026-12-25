@@ -2479,6 +2479,38 @@ Saltwake is a walk south from Brindlewick on the salt road, and it's open from y
 
 </details>
 
+## More Open Doors
+
+**Eight more places to go in, and nothing in them is dangerous.** Look for "The door was open" on the notice board, or knock at any of these. If a door had something to say before, it still says it first. Press **A** again to go in.
+
+![Eight new rooms: a windmill with a hundred jars, a sock mill, a bakery, a lute maker's, a dyer's, a bookbinder's, a show with three buckets and a house with a red door in the middle of it](shots/doors/rooms.jpg)
+
+| Where | Who | What there is to do |
+|---|---|---|
+| The white windmill, Windmere | Barley | One of four sacks snores. Weigh them and find the mouse. |
+| The paddle house, Bellwater | Tumble | Six washing drums. Find three pairs of socks. |
+| The Crumb Bakery, Blackroot | Crumb | Somebody's been at the pies. Look at the bites. |
+| The Lute Maker's, Blackroot | Fret | There's a lost peg. The lutes hum louder when you're near it. |
+| Raincoat Row, Blackroot | Galosh | Three customers, and only three pots of dye. |
+| The Bookbinder's, Blackroot | Vellum | Pick who, where and how it ends, and take the book home. |
+| The Three Buckets, Saltwake | Bosun Plum | Nip the crab hides. Watch the buckets. |
+| The Knock-Knock House, Saltwake | Titter | Knock on the door. Somebody always answers. |
+
+You get **20 coins** the first time you finish each one, and you can play them all again whenever you like. The shops in Blackroot open once there's a light in the window.
+
+![A crab peeping out from under a bucket, a frog in a green coat, a sack with a mouse in it tipping a scale, and a small green dragon on the cover of a book](shots/doors/games.jpg)
+
+<details>
+<summary>Stuck?</summary>
+
+* **The sack:** put two on the scale. If they're level, the mouse isn't in either.
+* **The dyes:** yellow and blue make green, red and yellow make orange, red and blue make purple. If it goes brown, start again. Nobody minds.
+* **The peg:** walk about. "Warm" means you're nearly there.
+
+</details>
+
+There are 27 different books to make at the Bookbinder's. Yours stays on the shelf until you make another.
+
 ## A Song for Everyone
 
 **Nothing you play is ever wrong, and nothing here is dangerous.** Look for "Wanted: a band" on the notice board, or walk up to the bandstand on the green in Brindlewick and talk to Quaver.

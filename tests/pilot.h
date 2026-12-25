@@ -119,6 +119,8 @@ void yearChecks(void);
 void yearWalk(void);
 void bandChecks(void);
 void bandWalk(void);
+void parlorChecks(void);
+void parlorWalk(void);
 int primedPipe(int side);
 void sayHelloWalk(void);
 void whatNextChecks(void);

@@ -4780,3 +4780,61 @@ Times are in milliseconds.
 * **Installed over 1.14,** with the saves the same to the last byte, and 1.14 kept beside it at `.pre-115`. It started in 3,222 ms.
 * **The original and the third weren't used.** They have 1.11 and 1.10, and get the newest build when they're back.
 * **Still to do by hand:** whether the notes sound right through a real speaker, and whether the tunes are easy enough to remember.
+
+## 1.16 · More Open Doors
+
+Eight doors that had always been shut.
+
+![Eight new rooms: a windmill with a hundred jars, a sock mill, a bakery, a lute maker's, a dyer's, a bookbinder's, a show with three buckets and a house with a red door in the middle of it](shots/doors/rooms.jpg)
+
+### What's new
+
+* **Eight rooms, eight people and eight games,** and none of them can be lost.
+* **Eight pages in the Book of Everybody,** which has 96 in it now.
+* **On the notice board, in the journal and on the maps.** The marks on Blackroot's map say the same names as the rooms.
+* **A view for each game.** The picture moves so your own back isn't in the way of a scale, a pie or a crab.
+
+A save has one new thing in it. Older saves open with every door shut and nothing else changed.
+
+### What the checks found before anybody else did
+
+* **Asking the map about a door with nobody at it stopped the game.** That was in the new wording, and it never left this computer.
+* **The arrow for playing again was inside a millstone,** and the comfy chair was inside its own cushion.
+* **The mouse's scale tipped too fast to see.**
+* **The signs at Blackroot were too much for the wood to carry.** They're only drawn when you're near.
+* **The Bandstand's own journey, from 1.15, had been left off the list the handheld uses.** It's on it now, in 1.15 as well.
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-116).
+
+* **Every route and check: 218 of 218,** and 218 of 218 with the memory and arithmetic checkers on.
+* **Pictures:** all five parts of the graphics checks, 115 different pictures among them, and all six parts of the visibility survey.
+* **Busy views:** all seven places are inside their limits, and no limit moved.
+* **Flashing:** nothing flashes, in 27,766 looks at every journey and 426 places. The check of the places stopped early at first. It was collecting every painted face it saw and never putting any back, so it ran out of room. That was the check and not the game. It's been corrected, and it gets to the end.
+* **Filming and jumps:** 67 people, none of them moving badly, and nobody jumps. 8,100 poses for whoever you're up against.
+* **Packaged journeys:** 114 of 114 play from start to finish with their rewards checked.
+* **Rough handling:** 165,112 spoiled saves, and none of them opened. 175,625 forged ones: 149,960 were refused and 25,665 played safely.
+* **114 children** pressing everything for ten minutes each: nothing found wrong. These are pretend children, made by a program.
+* **Looking at everything within reach,** from every moment of every journey: PASS. 346,192 things looked at in any order, from 7,025 moments in 114 journeys
+* **Words:** 12,056 lines read, no slips.
+* **Old saves:** every layout since the first opens.
+* **ARMv7, under emulation:** all 218 routes and checks, the old saves and the sound.
+
+The package is 34.7 MB, SHA-256 `9a7e07e2b9835773dbd61805c68d45341e534899ba60637bd11bedaa7c533b1d`.
+
+### Physical 1.16
+
+One real Tekko, the second, plugged in, at 480 wide with sound on. This is the finished build, played from a folder of its own before it was installed. Nobody's own traveler was used.
+
+| | Per second | Median | 95th | 99th | Worst |
+|---|---|---|---|---|---|
+| [`eightdoors`, playing, on the second](../benchmarks/tekko/1.16-second-eightdoors-480.csv.gz) | 54.2 | 18.1 | 18.9 | 36.2 | 42.0 |
+
+Times are in milliseconds.
+
+* **All eight doors and the game behind each one,** with the rewards still there after reloading.
+* **Saving and memory:** the slowest save took 44 ms. The most memory it used was 51,340 KB.
+* **Installed over 1.15,** with the saves the same to the last byte, and 1.15 kept beside it at `.pre-116`. It started in 3,270 ms.
+* **The original and the third weren't used.** They have 1.11 and 1.10, and get the newest build when they're back.
+* **Still to do by hand:** whether the eight games are easy to follow for somebody who hasn't read the guide.

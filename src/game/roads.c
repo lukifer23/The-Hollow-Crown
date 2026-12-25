@@ -90,18 +90,31 @@ bool ownRoom(int area) {
     return area == COTTAGE_LOFT || area == SUNROOM || area == TREASURE_HALL || area == BIG_ROOM || area == BACK_YARD || area == SNUG;
 }
 int callOf(int area) {
+    if (area >= MILL_ROOM && area < MILL_ROOM + PARLORS)
+        return area - MILL_ROOM + FIRST_PARLOR;
     return area >= NET_LOFT && area < NET_LOFT + ALL_CALLS ? area - NET_LOFT : -1;
 }
+int callArea(int call) {
+    return call < FIRST_PARLOR ? NET_LOFT + call : MILL_ROOM + call - FIRST_PARLOR;
+}
 int callTown(int call) {
+    if (call >= FIRST_PARLOR)
+        return sites[parlorDoor(call - FIRST_PARLOR)].area;
     return call < SALT_CALLS ? FIELD : call < FIRST_VISIT ? BELLBOUGH : call < EMBER_END ? EMBERFALL : call < HUSH_END ? UNDERDEEP : KINGS_REST;
 }
 int callDoor(int call) {
+    if (call >= FIRST_PARLOR)
+        return parlorDoor(call - FIRST_PARLOR);
     return call < FIRST_VISIT ? CALL_DOOR + call : VISIT_DOOR + call - FIRST_VISIT;
 }
 int callOut(int call) {
+    if (call >= FIRST_PARLOR)
+        return PARLOR_OUT + call - FIRST_PARLOR;
     return call < FIRST_VISIT ? CALL_OUT + call : VISIT_OUT + call - FIRST_VISIT;
 }
 int callAgain(int call) {
+    if (call >= FIRST_PARLOR)
+        return PARLOR_AGAIN + call - FIRST_PARLOR;
     return call < FIRST_VISIT ? CALL_AGAIN + call : VISIT_AGAIN + call - FIRST_VISIT;
 }
 static const Task *homesWay(int from, int to) {
@@ -202,14 +215,14 @@ const Task *roadTo(int from, int to) {
             return to == HOME ? &cottage : &kettle;
         to = FIELD;
     }
-    // Sixteen doors in five other towns, on the same plan.
+    // Twenty-four doors in eight other places, on the same plan.
     if (from != to && callOf(from) >= 0) {
         static Task outward;
         outward = (Task){0, callOut(callOf(from)), sites[callOut(callOf(from))].name};
         return &outward;
     }
     if (from != to && callOf(to) >= 0) {
-        static Task in[ALL_CALLS];
+        static Task in[EVERY_CALL];
         int call = callOf(to);
         if (from == callTown(call)) {
             in[call] = (Task){0, callDoor(call), places[to].name};

@@ -46,6 +46,46 @@ float behindCounter(int site, float z) {
         return z;
     }
 }
+// Whatever there is to watch in the eight rooms in parlor.h, without your own
+// back in the way. The view comes round behind you again as soon as it's your turn.
+static bool from(V at, V to) {
+    eye = at;
+    yaw = atan2f(to.x - at.x, to.z - at.z);
+    pitch = atan2f(at.y - to.y, dist(to.x - at.x, to.z - at.z));
+    return true;
+}
+static bool parlorCamera(const Game *g) {
+    static const V keeper[PARLORS] = {{0, 1.2f, 1.6f}, {-4.9f, 1.2f, .4f}, {5, 1.2f, -.6f}, {.2f, 1.2f, 2.3f}, {-4.8f, 1.2f, -.5f}, {3.3f, 1.2f, 3.7f}, {4.6f, 1.2f, .9f}, {4.2f, .75f, 1.5f}};
+    const Call *c = &g->call;
+    if (g->page == PLAY && g->p.area == MILL_ROOM && c->clock)
+        return from((V){1.5f, 1.9f, -2.2f}, (V){3.9f, 1.05f, -.7f});
+    if (g->page == PLAY && g->p.area == BUCKET_ROOM && (c->stage == SHOWING || c->stage == SWAPPING))
+        return from((V){0, 2.7f, -1}, (V){0, 1, 2.4f});
+    if (g->page != TALK)
+        return false;
+    int k = g->dialog - BARLEY_KEEPER;
+    if (k >= 0 && k < PARLORS) {
+        const Site *s = sites + g->dialog;
+        V at = keeper[k];
+        float dx = s->x - at.x, dz = s->z - at.z, d = dist(dx, dz);
+        dx /= d, dz /= d;
+        float side = at.x * dz - at.z * dx > 0 ? -.85f : .85f;
+        V stand = {at.x + 1.5f * dx + side * dz, at.y + .35f, at.z + 1.5f * dz - side * dx};
+        at.y -= .3f; // Above the words
+        return from(stand, at);
+    }
+    if (g->dialog >= MOONCAKE && g->dialog < MOONCAKE + CAKES) {
+        float x = sites[g->dialog].x;
+        return from((V){x + .12f, 1.95f, 1.42f}, (V){x, .95f, 2.05f});
+    }
+    if (g->dialog >= DYE_VAT && g->dialog < DYE_VAT + VATS) // Who got what they asked for, and who is next
+        return from((V){2.1f, 1.75f, -.5f}, (V){4.95f, .62f, -.6f});
+    if (g->dialog == PARLOR_AGAIN + 5)
+        return from((V){.9f, 1.95f, -.95f}, (V){0, .75f, .5f});
+    if (g->dialog >= BUCKET && g->dialog < BUCKET + PAILS)
+        return from((V){sites[g->dialog].x * .5f, 1.95f, .75f}, (V){sites[g->dialog].x, .55f, 2.4f});
+    return false;
+}
 bool portraitCamera(const Game *g) {
     if (partyCamera(g))
         return true;
@@ -149,6 +189,8 @@ bool portraitCamera(const Game *g) {
         pitch = .3f;
         return true;
     }
+    if (callOf(g->p.area) >= FIRST_PARLOR && parlorCamera(g))
+        return true;
     if (g->page == TALK && (g->dialog == QUAVER || g->dialog == BANDSTAND)) { // With all those chairs behind
         const Site *s = sites + QUAVER;
         float y = surface(FIELD, s->x, s->z);

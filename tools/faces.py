@@ -168,6 +168,9 @@ def ink(photo, seed, group):
 
 def main():
     folder, only = Path(sys.argv[1]), sys.argv[2:]
+    unknown = set(only) - {p["key"] for p in everybody()}
+    if unknown:
+        sys.exit(f"Nobody in the book is called {', '.join(sorted(unknown))}")
     numbers = photographs()
     Path("content/faces").mkdir(exist_ok=True)
     total = 0

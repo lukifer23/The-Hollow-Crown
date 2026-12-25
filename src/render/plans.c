@@ -857,6 +857,71 @@ void underMap(Game *g) {
             source(WIND_UP + i, I_HAMMER, p->visits & TOYS_MET ? TEAL : GOLD);
         line = p->visits & TOYS_MET ? "Snail, duck and mouse, all at the bell. They're still talking." : "All three want to meet at the bell. The snail's the slowest.";
         break;
+    case MILL_ROOM:
+        BLOCK(2.55f, 2.25f, 4.85f, 4.55f, 0xa9a4ae);
+        BLOCK(2.8f, -1.15f, 5, -.25f, 0xe8b04c);
+        source(PARLOR_AGAIN, I_HAMMER, CREAM);
+        source(BARLEY_KEEPER, I_PEOPLE, GOLD);
+        for (int i = 0; i < SACKS; i++)
+            source(SACK + i, I_PACK, p->parlors & MOUSE_WOKEN ? TEAL : GOLD);
+        line = p->parlors & MOUSE_WOKEN ? "She's awake, and in charge of quality." : "Put two sacks on the scale. The heavy one has a mouse in it.";
+        break;
+    case DRUM_ROOM:
+        BLOCK(-5.2f, 3.85f, 5.2f, 5, 0x5f8c9c);
+        source(PARLOR_AGAIN + 1, I_HAMMER, CREAM);
+        source(TUMBLE, I_PEOPLE, GOLD);
+        for (int i = 0; i < DRUMS; i++)
+            source(SOCK_DRUM + i, I_PACK, p->parlors & SOCKS_PAIRED ? TEAL : GOLD);
+        line = p->parlors & SOCKS_PAIRED ? "Three pairs! Spin the wheel to muddle them again." : "Look in two drums at a time, and find three pairs.";
+        break;
+    case CRUMB_ROOM:
+        BLOCK(-3.7f, 1.75f, 3.7f, 2.65f, 0xb5573f);
+        BLOCK(-5.9f, -.7f, -4.5f, 1.5f, 0xb8604a);
+        source(PARLOR_AGAIN + 2, I_HEART, CREAM);
+        source(CRUMB_BAKER, I_PEOPLE, GOLD);
+        for (int i = 0; i < CAKES; i++)
+            source(MOONCAKE + i, I_MOON, p->parlors & BITER_FOUND ? TEAL : GOLD);
+        line = p->parlors & BITER_FOUND ? "It was the moth. She gets her own now." : "Five cakes, five bites. One of them isn't Wick's.";
+        break;
+    case LUTE_ROOM:
+        BLOCK(3.9f, 1.3f, 5.3f, 3.9f, 0xc48a54);
+        source(PARLOR_AGAIN + 3, I_BELL, CREAM);
+        source(FRET, I_PEOPLE, GOLD);
+        line = g->call.jar ? "Walk about. The lutes hum higher when you're warmer." : "The big lute will hide the peg again, if you ask.";
+        break;
+    case COAT_ROOM:
+        BLOCK(4.6f, -2.5f, 5.6f, 1.3f, 0xd99cf0);
+        source(PARLOR_AGAIN + 4, I_BELL, CREAM);
+        source(GALOSH, I_PEOPLE, GOLD);
+        source(DYE_VAT, I_HEART, 0xe04a3c);
+        source(DYE_VAT + 1, I_HEART, 0xffcf38);
+        source(DYE_VAT + 2, I_HEART, 0x5f9ae8);
+        line = p->parlors & COATS_DYED ? "Two dips make a color. Make three more, if you like." : "Two dips make a color. Green, then orange, then purple.";
+        break;
+    case BINDING_ROOM:
+        BLOCK(-.8f, .1f, .8f, 1.1f, 0x5f3a34);
+        BLOCK(-1.6f, 4.1f, 1.6f, 4.9f, 0x8d5a3c);
+        source(PARLOR_AGAIN + 5, I_HAMMER, CREAM);
+        source(VELLUM, I_PEOPLE, GOLD);
+        for (int i = 0; i < BOOK_PARTS; i++)
+            source(STORY_PART + i, I_BOOK, p->parlors & STORY_BOUND ? TEAL : GOLD);
+        line = p->parlors & STORY_BOUND ? "Your book's on the press. You can always make another." : "WHO, WHERE and THE END. Then take them to the press.";
+        break;
+    case BUCKET_ROOM:
+        BLOCK(-2.6f, 1.9f, 2.6f, 2.9f, 0xc48a54);
+        source(PARLOR_AGAIN + 6, I_BELL, CREAM);
+        source(BOSUN_PLUM, I_PEOPLE, GOLD);
+        for (int i = 0; i < PAILS; i++)
+            source(BUCKET + i, I_PACK, p->parlors & CRAB_FOUND ? TEAL : GOLD);
+        line = p->parlors & CRAB_FOUND ? "Nip's ready for another go. Ask Bosun Plum." : "Ask Bosun Plum, and then don't take your eyes off that crab.";
+        break;
+    case KNOCK_ROOM:
+        BLOCK(-.95f, 2.2f, .95f, 2.6f, 0xc4574a);
+        source(PARLOR_AGAIN + 7, I_PEOPLE, p->parlors & JOKES_TOLD ? TEAL : GOLD);
+        source(TITTER, I_PEOPLE, GOLD);
+        source(JOKE_CHAIR, I_HEART, CREAM);
+        line = p->parlors & JOKES_TOLD ? "You've heard all eight. The door doesn't mind." : "Knock on the door. Keep knocking. There are eight.";
+        break;
     case COCOA_ROOM:
         BLOCK(-2.2f, 1.4f, 2.2f, 2.4f, 0x8a5444);
         source(VISIT_AGAIN + 8, I_HEART, CREAM);

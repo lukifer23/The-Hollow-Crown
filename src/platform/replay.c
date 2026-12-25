@@ -203,6 +203,8 @@ bool verifyRun(const Game *g, const char *name) {
     if (!strcmp(name, "onehotsupper")) // One trout, and nobody was so much as poked
         return s.area == SPINE && s.gully == p->gully && (s.gully & HAD_SUPPER) && !(s.gully & BEAT_MA) && gullyDone(&s) && !s.weapon &&
                !s.supper && s.gold == p->gold && valid(p);
+    if (!strcmp(name, "eightdoors")) // A mouse, a moth, a crab, and a dragon who went under the sea
+        return callOf(s.area) < 0 && s.area == FIELD && s.parlors == p->parlors && parlorsAllDone(&s) && ownBook(&s) == 13 && s.windows == 15 && s.gold == p->gold && s.xp == p->xp && valid(p);
     if (!strcmp(name, "onesong")) // Eight tunes, and one concert
         return s.band == p->band && s.band & BAND_PLAYED && tunesKnown(&s) == TUNE_KINDS && s.gold == p->gold && s.xp == p->xp && valid(p);
     if (!strcmp(name, "fourseasons")) // Izzy's page is full, and it's summer again

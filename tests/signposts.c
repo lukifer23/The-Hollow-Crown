@@ -72,7 +72,7 @@ void reachByGuide(int site) {
     bool barge = site == BARGE_STAIR;
     bool hill = site == HILL_SEAT; // No arrow goes there. Somebody has to put a flag on it.
     bool stand = site >= CART_HIGH && site <= CART_LOW;
-    bool door = site >= CALL_DOOR && site < CALL_DOOR + SALT_CALLS;
+    bool door = (site >= CALL_DOOR && site < CALL_DOOR + SALT_CALLS) || (site >= PARLOR_DOOR && site < PARLOR_OUT);
     bool bank = site == FATHOM || site == FISH_SPOT + SALT_WATER - BELL_WATER;
     bool chair = site == VISITOR_CHAIR + 3; // Once there's been a last meeting
     assert((actorIndex(site) >= 0 || chair || bank || lamp || wing || court || stand || lift || trail || barge || hill || door) &&
@@ -166,7 +166,7 @@ void reachByGuide(int site) {
         } else if (chair) {
             assert(chairSat(&walk) == 3 && chairTried(&walk.p, 3) && !walk.p.riding && valid(&walk.p));
         } else if (door) {
-            assert(walk.page == PLAY && walk.p.area == NET_LOFT + site - CALL_DOOR && !walk.p.riding && valid(&walk.p));
+            assert(walk.page == PLAY && walk.p.area == (site >= PARLOR_DOOR ? BUCKET_ROOM + site - PARLOR_DOOR : NET_LOFT + site - CALL_DOOR) && !walk.p.riding && valid(&walk.p));
         } else if (lift) {
             assert(walk.page == PLAY && walk.p.area == HOURWELL && !walk.p.riding &&
                    valid(&walk.p));

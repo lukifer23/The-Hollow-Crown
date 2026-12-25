@@ -1,3 +1,4 @@
+#include "dungeon.h"
 #include "rig.h"
 
 // The great trees stand all the way through the haze. Each layer turns
@@ -388,6 +389,8 @@ void livingWood(const Game *g) {
             continue;
         bool old = e->door == OLD_TREE;
         int bit = old ? 0 : 1 << (e->door - BAKER);
+        if (!old && dist(sites[e->door].x - g->p.x, sites[e->door].z - g->p.z) < 24 && inView(sites[e->door].x, sites[e->door].z, 3))
+            callFront(FIRST_PARLOR + parlorAt(e->door));
         for (int i = 0; i < 6; i++)
             bay(e, i, true, old ? g->p.secondFire || i < 2 : (g->p.windows & bit) != 0);
         if (g->p.lanterns & bit) {

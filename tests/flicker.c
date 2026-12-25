@@ -121,6 +121,7 @@ static float worst, total;
 static int failed;
 static float allowed = .2f; // Treasures are small, and get looked at closely
 static void scan(const char *name, bool outdoors, int show) {
+    printCount = 0; // Whoever was in the last place has taken their face with them
     static Clash found[9000];
     const float near = .0002f; // With 24 bits, enough at the far end of the longest hall
     int n = 0;
@@ -478,6 +479,34 @@ int main(int argc, char **argv) {
             scan(page ? instrumentNames[k - 6] : k ? "A concert" : "The bandstand", false, one ? 20 : 0);
             places_++;
         }
+    }
+    if (MINE(325)) { // Eight more rooms, new and finished, at five moments each, and the sign by every door
+        allowed = .012f;
+        for (int k = 0; k < PARLORS; k++) {
+            const Site *s = sites + callDoor(FIRST_PARLOR + k);
+            int area = callArea(FIRST_PARLOR + k);
+            for (int how = 0; how < 5; how++) {
+                g = (Game){.page = PLAY, .poseTime = 40 + 83 * how};
+                g.p = (Save){.hp = 100, .area = area, .x = 0, .z = -3, .windows = 15, .parlors = how > 2 ? 0xffffu | 13u * STORY_SHELF : 255u};
+                g.call = (Call){.ready = true, .seed = 7 + how, .stage = k == THREE_BUCKETS - FIRST_PARLOR ? how % 4 : how % 3, .open = how % 3, .pair = how % 3, .clock = 9 * how};
+                country = area;
+                wide = places[area].width + .1f, deep = places[area].depth + .1f;
+                eye = (V){0, 1.8f, -3.4f};
+                nv = 0;
+                callScene(&g);
+                assert(nv > 300);
+                scan(places[area].name, false, one ? 20 : 0);
+            }
+            wide = deep = 1e9f;
+            country = s->area;
+            eye = (V){s->x, surface(s->area, s->x, s->z) + 2, s->z - 3};
+            nv = 0;
+            callFront(FIRST_PARLOR + k);
+            assert(nv > 60);
+            scan("The sign outside", true, one ? 20 : 0);
+            places_++;
+        }
+        country = FIELD;
     }
     if (MINE(320)) { // The Snug, in every color, with every picture up and somebody round
         allowed = .012f;

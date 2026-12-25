@@ -4,7 +4,7 @@
 #include "joinery.h"
 #include "thicket.h"
 
-// What the sixteen rooms in callers.h and visits.h have between them. It's
+// What the rooms in callers.h, visits.h and parlor.h have between them. It's
 // mostly tables.
 static const float W = 6, D = 5;
 extern const Color gay[6];
@@ -21,6 +21,10 @@ typedef struct {
 } Wall;
 V off(const Wall *w, float u, float y, float d);
 void panel4(const Wall *w, float u, float y, float d, float wide, float high, Color c);
+void crab(V at, float s, Color c, float t);
+void parlorRoom(int call);
+void parlorScene(const Game *g, int call);
+void parlorFront(int call);
 void visitRoom(int call);
 void visitScene(const Game *g, int call);
 void visitFront(int call);
