@@ -70,6 +70,7 @@ void gullyBody(const Enemy *e, int kind, V pos, float t);
 void hollowBody(const Enemy *e, int kind, V pos, float t);
 void seaBody(const Enemy *e, int kind, V pos, float t); // See sea.c
 void hallBody(const Enemy *e, int kind, V pos, float t); // See dawdle.c
+void ballBody(const Enemy *e, int kind, V pos, float t); // See topsy.c
 void emberGate(void);
 void emberGateGlow(const Game *g);
 void innYard(const Game *g);
@@ -141,6 +142,7 @@ void stallPanel(const Game *g);
 bool teapotCamera(const Game *g); // See teapot.c
 bool seaCamera(const Game *g); // See sea.c
 bool playCamera(const Game *g); // See dawdle.c
+bool topsyCamera(const Game *g); // See topsy.c
 void potChoicePanel(const Game *g);
 void flightPanel(const Game *g);
 void benchPanel(const Game *g);

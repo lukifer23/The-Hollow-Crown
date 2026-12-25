@@ -2479,6 +2479,39 @@ Saltwake is a walk south from Brindlewick on the salt road, and it's open from y
 
 </details>
 
+## The Other Way Up
+
+**The fiftieth chapter, and you don't have to fight anything.** Once the seventh star is up, go and see Nought. Then take the big spoon in the teapot, and choose **Topsy**.
+
+![The Other Way Up in four pictures: a town hanging from a stone ceiling at sunset, the same town the right way up with a teapot overhead, a lantern with a face, and a cross Chandelier in a ballroom with four small candles](shots/topsy/topsy.jpg)
+
+1. **Talk to Mrs. Overhead,** in the middle of the island. She's hanging by her knees. She'll say goodbye, and that means hello.
+2. **Have supper, backward.** The card says HELLO, SOUP, PUDDING, WASHING UP. The **last** thing comes **first**. If you do one too soon, everybody only claps.
+3. **Wear the boot.** Upsy makes it for you. It's for your head.
+4. **Hold the rope and turn over.** It's at the north end. Now the town's the right way up, and the ground's on the ceiling.
+5. **Look at the lanterns.** Upsy hung six, and there are seven.
+
+![Four faces from Topsy: Mrs. Overhead and Upsy, who are both upside down, Uncle Loft in his armchair, and the Chandelier in a red bow tie](shots/topsy/people.jpg)
+
+### The Chandelier
+
+There's a ballroom past the gold line, and a Chandelier in it that's in a mood. **You never have to go past the line,** and there's a sign to say so.
+
+* **If you'd rather not fight:** read the sign, then go and see Uncle Loft in his armchair. Take what he gives you back to the sign.
+* **If you would:** it's too bright to hit. Put out all four of the little candles, and it goes dark for a bit. That's when. Then it lights them all again.
+* **Either way** nobody's hurt, and there's a box at the back with everything that ever fell out of a dancer's pocket.
+
+There's a new waybell in Topsy, called Gnod.
+
+<details>
+<summary>Stuck?</summary>
+
+* **Supper won't come right:** ask Mrs. Overhead what's next. After two wrong ones the arrow points straight at it.
+* **You left halfway:** you'll have to start again, from the end.
+* **Which lantern is it?** Lanterns don't usually wink.
+
+</details>
+
 ## The Longest Playtime
 
 **The forty-ninth chapter, and you don't have to fight anything.** Once the sixth star is up, go and see Nought. Then take the big spoon in the teapot, and choose **Dawdle**.

@@ -132,6 +132,8 @@ void seaChecks(void); // See sea.c
 void seaWalk(void);
 void playChecks(void); // See dawdle.c
 void playWalk(void);
+void topsyChecks(void); // See topsy.c
+void topsyWalk(void);
 bool liveOne(int site);
 void togetherChecks(void);
 void smallCircusWalk(void);

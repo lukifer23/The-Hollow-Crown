@@ -438,6 +438,10 @@ void room(int a) {
         dawdleGround();
     else if (a == LONG_HALLWAY)
         hallRoom();
+    else if (a == TOPSY)
+        topsyGround();
+    else if (a == TOPSIDE)
+        topsideGround();
     else if (a == TEAPOT_ROOM)
         teapotRoom();
     else if (a == STARLESS)

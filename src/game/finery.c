@@ -22,10 +22,13 @@ const Finery finery[FINERY_COUNT] = {
     {"Moth feelers", "Two silver ferns. They like lamps. Made by hand.", 0, HAT_PLACE},
     {"Small tea cozy", "Nought knitted it. It fits a small teapot, or a head.", 0, HAT_PLACE},
     {"Yellow umbrella", "Dabble's best. It sits on your head, so your hands are free.", 0, HAT_PLACE},
-    {"Paper crown", "It's made of somebody's homework. Line leaders wear it.", 0, HAT_PLACE}};
+    {"Paper crown", "It's made of somebody's homework. Line leaders wear it.", 0, HAT_PLACE},
+    {"Head boot", "It's for your head. It's a left one. Upsy has the other.", 0, HAT_PLACE}};
 _Static_assert((int)FINERY_COUNT < (int)WORN_MASK && (int)FINERY_PLACES * (int)WORN_SHIFT < 32, "one word for what's on");
 
 bool ownsFinery(const Save *p, int id) {
+    if (id == HEAD_BOOT)
+        return p->topsy & SAID_HELLO;
     if (id == PAPER_CROWN)
         return p->playtime & IN_LINE;
     if (id == BROLLY_HAT)
@@ -78,7 +81,7 @@ const char *buyFinery(Save *p, int id) {
     if (why)
         return why;
     if (!finery[id].price)
-        return id == PAPER_CROWN ? "Six small clouds fold these, at Dawdle" : id == BROLLY_HAT ? "Dabble mends these, at Drip End" : id == COZY_HAT ? "Nought is still knitting this one" : "This one's made by hand, up at the fair";
+        return id == HEAD_BOOT ? "Stay to supper in Topsy, and Upsy makes you one" : id == PAPER_CROWN ? "Six small clouds fold these, at Dawdle" : id == BROLLY_HAT ? "Dabble mends these, at Drip End" : id == COZY_HAT ? "Nought is still knitting this one" : "This one's made by hand, up at the fair";
     if (p->gold < finery[id].price)
         return "Not enough coins yet";
     p->gold -= finery[id].price;
@@ -132,6 +135,10 @@ void fineryInput(Game *g, Cmd c) {
         wearFinery(&g->p, id, finerOn(&g->p, finery[id].place) != id);
         g->save = 1;
         g->sound = CHIME;
+        return;
+    }
+    if (id == HEAD_BOOT) {
+        note(g, topsyOpen(&g->p) ? "Stay to supper in Topsy, and Upsy makes you one" : "Somebody's still wearing this one. On their head");
         return;
     }
     if (id == PAPER_CROWN) {

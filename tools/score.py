@@ -52,6 +52,13 @@ phrases = {
     "sixpegs": ("Gm Dm Bb A","bb - - g - - / a - - f - - / d - f - bb - / a - - c# - ."),
     "comein": ("Em C D Bm","e . e . b - / E . c . g - / D . a . f# - / b . d . f# ."),
     "atonce": ("Am Em C Bm","E - - D c - / b - - g e - / c - E - g - / f# - - d - ."),
+    "goodbyehello": ("F C C F","f - a - c - / g - e - c - / c - e - g - / c - a - f ."),
+    "backagain": ("F Dm Dm F","c . a c f - / a . f a d - / d - a f . a / f - c a . c"),
+    "nottoday": ("Bb F C F","d - bb - f - / a - c - f - / e - g - c - / f - - a - ."),
+    "sixlights": ("Am F Dm A","e - - c - a / c - - a - f / d - - f - a / e - - c# - ."),
+    "andonemore": ("F C Dm Am","a - c - f - / g - - e - c / f - d - a - / e - - c - ."),
+    "onetwothree": ("Dm A A Dm","d - f a - a / c# - e a - a / e - g a - a / d - f d - ."),
+    "maywe": ("Gm Dm A Dm","bb - a g - - / a - f d - - / c# - e g - e / f - e d - ."),
     "careless": ("C F G C","g - E - c - / a - - E - . / b - D - g - / E - c - - ."),
     "standunder": ("Am F C G","a - c - E - / c - a - f - / e - g - c - / d - b - - ."),
     "nineoutoften": ("F G Em Am","a - - f - a / b - - g - b / g - b - E - / c - - a - ."),
@@ -332,6 +339,9 @@ pieces = [
     ("PLAYTIME", 164, "mallet", "harp", "fivemore taptheline _fivemore stillplaying fivemore _taptheline stillplaying fivemore"),
     ("INDOORS", 96, "dulcimer", "bell", "polishedfloor sixpegs _polishedfloor polishedfloor sixpegs _polishedfloor _sixpegs polishedfloor"),
     ("COMEIN", 176, "viol", "reed", "comein atonce _comein comein atonce _comein _atonce comein"),
+    ("BACKWARD", 138, "reed", "mallet", "goodbyehello backagain _goodbyehello nottoday goodbyehello _backagain nottoday goodbyehello"),
+    ("LANTERNS", 92, "harp", "bell", "sixlights andonemore _sixlights sixlights andonemore _sixlights _andonemore sixlights"),
+    ("ONETWOTHREE", 172, "viol", "dulcimer", "onetwothree maywe _onetwothree onetwothree maywe _onetwothree _maywe onetwothree"),
     ("SNOWFAIR", 154, "mallet", "lute", "laneup goathop _laneup supperbell laneup _goathop supperbell goathop"),
     ("BLOSSOM", 158, "harp", "mallet", "budding opening _budding beesagain budding _opening beesagain budding"),
 ]
@@ -478,6 +488,9 @@ def arrange(theme, tempo, strings, lead, steps):
             if theme == "DRIPS":  # Three barrels, and none of them together
                 emit(t+1.02, "mallet", top+12, 1, .045)
                 emit(t+(4.02 if measure%2 else 3.52), "wood", 72, .4, .034)
+            if theme == "ONETWOTHREE":  # ONE two three
+                for k, step in enumerate((.02, 1.02, 2.02, 3.02, 4.02, 5.02)):
+                    emit(t+step, "drum" if k % 3 == 0 else "wood", 45 if k % 3 == 0 else 70, .3, .075 if k % 3 == 0 else .024)
             if theme == "PLAYTIME":  # Somebody's skipping
                 for hop in (.02, 1.5, 3.02, 4.5):
                     emit(t+hop, "wood", 76 if hop < 1 else 72, .3, .03)

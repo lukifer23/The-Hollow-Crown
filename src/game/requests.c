@@ -140,6 +140,8 @@ const Chapter *chapter(const Save *p, int quest) {
         return coastChapter(p);
     if (quest == Q_MEETING)
         return meetingChapter(p);
+    if (quest == Q_TOPSY)
+        return topsyChapter(p);
     if (quest == Q_PLAY)
         return playChapter(p);
     if (quest == Q_WAVE)
@@ -248,6 +250,9 @@ const Task *localTask(const Game *g, int quest) {
     const Chapter *c = chapter(p, quest);
     if (p->area == UNDERFAIR || (quest == Q_AMBER && p->area == FIELD))
         return fairGoal(g, quest);
+    const Task *topsy = ifKnown(topsyTask(p, quest));
+    if (topsy)
+        return topsy;
     const Task *play = ifKnown(playTask(p, quest));
     if (play)
         return play;

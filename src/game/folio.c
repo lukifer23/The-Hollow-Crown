@@ -121,6 +121,10 @@ int research(const Save *p, int i) {
         return known(p->playtime & SAW_DAWDLE, windSettled(p));
     case LEAF_HEADWIND:
         return known(p->playtime & SAW_HEADWIND, windSettled(p));
+    case LEAF_WICK:
+        return known(p->topsy & SAW_TOPSIDE, chandelierSettled(p));
+    case LEAF_CHANDELIER:
+        return known(p->topsy & SAW_CHANDELIER, chandelierSettled(p));
     case LEAF_RATTLEBRIAR:
     case LEAF_LAMPWICK:
     case LEAF_LONG_TOM:

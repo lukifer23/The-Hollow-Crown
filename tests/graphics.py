@@ -2143,3 +2143,12 @@ least(bell,"justItsVoice",(100,0,560,290),lambda r,g,b:r>230 and 170<g<225 and b
 least(bell,"justItsVoice",(100,0,560,290),lambda r,g,b:100<r<210 and b>r+20 and g>r,17000) # And all that wind
 least(bell,"numberSeven",(120,0,560,330),lambda r,g,b:r>220 and g>200 and 100<b<205,1200)
 print("PASS six small clouds in a line, a seesaw, and a wind with glasses on")
+over = capture(("holdOnToYourHat","topsy","goodbye","shoesForYourHead","helloAtLast","theOtherWayUp","sevenLanterns","numberEightWinks","grandBallroom","uncleLoft","mayIHaveThisOne","numberEight"), width=640, route="build/topsy.txt", index="build/topsy-points.txt", verify=True)
+least(over,"holdOnToYourHat",(170,130,470,400),lambda r,g,b:r>230 and 170<g<230 and b<130,300) # Topsy, in gold
+least(over,"topsy",(0,0,640,130),lambda r,g,b:90<r<150 and 75<g<130 and 135<b<185,9000) # That's the street. It's on the ceiling
+least(over,"topsy",(0,60,640,290),lambda r,g,b:r>225 and 110<g<185 and 90<b<145,12000) # And that's the evening
+assert ImageChops.difference(over["topsy"].crop((0,60,640,400)),over["theOtherWayUp"].crop((0,60,640,400))).getbbox()
+least(over,"numberEightWinks",(200,60,440,290),lambda r,g,b:r>225 and g>200 and 90<b<190,9000) # A very good lantern
+least(over,"grandBallroom",(0,220,640,420),lambda r,g,b:r>215 and g>195 and 180<b<235,9000) # Somebody's polished it
+least(over,"mayIHaveThisOne",(100,0,560,290),lambda r,g,b:150<r<235 and 105<g<180 and b<90,9000) # Brass
+print("PASS supper backward, a town on the ceiling, and a Chandelier that can count to three")

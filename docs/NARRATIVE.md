@@ -658,3 +658,14 @@ Chapter 49, 1.22.
 * **They've been in now.** They did lessons, and came out again. There's playtime every day, and it's fifteen minutes long.
 * **The bell has a spoon in it.** It goes TONK.
 * **Two stars are still hiding** after this: one arrow's upside down, and there's the one nobody remembers.
+
+## The Other Way Up
+
+Chapter 50, 1.23.
+
+* **Topsy hangs from the bottom of a rock.** It always has. Nobody there thinks it's odd, and nobody explains it. They're too polite to say that it's us.
+* **They start at the end.** Goodbye when you come, hello when you go. Supper goes washing up, pudding, soup, hello.
+* **Number eight was being a lantern.** It had been one for ages, and it wants to know if it was good. It was.
+* **Mrs. Overhead** is "she", **Upsy** is "they" and **Uncle Loft** is "he". **The Chandelier** and the candlewicks are "it". There's a Tumble already, who washes socks at Bellwater, and they aren't the same person.
+* **The Chandelier isn't wicked.** It's been to nine hundred dances and nobody's ever asked it. A fight or a waltz, it cheers up, and nobody says one way was better.
+* **One star is still hiding** after this. It's the one nobody remembers.

@@ -748,6 +748,10 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
             return true;
         if (area == LONG_HALLWAY && hallSolid(x, z, r, height))
             return true;
+        if (area == TOPSY && topsySolid(x, z, r, height))
+            return true;
+        if (area == TOPSIDE && topsideSolid(x, z, r, height))
+            return true;
         if (area == STARLESS && isleSolid(x, z, r, height))
             return true;
         if (hollowOf(area) >= 0 && hollowSolid(area, x, z, r, height))

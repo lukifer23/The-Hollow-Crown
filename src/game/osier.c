@@ -105,6 +105,8 @@ static StoryPages discoveredPages(const Save *p) {
         addPage(&pages, Q_WAVE);
     if (p->playtime)
         addPage(&pages, Q_PLAY);
+    if (p->topsy)
+        addPage(&pages, Q_TOPSY);
     return pages;
 }
 StoryPages pendingStories(const Save *p) {
@@ -134,6 +136,8 @@ StoryPages pendingStories(const Save *p) {
         posted = withoutPages(posted, onePage(Q_WAVE));
     if (!playOpen(p))
         posted = withoutPages(posted, onePage(Q_PLAY));
+    if (!topsyOpen(p))
+        posted = withoutPages(posted, onePage(Q_TOPSY));
     if (!(p->keeper & COURT_SIGNAL))
         posted = withoutPages(posted, onePage(Q_PRINTER));
     if (!(p->amber & AMBER_RETURN))
@@ -178,6 +182,8 @@ StoryPages availableLeads(const Save *p) {
         addPage(&blocked, Q_WAVE);
     if (!playOpen(p))
         addPage(&blocked, Q_PLAY);
+    if (!topsyOpen(p))
+        addPage(&blocked, Q_TOPSY);
     if (!(p->keeper & COURT_SIGNAL))
         addPage(&blocked, Q_PRINTER);
     if (!(p->amber & AMBER_RETURN))
@@ -270,6 +276,8 @@ const char *loosePage(const Save *p) {
                        "the lift in the mine. Knock softly.   - Nod'";
             if (journeyDone(p) && p->snow & WOKE_RIME && !p->isles && !hasLead(p, Q_STARS))
                 return "A page with frost on it. 'There's a bit of the night with no stars in. Rime won't stop looking at it. Come up?   - Yara'";
+            if (topsyOpen(p) && !p->topsy && !hasLead(p, Q_TOPSY))
+                return "A page, pinned on upside down. You have to stand on your head. 'That arrow's been RIGHT all along. Come up. Or down.   - Nought'";
             if (playOpen(p) && !p->playtime && !hasLead(p, Q_PLAY))
                 return "A page with a jam thumbprint on it. 'Number six can hear a bell that ISN'T ringing. Come up and I'll point you at it. Bring a snack.   - Nought'";
             if (waveOpen(p) && !p->wave && !hasLead(p, Q_WAVE))

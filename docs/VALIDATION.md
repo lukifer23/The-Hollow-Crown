@@ -5193,3 +5193,63 @@ Times are in milliseconds.
 * **Installed over 1.21,** with the saves the same to the last byte, and 1.21 kept beside it at `.pre-122`. It started in 3,295 ms.
 * **The original and the third weren't used.** They have 1.11 and 1.10, and get the newest build when they're back.
 * **Still to do by hand:** whether the clues for lining up are fair, and whether it all feels like playtime.
+
+## 1.23 · The Other Way Up
+
+The third of the four arrows, which was right all along.
+
+![The Other Way Up in four pictures: a town hanging from a stone ceiling at sunset, the same town the right way up with a teapot overhead, a lantern with a face, and a cross Chandelier in a ballroom with four small candles](shots/topsy/topsy.jpg)
+
+### What's new
+
+* **Chapter 50,** with the eighth star at the end of it.
+* **Two new places,** which are the same place. There's a waybell called Gnod.
+* **The Chandelier,** and the candlewicks. There's a way past without fighting.
+* **Three new people** in the Book of Everybody, two of them upside down. Two pages in the fieldbook, two pictures in The Story So Far, three tunes and a boot for your head.
+
+A save has one new thing in it. Older saves open with number seven hanging by its knees.
+
+### What the checks found before anybody else did
+
+* **There was a Tumble already.** The shoemaker had borrowed the name from somebody who washes socks. The shoemaker's called Upsy now.
+* **Number eight vanished in the middle of talking to you.** It waits till it's finished.
+* **Uncle Loft was standing on his armchair.**
+* **All 24 ways to have supper** end in supper, and the arrow never sends you back to a lantern you've already looked at.
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-123).
+
+* **Every route and check: 232 of 232,** and 232 of 232 with the memory and arithmetic checkers on.
+* **Pictures:** all five parts of the graphics checks, 122 different pictures among them, and all six parts of the visibility survey.
+* **Busy views:** all seven places are inside their limits, and no limit moved.
+* **Flashing:** nothing flashes, in 33,921 looks at every journey and 524 places.
+* **Filming and jumps:** 67 people, none of them moving badly, and nobody jumps. 9,180 poses for whoever you're up against.
+* **Packaged journeys:** 121 of 121 play from start to finish with their rewards checked.
+* **Rough handling:** 8,681 moments from 121 journeys. 204,040 spoiled saves and none of them opened. Of 217,025 forged ones, 186,251 were refused and 30,774 opened and played safely.
+* **121 children** pressing everything for ten minutes each: nobody found a crash, a trap or a broken save. These are pretend children, made by a program.
+* **Looking at everything within reach,** from every moment of every journey: 432,963 things from 8,681 moments, and none of them caused any trouble.
+* **Words:** 13,298 lines read, no slips.
+* **Old saves:** every layout since the first opens.
+* **ARMv7, under emulation:** all 232 routes and checks, the old saves and the sound.
+* **One part was run twice.** The computer the checks run on ran out of room partway, and some pictures came out cut short. That was the computer and not the game. Every one of those parts was run again from the start, with room, and passed.
+* **Found later, and still in this build:** the edge of the grass in Dawdle can flicker beside the waybell, from a few places near it. These journeys never looked from one of them, and a 1.25 journey did. The hatch on Grub's kitchen is squashed, too. Both are put right in 1.25.
+
+The package is 38.6 MB, SHA-256 `0779c3cf16bc6470000deddd16702b3335a07a6be1723eab00f45e6b638a3b22`.
+
+### Physical 1.23
+
+One real Tekko, the second, plugged in, at 480 wide with sound on. This is the finished build, played from a folder of its own before it was installed. Nobody's own traveler was used.
+
+| | Per second | Median | 95th | 99th | Worst |
+|---|---|---|---|---|---|
+| [`topsy`, playing, on the second](../benchmarks/tekko/1.23-second-topsy-480.csv.gz) | 54.1 | 18.1 | 18.9 | 36.2 | 54.5 |
+
+Times are in milliseconds.
+
+* **A supper eaten backward, seven lanterns and a dance with a Chandelier,** with the rewards still there after reloading.
+* **Saving and memory:** the slowest save took 60 ms. The most memory it used was 53,812 KB.
+* **Installed over 1.22,** with the saves the same to the last byte, and 1.22 kept beside it at `.pre-123`. It started in 3,332 ms.
+* **Installed on the original too,** without the journey, since it's the same hardware. It had gone from 1.11 to 1.22 earlier the same day. Its saves were copied off first both times, and were the same to the last byte after installing and starting. It started 1.23 in 3,387 ms, and keeps 1.11 and 1.22 at `.pre-122` and `.pre-123`.
+* **The third wasn't used.** It has 1.10, and gets the newest build when it's back.
+* **Still to do by hand:** whether being upside down is fun or just muddling, and whether backward supper is fair.

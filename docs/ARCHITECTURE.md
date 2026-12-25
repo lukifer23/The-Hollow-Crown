@@ -1257,3 +1257,15 @@ The sheep aren't saved, only whether they're in. `sheepAim` tells a sheep which 
 `p->playtime` has eleven steps.
 
 **`throwsBlots` in [encounters.c](../src/game/encounters.c)** lists everybody who throws three things at once. The lines on the floor and the words on the screen read the same list, so they can't disagree.
+
+## Upside down
+
+[topsyplan.c](../src/game/topsyplan.c) has both places and what's solid in them. [topsy.c](../src/game/topsy.c) has the chapter, supper, the lanterns and the Chandelier, and [render/topsy.c](../src/render/topsy.c) draws all of it.
+
+**Everything is built the ordinary way up, then turned over.** `turnOver` gives the whole town half a turn, so one list of houses does for both places. `byTheKnees` flips one person where they're hanging, and puts every triangle's corners back in the right order.
+
+**The needle knows more than the save does.** Which course you're on and which lanterns you've looked at aren't saved. `topsyNow` works out the next one, and `questStep` asks it.
+
+**The candles come back.** `candlelight` lights them again when the dark runs out. Putting one out is worth something once a visit.
+
+`p->topsy` has twelve steps.

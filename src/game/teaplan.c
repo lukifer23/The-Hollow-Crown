@@ -37,7 +37,7 @@ Point sheepAim(float x, float z) {
     return (Point){0, front};
 }
 bool airy(int area) { // Where everything weighs about a quarter of what it should
-    return area == STARLESS || area == HALFWAY || area == DAWDLE;
+    return area == STARLESS || area == HALFWAY || area == DAWDLE || area == TOPSY;
 }
 // Rings of steam, and the odd sheep. The same ones every time, so that they can be learned.
 Point steamRing(int k) {

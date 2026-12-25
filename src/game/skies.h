@@ -42,7 +42,8 @@ extern const char *const skyNames[SKIES];
     T(BLOSSOM, "Everything Is Out") T(OSIER, "Everybody Had a Boat") T(SNOWFAIR, "Up the Lane with a Lantern") \
     T(TEAPOT, "One Lump or Two") T(HALFWAY, "Six Sheep, Seven Sheep") T(KETTLE, "It's Bigger on the Inside") \
     T(DRIPS, "Nine Out of Ten") T(UPSIDE, "The Bottom of the Top") T(HICCUPS, "Hic") \
-    T(PLAYTIME, "Five More Minutes") T(INDOORS, "Walk, Don't Run") T(COMEIN, "Come In at Once")
+    T(PLAYTIME, "Five More Minutes") T(INDOORS, "Walk, Don't Run") T(COMEIN, "Come In at Once") \
+    T(BACKWARD, "Goodbye, Hello") T(LANTERNS, "Six Lanterns") T(ONETWOTHREE, "One Two Three")
 #define TUNE_ID(id, name) M_##id,
 enum { TUNES(TUNE_ID) THEMES };
 #undef TUNE_ID

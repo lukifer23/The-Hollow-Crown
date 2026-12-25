@@ -101,6 +101,10 @@ void dripGround(void); // See sea.c
 void dawdleGround(void); // See dawdle.c
 void dawdleScene(const Game *g);
 void hallRoom(void);
+void topsyGround(void); // See topsy.c
+void topsyScene(const Game *g);
+void topsideGround(void);
+void topsideScene(const Game *g);
 void longHallScene(const Game *g);
 void dripScene(const Game *g);
 void reefGround(void);

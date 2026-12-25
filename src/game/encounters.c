@@ -134,6 +134,11 @@ const Encounter encounters[] = {
     [HALL_FOES + 2] = {"Paper dart", PAPER_DART, LONG_HALLWAY, -5.4f, 17.4f, 20, 0, 0, 0, 0},
     [HALL_FOES + 3] = {"Paper dart", PAPER_DART, LONG_HALLWAY, 5.4f, 17.6f, 20, 0, 0, 0, 0},
     [HEADWIND_FOE] = {"The Headwind", HEADWIND, LONG_HALLWAY, 0, 12.4f, 340, 0, 0, 0, 0},
+    [BALL_FOES] = {"Candlewick", CANDLEWICK, TOPSIDE, -5, 9.4f, 14, 0, 0, 0, 0},
+    [BALL_FOES + 1] = {"Candlewick", CANDLEWICK, TOPSIDE, 5, 9.4f, 14, 0, 0, 0, 0},
+    [BALL_FOES + 2] = {"Candlewick", CANDLEWICK, TOPSIDE, -5.4f, 16.6f, 14, 0, 0, 0, 0},
+    [BALL_FOES + 3] = {"Candlewick", CANDLEWICK, TOPSIDE, 5.4f, 16.6f, 14, 0, 0, 0, 0},
+    [CHANDELIER_FOE] = {"The Chandelier", CHANDELIER, TOPSIDE, 0, 13.4f, 340, 0, 0, 0, 0},
 };
 const Species species[] = {
     // pace, hearing, home radius, body, reach, anticipation, rest, strength
@@ -185,11 +190,13 @@ const Species species[] = {
     [PLUG] = {1.8f, 12, 16, 1.2f, 3.7f, 66, 96, 12, MASSIVE},
     [PAPER_DART] = {2.3f, 6, 9, .4f, 1.5f, 46, 78, 4, 0},
     [HEADWIND] = {1.5f, 11, 15, 1.1f, 3.5f, 64, 92, 12, MASSIVE},
+    [CANDLEWICK] = {2.1f, 6, 9, .5f, 1.5f, 48, 80, 4, 0},
+    [CHANDELIER] = {1.7f, 11, 15, 1.2f, 3.5f, 64, 92, 12, MASSIVE},
     [OLD_CORD] = {.1f, 1, 1, .5f, 1, 40, 40, 0, 0},
 };
 
 bool throwsBlots(int kind) { // Three at a time, with gaps to stand in. The lines on the ground and the words come from here too
-    return kind == BIG_DIM || kind == LOOKING || kind == EMPTY_ARMOR || kind == BAD_WINTER_FOE || kind == MA_SNAFFLE || kind == PLUG || kind == SPOUT || kind == DRAUGHT || kind == HEADWIND;
+    return kind == BIG_DIM || kind == LOOKING || kind == EMPTY_ARMOR || kind == BAD_WINTER_FOE || kind == MA_SNAFFLE || kind == PLUG || kind == SPOUT || kind == DRAUGHT || kind == HEADWIND || kind == CHANDELIER;
 }
 void populate(Game *g) {
     for (int i = 0; i < ASH_WOLVES; i++) {
@@ -214,6 +221,7 @@ void populate(Game *g) {
     wakeHollow(g);
     wakeSea(g);
     wakeHall(g);
+    wakeBall(g);
 }
 bool hostile(const Game *g, int n) {
     return (unsigned)n < ENCOUNTERS && g->enemy[n].hp > 0 && !g->enemy[n].under && encounters[n].area == g->p.area &&
@@ -407,8 +415,8 @@ void advanceEnemy(Game *g, int n) {
          king = spawn->kind == BRIAR_KING,
          copper = spawn->kind == BIG_COPPER,
          colossus = spawn->kind == COLOSSUS,
-         dim = spawn->kind == BIG_DIM, mirror = spawn->kind == LOOKING, empty = spawn->kind == EMPTY_ARMOR, cold = spawn->kind == BAD_WINTER_FOE, ma = spawn->kind == MA_SNAFFLE, hollow = hollowFoe(n), plug = spawn->kind == PLUG, headwind = spawn->kind == HEADWIND,
-         keeper = spawn->kind == WARDEN || captain || old || king || copper || colossus || dim || mirror || empty || cold || ma || hollow || plug || headwind;
+         dim = spawn->kind == BIG_DIM, mirror = spawn->kind == LOOKING, empty = spawn->kind == EMPTY_ARMOR, cold = spawn->kind == BAD_WINTER_FOE, ma = spawn->kind == MA_SNAFFLE, hollow = hollowFoe(n), plug = spawn->kind == PLUG, headwind = spawn->kind == HEADWIND, chandelier = spawn->kind == CHANDELIER,
+         keeper = spawn->kind == WARDEN || captain || old || king || copper || colossus || dim || mirror || empty || cold || ma || hollow || plug || headwind || chandelier;
     float dx = p->x - e->x, dz = p->z - e->z, d = dist(dx, dz);
     float pace = e->speed;
     e->speed = 0;
@@ -529,6 +537,8 @@ void advanceEnemy(Game *g, int n) {
         plugMood(g, n, d);
     else if (headwind)
         windMood(g, n, d);
+    else if (chandelier)
+        chandelierMood(g, n, d);
     else
         e->pulse = captain                  ? e->move && e->attacks % 2
                    : spawn->kind == GLOAMCAP || spawn->kind == BIG_CAP ? 1

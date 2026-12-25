@@ -11,7 +11,7 @@ static const Save everywhere = {.windows = 15, .made = SAW_SNOWFAIR | 4095u | 63
                                 .knock = ENTERED_BOUGH | MET_JOSS, .frost = FROST_KNOWN, .crypt = CRYPT_BITS, .briar = BRIAR_BITS, .wild = WILD_BITS, .court = COURT_BITS,
                                 .inn = INN_OPENED | (CELLAR_HOARD * 2 - READ_CELLAR) | (HIRED_FIG * 2 - 1),
                                 .hold = HOLD_BITS, .march = MARCH_BITS, .marchSites = MARCH_SIGHTS, .choir = (CHOIR_BITS & ~BELL_CHOSEN) | BELL_HOME, .ember = EMBER_BITS & ~SEAM_TODAY, .deep = DEEP_BITS,
-                                .coast = COAST_BITS, .city = CITY_BITS, .table = TABLE_BITS & ~RETURNED_HOURS, .skies = 0x1ff, .pets = 15u * MET_PET | 4u << BOND | 4u << (BOND + 3) | 4u << (BOND + 6) | 3u << LESSONS, .heardTunes = {~0u, ~0u, (1u << (THEMES - 64)) - 1}, .bells = 1, .calls = 4095, .visits = TOAST_SHARE - 1, .sunrises = 1, .frames = FRAMES_BITS, .arms = SAW_CELLAR | MET_VELVET | 0xff, .oddities = ODD_BITS, .keeping = 0xffffff | 7u * SET_SHOWN, .snow = MET_YARA | WOKE_RIME | RANG_GONG, .suns = SUNS_ALL, .isles = LOOKED_UP * 2 - 1, .teapot = FIFTH_UP * 2 - 1, .wave = WAVE_BITS & ~(HAS_SOUP | BEAT_PLUG), .playtime = PLAYTIME_BITS & ~(HAS_NOTE | BEAT_HEADWIND), .gully = (GULLY_BITS & ~(HAD_SUPPER | 7 * GAVE_BACK)) | BORROWED * GAVE_BACK,
+                                .coast = COAST_BITS, .city = CITY_BITS, .table = TABLE_BITS & ~RETURNED_HOURS, .skies = 0x1ff, .pets = 15u * MET_PET | 4u << BOND | 4u << (BOND + 3) | 4u << (BOND + 6) | 3u << LESSONS, .heardTunes = {~0u, ~0u, (1u << (THEMES - 64)) - 1}, .bells = 1, .calls = 4095, .visits = TOAST_SHARE - 1, .sunrises = 1, .frames = FRAMES_BITS, .arms = SAW_CELLAR | MET_VELVET | 0xff, .oddities = ODD_BITS, .keeping = 0xffffff | 7u * SET_SHOWN, .snow = MET_YARA | WOKE_RIME | RANG_GONG, .suns = SUNS_ALL, .isles = LOOKED_UP * 2 - 1, .teapot = FIFTH_UP * 2 - 1, .wave = WAVE_BITS & ~(HAS_SOUP | BEAT_PLUG), .playtime = PLAYTIME_BITS & ~(HAS_NOTE | BEAT_HEADWIND), .topsy = TOPSY_BITS & ~(HAS_WALTZ | BEAT_CHANDELIER), .gully = (GULLY_BITS & ~(HAD_SUPPER | 7 * GAVE_BACK)) | BORROWED * GAVE_BACK,
                                 .wildLife = {WILLOWS_DISTRICT | ACTION_NOTED, GREYWATER | ACTION_NOTED, WHITE_SPINE | ACTION_NOTED, ROOT_EDGE | ACTION_NOTED,
                                              BOUGH_PATHS | ACTION_NOTED, EMBER_TOWN | ACTION_NOTED, SHINING_SHORE | ACTION_NOTED, CAPITAL_STREETS | ACTION_NOTED}};
 
@@ -172,7 +172,7 @@ void boardChecks(void) {
     static const int chapters[] = {Q_KEEPER, Q_EMBER, Q_DEEP, Q_COAST, Q_CITY, Q_MEETING};
     for (int i = 0; i < COUNT(chapters); i++) {
         Save p = everywhere;
-        p.isles = p.teapot = p.wave = p.playtime = 0;
+        p.isles = p.teapot = p.wave = p.playtime = p.topsy = 0;
         if (chapters[i] < Q_MEETING)
             p.table = 0, memset(p.news, 0, sizeof p.news);
         if (chapters[i] < Q_CITY)
@@ -591,7 +591,7 @@ void fineryChecks(void) {
         before = p;
         assert(buyFinery(&p, i) && !memcmp(&p, &before, sizeof p)); // Never twice
     }
-    assert(!p.gold && fineryOwned(&p) == HOLLY_CROWN + 3 && ownsFinery(&p, COZY_HAT) && ownsFinery(&p, BROLLY_HAT) && ownsFinery(&p, PAPER_CROWN) && p.finery == FINERY_BITS);
+    assert(!p.gold && fineryOwned(&p) == HOLLY_CROWN + 4 && ownsFinery(&p, COZY_HAT) && ownsFinery(&p, BROLLY_HAT) && ownsFinery(&p, PAPER_CROWN) && ownsFinery(&p, HEAD_BOOT) && p.finery == FINERY_BITS);
     // The reader wants its records in order. A bow and a needle used to be written
     // the wrong way round, and then nothing could be saved until the needle was let go.
     for (int bare = 0; bare < 2; bare++)
@@ -667,13 +667,17 @@ static void stepsAgree(Save p, int *stories) {
             resume(&g, there);
             const Task *step = questStep(&g, quest);
             int next = step->site >= 0 && step->site < SITES && sites[step->site].area == at && wayTo(step->site) >= 0 ? leadsTo(step->site) : -1;
-            if (((quest == Q_WAVE && p.wave) || (quest == Q_PLAY && p.playtime)) && next >= 0) {
-                int own = (quest == Q_PLAY ? playChapter(&p) : seaChapter(&p))->task.site;
+            if (((quest == Q_WAVE && p.wave) || (quest == Q_PLAY && p.playtime) || (quest == Q_TOPSY && p.topsy)) && next >= 0) {
+                int own = (quest == Q_TOPSY ? topsyChapter(&p) : quest == Q_PLAY ? playChapter(&p) : seaChapter(&p))->task.site;
                 next = step->site == own ? -1 : potToward(step->site, sites[own].area) >= 0 ? potToward(step->site, sites[own].area) : next;
             }
             if (next < 0 || been[next])
                 break;
             been[at = next] = true;
+        }
+        if (quest == Q_TOPSY && p.topsy && t->site != topsyChapter(&p)->task.site) {
+            fprintf(stderr, "Step %x of Topsy ends at '%s', not '%s'\n", p.topsy, t->goal, topsyChapter(&p)->task.goal);
+            abort();
         }
         if (quest == Q_PLAY && p.playtime && t->site != playChapter(&p)->task.site) {
             fprintf(stderr, "Step %x of playtime ends at '%s', not '%s'\n", p.playtime, t->goal, playChapter(&p)->task.goal);
@@ -836,7 +840,11 @@ void spotChecks(void) {
                                    ASKED_POT | GOT_SPARK | GOT_TEA_LEAF, ASKED_POT | ALL_TEA, ASKED_POT, 0};
     static const unsigned sea[] = {FOUND_SIXTH | (SAW_HIGH_TIDE * 2 - 1), SAW_HIGH_TIDE * 2 - 1, RAIN_TUNE * 2 - 1, HEARD_DRIPS * 2 - 1, GOT_BROLLY * 2 - 1, SAW_DRIP_END * 2 - 1, ASKED_WAVE, 0};
     static const unsigned bells[] = {(IN_LINE * 2 - 1) | FOUND_SEVENTH, (IN_LINE * 2 - 1) | SAW_HEADWIND | HAS_NOTE, IN_LINE * 2 - 1, MET_THIMBLE * 2 - 1, SAW_DAWDLE * 2 - 1, ASKED_BELL, 0};
+    static const unsigned over[] = {(SAW_TOPSIDE * 2 - 1) | FOUND_EIGHTH, (SAW_TOPSIDE * 2 - 1) | SAW_CHANDELIER | HAS_WALTZ, SAW_TOPSIDE * 2 - 1, SAID_HELLO * 2 - 1, MET_OVERHEAD * 2 - 1, SAW_TOPSY * 2 - 1, ASKED_TOPSY, 0};
     p.wave = (SAW_HIGH_TIDE * 2 - 1) | FOUND_SIXTH | SIXTH_UP;
+    p.playtime = (IN_LINE * 2 - 1) | FOUND_SEVENTH | SEVENTH_UP;
+    for (int i = 0; i < COUNT(over); i++)
+        p.topsy = over[i], stepsAgree(p, &stories), waysFromEverywhere(p, &asked);
     for (int i = 0; i < COUNT(bells); i++)
         p.playtime = bells[i], stepsAgree(p, &stories), waysFromEverywhere(p, &asked);
     for (int i = 0; i < COUNT(sea); i++)

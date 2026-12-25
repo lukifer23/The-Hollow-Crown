@@ -89,6 +89,7 @@ static void games(void) {
     t.p.teapot = FIFTH_UP * 2 - 1;
     t.p.wave = (SAW_DRIP_END * 2 - 1) | GOT_BROLLY | HEARD_DRIPS | RAIN_TUNE | SAW_HIGH_TIDE | FOUND_SIXTH | SIXTH_UP;
     t.p.playtime = (IN_LINE * 2 - 1) | FOUND_SEVENTH | SEVENTH_UP;
+    t.p.topsy = (SAW_TOPSIDE * 2 - 1) | FOUND_EIGHTH | EIGHTH_UP;
     assert(valid(&t.p));
     unsigned seen = 0;
     int gold = t.p.gold, xp = t.p.xp;

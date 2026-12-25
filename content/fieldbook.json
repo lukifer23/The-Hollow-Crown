@@ -1001,6 +1001,28 @@
       "text": "It's been shouting for everybody to come in since playtime started. That's three hundred years of COME IN AT ONCE. Nobody's come in.",
       "look": "Read the sign by the gold line, in the school at Dawdle.",
       "note": "It isn't cross. That's just its voice. It's kept every one of their pictures, and it can tell you which puddle is which."
+    },
+    {
+      "id": 91,
+      "key": "LEAF_WICK",
+      "group": "NEIGHBOR_BOOK",
+      "name": "Candlewick",
+      "type": "Candle, with somewhere to be",
+      "home": "The Grand Ballroom, in Topsy",
+      "text": "It fell off the Chandelier and it's never been so happy. It hops. It's meant to stay on its dish, so it took the dish along.",
+      "look": "Past the gold line in Topsy, the other way up.",
+      "note": "They don't mind being put out. It's like being told a joke. Then somebody lights them, and they tell it back."
+    },
+    {
+      "id": 92,
+      "key": "LEAF_CHANDELIER",
+      "group": "NEIGHBOR_BOOK",
+      "name": "The Chandelier",
+      "type": "Lights, and six elbows",
+      "home": "The Grand Ballroom, in Topsy",
+      "text": "It's been to nine hundred dances, and it's never danced. Everybody looks up and says how lovely. Then they ask somebody else.",
+      "look": "Read the sign by the gold line, in Topsy, the other way up.",
+      "note": "It can count to three. It's been practicing in the dark. It would like you to know that the bow tie is its own."
     }
   ]
 }

@@ -38,7 +38,8 @@ static const struct {
     [MAP_OSIER] = {"Puddle", "Puddle has a drip in it. You ring it, and it goes ding, and then it goes plip."},
     [MAP_HALFWAY] = {"Tinkle", "Tinkle was a sheep's bell first. If you ring it, six sheep come and look at you."},
     [MAP_DRIP] = {"Splash", "You ring Splash, and a bit of the sea falls off the ceiling to see who it is."},
-    [MAP_DAWDLE] = {"Five More Minutes", "You ring it, and somewhere a very small voice says, 'Five more minutes.'"}};
+    [MAP_DAWDLE] = {"Five More Minutes", "You ring it, and somewhere a very small voice says, 'Five more minutes.'"},
+    [MAP_TOPSY] = {"Gnod", "It goes GNOD. You ring it again, the other way, and it goes DONG. They like the first one better."}};
 
 const char *bellWords(const Save *p, int stop) {
     return farFound(p) < 2 ? "It hums. Find somewhere new, and then ring it. It'll know the way." : bells[stop].first;

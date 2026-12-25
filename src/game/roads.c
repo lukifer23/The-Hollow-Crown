@@ -262,7 +262,13 @@ const Task *roadTo(int from, int to) {
         to = FIELD;
     if (from == OWLHOLD && to != OWLHOLD)
         return to == MARCH || to == CHOIR || to == CRYPT ? &east : &west;
-    static const Task halfPot = {0, HALF_POT, "Take the big spoon"}, seaPot = {0, SEA_POT, "Take the big spoon"}, playPot = {0, PLAY_POT, "Take the big spoon"}, schoolIn = {0, SCHOOL_DOOR, "Into the school"}, schoolOut = {0, HALLWAY_OUT, "Out to the playground"}, spoutUp = {0, WATERSPOUT, "Go up the waterspout"}, spoutDown = {0, SPOUT_DOWN, "Down the waterspout"}, spoon = {0, POT_WHEEL, "Take the big spoon"}, potOut = {0, POT_OUT, "Out by the round door"}, potStep = {0, POT_STEP, "Climb aboard the teapot"};
+    static const Task halfPot = {0, HALF_POT, "Take the big spoon"}, seaPot = {0, SEA_POT, "Take the big spoon"}, playPot = {0, PLAY_POT, "Take the big spoon"}, topsyPot = {0, TOPSY_POT, "Take the big spoon"}, overIt = {0, TURN_OVER, "Hold the rope and turn over"}, overBack = {0, TURN_BACK, "Turn back over"}, schoolIn = {0, SCHOOL_DOOR, "Into the school"}, schoolOut = {0, HALLWAY_OUT, "Out to the playground"}, spoutUp = {0, WATERSPOUT, "Go up the waterspout"}, spoutDown = {0, SPOUT_DOWN, "Down the waterspout"}, spoon = {0, POT_WHEEL, "Take the big spoon"}, potOut = {0, POT_OUT, "Out by the round door"}, potStep = {0, POT_STEP, "Climb aboard the teapot"};
+    if (from == TOPSIDE && to != from)
+        return &overBack;
+    if (from == TOPSY && to != from)
+        return to == TOPSIDE ? &overIt : &topsyPot;
+    if (to == TOPSIDE && from != to)
+        to = TOPSY;
     if (from == LONG_HALLWAY && to != from)
         return &schoolOut;
     if (from == DAWDLE && to != from)
@@ -278,8 +284,8 @@ const Task *roadTo(int from, int to) {
     if (from == HALFWAY && to != from)
         return &halfPot;
     if (from == TEAPOT_ROOM && to != from)
-        return to == HALFWAY || to == DRIP_END || to == DAWDLE ? &spoon : &potOut;
-    if (to == HALFWAY || to == DRIP_END || to == DAWDLE || to == TEAPOT_ROOM) {
+        return to == HALFWAY || to == DRIP_END || to == DAWDLE || to == TOPSY ? &spoon : &potOut;
+    if (to == HALFWAY || to == DRIP_END || to == DAWDLE || to == TOPSY || to == TEAPOT_ROOM) {
         if (from == STARLESS)
             return &potStep;
         if (from != to)

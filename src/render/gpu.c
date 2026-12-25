@@ -687,6 +687,10 @@ void cameraUniforms(GLuint id, int a) {
         hazeOver(id, .8f, .87f, .95f, 88);
         return;
     }
+    if (a == TOPSY || a == TOPSIDE) {
+        hazeOver(id, .43f, .3f, .5f, a == TOPSY ? 74 : 66);
+        return;
+    }
     if (a == LONG_HALLWAY) {
         hazeOver(id, .72f, .74f, .66f, 74);
         return;
@@ -853,10 +857,11 @@ void cameraUniforms(GLuint id, int a) {
 }
 // Four of them, close together, where there didn't use to be any. And then the one that was a sheep.
 static void fourStars(const Game *g, float u, float v, float scale) {
-    static const signed char at[7][2] = {{0, 0}, {-34, 15}, {29, 22}, {5, -27}, {-26, -38}, {36, -31}, {-4, 43}};
+    static const signed char at[8][2] = {{0, 0}, {-34, 15}, {29, 22}, {5, -27}, {-26, -38}, {36, -31}, {-4, 43}, {-47, -8}};
     int up = g->p.teapot & FIFTH_UP && !g->teapot.rising ? 5 : 4;
     up += g->p.wave & SIXTH_UP && !g->sea.rising;
     up += g->p.playtime & SEVENTH_UP && !g->play.rising;
+    up += g->p.topsy & EIGHTH_UP && !g->topsy.rising;
     float t = g->poseTime * DT;
     for (int i = 0; i < up; i++) {
         int x = 320 + u + at[i][0] * scale, y = v + at[i][1] * scale;
@@ -909,6 +914,26 @@ static void playSky(void) {
     }
     flush(atlas, 1);
 }
+// The end of the day. From Topsy's side the bright bit's at the top, and the stars are underneath.
+static void topsySky(bool over) {
+    static const unsigned char tone[4][3] = {{255, 186, 122}, {226, 116, 122}, {110, 77, 128}, {44, 37, 82}};
+    float level = 240 - 500 * lensScale * tanf(pitch);
+    for (int k = 0; k < 60; k++) {
+        float u = clamp((over ? 8 * k - level + 210 : level + 40 - 8 * k) / 420, 0, 1) * 3;
+        int i = u < 1 ? 0 : u < 2 ? 1 : 2;
+        const unsigned char *lo = tone[i], *hi = tone[i + 1];
+        u -= i;
+        rect(0, 8 * k, 640, 8, (int)(lo[0] + (hi[0] - lo[0]) * u) << 16 | (int)(lo[1] + (hi[1] - lo[1]) * u) << 8 | (int)(lo[2] + (hi[2] - lo[2]) * u), 255);
+    }
+    for (int i = 0; i < 46; i++) { // They don't move much. They're a long way down
+        float a = remainderf(i * 2.39996f - yaw, 2 * PI), high = .16f + .62f * fmodf(i * .618f, 1);
+        if (fabsf(a) > .8f)
+            continue;
+        float y = 240 - 500 * lensScale * tanf(clamp((over ? -high : high) + pitch, -1.3f, 1.3f));
+        rect((int)(320 + 500 * lensScale * tanf(a)), (int)y, i % 5 ? 2 : 3, i % 5 ? 2 : 3, 0xfff3d0, i % 3 ? 150 : 230);
+    }
+    flush(atlas, 1);
+}
 // The far plane goes in last. Whatever already stands in front of it costs
 // nothing here, and most views of a valley have very little sky in them.
 static void backdrop(const Game *g, int a, bool fitting) {
@@ -925,6 +950,8 @@ static void backdrop(const Game *g, int a, bool fitting) {
         wetSky(a);
     } else if (a == DAWDLE && g->page != MOVES) {
         playSky();
+    } else if ((a == TOPSY || a == TOPSIDE) && g->page != MOVES) {
+        topsySky(a == TOPSIDE);
     } else if ((a == STARLESS || a == HALFWAY) && g->page != MOVES) {
         starlessSky(g);
     } else if (outside(a) || openAir(a) || g->page == MOVES) {

@@ -3153,6 +3153,44 @@ def the_headwind(n, key):
     return finish(p, "step")
 
 
+@artist("LEAF_WICK")
+def a_candlewick(n, key):
+    p = setting(n, "grass")
+    for x, d in ((30, 14), (52, 9)):
+        trace("#9a8bb8", 2.6, f"{x} 196 Q {x+14} {150-d} {x+34} 186")
+    coat("#d9a441", "84 176 Q 134 196 186 174 L 176 192 Q 134 208 96 193 Z")
+    coat("#fff1d6", "106 90 Q 134 80 164 90 L 166 180 Q 134 190 104 181 Z")
+    coat("#efdcb4", "106 90 Q 112 84 120 86 L 120 118 Q 114 128 109 116 Z")
+    line(INK, 3.4, (134, 86), (137, 72))
+    coat("#ffb13d", "137 28 Q 160 54 150 72 Q 137 84 124 71 Q 116 54 137 28 Z")
+    coat("#ffe9a0", "138 46 Q 149 60 144 70 Q 137 76 130 69 Q 127 58 138 46 Z")
+    for x in (122, 150):
+        dot(x, 122, 5.5, DARK); dot(x - 2, 120, 1.8, WHITE)
+    line(INK, 3.4, (112, 108), (127, 113)); line(INK, 3.4, (160, 108), (145, 113)); trace(INK, 3, "128 142 Q 136 137 145 142")
+    line("#a87830", 7, (118, 198), (112, 214)); line("#a87830", 7, (154, 197), (164, 211))
+    return finish(p, "step")
+
+
+@artist("LEAF_CHANDELIER")
+def the_chandelier(n, key):
+    p = setting(n, "grass")
+    for a, b in (((112, 176), (84, 206)), ((144, 176), (172, 206)), ((128, 180), (128, 212))):
+        line(INK, 11, a, b); line("#d9a441", 6.5, a, b)
+    for s in (-1, 1):
+        for (x, y) in ((58, 78), (94, 58)):
+            u, v = 128 + s * x, y + 34
+            trace(INK, 9, f"{128+s*34} 128 Q {128+s*x*.8} 146 {u} {v}"); trace("#d9a441", 5, f"{128+s*34} 128 Q {128+s*x*.8} 146 {u} {v}")
+            coat("#fff1d6", f"{u-6} {v-24} L {u+6} {v-24} L {u+6} {v} L {u-6} {v} Z"); coat("#ffb13d", f"{u} {v-48} Q {u+9} {v-34} {u} {v-25} Q {u-9} {v-34} {u} {v-48} Z")
+            coat("#d4f1ff", f"{u} {v+6} L {u+6} {v+18} L {u} {v+36} L {u-6} {v+18} Z")
+    line(INK, 11, (128, 92), (128, 40)); line("#d9a441", 6.5, (128, 92), (128, 42)); coat("#ffb13d", "128 10 Q 142 28 128 40 Q 114 28 128 10 Z")
+    coat("#d9a441", "88 112 Q 90 84 128 84 Q 166 84 168 112 Q 170 150 146 172 L 110 172 Q 86 150 88 112 Z")
+    for x in (112, 144):
+        dot(x, 116, 11, WHITE, INK, 2); dot(x, 118, 5, DARK); dot(x - 2, 116, 1.8, WHITE)
+    line(INK, 4.4, (98, 98), (120, 105)); line(INK, 4.4, (158, 98), (136, 105)); trace(INK, 3.2, "118 143 Q 128 136 138 143")
+    coat("#a83a58", "128 163 L 106 152 L 106 175 Z"); coat("#a83a58", "128 163 L 150 152 L 150 175 Z"); dot(128, 163, 5, "#ffd267", INK, 1.6)
+    return finish(p, "step")
+
+
 def main():
     book = load()
     if {p["key"] for p in book} != subjects.keys():

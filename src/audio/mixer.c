@@ -233,6 +233,8 @@ static void effect(Mixer *m, const Game *g) {
             fx(m, S_TURF, 45 + v, amp);
         } else if (kind >= SNAFFLER && kind <= MA_SNAFFLE) {
             fx(m, S_CHUFF, kind == MA_SNAFFLE ? 50 : 74 + v, amp * .8f);
+        } else if (kind == CANDLEWICK || kind == CHANDELIER) {
+            fx(m, S_BELL, kind == CHANDELIER ? 74 : 88 + v, amp * .6f);
         } else if (kind == PAPER_DART || kind == HEADWIND) {
             fx(m, S_TURF, kind == HEADWIND ? 52 : 80 + v, amp * .7f);
         } else if (kind == SPLOT || kind == PLUG) {

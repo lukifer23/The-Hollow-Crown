@@ -87,6 +87,8 @@ enum {
     LEAF_PLUG,
     LEAF_DART, // See dawdle.h
     LEAF_HEADWIND,
+    LEAF_WICK, // See topsy.h
+    LEAF_CHANDELIER,
     LEAF_FOLK, // Everybody else, in the order of content/everybody.txt
     PLATE_COUNT = LEAF_FOLK + FOLK_PAGES
 };

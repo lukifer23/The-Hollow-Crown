@@ -217,7 +217,9 @@ bool potNext(Game *g) {
 
 // ---- The way there. You've already arrived, if anybody asks. This is only how.
 static void land(Game *g, int area) {
-    if (area == DAWDLE)
+    if (area == TOPSY)
+        enter(g, TOPSY, 0, -11.2f), g->p.yaw = g->face = 0;
+    else if (area == DAWDLE)
         enter(g, DAWDLE, 0, -11.2f), g->p.yaw = g->face = 0;
     else if (area == DRIP_END)
         enter(g, DRIP_END, 0, -11.2f), g->p.yaw = g->face = 0;
@@ -234,6 +236,8 @@ void takeSpoon(Game *g, int area) {
         g->p.wave |= SAW_DRIP_END;
     if (area == DAWDLE)
         g->p.playtime |= SAW_DAWDLE;
+    if (area == TOPSY)
+        g->p.topsy |= SAW_TOPSY;
     g->save = 1;
     g->teapot = (TeapotTrip){.gone = 1, .to = area};
     g->page = POT_FLIGHT;

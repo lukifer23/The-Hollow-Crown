@@ -376,6 +376,10 @@ void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
         winterBody(e, kind, pos, t);
         return;
     }
+    if (kind == CANDLEWICK || kind == CHANDELIER) {
+        ballBody(e, kind, pos, t);
+        return;
+    }
     if (kind == PAPER_DART || kind == HEADWIND) {
         hallBody(e, kind, pos, t);
         return;

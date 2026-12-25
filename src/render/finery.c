@@ -180,6 +180,16 @@ void drawHat(const Joint *neck, int id, int style, float t) {
         for (int i = 0; i < 6; i++)
             rod(j, around(i * 1.05f, .05f, 2.32f, back), around(i * 1.05f, .1f, 2.42f, back), .06f, .05f, 5, i % 2 ? 0x6fa9d8 : 0x4f8fc4);
     }
+    if (id == HEAD_BOOT) { // A left one. For the left side
+        ring(j, 1.86f, back, .33f, .32f, .16f, 14, 0x9a4a3a);
+        ring(j, 1.86f, back, .345f, .345f, .05f, 14, 0x5c3528);
+        ring(j, 2.0f, back, .31f, .27f, .34f, 12, 0xb25a44);
+        ring(j, 2.32f, back, .3f, .3f, .07f, 12, 0xffd267);
+        rod(j, (V){0, 1.96f, back + .18f}, (V){0, 1.95f, back + .56f}, .19f, .15f, 9, 0xb25a44);
+        rod(j, (V){0, 1.95f, back + .5f}, (V){0, 1.96f, back + .66f}, .15f, .05f, 9, 0x9a4a3a);
+        for (int i = 0; i < 3; i++) // Laces. They're tied to nothing at all
+            rod(j, (V){-.09f, 2.06f + .09f * i, back + .29f}, (V){.09f, 2.09f + .09f * i, back + .29f}, .018f, .018f, 4, 0xfff1d6);
+    }
     if (id == PAPER_CROWN) { // Nine points, and most of a spelling test
         ring(j, 1.86f, back, .35f, .365f, .15f, 18, 0xfff8dc);
         ring(j, 1.88f, back, .368f, .37f, .035f, 18, 0xffcb45);
@@ -371,7 +381,7 @@ void fineryPanel(const Game *g) {
         } else if (own)
             label(541, y + 5, 0, CREAM, "Yours");
         else if (!finery[i].price)
-            label(526, y + 5, 0, MUTED, i == PAPER_CROWN ? "Folding" : i == BROLLY_HAT ? "Mending" : i == COZY_HAT ? "Knitting" : "By hand");
+            label(526, y + 5, 0, MUTED, i == HEAD_BOOT ? "Supper" : i == PAPER_CROWN ? "Folding" : i == BROLLY_HAT ? "Mending" : i == COZY_HAT ? "Knitting" : "By hand");
         else {
             icon(531, y + 5, 20, I_COIN, GOLD);
             label(557, y + 5, 0, g->p.gold >= finery[i].price ? CREAM : MUTED, "%d", finery[i].price);

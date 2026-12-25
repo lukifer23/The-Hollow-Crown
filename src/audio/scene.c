@@ -224,6 +224,12 @@ Soundscape listenTo(const Game *g) {
         s.theme = M_HALFWAY;
         s.wind = .16f;
         s.water = .2f * nearSound(p, 8.8f, 7.4f, 6);
+    } else if (a == TOPSY) {
+        s.theme = M_BACKWARD;
+        s.birds = 0;
+    } else if (a == TOPSIDE) {
+        s.theme = p->z > DANCE_LINE && !chandelierSettled(p) ? M_ONETWOTHREE : M_LANTERNS;
+        s.birds = 0;
     } else if (a == DAWDLE) {
         s.theme = M_PLAYTIME;
         s.birds = .4f;

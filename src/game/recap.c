@@ -48,7 +48,7 @@ enum Plate {
     WINDOW_PLATE,
     VOICE_PLATE,
     COAT_PLATE,
-    PLATES = DING_PLATE + 1
+    PLATES = LANTERN_PLATE + 1
 };
 _Static_assert(COAT_PLATE + 1 == TABLE_PLATE, "The last five follow on");
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
@@ -169,6 +169,10 @@ static unsigned long long witnessed(const Save *p) {
         pages |= 1ull << QUEUE_PLATE;
     if (p->playtime & FOUND_SEVENTH)
         pages |= 1ull << DING_PLATE;
+    if (p->topsy & SAID_HELLO)
+        pages |= 1ull << HELLO_PLATE;
+    if (p->topsy & FOUND_EIGHTH)
+        pages |= 1ull << LANTERN_PLATE;
     return pages;
 }
 
@@ -1118,13 +1122,29 @@ static StoryCard tryingNotToLaugh(const Save *p) {
         card.question = "Seven stars are up. Two arrows left, and one's upside down. Which way next?";
     return card;
 }
+static StoryCard startingWithTheWashingUp(const Save *p) {
+    StoryCard card = {HELLO_PLATE, Q_TOPSY, "Starting with the washing up",
+                      "Topsy hangs from the bottom of a rock, and so does everybody in it. I had supper there. We did the washing up first, and hello last. Then I turned over.",
+                      "Which of us is the wrong way up?"};
+    if (p->topsy & DANCED)
+        card.question = "I've danced with a Chandelier. Who else has never been asked?";
+    return card;
+}
+static StoryCard veryGoodLantern(const Save *p) {
+    StoryCard card = {LANTERN_PLATE, Q_TOPSY, "A very good lantern",
+                      "Upsy hung six lanterns on the high street, and there were seven. Number eight had been one for ages. It winked, so I knew.",
+                      "Has it stopped hanging upside down yet?"};
+    if (p->topsy & EIGHTH_UP)
+        card.question = "Eight stars are up. One's still out there, and nobody remembers it. How do you look for that?";
+    return card;
+}
 StoryCard storyCard(const Save *p, int row) {
     static StoryCard (*const compose[])(const Save *) = {
         sunrise, chimes,      towpath, millRecord, pupils,     band,       flight,    doors,
         post,    meal,        letter,  coast,      shellHouse, shepherd,   lastWatch, almanac,
         cradle,  heronMemory, sixFeet, whiteStag,  nurserySky, secondKnock,
         nightRoad, bellInWater, nobodyTrod, riverKeeper, deepSleeper, holdStill, crossHedges, oneWord, bootsOnTheStep, bigCopper,
-        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope, sameRoad, gapInTheStars, readyOrNot, notAHouse, fiveLegs, middleHighLow, inCaseSomebodyCame, whoStandsBehindWhom, tryingNotToLaugh};
+        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope, sameRoad, gapInTheStars, readyOrNot, notAHouse, fiveLegs, middleHighLow, inCaseSomebodyCame, whoStandsBehindWhom, tryingNotToLaugh, startingWithTheWashingUp, veryGoodLantern};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
     unsigned long long pages = witnessed(p);
     if (p->again && row) { // Second in the book, so the last page is still the latest news

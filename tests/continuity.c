@@ -283,7 +283,7 @@ static void foxSideTrip(void) {
                 t.p.city = CITY_BITS;
                 t.p.table = ASKED_CHAIRS;
             }
-            if (id == Q_STARS || id == Q_TEAPOT || id == Q_WAVE || id == Q_PLAY) {
+            if (id == Q_STARS || id == Q_TEAPOT || id == Q_WAVE || id == Q_PLAY || id == Q_TOPSY) {
                 t.p.ember = EMBER_BITS & ~SEAM_TODAY;
                 t.p.deep = DEEP_BITS;
                 t.p.coast = COAST_BITS;
@@ -291,9 +291,10 @@ static void foxSideTrip(void) {
                 t.p.table = TABLE_BITS & ~RETURNED_HOURS;
                 t.p.snow = MET_YARA | WOKE_RIME, t.p.suns = SUNS_ALL;
                 t.p.isles = id == Q_STARS ? ASKED_YARA : LOOKED_UP * 2 - 1;
-                t.p.teapot = id == Q_WAVE || id == Q_PLAY ? FIFTH_UP * 2 - 1 : id == Q_TEAPOT ? ASKED_POT : 0;
-                t.p.wave = id == Q_WAVE ? ASKED_WAVE : id == Q_PLAY ? (SAW_HIGH_TIDE * 2 - 1) | FOUND_SIXTH | SIXTH_UP : 0;
-                t.p.playtime = id == Q_PLAY ? ASKED_BELL : 0;
+                t.p.teapot = id == Q_WAVE || id == Q_PLAY || id == Q_TOPSY ? FIFTH_UP * 2 - 1 : id == Q_TEAPOT ? ASKED_POT : 0;
+                t.p.wave = id == Q_WAVE ? ASKED_WAVE : id == Q_PLAY || id == Q_TOPSY ? (SAW_HIGH_TIDE * 2 - 1) | FOUND_SIXTH | SIXTH_UP : 0;
+                t.p.playtime = id == Q_PLAY ? ASKED_BELL : id == Q_TOPSY ? (IN_LINE * 2 - 1) | FOUND_SEVENTH | SEVENTH_UP : 0;
+                t.p.topsy = id == Q_TOPSY ? ASKED_TOPSY : 0;
             }
             if (id == Q_COAST) {
                 t.p.ember = EMBER_BITS & ~SEAM_TODAY;

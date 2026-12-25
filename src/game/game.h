@@ -185,6 +185,7 @@ enum {
     Q_TEAPOT = 46,
     Q_WAVE = 47,
     Q_PLAY = 48,
+    Q_TOPSY = 49,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -197,6 +198,7 @@ enum {
 #include "teapot.h"
 #include "sea.h"
 #include "dawdle.h"
+#include "topsy.h"
 typedef struct {
     uint64_t chapters, sides; // One bit each, and room for 64 of either
 } BoardNews;
@@ -395,6 +397,8 @@ enum {
     HIGH_TIDE = 109,
     DAWDLE = 110, // It's playtime. See dawdle.h.
     LONG_HALLWAY = 111,
+    TOPSY = 112, // Hold on to your hat. See topsy.h.
+    TOPSIDE = 113,
     AREAS
 };
 typedef struct {
@@ -924,7 +928,7 @@ enum {
     SPOOR_LAST = SPOOR + 4,
     HOMELY, // Six. One more thing to do in each house.
     WAYBELL = HOMELY + 6, // One for each place on the world map, in the same order. See waybell.h.
-    WAYBELL_LAST = WAYBELL + 32,
+    WAYBELL_LAST = WAYBELL + 33,
     CALL_DOOR, // Seven of each, in the order of callers.h
     CALL_OUT = CALL_DOOR + 7,
     CALL_AGAIN = CALL_OUT + 7,
@@ -1152,6 +1156,17 @@ enum {
     WIND_SIGN,
     WIND_FRIEND,
     LOST_CHEST,
+    TOPSY_POT, // Topsy, from underneath. See topsy.h
+    OVERHEAD,
+    UPSY,
+    COURSE,
+    TURN_OVER = COURSE + SUPPERS,
+    TURN_BACK, // And the other way up
+    UNCLE_LOFT,
+    TOP_LANTERN,
+    DANCE_SIGN = TOP_LANTERN + TOP_LANTERNS,
+    CHANDELIER_FRIEND,
+    CLOAK_BOX,
     VISITOR_CHAIR, // One in every town. See news.h
     BOOK_STAND_SITE = VISITOR_CHAIR + CHAIRS, // In the cottage, if you've put it out
     LAST_SITE = BOOK_STAND_SITE,
@@ -1589,6 +1604,7 @@ typedef struct {
     TeapotTrip teapot;
     SeaTrip sea;
     PlayTrip play;
+    TopsyTrip topsy;
     int lastStory, storyTimer;
     bool regionChart, peopleChart;
     int chartPan; // -1 north, +1 Bellcut, +2 Saltwake, 0 follows the landmark
@@ -2249,6 +2265,25 @@ void teapotTick(Game *g);
 enum { POT_PLACES = 6 };
 void takeSpoon(Game *g, int area);
 extern const Point jellies[JELLIES], kelpBeds[KELP_BEDS], dripBarrels[GUTTERS];
+bool topsyOpen(const Save *p); // The other way up. See topsy.h
+bool chandelierSettled(const Save *p);
+bool validTopsy(const Save *p);
+bool topsySiteOpen(const Save *p, int site);
+const Chapter *topsyChapter(const Save *p);
+const Task *topsyTask(const Save *p, int quest);
+const Task *topsyNow(const Game *g); // Which course you're on, or which lantern you haven't looked at
+const char *topsyHint(const Game *g, int quest);
+const char *noughtTopsy(Game *g);
+const char *topsyVisit(Game *g, int site);
+void topsyTick(Game *g);
+bool topsySolid(float x, float z, float r, float height);
+bool topsideSolid(float x, float z, float r, float height);
+bool ballFoe(int n);
+void wakeBall(Game *g);
+int candlesLit(const Game *g);
+int ballBlow(Game *g, int n, int amount);
+void ballWon(Game *g, int n);
+void chandelierMood(Game *g, int n, float d);
 bool playOpen(const Save *p); // The longest playtime. See dawdle.h
 bool windSettled(const Save *p);
 bool validPlaytime(const Save *p);
@@ -2734,9 +2769,9 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { STORY_PRINTS = 58 };
+enum { STORY_PRINTS = 60 };
 // The last five woodcuts. The closing pages use them as well.
-enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE };
+enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 StoryCard finaleCard(const Save *p, int page);

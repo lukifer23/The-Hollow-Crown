@@ -253,7 +253,7 @@ static void riverMap(const Save *p) {
 void underMap(Game *g) {
     const Save *p = &g->p;
     Place area = places[p->area];
-    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == GULLY ? 5.9f : p->area == OSIER_TOWN ? 5.8f : p->area == SNOW_FAIR ? 6.5f : p->area == SHED_ROOM ? 21 : hollowOf(p->area) >= 0 ? 7.8f : p->area == STARLESS ? 5.7f : p->area == HALFWAY ? 9.4f : p->area == DRIP_END || p->area == DAWDLE ? 9 : p->area == LONG_HALLWAY ? 6.9f : p->area == HIGH_TIDE ? 6.9f : p->area == TEAPOT_ROOM ? 21 : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS || p->area == UNLIT_ROOMS ? 7.2f : p->area == UNDERDEEP ? 7.2f : p->area == GLASS_COAST ? 6.6f : p->area == TIDE_CAVES || p->area == OBSERVATORY ? 9.4f : p->area == LOOKING_ROOMS || p->area == ARMORY ? 7.9f : p->area == ROUND_ROOM ? 13.2f : p->area == SUN_STORE ? 11 : p->area == BAD_WINTER ? 7.1f : houseOf(p->area) >= 0 || callOf(p->area) >= 0 ? 21 : p->area == TREASURE_HALL ? 10.6f : p->area == BIG_ROOM ? 17 : p->area == BACK_YARD ? 12.6f : ownRoom(p->area) ? 25 : p->area == KINGS_REST ? 6.6f : p->area == LONG_HALL ? 8.8f : p->area == PILLOW ? 9.4f : 10.6f;
+    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == GULLY ? 5.9f : p->area == OSIER_TOWN ? 5.8f : p->area == SNOW_FAIR ? 6.5f : p->area == SHED_ROOM ? 21 : hollowOf(p->area) >= 0 ? 7.8f : p->area == STARLESS ? 5.7f : p->area == HALFWAY ? 9.4f : p->area == DRIP_END || p->area == DAWDLE ? 9 : p->area == LONG_HALLWAY ? 6.9f : p->area == TOPSY ? 9 : p->area == TOPSIDE ? 7 : p->area == HIGH_TIDE ? 6.9f : p->area == TEAPOT_ROOM ? 21 : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS || p->area == UNLIT_ROOMS ? 7.2f : p->area == UNDERDEEP ? 7.2f : p->area == GLASS_COAST ? 6.6f : p->area == TIDE_CAVES || p->area == OBSERVATORY ? 9.4f : p->area == LOOKING_ROOMS || p->area == ARMORY ? 7.9f : p->area == ROUND_ROOM ? 13.2f : p->area == SUN_STORE ? 11 : p->area == BAD_WINTER ? 7.1f : houseOf(p->area) >= 0 || callOf(p->area) >= 0 ? 21 : p->area == TREASURE_HALL ? 10.6f : p->area == BIG_ROOM ? 17 : p->area == BACK_YARD ? 12.6f : ownRoom(p->area) ? 25 : p->area == KINGS_REST ? 6.6f : p->area == LONG_HALL ? 8.8f : p->area == PILLOW ? 9.4f : 10.6f;
     scale = fminf(scale, fminf(162 / area.width, 176 / area.depth)); // Whoever forgets a line above, it never covers its own name
     panel(24, 17, 592, 446);
     label(-320, inSkyworks(p->area) ? 22 : 31, 1, GOLD, "%s", p->area == ROADHOUSE ? innTitle(p) : area.name);
@@ -1057,6 +1057,42 @@ void underMap(Game *g) {
                                        : "Dabble has umbrellas, on the west side. Tiddle's by the three barrels, getting wet.";
         break;
     }
+    case TOPSY: {
+        Point m = {mx(0), my(0)};
+        float r = mx(TOPSY_ROUND) - m.x;
+        for (int k = 0; k < 24; k++) {
+            float a = k * PI / 12, b = a + PI / 12;
+            inkFace(m, (Point){m.x + r * sinf(a), m.z + r * cosf(a)}, (Point){m.x + r * sinf(b), m.z + r * cosf(b)}, 0x6d5f8c, 255);
+        }
+        source(TOPSY_POT, I_TEA, GOLD);
+        source(OVERHEAD, I_PEOPLE, p->topsy & SAID_HELLO ? CREAM : GOLD);
+        source(UPSY, I_PEOPLE, CREAM);
+        source(COURSE + SAY_HELLO, I_HOME, p->topsy & SAID_HELLO ? TEAL : CREAM);
+        source(COURSE + SOUP_POT, I_STOVE, p->topsy & SAID_HELLO ? TEAL : CREAM);
+        source(COURSE + PUDDING_TROLLEY, I_BLOOM, p->topsy & SAID_HELLO ? TEAL : CREAM);
+        source(COURSE + WASHING_UP, I_FAR, p->topsy & SAID_HELLO ? TEAL : CREAM);
+        source(TURN_OVER, I_SPARK, p->topsy & SAID_HELLO ? GOLD : MUTED);
+        line = p->topsy & SAID_HELLO      ? "The rope with a knot in it is at the north end. Hold on, and over you go."
+               : p->topsy & MET_OVERHEAD ? "HELLO by the front door, SOUP in the west, PUDDING in the north-east, WASHING UP in the north-west. Start at the end."
+                                         : "Mrs. Overhead is in the middle, hanging by her knees. She'll say goodbye. It's all right.";
+        break;
+    }
+    case TOPSIDE:
+        for (int i = 0; i < TOP_HOUSES; i++) {
+            float r = topHouses[i].r * .8f, x = mx(topHouses[i].x - r), z = my(topHouses[i].z + r);
+            rect(x, z, mx(topHouses[i].x + r) - x, my(topHouses[i].z - r) - z, 0xb9794f, 255);
+        }
+        source(TURN_BACK, I_HOME, CREAM);
+        source(UNCLE_LOFT, I_PEOPLE, CREAM);
+        for (int i = 0; i < TOP_LANTERNS; i++)
+            source(TOP_LANTERN + i, I_SPARK, g->topsy.lit >> i & 1 || p->topsy & FOUND_EIGHTH ? TEAL : GOLD);
+        rect(mx(-TOPSIDE_WIDE + 1), my(DANCE_LINE) - 1, mx(TOPSIDE_WIDE - 1) - mx(-TOPSIDE_WIDE + 1), 3, GOLD, 255);
+        source(DANCE_SIGN, I_BOOK, chandelierSettled(p) ? CREAM : GOLD);
+        source(CLOAK_BOX, I_SPARK, p->topsy & CLOAKROOM ? CREAM : GOLD);
+        line = !(p->topsy & FOUND_EIGHTH) ? "Seven lanterns, and Upsy only hung six. Have a good look at every one."
+               : chandelierSettled(p)     ? "There's dancing tonight, past the gold line. The Chandelier has saved you one."
+                                          : "Past the gold line there's a Chandelier in a mood. Fight it, or ask it to dance, or let it be.";
+        break;
     case DAWDLE: {
         Point m = {mx(0), my(0)};
         float r = mx(DAWDLE_ROUND) - m.x;
@@ -1565,7 +1601,7 @@ void underMap(Game *g) {
           : p->area == GREAT_HALL   ? "West door"
           : p->area == SHIELD_FORGE ? "North door"
            : p->area == BIG_ROOM     ? "West door"
-                                   : p->area == STARLESS || p->area == HALFWAY || p->area == DRIP_END || p->area == HIGH_TIDE || p->area == DAWDLE ? "South end" : "South door");
+                                   : p->area == STARLESS || p->area == HALFWAY || p->area == DRIP_END || p->area == HIGH_TIDE || p->area == DAWDLE || p->area == TOPSY || p->area == TOPSIDE ? "South end" : "South door");
     label(left, 351, 0, CREAM, "%s",
           p->area == UNDERFAIR                  ? "South to the road"
           : p->area == NIGHT_ROOM               ? "To the well"
@@ -1585,6 +1621,8 @@ void underMap(Game *g) {
           : p->area == HIGH_TIDE                ? "Down the waterspout"
           : p->area == DAWDLE                   ? "The teapot home"
           : p->area == LONG_HALLWAY             ? "Out to the playground"
+          : p->area == TOPSY                    ? "The teapot home"
+          : p->area == TOPSIDE                  ? "Turn back over"
           : p->area == TEAPOT_ROOM              ? "Out to Nought's isle"
           : p->area == THORN_COURT              ? "Back to the wood"
           : p->area == ROADHOUSE                ? "Out to Bellwater"

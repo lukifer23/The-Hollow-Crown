@@ -785,6 +785,22 @@ int main(int argc, char **argv) {
                     scan(places[place].name, false, one ? 20 : 0);
                     places_++;
                 }
+            const unsigned turned[] = {MET_OVERHEAD * 2 - 1, SAW_TOPSIDE * 2 - 1, (SAW_TOPSIDE * 2 - 1) | FOUND_EIGHTH | SAW_CHANDELIER | DANCED};
+            for (int place = TOPSY; place <= TOPSIDE; place++) // Both ways up
+                for (int k = place == TOPSIDE; k < COUNT(turned); k++) {
+                    country = place;
+                    wide = places[place].width + 3, deep = places[place].depth + 3;
+                    resume(&g, (Save){.hp = 100, .weapon = SWORD, .area = place, .x = 0, .z = -9, .flags = ARMED | DEED, .snow = MET_YARA | WOKE_RIME, .isles = LOOKED_UP * 2 - 1, .teapot = FIFTH_UP * 2 - 1, .wave = (SAW_HIGH_TIDE * 2 - 1) | FOUND_SIXTH | SIXTH_UP, .playtime = (IN_LINE * 2 - 1) | FOUND_SEVENTH | SEVENTH_UP, .topsy = turned[k]});
+                    g.page = PLAY, g.poseTime = 77 + 40 * k;
+                    eye = (V){0, 2, -10};
+                    nv = 0;
+                    room(place);
+                    place == TOPSY ? topsyScene(&g) : topsideScene(&g);
+                    if (place == TOPSIDE && k < 2)
+                        ballBody(g.enemy + CHANDELIER_FOE, CHANDELIER, (V){0, 0, 13.4f}, 1), ballBody(g.enemy + BALL_FOES, CANDLEWICK, (V){-5, 0, 9.4f}, 1);
+                    scan(places[place].name, false, one ? 20 : 0);
+                    places_++;
+                }
             country = TEAPOT_ROOM;
             wide = places[TEAPOT_ROOM].width + .1f, deep = places[TEAPOT_ROOM].depth + .1f;
             for (int k = 0; k < 3; k++) {
