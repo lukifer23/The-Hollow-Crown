@@ -2067,3 +2067,16 @@ least(parlor,"sockPairs",(0,120,640,290),brass,7500) # Six round doors
 least(parlor,"lutesHum",(0,120,640,290),brass,3400)
 least(parlor,"knockHouse",(0,150,640,330),bucket,14000) # One red door
 print("PASS eight rooms, a frog in green and a crab under a bucket")
+circus = capture(("trickTin","notQuite","takeABow","upsideDown","beALoaf","highPaw","bigHoop","giveAPaw","rollOver","everybodysHere","stellumFirst","aLoaf","sashaNext","theHoop","theNoise","afterTheShow"), width=640, route="build/smallcircus.txt", index="build/smallcircus-points.txt", verify=True)
+blue, gold, cream = lambda r,g,b:b>140 and b-r>80, lambda r,g,b:r>190 and 130<g<215 and b<90, lambda r,g,b:min(r,g,b)>205
+least(circus,"takeABow",(264,80,640,290),blue,5000) # A macaw, right down to the toes
+least(circus,"upsideDown",(264,80,640,290),blue,5400)
+assert ImageChops.difference(circus["takeABow"].crop((330,80,560,290)),circus["upsideDown"].crop((330,80,560,290))).getbbox()
+least(circus,"highPaw",(264,80,640,290),cream,6000)
+least(circus,"giveAPaw",(264,80,640,290),lambda r,g,b:r>170 and g<100 and b<110,500) # A red collar
+least(circus,"rollOver",(264,80,640,290),cream,4000) # A great deal of tummy
+least(circus,"stellumFirst",(264,80,640,290),gold,4000)
+least(circus,"theHoop",(264,80,640,290),gold,1400) # Nine gold stripes
+least(circus,"theNoise",(264,80,640,290),blue,1100)
+least(circus,"afterTheShow",(264,80,640,290),cream,6000)
+print("PASS nine tricks, and a very small circus with everybody in it")

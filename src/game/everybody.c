@@ -106,7 +106,7 @@ static void greet(Game *g, int k) {
 // changes nothing else. The next save picks it up.
 void sayHello(Game *g, int site) {
     int first = -1;
-    if ((site == GARDEN_MATE || site == INDOOR_MATE) && partnerOf(&g->p) >= 0)
+    if ((site == GARDEN_MATE || site == INDOOR_MATE || site == WALK_MATE) && partnerOf(&g->p) >= 0)
         site = JUNIPER + partnerOf(&g->p);
     for (int k = 0; k < FOLK_PAGES; k++) {
         const FolkPage *f = everybody + k;

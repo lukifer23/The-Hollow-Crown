@@ -687,6 +687,19 @@ const Site sites[SITES] = {
     [BUCKET + 1] = {BUCKET_ROOM, 0, 1.3f, 0x9fdcf0, "Look under this one", ""},
     [BUCKET + 2] = {BUCKET_ROOM, 1.6f, 1.3f, 0x9fdcf0, "Look under this one", ""},
     [JOKE_CHAIR] = {KNOCK_ROOM, -3.5f, 1.8f, 0xe8a0c0, "The big soft chair", ""},
+    [WALK_HATS] = {FIELD, 11.7f, -16.5f, 0xffb870, "Two hats on a hook", ""},
+    [SIX_CHIME] = {FIELD, 12.9f, -17.6f, 0x9fe8ff, "The chime with six hooks", ""},
+    [TWO_PLACE + 0] = {FIELD, 25.7f, 19.8f, 0xffd98a, "A good place for two", ""},
+    [TWO_PLACE + 1] = {WINDMERE, 35.3f, 8.6f, 0xffd98a, "A good place for two", ""},
+    [TWO_PLACE + 2] = {BELLWATER, -32.4f, 14, 0xffd98a, "A good place for two", ""},
+    [TWO_PLACE + 3] = {BLACKROOT, -40.7f, 21.2f, 0xffd98a, "A good place for two", ""},
+    [TWO_PLACE + 4] = {FIELD, 35, -628, 0xffd98a, "A good place for two", ""},
+    [TWO_PLACE + 5] = {SPINE, -6.9f, -30.6f, 0xffd98a, "A good place for two", ""},
+    [WALK_MATE] = {FIELD, 9, -18, 0xffb870, "Your housemate", ""},
+    [TRICK_TIN + 0] = {BIG_ROOM, -5.4f, 4.1f, 0x5fb4ff, "Stellum's trick tin", ""},
+    [TRICK_TIN + 1] = {BIG_ROOM, 2.4f, 1.7f, 0xffb27a, "Claude's trick tin", ""},
+    [TRICK_TIN + 2] = {BACK_YARD, 1.6f, -8.2f, 0xe8d0b0, "Sasha's trick tin", ""},
+    [BIG_HOOP] = {BACK_YARD, -1.2f, 5.6f, 0xffd25a, "The Very Small Circus", ""},
     [YEAR_WHEEL] = {FIELD, -37, -26.5f, 0xffc55e, "The wheel on the green", ""},
     [YEAR_CHOCK] = {FIELD, -34.8f, -25.6f, 0xffc55e, "The wedge", ""},
     [FIRST_LEAF + 0] = {WINDMERE, -21, 15, 0xffc64a, "The last leaf that never fell", ""},
@@ -1234,8 +1247,13 @@ int judgeToday(const Save *p) { // All six in six mornings, and never in an obvi
 }
 // Most places never move. There are hundreds, and somebody asks about all of
 // them several times a frame, so rule out the ones in other areas first.
+// Anywhere with a sky over it that you can walk about in. They'll wait at the
+// door of anything else, and they don't care for heights.
+bool goodForTwo(int area) {
+    return outside(area) && area != STARLESS;
+}
 bool couldBeIn(int id, int area) {
-    return sites[id].area == area || id == DOT || (id >= HOBB && id <= TOLL_RULE);
+    return sites[id].area == area || id == DOT || (id == WALK_MATE && goodForTwo(area)) || (id >= HOBB && id <= TOLL_RULE);
 }
 // Five along the back, and three in front of them. Everybody can see the stick.
 Point bandStool(int k) {
@@ -1256,6 +1274,10 @@ static Site siteNow(const Game *g, int id) {
     if (g && id >= HOBB && id <= TOLL_RULE)
         return amberSite(g, id);
     Site s=sites[id];
+    if (g && id == WALK_MATE && g->together.area >= 0 && g->together.area == g->p.area && goodForTwo(g->p.area)) {
+        s.area = g->p.area;
+        s.x = g->together.x, s.z = g->together.z;
+    }
     if (g && id >= GILT_KID && id <= HIGH_CALL) {
         unsigned bits = g->p.sail;
         if ((id == HIGH_CALL && !(bits & WING_CALL)) || (id <= ROPE_DRUM && (bits & CUT_LOOSE)))
@@ -1279,7 +1301,7 @@ static Site siteNow(const Game *g, int id) {
         } else
             s.area = -1;
     }
-    if (g && (id == GARDEN_MATE || id == INDOOR_MATE) && partnerOf(&g->p) >= 0)
+    if (g && (id == GARDEN_MATE || id == INDOOR_MATE || id == WALK_MATE) && partnerOf(&g->p) >= 0)
         s.name = newNames[partnerOf(&g->p)];
     if (g && id == TRACK && g->p.sunhart & FED_ROWAN)
         s.name = "Rowan's glass tracks";

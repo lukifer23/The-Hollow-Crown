@@ -25,6 +25,10 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 ## A look around
 
+![Stellum hanging upside down, Claude giving a high paw, Sasha giving her paw, and Sasha jumping through a gold striped hoop](docs/shots/together/circus.jpg)
+
+![Two people sitting side by side, looking at a windmill, at the sea, at a village in the snow and at a water wheel](docs/shots/together/places.jpg)
+
 ![A crab peeping out from under a bucket, a frog in a green coat, a sack with a mouse in it tipping a scale, and a small green dragon on the cover of a book](docs/shots/doors/games.jpg)
 
 ![Eight new rooms: a windmill with a hundred jars, a sock mill, a bakery, a lute maker's, a dyer's, a bookbinder's, a show with three buckets and a house with a red door in the middle of it](docs/shots/doors/rooms.jpg)
@@ -87,6 +91,7 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 | Version | What changed |
 |---|---|
+| **1.17 · Better Together** | Whoever shares the cottage will come for a walk. There are six good places for two around the country, and you bring something back from each. Stellum, Claude and Sasha can learn nine tricks, and then there's a circus. It's a very small one. |
 | **1.16 · More Open Doors** | Eight doors that have been shut all along are open. Two mills, four shops in the big trees at Blackroot and two houses by the sea, each with somebody new in it and something to do: find the sack that snores, pair up socks, dye a frog's raincoat, bind a book of your own, and keep your eye on a crab under a bucket. |
 | **1.15 · A Song for Everyone** | There's a bandstand on the green in Brindlewick, with eight empty chairs and a conductor called Quaver who can't play a note. Eight people you already know hum a tune each. Learn them all, on a whistle, a drum, a harp, a fiddle, bells and a horn, and there's a concert with everybody in it. Every button is a note that goes with all the others, so nothing you play is ever wrong. |
 | **1.14 · Four Seasons** | It has been summer for ever such a long time. By Izzy's weather station there's a wheel with four quarters, and it's stuck. Find the first leaf, the first snowflake and the first bud, hang them up and give it a push. Then the year goes round: orange leaves, snow on every roof, pink blossom, and two things to do in each. Vegetables and fish have favorite seasons too. |

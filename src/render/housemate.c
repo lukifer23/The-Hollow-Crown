@@ -8,7 +8,7 @@
 // Three newcomers, everything they brought with them, and one party.
 enum { TIMBER = 0x7a4a34, PALETIMBER = 0xc9955c, CREAMY = 0xf4ead2, BRASSWORK = 0xe2ae4c, REDDISH = 0xe0705a, LEAFY = 0x5f9a52, INKY = 0x2c2a44 };
 static const Color bunting[] = {0xe0705a, 0xffd25a, 0x6fb0c0, 0x9f86c4, 0x8fce78};
-static const Guest looks[NEWCOMERS] = {{2, 1, 4, 3, 2, SMITH_APRON}, {4, 3, 1, 2, 3, POST_RIDER}, {6, 2, 5, 4, 1, PATCHWORK}};
+const Guest mateLooks[NEWCOMERS] = {{2, 1, 4, 3, 2, SMITH_APRON}, {4, 3, 1, 2, 3, POST_RIDER}, {6, 2, 5, 4, 1, PATCHWORK}};
 
 static V onGrass(float x, float y, float z) {
     return (V){x, ground(x, z) + y, z};
@@ -248,9 +248,9 @@ static void archway(const Game *g, float t) {
     archFlags(x, y, z, t, false);
 }
 // A chair with the biggest wheels Talla could find.
-static void frontRow(const Game *g, float x, float z, float yaw) {
-    float y = ground(x, z), s = sinf(yaw), c = cosf(yaw);
-    contact(FIELD, x, z, .7f, .7f, 140);
+void frontRow(const Game *g, float x, float z, float yaw) {
+    float y = surface(g->p.area, x, z), s = sinf(yaw), c = cosf(yaw);
+    contact(g->p.area, x, z, .7f, .7f, 140);
     for (int k = -1; k <= 1; k += 2) {
         V hub = {x + .42f * k * c, y + .46f, z - .42f * k * s};
         for (int i = 0; i < 12; i++) {
@@ -291,7 +291,7 @@ static void party(const Game *g, float t) {
     you.tick = g->tick;
     you.poseTime = g->poseTime;
     traveler(&you, left, PI - turn);
-    figure(g, looks[who], right, PI + turn, 0, 83);
+    figure(g, mateLooks[who], right, PI + turn, 0, 83);
     static const int faces[] = {KEEPER, INNKEEPER, SMITH, GUARD, SHEPHERD};
     static const Point seats[] = {{-25.2f, 8.9f}, {-24.3f, 7.4f}, {-20.7f, 7.4f}, {-19.8f, 8.7f}, {-19.2f, 10}};
     for (int i = 0; i < (int)COUNT(faces); i++) {
@@ -302,7 +302,7 @@ static void party(const Game *g, float t) {
     for (int i = 0, k = 0; i < NEWCOMERS; i++)
         if (i != who) {
             V at = onGrass(k ? -19.4f : -25.9f, scene >= 5 ? .16f * fabsf(sinf(t * 4.4f + i)) : 0, k ? 11.4f : 10.3f);
-            figure(g, looks[i], at, atan2f(ARCH_X - at.x, ARCH_Z - at.z), 0, 97 + i);
+            figure(g, mateLooks[i], at, atan2f(ARCH_X - at.x, ARCH_Z - at.z), 0, 97 + i);
             k++;
         }
     frontRow(g, -22.5f, 8.2f, 0);
@@ -322,7 +322,7 @@ void newcomersScene(const Game *g) {
     float t = g->poseTime * DT;
     if (p->area == HOME) {
         if (companyOpen(p, INDOOR_MATE))
-            figure(g, looks[partnerOf(p)], (V){sites[INDOOR_MATE].x, 0, sites[INDOOR_MATE].z}, .4f, 5, 83);
+            figure(g, mateLooks[partnerOf(p)], (V){sites[INDOOR_MATE].x, 0, sites[INDOOR_MATE].z}, .4f, 5, 83);
         return;
     }
     if (p->area != FIELD)
@@ -339,7 +339,7 @@ void newcomersScene(const Game *g) {
         if (!on && companyOpen(p, JUNIPER + i)) {
             const Site *s = sites + JUNIPER + i;
             static const float homes[NEWCOMERS] = {PI, -PI / 2, PI};
-            figure(g, looks[i], onGrass(s->x, 0, s->z), homes[i], 6, 83 + i);
+            figure(g, mateLooks[i], onGrass(s->x, 0, s->z), homes[i], 6, 83 + i);
         }
     if (partnerOf(p) >= 0 && inView(ARCH_X, ARCH_Z, 5.4f))
         archway(g, t);
@@ -347,7 +347,7 @@ void newcomersScene(const Game *g) {
         party(g, t);
     if (companyOpen(p, GARDEN_MATE)) {
         const Site *s = sites + GARDEN_MATE;
-        figure(g, looks[partnerOf(p)], onGrass(s->x, 0, s->z), 1.8f, 4, 83);
+        figure(g, mateLooks[partnerOf(p)], onGrass(s->x, 0, s->z), 1.8f, 4, 83);
         if (inView(s->x, s->z, 2)) { // A can, and a basket with yesterday in it
             cone(s->x + .7f, 0, s->z - .5f, .17f, .15f, .3f, 8, 0x6fb0c0);
             limb(onGrass(s->x + .85f, .1f, s->z - .5f), onGrass(s->x + 1.15f, .32f, s->z - .42f), .035f, .03f, 5, 0x6fb0c0);

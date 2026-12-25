@@ -521,6 +521,9 @@ void hud(Game *g) {
     case SHOW_TABLE:
         showPanel(g);
         break;
+    case TRICKS_PAGE:
+        tricksPanel(g);
+        break;
     case BAND_PAGE:
         bandPanel(g);
         break;

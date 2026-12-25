@@ -424,7 +424,11 @@ static const SideNotice sides[SIDE_NOTICES] = {
     [SIDE_BAND] = {"Wanted: a band", "I have a stick, a bandstand and eight chairs. All I need is a band. No, you don't have to be good.   - Quaver",
                    "Find Quaver, by the bandstand on the green"},
     [SIDE_PARLORS] = {"The door was open", "Eight places have had a door all this time, and nobody's tried the handle! I've lost a mouse in mine.   - Barley, windmill",
-                      "Read the door, then go in. The first is the mill."}};
+                      "Read the door, then go in. The first is the mill."},
+    [SIDE_WALKS] = {"Room for two", "I know six lovely places to sit, and there's room for two in every one. Fetch your hats! Both of them.   - Rowan",
+                    "Get the hats from the porch, and sit in all six"},
+    [SIDE_TRICKS] = {"Nine tricks needed", "We're putting on a Very Small Circus, and we haven't got any acts. Do you know a bird? A cat? A dog?   - Tor",
+                     "Look for three tins, in the big room and the yard"}};
 const SideNotice *sideNotice(int k) {
     return (unsigned)k < SIDE_NOTICES ? sides + k : NULL;
 }
@@ -496,6 +500,10 @@ bool sideDone(const Save *p, int k) {
         return p->band & BAND_PLAYED;
     case SIDE_PARLORS:
         return parlorsAllDone(p);
+    case SIDE_WALKS:
+        return placesSat(p) == TWO_PLACES;
+    case SIDE_TRICKS:
+        return p->together & CIRCUS_DONE;
     case SIDE_SNUG:
         return p->snug & LIT_ONCE && picturesHung(p) >= ENOUGH_JIGSAWS;
     case SIDE_SAGE:
@@ -579,6 +587,10 @@ bool sideOpen(const Save *p, int k) {
         return completed(p, Q_BELL) || p->band;
     case SIDE_PARLORS:
         return (completed(p, Q_BELL) || p->parlors) && nextParlor(p) >= 0;
+    case SIDE_WALKS:
+        return livesWithYou(p);
+    case SIDE_TRICKS:
+        return nextTrick(p) >= 0 || tricksKnown(p) == ALL_TRICKS;
     case SIDE_SAGE:
         return beenTo(p, MAP_COAST);
     case SIDE_BODKIN: // Each goes up once you've been where it starts, or near whoever can teach you
@@ -616,7 +628,7 @@ int framesNext(const Save *p) {
 int sideArea(const Save *p, int k) {
     static const int areas[SIDE_NOTICES] = {ROADHOUSE, INN_CELLAR, BRIAR, THORNWILD, THORN_COURT, CRYPT, OLD_WORKINGS, UNLIT_ROOMS,
                                             LOOKING_ROOMS, ARMORY, BAD_WINTER, FIELD, CAT_HOTEL, FIELD, FIELD, FIELD, FIELD};
-    if (k == SIDE_CALLS || k == SIDE_VISITS || k == SIDE_FRIENDS || k == SIDE_SAGE || k == SIDE_MONEY || k == SIDE_POT || k == SIDE_FISH || k == SIDE_SHOW || k == SIDE_SNUG || k == SIDE_SECOND || k == SIDE_THREADS || k == SIDE_YEAR || k == SIDE_BAND || k == SIDE_PARLORS)
+    if (k == SIDE_CALLS || k == SIDE_VISITS || k == SIDE_FRIENDS || k == SIDE_SAGE || k == SIDE_MONEY || k == SIDE_POT || k == SIDE_FISH || k == SIDE_SHOW || k == SIDE_SNUG || k == SIDE_SECOND || k == SIDE_THREADS || k == SIDE_YEAR || k == SIDE_BAND || k == SIDE_PARLORS || k == SIDE_WALKS || k == SIDE_TRICKS)
         return sites[sideSite(p, k)].area;
     if (k == SIDE_NEWS || k == SIDE_CHAIRS || k == SIDE_BOOK || k == SIDE_SPY)
         return sideSite(p, k) < 0 ? FIELD : sites[sideSite(p, k)].area;
@@ -706,6 +718,10 @@ int sideSite(const Save *p, int k) {
         return bandSite(p);
     case SIDE_PARLORS: // With nothing left within reach, whichever comes first
         return nextParlor(p) >= 0 ? parlorDoor(nextParlor(p)) : WHITE_MILL;
+    case SIDE_WALKS:
+        return !outWalking(p) || nextTwo(p) < 0 ? WALK_HATS : TWO_PLACE + nextTwo(p);
+    case SIDE_TRICKS:
+        return nextTrick(p) >= 0 ? TRICK_TIN + nextTrick(p) / TRICKS_EACH : BIG_HOOP;
     case SIDE_SNUG:
         return !(p->snug & SAW_SNUG) ? SNUG_DOOR : p->snug & LIT_ONCE ? SNUG_TABLE : SNUG_FIRE;
     case SIDE_POT:

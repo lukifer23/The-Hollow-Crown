@@ -131,6 +131,8 @@ void snowCaps(int first); // Whatever slopes, from here on, is somewhere snow ca
 void weatherStation(const Game *g);
 void bandScene(const Game *g); // Everything on the south green. See band.c
 void bandCamera(const Game *g);
+bool togetherCamera(const Game *g); // A good place for two, or a circus
+bool sittingTogether(const Game *g);
 void bandPlayer(const Game *g);
 void bandPanel(const Game *g);
 float bandHop(const Game *g, int who, float x, float z, float *facing);

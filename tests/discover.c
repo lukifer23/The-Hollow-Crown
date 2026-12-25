@@ -6,7 +6,7 @@
 
 // Can everything be found? The world map, the notices that aren't chapters,
 // the work from the newest places, and the pretty things on Vico's stall.
-static const Save everywhere = {.windows = 15, .parlors = 0xffffu | STORY_SHELF, .band = BAND_MET | 255u * TUNE_KNOWN | BAND_PLAYED, .spied = (1u << OUTINGS) - 1, .snug = SAW_SNUG | LIT_ONCE, .games = 7u * HUNG, .second = SECOND_BITS, .thanks = THANKS_BITS, .threads = THREAD_BITS, .year = YEAR_BITS & ~(YEAR_WEDGED | 3u << YEAR_NOW | 7u << YEAR_DAYS), .news = {~0u, ~0u, (1u << (NEWS_LAST - 64)) - 1}, .pot = 63 << STAR_JAM, .show = BEEN_TO_SHOW | 6u << RED_RIBBONS | 3u << JUDGES_PLEASED, .showbook = RED_RIBBON << BEST_RIBBON, .tackle = MET_FATHOM | OWNS_FLOAT, // Ten fish, all of them small
+static const Save everywhere = {.windows = 15, .together = ((1u << ALL_TRICKS) - 1) * KNOWS | CIRCUS_DONE, .parlors = 0xffffu | STORY_SHELF, .band = BAND_MET | 255u * TUNE_KNOWN | BAND_PLAYED, .spied = (1u << OUTINGS) - 1, .snug = SAW_SNUG | LIT_ONCE, .games = 7u * HUNG, .second = SECOND_BITS, .thanks = THANKS_BITS, .threads = THREAD_BITS, .year = YEAR_BITS & ~(YEAR_WEDGED | 3u << YEAR_NOW | 7u << YEAR_DAYS), .news = {~0u, ~0u, (1u << (NEWS_LAST - 64)) - 1}, .pot = 63 << STAR_JAM, .show = BEEN_TO_SHOW | 6u << RED_RIBBONS | 3u << JUDGES_PLEASED, .showbook = RED_RIBBON << BEST_RIBBON, .tackle = MET_FATHOM | OWNS_FLOAT, // Ten fish, all of them small
                                 .shoal = {4 | 30 << 7 | 14 << 14 | 20 << 21, 18 | 22 << 7 | 10 << 14 | 10 << 21, 12 | 12 << 7}, .cottage = 127, .company = 7 | 63 * DID_FAVOR, .club = IN_CLUB | 15u << CLUB_MARKS | 15u << (CLUB_MARKS + 7) | 15u << (CLUB_MARKS + 14), .homes = 63 | ALL_KITTENS | MET_TIBB | CATS_HOME, .z = -27, .hp = 100, .area = FIELD, .gold = 2000, .xp = 900, .flags = ARMED | BOSS | HATCH | PAID | DEED, .puzzle = 3, .weapon = SWORD,
                                 .knock = ENTERED_BOUGH | MET_JOSS, .frost = FROST_KNOWN, .crypt = CRYPT_BITS, .briar = BRIAR_BITS, .wild = WILD_BITS, .court = COURT_BITS,
                                 .inn = INN_OPENED | (CELLAR_HOARD * 2 - READ_CELLAR) | (HIRED_FIG * 2 - 1),
@@ -204,6 +204,8 @@ void boardChecks(void) {
         if (k == SIDE_LIGHTS) {
             p.again = SECOND_DAWN | LAST_SHARED | 1 << JOURNEY_SHIFT;
         } else {
+            if (k == SIDE_WALKS) // Nobody lives there, in the others
+                p.company |= PARTNER | ALL_READY | MOVED_IN, p.together |= ((1u << TWO_PLACES) - 1) * SAT_AT;
             assert(sideDone(&p, k) && !sideOpen(&p, k));
             switch (k) {
             case SIDE_INN:
@@ -254,6 +256,12 @@ void boardChecks(void) {
             case SIDE_FRAMES:
                 p.frames = 0;
                 break;
+            case SIDE_WALKS:
+                p.together = ALONG;
+                break;
+            case SIDE_TRICKS:
+                p.together = 0;
+                break;
             case SIDE_PARLORS:
                 p.parlors = 1;
                 break;
@@ -294,6 +302,7 @@ void boardChecks(void) {
                 break;
             case SIDE_FRIENDS:
                 p.pets &= ~(7u << BOND);
+                p.together = 0;
                 break;
             case SIDE_SAGE:
                 p.pets &= ~(3u << LESSONS);
@@ -508,7 +517,7 @@ void asideChecks(void) {
         assert(sideNotice(k) && sideOpen(&g.p, k) != sideDone(&g.p, k) && (sideDone(&g.p, k) || !done));
         open += sideOpen(&g.p, k), done += sideDone(&g.p, k);
     }
-    assert(open == 2 && open + done == g.index.totals[LIST_ASIDE] && done == SIDE_NOTICES - 3); // The little lights haven't begun
+    assert(open == 2 && open + done == g.index.totals[LIST_ASIDE] && done == SIDE_NOTICES - 4); // The little lights haven't begun, and there's nobody to walk with
     int area = sideArea(&g.p, g.index.ids[0] - QUEST_COUNT);
     press(X);
     assert(g.page == PLAY && areaPin(&g) == area);

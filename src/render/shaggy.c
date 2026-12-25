@@ -285,6 +285,13 @@ static void catPose(Bones *b, const Sitter *s, float look) {
         b->shut = .85f, b->gape = .5f * (1 - wipe), b->pant = fmaxf(0, lick) * 1.6f;
         return;
     }
+    case HIGH_PAW: { // Up it comes. Pat, pat.
+        catSit(b, t);
+        float pat = fmaxf(0, sinf(t * 5.2f)) * easy(-.5f, 0, sinf(t * 1.3f));
+        limbs(b, 1, (V){.07f, .31f, .09f}, (V){.13f, .44f - .06f * pat, .3f + .05f * pat}, .15f, .14f, -1, .03f, .02f);
+        b->yaw = look * .5f, b->nod = .06f - .05f * pat, b->cock = -.12f, b->shut = .18f + .2f * pat;
+        return;
+    }
     case FLOP: { // Over on one side, with everything pointing the same way
         static const float r[BACKBONE][5] = {{-.32f, .26f, .05f, .05f, .06f}, {-.26f, .26f, .12f, .11f, .12f}, {-.14f, .25f, .145f, .125f, .15f}, {0, .245f, .145f, .12f, .15f}, {.13f, .255f, .13f, .11f, .14f}, {.21f, .27f, .11f, .1f, .12f}, {.26f, .29f, .085f, .085f, .095f}};
         spineOf(b, r);

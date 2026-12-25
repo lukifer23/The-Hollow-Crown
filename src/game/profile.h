@@ -243,6 +243,7 @@ typedef struct {
     uint32_t folkMet[FOLK_WORDS], folkKnown[FOLK_WORDS]; // Everybody you've said hello to, and everybody you know. See everybody.h.
     unsigned threads; // What was in the bottom drawer. See threads.h.
     unsigned parlors; // Eight rooms, and a book you made up. See parlor.h.
+    unsigned together; // Walks for two, nine tricks and a circus. See together.h.
     unsigned band;    // Tunes, and what you play them on. See band.h.
     unsigned year;    // Where the wheel on the green has got to. See seasons.h.
     unsigned spied; // Who you've spotted out and about. See bustle.h.

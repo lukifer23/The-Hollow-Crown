@@ -96,6 +96,8 @@ static void warmTo(Game *g, int pet, unsigned kindness) {
 }
 // Who you're having a conversation with, counting from one.
 int petTalk(const Game *g) {
+    if (g->page == TRICKS_PAGE)
+        return trickPet(g) + 1;
     if (g->page != TALK)
         return 0;
     switch (g->dialog) {

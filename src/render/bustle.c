@@ -14,7 +14,8 @@ enum { HAY = 0xe8c05a, HAY_DARK = 0xc99a3c, FLEECE = 0xf6eee0, DUN = 0x9a8478, T
 static Stand standing(V at, float yaw, float size) {
     return (Stand){at, sinf(yaw), cosf(yaw), size, 1};
 }
-static void walker(const Game *g, Guest who, V at, float yaw, float gone, float pace, int seed) {
+// As far into a stride as they're going fast, so that nobody stops dead
+void keepingUp(const Game *g, Guest who, V at, float yaw, float gone, float pace, int seed) {
     static Game other;
     if (!inView(at.x, at.z, 1.6f))
         return;
@@ -24,8 +25,8 @@ static void walker(const Game *g, Guest who, V at, float yaw, float gone, float 
     other.poseTime = g->poseTime + 61 * seed;
     other.tick = g->tick + 61 * seed;
     other.opt = g->opt;
-    other.stride = 1;
-    other.walk = fmodf(gone / strideDistance(pace) * 2 * PI, 2 * PI);
+    other.stride = clamp(pace / .8f, 0, 1);
+    other.walk = fmodf(gone / strideDistance(fmaxf(pace, .6f)) * 2 * PI, 2 * PI);
     contact(g->p.area, at.x, at.z, .5f, .42f, 150);
     float away = dist(eye.x - at.x, eye.z - at.z);
     guestHeight = who.outfit & STILL_SMALL ? .74f : 1;
@@ -34,6 +35,9 @@ static void walker(const Game *g, Guest who, V at, float yaw, float gone, float 
     guestFar = 0;
     guestHeight = 1;
     stats.actors++;
+}
+static void walker(const Game *g, Guest who, V at, float yaw, float gone, float pace, int seed) {
+    keepingUp(g, who, at, yaw, gone, pace, seed);
 }
 static V beside(V at, float yaw, float right, float up, float ahead) {
     float s = sinf(yaw), c = cosf(yaw);

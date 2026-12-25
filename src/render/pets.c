@@ -107,6 +107,7 @@ bool petCamera(const Game *g) {
     int k = petTalk(g) - 1;
     V at;
     float far, high, turn = n->look + .42f;
+    bool lesson = g->page == TRICKS_PAGE;
     if (k == STELLUM_PET) {
         const PetSpot *to = stellumPerches + n->bird.perch, *from = stellumPerches + n->bird.was;
         float u = 1 - n->bird.flying / (float)FLIGHT_TICKS;
@@ -115,19 +116,25 @@ bool petCamera(const Game *g) {
             from = to;
         at = (V){from->x + (to->x - from->x) * u, from->y + (to->y - from->y) * u + .34f, from->z + (to->z - from->z) * u};
         far = 1.62f, high = .16f;
+        if (lesson) // Room above, for a bow, and below, for hanging about
+            far = 1.9f, at.y -= n->bird.mood == UPSIDE_DOWN ? .5f : .08f;
     } else if (k == CLAUDE_PET) {
         at = (V){n->cat.x, n->cat.y + .3f, n->cat.z};
         far = 1.5f, high = .24f;
+        if (lesson) // Round the other side of his scratching post
+            turn = n->look - .3f, far = 1.75f;
     } else if (k == SASHA_PET) {
         at = (V){n->dog.x, .78f, n->dog.z};
         far = 3, high = .4f;
+        if (lesson) // And of the tin
+            turn = n->look - .35f;
     } else {
         at = (V){sunnyRock.x, surface(GLASS_COAST, sunnyRock.x, sunnyRock.z) + .85f, sunnyRock.z};
         far = 1.95f, high = .34f;
         turn = atan2f(g->p.x - at.x, g->p.z - at.z) + .4f;
     }
     eye = (V){at.x + far * sinf(turn), at.y + high, at.z + far * cosf(turn)};
-    yaw = atan2f(at.x - eye.x, at.z - eye.z);
+    yaw = atan2f(at.x - eye.x, at.z - eye.z) + (lesson ? -.14f : 0); // Clear of the list
     pitch = atan2f(high, far) + .2f;
     return true;
 }

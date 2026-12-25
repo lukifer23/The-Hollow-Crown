@@ -73,7 +73,7 @@ static Memory *moment(const Game *g, int key, V at, float goal, bool turns) {
     return m;
 }
 static bool talksBack(int site) { // Rather than a notice, or a bench
-    if ((site >= JUNIPER && site <= PERRIN) || site == BURDOCK || site == GARDEN_MATE || site == INDOOR_MATE || site == SHOW_JUDGE ||
+    if ((site >= JUNIPER && site <= PERRIN) || site == BURDOCK || site == GARDEN_MATE || site == INDOOR_MATE || site == WALK_MATE || site == SHOW_JUDGE ||
         (site >= SQUARE_GUEST && site < SQUARE_GUEST + FIRES) || (site >= FIRST_GUEST && site < FIRST_GUEST + INN_GUESTS))
         return true;
     for (int i = 0; i < NEWS_FOLK; i++)

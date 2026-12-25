@@ -651,11 +651,15 @@ void underMap(Game *g) {
             source(CAT_BRUSH, I_PACK, p->pets & TREATED << CLAUDE_PET ? TEAL : CREAM);
             source(FISH_TANK, I_FISH, fishKnown(p) == FISH_KINDS ? TEAL : CREAM);
             source(STIR_POT, I_STOVE, dishesKnown(p) >= DISHES ? TEAL : GOLD);
+            for (int i = 0; i < 2; i++)
+                source(TRICK_TIN + i, I_PAW, nextTrick(p) >= 0 && nextTrick(p) / TRICKS_EACH == i ? GOLD : CREAM);
             line = "The copper pot's by the west wall, and the fish tank's along the south one. Nuts are by the window.";
         } else {
             source(SASHA, I_HEART, petBond(p, SASHA_PET) == BEST_OF_FRIENDS ? TEAL : GOLD);
             source(DOG_BOWL, I_LEAF, p->pets & TREATED << SASHA_PET ? TEAL : CREAM);
             source(DOG_BALL, I_SUN, CREAM);
+            source(TRICK_TIN + SASHA_PET, I_PAW, nextTrick(p) >= SASHA_PET * TRICKS_EACH ? GOLD : CREAM);
+            source(BIG_HOOP, I_PEOPLE, tricksKnown(p) == ALL_TRICKS ? TEAL : CREAM);
             line = "Sasha goes all the way round the fence every evening. Nothing has ever got in. Nothing has ever tried.";
         }
         break;

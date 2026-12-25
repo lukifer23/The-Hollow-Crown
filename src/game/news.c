@@ -177,7 +177,7 @@ int nextNews(const Save *p) {
 // whatever they usually do is still there on the next press.
 const char *tellNews(Game *g, int site) {
     Save *p = &g->p;
-    if ((site == GARDEN_MATE || site == INDOOR_MATE) && partnerOf(p) >= 0)
+    if ((site == GARDEN_MATE || site == INDOOR_MATE || site == WALK_MATE) && partnerOf(p) >= 0)
         site = JUNIPER + partnerOf(p);
     else if (!isAbout(p, site))
         return NULL;

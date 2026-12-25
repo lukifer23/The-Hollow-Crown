@@ -130,7 +130,7 @@ const char *tellThread(Game *g, int site) {
     Save *p = &g->p;
     if (!(p->threads & DRAWER_OPEN))
         return NULL;
-    if ((site == GARDEN_MATE || site == INDOOR_MATE) && partnerOf(p) >= 0)
+    if ((site == GARDEN_MATE || site == INDOOR_MATE || site == WALK_MATE) && partnerOf(p) >= 0)
         site = JUNIPER + partnerOf(p);
     else if (!isAbout(p, site))
         return NULL;

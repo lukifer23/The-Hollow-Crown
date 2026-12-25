@@ -256,6 +256,10 @@ static void menu(Game *g, Cmd c) {
         showInput(g, h);
         return;
     }
+    if (g->page == TRICKS_PAGE) {
+        tricksInput(g, h);
+        return;
+    }
     if (g->page == BAND_PAGE) {
         bandInput(g, h);
         return;
@@ -507,7 +511,7 @@ static void menu(Game *g, Cmd c) {
         updateCamera(g, true);
         return;
     }
-    if (g->page == TALK && (h & (A | B)) && partyNext(g))
+    if (g->page == TALK && (h & (A | B)) && (circusOn(g) ? circusNext(g) || g->page == PLAY : partyNext(g)))
         return;
     if (g->page == TALK && (h & X) && askForStory(g, g->dialog))
         return;
@@ -720,6 +724,7 @@ static void playTick(Game *g, Cmd c) {
     troveTick(g);
     skyTick(g);
     petsTick(g);
+    togetherTick(g);
     if (g->saved)
         g->saved--;
     if (g->respond)

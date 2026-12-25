@@ -508,6 +508,43 @@ int main(int argc, char **argv) {
         }
         country = FIELD;
     }
+    if (MINE(326)) { // Two hats, a chime with six hooks, six good places with somebody in them, three tins and all six acts
+        static const unsigned lodger[NEWCOMERS] = {1, 2, 3};
+        allowed = .012f;
+        g = (Game){.page = PLAY, .poseTime = 77};
+        for (int k = 0; k < TWO_PLACES + 2; k++) {
+            const Site *s = sites + (k < TWO_PLACES ? TWO_PLACE + k : SIX_CHIME);
+            for (int who = 0; who < NEWCOMERS; who++) {
+                g.p = (Save){.hp = 100, .area = s->area, .x = s->x, .z = s->z - 1.2f, .clock = 9000, .flags = ARMED | DEED, .cottage = 127, .company = 7 | 63 * DID_FAVOR | lodger[who] * PARTNER | ALL_READY | MOVED_IN, .together = k == TWO_PLACES + 1 ? 63 * SAT_AT : ALONG | 7 * SAT_AT};
+                g.page = k < TWO_PLACES ? TALK : PLAY, g.dialog = TWO_PLACE + k;
+                g.poseTime = 77 + 61 * who;
+                country = s->area;
+                eye = (V){s->x, surface(s->area, s->x, s->z) + 2, s->z - 3};
+                nv = printCount = 0;
+                togetherScene(&g);
+                assert(nv > 60);
+                scan(k < TWO_PLACES ? "A good place for two" : "The porch", true, one ? 20 : 0);
+            }
+            places_++;
+        }
+        for (int k = 0; k <= CIRCUS_ACTS + 1; k++) {
+            int area = k ? BACK_YARD : BIG_ROOM;
+            for (int when = 0; when < 5; when++) {
+                g.p = (Save){.hp = 100, .area = area, .z = -3, .clock = 9000, .flags = ARMED | DEED, .cottage = 127, .pets = 7u * MET_PET | 4u << BOND | 4u << (BOND + 3) | 4u << (BOND + 6), .together = 511u * KNOWS | CIRCUS_DONE};
+                g.page = k && k <= CIRCUS_ACTS ? TALK : PLAY, g.dialog = BIG_HOOP;
+                g.together.act = k <= CIRCUS_ACTS ? k : 0, g.together.acting = 41 * when;
+                g.poseTime = 300 + 41 * when;
+                country = area;
+                eye = (V){0, 2, 0};
+                nv = printCount = 0;
+                togetherScene(&g);
+                assert(nv > 60);
+                scan(k ? "The Very Small Circus" : "Two trick tins", k > 0, one ? 20 : 0);
+            }
+            places_++;
+        }
+        country = FIELD;
+    }
     if (MINE(320)) { // The Snug, in every color, with every picture up and somebody round
         allowed = .012f;
         g = (Game){.page = PLAY, .poseTime = 77};

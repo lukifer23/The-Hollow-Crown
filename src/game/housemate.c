@@ -53,6 +53,8 @@ static bool doing(const Save *p, int who, int favor) {
     return metNew(p, who) && favorsDone(p, who) == favor;
 }
 bool companyOpen(const Save *p, int site) {
+    if (site == WALK_MATE)
+        return walkingWithYou(p);
     if (site >= JUNIPER && site < JUNIPER + NEWCOMERS)
         return !livesWithYou(p) || partnerOf(p) != site - JUNIPER;
     if (site >= PIE_PLATE && site < PIE_PLATE + PIES)
@@ -68,14 +70,14 @@ bool companyOpen(const Save *p, int site) {
     if (site == GREEN_ARCH)
         return partnerOf(p) >= 0;
     if (site == GARDEN_MATE)
-        return livesWithYou(p) && gardenHours(p);
+        return livesWithYou(p) && gardenHours(p) && !outWalking(p);
     if (site == INDOOR_MATE)
-        return livesWithYou(p) && !gardenHours(p);
+        return livesWithYou(p) && !gardenHours(p) && !outWalking(p);
     return true;
 }
 bool companyBlocks(const Save *p, int area, float x, float z, float r) {
     if (area == HOME)
-        return livesWithYou(p) && !gardenHours(p) && dist(x - sites[INDOOR_MATE].x, z - sites[INDOOR_MATE].z) < r + .33f;
+        return companyOpen(p, INDOOR_MATE) && dist(x - sites[INDOOR_MATE].x, z - sites[INDOOR_MATE].z) < r + .33f;
     if (area != FIELD)
         return false;
     for (int i = 0; i < NEWCOMERS; i++)

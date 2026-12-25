@@ -305,6 +305,9 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x200034, 0),
               current[:92] + pack('<II', 0x200036, 1<<8), # a mouse woken in a mill nobody has been in
               current[:92] + pack('<II', 0x200036, 1<<5 | 1<<13), # a book with no story in it
+              current[:92] + pack('<II', 0x200037, 1), # out for a walk with nobody
+              current[:92] + pack('<II', 0x200037, 1<<7), # a trick from a stranger
+              current[:92] + pack('<II', 0x200037, 1<<16), # a circus with no tricks
               current[:92] + pack('<II', 0x200035, 1<<1), # a tune from somebody, before there was a band
               current[:92] + pack('<II', 0x200035, 1|1<<12), # a concert with nobody at it
               current[:92] + pack('<II', 0x200035, 1|1<<9), # a drum that nobody's lent you
@@ -632,8 +635,9 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x200033,1<<18), # something that was never in the drawer
                       current[:92]+pack('<II',0x200034,1<<24), # a fifth season
                       current[:92]+pack('<II',0x200036,1<<21), # a ninth door
+                      current[:92]+pack('<II',0x200037,1<<17), # a tenth trick
                       current[:92]+pack('<II',0x200035,1<<13), # something else a band might do
-                      current[:92]+pack('<II',0x200037,1), # nobody has thought of this yet
+                      current[:92]+pack('<II',0x200038,1), # nobody has thought of this yet
                       current[:92]+pack('<II',0x200031,1<<29), # a fifth thing to settle
                       current[:92]+pack('<II',0x200032,1<<8),
                       current[:92]+pack('<II',0x20002f,1<<20), # a sixth thing to paint

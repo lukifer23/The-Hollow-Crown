@@ -590,3 +590,13 @@ More Open Doors, 1.16.
 * **Crumpet the mill mouse** is "she", and so is the mooncake moth. **Nip the crab** is "he".
 * **Nobody's cross with the moth.** She was hungry and it was a very good pie.
 * **Who's behind the red door isn't explained.** The door is in the middle of the room and there's nothing on the other side of it. Titter has stopped wondering.
+
+## Two hats and a hoop
+
+Better Together, 1.17.
+
+* **Friends and sweethearts both go for walks.** Every line at every place works for either one.
+* **The six things on the chime** are a feather, a button, a stone with a hole in it, an acorn that glows, a shell and an icicle that doesn't melt. The icicle isn't explained.
+* **The chime's six hooks have nothing to do with the sixth hook** in anybody else's story.
+* **Living alone isn't sad.** The second hat hasn't got a name in it, and that's all it says.
+* **At the circus,** Tor is in the front row, Marn has the popcorn and Orrin has the drum.

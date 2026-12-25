@@ -67,10 +67,17 @@ int nearest(Game *g) {
             continue;
         if (i == BLUE_JUG && d > 1.32f)
             continue;
+        if (i == WALK_MATE) // Anything else that you've walked up to comes first
+            continue;
         if (d < best && visibleSite(g,p.x, p.z, i)) {
             id = i;
             best = d;
         }
+    }
+    if (id < 0 && walkingWithYou(&p) && g->together.area == p.area && !foesNear(g, 9)) { // Turn round to them, and they'll talk
+        float x = g->together.x - p.x, z = g->together.z - p.z, d = dist(x, z);
+        if (d < 1.7f && x * sinf(p.yaw) + z * cosf(p.yaw) > .8f * d)
+            id = WALK_MATE;
     }
     // The line mender uses the book and eats at the pot. When both
     // prompts are in reach, look straight at one of them to choose it.
@@ -245,7 +252,7 @@ void interact(Game *g, int i) {
                                : i < BIG_DOOR  ? skyVisit(g, i)
                                : i < STIR_POT  ? petsVisit(g, i)
                                : i == STIR_POT ? (openPot(g), NULL)
-                                               : i == BOOK_STAND_SITE ? (openEverybody(g), NULL) : i >= VISITOR_CHAIR ? chairVisit(g, i) : i >= PARLOR_DOOR ? parlorVisit(g, i) : i >= QUAVER ? bandVisit(g, i) : i >= YEAR_WHEEL ? yearVisit(g, i) : i >= BOTTOM_DRAWER ? threadsVisit(g, i) : i >= SECOND_BOOK ? hollowVisit(g, i) : i >= SNUG_DOOR ? snugVisit(g, i) : i >= HOMEWARD_LAMP ? islesVisit(g, i) : i >= SHOW_JUDGE ? showVisit(g, i) : tackleVisit(g, i);
+                                               : i == BOOK_STAND_SITE ? (openEverybody(g), NULL) : i >= VISITOR_CHAIR ? chairVisit(g, i) : i >= WALK_HATS ? togetherVisit(g, i) : i >= PARLOR_DOOR ? parlorVisit(g, i) : i >= QUAVER ? bandVisit(g, i) : i >= YEAR_WHEEL ? yearVisit(g, i) : i >= BOTTOM_DRAWER ? threadsVisit(g, i) : i >= SECOND_BOOK ? hollowVisit(g, i) : i >= SNUG_DOOR ? snugVisit(g, i) : i >= HOMEWARD_LAMP ? islesVisit(g, i) : i >= SHOW_JUDGE ? showVisit(g, i) : tackleVisit(g, i);
         if (!line)
             return;
     }

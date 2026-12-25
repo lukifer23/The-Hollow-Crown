@@ -74,12 +74,15 @@ void reachByGuide(int site) {
     bool stand = site >= CART_HIGH && site <= CART_LOW;
     bool door = (site >= CALL_DOOR && site < CALL_DOOR + SALT_CALLS) || (site >= PARLOR_DOOR && site < PARLOR_OUT);
     bool bank = site == FATHOM || site == FISH_SPOT + SALT_WATER - BELL_WATER;
+    bool two = site == WALK_HATS || site == SIX_CHIME || (site >= TWO_PLACE && site < TWO_PLACE + TWO_PLACES);
     bool chair = site == VISITOR_CHAIR + 3; // Once there's been a last meeting
-    assert((actorIndex(site) >= 0 || chair || bank || lamp || wing || court || stand || lift || trail || barge || hill || door) &&
+    assert((actorIndex(site) >= 0 || chair || bank || lamp || wing || court || stand || lift || trail || barge || hill || door || two) &&
            sites[site].area == FIELD);
     Game walk={0};
     Save p={.hp=100,.x=0,.z=-27,.flags=HEARD|ARMED|PRINTS|WOOD,.weapon=SWORD,
             .sunhart=MET_AMA|FED_ROWAN|COURIER,.apples=7};
+    if (two)
+        p.flags |= DEED, p.company = 7 | 63 * DID_FAVOR | PARTNER | ALL_READY | MOVED_IN, p.cottage = 127;
     int count=0;
     for(int minute=0;minute<24*60;minute+=60) {
         p.clock=minute*MINUTE_TICKS;
@@ -105,7 +108,7 @@ void reachByGuide(int site) {
             assert(valid(&walk.p));
             followSpot(&walk, site);
             assert(goal(&walk)->site == site);
-        } else if (door || bank) { // From the map, or from the notice on the board
+        } else if (door || bank || two) { // From the map, or from the notice on the board
             followSpot(&walk, site);
             assert(goal(&walk)->site == site);
         } else if (trail) {

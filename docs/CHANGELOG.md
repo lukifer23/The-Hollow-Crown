@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.17 · Better Together** | Whoever shares the cottage will come for a walk. There are six good places for two around the country, and you bring something back from each. Stellum, Claude and Sasha can learn nine tricks, and then there's a circus. It's a very small one. |
 | **1.16 · More Open Doors** | Eight doors that have been shut all along are open. Two mills, four shops in the big trees at Blackroot and two houses by the sea, each with somebody new in it and something to do: find the sack that snores, pair up socks, dye a frog's raincoat, bind a book of your own, and keep your eye on a crab under a bucket. |
 | **1.15 · A Song for Everyone** | There's a bandstand on the green in Brindlewick, with eight empty chairs and a conductor called Quaver who can't play a note. Eight people you already know hum a tune each. Learn them all, on a whistle, a drum, a harp, a fiddle, bells and a horn, and there's a concert with everybody in it. Every button is a note that goes with all the others, so nothing you play is ever wrong. |
 | **1.14 · Four Seasons** | It has been summer for ever such a long time. By Izzy's weather station there's a wheel with four quarters, and it's stuck. Find the first leaf, the first snowflake and the first bud, hang them up and give it a push. Then the year goes round: orange leaves, snow on every roof, pink blossom, and two things to do in each. Vegetables and fish have favorite seasons too. |

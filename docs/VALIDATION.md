@@ -4838,3 +4838,62 @@ Times are in milliseconds.
 * **Installed over 1.15,** with the saves the same to the last byte, and 1.15 kept beside it at `.pre-116`. It started in 3,270 ms.
 * **The original and the third weren't used.** They have 1.11 and 1.10, and get the newest build when they're back.
 * **Still to do by hand:** whether the eight games are easy to follow for somebody who hasn't read the guide.
+
+## 1.17 · Better Together
+
+Somebody to walk with, and three animals who'll do nearly anything for a treat.
+
+![Stellum hanging upside down, Claude giving a high paw, Sasha giving her paw, and Sasha jumping through a gold striped hoop](shots/together/circus.jpg)
+
+### What's new
+
+* **Walks for two,** with any of the three people who can share the cottage.
+* **Six good places to sit,** with something different said at each by all three, and the view to look at.
+* **A chime on the porch** that fills up.
+* **Nine tricks, each with its own movement,** and a circus in six acts with an audience.
+* **On the notice board, in the journal and on the maps.**
+
+A save has one new thing in it. Older saves open with the hats on the peg and nothing else changed.
+
+### What the checks found before anybody else did
+
+* **The circus stopped the game when the audience arrived.** One of them can only be drawn behind her own counter. She's let somebody else have the seat.
+* **If you stopped and turned round to talk, they walked off behind you again.** Now they stay where they are.
+* **Claude's high paw was the wrong movement,** and no paw went up. He has a proper one.
+* **Stellum went upside down behind the words,** so the view drops to keep that beak in the picture.
+* **The view in the snow was from inside a snowdrift.**
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-117).
+
+* **Every route and check: 220 of 220,** and 220 of 220 with the memory and arithmetic checkers on.
+* **Pictures:** all five parts of the graphics checks, 116 different pictures among them, and all six parts of the visibility survey.
+* **Busy views:** all seven places are inside their limits, and no limit moved.
+* **Flashing:** nothing flashes, in 27,907 looks at every journey and 442 places.
+* **Filming and jumps:** 67 people, none of them moving badly, and nobody jumps. 8,100 poses for whoever you're up against.
+* **Packaged journeys:** 115 of 115 play from start to finish with their rewards checked.
+* **Rough handling:** 166,738 spoiled saves, and none of them opened. 177,350 forged ones: 151,330 were refused and 26,020 played safely.
+* **115 children** pressing everything for ten minutes each: nothing found wrong. These are pretend children, made by a program.
+* **Looking at everything within reach,** from every moment of every journey: PASS. 351,426 things looked at in any order, from 7,094 moments in 115 journeys
+* **Words:** 12,169 lines read, no slips.
+* **Old saves:** every layout since the first opens.
+* **ARMv7, under emulation:** all 220 routes and checks, the old saves and the sound.
+
+The package is 34.7 MB, SHA-256 `852694f404118cd9f887c0fad939beec3678811719eca548fe2b905050da85d8`.
+
+### Physical 1.17
+
+One real Tekko, the second, plugged in, at 480 wide with sound on. This is the finished build, played from a folder of its own before it was installed. Nobody's own traveler was used.
+
+| | Per second | Median | 95th | 99th | Worst |
+|---|---|---|---|---|---|
+| [`smallcircus`, playing, on the second](../benchmarks/tekko/1.17-second-smallcircus-480.csv.gz) | 51.1 | 18.1 | 36.3 | 36.5 | 69.6 |
+
+Times are in milliseconds.
+
+* **Six good places for two, nine tricks and one very small circus,** with the rewards still there after reloading.
+* **Saving and memory:** the slowest save took 64 ms. The most memory it used was 48,588 KB.
+* **Installed over 1.16,** with the saves the same to the last byte, and 1.16 kept beside it at `.pre-117`. It started in 3,261 ms.
+* **The original and the third weren't used.** They have 1.11 and 1.10, and get the newest build when they're back.
+* **Still to do by hand:** whether teaching a pet a trick feels like teaching a pet a trick.

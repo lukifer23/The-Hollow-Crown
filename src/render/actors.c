@@ -495,7 +495,7 @@ void scene(Game *g) {
     if (showPlayer && cupLight(&p) && g->page != TITLE)
         glowPool(a, p.x, p.z, 1.9f + .05f * sinf(t * 3), 120, 0x8fd8ff);
     for (int i = 0; i < SITES; i++) {
-        if ((i >= GILT_KID && i <= HIGH_CALL) || (i >= JUNIPER && i < HOMELY) || (i >= WAYBELL && i <= WAYBELL_LAST) || i == STELLUM || i == CLAUDE || i == SASHA || i == ANDARNA || i == SNUG_FIRE || i == SNUG_CHAIR || i == SNUG_GUEST || petTalk(g))
+        if ((i >= GILT_KID && i <= HIGH_CALL) || (i >= JUNIPER && i < HOMELY) || (i >= WAYBELL && i <= WAYBELL_LAST) || i == STELLUM || i == CLAUDE || i == SASHA || i == ANDARNA || i == SNUG_FIRE || i == SNUG_CHAIR || i == SNUG_GUEST || petTalk(g) || sittingTogether(g) || circusOn(g))
             continue; // You can see them perfectly well
         if (i >= VISITOR_CHAIR)
             continue;
@@ -752,6 +752,8 @@ void scene(Game *g) {
         bandScene(g);
     if (g->page == BAND_PAGE)
         bandPlayer(g);
+    if (g->page >= PLAY && !fittingRoom(g))
+        togetherScene(g);
     if (portrait && !sketch && g->page == TALK && g->dialog == IZZY_BARR)
         weatherStation(g);
     foes(g);

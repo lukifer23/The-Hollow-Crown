@@ -311,6 +311,7 @@ void reachChecks(void) {
     // The tide has a walk of its own, in coast.c. The bell there is just inside the gap.
     const Site *shelly = sites + WAYBELL + MAP_COAST;
     newOnes[WAYBELL + MAP_COAST] = clear(GLASS_COAST, 0, -22.4f, shelly->x, shelly->z) && !occupied(&g, GLASS_COAST, shelly->x, shelly->z, .32f);
+    newOnes[WALK_MATE] = true; // Wherever you are. Three of them are walked with in together.c.
     for (int i = JUNIPER; i < SITES; i++) {
         if (sites[i].area == GLASS_COAST && i >= ODD_PLACE) // Every one of these is walked to in the treasure hunt
             continue;

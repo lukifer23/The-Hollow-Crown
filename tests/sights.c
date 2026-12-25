@@ -42,7 +42,7 @@ static void picture(const char *name) {
     SDL_FreeSurface(b);
 }
 // WALK="name area x z yaw push run side far high;..." goes for a walk with a dog and a bird along, and takes eight pictures of it
-static void outWalking(char *list) {
+static void walkAbout(char *list) {
     for (char *s = strtok(list, ";"); s; s = strtok(NULL, ";")) {
         char name[40], shot[60];
         int area, run;
@@ -100,7 +100,41 @@ static void atHome(char *list) {
         picture(name);
     }
 }
+// TWO="who" sits down at all six good places with Juniper (0), Hollis (1) or Perrin (2), and goes round each for a look
+static void forTwo(int who) {
+    static const unsigned lodger[NEWCOMERS] = {1, 2, 3};
+    for (int k = 0; k < TWO_PLACES; k++)
+        for (int shot = 0; shot < 3; shot++) {
+            const Site *s = sites + TWO_PLACE + k;
+            Save p = everywhere;
+            p.area = s->area, p.clock = 18000, p.together = ALONG;
+            p.company = 7 | 63 * DID_FAVOR | lodger[who] * PARTNER | ALL_READY | MOVED_IN;
+            float a = getenv("FROM") ? atof(getenv("FROM")) : 2.4f;
+            for (int i = 0; i < 24; i++, a += .26f)
+                if (!solid(s->area, s->x + 1.3f * sinf(a), s->z + 1.3f * cosf(a), .35f))
+                    break;
+            p.x = s->x + 1.3f * sinf(a), p.z = s->z + 1.3f * cosf(a), p.yaw = a + PI;
+            static Game h;
+            h = (Game){.p = p, .opt = {.mode = 1, .res = 2, .steady = true}};
+            resume(&h, h.p);
+            for (int t = 0; t < 90; t++)
+                step(&h, (Cmd){.hit = shot && t == 60 ? A : 0});
+            h.notice = 0;
+            if (shot == 2)
+                where = (V){s->x + 5 * sinf(a + 1.2f), surface(s->area, s->x, s->z) + 2.4f, s->z + 5 * cosf(a + 1.2f)}, toward = a + 1.2f + PI, tipped = .3f, placed = true;
+            for (int t = 0; t < 20; t++)
+                __real_frame(&h);
+            placed = false;
+            char name[20];
+            snprintf(name, sizeof name, "%d%d", k, shot);
+            picture(name);
+        }
+}
 bool __wrap_frame(Game *g) {
+    if (getenv("TWO")) {
+        forTwo(atoi(getenv("TWO")));
+        exit(0);
+    }
     if (getenv("PET")) {
         atHome(strdup(getenv("PET")));
         exit(0);
@@ -123,7 +157,7 @@ bool __wrap_frame(Game *g) {
         exit(0);
     }
     if (getenv("WALK")) {
-        outWalking(strdup(getenv("WALK")));
+        walkAbout(strdup(getenv("WALK")));
         exit(0);
     }
     if (getenv("TABLETOP")) { // Buttons pressed at the round table, and ! for a picture

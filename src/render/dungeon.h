@@ -87,6 +87,10 @@ extern bool guestTalking; // Whoever's face is being drawn is the one speaking
 extern int guestFar, guestHabit; // A habit, or -1 for whatever they like
 enum { STILL_SMALL = 0x400, SITTING_DOWN = 0x200, DOZING_OFF = 0x100 }; // Along with an outfit, for somebody asleep on their feet
 void figure(const Game *g, Guest who, V at, float home, float reach, int seed);
+void keepingUp(const Game *g, Guest who, V at, float yaw, float gone, float pace, int seed); // On their feet, and on their way
+extern const Guest mateLooks[]; // Juniper, Hollis and Perrin
+void togetherScene(const Game *g); // See together.c
+void frontRow(const Game *g, float x, float z, float yaw); // Tor, in the chair with the wheels
 void emberTown(void);
 void emberScene(const Game *g);
 void listeningMine(void);

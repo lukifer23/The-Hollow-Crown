@@ -126,7 +126,8 @@ enum {
     WHAT_NEXT,
     TABLE_GAMES, // In the Snug. See fireside.h
     SWATCHES,
-    BAND_PAGE // Whatever you play. See band.h
+    BAND_PAGE, // Whatever you play. See band.h
+    TRICKS_PAGE // Three signals and somebody watching. See together.h
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -183,10 +184,11 @@ enum {
 #include "seasons.h"
 #include "band.h"
 #include "parlor.h"
+#include "together.h"
 typedef struct {
     uint64_t chapters, sides; // One bit each, and room for 64 of either
 } BoardNews;
-enum { LIST_SIDES = 45 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_SIDES = 47 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_ASIDE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -1034,6 +1036,12 @@ enum {
     STORY_PART = DYE_VAT + 3, // Who, where, the end
     BUCKET = STORY_PART + 3,
     JOKE_CHAIR = BUCKET + 3,
+    WALK_HATS, // Somebody to walk with, and nine tricks. See together.h
+    SIX_CHIME,
+    TWO_PLACE,
+    WALK_MATE = TWO_PLACE + 6,
+    TRICK_TIN, // Stellum's, Claude's, Sasha's
+    BIG_HOOP = TRICK_TIN + 3,
     VISITOR_CHAIR, // One in every town. See news.h
     BOOK_STAND_SITE = VISITOR_CHAIR + CHAIRS, // In the cottage, if you've put it out
     LAST_SITE = BOOK_STAND_SITE,
@@ -1411,6 +1419,7 @@ typedef struct {
     Neighbors neighbors;
     Call call;
     int knocked; // A door that has been looked at and not gone through. See parlor.h
+    Together together; // Somebody walking with you, and the tricks. See together.h
     Drawing drawing;
     Company company;
     Club club;
@@ -2051,6 +2060,22 @@ float bucketPlace(const Call *c, int slot, float *toward);
 const char *knockJoke(int k);
 void parlorTick(Game *g);
 const char *parlorVisit(Game *g, int site);
+bool validTogether(const Save *p); // Walks, tricks and a circus. See together.h
+bool knowsTrick(const Save *p, int k);
+int tricksKnown(const Save *p);
+bool satAt(const Save *p, int k);
+int placesSat(const Save *p);
+bool outWalking(const Save *p); // They've got their hat on, wherever they are
+bool goodForTwo(int area);
+bool walkingWithYou(const Save *p); // And they're right here
+int nextTwo(const Save *p); // -1 when you've sat in all of them
+int nextTrick(const Save *p); // -1 when there's nobody ready to learn one
+int trickPet(const Game *g);
+void tricksInput(Game *g, unsigned h);
+bool circusOn(const Game *g);
+bool circusNext(Game *g);
+const char *togetherVisit(Game *g, int site);
+void togetherTick(Game *g);
 int toastStage(int clock);
 Point bubbleAt(int k, int clock, float *high);
 int mossWatch(const Call *c);

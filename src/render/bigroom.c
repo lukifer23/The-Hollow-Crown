@@ -321,13 +321,26 @@ void bigRoomScene(const Game *g) {
     }
     macaw(&(Sitter){.at = at, .turn = face, .t = t, .size = 1.35f, .mood = n->bird.mood, .look = towards(g, at.x, at.z, face, 6), .flying = flying});
 }
+static void board(float x, float z, bool along, float half, float h, Color c) { // Nobody sees the back of the fence, or the bottom
+    float ux = along ? half : 0, uz = along ? 0 : x > 0 ? -half : half; // Along it, and then out of the yard
+    float ox = along ? 0 : x > 0 ? .035f : -.035f, oz = along ? .035f : 0;
+    V low[4] = {{x - ux - ox, 0, z - uz - oz}, {x + ux - ox, 0, z + uz - oz}, {x + ux + ox, 0, z + uz + oz}, {x - ux + ox, 0, z - uz + oz}}, top[4];
+    for (int i = 0; i < 4; i++)
+        top[i] = low[i], top[i].y = h;
+    const float *lit = (const float[3][3]){{1, 1.15f, .68f}, {.68f, 1, .84f}, {1.15f, .84f, 1}}[along ? 0 : x > 0 ? 1 : 2]; // As box3 has it
+    quad(low[0], low[1], top[1], top[0], shade(c, lit[0]));
+    quad(low[1], low[2], top[2], top[1], shade(c, lit[1]));
+    quad(low[3], low[0], top[0], top[3], shade(c, lit[2]));
+    quad(top[0], top[1], top[2], top[3], shade(c, 1.25f));
+    float u = .11f / half;
+    tri((V){x - ux * u, h, z - uz * u}, (V){x + ux * u, h, z + uz * u}, (V){x, h + .13f, z}, shade(c, lit[0]));
+}
 static void panel(float x, float z, bool along, float half, int seed) { // One length of fence
     for (int i = 0; i < 6; i++) {
         float u = -half + (2 * i + 1) * half / 6, h = 1.72f + .05f * ((i * 3 + seed) % 3);
         Color c = shade(0xc99a66, .86f + .05f * ((i * 5 + seed) % 5));
         float px = along ? x + u : x, pz = along ? z : z + u;
-        box3(px, 0, pz, along ? half / 6 - .014f : .035f, h, along ? .035f : half / 6 - .014f, c);
-        taper(px, h, pz, .11f, .01f, .13f, 4, c);
+        board(px, pz, along, half / 6 - .014f, h, c);
     }
     for (int k = 0; k < 2; k++)
         box3(x, .42f + .85f * k, z, along ? half : .075f, .1f, along ? .075f : half, 0x9a6c44);

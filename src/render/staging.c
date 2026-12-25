@@ -191,6 +191,8 @@ bool portraitCamera(const Game *g) {
     }
     if (callOf(g->p.area) >= FIRST_PARLOR && parlorCamera(g))
         return true;
+    if (togetherCamera(g))
+        return true;
     if (g->page == TALK && (g->dialog == QUAVER || g->dialog == BANDSTAND)) { // With all those chairs behind
         const Site *s = sites + QUAVER;
         float y = surface(FIELD, s->x, s->z);
@@ -282,7 +284,7 @@ bool portraitCamera(const Game *g) {
         pitch = .04f;
         return true;
     }
-    if (g->page == TALK && ((g->dialog >= JUNIPER && g->dialog <= PERRIN) || g->dialog == BURDOCK || g->dialog == PIN_GOOSE || g->dialog == GARDEN_MATE || g->dialog == INDOOR_MATE || g->dialog == HETTIE || g->dialog == BRAM || g->dialog == FIG || g->dialog == ONDRA || g->dialog == SHALE || g->dialog == NUB || g->dialog == NOD || g->dialog == TUCK || g->dialog == EIDER || g->dialog == MARRAM || (g->dialog >= SQUARE_GUEST && g->dialog < SQUARE_GUEST + FIRES) || g->dialog == BOOM || g->dialog == POSY || g->dialog == BETTANY || g->dialog == DILLY || g->dialog == TOR_SITE || g->dialog == TIBB || g->dialog == MABEL || g->dialog == COBB ||
+    if (g->page == TALK && ((g->dialog >= JUNIPER && g->dialog <= PERRIN) || g->dialog == BURDOCK || g->dialog == PIN_GOOSE || g->dialog == GARDEN_MATE || g->dialog == WALK_MATE || g->dialog == INDOOR_MATE || g->dialog == HETTIE || g->dialog == BRAM || g->dialog == FIG || g->dialog == ONDRA || g->dialog == SHALE || g->dialog == NUB || g->dialog == NOD || g->dialog == TUCK || g->dialog == EIDER || g->dialog == MARRAM || (g->dialog >= SQUARE_GUEST && g->dialog < SQUARE_GUEST + FIRES) || g->dialog == BOOM || g->dialog == POSY || g->dialog == BETTANY || g->dialog == DILLY || g->dialog == TOR_SITE || g->dialog == TIBB || g->dialog == MABEL || g->dialog == COBB ||
                             (g->dialog >= FIRST_GUEST && g->dialog < FIRST_GUEST + INN_GUESTS))) {
         const Site live = liveSite(g, g->dialog), *s = &live;
         V at = {s->x, surface(s->area, s->x, s->z), behindCounter(g->dialog, s->z)};

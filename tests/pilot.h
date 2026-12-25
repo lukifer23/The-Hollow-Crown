@@ -121,6 +121,8 @@ void bandChecks(void);
 void bandWalk(void);
 void parlorChecks(void);
 void parlorWalk(void);
+void togetherChecks(void);
+void smallCircusWalk(void);
 int primedPipe(int side);
 void sayHelloWalk(void);
 void whatNextChecks(void);

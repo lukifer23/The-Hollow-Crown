@@ -47,7 +47,7 @@ float dogPhase(float pace, float moved); // How much of a step that is, so that 
 // What they're up to at the moment. None of it is saved.
 enum { LEAP_TICKS = 26, FLIGHT_TICKS = 66 };
 enum { SIT, TALKING, PREEN, DANCE, STRETCH, NIBBLING, UPSIDE_DOWN, BIRD_NAP, RUFFLE, BLUSHING, BOWING, BIRD_MOODS };
-enum { LOAF, KNEAD, FLOP, WALKING_CAT, WASH, SIT_CAT, NAP, LONG_STRETCH, SNEEZE, SLOW_BLINK, CAT_MOODS };
+enum { LOAF, KNEAD, FLOP, WALKING_CAT, WASH, SIT_CAT, NAP, LONG_STRETCH, SNEEZE, SLOW_BLINK, HIGH_PAW, CAT_MOODS };
 enum { LIE, STROLL, FETCHING, BRINGING, EATING_DOG, TUMMY, AT_HEEL, SIT_DOG, DOG_NAP, PLAY_BOW, SHAKE_DOG, GIVE_PAW, THUMP, GREETING, DOG_MOODS };
 typedef struct {
     int area;      // Where all this was set up

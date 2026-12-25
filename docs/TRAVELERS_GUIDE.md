@@ -2479,6 +2479,32 @@ Saltwake is a walk south from Brindlewick on the salt road, and it's open from y
 
 </details>
 
+## Better Together
+
+### Room for two
+
+**Whoever shares your cottage will come out with you.** There are two hats on a peg by the front door. Press **A** there and you set off, and press it again when you'd like to stop. They walk a little way behind you, wait outside when you go indoors, and have something to say if you stop and ask.
+
+![Two people sitting side by side, looking at a windmill, at the sea, at a village in the snow and at a water wheel](shots/together/places.jpg)
+
+There are **six good places for two**: by the river at Brindlewick, up at Windmere, across from the falls at Bellwater, in the dark at Blackroot, by the sea at Saltwake, and in the snow on the White Spine. Sit down together at each. You'll bring something home every time, and it goes on the chime with six hooks on the porch. The notice board and the map know where the next one is.
+
+If you live on your own, all six are still very good places to sit.
+
+### Nine tricks and a very small circus
+
+**Stellum, Claude and Sasha each have a trick tin.** Once you're best friends, open the tin and pick a trick with **L1** and **R1**. The arrows at the top of the screen are the hand signs, so press them in order. Nobody gets it right the first time. Do it again.
+
+![Stellum hanging upside down, Claude giving a high paw, Sasha giving her paw, and Sasha jumping through a gold striped hoop](shots/together/circus.jpg)
+
+| Who | Tricks |
+|---|---|
+| Stellum | Take a bow, Upside down, The wiggle |
+| Claude | Be a loaf, Slow blink, High paw |
+| Sasha | Give a paw, Roll over, Speak |
+
+When they know all nine, go to the big hoop in the back yard. You can put the circus on again as often as you like.
+
 ## More Open Doors
 
 **Eight more places to go in, and nothing in them is dangerous.** Look for "The door was open" on the notice board, or knock at any of these. If a door had something to say before, it still says it first. Press **A** again to go in.

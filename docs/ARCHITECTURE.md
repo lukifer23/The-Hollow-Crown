@@ -1201,3 +1201,11 @@ Print plates sat in a sheet of six by five. Since 0.79 it is eight by four, 1,34
 [parlor.c](../src/game/parlor.c) holds areas 92 to 99 and [render/parlor.c](../src/render/parlor.c) draws them. They're calls 16 to 23, in the same row as the sixteen in `callers.c` and `visits.c`, so going in, coming out, the marks on the map and the way home are all shared. `callArea` turns a call into an area and `callOf` turns it back. Don't add to `NET_LOFT` by hand: the rooms aren't all next to each other any more.
 
 Most of these doors existed already and said something. `g->knocked` remembers that you've heard it, so the second press goes in. What a room is up to lives in `g->call` and is forgotten when you leave. Only what you've finished is saved, in `p->parlors`, with your book in five bits at the top.
+
+## Walking with somebody
+
+[together.c](../src/game/together.c) has the walks, the tricks and the circus, and [render/together.c](../src/render/together.c) draws them. Whoever's with you is `WALK_MATE`, a site that moves: `liveSite` puts it wherever `g->together` says they are, and `nearest` only picks it when you're facing them and there's nothing else to press.
+
+They follow the footprints you leave, so they never have to find a way round anything. If you stop, they stop, even if you turn round. If you're suddenly somewhere else, so are they. `goodForTwo` says which places they'll come to: anywhere outdoors that isn't in the sky. Riding hides them, and they're there when you get down.
+
+A trick is three presses in `petTricks`, with the line for nearly and the line for done. What's saved is in `p->together`: out walking, six places, nine tricks and the circus.
