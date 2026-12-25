@@ -669,3 +669,14 @@ Chapter 50, 1.23.
 * **Mrs. Overhead** is "she", **Upsy** is "they" and **Uncle Loft** is "he". **The Chandelier** and the candlewicks are "it". There's a Tumble already, who washes socks at Bellwater, and they aren't the same person.
 * **The Chandelier isn't wicked.** It's been to nine hundred dances and nobody's ever asked it. A fight or a waltz, it cheers up, and nobody says one way was better.
 * **One star is still hiding** after this. It's the one nobody remembers.
+
+## On the Tip of My Tongue
+
+Chapter 51, 1.24.
+
+* **Um is what it's called.** Nought painted the arrow, and can't remember what it said. Nobody ever finds out if it used to be called something else.
+* **Everybody forgot it, and it went gray.** Nobody says why. It wasn't anybody's fault, and nobody on Um is cross.
+* **Whatsername, Doohickey and Mr. So-and-So** had their own names right the whole time. Whatsername is "she", Doohickey is "they" and Mr. So-and-So is "he".
+* **Number nine went first.** All the others followed it. It thought it was winning. It isn't sad about it, and nobody makes it be.
+* **Flops** is a toy rabbit, and "it". Somebody sewed its name on in very small stitches. Who that was stays unsaid. The Dust Bunny isn't wicked. It's only been at the back for a long time. A fight or its name read out, it's the same rabbit, and nobody says one way was better.
+* **That's all nine stars.** What they do next is chapter 52.

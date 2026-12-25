@@ -3191,6 +3191,47 @@ def the_chandelier(n, key):
     return finish(p, "step")
 
 
+@artist("LEAF_FLUFF")
+def a_bit_of_fluff(n, key):
+    p = setting(n, "grass")
+    for k in range(18):
+        a = k * 2 * pi / 18
+        x, y = 132 + 50 * cos(a), 146 + 44 * sin(a)
+        trace("#857d92", 5, f"{x:.0f} {y:.0f} Q {132+70*cos(a+.1):.0f} {146+62*sin(a+.1):.0f} {132+68*cos(a+.34):.0f} {146+60*sin(a+.34):.0f}")
+    for s in (-1, 1):
+        coat("#a59db0", f"{132+s*14} 104 Q {132+s*20} 70 {132+s*36} 62 Q {132+s*42} 84 {132+s*32} 112 Z")
+    coat("#a59db0", "132 96 Q 186 96 188 146 Q 188 194 132 194 Q 76 194 76 146 Q 78 96 132 96 Z")
+    coat("#bdb6c6", "132 104 Q 170 104 174 132 Q 132 120 90 132 Q 94 104 132 104 Z")
+    for x in (112, 152):
+        dot(x, 140, 12, WHITE, INK, 2); dot(x + 1, 142, 5.5, DARK); dot(x - 1, 140, 1.8, WHITE)
+    line(INK, 3.6, (96, 120), (120, 128)); line(INK, 3.6, (168, 120), (144, 128)); trace(INK, 3, "122 166 Q 132 160 142 166")
+    for x in (108, 156):
+        coat("#857d92", f"{x-14} 192 Q {x} 182 {x+14} 192 Q {x} 206 {x-14} 192 Z")
+    return finish(p, "step")
+
+
+@artist("LEAF_BUNNY")
+def the_dust_bunny(n, key):
+    p = setting(n, "grass")
+    coat("#a84a5a", "22 194 Q 126 170 232 194 Q 126 222 22 194 Z"); trace("#fbf3e2", 3, "44 196 Q 126 180 210 196")
+    coat("#a59db0", "104 84 Q 84 38 98 12 Q 118 26 122 78 Z"); coat("#d8a6b0", "106 74 Q 94 42 101 26 Q 112 40 115 72 Z")
+    coat("#a59db0", "142 80 Q 152 44 178 42 Q 206 54 204 84 Q 190 82 180 68 Q 164 72 158 86 Z"); coat("#d8a6b0", "160 64 Q 172 52 184 56 Q 196 64 196 74 Q 184 66 176 62 Z")
+    coat("#a59db0", "130 118 Q 188 122 188 170 Q 180 202 130 202 Q 78 202 72 170 Q 74 122 130 118 Z")
+    coat("#bdb6c6", "130 72 Q 178 72 180 108 Q 176 138 130 140 Q 84 138 80 108 Q 82 72 130 72 Z")
+    for k, (x, y) in enumerate(((78, 140), (184, 146), (92, 178), (170, 184), (112, 128), (152, 126))):
+        dot(x, y, 9 - k % 3, "#857d92", INK, 1.2)
+    for x in (111, 149):
+        dot(x, 102, 11, WHITE, INK, 2); dot(x, 104, 5, DARK); dot(x - 2, 102, 1.8, WHITE)
+    line(INK, 4, (94, 84), (119, 91)); line(INK, 4, (166, 84), (141, 91))
+    coat("#8a5a68", "124 114 L 136 114 L 130 121 Z"); trace(INK, 2.8, "118 131 Q 130 124 142 131")
+    for s in (-1, 1):
+        for d in (0, 7):
+            line(INK, 1.4, (130 + s * 16, 118 + d), (130 + s * 54, 114 + 2 * d))
+    coat("#a59db0", "84 194 Q 100 178 118 196 Q 102 212 84 194 Z"); coat("#a59db0", "142 196 Q 160 178 178 194 Q 160 212 142 196 Z")
+    coat(WHITE, "182 188 L 206 182 L 210 196 L 186 202 Z"); line("#c8375a", 2.2, (189, 194), (203, 190))
+    return finish(p, "step")
+
+
 def main():
     book = load()
     if {p["key"] for p in book} != subjects.keys():

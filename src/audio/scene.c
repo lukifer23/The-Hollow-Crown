@@ -224,6 +224,12 @@ Soundscape listenTo(const Game *g) {
         s.theme = M_HALFWAY;
         s.wind = .16f;
         s.water = .2f * nearSound(p, 8.8f, 7.4f, 6);
+    } else if (a == UM) { // One line of it, till the rest comes back
+        s.theme = umBack(p) ? M_REMEMBERED : M_FORGOTTEN;
+        s.birds = umBack(p);
+    } else if (a == BACK_CUPBOARD) {
+        s.theme = p->z > DUST_LINE && !bunnySettled(p) ? M_BUNNYHOP : M_FORGOTTEN;
+        s.birds = 0;
     } else if (a == TOPSY) {
         s.theme = M_BACKWARD;
         s.birds = 0;

@@ -180,6 +180,15 @@ void drawHat(const Joint *neck, int id, int style, float t) {
         for (int i = 0; i < 6; i++)
             rod(j, around(i * 1.05f, .05f, 2.32f, back), around(i * 1.05f, .1f, 2.42f, back), .06f, .05f, 5, i % 2 ? 0x6fa9d8 : 0x4f8fc4);
     }
+    if (id == PROPELLER_CAP) { // Four slices, and a propeller
+        for (int i = 0; i < 4; i++)
+            ring(j, 1.8f + .1f * i, back, .36f - .03f * i - .02f * i * i, .33f - .045f * i - .02f * i * i, .105f, 14, (Color[]){0xd9483f, 0xffc53d, 0x3f78c8, 0x4f9f62}[i]);
+        rod(j, (V){0, 1.82f, back + .26f}, (V){0, 1.8f, back + .56f}, .2f, .14f, 9, 0xffc53d);
+        rod(j, (V){0, 2.18f, back}, (V){0, 2.4f, back}, .025f, .02f, 5, 0x8c95a8);
+        for (int s = -1; s <= 1; s += 2)
+            rod(j, (V){0, 2.38f, back}, (V){.42f * s * cosf(t * 5), 2.4f, back + .42f * s * sinf(t * 5)}, .03f, .075f, 5, s > 0 ? 0xd9483f : 0x3f78c8);
+        rod(j, (V){0, 2.36f, back}, (V){0, 2.45f, back}, .06f, .03f, 6, 0xffcf5a);
+    }
     if (id == HEAD_BOOT) { // A left one. For the left side
         ring(j, 1.86f, back, .33f, .32f, .16f, 14, 0x9a4a3a);
         ring(j, 1.86f, back, .345f, .345f, .05f, 14, 0x5c3528);
@@ -381,7 +390,7 @@ void fineryPanel(const Game *g) {
         } else if (own)
             label(541, y + 5, 0, CREAM, "Yours");
         else if (!finery[i].price)
-            label(526, y + 5, 0, MUTED, i == HEAD_BOOT ? "Supper" : i == PAPER_CROWN ? "Folding" : i == BROLLY_HAT ? "Mending" : i == COZY_HAT ? "Knitting" : "By hand");
+            label(526, y + 5, 0, MUTED, i == PROPELLER_CAP ? "Cards" : i == HEAD_BOOT ? "Supper" : i == PAPER_CROWN ? "Folding" : i == BROLLY_HAT ? "Mending" : i == COZY_HAT ? "Knitting" : "By hand");
         else {
             icon(531, y + 5, 20, I_COIN, GOLD);
             label(557, y + 5, 0, g->p.gold >= finery[i].price ? CREAM : MUTED, "%d", finery[i].price);

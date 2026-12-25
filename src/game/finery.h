@@ -28,6 +28,7 @@ enum {
     BROLLY_HAT, // From Dabble. See sea.h
     PAPER_CROWN, // From six small clouds. See dawdle.h
     HEAD_BOOT, // From Upsy. See topsy.h
+    PROPELLER_CAP, // From Whatsername. See um.h
     FINERY_COUNT
 };
 #define FINERY_BITS ((1u << HOLLY_CROWN) - 1) // Whatever's been bought

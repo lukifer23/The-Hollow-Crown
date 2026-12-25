@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.24 · On the Tip of My Tongue** | There's an island that everybody forgot, and it's gone gray. Turn over eight big cards. Two the same, and a quarter of the island comes back: kites, boats, trains, and a great deal of cake. Then there's a cupboard that's much bigger inside, and somebody's giggling in it. |
 | **1.23 · The Other Way Up** | A town that hangs from the bottom of a rock, and so does everybody in it. They say goodbye when you get there. Have supper backward, hold on to a rope, and turn over. There are seven lanterns up there, and somebody only hung six. There's a ballroom too, and a Chandelier nobody's ever asked to dance. |
 | **1.22 · The Longest Playtime** | A school for small clouds, where playtime started three hundred years ago and hasn't stopped. Get six of them into one line, go up in the air on a seesaw, and find out why the bell won't ring. There's a very loud wind in the hallway. It would only like everybody to come in. |
 | **1.21 · The Sea That Fell Up** | An island where the sea has fallen up and stayed there, like a ceiling. It drips. Borrow an umbrella, play a tune on three gutters, go up the waterspout and bounce on some jellyfish. There's a very big fish with hiccups, and there's soup for that. |

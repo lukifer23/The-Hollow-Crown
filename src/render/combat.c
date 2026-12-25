@@ -549,6 +549,8 @@ void danger(const Game *g) {
                           : def->kind == SPOUT && !e->wind                 ? e->chill ? "Frozen!   Now!" : "Lead it over a drain!"
                           : def->kind == DRAUGHT && !e->wind && !e->drive  ? "Shut a door by it!"
                           : def->kind == HARP && !e->wind                  ? "Turn the bright peg!"
+                          : def->kind == DUST_BUNNY && g->um.under         ? "Under a rug.   Look for the ears"
+                          : def->kind == DUST_BUNNY && g->um.dizzy         ? "It's dizzy!   Now!"
                           : def->kind == CHANDELIER && g->topsy.dark       ? "It's gone dark!   Now!"
                           : def->kind == CHANDELIER && !e->wind && !e->drive ? "Put the candles out"
                           : def->kind == HEADWIND && g->play.blowing ? "Get behind a desk!"

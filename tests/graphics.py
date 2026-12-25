@@ -680,7 +680,7 @@ case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGol
 # or a black texture on the GLES2 path at reduced world resolution.
 printed = Path("build/chapters.bin").read_bytes()
 rows = len(printed)//(1344*192*3)
-assert len(printed)==1344*192*rows*3 and 6<=rows<=8 # witnessed() has 64 bits
+assert len(printed)==1344*192*rows*3 and 6<=rows<=9 # witnessed() has 64 bits, and there are three more after those
 sheet = Image.frombytes("RGB",(1344,192*rows),printed)
 story_prints = int(re.search(r'STORY_PRINTS = (\d+)', Path('src/game/game.h').read_text())[1])
 def print_at(i):
@@ -2152,3 +2152,14 @@ least(over,"numberEightWinks",(200,60,440,290),lambda r,g,b:r>225 and g>200 and 
 least(over,"grandBallroom",(0,220,640,420),lambda r,g,b:r>215 and g>195 and 180<b<235,9000) # Somebody's polished it
 least(over,"mayIHaveThisOne",(100,0,560,290),lambda r,g,b:150<r<235 and 105<g<180 and b<90,9000) # Brass
 print("PASS supper backward, a town on the ceiling, and a Chandelier that can count to three")
+def colorful(picture, box): # How much of it isn't gray
+    pixels = list(picture.crop(box).getdata())
+    return sum(max(p) - min(p) > 40 for p in pixels) / len(pixels)
+tongue = capture(("justSayUm","um","whatsername","notTheSame","twoTheSame","aQuarterOfIt","allOfIt","biggerInside","youreHot","youCameForMe","underTheRug","flops","numberNine"), width=640, route="build/um.txt", index="build/um-points.txt", verify=True)
+gray, some, all_of_it = (colorful(tongue[n], (0, 130, 640, 290)) for n in ("whatsername", "twoTheSame", "allOfIt"))
+assert gray < .12 < .2 < some < .6 < all_of_it, (gray, some, all_of_it) # It comes back a bit at a time
+least(tongue,"um",(0,150,640,420),lambda r,g,b:55<r<110 and 70<g<125 and 130<b<200,5000) # They're all face down, whichever side you're on
+least(tongue,"twoTheSame",(0,60,640,290),lambda r,g,b:90<r<170 and 170<g<225 and 80<b<160,9000) # KITES!
+least(tongue,"youCameForMe",(180,60,460,290),lambda r,g,b:r>220 and g>205 and 140<b<215,6000) # The one who went first
+least(tongue,"flops",(180,0,560,290),lambda r,g,b:r>195 and 180<g and 150<b<225,6000) # Somebody's favorite
+print("PASS eight cards that keep a secret, an island that comes back a quarter at a time, and a rabbit")

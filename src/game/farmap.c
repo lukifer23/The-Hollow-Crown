@@ -69,7 +69,9 @@ const FarStop farStops[FAR_STOPS] = {
     [MAP_DAWDLE] = {DAWDLE, 84, 178, MAP_ISLES, false, "There's a school here for small clouds. It's playtime. It's usually playtime.",
                     "Ask Nought about the arrow with a bell on it, and take the big spoon."},
     [MAP_TOPSY] = {TOPSY, 34, 236, MAP_ISLES, false, "A town that hangs from the bottom of a rock. They say goodbye when you get here.",
-                   "Ask Nought about the arrow that's upside down, and take the big spoon."}};
+                   "Ask Nought about the arrow that's upside down, and take the big spoon."},
+    [MAP_UM] = {UM, 44, 280, MAP_ISLES, false, "An island everybody forgot. It's a bit brighter every time you look.",
+                "Ask Nought about the arrow with nothing on it, and take the big spoon."}};
 
 static int landmarksSeen(const Save *p, int area) {
 #define SEEN(place, image, size, flags)                                                            \
@@ -150,6 +152,8 @@ static bool steppedIn(const Save *p, int i) {
         return p->playtime & SAW_DAWDLE;
     case MAP_TOPSY:
         return p->topsy & SAW_TOPSY;
+    case MAP_UM:
+        return p->um & SAW_UM;
     default:
         return false;
     }
@@ -232,6 +236,8 @@ static bool wayOpen(const Save *p, int i) {
         return p->playtime & ASKED_BELL;
     case MAP_TOPSY:
         return p->topsy & ASKED_TOPSY;
+    case MAP_UM:
+        return p->um & ASKED_UM;
     default:
         return false;
     }
@@ -263,6 +269,8 @@ int farStopOf(int area) {
         return MAP_DAWDLE;
     if (area == TOPSIDE)
         return MAP_TOPSY;
+    if (area == BACK_CUPBOARD)
+        return MAP_UM;
     return area == TIDE_CAVES || area == OBSERVATORY                          ? MAP_COAST
            : area == SUN_LOFT || area == ROUND_ROOM || area == SUN_STORE      ? MAP_PALACE
                                                                               : MAP_VALE;

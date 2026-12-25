@@ -134,6 +134,8 @@ void playChecks(void); // See dawdle.c
 void playWalk(void);
 void topsyChecks(void); // See topsy.c
 void topsyWalk(void);
+void umChecks(void); // See um.c
+void umWalk(void);
 bool liveOne(int site);
 void togetherChecks(void);
 void smallCircusWalk(void);

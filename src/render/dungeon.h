@@ -105,6 +105,10 @@ void topsyGround(void); // See topsy.c
 void topsyScene(const Game *g);
 void topsideGround(void);
 void topsideScene(const Game *g);
+void umGround(void); // See um.c
+void umScene(const Game *g);
+void cupboardRoom(void);
+void cupboardScene(const Game *g);
 void longHallScene(const Game *g);
 void dripScene(const Game *g);
 void reefGround(void);

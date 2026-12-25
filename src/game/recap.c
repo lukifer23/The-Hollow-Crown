@@ -48,7 +48,7 @@ enum Plate {
     WINDOW_PLATE,
     VOICE_PLATE,
     COAT_PLATE,
-    PLATES = LANTERN_PLATE + 1
+    PLATES = FIRST_PLATE + 1
 };
 _Static_assert(COAT_PLATE + 1 == TABLE_PLATE, "The last five follow on");
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
@@ -173,6 +173,10 @@ static unsigned long long witnessed(const Save *p) {
         pages |= 1ull << HELLO_PLATE;
     if (p->topsy & FOUND_EIGHTH)
         pages |= 1ull << LANTERN_PLATE;
+    if (umBack(p))
+        pages |= 1ull << UM_PLATE;
+    if (p->um & FOUND_NINTH)
+        pages |= 1ull << FIRST_PLATE;
     return pages;
 }
 
@@ -1138,13 +1142,29 @@ static StoryCard veryGoodLantern(const Save *p) {
         card.question = "Eight stars are up. One's still out there, and nobody remembers it. How do you look for that?";
     return card;
 }
+static StoryCard kitesBoatsTrainsAndCake(const Save *p) {
+    StoryCard card = {UM_PLATE, Q_UM, "Kites, boats, trains, cake",
+                      "There was an island that everybody had forgotten, and it had gone gray. I turned over cards till it remembered. It came back a quarter at a time.",
+                      "How do you forget a whole cake?"};
+    if (p->um & NAMED_BUNNY)
+        card.question = "I read out a label, and a rabbit remembered who it was. Who sewed it on?";
+    return card;
+}
+static StoryCard theOneWhoWentFirst(const Save *p) {
+    StoryCard card = {FIRST_PLATE, Q_UM, "The one who went first",
+                      "Number nine went first, and all the others followed it. Then nobody looked to see who was in front. It had been in a box ever since, giggling.",
+                      "What do you say to somebody everybody forgot?"};
+    if (p->um & NINTH_UP)
+        card.question = "Nine stars. That's everybody. It's gone very quiet up there. What are they waiting for?";
+    return card;
+}
 StoryCard storyCard(const Save *p, int row) {
     static StoryCard (*const compose[])(const Save *) = {
         sunrise, chimes,      towpath, millRecord, pupils,     band,       flight,    doors,
         post,    meal,        letter,  coast,      shellHouse, shepherd,   lastWatch, almanac,
         cradle,  heronMemory, sixFeet, whiteStag,  nurserySky, secondKnock,
         nightRoad, bellInWater, nobodyTrod, riverKeeper, deepSleeper, holdStill, crossHedges, oneWord, bootsOnTheStep, bigCopper,
-        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope, sameRoad, gapInTheStars, readyOrNot, notAHouse, fiveLegs, middleHighLow, inCaseSomebodyCame, whoStandsBehindWhom, tryingNotToLaugh, startingWithTheWashingUp, veryGoodLantern};
+        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope, sameRoad, gapInTheStars, readyOrNot, notAHouse, fiveLegs, middleHighLow, inCaseSomebodyCame, whoStandsBehindWhom, tryingNotToLaugh, startingWithTheWashingUp, veryGoodLantern, kitesBoatsTrainsAndCake, theOneWhoWentFirst};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
     unsigned long long pages = witnessed(p);
     if (p->again && row) { // Second in the book, so the last page is still the latest news

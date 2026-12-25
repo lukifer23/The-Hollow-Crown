@@ -1269,3 +1269,15 @@ The sheep aren't saved, only whether they're in. `sheepAim` tells a sheep which 
 **The candles come back.** `candlelight` lights them again when the dark runs out. Putting one out is worth something once a visit.
 
 `p->topsy` has twelve steps.
+
+## Taking the color out
+
+[umplan.c](../src/game/umplan.c) has both places, what's solid in them and what's on each card. [um.c](../src/game/um.c) has the chapter, the cards, the boxes and the Dust Bunny, and [render/um.c](../src/render/um.c) draws all of it.
+
+**Um is built in color, and then washed.** `wash` turns whatever's just been drawn into pencil. Each quarter is drawn once and kept in graphics memory, gray or colored. For a second and a half after you find a pair, `ripple` draws it again every frame, with the color spreading out from the middle. Faces are printed separately, so they're washed separately.
+
+**The needle remembers cards you've seen, and only those.** `nextCard` sends you to a match if you've already looked at it, and to a new card if you haven't. From any two cards, following it finds all four pairs in 13 more or fewer.
+
+**Under the rug.** `underTheRug` moves the Dust Bunny from rug to rug. The other two lumps are only drawn.
+
+`p->um` has fifteen steps.

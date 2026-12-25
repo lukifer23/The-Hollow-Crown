@@ -583,6 +583,7 @@ static void hazeOver(GLuint id, float r, float g, float b, float solid) {
     hazed = (Color)(clamp(r, 0, 1) * 255) << 16 | (Color)(clamp(g, 0, 1) * 255) << 8 | (Color)(clamp(b, 0, 1) * 255);
     Uniform4f(GetUniformLocation(id, "fog"), r, g, b, 1.f / (.75f * solid));
 }
+static float remembered; // How much of Um has got its color back, this frame
 void cameraUniforms(GLuint id, int a) {
     UseProgram(id);
 
@@ -685,6 +686,15 @@ void cameraUniforms(GLuint id, int a) {
     }
     if (a == DAWDLE) {
         hazeOver(id, .8f, .87f, .95f, 88);
+        return;
+    }
+    if (a == UM) {
+        const float c = remembered;
+        hazeOver(id, .86f - .1f * c, .86f - .02f * c, .87f + .07f * c, 64);
+        return;
+    }
+    if (a == BACK_CUPBOARD) {
+        hazeOver(id, .16f, .11f, .13f, 54);
         return;
     }
     if (a == TOPSY || a == TOPSIDE) {
@@ -857,11 +867,12 @@ void cameraUniforms(GLuint id, int a) {
 }
 // Four of them, close together, where there didn't use to be any. And then the one that was a sheep.
 static void fourStars(const Game *g, float u, float v, float scale) {
-    static const signed char at[8][2] = {{0, 0}, {-34, 15}, {29, 22}, {5, -27}, {-26, -38}, {36, -31}, {-4, 43}, {-47, -8}};
+    static const signed char at[9][2] = {{0, 0}, {-34, 15}, {29, 22}, {5, -27}, {-26, -38}, {36, -31}, {-4, 43}, {-47, -8}, {0, 58}};
     int up = g->p.teapot & FIFTH_UP && !g->teapot.rising ? 5 : 4;
     up += g->p.wave & SIXTH_UP && !g->sea.rising;
     up += g->p.playtime & SEVENTH_UP && !g->play.rising;
     up += g->p.topsy & EIGHTH_UP && !g->topsy.rising;
+    up += g->p.um & NINTH_UP && !g->um.rising;
     float t = g->poseTime * DT;
     for (int i = 0; i < up; i++) {
         int x = 320 + u + at[i][0] * scale, y = v + at[i][1] * scale;
@@ -914,6 +925,23 @@ static void playSky(void) {
     }
     flush(atlas, 1);
 }
+// A clean sheet of paper. The blue comes back with everything else
+static void umSky(float c) {
+    float level = 240 - 500 * lensScale * tanf(pitch);
+    for (int k = 0; k < 60; k++) {
+        float u = clamp((level + 50 - 8 * k) / 430, 0, 1), was = 224 - 26 * u;
+        int r = was + c * (252 - 124 * u - was), gr = was + c * (226 - 30 * u - was), b = was + 3 + c * (222 + 26 * u - was - 3);
+        rect(0, 8 * k, 640, 8, r << 16 | gr << 8 | b, 255);
+    }
+    flush(atlas, 1);
+}
+static void cupboardDark(void) {
+    for (int k = 0; k < 60; k++) {
+        float u = k / 59.f;
+        rect(0, 8 * k, 640, 8, (int)(26 + 22 * u) << 16 | (int)(18 + 15 * u) << 8 | (int)(24 + 14 * u), 255);
+    }
+    flush(atlas, 1);
+}
 // The end of the day. From Topsy's side the bright bit's at the top, and the stars are underneath.
 static void topsySky(bool over) {
     static const unsigned char tone[4][3] = {{255, 186, 122}, {226, 116, 122}, {110, 77, 128}, {44, 37, 82}};
@@ -950,6 +978,10 @@ static void backdrop(const Game *g, int a, bool fitting) {
         wetSky(a);
     } else if (a == DAWDLE && g->page != MOVES) {
         playSky();
+    } else if (a == UM && g->page != MOVES) {
+        umSky(remembered);
+    } else if (a == BACK_CUPBOARD && g->page != MOVES) {
+        cupboardDark();
     } else if ((a == TOPSY || a == TOPSIDE) && g->page != MOVES) {
         topsySky(a == TOPSIDE);
     } else if ((a == STARLESS || a == HALFWAY) && g->page != MOVES) {
@@ -1020,6 +1052,7 @@ bool frame(Game *g) {
     stats.horizonBytes = stats.ridgeCuts = stats.wallCuts = stats.middleCells = stats.closeTris = stats.horizonTris = stats.townTris = stats.movingTris = 0;
     bool fitting = fittingRoom(g) || g->page == PLAYBILL;
     lensShift = fitting ? -188.f / 320 : 0;
+    remembered = umColor(g);
     lensScale = g->opt.firstPerson && !g->cart.active && !g->line.active && g->page == PLAY &&
                         !g->wild.progress && g->p.area != KITE_SEA
                     ? .792f

@@ -10,7 +10,7 @@ int questIcon(int id) {
         I_SHIELD, I_BOOK,    I_BOW,  I_PEOPLE, I_LEAF, I_BLOOM, I_COMPASS, I_BOOK,  I_LAMP,
         I_SUN,    I_BLOOM,   I_PAW,  I_PEOPLE, I_LAMP, I_SPARK, I_TEA,     I_PAW,   I_CROWN,
         I_LAMP,   I_COMPASS, I_SUN,  I_SHIELD, I_LAMP, I_PAW,   I_LEAF,    I_SPARK, I_BELL,
-        I_LAMP,   I_BELL,    I_PAW,  I_TEA,    I_HAMMER, I_LAMP, I_COMPASS, I_CROWN, I_SUN, I_SPARK, I_TEA, I_BLOOM, I_BELL, I_FAR};
+        I_LAMP,   I_BELL,    I_PAW,  I_TEA,    I_HAMMER, I_LAMP, I_COMPASS, I_CROWN, I_SUN, I_SPARK, I_TEA, I_BLOOM, I_BELL, I_FAR, I_BOOK};
     _Static_assert(COUNT(symbols) == QUEST_COUNT, "One icon per quest");
     return symbols[id];
 }
@@ -25,7 +25,7 @@ const char *questRegion(int id) {
         "Laurel Stair", "Last Watch",      "Pear tree",      "Ox road",     "Sky vault",
         "Noon Cage",    "West Weighhouse", "South wagon",    "Blackroot",   "Sky vault",
         "Bellbough",    "Owlhold",
-        "Drowned March", "Lamp road", "Drowned choir", "Emberfall", "Hushwater", "Glass Coast", "King's Rest", "Everywhere", "Starless Isles", "Halfway Rock", "Drip End", "Dawdle", "Topsy"};
+        "Drowned March", "Lamp road", "Drowned choir", "Emberfall", "Hushwater", "Glass Coast", "King's Rest", "Everywhere", "Starless Isles", "Halfway Rock", "Drip End", "Dawdle", "Topsy", "Um"};
     _Static_assert(COUNT(names) == QUEST_COUNT, "One label per quest");
     return names[id];
 }
@@ -153,6 +153,18 @@ static void quests(Game *g) {
             label(55, 366, 0, TEAL, "Smith's apron   /   A stool from Ondra");
         else
             label(55, 366, 0, MUTED, "Nothing to fight    /    Y   Read a hint");
+    } else if (g->row == Q_UM) {
+        const int back = !!(p->um & KITES_BACK) + !!(p->um & BOATS_BACK) + !!(p->um & TRAINS_BACK) + !!(p->um & CAKES_BACK);
+        milestones((Entry[]){{"Um", p->um & MET_WHATSERNAME},
+                             {"Oh!", back == UM_KINDS},
+                             {"Giggle", p->um & FOUND_NINTH},
+                             {"Nine", p->um & NINTH_UP}});
+        if (done)
+            label(55, 366, 0, TEAL, bunnySettled(p) ? "Propeller cap   /   Somebody's favorite, found" : "Propeller cap   /   There's something at the back, too");
+        else if (back && back < UM_KINDS)
+            label(55, 366, 0, MUTED, "%d of 4 remembered    /    Y   Read a hint", back);
+        else
+            label(55, 366, 0, MUTED, "Nothing you have to fight    /    Y   Read a hint");
     } else if (g->row == Q_TOPSY) {
         milestones((Entry[]){{"Goodbye", p->topsy & MET_OVERHEAD},
                              {"Hello", p->topsy & SAID_HELLO},

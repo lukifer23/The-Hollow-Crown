@@ -508,7 +508,7 @@ void scene(Game *g) {
             continue;
         if (i >= NOUGHT && i <= RUNAWAY + 2) // They do their own glowing
             continue;
-        if ((i >= FOLD_SHEEP && i < FOLD_SHEEP + CLOUD_SHEEP) || (i >= TEA_BALL && i < TEA_BALL + TEA_BALLS) || (g->page == TALK && (a == HALFWAY || a == DRIP_END || a == HIGH_TIDE || a == DAWDLE || a == LONG_HALLWAY || a == TOPSY || a == TOPSIDE) && i == g->dialog) || (i >= SMALL_CLOUD && i < SMALL_CLOUD + SMALL_CLOUDS && cloudInLine(g, i - SMALL_CLOUD)))
+        if ((i >= FOLD_SHEEP && i < FOLD_SHEEP + CLOUD_SHEEP) || (i >= TEA_BALL && i < TEA_BALL + TEA_BALLS) || (g->page == TALK && (a == HALFWAY || a == DRIP_END || a == HIGH_TIDE || a == DAWDLE || a == LONG_HALLWAY || a == TOPSY || a == TOPSIDE || a == UM || a == BACK_CUPBOARD) && i == g->dialog) || (i >= SMALL_CLOUD && i < SMALL_CLOUD + SMALL_CLOUDS && cloudInLine(g, i - SMALL_CLOUD)))
             continue;
         if (g->page == TALK && g->dialog == SHOW_JUDGE && i >= SHOW_JUDGE && i <= SHOW_BENCH + 2)
             continue;
@@ -873,6 +873,10 @@ void scene(Game *g) {
         topsyScene(g);
     else if (a == TOPSIDE)
         topsideScene(g);
+    else if (a == UM)
+        umScene(g);
+    else if (a == BACK_CUPBOARD)
+        cupboardScene(g);
     else if (a == TEAPOT_ROOM)
         teapotScene(g);
     else if (a == STARLESS)

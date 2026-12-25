@@ -1042,7 +1042,7 @@ int main(void) {
             if (j < 20)
                 assert(nv > 90);
             if (j == STILL_TICKS - 1) // Dot's four don't go anywhere, and nor does the Plug or the Headwind. They never blink out on the way
-                assert((kind >= HARROW && kind <= HARP) || kind == PLUG || kind == HEADWIND || kind == CHANDELIER ? nv > 300 : nv == 0);
+                assert((kind >= HARROW && kind <= HARP) || kind == PLUG || kind == HEADWIND || kind == CHANDELIER || kind == DUST_BUNNY ? nv > 300 : nv == 0);
             for (int v = 0; v < nv; v++)
                 assert(isfinite(verts[v].y) && verts[v].y > -.16f && verts[v].y < 6.2f);
         }

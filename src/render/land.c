@@ -442,6 +442,10 @@ void room(int a) {
         topsyGround();
     else if (a == TOPSIDE)
         topsideGround();
+    else if (a == UM)
+        umGround();
+    else if (a == BACK_CUPBOARD)
+        cupboardRoom();
     else if (a == TEAPOT_ROOM)
         teapotRoom();
     else if (a == STARLESS)

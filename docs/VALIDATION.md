@@ -5253,3 +5253,63 @@ Times are in milliseconds.
 * **Installed on the original too,** without the journey, since it's the same hardware. It had gone from 1.11 to 1.22 earlier the same day. Its saves were copied off first both times, and were the same to the last byte after installing and starting. It started 1.23 in 3,387 ms, and keeps 1.11 and 1.22 at `.pre-122` and `.pre-123`.
 * **The third wasn't used.** It has 1.10, and gets the newest build when it's back.
 * **Still to do by hand:** whether being upside down is fun or just muddling, and whether backward supper is fair.
+
+## 1.24 · On the Tip of My Tongue
+
+The last of the four arrows. It's the one with nothing on it.
+
+![Um in four pictures: a gray island with big blue cards standing on it, a hill going green with three kites over it, the whole island in color, and the inside of an enormous cupboard with two ears sticking up from under a rug](shots/um/um.jpg)
+
+### What's new
+
+* **Chapter 51,** with the ninth star at the end of it. That's all of them.
+* **Two new places,** Um and the back of a cupboard, with a waybell called Er.
+* **The Dust Bunny,** and three bits of fluff. There's a way past without fighting.
+* **Three new people** in the Book of Everybody. Two pages in the fieldbook, two pictures in The Story So Far, three tunes and a propeller cap.
+
+A save has one new thing in it. Older saves open with one arrow still empty.
+
+### What the checks found before anybody else did
+
+* **You could go round the back of the cards and look.** Now they're the same on both sides until you turn them over.
+* **The color waited for people to stop talking.** Somebody shouted "KITES!" at a gray hill. Now it spreads while they're shouting, and you get a good view.
+* **The Dust Bunny gave up after one go,** and nobody had been bumped. It hides three times now.
+* **Um was drawn on top of somewhere else** on the big map.
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-124).
+
+* **Every route and check: 234 of 234,** and 234 of 234 with the memory and arithmetic checkers on.
+* **Pictures:** all five parts of the graphics checks, 123 different pictures among them, and all six parts of the visibility survey.
+* **Busy views:** all seven places are inside their limits, and no limit moved.
+* **Flashing:** nothing flashes, in 35,371 looks at every journey and 532 places.
+* **Filming and jumps:** 67 people, none of them moving badly, and nobody jumps. 9,540 poses for whoever you're up against.
+* **Packaged journeys:** 122 of 122 play from start to finish with their rewards checked.
+* **Rough handling:** 9,072 moments from 122 journeys. 213,167 spoiled saves and none of them opened. Of 226,800 forged ones, 194,972 were refused and 31,828 opened and played safely.
+* **122 children** pressing everything for ten minutes each: nobody found a crash, a trap or a broken save. These are pretend children, made by a program.
+* **Looking at everything within reach,** from every moment of every journey: 446,399 things from 9,072 moments, and none of them caused any trouble.
+* **Words:** 13,477 lines read, no slips.
+* **Old saves:** every layout since the first opens.
+* **ARMv7, under emulation:** all 234 routes and checks, the old saves and the sound.
+* **One part was run twice.** The storybook has more pictures in it now than that check had been told about. The check was put right, and then it passed.
+* **Found later, and still in this build:** the edge of the grass in Dawdle can flicker beside the waybell, from a few places near it. These journeys never looked from one of them, and a 1.25 journey did. The hatch on Grub's kitchen is squashed, too. Both are put right in 1.25.
+
+The package is 39.4 MB, SHA-256 `de148018050dc71cec550f644f138add26550b8f5131fc62b9abe64d6341cb0f`.
+
+### Physical 1.24
+
+One real Tekko, the second, plugged in, at 480 wide with sound on. This is the finished build, played from a folder of its own before it was installed. Nobody's own traveler was used.
+
+| | Per second | Median | 95th | 99th | Worst |
+|---|---|---|---|---|---|
+| [`um`, playing, on the second](../benchmarks/tekko/1.24-second-um-480.csv.gz) | 54.2 | 18.1 | 18.9 | 36.2 | 66.6 |
+
+Times are in milliseconds.
+
+* **Eight cards, one very big cupboard and a rabbit with its name back,** with the rewards still there after reloading.
+* **Saving and memory:** the slowest save took 56 ms. The most memory it used was 54,912 KB.
+* **Installed over 1.23,** with the saves the same to the last byte, and 1.23 kept beside it at `.pre-124`. It started in 3,387 ms.
+* **Installed on the original too,** without the journey, since it's the same hardware. Its saves were copied off first, and were the same to the last byte after installing and starting. It started in 3,349 ms, and keeps 1.23 at `.pre-124`.
+* **The third wasn't used.** It has 1.10, and gets the newest build when it's back.
+* **Still to do by hand:** whether the pairs are findable, and whether the gray island looks forgotten and not broken.

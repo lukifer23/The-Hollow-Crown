@@ -2479,6 +2479,39 @@ Saltwake is a walk south from Brindlewick on the salt road, and it's open from y
 
 </details>
 
+## On the Tip of My Tongue
+
+**The fifty-first chapter, and you don't have to fight anything.** Once the eighth star is up, go and see Nought. Then take the big spoon in the teapot, and choose **Um**.
+
+![Um in four pictures: a gray island with big blue cards standing on it, a hill going green with three kites over it, the whole island in color, and the inside of an enormous cupboard with two ears sticking up from under a rug](shots/um/um.jpg)
+
+1. **Talk to Whatsername.** She's just up the path. She's got a list, and she can't read it.
+2. **Turn over the cards.** There are eight, and they stand in a ring. Find two the same, and they stay up. If they're different they turn back, so try to remember where they were.
+3. **Watch.** Every pair brings back a quarter of the island. There are four, and you can find them in any order. You get a cap at the end, with a propeller on.
+4. **Open the cupboard,** at the north end. It's bigger inside.
+5. **Follow the giggling.** Look in the boxes. COLD is a long way off, WARMER is closer, and HOT is very close.
+
+![Four faces from Um: Whatsername with her list, Doohickey, Mr. So-and-So, and a toy rabbit called Flops](shots/um/people.jpg)
+
+### The Dust Bunny
+
+There's a gold line at the back of the cupboard, and something under a rug behind it. **You never have to go past the line,** and there's a sign to say so.
+
+* **If you'd rather not fight:** read the sign, then go out and ask Doohickey if anybody's lost a rabbit. Take what you're given back to the sign.
+* **If you would:** three rugs have lumps, and one of them has ears. Hit that one, and out it comes, all dizzy. That's when. It hides three times.
+* **Either way** nobody's hurt, and it gets its name back. The button tin's behind it.
+
+There's a new waybell on Um, called Er.
+
+<details>
+<summary>Stuck?</summary>
+
+* **You can't remember the cards:** follow the arrow. It remembers every card you've looked at, and it'll take you to the match.
+* **The cupboard won't open:** find all four pairs first.
+* **You left halfway:** the pairs you've found stay found.
+
+</details>
+
 ## The Other Way Up
 
 **The fiftieth chapter, and you don't have to fight anything.** Once the seventh star is up, go and see Nought. Then take the big spoon in the teapot, and choose **Topsy**.

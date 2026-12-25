@@ -785,6 +785,30 @@ int main(int argc, char **argv) {
                     scan(places[place].name, false, one ? 20 : 0);
                     places_++;
                 }
+            const unsigned recalled[] = {MET_WHATSERNAME * 2 - 1, (MET_WHATSERNAME * 2 - 1) | BOATS_BACK | CAKES_BACK, SAW_CUPBOARD * 2 - 1, (SAW_CUPBOARD * 2 - 1) | FOUND_NINTH | SAW_BUNNY | NAMED_BUNNY};
+            for (int place = UM; place <= BACK_CUPBOARD; place++) // Gray, half gray, and not gray at all
+                for (int k = place == UM ? 0 : 2; k < COUNT(recalled); k++) {
+                    country = place;
+                    wide = places[place].width + 3, deep = places[place].depth + 3;
+                    resume(&g, (Save){.hp = 100, .weapon = SWORD, .area = place, .x = 0, .z = -9.6f, .flags = ARMED | DEED, .snow = MET_YARA | WOKE_RIME, .isles = LOOKED_UP * 2 - 1, .teapot = FIFTH_UP * 2 - 1, .wave = (SAW_HIGH_TIDE * 2 - 1) | FOUND_SIXTH | SIXTH_UP, .playtime = (IN_LINE * 2 - 1) | FOUND_SEVENTH | SEVENTH_UP, .topsy = (SAW_TOPSIDE * 2 - 1) | FOUND_EIGHTH | EIGHTH_UP, .um = recalled[k]});
+                    g.page = PLAY, g.poseTime = 77 + 40 * k;
+                    if (place == BACK_CUPBOARD && k == 2) // Under a rug
+                        g.um.under = 1;
+                    eye = (V){0, 2, -10};
+                    nv = 0;
+                    room(place);
+                    place == UM ? umScene(&g) : cupboardScene(&g);
+                    if (place == BACK_CUPBOARD && k == 2) {
+                        dustBody(g.enemy + DUST_FOES, DUST_FLUFF, (V){4.4f, 0, 7.4f}, 1);
+                        g.um.under = 0;
+                        nv = 0;
+                        room(place);
+                        cupboardScene(&g);
+                        dustBody(g.enemy + BUNNY_FOE, DUST_BUNNY, (V){0, 0, 13.4f}, 1);
+                    }
+                    scan(places[place].name, false, one ? 20 : 0);
+                    places_++;
+                }
             const unsigned turned[] = {MET_OVERHEAD * 2 - 1, SAW_TOPSIDE * 2 - 1, (SAW_TOPSIDE * 2 - 1) | FOUND_EIGHTH | SAW_CHANDELIER | DANCED};
             for (int place = TOPSY; place <= TOPSIDE; place++) // Both ways up
                 for (int k = place == TOPSIDE; k < COUNT(turned); k++) {
