@@ -635,3 +635,14 @@ Chapter 47, 1.20.
 * **Why it all floats isn't explained,** and neither is who left a teapot up there. Nought was just looking for somewhere to live.
 * **The cozy stays up.** It's having a lovely time. Nobody's going to make it come down.
 * **Nobody can fall off Halfway Rock,** crash a teapot or lose a sheep.
+
+## The Sea That Fell Up
+
+Chapter 48, 1.21.
+
+* **One morning it fell up.** Nobody knows why, and it isn't explained. Drip End mostly thinks the light's nicer this way.
+* **Number six was in the lighthouse,** with a very good view, waiting to be found.
+* **Dabble, Tiddle and Bilge** are "they". **Mrs. Spout** is "she". **The Plug** and the Splots are "it".
+* **The Plug isn't wicked.** It's been sitting on the plughole for a long time, and it's had hiccups for most of it. Soup or a sword, the hiccups stop, it stays where it is, and nobody says one way was better.
+* **The sea stays up.** So does the harbor. Bilge is ready for a ship.
+* **Two stars are still hiding** after these: one arrow has a bell on it, and one's upside down. And there's the one nobody remembers.

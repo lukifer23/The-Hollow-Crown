@@ -219,6 +219,9 @@ static const char *searchSpot(Game *g, int i) {
 static const char *noughtSays(Game *g) {
     const Save *p = &g->p;
     unsigned k = p->isles;
+    const char *wave = noughtWave(g);
+    if (wave)
+        return wave;
     const char *pot = noughtPot(g);
     if (pot)
         return pot;

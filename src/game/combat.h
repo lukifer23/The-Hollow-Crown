@@ -6,7 +6,7 @@ enum { HOUND, WARDEN, COBBLE, LANTERN_MOTH, BRASS_OWL, CROWN_ROOK, STAR_HERON, S
        POTLING, SKILLET, BIG_COPPER, CLINKER, HUFFER, COLOSSUS, DIMLING, SNUFFER, BIG_DIM, BOTTLER, GLIMMER, LOOKING,
        TIN_GUARD, MOTHLIGHT, EMPTY_ARMOR, SNOWLING, FLURRY, BAD_WINTER_FOE,
        SNAFFLER, SLINGER, GRUMBLE, MA_SNAFFLE,
-       HARROW, SPOUT, DRAUGHT, HARP, SPECIES };
+       HARROW, SPOUT, DRAUGHT, HARP, SPLOT, PLUG, SPECIES };
 enum { PATROL, NOTICE, CHASE, WARNING, RECOVER, WITHDRAW };
 enum {
     ROAD_HOUND,
@@ -63,7 +63,10 @@ enum {
     GULLY_END = MA_GANG + 2,
     HOLLOW_FOES = GULLY_END, // A plow, a pump, a draught and a harp. One each
     HOLLOW_END = HOLLOW_FOES + 4,
-    ENCOUNTERS = HOLLOW_END
+    SEA_FOES = HOLLOW_END, // Four puddles in a temper, and the Plug
+    PLUG_FOE = SEA_FOES + 4,
+    SEA_END,
+    ENCOUNTERS = SEA_END
 };
 static inline bool ashWolf(int n) {
     return n >= ASH_WOLVES && n < CRYPT_FOES;
@@ -258,4 +261,5 @@ enum { FROST_COST = 14, FROST_CONTACT = 13, CHILL = 210, SHATTER = 60 };
 #define FROST_REACH 8.5f
 enum { GUARD_BROKEN = 42, SIGHT_FOE = 15, TURN_GAP = 16 };
 bool walkableLine(int area, Point from, Point to, float radius);
+bool throwsBlots(int kind);
 bool nextStep(int area, Point from, Point to, float radius, Point *out);

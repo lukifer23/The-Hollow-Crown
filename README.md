@@ -6,9 +6,9 @@
 
 Walk, ride, glide and fly through an original 3D world. It's one player, made for children, and never needs the internet.
 
-* **47 stories** to follow, or ignore. Most have a way through without fighting, and anything dangerous has a red sign on it.
-* **31 waybells** to travel by, 20 fish to find, ten dinners to discover, eight businesses to own part of and a palace under the rug to fill.
-* **108 people and friends** to meet, and a book with a page for each of them.
+* **48 stories** to follow, or ignore. Most have a way through without fighting, and anything dangerous has a red sign on it.
+* **32 waybells** to travel by, 20 fish to find, ten dinners to discover, eight businesses to own part of and a palace under the rug to fill.
+* **112 people and friends** to meet, and a book with a page for each of them.
 * **Four animals who are always pleased to see you,** a horse who comes when he's called, and dragons.
 * **No getting stuck.** Click a stick and it'll suggest five things to do, and light the way to whichever you pick.
 * **Nothing to buy** with real money, and nobody else can talk to whoever's playing.
@@ -24,6 +24,10 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 | Read or change the code | [How it's made](#engineering) |
 
 ## A look around
+
+![The Sea That Fell Up in four pictures: a town with the sea for a ceiling and a waterspout in the middle, a reef with five jellyfish in a row, a star looking out of a striped lighthouse, and a very large round fish with a worried face](docs/shots/sea/sea.jpg)
+
+![Four people who live under the sea: Dabble in a hat made of an umbrella, Tiddle by a barrel, Mrs. Spout in front of an enormous pan, and Bilge by a striped hut](docs/shots/sea/people.jpg)
 
 ![The Flying Teapot in four pictures: a striped cozy rising off a blue and white teapot, the teapot flying through rings of steam, a cloud sheep trotting into a round fold, and a star with a smile popping out of a sheep suit](docs/shots/teapot/teapot.jpg)
 
@@ -97,6 +101,7 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 | Version | What changed |
 |---|---|
+| **1.21 · The Sea That Fell Up** | An island where the sea has fallen up and stayed there, like a ceiling. It drips. Borrow an umbrella, play a tune on three gutters, go up the waterspout and bounce on some jellyfish. There's a very big fish with hiccups, and there's soup for that. |
 | **1.20 · The Flying Teapot** | Nought's house isn't a house. Catch three balls of floating tea, find a leaf and a light, put the kettle on, and the cozy comes off. Fly through twelve rings of steam to Halfway Rock, where somebody's cloud sheep have blown out of the fold. There are six of them. There are seven. Count the legs. |
 | **1.19 · Made by Hand** | There's a gate at the back of your own yard with snow coming under it. Up the lane is the Midwinter Fair, with hoops, a bell on a pole, tin snowmen and a goat. Bobbin's shed has a coat, a hat, a grip and a chair to make in each of three sets. Hang six lanterns on the great tree, put something on the table, and everybody comes to supper. |
 | **1.18 · Osier Comes Home** | The village under the lake is moving upstairs. There are three houses to build, seven small wishes to grant, a goose who fetches, and a boat of your own to row anywhere on the lake. Then somebody comes home. |

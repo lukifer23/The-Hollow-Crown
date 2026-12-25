@@ -508,7 +508,7 @@ void scene(Game *g) {
             continue;
         if (i >= NOUGHT && i <= RUNAWAY + 2) // They do their own glowing
             continue;
-        if ((i >= FOLD_SHEEP && i < FOLD_SHEEP + CLOUD_SHEEP) || (i >= TEA_BALL && i < TEA_BALL + TEA_BALLS) || (g->page == TALK && a == HALFWAY && i == g->dialog))
+        if ((i >= FOLD_SHEEP && i < FOLD_SHEEP + CLOUD_SHEEP) || (i >= TEA_BALL && i < TEA_BALL + TEA_BALLS) || (g->page == TALK && (a == HALFWAY || a == DRIP_END || a == HIGH_TIDE) && i == g->dialog))
             continue;
         if (g->page == TALK && g->dialog == SHOW_JUDGE && i >= SHOW_JUDGE && i <= SHOW_BENCH + 2)
             continue;
@@ -861,6 +861,10 @@ void scene(Game *g) {
         hollowScene(g);
     else if (a == HALFWAY)
         halfwayScene(g);
+    else if (a == DRIP_END)
+        dripScene(g);
+    else if (a == HIGH_TIDE)
+        tideScene(g);
     else if (a == TEAPOT_ROOM)
         teapotScene(g);
     else if (a == STARLESS)

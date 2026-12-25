@@ -245,6 +245,7 @@ typedef struct {
     unsigned parlors; // Eight rooms, and a book you made up. See parlor.h.
     unsigned together; // Walks for two, nine tricks and a circus. See together.h.
     unsigned teapot;   // Three balls of tea and seven sheep. See teapot.h.
+    unsigned wave;     // An umbrella, a tune and a fish with hiccups. See sea.h.
     unsigned made, fairBest; // By hand, and at the Midwinter Fair. See snowfair.h.
     unsigned lake;     // Osier, seven wishes and a rowing boat. See homecoming.h.
     unsigned band;    // Tunes, and what you play them on. See band.h.

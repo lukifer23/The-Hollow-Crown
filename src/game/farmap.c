@@ -63,7 +63,9 @@ const FarStop farStops[FAR_STOPS] = {
     [MAP_OSIER] = {OSIER_TOWN, 150, 292, MAP_VALE, false, "A village that's moved upstairs. Row your own boat round it.",
                    "West of Brindlewick, by the lake. There's a little boat at the old landing."},
     [MAP_HALFWAY] = {HALFWAY, 40, 146, MAP_ISLES, false, "Mizzle's cloud sheep, and a signpost with nothing left on it. The teapot is parked here.",
-                     "Take the big spoon in Nought's teapot, and point it at the rock with the sheep on."}};
+                     "Take the big spoon in Nought's teapot, and point it at the rock with the sheep on."},
+    [MAP_DRIP] = {DRIP_END, 40, 192, MAP_ISLES, false, "The sea fell up here, and stayed up. Everybody's got an umbrella.",
+                  "Ask Nought about the arrow with a wave on it, and take the big spoon."}};
 
 static int landmarksSeen(const Save *p, int area) {
 #define SEEN(place, image, size, flags)                                                            \
@@ -138,6 +140,8 @@ static bool steppedIn(const Save *p, int i) {
         return p->lake & SAW_OSIER;
     case MAP_HALFWAY:
         return p->teapot & SAW_HALFWAY;
+    case MAP_DRIP:
+        return p->wave & SAW_DRIP_END;
     default:
         return false;
     }
@@ -214,6 +218,8 @@ static bool wayOpen(const Save *p, int i) {
         return p->choir & BELL_CHOSEN;
     case MAP_HALFWAY:
         return p->teapot & KETTLE_ON;
+    case MAP_DRIP:
+        return p->wave & ASKED_WAVE;
     default:
         return false;
     }
@@ -239,6 +245,8 @@ int farStopOf(int area) {
         return farStopOf(nuisances[hollowOf(area)].land);
     if (area == TEAPOT_ROOM)
         return MAP_ISLES;
+    if (area == HIGH_TIDE)
+        return MAP_DRIP;
     return area == TIDE_CAVES || area == OBSERVATORY                          ? MAP_COAST
            : area == SUN_LOFT || area == ROUND_ROOM || area == SUN_STORE      ? MAP_PALACE
                                                                               : MAP_VALE;

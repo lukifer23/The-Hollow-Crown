@@ -741,7 +741,7 @@ int main(int argc, char **argv) {
             wide = places[HALFWAY].width + 3, deep = places[HALFWAY].depth + 3;
             const unsigned rock[] = {SAW_HALFWAY * 2 - 1, SHEEP_HOME * 2 - 1, FOUND_FIFTH * 2 - 1, FIFTH_UP * 2 - 1};
             for (int k = 0; k < COUNT(rock); k++) {
-                resume(&g, (Save){.hp = 100, .weapon = SWORD, .area = HALFWAY, .x = 0, .z = 0, .flags = ARMED | DEED, .snow = MET_YARA | WOKE_RIME, .isles = LOOKED_UP * 2 - 1, .teapot = rock[k]});
+                resume(&g, (Save){.hp = 100, .weapon = SWORD, .area = HALFWAY, .x = 0, .z = 0, .flags = ARMED | DEED, .snow = MET_YARA | WOKE_RIME, .isles = LOOKED_UP * 2 - 1, .teapot = rock[k], .wave = k == 3 ? WAVE_BITS & ~(HAS_SOUP | BEAT_PLUG) : 0});
                 g.page = PLAY, g.poseTime = 77 + 40 * k;
                 teapotTick(&g);
                 eye = (V){0, 2, -6};
@@ -751,6 +751,23 @@ int main(int argc, char **argv) {
                 scan("Halfway Rock", false, one ? 20 : 0);
                 places_++;
             }
+            const unsigned wet[] = {SAW_DRIP_END * 2 - 1, RAIN_TUNE * 2 - 1, SAW_HIGH_TIDE * 2 - 1, ((SIXTH_UP * 2 - 1) & ~(HAS_SOUP | BEAT_PLUG))};
+            for (int place = DRIP_END; place <= HIGH_TIDE; place++) // The sea, from underneath, and from the bottom of the top
+                for (int k = place == DRIP_END ? 0 : 2; k < COUNT(wet); k++) {
+                    country = place;
+                    wide = places[place].width + 3, deep = places[place].depth + 3;
+                    resume(&g, (Save){.hp = 100, .weapon = SWORD, .area = place, .x = 0, .z = -9, .flags = ARMED | DEED, .snow = MET_YARA | WOKE_RIME, .isles = LOOKED_UP * 2 - 1, .teapot = FIFTH_UP * 2 - 1, .wave = wet[k]});
+                    g.page = PLAY, g.poseTime = 77 + 40 * k;
+                    g.sea.kelp[1] = SHEET_DOWN - 200, g.sea.gutter[2] = k;
+                    eye = (V){0, 2, -10};
+                    nv = 0;
+                    room(place);
+                    place == DRIP_END ? dripScene(&g) : tideScene(&g);
+                    if (place == HIGH_TIDE && k == 2)
+                        seaBody(g.enemy + PLUG_FOE, PLUG, (V){0, 0, 11}, 1), seaBody(g.enemy + SEA_FOES, SPLOT, (V){-9, 0, 5.4f}, 1);
+                    scan(places[place].name, false, one ? 20 : 0);
+                    places_++;
+                }
             country = TEAPOT_ROOM;
             wide = places[TEAPOT_ROOM].width + .1f, deep = places[TEAPOT_ROOM].depth + .1f;
             for (int k = 0; k < 3; k++) {

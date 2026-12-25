@@ -51,7 +51,7 @@ static void warning(int area, const Enemy *e, int kind, int mode) {
         }
         return;
     }
-    if ((kind == BRIAR_KING && e->move == KING_TOSS) || ((kind == BIG_DIM || kind == LOOKING || kind == EMPTY_ARMOR || kind == BAD_WINTER_FOE || kind == MA_SNAFFLE || kind == SPOUT || kind == DRAUGHT) && e->move == BLOTS)) { // Stand in a gap.
+    if ((kind == BRIAR_KING && e->move == KING_TOSS) || (throwsBlots(kind) && e->move == BLOTS)) { // Stand in a gap.
         for (int j = -1; j <= 1; j++) {
             if (!mode && !j)
                 continue;
@@ -539,7 +539,7 @@ void danger(const Game *g) {
                           : (e->drive || e->wind) && heavyBlow(g, id) && !e->move ? "Heavy!   Step back!"
                           : e->drive || (e->wind && e->move == CLOCK_RUSH) ? "Dodge the rush!"
                           : e->wind && e->move == KING_TOSS                ? "Stand in a gap!"
-                          : (def->kind == BIG_DIM || def->kind == LOOKING || def->kind == EMPTY_ARMOR || def->kind == BAD_WINTER_FOE || def->kind == MA_SNAFFLE || def->kind == SPOUT || def->kind == DRAUGHT) && e->wind && e->move == BLOTS ? "Stand in a gap!"
+                          : throwsBlots(def->kind) && e->wind && e->move == BLOTS ? "Stand in a gap!"
                           : def->kind == SNUFFER && e->wind                ? "Shield your light!"
                           : (def->kind == DIMLING || def->kind == BIG_DIM) && !e->wind ? inLight(g, e->x, e->z) ? "It's lit!   Now!" : "Make some light!"
                           : def->kind == TIN_GUARD && !e->wind && g->p.z > ARMORY_LINE ? trayUp(g, id) ? "Go round it, or wait" : "No tray!   Now!"
@@ -549,6 +549,7 @@ void danger(const Game *g) {
                           : def->kind == SPOUT && !e->wind                 ? e->chill ? "Frozen!   Now!" : "Lead it over a drain!"
                           : def->kind == DRAUGHT && !e->wind && !e->drive  ? "Shut a door by it!"
                           : def->kind == HARP && !e->wind                  ? "Turn the bright peg!"
+                          : def->kind == PLUG && !e->wind && !e->drive     ? e->state == RECOVER && e->wait ? "Out of puff!   Now!" : "Lead it into the kelp!"
                           : def->kind == MA_SNAFFLE && !e->wind            ? "Pull a peg over her!"
                           : def->kind == BAD_WINTER_FOE && !e->wind && !e->stun && stovesBurning(g) < 4 ? "Light a stove!"
                           : def->kind == EMPTY_ARMOR && !e->wind && !e->stun ? "It copies you"

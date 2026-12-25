@@ -679,6 +679,14 @@ void cameraUniforms(GLuint id, int a) {
         hazeOver(id, c[0] * f, c[1] * f, c[2] * f, 58);
         return;
     }
+    if (a == DRIP_END) {
+        hazeOver(id, .5f, .74f, .8f, 74);
+        return;
+    }
+    if (a == HIGH_TIDE) {
+        hazeOver(id, .27f, .62f, .74f, 58);
+        return;
+    }
     if (a == TEAPOT_ROOM) {
         hazeOver(id, .17f, .2f, .34f, 70);
         return;
@@ -837,8 +845,9 @@ void cameraUniforms(GLuint id, int a) {
 }
 // Four of them, close together, where there didn't use to be any. And then the one that was a sheep.
 static void fourStars(const Game *g, float u, float v, float scale) {
-    static const signed char at[5][2] = {{0, 0}, {-34, 15}, {29, 22}, {5, -27}, {-26, -38}};
+    static const signed char at[6][2] = {{0, 0}, {-34, 15}, {29, 22}, {5, -27}, {-26, -38}, {36, -31}};
     int up = g->p.teapot & FIFTH_UP && !g->teapot.rising ? 5 : 4;
+    up += g->p.wave & SIXTH_UP && !g->sea.rising;
     float t = g->poseTime * DT;
     for (int i = 0; i < up; i++) {
         int x = 320 + u + at[i][0] * scale, y = v + at[i][1] * scale;
@@ -870,6 +879,17 @@ static void starlessSky(const Game *g) {
         Disable(GL_BLEND);
     }
 }
+// The light off the bottom of a sea, or the light in the middle of one
+static void wetSky(int a) {
+    float level = 240 - 500 * lensScale * tanf(pitch);
+    bool under = a == HIGH_TIDE;
+    for (int k = 0; k < 60; k++) {
+        float u = clamp((level + 60 - 8 * k) / 440, 0, 1);
+        int r = under ? 74 - 52 * u : 168 - 104 * u, gr = under ? 172 - 84 * u : 206 - 82 * u, b = under ? 194 - 62 * u : 214 - 54 * u;
+        rect(0, 8 * k, 640, 8, r << 16 | gr << 8 | b, 255);
+    }
+    flush(atlas, 1);
+}
 // The far plane goes in last. Whatever already stands in front of it costs
 // nothing here, and most views of a valley have very little sky in them.
 static void backdrop(const Game *g, int a, bool fitting) {
@@ -882,6 +902,8 @@ static void backdrop(const Game *g, int a, bool fitting) {
         sprite(0, 0, 640, 480, .395f + yaw / (2 * PI), .206f + pitch * .706f, .21f, .806f,
                shade(0xffffff, .32f + day * .68f), 255);
         flush(airtex, 0);
+    } else if ((a == DRIP_END || a == HIGH_TIDE) && g->page != MOVES) {
+        wetSky(a);
     } else if ((a == STARLESS || a == HALFWAY) && g->page != MOVES) {
         starlessSky(g);
     } else if (outside(a) || openAir(a) || g->page == MOVES) {

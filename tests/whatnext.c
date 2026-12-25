@@ -67,7 +67,7 @@ static void allTheWay(int site) {
             walk.p.coast ^= SEA_OUT;
             continue;
         }
-        int next = t && (unsigned)t->site < SITES && sites[t->site].area == walk.p.area ? leadsTo(t->site) : -1;
+        int next = t && (unsigned)t->site < SITES && sites[t->site].area == walk.p.area ? potToward(t->site, want) >= 0 ? potToward(t->site, want) : leadsTo(t->site) : -1;
         if (next < 0 || doors > 24) {
             fprintf(stderr, "Lost on the way to \"%s\", in %s: %s\n", sites[site].name, places[walk.p.area].name, t ? t->goal : "");
             abort();

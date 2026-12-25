@@ -97,6 +97,10 @@ bool cozyOn(const Game *g);
 void flyingTeapot(V at, float size, float face, float bank, float t, int detail);
 void halfwayGround(void);
 void halfwayScene(const Game *g);
+void dripGround(void); // See sea.c
+void dripScene(const Game *g);
+void reefGround(void);
+void tideScene(const Game *g);
 void teapotRoom(void);
 void teapotScene(const Game *g);
 void frontRow(const Game *g, float x, float z, float yaw); // Tor, in the chair with the wheels

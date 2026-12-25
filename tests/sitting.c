@@ -33,7 +33,7 @@ typedef struct {
 } Figure;
 static Figure figures[60], who;
 static int figureCount;
-static int pet = -1; // On the rug
+static int pet = -1;
 static bool loose; // Anything that isn't a person: whatever is near the spot
 static float side; // And which side to look from
 void __real_skeleton(Rig *r, const Look *a, V feet, float angle, Pose p);
@@ -164,7 +164,7 @@ static void sit(const Save *p, int site, const char *name) {
             g.p.yaw = who.angle + PI - .3f, g.view.orbit = 0;
             g.view.x = who.feet.x - 1.7f * sinf(g.p.yaw), g.view.z = who.feet.z - 1.7f * cosf(g.p.yaw), g.view.y = who.feet.y + 1.4f;
         }
-        g.poseTime = 200;
+        g.poseTime = site == DABBLE ? 260 : 200; // Mid-blink at the usual moment
         g.tick = 200;
         g.speaking = 200;
         g.folk[actorIndex(site) < 0 ? 0 : actorIndex(site)].at = (Point){s.x, s.z};
@@ -240,6 +240,7 @@ bool __wrap_frame(Game *g) {
         {"galosh", GALOSH, .day = 1}, {"vellum", VELLUM, .day = 1}, {"plum", BOSUN_PLUM, .day = 1}, {"titter", TITTER, .day = 1},
         {"teasel", TEASEL, .day = 1}, {"rill", RILL_BUILDER, .day = 1}, {"rue", LITTLE_RUE, .day = 1}, {"nell", NELLS_WINDOW, .day = 1},
         {"nutmeg", NUTMEG, .day = 1}, {"bobbin", BOBBIN, .day = 1}, {"quoits", QUOITS, .day = 1}, {"bodge", BODGE, .day = 1}, {"parsnip", PARSNIP, 0, {4.3f, 0, -12.6f}, .95f, 1.55f, .6f, 1},
+        {"dabble", DABBLE, .day = 1}, {"tiddle", TIDDLE, .day = 1}, {"spout", MRS_SPOUT, .day = 1}, {"bilge", BILGE, .day = 1},
         {"mizzle", MIZZLE, .day = 1}, {"rumble", RUMBLE, 0, {4.3f, .1f, 1.2f}, .5f, 1.5f, PI - .12f, 1},
         {"trumpet", OSIER_GOOSE, 0, {2.5f, 0, 6.75f}, .55f, 1.3f, PI + .6f, 1}};
     for (int i = 0; i < COUNT(extras); i++) {

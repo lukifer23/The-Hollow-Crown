@@ -237,13 +237,13 @@ static void flight(const Game *g, float t) {
             ball((V){m.x + .7f * (k - 1), m.y + (k == 1 ? .2f : 0), m.z}, .5f + .22f * (k == 1), k == 1 ? 0xb9b2ea : 0x8f88cc);
     }
     // Where it's going, getting bigger
-    float ahead = (FLIGHT_LONG - f->gone) * PER_TICK + 9, r = f->to ? 6.5f : 4.6f;
+    float ahead = (FLIGHT_LONG - f->gone) * PER_TICK + 9, r = f->to != STARLESS ? 6.5f : 4.6f;
     if (ahead < 88) {
         V m = {0, ALOFT - 5.4f, ahead};
         taper(m.x, m.y - .5f, m.z, r * .96f, r, .5f, 20, ROCKMOSS);
         taper(m.x, m.y - 2.4f, m.z, r * .55f, r * .96f, 1.9f, 16, 0x6b5a86);
         taper(m.x, m.y - 6, m.z, .1f, r * .55f, 3.6f, 14, 0x43396a);
-        if (f->to) {
+        if (f->to != STARLESS) {
             for (int k = 0; k < 6; k++)
                 sheepBody((V){-3 + 1.2f * k, m.y, m.z - 2.6f + .6f * (k % 2)}, k * 1.3f, .7f, 4, t * 2 + k, false, FLEECE);
             taper(-3.6f, m.y, m.z + 1, 1.5f, 1.5f, .1f, 12, HUTCREAM);
@@ -297,7 +297,7 @@ void flightPanel(const Game *g) {
     label(-562, 18, 1, TEAL, "%d", f->rings);
     label(-562, 60, 0, best ? CREAM : MUTED, best ? "Best  %d" : "Rings", best);
     panel(16, 414, 608, 54);
-    label(-320, 420, 0, f->baa ? GOLD : CREAM, "%s", f->baa ? "Boing!  'Baa.'  Sorry!" : f->gone < 150 ? "Steer through the rings of steam. You can't crash. Sheep are soft." : f->to ? "On the way to Halfway Rock" : "On the way back to Nought's");
+    label(-320, 420, 0, f->baa ? GOLD : CREAM, "%s", f->baa ? "Boing!  'Baa.'  Sorry!" : f->gone < 150 ? "Steer through the rings of steam. You can't crash. Sheep are soft." : f->to == HALFWAY ? "On the way to Halfway Rock" : f->to == DRIP_END ? "On the way to Drip End. Mind the drips" : "On the way back to Nought's");
     label(-320, 443, 0, MUTED, "D-pad or stick   Steer          B   Let the teapot do it");
 }
 
@@ -320,6 +320,23 @@ static void arrow(float y, float face, Color c, int k) {
     limb(ARROW(-.35f, .17f, 0), ARROW(.85f, .17f, 0), .05f, .05f, 4, shade(c, 1.06f));
     limb(ARROW(-.35f, -.17f, 0), ARROW(.85f, -.17f, 0), .05f, .05f, 4, shade(c, .7f));
 #undef ARROW
+}
+static const float arrowWay[4] = {2.5f, -1.2f, .5f, -2.5f};
+static void goldStar(int k) { // Stuck over the crosses by somebody with five points
+    const HalfRock *r = halfRocks + 1;
+    float s = sinf(arrowWay[k]), q = cosf(arrowWay[k]), y = 1.25f + .44f * k;
+    for (int side = -1; side <= 1; side += 2) {
+        float w = .13f * side;
+        V m = {r->x + .3f * s + w * q, y, r->z + .3f * q - w * s}, at[10];
+        for (int i = 0; i < 10; i++) {
+            float a = i * PI / 5, d = i % 2 ? .13f : .29f;
+            at[i] = (V){m.x + d * sinf(a) * s, m.y + d * cosf(a), m.z + d * sinf(a) * q};
+        }
+        for (int i = 0; i < 10; i++) {
+            Color c = shade(GILDEDGE, i % 2 ? 1.12f : .96f);
+            side > 0 ? tri(m, at[(i + 1) % 10], at[i], c) : tri(m, at[i], at[(i + 1) % 10], c);
+        }
+    }
 }
 void halfwayGround(void) {
     static const Islet stone = {0, 0, HALF_ROUND};
@@ -378,9 +395,8 @@ void halfwayGround(void) {
         ball((V){r->x + .06f, 3.05f, r->z}, .14f, GILDEDGE);
         for (int i = 0; i < 5; i++)
             taper(r->x + .3f * sinf(i * 1.257f), 0, r->z + .3f * cosf(i * 1.257f), .15f, .09f, .15f, 6, 0x7a6b9e);
-        static const float way[4] = {2.5f, -1.2f, .5f, -2.5f};
         for (int k = 0; k < 4; k++)
-            arrow(1.25f + .44f * k, way[k], (Color[]){0xf0dcb0, 0xbfe0ea, 0xe8c6dc, 0xcfe6b8}[k], k);
+            arrow(1.25f + .44f * k, arrowWay[k], (Color[]){0xf0dcb0, 0xbfe0ea, 0xe8c6dc, 0xcfe6b8}[k], k);
     }
     { // The well
         const HalfRock *r = halfRocks + 3;
@@ -478,6 +494,8 @@ void halfwayScene(const Game *g) {
     flyingTeapot((V){halfRocks[2].x, potBob(t), halfRocks[2].z}, .86f, PI, .02f * sinf(t * .7f), t, 1);
     contact(HALFWAY, halfRocks[2].x, halfRocks[2].z, 1.3f, 1.3f, 120);
     glowPool(HALFWAY, 0, -9.8f, 3, 110, 0xffd98a);
+    if (g->p.wave & SIXTH_UP)
+        goldStar(1);
     bool out = g->page == TALK && g->dialog == FOLD_SHEEP + FIFTH_SHEEP; // Just this minute
     if (out && found) {
         Point s = sheepStand(FIFTH_SHEEP);

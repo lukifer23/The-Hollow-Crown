@@ -2118,3 +2118,16 @@ least(pot,"notHereEither",(180,20,460,290),lambda r,g,b:r>170 and g<110 and b<10
 least(pot,"numberFive",(120,0,560,330),lambda r,g,b:r>220 and g>200 and 100<b<205,900) # Up you go
 assert ImageChops.difference(pot["itsATeapot"].crop((160,60,480,380)),pot["numberFive"].crop((160,60,480,380))).getbbox()
 print("PASS a cozy that comes off, a teapot, twelve rings, seven sheep and five legs")
+sea = capture(("whereTo","dripEnd","dabble","tiddle","threeGutters","waterspout","mrsSpout","bilge","highTide","boing","somebodyHasHiccups","muchBetter","numberSix"), width=640, route="build/fellup.txt", index="build/fellup-points.txt", verify=True)
+wet = lambda r,g,b:b>140 and g>95 and r<130 and b>r+50
+least(sea,"whereTo",(170,180,470,350),lambda r,g,b:r>230 and 170<g<230 and b<130,300) # Drip End, in gold
+least(sea,"dripEnd",(130,40,640,150),wet,18000) # The sea, on the ceiling
+least(sea,"dabble",(180,0,460,290),lambda r,g,b:r>190 and g>130 and b<110,5000) # Umbrella for a hat
+least(sea,"tiddle",(180,0,460,290),lambda r,g,b:r>190 and 60<g<150 and b<90,1500) # That's a lot of hair
+least(sea,"waterspout",(200,40,460,330),wet,9000)
+least(sea,"mrsSpout",(0,0,560,290),lambda r,g,b:140<r and 70<g<150 and b<110 and r>g+40,20000) # A pan as big as a house
+least(sea,"highTide",(300,150,640,400),lambda r,g,b:r>190 and g<190 and b>140,400) # Pink, and bouncy
+least(sea,"boing",(60,40,240,420),lambda r,g,b:r>130 and g<90 and b<90,4000) # Red stripes, all the way up
+least(sea,"muchBetter",(120,20,560,290),lambda r,g,b:r>140 and 90<g<200 and b<100,20000) # That's one fish
+assert ImageChops.difference(sea["dripEnd"].crop((0,60,640,400)),sea["highTide"].crop((0,60,640,400))).getbbox()
+print("PASS a sea on the ceiling, five jellyfish, and a fish without any hiccups")

@@ -5075,3 +5075,62 @@ Times are in milliseconds.
 * **Installed over 1.19,** with the saves the same to the last byte, and 1.19 kept beside it at `.pre-120`. It started in 3,296 ms.
 * **The original and the third weren't used.** They have 1.11 and 1.10, and get the newest build when they're back.
 * **Still to do by hand:** whether steering the teapot feels nice, and whether the sheep are findable.
+
+## 1.21 · The Sea That Fell Up
+
+The first of the four arrows.
+
+![The Sea That Fell Up in four pictures: a town with the sea for a ceiling and a waterspout in the middle, a reef with five jellyfish in a row, a star looking out of a striped lighthouse, and a very large round fish with a worried face](shots/sea/sea.jpg)
+
+### What's new
+
+* **Chapter 48,** with the sixth star at the end of it.
+* **Two new places,** Drip End and High Tide, and a waybell called Splash. The big spoon asks where you'd like to go.
+* **The Plug,** and the Splots. There's a way past without fighting.
+* **Four new people** in the Book of Everybody, two pages in the fieldbook, two pictures in The Story So Far, three tunes and a yellow umbrella.
+
+A save has one new thing in it. Older saves open with Nought still wondering.
+
+### What the checks found before anybody else did
+
+* **The journal went round in circles.** It works out the end of a chapter by walking there in its head, and it didn't know a spoon could go to two places. It said "Take the big spoon" when it meant the waterspout.
+* **Somebody couldn't get home from Nought's.** Only in the tests. The walker didn't know about the three jumps.
+* **There was no loose page** to lead from the last chapter to this one.
+* **Both maps were too big for the page,** and covered up their own names. A map can't do that any more.
+* **Dabble's portrait was taken in the middle of a blink.**
+* **The front page said there were 87 people.** There are 112. It's counted from the game now.
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-121).
+
+* **Every route and check: 228 of 228,** and 228 of 228 with the memory and arithmetic checkers on.
+* **Pictures:** all five parts of the graphics checks, 120 different pictures among them, and all six parts of the visibility survey.
+* **Busy views:** all seven places are inside their limits, and no limit moved.
+* **Flashing:** nothing flashes, in 31,196 looks at every journey and 509 places.
+* **Filming and jumps:** 67 people, none of them moving badly, and nobody jumps. 8,460 poses for whoever you're up against.
+* **Packaged journeys:** 119 of 119 play from start to finish with their rewards checked.
+* **Rough handling:** 7,961 moments from 119 journeys. 187,211 spoiled saves and none of them opened. Of 199,025 forged ones, 170,240 were refused and 28,785 opened and played safely.
+* **119 children** pressing everything for ten minutes each: nobody found a crash, a trap or a broken save. These are pretend children, made by a program.
+* **Looking at everything within reach,** from every moment of every journey: 395,642 things from 7,961 moments, and none of them caused any trouble.
+* **Words:** 12,933 lines read, no slips.
+* **Old saves:** every layout since the first opens.
+* **ARMv7, under emulation:** all 228 routes and checks, the old saves and the sound.
+
+The package is 36.9 MB, SHA-256 `f1de09cb2e3982d0fd92614c7a84e6e4d71e4b25c8fe5d847afa3d99afeb8687`.
+
+### Physical 1.21
+
+One real Tekko, the second, plugged in, at 480 wide with sound on. This is the finished build, played from a folder of its own before it was installed. Nobody's own traveler was used.
+
+| | Per second | Median | 95th | 99th | Worst |
+|---|---|---|---|---|---|
+| [`fellup`, playing, on the second](../benchmarks/tekko/1.21-second-fellup-480.csv.gz) | 54.1 | 18.1 | 18.9 | 36.3 | 45.1 |
+
+Times are in milliseconds.
+
+* **An umbrella, three gutters, five jellyfish and a fish with hiccups,** with the rewards still there after reloading.
+* **Saving and memory:** the slowest save took 206 ms. The most memory it used was 54,084 KB.
+* **Installed over 1.20,** with the saves the same to the last byte, and 1.20 kept beside it at `.pre-121`. It started in 3,321 ms.
+* **The original and the third weren't used.** They have 1.11 and 1.10, and get the newest build when they're back.
+* **Still to do by hand:** whether the jellyfish feel bouncy, and whether the gutters can be worked out.

@@ -45,6 +45,14 @@ phrases = {
     "sixsheep": ("F C Bb F","f - f a - a / g - g e - - / d - f bb - a / f - - c - ."),
     "seventhsheep": ("Dm Bb Gm C","a - a f - f / D - bb f - - / g . bb D - bb / c - - . g ."),
     "backyougo": ("Bb F Gm C","D - bb f - bb / C - a f - - / bb a g - . d / e - g c - ."),
+    "careless": ("C F G C","g - E - c - / a - - E - . / b - D - g - / E - c - - ."),
+    "standunder": ("Am F C G","a - c - E - / c - a - f - / e - g - c - / d - b - - ."),
+    "nineoutoften": ("F G Em Am","a - - f - a / b - - g - b / g - b - E - / c - - a - ."),
+    "bottomup": ("Em D C G","b - E - D - / a - D - - - / g - c - b - / d - g - - ."),
+    "slowfish": ("C Am F G","E - - c - - / a - c - E - / f - a - c - / b - - d - ."),
+    "lampsbelow": ("G D Em C","b - D - - - / a - f# - - - / g - b - E - / e - g - c ."),
+    "hic": ("Dm A Dm Gm","d . a . . D / c# . a . . C# / d . f . a . / g . bb . D ."),
+    "souponthestove": ("Bb F Gm A","bb - - D - - / a - - c - - / g - bb - D - / c# - - a - ."),
     "warmcup": ("D G D A","f# - a D - a / b - g d - - / a - f# d - f# / e - - a - ."),
     "hammock": ("G D Em A","b - - d - g / a - - f# - - / g - b e - - / c# - e a - ."),
     "laneup": ("C F C G","g . C D - C / a - C F - - / g . C E - D / D - b g - -"),
@@ -311,6 +319,9 @@ pieces = [
     ("TEAPOT", 168, "dulcimer", "mallet", "liftoff steamring _liftoff overthespout liftoff _steamring overthespout liftoff"),
     ("HALFWAY", 112, "reed", "harp", "sixsheep backyougo _sixsheep seventhsheep sixsheep _backyougo seventhsheep sixsheep"),
     ("KETTLE", 122, "harp", "dulcimer", "warmcup hammock _warmcup hammock warmcup _hammock _warmcup warmcup"),
+    ("DRIPS", 126, "dulcimer", "harp", "careless standunder _careless nineoutoften careless _standunder nineoutoften careless"),
+    ("UPSIDE", 92, "harp", "bell", "bottomup slowfish _bottomup lampsbelow bottomup _slowfish lampsbelow bottomup"),
+    ("HICCUPS", 172, "viol", "reed", "hic souponthestove _hic hic souponthestove _hic _souponthestove hic"),
     ("SNOWFAIR", 154, "mallet", "lute", "laneup goathop _laneup supperbell laneup _goathop supperbell goathop"),
     ("BLOSSOM", 158, "harp", "mallet", "budding opening _budding beesagain budding _opening beesagain budding"),
 ]
@@ -454,6 +465,11 @@ def arrange(theme, tempo, strings, lead, steps):
             if theme == "TEAPOT" and measure in (1, 3):  # The lid, rattling
                 for rattle in (4.02, 4.5, 5.02):
                     emit(t+rattle, "mallet", top+12, .4, .046)
+            if theme == "DRIPS":  # Three barrels, and none of them together
+                emit(t+1.02, "mallet", top+12, 1, .045)
+                emit(t+(4.02 if measure%2 else 3.52), "wood", 72, .4, .034)
+            if theme == "HICCUPS" and measure in (1, 3):  # Hic
+                emit(t+4.52, "drum", 57, .5, .1)
             if theme == "HALFWAY" and measure == 3:  # Somebody's wearing a bell
                 emit(t+3.03, "bell", top+12, 2.6, .05)
                 emit(t+4.52, "bell", top+7, 2, .034)

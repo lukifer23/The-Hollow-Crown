@@ -93,6 +93,7 @@ static void floodLayout(int area, int startZ, int chair) {
         g.p.march |= ENTERED_MARCH | ROW_SET;
     g.p.isles = LOOKED_UP * 2 - 1;
     g.p.teapot = MET_MIZZLE * 2 - 1;
+    g.p.wave = SAW_HIGH_TIDE * 2 - 1;
     bool reached[SITES] = {0};
     for (int i = JUNIPER; i < SITES; i++) // Not today, but another layout has it
         reached[i] = !companyOpen(&g.p, i) || !clubOpen(&g.p, i) || !gullyOpen(&g.p, i) || !hollowOpen(&g.p, i);
@@ -152,6 +153,14 @@ static void floodLayout(int area, int startZ, int chair) {
                     reached[mine] = true;
             }
             g.p.teapot = done;
+        }
+        if (area == HIGH_TIDE) { // While it's cross, and when it isn't
+            const unsigned done = g.p.wave;
+            g.p.wave = (SAW_PLUG * 2 - 1) | FED_PLUG;
+            int mine = nearest(&g);
+            if (mine >= 0)
+                reached[mine] = true;
+            g.p.wave = done;
         }
         if (area == STARLESS) {
             const unsigned done = g.p.isles, met = HEARD_COUNT * 2 - 1; // While they're hiding, and while one's running
@@ -326,6 +335,8 @@ void reachChecks(void) {
     flood(SHED_ROOM, -3);
     flood(HALFWAY, -9);
     flood(TEAPOT_ROOM, -3);
+    flood(DRIP_END, -11);
+    flood(HIGH_TIDE, -19);
     floodLayout(GULLY, -15, 1);
     for (int k = 0; k < HOLLOWS; k++)
         flood(CROOKED_FIELD + k, -13), floodLayout(CROOKED_FIELD + k, -13, 1);

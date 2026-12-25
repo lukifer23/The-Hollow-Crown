@@ -25,7 +25,7 @@ void combatChecks(void) {
         assert((unsigned)d->kind < SPECIES && d->name && d->hp > 0);
         assert(!solid(d->area, d->x, d->z, species[d->kind].radius));
         if (i >= ASH_WOLVES)
-            assert(d->area == (i >= HOLLOW_FOES ? CROOKED_FIELD + i - HOLLOW_FOES : i >= GULLY_FOES ? GULLY : i >= WINTER_FOES ? BAD_WINTER : i >= ARMOR_FOES ? ARMORY : i >= LOOK_FOES ? LOOKING_ROOMS : i >= DEEP_FOES ? UNLIT_ROOMS : i >= WORK_FOES ? OLD_WORKINGS : i >= CELLAR_FOES ? INN_CELLAR : i >= KING_FOE ? THORN_COURT : i >= WILD_FOES ? THORNWILD : i >= BRIAR_FOES ? BRIAR : i >= CRYPT_FOES ? CRYPT : i < ASH_WOLVES + 3 * WOLVES ? FIELD : BELLBOUGH) && (d->kind == HOUND) == ashWolf(i) && !d->flag && !d->bit && !d->xp &&
+            assert(d->area == (i >= SEA_FOES ? HIGH_TIDE : i >= HOLLOW_FOES ? CROOKED_FIELD + i - HOLLOW_FOES : i >= GULLY_FOES ? GULLY : i >= WINTER_FOES ? BAD_WINTER : i >= ARMOR_FOES ? ARMORY : i >= LOOK_FOES ? LOOKING_ROOMS : i >= DEEP_FOES ? UNLIT_ROOMS : i >= WORK_FOES ? OLD_WORKINGS : i >= CELLAR_FOES ? INN_CELLAR : i >= KING_FOE ? THORN_COURT : i >= WILD_FOES ? THORNWILD : i >= BRIAR_FOES ? BRIAR : i >= CRYPT_FOES ? CRYPT : i < ASH_WOLVES + 3 * WOLVES ? FIELD : BELLBOUGH) && (d->kind == HOUND) == ashWolf(i) && !d->flag && !d->bit && !d->xp &&
                    !d->coins);
         else if (i == VESPER)
             assert(d->area == MERIDIAN && d->kind == STAR_HERON && !d->flag && !d->bit && !d->xp &&

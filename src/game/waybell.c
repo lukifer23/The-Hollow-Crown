@@ -36,7 +36,8 @@ static const struct {
     [MAP_GULLY] = {"Borrowed", "Borrowed has a label on it. It says NOT OURS. SORRY. BACK SOON."},
     [MAP_ISLES] = {"Feather", "You ring Feather, and Feather drifts off, and you have to go and fetch it back."},
     [MAP_OSIER] = {"Puddle", "Puddle has a drip in it. You ring it, and it goes ding, and then it goes plip."},
-    [MAP_HALFWAY] = {"Tinkle", "Tinkle was a sheep's bell first. If you ring it, six sheep come and look at you."}};
+    [MAP_HALFWAY] = {"Tinkle", "Tinkle was a sheep's bell first. If you ring it, six sheep come and look at you."},
+    [MAP_DRIP] = {"Splash", "You ring Splash, and a bit of the sea falls off the ceiling to see who it is."}};
 
 const char *bellWords(const Save *p, int stop) {
     return farFound(p) < 2 ? "It hums. Find somewhere new, and then ring it. It'll know the way." : bells[stop].first;

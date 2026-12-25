@@ -283,7 +283,7 @@ static void foxSideTrip(void) {
                 t.p.city = CITY_BITS;
                 t.p.table = ASKED_CHAIRS;
             }
-            if (id == Q_STARS || id == Q_TEAPOT) {
+            if (id == Q_STARS || id == Q_TEAPOT || id == Q_WAVE) {
                 t.p.ember = EMBER_BITS & ~SEAM_TODAY;
                 t.p.deep = DEEP_BITS;
                 t.p.coast = COAST_BITS;
@@ -291,7 +291,8 @@ static void foxSideTrip(void) {
                 t.p.table = TABLE_BITS & ~RETURNED_HOURS;
                 t.p.snow = MET_YARA | WOKE_RIME, t.p.suns = SUNS_ALL;
                 t.p.isles = id == Q_STARS ? ASKED_YARA : LOOKED_UP * 2 - 1;
-                t.p.teapot = id == Q_TEAPOT ? ASKED_POT : 0;
+                t.p.teapot = id == Q_WAVE ? FIFTH_UP * 2 - 1 : id == Q_TEAPOT ? ASKED_POT : 0;
+                t.p.wave = id == Q_WAVE ? ASKED_WAVE : 0;
             }
             if (id == Q_COAST) {
                 t.p.ember = EMBER_BITS & ~SEAM_TODAY;

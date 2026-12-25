@@ -113,6 +113,10 @@ int research(const Save *p, int i) {
     case LEAF_DRAUGHT:
     case LEAF_HARP:
         return known(p->second & ((unsigned)SAW_NUISANCE << (i - LEAF_HARROW)), settledIt(p, i - LEAF_HARROW));
+    case LEAF_SPLOT:
+        return known(p->wave & SAW_HIGH_TIDE, plugSettled(p));
+    case LEAF_PLUG:
+        return known(p->wave & SAW_PLUG, plugSettled(p));
     case LEAF_RATTLEBRIAR:
     case LEAF_LAMPWICK:
     case LEAF_LONG_TOM:

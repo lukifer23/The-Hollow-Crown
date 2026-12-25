@@ -25,6 +25,7 @@ enum {
     BEE_BONNET,
     MOTH_FEELERS,
     COZY_HAT, // From Nought. See teapot.h
+    BROLLY_HAT, // From Dabble. See sea.h
     FINERY_COUNT
 };
 #define FINERY_BITS ((1u << HOLLY_CROWN) - 1) // Whatever's been bought

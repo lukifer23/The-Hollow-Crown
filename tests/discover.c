@@ -11,7 +11,7 @@ static const Save everywhere = {.windows = 15, .made = SAW_SNOWFAIR | 4095u | 63
                                 .knock = ENTERED_BOUGH | MET_JOSS, .frost = FROST_KNOWN, .crypt = CRYPT_BITS, .briar = BRIAR_BITS, .wild = WILD_BITS, .court = COURT_BITS,
                                 .inn = INN_OPENED | (CELLAR_HOARD * 2 - READ_CELLAR) | (HIRED_FIG * 2 - 1),
                                 .hold = HOLD_BITS, .march = MARCH_BITS, .marchSites = MARCH_SIGHTS, .choir = (CHOIR_BITS & ~BELL_CHOSEN) | BELL_HOME, .ember = EMBER_BITS & ~SEAM_TODAY, .deep = DEEP_BITS,
-                                .coast = COAST_BITS, .city = CITY_BITS, .table = TABLE_BITS & ~RETURNED_HOURS, .skies = 0x1ff, .pets = 15u * MET_PET | 4u << BOND | 4u << (BOND + 3) | 4u << (BOND + 6) | 3u << LESSONS, .heardTunes = {~0u, ~0u, (1u << (THEMES - 64)) - 1}, .bells = 1, .calls = 4095, .visits = TOAST_SHARE - 1, .sunrises = 1, .frames = FRAMES_BITS, .arms = SAW_CELLAR | MET_VELVET | 0xff, .oddities = ODD_BITS, .keeping = 0xffffff | 7u * SET_SHOWN, .snow = MET_YARA | WOKE_RIME | RANG_GONG, .suns = SUNS_ALL, .isles = LOOKED_UP * 2 - 1, .teapot = FIFTH_UP * 2 - 1, .gully = (GULLY_BITS & ~(HAD_SUPPER | 7 * GAVE_BACK)) | BORROWED * GAVE_BACK,
+                                .coast = COAST_BITS, .city = CITY_BITS, .table = TABLE_BITS & ~RETURNED_HOURS, .skies = 0x1ff, .pets = 15u * MET_PET | 4u << BOND | 4u << (BOND + 3) | 4u << (BOND + 6) | 3u << LESSONS, .heardTunes = {~0u, ~0u, (1u << (THEMES - 64)) - 1}, .bells = 1, .calls = 4095, .visits = TOAST_SHARE - 1, .sunrises = 1, .frames = FRAMES_BITS, .arms = SAW_CELLAR | MET_VELVET | 0xff, .oddities = ODD_BITS, .keeping = 0xffffff | 7u * SET_SHOWN, .snow = MET_YARA | WOKE_RIME | RANG_GONG, .suns = SUNS_ALL, .isles = LOOKED_UP * 2 - 1, .teapot = FIFTH_UP * 2 - 1, .wave = WAVE_BITS & ~(HAS_SOUP | BEAT_PLUG), .gully = (GULLY_BITS & ~(HAD_SUPPER | 7 * GAVE_BACK)) | BORROWED * GAVE_BACK,
                                 .wildLife = {WILLOWS_DISTRICT | ACTION_NOTED, GREYWATER | ACTION_NOTED, WHITE_SPINE | ACTION_NOTED, ROOT_EDGE | ACTION_NOTED,
                                              BOUGH_PATHS | ACTION_NOTED, EMBER_TOWN | ACTION_NOTED, SHINING_SHORE | ACTION_NOTED, CAPITAL_STREETS | ACTION_NOTED}};
 
@@ -69,7 +69,7 @@ static void needleWalks(void) {
                     fprintf(stderr, "Lost from %s to %s in %s (site %d)\n", places[farStops[from].area].name, places[goal].name, places[at].name, t ? t->site : -9);
                     abort();
                 }
-                int next = leadsTo(t->site);
+                int next = potToward(t->site, goal) >= 0 ? potToward(t->site, goal) : leadsTo(t->site);
                 if (next < 0 || next == at) {
                     fprintf(stderr, "No door at site %d, %s, on the way to %s\n", t->site, places[at].name, places[goal].name);
                     abort();
@@ -172,7 +172,7 @@ void boardChecks(void) {
     static const int chapters[] = {Q_KEEPER, Q_EMBER, Q_DEEP, Q_COAST, Q_CITY, Q_MEETING};
     for (int i = 0; i < COUNT(chapters); i++) {
         Save p = everywhere;
-        p.isles = p.teapot = 0;
+        p.isles = p.teapot = p.wave = 0;
         if (chapters[i] < Q_MEETING)
             p.table = 0, memset(p.news, 0, sizeof p.news);
         if (chapters[i] < Q_CITY)
@@ -591,7 +591,7 @@ void fineryChecks(void) {
         before = p;
         assert(buyFinery(&p, i) && !memcmp(&p, &before, sizeof p)); // Never twice
     }
-    assert(!p.gold && fineryOwned(&p) == HOLLY_CROWN + 1 && ownsFinery(&p, COZY_HAT) && p.finery == FINERY_BITS);
+    assert(!p.gold && fineryOwned(&p) == HOLLY_CROWN + 2 && ownsFinery(&p, COZY_HAT) && ownsFinery(&p, BROLLY_HAT) && p.finery == FINERY_BITS);
     // The reader wants its records in order. A bow and a needle used to be written
     // the wrong way round, and then nothing could be saved until the needle was let go.
     for (int bare = 0; bare < 2; bare++)
@@ -667,9 +667,17 @@ static void stepsAgree(Save p, int *stories) {
             resume(&g, there);
             const Task *step = questStep(&g, quest);
             int next = step->site >= 0 && step->site < SITES && sites[step->site].area == at && wayTo(step->site) >= 0 ? leadsTo(step->site) : -1;
+            if (quest == Q_WAVE && p.wave && next >= 0) {
+                int own = seaChapter(&p)->task.site;
+                next = step->site == own ? -1 : potToward(step->site, sites[own].area) >= 0 ? potToward(step->site, sites[own].area) : next;
+            }
             if (next < 0 || been[next])
                 break;
             been[at = next] = true;
+        }
+        if (quest == Q_WAVE && p.wave && t->site != seaChapter(&p)->task.site) { // It has to get there, not only agree with itself
+            fprintf(stderr, "Step %x of the sea ends at '%s', not '%s'\n", p.wave, t->goal, seaChapter(&p)->task.goal);
+            abort();
         }
         if (at != star) {
             fprintf(stderr, "The star for story %d is in %s, but it goes on in %s\n", quest, places[star].name, places[at].name);
@@ -822,6 +830,9 @@ void spotChecks(void) {
                                    ON_ISLE * 2 - 1, LIT_HOMEWARD * 2 - 1, ASKED_YARA | LAMP_BITS, ASKED_YARA | GOT_RING | GOT_GLASS, ASKED_YARA | GOT_WICK, ASKED_YARA, 0};
     static const unsigned pot[] = {FOUND_FIFTH * 2 - 1, SHEEP_HOME * 2 - 1, MET_MIZZLE * 2 - 1, SAW_HALFWAY * 2 - 1, ABOARD_POT * 2 - 1, KETTLE_ON * 2 - 1, KETTLE_ON - 1,
                                    ASKED_POT | GOT_SPARK | GOT_TEA_LEAF, ASKED_POT | ALL_TEA, ASKED_POT, 0};
+    static const unsigned sea[] = {FOUND_SIXTH | (SAW_HIGH_TIDE * 2 - 1), SAW_HIGH_TIDE * 2 - 1, RAIN_TUNE * 2 - 1, HEARD_DRIPS * 2 - 1, GOT_BROLLY * 2 - 1, SAW_DRIP_END * 2 - 1, ASKED_WAVE, 0};
+    for (int i = 0; i < COUNT(sea); i++)
+        p.wave = sea[i], stepsAgree(p, &stories), waysFromEverywhere(p, &asked);
     for (int i = 0; i < COUNT(pot); i++)
         p.teapot = pot[i], stepsAgree(p, &stories), waysFromEverywhere(p, &asked);
     for (int i = 0; i < COUNT(gap); i++)

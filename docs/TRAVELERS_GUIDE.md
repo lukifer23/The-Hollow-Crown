@@ -2479,6 +2479,38 @@ Saltwake is a walk south from Brindlewick on the salt road, and it's open from y
 
 </details>
 
+## The Sea That Fell Up
+
+**The forty-eighth chapter, and you don't have to fight anything.** Once the fifth star is up, go and see Nought again. Then take the big spoon in the teapot. It'll ask where you'd like to go, and **Drip End** is on the list now.
+
+![The Sea That Fell Up in four pictures: a town with the sea for a ceiling and a waterspout in the middle, a reef with five jellyfish in a row, a star looking out of a striped lighthouse, and a very large round fish with a worried face](shots/sea/sea.jpg)
+
+1. **Borrow an umbrella.** Dabble has a yellow one, on the west side of town. It goes on your head, and you can keep it.
+2. **Listen to Tiddle,** who's standing by the barrels and getting wet on purpose. It's a tune, and it goes middle, high, low.
+3. **Turn the gutters.** There are three. Press **A** by a barrel to turn the one above it, and look at the notes painted on it. Tiddle will tell you how many are right.
+4. **Go up the waterspout.** You're on the bottom of the top now. This is High Tide.
+5. **Bounce.** Jump on the first jellyfish and keep going to the lighthouse. If you miss one, the sand's soft.
+
+![Four people who live under the sea: Dabble in a hat made of an umbrella, Tiddle by a barrel, Mrs. Spout in front of an enormous pan, and Bilge by a striped hut](shots/sea/people.jpg)
+
+### The Plug
+
+Past the gold line on the reef there's a very big fish with the hiccups. **You never have to go in there,** and there's a red sign to say so. Every hiccup sends out a wave.
+
+* **If you'd rather not fight:** ask Mrs. Spout for a mug of soup with a lid on it, and take it up. It works.
+* **If you would:** jump over the waves, or walk behind them. Get the fish to follow you past a patch of kelp, and press **A** to let the kelp go. That's when to hit it. A few Splots come too. They're small and a bit cross.
+* **Either way** the hiccups stop, nobody's hurt, and there's a chest at the back.
+
+There's a new waybell in town, called Splash.
+
+<details>
+<summary>Stuck?</summary>
+
+* **The tune won't come right:** every gutter has four notes, lowest, low, middle and high. The last gutter wants low, not lowest. That's the one that catches people.
+* **Missing the jellyfish:** only the first one needs a jump. After that, keep walking toward the next and they'll do the jumping.
+
+</details>
+
 ## The Flying Teapot
 
 **The forty-seventh chapter, and there's nothing to fight in it.** Once there are four new stars up, go back to the Starless Isles and talk to Nought. Rime's lamp still takes you.

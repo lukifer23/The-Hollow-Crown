@@ -130,7 +130,8 @@ enum {
     TRICKS_PAGE, // Three signals and somebody watching. See together.h
     FAIR_GAME,   // Hoops, a bell and snowballs. See snowfair.h
     MAKING_PAGE, // Fifteen things to make by hand
-    POT_FLIGHT   // Twelve rings of steam. See teapot.h
+    POT_FLIGHT,  // Twelve rings of steam. See teapot.h
+    POT_CHOICE   // Where to? See sea.h
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -182,6 +183,7 @@ enum {
     Q_MEETING = 44,
     Q_STARS = 45,
     Q_TEAPOT = 46,
+    Q_WAVE = 47,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -192,6 +194,7 @@ enum {
 #include "homecoming.h"
 #include "snowfair.h"
 #include "teapot.h"
+#include "sea.h"
 typedef struct {
     uint64_t chapters, sides; // One bit each, and room for 64 of either
 } BoardNews;
@@ -386,6 +389,8 @@ enum {
     SHED_ROOM = 105,
     HALFWAY = 106, // Halfway Rock. See teapot.h.
     TEAPOT_ROOM = 107,
+    DRIP_END = 108, // With the sea on the ceiling. See sea.h.
+    HIGH_TIDE = 109,
     AREAS
 };
 typedef struct {
@@ -915,7 +920,7 @@ enum {
     SPOOR_LAST = SPOOR + 4,
     HOMELY, // Six. One more thing to do in each house.
     WAYBELL = HOMELY + 6, // One for each place on the world map, in the same order. See waybell.h.
-    WAYBELL_LAST = WAYBELL + 30,
+    WAYBELL_LAST = WAYBELL + 31,
     CALL_DOOR, // Seven of each, in the order of callers.h
     CALL_OUT = CALL_DOOR + 7,
     CALL_AGAIN = CALL_OUT + 7,
@@ -1115,6 +1120,20 @@ enum {
     HALF_SIGN = FOLD_SHEEP + CLOUD_SHEEP,
     HALF_WELL,
     HALF_HUT,
+    SEA_POT, // Drip End. See sea.h
+    DABBLE,
+    TIDDLE,
+    MRS_SPOUT,
+    BILGE,
+    GUTTER,
+    WATERSPOUT = GUTTER + GUTTERS,
+    SEA_BOAT,
+    SPOUT_DOWN, // High Tide
+    HARBOR_LIGHT,
+    TIDE_SIGN,
+    KELP_BED,
+    PLUG_FRIEND = KELP_BED + KELP_BEDS,
+    PLUG_CHEST,
     VISITOR_CHAIR, // One in every town. See news.h
     BOOK_STAND_SITE = VISITOR_CHAIR + CHAIRS, // In the cottage, if you've put it out
     LAST_SITE = BOOK_STAND_SITE,
@@ -1550,6 +1569,7 @@ typedef struct {
     ShowTent show;
     IsleGame isle;
     TeapotTrip teapot;
+    SeaTrip sea;
     int lastStory, storyTimer;
     bool regionChart, peopleChart;
     int chartPan; // -1 north, +1 Bellcut, +2 Saltwake, 0 follows the landmark
@@ -2207,6 +2227,31 @@ bool herding(const Game *g);
 int sheepIn(const Game *g);
 const char *teapotVisit(Game *g, int site);
 void teapotTick(Game *g);
+enum { POT_PLACES = 6 };
+void takeSpoon(Game *g, int area);
+extern const Point jellies[JELLIES], kelpBeds[KELP_BEDS], dripBarrels[GUTTERS];
+bool waveOpen(const Save *p); // The sea that fell up. See sea.h
+bool plugSettled(const Save *p);
+bool validSea(const Save *p);
+bool seaOpen(const Save *p, int site);
+const Chapter *seaChapter(const Save *p);
+const Task *seaTask(const Save *p, int quest);
+const char *seaHint(const Game *g, int quest);
+const char *noughtWave(Game *g);
+int potPlaces(const Save *p, int *area);
+const char *potPlaceName(int area);
+void openPotChoice(Game *g);
+int potToward(int site, int goal); // Wherever a spoon should go to get you there, or -1 if it isn't a spoon
+void potChoiceInput(Game *g, unsigned hit);
+const char *seaVisit(Game *g, int site);
+void seaTick(Game *g);
+bool dripSolid(float x, float z, float r, float height);
+bool reefSolid(float x, float z, float r, float height);
+bool seaFoe(int n);
+void wakeSea(Game *g);
+int seaBlow(Game *g, int n, int amount);
+void seaWon(Game *g, int n);
+void plugMood(Game *g, int n, float d);
 bool halfwaySolid(float x, float z, float r, float height);
 Point sheepStand(int k);
 Point sheepAim(float x, float z);
@@ -2649,9 +2694,9 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { STORY_PRINTS = 54 };
+enum { STORY_PRINTS = 56 };
 // The last five woodcuts. The closing pages use them as well.
-enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE };
+enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 StoryCard finaleCard(const Save *p, int page);

@@ -170,7 +170,8 @@ float targetHeight(int kind) {
         [TIN_GUARD] = 1.2f,  [MOTHLIGHT] = 1.3f,   [EMPTY_ARMOR] = 2,
         [SNOWLING] = .8f,    [FLURRY] = 1.3f,      [BAD_WINTER_FOE] = 2.1f,
         [SNAFFLER] = 1,       [SLINGER] = 1,       [GRUMBLE] = .7f,      [MA_SNAFFLE] = 1.9f,
-        [HARROW] = 1.1f,     [SPOUT] = 1.5f,      [DRAUGHT] = 1.7f,   [HARP] = 2};
+        [HARROW] = 1.1f,     [SPOUT] = 1.5f,      [DRAUGHT] = 1.7f,   [HARP] = 2,
+        [SPLOT] = .5f,       [PLUG] = 1.6f};
     _Static_assert(COUNT(center) == SPECIES, "body centers");
     return center[kind];
 }

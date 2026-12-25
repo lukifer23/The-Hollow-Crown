@@ -471,6 +471,7 @@ static void (*const checks[])(void) = {
     homecomingChecks,
     snowfairChecks,
     teapotChecks,
+    seaChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -888,6 +889,21 @@ int main(int argc, char **argv) {
         meetingWalk(true);
         readyOrNotWalk();
         teapotWalk();
+    } else if (!strcmp(argv[2], "fellup")) {
+        owlholdWalk(false);
+        marchWalk(true);
+        keeperWalk(false, true);
+        frostWalk();
+        emberWalk();
+        deepWalk();
+        travelTo(PILLOW_DOOR);
+        use(PILLOW_DOOR);
+        coastWalk();
+        cityWalk();
+        meetingWalk(true);
+        readyOrNotWalk();
+        teapotWalk();
+        seaWalk();
     } else if (!strcmp(argv[2], "underarug")) {
         beforeBellWalk();
         cellarWalk();

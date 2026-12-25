@@ -1235,3 +1235,13 @@ Handmade hats and coats aren't bought, so `ownsFinery` and `canWear` ask `handMa
 The sheep aren't saved, only whether they're in. `sheepAim` tells a sheep which way the gap is, round the fence if it has to be, and a sheep that's been walked into a corner nips back past you. Everything else they do is walking away from you.
 
 `p->teapot` has thirteen steps and the best flight. Two things grew to make room for the islands: `p->moreBells` carries on from `p->bells`, and `p->heardTunes` has a third word. `bellRung` is the only way to ask about a bell.
+
+## The sea
+
+[seaplan.c](../src/game/seaplan.c) has both places and what's solid in them. [sea.c](../src/game/sea.c) has the chapter, the gutters, the bouncing and the Plug, and [render/sea.c](../src/render/sea.c) draws all of it.
+
+**A spoon can go to more than one place,** so `wayTo` isn't enough to say where it leads. `potToward(site, goal)` says which stop gets you closer. Anything that follows a route in its head has to ask it, and `stepsAgree` in [discover.c](../tests/discover.c) checks that every step of this chapter ends up where it should.
+
+`p->wave` has thirteen steps. Which way the gutters have been left isn't saved, only that they've been right.
+
+**Maps of rooms shrink to fit** in `underMap`, whatever scale somebody picked or forgot to pick.

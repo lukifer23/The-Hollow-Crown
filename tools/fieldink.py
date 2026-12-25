@@ -3084,6 +3084,41 @@ def tangle_harp(n, key):
     return finish(p, "step")
 
 
+@artist("LEAF_SPLOT")
+def a_splot(n, key):
+    p = setting(n, "grass")
+    coat("#6fc0d6", "30 190 Q 60 172 124 174 Q 196 172 222 192 Q 190 210 124 210 Q 58 210 30 190 Z")
+    coat("#58b8dc", "72 186 Q 66 130 104 96 Q 122 78 126 40 Q 142 80 160 100 Q 188 134 180 186 Q 126 204 72 186 Z")
+    trace(WHITE, 4, "90 160 Q 88 130 108 112")
+    for x in (108, 146):
+        dot(x, 138, 11, WHITE, INK, 2); dot(x + 1, 140, 5, DARK)
+    line(INK, 4, (94, 120), (117, 128)); line(INK, 4, (160, 120), (137, 128))
+    trace(INK, 3.4, "114 166 Q 127 156 140 166")
+    for x, y in ((48, 120), (204, 104), (212, 150), (40, 158)):
+        coat("#9be0ec", f"{x} {y-12} Q {x+9} {y+4} {x} {y+8} Q {x-9} {y+4} {x} {y-12} Z")
+    return finish(p, "step")
+
+
+@artist("LEAF_PLUG")
+def the_plug(n, key):
+    p = setting(n, "grass")
+    coat("#9fb4c4", "28 196 Q 126 172 224 196 Q 126 222 28 196 Z")
+    for i in range(15):
+        a = pi * (.98 + 1.04 * i / 14)
+        x, y = 126 + 74 * cos(a), 122 + 68 * sin(a)
+        trace(INK, 9, f"{x} {y} L {126 + 95 * cos(a)} {122 + 88 * sin(a)}"); trace("#c88f35", 5, f"{x} {y} L {126 + 93 * cos(a)} {122 + 86 * sin(a)}")
+    coat("#f08a7c", "54 122 Q 18 96 16 128 Q 22 152 56 138 Z"); coat("#f08a7c", "198 122 Q 234 96 236 128 Q 230 152 196 138 Z")
+    coat("#f6b84e", "52 126 Q 52 52 126 50 Q 200 52 200 126 Q 198 194 126 196 Q 54 194 52 126 Z")
+    coat("#fff0cf", "60 146 Q 126 168 192 146 Q 184 192 126 194 Q 68 192 60 146 Z", None)
+    for x in (98, 154):
+        dot(x, 106, 17, WHITE, INK, 2); dot(x, 109, 8, DARK); dot(x - 3, 105, 2.6, WHITE)
+    line(INK, 6, (76, 80), (108, 90)); line(INK, 6, (176, 80), (144, 90))
+    dot(126, 142, 14, "#f08a7c", INK, 2); dot(126, 142, 8, DARK)
+    for x, y, r in ((176, 34, 8), (192, 20, 5), (164, 20, 4)):
+        dot(x, y, r, "#e9fbff", INK, 1.4)
+    return finish(p, "step")
+
+
 def main():
     book = load()
     if {p["key"] for p in book} != subjects.keys():

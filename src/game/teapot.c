@@ -216,17 +216,22 @@ bool potNext(Game *g) {
 }
 
 // ---- The way there. You've already arrived, if anybody asks. This is only how.
-static void land(Game *g, bool away) {
-    if (away)
+static void land(Game *g, int area) {
+    if (area == DRIP_END)
+        enter(g, DRIP_END, 0, -11.2f), g->p.yaw = g->face = 0;
+    else if (area == HALFWAY)
         enter(g, HALFWAY, 0, -9), g->p.yaw = g->face = 0;
     else
         enter(g, STARLESS, -4.9f, 3.2f), g->p.yaw = g->face = 2.6f, g->isle = (IsleGame){.ground = {-4.9f, 3.2f}};
 }
-static void takeSpoon(Game *g, bool away) {
-    land(g, away);
-    g->p.teapot |= SAW_HALFWAY;
+void takeSpoon(Game *g, int area) {
+    land(g, area);
+    if (area == HALFWAY)
+        g->p.teapot |= SAW_HALFWAY;
+    if (area == DRIP_END)
+        g->p.wave |= SAW_DRIP_END;
     g->save = 1;
-    g->teapot = (TeapotTrip){.gone = 1, .to = away};
+    g->teapot = (TeapotTrip){.gone = 1, .to = area};
     g->page = POT_FLIGHT;
     g->sound = BIRD;
 }
@@ -426,11 +431,15 @@ static const char *countLegs(Game *g, int k) {
 static const char *signpost(Game *g) {
     static const char *const words[] = {"Four arrows, for four islands. Somebody with five points has crossed them all out. NOT HERE. NOT HERE EITHER. COLD. And, very small, OH ALL RIGHT, HERE.",
                                         "Under the paint you can nearly read what they used to say. One of them has a wave on it. One has a bell. One's upside down."};
+    static const char *const later[] = {"Somebody's stuck a gold star over the crosses, on the arrow with a wave on it. That's ONE.", "One has a bell on it. One's upside down. And there's one that nobody can read."};
     g->sound = UI;
-    return TURN(words);
+    return g->p.wave & SIXTH_UP ? TURN(later) : TURN(words);
 }
 static const char *skyMap(const Save *p) {
     unsigned k = p->teapot;
+    if (p->wave & SAW_DRIP_END)
+        return p->wave & SIXTH_UP ? "Drip End's on the map now, with the sea drawn in upside down. You add a very small lighthouse, and a smile. Three lines still go off the edges."
+                                  : "You draw Drip End. Then you turn the pencil over and draw the sea.";
     return !(k & SAW_HALFWAY)   ? "A great big map of the sky, with nothing on it. Somebody's written in the corner. 'DRAW IT YOURSELF. THAT'S THE FUN BIT.'"
            : !(k & FOUND_FIFTH) ? "You draw Halfway Rock on the map, and a sheep. You draw six more sheep. It's a very good map now."
                                 : "Nought's island, and Halfway Rock. And four lines going off the edges, the same way as the arrows on the signpost. There's a lot of map left.";
@@ -458,14 +467,14 @@ const char *teapotVisit(Game *g, int site) {
         g->sound = RUSTLE;
         return NULL;
     case HALF_POT:
-        takeSpoon(g, false);
+        openPotChoice(g);
         return NULL;
     case POT_OUT:
-        land(g, false);
+        land(g, STARLESS);
         g->sound = RUSTLE;
         return NULL;
     case POT_WHEEL:
-        takeSpoon(g, true);
+        openPotChoice(g);
         return NULL;
     case STAR_CHART:
         g->sound = UI;

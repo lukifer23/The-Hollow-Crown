@@ -224,6 +224,14 @@ Soundscape listenTo(const Game *g) {
         s.theme = M_HALFWAY;
         s.wind = .16f;
         s.water = .2f * nearSound(p, 8.8f, 7.4f, 6);
+    } else if (a == DRIP_END) {
+        s.theme = M_DRIPS;
+        s.water = .3f;
+        s.birds = 0;
+    } else if (a == HIGH_TIDE) {
+        s.theme = p->z > TIDE_LINE && !plugSettled(p) ? M_HICCUPS : M_UPSIDE;
+        s.water = .22f;
+        s.birds = 0;
     } else if (a == TEAPOT_ROOM) {
         s.theme = M_KETTLE;
         s.room = .2f;

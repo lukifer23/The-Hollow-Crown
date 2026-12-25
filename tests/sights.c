@@ -172,7 +172,8 @@ static void toOsier(char *list) {
     }
 }
 // POT="name bits area x z yaw what n ex ey ez yaw pitch;..." is the Flying Teapot. "map" is a map, "book" n a chapter, "hat" wears it, "talk" n a site
-static void atTheTeapot(char *list) {
+// SEA is the same again for the Sea That Fell Up
+static void atTheTeapot(char *list, bool sea) {
     for (char *s = strtok(list, ";"); s; s = strtok(NULL, ";")) {
         char name[40], what[20];
         int area, n;
@@ -180,8 +181,8 @@ static void atTheTeapot(char *list) {
         float x, z, face, ex, ey, ez, ew, ep;
         assert(sscanf(s, "%39s %x %d %f %f %f %19s %d %f %f %f %f %f", name, &bits, &area, &x, &z, &face, what, &n, &ex, &ey, &ez, &ew, &ep) == 13);
         Save p = everywhere;
-        p.teapot = bits, p.area = area, p.x = x, p.z = z, p.yaw = face, p.clock = outside(area) ? 43200 : 21600;
-        wearFinery(&p, COZY_HAT, true);
+        p.teapot = sea ? FIFTH_UP * 2 - 1 : bits, p.wave = sea ? bits : 0, p.area = area, p.x = x, p.z = z, p.yaw = face, p.clock = outside(area) ? 43200 : 21600;
+        wearFinery(&p, sea ? BROLLY_HAT : COZY_HAT, true);
         static Game h;
         h = (Game){.p = p, .opt = {.mode = 1, .res = 2, .steady = true}};
         resume(&h, h.p);
@@ -257,8 +258,12 @@ static void atTheFair(char *list) {
     }
 }
 bool __wrap_frame(Game *g) {
+    if (getenv("SEA")) {
+        atTheTeapot(strdup(getenv("SEA")), true);
+        exit(0);
+    }
     if (getenv("POT")) {
-        atTheTeapot(strdup(getenv("POT")));
+        atTheTeapot(strdup(getenv("POT")), false);
         exit(0);
     }
     if (getenv("FAIR")) {

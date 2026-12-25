@@ -430,6 +430,10 @@ void room(int a) {
         hollowRoom(a);
     else if (a == HALFWAY)
         halfwayGround();
+    else if (a == DRIP_END)
+        dripGround();
+    else if (a == HIGH_TIDE)
+        reefGround();
     else if (a == TEAPOT_ROOM)
         teapotRoom();
     else if (a == STARLESS)

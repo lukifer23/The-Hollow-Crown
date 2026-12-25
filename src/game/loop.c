@@ -260,6 +260,10 @@ static void menu(Game *g, Cmd c) {
         fairInput(g, c);
         return;
     }
+    if (g->page == POT_CHOICE) {
+        potChoiceInput(g, c.hit);
+        return;
+    }
     if (g->page == POT_FLIGHT) {
         flyPot(g, c);
         return;
@@ -740,6 +744,7 @@ static void playTick(Game *g, Cmd c) {
     osierTick(g);
     snowfairTick(g);
     teapotTick(g);
+    seaTick(g);
     if (g->saved)
         g->saved--;
     if (g->respond)

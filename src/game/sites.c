@@ -103,6 +103,8 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [SHED_ROOM] = {"The Making Shed", 6, 5, true},
                              [HALFWAY] = {"Halfway Rock", HALF_WIDE, HALF_WIDE, true},
                              [TEAPOT_ROOM] = {"The Flying Teapot", 6, 5, true},
+                             [DRIP_END] = {"Drip End", 18, 18, true},
+                             [HIGH_TIDE] = {"High Tide", REEF_WIDE, REEF_DEEP, true},
                              [TREASURE_HALL] = {"The Treasure Cellar", 13, 12, true},
                              [BIG_ROOM] = {"The big room", BIG_WIDE, BIG_DEEP, true},
                              [BACK_YARD] = {"The back yard", YARD_WIDE, YARD_DEEP, false},
@@ -796,7 +798,26 @@ const Site sites[SITES] = {
     [HALF_SIGN] = {HALFWAY, 7.6f, -2.2f, 0xffdf9a, "Read the signpost", ""},
     [HALF_WELL] = {HALFWAY, 7.6f, 5.9f, 0x8fdcf0, "Look in the upside-down well", ""},
     [HALF_HUT] = {HALFWAY, -8.6f, -.2f, 0xffdf9a, "Knock at the hut", ""},
+    [SEA_POT] = {DRIP_END, 0, -11.9f, 0xffd66e, "Take the big spoon", ""},
+    [DABBLE] = {DRIP_END, -6.4f, 2.4f, 0xffd84a, "Dabble  /  Mender of umbrellas", ""},
+    [TIDDLE] = {DRIP_END, 1.9f, -4.6f, 0x8fdcf0, "Tiddle  /  Wet on purpose", ""},
+    [MRS_SPOUT] = {DRIP_END, 6.4f, 3, 0xff9a7c, "Mrs. Spout  /  Soup of the day", ""},
+    [BILGE] = {DRIP_END, -2.4f, 10.4f, 0x7fa8e8, "Bilge  /  Harbor master", ""},
+    [GUTTER + 0] = {DRIP_END, -4.4f, -4, 0x9fdcf0, "Turn the first gutter", ""},
+    [GUTTER + 1] = {DRIP_END, 0, -5, 0x9fdcf0, "Turn the middle gutter", ""},
+    [GUTTER + 2] = {DRIP_END, 4.4f, -4, 0x9fdcf0, "Turn the last gutter", ""},
+    [WATERSPOUT] = {DRIP_END, 0, 1.6f, 0x8fe8ff, "Go up the waterspout", ""},
+    [SEA_BOAT] = {DRIP_END, -10.3f, -5, 0xffdf9a, "The resting boat", ""},
+    [SPOUT_DOWN] = {HIGH_TIDE, 0, -20, 0x8fe8ff, "Down the waterspout", ""},
+    [HARBOR_LIGHT] = {HIGH_TIDE, 11.6f, -14.9f, 0xffe38a, "Look up at the harbor light", ""},
+    [TIDE_SIGN] = {HIGH_TIDE, -3, -.4f, 0xffb45e, "Read the sign", ""},
+    [KELP_BED + 0] = {HIGH_TIDE, -6, 8, 0x8fe0a0, "Let the kelp go", ""},
+    [KELP_BED + 1] = {HIGH_TIDE, 6, 8, 0x8fe0a0, "Let the kelp go", ""},
+    [KELP_BED + 2] = {HIGH_TIDE, 0, 14.4f, 0x8fe0a0, "Let the kelp go", ""},
+    [PLUG_FRIEND] = {HIGH_TIDE, 0, 9, 0xffc97a, "The Plug  /  Much better, thank you", ""},
+    [PLUG_CHEST] = {HIGH_TIDE, 3.4f, 17.4f, 0xffd66e, "The plughole chest", ""},
     [WAYBELL + MAP_HALFWAY] = {HALFWAY, 3.4f, -10.4f, 0xffd25a, "The waybell", ""},
+    [WAYBELL + MAP_DRIP] = {DRIP_END, 3.6f, -11.6f, 0xffd25a, "The waybell", ""},
     [YEAR_WHEEL] = {FIELD, -37, -26.5f, 0xffc55e, "The wheel on the green", ""},
     [YEAR_CHOCK] = {FIELD, -34.8f, -25.6f, 0xffc55e, "The wedge", ""},
     [FIRST_LEAF + 0] = {WINDMERE, -21, 15, 0xffc64a, "The last leaf that never fell", ""},
@@ -1494,5 +1515,5 @@ Site liveSite(const Game *g, int id) {
     return s;
 }
 bool openAir(int area) {
-    return area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == OSIER_TOWN || area == SNOW_FAIR || area == BACK_YARD || hollowOf(area) >= 0;
+    return area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == OSIER_TOWN || area == SNOW_FAIR || area == BACK_YARD || area == HIGH_TIDE || hollowOf(area) >= 0;
 }

@@ -957,6 +957,28 @@
       "text": "Somebody got up in the middle of a tune, a hundred years ago. It's been trying to work out the end ever since. Loudly.",
       "look": "Read Dot's hunt book, beside Brock's at Owlhold.",
       "note": "Jump the notes. One peg shines. Turn that one, three times over. The end turned out to be the beginning, but slower."
+    },
+    {
+      "id": 87,
+      "key": "LEAF_SPLOT",
+      "group": "NEIGHBOR_BOOK",
+      "name": "Splot",
+      "type": "Puddle, in a temper",
+      "home": "High Tide, over Drip End",
+      "text": "It's a bit of the sea that got left behind when the rest fell up. It's cross about it. It jumps, and it lands, and it goes splot.",
+      "look": "Go up the waterspout at Drip End, and look past the gold line.",
+      "note": "It's only a puddle once it's calmed down. Tiddle has jumped in every one of them. They seem to like it."
+    },
+    {
+      "id": 88,
+      "key": "LEAF_PLUG",
+      "group": "NEIGHBOR_BOOK",
+      "name": "The Plug",
+      "type": "Pufferfish, with hiccups",
+      "home": "High Tide, over Drip End",
+      "text": "A fish as big as a cottage, sitting on the plughole of the sea. It's had the hiccups for three hundred years. You'd be cross too.",
+      "look": "Read the sign by the gold line, up at High Tide.",
+      "note": "It can't move, or the sea would all fall down again. It isn't stuck. It's being careful. Soup helps, if it's hot."
     }
   ]
 }

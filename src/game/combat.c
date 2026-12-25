@@ -56,7 +56,7 @@ void fire(Game *g, int n, int weaponId, float x, float z, float yaw, float reach
 }
 bool bigFoe(int n) {
     return n == UNDERTOW || n == OLD_HEDGE_FOE || (n >= QUARRY_FOES && n < QUARRY_FOES + QUARRIES) || n == KING_FOE ||
-           n == COPPER_FOE || n == COLOSSUS_FOE || n == BIG_DIM_FOE || n == LOOKING_FOE || n == EMPTY_FOE || n == WINTER_FOE || n == MA_FOE || hollowFoe(n);
+           n == COPPER_FOE || n == COLOSSUS_FOE || n == BIG_DIM_FOE || n == LOOKING_FOE || n == EMPTY_FOE || n == WINTER_FOE || n == MA_FOE || n == PLUG_FOE || hollowFoe(n);
 }
 // Heavy blows stop anybody once. Something this big then plants its feet, so
 // that one move can't keep it from ever having a turn. A caught blow still does.
@@ -119,6 +119,8 @@ void strike(Game *g, int n, int id, int amount) {
     if (winterFoe(n) && !(amount = winterBlow(g, n, amount)))
         return;
     if (gullyFoe(n) && !(amount = gullyBlow(g, n, amount)))
+        return;
+    if (seaFoe(n) && !(amount = seaBlow(g, n, amount)))
         return;
     if (hollowFoe(n) && !(amount = hollowBlow(g, n, amount)))
         return;
@@ -214,6 +216,10 @@ void strike(Game *g, int n, int id, int amount) {
     }
     if (gullyFoe(n)) {
         gullyWon(g, n);
+        return;
+    }
+    if (seaFoe(n)) {
+        seaWon(g, n);
         return;
     }
     if (hollowFoe(n)) {

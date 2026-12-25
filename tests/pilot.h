@@ -128,6 +128,8 @@ void midwinterWalk(void);
 void isleHop(int to, float x, float z);
 void teapotChecks(void);
 void teapotWalk(void);
+void seaChecks(void); // See sea.c
+void seaWalk(void);
 bool liveOne(int site);
 void togetherChecks(void);
 void smallCircusWalk(void);
