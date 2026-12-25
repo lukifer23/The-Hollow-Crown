@@ -23,6 +23,7 @@ static Save stranger(void) { // Been everywhere, and somehow never said hello to
     p.news[0] = p.news[1] = 0, p.news[2] &= ~((1u << (NEWS_FOLK - 64)) - 1);
     p.homes &= ~MET_TIBB;
     p.tackle = p.show = p.pets = 0, p.isles &= ~MET_NOUGHT;
+    p.band = 0;
     p.skies &= ~(MET_IZZY | 15u << SNOWMEN), p.gully &= ~MET_POCKET, p.arms &= ~MET_VELVET;
     memset(p.shoal, 0, sizeof p.shoal);
     return p;

@@ -457,6 +457,28 @@ int main(int argc, char **argv) {
         assert(drew == (1u << COUNT(spot)) - 1);
         country = FIELD;
     }
+    if (MINE(324)) { // The bandstand, with nobody on it and with everybody, and each thing you can play
+        allowed = .012f;
+        for (int k = 0; k < 6 + INSTRUMENTS; k++) {
+            bool page = k >= 6;
+            country = FIELD;
+            g = (Game){.page = page ? BAND_PAGE : PLAY, .poseTime = 40 + 37 * k};
+            g.p = (Save){.hp = 100, .area = FIELD, .x = 1, .z = 3, .clock = 9000, .flags = ARMED | DEED, .band = BAND_MET | 255u * TUNE_KNOWN | (page ? (unsigned)(k - 6) << BAND_CHOICE : 0)};
+            g.band.concert = k > 0 && !page ? 900 - 97 * k : 0;
+            g.band.ring = page ? 14 : 0;
+            eye = (V){STAND_X + 4 * sinf(k * 1.3f + PI), ground(STAND_X, STAND_Z) + 1.9f, STAND_Z + 6 * cosf(k * 1.3f + PI)};
+            if (page)
+                bandCamera(&g);
+            nv = printCount = 0;
+            if (page)
+                bandPlayer(&g);
+            else
+                bandScene(&g);
+            assert(nv > 900);
+            scan(page ? instrumentNames[k - 6] : k ? "A concert" : "The bandstand", false, one ? 20 : 0);
+            places_++;
+        }
+    }
     if (MINE(320)) { // The Snug, in every color, with every picture up and somebody round
         allowed = .012f;
         g = (Game){.page = PLAY, .poseTime = 77};

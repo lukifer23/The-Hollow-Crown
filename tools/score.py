@@ -80,6 +80,19 @@ phrases = {
     "onemorehour": ("Dm Dm Gm Dm", "d - - d e f / d - - . . . / g - f e - f / d - - - . ."),
     "dongdong": ("Dm Am Dm A", "d - d - a - / e - e - . . / d - f - a - / c# - e - . ."),
     # Everybody sitting down, and then nobody needing to say anything.
+    # Everybody comes in at once, and it's the first tune anybody learned, grown up.
+    "everybody": ("D G A D","d - a - D - / b - a - g - / a - C# - E - / D - a - f# -"),
+    "allofus": ("Bm G D A","f# a b D b a / g b D - b - / a f# a D - a / C# - b a e -"),
+    "onceagain": ("G D Em A","D - b g b D / a - f# d f# a / b - g e g b / a - - C# - ."),
+    "bigfinish": ("G A Bm D","g b D b D g / a C# E - C# a / b D F# - D b / D - - - - ."),
+    # Leaves. They come down whenever they like, so it does as well.
+    "leafone": ("Am F C G","E - . c - a / . f a - c - / g - e - . c / d - b - - ."),
+    "leaftwo": ("F G Em Am",". a - c - f / g - . d - b / e - g - b - / a - - . e ."),
+    "bonfire": ("C Em F G","e g c - g - / b - g - e - / f a c - a f / g - - d - ."),
+    # Three notes going up, because that's what everything's doing.
+    "budding": ("G C D G","d g b - g - / e g c - - e / f# a D - a - / b - g - - ."),
+    "opening": ("Em C G D","b - g e g b / c - e g - e / d g b D - b / a - f# - - ."),
+    "beesagain": ("C G Am D","E D c - g - / D b g - d - / c a e - a c / d f# a D - ."),
     "roundtable": ("G C Am D", "d - g - b - / c - e - g . / a - c - e - / d - f# a - ."),
     "movealong": ("Em C G D", "g . b g . e / e - g c - . / d - g - b - / a - f# d . ."),
     "borrowed": ("Bm G D A", "f# - - d - - / g - - b - - / a - - f# - - / e - - - . ."),
@@ -276,6 +289,9 @@ pieces = [
     ("STARS", 104, "harp", "mallet", "longglass countingstars _longglass star countingstars _countingstars longglass countingstars"),
     ("CAVES", 98, "harp", "mallet", "plink _greenlight plink pebbles greenlight _plink _greenlight plink"),
     ("ISLES", 88, "harp", "bell", "nearlyten biscuit _nearlyten ninenine biscuit _ninenine nearlyten ten"),
+    ("CONCERT", 148, "reed", "harp", "everybody allofus _everybody onceagain allofus _onceagain bigfinish everybody"),
+    ("FALLING", 178, "viol", "lute", "leafone bonfire _leafone leaftwo leafone _bonfire leaftwo leafone"),
+    ("BLOSSOM", 158, "harp", "mallet", "budding opening _budding beesagain budding _opening beesagain budding"),
 ]
 
 def pitch(token):
@@ -293,7 +309,7 @@ def arrange(theme, tempo, strings, lead, steps):
 
     rush = theme in ("CHASE","BOSS","ECLIPSE")
     quiet = theme in ("HUSH","NIGHT","WICK","WATCH","SKYWORKS","EXCHANGE","HOLD","MARCH","CHOIR","CRYPT","BRIAR","THORNWILD","COURT","WORKINGS","DEEP","DIM","COAST","LOOKING","CITY","VOICE","ARMORY","ROUND","KING","WINTER","DAWN","PASS","SALT","TIPTOE","TREASURE","PILLOW","STARS","CAVES","ISLES")
-    dance = theme in ("INN","HEARTH","ORCHARD","POST","PARADE","BRANCHES","FAIR","SNOWDAY","GULLY","COTTAGE","NEIGHBOR","VISITS","SCHOOL")
+    dance = theme in ("INN","HEARTH","ORCHARD","POST","PARADE","BRANCHES","FAIR","SNOWDAY","GULLY","COTTAGE","NEIGHBOR","VISITS","SCHOOL","CONCERT","BLOSSOM")
     ticking = theme == "CLOCK"
     for line, code in enumerate(bars):
         chords_in_line, melody = phrases[code.strip("_")]
@@ -407,6 +423,17 @@ def arrange(theme, tempo, strings, lead, steps):
                 # Two drips from the gutter that never quite agree.
                 emit(t+1.5, "mallet", top+12, 1.1, .05)
                 emit(t+(4.34 if measure%2 else 3.8), "wood", 69, .5, .036)
+            if theme == "CONCERT":  # A drum for the feet, and everything else on top
+                emit(t+.02, "drum", 45, .9, .13)
+                emit(t+3.02, "drum", 52, .7, .08)
+                if line % 2:
+                    emit(t+.03, "string", third, 3.4, .06)
+                if measure == 0:
+                    emit(t+.04, "bell", top+12, 4, .05)
+            if theme == "BLOSSOM" and measure in (0, 2):
+                emit(t+4.52, "bell", top+19, 2.4, .034)
+            if theme == "FALLING" and measure == 3:
+                emit(t+3.4, "harp", top+12, 3, .06)
             if theme == "SNOWDAY" and measure in (1, 3):
                 emit(t+3.02, "bell", top+12, 3.2, .06)
             if theme == "TIPTOE":

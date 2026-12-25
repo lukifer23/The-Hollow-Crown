@@ -131,6 +131,7 @@ void innHouse(void) {
 
 // People here share the traveler's own bones. A game that nobody plays holds
 // the hair, the coat and the pose.
+int guestHabit = -1;
 void figure(const Game *g, Guest who, V at, float home, float reach, int seed) {
     static Game other;
     if (!inView(at.x, at.z, 1.6f) || behindHouse(g->p.area, at, 1, 2.5f))
@@ -162,6 +163,8 @@ void figure(const Game *g, Guest who, V at, float home, float reach, int seed) {
         memcpy(other.msg, g->msg, sizeof other.msg);
         other.speaking = g->speaking;
     }
+    if (guestHabit >= 0 && !m.talking) // Somebody with a job to do
+        m.habit = guestHabit, m.weight = 1;
     guestManners = &m;
     guestTalking = m.talking;
     traveler(&other, at, face);

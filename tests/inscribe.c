@@ -83,7 +83,8 @@ static void exercises(void) {
     use(WATCH_EXIT);
 }
 static void onTheRoad(void) {
-    go(4, 11.8f);
+    go(6.6f, 11.8f);
+    go(6.6f, 7.6f); // Round the bandstand
     go(4, 3.6f);
     go(0, 4);
     go(0, -8);

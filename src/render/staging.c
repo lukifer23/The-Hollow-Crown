@@ -149,6 +149,15 @@ bool portraitCamera(const Game *g) {
         pitch = .3f;
         return true;
     }
+    if (g->page == TALK && (g->dialog == QUAVER || g->dialog == BANDSTAND)) { // With all those chairs behind
+        const Site *s = sites + QUAVER;
+        float y = surface(FIELD, s->x, s->z);
+        bool all = g->dialog == BANDSTAND;
+        eye = all ? (V){STAND_X - .6f, y + 2.3f, STAND_Z - 7.4f} : (V){s->x - .9f, y + 1.45f, s->z - 2.3f};
+        yaw = all ? .08f : atan2f(s->x + .3f - eye.x, s->z - eye.z);
+        pitch = all ? .16f : .2f;
+        return true;
+    }
     if (g->page == TALK && g->dialog == IZZY_BARR) { // With the weather going on behind
         const Site *s = sites + IZZY_BARR;
         yaw = PI + .5f;

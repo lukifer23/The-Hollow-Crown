@@ -117,6 +117,8 @@ void drawerChecks(void);
 void drawerWalk(void);
 void yearChecks(void);
 void yearWalk(void);
+void bandChecks(void);
+void bandWalk(void);
 int primedPipe(int side);
 void sayHelloWalk(void);
 void whatNextChecks(void);

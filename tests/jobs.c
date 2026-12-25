@@ -81,7 +81,11 @@ static void tables(void) {
                 // A stop never sits on a story's evidence.
                 for (int s = 0; s < SITES; s++)
                     if (area == FIELD && sites[s].area == FIELD && memoryIndex(s) < 0 && s != CART_LOW)
+{
+                        if (dist(sites[s].x - at.x, sites[s].z - at.z) <= TALK_RANGE)
+                            fprintf(stderr, "Slip %d stop %d at %.1f %.1f is too near %s\n", id, k, at.x, at.z, sites[s].name);
                         assert(dist(sites[s].x - at.x, sites[s].z - at.z) > TALK_RANGE);
+                    }
             }
         }
         if (j->kind == ESCORT) {

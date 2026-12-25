@@ -2479,6 +2479,39 @@ Saltwake is a walk south from Brindlewick on the salt road, and it's open from y
 
 </details>
 
+## A Song for Everyone
+
+**Nothing you play is ever wrong, and nothing here is dangerous.** Look for "Wanted: a band" on the notice board, or walk up to the bandstand on the green in Brindlewick and talk to Quaver.
+
+![A concert on the bandstand in the rain, with Orrin, Marn and Talla at the back, and Quaver conducting under an umbrella](shots/band/concert.jpg)
+
+Quaver gives you a tin whistle, and the needle finds the next person who hums. They'll play you their tune, and you play it back, one colored button at a time. If you press a different one, that's a nice note as well, and the tune waits for you.
+
+| Button | Left | Down | Right | Up | Y | B | A | X |
+|---|---|---|---|---|---|---|---|---|
+| Note | D | E | F# | A | B | high D | high E | high F# |
+
+**L1** and **R1** change instrument, once you've got more than one. **START** puts it away.
+
+<details>
+<summary>Who knows a tune</summary>
+
+* In Hearthvale: Orrin, Marn, Talla and Len
+* In Windmere: Ama
+* In Bellwater: Orla
+* On the White Spine: Yara
+* In the Blackroot: Wick
+
+The drum comes with your first tune, the harp with your second, the fiddle with your fourth, the bells with your sixth and the horn with your eighth.
+
+</details>
+
+![Quaver waving a stick, learning Mind the Dark in the Blackroot, and playing a harp and a horn](shots/band/tunes.jpg)
+
+With all eight, get up on the bandstand. Everybody comes. You can have another concert whenever you like, and **Quaver will always let you play whatever you want.** Any tune you know, played from memory, sets everybody nearby dancing.
+
+There's a new tune for autumn as well, and one for spring, and they're all in the musical box once you've heard them.
+
 ## Four Seasons
 
 **Nothing changes until you push the wheel, and nothing here is dangerous.** Look for "It's still summer" on the notice board. The wheel is on the green in Hearthvale, beside Izzy's weather station.

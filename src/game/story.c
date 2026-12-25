@@ -29,6 +29,15 @@ int nearest(Game *g) {
         Site s=liveSite(g,visit);
         if(dist(s.x-p.x,s.z-p.z)<best && visibleSite(g,p.x,p.z,visit)) return visit;
     }
+    // The same for whoever the arrow's sending you to, if you've come right up
+    // and you're looking at them. They might have stopped beside a rabbit.
+    int sent = g->opt.guide ? goal(g)->site : -1;
+    if (sent >= 0 && actorIndex(sent) >= 0 && couldBeIn(sent, p.area) && siteStands(g, sent)) {
+        Site s = liveSite(g, sent);
+        float x = s.x - p.x, z = s.z - p.z, d = dist(x, z);
+        if (s.area == p.area && d < 1.3f && x * sinf(p.yaw) + z * cosf(p.yaw) > .8f * d && visibleSite(g, p.x, p.z, sent))
+            return sent;
+    }
     for (int i = 0; i < SITES; i++) {
         if (!couldBeIn(i, p.area))
             continue;
@@ -178,6 +187,8 @@ void interact(Game *g, int i) {
     if (!latest)
         latest = tellYear(g, i);
     if (!latest)
+        latest = tellTune(g, i);
+    if (!latest)
         latest = tellNews(g, i);
     if (latest) {
         g->page = TALK;
@@ -234,7 +245,7 @@ void interact(Game *g, int i) {
                                : i < BIG_DOOR  ? skyVisit(g, i)
                                : i < STIR_POT  ? petsVisit(g, i)
                                : i == STIR_POT ? (openPot(g), NULL)
-                                               : i == BOOK_STAND_SITE ? (openEverybody(g), NULL) : i >= VISITOR_CHAIR ? chairVisit(g, i) : i >= YEAR_WHEEL ? yearVisit(g, i) : i >= BOTTOM_DRAWER ? threadsVisit(g, i) : i >= SECOND_BOOK ? hollowVisit(g, i) : i >= SNUG_DOOR ? snugVisit(g, i) : i >= HOMEWARD_LAMP ? islesVisit(g, i) : i >= SHOW_JUDGE ? showVisit(g, i) : tackleVisit(g, i);
+                                               : i == BOOK_STAND_SITE ? (openEverybody(g), NULL) : i >= VISITOR_CHAIR ? chairVisit(g, i) : i >= QUAVER ? bandVisit(g, i) : i >= YEAR_WHEEL ? yearVisit(g, i) : i >= BOTTOM_DRAWER ? threadsVisit(g, i) : i >= SECOND_BOOK ? hollowVisit(g, i) : i >= SNUG_DOOR ? snugVisit(g, i) : i >= HOMEWARD_LAMP ? islesVisit(g, i) : i >= SHOW_JUDGE ? showVisit(g, i) : tackleVisit(g, i);
         if (!line)
             return;
     }

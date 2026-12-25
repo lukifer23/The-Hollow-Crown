@@ -303,6 +303,11 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x200034, 0xff|1<<22), # a full page with nothing on it
               current[:92] + pack('<II', 0x200034, 1|1<<8), # a wedge in a wheel that is stuck
               current[:92] + pack('<II', 0x200034, 0),
+              current[:92] + pack('<II', 0x200035, 1<<1), # a tune from somebody, before there was a band
+              current[:92] + pack('<II', 0x200035, 1|1<<12), # a concert with nobody at it
+              current[:92] + pack('<II', 0x200035, 1|1<<9), # a drum that nobody's lent you
+              current[:92] + pack('<II', 0x200035, 0x1ff|6<<9), # a seventh instrument
+              current[:92] + pack('<II', 0x200035, 0),
               current[:92] + pack('<II', 0x20001, 1), # stamp without invitation
               current[:92] + pack('<II', 0x30003, 0), # no east travel or pin
               current[:92] + pack('<II', 0x40001, (32768-34)<<16 | 32768+425), # east without stamp
@@ -620,18 +625,19 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x200021,1<<23),
                       current[:92]+pack('<II',0x200022,1<<21), # more hiding than anybody's done yet
                       current[:92]+pack('<II',0x200025,1<<23), # a thirteenth chair
-                      current[:92]+pack('<II',0x200028,1<<23), # somebody who hasn't moved in yet
+                      current[:92]+pack('<II',0x200028,1<<24), # somebody who hasn't moved in yet
                       current[:92]+pack('<II',0x200029,1),
                       current[:92]+pack('<II',0x200033,1<<18), # something that was never in the drawer
                       current[:92]+pack('<II',0x200034,1<<24), # a fifth season
-                      current[:92]+pack('<II',0x200035,1), # nobody has thought of this yet
+                      current[:92]+pack('<II',0x200035,1<<13), # something else a band might do
+                      current[:92]+pack('<II',0x200036,1), # nobody has thought of this yet
                       current[:92]+pack('<II',0x200031,1<<29), # a fifth thing to settle
                       current[:92]+pack('<II',0x200032,1<<8),
                       current[:92]+pack('<II',0x20002f,1<<20), # a sixth thing to paint
                       current[:92]+pack('<II',0x200030,1<<21), # a fourth player
                       current[:92]+pack("<II",0x20002e,1<<12), # A thirteenth thing to spot
                       current[:92]+pack('<II',0x200014,1<<16), # an eighth sky
-                      current[:92]+pack('<II',0x200016,1<<25), # and one nobody's written
+                      current[:92]+pack('<II',0x200016,1<<28), # and one nobody's written
                       current[:92]+pack('<II',0x20000e,1<<22), # a tenth far door
                       current[:92]+pack('<II',0x20000d,1<<16), # an eighth door
                       current[:92]+pack('<II',0x20000c,1<<29), # a thirtieth bell

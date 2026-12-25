@@ -256,6 +256,10 @@ static void menu(Game *g, Cmd c) {
         showInput(g, h);
         return;
     }
+    if (g->page == BAND_PAGE) {
+        bandInput(g, h);
+        return;
+    }
     if (g->page == FISH_BOOK) {
         fishBookInput(g, h);
         return;
@@ -711,6 +715,7 @@ static void playTick(Game *g, Cmd c) {
     gullyTick(g);
     hollowTick(g);
     yearTick(g);
+    bandTick(g);
     islesTick(g);
     troveTick(g);
     skyTick(g);

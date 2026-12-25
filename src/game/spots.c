@@ -44,6 +44,8 @@ bool siteStands(const Game *g, int i) {
         return hollowOpen(p, i);
     if (i == BOTTOM_DRAWER || i == DADS_HAT)
         return threadsOpen(p, i);
+    if (onStage(g, i)) // Not in the middle of a song
+        return false;
     if (i >= YEAR_WHEEL && i <= YEAR_LAST)
         return yearOpen(g, i);
     if (i == BOOK_STAND_SITE)

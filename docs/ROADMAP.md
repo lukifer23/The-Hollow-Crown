@@ -73,7 +73,7 @@ The owner approved this on 24 December 2026. Each release is finished, tested an
 * [x] **1.12 · The second hunt book.** [Dot's own](TRAVELERS_GUIDE.md#dots-hunt-book): four trails, four enchanted things to settle, four keepsakes and a song that sends trouble to sleep. Still never an animal.
 * [x] **1.13 · Loose threads.** [Mabel's bottom drawer](TRAVELERS_GUIDE.md#the-bottom-drawer): eight things that people in the game have been missing all along, and eight journeys to take them home.
 * [x] **1.14 · Four seasons.** [A wheel that turns the year](TRAVELERS_GUIDE.md#four-seasons), with snow, blossom and falling leaves, two things to do in each season, and gardens, fish and hares to match.
-* [ ] **1.15 · A song for everyone.** New music, instruments to play and tunes to learn.
+* [x] **1.15 · A song for everyone.** [A bandstand, eight tunes and six instruments](TRAVELERS_GUIDE.md#a-song-for-everyone), with nothing you can get wrong, and a concert at the end.
 * [ ] **1.16 · More open doors.** Bellwater, Windmere, Blackroot and Saltwake.
 * [ ] **1.17 · Better together.** Whoever shares the cottage comes for a walk, and the pets learn tricks.
 * [ ] **1.18 · Osier comes home.** The lost village is built again, with a boat of your own on its river.

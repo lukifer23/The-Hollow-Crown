@@ -36,8 +36,14 @@ static bool inTheWay(const Game *g, int id, float h) {
     return blocksView(g,(V){s.x,h+2.08f*actorHeight(id),s.z},.45f);
 }
 static void diamond(float x, float y, float z, Color c) {
-    taper(x, y, z, .01, .2, .31, 4, c);
-    taper(x, y + .31, z, .2, 0, .31, 4, c);
+    V top = {x, y + .62f, z}, low = {x, y, z};
+    for (int i = 0; i < 4; i++) { // Eight sides and no more. There can be sixteen of these in view.
+        float a = i * PI / 2, b = a + PI / 2;
+        V p = {x + .2f * cosf(a), y + .31f, z + .2f * sinf(a)}, q = {x + .2f * cosf(b), y + .31f, z + .2f * sinf(b)};
+        float lit = .8f + .1f * i;
+        tri(p, q, top, shade(c, lit + .1f));
+        tri(p, q, low, shade(c, lit - .1f));
+    }
 }
 void goalMarker(float x, float y, float z, Color c) {
     diamond(x, y, z, c);
@@ -409,6 +415,10 @@ void scene(Game *g) {
             pitch = .541;
         }
     }
+    if (g->page == BAND_PAGE) {
+        portrait = true;
+        bandCamera(g);
+    }
     if (g->page == FISH_BOOK) {
         portrait = true;
         fishPage(g);
@@ -585,7 +595,7 @@ void scene(Game *g) {
                     diamond(x, y + 1.17f + .104f * sinf(t * 3), z, 0xffde61);
             }
         } else if (actorIndex(i) >= 0) {
-            if (celebrating(g)) // They're all on the green
+            if (celebrating(g) || onTheStand(g, i)) // They're all on the green
                 continue;
             float d = dist(x - eye.x, z - eye.z);
             if (d > 33 || d < .43f || (d < 7 && showPlayer && inTheWay(g, i, y)))
@@ -597,6 +607,7 @@ void scene(Game *g) {
             if (g->page == TALK && g->stories.mode == SALT_TEA && (i == BESS || i == KIT))
                 facing = (i == BESS ? 1 : -1) * (g->dialog == i ? .67f : 1.09f);
             contact(a, x, z, .54f, .43f, 167);
+            y += bandHop(g, i, x, z, &facing);
             villager(g, i, (V){x, y, z}, facing, d);
             if (d < 24 && showery(g))
                 neighborUmbrella(g, i, (V){x, y, z}, facing, actorHeight(i));
@@ -657,6 +668,9 @@ void scene(Game *g) {
         } else if (i == BOTTOM_DRAWER || i == DADS_HAT) { // Not while you're looking into it, or once it's all gone home
             if (g->page != TALK && !threadsTied(&p) && threadsOpen(&p, i))
                 diamond(x, y + 1.7f + .06f * sinf(t * 3), z + (i == DADS_HAT ? -1 : .6f), b.color);
+        } else if (i == QUAVER || i == BANDSTAND) {
+            if (!portrait && g->opt.guide && goal(g)->site == i)
+                diamond(x, y + (i == QUAVER ? 2 : 1.6f) + .06f * sinf(t * 3), z, b.color);
         } else if (i >= YEAR_WHEEL && i <= YEAR_LAST) { // You can see what each of them is
             if (g->page != TALK && (i == YEAR_WHEEL ? !yearTurns(&p) : i >= YEAR_SPOT && !yearSaw(&p, i - YEAR_SPOT)))
                 diamond(x, y + (i == YEAR_WHEEL ? 4.2f : 1.9f) + .06f * sinf(t * 3), z + (i == YEAR_WHEEL ? 1.5f : .9f), b.color);
@@ -734,6 +748,10 @@ void scene(Game *g) {
     }
     if (g->page >= PLAY && (!portrait || sketch || (g->page == TALK && g->dialog >= YEAR_WHEEL && g->dialog <= YEAR_LAST)))
         seasonsScene(g);
+    if (g->page >= PLAY && a == FIELD)
+        bandScene(g);
+    if (g->page == BAND_PAGE)
+        bandPlayer(g);
     if (portrait && !sketch && g->page == TALK && g->dialog == IZZY_BARR)
         weatherStation(g);
     foes(g);

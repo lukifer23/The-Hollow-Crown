@@ -4,7 +4,7 @@
 // The other half of Ivi's book: a page for everybody. The people are listed in
 // content/everybody.txt, in an order that never changes, because who you've met
 // is saved as one bit each. New people go on the end.
-enum { FOLK_PAGES = 87, FOLK_WORDS = 4, ENOUGH_FOLK = 60, FOLK_SCENE = 40 };
+enum { FOLK_PAGES = 88, FOLK_WORDS = 4, ENOUGH_FOLK = 60, FOLK_SCENE = 40 };
 _Static_assert(FOLK_PAGES <= 32 * FOLK_WORDS, "One bit for everybody");
 typedef struct {
     short site; // Where you say hello

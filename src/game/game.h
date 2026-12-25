@@ -125,7 +125,8 @@ enum {
     SHOW_TABLE,
     WHAT_NEXT,
     TABLE_GAMES, // In the Snug. See fireside.h
-    SWATCHES
+    SWATCHES,
+    BAND_PAGE // Whatever you play. See band.h
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -180,10 +181,11 @@ enum {
 };
 #include "storypages.h"
 #include "seasons.h"
+#include "band.h"
 typedef struct {
     uint64_t chapters, sides; // One bit each, and room for 64 of either
 } BoardNews;
-enum { LIST_SIDES = 43 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_SIDES = 44 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_ASIDE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -261,7 +263,8 @@ enum {
     WOOF, // From a very long way down
     CRUNCH,
     PLOP, // Something's gone in the pot
-    BLORP
+    BLORP,
+    BAND_NOTE // Whichever one it is, on whatever you're holding. See band.h
 };
 // These IDs are part of the persistent world format.
 enum {
@@ -1002,6 +1005,8 @@ enum {
     BUD_WATER,
     YEAR_SPOT, // Two for each season
     YEAR_LAST = YEAR_SPOT + YEAR_SIGHTS - 1,
+    QUAVER, // On the green. See band.h
+    BANDSTAND,
     VISITOR_CHAIR, // One in every town. See news.h
     BOOK_STAND_SITE = VISITOR_CHAIR + CHAIRS, // In the cottage, if you've put it out
     LAST_SITE = BOOK_STAND_SITE,
@@ -1406,6 +1411,7 @@ typedef struct {
     Hollow hollow;
     int drawer; // Which label comes out next
     Turning turning;
+    Bandstand band;
     TableTop table;
     short sheets[PEGS]; // Ticks until each washing line is up again
     bool sitting; // Only ever somebody else's
@@ -1698,6 +1704,20 @@ int threadSite(const Save *p);
 const char *tellThread(Game *g, int site); // Said once, or NULL
 const char *threadsVisit(Game *g, int site);
 void threadLine(const Save *p, char *out, int size);
+bool validBand(const Save *p); // A song for everyone. See band.h
+bool tuneKnown(const Save *p, int k);
+int tunesKnown(const Save *p);
+int instrumentsLent(const Save *p);
+int instrumentNow(const Save *p);
+int nextTune(const Save *p);
+int bandSite(const Save *p);
+const char *tellTune(Game *g, int site);
+const char *bandVisit(Game *g, int site);
+void bandInput(Game *g, unsigned h);
+void bandTick(Game *g);
+Point bandStool(int k); // In the order of the tunes
+bool onStage(const Game *g, int site); // Up on the bandstand, and nowhere else
+bool bandDancing(const Game *g, float x, float z);
 bool validYear(const Save *p); // The wheel on the green. See seasons.h
 int seasonOf(const Save *p);
 int seasonIn(const Save *p, int days); // And if nobody touches it

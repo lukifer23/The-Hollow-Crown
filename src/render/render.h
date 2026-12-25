@@ -129,6 +129,12 @@ void neighborUmbrella(const Game *g, int id, V feet, float yaw, float tall);
 void ownUmbrella(const Game *g, V feet, float yaw);
 void snowCaps(int first); // Whatever slopes, from here on, is somewhere snow can lie
 void weatherStation(const Game *g);
+void bandScene(const Game *g); // Everything on the south green. See band.c
+void bandCamera(const Game *g);
+void bandPlayer(const Game *g);
+void bandPanel(const Game *g);
+float bandHop(const Game *g, int who, float x, float z, float *facing);
+bool onTheStand(const Game *g, int site);
 void winterCoats(bool on); // For hares
 void seasonsScene(const Game *g); // The wheel on the green. See seasons.c
 void musicBox(const Game *g);
@@ -152,6 +158,7 @@ void owlRoad(const Game *g);
 void woodTree(Tree t, float height, bool middle);
 void livingWood(const Game *g);
 void wick(const Game *g);
+void wickAt(const Game *g, V at, float face);
 void leafScene(const Game *g);
 void leafPanel(const Game *g);
 void streetMap(const Game *g);

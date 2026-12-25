@@ -626,6 +626,8 @@ const Site sites[SITES] = {
     [HARP_PEG + 1] = {HUMMING_HOLLOW, 5.504f, 1, 0xffe3a3, "Turn the peg", ""},
     [HARP_PEG + 2] = {HUMMING_HOLLOW, 5.504f, 9.4f, 0xffe3a3, "Turn the peg", ""},
     [HARP_PEG + 3] = {HUMMING_HOLLOW, -5.504f, 9.4f, 0xffe3a3, "Turn the peg", ""},
+    [QUAVER] = {FIELD, STAND_X + 1.3f, STAND_Z - 2.9f, 0xffd06a, "Quaver  /  Conductor", ""},
+    [BANDSTAND] = {FIELD, STAND_X, STAND_Z - 3.4f, 0xffd06a, "The bandstand", ""},
     [YEAR_WHEEL] = {FIELD, -37, -26.5f, 0xffc55e, "The wheel on the green", ""},
     [YEAR_CHOCK] = {FIELD, -34.8f, -25.6f, 0xffc55e, "The wedge", ""},
     [FIRST_LEAF + 0] = {WINDMERE, -21, 15, 0xffc64a, "The last leaf that never fell", ""},
@@ -1150,7 +1152,7 @@ Point dumplingAt(const Game *g) {
     return g->dumpling.here ? g->dumpling.at : roadsLit(&g->p) ? dumplingDen : dumplingBed;
 }
 // Where the goose goes next, when you nearly have her. She doesn't run. She leaves.
-const Point gooseStops[GOOSE_HOPS] = {{11.6f, 10.9f}, {2.6f, 12.4f}, {-2.9f, 15.6f}, {-11.2f, 10.4f}, {-25.4f, 10.2f}};
+const Point gooseStops[GOOSE_HOPS] = {{11.6f, 10.9f}, {2.4f, 13.4f}, {-2.9f, 15.6f}, {-11.2f, 10.4f}, {-25.4f, 10.2f}};
 // A trail starts at its site and goes on through these, to wherever somebody sat
 const Point clues[SPOORS][CLUES] = {
     {{-12, -28}, {-20, -31}, {-12, -37}, {1.5f, -41}, {7, -38}},
@@ -1176,7 +1178,22 @@ int judgeToday(const Save *p) { // All six in six mornings, and never in an obvi
 bool couldBeIn(int id, int area) {
     return sites[id].area == area || id == DOT || (id >= HOBB && id <= TOLL_RULE);
 }
+// Five along the back, and three in front of them. Everybody can see the stick.
+Point bandStool(int k) {
+    float a = k < 5 ? (k - 2) * .62f : (k - 6) * .85f, r = k < 5 ? 1.75f : .62f;
+    return (Point){STAND_X + r * sinf(a), STAND_Z + r * cosf(a)};
+}
+// The others have come from further off, and nobody's looking for them there.
+bool onStage(const Game *g, int id) {
+    return g->band.concert && g->p.area == FIELD && (id == KEEPER || id == INNKEEPER || id == SMITH || id == SHEPHERD);
+}
 static Site siteNow(const Game *g, int id) {
+    if (g && g->band.concert && onStage(g, id)) {
+        Site s = sites[id];
+        Point at = bandStool(id == KEEPER ? 0 : id == INNKEEPER ? 1 : id == SMITH ? 2 : 3);
+        s.x = at.x, s.z = at.z;
+        return s;
+    }
     if (g && id >= HOBB && id <= TOLL_RULE)
         return amberSite(g, id);
     Site s=sites[id];

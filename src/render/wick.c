@@ -19,10 +19,7 @@ enum {
 };
 #include "wick.h"
 #include "manners.h"
-void wick(const Game *g) {
-    const Site *s = sites + WICK;
-    if (!inView(s->x, s->z, 1.4f) || dist(s->x - eye.x, s->z - eye.z) > 31)
-        return;
+static void lampKeeper(const Game *g, V at, float face) {
     bool talking = g->page == TALK && g->dialog == WICK;
     Rig r;
     const Color colors[] = {0xb94c2c, 0xff9740, 0x6e2d36, 0xff9c79, 0xffe7ac,
@@ -32,8 +29,7 @@ void wick(const Game *g) {
     float t = g->poseTime * DT, f = g->speaking * DT;
     float voice = talking ? clamp((1.53f - f) * 2, 0, 1) : 0;
     float hop = voice * .055f * fabsf(sinf(4.1f * f));
-    float x = s->x, y = surface(BLACKROOT, x, s->z), z = s->z;
-    float face = turnTo(g, WICK, dist(g->p.x - x, g->p.z - z) < 6 ? atan2f(g->p.x - x, g->p.z - z) : -1.8f);
+    float x = at.x, y = at.y, z = at.z;
     if (talking)
         face = yaw + PI + .19f;
     Joint *b = r.pose;
@@ -65,4 +61,14 @@ void wick(const Game *g) {
     drawModel(&r, &wickCoat);
     drawModel(&r, &wickFace);
     stats.actors++;
+}
+void wickAt(const Game *g, V at, float face) {
+    lampKeeper(g, at, face);
+}
+void wick(const Game *g) {
+    const Site *s = sites + WICK;
+    if (onStage(g, WICK) || !inView(s->x, s->z, 1.4f) || dist(s->x - eye.x, s->z - eye.z) > 31)
+        return;
+    float x = s->x, z = s->z;
+    lampKeeper(g, (V){x, surface(BLACKROOT, x, z), z}, turnTo(g, WICK, dist(g->p.x - x, g->p.z - z) < 6 ? atan2f(g->p.x - x, g->p.z - z) : -1.8f));
 }

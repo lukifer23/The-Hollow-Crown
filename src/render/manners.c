@@ -347,6 +347,11 @@ void mannerHand(Joint *j, const Pose *p, int k) {
         pole = (V){1.1f * s, -.36f, -.62f};
         wrist = -.24f * s;
         break;
+    case AT_LIPS: // A whistle, or the end of a horn
+        to = (V){s * .045f, 1.17f - .035f * s, .33f - .03f * s};
+        pole = (V){s * .9f, -.8f, -.3f};
+        wrist = -.3f * s;
+        break;
     case HANDS_TOGETHER:
         to = (V){s * .07f, .93f + .02f * s, .3f};
         pole = (V){s * .6f, -1, -.6f};

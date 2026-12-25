@@ -459,6 +459,7 @@ static void inHandBook(const Rig *r, const Pose *p, const Game *g) {
 
 bool guestTalking;
 const struct Manners *guestManners;
+V handsNow[2]; // The same, for something to hold
 V shoulderNow; // Of whoever was drawn last, for somebody to sit on
 float guestHeight = 1; // For somebody who hasn't finished growing
 int guestFar; // One, plainer hands and face. Two, right across the square: same colors, simpler hair and coat.
@@ -679,6 +680,8 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
     look.height *= guestHeight;
     skeleton(&r, &look, feet, angle, p);
     shoulderNow = transform(r.pose + RIBS, (V){.27f, 1.36f, -.03f});
+    for (int k = 0; k < 2; k++)
+        handsNow[k] = grip(&r, k);
     if (channeling(&p)) {
         Joint *palm = r.pose + SIGNING;
         rotateJoint(palm, r.pose + WAIST, (V){0}, .311f + .67f * (1 - p.arms.charge), .639f,

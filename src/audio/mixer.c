@@ -129,6 +129,33 @@ static void effect(Mixer *m, const Game *g) {
         fx(m, S_HARP, notesByKey[id - TONE_LOW] - 12, .054f);
         return;
     }
+    if (id == BAND_NOTE) { // Two octaves of notes that all like each other
+        static const uint8_t scale[NOTE_KEYS] = {62, 64, 66, 69, 71, 74, 76, 78};
+        int key = scale[g->band.note & 7];
+        switch (instrumentNow(p)) {
+        case HAND_DRUM: // It has a high side and a low side, and the tune's in there somewhere
+            fx(m, S_DRUM, key - 24, .5f);
+            fx(m, S_WOOD, key - 7, .16f);
+            break;
+        case SMALL_HARP:
+            fx(m, S_HARP, key, .36f);
+            break;
+        case FIDDLE:
+            cue(m, 1, S_VIOL, key, MIX_HZ * 7 / 10, .32f);
+            break;
+        case HAND_BELLS:
+            fx(m, S_BELL, key + 12, .22f);
+            fx(m, S_MALLET, key + 12, .08f);
+            break;
+        case BRASS_HORN:
+            cue(m, 1, S_REED, key - 12, MIX_HZ * 6 / 10, .34f);
+            fx(m, S_BASS, key - 12, .14f);
+            break;
+        default:
+            cue(m, 1, S_REED, key + 12, MIX_HZ / 2, .22f); // Tin, so it is mostly air
+        }
+        return;
+    }
     switch (id) {
     case UI:
         fx(m, S_WOOD, 66, .124f);

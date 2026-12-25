@@ -465,6 +465,7 @@ static void (*const checks[])(void) = {
     hollowChecks,
     drawerChecks,
     yearChecks,
+    bandChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -815,6 +816,9 @@ int main(int argc, char **argv) {
         cityWalk();
         meetingWalk(true);
         whatsNextWalk();
+    } else if (!strcmp(argv[2], "onesong")) {
+        owlholdWalk(false);
+        bandWalk();
     } else if (!strcmp(argv[2], "fourseasons")) {
         owlholdWalk(false);
         marchWalk(true);

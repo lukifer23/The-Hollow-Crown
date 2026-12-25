@@ -131,7 +131,8 @@ static void heavy(bool visor) {
 void foundryWalk(void) {
     smithing();
     go(4, 3.6f);
-    go(4, 11.8f);
+    go(6.6f, 7.6f); // Round the bandstand
+    go(6.6f, 11.8f);
     go(11.7f, 11.8f);
     go(17, 11.8f);
     use(WATCH_DOOR);

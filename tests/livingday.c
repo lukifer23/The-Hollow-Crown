@@ -80,6 +80,7 @@ void livingDay(void) {
     until(9, 57);
     assert(g.folk[GUARD].at.z > 33);
     go(0, 12);
+    go(-.4f, 4); // Round the bandstand
     go(4.84f, 2.91f);
     look(7, 1, .144f);
     until(10, 32);

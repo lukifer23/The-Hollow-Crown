@@ -84,7 +84,8 @@ static void bench(const Game *g) {
     }
     for (int i = 0; i < 4; i++)
         box3(x, .295, z + .177 * (i - 1.5), 1.12, .106, .083, i % 2 ? 0xa66340 : 0x995237);
-    for (int j = 0; j < BOATS; j++) {
+    bool near = dist(eye.x - x, eye.z - z) < 20; // Seven little pots, each as big as a thumb
+    for (int j = 0; j < BOATS && near; j++) {
         float xx = x + .257 * (j - 3);
         taper(xx, .40, z + .206, .048, .041, .119, 5, 0x364857);
         taper(xx, .519, z + .206, .065, .059, .031, 5, 0xe7a64a);

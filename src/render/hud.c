@@ -521,6 +521,9 @@ void hud(Game *g) {
     case SHOW_TABLE:
         showPanel(g);
         break;
+    case BAND_PAGE:
+        bandPanel(g);
+        break;
     case FISH_BOOK:
         fishBook(g);
         break;

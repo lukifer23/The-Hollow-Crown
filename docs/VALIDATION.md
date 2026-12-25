@@ -4719,3 +4719,64 @@ Times are in milliseconds.
 * **Installed over 1.13,** with the saves the same to the last byte, and 1.13 kept beside it at `.pre-114`. It started in 3,217 ms.
 * **The original and the third weren't used.** They have 1.11 and 1.10, and get the newest build when they're back.
 * **Still to do by hand:** whether the snow is bright enough to be pretty and dark enough to see in, and whether anybody finds the wedge.
+
+## 1.15 · A Song for Everyone
+
+A bandstand, and something to do on it.
+
+![A concert on the bandstand in the rain, with Orrin, Marn and Talla at the back, and Quaver conducting under an umbrella](shots/band/concert.jpg)
+
+### What's new
+
+* **Quaver, a bandstand and eight tunes,** each from somebody who was in the game already.
+* **Six instruments,** and a page where every button is a note that goes with all the others.
+* **A concert,** as often as you like. The eight players are the people themselves. The ones who live in Hearthvale leave where they were and come, and the needle follows them.
+* **Three new pieces of music:** the concert, one for autumn and one for spring.
+* **On the notice board, in the journal, in the Book of Everybody and on the maps.**
+
+A save has one new thing in it. Older saves open with nobody on the bandstand but Quaver.
+
+### What the checks found before anybody else did
+
+* **The bandstand was next door to a stone hound.** A picture found that, and it's on the green now.
+* **Quaver stood exactly where you land when you come home by bell.** They've moved, and a check keeps that spot clear.
+* **You could walk in through the front of the bandstand.** It had been built square by mistake.
+* **After the concert there was no way to just play something.** Quaver will always hand it over now.
+* **Orrin's arrow pointed off the map during the concert.** It points at the bandstand, because that's where he is.
+* **If Len stopped beside Reed's burrow, A always chose the rabbit.** Whoever the arrow is sending you to comes first now, if you're close and looking at them. That one is older than this release.
+* **Hearthvale was too heavy.** With a bandstand on the green, the busiest view of the village sent 44,340 triangles, and the limit's 44,000. Things that moved sent 9,807, and theirs is 9,700. The limits stayed where they were. The diamonds over people's heads are simpler, and notches, pots and spokes that are too far off to see aren't drawn until you're closer.
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-115).
+
+* **Every route and check: 216 of 216,** and 216 of 216 with the memory and arithmetic checkers on.
+* **Pictures:** all five parts of the graphics checks, 114 different pictures among them, and all six parts of the visibility survey.
+* **Busy views:** all seven places are inside their limits, and no limit moved. The first try didn't pass: the bandstand put Hearthvale 340 triangles over. It was made simpler, not the limit bigger.
+* **Flashing:** nothing flashes, in 27,467 looks at every journey and 410 places.
+* **Filming and jumps:** 67 people, none of them moving badly, and nobody jumps. 8,100 poses for whoever you're up against.
+* **Packaged journeys:** 113 of 113 play from start to finish with their rewards checked.
+* **Rough handling:** 163,635 spoiled saves, and none of them opened. 174,000 forged ones: 148,733 were refused and 25,267 played safely.
+* **113 children** pressing everything for ten minutes each, with nothing found wrong. These are pretend children, made by a program.
+* **Looking at everything within reach,** from every moment of every journey: PASS. 343,257 things looked at in any order, from 6,960 moments in 113 journeys
+* **Words:** 11,837 lines read, no slips.
+* **Old saves:** every layout since the first opens.
+* **ARMv7, under emulation:** all 216 routes and checks, the old saves and the sound.
+
+The package is 34.4 MB, SHA-256 `a90ec4e587466c3751a8443db0dc663510b7a8182d22b68f19d2fea71eb46ffd`.
+
+### Physical 1.15
+
+One real Tekko, the second, plugged in, at 480 wide with sound on. This is the finished build, played from a folder of its own before it was installed. Nobody's own traveler was used.
+
+| | Per second | Median | 95th | 99th | Worst |
+|---|---|---|---|---|---|
+| [`onesong`, playing, on the second](../benchmarks/tekko/1.15-second-onesong-480.csv.gz) | 51.0 | 18.1 | 35.9 | 36.4 | 43.5 |
+
+Times are in milliseconds.
+
+* **Eight tunes and a concert,** with the rewards still there after reloading.
+* **Saving and memory:** the slowest save took 49 ms. The most memory it used was 52,580 KB.
+* **Installed over 1.14,** with the saves the same to the last byte, and 1.14 kept beside it at `.pre-115`. It started in 3,222 ms.
+* **The original and the third weren't used.** They have 1.11 and 1.10, and get the newest build when they're back.
+* **Still to do by hand:** whether the notes sound right through a real speaker, and whether the tunes are easy enough to remember.

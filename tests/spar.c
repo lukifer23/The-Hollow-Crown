@@ -79,7 +79,8 @@ static void restart(void) {
 }
 static void upTheStairs(void) {
     go(4, 3.6f);
-    go(4, 11.8f);
+    go(6.6f, 7.6f); // Round the bandstand
+    go(6.6f, 11.8f);
     go(11.7f, 11.8f);
     look(17, 15.5f, .03f);
     mark("flags");

@@ -420,7 +420,9 @@ static const SideNotice sides[SIDE_NOTICES] = {
     [SIDE_THREADS] = {"The bottom drawer", "I've eight labels with nothing on the end. Lost things, that nobody ever found. You go everywhere. Would you look?   - Mabel",
                       "Take eight lost things home. Start at Lost Property."},
     [SIDE_YEAR] = {"It's still summer", "It's been summer for as long as I've been looking. There's a big wheel by my mast, and it's stuck. Should it go round?   - Izzy",
-                   "Set the year going, and try two things in every season."}};
+                   "Set the year going, and try two things in every season."},
+    [SIDE_BAND] = {"Wanted: a band", "I have a stick, a bandstand and eight chairs. All I need is a band. No, you don't have to be good.   - Quaver",
+                   "Find Quaver, by the bandstand on the green"}};
 const SideNotice *sideNotice(int k) {
     return (unsigned)k < SIDE_NOTICES ? sides + k : NULL;
 }
@@ -488,6 +490,8 @@ bool sideDone(const Save *p, int k) {
         return threadsTied(p);
     case SIDE_YEAR:
         return p->year & YEAR_BOOK;
+    case SIDE_BAND:
+        return p->band & BAND_PLAYED;
     case SIDE_SNUG:
         return p->snug & LIT_ONCE && picturesHung(p) >= ENOUGH_JIGSAWS;
     case SIDE_SAGE:
@@ -567,6 +571,8 @@ bool sideOpen(const Save *p, int k) {
         return completed(p, Q_BELL) || p->threads;
     case SIDE_YEAR:
         return completed(p, Q_BELL) || p->year;
+    case SIDE_BAND:
+        return completed(p, Q_BELL) || p->band;
     case SIDE_SAGE:
         return beenTo(p, MAP_COAST);
     case SIDE_BODKIN: // Each goes up once you've been where it starts, or near whoever can teach you
@@ -604,7 +610,7 @@ int framesNext(const Save *p) {
 int sideArea(const Save *p, int k) {
     static const int areas[SIDE_NOTICES] = {ROADHOUSE, INN_CELLAR, BRIAR, THORNWILD, THORN_COURT, CRYPT, OLD_WORKINGS, UNLIT_ROOMS,
                                             LOOKING_ROOMS, ARMORY, BAD_WINTER, FIELD, CAT_HOTEL, FIELD, FIELD, FIELD, FIELD};
-    if (k == SIDE_CALLS || k == SIDE_VISITS || k == SIDE_FRIENDS || k == SIDE_SAGE || k == SIDE_MONEY || k == SIDE_POT || k == SIDE_FISH || k == SIDE_SHOW || k == SIDE_SNUG || k == SIDE_SECOND || k == SIDE_THREADS || k == SIDE_YEAR)
+    if (k == SIDE_CALLS || k == SIDE_VISITS || k == SIDE_FRIENDS || k == SIDE_SAGE || k == SIDE_MONEY || k == SIDE_POT || k == SIDE_FISH || k == SIDE_SHOW || k == SIDE_SNUG || k == SIDE_SECOND || k == SIDE_THREADS || k == SIDE_YEAR || k == SIDE_BAND)
         return sites[sideSite(p, k)].area;
     if (k == SIDE_NEWS || k == SIDE_CHAIRS || k == SIDE_BOOK || k == SIDE_SPY)
         return sideSite(p, k) < 0 ? FIELD : sites[sideSite(p, k)].area;
@@ -690,6 +696,8 @@ int sideSite(const Save *p, int k) {
         return threadSite(p);
     case SIDE_YEAR:
         return yearSite(p);
+    case SIDE_BAND:
+        return bandSite(p);
     case SIDE_SNUG:
         return !(p->snug & SAW_SNUG) ? SNUG_DOOR : p->snug & LIT_ONCE ? SNUG_TABLE : SNUG_FIRE;
     case SIDE_POT:

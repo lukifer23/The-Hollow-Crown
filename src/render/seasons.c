@@ -67,13 +67,17 @@ static void yearWheel(const Game *g, float t) {
     for (int q = 0; q < SEASONS; q++) { // Each quarter, on both faces
         float mid = q * PI / 2 - at;
         for (int f = -1; f <= 1; f += 2) {
+            if (f * (eye.z - z) < -.11f) // The back of it, and nobody's round there
+                continue;
             float w = z + .11f * f;
             for (int i = 0; i < 4; i++) {
                 float a = mid - PI / 4 + i * PI / 8, b = a + PI / 8;
                 tri((V){x, h, w}, (V){x + R * sinf(a), h + R * cosf(a), w}, (V){x + R * sinf(b), h + R * cosf(b), w}, i % 2 ? quarter[q] : dark[q]);
             }
             V c = {x + .72f * R * sinf(mid), h + .72f * R * cosf(mid), w + .02f * f};
-            if (q == SUMMER)
+            if (dist(x - eye.x, z - eye.z) > 20)
+                ; // The color says it, from over there
+            else if (q == SUMMER)
                 petalled(c, .3f, 8, 0xffe05a, t * .1f, .01f * f), petalled((V){c.x, c.y, c.z + .012f * f}, .17f, 5, 0xffb43a, 0, .01f * f);
             else if (q == AUTUMN)
                 for (int i = -1; i <= 1; i++)
@@ -102,7 +106,7 @@ static void yearWheel(const Game *g, float t) {
     }
     for (int i = 0; i < 16; i++) { // The rim
         float a = i * PI / 8 - at, b = a + PI / 8;
-        limb((V){x + R * sinf(a), h + R * cosf(a), z}, (V){x + R * sinf(b), h + R * cosf(b), z}, .1f, .1f, 5, i % 2 ? PLANK : 0xa8744a);
+        limb((V){x + R * sinf(a), h + R * cosf(a), z}, (V){x + R * sinf(b), h + R * cosf(b), z}, .1f, .1f, dist(x - eye.x, z - eye.z) < 10 ? 5 : 4, i % 2 ? PLANK : 0xa8744a);
     }
     // An arrow over the top. Whatever's under it is what it is.
     limb((V){x, y, z + .5f}, (V){x, h + R + .62f, z + .3f}, .06f, .05f, 6, TIMBERS);

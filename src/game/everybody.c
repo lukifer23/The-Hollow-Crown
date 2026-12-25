@@ -24,6 +24,8 @@ bool folkMet(const Save *p, int k) {
         return p->skies & MET_IZZY;
     case SNOW_HEAP:
         return snowmen(p);
+    case QUAVER:
+        return p->band & BAND_MET;
     case FATHOM:
         return p->tackle & MET_FATHOM;
     case TIBB:

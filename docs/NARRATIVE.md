@@ -572,3 +572,12 @@ Four Seasons, 1.14.
 * **Why the year stopped** isn't explained, and nobody in the game knows. Izzy noticed because the weather book kept saying the same thing.
 * **The leaf, the snowflake and the bud** aren't being saved from anything. They're shy, because they're first.
 * **The wedge** is there so that somebody who likes snow can keep it. No season is the right one.
+
+## The band
+
+A Song for Everyone, 1.15.
+
+* **Quaver** is "they". They can't play anything, they know it, and it isn't sad. Conducting is a real job, and they're good at it.
+* **The stick** is a knitting needle with a cork on the end. What happened to the hat isn't explained.
+* **Nobody's tune is a secret from their story.** Orrin's is what the bell hums after it's stopped. He says the bell hums, not who's in it.
+* **Wick sings to the lamps, not against the dark.** The dark's all right.

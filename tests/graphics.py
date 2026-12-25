@@ -2042,3 +2042,14 @@ least(year,"robin",sky,lambda r,g,b:r>190 and g<120 and b<90,300) # One red fron
 least(year,"ducklings",sky,lambda r,g,b:r>110 and g>80 and b<70 and r>g,60)
 least(year,"blossom",sky,lambda r,g,b:r>140 and b>95 and r-g>30,9000)
 print("PASS a bud that woke up, and all four seasons, one after another")
+band = capture(("emptyChairs","quaver","bellTune","climbTune","allTogether","concert"), width=640, route="build/onesong.txt", index="build/onesong-points.txt", verify=True)
+keys = ((224,87,63),(240,138,58),(242,200,58),(143,206,88),(79,184,160),(95,154,224),(154,122,216),(224,122,184))
+for name in ("bellTune","climbTune"): # All eight, whoever's teaching
+    for i, want in enumerate(keys):
+        least(band,name,(206+50*i,386,240+50*i,420),lambda r,g,b:max(abs(r-want[0]),abs(g-want[1]),abs(b-want[2]))<4,700)
+roof = lambda r,g,b:r>140 and g<110 and b<90
+least(band,"emptyChairs",(140,60,480,200),roof,900)
+least(band,"quaver",(160,60,420,290),lambda r,g,b:r>110 and b>140 and g<110 and b-g>50,600) # A purple coat
+least(band,"concert",(140,20,520,240),roof,900)
+assert ImageChops.difference(band["emptyChairs"].crop((180,150,440,280)),band["concert"].crop((180,150,440,280))).getbbox()
+print("PASS a bandstand, eight colored notes and one concert")

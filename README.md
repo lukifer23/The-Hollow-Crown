@@ -25,6 +25,10 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 ## A look around
 
+![A concert on the bandstand in the rain, with Orrin, Marn and Talla at the back, and Quaver conducting under an umbrella](docs/shots/band/concert.jpg)
+
+![Quaver waving a stick, learning Mind the Dark in the Blackroot, and playing a harp and a horn](docs/shots/band/tunes.jpg)
+
 ![Hearthvale's square and Windmere's windmill in spring, summer, autumn and winter](docs/shots/year/four.jpg)
 
 ![A pink bud waking up, the year wheel turned to spring, six ducklings on a pond and a robin on a snowy stump](docs/shots/year/wheel.jpg)
@@ -79,6 +83,7 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 | Version | What changed |
 |---|---|
+| **1.15 · A Song for Everyone** | There's a bandstand on the green in Brindlewick, with eight empty chairs and a conductor called Quaver who can't play a note. Eight people you already know hum a tune each. Learn them all, on a whistle, a drum, a harp, a fiddle, bells and a horn, and there's a concert with everybody in it. Every button is a note that goes with all the others, so nothing you play is ever wrong. |
 | **1.14 · Four Seasons** | It has been summer for ever such a long time. By Izzy's weather station there's a wheel with four quarters, and it's stuck. Find the first leaf, the first snowflake and the first bud, hang them up and give it a push. Then the year goes round: orange leaves, snow on every roof, pink blossom, and two things to do in each. Vegetables and fish have favorite seasons too. |
 | **1.13 · Loose Threads** | Mabel at Lost Property has a bottom drawer. There are eight labels in it with nothing tied to them: a blue sock, a pair of shoes, a very late pear, the number a hundred. Everybody in the game has been missing something, and you're the one who goes everywhere. Take all eight home, and there's a blanket on your bed. |
 | **1.12 · The Second Hunt Book** | Dot has made a hunt book too, in crayon. There are four trails to follow across the open country, and at the end of each is something enchanted that wants settling: a plow that won't stop, a pump that's lost its bucket, a draught in seven scarves and a harp stuck in the middle of a tune. None of them was ever an animal. And Dot teaches you a song, so that anything tired can be sung to sleep instead. [How to find them](docs/TRAVELERS_GUIDE.md#dots-hunt-book) |

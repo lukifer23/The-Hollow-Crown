@@ -217,7 +217,7 @@ void fathomsPitch(const Game *g) {
     // Forty years of notches, on a board
     limb((V){at.x + 1.05f, at.y - .1f, at.z - .2f}, (V){at.x + 1.05f, at.y + 1.05f, at.z - .2f}, .045f, .04f, 6, 0x7a5236);
     box3(at.x + 1.05f, at.y + .72f, at.z - .26f, .34f, .42f, .03f, 0xd9b483);
-    for (int i = 0; i < 40; i++)
+    for (int i = 0; i < 40 && dist(eye.x - at.x, eye.z - at.z) < 9; i++) // Too thin to see from the green
         box3(at.x + 1.32f - .026f * (i % 20) - .008f * (i % 20 / 5), at.y + .98f - .13f * (i / 20), at.z - .293f, .005f, .05f, .003f, 0x5c3a2c);
 }
 // The book has a window in it, and whoever you're reading about swims past.

@@ -3,7 +3,7 @@
 
 // How somebody stands about. Only drawing knows any of this: nothing here is
 // saved, and nobody's day goes any differently because of it.
-enum { AT_EASE, WAVING, ON_HIPS, HANDS_TOGETHER, HEAD_SCRATCH, FAR_LOOK, BIG_STRETCH, CHIN_REST };
+enum { AT_EASE, WAVING, ON_HIPS, HANDS_TOGETHER, HEAD_SCRATCH, FAR_LOOK, BIG_STRETCH, CHIN_REST, AT_LIPS };
 typedef struct Manners {
     float face;        // Where they've got to, turning round
     float pivot, foot; // Little steps on the way, and which foot is up

@@ -38,7 +38,8 @@ extern const char *const skyNames[SKIES];
     T(GULLY, "Eight Cousins and a Bucket") T(TREASURE, "Very Old, Very Shiny") T(COTTAGE, "These Are My Curtains") \
     T(NEIGHBOR, "Knock, Knock") T(VISITS, "Come In, Mind the Stairs") T(SCHOOL, "Ten Minutes Till Home Time") \
     T(PILLOW, "Do Not Wake") T(STARS, "The Long Glass") T(CAVES, "Plink") \
-    T(ISLES, "Ten Is Next to Nine")
+    T(ISLES, "Ten Is Next to Nine") T(CONCERT, "A Song for Everyone") T(FALLING, "Crunchy Side Up") \
+    T(BLOSSOM, "Everything Is Out")
 #define TUNE_ID(id, name) M_##id,
 enum { TUNES(TUNE_ID) THEMES };
 #undef TUNE_ID

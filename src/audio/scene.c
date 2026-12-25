@@ -6,7 +6,12 @@ static float nearSound(const Save *p, float x, float z, float radius) {
 }
 // One valley, four tunes by daylight. The village has the one that you know best.
 static int valleyTune(const Save *p, const Weather *w) {
-    return w->lying > .3f ? M_SNOWDAY : p->z < SOUTH_EDGE ? M_SALT : dist(p->x, p->z) > 92 ? M_WILD : M_FIELDS;
+    if (w->lying > .3f)
+        return M_SNOWDAY;
+    if (p->z < SOUTH_EDGE || dist(p->x, p->z) > 92)
+        return p->z < SOUTH_EDGE ? M_SALT : M_WILD;
+    int s = seasonOf(p); // The trees have changed, so the tune does too
+    return s == AUTUMN ? M_FALLING : s == SPRING ? M_BLOSSOM : M_FIELDS;
 }
 Soundscape listenTo(const Game *g) {
     const Save *p = &g->p;
@@ -447,5 +452,12 @@ Soundscape listenTo(const Game *g) {
     if (g->page == TALK || g->page == AIRMAIL || g->page == BOOK || g->page == MOVES ||
         g->page == PAUSE || g->page == TRAVELS || g->page == CONTENTS || g->page == RECAP)
         s.music *= .65f;
+    if (g->page == BAND_PAGE) // Yours is the one to listen to
+        s.music *= .12f;
+    if (g->band.concert) { // From wherever you are on the green
+        s.theme = M_CONCERT;
+        s.birds *= .4f;
+        s.wind *= .5f;
+    }
     return s;
 }
