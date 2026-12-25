@@ -263,6 +263,13 @@ const Task *roadTo(int from, int to) {
     if (from == OWLHOLD && to != OWLHOLD)
         return to == MARCH || to == CHOIR || to == CRYPT ? &east : &west;
     static const Task halfPot = {0, HALF_POT, "Take the big spoon"}, seaPot = {0, SEA_POT, "Take the big spoon"}, playPot = {0, PLAY_POT, "Take the big spoon"}, topsyPot = {0, TOPSY_POT, "Take the big spoon"}, overIt = {0, TURN_OVER, "Hold the rope and turn over"}, overBack = {0, TURN_BACK, "Turn back over"}, umPot = {0, UM_POT, "Take the big spoon"}, cupIn = {0, CUPBOARD_DOOR, "Open the cupboard"}, cupOut = {0, CUPBOARD_OUT, "Out into the light"}, schoolIn = {0, SCHOOL_DOOR, "Into the school"}, schoolOut = {0, HALLWAY_OUT, "Out to the playground"}, spoutUp = {0, WATERSPOUT, "Go up the waterspout"}, spoutDown = {0, SPOUT_DOWN, "Down the waterspout"}, spoon = {0, POT_WHEEL, "Take the big spoon"}, potOut = {0, POT_OUT, "Out by the round door"}, potStep = {0, POT_STEP, "Climb aboard the teapot"};
+    static const Task gapIn = {0, DARK_GAP, "Go into the dark bit"}, gapOut = {0, DARK_OUT, "Out to Nought's"};
+    if (from == DARK_BIT && to != from)
+        return &gapOut;
+    if (to == DARK_BIT && from == STARLESS)
+        return &gapIn;
+    if (to == DARK_BIT && from != to)
+        to = STARLESS;
     if (from == BACK_CUPBOARD && to != from)
         return &cupOut;
     if (from == UM && to != from)

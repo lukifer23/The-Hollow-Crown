@@ -86,7 +86,7 @@ The owner approved this on 24 December 2026. Each release is finished, tested an
 * [x] **1.22 · The Longest Playtime.** [Six small clouds, a seesaw and a bell that wouldn't](TRAVELERS_GUIDE.md#the-longest-playtime).
 * [x] **1.23 · The Other Way Up.** [Supper from the end to the start, and a lantern that wasn't](TRAVELERS_GUIDE.md#the-other-way-up).
 * [x] **1.24 · On the Tip of My Tongue.** [An island everybody forgot, and the star who went first](TRAVELERS_GUIDE.md#on-the-tip-of-my-tongue).
-* [ ] **1.25 · All the stars.** The finale, and another full check on a real Tekko.
+* [x] **1.25 · Here I Come.** [A skyful of stars, and nine that you drew](TRAVELERS_GUIDE.md#here-i-come). It had [a longer check on a real Tekko](VALIDATION.md#physical-125) than the others.
 
 ### 1.26 to 1.51
 

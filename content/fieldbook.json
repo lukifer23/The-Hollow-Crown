@@ -1045,6 +1045,28 @@
       "text": "It hides under rugs with its ears sticking out. It's been at the back for so long that it's mostly dust, and it's forgotten what it is.",
       "look": "Read the sign by the gold line in the cupboard, on Um.",
       "note": "It's a toy rabbit. Its name's sewn on its foot. Somebody did it in very small stitches, so that it would never come off."
+    },
+    {
+      "id": 95,
+      "key": "LEAF_PSST",
+      "group": "NEIGHBOR_BOOK",
+      "name": "Psst",
+      "type": "A whisper, on legs",
+      "home": "The Dark Bit, round the back of Nought's",
+      "text": "It's what's left when somebody nearly tells you something. It creeps up, says 'psst', and then it won't say what.",
+      "look": "Past the gold line in the Dark Bit, behind Nought's house.",
+      "note": "I asked one what the secret was. It said it didn't know. It said it was only passing it on."
+    },
+    {
+      "id": 96,
+      "key": "LEAF_SHUSH",
+      "group": "NEIGHBOR_BOOK",
+      "name": "The Shush",
+      "type": "A secret keeper, very tired",
+      "home": "The Dark Bit, round the back of Nought's",
+      "text": "You can only see its eyes, till somebody stands by a star-stone. The stars asked it not to tell, and it hasn't. It's been three hundred years.",
+      "look": "Read the sign by the gold line in the Dark Bit, behind Nought's house.",
+      "note": "It isn't cross. It's bursting. Now that it's allowed to talk, it's told me about a spoon, twice."
     }
   ]
 }

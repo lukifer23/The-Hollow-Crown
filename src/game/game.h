@@ -131,7 +131,8 @@ enum {
     FAIR_GAME,   // Hoops, a bell and snowballs. See snowfair.h
     MAKING_PAGE, // Fifteen things to make by hand
     POT_FLIGHT,  // Twelve rings of steam. See teapot.h
-    POT_CHOICE   // Where to? See sea.h
+    POT_CHOICE,  // Where to? See sea.h
+    STAR_PAGE    // Nine stars, wherever you like. See skyful.h
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -187,6 +188,7 @@ enum {
     Q_PLAY = 48,
     Q_TOPSY = 49,
     Q_UM = 50,
+    Q_SKYFUL = 51,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -201,6 +203,7 @@ enum {
 #include "dawdle.h"
 #include "topsy.h"
 #include "um.h"
+#include "skyful.h"
 typedef struct {
     uint64_t chapters, sides; // One bit each, and room for 64 of either
 } BoardNews;
@@ -403,6 +406,7 @@ enum {
     TOPSIDE = 113,
     UM = 114, // It's on the tip of my tongue. See um.h.
     BACK_CUPBOARD = 115,
+    DARK_BIT = 116, // Round the back of Nought's. See skyful.h.
     AREAS
 };
 typedef struct {
@@ -1182,6 +1186,14 @@ enum {
     DUST_SIGN = LOST_BOX + LOST_BOXES,
     BUNNY_FRIEND,
     BUTTON_TIN,
+    DARK_GAP, // Here I come. See skyful.h
+    DARK_OUT,
+    READY_STAR,
+    COUNT_STOOL,
+    JOIN_STOOL,
+    HUSH_SIGN,
+    SHUSH_FRIEND,
+    HUSH_JAR,
     VISITOR_CHAIR, // One in every town. See news.h
     BOOK_STAND_SITE = VISITOR_CHAIR + CHAIRS, // In the cottage, if you've put it out
     LAST_SITE = BOOK_STAND_SITE,
@@ -1621,6 +1633,7 @@ typedef struct {
     PlayTrip play;
     TopsyTrip topsy;
     UmTrip um;
+    SkyTrip skyful;
     int lastStory, storyTimer;
     bool regionChart, peopleChart;
     int chartPan; // -1 north, +1 Bellcut, +2 Saltwake, 0 follows the landmark
@@ -2281,6 +2294,29 @@ void teapotTick(Game *g);
 enum { POT_PLACES = 6 };
 void takeSpoon(Game *g, int area);
 extern const Point jellies[JELLIES], kelpBeds[KELP_BEDS], dripBarrels[GUTTERS];
+bool skyfulOpen(const Save *p); // Here I come. See skyful.h
+bool shushSettled(const Save *p);
+bool validSkyful(const Save *p);
+bool skyfulSiteOpen(const Save *p, int site);
+const Chapter *skyfulChapter(const Save *p);
+const Task *skyfulTask(const Save *p, int quest);
+const Task *skyfulNow(const Game *g);
+const char *skyfulHint(const Game *g, int quest);
+const char *noughtSkyful(Game *g);
+const char *skyfulInvite(Game *g, int site); // NULL if they've been asked, or needn't be
+const char *skyfulVisit(Game *g, int site);
+void skyfulTick(Game *g);
+void starInput(Game *g, unsigned hit);
+void unpackUs(const Save *p, int at[US_STARS], int *name);
+void packUs(Save *p, const signed char at[US_STARS], int name);
+bool darkSolid(float x, float z, float r, float height);
+void seekerAt(const Game *g, int i, float *x, float *z, float *face);
+bool seekerSees(const Game *g, int i);
+bool hushFoe(int n);
+void wakeHush(Game *g);
+int hushBlow(Game *g, int n, int amount);
+void hushWon(Game *g, int n);
+void shushMood(Game *g, int n, float d);
 bool umOpen(const Save *p); // Um. See um.h
 bool umBack(const Save *p);
 bool bunnySettled(const Save *p);
@@ -2804,9 +2840,9 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { STORY_PRINTS = 62 };
+enum { STORY_PRINTS = 64 };
 // The last five woodcuts. The closing pages use them as well.
-enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE };
+enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE, TEN_PLATE, US_PLATE };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 StoryCard finaleCard(const Save *p, int page);

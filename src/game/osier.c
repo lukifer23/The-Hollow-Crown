@@ -109,6 +109,8 @@ static StoryPages discoveredPages(const Save *p) {
         addPage(&pages, Q_TOPSY);
     if (p->um)
         addPage(&pages, Q_UM);
+    if (p->skyful)
+        addPage(&pages, Q_SKYFUL);
     return pages;
 }
 StoryPages pendingStories(const Save *p) {
@@ -142,6 +144,8 @@ StoryPages pendingStories(const Save *p) {
         posted = withoutPages(posted, onePage(Q_TOPSY));
     if (!umOpen(p))
         posted = withoutPages(posted, onePage(Q_UM));
+    if (!skyfulOpen(p))
+        posted = withoutPages(posted, onePage(Q_SKYFUL));
     if (!(p->keeper & COURT_SIGNAL))
         posted = withoutPages(posted, onePage(Q_PRINTER));
     if (!(p->amber & AMBER_RETURN))
@@ -190,6 +194,8 @@ StoryPages availableLeads(const Save *p) {
         addPage(&blocked, Q_TOPSY);
     if (!umOpen(p))
         addPage(&blocked, Q_UM);
+    if (!skyfulOpen(p))
+        addPage(&blocked, Q_SKYFUL);
     if (!(p->keeper & COURT_SIGNAL))
         addPage(&blocked, Q_PRINTER);
     if (!(p->amber & AMBER_RETURN))
@@ -282,6 +288,8 @@ const char *loosePage(const Save *p) {
                        "the lift in the mine. Knock softly.   - Nod'";
             if (journeyDone(p) && p->snow & WOKE_RIME && !p->isles && !hasLead(p, Q_STARS))
                 return "A page with frost on it. 'There's a bit of the night with no stars in. Rime won't stop looking at it. Come up?   - Yara'";
+            if (skyfulOpen(p) && !p->skyful && !hasLead(p, Q_SKYFUL))
+                return "A page with nine small holes in it. If you hold it up to the light, it says 'WHERE'S EVERYBODY ELSE?' Come up, and bring your loud voice.   - Nought";
             if (umOpen(p) && !p->um && !hasLead(p, Q_UM))
                 return "A page with nothing on it. You turn it over. 'I had something to tell you. It was important. It began with... um. Come up, and I'll have remembered.   - Nought'";
             if (topsyOpen(p) && !p->topsy && !hasLead(p, Q_TOPSY))

@@ -44,7 +44,8 @@ extern const char *const skyNames[SKIES];
     T(DRIPS, "Nine Out of Ten") T(UPSIDE, "The Bottom of the Top") T(HICCUPS, "Hic") \
     T(PLAYTIME, "Five More Minutes") T(INDOORS, "Walk, Don't Run") T(COMEIN, "Come In at Once") \
     T(BACKWARD, "Goodbye, Hello") T(LANTERNS, "Six Lanterns") T(ONETWOTHREE, "One Two Three") \
-    T(FORGOTTEN, "What Was I Going to Say?") T(REMEMBERED, "Oh! THAT!") T(BUNNYHOP, "Under the Rug")
+    T(FORGOTTEN, "What Was I Going to Say?") T(REMEMBERED, "Oh! THAT!") T(BUNNYHOP, "Under the Rug") \
+    T(HIDEANDSEEK, "Keep Very Still") T(HEREICOME, "Here I Come") T(SHHH, "Somebody Knows Something")
 #define TUNE_ID(id, name) M_##id,
 enum { TUNES(TUNE_ID) THEMES };
 #undef TUNE_ID

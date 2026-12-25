@@ -41,7 +41,8 @@ const char *questTitle(int i) {
         [Q_WAVE] = "The Sea That Fell Up",
         [Q_PLAY] = "The Longest Playtime",
         [Q_TOPSY] = "The Other Way Up",
-        [Q_UM] = "On the Tip of My Tongue"};
+        [Q_UM] = "On the Tip of My Tongue",
+        [Q_SKYFUL] = "Here I Come"};
     return titles[i];
 }
 
@@ -58,6 +59,8 @@ const Task *questStep(const Game *g, int quest) {
     const Save *p = &g->p;
     // A finished chapter can still describe a repeat visit. Its old
     // destination is no longer a job, even when viewed from another region.
+    if (quest == Q_SKYFUL && skyfulNow(g)) // Shh
+        return skyfulNow(g);
     if (quest == Q_UM && umNow(g)) // The next card, or the next box
         return umNow(g);
     if (quest == Q_TOPSY && topsyNow(g)) // The next course, or the next lantern
@@ -278,6 +281,8 @@ const char *hintFor(const Game *g, int quest) {
     if (p->area == THORNWILD)
         return "The camp is at the south end, and nothing crosses the gold line. The hunt book at Owlhold says what "
                "to look for. Read three signs and then look around.";
+    if ((skyfulTask(p, quest) || skyfulNow(g)) && skyfulHint(g, quest))
+        return skyfulHint(g, quest);
     if (umTask(p, quest) && umHint(g, quest))
         return umHint(g, quest);
     if (topsyTask(p, quest) && topsyHint(g, quest))

@@ -264,6 +264,10 @@ static void menu(Game *g, Cmd c) {
         potChoiceInput(g, c.hit);
         return;
     }
+    if (g->page == STAR_PAGE) {
+        starInput(g, c.hit);
+        return;
+    }
     if (g->page == POT_FLIGHT) {
         flyPot(g, c);
         return;
@@ -748,6 +752,7 @@ static void playTick(Game *g, Cmd c) {
     dawdleTick(g);
     topsyTick(g);
     umTick(g);
+    skyfulTick(g);
     if (g->saved)
         g->saved--;
     if (g->respond)

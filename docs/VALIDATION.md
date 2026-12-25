@@ -5313,3 +5313,64 @@ Times are in milliseconds.
 * **Installed on the original too,** without the journey, since it's the same hardware. Its saves were copied off first, and were the same to the last byte after installing and starting. It started in 3,349 ms, and keeps 1.23 at `.pre-124`.
 * **The third wasn't used.** It has 1.10, and gets the newest build when it's back.
 * **Still to do by hand:** whether the pairs are findable, and whether the gray island looks forgotten and not broken.
+
+## 1.25 · Here I Come
+
+The finale of the Starless Isles.
+
+![The finale in four pictures: friends gathered round Nought's stool, hiding behind a rock from three stars with lights, joining up nine stars into a cat, and the same cat in the night sky over Brindlewick](shots/skyful/skyful.jpg)
+
+### What's new
+
+* **Chapter 52.** Five friends to invite, a turn at hiding, and counting to ten.
+* **Your own constellation.** Nine stars, sixteen names, and it's in the sky over Brindlewick.
+* **The Dark Bit,** behind Nought's house, with the Shush and three whispers past a gold line. There's a way past without fighting.
+* **A sky with everybody in it.** Two pages in the fieldbook, two pictures in The Story So Far, three tunes and a starry nightcap.
+
+A save has three new things in it. Older saves open with the gap still there.
+
+### What the checks found before anybody else did
+
+* **One of the stars walked straight through a rock** on its way round. It goes round now.
+* **The sky waited for the shouting to stop.** Now it comes out in the middle of HERE I COME.
+* **Something from past the gold line** showed up in the middle of hide-and-seek. Nothing over there bothers you while you're hiding.
+* **"The whole sky" was about thirty stars.** It's a lot more than that now.
+* **The grass in Dawdle flickered beside the waybell.** The edge of it was exactly as high as the bell's foot. It has been like that since 1.22, and this is the first journey to look from the right place. The grass stops sooner now.
+* **Grub's hatch was squashed flat against the kitchen.** It has a proper counter now.
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-125).
+
+* **Every route and check: 236 of 236,** and 236 of 236 with the memory and arithmetic checkers on.
+* **Pictures:** all five parts of the graphics checks, 124 different pictures among them, and all six parts of the visibility survey.
+* **Busy views:** all seven places are inside their limits, and no limit moved.
+* **Flashing:** nothing flashes, in 36,926 looks at every journey and 539 places.
+* **Filming and jumps:** 67 people, none of them moving badly, and nobody jumps. 9,900 poses for whoever you're up against.
+* **Packaged journeys:** 123 of 123 play from start to finish with their rewards checked.
+* **Rough handling:** 9,489 moments from 123 journeys. 222,889 spoiled saves and none of them opened. Of 237,225 forged ones, 204,319 were refused and 32,906 opened and played safely.
+* **123 children** pressing everything for ten minutes each: nobody found a crash, a trap or a broken save. These are pretend children, made by a program.
+* **Looking at everything within reach,** from every moment of every journey: 471,297 things from 9,489 moments, and none of them caused any trouble.
+* **Words:** 13,616 lines read, no slips.
+* **Old saves:** every layout since the first opens.
+* **ARMv7, under emulation:** all 236 routes and checks, the old saves and the sound.
+* **All of it was run twice.** The first time, two journeys looked at the waybell in Dawdle from just the right place, and saw the edge of the grass flicker. That grass has been there since 1.22. It was put right, and so was the squashed hatch on Grub's kitchen. Then everything was run again from the start, and it all passed.
+
+The package is 40.2 MB, SHA-256 `1bc425e99653d50b49180c448c1f59efe6fea7b26a5f7bb6cf211869851323df`.
+
+### Physical 1.25
+
+One real Tekko, the second, plugged in, at 480 wide with sound on. This is the finished build, played from a folder of its own before it was installed. Nobody's own traveler was used.
+
+| | Per second | Median | 95th | 99th | Worst |
+|---|---|---|---|---|---|
+| [`hereicome`, playing, on the second](../benchmarks/tekko/1.25-second-hereicome-480.csv.gz) | 54.2 | 18.1 | 18.8 | 36.2 | 51.4 |
+
+Times are in milliseconds.
+
+* **Everybody home, a very loud count to ten and a picture made of stars,** with the rewards still there after reloading.
+* **Saving and memory:** the slowest save took 63 ms. The most memory it used was 55,440 KB.
+* **Installed over 1.24,** with the saves the same to the last byte, and 1.24 kept beside it at `.pre-125`. It started in 3,358 ms.
+* **Installed on the original too,** without the journey, since it's the same hardware. Its saves were copied off first, and were the same to the last byte after installing and starting. It started in 3,376 ms, and keeps 1.24 at `.pre-125`.
+* **The third wasn't used.** It has 1.10, and gets the newest build when it's back.
+* **Still to do by hand:** whether hiding feels fair, whether the dark is cozy and not scary, and whether nine stars are easy to choose.

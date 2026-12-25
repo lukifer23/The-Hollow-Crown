@@ -91,6 +91,8 @@ static void games(void) {
     t.p.playtime = (IN_LINE * 2 - 1) | FOUND_SEVENTH | SEVENTH_UP;
     t.p.topsy = (SAW_TOPSIDE * 2 - 1) | FOUND_EIGHTH | EIGHTH_UP;
     t.p.um = (SAW_CUPBOARD * 2 - 1) | FOUND_NINTH | NINTH_UP;
+    t.p.skyful = ASKED_SKY | ALL_INVITED | SAW_DARK | HID_WELL | COUNTED_TEN | DREW_US;
+    packUs(&t.p, (const signed char[US_STARS]){0, 1, 2, 3, 4, 5, 6, 7, 8}, 0);
     assert(valid(&t.p));
     unsigned seen = 0;
     int gold = t.p.gold, xp = t.p.xp;

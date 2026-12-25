@@ -105,6 +105,9 @@ void topsyGround(void); // See topsy.c
 void topsyScene(const Game *g);
 void topsideGround(void);
 void topsideScene(const Game *g);
+void darkRoom(void); // See skyful.c
+void darkScene(const Game *g);
+void skyCrowd(const Game *g, float t);
 void umGround(void); // See um.c
 void umScene(const Game *g);
 void cupboardRoom(void);

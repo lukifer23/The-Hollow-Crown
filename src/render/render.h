@@ -72,6 +72,10 @@ void seaBody(const Enemy *e, int kind, V pos, float t); // See sea.c
 void hallBody(const Enemy *e, int kind, V pos, float t); // See dawdle.c
 void ballBody(const Enemy *e, int kind, V pos, float t); // See topsy.c
 void dustBody(const Enemy *e, int kind, V pos, float t); // See um.c
+void hushBody(const Enemy *e, int kind, V pos, float t); // See skyful.c
+bool skyfulCamera(const Game *g);
+void usInTheSky(const Save *p, float u, float v, float scale, float t);
+void starPage(const Game *g);
 void emberGate(void);
 void emberGateGlow(const Game *g);
 void innYard(const Game *g);

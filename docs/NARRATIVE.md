@@ -680,3 +680,14 @@ Chapter 51, 1.24.
 * **Number nine went first.** All the others followed it. It thought it was winning. It isn't sad about it, and nobody makes it be.
 * **Flops** is a toy rabbit, and "it". Somebody sewed its name on in very small stitches. Who that was stays unsaid. The Dust Bunny isn't wicked. It's only been at the back for a long time. A fight or its name read out, it's the same rabbit, and nobody says one way was better.
 * **That's all nine stars.** What they do next is chapter 52.
+
+## Here I Come
+
+Chapter 52, 1.25. The end of the Starless Isles, and the other half of *Ready or Not*.
+
+* **Nobody ever said the last bit.** The last star got to ten in chapter 46. Everybody else was still waiting for "Ready or not, here I come". That's all that was ever wrong with the sky.
+* **It takes everybody.** Mizzle and Rumble, Bilge's foghorn, the bell from Dawdle, Mrs. Overhead's GOODBYE and Doohickey's whistle. Doohickey always knew the whistle was off something.
+* **They wanted a turn at looking.** Being found is the good part. The game never says that you lost.
+* **The Shush** was asked to keep a secret, and kept it. It's "it". It was never cross. Fought or told, it's the same Shush, and nobody says one way was better.
+* **The gap over Brindlewick is gone.** What's there now is whatever the player drew. Don't have anybody describe the shape of it. They can say its name.
+* **Still unsaid:** who asked the Shush, who started the game, and where everybody goes in the daytime.

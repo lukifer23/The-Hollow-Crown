@@ -180,6 +180,16 @@ void drawHat(const Joint *neck, int id, int style, float t) {
         for (int i = 0; i < 6; i++)
             rod(j, around(i * 1.05f, .05f, 2.32f, back), around(i * 1.05f, .1f, 2.42f, back), .06f, .05f, 5, i % 2 ? 0x6fa9d8 : 0x4f8fc4);
     }
+    if (id == STARRY_CAP) { // It goes up, and then it thinks better of it
+        ring(j, 1.8f, back, .37f, .37f, .1f, 14, 0xfaeed2);
+        ring(j, 1.88f, back, .35f, .27f, .2f, 14, 0x3a3f8f);
+        ring(j, 2.07f, back, .27f, .15f, .2f, 12, 0x474da6);
+        rod(j, (V){0, 2.24f, back}, (V){.3f, 2.38f, back - .1f}, .15f, .09f, 9, 0x555cb8);
+        rod(j, (V){.3f, 2.38f, back - .1f}, (V){.48f, 2.14f + .03f * sinf(t * 3), back - .14f}, .09f, .04f, 8, 0x474da6);
+        rod(j, (V){.48f, 2.16f + .03f * sinf(t * 3), back - .14f}, (V){.49f, 2 + .03f * sinf(t * 3), back - .14f}, .07f, .085f, 8, 0xfff0a4);
+        for (int i = 0; i < 8; i++)
+            rod(j, around(i * .8f, .335f - .05f * (i % 2), 1.93f + .13f * (i % 2), back), around(i * .8f, .36f - .05f * (i % 2), 1.935f + .13f * (i % 2), back), .036f, .012f, 5, 0xffe38a);
+    }
     if (id == PROPELLER_CAP) { // Four slices, and a propeller
         for (int i = 0; i < 4; i++)
             ring(j, 1.8f + .1f * i, back, .36f - .03f * i - .02f * i * i, .33f - .045f * i - .02f * i * i, .105f, 14, (Color[]){0xd9483f, 0xffc53d, 0x3f78c8, 0x4f9f62}[i]);
@@ -390,7 +400,7 @@ void fineryPanel(const Game *g) {
         } else if (own)
             label(541, y + 5, 0, CREAM, "Yours");
         else if (!finery[i].price)
-            label(526, y + 5, 0, MUTED, i == PROPELLER_CAP ? "Cards" : i == HEAD_BOOT ? "Supper" : i == PAPER_CROWN ? "Folding" : i == BROLLY_HAT ? "Mending" : i == COZY_HAT ? "Knitting" : "By hand");
+            label(526, y + 5, 0, MUTED, i == STARRY_CAP ? "Counting" : i == PROPELLER_CAP ? "Cards" : i == HEAD_BOOT ? "Supper" : i == PAPER_CROWN ? "Folding" : i == BROLLY_HAT ? "Mending" : i == COZY_HAT ? "Knitting" : "By hand");
         else {
             icon(531, y + 5, 20, I_COIN, GOLD);
             label(557, y + 5, 0, g->p.gold >= finery[i].price ? CREAM : MUTED, "%d", finery[i].price);

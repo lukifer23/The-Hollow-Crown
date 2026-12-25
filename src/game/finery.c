@@ -24,10 +24,13 @@ const Finery finery[FINERY_COUNT] = {
     {"Yellow umbrella", "Dabble's best. It sits on your head, so your hands are free.", 0, HAT_PLACE},
     {"Paper crown", "It's made of somebody's homework. Line leaders wear it.", 0, HAT_PLACE},
     {"Head boot", "It's for your head. It's a left one. Upsy has the other.", 0, HAT_PLACE},
-    {"Propeller cap", "It goes round when you run. It's never once taken off. Yet.", 0, HAT_PLACE}};
+    {"Propeller cap", "It goes round when you run. It's never once taken off. Yet.", 0, HAT_PLACE},
+    {"Starry nightcap", "Nought's best one. The bobble comes on when it gets dark.", 0, HAT_PLACE}};
 _Static_assert((int)FINERY_COUNT < (int)WORN_MASK && (int)FINERY_PLACES * (int)WORN_SHIFT < 32, "one word for what's on");
 
 bool ownsFinery(const Save *p, int id) {
+    if (id == STARRY_CAP)
+        return p->skyful & COUNTED_TEN;
     if (id == PROPELLER_CAP)
         return umBack(p);
     if (id == HEAD_BOOT)
@@ -84,7 +87,7 @@ const char *buyFinery(Save *p, int id) {
     if (why)
         return why;
     if (!finery[id].price)
-        return id == PROPELLER_CAP ? "Help Um remember, and Whatsername gives you one" : id == HEAD_BOOT ? "Stay to supper in Topsy, and Upsy makes you one" : id == PAPER_CROWN ? "Six small clouds fold these, at Dawdle" : id == BROLLY_HAT ? "Dabble mends these, at Drip End" : id == COZY_HAT ? "Nought is still knitting this one" : "This one's made by hand, up at the fair";
+        return id == STARRY_CAP ? "Count to ten with everybody, and Nought gives you one" : id == PROPELLER_CAP ? "Help Um remember, and Whatsername gives you one" : id == HEAD_BOOT ? "Stay to supper in Topsy, and Upsy makes you one" : id == PAPER_CROWN ? "Six small clouds fold these, at Dawdle" : id == BROLLY_HAT ? "Dabble mends these, at Drip End" : id == COZY_HAT ? "Nought is still knitting this one" : "This one's made by hand, up at the fair";
     if (p->gold < finery[id].price)
         return "Not enough coins yet";
     p->gold -= finery[id].price;
@@ -138,6 +141,10 @@ void fineryInput(Game *g, Cmd c) {
         wearFinery(&g->p, id, finerOn(&g->p, finery[id].place) != id);
         g->save = 1;
         g->sound = CHIME;
+        return;
+    }
+    if (id == STARRY_CAP) {
+        note(g, skyfulOpen(&g->p) ? "Count to ten with everybody, and Nought gives you one" : "Nought's still got this one on");
         return;
     }
     if (id == PROPELLER_CAP) {

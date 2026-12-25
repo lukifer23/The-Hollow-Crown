@@ -96,7 +96,8 @@ static void floodLayout(int area, int startZ, int chair) {
     g.p.wave = area >= DAWDLE ? (SAW_HIGH_TIDE * 2 - 1) | FOUND_SIXTH | SIXTH_UP : SAW_HIGH_TIDE * 2 - 1;
     g.p.playtime = area >= TOPSY ? (IN_LINE * 2 - 1) | FOUND_SEVENTH | SEVENTH_UP : area >= DAWDLE ? MET_THIMBLE * 2 - 1 : 0;
     g.p.topsy = area >= UM ? (SAW_TOPSIDE * 2 - 1) | FOUND_EIGHTH | EIGHTH_UP : area >= TOPSY ? SAW_TOPSIDE * 2 - 1 : 0;
-    g.p.um = area >= UM ? SAW_CUPBOARD * 2 - 1 : 0;
+    g.p.um = area >= DARK_BIT ? (SAW_CUPBOARD * 2 - 1) | FOUND_NINTH | NINTH_UP : area >= UM ? SAW_CUPBOARD * 2 - 1 : 0;
+    g.p.skyful = area >= DARK_BIT ? ASKED_SKY | ALL_INVITED | SAW_DARK : 0;
     bool reached[SITES] = {0};
     for (int i = JUNIPER; i < SITES; i++) // Not today, but another layout has it
         reached[i] = !companyOpen(&g.p, i) || !clubOpen(&g.p, i) || !gullyOpen(&g.p, i) || !hollowOpen(&g.p, i);
@@ -165,6 +166,14 @@ static void floodLayout(int area, int startZ, int chair) {
                 reached[mine] = true;
             g.p.wave = done;
         }
+        if (area == DARK_BIT) {
+            const unsigned done = g.p.skyful;
+            g.p.skyful |= SAW_SHUSH | TOLD_SHUSH;
+            int mine = nearest(&g);
+            if (mine >= 0)
+                reached[mine] = true;
+            g.p.skyful = done;
+        }
         if (area == BACK_CUPBOARD) {
             const unsigned done = g.p.um;
             g.p.um = (SAW_CUPBOARD * 2 - 1) | SAW_BUNNY | NAMED_BUNNY;
@@ -188,6 +197,17 @@ static void floodLayout(int area, int startZ, int chair) {
             if (mine >= 0)
                 reached[mine] = true;
             g.p.playtime = done;
+        }
+        if (area == STARLESS) { // With everybody there: the gap, the counting and the drawing
+            for (int k = 0; k < 3; k++) {
+                const unsigned skies[] = {0, HID_WELL, HID_WELL | COUNTED_TEN};
+                const Save kept = g.p;
+                g.p.skyful = ASKED_SKY | ALL_INVITED | SAW_DARK | skies[k];
+                int mine = nearest(&g);
+                if (mine >= 0)
+                    reached[mine] = true;
+                g.p = kept;
+            }
         }
         if (area == STARLESS) {
             const unsigned done = g.p.isles, met = HEARD_COUNT * 2 - 1; // While they're hiding, and while one's running
@@ -370,6 +390,7 @@ void reachChecks(void) {
     flood(TOPSIDE, -18.6f);
     flood(UM, -11);
     flood(BACK_CUPBOARD, -18.6f);
+    flood(DARK_BIT, -17.5f);
     floodLayout(GULLY, -15, 1);
     for (int k = 0; k < HOLLOWS; k++)
         flood(CROOKED_FIELD + k, -13), floodLayout(CROOKED_FIELD + k, -13, 1);

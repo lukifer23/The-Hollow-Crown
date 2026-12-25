@@ -6,7 +6,7 @@
 
 Walk, ride, glide and fly through an original 3D world. It's one player, made for children, and never needs the internet.
 
-* **51 stories** to follow, or ignore. Most have a way through without fighting, and anything dangerous has a red sign on it.
+* **52 stories** to follow, or ignore. Most have a way through without fighting, and anything dangerous has a red sign on it.
 * **35 waybells** to travel by, 20 fish to find, ten dinners to discover, eight businesses to own part of and a palace under the rug to fill.
 * **122 people and friends** to meet, and a book with a page for each of them.
 * **Four animals who are always pleased to see you,** a horse who comes when he's called, and dragons.
@@ -24,6 +24,10 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 | Read or change the code | [How it's made](#engineering) |
 
 ## A look around
+
+![The finale in four pictures: friends gathered round Nought's stool, hiding behind a rock from three stars with lights, joining up nine stars into a cat, and the same cat in the night sky over Brindlewick](docs/shots/skyful/skyful.jpg)
+
+![Everybody shouting HERE I COME under a sky full of stars, the new constellation over Nought's house, and a tall purple creature called the Shush, first by a glowing stone and then with a great deal to say](docs/shots/skyful/people.jpg)
 
 ![Um in four pictures: a gray island with big blue cards standing on it, a hill going green with three kites over it, the whole island in color, and the inside of an enormous cupboard with two ears sticking up from under a rug](docs/shots/um/um.jpg)
 
@@ -113,6 +117,7 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 | Version | What changed |
 |---|---|
+| **1.25 · Here I Come** | The end of the Starless Isles. Nine stars are out, and thousands are still hiding, because nobody ever said the last bit. Invite everybody. Have a turn at hiding. Count to ten, all together, as loud as you can. Then draw nine stars of your own, and find them over your house at night. |
 | **1.24 · On the Tip of My Tongue** | There's an island that everybody forgot, and it's gone gray. Turn over eight big cards. Two the same, and a quarter of the island comes back: kites, boats, trains, and a great deal of cake. Then there's a cupboard that's much bigger inside, and somebody's giggling in it. |
 | **1.23 · The Other Way Up** | A town that hangs from the bottom of a rock, and so does everybody in it. They say goodbye when you get there. Have supper backward, hold on to a rope, and turn over. There are seven lanterns up there, and somebody only hung six. There's a ballroom too, and a Chandelier nobody's ever asked to dance. |
 | **1.22 · The Longest Playtime** | A school for small clouds, where playtime started three hundred years ago and hasn't stopped. Get six of them into one line, go up in the air on a seesaw, and find out why the bell won't ring. There's a very loud wind in the hallway. It would only like everybody to come in. |

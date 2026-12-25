@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.25 · Here I Come** | The end of the Starless Isles. Nine stars are out, and thousands are still hiding, because nobody ever said the last bit. Invite everybody. Have a turn at hiding. Count to ten, all together, as loud as you can. Then draw nine stars of your own, and find them over your house at night. |
 | **1.24 · On the Tip of My Tongue** | There's an island that everybody forgot, and it's gone gray. Turn over eight big cards. Two the same, and a quarter of the island comes back: kites, boats, trains, and a great deal of cake. Then there's a cupboard that's much bigger inside, and somebody's giggling in it. |
 | **1.23 · The Other Way Up** | A town that hangs from the bottom of a rock, and so does everybody in it. They say goodbye when you get there. Have supper backward, hold on to a rope, and turn over. There are seven lanterns up there, and somebody only hung six. There's a ballroom too, and a Chandelier nobody's ever asked to dance. |
 | **1.22 · The Longest Playtime** | A school for small clouds, where playtime started three hundred years ago and hasn't stopped. Get six of them into one line, go up in the air on a seesaw, and find out why the bell won't ring. There's a very loud wind in the hallway. It would only like everybody to come in. |

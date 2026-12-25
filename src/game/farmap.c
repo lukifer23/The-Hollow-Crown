@@ -271,6 +271,8 @@ int farStopOf(int area) {
         return MAP_TOPSY;
     if (area == BACK_CUPBOARD)
         return MAP_UM;
+    if (area == DARK_BIT)
+        return MAP_ISLES;
     return area == TIDE_CAVES || area == OBSERVATORY                          ? MAP_COAST
            : area == SUN_LOFT || area == ROUND_ROOM || area == SUN_STORE      ? MAP_PALACE
                                                                               : MAP_VALE;

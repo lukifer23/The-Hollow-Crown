@@ -1281,3 +1281,15 @@ The sheep aren't saved, only whether they're in. `sheepAim` tells a sheep which 
 **Under the rug.** `underTheRug` moves the Dust Bunny from rug to rug. The other two lumps are only drawn.
 
 `p->um` has fifteen steps.
+
+## Hiding, and nine stars
+
+[skyplan.c](../src/game/skyplan.c) has the Dark Bit and who can see what. [skyful.c](../src/game/skyful.c) has the chapter, the counting, the page with the stars on and the Shush. [render/skyful.c](../src/render/skyful.c) draws them.
+
+**Where the seekers are depends only on the time left.** `seekerAt` works it out from `hiding`, so there's nothing to save and nothing to drift. `seekerSees` needs three things: close enough, looking your way, and no rock on the line between you. The test hides by looking a few seconds ahead, and it's never found.
+
+**Your constellation is two words.** Nine places on a ten by six grid, six bits each, and four bits for the name. `validSkyful` wants nine different places. The order matters, because that's how they're joined.
+
+**The sky** is drawn with rectangles, as it always was. Once everybody's out there are 2,600 of them round the isles and 1,100 at home, and only the ones in view are sent.
+
+`p->skyful` has fifteen steps, and `p->us` has the stars.

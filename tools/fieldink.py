@@ -3232,6 +3232,36 @@ def the_dust_bunny(n, key):
     return finish(p, "step")
 
 
+@artist("LEAF_PSST")
+def a_psst(n, key):
+    p = setting(n, "grass")
+    coat("#5a4f86", "128 66 Q 170 66 172 116 Q 174 160 188 190 Q 164 182 152 196 Q 138 182 126 196 Q 112 182 98 194 Q 90 180 70 190 Q 84 158 84 116 Q 86 66 128 66 Z")
+    coat("#7468a4", "128 76 Q 160 78 162 112 Q 130 100 94 114 Q 96 78 128 76 Z")
+    for x in (110, 146):
+        dot(x, 116, 12, WHITE, INK, 2); dot(x + 3, 117, 5.5, DARK); dot(x + 1, 115, 1.8, WHITE)
+    dot(128, 146, 6, INK)
+    coat("#8d82ba", "166 140 Q 188 134 176 150 Q 156 154 144 148 Q 152 140 166 140 Z")
+    for k, (x, y) in enumerate(((192, 96), (208, 80), (226, 66))):
+        dot(x, y, 4 + 2 * k, WHITE, INK, 1.6)
+    return finish(p, "step")
+
+
+@artist("LEAF_SHUSH")
+def the_shush(n, key):
+    p = setting(n, "grass")
+    coat("#7a68c4", "126 26 Q 198 28 200 112 Q 202 164 224 196 Q 196 184 180 204 Q 160 184 142 206 Q 122 186 104 206 Q 86 184 66 202 Q 54 186 30 194 Q 52 160 52 112 Q 54 28 126 26 Z")
+    coat("#a090e4", "126 38 Q 180 40 186 98 Q 126 70 66 98 Q 72 40 126 38 Z")
+    for k, (x, y) in enumerate(((78, 134), (176, 138), (92, 168), (160, 170), (126, 180), (70, 160), (188, 164))):
+        dot(x, y, 2.4 + k % 2, "#ffe9a0", INK, .8)
+    for x in (98, 154):
+        dot(x, 100, 19, WHITE, INK, 2.4); dot(x, 103, 9, DARK); dot(x - 3, 99, 3, WHITE)
+    line(INK, 4, (74, 72), (112, 76)); line(INK, 4, (178, 72), (140, 76))
+    coat("#d8a0b0", "112 136 Q 126 128 140 136 Q 140 150 126 150 Q 112 150 112 136 Z")
+    coat("#a090e4", "196 200 Q 198 168 158 166 Q 140 168 134 178 Q 146 192 164 190 Q 176 192 178 204 Z")
+    coat("#c0b2f6", "128 126 Q 134 122 139 128 L 150 170 Q 144 178 137 174 Z"); trace(INK, 2, "131 138 Q 136 139 140 136")
+    return finish(p, "step")
+
+
 def main():
     book = load()
     if {p["key"] for p in book} != subjects.keys():

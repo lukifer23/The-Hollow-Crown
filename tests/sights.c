@@ -181,14 +181,32 @@ static void atTheTeapot(char *list, bool sea) {
         float x, z, face, ex, ey, ez, ew, ep;
         assert(sscanf(s, "%39s %x %d %f %f %f %19s %d %f %f %f %f %f", name, &bits, &area, &x, &z, &face, what, &n, &ex, &ey, &ez, &ew, &ep) == 13);
         Save p = everywhere;
-        p.teapot = sea ? FIFTH_UP * 2 - 1 : bits, p.wave = area >= DAWDLE ? (SAW_HIGH_TIDE * 2 - 1) | FOUND_SIXTH | SIXTH_UP : sea ? bits : 0, p.playtime = area >= TOPSY ? (IN_LINE * 2 - 1) | FOUND_SEVENTH | SEVENTH_UP : area >= DAWDLE ? bits : 0, p.topsy = area >= UM ? (SAW_TOPSIDE * 2 - 1) | FOUND_EIGHTH | EIGHTH_UP : area >= TOPSY ? bits : 0, p.um = area >= UM ? bits : 0, p.area = area, p.x = x, p.z = z, p.yaw = face, p.clock = outside(area) ? 43200 : 21600;
+        p.teapot = sea ? FIFTH_UP * 2 - 1 : bits, p.wave = area >= DAWDLE ? (SAW_HIGH_TIDE * 2 - 1) | FOUND_SIXTH | SIXTH_UP : sea ? bits : 0, p.playtime = area >= TOPSY ? (IN_LINE * 2 - 1) | FOUND_SEVENTH | SEVENTH_UP : area >= DAWDLE ? bits : 0, p.topsy = area >= UM ? (SAW_TOPSIDE * 2 - 1) | FOUND_EIGHTH | EIGHTH_UP : area >= TOPSY ? bits : 0, p.um = area >= UM ? bits : 0, p.skyful = 0, p.area = area, p.x = x, p.z = z, p.yaw = face, p.clock = outside(area) ? 43200 : 21600;
         wearFinery(&p, area >= UM ? PROPELLER_CAP : area >= TOPSY ? HEAD_BOOT : area >= DAWDLE ? PAPER_CROWN : sea ? BROLLY_HAT : COZY_HAT, true);
+        const bool finale = bits >> 24; // 1000000 and up is p->skyful, with everything before it done
+        if (finale) {
+            p.teapot = FIFTH_UP * 2 - 1, p.wave = (SAW_HIGH_TIDE * 2 - 1) | FOUND_SIXTH | SIXTH_UP, p.playtime = (IN_LINE * 2 - 1) | FOUND_SEVENTH | SEVENTH_UP;
+            p.topsy = (SAW_TOPSIDE * 2 - 1) | FOUND_EIGHTH | EIGHTH_UP, p.um = (SAW_CUPBOARD * 2 - 1) | FOUND_NINTH | NINTH_UP, p.skyful = bits & SKYFUL_BITS;
+            if (p.skyful & DREW_US)
+                packUs(&p, (const signed char[US_STARS]){21, 11, 22, 24, 15, 25, 45, 41, 31}, 14);
+            if (area == FIELD)
+                p.clock = 18 * DAY_TICKS / 24;
+            wearFinery(&p, STARRY_CAP, true);
+        }
         static Game h;
         h = (Game){.p = p, .opt = {.mode = 1, .res = 2, .steady = true}};
         resume(&h, h.p);
         h.p = p, h.face = face, h.page = PLAY, h.notice = 0;
         if (!strcmp(what, "map"))
             h.page = MAP;
+        else if (!strcmp(what, "hide"))
+            h.skyful.hiding = n, h.skyful.grace = 0;
+        else if (!strcmp(what, "rise"))
+            h.skyful.rising = n;
+        else if (!strcmp(what, "seen"))
+            h.skyful.seen = 200, h.skyful.stone = n;
+        else if (!strcmp(what, "stars"))
+            h.page = STAR_PAGE, h.skyful.placed = n, h.skyful.cell = 47, h.skyful.name = 14, memcpy(h.skyful.at, (const signed char[US_STARS]){21, 11, 22, 24, 15, 25, 45, 41, 31}, US_STARS);
         else if (!strcmp(what, "pretty"))
             openFinery(&h, true), h.row = n;
         else if (!strcmp(what, "book"))

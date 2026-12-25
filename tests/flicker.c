@@ -785,6 +785,24 @@ int main(int argc, char **argv) {
                     scan(places[place].name, false, one ? 20 : 0);
                     places_++;
                 }
+            for (int k = 0; k < 6; k++) { // Dark, hiding, lit up and out with it. Then everybody at Nought's
+                static const unsigned how[] = {SAW_DARK, SAW_DARK, SAW_DARK, SAW_DARK | HID_WELL | SAW_SHUSH | TOLD_SHUSH, SAW_DARK | HID_WELL, SAW_DARK | HID_WELL | COUNTED_TEN};
+                const int place = k < 4 ? DARK_BIT : STARLESS;
+                country = place;
+                wide = places[place].width + 3, deep = places[place].depth + 3;
+                resume(&g, (Save){.hp = 100, .weapon = SWORD, .area = place, .x = 0, .z = k < 4 ? -9.6f : 0, .flags = ARMED | DEED, .snow = MET_YARA | WOKE_RIME, .isles = LOOKED_UP * 2 - 1, .teapot = FIFTH_UP * 2 - 1, .wave = (SAW_HIGH_TIDE * 2 - 1) | FOUND_SIXTH | SIXTH_UP, .playtime = (IN_LINE * 2 - 1) | FOUND_SEVENTH | SEVENTH_UP, .topsy = (SAW_TOPSIDE * 2 - 1) | FOUND_EIGHTH | EIGHTH_UP, .um = (SAW_CUPBOARD * 2 - 1) | FOUND_NINTH | NINTH_UP, .skyful = ASKED_SKY | ALL_INVITED | how[k]});
+                g.page = PLAY, g.poseTime = 77 + 40 * k;
+                g.skyful.hiding = k == 1 ? 1500 : 0;
+                g.skyful.seen = k == 2 ? 200 : 0;
+                eye = (V){0, 2, -10};
+                nv = 0;
+                room(place);
+                k < 4 ? darkScene(&g) : islesScene(&g);
+                if (k == 0 || k == 2)
+                    hushBody(g.enemy + SHUSH_FOE, SHUSH, (V){0, 0, 12.4f}, 1), hushBody(g.enemy + HUSH_FOES, PSST, (V){3.6f, 0, 8}, 1);
+                scan(places[place].name, false, one ? 20 : 0);
+                places_++;
+            }
             const unsigned recalled[] = {MET_WHATSERNAME * 2 - 1, (MET_WHATSERNAME * 2 - 1) | BOATS_BACK | CAKES_BACK, SAW_CUPBOARD * 2 - 1, (SAW_CUPBOARD * 2 - 1) | FOUND_NINTH | SAW_BUNNY | NAMED_BUNNY};
             for (int place = UM; place <= BACK_CUPBOARD; place++) // Gray, half gray, and not gray at all
                 for (int k = place == UM ? 0 : 2; k < COUNT(recalled); k++) {

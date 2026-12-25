@@ -129,6 +129,10 @@ int research(const Save *p, int i) {
         return known(p->um & SAW_CUPBOARD, bunnySettled(p));
     case LEAF_BUNNY:
         return known(p->um & SAW_BUNNY, bunnySettled(p));
+    case LEAF_PSST:
+        return known(p->skyful & SAW_DARK, shushSettled(p));
+    case LEAF_SHUSH:
+        return known(p->skyful & SAW_SHUSH, shushSettled(p));
     case LEAF_RATTLEBRIAR:
     case LEAF_LAMPWICK:
     case LEAF_LONG_TOM:

@@ -227,6 +227,9 @@ Soundscape listenTo(const Game *g) {
     } else if (a == UM) { // One line of it, till the rest comes back
         s.theme = umBack(p) ? M_REMEMBERED : M_FORGOTTEN;
         s.birds = umBack(p);
+    } else if (a == DARK_BIT) {
+        s.theme = p->z > DARK_LINE && !shushSettled(p) ? M_SHHH : M_HIDEANDSEEK;
+        s.birds = 0;
     } else if (a == BACK_CUPBOARD) {
         s.theme = p->z > DUST_LINE && !bunnySettled(p) ? M_BUNNYHOP : M_FORGOTTEN;
         s.birds = 0;

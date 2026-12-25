@@ -2163,3 +2163,13 @@ least(tongue,"twoTheSame",(0,60,640,290),lambda r,g,b:90<r<170 and 170<g<225 and
 least(tongue,"youCameForMe",(180,60,460,290),lambda r,g,b:r>220 and g>205 and 140<b<215,6000) # The one who went first
 least(tongue,"flops",(180,0,560,290),lambda r,g,b:r>195 and 180<g and 150<b<225,6000) # Somebody's favorite
 print("PASS eight cards that keep a secret, an island that comes back a quarter at a time, and a rabbit")
+skyful = capture(("somethingLoud","everybodyCame","theDarkBit","justEyes","shhh","doYouKnowWhatElse","sayItWithUs","hereICome","everythingThereIs","joinThemUp","whatsItCalled","theOnesThatAreUs"), width=640, route="build/hereicome.txt", index="build/hereicome-points.txt", verify=True)
+def twinkling(picture, box): # Small bright things, on something dark
+    return sum(min(p) > 120 for p in picture.crop(box).getdata())
+before, after = twinkling(skyful["sayItWithUs"], (240, 0, 400, 40)), twinkling(skyful["hereICome"], (320, 0, 640, 200))
+assert after > 250, (before, after) # The whole sky, not some of it
+least(skyful,"doYouKnowWhatElse",(180,60,460,280),lambda r,g,b:90<r<190 and 80<g<175 and 150<b<250 and b>r+25,9000) # Purple, and bursting
+least(skyful,"theDarkBit",(0,120,640,260),lambda r,g,b:40<r<130 and 35<g<120 and 70<b<200 and b>r+20,20000) # Some very good rocks
+least(skyful,"joinThemUp",(60,70,600,360),lambda r,g,b:r>180 and g>170 and b>120,260) # Seven stars, and dots between them
+assert ImageChops.difference(skyful["everythingThereIs"], skyful["theOnesThatAreUs"]).crop((280, 60, 480, 200)).getbbox() # They've moved to where they were put
+print("PASS ten numbers, a skyful of stars and nine that are yours")

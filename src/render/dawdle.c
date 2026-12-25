@@ -90,7 +90,7 @@ void dawdleGround(void) {
     static const Islet stone = {0, 0, DAWDLE_ROUND};
     skyStone(&stone, 23, dawdleSolid);
     taper(0, .012f, 0, DAWDLE_ROUND - .5f, DAWDLE_ROUND - .5f, .012f, 30, GRASSDEEP);
-    taper(0, .026f, .6f, 12.2f, 12.2f, .012f, 28, GRASSY);
+    taper(0, .026f, .6f, 11.6f, 11.6f, .012f, 28, GRASSY); // Not as far as the waybell, which is exactly as high
     taper(0, .04f, 4.2f, 5.6f, 5.6f, .012f, 24, TARMAC); // The playground, properly speaking
     taper(0, .054f, 4.2f, 5.1f, 5.1f, .01f, 24, TARMACLIT);
     for (int i = 0; i < 12; i++) { // The way up from the teapot
@@ -170,7 +170,7 @@ void dawdleGround(void) {
             taper(r->x, 1.9f + .32f * k, r->z, 1.75f - .4f * k, 1.62f - .42f * k, .34f, 14, k ? 0x8a5a3c : 0xfff6e2);
         taper(r->x, 2.94f, r->z, .9f, .2f, .3f, 14, 0xfff6e2);
         ball((V){r->x, 3.36f, r->z}, .2f, PAINTRED);
-        Face hatch = {r->x + 1.05f, r->z - .95f, .74f, -.67f};
+        Face hatch = {r->x, r->z - 1.34f, 0, -1};
         slab(&hatch, 0, .85f, .02f, .95f, .55f, .06f, INKY);
         slab(&hatch, 0, .8f, .1f, 1.15f, .08f, .32f, PLANK);
     }

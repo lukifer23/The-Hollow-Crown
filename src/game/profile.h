@@ -249,6 +249,7 @@ typedef struct {
     unsigned playtime; // Six small clouds and a bell that wouldn't. See dawdle.h.
     unsigned topsy;    // Supper, backward, and a lantern that wasn't. See topsy.h.
     unsigned um;       // What everybody forgot, and what's come back. See um.h.
+    unsigned skyful, us[2]; // Here I come, and nine stars wherever you put them. See skyful.h.
     unsigned made, fairBest; // By hand, and at the Midwinter Fair. See snowfair.h.
     unsigned lake;     // Osier, seven wishes and a rowing boat. See homecoming.h.
     unsigned band;    // Tunes, and what you play them on. See band.h.

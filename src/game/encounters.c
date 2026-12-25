@@ -143,6 +143,10 @@ const Encounter encounters[] = {
     [DUST_FOES + 1] = {"Bit of Fluff", DUST_FLUFF, BACK_CUPBOARD, -7, 13, 14, 0, 0, 0, 0},
     [DUST_FOES + 2] = {"Bit of Fluff", DUST_FLUFF, BACK_CUPBOARD, 5, 17, 14, 0, 0, 0, 0},
     [BUNNY_FOE] = {"The Dust Bunny", DUST_BUNNY, BACK_CUPBOARD, 0, 13.4f, 340, 0, 0, 0, 0},
+    [HUSH_FOES] = {"Psst", PSST, DARK_BIT, 3.6f, 8, 14, 0, 0, 0, 0},
+    [HUSH_FOES + 1] = {"Psst", PSST, DARK_BIT, -9, 13, 14, 0, 0, 0, 0},
+    [HUSH_FOES + 2] = {"Psst", PSST, DARK_BIT, 9, 16, 14, 0, 0, 0, 0},
+    [SHUSH_FOE] = {"The Shush", SHUSH, DARK_BIT, 0, 12.4f, 350, 0, 0, 0, 0},
 };
 const Species species[] = {
     // pace, hearing, home radius, body, reach, anticipation, rest, strength
@@ -198,11 +202,13 @@ const Species species[] = {
     [CHANDELIER] = {1.7f, 11, 15, 1.2f, 3.5f, 64, 92, 12, MASSIVE},
     [DUST_FLUFF] = {2.1f, 6, 9, .5f, 1.5f, 48, 80, 4, 0},
     [DUST_BUNNY] = {1.9f, 11, 15, 1.2f, 3.5f, 64, 92, 12, MASSIVE},
+    [PSST] = {2.1f, 6, 9, .5f, 1.5f, 48, 80, 4, 0},
+    [SHUSH] = {1.8f, 11, 15, 1.2f, 3.5f, 64, 92, 12, MASSIVE},
     [OLD_CORD] = {.1f, 1, 1, .5f, 1, 40, 40, 0, 0},
 };
 
 bool throwsBlots(int kind) { // Three at a time, with gaps to stand in. The lines on the ground and the words come from here too
-    return kind == BIG_DIM || kind == LOOKING || kind == EMPTY_ARMOR || kind == BAD_WINTER_FOE || kind == MA_SNAFFLE || kind == PLUG || kind == SPOUT || kind == DRAUGHT || kind == HEADWIND || kind == CHANDELIER || kind == DUST_BUNNY;
+    return kind == BIG_DIM || kind == LOOKING || kind == EMPTY_ARMOR || kind == BAD_WINTER_FOE || kind == MA_SNAFFLE || kind == PLUG || kind == SPOUT || kind == DRAUGHT || kind == HEADWIND || kind == CHANDELIER || kind == DUST_BUNNY || kind == SHUSH;
 }
 void populate(Game *g) {
     for (int i = 0; i < ASH_WOLVES; i++) {
@@ -229,10 +235,12 @@ void populate(Game *g) {
     wakeHall(g);
     wakeBall(g);
     wakeDust(g);
+    wakeHush(g);
 }
 bool hostile(const Game *g, int n) {
     return (unsigned)n < ENCOUNTERS && g->enemy[n].hp > 0 && !g->enemy[n].under && encounters[n].area == g->p.area &&
-           (n != BRASS_KEEPER || g->p.puzzle == 3) && (n != VESPER || seekingDawn(&g->p));
+           (n != BRASS_KEEPER || g->p.puzzle == 3) && (n != VESPER || seekingDawn(&g->p)) &&
+           !(g->skyful.hiding && hushFoe(n)); // They don't spoil a game
 }
 
 void enemyStep(Game *g, int n, Point goal, float pace, float stop) {
@@ -422,8 +430,8 @@ void advanceEnemy(Game *g, int n) {
          king = spawn->kind == BRIAR_KING,
          copper = spawn->kind == BIG_COPPER,
          colossus = spawn->kind == COLOSSUS,
-         dim = spawn->kind == BIG_DIM, mirror = spawn->kind == LOOKING, empty = spawn->kind == EMPTY_ARMOR, cold = spawn->kind == BAD_WINTER_FOE, ma = spawn->kind == MA_SNAFFLE, hollow = hollowFoe(n), plug = spawn->kind == PLUG, headwind = spawn->kind == HEADWIND, chandelier = spawn->kind == CHANDELIER, bunny = spawn->kind == DUST_BUNNY,
-         keeper = spawn->kind == WARDEN || captain || old || king || copper || colossus || dim || mirror || empty || cold || ma || hollow || plug || headwind || chandelier || bunny;
+         dim = spawn->kind == BIG_DIM, mirror = spawn->kind == LOOKING, empty = spawn->kind == EMPTY_ARMOR, cold = spawn->kind == BAD_WINTER_FOE, ma = spawn->kind == MA_SNAFFLE, hollow = hollowFoe(n), plug = spawn->kind == PLUG, headwind = spawn->kind == HEADWIND, chandelier = spawn->kind == CHANDELIER, bunny = spawn->kind == DUST_BUNNY, shush = spawn->kind == SHUSH,
+         keeper = spawn->kind == WARDEN || captain || old || king || copper || colossus || dim || mirror || empty || cold || ma || hollow || plug || headwind || chandelier || bunny || shush;
     float dx = p->x - e->x, dz = p->z - e->z, d = dist(dx, dz);
     float pace = e->speed;
     e->speed = 0;
@@ -548,6 +556,8 @@ void advanceEnemy(Game *g, int n) {
         chandelierMood(g, n, d);
     else if (bunny)
         bunnyMood(g, n, d);
+    else if (shush)
+        shushMood(g, n, d);
     else
         e->pulse = captain                  ? e->move && e->attacks % 2
                    : spawn->kind == GLOAMCAP || spawn->kind == BIG_CAP ? 1

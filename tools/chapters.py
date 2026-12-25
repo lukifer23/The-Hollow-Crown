@@ -1872,6 +1872,34 @@ def the_one_who_went_first(a):
     a.poly(INK,(56,136),(74,136),(74,158),(56,158)); a.poly(MILK,(59,139),(71,139),(71,155),(59,155)); a.line(INK,3,(65,142),(65,152)) # Number one
 
 
+def ready_or_not(a):
+    # A hill, a lot of people on it with their arms up, and everything there is.
+    a.stars(); a.halo(84,150,60)
+    for k in range(46):
+        x=8+(k*61)%153; y=10+(k*k*7+k*23)%118; r=(1.6,2.4,3.4)[k%3]
+        a.poly(GILT if k%4 else MILK,(x,y-2.2*r),(x+.6*r,y-.6*r),(x+2.2*r,y),(x+.6*r,y+.6*r),(x,y+2.2*r),(x-.6*r,y+.6*r),(x-2.2*r,y),(x-.6*r,y-.6*r))
+    a.poly(INK,(0,170),(40,150),(84,142),(128,150),(168,170),(168,192),(0,192)); a.poly(PINE,(0,175),(42,155),(84,147),(126,155),(168,175),(168,192),(0,192))
+    for x,y,h,c in ((38,152,24,SEA),(56,147,28,RUST),(75,144,22,HONEY),(94,144,30,POP),(112,147,24,MINT),(130,152,27,MILK)):
+        a.line(INK,6,(x-9,y-h-6),(x,y-h+8),(x+9,y-h-6)); a.line(c,3,(x-9,y-h-6),(x,y-h+8),(x+9,y-h-6))
+        a.poly(INK,(x-8,y+2),(x+8,y+2),(x+5,y-h+4),(x-5,y-h+4)); a.poly(c,(x-5.6,y),(x+5.6,y),(x+3.4,y-h+6),(x-3.4,y-h+6))
+        a.disc(x,y-h-1,6.4,INK); a.disc(x,y-h-1,4.4,MILK)
+
+
+def the_ones_that_are_us(a):
+    # A house with one window lit, and nine stars that somebody's joined up.
+    a.stars()
+    pts=((46,72),(46,36),(66,54),(102,54),(122,36),(122,72),(108,104),(60,104),(46,72)) # It might be a cat
+    for p,q in zip(pts,pts[1:]): a.line(MILK,2,p,q)
+    pts=pts[:8]+((84,86),)
+    for k,(x,y) in enumerate(pts):
+        r=5.6 if k in (3,0,6) else 4.2
+        a.poly(INK,*[(x+(r*(2.2 if j%2==0 else .9)+1.6)*sin(j*pi/4),y-(r*(2.2 if j%2==0 else .9)+1.6)*cos(j*pi/4)) for j in range(8)])
+        a.poly(GILT,*[(x+r*(2 if j%2==0 else .75)*sin(j*pi/4),y-r*(2 if j%2==0 else .75)*cos(j*pi/4)) for j in range(8)])
+    a.poly(INK,(0,168),(168,160),(168,192),(0,192)); a.poly(PINE,(0,172),(168,164),(168,192),(0,192))
+    a.poly(INK,(54,176),(54,142),(84,118),(114,142),(114,176)); a.poly(RUST,(59,172),(59,146),(109,146),(109,172)); a.poly(WINE,(56,143),(84,122),(112,143))
+    a.poly(INK,(74,150),(94,150),(94,167),(74,167)); a.poly(GILT,(77,153),(91,153),(91,164),(77,164)); a.line(INK,2,(84,152),(84,165))
+
+
 def main():
     pages = [(morning, WINE, POP), (tune, INDIGO, SEA), (road, PINE, MILK),
              (wheel, INK, SEA), (school, INK, PINE), (band, INDIGO, WINE),
@@ -1891,12 +1919,12 @@ def main():
     pages[35:35] = [(town_that_whispers, INDIGO, PINE), (the_low_song, INK, WINE), (afraid_of_the_dark, INK, WINE)]
     pages[38:38] = [(the_sea_gives_it_back, INDIGO, SEA), (the_small_chair, INK, WINE), (nice_to_look_at, INDIGO, WINE)]
     pages[41:41] = [(one_lit_window, INDIGO, WINE), (the_same_cough, INK, WINE), (behind_the_curtain, INDIGO, WINE)]
-    pages[44:44] = [(five_chairs, INDIGO, INK), (he_got_up, WINE, POP), (shared_dawn, INDIGO, SEA), (returned_hours, INDIGO, WINE), (untied_rope, INK, SEA), (same_road, INDIGO, WINE), (gap_in_the_stars, INDIGO, SEA), (ready_or_not, INK, WINE), (not_a_house, INDIGO, WINE), (count_the_legs, INK, SEA), (middle_high_low, INDIGO, SEA), (in_case_somebody_came, INK, SEA), (who_stands_behind_whom, INK, SEA), (trying_not_to_laugh, INDIGO, POP), (starting_with_the_washing_up, SEA, POP), (a_very_good_lantern, INK, INDIGO), (kites_boats_trains_and_cake, POP, SEA), (the_one_who_went_first, INDIGO, WINE)]
-    assert len(pages)==65
+    pages[44:44] = [(five_chairs, INDIGO, INK), (he_got_up, WINE, POP), (shared_dawn, INDIGO, SEA), (returned_hours, INDIGO, WINE), (untied_rope, INK, SEA), (same_road, INDIGO, WINE), (gap_in_the_stars, INDIGO, SEA), (ready_or_not, INK, WINE), (not_a_house, INDIGO, WINE), (count_the_legs, INK, SEA), (middle_high_low, INDIGO, SEA), (in_case_somebody_came, INK, SEA), (who_stands_behind_whom, INK, SEA), (trying_not_to_laugh, INDIGO, POP), (starting_with_the_washing_up, SEA, POP), (a_very_good_lantern, INK, INDIGO), (kites_boats_trains_and_cake, POP, SEA), (the_one_who_went_first, INDIGO, WINE), (ready_or_not, INDIGO, PINE), (the_ones_that_are_us, INK, INDIGO)]
+    assert len(pages)==67
     # As many rows as it takes. The game counts the same way.
     art = Image.new("RGB", (W*8, H*((len(pages)+7)//8)), INK)
     for i, (carve, top, bottom) in enumerate(pages):
-        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<50 else i-38 if i<52 else i+60 if i<62 else i-48, top, bottom)
+        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<50 else i-38 if i<52 else i+60 if i<64 else i-50, top, bottom)
         carve(page)
         art.paste(page.finish(), (i%8*W, i//8*H))
     target = Path("build")

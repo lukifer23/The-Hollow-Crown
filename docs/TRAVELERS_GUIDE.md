@@ -2479,6 +2479,38 @@ Saltwake is a walk south from Brindlewick on the salt road, and it's open from y
 
 </details>
 
+## Here I Come
+
+**The fifty-second chapter, and the end of the Starless Isles.** You don't have to fight anything. Once the ninth star is up, go and see Nought.
+
+![The finale in four pictures: friends gathered round Nought's stool, hiding behind a rock from three stars with lights, joining up nine stars into a cat, and the same cat in the night sky over Brindlewick](shots/skyful/skyful.jpg)
+
+1. **Invite everybody.** Mizzle, Bilge, Mr. Pockets, Mrs. Overhead and Doohickey, in any order. The teapot goes to all of them.
+2. **Go into the Dark Bit.** There's a gap behind Nought's house, on the north side.
+3. **Hide.** Say you're ready, and off they go. Keep a rock between you and the lights. It lasts forty seconds. If they find you they're delighted, and it carries on.
+4. **Count to ten.** Stand by the stool and press **A** for every number.
+5. **Join up the nine.** Press **A** at the stool. Move with the D-pad and put nine stars wherever you like. They're joined in the order you put them. Then pick a name. **X** gives you an idea.
+6. **Go home, and look up at night.** From the lane by your cottage, look toward the green. You can draw it again whenever you like.
+
+![Everybody shouting HERE I COME under a sky full of stars, the new constellation over Nought's house, and a tall purple creature called the Shush, first by a glowing stone and then with a great deal to say](shots/skyful/people.jpg)
+
+### The Shush
+
+There's a gold line at the back of the Dark Bit, and a pair of eyes behind it. **You never have to go past the line,** and there's a sign to say so.
+
+* **If you'd rather not fight:** read the sign, go and tell Nought, and come back to the sign.
+* **If you would:** you can't hit what you can't see. Stand by one of the three star-stones till it's warm, and hold your nerve. When it lights up, that's when. Then find another stone.
+* **Either way** nobody's hurt, and it tells you everything. The jar's behind it.
+
+<details>
+<summary>Stuck?</summary>
+
+* **They keep finding you:** it doesn't matter, and you'll still get to the end. Three of them only go round one rock each. The fourth goes all the way round the edge, so watch that one.
+* **You can't see your stars at home:** it has to be night, and not too cloudy.
+* **You don't like your drawing:** go back to the stool and do another. The old one stays up till the new one's finished.
+
+</details>
+
 ## On the Tip of My Tongue
 
 **The fifty-first chapter, and you don't have to fight anything.** Once the eighth star is up, go and see Nought. Then take the big spoon in the teapot, and choose **Um**.

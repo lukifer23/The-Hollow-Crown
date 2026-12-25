@@ -11,7 +11,7 @@ static const Save everywhere = {.windows = 15, .made = SAW_SNOWFAIR | 4095u | 63
                                 .knock = ENTERED_BOUGH | MET_JOSS, .frost = FROST_KNOWN, .crypt = CRYPT_BITS, .briar = BRIAR_BITS, .wild = WILD_BITS, .court = COURT_BITS,
                                 .inn = INN_OPENED | (CELLAR_HOARD * 2 - READ_CELLAR) | (HIRED_FIG * 2 - 1),
                                 .hold = HOLD_BITS, .march = MARCH_BITS, .marchSites = MARCH_SIGHTS, .choir = (CHOIR_BITS & ~BELL_CHOSEN) | BELL_HOME, .ember = EMBER_BITS & ~SEAM_TODAY, .deep = DEEP_BITS,
-                                .coast = COAST_BITS, .city = CITY_BITS, .table = TABLE_BITS & ~RETURNED_HOURS, .skies = 0x1ff, .pets = 15u * MET_PET | 4u << BOND | 4u << (BOND + 3) | 4u << (BOND + 6) | 3u << LESSONS, .heardTunes = {~0u, ~0u, (1u << (THEMES - 64)) - 1}, .bells = 1, .calls = 4095, .visits = TOAST_SHARE - 1, .sunrises = 1, .frames = FRAMES_BITS, .arms = SAW_CELLAR | MET_VELVET | 0xff, .oddities = ODD_BITS, .keeping = 0xffffff | 7u * SET_SHOWN, .snow = MET_YARA | WOKE_RIME | RANG_GONG, .suns = SUNS_ALL, .isles = LOOKED_UP * 2 - 1, .teapot = FIFTH_UP * 2 - 1, .wave = WAVE_BITS & ~(HAS_SOUP | BEAT_PLUG), .playtime = PLAYTIME_BITS & ~(HAS_NOTE | BEAT_HEADWIND), .topsy = TOPSY_BITS & ~(HAS_WALTZ | BEAT_CHANDELIER), .um = UM_BITS & ~(HAS_LABEL | BEAT_BUNNY), .gully = (GULLY_BITS & ~(HAD_SUPPER | 7 * GAVE_BACK)) | BORROWED * GAVE_BACK,
+                                .coast = COAST_BITS, .city = CITY_BITS, .table = TABLE_BITS & ~RETURNED_HOURS, .skies = 0x1ff, .pets = 15u * MET_PET | 4u << BOND | 4u << (BOND + 3) | 4u << (BOND + 6) | 3u << LESSONS, .heardTunes = {~0u, ~0u, (1u << (THEMES - 64)) - 1}, .bells = 1, .calls = 4095, .visits = TOAST_SHARE - 1, .sunrises = 1, .frames = FRAMES_BITS, .arms = SAW_CELLAR | MET_VELVET | 0xff, .oddities = ODD_BITS, .keeping = 0xffffff | 7u * SET_SHOWN, .snow = MET_YARA | WOKE_RIME | RANG_GONG, .suns = SUNS_ALL, .isles = LOOKED_UP * 2 - 1, .teapot = FIFTH_UP * 2 - 1, .wave = WAVE_BITS & ~(HAS_SOUP | BEAT_PLUG), .playtime = PLAYTIME_BITS & ~(HAS_NOTE | BEAT_HEADWIND), .topsy = TOPSY_BITS & ~(HAS_WALTZ | BEAT_CHANDELIER), .um = UM_BITS & ~(HAS_LABEL | BEAT_BUNNY), .skyful = SKYFUL_BITS & ~(HAS_WORD | BEAT_SHUSH), .us = {21 | 11 << 6 | 22 << 12 | 24 << 18 | 15 << 24, 25 | 45 << 6 | 41 << 12 | 31 << 18 | 14 << 24}, .gully = (GULLY_BITS & ~(HAD_SUPPER | 7 * GAVE_BACK)) | BORROWED * GAVE_BACK,
                                 .wildLife = {WILLOWS_DISTRICT | ACTION_NOTED, GREYWATER | ACTION_NOTED, WHITE_SPINE | ACTION_NOTED, ROOT_EDGE | ACTION_NOTED,
                                              BOUGH_PATHS | ACTION_NOTED, EMBER_TOWN | ACTION_NOTED, SHINING_SHORE | ACTION_NOTED, CAPITAL_STREETS | ACTION_NOTED}};
 
@@ -172,7 +172,7 @@ void boardChecks(void) {
     static const int chapters[] = {Q_KEEPER, Q_EMBER, Q_DEEP, Q_COAST, Q_CITY, Q_MEETING};
     for (int i = 0; i < COUNT(chapters); i++) {
         Save p = everywhere;
-        p.isles = p.teapot = p.wave = p.playtime = p.topsy = p.um = 0;
+        p.isles = p.teapot = p.wave = p.playtime = p.topsy = p.um = p.skyful = p.us[0] = p.us[1] = 0;
         if (chapters[i] < Q_MEETING)
             p.table = 0, memset(p.news, 0, sizeof p.news);
         if (chapters[i] < Q_CITY)
@@ -591,7 +591,7 @@ void fineryChecks(void) {
         before = p;
         assert(buyFinery(&p, i) && !memcmp(&p, &before, sizeof p)); // Never twice
     }
-    assert(!p.gold && fineryOwned(&p) == HOLLY_CROWN + 5 && ownsFinery(&p, COZY_HAT) && ownsFinery(&p, BROLLY_HAT) && ownsFinery(&p, PAPER_CROWN) && ownsFinery(&p, HEAD_BOOT) && ownsFinery(&p, PROPELLER_CAP) && p.finery == FINERY_BITS);
+    assert(!p.gold && fineryOwned(&p) == HOLLY_CROWN + 6 && ownsFinery(&p, COZY_HAT) && ownsFinery(&p, BROLLY_HAT) && ownsFinery(&p, PAPER_CROWN) && ownsFinery(&p, HEAD_BOOT) && ownsFinery(&p, PROPELLER_CAP) && ownsFinery(&p, STARRY_CAP) && p.finery == FINERY_BITS);
     // The reader wants its records in order. A bow and a needle used to be written
     // the wrong way round, and then nothing could be saved until the needle was let go.
     for (int bare = 0; bare < 2; bare++)
@@ -667,13 +667,17 @@ static void stepsAgree(Save p, int *stories) {
             resume(&g, there);
             const Task *step = questStep(&g, quest);
             int next = step->site >= 0 && step->site < SITES && sites[step->site].area == at && wayTo(step->site) >= 0 ? leadsTo(step->site) : -1;
-            if (((quest == Q_WAVE && p.wave) || (quest == Q_PLAY && p.playtime) || (quest == Q_TOPSY && p.topsy) || (quest == Q_UM && p.um)) && next >= 0) {
-                int own = (quest == Q_UM ? umChapter(&p) : quest == Q_TOPSY ? topsyChapter(&p) : quest == Q_PLAY ? playChapter(&p) : seaChapter(&p))->task.site;
+            if (((quest == Q_WAVE && p.wave) || (quest == Q_PLAY && p.playtime) || (quest == Q_TOPSY && p.topsy) || (quest == Q_UM && p.um) || (quest == Q_SKYFUL && p.skyful)) && next >= 0) {
+                int own = (quest == Q_SKYFUL ? skyfulChapter(&p) : quest == Q_UM ? umChapter(&p) : quest == Q_TOPSY ? topsyChapter(&p) : quest == Q_PLAY ? playChapter(&p) : seaChapter(&p))->task.site;
                 next = step->site == own ? -1 : potToward(step->site, sites[own].area) >= 0 ? potToward(step->site, sites[own].area) : next;
             }
             if (next < 0 || been[next])
                 break;
             been[at = next] = true;
+        }
+        if (quest == Q_SKYFUL && p.skyful && t->site != skyfulChapter(&p)->task.site) {
+            fprintf(stderr, "Step %x of the skyful ends at '%s', not '%s'\n", p.skyful, t->goal, skyfulChapter(&p)->task.goal);
+            abort();
         }
         if (quest == Q_UM && p.um && t->site != umChapter(&p)->task.site) {
             fprintf(stderr, "Step %x of Um ends at '%s', not '%s'\n", p.um, t->goal, umChapter(&p)->task.goal);
@@ -849,6 +853,11 @@ void spotChecks(void) {
     p.wave = (SAW_HIGH_TIDE * 2 - 1) | FOUND_SIXTH | SIXTH_UP;
     p.playtime = (IN_LINE * 2 - 1) | FOUND_SEVENTH | SEVENTH_UP;
     p.topsy = (SAW_TOPSIDE * 2 - 1) | FOUND_EIGHTH | EIGHTH_UP;
+    static const unsigned skyful[] = {ASKED_SKY | ALL_INVITED | SAW_DARK | HID_WELL | COUNTED_TEN, ASKED_SKY | ALL_INVITED | SAW_DARK | HID_WELL, ASKED_SKY | ALL_INVITED | SAW_DARK | SAW_SHUSH | HAS_WORD, ASKED_SKY | ALL_INVITED | SAW_DARK, ASKED_SKY | ALL_INVITED, ASKED_SKY | 15 * INVITED, ASKED_SKY | 7 * INVITED, ASKED_SKY | 3 * INVITED, ASKED_SKY | INVITED, ASKED_SKY, 0};
+    p.um = (SAW_CUPBOARD * 2 - 1) | FOUND_NINTH | NINTH_UP;
+    p.us[0] = p.us[1] = 0;
+    for (int i = 0; i < COUNT(skyful); i++)
+        p.skyful = skyful[i], stepsAgree(p, &stories), waysFromEverywhere(p, &asked);
     for (int i = 0; i < COUNT(um); i++)
         p.um = um[i], stepsAgree(p, &stories), waysFromEverywhere(p, &asked);
     for (int i = 0; i < COUNT(over); i++)

@@ -330,7 +330,7 @@ const char *potPlaceName(int area) {
 int potToward(int site, int goal) {
     if (site != SEA_POT && site != HALF_POT && site != POT_WHEEL && site != PLAY_POT && site != TOPSY_POT && site != UM_POT)
         return -1;
-    goal = goal == HIGH_TIDE ? DRIP_END : goal == LONG_HALLWAY ? DAWDLE : goal == TOPSIDE ? TOPSY : goal == BACK_CUPBOARD ? UM : goal;
+    goal = goal == HIGH_TIDE ? DRIP_END : goal == LONG_HALLWAY ? DAWDLE : goal == TOPSIDE ? TOPSY : goal == BACK_CUPBOARD ? UM : goal == DARK_BIT ? STARLESS : goal;
     return (goal == HALFWAY || goal == DRIP_END || goal == DAWDLE || goal == TOPSY || goal == UM) && goal != sites[site].area ? goal : site == POT_WHEEL ? HALFWAY : STARLESS;
 }
 void openPotChoice(Game *g) {
@@ -342,7 +342,7 @@ void openPotChoice(Game *g) {
     g->page = POT_CHOICE;
     g->row = 0;
     int spoon = g->p.area == TEAPOT_ROOM ? POT_WHEEL : g->p.area == HALFWAY ? HALF_POT : g->p.area == DAWDLE ? PLAY_POT : g->p.area == TOPSY ? TOPSY_POT : g->p.area == UM ? UM_POT : SEA_POT;
-    int goal = g->p.followArea ? g->p.followArea - 1 : g->p.tracked == Q_WAVE && !completed(&g->p, Q_WAVE) ? sites[seaChapter(&g->p)->task.site].area : g->p.tracked == Q_PLAY && !completed(&g->p, Q_PLAY) ? sites[playChapter(&g->p)->task.site].area : g->p.tracked == Q_TOPSY && !completed(&g->p, Q_TOPSY) ? sites[topsyChapter(&g->p)->task.site].area : g->p.tracked == Q_UM && !completed(&g->p, Q_UM) ? sites[umChapter(&g->p)->task.site].area : -1;
+    int goal = g->p.followArea ? g->p.followArea - 1 : g->p.tracked == Q_WAVE && !completed(&g->p, Q_WAVE) ? sites[seaChapter(&g->p)->task.site].area : g->p.tracked == Q_PLAY && !completed(&g->p, Q_PLAY) ? sites[playChapter(&g->p)->task.site].area : g->p.tracked == Q_TOPSY && !completed(&g->p, Q_TOPSY) ? sites[topsyChapter(&g->p)->task.site].area : g->p.tracked == Q_UM && !completed(&g->p, Q_UM) ? sites[umChapter(&g->p)->task.site].area : g->p.tracked == Q_SKYFUL && !completed(&g->p, Q_SKYFUL) ? sites[skyfulChapter(&g->p)->task.site].area : -1;
     for (int i = 0; i < n; i++) // Already on the way to whatever you're following
         if (goal >= 0 && potToward(spoon, goal) == area[i])
             g->row = i;

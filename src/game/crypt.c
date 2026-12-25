@@ -40,7 +40,7 @@ static const struct {
 } dangers[] = {{CRYPT, CRYPT_LINE, -18.4f},     {BRIAR, BRIAR_LINE, -18.4f},     {THORNWILD, WILD_LINE, -23.4f},
                {THORN_COURT, COURT_LINE, -14}, {INN_CELLAR, CELLAR_LINE, -9.2f}, {OLD_WORKINGS, WORK_LINE, -18.4f},
                {UNLIT_ROOMS, UNLIT_LINE, -18.4f}, {LOOKING_ROOMS, LOOK_LINE, -16.6f},
-               {ARMORY, ARMORY_LINE, -15.4f}, {BAD_WINTER, WINTER_LINE, -15.4f}, {GULLY, GULLY_LINE, -16.8f}, {HIGH_TIDE, TIDE_LINE, -18}, {LONG_HALLWAY, HALL_LINE, -18}, {TOPSIDE, DANCE_LINE, -18}, {BACK_CUPBOARD, DUST_LINE, -18},
+               {ARMORY, ARMORY_LINE, -15.4f}, {BAD_WINTER, WINTER_LINE, -15.4f}, {GULLY, GULLY_LINE, -16.8f}, {HIGH_TIDE, TIDE_LINE, -18}, {LONG_HALLWAY, HALL_LINE, -18}, {TOPSIDE, DANCE_LINE, -18}, {BACK_CUPBOARD, DUST_LINE, -18}, {DARK_BIT, DARK_LINE, -18},
                {CROOKED_FIELD, HOLLOW_LINE, -13.4f}, {DRIPPING_POOL, HOLLOW_LINE, -13.4f}, {DRAUGHTY_CORRIE, HOLLOW_LINE, -13.4f}, {HUMMING_HOLLOW, HOLLOW_LINE, -13.4f}};
 bool lineAt(int area, float *z) {
     for (int i = 0; i < COUNT(dangers); i++)
@@ -57,7 +57,7 @@ float refugeAt(int area) {
     return 0;
 }
 bool lairFoe(int n) {
-    return cryptFoe(n) || briarFoe(n) || wildFoe(n) || courtFoe(n) || cellarFoe(n) || workFoe(n) || deepFoe(n) || lookFoe(n) || armorFoe(n) || winterFoe(n) || gullyFoe(n) || hollowFoe(n) || seaFoe(n) || hallFoe(n) || ballFoe(n) || dustFoe(n);
+    return cryptFoe(n) || briarFoe(n) || wildFoe(n) || courtFoe(n) || cellarFoe(n) || workFoe(n) || deepFoe(n) || lookFoe(n) || armorFoe(n) || winterFoe(n) || gullyFoe(n) || hollowFoe(n) || seaFoe(n) || hallFoe(n) || ballFoe(n) || dustFoe(n) || hushFoe(n);
 }
 bool signedDanger(int area) {
     float z;

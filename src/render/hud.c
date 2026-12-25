@@ -527,6 +527,9 @@ void hud(Game *g) {
     case POT_FLIGHT:
         flightPanel(g);
         break;
+    case STAR_PAGE:
+        starPage(g);
+        break;
     case POT_CHOICE:
         potChoicePanel(g);
         break;

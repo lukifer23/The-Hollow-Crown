@@ -670,7 +670,7 @@ void cameraUniforms(GLuint id, int a) {
         hazeOver(id, .21f * f, .24f * f, .36f * f, 58);
         return;
     }
-    if (a == STARLESS || a == HALFWAY) {
+    if (a == STARLESS || a == HALFWAY || a == DARK_BIT) {
         hazeOver(id, .2f, .17f, .37f, 96);
         return;
     }
@@ -874,6 +874,10 @@ static void fourStars(const Game *g, float u, float v, float scale) {
     up += g->p.topsy & EIGHTH_UP && !g->topsy.rising;
     up += g->p.um & NINTH_UP && !g->um.rising;
     float t = g->poseTime * DT;
+    if (g->p.skyful & DREW_US) { // Wherever you put them
+        usInTheSky(&g->p, u, v, scale, t);
+        return;
+    }
     for (int i = 0; i < up; i++) {
         int x = 320 + u + at[i][0] * scale, y = v + at[i][1] * scale;
         float glint = .75f + .25f * sinf(t * (1.6f + .3f * i) + i * 2);
@@ -895,6 +899,31 @@ static void starlessSky(const Game *g) {
         rect(0, 8 * k, 640, 8, r << 16 | gr << 8 | b, 255);
     }
     flush(atlas, 1);
+    if (g->p.skyful & COUNTED_TEN) { // Everybody
+        const float out = 1 - g->skyful.rising / (float)RISING_TICKS;
+        Enable(GL_BLEND);
+        for (int j = 0; j < 2600; j++) {
+            if (out < 1 && (j * 37 % 100) * .01f > out * 1.4f - .3f)
+                continue;
+            float u = remainderf(j * 2.39996f - yaw, 2 * PI);
+            if (fabsf(u) > .95f)
+                continue;
+            float v = (j * 53 % 1511) / 1511.f * 1.15f - .04f;
+            if (j % 3 == 0) // A lot of them wanted to be in the same bit
+                v = .34f + .16f * sinf(j * 2.39996f * 2) + .11f * ((j * 71 % 101) / 50.f - 1);
+            int x = 320 - 485 * lensScale * tanf(u), y = level - 560 * lensScale * v;
+            if (y < -8 || y > 480)
+                continue;
+            Color c = j % 5 == 0 ? 0xffeeb8 : j % 7 == 0 ? 0xffd0dc : 0xdce8ff;
+            if (j % 29 == 0) { // Some of them are showing off
+                int r = 3 + (int)(2 * sinf(g->poseTime * DT * 2 + j));
+                rect(x - r, y, 2 * r + 1, 1, c, 200), rect(x, y - r, 1, 2 * r + 1, c, 200), rect(x - 1, y - 1, 3, 3, c, 255);
+            } else
+                rect(x, y, 1 + j % 2, 1 + j % 2, c, 130 + 60 * (j % 3));
+        }
+        flush(atlas, 1);
+        Disable(GL_BLEND);
+    }
     if (g->p.isles & STARS_UP && !g->isle.rising) {
         Enable(GL_BLEND);
         float u = remainderf(yaw, 2 * PI);
@@ -984,7 +1013,7 @@ static void backdrop(const Game *g, int a, bool fitting) {
         cupboardDark();
     } else if ((a == TOPSY || a == TOPSIDE) && g->page != MOVES) {
         topsySky(a == TOPSIDE);
-    } else if ((a == STARLESS || a == HALFWAY) && g->page != MOVES) {
+    } else if ((a == STARLESS || a == HALFWAY || a == DARK_BIT) && g->page != MOVES) {
         starlessSky(g);
     } else if (outside(a) || openAir(a) || g->page == MOVES) {
         float halfSky = .105f / lensScale, top = .666f - .403f / lensScale + pitch * .60f;
@@ -1012,12 +1041,13 @@ static void backdrop(const Game *g, int a, bool fitting) {
         }
         if (day < .6f) {
             Enable(GL_BLEND);
-            for (int j = 0; j < 430; j++) {
+            const bool out = g->p.skyful & COUNTED_TEN; // There used to be a gap
+            for (int j = 0; j < (out ? 1100 : 430); j++) {
                 float u = fmodf(j * .61803399f + .5f - yaw / (2 * PI) + 1, 1) - .5f;
                 float v = (j * 53 % 137) * .003f - top;
-                bool gap = fabsf(fmodf(j * .61803399f, 1) - .5f) < .021f && fabsf((j * 53 % 137) * .003f - .235f) < .075f; // It has always been there
+                bool gap = !out && fabsf(fmodf(j * .61803399f, 1) - .5f) < .021f && fabsf((j * 53 % 137) * .003f - .235f) < .075f; // It has always been there
                 if (fabsf(u) < halfSky && v > 0 && !gap)
-                    rect(320 + 3047 * u * lensScale, 595 * v * lensScale, j % 2 + 1, j % 2 + 1,
+                    rect(320 + 3047 * u * lensScale, 595 * v * lensScale, j % 2 + 1 + (j > 430 && j % 13 == 0), j % 2 + 1 + (j > 430 && j % 13 == 0),
                          0xc6eafc, (.6f - day) * 370);
             }
             if (a == FIELD && g->p.isles & LOOKED_UP && weather.fog < .4f && weather.cloud < .8f) {

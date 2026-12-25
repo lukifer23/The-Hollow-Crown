@@ -405,6 +405,7 @@ void islesScene(const Game *g) {
     stars(g, t);
     bucket(g, t);
     pebbles(t);
+    skyCrowd(g, t);
     { // Tea, in balls
         const IsleRock *k = isleRocks + 8;
         int first = nv;

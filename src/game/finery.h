@@ -29,6 +29,7 @@ enum {
     PAPER_CROWN, // From six small clouds. See dawdle.h
     HEAD_BOOT, // From Upsy. See topsy.h
     PROPELLER_CAP, // From Whatsername. See um.h
+    STARRY_CAP, // From Nought, once they're all out. See skyful.h
     FINERY_COUNT
 };
 #define FINERY_BITS ((1u << HOLLY_CROWN) - 1) // Whatever's been bought

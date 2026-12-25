@@ -62,6 +62,8 @@ bool siteStands(const Game *g, int i) {
         return topsySiteOpen(p, i);
     if (i >= UM_POT && i <= BUTTON_TIN)
         return umSiteOpen(p, i);
+    if (i >= DARK_GAP && i <= HUSH_JAR)
+        return skyfulSiteOpen(p, i);
     if (i == LANE_GATE)
         return p->flags & DEED;
     if (i >= VISITOR_CHAIR && !chairOut(p, i - VISITOR_CHAIR))
@@ -96,6 +98,8 @@ int wayTo(int site) {
         return site == HALF_POT ? STARLESS : HALFWAY;
     if (site == SEA_POT || site == PLAY_POT || site == TOPSY_POT || site == UM_POT)
         return STARLESS;
+    if (site == DARK_GAP || site == DARK_OUT)
+        return site == DARK_GAP ? DARK_BIT : STARLESS;
     if (site == CUPBOARD_DOOR || site == CUPBOARD_OUT)
         return site == CUPBOARD_DOOR ? BACK_CUPBOARD : UM;
     if (site == TURN_OVER || site == TURN_BACK)
@@ -209,8 +213,8 @@ const Task *journeysEnd(const Game *g, int quest, int *area) {
         walker->p.area = at;
         t = questStep(g, quest);
         int next = t && (unsigned)t->site < SITES && sites[t->site].area == at ? wayTo(t->site) : -1;
-        if ((quest == Q_WAVE || quest == Q_PLAY || quest == Q_TOPSY || quest == Q_UM) && next >= 0) { // A spoon goes wherever it's asked, and the waterspout can be the whole point
-            const Task *own = quest == Q_UM ? &umChapter(&g->p)->task : quest == Q_TOPSY ? &topsyChapter(&g->p)->task : quest == Q_PLAY ? &playChapter(&g->p)->task : &seaChapter(&g->p)->task;
+        if ((quest == Q_WAVE || quest == Q_PLAY || quest == Q_TOPSY || quest == Q_UM || quest == Q_SKYFUL) && next >= 0) { // A spoon goes wherever it's asked, and the waterspout can be the whole point
+            const Task *own = quest == Q_SKYFUL ? &skyfulChapter(&g->p)->task : quest == Q_UM ? &umChapter(&g->p)->task : quest == Q_TOPSY ? &topsyChapter(&g->p)->task : quest == Q_PLAY ? &playChapter(&g->p)->task : &seaChapter(&g->p)->task;
             if (t->site == own->site)
                 break;
             int spoon = potToward(t->site, sites[own->site].area);
