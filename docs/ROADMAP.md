@@ -94,43 +94,45 @@ Approved the same day, and changed on 25 December 2026 to make room for mysterie
 
 Every new place is looked over before its full checks: nothing flat, nothing that jumps about, and nothing you can't find.
 
+**The balance.** The main story is a serious one, and too much since 1.0 has only been silly. From 1.33, one story in three is a proper adventure with something at stake, one's a mix, and one's silly. There's a real fight at least every third release. No gore, danger is always signed, and there's always a peaceful way through the stories. [How it's written](NARRATIVE.md#keeping-the-balance).
+
 **The Dragon Roads**
 
 * [x] **1.26 · Everybody Heard.** [Seventy-five opinions, nine visitors and one for supper](TRAVELERS_GUIDE.md#everybody-heard).
 * [x] **1.27 · Flying Lessons.** [Cinder learns to glide, fetch and light lamps, and grows up if you'd both like that](TRAVELERS_GUIDE.md#flying-lessons).
-* [ ] **1.28 · The old post roads.** A new campaign. Where the other post dragons went, and the letters still to deliver.
+* [x] **1.28 · The Old Post Roads.** [A new campaign: six late letters, one very fast snail, and a road that comes back a lamp at a time](TRAVELERS_GUIDE.md#the-old-post-roads).
 * [ ] **1.29 · Warm Rock.** A dragon valley with nests, hot springs and a school for very small dragons.
 * [ ] **1.30 · Safe and sound again.** Reliability.
 * [ ] **1.31 · Six kinds of dragon.** Each with a story and a page.
 * [ ] **1.32 · Wings and weather.** Better flying: races, rescues and cloud caves.
-* [ ] **1.33 · The grumbling peak.** Sky fights and a storm to calm. Every fight can be settled kindly.
-* [ ] **1.34 · A roost at home.** A dragon house by the cottage, and another pass over the cottage itself, inside and out.
-* [ ] **1.35 · All the post delivered.** The finale.
+* [ ] **1.33 · The grumbling peak.** Sky fights and a very big storm. It's dangerous up there, and it can still be settled without a fight.
+* [ ] **1.34 · A roost at home.** A dragon house by the cottage, and another pass over the cottage itself, inside and out. Somewhere quiet to come home to.
+* [ ] **1.35 · All the post delivered.** The finale. A hard flight in the dark, and what really happened on the first evening of the long night.
 
 **Whodunits**
 
-Something's happened, and nobody's owning up. Look for clues, talk to people, and the casebook remembers what they said. Notice when two stories don't match, then get everybody together and say who it was. A wrong guess only means another look. Whoever did it had a reason, and it's a funny one or a kind one.
+Something's happened, and nobody's owning up. Look for clues, talk to people, and the casebook remembers what they said. Notice when two stories don't match, then get everybody together and say who it was. A wrong guess only means another look. These are real mysteries, with false trails and somebody who's hiding something. Whoever did it had a reason. They may have been afraid, or looking after somebody, or just wrong.
 
 * [ ] **1.36 · The casebook.** The first case, in Brindlewick, along with another pass over the town: better details, not lots more of them.
-* [ ] **1.37 · A key to the capital.** A second home, in King's Rest, and a case of its own.
+* [ ] **1.37 · A key to the capital.** A second home, in King's Rest, and a case that's three hundred years old. Somebody in the palace refused the emperor's order. Who?
 
-More follow in 1.39, 1.46 and the city on stilts.
+More follow in 1.40, 1.46 and the city on stilts.
 
 **Friends and deep places**
 
-* [ ] **1.38 · Good company.** Friends, pets and dragons get better at helping and staying close.
-* [ ] **1.39 · Everybody's day.** Routines, birthdays, friendships and small quarrels to mend. When everybody has somewhere to be, somebody wasn't there, so there's a case in one of the older towns.
-* [ ] **1.40 · Under the green water.** A lake to dive in, a village and a sunken theater.
-* [ ] **1.41 · The art pass.** The plainest places, faces, skies and rooms again.
+* [ ] **1.38 · The warden's trials.** New fights and team moves that take some skill. All optional.
+* [ ] **1.39 · Good company.** Friends, pets and dragons get better at helping and staying close.
+* [ ] **1.40 · Everybody's day.** Routines, birthdays, friendships and quarrels to mend. When everybody has somewhere to be, somebody wasn't there, so there's a case in one of the older towns.
+* [ ] **1.41 · Under the green water.** A lake to dive in, a village and a sunken theater. Quiet, strange and a bit eerie.
 * [ ] **1.42 · Safe and sound, third time.** Reliability, smoothness in the newest places, and one long read for continuity.
-* [ ] **1.43 · The warden's trials.** New fights and team moves. All optional.
+* [ ] **1.43 · The art pass.** The plainest places, faces, skies and rooms again.
 * [ ] **1.44 · Three schools of magic.** Frost, Glow and Growing, each with a teacher, a place and puzzles.
-* [ ] **1.45 · The traveling fair.** It moves from town to town.
+* [ ] **1.45 · The traveling fair.** It moves from town to town. One of the silly ones.
 
 **The far shore**
 
 * [ ] **1.46 · A ship with a kitchen.** Built with friends from every town. There's a case on board, and nobody can leave.
-* [ ] **1.47 to 1.50 · Four new lands.** A jungle of bells, a desert of clocks, a city on stilts, with a case of its own, and a forest that walks.
+* [ ] **1.47 to 1.50 · Four new lands.** A jungle of bells, a desert of clocks, a city on stilts, with a case of its own, and a forest that walks. An expedition into country nobody has mapped, with a reason to go.
 * [ ] **1.51 · Threads together.** Long stories meet. The mysteries kept on purpose stay kept.
 * [ ] **1.52 · The golden edition.** The whole game played, polished and checked on every Tekko.
 * [ ] **1.53 · Home by supper.** The finale, in Brindlewick.
@@ -156,7 +158,7 @@ Approved on 24 December 2026, and moved back by two the day after. 1.62 and 1.76
 
 **The night the moon came down**
 
-* [ ] **1.70 · A very large visitor.** The moon lands in a field and is embarrassed about it.
+* [ ] **1.70 · A very large visitor.** The moon comes down in a field, and the nights go dark.
 * [ ] **1.71 to 1.75 · Five borrowed lights.** Each in a new place, with a guardian, a story and a boss who can be won over.
 * [ ] **1.76 · The platinum edition.** The whole game played, polished and checked on every Tekko.
 * [ ] **1.77 · Goodnight, everybody.** The moon goes home, and every friend comes to wave.

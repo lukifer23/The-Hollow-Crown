@@ -63,7 +63,9 @@ static void floodLayout(int area, int startZ, int chair) {
     g.p.wild = WILD_BITS;
     g.p.made = SAW_SNOWFAIR;
     g.p.flags |= HATCH; // Or nobody needs flying lessons
-    g.p.hop = area == HOP_HILL ? SAW_HILL | MET_BILLOW : 0;
+    // Early in the lessons, for the clocks. The office door has a check of its own.
+    g.p.hop = area == HOP_HILL ? SAW_HILL | MET_BILLOW : area == SORTING_ROOM || area == OLD_ROAD ? SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP : 0;
+    g.p.post = area == SORTING_ROOM || area == OLD_ROAD ? POST_BITS : 0;
     g.p.lake = SAW_OSIER | 7u * RAISED | 7u * SAW_LAKE | MY_BOAT;
     g.p.ember = EMBER_BITS;
     g.p.deep = DEEP_BITS;
@@ -159,6 +161,20 @@ static void floodLayout(int area, int startZ, int chair) {
                     reached[mine] = true;
             }
             g.p.teapot = done;
+        }
+        if (area == HOP_HILL || area == SORTING_ROOM || area == OLD_ROAD) { // The post, at every step
+            const Save kept = g.p;
+            const unsigned met = ASKED_POST | SAW_OFFICE | MET_SORTER, walking = met | SORTED_POST | SAW_OLD_ROAD;
+            for (int k = -1; k < POST_LAMPS; k++) {
+                if (k > 0 && area != OLD_ROAD)
+                    break;
+                g.p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP;
+                g.p.post = k < 0 ? met : walking | (((unsigned)POST_LIT << k) - POST_LIT);
+                int mine = occupied(&g, area, x, z, .32f) ? -1 : nearest(&g);
+                if (mine >= 0)
+                    reached[mine] = true;
+            }
+            g.p = kept;
         }
         if (area == HIGH_TIDE) { // While it's cross, and when it isn't
             const unsigned done = g.p.wave;
@@ -405,6 +421,8 @@ void reachChecks(void) {
     flood(UM, -11);
     flood(BACK_CUPBOARD, -18.6f);
     flood(HOP_HILL, -18.5f);
+    flood(SORTING_ROOM, -4);
+    flood(OLD_ROAD, -31);
     flood(DARK_BIT, -17.5f);
     floodLayout(GULLY, -15, 1);
     for (int k = 0; k < HOLLOWS; k++)

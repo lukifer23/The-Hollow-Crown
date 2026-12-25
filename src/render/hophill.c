@@ -103,6 +103,16 @@ static void topStep(void) { // Four steps and a plank. Everybody's first go was 
         quad((V){at.x + u + .35f, 6.4f, at.z + .5f}, (V){at.x + u + .35f, 5.6f, at.z + .5f}, (V){at.x + u, 5.6f, at.z + .5f}, (V){at.x + u, 6.4f, at.z + .5f}, i % 2 ? 0xffcf5a : POSTRED);
         quad((V){at.x + u, 6.4f, at.z + .5f}, (V){at.x + u, 5.6f, at.z + .5f}, (V){at.x + u + .35f, 5.6f, at.z + .5f}, (V){at.x + u + .35f, 6.4f, at.z + .5f}, i % 2 ? 0xffcf5a : POSTRED);
     }
+    // Somebody's put a very small door in the bottom step
+    box3(at.x - 2.44f, 0, at.z, .14f, .94f, .42f, PLANKDIM);
+    box3(at.x - 2.5f, 0, at.z, .12f, .84f, .32f, 0x3f7fc2);
+    box3(at.x - 2.63f, .42f, at.z, .012f, .06f, .14f, 0xffd25a); // For letters
+    ball((V){at.x - 2.65f, .32f, at.z - .22f}, .035f, 0xffd25a);
+    box3(at.x - 2.9f, 0, at.z, .22f, .03f, .34f, POSTRED); // And a mat
+    box3(at.x - 2.62f, 1.12f, at.z, .03f, .26f, .2f, CREAMY); // An envelope, so you know what it is
+    ball((V){at.x - 2.66f, 1.26f, at.z}, .05f, POSTRED);
+    limb((V){at.x - 2.45f, .96f, at.z + .52f}, (V){at.x - 2.72f, 1.02f, at.z + .52f}, .025f, .025f, 4, PLANKDIM);
+    ball((V){at.x - 2.72f, .93f, at.z + .52f}, .07f, 0xffc86a);
     for (int s = -1; s <= 1; s += 2) // A ladder, for people
         limb((V){at.x + 2.62f, 0, at.z + .28f * s}, (V){at.x + 1.35f, 4.4f, at.z + .28f * s}, .05f, .05f, 5, PLANKDIM);
     for (int k = 1; k < 9; k++)
@@ -370,8 +380,9 @@ static void breath(V from, V to, float u) { // Hardly a flame at all
     }
     aglow(first);
 }
-static void cinder(const Game *g, float t) {
+void hillCinder(const Game *g, float t) {
     const Save *p = &g->p;
+    const int area = p->area;
     const HillTrip *h = &g->hill;
     const int worn = finerOn(p, BELLWING_PLACE);
     if (g->page == HILL_TALL || (g->page == TALK && g->dialog == TALL_POST && p->hop & STOOD_TALL)) { // Heels against the post
@@ -379,19 +390,19 @@ static void cinder(const Game *g, float t) {
         const float pop = h->growing ? 1 + .12f * sinf(h->growing * .35f) * h->growing / (float)GROW_TICKS : 1;
         const Buddy b = {.active = true, .x = 4.2f, .z = -12.7f + (grown ? .25f : 0), .yaw = .12f * sinf(t * .8f), .settled = 1};
         bellwingGrown(grown);
-        contact(HOP_HILL, b.x, b.z, grown ? .95f : .6f, grown ? .85f : .5f, 130);
-        trailDrake(&b, HOP_HILL, 0, t, pop * (grown ? .93f + .024f * p->drakeBond : .516f + .027f * p->drakeBond), false, worn);
+        contact(area, b.x, b.z, grown ? .95f : .6f, grown ? .85f : .5f, 130);
+        trailDrake(&b, area, 0, t, pop * (grown ? .93f + .024f * p->drakeBond : .516f + .027f * p->drakeBond), false, worn);
         bellwingGrown(cinderGrown(p));
         return;
     }
     const float size = cinderSize(p);
-    contact(HOP_HILL, h->x, h->z, size, .85f * size, (int)(120 / (1 + .35f * h->y)));
+    contact(area, h->x, h->z, size, .85f * size, (int)(120 / (1 + .35f * h->y)));
     if (h->air) {
         drakeAloft((V){h->x, h->y, h->z}, h->yaw, t, size, h->flap ? h->flap / 30.f : 0, h->bank, clamp(-h->vy * .22f, -.5f, .4f), worn);
         return;
     }
     const Buddy b = {.active = true, .x = h->x, .z = h->z, .yaw = h->yaw, .bank = .4f * h->bank, .settled = h->settled};
-    trailDrake(&b, HOP_HILL, h->y - 1.05f * (1 - h->settled), t, size, false, worn);
+    trailDrake(&b, area, h->y - 1.05f * (1 - h->settled), t, size, false, worn);
     if (h->carrying) {
         const V paws = {h->x + .3f * sinf(h->yaw), h->y - .12f, h->z + .3f * cosf(h->yaw)};
         if (h->fetch == 2 && !h->turnip)
@@ -400,7 +411,7 @@ static void cinder(const Game *g, float t) {
             found(h->fetch - 1, paws, t);
     }
     if (h->puff && h->puff < BREATH_TICKS - 8) {
-        const HillPoint *k = hillLamps + h->target;
+        const HillPoint far = roadLampTop(h->target), *k = area == OLD_ROAD ? &far : hillLamps + h->target;
         breath((V){h->x + .6f * size * sinf(h->yaw), h->y + 1.35f * size, h->z + .6f * size * cosf(h->yaw)}, (V){k->x, 2.3f, k->z}, 1 - h->puff / (float)(BREATH_TICKS - 8));
     }
     stats.actors++;
@@ -424,7 +435,7 @@ void hillScene(const Game *g) {
         found(i, (V){k->x + lift[i][0], k->y + lift[i][1], k->z}, t);
     }
     figure(g, billowLook, (V){-3.6f, 0, -13.3f}, .5f, 6, 181);
-    cinder(g, t);
+    hillCinder(g, t);
 }
 bool hillCamera(const Game *g) {
     const HillTrip *h = &g->hill;

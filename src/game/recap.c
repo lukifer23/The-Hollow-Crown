@@ -48,147 +48,160 @@ enum Plate {
     WINDOW_PLATE,
     VOICE_PLATE,
     COAT_PLATE,
-    PLATES = US_PLATE + 1
+    PLATES = LAMP_PLATE + 1
 };
 _Static_assert(COAT_PLATE + 1 == TABLE_PLATE, "The last five follow on");
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
 
-static unsigned long long witnessed(const Save *p) {
-    unsigned long long pages = 1ull << SUNRISE;
+// More than 64 of them, and the handheld has nothing wider than that
+typedef struct {
+    uint64_t w[2];
+} Prints;
+_Static_assert(STORY_PRINTS <= 128, "One bit for every woodcut");
+static void saw(Prints *b, int plate) {
+    b->w[plate / 64] |= 1ull << plate % 64;
+}
+static Prints witnessed(const Save *p) {
+    Prints pages = {{1ull << SUNRISE}};
     if (p->histories)
-        pages |= 1ull << CHIME_PLATE;
+        saw(&pages, CHIME_PLATE);
     if (roadKnown(p))
-        pages |= 1ull << TOWPATH;
+        saw(&pages, TOWPATH);
     if (p->works & UNDER_MILL)
-        pages |= 1ull << FORK;
+        saw(&pages, FORK);
     if (schoolKnown(p) || p->fleet)
-        pages |= 1ull << PUPILS;
+        saw(&pages, PUPILS);
     if (p->ledger & (WEIGHED | KEYSTONE))
-        pages |= 1ull << DIADEM_PLATE;
+        saw(&pages, DIADEM_PLATE);
     if (p->snow & WOKE_RIME)
-        pages |= 1ull << DRAGON_POST;
+        saw(&pages, DRAGON_POST);
     if (p->wick || p->windows)
-        pages |= 1ull << DOORS;
+        saw(&pages, DOORS);
     if (p->petals || p->skyInk)
-        pages |= 1ull << FOX_MAIL;
+        saw(&pages, FOX_MAIL);
     if (p->breakfast)
-        pages |= 1ull << FIRST_MEAL;
+        saw(&pages, FIRST_MEAL);
     if (p->line)
-        pages |= 1ull << THE_LOAD;
+        saw(&pages, THE_LOAD);
     if (p->lamps)
-        pages |= 1ull << WAYLIGHT;
+        saw(&pages, WAYLIGHT);
     if (potKnown(p))
-        pages |= 1ull << SHELL_HOUSE;
+        saw(&pages, SHELL_HOUSE);
     if (sailKnown(p))
-        pages |= 1ull << GOLDEN_CROOK;
+        saw(&pages, GOLDEN_CROOK);
     if (p->watch)
-        pages |= 1ull << GUEST_SEAT;
+        saw(&pages, GUEST_SEAT);
     if (p->skyworks & SAW_ORRERY)
-        pages |= 1ull << SKY_PRINT;
+        saw(&pages, SKY_PRINT);
     if (p->skyworks & READ_CRADLE)
-        pages |= 1ull << SATCHEL_PRINT;
+        saw(&pages, SATCHEL_PRINT);
     if (p->keeper & SAW_HERON)
-        pages |= 1ull << HERON_PRINT;
+        saw(&pages, HERON_PRINT);
     if (p->amber & MET_IRIS)
-        pages |= 1ull << SIX_FEET_PRINT;
+        saw(&pages, SIX_FEET_PRINT);
     if (p->listener & WHITE_SKETCH)
-        pages |= 1ull << LISTENER_PRINT;
+        saw(&pages, LISTENER_PRINT);
     if (p->printer & BORROWED_GLASS)
-        pages |= 1ull << PRESS_PRINT;
+        saw(&pages, PRESS_PRINT);
     if (p->knock & ENTERED_BOUGH)
-        pages |= 1ull << COPPER_PRINT;
+        saw(&pages, COPPER_PRINT);
     if (p->hold)
-        pages |= 1ull << ROAD_PRINT;
+        saw(&pages, ROAD_PRINT);
     if (p->march & ENTERED_MARCH)
-        pages |= 1ull << BELL_PRINT;
+        saw(&pages, BELL_PRINT);
     if (p->tracks)
-        pages |= 1ull << OTTER_PLATE;
+        saw(&pages, OTTER_PLATE);
     if (p->choir & ENTERED_CHOIR)
-        pages |= 1ull << KEEPER_PLATE;
+        saw(&pages, KEEPER_PLATE);
     if (p->choir & HEARD_BREATHER)
-        pages |= 1ull << SLEEPER_PLATE;
+        saw(&pages, SLEEPER_PLATE);
     if (p->frost & FROST_KNOWN)
-        pages |= 1ull << FROST_PLATE;
+        saw(&pages, FROST_PLATE);
     if (p->briar & ENTERED_BRIAR)
-        pages |= 1ull << BRIAR_PLATE;
+        saw(&pages, BRIAR_PLATE);
     if (p->wild & ENTERED_WILD)
-        pages |= 1ull << THORN_PLATE;
+        saw(&pages, THORN_PLATE);
     if (p->inn & OWN_INN)
-        pages |= 1ull << INN_PLATE;
+        saw(&pages, INN_PLATE);
     if (p->inn & SAW_COPPER)
-        pages |= 1ull << COPPER_PLATE;
+        saw(&pages, COPPER_PLATE);
     if (p->ember & ENTERED_EMBER)
-        pages |= 1ull << EMBER_PLATE;
+        saw(&pages, EMBER_PLATE);
     if (p->ember & HEARD_MOUNTAIN)
-        pages |= 1ull << SPLINTER_PLATE;
+        saw(&pages, SPLINTER_PLATE);
     if (p->ember & SAW_COLOSSUS)
-        pages |= 1ull << DIGGER_PLATE;
+        saw(&pages, DIGGER_PLATE);
     if (p->deep & ENTERED_DEEP)
-        pages |= 1ull << WHISPER_PLATE;
+        saw(&pages, WHISPER_PLATE);
     if (p->deep & MET_EIDER)
-        pages |= 1ull << LOW_PLATE;
+        saw(&pages, LOW_PLATE);
     if (p->deep & SAW_BIG_DIM)
-        pages |= 1ull << DIM_PLATE;
+        saw(&pages, DIM_PLATE);
     if (p->coast & MET_MARRAM)
-        pages |= 1ull << TIDE_PLATE;
+        saw(&pages, TIDE_PLATE);
     if (p->coast & SAW_PICTURE)
-        pages |= 1ull << CHAIR_PLATE;
+        saw(&pages, CHAIR_PLATE);
     if (p->coast & SAW_LOOKING)
-        pages |= 1ull << MIRROR_PLATE;
+        saw(&pages, MIRROR_PLATE);
     if (p->city & MET_POSY)
-        pages |= 1ull << WINDOW_PLATE;
+        saw(&pages, WINDOW_PLATE);
     if (p->city & GAVE_LETTER)
-        pages |= 1ull << VOICE_PLATE;
+        saw(&pages, VOICE_PLATE);
     if (p->city & SAW_THRONE)
-        pages |= 1ull << COAT_PLATE;
+        saw(&pages, COAT_PLATE);
     if (p->table & TABLE_SET)
-        pages |= 1ull << TABLE_PLATE;
+        saw(&pages, TABLE_PLATE);
     if (p->table & KING_UP)
-        pages |= 1ull << UP_PLATE;
+        saw(&pages, UP_PLATE);
     if (p->table & SHARED_DAWN)
-        pages |= 1ull << SHARED_PLATE;
+        saw(&pages, SHARED_PLATE);
     if (p->table & RETURNED_HOURS)
-        pages |= 1ull << RETURNED_PLATE;
+        saw(&pages, RETURNED_PLATE);
     if (p->table & RANG_HOME)
-        pages |= 1ull << ROPE_PLATE;
+        saw(&pages, ROPE_PLATE);
     if (p->again)
-        pages |= 1ull << AGAIN_PLATE;
+        saw(&pages, AGAIN_PLATE);
     if (p->isles & LIT_HOMEWARD)
-        pages |= 1ull << GAP_PLATE;
+        saw(&pages, GAP_PLATE);
     if (p->isles & STARS_UP)
-        pages |= 1ull << FOUND_PLATE;
+        saw(&pages, FOUND_PLATE);
     if (p->teapot & KETTLE_ON)
-        pages |= 1ull << POT_PLATE;
+        saw(&pages, POT_PLATE);
     if (p->teapot & FOUND_FIFTH)
-        pages |= 1ull << LEGS_PLATE;
+        saw(&pages, LEGS_PLATE);
     if (p->wave & RAIN_TUNE)
-        pages |= 1ull << SPOUT_PLATE;
+        saw(&pages, SPOUT_PLATE);
     if (p->wave & FOUND_SIXTH)
-        pages |= 1ull << HARBOR_PLATE;
+        saw(&pages, HARBOR_PLATE);
     if (p->playtime & IN_LINE)
-        pages |= 1ull << QUEUE_PLATE;
+        saw(&pages, QUEUE_PLATE);
     if (p->playtime & FOUND_SEVENTH)
-        pages |= 1ull << DING_PLATE;
+        saw(&pages, DING_PLATE);
     if (p->topsy & SAID_HELLO)
-        pages |= 1ull << HELLO_PLATE;
+        saw(&pages, HELLO_PLATE);
     if (p->topsy & FOUND_EIGHTH)
-        pages |= 1ull << LANTERN_PLATE;
+        saw(&pages, LANTERN_PLATE);
     if (umBack(p))
-        pages |= 1ull << UM_PLATE;
+        saw(&pages, UM_PLATE);
     if (p->um & FOUND_NINTH)
-        pages |= 1ull << FIRST_PLATE;
+        saw(&pages, FIRST_PLATE);
     if (p->skyful & COUNTED_TEN)
-        pages |= 1ull << TEN_PLATE;
+        saw(&pages, TEN_PLATE);
     if (p->skyful & DREW_US)
-        pages |= 1ull << US_PLATE;
+        saw(&pages, US_PLATE);
+    if (p->post & SORTED_POST)
+        saw(&pages, LATE_PLATE);
+    if (p->post & LAMP_ANSWERED)
+        saw(&pages, LAMP_PLATE);
     return pages;
 }
 
 bool printKnown(const Save *p, int plate) {
-    return witnessed(p) >> plate & 1;
+    return witnessed(p).w[plate / 64] >> plate % 64 & 1;
 }
 int recapCount(const Save *p) {
-    return __builtin_popcountll(witnessed(p));
+    const Prints pages = witnessed(p);
+    return __builtin_popcountll(pages.w[0]) + __builtin_popcountll(pages.w[1]);
 }
 
 static StoryCard sunrise(const Save *p) {
@@ -1177,22 +1190,36 @@ static StoryCard theOnesThatAreUs(const Save *p) {
     snprintf(said, sizeof said, "They wanted to know how I'd ever find them again. So I joined up nine of them, and gave them a name. It's '%s'.", usNames[name]);
     return (StoryCard){US_PLATE, Q_SKYFUL, "The ones that are us", said, "Who's looking up at it right now?"};
 }
+static StoryCard slightlyLate(const Save *p) {
+    StoryCard card = {LATE_PLATE, Q_POST, "Six letters, slightly late",
+                      "There was a kettle on under the old tower. A snail called Express had been looking after six letters, for three hundred years. We sorted them.",
+                      "Who would you write to, if it took that long?"};
+    if ((p->post & EVERY_LETTER) == EVERY_LETTER)
+        card.question = "They've all been delivered. Joss is writing back. Who's going to carry it?";
+    return card;
+}
+static StoryCard somebodyLitTheirs(const Save *p) {
+    (void)p;
+    return (StoryCard){LAMP_PLATE, Q_POST, "Somebody lit theirs",
+                       "Six old roads, and they all go to one warm place that isn't on the map. We lit our lamps. A long way off, a whole row of somebodies lit theirs.",
+                       "Who do you think is over there?"};
+}
 StoryCard storyCard(const Save *p, int row) {
     static StoryCard (*const compose[])(const Save *) = {
         sunrise, chimes,      towpath, millRecord, pupils,     band,       flight,    doors,
         post,    meal,        letter,  coast,      shellHouse, shepherd,   lastWatch, almanac,
         cradle,  heronMemory, sixFeet, whiteStag,  nurserySky, secondKnock,
         nightRoad, bellInWater, nobodyTrod, riverKeeper, deepSleeper, holdStill, crossHedges, oneWord, bootsOnTheStep, bigCopper,
-        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope, sameRoad, gapInTheStars, readyOrNot, notAHouse, fiveLegs, middleHighLow, inCaseSomebodyCame, whoStandsBehindWhom, tryingNotToLaugh, startingWithTheWashingUp, veryGoodLantern, kitesBoatsTrainsAndCake, theOneWhoWentFirst, readyOrNotHereICome, theOnesThatAreUs};
+        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope, sameRoad, gapInTheStars, readyOrNot, notAHouse, fiveLegs, middleHighLow, inCaseSomebodyCame, whoStandsBehindWhom, tryingNotToLaugh, startingWithTheWashingUp, veryGoodLantern, kitesBoatsTrainsAndCake, theOneWhoWentFirst, readyOrNotHereICome, theOnesThatAreUs, slightlyLate, somebodyLitTheirs};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
-    unsigned long long pages = witnessed(p);
+    const Prints pages = witnessed(p);
     if (p->again && row) { // Second in the book, so the last page is still the latest news
         if (row == 1)
             return sameRoad(p);
         row--;
     }
     for (int i = 0; i < PLATES; ++i)
-        if (i != AGAIN_PLATE && (pages & (1ull << i)) && row-- == 0)
+        if (i != AGAIN_PLATE && (pages.w[i / 64] >> i % 64 & 1) && row-- == 0)
             return compose[i](p);
     return sunrise(p);
 }

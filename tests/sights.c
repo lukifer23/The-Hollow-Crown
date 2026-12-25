@@ -231,6 +231,42 @@ static void atTheTeapot(char *list, bool sea) {
 }
 // HILL="name hop x z yaw what n clock ex ey ez yaw pitch;..." is Hop Hill with those lessons done. "fly" n is that far into lesson one, "fetch" n and "puff" n
 // are a moment later, "tall" n is the measuring post (1 for big), "talk" n a site, "road" n goes for a walk in that place, "friends" is her page.
+// POST="..." is the same again for the old post roads, with p->post, and n a place or a site
+static void onTheRoad(char *list) {
+    for (char *s = strtok(list, ";"); s; s = strtok(NULL, ";")) {
+        char name[40], what[20];
+        int n, clock;
+        unsigned bits;
+        float x, z, face, ex, ey, ez, ew, ep;
+        assert(sscanf(s, "%39s %x %f %f %f %19s %d %d %f %f %f %f %f", name, &bits, &x, &z, &face, what, &n, &clock, &ex, &ey, &ez, &ew, &ep) == 13);
+        Save p = everywhere;
+        p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL, p.post = bits;
+        p.area = !strcmp(what, "road") || !strcmp(what, "puff") || !strcmp(what, "end") ? OLD_ROAD : SORTING_ROOM, p.x = x, p.z = z, p.yaw = face, p.clock = clock;
+        p.flags |= COMPANION, p.resting = 0;
+        static Game h;
+        h = (Game){.p = p, .opt = {.mode = 1, .res = 2, .steady = true}};
+        resume(&h, h.p);
+        h.p.x = x, h.p.z = z, h.p.yaw = h.face = face, h.page = PLAY;
+        for (int t = 0; t < 40; t++)
+            step(&h, (Cmd){0});
+        if (!strcmp(what, "talk") || !strcmp(what, "end"))
+            interact(&h, n), h.speaking = 400, h.post.joining = h.post.answer = 0;
+        else if (!strcmp(what, "sort"))
+            interact(&h, SORT_TABLE), h.post.letter = n, h.post.hole = 2, h.post.sorted = (1u << n) - 1;
+        else if (!strcmp(what, "puff")) {
+            interact(&h, POST_LAMP + n);
+            for (int t = 0; t < 20; t++)
+                step(&h, (Cmd){0});
+        }
+        h.notice = 0;
+        for (int i = 0; i < 12; i++)
+            __real_frame(&h);
+        where = (V){ex, ey, ez}, toward = ew, tipped = ep, placed = ey != 0;
+        __real_frame(&h);
+        placed = false;
+        picture(name);
+    }
+}
 static void onTheHill(char *list) {
     for (char *s = strtok(list, ";"); s; s = strtok(NULL, ";")) {
         char name[40], what[20];
@@ -331,6 +367,10 @@ bool __wrap_frame(Game *g) {
     }
     if (getenv("POT")) {
         atTheTeapot(strdup(getenv("POT")), false);
+        exit(0);
+    }
+    if (getenv("POST")) {
+        onTheRoad(strdup(getenv("POST")));
         exit(0);
     }
     if (getenv("HILL")) {

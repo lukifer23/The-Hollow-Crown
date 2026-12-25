@@ -717,6 +717,10 @@ void cameraUniforms(GLuint id, int a) {
         hazeOver(id, .3f, .22f, .2f, 70);
         return;
     }
+    if (a == OLD_ROAD) { // Evening, and it has been for a while
+        hazeOver(id, .34f * f, .32f * f, .55f * f, 84);
+        return;
+    }
     if (a == HOP_HILL) { // You can see for miles
         hazeOver(id, .72f * f, .85f * f, .93f * f, 150);
         return;

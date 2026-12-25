@@ -5494,3 +5494,65 @@ Times are in milliseconds.
 * **Installed on the original too,** without the journey, since it's the same hardware. Its saves were copied off first, and were the same to the last byte after installing and starting. It started in 3,394 ms, and keeps 1.26 at `.pre-127`.
 * **The third wasn't used.** It has 1.10, and gets the newest build when it's back.
 * **Still to do by hand:** whether gliding feels good in small hands, and whether anybody keeps her little.
+
+## 1.28 · The Old Post Roads
+
+Six letters, slightly late.
+
+![Four pictures from the story: a snail in a blue post cap on a counter, Cinder and the traveler by a dark lamp with a paper moth asleep on it, Hettie reading a letter about a very long towel, and a row of lamps coming on a long way off in the dark](shots/postroads/postroads.jpg)
+
+### What's new
+
+* **A new campaign,** the 53rd story, with two story cards and two tunes.
+* **The Sorting Office** and **the old post road,** both on the maps.
+* **Six letters to sort,** nine lamps to light, and six people to find.
+* **Express** has a page in the bestiary. The notice is on the board and in the journal.
+* **More room** for story cards and people, so the rest of the Dragon Roads will fit.
+
+A save has one new word in it, and up to eight more once the bestiary needs them. Older saves open as they were.
+
+### What the checks found before anybody else did
+
+* **The needle pointed at a place you couldn't get to yet,** if the lessons or Rime were still to come. It goes to whichever has to come first now.
+* **The needle pointed back out of the door** for anybody with a different story picked. In here it's always the next step.
+* **The new story pushed in at the top of the notice board,** in front of the long story's next chapter. It waits its turn now.
+* **You could see into Express's shell** from the front of the counter. It has two sides now.
+* **The far lamps were hard to see,** and they're what the whole story is for. They're bigger, and they come on one at a time.
+* **Cinder spun round in one go** if she turned to look at a lamp while she was still on her way to it. She looks where she's going now, and then at the lamp.
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-128).
+
+* **Every route and check: 242 of 242,** and 242 of 242 with the memory and arithmetic checkers on.
+* **Pictures:** all five parts of the graphics checks, 127 different pictures among them, and all six parts of the visibility survey.
+* **Busy views:** all seven places are inside their limits, and no limit moved.
+* **Flashing:** nothing flashes, in 39,372 looks at every journey and 564 places.
+* **Filming and jumps:** 67 people, none of them moving badly, and nobody jumps. 9,900 poses for whoever you're up against.
+* **Packaged journeys:** 126 of 126 play from start to finish with their rewards checked.
+* **Rough handling:** 10,237 moments from 126 journeys. 240,362 spoiled saves and none of them opened. Of 255,925 forged ones, 220,658 were refused and 35,267 opened and played safely.
+* **126 children** pressing everything for ten minutes each: nobody found a crash, a trap or a broken save. These are pretend children, made by a program.
+* **Looking at everything within reach,** from every moment of every journey: 501,275 things from 10,237 moments, and none of them caused any trouble.
+* **Words:** 13,956 lines read, no slips.
+* **Old saves:** every layout since the first opens.
+* **ARMv7, under emulation:** all 242 routes and checks, the old saves and the sound.
+* **The full run was started twice.** The first one caught Cinder spinning on the spot on the old road, when you stopped while she was puffing at a lamp. She was being turned twice at once. It was put right and everything ran from the beginning.
+
+The package is 41.4 MB, SHA-256 `524fe06f7a4a1e87e12d8b58e7c09a6e2c5babcbf1fd29b7fe243c1b45efd8b3`.
+
+### Physical 1.28
+
+One real Tekko, the original, plugged in, at 480 wide with sound on. This is the finished build, played from a folder of its own before it was installed. Nobody's own traveler was used.
+
+| | Per second | Median | 95th | 99th | Worst |
+|---|---|---|---|---|---|
+| [`postroads`, playing, on the original](../benchmarks/tekko/1.28-original-postroads-480.csv.gz) | 51.9 | 18.1 | 35.6 | 36.4 | 81.0 |
+
+Times are in milliseconds.
+
+* **The whole of the old post road:** the Sorting Office, a very fast snail, nine lamps and six letters, with the rewards still there after reloading.
+* **Saving and memory:** the slowest save took 98 ms. The most memory it used was 54,756 KB.
+* **Installed over 1.27,** with the saves the same to the last byte, and 1.27 kept beside it at `.pre-128`. It started in 3,385 ms.
+* **Installed on the original too,** which is the one that played the journey. Its saves were copied off first, and were the same to the last byte after installing and starting. It started in 3,410 ms, and keeps 1.27 at `.pre-128`.
+* **The third wasn't used.** It has 1.10, and gets the newest build when it's back.
+* **Still to do by hand:** whether the road is too dark for anybody, and whether the sums over the pigeonholes are the right size.

@@ -264,6 +264,10 @@ static void menu(Game *g, Cmd c) {
         potChoiceInput(g, c.hit);
         return;
     }
+    if (g->page == SORT_PAGE) {
+        sortInput(g, c.hit);
+        return;
+    }
     if (g->page == HILL_GLIDE) {
         hillGlideInput(g, c);
         return;
@@ -762,6 +766,7 @@ static void playTick(Game *g, Cmd c) {
     umTick(g);
     skyfulTick(g);
     hillTick(g);
+    postTick(g);
     if (g->saved)
         g->saved--;
     if (g->respond)

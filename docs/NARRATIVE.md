@@ -48,6 +48,18 @@ These are decisions for authors. Reveal them to the player through evidence, one
 
 **The danger now.** Daylight itself is welcome. The old order can still drain the five regions into King's Rest. Every time the throne tries, something under the mountain rolls in its sleep. Returning light without settling the debt has a cost. Sending everyone back into darkness would pass that cost on to someone else.
 
+## Keeping the balance
+
+Some players like to laugh, and some like it to matter. There should always be something for both.
+
+* **One story in three is a proper adventure,** one's a mix and one's silly. Know which it is before writing a line.
+* **Not every threat is lonely.** A storm can just be a storm. A person can be wrong, or afraid, or mean to keep something. Don't end two stories running with somebody turning out to be nice really.
+* **Say what's at stake early, and mean it.** Something can be lost, late or broken. Nobody dies, there's no gore, and nobody's scolded.
+* **Jokes come from who somebody is.** One good one in a conversation is plenty. In a serious story, let people be frightened, careful or quiet, and let a silence stand.
+* **Capitals are for shouting.** They aren't for being cute.
+* **Let some of it be hard.** A fight or a puzzle can take a few goes. There's still a peaceful way through every story, and Story difficulty stays gentle.
+* **The big questions deserve plain words.** The long night, Osier, the throne and what sleeps under the mountain are never a punch line.
+
 ## What people can know
 
 | Account | Source and boundary |
@@ -710,3 +722,13 @@ Hop Hill, 1.27.
 * **Little isn't unfinished.** Staying small is never called giving up, waiting or not being ready. She writes "Just right" and underlines it.
 * **It's never the last word.** The size can change as often as anybody likes, and nobody minds.
 * **She leaves the lamps on.** "They still go out, you know. Somewhere." She doesn't say who, and doesn't know where. The old post roads begin there.
+
+## The Old Post Roads
+
+1.28, and the start of the Dragon Roads.
+
+* **Nobody did anything wrong.** The lamps went out on the first evening of the long night. The six post dragons couldn't see the way home, so they waited somewhere warm.
+* **It isn't on a map.** Six roads all go to one place. Express says it looks warm. Nobody says its name.
+* **The letters speak for themselves.** Nobody claims that the people who wrote them are still about, and nobody says that they aren't. The families they were for have gone, but somebody always lives there.
+* **Nobody says it's Cinder's family.** Not Express, not Rime and not Auntie Billow. Rime knows where the letters went, and not where the others are.
+* **Somebody lit theirs.** We see a row of lamps, and never who's holding them. That's for 1.29.

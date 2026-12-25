@@ -2191,3 +2191,13 @@ assert big > 1.6*max(little,1), (little,big) # Taller than the door
 least(lessons,"auntieBillow",(180,20,480,290),lambda r,g,b:r>150 and g<110 and b<90,4000)
 assert len({lessons[k].tobytes() for k in lessons}) == 9
 print("PASS three lessons, one turnip and somebody big")
+late = capture(("whoAreTheLampsFor","thereIsAKettle","theFastOnes","waxAndStamp","notMuchOfIt","aCrinkle","asFarAsTheLight","aBiggerBasket","theyAllFit","somebodyLitTheirs"), width=640, route="build/postroads.txt", index="build/postroads-points.txt", verify=True)
+least(late,"theFastOnes",(230,60,480,240),lambda r,g,b:r>190 and 120<g<190 and b<150 and r>b+60,1500) # A shell, close to
+least(late,"theFastOnes",(320,60,460,150),lambda r,g,b:b>120 and r<90,150) # And a hat
+least(late,"waxAndStamp",(210,240,460,360),lambda r,g,b:r>240 and g>230 and b>200,12000) # One letter to look at
+assert ImageChops.difference(late["notMuchOfIt"], late["asFarAsTheLight"]).crop((300, 160, 640, 400)).getbbox() # There's more road than there was
+least(late,"asFarAsTheLight",(150,250,640,470),lambda r,g,b:r>140 and g>130 and b>150 and b>=r-6 and abs(r-g)<30,20000)
+least(late,"theyAllFit",(150,60,500,280),lambda r,g,b:r>190 and 130<g<210 and b<110,300) # Six roads, all to one place
+least(late,"somebodyLitTheirs",(400,240,640,330),lambda r,g,b:r>190 and g>130 and b<140,20) # A long way off
+assert len({late[k].tobytes() for k in late}) == 10
+print("PASS one snail, nine lamps and somebody a long way off")

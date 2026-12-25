@@ -880,6 +880,10 @@ void scene(Game *g) {
         cupboardScene(g);
     else if (a == HOP_HILL)
         hillScene(g);
+    else if (a == SORTING_ROOM)
+        officeScene(g);
+    else if (a == OLD_ROAD)
+        oldRoadScene(g);
     else if (a == DARK_BIT)
         darkScene(g);
     else if (a == TEAPOT_ROOM)

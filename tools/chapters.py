@@ -1900,6 +1900,33 @@ def the_ones_that_are_us(a):
     a.poly(INK,(74,150),(94,150),(94,167),(74,167)); a.poly(GILT,(77,153),(91,153),(91,164),(77,164)); a.line(INK,2,(84,152),(84,165))
 
 
+def slightly_late(a):
+    # A counter, six letters and somebody very fast.
+    a.halo(84,78,58)
+    a.poly(INK,(0,134),(168,134),(168,192),(0,192)); a.poly(HONEY,(0,139),(168,139),(168,148),(0,148)); a.poly(RUST,(0,152),(168,152),(168,192),(0,192))
+    for k in range(6):
+        x=14+25*k; a.poly(INK,(x-3,160),(x+21,160),(x+21,178),(x-3,178)); a.poly(MILK,(x,163),(x+18,163),(x+18,175),(x,175)); a.disc(x+9,169,3.2,(WINE,SEA,GILT)[k%3])
+    a.poly(INK,(24,136),(30,122),(118,120),(134,84),(150,86),(146,136)); a.poly(MILK,(30,132),(34,126),(122,124),(137,89),(146,90),(141,132))
+    for r,c in ((37,INK),(33,RUST),(25,INK),(22,POP),(15,INK),(12,HONEY),(5,INK)): a.disc(76,96,r,c)
+    for s in (0,1):
+        x=136+12*s; a.line(INK,5,(x,86),(x+3,60)); a.line(MILK,2.4,(x,86),(x+3,62)); a.disc(x+3,56,6,INK); a.disc(x+3,56,4,MILK); a.disc(x+4.4,56,1.9,INK)
+    a.poly(INK,(124,84),(127,68),(153,70),(158,86)); a.poly(SEA,(128,81),(130,71),(150,73),(153,83)); a.disc(142,77,2.6,GILT)
+    a.line(INK,2,(139,98),(144,101),(149,98))
+
+
+def somebody_lit_theirs(a):
+    # A road with nothing under it, our lamps, and theirs.
+    a.stars(); a.halo(84,64,40)
+    for k in range(9):
+        x=20+16*k; y=66-6*sin(k*pi/8); a.disc(x,y,5.2,INK); a.disc(x,y,3.4,GILT)
+    a.poly(INK,(40,192),(74,76),(94,76),(128,192)); a.poly(MILK,(47,192),(77,80),(91,80),(121,192))
+    for k in range(6):
+        y=92+17*k; w=8+5.4*k; a.line(INK,1.8,(84-w,y),(84+w,y)); a.line(INK,1.4,(84+(4 if k%2 else -5),y),(84+(5 if k%2 else -7),y+16))
+    for k,(x,y,h) in enumerate(((36,176,58),(133,176,58),(56,126,36),(113,126,36))):
+        a.line(INK,6,(x,y),(x,y-h)); a.line(HONEY,2.4,(x,y),(x,y-h)); r=8-3*(k//2); a.disc(x,y-h,r+2,INK); a.disc(x,y-h,r,GILT)
+    a.poly(INK,(62,112),(84,98),(106,112),(98,113),(90,110),(84,124),(78,110),(70,113)); a.poly(SEA,(70,109),(84,101),(98,109),(89,107),(84,118),(79,107))
+
+
 def main():
     pages = [(morning, WINE, POP), (tune, INDIGO, SEA), (road, PINE, MILK),
              (wheel, INK, SEA), (school, INK, PINE), (band, INDIGO, WINE),
@@ -1920,11 +1947,12 @@ def main():
     pages[38:38] = [(the_sea_gives_it_back, INDIGO, SEA), (the_small_chair, INK, WINE), (nice_to_look_at, INDIGO, WINE)]
     pages[41:41] = [(one_lit_window, INDIGO, WINE), (the_same_cough, INK, WINE), (behind_the_curtain, INDIGO, WINE)]
     pages[44:44] = [(five_chairs, INDIGO, INK), (he_got_up, WINE, POP), (shared_dawn, INDIGO, SEA), (returned_hours, INDIGO, WINE), (untied_rope, INK, SEA), (same_road, INDIGO, WINE), (gap_in_the_stars, INDIGO, SEA), (ready_or_not, INK, WINE), (not_a_house, INDIGO, WINE), (count_the_legs, INK, SEA), (middle_high_low, INDIGO, SEA), (in_case_somebody_came, INK, SEA), (who_stands_behind_whom, INK, SEA), (trying_not_to_laugh, INDIGO, POP), (starting_with_the_washing_up, SEA, POP), (a_very_good_lantern, INK, INDIGO), (kites_boats_trains_and_cake, POP, SEA), (the_one_who_went_first, INDIGO, WINE), (ready_or_not, INDIGO, PINE), (the_ones_that_are_us, INK, INDIGO)]
-    assert len(pages)==67
+    pages[64:64] = [(slightly_late, WINE, POP), (somebody_lit_theirs, INDIGO, WINE)]
+    assert len(pages)==69
     # As many rows as it takes. The game counts the same way.
     art = Image.new("RGB", (W*8, H*((len(pages)+7)//8)), INK)
     for i, (carve, top, bottom) in enumerate(pages):
-        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<50 else i-38 if i<52 else i+60 if i<64 else i-50, top, bottom)
+        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<50 else i-38 if i<52 else i+60 if i<66 else i-52, top, bottom)
         carve(page)
         art.paste(page.finish(), (i%8*W, i//8*H))
     target = Path("build")

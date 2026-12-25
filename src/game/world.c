@@ -758,6 +758,10 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
             return true;
         if (area == HOP_HILL && hillSolid(x, z, r, height))
             return true;
+        if (area == SORTING_ROOM && officeSolid(x, z, r, height))
+            return true;
+        if (area == OLD_ROAD && roadSolid(x, z, r, height))
+            return true;
         if (area == DARK_BIT && darkSolid(x, z, r, height))
             return true;
         if (area == STARLESS && isleSolid(x, z, r, height))

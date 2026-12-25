@@ -141,6 +141,9 @@ void heardChecks(void); // See heard.c
 void heardWalk(void);
 void hillChecks(void); // See hophill.c
 void hillWalk(void);
+void oldRoadChecks(void); // See postroads.c
+void oldRoadWalk(void);
+void rouseRime(void);
 void backWithRime(void); // From Nought's. See isles.c
 void umWalk(void);
 bool liveOne(int site);

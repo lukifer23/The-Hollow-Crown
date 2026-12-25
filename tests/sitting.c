@@ -239,7 +239,7 @@ bool __wrap_frame(Game *g) {
         {"barley", BARLEY_KEEPER, .day = 1}, {"tumble", TUMBLE, .day = 1}, {"crumb", CRUMB_BAKER, .day = 1}, {"fret", FRET, .day = 1},
         {"galosh", GALOSH, .day = 1}, {"vellum", VELLUM, .day = 1}, {"plum", BOSUN_PLUM, .day = 1}, {"titter", TITTER, .day = 1},
         {"teasel", TEASEL, .day = 1}, {"rill", RILL_BUILDER, .day = 1}, {"rue", LITTLE_RUE, .day = 1}, {"nell", NELLS_WINDOW, .day = 1},
-        {"billow", BILLOW, .day = 1}, {"nutmeg", NUTMEG, .day = 1}, {"bobbin", BOBBIN, .day = 1}, {"quoits", QUOITS, .day = 1}, {"bodge", BODGE, .day = 1}, {"parsnip", PARSNIP, 0, {4.3f, 0, -12.6f}, .95f, 1.55f, .6f, 1},
+        {"express", EXPRESS, 0, {-2.55f, 1, .7f}, .42f, .74f, -.75f, 1}, {"billow", BILLOW, .day = 1}, {"nutmeg", NUTMEG, .day = 1}, {"bobbin", BOBBIN, .day = 1}, {"quoits", QUOITS, .day = 1}, {"bodge", BODGE, .day = 1}, {"parsnip", PARSNIP, 0, {4.3f, 0, -12.6f}, .95f, 1.55f, .6f, 1},
         {"dabble", DABBLE, .day = 1}, {"tiddle", TIDDLE, .day = 1}, {"spout", MRS_SPOUT, .day = 1}, {"bilge", BILGE, .day = 1},
         {"thimble", THIMBLE, .day = 1}, {"grub", GRUB, .day = 1}, {"pockets", POCKETS, .day = 1}, {"whatsername", WHATSERNAME, .day = 1}, {"doohickey", DOOHICKEY, .day = 1}, {"soandso", SOANDSO, .day = 1}, {"overhead", OVERHEAD, .day = 1}, {"upsy", UPSY, .day = 1}, {"loft", UNCLE_LOFT, .day = 1}, {"puff", SMALL_CLOUD, 0, {4.4f, 0, -4.2f}, .75f, 1.25f, PI + .3f, 1},
         {"mizzle", MIZZLE, .day = 1}, {"rumble", RUMBLE, 0, {4.3f, .1f, 1.2f}, .5f, 1.5f, PI - .12f, 1},

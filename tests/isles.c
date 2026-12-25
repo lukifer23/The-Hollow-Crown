@@ -244,9 +244,9 @@ void backWithRime(void) { // Back over the two steps, to whoever's been waiting
     strollTo(ISLE_FLIGHT);
     use(ISLE_FLIGHT);
 }
-void readyOrNotWalk(void) {
-    assert(completed(&g.p, Q_MEETING) && !(g.p.snow & WOKE_RIME) && valid(&g.p));
-    travelTo(SKATES); // Up the mountain, over the ice, and see to a dragon
+void rouseRime(void) { // Up the mountain, over the ice, and see to a dragon
+    assert(!(g.p.snow & WOKE_RIME) && valid(&g.p));
+    travelTo(SKATES);
     strollTo(YARA);
     use(YARA);
     go(0, 3);
@@ -264,6 +264,10 @@ void readyOrNotWalk(void) {
     pauseSteps(150);
     press(A);
     assert(g.p.snow & WOKE_RIME);
+}
+void readyOrNotWalk(void) {
+    assert(completed(&g.p, Q_MEETING));
+    rouseRime();
     starsWalk();
 }
 void starsWalk(void) {

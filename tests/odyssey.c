@@ -892,11 +892,18 @@ void odysseyWalk(void) {
     assert(g.page == PLAY);
     skyfulWalk();
     reached(Q_SKYFUL);
+    assert(samePages(finishedStories(&g.p), firstPages(Q_POST)) && !postOpen(&g.p)); // Nobody's had any lessons
+    backWithRime();
+    ringFor(MAP_VALE);
+    hillWalk();
+    assert(postOpen(&g.p) && samePages(pendingStories(&g.p), onePage(Q_POST)));
+    oldRoadWalk();
+    reached(Q_POST);
     assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT && !anyPages(g.index.missing));
-    mark("allFiftyTwo");
+    mark("allFiftyThree");
     press(B);
     press(X);
     assert(g.page == PLAY && strstr(g.msg, "All quests complete"));

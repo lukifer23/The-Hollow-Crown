@@ -173,6 +173,11 @@ void wingScreen(void);
 void laneGate(void);
 void hillGround(void); // Hop Hill. See hophill.c
 void hillStile(void);
+void hillCinder(const Game *g, float t);
+void officeRoom(void); // The old post roads. See postroads.c
+void officeScene(const Game *g);
+void oldRoadGround(void);
+void oldRoadScene(const Game *g);
 void hillScene(const Game *g);
 void setAlong(const Game *g, V feet, float face);
 void osierRoom(void);

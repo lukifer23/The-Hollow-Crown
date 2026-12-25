@@ -547,6 +547,34 @@ int main(int argc, char **argv) {
         }
         country = FIELD;
     }
+    if (MINE(330)) { // The Sorting Office before and after, and the old road with none, some and all of it there
+        static const unsigned how[] = {ASKED_POST | SAW_OFFICE, 0x1f, 0x1f | POST_LIT | POST_LIT << 1, 0x1f | EVERY_POST_LAMP, 0x1f | EVERY_POST_LAMP | EVERY_LETTER, POST_BITS};
+        allowed = .012f;
+        for (int k = 0; k < 12; k++) {
+            const bool road = k % 2;
+            country = road ? OLD_ROAD : SORTING_ROOM;
+            wide = road ? ROAD_WIDE + 3 : OFFICE_WIDE + 1, deep = road ? ROAD_DEEP + 3 : OFFICE_DEEP + 1;
+            g = (Game){0};
+            g.p = (Save){.hp = 100, .weapon = SWORD, .area = country, .x = 0, .z = road ? -24 : -3, .flags = ARMED | DEED | HATCH, .drakeBond = 5, .hop = HOP_BITS & ~BROUGHT_ONE & ~GROWN_UP, .post = how[k / 2]};
+            g.page = PLAY, g.poseTime = 77 + 40 * k;
+            g.hill = (HillTrip){.here = true, .x = -1.2f, .z = road ? -23 : -2.6f, .yaw = 2, .settled = 1};
+            if (k == 5)
+                g.post.shooed = 1 << 2, g.post.shoo = 50, g.hill.target = 2, g.hill.puff = 14;
+            if (k >= 10)
+                g.post.joining = g.post.answer = 200;
+            eye = road ? (V){0, 2.6f, k == 11 ? 26 : -29} : (V){0, 1.9f, -4.6f};
+            nv = printCount = 0;
+            if (road)
+                oldRoadGround(), oldRoadScene(&g);
+            else
+                officeRoom(), officeScene(&g);
+            assert(nv > 1500);
+            scan(road ? "The old post road" : "The Sorting Office", !road, one ? 20 : 0);
+            places_++;
+        }
+        wide = deep = 1e9f;
+        country = FIELD;
+    }
     if (MINE(329)) { // Hop Hill, before, during and after. Then the measuring post, both ways, and the stile at home
         static const unsigned how[] = {SAW_HILL, SAW_HILL | MET_BILLOW, SAW_HILL | MET_BILLOW | EVERY_CLOCK, SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND, HOP_BITS & ~BROUGHT_ONE & ~GROWN_UP, HOP_BITS & ~BROUGHT_ONE,
                                        SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND, HOP_BITS & ~BROUGHT_ONE};

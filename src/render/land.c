@@ -448,6 +448,10 @@ void room(int a) {
         cupboardRoom();
     else if (a == HOP_HILL)
         hillGround();
+    else if (a == SORTING_ROOM)
+        officeRoom();
+    else if (a == OLD_ROAD)
+        oldRoadGround();
     else if (a == DARK_BIT)
         darkRoom();
     else if (a == TEAPOT_ROOM)

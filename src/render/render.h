@@ -76,7 +76,9 @@ void hushBody(const Enemy *e, int kind, V pos, float t); // See skyful.c
 bool skyfulCamera(const Game *g);
 bool heardCamera(const Game *g);
 bool hillCamera(const Game *g);
+bool postCamera(const Game *g);
 void hillPanel(const Game *g);
+void sortPanel(const Game *g);
 void usInTheSky(const Save *p, float u, float v, float scale, float t);
 void starPage(const Game *g);
 void emberGate(void);

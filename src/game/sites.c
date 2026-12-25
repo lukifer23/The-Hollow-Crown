@@ -111,6 +111,8 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [TOPSIDE] = {"Topsy, the Other Way Up", TOPSIDE_WIDE, TOPSIDE_DEEP, true},
                              [UM] = {"Um", 18, 18, true},
                              [BACK_CUPBOARD] = {"The Back of the Cupboard", CUP_WIDE, CUP_DEEP, true},
+                             [SORTING_ROOM] = {"The Sorting Office", OFFICE_WIDE, OFFICE_DEEP, true},
+                             [OLD_ROAD] = {"The Old Post Road", ROAD_WIDE, ROAD_DEEP, false},
                              [HOP_HILL] = {"Hop Hill", HILL_WIDE, HILL_DEEP, false},
                              [DARK_BIT] = {"The Dark Bit", DARK_WIDE, DARK_DEEP, true},
                              [TREASURE_HALL] = {"The Treasure Cellar", 13, 12, true},
@@ -895,6 +897,24 @@ const Site sites[SITES] = {
     [DAY_OUT + 7] = {EMBERFALL, 2.5f, 10.4f, 0xffb27a, "Grub  /  Hot dinners", ""},
     [DAY_OUT + 8] = {KINGS_REST, -6, -10.4f, 0xffb27a, "Whatsername  /  Writing it all down", ""},
     [SUPPER_GUEST] = {FIELD, 13.5f, -7.5f, 0xb9a8ff, "Nought  /  Came for supper", ""},
+    [OFFICE_DOOR] = {HOP_HILL, -3.1f, 17.2f, 0xffd66e, "A very small door", ""},
+    [OFFICE_OUT] = {SORTING_ROOM, 0, -5.2f, 0xffd66e, "Out to Hop Hill", ""},
+    [EXPRESS] = {SORTING_ROOM, -2.6f, -.6f, 0xffb27a, "Express  /  The fast ones", ""},
+    [SORT_TABLE] = {SORTING_ROOM, 2.7f, -.6f, 0xffe38a, "The sorting table", ""},
+    [LETTER_WALL] = {SORTING_ROOM, 4.6f, 2.4f, 0xe8d0b0, "Six old pigeonholes", ""},
+    [ROUND_MAP] = {SORTING_ROOM, -3, 2.6f, 0x9fdcf0, "A round table with six dents", ""},
+    [ROAD_DOOR] = {SORTING_ROOM, 0, 4.8f, 0xffd27a, "The round door", ""},
+    [ROAD_BACK] = {OLD_ROAD, 0, -32.6f, 0xffd66e, "Back to the post office", ""},
+    [ROAD_END] = {OLD_ROAD, 0, 31.6f, 0x9fdcf0, "Look a long way off", ""},
+    [POST_LAMP] = {OLD_ROAD, 2.6f, -26.0f, 0xffd27a, "Puff!", ""},
+    [POST_LAMP + 1] = {OLD_ROAD, 5.0f, -19.5f, 0xffd27a, "Puff!", ""},
+    [POST_LAMP + 2] = {OLD_ROAD, 3.6f, -13.0f, 0xffd27a, "Puff!", ""},
+    [POST_LAMP + 3] = {OLD_ROAD, -0.6f, -6.5f, 0xffd27a, "Puff!", ""},
+    [POST_LAMP + 4] = {OLD_ROAD, -3.2f, 0.01f, 0xffd27a, "Puff!", ""},
+    [POST_LAMP + 5] = {OLD_ROAD, -2.0f, 6.5f, 0xffd27a, "Puff!", ""},
+    [POST_LAMP + 6] = {OLD_ROAD, 2.0f, 13.0f, 0xffd27a, "Puff!", ""},
+    [POST_LAMP + 7] = {OLD_ROAD, 5.2f, 19.5f, 0xffd27a, "Puff!", ""},
+    [POST_LAMP + 8] = {OLD_ROAD, 3.4f, 26.0f, 0xffd27a, "Puff!", ""},
     [HILL_STILE] = {BACK_YARD, -9.3f, 1.5f, 0x9fdcf0, "Over the stile to Hop Hill", ""},
     [HILL_OUT] = {HOP_HILL, 0, -20.2f, 0xffd66e, "Over the stile, and home", ""},
     [BILLOW] = {HOP_HILL, -3.1f, -12.3f, 0xffb27a, "Auntie Billow  /  Flying teacher", ""},
@@ -1627,5 +1647,5 @@ Site liveSite(const Game *g, int id) {
     return s;
 }
 bool openAir(int area) {
-    return area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == OSIER_TOWN || area == SNOW_FAIR || area == HOP_HILL || area == BACK_YARD || area == HIGH_TIDE || hollowOf(area) >= 0;
+    return area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == OSIER_TOWN || area == SNOW_FAIR || area == HOP_HILL || area == OLD_ROAD || area == BACK_YARD || area == HIGH_TIDE || hollowOf(area) >= 0;
 }

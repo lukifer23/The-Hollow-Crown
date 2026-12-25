@@ -2479,6 +2479,21 @@ Saltwake is a walk south from Brindlewick on the salt road, and it's open from y
 
 </details>
 
+## The Old Post Roads
+
+**You need all three flying lessons, and Rime awake.** Auntie Billow has a notice up. If something else has to come first, the needle goes there instead. There's nothing in this story to fight.
+
+![Four pictures from the story: a snail in a blue post cap on a counter, Cinder and the traveler by a dark lamp with a paper moth asleep on it, Hettie reading a letter about a very long towel, and a row of lamps coming on a long way off in the dark](shots/postroads/postroads.jpg)
+
+* **The Sorting Office** is behind a very small door, on the west side of the old tower on Hop Hill. Express runs it. They're on the counter.
+* **Six letters to sort.** Match the color of the wax and the picture on the stamp. A wrong one only pops out again, and **B** leaves it for later.
+* **The old road** is through the round door. It's only there as far as the light goes, so light a lamp and there's a bit more. Stand by one and press **A**, and Cinder puffs.
+* **Crinkles are paper moths.** Four of them are asleep on lamps. The first puff wakes one up and off it goes, and the second is for the lamp.
+* **Then six deliveries,** in any order: Una, Ama, Hettie, Yara, Wick and Joss. Say hello and you'll hand it over. The needle picks one for you.
+* **Take what they give you to the round table,** and go to the end of the road.
+
+The office and the road both have maps, and Express has a page in the bestiary.
+
 ## Flying Lessons
 
 **You need a hatched dragon and a cottage.** There's a notice on the board, and the needle goes to a stile in the west wall of your back yard. There's nothing up there to fight.

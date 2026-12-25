@@ -127,6 +127,9 @@ static const char *billow(Game *g) {
         return p->hop & EVERY_FIND ? "That's one of mine! I wondered where that went. Forty years ago." : "Lesson two is Fetch! I've lost five things on this hill. I know where they are. They're just UP. Try the east side.";
     if (!canLight(p))
         return p->hop & EVERY_HILL_LAMP ? "Wind out, puff in. Wait till the sock goes limp, and THEN puff." : "That's lesson two! She'll bring you things now, most days. Three is Lamps, or Mind the Curtains. Seven, down the west side. Puff once the wind's gone by.";
+    const char *post = postAsk(g);
+    if (post)
+        return post;
     if (!(p->hop & STOOD_TALL))
         return "That's all three! There's nothing left but the measuring post. You know, there's always been a Cinder on it. Every single time.";
     return TURN(done);
@@ -274,6 +277,16 @@ static void puffAt(Game *g, int k) {
     h->target = k;
     g->sound = RUSTLE;
 }
+HillPoint roadLampTop(int k) {
+    return (HillPoint){postLamps[k].x + 1.9f, 2.3f, postLamps[k].z, .22f};
+}
+void puffRoad(Game *g, int k) {
+    if (!g->hill.puff && g->hill.here) {
+        g->hill.puff = BREATH_TICKS;
+        g->hill.target = k;
+        g->sound = RUSTLE;
+    }
+}
 static void lampTick(Game *g) {
     static const char *const out[] = {"Out it goes!   /   Puff as soon as the wind's gone by", "Pfff. Out again   /   It needs a moment to take"};
     HillTrip *h = &g->hill;
@@ -410,7 +423,8 @@ void hillTick(Game *g) {
     HillTrip *h = &g->hill;
     const Save *p = &g->p;
     h->growing -= h->growing > 0;
-    if (p->area != HOP_HILL) {
+    const bool road = p->area == OLD_ROAD;
+    if (p->area != HOP_HILL && !road) {
         h->here = false;
         h->fetch = h->puff = 0;
         memset(h->taking, 0, sizeof h->taking);
@@ -437,8 +451,10 @@ void hillTick(Game *g) {
     }
     if (g->page != PLAY && g->page != TALK)
         return;
-    if (g->page == PLAY)
+    if (g->page == PLAY && !road)
         lampTick(g);
+    if (road && h->puff && --h->puff == 8 && !crinkleShooed(g, h->target))
+        lightPost(g, h->target);
     h->beat += 7 * DT;
     if (h->fetch) { // Up, have a rummage, and back
         const HillPoint *k = hillFinds + h->fetch - 1;
@@ -456,11 +472,14 @@ void hillTick(Game *g) {
         return;
     }
     if (h->puff) {
-        const HillPoint *k = hillLamps + h->target;
+        const HillPoint far = roadLampTop(h->target), *k = road ? &far : hillLamps + h->target;
         h->settled = clamp(h->settled - .08f, 0, 1);
-        const float out = atan2f(-k->x, -k->z) + 1.1f; // To one side, so that you can see
-        herWay(h, k->x + 1.3f * sinf(out), k->y - (cinderGrown(p) ? 1.5f : .75f), k->z + 1.3f * cosf(out), 9);
-        herTurn(h, atan2f(k->x - h->x, k->z - h->z), .3f);
+        const float out = road ? -PI / 2 : atan2f(-k->x, -k->z) + 1.1f; // To one side, so that you can see
+        const float bx = k->x + 1.3f * sinf(out), bz = k->z + 1.3f * cosf(out);
+        const bool there = dist(bx - h->x, bz - h->z) <= .3f; // Look where she's going, and then at the lamp
+        herWay(h, bx, k->y - (cinderGrown(p) ? 1.5f : .75f), bz, 9);
+        if (there)
+            herTurn(h, atan2f(k->x - h->x, k->z - h->z), .17f);
         return;
     }
     const float d = dist(sx - h->x, sz - h->z);

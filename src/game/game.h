@@ -7,6 +7,7 @@
 #include "news.h"
 #include "heard.h"
 #include "hophill.h"
+#include "postroads.h"
 #include "whatnext.h"
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
@@ -134,6 +135,7 @@ enum {
     MAKING_PAGE, // Fifteen things to make by hand
     POT_FLIGHT,  // Twelve rings of steam. See teapot.h
     POT_CHOICE,  // Where to? See sea.h
+    SORT_PAGE,   // Six letters. See postroads.h
     HILL_GLIDE,  // Lesson one. See hophill.h
     HILL_TALL,   // And how big to be
     STAR_PAGE    // Nine stars, wherever you like. See skyful.h
@@ -193,6 +195,7 @@ enum {
     Q_TOPSY = 49,
     Q_UM = 50,
     Q_SKYFUL = 51,
+    Q_POST = 52,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -412,6 +415,8 @@ enum {
     BACK_CUPBOARD = 115,
     DARK_BIT = 116, // Round the back of Nought's. See skyful.h.
     HOP_HILL = 117, // Over the stile from the yard. See hophill.h.
+    SORTING_ROOM = 118, // Under the old tower. See postroads.h.
+    OLD_ROAD = 119,
     AREAS
 };
 typedef struct {
@@ -1210,6 +1215,17 @@ enum {
     HILL_FIND,
     HILL_LAMP = HILL_FIND + HILL_FINDS,
     HILL_END = HILL_LAMP + HILL_LAMPS - 1,
+    OFFICE_DOOR, // The old post roads. See postroads.h
+    OFFICE_OUT,
+    EXPRESS,
+    SORT_TABLE,
+    LETTER_WALL,
+    ROUND_MAP,
+    ROAD_DOOR,
+    ROAD_BACK,
+    ROAD_END,
+    POST_LAMP,
+    POST_END = POST_LAMP + POST_LAMPS - 1,
     VISITOR_CHAIR, // One in every town. See news.h
     BOOK_STAND_SITE = VISITOR_CHAIR + CHAIRS, // In the cottage, if you've put it out
     LAST_SITE = BOOK_STAND_SITE,
@@ -1651,6 +1667,7 @@ typedef struct {
     UmTrip um;
     SkyTrip skyful;
     HillTrip hill;
+    PostTrip post;
     int lastStory, storyTimer;
     bool regionChart, peopleChart;
     int chartPan; // -1 north, +1 Bellcut, +2 Saltwake, 0 follows the landmark
@@ -1884,6 +1901,29 @@ int nextOut(const Save *p); // Which site, or -1
 bool supperOn(const Save *p);
 bool supperHad(const Save *p);
 bool outingBlocks(const Save *p, int area, float x, float z, float r); // Only while they're here
+bool postOpen(const Save *p); // The old post roads. See postroads.h
+bool validPost(const Save *p);
+int postLit(const Save *p);
+float roadMiddle(float z);
+float roadEnd(const Save *p);
+bool officeSolid(float x, float z, float r, float height);
+bool roadSolid(float x, float z, float r, float height);
+bool roadBlocks(const Save *p, int area, float x, float z, float r);
+bool postSiteOpen(const Save *p, int site);
+int nextLetter(const Save *p);
+const Chapter *postChapter(const Save *p);
+int postFirst(const Save *p);
+const Task *postTask(const Save *p, int quest);
+const char *postHint(const Save *p, int quest);
+const char *postAsk(Game *g);
+const char *handLetter(Game *g, int site);
+const char *postVisit(Game *g, int site);
+void sortInput(Game *g, unsigned hit);
+bool crinkleShooed(Game *g, int k);
+void lightPost(Game *g, int k);
+void postTick(Game *g);
+HillPoint roadLampTop(int k); // Where she puffs, along the road
+void puffRoad(Game *g, int k);
 bool hillOpen(const Save *p); // Flying lessons. See hophill.h
 bool canGlide(const Save *p);
 bool canFetch(const Save *p);
@@ -2896,9 +2936,9 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { STORY_PRINTS = 64 };
+enum { STORY_PRINTS = 66 };
 // The last five woodcuts. The closing pages use them as well.
-enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE, TEN_PLATE, US_PLATE };
+enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE, TEN_PLATE, US_PLATE, LATE_PLATE, LAMP_PLATE };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 StoryCard finaleCard(const Save *p, int page);

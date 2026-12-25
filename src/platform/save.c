@@ -139,7 +139,7 @@ bool valid(const Save *p) {
         return false;
     if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p) || !validTern(p) ||
         !validWind(p) || !validWatch(p) || !validSky(p) || !validKeeper(p) || !validPrinter(p) ||
-        !validGully(p) || !validSecond(p) || !validThreads(p) || !validYear(p) || !validBand(p) || !validParlors(p) || !validTogether(p) || !validOsier(p) || !validSnowfair(p) || !validTeapot(p) || !validSea(p) || !validPlaytime(p) || !validTopsy(p) || !validUm(p) || !validSkyful(p) || !validNews(p) || !validHeard(p) || !validHop(p) || !validFolk(p) || !validTrove(p) || !validSkies(p) || !validPets(p) || !validSnug(p) || !validPot(p) || !validFish(p) || !validShow(p) || !validIsles(p) || !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validChoir(p) || !validCrypt(p) || !validFrost(p) || !validBriar(p) || !validWild(p) || !validCourt(p) || !validInn(p) || !validEmber(p) || !validDeep(p) || !validCoast(p) || !validCity(p) || !validTable(p) || !validAgain(p) || !validHomes(p) || !validCottage(p) || !validCompany(p) || !validClub(p) || p->bells & ~FIRST_BELLS || p->moreBells & ~MORE_BELLS || !validCalls(p) || !validFarCalls(p) || !validWilds(p) || !validFinery(p) || (unsigned)p->followArea > AREAS || (p->followArea && (p->followFlag || p->followPlace || p->followWork)) || !validJobs(p) || !validName(p))
+        !validGully(p) || !validSecond(p) || !validThreads(p) || !validYear(p) || !validBand(p) || !validParlors(p) || !validTogether(p) || !validOsier(p) || !validSnowfair(p) || !validTeapot(p) || !validSea(p) || !validPlaytime(p) || !validTopsy(p) || !validUm(p) || !validSkyful(p) || !validNews(p) || !validHeard(p) || !validHop(p) || !validPost(p) || !validFolk(p) || !validTrove(p) || !validSkies(p) || !validPets(p) || !validSnug(p) || !validPot(p) || !validFish(p) || !validShow(p) || !validIsles(p) || !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validChoir(p) || !validCrypt(p) || !validFrost(p) || !validBriar(p) || !validWild(p) || !validCourt(p) || !validInn(p) || !validEmber(p) || !validDeep(p) || !validCoast(p) || !validCity(p) || !validTable(p) || !validAgain(p) || !validHomes(p) || !validCottage(p) || !validCompany(p) || !validClub(p) || p->bells & ~FIRST_BELLS || p->moreBells & ~MORE_BELLS || !validCalls(p) || !validFarCalls(p) || !validWilds(p) || !validFinery(p) || (unsigned)p->followArea > AREAS || (p->followArea && (p->followFlag || p->followPlace || p->followWork)) || !validJobs(p) || !validName(p))
         return false;
 #define CHECK(n, m)                                                                                \
     if ((unsigned)p->n > m)                                                                        \
@@ -329,6 +329,8 @@ enum {
     NINE_OF_US = 0x200043,    // And 44
     EVERYBODY_HEARD = 0x200045, // And 46, and 47. See heard.h
     FLYING_LESSONS = 0x200048,  // See hophill.h
+    OLD_POST = 0x200051,       // See postroads.h
+    MORE_FOLK_MET = 0x200049,  // The other four words, and the other four again. Up to 0x200050
     FINERY_WORN = 0x210001,
     AREA_FOLLOWED = 0x210002,
     SWEET_TILL = 0x210003,
@@ -340,6 +342,7 @@ enum {
     JOB_FOLLOWED = 1u << 18,
     EXTRA_PATCHES = (1u << (PATCHES - 18)) - 1
 };
+enum { FIRST_FOLK = 4, MORE_FOLK = FOLK_WORDS - FIRST_FOLK };
 typedef struct {
     unsigned char data[BANK_BYTES + 1];
     int i;
@@ -378,7 +381,7 @@ enum {
     // partnership, dispatch, leads, visited and copied words, active place and sign route.
     TAGGED = 4 + 3 + 1 + 11 + 2 + 6 + 2 + STORY_WORDS + COUNT(((Save *)0)->visited) +
         COUNT(((Save *)0)->roads) + 2 + (FIELD_PAGES / 2) + 3 + WING_PAGES + FIND_WORDS + 2 +
-        COUNT(((Save *)0)->valves) + JOB_SLOTS + 2 + LEDGER_LINES + 4 + ROAD_PAGES + 4 + 2 + 2 + 3 + 1 + 1 + 1 + 1 + 1 + 2 + 3 + 4 + 5 + 1 + 7 + WILD_PAGES + 1 + NEWS_WORDS + 22,
+        COUNT(((Save *)0)->valves) + JOB_SLOTS + 2 + LEDGER_LINES + 4 + ROAD_PAGES + 4 + 2 + 2 + 3 + 1 + 1 + 1 + 1 + 1 + 2 + 3 + 4 + 5 + 1 + 7 + WILD_PAGES + 1 + NEWS_WORDS + 24 + 2 * MORE_FOLK,
     MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
@@ -583,13 +586,15 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 r->p.news[word] = value;
                 continue;
             }
-            if (tag >= FOLK_MET && tag < FOLK_MET + 2 * FOLK_WORDS) {
-                int k = tag - FOLK_MET, word = k % FOLK_WORDS, mine = clamp(FOLK_PAGES - 32 * word, 0, 32);
+            if ((tag >= FOLK_MET && tag < FOLK_MET + 2 * FIRST_FOLK) || (tag >= MORE_FOLK_MET && tag < MORE_FOLK_MET + 2 * MORE_FOLK)) {
+                const bool more = tag >= MORE_FOLK_MET;
+                const int k = tag - (more ? MORE_FOLK_MET : FOLK_MET), each = more ? MORE_FOLK : FIRST_FOLK;
+                const int word = k % each + (more ? FIRST_FOLK : 0), mine = clamp(FOLK_PAGES - 32 * word, 0, 32);
                 if (mine < 32 && value >> mine) // Somebody who hasn't moved in yet
                     return -2;
                 if (!value)
                     return -1;
-                (k < FOLK_WORDS ? r->p.folkMet : r->p.folkKnown)[word] = value;
+                (k < each ? r->p.folkMet : r->p.folkKnown)[word] = value;
                 continue;
             }
             if (tag == SPIED_HISTORY) {
@@ -658,6 +663,14 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 if (!value)
                     return -1;
                 r->p.heard[tag - EVERYBODY_HEARD] = value;
+                continue;
+            }
+            if (tag == OLD_POST) {
+                if (value & ~(unsigned)POST_BITS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.post = value;
                 continue;
             }
             if (tag == FLYING_LESSONS) {
@@ -2053,9 +2066,10 @@ static int accessSlot(int slot, Record *val, bool putIt) {
                 put(&b, val->p.news[k]);
             }
         for (int k = 0; k < 2 * FOLK_WORDS; k++) {
-            uint32_t word = (k < FOLK_WORDS ? val->p.folkMet : val->p.folkKnown)[k % FOLK_WORDS];
-            if (word) {
-                put(&b, FOLK_MET + k);
+            const int i = k % FOLK_WORDS, known = k >= FOLK_WORDS;
+            const uint32_t word = (known ? val->p.folkKnown : val->p.folkMet)[i];
+            if (word) { // The first four are where they've always been
+                put(&b, i < FIRST_FOLK ? FOLK_MET + known * FIRST_FOLK + i : MORE_FOLK_MET + known * MORE_FOLK + i - FIRST_FOLK);
                 put(&b, word);
             }
         }
@@ -2156,6 +2170,10 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (val->p.hop) {
             put(&b, FLYING_LESSONS);
             put(&b, val->p.hop);
+        }
+        if (val->p.post) {
+            put(&b, OLD_POST);
+            put(&b, val->p.post);
         }
         if (val->p.dressed) {
             put(&b, FINERY_WORN);

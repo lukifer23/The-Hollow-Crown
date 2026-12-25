@@ -1101,6 +1101,31 @@ void underMap(Game *g) {
                : lessonsPassed(p)     ? "All three lessons, passed. The measuring post is by the hut, whenever anybody feels like a change."
                                       : "Up, from the top step. Fetch, all down the east side. Lamps, all down the west.";
         break;
+    case SORTING_ROOM:
+        rect(mx(-4.2f), my(1.25f), mx(-1) - mx(-4.2f), my(.25f) - my(1.25f), 0xb07a4c, 255);
+        rect(mx(1.5f), my(1.35f), mx(3.9f) - mx(1.5f), my(.15f) - my(1.35f), 0xb07a4c, 255);
+        source(OFFICE_OUT, I_HOME, CREAM);
+        source(EXPRESS, I_PEOPLE, p->post & MET_SORTER ? CREAM : GOLD);
+        source(SORT_TABLE, I_PACK, p->post & SORTED_POST ? TEAL : GOLD);
+        source(LETTER_WALL, I_BOOK, CREAM);
+        source(ROUND_MAP, I_COMPASS, p->post & MAP_JOINED ? TEAL : GOLD);
+        source(ROAD_DOOR, I_FAR, p->post & LAMP_ANSWERED ? TEAL : GOLD);
+        line = !(p->post & MET_SORTER)    ? "Somebody's on the counter. Look down a bit."
+               : !(p->post & SORTED_POST) ? "Six letters to sort. Match the wax and the stamp."
+                                          : "The round door goes to the old road. The round table's for keepsakes.";
+        break;
+    case OLD_ROAD:
+        for (int i = 0; i < 60; i++) { // As much of it as there is
+            const float z = -33 + i * 1.1f;
+            if (z < roadEnd(p))
+                rect(mx(roadMiddle(z) - 2.2f), my(z + 1.1f), mx(2.2f) - mx(-2.2f), my(0) - my(1.15f), 0xb9b3c9, 255);
+        }
+        source(ROAD_BACK, I_HOME, CREAM);
+        for (int i = 0; i < POST_LAMPS && i <= postLit(p); i++)
+            source(POST_LAMP + i, I_LAMP, i < postLit(p) ? TEAL : GOLD);
+        source(ROAD_END, I_FAR, p->post & LAMP_ANSWERED ? TEAL : GOLD);
+        line = postLit(p) < POST_LAMPS ? "One lamp at a time. The road comes back as you go." : "The whole road's lit. You can see a long way from the end.";
+        break;
     case DARK_BIT:
         for (int i = 0; i < DARK_ROCKS + STAR_STONES; i++) {
             const DarkRock *k = i < DARK_ROCKS ? darkRocks + i : starStones + i - DARK_ROCKS;
@@ -1691,6 +1716,8 @@ void underMap(Game *g) {
           : p->area == OSIER_TOWN               ? "Back to the landing"
           : p->area == SNOW_FAIR                ? "Down the lane"
           : p->area == HOP_HILL                 ? "Over the stile"
+          : p->area == SORTING_ROOM             ? "Under the old tower"
+          : p->area == OLD_ROAD                 ? "The round door"
           : p->area == SHED_ROOM                ? "Out to the fair"
           : hollowOf(p->area) >= 0              ? places[nuisances[hollowOf(p->area)].land].name
           : p->area == STARLESS                 ? "Fly home with Rime"

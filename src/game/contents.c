@@ -103,8 +103,10 @@ void openContents(Game *g) {
 int nextStory(const Save *p) {
     StoryPages up = pendingStories(p);
     for (int id = QUEST_COUNT - 1; id >= Q_LIGHT; --id)
-        if (id != Q_TRACKS && hasPage(up, id))
+        if (id != Q_TRACKS && id != Q_POST && hasPage(up, id))
             return id;
+    if (hasPage(up, Q_POST))
+        return Q_POST;
     if (hasPage(up, Q_TRACKS))
         return Q_TRACKS;
     for (int id = Q_VANISHED; id < Q_LIGHT; ++id)
@@ -122,8 +124,10 @@ void showLeads(Game *g) {
     // side adventures, and then everything that has been up since the start.
     int order[QUEST_COUNT + SIDE_NOTICES], n = 0;
     for (int id = QUEST_COUNT - 1; id >= Q_LIGHT; --id)
-        if (id != Q_TRACKS && hasPage(list->missing, id))
+        if (id != Q_TRACKS && id != Q_POST && hasPage(list->missing, id))
             order[n++] = id;
+    if (hasPage(list->missing, Q_POST)) // It's waited three hundred years
+        order[n++] = Q_POST;
     if (hasPage(list->missing, Q_TRACKS)) // Dot's lamps can wait for the long story
         order[n++] = Q_TRACKS;
     for (int k = 0; k < SIDE_NOTICES; ++k)

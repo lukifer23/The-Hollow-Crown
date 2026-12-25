@@ -1311,3 +1311,13 @@ The nine visitors are places of their own from `DAY_OUT` on. They're only solid 
 `p->hop` is 22 bits: been there, met her, five clocks, five finds, seven lamps, measured, grown, and today's present. `validHop` won't have a later lesson without the earlier ones.
 
 `cinderSize` is the only place that says how big she is. `bellwingGrown` in [beasts.c](../src/render/beasts.c) gives her the longer neck, crest and horns.
+
+## The Old Post Roads
+
+[postroads.c](../src/game/postroads.c) has the story, the sorting and the lamps. [postplan.c](../src/game/postplan.c) says where things are, and [render/postroads.c](../src/render/postroads.c) draws them.
+
+`p->post` is 22 bits: asked, been in, met Express, sorted, been on the road, nine lamps, six letters, the map and the answer. `validPost` won't have a later step without the earlier ones, or a gap in the lamps.
+
+`postFirst` says which story has to come before this one, so that the needle always has somewhere to go. `roadBlocks` stops you where the light does.
+
+`witnessed()` holds 128 story cards now, and the bestiary has room for 256 people. Tags `0x200049` to `0x200050` are only written when they're needed, so an older save looks the same as it did.
