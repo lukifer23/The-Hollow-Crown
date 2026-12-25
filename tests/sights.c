@@ -16,7 +16,7 @@ void __real_scene(Game *g);
 static bool placed;
 static V where;
 static float toward, tipped;
-static const Save everywhere = {.spied = (1u << OUTINGS) - 1, .news = {~0u, ~0u, (1u << (NEWS_LAST - 64)) - 1}, .pot = 63 << STAR_JAM, .show = BEEN_TO_SHOW | 6u << RED_RIBBONS | 3u << JUDGES_PLEASED, .showbook = RED_RIBBON << BEST_RIBBON, .tackle = MET_FATHOM | OWNS_FLOAT, // Ten fish, all of them small
+static const Save everywhere = {.spied = (1u << OUTINGS) - 1, .second = 0x1ffff, .news = {~0u, ~0u, (1u << (NEWS_LAST - 64)) - 1}, .pot = 63 << STAR_JAM, .show = BEEN_TO_SHOW | 6u << RED_RIBBONS | 3u << JUDGES_PLEASED, .showbook = RED_RIBBON << BEST_RIBBON, .tackle = MET_FATHOM | OWNS_FLOAT, // Ten fish, all of them small
                                 .shoal = {4 | 30 << 7 | 14 << 14 | 20 << 21, 18 | 22 << 7 | 10 << 14 | 10 << 21, 12 | 12 << 7}, .cottage = 127, .company = 7 | 63 * DID_FAVOR, .club = IN_CLUB | 15u << CLUB_MARKS | 15u << (CLUB_MARKS + 7) | 15u << (CLUB_MARKS + 14), .homes = 63 | ALL_KITTENS | MET_TIBB | CATS_HOME, .z = -27, .hp = 100, .area = FIELD, .gold = 2000, .xp = 900, .flags = ARMED | BOSS | HATCH | PAID | DEED, .puzzle = 3, .weapon = SWORD,
                                 .knock = ENTERED_BOUGH | MET_JOSS, .frost = FROST_KNOWN, .crypt = CRYPT_BITS, .briar = BRIAR_BITS, .wild = WILD_BITS, .court = COURT_BITS,
                                 .inn = INN_OPENED | (CELLAR_HOARD * 2 - READ_CELLAR) | (HIRED_FIG * 2 - 1),
@@ -169,6 +169,8 @@ bool __wrap_frame(Game *g) {
         Save p = everywhere;
         if (getenv("SNUG")) // The fire, the colors, and what's on the wall
             sscanf(getenv("SNUG"), "%i,%i", (int *)&p.snug, (int *)&p.games);
+        if (getenv("HOLLOW")) // How far through Dot's book
+            sscanf(getenv("HOLLOW"), "%i,%i", (int *)&p.second, (int *)&p.thanks);
         p.area = area, p.x = where.x - 1.2f * sinf(toward), p.z = where.z - 1.2f * cosf(toward), p.yaw = toward, p.clock = clock;
         static Game h;
         h = (Game){.p = p, .opt = {.mode = 1, .res = 2, .steady = true}};
@@ -179,6 +181,15 @@ bool __wrap_frame(Game *g) {
         unsigned worst = 0;
         for (int t = 0; t < 12; t++) {
             h.page = PLAY, h.tick = h.poseTime = 400 + t;
+            if (getenv("FOE") && hollowOf(area) >= 0) { // How whatever's in there is feeling: wind pulse move stun chill drive quiet song
+                Enemy *e = h.enemy + HOLLOW_FOES + hollowOf(area);
+                int f[8] = {0};
+                sscanf(getenv("FOE"), "%d %d %d %d %d %d %d %d", f, f + 1, f + 2, f + 3, f + 4, f + 5, f + 6, f + 7);
+                e->wind = f[0], e->windLength = 52, e->pulse = f[1], e->move = f[2], e->stun = f[3], e->chill = f[4], e->drive = f[5], h.hollow.quiet = f[6], h.hollow.song = f[7], h.p.weapon = STAFF;
+                if (f[5])
+                    for (int i = 0; i < 9; i++)
+                        h.hollow.furrow[i] = (Furrow){{e->x + .3f, e->z + 1 + .9f * i}, 80 - 7 * i};
+            }
             if (getenv("SAYING"))
                 h.page = TALK, h.dialog = atoi(getenv("SAYING")), h.speaking = 200;
             __real_frame(&h);

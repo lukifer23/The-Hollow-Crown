@@ -457,6 +457,9 @@ static const Fixture fixtures[] = {{WINDMERE, -1, 28.8f, -10, .92f, .98f, 8},
                                    {POST_LOFT, -1, -6.8f, -.5f, 3.85f, 1.23f, 5.6f},
                                    {POST_LOFT, -1, 6.8f, -.5f, 3.85f, 1.23f, 5.6f},
                                    {POST_LOFT, -1, 6.8f, 7.5f, 3.85f, 1.23f, 5.6f},
+                                   {OWLHOLD, SECOND_BOOK, -6.2f, -11.6f, .42f, .36f, .9f},
+                                   {CROOKED_FIELD, HOLLOW_LAMP, 3.8f, -15.2f, .4f, .4f, 2}, {DRIPPING_POOL, HOLLOW_LAMP + 1, 3.8f, -15.2f, .4f, .4f, 2},
+                                   {DRAUGHTY_CORRIE, HOLLOW_LAMP + 2, 3.8f, -15.2f, .4f, .4f, 2}, {HUMMING_HOLLOW, HOLLOW_LAMP + 3, 3.8f, -15.2f, .4f, .4f, 2},
                                    {GULLY, GULLY_LAMP, 5.8f, -17, .4f, .4f, 2},
                                    {GULLY, POCKET, -5.6f, -16.2f, .5f, .5f, 1.3f},
                                    {GULLY, GULLY_CHEST, 17.4f, -1.4f, .5f, .8f, .8f},
@@ -628,6 +631,8 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
         if (area >= ROUND_ROOM && area <= BAD_WINTER && tableSolid(area, x, z, r, height))
             return true;
         if (area == STARLESS && isleSolid(x, z, r, height))
+            return true;
+        if (hollowOf(area) >= 0 && hollowSolid(area, x, z, r, height))
             return true;
         if (area == GULLY && gullySolid(x, z, r, height))
             return true;

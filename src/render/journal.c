@@ -487,6 +487,8 @@ static void skills(Game *g) {
         practice = "Cold wick   /   Frost only costs 9 mana.";
     else if (g->row == DEFENSE && (p->briar & BRAMBLE_STEP))
         practice = "Bramble step   /   A close dodge snags whoever swung.";
+    else if (g->row == SORCERY && knowsLull(p) && g->tick / 240 % 2)
+        practice = "Dot's song   /   L1 and A, when a foe is tired.";
     else if (g->row == SORCERY && (p->deep & KNOWS_GLOW))
         practice = "L1 + A   Frost slows a foe      L1 + Y   Glow dazzles it";
     else if (g->row == SORCERY && knowsFrost(p))

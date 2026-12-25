@@ -913,6 +913,50 @@
       "text": "She can do forty sheets before breakfast. She cooks far too much, because you never know who'll come. Nobody had ever come.",
       "look": "Read the red sign high on the White Spine. The gully is past it.",
       "note": "A wet sheet stops her. So does somebody turning up with a hot supper, and that's quicker and nicer."
+    },
+    {
+      "id": 83,
+      "key": "LEAF_HARROW",
+      "group": "NEIGHBOR_BOOK",
+      "name": "Old Harrow",
+      "type": "Plow, still at it",
+      "home": "The Crooked Field, Windmere",
+      "text": "Somebody said 'just do that corner, then you can stop'. They never said which corner. It's done a great many corners.",
+      "look": "Read Dot's hunt book, beside Brock's at Owlhold.",
+      "note": "It can't turn while it's going. Let it run into some hay. It pulls up turnips wherever it's been, so don't stand there."
+    },
+    {
+      "id": 84,
+      "key": "LEAF_SPOUT",
+      "group": "NEIGHBOR_BOOK",
+      "name": "The Spout",
+      "type": "Pump, left on",
+      "home": "The Dripping Pool, Bellwater",
+      "text": "It has filled every bucket it ever met, and there were never enough. It hops. You can hear it coming, and it squelches.",
+      "look": "Read Dot's hunt book, beside Brock's at Owlhold.",
+      "note": "Water closes up behind a sword. Over a drain it's only a pump, and it's much the same frozen. It has its own bucket now."
+    },
+    {
+      "id": 85,
+      "key": "LEAF_DRAUGHT",
+      "group": "NEIGHBOR_BOOK",
+      "name": "The Draught",
+      "type": "Shut out, one night",
+      "home": "The Draughty Corrie, White Spine",
+      "text": "You can't see it. You can see seven scarves, going round and round with nobody in them. It only wants to come indoors.",
+      "look": "Read Dot's hunt book, beside Brock's at Owlhold.",
+      "note": "Shut a door when it's close by. It feels it. It isn't cold at all once it's asleep, and nobody can explain that."
+    },
+    {
+      "id": 86,
+      "key": "LEAF_HARP",
+      "group": "NEIGHBOR_BOOK",
+      "name": "The Tangle-Harp",
+      "type": "Harp, partway through",
+      "home": "The Humming Hollow, Blackroot",
+      "text": "Somebody got up in the middle of a tune, a hundred years ago. It's been trying to work out the end ever since. Loudly.",
+      "look": "Read Dot's hunt book, beside Brock's at Owlhold.",
+      "note": "Jump the notes. One peg shines. Turn that one, three times over. The end turned out to be the beginning, but slower."
     }
   ]
 }

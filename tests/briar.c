@@ -136,7 +136,7 @@ static Cmd duel(int n, bool frost) {
     float x = e->x - g.p.x, z = e->z - g.p.z, d = dist(x, z), face = atan2f(x, z);
     Point to = {e->x, e->z};
     bool chase = true, guard = false;
-    for (int k = BRIAR_FOES; k < GULLY_END; k++) {
+    for (int k = BRIAR_FOES; k < ENCOUNTERS; k++) {
         const Enemy *f = g.enemy + k;
         if (!hostile(&g, k) || decoy(k))
             continue;
@@ -146,7 +146,7 @@ static Cmd duel(int n, bool frost) {
         if (runs && fd < 14) {
             float side = fx * cosf(f->aim) - fz * sinf(f->aim) > 0 ? -1 : 1;
             to = (Point){g.p.x + side * 3 * cosf(f->aim), g.p.z - side * 3 * sinf(f->aim)};
-            if (solid(g.p.area, to.x, to.z, .4f))
+            if (solid(g.p.area, to.x, to.z, .4f) || (hollowOf(g.p.area) >= 0 && to.z < HOLLOW_LINE + 1.5f)) // Not out over the line
                 to = (Point){g.p.x - side * 3 * cosf(f->aim), g.p.z + side * 3 * sinf(f->aim)};
             chase = false;
             if (f->wind > 16) // Stand still until the very end.

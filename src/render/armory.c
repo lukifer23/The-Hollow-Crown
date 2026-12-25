@@ -93,7 +93,7 @@ void demonstration(const Game *g) {
         actor.fight.healing = (int)fmaxf(0, 38 + forms[f].contact - age);
         showMarks(&actor);
     }
-    if ((id == BOW || id == STAFF) && f != MEND && f != STARWEAVE && f != FROST_FAN && f != GLOW_RING && age >= forms[f].contact) {
+    if ((id == BOW || id == STAFF) && f != MEND && f != STARWEAVE && f != FROST_FAN && f != GLOW_RING && f != LULL_SONG && age >= forms[f].contact) {
         const Weapon *w = weapon(id);
         float flight = (age - forms[f].contact) * (id == BOW ? 32.f : 21.f) * DT;
         float range = w->release + flight;
@@ -131,6 +131,7 @@ void lessonPanel(const Game *g) {
         "Sunsteel. Jump and tap X at the top for extra power.",
         "Joss's lesson. Hold L1 and tap A to slow a foe. Then hit hard.",
         "Tuck's lesson. Hold L1 and tap Y to make light. Shadows turn solid in it.",
+        "Dot's song. Tire a foe out, then hold L1 and tap A to sing it to sleep.",
         "Hold L1 to guard. Watch your stamina."};
     _Static_assert(COUNT(prompt) == FORMS + 1, "each move has a prompt");
     int f = g->lesson.form;

@@ -110,6 +110,8 @@ void everybodyChecks(void);
 void bustleChecks(void);
 void firesideChecks(void);
 void snugWalk(void);
+void dotsBookWalk(void);
+void hollowChecks(void);
 void sayHelloWalk(void);
 void whatNextChecks(void);
 int leadsTo(int site);

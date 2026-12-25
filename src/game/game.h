@@ -182,7 +182,7 @@ enum {
 typedef struct {
     uint64_t chapters, sides; // One bit each, and room for 64 of either
 } BoardNews;
-enum { LIST_SIDES = 40 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_SIDES = 41 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_ASIDE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -352,6 +352,10 @@ enum {
     BACK_YARD = 85,
     STARLESS = 86, // The first of the Starless Isles. See isles.h.
     SNUG = 87,     // Behind the bookcase in the big room. See fireside.h.
+    CROOKED_FIELD = 88, // The four hollows in Dot's book. See hollow.h.
+    DRIPPING_POOL = 89,
+    DRAUGHTY_CORRIE = 90,
+    HUMMING_HOLLOW = 91,
     AREAS
 };
 typedef struct {
@@ -977,6 +981,16 @@ enum {
     SNUG_TABLE,
     SNUG_BOOK,
     SNUG_GUEST,
+    SECOND_BOOK, // Dot's hunt book. See hollow.h
+    FIRST_CLUE,
+    HOLLOW_GATE = FIRST_CLUE + 12, // Three for each of the four
+    HOLLOW_OUT = HOLLOW_GATE + 4,
+    HOLLOW_LAMP = HOLLOW_OUT + 4,
+    HOLLOW_FIND = HOLLOW_LAMP + 4,
+    HOLLOW_REST = HOLLOW_FIND + 4, // Whatever's asleep
+    HOLLOW_DOOR = HOLLOW_REST + 4,
+    HARP_PEG = HOLLOW_DOOR + 3,
+    HOLLOW_LAST = HARP_PEG + 3,
     VISITOR_CHAIR, // One in every town. See news.h
     BOOK_STAND_SITE = VISITOR_CHAIR + CHAIRS, // In the cottage, if you've put it out
     LAST_SITE = BOOK_STAND_SITE,
@@ -1104,6 +1118,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "farmap.h"
 #include "table.h"
 #include "gully.h"
+#include "hollow.h"
 #include "trove.h"
 #include "pets.h"
 #include "fireside.h"
@@ -1376,6 +1391,7 @@ typedef struct {
     Skies skies;
     PetsNow pets;
     Snug snug;
+    Hollow hollow;
     TableTop table;
     short sheets[PEGS]; // Ticks until each washing line is up again
     bool sitting; // Only ever somebody else's
@@ -1647,6 +1663,33 @@ void gullyWon(Game *g, int n);
 void washdayMood(Game *g, int n, float d);
 void gullyTick(Game *g);
 const char *gullyVisit(Game *g, int site);
+int hollowOf(int area); // Which of the four, or -1
+bool hollowFoe(int n);
+bool hollowSolid(int area, float x, float z, float r, float height);
+int cluesRead(const Save *p, int k);
+bool settledIt(const Save *p, int k);
+bool thanked(const Save *p, int k); // Written up, and its keepsake taken
+int nuisancesThanked(const Save *p);
+bool secondOpen(const Save *p);
+bool validSecond(const Save *p);
+bool hollowOpen(const Save *p, int site);
+int nextNuisance(const Save *p);
+int secondSite(const Save *p);
+const Task *hollowTask(const Save *p);
+void wakeHollow(Game *g);
+bool overDrain(float x, float z);
+int hollowBlow(Game *g, int n, int amount);
+void hollowWon(Game *g, int n);
+void nuisanceMood(Game *g, int n, float d);
+int echoesOf(const Game *g, int n);
+void hollowTick(Game *g);
+const char *hollowVisit(Game *g, int site);
+bool knowsLull(const Save *p);
+int lullCost(const Save *p);
+bool tired(const Game *g, int n); // Tired enough to be sung to
+int nearTired(const Game *g);
+bool askLull(Game *g, Cmd c);
+void lullSpell(Game *g);
 extern const CryptWall trovePillars[];
 extern const int trovePillarCount;
 bool troveSolid(float x, float z, float r, float height);

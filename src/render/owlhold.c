@@ -635,6 +635,7 @@ void holdScene(const Game *g) {
     const Save *p = &g->p;
     if (p->hold & OWL_BADGE)
         huntStand(g);
+    dotsBook(g);
     float t = g->poseTime * DT;
     // Two hanging lamps, well above the camera, and the fire below the owl.
     for (int i = 0; i < 2; i++) {

@@ -709,6 +709,7 @@ static void playTick(Game *g, Cmd c) {
     cityTick(g);
     tableTick(g);
     gullyTick(g);
+    hollowTick(g);
     islesTick(g);
     troveTick(g);
     skyTick(g);
@@ -962,7 +963,7 @@ static void playTick(Game *g, Cmd c) {
     if (!(g->tick & 7) && (p->area == FIELD || p->area == VAULT))
         observePatrol(g);
     int previousArea = p->area;
-    bool cast = (c.hit & A) && (g->target == FROST_TUB || foesNear(g, 6)) && askFrost(g, c);
+    bool cast = (c.hit & A) && ((foesNear(g, 6) && askLull(g, c)) || ((g->target == FROST_TUB || foesNear(g, 6)) && askFrost(g, c)));
     if (cast)
         g->target = -1;
     else if ((c.hit & A) && g->target >= 0 && !g->wild.progress) {

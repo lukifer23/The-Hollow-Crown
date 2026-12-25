@@ -219,8 +219,8 @@ const Task *visitGoal(const Save *p, int id) {
         return roadTo(BRIAR, FIELD);
     if (p->area == THORNWILD)
         return roadTo(THORNWILD, FIELD);
-    if (p->area == GULLY)
-        return roadTo(GULLY, FIELD);
+    if (p->area == GULLY || hollowOf(p->area) >= 0)
+        return roadTo(p->area, FIELD);
     if ((p->area == ROADHOUSE || p->area == INN_CELLAR) && sites[id].area != p->area)
         return roadTo(p->area, FIELD);
     if (p->area == THORN_COURT)

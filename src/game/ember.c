@@ -638,8 +638,8 @@ void huff(Game *g, int n) {
     float x = p->x - e->x, z = p->z - e->z, d = dist(x, z);
     --e->drive;
     if (!e->drive)
-        e->wait = species[HUFFER].rest;
-    if (d > species[HUFFER].reach + 1 || x * sinf(e->aim) + z * cosf(e->aim) < .8f * d || !inDanger(p) ||
+        e->wait = species[encounters[n].kind].rest;
+    if (d > species[encounters[n].kind].reach + 1 || x * sinf(e->aim) + z * cosf(e->aim) < .8f * d || !inDanger(p) ||
         !clear(p->area, e->x, e->z, p->x, p->z))
         return;
     if (!e->hitWave) {

@@ -611,7 +611,9 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x200025,1<<23), # a thirteenth chair
                       current[:92]+pack('<II',0x200028,1<<23), # somebody who hasn't moved in yet
                       current[:92]+pack('<II',0x200029,1),
-                      current[:92]+pack('<II',0x200031,1),
+                      current[:92]+pack('<II',0x200033,1),
+                      current[:92]+pack('<II',0x200031,1<<29), # a fifth thing to settle
+                      current[:92]+pack('<II',0x200032,1<<8),
                       current[:92]+pack('<II',0x20002f,1<<20), # a sixth thing to paint
                       current[:92]+pack('<II',0x200030,1<<21), # a fourth player
                       current[:92]+pack("<II",0x20002e,1<<12), # A thirteenth thing to spot
@@ -1186,7 +1188,7 @@ with TemporaryDirectory() as directory:
         assert signed(data[:-4])==data
         fields=dict(unpack_from("<II",data,i) for i in range(92,len(data)-4,8))
         assert fields[0x110001]==1|2 and not {k for k in old if k not in fields}
-        assert not {k for k in fields if 0x110001 < k and not 0x200014 <= k <= 0x200016 and not 0x200026 <= k <= 0x200030} # Weather and tunes come along by themselves
+        assert not {k for k in fields if 0x110001 < k and not 0x200014 <= k <= 0x200016 and not 0x200026 <= k <= 0x200032} # Weather and tunes come along by themselves
         moved={k for k in old if 0xffff < k and old[k]!=fields[k] and not 0xe0100 < k < 0xe0200}
         assert moved <= {0x90001,0xc0001,0xa0101,0xd0005}, [hex(k) for k in moved]
         assert all(fields[k]>=old[k] for k in old if 0xe0100 < k < 0xe0200)
@@ -1207,7 +1209,7 @@ with TemporaryDirectory() as directory:
         assert signed(data[:-4])==data
         fields=dict(unpack_from("<II",data,i) for i in range(92,len(data)-4,8))
         assert fields[0x120001]==1|2|4 and not {k for k in old if k not in fields}
-        assert not {k for k in fields if 0x120001 < k and not 0x200014 <= k <= 0x200016 and not 0x200026 <= k <= 0x200030}
+        assert not {k for k in fields if 0x120001 < k and not 0x200014 <= k <= 0x200016 and not 0x200026 <= k <= 0x200032}
         moved={k for k in old if 0xffff < k and old[k]!=fields[k] and not 0xe0100 < k < 0xe0200}
         assert moved <= {0x90001,0xc0001,0xa0101,0xd0005}, [hex(k) for k in moved]
         assert all(fields[k]>=old[k] for k in old if 0xe0100 < k < 0xe0200)

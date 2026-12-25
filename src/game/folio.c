@@ -108,6 +108,11 @@ int research(const Save *p, int i) {
     case LEAF_MA: // Supper counts as well as the other thing.
         return known(p->gully & (SAW_SNAFFLER << (i - LEAF_SNAFFLER)),
                      p->gully & (BEAT_SNAFFLER << (i - LEAF_SNAFFLER)) || (i != LEAF_GRUMBLE && p->gully & HAD_SUPPER));
+    case LEAF_HARROW:
+    case LEAF_SPOUT:
+    case LEAF_DRAUGHT:
+    case LEAF_HARP:
+        return known(p->second & ((unsigned)SAW_NUISANCE << (i - LEAF_HARROW)), settledIt(p, i - LEAF_HARROW));
     case LEAF_RATTLEBRIAR:
     case LEAF_LAMPWICK:
     case LEAF_LONG_TOM:

@@ -2999,6 +2999,91 @@ def ma_snaffle(n, key):
     return finish(p, "step")
 
 
+@artist("LEAF_HARROW")
+def old_harrow(n, key):
+    p = setting(n, "grass")
+    for i in range(4):
+        trace("#6a4a34", 7, f"{8+i*26} 214 Q {40+i*34} 190 {78+i*38} 178")
+    line(INK, 17, (44, 74), (190, 146)); line(TAN, 12, (44, 74), (190, 146))
+    for y in (0, 16):
+        line(INK, 9, (60, 88), (20, 48 + y)); line("#9a6a42", 5, (60, 88), (20, 48 + y))
+    dot(92, 150, 34, "#4a4458", INK); dot(92, 150, 25, "#d8c39a", INK, 1.4); dot(92, 150, 6, "#4a4458")
+    for a in range(6):
+        line(WALNUT, 3.4, (92, 150), (92 + 25 * cos(a * pi / 3), 150 + 25 * sin(a * pi / 3)))
+    line(INK, 13, (140, 160), (214, 118)); line("#9a6a42", 8, (140, 160), (214, 118))
+    for i in range(5):
+        x, y = 144 + i * 17, 157 - i * 9
+        coat(IRON, f"{x-6} {y} L {x+6} {y-4} Q {x+20} {y+20} {x+8} {y+40} Q {x+4} {y+20} {x-6} {y} Z", INK, 1.4)
+    for x, y in ((140, 104), (166, 114)):
+        dot(x, y, 12, "#4a4458", INK); dot(x + 1, y + 1, 7, "#ffd06a")
+    line(INK, 5, (128, 92), (150, 94)); line(INK, 5, (158, 100), (182, 100))
+    coat("#e3bd5c", "104 84 Q 146 56 200 94 Q 150 88 104 84 Z"); coat("#e3bd5c", "128 78 Q 134 40 162 46 Q 184 54 180 86 Q 152 74 128 78 Z")
+    trace("#d8553f", 6, "129 74 Q 154 70 180 82")
+    return finish(p, "step")
+
+
+@artist("LEAF_SPOUT")
+def spout(n, key):
+    p = setting(n, "grass")
+    coat("#8fcfe4", "50 194 Q 122 170 198 194 Q 122 214 50 194 Z", None)
+    coat("#4a4458", "92 184 L 152 184 L 146 196 L 98 196 Z")
+    coat("#3f7f78", "106 90 L 138 90 L 142 186 L 102 186 Z"); coat("#6fb0a4", "98 150 L 146 150 L 147 160 L 97 160 Z", INK, 1.4)
+    coat("#3f7f78", "94 50 L 150 50 L 144 94 L 100 94 Z"); coat("#d9a84c", "88 42 L 156 42 L 156 53 L 88 53 Z", INK, 1.4)
+    coat("#6fb0a4", "96 42 Q 122 4 148 42 Z"); dot(122, 20, 6, "#d9a84c", INK, 1.4)
+    coat("#3f7f78", "146 72 Q 188 66 190 98 L 172 100 Q 170 86 146 90 Z"); coat("#d9a84c", "167 97 L 195 96 L 194 106 L 168 106 Z", INK, 1.4)
+    line(INK, 11, (96, 52), (46, 30)); line("#5b6480", 7, (96, 52), (46, 30)); line(INK, 10, (46, 30), (30, 84)); line("#5b6480", 6, (46, 30), (30, 84)); dot(29, 88, 8, "#d9a84c", INK)
+    for x in (112, 136):
+        dot(x, 70, 9, WHITE, INK); dot(x + 2, 71, 4.4, DARK)
+    trace(INK, 2.6, "116 86 Q 124 82 132 86")
+    for i, y in enumerate((118, 140, 170)):
+        trace("#5fb4d6", 7, f"{74-i*4} {y} Q 122 {y+22} {170+i*4} {y}"); trace("#c4ecf6", 2.6, f"{80-i*4} {y+1} Q 122 {y+18} {164+i*4} {y+1}")
+    for y, r in ((118, 5), (136, 6), (158, 7)):
+        dot(181, y, r, "#8fcfe4", INK, 1.2)
+    return finish(p, "step")
+
+
+@artist("LEAF_DRAUGHT")
+def draught(n, key):
+    p = setting(n, "ice")
+    snowbank()
+    coat("#9a6a42", "24 58 L 84 58 L 84 190 L 24 190 Z"); coat("#26304a", "32 66 L 76 66 L 76 188 L 32 188 Z", None); coat("#3f7f8a", "32 66 L 56 78 L 56 198 L 32 188 Z")
+    dot(50, 136, 3.6, "#ffd06a", INK, 1)
+    hues = ("#d8483f", "#e9b23c", "#3f8f8a", "#f0e4d0", "#7a62a6", "#e07a96", "#4f86c0")
+    for i, c in enumerate(hues):
+        y, w = 48 + i * 21, 28 + 26 * sin(pi * (.2 + .72 * (1 - i / 6)))
+        d = f"{152-w} {y+6} Q 152 {y+26} {152+w} {y} Q {152+w+12} {y-9} {152+w+26} {y+5}"
+        trace(INK, 15, d); trace(c, 11, d)
+        if i % 2 == 0:
+            trace(WHITE, 2, f"{152-w+8} {y+11} Q 152 {y+27} {152+w-8} {y+4}")
+    for x in (140, 166):
+        dot(x, 40, 6, "#f2fbff", INK, 1.2)
+    for y in (30, 96, 160):
+        trace("#a9bad6", 2.4, f"196 {y} Q 214 {y-10} 224 {y} Q 228 {y+8} 220 {y+9}")
+    return finish(p, "step")
+
+
+@artist("LEAF_HARP")
+def tangle_harp(n, key):
+    p = setting(n, "grass")
+    for i in range(7):
+        x = 90 + i * 14
+        trace("#ffeeb8" if i % 3 else "#9be0e8", 2.6, f"{x} {44 + i * 4 + 8 * sin(i)} L {x+2} {178 - i * 13}")
+    trace(INK, 17, "72 190 Q 62 110 74 38"); trace("#e0ab4a", 12, "72 190 Q 62 110 74 38")
+    trace(INK, 17, "74 40 Q 104 22 126 50 Q 152 80 188 66"); trace("#e0ab4a", 12, "74 40 Q 104 22 126 50 Q 152 80 188 66")
+    coat("#a9763a", "68 192 Q 130 168 182 70 L 200 78 Q 164 184 84 204 Z")
+    dot(70, 34, 11, "#e0ab4a", INK); dot(70, 34, 4, "#a9763a")
+    for d in ("70 196 Q 34 190 14 206", "82 200 Q 122 194 146 210", "66 168 Q 84 146 60 124 Q 48 104 82 90", "64 190 Q 44 172 24 178"):
+        trace(INK, 9, d); trace("#6f4a34", 5.4, d)
+    for x, y in ((62, 124), (82, 90), (30, 178)):
+        flower(x, y, 7, "#e86a7c")
+    for x, y in ((122, 158), (142, 142)):
+        dot(x, y, 4.6, DARK)
+    trace(INK, 2.6, "128 166 Q 142 166 148 154")
+    for x, y in ((212, 40), (222, 110), (204, 148)):
+        dot(x, y, 6, "#ffd06a", INK, 1.2); line(INK, 2.6, (x + 5, y), (x + 5, y - 24)); line(INK, 3, (x + 5, y - 24), (x + 14, y - 18))
+    return finish(p, "step")
+
+
 def main():
     book = load()
     if {p["key"] for p in book} != subjects.keys():

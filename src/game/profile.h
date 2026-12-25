@@ -245,6 +245,7 @@ typedef struct {
     unsigned gully; // Snaffle Gully, and what went home. See gully.h.
     unsigned skies, heardTunes[2]; // The weather book, and every tune so far. See skies.h.
     unsigned pets;                 // Who you've met and how well you get on. See pets.h.
+    unsigned second, thanks;       // Dot's hunt book, and what came of it. See hollow.h.
     unsigned snug, games;          // A fire, five colors, sixteen pictures and three people to beat. See fireside.h.
     unsigned pot;                  // The copper pot, and whether the shops' books are right. See money.h.
     unsigned show, showbook;       // Ribbons, judges, cups and two new plants. See show.h.

@@ -78,6 +78,7 @@ static void floodLayout(int area, int startZ, int chair) {
         g.p.flags |= DEED, g.p.pets = 7u * MET_PET | 4u << BOND | 4u << (BOND + 3) | 4u << (BOND + 6);
     if (area == BIG_ROOM || area == SNUG) // And a fire in, so that there's somebody to see
         g.p.flags |= DEED, g.p.snug = SAW_SNUG | LIT_ONCE | FIRE_LIT;
+    g.p.second = hollowOf(area) >= 0 && chair ? SECOND_BITS : SECOND_BITS & ~(unsigned)(15 * SETTLED_IT | 15 * SANG_IT); // At work, and asleep
     if (area == TREASURE_HALL) // With things on show, and somebody come to look at them
         g.p.flags |= DEED, g.p.arms = SAW_CELLAR | MET_VELVET, g.p.oddities = 7, g.p.clock = 5 * 60 * MINUTE_TICKS;
     if (area == HOME) // Everybody in the book, and somewhere to read it
@@ -89,7 +90,7 @@ static void floodLayout(int area, int startZ, int chair) {
     g.p.isles = LOOKED_UP * 2 - 1;
     bool reached[SITES] = {0};
     for (int i = JUNIPER; i < SITES; i++) // Not today, but another layout has it
-        reached[i] = !companyOpen(&g.p, i) || !clubOpen(&g.p, i) || !gullyOpen(&g.p, i);
+        reached[i] = !companyOpen(&g.p, i) || !clubOpen(&g.p, i) || !gullyOpen(&g.p, i) || !hollowOpen(&g.p, i);
     static const int dir[] = {-1, 1, -WIDTH, WIDTH};
     while (head < tail) {
         int q = queue[head++];
@@ -186,7 +187,7 @@ static void floodLayout(int area, int startZ, int chair) {
         }
     }
     for (int i = JUNIPER; i < SITES; i++)
-        newOnes[i] |= companyOpen(&g.p, i) && clubOpen(&g.p, i) && gullyOpen(&g.p, i) && sites[i].area == area;
+        newOnes[i] |= companyOpen(&g.p, i) && clubOpen(&g.p, i) && gullyOpen(&g.p, i) && hollowOpen(&g.p, i) && sites[i].area == area;
     for (int i = 0; i < SITES; i++) {
         int home = i >= HOBB && i <= TOLL_RULE ? liveSite(&g, i).area : sites[i].area;
         if (home == area && !reached[i]) {
@@ -285,6 +286,8 @@ void reachChecks(void) {
     flood(SNUG, -3);
     flood(GULLY, -15);
     floodLayout(GULLY, -15, 1);
+    for (int k = 0; k < HOLLOWS; k++)
+        flood(CROOKED_FIELD + k, -13), floodLayout(CROOKED_FIELD + k, -13, 1);
     flood(STARLESS, -19);
     flood(VAULT, -10);
     flood(TRAINING, -5);

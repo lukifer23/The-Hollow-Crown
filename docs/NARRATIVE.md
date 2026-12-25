@@ -540,3 +540,13 @@ Playable since 0.96. Small rooms, small troubles, and nobody in them is in dange
 * **Mabel** keeps Lost Property. She had a system once and put it down somewhere. Everything ends up with her in the end.
 * **Cobb** has spent forty years trying to hear three clocks strike together. Keep Cobb a "they".
 * **What a new house needs:** its own color, something to do with your hands, one good joke and somebody who's pleased you came.
+
+## Dot's four
+
+The Second Hunt Book, 1.12. Dot, who's nine, decides that Brock's book is too short.
+
+* **Nothing here was ever alive.** A plow, a pump, a draught and a harp. They're things that somebody left running. No animal is on either list, and nobody is hurt.
+* **Each one wants something small,** and gets it. The plow finds its corner. The pump has a bucket. The draught is let in. The harp finds the end of its tune, which turns out to be the beginning, but slower.
+* **Settled is not beaten.** They're all still there afterward, and content. Sleeping them with a song and stopping them with a sword are written up the same way, and nobody says that one was better.
+* **The song is Dot's.** She doesn't say where she learned it. Leave that alone.
+* **Who enchanted them** is never said. The nearest anybody gets is that somebody forgot.

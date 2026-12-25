@@ -1041,8 +1041,8 @@ int main(void) {
             assert(nv % 3 == 0 && nv < 6400);
             if (j < 20)
                 assert(nv > 90);
-            if (j == STILL_TICKS - 1)
-                assert(nv == 0);
+            if (j == STILL_TICKS - 1) // Dot's four don't go anywhere. They're only asleep, and never blink out on the way
+                assert(kind >= HARROW && kind <= HARP ? nv > 300 : nv == 0);
             for (int v = 0; v < nv; v++)
                 assert(isfinite(verts[v].y) && verts[v].y > -.16f && verts[v].y < 6.2f);
         }

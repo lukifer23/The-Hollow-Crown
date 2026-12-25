@@ -210,7 +210,7 @@ void scene(Game *g) {
               ? 1
               : clamp(.62 + .68 * sinf(p.clock * 2 * PI / 51840 + .54), 0, 1);
     if (a==FIELD && g->page>CREATE) day=weatherAt(&p).sun;
-    if (a == BRIAR || a == THORNWILD || a == GULLY) // Brock's lamps keep it a clear dusk. Every warning has to be easy to see.
+    if (a == BRIAR || a == THORNWILD || a == GULLY || hollowOf(a) >= 0) // Brock's lamps keep it a clear dusk. Every warning has to be easy to see.
         day = fmaxf(day, .5f);
     if (a == GLASS_COAST) // The sea holds on to the light. The sun gets into the observatory at any hour.
         day = fmaxf(day, .74f);
@@ -654,7 +654,12 @@ void scene(Game *g) {
             if (p.crop)
                 for (int j = -1; j <= 1; j++)
                     taper(x + j * .6, y + .12, z, .2, 0, p.crop == 3601 ? 1 : .42, 5, 0x96e943);
-        } else if (i != NEST && i != HEARTH && i != BED && i != STORE)
+        } else if (i == SECOND_BOOK) { // Over it, and not in front of the drawings
+            if (secondOpen(&p))
+                diamond(x, y + 1.62f + .06f * sinf(t * 3), z - .9f, b.color);
+        } else if (i >= FIRST_CLUE && i <= HOLLOW_LAST && (!hollowOpen(&p, i) || i >= HOLLOW_DOOR || (i >= HOLLOW_REST && i < HOLLOW_REST + HOLLOWS))) {
+            // Not yet, or somebody's face, or a door or a peg that speaks for itself
+} else if (i != NEST && i != HEARTH && i != BED && i != STORE)
             diamond(x, y + .55 + .17 * sinf(t * 3), z, b.color);
     }
     if (a == SPINE) {
@@ -711,6 +716,8 @@ void scene(Game *g) {
         neighborScene(g);
         glassTrail(g);
         gullyGate(g);
+        hollowTrail(g);
+        lullNotes(g);
         homewardLamp(g);
         towerSmoke(g);
         weatherStation(g);
@@ -807,6 +814,8 @@ void scene(Game *g) {
         badWinterScene(g);
     else if (a == GULLY)
         gullyScene(g);
+    else if (hollowOf(a) >= 0)
+        hollowScene(g);
     else if (a == STARLESS)
         islesScene(g);
     else if (houseOf(a) >= 0)

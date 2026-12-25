@@ -4550,3 +4550,60 @@ Times are in milliseconds.
 * **Installed on the original and the second,** over 1.10. Their saves were copied off first, and they're the same, byte for byte, after installing and starting. They start in 3.2 to 3.3 seconds. What they had before is kept at `.pre-111`.
 * **The third was unplugged.** It still has 1.10, and gets the newest build when it's back.
 * **Still to do by hand:** whether anybody sits down by the fire without being told to, and whether four apples in a row is hard enough.
+
+## 1.12 · The Second Hunt Book
+
+A pass just for hunting, as asked for: more to track, signs to read, new bosses that are clearly signed, keepsakes worth having and another kind of gentle magic. Still never an animal.
+
+![Four strange things: a plow in a straw hat, a green pump with a worried face, seven scarves going round with nobody in them, and a harp with roots](shots/second/four.jpg)
+
+### What's new
+
+* **Four trails** of three clues each, in Windmere, Bellwater, the White Spine and Blackroot. The needle follows them, and they're on the maps, the notice board and in the journal.
+* **Four hollows,** each with a red sign, a gold line, a safe lamp and somewhere to look for something nice.
+* **Four things to settle.** Each has one good answer to it, and an ordinary sword still gets there in the end.
+* **Dot's song,** L1 and A. It sends anything tired to sleep, and works on nearly everything in the game that's hostile.
+* **Four keepsakes and four pages** in the bestiary, each with a drawing.
+
+A save has two new things in it. Older saves open with Dot's book not read yet.
+
+### What the checks found before anybody else did
+
+* **A traveler with both the Snug and Dot's book couldn't have saved.** The two were written in the wrong order. They're in order now, and a check saves somebody who's done everything.
+* **Old Harrow couldn't be sung to sleep,** the Spout and the Draught kept too far away to be led anywhere, and one clue was inside a tree.
+* **The new notice hid two older ones** from the board. A check makes sure that it can't again.
+* **The needle left Old Harrow out** for anybody who hadn't been to Windmere. Now it leads there, last of the four.
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-112).
+
+* **Every route and check: 210 of 210,** and 210 of 210 with the memory and arithmetic checkers on.
+* **Pictures:** all 111 graphics checks and all six parts of the visibility survey.
+* **Busy views:** all seven places are inside their limits, and no limit moved.
+* **Flashing:** nothing flashes, in 25,671 looks at every journey and 249 places.
+* **Filming and jumps:** 67 people, none of them moving badly, and nobody jumps. 8,100 poses for whoever you're up against. That one found the Draught's scarf going through the floor, and it's fixed.
+* **Packaged journeys:** 110 of 110 play from start to finish with their rewards checked.
+* **Spoiled saves:** 152,451 of them, and none opened. 162,075 forged ones: 138,407 were refused and 23,668 made sense and were played safely.
+* **Words:** 11,670 lines read, no slips.
+* **Old saves:** every layout since the first opens.
+* **Mashing buttons and nosy children:** 110 of each, and nobody found anything. The nosy ones looked at 316,460 things.
+* **ARMv7, under emulation:** all 210 routes and checks, the old saves and the sound.
+
+The package is 33.3 MB, SHA-256 `2a1a4174fecd61d11ab1811fdef829f3ea7a840f9452d18b6ddae15a83cfc8fe`.
+
+### Physical 1.12
+
+One real Tekko, the second, plugged in, at 480 wide with sound on. This is the finished build, played from a folder of its own before it was installed. Nobody's own traveler was used.
+
+| | Per second | Median | 95th | 99th | Worst |
+|---|---|---|---|---|---|
+| [`dotsbook`, playing, on the second](../benchmarks/tekko/1.12-second-dotsbook-480.csv.gz) | 54.3 | 18.1 | 18.9 | 36.2 | 48.9 |
+
+Times are in milliseconds.
+
+* **All four trails and all four of Dot's things,** from the first page to the last, with the rewards still there after reloading.
+* **Saving** took 42 ms at the most. Memory stayed under 53 MB.
+* **Installed on the second,** over 1.11. Its saves had been copied off first, and they're the same, byte for byte, after installing and starting. It starts in 3.2 seconds. What it had before is kept at `.pre-112`.
+* **The original and the third were unplugged.** They have 1.11 and 1.10, and get the newest build when they're back.
+* **Still to do by hand:** whether the clues are easy enough to follow, and whether anybody uses the song without being told to.

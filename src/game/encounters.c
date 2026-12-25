@@ -120,6 +120,10 @@ const Encounter encounters[] = {
     [MA_FOE] = {"Ma Snaffle", MA_SNAFFLE, GULLY, 0, 19, 240, 0, 0, 0, 0},
     [MA_GANG] = {"Snaffler", SNAFFLER, GULLY, -9, 20.4f, 38, 0, 0, 0, 0},
     [MA_GANG + 1] = {"Snaffler", SNAFFLER, GULLY, 10.4f, 20.4f, 38, 0, 0, 0, 0},
+    [HOLLOW_FOES] = {"Old Harrow", HARROW, CROOKED_FIELD, 0, 5.4f, 170, 0, 0, 0, 0},
+    [HOLLOW_FOES + 1] = {"The Spout", SPOUT, DRIPPING_POOL, 0, 4.6f, 160, 0, 0, 0, 0},
+    [HOLLOW_FOES + 2] = {"The Draught", DRAUGHT, DRAUGHTY_CORRIE, 0, 5.6f, 160, 0, 0, 0, 0},
+    [HOLLOW_FOES + 3] = {"The Tangle-Harp", HARP, HUMMING_HOLLOW, 0, 5.2f, 150, 0, 0, 0, 0},
 };
 const Species species[] = {
     // pace, hearing, home radius, body, reach, anticipation, rest, strength
@@ -163,6 +167,10 @@ const Species species[] = {
     [SLINGER] = {2, 9.4f, 12, .38f, 8.6f, 56, 92, 8, 0},
     [GRUMBLE] = {1.9f, 7.6f, 10, .56f, 7, 50, 76, 13, CHARGER},
     [MA_SNAFFLE] = {1.9f, 12.4f, 16, .84f, 3.8f, 64, 80, 13, MASSIVE},
+    [HARROW] = {2.1f, 13, 19, .92f, 3.4f, 52, 78, 14, MASSIVE | RAMMER},
+    [SPOUT] = {2.5f, 13, 19, .62f, 3.2f, 52, 66, 13, TALL},
+    [DRAUGHT] = {2.4f, 13, 19, .56f, 4.3f, 54, 92, 11, TALL},
+    [HARP] = {1, 13, 19, 1.05f, 3.6f, 60, 60, 12, TALL | ROOTED},
     [OLD_CORD] = {.1f, 1, 1, .5f, 1, 40, 40, 0, 0},
 };
 
@@ -186,6 +194,7 @@ void populate(Game *g) {
     wakeArmory(g);
     wakeWinter(g);
     wakeGully(g);
+    wakeHollow(g);
 }
 bool hostile(const Game *g, int n) {
     return (unsigned)n < ENCOUNTERS && g->enemy[n].hp > 0 && !g->enemy[n].under && encounters[n].area == g->p.area &&
@@ -248,7 +257,7 @@ static void release(Game *g, int n, bool line, float distance) {
         e->pounce = HOUND_LANDING;
     e->wait = e->pulse ? 83 : s->rest;
     g->sound = ROAR;
-    if (kind == HUFFER) {
+    if (kind == HUFFER || (kind == DRAUGHT && !e->pulse && !e->move)) {
         e->drive = GUST;
         e->hitWave = e->wait = 0;
         g->sound = WHIRL;
@@ -279,7 +288,7 @@ static void release(Game *g, int n, bool line, float distance) {
         // Two hot stones, one either side of where you were. One, in the gentlest mode.
         for (int k = g->opt.mode ? -1 : 0; k <= (g->opt.mode ? 1 : 0); k += 2)
             fire(g, n, 0, e->x, e->z, e->aim + .2f * k, 14, s->damage * 2 / 3);
-    } else if ((kind == BIG_DIM || kind == LOOKING || kind == EMPTY_ARMOR || kind == BAD_WINTER_FOE || kind == MA_SNAFFLE) && e->move == BLOTS) {
+    } else if ((kind == BIG_DIM || kind == LOOKING || kind == EMPTY_ARMOR || kind == BAD_WINTER_FOE || kind == MA_SNAFFLE || kind == SPOUT || kind == DRAUGHT) && e->move == BLOTS) {
         // Three blots with gaps to stand in. Two, in the gentlest mode.
         for (int k = g->opt.mode ? -1 : 0; k <= 1; k++)
             fire(g, n, 0, e->x, e->z, e->aim + (g->opt.mode ? .3f * k : .5f * k - .25f), 14, s->damage * 2 / 3);
@@ -379,8 +388,8 @@ void advanceEnemy(Game *g, int n) {
          king = spawn->kind == BRIAR_KING,
          copper = spawn->kind == BIG_COPPER,
          colossus = spawn->kind == COLOSSUS,
-         dim = spawn->kind == BIG_DIM, mirror = spawn->kind == LOOKING, empty = spawn->kind == EMPTY_ARMOR, cold = spawn->kind == BAD_WINTER_FOE, ma = spawn->kind == MA_SNAFFLE,
-         keeper = spawn->kind == WARDEN || captain || old || king || copper || colossus || dim || mirror || empty || cold || ma;
+         dim = spawn->kind == BIG_DIM, mirror = spawn->kind == LOOKING, empty = spawn->kind == EMPTY_ARMOR, cold = spawn->kind == BAD_WINTER_FOE, ma = spawn->kind == MA_SNAFFLE, hollow = hollowFoe(n),
+         keeper = spawn->kind == WARDEN || captain || old || king || copper || colossus || dim || mirror || empty || cold || ma || hollow;
     float dx = p->x - e->x, dz = p->z - e->z, d = dist(dx, dz);
     float pace = e->speed;
     e->speed = 0;
@@ -403,8 +412,8 @@ void advanceEnemy(Game *g, int n) {
             e->hitWave = 1;
         }
         // Lampwick hiccups, and there's always a second one.
-        if (!--e->wave && spawn->kind == BIG_CAP && !e->toy) {
-            e->toy = 1;
+        if (!--e->wave && e->toy < echoesOf(g, n)) {
+            e->toy++;
             e->wave = 26;
             e->hitWave = 0;
             impact(g, e->x, e->z, .1f, 0xffbc56, 2);
@@ -421,8 +430,8 @@ void advanceEnemy(Game *g, int n) {
         e->speed = pace;
         return;
     }
-    if (e->drive && (briarFoe(n) || wildFoe(n) || courtFoe(n) || workFoe(n) || lookFoe(n) || gullyFoe(n))) {
-        if (spawn->kind == HUFFER)
+    if (e->drive && (briarFoe(n) || wildFoe(n) || courtFoe(n) || workFoe(n) || lookFoe(n) || gullyFoe(n) || hollow)) {
+        if (spawn->kind == HUFFER || spawn->kind == DRAUGHT)
             huff(g, n);
         else
             briarCharge(g, n);
@@ -495,6 +504,8 @@ void advanceEnemy(Game *g, int n) {
         winterMood(g, n, d);
     else if (ma)
         washdayMood(g, n, d);
+    else if (hollow)
+        nuisanceMood(g, n, d);
     else
         e->pulse = captain                  ? e->move && e->attacks % 2
                    : spawn->kind == GLOAMCAP || spawn->kind == BIG_CAP ? 1
@@ -508,12 +519,12 @@ void advanceEnemy(Game *g, int n) {
                           : king && e->move      ? 15
                           : copper && e->move    ? 9.5f
                           : colossus && e->move  ? 12
-                          : (dim || mirror || empty || cold || ma) && e->move ? 12
+                          : (dim || mirror || empty || cold || ma || hollow) && e->move ? 12
                                                  : s->reach - .38f)) {
         e->state = WARNING;
         e->aim = e->yaw = atan2f(dx, dz);
         e->wind = e->pulse && spawn->kind != GLOAMCAP && spawn->kind != BIG_CAP ? 72 : s->windup;
-        if (spawn->kind == RATTLER || spawn->kind == BIG_CAP)
+        if (spawn->kind == RATTLER || spawn->kind == BIG_CAP || spawn->kind == HARP)
             e->toy = 0;
         if (spawn->kind == STRAW)
             e->wind += strawFriends(g, n) ? -6 : 14;
@@ -530,6 +541,8 @@ void advanceEnemy(Game *g, int n) {
             e->wait = 20;
         return;
     }
+    if (spawn->kind == HARP) // It's a harp. It stays where it was put.
+        return;
     if (king && kingTied(g, n)) {
         e->yaw = atan2f(dx, dz);
         return;

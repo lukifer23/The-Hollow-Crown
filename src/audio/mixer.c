@@ -206,6 +206,8 @@ static void effect(Mixer *m, const Game *g) {
             fx(m, S_TURF, 45 + v, amp);
         } else if (kind >= SNAFFLER && kind <= MA_SNAFFLE) {
             fx(m, S_CHUFF, kind == MA_SNAFFLE ? 50 : 74 + v, amp * .8f);
+        } else if (kind >= HARROW && kind <= HARP) {
+            fx(m, kind == HARROW ? S_STEEL : kind == SPOUT ? S_TURF : kind == DRAUGHT ? S_HOOT : S_BELL, kind == HARROW ? 49 : kind == SPOUT ? 52 : kind == DRAUGHT ? 60 : 67, amp * .8f);
         } else if (kind >= TIN_GUARD && kind <= EMPTY_ARMOR) {
             fx(m, S_BELL, kind == EMPTY_ARMOR ? 45 : kind == TIN_GUARD ? 64 + v : 88 + v, amp * .7f);
         } else if (kind >= BOTTLER && kind <= LOOKING) {

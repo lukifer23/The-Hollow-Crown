@@ -5,7 +5,8 @@ enum { HOUND, WARDEN, COBBLE, LANTERN_MOTH, BRASS_OWL, CROWN_ROOK, STAR_HERON, S
        HEDGEBACK, GLOAMCAP, STRAW, OLD_HEDGE, RATTLER, BIG_CAP, STILTS, BRIAR_KING, OLD_CORD,
        POTLING, SKILLET, BIG_COPPER, CLINKER, HUFFER, COLOSSUS, DIMLING, SNUFFER, BIG_DIM, BOTTLER, GLIMMER, LOOKING,
        TIN_GUARD, MOTHLIGHT, EMPTY_ARMOR, SNOWLING, FLURRY, BAD_WINTER_FOE,
-       SNAFFLER, SLINGER, GRUMBLE, MA_SNAFFLE, SPECIES };
+       SNAFFLER, SLINGER, GRUMBLE, MA_SNAFFLE,
+       HARROW, SPOUT, DRAUGHT, HARP, SPECIES };
 enum { PATROL, NOTICE, CHASE, WARNING, RECOVER, WITHDRAW };
 enum {
     ROAD_HOUND,
@@ -60,7 +61,9 @@ enum {
     MA_FOE = GULLY_FOES + 9,
     MA_GANG, // The twins, when she shouts for them
     GULLY_END = MA_GANG + 2,
-    ENCOUNTERS = GULLY_END
+    HOLLOW_FOES = GULLY_END, // A plow, a pump, a draught and a harp. One each
+    HOLLOW_END = HOLLOW_FOES + 4,
+    ENCOUNTERS = HOLLOW_END
 };
 static inline bool ashWolf(int n) {
     return n >= ASH_WOLVES && n < CRYPT_FOES;
@@ -178,6 +181,7 @@ enum {
     KESTREL,
     FROST_FAN,
     GLOW_RING,
+    LULL_SONG,
     FORMS
 };
 enum {
@@ -242,7 +246,7 @@ typedef struct {
     bool farShot, reflected;
     int impactTime, amount, lastTarget, lastForm, hurtTime;
     int chosen; // The foe picked with A, plus one. Zero follows the nearest.
-    bool askFrost; // L1 and A, already checked against the lesson.
+    bool askFrost, askLull; // L1 and A, already checked against the lesson.
     bool askGlow;  // L1 and Y, the same.
     int glow;      // Ticks of light left. It goes where you go.
     int lapse;  // Ticks before the shield can catch a blow again. It still blocks.

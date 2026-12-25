@@ -67,6 +67,7 @@ void mirrorBody(const Enemy *e, int kind, V pos, float t);
 void armorBody(const Enemy *e, int kind, V pos, float t);
 void winterBody(const Enemy *e, int kind, V pos, float t);
 void gullyBody(const Enemy *e, int kind, V pos, float t);
+void hollowBody(const Enemy *e, int kind, V pos, float t);
 void emberGate(void);
 void emberGateGlow(const Game *g);
 void innYard(const Game *g);

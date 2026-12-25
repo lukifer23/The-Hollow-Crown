@@ -253,7 +253,7 @@ static void riverMap(const Save *p) {
 void underMap(Game *g) {
     const Save *p = &g->p;
     Place area = places[p->area];
-    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == GULLY ? 5.9f : p->area == STARLESS ? 5.7f : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS || p->area == UNLIT_ROOMS ? 7.2f : p->area == UNDERDEEP ? 7.2f : p->area == GLASS_COAST ? 6.6f : p->area == TIDE_CAVES || p->area == OBSERVATORY ? 9.4f : p->area == LOOKING_ROOMS || p->area == ARMORY ? 7.9f : p->area == ROUND_ROOM ? 13.2f : p->area == SUN_STORE ? 11 : p->area == BAD_WINTER ? 7.1f : houseOf(p->area) >= 0 || callOf(p->area) >= 0 ? 21 : p->area == TREASURE_HALL ? 10.6f : p->area == BIG_ROOM ? 17 : p->area == BACK_YARD ? 12.6f : ownRoom(p->area) ? 25 : p->area == KINGS_REST ? 6.6f : p->area == LONG_HALL ? 8.8f : p->area == PILLOW ? 9.4f : 10.6f;
+    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == GULLY ? 5.9f : hollowOf(p->area) >= 0 ? 7.8f : p->area == STARLESS ? 5.7f : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS || p->area == UNLIT_ROOMS ? 7.2f : p->area == UNDERDEEP ? 7.2f : p->area == GLASS_COAST ? 6.6f : p->area == TIDE_CAVES || p->area == OBSERVATORY ? 9.4f : p->area == LOOKING_ROOMS || p->area == ARMORY ? 7.9f : p->area == ROUND_ROOM ? 13.2f : p->area == SUN_STORE ? 11 : p->area == BAD_WINTER ? 7.1f : houseOf(p->area) >= 0 || callOf(p->area) >= 0 ? 21 : p->area == TREASURE_HALL ? 10.6f : p->area == BIG_ROOM ? 17 : p->area == BACK_YARD ? 12.6f : ownRoom(p->area) ? 25 : p->area == KINGS_REST ? 6.6f : p->area == LONG_HALL ? 8.8f : p->area == PILLOW ? 9.4f : 10.6f;
     panel(24, 17, 592, 446);
     label(-320, inSkyworks(p->area) ? 22 : 31, 1, GOLD, "%s", p->area == ROADHOUSE ? innTitle(p) : area.name);
     int w = mx(area.width) - 193, d = 232 - my(area.depth);
@@ -875,6 +875,28 @@ void underMap(Game *g) {
         line = p->isles & LOOKED_UP ? "Four of them are up. Nought always knows when the others fancy another game."
                                     : "Jump from stone to stone. If you miss, a cloud puts you back.";
         break;
+    case CROOKED_FIELD:
+    case DRIPPING_POOL:
+    case DRAUGHTY_CORRIE:
+    case HUMMING_HOLLOW: {
+        static const char *const keep[HOLLOWS] = {"Brown rounds are hay. It can't turn, so let it run into one.", "The three gray rounds are drains. Lead it over one.",
+                                                  "Three doors. Shut one when the draught is close by.", "Four pegs, in a ring round the harp. Turn the one that shines."};
+        int k = hollowOf(p->area);
+        for (int s = -1; s <= 1; s += 2)
+            rect(s < 0 ? mx(-HOLLOW_WIDE) : mx(4.4f), my(HOLLOW_LINE + .6f), mx(HOLLOW_WIDE) - mx(4.4f), my(HOLLOW_LINE - .6f) - my(HOLLOW_LINE + .6f), 0x5f7d64, 255);
+        rect(mx(-4), my(HOLLOW_LINE - .9f) - 1, mx(4) - mx(-4), 3, GOLD, 255);
+        for (int i = 0; i < (k == TANGLE_HARP ? (int)PEGS_ROUND : (int)LAIR_PROPS); i++) {
+            Point m = k == TANGLE_HARP ? harpPegs[i] : hollowProps[k][i];
+            int r = k == TANGLE_HARP ? 4 : 8;
+            rect(mx(m.x) - r, my(m.z) - (k == THE_DRAUGHT ? 2 : r), 2 * r, k == THE_DRAUGHT ? 5 : 2 * r, k == OLD_HARROW ? 0xc0913c : k == THE_SPOUT ? 0x8b98a6 : CREAM, 255);
+        }
+        source(HOLLOW_LAMP + k, I_LAMP, GOLD);
+        source(HOLLOW_FIND + k, I_PACK, p->thanks & (unsigned)TUCKED_AWAY << k ? TEAL : GOLD);
+        if (settledIt(p, k))
+            source(HOLLOW_REST + k, I_HOME, TEAL);
+        line = settledIt(p, k) ? "All quiet. Dot will want it for her book, if she hasn't got it already." : keep[k];
+        break;
+    }
     case GULLY:
         for (int i = 0; i < gullyWallCount; i++) {
             const CryptWall *w = gullyWalls + i;
@@ -1298,6 +1320,7 @@ void underMap(Game *g) {
           : p->area == BRIAR                    ? "Back to Blackroot"
           : p->area == THORNWILD                ? "Back to Briar Edge"
           : p->area == GULLY                    ? "Out to the Spine"
+          : hollowOf(p->area) >= 0              ? places[nuisances[hollowOf(p->area)].land].name
           : p->area == STARLESS                 ? "Fly home with Rime"
           : p->area == THORN_COURT              ? "Back to the wood"
           : p->area == ROADHOUSE                ? "Out to Bellwater"

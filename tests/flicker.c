@@ -366,6 +366,44 @@ int main(int argc, char **argv) {
         country = FIELD;
         places_ += 3;
     }
+    if (MINE(321)) { // Four hollows, with somebody at work in them, stunned, sung to, and asleep
+        allowed = .012f;
+        for (int k = 0; k < HOLLOWS; k++) {
+            country = CROOKED_FIELD + k;
+            for (int how = 0; how < 4; how++) {
+                g = (Game){.page = PLAY, .poseTime = 77 + 40 * how};
+                g.p = (Save){.hp = 100, .weapon = SWORD, .area = CROOKED_FIELD + k, .z = -4, .flags = ARMED, .knock = ENTERED_BOUGH | MET_JOSS, .hold = HOLD_BITS, .wild = WILD_BITS, .second = SECOND_BITS & ~(unsigned)(how < 3 ? 15 * SETTLED_IT | 15 * SANG_IT : 0)};
+                wakeHollow(&g);
+                Enemy *e = g.enemy + HOLLOW_FOES + k;
+                e->wind = how == 0 ? 12 : 0, e->stun = how == 1 ? 90 : 0, e->yaw = PI;
+                g.hollow.door[how % LAIR_PROPS] = 40 * how, g.hollow.peg = how, g.hollow.song = how == 2 ? 30 : 0;
+                for (int i = 0; i < FURROWS && !how; i++)
+                    g.hollow.furrow[i] = (Furrow){{.8f * i - 7, 6}, 4 * i + 3};
+                eye = (V){0, 2, -6};
+                nv = 0;
+                hollowRoom(country);
+                hollowScene(&g);
+                assert(nv > 1000);
+                scan(places[country].name, false, one ? 20 : 0);
+            }
+            places_++;
+        }
+        for (int k = 0; k < HOLLOWS; k++) { // And the way there
+            country = nuisances[k].land;
+            for (int i = 0; i <= TRAIL_CLUES; i++) {
+                const Site *s = sites + (i < TRAIL_CLUES ? FIRST_CLUE + k * TRAIL_CLUES + i : HOLLOW_GATE + k);
+                g = (Game){.page = PLAY, .poseTime = 133};
+                g.p = (Save){.hp = 100, .weapon = SWORD, .area = s->area, .x = s->x, .z = s->z - 2, .flags = ARMED, .wild = WILD_BITS, .second = SECOND_BITS & ~(unsigned)(15 * SETTLED_IT | 15 * SANG_IT)};
+                eye = (V){s->x, surface(s->area, s->x, s->z) + 2, s->z - 3};
+                nv = 0;
+                hollowTrail(&g);
+                assert(nv > 60);
+                scan(s->name, true, one ? 20 : 0);
+                places_++;
+            }
+        }
+        country = FIELD;
+    }
     if (MINE(320)) { // The Snug, in every color, with every picture up and somebody round
         allowed = .012f;
         g = (Game){.page = PLAY, .poseTime = 77};

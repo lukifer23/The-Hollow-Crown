@@ -462,6 +462,7 @@ static void (*const checks[])(void) = {
     bustleChecks,
     firesideChecks,
     whatNextChecks,
+    hollowChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -660,6 +661,13 @@ int main(int argc, char **argv) {
         frostWalk();
         briarWalk();
         thornwildWalk();
+    } else if (!strcmp(argv[2], "dotsbook")) {
+        owlholdWalk(false);
+        marchWalk(true);
+        frostWalk();
+        briarWalk();
+        thornwildWalk();
+        dotsBookWalk();
     } else if (!strcmp(argv[2], "thorncourt")) {
         owlholdWalk(false);
         marchWalk(true);

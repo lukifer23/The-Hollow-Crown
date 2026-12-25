@@ -1990,6 +1990,18 @@ least(evening,"bookOfColors",(0,0,640,220),lambda r,g,b:r<215 and g>200 and b>20
 least(evening,"smokeFromTheTower",(200,40,340,120),lambda r,g,b:r<80 and 80<g<130 and 100<b<150,700) # A pointed blue roof
 print("PASS a room with a fire in it, a whole picture, four apples in a row and a tower")
 
+second = capture(("dotsSong","coldGate","jumpTheNotes","downTheDrain","harrowRush","slam","harpAsleep"), width=640, route="build/dotsbook.txt",
+                 index="build/dotsbook-points.txt", verify=True)
+least(second,"coldGate",(300,60,480,200),lambda r,g,b:r>190 and g<100 and b<90,2000) # A red sign at every gate
+least(second,"jumpTheNotes",(0,260,640,440),lambda r,g,b:r>170 and 130<g<225 and b<150,3500) # Notes all over the ground
+least(second,"downTheDrain",(400,300,640,470),lambda r,g,b:r<40 and g<50 and b<60,4500) # Bars, and dark between them
+least(second,"downTheDrain",(520,80,640,430),lambda r,g,b:r<70 and 70<g<140 and 70<b<130,7000) # And a pump over it
+least(second,"harrowRush",(0,270,640,440),lambda r,g,b:r>220 and 110<g<190 and b<110,3500) # Which way it's going to go
+least(second,"slam",(20,0,200,360),lambda r,g,b:r>140 and g<90 and b<90,6000) # A shut door
+least(second,"slam",(300,200,460,290),lambda r,g,b:max(r,g,b)-min(r,g,b)>60,1000) # Seven scarves on the floor
+least(second,"harpAsleep",(200,80,420,300),lambda r,g,b:r>170 and 110<g<180 and b<90,800)
+print("PASS a gate, a plow, a pump, seven scarves and a harp")
+
 lost = capture(("whatNext","moreIdeas","wheresTalla","followTheLights","lightsToTheRiver","smallHands"), width=320, route="build/whatnow.txt",
                index="build/whatnow-points.txt", verify=True)
 paper = lambda r,g,b:abs(r-248)<3 and abs(g-224)<3 and abs(b-176)<3

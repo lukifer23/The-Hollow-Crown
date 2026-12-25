@@ -420,6 +420,8 @@ void room(int a) {
         badWinterRoom();
     else if (a == GULLY)
         gullyRoom();
+    else if (hollowOf(a) >= 0)
+        hollowRoom(a);
     else if (a == STARLESS)
         islesRoom();
     else if (houseOf(a) >= 0)

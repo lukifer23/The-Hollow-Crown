@@ -258,13 +258,17 @@ static void tunes(void) {
     static const struct {
         int area, theme;
     } own[] = {{SPINE, M_PASS}, {TREASURE_HALL, M_TREASURE}, {COTTAGE_LOFT, M_COTTAGE}, {SUNROOM, M_COTTAGE}, {BIG_ROOM, M_COTTAGE}, {BACK_YARD, M_COTTAGE}, {SNUG, M_COTTAGE}, {SWEET_SHOP, M_NEIGHBOR}, {CAT_HOTEL, M_NEIGHBOR},
-               {NET_LOFT, M_VISITS}, {TOP_BAKERY, M_VISITS}, {COCOA_ROOM, M_VISITS}, {SCHOOLROOM, M_SCHOOL}, {PILLOW, M_PILLOW}, {OBSERVATORY, M_STARS}, {TIDE_CAVES, M_CAVES}, {GULLY, M_TIPTOE}};
+               {NET_LOFT, M_VISITS}, {TOP_BAKERY, M_VISITS}, {COCOA_ROOM, M_VISITS}, {SCHOOLROOM, M_SCHOOL}, {PILLOW, M_PILLOW}, {OBSERVATORY, M_STARS}, {TIDE_CAVES, M_CAVES}, {GULLY, M_TIPTOE}, {CROOKED_FIELD, M_TIPTOE}, {DRIPPING_POOL, M_CAVES}, {DRAUGHTY_CORRIE, M_TIPTOE}, {HUMMING_HOLLOW, M_BRIAR}};
     for (int i = 0; i < COUNT(own); i++) {
         Game a = {.page = PLAY, .p = {.hp = 100, .area = own[i].area}};
         assert(listenTo(&a).theme == own[i].theme);
         a.p.boxTune = 1; // The box is only for home
         bool house = own[i].area == TREASURE_HALL || own[i].area == COTTAGE_LOFT || own[i].area == SUNROOM || own[i].area == BIG_ROOM || own[i].area == BACK_YARD || own[i].area == SNUG;
         assert(listenTo(&a).theme == (house ? 0 : own[i].theme));
+    }
+    for (int k = 0; k < HOLLOWS; k++) { // And once they're settled, it's quiet
+        Game quiet = {.page = PLAY, .p = {.hp = 100, .area = CROOKED_FIELD + k, .second = SECOND_BITS}};
+        assert(listenTo(&quiet).theme == (k == TANGLE_HARP ? M_PILLOW : M_HUSH));
     }
     Game a = {.page = PLAY, .p = {.hp = 100, .area = GULLY, .gully = HAD_SUPPER}};
     assert(listenTo(&a).theme == M_GULLY);

@@ -51,7 +51,7 @@ static void warning(int area, const Enemy *e, int kind, int mode) {
         }
         return;
     }
-    if ((kind == BRIAR_KING && e->move == KING_TOSS) || ((kind == BIG_DIM || kind == LOOKING || kind == EMPTY_ARMOR || kind == BAD_WINTER_FOE || kind == MA_SNAFFLE) && e->move == BLOTS)) { // Stand in a gap.
+    if ((kind == BRIAR_KING && e->move == KING_TOSS) || ((kind == BIG_DIM || kind == LOOKING || kind == EMPTY_ARMOR || kind == BAD_WINTER_FOE || kind == MA_SNAFFLE || kind == SPOUT || kind == DRAUGHT) && e->move == BLOTS)) { // Stand in a gap.
         for (int j = -1; j <= 1; j++) {
             if (!mode && !j)
                 continue;
@@ -535,16 +535,20 @@ void danger(const Game *g) {
         return;
     }
     const char *message = e->stun                                          ? "Stunned!"
-                          : e->pulse && (e->wave || e->wind)               ? def->kind == GLOAMCAP ? "Jump the puff!" : def->kind == BIG_CAP ? "Jump!   Then again!" : "Jump the wave!"
+                          : e->pulse && (e->wave || e->wind)               ? def->kind == GLOAMCAP ? "Jump the puff!" : def->kind == BIG_CAP ? "Jump!   Then again!" : def->kind == HARP ? "Jump the notes!" : "Jump the wave!"
                           : (e->drive || e->wind) && heavyBlow(g, id) && !e->move ? "Heavy!   Step back!"
                           : e->drive || (e->wind && e->move == CLOCK_RUSH) ? "Dodge the rush!"
                           : e->wind && e->move == KING_TOSS                ? "Stand in a gap!"
-                          : (def->kind == BIG_DIM || def->kind == LOOKING || def->kind == EMPTY_ARMOR || def->kind == BAD_WINTER_FOE || def->kind == MA_SNAFFLE) && e->wind && e->move == BLOTS ? "Stand in a gap!"
+                          : (def->kind == BIG_DIM || def->kind == LOOKING || def->kind == EMPTY_ARMOR || def->kind == BAD_WINTER_FOE || def->kind == MA_SNAFFLE || def->kind == SPOUT || def->kind == DRAUGHT) && e->wind && e->move == BLOTS ? "Stand in a gap!"
                           : def->kind == SNUFFER && e->wind                ? "Shield your light!"
                           : (def->kind == DIMLING || def->kind == BIG_DIM) && !e->wind ? inLight(g, e->x, e->z) ? "It's lit!   Now!" : "Make some light!"
                           : def->kind == TIN_GUARD && !e->wind && g->p.z > ARMORY_LINE ? trayUp(g, id) ? "Go round it, or wait" : "No tray!   Now!"
                           : showingOff(g, id)                              ? "Showing off!   Now!"
                           : def->kind == GRUMBLE && !e->wind               ? "Stand by a wall!"
+                          : def->kind == HARROW && !e->wind && !e->drive   ? "Stand by the hay!"
+                          : def->kind == SPOUT && !e->wind                 ? e->chill ? "Frozen!   Now!" : "Lead it over a drain!"
+                          : def->kind == DRAUGHT && !e->wind && !e->drive  ? "Shut a door by it!"
+                          : def->kind == HARP && !e->wind                  ? "Turn the bright peg!"
                           : def->kind == MA_SNAFFLE && !e->wind            ? "Pull a peg over her!"
                           : def->kind == BAD_WINTER_FOE && !e->wind && !e->stun && stovesBurning(g) < 4 ? "Light a stove!"
                           : def->kind == EMPTY_ARMOR && !e->wind && !e->stun ? "It copies you"
@@ -599,12 +603,14 @@ void danger(const Game *g) {
             does = g->shield ? "A   Frost" : "L1 + A   Frost";
         else if (g->target < 0 && !g->parade.active && foesNear(g, SIGHT_FOE) > 1)
             does = "A   Switch";
+        if (knowsLull(&g->p) && g->p.weapon && !g->parade.active && nearTired(g) >= 0) // It's had enough
+            does = "L1 + A   Dot's song";
         // In the dark rooms the light matters more than anything else.
         if ((g->p.deep & KNOWS_GLOW) && g->p.weapon && !g->fight.glow && deepFoe(id) && !e->pulse)
             does = g->shield ? "Y   Glow" : "L1 + Y   Glow";
         if (does) {
             rect(211, top + 52, 218, 28, INK, 210);
-            label(-320, top + 55, 0, does[4] == 'S' ? TEAL : strstr(does, "Glow") ? g->mana < GLOW_COST ? MUTED : 0xffe6a0 : g->mana < frostCost(&g->p) ? MUTED : 0xbdf3ff, "%s", does);
+            label(-320, top + 55, 0, does[4] == 'S' ? TEAL : strstr(does, "song") ? g->mana < lullCost(&g->p) ? MUTED : 0xffd9f0 : strstr(does, "Glow") ? g->mana < GLOW_COST ? MUTED : 0xffe6a0 : g->mana < frostCost(&g->p) ? MUTED : 0xbdf3ff, "%s", does);
         }
     }
     if (f->impactTime && f->lastTarget == id) {

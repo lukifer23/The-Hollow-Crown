@@ -62,6 +62,8 @@ const Task *questStep(const Game *g, int quest) {
         return huntTask(p);
     if (p->area == GULLY)
         return gullyTask(p);
+    if (hollowOf(p->area) >= 0)
+        return hollowTask(p);
     if (p->area == THORN_COURT)
         return courtTask(p);
     if (p->area == ROADHOUSE || p->area == INN_CELLAR)
@@ -239,6 +241,14 @@ const char *hintFor(const Game *g, int quest) {
         return p->court & BEAT_KING ? "He's listening. Go up to the throne and talk to him."
                                     : "Three old cords hold him up. Cut one and he wobbles. The lamp by the way in is "
                                       "safe, and going home is allowed.";
+    if (hollowOf(p->area) >= 0) {
+        static const char *const how[HOLLOWS] = {
+            "It can't turn corners. Stand in front of some hay and step aside. Don't stand where it's just been, because things come up.",
+            "The water closes up again behind your sword. Lead it over one of the drains, or freeze it, and then it's only a pump.",
+            "You can't hit a draught. Get it to follow you to one of the three doors, and shut the door.",
+            "Jump the notes. One peg in four is shining. Turn that one, three times over, and it'll be too tangled to play."};
+        return settledIt(p, hollowOf(p->area)) ? "It's settled, and it isn't cross any more. Dot will want it for her book." : how[hollowOf(p->area)];
+    }
     if (p->area == GULLY)
         return gullyDone(p)       ? "Everything's gone home. Ma has the pan on. The stones in the side yards are still cross."
                : gullySettled(p) ? "The heap is behind Ma's tub. Send each thing back to whoever it belongs to."

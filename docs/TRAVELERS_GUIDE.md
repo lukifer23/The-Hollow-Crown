@@ -491,6 +491,46 @@ He was told to guard until somebody sent word. Nobody ever did, so you do. He la
 
 </details>
 
+## Dot's hunt book
+
+**For anyone who has written up one of [Brock's hunts](#the-nightwardens). Optional, all of it.** Dot's book is on a box beside Brock's, because she couldn't reach the proper stand. It has four things in it, and she's drawn them all. **None of them is an animal, and none of them was ever alive.** Somebody enchanted them, or forgot about them, and they can't stop.
+
+![Four strange things: a plow in a straw hat, a green pump with a worried face, seven scarves going round with nobody in them, and a harp with roots](shots/second/four.jpg)
+
+**Follow the trail.** There are three clues for each, in order, out in the open country. The needle goes from one to the next, and the last one shows you a gate with a red sign on it. Nothing comes out past the gate, and inside there's a **gold line** that nothing crosses. The lamp by the way out is always safe, and a rest there makes you well.
+
+| Who | Where the trail starts | What it wants | What helps |
+|---|---|---|---|
+| **Old Harrow** | Windmere | To finish one corner. Nobody told it which. | It only goes in straight lines. Stand in front of some **hay**, and then don't. |
+| **The Spout** | Bellwater | A bucket | Water closes up when you hit it. Lead it over a **drain**, or freeze it. |
+| **The Draught** | The White Spine | To come indoors | Wait till it's close, and **shut a door**. |
+| **The Tangle-Harp** | Blackroot | The end of the tune | **Jump** the notes, and turn the peg that **shines**, three times. |
+
+### Dot's song
+
+Reading Dot's book teaches you her song. It goes hmm, hmm, HMMM. Hold **L1** and press **A**, and whatever's worn out nearby goes to sleep. It says so on the screen when somebody's tired enough.
+
+* It works on Dot's four, and on nearly everything smaller that's cross with you anywhere. It pays just the same as a fight.
+* It doesn't work on the great big ones that lead the others, or on friends you're only practicing with.
+* Whatever isn't tired yawns, and carries on.
+
+![The harp in a tangle and worn out, and then humming in its sleep](shots/second/song.jpg)
+
+### What you keep
+
+Write each one up in Dot's book for 40 coins and a keepsake. There's something tucked away in each hollow as well.
+
+| Keepsake | What it does |
+|---|---|
+| **One tooth of the plow** | Whatever you stagger stays staggered a bit longer |
+| **The washer** | The song costs less mana |
+| **The red scarf** | You get your breath back sooner |
+| **The spare string** | Arrows land harder |
+
+![The same four, settled: the plow among daisies, the pump with its bucket, the scarves asleep by a door and the harp at rest](shots/second/asleep.jpg)
+
+Go back afterward and see how they are. They're much happier.
+
 ## An Inn of Your Own
 
 **Beside the road at Bellwater Falls, on the east bank. Optional, and there is no hurry.** The shutters are closed and there's a board outside. **Hettie Larch** kept this inn for forty years. She'd like to sell it to the right person.

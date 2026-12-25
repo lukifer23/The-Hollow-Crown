@@ -70,6 +70,9 @@ static void elsewhere(const Save *p, float since, Weather *w) {
     case THORNWILD:
         w->fog = d % 2 ? .8f * spell(since, 16, 18.5f, 22, 24.5f) : 0;
         break;
+    case DRAUGHTY_CORRIE: // It's in there with you
+        w->wind = settledIt(p, THE_DRAUGHT) ? .1f : .7f;
+        break;
     case GULLY:
         w->wind = d % 2 ? .75f * spell(since, 8, 10, 18, 21) : .2f;
         break;

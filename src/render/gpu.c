@@ -653,6 +653,12 @@ void cameraUniforms(GLuint id, int a) {
         hazeOver(id, .2f, .17f, .37f, 96);
         return;
     }
+    if (hollowOf(a) >= 0) {
+        static const float air[HOLLOWS][3] = {{.76f, .7f, .55f}, {.45f, .62f, .62f}, {.6f, .69f, .84f}, {.22f, .27f, .38f}};
+        const float *c = air[hollowOf(a)];
+        hazeOver(id, c[0] * f, c[1] * f, c[2] * f, 58);
+        return;
+    }
     if (a == GULLY) {
         hazeOver(id, .6f * f, .69f * f, .82f * f, 62);
         return;

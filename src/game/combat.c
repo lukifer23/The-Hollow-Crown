@@ -56,7 +56,7 @@ void fire(Game *g, int n, int weaponId, float x, float z, float yaw, float reach
 }
 bool bigFoe(int n) {
     return n == UNDERTOW || n == OLD_HEDGE_FOE || (n >= QUARRY_FOES && n < QUARRY_FOES + QUARRIES) || n == KING_FOE ||
-           n == COPPER_FOE || n == COLOSSUS_FOE || n == BIG_DIM_FOE || n == LOOKING_FOE || n == EMPTY_FOE || n == WINTER_FOE || n == MA_FOE;
+           n == COPPER_FOE || n == COLOSSUS_FOE || n == BIG_DIM_FOE || n == LOOKING_FOE || n == EMPTY_FOE || n == WINTER_FOE || n == MA_FOE || hollowFoe(n);
 }
 // Heavy blows stop anybody once. Something this big then plants its feet, so
 // that one move can't keep it from ever having a turn. A caught blow still does.
@@ -64,6 +64,8 @@ bool staggered(Game *g, int n, int ticks) {
     Enemy *e = g->enemy + n;
     if (e->steady)
         return false;
+    if (thanked(&g->p, OLD_HARROW))
+        ticks += ticks / 4;
     if (bigFoe(n))
         e->steady = ticks + STEADY;
     e->stun = e->stun > ticks ? e->stun : ticks;
@@ -93,6 +95,8 @@ void strike(Game *g, int n, int id, int amount) {
         amount = (amount + 1) / 2;
     if (keepsake(&g->p, LONG_TOM) && heavyHit(g, id))
         amount += amount / 5;
+    if (id == BOW && thanked(&g->p, TANGLE_HARP))
+        amount += (amount + 4) / 8;
     amount = shatter(g, n, id, amount);
     if (cryptFoe(n))
         amount = cryptBlow(g, n, id, amount);
@@ -115,6 +119,8 @@ void strike(Game *g, int n, int id, int amount) {
     if (winterFoe(n) && !(amount = winterBlow(g, n, amount)))
         return;
     if (gullyFoe(n) && !(amount = gullyBlow(g, n, amount)))
+        return;
+    if (hollowFoe(n) && !(amount = hollowBlow(g, n, amount)))
         return;
     amount = lands(g, n, amount);
     f->amount = amount;
@@ -208,6 +214,10 @@ void strike(Game *g, int n, int id, int amount) {
     }
     if (gullyFoe(n)) {
         gullyWon(g, n);
+        return;
+    }
+    if (hollowFoe(n)) {
+        hollowWon(g, n);
         return;
     }
     if (n >= ASH_WOLVES) {

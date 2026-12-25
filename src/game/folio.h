@@ -79,6 +79,10 @@ enum {
     LEAF_SLINGER,
     LEAF_GRUMBLE,
     LEAF_MA,
+    LEAF_HARROW, // Dot's four, in the order of hollow.h
+    LEAF_SPOUT,
+    LEAF_DRAUGHT,
+    LEAF_HARP,
     LEAF_FOLK, // Everybody else, in the order of content/everybody.txt
     PLATE_COUNT = LEAF_FOLK + FOLK_PAGES
 };

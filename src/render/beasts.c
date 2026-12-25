@@ -369,6 +369,10 @@ void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
         winterBody(e, kind, pos, t);
         return;
     }
+    if (kind >= HARROW && kind <= HARP) {
+        hollowBody(e, kind, pos, t);
+        return;
+    }
     if (kind >= SNAFFLER && kind <= MA_SNAFFLE) {
         gullyBody(e, kind, pos, t);
         return;

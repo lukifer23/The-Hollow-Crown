@@ -70,7 +70,7 @@ The owner approved this on 24 December 2026. Each release is finished, tested an
 **A bigger life**
 
 * [x] **1.11 · Home sweet home.** [The Snug](TRAVELERS_GUIDE.md#an-evening-in), behind the bookcase: a fire, armchairs, company, three games and a book of colors. And a tower.
-* [ ] **1.12 · The second hunt book.** A pass just for hunting: more to track, signs to read, new optional bosses, clearly signed, keepsakes worth having and another kind of gentle magic. Still never an animal.
+* [x] **1.12 · The second hunt book.** [Dot's own](TRAVELERS_GUIDE.md#dots-hunt-book): four trails, four enchanted things to settle, four keepsakes and a song that sends trouble to sleep. Still never an animal.
 * [ ] **1.13 · Loose threads.** Small stories that answer questions the game already asks.
 * [ ] **1.14 · Four seasons.** Snow, blossom and falling leaves, with gardens, fishing and animals to match.
 * [ ] **1.15 · A song for everyone.** New music, instruments to play and tunes to learn.
@@ -87,7 +87,7 @@ The owner approved this on 24 December 2026. Each release is finished, tested an
 
 ### 1.26 to 1.51
 
-Approved the same day. The owner sees a short plan before 1.28 and 1.44. 1.10, 1.30, 1.40 and 1.50 add nothing new and are for speed, saves, the story and a full check on a real Tekko.
+Approved the same day. 1.10, 1.30, 1.40 and 1.50 add nothing new and are for speed, saves, the story and a full check on a real Tekko.
 
 **The Dragon Roads**
 
@@ -120,6 +120,32 @@ Approved the same day. The owner sees a short plan before 1.28 and 1.44. 1.10, 1
 * [ ] **1.49 · Threads together.** Long stories meet. The mysteries kept on purpose stay kept.
 * [ ] **1.50 · The golden edition.** The whole game played, polished and checked on every Tekko.
 * [ ] **1.51 · Home by supper.** The finale, in Brindlewick.
+
+### 1.52 to 1.75
+
+Approved on 24 December 2026. 1.60 and 1.74 add nothing new.
+
+**Very small**
+
+* [ ] **1.52 · The mouse at the door.** A thimble of tea makes you the size of a mouse, and your own cottage becomes a country.
+* [ ] **1.53 to 1.57 · Five small places.** Under the floor, the long grass, the bakery at night, inside the bell tower and the pond from below. Each has a town, a story, creatures and a puzzle.
+* [ ] **1.58 · Sasha is a mountain.** The pets at their full size, and you not at yours.
+* [ ] **1.59 · Big again.** The finale. The small folk keep a door open.
+
+**A town of your own**
+
+* [ ] **1.60 · Safe and sound, fourth time.** Reliability.
+* [ ] **1.61 · An empty valley.** Pick the spot, name the town and light its first lamp.
+* [ ] **1.62 to 1.65 · Somebody moves in.** Houses, shops, a school and a harbor to choose, place and paint.
+* [ ] **1.66 · The art pass, again.** The plainest places, creatures and rooms, with pictures from before and after.
+* [ ] **1.67 · Its own bell.** The town's first festival.
+
+**The night the moon came down**
+
+* [ ] **1.68 · A very large visitor.** The moon lands in a field and is embarrassed about it.
+* [ ] **1.69 to 1.73 · Five borrowed lights.** Each in a new place, with a guardian, a story and a boss who can be won over.
+* [ ] **1.74 · The platinum edition.** The whole game played, polished and checked on every Tekko.
+* [ ] **1.75 · Goodnight, everybody.** The moon goes home, and every friend comes to wave.
 
 ### Asked for next
 

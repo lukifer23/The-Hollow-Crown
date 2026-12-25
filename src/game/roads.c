@@ -232,6 +232,19 @@ const Task *roadTo(int from, int to) {
             return &isleIn;
         to = SPINE;
     }
+    if (from != to && hollowOf(from) >= 0) {
+        static Task out;
+        out = (Task){0, HOLLOW_OUT + hollowOf(from), sites[HOLLOW_OUT + hollowOf(from)].name};
+        return &out;
+    }
+    if (from != to && hollowOf(to) >= 0) {
+        static Task in;
+        int k = hollowOf(to);
+        in = (Task){0, HOLLOW_GATE + k, sites[HOLLOW_GATE + k].name};
+        if (from == nuisances[k].land)
+            return &in;
+        to = nuisances[k].land;
+    }
     if (from == GULLY && to != GULLY)
         return &gullyOut;
     if (to == GULLY && from != GULLY) {

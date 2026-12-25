@@ -25,6 +25,10 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 ## A look around
 
+![Four strange things: a plow in a straw hat, a green pump with a worried face, seven scarves going round with nobody in them, and a harp with roots](docs/shots/second/four.jpg)
+
+![The same four, settled: the plow among daisies, the pump with its bucket, the scarves asleep by a door and the harp at rest](docs/shots/second/asleep.jpg)
+
 ![The back of the cottage by day and at night, with a tall round tower, a blue roof and smoke from the chimney](docs/shots/home/tower.jpg)
 
 ![Four views of the Snug in different colors: a blue fire with lilac walls, a pink fire with green walls, and a wall full of finished pictures](docs/shots/home/snug.jpg)
@@ -67,6 +71,7 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 | Version | What changed |
 |---|---|
+| **1.12 · The Second Hunt Book** | Dot has made a hunt book too, in crayon. There are four trails to follow across the open country, and at the end of each is something enchanted that wants settling: a plow that won't stop, a pump that's lost its bucket, a draught in seven scarves and a harp stuck in the middle of a tune. None of them was ever an animal. And Dot teaches you a song, so that anything tired can be sung to sleep instead. [How to find them](docs/TRAVELERS_GUIDE.md#dots-hunt-book) |
 | **1.11 · Home Sweet Home** | Good reasons to stay in. The cottage has grown a round tower with a flag on it, and behind a bookcase there's a snug: a fire to light, armchairs to sink into, and a friend who comes round when they see the smoke. At the round table there are sixteen jigsaws to do, which go up on the wall, and pairs, and four apples in a row against Pip, Velvet or the cat. And you can choose the colors, from the front door to the flames. [How to find it](docs/TRAVELERS_GUIDE.md#an-evening-in) |
 | **1.10 · Safe and Sound** | Nothing new to find. This one's for looking after what's here. Drawing people takes the handheld less work, so a crowd in Brindlewick runs a little better. If a console is left switched on for days, everybody still moves smoothly. And saves have been through the worst we could think of: 350,000 spoiled and forged ones, and not one of them stopped the game. [What was tested](docs/VALIDATION.md#110--safe-and-sound) |
 | **1.09 · A World That's Busy** | Things go by. A cart full of hay, a goose taking her class for a walk, somebody chasing a hat, a picnic on a sledge, a lantern walk, a snail race, a balloon and five more. Each keeps its own hours, and Ivi's book has an **I spy** page for the ones you've seen. The pets move better as well: Sasha's paws stay where she puts them and she really gallops, Stellum holds on to your shoulder and always lands, and Claude's coat is long and smooth from every side. [Where to look](docs/TRAVELERS_GUIDE.md#i-spy) |

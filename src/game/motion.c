@@ -169,7 +169,8 @@ float targetHeight(int kind) {
         [BOTTLER] = .7f,     [GLIMMER] = 1.1f,     [LOOKING] = 2,
         [TIN_GUARD] = 1.2f,  [MOTHLIGHT] = 1.3f,   [EMPTY_ARMOR] = 2,
         [SNOWLING] = .8f,    [FLURRY] = 1.3f,      [BAD_WINTER_FOE] = 2.1f,
-        [SNAFFLER] = 1,       [SLINGER] = 1,       [GRUMBLE] = .7f,      [MA_SNAFFLE] = 1.9f};
+        [SNAFFLER] = 1,       [SLINGER] = 1,       [GRUMBLE] = .7f,      [MA_SNAFFLE] = 1.9f,
+        [HARROW] = 1.1f,     [SPOUT] = 1.5f,      [DRAUGHT] = 1.7f,   [HARP] = 2};
     _Static_assert(COUNT(center) == SPECIES, "body centers");
     return center[kind];
 }
@@ -537,7 +538,7 @@ void travel(Game *g, Cmd c) {
         if (g->energy <= 1)
             g->tired = true;
     } else
-        g->energy = fminf(100, g->energy + .24f + (fedOn(p, BEANS_ON_TROUT) ? .12f : 0) + (treasured(p, ACORN_NO) ? .05f : 0) + (following(p, HARE) ? .033f * bond(p, HARE) : 0));
+        g->energy = fminf(100, g->energy + .24f + (fedOn(p, BEANS_ON_TROUT) ? .12f : 0) + (treasured(p, ACORN_NO) ? .05f : 0) + (thanked(p, THE_DRAUGHT) ? .06f : 0) + (following(p, HARE) ? .033f * bond(p, HARE) : 0));
     g->mana = fminf(100, g->mana + (p->outfit == GLASSBINDER ? .24f : .16f) + (fedOn(p, STAR_JAM) ? .08f : 0) + (treasured(p, KNOWING_FISH) ? .035f : 0) +
                              (following(p, BELLWING) ? .014f * bond(p, BELLWING) : 0));
     float turn = 0;
