@@ -367,6 +367,7 @@ void backYard(void) {
         box3(-w + 2 * i * w / 7, 0, d - .15f, .1f, 2, .1f, 0x8a5e3c);
     }
     laneGate();
+    hillStile();
     // Outside: other people's trees, and the roofs of the village
     for (int i = 0; i < 26; i++) {
         float a = i * 2 * PI / 26, r = 16 + 3 * (i * 7 % 3), x = r * sinf(a), z = r * cosf(a) * .95f;

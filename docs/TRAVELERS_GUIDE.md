@@ -2479,6 +2479,19 @@ Saltwake is a walk south from Brindlewick on the salt road, and it's open from y
 
 </details>
 
+## Flying Lessons
+
+**You need a hatched dragon and a cottage.** There's a notice on the board, and the needle goes to a stile in the west wall of your back yard. There's nothing up there to fight.
+
+![Four pictures from the lessons: Cinder gliding through a dandelion clock, Cinder holding a turnip instead of some glasses, Cinder puffing at a hilltop lamp, and a much bigger Cinder in the village at night](shots/hophill/hophill.jpg)
+
+* **Lesson one is Up.** Climb to the top step and off she goes. Steer with **Left** and **Right**, and flap with **A**. She has four flaps, and warm air gives them back. Catch five dandelion clocks. They stay caught, so take as many goes as you like.
+* **Lesson two is Fetch.** Five people have lost something up here. Stand by it and send her up. What she brings back is up to her.
+* **Lesson three is Lamps.** Seven of them, down the west side. A flame needs a moment to take, and the wind puts out any that haven't. Go just after a gust.
+* **Then the measuring post.** Big or little, and both are finished. Change your minds there, or on the **Friends** page with **R2**.
+
+**After that,** Cinder brings you something nice most days when you're out walking together. The leafwing glides further with her along, and there's a warm glow round her after dark.
+
 ## Everybody Heard
 
 **Once you've drawn your nine stars, go home.** There are two new notices on the board, and there's nobody to fight.

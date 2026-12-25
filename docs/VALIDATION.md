@@ -5432,3 +5432,65 @@ Times are in milliseconds.
 * **Installed on the original too,** which is the one that played the journey. Its saves were copied off first, and were the same to the last byte after installing and starting. It started in 3,407 ms, and keeps 1.25 at `.pre-126`.
 * **The third wasn't used.** It has 1.10, and gets the newest build when it's back.
 * **Still to do by hand:** whether anybody notices who has come to visit, and whether they go back to look.
+
+## 1.27 · Flying Lessons
+
+Up, Fetch, and Mind the Curtains.
+
+![Four pictures from the lessons: Cinder gliding through a dandelion clock, Cinder holding a turnip instead of some glasses, Cinder puffing at a hilltop lamp, and a much bigger Cinder in the village at night](shots/hophill/hophill.jpg)
+
+### What's new
+
+* **Hop Hill,** over the stile in the back yard, with a flying school on it.
+* **Three lessons,** and a flight you steer.
+* **Cinder, big or little,** whenever you like.
+* **Something nice, most days,** a longer glide, and a warm glow after dark.
+* **Auntie Billow** has a page in the bestiary. The notice is on the board, in the quest list and on the maps.
+
+A save has one new word in it. Older saves open as they were.
+
+### What the checks found before anybody else did
+
+* **The pilot went round and round for ever.** Cinder couldn't turn tightly enough to come back for a clock, and with all five she wouldn't come down. She turns quicker now, and lands by herself after the fifth.
+* **The button for big or little was the button for the next page.** It's R2 now.
+* **A grown-up Cinder hid behind her own notice** at the measuring post.
+* **Four places had maps that nobody could open.** In Osier, the Midwinter Fair, the Copper Kettle's cellar and here on the hill, the map button showed Brindlewick. The first three had been like that since they were built. All 117 places are checked now.
+* **Three tunes would have turned into other tunes.** A save remembers what you've heard by its number, and the new tune had been put in the middle of the list. It's on the end now, and the build stops if one ever moves.
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-127).
+
+* **Every route and check: 240 of 240,** and 240 of 240 with the memory and arithmetic checkers on.
+* **Pictures:** all five parts of the graphics checks, 126 different pictures among them, and all six parts of the visibility survey.
+* **Busy views:** all seven places are inside their limits, and no limit moved.
+* **Flashing:** nothing flashes, in 38,826 looks at every journey and 550 places.
+* **Filming and jumps:** 67 people, none of them moving badly, and nobody jumps. 9,900 poses for whoever you're up against.
+* **Packaged journeys:** 125 of 125 play from start to finish with their rewards checked.
+* **Rough handling:** 10,009 moments from 125 journeys. 235,030 spoiled saves and none of them opened. Of 250,225 forged ones, 215,720 were refused and 34,505 opened and played safely.
+* **125 children** pressing everything for ten minutes each: nobody found a crash, a trap or a broken save. These are pretend children, made by a program.
+* **Looking at everything within reach,** from every moment of every journey: 495,265 things from 10,009 moments, and none of them caused any trouble.
+* **Words:** 13,836 lines read, no slips.
+* **Old saves:** every layout since the first opens.
+* **ARMv7, under emulation:** all 240 routes and checks, the old saves and the sound.
+* **The full run was started twice.** One of the new checks used the wrong name for a place and wouldn't compile. It was put right and everything ran from the beginning.
+* **The last test stopped itself at first.** The one that looks at everything within reach picks things in a shuffled order. 1.27 has new places to visit, and that made its shuffle go round and round the same few. It noticed and wouldn't start. The shuffle was mended and the whole test run again. Nothing in the game had to change.
+
+The package is 41.1 MB, SHA-256 `010ae59639d447e7e08b1bb5e9b6df50e19a9437bbe4ed8ca180f9575ad21fc5`.
+
+### Physical 1.27
+
+One real Tekko, the second, plugged in, at 480 wide with sound on. This is the finished build, played from a folder of its own before it was installed. Nobody's own traveler was used.
+
+| | Per second | Median | 95th | 99th | Worst |
+|---|---|---|---|---|---|
+| [`flyinglessons`, playing, on the second](../benchmarks/tekko/1.27-second-flyinglessons-480.csv.gz) | 51.5 | 18.1 | 36.2 | 36.5 | 78.7 |
+
+Times are in milliseconds.
+
+* **All three flying lessons, seven lamps lit from the air and one very grown-up dragon,** with the rewards still there after reloading.
+* **Saving and memory:** the slowest save took 99 ms. The most memory it used was 51,832 KB.
+* **Installed over 1.26,** with the saves the same to the last byte, and 1.26 kept beside it at `.pre-127`. It started in 3,450 ms.
+* **Installed on the original too,** without the journey, since it's the same hardware. Its saves were copied off first, and were the same to the last byte after installing and starting. It started in 3,394 ms, and keeps 1.26 at `.pre-127`.
+* **The third wasn't used.** It has 1.10, and gets the newest build when it's back.
+* **Still to do by hand:** whether gliding feels good in small hands, and whether anybody keeps her little.

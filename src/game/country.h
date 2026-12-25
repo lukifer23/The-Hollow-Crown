@@ -54,6 +54,11 @@ static inline int surveyIndex(int a) {
 static inline bool outside(int a) {
     return surveyIndex(a) >= 0;
 }
+// Everywhere else has a page of its own. If you add a place, it gets one without being asked.
+// The cottage and the inn show the village, because that's what's outside the door.
+static inline bool ownMap(int a) {
+    return !outside(a) && a != KITE_SEA && a != TRAINING && a != HOME && a != INN;
+}
 // No survey of its own, but there's a sky over it.
 bool openAir(int area);
 Grove *grove(int area);

@@ -25,6 +25,39 @@ void bellwingFold(Joint *tip, const Joint *arm, int side, float angle) {
     tip->pos = addV(transform(arm, edge), scaleV(vector(tip, edge), -1));
 }
 
+// Grown up, on the same bones. A longer neck and longer legs, a good deal more
+// wing, and the head stays the size it always was. That's how you know who it is.
+static bool grownUp;
+void bellwingGrown(bool on) {
+    grownUp = on;
+}
+static void swell(Joint *j, V hinge, float x, float y, float z) {
+    const V pivot = transform(j, hinge);
+    j->x = scaleV(j->x, x), j->y = scaleV(j->y, y), j->z = scaleV(j->z, z);
+    j->pos = addV(pivot, scaleV(vector(j, hinge), -1));
+}
+static void grownBits(const Joint *p, float t) {
+    const Color hide = 0x22a8ad, ridge = 0x20687f, horn = 0xffe1a1, belly = 0xffd68d;
+    const float k = sqrtf(p[BODY].x.x * p[BODY].x.x + p[BODY].x.y * p[BODY].x.y + p[BODY].x.z * p[BODY].x.z);
+    const V low = transform(p + BODY, (V){0, .98f, .3f}), high = transform(p + SKULL, (V){0, 1.2f, .42f}), mid = addV(scaleV(addV(low, high), .5f), scaleV(p[BODY].z, -.1f));
+    linkBeam(low, mid, .31f * k, .225f * k, 9, hide);
+    linkBeam(mid, high, .225f * k, .2f * k, 9, hide);
+    for (int i = 0; i < 4; i++) { // Down the front, like the little one's
+        const float u = .12f + .24f * i;
+        const V m = addV(addV(scaleV(low, 1 - u), scaleV(high, u)), scaleV(p[BODY].z, .17f - .05f * u - .1f * sinf(PI * u)));
+        linkBeam(m, addV(m, scaleV(p[BODY].y, .11f)), .16f * k, .14f * k, 7, belly);
+    }
+    for (int i = 0; i < 4; i++) { // And the crest, down the back of it
+        const float u = .1f + .27f * i;
+        const V m = addV(addV(scaleV(low, 1 - u), scaleV(high, u)), scaleV(p[BODY].z, -.2f - .09f * sinf(PI * u)));
+        linkBeam(m, addV(m, addV(scaleV(p[BODY].y, .16f), scaleV(p[BODY].z, -.17f))), .075f * k, .012f * k, 5, i % 2 ? 0xffac36 : ridge);
+    }
+    for (int s = -1; s <= 1; s += 2) { // Horns. They ring, very slightly
+        const V a = transform(p + SKULL, (V){.2f * s, 1.72f, .4f}), b = transform(p + SKULL, (V){.3f * s, 1.98f, .1f}), c = transform(p + SKULL, (V){.27f * s, 2.16f + .01f * sinf(t), -.3f});
+        linkBeam(a, b, .085f * k * .8f, .06f * k * .8f, 7, horn);
+        linkBeam(b, c, .06f * k * .8f, .012f * k * .8f, 7, horn);
+    }
+}
 static void drawDrake(V origin, float angle, float t, float size, float flight, float call,
                       bool nest, float bank, Point grade, bool traveling, int worn) {
     static const Color colors[] = {[HIDE] = 0x22a8ad,  [RIDGE] = 0x20687f,   [BELLY] = 0xffd68d,
@@ -36,6 +69,8 @@ static void drawDrake(V origin, float angle, float t, float size, float flight, 
     float stroke = sinf(t * 6.16f), breathe = sinf(t * 2.21f);
     float perch = traveling ? (1 - flight) : 0;
     float brace = 4 * flight * perch;
+    if (grownUp && !nest)
+        origin.y += .112f * size;
     float nap = nest ? clamp(.91f + .974f * sinf(t * .773f + 1.38f), 0, 1) : 0;
     // The bind-space feet start 0.197 above zero. Tuck in until belly
     // and paws meet the quilt, leaving the lantern tail over the rim.
@@ -53,6 +88,11 @@ static void drawDrake(V origin, float angle, float t, float size, float flight, 
                 .401f * nap - .124f * call + .081f * breathe + .104f * perch * sinf(t * 1.6f),
                 .213f * sinf(t * 1.68f) + .393f * nap - .537f * bank,
                 .089f * sinf(t * 1.87f) + .108f * nap - .47f * bank);
+    if (grownUp) {
+        const V reach = nest ? (V){.16f, .06f, .2f} : (V){0, .37f, .17f};
+        p[SKULL].pos = addV(p[SKULL].pos, vector(p + BODY, reach));
+        swell(p + SKULL, (V){0, 1.124f, .441f}, .8f, .8f, .8f);
+    }
     eyelids(p, 1.383f, t, nap);
     rotateJoint(p + JAW, p + SKULL, (V){0, 1.171, .623}, .289f * call, 0, 0);
     for (int i = 0; i < 2; i++) {
@@ -68,6 +108,8 @@ static void drawDrake(V origin, float angle, float t, float size, float flight, 
             p + SAIL0 + i, p + BODY, (V){.211f * j, .896, .149}, .143f * flight * cosf(t * 6.16f),
             j * (nest ? .564f : (1 - flight) * .361f + .243f * perch) - .223f * bank * flight,
             j * swing - .25f * bank * flight);
+        if (grownUp)
+            swell(p + SAIL0 + i, (V){.211f * j, .896f, .149f}, 1.26f, 1.26f, 1.26f);
         float fold = nest ? 1.9f + .057f * nap
                           : .356f * (1 - flight) - flight * .412f * sinf(t * 6.16f - 1.18f);
         fold += 1.451f * perch * perch - .187f * brace;
@@ -79,6 +121,8 @@ static void drawDrake(V origin, float angle, float t, float size, float flight, 
             rotateJoint(p + LEG0 + i + 2 * k, p + BODY,
                         (V){(.219f + .02f * k) * j, .641, .243f - .572f * k}, tuck, 0,
                         .082f * j * flight);
+            if (grownUp)
+                swell(p + LEG0 + i + 2 * k, (V){(.219f + .02f * k) * j, .641f, .243f - .572f * k}, 1.08f, 1.26f, 1.08f);
             float flex = (k ? -.424f : .475f) * flight + .122f * brace;
             rotateJoint(p + FOOT0 + i + 2 * k, p + LEG0 + i + 2 * k,
                         (V){(.219f + .02f * k) * 1.164f * j, .341f, .171f - .572f * k}, flex, 0, 0);
@@ -91,8 +135,18 @@ static void drawDrake(V origin, float angle, float t, float size, float flight, 
                     nest ? 1.13f + .05f * sinf(t * 1.96f - i)
                          : .286f * sinf(t * 2.94f - .711f * i) + .291f * bank + .457f * perch,
                     0);
+    if (grownUp)
+        for (int i = 0; i < 3; i++)
+            swell(p + TENDRIL0 + i, tail[i], 1.1f, 1.1f, 1.1f);
     drawModel(&r, &bellwing);
+    if (grownUp)
+        grownBits(p, t);
     drawBellwing(p, worn, t);
+}
+// Wings out, and hardly moving them. A flap's from one down to nothing.
+void drakeAloft(V origin, float angle, float t, float size, float flap, float bank, float dive, int worn) {
+    const float beat = flap > 0 ? (PI / 2 + 4 * PI * (1 - flap)) / 6.16f : .1f * sinf(t * 1.1f);
+    drawDrake(origin, angle, beat, size, 1, 0, false, bank, (Point){0, -dive}, true, worn);
 }
 
 void drake(V origin, float angle, float t, float size, float flight, float call, int worn) {

@@ -717,6 +717,10 @@ void cameraUniforms(GLuint id, int a) {
         hazeOver(id, .3f, .22f, .2f, 70);
         return;
     }
+    if (a == HOP_HILL) { // You can see for miles
+        hazeOver(id, .72f * f, .85f * f, .93f * f, 150);
+        return;
+    }
     if (a == SNOW_FAIR) {
         hazeOver(id, .55f * f, .62f * f, .82f * f, 58);
         return;

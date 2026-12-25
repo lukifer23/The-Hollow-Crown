@@ -111,6 +111,7 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [TOPSIDE] = {"Topsy, the Other Way Up", TOPSIDE_WIDE, TOPSIDE_DEEP, true},
                              [UM] = {"Um", 18, 18, true},
                              [BACK_CUPBOARD] = {"The Back of the Cupboard", CUP_WIDE, CUP_DEEP, true},
+                             [HOP_HILL] = {"Hop Hill", HILL_WIDE, HILL_DEEP, false},
                              [DARK_BIT] = {"The Dark Bit", DARK_WIDE, DARK_DEEP, true},
                              [TREASURE_HALL] = {"The Treasure Cellar", 13, 12, true},
                              [BIG_ROOM] = {"The big room", BIG_WIDE, BIG_DEEP, true},
@@ -894,6 +895,24 @@ const Site sites[SITES] = {
     [DAY_OUT + 7] = {EMBERFALL, 2.5f, 10.4f, 0xffb27a, "Grub  /  Hot dinners", ""},
     [DAY_OUT + 8] = {KINGS_REST, -6, -10.4f, 0xffb27a, "Whatsername  /  Writing it all down", ""},
     [SUPPER_GUEST] = {FIELD, 13.5f, -7.5f, 0xb9a8ff, "Nought  /  Came for supper", ""},
+    [HILL_STILE] = {BACK_YARD, -9.3f, 1.5f, 0x9fdcf0, "Over the stile to Hop Hill", ""},
+    [HILL_OUT] = {HOP_HILL, 0, -20.2f, 0xffd66e, "Over the stile, and home", ""},
+    [BILLOW] = {HOP_HILL, -3.1f, -12.3f, 0xffb27a, "Auntie Billow  /  Flying teacher", ""},
+    [TOP_STEP] = {HOP_HILL, 0, 14.3f, 0xffe38a, "Off the top step!", ""},
+    [TALL_POST] = {HOP_HILL, 3.1f, -12.3f, 0xffe38a, "The measuring post", ""},
+    [HILL_BOARD] = {HOP_HILL, 1.9f, -16.8f, 0xe8d0b0, "Read the old board", ""},
+    [HILL_FIND] = {HOP_HILL, 12, -8.7f, 0xff8f7a, "Send her up  /  Something red", ""},
+    [HILL_FIND + 1] = {HOP_HILL, 12.1f, -2, 0xffd25a, "Send her up  /  Some glasses", ""},
+    [HILL_FIND + 2] = {HOP_HILL, 10.7f, 5, 0xff8f7a, "Send her out  /  A boot", ""},
+    [HILL_FIND + 3] = {HOP_HILL, 11.6f, 12.1f, 0xffc0d8, "Send her up  /  Not a flag", ""},
+    [HILL_FIND + 4] = {HOP_HILL, 6.4f, -15.2f, 0xffb0c0, "Send her up  /  A lid", ""},
+    [HILL_LAMP] = {HOP_HILL, -8.9f, -9.4f, 0xffd27a, "Puff!", ""},
+    [HILL_LAMP + 1] = {HOP_HILL, -11.3f, -6.4f, 0xffd27a, "Puff!", ""},
+    [HILL_LAMP + 2] = {HOP_HILL, -12.8f, -2.8f, 0xffd27a, "Puff!", ""},
+    [HILL_LAMP + 3] = {HOP_HILL, -13.2f, 1.3f, 0xffd27a, "Puff!", ""},
+    [HILL_LAMP + 4] = {HOP_HILL, -12.8f, 5.4f, 0xffd27a, "Puff!", ""},
+    [HILL_LAMP + 5] = {HOP_HILL, -11.3f, 9.1f, 0xffd27a, "Puff!", ""},
+    [HILL_LAMP + 6] = {HOP_HILL, -8.9f, 12.2f, 0xffd27a, "Puff!", ""},
     [DARK_GAP] = {STARLESS, -.8f, 8, 0xb9a8ff, "Go into the dark bit", ""},
     [DARK_OUT] = {DARK_BIT, 0, -19.6f, 0xffe38a, "Out to Nought's", ""},
     [READY_STAR] = {DARK_BIT, 0, -12.4f, 0xffe38a, "Say you're ready", ""},
@@ -1608,5 +1627,5 @@ Site liveSite(const Game *g, int id) {
     return s;
 }
 bool openAir(int area) {
-    return area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == OSIER_TOWN || area == SNOW_FAIR || area == BACK_YARD || area == HIGH_TIDE || hollowOf(area) >= 0;
+    return area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == OSIER_TOWN || area == SNOW_FAIR || area == HOP_HILL || area == BACK_YARD || area == HIGH_TIDE || hollowOf(area) >= 0;
 }

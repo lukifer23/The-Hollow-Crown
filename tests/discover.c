@@ -6,7 +6,7 @@
 
 // Can everything be found? The world map, the notices that aren't chapters,
 // the work from the newest places, and the pretty things on Vico's stall.
-static const Save everywhere = {.windows = 15, .made = SAW_SNOWFAIR | 4095u | 63u * HAS_LANTERN | 63u * LANTERN_UP | 5u * DISHES_OUT | FEASTED, .fairBest = 5 | 5 << 4 | 100 << 8, .lake = SAW_OSIER | 127u * GRANTED | 7u * RAISED | 7u * SAW_LAKE | BASKET_MADE | MY_BOAT | ALL_HOME, .together = ((1u << ALL_TRICKS) - 1) * KNOWS | CIRCUS_DONE, .parlors = 0xffffu | STORY_SHELF, .band = BAND_MET | 255u * TUNE_KNOWN | BAND_PLAYED, .spied = (1u << OUTINGS) - 1, .snug = SAW_SNUG | LIT_ONCE, .games = 7u * HUNG, .second = SECOND_BITS, .thanks = THANKS_BITS, .threads = THREAD_BITS, .year = YEAR_BITS & ~(YEAR_WEDGED | 3u << YEAR_NOW | 7u << YEAR_DAYS), .news = {~0u, ~0u, (1u << (NEWS_LAST - 64)) - 1}, .pot = 63 << STAR_JAM, .show = BEEN_TO_SHOW | 6u << RED_RIBBONS | 3u << JUDGES_PLEASED, .showbook = RED_RIBBON << BEST_RIBBON, .tackle = MET_FATHOM | OWNS_FLOAT, // Ten fish, all of them small
+static const Save everywhere = {.windows = 15, .hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL, .made = SAW_SNOWFAIR | 4095u | 63u * HAS_LANTERN | 63u * LANTERN_UP | 5u * DISHES_OUT | FEASTED, .fairBest = 5 | 5 << 4 | 100 << 8, .lake = SAW_OSIER | 127u * GRANTED | 7u * RAISED | 7u * SAW_LAKE | BASKET_MADE | MY_BOAT | ALL_HOME, .together = ((1u << ALL_TRICKS) - 1) * KNOWS | CIRCUS_DONE, .parlors = 0xffffu | STORY_SHELF, .band = BAND_MET | 255u * TUNE_KNOWN | BAND_PLAYED, .spied = (1u << OUTINGS) - 1, .snug = SAW_SNUG | LIT_ONCE, .games = 7u * HUNG, .second = SECOND_BITS, .thanks = THANKS_BITS, .threads = THREAD_BITS, .year = YEAR_BITS & ~(YEAR_WEDGED | 3u << YEAR_NOW | 7u << YEAR_DAYS), .news = {~0u, ~0u, (1u << (NEWS_LAST - 64)) - 1}, .pot = 63 << STAR_JAM, .show = BEEN_TO_SHOW | 6u << RED_RIBBONS | 3u << JUDGES_PLEASED, .showbook = RED_RIBBON << BEST_RIBBON, .tackle = MET_FATHOM | OWNS_FLOAT, // Ten fish, all of them small
                                 .shoal = {4 | 30 << 7 | 14 << 14 | 20 << 21, 18 | 22 << 7 | 10 << 14 | 10 << 21, 12 | 12 << 7}, .cottage = 127, .company = 7 | 63 * DID_FAVOR, .club = IN_CLUB | 15u << CLUB_MARKS | 15u << (CLUB_MARKS + 7) | 15u << (CLUB_MARKS + 14), .homes = 63 | ALL_KITTENS | MET_TIBB | CATS_HOME, .z = -27, .hp = 100, .area = FIELD, .gold = 2000, .xp = 900, .flags = ARMED | BOSS | HATCH | PAID | DEED, .puzzle = 3, .weapon = SWORD,
                                 .knock = ENTERED_BOUGH | MET_JOSS, .frost = FROST_KNOWN, .crypt = CRYPT_BITS, .briar = BRIAR_BITS, .wild = WILD_BITS, .court = COURT_BITS,
                                 .inn = INN_OPENED | (CELLAR_HOARD * 2 - READ_CELLAR) | (HIRED_FIG * 2 - 1),
@@ -96,9 +96,14 @@ void worldMapChecks(void) {
         for (int j = 0; j < i; j++) // Nothing on top of anything else
             assert(abs(s->x - farStops[j].x) > 28 || abs(s->y - farStops[j].y) > 28);
     }
+    // Four places had a page of their own that nobody could open. You got the village's
+    static const int lost[] = {OSIER_TOWN, SNOW_FAIR, HOP_HILL, GULLY, GLASS_COAST, KINGS_REST, HIGH_TIDE, BACK_YARD, SHED_ROOM};
+    for (int i = 0; i < COUNT(lost); i++)
+        assert(ownMap(lost[i]));
+    assert(!ownMap(FIELD) && !ownMap(HOME) && !ownMap(INN) && !ownMap(WINDMERE) && !ownMap(SPINE) && !ownMap(TRAINING));
     // Every room belongs somewhere.
     for (int a = OWLHOLD; a < AREAS; a++)
-        assert((farStopOf(a) == MAP_VALE) == (houseOf(a) >= 0 || ownRoom(a) || a == SNOW_FAIR || a == SHED_ROOM || (callOf(a) >= 0 && callTown(callOf(a)) == FIELD))); // Sixteen of them are out in the vale
+        assert((farStopOf(a) == MAP_VALE) == (houseOf(a) >= 0 || ownRoom(a) || a == SNOW_FAIR || a == SHED_ROOM || a == HOP_HILL || (callOf(a) >= 0 && callTown(callOf(a)) == FIELD))); // Sixteen of them are out in the vale
     needleWalks();
 
     // Open it from the pause menu, choose King's Rest, and follow.
@@ -332,6 +337,9 @@ void boardChecks(void) {
                 p.isles = LOOKED_UP * 2 - 1, p.teapot = FIFTH_UP * 2 - 1, p.wave = (SAW_HIGH_TIDE * 2 - 1) | FOUND_SIXTH | SIXTH_UP, p.playtime = (IN_LINE * 2 - 1) | FOUND_SEVENTH | SEVENTH_UP;
                 p.topsy = (SAW_TOPSIDE * 2 - 1) | FOUND_EIGHTH | EIGHTH_UP, p.um = (SAW_CUPBOARD * 2 - 1) | FOUND_NINTH | NINTH_UP, p.skyful = ASKED_SKY | ALL_INVITED | SAW_DARK | HID_WELL | COUNTED_TEN | DREW_US;
                 packUs(&p, (const signed char[US_STARS]){21, 11, 22, 24, 15, 25, 45, 41, 31}, 14);
+                break;
+            case SIDE_LESSONS:
+                p.hop = 0;
                 break;
             case SIDE_CHAIRS:
                 p.news[2] &= (1u << (NEWS_FOLK - 64)) - 1;

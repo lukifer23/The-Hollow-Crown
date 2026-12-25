@@ -8,7 +8,7 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 * **52 stories** to follow, or ignore. Most have a way through without fighting, and anything dangerous has a red sign on it.
 * **35 waybells** to travel by, 20 fish to find, ten dinners to discover, eight businesses to own part of and a palace under the rug to fill.
-* **122 people and friends** to meet, and a book with a page for each of them.
+* **123 people and friends** to meet, and a book with a page for each of them.
 * **Four animals who are always pleased to see you,** a horse who comes when he's called, and dragons.
 * **No getting stuck.** Click a stick and it'll suggest five things to do, and light the way to whichever you pick.
 * **Nothing to buy** with real money, and nobody else can talk to whoever's playing.
@@ -24,6 +24,8 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 | Read or change the code | [How it's made](#engineering) |
 
 ## A look around
+
+![Four pictures from the lessons: Cinder gliding through a dandelion clock, Cinder holding a turnip instead of some glasses, Cinder puffing at a hilltop lamp, and a much bigger Cinder in the village at night](docs/shots/hophill/hophill.jpg)
 
 ![Four pictures from the day out: Mizzle in the snow beside a cloud being a snowman, Mrs. Overhead under the hanging houses of Bellbough, Nought in a tall blue nightcap by the cottage, and Pip saying what the new stars are called](docs/shots/dayout/dayout.jpg)
 
@@ -119,6 +121,7 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 | Version | What changed |
 |---|---|
+| **1.27 · Flying Lessons** | There's a stile in the back yard, and a hill behind it where the post used to teach its dragons to fly. Cinder has three lessons: Up, Fetch, and Mind the Curtains. Then you two decide how big she's going to be. |
 | **1.26 · Everybody Heard** | It's all anybody can talk about. Seventy-five people have something to say about the sky, and some of them know what you called your stars. And there's a teapot in the field: nine people from the Isles have come down to see where YOU live. |
 | **1.25 · Here I Come** | The end of the Starless Isles. Nine stars are out, and thousands are still hiding, because nobody ever said the last bit. Invite everybody. Have a turn at hiding. Count to ten, all together, as loud as you can. Then draw nine stars of your own, and find them over your house at night. |
 | **1.24 · On the Tip of My Tongue** | There's an island that everybody forgot, and it's gone gray. Turn over eight big cards. Two the same, and a quarter of the island comes back: kites, boats, trains, and a great deal of cake. Then there's a cupboard that's much bigger inside, and somebody's giggling in it. |

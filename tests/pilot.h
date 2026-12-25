@@ -139,6 +139,8 @@ void skyfulChecks(void); // See skyful.c
 void skyfulWalk(void);
 void heardChecks(void); // See heard.c
 void heardWalk(void);
+void hillChecks(void); // See hophill.c
+void hillWalk(void);
 void backWithRime(void); // From Nought's. See isles.c
 void umWalk(void);
 bool liveOne(int site);

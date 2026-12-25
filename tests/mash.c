@@ -140,8 +140,10 @@ static int nosy(int visits) {
         // and in a different shuffle each time. Things that belong together
         // are numbered in the order the story wants.
         static const int primes[] = {101, 211, 307, 401, 503, 601, 701, 809};
-        int start = roll(LAST_SITE + 1), stride = primes[roll(COUNT(primes))], found = -1;
-        assert((LAST_SITE + 1) % stride);
+        int start = roll(LAST_SITE + 1), which = roll(COUNT(primes)), found = -1;
+        while (!((LAST_SITE + 1) % primes[which])) // It'd go round and round the same few places
+            which = (which + 1) % COUNT(primes);
+        const int stride = primes[which];
         for (int often = 0; often < 4 && found < 0; often++)
             for (int k = 0; k <= LAST_SITE && found < 0; k++) {
                 int i = (start + k * stride) % (LAST_SITE + 1);

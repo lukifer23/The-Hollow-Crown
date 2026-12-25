@@ -130,6 +130,12 @@ void handleFriends(Game *g, Cmd c) {
         note(g, following(p, k) ? "Ready to explore" : "Resting in Hearthvale");
         return;
     }
+    if (h & SHOT && k == BELLWING && p->hop & STOOD_TALL) { // Big or little, whenever they like
+        growCinder(g, !cinderGrown(p));
+        g->respond = 100;
+        note(g, cinderGrown(p) ? "Taller than the door!" : "Just the size for a nest");
+        return;
+    }
     if (h & X) {
         if (guard && (p->area != FIELD || dist(p->x + 3, p->z - 1) > 20)) {
             note(g, "Visit the bell to give a treat");
@@ -182,7 +188,7 @@ static bool pathFree(int area, Point a, Point b) {
 static Point offsetOf(const Game *g, int kind, Point origin) {
     const Save *p=&g->p;
     float s = sinf(p->yaw), c = cosf(p->yaw);
-    float w = (kind == HARE ? 1.16f : -1.054f) * (p->riding ? 1.37f : 1);
+    float w = (kind == HARE ? 1.16f : cinderGrown(p) ? -1.62f : -1.054f) * (p->riding ? 1.37f : 1);
     static const float offset[] = {1, .74f, -.94f, .43f, -.42f};
     for (int j = 0; j < COUNT(offset); j++) {
         Point pt = {origin.x + c * w * offset[j] + .574f * s, origin.z - s * w * offset[j] + .574f * c};

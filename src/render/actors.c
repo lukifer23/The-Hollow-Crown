@@ -226,6 +226,7 @@ void scene(Game *g) {
         day = fmaxf(day, .74f);
     if (a == KINGS_REST) // Always nearly night, whatever it's doing anywhere else
         day = p.table & DAWN_CAME ? fmaxf(day, .72f) : p.city & LID_OPEN ? .46f : .34f;
+    bellwingGrown(cinderGrown(&p));
     yaw = p.yaw - .936f * g->view.orbit;
     pitch = g->view.pitch;
     eye = (V){g->view.x, g->view.y, g->view.z};
@@ -508,7 +509,7 @@ void scene(Game *g) {
             continue;
         if (i >= NOUGHT && i <= RUNAWAY + 2) // They do their own glowing
             continue;
-        if ((i >= FOLD_SHEEP && i < FOLD_SHEEP + CLOUD_SHEEP) || (i >= TEA_BALL && i < TEA_BALL + TEA_BALLS) || (g->page == TALK && (a == HALFWAY || a == DRIP_END || a == HIGH_TIDE || a == DAWDLE || a == LONG_HALLWAY || a == TOPSY || a == TOPSIDE || a == UM || a == BACK_CUPBOARD || a == DARK_BIT) && i == g->dialog) || (i >= SMALL_CLOUD && i < SMALL_CLOUD + SMALL_CLOUDS && cloudInLine(g, i - SMALL_CLOUD)))
+        if ((i >= FOLD_SHEEP && i < FOLD_SHEEP + CLOUD_SHEEP) || (i >= TEA_BALL && i < TEA_BALL + TEA_BALLS) || (g->page == TALK && (a == HALFWAY || a == DRIP_END || a == HIGH_TIDE || a == DAWDLE || a == LONG_HALLWAY || a == TOPSY || a == TOPSIDE || a == UM || a == BACK_CUPBOARD || a == DARK_BIT || a == HOP_HILL) && i == g->dialog) || (i >= SMALL_CLOUD && i < SMALL_CLOUD + SMALL_CLOUDS && cloudInLine(g, i - SMALL_CLOUD)))
             continue;
         if (g->page == TALK && g->dialog == SHOW_JUDGE && i >= SHOW_JUDGE && i <= SHOW_BENCH + 2)
             continue;
@@ -877,6 +878,8 @@ void scene(Game *g) {
         umScene(g);
     else if (a == BACK_CUPBOARD)
         cupboardScene(g);
+    else if (a == HOP_HILL)
+        hillScene(g);
     else if (a == DARK_BIT)
         darkScene(g);
     else if (a == TEAPOT_ROOM)

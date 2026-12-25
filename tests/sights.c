@@ -229,6 +229,53 @@ static void atTheTeapot(char *list, bool sea) {
         picture(name);
     }
 }
+// HILL="name hop x z yaw what n clock ex ey ez yaw pitch;..." is Hop Hill with those lessons done. "fly" n is that far into lesson one, "fetch" n and "puff" n
+// are a moment later, "tall" n is the measuring post (1 for big), "talk" n a site, "road" n goes for a walk in that place, "friends" is her page.
+static void onTheHill(char *list) {
+    for (char *s = strtok(list, ";"); s; s = strtok(NULL, ";")) {
+        char name[40], what[20];
+        int n, clock;
+        unsigned bits;
+        float x, z, face, ex, ey, ez, ew, ep;
+        assert(sscanf(s, "%39s %x %f %f %f %19s %d %d %f %f %f %f %f", name, &bits, &x, &z, &face, what, &n, &clock, &ex, &ey, &ez, &ew, &ep) == 13);
+        Save p = everywhere;
+        p.hop = bits, p.area = !strcmp(what, "road") || !strcmp(what, "friends") ? n : HOP_HILL, p.x = x, p.z = z, p.yaw = face, p.clock = clock;
+        p.flags |= COMPANION, p.resting = 0;
+        static Game h;
+        h = (Game){.p = p, .opt = {.mode = 1, .res = 2, .steady = true}};
+        resume(&h, h.p);
+        h.p.x = x, h.p.z = z, h.p.yaw = h.face = face, h.page = PLAY, h.notice = 0;
+        for (int t = 0; t < 30; t++)
+            step(&h, (Cmd){0});
+        h.notice = 0;
+        int wait = 0;
+        if (!strcmp(what, "talk"))
+            interact(&h, n), h.speaking = 400;
+        else if (!strcmp(what, "fly"))
+            interact(&h, TOP_STEP), wait = n;
+        else if (!strcmp(what, "fetch"))
+            interact(&h, HILL_FIND + n % 10), wait = n / 10 ? n / 10 : 70;
+        else if (!strcmp(what, "puff"))
+            interact(&h, HILL_LAMP + n), wait = 18;
+        else if (!strcmp(what, "tall"))
+            interact(&h, TALL_POST), h.hill.little = !n;
+        else if (!strcmp(what, "friends"))
+            h.page = BOOK, h.bookTab = FRIENDS, h.row = 1;
+        else if (!strcmp(what, "road"))
+            wait = 260;
+        else
+            wait = n;
+        for (int t = 0; t < wait; t++)
+            step(&h, (Cmd){0});
+        h.notice = strcmp(what, "fly") ? 0 : h.notice;
+        for (int i = 0; i < 12; i++)
+            __real_frame(&h);
+        where = (V){ex, ey, ez}, toward = ew, tipped = ep, placed = ey != 0;
+        __real_frame(&h);
+        placed = false;
+        picture(name);
+    }
+}
 // FAIR="name made area x z yaw what n clock ex ey ez yaw pitch;..." is the Midwinter Fair with those bits. "page" n is the feast, "stall" n a game
 // with a shot in the air, "bench" n is a job (add 100 for halfway through it), "talk" n a site, and "walk" just stands there.
 static void atTheFair(char *list) {
@@ -284,6 +331,10 @@ bool __wrap_frame(Game *g) {
     }
     if (getenv("POT")) {
         atTheTeapot(strdup(getenv("POT")), false);
+        exit(0);
+    }
+    if (getenv("HILL")) {
+        onTheHill(strdup(getenv("HILL")));
         exit(0);
     }
     if (getenv("FAIR")) {

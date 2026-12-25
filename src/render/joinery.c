@@ -432,7 +432,7 @@ void nookFurniture(const Game *g) {
         float t = g->poseTime * DT;
         at.x -= .041f * sinf(face);
         at.y += .353f;
-        float size = kind == HARE ? .864f : .572f + .011f * g->p.drakeBond;
+        float size = kind == HARE ? .864f : (cinderGrown(&g->p) ? .73f : .572f) + .011f * g->p.drakeBond;
         restingFriend(at, face + PI, t, size, kind, finerOn(&g->p, kind == HARE ? RABBIT_PLACE : BELLWING_PLACE));
         stats.actors++;
     }

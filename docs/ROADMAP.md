@@ -88,67 +88,78 @@ The owner approved this on 24 December 2026. Each release is finished, tested an
 * [x] **1.24 · On the Tip of My Tongue.** [An island everybody forgot, and the star who went first](TRAVELERS_GUIDE.md#on-the-tip-of-my-tongue).
 * [x] **1.25 · Here I Come.** [A skyful of stars, and nine that you drew](TRAVELERS_GUIDE.md#here-i-come). It had [a longer check on a real Tekko](VALIDATION.md#physical-125) than the others.
 
-### 1.26 to 1.51
+### 1.26 to 1.53
 
-Approved the same day. 1.10, 1.30, 1.40 and 1.50 add nothing new and are for speed, saves, the story and a full check on a real Tekko.
+Approved the same day, and changed on 25 December 2026 to make room for mysteries, a pass over home, and a second house. 1.10, 1.30, 1.42 and 1.52 add nothing new and are for speed, saves, the story and a full check on a real Tekko.
+
+Every new place is looked over before its full checks: nothing flat, nothing that jumps about, and nothing you can't find.
 
 **The Dragon Roads**
 
 * [x] **1.26 · Everybody Heard.** [Seventy-five opinions, nine visitors and one for supper](TRAVELERS_GUIDE.md#everybody-heard).
-* [ ] **1.27 · Cinder grows up.** She learns to glide, fetch and light lamps. She can stay small for anybody who likes her that way.
+* [x] **1.27 · Flying Lessons.** [Cinder learns to glide, fetch and light lamps, and grows up if you'd both like that](TRAVELERS_GUIDE.md#flying-lessons).
 * [ ] **1.28 · The old post roads.** A new campaign. Where the other post dragons went, and the letters still to deliver.
 * [ ] **1.29 · Warm Rock.** A dragon valley with nests, hot springs and a school for very small dragons.
 * [ ] **1.30 · Safe and sound again.** Reliability.
 * [ ] **1.31 · Six kinds of dragon.** Each with a story and a page.
 * [ ] **1.32 · Wings and weather.** Better flying: races, rescues and cloud caves.
 * [ ] **1.33 · The grumbling peak.** Sky fights and a storm to calm. Every fight can be settled kindly.
-* [ ] **1.34 · A roost at home.** A dragon house by the cottage.
+* [ ] **1.34 · A roost at home.** A dragon house by the cottage, and another pass over the cottage itself, inside and out.
 * [ ] **1.35 · All the post delivered.** The finale.
+
+**Whodunits**
+
+Something's happened, and nobody's owning up. Look for clues, talk to people, and the casebook remembers what they said. Notice when two stories don't match, then get everybody together and say who it was. A wrong guess only means another look. Whoever did it had a reason, and it's a funny one or a kind one.
+
+* [ ] **1.36 · The casebook.** The first case, in Brindlewick, along with another pass over the town: better details, not lots more of them.
+* [ ] **1.37 · A key to the capital.** A second home, in King's Rest, and a case of its own.
+
+More follow in 1.39, 1.46 and the city on stilts.
 
 **Friends and deep places**
 
-* [ ] **1.36 · Good company.** Friends, pets and dragons get better at helping and staying close.
-* [ ] **1.37 · Everybody's day.** Routines, birthdays, friendships and small quarrels to mend.
-* [ ] **1.38 · Under the green water.** A lake to dive in, a village and a sunken theater.
-* [ ] **1.39 · The art pass.** The plainest places, faces, skies and rooms again.
-* [ ] **1.40 · Safe and sound, third time.** Reliability.
-* [ ] **1.41 · The warden's trials.** New fights and team moves. All optional.
-* [ ] **1.42 · Three schools of magic.** Frost, Glow and Growing, each with a teacher, a place and puzzles.
-* [ ] **1.43 · The traveling fair.** It moves from town to town.
+* [ ] **1.38 · Good company.** Friends, pets and dragons get better at helping and staying close.
+* [ ] **1.39 · Everybody's day.** Routines, birthdays, friendships and small quarrels to mend. When everybody has somewhere to be, somebody wasn't there, so there's a case in one of the older towns.
+* [ ] **1.40 · Under the green water.** A lake to dive in, a village and a sunken theater.
+* [ ] **1.41 · The art pass.** The plainest places, faces, skies and rooms again.
+* [ ] **1.42 · Safe and sound, third time.** Reliability, smoothness in the newest places, and one long read for continuity.
+* [ ] **1.43 · The warden's trials.** New fights and team moves. All optional.
+* [ ] **1.44 · Three schools of magic.** Frost, Glow and Growing, each with a teacher, a place and puzzles.
+* [ ] **1.45 · The traveling fair.** It moves from town to town.
 
 **The far shore**
 
-* [ ] **1.44 · A ship with a kitchen.** Built with friends from every town.
-* [ ] **1.45 to 1.48 · Four new lands.** A jungle of bells, a desert of clocks, a city on stilts and a forest that walks.
-* [ ] **1.49 · Threads together.** Long stories meet. The mysteries kept on purpose stay kept.
-* [ ] **1.50 · The golden edition.** The whole game played, polished and checked on every Tekko.
-* [ ] **1.51 · Home by supper.** The finale, in Brindlewick.
+* [ ] **1.46 · A ship with a kitchen.** Built with friends from every town. There's a case on board, and nobody can leave.
+* [ ] **1.47 to 1.50 · Four new lands.** A jungle of bells, a desert of clocks, a city on stilts, with a case of its own, and a forest that walks.
+* [ ] **1.51 · Threads together.** Long stories meet. The mysteries kept on purpose stay kept.
+* [ ] **1.52 · The golden edition.** The whole game played, polished and checked on every Tekko.
+* [ ] **1.53 · Home by supper.** The finale, in Brindlewick.
 
-### 1.52 to 1.75
+### 1.54 to 1.77
 
-Approved on 24 December 2026. 1.60 and 1.74 add nothing new.
+Approved on 24 December 2026, and moved back by two the day after. 1.62 and 1.76 add nothing new.
 
 **Very small**
 
-* [ ] **1.52 · The mouse at the door.** A thimble of tea makes you the size of a mouse, and your own cottage becomes a country.
-* [ ] **1.53 to 1.57 · Five small places.** Under the floor, the long grass, the bakery at night, inside the bell tower and the pond from below. Each has a town, a story, creatures and a puzzle.
-* [ ] **1.58 · Sasha is a mountain.** The pets at their full size, and you not at yours.
-* [ ] **1.59 · Big again.** The finale. The small folk keep a door open.
+* [ ] **1.54 · The mouse at the door.** A thimble of tea makes you the size of a mouse, and your own cottage becomes a country.
+* [ ] **1.55 to 1.59 · Five small places.** Under the floor, the long grass, the bakery at night, inside the bell tower and the pond from below. Each has a town, a story, creatures and a puzzle.
+* [ ] **1.60 · Sasha is a mountain.** The pets at their full size, and you not at yours.
+* [ ] **1.61 · Big again.** The finale. The small folk keep a door open.
 
 **A town of your own**
 
-* [ ] **1.60 · Safe and sound, fourth time.** Reliability.
-* [ ] **1.61 · An empty valley.** Pick the spot, name the town and light its first lamp.
-* [ ] **1.62 to 1.65 · Somebody moves in.** Houses, shops, a school and a harbor to choose, place and paint.
-* [ ] **1.66 · The art pass, again.** The plainest places, creatures and rooms, with pictures from before and after.
-* [ ] **1.67 · Its own bell.** The town's first festival.
+* [ ] **1.62 · Safe and sound, fourth time.** Reliability.
+* [ ] **1.63 · An empty valley.** Pick the spot, name the town and light its first lamp.
+* [ ] **1.64 to 1.67 · Somebody moves in.** Houses, shops, a school and a harbor to choose, place and paint.
+* [ ] **1.68 · The art pass, again.** The plainest places, creatures and rooms, with pictures from before and after.
+* [ ] **1.69 · Its own bell.** The town's first festival.
 
 **The night the moon came down**
 
-* [ ] **1.68 · A very large visitor.** The moon lands in a field and is embarrassed about it.
-* [ ] **1.69 to 1.73 · Five borrowed lights.** Each in a new place, with a guardian, a story and a boss who can be won over.
-* [ ] **1.74 · The platinum edition.** The whole game played, polished and checked on every Tekko.
-* [ ] **1.75 · Goodnight, everybody.** The moon goes home, and every friend comes to wave.
+* [ ] **1.70 · A very large visitor.** The moon lands in a field and is embarrassed about it.
+* [ ] **1.71 to 1.75 · Five borrowed lights.** Each in a new place, with a guardian, a story and a boss who can be won over.
+* [ ] **1.76 · The platinum edition.** The whole game played, polished and checked on every Tekko.
+* [ ] **1.77 · Goodnight, everybody.** The moon goes home, and every friend comes to wave.
 
 ### Asked for next
 

@@ -1303,3 +1303,11 @@ The nine visitors are places of their own from `DAY_OUT` on. They're only solid 
 `p->heard` is three words: 75 opinions, nine visitors, and Nought.
 
 **Scenery that stands still** is put away in graphics memory the first time it's seen. No more than 240 KB of it goes in one frame now, and the rest waits for the next. See [stills.c](../src/render/stills.c).
+
+## Hop Hill
+
+[hophill.c](../src/game/hophill.c) has the three lessons, [hillplan.c](../src/game/hillplan.c) says where things are, and [render/hophill.c](../src/render/hophill.c) draws them. It's a side notice, like the Midwinter Fair, and not part of the campaign.
+
+`p->hop` is 22 bits: been there, met her, five clocks, five finds, seven lamps, measured, grown, and today's present. `validHop` won't have a later lesson without the earlier ones.
+
+`cinderSize` is the only place that says how big she is. `bellwingGrown` in [beasts.c](../src/render/beasts.c) gives her the longer neck, crest and horns.

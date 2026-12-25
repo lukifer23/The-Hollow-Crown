@@ -91,6 +91,8 @@ void roostOnTines(const Joint *head, float t, float speed);
 void fireTern(V foot, const FlightPath *f, float t);
 Joint sailback(SkyPose p, float t, bool far);
 void drake(V origin, float angle, float time, float size, float flight, float call, int worn);
+void bellwingGrown(bool on); // Cinder, the way she'd like to be
+void drakeAloft(V origin, float angle, float t, float size, float flap, float bank, float dive, int worn);
 void trailDrake(const Buddy *b, int area, float height, float t, float size, bool bell, int worn);
 void hare(V origin, float angle, float time, float size, float phase, float hop, int worn);
 void restingFriend(V cushion, float angle, float t, float size, int kind, int worn);

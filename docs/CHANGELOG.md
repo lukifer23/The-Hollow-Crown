@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.27 · Flying Lessons** | There's a stile in the back yard, and a hill behind it where the post used to teach its dragons to fly. Cinder has three lessons: Up, Fetch, and Mind the Curtains. Then you two decide how big she's going to be. |
 | **1.26 · Everybody Heard** | It's all anybody can talk about. Seventy-five people have something to say about the sky, and some of them know what you called your stars. And there's a teapot in the field: nine people from the Isles have come down to see where YOU live. |
 | **1.25 · Here I Come** | The end of the Starless Isles. Nine stars are out, and thousands are still hiding, because nobody ever said the last bit. Invite everybody. Have a turn at hiding. Count to ten, all together, as loud as you can. Then draw nine stars of your own, and find them over your house at night. |
 | **1.24 · On the Tip of My Tongue** | There's an island that everybody forgot, and it's gone gray. Turn over eight big cards. Two the same, and a quarter of the island comes back: kites, boats, trains, and a great deal of cake. Then there's a cupboard that's much bigger inside, and somebody's giggling in it. |

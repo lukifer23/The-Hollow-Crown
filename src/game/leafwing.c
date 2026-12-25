@@ -21,10 +21,12 @@ void windLift(Game *g, Cmd c) {
         m->queueJump = 0;
         // Coast along the descending path, with a small, bounded
         // braking impulse on opening late. It cannot generate lift.
-        if (g->vy < -1.21f)
-            g->vy = fminf(-1.21f, g->vy + .711f);
+        // Somebody who's passed lesson one takes a corner each.
+        const float sink = canGlide(&g->p) && following(&g->p, BELLWING) ? -.84f : -1.21f;
+        if (g->vy < sink)
+            g->vy = fminf(sink, g->vy + .711f);
         else
-            g->vy = fmaxf(-1.21f, g->vy - 17 * DT);
+            g->vy = fmaxf(sink, g->vy - 17 * DT);
     } else {
         g->vy -= (airy(g->p.area) ? ISLE_FALL : 17) * DT;
         if (was && (c.hit & B))

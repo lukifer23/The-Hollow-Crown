@@ -171,6 +171,9 @@ void berryRocker(float t);
 void hiveLamp(float t);
 void wingScreen(void);
 void laneGate(void);
+void hillGround(void); // Hop Hill. See hophill.c
+void hillStile(void);
+void hillScene(const Game *g);
 void setAlong(const Game *g, V feet, float face);
 void osierRoom(void);
 void osierScene(const Game *g);

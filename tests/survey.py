@@ -58,8 +58,16 @@ print("PASS four survey sheets, graded lanes and fourteen invalid edits")
 import re
 from pathlib import Path
 _rooms = re.findall(r"\[([A-Z_]+)\] = \{\"[^\"]+\", [\d.]+f?, [\d.]+f?, true\}", Path("src/game/sites.c").read_text())
+_places = re.findall(r"^ *\[([A-Z_]+)\] = \{\"[^\"]+\", [\w.]+, [\w.]+, (?:true|false)\}", Path("src/game/sites.c").read_text(), re.M)
 _drawn = set(re.findall(r"\bcase ([A-Z_]+):", Path("src/render/plans.c").read_text()))
 _named = Path("src/render/plans.c").read_text()
 _lost = [r for r in _rooms if r not in _drawn and r != "VAULT" and f"area == {r}" not in _named]
 assert not _lost and len(_rooms) > 40, _lost
+# And it isn't any good unless the page opens. Everywhere that isn't open country has to be on one
+_mapped = set(re.findall(r"\bcase ([A-Z_]+):", _named[_named.index("void underMap("):])) | set(re.findall(r"area == ([A-Z_]+)", _named[_named.index("void underMap("):]))
+_open = set(re.findall(r"^    F\(([A-Z_]+),", Path("src/game/country.h").read_text(), re.M))
+_lost = [r for r in _places if r not in _open | {"KITE_SEA", "TRAINING", "HOME", "INN", "VAULT"} and r not in _mapped]
+assert not _lost and len(_places) > 60 and len(_open) == 7, (_lost, len(_places), _open)
+assert "else if (ownMap(g->p.area))\n        underMap(g);" in Path("src/render/journal.c").read_text()
+print(f"PASS {len(_places)} places, and each one opens at the right page")
 print(f"PASS {len(_rooms)} rooms each have their own map")

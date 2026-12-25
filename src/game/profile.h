@@ -240,6 +240,7 @@ typedef struct {
     int toastTill, quietTill, cocoaTill;
     uint16_t wildLife[WILD_PAGES]; // Eight neighbors, and the frames they go in. See wilds.h.
     unsigned frames;
+    unsigned hop; // Flying lessons, and how big Cinder is. See hophill.h.
     unsigned heard[HEARD_WORDS]; // What they thought of the sky, and who's on the outing. See heard.h.
     unsigned news[NEWS_WORDS]; // Who has told you theirs, and which chairs you've sat in. See news.h.
     uint32_t folkMet[FOLK_WORDS], folkKnown[FOLK_WORDS]; // Everybody you've said hello to, and everybody you know. See everybody.h.

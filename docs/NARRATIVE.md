@@ -701,3 +701,12 @@ After the Isles, 1.26. The other half of *What happened next*.
 * **They go home at six.** That's why you can find them in the Isles as well. Nobody has to explain it.
 * **Nought has never been anywhere.** Coming for supper is the biggest thing that Nought has ever done, and Nought doesn't make a fuss about it.
 * **The Under-Deep had never heard of a sky.** Nod and Tuck have now seen one. They've had to sit down.
+
+## Flying Lessons
+
+Hop Hill, 1.27.
+
+* **It was the post's flying school.** Auntie Billow has taught two hundred and six dragons, and never flown. She gets dizzy on a stool.
+* **Little isn't unfinished.** Staying small is never called giving up, waiting or not being ready. She writes "Just right" and underlines it.
+* **It's never the last word.** The size can change as often as anybody likes, and nobody minds.
+* **She leaves the lamps on.** "They still go out, you know. Somewhere." She doesn't say who, and doesn't know where. The old post roads begin there.

@@ -62,6 +62,8 @@ static void floodLayout(int area, int startZ, int chair) {
     g.p.year = WHEEL_SEEN;
     g.p.wild = WILD_BITS;
     g.p.made = SAW_SNOWFAIR;
+    g.p.flags |= HATCH; // Or nobody needs flying lessons
+    g.p.hop = area == HOP_HILL ? SAW_HILL | MET_BILLOW : 0;
     g.p.lake = SAW_OSIER | 7u * RAISED | 7u * SAW_LAKE | MY_BOAT;
     g.p.ember = EMBER_BITS;
     g.p.deep = DEEP_BITS;
@@ -402,6 +404,7 @@ void reachChecks(void) {
     flood(TOPSIDE, -18.6f);
     flood(UM, -11);
     flood(BACK_CUPBOARD, -18.6f);
+    flood(HOP_HILL, -18.5f);
     flood(DARK_BIT, -17.5f);
     floodLayout(GULLY, -15, 1);
     for (int k = 0; k < HOLLOWS; k++)

@@ -102,6 +102,8 @@ void look(float x, float z, float pitch) {
     }
     for (int n = 0; n < 18; n++)
         cmd((Cmd){0});
+    if (g.page != PLAY || fabsf(g.pitch - pitch) >= .01f)
+        fprintf(stderr, "Looking from page %d at %.2f, not %.2f\n", g.page, g.pitch, pitch);
     assert(fabsf(remainderf(g.p.yaw - angle, 2 * PI)) < .01f && fabsf(g.pitch - pitch) < .01f);
 }
 

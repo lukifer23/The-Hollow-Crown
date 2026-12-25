@@ -1,7 +1,9 @@
 #ifdef NDEBUG
 #undef NDEBUG
 #endif
+
 #include "interface.h"
+void bellwingGrown(bool on); // rig.h
 #include "country.h"
 #include "dungeon.h"
 #include "interface.h"
@@ -543,6 +545,34 @@ int main(int argc, char **argv) {
             scan(how < 5 ? "Osier" : "Everybody coming home", true, one ? 20 : 0);
             places_++;
         }
+        country = FIELD;
+    }
+    if (MINE(329)) { // Hop Hill, before, during and after. Then the measuring post, both ways, and the stile at home
+        static const unsigned how[] = {SAW_HILL, SAW_HILL | MET_BILLOW, SAW_HILL | MET_BILLOW | EVERY_CLOCK, SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND, HOP_BITS & ~BROUGHT_ONE & ~GROWN_UP, HOP_BITS & ~BROUGHT_ONE,
+                                       SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND, HOP_BITS & ~BROUGHT_ONE};
+        allowed = .012f;
+        country = HOP_HILL;
+        for (int k = 0; k < 10; k++) {
+            wide = HILL_WIDE + 3, deep = HILL_DEEP + 3;
+            g = (Game){0};
+            g.p = (Save){.hp = 100, .weapon = SWORD, .area = HOP_HILL, .x = 0, .z = -7, .flags = ARMED | DEED | HATCH, .drakeBond = 5, .hop = how[k % 8]};
+            g.page = k == 1 || k == 7 ? HILL_GLIDE : k >= 8 ? HILL_TALL : PLAY, g.poseTime = 77 + 40 * k;
+            g.hill = (HillTrip){.here = true, .x = k == 1 || k == 7 ? 2 : -1.2f, .y = k == 1 || k == 7 ? 4 : 0, .z = -6, .yaw = 2, .settled = 1, .air = k == 1 || k == 7 ? 90 : 0, .flaps = 3, .flap = k == 7 ? 20 : 0, .wind = k == 3 ? WIND_EVERY - 30 : 20, .little = k == 8};
+            if (k == 2)
+                g.hill.fetch = 2, g.hill.left = 60, g.hill.carrying = true, g.hill.settled = 0, g.hill.y = 1;
+            if (k == 6)
+                g.hill.puff = 14, g.hill.target = 3, g.hill.taking[2] = 60, g.hill.settled = 0, g.hill.x = -12.6f, g.hill.y = 1.5f, g.hill.z = 1.4f, g.hill.yaw = -PI / 2;
+            eye = k == 6 ? (V){-8, 2, 1} : k >= 8 ? (V){5.7f, 1.75f, -8.5f} : (V){0, 2.6f, -11};
+            bellwingGrown(cinderGrown(&g.p));
+            nv = printCount = 0;
+            hillGround();
+            hillScene(&g);
+            assert(nv > 1500);
+            scan("Hop Hill", false, one ? 20 : 0);
+            places_++;
+        }
+        bellwingGrown(false);
+        wide = deep = 1e9f;
         country = FIELD;
     }
     if (MINE(328)) { // The fair, empty, half ready, in the middle of each game and all through supper. Then the shed, and the gate at home

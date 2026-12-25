@@ -62,7 +62,8 @@ void coverCompany(const Game *g) {
         Buddy b = {.active = true, .x = p->x + 1.02f, .z = p->z + .9f, .yaw = 3.4f};
         float y = ground(b.x, b.z);
         contact(FIELD, b.x, b.z, .61f, .492f, 90);
-        trailDrake(&b, FIELD, y, t, .516f + .027f * p->drakeBond, false, finerOn(p, BELLWING_PLACE));
+        bellwingGrown(cinderGrown(p));
+        trailDrake(&b, FIELD, y, t, cinderSize(p), false, finerOn(p, BELLWING_PLACE));
         ++stats.actors;
     }
     if (p->sunhart & COURIER) {

@@ -264,6 +264,14 @@ static void menu(Game *g, Cmd c) {
         potChoiceInput(g, c.hit);
         return;
     }
+    if (g->page == HILL_GLIDE) {
+        hillGlideInput(g, c);
+        return;
+    }
+    if (g->page == HILL_TALL) {
+        hillTallInput(g, c.hit);
+        return;
+    }
     if (g->page == STAR_PAGE) {
         starInput(g, c.hit);
         return;
@@ -753,6 +761,7 @@ static void playTick(Game *g, Cmd c) {
     topsyTick(g);
     umTick(g);
     skyfulTick(g);
+    hillTick(g);
     if (g->saved)
         g->saved--;
     if (g->respond)

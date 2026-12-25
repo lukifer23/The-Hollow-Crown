@@ -2180,3 +2180,14 @@ least(outing,"hotDinners",(180,20,460,280),lambda r,g,b:r>150 and 50<g<150 and b
 least(outing,"cloudFallenDown",(0,150,300,290),lambda r,g,b:b>110 and abs(r-g)<30 and b>r+15 and r>60,6000) # Rumble, being a snowman
 assert len({outing[k].tobytes() for k in outing}) == 12
 print("PASS nine visitors, one opinion and somebody for supper")
+lessons = capture(("overTheStile","auntieBillow","offTheTopStep","aLovelyTurnip","someGlasses","mindTheCurtains","howBigIsCinder","tallerThanTheDoor","bigOnTheBell"), width=640, route="build/flyinglessons.txt", index="build/flyinglessons-points.txt", verify=True)
+teal = lambda r,g,b:r<90 and g>110 and b>110 and abs(g-b)<50
+least(lessons,"overTheStile",(80,280,230,430),teal,1500) # Somebody small, at your side
+least(lessons,"offTheTopStep",(200,180,440,340),teal,700) # And up in the air
+least(lessons,"aLovelyTurnip",(150,230,240,300),lambda r,g,b:r>130 and b>130 and g<120,60) # A turnip
+least(lessons,"mindTheCurtains",(60,120,300,300),lambda r,g,b:r>200 and 110<g<190 and b<90,900) # Wings, by a lamp
+little, big = (sum(map(lambda p:teal(*p), lessons[k].crop((200,40,460,290)).getdata())) for k in ("howBigIsCinder","tallerThanTheDoor"))
+assert big > 1.6*max(little,1), (little,big) # Taller than the door
+least(lessons,"auntieBillow",(180,20,480,290),lambda r,g,b:r>150 and g<110 and b<90,4000)
+assert len({lessons[k].tobytes() for k in lessons}) == 9
+print("PASS three lessons, one turnip and somebody big")

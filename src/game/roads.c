@@ -201,6 +201,14 @@ const Task *roadTo(int from, int to) {
     static const Task under = {0, CELLAR_HATCH, "Down under the rug"}, upstairs = {0, CELLAR_OUT, "Up to the cottage"};
     static const Task bigDoor = {0, BIG_DOOR, "Into the big room"}, bigOut = {0, BIG_OUT, "Back to the cottage"}, yardDoor = {0, YARD_DOOR, "Out to the yard"}, indoors = {0, YARD_OUT, "Back indoors"}, bookcase = {0, SNUG_DOOR, "Through the bookcase"}, bigAgain = {0, SNUG_OUT, "Back to the big room"};
     static const Task lane = {0, LANE_GATE, "The gate at the back of the yard"}, down = {0, LANE_OUT, "Down the lane, and home"}, shed = {0, SHED_DOOR, "The Making Shed"}, fairAgain = {0, SHED_OUT, "Out to the fair"};
+    static const Task stile = {0, HILL_STILE, "The stile, on the west side of the yard"}, offHill = {0, HILL_OUT, "Over the stile, and home"};
+    if (from == HOP_HILL && to != from)
+        return &offHill;
+    if (to == HOP_HILL && from != to) {
+        if (from == BACK_YARD)
+            return &stile;
+        to = BACK_YARD;
+    }
     if (from == SHED_ROOM && to != from)
         return &fairAgain;
     if (from == SNOW_FAIR && to != from)

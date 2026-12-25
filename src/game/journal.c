@@ -74,6 +74,8 @@ const Task *questStep(const Game *g, int quest) {
         return huntTask(p);
     if (p->area == OSIER_TOWN)
         return roadTo(OSIER_TOWN, FIELD);
+    if (p->area == HOP_HILL)
+        return hillTask(p) ? hillTask(p) : roadTo(HOP_HILL, HOME);
     if (p->area == SNOW_FAIR || p->area == SHED_ROOM)
         return roadTo(p->area, HOME);
     if (p->area == GULLY)
@@ -267,6 +269,8 @@ const char *hintFor(const Game *g, int quest) {
     }
     if (p->area == SHED_ROOM)
         return "Choose something at the bench, and press A when the needle's over the mark. There's no such thing as a wrong stitch.";
+    if (p->area == HOP_HILL)
+        return hillHint(p);
     if (p->area == SNOW_FAIR)
         return p->made & FEASTED ? "The fair's staying as long as the snow does. Every game's free, and you can ring for supper whenever you like."
                                  : "Three lanterns to win, and three to make in the shed. Hang all six on the great tree, put five things on the table, and ring for supper.";

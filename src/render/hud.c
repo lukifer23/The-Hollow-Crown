@@ -527,6 +527,10 @@ void hud(Game *g) {
     case POT_FLIGHT:
         flightPanel(g);
         break;
+    case HILL_GLIDE:
+    case HILL_TALL:
+        hillPanel(g);
+        break;
     case STAR_PAGE:
         starPage(g);
         break;

@@ -446,6 +446,8 @@ void room(int a) {
         umGround();
     else if (a == BACK_CUPBOARD)
         cupboardRoom();
+    else if (a == HOP_HILL)
+        hillGround();
     else if (a == DARK_BIT)
         darkRoom();
     else if (a == TEAPOT_ROOM)

@@ -29,7 +29,8 @@ void portraitPet(Game *g) {
     } else {
         float call = g->respond ? .727f + .242f * sinf(t * 9) : .083f;
         v.y = .357f + .194f * call;
-        drake(v, angle, t, .579f, .495f, call, showing(g, BELLWING_PLACE));
+        v.y -= cinderGrown(&g->p) ? .16f : 0;
+        drake(v, angle, t, cinderGrown(&g->p) ? .62f : .579f, .495f, call, showing(g, BELLWING_PLACE));
     }
     stats.actors++;
 }
@@ -40,7 +41,7 @@ void partyMembers(Game *g) {
         float d = dist(b->x - eye.x, b->z - eye.z);
         // A full wing can pass through the eye even when the body is
         // outside the lens. Include its span in the first-person cut.
-        float near = k == BELLWING && g->opt.firstPerson ? 2.43f : 1.173f;
+        float near = k == BELLWING && g->opt.firstPerson ? 2.43f * (cinderGrown(&g->p) ? 1.5f : 1) : cinderGrown(&g->p) ? 1.7f : 1.173f;
         if (!b->active || d < near || d > 32 || !inView(b->x, b->z, 1.32f))
             continue;
         float y = surface(g->p.area, b->x, b->z);
@@ -50,8 +51,10 @@ void partyMembers(Game *g) {
         } else {
             bool bell = g->p.area == FIELD && !following(&g->p, k);
             if (!bell)
-                contact(g->p.area, b->x, b->z, .61, .492, 99);
-            trailDrake(b, g->p.area, y, t, .516f + .027f * g->p.drakeBond, bell, showing(g, BELLWING_PLACE));
+                contact(g->p.area, b->x, b->z, .95f * cinderSize(&g->p), .76f * cinderSize(&g->p), 99);
+            trailDrake(b, g->p.area, y, t, cinderSize(&g->p), bell, showing(g, BELLWING_PLACE));
+            if (canLight(&g->p) && day < .62f) // Lesson three
+                glowPool(g->p.area, b->x, b->z, 2.6f, (int)(150 * clamp((.62f - day) * 5, 0, 1)), 0xffcf7a);
         }
         stats.actors++;
     }
@@ -184,5 +187,7 @@ void friendPanel(Game *g) {
     else
         label(309, 346, 0, CREAM, "X   Give %s    %d", item(treat)->name, stock(p, treat));
     label(309, 378, 0, CREAM, "Y   Choose a nickname");
+    if (k == BELLWING && p->hop & STOOD_TALL)
+        label(452, 413, 0, CREAM, "R2   %s", cinderGrown(p) ? "Be little" : "Be big");
     label(309, 413, 0, MUTED, "B   Close");
 }

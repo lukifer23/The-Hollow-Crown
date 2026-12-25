@@ -227,6 +227,10 @@ Soundscape listenTo(const Game *g) {
     } else if (a == UM) { // One line of it, till the rest comes back
         s.theme = umBack(p) ? M_REMEMBERED : M_FORGOTTEN;
         s.birds = umBack(p);
+    } else if (a == HOP_HILL) {
+        s.theme = M_TIPTOP;
+        s.wind = hillWindy(g) ? .42f : .1f;
+        s.birds = .5f;
     } else if (a == DARK_BIT) {
         s.theme = p->z > DARK_LINE && !shushSettled(p) ? M_SHHH : M_HIDEANDSEEK;
         s.birds = 0;

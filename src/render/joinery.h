@@ -6,6 +6,7 @@
 enum { OAKDARK = 0x5f3a34, OAK = 0x8d5a3c, HONEYPINE = 0xc48a54, LINEN = 0xf6ecd2, BRASSY = 0xe8b04c, INKY = 0x2c2a44 };
 enum { CEILING_AT = 5 };
 void laneGate(void); // snowfair.c
+void hillStile(void); // hophill.c
 void rug(float x, float z, float r, Color a, Color b);
 void legs(float x, float z, float w, float d, float h, Color c);
 void ledge(const Face *f, float u, float y, float half, Color c);

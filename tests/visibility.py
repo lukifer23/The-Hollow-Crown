@@ -100,4 +100,5 @@ compare("playtime", "fiveMoreMinutes dawdle missThimble late onlyThree weAreALin
 compare("topsy", "holdOnToYourHat topsy goodbye shoesForYourHead helloAtLast theOtherWayUp sevenLanterns numberEightWinks grandBallroom uncleLoft mayIHaveThisOne numberEight".split())
 compare("um", "justSayUm um whatsername notTheSame twoTheSame aQuarterOfIt allOfIt biggerInside youreHot youCameForMe underTheRug flops numberNine".split())
 compare("dayout", "pipKnowsYou onAnOuting cloudFallenDown waterInAHole hungProperly bigStoneHoot havingASit hotDinners allGotNames goesInAndOut cameForSupper everybodyHeard".split())
+compare("flyinglessons", "overTheStile auntieBillow offTheTopStep aLovelyTurnip someGlasses mindTheCurtains howBigIsCinder tallerThanTheDoor bigOnTheBell".split())
 compare("hereicome", "somethingLoud everybodyCame theDarkBit justEyes shhh doYouKnowWhatElse sayItWithUs hereICome everythingThereIs joinThemUp whatsItCalled theOnesThatAreUs".split())

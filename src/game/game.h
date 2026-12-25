@@ -6,6 +6,7 @@
 #include <string.h>
 #include "news.h"
 #include "heard.h"
+#include "hophill.h"
 #include "whatnext.h"
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
@@ -133,6 +134,8 @@ enum {
     MAKING_PAGE, // Fifteen things to make by hand
     POT_FLIGHT,  // Twelve rings of steam. See teapot.h
     POT_CHOICE,  // Where to? See sea.h
+    HILL_GLIDE,  // Lesson one. See hophill.h
+    HILL_TALL,   // And how big to be
     STAR_PAGE    // Nine stars, wherever you like. See skyful.h
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
@@ -208,7 +211,7 @@ enum {
 typedef struct {
     uint64_t chapters, sides; // One bit each, and room for 64 of either
 } BoardNews;
-enum { LIST_SIDES = 52 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_SIDES = 53 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_ASIDE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -408,6 +411,7 @@ enum {
     UM = 114, // It's on the tip of my tongue. See um.h.
     BACK_CUPBOARD = 115,
     DARK_BIT = 116, // Round the back of Nought's. See skyful.h.
+    HOP_HILL = 117, // Over the stile from the yard. See hophill.h.
     AREAS
 };
 typedef struct {
@@ -1197,6 +1201,15 @@ enum {
     HUSH_JAR,
     DAY_OUT, // Nine of them, one to a town. See heard.h
     SUPPER_GUEST = DAY_OUT + OUTING,
+    HILL_STILE, // Flying lessons. See hophill.h
+    HILL_OUT,
+    BILLOW,
+    TOP_STEP,
+    TALL_POST,
+    HILL_BOARD,
+    HILL_FIND,
+    HILL_LAMP = HILL_FIND + HILL_FINDS,
+    HILL_END = HILL_LAMP + HILL_LAMPS - 1,
     VISITOR_CHAIR, // One in every town. See news.h
     BOOK_STAND_SITE = VISITOR_CHAIR + CHAIRS, // In the cottage, if you've put it out
     LAST_SITE = BOOK_STAND_SITE,
@@ -1637,6 +1650,7 @@ typedef struct {
     TopsyTrip topsy;
     UmTrip um;
     SkyTrip skyful;
+    HillTrip hill;
     int lastStory, storyTimer;
     bool regionChart, peopleChart;
     int chartPan; // -1 north, +1 Bellcut, +2 Saltwake, 0 follows the landmark
@@ -1870,6 +1884,27 @@ int nextOut(const Save *p); // Which site, or -1
 bool supperOn(const Save *p);
 bool supperHad(const Save *p);
 bool outingBlocks(const Save *p, int area, float x, float z, float r); // Only while they're here
+bool hillOpen(const Save *p); // Flying lessons. See hophill.h
+bool canGlide(const Save *p);
+bool canFetch(const Save *p);
+bool canLight(const Save *p);
+bool lessonsPassed(const Save *p);
+bool cinderGrown(const Save *p);
+float cinderSize(const Save *p);
+bool validHop(const Save *p);
+void hopMorning(Save *p);
+int hillLearned(const Save *p);
+bool hillSiteOpen(const Save *p, int site);
+int nextHop(const Save *p);
+const Task *hillTask(const Save *p);
+const char *hillHint(const Save *p);
+bool hillWindy(const Game *g);
+void growCinder(Game *g, bool grown);
+void hillGlideInput(Game *g, Cmd c);
+void hillTallInput(Game *g, unsigned hit);
+const char *hillVisit(Game *g, int site);
+void hillTick(Game *g);
+bool hillSolid(float x, float z, float r, float height);
 bool heardSiteOpen(const Save *p, int site);
 const char *heardVisit(Game *g, int site);
 bool chairOut(const Save *p, int k);
