@@ -2479,6 +2479,34 @@ Saltwake is a walk south from Brindlewick on the salt road, and it's open from y
 
 </details>
 
+## The Bottom Drawer
+
+**For anybody who has rung the bell. Nothing here is dangerous, and nothing runs out.** At [Lost Property](#do-come-in) in Brindlewick there's a purple chest at the back. The bottom drawer is for things that somebody once said they missed, and nobody ever found. There are eight labels in it, with nothing tied to them.
+
+![Mabel's bottom drawer with eight labels in it, and then with five balls of wool where some of the labels were](shots/threads/drawer.jpg)
+
+**Open it, and then open it again.** Each time, you get the next label, and the needle turns to wherever the thing might be. Ask there and you'll be given it. Then the needle goes to whoever it belongs to. You can carry as many as you like, and take them in any order.
+
+<details>
+<summary>All eight, and who they're for</summary>
+
+| What | Where it is | Whose it is |
+|---|---|---|
+| One blue sock | The little pegs at Owlhold | Jory |
+| Nell's shoes | The shelf in the Low Crypt | Veil's gran |
+| The number a hundred | Ask Hollis | Nim |
+| A pear, forty years late | Ask Orrin | Iris's mum |
+| The other spoon | Ask Tuck, in Hushwater | Uncle Boom |
+| Joss's dad's good hat | A stump by the pond, in Thistle's camp in the Thornwild. This side of the gold line, so it's safe | Joss |
+| A boat in a jar | Ask Sedge | Tansy |
+| Somebody else's spoon | Ask Thistle | Ondra |
+
+</details>
+
+Each one is worth 15 coins to whoever gets it back. When all eight are home, go and open the drawer once more. Mabel has kept the string from every label, and she's made you something. It'll be on your bed.
+
+![A blanket in eight colors on the cottage bed, a hat on a stump by a small round pond, Uncle Boom shouting about a spoon and Tansy listening to a jar](shots/threads/found.jpg)
+
 ## Finders Keepers
 
 Somebody called **V** has been putting notices on the board. When you own the cottage, look on the floor beside the bed. There's a hatch under the rug, and there's a palace under the hatch.

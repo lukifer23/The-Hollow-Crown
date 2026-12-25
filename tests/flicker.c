@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+extern int printCount;
 void fishTank(const Game *g);
 void showScene(const Game *g);
 void showOff(const Game *g);
@@ -399,6 +400,33 @@ int main(int argc, char **argv) {
                 hollowTrail(&g);
                 assert(nv > 60);
                 scan(s->name, true, one ? 20 : 0);
+                places_++;
+            }
+        }
+        country = FIELD;
+    }
+    if (MINE(322)) { // The bottom drawer, from shut to tied up, and everywhere that something was found
+        for (int k = 0; k < 4; k++) {
+            unsigned full = k == 0 ? 0 : k == 1 ? DRAWER_OPEN : k == 2 ? DRAWER_OPEN | 0x5b * THREAD_GOT | 0x1a * THREAD_HOME : THREAD_BITS;
+            static const struct {
+                int area;
+                float x, y, z;
+            } at[] = {{LOST_PROPERTY, -4.2f, 2, 1.4f}, {OWLHOLD, 7.2f, 1.6f, -3.2f}, {THORNWILD, 11, 2, -20.6f}, {HOME, -1.4f, 2, -.4f}};
+            for (int i = 0; i < COUNT(at); i++) {
+                country = at[i].area;
+                g = (Game){.page = PLAY, .poseTime = 91};
+                g.p = (Save){.hp = 100, .weapon = SWORD, .area = at[i].area, .x = at[i].x, .z = at[i].z, .flags = ARMED | DEED, .wild = WILD_BITS, .hold = HOLD_BITS, .threads = full};
+                eye = (V){at[i].x, at[i].y, at[i].z};
+                nv = printCount = 0;
+                if (country == LOST_PROPERTY)
+                    homeRoom(LOST_PROPERTY), homeScene(&g);
+                else if (country == OWLHOLD)
+                    holdScene(&g);
+                else if (country == THORNWILD)
+                    thornScene(&g);
+                else
+                    shelter(HOME), furnishings(&g);
+                scan(places[country].name, false, one ? 20 : 0);
                 places_++;
             }
         }

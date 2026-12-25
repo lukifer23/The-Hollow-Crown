@@ -4607,3 +4607,58 @@ Times are in milliseconds.
 * **Installed on the second,** over 1.11. Its saves had been copied off first, and they're the same, byte for byte, after installing and starting. It starts in 3.2 seconds. What it had before is kept at `.pre-112`.
 * **The original and the third were unplugged.** They have 1.11 and 1.10, and get the newest build when they're back.
 * **Still to do by hand:** whether the clues are easy enough to follow, and whether anybody uses the song without being told to.
+
+## 1.13 · Loose Threads
+
+Small stories that answer questions the game already asks.
+
+![Mabel's bottom drawer with eight labels in it, and then with five balls of wool where some of the labels were](shots/threads/drawer.jpg)
+
+### What's new
+
+* **A chest at Lost Property,** and a drawer with eight labels in it.
+* **Eight errands,** each from somebody who has a thing to somebody who has missed it. All sixteen places were already in the game but one: a small round pond in Thistle's camp.
+* **What's left behind.** There's a new sock on the peg, six pairs of shoes on the shelf, a ball of wool in the drawer for each, and at the end a blanket on the cottage bed.
+* **On the notice board, in the journal and on the maps,** and the needle does the whole of it.
+
+A save has one new thing in it. Older saves open with the drawer shut.
+
+### What the checks found before anybody else did
+
+* **"What next?" could leave a notice out for good.** With some numbers of notices on the board, one of them never came up, however often anybody asked. Each page now carries on from where the last one stopped, and a check asks until it has seen them all.
+* **The pond was inside the tent.** A picture found that.
+* **The board at Owlhold hid the hunt book.** Stand in one spot, and the camera ended up behind the board. It keeps to the front now, and a check walks all the way round to make sure.
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-113).
+
+* **Every route and check: 212 of 212,** and 212 of 212 with the memory and arithmetic checkers on.
+* **Pictures:** all five parts of the graphics checks, 112 different pictures among them, and all six parts of the visibility survey.
+* **Busy views:** all seven places are inside their limits, and no limit moved.
+* **Flashing:** nothing flashes, in 27,010 looks at every journey and 265 places.
+* **Filming and jumps:** 67 people, none of them moving badly, and nobody jumps. 8,100 poses for whoever you're up against.
+* **Packaged journeys:** 111 of 111 play from start to finish with their rewards checked.
+* **Rough handling:** 160,672 spoiled saves, and none of them opened. 170,850 forged ones: 146,097 were refused and 24,753 played safely.
+* **111 children** pressing everything for ten minutes each, with nothing found wrong, and 333,936 things looked at in any order.
+* **Words:** 11,716 lines read, no slips.
+* **Old saves:** every layout since the first opens.
+* **ARMv7, under emulation:** all 212 routes and checks, the old saves and the sound.
+
+The package is 34.0 MB, SHA-256 `9c06f5bda7753a131a42aadcb900de489aacf9325d991cd2f1a872bd3a379265`.
+
+### Physical 1.13
+
+One real Tekko, the second, plugged in, at 480 wide with sound on. This is the finished build, played from a folder of its own before it was installed. Nobody's own traveler was used.
+
+| | Per second | Median | 95th | 99th | Worst |
+|---|---|---|---|---|---|
+| [`loosethreads`, playing, on the second](../benchmarks/tekko/1.13-second-loosethreads-480.csv.gz) | 54.0 | 18.1 | 19.0 | 36.3 | 52.7 |
+
+Times are in milliseconds.
+
+* **The whole campaign and then the drawer,** all the way to most of the lost things going home, with the rewards still there after reloading.
+* **Saving and memory:** the slowest save took 45 ms, and it never used as much as 54 MB.
+* **Installed over 1.12,** with the saves the same to the last byte, and 1.12 kept beside it at `.pre-113`. It started in 3,245 ms.
+* **The original and the third were unplugged.** They have 1.11 and 1.10, and get the newest build when they're back.
+* **Still to do by hand:** whether the eight clues are easy enough to follow, and whether anybody goes back to look at what they gave.

@@ -550,3 +550,17 @@ The Second Hunt Book, 1.12. Dot, who's nine, decides that Brock's book is too sh
 * **Settled is not beaten.** They're all still there afterward, and content. Sleeping them with a song and stopping them with a sword are written up the same way, and nobody says that one was better.
 * **The song is Dot's.** She doesn't say where she learned it. Leave that alone.
 * **Who enchanted them** is never said. The nearest anybody gets is that somebody forgot.
+
+## The bottom drawer
+
+Loose Threads, 1.13. Every one of the eight was already in somebody's story. Nothing is explained that was meant to be left alone.
+
+* **Jory's sock.** He lost it on the road out of Osier when he was seven. It has been on the last peg at Owlhold ever since, and Dot puts it back when it falls off. He kept the other one. Nobody says how it got to the peg.
+* **Nell's shoes.** Nell is the first name on the Osier roll, and Veil's gran. The seven left their shoes on the shelf and rode away in socks. The other six pairs are still there, for whoever comes.
+* **The hundredth drip.** Nim stopped at ninety-nine on the day a brother left. The brother is well, a long way off, and still counting. Hollis met him by being lost. We never see him, and don't say where he is.
+* **Hobb's pear.** He owes it to Iris's mother. She's at home, and laughs about it.
+* **Two spoons.** Tuck bangs one for Uncle Boom. Now he can answer. He still lives by the sea, and that's still kind.
+* **The good hat.** Joss's dad asked a pond to hold still, and forgot his hat. Nobody has told the pond that it can stop.
+* **The boat in a jar.** Sedge shouted in it, and put the lid on.
+* **The stray spoon** has Ondra's hammer on it. She and Talla both make the same spoon. Nobody has settled whose is better, and nobody should.
+* **Mabel** never throws a label away. An empty drawer is the nicest thing she's ever had.

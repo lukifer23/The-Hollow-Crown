@@ -292,6 +292,10 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<4I', 191, 15, 200, 360000),
               current[:92] + pack('<4I', 101, 2, 101, 9),
               current[:92] + pack('<II', 48879, 0),
+              current[:92] + pack('<II', 0x200033, 1<<1), # found, in a drawer nobody opened
+              current[:92] + pack('<II', 0x200033, 1|1<<9), # given back before it was found
+              current[:92] + pack('<II', 0x200033, 1|1<<17), # all tied, with nothing tied
+              current[:92] + pack('<II', 0x200033, 0),
               current[:92] + pack('<II', 0x20001, 1), # stamp without invitation
               current[:92] + pack('<II', 0x30003, 0), # no east travel or pin
               current[:92] + pack('<II', 0x40001, (32768-34)<<16 | 32768+425), # east without stamp
@@ -611,7 +615,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x200025,1<<23), # a thirteenth chair
                       current[:92]+pack('<II',0x200028,1<<23), # somebody who hasn't moved in yet
                       current[:92]+pack('<II',0x200029,1),
-                      current[:92]+pack('<II',0x200033,1),
+                      current[:92]+pack('<II',0x200033,1<<18), # something that was never in the drawer
+                      current[:92]+pack('<II',0x200034,1), # nobody has thought of this yet
                       current[:92]+pack('<II',0x200031,1<<29), # a fifth thing to settle
                       current[:92]+pack('<II',0x200032,1<<8),
                       current[:92]+pack('<II',0x20002f,1<<20), # a sixth thing to paint

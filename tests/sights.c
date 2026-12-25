@@ -169,6 +169,8 @@ bool __wrap_frame(Game *g) {
         Save p = everywhere;
         if (getenv("SNUG")) // The fire, the colors, and what's on the wall
             sscanf(getenv("SNUG"), "%i,%i", (int *)&p.snug, (int *)&p.games);
+        if (getenv("DRAWER"))
+            p.threads = strtoul(getenv("DRAWER"), NULL, 0);
         if (getenv("HOLLOW")) // How far through Dot's book
             sscanf(getenv("HOLLOW"), "%i,%i", (int *)&p.second, (int *)&p.thanks);
         p.area = area, p.x = where.x - 1.2f * sinf(toward), p.z = where.z - 1.2f * cosf(toward), p.yaw = toward, p.clock = clock;

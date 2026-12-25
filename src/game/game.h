@@ -182,7 +182,7 @@ enum {
 typedef struct {
     uint64_t chapters, sides; // One bit each, and room for 64 of either
 } BoardNews;
-enum { LIST_SIDES = 41 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_SIDES = 42 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_ASIDE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -991,6 +991,8 @@ enum {
     HOLLOW_DOOR = HOLLOW_REST + 4,
     HARP_PEG = HOLLOW_DOOR + 3,
     HOLLOW_LAST = HARP_PEG + 3,
+    BOTTOM_DRAWER, // At Lost Property. See threads.h
+    DADS_HAT,
     VISITOR_CHAIR, // One in every town. See news.h
     BOOK_STAND_SITE = VISITOR_CHAIR + CHAIRS, // In the cottage, if you've put it out
     LAST_SITE = BOOK_STAND_SITE,
@@ -1119,6 +1121,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "table.h"
 #include "gully.h"
 #include "hollow.h"
+#include "threads.h"
 #include "trove.h"
 #include "pets.h"
 #include "fireside.h"
@@ -1392,6 +1395,7 @@ typedef struct {
     PetsNow pets;
     Snug snug;
     Hollow hollow;
+    int drawer; // Which label comes out next
     TableTop table;
     short sheets[PEGS]; // Ticks until each washing line is up again
     bool sitting; // Only ever somebody else's
@@ -1671,6 +1675,19 @@ bool settledIt(const Save *p, int k);
 bool thanked(const Save *p, int k); // Written up, and its keepsake taken
 int nuisancesThanked(const Save *p);
 bool secondOpen(const Save *p);
+bool validThreads(const Save *p); // Mabel's bottom drawer. See threads.h
+bool threadsOpen(const Save *p, int site);
+bool threadGot(const Save *p, int k);
+bool threadHome(const Save *p, int k);
+bool threadCarried(const Save *p, int k);
+bool takingThread(const Game *g, int k); // Just this minute, so it's still in the picture
+int threadsHome(const Save *p);
+bool threadsTied(const Save *p);
+int nextThread(const Save *p);
+int threadSite(const Save *p);
+const char *tellThread(Game *g, int site); // Said once, or NULL
+const char *threadsVisit(Game *g, int site);
+void threadLine(const Save *p, char *out, int size);
 bool validSecond(const Save *p);
 bool hollowOpen(const Save *p, int site);
 int nextNuisance(const Save *p);

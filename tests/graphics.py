@@ -2002,6 +2002,18 @@ least(second,"slam",(300,200,460,290),lambda r,g,b:max(r,g,b)-min(r,g,b)>60,1000
 least(second,"harpAsleep",(200,80,420,300),lambda r,g,b:r>170 and 110<g<180 and b<90,800)
 print("PASS a gate, a plow, a pump, seven scarves and a harp")
 
+drawer = capture(("firstLabel","balls","blueSockTaken","goodHat"), width=640, route="build/loosethreads.txt",
+                 index="build/loosethreads-points.txt", verify=True)
+card = lambda r,g,b:r>225 and g>220 and b>190
+least(drawer,"firstLabel",(190,140,450,230),card,2500) # Eight labels, in two rows
+labels = [sum(card(*p) for p in drawer[n].crop((190,140,450,230)).getdata()) for n in ("firstLabel","balls")]
+assert labels[1]*2 < labels[0], labels # Five of the eight have gone home
+least(drawer,"balls",(190,140,450,230),lambda r,g,b:max(r,g,b)-min(r,g,b)>70 and max(b,g)>r,700) # Wool
+least(drawer,"blueSockTaken",(40,180,160,300),lambda r,g,b:b>150 and r<110,700) # Still on its peg, for a minute
+least(drawer,"goodHat",(0,90,420,260),lambda r,g,b:r<215 and g>220 and b>225,9000) # A pond
+least(drawer,"goodHat",(340,180,490,260),lambda r,g,b:r>180 and 120<g<220 and b<110,250) # A gold band
+print("PASS eight labels, a sock, a hat by a pond and some balls of wool")
+
 lost = capture(("whatNext","moreIdeas","wheresTalla","followTheLights","lightsToTheRiver","smallHands"), width=320, route="build/whatnow.txt",
                index="build/whatnow-points.txt", verify=True)
 paper = lambda r,g,b:abs(r-248)<3 and abs(g-224)<3 and abs(b-176)<3

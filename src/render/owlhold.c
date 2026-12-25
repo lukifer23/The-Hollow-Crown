@@ -545,10 +545,6 @@ static void furniture(void) {
     for (int i = 0; i < 7; i++)
         limb((V){9.9f, .95f, -4.75f + .4f * i}, (V){9.68f, 1.01f, -4.75f + .4f * i}, .035f, .045f, 5,
              0xb0713f);
-    limb((V){9.71f, .97f, -2.35f}, (V){9.71f, .66f, -2.35f}, .075f, .07f, 6, 0x4f8fd0);
-    limb((V){9.71f, .67f, -2.35f}, (V){9.58f, .6f, -2.49f}, .075f, .06f, 6, 0x4f8fd0);
-    limb((V){9.6f, .6f, -2.47f}, (V){9.555f, .58f, -2.52f}, .066f, .05f, 6, 0xe5b65f);
-    box3(9.71f, .92f, -2.35f, .08f, .06f, .08f, CANDLE);
     // Dot's own desk, a box too low for anybody else, with the lamp log open on it.
     box3(8.5f, 0, -8.95f, .72f, .62f, .4f, PLANK);
     box3(8.5f, .62f, -8.95f, .8f, .06f, .47f, OAKEN);
@@ -631,8 +627,21 @@ bool holdCamera(int id) {
     }
     return false;
 }
+// The last peg. Jory's first, and then the one he knitted, which is wobblier.
+static void lastSock(const Game *g) {
+    const Save *p = &g->p;
+    if (threadCarried(p, JORYS_SOCK) && !takingThread(g, JORYS_SOCK))
+        return;
+    bool knitted = threadHome(p, JORYS_SOCK);
+    float w = knitted ? .02f : 0;
+    limb((V){9.71f, .97f, -2.35f}, (V){9.71f, .66f, -2.35f + w}, .075f + w, .07f, 6, knitted ? 0x5fb0d8 : 0x4f8fd0);
+    limb((V){9.71f, .67f, -2.35f + w}, (V){9.58f, .6f, -2.49f}, .075f, .06f + w, 6, knitted ? 0x5fb0d8 : 0x4f8fd0);
+    limb((V){9.6f, .6f, -2.47f}, (V){9.555f, .58f, -2.52f}, .066f, .05f, 6, knitted ? 0xe06a5a : 0xe5b65f);
+    box3(9.71f, .92f, -2.35f, .08f + w, .06f, .08f + w, CANDLE);
+}
 void holdScene(const Game *g) {
     const Save *p = &g->p;
+    lastSock(g);
     if (p->hold & OWL_BADGE)
         huntStand(g);
     dotsBook(g);

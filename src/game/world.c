@@ -345,6 +345,8 @@ static const Fixture fixtures[] = {{WINDMERE, -1, 28.8f, -10, .92f, .98f, 8},
                                    {CAT_HOTEL, -1, -3.3f, -2.6f, .5f, .4f, .8f},
                                    {CAT_HOTEL, -1, 6.35f, .5f, .42f, 0, .8f},
                                    {LOST_PROPERTY, -1, -5.5f, -3.9f, .8f, .65f, 1},
+                                   {LOST_PROPERTY, BOTTOM_DRAWER, -4.2f, 4.55f, .75f, .45f, 1.3f},
+                                   {THORNWILD, DADS_HAT, 12.6f, -23.4f, .4f, 0, .8f},
                                    {LOST_PROPERTY, HOMELY + 4, -3.2f, -4.5f, .5f, .3f, 2},
                                    {LOST_PROPERTY, -1, -2.15f, -4.5f, .3f, 0, 1.9f},
                                    {LOST_PROPERTY, -1, 3.4f, -4.4f, .4f, 0, 1.8f},
@@ -739,6 +741,9 @@ bool cameraBlocked(int area, float x, float z, float height) {
         return false;
     // The lower edge of the view can skim the top of the counter before the eye does.
     if (area == LEDGER && height < 1.92f && dist(x, z - .29f) < 1.24f)
+        return true;
+    // The board over the hunt book. It hangs well above anybody's feet, and just at the height of the lens.
+    if (area == OWLHOLD && height > 1.31f && height < 2.95f && box(x, z, sites[HUNT_BOOK].x, sites[HUNT_BOOK].z - 1.65f, 1.58f, .08f, .25f))
         return true;
     return blocked(area, x, z, .25f, height, CAMERA_RAY);
 }

@@ -481,6 +481,47 @@ static void catScene(const Game *g, float t) {
         kitten((V){6.2f, 2.6f, 2.6f}, -PI / 2 - .4f, CAT_HOUSE, t, false);
 }
 
+// A chest with four drawers. The bottom one's for things nobody ever found, so
+// there's a label for each, and a ball of wool once it's gone home.
+static void lostChest(void) {
+    box3(-4.2f, 0, 4.6f, .72f, 1.18f, .38f, 0x7f6aa0);
+    box3(-4.2f, 1.18f, 4.58f, .8f, .06f, .44f, HONEYPINE);
+    for (int i = 1; i < 4; i++) {
+        box3(-4.2f, .04f + .285f * i, 4.21f, .64f, .24f, .02f, i % 2 ? 0x9f86c4 : 0xb8a4e0);
+        for (int k = -1; k <= 1; k += 2)
+            limb((V){-4.2f + .32f * k, .16f + .285f * i, 4.19f}, (V){-4.2f + .32f * k, .16f + .285f * i, 4.13f}, .035f, .045f, 6, BRASSY);
+    }
+    for (int k = -1; k <= 1; k += 2) // On top: a very small globe, and a clock that somebody's sure to want
+        taper(-4.2f + .45f * k, 1.24f, 4.6f, .12f, .09f, .05f, 8, OAKDARK);
+    limb((V){-4.65f, 1.45f, 4.75f}, (V){-4.65f, 1.45f, 4.45f}, .17f, .17f, 10, 0x5fa8b8);
+    limb((V){-3.75f, 1.43f, 4.66f}, (V){-3.75f, 1.43f, 4.5f}, .15f, .15f, 10, BRASSY);
+    limb((V){-3.75f, 1.43f, 4.5f}, (V){-3.75f, 1.43f, 4.48f}, .12f, .12f, 10, LINEN);
+}
+static void bottomDrawer(const Save *p) {
+    float out = p->threads & DRAWER_OPEN ? .5f : .06f, z = 4.21f - out;
+    box3(-4.2f, .04f, z, .64f, .24f, .03f, 0xffd98a);
+    for (int k = -1; k <= 1; k += 2)
+        limb((V){-4.2f + .32f * k, .16f, z - .03f}, (V){-4.2f + .32f * k, .16f, z - .1f}, .035f, .045f, 6, BRASSY);
+    if (!(p->threads & DRAWER_OPEN))
+        return;
+    box3(-4.2f, .05f, z + .26f, .6f, .03f, .24f, OAKDARK);
+    for (int k = -1; k <= 1; k += 2)
+        box3(-4.2f + .61f * k, .05f, z + .26f, .025f, .2f, .24f, OAK);
+    if (threadsTied(p)) // Not a thing in it
+        return;
+    for (int k = 0; k < THREADS; k++) {
+        float x = -4.68f + .32f * (k % 4), y = .08f, d = z + (k < 4 ? .36f : .15f);
+        if (threadHome(p, k)) {
+            taper(x, y, d, .06f, .1f, .08f, 8, threadWool[k]);
+            taper(x, y + .08f, d, .1f, .05f, .08f, 8, shade(threadWool[k], 1.1f));
+        } else { // A label on a loop of string
+            box3(x, y + .05f, d, .1f, .2f, .012f, threadGot(p, k) ? 0xffe9b0 : LINEN);
+            for (int i = 0; i < 2; i++)
+                box3(x, y + .11f + .07f * i, d - .016f, .065f, .012f, .006f, 0x72505a);
+            limb((V){x, y + .24f, d}, (V){x + .05f, y + .33f, d}, .012f, .012f, 3, threadWool[k]);
+        }
+    }
+}
 // Lost Property. There's a system. It was put down somewhere.
 static void lostRoom(void) {
     Face north = inside(NORTH_WALL, 7, 5), west = inside(WEST_WALL, 7, 5), east = inside(EAST_WALL, 7, 5);
@@ -542,9 +583,11 @@ static void lostRoom(void) {
     taper(4.7f, 0, 4.26f, .3f, .34f, .5f, 9, OAK);
     pane(&east, -3.6f, 0x9f86c4);
     rug(0, -2, 1.4f, 0x9f86c4, 0xe8d8b0);
+    lostChest();
 }
 static void lostScene(const Game *g, float t) {
     const Save *p = &g->p;
+    bottomDrawer(p);
     figure(g, (Guest){2, 0, 5, 3, 4, PATCHWORK}, (V){0, 0, 1.9f}, PI, 5, 73);
     if (homesOpen(p, LOST_THING)) { // One enormous sock
         limb((V){-2.5f, .93f, .2f}, (V){-2.2f, .93f, -.1f}, .13f, .14f, 8, 0x6fb06a);

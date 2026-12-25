@@ -174,7 +174,9 @@ void interact(Game *g, int i) {
         dismount(g);
     g->sound = UI;
     sayHello(g, i);
-    const char *latest = tellNews(g, i);
+    const char *latest = tellThread(g, i);
+    if (!latest)
+        latest = tellNews(g, i);
     if (latest) {
         g->page = TALK;
         g->stories.mode = 0;
@@ -184,6 +186,8 @@ void interact(Game *g, int i) {
         g->notice = 0;
         return;
     }
+    if (i == DADS_HAT) // Nobody there to say anything
+        return;
     if (i >= NIGHT_SHUTTER && i <= POST_SIGHT) {
         line = printerInteract(g, i);
         if (!line)
@@ -228,7 +232,7 @@ void interact(Game *g, int i) {
                                : i < BIG_DOOR  ? skyVisit(g, i)
                                : i < STIR_POT  ? petsVisit(g, i)
                                : i == STIR_POT ? (openPot(g), NULL)
-                                               : i == BOOK_STAND_SITE ? (openEverybody(g), NULL) : i >= VISITOR_CHAIR ? chairVisit(g, i) : i >= SECOND_BOOK ? hollowVisit(g, i) : i >= SNUG_DOOR ? snugVisit(g, i) : i >= HOMEWARD_LAMP ? islesVisit(g, i) : i >= SHOW_JUDGE ? showVisit(g, i) : tackleVisit(g, i);
+                                               : i == BOOK_STAND_SITE ? (openEverybody(g), NULL) : i >= VISITOR_CHAIR ? chairVisit(g, i) : i >= BOTTOM_DRAWER ? threadsVisit(g, i) : i >= SECOND_BOOK ? hollowVisit(g, i) : i >= SNUG_DOOR ? snugVisit(g, i) : i >= HOMEWARD_LAMP ? islesVisit(g, i) : i >= SHOW_JUDGE ? showVisit(g, i) : tackleVisit(g, i);
         if (!line)
             return;
     }

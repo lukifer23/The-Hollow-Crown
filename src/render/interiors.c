@@ -390,6 +390,9 @@ void furnishings(const Game *g) {
     for (int i = -2; i <= 2; i++)
         for (int k = -1; k <= 1; k++)
             woven(-3 + i * .346f, .866f, 1.62f + k * .49f, .139f, (i + k) % 2 ? edge : 0xff9260);
+    if (threadsTied(&g->p)) // Mabel's blanket, folded over the end. Eight ends of wool.
+        for (int i = 0; i < THREADS; i++)
+            box3(-3, .862f, .54f + .1f * i, 1.01f, .05f + .008f * (i % 2), .05f, threadWool[i]);
     box3(0, .641, 4.679, .72, 1.885, .042, cloth);
     for (int k = -1; k <= 1; k += 2) {
         box3(.612 * k, .642, 4.627, .036, 1.881, .02, edge);

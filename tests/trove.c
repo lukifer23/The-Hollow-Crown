@@ -99,8 +99,8 @@ bool wind(float x, float z) { // Round whatever's in the way
     return windAgain(x, z, 0);
 }
 // By the needle over any distance, and then the last few steps to wherever there's room to stand.
-static void visit(int site) {
-    const Site *s = sites + site;
+static void visitAt(int site, Site there) {
+    const Site *s = &there;
     if (g.p.area != s->area)
         travelTo(site);
     else if (outside(s->area) && dist(g.p.x - s->x, g.p.z - s->z) > 14) {
@@ -123,6 +123,15 @@ static void visit(int site) {
         shut += blocked((Point){s->x + 1.5f * sinf(i * PI / 8), s->z + 1.5f * cosf(i * PI / 8)});
     fprintf(stderr, "%d of 16 are taken. Nowhere to stand by %s, %d in %s, from %.1f %.1f, nearest %d\n", shut, s->name, site, places[s->area].name, g.p.x, g.p.z, nearest(&g));
     assert(0);
+}
+static void visit(int site) {
+    visitAt(site, sites[site]);
+}
+void catchUp(int site) { // Somebody who walks about. They might have moved on by the time you get there
+    if (g.p.area != sites[site].area)
+        travelTo(site);
+    for (int i = 0; i < 6 && nearest(&g) != site; i++)
+        visitAt(site, liveSite(&g, site));
 }
 void strollTo(int site) {
     visit(site);

@@ -113,9 +113,12 @@ int whatNext(const Game *g, int turn, Idea out[IDEAS_SHOWN]) {
             rest[rests++] = i;
     // One line is always kept for the gentle one.
     bool somewhere = places && (turn % 2 || !sidesUp) && n < IDEAS_SHOWN - 1;
-    int notices = IDEAS_SHOWN - 1 - n - somewhere;
+    int room = IDEAS_SHOWN - 1 - n, notices = room - somewhere;
+    // Every other page gives one line to somewhere new. Carry straight on from
+    // the last page, whatever it had room for, so that nobody's notice is ever skipped.
+    int from = turn / 2 * (2 * room - (places && room > 0)) + turn % 2 * room;
     for (int i = 0; i < notices && i < sidesUp; i++)
-        add(out, &n, IDEAS_SHOWN - 1, IDEA_SIDE, side[(turn * notices + i) % sidesUp]);
+        add(out, &n, IDEAS_SHOWN - 1, IDEA_SIDE, side[(from + i) % sidesUp]);
     if (somewhere)
         add(out, &n, IDEAS_SHOWN - 1, IDEA_PLACE, fresh[turn / 2 % places]);
     for (int i = 0; n < IDEAS_SHOWN && i < rests; i++)

@@ -42,6 +42,8 @@ bool siteStands(const Game *g, int i) {
         return snugOpen(p, i);
     if (i >= SECOND_BOOK && i <= HOLLOW_LAST)
         return hollowOpen(p, i);
+    if (i == BOTTOM_DRAWER || i == DADS_HAT)
+        return threadsOpen(p, i);
     if (i == BOOK_STAND_SITE)
         return placedAt(p, BOOK_STAND);
     if (i >= VISITOR_CHAIR && !chairOut(p, i - VISITOR_CHAIR))

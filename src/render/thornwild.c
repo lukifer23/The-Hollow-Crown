@@ -115,9 +115,29 @@ static void edges(float w, float d, int seed) {
         hedgerow(&b, seed + 5, -k, 1.6f);
     }
 }
+// A pond that somebody once asked to hold still, and never told to stop.
+static void politePond(void) {
+    const float x = 15.4f, z = -23.4f;
+    taper(x, 0, z, 1.75f, 1.7f, .05f, 14, 0x5c6a58);
+    taper(x, .05f, z, 1.5f, 1.5f, .02f, 14, 0x9fd6e0);
+    taper(x + .3f, .07f, z - .2f, .8f, .8f, .008f, 11, 0xc9eef0);
+    for (int i = 0; i < 9; i++) { // Pebbles, and rushes at the back
+        float a = i * .7f;
+        taper(x + 1.72f * sinf(a), 0, z + 1.72f * cosf(a), .2f, .13f, .16f, 6, i % 2 ? 0x8d9a92 : 0x74827d);
+    }
+    for (int i = 0; i < 7; i++) {
+        float a = 1.7f + .22f * i;
+        limb((V){x + 1.6f * sinf(a), 0, z + 1.6f * cosf(a)}, (V){x + 1.7f * sinf(a), 1 + .16f * (i % 3), z + 1.66f * cosf(a)}, .03f, .015f, 4, 0x6f9a5a);
+        if (i % 2)
+            taper(x + 1.7f * sinf(a), .95f + .16f * (i % 3), z + 1.66f * cosf(a), .05f, .05f, .22f, 6, 0x7a4f3a);
+    }
+    taper(sites[DADS_HAT].x, 0, -23.4f, .42f, .34f, .5f, 9, 0x7a5a48); // A stump, for putting hats on
+    taper(sites[DADS_HAT].x, .5f, -23.4f, .33f, .33f, .02f, 9, 0xd9b483);
+}
 void thornWood(void) {
     wildFloor();
     undergrowth();
+    politePond();
     for (int i = 0; i < wildHedgeCount; i++)
         hedgerow(wildHedges + i, i, 0, .9f);
     edges(26, 28, 3);
@@ -404,8 +424,21 @@ static void rival(const Game *g) {
         limb((V){x + .56f + .3f * sinf(a), 2.16f + .3f * cosf(a), z - .23f}, (V){x + .56f, 1.95f, z - .7f}, .009f, .006f, 3, PALE);
     }
 }
+static void goodHat(const Game *g) {
+    if (threadGot(&g->p, GOOD_HAT) && !takingThread(g, GOOD_HAT))
+        return;
+    const float x = sites[DADS_HAT].x, z = -23.4f;
+    taper(x, .52f, z, .36f, .34f, .04f, 11, 0x35566e);
+    taper(x, .56f, z, .21f, .18f, .24f, 10, 0x35566e);
+    taper(x, .57f, z, .22f, .215f, .06f, 10, 0xffc64a);
+    for (int i = 0; i < 6; i++) { // The wren's
+        float a = i * 1.05f;
+        limb((V){x + .15f * sinf(a), .81f, z + .15f * cosf(a)}, (V){x + .15f * sinf(a + 1.3f), .84f, z + .15f * cosf(a + 1.3f)}, .025f, .02f, 4, i % 2 ? 0xc99a55 : 0xa87a44);
+    }
+}
 void thornScene(const Game *g) {
     float t = g->poseTime * DT;
+    goodHat(g);
     rival(g);
     for (int i = 0; i < 3; i++) {
         float u = fmodf(t * .4f + i / 3.f, 1);

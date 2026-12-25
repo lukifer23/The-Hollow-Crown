@@ -381,6 +381,9 @@ void underMap(Game *g) {
         source(CAMP_KETTLE, I_TEA, CREAM);
         source(THISTLE, I_TEA, GOLD);
         source(OLD_SLED, I_PACK, p->wild & SLED_HOARD ? TEAL : GOLD);
+        rect(mx(13.9f), my(-21.9f), mx(16.9f) - mx(13.9f), my(-24.9f) - my(-21.9f), 0x9fd6e0, 255);
+        if (threadsOpen(p, DADS_HAT))
+            source(DADS_HAT, I_PACK, GOLD);
         for (int i = 0; i < QUARRIES; i++) {
             int read = signsRead(p, i);
             for (int k = 0; k < SIGNS; k++) // One sign at a time, as the trail is found.
@@ -723,11 +726,13 @@ void underMap(Game *g) {
         source(HOMELY + 4, I_PACK, CREAM);
         source(MABEL, I_PEOPLE, GOLD);
         source(LOST_SHELF, I_PACK, CREAM);
+        rect(mx(-4.95f), my(4.95f), mx(-3.45f) - mx(-4.95f), my(4.2f) - my(4.95f), 0x7f6aa0, 255);
+        source(BOTTOM_DRAWER, I_PACK, threadsTied(p) ? TEAL : GOLD);
         for (int i = 0; i < LOST_THINGS; i++)
             if (homesOpen(p, LOST_THING + i))
                 source(LOST_THING + i, I_PACK, GOLD);
         line = carrying(p) >= 0                                ? "You have something in your bag that belongs to somebody in the village."
-               : (p->homes & ALL_RETURNED) == ALL_RETURNED ? "All three have gone home."
+               : (p->homes & ALL_RETURNED) == ALL_RETURNED ? (p->threads ? (threadLine(p, note, sizeof note), note) : "All three have gone home. There's still the bottom drawer.")
                                                               : "Pick something off the table. Who it belongs to is written on it, more or less.";
         break;
     case CLOCK_ROOM:

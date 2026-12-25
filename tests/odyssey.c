@@ -831,7 +831,7 @@ void odysseyWalk(void) {
     resumeTrip();
 }
 
-static int primedPipe(int side) {
+int primedPipe(int side) { // Set so that the water gets through
     int code = 0;
     for (int i = 0; i < 36 && !sendWater(side, code).opens; i++) {
         int k = advice(side, code);

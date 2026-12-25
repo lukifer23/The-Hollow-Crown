@@ -203,6 +203,8 @@ bool verifyRun(const Game *g, const char *name) {
     if (!strcmp(name, "onehotsupper")) // One trout, and nobody was so much as poked
         return s.area == SPINE && s.gully == p->gully && (s.gully & HAD_SUPPER) && !(s.gully & BEAT_MA) && gullyDone(&s) && !s.weapon &&
                !s.supper && s.gold == p->gold && valid(p);
+    if (!strcmp(name, "loosethreads")) // Most of a drawer, gone home
+        return s.area == LOST_PROPERTY && s.threads == p->threads && threadsHome(&s) >= 5 && s.gold == p->gold && s.xp == p->xp && valid(p);
     if (!strcmp(name, "dotsbook")) // Four settled, one of them by singing
         return s.area == OWLHOLD && s.second == p->second && s.thanks == p->thanks && s.thanks == THANKS_BITS && nuisancesThanked(&s) == HOLLOWS && s.second & (unsigned)SANG_IT << TANGLE_HARP && s.gold == p->gold && valid(p);
     if (!strcmp(name, "eveningin")) // One picture on the wall, one hand of pairs and one cat

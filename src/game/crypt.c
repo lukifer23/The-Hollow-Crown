@@ -209,6 +209,8 @@ const char *cryptVisit(Game *g, int site) {
             g->save = 1;
         }
         g->sound = RUSTLE;
+        if (threadGot(p, NELLS_SHOES))
+            return "Six pairs of shoes, a kite, a ladle, and a card. 'Osier. Keep dry.' Somebody has added a line in new ink. 'One of them came back for hers.'";
         return "Seven pairs of shoes, a kite, a ladle. A card says 'Osier. Keep dry. They're "
                "coming back for these.' Someone still dusts them, very carefully.";
     case TIDE_BOOK:

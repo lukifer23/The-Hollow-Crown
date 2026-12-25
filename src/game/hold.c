@@ -327,7 +327,9 @@ const char *holdVisit(Game *g, int site) {
         break;
     case SOCK_PEGS:
         p->hold |= COUNTED_PEGS;
-        line = "Seven little pegs, low enough for small hands. Six are bare. On the last hangs one "
+        line = threadHome(p, JORYS_SOCK) ? "Seven little pegs. There's a new sock on the last one, blue, and rather wobbly. Jory's been learning to knit. 'For whoever's next,' he says."
+               : threadGot(p, JORYS_SOCK) ? "Seven little pegs, and all of them bare. There's a clean patch on the last one, the shape of a sock. It won't be empty long. Dot's told it so."
+                                          : "Seven little pegs, low enough for small hands. Six are bare. On the last hangs one "
                "blue sock. Somebody darned the toe with great care.";
         break;
     case HOLD_STOVE:

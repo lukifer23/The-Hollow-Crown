@@ -58,6 +58,7 @@ static void floodLayout(int area, int startZ, int chair) {
     g.p.crypt = CRYPT_BITS;
     g.p.frost = FROST_BITS;
     g.p.briar = BRIAR_BITS;
+    g.p.threads = DRAWER_OPEN; // Or nobody would be looking for a hat
     g.p.wild = WILD_BITS;
     g.p.ember = EMBER_BITS;
     g.p.deep = DEEP_BITS;

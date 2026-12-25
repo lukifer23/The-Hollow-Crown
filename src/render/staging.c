@@ -149,6 +149,18 @@ bool portraitCamera(const Game *g) {
         pitch = .3f;
         return true;
     }
+    if (g->page == TALK && g->dialog == BOTTOM_DRAWER) { // Over the top of your head, and straight down into it
+        eye = (V){-4.2f, 2.25f, 3.05f};
+        yaw = 0;
+        pitch = 1.27f;
+        return true;
+    }
+    if (g->page == TALK && g->dialog == DADS_HAT) { // The hat, and the pond that's still being good
+        eye = (V){11.3f, 1.8f, -21.3f};
+        yaw = atan2f(13.6f - eye.x, -23.5f - eye.z);
+        pitch = .56f;
+        return true;
+    }
     if (g->page == TALK && g->dialog == SNUG_CHAIR) { // Over the rug, with the fire in it
         eye = (V){-1.5f, 1.55f, .1f};
         yaw = atan2f(1.55f - eye.x, 2.3f - eye.z);

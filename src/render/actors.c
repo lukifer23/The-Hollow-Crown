@@ -654,6 +654,9 @@ void scene(Game *g) {
             if (p.crop)
                 for (int j = -1; j <= 1; j++)
                     taper(x + j * .6, y + .12, z, .2, 0, p.crop == 3601 ? 1 : .42, 5, 0x96e943);
+        } else if (i == BOTTOM_DRAWER || i == DADS_HAT) { // Not while you're looking into it, or once it's all gone home
+            if (g->page != TALK && !threadsTied(&p) && threadsOpen(&p, i))
+                diamond(x, y + 1.7f + .06f * sinf(t * 3), z + (i == DADS_HAT ? -1 : .6f), b.color);
         } else if (i == SECOND_BOOK) { // Over it, and not in front of the drawings
             if (secondOpen(&p))
                 diamond(x, y + 1.62f + .06f * sinf(t * 3), z - .9f, b.color);
