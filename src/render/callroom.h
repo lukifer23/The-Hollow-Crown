@@ -25,6 +25,8 @@ void crab(V at, float s, Color c, float t);
 void parlorRoom(int call);
 void parlorScene(const Game *g, int call);
 void parlorFront(int call);
+void lakeRoom(int call);
+void lakeScene(const Game *g, int call);
 void visitRoom(int call);
 void visitScene(const Game *g, int call);
 void visitFront(int call);

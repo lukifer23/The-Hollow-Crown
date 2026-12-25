@@ -2080,3 +2080,14 @@ least(circus,"theHoop",(264,80,640,290),gold,1400) # Nine gold stripes
 least(circus,"theNoise",(264,80,640,290),blue,1100)
 least(circus,"afterTheShow",(264,80,640,290),cream,6000)
 print("PASS nine tricks, and a very small circus with everybody in it")
+osier = capture(("osierFromTheBank","twoShadows","tinHouse","boatHouse","yourBoat","overTheRoofs","overTheKitchen","nellComesHome","theOldRoll","sheHops","eightLanterns","allPresent","nellsWindow"), width=640, route="build/sevenwishes.txt", index="build/sevenwishes-points.txt", verify=True)
+lake = lambda r,g,b:b>110 and g>r+35 and b>r+50
+least(osier,"yourBoat",(0,180,640,440),lake,60000) # It's mostly lake
+least(osier,"overTheRoofs",(0,180,640,440),lake,40000)
+least(osier,"yourBoat",(240,240,400,440),lambda r,g,b:r>170 and 90<g<175 and b>120 and r-g>40,700) # Rose pink
+least(osier,"overTheKitchen",(100,60,580,290),lambda r,g,b:g>100 and b>120 and r<90,18000) # There's a kitchen under the floor
+least(osier,"theOldRoll",(180,60,460,290),lambda r,g,b:min(r,g,b)>185 and b>r,450) # Somebody very old, with very white hair
+assert ImageChops.difference(osier["theOldRoll"].crop((180,60,460,290)),osier["sheHops"].crop((180,60,460,290))).getbbox()
+colors = {k:sum(1 for r,g,b in zip(*[iter(osier["eightLanterns"].crop((180,60,480,290)).tobytes())]*3) if max(r,g,b)>205) for k in (0,)}
+assert colors[0]>250, "nobody lit the lanterns"
+print("PASS a lake, a pink boat, a kitchen under the floor and everybody home")

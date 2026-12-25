@@ -7,8 +7,8 @@
 Walk, ride, glide and fly through an original 3D world. It's one player, made for children, and never needs the internet.
 
 * **46 stories** to follow, or ignore. Most have a way through without fighting, and anything dangerous has a red sign on it.
-* **29 waybells** to travel by, 20 fish to find, ten dinners to discover, eight businesses to own part of and a palace under the rug to fill.
-* **87 people and friends** to meet, and a book with a page for each of them.
+* **30 waybells** to travel by, 20 fish to find, ten dinners to discover, eight businesses to own part of and a palace under the rug to fill.
+* **101 people and friends** to meet, and a book with a page for each of them.
 * **Four animals who are always pleased to see you,** a horse who comes when he's called, and dragons.
 * **No getting stuck.** Click a stick and it'll suggest five things to do, and light the way to whichever you pick.
 * **Nothing to buy** with real money, and nobody else can talk to whoever's playing.
@@ -24,6 +24,8 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 | Read or change the code | [How it's made](#engineering) |
 
 ## A look around
+
+![Osier's three houses on the lake, with boardwalks between them, somebody rowing an orange boat, a room with a glass floor and a big window, and the lamps lit in the evening](docs/shots/osier/lake.jpg)
 
 ![Stellum hanging upside down, Claude giving a high paw, Sasha giving her paw, and Sasha jumping through a gold striped hoop](docs/shots/together/circus.jpg)
 
@@ -91,6 +93,7 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 | Version | What changed |
 |---|---|
+| **1.18 · Osier Comes Home** | The village under the lake is moving upstairs. There are three houses to build, seven small wishes to grant, a goose who fetches, and a boat of your own to row anywhere on the lake. Then somebody comes home. |
 | **1.17 · Better Together** | Whoever shares the cottage will come for a walk. There are six good places for two around the country, and you bring something back from each. Stellum, Claude and Sasha can learn nine tricks, and then there's a circus. It's a very small one. |
 | **1.16 · More Open Doors** | Eight doors that have been shut all along are open. Two mills, four shops in the big trees at Blackroot and two houses by the sea, each with somebody new in it and something to do: find the sack that snores, pair up socks, dye a frog's raincoat, bind a book of your own, and keep your eye on a crab under a bucket. |
 | **1.15 · A Song for Everyone** | There's a bandstand on the green in Brindlewick, with eight empty chairs and a conductor called Quaver who can't play a note. Eight people you already know hum a tune each. Learn them all, on a whistle, a drum, a harp, a fiddle, bells and a horn, and there's a concert with everybody in it. Every button is a note that goes with all the others, so nothing you play is ever wrong. |

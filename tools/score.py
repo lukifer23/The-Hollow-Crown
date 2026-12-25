@@ -37,6 +37,10 @@ phrases = {
     "claws": ("Dm Bb Gm Am","D . a e . e / d f bb d f . / d . g bb . g / a - e . a ."),
     "eclipse": ("Gm F C Dm","bb - . g a bb / a f . c - . / e g . e g c / D a . D . a"),
     "counter": ("Dm C Gm Dm","e a D . e a / E . D c g . / d g a bb . d / f e d d - ."),
+    # For rowing to. One pull and a glide, and nobody's in a hurry.
+    "rowing": ("F C Dm Bb","f . a C - a / g - e g - - / d . f a - f / d - f bb - -"),
+    "overside": ("Dm Am Bb C","a . f d - f / e . g a - - / d - f bb - a / g - - . . ."),
+    "tiedup": ("F Bb C F","c - f a - g / f - d f - - / e - g C - g / f - - - . ."),
     # Song of the first bell. The same intervals are played by Pip.
     "bell": ("D G As D", "d - f# D - - / a - D b g - / a - - f# e - / d - - - . ."),
     "dawn": ("D Bm G As", "d - f# D - - / a - f# d - - / g - a b - D / E - - - . ."),
@@ -291,6 +295,7 @@ pieces = [
     ("ISLES", 88, "harp", "bell", "nearlyten biscuit _nearlyten ninenine biscuit _ninenine nearlyten ten"),
     ("CONCERT", 148, "reed", "harp", "everybody allofus _everybody onceagain allofus _onceagain bigfinish everybody"),
     ("FALLING", 178, "viol", "lute", "leafone bonfire _leafone leaftwo leafone _bonfire leaftwo leafone"),
+    ("OSIER", 132, "reed", "harp", "rowing overside _rowing tiedup overside _overside rowing tiedup"),
     ("BLOSSOM", 158, "harp", "mallet", "budding opening _budding beesagain budding _opening beesagain budding"),
 ]
 
@@ -430,6 +435,10 @@ def arrange(theme, tempo, strings, lead, steps):
                     emit(t+.03, "string", third, 3.4, .06)
                 if measure == 0:
                     emit(t+.04, "bell", top+12, 4, .05)
+            if theme == "OSIER":  # In go the oars
+                emit(t+.02, "wood", 50, .6, .05)
+                if measure in (0, 2):
+                    emit(t+3.03, "mallet", top+12, 1.6, .05)
             if theme == "BLOSSOM" and measure in (0, 2):
                 emit(t+4.52, "bell", top+19, 2.4, .034)
             if theme == "FALLING" and measure == 3:

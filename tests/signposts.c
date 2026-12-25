@@ -75,8 +75,9 @@ void reachByGuide(int site) {
     bool door = (site >= CALL_DOOR && site < CALL_DOOR + SALT_CALLS) || (site >= PARLOR_DOOR && site < PARLOR_OUT);
     bool bank = site == FATHOM || site == FISH_SPOT + SALT_WATER - BELL_WATER;
     bool two = site == WALK_HATS || site == SIX_CHIME || (site >= TWO_PLACE && site < TWO_PLACE + TWO_PLACES);
+    bool boat = site == OSIER_STEPS; // Once the bell's been talked about
     bool chair = site == VISITOR_CHAIR + 3; // Once there's been a last meeting
-    assert((actorIndex(site) >= 0 || chair || bank || lamp || wing || court || stand || lift || trail || barge || hill || door || two) &&
+    assert((actorIndex(site) >= 0 || chair || bank || lamp || wing || court || stand || lift || trail || barge || hill || door || two || boat) &&
            sites[site].area == FIELD);
     Game walk={0};
     Save p={.hp=100,.x=0,.z=-27,.flags=HEARD|ARMED|PRINTS|WOOD,.weapon=SWORD,
@@ -106,6 +107,13 @@ void reachByGuide(int site) {
             after.news[2] = 0;
             resume(&walk, after);
             assert(valid(&walk.p));
+            followSpot(&walk, site);
+            assert(goal(&walk)->site == site);
+        } else if (boat) {
+            Save after = beenEverywhere();
+            after.clock = p.clock, after.riding = p.riding, after.sunhart = p.sunhart, after.apples = p.apples, after.lake = 0;
+            after.x = 0, after.z = -27;
+            resume(&walk, after);
             followSpot(&walk, site);
             assert(goal(&walk)->site == site);
         } else if (door || bank || two) { // From the map, or from the notice on the board
@@ -168,6 +176,8 @@ void reachByGuide(int site) {
                    !solid(walk.p.area, walk.p.x, walk.p.z, .32f));
         } else if (chair) {
             assert(chairSat(&walk) == 3 && chairTried(&walk.p, 3) && !walk.p.riding && valid(&walk.p));
+        } else if (boat) {
+            assert(walk.page == PLAY && walk.p.area == OSIER_TOWN && walk.p.lake == SAW_OSIER && !walk.p.riding && valid(&walk.p));
         } else if (door) {
             assert(walk.page == PLAY && walk.p.area == (site >= PARLOR_DOOR ? BUCKET_ROOM + site - PARLOR_DOOR : NET_LOFT + site - CALL_DOOR) && !walk.p.riding && valid(&walk.p));
         } else if (lift) {

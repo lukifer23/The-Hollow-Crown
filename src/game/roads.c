@@ -90,29 +90,41 @@ bool ownRoom(int area) {
     return area == COTTAGE_LOFT || area == SUNROOM || area == TREASURE_HALL || area == BIG_ROOM || area == BACK_YARD || area == SNUG;
 }
 int callOf(int area) {
+    if (area >= TIN_ROOM && area < TIN_ROOM + LAKE_HOUSES)
+        return area - TIN_ROOM + FIRST_LAKE;
     if (area >= MILL_ROOM && area < MILL_ROOM + PARLORS)
         return area - MILL_ROOM + FIRST_PARLOR;
     return area >= NET_LOFT && area < NET_LOFT + ALL_CALLS ? area - NET_LOFT : -1;
 }
 int callArea(int call) {
+    if (call >= FIRST_LAKE)
+        return TIN_ROOM + call - FIRST_LAKE;
     return call < FIRST_PARLOR ? NET_LOFT + call : MILL_ROOM + call - FIRST_PARLOR;
 }
 int callTown(int call) {
+    if (call >= FIRST_LAKE)
+        return OSIER_TOWN;
     if (call >= FIRST_PARLOR)
         return sites[parlorDoor(call - FIRST_PARLOR)].area;
     return call < SALT_CALLS ? FIELD : call < FIRST_VISIT ? BELLBOUGH : call < EMBER_END ? EMBERFALL : call < HUSH_END ? UNDERDEEP : KINGS_REST;
 }
 int callDoor(int call) {
+    if (call >= FIRST_LAKE)
+        return LAKE_DOOR + call - FIRST_LAKE;
     if (call >= FIRST_PARLOR)
         return parlorDoor(call - FIRST_PARLOR);
     return call < FIRST_VISIT ? CALL_DOOR + call : VISIT_DOOR + call - FIRST_VISIT;
 }
 int callOut(int call) {
+    if (call >= FIRST_LAKE)
+        return LAKE_OUT + call - FIRST_LAKE;
     if (call >= FIRST_PARLOR)
         return PARLOR_OUT + call - FIRST_PARLOR;
     return call < FIRST_VISIT ? CALL_OUT + call : VISIT_OUT + call - FIRST_VISIT;
 }
 int callAgain(int call) {
+    if (call >= FIRST_LAKE)
+        return LAKE_AGAIN + call - FIRST_LAKE;
     if (call >= FIRST_PARLOR)
         return PARLOR_AGAIN + call - FIRST_PARLOR;
     return call < FIRST_VISIT ? CALL_AGAIN + call : VISIT_AGAIN + call - FIRST_VISIT;
@@ -180,6 +192,7 @@ const Task *roadTo(int from, int to) {
     static const Task store = {0, STORE_STAIRS, "Down to the sunlight store"};
     static const Task storeUp = {0, STORE_UP, "Up to the round room"};
     static const Task winter = {0, WINTER_DOOR, "The red sign in the hall"};
+    static const Task osierIn = {0, OSIER_STEPS, "The little boat by the old landing"}, osierOut = {0, OSIER_OUT, "Back to the old landing"};
     static const Task gullyIn = {0, GULLY_GATE, "The red sign up on the White Spine"}, gullyOut = {0, GULLY_OUT, "Out to the White Spine"};
     static const Task isleIn = {0, HOMEWARD_LAMP, "The lamp by Rime's nest"}, isleOut = {0, ISLE_FLIGHT, "Fly home with Rime"};
     static const Task winterOut = {0, WINTER_OUT, "Out to the warm"};
@@ -222,7 +235,7 @@ const Task *roadTo(int from, int to) {
         return &outward;
     }
     if (from != to && callOf(to) >= 0) {
-        static Task in[EVERY_CALL];
+        static Task in[ANY_CALL];
         int call = callOf(to);
         if (from == callTown(call)) {
             in[call] = (Task){0, callDoor(call), places[to].name};
@@ -257,6 +270,13 @@ const Task *roadTo(int from, int to) {
         if (from == nuisances[k].land)
             return &in;
         to = nuisances[k].land;
+    }
+    if (from == OSIER_TOWN && to != OSIER_TOWN)
+        return &osierOut;
+    if (to == OSIER_TOWN && from != OSIER_TOWN) {
+        if (from == FIELD)
+            return &osierIn;
+        to = FIELD;
     }
     if (from == GULLY && to != GULLY)
         return &gullyOut;

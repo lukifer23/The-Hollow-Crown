@@ -4897,3 +4897,65 @@ Times are in milliseconds.
 * **Installed over 1.16,** with the saves the same to the last byte, and 1.16 kept beside it at `.pre-117`. It started in 3,261 ms.
 * **The original and the third weren't used.** They have 1.11 and 1.10, and get the newest build when they're back.
 * **Still to do by hand:** whether teaching a pet a trick feels like teaching a pet a trick.
+
+## 1.18 · Osier Comes Home
+
+The village at the bottom of the lake gets a new one on top.
+
+![Nell arriving by boat, standing on the boards with Veil, Jory and Eda, and eight lanterns floating on the lake](shots/osier/home.jpg)
+
+### What's new
+
+* **A new place,** with three houses that go up when you ask and rooms inside all of them.
+* **Seven wishes,** each a different thing to do.
+* **A rowing boat** that you paint and name, on a lake you can row all the way round.
+* **A goose.**
+* **An ending in six pictures,** and somebody new to visit afterwards.
+* **A tune of its own, five new pages in the Book of Everybody,** a bell to travel by, and its place on the notice board, in the journal and on the maps.
+
+A save has one new thing in it. Older saves open with nobody having been to Osier yet.
+
+### What the checks found before anybody else did
+
+* **The game wouldn't save inside the new houses.** An older rule thought they were eight different houses that hadn't been opened. There's a check for all three now.
+* **If you arrived with no money, you could get stuck** waiting for timber. The wishes pay for the houses now, and the check does it with empty pockets.
+* **The boat could only be tied up in one place,** the whole way round the lake from the far side. She'll let you off anywhere dry.
+* **The bell you chose to hang at the old landing was missing** if you'd never mended the waterworks. That one's older than this release.
+* **The name list in What Next held 96 people,** and there are 101.
+* **One release's rule about the last word of the Book of Everybody** would have refused the 97th person. It asks about each page now.
+* **A lit lamp said it wasn't.**
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-118).
+
+* **Every route and check: 222 of 222,** and 222 of 222 with the memory and arithmetic checkers on.
+* **Pictures:** all five parts of the graphics checks, 117 different pictures among them, and all six parts of the visibility survey.
+* **Busy views:** all seven places are inside their limits, and no limit moved.
+* **Flashing:** nothing flashes, in 28,386 looks at every journey and 466 places.
+* **Filming and jumps:** 67 people, none of them moving badly, and nobody jumps. 8,100 poses for whoever you're up against.
+* **Packaged journeys:** 116 of 116 play from start to finish with their rewards checked.
+* **Rough handling:** 7,203 moments from 116 journeys. 169,228 saves spoiled, and none opened. 180,075 forged with the sums done properly: 153,708 refused, and 26,367 played safely.
+* **116 children** pressing everything for ten minutes each: nothing found. These are pretend children, made by a program.
+* **Looking at everything within reach,** from every moment of every journey: 358,590 things from 7,203 moments, all fine.
+* **Words:** 12,375 lines read, no slips.
+* **Old saves:** every layout since the first opens.
+* **ARMv7, under emulation:** all 222 routes and checks, the old saves and the sound.
+
+The package is 35.1 MB, SHA-256 `bb493e5d237408535e631f8d6a044cc996c4daa3a846b2a968272677ff9cf474`.
+
+### Physical 1.18
+
+One real Tekko, the second, plugged in, at 480 wide with sound on. This is the finished build, played from a folder of its own before it was installed. Nobody's own traveler was used.
+
+| | Per second | Median | 95th | 99th | Worst |
+|---|---|---|---|---|---|
+| [`sevenwishes`, playing, on the second](../benchmarks/tekko/1.18-second-sevenwishes-480.csv.gz) | 53.7 | 18.1 | 19.0 | 36.3 | 53.4 |
+
+Times are in milliseconds.
+
+* **Seven wishes, three houses and a boat you built yourself,** with the rewards still there after reloading.
+* **Saving and memory:** the slowest save took 44 ms. The most memory it used was 52,420 KB.
+* **Installed over 1.17,** with the saves the same to the last byte, and 1.17 kept beside it at `.pre-118`. It started in 3,255 ms.
+* **The original and the third weren't used.** They have 1.11 and 1.10, and get the newest build when they're back.
+* **Still to do by hand:** whether rowing feels like rowing, and whether the lake is easy to find.

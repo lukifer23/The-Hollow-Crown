@@ -60,6 +60,8 @@ const Task *questStep(const Game *g, int quest) {
         return roadTo(BRIAR, FIELD);
     if (p->area == THORNWILD)
         return huntTask(p);
+    if (p->area == OSIER_TOWN)
+        return roadTo(OSIER_TOWN, FIELD);
     if (p->area == GULLY)
         return gullyTask(p);
     if (hollowOf(p->area) >= 0)
@@ -249,6 +251,9 @@ const char *hintFor(const Game *g, int quest) {
             "Jump the notes. One peg in four is shining. Turn that one, three times over, and it'll be too tangled to play."};
         return settledIt(p, hollowOf(p->area)) ? "It's settled, and it isn't cross any more. Dot will want it for her book." : how[hollowOf(p->area)];
     }
+    if (p->area == OSIER_TOWN)
+        return p->lake & ALL_HOME ? "Everybody's home. Your boat's at the jetty, and the roofs can be any color you like."
+                                  : "The board on the square has seven wishes on it, and says where to start. Each house has a sign outside with a price. Nobody can fall in.";
     if (p->area == GULLY)
         return gullyDone(p)       ? "Everything's gone home. Ma has the pan on. The stones in the side yards are still cross."
                : gullySettled(p) ? "The heap is behind Ma's tub. Send each thing back to whoever it belongs to."

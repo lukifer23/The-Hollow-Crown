@@ -600,3 +600,16 @@ Better Together, 1.17.
 * **The chime's six hooks have nothing to do with the sixth hook** in anybody else's story.
 * **Living alone isn't sad.** The second hat hasn't got a name in it, and that's all it says.
 * **At the circus,** Tor is in the front row, Marn has the popcorn and Orrin has the drum.
+
+## Osier, upstairs
+
+Osier Comes Home, 1.18.
+
+* **Nobody drains the lake.** The old village stays where it is. The new one's on top of it, and you can see down.
+* **The seven on the school roll** are Nell, Rue, Ollo, Etta, Neru, Cal and Jory. Their wishes are the ones that were always written there, word for word.
+* **Nell comes home herself.** She's Veil's gran, and Veil rows her across. Jory helps her up. What they say to each other after that is their own business.
+* **At the roll call,** somebody answers for every name. Which of them are grandchildren isn't said. Where the other five are now isn't said either.
+* **The eighth lantern and the eighth hook** are Miss Lark's. "You always count the teacher."
+* **Teasel is Etta's grandchild, and Little Rue is Rue's.** Rill just likes boats.
+* **Neither answer about the bell is the right one.** Osier comes home after both, and nobody there says which they'd have picked.
+* **What Trumpet is saving the sticks for** isn't explained.

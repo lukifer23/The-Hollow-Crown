@@ -43,7 +43,7 @@ static const unsigned char badges[FAR_STOPS] = {
     [MAP_BRIAR] = I_BLADE, [MAP_WILD] = I_PAW, [MAP_COURT] = I_CROWN, [MAP_INN] = I_HOME, [MAP_CELLAR] = I_STOVE,
     [MAP_EMBER] = I_HAMMER, [MAP_MINE] = I_COMPASS, [MAP_WORKINGS] = I_HAMMER, [MAP_HUSHWATER] = I_MOON, [MAP_PILLOW] = I_HEART,
     [MAP_UNLIT] = I_MOON, [MAP_COAST] = I_SUN, [MAP_LOOKING] = I_SPARK, [MAP_CITY] = I_CROWN, [MAP_PALACE] = I_SUN,
-    [MAP_ARMORY] = I_SHIELD, [MAP_WINTER] = I_FAR, [MAP_GULLY] = I_PAW, [MAP_ISLES] = I_SPARK};
+    [MAP_ARMORY] = I_SHIELD, [MAP_WINTER] = I_FAR, [MAP_GULLY] = I_PAW, [MAP_ISLES] = I_SPARK, [MAP_OSIER] = I_HOME};
 
 static void paper(void) {
     rect(22, 48, 596, 288, 0x8a5f3c, 255);
@@ -56,6 +56,7 @@ static void paper(void) {
     blob(414, 298, 100, 26, 0x9c7f8c, 255); // Thorns
     blob(566, 262, 46, 60, 0x82bccb, 255); // The March
     blob(540, 112, 74, 58, 0x79c3dd, 255); // The sea
+    blob(150, 292, 26, 15, 0x82bccb, 255); // Osier, and its lake
     blob(262, 112, 160, 46, 0xb59a94, 255); // Inside the mountain
     blob(556, 104, 34, 34, 0xd8c39a, 255);
     const int hills[][3] = {{52, 134, 17}, {118, 118, 15}, {130, 146, 12}, {206, 70, 11}, {350, 72, 11}, {278, 72, 9}};

@@ -95,6 +95,10 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [BINDING_ROOM] = {"The Bookbinder", 6, 5, true},
                              [BUCKET_ROOM] = {"The Three Buckets", 6, 5, true},
                              [KNOCK_ROOM] = {"The Knock-Knock House", 6, 5, true},
+                             [OSIER_TOWN] = {"Osier", 24, 25, false},
+                             [TIN_ROOM] = {"The Tin House", 6, 5, true},
+                             [BOAT_ROOM] = {"The Boat House", 6, 5, true},
+                             [GLASS_ROOM] = {"The Glass House", 6, 5, true},
                              [TREASURE_HALL] = {"The Treasure Cellar", 13, 12, true},
                              [BIG_ROOM] = {"The big room", BIG_WIDE, BIG_DEEP, true},
                              [BACK_YARD] = {"The back yard", YARD_WIDE, YARD_DEEP, false},
@@ -700,6 +704,50 @@ const Site sites[SITES] = {
     [TRICK_TIN + 1] = {BIG_ROOM, 2.4f, 1.7f, 0xffb27a, "Claude's trick tin", ""},
     [TRICK_TIN + 2] = {BACK_YARD, 1.6f, -8.2f, 0xe8d0b0, "Sasha's trick tin", ""},
     [BIG_HOOP] = {BACK_YARD, -1.2f, 5.6f, 0xffd25a, "The Very Small Circus", ""},
+    [OSIER_STEPS] = {FIELD, -171, 43.4f, 0xffe0a0, "The little boat to Osier", ""},
+    [OSIER_OUT] = {OSIER_TOWN, 0, -23.8f, 0xffd66e, "Out to the old landing", ""},
+    [WISH_BOARD] = {OSIER_TOWN, 0, 6.9f, 0xffdf9a, "Seven small wishes", ""},
+    [LAKE_SIGN + 0] = {OSIER_TOWN, -10.2f, 1.9f, 0xff9a7a, "The Tin House", ""},
+    [LAKE_SIGN + 1] = {OSIER_TOWN, 10.2f, 6.1f, 0x8fc8ff, "The Boat House", ""},
+    [LAKE_SIGN + 2] = {OSIER_TOWN, 2.6f, 11.2f, 0xa8f0d8, "The Glass House", ""},
+    [LAKE_DOOR + 0] = {OSIER_TOWN, -11.1f, 4, 0xffd070, "Into the Tin House", ""},
+    [LAKE_DOOR + 1] = {OSIER_TOWN, 11.1f, 4, 0xffd070, "Into the Boat House", ""},
+    [LAKE_DOOR + 2] = {OSIER_TOWN, 0, 12.3f, 0xffd070, "Into the Glass House", ""},
+    [LAKE_OUT + 0] = {TIN_ROOM, 0, -4.2f, 0xffc55e, "Out to Osier", ""},
+    [LAKE_OUT + 1] = {BOAT_ROOM, 0, -4.2f, 0xffc55e, "Out to Osier", ""},
+    [LAKE_OUT + 2] = {GLASS_ROOM, 0, -4.2f, 0xffc55e, "Out to Osier", ""},
+    [LAKE_AGAIN + 0] = {TIN_ROOM, 0, 1.2f, 0xffdf9a, "The basket on the bench", ""},
+    [LAKE_AGAIN + 1] = {BOAT_ROOM, -1.6f, 0.6f, 0xffdf9a, "What's on the slope", ""},
+    [LAKE_AGAIN + 2] = {GLASS_ROOM, 0, -0.4f, 0xffdf9a, "Look through the floor", ""},
+    [SUN_PLATE + 0] = {OSIER_TOWN, -13, -13.2f, 0xffe27a, "Turn the tin plate", ""},
+    [SUN_PLATE + 1] = {OSIER_TOWN, -7.6f, -17.4f, 0xffe27a, "Turn the tin plate", ""},
+    [SUN_PLATE + 2] = {OSIER_TOWN, 9.6f, -16.6f, 0xffe27a, "Turn the tin plate", ""},
+    [MOTH_LAMP + 0] = {OSIER_TOWN, -0.9f, -8.2f, 0xffd98a, "A lamp, not lit", ""},
+    [MOTH_LAMP + 1] = {OSIER_TOWN, 0.9f, -2.4f, 0xffd98a, "A lamp, not lit", ""},
+    [MOTH_LAMP + 2] = {OSIER_TOWN, -6, 5, 0xffd98a, "A lamp, not lit", ""},
+    [MOTH_LAMP + 3] = {OSIER_TOWN, 6, 5, 0xffd98a, "A lamp, not lit", ""},
+    [MOTH_LAMP + 4] = {OSIER_TOWN, -2.8f, 12.6f, 0xffd98a, "A lamp, not lit", ""},
+    [SWAN_FEATHER + 0] = {OSIER_TOWN, 18, -5.6f, 0xffffff, "A swan's feather", ""},
+    [SWAN_FEATHER + 1] = {OSIER_TOWN, 18.6f, 13.6f, 0xffffff, "A swan's feather", ""},
+    [SWAN_FEATHER + 2] = {OSIER_TOWN, -9.4f, 21.2f, 0xffffff, "A swan's feather", ""},
+    [SWAN_FEATHER + 3] = {OSIER_TOWN, -19.6f, -3.4f, 0xffffff, "A swan's feather", ""},
+    [SUNK_ROOF + 0] = {OSIER_TOWN, 13.6f, 12.6f, 0x8fdcf0, "Look over the side", ""},
+    [SUNK_ROOF + 1] = {OSIER_TOWN, -11.6f, 14.8f, 0x8fdcf0, "Look over the side", ""},
+    [SUNK_ROOF + 2] = {OSIER_TOWN, -7.6f, -4.4f, 0x8fdcf0, "Look over the side", ""},
+    [WILLOW_ROD + 0] = {TIN_ROOM, -3.6f, 1.4f, 0xe85a42, "A red rod", ""},
+    [WILLOW_ROD + 1] = {TIN_ROOM, -3.6f, 2.9f, 0xffd23e, "A yellow rod", ""},
+    [WILLOW_ROD + 2] = {TIN_ROOM, -2.2f, 3.3f, 0x5a9fe0, "A blue rod", ""},
+    [OSIER_GOOSE] = {OSIER_TOWN, 2.5f, 5.6f, 0xffffff, "Trumpet  /  Goose", ""},
+    [TIN_ROOF] = {OSIER_TOWN, -10.4f, 6.2f, 0xffe27a, "Listen to the roof", ""},
+    [ROW_BOAT] = {OSIER_TOWN, 9, -0.7f, 0x9fdcf0, "Your boat", ""},
+    [TEASEL] = {OSIER_TOWN, -7.2f, 3.4f, 0xffc890, "Teasel  /  Baskets", ""},
+    [RILL_BUILDER] = {OSIER_TOWN, 7.3f, 3.4f, 0x9fdcf0, "Rill  /  Boats", ""},
+    [LITTLE_RUE] = {OSIER_TOWN, -2.5f, 2.4f, 0xffa9c4, "Little Rue  /  Six", ""},
+    [HULL_PAINTS] = {BOAT_ROOM, 3.9f, 1.2f, 0xff9a7a, "Eight pots of paint", ""},
+    [NAME_BOARD] = {BOAT_ROOM, 3.6f, -1.4f, 0xffdf9a, "The name board", ""},
+    [SEVEN_HOOKS] = {GLASS_ROOM, -4.1f, 1, 0xffdf9a, "Seven coat hooks", ""},
+    [NELLS_WINDOW] = {GLASS_ROOM, 0, 3.4f, 0x9fdcf0, "The window on the river", ""},
+    [WAYBELL + MAP_OSIER] = {OSIER_TOWN, 4.2f, -20.6f, 0xffd25a, "The waybell", ""},
     [YEAR_WHEEL] = {FIELD, -37, -26.5f, 0xffc55e, "The wheel on the green", ""},
     [YEAR_CHOCK] = {FIELD, -34.8f, -25.6f, 0xffc55e, "The wedge", ""},
     [FIRST_LEAF + 0] = {WINDMERE, -21, 15, 0xffc64a, "The last leaf that never fell", ""},
@@ -1278,6 +1326,8 @@ static Site siteNow(const Game *g, int id) {
         s.area = g->p.area;
         s.x = g->together.x, s.z = g->together.z;
     }
+    if (g && id >= OSIER_STEPS && id <= NELLS_WINDOW)
+        return lakeSite(g, s, id);
     if (g && id >= GILT_KID && id <= HIGH_CALL) {
         unsigned bits = g->p.sail;
         if ((id == HIGH_CALL && !(bits & WING_CALL)) || (id <= ROPE_DRUM && (bits & CUT_LOOSE)))
@@ -1393,5 +1443,5 @@ Site liveSite(const Game *g, int id) {
     return s;
 }
 bool openAir(int area) {
-    return area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == BACK_YARD || hollowOf(area) >= 0;
+    return area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == OSIER_TOWN || area == BACK_YARD || hollowOf(area) >= 0;
 }

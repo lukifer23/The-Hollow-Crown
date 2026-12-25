@@ -820,6 +820,10 @@ void callFront(int call) {
 void callRoom(int area) {
     static void (*const furnish[CALLS])(void) = {tangleRoom, bowlRoom, shellRoom, dryRoom, bakeryRoom, echoRoom, ropeRoom};
     int call = callOf(area);
+    if (call >= FIRST_LAKE) {
+        lakeRoom(call);
+        return;
+    }
     if (call >= FIRST_PARLOR) {
         parlorRoom(call);
         return;
@@ -836,6 +840,10 @@ void callRoom(int area) {
 void callScene(const Game *g) {
     static void (*const live[CALLS])(const Game *, float) = {tangleScene, bowlScene, shellScene, dryScene, bakeryScene, echoScene, ropeScene};
     int call = callOf(g->p.area);
+    if (call >= FIRST_LAKE) {
+        lakeScene(g, call);
+        return;
+    }
     if (call >= FIRST_PARLOR) {
         parlorScene(g, call);
         return;

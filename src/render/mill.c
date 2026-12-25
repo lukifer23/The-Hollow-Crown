@@ -180,9 +180,6 @@ void irrigation(const Game *g, float t) {
             taper(x, ground(x, z) + .13f + v * (1.21f - v), z, .151f, .1f, .08f, 5, MOONLIT);
         }
     }
-    if (inView(waymarks[OSIER].x, waymarks[OSIER].z, 5) &&
-        dist(eye.x - waymarks[OSIER].x, eye.z - waymarks[OSIER].z) < 110)
-        osierLanding(g, t);
     if ((p->works & OSIER_FLOW) && inView(-166, 36, 9)) {
         for (int i = 0; i < 7; i++) {
             float a = t * .531f + i * 2.399f;

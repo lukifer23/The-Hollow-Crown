@@ -134,6 +134,8 @@ void roundScene(const Game *g);
 void sunStore(void);
 void storeScene(const Game *g);
 void badWinterRoom(void);
+void osierRoom(void);
+void osierScene(const Game *g);
 void gullyRoom(void);
 void gullyScene(const Game *g);
 void treasureHall(void);

@@ -141,6 +141,8 @@ static void sit(const Save *p, int site, const char *name) {
     g.p.clock = 21600; // Mid-morning
     g.p.sunrises = extra ? extra->day : g.p.sunrises;
     g.p.amber |= MET_IRIS | IN_YARD;
+    if (site >= OSIER_STEPS && site <= NELLS_WINDOW)
+        g.p.lake = OSIER_BITS;
     if (site == SNOW_HEAP)
         g.p.skies |= 3u << SNOW_ROLLED;
     if (site == WINKLE || site == EBB)
@@ -235,7 +237,9 @@ bool __wrap_frame(Game *g) {
         {"nought", NOUGHT, 0, {0, 0, 0}, 1.4f, 2.4f, PI + .2f, 1},
         {"iris", IRIS_WAIN, .day = 1}, {"jory", JORY, .day = 1}, {"quaver", QUAVER, .day = 1},
         {"barley", BARLEY_KEEPER, .day = 1}, {"tumble", TUMBLE, .day = 1}, {"crumb", CRUMB_BAKER, .day = 1}, {"fret", FRET, .day = 1},
-        {"galosh", GALOSH, .day = 1}, {"vellum", VELLUM, .day = 1}, {"plum", BOSUN_PLUM, .day = 1}, {"titter", TITTER, .day = 1}};
+        {"galosh", GALOSH, .day = 1}, {"vellum", VELLUM, .day = 1}, {"plum", BOSUN_PLUM, .day = 1}, {"titter", TITTER, .day = 1},
+        {"teasel", TEASEL, .day = 1}, {"rill", RILL_BUILDER, .day = 1}, {"rue", LITTLE_RUE, .day = 1}, {"nell", NELLS_WINDOW, .day = 1},
+        {"trumpet", OSIER_GOOSE, 0, {2.5f, 0, 6.75f}, .55f, 1.3f, PI + .6f, 1}};
     for (int i = 0; i < COUNT(extras); i++) {
         Extra e = extras[i];
         if (e.site == NOUGHT)

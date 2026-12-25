@@ -1209,3 +1209,11 @@ Most of these doors existed already and said something. `g->knocked` remembers t
 They follow the footprints you leave, so they never have to find a way round anything. If you stop, they stop, even if you turn round. If you're suddenly somewhere else, so are they. `goodForTwo` says which places they'll come to: anywhere outdoors that isn't in the sky. Riding hides them, and they're there when you get down.
 
 A trick is three presses in `petTricks`, with the line for nearly and the line for done. What's saved is in `p->together`: out walking, six places, nine tricks and the circus.
+
+## Osier and the rowing boat
+
+[lakeplan.c](../src/game/lakeplan.c) knows what's dry and what isn't. `decks` is every board you can stand on, `osierSolid` keeps people on them, and `boatClear` keeps the boat off them. [homecoming.c](../src/game/homecoming.c) has the wishes, the houses and the boat's movement, and [render/homecoming.c](../src/render/homecoming.c) draws all of it. The land is drawn once and kept. The lake, the boats and the people are drawn each time.
+
+While you're `rowing`, `rowStep` takes the place of `travel` and `osierCamera` takes the place of the usual one. The boat's position isn't saved. `safeProfile` puts you on the jetty, so a console that's switched off in the middle of the lake opens on dry boards. `tieUp` finds the nearest dry place to step out.
+
+The three houses are visiting rooms like the ones in More Open Doors, from `FIRST_LAKE` on. What's saved is in `p->lake`: seven wishes, three houses and their roofs, the boat's color and name, the basket, and whether everybody's home.

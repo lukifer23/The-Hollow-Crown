@@ -212,6 +212,11 @@ Soundscape listenTo(const Game *g) {
         s.water = k == THE_SPOUT ? .2f + .3f * nearSound(p, 11.6f, -2.6f, 8) : 0;
         s.owls = k == TANGLE_HARP ? .2f : 0;
         s.birds = k == OLD_HARROW ? .3f : 0;
+    } else if (a == OSIER_TOWN) {
+        s.theme = M_OSIER;
+        s.water = .34f + .12f * clamp((p->z + 12) / 20, 0, 1);
+        s.birds = .4f;
+        s.wind = .05f;
     } else if (a == GULLY) {
         // A tune for tiptoeing to. Once everybody's friends it's only a tune.
         s.theme = gullySettled(p) ? M_GULLY : M_TIPTOE;

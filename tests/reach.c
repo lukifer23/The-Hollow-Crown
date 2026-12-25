@@ -61,6 +61,7 @@ static void floodLayout(int area, int startZ, int chair) {
     g.p.threads = DRAWER_OPEN; // Or nobody would be looking for a hat
     g.p.year = WHEEL_SEEN;
     g.p.wild = WILD_BITS;
+    g.p.lake = SAW_OSIER | 7u * RAISED | 7u * SAW_LAKE | MY_BOAT;
     g.p.ember = EMBER_BITS;
     g.p.deep = DEEP_BITS;
     g.p.coast = COAST_BITS;
@@ -198,6 +199,9 @@ static void floodLayout(int area, int startZ, int chair) {
             queue[tail++] = next;
         }
     }
+    for (int i = SWAN_FEATHER; area == OSIER_TOWN && i < SUNK_ROOF + SUNK_ROOFS; i++) // By boat. The rowing's in homecoming.c
+        for (int k = 0; k < 16; k++)
+            reached[i] |= boatClear(sites[i].x + 1.2f * sinf(k * PI / 8), sites[i].z + 1.2f * cosf(k * PI / 8));
     for (int i = JUNIPER; i < SITES; i++)
         newOnes[i] |= companyOpen(&g.p, i) && clubOpen(&g.p, i) && gullyOpen(&g.p, i) && hollowOpen(&g.p, i) && sites[i].area == area;
     for (int i = 0; i < SITES; i++) {
@@ -297,6 +301,7 @@ void reachChecks(void) {
     flood(BACK_YARD, -7);
     flood(SNUG, -3);
     flood(GULLY, -15);
+    flood(OSIER_TOWN, -20);
     floodLayout(GULLY, -15, 1);
     for (int k = 0; k < HOLLOWS; k++)
         flood(CROOKED_FIELD + k, -13), floodLayout(CROOKED_FIELD + k, -13, 1);
@@ -306,7 +311,7 @@ void reachChecks(void) {
     flood(HOME, -2);
     for (int house = 0; house < HOUSEHOLDS; house++)
         flood(SWEET_SHOP + house, -2);
-    for (int call = 0; call < EVERY_CALL; call++)
+    for (int call = 0; call < ANY_CALL; call++)
         flood(callArea(call), -2);
     // The tide has a walk of its own, in coast.c. The bell there is just inside the gap.
     const Site *shelly = sites + WAYBELL + MAP_COAST;

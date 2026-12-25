@@ -468,6 +468,7 @@ static void (*const checks[])(void) = {
     bandChecks,
     parlorChecks,
     togetherChecks,
+    homecomingChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -494,7 +495,8 @@ static void basicsChecks(void) {
         bool accessible = false;
         for (int j = 0; j < 32; j++) {
             float x = s.x + 2.25f * sinf(j * PI / 16), z = s.z + 2.25f * cosf(j * PI / 16);
-            if (!solid(s.area, x, z, .32f) && visibleSite(NULL,x, z, i))
+            bool afloat = i >= SWAN_FEATHER && i < SUNK_ROOF + SUNK_ROOFS && boatClear(x, z);
+            if ((afloat || !solid(s.area, x, z, .32f)) && visibleSite(NULL, x, z, i))
                 accessible = true;
         }
         if (!s.name || !accessible) {
@@ -822,6 +824,11 @@ int main(int argc, char **argv) {
         beforeBellWalk();
         petsWalk();
         smallCircusWalk();
+    } else if (!strcmp(argv[2], "sevenwishes")) {
+        owlholdWalk(false);
+        marchWalk(true);
+        keeperWalk(false, true);
+        osierWalk();
     } else if (!strcmp(argv[2], "eightdoors")) {
         owlholdWalk(false);
         parlorWalk();

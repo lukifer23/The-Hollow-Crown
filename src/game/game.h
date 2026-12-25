@@ -185,10 +185,11 @@ enum {
 #include "band.h"
 #include "parlor.h"
 #include "together.h"
+#include "homecoming.h"
 typedef struct {
     uint64_t chapters, sides; // One bit each, and room for 64 of either
 } BoardNews;
-enum { LIST_SIDES = 47 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_SIDES = 48 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_ASIDE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -371,6 +372,10 @@ enum {
     BINDING_ROOM = 97,
     BUCKET_ROOM = 98,
     KNOCK_ROOM = 99,
+    OSIER_TOWN = 100, // Upstairs. See homecoming.h.
+    TIN_ROOM = 101,
+    BOAT_ROOM = 102,
+    GLASS_ROOM = 103,
     AREAS
 };
 typedef struct {
@@ -900,7 +905,7 @@ enum {
     SPOOR_LAST = SPOOR + 4,
     HOMELY, // Six. One more thing to do in each house.
     WAYBELL = HOMELY + 6, // One for each place on the world map, in the same order. See waybell.h.
-    WAYBELL_LAST = WAYBELL + 28,
+    WAYBELL_LAST = WAYBELL + 29,
     CALL_DOOR, // Seven of each, in the order of callers.h
     CALL_OUT = CALL_DOOR + 7,
     CALL_AGAIN = CALL_OUT + 7,
@@ -1042,6 +1047,28 @@ enum {
     WALK_MATE = TWO_PLACE + 6,
     TRICK_TIN, // Stellum's, Claude's, Sasha's
     BIG_HOOP = TRICK_TIN + 3,
+    OSIER_STEPS, // By the old landing. See homecoming.h
+    OSIER_OUT,
+    WISH_BOARD,
+    LAKE_SIGN, // Three of each: Tin, Boat, Glass
+    LAKE_DOOR = LAKE_SIGN + 3,
+    LAKE_OUT = LAKE_DOOR + 3,
+    LAKE_AGAIN = LAKE_OUT + 3,
+    SUN_PLATE = LAKE_AGAIN + 3,
+    MOTH_LAMP = SUN_PLATE + SUN_PLATES,
+    SWAN_FEATHER = MOTH_LAMP + MOTH_LAMPS, // These and the roofs are out on the water
+    SUNK_ROOF = SWAN_FEATHER + SWAN_FEATHERS,
+    WILLOW_ROD = SUNK_ROOF + SUNK_ROOFS,
+    OSIER_GOOSE = WILLOW_ROD + RODS,
+    TIN_ROOF,
+    ROW_BOAT,
+    TEASEL,
+    RILL_BUILDER,
+    LITTLE_RUE,
+    HULL_PAINTS,
+    NAME_BOARD,
+    SEVEN_HOOKS,
+    NELLS_WINDOW,
     VISITOR_CHAIR, // One in every town. See news.h
     BOOK_STAND_SITE = VISITOR_CHAIR + CHAIRS, // In the cottage, if you've put it out
     LAST_SITE = BOOK_STAND_SITE,
@@ -1419,6 +1446,7 @@ typedef struct {
     Neighbors neighbors;
     Call call;
     int knocked; // A door that has been looked at and not gone through. See parlor.h
+    Lakeside osier;    // Rowing, mostly. See homecoming.h
     Together together; // Somebody walking with you, and the tricks. See together.h
     Drawing drawing;
     Company company;
@@ -2076,6 +2104,31 @@ bool circusOn(const Game *g);
 bool circusNext(Game *g);
 const char *togetherVisit(Game *g, int site);
 void togetherTick(Game *g);
+bool validOsier(const Save *p); // Seven wishes and three houses. See homecoming.h
+bool granted(const Save *p, int k);
+int wishesGranted(const Save *p);
+bool raised(const Save *p, int k);
+int lakeRoof(const Save *p, int k);
+int hullColor(const Save *p);
+int hullName(const Save *p);
+extern const char *const boatNames[BOAT_NAMES];
+bool sawLake(const Save *p, int k);
+bool rowing(const Game *g);
+int nextLake(const Save *p); // -1 when everybody's home
+bool osierOpen(const Save *p, int site);
+bool lakeWithin(const Game *g, int site);
+Point tieUp(const Game *g); // Where you'd step up onto the boards
+Site lakeSite(const Game *g, Site s, int id);
+int platesLit(const Game *g);
+bool mothLit(const Game *g, int k);
+const char *homecomingLine(int page);
+bool homecomingOn(const Game *g);
+bool homecomingNext(Game *g);
+bool boatClear(float x, float z);
+void rowStep(Game *g, Cmd c);
+const char *osierVisit(Game *g, int site);
+void osierTick(Game *g);
+bool osierSolid(int area, float x, float z, float r, float height);
 int toastStage(int clock);
 Point bubbleAt(int k, int clock, float *high);
 int mossWatch(const Call *c);

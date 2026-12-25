@@ -74,6 +74,7 @@ void innYard(const Game *g);
 void chillMark(const Enemy *e, float radius, V pos);
 void frostFan(int area, V feet, float bearing, int age);
 void osierLanding(const Game *g, float t);
+void osierSteps(const Game *g, float t);
 void roadLens(const Game *g);
 void capture(const char *name);
 void shutdownGL(void);
@@ -131,6 +132,8 @@ void snowCaps(int first); // Whatever slopes, from here on, is somewhere snow ca
 void weatherStation(const Game *g);
 void bandScene(const Game *g); // Everything on the south green. See band.c
 void bandCamera(const Game *g);
+void rowBoat(V at, float yaw, float lean, Color paint, bool stripe);
+bool osierCamera(const Game *g);
 bool togetherCamera(const Game *g); // A good place for two, or a circus
 bool sittingTogether(const Game *g);
 void bandPlayer(const Game *g);

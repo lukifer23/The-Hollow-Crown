@@ -711,6 +711,35 @@ static void osierName(V o, float side) {
         box3(o.x - side * x, o.y + y, o.z, s[3] * unit * .5f, s[4] * unit, .03f, 0x26505c);
     }
 }
+// The little boat, for anybody going upstairs, on the water in front of the sign
+void osierSteps(const Game *g, float t) {
+    static Point shore;
+    const Site *way = sites + OSIER_STEPS;
+    if (!siteStands(g, OSIER_STEPS) || dist(eye.x - way->x, eye.z - way->z) > 60 || !inView(way->x, way->z, 6))
+        return;
+    if (!shore.x) {
+        shore = (Point){way->x, way->z};
+        while (shore.z > way->z - 14 && ground(shore.x, shore.z) > waterline(shore.x) - .3f)
+            shore.z -= .2f;
+        shore.z -= 1.3f;
+    }
+    float y = ground(way->x - .9f, way->z - 1);
+    V a = {way->x - .9f, y, way->z - 1}, bow = {shore.x + .4f, waterline(shore.x) + .2f + .02f * sinf(t * 1.4f), shore.z};
+    contact(FIELD, a.x, a.z, .3f, .3f, 110);
+    limb(a, (V){a.x, y + 2.1f, a.z}, .07f, .055f, 6, 0x6a4632);
+    limb((V){a.x, y + 2, a.z}, (V){a.x + .6f, y + 2, a.z}, .04f, .04f, 5, 0x6a4632);
+    int first = nv;
+    taper(a.x + .55f, y + 1.55f + .02f * sinf(t * 1.3f), a.z, .1f, .13f, .26f, 6, 0xffd98a);
+    aglow(first);
+    box3(a.x, y + 1.05f, a.z, .55f, .3f, .1f, 0xd9b483); // A picture of a boat, for anybody who can't read yet
+    for (int s = -1; s <= 1; s += 2) {
+        float z = a.z + .112f * s;
+        quad((V){a.x - .3f, y + 1.24f, z}, (V){a.x + .3f, y + 1.24f, z}, (V){a.x + .2f, y + 1.11f, z}, (V){a.x - .2f, y + 1.11f, z}, 0x8a5aa0);
+        tri((V){a.x - .02f, y + 1.26f, z}, (V){a.x - .02f, y + 1.33f, z}, (V){a.x + .16f, y + 1.26f, z}, 0xffffff);
+    }
+    rowBoat(bow, .35f, .02f * sinf(t), 0x8a5aa0, false);
+    limb((V){a.x, y + .5f, a.z}, (V){bow.x + .55f, bow.y + .5f, bow.z + 1.55f}, .02f, .02f, 4, ROPE);
+}
 // What the traveler and the people above and below decided, at the old school.
 void osierLanding(const Game *g, float t) {
     const Waymark *m = waymarks + OSIER;

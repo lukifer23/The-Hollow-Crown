@@ -253,7 +253,7 @@ static void riverMap(const Save *p) {
 void underMap(Game *g) {
     const Save *p = &g->p;
     Place area = places[p->area];
-    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == GULLY ? 5.9f : hollowOf(p->area) >= 0 ? 7.8f : p->area == STARLESS ? 5.7f : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS || p->area == UNLIT_ROOMS ? 7.2f : p->area == UNDERDEEP ? 7.2f : p->area == GLASS_COAST ? 6.6f : p->area == TIDE_CAVES || p->area == OBSERVATORY ? 9.4f : p->area == LOOKING_ROOMS || p->area == ARMORY ? 7.9f : p->area == ROUND_ROOM ? 13.2f : p->area == SUN_STORE ? 11 : p->area == BAD_WINTER ? 7.1f : houseOf(p->area) >= 0 || callOf(p->area) >= 0 ? 21 : p->area == TREASURE_HALL ? 10.6f : p->area == BIG_ROOM ? 17 : p->area == BACK_YARD ? 12.6f : ownRoom(p->area) ? 25 : p->area == KINGS_REST ? 6.6f : p->area == LONG_HALL ? 8.8f : p->area == PILLOW ? 9.4f : 10.6f;
+    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == GULLY ? 5.9f : p->area == OSIER_TOWN ? 5.8f : hollowOf(p->area) >= 0 ? 7.8f : p->area == STARLESS ? 5.7f : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS || p->area == UNLIT_ROOMS ? 7.2f : p->area == UNDERDEEP ? 7.2f : p->area == GLASS_COAST ? 6.6f : p->area == TIDE_CAVES || p->area == OBSERVATORY ? 9.4f : p->area == LOOKING_ROOMS || p->area == ARMORY ? 7.9f : p->area == ROUND_ROOM ? 13.2f : p->area == SUN_STORE ? 11 : p->area == BAD_WINTER ? 7.1f : houseOf(p->area) >= 0 || callOf(p->area) >= 0 ? 21 : p->area == TREASURE_HALL ? 10.6f : p->area == BIG_ROOM ? 17 : p->area == BACK_YARD ? 12.6f : ownRoom(p->area) ? 25 : p->area == KINGS_REST ? 6.6f : p->area == LONG_HALL ? 8.8f : p->area == PILLOW ? 9.4f : 10.6f;
     panel(24, 17, 592, 446);
     label(-320, inSkyworks(p->area) ? 22 : 31, 1, GOLD, "%s", p->area == ROADHOUSE ? innTitle(p) : area.name);
     int w = mx(area.width) - 193, d = 232 - my(area.depth);
@@ -926,6 +926,27 @@ void underMap(Game *g) {
         source(JOKE_CHAIR, I_HEART, CREAM);
         line = p->parlors & JOKES_TOLD ? "You've heard all eight. The door doesn't mind." : "Knock on the door. Keep knocking. There are eight.";
         break;
+    case TIN_ROOM:
+        BLOCK(-1.15f, 1.75f, 1.15f, 2.95f, 0xb5764a);
+        source(LAKE_AGAIN, I_HAMMER, p->lake & BASKET_MADE ? TEAL : GOLD);
+        for (int i = 0; i < RODS; i++)
+            source(WILLOW_ROD + i, I_LEAF, CREAM);
+        line = "Look at the bands on the hoop. Fetch the willow in that order, from left to right.";
+        break;
+    case BOAT_ROOM:
+        BLOCK(-3, .6f, -1.4f, 4.2f, 0xd9b483);
+        source(LAKE_AGAIN + 1, I_HOME, p->lake & MY_BOAT ? TEAL : GOLD);
+        source(HULL_PAINTS, I_SUN, CREAM);
+        source(NAME_BOARD, I_BOOK, CREAM);
+        line = p->lake & MY_BOAT ? "Eight colors, and eight names. You can change your mind as often as you like." : "Something's on the slope. Go and have a look at it.";
+        break;
+    case GLASS_ROOM:
+        BLOCK(-1.8f, 0, 1.8f, 2.4f, 0x3f8296);
+        source(LAKE_AGAIN + 2, I_FISH, CREAM);
+        source(SEVEN_HOOKS, I_PEOPLE, wishesGranted(p) == WISHES ? TEAL : CREAM);
+        source(NELLS_WINDOW, I_HEART, granted(p, JORY_WISH) ? TEAL : GOLD);
+        line = granted(p, JORY_WISH) ? "The best seat in Osier, with the whole river in it." : "The window's for the very last wish. Do the other six first.";
+        break;
     case COCOA_ROOM:
         BLOCK(-2.2f, 1.4f, 2.2f, 2.4f, 0x8a5444);
         source(VISIT_AGAIN + 8, I_HEART, CREAM);
@@ -969,6 +990,39 @@ void underMap(Game *g) {
         if (settledIt(p, k))
             source(HOLLOW_REST + k, I_HOME, TEAL);
         line = settledIt(p, k) ? "All quiet. Dot will want it for her book, if she hasn't got it already." : keep[k];
+        break;
+    }
+    case OSIER_TOWN: {
+        static const char *const what[WISHES] = {"Nell: turn the three tin plates, on the bank.", "Rue: four swan feathers, out on the lake.", "Ollo: throw a stick for the goose.", "Etta: put a roof on the Tin House, and listen.", "Neru: row right over the three old roofs.", "Cal: light the five lamps along the boards.", "Jory: the Glass House, and the big window."};
+        static const signed char order[WISHES] = {CAL_WISH, OLLO_WISH, NELL_WISH, ETTA_WISH, RUE_WISH, NERU_WISH, JORY_WISH};
+        rect(mx(-24), my(24.5f), mx(24) - mx(-24), my(OSIER_SHORE) - my(24.5f), 0x3d8398, 255);
+        rect(mx(-24), my(OSIER_SHORE), mx(24) - mx(-24), my(-25) - my(OSIER_SHORE), 0x5f8f5c, 255);
+        for (int i = 0; i < deckCount; i++)
+            rect(mx(decks[i].x - decks[i].w), my(decks[i].z + decks[i].d), mx(decks[i].x + decks[i].w) - mx(decks[i].x - decks[i].w), my(decks[i].z - decks[i].d) - my(decks[i].z + decks[i].d), 0xd9a064, 255);
+        for (int i = 0; i < SUNK_ROOFS; i++) {
+            const Site *s = sites + SUNK_ROOF + i;
+            rect(mx(s->x) - 8, my(s->z) - 6, 16, 12, 0x2c5f78, 255);
+            source(SUNK_ROOF + i, I_FISH, granted(p, NERU_WISH) ? TEAL : p->lake & MY_BOAT ? GOLD : MUTED);
+        }
+        for (int i = 0; i < LAKE_HOUSES; i++) {
+            float x = lakeHouses[i].x, z = lakeHouses[i].z;
+            rect(mx(x - 2.9f), my(z + 2.9f), mx(x + 2.9f) - mx(x - 2.9f), my(z - 2.9f) - my(z + 2.9f), raised(p, i) ? 0xf0e4c8 : 0x7a8a8a, 255);
+            source((raised(p, i) ? LAKE_DOOR : LAKE_SIGN) + i, I_HOME, raised(p, i) ? TEAL : GOLD);
+        }
+        source(WISH_BOARD, I_BOOK, GOLD);
+        source(ROW_BOAT, I_FAR, p->lake & MY_BOAT ? TEAL : CREAM);
+        if (!granted(p, OLLO_WISH))
+            source(OSIER_GOOSE, I_PAW, GOLD);
+        for (int i = 0; i < SUN_PLATES && !granted(p, NELL_WISH); i++)
+            source(SUN_PLATE + i, I_SUN, GOLD);
+        for (int i = 0; i < MOTH_LAMPS && !granted(p, CAL_WISH); i++)
+            source(MOTH_LAMP + i, I_LAMP, GOLD);
+        for (int i = 0; i < SWAN_FEATHERS && p->lake & MY_BOAT && !granted(p, RUE_WISH); i++)
+            source(SWAN_FEATHER + i, I_LEAF, CREAM);
+        line = p->lake & ALL_HOME ? "Everybody's home. Your boat's at the jetty." : granted(p, JORY_WISH) ? "That's all seven. Go and tell the board in the square!" : "";
+        for (int i = 0; i < WISHES && !*line; i++)
+            if (!granted(p, order[i]))
+                line = what[order[i]];
         break;
     }
     case GULLY:
@@ -1394,6 +1448,7 @@ void underMap(Game *g) {
           : p->area == BRIAR                    ? "Back to Blackroot"
           : p->area == THORNWILD                ? "Back to Briar Edge"
           : p->area == GULLY                    ? "Out to the Spine"
+          : p->area == OSIER_TOWN               ? "Back to the landing"
           : hollowOf(p->area) >= 0              ? places[nuisances[hollowOf(p->area)].land].name
           : p->area == STARLESS                 ? "Fly home with Rime"
           : p->area == THORN_COURT              ? "Back to the wood"

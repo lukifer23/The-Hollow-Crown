@@ -93,7 +93,7 @@ void use(int i) {
 void look(float x, float z, float pitch) {
     float angle = atan2f(x - g.p.x, z - g.p.z);
     float speed = .016f + .006f * g.opt.speed;
-    for (int j = 0; j < 100; j++) {
+    for (int j = 0; j < 200; j++) { // Right round, if it has to be
         float turn = remainderf(angle - g.p.yaw, 2 * PI) / speed;
         float tilt = (pitch - g.pitch) / speed;
         if (fabsf(turn) < .001 && fabsf(tilt) < .001)

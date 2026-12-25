@@ -511,7 +511,7 @@ static void menu(Game *g, Cmd c) {
         updateCamera(g, true);
         return;
     }
-    if (g->page == TALK && (h & (A | B)) && (circusOn(g) ? circusNext(g) || g->page == PLAY : partyNext(g)))
+    if (g->page == TALK && (h & (A | B)) && (circusOn(g) ? circusNext(g) || g->page == PLAY : homecomingOn(g) ? homecomingNext(g) : partyNext(g)))
         return;
     if (g->page == TALK && (h & X) && askForStory(g, g->dialog))
         return;
@@ -687,7 +687,7 @@ static void playTick(Game *g, Cmd c) {
     g->household.feather -= g->household.feather > 0;
     g->sound = 0;
     if (g->page == PLAY && callOf(g->p.area) >= FIRST_VISIT)
-        callOf(g->p.area) >= FIRST_PARLOR ? parlorTick(g) : visitTick(g);
+        callOf(g->p.area) >= FIRST_LAKE ? (void)0 : callOf(g->p.area) >= FIRST_PARLOR ? parlorTick(g) : visitTick(g);
     if ((g->page == TALK || g->page == PLAY) && g->wake)
         --g->wake;
     if ((g->page == TALK || g->page == AIRMAIL) && g->speaking < 600)
@@ -725,6 +725,7 @@ static void playTick(Game *g, Cmd c) {
     skyTick(g);
     petsTick(g);
     togetherTick(g);
+    osierTick(g);
     if (g->saved)
         g->saved--;
     if (g->respond)
@@ -901,7 +902,8 @@ static void playTick(Game *g, Cmd c) {
                      (inSkyworks(p->area) || p->area == NIGHT_ROOM) ? -.47f : -.25f, .86f);
     if (inCitadel(p->area) || inSkyworks(p->area))
         castShade(g, &c);
-    rideInput(g, &c);
+    if (!rowing(g))
+        rideInput(g, &c);
     if ((c.hit & (LEFT | RIGHT)) && p->weapon) {
         int n = weaponCount(p);
         for (int i = 0; i < n; i++)
@@ -919,7 +921,11 @@ static void playTick(Game *g, Cmd c) {
     if (!g->fight.ring)
         easyHands(g, &c);
     g->next.lights -= g->next.lights > 0;
-    travel(g, c);
+    if (rowing(g)) {
+        rowStep(g, c);
+        c.hit &= A | START | SELECT;
+    } else
+        travel(g, c);
     serveCustomers(g, g->moving);
     walkHart(g, false);
     tendFlock(g,false);
@@ -953,7 +959,7 @@ static void playTick(Game *g, Cmd c) {
         walkRill(g);
     if (p->area == HOURWELL && g->page == TALK)
         return;
-    if (!combat(g, p->riding ? (Cmd){0} : c))
+    if (!combat(g, p->riding || rowing(g) ? (Cmd){0} : c))
         return;
     settleSteps(g);
     bool descending = g->attack && g->fight.action.form == KESTREL &&

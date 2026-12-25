@@ -28,7 +28,7 @@ int nextParlor(const Save *p) {
 }
 bool validParlors(const Save *p) {
     unsigned k = p->parlors;
-    int book = k / STORY_SHELF, here = callOf(p->area) - FIRST_PARLOR;
+    int book = k / STORY_SHELF, here = callOf(p->area) < EVERY_CALL ? callOf(p->area) - FIRST_PARLOR : -1;
     if (k & ~(unsigned)PARLORS_BITS || book > PICKS * PICKS * PICKS || !book == !!(k & STORY_BOUND))
         return false;
     if (here >= 0 && !sawParlor(p, here))

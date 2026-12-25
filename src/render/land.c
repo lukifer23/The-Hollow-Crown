@@ -420,6 +420,8 @@ void room(int a) {
         badWinterRoom();
     else if (a == GULLY)
         gullyRoom();
+    else if (a == OSIER_TOWN)
+        osierRoom();
     else if (hollowOf(a) >= 0)
         hollowRoom(a);
     else if (a == STARLESS)

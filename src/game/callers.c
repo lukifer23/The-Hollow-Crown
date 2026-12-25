@@ -63,6 +63,8 @@ float callFacing(int call) {
     // The last nine are houses that were there already, so they face wherever they always have.
     static const float doors[FAR_CALLS] = {0, 0, -PI / 2, -.745f, -1.808f, 1.4916f, PI / 2, -PI / 2, -PI / 2};
     static const float mills[PARLORS] = {PI, PI, 0, 0, 0, 0, PI / 2, -PI / 2};
+    if (call >= FIRST_LAKE)
+        return call == TIN_HOUSE ? PI / 2 : call == BOAT_HOUSE ? -PI / 2 : PI;
     if (call >= FIRST_PARLOR)
         return mills[call - FIRST_PARLOR];
     if (call >= FIRST_VISIT)
@@ -72,6 +74,8 @@ float callFacing(int call) {
     return atan2f(-sites[CALL_DOOR + call].x, TREE_COURT_Z - sites[CALL_DOOR + call].z);
 }
 bool sawCall(const Save *p, int call) {
+    if (call >= FIRST_LAKE)
+        return sawLake(p, call - FIRST_LAKE);
     if (call >= FIRST_PARLOR)
         return sawParlor(p, call - FIRST_PARLOR);
     return call < FIRST_VISIT ? p->calls >> call & 1 : p->visits >> (call - FIRST_VISIT) & 1;
@@ -155,6 +159,8 @@ void goInside(Game *g, int call) {
     bool first = !sawCall(&g->p, call);
     if (call < FIRST_VISIT)
         g->p.calls |= 1u << call;
+    else if (call >= FIRST_LAKE)
+        g->p.lake |= (unsigned)SAW_LAKE << (call - FIRST_LAKE);
     else if (call >= FIRST_PARLOR)
         g->p.parlors |= SAW_PARLOR << (call - FIRST_PARLOR);
     else

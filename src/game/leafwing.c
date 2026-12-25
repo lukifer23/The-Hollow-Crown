@@ -55,6 +55,10 @@ Save safeProfile(const Game *g) {
     } else if (p.area == STARLESS && (g->y > 0 || g->isle.puff || isleSolid(p.x, p.z, .32f, 0))) {
         p.x = isleFooting(g).x;
         p.z = isleFooting(g).z;
+    } else if (rowing(g)) { // Tied up, as far as the save knows
+        p.x = MOOR_X;
+        p.z = -.6f;
+        p.yaw = 0;
     } else if (g->gait.over) {
         p.x = g->gait.lastGround.x;
         p.z = g->gait.lastGround.z;

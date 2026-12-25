@@ -338,6 +338,10 @@ void windMachines(const Game *g) {
     float t = g->poseTime * DT;
     if (g->p.works)
         irrigation(g,t);
+    if (inView(waymarks[OSIER].x, waymarks[OSIER].z, 5) &&
+        dist(eye.x - waymarks[OSIER].x, eye.z - waymarks[OSIER].z) < 110)
+        osierLanding(g, t);
+    osierSteps(g, t);
     if (inView(80, -58, 13))
         sails(80, ground(80, -58), -58, t * .457f, dist(80 - eye.x, -58 - eye.z) < 67);
     if (inView(146, 46, 10))

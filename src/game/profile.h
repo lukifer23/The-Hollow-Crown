@@ -244,6 +244,7 @@ typedef struct {
     unsigned threads; // What was in the bottom drawer. See threads.h.
     unsigned parlors; // Eight rooms, and a book you made up. See parlor.h.
     unsigned together; // Walks for two, nine tricks and a circus. See together.h.
+    unsigned lake;     // Osier, seven wishes and a rowing boat. See homecoming.h.
     unsigned band;    // Tunes, and what you play them on. See band.h.
     unsigned year;    // Where the wheel on the green has got to. See seasons.h.
     unsigned spied; // Who you've spotted out and about. See bustle.h.

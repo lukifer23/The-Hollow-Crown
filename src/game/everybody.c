@@ -91,6 +91,8 @@ bool folkAbout(const Save *p, int k) {
     case CLAUDE:
     case SASHA:
         return p->flags & DEED;
+    case NELLS_WINDOW: // She isn't here yet, and then she is
+        return p->lake & ALL_HOME;
     default:
         return isAbout(p, site);
     }
@@ -112,6 +114,8 @@ void sayHello(Game *g, int site) {
         const FolkPage *f = everybody + k;
         if (f->site != site || (site == SHOW_JUDGE && f->judge != judgeToday(&g->p)) || (site == SNOW_HEAP && (g->p.skies >> SNOW_ROLLED & 3) != FULL_SNOWMAN))
             continue;
+        if (site == NELLS_WINDOW && !(g->p.lake & ALL_HOME))
+            continue;
         greet(g, k);
         first = first < 0 ? k : first;
     }
@@ -122,5 +126,8 @@ bool validFolk(const Save *p) {
     for (int i = 0; i < FOLK_WORDS; i++)
         if (p->folkKnown[i] & ~p->folkMet[i])
             return false;
-    return !(p->folkMet[FOLK_PAGES / 32] >> FOLK_PAGES % 32) && !p->folkMet[FOLK_WORDS - 1];
+    for (int k = FOLK_PAGES; k < 32 * FOLK_WORDS; k++) // Pages that nobody's written yet
+        if (bit(p->folkMet, k))
+            return false;
+    return true;
 }

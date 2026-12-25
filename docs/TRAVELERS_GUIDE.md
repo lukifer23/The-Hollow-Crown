@@ -2479,6 +2479,40 @@ Saltwake is a walk south from Brindlewick on the salt road, and it's open from y
 
 </details>
 
+## Osier Comes Home
+
+**Osier has been under the water for a very long time, and the water's staying.** So the village is moving upstairs. Once everybody has decided what to do about the big bell, there's a new notice on the board, and a little purple boat at the old landing in the west of Hearthvale.
+
+![Osier's three houses on the lake, with boardwalks between them, somebody rowing an orange boat, a room with a glass floor and a big window, and the lamps lit in the evening](shots/osier/lake.jpg)
+
+### Seven small wishes
+
+Seven children once wrote down a wish each. Nobody ever got round to them. They're on the board in the square, and it starts with the easy ones.
+
+| Whose | What they wished | What to do |
+|---|---|---|
+| Cal | A lamp for every lost moth | Light the five lamps along the boards |
+| Ollo | A goose who can fetch | Throw a stick for Trumpet. She'll get it in the end |
+| Nell | A second shadow | Turn the three tin plates on the bank until the light goes all the way along |
+| Etta | To hear the sun on a tin roof | Build the Tin House, go to the side of it, and stand very still |
+| Rue | A coat with wings | Row round the lake for four swan feathers |
+| Neru | To sail over the roofs | Row over all three old roofs, and look down |
+| Jory | For Nell to see the river again | Build the Glass House, and go to the big window |
+
+Then go back to the board.
+
+### Three houses
+
+**Each house has a sign outside it that says what the timber costs:** 40 coins, 60 and 80. Nothing's spent until you press **A** a second time. Every wish pays you, and it's enough to build all three, even if you turn up with empty pockets. Once a house is up, the sign paints its roof.
+
+* **The Tin House** is where Teasel makes baskets. Look at the colored bands and fetch the willow in the same order, from left to right.
+* **The Boat House** is where your boat is. There are eight colors of paint and eight names.
+* **The Glass House** has a window in the floor. There's a kitchen under it.
+
+### Your boat
+
+She's at the jetty by the Boat House. **Up** rows, **left** and **right** turn, and **down** goes backward. You can't fall in, and she can't get stuck. Step out at the jetty, or on any boards or bank you come to, and she'll float home by herself.
+
 ## Better Together
 
 ### Room for two

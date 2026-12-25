@@ -189,7 +189,9 @@ bool portraitCamera(const Game *g) {
         pitch = .3f;
         return true;
     }
-    if (callOf(g->p.area) >= FIRST_PARLOR && parlorCamera(g))
+    if (callOf(g->p.area) >= FIRST_PARLOR && callOf(g->p.area) < FIRST_LAKE && parlorCamera(g))
+        return true;
+    if (osierCamera(g))
         return true;
     if (togetherCamera(g))
         return true;

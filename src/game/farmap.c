@@ -59,7 +59,9 @@ const FarStop farStops[FAR_STOPS] = {
     [MAP_GULLY] = {GULLY, 88, 84, MAP_SPINE, true, "The Snaffles live here, and so does everybody's other sock. It's safe by the lamp.",
                    "There's a red sign high up on the White Spine. You never have to go in."},
     [MAP_ISLES] = {STARLESS, 46, 100, MAP_SPINE, false, "Nought lives in a tea cozy up here. If you miss a jump, a cloud puts you back.",
-                   "There's a gap in the stars. Rime will fly you, once she has a lamp to get home by."}};
+                   "There's a gap in the stars. Rime will fly you, once she has a lamp to get home by."},
+    [MAP_OSIER] = {OSIER_TOWN, 150, 292, MAP_VALE, false, "A village that's moved upstairs. Row your own boat round it.",
+                   "West of Brindlewick, by the lake. There's a little boat at the old landing."}};
 
 static int landmarksSeen(const Save *p, int area) {
 #define SEEN(place, image, size, flags)                                                            \
@@ -130,6 +132,8 @@ static bool steppedIn(const Save *p, int i) {
         return p->gully & ENTERED_GULLY;
     case MAP_ISLES:
         return p->isles & ON_ISLE;
+    case MAP_OSIER:
+        return p->lake & SAW_OSIER;
     default:
         return false;
     }
@@ -202,6 +206,8 @@ static bool wayOpen(const Save *p, int i) {
         return beenTo(p, MAP_SPINE);
     case MAP_ISLES:
         return p->isles & ASKED_YARA;
+    case MAP_OSIER:
+        return p->choir & BELL_CHOSEN;
     default:
         return false;
     }
@@ -428,7 +434,9 @@ static const SideNotice sides[SIDE_NOTICES] = {
     [SIDE_WALKS] = {"Room for two", "I know six lovely places to sit, and there's room for two in every one. Fetch your hats! Both of them.   - Rowan",
                     "Get the hats from the porch, and sit in all six"},
     [SIDE_TRICKS] = {"Nine tricks needed", "We're putting on a Very Small Circus, and we haven't got any acts. Do you know a bird? A cat? A dog?   - Tor",
-                     "Look for three tins, in the big room and the yard"}};
+                     "Look for three tins, in the big room and the yard"},
+    [SIDE_OSIER] = {"The water's staying", "So we're moving upstairs. We've got hammers, a goose, and a list of seven wishes. Bring dry socks.   - Teasel, Osier",
+                    "Take the little boat, by the old landing in the west"}};
 const SideNotice *sideNotice(int k) {
     return (unsigned)k < SIDE_NOTICES ? sides + k : NULL;
 }
@@ -504,6 +512,8 @@ bool sideDone(const Save *p, int k) {
         return placesSat(p) == TWO_PLACES;
     case SIDE_TRICKS:
         return p->together & CIRCUS_DONE;
+    case SIDE_OSIER:
+        return p->lake & ALL_HOME;
     case SIDE_SNUG:
         return p->snug & LIT_ONCE && picturesHung(p) >= ENOUGH_JIGSAWS;
     case SIDE_SAGE:
@@ -591,6 +601,8 @@ bool sideOpen(const Save *p, int k) {
         return livesWithYou(p);
     case SIDE_TRICKS:
         return nextTrick(p) >= 0 || tricksKnown(p) == ALL_TRICKS;
+    case SIDE_OSIER:
+        return p->choir & BELL_CHOSEN || p->lake;
     case SIDE_SAGE:
         return beenTo(p, MAP_COAST);
     case SIDE_BODKIN: // Each goes up once you've been where it starts, or near whoever can teach you
@@ -628,7 +640,7 @@ int framesNext(const Save *p) {
 int sideArea(const Save *p, int k) {
     static const int areas[SIDE_NOTICES] = {ROADHOUSE, INN_CELLAR, BRIAR, THORNWILD, THORN_COURT, CRYPT, OLD_WORKINGS, UNLIT_ROOMS,
                                             LOOKING_ROOMS, ARMORY, BAD_WINTER, FIELD, CAT_HOTEL, FIELD, FIELD, FIELD, FIELD};
-    if (k == SIDE_CALLS || k == SIDE_VISITS || k == SIDE_FRIENDS || k == SIDE_SAGE || k == SIDE_MONEY || k == SIDE_POT || k == SIDE_FISH || k == SIDE_SHOW || k == SIDE_SNUG || k == SIDE_SECOND || k == SIDE_THREADS || k == SIDE_YEAR || k == SIDE_BAND || k == SIDE_PARLORS || k == SIDE_WALKS || k == SIDE_TRICKS)
+    if (k == SIDE_CALLS || k == SIDE_VISITS || k == SIDE_FRIENDS || k == SIDE_SAGE || k == SIDE_MONEY || k == SIDE_POT || k == SIDE_FISH || k == SIDE_SHOW || k == SIDE_SNUG || k == SIDE_SECOND || k == SIDE_THREADS || k == SIDE_YEAR || k == SIDE_BAND || k == SIDE_PARLORS || k == SIDE_WALKS || k == SIDE_TRICKS || k == SIDE_OSIER)
         return sites[sideSite(p, k)].area;
     if (k == SIDE_NEWS || k == SIDE_CHAIRS || k == SIDE_BOOK || k == SIDE_SPY)
         return sideSite(p, k) < 0 ? FIELD : sites[sideSite(p, k)].area;
@@ -722,6 +734,8 @@ int sideSite(const Save *p, int k) {
         return !outWalking(p) || nextTwo(p) < 0 ? WALK_HATS : TWO_PLACE + nextTwo(p);
     case SIDE_TRICKS:
         return nextTrick(p) >= 0 ? TRICK_TIN + nextTrick(p) / TRICKS_EACH : BIG_HOOP;
+    case SIDE_OSIER:
+        return nextLake(p) < 0 ? WISH_BOARD : nextLake(p);
     case SIDE_SNUG:
         return !(p->snug & SAW_SNUG) ? SNUG_DOOR : p->snug & LIT_ONCE ? SNUG_TABLE : SNUG_FIRE;
     case SIDE_POT:

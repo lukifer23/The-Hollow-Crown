@@ -508,6 +508,43 @@ int main(int argc, char **argv) {
         }
         country = FIELD;
     }
+    if (MINE(327)) { // Osier: three rooms and the lake, before and after, and all six pages of everybody coming home
+        static const unsigned state[3] = {SAW_OSIER | RAISED | SAW_LAKE, SAW_OSIER | 7u * RAISED | 7u * SAW_LAKE | MY_BOAT | 2u * HULL_PAINT | BASKET_MADE | (unsigned)GRANTED << ETTA_WISH, OSIER_BITS};
+        allowed = .012f;
+        for (int k = 0; k < LAKE_HOUSES; k++)
+            for (int how = 0; how < 3; how++) {
+                g = (Game){.page = PLAY, .poseTime = 40 + 83 * how};
+                g.p = (Save){.hp = 100, .area = TIN_ROOM + k, .x = 0, .z = -3, .lake = state[how]};
+                if (how)
+                    g.osier.long_ = 5, g.osier.at = how * 2, g.osier.weave[1] = 1, g.osier.weave[2] = 2;
+                country = TIN_ROOM + k;
+                wide = places[TIN_ROOM + k].width + .1f, deep = places[TIN_ROOM + k].depth + .1f;
+                eye = (V){0, 1.8f, -3.4f};
+                nv = printCount = 0;
+                callScene(&g);
+                scan(places[TIN_ROOM + k].name, false, one ? 20 : 0);
+                places_++;
+            }
+        wide = deep = 1e9f;
+        country = OSIER_TOWN;
+        for (int how = 0; how < 5 + HOMECOMING_PAGES; how++) {
+            g = (Game){.page = PLAY, .poseTime = 40 + 83 * how};
+            g.p = (Save){.hp = 100, .area = OSIER_TOWN, .x = 1, .z = 2, .weapon = SWORD, .flags = ARMED, .lake = state[how < 2 ? how : 2]};
+            if (how == 3)
+                g.osier.thrown = 120;
+            if (how == 4)
+                g.osier.aboard = true, g.osier.x = 17, g.osier.z = -4, g.osier.yaw = .4f, g.osier.speed = .05f, g.p.x = 17, g.p.z = -4;
+            if (how >= 5)
+                g.page = TALK, g.dialog = WISH_BOARD, g.osier.page = how - 4, g.osier.turning = 200;
+            eye = how == 4 ? (V){15.2f, 2.75f, -8} : (V){0, 3, -1};
+            nv = printCount = 0;
+            osierScene(&g);
+            assert(nv > 1500);
+            scan(how < 5 ? "Osier" : "Everybody coming home", true, one ? 20 : 0);
+            places_++;
+        }
+        country = FIELD;
+    }
     if (MINE(326)) { // Two hats, a chime with six hooks, six good places with somebody in them, three tins and all six acts
         static const unsigned lodger[NEWCOMERS] = {1, 2, 3};
         allowed = .012f;

@@ -218,6 +218,8 @@ void scene(Game *g) {
     if (a==FIELD && g->page>CREATE) day=weatherAt(&p).sun;
     if (a == BRIAR || a == THORNWILD || a == GULLY || hollowOf(a) >= 0) // Brock's lamps keep it a clear dusk. Every warning has to be easy to see.
         day = fmaxf(day, .5f);
+    if (a == OSIER_TOWN)
+        day = fmaxf(day, .42f);
     if (a == GLASS_COAST) // The sea holds on to the light. The sun gets into the observatory at any hour.
         day = fmaxf(day, .74f);
     if (a == KINGS_REST) // Always nearly night, whatever it's doing anywhere else
@@ -457,7 +459,7 @@ void scene(Game *g) {
         coverCompany(g);
     if (chairSat(g) >= 0 || (g->page == TALK && g->dialog == SNUG_CHAIR)) // Whatever that town's own camera thinks
         portrait = portraitCamera(g);
-    bool showPlayer = !portrait && (g->page != TITLE || coverTraveler(g)) && (g->cart.active || g->line.active || g->page == SKATING ||
+    bool showPlayer = !portrait && !rowing(g) && (g->page != TITLE || coverTraveler(g)) && (g->cart.active || g->line.active || g->page == SKATING ||
                                     dist(eye.x - p.x, eye.z - p.z) > room);
     if (showPlayer && g->cart.active)
         brakeCart(g, -1);
@@ -495,7 +497,7 @@ void scene(Game *g) {
     if (showPlayer && cupLight(&p) && g->page != TITLE)
         glowPool(a, p.x, p.z, 1.9f + .05f * sinf(t * 3), 120, 0x8fd8ff);
     for (int i = 0; i < SITES; i++) {
-        if ((i >= GILT_KID && i <= HIGH_CALL) || (i >= JUNIPER && i < HOMELY) || (i >= WAYBELL && i <= WAYBELL_LAST) || i == STELLUM || i == CLAUDE || i == SASHA || i == ANDARNA || i == SNUG_FIRE || i == SNUG_CHAIR || i == SNUG_GUEST || petTalk(g) || sittingTogether(g) || circusOn(g))
+        if ((i >= GILT_KID && i <= HIGH_CALL) || (i >= JUNIPER && i < HOMELY) || (i >= WAYBELL && i <= WAYBELL_LAST) || i == STELLUM || i == CLAUDE || i == SASHA || i == ANDARNA || i == SNUG_FIRE || i == SNUG_CHAIR || i == SNUG_GUEST || (rowing(g) && dist(sites[i].x - p.x, sites[i].z - p.z) < 3.5f) || (rowing(g) && i == ROW_BOAT) || petTalk(g) || sittingTogether(g) || circusOn(g) || homecomingOn(g))
             continue; // You can see them perfectly well
         if (i >= VISITOR_CHAIR)
             continue;
@@ -844,6 +846,8 @@ void scene(Game *g) {
         badWinterScene(g);
     else if (a == GULLY)
         gullyScene(g);
+    else if (a == OSIER_TOWN)
+        osierScene(g);
     else if (hollowOf(a) >= 0)
         hollowScene(g);
     else if (a == STARLESS)

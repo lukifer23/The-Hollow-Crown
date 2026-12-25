@@ -130,7 +130,52 @@ static void forTwo(int who) {
             picture(name);
         }
 }
+// LAKE="name bits area x z yaw what n clock ex ey ez yaw pitch;..." is Osier with those bits, with "row", "page" n of everybody coming home,
+// "stick" n ticks in the air, "talk" to site n, "weave" n rods in, or "walk". The camera is only moved if there's an ey.
+static void toOsier(char *list) {
+    for (char *s = strtok(list, ";"); s; s = strtok(NULL, ";")) {
+        char name[40], what[20];
+        int area, n, clock;
+        unsigned bits;
+        float x, z, face, ex, ey, ez, ew, ep;
+        assert(sscanf(s, "%39s %x %d %f %f %f %19s %d %d %f %f %f %f %f", name, &bits, &area, &x, &z, &face, what, &n, &clock, &ex, &ey, &ez, &ew, &ep) == 14);
+        Save p = everywhere;
+        p.lake = bits, p.area = area, p.x = x, p.z = z, p.yaw = face, p.clock = clock;
+        static Game h;
+        h = (Game){.p = p, .opt = {.mode = 1, .res = 2, .steady = true}};
+        resume(&h, h.p);
+        h.p.x = x, h.p.z = z, h.p.yaw = h.face = face, h.page = PLAY;
+        if (!strcmp(what, "row")) {
+            h.osier.aboard = true, h.osier.x = x, h.osier.z = z, h.osier.yaw = face;
+            for (int t = 0; t < n; t++)
+                step(&h, (Cmd){.z = 1});
+        } else if (!strcmp(what, "page"))
+            h.page = TALK, h.dialog = WISH_BOARD, h.osier.page = n, h.osier.turning = 200, snprintf(h.msg, sizeof h.msg, "%s", homecomingLine(n)), h.speaking = 400;
+        else if (!strcmp(what, "talk"))
+            interact(&h, n), h.speaking = 400;
+        else if (!strcmp(what, "stick"))
+            h.osier.thrown = n;
+        else if (!strcmp(what, "weave")) {
+            osierVisit(&h, LAKE_AGAIN);
+            while (n--)
+                osierVisit(&h, WILLOW_ROD + h.osier.weave[h.osier.at]);
+            h.notice = 0;
+        }
+        h.tick = 400;
+        for (int t = 0; t < 40; t++) {
+            h.poseTime = 400 + t;
+            where = (V){ex, ey, ez}, toward = ew, tipped = ep, placed = ey != 0;
+            __real_frame(&h);
+            placed = false;
+        }
+        picture(name);
+    }
+}
 bool __wrap_frame(Game *g) {
+    if (getenv("LAKE")) {
+        toOsier(strdup(getenv("LAKE")));
+        exit(0);
+    }
     if (getenv("TWO")) {
         forTwo(atoi(getenv("TWO")));
         exit(0);
