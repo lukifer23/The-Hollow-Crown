@@ -979,6 +979,28 @@
       "text": "A fish as big as a cottage, sitting on the plughole of the sea. It's had the hiccups for three hundred years. You'd be cross too.",
       "look": "Read the sign by the gold line, up at High Tide.",
       "note": "It can't move, or the sea would all fall down again. It isn't stuck. It's being careful. Soup helps, if it's hot."
+    },
+    {
+      "id": 89,
+      "key": "LEAF_DART",
+      "group": "NEIGHBOR_BOOK",
+      "name": "Paper dart",
+      "type": "Homework, folded",
+      "home": "The Long Hallway, at Dawdle",
+      "text": "Somebody's spelling test, with wings. It's quite cross about the folding. Sums fly straighter, but they never turn up on time.",
+      "look": "Past the gold line in the school at Dawdle.",
+      "note": "They only fly while there's a wind in the hallway. When it calms down they all come and lie on somebody's desk."
+    },
+    {
+      "id": 90,
+      "key": "LEAF_HEADWIND",
+      "group": "NEIGHBOR_BOOK",
+      "name": "The Headwind",
+      "type": "Wind, in charge of a school",
+      "home": "The Long Hallway, at Dawdle",
+      "text": "It's been shouting for everybody to come in since playtime started. That's three hundred years of COME IN AT ONCE. Nobody's come in.",
+      "look": "Read the sign by the gold line, in the school at Dawdle.",
+      "note": "It isn't cross. That's just its voice. It's kept every one of their pictures, and it can tell you which puddle is which."
     }
   ]
 }

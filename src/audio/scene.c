@@ -224,6 +224,12 @@ Soundscape listenTo(const Game *g) {
         s.theme = M_HALFWAY;
         s.wind = .16f;
         s.water = .2f * nearSound(p, 8.8f, 7.4f, 6);
+    } else if (a == DAWDLE) {
+        s.theme = M_PLAYTIME;
+        s.birds = .4f;
+    } else if (a == LONG_HALLWAY) {
+        s.theme = p->z > HALL_LINE && !windSettled(p) ? M_COMEIN : M_INDOORS;
+        s.birds = 0;
     } else if (a == DRIP_END) {
         s.theme = M_DRIPS;
         s.water = .3f;

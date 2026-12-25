@@ -8,6 +8,8 @@ typedef struct {
 static const Notice notices[] = {
     [Q_STARS] = {"There's a bit of the night with NO STARS IN IT. Rime keeps staring at it. She's packed a lunch. Could somebody come up?   - Yara",
                  "On the White Spine, ask Yara about the gap in the stars."},
+    [Q_PLAY] = {"NUMBER SEVEN CAN HEAR A BELL. It isn't ringing, and that's the trouble with it. Bring a snack.   - Nought",
+               "Fly up with Rime, from the lamp on the White Spine, and ask Nought."},
     [Q_WAVE] = {"NUMBER SIX WENT SOMEWHERE WET. Number five won't stop going on about it. Bring a towel.   - Nought",
                 "Fly up with Rime, from the lamp on the White Spine, and ask Nought."},
     [Q_TEAPOT] = {"HELLO DOWN THERE. The four that went up won't stop asking where the others are. I've had an idea. It's about my house.   - Nought",
@@ -113,6 +115,8 @@ int leadFirst(const Save *p, int id) {
         return leadFirst(p, Q_DEEP);
     if (id == Q_CITY && !(p->coast & TOLD_MARRAM))
         return leadFirst(p, Q_COAST);
+    if (id == Q_PLAY && !playOpen(p))
+        return leadFirst(p, Q_WAVE);
     if (id == Q_WAVE && !waveOpen(p))
         return leadFirst(p, Q_TEAPOT);
     if (id == Q_TEAPOT && !potOpen(p))

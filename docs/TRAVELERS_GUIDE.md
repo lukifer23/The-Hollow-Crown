@@ -2479,6 +2479,38 @@ Saltwake is a walk south from Brindlewick on the salt road, and it's open from y
 
 </details>
 
+## The Longest Playtime
+
+**The forty-ninth chapter, and you don't have to fight anything.** Once the sixth star is up, go and see Nought. Then take the big spoon in the teapot, and choose **Dawdle**.
+
+![The Longest Playtime in four pictures: a red brick school with a bell tower and small clouds playing, the clouds standing in a line on chalk circles, a seesaw by the tower, and a cross-looking wind in gold glasses in a school hallway](shots/dawdle/dawdle.jpg)
+
+1. **Talk to Miss Thimble,** by the school. They can't go in till the bell rings, and it won't ring till there's a proper line.
+2. **Get six small clouds into one line.** Somebody goes at the front, and all the others know who they stand behind. Ask them. If it's the right one, off it trots. If it isn't, it only giggles.
+3. **Wear the crown.** They'll make you one, out of paper.
+4. **Get on the seesaw.** The bell still hasn't rung, so somebody had better look. Six small clouds together are heavier than you'd think. Steer for the bell while you're up.
+
+![Four faces from Dawdle: Miss Thimble with her cup of tea, Puff the small cloud, Grub by a kitchen shaped like a pudding, and Mr. Pockets by his shed](shots/dawdle/people.jpg)
+
+### The Headwind
+
+There's a long hallway inside the school, and past the gold line a very big wind is shouting for everybody to come in. **You never have to go past the line,** and there's a sign to say so.
+
+* **If you'd rather not fight:** read the sign, then go and see Mr. Pockets once the clouds are in a line. Take what he gives you back to the sign.
+* **If you would:** when it shouts COME IN AT ONCE, stand behind a desk until it's finished. Then it's out of puff, and that's when to hit it. The big shout doesn't hurt. It only blows you backward. The paper darts do sting a bit.
+* **Either way** it calms down, nobody's hurt, and there's a box at the back with everything it's ever blown out of anybody's hands.
+
+There's a new waybell in the playground, called Five More Minutes.
+
+<details>
+<summary>Stuck?</summary>
+
+* **The line won't come right:** ask everybody twice, or ask Miss Thimble. After a few wrong ones she'll tell you who's next.
+* **Missing the bell:** it's the tall white tower, by the seesaw. Look at it before you press **A**, and keep walking toward it when you're in the air. You can have as many goes as you like.
+* **You left halfway:** they'll have wandered off again. They're only small.
+
+</details>
+
 ## The Sea That Fell Up
 
 **The forty-eighth chapter, and you don't have to fight anything.** Once the fifth star is up, go and see Nought again. Then take the big spoon in the teapot. It'll ask where you'd like to go, and **Drip End** is on the list now.

@@ -683,6 +683,14 @@ void cameraUniforms(GLuint id, int a) {
         hazeOver(id, .5f, .74f, .8f, 74);
         return;
     }
+    if (a == DAWDLE) {
+        hazeOver(id, .8f, .87f, .95f, 88);
+        return;
+    }
+    if (a == LONG_HALLWAY) {
+        hazeOver(id, .72f, .74f, .66f, 74);
+        return;
+    }
     if (a == HIGH_TIDE) {
         hazeOver(id, .27f, .62f, .74f, 58);
         return;
@@ -845,9 +853,10 @@ void cameraUniforms(GLuint id, int a) {
 }
 // Four of them, close together, where there didn't use to be any. And then the one that was a sheep.
 static void fourStars(const Game *g, float u, float v, float scale) {
-    static const signed char at[6][2] = {{0, 0}, {-34, 15}, {29, 22}, {5, -27}, {-26, -38}, {36, -31}};
+    static const signed char at[7][2] = {{0, 0}, {-34, 15}, {29, 22}, {5, -27}, {-26, -38}, {36, -31}, {-4, 43}};
     int up = g->p.teapot & FIFTH_UP && !g->teapot.rising ? 5 : 4;
     up += g->p.wave & SIXTH_UP && !g->sea.rising;
+    up += g->p.playtime & SEVENTH_UP && !g->play.rising;
     float t = g->poseTime * DT;
     for (int i = 0; i < up; i++) {
         int x = 320 + u + at[i][0] * scale, y = v + at[i][1] * scale;
@@ -890,6 +899,16 @@ static void wetSky(int a) {
     }
     flush(atlas, 1);
 }
+// Mid-morning, and it's been mid-morning for a very long time.
+static void playSky(void) {
+    float level = 240 - 500 * lensScale * tanf(pitch);
+    for (int k = 0; k < 60; k++) {
+        float u = clamp((level + 60 - 8 * k) / 440, 0, 1);
+        int r = 232 - 118 * u, gr = 238 - 54 * u, b = 246 - 6 * u;
+        rect(0, 8 * k, 640, 8, r << 16 | gr << 8 | b, 255);
+    }
+    flush(atlas, 1);
+}
 // The far plane goes in last. Whatever already stands in front of it costs
 // nothing here, and most views of a valley have very little sky in them.
 static void backdrop(const Game *g, int a, bool fitting) {
@@ -904,6 +923,8 @@ static void backdrop(const Game *g, int a, bool fitting) {
         flush(airtex, 0);
     } else if ((a == DRIP_END || a == HIGH_TIDE) && g->page != MOVES) {
         wetSky(a);
+    } else if (a == DAWDLE && g->page != MOVES) {
+        playSky();
     } else if ((a == STARLESS || a == HALFWAY) && g->page != MOVES) {
         starlessSky(g);
     } else if (outside(a) || openAir(a) || g->page == MOVES) {

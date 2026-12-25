@@ -1245,3 +1245,15 @@ The sheep aren't saved, only whether they're in. `sheepAim` tells a sheep which 
 `p->wave` has thirteen steps. Which way the gutters have been left isn't saved, only that they've been right.
 
 **Maps of rooms shrink to fit** in `underMap`, whatever scale somebody picked or forgot to pick.
+
+## The playground
+
+[dawdleplan.c](../src/game/dawdleplan.c) has both places and what's solid in them. [dawdle.c](../src/game/dawdle.c) has the chapter, the line, the seesaw and the Headwind, and [render/dawdle.c](../src/render/dawdle.c) draws all of it.
+
+**Small clouds move.** `smallCloudAt` says where one is standing now, and `siteNow` asks it, so talking, the compass and the map all agree. A half-finished line isn't saved.
+
+**The Headwind keeps its own time.** Every five and a half seconds or so it takes a breath and shouts, whether it can see you or not. `behindDesk` is the only thing that decides whether you're sheltered, and the green patches on the floor come from the same desks.
+
+`p->playtime` has eleven steps.
+
+**`throwsBlots` in [encounters.c](../src/game/encounters.c)** lists everybody who throws three things at once. The lines on the floor and the words on the screen read the same list, so they can't disagree.

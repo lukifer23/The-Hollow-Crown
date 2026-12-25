@@ -48,7 +48,7 @@ enum Plate {
     WINDOW_PLATE,
     VOICE_PLATE,
     COAT_PLATE,
-    PLATES = HARBOR_PLATE + 1
+    PLATES = DING_PLATE + 1
 };
 _Static_assert(COAT_PLATE + 1 == TABLE_PLATE, "The last five follow on");
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
@@ -165,6 +165,10 @@ static unsigned long long witnessed(const Save *p) {
         pages |= 1ull << SPOUT_PLATE;
     if (p->wave & FOUND_SIXTH)
         pages |= 1ull << HARBOR_PLATE;
+    if (p->playtime & IN_LINE)
+        pages |= 1ull << QUEUE_PLATE;
+    if (p->playtime & FOUND_SEVENTH)
+        pages |= 1ull << DING_PLATE;
     return pages;
 }
 
@@ -1098,13 +1102,29 @@ static StoryCard inCaseSomebodyCame(const Save *p) {
         card.question = "Six stars are up. There are three arrows left. Which way next?";
     return card;
 }
+static StoryCard whoStandsBehindWhom(const Save *p) {
+    StoryCard card = {QUEUE_PLATE, Q_PLAY, "Who stands behind whom",
+                      "Playtime at Dawdle started three hundred years ago. I got six small clouds into one line, with a very small one at the end, and they made me a paper crown.",
+                      "So why didn't the bell ring?"};
+    if (windSettled(p))
+        card.question = "Has the Headwind learned to whisper yet?";
+    return card;
+}
+static StoryCard tryingNotToLaugh(const Save *p) {
+    StoryCard card = {DING_PLATE, Q_PLAY, "Trying not to laugh",
+                      "Number seven was the ding. It knew that if it dinged, playtime would be over, and everybody was having such a nice time. Then I went past on a seesaw.",
+                      "Does a spoon make a good bell?"};
+    if (p->playtime & SEVENTH_UP)
+        card.question = "Seven stars are up. Two arrows left, and one's upside down. Which way next?";
+    return card;
+}
 StoryCard storyCard(const Save *p, int row) {
     static StoryCard (*const compose[])(const Save *) = {
         sunrise, chimes,      towpath, millRecord, pupils,     band,       flight,    doors,
         post,    meal,        letter,  coast,      shellHouse, shepherd,   lastWatch, almanac,
         cradle,  heronMemory, sixFeet, whiteStag,  nurserySky, secondKnock,
         nightRoad, bellInWater, nobodyTrod, riverKeeper, deepSleeper, holdStill, crossHedges, oneWord, bootsOnTheStep, bigCopper,
-        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope, sameRoad, gapInTheStars, readyOrNot, notAHouse, fiveLegs, middleHighLow, inCaseSomebodyCame};
+        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope, sameRoad, gapInTheStars, readyOrNot, notAHouse, fiveLegs, middleHighLow, inCaseSomebodyCame, whoStandsBehindWhom, tryingNotToLaugh};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
     unsigned long long pages = witnessed(p);
     if (p->again && row) { // Second in the book, so the last page is still the latest news

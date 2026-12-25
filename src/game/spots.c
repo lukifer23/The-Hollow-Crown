@@ -56,6 +56,8 @@ bool siteStands(const Game *g, int i) {
         return teapotOpen(p, i);
     if (i >= SEA_POT && i <= PLUG_CHEST)
         return seaOpen(p, i);
+    if (i >= PLAY_POT && i <= LOST_CHEST)
+        return playSiteOpen(p, i);
     if (i == LANE_GATE)
         return p->flags & DEED;
     if (i >= VISITOR_CHAIR && !chairOut(p, i - VISITOR_CHAIR))
@@ -88,8 +90,10 @@ int wayTo(int site) {
         return HOME;
     if (site == HALF_POT || site == POT_WHEEL) // It goes over the top of the room it's in
         return site == HALF_POT ? STARLESS : HALFWAY;
-    if (site == SEA_POT)
+    if (site == SEA_POT || site == PLAY_POT)
         return STARLESS;
+    if (site == SCHOOL_DOOR || site == HALLWAY_OUT)
+        return site == SCHOOL_DOOR ? LONG_HALLWAY : DAWDLE;
     if (site == WATERSPOUT || site == SPOUT_DOWN)
         return site == WATERSPOUT ? HIGH_TIDE : DRIP_END;
     if (led[site])
@@ -197,8 +201,8 @@ const Task *journeysEnd(const Game *g, int quest, int *area) {
         walker->p.area = at;
         t = questStep(g, quest);
         int next = t && (unsigned)t->site < SITES && sites[t->site].area == at ? wayTo(t->site) : -1;
-        if (quest == Q_WAVE && next >= 0) { // A spoon goes wherever it's asked, and the waterspout can be the whole point
-            const Task *own = &seaChapter(&g->p)->task;
+        if ((quest == Q_WAVE || quest == Q_PLAY) && next >= 0) { // A spoon goes wherever it's asked, and the waterspout can be the whole point
+            const Task *own = quest == Q_PLAY ? &playChapter(&g->p)->task : &seaChapter(&g->p)->task;
             if (t->site == own->site)
                 break;
             int spoon = potToward(t->site, sites[own->site].area);

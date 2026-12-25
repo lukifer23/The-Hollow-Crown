@@ -745,6 +745,7 @@ static void playTick(Game *g, Cmd c) {
     snowfairTick(g);
     teapotTick(g);
     seaTick(g);
+    dawdleTick(g);
     if (g->saved)
         g->saved--;
     if (g->respond)

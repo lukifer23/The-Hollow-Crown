@@ -531,7 +531,7 @@ void potChoicePanel(const Game *g) {
         bool on = i == g->row % n;
         if (on)
             rect(186, top + 50 + 44 * i, 268, 38, 0x4a3f78, 235);
-        icon(196, top + 57 + 44 * i, 24, area[i] == STARLESS ? I_HOME : area[i] == DRIP_END ? I_BLOOM : I_PAW, on ? GOLD : MUTED);
+        icon(196, top + 57 + 44 * i, 24, area[i] == STARLESS ? I_HOME : area[i] == DRIP_END ? I_BLOOM : area[i] == DAWDLE ? I_BELL : I_PAW, on ? GOLD : MUTED);
         label(232, top + 60 + 44 * i, 0, on ? CREAM : MUTED, "%s", potPlaceName(area[i]));
     }
 }

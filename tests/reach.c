@@ -93,7 +93,8 @@ static void floodLayout(int area, int startZ, int chair) {
         g.p.march |= ENTERED_MARCH | ROW_SET;
     g.p.isles = LOOKED_UP * 2 - 1;
     g.p.teapot = MET_MIZZLE * 2 - 1;
-    g.p.wave = SAW_HIGH_TIDE * 2 - 1;
+    g.p.wave = area == DAWDLE || area == LONG_HALLWAY ? (SAW_HIGH_TIDE * 2 - 1) | FOUND_SIXTH | SIXTH_UP : SAW_HIGH_TIDE * 2 - 1;
+    g.p.playtime = area == DAWDLE || area == LONG_HALLWAY ? MET_THIMBLE * 2 - 1 : 0;
     bool reached[SITES] = {0};
     for (int i = JUNIPER; i < SITES; i++) // Not today, but another layout has it
         reached[i] = !companyOpen(&g.p, i) || !clubOpen(&g.p, i) || !gullyOpen(&g.p, i) || !hollowOpen(&g.p, i);
@@ -161,6 +162,14 @@ static void floodLayout(int area, int startZ, int chair) {
             if (mine >= 0)
                 reached[mine] = true;
             g.p.wave = done;
+        }
+        if (area == LONG_HALLWAY) {
+            const unsigned done = g.p.playtime;
+            g.p.playtime = (IN_LINE * 2 - 1) | SAW_HEADWIND | SAID_SORRY;
+            int mine = nearest(&g);
+            if (mine >= 0)
+                reached[mine] = true;
+            g.p.playtime = done;
         }
         if (area == STARLESS) {
             const unsigned done = g.p.isles, met = HEARD_COUNT * 2 - 1; // While they're hiding, and while one's running
@@ -337,6 +346,8 @@ void reachChecks(void) {
     flood(TEAPOT_ROOM, -3);
     flood(DRIP_END, -11);
     flood(HIGH_TIDE, -19);
+    flood(DAWDLE, -11);
+    flood(LONG_HALLWAY, -18.4f);
     floodLayout(GULLY, -15, 1);
     for (int k = 0; k < HOLLOWS; k++)
         flood(CROOKED_FIELD + k, -13), floodLayout(CROOKED_FIELD + k, -13, 1);

@@ -646,3 +646,15 @@ Chapter 48, 1.21.
 * **The Plug isn't wicked.** It's been sitting on the plughole for a long time, and it's had hiccups for most of it. Soup or a sword, the hiccups stop, it stays where it is, and nobody says one way was better.
 * **The sea stays up.** So does the harbor. Bilge is ready for a ship.
 * **Two stars are still hiding** after these: one arrow has a bell on it, and one's upside down. And there's the one nobody remembers.
+
+## The Longest Playtime
+
+Chapter 49, 1.22.
+
+* **Number seven was the ding.** It was in the bell, being the bit that goes ding, and it held its breath so that playtime wouldn't be over. It wasn't being naughty. Everybody was having such a nice time.
+* **The six are Puff, Drizzle, Flurry, Rumbly, Mist and Late,** in that order. They're "they". Late is on time. It's only a name.
+* **Miss Thimble** is "she", **Grub** is "they" and **Mr. Pockets** is "he". **The Headwind** and the paper darts are "it".
+* **The Headwind isn't wicked, or even cross.** That's just its voice. A fight or a note signed by all six, it calms down, and nobody says one way was better.
+* **They've been in now.** They did lessons, and came out again. There's playtime every day, and it's fifteen minutes long.
+* **The bell has a spoon in it.** It goes TONK.
+* **Two stars are still hiding** after this: one arrow's upside down, and there's the one nobody remembers.

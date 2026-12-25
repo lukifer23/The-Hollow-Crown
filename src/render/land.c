@@ -434,6 +434,10 @@ void room(int a) {
         dripGround();
     else if (a == HIGH_TIDE)
         reefGround();
+    else if (a == DAWDLE)
+        dawdleGround();
+    else if (a == LONG_HALLWAY)
+        hallRoom();
     else if (a == TEAPOT_ROOM)
         teapotRoom();
     else if (a == STARLESS)

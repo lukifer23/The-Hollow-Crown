@@ -3119,6 +3119,40 @@ def the_plug(n, key):
     return finish(p, "step")
 
 
+@artist("LEAF_DART")
+def a_dart(n, key):
+    p = setting(n, "grass")
+    trace("#b9c6d8", 3, "18 178 Q 70 196 96 150 Q 112 118 84 112 Q 62 114 78 138 Q 92 152 118 134")
+    coat("#d9d3c0", "222 44 L 112 126 L 132 170 Z")
+    coat("#fffdf4", "222 44 L 52 88 L 112 126 Z")
+    coat("#eee8d6", "222 44 L 132 170 L 156 152 L 170 184 Z")
+    trace(INK, 2.4, "222 44 L 112 126")
+    for a, b in (((96, 92), (140, 80)), ((104, 102), (150, 86)), ((114, 112), (146, 98))):
+        line("#5a7fb8", 2.4, a, b)
+    dot(176, 142, 12, "#fffdf4", INK, 2); trace("#d5463c", 3, "169 142 L 175 149 L 185 134")
+    line(INK, 4, (150, 66), (164, 70)); line(INK, 4, (184, 60), (174, 68)); dot(162, 76, 4, DARK); dot(178, 71, 4, DARK)
+    return finish(p, "step")
+
+
+@artist("LEAF_HEADWIND")
+def the_headwind(n, key):
+    p = setting(n, "grass")
+    for k in range(6):
+        y, w = 200 - 17 * k, 18 + 11 * k
+        x = 126 + (6 if k % 2 else -6)
+        coat("#9db7dc" if k % 2 else "#c3d6ee", f"{x-w} {y} Q {x} {y+13} {x+w} {y} Q {x+w+4} {y-14} {x} {y-13} Q {x-w-4} {y-14} {x-w} {y} Z")
+    coat("#c3d6ee", "46 92 Q 42 40 96 38 Q 128 8 160 38 Q 214 42 206 94 Q 196 128 126 128 Q 56 128 46 92 Z")
+    for x in (98, 154):
+        dot(x, 78, 20, "#ffcb45", INK, 2); dot(x, 78, 15, WHITE); dot(x, 80, 7, DARK); dot(x - 3, 77, 2.4, WHITE)
+    line("#ffcb45", 4, (118, 78), (134, 78))
+    line(INK, 7, (74, 48), (110, 58)); line(INK, 7, (178, 48), (142, 58))
+    dot(126, 110, 12, "#7f92bd", INK, 2); dot(126, 110, 7, DARK)
+    coat("#e2574c", "120 136 L 132 136 L 140 172 L 126 184 L 114 172 Z")
+    for d in ("16 100 Q 30 88 40 100", "14 124 Q 32 110 46 124", "214 112 Q 226 100 240 110"):
+        trace("#7f92bd", 3.4, d)
+    return finish(p, "step")
+
+
 def main():
     book = load()
     if {p["key"] for p in book} != subjects.keys():

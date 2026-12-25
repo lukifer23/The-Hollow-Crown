@@ -768,6 +768,23 @@ int main(int argc, char **argv) {
                     scan(places[place].name, false, one ? 20 : 0);
                     places_++;
                 }
+            const unsigned bells[] = {MET_THIMBLE * 2 - 1, IN_LINE * 2 - 1, (IN_LINE * 2 - 1) | SAW_HEADWIND | FOUND_SEVENTH | SAID_SORRY};
+            for (int place = DAWDLE; place <= LONG_HALLWAY; place++) // Playtime, and the way in
+                for (int k = 0; k < COUNT(bells); k++) {
+                    country = place;
+                    wide = places[place].width + 3, deep = places[place].depth + 3;
+                    resume(&g, (Save){.hp = 100, .weapon = SWORD, .area = place, .x = 0, .z = -9, .flags = ARMED | DEED, .snow = MET_YARA | WOKE_RIME, .isles = LOOKED_UP * 2 - 1, .teapot = FIFTH_UP * 2 - 1, .wave = (SAW_HIGH_TIDE * 2 - 1) | FOUND_SIXTH | SIXTH_UP, .playtime = bells[k]});
+                    g.page = PLAY, g.poseTime = 77 + 40 * k;
+                    g.play.seesaw = k == 1 ? 12 : 0, g.play.blowing = k == 1 ? 50 : 0;
+                    eye = (V){0, 2, -10};
+                    nv = 0;
+                    room(place);
+                    place == DAWDLE ? dawdleScene(&g) : longHallScene(&g);
+                    if (place == LONG_HALLWAY && k < 2)
+                        hallBody(g.enemy + HEADWIND_FOE, HEADWIND, (V){0, 0, 12.4f}, 1), hallBody(g.enemy + HALL_FOES, PAPER_DART, (V){-3, 0, 6.6f}, 1);
+                    scan(places[place].name, false, one ? 20 : 0);
+                    places_++;
+                }
             country = TEAPOT_ROOM;
             wide = places[TEAPOT_ROOM].width + .1f, deep = places[TEAPOT_ROOM].depth + .1f;
             for (int k = 0; k < 3; k++) {

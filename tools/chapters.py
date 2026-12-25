@@ -1775,6 +1775,38 @@ def in_case_somebody_came(a):
     a.line(INK,6,(68,92),(80,78)); a.line(WINE,3,(68,92),(79,79)); a.line(INK,6,(56,92),(46,80)); a.line(WINE,3,(56,92),(47,81))
 
 
+def who_stands_behind_whom(a):
+    # A chalk line, and six of them on it, nearly standing still.
+    a.poly(INK,(0,0),(168,0),(168,70),(0,70)); a.poly(SEA,(0,0),(168,0),(168,66),(0,66))
+    a.poly(INK,(0,104),(168,92),(168,192),(0,192)); a.poly(PINE,(0,108),(168,96),(168,192),(0,192))
+    a.poly(INK,(108,28),(164,28),(164,100),(108,104)); a.poly(RUST,(112,32),(160,32),(160,96),(112,100))
+    a.poly(INK,(102,34),(136,6),(168,30),(168,36)); a.poly(WINE,(109,32),(136,11),(164,31))
+    a.poly(INK,(126,60),(146,60),(146,99),(126,101)); a.poly(HONEY,(129,63),(143,63),(143,96),(129,98))
+    a.line(MILK,3,(10,176),(134,108))
+    for k,(x,y,r) in enumerate(((126,104,8),(106,114,9.5),(86,126,11),(64,139,13),(40,152,14),(16,167,9))):
+        a.disc(x,y-r*.5,r*.95+3,INK); a.disc(x-r*.8,y,r*.7+3,INK); a.disc(x+r*.8,y,r*.7+3,INK)
+        c=MILK if k!=3 else MINT
+        a.disc(x,y-r*.5,r*.95,c); a.disc(x-r*.8,y,r*.7,c); a.disc(x+r*.8,y,r*.7,c)
+        for s in (-1,1): a.disc(x+s*r*.32,y-r*.35,max(1.5,r*.14),INK)
+    a.poly(INK,(132,136),(162,136),(165,118),(155,126),(147,114),(139,126),(129,118)); a.poly(GILT,(135,133),(159,133),(161,124),(155,130),(147,120),(139,130),(133,124))
+
+
+def trying_not_to_laugh(a):
+    a.stars(); a.halo(84,86,56)
+    a.poly(INK,(20,50),(84,6),(148,50),(140,58),(28,58)); a.poly(POP,(29,49),(84,12),(139,49),(136,54),(32,54))
+    for x in (32,136): a.line(INK,10,(x,54),(x,170)); a.line(HONEY,5,(x,56),(x,168))
+    a.line(INK,8,(84,54),(84,70)); a.line(RUST,4,(84,54),(84,70))
+    a.poly(INK,(66,66),(102,66),(114,110),(124,122),(44,122),(54,110)); a.poly(GILT,(69,70),(99,70),(110,111),(117,118),(51,118),(58,111))
+    a.line(MILK,3,(72,76),(64,106))
+    a.flare(84,134,GILT,22); a.flare(84,134,MILK,13)
+    for s in (-1,1):
+        a.line(INK,2.4,(84+s*8,131),(84+s*3,133)); a.line(POP,3,(84+s*10,138),(84+s*7,139))
+    a.line(INK,2.6,(80,139),(84,141),(88,139))
+    a.poly(INK,(0,176),(168,164),(168,192),(0,192)); a.poly(PINE,(0,180),(168,168),(168,192),(0,192))
+    for s in (-1,1):
+        for y in (100,124,148): a.line(MILK,2.4,(84+s*40,y),(84+s*(46+(y-100)*.05),y-5))
+
+
 def main():
     pages = [(morning, WINE, POP), (tune, INDIGO, SEA), (road, PINE, MILK),
              (wheel, INK, SEA), (school, INK, PINE), (band, INDIGO, WINE),
@@ -1794,12 +1826,12 @@ def main():
     pages[35:35] = [(town_that_whispers, INDIGO, PINE), (the_low_song, INK, WINE), (afraid_of_the_dark, INK, WINE)]
     pages[38:38] = [(the_sea_gives_it_back, INDIGO, SEA), (the_small_chair, INK, WINE), (nice_to_look_at, INDIGO, WINE)]
     pages[41:41] = [(one_lit_window, INDIGO, WINE), (the_same_cough, INK, WINE), (behind_the_curtain, INDIGO, WINE)]
-    pages[44:44] = [(five_chairs, INDIGO, INK), (he_got_up, WINE, POP), (shared_dawn, INDIGO, SEA), (returned_hours, INDIGO, WINE), (untied_rope, INK, SEA), (same_road, INDIGO, WINE), (gap_in_the_stars, INDIGO, SEA), (ready_or_not, INK, WINE), (not_a_house, INDIGO, WINE), (count_the_legs, INK, SEA), (middle_high_low, INDIGO, SEA), (in_case_somebody_came, INK, SEA)]
-    assert len(pages)==59
+    pages[44:44] = [(five_chairs, INDIGO, INK), (he_got_up, WINE, POP), (shared_dawn, INDIGO, SEA), (returned_hours, INDIGO, WINE), (untied_rope, INK, SEA), (same_road, INDIGO, WINE), (gap_in_the_stars, INDIGO, SEA), (ready_or_not, INK, WINE), (not_a_house, INDIGO, WINE), (count_the_legs, INK, SEA), (middle_high_low, INDIGO, SEA), (in_case_somebody_came, INK, SEA), (who_stands_behind_whom, INK, SEA), (trying_not_to_laugh, INDIGO, POP)]
+    assert len(pages)==61
     # As many rows as it takes. The game counts the same way.
     art = Image.new("RGB", (W*8, H*((len(pages)+7)//8)), INK)
     for i, (carve, top, bottom) in enumerate(pages):
-        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<50 else i-38 if i<52 else i+60 if i<56 else i-42, top, bottom)
+        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<50 else i-38 if i<52 else i+60 if i<58 else i-44, top, bottom)
         carve(page)
         art.paste(page.finish(), (i%8*W, i//8*H))
     target = Path("build")

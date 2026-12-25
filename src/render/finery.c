@@ -180,6 +180,15 @@ void drawHat(const Joint *neck, int id, int style, float t) {
         for (int i = 0; i < 6; i++)
             rod(j, around(i * 1.05f, .05f, 2.32f, back), around(i * 1.05f, .1f, 2.42f, back), .06f, .05f, 5, i % 2 ? 0x6fa9d8 : 0x4f8fc4);
     }
+    if (id == PAPER_CROWN) { // Nine points, and most of a spelling test
+        ring(j, 1.86f, back, .35f, .365f, .15f, 18, 0xfff8dc);
+        ring(j, 1.88f, back, .368f, .37f, .035f, 18, 0xffcb45);
+        for (int i = 0; i < 9; i++) {
+            float a = i * 2 * PI / 9;
+            rod(j, around(a, .36f, 1.98f, back), around(a, .385f, 2.15f, back), .078f, .008f, 4, 0xfff8dc);
+            rod(j, around(a, .372f, 1.955f, back), around(a, .388f, 1.955f, back), .034f, .03f, 7, (Color[]){0xe2574c, 0x4f8fd8, 0x58b368, 0xffcb45, 0xb27adf}[i % 5]);
+        }
+    }
     if (id == BROLLY_HAT) { // Up it goes. It stays up by itself
         static const float wide[] = {.62f, .5f, .3f, .04f}, high[] = {2.2f, 2.34f, 2.45f, 2.51f};
         ring(j, 1.87f, back, .37f, .37f, .06f, 14, 0xe0614f);
@@ -362,7 +371,7 @@ void fineryPanel(const Game *g) {
         } else if (own)
             label(541, y + 5, 0, CREAM, "Yours");
         else if (!finery[i].price)
-            label(526, y + 5, 0, MUTED, i == BROLLY_HAT ? "Mending" : i == COZY_HAT ? "Knitting" : "By hand");
+            label(526, y + 5, 0, MUTED, i == PAPER_CROWN ? "Folding" : i == BROLLY_HAT ? "Mending" : i == COZY_HAT ? "Knitting" : "By hand");
         else {
             icon(531, y + 5, 20, I_COIN, GOLD);
             label(557, y + 5, 0, g->p.gold >= finery[i].price ? CREAM : MUTED, "%d", finery[i].price);

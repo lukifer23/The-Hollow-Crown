@@ -2131,3 +2131,15 @@ least(sea,"boing",(60,40,240,420),lambda r,g,b:r>130 and g<90 and b<90,4000) # R
 least(sea,"muchBetter",(120,20,560,290),lambda r,g,b:r>140 and 90<g<200 and b<100,20000) # That's one fish
 assert ImageChops.difference(sea["dripEnd"].crop((0,60,640,400)),sea["highTide"].crop((0,60,640,400))).getbbox()
 print("PASS a sea on the ceiling, five jellyfish, and a fish without any hiccups")
+bell = capture(("fiveMoreMinutes","dawdle","missThimble","late","onlyThree","weAreALine","grub","mrPockets","wheeee","longHallway","comeInAtOnce","justItsVoice","numberSeven"), width=640, route="build/playtime.txt", index="build/playtime-points.txt", verify=True)
+least(bell,"fiveMoreMinutes",(170,150,470,380),lambda r,g,b:r>230 and 170<g<230 and b<130,300) # Dawdle, in gold
+assert ImageChops.difference(bell["dawdle"].crop((0,60,640,400)),bell["weAreALine"].crop((0,60,640,400))).getbbox()
+least(bell,"weAreALine",(0,60,640,300),lambda r,g,b:r>190 and 110<g<165 and 80<b<130,6000) # A school, with a roof on
+least(bell,"dawdle",(0,100,640,400),lambda r,g,b:r>215 and g>215 and b>225,4500) # Clouds. They used to look like rocks
+least(bell,"late",(100,20,560,290),lambda r,g,b:r>230 and g>200 and b>215,15000)
+least(bell,"wheeee",(0,0,640,480),lambda r,g,b:r>225 and 170<g<215 and b<110,700) # The bell, and somebody in it
+least(bell,"longHallway",(0,100,640,400),lambda r,g,b:90<r<150 and 140<g<190 and b>170,3500)
+least(bell,"justItsVoice",(100,0,560,290),lambda r,g,b:r>230 and 170<g<225 and b<110,500) # Glasses
+least(bell,"justItsVoice",(100,0,560,290),lambda r,g,b:100<r<210 and b>r+20 and g>r,17000) # And all that wind
+least(bell,"numberSeven",(120,0,560,330),lambda r,g,b:r>220 and g>200 and 100<b<205,1200)
+print("PASS six small clouds in a line, a seesaw, and a wind with glasses on")

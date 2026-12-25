@@ -105,6 +105,8 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [TEAPOT_ROOM] = {"The Flying Teapot", 6, 5, true},
                              [DRIP_END] = {"Drip End", 18, 18, true},
                              [HIGH_TIDE] = {"High Tide", REEF_WIDE, REEF_DEEP, true},
+                             [DAWDLE] = {"Dawdle", 18, 18, true},
+                             [LONG_HALLWAY] = {"The Long Hallway", HALL_WIDE, HALL_DEEP, true},
                              [TREASURE_HALL] = {"The Treasure Cellar", 13, 12, true},
                              [BIG_ROOM] = {"The big room", BIG_WIDE, BIG_DEEP, true},
                              [BACK_YARD] = {"The back yard", YARD_WIDE, YARD_DEEP, false},
@@ -816,8 +818,28 @@ const Site sites[SITES] = {
     [KELP_BED + 2] = {HIGH_TIDE, 0, 14.4f, 0x8fe0a0, "Let the kelp go", ""},
     [PLUG_FRIEND] = {HIGH_TIDE, 0, 9, 0xffc97a, "The Plug  /  Much better, thank you", ""},
     [PLUG_CHEST] = {HIGH_TIDE, 3.4f, 17.4f, 0xffd66e, "The plughole chest", ""},
+    [PLAY_POT] = {DAWDLE, 0, -11.9f, 0xffd66e, "Take the big spoon", ""},
+    [THIMBLE] = {DAWDLE, -3.1f, 6.2f, 0xc9a7f0, "Miss Thimble  /  On playground duty", ""},
+    [GRUB] = {DAWDLE, -9.1f, 3.2f, 0xffb27a, "Grub  /  School dinners", ""},
+    [POCKETS] = {DAWDLE, 8.4f, -2.2f, 0x9fc48a, "Mr. Pockets  /  Looks after things", ""},
+    [SMALL_CLOUD + 0] = {DAWDLE, 4.4f, -4.2f, 0xffffff, "Puff  /  A small cloud", ""},
+    [SMALL_CLOUD + 1] = {DAWDLE, -5.4f, -9.6f, 0xbfe0ff, "Drizzle  /  A small cloud", ""},
+    [SMALL_CLOUD + 2] = {DAWDLE, -4.6f, -1.4f, 0xe6f4ff, "Flurry  /  A small cloud", ""},
+    [SMALL_CLOUD + 3] = {DAWDLE, 9.6f, 2.4f, 0xc7b8ea, "Rumbly  /  A small cloud", ""},
+    [SMALL_CLOUD + 4] = {DAWDLE, -12, -1.8f, 0xe8eef2, "Mist  /  A small cloud", ""},
+    [SMALL_CLOUD + 5] = {DAWDLE, 9.2f, -9.4f, 0xffd9e6, "Late  /  A small cloud", ""},
+    [SEESAW] = {DAWDLE, 6.2f, 5, 0xffb45e, "Sit on the seesaw", ""},
+    [BELL_TOWER] = {DAWDLE, 8.4f, 7.9f, 0xffe38a, "Look up at the bell", ""},
+    [CHALK_SQUARES] = {DAWDLE, -3.4f, -5.8f, 0xffb5d0, "Have a go at hopscotch", ""},
+    [SCHOOL_DOOR] = {DAWDLE, 1.6f, 9.3f, 0x8fd8ff, "Into the school", ""},
+    [HALLWAY_OUT] = {LONG_HALLWAY, 0, -21.4f, 0x8fd8ff, "Out to the playground", ""},
+    [COAT_PEGS] = {LONG_HALLWAY, -7, -14, 0xffdf9a, "Six small pegs", ""},
+    [WIND_SIGN] = {LONG_HALLWAY, -2.5f, -2, 0xffb45e, "Read the sign", ""},
+    [WIND_FRIEND] = {LONG_HALLWAY, 0, 10.3f, 0xbfe0ff, "The Headwind  /  Not cross at all", ""},
+    [LOST_CHEST] = {LONG_HALLWAY, 3.2f, 19.4f, 0xffd66e, "The box of blown-away things", ""},
     [WAYBELL + MAP_HALFWAY] = {HALFWAY, 3.4f, -10.4f, 0xffd25a, "The waybell", ""},
     [WAYBELL + MAP_DRIP] = {DRIP_END, 3.6f, -11.6f, 0xffd25a, "The waybell", ""},
+    [WAYBELL + MAP_DAWDLE] = {DAWDLE, 3.6f, -11.6f, 0xffd25a, "The waybell", ""},
     [YEAR_WHEEL] = {FIELD, -37, -26.5f, 0xffc55e, "The wheel on the green", ""},
     [YEAR_CHOCK] = {FIELD, -34.8f, -25.6f, 0xffc55e, "The wedge", ""},
     [FIRST_LEAF + 0] = {WINDMERE, -21, 15, 0xffc64a, "The last leaf that never fell", ""},
@@ -1392,6 +1414,10 @@ static Site siteNow(const Game *g, int id) {
     if (g && id >= HOBB && id <= TOLL_RULE)
         return amberSite(g, id);
     Site s=sites[id];
+    if (g && id >= SMALL_CLOUD && id < SMALL_CLOUD + SMALL_CLOUDS && cloudInLine(g, id - SMALL_CLOUD)) { // It's trotted off
+        Point at = smallCloudAt(g, id - SMALL_CLOUD);
+        s.x = at.x, s.z = at.z;
+    }
     if (g && id == WALK_MATE && g->together.area >= 0 && g->together.area == g->p.area && goodForTwo(g->p.area)) {
         s.area = g->p.area;
         s.x = g->together.x, s.z = g->together.z;

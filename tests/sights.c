@@ -181,8 +181,8 @@ static void atTheTeapot(char *list, bool sea) {
         float x, z, face, ex, ey, ez, ew, ep;
         assert(sscanf(s, "%39s %x %d %f %f %f %19s %d %f %f %f %f %f", name, &bits, &area, &x, &z, &face, what, &n, &ex, &ey, &ez, &ew, &ep) == 13);
         Save p = everywhere;
-        p.teapot = sea ? FIFTH_UP * 2 - 1 : bits, p.wave = sea ? bits : 0, p.area = area, p.x = x, p.z = z, p.yaw = face, p.clock = outside(area) ? 43200 : 21600;
-        wearFinery(&p, sea ? BROLLY_HAT : COZY_HAT, true);
+        p.teapot = sea ? FIFTH_UP * 2 - 1 : bits, p.wave = area >= DAWDLE ? (SAW_HIGH_TIDE * 2 - 1) | FOUND_SIXTH | SIXTH_UP : sea ? bits : 0, p.playtime = area >= DAWDLE ? bits : 0, p.area = area, p.x = x, p.z = z, p.yaw = face, p.clock = outside(area) ? 43200 : 21600;
+        wearFinery(&p, area >= DAWDLE ? PAPER_CROWN : sea ? BROLLY_HAT : COZY_HAT, true);
         static Game h;
         h = (Game){.p = p, .opt = {.mode = 1, .res = 2, .steady = true}};
         resume(&h, h.p);

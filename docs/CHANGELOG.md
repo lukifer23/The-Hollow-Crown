@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.22 · The Longest Playtime** | A school for small clouds, where playtime started three hundred years ago and hasn't stopped. Get six of them into one line, go up in the air on a seesaw, and find out why the bell won't ring. There's a very loud wind in the hallway. It would only like everybody to come in. |
 | **1.21 · The Sea That Fell Up** | An island where the sea has fallen up and stayed there, like a ceiling. It drips. Borrow an umbrella, play a tune on three gutters, go up the waterspout and bounce on some jellyfish. There's a very big fish with hiccups, and there's soup for that. |
 | **1.20 · The Flying Teapot** | Nought's house isn't a house. Catch three balls of floating tea, find a leaf and a light, put the kettle on, and the cozy comes off. Fly through twelve rings of steam to Halfway Rock, where somebody's cloud sheep have blown out of the fold. There are six of them. There are seven. Count the legs. |
 | **1.19 · Made by Hand** | There's a gate at the back of your own yard with snow coming under it. Up the lane is the Midwinter Fair, with hoops, a bell on a pole, tin snowmen and a goat. Bobbin's shed has a coat, a hat, a grip and a chair to make in each of three sets. Hang six lanterns on the great tree, put something on the table, and everybody comes to supper. |

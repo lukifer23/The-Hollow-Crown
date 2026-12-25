@@ -125,7 +125,10 @@ static void visitAt(int site, Site there) {
     assert(0);
 }
 static void visit(int site) {
-    visitAt(site, sites[site]);
+    Site there = sites[site];
+    if (site >= SMALL_CLOUD && site < SMALL_CLOUD + SMALL_CLOUDS && g.p.area == there.area)
+        there = liveSite(&g, site); // They trot off
+    visitAt(site, there);
 }
 void catchUp(int site) { // Somebody who walks about. They might have moved on by the time you get there
     if (g.p.area != sites[site].area)

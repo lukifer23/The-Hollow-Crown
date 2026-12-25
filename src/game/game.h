@@ -184,6 +184,7 @@ enum {
     Q_STARS = 45,
     Q_TEAPOT = 46,
     Q_WAVE = 47,
+    Q_PLAY = 48,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -195,6 +196,7 @@ enum {
 #include "snowfair.h"
 #include "teapot.h"
 #include "sea.h"
+#include "dawdle.h"
 typedef struct {
     uint64_t chapters, sides; // One bit each, and room for 64 of either
 } BoardNews;
@@ -391,6 +393,8 @@ enum {
     TEAPOT_ROOM = 107,
     DRIP_END = 108, // With the sea on the ceiling. See sea.h.
     HIGH_TIDE = 109,
+    DAWDLE = 110, // It's playtime. See dawdle.h.
+    LONG_HALLWAY = 111,
     AREAS
 };
 typedef struct {
@@ -920,7 +924,7 @@ enum {
     SPOOR_LAST = SPOOR + 4,
     HOMELY, // Six. One more thing to do in each house.
     WAYBELL = HOMELY + 6, // One for each place on the world map, in the same order. See waybell.h.
-    WAYBELL_LAST = WAYBELL + 31,
+    WAYBELL_LAST = WAYBELL + 32,
     CALL_DOOR, // Seven of each, in the order of callers.h
     CALL_OUT = CALL_DOOR + 7,
     CALL_AGAIN = CALL_OUT + 7,
@@ -1134,6 +1138,20 @@ enum {
     KELP_BED,
     PLUG_FRIEND = KELP_BED + KELP_BEDS,
     PLUG_CHEST,
+    PLAY_POT, // Dawdle. See dawdle.h
+    THIMBLE,
+    GRUB,
+    POCKETS,
+    SMALL_CLOUD,
+    SEESAW = SMALL_CLOUD + SMALL_CLOUDS,
+    BELL_TOWER,
+    CHALK_SQUARES,
+    SCHOOL_DOOR,
+    HALLWAY_OUT, // Indoors
+    COAT_PEGS,
+    WIND_SIGN,
+    WIND_FRIEND,
+    LOST_CHEST,
     VISITOR_CHAIR, // One in every town. See news.h
     BOOK_STAND_SITE = VISITOR_CHAIR + CHAIRS, // In the cottage, if you've put it out
     LAST_SITE = BOOK_STAND_SITE,
@@ -1570,6 +1588,7 @@ typedef struct {
     IsleGame isle;
     TeapotTrip teapot;
     SeaTrip sea;
+    PlayTrip play;
     int lastStory, storyTimer;
     bool regionChart, peopleChart;
     int chartPan; // -1 north, +1 Bellcut, +2 Saltwake, 0 follows the landmark
@@ -2230,6 +2249,27 @@ void teapotTick(Game *g);
 enum { POT_PLACES = 6 };
 void takeSpoon(Game *g, int area);
 extern const Point jellies[JELLIES], kelpBeds[KELP_BEDS], dripBarrels[GUTTERS];
+bool playOpen(const Save *p); // The longest playtime. See dawdle.h
+bool windSettled(const Save *p);
+bool validPlaytime(const Save *p);
+bool playSiteOpen(const Save *p, int site);
+const Chapter *playChapter(const Save *p);
+const Task *playTask(const Save *p, int quest);
+const char *playHint(const Game *g, int quest);
+const char *noughtPlay(Game *g);
+const char *playVisit(Game *g, int site);
+void dawdleTick(Game *g);
+bool cloudInLine(const Game *g, int i);
+Point linePlace(int i);
+Point smallCloudAt(const Game *g, int i);
+bool dawdleSolid(float x, float z, float r, float height);
+bool hallSolid(float x, float z, float r, float height);
+bool behindDesk(float x, float z, float fx, float fz);
+bool hallFoe(int n);
+void wakeHall(Game *g);
+int hallBlow(Game *g, int n, int amount);
+void hallWon(Game *g, int n);
+void windMood(Game *g, int n, float d);
 bool waveOpen(const Save *p); // The sea that fell up. See sea.h
 bool plugSettled(const Save *p);
 bool validSea(const Save *p);
@@ -2694,9 +2734,9 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { STORY_PRINTS = 56 };
+enum { STORY_PRINTS = 58 };
 // The last five woodcuts. The closing pages use them as well.
-enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE };
+enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 StoryCard finaleCard(const Save *p, int page);

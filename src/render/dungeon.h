@@ -98,6 +98,10 @@ void flyingTeapot(V at, float size, float face, float bank, float t, int detail)
 void halfwayGround(void);
 void halfwayScene(const Game *g);
 void dripGround(void); // See sea.c
+void dawdleGround(void); // See dawdle.c
+void dawdleScene(const Game *g);
+void hallRoom(void);
+void longHallScene(const Game *g);
 void dripScene(const Game *g);
 void reefGround(void);
 void tideScene(const Game *g);

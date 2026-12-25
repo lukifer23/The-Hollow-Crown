@@ -5134,3 +5134,62 @@ Times are in milliseconds.
 * **Installed over 1.20,** with the saves the same to the last byte, and 1.20 kept beside it at `.pre-121`. It started in 3,321 ms.
 * **The original and the third weren't used.** They have 1.11 and 1.10, and get the newest build when they're back.
 * **Still to do by hand:** whether the jellyfish feel bouncy, and whether the gutters can be worked out.
+
+## 1.22 · The Longest Playtime
+
+The second of the four arrows.
+
+![The Longest Playtime in four pictures: a red brick school with a bell tower and small clouds playing, the clouds standing in a line on chalk circles, a seesaw by the tower, and a cross-looking wind in gold glasses in a school hallway](shots/dawdle/dawdle.jpg)
+
+### What's new
+
+* **Chapter 49,** with the seventh star at the end of it.
+* **Two new places,** Dawdle and the Long Hallway, and a waybell called Five More Minutes.
+* **The Headwind,** and the paper darts. There's a way past without fighting.
+* **Four new pages** in the Book of Everybody, two in the fieldbook, two pictures in The Story So Far, three tunes and a paper crown.
+
+A save has one new thing in it. Older saves open with Nought still listening.
+
+### What the checks found before anybody else did
+
+* **The Headwind never shouted.** It only shouted at people it could see, and the way to win is to hide behind a desk. Now it knows you're there.
+* **The small clouds looked like rocks,** and the school had walls so thick that they'd swallowed the roof.
+* **The seesaw sent you higher than the tower.** It's gentler now.
+* **A paper dart had nothing on it.** It has a face, and some spelling.
+* **All 720 ways** of asking six small clouds in turn get you a line in the end.
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-122).
+
+* **Every route and check: 230 of 230,** and 230 of 230 with the memory and arithmetic checkers on.
+* **Pictures:** all five parts of the graphics checks, 121 different pictures among them, and all six parts of the visibility survey.
+* **Busy views:** all seven places are inside their limits, and no limit moved.
+* **Flashing:** nothing flashes, in 32,543 looks at every journey and 517 places.
+* **Filming and jumps:** 67 people, none of them moving badly, and nobody jumps. 8,820 poses for whoever you're up against.
+* **Packaged journeys:** 120 of 120 play from start to finish with their rewards checked.
+* **Rough handling:** 8,316 moments from 120 journeys. 195,501 spoiled saves and none of them opened. Of 207,900 forged ones, 178,141 were refused and 29,759 opened and played safely.
+* **120 children** pressing everything for ten minutes each: nobody found a crash, a trap or a broken save. These are pretend children, made by a program.
+* **Looking at everything within reach,** from every moment of every journey: 383,847 things from 7,727 moments, and none of them caused any trouble.
+* **Words:** 13,114 lines read, no slips.
+* **Old saves:** every layout since the first opens.
+* **ARMv7, under emulation:** all 230 routes and checks, the old saves and the sound.
+* **Found later, and still in this build:** the edge of the grass in Dawdle can flicker beside the waybell, from a few places near it. These journeys never looked from one of them, and a 1.25 journey did. The hatch on Grub's kitchen is squashed, too. Both are put right in 1.25.
+
+The package is 37.7 MB, SHA-256 `dbb1edf19b71bbc57df40d342b12f8c4317cc6a325a4c191fc056bff7d6744e3`.
+
+### Physical 1.22
+
+One real Tekko, the second, plugged in, at 480 wide with sound on. This is the finished build, played from a folder of its own before it was installed. Nobody's own traveler was used.
+
+| | Per second | Median | 95th | 99th | Worst |
+|---|---|---|---|---|---|
+| [`playtime`, playing, on the second](../benchmarks/tekko/1.22-second-playtime-480.csv.gz) | 54.1 | 18.1 | 18.9 | 36.2 | 59.6 |
+
+Times are in milliseconds.
+
+* **A playtime, six small clouds in a line, and a wind with glasses on,** with the rewards still there after reloading.
+* **Saving and memory:** the slowest save took 53 ms. The most memory it used was 52,880 KB.
+* **Installed over 1.21,** with the saves the same to the last byte, and 1.21 kept beside it at `.pre-122`. It started in 3,295 ms.
+* **The original and the third weren't used.** They have 1.11 and 1.10, and get the newest build when they're back.
+* **Still to do by hand:** whether the clues for lining up are fair, and whether it all feels like playtime.

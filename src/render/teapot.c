@@ -297,7 +297,7 @@ void flightPanel(const Game *g) {
     label(-562, 18, 1, TEAL, "%d", f->rings);
     label(-562, 60, 0, best ? CREAM : MUTED, best ? "Best  %d" : "Rings", best);
     panel(16, 414, 608, 54);
-    label(-320, 420, 0, f->baa ? GOLD : CREAM, "%s", f->baa ? "Boing!  'Baa.'  Sorry!" : f->gone < 150 ? "Steer through the rings of steam. You can't crash. Sheep are soft." : f->to == HALFWAY ? "On the way to Halfway Rock" : f->to == DRIP_END ? "On the way to Drip End. Mind the drips" : "On the way back to Nought's");
+    label(-320, 420, 0, f->baa ? GOLD : CREAM, "%s", f->baa ? "Boing!  'Baa.'  Sorry!" : f->gone < 150 ? "Steer through the rings of steam. You can't crash. Sheep are soft." : f->to == HALFWAY ? "On the way to Halfway Rock" : f->to == DRIP_END ? "On the way to Drip End. Mind the drips" : f->to == DAWDLE ? "On the way to Dawdle. There's no hurry" : "On the way back to Nought's");
     label(-320, 443, 0, MUTED, "D-pad or stick   Steer          B   Let the teapot do it");
 }
 
