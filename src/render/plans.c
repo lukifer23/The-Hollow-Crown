@@ -1636,6 +1636,9 @@ void underMap(Game *g) {
     for (int i = 0; i < CHAIRS; i++)
         if (sites[VISITOR_CHAIR + i].area == p->area && chairOut(p, i))
             source(VISITOR_CHAIR + i, I_HOME, chairTried(p, i) ? TEAL : GOLD);
+    for (int i = 0; i <= OUTING; i++) // And Nought, last of all
+        if (sites[DAY_OUT + i].area == p->area && siteStands(g, DAY_OUT + i))
+            source(DAY_OUT + i, I_PEOPLE, (i < OUTING ? outMet(p, i) : supperHad(p)) ? CREAM : GOLD);
     if (!g->far.look) {
         rect(x - 6, y - 6, 13, 13, INK, 255);
         rect(x - 4, y - 4, 9, 9, 0xffffff, 255);

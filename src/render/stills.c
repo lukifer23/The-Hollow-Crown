@@ -4,7 +4,7 @@
 // The tent, the garden beds and the barrow don't move, so there's no sense in
 // sending them again sixty times a second. They stand on one shelf in graphics
 // memory, in the order they were first seen. Neighbors go in a single draw.
-enum { SHELF = 48 * 1024, SPANS = 64 };
+enum { SHELF = 48 * 1024, SPANS = 64, AT_ONCE = 240 * 1024 }; // And no more than that in one frame
 static struct {
     GLuint buffer;
     unsigned filled; // Which filling this is. An older Still has to be made again
@@ -43,6 +43,10 @@ void stillKeep(Still *s) {
     if (!GenBuffers) // A test, with nothing to keep it in
         return;
     int n = nv - s->from;
+    if (stats.stillBytes && stats.stillBytes + n * sizeof(Vertex) > AT_ONCE) { // The next one can wait a moment
+        s->shelf = 0;
+        return;
+    }
     if (s->shelf != shelf.filled || s->room < n) {
         s->shelf = 0;
         if (shelf.used + n > SHELF) {

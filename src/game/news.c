@@ -111,9 +111,12 @@ static int whoIs(int site) {
     }
     return known[site] - 2;
 }
-bool hasNews(const Save *p, int site) {
+static bool firstNews(const Save *p, int site) {
     int i = journeyDone(p) ? whoIs(site) : -1;
     return i >= 0 && !heard(p, i);
+}
+bool hasNews(const Save *p, int site) { // Theirs, and then what they think of the sky
+    return firstNews(p, site) || hasSky(p, whoIs(site));
 }
 bool newsFrom(const Save *p, int site) {
     int i = whoIs(site);
@@ -157,12 +160,12 @@ bool isAbout(const Save *p, int site) {
         return true;
     }
 }
-int nextNews(const Save *p) {
+static int nextTelling(const Save *p, bool sky) {
     int best = -1;
     float nearest = 0;
     for (int i = 0; journeyDone(p) && i < NEWS_FOLK; i++) {
         const Site *s = sites + news[i].site;
-        if (heard(p, i) || !isAbout(p, news[i].site) || (s->area != p->area && !beenTo(p, farStopOf(s->area))))
+        if ((sky ? !hasSky(p, i) : heard(p, i)) || !isAbout(p, news[i].site) || (s->area != p->area && !beenTo(p, farStopOf(s->area))))
             continue;
         // Here first, then through a door, then somewhere else altogether
         float far = s->area == p->area                              ? dist(s->x - p->x, s->z - p->z)
@@ -172,6 +175,12 @@ int nextNews(const Save *p) {
             best = i, nearest = far;
     }
     return best;
+}
+int nextNews(const Save *p) {
+    return nextTelling(p, false);
+}
+int nextSky(const Save *p) {
+    return nextTelling(p, true);
 }
 // Said once, before anything else they had to say. It changes nothing, so
 // whatever they usually do is still there on the next press.
@@ -183,6 +192,8 @@ const char *tellNews(Game *g, int site) {
         return NULL;
     if (!hasNews(p, site) || (*speakerName(site) && !metBefore(p, site))) // Hello comes first
         return NULL;
+    if (!firstNews(p, site))
+        return tellSky(g, whoIs(site));
     hear(p, whoIs(site));
     gainExperience(p, 2);
     g->save = 1;
@@ -278,7 +289,10 @@ const char *chairVisit(Game *g, int site) {
 }
 // For the travels page
 void newsLines(const Save *p, char *out, int size) {
-    snprintf(out, size, "News  %d of %d     Chairs  %d of %d", newsHeard(p), NEWS_FOLK, chairsTried(p), CHAIRS);
+    if (skyNamed(p))
+        snprintf(out, size, "News %d/%d    Chairs %d/%d    Visitors %d/%d", newsHeard(p) + skiesTold(p), 2 * NEWS_FOLK, chairsTried(p), CHAIRS, outsMet(p), OUTING);
+    else
+        snprintf(out, size, "News  %d of %d     Chairs  %d of %d", newsHeard(p), NEWS_FOLK, chairsTried(p), CHAIRS);
 }
 bool validNews(const Save *p) {
     unsigned any = 0;

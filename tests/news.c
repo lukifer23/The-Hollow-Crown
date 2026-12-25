@@ -38,6 +38,7 @@ static void everybodyHasNews(void) {
     for (int ending = 0; ending < 2; ending++) {
         Save p = beenEverywhere();
         memset(p.news, 0, sizeof p.news);
+    memset(p.heard, 255, sizeof p.heard), p.heard[2] >>= 96 - HEARD_LAST; // They've all had their say about the sky. See heard.c
         p.amber = amberHousehold(); // Hobb and Iris, home from under the hill
         p.knock |= MET_TANSY;
         if (ending)
@@ -72,6 +73,8 @@ static void everybodyHasNews(void) {
                 fprintf(stderr, "%s never says it. Last words: %s\n", sites[site].name, t.msg);
                 abort();
             }
+            if (hasNews(&t.p, site) || newsHeard(&t.p) != 1 || t.p.xp < xp + 2 || t.p.gold < gold)
+                fprintf(stderr, "%s: %d told, %d xp from %d\n", sites[site].name, newsHeard(&t.p), t.p.xp, xp);
             assert(!hasNews(&t.p, site) && newsHeard(&t.p) == 1 && t.p.xp >= xp + 2 && t.p.gold >= gold && (valid(&t.p) || !fine));
             interact(&t, site); // And then it's back to whatever they usually do
             assert(t.page != TALK || strcmp(t.msg, line));
@@ -89,6 +92,7 @@ static void everybodyHasNews(void) {
 static void theNeedleFindsThem(void) {
     Save p = beenEverywhere();
     memset(p.news, 0, sizeof p.news);
+    memset(p.heard, 255, sizeof p.heard), p.heard[2] >>= 96 - HEARD_LAST; // They've all had their say about the sky. See heard.c
     p.amber = amberHousehold();
     int n = 0;
     t = (Game){.p = p, .opt = {.mode = 1}};

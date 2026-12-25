@@ -207,6 +207,8 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == BACK_YARD && s.made == p->made && s.made & FEASTED && wholeSet(&s) == BERRY_SET && lanternsUp(&s) == TREE_LANTERNS && s.fairBest == p->fairBest && s.gold == p->gold && s.xp == p->xp && valid(p);
     if (!strcmp(name, "hereicome")) // Everybody's out, and one of them's a cat
         return s.area == STARLESS && s.skyful == p->skyful && s.us[0] == p->us[0] && s.us[1] == p->us[1] && completed(&s, Q_SKYFUL) && s.skyful & TOLD_SHUSH && s.skyful & JAR_FOUND && ownsFinery(&s, STARRY_CAP) && s.gold == p->gold && s.xp == p->xp && valid(p);
+    if (!strcmp(name, "dayout")) // Nine visitors, one opinion, and somebody for supper
+        return s.area == FIELD && !memcmp(s.heard, p->heard, sizeof s.heard) && supperHad(&s) && skiesTold(&s) == 1 && s.us[0] == p->us[0] && s.gold == p->gold && s.xp == p->xp && valid(p);
     if (!strcmp(name, "um")) // Nine stars, one cap, and somebody's got their name back
         return s.area == STARLESS && s.um == p->um && completed(&s, Q_UM) && s.um & NAMED_BUNNY && s.um & BUTTONS_FOUND && ownsFinery(&s, PROPELLER_CAP) && s.gold == p->gold && s.xp == p->xp && valid(p);
     if (!strcmp(name, "topsy")) // Eight stars, one boot, and somebody's been asked to dance

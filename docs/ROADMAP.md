@@ -94,7 +94,7 @@ Approved the same day. 1.10, 1.30, 1.40 and 1.50 add nothing new and are for spe
 
 **The Dragon Roads**
 
-* [ ] **1.26 · Everybody heard.** People, pets and places react to the Isles.
+* [x] **1.26 · Everybody Heard.** [Seventy-five opinions, nine visitors and one for supper](TRAVELERS_GUIDE.md#everybody-heard).
 * [ ] **1.27 · Cinder grows up.** She learns to glide, fetch and light lamps. She can stay small for anybody who likes her that way.
 * [ ] **1.28 · The old post roads.** A new campaign. Where the other post dragons went, and the letters still to deliver.
 * [ ] **1.29 · Warm Rock.** A dragon valley with nests, hot springs and a school for very small dragons.

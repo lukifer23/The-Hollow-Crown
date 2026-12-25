@@ -137,6 +137,9 @@ void topsyWalk(void);
 void umChecks(void); // See um.c
 void skyfulChecks(void); // See skyful.c
 void skyfulWalk(void);
+void heardChecks(void); // See heard.c
+void heardWalk(void);
+void backWithRime(void); // From Nought's. See isles.c
 void umWalk(void);
 bool liveOne(int site);
 void togetherChecks(void);

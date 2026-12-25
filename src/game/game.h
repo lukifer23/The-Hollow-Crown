@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "news.h"
+#include "heard.h"
 #include "whatnext.h"
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
@@ -207,7 +208,7 @@ enum {
 typedef struct {
     uint64_t chapters, sides; // One bit each, and room for 64 of either
 } BoardNews;
-enum { LIST_SIDES = 50 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_SIDES = 52 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_ASIDE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -1194,6 +1195,8 @@ enum {
     HUSH_SIGN,
     SHUSH_FRIEND,
     HUSH_JAR,
+    DAY_OUT, // Nine of them, one to a town. See heard.h
+    SUPPER_GUEST = DAY_OUT + OUTING,
     VISITOR_CHAIR, // One in every town. See news.h
     BOOK_STAND_SITE = VISITOR_CHAIR + CHAIRS, // In the cottage, if you've put it out
     LAST_SITE = BOOK_STAND_SITE,
@@ -1851,6 +1854,24 @@ int nextNews(const Save *p); // The nearest person with any, or -1
 int newsSite(int person);
 const char *newsLine(const Save *p, int person);
 bool validNews(const Save *p);
+bool validHeard(const Save *p); // Everybody heard. See heard.h
+bool skyNamed(const Save *p);   // There are nine stars that are yours
+const char *skyName(const Save *p);
+bool hasSky(const Save *p, int person);
+bool skyTold(const Save *p, int person);
+int skiesTold(const Save *p);
+int nextSky(const Save *p);
+const char *skyLine(const Save *p, int person);
+const char *tellSky(Game *g, int person);
+bool outingOn(const Save *p);
+bool outMet(const Save *p, int k);
+int outsMet(const Save *p);
+int nextOut(const Save *p); // Which site, or -1
+bool supperOn(const Save *p);
+bool supperHad(const Save *p);
+bool outingBlocks(const Save *p, int area, float x, float z, float r); // Only while they're here
+bool heardSiteOpen(const Save *p, int site);
+const char *heardVisit(Game *g, int site);
 bool chairOut(const Save *p, int k);
 bool chairTried(const Save *p, int k);
 int chairsTried(const Save *p);

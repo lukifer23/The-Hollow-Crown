@@ -14,7 +14,7 @@ bool occupied(const Game *g,int area, float x, float z, float radius) {
     }
     if (g && area == FIELD && cottageBlocks(&g->p, x, z, radius))
         return true;
-    if (g && (companyBlocks(&g->p, area, x, z, radius) || clubBlocks(&g->p, area, x, z, radius) || snowmanBlocks(&g->p, area, x, z, radius)))
+    if (g && (companyBlocks(&g->p, area, x, z, radius) || clubBlocks(&g->p, area, x, z, radius) || snowmanBlocks(&g->p, area, x, z, radius) || outingBlocks(&g->p, area, x, z, radius)))
         return true;
     return g && companyAt(&g->p, area, x, z, radius);
 }
@@ -80,6 +80,9 @@ void moveTraveler(Game *g, float dx, float dz) {
         if (actor.area == p->area)
             separate(p->x, p->z, &dx, &dz, actor.x, actor.z, radius + .33f);
     }
+    for (int i = DAY_OUT; i <= SUPPER_GUEST && outingOn(p); i++) // Whoever's down for the day
+        if (sites[i].area == p->area && heardSiteOpen(p, i))
+            separate(p->x, p->z, &dx, &dz, sites[i].x, sites[i].z, radius + .33f);
     if (p->area == BELLBOUGH) {
         Point wolf = dumplingAt(g);
         separate(p->x, p->z, &dx, &dz, wolf.x, wolf.z, 1.18f);

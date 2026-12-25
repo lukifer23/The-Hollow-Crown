@@ -67,7 +67,7 @@ void travelsPanel(const Save *p, int x, const char *foot) {
         label(-x - W / 2, both ? 383 : 398, 0, TEAL, "%s", line);
     }
     if (journeyDone(p)) {
-        char line[64];
+        char line[80];
         newsLines(p, line, sizeof line);
         label(-x - W / 2, both ? 402 : 398, 0, TEAL, "%s", line);
     } else if (!p->again && guess)

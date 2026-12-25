@@ -256,7 +256,7 @@ static void sitter(const Game *g, int k) {
     you.poseTime = g->poseTime;
     traveler(&you, (V){c.x, surface(g->p.area, c.x, c.z), c.z}, face);
 }
-static void bubble(V at, float t) { // Somebody's got something to tell you
+void newsBubble(V at, float t) { // Somebody's got something to tell you
     float s = sinf(yaw), c = cosf(yaw);
     at.y += .05f * sinf(t * 2.4f);
 #define FACE(X, Y, D) (V){at.x + (X) * c - (D) * s, at.y + (Y), at.z - (X) * s - (D) * c}
@@ -320,6 +320,7 @@ void chairScene(const Game *g, bool portrait) {
             stillKeep(still + k);
         }
     }
+    heardScene(g, t);
     if (portrait || g->page != PLAY)
         return;
     // Who's about changes a few times a minute, so only ask a few times a second
@@ -344,6 +345,6 @@ void chairScene(const Game *g, bool portrait) {
         if (site == POCKET)
             at.x -= 1.1f, at.z -= 1.1f;
         at.y = surface(p->area, s.x, s.z) + overHead(site);
-        bubble(at, t + i);
+        newsBubble(at, t + i);
     }
 }

@@ -247,11 +247,12 @@ static float toward(const Game *g, V at) {
     bool talk = g->page == TALK; // To whoever is listening, which is you
     return atan2f((talk ? eye.x : g->p.x) - at.x, (talk ? eye.z : g->p.z) - at.z);
 }
-static void nought(const Game *g, float t) {
-    const Site *s = sites + NOUGHT;
-    bool talk = g->page == TALK && g->dialog == NOUGHT;
+void noughtAt(const Game *g, int site, float t) {
+    const Site *s = sites + site;
+    bool talk = g->page == TALK && g->dialog == site;
+    const float ground = surface(s->area, s->x, s->z);
     float face = dist(g->p.x - s->x, g->p.z - s->z) < 7 ? toward(g, (V){s->x, 0, s->z}) : PI + .5f * sinf(t * .3f), a = sinf(face), c = cosf(face);
-    float bob = .1f + .05f * sinf(t * 1.3f), chat = talk && g->speaking < 240 ? .03f * fabsf(sinf(t * 15)) : 0;
+    float bob = ground + .1f + .05f * sinf(t * 1.3f), chat = talk && g->speaking < 240 ? .03f * fabsf(sinf(t * 15)) : 0;
 #define AT(u, v, w) ((V){s->x + (u) * c + (w) * a, bob + (v), s->z - (u) * a + (w) * c})
     V m = AT(0, 0, 0);
     taper(m.x, m.y, m.z, .46f, .3f, .5f, 12, 0x6a57a8); // A dressing gown, with stars on, for company
@@ -295,7 +296,7 @@ static void nought(const Game *g, float t) {
     ball(AT(.35f, 1.84f + .05f * sinf(t * 1.5f), -.18f), .085f, 0xfff0a4);
     aglow(first);
 #undef AT
-    contact(STARLESS, s->x, s->z, .5f, .46f, 130);
+    contact(s->area, s->x, s->z, .5f, .46f, 130);
     stats.actors++;
 }
 static void pebbles(float t) { // Small stones, each going round something for a reason of its own
@@ -401,7 +402,7 @@ void islesScene(const Game *g) {
         teaCozy(3.4f + (potScene(g) && g->teapot.page == 4 ? 2.4f * fminf(1, g->teapot.turning / 60.f) * fmaxf(0, 1 - g->teapot.turning / 200.f) : 0) + .22f * sinf(t * .8f), false);
     isleTeapot(g, t);
     isleRime(g);
-    nought(g, t);
+    noughtAt(g, NOUGHT, t);
     stars(g, t);
     bucket(g, t);
     pebbles(t);

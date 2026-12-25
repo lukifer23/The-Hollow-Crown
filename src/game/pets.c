@@ -129,6 +129,11 @@ static int catHour(const Save *p) { // He keeps the sun's hours, and then the fi
 }
 
 // Said out loud, at any time, to nobody in particular.
+// Once there's a sky with something of yours in it, and it's dark enough to see
+static bool stargazing(Game *g) {
+    int hour = hourOf(&g->p);
+    return skyNamed(&g->p) && (hour >= 19 || hour < 6) && chance(&g->pets) < .5f;
+}
 static const char *const says[] = {"Hello! HELLO! Hello. ...Hello.",
                                    "Who's a pretty bird? It's me! I'm a pretty bird!",
                                    "Claude did it.",
@@ -177,6 +182,12 @@ static const char *stellum(Game *g) {
     n->line = (n->line + 1 + (int)(chance(n) * 5)) % COUNT(says);
     if (hourOf(p) > 21 && chance(n) < .6f)
         n->line = 13;
+    if (stargazing(g)) {
+        static const char *const sky[] = {"READY OR NOT! READY OR NOT! ...Not.", "One, two, three, STAR! Ooh. Where's the nut gone?", "Hello up there! Hello! They're not saying anything. RUDE."};
+        n->bird.then = BOWING;
+        snprintf(line, sizeof line, "\"%s\" Stellum tips that blue head right back, and looks up.", sky[between(n, 0, COUNT(sky))]);
+        return line;
+    }
     static const char *const does[] = {"Stellum looks at you upside down.", "Stellum puffs up, and shakes, and is smooth again.", "Stellum blushes. Macaws really do. It's the white part.",
                                        "Stellum leans over to have the top of that blue head scratched.", "Stellum does a small dance, from one foot to the other."};
     static const int acts[] = {UPSIDE_DOWN, RUFFLE, BLUSHING, BOWING, DANCE};
@@ -242,6 +253,11 @@ static const char *claude(Game *g) {
         return "A big cream cat with orange ears, blue eyes and a perfectly flat face. The tag says CLAUDE. He's in your place. He's kept it warm.";
     }
     warmTo(g, CLAUDE_PET, CUDDLED);
+    if (stargazing(g)) {
+        static const char *const sky[] = {"Claude's looking out at the stars. He isn't impressed. He's been looking for an hour, though.",
+                                          "There's a star in each of Claude's eyes. They're very small. He's keeping quite still, so as not to spill them."};
+        return sky[between(n, 0, COUNT(sky))];
+    }
     return strokes[act];
 }
 static const char *brush(Game *g) {
@@ -287,6 +303,11 @@ static const char *sasha(Game *g) {
         return "The rug gets up. It isn't a rug. It's SASHA, says the collar. She sniffs you all over, once, and sits down on your foot. You're one of hers now.";
     }
     warmTo(g, SASHA_PET, CUDDLED);
+    if (stargazing(g)) {
+        static const char *const sky[] = {"Sasha has checked the sky. All of it's there now. She's glad somebody saw to that.",
+                                          "Sasha says one very soft \"woof\" to each of your nine stars. She loses count, and starts again. She doesn't mind."};
+        return sky[between(n, 0, COUNT(sky))];
+    }
     return pats[act];
 }
 static const char *bowl(Game *g) {
@@ -357,6 +378,8 @@ static const char *wisdom(Game *g) {
     static char line[200];
     const Save *p = &g->p;
     int k = p->sunrises % COUNT(wise);
+    if (stargazing(g))
+        return "\"I counted them once, when I was small. I got to ten and fell asleep.\" She looks up for a long time. \"It's nice to see them all again.\"";
     for (int i = 0; i < SIDE_NOTICES; i++) {
         int side = (i + p->sunrises) % SIDE_NOTICES;
         if (side == SIDE_SAGE || !sideOpen(p, side) || !sideNotice(side))

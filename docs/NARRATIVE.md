@@ -691,3 +691,13 @@ Chapter 52, 1.25. The end of the Starless Isles, and the other half of *Ready or
 * **The Shush** was asked to keep a secret, and kept it. It's "it". It was never cross. Fought or told, it's the same Shush, and nobody says one way was better.
 * **The gap over Brindlewick is gone.** What's there now is whatever the player drew. Don't have anybody describe the shape of it. They can say its name.
 * **Still unsaid:** who asked the Shush, who started the game, and where everybody goes in the daytime.
+
+## Everybody Heard
+
+After the Isles, 1.26. The other half of *What happened next*.
+
+* **They can say the name, and never the shape.** The player drew it. Seventy-five people know what it's called, and not one of them says what it looks like.
+* **The visitors are looking at us.** To them it's odd that the sea stays down, that snow doesn't float, and that the houses at Bellbough are the only ones hung up properly.
+* **They go home at six.** That's why you can find them in the Isles as well. Nobody has to explain it.
+* **Nought has never been anywhere.** Coming for supper is the biggest thing that Nought has ever done, and Nought doesn't make a fuss about it.
+* **The Under-Deep had never heard of a sky.** Nod and Tuck have now seen one. They've had to sit down.

@@ -1293,3 +1293,13 @@ The sheep aren't saved, only whether they're in. `sheepAim` tells a sheep which 
 **The sky** is drawn with rectangles, as it always was. Once everybody's out there are 2,600 of them round the isles and 1,100 at home, and only the ones in view are sent.
 
 `p->skyful` has fifteen steps, and `p->us` has the stars.
+
+## Everybody's opinion
+
+[heard.c](../src/game/heard.c) has a line for each of the people in [news.c](../src/game/news.c), in the same order. `tellNews` tells the first lot first. A `%s` in a line is whatever you called your stars.
+
+The nine visitors are places of their own from `DAY_OUT` on. They're only solid while they're there, so they're not in the lists in world.c. [render/heard.c](../src/render/heard.c) draws them, their suitcases and the paper stars.
+
+`p->heard` is three words: 75 opinions, nine visitors, and Nought.
+
+**Scenery that stands still** is put away in graphics memory the first time it's seen. No more than 240 KB of it goes in one frame now, and the rest waits for the next. See [stills.c](../src/render/stills.c).

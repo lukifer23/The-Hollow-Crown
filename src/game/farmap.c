@@ -482,7 +482,11 @@ static const SideNotice sides[SIDE_NOTICES] = {
     [SIDE_FAIR] = {"The fair hasn't left", "It's still snowing up the lane, so we've stayed. Hoops, a bell, a very big tree, and room at the table.   - Nutmeg",
                    "Through the gate at the back of your own yard"},
     [SIDE_MAKING] = {"Twelve things to make", "Three sets, all by hand. Coats, hats, handles and chairs. No straight lines needed.   - Bobbin, the Making Shed",
-                     "The shed at the Midwinter Fair"}};
+                     "The shed at the Midwinter Fair"},
+    [SIDE_HEARD] = {"Everybody heard", "There are nine NEW stars, and I know who did it! Everybody wants to tell you what they think. They're all talking at ONCE.   - Pip",
+                    "Say hello to forty people. The needle finds them."},
+    [SIDE_OUTING] = {"A teapot full of people", "They got out, and off they went! One to a town, nine of them. They've come to see where you LIVE. Do go and say hello.   - Hobb",
+                     "Find nine visitors from the Isles, one to a town."}};
 const SideNotice *sideNotice(int k) {
     return (unsigned)k < SIDE_NOTICES ? sides + k : NULL;
 }
@@ -540,6 +544,10 @@ bool sideDone(const Save *p, int k) {
         return newsHeard(p) >= ENOUGH_NEWS;
     case SIDE_CHAIRS:
         return chairsTried(p) == CHAIRS;
+    case SIDE_HEARD:
+        return skiesTold(p) >= ENOUGH_HEARD;
+    case SIDE_OUTING:
+        return supperHad(p);
     case SIDE_BOOK:
         return folkCount(p) >= ENOUGH_FOLK;
     case SIDE_SPY:
@@ -619,6 +627,9 @@ bool sideOpen(const Save *p, int k) {
     case SIDE_NEWS:
     case SIDE_CHAIRS:
         return journeyDone(p);
+    case SIDE_HEARD:
+    case SIDE_OUTING:
+        return skyNamed(p);
     case SIDE_LIGHTS:
         return p->again;
     case SIDE_BELLS:
@@ -696,7 +707,7 @@ int sideArea(const Save *p, int k) {
                                             LOOKING_ROOMS, ARMORY, BAD_WINTER, FIELD, CAT_HOTEL, FIELD, FIELD, FIELD, FIELD};
     if (k == SIDE_FAIR || k == SIDE_MAKING || k == SIDE_CALLS || k == SIDE_VISITS || k == SIDE_FRIENDS || k == SIDE_SAGE || k == SIDE_MONEY || k == SIDE_POT || k == SIDE_FISH || k == SIDE_SHOW || k == SIDE_SNUG || k == SIDE_SECOND || k == SIDE_THREADS || k == SIDE_YEAR || k == SIDE_BAND || k == SIDE_PARLORS || k == SIDE_WALKS || k == SIDE_TRICKS || k == SIDE_OSIER)
         return sites[sideSite(p, k)].area;
-    if (k == SIDE_NEWS || k == SIDE_CHAIRS || k == SIDE_BOOK || k == SIDE_SPY)
+    if (k == SIDE_NEWS || k == SIDE_CHAIRS || k == SIDE_HEARD || k == SIDE_OUTING || k == SIDE_BOOK || k == SIDE_SPY)
         return sideSite(p, k) < 0 ? FIELD : sites[sideSite(p, k)].area;
     if (k == SIDE_FRAMES)
         return framesNext(p) < 0 ? FIELD : wildArea(framesNext(p));
@@ -802,6 +813,10 @@ int sideSite(const Save *p, int k) {
         return SHOW_JUDGE;
     case SIDE_NEWS:
         return nextNews(p) < 0 ? -1 : newsSite(nextNews(p));
+    case SIDE_HEARD:
+        return nextSky(p) < 0 ? -1 : newsSite(nextSky(p));
+    case SIDE_OUTING:
+        return nextOut(p);
     case SIDE_BOOK:
         return nextFolk(p) < 0 ? -1 : everybody[nextFolk(p)].site;
     case SIDE_SPY:

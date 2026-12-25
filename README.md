@@ -25,6 +25,8 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 ## A look around
 
+![Four pictures from the day out: Mizzle in the snow beside a cloud being a snowman, Mrs. Overhead under the hanging houses of Bellbough, Nought in a tall blue nightcap by the cottage, and Pip saying what the new stars are called](docs/shots/dayout/dayout.jpg)
+
 ![The finale in four pictures: friends gathered round Nought's stool, hiding behind a rock from three stars with lights, joining up nine stars into a cat, and the same cat in the night sky over Brindlewick](docs/shots/skyful/skyful.jpg)
 
 ![Everybody shouting HERE I COME under a sky full of stars, the new constellation over Nought's house, and a tall purple creature called the Shush, first by a glowing stone and then with a great deal to say](docs/shots/skyful/people.jpg)
@@ -117,6 +119,7 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 | Version | What changed |
 |---|---|
+| **1.26 · Everybody Heard** | It's all anybody can talk about. Seventy-five people have something to say about the sky, and some of them know what you called your stars. And there's a teapot in the field: nine people from the Isles have come down to see where YOU live. |
 | **1.25 · Here I Come** | The end of the Starless Isles. Nine stars are out, and thousands are still hiding, because nobody ever said the last bit. Invite everybody. Have a turn at hiding. Count to ten, all together, as loud as you can. Then draw nine stars of your own, and find them over your house at night. |
 | **1.24 · On the Tip of My Tongue** | There's an island that everybody forgot, and it's gone gray. Turn over eight big cards. Two the same, and a quarter of the island comes back: kites, boats, trains, and a great deal of cake. Then there's a cupboard that's much bigger inside, and somebody's giggling in it. |
 | **1.23 · The Other Way Up** | A town that hangs from the bottom of a rock, and so does everybody in it. They say goodbye when you get there. Have supper backward, hold on to a rope, and turn over. There are seven lanterns up there, and somebody only hung six. There's a ballroom too, and a Chandelier nobody's ever asked to dance. |

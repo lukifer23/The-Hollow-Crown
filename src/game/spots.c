@@ -64,6 +64,8 @@ bool siteStands(const Game *g, int i) {
         return umSiteOpen(p, i);
     if (i >= DARK_GAP && i <= HUSH_JAR)
         return skyfulSiteOpen(p, i);
+    if (i >= DAY_OUT && i <= SUPPER_GUEST)
+        return heardSiteOpen(p, i);
     if (i == LANE_GATE)
         return p->flags & DEED;
     if (i >= VISITOR_CHAIR && !chairOut(p, i - VISITOR_CHAIR))

@@ -1,4 +1,5 @@
 #include "pilot.h"
+#include <string.h>
 #include "footpaths.h"
 
 // Steer only toward the HUD needle, sampling it twice per four ticks of
@@ -77,7 +78,8 @@ void reachByGuide(int site) {
     bool two = site == WALK_HATS || site == SIX_CHIME || (site >= TWO_PLACE && site < TWO_PLACE + TWO_PLACES);
     bool boat = site == OSIER_STEPS; // Once the bell's been talked about
     bool chair = site == VISITOR_CHAIR + 3; // Once there's been a last meeting
-    assert((actorIndex(site) >= 0 || chair || bank || lamp || wing || court || stand || lift || trail || barge || hill || door || two || boat) &&
+    bool guest = site == DAY_OUT + 2 || site == SUPPER_GUEST; // Down for the day
+    assert((actorIndex(site) >= 0 || chair || guest || bank || lamp || wing || court || stand || lift || trail || barge || hill || door || two || boat) &&
            sites[site].area == FIELD);
     Game walk={0};
     Save p={.hp=100,.x=0,.z=-27,.flags=HEARD|ARMED|PRINTS|WOOD,.weapon=SWORD,
@@ -105,6 +107,16 @@ void reachByGuide(int site) {
             Save after = beenEverywhere();
             after.clock = p.clock, after.riding = p.riding, after.sunhart = p.sunhart, after.apples = p.apples;
             after.news[2] = 0;
+            resume(&walk, after);
+            assert(valid(&walk.p));
+            followSpot(&walk, site);
+            assert(goal(&walk)->site == site);
+        } else if (guest) {
+            Save after = beenEverywhere();
+            after.clock = p.clock, after.riding = p.riding, after.sunhart = p.sunhart, after.apples = p.apples;
+            memset(after.heard, 0, sizeof after.heard);
+            if (site == SUPPER_GUEST)
+                after.heard[2] = ((1u << OUTING) - 1) << (OUT_BIT - 64);
             resume(&walk, after);
             assert(valid(&walk.p));
             followSpot(&walk, site);
@@ -176,6 +188,8 @@ void reachByGuide(int site) {
                    !solid(walk.p.area, walk.p.x, walk.p.z, .32f));
         } else if (chair) {
             assert(chairSat(&walk) == 3 && chairTried(&walk.p, 3) && !walk.p.riding && valid(&walk.p));
+        } else if (guest) {
+            assert(walk.page == TALK && walk.dialog == site && (site == SUPPER_GUEST ? supperHad(&walk.p) : outMet(&walk.p, 2)) && !walk.p.riding && valid(&walk.p));
         } else if (boat) {
             assert(walk.page == PLAY && walk.p.area == OSIER_TOWN && walk.p.lake == SAW_OSIER && !walk.p.riding && valid(&walk.p));
         } else if (door) {

@@ -186,6 +186,8 @@ static void atTheTeapot(char *list, bool sea) {
         const bool finale = bits >> 24; // 1000000 and up is p->skyful, with everything before it done
         if (finale) {
             p.teapot = FIFTH_UP * 2 - 1, p.wave = (SAW_HIGH_TIDE * 2 - 1) | FOUND_SIXTH | SIXTH_UP, p.playtime = (IN_LINE * 2 - 1) | FOUND_SEVENTH | SEVENTH_UP;
+            if (!strcmp(what, "supper")) // Everybody on the outing has been found
+                p.heard[2] = ((1u << OUTING) - 1) << (OUT_BIT - 64);
             p.topsy = (SAW_TOPSIDE * 2 - 1) | FOUND_EIGHTH | EIGHTH_UP, p.um = (SAW_CUPBOARD * 2 - 1) | FOUND_NINTH | NINTH_UP, p.skyful = bits & SKYFUL_BITS;
             if (p.skyful & DREW_US)
                 packUs(&p, (const signed char[US_STARS]){21, 11, 22, 24, 15, 25, 45, 41, 31}, 14);

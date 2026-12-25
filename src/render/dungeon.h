@@ -196,6 +196,9 @@ void companyScene(const Game *g);
 void greenTable(const Game *g);
 float behindCounter(int site, float z); // staging.c
 void visitorsChair(void); // At the origin, for the cottage
+void heardScene(const Game *g, float t); // A paper star by every chair, and whoever's down for the day
+void newsBubble(V at, float t);
+void noughtAt(const Game *g, int site, float t);
 void chairScene(const Game *g, bool portrait); // The spare chairs, and who has something to tell you
 void spareChair(int k, V at, float face, bool tried, bool taken);
 void quayRime(const Game *g);

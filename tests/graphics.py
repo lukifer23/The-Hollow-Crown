@@ -2173,3 +2173,10 @@ least(skyful,"theDarkBit",(0,120,640,260),lambda r,g,b:40<r<130 and 35<g<120 and
 least(skyful,"joinThemUp",(60,70,600,360),lambda r,g,b:r>180 and g>170 and b>120,260) # Seven stars, and dots between them
 assert ImageChops.difference(skyful["everythingThereIs"], skyful["theOnesThatAreUs"]).crop((280, 60, 480, 200)).getbbox() # They've moved to where they were put
 print("PASS ten numbers, a skyful of stars and nine that are yours")
+outing = capture(("pipKnowsYou","onAnOuting","cloudFallenDown","waterInAHole","hungProperly","bigStoneHoot","havingASit","hotDinners","allGotNames","goesInAndOut","cameForSupper","everybodyHeard"), width=640, route="build/dayout.txt", index="build/dayout-points.txt", verify=True)
+least(outing,"cameForSupper",(200,20,440,200),lambda r,g,b:b>r+30 and b>70 and r<110,3000) # A nightcap, going up
+least(outing,"cameForSupper",(300,40,640,200),lambda r,g,b:r>120 and g<95 and b<95 and r>g+45,900) # And a scarf that won't hang down
+least(outing,"hotDinners",(180,20,460,280),lambda r,g,b:r>150 and 50<g<150 and b<90 and r>g+50,6000) # Grub, near a volcano
+least(outing,"cloudFallenDown",(0,150,300,290),lambda r,g,b:b>110 and abs(r-g)<30 and b>r+15 and r>60,6000) # Rumble, being a snowman
+assert len({outing[k].tobytes() for k in outing}) == 12
+print("PASS nine visitors, one opinion and somebody for supper")

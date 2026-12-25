@@ -155,7 +155,7 @@ bool needsDawn(const Save *p) {
 // Anybody up in the isles, or under them. Some of them have been asked to a party.
 static const char *isleVisit(Game *g, int i) {
     const char *yes = skyfulInvite(g, i);
-    return yes ? yes : i >= DARK_GAP ? skyfulVisit(g, i) : i >= UM_POT ? umVisit(g, i) : i >= TOPSY_POT ? topsyVisit(g, i) : i >= PLAY_POT ? playVisit(g, i) : i >= SEA_POT ? seaVisit(g, i) : teapotVisit(g, i);
+    return yes ? yes : i >= DAY_OUT ? heardVisit(g, i) : i >= DARK_GAP ? skyfulVisit(g, i) : i >= UM_POT ? umVisit(g, i) : i >= TOPSY_POT ? topsyVisit(g, i) : i >= PLAY_POT ? playVisit(g, i) : i >= SEA_POT ? seaVisit(g, i) : teapotVisit(g, i);
 }
 
 void interact(Game *g, int i) {

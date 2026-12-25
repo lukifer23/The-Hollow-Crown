@@ -2479,6 +2479,20 @@ Saltwake is a walk south from Brindlewick on the salt road, and it's open from y
 
 </details>
 
+## Everybody Heard
+
+**Once you've drawn your nine stars, go home.** There are two new notices on the board, and there's nobody to fight.
+
+![Four pictures from the day out: Mizzle in the snow beside a cloud being a snowman, Mrs. Overhead under the hanging houses of Bellbough, Nought in a tall blue nightcap by the cottage, and Pip saying what the new stars are called](shots/dayout/dayout.jpg)
+
+* **Everybody heard.** Seventy-five people have something to say about it. Say hello, and they'll tell you. If they still had news from before, you'll hear that first. Forty is enough for the notice, and there's a bit more if you find them all.
+* **A teapot full of people.** Nine friends from the Isles are down for the day, one to a town. Follow the notice and the needle goes to the nearest. They've all brought a suitcase.
+* **When you've found all nine,** go home. Somebody's come for supper.
+* **Paper stars.** There's one by every town's spare chair now, with a candle end in it.
+* **And the pets.** Go and see them when it's dark.
+
+**Your travels** keeps count of the news, the chairs and the visitors.
+
 ## Here I Come
 
 **The fifty-second chapter, and the end of the Starless Isles.** You don't have to fight anything. Once the ninth star is up, go and see Nought.

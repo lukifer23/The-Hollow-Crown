@@ -5374,3 +5374,61 @@ Times are in milliseconds.
 * **Installed on the original too,** without the journey, since it's the same hardware. Its saves were copied off first, and were the same to the last byte after installing and starting. It started in 3,376 ms, and keeps 1.24 at `.pre-125`.
 * **The third wasn't used.** It has 1.10, and gets the newest build when it's back.
 * **Still to do by hand:** whether hiding feels fair, whether the dark is cozy and not scary, and whether nine stars are easy to choose.
+
+## 1.26 · Everybody Heard
+
+What everybody thought about the sky.
+
+![Four pictures from the day out: Mizzle in the snow beside a cloud being a snowman, Mrs. Overhead under the hanging houses of Bellbough, Nought in a tall blue nightcap by the cottage, and Pip saying what the new stars are called](shots/dayout/dayout.jpg)
+
+### What's new
+
+* **Seventy-five new things to say,** some of them with the name you picked.
+* **Nine visitors, one to a town,** and then Nought, at your house.
+* **A paper star** by every town's spare chair, lit when it's dark.
+* **All four pets** have something to say about it at night.
+* **Two notices,** both on the board, in the quest list and on the maps.
+
+A save has three new words in it. Older saves open as they were.
+
+### What the checks found before anybody else did
+
+* **The visitors were in the way before they'd arrived.** You could have walked into somebody who wasn't there yet.
+* **Arriving at Um sent 413 KB of island in one frame.** That has been there since 1.24. It's spread over a few frames now, and the check that weighs busy views plays this journey as well as the old one.
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-126).
+
+* **Every route and check: 238 of 238,** and 238 of 238 with the memory and arithmetic checkers on.
+* **Pictures:** all five parts of the graphics checks, 125 different pictures among them, and all six parts of the visibility survey.
+* **Busy views:** all seven places are inside their limits, and no limit moved.
+* **Flashing:** nothing flashes, in 38,624 looks at every journey and 539 places.
+* **Filming and jumps:** 67 people, none of them moving badly, and nobody jumps. 9,900 poses for whoever you're up against.
+* **Packaged journeys:** 124 of 124 play from start to finish with their rewards checked.
+* **Rough handling:** 9,919 moments from 124 journeys. 232,935 spoiled saves and none of them opened. Of 247,975 forged ones, 213,896 were refused and 34,079 opened and played safely.
+* **124 children** pressing everything for ten minutes each: nobody found a crash, a trap or a broken save. These are pretend children, made by a program.
+* **Looking at everything within reach,** from every moment of every journey: 488,677 things from 9,919 moments, and none of them caused any trouble.
+* **Words:** 13,749 lines read, no slips.
+* **Old saves:** every layout since the first opens.
+* **ARMv7, under emulation:** all 238 routes and checks, the old saves and the sound.
+* **Three of the five parts of the graphics checks were run twice.** The computer ran out of room for the pictures the first time. Nothing was changed, and they passed.
+
+The package is 41.0 MB, SHA-256 `b3a914f959bb13802286d03987b1369e06d9fb325a6290ece0a52e42f79f3f43`.
+
+### Physical 1.26
+
+One real Tekko, the original, plugged in, at 480 wide with sound on. This is the finished build, played from a folder of its own before it was installed. Nobody's own traveler was used.
+
+| | Per second | Median | 95th | 99th | Worst |
+|---|---|---|---|---|---|
+| [`dayout`, playing, on the original](../benchmarks/tekko/1.26-original-dayout-480.csv.gz) | 54.1 | 18.1 | 18.9 | 36.2 | 66.7 |
+
+Times are in milliseconds.
+
+* **Nine visitors, a view about a constellation and somebody for supper,** with the rewards still there after reloading.
+* **Saving and memory:** the slowest save took 59 ms. The most memory it used was 57,072 KB.
+* **Installed over 1.25,** with the saves the same to the last byte, and 1.25 kept beside it at `.pre-126`. It started in 3,456 ms.
+* **Installed on the original too,** which is the one that played the journey. Its saves were copied off first, and were the same to the last byte after installing and starting. It started in 3,407 ms, and keeps 1.25 at `.pre-126`.
+* **The third wasn't used.** It has 1.10, and gets the newest build when it's back.
+* **Still to do by hand:** whether anybody notices who has come to visit, and whether they go back to look.

@@ -327,6 +327,8 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x200042, 0),
               current[:92] + pack('<II', 0x200043, 1), # stars that nobody put there
               current[:92] + pack('<II', 0x200044, 0),
+              current[:92] + pack('<II', 0x200045, 1), # an opinion of a sky that isn't there
+              current[:92] + pack('<II', 0x200047, 0),
               current[:92] + pack('<II', 0x200041, 1), # um, before anybody's found number eight
               current[:92] + pack('<II', 0x200041, 0),
               current[:92] + pack('<II', 0x200040, 1), # the other way up, before anybody's fetched number seven
@@ -679,7 +681,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x200042,1<<15), # something else about the sky
                       current[:92]+pack('<II',0x200043,1<<30), # a tenth star
                       current[:92]+pack('<II',0x200044,1<<28),
-                      current[:92]+pack('<II',0x200045,1), # nobody has thought of this yet
+                      current[:92]+pack('<II',0x200047,1<<21), # somebody else for supper
+                      current[:92]+pack('<II',0x200048,1), # nobody has thought of this yet
                       current[:92]+pack('<II',0x200031,1<<29), # a fifth thing to settle
                       current[:92]+pack('<II',0x200032,1<<8),
                       current[:92]+pack('<II',0x20002f,1<<20), # a sixth thing to paint

@@ -166,6 +166,18 @@ static void floodLayout(int area, int startZ, int chair) {
                 reached[mine] = true;
             g.p.wave = done;
         }
+        bool visited = false; // Whoever's down for the day, and Nought
+        for (int i = DAY_OUT; i <= SUPPER_GUEST; i++)
+            visited |= sites[i].area == area;
+        if (visited) {
+            const Save kept = g.p;
+            g.p.skyful = DREW_US;
+            g.p.heard[2] = ((1u << OUTING) - 1) << (OUT_BIT - 64);
+            int mine = nearest(&g);
+            if (mine >= 0)
+                reached[mine] = true;
+            g.p = kept;
+        }
         if (area == DARK_BIT) {
             const unsigned done = g.p.skyful;
             g.p.skyful |= SAW_SHUSH | TOLD_SHUSH;

@@ -19,30 +19,34 @@ LIMITS = {0: ("Hearthvale", 44000), 7: ("Windmere", 40500), 8: ("Bellwater", 320
 # Whatever moves is built and sent again every frame, so it costs the most.
 MOVING = 9700
 STILL = 256 * 1024  # Bytes put away for good in any one frame
-trace = Path("build/readyornot.txt")
-with tempfile.TemporaryDirectory() as folder:
-    out = Path(folder, "run.csv")
-    subprocess.run(["build/crown", "--hidden", "--bench", out, "--width", "480", "--trace", trace,
-                    "--frames", str(len(trace.read_text().splitlines()) // 2)], check=True, capture_output=True)
-    seen, moving, still = {}, {}, []
-    with out.open() as lines:
-        for row in csv.DictReader(lines):
-            seen.setdefault(int(row["area"]), []).append(int(row["tris"]))
-            moving.setdefault(int(row["area"]), []).append(int(row["actor_tris"]))
-            still.append(int(row["still_bytes"]))
+# The last star, and then the day out, once everybody and their suitcase has come to stay
+routes = [Path("build/readyornot.txt"), Path("build/dayout.txt")]
 heavy = False
-for area, (name, limit) in LIMITS.items():
-    counts = sorted(seen[area])
-    assert len(counts) > 500, name
-    busy = counts[len(counts) * 95 // 100]
-    heavy |= busy > limit
-    print(f"{'FAIL' if busy > limit else 'PASS'} {name}: {busy:,} triangles in a busy view, {limit:,} allowed")
-    count = sorted(moving[area])[len(counts) * 95 // 100]
-    heavy |= count > MOVING
-    print(f"{'FAIL' if count > MOVING else 'PASS'} {name}: {count:,} of them moving, {MOVING:,} allowed")
-# The tent and the garden beds are sent once and kept. If they're ever sent
-# over and over, the shelf in stills.c is too small.
-often = sum(b > 0 for b in still)
-bad = max(still) > STILL or often * 50 > len(still) or not often
-print(f"{'FAIL' if bad else 'PASS'} things that stand still were sent in {often} frames of {len(still):,}, {max(still):,} bytes at most")
-sys.exit(heavy or bad)
+for trace in routes:
+    with tempfile.TemporaryDirectory() as folder:
+        out = Path(folder, "run.csv")
+        subprocess.run(["build/crown", "--hidden", "--bench", out, "--width", "480", "--trace", trace,
+                        "--frames", str(len(trace.read_text().splitlines()) // 2)], check=True, capture_output=True)
+        seen, moving, still = {}, {}, []
+        with out.open() as lines:
+            for row in csv.DictReader(lines):
+                seen.setdefault(int(row["area"]), []).append(int(row["tris"]))
+                moving.setdefault(int(row["area"]), []).append(int(row["actor_tris"]))
+                still.append(int(row["still_bytes"]))
+    print(trace.stem)
+    for area, (name, limit) in LIMITS.items():
+        counts = sorted(seen[area])
+        assert len(counts) > 500, name
+        busy = counts[len(counts) * 95 // 100]
+        heavy |= busy > limit
+        print(f"{'FAIL' if busy > limit else 'PASS'} {name}: {busy:,} triangles in a busy view, {limit:,} allowed")
+        count = sorted(moving[area])[len(counts) * 95 // 100]
+        heavy |= count > MOVING
+        print(f"{'FAIL' if count > MOVING else 'PASS'} {name}: {count:,} of them moving, {MOVING:,} allowed")
+    # The tent and the garden beds are sent once and kept. If they're ever sent
+    # over and over, the shelf in stills.c is too small.
+    often = sum(b > 0 for b in still)
+    bad = max(still) > STILL or often * 50 > len(still) or not often
+    print(f"{'FAIL' if bad else 'PASS'} things that stand still were sent in {often} frames of {len(still):,}, {max(still):,} bytes at most")
+    heavy |= bad
+sys.exit(heavy)

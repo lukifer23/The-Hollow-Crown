@@ -852,6 +852,18 @@ static void valleyMap(Game *g) {
         rect(mx(dx) - 10, my(dz + 25) - 10, 20, 20, INK, 255);
         icon(mx(dx) - 8, my(dz + 25) - 8, 16, I_HOME, GOLD);
     }
+    for (int i = 0; i <= OUTING && selected < 0 && !ox && !ward && !pass; i++) { // Whoever's down for the day
+        const Site *s = sites + DAY_OUT + i;
+        if (s->area != p->area || !siteStands(g, DAY_OUT + i) || (i < OUTING ? outMet(p, i) : supperHad(p)))
+            continue;
+        float dx = s->x, dz = s->z - 25, d = dist(dx, dz);
+        if (p->area == FIELD && d > 57) {
+            dx *= 57 / d;
+            dz *= 57 / d;
+        }
+        rect(mx(dx) - 10, my(dz + 25) - 10, 20, 20, INK, 255);
+        icon(mx(dx) - 8, my(dz + 25) - 8, 16, I_PEOPLE, GOLD);
+    }
     label(47, 82, 0, CREAM, "N");
     if (!look && outside(p->area) &&
         (p->area != FIELD || (ox     ? (p->x > -11 && p->x < 459 && p->z > -299 && p->z < 171)

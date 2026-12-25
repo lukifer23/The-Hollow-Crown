@@ -876,9 +876,9 @@ int main(int argc, char **argv) {
         allowed = .012f;
         for (int k = 1; k < CHAIRS; k++) {
             const Site *s = sites + VISITOR_CHAIR + k;
-            for (int how = 0; how < 3; how++) {
+            for (int how = 0; how < 4; how++) { // And with a paper star, and visitors
                 g = (Game){.page = PLAY, .poseTime = 77 + 40 * k};
-                g.p = (Save){.hp = 100, .weapon = SWORD, .area = s->area, .x = s->x, .z = s->z - 2, .flags = ARMED | DEED, .table = RANG_HOME};
+                g.p = (Save){.hp = 100, .weapon = SWORD, .area = s->area, .x = s->x, .z = s->z - 2, .flags = ARMED | DEED, .table = RANG_HOME, .skyful = how == 3 ? DREW_US : 0, .heard = {0, 0, how == 3 ? ((1u << OUTING) - 1) << (OUT_BIT - 64) : 0}};
                 if (how)
                     chairVisit(&g, VISITOR_CHAIR + k);
                 if (how == 2)

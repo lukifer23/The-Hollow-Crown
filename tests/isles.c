@@ -236,6 +236,14 @@ void isleHop(int to, float x, float z) { // From wherever this is, to a place on
     cmd((Cmd){0});
     assert(!g.isle.puff && under() == to);
 }
+void backWithRime(void) { // Back over the two steps, to whoever's been waiting
+    go(.3f, 0);
+    isleHop(2, 2.2f, -7.8f);
+    isleHop(1, -1.7f, -11.6f);
+    isleHop(0, 0, -17.4f);
+    strollTo(ISLE_FLIGHT);
+    use(ISLE_FLIGHT);
+}
 void readyOrNotWalk(void) {
     assert(completed(&g.p, Q_MEETING) && !(g.p.snow & WOKE_RIME) && valid(&g.p));
     travelTo(SKATES); // Up the mountain, over the ice, and see to a dragon
@@ -338,12 +346,7 @@ void starsWalk(void) {
     pauseSteps(66);
     mark("allFour");
     pauseSteps(RISING_TICKS);
-    go(.3f, 0);
-    isleHop(2, 2.2f, -7.8f);
-    isleHop(1, -1.7f, -11.6f);
-    isleHop(0, 0, -17.4f);
-    strollTo(ISLE_FLIGHT);
-    use(ISLE_FLIGHT);
+    backWithRime();
     assert(g.p.area == FIELD && completed(&g.p, Q_STARS));
     pauseSteps(90);
     mark("fourNewStars");

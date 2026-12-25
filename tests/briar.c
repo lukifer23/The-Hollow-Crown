@@ -28,6 +28,9 @@ static void walkTo(float x, float z) {
         assert(g.page == PLAY);
     }
     fprintf(stderr, "No way to %.1f %.1f from %.1f %.1f in %d\n", x, z, g.p.x, g.p.z, g.p.area);
+    for (int i = 0; i < ENCOUNTERS; i++)
+        if (g.enemy[i].hp > 0 && encounters[i].area == g.p.area && dist(g.enemy[i].x - g.p.x, g.enemy[i].z - g.p.z) < 5)
+            fprintf(stderr, "%s is at %.1f %.1f\n", encounters[i].name, g.enemy[i].x, g.enemy[i].z);
     abort();
 }
 static void journeyTo(int site) {
