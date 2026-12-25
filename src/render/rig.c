@@ -72,25 +72,42 @@ void modelVertices(const Rig *r, const Model *m, V *out) {
     }
 }
 // People are most of what moves in a busy view, so this writes its vertices
-// in place. The bytes are the ones that tri() would have written. Faces whose
-// backs can't be seen are left out when they're turned away. See backs.c.
+// in place, four numbers at a time. The bytes are the ones that tri() would
+// have written. Faces whose backs can't be seen are left out when they're
+// turned away. See backs.c.
+typedef float Four __attribute__((vector_size(16)));
+typedef uint32_t Bits __attribute__((vector_size(16)));
+typedef int16_t Packed __attribute__((vector_size(8)));
+static inline Four four(V v) {
+    return (Four){v.x, v.y, v.z, 0};
+}
 void drawModel(const Rig *r, const Model *m) {
     _Static_assert(sizeof(Vertex) == 16 && offsetof(Vertex, r) == 12, "three floats and four bytes");
-    V out[1024];
-    modelVertices(r, m, out);
-    if (nv + 3 * m->triangles > COUNT(verts))
-        abort();
+    _Static_assert(sizeof(JointPoint) == 8 && offsetof(JointPoint, z) == 4, "three small numbers and a joint");
+    Four out[1024];
     // Left hands are right hands in a mirror, and a mirror turns every face over.
     float turned[MAX_JOINTS];
-    for (int i = 0; i < m->count; i++) {
-        int k = m->points[i].joint;
-        if (i && k == m->points[i - 1].joint)
-            continue;
-        const Joint *j = r->pose + k;
-        turned[k] = (j->x.y * j->y.z - j->x.z * j->y.y) * j->z.x + (j->x.z * j->y.x - j->x.x * j->y.z) * j->z.y +
-                            (j->x.x * j->y.y - j->x.y * j->y.x) * j->z.z < 0
-                        ? -1
-                        : 1;
+    Four x = {0}, y = {0}, z = {0}, pos = {0};
+    assert(m->count <= 1024);
+    if (nv + 3 * m->triangles > COUNT(verts))
+        abort();
+    for (int i = 0, last = -1; i < m->count; i++) {
+        const JointPoint *p = m->points + i;
+        if (p->joint != last) {
+            last = p->joint;
+            assert(last < MAX_JOINTS);
+            const Joint *j = r->pose + last;
+            x = four(j->x), y = four(j->y), z = four(j->z), pos = four(j->pos);
+            turned[last] = (j->x.y * j->y.z - j->x.z * j->y.y) * j->z.x + (j->x.z * j->y.x - j->x.x * j->y.z) * j->z.y +
+                                       (j->x.x * j->y.y - j->x.y * j->y.x) * j->z.z < 0
+                               ? -1
+                               : 1;
+        }
+        Packed k;
+        memcpy(&k, p, sizeof k);
+        Four at = __builtin_convertvector(k, Four) * (1.f / 1024);
+        out[i] = pos + (x * __builtin_shufflevector(at, at, 0, 0, 0, 0) +
+                        (y * __builtin_shufflevector(at, at, 1, 1, 1, 1) + z * __builtin_shufflevector(at, at, 2, 2, 2, 2)));
     }
     Vertex *to = verts + nv;
     for (int i = 0; i < m->triangles; i++) {
@@ -100,18 +117,19 @@ void drawModel(const Rig *r, const Model *m) {
 #ifndef TEKKO
         assert(r->paints & (UINT32_C(1) << t->paint));
 #endif
-        const V *a = out + t->a, *b = out + t->b, *d = out + t->c;
+        Four a = out[t->a], b = out[t->b], d = out[t->c];
         if (t->light & BACK_HIDDEN) {
-            float ux = b->x - a->x, uy = b->y - a->y, uz = b->z - a->z;
-            float vx = d->x - a->x, vy = d->y - a->y, vz = d->z - a->z;
-            if (((uy * vz - uz * vy) * (eye.x - a->x) + (uz * vx - ux * vz) * (eye.y - a->y) + (ux * vy - uy * vx) * (eye.z - a->z)) * turned[m->points[t->a].joint] < 0)
+            Four u = b - a, v = d - a;
+            if (((u[1] * v[2] - u[2] * v[1]) * (eye.x - a[0]) + (u[2] * v[0] - u[0] * v[2]) * (eye.y - a[1]) + (u[0] * v[1] - u[1] * v[0]) * (eye.z - a[2])) * turned[m->points[t->a].joint] < 0)
                 continue;
         }
-        Color c = r->palette[t->paint][t->light & 15];
-        unsigned char red = c >> 16, green = c >> 8, blue = c;
-        to[0] = (Vertex){a->x, a->y, a->z, red, green, blue, 255};
-        to[1] = (Vertex){b->x, b->y, b->z, red, green, blue, 255};
-        to[2] = (Vertex){d->x, d->y, d->z, red, green, blue, 255};
+        // The color goes where the fourth number was. Red comes first in memory
+        uint32_t c = __builtin_bswap32(r->palette[t->paint][t->light & 15]) >> 8 | 0xff000000u;
+        Bits one = (Bits)a, two = (Bits)b, three = (Bits)d;
+        one[3] = two[3] = three[3] = c;
+        memcpy(to, &one, 16);
+        memcpy(to + 1, &two, 16);
+        memcpy(to + 2, &three, 16);
         to += 3;
     }
     nv = to - verts;

@@ -1316,7 +1316,7 @@ typedef struct {
         bool slow;
     } lesson;
     float spin;
-    int poseTime, tile, hatching, speaking, wake;
+    int poseTime, tile, hatching, speaking, wake; // poseTime starts again now and then. See enter
     PadState pad;
     int shop, skillUp, skillTimer, bookTab, hint, pin, viaSign;
     int found, foundTimer, inspected;
@@ -2210,6 +2210,7 @@ void rideLine(Game *g, Cmd c);
 int markedPlace(const Save *p,int row);
 void guideCrossing(const Save *p, Point *to);
 enum { DAY_TICKS=51840, MINUTE_TICKS=36 };
+enum { POSE_HOUR = 216000 };
 typedef struct {
     float sun, mist, cloud, rain, snow, wind;
     float fog, rumble, lying; // A foggy day, thunder a long way off, and how much snow is on the ground

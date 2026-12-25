@@ -223,6 +223,8 @@ check-mash: build/mash trace
 	python3 tests/mash.py
 check-nosy: build/nosy trace
 	python3 tests/nosy.py
+check-battered: build/battered trace
+	python3 tests/battered.py 25
 check-jerks: build/jerks trace
 	python3 tests/jerks.py
 check-flashes: build/twice trace
@@ -245,6 +247,8 @@ build/adventure: $(native_test)
 build/sanitize: $(san_test)
 	$(CC) $(SAN) $^ -lm -o $@
 build/mash: $(call debugobj,$(CORE) tests/mash.c)
+	$(CC) $(SAN) $^ -lm -o $@
+build/battered: $(call debugobj,$(CORE) tests/battered.c)
 	$(CC) $(SAN) $^ -lm -o $@
 build/nosy: $(call native,$(CORE) tests/mash.c)
 	$(CC) $(OPT) $^ -lm -o $@
@@ -270,7 +274,7 @@ build/arm-soundcheck: $(call armobj,$(MIX)) build/cross/art.o
 music: build/soundcheck
 	build/soundcheck build/score.pcm
 	ffmpeg -loglevel error -y -f s16le -ar 22050 -ac 1 -i build/score.pcm build/score.wav
-test: build/soundcheck build/soundcheck-san trace desktop build/failures build/shelf build/pad build/pages build/sanitize build/poses build/flicker build/film
+test: build/soundcheck build/soundcheck-san trace desktop build/failures build/shelf build/pad build/pages build/sanitize build/poses build/flicker build/film build/battered
 	python3 tools/embedded.py build/crown build/soundcheck build/soundcheck-san
 	python3 tools/readalong.py --check
 	python3 tests/rails.py
@@ -291,6 +295,7 @@ test: build/soundcheck build/soundcheck-san trace desktop build/failures build/s
 	build/soundcheck-san
 	python3 -c 'import tempfile, subprocess; d=tempfile.TemporaryDirectory(); subprocess.run(["build/failures", d.name], check=True)'
 	python3 -c 'import tempfile, subprocess; d=tempfile.TemporaryDirectory(); subprocess.run(["build/shelf", d.name], check=True)'
+	python3 tests/battered.py
 	build/pad
 	build/pages
 	SDL_VIDEODRIVER=offscreen build/crown --hidden --proof-book
@@ -324,5 +329,5 @@ tour: desktop trace
 clean:
 	rm -f build/folio.inc build/bestiary.h build/naturalist.h build/bank.h build/score.h
 	rm -rf build/native build/san build/cross
-	rm -f build/backs build/coaster.inc build/bedtime.inc build/signs.inc build/procession.inc build/habitats.inc build/classroll.inc build/footpaths build/footpaths.inc build/fullview build/mash build/nosy build/film build/jerks build/twice build/twice.c build/twice-rig.c build/village.png build/routines.inc build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/shelf build/pad build/pages build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/tippet.h build/paperlock.inc build/osier.inc build/workshop.h build/survey build/survey.txt build/survey-*.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
-.PHONY: check-jerks check-mash check-nosy check-flashes check-map check-routes check-visibility endurance music desktop headless tekko debug test emulate package benchmark trace clean capture tour
+	rm -f build/backs build/coaster.inc build/bedtime.inc build/signs.inc build/procession.inc build/habitats.inc build/classroll.inc build/footpaths build/footpaths.inc build/fullview build/mash build/battered build/nosy build/film build/jerks build/twice build/twice.c build/twice-rig.c build/village.png build/routines.inc build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/shelf build/pad build/pages build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/tippet.h build/paperlock.inc build/osier.inc build/workshop.h build/survey build/survey.txt build/survey-*.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
+.PHONY: check-battered check-jerks check-mash check-nosy check-flashes check-map check-routes check-visibility endurance music desktop headless tekko debug test emulate package benchmark trace clean capture tour

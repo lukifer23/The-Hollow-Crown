@@ -65,7 +65,7 @@ The owner approved this on 24 December 2026. Each release is finished, tested an
 * [x] **1.07 · In motion.** [Better movement](VALIDATION.md#107--in-motion) for people, pets and creatures.
 * [x] **1.08 · Big and beautiful.** [Brindlewick, both mills, the inn, the cabins and the High Watch](VALIDATION.md#108--big-and-beautiful), and six new things to walk to.
 * [x] **1.09 · A world that's busy.** [Twelve comings and goings](TRAVELERS_GUIDE.md#i-spy) to spot, and [better movement](VALIDATION.md#109--a-world-thats-busy) for Sasha, Stellum and Claude the cat.
-* [ ] **1.10 · Safe and sound.** Nothing new. Reliability, and the full check on the original Tekko. A crowd in the village [still runs at 44 frames a second](VALIDATION.md#physical-104), so that too.
+* [x] **1.10 · Safe and sound.** [Reliability](VALIDATION.md#110--safe-and-sound), more than an hour of play in one go on a real Tekko, and a little more room in a crowded village.
 
 **A bigger life**
 

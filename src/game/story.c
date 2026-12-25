@@ -112,6 +112,11 @@ void enter(Game *g, int area, float x, float z) {
     walkHart(g, true);
     tendFlock(g,true);
     updateNeighbors(g, true);
+    // Everything that sways is drawn from this clock. After a night left on,
+    // it's too big a number to count in small steps, and it all judders. A
+    // doorway is a good moment to start it again. Pets count in tens of seconds.
+    if (g->poseTime > POSE_HOUR)
+        g->poseTime %= 600;
     g->save = 1;
     g->sound = CHIME;
 }

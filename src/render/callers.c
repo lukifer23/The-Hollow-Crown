@@ -117,7 +117,7 @@ static void tangleRoom(void) {
 static void tangleScene(const Game *g, float t) {
     bool done = g->p.calls & KNOT_DONE;
     int step = done ? NET_ROPES : g->call.step;
-    figure(g, (Guest){3, 2, 3, 2, 1, 4.5f}, (V){4.1f, 0, 1.6f}, -2.4f, 5, 91);
+    figure(g, (Guest){3, 2, 3, 2, 1, 4}, (V){4.1f, 0, 1.6f}, -2.4f, 5, 91);
     static const int order[NET_ROPES] = {1, 2, 0};
     int left = NET_ROPES - step;
     for (int k = 0; k < NET_ROPES; k++) {

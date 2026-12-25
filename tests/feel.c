@@ -155,7 +155,22 @@ static void framing(void) {
     assert(u.view.crowd > 1);
     puts("PASS the camera eases back for a group and stays put for one");
 }
+// Left on all night, and then through a door
+static void leftOn(void) {
+    Game u = hall(1, SWORD);
+    u.poseTime = POSE_HOUR - 1;
+    enter(&u, u.p.area, u.p.x, u.p.z);
+    assert(u.poseTime == POSE_HOUR - 1);
+    u.poseTime = 5183411;
+    enter(&u, u.p.area, u.p.x, u.p.z);
+    assert(u.poseTime < 600 && u.poseTime == 5183411 % 600);
+    for (int t = 0; t < 1200; t++)
+        step(&u, (Cmd){0});
+    assert(u.poseTime > 600);
+    puts("PASS the clock that everything sways by starts again at a door");
+}
 void feelChecks(void) {
+    leftOn();
     presses();
     manners();
     choosing();

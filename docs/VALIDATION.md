@@ -4429,3 +4429,64 @@ Times are in milliseconds. The village runs the same as it did.
 * **Installed on the second and the third,** over 1.08. Their saves were copied off first, and they're the same, byte for byte, after installing and starting. They start in 3.2 and 3.3 seconds. What they had before is kept at `.pre-109`.
 * **The original was unplugged.** It still has 1.07, and gets the newest build when it's back.
 * **Still to do by hand:** whether Sasha, Stellum and Claude look right to the people who know them, and whether anybody spots all twelve.
+
+## 1.10 · Safe and Sound
+
+Nothing new to find. Every tenth version or so is for looking after what's already here.
+
+### What's better
+
+* **Drawing people is less work.** Everybody with arms and legs goes through one function, `drawModel`. It now does four sums at a time. The picture is the same to the last bit: 822,863 faces in 3,000 poses, and none of them differ.
+* **A console that's left on for days.** Everybody's movements are worked out from a clock that starts with the game, and a big number has less room for small steps. After many hours at a stretch, people would have started to judder. The clock now starts again when you go through a door, once an hour has gone by. A new check leaves the game on for days and looks.
+
+### Spoiled saves
+
+A handheld gets its battery pulled out, and memory cards wear out. The new check, `tests/battered.c`, takes the save from the end of every journey and spoils it.
+
+* **Spoiled:** 170,364 saves with bytes changed, cut short, joined together or filled with nothing. Every one was refused, and the other copy of the save opened instead.
+* **Forged:** 181,340 saves with something wrong inside and a correct signature, which wear alone can't do. 155,030 were refused. The other 26,310 still made sense, and each was played for a while with the memory checker on. Nothing crashed.
+
+It runs with `make test`, and `make check-battered` runs more of it. No real saves were used.
+
+### What was wrong with the tests
+
+`make headless` runs every journey and check with `tests/run.sh`. When the checks were split into parts, they were all given the same folder to save in, and some of them found each other's saves. So that one step failed, even though each check passed on its own. The results in earlier notes came from running each one in a folder of its own, and they stand. Now `tests/run.sh` does that too, four at a time. It takes 45 seconds.
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-110).
+
+* **Every route and check: 206 of 206,** and 206 of 206 with the memory and arithmetic checkers on.
+* **Pictures:** all 109 graphics checks and all six parts of the visibility survey.
+* **Busy views:** all seven places are inside their limits, and no limit moved.
+* **Flashing:** nothing flashes, in 24,974 looks at every journey and 222 places around the village.
+* **Filming and jumps:** 67 people, none of them moving badly, and nothing jumps in 7,570,525 movements.
+* **Packaged journeys:** 108 of 108 play from start to finish with their rewards checked.
+* **An hour without stopping, on the desktop:** 66 minutes of play, and memory stays level from the seventh time round.
+* **Words:** 11,386 lines read, no slips.
+* **Old saves:** every layout since the first opens.
+* **Mashing buttons and nosy children:** 108 of each, and nobody found anything. The nosy ones looked at 301,994 things.
+* **ARMv7, under emulation:** 206 of 206 routes and checks, the old saves and the sound.
+
+The package is 32.8 MB, SHA-256 `e874e2075cf6804ae507d331e6510fdc35634b25790ca216c06d274024a2440b`.
+
+### Physical 1.10
+
+The second Tekko, plugged in, at 480 wide with sound on. This is the finished build. The village walk is the eleven seconds from 1.04, in the crowd by the bell, run in the order 1.09, 1.10, 1.10, 1.09, 1.10, 1.09.
+
+| | Per second | Median | 95th | 99th | Worst |
+|---|---|---|---|---|---|
+| [The crowd by the bell, 1.09](../benchmarks/tekko/1.10-bell-with-1.09-480.csv.gz) | 42.5, 43.3, 43.0 | 18.2 | 36.4 | 37.1 | 38.0 |
+| [The crowd by the bell, 1.10](../benchmarks/tekko/1.10-bell-with-1.10-480.csv.gz) | 43.8, 44.5, 44.3 | 18.2 | 36.4 | 37.1 | 37.5 |
+| [`odyssey`, playing, 68 minutes in one go](../benchmarks/tekko/1.10-odyssey-480.csv.gz) | 51.4 | 18.1 | 36.2 | 36.4 | 65.3 |
+| [`whatnow`, playing, on the original](../benchmarks/tekko/1.10-original-whatnow-480.csv.gz) | 48.5 | 18.1 | 36.3 | 37.0 | 226.1 |
+| [`onehotsupper`, playing, on the original](../benchmarks/tekko/1.10-original-onehotsupper-480.csv.gz) | 52.2 | 18.1 | 35.3 | 36.4 | 44.2 |
+
+Times are in milliseconds.
+
+* **More than an hour without stopping.** `odyssey` ran for 210,352 frames. Four frames of play in the whole time took longer than 50 ms. It ended with its rewards, and still had them after reloading.
+* **Saving:** 1,490 times in that hour, 185 ms at the slowest. On the original one save took 216 ms, and that's its worst frame.
+* **Memory** went from 48 MB to 55 MB over the hour as new places were visited, and was level for the last third.
+* **Installed on all three,** the second and the third over 1.09, the original over 1.07. Their saves were copied off first, and they're the same, byte for byte, after installing and starting. What they had before is kept at `.pre-110`.
+* **They start** in 3.2 to 3.4 seconds.
+* **Still to do by hand:** nothing in this one needs a new pair of eyes.
