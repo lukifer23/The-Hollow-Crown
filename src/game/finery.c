@@ -16,10 +16,15 @@ const Finery finery[FINERY_COUNT] = {
     {"Rabbit scarf", "Knitted for a very small neck. Red and cream.", 30, RABBIT_PLACE},
     {"Tiny top hat", "It stays on, even when hopping. Nobody knows why.", 65, RABBIT_PLACE},
     {"Bellwing bow", "A large blue bow for a small dragon.", 40, BELLWING_PLACE},
-    {"Small gold crown", "Bellwings like shiny things. This is the shiniest.", 130, BELLWING_PLACE}};
+    {"Small gold crown", "Bellwings like shiny things. This is the shiniest.", 130, BELLWING_PLACE},
+    {"Holly crown", "Real holly, with the prickles turned outward. Made by hand.", 0, HAT_PLACE},
+    {"Bee bonnet", "Two feelers on springs. They boing. Made by hand.", 0, HAT_PLACE},
+    {"Moth feelers", "Two silver ferns. They like lamps. Made by hand.", 0, HAT_PLACE}};
 _Static_assert((int)FINERY_COUNT < (int)WORN_MASK && (int)FINERY_PLACES * (int)WORN_SHIFT < 32, "one word for what's on");
 
 bool ownsFinery(const Save *p, int id) {
+    if (id >= HOLLY_CROWN && id < FINERY_COUNT)
+        return handMade(p, (id - HOLLY_CROWN) * SET_PARTS + MADE_HAT);
     return (unsigned)id < FINERY_COUNT && p->finery >> id & 1;
 }
 int finerOn(const Save *p, int place) {
@@ -41,7 +46,7 @@ bool validFinery(const Save *p) {
     }
     return true;
 }
-static void putOn(Save *p, int id, bool on) {
+void wearFinery(Save *p, int id, bool on) {
     int at = finery[id].place * WORN_SHIFT;
     p->dressed = (p->dressed & ~((unsigned)WORN_MASK << at)) | (on ? (unsigned)(id + 1) << at : 0);
 }
@@ -63,11 +68,13 @@ const char *buyFinery(Save *p, int id) {
     const char *why = nobodyToWear(p, id);
     if (why)
         return why;
+    if (!finery[id].price)
+        return "This one's made by hand, up at the fair";
     if (p->gold < finery[id].price)
         return "Not enough coins yet";
     p->gold -= finery[id].price;
     p->finery |= 1u << id;
-    putOn(p, id, true);
+    wearFinery(p, id, true);
     return NULL;
 }
 
@@ -113,9 +120,14 @@ void fineryInput(Game *g, Cmd c) {
         return;
     int id = g->row;
     if (ownsFinery(&g->p, id)) {
-        putOn(&g->p, id, finerOn(&g->p, finery[id].place) != id);
+        wearFinery(&g->p, id, finerOn(&g->p, finery[id].place) != id);
         g->save = 1;
         g->sound = CHIME;
+        return;
+    }
+    if (!finery[id].price) { // Nobody sells it. You make it
+        if (!wayToTheFair(g))
+            note(g, "These get made, up at the Midwinter Fair");
         return;
     }
     if (!g->box.stall) {

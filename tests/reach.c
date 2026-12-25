@@ -61,6 +61,7 @@ static void floodLayout(int area, int startZ, int chair) {
     g.p.threads = DRAWER_OPEN; // Or nobody would be looking for a hat
     g.p.year = WHEEL_SEEN;
     g.p.wild = WILD_BITS;
+    g.p.made = SAW_SNOWFAIR;
     g.p.lake = SAW_OSIER | 7u * RAISED | 7u * SAW_LAKE | MY_BOAT;
     g.p.ember = EMBER_BITS;
     g.p.deep = DEEP_BITS;
@@ -302,6 +303,8 @@ void reachChecks(void) {
     flood(SNUG, -3);
     flood(GULLY, -15);
     flood(OSIER_TOWN, -20);
+    flood(SNOW_FAIR, -18.6f);
+    flood(SHED_ROOM, -3);
     floodLayout(GULLY, -15, 1);
     for (int k = 0; k < HOLLOWS; k++)
         flood(CROOKED_FIELD + k, -13), floodLayout(CROOKED_FIELD + k, -13, 1);

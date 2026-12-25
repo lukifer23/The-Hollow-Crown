@@ -109,7 +109,10 @@ static const Pattern patterns[] = {
     {LAMP_CAPE, &lampTravel, &lampFine, 0x2f3a68, 0xffc64a, 0x1d2444, 0xd9a648, 0xffe9a8},
     {DAWN_COAT, &dawnTravel, &dawnFine, 0xe07a6a, 0xffd98a, 0x4a4f8c, 0xf2b0a8, 0xffe9a8},
     {STORY_COAT, &talesTravel, &talesFine, 0x6a3a68, 0xffd98a, 0x3a2348, 0xb87a9c, 0xffe9a8},
-    {STAR_CAPE, &lampTravel, &lampFine, 0x3a2f78, 0xfff0a8, 0x241c50, 0xc8d4f4, 0xfff6d0}};
+    {STAR_CAPE, &lampTravel, &lampFine, 0x3a2f78, 0xfff0a8, 0x241c50, 0xc8d4f4, 0xfff6d0},
+    {BERRY_COAT, &snowTravel, &snowFine, 0x3f7a4a, 0xff8f7a, 0x7a1f2c, 0xfaf4ec, 0xf0c45c},
+    {BEE_COAT, &dawnTravel, &dawnFine, 0x5a3a2a, 0xffe08a, 0x3a2620, 0xffc62e, 0xf0a030},
+    {MOTH_COAT, &lampTravel, &lampFine, 0x8f7fc4, 0xf6f0ff, 0x5f5494, 0xe4dcf8, 0xc8f0ff}};
 const Pattern *design(int id) {
     for (int i = 0; i < COUNT(patterns); ++i)
         if (patterns[i].id == id)
@@ -204,6 +207,27 @@ static void dyes(Rig *r, const Look *a, Color coat, const Pattern *s) {
             colors[LEATHER] = 0x8a5a4a;
             colors[LINING] = 0xffd98a;
             colors[GILT] = 0xffe9a8;
+        }
+        if (s->id == BERRY_COAT) {
+            colors[FABRIC] = 0xc9403f;
+            colors[WOOL] = 0xfaf4ec;
+            colors[LEATHER] = 0x7a4a38;
+            colors[LINING] = 0x3f7a4a;
+            colors[GILT] = 0xf0c45c;
+        }
+        if (s->id == BEE_COAT) {
+            colors[FABRIC] = 0xf0b42e;
+            colors[WOOL] = 0x5a3a2a;
+            colors[LEATHER] = 0x4a3028;
+            colors[LINING] = 0x5a3a2a;
+            colors[GILT] = 0xffe08a;
+        }
+        if (s->id == MOTH_COAT) {
+            colors[FABRIC] = 0xb9a4dc;
+            colors[WOOL] = 0xe4dcf4;
+            colors[LEATHER] = 0x7a6e94;
+            colors[LINING] = 0x8fb8ec;
+            colors[GILT] = 0xf6f0ff;
         }
         if (s->id == STAR_CAPE) {
             colors[FABRIC] = 0x4a3f94;

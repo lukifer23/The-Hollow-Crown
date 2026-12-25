@@ -241,7 +241,7 @@ void fittingPanel(const Game *g) {
             icon(514, y + 5, 22, I_CHECK, TEAL);
             label(541, y + 5, 0, TEAL, "Worn");
         } else if (!owned)
-            label(537, y + 5, 0, MUTED, o->quest < 0 ? "Dawn" : "Quest");
+            label(o->quest == BY_HAND ? 526 : 537, y + 5, 0, MUTED, "%s", o->quest == BY_HAND ? "By hand" : o->quest < 0 ? "Dawn" : "Quest");
     }
     if (first + 7 > noutfits) {
         int y = 102 + (noutfits - first) * 27;
@@ -260,9 +260,9 @@ void fittingPanel(const Game *g) {
         return;
     }
     label(284, 300, 0, earned ? TEAL : GOLD, "%s",
-          earned && current->id != WAYFARER ? "Earned in the field" : current->source);
+          earned && current->quest == BY_HAND ? "You made this one" : earned && current->id != WAYFARER ? "Earned in the field" : current->source);
     paragraph(current->benefit, 284, 333, 321, CREAM);
     rect(16, 428, 608, 38, INK, 241);
     label(-320, 435, 0, CREAM, "A  %s     X  %s     Y  Turn     B  Close",
-          earned ? "Wear" : current->quest < 0 ? "How?" : "Track quest", g->closeUp ? "Full view" : "Zoom");
+          earned ? "Wear" : current->quest == BY_HAND ? "Show me the way" : current->quest < 0 ? "How?" : "Track quest", g->closeUp ? "Full view" : "Zoom");
 }

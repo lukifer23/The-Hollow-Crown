@@ -422,6 +422,10 @@ void room(int a) {
         gullyRoom();
     else if (a == OSIER_TOWN)
         osierRoom();
+    else if (a == SNOW_FAIR)
+        snowfairGround();
+    else if (a == SHED_ROOM)
+        shedRoom();
     else if (hollowOf(a) >= 0)
         hollowRoom(a);
     else if (a == STARLESS)

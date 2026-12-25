@@ -56,6 +56,8 @@ Save dawnAgain(const Save *p, int souvenir) {
     q.outfit = p->outfit;
     q.finery = p->finery; // They were saved up for
     q.dressed = p->dressed;
+    q.made = p->made & (DISHES_OUT - 1) & ~(((1u << 2 * TREE_LANTERNS) - 1) * HAS_LANTERN); // Anything you made yourself is yours for good
+    q.made |= q.made ? SAW_SNOWFAIR : 0;
     memcpy(q.name, p->name, sizeof q.name);
     int times = journeysBefore(p) + 1;
     if (times > MOST_JOURNEYS)

@@ -99,6 +99,8 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [TIN_ROOM] = {"The Tin House", 6, 5, true},
                              [BOAT_ROOM] = {"The Boat House", 6, 5, true},
                              [GLASS_ROOM] = {"The Glass House", 6, 5, true},
+                             [SNOW_FAIR] = {"The Midwinter Fair", 21, 22, false},
+                             [SHED_ROOM] = {"The Making Shed", 6, 5, true},
                              [TREASURE_HALL] = {"The Treasure Cellar", 13, 12, true},
                              [BIG_ROOM] = {"The big room", BIG_WIDE, BIG_DEEP, true},
                              [BACK_YARD] = {"The back yard", YARD_WIDE, YARD_DEEP, false},
@@ -748,6 +750,25 @@ const Site sites[SITES] = {
     [SEVEN_HOOKS] = {GLASS_ROOM, -4.1f, 1, 0xffdf9a, "Seven coat hooks", ""},
     [NELLS_WINDOW] = {GLASS_ROOM, 0, 3.4f, 0x9fdcf0, "The window on the river", ""},
     [WAYBELL + MAP_OSIER] = {OSIER_TOWN, 4.2f, -20.6f, 0xffd25a, "The waybell", ""},
+    [LANE_GATE] = {BACK_YARD, 3.1f, 8.7f, 0xdff2ff, "Up the lane to the Midwinter Fair", ""},
+    [LANE_OUT] = {SNOW_FAIR, 0, -20.4f, 0xffd66e, "Down the lane, and home", ""},
+    [NUTMEG] = {SNOW_FAIR, -3.4f, -13.2f, 0xffb27a, "Nutmeg  /  The Midwinter Fair", ""},
+    [BOBBIN] = {SHED_ROOM, 2.9f, .9f, 0xffa9c4, "Bobbin  /  Maker", ""},
+    [QUOITS] = {SNOW_FAIR, 12.6f, -10.7f, 0x8fc8ff, "Quoits  /  Hoops", ""},
+    [BODGE] = {SNOW_FAIR, 12, 1.6f, 0xffd070, "Bodge  /  Bells and hammers", ""},
+    [PARSNIP] = {SNOW_FAIR, 3.4f, -13.2f, 0xffffff, "Parsnip  /  Goat", ""},
+    [FAIR_FIRE] = {SNOW_FAIR, 0, -4.1f, 0xff9a5a, "Warm your hands", ""},
+    [HOOP_STALL] = {SNOW_FAIR, 10, -9.8f, 0x8fc8ff, "Throw five hoops", ""},
+    [BELL_POLE] = {SNOW_FAIR, 10, 2.2f, 0xffd070, "Ring the bell on the pole", ""},
+    [SNOW_ALLEY] = {SNOW_FAIR, -10, -9.8f, 0xdff2ff, "Eight snowballs, five snowmen", ""},
+    [GREAT_TREE] = {SNOW_FAIR, 0, 8.4f, 0xa8f0b0, "The great tree", ""},
+    [FEAST_TABLE] = {SNOW_FAIR, -7.7f, 4, 0xffdf9a, "The table's ready", ""},
+    [SNOW_CASTLE] = {SNOW_FAIR, -6.6f, 12.4f, 0xdff2ff, "Knock at the snow castle", ""},
+    [SLEDGES] = {SNOW_FAIR, 7, -14.9f, 0xffa66f, "Look at the sledges", ""},
+    [SHED_DOOR] = {SNOW_FAIR, 11.5f, 10.3f, 0xffd070, "Into the Making Shed", ""},
+    [SHED_OUT] = {SHED_ROOM, 0, -4.2f, 0xffc55e, "Out to the fair", ""},
+    [WORK_BENCH] = {SHED_ROOM, 0, .9f, 0xffdf9a, "Make something by hand", ""},
+    [SHED_MIRROR] = {SHED_ROOM, -4.1f, 1.6f, 0xcfe8ff, "Look in the long mirror", ""},
     [YEAR_WHEEL] = {FIELD, -37, -26.5f, 0xffc55e, "The wheel on the green", ""},
     [YEAR_CHOCK] = {FIELD, -34.8f, -25.6f, 0xffc55e, "The wedge", ""},
     [FIRST_LEAF + 0] = {WINDMERE, -21, 15, 0xffc64a, "The last leaf that never fell", ""},
@@ -1326,6 +1347,8 @@ static Site siteNow(const Game *g, int id) {
         s.area = g->p.area;
         s.x = g->together.x, s.z = g->together.z;
     }
+    if (g && id >= LANE_GATE && id <= SHED_MIRROR)
+        return snowfairSite(g, s, id);
     if (g && id >= OSIER_STEPS && id <= NELLS_WINDOW)
         return lakeSite(g, s, id);
     if (g && id >= GILT_KID && id <= HIGH_CALL) {
@@ -1443,5 +1466,5 @@ Site liveSite(const Game *g, int id) {
     return s;
 }
 bool openAir(int area) {
-    return area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == OSIER_TOWN || area == BACK_YARD || hollowOf(area) >= 0;
+    return area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == OSIER_TOWN || area == SNOW_FAIR || area == BACK_YARD || hollowOf(area) >= 0;
 }

@@ -679,6 +679,14 @@ void cameraUniforms(GLuint id, int a) {
         hazeOver(id, c[0] * f, c[1] * f, c[2] * f, 58);
         return;
     }
+    if (a == SHED_ROOM) {
+        hazeOver(id, .3f, .22f, .2f, 70);
+        return;
+    }
+    if (a == SNOW_FAIR) {
+        hazeOver(id, .55f * f, .62f * f, .82f * f, 58);
+        return;
+    }
     if (a == OSIER_TOWN) {
         hazeOver(id, .62f * f, .78f * f, .84f * f, 66);
         return;

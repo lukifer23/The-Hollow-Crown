@@ -38,6 +38,9 @@ phrases = {
     "eclipse": ("Gm F C Dm","bb - . g a bb / a f . c - . / e g . e g c / D a . D . a"),
     "counter": ("Dm C Gm Dm","e a D . e a / E . D c g . / d g a bb . d / f e d d - ."),
     # For rowing to. One pull and a glide, and nobody's in a hurry.
+    "laneup": ("C F C G","g . C D - C / a - C F - - / g . C E - D / D - b g - -"),
+    "supperbell": ("Am F C G","E - E D - C / C - a a - - / g . C E - C / D - - g - -"),
+    "goathop": ("F C G C","a . C F - C / E - C g - - / D . b g - b / C - - - . ."),
     "rowing": ("F C Dm Bb","f . a C - a / g - e g - - / d . f a - f / d - f bb - -"),
     "overside": ("Dm Am Bb C","a . f d - f / e . g a - - / d - f bb - a / g - - . . ."),
     "tiedup": ("F Bb C F","c - f a - g / f - d f - - / e - g C - g / f - - - . ."),
@@ -296,6 +299,7 @@ pieces = [
     ("CONCERT", 148, "reed", "harp", "everybody allofus _everybody onceagain allofus _onceagain bigfinish everybody"),
     ("FALLING", 178, "viol", "lute", "leafone bonfire _leafone leaftwo leafone _bonfire leaftwo leafone"),
     ("OSIER", 132, "reed", "harp", "rowing overside _rowing tiedup overside _overside rowing tiedup"),
+    ("SNOWFAIR", 154, "mallet", "lute", "laneup goathop _laneup supperbell laneup _goathop supperbell goathop"),
     ("BLOSSOM", 158, "harp", "mallet", "budding opening _budding beesagain budding _opening beesagain budding"),
 ]
 
@@ -435,6 +439,11 @@ def arrange(theme, tempo, strings, lead, steps):
                     emit(t+.03, "string", third, 3.4, .06)
                 if measure == 0:
                     emit(t+.04, "bell", top+12, 4, .05)
+            if theme == "SNOWFAIR":  # Somebody's got sleigh bells on
+                for jingle in (.02, 1.5, 3.02, 4.5):
+                    emit(t+jingle, "bell", 86, .35, .03 if jingle < 1 else .018)
+                if measure == 3:
+                    emit(t+3.03, "bell", top+12, 3.4, .05)
             if theme == "OSIER":  # In go the oars
                 emit(t+.02, "wood", 50, .6, .05)
                 if measure in (0, 2):

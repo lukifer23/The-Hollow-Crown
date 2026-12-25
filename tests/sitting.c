@@ -239,6 +239,7 @@ bool __wrap_frame(Game *g) {
         {"barley", BARLEY_KEEPER, .day = 1}, {"tumble", TUMBLE, .day = 1}, {"crumb", CRUMB_BAKER, .day = 1}, {"fret", FRET, .day = 1},
         {"galosh", GALOSH, .day = 1}, {"vellum", VELLUM, .day = 1}, {"plum", BOSUN_PLUM, .day = 1}, {"titter", TITTER, .day = 1},
         {"teasel", TEASEL, .day = 1}, {"rill", RILL_BUILDER, .day = 1}, {"rue", LITTLE_RUE, .day = 1}, {"nell", NELLS_WINDOW, .day = 1},
+        {"nutmeg", NUTMEG, .day = 1}, {"bobbin", BOBBIN, .day = 1}, {"quoits", QUOITS, .day = 1}, {"bodge", BODGE, .day = 1}, {"parsnip", PARSNIP, 0, {4.3f, 0, -12.6f}, .95f, 1.55f, .6f, 1},
         {"trumpet", OSIER_GOOSE, 0, {2.5f, 0, 6.75f}, .55f, 1.3f, PI + .6f, 1}};
     for (int i = 0; i < COUNT(extras); i++) {
         Extra e = extras[i];

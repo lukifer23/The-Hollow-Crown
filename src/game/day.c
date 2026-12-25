@@ -74,6 +74,10 @@ static void elsewhere(const Save *p, float since, Weather *w) {
     case DRAUGHTY_CORRIE: // It's in there with you
         w->wind = settledIt(p, THE_DRAUGHT) ? .1f : .7f;
         break;
+    case SNOW_FAIR: // Only just
+        w->snow = .35f + .15f * sinf(p->clock * .0004f);
+        w->wind = .1f;
+        break;
     case OSIER_TOWN: // Mist on the lake, first thing
         w->fog = d % 3 == 1 ? .5f * spell(since, 6, 7.5f, 9.5f, 11.5f) : 0;
         w->wind = .15f;

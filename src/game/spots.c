@@ -52,6 +52,8 @@ bool siteStands(const Game *g, int i) {
         return placedAt(p, BOOK_STAND);
     if (i >= OSIER_STEPS && i <= NELLS_WINDOW)
         return osierOpen(p, i) && lakeWithin(g, i);
+    if (i == LANE_GATE)
+        return p->flags & DEED;
     if (i >= VISITOR_CHAIR && !chairOut(p, i - VISITOR_CHAIR))
         return false;
     if (i >= HOMEWARD_LAMP && i < VISITOR_CHAIR && !islesOpen(p, i))

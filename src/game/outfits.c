@@ -1,6 +1,5 @@
 #include "game.h"
 
-enum { SECOND_ONLY = -2 }; // No quest leads to it. A whole journey does.
 
 const Outfit outfits[] = {
     {WAYFARER, -1, "Wayfarer", "Your embroidered cloak and your first pair of walking boots.",
@@ -48,7 +47,16 @@ const Outfit outfits[] = {
      "Find everybody who's hiding on the Starless Isles."},
     {STORY_COAT, SECOND_ONLY, "Storyteller's coat",
      "Plum, with eight little lamps down the back. No tricks. People just start telling you things.",
-     "Find eight lights on another dawn."}};
+     "Find eight lights on another dawn."},
+    {BERRY_COAT, BY_HAND, "Winterberry coat",
+     "Red wool, white cuffs, and a row of berry buttons. Made by hand. No tricks. It just fits.",
+     "Make it in the shed at the Midwinter Fair."},
+    {BEE_COAT, BY_HAND, "Honeybee coat",
+     "Gold and brown stripes, and a very fluffy collar. Made by hand. No tricks. It just makes you hum.",
+     "Make it in the shed at the Midwinter Fair."},
+    {MOTH_COAT, BY_HAND, "Moonmoth coat",
+     "Pale lilac, with a soft gray hem. Made by hand. No tricks. It just floats a bit.",
+     "Make it in the shed at the Midwinter Fair."}};
 const int noutfits = COUNT(outfits);
 int outfitRow(int id) {
     for (int i = 0; i < noutfits; i++)
@@ -64,6 +72,10 @@ bool canWear(const Save *p, int id) {
         return true;
     if (outfits[i].quest == SECOND_ONLY)
         return p->again & SAT_DOWN;
+    if (outfits[i].quest == BY_HAND)
+        for (int k = 0; k < HAND_SETS; k++)
+            if (id == setCoats[k])
+                return handMade(p, k * SET_PARTS + MADE_COAT);
     return outfits[i].quest < 0 || completed(p, outfits[i].quest);
 }
 void earnedOutfit(Game *g, int id) {
@@ -87,9 +99,11 @@ void wardrobe(Game *g, Cmd c) {
         return;
     }
     const Outfit *item = &outfits[g->row];
-    if (!canWear(&g->p, item->id) && item->quest == SECOND_ONLY) {
-        g->page = PLAY;
-        note(g, item->source);
+    if (!canWear(&g->p, item->id) && item->quest <= SECOND_ONLY) {
+        if (item->quest != BY_HAND || !wayToTheFair(g)) {
+            g->page = PLAY;
+            note(g, item->source);
+        }
     } else if (!canWear(&g->p, item->id)) {
         int id = copyLead(g, item->quest);
         trackQuest(g, id);

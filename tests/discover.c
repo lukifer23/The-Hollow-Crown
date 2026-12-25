@@ -6,7 +6,7 @@
 
 // Can everything be found? The world map, the notices that aren't chapters,
 // the work from the newest places, and the pretty things on Vico's stall.
-static const Save everywhere = {.windows = 15, .lake = SAW_OSIER | 127u * GRANTED | 7u * RAISED | 7u * SAW_LAKE | BASKET_MADE | MY_BOAT | ALL_HOME, .together = ((1u << ALL_TRICKS) - 1) * KNOWS | CIRCUS_DONE, .parlors = 0xffffu | STORY_SHELF, .band = BAND_MET | 255u * TUNE_KNOWN | BAND_PLAYED, .spied = (1u << OUTINGS) - 1, .snug = SAW_SNUG | LIT_ONCE, .games = 7u * HUNG, .second = SECOND_BITS, .thanks = THANKS_BITS, .threads = THREAD_BITS, .year = YEAR_BITS & ~(YEAR_WEDGED | 3u << YEAR_NOW | 7u << YEAR_DAYS), .news = {~0u, ~0u, (1u << (NEWS_LAST - 64)) - 1}, .pot = 63 << STAR_JAM, .show = BEEN_TO_SHOW | 6u << RED_RIBBONS | 3u << JUDGES_PLEASED, .showbook = RED_RIBBON << BEST_RIBBON, .tackle = MET_FATHOM | OWNS_FLOAT, // Ten fish, all of them small
+static const Save everywhere = {.windows = 15, .made = SAW_SNOWFAIR | 4095u | 63u * HAS_LANTERN | 63u * LANTERN_UP | 5u * DISHES_OUT | FEASTED, .fairBest = 5 | 5 << 4 | 100 << 8, .lake = SAW_OSIER | 127u * GRANTED | 7u * RAISED | 7u * SAW_LAKE | BASKET_MADE | MY_BOAT | ALL_HOME, .together = ((1u << ALL_TRICKS) - 1) * KNOWS | CIRCUS_DONE, .parlors = 0xffffu | STORY_SHELF, .band = BAND_MET | 255u * TUNE_KNOWN | BAND_PLAYED, .spied = (1u << OUTINGS) - 1, .snug = SAW_SNUG | LIT_ONCE, .games = 7u * HUNG, .second = SECOND_BITS, .thanks = THANKS_BITS, .threads = THREAD_BITS, .year = YEAR_BITS & ~(YEAR_WEDGED | 3u << YEAR_NOW | 7u << YEAR_DAYS), .news = {~0u, ~0u, (1u << (NEWS_LAST - 64)) - 1}, .pot = 63 << STAR_JAM, .show = BEEN_TO_SHOW | 6u << RED_RIBBONS | 3u << JUDGES_PLEASED, .showbook = RED_RIBBON << BEST_RIBBON, .tackle = MET_FATHOM | OWNS_FLOAT, // Ten fish, all of them small
                                 .shoal = {4 | 30 << 7 | 14 << 14 | 20 << 21, 18 | 22 << 7 | 10 << 14 | 10 << 21, 12 | 12 << 7}, .cottage = 127, .company = 7 | 63 * DID_FAVOR, .club = IN_CLUB | 15u << CLUB_MARKS | 15u << (CLUB_MARKS + 7) | 15u << (CLUB_MARKS + 14), .homes = 63 | ALL_KITTENS | MET_TIBB | CATS_HOME, .z = -27, .hp = 100, .area = FIELD, .gold = 2000, .xp = 900, .flags = ARMED | BOSS | HATCH | PAID | DEED, .puzzle = 3, .weapon = SWORD,
                                 .knock = ENTERED_BOUGH | MET_JOSS, .frost = FROST_KNOWN, .crypt = CRYPT_BITS, .briar = BRIAR_BITS, .wild = WILD_BITS, .court = COURT_BITS,
                                 .inn = INN_OPENED | (CELLAR_HOARD * 2 - READ_CELLAR) | (HIRED_FIG * 2 - 1),
@@ -98,7 +98,7 @@ void worldMapChecks(void) {
     }
     // Every room belongs somewhere.
     for (int a = OWLHOLD; a < AREAS; a++)
-        assert((farStopOf(a) == MAP_VALE) == (houseOf(a) >= 0 || ownRoom(a) || (callOf(a) >= 0 && callTown(callOf(a)) == FIELD))); // Fourteen of them are out in the vale
+        assert((farStopOf(a) == MAP_VALE) == (houseOf(a) >= 0 || ownRoom(a) || a == SNOW_FAIR || a == SHED_ROOM || (callOf(a) >= 0 && callTown(callOf(a)) == FIELD))); // Sixteen of them are out in the vale
     needleWalks();
 
     // Open it from the pause menu, choose King's Rest, and follow.
@@ -255,6 +255,12 @@ void boardChecks(void) {
                 break;
             case SIDE_FRAMES:
                 p.frames = 0;
+                break;
+            case SIDE_FAIR:
+                p.made = p.fairBest = 0;
+                break;
+            case SIDE_MAKING:
+                p.made &= ~4095u;
                 break;
             case SIDE_OSIER:
                 p.lake = 0;
@@ -557,8 +563,12 @@ void fineryChecks(void) {
     int cost = 0;
     for (int i = 0; i < FINERY_COUNT; i++) {
         const Finery *f = finery + i;
-        assert(f->price > 0 && (unsigned)f->place < FINERY_PLACES && strlen(f->name) <= 20 && strlen(f->words) <= 80);
+        assert((f->price > 0) == (i < HOLLY_CROWN) && (unsigned)f->place < FINERY_PLACES && strlen(f->name) <= 20 && strlen(f->words) <= 80);
         cost += f->price;
+        if (!f->price) { // Not for sale, however rich you are
+            Save before = p;
+            assert(buyFinery(&p, i) && !memcmp(&p, &before, sizeof p));
+        }
         // Rowan and the pets have to be friends first. That costs nothing.
         if (f->place != HAT_PLACE) {
             Save before = p;
@@ -567,6 +577,7 @@ void fineryChecks(void) {
     }
     assert(cost == 1125);
     p = everywhere;
+    p.made = p.fairBest = 0;
     p.sunhart |= MET_AMA | FED_ROWAN | COURIER;
     p.apples = 7;
     p.flags |= REED | HATCH;
@@ -574,13 +585,13 @@ void fineryChecks(void) {
     Save before = p;
     assert(buyFinery(&p, RED_BOW) && !memcmp(&p, &before, sizeof p)); // A coin short
     p.gold = 1125;
-    for (int i = 0; i < FINERY_COUNT; i++) {
+    for (int i = 0; i < HOLLY_CROWN; i++) {
         int purse = p.gold;
         assert(!buyFinery(&p, i) && ownsFinery(&p, i) && finerOn(&p, finery[i].place) == i && validFinery(&p) && p.gold == purse - finery[i].price);
         before = p;
         assert(buyFinery(&p, i) && !memcmp(&p, &before, sizeof p)); // Never twice
     }
-    assert(!p.gold && fineryOwned(&p) == FINERY_COUNT && p.finery == FINERY_BITS);
+    assert(!p.gold && fineryOwned(&p) == HOLLY_CROWN && p.finery == FINERY_BITS);
     // The reader wants its records in order. A bow and a needle used to be written
     // the wrong way round, and then nothing could be saved until the needle was let go.
     for (int bare = 0; bare < 2; bare++)

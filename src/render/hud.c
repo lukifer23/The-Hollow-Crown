@@ -521,6 +521,12 @@ void hud(Game *g) {
     case SHOW_TABLE:
         showPanel(g);
         break;
+    case FAIR_GAME:
+        stallPanel(g);
+        break;
+    case MAKING_PAGE:
+        benchPanel(g);
+        break;
     case TRICKS_PAGE:
         tricksPanel(g);
         break;

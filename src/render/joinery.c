@@ -369,6 +369,9 @@ static void nightLight(float t) {
 }
 
 void visitorsChair(void); // chairs.c
+void berryRocker(float t); // And these three are in snowfair.c
+void hiveLamp(float t);
+void wingScreen(void);
 void nookFurniture(const Game *g) {
     for (int spot = BAY_FIRST; spot <= BAY_LAST; spot++) {
         V at = bayPos(spot);
@@ -386,6 +389,12 @@ void nookFurniture(const Game *g) {
             break;
         case BOOK_STAND:
             bookStand();
+            break;
+        case BERRY_ROCKER:
+            berryRocker(g->poseTime * DT);
+            break;
+        case WING_SCREEN:
+            wingScreen();
             break;
         case NIGHT_LIGHT:
             nightLight(g->poseTime * DT);
@@ -911,6 +920,9 @@ static void smallPiece(const Save *p, int id, float t) {
         break;
     case MOTH_SPINNER:
         moth(t);
+        break;
+    case HIVE_LAMP:
+        hiveLamp(t);
         break;
     case BEE_CANDLE:
         taper(0, 0, 0, .278f, .296f, .049f, 8, SHADE);

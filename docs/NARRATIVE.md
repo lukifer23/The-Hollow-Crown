@@ -613,3 +613,14 @@ Osier Comes Home, 1.18.
 * **Teasel is Etta's grandchild, and Little Rue is Rue's.** Rill just likes boats.
 * **Neither answer about the bell is the right one.** Osier comes home after both, and nobody there says which they'd have picked.
 * **What Trumpet is saving the sticks for** isn't explained.
+
+## The Midwinter Fair
+
+Made by Hand, 1.19.
+
+* **It's always the same evening up the lane.** The fair was meant to leave weeks ago. Nutmeg says the wheels are frozen, and it hasn't got wheels. Nobody has to explain it any better than that.
+* **Midwinter is the longest night, and the best one.** That's all anybody says it's for.
+* **Who's at supper:** Pip, Bess, Tor, Len, and whoever's running the fair. Nobody's missing, and nobody mentions who isn't there.
+* **Wonky is good.** Bobbin never says that something you made is wrong, and nothing you make can be spoiled.
+* **Bodge's gran holds the record.** She did it with a spoon.
+* **Parsnip isn't sorry.**

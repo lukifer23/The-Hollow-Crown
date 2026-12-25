@@ -62,6 +62,8 @@ const Task *questStep(const Game *g, int quest) {
         return huntTask(p);
     if (p->area == OSIER_TOWN)
         return roadTo(OSIER_TOWN, FIELD);
+    if (p->area == SNOW_FAIR || p->area == SHED_ROOM)
+        return roadTo(p->area, HOME);
     if (p->area == GULLY)
         return gullyTask(p);
     if (hollowOf(p->area) >= 0)
@@ -251,6 +253,11 @@ const char *hintFor(const Game *g, int quest) {
             "Jump the notes. One peg in four is shining. Turn that one, three times over, and it'll be too tangled to play."};
         return settledIt(p, hollowOf(p->area)) ? "It's settled, and it isn't cross any more. Dot will want it for her book." : how[hollowOf(p->area)];
     }
+    if (p->area == SHED_ROOM)
+        return "Choose something at the bench, and press A when the needle's over the mark. There's no such thing as a wrong stitch.";
+    if (p->area == SNOW_FAIR)
+        return p->made & FEASTED ? "The fair's staying as long as the snow does. Every game's free, and you can ring for supper whenever you like."
+                                 : "Three lanterns to win, and three to make in the shed. Hang all six on the great tree, put five things on the table, and ring for supper.";
     if (p->area == OSIER_TOWN)
         return p->lake & ALL_HOME ? "Everybody's home. Your boat's at the jetty, and the roofs can be any color you like."
                                   : "The board on the square has seven wishes on it, and says where to start. Each house has a sign outside with a price. Nobody can fall in.";

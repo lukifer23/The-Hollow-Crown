@@ -545,6 +545,47 @@ int main(int argc, char **argv) {
         }
         country = FIELD;
     }
+    if (MINE(328)) { // The fair, empty, half ready, in the middle of each game and all through supper. Then the shed, and the gate at home
+        static const unsigned state[3] = {SAW_SNOWFAIR, SAW_SNOWFAIR | 0x1f | 7u * HAS_LANTERN | 3u * LANTERN_UP | 2u * DISHES_OUT, SAW_SNOWFAIR | 4095u | 63u * HAS_LANTERN | 63u * LANTERN_UP | 5u * DISHES_OUT};
+        allowed = .012f;
+        wide = deep = 1e9f;
+        country = SNOW_FAIR;
+        for (int how = 0; how < 6 + FEAST_PAGES; how++) {
+            g = (Game){.page = PLAY, .poseTime = 40 + 83 * how};
+            g.p = (Save){.hp = 100, .area = SNOW_FAIR, .x = 0, .z = -7, .weapon = SWORD, .flags = ARMED | DEED, .made = state[how < 3 ? how : 2]};
+            if (how >= 3 && how < 6)
+                g.page = FAIR_GAME, g.fair.game = how - 2, g.fair.shots = 2, g.fair.power = .6f, g.fair.hit = 1, g.fair.flying = 14;
+            if (how >= 6)
+                g.page = TALK, g.dialog = FEAST_TABLE, g.fair.page = how - 5, g.fair.turning = 200;
+            eye = how == 3 ? (V){7.4f, 2.4f, -10} : how == 4 ? (V){7.4f, 2.4f, 1.6f} : how == 5 ? (V){-7.4f, 2.4f, -10} : (V){0, 2.6f, -9};
+            nv = printCount = 0;
+            snowfairScene(&g);
+            assert(nv > 1500);
+            scan(how < 6 ? "The Midwinter Fair" : "A very long supper", true, one ? 20 : 0);
+            places_++;
+        }
+        country = SHED_ROOM;
+        wide = places[SHED_ROOM].width + .1f, deep = places[SHED_ROOM].depth + .1f;
+        for (int how = 0; how < 3; how++) {
+            g = (Game){.page = PLAY, .poseTime = 40 + 83 * how};
+            g.p = (Save){.hp = 100, .area = SHED_ROOM, .x = 0, .z = -3, .made = state[how]};
+            eye = (V){0, 1.8f, -3.4f};
+            nv = printCount = 0;
+            shedScene(&g);
+            assert(nv > 300);
+            scan("The Making Shed", false, one ? 20 : 0);
+            places_++;
+        }
+        wide = deep = 1e9f;
+        country = BACK_YARD;
+        eye = (V){2, 1.8f, 4};
+        nv = printCount = 0;
+        laneGate();
+        assert(nv > 60);
+        scan("The gate at the back of the yard", true, one ? 20 : 0);
+        places_++;
+        country = FIELD;
+    }
     if (MINE(326)) { // Two hats, a chime with six hooks, six good places with somebody in them, three tins and all six acts
         static const unsigned lodger[NEWCOMERS] = {1, 2, 3};
         allowed = .012f;

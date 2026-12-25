@@ -388,6 +388,13 @@ void sunDisk(Joint *shield, const Rig *body, const Pose *p) {
 void dressHands(const Rig *body, const Pose *p, bool sharp) {
     Rig r;
     plate(&r, sharp);
+    static const Color wound[][3] = {{0xd8433f, 0x3f9a5a, 0xf6ecd2}, {0xf0b42e, 0x6a4430, 0xffe08a}, {0x9f8fd0, 0xc8bce8, 0xeef2ff}};
+    if (p->grips) { // Whatever you're holding, it's wound round with something you made
+        pigment(&r, WRAP, wound[p->grips - 1][0]);
+        pigment(&r, HIDE, wound[p->grips - 1][0]);
+        pigment(&r, AMBER, wound[p->grips - 1][1]);
+        pigment(&r, GILT, wound[p->grips - 1][2]);
+    }
     Joint *h = r.pose + GRIP;
     rotateJoint(h, body->pose + WAIST, (V){0}, p->arms.bend, p->arms.yaw, p->arms.roll);
     h->pos = grip(body, 1);
@@ -420,6 +427,14 @@ void dressHands(const Rig *body, const Pose *p, bool sharp) {
         staff(&r, p, sharp);
     else if (p->weapon == BOW && p->fold < 1 && !(p->firstPerson && p->guard))
         bow(&r, body, p, sharp);
+    if (p->grips && p->weapon && p->fold <= 0) // Two ends of ribbon that wouldn't tuck in
+        for (int k = -1; k <= 1; k += 2) {
+            V knot = transform(h, p->weapon == SWORD || p->weapon == MAUL ? (V){0, 0, -.2f} : (V){0, -.16f, 0});
+            float sway = .05f * sinf(p->elapsed * 2.6f + k);
+            V end = {knot.x + .06f * k + sway, knot.y - .17f, knot.z + .05f * k};
+            limb(knot, end, .012f, .028f, 4, wound[p->grips - 1][k > 0]);
+            limb(end, (V){end.x + .02f * k + sway, end.y - .13f, end.z}, .028f, .008f, 4, wound[p->grips - 1][k > 0]);
+        }
     if (p->guard) {
         if (p->fisher && p->weapon == BOW)
             plate(&r, sharp);

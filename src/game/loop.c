@@ -256,6 +256,14 @@ static void menu(Game *g, Cmd c) {
         showInput(g, h);
         return;
     }
+    if (g->page == FAIR_GAME) {
+        fairInput(g, c);
+        return;
+    }
+    if (g->page == MAKING_PAGE) {
+        benchInput(g, h);
+        return;
+    }
     if (g->page == TRICKS_PAGE) {
         tricksInput(g, h);
         return;
@@ -511,7 +519,7 @@ static void menu(Game *g, Cmd c) {
         updateCamera(g, true);
         return;
     }
-    if (g->page == TALK && (h & (A | B)) && (circusOn(g) ? circusNext(g) || g->page == PLAY : homecomingOn(g) ? homecomingNext(g) : partyNext(g)))
+    if (g->page == TALK && (h & (A | B)) && (circusOn(g) ? circusNext(g) || g->page == PLAY : homecomingOn(g) ? homecomingNext(g) : feastOn(g) ? feastNext(g) : partyNext(g)))
         return;
     if (g->page == TALK && (h & X) && askForStory(g, g->dialog))
         return;
@@ -726,6 +734,7 @@ static void playTick(Game *g, Cmd c) {
     petsTick(g);
     togetherTick(g);
     osierTick(g);
+    snowfairTick(g);
     if (g->saved)
         g->saved--;
     if (g->respond)

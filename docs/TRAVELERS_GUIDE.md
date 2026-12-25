@@ -2479,6 +2479,44 @@ Saltwake is a walk south from Brindlewick on the salt road, and it's open from y
 
 </details>
 
+## The Midwinter Fair
+
+**Look at the back fence.** If you've got the cottage, there's a gate in it now, with bunting on the top and snow coming in underneath. It's always just getting dark up there, and it's always snowing a bit.
+
+![The Midwinter Fair in four pictures: the gate in the snow with lanterns over it, five pegs and a ring, a supper table with a goat on it, and a great tree with every light lit](shots/fair/fair.jpg)
+
+### Three games
+
+They're free, and you can have as many goes as you like. The first time you win each one, there's a paper lantern in it, and 15 coins.
+
+| Game | How to play | To win |
+|---|---|---|
+| Hoops | **Left** and **right** to aim. Press **A** when the ring is over a peg | Three out of five |
+| The bell on the pole | Press **A** when the marker's right at the top | Ring the bell. You get three swings |
+| Tin snowmen | They slide about. Throw a little way in front | Four out of five, with eight snowballs |
+
+### Things to make
+
+The red shed belongs to Bobbin. Everything on the bench takes four goes: **snip, pin, stitch, press.** Press **A** when the marker's over the green. If you miss, it still gets made. It just comes out a bit wonky, and Bobbin likes those best.
+
+![Three travelers in the snow: one in a red coat and a holly crown, one in a gold coat and a bee bonnet, and one in a lilac coat with silver feelers](shots/fair/sets.jpg)
+
+| Set | What's in it | What it takes |
+|---|---|---|
+| Berries | Winterberry coat, holly crown, berry-red grips, a rocking chair | Starbloom |
+| Bees | Honeybee coat, bee bonnet, honey-gold grips, a beehive lamp | Honeycomb |
+| Moths | Moonmoth coat, moth feelers, moon-silver grips, a moth-wing screen | Sky glass |
+
+It costs a few coins as well, and it always says how many first. The chair, the lamp and the screen are for the cottage. **Wear a whole set, and go for a walk.** Then look behind you.
+
+### Supper
+
+Make three more lanterns at the bench, and **hang all six on the great tree.** Then put five things to eat on the long table. Sun tea counts. When it's all ready, Nutmeg rings the bell.
+
+## Plainer shops
+
+Every shop says what you've got, what it costs, and **what you'd have afterwards,** before you press anything. Whatever you can't buy or sell yet is dimmer, and it says why.
+
 ## Osier Comes Home
 
 **Osier has been under the water for a very long time, and the water's staying.** So the village is moving upstairs. Once everybody has decided what to do about the big bell, there's a new notice on the board, and a little purple boat at the old landing in the west of Hearthvale.

@@ -203,6 +203,8 @@ bool verifyRun(const Game *g, const char *name) {
     if (!strcmp(name, "onehotsupper")) // One trout, and nobody was so much as poked
         return s.area == SPINE && s.gully == p->gully && (s.gully & HAD_SUPPER) && !(s.gully & BEAT_MA) && gullyDone(&s) && !s.weapon &&
                !s.supper && s.gold == p->gold && valid(p);
+    if (!strcmp(name, "midwinter")) // Six lanterns, five dishes and a coat
+        return s.area == BACK_YARD && s.made == p->made && s.made & FEASTED && wholeSet(&s) == BERRY_SET && lanternsUp(&s) == TREE_LANTERNS && s.fairBest == p->fairBest && s.gold == p->gold && s.xp == p->xp && valid(p);
     if (!strcmp(name, "sevenwishes")) // Three houses, seven coats and one more hook
         return s.area == OSIER_TOWN && s.lake == p->lake && s.lake & ALL_HOME && wishesGranted(&s) == WISHES && hullColor(&s) == 5 && s.gold == p->gold && s.xp == p->xp && valid(p);
     if (!strcmp(name, "smallcircus")) // Nine tricks, and forty coins in a hat

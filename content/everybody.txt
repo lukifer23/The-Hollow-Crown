@@ -113,3 +113,10 @@ RUE | LITTLE_RUE | Little Rue | Six | Osier, upstairs | Little Rue is six, and h
 TRUMPET | OSIER_GOOSE | Trumpet | Goose | Osier, upstairs | Trumpet can fetch. It mightn't be what you threw, but it'll be something. | HONK. You'll find her. She'll make sure of it. | She's got eleven sticks under the boards, all in order of size. Nobody knows what she's saving up for.
 = SHORE_FOLK
 NELL | NELLS_WINDOW | Nell | Veil's gran | The Glass House, Osier | Nell left Osier in her socks, when she was six. She came back in slippers, by boat, and said 'There you are.' | There's a chair by a window, over the river. Somebody ought to be in it. | Nell can hop with both her shadows, eleven times. She says she's saving the twelfth.
+= BELL_FOLK
+NUTMEG | NUTMEG | Nutmeg | Runs the fair | The Midwinter Fair | Nutmeg runs the fair, rings the bell for supper, and has never once sat down for all of it. | There's a gate at the back of your own yard, with snow on it. | The fair was meant to leave weeks ago. Nutmeg says the wheels are frozen. It hasn't got wheels.
+BOBBIN | BOBBIN | Bobbin | Maker | Making Shed, Midwinter Fair | Bobbin can make anything out of anything, and doesn't do straight lines. | A red shed at the Midwinter Fair, with very big scissors over the door. | Bobbin's first coat had three sleeves. Somebody bought it. Somebody was delighted.
+QUOITS | QUOITS | Quoits | Hoops | The Midwinter Fair | Forty years of hoops, and Quoits still says 'ooh' every single time. | Blue stripes, five pegs, and somebody saying 'ooh'. | Quoits has never got all five on. It isn't a secret, exactly. It's just that nobody's ever asked.
+BODGE | BODGE | Bodge | Bells and hammers | The Midwinter Fair | Bodge built the bell on the pole. The hammer's enormous. So is the bandage. | DING. Up the lane, and to the right. | It's Bodge's gran who holds the record. She did it with a spoon.
+= FRIENDS_BOOK
+PARSNIP | PARSNIP | Parsnip | Goat | The Midwinter Fair | Parsnip has eaten half a scarf, a menu, and most of a tablecloth. She isn't sorry. | Meh. There's a goat in a red scarf, up the lane. | She isn't a peg. She keeps all the hoops, though. She's got a system.

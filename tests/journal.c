@@ -202,6 +202,7 @@ void journalChecks(void) {
     }
 }
 
+Save beenEverywhere(void);
 void outfitChecks(void) {
     Game t = {.opt.mode = 1};
     Save base = {.z = -27, .hp = 100, .flags = ARMED, .weapon = SWORD};
@@ -220,6 +221,19 @@ void outfitChecks(void) {
             t.row = i;
             tap(&t, A);
             assert(t.page == PLAY && t.p.tracked == base.tracked && !t.p.outfit && strstr(t.msg, "another dawn"));
+            continue;
+        }
+        // Nor to the three you make. With a house, asking points up the lane. Without one, it says where.
+        if (o->quest == BY_HAND) {
+            for (int home = 0; home < 2; home++) {
+                Save p = home ? beenEverywhere() : base;
+                p.made = p.fairBest = p.outfit = 0;
+                resume(&t, p);
+                t.page = BOOK, t.bookTab = OUTFITS, t.row = i;
+                tap(&t, A);
+                assert(t.page == PLAY && !t.p.outfit && t.p.tracked == p.tracked && valid(&t.p));
+                assert(home ? !!strstr(t.msg, "needle") : !!strstr(t.msg, "Midwinter Fair"));
+            }
             continue;
         }
         Save locked = base;
@@ -242,7 +256,7 @@ void outfitChecks(void) {
                !t.p.outfit && valid(&t.p) && journalRow(&t.p, t.p.tracked) >= 0);
         ++count;
     }
-    assert(count == noutfits - 2 && count == 15);
+    assert(count == noutfits - 5 && count == 15);
     // Check actual damage and parry opportunity before and after.
     resume(&t, base);
     t.invul = 0;

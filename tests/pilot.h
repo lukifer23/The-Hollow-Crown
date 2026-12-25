@@ -123,6 +123,8 @@ void parlorChecks(void);
 void parlorWalk(void);
 void homecomingChecks(void);
 void osierWalk(void);
+void snowfairChecks(void);
+void midwinterWalk(void);
 bool liveOne(int site);
 void togetherChecks(void);
 void smallCircusWalk(void);

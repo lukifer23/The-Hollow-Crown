@@ -77,7 +77,7 @@ The owner approved this on 24 December 2026. Each release is finished, tested an
 * [x] **1.16 · More open doors.** [Eight of them](TRAVELERS_GUIDE.md#more-open-doors), in Windmere, Bellwater, Blackroot and Saltwake, with eight new people and a game in every one.
 * [x] **1.17 · Better together.** [Walks for two](TRAVELERS_GUIDE.md#room-for-two), six good places to sit, nine tricks and a very small circus.
 * [x] **1.18 · Osier comes home.** [The lost village is built again](TRAVELERS_GUIDE.md#osier-comes-home), with seven wishes, three houses and a boat of your own.
-* [ ] **1.19 · Made by hand, and the midwinter fair.** Sets of clothes, weapons and furniture to make, and simpler pages for the shops. Games, a feast and lanterns, then polish before the big one.
+* [x] **1.19 · Made by hand, and the Midwinter Fair.** [Three sets of things to make](TRAVELERS_GUIDE.md#the-midwinter-fair), three games, six lanterns and a very long supper, and simpler pages for the shops.
 
 **The Starless Isles**
 

@@ -21,9 +21,12 @@ enum {
     RABBIT_HAT,
     BELLWING_BOW,
     BELLWING_CROWN,
+    HOLLY_CROWN, // These three are made and not bought. See snowfair.h
+    BEE_BONNET,
+    MOTH_FEELERS,
     FINERY_COUNT
 };
-#define FINERY_BITS ((1u << FINERY_COUNT) - 1)
+#define FINERY_BITS ((1u << HOLLY_CROWN) - 1) // Whatever's been bought
 enum { WORN_SHIFT = 6, WORN_MASK = 63 }; // The number worn in each place, counted from one
 typedef struct {
     const char *name, *words;

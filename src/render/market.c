@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include "interface.h"
 #include "conversations.h"
 
@@ -103,13 +104,13 @@ static void station(const Game *g) {
             label(-x - 57, 81, 0, j == g->shop ? GOLD : CREAM, "%s", stalls[j].verb);
         }
         label(327, 81, 0, GOLD, ">");
-        label(375, 81, 0, MUTED, "Held");
-        label(480, 81, 0, MUTED, "Coins");
+        label(357, 81, 0, MUTED, "You have");
+        label(480, 81, 0, MUTED, "%s", g->shop == BUY ? "Costs" : "Pays");
     } else {
         label(54, 82, 0, TEAL, "%s", cooking ? "Choose a recipe" : "Choose a weapon");
         if (g->shop == ANVIL && canDiscuss(p, SMITH))
             label(282, 82, 0, GOLD, "R1   Ask Talla");
-        label(460, 82, 0, MUTED, "%s", cooking ? "Held" : "Cost");
+        label(cooking ? 436 : 460, 82, 0, MUTED, "%s", cooking ? "You have" : "Costs");
     }
     const Deal *sel = s->deals + g->row;
     enum { DEALS = 6 };
@@ -136,11 +137,12 @@ static void station(const Game *g) {
                 label(463, v, 0, CREAM, "%d", -d->coins);
             }
         } else {
-            icon(57, v, 25, goodsIcon(d->item), goodsTint(d->item));
-            label(94, v, 0, CREAM, "%s", item(d->item)->name);
+            bool can = !tradeProblem(p, g->shop, i); // What you can't do yet is dimmer
+            icon(57, v, 25, goodsIcon(d->item), can ? goodsTint(d->item) : MUTED);
+            label(94, v, 0, can ? CREAM : MUTED, "%s", item(d->item)->name);
             label(merchant ? 384 : 463, v, 0, CREAM, "%d", stock(p, d->item));
             if (merchant)
-                label(487, v, 0, d->coins > 0 ? TEAL : GOLD, "%+d", d->coins);
+                icon(480, v + 2, 21, I_COIN, can ? GOLD : MUTED), label(507, v, 0, can ? CREAM : MUTED, "%d", abs(d->coins));
         }
     }
     if (!merchant) {
@@ -161,6 +163,14 @@ static void station(const Game *g) {
         const char *issue = tradeProblem(p, g->shop, g->row);
         if (issue)
             label(56, 374, 0, RUST, "%s", issue);
+        else if (sel->item) { // And what you'd have afterwards, before you say yes
+            int n = stock(p, sel->item) + (g->shop == SELL ? -1 : 1);
+            if (merchant)
+                label(56, 374, 0, TEAL, "%s one, and you'll have %d of these and %d coins.", s->verb, n, p->gold + sel->coins);
+            else
+                label(56, 374, 0, TEAL, "Cook one, and you'll have %d.", n);
+        } else if (sel->improve)
+            label(56, 374, 0, TEAL, "Say yes, and you'll have %d coins left.", p->gold + sel->coins);
     }
     if (merchant) {
         label(-320, 418, 0, CREAM, "A   %s one        Y   Pretty things        B   Leave", s->verb);

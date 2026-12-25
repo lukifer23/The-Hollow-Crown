@@ -253,7 +253,7 @@ static void riverMap(const Save *p) {
 void underMap(Game *g) {
     const Save *p = &g->p;
     Place area = places[p->area];
-    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == GULLY ? 5.9f : p->area == OSIER_TOWN ? 5.8f : hollowOf(p->area) >= 0 ? 7.8f : p->area == STARLESS ? 5.7f : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS || p->area == UNLIT_ROOMS ? 7.2f : p->area == UNDERDEEP ? 7.2f : p->area == GLASS_COAST ? 6.6f : p->area == TIDE_CAVES || p->area == OBSERVATORY ? 9.4f : p->area == LOOKING_ROOMS || p->area == ARMORY ? 7.9f : p->area == ROUND_ROOM ? 13.2f : p->area == SUN_STORE ? 11 : p->area == BAD_WINTER ? 7.1f : houseOf(p->area) >= 0 || callOf(p->area) >= 0 ? 21 : p->area == TREASURE_HALL ? 10.6f : p->area == BIG_ROOM ? 17 : p->area == BACK_YARD ? 12.6f : ownRoom(p->area) ? 25 : p->area == KINGS_REST ? 6.6f : p->area == LONG_HALL ? 8.8f : p->area == PILLOW ? 9.4f : 10.6f;
+    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == GULLY ? 5.9f : p->area == OSIER_TOWN ? 5.8f : p->area == SNOW_FAIR ? 6.5f : p->area == SHED_ROOM ? 21 : hollowOf(p->area) >= 0 ? 7.8f : p->area == STARLESS ? 5.7f : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS || p->area == UNLIT_ROOMS ? 7.2f : p->area == UNDERDEEP ? 7.2f : p->area == GLASS_COAST ? 6.6f : p->area == TIDE_CAVES || p->area == OBSERVATORY ? 9.4f : p->area == LOOKING_ROOMS || p->area == ARMORY ? 7.9f : p->area == ROUND_ROOM ? 13.2f : p->area == SUN_STORE ? 11 : p->area == BAD_WINTER ? 7.1f : houseOf(p->area) >= 0 || callOf(p->area) >= 0 ? 21 : p->area == TREASURE_HALL ? 10.6f : p->area == BIG_ROOM ? 17 : p->area == BACK_YARD ? 12.6f : ownRoom(p->area) ? 25 : p->area == KINGS_REST ? 6.6f : p->area == LONG_HALL ? 8.8f : p->area == PILLOW ? 9.4f : 10.6f;
     panel(24, 17, 592, 446);
     label(-320, inSkyworks(p->area) ? 22 : 31, 1, GOLD, "%s", p->area == ROADHOUSE ? innTitle(p) : area.name);
     int w = mx(area.width) - 193, d = 232 - my(area.depth);
@@ -655,6 +655,7 @@ void underMap(Game *g) {
                 source(TRICK_TIN + i, I_PAW, nextTrick(p) >= 0 && nextTrick(p) / TRICKS_EACH == i ? GOLD : CREAM);
             line = "The copper pot's by the west wall, and the fish tank's along the south one. Nuts are by the window.";
         } else {
+            source(LANE_GATE, I_FAR, p->made & FEASTED ? TEAL : GOLD);
             source(SASHA, I_HEART, petBond(p, SASHA_PET) == BEST_OF_FRIENDS ? TEAL : GOLD);
             source(DOG_BOWL, I_LEAF, p->pets & TREATED << SASHA_PET ? TEAL : CREAM);
             source(DOG_BALL, I_SUN, CREAM);
@@ -992,6 +993,33 @@ void underMap(Game *g) {
         line = settledIt(p, k) ? "All quiet. Dot will want it for her book, if she hasn't got it already." : keep[k];
         break;
     }
+    case SNOW_FAIR: {
+        rect(mx(-10.3f), my(7.5f), mx(-8.5f) - mx(-10.3f), my(.5f) - my(7.5f), 0xe8d8c0, 255);
+        rect(mx(7.5f), my(-2.2f), mx(12.5f) - mx(7.5f), my(-9) - my(-2.2f), 0x8fb8e0, 255);
+        rect(mx(-12.5f), my(-2.2f), mx(-7.5f) - mx(-12.5f), my(-9) - my(-2.2f), 0xe08a84, 255);
+        rect(mx(8.6f), my(16.9f), mx(14.4f) - mx(8.6f), my(11.1f) - my(16.9f), 0xc98a6a, 255);
+        rect(mx(-1.4f), my(11.8f), mx(1.4f) - mx(-1.4f), my(9) - my(11.8f), 0x5f9a78, 255);
+        source(HOOP_STALL, I_SUN, hasLantern(p, STAR_LANTERN) ? TEAL : GOLD);
+        source(BELL_POLE, I_SPARK, hasLantern(p, MOON_LANTERN) ? TEAL : GOLD);
+        source(SNOW_ALLEY, I_FAR, hasLantern(p, SNOW_LANTERN) ? TEAL : GOLD);
+        source(SHED_DOOR, I_HAMMER, madeCount(p) == HAND_MADE && hasLantern(p, FISH_LANTERN) && hasLantern(p, OWL_LANTERN) && hasLantern(p, DRAGON_LANTERN) ? TEAL : GOLD);
+        source(GREAT_TREE, I_LAMP, lanternsUp(p) == TREE_LANTERNS ? TEAL : GOLD);
+        source(FEAST_TABLE, I_STOVE, dishesOut(p) == FEAST_DISHES ? TEAL : GOLD);
+        source(NUTMEG, I_PEOPLE, CREAM);
+        source(FAIR_FIRE, I_STOVE, CREAM);
+        line = p->made & FEASTED ? "Ring for supper whenever you like. The games are always free."
+               : lanternsUp(p) < TREE_LANTERNS ? "Three lanterns to win, at the games. Three to make, in the shed. Hang all six on the great tree."
+               : dishesOut(p) < FEAST_DISHES ? "The tree's ready! Now put five things to eat on the long table."
+                                             : "Everything's ready. Ring for supper!";
+        break;
+    }
+    case SHED_ROOM:
+        rect(mx(-1.7f), my(2.9f), mx(1.7f) - mx(-1.7f), my(1.5f) - my(2.9f), 0xc48a54, 255);
+        source(WORK_BENCH, I_HAMMER, madeCount(p) == HAND_MADE ? TEAL : GOLD);
+        source(SHED_MIRROR, I_PEOPLE, CREAM);
+        source(BOBBIN, I_HEART, CREAM);
+        line = "Twelve things to make by hand, and three lanterns for the great tree. Any stitch will do.";
+        break;
     case OSIER_TOWN: {
         static const char *const what[WISHES] = {"Nell: turn the three tin plates, on the bank.", "Rue: four swan feathers, out on the lake.", "Ollo: throw a stick for the goose.", "Etta: put a roof on the Tin House, and listen.", "Neru: row right over the three old roofs.", "Cal: light the five lamps along the boards.", "Jory: the Glass House, and the big window."};
         static const signed char order[WISHES] = {CAL_WISH, OLLO_WISH, NELL_WISH, ETTA_WISH, RUE_WISH, NERU_WISH, JORY_WISH};
@@ -1449,6 +1477,8 @@ void underMap(Game *g) {
           : p->area == THORNWILD                ? "Back to Briar Edge"
           : p->area == GULLY                    ? "Out to the Spine"
           : p->area == OSIER_TOWN               ? "Back to the landing"
+          : p->area == SNOW_FAIR                ? "Down the lane"
+          : p->area == SHED_ROOM                ? "Out to the fair"
           : hollowOf(p->area) >= 0              ? places[nuisances[hollowOf(p->area)].land].name
           : p->area == STARLESS                 ? "Fly home with Rime"
           : p->area == THORN_COURT              ? "Back to the wood"

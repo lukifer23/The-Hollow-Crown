@@ -1217,3 +1217,11 @@ A trick is three presses in `petTricks`, with the line for nearly and the line f
 While you're `rowing`, `rowStep` takes the place of `travel` and `osierCamera` takes the place of the usual one. The boat's position isn't saved. `safeProfile` puts you on the jetty, so a console that's switched off in the middle of the lake opens on dry boards. `tieUp` finds the nearest dry place to step out.
 
 The three houses are visiting rooms like the ones in More Open Doors, from `FIRST_LAKE` on. What's saved is in `p->lake`: seven wishes, three houses and their roofs, the boat's color and name, the basket, and whether everybody's home.
+
+## The fair and the bench
+
+[fairplan.c](../src/game/fairplan.c) knows where the pegs and the tin snowmen are, and which lanterns are up. [snowfair.c](../src/game/snowfair.c) has the three games, the bench and the supper, and [render/snowfair.c](../src/render/snowfair.c) draws them. Every game asks `fairplan.c` where things are, and so does the picture, so what you aim at is what you hit.
+
+What's saved is in `p->made`: twelve things made, six lanterns won and hung, five dishes, the grips you've got on, and whether there's been a supper. `p->fairBest` has the best score at each game. A lantern from a game is only allowed with a score that wins it.
+
+Handmade hats and coats aren't bought, so `ownsFinery` and `canWear` ask `handMade` about them. `BY_HAND` marks the three coats, and a price of nothing marks the hats. Asking about one you haven't got calls `wayToTheFair`.

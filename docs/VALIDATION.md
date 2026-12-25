@@ -4959,3 +4959,61 @@ Times are in milliseconds.
 * **Installed over 1.17,** with the saves the same to the last byte, and 1.17 kept beside it at `.pre-118`. It started in 3,255 ms.
 * **The original and the third weren't used.** They have 1.11 and 1.10, and get the newest build when they're back.
 * **Still to do by hand:** whether rowing feels like rowing, and whether the lake is easy to find.
+
+## 1.19 · Made by Hand
+
+A gate at the back of the yard, and a fair on the other side of it.
+
+![Three travelers in the snow: one in a red coat and a holly crown, one in a gold coat and a bee bonnet, and one in a lilac coat with silver feelers](shots/fair/sets.jpg)
+
+### What's new
+
+* **The Midwinter Fair,** with three games, six lanterns, a table and a tree.
+* **The Making Shed,** with twelve things to make in three sets, and somebody small who follows you when you wear a whole one.
+* **Simpler pages for the shops.** They say what you'd have afterwards.
+* **Two new notices on the board,** five new pages in the Book of Everybody, and a tune.
+
+A save has two new things in it. Older saves open with the gate there and nobody having been through it.
+
+### What the checks found before anybody else did
+
+* **The journey was buying things with money nobody had given it.** The game couldn't play it back, which is how it was found. It goes to Vico's with its own pocket money now, and it has to have supper before it can afford a coat.
+* **Anybody who read the first page of supper slowly saw the guests vanish.** They wait now, however long it takes.
+* **Asking about a coat you hadn't made** only said where it came from. It points the needle at the fair now.
+* **A bakery in Blackroot said "Dead level!"** That went into 1.16 as "Perfectly level!"
+* **The goat's portrait** was of the back of the goat.
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-119).
+
+* **Every route and check: 224 of 224,** and 224 of 224 with the memory and arithmetic checkers on.
+* **Pictures:** all five parts of the graphics checks, 118 different pictures among them, and all six parts of the visibility survey.
+* **Busy views:** all seven places are inside their limits, and no limit moved.
+* **Flashing:** nothing flashes, in 28,594 looks at every journey and 484 places.
+* **Filming and jumps:** 67 people, none of them moving badly, and nobody jumps. 8,100 poses for whoever you're up against.
+* **Packaged journeys:** 117 of 117 play from start to finish with their rewards checked.
+* **Rough handling:** 7,301 moments from 117 journeys. 171,561 spoiled saves and none of them opened. Of 182,525 forged ones, 155,685 were refused and 26,840 opened and played safely.
+* **117 children** pressing everything for ten minutes each: nobody found a crash, a trap or a broken save. These are pretend children, made by a program.
+* **Looking at everything within reach,** from every moment of every journey: 360,473 things, from 7,301 moments.
+* **Words:** 12,593 lines read, no slips.
+* **Old saves:** every layout since the first opens.
+* **ARMv7, under emulation:** all 224 routes and checks, the old saves and the sound.
+
+The package is 35.3 MB, SHA-256 `67bebae96142ffc7036aa11a873fcb6a533f838df610733b92a577a918e22c9d`.
+
+### Physical 1.19
+
+One real Tekko, the second, plugged in, at 480 wide with sound on. This is the finished build, played from a folder of its own before it was installed. Nobody's own traveler was used.
+
+| | Per second | Median | 95th | 99th | Worst |
+|---|---|---|---|---|---|
+| [`midwinter`, playing, on the second](../benchmarks/tekko/1.19-second-midwinter-480.csv.gz) | 51.6 | 18.1 | 36.2 | 36.4 | 61.7 |
+
+Times are in milliseconds.
+
+* **A fair, a shed and a supper at midwinter,** with the rewards still there after reloading.
+* **Saving and memory:** the slowest save took 70 ms. The most memory it used was 48,116 KB.
+* **Installed over 1.18,** with the saves the same to the last byte, and 1.18 kept beside it at `.pre-119`. It started in 3,286 ms.
+* **The original and the third weren't used.** They have 1.11 and 1.10, and get the newest build when they're back.
+* **Still to do by hand:** whether the hoops are too hard, too easy or just right.

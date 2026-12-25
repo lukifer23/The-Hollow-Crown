@@ -127,7 +127,9 @@ enum {
     TABLE_GAMES, // In the Snug. See fireside.h
     SWATCHES,
     BAND_PAGE, // Whatever you play. See band.h
-    TRICKS_PAGE // Three signals and somebody watching. See together.h
+    TRICKS_PAGE, // Three signals and somebody watching. See together.h
+    FAIR_GAME,   // Hoops, a bell and snowballs. See snowfair.h
+    MAKING_PAGE  // Fifteen things to make by hand
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -186,10 +188,11 @@ enum {
 #include "parlor.h"
 #include "together.h"
 #include "homecoming.h"
+#include "snowfair.h"
 typedef struct {
     uint64_t chapters, sides; // One bit each, and room for 64 of either
 } BoardNews;
-enum { LIST_SIDES = 48 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_SIDES = 50 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_ASIDE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -376,6 +379,8 @@ enum {
     TIN_ROOM = 101,
     BOAT_ROOM = 102,
     GLASS_ROOM = 103,
+    SNOW_FAIR = 104, // Up the lane from the yard. See snowfair.h.
+    SHED_ROOM = 105,
     AREAS
 };
 typedef struct {
@@ -1069,6 +1074,25 @@ enum {
     NAME_BOARD,
     SEVEN_HOOKS,
     NELLS_WINDOW,
+    LANE_GATE, // At the back of the yard. See snowfair.h
+    LANE_OUT,
+    NUTMEG,
+    BOBBIN,
+    QUOITS,
+    BODGE,
+    PARSNIP,
+    FAIR_FIRE,
+    HOOP_STALL,
+    BELL_POLE,
+    SNOW_ALLEY,
+    GREAT_TREE,
+    FEAST_TABLE,
+    SNOW_CASTLE,
+    SLEDGES,
+    SHED_DOOR,
+    SHED_OUT,
+    WORK_BENCH,
+    SHED_MIRROR,
     VISITOR_CHAIR, // One in every town. See news.h
     BOOK_STAND_SITE = VISITOR_CHAIR + CHAIRS, // In the cottage, if you've put it out
     LAST_SITE = BOOK_STAND_SITE,
@@ -1446,6 +1470,7 @@ typedef struct {
     Neighbors neighbors;
     Call call;
     int knocked; // A door that has been looked at and not gone through. See parlor.h
+    Snowfair fair;     // Up the lane, and at the bench. See snowfair.h
     Lakeside osier;    // Rowing, mostly. See homecoming.h
     Together together; // Somebody walking with you, and the tricks. See together.h
     Drawing drawing;
@@ -2104,6 +2129,42 @@ bool circusOn(const Game *g);
 bool circusNext(Game *g);
 const char *togetherVisit(Game *g, int site);
 void togetherTick(Game *g);
+#include "items.h"
+typedef struct {
+    const char *name, *words;
+    int coins;
+    Cost needs;
+} BenchJob;
+extern const BenchJob benchJobs[BENCH_JOBS]; // Three sets, and then three lanterns. See snowfair.h
+extern const char *const lanternNames[TREE_LANTERNS];
+extern const int setCoats[HAND_SETS], setHats[HAND_SETS], setPieces[HAND_SETS];
+bool handMade(const Save *p, int job);
+int madeCount(const Save *p);
+int gripsOn(const Save *p);
+bool hasLantern(const Save *p, int k);
+bool lanternUp(const Save *p, int k);
+int lanternsUp(const Save *p);
+int dishesOut(const Save *p);
+int fairBest(const Save *p, int game);
+int wholeSet(const Save *p);
+bool validFairBest(unsigned v);
+bool validSnowfair(const Save *p);
+int nextFair(const Save *p);
+Site snowfairSite(const Game *g, Site s, int id);
+Point tinMan(const Game *g, int k);
+bool wayToTheFair(Game *g); // Points the needle there, if there is a way there yet
+void openBench(Game *g);
+int benchJob(const Game *g);
+const char *makeByHand(Save *p, int job);
+void benchInput(Game *g, unsigned h);
+void openStall(Game *g, int game);
+void fairInput(Game *g, Cmd c);
+void snowfairTick(Game *g);
+const char *feastLine(int page);
+bool feastOn(const Game *g);
+bool feastNext(Game *g);
+const char *snowfairVisit(Game *g, int site);
+void wearFinery(Save *p, int id, bool on);
 bool validOsier(const Save *p); // Seven wishes and three houses. See homecoming.h
 bool granted(const Save *p, int k);
 int wishesGranted(const Save *p);

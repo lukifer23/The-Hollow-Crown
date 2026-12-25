@@ -144,6 +144,34 @@ void drawHat(const Joint *neck, int id, int style, float t) {
             rod(j, addV(at, scaleV(out, -.03f)), addV(at, scaleV(out, .022f)), i % 2 ? .07f : .095f, .045f, 7, 0xfffaf0);
         }
     }
+    if (id == HOLLY_CROWN) {
+        ring(j, 1.93f, back, .37f, .37f, .05f, 14, 0x2f7a4a);
+        for (int i = 0; i < 12; i++) {
+            float a = 2 * PI * i / 12, up = i % 2 ? .13f : .04f;
+            V foot = around(a, .37f, 1.95f, back), tip = around(a + .22f, .47f, 1.95f + up, back);
+            rod(j, foot, tip, .075f, .008f, 4, i % 3 ? 0x3f9a5a : 0x2f7a4a);
+        }
+        for (int i = 0; i < 3; i++)
+            star(j, around(.35f + .13f * i, .42f, 1.97f + (i == 1 ? .055f : 0), back), (V){.5f, 0, .86f}, .055f, 0xe8403a);
+    }
+    if (id == BEE_BONNET || id == MOTH_FEELERS) {
+        bool bee = id == BEE_BONNET;
+        loop(j, (V){0, 1.87f, -.01f}, (V){1, 0, 0}, (V){0, .74f, 0}, .325f, bee ? .035f : .022f, 14, bee ? 0xffc62e : 0xdcd4f4);
+        for (int k = -1; k <= 1; k += 2) {
+            float boing = (bee ? .05f : .025f) * sinf(t * (bee ? 5.3f : 1.9f) + k);
+            V a = {.13f * k, 2.13f, .04f}, b = {(.2f + boing) * k, 2.33f, .1f}, c = {(.31f + 2 * boing) * k, 2.46f, .2f};
+            rod(j, a, b, .02f, .017f, 4, bee ? 0x4a3028 : 0xc8bce8);
+            rod(j, b, c, .017f, .012f, 4, bee ? 0x4a3028 : 0xc8bce8);
+            if (bee)
+                rod(j, addV(c, (V){0, -.05f, 0}), addV(c, (V){0, .05f, 0}), .062f, .062f, 7, 0xffc62e);
+            else
+                for (int i = 0; i < 4; i++) { // Little ferns
+                    V m = {b.x + (c.x - b.x) * i / 3.f, b.y + (c.y - b.y) * i / 3.f, b.z + (c.z - b.z) * i / 3.f};
+                    for (int s = -1; s <= 1; s += 2)
+                        rod(j, m, addV(m, (V){.1f * s * (1 - .15f * i), .055f, .02f}), .014f, .004f, 3, 0xeee8ff);
+                }
+        }
+    }
     if (id == MOON_CROWN) {
         ring(j, 1.9f, back, .368f, .374f, .08f, 14, 0xdfe6f5);
         ring(j, 1.89f, back, .38f, .38f, .025f, 14, 0x9aa8cf);
@@ -316,6 +344,8 @@ void fineryPanel(const Game *g) {
             label(541, y + 5, 0, TEAL, "On");
         } else if (own)
             label(541, y + 5, 0, CREAM, "Yours");
+        else if (!finery[i].price)
+            label(526, y + 5, 0, MUTED, "By hand");
         else {
             icon(531, y + 5, 20, I_COIN, GOLD);
             label(557, y + 5, 0, g->p.gold >= finery[i].price ? CREAM : MUTED, "%d", finery[i].price);
@@ -331,7 +361,7 @@ void fineryPanel(const Game *g) {
         label(284, 390, 0, RUST, "%s", why);
     rect(16, 428, 608, 38, INK, 241);
     char act[40];
-    snprintf(act, sizeof act, mine ? on ? "Take off" : "Put on" : g->box.sure ? "Yes, pay %d" : g->box.stall ? "Buy" : "Where to buy", f->price);
+    snprintf(act, sizeof act, mine ? on ? "Take off" : "Put on" : !f->price ? "Show me the way" : g->box.sure ? "Yes, pay %d" : g->box.stall ? "Buy" : "Where to buy", f->price);
     label(-320, 435, 0, CREAM, "A  %s     X  %s     Y  Turn     B  %s", act,
           g->closeUp == (f->place == HAT_PLACE) ? "Zoom" : "Full view", g->box.sure ? "No, wait" : "Back");
 }

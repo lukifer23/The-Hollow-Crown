@@ -212,6 +212,14 @@ Soundscape listenTo(const Game *g) {
         s.water = k == THE_SPOUT ? .2f + .3f * nearSound(p, 11.6f, -2.6f, 8) : 0;
         s.owls = k == TANGLE_HARP ? .2f : 0;
         s.birds = k == OLD_HARROW ? .3f : 0;
+    } else if (a == SNOW_FAIR) {
+        s.theme = M_SNOWFAIR;
+        s.wind = .12f;
+        s.birds = 0;
+    } else if (a == SHED_ROOM) {
+        s.theme = M_SNOWFAIR;
+        s.wind = 0;
+        s.birds = 0;
     } else if (a == OSIER_TOWN) {
         s.theme = M_OSIER;
         s.water = .34f + .12f * clamp((p->z + 12) / 20, 0, 1);

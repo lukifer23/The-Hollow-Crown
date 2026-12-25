@@ -286,6 +286,7 @@ void carryWeapon(Pose *p, const Game *g) {
     p->guard = p->brace > 0;
     p->fisher = g->p.signals == KINGFISHER;
     p->mirror = mirrorShield(&g->p);
+    p->grips = gripsOn(&g->p);
     p->parrying = g->fight.parry > 0;
     if (p->guard && hostile(g, g->fight.focus)) {
         const Enemy *e = &g->enemy[g->fight.focus];

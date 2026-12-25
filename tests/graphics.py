@@ -2091,3 +2091,15 @@ assert ImageChops.difference(osier["theOldRoll"].crop((180,60,460,290)),osier["s
 colors = {k:sum(1 for r,g,b in zip(*[iter(osier["eightLanterns"].crop((180,60,480,290)).tobytes())]*3) if max(r,g,b)>205) for k in (0,)}
 assert colors[0]>250, "nobody lit the lanterns"
 print("PASS a lake, a pink boat, a kitchen under the floor and everybody home")
+fair = capture(("snowThroughTheGate","upTheLane","fiveHoops","tinSnowmen","sixLanterns","lampsUpTheLane","parsnipEatsTheTablecloth","theGreatTree","madeByHand","newCoatNewFriend"), width=640, route="build/midwinter.txt", index="build/midwinter-points.txt", verify=True)
+snow = lambda r,g,b:b>140 and b>=g>=r and g>115
+least(fair,"upTheLane",(0,200,640,440),snow,40000)
+least(fair,"snowThroughTheGate",(220,140,420,380),lambda r,g,b:min(r,g,b)>190,500) # It's come under the gate
+least(fair,"fiveHoops",(200,120,440,310),lambda r,g,b:r>215 and g>190 and b<190 and r-b>50,150) # A ring, and somewhere to put it
+least(fair,"tinSnowmen",(420,120,560,300),lambda r,g,b:max(r,g,b)<60,500) # Five hats
+least(fair,"lampsUpTheLane",(200,60,560,290),lambda r,g,b:r>120 and g<100 and b<90,400) # Somebody's coming
+least(fair,"theGreatTree",(240,0,440,290),lambda r,g,b:g>r+25 and g>b and g<130,9000)
+least(fair,"theGreatTree",(240,0,440,290),lambda r,g,b:max(r,g,b)>200,900) # Every light on it
+least(fair,"newCoatNewFriend",(200,200,440,400),lambda r,g,b:r>150 and g<70 and b<80,5000) # You made that
+assert ImageChops.difference(fair["fiveHoops"].crop((0,120,640,400)),fair["tinSnowmen"].crop((0,120,640,400))).getbbox()
+print("PASS a gate, five hoops, six lanterns, a very long supper and a red coat")

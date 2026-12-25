@@ -171,7 +171,59 @@ static void toOsier(char *list) {
         picture(name);
     }
 }
+// FAIR="name made area x z yaw what n clock ex ey ez yaw pitch;..." is the Midwinter Fair with those bits. "page" n is the feast, "stall" n a game
+// with a shot in the air, "bench" n is a job (add 100 for halfway through it), "talk" n a site, and "walk" just stands there.
+static void atTheFair(char *list) {
+    for (char *s = strtok(list, ";"); s; s = strtok(NULL, ";")) {
+        char name[40], what[20];
+        int area, n, clock;
+        unsigned bits;
+        float x, z, face, ex, ey, ez, ew, ep;
+        assert(sscanf(s, "%39s %x %d %f %f %f %19s %d %d %f %f %f %f %f", name, &bits, &area, &x, &z, &face, what, &n, &clock, &ex, &ey, &ez, &ew, &ep) == 14);
+        Save p = everywhere;
+        p.made = bits, p.fairBest = 0, p.area = area, p.x = x, p.z = z, p.yaw = face, p.clock = clock, p.gold = 240;
+        int set = bits >> 12 & 3;
+        if (set)
+            p.outfit = setCoats[set - 1], wearFinery(&p, setHats[set - 1], true);
+        static Game h;
+        h = (Game){.p = p, .opt = {.mode = 1, .res = 2, .steady = true}};
+        resume(&h, h.p);
+        h.p = p, h.face = face, h.page = PLAY, h.notice = 0;
+        if (!strcmp(what, "page"))
+            h.page = TALK, h.dialog = FEAST_TABLE, h.fair.page = n, h.fair.turning = n == 1 ? 110 : 400, snprintf(h.msg, sizeof h.msg, "%s", feastLine(n)), h.speaking = 400;
+        else if (!strcmp(what, "talk"))
+            interact(&h, n), h.speaking = 400;
+        else if (!strcmp(what, "stall")) {
+            openStall(&h, n);
+            h.fair.aim = .35f;
+            for (int t = 0; t < 70; t++)
+                h.poseTime++, step(&h, (Cmd){.hit = t == 50 ? A : 0});
+            h.notice = 0;
+        } else if (!strcmp(what, "shop")) {
+            openShop(&h, n % 100), h.row = n / 100;
+        } else if (!strcmp(what, "pretty")) {
+            openFinery(&h, true), h.row = n;
+        } else if (!strcmp(what, "bench")) {
+            openBench(&h);
+            h.fair.col = n % 100 / BENCH_ROWS, h.fair.row = n % 100 % BENCH_ROWS;
+            if (n >= 100)
+                h.fair.stroke = 3, h.fair.needle = .1f;
+        }
+        h.tick = 400;
+        for (int t = 0; t < 40; t++) {
+            h.poseTime = 400 + t;
+            where = (V){ex, ey, ez}, toward = ew, tipped = ep, placed = ey != 0;
+            __real_frame(&h);
+            placed = false;
+        }
+        picture(name);
+    }
+}
 bool __wrap_frame(Game *g) {
+    if (getenv("FAIR")) {
+        atTheFair(strdup(getenv("FAIR")));
+        exit(0);
+    }
     if (getenv("LAKE")) {
         toOsier(strdup(getenv("LAKE")));
         exit(0);

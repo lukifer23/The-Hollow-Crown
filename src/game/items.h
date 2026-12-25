@@ -25,6 +25,7 @@ typedef struct {
     int item, coins, improve, make;
     Cost needs[2];
 } Deal;
+enum { SECOND_ONLY = -2, BY_HAND = -3 }; // No quest leads to these. A whole journey does, or a pair of scissors.
 enum { BUY, SELL, KITCHEN, ANVIL, SOUP_BOAT, SHOP_COUNT };
 typedef struct {
     const char *title, *verb;
@@ -81,7 +82,10 @@ enum {
     LAMP_CAPE = 179,
     DAWN_COAT = 180,
     STORY_COAT = 181,
-    STAR_CAPE = 182
+    STAR_CAPE = 182,
+    BERRY_COAT = 183, // Made by hand. See snowfair.h
+    BEE_COAT = 184,
+    MOTH_COAT = 185
 };
 typedef struct {
     int id, quest;

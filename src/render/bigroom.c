@@ -362,9 +362,11 @@ void backYard(void) {
         }
     }
     for (int i = 0; i < 7; i++) {
-        panel(-w + (2 * i + 1) * w / 7, d - .15f, true, w / 7 - .06f, i + 3);
+        if (i != 4) // That one's a gate
+            panel(-w + (2 * i + 1) * w / 7, d - .15f, true, w / 7 - .06f, i + 3);
         box3(-w + 2 * i * w / 7, 0, d - .15f, .1f, 2, .1f, 0x8a5e3c);
     }
+    laneGate();
     // Outside: other people's trees, and the roofs of the village
     for (int i = 0; i < 26; i++) {
         float a = i * 2 * PI / 26, r = 16 + 3 * (i * 7 % 3), x = r * sinf(a), z = r * cosf(a) * .95f;

@@ -134,6 +134,9 @@ void bandScene(const Game *g); // Everything on the south green. See band.c
 void bandCamera(const Game *g);
 void rowBoat(V at, float yaw, float lean, Color paint, bool stripe);
 bool osierCamera(const Game *g);
+bool snowfairCamera(const Game *g);
+void stallPanel(const Game *g);
+void benchPanel(const Game *g);
 bool togetherCamera(const Game *g); // A good place for two, or a circus
 bool sittingTogether(const Game *g);
 void bandPlayer(const Game *g);

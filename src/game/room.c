@@ -31,6 +31,9 @@ static const Furnishing catalogue[FURNITURE_IDS] = {
     [BOOK_STAND] = {.name = "Stand for the big book",
                     .source = "Say hello to sixty people.",
                     .nook = true},
+    [BERRY_ROCKER] = {.name = "Berry rocking chair", .source = "Make it in the shed at the Midwinter Fair.", .nook = true},
+    [HIVE_LAMP] = {.name = "Beehive lamp", .source = "Make it in the shed at the Midwinter Fair."},
+    [WING_SCREEN] = {.name = "Moth-wing screen", .source = "Make it in the shed at the Midwinter Fair.", .nook = true},
     [SOUVENIR] = {.name = "Something from last time",
                   .source = "Bring one thing along on another dawn."},
     [BARLEY_BOX] = {.name = "Barley music box",
@@ -132,6 +135,10 @@ bool knownDesign(const Save *p, int id) {
         return chairsTried(p) == CHAIRS;
     case BOOK_STAND:
         return folkCount(p) >= ENOUGH_FOLK;
+    case BERRY_ROCKER:
+    case HIVE_LAMP:
+    case WING_SCREEN:
+        return handMade(p, (id - BERRY_ROCKER) * SET_PARTS + MADE_PIECE);
     case SOUVENIR:
         return p->again;
     case OTTER_PRINT:
