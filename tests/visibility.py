@@ -94,3 +94,4 @@ compare("fardoors", ("toastDoor toastWorks purl bubbleHouse bubbles quietDoor mi
                      "toyMender cocoaDoor chocolateTap").split())
 compare("whatsnext", ("card1 card2 card4 card6 card8 card11 chairWheel chairBarrel chairDrift newsSoFar").split())
 compare("readyornot", "gapInTheStars rimesLamp starlessIsle teaCozy nought lastStar atchoo upHigh gotYou allFour fourNewStars".split())
+compare("flyingteapot", "notAHouse floatingTea bigTeaLeaf offComesTheCozy itsATeapot insideTheTeapot halfwayRock mizzle rumble sevenInTheFold fiveLegs notHereEither numberFive".split())

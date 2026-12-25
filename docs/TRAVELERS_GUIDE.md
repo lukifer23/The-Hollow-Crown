@@ -2479,6 +2479,33 @@ Saltwake is a walk south from Brindlewick on the salt road, and it's open from y
 
 </details>
 
+## The Flying Teapot
+
+**The forty-seventh chapter, and there's nothing to fight in it.** Once there are four new stars up, go back to the Starless Isles and talk to Nought. Rime's lamp still takes you.
+
+![The Flying Teapot in four pictures: a striped cozy rising off a blue and white teapot, the teapot flying through rings of steam, a cloud sheep trotting into a round fold, and a star with a smile popping out of a sheep suit](shots/teapot/teapot.jpg)
+
+1. **Tea.** Three brown balls of it are floating about. Jump up underneath one.
+2. **A leaf and a light.** The leaf's on the west island, and the light's on the bent post up north.
+3. **Put the kettle on.** It's the little step by Nought's front door. Then hold on to your hat.
+4. **Take the big spoon,** inside. Steer through the rings of steam with the stick or the D-pad. You can't crash, and sheep are soft. **B** lets the teapot do it.
+5. **Halfway Rock.** Mizzle's sheep are out. Walk up behind one, and it trots away from you, so get it between you and the gap in the round fence.
+6. **Count the legs.**
+
+![Two close-ups on Halfway Rock: Mizzle, with purple hair and a shepherd's crook, and Rumble, a small thundercloud with one ear up](shots/teapot/rock.jpg)
+
+You get a **small tea cozy** at the end. It goes on your head. Your best flight is in the journal, and it's out of twelve. When it's all done, chat to Mizzle for a bit and somebody will leave the gap open again.
+
+There's a new waybell on the rock, called Tinkle, so you can go straight back. The signpost has four arrows on it, and somebody has crossed them all out. **Those are for next time.**
+
+<details>
+<summary>Stuck?</summary>
+
+* **A sheep won't go in:** go right round to the other side of it first. If it's by the edge, it'll nip back past you, and that's all right.
+* **They all look the same:** they do, from the front.
+
+</details>
+
 ## The Midwinter Fair
 
 **Look at the back fence.** If you've got the cottage, there's a gate in it now, with bunting on the top and snow coming in underneath. It's always just getting dark up there, and it's always snowing a bit.

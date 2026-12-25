@@ -26,7 +26,7 @@ void windLift(Game *g, Cmd c) {
         else
             g->vy = fmaxf(-1.21f, g->vy - 17 * DT);
     } else {
-        g->vy -= (g->p.area == STARLESS ? ISLE_FALL : 17) * DT;
+        g->vy -= (airy(g->p.area) ? ISLE_FALL : 17) * DT;
         if (was && (c.hit & B))
             g->vy = fminf(-5.6f, g->vy);
     }

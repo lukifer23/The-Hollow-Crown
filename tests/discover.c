@@ -11,7 +11,7 @@ static const Save everywhere = {.windows = 15, .made = SAW_SNOWFAIR | 4095u | 63
                                 .knock = ENTERED_BOUGH | MET_JOSS, .frost = FROST_KNOWN, .crypt = CRYPT_BITS, .briar = BRIAR_BITS, .wild = WILD_BITS, .court = COURT_BITS,
                                 .inn = INN_OPENED | (CELLAR_HOARD * 2 - READ_CELLAR) | (HIRED_FIG * 2 - 1),
                                 .hold = HOLD_BITS, .march = MARCH_BITS, .marchSites = MARCH_SIGHTS, .choir = (CHOIR_BITS & ~BELL_CHOSEN) | BELL_HOME, .ember = EMBER_BITS & ~SEAM_TODAY, .deep = DEEP_BITS,
-                                .coast = COAST_BITS, .city = CITY_BITS, .table = TABLE_BITS & ~RETURNED_HOURS, .skies = 0x1ff, .pets = 15u * MET_PET | 4u << BOND | 4u << (BOND + 3) | 4u << (BOND + 6) | 3u << LESSONS, .heardTunes = {~0u, (1u << (THEMES - 32)) - 1}, .bells = 1, .calls = 4095, .visits = TOAST_SHARE - 1, .sunrises = 1, .frames = FRAMES_BITS, .arms = SAW_CELLAR | MET_VELVET | 0xff, .oddities = ODD_BITS, .keeping = 0xffffff | 7u * SET_SHOWN, .snow = MET_YARA | WOKE_RIME | RANG_GONG, .suns = SUNS_ALL, .isles = LOOKED_UP * 2 - 1, .gully = (GULLY_BITS & ~(HAD_SUPPER | 7 * GAVE_BACK)) | BORROWED * GAVE_BACK,
+                                .coast = COAST_BITS, .city = CITY_BITS, .table = TABLE_BITS & ~RETURNED_HOURS, .skies = 0x1ff, .pets = 15u * MET_PET | 4u << BOND | 4u << (BOND + 3) | 4u << (BOND + 6) | 3u << LESSONS, .heardTunes = {~0u, ~0u, (1u << (THEMES - 64)) - 1}, .bells = 1, .calls = 4095, .visits = TOAST_SHARE - 1, .sunrises = 1, .frames = FRAMES_BITS, .arms = SAW_CELLAR | MET_VELVET | 0xff, .oddities = ODD_BITS, .keeping = 0xffffff | 7u * SET_SHOWN, .snow = MET_YARA | WOKE_RIME | RANG_GONG, .suns = SUNS_ALL, .isles = LOOKED_UP * 2 - 1, .teapot = FIFTH_UP * 2 - 1, .gully = (GULLY_BITS & ~(HAD_SUPPER | 7 * GAVE_BACK)) | BORROWED * GAVE_BACK,
                                 .wildLife = {WILLOWS_DISTRICT | ACTION_NOTED, GREYWATER | ACTION_NOTED, WHITE_SPINE | ACTION_NOTED, ROOT_EDGE | ACTION_NOTED,
                                              BOUGH_PATHS | ACTION_NOTED, EMBER_TOWN | ACTION_NOTED, SHINING_SHORE | ACTION_NOTED, CAPITAL_STREETS | ACTION_NOTED}};
 
@@ -172,7 +172,7 @@ void boardChecks(void) {
     static const int chapters[] = {Q_KEEPER, Q_EMBER, Q_DEEP, Q_COAST, Q_CITY, Q_MEETING};
     for (int i = 0; i < COUNT(chapters); i++) {
         Save p = everywhere;
-        p.isles = 0;
+        p.isles = p.teapot = 0;
         if (chapters[i] < Q_MEETING)
             p.table = 0, memset(p.news, 0, sizeof p.news);
         if (chapters[i] < Q_CITY)
@@ -307,7 +307,7 @@ void boardChecks(void) {
                 p.skies = 0;
                 break;
             case SIDE_TUNES:
-                p.heardTunes[0] = p.heardTunes[1] = 0;
+                memset(p.heardTunes, 0, sizeof p.heardTunes);
                 break;
             case SIDE_FRIENDS:
                 p.pets &= ~(7u << BOND);
@@ -353,7 +353,7 @@ void boardChecks(void) {
                 p.visits &= ~(3u * TOAST_SHARE | 3u * QUIET_SHARE | 3u * COCOA_SHARE), p.toastTill = p.quietTill = p.cocoaTill = 0;
                 break;
             case SIDE_BELLS:
-                p.bells = 0;
+                p.bells = p.moreBells = 0;
                 break;
             case SIDE_KITTENS:
                 p.homes &= ~(CATS_HOME | 7u * HOUSE_CAT | (unsigned)FOUND_KITTEN << CAT_HOUSE | (unsigned)FOUND_KITTEN << TOR_HOUSE);
@@ -404,7 +404,7 @@ static void ringTo(int from, int to) {
     cmd((Cmd){0});
     assert(nearest(&g) == bellSite(from));
     press(A);
-    assert(g.page == FAR_MAP && g.far.ring && g.far.at == from && (g.p.bells >> from & 1));
+    assert(g.page == FAR_MAP && g.far.ring && g.far.at == from && bellRung(&g.p, from));
     int turns = 0;
     while (g.far.at != to) {
         press(R);
@@ -449,7 +449,7 @@ void waybellChecks(void) {
                 cmd((Cmd){0});
             assert(g.p.hp >= hp && g.p.area == farStops[to].area);
             Save kept = safeProfile(&g), back;
-            assert(valid(&kept) && writeSave(g.slot, &kept) && load(g.slot, &back) == SLOT_READY && back.bells == g.p.bells && back.area == g.p.area);
+            assert(valid(&kept) && writeSave(g.slot, &kept) && load(g.slot, &back) == SLOT_READY && back.bells == g.p.bells && back.moreBells == g.p.moreBells && back.area == g.p.area);
             trips++;
         }
     }
@@ -500,9 +500,9 @@ void waybellChecks(void) {
     press(START), press(L), press(R), press(A);
     assert(g.page == PLAY && g.p.area == FIELD);
     // Nobody can write themselves a bell that isn't there.
-    p.bells = WAYBELL_BITS;
+    p.bells = FIRST_BELLS, p.moreBells = MORE_BELLS;
     assert(valid(&p));
-    p.bells = 1u << FAR_STOPS;
+    *(FAR_STOPS < 32 ? &p.bells : &p.moreBells) |= 1u << FAR_STOPS % 32;
     assert(!valid(&p));
     printf("PASS %d journeys by bell, and every one lands somewhere quiet\n", trips);
 }
@@ -591,7 +591,7 @@ void fineryChecks(void) {
         before = p;
         assert(buyFinery(&p, i) && !memcmp(&p, &before, sizeof p)); // Never twice
     }
-    assert(!p.gold && fineryOwned(&p) == HOLLY_CROWN && p.finery == FINERY_BITS);
+    assert(!p.gold && fineryOwned(&p) == HOLLY_CROWN + 1 && ownsFinery(&p, COZY_HAT) && p.finery == FINERY_BITS);
     // The reader wants its records in order. A bow and a needle used to be written
     // the wrong way round, and then nothing could be saved until the needle was let go.
     for (int bare = 0; bare < 2; bare++)
@@ -820,6 +820,10 @@ void spotChecks(void) {
     p.again = 0;
     static const unsigned gap[] = {STARS_UP * 2 - 1, STARS_UP - 1, (HEARD_COUNT * 2 - 1) | FOUND_SNEEZER | FOUND_HIGH | RAN_OFF, (HEARD_COUNT * 2 - 1) | FOUND_SNEEZER, HEARD_COUNT * 2 - 1, MET_NOUGHT * 2 - 1,
                                    ON_ISLE * 2 - 1, LIT_HOMEWARD * 2 - 1, ASKED_YARA | LAMP_BITS, ASKED_YARA | GOT_RING | GOT_GLASS, ASKED_YARA | GOT_WICK, ASKED_YARA, 0};
+    static const unsigned pot[] = {FOUND_FIFTH * 2 - 1, SHEEP_HOME * 2 - 1, MET_MIZZLE * 2 - 1, SAW_HALFWAY * 2 - 1, ABOARD_POT * 2 - 1, KETTLE_ON * 2 - 1, KETTLE_ON - 1,
+                                   ASKED_POT | GOT_SPARK | GOT_TEA_LEAF, ASKED_POT | ALL_TEA, ASKED_POT, 0};
+    for (int i = 0; i < COUNT(pot); i++)
+        p.teapot = pot[i], stepsAgree(p, &stories), waysFromEverywhere(p, &asked);
     for (int i = 0; i < COUNT(gap); i++)
         p.isles = gap[i], stepsAgree(p, &stories), waysFromEverywhere(p, &asked);
     p.table = 0, memset(p.news, 0, sizeof p.news), stepsAgree(p, &stories), waysFromEverywhere(p, &asked);

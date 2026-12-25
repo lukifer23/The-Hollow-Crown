@@ -1710,6 +1710,43 @@ def ready_or_not(a):
     star(84,108,29,MILK)
 
 
+def not_a_house(a):
+    # Up goes the cozy, just like a hat.
+    a.stars()
+    for x,y,r in ((34,150,26),(134,152,28),(84,166,34)): a.disc(x,y,r,INK); a.disc(x,y,r-3,INDIGO)
+    a.poly(INK,(4,170),(84,152),(164,170),(130,190),(38,190)); a.poly(PINE,(12,171),(84,156),(156,171),(126,187),(42,187))
+    a.line(INK,13,(42,132),(22,120),(16,98)); a.line(MILK,7,(42,132),(23,119),(17,99))
+    for k in range(9): a.line(INK,11,polar(128,128,18,-1.4+k*.32),polar(128,128,18,-1.08+k*.32))
+    for k in range(9): a.line(SEA,5.4,polar(128,128,18,-1.4+k*.32),polar(128,128,18,-1.08+k*.32))
+    a.disc(84,128,41,INK); a.disc(84,128,37.6,MILK); a.poly(SEA,(46.6,122),(121.4,122),(121.4,137),(46.6,137))
+    for i in range(4): a.flare(57+18*i,129.5,GILT,6)
+    a.poly(INK,(54,98),(114,98),(106,84),(62,84)); a.poly(SEA,(59,95.6),(109,95.6),(103,87),(65,87)); a.disc(84,81,6,INK); a.disc(84,81,4,GILT)
+    a.disc(84,152,10.6,INK); a.disc(84,152,8,PINE); a.disc(87.6,152,1.4,GILT)
+    band=((62,HONEY),(52,RUST),(42,MILK),(32,SEA),(22,RUST)); lift=66
+    a.poly(INK,(40,lift+3),(128,lift+3),(118,30),(98,10),(70,10),(50,30))
+    edge=[(43,64.6),(47,52),(51,40),(58,29),(69,19),(80,12.6)]
+    for i in range(5):
+        (x0,y0),(x1,y1)=edge[i],edge[i+1]; a.poly((RUST,MILK,SEA,HONEY,RUST)[i],(x0,y0),(168-x0,y0),(168-x1,y1),(x1,y1))
+    a.disc(84,10,8.4,INK); a.disc(84,10,6,SEA)
+    for x in (56,84,112): a.line(MILK,2,(x-3,80),(x,75),(x-2,71))
+
+
+def count_the_legs(a):
+    # One, two, three, four.
+    a.stars(); a.halo(84,96,46)
+    a.poly(INK,(0,152),(60,142),(168,152),(168,192),(0,192)); a.poly(PINE,(0,156),(60,146),(168,156),(168,192),(0,192))
+    for i,x in enumerate((54,70,86,102,118)):
+        a.line(INK,10,(x,118),(x+(2 if i%2 else -2),160)); a.line(GILT if i==2 else INDIGO,5.4,(x,118),(x+(2 if i%2 else -2),157))
+    for x,y,r in ((58,104,22),(82,94,26),(108,100,24),(72,116,20),(100,116,20)): a.disc(x,y,r+3,INK)
+    for x,y,r in ((58,104,22),(82,94,26),(108,100,24),(72,116,20),(100,116,20)): a.disc(x,y,r,MILK)
+    for x,y in ((62,98),(84,88),(106,96),(78,112),(98,114)): a.line(HONEY,1.6,(x-6,y),(x-2,y+4),(x+4,y+3),(x+6,y-2))
+    a.disc(136,88,17,INK); a.disc(136,88,14,WINE); a.disc(130,73,11,INK); a.disc(130,73,8.4,MILK)
+    a.disc(140,85,3.4,MILK); a.disc(141,85,1.6,INK); a.line(INK,2,(138,94),(143,95),(147,92)); a.disc(146,90,2,POP)
+    a.poly(INK,(116,78),(104,70),(121,70)); a.poly(WINE,(116,76),(108,72),(120,72))
+    for x in (12,34,142,162): a.line(INK,7,(x,138),(x,172)); a.line(HONEY,3.4,(x,140),(x,170))
+    for y in (148,160): a.line(INK,5,(4,y),(42,y)); a.line(HONEY,2.2,(4,y),(42,y)); a.line(INK,5,(134,y),(168,y)); a.line(HONEY,2.2,(134,y),(168,y))
+
+
 def main():
     pages = [(morning, WINE, POP), (tune, INDIGO, SEA), (road, PINE, MILK),
              (wheel, INK, SEA), (school, INK, PINE), (band, INDIGO, WINE),
@@ -1729,12 +1766,12 @@ def main():
     pages[35:35] = [(town_that_whispers, INDIGO, PINE), (the_low_song, INK, WINE), (afraid_of_the_dark, INK, WINE)]
     pages[38:38] = [(the_sea_gives_it_back, INDIGO, SEA), (the_small_chair, INK, WINE), (nice_to_look_at, INDIGO, WINE)]
     pages[41:41] = [(one_lit_window, INDIGO, WINE), (the_same_cough, INK, WINE), (behind_the_curtain, INDIGO, WINE)]
-    pages[44:44] = [(five_chairs, INDIGO, INK), (he_got_up, WINE, POP), (shared_dawn, INDIGO, SEA), (returned_hours, INDIGO, WINE), (untied_rope, INK, SEA), (same_road, INDIGO, WINE), (gap_in_the_stars, INDIGO, SEA), (ready_or_not, INK, WINE)]
-    assert len(pages)==55
+    pages[44:44] = [(five_chairs, INDIGO, INK), (he_got_up, WINE, POP), (shared_dawn, INDIGO, SEA), (returned_hours, INDIGO, WINE), (untied_rope, INK, SEA), (same_road, INDIGO, WINE), (gap_in_the_stars, INDIGO, SEA), (ready_or_not, INK, WINE), (not_a_house, INDIGO, WINE), (count_the_legs, INK, SEA)]
+    assert len(pages)==57
     # As many rows as it takes. The game counts the same way.
     art = Image.new("RGB", (W*8, H*((len(pages)+7)//8)), INK)
     for i, (carve, top, bottom) in enumerate(pages):
-        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<50 else i-38, top, bottom)
+        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<50 else i-38 if i<52 else i+60 if i<54 else i-40, top, bottom)
         carve(page)
         art.paste(page.finish(), (i%8*W, i//8*H))
     target = Path("build")

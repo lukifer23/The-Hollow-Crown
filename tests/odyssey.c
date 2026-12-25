@@ -820,11 +820,24 @@ void odysseyWalk(void) {
     use(LEAVE);
     starsWalk();
     reached(Q_STARS);
+    assert(samePages(finishedStories(&g.p), firstPages(Q_TEAPOT)));
+    press(SELECT);
+    press(SHOT);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_TEAPOT && samePages(g.index.missing, onePage(Q_TEAPOT)));
+    mark("allFortySix");
+    press(B);
+    press(X);
+    // And one that won't lie flat.
+    assert(g.page == BOOK && g.hint == 2 && strstr(loosePage(&g.p), "my house"));
+    press(B);
+    assert(g.page == PLAY);
+    teapotWalk();
+    reached(Q_TEAPOT);
     assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT && !anyPages(g.index.missing));
-    mark("allFortySix");
+    mark("allFortySeven");
     press(B);
     press(X);
     assert(g.page == PLAY && strstr(g.msg, "All quests complete"));

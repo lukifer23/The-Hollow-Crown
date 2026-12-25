@@ -203,10 +203,10 @@ static void records(void) {
     p.boxTune = THEMES + 1;
     assert(!valid(&p));
     p.boxTune = 0;
-    p.heardTunes[1] = 1u << (THEMES - 32);
+    p.heardTunes[2] = 1u << (THEMES - 64);
     assert(!valid(&p));
     // Out and back again
-    p.heardTunes[1] = 1u << (THEMES - 33);
+    p.heardTunes[2] = 1u << (THEMES - 65), p.heardTunes[1] = 1u << 31;
     p.boxTune = THEMES;
     p.skies = MET_IZZY | 5 | 2u << SNOW_ROLLED | 3u << SNOWMEN;
     assert(valid(&p) && writeSave(2, &p));

@@ -36,7 +36,8 @@ const char *questTitle(int i) {
         [Q_COAST] = "Whose Chair Is It?",
         [Q_CITY] = "Letter Forty-Two",
         [Q_MEETING] = "Room for One More",
-        [Q_STARS] = "Ready or Not"};
+        [Q_STARS] = "Ready or Not",
+        [Q_TEAPOT] = "The Flying Teapot"};
     return titles[i];
 }
 
@@ -269,6 +270,8 @@ const char *hintFor(const Game *g, int quest) {
     if (p->area == THORNWILD)
         return "The camp is at the south end, and nothing crosses the gold line. The hunt book at Owlhold says what "
                "to look for. Read three signs and then look around.";
+    if (teapotTask(p, quest) && teapotHint(g, quest))
+        return teapotHint(g, quest);
     if (islesTask(p, quest) && islesHint(g, quest))
         return islesHint(g, quest);
     if (tableTask(p, quest))

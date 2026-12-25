@@ -85,6 +85,9 @@ static void games(void) {
     t.page = PLAY;
     visitSite(&t, HOMEWARD_LAMP);
     assert(t.p.area == STARLESS && !hidingNow(&t));
+    assert(says(NOUGHT, "secret") && !hidingNow(&t)); // Something to tell you, once, and it's back to the game
+    t.p.teapot = FIFTH_UP * 2 - 1;
+    assert(valid(&t.p));
     unsigned seen = 0;
     int gold = t.p.gold, xp = t.p.xp;
     for (int n = 0; n < 40; n++) {
@@ -213,7 +216,7 @@ static void steer(float x, float z, unsigned hit) {
     float push = d < .25f ? 0 : 1;
     cmd((Cmd){.x = d > .01f ? push * (dx * c - dz * s) / d : 0, .z = d > .01f ? push * (dx * s + dz * c) / d : 0, .hit = hit, .held = hit});
 }
-static void hop(int to, float x, float z) { // From wherever this is, to a place on another stone
+void isleHop(int to, float x, float z) { // From wherever this is, to a place on another stone
     const Islet *a = islets + under(), *b = islets + to;
     float d = dist(b->x - a->x, b->z - a->z), k = (a->r - .7f) / d;
     look(b->x, b->z, .22f);
@@ -280,12 +283,12 @@ void starsWalk(void) {
     look(0, 0, .06f);
     pauseSteps(260);
     mark("starlessIsle");
-    hop(1, -1.7f, -11.6f);
-    hop(2, 2.2f, -7.8f);
+    isleHop(1, -1.7f, -11.6f);
+    isleHop(2, 2.2f, -7.8f);
     look(islets[3].x, islets[3].z, .18f);
     pauseSteps(20);
     mark("teaCozy");
-    hop(3, .3f, -1.6f);
+    isleHop(3, .3f, -1.6f);
     go(-.9f, 3.4f);
     look(sites[NOUGHT].x, sites[NOUGHT].z, .06f);
     signSays(NOUGHT, "three hundred years", "nought");
@@ -293,13 +296,13 @@ void starsWalk(void) {
     look(sites[LAST_STAR].x, sites[LAST_STAR].z + 1.2f, .06f);
     signSays(LAST_STAR, "PLAYING", "lastStar");
     go(-3.4f, 1);
-    hop(4, -11.6f, 3.4f);
+    isleHop(4, -11.6f, 3.4f);
     look(sites[SNEEZY_BUCKET].x, sites[SNEEZY_BUCKET].z + 1, .2f);
     signSays(SNEEZY_BUCKET, "ATCHOO", "atchoo");
-    hop(3, -4.5f, 1);
+    isleHop(3, -4.5f, 1);
     go(0, 1);
     go(.9f, 7.2f);
-    hop(5, .6f, 14);
+    isleHop(5, .6f, 14);
     look(.6f, 16, -.2f);
     pauseSteps(30);
     mark("upHigh");
@@ -308,19 +311,19 @@ void starsWalk(void) {
     while (g.y > 0)
         cmd((Cmd){0});
     assert(starsFound(&g.p) == 2);
-    hop(3, .6f, 7.6f);
+    isleHop(3, .6f, 7.6f);
     go(.3f, 5.4f);
     go(1.4f, 3.4f);
     go(4.6f, 3.2f);
-    hop(6, 10.8f, 4.4f);
+    isleHop(6, 10.8f, 4.4f);
     go(11.4f, 4.6f);
-    hop(7, 13.2f, 10.8f);
-    hop(8, 9.2f, 16.6f);
+    isleHop(7, 13.2f, 10.8f);
+    isleHop(8, 9.2f, 16.6f);
     look(sites[RUNAWAY + 2].x, sites[RUNAWAY + 2].z, .15f);
     signSays(RUNAWAY + 2, "laughing", "gotYou");
     assert(starsFound(&g.p) == HIDING);
-    hop(5, 2.4f, 14.4f);
-    hop(3, .6f, 7.6f);
+    isleHop(5, 2.4f, 14.4f);
+    isleHop(3, .6f, 7.6f);
     go(.3f, 5.4f);
     go(1.1f, 3.6f);
     look(sites[LAST_STAR].x, sites[LAST_STAR].z + 1.2f, .06f);
@@ -330,9 +333,9 @@ void starsWalk(void) {
     mark("allFour");
     pauseSteps(RISING_TICKS);
     go(.3f, 0);
-    hop(2, 2.2f, -7.8f);
-    hop(1, -1.7f, -11.6f);
-    hop(0, 0, -17.4f);
+    isleHop(2, 2.2f, -7.8f);
+    isleHop(1, -1.7f, -11.6f);
+    isleHop(0, 0, -17.4f);
     strollTo(ISLE_FLIGHT);
     use(ISLE_FLIGHT);
     assert(g.p.area == FIELD && completed(&g.p, Q_STARS));

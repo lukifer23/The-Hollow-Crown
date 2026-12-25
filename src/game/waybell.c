@@ -35,7 +35,8 @@ static const struct {
     [MAP_WINTER] = {"Icicle", "Icicle goes TINK. It's doing its best."},
     [MAP_GULLY] = {"Borrowed", "Borrowed has a label on it. It says NOT OURS. SORRY. BACK SOON."},
     [MAP_ISLES] = {"Feather", "You ring Feather, and Feather drifts off, and you have to go and fetch it back."},
-    [MAP_OSIER] = {"Puddle", "Puddle has a drip in it. You ring it, and it goes ding, and then it goes plip."}};
+    [MAP_OSIER] = {"Puddle", "Puddle has a drip in it. You ring it, and it goes ding, and then it goes plip."},
+    [MAP_HALFWAY] = {"Tinkle", "Tinkle was a sheep's bell first. If you ring it, six sheep come and look at you."}};
 
 const char *bellWords(const Save *p, int stop) {
     return farFound(p) < 2 ? "It hums. Find somewhere new, and then ring it. It'll know the way." : bells[stop].first;
@@ -47,7 +48,10 @@ int bellSite(int stop) {
     return WAYBELL + stop;
 }
 int bellsRung(const Save *p) {
-    return __builtin_popcount(p->bells);
+    return __builtin_popcount(p->bells) + __builtin_popcount(p->moreBells);
+}
+bool bellRung(const Save *p, int stop) {
+    return (unsigned)stop < FAR_STOPS && (stop < 32 ? p->bells : p->moreBells) >> stop % 32 & 1;
 }
 bool bellReady(const Save *p, int stop) {
     return (unsigned)stop < FAR_STOPS && farState(p, stop) == PLACE_BEEN;
@@ -73,8 +77,8 @@ void pealTick(Game *g) {
 void ringWaybell(Game *g, int site) {
     Save *p = &g->p;
     int stop = site - WAYBELL;
-    if (!(p->bells >> stop & 1)) {
-        p->bells |= 1u << stop;
+    if (!bellRung(p, stop)) {
+        *(stop < 32 ? &p->bells : &p->moreBells) |= 1u << stop % 32;
         g->save = 1;
     }
     openFarMap(g);

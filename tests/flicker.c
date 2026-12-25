@@ -327,7 +327,7 @@ int main(int argc, char **argv) {
             scan("The weather station", true, one ? 20 : 0);
             places_++;
         }
-        g.p = (Save){.hp = 100, .area = TREASURE_HALL, .x = 0, .z = 4.6f, .heardTunes = {~0u, (1u << (THEMES - 32)) - 1}, .boxTune = 3, .weapon = SWORD, .flags = ARMED | DEED};
+        g.p = (Save){.hp = 100, .area = TREASURE_HALL, .x = 0, .z = 4.6f, .heardTunes = {~0u, ~0u, (1u << (THEMES - 64)) - 1}, .boxTune = 3, .weapon = SWORD, .flags = ARMED | DEED};
         nv = 0;
         country = TREASURE_HALL;
         eye = (V){0, 2, 4};
@@ -723,6 +723,47 @@ int main(int argc, char **argv) {
             islesScene(&g);
             scan("The first isle", false, one ? 20 : 0);
             places_++;
+        }
+        { // The teapot with its cozy on, half off and off, number five on the lid, and the tea
+            const unsigned pot[] = {ASKED_POT, KETTLE_ON - 1, KETTLE_ON * 2 - 1, FOUND_FIFTH * 2 - 1, FIFTH_UP * 2 - 1, KETTLE_ON - 1};
+            for (int k = 0; k < COUNT(pot) + 2; k++) {
+                g = (Game){.page = PLAY, .poseTime = 77 + 40 * k};
+                g.p = (Save){.hp = 100, .weapon = SWORD, .area = STARLESS, .x = 0, .z = 0, .flags = ARMED | DEED, .snow = MET_YARA | WOKE_RIME, .isles = LOOKED_UP * 2 - 1, .teapot = pot[k < COUNT(pot) ? k : COUNT(pot) - 1]};
+                if (k >= COUNT(pot) - 1) // Three pages of the kettle boiling
+                    g.page = TALK, g.dialog = POT_STEP, g.teapot.page = 2 + k - (COUNT(pot) - 1), g.teapot.turning = 90;
+                eye = (V){0, 2, -6};
+                nv = 0;
+                islesScene(&g);
+                scan("The teapot", false, one ? 20 : 0);
+                places_++;
+            }
+            country = HALFWAY;
+            wide = places[HALFWAY].width + 3, deep = places[HALFWAY].depth + 3;
+            const unsigned rock[] = {SAW_HALFWAY * 2 - 1, SHEEP_HOME * 2 - 1, FOUND_FIFTH * 2 - 1, FIFTH_UP * 2 - 1};
+            for (int k = 0; k < COUNT(rock); k++) {
+                resume(&g, (Save){.hp = 100, .weapon = SWORD, .area = HALFWAY, .x = 0, .z = 0, .flags = ARMED | DEED, .snow = MET_YARA | WOKE_RIME, .isles = LOOKED_UP * 2 - 1, .teapot = rock[k]});
+                g.page = PLAY, g.poseTime = 77 + 40 * k;
+                teapotTick(&g);
+                eye = (V){0, 2, -6};
+                nv = 0;
+                room(HALFWAY);
+                halfwayScene(&g);
+                scan("Halfway Rock", false, one ? 20 : 0);
+                places_++;
+            }
+            country = TEAPOT_ROOM;
+            wide = places[TEAPOT_ROOM].width + .1f, deep = places[TEAPOT_ROOM].depth + .1f;
+            for (int k = 0; k < 3; k++) {
+                g = (Game){.page = PLAY, .poseTime = 77 + 40 * k};
+                g.p = (Save){.hp = 100, .area = TEAPOT_ROOM, .x = 0, .z = -3, .isles = LOOKED_UP * 2 - 1, .teapot = rock[k]};
+                eye = (V){0, 2, -3};
+                nv = 0;
+                room(TEAPOT_ROOM);
+                teapotScene(&g);
+                scan("Inside the teapot", false, one ? 20 : 0);
+                places_++;
+            }
+            country = STARLESS;
         }
         wide = deep = 1e9f;
         const unsigned lamps[] = {ASKED_YARA, ASKED_YARA | GOT_RING, ASKED_YARA | GOT_RING | GOT_GLASS, ASKED_YARA | LAMP_BITS, ASKED_YARA | LAMP_BITS | LIT_HOMEWARD};

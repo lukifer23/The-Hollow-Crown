@@ -19,10 +19,13 @@ const Finery finery[FINERY_COUNT] = {
     {"Small gold crown", "Bellwings like shiny things. This is the shiniest.", 130, BELLWING_PLACE},
     {"Holly crown", "Real holly, with the prickles turned outward. Made by hand.", 0, HAT_PLACE},
     {"Bee bonnet", "Two feelers on springs. They boing. Made by hand.", 0, HAT_PLACE},
-    {"Moth feelers", "Two silver ferns. They like lamps. Made by hand.", 0, HAT_PLACE}};
+    {"Moth feelers", "Two silver ferns. They like lamps. Made by hand.", 0, HAT_PLACE},
+    {"Small tea cozy", "Nought knitted it. It fits a small teapot, or a head.", 0, HAT_PLACE}};
 _Static_assert((int)FINERY_COUNT < (int)WORN_MASK && (int)FINERY_PLACES * (int)WORN_SHIFT < 32, "one word for what's on");
 
 bool ownsFinery(const Save *p, int id) {
+    if (id == COZY_HAT)
+        return p->teapot & FIFTH_UP;
     if (id >= HOLLY_CROWN && id < FINERY_COUNT)
         return handMade(p, (id - HOLLY_CROWN) * SET_PARTS + MADE_HAT);
     return (unsigned)id < FINERY_COUNT && p->finery >> id & 1;
@@ -69,7 +72,7 @@ const char *buyFinery(Save *p, int id) {
     if (why)
         return why;
     if (!finery[id].price)
-        return "This one's made by hand, up at the fair";
+        return id == COZY_HAT ? "Nought is still knitting this one" : "This one's made by hand, up at the fair";
     if (p->gold < finery[id].price)
         return "Not enough coins yet";
     p->gold -= finery[id].price;
@@ -123,6 +126,10 @@ void fineryInput(Game *g, Cmd c) {
         wearFinery(&g->p, id, finerOn(&g->p, finery[id].place) != id);
         g->save = 1;
         g->sound = CHIME;
+        return;
+    }
+    if (id == COZY_HAT) {
+        note(g, potOpen(&g->p) ? "Nought is knitting it, up on the first isle" : "Somebody's still knitting this one");
         return;
     }
     if (!finery[id].price) { // Nobody sells it. You make it

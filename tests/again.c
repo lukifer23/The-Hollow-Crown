@@ -88,6 +88,12 @@ static void wander(int site) {
         trailTo(sites[LEAVE].x, sites[LEAVE].z + .4f);
         use(LEAVE);
     }
+    if (g.p.area == STARLESS) { // From Nought's, the way home has three jumps in it
+        go(.3f, 0);
+        isleHop(2, 2.2f, -7.8f);
+        isleHop(1, -1.7f, -11.6f);
+        isleHop(0, 0, -17.4f);
+    }
     for (int hop = 0; g.p.area != to; hop++) {
         // Owlhold has a door at each end, and the road goes through it.
         static const Task east = {0, MARCH_DOOR, ""}, west = {0, HOLD_OUT, ""};

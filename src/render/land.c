@@ -428,6 +428,10 @@ void room(int a) {
         shedRoom();
     else if (hollowOf(a) >= 0)
         hollowRoom(a);
+    else if (a == HALFWAY)
+        halfwayGround();
+    else if (a == TEAPOT_ROOM)
+        teapotRoom();
     else if (a == STARLESS)
         islesRoom();
     else if (houseOf(a) >= 0)

@@ -38,6 +38,15 @@ phrases = {
     "eclipse": ("Gm F C Dm","bb - . g a bb / a f . c - . / e g . e g c / D a . D . a"),
     "counter": ("Dm C Gm Dm","e a D . e a / E . D c g . / d g a bb . d / f e d d - ."),
     # For rowing to. One pull and a glide, and nobody's in a hurry.
+    # Twelve rings and a spoon to steer with. The tune goes up whenever you do.
+    "liftoff": ("G C D G","d g b - g b / E - D c - a / a d f# - a D / b - g - . ."),
+    "steamring": ("Em C G D","e - b g - b / E - c - a - / D b g - b - / a - f# d - ."),
+    "overthespout": ("C G Am D","G - E c - E / D - b g - - / E - c a - c / D - - a - ."),
+    "sixsheep": ("F C Bb F","f - f a - a / g - g e - - / d - f bb - a / f - - c - ."),
+    "seventhsheep": ("Dm Bb Gm C","a - a f - f / D - bb f - - / g . bb D - bb / c - - . g ."),
+    "backyougo": ("Bb F Gm C","D - bb f - bb / C - a f - - / bb a g - . d / e - g c - ."),
+    "warmcup": ("D G D A","f# - a D - a / b - g d - - / a - f# d - f# / e - - a - ."),
+    "hammock": ("G D Em A","b - - d - g / a - - f# - - / g - b e - - / c# - e a - ."),
     "laneup": ("C F C G","g . C D - C / a - C F - - / g . C E - D / D - b g - -"),
     "supperbell": ("Am F C G","E - E D - C / C - a a - - / g . C E - C / D - - g - -"),
     "goathop": ("F C G C","a . C F - C / E - C g - - / D . b g - b / C - - - . ."),
@@ -299,6 +308,9 @@ pieces = [
     ("CONCERT", 148, "reed", "harp", "everybody allofus _everybody onceagain allofus _onceagain bigfinish everybody"),
     ("FALLING", 178, "viol", "lute", "leafone bonfire _leafone leaftwo leafone _bonfire leaftwo leafone"),
     ("OSIER", 132, "reed", "harp", "rowing overside _rowing tiedup overside _overside rowing tiedup"),
+    ("TEAPOT", 168, "dulcimer", "mallet", "liftoff steamring _liftoff overthespout liftoff _steamring overthespout liftoff"),
+    ("HALFWAY", 112, "reed", "harp", "sixsheep backyougo _sixsheep seventhsheep sixsheep _backyougo seventhsheep sixsheep"),
+    ("KETTLE", 122, "harp", "dulcimer", "warmcup hammock _warmcup hammock warmcup _hammock _warmcup warmcup"),
     ("SNOWFAIR", 154, "mallet", "lute", "laneup goathop _laneup supperbell laneup _goathop supperbell goathop"),
     ("BLOSSOM", 158, "harp", "mallet", "budding opening _budding beesagain budding _opening beesagain budding"),
 ]
@@ -439,6 +451,12 @@ def arrange(theme, tempo, strings, lead, steps):
                     emit(t+.03, "string", third, 3.4, .06)
                 if measure == 0:
                     emit(t+.04, "bell", top+12, 4, .05)
+            if theme == "TEAPOT" and measure in (1, 3):  # The lid, rattling
+                for rattle in (4.02, 4.5, 5.02):
+                    emit(t+rattle, "mallet", top+12, .4, .046)
+            if theme == "HALFWAY" and measure == 3:  # Somebody's wearing a bell
+                emit(t+3.03, "bell", top+12, 2.6, .05)
+                emit(t+4.52, "bell", top+7, 2, .034)
             if theme == "SNOWFAIR":  # Somebody's got sleigh bells on
                 for jingle in (.02, 1.5, 3.02, 4.5):
                     emit(t+jingle, "bell", 86, .35, .03 if jingle < 1 else .018)

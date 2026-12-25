@@ -61,7 +61,9 @@ const FarStop farStops[FAR_STOPS] = {
     [MAP_ISLES] = {STARLESS, 46, 100, MAP_SPINE, false, "Nought lives in a tea cozy up here. If you miss a jump, a cloud puts you back.",
                    "There's a gap in the stars. Rime will fly you, once she has a lamp to get home by."},
     [MAP_OSIER] = {OSIER_TOWN, 150, 292, MAP_VALE, false, "A village that's moved upstairs. Row your own boat round it.",
-                   "West of Brindlewick, by the lake. There's a little boat at the old landing."}};
+                   "West of Brindlewick, by the lake. There's a little boat at the old landing."},
+    [MAP_HALFWAY] = {HALFWAY, 40, 146, MAP_ISLES, false, "Mizzle's cloud sheep, and a signpost with nothing left on it. The teapot is parked here.",
+                     "Take the big spoon in Nought's teapot, and point it at the rock with the sheep on."}};
 
 static int landmarksSeen(const Save *p, int area) {
 #define SEEN(place, image, size, flags)                                                            \
@@ -134,6 +136,8 @@ static bool steppedIn(const Save *p, int i) {
         return p->isles & ON_ISLE;
     case MAP_OSIER:
         return p->lake & SAW_OSIER;
+    case MAP_HALFWAY:
+        return p->teapot & SAW_HALFWAY;
     default:
         return false;
     }
@@ -208,6 +212,8 @@ static bool wayOpen(const Save *p, int i) {
         return p->isles & ASKED_YARA;
     case MAP_OSIER:
         return p->choir & BELL_CHOSEN;
+    case MAP_HALFWAY:
+        return p->teapot & KETTLE_ON;
     default:
         return false;
     }
@@ -231,6 +237,8 @@ int farStopOf(int area) {
         return farStopOf(callTown(callOf(area)));
     if (hollowOf(area) >= 0) // Drawn on the country that it's in
         return farStopOf(nuisances[hollowOf(area)].land);
+    if (area == TEAPOT_ROOM)
+        return MAP_ISLES;
     return area == TIDE_CAVES || area == OBSERVATORY                          ? MAP_COAST
            : area == SUN_LOFT || area == ROUND_ROOM || area == SUN_STORE      ? MAP_PALACE
                                                                               : MAP_VALE;
@@ -471,7 +479,7 @@ bool sideDone(const Save *p, int k) {
     case SIDE_LIGHTS:
         return p->again & SAT_DOWN;
     case SIDE_BELLS:
-        return p->bells;
+        return p->bells || p->moreBells;
     case SIDE_CALLS:
         return callsAllDone(p);
     case SIDE_VISITS:

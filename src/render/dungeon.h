@@ -90,6 +90,15 @@ void figure(const Game *g, Guest who, V at, float home, float reach, int seed);
 void keepingUp(const Game *g, Guest who, V at, float yaw, float gone, float pace, int seed); // On their feet, and on their way
 extern const Guest mateLooks[]; // Juniper, Hollis and Perrin
 void togetherScene(const Game *g); // See together.c
+void skyStone(const Islet *s, int i, bool (*blocked)(float, float, float, float)); // See isles.c
+void fifthStar(V m, float size, float face, float lean, int mood, float t);
+void isleTeapot(const Game *g, float t); // See teapot.c
+bool cozyOn(const Game *g);
+void flyingTeapot(V at, float size, float face, float bank, float t, int detail);
+void halfwayGround(void);
+void halfwayScene(const Game *g);
+void teapotRoom(void);
+void teapotScene(const Game *g);
 void frontRow(const Game *g, float x, float z, float yaw); // Tor, in the chair with the wheels
 void emberTown(void);
 void emberScene(const Game *g);

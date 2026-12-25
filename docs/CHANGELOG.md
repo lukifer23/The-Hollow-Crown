@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.20 · The Flying Teapot** | Nought's house isn't a house. Catch three balls of floating tea, find a leaf and a light, put the kettle on, and the cozy comes off. Fly through twelve rings of steam to Halfway Rock, where somebody's cloud sheep have blown out of the fold. There are six of them. There are seven. Count the legs. |
 | **1.19 · Made by Hand** | There's a gate at the back of your own yard with snow coming under it. Up the lane is the Midwinter Fair, with hoops, a bell on a pole, tin snowmen and a goat. Bobbin's shed has a coat, a hat, a grip and a chair to make in each of three sets. Hang six lanterns on the great tree, put something on the table, and everybody comes to supper. |
 | **1.18 · Osier Comes Home** | The village under the lake is moving upstairs. There are three houses to build, seven small wishes to grant, a goose who fetches, and a boat of your own to row anywhere on the lake. Then somebody comes home. |
 | **1.17 · Better Together** | Whoever shares the cottage will come for a walk. There are six good places for two around the country, and you bring something back from each. Stellum, Claude and Sasha can learn nine tricks, and then there's a circus. It's a very small one. |

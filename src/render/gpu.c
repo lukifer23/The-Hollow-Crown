@@ -669,7 +669,7 @@ void cameraUniforms(GLuint id, int a) {
         hazeOver(id, .21f * f, .24f * f, .36f * f, 58);
         return;
     }
-    if (a == STARLESS) {
+    if (a == STARLESS || a == HALFWAY) {
         hazeOver(id, .2f, .17f, .37f, 96);
         return;
     }
@@ -677,6 +677,10 @@ void cameraUniforms(GLuint id, int a) {
         static const float air[HOLLOWS][3] = {{.76f, .7f, .55f}, {.45f, .62f, .62f}, {.6f, .69f, .84f}, {.22f, .27f, .38f}};
         const float *c = air[hollowOf(a)];
         hazeOver(id, c[0] * f, c[1] * f, c[2] * f, 58);
+        return;
+    }
+    if (a == TEAPOT_ROOM) {
+        hazeOver(id, .17f, .2f, .34f, 70);
         return;
     }
     if (a == SHED_ROOM) {
@@ -831,11 +835,12 @@ void cameraUniforms(GLuint id, int a) {
     hazeOver(id, room ? .12f : .73f * f, room ? .11f : .82f * f,
               room ? .2f : .85f * f, room ? 32 : 76);
 }
-// Four of them, close together, where there didn't use to be any.
+// Four of them, close together, where there didn't use to be any. And then the one that was a sheep.
 static void fourStars(const Game *g, float u, float v, float scale) {
-    static const signed char at[4][2] = {{0, 0}, {-34, 15}, {29, 22}, {5, -27}};
+    static const signed char at[5][2] = {{0, 0}, {-34, 15}, {29, 22}, {5, -27}, {-26, -38}};
+    int up = g->p.teapot & FIFTH_UP && !g->teapot.rising ? 5 : 4;
     float t = g->poseTime * DT;
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < up; i++) {
         int x = 320 + u + at[i][0] * scale, y = v + at[i][1] * scale;
         float glint = .75f + .25f * sinf(t * (1.6f + .3f * i) + i * 2);
         int r = (int)((i ? 5 : 7) * scale * glint) + 1;
@@ -877,7 +882,7 @@ static void backdrop(const Game *g, int a, bool fitting) {
         sprite(0, 0, 640, 480, .395f + yaw / (2 * PI), .206f + pitch * .706f, .21f, .806f,
                shade(0xffffff, .32f + day * .68f), 255);
         flush(airtex, 0);
-    } else if (a == STARLESS && g->page != MOVES) {
+    } else if ((a == STARLESS || a == HALFWAY) && g->page != MOVES) {
         starlessSky(g);
     } else if (outside(a) || openAir(a) || g->page == MOVES) {
         float halfSky = .105f / lensScale, top = .666f - .403f / lensScale + pitch * .60f;

@@ -432,7 +432,7 @@ static void jump(Game *g, Cmd c, bool vault) {
         if (!g->y && !g->dodge) {
             const WindFlower *spring = onLily(&g->p);
             bool rail = vault || (g->p.area == FIELD && railBlocks(g->p.x, g->p.z, 3.2f, 0));
-            g->vy = g->p.area == STARLESS ? ISLE_JUMP * (fedOn(&g->p, GIGGLE_PIE) ? 1.12f : 1) : spring ? 10.26f : rail ? 7.79f : fedOn(&g->p, GIGGLE_PIE) ? 6.7f : 6;
+            g->vy = airy(g->p.area) ? ISLE_JUMP * (fedOn(&g->p, GIGGLE_PIE) ? 1.12f : 1) : spring ? 10.26f : rail ? 7.79f : fedOn(&g->p, GIGGLE_PIE) ? 6.7f : 6;
             tally(&g->p, LEDGER_JUMPS, 1);
             if (rail)
                 g->sound = RUSTLE;

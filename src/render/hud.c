@@ -524,6 +524,9 @@ void hud(Game *g) {
     case FAIR_GAME:
         stallPanel(g);
         break;
+    case POT_FLIGHT:
+        flightPanel(g);
+        break;
     case MAKING_PAGE:
         benchPanel(g);
         break;

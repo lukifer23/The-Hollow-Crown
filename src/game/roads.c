@@ -262,6 +262,17 @@ const Task *roadTo(int from, int to) {
         to = FIELD;
     if (from == OWLHOLD && to != OWLHOLD)
         return to == MARCH || to == CHOIR || to == CRYPT ? &east : &west;
+    static const Task halfPot = {0, HALF_POT, "Fly the teapot home"}, spoon = {0, POT_WHEEL, "Take the big spoon"}, potOut = {0, POT_OUT, "Out by the round door"}, potStep = {0, POT_STEP, "Climb aboard the teapot"};
+    if (from == HALFWAY && to != from)
+        return &halfPot;
+    if (from == TEAPOT_ROOM && to != from)
+        return to == HALFWAY ? &spoon : &potOut;
+    if (to == HALFWAY || to == TEAPOT_ROOM) {
+        if (from == STARLESS)
+            return &potStep;
+        if (from != to)
+            to = STARLESS;
+    }
     if (from == STARLESS && to != STARLESS)
         return &isleOut;
     if (to == STARLESS && from != STARLESS) {

@@ -16,14 +16,17 @@ int snowmen(const Save *p) {
     return p->skies >> SNOWMEN & 15;
 }
 int tunesHeard(const Save *p) {
-    return __builtin_popcount(p->heardTunes[0]) + __builtin_popcount(p->heardTunes[1]);
+    return __builtin_popcount(p->heardTunes[0]) + __builtin_popcount(p->heardTunes[1]) + __builtin_popcount(p->heardTunes[2]);
 }
 bool tuneHeard(const Save *p, int k) {
     return (unsigned)k < THEMES && p->heardTunes[k / 32] >> k % 32 & 1;
 }
+bool knownTunes(const unsigned *heard) { // None that nobody has written yet
+    _Static_assert(THEMES > 64 && THEMES < 96, "three words of tunes");
+    return !(heard[2] >> (THEMES - 64));
+}
 bool validSkies(const Save *p) {
-    _Static_assert(THEMES > 32 && THEMES <= 64, "two words of tunes");
-    if (p->skies & ~(unsigned)SKIES_BITS || p->heardTunes[1] >> (THEMES - 32) || (unsigned)p->boxTune > THEMES)
+    if (p->skies & ~(unsigned)SKIES_BITS || !knownTunes(p->heardTunes) || (unsigned)p->boxTune > THEMES)
         return false;
     if (p->skies & OWNS_UMBRELLA && (skiesSeen(p) < SKIES || !(p->skies & MET_IZZY)))
         return false;

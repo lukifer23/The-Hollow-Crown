@@ -136,6 +136,8 @@ void rowBoat(V at, float yaw, float lean, Color paint, bool stripe);
 bool osierCamera(const Game *g);
 bool snowfairCamera(const Game *g);
 void stallPanel(const Game *g);
+bool teapotCamera(const Game *g); // See teapot.c
+void flightPanel(const Game *g);
 void benchPanel(const Game *g);
 bool togetherCamera(const Game *g); // A good place for two, or a circus
 bool sittingTogether(const Game *g);

@@ -5017,3 +5017,61 @@ Times are in milliseconds.
 * **Installed over 1.18,** with the saves the same to the last byte, and 1.18 kept beside it at `.pre-119`. It started in 3,286 ms.
 * **The original and the third weren't used.** They have 1.11 and 1.10, and get the newest build when they're back.
 * **Still to do by hand:** whether the hoops are too hard, too easy or just right.
+
+## 1.20 · The Flying Teapot
+
+The first of a new set of chapters among the sky islands.
+
+![The Flying Teapot in four pictures: a striped cozy rising off a blue and white teapot, the teapot flying through rings of steam, a cloud sheep trotting into a round fold, and a star with a smile popping out of a sheep suit](shots/teapot/teapot.jpg)
+
+### What's new
+
+* **Chapter 47,** with a teapot, a flight you can't crash, seven sheep and the fifth star, which goes up and stays up.
+* **Two new places,** Halfway Rock and the inside of the teapot, and a waybell called Tinkle.
+* **Two new pages in the Book of Everybody,** two pictures in The Story So Far, three tunes and a hat.
+
+A save has three new things in it. Older saves open with Nought still keeping the secret.
+
+### What the checks found before anybody else did
+
+* **The fifth star went up inside the cozy,** where nobody could have seen it. It goes up from beside Nought now.
+* **Sheep walked straight at the fence** if they started behind it. They go round.
+* **The hammock, the cozy and a tea leaf would have flickered.** Their tops and undersides were in exactly the same place.
+* **Mizzle said a few words too many** to fit in the box.
+* **You couldn't see Mizzle or Rumble while they talked.** You were standing in front of them.
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-120).
+
+* **Every route and check: 226 of 226,** and 226 of 226 with the memory and arithmetic checkers on.
+* **Pictures:** all five parts of the graphics checks, 119 different pictures among them, and all six parts of the visibility survey.
+* **Busy views:** all seven places are inside their limits, and no limit moved.
+* **Flashing:** nothing flashes, in 29,909 looks at every journey and 501 places.
+* **Filming and jumps:** 67 people, none of them moving badly, and nobody jumps. 8,100 poses for whoever you're up against.
+* **Packaged journeys:** 118 of 118 play from start to finish with their rewards checked.
+* **Rough handling:** 7,628 moments from 118 journeys. 179,421 spoiled saves and none of them opened. Of 190,700 forged ones, 162,866 were refused and 27,834 opened and played safely.
+* **118 children** pressing everything for ten minutes each: nobody found a crash, a trap or a broken save. These are pretend children, made by a program.
+* **Looking at everything within reach,** from every moment of every journey: 335,513 things from 6,830 moments, and none of them caused any trouble.
+* **Words:** 12,768 lines read, no slips.
+* **Old saves:** every layout since the first opens.
+* **ARMv7, under emulation:** all 226 routes and checks, the old saves and the sound.
+* **The first full run stopped early.** The test that plays the whole campaign still expected it to end in the village, and now it ends at Nought's. Nothing in the game was wrong. Every picture was taken again afterward.
+
+The package is 36.1 MB, SHA-256 `61c4bb26f5ea52ab346d8ec77015d462574424dc66601095004a4f4bdf672558`.
+
+### Physical 1.20
+
+One real Tekko, the second, plugged in, at 480 wide with sound on. This is the finished build, played from a folder of its own before it was installed. Nobody's own traveler was used.
+
+| | Per second | Median | 95th | 99th | Worst |
+|---|---|---|---|---|---|
+| [`flyingteapot`, playing, on the second](../benchmarks/tekko/1.20-second-flyingteapot-480.csv.gz) | 54.1 | 18.1 | 18.9 | 36.3 | 48.4 |
+
+Times are in milliseconds.
+
+* **Three things for tea, a flight in a teapot and nine cloud sheep,** with the rewards still there after reloading.
+* **Saving and memory:** the slowest save took 208 ms. The most memory it used was 54,192 KB.
+* **Installed over 1.19,** with the saves the same to the last byte, and 1.19 kept beside it at `.pre-120`. It started in 3,296 ms.
+* **The original and the third weren't used.** They have 1.11 and 1.10, and get the newest build when they're back.
+* **Still to do by hand:** whether steering the teapot feels nice, and whether the sheep are findable.

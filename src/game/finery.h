@@ -24,6 +24,7 @@ enum {
     HOLLY_CROWN, // These three are made and not bought. See snowfair.h
     BEE_BONNET,
     MOTH_FEELERS,
+    COZY_HAT, // From Nought. See teapot.h
     FINERY_COUNT
 };
 #define FINERY_BITS ((1u << HOLLY_CROWN) - 1) // Whatever's been bought

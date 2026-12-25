@@ -52,6 +52,8 @@ bool siteStands(const Game *g, int i) {
         return placedAt(p, BOOK_STAND);
     if (i >= OSIER_STEPS && i <= NELLS_WINDOW)
         return osierOpen(p, i) && lakeWithin(g, i);
+    if (i >= TEA_BALL && i <= HALF_HUT)
+        return teapotOpen(p, i);
     if (i == LANE_GATE)
         return p->flags & DEED;
     if (i >= VISITOR_CHAIR && !chairOut(p, i - VISITOR_CHAIR))
@@ -82,6 +84,8 @@ int wayTo(int site) {
         return -1;
     if (site == ATTIC_DOWN || site == CELLAR_OUT) // The needle goes on outside. The ladder doesn't.
         return HOME;
+    if (site == HALF_POT || site == POT_WHEEL) // It goes over the top of the room it's in
+        return site == HALF_POT ? STARLESS : HALFWAY;
     if (led[site])
         return led[site] - 2;
     int from = sites[site].area, found = -1;

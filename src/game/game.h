@@ -129,7 +129,8 @@ enum {
     BAND_PAGE, // Whatever you play. See band.h
     TRICKS_PAGE, // Three signals and somebody watching. See together.h
     FAIR_GAME,   // Hoops, a bell and snowballs. See snowfair.h
-    MAKING_PAGE  // Fifteen things to make by hand
+    MAKING_PAGE, // Fifteen things to make by hand
+    POT_FLIGHT   // Twelve rings of steam. See teapot.h
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -180,6 +181,7 @@ enum {
     Q_CITY = 43,
     Q_MEETING = 44,
     Q_STARS = 45,
+    Q_TEAPOT = 46,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -189,6 +191,7 @@ enum {
 #include "together.h"
 #include "homecoming.h"
 #include "snowfair.h"
+#include "teapot.h"
 typedef struct {
     uint64_t chapters, sides; // One bit each, and room for 64 of either
 } BoardNews;
@@ -381,6 +384,8 @@ enum {
     GLASS_ROOM = 103,
     SNOW_FAIR = 104, // Up the lane from the yard. See snowfair.h.
     SHED_ROOM = 105,
+    HALFWAY = 106, // Halfway Rock. See teapot.h.
+    TEAPOT_ROOM = 107,
     AREAS
 };
 typedef struct {
@@ -910,7 +915,7 @@ enum {
     SPOOR_LAST = SPOOR + 4,
     HOMELY, // Six. One more thing to do in each house.
     WAYBELL = HOMELY + 6, // One for each place on the world map, in the same order. See waybell.h.
-    WAYBELL_LAST = WAYBELL + 29,
+    WAYBELL_LAST = WAYBELL + 30,
     CALL_DOOR, // Seven of each, in the order of callers.h
     CALL_OUT = CALL_DOOR + 7,
     CALL_AGAIN = CALL_OUT + 7,
@@ -1093,6 +1098,23 @@ enum {
     SHED_OUT,
     WORK_BENCH,
     SHED_MIRROR,
+    TEA_BALL, // On the first isle, and then further off. See teapot.h
+    TEA_LEAF = TEA_BALL + TEA_BALLS,
+    POT_SPARK,
+    POT_STEP,
+    POT_OUT, // Inside it
+    POT_WHEEL,
+    STAR_CHART,
+    POT_STOVE,
+    POT_HAMMOCK,
+    HALF_POT, // Halfway Rock
+    MIZZLE,
+    RUMBLE,
+    FOLD_GAP,
+    FOLD_SHEEP,
+    HALF_SIGN = FOLD_SHEEP + CLOUD_SHEEP,
+    HALF_WELL,
+    HALF_HUT,
     VISITOR_CHAIR, // One in every town. See news.h
     BOOK_STAND_SITE = VISITOR_CHAIR + CHAIRS, // In the cottage, if you've put it out
     LAST_SITE = BOOK_STAND_SITE,
@@ -1527,6 +1549,7 @@ typedef struct {
     CookingPot stew;
     ShowTent show;
     IsleGame isle;
+    TeapotTrip teapot;
     int lastStory, storyTimer;
     bool regionChart, peopleChart;
     int chartPan; // -1 north, +1 Bellcut, +2 Saltwake, 0 follows the landmark
@@ -1887,6 +1910,7 @@ bool snowmanBlocks(const Save *p, int area, float x, float z, float r);
 int skiesSeen(const Save *p);
 int snowRolled(const Save *p);
 int snowmen(const Save *p);
+bool knownTunes(const unsigned *heard);
 int tunesHeard(const Save *p);
 bool tuneHeard(const Save *p, int k);
 bool validSkies(const Save *p);
@@ -2164,6 +2188,33 @@ const char *feastLine(int page);
 bool feastOn(const Game *g);
 bool feastNext(Game *g);
 const char *snowfairVisit(Game *g, int site);
+bool validTeapot(const Save *p); // A flying teapot, and a rock with sheep on it. See teapot.h
+bool potOpen(const Save *p);
+const Chapter *teapotChapter(const Save *p);
+bool potReady(const Save *p);
+int teaCaught(const Save *p);
+int bestRings(const Save *p);
+bool teapotOpen(const Save *p, int site);
+const Task *teapotTask(const Save *p, int quest);
+const char *teapotHint(const Game *g, int quest);
+const char *noughtPot(Game *g);
+const char *potLine(int page);
+bool potScene(const Game *g);
+bool potNext(Game *g);
+bool potFlying(const Game *g);
+void flyPot(Game *g, Cmd c);
+bool herding(const Game *g);
+int sheepIn(const Game *g);
+const char *teapotVisit(Game *g, int site);
+void teapotTick(Game *g);
+bool halfwaySolid(float x, float z, float r, float height);
+Point sheepStand(int k);
+Point sheepAim(float x, float z);
+bool airy(int area); // Where everything weighs about a quarter of what it should
+Point steamRing(int k);
+int ringTick(int k);
+Point skySheep(int k, int tick);
+int skySheepTick(int k);
 void wearFinery(Save *p, int id, bool on);
 bool validOsier(const Save *p); // Seven wishes and three houses. See homecoming.h
 bool granted(const Save *p, int k);
@@ -2598,9 +2649,9 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { STORY_PRINTS = 52 };
+enum { STORY_PRINTS = 54 };
 // The last five woodcuts. The closing pages use them as well.
-enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE };
+enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 StoryCard finaleCard(const Save *p, int page);

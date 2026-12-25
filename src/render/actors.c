@@ -461,7 +461,7 @@ void scene(Game *g) {
         coverCompany(g);
     if (chairSat(g) >= 0 || (g->page == TALK && g->dialog == SNUG_CHAIR)) // Whatever that town's own camera thinks
         portrait = portraitCamera(g);
-    bool showPlayer = !portrait && !rowing(g) && g->page != FAIR_GAME && g->page != MAKING_PAGE && (g->page != TITLE || coverTraveler(g)) && (g->cart.active || g->line.active || g->page == SKATING ||
+    bool showPlayer = !portrait && !rowing(g) && g->page != FAIR_GAME && g->page != MAKING_PAGE && g->page != POT_FLIGHT && !potScene(g) && (g->page != TITLE || coverTraveler(g)) && (g->cart.active || g->line.active || g->page == SKATING ||
                                     dist(eye.x - p.x, eye.z - p.z) > room);
     if (showPlayer && g->cart.active)
         brakeCart(g, -1);
@@ -507,6 +507,8 @@ void scene(Game *g) {
         if (g->page == TALK && i == g->dialog && (a == ROUND_ROOM || i == RIME_QUAY)) // Not in front of his face
             continue;
         if (i >= NOUGHT && i <= RUNAWAY + 2) // They do their own glowing
+            continue;
+        if ((i >= FOLD_SHEEP && i < FOLD_SHEEP + CLOUD_SHEEP) || (i >= TEA_BALL && i < TEA_BALL + TEA_BALLS) || (g->page == TALK && a == HALFWAY && i == g->dialog))
             continue;
         if (g->page == TALK && g->dialog == SHOW_JUDGE && i >= SHOW_JUDGE && i <= SHOW_BENCH + 2)
             continue;
@@ -857,6 +859,10 @@ void scene(Game *g) {
         shedScene(g);
     else if (hollowOf(a) >= 0)
         hollowScene(g);
+    else if (a == HALFWAY)
+        halfwayScene(g);
+    else if (a == TEAPOT_ROOM)
+        teapotScene(g);
     else if (a == STARLESS)
         islesScene(g);
     else if (houseOf(a) >= 0)

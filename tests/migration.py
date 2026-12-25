@@ -317,6 +317,12 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x200039, 1<<29|1<<14), # a prize for not playing
               current[:92] + pack('<II', 0x200039, 0),
               current[:92] + pack('<II', 0x20003a, 6), # six hoops out of five
+              current[:92] + pack('<II', 0x20003d, 1), # a teapot, before anybody's looked up
+              current[:92] + pack('<II', 0x20003d, 1<<1), # tea out of nowhere
+              current[:92] + pack('<II', 0x20003d, 1|13<<13), # thirteen rings out of twelve
+              current[:92] + pack('<II', 0x20003d, 0),
+              current[:92] + pack('<II', 0x20003b, 0), # no more bells
+              current[:92] + pack('<II', 0x20003c, 0), # no more tunes
               current[:92] + pack('<II', 0x200037, 1), # out for a walk with nobody
               current[:92] + pack('<II', 0x200037, 1<<7), # a trick from a stranger
               current[:92] + pack('<II', 0x200037, 1<<16), # a circus with no tricks
@@ -642,8 +648,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x200021,1<<23),
                       current[:92]+pack('<II',0x200022,1<<21), # more hiding than anybody's done yet
                       current[:92]+pack('<II',0x200025,1<<23), # a thirteenth chair
-                      current[:92]+pack('<II',0x200029,1<<10), # somebody who hasn't moved in yet
-                      current[:92]+pack('<II',0x200029,1<<10),
+                      current[:92]+pack('<II',0x200029,1<<12), # somebody who hasn't moved in yet
+                      current[:92]+pack('<II',0x200029,1<<12),
                       current[:92]+pack('<II',0x200033,1<<18), # something that was never in the drawer
                       current[:92]+pack('<II',0x200034,1<<24), # a fifth season
                       current[:92]+pack('<II',0x200036,1<<21), # a ninth door
@@ -652,17 +658,19 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x200038,1<<29), # an eighth wish
                       current[:92]+pack('<II',0x200039,1<<31), # another set
                       current[:92]+pack('<II',0x20003a,1<<15), # another game
-                      current[:92]+pack('<II',0x20003b,1), # nobody has thought of this yet
+                      current[:92]+pack('<II',0x20003b,1), # a thirty-third bell
+                      current[:92]+pack('<II',0x20003d,1<<17), # something else to do with a teapot
+                      current[:92]+pack('<II',0x20003e,1), # nobody has thought of this yet
                       current[:92]+pack('<II',0x200031,1<<29), # a fifth thing to settle
                       current[:92]+pack('<II',0x200032,1<<8),
                       current[:92]+pack('<II',0x20002f,1<<20), # a sixth thing to paint
                       current[:92]+pack('<II',0x200030,1<<21), # a fourth player
                       current[:92]+pack("<II",0x20002e,1<<12), # A thirteenth thing to spot
                       current[:92]+pack('<II',0x200014,1<<16), # an eighth sky
-                      current[:92]+pack('<II',0x200016,1<<30), # and one nobody's written
+                      current[:92]+pack('<II',0x20003c,1<<1), # and one nobody's written
                       current[:92]+pack('<II',0x20000e,1<<22), # a tenth far door
                       current[:92]+pack('<II',0x20000d,1<<16), # an eighth door
-                      current[:92]+pack('<II',0x20000c,1<<30), # a thirty-first bell
+                      current[:92]+pack('<II',0x20000c,1<<31), # a thirty-second bell
                       current[:92]+pack('<II',0x210009,1), # whatever comes next
                       current[:92]+pack('<II',0x110011,1<<28),
                       current[:92]+pack('<II',0x110013,1<<28),

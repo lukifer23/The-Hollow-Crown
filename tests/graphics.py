@@ -2103,3 +2103,18 @@ least(fair,"theGreatTree",(240,0,440,290),lambda r,g,b:max(r,g,b)>200,900) # Eve
 least(fair,"newCoatNewFriend",(200,200,440,400),lambda r,g,b:r>150 and g<70 and b<80,5000) # You made that
 assert ImageChops.difference(fair["fiveHoops"].crop((0,120,640,400)),fair["tinSnowmen"].crop((0,120,640,400))).getbbox()
 print("PASS a gate, five hoops, six lanterns, a very long supper and a red coat")
+pot = capture(("notAHouse","floatingTea","bigTeaLeaf","offComesTheCozy","itsATeapot","insideTheTeapot","ringsOfSteam","halfwayRock","mizzle","rumble","herdingClouds","sevenInTheFold","fiveLegs","notHereEither","starAtTheSpoon","numberFive"), width=640, route="build/flyingteapot.txt", index="build/flyingteapot-points.txt", verify=True)
+china = lambda r,g,b:b>120 and b>r+60 and r<110 and g<150
+wool = lambda r,g,b:min(r,g,b)>105 and max(r,g,b)-min(r,g,b)<40
+least(pot,"offComesTheCozy",(200,0,440,130),lambda r,g,b:r>170 and g<110 and b<100,1200) # It's come off
+least(pot,"offComesTheCozy",(200,170,440,290),china,1500) # And that was under it
+least(pot,"insideTheTeapot",(0,60,640,440),lambda r,g,b:b>140 and r<90 and g<140,6000)
+least(pot,"ringsOfSteam",(180,180,460,340),china,900)
+least(pot,"mizzle",(280,0,480,290),lambda r,g,b:b>r>g and b>110 and r-g>25,4000) # Very purple hair
+least(pot,"rumble",(160,20,460,290),lambda r,g,b:b>r+15 and 55<r<130 and b<190,20000) # All cloud, and a nose
+least(pot,"sevenInTheFold",(160,180,640,360),wool,5000)
+least(pot,"fiveLegs",(240,0,440,170),lambda r,g,b:r>220 and g>200 and 100<b<205,8000) # Found you
+least(pot,"notHereEither",(180,20,460,290),lambda r,g,b:r>170 and g<110 and b<100,350) # Crossed out, all four
+least(pot,"numberFive",(120,0,560,330),lambda r,g,b:r>220 and g>200 and 100<b<205,900) # Up you go
+assert ImageChops.difference(pot["itsATeapot"].crop((160,60,480,380)),pot["numberFive"].crop((160,60,480,380))).getbbox()
+print("PASS a cozy that comes off, a teapot, twelve rings, seven sheep and five legs")

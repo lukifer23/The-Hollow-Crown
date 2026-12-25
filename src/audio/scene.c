@@ -216,6 +216,18 @@ Soundscape listenTo(const Game *g) {
         s.theme = M_SNOWFAIR;
         s.wind = .12f;
         s.birds = 0;
+    } else if (g->page == POT_FLIGHT) {
+        s.theme = M_TEAPOT;
+        s.wind = .3f;
+        s.birds = 0;
+    } else if (a == HALFWAY) {
+        s.theme = M_HALFWAY;
+        s.wind = .16f;
+        s.water = .2f * nearSound(p, 8.8f, 7.4f, 6);
+    } else if (a == TEAPOT_ROOM) {
+        s.theme = M_KETTLE;
+        s.room = .2f;
+        s.fire = .4f * nearSound(p, 5, -.6f, 6);
     } else if (a == SHED_ROOM) {
         s.theme = M_SNOWFAIR;
         s.wind = 0;

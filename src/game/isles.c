@@ -219,6 +219,9 @@ static const char *searchSpot(Game *g, int i) {
 static const char *noughtSays(Game *g) {
     const Save *p = &g->p;
     unsigned k = p->isles;
+    const char *pot = noughtPot(g);
+    if (pot)
+        return pot;
     if (!(k & MET_NOUGHT))
         return learn(g, MET_NOUGHT, GUEST_CALL,
                      "Shh! It's counting. I'm Nought. I look after the last star. It shut its eyes to count up to ten, three hundred years ago. It's never been good at ten.");

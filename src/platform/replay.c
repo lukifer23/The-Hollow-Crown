@@ -205,6 +205,8 @@ bool verifyRun(const Game *g, const char *name) {
                !s.supper && s.gold == p->gold && valid(p);
     if (!strcmp(name, "midwinter")) // Six lanterns, five dishes and a coat
         return s.area == BACK_YARD && s.made == p->made && s.made & FEASTED && wholeSet(&s) == BERRY_SET && lanternsUp(&s) == TREE_LANTERNS && s.fairBest == p->fairBest && s.gold == p->gold && s.xp == p->xp && valid(p);
+    if (!strcmp(name, "flyingteapot")) // Five stars, six sheep and a hat with a hole for the spout
+        return s.area == STARLESS && s.teapot == p->teapot && completed(&s, Q_TEAPOT) && bestRings(&s) >= 10 && s.outfit == p->outfit && ownsFinery(&s, COZY_HAT) && s.gold == p->gold && s.xp == p->xp && valid(p);
     if (!strcmp(name, "sevenwishes")) // Three houses, seven coats and one more hook
         return s.area == OSIER_TOWN && s.lake == p->lake && s.lake & ALL_HOME && wishesGranted(&s) == WISHES && hullColor(&s) == 5 && s.gold == p->gold && s.xp == p->xp && valid(p);
     if (!strcmp(name, "smallcircus")) // Nine tricks, and forty coins in a hat
@@ -479,7 +481,7 @@ bool verifyRun(const Game *g, const char *name) {
                valid(&s);
     if (!strcmp(name, "odyssey"))
         return research(&s, LEAF_VESPER) == FIELD_NOTE && research(&s, LEAF_PENNY) == FIELD_NOTE &&
-               s.area == FIELD && s.xp == 2956 + 2 * newsHeard(&s) + (s.march & WALKED_ROUND ? 24 : 0) && !memcmp(s.news, p->news, sizeof s.news) && s.amber == p->amber &&
+               s.area == STARLESS && s.xp == 2956 + 280 + 2 * newsHeard(&s) + (s.march & WALKED_ROUND ? 24 : 0) && !memcmp(s.news, p->news, sizeof s.news) && s.amber == p->amber &&
                panGoods(s.amber, 0) == 18 && panGoods(s.amber, 1) == 37 &&
                (s.keeper & SOUND_HORN) && s.keeper == p->keeper && s.carriage == CART_OPEN &&
                s.chimes == CART_SONG && placedAt(&s, BARLEY_BOX) == SILL_FIRST + 1 &&
@@ -500,7 +502,7 @@ bool verifyRun(const Game *g, const char *name) {
                !memcmp(s.room.item, p->room.item, sizeof s.room.item) &&
                p->room.read == s.room.read && s.breakfast == TABLE_DOOR &&
                p->breakfast == s.breakfast && s.lark == p->lark && completed(&s, Q_WINDOW) &&
-               s.tracked == Q_STARS && s.isles == LOOKED_UP * 2 - 1 && p->isles == s.isles && completed(&s, Q_STARS) && (s.choir & BELL_CHOSEN) == BELL_STAYS &&
+               s.tracked == Q_TEAPOT && s.teapot == p->teapot && completed(&s, Q_TEAPOT) && s.isles == LOOKED_UP * 2 - 1 && p->isles == s.isles && completed(&s, Q_STARS) && (s.choir & BELL_CHOSEN) == BELL_STAYS &&
                s.choir == p->choir && s.ember == p->ember && completed(&s, Q_EMBER) && s.deep == p->deep && completed(&s, Q_DEEP) && s.coast == p->coast && completed(&s, Q_COAST) && s.city == p->city && completed(&s, Q_CITY) && s.table == p->table && completed(&s, Q_MEETING) && (s.table & RETURNED_HOURS) && !s.crypt && !p->crypt && s.tracks == p->tracks &&
                s.tracks == (TRACK_BITS & ~HUNG_LOW) && s.march == p->march && (s.march & CARRIED_WORD) &&
                s.marchSites == p->marchSites && s.hold == p->hold && (s.hold & OWL_BADGE) &&

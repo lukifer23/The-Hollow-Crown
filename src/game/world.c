@@ -532,6 +532,13 @@ static const Fixture fixtures[] = {{WINDMERE, -1, 28.8f, -10, .92f, .98f, 8},
                                    {SNOW_FAIR, SLEDGES, 7, -16.2f, 1.1f, .6f, 1},
                                    {SNOW_FAIR, SHED_DOOR, 11.5f, 14, 2.9f, 2.9f, 4},
                                    {SNOW_FAIR, -1, -11.2f, 4, .3f, 3.2f, .5f},
+                                   {TEAPOT_ROOM, POT_WHEEL, 0, 4.2f, .7f, .35f, 1.2f},
+                                   {TEAPOT_ROOM, STAR_CHART, -3.4f, 1.1f, 1.25f, .8f, .9f},
+                                   {TEAPOT_ROOM, POT_STOVE, 5, -.6f, .6f, .6f, 1.2f},
+                                   {TEAPOT_ROOM, POT_HAMMOCK, 4.4f, 3.7f, 1.3f, .4f, 1.1f},
+                                   {TEAPOT_ROOM, -1, -4.6f, -3.6f, .55f, .55f, .9f},
+                                   {HALFWAY, MIZZLE, -6.3f, 1.8f, .3f, 0, 1.6f},
+                                   {HALFWAY, RUMBLE, 4.3f, 1.2f, .42f, 0, .9f},
                                    {SHED_ROOM, WORK_BENCH, 0, 2.2f, 1.7f, .65f, 1},
                                    {SHED_ROOM, BOBBIN, 3.4f, 1.6f, .3f, 0, 1.6f},
                                    {SHED_ROOM, SHED_MIRROR, -5.3f, 1.6f, .3f, .7f, 2.1f},
@@ -730,6 +737,8 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
         if (area >= KINGS_REST && area <= ARMORY && citySolid(area, x, z, r, height))
             return true;
         if (area >= ROUND_ROOM && area <= BAD_WINTER && tableSolid(area, x, z, r, height))
+            return true;
+        if (area == HALFWAY && halfwaySolid(x, z, r, height))
             return true;
         if (area == STARLESS && isleSolid(x, z, r, height))
             return true;

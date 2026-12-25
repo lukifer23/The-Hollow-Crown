@@ -232,7 +232,7 @@ typedef struct {
     unsigned homes; // Six houses, six kittens and a sweet shop. See homes.h.
     int sweetTill;  // One coin per DAY_TICKS, like the others
     unsigned club, patch, finds, barrow, spoor; // The Muddy Knees Club. See trades.h.
-    unsigned bells; // Which waybells have been rung. See waybell.h.
+    unsigned bells, moreBells; // Which waybells have been rung. See waybell.h.
     unsigned calls; // Seven doors in Saltwake and Bellbough. See callers.h.
     int bowlTill, bakeryTill;
     unsigned visits; // Nine more, in Emberfall, Hushwater and King's Rest. See visits.h.
@@ -244,13 +244,14 @@ typedef struct {
     unsigned threads; // What was in the bottom drawer. See threads.h.
     unsigned parlors; // Eight rooms, and a book you made up. See parlor.h.
     unsigned together; // Walks for two, nine tricks and a circus. See together.h.
+    unsigned teapot;   // Three balls of tea and seven sheep. See teapot.h.
     unsigned made, fairBest; // By hand, and at the Midwinter Fair. See snowfair.h.
     unsigned lake;     // Osier, seven wishes and a rowing boat. See homecoming.h.
     unsigned band;    // Tunes, and what you play them on. See band.h.
     unsigned year;    // Where the wheel on the green has got to. See seasons.h.
     unsigned spied; // Who you've spotted out and about. See bustle.h.
     unsigned gully; // Snaffle Gully, and what went home. See gully.h.
-    unsigned skies, heardTunes[2]; // The weather book, and every tune so far. See skies.h.
+    unsigned skies, heardTunes[3]; // The weather book, and every tune so far. See skies.h.
     unsigned pets;                 // Who you've met and how well you get on. See pets.h.
     unsigned second, thanks;       // Dot's hunt book, and what came of it. See hollow.h.
     unsigned snug, games;          // A fire, five colors, sixteen pictures and three people to beat. See fireside.h.

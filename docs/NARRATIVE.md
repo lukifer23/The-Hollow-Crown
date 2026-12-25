@@ -624,3 +624,14 @@ Made by Hand, 1.19.
 * **Wonky is good.** Bobbin never says that something you made is wrong, and nothing you make can be spoiled.
 * **Bodge's gran holds the record.** She did it with a spoon.
 * **Parsnip isn't sorry.**
+
+## The Flying Teapot
+
+Chapter 47, 1.20.
+
+* **Everybody up there is playing hide and seek,** and has been for three hundred years. Nobody's lost, and nobody's sad about it. The fifth star was having a wonderful time being a sheep.
+* **Four more are hiding, one to an island.** The signpost had an arrow for each. One had a wave on it, one had a bell, and one was upside down. Nobody remembers the last one.
+* **Mizzle** is "they". So is Nought, if you can't use the name. **Rumble** is "it", and is a dog as far as anybody's concerned.
+* **Why it all floats isn't explained,** and neither is who left a teapot up there. Nought was just looking for somewhere to live.
+* **The cozy stays up.** It's having a lovely time. Nobody's going to make it come down.
+* **Nobody can fall off Halfway Rock,** crash a teapot or lose a sheep.

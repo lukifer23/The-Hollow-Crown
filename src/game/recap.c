@@ -48,7 +48,7 @@ enum Plate {
     WINDOW_PLATE,
     VOICE_PLATE,
     COAT_PLATE,
-    PLATES = FOUND_PLATE + 1
+    PLATES = LEGS_PLATE + 1
 };
 _Static_assert(COAT_PLATE + 1 == TABLE_PLATE, "The last five follow on");
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
@@ -157,6 +157,10 @@ static unsigned long long witnessed(const Save *p) {
         pages |= 1ull << GAP_PLATE;
     if (p->isles & STARS_UP)
         pages |= 1ull << FOUND_PLATE;
+    if (p->teapot & KETTLE_ON)
+        pages |= 1ull << POT_PLATE;
+    if (p->teapot & FOUND_FIFTH)
+        pages |= 1ull << LEGS_PLATE;
     return pages;
 }
 
@@ -1058,13 +1062,29 @@ static StoryCard readyOrNot(const Save *p) {
         card.question = "There are four now. Where are the others hiding?";
     return card;
 }
+static StoryCard notAHouse(const Save *p) {
+    StoryCard card = {POT_PLATE, Q_TEAPOT, "It isn't a house",
+                      "Nought has lived under a tea cozy for three hundred years. We put the kettle on, and the cozy came off, and it was a TEAPOT. It flies.",
+                      "Where do you go in a flying teapot?"};
+    if (p->teapot & SAW_HALFWAY)
+        card.question = "What is Halfway Rock halfway to?";
+    return card;
+}
+static StoryCard fiveLegs(const Save *p) {
+    StoryCard card = {LEGS_PLATE, Q_TEAPOT, "Count the legs",
+                      "Mizzle has six cloud sheep. I brought seven of them home. One, two, three, four, FIVE. It had been a sheep for three hundred years.",
+                      "Will Nought believe it?"};
+    if (p->teapot & FIFTH_UP)
+        card.question = "Five stars are up. The signpost has four arrows. Which way first?";
+    return card;
+}
 StoryCard storyCard(const Save *p, int row) {
     static StoryCard (*const compose[])(const Save *) = {
         sunrise, chimes,      towpath, millRecord, pupils,     band,       flight,    doors,
         post,    meal,        letter,  coast,      shellHouse, shepherd,   lastWatch, almanac,
         cradle,  heronMemory, sixFeet, whiteStag,  nurserySky, secondKnock,
         nightRoad, bellInWater, nobodyTrod, riverKeeper, deepSleeper, holdStill, crossHedges, oneWord, bootsOnTheStep, bigCopper,
-        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope, sameRoad, gapInTheStars, readyOrNot};
+        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope, sameRoad, gapInTheStars, readyOrNot, notAHouse, fiveLegs};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
     unsigned long long pages = witnessed(p);
     if (p->again && row) { // Second in the book, so the last page is still the latest news

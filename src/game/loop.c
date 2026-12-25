@@ -260,6 +260,10 @@ static void menu(Game *g, Cmd c) {
         fairInput(g, c);
         return;
     }
+    if (g->page == POT_FLIGHT) {
+        flyPot(g, c);
+        return;
+    }
     if (g->page == MAKING_PAGE) {
         benchInput(g, h);
         return;
@@ -519,7 +523,7 @@ static void menu(Game *g, Cmd c) {
         updateCamera(g, true);
         return;
     }
-    if (g->page == TALK && (h & (A | B)) && (circusOn(g) ? circusNext(g) || g->page == PLAY : homecomingOn(g) ? homecomingNext(g) : feastOn(g) ? feastNext(g) : partyNext(g)))
+    if (g->page == TALK && (h & (A | B)) && (circusOn(g) ? circusNext(g) || g->page == PLAY : homecomingOn(g) ? homecomingNext(g) : potScene(g) ? potNext(g) : feastOn(g) ? feastNext(g) : partyNext(g)))
         return;
     if (g->page == TALK && (h & X) && askForStory(g, g->dialog))
         return;
@@ -735,6 +739,7 @@ static void playTick(Game *g, Cmd c) {
     togetherTick(g);
     osierTick(g);
     snowfairTick(g);
+    teapotTick(g);
     if (g->saved)
         g->saved--;
     if (g->respond)

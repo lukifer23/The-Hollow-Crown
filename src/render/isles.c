@@ -24,10 +24,10 @@ static V rim(const Islet *s, int k, int n, int i, float r, float y) { // One wob
     float a = 2 * PI * k / n, w = 1 + .075f * sinf(3 * a + i * 1.7f) + .045f * sinf(7 * a + i);
     return (V){s->x + r * w * sinf(a), y, s->z + r * w * cosf(a)};
 }
-static void islet(const Islet *s, int i) {
+void skyStone(const Islet *s, int i, bool (*blocked)(float, float, float, float)) {
     static const float ring[][2] = {{1.02f, -.02f}, {1.05f, -.34f}, {.9f, -1.2f}, {.58f, -2.7f}, {.27f, -4.4f}, {.02f, -6}};
     static const Color side[] = {MOSSDARK, EARTHY, 0x584a78, EARTHDARK, EARTHDEEP};
-    int n = s->r > 5 ? 20 : s->r > 3.5f ? 16 : 12;
+    int n = s->r > 9 ? 32 : s->r > 5 ? 20 : s->r > 3.5f ? 16 : 12;
     float deep = .55f + .09f * s->r;
     V c = {s->x, 0, s->z};
     for (int k = 0; k < n; k++) {
@@ -47,7 +47,7 @@ static void islet(const Islet *s, int i) {
     aglow(first);
     for (int k = 0; k < (int)(s->r * 5); k++) { // Grass, combed upward
         float a = rough(i * 13 + k) * 2 * PI, r = s->r * sqrtf(rough(k * 3 + i)) * .93f, x = s->x + r * sinf(a), z = s->z + r * cosf(a);
-        if (isleSolid(x, z, .1f, .5f))
+        if (blocked(x, z, .1f, .5f))
             continue;
         float h = .16f + .16f * rough(k + 90);
         for (int j = -1; j <= 1; j++)
@@ -56,11 +56,12 @@ static void islet(const Islet *s, int i) {
     first = nv;
     for (int k = 0; k < 2 + (int)(s->r * .8f); k++) { // Flowers that think they're lamps
         float a = rough(i * 17 + k + 40) * 2 * PI, r = s->r * (.45f + .45f * rough(k * 5 + i + 3)), x = s->x + r * sinf(a), z = s->z + r * cosf(a);
-        if (!isleSolid(x, z, .2f, .5f))
+        if (!blocked(x, z, .2f, .5f))
             taper(x, .16f, z, .035f, .075f, .09f, 5, (Color[]){0xffc2e0, 0xbfe8ff, 0xfff0a4}[(k + i) % 3]);
     }
     aglow(first);
 }
+void fifthStar(V m, float size, float face, float lean, int mood, float t);
 static void toadstool(float x, float z, float h, Color cap) {
     limb((V){x, 0, z}, (V){x + .08f, h, z}, .15f, .1f, 8, 0xf2e6d8);
     taper(x + .08f, h - .12f, z, .62f, .5f, .2f, 12, shade(cap, .85f));
@@ -71,7 +72,8 @@ static void toadstool(float x, float z, float h, Color cap) {
     aglow(first);
 }
 // A teapot that nobody has finished with, and its cozy, with a door in.
-static void teaCozy(void) {
+// Everything that comes off when it does. It's still up there. It's having a lovely time.
+static void teaCozy(float up, bool whole) {
     const float x = isleRocks[0].x, z = isleRocks[0].z;
     static const float ring[][2] = {{0, 1.72f}, {.45f, 1.76f}, {.9f, 1.7f}, {1.35f, 1.55f}, {1.8f, 1.31f}, {2.2f, .98f}, {2.52f, .6f}, {2.7f, .22f}};
     static const Color stripe[] = {COZYRED, COZYCREAM, COZYBLUE, COZYCREAM, COZYGOLD, COZYRED, COZYCREAM};
@@ -79,12 +81,20 @@ static void teaCozy(void) {
     for (int j = 0; j < COUNT(stripe); j++)
         for (int k = 0; k < N; k++) {
             float a = 2 * PI * k / N, b = 2 * PI * (k + 1) / N, r = ring[j][1], q = ring[j + 1][1], rib = k % 2 ? 1.02f : .97f;
-            quad((V){x + r * rib * sinf(a), ring[j][0], z + r * rib * cosf(a)}, (V){x + r * (2 - rib) * sinf(b), ring[j][0], z + r * (2 - rib) * cosf(b)}, (V){x + q * (2 - rib) * sinf(b), ring[j + 1][0], z + q * (2 - rib) * cosf(b)},
-                 (V){x + q * rib * sinf(a), ring[j + 1][0], z + q * rib * cosf(a)}, shade(stripe[j], k % 2 ? 1.04f : .93f));
+            V e = {x + r * rib * sinf(a), up + ring[j][0], z + r * rib * cosf(a)}, f = {x + r * (2 - rib) * sinf(b), up + ring[j][0], z + r * (2 - rib) * cosf(b)}, h = {x + q * (2 - rib) * sinf(b), up + ring[j + 1][0], z + q * (2 - rib) * cosf(b)}, i = {x + q * rib * sinf(a), up + ring[j + 1][0], z + q * rib * cosf(a)};
+            quad(e, f, h, i, shade(stripe[j], k % 2 ? 1.04f : .93f));
+            if (!whole) { // You can see up inside it
+                V lining[4] = {i, h, f, e};
+                for (int m = 0; m < 4; m++)
+                    lining[m].x = x + (lining[m].x - x) * .94f, lining[m].z = z + (lining[m].z - z) * .94f, lining[m].y -= .05f;
+                quad(lining[0], lining[1], lining[2], lining[3], shade(stripe[j], .62f));
+            }
         }
-    ball((V){x, 2.9f, z}, .34f, COZYBLUE);
+    ball((V){x, up + 2.9f, z}, .34f, COZYBLUE);
     for (int i = 0; i < 9; i++)
-        ball((V){x + .27f * sinf(i * 2.4f), 2.9f + .2f * cosf(i * 1.3f), z + .27f * cosf(i * 2.4f)}, .13f, i % 2 ? 0x6fa9d8 : COZYBLUE);
+        ball((V){x + .27f * sinf(i * 2.4f), up + 2.9f + .2f * cosf(i * 1.3f), z + .27f * cosf(i * 2.4f)}, .13f, i % 2 ? 0x6fa9d8 : COZYBLUE);
+    if (!whole)
+        return;
     limb((V){x - 1.5f, .8f, z + .2f}, (V){x - 2.25f, 1.5f, z + .35f}, .24f, .15f, 9, 0xf6efe0); // The spout. Smoke comes out of it.
     limb((V){x - 2.22f, 1.46f, z + .34f}, (V){x - 2.36f, 1.62f, z + .36f}, .17f, .2f, 9, 0x7fa9d8);
     for (int i = 0; i < 7; i++) { // And the handle, which is a good one to swing on
@@ -112,8 +122,7 @@ static void teaCozy(void) {
 }
 void islesRoom(void) {
     for (int i = 0; i < ISLETS; i++)
-        islet(islets + i, i);
-    teaCozy();
+        skyStone(islets + i, i, isleSolid);
     toadstool(isleRocks[3].x, isleRocks[3].z, 1.9f, 0xb27adf);
     toadstool(-3.6f, -20.9f, .7f, 0xe87aa8);
     toadstool(13.9f, 3.6f, .85f, 0x7fb4ff);
@@ -230,6 +239,9 @@ static void hidingStar(V m, float size, float face, float lean, int mood, Color 
         for (int e = -1; e <= 1; e += 2)
             limb(ON(.15f * e, -.1f, .35f), ON(0, -.2f, .36f), .035f * size, .035f * size, 4, NIGHTINK);
 #undef ON
+}
+void fifthStar(V m, float size, float face, float lean, int mood, float t) {
+    hidingStar(m, size, face, lean, mood, 0xffe9b8, t);
 }
 static float toward(const Game *g, V at) {
     bool talk = g->page == TALK; // To whoever is listening, which is you
@@ -379,6 +391,15 @@ static void bucket(const Game *g, float t) {
 void isleRime(const Game *g);
 void islesScene(const Game *g) {
     float t = g->poseTime * DT;
+    if (potFlying(g)) { // A long way above all this
+        halfwayScene(g);
+        return;
+    }
+    if (cozyOn(g))
+        teaCozy(potScene(g) && g->teapot.page > 1 ? .05f * fabsf(sinf(t * 17)) * (g->teapot.page - 1) : 0, true);
+    else
+        teaCozy(3.4f + (potScene(g) && g->teapot.page == 4 ? 2.4f * fminf(1, g->teapot.turning / 60.f) * fmaxf(0, 1 - g->teapot.turning / 200.f) : 0) + .22f * sinf(t * .8f), false);
+    isleTeapot(g, t);
     isleRime(g);
     nought(g, t);
     stars(g, t);
@@ -398,7 +419,7 @@ void islesScene(const Game *g) {
     }
     glowPool(STARLESS, 2.95f, -20.9f, 3, 130, 0xffd98a);
     glowPool(STARLESS, -3.5f, 3.6f, 2.4f, 100, 0xffd98a);
-    for (int i = 0; i < 3; i++) { // Out of the spout
+    for (int i = 0; i < 3 && cozyOn(g); i++) { // Out of the spout
         float u = fmodf(t * .16f + i / 3.f, 1);
         ball((V){-5.86f - .5f * u, 7.62f - 6 + 1.9f * u, 6.36f}, .1f + .16f * u, 0xc9c4ee);
     }

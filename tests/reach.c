@@ -92,6 +92,7 @@ static void floodLayout(int area, int startZ, int chair) {
     if (area == MARCH)
         g.p.march |= ENTERED_MARCH | ROW_SET;
     g.p.isles = LOOKED_UP * 2 - 1;
+    g.p.teapot = MET_MIZZLE * 2 - 1;
     bool reached[SITES] = {0};
     for (int i = JUNIPER; i < SITES; i++) // Not today, but another layout has it
         reached[i] = !companyOpen(&g.p, i) || !clubOpen(&g.p, i) || !gullyOpen(&g.p, i) || !hollowOpen(&g.p, i);
@@ -142,6 +143,16 @@ static void floodLayout(int area, int startZ, int chair) {
             }
             g.p.year = WHEEL_SEEN, g.turning.hop = 0;
         }
+        if (area == HALFWAY) { // Before they're in, when they are, and when there are only six
+            const unsigned done = g.p.teapot, when[] = {SHEEP_HOME * 2 - 1, FIFTH_UP * 2 - 1};
+            for (int k = 0; k < 2; k++) {
+                g.p.teapot = when[k];
+                int mine = nearest(&g);
+                if (mine >= 0)
+                    reached[mine] = true;
+            }
+            g.p.teapot = done;
+        }
         if (area == STARLESS) {
             const unsigned done = g.p.isles, met = HEARD_COUNT * 2 - 1; // While they're hiding, and while one's running
             for (int k = 0; k < CHASES; k++) {
@@ -151,6 +162,14 @@ static void floodLayout(int area, int startZ, int chair) {
                     reached[mine] = true;
             }
             g.p.isles = done;
+            const unsigned pot[] = {0, ASKED_POT}; // And while the kettle isn't on yet
+            for (int k = 0; k < 2; k++) {
+                g.p.teapot = pot[k];
+                int mine = nearest(&g);
+                if (mine >= 0)
+                    reached[mine] = true;
+            }
+            g.p.teapot = MET_MIZZLE * 2 - 1;
             for (int i = 0; i < 4; i++) // From stone to stone. tests/isles.c does the jumping
                 for (int k = 2; k <= 16; k++) {
                     int next = q + dir[i] * k;
@@ -305,6 +324,8 @@ void reachChecks(void) {
     flood(OSIER_TOWN, -20);
     flood(SNOW_FAIR, -18.6f);
     flood(SHED_ROOM, -3);
+    flood(HALFWAY, -9);
+    flood(TEAPOT_ROOM, -3);
     floodLayout(GULLY, -15, 1);
     for (int k = 0; k < HOLLOWS; k++)
         flood(CROOKED_FIELD + k, -13), floodLayout(CROOKED_FIELD + k, -13, 1);

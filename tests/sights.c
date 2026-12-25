@@ -21,7 +21,7 @@ static const Save everywhere = {.spied = (1u << OUTINGS) - 1, .second = 0x1ffff,
                                 .knock = ENTERED_BOUGH | MET_JOSS, .frost = FROST_KNOWN, .crypt = CRYPT_BITS, .briar = BRIAR_BITS, .wild = WILD_BITS, .court = COURT_BITS,
                                 .inn = INN_OPENED | (CELLAR_HOARD * 2 - READ_CELLAR) | (HIRED_FIG * 2 - 1),
                                 .hold = HOLD_BITS, .march = MARCH_BITS, .marchSites = MARCH_SIGHTS, .choir = (CHOIR_BITS & ~BELL_CHOSEN) | BELL_HOME, .ember = EMBER_BITS & ~SEAM_TODAY, .deep = DEEP_BITS,
-                                .coast = COAST_BITS, .city = CITY_BITS, .table = TABLE_BITS & ~RETURNED_HOURS, .skies = 0x1ff, .pets = 15u * MET_PET | 4u << BOND | 4u << (BOND + 3) | 4u << (BOND + 6) | 3u << LESSONS, .heardTunes = {~0u, (1u << (THEMES - 32)) - 1}, .bells = 1, .calls = 4095, .visits = TOAST_SHARE - 1, .sunrises = 1, .frames = FRAMES_BITS, .arms = SAW_CELLAR | MET_VELVET | 0xff, .oddities = ODD_BITS, .keeping = 0xffffff | 7u * SET_SHOWN, .snow = MET_YARA | WOKE_RIME | RANG_GONG, .suns = SUNS_ALL, .isles = LOOKED_UP * 2 - 1, .gully = (GULLY_BITS & ~(HAD_SUPPER | 7 * GAVE_BACK)) | BORROWED * GAVE_BACK,
+                                .coast = COAST_BITS, .city = CITY_BITS, .table = TABLE_BITS & ~RETURNED_HOURS, .skies = 0x1ff, .pets = 15u * MET_PET | 4u << BOND | 4u << (BOND + 3) | 4u << (BOND + 6) | 3u << LESSONS, .heardTunes = {~0u, ~0u, (1u << (THEMES - 64)) - 1}, .bells = 1, .calls = 4095, .visits = TOAST_SHARE - 1, .sunrises = 1, .frames = FRAMES_BITS, .arms = SAW_CELLAR | MET_VELVET | 0xff, .oddities = ODD_BITS, .keeping = 0xffffff | 7u * SET_SHOWN, .snow = MET_YARA | WOKE_RIME | RANG_GONG, .suns = SUNS_ALL, .isles = LOOKED_UP * 2 - 1, .teapot = FIFTH_UP * 2 - 1, .gully = (GULLY_BITS & ~(HAD_SUPPER | 7 * GAVE_BACK)) | BORROWED * GAVE_BACK,
                                 .wildLife = {WILLOWS_DISTRICT | ACTION_NOTED, GREYWATER | ACTION_NOTED, WHITE_SPINE | ACTION_NOTED, ROOT_EDGE | ACTION_NOTED,
                                              BOUGH_PATHS | ACTION_NOTED, EMBER_TOWN | ACTION_NOTED, SHINING_SHORE | ACTION_NOTED, CAPITAL_STREETS | ACTION_NOTED}};
 
@@ -171,6 +171,43 @@ static void toOsier(char *list) {
         picture(name);
     }
 }
+// POT="name bits area x z yaw what n ex ey ez yaw pitch;..." is the Flying Teapot. "map" is a map, "book" n a chapter, "hat" wears it, "talk" n a site
+static void atTheTeapot(char *list) {
+    for (char *s = strtok(list, ";"); s; s = strtok(NULL, ";")) {
+        char name[40], what[20];
+        int area, n;
+        unsigned bits;
+        float x, z, face, ex, ey, ez, ew, ep;
+        assert(sscanf(s, "%39s %x %d %f %f %f %19s %d %f %f %f %f %f", name, &bits, &area, &x, &z, &face, what, &n, &ex, &ey, &ez, &ew, &ep) == 13);
+        Save p = everywhere;
+        p.teapot = bits, p.area = area, p.x = x, p.z = z, p.yaw = face, p.clock = outside(area) ? 43200 : 21600;
+        wearFinery(&p, COZY_HAT, true);
+        static Game h;
+        h = (Game){.p = p, .opt = {.mode = 1, .res = 2, .steady = true}};
+        resume(&h, h.p);
+        h.p = p, h.face = face, h.page = PLAY, h.notice = 0;
+        if (!strcmp(what, "map"))
+            h.page = MAP;
+        else if (!strcmp(what, "pretty"))
+            openFinery(&h, true), h.row = n;
+        else if (!strcmp(what, "book"))
+            h.page = BOOK, h.row = n;
+        else if (!strcmp(what, "recap"))
+            h.page = RECAP, h.row = n;
+        else if (!strcmp(what, "talk"))
+            interact(&h, n), h.speaking = 400;
+        h.tick = 400;
+        for (int t = 0; t < 40; t++) {
+            h.poseTime = 400 + t;
+            if (area == HALFWAY)
+                teapotTick(&h);
+            where = (V){ex, ey, ez}, toward = ew, tipped = ep, placed = ey != 0;
+            __real_frame(&h);
+            placed = false;
+        }
+        picture(name);
+    }
+}
 // FAIR="name made area x z yaw what n clock ex ey ez yaw pitch;..." is the Midwinter Fair with those bits. "page" n is the feast, "stall" n a game
 // with a shot in the air, "bench" n is a job (add 100 for halfway through it), "talk" n a site, and "walk" just stands there.
 static void atTheFair(char *list) {
@@ -220,6 +257,10 @@ static void atTheFair(char *list) {
     }
 }
 bool __wrap_frame(Game *g) {
+    if (getenv("POT")) {
+        atTheTeapot(strdup(getenv("POT")));
+        exit(0);
+    }
     if (getenv("FAIR")) {
         atTheFair(strdup(getenv("FAIR")));
         exit(0);

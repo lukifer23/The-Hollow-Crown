@@ -120,3 +120,7 @@ QUOITS | QUOITS | Quoits | Hoops | The Midwinter Fair | Forty years of hoops, an
 BODGE | BODGE | Bodge | Bells and hammers | The Midwinter Fair | Bodge built the bell on the pole. The hammer's enormous. So is the bandage. | DING. Up the lane, and to the right. | It's Bodge's gran who holds the record. She did it with a spoon.
 = FRIENDS_BOOK
 PARSNIP | PARSNIP | Parsnip | Goat | The Midwinter Fair | Parsnip has eaten half a scarf, a menu, and most of a tablecloth. She isn't sorry. | Meh. There's a goat in a red scarf, up the lane. | She isn't a peg. She keeps all the hoops, though. She's got a system.
+= BELL_FOLK
+MIZZLE | MIZZLE | Mizzle | Shepherd of clouds | Halfway Rock | Mizzle has six cloud sheep and a hut that used to be an umbrella. Both of them leak. | Somebody with a crook, a long way up. You'll want a teapot. | Mizzle counts the sheep every night to get to sleep. It's never once got as far as six.
+= FRIENDS_BOOK
+RUMBLE | RUMBLE | Rumble | Sheepdog | Halfway Rock | Rumble is a very small thundercloud, and the best sheepdog on the rock. There's only the one. | Rrrrrm. There's something small and dark, not chasing any sheep. | Rumble's afraid of the dark. On bad nights it does one tiny flash, just to check.

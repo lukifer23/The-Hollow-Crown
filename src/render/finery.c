@@ -172,6 +172,14 @@ void drawHat(const Joint *neck, int id, int style, float t) {
                 }
         }
     }
+    if (id == COZY_HAT) { // Knitted for a teapot. It's got holes for the handle and the spout
+        static const Color stripe[] = {0xd9574a, 0xfaeed2, 0x4f8fc4, 0xf4c04a, 0xd9574a};
+        static const float round[] = {.39f, .4f, .36f, .28f, .17f, .05f};
+        for (int i = 0; i < 5; i++)
+            ring(j, 1.86f + .09f * i, back, round[i], round[i + 1], .09f, 14, stripe[i]);
+        for (int i = 0; i < 6; i++)
+            rod(j, around(i * 1.05f, .05f, 2.32f, back), around(i * 1.05f, .1f, 2.42f, back), .06f, .05f, 5, i % 2 ? 0x6fa9d8 : 0x4f8fc4);
+    }
     if (id == MOON_CROWN) {
         ring(j, 1.9f, back, .368f, .374f, .08f, 14, 0xdfe6f5);
         ring(j, 1.89f, back, .38f, .38f, .025f, 14, 0x9aa8cf);
@@ -345,7 +353,7 @@ void fineryPanel(const Game *g) {
         } else if (own)
             label(541, y + 5, 0, CREAM, "Yours");
         else if (!finery[i].price)
-            label(526, y + 5, 0, MUTED, "By hand");
+            label(526, y + 5, 0, MUTED, i == COZY_HAT ? "Knitting" : "By hand");
         else {
             icon(531, y + 5, 20, I_COIN, GOLD);
             label(557, y + 5, 0, g->p.gold >= finery[i].price ? CREAM : MUTED, "%d", finery[i].price);

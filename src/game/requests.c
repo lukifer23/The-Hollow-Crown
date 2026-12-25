@@ -140,6 +140,8 @@ const Chapter *chapter(const Save *p, int quest) {
         return coastChapter(p);
     if (quest == Q_MEETING)
         return meetingChapter(p);
+    if (quest == Q_TEAPOT)
+        return teapotChapter(p);
     if (quest == Q_STARS)
         return islesChapter(p);
     if (quest == Q_CITY)
@@ -242,6 +244,9 @@ const Task *localTask(const Game *g, int quest) {
     const Chapter *c = chapter(p, quest);
     if (p->area == UNDERFAIR || (quest == Q_AMBER && p->area == FIELD))
         return fairGoal(g, quest);
+    const Task *pot = ifKnown(teapotTask(p, quest));
+    if (pot)
+        return pot;
     const Task *isles = ifKnown(islesTask(p, quest));
     if (isles)
         return isles;

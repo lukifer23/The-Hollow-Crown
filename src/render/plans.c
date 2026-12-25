@@ -253,7 +253,7 @@ static void riverMap(const Save *p) {
 void underMap(Game *g) {
     const Save *p = &g->p;
     Place area = places[p->area];
-    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == GULLY ? 5.9f : p->area == OSIER_TOWN ? 5.8f : p->area == SNOW_FAIR ? 6.5f : p->area == SHED_ROOM ? 21 : hollowOf(p->area) >= 0 ? 7.8f : p->area == STARLESS ? 5.7f : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS || p->area == UNLIT_ROOMS ? 7.2f : p->area == UNDERDEEP ? 7.2f : p->area == GLASS_COAST ? 6.6f : p->area == TIDE_CAVES || p->area == OBSERVATORY ? 9.4f : p->area == LOOKING_ROOMS || p->area == ARMORY ? 7.9f : p->area == ROUND_ROOM ? 13.2f : p->area == SUN_STORE ? 11 : p->area == BAD_WINTER ? 7.1f : houseOf(p->area) >= 0 || callOf(p->area) >= 0 ? 21 : p->area == TREASURE_HALL ? 10.6f : p->area == BIG_ROOM ? 17 : p->area == BACK_YARD ? 12.6f : ownRoom(p->area) ? 25 : p->area == KINGS_REST ? 6.6f : p->area == LONG_HALL ? 8.8f : p->area == PILLOW ? 9.4f : 10.6f;
+    scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == GULLY ? 5.9f : p->area == OSIER_TOWN ? 5.8f : p->area == SNOW_FAIR ? 6.5f : p->area == SHED_ROOM ? 21 : hollowOf(p->area) >= 0 ? 7.8f : p->area == STARLESS ? 5.7f : p->area == HALFWAY ? 9.4f : p->area == TEAPOT_ROOM ? 21 : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS || p->area == UNLIT_ROOMS ? 7.2f : p->area == UNDERDEEP ? 7.2f : p->area == GLASS_COAST ? 6.6f : p->area == TIDE_CAVES || p->area == OBSERVATORY ? 9.4f : p->area == LOOKING_ROOMS || p->area == ARMORY ? 7.9f : p->area == ROUND_ROOM ? 13.2f : p->area == SUN_STORE ? 11 : p->area == BAD_WINTER ? 7.1f : houseOf(p->area) >= 0 || callOf(p->area) >= 0 ? 21 : p->area == TREASURE_HALL ? 10.6f : p->area == BIG_ROOM ? 17 : p->area == BACK_YARD ? 12.6f : ownRoom(p->area) ? 25 : p->area == KINGS_REST ? 6.6f : p->area == LONG_HALL ? 8.8f : p->area == PILLOW ? 9.4f : 10.6f;
     panel(24, 17, 592, 446);
     label(-320, inSkyworks(p->area) ? 22 : 31, 1, GOLD, "%s", p->area == ROADHOUSE ? innTitle(p) : area.name);
     int w = mx(area.width) - 193, d = 232 - my(area.depth);
@@ -1013,6 +1013,35 @@ void underMap(Game *g) {
                                              : "Everything's ready. Ring for supper!";
         break;
     }
+    case HALFWAY: {
+        Point m = {mx(0), my(0)}, f = {mx(0), my(FOLD_Z)};
+        float r = mx(HALF_ROUND) - m.x, q = mx(FOLD_ROUND) - m.x;
+        for (int k = 0; k < 24; k++) {
+            float a = k * PI / 12, b = a + PI / 12;
+            inkFace(m, (Point){m.x + r * sinf(a), m.z + r * cosf(a)}, (Point){m.x + r * sinf(b), m.z + r * cosf(b)}, 0x5fa9ab, 255);
+        }
+        for (int k = 0; k < 20; k++) {
+            float a = k * PI / 10, b = a + PI / 10;
+            inkFace(f, (Point){f.x + q * sinf(a), f.z + q * cosf(a)}, (Point){f.x + q * sinf(b), f.z + q * cosf(b)}, 0x7cc4b4, 255);
+        }
+        source(HALF_POT, I_TEA, GOLD);
+        source(MIZZLE, I_PEOPLE, CREAM);
+        source(RUMBLE, I_PAW, CREAM);
+        source(FOLD_GAP, I_HOME, p->teapot & SHEEP_HOME ? TEAL : GOLD);
+        source(HALF_SIGN, I_COMPASS, GOLD);
+        source(HALF_WELL, I_BLOOM, CREAM);
+        line = p->teapot & FOUND_FIFTH  ? "Mizzle's sheep like being chased. Say hello a few times, and somebody'll leave the gap open."
+               : p->teapot & SHEEP_HOME ? "Seven in the fold, and there are only six. Go in and count their legs."
+                                        : "Walk up behind the cloud sheep. They'll trot off toward the gap in the round fence.";
+        break;
+    }
+    case TEAPOT_ROOM:
+        source(POT_WHEEL, I_COMPASS, GOLD);
+        source(STAR_CHART, I_BOOK, CREAM);
+        source(POT_STOVE, I_STOVE, CREAM);
+        source(POT_HAMMOCK, I_HOME, CREAM);
+        line = "The big spoon steers. It goes to Halfway Rock, and there are rings of steam to fly through on the way.";
+        break;
     case SHED_ROOM:
         rect(mx(-1.7f), my(2.9f), mx(1.7f) - mx(-1.7f), my(1.5f) - my(2.9f), 0xc48a54, 255);
         source(WORK_BENCH, I_HAMMER, madeCount(p) == HAND_MADE ? TEAL : GOLD);
@@ -1466,7 +1495,7 @@ void underMap(Game *g) {
           : p->area == GREAT_HALL   ? "West door"
           : p->area == SHIELD_FORGE ? "North door"
            : p->area == BIG_ROOM     ? "West door"
-                                   : p->area == STARLESS ? "South end" : "South door");
+                                   : p->area == STARLESS || p->area == HALFWAY ? "South end" : "South door");
     label(left, 351, 0, CREAM, "%s",
           p->area == UNDERFAIR                  ? "South to the road"
           : p->area == NIGHT_ROOM               ? "To the well"
@@ -1481,6 +1510,8 @@ void underMap(Game *g) {
           : p->area == SHED_ROOM                ? "Out to the fair"
           : hollowOf(p->area) >= 0              ? places[nuisances[hollowOf(p->area)].land].name
           : p->area == STARLESS                 ? "Fly home with Rime"
+          : p->area == HALFWAY                  ? "The teapot home"
+          : p->area == TEAPOT_ROOM              ? "Out to Nought's isle"
           : p->area == THORN_COURT              ? "Back to the wood"
           : p->area == ROADHOUSE                ? "Out to Bellwater"
           : p->area == INN_CELLAR               ? "Up to the inn"

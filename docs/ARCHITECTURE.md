@@ -1225,3 +1225,13 @@ The three houses are visiting rooms like the ones in More Open Doors, from `FIRS
 What's saved is in `p->made`: twelve things made, six lanterns won and hung, five dishes, the grips you've got on, and whether there's been a supper. `p->fairBest` has the best score at each game. A lantern from a game is only allowed with a score that wins it.
 
 Handmade hats and coats aren't bought, so `ownsFinery` and `canWear` ask `handMade` about them. `BY_HAND` marks the three coats, and a price of nothing marks the hats. Asking about one you haven't got calls `wayToTheFair`.
+
+## The teapot
+
+[teaplan.c](../src/game/teaplan.c) has the rock, the rings and where the sheep stand. [teapot.c](../src/game/teapot.c) has the chapter, the flight and the herding, and [render/teapot.c](../src/render/teapot.c) draws all of it.
+
+**A flight has already landed.** Taking the spoon moves the traveler to the other end first, and the flight is a page on top of that. Whatever happens to the power on the way across, the save is standing somewhere sensible.
+
+The sheep aren't saved, only whether they're in. `sheepAim` tells a sheep which way the gap is, round the fence if it has to be, and a sheep that's been walked into a corner nips back past you. Everything else they do is walking away from you.
+
+`p->teapot` has thirteen steps and the best flight. Two things grew to make room for the islands: `p->moreBells` carries on from `p->bells`, and `p->heardTunes` has a third word. `bellRung` is the only way to ask about a bell.
