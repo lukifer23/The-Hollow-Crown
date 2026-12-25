@@ -178,9 +178,10 @@ static void catBody(const Frame *f, const Bones *b, float t) {
     // Three coats, one on top of the other. The bottom one brushes the floor.
     float stir = .05f * sinf(t * 1.5f);
     for (int k = -1; k <= 1; k += 2)
-        furry(f, b->back, BACKBONE, hint, catCoat, &(Fur){.04f, .74f, k * 1.35f, k * 2.35f, 9, 2, .17f, .045f, .42f, {.12f * k, -1, -.3f}, .6f, stir});
-    furry(f, b->back, BACKBONE, hint, catCoat, &(Fur){.05f, .9f, -1.45f, 1.45f, 6, 7, .14f, .045f, .16f, {0, -.08f, -1}, .35f, .03f});
-    furry(f, b->back, BACKBONE, hint, catCoat, &(Fur){.74f, .97f, 2.1f, 4.2f, 3, 6, .125f, .042f, .5f, {0, -1, .2f}, .9f, .03f}); // His bib
+        furry(f, b->back, BACKBONE, hint, catCoat, &(Fur){.04f, .76f, k * 1.2f, k * 2.35f, 12, 4, .16f, .03f, .2f, {.1f * k, -1, -.3f}, .4f, stir});
+    furry(f, b->back, BACKBONE, hint, catCoat, &(Fur){.05f, .9f, -1.45f, 1.45f, 9, 10, .13f, .03f, .1f, {0, -.08f, -1}, .25f, .03f});
+    furry(f, b->back, BACKBONE, hint, catCoat, &(Fur){.015f, .13f, -2.5f, 2.5f, 3, 11, .13f, .032f, .22f, {0, -1, -.12f}, .3f, .03f}); // The back of him, too
+    furry(f, b->back, BACKBONE, hint, catCoat, &(Fur){.7f, .97f, 2.1f, 4.2f, 4, 9, .13f, .029f, .3f, {0, -1, .2f}, .8f, .03f}); // His bib
 }
 static void legHoops(const V *p, const float (*r)[2], Hoop *h) {
     for (int i = 0; i < 4; i++)
@@ -192,12 +193,11 @@ static void catLegs(const Frame *f, const Bones *b) {
         Hoop h[4];
         legHoops(b->leg[i], i < 2 ? fore : hind, h);
         pelt(f, h, 4, 2, 8, (V){0, .3f, 1}, catLeg);
-        V paw = b->leg[i][3], way = unit(add(paw, b->leg[i][2], -1));
+        V paw = b->leg[i][3];
         bead(f, add(paw, (V){0, 0, .012f}, 1), (V){.042f, .029f, .05f}, 9, FLAME);
         if (detail > .9f)
             for (int j = -1; j <= 1; j++) // Toes
                 bead(f, add(paw, (V){.021f * j, -.006f, .045f - .006f * abs(j)}, 1), (V){.0145f, .017f, .017f}, 6, FLAMELIT);
-        (void)way;
         tuft(f, add(b->leg[i][1], (V){0, 0, -.03f}, 1), (V){0, -1, -.35f}, (V){0, 0, -1}, .036f, .1f, lit(CREAMFUR, outward(f, (V){0, 0, -1})), CREAMLIT); // Trousers
     }
 }
@@ -211,7 +211,7 @@ static void catBrush(const Frame *f, const Bones *b, float t) {
     }
     V d = add(h[4].at, h[1].at, -1), hint = fabsf(d.y) > dist(d.x, d.z) ? (V){0, 0, -1} : (V){0, 1, 0};
     pelt(f, h, TAIL, 2, 9, hint, catTail);
-    furry(f, h, TAIL, hint, catTail, &(Fur){.08f, .98f, 0, 2 * PI, 8, 6, .12f, .042f, .3f, {0, 0, 1}, .4f, .03f * sinf(t)});
+    furry(f, h, TAIL, hint, catTail, &(Fur){.1f, .98f, 0, 2 * PI, 12, 9, .12f, .026f, .16f, {0, 0, 1}, .28f, .03f * sinf(t)});
 }
 static void catWalk(Bones *b, const Sitter *s, float t) {
     float ph = s->step, dip = .008f * sinf(ph * 2), roll = .012f * sinf(ph);
@@ -238,7 +238,7 @@ static void catSit(Bones *b, float t) {
         limbs(b, k > 0, (V){.07f * k, .31f, .07f}, (V){.052f * k, .026f, .15f}, .14f, .14f, -1, .008f * k, .045f);
         limbs(b, 2 + (k > 0), (V){.125f * k, .15f, -.09f}, (V){.13f * k, .026f, .075f}, .15f, .12f, 1, .02f * k, .03f);
     }
-    trail(b, (V){-.02f, .07f, -.24f}, (V){-.3f, .05f, -.32f}, (V){-.36f, .05f, .02f}, (V){-.12f, .055f, .17f + .012f * sinf(t * 2.3f)}); // Round his toes
+    trail(b, (V){-.03f, .1f, -.12f}, (V){-.26f, .05f, -.32f}, (V){-.36f, .05f, .02f}, (V){-.12f, .055f, .17f + .012f * sinf(t * 2.3f)}); // Round his toes
 }
 static void catLoaf(Bones *b, float breath) {
     static const float r[BACKBONE][5] = {{-.3f, .13f, .09f, .08f, .1f}, {-.25f, .15f, .175f, .125f, .13f}, {-.14f, .16f, .2f, .15f, .15f}, {0, .16f, .195f, .145f, .15f}, {.11f, .17f, .175f, .13f, .155f}, {.18f, .2f, .14f, .12f, .15f}, {.21f, .24f, .1f, .09f, .11f}};
@@ -250,7 +250,7 @@ static void catLoaf(Bones *b, float breath) {
         limbs(b, k > 0, (V){.095f * k, .13f, .13f}, (V){.06f * k, .03f, .29f}, .1f, .1f, -1, .02f * k, .02f);
         limbs(b, 2 + (k > 0), (V){.13f * k, .12f, -.17f}, (V){.155f * k, .028f, -.03f}, .12f, .1f, 1, .02f * k, .02f);
     }
-    trail(b, (V){.04f, .07f, -.32f}, (V){.32f, .06f, -.42f}, (V){.42f, .06f, -.12f}, (V){.3f, .06f, .14f});
+    trail(b, (V){.04f, .1f, -.2f}, (V){.29f, .06f, -.42f}, (V){.42f, .06f, -.12f}, (V){.3f, .06f, .14f});
 }
 static void catPose(Bones *b, const Sitter *s, float look) {
     float t = s->t, breath = .007f * sinf(t * 1.7f);
@@ -312,7 +312,7 @@ static void catPose(Bones *b, const Sitter *s, float look) {
         b->yaw = -.75f, b->nod = -.14f, b->cock = -.24f, b->shut = 1;
         for (int i = 0; i < 4; i++)
             limbs(b, i, (V){.08f - .05f * (i % 2), .09f, i < 2 ? .1f : -.08f}, (V){i < 2 ? .0f : .05f, .03f, i < 2 ? .13f - .06f * (i % 2) : .02f}, .08f, .08f, -1, 0, .02f);
-        trail(b, (V){-.16f, .08f, -.13f}, (V){-.36f, .06f, -.02f}, (V){-.36f, .06f, .26f}, (V){-.14f, .06f, .4f});
+        trail(b, (V){-.11f, .1f, -.07f}, (V){-.36f, .06f, -.02f}, (V){-.36f, .06f, .26f}, (V){-.14f, .06f, .4f});
         return;
     }
     case LONG_STRETCH: { // First the front half, and then the back half can catch up
@@ -449,8 +449,8 @@ static void dogBody(const Frame *f, const Bones *b, float t) {
     pelt(f, b->back, BACKBONE, 2, 14, hint, dogCoat);
     float stir = .06f * sinf(t * 1.7f);
     for (int k = -1; k <= 1; k += 2)
-        furry(f, b->back, BACKBONE, hint, dogCoat, &(Fur){.03f, .78f, k * 1.2f, k * 2.4f, 10, 3, .22f, .062f, .3f, {.1f * k, -1, -.45f}, .3f, stir});
-    furry(f, b->back, BACKBONE, hint, dogCoat, &(Fur){.04f, .95f, -1.3f, 1.3f, 8, 6, .19f, .062f, .16f, {0, -.08f, -1}, .12f, .04f});
+        furry(f, b->back, BACKBONE, hint, dogCoat, &(Fur){.03f, .78f, k * 1.15f, k * 2.4f, 12, 4, .21f, .046f, .2f, {.08f * k, -1, -.45f}, .26f, stir});
+    furry(f, b->back, BACKBONE, hint, dogCoat, &(Fur){.04f, .95f, -1.3f, 1.3f, 10, 8, .19f, .046f, .11f, {0, -.08f, -1}, .12f, .04f});
     furry(f, b->back, BACKBONE, hint, dogCoat, &(Fur){.76f, .98f, 2.1f, 4.2f, 3, 6, .19f, .058f, .4f, {0, -1, .15f}, .8f, .04f});
 }
 static void dogLegs(const Frame *f, const Bones *b) {
@@ -488,7 +488,8 @@ static void dogBrush(const Frame *f, const Bones *b, float t) {
     }
 }
 static void dogStand(Bones *b, const Sitter *s, float t) {
-    float go = clamp(s->pace, 0, 1.3f), ph = s->step, run = easy(.85f, 1.25f, go), amble = easy(.06f, .3f, go), breath = .008f * sinf(t * 1.9f);
+    DogGait gait = dogGait(s->pace);
+    float go = clamp(s->pace, 0, 1.3f), ph = s->step, run = gait.run, amble = gait.amble, breath = .008f * sinf(t * 1.9f);
     float dip = .014f * amble * sinf(ph * 2) + .05f * run * sinf(ph), roll = .02f * amble * (1 - run) * sinf(ph);
     static const float r[BACKBONE][5] = {{-.45f, .52f, .07f, .06f, .09f}, {-.37f, .52f, .175f, .13f, .17f}, {-.18f, .5f, .2f, .15f, .185f}, {.03f, .5f, .215f, .165f, .2f}, {.2f, .53f, .21f, .17f, .215f}, {.32f, .6f, .175f, .15f, .19f}, {.4f, .68f, .13f, .125f, .15f}};
     spineOf(b, r);
@@ -503,7 +504,7 @@ static void dogStand(Bones *b, const Sitter *s, float t) {
     for (int i = 0; i < 4; i++) {
         float k = i % 2 ? 1 : -1, beat = walk[i] + (trot[i] - walk[i]) * hurry, z, y;
         beat += (dash[i] - beat) * run;
-        stride(ph + 2 * PI * (1 - beat), .62f - .24f * run, (.13f + .13f * run) * amble, (.075f + .05f * run) * amble, &z, &y);
+        stride(ph + 2 * PI * (1 - beat), gait.down, gait.reach, (.085f + .06f * run) * amble, &z, &y);
         limbs(b, i, (V){.13f * k + roll, (i < 2 ? .45f : .47f) + dip, i < 2 ? .25f : -.31f}, (V){.115f * k, .045f + y, (i < 2 ? .27f : -.34f) + z}, i < 2 ? .175f : .22f, i < 2 ? .175f : .2f, i < 2 ? -1 : 1, .012f * k, .1f);
     }
     b->head = (V){roll * .6f, .81f + dip * .6f - .07f * run, .45f + .04f * run};
@@ -639,7 +640,7 @@ void bigDog(const Sitter *s) {
         mood = s->happy > 0 ? SIT_DOG : AT_HEEL;
     Bones want;
     dogPose(&want, s, easeLook(looks + s->who, s->look > 3 ? 0 : clamp(s->look, -.9f, .9f), s->t, when + s->who), mood);
-    const Bones *b = settle(kept + s->who, &want, mood, s->t, mood == TUMMY ? .9f : .45f);
+    const Bones *b = settle(kept + s->who, &want, mood, s->t, mood == TUMMY ? .9f : mood == STROLL ? .16f : .45f); // Up and off before she's gone anywhere
     Frame f = whole(s, b);
     dogBody(&f, b, s->t);
     dogLegs(&f, b);

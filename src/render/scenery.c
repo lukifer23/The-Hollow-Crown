@@ -28,8 +28,11 @@ typedef struct {
 
 // Keep the title village and the last two remote districts. Pairs of arches
 // and the title screen can round-trip without replacing large buffers.
+enum { LUMPS = 96 };
 typedef struct {
     Cell cells[GROUND + CHUNKS];
+    Cell lumps[LUMPS]; // Its landmarks, a few boards and stones at a time, so that the ones behind you can stay there
+    int lumpCount;
     Meadow meadow[CHUNKS];
     Span spans[CANOPY];
     int area, spanCount, bytes, painted;
@@ -89,6 +92,14 @@ static void buildPart(int area, int i, int total) {
         buildLandmarks(area);
         if (area == FIELD)
             endLandmark();
+        else {
+            int each = (nv / 3 + LUMPS - 1) / LUMPS, most = 3 * (each > 120 ? each : 120);
+            writing->lumpCount = 0;
+            for (int from = 0; from < nv; from += most) {
+                int count = from + most < nv ? most : nv - from;
+                writing->lumps[writing->lumpCount++] = (Cell){.start = total + from, .count = count, .bounds = measure(verts + from, count)};
+            }
+        }
     }
     if (i < CHUNKS)
         writing->meadow[i] = meadow;
@@ -167,11 +178,11 @@ static void piece(int start, int count) {
     landBatch(active->vbo, start, count);
 }
 
-static void drawMonuments(const Frustum *f) {
+static void drawMonuments(const Cell *all, int many, const Frustum *f) {
     int start = 0, count = 0;
-    for (int i = 0; i < monumentCount; i++) {
-        const Cell *m = monuments + i;
-        if (inFrustum(f, &m->bounds)) {
+    for (int i = 0; i < many; i++) {
+        const Cell *m = all + i;
+        if (!f || inFrustum(f, &m->bounds)) {
             if (!count)
                 start = m->start;
             count += m->count;
@@ -748,9 +759,9 @@ void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP, const Fru
             skip[skips++] = (Span){-1, near, near + m.far};
     }
     if (field)
-        drawMonuments(f);
+        drawMonuments(monuments, monumentCount, f);
     else
-        piece(cells[MONUMENTS].start, cells[MONUMENTS].count);
+        drawMonuments(active->lumps, active->lumpCount, f);
     submitCells(cells, visible, skip, skips);
     if (field) {
         submitCells(middle, woods, NULL, 0);

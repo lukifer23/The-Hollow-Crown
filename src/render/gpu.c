@@ -1153,6 +1153,11 @@ static bool proofLeaves(const Game *g) {
     for (int k = LEAF_FOLK; k < PLATE_COUNT; k++)
         if (!folkFits(k))
             return false;
+    for (int k = 0; k < OUTINGS; k++)
+        if (!spyFits(k)) {
+            fprintf(stderr, "Too long for the page: %s\n", spied[k].name);
+            return false;
+        }
     // Each idea fits its card, for every story and everybody.
     for (int kind = IDEA_CHAPTER; kind <= IDEA_PERSON; kind++) {
         static const int most[] = {[IDEA_CHAPTER] = QUEST_COUNT, [IDEA_HELLO] = FOLK_PAGES, [IDEA_SIDE] = SIDE_NOTICES, [IDEA_PLACE] = FAR_STOPS, [IDEA_ERRAND] = ERRANDS, [IDEA_PERSON] = FOLK_PAGES};

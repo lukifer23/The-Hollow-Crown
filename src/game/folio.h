@@ -132,7 +132,7 @@ enum {
     LOCATIONS
 };
 enum { LOCALE_BITS = 4095, DUSK_NOTED = 4096, RAIN_NOTED = 8192, ACTION_NOTED = 16384 };
-enum { LEAF_PAGE, LEAF_DETAIL, LEAF_INDEX, LEAF_MODEL, LEAF_SECTIONS };
+enum { LEAF_PAGE, LEAF_DETAIL, LEAF_INDEX, LEAF_MODEL, LEAF_SECTIONS, LEAF_SPY };
 typedef struct {
     int group;
     const char *name, *type, *home, *opening, *question, *answer;

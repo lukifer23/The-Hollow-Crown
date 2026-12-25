@@ -590,6 +590,11 @@ static void catTick(Game *g, PetsNow *n) {
     n->cat.mood = was == NAP ? LONG_STRETCH : was == LONG_STRETCH ? SIT_CAT : was == SIT_CAT ? roll < .6f ? WASH : LOAF : was == WASH ? LOAF : roll < .45f ? NAP : roll < .7f ? SIT_CAT : LOAF;
     n->cat.left = n->cat.mood == LONG_STRETCH ? 150 : n->cat.mood == NAP ? between(n, 1200, 2400) : between(n, 420, 900);
 }
+static void slowDown(PetsNow *n) { // Only if she stopped
+    if (!n->dog.moving)
+        n->dog.pace *= .88f;
+    n->dog.moving = false;
+}
 static void dogTurn(PetsNow *n, float want, float most) { // On her feet. She isn't a turntable
     float off = remainderf(want - n->dog.yaw, 2 * PI);
     if (fabsf(off) < .35f && n->dog.pace < .06f)
@@ -600,6 +605,16 @@ static void dogTurn(PetsNow *n, float want, float most) { // On her feet. She is
         n->dog.step += .11f;
     }
 }
+DogGait dogGait(float pace) {
+    float run = clamp((pace - .8f) / .4f, 0, 1), amble = clamp((pace - .02f) / .16f, 0, 1);
+    run *= run * (3 - 2 * run), amble *= amble * (3 - 2 * amble);
+    return (DogGait){amble, run, (.15f + .15f * run) * amble, .62f - .26f * run};
+}
+float dogPhase(float pace, float moved) {
+    DogGait d = dogGait(pace);
+    const float size = 1.4f; // The size she's drawn, out with you
+    return 2 * PI * moved * d.down / (2 * fmaxf(d.reach, .06f) * size);
+}
 static float dogStep(PetsNow *n, float x, float z, float pace) {
     float dx = x - n->dog.x, dz = z - n->dog.z, far = dist(dx, dz);
     if (far < .03f)
@@ -608,8 +623,11 @@ static float dogStep(PetsNow *n, float x, float z, float pace) {
     pace = fminf(pace, far);
     n->dog.x += pace * dx / far;
     n->dog.z += pace * dz / far;
-    n->dog.step += pace * (5.2f - 2.3f * clamp(pace / .1f, 0, 1));
-    n->dog.pace += (clamp(pace * 26, 0, 1.3f) - n->dog.pace) * .15f;
+    // 1.25 is flat out. A steady walk of yours is a brisk trot for her.
+    float want = clamp(pace / .08f, .12f, 1.25f);
+    n->dog.pace += (want - n->dog.pace) * (want > n->dog.pace ? .25f : .15f);
+    n->dog.step += dogPhase(n->dog.pace, pace);
+    n->dog.moving = true;
     return far;
 }
 static void yardTick(Game *g, PetsNow *n) {
@@ -632,7 +650,7 @@ static void yardTick(Game *g, PetsNow *n) {
         if (n->dog.ballZ > 4.2f || n->dog.ballZ < -d)
             n->dog.ballZ = clamp(n->dog.ballZ, -d, 4.2f), n->dog.ballVZ *= -.4f;
     }
-    n->dog.pace *= .94f;
+    slowDown(n);
     switch (n->dog.mood) {
     case FETCHING:
         if (dogStep(n, n->dog.ballX, n->dog.ballZ, .05f) < .55f && n->dog.ballY < .5f) {
@@ -707,7 +725,7 @@ static void walkTick(Game *g, PetsNow *n) {
         n->trail[n->crumb][0] = p->x, n->trail[n->crumb][1] = p->z;
     }
     n->dog.mood = AT_HEEL;
-    n->dog.pace *= .94f;
+    slowDown(n);
     if (n->dog.happy)
         --n->dog.happy;
     // At heel, if there's room there for somebody her size
@@ -793,8 +811,14 @@ static void sageTick(Game *g, PetsNow *n) {
 void petsTick(Game *g) {
     PetsNow *n = &g->pets;
     const Save *p = &g->p;
-    if (g->page != PLAY && !petTalk(g))
+    if (g->page != PLAY && !petTalk(g)) {
+        // You've stopped to talk, or to read. Nobody stops in the middle of the air for that
+        n->bird.flying -= n->bird.flying > 0;
+        if (n->area == BIG_ROOM && n->cat.mood == WALKING_CAT)
+            catTick(g, n);
+        slowDown(n);
         return;
+    }
     if (n->area != p->area || !n->seed)
         placePets(g);
     if (p->area == BIG_ROOM) {
@@ -808,6 +832,8 @@ void petsTick(Game *g) {
     if (petTalk(g)) {
         int k = petTalk(g) - 1;
         turnTo(&n->look, (k == STELLUM_PET ? stellumPerches[n->bird.perch].yaw : k == CLAUDE_PET ? n->cat.yaw : k == SASHA_PET ? n->dog.yaw : n->look), .02f);
+        if (p->area != BACK_YARD || p->pets & WALKIES)
+            slowDown(n);
         return;
     }
     if (p->pets & ON_SHOULDER)

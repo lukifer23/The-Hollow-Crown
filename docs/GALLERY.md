@@ -6,6 +6,10 @@
 
 ![Glowing blue hoofprints: over the bridge into Brindlewick at dusk, along the road into Windmere, and up to a sunhart beside Ama](shots/story/glassTrail.jpg)
 
+![Six small surprises: a goose leading seven goslings, somebody running after a red hat, a cat sailing a boat, four people with lanterns in a dark wood, three snails racing past a table, and somebody in a floating washtub](shots/busy/outings.jpg)
+
+![Sasha galloping in four steps, Claude from two sides with a long smooth coat, Stellum landing with wings wide, and Stellum on a shoulder with Sasha behind](shots/busy/pets.jpg)
+
 ![Three spots in Brindlewick, before and after: the sweet shop has spots and flowers, the inn has roof windows and a stony square, and your cottage has a rose growing up it](shots/big/before-after.jpg)
 
 ![A broken stone arch among pink trees, an igloo with a lit window, a ring of spotted mushrooms glowing in a dark wood, and a stack of hay bales with a red flag on top](shots/big/landmarks.jpg)

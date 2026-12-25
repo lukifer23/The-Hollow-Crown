@@ -1575,6 +1575,31 @@ Read **The ninth goat** all the way to the wet boots. Go back and ask Len about 
 
 In Places press **A** for directions and a map, **X** to head straight out or **B** to return. Choosing a place leaves your four personal flags alone. Your region map still turns with **L1 / R1**. Up and Down browse your notes, or your visits if you haven't made a note yet. Older travelers keep every recorded landmark. Start collecting signs and passing visits on your next walk.
 
+## I spy
+
+**1.09** · Things go by now, whether you're watching or not. There are twelve to spot, and none of them needs anything from you.
+
+![Six small surprises: a goose leading seven goslings, somebody running after a red hat, a cat sailing a boat, four people with lanterns in a dark wood, three snails racing past a table, and somebody in a floating washtub](shots/busy/outings.jpg)
+
+Look at something for a moment, from close enough to see what it is, and it goes in **Ivi's book**. Open the book, press **Y** for all the sections, and then **X** for **I spy**. Each line has a clue, a place and the hours to look. **A** lights the way. Eight of them finishes the notice on the board. The book has something to say when you've seen all twelve.
+
+If you're standing in the way, they'll wait for you. They catch up afterwards.
+
+| Where | When | The clue | What it is |
+|---|---|---|---|
+| Windmere | Eight till six | Something tall and yellow, with two big wheels and two long ears. | <details><summary>Show me</summary>A cart full of hay</details> |
+| Windmere | In the morning | Seven of them, in a line, and only one knows where they're going. | <details><summary>Show me</summary>Goose school</details> |
+| Windmere | One till five | It's red, it's round, and it's always just a bit too far away. | <details><summary>Show me</summary>A hat, and its owner</details> |
+| Bellwater | Five till nine | Four boots, side by side, when the lamps come on. | <details><summary>Show me</summary>Two old friends</details> |
+| Bellwater | Nine till five | It ought to be full of socks, and it's floating. | <details><summary>Show me</summary>A very small ship</details> |
+| The White Spine | Nine till four | Two lines in the snow, and somebody small in front of them. | <details><summary>Show me</summary>A picnic on a sledge</details> |
+| Blackroot | After seven at night | Four little lights in the big dark wood, all in a row. | <details><summary>Show me</summary>The lantern walk</details> |
+| Bellbough | Nine till three | The fastest thing here isn't fast. Look down, near where Tansy works. | <details><summary>Show me</summary>The snail race</details> |
+| Hearthvale | Two till six | Five boxes with a pair of legs, south of Brindlewick. | <details><summary>Show me</summary>Too many parcels</details> |
+| Hearthvale | Six till eleven | Woolly, and chewing. Look in the woods north of the bell, early on. | <details><summary>Show me</summary>The one that got out</details> |
+| Hearthvale | Ten till two | Stand in Brindlewick in the middle of the day, and look up. No, higher. | <details><summary>Show me</summary>A hot-air balloon</details> |
+| The Drowned March | Eight till seven | A white sail on the drowned streets, and whiskers underneath it. | <details><summary>Show me</summary>Captain Cat</details> |
+
 ## Things to walk to
 
 **1.08** · These are only for looking at, climbing round and making up stories about. None of them is on a path.
@@ -2715,7 +2740,7 @@ Once you've got a cottage, Talla knocks a hole in it. Look for the sign with a p
 Say hello to the three at home by pressing **A**, and give each one a treat: a nut, a brush or a bowl of dinner. Each of those is worth a heart, once a day. Four hearts and you're best friends.
 
 * **Stellum** will ride on your shoulder. Press **A** at "Step up, Stellum!"
-* **Sasha** will come for a walk. Her lead is by the back door. She trots along at your side, and nothing out there bothers her.
+* **Sasha** will come for a walk. Her lead is by the back door. She walks, trots or gallops to keep up, and nothing out there bothers her.
 * **Claude** will keep you. You don't get a choice, and he isn't going anywhere.
 
 **They're never hungry, lonely or cross while you're away.** Go for as long as you like. They'll only be pleased to see you.

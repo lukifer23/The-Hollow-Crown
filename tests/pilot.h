@@ -106,6 +106,7 @@ void showChecks(void);
 void newsChecks(void);
 void whatsNextWalk(void);
 void everybodyChecks(void);
+void bustleChecks(void);
 void sayHelloWalk(void);
 void whatNextChecks(void);
 int leadsTo(int site);

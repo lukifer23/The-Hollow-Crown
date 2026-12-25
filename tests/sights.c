@@ -16,7 +16,7 @@ void __real_scene(Game *g);
 static bool placed;
 static V where;
 static float toward, tipped;
-static const Save everywhere = {.news = {~0u, ~0u, (1u << (NEWS_LAST - 64)) - 1}, .pot = 63 << STAR_JAM, .show = BEEN_TO_SHOW | 6u << RED_RIBBONS | 3u << JUDGES_PLEASED, .showbook = RED_RIBBON << BEST_RIBBON, .tackle = MET_FATHOM | OWNS_FLOAT, // Ten fish, all of them small
+static const Save everywhere = {.spied = (1u << OUTINGS) - 1, .news = {~0u, ~0u, (1u << (NEWS_LAST - 64)) - 1}, .pot = 63 << STAR_JAM, .show = BEEN_TO_SHOW | 6u << RED_RIBBONS | 3u << JUDGES_PLEASED, .showbook = RED_RIBBON << BEST_RIBBON, .tackle = MET_FATHOM | OWNS_FLOAT, // Ten fish, all of them small
                                 .shoal = {4 | 30 << 7 | 14 << 14 | 20 << 21, 18 | 22 << 7 | 10 << 14 | 10 << 21, 12 | 12 << 7}, .cottage = 127, .company = 7 | 63 * DID_FAVOR, .club = IN_CLUB | 15u << CLUB_MARKS | 15u << (CLUB_MARKS + 7) | 15u << (CLUB_MARKS + 14), .homes = 63 | ALL_KITTENS | MET_TIBB | CATS_HOME, .z = -27, .hp = 100, .area = FIELD, .gold = 2000, .xp = 900, .flags = ARMED | BOSS | HATCH | PAID | DEED, .puzzle = 3, .weapon = SWORD,
                                 .knock = ENTERED_BOUGH | MET_JOSS, .frost = FROST_KNOWN, .crypt = CRYPT_BITS, .briar = BRIAR_BITS, .wild = WILD_BITS, .court = COURT_BITS,
                                 .inn = INN_OPENED | (CELLAR_HOARD * 2 - READ_CELLAR) | (HIRED_FIG * 2 - 1),
@@ -30,10 +30,105 @@ void __wrap_scene(Game *g) {
     if (placed)
         eye = where, yaw = toward, pitch = tipped;
 }
+static void picture(const char *name) {
+    static unsigned char ink[640 * 480 * 4];
+    char path[300];
+    ReadPixels(0, 0, 640, 480, GL_RGBA, GL_UNSIGNED_BYTE, ink);
+    SDL_Surface *b = SDL_CreateRGBSurfaceWithFormat(0, 640, 480, 32, SDL_PIXELFORMAT_RGBA32);
+    for (int j = 0; j < 480; j++)
+        memcpy((char *)b->pixels + 2560 * j, ink + 2560 * (479 - j), 2560);
+    snprintf(path, sizeof path, "%s/%s.bmp", getenv("OUT"), name);
+    SDL_SaveBMP(b, path);
+    SDL_FreeSurface(b);
+}
+// WALK="name area x z yaw push run side far high;..." goes for a walk with a dog and a bird along, and takes eight pictures of it
+static void outWalking(char *list) {
+    for (char *s = strtok(list, ";"); s; s = strtok(NULL, ";")) {
+        char name[40], shot[60];
+        int area, run;
+        float x, z, face, push, side, far, high;
+        assert(sscanf(s, "%39s %d %f %f %f %f %d %f %f %f", name, &area, &x, &z, &face, &push, &run, &side, &far, &high) == 10);
+        Save p = everywhere;
+        p.area = area, p.x = x, p.z = z, p.yaw = face, p.clock = 18000, p.pets |= WALKIES | ON_SHOULDER;
+        static Game h;
+        h = (Game){.p = p, .opt = {.mode = 1, .res = 2, .steady = true}};
+        resume(&h, h.p);
+        h.p.x = x, h.p.z = z, h.p.yaw = h.face = face, h.page = PLAY;
+        for (int t = 0; t < 150 + 8 * 5; t++) {
+            h.notice = 0;
+            step(&h, (Cmd){.z = push, .held = run ? SPRINT : 0, .hit = run && !t ? SPRINT : 0});
+            if (t % 2)
+                continue;
+            float cx = *name == 'd' ? h.pets.dog.x : h.p.x, cz = *name == 'd' ? h.pets.dog.z : h.p.z; // A name with a d is about the dog
+            where = (V){cx + far * sinf(face + side), surface(area, cx, cz) + high, cz + far * cosf(face + side)};
+            toward = face + side + PI, tipped = atan2f(high - .8f, far), placed = true;
+            __real_frame(&h);
+            placed = false;
+            if (t >= 150 && (t - 150) % 5 < 2) {
+                snprintf(shot, sizeof shot, "%s%d", name, (t - 150) / 5);
+                picture(shot);
+            }
+        }
+        fprintf(stderr, "%s went %.1f m, dog's pace %.2f\n", name, dist(h.p.x - x, h.p.z - z), h.pets.dog.pace);
+    }
+}
+// PET="name pet spot mood side far high ticks;..." is Stellum (0) or Claude (1) on a perch or a spot at home, from any side
+static void atHome(char *list) {
+    for (char *s = strtok(list, ";"); s; s = strtok(NULL, ";")) {
+        char name[40];
+        int pet, spot, mood, ticks;
+        float side, far, high;
+        assert(sscanf(s, "%39s %d %d %d %f %f %f %d", name, &pet, &spot, &mood, &side, &far, &high, &ticks) == 8);
+        Save p = everywhere;
+        p.area = BIG_ROOM, p.x = 3, p.z = 3, p.clock = 18000, p.pets &= ~(unsigned)(WALKIES | ON_SHOULDER);
+        static Game h;
+        h = (Game){.p = p, .opt = {.mode = 1, .res = 2, .steady = true}};
+        resume(&h, h.p);
+        h.page = PLAY;
+        const PetSpot *q = (pet ? claudeSpots : stellumPerches) + spot;
+        for (int t = 0; t < 40; t++) {
+            if (pet)
+                h.pets.cat.x = q->x, h.pets.cat.y = q->y, h.pets.cat.z = q->z, h.pets.cat.yaw = q->yaw, h.pets.cat.spot = spot, h.pets.cat.mood = mood;
+            else
+                h.pets.bird.perch = spot, h.pets.bird.was = (spot + 1) % STELLUM_PERCHES, h.pets.bird.mood = mood, h.pets.bird.flying = ticks;
+            where = (V){q->x + far * sinf(q->yaw + side), q->y + high + .2f, q->z + far * cosf(q->yaw + side)};
+            toward = q->yaw + side + PI, tipped = atan2f(high, far), placed = true;
+            h.notice = 0, h.tick = h.poseTime = 400 + t;
+            __real_frame(&h);
+            placed = false;
+        }
+        picture(name);
+    }
+}
 bool __wrap_frame(Game *g) {
+    if (getenv("PET")) {
+        atHome(strdup(getenv("PET")));
+        exit(0);
+    }
+    if (getenv("SPY")) { // SPY="name which spotted;..." is a page of Ivi's book
+        for (char *v = strtok(strdup(getenv("SPY")), ";"); v; v = strtok(NULL, ";")) {
+            char name[40];
+            unsigned k, seen;
+            assert(sscanf(v, "%39s %u %u", name, &k, &seen) == 3);
+            Save p = everywhere;
+            p.spied = seen;
+            static Game h;
+            h = (Game){.p = p, .opt = {.mode = 1, .res = 2, .steady = true}};
+            resume(&h, h.p);
+            h.notice = 0, h.page = FIELD_GUIDE, h.folioView = LEAF_SPY, h.spying = k;
+            for (int t = 0; t < 4; t++)
+                __real_frame(&h);
+            picture(name);
+        }
+        exit(0);
+    }
+    if (getenv("WALK")) {
+        outWalking(strdup(getenv("WALK")));
+        exit(0);
+    }
     char *list = strdup(getenv("SIGHTS"));
     for (char *s = strtok(list, ";"); s; s = strtok(NULL, ";")) {
-        char name[40], path[300];
+        char name[40];
         int area, clock;
         float y;
         assert(sscanf(s, "%39s %d %f %f %f %f %f %d", name, &area, &where.x, &y, &where.z, &toward, &tipped, &clock) == 8);
@@ -52,14 +147,7 @@ bool __wrap_frame(Game *g) {
         }
         placed = false;
         (void)worst;
-        static unsigned char ink[640 * 480 * 4];
-        ReadPixels(0, 0, 640, 480, GL_RGBA, GL_UNSIGNED_BYTE, ink);
-        SDL_Surface *b = SDL_CreateRGBSurfaceWithFormat(0, 640, 480, 32, SDL_PIXELFORMAT_RGBA32);
-        for (int j = 0; j < 480; j++)
-            memcpy((char *)b->pixels + 2560 * j, ink + 2560 * (479 - j), 2560);
-        snprintf(path, sizeof path, "%s/%s.bmp", getenv("OUT"), name);
-        SDL_SaveBMP(b, path);
-        SDL_FreeSurface(b);
+        picture(name);
     }
     (void)g;
     exit(0);

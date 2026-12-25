@@ -224,6 +224,7 @@ void cottageWreath(const Save *p);
 void procession(const Game *g);
 void gannetFlock(const Game *g);
 void countryLife(const Game *g);
+void bustleScene(const Game *g);
 void greywaterBanks(void);
 void spray(const Game *g);
 void soil(int area, int x, int z);

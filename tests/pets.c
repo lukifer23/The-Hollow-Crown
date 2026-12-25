@@ -428,7 +428,60 @@ static void walks(void) {
     assert(!petsOpen(&t.p, SASHA) && !petsOpen(&t.p, DOG_BALL) && !petsOpen(&t.p, STELLUM) && petsOpen(&t.p, NUT_JAR));
     puts("PASS there and back with a dog and a parrot. Macaw");
 }
+// Nobody's feet slide, nobody's legs stop before the rest of them does, and nobody hangs in the air
+static void onTheirFeet(void) {
+    float slid = 0, went = 0;
+    int strides = 0, still = 0;
+    for (int way = 0; way < 3; way++) { // A stroll, a walk and a run, round and round
+        t = (Game){0};
+        Save p = owner;
+        p.pets = 7u * MET_PET | 4u << BOND | 4u << (BOND + 3) | 4u << (BOND + 6) | WALKIES | ON_SHOULDER;
+        p.area = FIELD, p.x = -2, p.z = -26;
+        resume(&t, p);
+        for (int i = 0; i < 1500; i++) {
+            float x = t.pets.dog.x, z = t.pets.dog.z, step_ = t.pets.dog.step, turn = i * (way == 2 ? .012f : .02f);
+            bool rest = i % 500 > 400;
+            t.notice = 0;
+            step(&t, rest ? (Cmd){0} : (Cmd){.x = (way ? 1 : .4f) * sinf(turn), .z = (way ? 1 : .4f) * cosf(turn), .held = way == 2 ? SPRINT : 0});
+            float moved = dist(t.pets.dog.x - x, t.pets.dog.z - z), phase = t.pets.dog.step - step_, pace = t.pets.dog.pace;
+            if (moved > 1) // Through a door
+                continue;
+            DogGait d = dogGait(pace);
+            // How far a paw that's on the ground goes backward under her, and how far she went over it
+            float back = 2 * d.reach * 1.4f * phase / (2 * PI * d.down);
+            if (moved > .001f) {
+                assert(phase > 0 && pace > .06f); // Never without her legs
+                went += moved, slid += fmaxf(0, moved - back);
+                strides++;
+            }
+            still = moved > .001f || phase > 0 ? 0 : still + 1;
+            assert(still < 40 || pace < .06f); // And never with them, standing still
+        }
+    }
+    if (strides < 1500 || slid > .06f * went)
+        fprintf(stderr, "Sasha took %d steps and slid %.2f m of %.1f\n", strides, slid, went);
+    assert(strides > 1500 && slid <= .06f * went);
+
+    // Whatever page you turn to, she gets where she was flying to
+    static const int pages[] = {PLAY, TALK, BOOK, SHOP};
+    for (unsigned i = 0; i < COUNT(pages); i++) {
+        t = (Game){0};
+        Save p = owner;
+        p.pets = 7u * MET_PET;
+        p.area = BIG_ROOM, p.x = 0, p.z = 0;
+        resume(&t, p);
+        steps(3, (Cmd){0});
+        t.page = pages[i], t.dialog = BIG_OUT;
+        t.pets.bird.was = 0, t.pets.bird.perch = 2, t.pets.bird.flying = FLIGHT_TICKS, t.pets.bird.left = 500;
+        t.pets.dog.pace = 1;
+        for (int k = 0; k <= FLIGHT_TICKS; k++)
+            petsTick(&t);
+        assert(!t.pets.bird.flying && (pages[i] == PLAY || t.pets.dog.pace < .06f)); // At home she is out in the yard
+    }
+    puts("PASS no paw slides, no leg stops early, and nobody hangs in the air");
+}
 void petsChecks(void) {
+    onTheirFeet();
     records();
     words();
     days();

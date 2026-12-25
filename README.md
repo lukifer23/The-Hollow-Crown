@@ -25,6 +25,10 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 ## A look around
 
+![Six small surprises: a goose leading seven goslings, somebody running after a red hat, a cat sailing a boat, four people with lanterns in a dark wood, three snails racing past a table, and somebody in a floating washtub](docs/shots/busy/outings.jpg)
+
+![Sasha galloping in four steps, Claude from two sides with a long smooth coat, Stellum landing with wings wide, and Stellum on a shoulder with Sasha behind](docs/shots/busy/pets.jpg)
+
 ![Three spots in Brindlewick, before and after: the sweet shop has spots and flowers, the inn has roof windows and a stony square, and your cottage has a rose growing up it](docs/shots/big/before-after.jpg)
 
 ![A broken stone arch among pink trees, an igloo with a lit window, a ring of spotted mushrooms glowing in a dark wood, and a stack of hay bales with a red flag on top](docs/shots/big/landmarks.jpg)
@@ -57,6 +61,7 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 | Version | What changed |
 |---|---|
+| **1.09 · A World That's Busy** | Things go by. A cart full of hay, a goose taking her class for a walk, somebody chasing a hat, a picnic on a sledge, a lantern walk, a snail race, a balloon and five more. Each keeps its own hours, and Ivi's book has an **I spy** page for the ones you've seen. The pets move better as well: Sasha's paws stay where she puts them and she really gallops, Stellum holds on to your shoulder and always lands, and Claude's coat is long and smooth from every side. [Where to look](docs/TRAVELERS_GUIDE.md#i-spy) |
 | **1.08 · Big and Beautiful** | The earliest places had become the plainest, so they've been dressed up. Every house in Brindlewick has something of its own now: spots on the sweet shop, painted flowers, brass cogs, flower boxes, climbing roses, windows in the roof and stones across the square. There are new things to walk to, as well: a broken arch and a hay stack in Windmere, a watchtower in the trees at Bellwater, an igloo with a light on, an arch of ice, and a ring of mushrooms that shine at night. [What changed](docs/VALIDATION.md#108--big-and-beautiful) |
 | **1.07 · In Motion** | Everybody moves better. The people in the newer towns used to spin round to look at you and stand like posts. Now they turn with proper steps, wave hello with an open hand, shift from foot to foot, stretch, scratch their heads, and use their hands and mouths when they talk. Stand still and you'll look about a bit too. Hares sit up, geese flap, lambs shake themselves, and wild animals turn their heads to watch you go by. Wick, the owls and Brass the lantern bird no longer spin on the spot, and the big wolf's tail has stopped thrashing about. [What changed](docs/VALIDATION.md#107--in-motion) |
 | **1.06 · Never Lost** | Click a stick and ask "What shall I do next?" There are always five ideas, and **A** takes you: lights come up along both sides of the path. Turn the page to ask where you can cook, fish, sleep or buy sweets, or where anybody is that you've met. For small hands, you can run without holding a button and let the camera turn itself. The needle can find its way into your cottage now, too. And two far-off places where the game sometimes couldn't save have been mended. [How it works](docs/TRAVELERS_GUIDE.md#what-shall-i-do-next) |

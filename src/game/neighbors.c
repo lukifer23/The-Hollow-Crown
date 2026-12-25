@@ -44,6 +44,7 @@ static void crossFair(Game *g, Neighbor *n, bool place) {
 }
 
 void updateNeighbors(Game *g, bool place) {
+    bustle(g, place);
     const Save *p = &g->p;
     for (int i = 0; i < RESIDENTS; i++) {
         int id = actorSite(i);

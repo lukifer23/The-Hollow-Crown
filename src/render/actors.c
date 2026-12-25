@@ -436,6 +436,8 @@ void scene(Game *g) {
         countryLife(g);
         paperBoats(g);
     }
+    if (outside(a) && g->page != TITLE)
+        bustleScene(g);
     bool mounted = p.riding && g->page != TITLE;
     // A shelter or cliff behind the lens can fill most of the view with
     // hair even out by the lake. Use the same clearance as the open valley.
@@ -469,7 +471,7 @@ void scene(Game *g) {
             traveler(g, (V){p.x, gy + g->y, p.z}, facing);
         if (!mounted)
             ownUmbrella(g, (V){p.x, gy + g->y, p.z}, facing);
-        petsAlong(g, (V){p.x, gy + g->y, p.z}, facing, mounted);
+        petsAlong(g, facing, mounted);
     }
     if (!portrait && g->attack && g->fight.action.form == KESTREL)
         divePlume(a, (V){p.x, gy + g->y, p.z}, facing, forms[KESTREL].duration - g->attack,

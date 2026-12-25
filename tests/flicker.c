@@ -360,7 +360,8 @@ int main(int argc, char **argv) {
         country = GLASS_COAST;
         nv = 0;
         warmRock(&g);
-        petsAlong(&g, (V){g.p.x, surface(GLASS_COAST, g.p.x, g.p.z), g.p.z}, 0, false);
+        shoulderNow = (V){g.p.x + .27f, surface(GLASS_COAST, g.p.x, g.p.z) + 1.36f, g.p.z};
+        petsAlong(&g, 0, false);
         scan("A small dragon, a dog and a macaw", true, one ? 20 : 0);
         country = FIELD;
         places_ += 3;

@@ -408,7 +408,9 @@ static const SideNotice sides[SIDE_NOTICES] = {
     [SIDE_CHAIRS] = {"A chair for whoever's next", "We've put a chair out by the bunks, for nobody. Every town's got one now! Somebody should sit in them ALL.   - Dot",
                      "Sit in the spare chair in all twelve towns."},
     [SIDE_BOOK] = {"The Book of Everybody", "Ivi's book has eighty creatures in it and not ONE person. I've sewn in more pages. Would you go and say hello?   - Una",
-                   "Say hello to sixty people. The needle finds them."}};
+                   "Say hello to sixty people. The needle finds them."},
+    [SIDE_SPY] = {"I spy", "There's a goose teaching a class! And somebody's hat got away again. Una sewed me one more page, for things going by.   - Ivi",
+                  "Spot eight of the twelve. Press X in Ivi's book."}};
 const SideNotice *sideNotice(int k) {
     return (unsigned)k < SIDE_NOTICES ? sides + k : NULL;
 }
@@ -468,6 +470,8 @@ bool sideDone(const Save *p, int k) {
         return chairsTried(p) == CHAIRS;
     case SIDE_BOOK:
         return folkCount(p) >= ENOUGH_FOLK;
+    case SIDE_SPY:
+        return spiedCount(p) >= ENOUGH_SPIED;
     case SIDE_SAGE:
         return lessonsLearned(p) == ALL_LESSONS;
     case SIDE_BODKIN:
@@ -558,6 +562,7 @@ bool sideOpen(const Save *p, int k) {
     case SIDE_CLUB:
     case SIDE_NEWCOMERS:
     case SIDE_BOOK:
+    case SIDE_SPY:
         return completed(p, Q_BELL);
     case SIDE_COTTAGE:
         return p->flags & DEED;
@@ -576,7 +581,7 @@ int sideArea(const Save *p, int k) {
                                             LOOKING_ROOMS, ARMORY, BAD_WINTER, FIELD, CAT_HOTEL, FIELD, FIELD, FIELD, FIELD};
     if (k == SIDE_CALLS || k == SIDE_VISITS || k == SIDE_FRIENDS || k == SIDE_SAGE || k == SIDE_MONEY || k == SIDE_POT || k == SIDE_FISH || k == SIDE_SHOW)
         return sites[sideSite(p, k)].area;
-    if (k == SIDE_NEWS || k == SIDE_CHAIRS || k == SIDE_BOOK)
+    if (k == SIDE_NEWS || k == SIDE_CHAIRS || k == SIDE_BOOK || k == SIDE_SPY)
         return sideSite(p, k) < 0 ? FIELD : sites[sideSite(p, k)].area;
     if (k == SIDE_FRAMES)
         return framesNext(p) < 0 ? FIELD : wildArea(framesNext(p));
@@ -662,6 +667,8 @@ int sideSite(const Save *p, int k) {
         return nextNews(p) < 0 ? -1 : newsSite(nextNews(p));
     case SIDE_BOOK:
         return nextFolk(p) < 0 ? -1 : everybody[nextFolk(p)].site;
+    case SIDE_SPY:
+        return nextSpied(p) < 0 ? -1 : spied[nextSpied(p)].near;
     case SIDE_CHAIRS:
         return nextChair(p) < 0 ? -1 : VISITOR_CHAIR + nextChair(p);
     case SIDE_FISH: {

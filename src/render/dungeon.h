@@ -61,7 +61,7 @@ void bigRoom(void);
 void backYard(void);
 void bigRoomScene(const Game *g);
 void backYardScene(const Game *g);
-void petsAlong(const Game *g, V at, float face, bool riding);
+void petsAlong(const Game *g, float face, bool riding); // Straight after you are drawn
 void warmRock(const Game *g);
 bool petCamera(const Game *g);
 void newcomersScene(const Game *g);
@@ -75,6 +75,7 @@ typedef struct {
     int hair, skin, style, coat, features, outfit;
 } Guest;
 extern float guestHeight;
+extern V shoulderNow;
 struct Manners;
 extern const struct Manners *guestManners;
 extern bool guestTalking; // Whoever's face is being drawn is the one speaking

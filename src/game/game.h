@@ -180,7 +180,7 @@ enum {
 typedef struct {
     uint64_t chapters, sides; // One bit each, and room for 64 of either
 } BoardNews;
-enum { LIST_SIDES = 38 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_SIDES = 39 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_ASIDE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -1057,6 +1057,7 @@ typedef struct {
 } Weapon;
 extern const Weapon gear[4];
 #include "profile.h"
+#include "bustle.h"
 int nearbyDistrict(const Save *p, float radius);
 #include "progress.h"
 
@@ -1264,6 +1265,8 @@ typedef struct {
     FlightPath tern;
     Pottery clay;
     Neighbor folk[RESIDENTS];
+    Bustle bustle[OUTINGS];
+    int spying; // Which line of the I spy page
     int boat, crossing;
     Point passage;
     Skater skater;
@@ -2217,6 +2220,9 @@ int dayInMind(int sunrise);
 int localMinute(const Save *p);
 void passTime(Save *p, int ticks);
 void updateNeighbors(Game *g, bool place);
+void bustle(Game *g, bool place);
+void openSpying(Game *g);
+bool spyInput(Game *g, unsigned hit); // False when it's time to shut the page
 Site liveSite(const Game *g, int site);
 bool couldBeIn(int site, int area); // Quick. liveSite has the last word
 void walkResident(Neighbor *n, int id, Point pt, bool remote);

@@ -459,6 +459,7 @@ static void (*const checks[])(void) = {
     islesChecks,
     newsChecks,
     everybodyChecks,
+    bustleChecks,
     whatNextChecks,
 };
 enum { PARTS = 8 };

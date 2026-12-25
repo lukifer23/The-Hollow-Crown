@@ -4356,3 +4356,76 @@ Times are in milliseconds. The dressed-up village costs about a third of a frame
 * **The original still has 1.07 installed.** These runs used a copy beside it, with their own temporary saves. It was unplugged before the last desktop checks were done.
 * **Installed on the second,** over 1.07, and **on the third,** straight from 1.05. Both had only the short check. Their saves were copied off first, and they're the same, byte for byte, after installing and starting. They start in 3.3 and 3.4 seconds. What they had before is kept at `.pre-108`.
 * **Still to do by hand:** whether the village feels cozier or just busier, and whether anybody finds the six new things without being told.
+
+## 1.09 · A World That's Busy
+
+Avarra had plenty of people standing about. Now some of them are going somewhere.
+
+![Six small surprises: a goose leading seven goslings, somebody running after a red hat, a cat sailing a boat, four people with lanterns in a dark wood, three snails racing past a table, and somebody in a floating washtub](shots/busy/outings.jpg)
+
+### What's new
+
+* **Twelve comings and goings,** in seven parts of the map. Each keeps its own hours, and where it's got to depends on the time of day. Stand in the way and they'll wait politely, then catch up. None of them wants anything.
+* **I spy,** a new page in Ivi's book. Look at one for a moment and it's yours. There are clues for the rest, with the hours to look and a light to follow, and a notice on the board that's finished at eight.
+* **Sasha** has a proper walk, a trot and a gallop.
+* **Stellum** holds on to your real shoulder, and moves when you do.
+* **Claude's** coat is finer, longer and lies flat, and it goes all the way round.
+
+![Sasha galloping in four steps, Claude from two sides with a long smooth coat, Stellum landing with wings wide, and Stellum on a shoulder with Sasha behind](shots/busy/pets.jpg)
+
+A save has one new thing in it, which is what you've spotted. Older saves open with nothing spotted.
+
+### What was wrong with the pets
+
+One player told us that Sasha sometimes just floats, that Stellum hangs in midair, and that Claude looks rough from some sides. All three were true.
+
+* **Sasha's legs** went round at a speed that was guessed, so her feet slid along the ground. She was slow to get up, too, and set off still sitting. And flat out, she never reached her gallop. Now each step is worked out from how far she's really gone.
+* **Everybody froze if you talked to somebody else.** The pets only moved while you were walking about or talking to them, so Sasha stopped in the middle of a step, and Stellum in the middle of the room. Now they finish what they're doing.
+* **Stellum rode on a spot near your shoulder,** and it stayed where it was when the shoulder leaned, turned or ran.
+* **Claude's tail** began outside him, so from behind there was a cut-off end. His coat was made of a few big diamonds, and there was a bald patch at the back.
+
+There's a check for it now that runs with all the others. It takes Sasha for a stroll, a walk and a run, and says no if a paw on the ground slides, if she moves without her legs or if they move without her. It also opens other pages while Stellum is flying, to be sure of a landing.
+
+### Paying for it
+
+The hay cart was too much for Windmere, which had almost no room left. Looking for some, we found that every landmark in the far countries was being drawn even when it was behind you. Now it isn't. Bellwater and the White Spine got lighter than they were before, by 2,500 and 3,700 triangles in a busy view, and nothing looks different. No limit was raised.
+
+### Found on the way
+
+* **The cart walked through a tree,** the washtub sat on the bottom of the river and the cat sailed down a street. A test that walks every route found the first one, and pictures found the others. All three have new ways to go.
+* **Two walkers spun on their heels.** At the end of their road, the shepherd and whoever was carrying the parcels turned right round in a single frame. The check for jumps caught it, and now they turn like people.
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-109).
+
+* **Every route and check: 206 of 206,** and 206 of 206 with the memory and arithmetic checkers on.
+* **Pictures:** all 109 graphics checks and all six parts of the visibility survey.
+* **Busy views:** all seven places are inside their limits, and no limit moved.
+* **Flashing:** nothing flashes, in 24,974 looks at every journey and 222 places around the village.
+* **Filming and jumps:** 67 people, none of them moving badly, and nothing jumps in 7,570,525 movements.
+* **Packaged journeys:** 108 of 108 play from start to finish with their rewards checked.
+* **Words:** 11,385 lines read, no slips.
+* **Old saves:** every layout since the first opens.
+* **Mashing buttons and nosy children:** 108 of each, and nobody found anything. The nosy ones looked at 301,994 things.
+* **ARMv7, under emulation:** 206 of 206 routes and checks, the old saves and the sound.
+
+The package is 32.8 MB, SHA-256 `a88b8e953720ef58956234347c1892cf39f3156af7524e90de3853f52b681db4`.
+
+### Physical 1.09
+
+The second Tekko, plugged in, at 480 wide with sound on. This is the finished build. The village walk is the eleven seconds from 1.04, in the crowd by the bell, run in the order 1.08, 1.09, 1.09, 1.08.
+
+| | Per second | Median | 95th | 99th | Worst |
+|---|---|---|---|---|---|
+| [The crowd by the bell, 1.08](../benchmarks/tekko/1.09-bell-with-1.08-480.csv.gz) | 43.2, 43.4 | 18.2 | 36.4 | 37.1 | 37.8 |
+| [The crowd by the bell, 1.09](../benchmarks/tekko/1.09-bell-with-1.09-480.csv.gz) | 43.6, 43.2 | 18.2 | 36.4 | 37.1 | 37.4 |
+| [`trail`, playing](../benchmarks/tekko/1.09-trail-480.csv.gz) | 49.2 | 18.1 | 36.3 | 36.5 | 42.2 |
+| [`wardens`, playing, through three of the far places](../benchmarks/tekko/1.09-wardens-480.csv.gz) | 53.3 | 18.1 | 19.1 | 36.3 | 41.9 |
+
+Times are in milliseconds. The village runs the same as it did.
+
+* **Saving** took 52 ms at the most. Memory stayed under 54 MB. Both journeys still had their rewards after reloading.
+* **Installed on the second and the third,** over 1.08. Their saves were copied off first, and they're the same, byte for byte, after installing and starting. They start in 3.2 and 3.3 seconds. What they had before is kept at `.pre-109`.
+* **The original was unplugged.** It still has 1.07, and gets the newest build when it's back.
+* **Still to do by hand:** whether Sasha, Stellum and Claude look right to the people who know them, and whether anybody spots all twelve.

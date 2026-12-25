@@ -36,6 +36,14 @@ extern const struct SunnyRock {
     float x, z;
 } sunnyRock;
 
+// How Sasha gets along the ground, for whoever moves her and whoever draws her.
+// Her paws reach this far each way in every step, and stay down this much of it.
+typedef struct {
+    float amble, run, reach, down;
+} DogGait;
+DogGait dogGait(float pace);
+float dogPhase(float pace, float moved); // How much of a step that is, so that no paw ever slides
+
 // What they're up to at the moment. None of it is saved.
 enum { LEAP_TICKS = 26, FLIGHT_TICKS = 66 };
 enum { SIT, TALKING, PREEN, DANCE, STRETCH, NIBBLING, UPSIDE_DOWN, BIRD_NAP, RUFFLE, BLUSHING, BOWING, BIRD_MOODS };
@@ -60,7 +68,7 @@ typedef struct {
         float x, z, yaw, step, pace;
         int mood, left, happy;
         float ballX, ballZ, ballY, ballVX, ballVY, ballVZ;
-        bool ball, carrying;
+        bool ball, carrying, moving;
     } dog;
     struct {
         int still, hops, wave, puff;

@@ -1,4 +1,6 @@
 #include "petlook.h"
+#include "dungeon.h"
+#include "rig.h"
 #include "joinery.h"
 
 // Which way you are, from where they're sitting. Nobody looks over their own
@@ -58,12 +60,13 @@ void petSitting(const Game *g, int pet) {
     stats.actors++;
 }
 // Wherever you are, if somebody's come too.
-void petsAlong(const Game *g, V at, float face, bool riding) {
+void petsAlong(const Game *g, float face, bool riding) {
     const Save *p = &g->p;
     const PetsNow *n = &g->pets;
-    float t = g->poseTime * DT, s = sinf(face), c = cosf(face);
+    float t = g->poseTime * DT;
     if (p->pets & ON_SHOULDER && !riding) {
-        V left = {at.x + .27f * c - .03f * s, at.y + 1.36f, at.z - .27f * s - .03f * c};
+        // On your shoulder, and not just near it, whatever you're up to
+        V left = shoulderNow;
         macaw(&(Sitter){.at = left, .turn = face + .25f, .t = t, .size = .72f, .mood = n->bird.mood == STRETCH ? DANCE : n->bird.mood == UPSIDE_DOWN || n->bird.mood == BIRD_NAP ? SIT : n->bird.mood, .who = OUT_WITH_YOU, .look = NOWHERE});
     }
     if (p->pets & WALKIES) {

@@ -307,6 +307,7 @@ enum {
     ISLE_HISTORY = 0x200022,
     NEWS_HISTORY = 0x200023, // And two more words
     FOLK_MET = 0x200026, // Four words, and four more for who you know well
+    SPIED_HISTORY = 0x20002e,
     FINERY_WORN = 0x210001,
     AREA_FOLLOWED = 0x210002,
     SWEET_TILL = 0x210003,
@@ -568,6 +569,14 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 if (!value)
                     return -1;
                 (k < FOLK_WORDS ? r->p.folkMet : r->p.folkKnown)[word] = value;
+                continue;
+            }
+            if (tag == SPIED_HISTORY) {
+                if (value & ~(unsigned)ALL_SPIED)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.spied = value;
                 continue;
             }
             if (tag == ISLE_HISTORY) {
@@ -1864,6 +1873,10 @@ static int accessSlot(int slot, Record *val, bool putIt) {
                 put(&b, FOLK_MET + k);
                 put(&b, word);
             }
+        }
+        if (val->p.spied) {
+            put(&b, SPIED_HISTORY);
+            put(&b, val->p.spied);
         }
         if (val->p.dressed) {
             put(&b, FINERY_WORN);

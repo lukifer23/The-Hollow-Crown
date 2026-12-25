@@ -126,7 +126,36 @@ static void allSections(const Save *p, int k) {
     paragraph(folkCount(p) < FOLK_PAGES ? "Say hello to somebody, and they get a page of their own." : "Everybody's in it. Every single one. Una's had to buy more thread.",
               TEXT_X, 312, TEXT_WIDTH, INK);
     label(-320, 415, 0, TEAL, "D-pad   Choose a section");
-    label(-320, 446, 0, CREAM, "A   Open       B   Back");
+    label(-320, 446, 0, CREAM, "A   Open       X   I spy, %d of %d       B   Back", spiedCount(p), OUTINGS);
+}
+// Twelve things to spot. A clue until you have, and then the rest of it.
+static void spyPage(const Game *g) {
+    const Save *p = &g->p;
+    int k = g->spying;
+    label(-MIDDLE, 25, 1, INK, "I spy");
+    for (int i = 0; i < OUTINGS; i++) {
+        int y = 73 + 25 * i;
+        bool seen = p->spied >> i & 1, active = i == k;
+        if (active)
+            rect(30, y - 2, 250, 25, SEA, 255);
+        label(38, y, 0, active ? CREAM : seen ? INK : 0x96704e, "%s", seen ? spied[i].name : canSpy(p, outings[i].area) ? places[outings[i].area].name : "Somewhere new");
+        if (seen)
+            icon(254, y - 1, 22, I_CHECK, active ? GOLD : SEA);
+    }
+    bool seen = p->spied >> k & 1;
+    label(-TITLE_X, 25, 0, PRESS, "Spotted   %d of %d", spiedCount(p), OUTINGS);
+    label(TEXT_X, 78, 1, seen ? SEA : RIBBON, "%s", seen ? "There it is!" : "Keep an eye out");
+    paragraph(seen ? spied[k].story : spied[k].clue, TEXT_X, 123, TEXT_WIDTH, INK);
+    label(TEXT_X, 290, 0, SEA, "%s", canSpy(p, outings[k].area) ? places[outings[k].area].name : "Somewhere you haven't been yet");
+    label(TEXT_X, 315, 0, PRESS, "%s", spied[k].when);
+    if (spiedCount(p) == OUTINGS)
+        label(TEXT_X, 350, 0, RIBBON, "You've got very good eyes.");
+    label(-320, 415, 0, TEAL, "Up / Down   Choose one");
+    label(-320, 446, 0, CREAM, "A   Show me the way       B   Back");
+}
+bool spyFits(int k) {
+    return textWidth(spied[k].name, 0) <= 212 && textWidth(places[outings[k].area].name, 0) <= 212 && textWidth(spied[k].when, 0) <= TEXT_WIDTH &&
+           paragraph(spied[k].story, TEXT_X, 123, TEXT_WIDTH, INK) <= 285 && paragraph(spied[k].clue, TEXT_X, 123, TEXT_WIDTH, INK) <= 285;
 }
 
 void fieldBookPanel(const Game *g) {
@@ -137,6 +166,10 @@ void fieldBookPanel(const Game *g) {
     while (pos < n && list[pos] != k)
         ++pos;
     paperBook();
+    if (g->folioView == LEAF_SPY) {
+        spyPage(g);
+        return;
+    }
     if (g->folioView == LEAF_SECTIONS) {
         allSections(p, k);
         return;

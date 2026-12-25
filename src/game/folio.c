@@ -369,6 +369,13 @@ bool turnLeaf(Game *g, unsigned hit) {
     int k = g->row, mode = g->folioView;
     if (!hit)
         return true;
+    if (mode == LEAF_SPY) {
+        if (!spyInput(g, hit)) {
+            g->folioView = LEAF_SECTIONS;
+            g->sound = RUSTLE;
+        }
+        return true;
+    }
     if (hit & B) {
         if (mode == LEAF_PAGE)
             return false;
@@ -378,6 +385,8 @@ bool turnLeaf(Game *g, unsigned hit) {
         int from = folio[k].group, at = from, list[PLATE_COUNT];
         if (hit & A)
             g->folioView = LEAF_INDEX;
+        else if (hit & X)
+            g->folioView = LEAF_SPY;
         else if (hit & (LEFT | RIGHT)) {
             int near = DIVISIONS, line = from % BELL_FOLK;
             for (int s = from < BELL_FOLK ? BELL_FOLK : 0; s < (from < BELL_FOLK ? DIVISIONS : BELL_FOLK); s++)
