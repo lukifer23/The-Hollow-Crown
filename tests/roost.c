@@ -10,7 +10,7 @@ static void start(void) {
     p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL | GROWN_UP;
     p.post = POST_BITS, p.warm = WARM_BITS, p.kinds = KIND_BITS;
     p.winds = WINDS_ASKED | EVERY_LABEL | EVERY_HOOK | SKY_PICKED | WINDS_TOLD;
-    p.peak = PEAK_BITS, p.loft = p.roost = p.roostRoom = 0;
+    p.peak = PEAK_BITS, p.night = p.loft = p.roost = p.roostRoom = 0;
     p.area = FIELD, p.x = 14.5f, p.z = ROOST_Z, p.yaw = PI / 2;
     p.sunrises = 2, p.tracked = Q_ROOST;
     t = (Game){.p = p, .opt = {.mode = 1}};

@@ -201,6 +201,18 @@ static const char *makeBed(Game *g, int i) {
     Save *p = &g->p;
     const bool here = i == roostGuest(p);
     const int hand = roostTray(p);
+    if (here && (p->roost & ROOST_READ) && hand == EMPTY_PAWS && (p->night & MAIL_WROTE)) {
+        static const char *const after[ROOST_GUESTS] = {
+            "Parcel's fare board has one line on it. 'Smiles accepted at any hour.' He's asleep under it.",
+            "Wick's match, still in its tin. Nan has breathed a warm spot into the quilt beside it.",
+            "A little piece of shell under the pillow. Bluebell hums in her sleep. Somewhere near the oven, the shell hums back.",
+            "A pear, with one careful bite out of it. The rest is labelled 'FOR AMA'.",
+            "Fizz has made a bed for his towel. There's hardly room for the two of them.",
+            "Sleet's tied the string to the bedpost. Not a single knot left between here and Yara."
+        };
+        note(g,"Fast asleep   /   Try the guest book by the door");
+        return after[i];
+    }
     if (here && (p->roost & ROOST_READ))
         return hand == EMPTY_PAWS ? "A gentle snore. The little light will stay on all night. Try the guest book for another visitor, or sleep in your cottage."
             : "Fast asleep. Put that back and sign the guest book by the door when you're ready for another visitor.";

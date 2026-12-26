@@ -48,7 +48,7 @@ enum Plate {
     WINDOW_PLATE,
     VOICE_PLATE,
     COAT_PLATE,
-    PLATES = KEY_PLATE + 1
+    PLATES = SIGNED_PLATE + 1
 };
 _Static_assert(COAT_PLATE + 1 == TABLE_PLATE, "The last five follow on");
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
@@ -217,6 +217,10 @@ static Prints witnessed(const Save *p) {
         saw(&pages, SLATE_PLATE);
     if (roostStays(p))
         saw(&pages, KEY_PLATE);
+    if (mailCount(p))
+        saw(&pages, FERRY_GLASS_PLATE);
+    if (p->night & MAIL_WROTE)
+        saw(&pages, SIGNED_PLATE);
     return pages;
 }
 
@@ -1299,6 +1303,17 @@ static StoryCard theBlueSlates(const Save *p) {
                        "Two tiles from a windmill. A little of the fire from the first morning at Warm Rock. Six beds, and enough room for the wings.",
                        p->peak & BOOM_KINDLY ? "What did the storm leave behind?" : "What became of the other tiles?"};
 }
+static StoryCard aTideMark(const Save *p) {
+    return (StoryCard){FERRY_GLASS_PLATE, Q_NIGHT, "A tide mark",
+                       "Joss sent a ticket to Parcel. At the landing we found river mud on the inside of a light that hung high over the ferry.",
+                       mailCount(p) > 1 ? "Where else did these lamps go?" : "How high could a river come?"};
+}
+static StoryCard theLastLine(const Save *p) {
+    return (StoryCard){SIGNED_PLATE, Q_NIGHT, "In the morning",
+                       p->night & MAIL_FOUND ? "The riders walked the last mile with their lamps held low. In the log, three hundred years below the last line, you wrote 'They found us.'"
+                                            : "The riders walked the last mile with their lamps held low. In the log, three hundred years below the last line, you wrote 'We found them.'",
+                       "Who was the last person you walked home?"};
+}
 static StoryCard noDeliveries(const Save *p) {
     return (StoryCard){KEY_PLATE, Q_ROOST, "A key by every bed",
                        "Parcel knows how long it takes a letter to go round the world. Tonight he found out how long a story takes.",
@@ -1310,7 +1325,7 @@ StoryCard storyCard(const Save *p, int row) {
         post,    meal,        letter,  coast,      shellHouse, shepherd,   lastWatch, almanac,
         cradle,  heronMemory, sixFeet, whiteStag,  nurserySky, secondKnock,
         nightRoad, bellInWater, nobodyTrod, riverKeeper, deepSleeper, holdStill, crossHedges, oneWord, bootsOnTheStep, bigCopper,
-        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope, sameRoad, gapInTheStars, readyOrNot, notAHouse, fiveLegs, middleHighLow, inCaseSomebodyCame, whoStandsBehindWhom, tryingNotToLaugh, startingWithTheWashingUp, veryGoodLantern, kitesBoatsTrainsAndCake, theOneWhoWentFirst, readyOrNotHereICome, theOnesThatAreUs, slightlyLate, somebodyLitTheirs, warmAsToast, byTheSmile, moreToItThanThat, nobodyKeptStill, allTheWayRound, everythingInItsPlace, aBitOfAMood, oneElephant, aRedBow, threeStops, theBlueSlates, noDeliveries};
+        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope, sameRoad, gapInTheStars, readyOrNot, notAHouse, fiveLegs, middleHighLow, inCaseSomebodyCame, whoStandsBehindWhom, tryingNotToLaugh, startingWithTheWashingUp, veryGoodLantern, kitesBoatsTrainsAndCake, theOneWhoWentFirst, readyOrNotHereICome, theOnesThatAreUs, slightlyLate, somebodyLitTheirs, warmAsToast, byTheSmile, moreToItThanThat, nobodyKeptStill, allTheWayRound, everythingInItsPlace, aBitOfAMood, oneElephant, aRedBow, threeStops, theBlueSlates, noDeliveries, aTideMark, theLastLine};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
     const Prints pages = witnessed(p);
     if (p->again && row) { // Second in the book, so the last page is still the latest news

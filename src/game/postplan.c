@@ -1,6 +1,10 @@
 #include "game.h"
 #include <math.h>
 
+int mailCount(const Save *p) {
+    return p->night / MAIL_COUNT & 7;
+}
+
 // Where the old road goes, and what's solid on it and in the Sorting Office.
 const RoadPoint postLamps[POST_LAMPS] = {{1.6f, -26}, {4, -19.5f}, {2.6f, -13}, {-1.6f, -6.5f}, {-4.2f, 0}, {-3, 6.5f}, {1, 13}, {4.2f, 19.5f}, {2.4f, 26}};
 static float between(float a, float b, float t) {

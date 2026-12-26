@@ -185,6 +185,8 @@ void musicBox(const Game *g);
 bool roundUp(const Game *g); // Over the top of the cloud. See winds.c
 void peakSky(const Game *g); // And the Grumbling Peak. See peak.c
 Color peakAir(const Game *g);
+Color nightAir(const Game *g);
+void nightSky(const Game *g);
 void weatherEffects(const Game *g, Weather w);
 Color skyColour(Weather w);
 float waterline(float x);

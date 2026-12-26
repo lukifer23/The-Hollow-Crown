@@ -24,6 +24,7 @@ Read only the invitation aloud. Let the player decide what comes next. If they w
 * Does sitting quietly to observe a dragon hold their interest? Which kinds do they recognize without a label?
 * Can they take off, turn, climb, find the way and land again after missing? Which hand gets tired?
 * Can they read the weather and the storm warning with sound low? Does a mistake leave enough time to recover? Can they find the peaceful answer without being told?
+* Give the traveler one reply. Observe whether the two routes and the separate guard choice make sense without a demonstration. After a missed signal, can they find the right lamp and try again? After a false dive, can they explain when to rise and when to block?
 * When the last letter arrives in 1.36, ask what the traveler thinks happened that first evening and whose life changed. Wait until they have finished.
 
 **A visitor at home.** Without naming the guest book, ask how the visitor likes their bed. Watch where the player takes a tray, what they make of a key and whether they can find the house from the air.

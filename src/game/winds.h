@@ -1,6 +1,7 @@
 #pragma once
 #include <stdbool.h>
 #include "peak.h"
+#include "nightpost.h"
 
 // Wings and Weather. The post dragons used to carry the weather round as well.
 // Four labels have blown off four drawers, and each of them has turned up
@@ -63,5 +64,6 @@ typedef struct {
     int foggy;                                      // Told once
     int drawer, card, fell, hung;                   // In the cupboard
     int hello, again;
+    NightRun night;
     PeakTrip peak; // Somewhere rougher. See peak.h
 } WindTrip;

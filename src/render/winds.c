@@ -351,14 +351,18 @@ bool roundUp(const Game *g) {
 }
 static void upInTheSaddle(const Game *g, float t) { // You, and whoever you came with
     const WindTrip *w = &g->winds;
-    const int who = lastFlyer(&g->p);
+    const int who = w->night.stage ? w->pick : lastFlyer(&g->p);
     const V m = {w->x, UP_HERE + w->y, w->z};
     const float loop = w->loop ? 2 * PI * (1 - (float)w->loop / LOOP_TICKS) : 0;
     if (who != ON_CINDER)
         drakeCoat(postCoat(who));
     bellwingGrown(true);
     drakePitch(w->dive - loop);
-    drakeAloft((V){m.x, m.y + .12f * sinf(t * 1.6f), m.z}, w->yaw, t, 1.3f, w->flap ? (float)w->flap / FLAP_TICKS : clamp(w->climb / 14, 0, 1) * fmodf(1 - t * 1.4f + 40 * floorf(t), 1), w->bank, 0, -1);
+    if (w->night.stage == NIGHT_PERCH) {
+        float age = w->night.age;
+        drakeTouchdown(m,w->yaw,age/60.f,1.3f,w->bank,clamp((age-23)/18,0,1));
+    } else
+        drakeAloft((V){m.x, m.y + .12f * sinf(t * 1.6f), m.z}, w->yaw, t, 1.3f, w->flap ? (float)w->flap / FLAP_TICKS : clamp(w->climb / 14, 0, 1) * fmodf(1 - t * 1.4f + 40 * floorf(t), 1), w->bank, 0, -1);
     drakePitch(0);
     skyRider(g, drakeSaddle());
     bellwingGrown(cinderGrown(&g->p));
@@ -366,13 +370,20 @@ static void upInTheSaddle(const Game *g, float t) { // You, and whoever you came
     behindThem(w, who, m, t);
     if (!w->loop)
         onTheirBack(g, m, t);
-    if (!w->loop)
+    if (!w->loop && !w->night.stage)
         pointer(g, m, t);
 }
 
 void weatherRound(const Game *g) {
     const WindTrip *w = &g->winds;
     const float t = g->poseTime * DT;
+    if (w->night.stage) {
+        mailScene(g, t);
+        if (w->night.stage == NIGHT_FLY || w->night.stage == NIGHT_FIGHT ||
+            (w->night.stage == NIGHT_PERCH && !w->night.relay))
+            upInTheSaddle(g, t);
+        return;
+    }
     if (w->peak.here) {
         peakScene(g, t);
         if (g->page == ROUND_PAGE)
@@ -602,6 +613,10 @@ void airingScene(const Game *g) {
         hatbox(g, t);
 }
 bool windCamera(const Game *g) {
+    if (g->page == ROUND_PAGE && g->winds.night.stage) {
+        mailCamera(g);
+        return true;
+    }
     if (peakCamera(g))
         return true;
     const WindTrip *w = &g->winds;
@@ -701,6 +716,10 @@ bool windCamera(const Game *g) {
 
 // ---- And what it says on the glass
 void roundPanel(const Game *g) {
+    if (g->winds.night.stage) {
+        mailRunPanel(g);
+        return;
+    }
     if (g->winds.peak.here) {
         peakPanel(g);
         return;

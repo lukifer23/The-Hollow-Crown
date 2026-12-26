@@ -146,6 +146,7 @@ static void compare(const Save *p, const Save back) {
     CHECK(shuttleTime);
     CHECK(roost);
     CHECK(roostRoom);
+    CHECK(night);
     CHECK(winds);
     CHECK(kinds);
     CHECK(warm);

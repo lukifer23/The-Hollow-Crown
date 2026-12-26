@@ -7,6 +7,6 @@
 static inline Save beforeCrosswinds(void) {
     Save p = beenEverywhere();
     p.loft = p.shuttleTime = p.gooseTime = 0;
-    p.roost = p.roostRoom = 0;
+    p.night = p.roost = p.roostRoom = 0;
     return p;
 }

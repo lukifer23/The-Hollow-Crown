@@ -2283,3 +2283,41 @@ for name in ("roomToLand", "homeWithNan"):
 for x in (229, 262):
     least(room, "keysInTheMorning", (x-11,143,x+13,181), lambda r,g,b: r > 171 and g > 126 and b < 115, 72)
 print("PASS a lit door, both visitors, flight from home, two arrivals and two keys")
+
+# A leg in the dark, guarded delivery and the first evening. The rider
+# should stay above the controls even at the bottom of a defensive dive.
+post_names = ("sixReplies theOtherWay nightInstructions overTheFerry togetherOnTheStep "
+              "snaplock underTheWing theBrassGuard oneTicket underTheHandle theHoods "
+              "signalInTheDark aSmallHand throughTheStairs aFalseDive inTheirHands "
+              "downToTheWater inTheMorning lastLine everyWindow byReturn aCopyForJoss theOtherSide").split()
+outgoing = capture(post_names, width=480, route="build/nightpost.txt",
+                   index="build/nightpost-points.txt", verify=True)
+assert len({im.tobytes() for im in outgoing.values()}) == len(post_names)
+def brass_wing(r,g,b):
+    return r > 188 and 96 < g < 220 and b < 133 and r > g+39
+def warm_light(r,g,b):
+    return r > 222 and g > 146 and b < 155
+least(outgoing,"overTheFerry",(78,113,383,370),brass_wing,2000)
+least(outgoing,"togetherOnTheStep",(98,91,476,389),brass_wing,3200)
+least(outgoing,"snaplock",(135,212,358,388),brass_wing,820)
+least(outgoing,"underTheWing",(120,224,332,385),brass_wing,720)
+least(outgoing,"theBrassGuard",(285,123,506,324),lambda r,g,b: g>174 and b>158 and g>r+52,145)
+least(outgoing,"aFalseDive",(150,83,392,216),brass_wing,960)
+for x in (145,320,495):
+    box = (x-43,139,x+43,258)
+    def lit_glass(r,g,b):
+        return r>220 and g>146 and b<205
+    bright = pixels_in(outgoing["signalInTheDark"],box,lit_glass)
+    dim = pixels_in(outgoing["theHoods"],box,lit_glass)
+    assert bright > dim+225,(x,bright,dim)
+least(outgoing,"oneTicket",(158,89,393,277),warm_light,1650)
+least(outgoing,"aSmallHand",(141,63,410,281),lambda r,g,b: g>170 and b>209 and r+18<b,1950)
+least(outgoing,"lastLine",(141,110,492,298),lambda r,g,b:r>224 and g>201 and b>147,3300)
+least(outgoing,"theOtherSide",(151,76,391,232),lambda r,g,b: b>166 and g>113 and r+50<b,1950)
+for x in (133,200,271,370,440,507):
+    box = (x-35,134,x+35,258)
+    windows = pixels_in(outgoing["inTheMorning"],box,warm_light)
+    dark = pixels_in(outgoing["inTheirHands"],box,warm_light)
+    assert windows > dark+60,(x,windows,dark)
+least(outgoing,"everyWindow",(340,46,530,170),lambda r,g,b:r>222 and g>198 and b>144,950)
+print("PASS the rider below the sweep, high above a feint, three lamps, the last line and six lit houses")

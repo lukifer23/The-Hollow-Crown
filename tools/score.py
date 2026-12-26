@@ -76,6 +76,13 @@ phrases = {
     # The two scores in the loft use the same three notes as the stops.
     # D5 D4 A4 to open the way home, D4 D5 D4 in the passage behind.
     # A bell, two steps up the stair and one long breath. Leave room for the fire.
+    # Same four notes on the old sign and in the new answer. Leave the
+    # last two beats open each time the lamp changes hands.
+    "lamplow": ("Dm F C Bb", "a - d f . . / a - c a g . / e - c e . . / f - d c - ."),
+    "bywater": ("Gm Dm Bb Am", "d - g a . . / d - f e d . / d f a bb - a / e - - . . ."),
+    "sixdoors": ("F Bb C F", "a - f a . . / d - f bb a . / g e c g . e / f - - . . ."),
+    "hookleft": ("Em D C Bm", "e . b . e g / f# . a . f# d / e . c . g e / d . f# b . ."),
+    "slipunder": ("Em G Am Bm", "e - g . f# e / b . a . g . / a - e . c e / f# - . d - ."),
     "sixbeds": ("G D Em C", "b - . g a b / a . d f# - . / g - b e - . / g - e c - ."),
     "lastround": ("Em Bm C D", "b - e g . a / b - f# d - . / e g . a - g / f# - a d - ."),
     "offduty": ("G C D G", "b - . g a b / C - . e g . / a . f# d - . / g - - . . ."),
@@ -396,6 +403,8 @@ pieces = [
     ("ROUNDWEGO", 138, "reed", "harp", "roundwego overthetop _roundwego mindthegoose roundwego overthetop _mindthegoose roundwego"),
     ("FOLDED", 84, "mallet", "reed", "foldednicely youcantfold _foldednicely youcantfold foldednicely _youcantfold"),
     ("CROSS", 144, "viol", "bass", "stormriders holdsteady _stormriders stormriders holdsteady _holdsteady stormriders holdsteady"),
+    ("HANDS", 78, "viol", "harp", "lamplow bywater _lamplow lamplow bywater _bywater lamplow sixdoors"),
+    ("SNAPLOCK", 138, "mallet", "bass", "hookleft slipunder hookleft _hookleft slipunder hookleft _slipunder slipunder"),
     ("OFFDUTY", 84, "harp", "bell", "sixbeds lastround _sixbeds sixbeds _lastround offduty"),
     ("REEDLOFT", 102, "harp", "reed", "thisend otherend _thisend thisend otherend letgo"),
     ("ELEPHANTS", 88, "mallet", "harp", "oneelephant howfaraway _oneelephant oneelephant howfaraway _howfaraway oneelephant"),

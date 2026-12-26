@@ -97,6 +97,7 @@ void drakePitch(float angle); // Nose down, or right over the top
 const Joint *drakeSaddle(void); // Of whoever was drawn last
 void drakeCoat(const Color *coat); // Somebody else's. NULL puts Cinder's back
 void bellwingGrown(bool on); // Cinder, the way she'd like to be
+void drakeTouchdown(V origin, float angle, float t, float size, float bank, float settled);
 void drakeAloft(V origin, float angle, float t, float size, float flap, float bank, float dive, int worn);
 void trailDrake(const Buddy *b, int area, float height, float t, float size, bool bell, int worn);
 void hare(V origin, float angle, float time, float size, float phase, float hop, int worn);

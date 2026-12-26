@@ -109,3 +109,5 @@ compare("postroads", "whoAreTheLampsFor thereIsAKettle theFastOnes waxAndStamp n
 compare("hereicome", "somethingLoud everybodyCame theDarkBit justEyes shhh doYouKnowWhatElse sayItWithUs hereICome everythingThereIs joinThemUp whatsItCalled theOnesThatAreUs".split())
 compare("crosswinds", "bothFeetOffTheGround theTailOfTheKite bestSoFar threadTheNeedle acrossTheWind ourFirstTime aRedBow catchTheString holdOnTight theQuietWay redSails insideTheCloud theKiteKeeper readingMusic theWayHome oneMoreNote laundryChute letGo sunOnAString".split())
 compare("roost", "markedInChalk holdThePost blueSlates firstMorning aHighDoor sixBeds parcelPost roomToLand addressedToHim theLittleBell noDeliveries aLightOutside anotherKey theSchoolBell flyingWithNan sixLittleLights homeWithNan keysInTheMorning".split())
+
+compare("nightpost", "sixReplies theOtherWay nightInstructions overTheFerry togetherOnTheStep snaplock underTheWing theBrassGuard oneTicket underTheHandle theHoods signalInTheDark aSmallHand throughTheStairs aFalseDive inTheirHands downToTheWater inTheMorning lastLine everyWindow byReturn aCopyForJoss theOtherSide".split())

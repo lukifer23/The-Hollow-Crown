@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.36 · All the Post Delivered** | Six letters went out. Six replies have come back. Fly by lamplight, pass them on under cover or take a turn on guard. There's one line left to write in the riders' log. |
 | **1.35 · A Roost at Home** | Parcel needs a bed. So do five other dragons. Build a house beside the cottage, pick a quilt, bring breakfast, read out loud and light the windows for the way home. |
 | **1.34a · Crosswinds** | Wobble has the end of a kite string. At the other end there's a dormouse. Bring her home, go inside a singing cloud and race the Shuttle, if you can turn that sharply. |
 | **1.34 · Room to Grow** | Save a little time when you save your place. The hills take less space, the field book fits its pages again, and all the journeys fit in a much smaller parcel. |

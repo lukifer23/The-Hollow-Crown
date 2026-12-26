@@ -8,6 +8,8 @@ Avarra has one sun. Glass holds its light, water carries heat, roots remember co
 
 A character can know something because they witnessed it, were told it, inherited it or found a record. Establish which. A player who missed a clue can find it again. A player who resolved a danger peacefully deserves a different recollection from somebody who fought. Protect both answers in [the capital](lore/ending.md).
 
+The [riders' log](guide/nightpost.md) records a choice at ground level. On the first evening six dragons were out of sight. A boy at the ferry couldn't see a flooded step. One rider took a high lamp down for him. The others carried theirs to the houses and walked people home in pairs. They promised to look again in the morning. Three centuries later the traveler signs the last line. Both readings preserve what happened. The riders saw what darkness did to their neighbors. They did not witness the emperor's decision.
+
 ## Before writing the next letter
 
 1. Follow [the people who lived through it](lore/campaign.md) and [the letters and the wire](lore/letters.md). Read the post route and storm's [continuity notes](lore/post.md), then play the corresponding [Dragon Roads chapters](guide/dragon-roads.md).

@@ -1,11 +1,11 @@
 # Release evidence
 
-**Latest released build** [1.35 · A Roost at Home](archive/releases/1.35.md), main. Local package build/archive/Long-Road-1.35.tar.gz, 25,312,164 bytes. SHA-256 `2b8bc0ab1f50ab17c1837a63aa04a042d22f0a7a36b5f66d4a59e28012ea1cb0`.
+**Latest released build** [1.36 · All the Post Delivered](archive/releases/1.36.md), main. Local package build/archive/Long-Road-1.36.tar.gz, 25,495,473 bytes. SHA-256 `91c7839804775d9855b201569771c3df003eeef93f69a1e5ee7d5566effa18d1`.
 
-* **Host and ARM.** 254 checks each on Linux, under sanitizers and in ARMv7 emulation including [targeted corrections](archive/releases/1.35.md#saves-visits-and-repairs). All 132 packaged journeys played and reloaded on the host. Each save matrix covered 2,768 requests. The hearth overlap, final journal selection and notice-board setup all needed corrections.
-* **Presentation and abuse.** 745 comparisons with full geometry, 6,480 guest and 9,900 opponent poses, 43,738 flashing samples, 14,731 lines, damaged records at 12,047 moments and 132 simulated ten-minute random input sessions. [Interaction sweep and shared work](archive/releases/1.35.md#repeating-less-work).
-* **Physical.** [Third handheld](archive/releases/1.35.md#third-handheld) in isolated folders. Compared page loads and two road journeys on earlier candidates, then played the final 3,933 frames of roost on the release binary. The waybell arrivals in Windmere and Blackroot still took over 100 ms. [Device status](TEKKO.md#what-each-unit-ran) · [Frame and save timings](PERFORMANCE.md)
-* **Human.** Finding the drawing, remembering whose breakfast it is and bringing a tired guest home still need [unaided observation](PLAYTESTING.md).
+* **Host and ARM.** 256 checks each on Linux, under sanitizers and in ARMv7 emulation. All 133 packaged journeys played and reloaded on the host. Each save matrix compared 2,796 requests, including the last six replies and both ways of carrying the mail.
+* **Presentation and abuse.** 768 comparisons with full geometry, 44,631 flashing samples, 14,878 lines, damaged records at 12,382 moments, 133 simulated ten-minute random input sessions and a [full interaction sweep](archive/releases/1.36.md#release-checks).
+* **Physical.** [Third handheld](archive/releases/1.36.md#third-handheld) in a test directory. Both the full nightpost journey and the final 3,424 frames of odyssey reloaded with the intended signature. All 400 saves took under 60 ms. The trip to Windmere still took 105 ms. [Device status](TEKKO.md#what-each-unit-ran) · [Frame and save timings](PERFORMANCE.md)
+* **Human.** Can a rider read the hooks in time on the dark road, follow the lamp links and remember the six replies? [Short test cards](PLAYTESTING.md)
 
 ## How to check a release
 

@@ -51,7 +51,8 @@ extern const char *const skyNames[SKIES];
     T(SITSTILL, "Sit Very Still") T(ROUNDWEGO, "All the Way Round") \
     T(FOLDED, "You Can't Fold Fog") T(CROSS, "Storm Riders") \
     T(ELEPHANTS, "After the Thunder") T(REEDLOFT, "The String at This End") \
-    T(OFFDUTY, "No Deliveries Tonight")
+    T(OFFDUTY, "No Deliveries Tonight") \
+    T(HANDS, "At the Height of a Hand") T(SNAPLOCK, "Turn the Key Twice")
 #define TUNE_ID(id, name) M_##id,
 enum { TUNES(TUNE_ID) THEMES };
 _Static_assert(THEMES <= 32 * TUNE_WORDS, "One bit for every tune");

@@ -1596,6 +1596,18 @@ bool onStage(const Game *g, int id) {
     return g->band.concert && g->p.area == FIELD && (id == KEEPER || id == INNKEEPER || id == SMITH || id == SHEPHERD);
 }
 static Site siteNow(const Game *g, int id) {
+    if (g && g->p.night && (id == ROUND_MAP || id == ROAD_END || id == LETTER_WALL)) {
+        Site s = sites[id];
+        const int replies = mailCount(&g->p);
+        if (id == ROUND_MAP)
+            s.name = replies < MAIL_STOPS ? "Take the night run" :
+                g->p.night & MAIL_WROTE ? "The run and the six replies" : "Read the six replies";
+        if (id == ROAD_END && replies == MAIL_STOPS)
+            s.name = "Read the riders' log";
+        if (id == LETTER_WALL && replies)
+            s.name = "Letters and answers";
+        return s;
+    }
     if (g && id >= ROOST_DOOR && id <= LAST_SITE)
         return roostSite(&g->p, id, sites[id]);
     if (g && g->band.concert && onStage(g, id)) {

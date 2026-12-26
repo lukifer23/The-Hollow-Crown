@@ -227,6 +227,11 @@ Soundscape listenTo(const Game *g) {
     } else if (a == UM) { // One line of it, till the rest comes back
         s.theme = umBack(p) ? M_REMEMBERED : M_FORGOTTEN;
         s.birds = umBack(p);
+    } else if (g->page == ROUND_PAGE && g->winds.night.stage) {
+        const NightRun *n = &g->winds.night;
+        s.theme = n->stage == NIGHT_FIGHT ? M_SNAPLOCK : M_HANDS;
+        s.wind = n->stage == NIGHT_FLY ? .12f + .10f*fabsf(nightWind(n)) : .046f;
+        s.birds = 0;
     } else if (a == SORTING_ROOM) {
         s.theme = M_FASTONES;
         s.birds = 0;

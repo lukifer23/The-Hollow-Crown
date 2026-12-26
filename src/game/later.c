@@ -11,6 +11,8 @@ static const Later stories[] = {
         "A page with one word on it. 'DRAGON.' And on the back: 'There's more to it than that. Come and see me?   - Ivi'"},
     [Q_WINDS - Q_POST] = {windsOpen, windChapter, windTask, windHint, windAsk, offsetof(Save, winds),
         "A forecast, crossed out, and crossed out again. At the bottom it says, 'STUCK. Come and see me. Bring wings.   - Izzy'"},
+    [Q_NIGHT - Q_POST] = {nightOpen, nightChapter, nightTask, nightHint, nightAsk, offsetof(Save, night),
+        "Six stamps, all on top of one another. 'Replies by return, please.   - Express, Sorting Office, Hop Hill'"},
     [Q_ROOST - Q_POST] = {roostOpen, roostChapter, roostTask, roostHint, roostAsk, offsetof(Save, roost),
         "A drawing on the back of a bill. Six beds, a door as high as a haystack and, in Talla's hand, 'Room by your cottage?'"},
     [Q_CROSS - Q_POST] = {crossOpen, crossChapter, crossTask, crossHint, crossAsk, offsetof(Save, loft),
@@ -36,6 +38,7 @@ int laterFirst(const Save *p, int id) {
                 return Q_BELL; // Orrin may still have the cottage key.
             id = Q_PEAK;
             break;
+        case Q_NIGHT: id = Q_PEAK; break;
         case Q_CROSS: id = Q_WINDS; break;
         default: --id; break;
         }

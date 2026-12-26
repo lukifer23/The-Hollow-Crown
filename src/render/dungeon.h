@@ -184,6 +184,9 @@ void warmScene(const Game *g);
 void peakScene(const Game *g, float t); // The Grumbling Peak. See peak.c
 bool peakCamera(const Game *g);
 void peakPanel(const Game *g);
+void mailScene(const Game *g, float time);
+void mailCamera(const Game *g);
+void mailRunPanel(const Game *g);
 void countPanel(const Game *g);
 void grumblingHeap(const Game *g, float t);
 void stormPost(const Game *g, float t);

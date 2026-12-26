@@ -269,6 +269,16 @@ const char *postVisit(Game *g, int site) {
     }
     if (site == LETTER_WALL) { // To read again, once they've been delivered
         g->sound = RUSTLE;
+        // Leave all six original letters available, with each new
+        // answer alongside the letter that started it.
+        int count = mailCount(&g->p);
+        if (count) {
+            const int pos = g->post.again++ % (OLD_LETTERS + count);
+            const int leg = pos < 2*count ? pos/2 : pos-count;
+            if (pos < 2*count && pos%2)
+                return mailLegs[leg].reply;
+            return oldLetters[mailLegs[leg].letter].says;
+        }
         for (int n = 0; n < OLD_LETTERS; n++) {
             const int i = g->post.again++ % OLD_LETTERS;
             if (k & (unsigned)LETTER_GIVEN << i)
@@ -277,6 +287,10 @@ const char *postVisit(Game *g, int site) {
         return "Six pigeonholes, and six letters. They've each got a bit of cobweb on, for luck.";
     }
     if (site == ROUND_MAP) {
+        if (g->p.night & NIGHT_ASKED) {
+            nightMap(g, false);
+            return NULL;
+        }
         if (nextLetter(&g->p) >= 0)
             return "A round table, with six dents in it. You try a keepsake. It fits! There are still some gaps.";
         if (k & MAP_JOINED)
@@ -289,6 +303,10 @@ const char *postVisit(Game *g, int site) {
         return NULL;
     }
     if (site == ROAD_END) {
+        if (mailCount(&g->p) == MAIL_STOPS) {
+            nightMap(g, true);
+            return NULL;
+        }
         if (!(k & MAP_JOINED))
             return "The road stops here, and so does everything else. You can see a very long way. There's nobody there. Is there?";
         if (k & LAMP_ANSWERED)

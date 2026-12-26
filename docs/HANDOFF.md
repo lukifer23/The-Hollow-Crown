@@ -1,10 +1,10 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.35 · A Roost at Home](archive/releases/1.35.md) on main. Long-Road-1.35.tar.gz. 59 stories, 132 journeys. With a cottage and the storm settled, look for chalk on the east side of the house. Guests, their keys, the tray and room changes persist.
+**Released** [1.36 · All the Post Delivered](archive/releases/1.36.md) on main. Long-Road-1.36.tar.gz. 60 stories and 133 journeys. At the end of the Dragon Roads, go back to Express after settling the storm. [Both routes and the optional guard](guide/nightpost.md) lead to the book under the last lamp.
 
-**In development** [1.36 · All the Post Delivered](ROADMAP.md#the-dragon-roads-now). Express has six replies. Preserve the six original letters, a hard night flight, sheltered relays, voluntary escort fights and a lasting choice at the log.
+**In development** [1.37 · The Casebook](ROADMAP.md#whodunits-friends-and-deep-places). The River in a Box, a Brindlewick mystery with an optional chase and duel. Keep the witness route open and the evidence available in any order.
 
-**Next action** check sessions, builds, tests and held locks. Follow both routes through reload, mistakes, switching paths and a return to the office. Check the first evening against the [existing history](NARRATIVE.md). Inspect dark scenes and the guard cues at 480 and 640.
+**Next action** check sessions, builds, tests and held locks. Test both answers, travel with the case open, reload during deductions and come back to the exhibit. Compare the crowded bridge with the full renderer. Measure cold waybell arrivals and the cost of changing the selected destination.
 
 * **Build** with ./build.sh desktop. Use ./build.sh test, ./build.sh emulate and ./build.sh package from the root. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

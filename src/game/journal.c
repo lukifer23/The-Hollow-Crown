@@ -47,6 +47,7 @@ const char *questTitle(int i) {
         [Q_WARM] = "Warm Rock",
         [Q_KINDS] = "Six Kinds of Dragon",
         [Q_WINDS] = "Wings and Weather",
+        [Q_NIGHT] = "All the Post Delivered",
         [Q_ROOST] = "A Roost at Home",
         [Q_CROSS] = "Crosswinds",
         [Q_PEAK] = "The Grumbling Peak"};

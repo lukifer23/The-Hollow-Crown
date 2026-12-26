@@ -143,6 +143,21 @@ void officeScene(const Game *g) {
                     ball((V){5.22f, y + .17f, z}, .045f, waxes[oldLetters[i].wax]);
                 }
     }
+    // Express puts a copy beside the original. A bright seal for
+    // an escort, two blue folds for the lamps on the relay.
+    for (int i = 0; i < mailCount(p); ++i) {
+        for (int n = 0; n < OLD_LETTERS; ++n) {
+            if (holeOrder[n] != mailLegs[i].letter)
+                continue;
+            const float z = 1.56f + .84f*(n%3), y = 1.72f - .82f*(n/3);
+            box3(5.24f,y+.02f,z,.015f,.316f,.238f,PAPERY);
+            ball((V){5.21f,y+.18f,z},.045f,p->night & (MAIL_ESCORT<<i) ? BRASSLIT : 0xb33c36);
+            if (!(p->night & (MAIL_FLOWN<<i)))
+                for (int j = -1; j <= 1; j+=2)
+                    limb((V){5.214f,y+.16f,z+j*.053f},(V){5.214f,y+.066f,z+j*.21f},
+                         .016f,.014f,4,0x458f9e);
+        }
+    }
     // Six dents, and what goes in them
     const float show = k & MAP_JOINED ? 1 - g->post.joining / 240.f : 0;
     const int first = nv;
@@ -259,6 +274,21 @@ void oldRoadScene(const Game *g) {
             ball((V){x, y + .1f * r, 58 - .8f * r}, .62f * r, 0xfff3c4);
         }
         aglow(first);
+    }
+    if (mailCount(p) == MAIL_STOPS) {
+        // Beside the last lamp, away from the walking line.
+        float x = .54f, z = 34.13f;
+        box3(x,-.51f,z-.3f,.82f,.51f,.72f,SLABDIM);
+        taper(x,0,z,.46f,.27f,.88f,7,TIMBER);
+        box3(x,.88f,z,.57f,.086f,.38f,TIMBER);
+        for (int j = -1; j <= 1; j+=2) {
+            box3(x+j*.245f,.966f,z,.243f,.071f,.326f,PAPERY);
+            for (int i = 0; i < 5; ++i)
+                box3(x+j*.245f,1.037f,z+.224f-.082f*i,.17f,.006f,.01f,TIMBER);
+        }
+        if (p->night & MAIL_WROTE)
+            box3(x+.245f,1.037f,z-.206f,.15f,.006f,.012f,0x127467);
+        glowPool(OLD_ROAD,x,z,1.45f,84,0xffce89);
     }
     hillCinder(g, t);
     warmFerry(g);

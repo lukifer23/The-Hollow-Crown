@@ -548,6 +548,52 @@ int main(int argc, char **argv) {
         }
         country = FIELD;
     }
+    if (MINE(335)) { // Check all six shores, the relay rods, guards and the last line
+        static const enum NightStage poses[] = {NIGHT_PLAN,NIGHT_FLY,NIGHT_RELAY,NIGHT_SIGNAL,
+            NIGHT_PERCH,NIGHT_FIGHT,NIGHT_LETTER,NIGHT_LOG,NIGHT_MORNING};
+        country = SORTING_ROOM;
+        wide = deep = 320;
+        allowed = .012f;
+        for (int k = 0; k < COUNT(poses); ++k) {
+            for (int stop = 0; stop < MAIL_STOPS; ++stop) {
+                g = (Game){0};
+                g.p = (Save){.hp = 100, .area = country, .weapon = SWORD, .flags = ARMED|DEED|HATCH,
+                    .drakeBond = 5, .post = POST_BITS, .warm = WARM_BITS, .kinds = KIND_BITS,
+                    .winds = WINDS_ASKED | EVERY_LABEL | EVERY_HOOK | SKY_PICKED | WINDS_TOLD,
+                    .peak = PEAK_BITS, .night = NIGHT_ASKED | MAIL_STOPS*MAIL_COUNT | MAIL_WROTE};
+                g.poseTime = 117 + 69*k + 53*stop;
+                g.page = ROUND_PAGE;
+                g.winds.pick = stop;
+                NightRun *n = &g.winds.night;
+                *n = (NightRun){.stage = poses[k], .stop = stop, .span = stop%MAIL_SPANS,
+                    .age = 35+13*stop, .page = stop%4, .flame = 2, .move = stop%2};
+                for (int i = 0; i < MAIL_LAMPS; ++i)
+                    n->hood[i] = poses[k] == NIGHT_RELAY ? 1 : mailLegs[stop].hood[i];
+                WindSpot m = nightMark(stop,n->span-1);
+                g.winds.x = m.x;
+                g.winds.y = m.y;
+                g.winds.z = m.z;
+                if (n->stage == NIGHT_FIGHT) {
+                    g.winds.x = 0, g.winds.y = 18, g.winds.z = 36;
+                    n->age = nightWarning(n)-24+stop*10;
+                    n->guard = stop%2 ? DEFLECT_REST + 11 : 0;
+                    n->braced = stop > 2;
+                } else if (n->stage == NIGHT_PERCH) {
+                    n->age = 46;
+                    n->span = MAIL_SPANS;
+                    m = nightMark(stop,MAIL_SPANS-1);
+                    g.winds.x = m.x, g.winds.y = m.y-1.88f, g.winds.z = 89;
+                }
+                mailCamera(&g);
+                nv = printCount = 0;
+                weatherRound(&g);
+                assert(nv > 100 && nv < COUNT(verts));
+                scan("The night run", false, one ? 20 : 0);
+                places_++;
+            }
+        }
+        country = FIELD;
+    }
     if (MINE(334)) { // The Grumbling Peak, dark and gold, with lightning, and the post on the hill
         for (int k = 0; k < 7; k++) {
             g = (Game){0};

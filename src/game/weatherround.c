@@ -363,6 +363,10 @@ static void steer(Game *g, Cmd c) {
     t->orbit += clamp(((t->hold && fabsf(c.turn) < .2f ? .8f : clamp(c.turn, -1, 1) * 1.5f) - t->orbit) * .08f, -.06f, .06f);
 }
 void roundInput(Game *g, Cmd c) {
+    if (g->winds.night.stage) {
+        nightInput(g, c);
+        return;
+    }
     WindTrip *t = &g->winds;
     t->taken++;
     t->flap -= t->flap > 0;

@@ -1148,7 +1148,12 @@ static void backdrop(const Game *g, int a, bool fitting) {
             flush(atlas, 1);
             Disable(GL_BLEND);
         }
-        if (roundUp(g) && g->winds.peak.here) {
+        if (g->page == ROUND_PAGE && g->winds.night.stage) {
+            Enable(GL_BLEND);
+            nightSky(g);
+            flush(atlas, 1);
+            Disable(GL_BLEND);
+        } else if (roundUp(g) && g->winds.peak.here) {
             Enable(GL_BLEND);
             peakSky(g);
             flush(atlas, 1);
@@ -1199,6 +1204,8 @@ bool frame(Game *g) {
     lensShift = fitting ? -188.f / 320 : 0;
     remembered = umColor(g);
     grumbling = roundUp(g) && g->winds.peak.here ? peakAir(g) : 0;
+    if (g->page == ROUND_PAGE && g->winds.night.stage)
+        grumbling = nightAir(g);
     lensScale = g->opt.firstPerson && !g->cart.active && !g->line.active && g->page == PLAY &&
                         !g->wild.progress && g->p.area != KITE_SEA
                     ? .792f
@@ -1224,9 +1231,9 @@ bool frame(Game *g) {
         preview = *g;
         aboard(&preview);
         g = &preview;
-    } else if (roundUp(g) && g->p.area == DRAGON_HOUSE) {
-        // The bell opens onto the same sky as Hop Hill. Only the set
-        // changes. The traveler's feet and the save stay at home.
+    } else if (roundUp(g) && (g->p.area == DRAGON_HOUSE || g->winds.night.stage)) {
+        // The bell, the round map and the old log open onto the sky
+        // over Hop Hill. Keep the saved position at the point of entry.
         preview = *g;
         preview.p.area = HOP_HILL;
         g = &preview;
@@ -1285,6 +1292,8 @@ bool frame(Game *g) {
     weather = ((outside(a) || (openAir(a) && a != TRAINING)) && g->page > CREATE && !fitting && g->page != MOVES)
                   ? weatherAt(&g->p)
                   : (Weather){.sun = day};
+    if (g->page == ROUND_PAGE && g->winds.night.stage)
+        weather = (Weather){.sun = day};
     int opaque = finishContacts();
     weatherEffects(g, weather);
     Uint64 built = SDL_GetPerformanceCounter();

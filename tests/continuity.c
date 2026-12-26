@@ -298,7 +298,7 @@ static void foxSideTrip(void) {
                 t.p.um = id == Q_UM ? ASKED_UM : id == Q_SKYFUL ? (SAW_CUPBOARD * 2 - 1) | FOUND_NINTH | NINTH_UP : 0;
                 t.p.skyful = id == Q_SKYFUL ? ASKED_SKY : 0;
             }
-            if (id == Q_POST || id == Q_WARM || id == Q_KINDS || id == Q_WINDS || id == Q_PEAK || id == Q_CROSS || id == Q_ROOST) {
+            if (id == Q_POST || id == Q_WARM || id == Q_KINDS || id == Q_WINDS || id == Q_PEAK || id == Q_CROSS || id == Q_ROOST || id == Q_NIGHT) {
                 t.p.flags |= ARMED | BOSS | PAID | DEED | HATCH;
                 t.p.puzzle = 3, t.p.weapon = SWORD;
                 t.p.snow = MET_YARA | WOKE_RIME, t.p.suns = SUNS_ALL;
@@ -306,8 +306,9 @@ static void foxSideTrip(void) {
                 t.p.post = id != Q_POST ? POST_BITS : ASKED_POST;
                 t.p.warm = id >= Q_KINDS ? WARM_BITS : id == Q_WARM ? GOT_REPLY : 0;
                 t.p.kinds = id >= Q_WINDS ? KIND_BITS : id == Q_KINDS ? KINDS_ASKED : 0;
-                t.p.winds = id == Q_PEAK || id == Q_CROSS || id == Q_ROOST ? WIND_BITS & ~(7 * SKY_TODAY | 7 * LAST_FLYER) : id == Q_WINDS ? WINDS_ASKED : 0;
-                t.p.peak = id == Q_PEAK ? PEAK_ASKED : id == Q_ROOST ? PEAK_BITS : 0;
+                t.p.winds = id == Q_PEAK || id == Q_CROSS || id == Q_ROOST || id == Q_NIGHT ? WIND_BITS & ~(7 * SKY_TODAY | 7 * LAST_FLYER) : id == Q_WINDS ? WINDS_ASKED : 0;
+                t.p.peak = id == Q_PEAK ? PEAK_ASKED : id == Q_ROOST || id == Q_NIGHT ? PEAK_BITS : 0;
+                t.p.night = id == Q_NIGHT ? NIGHT_ASKED : 0;
                 t.p.roost = id == Q_ROOST ? ROOST_POSTS : 0;
                 t.p.loft = id == Q_CROSS ? FURL_ASKED : 0;
             }

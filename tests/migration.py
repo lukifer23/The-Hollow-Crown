@@ -353,6 +353,8 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x20005a, 0),
               current[:92] + pack('<II', 0x200070, 0),
               current[:92] + pack('<II', 0x200070, 1), # posts without Talla's drawing
+              current[:92] + pack('<II', 0x200073, 0),
+              current[:92] + pack('<II', 0x200073, 1), # replies without the road
               current[:92] + pack('<II', 0x200071, 0),
               current[:92] + pack('<II', 0x200071, 1), # a bed without a house
               current[:92] + pack('<II', 0x20006c, 0),
@@ -783,7 +785,9 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x20006f,1), # reserved future-reader probe
                       current[:92]+pack('<II',0x200070,1<<17),
                       current[:92]+pack('<II',0x200071,1<<18),
-                      current[:92]+pack('<II',0x200072,1), # reserved future-reader probe
+                      current[:92]+pack('<II',0x200072,1),
+                      current[:92]+pack('<II',0x200073,1<<19),
+                      current[:92]+pack('<II',0x200074,1), # reserved future-reader probe
                       current[:92]+pack('<II',0x7fff0001,1), # unknown domain
                       current[:92]+b"".join(pack("<II", i+0x50000, 1) for i in range(1012)),
                       current[:92]+bytes(8192),

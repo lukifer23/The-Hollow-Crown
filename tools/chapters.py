@@ -2174,6 +2174,77 @@ def in_its_place(a):
     a.poly(INK,(66,60),(102,60),(106,76),(62,76)); a.poly(POP,(69,63),(99,63),(102,74),(66,74))
 
 
+def ferry_glass(a):
+    # An iron lamp above the ferry and its reflection at the level of
+    # the mooring ring. A little paper ticket pinned under the handle.
+    a.stars()
+    a.disc(126,37,19,MINT)
+    a.disc(135,31,17,PINE)
+    a.ridge(94,PINE,SEA)
+    a.poly(INDIGO,(0,106),(168,97),(168,192),(0,192))
+    for i in range(38):
+        y = 108 + i*2
+        x = a.rng.randint(0,138)
+        a.line(SEA if i%3 else PINE,1.4,(x,y),(x+25,y-1))
+        w = a.rng.randint(5,20)*(1-(y-108)*.008)
+        a.line(GILT if i%3 else HONEY,1.3,(86-w,y),(89+w,y))
+    for x,y in [(19,105),(42,96),(134,102)]:
+        a.poly(INK,(x-14,y+4),(x-11,y-15),(x+2,y-28),(x+15,y-14),(x+17,y+4))
+        for j in [-1,1]:
+            a.line(GILT,3,(x+4*j,y-12),(x+4*j,y-5))
+    a.line(INK,8,(16,0),(55,30),(94,30),(94,9))
+    a.disc(94,28,7,GILT,INK,3)
+    a.line(INK,3,(94,28),(93,46))
+    a.poly(HONEY,(66,52),(119,52),(110,104),(75,104))
+    a.poly(GILT,(75,58),(111,58),(106,96),(79,96))
+    a.flare(93,78,MILK,12)
+    a.poly(INK,(58,55),(92,37),(127,55),(125,59),(60,59))
+    a.line(HONEY,2,(69,51),(91,41),(103,47))
+    for x in [65,119]:
+        a.line(INK,3,(x,55),(92+(x-92)*.69,101))
+    a.line(POP,3,(70,88),(85,91),(110,87))
+    a.line(INK,7,(70,101),(114,101))
+    for y in [64,70,76,82]:
+        a.line(INK,1.6,(71,y),(75,y))
+    a.poly(MILK,(20,124),(64,113),(72,138),(29,151))
+    a.line(POP,2,(25,128),(62,119),(67,135),(32,145),(25,128))
+    a.disc(57,128,5,RUST)
+    a.line(INK,2,(33,132),(47,128))
+    a.line(INK,2,(34,137),(43,135))
+    a.poly(INK,(0,143),(18,159),(112,160),(168,140),(168,192),(0,192))
+    a.disc(127,155,13,INDIGO,GILT,3)
+    a.line(MINT,4,(127,156),(146,142),(172,142))
+
+
+def last_line(a):
+    # The lamps have come down to the level of the windows. An old
+    # page with six signatures, and a fresh one in a different ink.
+    a.stars()
+    a.halo(85,55,24)
+    a.ridge(96,WINE,RUST)
+    a.poly(INDIGO,(0,91),(72,104),(168,88),(168,192),(0,192))
+    for i in range(6):
+        x = 19 + 26*i
+        y = 106 - (i%3)*4
+        a.poly(INK,(x-12,y+12),(x-10,y-16),(x+11,y-16),(x+12,y+12))
+        a.poly(PINE,(x-14,y-12),(x,y-31),(x+15,y-11))
+        a.line(MINT,1.4,(x-14,y-12),(x,y-31),(x+15,y-11))
+        a.line(GILT,6,(x,y-7),(x,y+2))
+        a.line(INK,1,(x-4,y-4),(x+4,y-4))
+        a.flare(x+9,y+9,MILK,3)
+    a.poly(INK,(13,133),(79,124),(86,127),(149,122),(159,171),(81,181),(7,173))
+    a.poly(HONEY,(17,130),(83,123),(148,121),(153,168),(82,177),(12,170))
+    a.poly(MILK,(18,126),(66,121),(84,126),(83,174),(66,168),(15,166))
+    a.poly(GILT,(84,126),(108,121),(146,116),(151,164),(101,169),(83,174))
+    for i in range(6):
+        y = 130+i*6
+        a.line(WINE,1.5,(27,y),(39,y-2),(47,y),(56,y-3),(63,y-1),(74,y))
+    a.line(SEA,2.4,(93,151),(97,148),(102,154),(111,140),(110,150),(123,144),(129,145))
+    a.poly(INK,(117,148),(126,116),(150,94),(157,76),(158,118),(151,130),(134,135))
+    a.poly(MINT,(119,144),(129,116),(153,91),(155,111),(143,120),(154,118),(148,127))
+    a.line(INDIGO,1.5,(122,141),(149,103))
+
+
 def main():
     pages = [(morning, WINE, POP), (tune, INDIGO, SEA), (road, PINE, MILK),
              (wheel, INK, SEA), (school, INK, PINE), (band, INDIGO, WINE),
@@ -2201,11 +2272,12 @@ def main():
     pages[72:72] = [(storm_with_a_name, INDIGO, WINE), (through_the_middle, INDIGO, SEA)]
     pages[74:74] = [(a_red_bow, INDIGO, SEA), (the_reeds, WINE, INDIGO)]
     pages[76:76] = [(blue_slates, INDIGO, SEA), (no_deliveries, INDIGO, WINE)]
-    assert len(pages)==81
+    pages[78:78] = [(ferry_glass, INDIGO, PINE), (last_line, WINE, POP)]
+    assert len(pages)==83
     # As many rows as it takes. The game counts the same way.
     art = Image.new("RGB", (W*8, H*((len(pages)+7)//8)), INK)
     for i, (carve, top, bottom) in enumerate(pages):
-        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<50 else i-38 if i<52 else i+60 if i<78 else i-64, top, bottom)
+        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<50 else i-38 if i<52 else i+60 if i<80 else i-66, top, bottom)
         carve(page)
         art.paste(page.finish(), (i%8*W, i//8*H))
     target = Path("build")

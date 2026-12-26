@@ -176,6 +176,13 @@ void drakeAloft(V origin, float angle, float t, float size, float flap, float ba
     drawDrake(origin, angle, beat, size, 1, 0, false, 0, bank, (Point){0, -dive}, true, worn);
 }
 
+void drakeTouchdown(V origin, float angle, float t, float size, float bank, float settled) {
+    // Brake with both wings, unfold the feet, then let the rider's
+    // weight settle through the same joints used at a traveling halt.
+    float u = settled * settled * (3 - 2 * settled);
+    origin.y -= .204f * size * u;
+    drawDrake(origin, angle, t, size, 1-u, 0, false, 0, bank, (Point){0}, true, -1);
+}
 void restingDrake(V pillow, float angle, float t, float size, float call, float sleep) {
     drawDrake(pillow, angle, t, size, 0, (1 - sleep) * call, true, sleep, 0, (Point){0}, false, -1);
 }
