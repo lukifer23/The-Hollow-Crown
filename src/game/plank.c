@@ -4,7 +4,7 @@
 // step as a game of tag, then offers a pair of padded swords. Stay on the
 // same bank in the save. Both the lesson and the bout are invitations.
 bool onPlank(const Game *g) {
-    return g->page == CASE_PAGE && g->file.mode >= FILE_CHASE;
+    return g->page == CASE_PAGE && !g->file.capital && g->file.mode >= FILE_CHASE && g->file.mode <= FILE_RESULT;
 }
 void plankBegin(Game *g, bool chase) {
     g->file = (FileView){.mode = FILE_LESSON, .slow = chase, .first = -1};

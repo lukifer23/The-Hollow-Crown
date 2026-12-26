@@ -477,6 +477,7 @@ static void (*const checks[])(void) = {
     umChecks, skyfulChecks, heardChecks, hillChecks, oldRoadChecks, warmChecks, kindChecks, wingsChecks, peakChecks, crossChecks, roostChecks, mailChecks,
     mannersChecks,
     caseChecks,
+    minuteChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -723,7 +724,7 @@ int main(int argc, char **argv) {
         use(PILLOW_DOOR);
         coastWalk();
         lookingWalk();
-    } else if (!strcmp(argv[2], "kingsrest")) {
+    } else if (!strcmp(argv[2], "kingsrest") || !strcmp(argv[2], "midnight")) {
         owlholdWalk(false);
         marchWalk(true);
         keeperWalk(false, true);
@@ -734,7 +735,10 @@ int main(int argc, char **argv) {
         use(PILLOW_DOOR);
         coastWalk();
         cityWalk();
-        armoryWalk();
+        if (!strcmp(argv[2], "midnight"))
+            westWalk(true);
+        else
+            armoryWalk();
     } else if (!strcmp(argv[2], "meeting")) {
         owlholdWalk(false);
         marchWalk(true);

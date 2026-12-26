@@ -566,6 +566,12 @@ void underMap(Game *g) {
             source(WARM_PIPE, I_SPARK, p->city & FELT_PIPE ? TEAL : GOLD);
             source(BETTANY, I_PEOPLE, p->city & MET_BETTANY ? TEAL : GOLD);
             source(CITY_CLOCK, I_BELL, CREAM);
+            if (minuteOpen(p))
+                source(WEST_DOOR, I_HOME, p->minuteCase ? TEAL : GOLD);
+            if (p->minuteCase) {
+                source(WEST_CUFF, I_MEND, p->minuteCase & (CASE_NOTE << COAT_SAMPLE) ? TEAL : GOLD);
+                source(BALLOON_TAG, I_PIN, p->minuteCase & (CASE_NOTE << BACK_OF_SIGN) ? TEAL : GOLD);
+            }
             source(QUAY_CAT, I_PAW, p->city & MET_CAT ? TEAL : GOLD);
             source(PALACE_DOOR, I_CROWN, p->city & TOLD_QUILL ? TEAL : GOLD);
             for (int i = 0; i < FIRES; i++)
@@ -577,6 +583,10 @@ void underMap(Game *g) {
                                       : "The palace is at the top. The red sign is dangerous, and nobody has to go.";
         } else if (hall) {
             source(QUILL, I_PEOPLE, p->city & TOLD_QUILL ? TEAL : GOLD);
+            if (p->minuteCase) {
+                source(MINT_TRAY, I_STOVE, p->minuteCase & (CASE_NOTE << MINT_SLIP) ? TEAL : GOLD);
+                source(SHIFT_SLATE, I_BOOK, p->minuteCase & (CASE_NOTE << DUTY_LIST) ? TEAL : GOLD);
+            }
             source(LETTER_HOLES, I_BOOK, p->city & READ_HOLES ? TEAL : CREAM);
             source(VOICE_HORN, I_BELL, p->city & SAME_COUGH ? TEAL : GOLD);
             source(LOFT_STAIRS, I_SUN, p->city & LID_OPEN ? TEAL : p->city & SAME_COUGH ? GOLD : MUTED);
@@ -1084,6 +1094,16 @@ void underMap(Game *g) {
                                            : "Somebody gray is standing up the path from the teapot. She's got a list.";
         break;
     }
+    case WEST_ROOM:
+        source(WEST_OUT, I_HOME, CREAM);
+        source(WEST_DESK, I_BOOK, GOLD);
+        source(WEST_DIAL, I_LOCK, p->minuteCase & (CASE_NOTE << BRASS_STAR) ? TEAL : GOLD);
+        source(WEST_QUILT, I_LAMP, CREAM);
+        source(WEST_HEARTH, I_TEA, GOLD);
+        source(WEST_SEAT, westGuest(p) == 4 ? I_PAW : I_PEOPLE, TEAL);
+        source(WEST_BED, I_MOON, CREAM);
+        line = westGuest(p) ? "Tea's ready. There's a place for you at the table." : "Put the kettle on to ask a friend over.";
+        break;
     case DRAGON_HOUSE: {
         const Point chair = roostSeat(p);
         rect(mx(chair.x-.86f), my(chair.z+.43f), mx(chair.x+.86f)-mx(chair.x-.86f),
@@ -1802,6 +1822,7 @@ void underMap(Game *g) {
           : p->area == SORTING_ROOM             ? "Under the old tower"
           : p->area == OLD_ROAD                 ? "The round door"
           : p->area == WARM_ROCK                ? "The old post road"
+          : p->area == WEST_ROOM                ? "Out to the square"
           : p->area == DRAGON_HOUSE             ? "Out to the cottage"
           : p->area == REED_LOFT                ? "Down to Hop Hill"
           : p->area == AIRING                   ? "Down to Hop Hill"

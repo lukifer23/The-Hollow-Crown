@@ -243,19 +243,20 @@ const char *fileText(const Game *g) {
     }
     return "";
 }
-static void closeFile(Game *g) {
+void fileClose(Game *g) {
     g->page = g->file.fromBook ? BOOK : PLAY;
     g->file = (FileView){0};
     g->sound = RUSTLE;
 }
-static void turnPage(Game *g, int mode) {
+void fileTurn(Game *g, int mode) {
     g->file.mode = mode;
     g->file.age = 0;
     g->sound = RUSTLE;
 }
 void fileInput(Game *g, Cmd c) {
     FileView *f = &g->file;
-    unsigned h = c.hit, *k = &g->p.riverCase;
+    unsigned h = c.hit, *k = f->capital ? &g->p.minuteCase : &g->p.riverCase;
+    const CaseNote *clues = f->capital ? minuteNotes : riverNotes;
     int d = !!(h & (RIGHT | DOWN)) - !!(h & (LEFT | UP));
     if (onPlank(g)) {
         plankInput(g, c);
@@ -265,12 +266,16 @@ void fileInput(Game *g, Cmd c) {
         f->age = (f->age + 1) % 348;
     else if (f->age < 36000)
         ++f->age;
+    if (f->capital && f->mode != FILE_NOTES && f->mode != FILE_PAIR) {
+        minuteInput(g, c);
+        return;
+    }
     if (h & (B | SELECT)) {
         if (f->mode == FILE_PAIR) {
             f->row = f->first;
-            turnPage(g, FILE_NOTES);
+            fileTurn(g, FILE_NOTES);
         } else
-            closeFile(g);
+            fileClose(g);
         return;
     }
     if (f->mode == FILE_NOTES || f->mode == FILE_PAIR) {
@@ -278,36 +283,38 @@ void fileInput(Game *g, Cmd c) {
             f->row = (f->row + d + RIVER_NOTES) % RIVER_NOTES;
             g->sound = RUSTLE;
         }
-        if (h & Y) {
+        if (f->capital && ((h & Y) || ((h & X) && f->mode == FILE_NOTES))) {
+            minuteInput(g, c);
+        } else if (h & Y) {
             f->text = FIRST_MARK;
-            turnPage(g, FILE_SHOW);
+            fileTurn(g, FILE_SHOW);
         } else if ((h & X) && f->mode == FILE_NOTES) {
             if (*k & CASE_SOLVED) {
                 f->text = FROM_TOR;
-                turnPage(g, FILE_REASON);
+                fileTurn(g, FILE_REASON);
             } else if ((*k & CASE_READY) != CASE_READY || !f->byBridge) {
                 f->text = (*k & CASE_READY) == CASE_READY ? INVITE : NOT_READY;
-                turnPage(g, FILE_SHOW);
+                fileTurn(g, FILE_SHOW);
             } else {
                 f->row = 0;
                 f->text = SECOND_MARK;
-                turnPage(g, *k & CASE_TOLD ? FILE_REASON : FILE_MEET);
+                fileTurn(g, *k & CASE_TOLD ? FILE_REASON : FILE_MEET);
             }
-        } else if ((h & A) && !riverHas(&g->p, f->row)) {
-            int site = riverNotes[f->row].site;
-            closeFile(g);
+        } else if ((h & A) && !(*k & (CASE_NOTE << f->row))) {
+            int site = clues[f->row].site;
+            fileClose(g);
             g->page = PLAY;
             followSpot(g, site);
             note(g, "Follow the needle to the next clue");
         } else if (h & A) {
             if (f->mode == FILE_NOTES) {
                 f->first = f->row;
-                turnPage(g, FILE_PAIR);
+                fileTurn(g, FILE_PAIR);
                 f->row = (f->row + 1) % RIVER_NOTES;
             } else if (f->first != f->row) {
-                int pair = riverMatch(f->first, f->row);
-                f->text = pair ? pair : WRONG_PAIR;
-                turnPage(g, pair ? FILE_PROOF : FILE_SHOW);
+                int pair = f->capital ? minuteMatch(f->first, f->row) : riverMatch(f->first, f->row);
+                f->text = pair ? pair : f->capital ? -1 : WRONG_PAIR;
+                fileTurn(g, pair ? FILE_PROOF : FILE_SHOW);
                 if (pair && !(*k & pair)) {
                     *k |= pair;
                     g->save = 1;
@@ -323,7 +330,7 @@ void fileInput(Game *g, Cmd c) {
         else if (h & X)
             plankBegin(g, false);
         else if (h & Y)
-            turnPage(g, FILE_NOTES);
+            fileTurn(g, FILE_NOTES);
         return;
     }
     if ((f->mode == FILE_NAME || f->mode == FILE_END) && d) {
@@ -341,28 +348,28 @@ void fileInput(Game *g, Cmd c) {
         return;
     switch (f->mode) {
     case FILE_MEET:
-        turnPage(g, FILE_NAME);
+        fileTurn(g, FILE_NAME);
         break;
     case FILE_NAME:
         if (f->row != 2) {
             f->text = f->row ? WRONG_FATHOM : WRONG_DILLY;
-            turnPage(g, FILE_SHOW);
+            fileTurn(g, FILE_SHOW);
         } else {
             f->text = SECOND_MARK;
             *k |= CASE_TOLD;
             g->save = 1;
-            turnPage(g, FILE_REASON);
+            fileTurn(g, FILE_REASON);
         }
         break;
     case FILE_REASON:
         if (*k & CASE_SOLVED) {
-            turnPage(g, FILE_NOTES);
+            fileTurn(g, FILE_NOTES);
         } else if (f->text == FROM_TOR) {
             f->row = 0;
-            turnPage(g, FILE_END);
+            fileTurn(g, FILE_END);
         } else {
             f->text = FROM_TOR;
-            turnPage(g, FILE_REASON);
+            fileTurn(g, FILE_REASON);
         }
         break;
     case FILE_END:
@@ -372,12 +379,12 @@ void fileInput(Game *g, Cmd c) {
             train(g, EXPLORING, 8);
             g->save = 1;
         }
-        turnPage(g, *k & CASE_CART ? FILE_EXHIBIT : FILE_RETURN);
+        fileTurn(g, *k & CASE_CART ? FILE_EXHIBIT : FILE_RETURN);
         g->sound = CHIME;
         break;
     default:
         f->row = (unsigned)f->row < RIVER_NOTES ? f->row : 0;
-        turnPage(g, FILE_NOTES);
+        fileTurn(g, FILE_NOTES);
         break;
     }
 }

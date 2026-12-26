@@ -18,7 +18,7 @@ static const Glazing palaceDark = {PALACE, 0xaba8cc, 0x272546, 0x4a4774, false};
 // Tall, narrow and leaning out over the street to see who's coming.
 static void townHouse(const CryptWall *w, int seed, bool open) {
     static const Color paint[] = {0x7d6a9c, 0x5f769f, 0xa07086, 0x86789e, 0x5d8290, 0x9a7a70};
-    static const Color doors[] = {0x3c7a80, 0xa8505a, 0x4f7a56, 0xb07a44, 0x5a5290, 0x8c3f58};
+    static const Color doors[] = {0x3c7a80, 0x2472b3, 0x4f7a56, 0xb07a44, 0x5a5290, 0x8c3f58};
     static const int trades[] = {SIGN_KEY, SIGN_BOOK, SIGN_BOOT, SIGN_MUG, SIGN_FISH, SIGN_BOOK};
     Color c = paint[seed % 6], roof = seed % 2 ? 0x3b6078 : 0x45406e;
     int side = w->x < 0 ? 1 : -1;
@@ -62,7 +62,12 @@ static void townHouse(const CryptWall *w, int seed, bool open) {
         if ((seed + k) % 2)
             flowerBox(&high, s * bay, floor + .32f, .46f, seed * 7 + k);
     }
-    if (seed % 3 != 1) {
+    if (seed == 1) {
+        // The west window. The lamp is drawn with the rest of the room's
+        // changes in westSquare. Leave the middle clear for its light.
+        window(&high, 0, floor + .5f, .53f, .85f, true, &shuttered);
+        shutterPair(&high, 0, floor + .5f, .42f, .98f, doors[1]);
+    } else if (seed % 3 != 1) {
         window(&high, 0, floor + .5f, .34f, .86f, false, open ? &warm : &shuttered);
         if (seed % 3 == 2)
             balcony(&high, 0, floor + .22f, .8f, STONEPALE, LEADING);
@@ -365,10 +370,14 @@ void kingsRest(void) {
         box3(px + .54f, .5f, z + .36f, .04f, .22f, .13f, cityFires[i]);
         aglow(first);
     }
-    limb((V){px, .56f, -3.2f}, (V){px - .3f, 3.5f, -2}, .5f, .4f, 9, PIPEGOLD);
+    // Span the blue door. A pier on its own doorstep used to hide
+    // both the latch and the plaque when coming from the square.
+    limb((V){px, .56f, -3.2f}, (V){px - .3f, 5.38f, -2}, .5f, .4f, 9, PIPEGOLD);
     limb((V){px, .56f, -7.6f}, (V){px + .4f, 3.5f, -13.8f}, .5f, .4f, 9, PIPEGOLD);
     archPipe(px + .4f, -24.4f, -13.8f, 3.5f, .4f, 0);
-    archPipe(px - .3f, -2, 19.6f, 3.5f, .4f, 4);
+    archPipe(px - .3f, -2, 2.14f, 5.38f, .4f, 0);
+    limb((V){px - .3f, 5.38f, 2.14f}, (V){px - .3f, 3.5f, 3.4f}, .4f, .4f, 9, PIPEGOLD);
+    archPipe(px - .3f, 3.4f, 19.6f, 3.5f, .4f, 3);
     archPipe(10.6f, 1.4f, 19.6f, 3.9f, .34f, 4); // Nobody wants a pillar in front of the door
     limb((V){10.6f, 3.9f, 1.4f}, (V){11.6f, 3.2f, -6.6f}, .34f, .3f, 8, PIPEGOLD);
     // The bakery has a striped blind and a tray of buns.

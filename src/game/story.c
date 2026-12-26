@@ -271,6 +271,7 @@ void interact(Game *g, int i) {
                                : i < BIG_DOOR  ? skyVisit(g, i)
                                : i < STIR_POT  ? petsVisit(g, i)
                                : i == STIR_POT ? (openPot(g), NULL)
+                                               : i >= WEST_DOOR ? minuteVisit(g, i)
                                                : i >= RIVER_CASE ? riverVisit(g, i)
                                                : i >= ROOST_DOOR ? roostVisit(g, i)
                                                : i >= LOFT_OUT ? loftVisit(g, i)

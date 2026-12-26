@@ -94,6 +94,9 @@ echo "$2" >>calls
 test ! -e interrupt || test "$2" != inscribe
 printf '0 0 0 0\\n0 0 0 0\\n0 0 0 0\\n0 0 0 0\\n' >"$1/$3"
 printf 'high 0 0 0 0 0\\nlater 1 0 0 0 0\\n' >"$1/points.txt"
+if test -e repeat && test "$2" = ridge; then
+    echo 'high 1 0 0 0 0' >>"$1/points.txt"
+fi
 """)
         game.chmod(0o700)
         os.utime(game, (1, 1))
@@ -132,11 +135,16 @@ printf 'high 0 0 0 0 0\\nlater 1 0 0 0 0\\n' >"$1/points.txt"
         run(True, fail=True)
         assert not (root / "build/ridge.txt").exists()
         flag.unlink()
+        repeat = root / "repeat"
+        repeat.touch()
+        run(True, fail=True)
+        assert not (root / "build/ridge.txt").exists()
+        repeat.unlink()
         run(True)
         run(False)
         assert (root / "build/ridge.txt").is_file()
         packing(root)
-    print("PASS recording reuse, forced recording, content and recipe changes, interruption and repair")
+    print("PASS recording reuse, forced recording, content and recipe changes, duplicate names, interruption and repair")
 
 
 if __name__ == "__main__":

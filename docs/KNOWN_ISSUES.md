@@ -18,6 +18,7 @@
 
 | Severity and version | Reproduction | Actual and expected behavior | Evidence and next check |
 |---|---|---|---|
+| Medium · 1.38 | Use midnight from westOfTheSquare. Return to title after naming the porter. | 191.37 ms saving, 204.12 ms between pictures. Investigate every pause over 100 ms. | [Release frame 1,335 and two instrumented repeats](archive/releases/1.38.md#third-handheld). Did not recur. Compare the full frame and sync stages on another card. Preserve both bank and directory sync. |
 | Medium · 1.35 | From markedInChalk on roost, use the waybell for Windmere and Blackroot. | Landscape work holds two transitions over 100 ms. Both should stay responsive even when confirming quickly. | [Measured CPU, upload and save times](archive/releases/1.35.md#third-handheld). [Preparation during map browsing](archive/releases/1.37.md#reading-the-waybell) took both below 37 ms for a 60-frame pause. Retest immediate choices and changed destinations. |
 | Medium · 1.34 diagnostic | Full odyssey on the third unit with logging on the card. | Three of 1,907 saves took over 100 ms. Sync latency can hold up presentation. | [Stage log](archive/releases/1.34.md#a-sustained-journey-on-the-third-tekko). Compare logging in memory and a second card when available. Never interrupt a pending save. |
 

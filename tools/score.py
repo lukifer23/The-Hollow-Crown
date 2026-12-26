@@ -83,6 +83,12 @@ phrases = {
     "sixdoors": ("F Bb C F", "a - f a . . / d - f bb a . / g e c g . e / f - - . . ."),
     # The same three steps, twice. The third note disappears when
     # the clockwork walkers stop to peer over the rail.
+    # A rocking bed song. The last two notes when the shutter opens
+    # are the beginning of the porter's tune, twice as far apart.
+    "westlight": ("F C Dm Am", "a . c a g . / e . g e . . / d - f a f . / e - . c e ."),
+    "roomkettle": ("Gm Dm C F", "g . d . f g / a - f d . . / e . g . c . / f - . . e d"),
+    "portertime": ("Dm Am Gm Am", "e - . d - . / c . . e - . / g - . f e . / e - . . . ."),
+    "bluecoat": ("Dm F C Dm", "a . f . d . / c - . f g a / g . e . c . / d - . . . ."),
     "mold": ("Dm F Gm Am", "d . a . f e / f . a . c . / d . g . f d / e - . . a ."),
     "tooth": ("Dm C F Am", "a . f . d . / g . e . c . / f . a . . . / e - d . c ."),
     "pause": ("F C Dm Am", "a - g f - . / g - e c - . / f - . . e . / d - . . . ."),
@@ -412,6 +418,8 @@ pieces = [
     ("CROSS", 144, "viol", "bass", "stormriders holdsteady _stormriders stormriders holdsteady _holdsteady stormriders holdsteady"),
     ("HANDS", 78, "viol", "harp", "lamplow bywater _lamplow lamplow bywater _bywater lamplow sixdoors"),
     ("SNAPLOCK", 138, "mallet", "bass", "hookleft slipunder hookleft _hookleft slipunder hookleft _slipunder slipunder"),
+    ("WESTLIGHT", 92, "harp", "lute", "westlight roomkettle _westlight westlight _roomkettle roomkettle"),
+    ("ISEL", 74, "bell", "viol", "portertime _portertime bluecoat _bluecoat portertime bluecoat"),
     ("BARLEYKEY", 102, "lute", "reed", "mold tooth _mold pause tooth _tooth mold pause"),
     ("CROSSSTEP", 164, "mallet", "bass", "plank otherfoot _plank plank _otherfoot otherfoot plank otherfoot"),
     ("OFFDUTY", 84, "harp", "bell", "sixbeds lastround _sixbeds sixbeds _lastround offduty"),
@@ -619,7 +627,25 @@ def arrange(theme, tempo, strings, lead, steps):
     return round(beat*len(bars)*24), sorted(events)
 
 
+def check_names():
+    # A later dictionary entry can silently replace a phrase in a very
+    # old song. Inspect the written labels before generating any notes.
+    import ast
+    for entry in ast.parse(Path(__file__).read_text()).body:
+        if isinstance(entry, ast.Assign) and isinstance(entry.value, ast.Dict):
+            used = {}
+            for key in entry.value.keys:
+                name = ast.literal_eval(key)
+                if name in used:
+                    raise ValueError(f"Repeated {name!r} on lines {used[name]} and {key.lineno}")
+                used[name] = key.lineno
+    names = [p[0] for p in pieces]
+    if len(set(names)) != len(names):
+        raise ValueError("Two tunes share an ID")
+
+
 def compile_book():
+    check_names()
     with Path("build/score.h").open("w") as f:
         print("// Score and durations from tools/score.py",file=f)
         print("static const ScoreNote notes[] = {",file=f)

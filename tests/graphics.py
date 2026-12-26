@@ -2356,3 +2356,49 @@ from PIL import ImageChops
 changed = ImageChops.difference(case["travellingRiver"],case["lookingOver"])
 assert pixels_in(changed,(137,79,520,202),lambda r,g,b:r+g+b>118)>1200
 print("PASS brass and sugar keys, heel, four faces, drawing and moving exhibition")
+
+# The doors and all four samples should be visible from ordinary play.
+# Check the shape of the evidence as well as the captions below it.
+def west_budget(rows):
+    rooms = [r for r in rows if int(r["area"]) == 124]
+    assert len(rooms) > 800
+    for field, maximum in (("tris", 34200), ("actor_tris", 5000), ("calls", 100)):
+        top = max(int(row[field]) for row in rooms)
+        print("West Window", field, top, "of", maximum)
+        assert top <= maximum, (field, top, maximum)
+
+
+west_names = ("aBlueDoor westMorning littleSeal westSix oneShadow bothShadows windingKey coatLoops balloonClaim lastShift "
+              "fiveOunces westJournal wrongNumber twoStars buttonsOnThread numberNine westPorter fiveMinutes inscription isel "
+              "linen aSpareCup teaWithPosy warmPaws clockRuns aboveTheDoor").split()
+west = capture(west_names, route="build/midnight.txt", index="build/midnight-points.txt",
+               width=480, verify=True, metrics=west_budget)
+assert len({pic.tobytes() for pic in west.values()}) == len(west)
+
+
+def bright_teal(r, g, b):
+    return g > 174 and b > 174 and r < 167
+
+
+def gold_thread(r, g, b):
+    return r > 145 and g > 99 and r > b*1.55 and g > b*1.27
+
+
+# Five buttons. Two, seven and nine studs on the three slate entries.
+for x in (211, 266, 319, 373, 425):
+    least(west, "coatLoops", (x-21, 158, x+21, 207), gold_thread, 535)
+for y, studs in [(108, 2), (188, 7), (252, 9)]:
+    box = (199, y-21, 249, y+22)
+    least(west, "lastShift", box, gold_thread, 30*studs)
+least(west, "fiveOunces", (206, 176, 426, 285), lambda r,g,b: r>222 and g>202 and b>159, 2800)
+least(west, "balloonClaim", (260, 105, 402, 214), lambda r,g,b: r>g*1.7 and r>b*1.3 and r>83, 420)
+least(west, "oneShadow", (187, 145, 213, 223), bright_teal, 125)
+least(west, "bothShadows", (136, 145, 188, 210), bright_teal, 120)
+least(west, "clockRuns", (175, 243, 213, 313), gold_thread, 480)
+least(west, "fiveMinutes", (250, 74, 390, 244), gold_thread, 730)
+least(west, "linen", (3, 226, 159, 278), lambda r,g,b: g>77 and g>b*1.38 and g>r*1.25, 673)
+least(west, "teaWithPosy", (65, 65, 207, 211), lambda r,g,b: b>152 and g>145 and r>134 and b>=r, 612)
+least(west, "warmPaws", (131, 122, 195, 224), lambda r,g,b: b>165 and g>147 and r>145 and b>=r, 198)
+least(west, "aboveTheDoor", (318, 111, 391, 179), bright_teal, 520)
+least(west, "aboveTheDoor", (339, 175, 389, 219), lambda r,g,b: r>83 and r>g*1.7 and r>b*1.25, 222)
+print("PASS five buttons, slate, receipts, ticket, both hands, letter, quilt, tea and the window from the square")

@@ -143,6 +143,15 @@ static const Task *homesWay(int from, int to) {
 }
 
 const Task *roadTo(int from, int to) {
+    static const Task room = {0, WEST_DOOR, "The blue door west of the clock"};
+    static const Task square = {0, WEST_OUT, "Out to the square"};
+    if (from == WEST_ROOM && to != from)
+        return &square;
+    if (to == WEST_ROOM && from != to) {
+        if (from == KINGS_REST)
+            return &room;
+        to = KINGS_REST;
+    }
     // The March is reached through the wardens' hall, not under an arch.
     static const Task fort = {0, HOLD_DOOR, "East to Owlhold"};
     static const Task west = {0, HOLD_OUT, "Out to Bellbough"}, east = {0, MARCH_DOOR, "The big east doors"};

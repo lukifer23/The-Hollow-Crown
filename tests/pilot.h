@@ -152,6 +152,8 @@ void roostWalk(void);
 int caseNotice(void);
 void caseChecks(void);
 void caseWalk(bool fight);
+void westWalk(bool named);
+void minuteChecks(void);
 void mailChecks(void);
 void mailWalk(bool guard);
 void peakChecks(void); // See peak.c

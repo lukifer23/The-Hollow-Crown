@@ -13,7 +13,8 @@ def markers(path):
     records = {}
     for line in Path(path).read_text().splitlines():
         name, index, x, z, area, page = line.split()
-        assert name.isidentifier() and name not in records
+        if not name.isidentifier() or name in records:
+            raise ValueError(f"{path} has a duplicate or invalid picture name {name!r}")
         records[name] = int(index)
     return records
 

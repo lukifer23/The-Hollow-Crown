@@ -45,6 +45,8 @@ int leadsTo(int site) {
     if (!known[site]) {
         Save p = everywhere;
         p.area = sites[site].area;
+        if (p.area == WEST_ROOM)
+            p.minuteCase = CASE_BEGUN;
         p.x = sites[site].x, p.z = sites[site].z;
         p.riding = 0;
         known[site] = -1;
@@ -109,10 +111,11 @@ void worldMapChecks(void) {
             assert(abs(s->x - farStops[j].x) > 28 || abs(s->y - farStops[j].y) > 28);
     }
     // Five places had a page of their own that nobody could open. You got the village's
-    static const int lost[] = {OSIER_TOWN, SNOW_FAIR, HOP_HILL, OLD_ROAD, WARM_ROCK, AIRING, REED_LOFT, DRAGON_HOUSE, GULLY, GLASS_COAST, KINGS_REST, HIGH_TIDE, BACK_YARD, SHED_ROOM};
+    static const int lost[] = {OSIER_TOWN, SNOW_FAIR, HOP_HILL, OLD_ROAD, WARM_ROCK, AIRING, REED_LOFT, DRAGON_HOUSE, WEST_ROOM, GULLY, GLASS_COAST, KINGS_REST, HIGH_TIDE, BACK_YARD, SHED_ROOM};
     for (int i = 0; i < COUNT(lost); i++)
         assert(ownMap(lost[i]));
     assert(!ownMap(FIELD) && !ownMap(HOME) && !ownMap(INN) && !ownMap(WINDMERE) && !ownMap(SPINE) && !ownMap(TRAINING));
+    assert(farStopOf(WEST_ROOM) == MAP_CITY);
     // Every room belongs somewhere.
     for (int a = OWLHOLD; a < AREAS; a++)
         assert((farStopOf(a) == MAP_VALE) == (houseOf(a) >= 0 || ownRoom(a) || a == SNOW_FAIR || a == SHED_ROOM || a == HOP_HILL || a == SORTING_ROOM || a == OLD_ROAD || a == WARM_ROCK || a == AIRING || a == REED_LOFT || a == DRAGON_HOUSE || (callOf(a) >= 0 && callTown(callOf(a)) == FIELD))); // Sixteen of them are out in the vale
@@ -698,12 +701,18 @@ static void stepsAgree(Save p, int *stories) {
             there.area = at;
             resume(&g, there);
             const Task *step = questStep(&g, quest);
+            // The first task is to unlock the door. Walking through it
+            // starts a different chapter. Pin the actual side with the key.
+            if (quest == Q_MINUTE && !p.minuteCase && step->site == WEST_DOOR) {
+                assert(at == KINGS_REST && star == KINGS_REST && t->site == WEST_DOOR);
+                break;
+            }
             int next = step->site >= 0 && step->site < SITES && sites[step->site].area == at && wayTo(step->site) >= 0 ? leadsTo(step->site) : -1;
             if (quest >= Q_POST && laterStory(quest)->open(&p) &&
                 (step->site == COTTAGE || step->site == BIG_DOOR))
                 next = leadsTo(step->site);
-            if (((quest == Q_WAVE && p.wave) || (quest == Q_PLAY && p.playtime) || (quest == Q_TOPSY && p.topsy) || (quest == Q_UM && p.um) || (quest == Q_SKYFUL && p.skyful) || (quest == Q_POST && p.post) || (quest == Q_WARM && p.warm) || (quest == Q_KINDS && p.kinds) || (quest == Q_WINDS && p.winds) || (quest == Q_PEAK && p.peak) || (quest == Q_CROSS && p.loft) || (quest == Q_ROOST && p.roost) || (quest == Q_NIGHT && p.night) || (quest == Q_CASE && p.riverCase)) && next >= 0) {
-                int own = (quest == Q_CASE ? caseChapter(&p) : quest == Q_NIGHT ? nightChapter(&p) : quest == Q_ROOST ? roostChapter(&p) : quest == Q_CROSS ? crossChapter(&p) : quest == Q_PEAK ? peakChapter(&p) : quest == Q_WINDS ? windChapter(&p) : quest == Q_KINDS ? kindChapter(&p) : quest == Q_WARM ? warmChapter(&p) : quest == Q_POST ? postChapter(&p) : quest == Q_SKYFUL ? skyfulChapter(&p) : quest == Q_UM ? umChapter(&p) : quest == Q_TOPSY ? topsyChapter(&p) : quest == Q_PLAY ? playChapter(&p) : seaChapter(&p))->task.site;
+            if (((quest == Q_WAVE && p.wave) || (quest == Q_PLAY && p.playtime) || (quest == Q_TOPSY && p.topsy) || (quest == Q_UM && p.um) || (quest == Q_SKYFUL && p.skyful) || (quest == Q_POST && p.post) || (quest == Q_WARM && p.warm) || (quest == Q_KINDS && p.kinds) || (quest == Q_WINDS && p.winds) || (quest == Q_PEAK && p.peak) || (quest == Q_CROSS && p.loft) || (quest == Q_ROOST && p.roost) || (quest == Q_NIGHT && p.night) || (quest == Q_CASE && p.riverCase) || (quest == Q_MINUTE && p.minuteCase)) && next >= 0) {
+                int own = (quest == Q_MINUTE ? minuteChapter(&p) : quest == Q_CASE ? caseChapter(&p) : quest == Q_NIGHT ? nightChapter(&p) : quest == Q_ROOST ? roostChapter(&p) : quest == Q_CROSS ? crossChapter(&p) : quest == Q_PEAK ? peakChapter(&p) : quest == Q_WINDS ? windChapter(&p) : quest == Q_KINDS ? kindChapter(&p) : quest == Q_WARM ? warmChapter(&p) : quest == Q_POST ? postChapter(&p) : quest == Q_SKYFUL ? skyfulChapter(&p) : quest == Q_UM ? umChapter(&p) : quest == Q_TOPSY ? topsyChapter(&p) : quest == Q_PLAY ? playChapter(&p) : seaChapter(&p))->task.site;
                 next = step->site == own ? -1 : potToward(step->site, sites[own].area) >= 0 ? potToward(step->site, sites[own].area) : next;
             }
             if (next < 0 || been[next])
@@ -769,13 +778,22 @@ static void waysFromEverywhere(Save p, int *asked) {
     }
     assert(!lost);
 }
+// These are rooms whose entrance changes what is visible inside.
+// Use the same first-entry state for the list and both door checks.
+static Save mapVisit(int area) {
+    Save p = everywhere;
+    if (area == WEST_ROOM)
+        p.minuteCase = CASE_BEGUN;
+    return p;
+}
+
 void spotChecks(void) {
     int spots = 0, ways = 0, stories = 0;
     for (int area = 0; area < AREAS; area++) {
         if (area == INN || area == HOME) // Drawn on the village
             continue;
         short ids[SPOTS_MAX];
-        Save p = everywhere;
+        Save p = mapVisit(area);
         resume(&g, p);
         g.p.area = area;
         int n = spotList(&g, ids);
@@ -802,12 +820,13 @@ void spotChecks(void) {
             }
         }
     }
+    assert(wayTo(WEST_DOOR) == WEST_ROOM && wayTo(WEST_OUT) == KINGS_REST);
     assert(wayTo(LOFT_OUT) == HOP_HILL && wayTo(AIRING_OUT) == HOP_HILL);
     assert(wayTo(LOFT_CHUTE) == AIRING && wayTo(CHUTE_BACK) == REED_LOFT);
     // Every place but home has a way out on its own map.
     for (int area = OWLHOLD; area < AREAS; area++) {
         short ids[SPOTS_MAX];
-        resume(&g, everywhere);
+        resume(&g, mapVisit(area));
         g.p.area = area;
         int n = spotList(&g, ids), out = 0;
         for (int i = 0; i < n; i++)

@@ -250,7 +250,7 @@ void scene(Game *g) {
     if (g->page == TITLE) {
         coverCamera(g);
     }
-    if (caseScene(g))
+    if (westCamera(g) || caseScene(g))
         return;
     float facing = g->face;
     if (g->page == PLAYBILL) {
@@ -853,9 +853,11 @@ void scene(Game *g) {
         lookingScene(g);
     else if (a == KINGS_REST) {
         cityScene(g);
+        westSquare(g);
         workScene(g);
     } else if (a == LONG_HALL) {
         hallScene(g);
+        westHall(g);
         workScene(g);
     } else if (a == SUN_LOFT)
         loftScene(g);
@@ -897,6 +899,8 @@ void scene(Game *g) {
         cupboardScene(g);
     else if (a == HOP_HILL)
         (roundUp(g) ? weatherRound : hillScene)(g);
+    else if (a == WEST_ROOM)
+        westScene(g);
     else if (a == DRAGON_HOUSE)
         roostScene(g);
     else if (a == REED_LOFT)

@@ -1,10 +1,10 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.37 · The Casebook](archive/releases/1.37.md) on main. Long-Road-1.37.tar.gz. 61 stories and 134 journeys. Visit your own cottage, then the blue awning beside the bridge. [The River in a Box](guide/casebook.md) has six leads, optional swordplay and two places to put the river.
+**Released** [1.38 · A Key to the Capital](archive/releases/1.38.md) on main. Long-Road-1.38.tar.gz. 62 stories and 135 journeys. Find the [blue door in King's Rest](guide/midnight.md) after talking to Quill.
 
-**In development** [1.38 · A Key to the Capital](ROADMAP.md#whodunits-friends-and-deep-places). A home, visitors, a stopped clock and a second case. Keep it open after either dawn, even for someone who has never visited the awning.
+**In development** [1.39 · The Warden's Trials](ROADMAP.md#whodunits-friends-and-deep-places). After the great lamp, visit the west yard with Dot. Three rounds, two approaches to each, a reversible change to Sunsteel.
 
-**Next action** check sessions, builds, tests and held locks. Inspect the west door, the clock hands and both inscriptions at 480 and 640. Exercise the new music word at tune 96. Compare both outcomes and check long-lived saves. Repeat the waybell test for immediate choices.
+**Next action** check sessions, compilers and held locks. Play the yard on the early road and after the capital. Check the first story on the third lead word, rematches, changing approaches and first-person and third-person guard timing. Run full interactions for shared combat changes.
 
 * **Build** with ./build.sh desktop. Use ./build.sh test, ./build.sh emulate and ./build.sh package from the root. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

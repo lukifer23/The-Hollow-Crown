@@ -2,29 +2,19 @@
 from pathlib import Path
 import sys
 
-from PIL import ImageChops
+from PIL import Image, ImageChops
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from fresh import fresh
-from tour import capture
+from tour import capture, markers
 
-fresh("build/crown", "build/fullview")
+views = {}
 
-# With "2 4", only the second quarter of the routes, so that several can run at once.
-part, parts = map(int, sys.argv[1:3]) if len(sys.argv) > 2 else (0, 1)
-turn = 0
 
 def compare(route, names):
-    global turn
-    turn += 1
-    if turn % parts != part % parts:
-        return
-    route_args = dict(route=f"build/{route}.txt", index=f"build/{route}-points.txt")
-    visible = capture(names, **route_args)
-    reference = capture(names, binary="build/fullview", **route_args)
-    for name, image in visible.items():
-        difference = ImageChops.difference(image, reference[name])
-        assert not difference.getbbox(), (name, difference.getbbox())
-    print(f"PASS {route} matches full geometry in {len(visible)} frames")
+    if route in views or len(names) != len(set(names)) or not route.isidentifier():
+        raise ValueError(f"Repeated or invalid view request for {route}")
+    views[route] = names
+
 
 compare("longroad", ())
 compare("crossing", "fastCross hartJump spur readyToDrop falling lowDive backFromDive".split())
@@ -112,3 +102,54 @@ compare("roost", "markedInChalk holdThePost blueSlates firstMorning aHighDoor si
 
 compare("nightpost", "sixReplies theOtherWay nightInstructions overTheFerry togetherOnTheStep snaplock underTheWing theBrassGuard oneTicket underTheHandle theHoods signalInTheDark aSmallHand throughTheStairs aFalseDive inTheirHands downToTheWater inTheMorning lastLine everyWindow byReturn aCopyForJoss theOtherSide".split())
 compare("casebook", "backInBrindlewick blueAwning washingInk wetFootprints sugarMold oneOnAStick aWetPocket practiceLine chalkStep highGuard falseTap secondStroke inkStaysDry chairsForThree noAccusations missingTooth roomForTor travellingRiver lookingOver bothBridges".split())
+compare("midnight", ("westOfTheSquare aBlueDoor rentBook westMorning westInk littleSeal westSix oneShadow bothShadows windingKey "
+                     "coatLoops balloonClaim lastShift fiveOunces westJournal wrongNumber twoStars buttonsOnThread numberNine westPorter "
+                     "fiveMinutes inscription isel linen aSpareCup teaWithPosy milkForOne warmPaws oneWarmCat clockRuns aboveTheDoor").split())
+
+def check(route, names, folder=None):
+    args = dict(route=f"build/{route}.txt", index=f"build/{route}-points.txt")
+    if folder is None:
+        visible = capture(names, **args)
+    else:
+        points = markers(args["index"])
+        visible = {}
+        for name in names or points:
+            with Image.open(folder / f"{route}-{points[name]}-{name}.bmp") as image:
+                visible[name] = image.convert("RGB")
+    reference = capture(names, binary="build/fullview", **args)
+    if not visible or visible.keys() != reference.keys():
+        raise ValueError(f"Missing frame in {route}")
+    for name, image in visible.items():
+        difference = ImageChops.difference(image, reference[name])
+        assert not difference.getbbox(), (name, difference.getbbox())
+    print(f"PASS {route} matches full geometry in {len(visible)} frames")
+
+
+def plan(folder, roster):
+    # The main replay draws the optimized views. Only fullview still
+    # needs its own run. Keep the files for one journey at a time.
+    if views.keys() - set(roster):
+        raise ValueError(f"Missing replay for {views.keys() - set(roster)}")
+    for route, names in views.items():
+        points = markers(f"build/{route}-points.txt")
+        if not (0 < len(names or points) <= 512):
+            raise ValueError(f"Snapshot limit for {route}")
+        with (folder / f"{route}.views").open("x") as output:
+            for name in names or points:
+                frame = points[name]
+                print("--snap", frame, folder / f"{route}-{frame}-{name}.bmp", sep="\n", file=output)
+
+
+if __name__ == "__main__":
+    fresh("build/crown", "build/fullview")
+    if sys.argv[1:2] == ["--plan"]:
+        plan(Path(sys.argv[2]), sys.argv[3:])
+    elif sys.argv[1:2] == ["--captured"]:
+        route = sys.argv[3]
+        check(route, views[route], Path(sys.argv[2]))
+    else:
+        # With "2 4", the same second quarter as in earlier releases.
+        part, parts = map(int, sys.argv[1:3]) if len(sys.argv) > 2 else (0, 1)
+        for turn, (route, names) in enumerate(views.items(), 1):
+            if turn % parts == part % parts:
+                check(route, names)

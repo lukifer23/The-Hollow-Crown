@@ -59,7 +59,7 @@ static void quayRaft(float x, float z, float t, bool big) {
 void bigRaft(const Game *g, float z) { // Waiting by the beach. The tide has to be in.
     quayRaft(6.2f, z, g->poseTime * DT, true);
 }
-static void cat(V at, float t) {
+static void quayCat(V at, float t) {
     Stand q = {at, sinf(-1.9f), cosf(-1.9f), 1, 1 + .03f * sinf(t * 1.6f)};
     Color c = 0x8d90a6, pale = 0xd8d8e4;
     part(&q, (V){0, .2f, -.34f}, (V){0, .22f, .06f}, .2f, .24f, 9, c);
@@ -99,7 +99,7 @@ void cityScene(const Game *g) {
         quayRaft(0, -25.4f, t, true);
     if (inView(7.7f, -18.4f, 1)) {
         contact(KINGS_REST, 7.7f, -18.4f, .5f, .4f, 140);
-        cat((V){7.7f, 0, -18.4f}, t);
+        quayCat((V){7.7f, 0, -18.4f}, t);
     }
     static const Point lamps[] = {{-3.6f, -18}, {3.6f, -18}, {-5, -6}, {5, -6}, {-5, 5}, {8.6f, 6}, {-4, 16}, {4, 16}};
     for (int i = 0; i < COUNT(lamps); i++) {

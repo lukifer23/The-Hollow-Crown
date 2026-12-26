@@ -6,7 +6,7 @@
 
 Walk, ride, glide and fly through an original 3D world. It's one player, made for children, and never needs the internet.
 
-* **61 stories** to follow, or ignore. Most have a way through without fighting, and anything dangerous has a red sign on it.
+* **62 stories** to follow, or ignore. Most have a way through without fighting, and anything dangerous has a red sign on it.
 * **35 waybells** to travel by, 20 fish to find, ten dinners to discover, eight businesses to own part of and a palace under the rug to fill.
 * **138 people and friends** to meet, and a book with a page for each of them.
 * **Four animals who are always pleased to see you,** a horse who comes when he's called, and dragons.
@@ -133,6 +133,7 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 | Version | What changed |
 |---|---|
+| **1.38 · A Key to the Capital** | Quill found you a room with a west window. Invite a friend for tea, put on a new bedcover and find out why the night porter handed in her coat without any buttons. |
 | **1.37 · The Casebook** | Someone's walked off with Cobb's clockwork river. There's a witness, two keys and a very small moon on the sole of a boot. Take notes or take on the fastest feet in Brindlewick. |
 | **1.36 · All the Post Delivered** | Six letters went out. Six replies have come back. Fly by lamplight, pass them on under cover or take a turn on guard. There's one line left to write in the riders' log. |
 | **1.35 · A Roost at Home** | Parcel needs a bed. So do five other dragons. Build a house beside the cottage, pick a quilt, bring breakfast, read out loud and light the windows for the way home. |

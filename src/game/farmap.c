@@ -268,6 +268,8 @@ int farState(const Save *p, int i) {
 }
 // Rooms count as the place they're in.
 int farStopOf(int area) {
+    if (area == WEST_ROOM)
+        return MAP_CITY;
     for (int i = 0; i < FAR_STOPS; i++)
         if (farStops[i].area == area)
             return i;

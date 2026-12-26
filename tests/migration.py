@@ -385,6 +385,8 @@ with TemporaryDirectory() as directory:
               current[:28] + pack('<I',0x10ff) + current[32:92] +
               pack('<II', 0x200075, 1), # open case before the cottage
               current[:92] + pack('<II', 0x200075, 1 | (1<<11)), # solution without evidence
+              current[:92] + pack('<II', 0x200077, 0),
+              current[:92] + pack('<II', 0x200077, 1), # a latch key before meeting Quill
               current[:92] + pack('<II', 0x200073, 0),
               current[:92] + pack('<II', 0x200073, 1), # replies without the road
               current[:92] + pack('<II', 0x200071, 0),
@@ -821,7 +823,9 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x200073,1<<19),
                       current[:92]+pack('<II',0x200074,1),
                       current[:92]+pack('<II',0x200075,1<<19),
-                      current[:92]+pack('<II',0x200076,1), # reserved future-reader probe
+                      current[:92]+pack('<II',0x200076,1),
+                      current[:92]+pack('<II',0x200077,1<<30), # later room decoration
+                      current[:92]+pack('<II',0x200078,1), # reserved future-reader probe
                       current[:92]+pack('<II',0x7fff0001,1), # unknown domain
                       current[:92]+b"".join(pack("<II", i+0x50000, 1) for i in range(1012)),
                       current[:92]+bytes(8192),

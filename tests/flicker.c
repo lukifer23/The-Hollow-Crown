@@ -122,8 +122,10 @@ static int bigger(const void *a, const void *b) {
 }
 static float worst, total;
 static int failed;
+static int scans;
 static float allowed = .2f; // Treasures are small, and get looked at closely
 static void scan(const char *name, bool outdoors, int show) {
+    ++scans;
     printCount = 0; // Whoever was in the last place has taken their face with them
     static Clash found[9000];
     const float near = .0002f; // With 24 bits, enough at the far end of the longest hall
@@ -198,10 +200,28 @@ static void somethingToSee(const char *name, const Site *s) {
         printf("%s opens, and %d of %d new faces can be seen\n", name, seen, added);
     assert(seen >= 30);
 }
+// The same directions appear on one line at x=48 on the board and
+// x=55 in a copied lead. Use the generated font advances in both cases.
+static void noticeWidths(void) {
+    for (int k=0;k<2;++k) {
+        const Save p = {.tales = k ? PIPES : 0};
+        for (int id=Q_VANISHED; id<QUEST_COUNT; ++id) {
+            const char *line = leadAction(&p,id);
+            if (line && textWidth(line,0)>530)
+                fprintf(stderr,"Too wide on the board (%d) %s\n",textWidth(line,0),line);
+            assert(!line || textWidth(line,0)<=530);
+        }
+    }
+    for (int id=0;id<SIDE_NOTICES;++id) {
+        const SideNotice *notice=sideNotice(id);
+        assert(notice && notice->action && textWidth(notice->action,0)<=530);
+    }
+}
 int main(int argc, char **argv) {
     static Game g;
     bool one = argc == 3 && !strcmp(argv[1], "show");
     int part = argc == 3 && !one ? atoi(argv[1]) : 0, parts = argc == 3 && !one ? atoi(argv[2]) : 1, turn = 0, places_ = 0, only = one ? atoi(argv[2]) : -1;
+    noticeWidths();
     lensScale = 1;
     g.p = (Save){.hp = 100, .cottage = 127, .club = 0x1e3c79, .patch = 0xb9ce949, .barrow = 0x110462};
 #define MINE(id) (one ? only == (id) : turn++ % parts == part)
@@ -1137,6 +1157,54 @@ int main(int argc, char **argv) {
     // on the bridge cannot make a dragon on Hop Hill disappear.
     assert(inView(eye.x+8,eye.z,1) && inView(eye.x-8,eye.z,1));
     assert(inView(eye.x,eye.z+8,1) && inView(eye.x,eye.z-8,1));
+    if (MINE(337)) {
+        allowed = .012f;
+        const unsigned solved = CASE_BEGUN | (63u * CASE_NOTE) | ALL_LINKS | MINUTE_NAMED | MINUTE_DONE |
+                                11 * MINUTE_HOUR | 11 * MINUTE_HAND;
+        // The home changes during ordinary play and on a visit. Render
+        // the room as well as its contents. The quilt meets the bed,
+        // the key rests on its own stand and the cat owns the chair.
+        for (int i = 0; i < 9; ++i)
+            for (int id = 0; id <= 4; ++id)
+                for (int use = 0; use < 2; ++use) {
+                    country = WEST_ROOM;
+                    wide = deep = 7.1f;
+                    g = (Game){.page = use ? CASE_PAGE : PLAY, .poseTime = i*37+id*9,
+                               .file = {.capital = true, .mode = FILE_VISIT}};
+                    g.p = (Save){.hp = 100, .area = WEST_ROOM, .city = TOLD_QUILL,
+                                 .minuteCase = solved | (i/3)*MINUTE_LAMP | (i%3)*MINUTE_CLOTH |
+                                               id*MINUTE_GUEST | (id && !use ? TOOK_TEA : 0)};
+                    nv = printCount = 0;
+                    room(country);
+                    int empty = nv;
+                    westScene(&g);
+                    assert(empty > 600 && nv > empty+600 && nv < 28000*3);
+                    scan("The West Window", false, one ? 10 : 0);
+                    places_++;
+                }
+        wide = deep = 100;
+        for (int i = 0; i < 6; ++i) {
+            country = KINGS_REST;
+            g = (Game){.page = PLAY, .poseTime = i*42};
+            g.p = (Save){.hp = 100, .area = country, .city = TOLD_QUILL,
+                         .minuteCase = solved | (i%3)*MINUTE_LAMP | (i<3 ? SIGN_BY_NAME : 0)};
+            nv = printCount = 0;
+            westSquare(&g);
+            assert(nv > 60);
+            scan("Over the door", true, one ? 10 : 0);
+            places_++;
+        }
+        // Only these close-ups change the sight line.
+        for (int site = MINT_TRAY; site <= BALLOON_TAG; ++site) {
+            g.page = TALK;
+            g.dialog = site;
+            g.p.area = country = sites[site].area;
+            nv = printCount = 0;
+            assert(westCamera(&g) && nv > 60);
+            scan("A key to the capital", true, one ? 10 : 0);
+            places_++;
+        }
+    }
     if (MINE(336)) {
         country = FIELD;
         wide = deep = 100;
@@ -1166,6 +1234,7 @@ int main(int argc, char **argv) {
         }
     }
     fflush(stdout);
+    assert(!one || scans > 0); // A misspelled or stale probe must not pass.
     assert(!failed);
     printf("PASS %d places, nothing flashes: %.3f square metres at the most, %.1f in all\n", places_, worst, total);
 }

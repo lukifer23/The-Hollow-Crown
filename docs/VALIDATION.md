@@ -1,11 +1,11 @@
 # Release evidence
 
-**Latest released build** [1.37 · The Casebook](archive/releases/1.37.md), main. Local package build/archive/Long-Road-1.37.tar.gz, 25,764,955 bytes. SHA-256 `4d68f8f42de33a93e1eaace81d3ee9f1d821640e1eac0e7381d11bbf322764d5`.
+**Latest released build** [1.38 · A Key to the Capital](archive/releases/1.38.md), main. Local package build/archive/Long-Road-1.38.tar.gz, 25,961,463 bytes. SHA-256 `c77ade835b8f70d2a4e9b7808fe0a5b27daeedcd1407226635d24556f444c57e`.
 
-* **Host and ARM.** 258 routes and checks each on Linux, under sanitizers and in ARMv7 emulation. All 134 packaged journeys played and reloaded on the host. Each save matrix compared 2,817 requests.
-* **Presentation and abuse.** 788 comparisons with full geometry, 44,769 flashing samples, 15,023 lines, damaged records at 12,437 moments, 134 simulated ten-minute random input sessions and a [full interaction sweep](archive/releases/1.37.md#release-checks).
-* **Physical.** [Third handheld](archive/releases/1.37.md#third-handheld) in a test directory. The full casebook route and last 1,545 frames of odyssey reloaded with the intended signature. All 99 saves took under 40 ms. [Device status](TEKKO.md#what-each-unit-ran) · [Frame and save timings](PERFORMANCE.md)
-* **Human.** Can players tell the keys apart, reopen the case and explain why the river moved? [Short test cards](PLAYTESTING.md)
+* **Host and ARM.** 260 routes and checks each on Linux, under sanitizers and in ARMv7 emulation, including [focused retests](archive/releases/1.38.md#release-checks). All 135 journeys played and reloaded on the host. Each save matrix compared 2,855 requests.
+* **Presentation and abuse.** 819 comparisons with full geometry, 45,665 flashing samples, 15,173 lines, damaged records at 12,666 moments and 135 simulated ten-minute random input sessions. The interaction sweep covered 46 of 135 journeys.
+* **Physical.** [Third handheld](archive/releases/1.38.md#third-handheld) in isolation. Two decisions, 4,181 frames on the final package and 71 saves under 40 ms. A 191 ms save on the earlier build remains [under investigation](KNOWN_ISSUES.md). [Devices](TEKKO.md#what-each-unit-ran) · [Timings](PERFORMANCE.md)
+* **Human.** Can returning players find the desk and read the two clock hands? [Short test cards](PLAYTESTING.md)
 
 ## How to check a release
 
@@ -15,8 +15,7 @@ Run these from the repository root. ./build.sh acquires build/.lock on systems w
 ./build.sh desktop
 ./build.sh test
 ./build.sh check-map
-./build.sh check-routes
-./build.sh check-visibility
+./build.sh check-presentation
 ./build.sh check-flashes
 ./build.sh check-jerks
 ./build.sh check-mash
@@ -28,6 +27,8 @@ Run these from the repository root. ./build.sh acquires build/.lock on systems w
 python3 tests/docs.py
 python3 tests/action.py
 ```
+
+The presentation check plays every recording and compares selected frames with the complete scene. Use ./build.sh check-routes for playback alone or ./build.sh check-visibility for an independent comparison.
 
 For focused work, replay the changed journey and its adjacent systems. Use ROUTE=peak WIDTHS=480 ./build.sh benchmark and ./build.sh endurance for the corresponding performance and endurance checks. Inspect the actual pictures at handheld size, a sequence in motion and the wording of the prompts. Missing hardware leaves the physical result open.
 

@@ -2335,6 +2335,88 @@ def little_river(a):
         a.disc(x,y,6,INK,GILT,3)
 
 
+def pierced_star(a):
+    # Stop both hands above the rooftops. Pick out the two different
+    # lengths even though they point to the same five-minute mark.
+    a.stars()
+    a.ridge(76, PINE, MINT)
+    for i in range(6):
+        x = 9 + i * 32
+        y = 68 + (i * 17) % 22
+        a.poly(WINE,(x-19,137),(x-17,y),(x-3,y-29),(x+15,y),(x+17,137))
+        a.line(POP,2,(x-18,y+2),(x-3,y-29),(x+18,y))
+        for j in range(2):
+            a.line(GILT,4,(x-9+13*j,y+3),(x-9+13*j,y+12))
+    a.poly(INK,(19,167),(34,40),(82,5),(136,47),(144,167))
+    a.line(GILT,3,(9,152),(26,136),(35,43),(82,5),(136,43),(145,136),(163,152))
+    a.disc(84,72,55,WINE,GILT,4)
+    a.disc(84,72,48,INDIGO,MILK,2)
+    for i in range(12):
+        ang=(i-3)*pi/6
+        a.line(GILT,3 if i%3 else 5,polar(84,72,37,ang),polar(84,72,44,ang))
+    a.line(HONEY,8,(84,72),(71,49))
+    a.line(MILK,3,(84,72),(65,38))
+    a.disc(84,72,6,RUST,GILT,2)
+    for x in [22,146]:
+        a.line(INK,7,(x,159),(x,44))
+        a.line(POP,2,(x-2,159),(x-2,44))
+        a.flare(x,42,GILT,9)
+    a.poly(WINE,(0,137),(168,128),(168,192),(0,192))
+    a.line(INK,15,(50,145),(138,163))
+    a.line(GILT,9,(50,142),(138,160))
+    for x,y,h in ((116,156,13),(128,158,7),(138,160,10)):
+        a.line(GILT,7,(x,y),(x-2,y+h))
+    a.line(MILK,2,(56,140),(136,156))
+    a.disc(45,141,29,HONEY,INK,3)
+    a.disc(45,141,24,GILT,MILK,2)
+    a.poly(INK,*[polar(45,141,10 if i%2 else 21,(i-2.5)*pi/5) for i in range(10)])
+    a.flare(74,131,MILK,9)
+
+
+def five_buttons(a):
+    # The moment between a promise and its answer.
+    a.stars()
+    a.halo(111,33,22)
+    a.ridge(81, INDIGO, MINT)
+    a.poly(INK,(0,79),(47,61),(56,75),(130,60),(168,75),(168,192),(0,192))
+    for i in range(11):
+        x=8+i*15
+        y=82+(i*19)%18
+        a.line(GILT if i%3 else MINT,5,(x,y),(x,y+13))
+    # One unfastened coat. A hand out of a sleeve.
+    a.poly(PINE,(0,26),(41,40),(54,70),(63,111),(53,180),(0,192))
+    a.line(MINT,4,(1,42),(39,51),(52,83),(46,172))
+    for i in range(5):
+        x,y=33+i*2,72+16*i
+        a.line(INK,4,(x-6,y),(x,y+2))
+        a.line(MILK,1,(x-5,y-1),(x+3,y-4))
+    a.poly(SEA,(36,60),(62,75),(70,103),(86,119),(76,134),(52,123))
+    a.line(MINT,3,(49,71),(59,79),(67,105),(82,119))
+    a.poly(GILT,(73,127),(86,112),(94,118),(94,132),(83,137))
+    # Someone waiting with the string of a red balloon.
+    a.line(HONEY,2,(134,64),(126,100),(128,125),(109,152))
+    a.disc(134,45,22,POP,INK,3)
+    a.poly(RUST,(113,50),(123,56),(135,57),(153,44),(144,66),(134,71))
+    a.poly(POP,(134,66),(140,75),(130,75))
+    a.line(MILK,3,(120,42),(122,36),(127,33))
+    a.disc(110,107,12,INK)
+    a.disc(106,110,10,HONEY)
+    a.poly(POP,(95,109),(100,98),(111,92),(122,98),(124,108))
+    a.line(MILK,3,(96,108),(122,107))
+    a.disc(112,93,4,MILK)
+    a.poly(RUST,(99,119),(118,119),(137,157),(90,160))
+    a.line(POP,10,(110,124),(99,131),(91,127))
+    a.disc(92,128,4,GILT)
+    a.line(GILT,3,(101,121),(113,125),(128,120))
+    a.poly(INDIGO,(0,159),(168,150),(168,192),(0,192))
+    for i in range(5):
+        x,y=30+27*i,168-3*i+3*(i%3)
+        a.disc(x,y,10,WINE,INK,2)
+        a.disc(x,y-2,8,HONEY,MILK,2)
+        a.line(INK,2,(x-3,y),(x,y-4),(x+3,y))
+        a.flare(x+6,y-8,GILT,3)
+
+
 def main():
     pages = [(morning, WINE, POP), (tune, INDIGO, SEA), (road, PINE, MILK),
              (wheel, INK, SEA), (school, INK, PINE), (band, INDIGO, WINE),
@@ -2364,7 +2446,8 @@ def main():
     pages[76:76] = [(blue_slates, INDIGO, SEA), (no_deliveries, INDIGO, WINE)]
     pages[78:78] = [(ferry_glass, INDIGO, PINE), (last_line, WINE, POP)]
     pages[80:80] = [(only_key, INDIGO, PINE), (little_river, WINE, GILT)]
-    assert len(pages)==85
+    pages[82:82] = [(pierced_star, INDIGO, WINE), (five_buttons, SEA, WINE)]
+    assert len(pages)==87
     # As many rows as it takes. The game counts the same way.
     art = Image.new("RGB", (W*8, H*((len(pages)+7)//8)), INK)
     for i, (carve, top, bottom) in enumerate(pages):

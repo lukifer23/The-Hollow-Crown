@@ -48,7 +48,7 @@ enum Plate {
     WINDOW_PLATE,
     VOICE_PLATE,
     COAT_PLATE,
-    PLATES = LITTLE_RIVER_PLATE + 1
+    PLATES = PORTER_PLATE + 1
 };
 _Static_assert(COAT_PLATE + 1 == TABLE_PLATE, "The last five follow on");
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
@@ -225,6 +225,10 @@ static Prints witnessed(const Save *p) {
         saw(&pages, ONLY_KEY_PLATE);
     if (p->riverCase & CASE_SOLVED)
         saw(&pages, LITTLE_RIVER_PLATE);
+    if (p->minuteCase & (CASE_NOTE << BRASS_STAR))
+        saw(&pages, STAR_BOW_PLATE);
+    if (p->minuteCase & MINUTE_DONE)
+        saw(&pages, PORTER_PLATE);
     return pages;
 }
 
@@ -1335,13 +1339,25 @@ static StoryCard noDeliveries(const Save *p) {
                        "Parcel knows how long it takes a letter to go round the world. Tonight he found out how long a story takes.",
                        roostStays(p) == ROOST_STAYS ? "Which of the six snores the most?" : "Who else needs a night off?"};
 }
+static StoryCard brassStar(const Save *p) {
+    return (StoryCard){STAR_BOW_PLATE, Q_MINUTE, "Five to midnight",
+        "We set the little hands to the time in the square. A drawer slid out. Whoever lived here before me had put a winding key away for the day it might be wanted.",
+        p->minuteCase & LINK_BUTTONS ? "Who handed in a coat without any buttons?" : "What did the furnace take instead?"};
+}
+static StoryCard isel(const Save *p) {
+    return (StoryCard){PORTER_PLATE, Q_MINUTE, "Five minutes",
+        p->minuteCase & SIGN_BY_NAME ?
+            "Isel, night porter. The name is over the door now. I think of her waiting in the cold with her little boy. At least one of them had a coat that did up." :
+            "We put a plaque up to the whole shift. Edda, Pella and Isel stood the last watch of the year. Somebody took them three cups of tea.",
+        "How long is five minutes when you're waiting for somebody?"};
+}
 StoryCard storyCard(const Save *p, int row) {
     static StoryCard (*const compose[])(const Save *) = {
         sunrise, chimes,      towpath, millRecord, pupils,     band,       flight,    doors,
         post,    meal,        letter,  coast,      shellHouse, shepherd,   lastWatch, almanac,
         cradle,  heronMemory, sixFeet, whiteStag,  nurserySky, secondKnock,
         nightRoad, bellInWater, nobodyTrod, riverKeeper, deepSleeper, holdStill, crossHedges, oneWord, bootsOnTheStep, bigCopper,
-        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope, sameRoad, gapInTheStars, readyOrNot, notAHouse, fiveLegs, middleHighLow, inCaseSomebodyCame, whoStandsBehindWhom, tryingNotToLaugh, startingWithTheWashingUp, veryGoodLantern, kitesBoatsTrainsAndCake, theOneWhoWentFirst, readyOrNotHereICome, theOnesThatAreUs, slightlyLate, somebodyLitTheirs, warmAsToast, byTheSmile, moreToItThanThat, nobodyKeptStill, allTheWayRound, everythingInItsPlace, aBitOfAMood, oneElephant, aRedBow, threeStops, theBlueSlates, noDeliveries, aTideMark, theLastLine, theOnlyKey, theLittleRiver};
+        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope, sameRoad, gapInTheStars, readyOrNot, notAHouse, fiveLegs, middleHighLow, inCaseSomebodyCame, whoStandsBehindWhom, tryingNotToLaugh, startingWithTheWashingUp, veryGoodLantern, kitesBoatsTrainsAndCake, theOneWhoWentFirst, readyOrNotHereICome, theOnesThatAreUs, slightlyLate, somebodyLitTheirs, warmAsToast, byTheSmile, moreToItThanThat, nobodyKeptStill, allTheWayRound, everythingInItsPlace, aBitOfAMood, oneElephant, aRedBow, threeStops, theBlueSlates, noDeliveries, aTideMark, theLastLine, theOnlyKey, theLittleRiver, brassStar, isel};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
     const Prints pages = witnessed(p);
     if (p->again && row) { // Second in the book, so the last page is still the latest news

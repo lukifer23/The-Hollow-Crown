@@ -217,26 +217,40 @@ void probe_mixFrames(Mixer *m, int16_t *out, unsigned frames) {
 
 int replayMain(int argc, char **argv);
 int main(int argc, char **argv) {
-    if ((argc != 7 && argc != 8) || (argc == 8 && strcmp(argv[7],"--tekko"))) {
-        fprintf(stderr,"usage: saveprobe saves.csv frames.csv trace.txt frames verify-name width [--tekko]\n");
+    // A verified return to the title can start a diagnostic run too.
+    // The ordinary benchmark copies this seed into fresh scratch storage.
+    int at = 7;
+    bool tekko = at < argc && !strcmp(argv[at],"--tekko");
+    if (tekko)
+        ++at;
+    const char *seed = NULL;
+    if (at + 1 < argc && !strcmp(argv[at],"--seed")) {
+        seed = argv[at+1];
+        at += 2;
+    }
+    if (at != argc || (seed && !*seed)) {
+        fprintf(stderr,"usage: saveprobe saves.csv frames.csv trace.txt frames verify-name width [--tekko] [--seed folder]\n");
         return 2;
     }
     char verify[128];
     if (snprintf(verify,sizeof verify,"--verify-%s",argv[5]) >= (int)sizeof verify)
         return 2;
-    char *args[] = {argv[0], "--bench", argv[2], "--trace", argv[3], "--frames",
-                    argv[4], verify, "--width", argv[6], "--hidden", "--card-test", NULL};
-    if (argc == 8)
-        args[10] = "--tekko";
-    else
-        args[11] = NULL;
+    char *args[15] = {argv[0], "--bench", argv[2], "--trace", argv[3], "--frames",
+                      argv[4], verify, "--width", argv[6], tekko ? "--tekko" : "--hidden"};
+    int n = 11;
+    if (tekko)
+        args[n++] = "--card-test";
+    if (seed) {
+        args[n++] = "--seed";
+        args[n++] = argv[at-1];
+    }
     logFile = fopen(argv[1], "wx");
     if (!logFile)
         return 2;
     fprintf(logFile,"frame,tick,page,area,trigger,mode,slot,revision,bytes,unchanged,ok,"
                     "total,index,snapshot,persist,bank_reads,codec,create,write,file_sync,"
                     "close,rename,dir_sync,board,step_to_save,step_to_swap\n");
-    int rc = replayMain(argc == 8 ? 12 : 11, args);
+    int rc = replayMain(n, args);
     int failed = ferror(logFile);
     if (fclose(logFile) || failed || count)
         return 4;

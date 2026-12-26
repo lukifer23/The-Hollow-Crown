@@ -40,8 +40,6 @@ if command -v sha256sum >/dev/null; then
 fi
 build/adventure "$d" start route
 build/adventure "$d" finish route
-mv "$d/route" build/adventure.txt
-mv "$d/points.txt" build/points.txt
 # Every route has its own folder, so four can be recorded at a time. One that
 # fails stops the script before anything is moved into place.
 record() {
@@ -51,6 +49,19 @@ record() {
 export -f record
 export d
 printf '%s\n' "${routes[@]}" | xargs -P "${JOBS:-4}" -I{} bash -euc 'record {}'
+# A duplicate label in the long trip used to survive until the picture
+# tests. Read each index with the consumer before publishing any pair.
+python3 - "$d" "${routes[@]}" <<'CHECK'
+from pathlib import Path
+import sys
+sys.path.insert(0, "tools")
+from tour import markers
+root = Path(sys.argv[1])
+for entry in ["", *sys.argv[2:]]:
+    markers(root / entry / "points.txt")
+CHECK
+mv "$d/route" build/adventure.txt
+mv "$d/points.txt" build/points.txt
 for name in "${routes[@]}"; do
     mv "$d/$name/route" "build/$name.txt"
     mv "$d/$name/points.txt" "build/$name-points.txt"

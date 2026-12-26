@@ -217,6 +217,7 @@ enum {
     Q_ROOST = 58,
     Q_NIGHT = 59,
     Q_CASE = 60,
+    Q_MINUTE = 61,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -444,6 +445,7 @@ enum {
     AIRING = 121, // A cupboard, a long way up. See winds.h.
     REED_LOFT = 122, // In the shelter of the east bank
     DRAGON_HOUSE = 123, // Built beside the little cottage
+    WEST_ROOM = 124, // A room of your own in King's Rest
     AREAS
 };
 typedef struct {
@@ -1290,7 +1292,9 @@ enum {
     ROOST_LAMP, ROOST_SEAT, ROOST_GUESTBOOK, ROOST_LAUNCH,
     ROOST_BED, // Six beds, in pairs from the door to the hearth
     RIVER_CASE = ROOST_BED + ROOST_GUESTS, DACE, WET_STEPS, DRY_KEY, SWEET_TRAY,
-    LAST_SITE = SWEET_TRAY,
+    WEST_DOOR, WEST_OUT, WEST_DESK, WEST_BED, WEST_HEARTH, WEST_QUILT, WEST_DIAL, WEST_SEAT,
+    MINT_TRAY, WEST_CUFF, SHIFT_SLATE, BALLOON_TAG,
+    LAST_SITE = BALLOON_TAG,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1985,6 +1989,23 @@ int laterFirst(const Save *p, int quest);
 const Later *laterStory(int quest); // From Q_POST on
 bool laterBegun(const Save *p, int quest);
 int mailCount(const Save *p);
+bool minuteOpen(const Save *p);
+bool validMinute(const Save *p);
+const Chapter *minuteChapter(const Save *p);
+const Task *minuteTask(const Save *p, int quest);
+const char *minuteHint(const Save *p, int quest);
+const char *minuteAsk(Game *g, int site);
+bool minuteSite(const Save *p, int site);
+const char *minuteVisit(Game *g, int site);
+void minuteFile(Game *g, bool fromBook);
+int minuteMatch(int a, int b);
+const char *minuteText(const Game *g);
+void minuteInput(Game *g, Cmd c);
+void fileClose(Game *g);
+void fileTurn(Game *g, int mode);
+int westGuest(const Save *p);
+int westCloth(const Save *p);
+int westLamp(const Save *p);
 bool riverOpen(const Save *p);
 bool validCasebook(const Save *p);
 const Chapter *caseChapter(const Save *p);
@@ -3190,9 +3211,9 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { PRINT_WORDS = 4, STORY_PRINTS = 82 };
+enum { PRINT_WORDS = 4, STORY_PRINTS = 84 };
 // The last five woodcuts. The closing pages use them as well.
-enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE, TEN_PLATE, US_PLATE, LATE_PLATE, LAMP_PLATE, TOAST_PLATE, SMILE_PLATE, KINDS_PLATE, STILL_PLATE, ROUND_PLATE, DRAWER_PLATE, PEAK_PLATE, COUNT_PLATE, KITE_PLATE, REED_PLATE, SLATE_PLATE, KEY_PLATE, FERRY_GLASS_PLATE, SIGNED_PLATE, ONLY_KEY_PLATE, LITTLE_RIVER_PLATE };
+enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE, TEN_PLATE, US_PLATE, LATE_PLATE, LAMP_PLATE, TOAST_PLATE, SMILE_PLATE, KINDS_PLATE, STILL_PLATE, ROUND_PLATE, DRAWER_PLATE, PEAK_PLATE, COUNT_PLATE, KITE_PLATE, REED_PLATE, SLATE_PLATE, KEY_PLATE, FERRY_GLASS_PLATE, SIGNED_PLATE, ONLY_KEY_PLATE, LITTLE_RIVER_PLATE, STAR_BOW_PLATE, PORTER_PLATE };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 StoryCard finaleCard(const Save *p, int page);

@@ -12,6 +12,8 @@ The [riders' log](guide/nightpost.md) records a choice at ground level. On the f
 
 Cobb made the clockwork river. Tor drew the plans. Dace took the river to his window and then lied to cover for herself. When people at the bridge ask why the little walkers stop halfway, it was Tor who filed one tooth off the gear. He wanted them to see the river. [The choice](guide/casebook.md) determines where they cross it tomorrow.
 
+Isel was night porter number nine, on duty with Edda and Pella. She sent five brass coat buttons to the furnace in place of the city clock's winding key. The timing matters. She promised her son five minutes to the new year. At the west window the traveler can name her or thank the whole shift. The little clock there can run again. The great clock in the square stays still. Keep the key distinct from the letter Quill opened three hundred years later. [The order and the letter](../src/game/minute.c)
+
 ## Before writing the next letter
 
 1. Follow [the people who lived through it](lore/campaign.md) and [the letters and the wire](lore/letters.md). Read the post route and storm's [continuity notes](lore/post.md), then play the corresponding [Dragon Roads chapters](guide/dragon-roads.md).

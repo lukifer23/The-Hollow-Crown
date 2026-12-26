@@ -47,6 +47,7 @@ const char *questTitle(int i) {
         [Q_WARM] = "Warm Rock",
         [Q_KINDS] = "Six Kinds of Dragon",
         [Q_WINDS] = "Wings and Weather",
+        [Q_MINUTE] = "Five to Midnight",
         [Q_CASE] = "The River in a Box",
         [Q_NIGHT] = "All the Post Delivered",
         [Q_ROOST] = "A Roost at Home",
@@ -89,6 +90,11 @@ const Task *questStep(const Game *g, int quest) {
         return hillTask(p) ? hillTask(p) : roadTo(HOP_HILL, HOME);
     if (p->area == SNOW_FAIR || p->area == SHED_ROOM)
         return roadTo(p->area, HOME);
+    if (p->area == WEST_ROOM) {
+        if (quest == Q_MINUTE && !completed(p, quest))
+            return minuteTask(p, quest);
+        return roadTo(WEST_ROOM, KINGS_REST);
+    }
     if (p->area == DRAGON_HOUSE) {
         if (quest == Q_ROOST && !completed(p, quest))
             return roostTask(p, quest);
@@ -195,7 +201,7 @@ static const Task *errand(const Game *g) {
     if (workSlot(g) >= 0 && (outside(g->p.area) || g->p.area == OWLHOLD || g->p.area == CHOIR ||
                              g->p.area == ROADHOUSE || g->p.area == EMBERFALL || g->p.area == LISTENING_MINE ||
                              g->p.area == UNDERDEEP || g->p.area == PILLOW || g->p.area == GLASS_COAST || g->p.area == TIDE_CAVES || g->p.area == OBSERVATORY ||
-                             g->p.area == KINGS_REST || g->p.area == LONG_HALL || g->p.area == SUN_LOFT || g->p.area == ROUND_ROOM || g->p.area == SUN_STORE || houseOf(g->p.area) >= 0 || callOf(g->p.area) >= 0 || ownRoom(g->p.area) ||
+                             g->p.area == WEST_ROOM || g->p.area == KINGS_REST || g->p.area == LONG_HALL || g->p.area == SUN_LOFT || g->p.area == ROUND_ROOM || g->p.area == SUN_STORE || houseOf(g->p.area) >= 0 || callOf(g->p.area) >= 0 || ownRoom(g->p.area) ||
                              signedDanger(g->p.area)))
         return workTask(g, workSlot(g));
     // Somebody in one of the old rooms under the vale. Their way down is a
@@ -1052,6 +1058,10 @@ void journalInput(Game *g, Cmd c) {
     if (d)
         g->hint = 0;
     if (g->bookTab == QUESTS) {
+        if ((h & Y) && g->row == Q_MINUTE && g->p.minuteCase) {
+            minuteFile(g, true);
+            return;
+        }
         if ((h & Y) && g->row == Q_CASE && g->p.riverCase) {
             riverFile(g, true);
             return;

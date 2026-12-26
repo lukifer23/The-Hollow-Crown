@@ -106,14 +106,17 @@ int nextStory(const Save *p) {
         if (id != Q_TRACKS && hasPage(up, id))
             return id;
     for (int id = QUEST_COUNT - 1; id >= Q_POST; --id)
-        if (id != Q_CASE && hasPage(up, id))
+        if (id < Q_CASE && hasPage(up, id))
             return id;
     if (hasPage(up, Q_TRACKS))
         return Q_TRACKS;
     for (int id = Q_VANISHED; id < Q_LIGHT; ++id)
         if (hasPage(up, id))
             return id;
-    return hasPage(up, Q_CASE) ? Q_CASE : -1;
+    for (int id = Q_CASE; id < QUEST_COUNT; ++id)
+        if (hasPage(up, id))
+            return id;
+    return -1;
 }
 
 void showLeads(Game *g) {
@@ -128,7 +131,7 @@ void showLeads(Game *g) {
         if (id != Q_TRACKS && hasPage(list->missing, id))
             order[n++] = id;
     for (int id = QUEST_COUNT - 1; id >= Q_POST; --id) // The post has waited three hundred years
-        if (id != Q_CASE && hasPage(list->missing, id))
+        if (id < Q_CASE && hasPage(list->missing, id))
             order[n++] = id;
     if (hasPage(list->missing, Q_TRACKS)) // Dot's lamps can wait for the long story
         order[n++] = Q_TRACKS;
@@ -140,8 +143,9 @@ void showLeads(Game *g) {
             order[n++] = id;
     // No need to put Cobb ahead of an invitation someone is
     // already following. His case can start on the first visit home.
-    if (hasPage(list->missing, Q_CASE))
-        order[n++] = Q_CASE;
+    for (int id = Q_CASE; id < QUEST_COUNT; ++id)
+        if (hasPage(list->missing, id))
+            order[n++] = id;
     for (int i = 0; i < n; ++i) {
         int id = order[i];
         if (id == list->prior)
