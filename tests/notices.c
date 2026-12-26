@@ -1,5 +1,8 @@
 #include "pilot.h"
 
+// A new story beyond the mountain must not add a job to the first bell.
+enum { FIRST_BELL_NOTICES = 19, FIRST_BELL_JOURNAL = 30 };
+
 void noticesWalk(void) {
     init(&g);
     press(A);
@@ -20,7 +23,7 @@ void noticesWalk(void) {
     assert(nearest(&g) == NOTICEBOARD);
     mark("pinnedNotes");
     use(NOTICEBOARD);
-    assert(g.page == CONTENTS && g.index.leads && g.index.count == QUEST_COUNT - Q_VANISHED - 23);
+    assert(g.page == CONTENTS && g.index.leads && g.index.count == FIRST_BELL_NOTICES);
     mark("firstNotes");
     press(DOWN);
     press(DOWN);
@@ -113,7 +116,7 @@ void noticesWalk(void) {
     press(SELECT);
     mark("confirmedHall");
     press(SPRINT);
-    assert(g.index.count == QUEST_COUNT - Q_VANISHED - 23 - 2);
+    assert(g.index.count == FIRST_BELL_NOTICES - 2);
     mark("afterCopy");
     press(SELECT);
     assert(g.page == PLAY && valid(&g.p) && !g.p.xp && !g.p.flags);
@@ -127,13 +130,13 @@ void referralChecks(void) {
     const Save start = v.p;
     for (int id = Q_VANISHED; id < QUEST_COUNT; ++id) {
         if (id == Q_BASKET || id == Q_PRINTER || id == Q_LIGHT || id == Q_WATERBELL ||
-            id == Q_TRACKS || id == Q_KEEPER || id == Q_EMBER || id == Q_DEEP || id == Q_COAST || id == Q_CITY || id == Q_MEETING || id == Q_STARS || id == Q_TEAPOT || id == Q_WAVE || id == Q_PLAY || id == Q_TOPSY || id == Q_UM || id == Q_SKYFUL || id == Q_POST || id == Q_WARM || id == Q_KINDS || id == Q_WINDS || id == Q_PEAK)
+            id == Q_TRACKS || id == Q_KEEPER || id == Q_EMBER || id == Q_DEEP || id == Q_COAST || id == Q_CITY || id == Q_MEETING || id == Q_STARS || id == Q_TEAPOT || id == Q_WAVE || id == Q_PLAY || id == Q_TOPSY || id == Q_UM || id == Q_SKYFUL || id == Q_POST || id == Q_WARM || id == Q_KINDS || id == Q_WINDS || id == Q_PEAK || id == Q_CROSS)
             continue;
         resume(&v, start);
         v.pin = -1;
         openContents(&v);
         browseContents(&v, (Cmd){.hit = SPRINT});
-        assert(v.index.leads && v.index.count == QUEST_COUNT - Q_VANISHED - 23);
+        assert(v.index.leads && v.index.count == FIRST_BELL_NOTICES);
         for (int i = Q_VANISHED; i < id; ++i)
             if (i != Q_BASKET && i != Q_PRINTER && i != Q_LIGHT && i != Q_WATERBELL && i != Q_TRACKS &&
                 i != Q_KEEPER && i != Q_EMBER && i != Q_DEEP && i != Q_COAST && i != Q_CITY && i != Q_MEETING && i != Q_STARS && i != Q_TEAPOT)
@@ -183,7 +186,7 @@ void referralChecks(void) {
     bad.leads = onePage(Q_TEAPOT);
     assert(!valid(&bad) && leadFirst(&start, Q_TEAPOT) == Q_KNOCK);
     bad.leads = availableLeads(&bad);
-    assert(valid(&bad) && journalCount(&bad) == QUEST_COUNT - 27);
+    assert(valid(&bad) && journalCount(&bad) == FIRST_BELL_JOURNAL);
     puts("PASS every undiscovered lead, prerequisites, first destination, map pin and evidence "
          "boundaries");
 }

@@ -509,7 +509,7 @@ void scene(Game *g) {
     for (int i = 0; i < SITES; i++) {
         if ((i >= GILT_KID && i <= HIGH_CALL) || (i >= JUNIPER && i < HOMELY) || (i >= WAYBELL && i <= WAYBELL_LAST) || i == STELLUM || i == CLAUDE || i == SASHA || i == ANDARNA || i == SNUG_FIRE || i == SNUG_CHAIR || i == SNUG_GUEST || (rowing(g) && dist(sites[i].x - p.x, sites[i].z - p.z) < 3.5f) || (rowing(g) && i == ROW_BOAT) || petTalk(g) || sittingTogether(g) || circusOn(g) || homecomingOn(g) || feastOn(g) || g->page == FAIR_GAME || g->page == MAKING_PAGE)
             continue; // You can see them perfectly well
-        if (i >= VISITOR_CHAIR || (i >= DAY_OUT && i <= SUPPER_GUEST))
+        if ((i >= VISITOR_CHAIR && i < LOFT_OUT) || (i >= LOFT_OUT && g->page == TALK) || (i >= DAY_OUT && i <= SUPPER_GUEST))
             continue;
         if (g->page == TALK && i == g->dialog && (a == ROUND_ROOM || i == RIME_QUAY)) // Not in front of his face
             continue;
@@ -890,6 +890,8 @@ void scene(Game *g) {
         cupboardScene(g);
     else if (a == HOP_HILL)
         (roundUp(g) ? weatherRound : hillScene)(g);
+    else if (a == REED_LOFT)
+        reedScene(g);
     else if (a == AIRING)
         airingScene(g);
     else if (a == SORTING_ROOM)

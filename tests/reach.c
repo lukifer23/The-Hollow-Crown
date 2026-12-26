@@ -13,11 +13,14 @@ static int queue[POINTS];
 // Too far for a flood. Each eighth of these is walked by a check of its own.
 static int outlying[SITES], outlyingCount;
 static bool newOnes[SITES];
-static void floodLayout(int area, int startZ, int chair) {
+static void floodLayout(int area, float startZ, int chair) {
     int centerZ = outside(area) ? 25 : 0;
     int head = 0, tail = 0;
     memset(seen, 0, sizeof seen);
-    int start = (WIDTH / 2 + 2 * (startZ - centerZ)) * WIDTH + WIDTH / 2;
+    // Snap the arrival to the nearest half-metre, not a whole metre
+    // towards zero. Round the row before multiplying by the pitch.
+    int start = (WIDTH / 2 + (int)roundf(2 * (startZ - centerZ))) * WIDTH + WIDTH / 2;
+    assert((unsigned)start < POINTS);
     seen[start] = 1;
     queue[tail++] = start;
     Game g = {0};
@@ -67,7 +70,12 @@ static void floodLayout(int area, int startZ, int chair) {
     g.p.hop = area == HOP_HILL ? SAW_HILL | MET_BILLOW : area == SORTING_ROOM || area == OLD_ROAD || area == WARM_ROCK ? SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP : 0;
     g.p.post = area == SORTING_ROOM || area == OLD_ROAD || area == WARM_ROCK ? POST_BITS : 0;
     g.p.warm = area == OLD_ROAD || area == WARM_ROCK ? WARM_BITS : 0;
-    g.p.kinds = 0, g.p.winds = area == AIRING ? WINDS_ASKED | EVERY_LABEL | EVERY_HOOK : 0, g.p.peak = area == AIRING ? PEAK_BITS : 0;
+    g.p.kinds = 0, g.p.winds = 0, g.p.peak = 0;
+    if (area == AIRING || area == REED_LOFT) {
+        g.p.winds = WINDS_ASKED | EVERY_LABEL | EVERY_HOOK | SKY_PICKED | WINDS_TOLD;
+        g.p.peak = PEAK_BITS;
+        g.p.loft = FURL_ASKED | FURL_FOUND | FURL_HOME | REEDS_SING;
+    }
     g.p.lake = SAW_OSIER | 7u * RAISED | 7u * SAW_LAKE | MY_BOAT;
     g.p.ember = EMBER_BITS;
     g.p.deep = DEEP_BITS;
@@ -361,7 +369,7 @@ static void floodLayout(int area, int startZ, int chair) {
     }
 }
 
-static void flood(int area, int startZ) {
+static void flood(int area, float startZ) {
     floodLayout(area, startZ, 0);
     if (area == HOME)
         for (int at = BAY_FIRST; at <= BAY_LAST; at++)
@@ -457,6 +465,7 @@ void reachChecks(void) {
     flood(OLD_ROAD, -31);
     flood(WARM_ROCK, -15.6f);
     flood(AIRING, -3.2f);
+    flood(REED_LOFT, -5.7f);
     flood(DARK_BIT, -17.5f);
     floodLayout(GULLY, -15, 1);
     for (int k = 0; k < HOLLOWS; k++)

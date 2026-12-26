@@ -11,6 +11,8 @@ static const Later stories[] = {
         "A page with one word on it. 'DRAGON.' And on the back: 'There's more to it than that. Come and see me?   - Ivi'"},
     [Q_WINDS - Q_POST] = {windsOpen, windChapter, windTask, windHint, windAsk, offsetof(Save, winds),
         "A forecast, crossed out, and crossed out again. At the bottom it says, 'STUCK. Come and see me. Bring wings.   - Izzy'"},
+    [Q_CROSS - Q_POST] = {crossOpen, crossChapter, crossTask, crossHint, crossAsk, offsetof(Save, loft),
+        "There's a length of string in the envelope. 'I'm still holding the other end.   - Wobble'"},
     [Q_PEAK - Q_POST] = {peakOpen, peakChapter, peakTask, peakHint, peakAsk, offsetof(Save, peak),
         "A napkin from the inn, a bit damp. 'GRUMBLE,' it says. 'GRUMBLE. (That's what it sounds like.) Please come.   - Marn'"},
 };

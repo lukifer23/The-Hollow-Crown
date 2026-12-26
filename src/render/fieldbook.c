@@ -92,9 +92,9 @@ bool folkFits(int k) {
     char place[40];
     snprintf(place, sizeof place, "%.*s", (int)strcspn(q->home, ","), q->home);
     if (textWidth(q->name, 1) <= 240 && textWidth(q->type, 0) <= 268 && textWidth(q->home, 0) <= 268 && textWidth(place, 0) <= 174 &&
-        paragraph(q->opening, TEXT_X, 123, TEXT_WIDTH, INK) <= 330 && paragraph(q->question, TEXT_X, 123, TEXT_WIDTH, INK) <= 380 && paragraph(q->answer, TEXT_X, 123, TEXT_WIDTH, INK) <= 380)
+        proofParagraph(q->opening, TEXT_X, 123, TEXT_WIDTH, INK) <= 330 && proofParagraph(q->question, TEXT_X, 123, TEXT_WIDTH, INK) <= 380 && proofParagraph(q->answer, TEXT_X, 123, TEXT_WIDTH, INK) <= 380)
         return true;
-    fprintf(stderr, "%s doesn't fit: type %d, home %d, place %d, words to %d\n", q->name, textWidth(q->type, 0), textWidth(q->home, 0), textWidth(place, 0), paragraph(q->opening, TEXT_X, 123, TEXT_WIDTH, INK));
+    fprintf(stderr, "%s doesn't fit: type %d, home %d, place %d, words to %d\n", q->name, textWidth(q->type, 0), textWidth(q->home, 0), textWidth(place, 0), proofParagraph(q->opening, TEXT_X, 123, TEXT_WIDTH, INK));
     return false;
 }
 // Every section, and how much of it you've got. Creatures on the left.
@@ -155,7 +155,7 @@ static void spyPage(const Game *g) {
 }
 bool spyFits(int k) {
     return textWidth(spied[k].name, 0) <= 212 && textWidth(places[outings[k].area].name, 0) <= 212 && textWidth(spied[k].when, 0) <= TEXT_WIDTH &&
-           paragraph(spied[k].story, TEXT_X, 123, TEXT_WIDTH, INK) <= 285 && paragraph(spied[k].clue, TEXT_X, 123, TEXT_WIDTH, INK) <= 285;
+           proofParagraph(spied[k].story, TEXT_X, 123, TEXT_WIDTH, INK) <= 285 && proofParagraph(spied[k].clue, TEXT_X, 123, TEXT_WIDTH, INK) <= 285;
 }
 
 void fieldBookPanel(const Game *g) {

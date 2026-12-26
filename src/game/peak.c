@@ -129,6 +129,37 @@ WindSpot mutterAt(const Game *g, int i, float *face) {
         *face = atan2f(w->x - s.x, w->z - s.z);
     return s;
 }
+// Follow the still air, marked by the little feathers. At the far side
+// the corridor for the last one bends round the rock with the old wind.
+WindSpot quietAir(const Game *g, int i) {
+    WindSpot s = mutterAt(g, i, NULL);
+    const float turn = .32f * g->poseTime * DT;
+    switch (i) {
+    case HOWL_WIND:    s.x += 4; break;
+    case RAKE_TILES:   s.y -= 5; break;
+    case HARROW_ICE:   s.y += 5; break;
+    case FLINT_SPARK:  s.z += 5; break;
+    case TATTER_TWIST: s.x += 5*cosf(turn), s.z += 5*sinf(turn), s.y += 2*sinf(2*turn); break;
+    }
+    return s;
+}
+float peakGust(const Game *g) {
+    const WindTrip *w = &g->winds;
+    float drift = 0;
+    const int crossings[] = {HOWL_WIND, TATTER_TWIST};
+    for (int j = 0; j < COUNT(crossings); j++) {
+        const int i = crossings[j];
+        if (g->p.peak & (unsigned)MUTTER_DONE << i)
+            continue;
+        const WindSpot s = mutterAt(g, i, NULL);
+        const float distance = away(w, s.x, s.y, s.z);
+        // A funnel blows west at Howl and turns at Tatter.
+        // The centre and the feather trail are sheltered.
+        drift += (i == HOWL_WIND ? -3.4f : 4.2f*sinf(.81f*g->poseTime*DT)) *
+                 clamp((31 - distance) * .125f, 0, 1) * clamp((distance - 8) * .17f, 0, 1);
+    }
+    return drift;
+}
 static int nextUpThere(const Save *p) {
     for (int i = 0; i < MUTTERS; i++)
         if (!(p->peak & (unsigned)MUTTER_DONE << i))
@@ -136,6 +167,8 @@ static int nextUpThere(const Save *p) {
     return p->peak & BOOM_CALM ? AT_PEAK_HOME : AT_BOOM;
 }
 bool peakGoalOpen(const Save *p, int goal) {
+    if ((unsigned)goal >= PEAK_GOALS)
+        return false;
     return goal == AT_PEAK_HOME || (goal == AT_BOOM ? (p->peak & (EVERY_MUTTER | BOOM_CALM)) == EVERY_MUTTER : !(p->peak & (unsigned)MUTTER_DONE << goal));
 }
 WindSpot peakSpot(const Game *g) {
@@ -144,7 +177,7 @@ WindSpot peakSpot(const Game *g) {
         return (WindSpot){0, 14, -PEAK_WIDE + 4};
     if (goal == AT_BOOM)
         return (WindSpot){boomHome[0], boomHome[1] + 4, boomHome[2] - 13};
-    return mutterAt(g, goal, NULL);
+    return quietAir(g, goal);
 }
 void enterPeak(Game *g) {
     WindTrip *w = &g->winds;
@@ -153,6 +186,7 @@ void enterPeak(Game *g) {
         w->peak.wait[i] = MUTTER_WAIT + 40 * i;
     w->x = 0, w->y = 15, w->z = -66, w->yaw = 0, w->turn = 0, w->climb = 0, w->swoop = 2, w->racing = 0, w->hold = 0, w->steer = false, w->taken = 60;
     w->aboard = 0;
+    w->drift = w->gust = w->near = w->done = 0;
     g->sound = FAR_THUNDER;
     if (!(g->p.peak & SAW_PEAK)) {
         learn(g, SAW_PEAK, 20, FAR_THUNDER, NULL);
@@ -165,7 +199,10 @@ float peakLight(const Save *p) { // It's darkest just before
 static void settled(Game *g, int i, bool kindly) {
     PeakTrip *k = &g->winds.peak;
     k->pips = k->pips < PATIENCE ? k->pips + 1 : PATIENCE;
-    k->hurt[i] = 0;
+    k->hurt[i] = k->aim[i].ticks = 0;
+    for (int n = 0; n < HAILSTONES; n++)
+        if (k->source[n] == i)
+            k->hail[n].left = 0;
     k->gone[i] = GONE_FOR;
     learn(g, (unsigned)MUTTER_DONE << i | (kindly ? (unsigned)MUTTER_KINDLY << i : 0), 20, CHIME, NULL);
     char said[120];
@@ -189,7 +226,7 @@ static void calm(Game *g, bool kindly) {
 static bool struck(Game *g, int by) {
     WindTrip *w = &g->winds;
     PeakTrip *k = &w->peak;
-    if (w->loop || k->ouch) // It all goes round the outside of a loop
+    if (w->loop || k->ouch || w->near) // It all goes round the outside of a loop
         return false;
     k->ouch = 70;
     k->by = by;
@@ -259,7 +296,7 @@ static void puffs(Game *g) {
             g->sound = SPLASH;
             if (++k->hurt[who] >= breathsFor(g, who))
                 settled(g, who, false);
-            else if (g->opt.mode) // It throws something back
+            else if (g->opt.mode && !k->aim[who].ticks) // A quicker reply, still fully signaled
                 k->wait[who] = k->wait[who] < 14 ? k->wait[who] : 14;
         } else if (boomUp && b < 6) {
             q->left = 0;
@@ -279,6 +316,25 @@ static void puffs(Game *g) {
     }
 }
 static const float LOB = .0034f;
+int squallWarns(const Game *g) {
+    return (const int[]){96, 75, 60}[g->opt.mode];
+}
+static void castHail(Game *g, int i, WindSpot s, float across, float up) {
+    PeakTrip *k = &g->winds.peak;
+    const float dx = k->aim[i].x - s.x, dz = k->aim[i].z - s.z;
+    const float span = fmaxf(.01f, dist(dx, dz));
+    const float x = dx + across * dz/span, y = k->aim[i].y + up - s.y, z = dz - across * dx/span;
+    const float d = dist(dist(x, z), y);
+    if (d < 2)
+        return;
+    for (int n = 0; n < HAILSTONES; n++) {
+        if (k->hail[n].left)
+            continue;
+        k->source[n] = i;
+        k->hail[n] = (Flying){s.x, s.y, s.z, x/d, y/d + .5f * LOB * d / (hailFlies(g) * DT), z/d, STONE_LASTS};
+        return;
+    }
+}
 static void hailing(Game *g) {
     WindTrip *w = &g->winds;
     PeakTrip *k = &w->peak;
@@ -287,16 +343,49 @@ static void hailing(Game *g) {
             continue;
         const WindSpot s = mutterAt(g, i, NULL);
         const float d = away(w, s.x, s.y, s.z);
-        if (d > 30 || w->near == i + 1) // Too far, or you're in the still part
+        if (d > 30 || w->near || d < 3) {
+            k->aim[i].ticks = 0;
             continue;
-        if (--k->wait[i] > 0)
+        }
+        if (!k->aim[i].ticks) {
+            if (--k->wait[i] > 0)
+                continue;
+            k->aim[i].x = w->x, k->aim[i].y = w->y, k->aim[i].z = w->z;
+            k->aim[i].ticks = squallWarns(g) + (i == TATTER_TWIST ? 30 : 0);
+            if (!g->sound)
+                g->sound = RUSTLE;
             continue;
-        k->wait[i] = (int)((MUTTER_WAIT + 17 * i - 14 * muttersDone(&g->p)) * (const float[]){1.3f, 1, .75f}[g->opt.mode]); // The fewer there are, the harder they blow
-        for (int n = 0; n < HAILSTONES; n++)
-            if (!k->hail[n].left) {
-                k->hail[n] = (Flying){s.x, s.y, s.z, (w->x - s.x) / d, (w->y - s.y) / d + .5f * LOB * d / (hailFlies(g) * DT), (w->z - s.z) / d, STONE_LASTS}; // Up and over, so you can see it coming
-                break;
-            }
+        }
+        const int left = --k->aim[i].ticks;
+        if (i == TATTER_TWIST && left == 30)
+            castHail(g, i, s, -3, 2);
+        if (left)
+            continue;
+        k->wait[i] = (int)((MUTTER_WAIT + 11*i - 12*muttersDone(&g->p)) *
+                           (const float[]){1.3f, 1, .75f}[g->opt.mode]);
+        if (!g->sound)
+            g->sound = WHIRL;
+        switch (i) {
+        case HOWL_WIND: // Fly across the single shot.
+            castHail(g, i, s, 0, 0);
+            break;
+        case RAKE_TILES: // A pair of tiles. A gap between them, or duck low.
+            castHail(g, i, s, -3.7f, 0);
+            castHail(g, i, s,  3.7f, 0);
+            break;
+        case HARROW_ICE: // A low wall across the old flight line.
+            for (int n = -1; n <= 1; n++)
+                castHail(g, i, s, 2.8f*n, 0);
+            break;
+        case FLINT_SPARK: // A tall glowing column. Make a turn instead.
+            for (int n = -1; n <= 1; n++)
+                castHail(g, i, s, 0, 2.8f*n);
+            break;
+        case TATTER_TWIST: // The second rag twists down across your old course.
+            castHail(g, i, s,  2, -1);
+            castHail(g, i, s,  0,  1);
+            break;
+        }
     }
     for (int n = 0; n < HAILSTONES; n++) {
         Flying *q = k->hail + n;
@@ -392,11 +481,11 @@ static void listening(Game *g) {
     for (int i = 0; i <= AT_BOOM; i++) {
         if (i < MUTTERS ? !!(g->p.peak & (unsigned)MUTTER_DONE << i) : (g->p.peak & EVERY_MUTTER) != EVERY_MUTTER)
             continue;
-        const WindSpot s = i < MUTTERS ? mutterAt(g, i, NULL) : (WindSpot){boomHome[0], boomHome[1] + 4, boomHome[2] - 13};
+        const WindSpot s = i < MUTTERS ? quietAir(g, i) : (WindSpot){boomHome[0], boomHome[1] + 4, boomHome[2] - 13};
         const float d = away(w, s.x, s.y, s.z);
         if (i == AT_BOOM && g->p.peak & BOOM_CALM) // There's nothing there now but sky
             continue;
-        if (d > (i < MUTTERS ? 9 : 11))
+        if (d > (i < MUTTERS ? 7.5f : 11))
             continue;
         if (fabsf(w->speed) > 6.5f || k->riled) {
             w->hold = 0;
@@ -456,7 +545,10 @@ static void roundIt(Game *g) { // You can't fly through a mountain, or into the 
     WindTrip *w = &g->winds;
     if (g->p.peak & BOOM_CALM && w->y > 28.5f)
         return;
-    const float dx = w->x - boomHome[0], dz = w->z - boomHome[2], d = fmaxf(.01f, dist(dx, dz)), out = peakWall(w->y);
+    float dx = w->x - boomHome[0], dz = w->z - boomHome[2];
+    if (dist(dx, dz) < .01f) // At the exact centre take the open south face.
+        dx = 0, dz = -.01f;
+    const float d = dist(dx, dz), out = peakWall(w->y);
     if (d >= out)
         return;
     const WindSpot q = peakSpot(g);

@@ -30,6 +30,10 @@ float cinderSize(const Save *p) {
     return cinderGrown(p) ? .93f + .024f * p->drakeBond : .516f + .027f * p->drakeBond;
 }
 bool validHop(const Save *p) {
+    // Entering sets the visit mark in the same step, before any save.
+    // An edited location alone cannot start the story in the middle.
+    if (p->area == HOP_HILL && !(p->hop & SAW_HILL))
+        return false;
     const unsigned k = p->hop;
     if (k & ~(unsigned)HOP_BITS || (k && (!(k & SAW_HILL) || !hillOpen(p))))
         return false;

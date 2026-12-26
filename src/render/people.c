@@ -797,6 +797,8 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
             limb(palm, rein, .016f, .022f, 4, 0x58303b);
         }
     }
+    if (saddle && g->page == ROUND_PAGE)
+        crossRider(g, r.pose + RIBS);
     // Tansy's third cup hangs from the belt, and lights itself outdoors after dark.
     // It hangs clear of the elbow, or an arm that's resting would hide the light.
     if (g->p.march & CARRIED_WORD)

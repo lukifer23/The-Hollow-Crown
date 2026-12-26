@@ -1,5 +1,5 @@
 #include "conversations.h"
-#include "pilot.h"
+#include "dragonroads.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -7,7 +7,7 @@
 static Game t;
 static const unsigned settled = GOT_REPLY | SAW_WARM | MET_SCORCH | POOLS_RIGHT | EVERY_NEST | EVERY_CLASS;
 static void start(unsigned bits, int area) {
-    Save p = beenEverywhere();
+    Save p = beforeCrosswinds();
     p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP, p.post = POST_BITS, p.warm = bits, p.kinds = p.winds = p.peak = 0;
     p.area = area, p.x = 0, p.z = area == WARM_ROCK ? -15.6f : area == OLD_ROAD ? 27.5f : 0, p.yaw = 0;
     const Save want = p;
@@ -35,6 +35,33 @@ static void at(int site) {
 static void gettingThere(void) {
     start(0, FIELD);
     assert(warmOpen(&t.p) && warmChapter(&t.p)->task.site == JOSS && !warmSiteOpen(&t.p, WARM_RIDE) && !warmLetter(&t, WICK));
+    // Seed 1341, moment 113, copy 4 used to open at Warm Rock without
+    // the letter. Speaking to Nan then produced MET_SCORCH alone.
+    Save moved = t.p;
+    moved.area = WARM_ROCK;
+    moved.x = 0;
+    moved.z = 0;
+    assert(!valid(&moved) && !validWarm(&moved));
+    moved.warm = GOT_REPLY;
+    assert(!valid(&moved) && !validWarm(&moved));
+    moved.warm |= SAW_WARM;
+    assert(validWarm(&moved));
+    moved.warm = 0;
+    moved.area = OLD_ROAD;
+    moved.post = ASKED_POST | SAW_OFFICE | MET_SORTER | SORTED_POST;
+    assert(!validPost(&moved));
+    moved.post |= SAW_OLD_ROAD;
+    assert(validPost(&moved));
+    moved.area = SORTING_ROOM;
+    moved.post = ASKED_POST;
+    assert(!validPost(&moved));
+    moved.post |= SAW_OFFICE;
+    assert(validPost(&moved));
+    moved.area = HOP_HILL;
+    moved.post = moved.hop = 0;
+    assert(!validHop(&moved));
+    moved.hop = SAW_HILL;
+    assert(validHop(&moved));
     const char *said = warmLetter(&t, JOSS);
     assert(said && t.p.warm == GOT_REPLY && t.p.tracked == Q_WARM && !warmLetter(&t, JOSS));
     readable(said);

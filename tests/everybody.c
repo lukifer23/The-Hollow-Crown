@@ -2,7 +2,7 @@
 #include "conversations.h"
 #include "folio.h"
 #include "memories.h"
-#include "pilot.h"
+#include "dragonroads.h"
 #include "room.h"
 #include <stdlib.h>
 #include <string.h>
@@ -15,7 +15,7 @@ static void tap(unsigned b) {
     step(&t, (Cmd){0});
 }
 static Save stranger(void) { // Been everywhere, and somehow never said hello to anybody
-    Save p = beenEverywhere();
+    Save p = beforeCrosswinds();
     p.kinds = p.winds = p.peak = 0;
     p.amber = amberHousehold();
     p.knock |= MET_TANSY;

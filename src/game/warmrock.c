@@ -35,6 +35,10 @@ static bool settledIn(unsigned k) {
     return k & POOLS_RIGHT && (k & EVERY_NEST) == EVERY_NEST && (k & EVERY_CLASS) == EVERY_CLASS;
 }
 bool validWarm(const Save *p) {
+    // Entering sets the visit mark in the same step, before any save.
+    // An edited location alone cannot start the story in the middle.
+    if (p->area == WARM_ROCK && !(p->warm & SAW_WARM))
+        return false;
     static const unsigned after[][2] = {{(unsigned)WARM_BITS & ~(unsigned)GOT_REPLY, GOT_REPLY}, {(unsigned)WARM_BITS & ~(unsigned)(GOT_REPLY | SAW_WARM), SAW_WARM}, {POOLS_RIGHT | EVERY_NEST | EVERY_CLASS, MET_SCORCH}, {SOAKED, POOLS_RIGHT}, {LAMPS_SEEN, READ_REPLY}};
     const unsigned k = p->warm;
     if (k & ~(unsigned)WARM_BITS || (k && !warmOpen(p)) || (k & READ_REPLY && !settledIn(k)))

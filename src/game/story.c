@@ -265,6 +265,7 @@ void interact(Game *g, int i) {
                                : i < BIG_DOOR  ? skyVisit(g, i)
                                : i < STIR_POT  ? petsVisit(g, i)
                                : i == STIR_POT ? (openPot(g), NULL)
+                                               : i >= LOFT_OUT ? loftVisit(g, i)
                                                : i == BOOK_STAND_SITE ? (openEverybody(g), NULL) : i >= VISITOR_CHAIR ? chairVisit(g, i) : i >= WIND_BOARD ? windVisit(g, i) : i >= KIND_SIT ? kindVisit(g, i) : i >= WARM_RIDE ? warmVisit(g, i) : i >= OFFICE_DOOR ? postVisit(g, i) : i >= HILL_STILE ? hillVisit(g, i) : i >= TEA_BALL ? isleVisit(g, i) : i >= LANE_GATE ? snowfairVisit(g, i) : i >= OSIER_STEPS ? osierVisit(g, i) : i >= WALK_HATS ? togetherVisit(g, i) : i >= PARLOR_DOOR ? parlorVisit(g, i) : i >= QUAVER ? bandVisit(g, i) : i >= YEAR_WHEEL ? yearVisit(g, i) : i >= BOTTOM_DRAWER ? threadsVisit(g, i) : i >= SECOND_BOOK ? hollowVisit(g, i) : i >= SNUG_DOOR ? snugVisit(g, i) : i >= HOMEWARD_LAMP ? islesVisit(g, i) : i >= SHOW_JUDGE ? showVisit(g, i) : tackleVisit(g, i);
         if (!line)
             return;

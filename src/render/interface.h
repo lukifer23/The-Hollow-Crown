@@ -70,6 +70,7 @@ void fineryPanel(const Game *g);
 void tricksPanel(const Game *g);
 int textWidth(const char *text, int size);
 int paragraph(const char *s, int x, int y, int width, Color c);
+int proofParagraph(const char *s, int x, int y, int width, Color c);
 bool folkFits(int plate); // Name, place and words, on one page
 bool spyFits(int k);
 void signBoard(const Game *g);

@@ -232,7 +232,7 @@ static void hoop(int k, float t, int how) { // Nothing yet, the next one, or bee
 }
 static void cupboardDoor(const Game *g, float t) {
     const bool open = g->p.winds & LABEL_GOT << HANKY_LABEL;
-    const V m = {windGoals[GO_CUPBOARD].x, UP_HERE + windGoals[GO_CUPBOARD].y, 77.4f};
+    const V m = {windGoals[GO_CUPBOARD].x, UP_HERE + windGoals[GO_CUPBOARD].y, windGoals[GO_CUPBOARD].z};
     for (int i = 0; i < 12; i++) { // A round blue door, in the front of a cloud
         const float a = 2 * PI * i / 12, b = 2 * PI * (i + 1) / 12;
         quad((V){m.x, m.y, m.z}, (V){m.x + 3.1f * sinf(b), m.y + 3.1f * cosf(b), m.z}, (V){m.x + 3.1f * sinf(a), m.y + 3.1f * cosf(a), m.z}, m, i % 2 ? SKYWOOD : 0x7fb6e2);
@@ -340,7 +340,7 @@ static void pointer(const Game *g, V m, float t) { // Where to, on a bit of noth
     const float d = dist(dist(to.x, to.z), to.y);
     if (d < 9)
         return;
-    const V a = {m.x + 2 * to.x / d * .55f, m.y + 3.1f + .06f * sinf(t * 4) + .5f * to.y / d, m.z + 2 * to.z / d * .55f}, tail = {a.x - .8f * to.x / d, a.y - .8f * to.y / d, a.z - .8f * to.z / d}, tip = {a.x + .55f * to.x / d, a.y + .55f * to.y / d, a.z + .55f * to.z / d};
+    const V a = {m.x + 2 * to.x / d * .55f, m.y + 3.82f + .06f * sinf(t * 4) + .5f * to.y / d, m.z + 2 * to.z / d * .55f}, tail = {a.x - .8f * to.x / d, a.y - .8f * to.y / d, a.z - .8f * to.z / d}, tip = {a.x + .55f * to.x / d, a.y + .55f * to.y / d, a.z + .55f * to.z / d};
     const int first = nv;
     limb(tail, a, .08f, .08f, 6, 0xffd66e);
     limb(a, tip, .26f, .01f, 7, 0xffc83c);
@@ -399,14 +399,16 @@ void weatherRound(const Game *g) {
     cupboardDoor(g, t);
     stuckOnes(g, t);
     gate(t);
+    crossSky(g, t);
     for (int k = 0; k < RACE_RINGS; k++)
         if (inView(windRings[k].x, windRings[k].z, 6))
-            hoop(k, t, !w->racing ? 0 : k == w->ring ? 1 : k < w->ring ? 2 : 0);
+            hoop(k, t, w->racing != GEESE_RUN ? 0 : k == w->ring ? 1 : k < w->ring ? 2 : 0);
     float face = 0;
     for (int k = 0; k < 3; k++) { // The Thursday Geese. They go round every Thursday
-        const float lead = w->racing || w->done ? w->flown : 0, along = fmaxf(0, lead - 2.4f * (k > 0));
+        const bool flying = w->racing == GEESE_RUN || (w->course == GEESE_RUN && w->done);
+        const float lead = flying ? w->flown : 0, along = fmaxf(0, lead - 2.4f * (k > 0));
         WindSpot s = geeseAt(along, &face);
-        if (!w->racing && !w->done)
+        if (!flying)
             s = (WindSpot){windGate.x + 6.5f * sinf(t * .5f + .5f * k), windGate.y + 5 + .4f * k, windGate.z + 6.5f * cosf(t * .5f + .5f * k)}, face = t * .5f + .5f * k + PI / 2;
         const float side = k == 1 ? 1.9f : k == 2 ? -1.9f : 0;
         V m = aloft(s);
@@ -534,6 +536,10 @@ void airingRoom(void) {
     taper(0, .031f, -.6f, .8f, .8f, .012f, 16, 0xffe3b0);
 }
 void airingScene(const Game *g) {
+    if (g->p.loft & REEDS_SING) {
+        box3(-3.6f, 0, -4.78f, .75f, 2.4f, .1f, SKYDARK);
+        chuteLight(-3.6f, -4.61f);
+    }
     const float t = g->poseTime * DT;
     const Save *p = &g->p;
     const WindTrip *w = &g->winds;
@@ -588,10 +594,26 @@ bool windCamera(const Game *g) {
     const WindTrip *w = &g->winds;
     if (g->page == ROUND_PAGE) {
         const float a = w->yaw + w->orbit, back = 8.2f + .22f * w->swoop, s = sinf(a), c = cosf(a);
-        const float over = w->peak.here ? 1.3f : 0, across = w->peak.here ? 3.1f * clamp(1 - w->orbit / .6f, 0, 1.4f) : 0; // There's more to look at in front, so stand to one side
+        // Keep the flight line clear above a wing. Ease back to the
+        // centre while looking around or swinging round to a passenger.
+        const float over = w->peak.here ? 1.3f : .62f;
+        const float across = w->peak.here ? 3.1f * clamp(1 - w->orbit / .6f, 0, 1.4f)
+                                          : 2.19f * clamp(1 - fabsf(w->orbit) / .8f, 0, 1);
         eye = (V){w->x - (back + over) * s + across * c, UP_HERE + fmaxf(w->y + 3.4f + over + 2.6f * w->dive, 2.4f), w->z - (back + over) * c - across * s};
         yaw = a;
         pitch = .2f - .06f * over + .35f * w->dive;
+        // Look down over a cloud at our back. Check the whole sightline,
+        // including the part between the camera and the rider.
+        float lift = 0;
+        for (int i = 1; i <= 5; i++) {
+            const float u = .2f*i, x = w->x + (eye.x - w->x)*u, z = w->z + (eye.z - w->z)*u;
+            const float top = w->peak.here ? peakFloor(x, z) : roundFloor(x, z);
+            const float ray = w->y + 1 + u*(eye.y - UP_HERE - w->y - 1);
+            lift = fmaxf(lift, (top - ray) / u);
+        }
+        lift = fminf(8, lift);
+        eye.y += lift;
+        pitch += atanf(lift / (back + over + 3));
         return true;
     }
     if (g->page == WING_PAGE) {
@@ -617,6 +639,30 @@ bool windCamera(const Game *g) {
         eye = (V){close[i].at.x - close[i].back * sinf(a), close[i].at.y + close[i].up, close[i].at.z - close[i].back * cosf(a)};
         yaw = a;
         pitch = atanf(close[i].up / close[i].back) + .2f; // Room for the words
+        return true;
+    }
+    if (g->page == TALK && g->dialog == LOFT_SCORE) {
+        eye = (V){-4.9f, 2.37f, -5.03f};
+        yaw = 0;
+        pitch = 1.36f;
+        return true;
+    }
+    if (g->page == TALK && g->dialog == LOFT_ECHO) {
+        eye = (V){.26f, 1.97f, 4.5f};
+        yaw = -.095f;
+        pitch = .47f;
+        return true;
+    }
+    if (g->page == TALK && g->dialog == LOFT_FURL) {
+        eye = (V){3.23f, 1.55f, -2.42f};
+        yaw = atan2f(5.48f - eye.x, -3.19f - eye.z);
+        pitch = .27f;
+        return true;
+    }
+    if (g->page == TALK && g->dialog >= LOFT_WEST && g->dialog <= LOFT_EAST) {
+        eye = (V){6.1f*(g->dialog - LOFT_MIDDLE), 2.64f, -.82f};
+        yaw = 0;
+        pitch = .28f;
         return true;
     }
     if (g->page == TALK && g->dialog == MUTTER_FOLK) {
@@ -646,29 +692,67 @@ void roundPanel(const Game *g) {
         peakPanel(g);
         return;
     }
-    static const char *const names[WIND_GOALS] = {"The Thursday Geese", "A picnic blanket", "Somebody stuck", "Somebody crying", "The Airing Cupboard", "Home to Hop Hill", "The Grumbling Peak"};
+    static const char *const names[WIND_GOALS] = {"The Thursday Geese", "A picnic blanket", "Somebody stuck", "Somebody crying", "The Airing Cupboard", "Home to Hop Hill", "The Grumbling Peak", "The Shuttle", "The red kite", "The Reed Loft"};
     const WindTrip *w = &g->winds;
     const Save *p = &g->p;
     const WindSpot q = goalSpot(g);
     const int far = (int)dist(dist(q.x - w->x, q.z - w->z), q.y - w->y);
-    panel(16, 12, 330, 46);
-    label(30, 22, 0, w->steer ? TEAL : GOLD, "<  %s  >", w->racing && w->goal == GO_RACE ? w->ring < RACE_RINGS ? "The next ring" : "Back to the balloons" : names[w->goal]);
-    label(-312, 22, 0, CREAM, "%dm", far);
-    panel(372, 12, 252, 46);
-    for (int i = 0; i < WIND_LABELS; i++)
-        label((int[]){386, 438, 498, 568}[i], 24, 0, p->winds & (unsigned)LABEL_GOT << i ? labelInk[i] : 0x4a5274, "%s", labelName[i]);
-    if (w->racing) {
-        panel(16, 66, 330, 40);
-        for (int i = 0; i < RACE_RINGS; i++)
-            icon(24 + 24 * i, 74, 22, I_SPARK, i < w->ring ? TEAL : i == w->ring ? GOLD : 0x4a5070);
-        label(-300, 77, 0, CREAM, "%d:%02d", w->clock / 3600, w->clock / 60 % 60);
+    const bool timing = w->racing || w->done;
+    const bool wind = w->gust || w->racing == SHUTTLE_RUN || w->goal == GO_KITE ||
+                      (w->goal == GO_LOFT && carryingFurl(p));
+    panel(16, 12, 312, 38);
+    const char *dest = names[w->goal];
+    if (w->racing == GEESE_RUN)
+        dest = w->ring < RACE_RINGS ? "The next ring" : "Back to the balloons";
+    else if (w->racing == SHUTTLE_RUN)
+        dest = w->ring < SHUTTLES ? "Between the flags" : "Back to the loom";
+    else if (w->goal == GO_LOFT && carryingFurl(p) && !w->direct && w->lee < 2)
+        dest = w->lee ? "Second white flag" : "First white flag";
+    label(27, 22, 0, w->steer ? TEAL : GOLD, "< %s >", dest);
+    label(-292, 22, 0, CREAM, "%dm", far);
+    if (!timing && !wind) {
+        panel(372, 12, 252, 38);
+        for (int i = 0; i < WIND_LABELS; i++)
+            label((int[]){386, 438, 498, 568}[i], 22, 0, p->winds & (unsigned)LABEL_GOT << i ? labelInk[i] : 0x4a5274, "%s", labelName[i]);
+    }
+    if (timing) {
+        char time[20], goal[20];
+        raceTime(time, sizeof time, w->clock);
+        raceTime(goal, sizeof goal, targetTime(w->course));
+        panel(16, 54, 286, 38);
+        if (w->racing)
+            label(28, 64, 0, w->practice ? MUTED : CREAM, "%s  %d/%d    %s",
+                  w->practice ? "Practice" : "Passed", w->ring, courseGates(w->course), time);
+        else
+            label(28, 64, 0, w->best ? GOLD : CREAM, "%s    %s",
+                  w->practice ? "Practice" : w->best ? "Personal best!" : "Round in", time);
+        panel(408, 12, 216, 38);
+        label(427, 22, 0, w->clock <= targetTime(w->course) && !w->practice ? GOLD : MUTED, "Target   %s", goal);
+    }
+    if (wind) {
+        float side = w->drift * cosf(w->yaw + w->orbit);
+        const char *air = !w->gust ? "Sheltered" : side < -.6f ? "<<   Left" : side > .6f ? "Right   >>"
+                          : w->drift * sinf(w->yaw + w->orbit) < 0 ? "Headwind" : "Tailwind";
+        const float climb = q.y - w->y;
+        panel(408, timing ? 54 : 12, 216, 38);
+        label(418, timing ? 64 : 22, 0, CREAM, "%s    %s", air, climb > 3 ? "Y  Up" : climb < -3 ? "B  Down" : "Level");
     }
     const char *say = w->home > 6                                  ? "Keep holding, and you'll fly home"
                       : w->boing                                   ? "Boing!"
+                      : w->near == GO_KITE+1 && w->hold >= STEADY_FOR ? "She's thrown the string!   A   Catch it"
+                      : w->near == GO_KITE+1 && !w->hold            ? "Slow down by the tail. Up helps you hover."
+                      : w->missed && w->racing                      ? "Missed!   Turn back, or L to practice from the last gate"
+                      : w->racing == SHUTTLE_RUN                    ? "L   Practice from last gate     R   Restart     Up   Guide"
+                      : w->done && !carryingFurl(p)                  ? "R   Another go     Left / right   Choose a flight"
+                      : w->goal == GO_LOFT && carryingFurl(p) && w->lee < 2
+                        ? w->direct ? "R   White flags     Up   Guide me straight across"
+                                    : "Up   Guide by the flags     R   Straight across"
+                      : w->goal == GO_KITE && !w->steer              ? "Find the red kite. Pull back to slow down."
                       : w->near && w->hold                         ? "Hold it steady..."
                       : w->near && w->rushed                       ? "Gently! Pull back, and slow right down"
                       : w->near                                    ? "Nearly there. Nice and slow"
                       : w->racing && w->rest && w->rest < GEESE_REST ? "The geese have stopped to look at the view"
+                      : w->racing                                   ? "L   Practice from last ring     R   Restart     Up   Guide"
                       : w->steer                                   ? "They know the way. Sit back"
                       : w->taken < 420                             ? "Stick: steer    Y: up    B: down    A: flap"
                                                                    : "Left / right: take me there    X: loop    Hold down: home";
@@ -686,6 +770,15 @@ void wingPanel(const Game *g) {
     static const char *const what[3] = {"Fast", "Turny", "Floaty"};
     panel(16, 12, 300, 46);
     label(32, 20, 1, GOLD, "%s", f->name);
+    if (g->p.winds & LABEL_GOT) {
+        panel(16, 66, 300, 101);
+        label(30, 76, 0, GOLD, "Personal bests");
+        char goose[20], shuttleBest[20];
+        raceTime(goose, sizeof goose, g->p.gooseTime);
+        raceTime(shuttleBest, sizeof shuttleBest, g->p.shuttleTime);
+        label(30, 106, 0, CREAM, "Geese     %s", goose);
+        label(30, 135, 0, CREAM, "Shuttle    %s", shuttleBest);
+    }
     panel(16, 300, 608, 124);
     label(32, 312, 0, CREAM, "%s", can ? f->how : who == KIND_BLUEBELL ? "She can't come. She's got five of them on. She's waving." : "She'd like to be a bit bigger first. Auntie Billow can help.");
     for (int k = 0; k < 3; k++) {

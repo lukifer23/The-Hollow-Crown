@@ -369,9 +369,18 @@ void hangWoodcut(V a, V b, V c, V d, int plate) {
 }
 static int count;
 static bool behind;
+static bool hasSpace(int amount) {
+    if (count + amount <= COUNT(ui))
+        return true;
+#ifndef TEKKO
+    SDL_Log("Interface needs %d vertices, limit %d", count + amount, (int)COUNT(ui));
+    abort();
+#endif
+    return false;
+}
 static void sprite(float x, float y, float w, float h, float u, float v, float du, float dv,
                    Color c, int a) {
-    if (count + 6 > COUNT(ui))
+    if (!hasSpace(6))
         return;
     for (int j = 0; j < 6; j++) {
         int i = (j == 3 ? 0 : j == 4 ? 2 : j == 5 ? 3 : j), r = i == 1 || i == 2, b = i >= 2;
@@ -529,7 +538,7 @@ void atlasWindow(int u, int v, int pixels, float left, float top, float size) {
     }
 }
 void inkFace(Point a, Point b, Point c, Color ink, int alpha) {
-    if (count + 3 > COUNT(ui))
+    if (!hasSpace(3))
         return;
     Point corners[3] = {a, b, c};
     for (int i = 0; i < 3; i++)
@@ -575,6 +584,14 @@ int paragraph(const char *s, int x, int y, int width, Color c) {
         y += 25;
     }
     return y;
+}
+// Each sample in the fit checks belongs to a different page. Draw its
+// actual text with the ordinary vertex budget, then finish that batch.
+// Even the longest question does not share a screen with all the others.
+int proofParagraph(const char *s, int x, int y, int width, Color c) {
+    int end = paragraph(s, x, y, width, c);
+    flush(atlas, 1);
+    return end;
 }
 void label(int x, int y, int size, Color c, const char *fmt, ...) {
     char s[256];

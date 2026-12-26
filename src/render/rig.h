@@ -42,6 +42,7 @@ static inline V transform(const Joint *j, V v) {
     return addV(j->pos, vector(j, v));
 }
 
+void crossRider(const Game *g, const Joint *body);
 void rootJoint(Joint *j, V base, float yaw, float scale);
 void rotateJoint(Joint *j, const Joint *parent, V hinge, float bend, float twist, float roll);
 void pigment(Rig *r, int index, Color tint);

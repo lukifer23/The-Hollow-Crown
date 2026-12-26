@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.34a · Crosswinds** | Wobble has the end of a kite string. At the other end there's a dormouse. Bring her home, go inside a singing cloud and race the Shuttle, if you can turn that sharply. |
 | **1.34 · Room to Grow** | Save a little time when you save your place. The hills take less space, the field book fits its pages again, and all the journeys fit in a much smaller parcel. |
 | **1.33 · The Grumbling Peak** | There's a storm on the northern peak, it's growing, and Hearthvale's underneath. Fly up and break it. Five squalls, lightning, and one enormous storm. |
 | **1.32 · Wings and Weather** | Choose a dragon and fly right over the top of the clouds. Race some geese, rescue a picnic, and find the cupboard where all the weather's kept. |

@@ -66,6 +66,8 @@ bool siteStands(const Game *g, int i) {
         return skyfulSiteOpen(p, i);
     if (i >= DAY_OUT && i <= SUPPER_GUEST)
         return heardSiteOpen(p, i);
+    if (i >= LOFT_OUT)
+        return loftSiteOpen(p, i);
     if (i >= WIND_BOARD && i <= WIND_END)
         return windSiteOpen(p, i);
     if (i >= KIND_SIT && i <= KIND_END)
@@ -104,6 +106,12 @@ int wayTo(int site) {
     static short led[SITES]; // Two more than the answer
     if ((unsigned)site >= SITES || site == COTTAGE) // Your own front door is just your own front door
         return -1;
+    // Two cloud rooms share the same ride up. The reverse path no
+    // longer identifies either door uniquely. The chute is a shortcut.
+    if (site == AIRING_OUT || site == LOFT_OUT)
+        return HOP_HILL;
+    if (site == LOFT_CHUTE || site == CHUTE_BACK)
+        return site == LOFT_CHUTE ? AIRING : REED_LOFT;
     if (site == ATTIC_DOWN || site == CELLAR_OUT) // The needle goes on outside. The ladder doesn't.
         return HOME;
     if (site == HALF_POT || site == POT_WHEEL) // It goes over the top of the room it's in
@@ -186,6 +194,8 @@ int mapSpot(const Game *g, int row) {
 const char *spotKind(int site) {
     if (strstr(sites[site].name, "Danger"))
         return "Only if you want to";
+    if (site == WIND_BOARD)
+        return "Dragon flights";
     int to = wayTo(site);
     return to >= 0 ? places[to].name : "";
 }
@@ -225,6 +235,23 @@ const Task *journeysEnd(const Game *g, int quest, int *area) {
         walker->p.area = at;
         t = questStep(g, quest);
         int next = t && (unsigned)t->site < SITES && sites[t->site].area == at ? wayTo(t->site) : -1;
+        // The local village map ends at the front door. A story can go
+        // through the cottage to the yard, the hill and the post road.
+        if (t && quest >= Q_POST && laterStory(quest)->open(&g->p)) {
+            const Task *job = &laterStory(quest)->chapter(&g->p)->task;
+            if (t->site == job->site)
+                break;
+            if (at == FIELD && t->site == COTTAGE)
+                next = HOME;
+            if (at == HOME && t->site == BIG_DOOR)
+                next = BIG_ROOM;
+            // The same flight board serves both cloud rooms.
+            if (at == HOP_HILL && t->site == WIND_BOARD && (unsigned)job->site < SITES) {
+                int dest = sites[job->site].area;
+                if (dest == REED_LOFT || dest == AIRING)
+                    next = dest;
+            }
+        }
         if ((quest == Q_WAVE || quest == Q_PLAY || quest == Q_TOPSY || quest == Q_UM || quest == Q_SKYFUL) && next >= 0) { // A spoon goes wherever it's asked, and the waterspout can be the whole point
             const Task *own = quest == Q_SKYFUL ? &skyfulChapter(&g->p)->task : quest == Q_UM ? &umChapter(&g->p)->task : quest == Q_TOPSY ? &topsyChapter(&g->p)->task : quest == Q_PLAY ? &playChapter(&g->p)->task : &seaChapter(&g->p)->task;
             if (t->site == own->site)

@@ -240,6 +240,8 @@ typedef struct {
     int toastTill, quietTill, cocoaTill;
     uint16_t wildLife[WILD_PAGES]; // Eight neighbors, and the frames they go in. See wilds.h.
     unsigned frames;
+    unsigned loft; // Furl and the singing reeds
+    unsigned gooseTime, shuttleTime; // A whole course, in simulation ticks. Zero until the finish.
     unsigned peak; // The Grumbling Peak. See peak.h.
     unsigned winds; // Wings and Weather. See winds.h.
     unsigned kinds; // Six kinds of dragon. See kinds.h.

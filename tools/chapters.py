@@ -1,4 +1,4 @@
-"""Thirty-two story prints and three drawings to find on the road. RGB, native size."""
+"""Story prints and three drawings to find on the road. RGB, native size."""
 from math import cos, pi, sin
 from pathlib import Path
 from random import Random
@@ -2022,6 +2022,64 @@ def storm_with_a_name(a):
         a.line(MILK,2,(x,y),(x+5,y+13))
 
 
+
+def a_red_bow(a):
+    # The line runs off both sides of the frame. Furl has a paw on each side of the knot.
+    a.stars()
+    a.halo(104, 55, 42)
+    a.disc(104, 55, 27, MILK)
+    for x, y, r in ((-6, 114, 31), (20, 128, 20), (174, 92, 30), (149, 102, 16)):
+        a.disc(x, y, r, INK)
+        a.disc(x, y, r - 4, MINT)
+    a.poly(INK, (54, 15), (94, 50), (79, 111), (17, 68))
+    a.poly(RUST, (55, 22), (87, 51), (77, 102), (26, 68))
+    a.poly(POP, (55, 22), (87, 51), (62, 56))
+    a.poly(HONEY, (26, 68), (62, 56), (77, 102))
+    a.line(MILK, 2, (55, 22), (77, 102))
+    a.line(MILK, 2, (26, 68), (87, 51))
+    a.flare(62, 57, GILT, 11)
+    a.line(INK, 7, (62, 58), (121, 126), (130, 144), (123, 178), (93, 198))
+    a.line(GILT, 3, (62, 58), (121, 126), (130, 144), (123, 178), (93, 198))
+    a.line(INK, 5, (97, 141), (77, 165), (51, 172), (39, 163), (43, 150))
+    a.line(POP, 2, (97, 141), (77, 165), (51, 172), (39, 163), (43, 150))
+    a.disc(100, 139, 17, HONEY, INK, 4)
+    for x, y in ((84, 107), (121, 100)):
+        a.disc(x, y, 13, RUST, INK, 4)
+        a.disc(x, y, 6.5, POP)
+    a.poly(INK, (88, 119), (96, 106), (112, 101), (127, 116), (107, 138))
+    a.poly(MILK, (93, 119), (100, 110), (111, 106), (121, 116), (107, 132))
+    a.disc(108, 130, 4, INK)
+    a.disc(101, 117, 2, INK)
+    a.disc(114, 115, 2, INK)
+    for x, y in ((113, 135), (124, 130)):
+        a.disc(x, y, 5, MILK, INK, 2)
+    for x, y in ((137, 156), (110, 182)):
+        a.poly(INK, (x-17, y-14), (x+14, y), (x+10, y+12), (x-18, y))
+        a.poly(POP, (x-14, y-10), (x+11, y+2), (x+9, y+9), (x-15, y-2))
+        a.disc(x-3, y-1, 3, GILT)
+
+
+def the_reeds(a):
+    a.stars()
+    a.halo(84, 76, 57)
+    for r, c in ((66, INK), (62, GILT), (58, PINE), (53, SEA)):
+        a.disc(84, 94, r, c)
+    for x, top in ((48, 54), (84, 96), (120, 75)):
+        a.poly(INK, (x-18, top), (x+18, top), (x+11, 161), (x-11, 161))
+        a.poly(HONEY, (x-13, top+4), (x+13, top+4), (x+7, 158), (x-7, 158))
+        a.line(MILK, 3, (x-8, top+5), (x-4, 145))
+        a.poly(INK, (x-17, top+8), (x+17, top+8), (x+17, top+17), (x-17, top+17))
+        a.line(GILT, 4, (x-15, top+12), (x+15, top+12))
+        a.disc(x, top+27, 5, INK)
+        a.flare(x, top-14, MILK, 10)
+    for x, y, r in ((5, 152, 29), (33, 172, 34), (73, 160, 18), (103, 168, 28), (152, 146, 38)):
+        a.disc(x, y, r, INK)
+        a.disc(x, y, r-4, MILK)
+        a.disc(x, y+8, r-6, MINT)
+    a.line(INK, 5, (30, 184), (61, 152), (85, 144), (108, 152), (139, 184))
+    a.line(RUST, 2, (30, 184), (61, 152), (85, 144), (108, 152), (139, 184))
+
+
 def through_the_middle(a):
     # Straight up, through the middle of it, and there's the sky.
     for r,c in ((92,INK),(86,SEA),(74,INK),(69,WINE),(58,INK),(54,SEA),(44,INK),(40,GILT)):
@@ -2079,11 +2137,12 @@ def main():
     pages[68:68] = [(more_to_it, WINE, POP), (nobody_kept_still, INDIGO, WINE)]
     pages[70:70] = [(all_the_way, INDIGO, SEA), (in_its_place, WINE, POP)]
     pages[72:72] = [(storm_with_a_name, INDIGO, WINE), (through_the_middle, INDIGO, SEA)]
-    assert len(pages)==77
+    pages[74:74] = [(a_red_bow, INDIGO, SEA), (the_reeds, WINE, INDIGO)]
+    assert len(pages)==79
     # As many rows as it takes. The game counts the same way.
     art = Image.new("RGB", (W*8, H*((len(pages)+7)//8)), INK)
     for i, (carve, top, bottom) in enumerate(pages):
-        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<50 else i-38 if i<52 else i+60 if i<74 else i-60, top, bottom)
+        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<50 else i-38 if i<52 else i+60 if i<76 else i-62, top, bottom)
         carve(page)
         art.paste(page.finish(), (i%8*W, i//8*H))
     target = Path("build")

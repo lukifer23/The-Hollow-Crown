@@ -29,6 +29,11 @@ int postLit(const Save *p) { // How far along
     return n;
 }
 bool validPost(const Save *p) {
+    // Entering sets the visit mark in the same step, before any save.
+    // An edited location alone cannot start the story in the middle.
+    if ((p->area == SORTING_ROOM && !(p->post & SAW_OFFICE)) ||
+        (p->area == OLD_ROAD && !(p->post & SAW_OLD_ROAD)))
+        return false;
     static const unsigned after[][2] = {{(unsigned)POST_BITS & ~(unsigned)ASKED_POST, ASKED_POST}, {MET_SORTER, SAW_OFFICE}, {SORTED_POST, MET_SORTER}, {SAW_OLD_ROAD, SORTED_POST},
                                         {EVERY_POST_LAMP, SAW_OLD_ROAD}, {EVERY_LETTER, EVERY_POST_LAMP}, {MAP_JOINED, EVERY_LETTER}, {LAMP_ANSWERED, MAP_JOINED}};
     const unsigned k = p->post;

@@ -210,6 +210,7 @@ enum {
     Q_KINDS = 54,
     Q_WINDS = 55,
     Q_PEAK = 56,
+    Q_CROSS = 57,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -435,6 +436,7 @@ enum {
     OLD_ROAD = 119,
     WARM_ROCK = 120, // Past the end of it. See warmrock.h.
     AIRING = 121, // A cupboard, a long way up. See winds.h.
+    REED_LOFT = 122, // In the shelter of the east bank
     AREAS
 };
 typedef struct {
@@ -1275,7 +1277,9 @@ enum {
     WIND_END = BOOM_BOX,
     VISITOR_CHAIR, // One in every town. See news.h
     BOOK_STAND_SITE = VISITOR_CHAIR + CHAIRS, // In the cottage, if you've put it out
-    LAST_SITE = BOOK_STAND_SITE,
+    LOFT_OUT, LOFT_WEST, LOFT_MIDDLE, LOFT_EAST, LOFT_FURL, LOFT_ECHO,
+    LOFT_CHUTE, CHUTE_BACK, LOFT_SCORE,
+    LAST_SITE = LOFT_SCORE,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1967,6 +1971,22 @@ typedef struct {
 } Later;
 const Later *laterStory(int quest); // From Q_POST on
 bool laterBegun(const Save *p, int quest);
+bool crossOpen(const Save *p);
+bool validCross(const Save *p);
+const Chapter *crossChapter(const Save *p);
+const Task *crossTask(const Save *p, int quest);
+const char *crossHint(const Save *p, int quest);
+const char *crossAsk(Game *g, int site);
+bool loftSiteOpen(const Save *p, int site);
+const char *loftVisit(Game *g, int site);
+int reedLevel(const Save *p, int reed);
+bool carryingFurl(const Save *p);
+int courseGates(int course);
+WindSpot coursePost(int course, int post);
+float gustAt(float x, float z, float y);
+int targetTime(int course);
+void raceTime(char *s, size_t size, int ticks);
+bool crossFlight(Game *g, Cmd c);
 bool peakOpen(const Save *p); // The Grumbling Peak. See peak.h
 bool validPeak(const Save *p);
 int muttersDone(const Save *p);
@@ -1980,6 +2000,9 @@ float peakWall(float y);
 WindSpot mutterAt(const Game *g, int i, float *face);
 bool peakGoalOpen(const Save *p, int goal);
 WindSpot peakSpot(const Game *g);
+WindSpot quietAir(const Game *g, int i);
+int squallWarns(const Game *g);
+float peakGust(const Game *g);
 float peakLight(const Save *p);
 void enterPeak(Game *g);
 void peakSteer(Game *g, Cmd c);
@@ -3091,9 +3114,9 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { PRINT_WORDS = 4, STORY_PRINTS = 74 };
+enum { PRINT_WORDS = 4, STORY_PRINTS = 76 };
 // The last five woodcuts. The closing pages use them as well.
-enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE, TEN_PLATE, US_PLATE, LATE_PLATE, LAMP_PLATE, TOAST_PLATE, SMILE_PLATE, KINDS_PLATE, STILL_PLATE, ROUND_PLATE, DRAWER_PLATE, PEAK_PLATE, COUNT_PLATE };
+enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE, TEN_PLATE, US_PLATE, LATE_PLATE, LAMP_PLATE, TOAST_PLATE, SMILE_PLATE, KINDS_PLATE, STILL_PLATE, ROUND_PLATE, DRAWER_PLATE, PEAK_PLATE, COUNT_PLATE, KITE_PLATE, REED_PLATE };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 StoryCard finaleCard(const Save *p, int page);

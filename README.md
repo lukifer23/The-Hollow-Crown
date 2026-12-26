@@ -6,7 +6,7 @@
 
 Walk, ride, glide and fly through an original 3D world. It's one player, made for children, and never needs the internet.
 
-* **57 stories** to follow, or ignore. Most have a way through without fighting, and anything dangerous has a red sign on it.
+* **58 stories** to follow, or ignore. Most have a way through without fighting, and anything dangerous has a red sign on it.
 * **35 waybells** to travel by, 20 fish to find, ten dinners to discover, eight businesses to own part of and a palace under the rug to fill.
 * **137 people and friends** to meet, and a book with a page for each of them.
 * **Four animals who are always pleased to see you,** a horse who comes when he's called, and dragons.
@@ -133,6 +133,7 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 | Version | What changed |
 |---|---|
+| **1.34a · Crosswinds** | Wobble has the end of a kite string. At the other end there's a dormouse. Bring her home, go inside a singing cloud and race the Shuttle, if you can turn that sharply. |
 | **1.34 · Room to Grow** | Save a little time when you save your place. The hills take less space, the field book fits its pages again, and all the journeys fit in a much smaller parcel. |
 | **1.33 · The Grumbling Peak** | There's a storm on the northern peak, it's growing, and Hearthvale's underneath. Fly up and break it. Five squalls, lightning, and one enormous storm. |
 | **1.32 · Wings and Weather** | Choose a dragon and fly right over the top of the clouds. Race some geese, rescue a picnic, and find the cupboard where all the weather's kept. |

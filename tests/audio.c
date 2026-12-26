@@ -153,6 +153,11 @@ static void soundChecks(void) {
     hall.page = SWITCHBOARD;
     assert(!listenTo(&hall).pipes);
     hall.page = PLAY;
+    hall.p.area = REED_LOFT;
+    assert(listenTo(&hall).theme == M_ROUNDWEGO);
+    hall.p.loft = FURL_ASKED | FURL_FOUND | FURL_HOME | REEDS_SING;
+    assert(listenTo(&hall).theme == M_REEDLOFT && listenTo(&hall).wind < .2f);
+    hall.p.loft = 0;
     hall.p.area = UNDERFAIR;
     hall.p.x = 0;
     hall.p.z = -1;

@@ -81,7 +81,7 @@ void whatNextPanel(const Game *g) {
 // How wide the longest line is, for the check that nothing runs into anything.
 bool ideaFits(const Game *g, Idea it) {
     return textWidth(ideaTitle(g, it), 0) + textWidth(places[ideaArea(g, it)].name, 0) <= 595 - 88 - 14 &&
-           paragraph(ideaWords(g, it), 700, 326, 540, 0) <= 426 && textWidth(ideaGoal(g, it), 0) <= 540;
+           proofParagraph(ideaWords(g, it), 700, 326, 540, 0) <= 426 && textWidth(ideaGoal(g, it), 0) <= 540;
 }
 // Little lights just off the ground, like a runway. They bob, and a brighter
 // one runs along them, the way to go.

@@ -1,5 +1,5 @@
 #include "conversations.h"
-#include "pilot.h"
+#include "dragonroads.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -10,7 +10,7 @@ static Game t;
 static const unsigned allWinds = WINDS_ASKED | EVERY_LABEL | EVERY_HOOK | SKY_PICKED | WINDS_TOLD;
 static int mode = 1;
 static void start(unsigned bits, int area) {
-    Save p = beenEverywhere();
+    Save p = beforeCrosswinds();
     p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL | GROWN_UP, p.post = POST_BITS, p.warm = WARM_BITS, p.kinds = KIND_BITS, p.winds = allWinds, p.peak = bits, p.sunrises = 1;
     p.area = area, p.x = area == HOP_HILL ? 4.4f : 0, p.z = area == HOP_HILL ? 3.4f : area == AIRING ? -3.2f : 0, p.yaw = 0;
     const Save want = p;
@@ -278,8 +278,88 @@ static void after(void) {
     assert(!valid(&back));
     puts("PASS a post with your name on it, and what's left in a hatbox");
 }
+static int inFlight(const PeakTrip *k, int from) {
+    int count = 0;
+    for (int n = 0; n < HAILSTONES; n++) {
+        const Flying *q = k->hail+n;
+        if (q->left) {
+            assert(isfinite(q->x+q->y+q->z+q->u+q->v+q->w));
+            if (k->source[n] == from)
+                count++;
+        }
+    }
+    return count;
+}
+static void patterns(void) {
+    WindTrip *w = &t.winds;
+    PeakTrip *k = &w->peak;
+    for (mode = 0; mode < 3; mode++)
+        for (int i = 0; i < MUTTERS; i++) {
+            upThere(PEAK_ASKED | SAW_PEAK, KIND_RUSTY);
+            assert(!peakGoalOpen(&t.p, -1) && !peakGoalOpen(&t.p, PEAK_GOALS));
+            const WindSpot s = mutterAt(&t, i, NULL), q = quietAir(&t, i);
+            assert(q.y > peakFloor(q.x,q.z) && q.y < ROUND_TOP);
+            w->x = s.x, w->y = s.y, w->z = s.z, w->speed = 12;
+            k->wait[i] = 1;
+            peakTick(&t); // Flying straight through its centre. No point-blank shot.
+            assert(!inFlight(k,i) && !k->aim[i].ticks && !w->near);
+            w->z -= 17;
+            peakTick(&t);
+            assert(k->aim[i].ticks >= 60 && k->aim[i].z == w->z);
+            int count = 0;
+            const float target = w->x;
+            w->x += 5; // Move clear. The warning must stay where it was.
+            while (k->aim[i].ticks) {
+                assert(k->aim[i].x == target && t.page == ROUND_PAGE);
+                if (count < squallWarns(&t))
+                    assert(!inFlight(k,i));
+                else
+                    assert(i == TATTER_TWIST && inFlight(k,i) == 1);
+                peakTick(&t);
+                count++;
+            }
+            const int numbers[] = {1, 2, 3, 3, 3};
+            assert(inFlight(k,i) == numbers[i] && k->pips == PATIENCE);
+            if (i == RAKE_TILES || i == HARROW_ICE)
+                assert(k->hail[0].u > 0 && k->hail[numbers[i]-1].u < 0);
+            if (i == FLINT_SPARK)
+                assert(k->hail[0].v < k->hail[1].v && k->hail[1].v < k->hail[2].v);
+            w->x = q.x, w->y = q.y, w->z = q.z, w->speed = 0;
+            for (int n = 0; n < 3*STEADY_FOR; n++)
+                peakTick(&t);
+            assert(t.p.peak & (unsigned)MUTTER_KINDLY << i);
+            assert(!inFlight(k,i) && k->pips == PATIENCE);
+        }
+    mode = 1;
+    upThere(PEAK_ASKED | SAW_PEAK, KIND_FIZZ);
+    w->x = boomHome[0], w->z = boomHome[2], w->y = 31;
+    for (int n = 0; n < 35; n++)
+        peakTick(&t);
+    sane();
+    // A change of mind has no lasting cost. One breath, a full rest,
+    // then listen. Start the next one quietly and switch to action.
+    upThere(PEAK_ASKED | SAW_PEAK, KIND_FIZZ);
+    WindSpot q = quietAir(&t, HOWL_WIND);
+    w->x = q.x, w->y = q.y, w->z = q.z, w->speed = 0;
+    peakSteer(&t, (Cmd){.hit = A});
+    assert(k->riled == RILED_FOR);
+    for (int n = 0; n < RILED_FOR + 3*STEADY_FOR; n++) {
+        w->x = q.x, w->y = q.y, w->z = q.z;
+        peakTick(&t);
+    }
+    assert(t.p.peak & MUTTER_KINDLY);
+    q = quietAir(&t, RAKE_TILES);
+    w->x = q.x, w->y = q.y, w->z = q.z;
+    for (int n = 0; n < STEADY_FOR; n++)
+        peakTick(&t);
+    assert(w->hold == STEADY_FOR);
+    peakSteer(&t, (Cmd){.hit = A});
+    assert(!w->hold && k->riled && !(t.p.peak & (MUTTER_DONE << RAKE_TILES)));
+    puts("PASS five different warnings and attacks, shelter, centre, retreat and changing course");
+}
 void peakChecks(void) {
     asking();
+    patterns();
     moods();
     thunder();
     after();
@@ -355,6 +435,14 @@ void peakWalk(void) {
                     iced = true, mark("hail");
             }
             Cmd c = near(listen, NULL);
+            if (i == HARROW_ICE && !iced) {
+                // Pause outside the quiet air to see the warning and the
+                // actual wall of hail. Then climb into shelter.
+                const Game mine = t;
+                t.p = g.p, t.winds = g.winds, t.poseTime = g.poseTime, t.page = g.page;
+                c = headFor(mutterAt(&g, i, NULL), 17, 22);
+                t = mine;
+            }
             if (!listen && n % 40 == 39)
                 c.hit = A;
             cmd(c);

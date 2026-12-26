@@ -255,8 +255,8 @@ bool proofTracks(void) {
     for (int i = 0; i < PRINTS_READ; i++)
         for (int k = 0; k < ASKED; k++) {
             const TrackQuestion *q = trackPages[i].question + k;
-            if (paragraph(q->ask, 322, 96, 270, GOLD) > 155 || paragraph(q->right, 354, 155, 240, CREAM) > 287 ||
-                paragraph(q->wrong, 354, 155, 240, CREAM) > 287) {
+            if (proofParagraph(q->ask, 322, 96, 270, GOLD) > 155 || proofParagraph(q->right, 354, 155, 240, CREAM) > 287 ||
+                proofParagraph(q->wrong, 354, 155, 240, CREAM) > 287) {
                 fprintf(stderr, "Print %d question %d overflows its column\n", i + 1, k + 1);
                 return false;
             }

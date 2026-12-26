@@ -139,7 +139,7 @@ bool proofWork(void) {
         const Job *j = jobAt(id);
         const char *words[] = {j->ask, j->thanks};
         for (int k = 0; k < 2; k++)
-            if (paragraph(words[k], 55, 245, 524, 0x362738) > 245 + 3 * 25) {
+            if (proofParagraph(words[k], 55, 245, 524, 0x362738) > 245 + 3 * 25) {
                 fprintf(stderr, "Job %d overflows its slip: %s\n", id, words[k]);
                 return false;
             }

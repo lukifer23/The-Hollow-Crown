@@ -8,6 +8,7 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 
 | Build, unit and trace | Play/s | Play p50 / p95 / p99 / max, ms | Peak KiB | Save frames | Save p50 / p95 / max, ms | Over 60 / over 100 |
 |---|---:|---|---:|---:|---|---|
+| [1.34a third, crosswinds return only](../benchmarks/tekko/1.34a-third-crosswinds-short-480.csv.gz) | 54.6 | 18.14 / 18.48 / 23.25 / 96.17 | 44,340 | 23 | 11.56 / 13.62 / 18.73 | 0 / 0 |
 | [1.34 third, peak](../benchmarks/tekko/1.34-third-peak-480.csv.gz) | 52.6 | 18.14 / 20.00 / 36.36 / 40.97 | 49,844 | 347 | 11.51 / 12.54 / 39.25 | 0 / 0 |
 | [1.33 original, peak](../benchmarks/tekko/1.33-original-peak-480.csv.gz) | 52.2 | 18.14 / 33.78 / 36.40 / 84.53 | 55,864 | 347 | 13.64 / 74.76 / 99.39 | 106 / 0 |
 | [1.33 third, peak](../benchmarks/tekko/1.33-third-peak-480.csv.gz) | 52.2 | 18.14 / 35.18 / 36.40 / 100.65 | 56,196 | 347 | 12.03 / 73.14 / 93.58 | 106 / 0 |
@@ -18,6 +19,8 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 **Two kinds of geometry limit.** The [busy view test](../tests/weight.py) measures submitted triangles at the 95th percentile for each region on readyornot and dayout. That budget differs from storage for vertices, allocated buffers and the maximum of a single frame. In 1.33 Windmere reached 40,461 and 40,163 of 40,500. In 1.34 it measured 33,415 and 32,885. Check a ground approach and a high flight. Capture counts for moving geometry, near and horizon cells, draw calls, overdraw, resident bytes and new uploads. [Older frame studies](SPEED.md)
 
 **Where the delay went.** A [profiled odyssey](archive/releases/1.34.md#a-sustained-journey-on-the-third-tekko) made 1,907 durable saves in 85.93 minutes on the third unit. The revised board took 0.195 ms at p95. File and directory sync account for three outlying saves over 100 ms. The frame log shares the card. A further six transitions over 100 ms spent most of the time drawing. Separate those from storage and from ordinary movement. Use the [timing probe](BUILD.md#timing-the-save-path) to compare.
+
+In [Crosswinds](archive/releases/1.34a.md#third-handheld), use the late odyssey segment starting at theOnesThatAreUs for repeat measurements. The candidate crossed into Blackroot in 106.214 ms and Windmere in 120.017 ms, with saves of 12.50 and 11.77 ms. Keep area changes separate from ordinary play percentiles. The shorter final return flight tests the rescue and reward and misses both of these crossings.
 
 ## Measuring a change
 

@@ -242,11 +242,15 @@ Soundscape listenTo(const Game *g) {
         s.birds = .2f;
     } else if (g->page == COUNT_PAGE || (g->page == ROUND_PAGE && g->winds.peak.here)) {
         s.theme = g->page == COUNT_PAGE || p->peak & BOOM_CALM ? M_ELEPHANTS : M_CROSS;
-        s.wind = p->peak & BOOM_CALM ? .12f : .42f;
+        s.wind = p->peak & BOOM_CALM ? .12f : .42f + .058f*fabsf(g->winds.drift);
         s.birds = 0;
     } else if (g->page == ROUND_PAGE) {
         s.theme = M_ROUNDWEGO;
-        s.wind = .2f + .02f * clamp(g->winds.speed, 0, 22);
+        s.wind = .2f + .02f * clamp(g->winds.speed, 0, 22) + .08f * fabsf(g->winds.drift);
+        s.birds = 0;
+    } else if (a == REED_LOFT) {
+        s.theme = p->loft & REEDS_SING ? M_REEDLOFT : M_ROUNDWEGO;
+        s.wind = p->loft & REEDS_SING ? .1f : .42f;
         s.birds = 0;
     } else if (a == AIRING) {
         s.theme = M_FOLDED;

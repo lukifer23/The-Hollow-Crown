@@ -241,6 +241,38 @@ static void drivingRain(const Game *g, float t) { // All round you, and it's goi
     }
     aglow(first);
 }
+// Three feathers circling the pocket of still air. A contracting pair
+// of brackets stays at the spot the squall is aiming for. Even a rider
+// looking back can see the same warning in words below.
+static void airMarks(const Game *g, int i, float t) {
+    const PeakTrip *k = &g->winds.peak;
+    const int first = nv;
+    if (k->goal == i || g->winds.near == i+1) {
+        const WindSpot s = quietAir(g, i);
+        for (int n = 0; n < 3; n++) {
+            const float a = .67f*t + 2*PI*n/3, dx = cosf(a), dz = sinf(a);
+            const V root = {s.x + 2.42f*dx, PEAK_UP + s.y + .46f*sinf(2*a), s.z + 2.42f*dz};
+            const V tip = {root.x-.82f*dz, root.y+.85f, root.z+.82f*dx};
+            const V crown = {tip.x+.28f*dz, tip.y-.61f, tip.z-.28f*dx};
+            limb(root, tip, .035f, .046f, 4, 0xffd37b);
+            for (int side = -1; side <= 1; side += 2)
+                quad(root, (V){crown.x+.25f*dx*side, crown.y+.25f, crown.z+.25f*dz*side},
+                     tip, crown, side > 0 ? 0xfff5dc : 0xa6dee9);
+        }
+    }
+    if (k->aim[i].ticks) {
+        const float r = 1.65f + 2.6f*k->aim[i].ticks/squallWarns(g);
+        for (int n = 0; n < 16; n++) {
+            if ((n+1)%4 == 0)
+                continue;
+            const float a = PI*n/8, b = PI*(n+1)/8;
+            V from = {k->aim[i].x+r*cosf(a), PEAK_UP + k->aim[i].y-.89f, k->aim[i].z+r*sinf(a)};
+            V to = {k->aim[i].x+r*cosf(b), from.y, k->aim[i].z+r*sinf(b)};
+            limb(from, to, .107f, .107f, 4, 0xffb06e);
+        }
+    }
+    aglow(first);
+}
 static void flyingBits(const Game *g, float t) {
     const PeakTrip *k = &g->winds.peak;
     const int who = lastFlyer(&g->p);
@@ -250,8 +282,17 @@ static void flyingBits(const Game *g, float t) {
         if (!q->left)
             continue;
         const V m = {q->x, PEAK_UP + q->y, q->z};
-        ball(m, .6f, 0xf2faff);
-        limb(m, (V){m.x - 1.6f * q->u, m.y - 1.6f * q->v, m.z - 1.6f * q->w}, .4f, .01f, 6, 0x9fc8ee);
+        const int from = k->source[i];
+        if (from == RAKE_TILES) {
+            const V a = {.55f*cosf(6*t), .55f*sinf(6*t), .16f};
+            limb(addV(m, a), addV(m, scaleV(a, -1)), .48f, .49f, 4, 0xc65a38);
+        } else {
+            ball(m, .56f, from == FLINT_SPARK ? 0xffe280 : 0xf2faff);
+            if (from == FLINT_SPARK)
+                limb((V){m.x-.24f, m.y-.88f, m.z}, (V){m.x+.24f, m.y+.88f, m.z}, .087f, .07f, 4, 0xfff6d7);
+        }
+        limb(m, (V){m.x - 1.6f * q->u, m.y - 1.6f * q->v, m.z - 1.6f * q->w}, .4f, .01f, 6,
+             from == TATTER_TWIST ? 0xe7a588 : from == RAKE_TILES ? 0xffd888 : 0x9fc8ee);
     }
     for (int i = 0; i < PUFFS_OUT; i++) { // Whatever they breathe
         const Flying *q = k->puff + i;
@@ -315,6 +356,8 @@ void peakScene(const Game *g, float t) {
         if (done && !k->gone[i])
             continue;
         const WindSpot s = mutterAt(g, i, NULL);
+        if (!done)
+            airMarks(g, i, t);
         if (inView(s.x, s.z, 9))
             squall(i, (V){s.x, PEAK_UP + s.y, s.z}, t, done ? 1 - (float)k->gone[i] / GONE_FOR : .1f * k->hurt[i], g->winds.near == i + 1);
     }
@@ -448,9 +491,14 @@ Color peakAir(const Game *g) {
 bool peakCamera(const Game *g) {
     if (g->page != COUNT_PAGE)
         return false;
-    eye = (V){1.2f, PEAK_UP + 33.6f, 6.2f};
+    // Once the answer is in, let the opening fill the sky without
+    // losing the outside of the funnel or covering the rim with text.
+    const PeakTrip *k = &g->winds.peak;
+    const float u = k->right && k->go == COUNTS-1 ? clamp((90-k->right)/54.f, 0, 1) : 0;
+    const float pull = u*u*(3-2*u);
+    eye = (V){1.2f, PEAK_UP + 33.6f + 3.5f*pull, 6.2f - 16*pull};
     yaw = -.05f;
-    pitch = .16f;
+    pitch = .16f - .049f*pull;
     return true;
 }
 
@@ -471,14 +519,46 @@ void peakPanel(const Game *g) {
     static const char *const hit[] = {"Hail! Keep moving, or loop", "Lightning! Watch for where the air glows", "The thunder caught you. Over it, or under"};
     const int warn = boltWarns(g);
     const float under = dist(w->x - k->boltX, w->z - k->boltZ);
+    static const char *const dodge[MUTTERS] = {
+        "Howl   /   Turn across the wind, or loop",
+        "Rake   /   Two tiles. Between them or below",
+        "Harrow   /   Hail, side by side! Climb over it",
+        "Flint   /   A tall spark! Turn to one side",
+        "Tatter   /   Two throws. Keep turning"
+    };
+    static const char *const shelter[MUTTERS] = {
+        "Howl pulls west. Find the feathers on the east side",
+        "Rake   /   Look for the feathers below the tiles",
+        "Harrow   /   There's quiet air above the hail",
+        "Flint   /   Feathers on the far side, to the north",
+        "Tatter   /   Follow the feathers round the rock"
+    };
+    int incoming = -1;
+    for (int i = 0; i < MUTTERS; i++)
+        if (k->aim[i].ticks && (incoming < 0 || k->aim[i].ticks < k->aim[incoming].ticks))
+            incoming = i;
+    if (k->riled && !(p->peak & BOOM_CALM)) {
+        panel(16, 65, 306, 38);
+        label(28, 75, 0, CREAM, "Rest %ds to listen again", (k->riled+59)/60);
+    }
+    if (w->gust && !w->near) {
+        const float side = w->drift*cosf(w->yaw+w->orbit);
+        panel(436, 65, 188, 38);
+        label(-530, 75, 0, CREAM, "%s", fabsf(side) < .6f ?
+              (w->drift*sinf(w->yaw+w->orbit) < 0 ? "Headwind" : "Tailwind") :
+              side < 0 ? "<<  Wind left" : "Wind right  >>");
+    }
     const char *say = w->home > 6                     ? "Keep holding, and you'll fly home"
                       : k->ouch > 30                  ? hit[k->by]
                       : k->bolt && k->bolt < warn && under < 12 ? under < BOLT_WIDE + 1 ? "You're right under it. MOVE!" : "The air's glowing. Don't be under it"
+                      : incoming >= 0                 ? dodge[incoming]
                       : w->near && w->hold            ? w->near == AT_BOOM + 1 ? "Hold steady... watch for the flash" : "Hold steady... it's blowing itself out"
                       : w->near                       ? "Slow right down, and hold steady"
                       : boomUp && k->act == BOOM_GATHER ? boomRings(g) > 1 ? "It's closing. TWO rings. Get right down under" : "It's closing. Get well above, or below"
                       : boomUp && k->act == BOOM_RING   ? "Here it comes! Over it, or under it"
                       : boomUp && k->clock              ? "It's open! Breathe into the pale place"
+                      : k->goal < MUTTERS && !k->riled && (w->steer || dist(q.x-w->x,q.z-w->z) < 28)
+                                                        ? shelter[k->goal]
                       : w->steer                        ? "Your dragon knows the way"
                       : p->peak & BOOM_CALM             ? "You can see all the way to Hearthvale"
                                                         : "A: breathe   X: loop   Or go close, and hold steady";

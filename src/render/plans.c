@@ -1084,9 +1084,29 @@ void underMap(Game *g) {
                                            : "Somebody gray is standing up the path from the teapot. She's got a list.";
         break;
     }
+    case REED_LOFT:
+        for (int k = -1; k <= 1; k += 2) {
+            float x = k * 3.05f;
+            rect(mx(x-.55f), my(5.1f), mx(x+.55f)-mx(x-.55f), my(-2.7f)-my(5.1f), 0x529497, 255);
+        }
+        source(LOFT_OUT, I_HOME, CREAM);
+        source(LOFT_SCORE, I_BOOK, GOLD);
+        source(LOFT_ECHO, I_SPARK, p->loft & REED_SECRET ? GOLD : MUTED);
+        if (p->loft & REEDS_SING)
+            source(LOFT_CHUTE, I_UPDRAFT, TEAL);
+        if (p->loft & FURL_HOME)
+            source(LOFT_FURL, I_PAW, CREAM);
+        for (int i = 0; i < 3; i++)
+            source(LOFT_WEST+i, I_BELL, p->loft & REEDS_SING ? TEAL : GOLD);
+        line = p->loft & REEDS_SING ? "Follow the passage behind the reeds for the chute to Flannel's."
+               : p->loft & FURL_HOME ? "The outside handles raise two stops. Try the middle handle last."
+                                     : "An empty house. A red kite above the east bank.";
+        break;
     case AIRING:
         rect(mx(-4.8f), my(5), mx(4.8f) - mx(-4.8f), my(3.95f) - my(5), 0xd99a5a, 255);
         rect(mx(4.9f), my(1.4f), mx(5.8f) - mx(4.9f), my(-.2f) - my(1.4f), 0xd99a5a, 255);
+        if (p->loft & REEDS_SING)
+            source(CHUTE_BACK, I_UPDRAFT, TEAL);
         source(AIRING_OUT, I_HOME, CREAM);
         source(FLANNEL, I_PEOPLE, CREAM);
         source(HANKY, I_PEOPLE, CREAM);
@@ -1768,6 +1788,7 @@ void underMap(Game *g) {
           : p->area == SORTING_ROOM             ? "Under the old tower"
           : p->area == OLD_ROAD                 ? "The round door"
           : p->area == WARM_ROCK                ? "The old post road"
+          : p->area == REED_LOFT                ? "Down to Hop Hill"
           : p->area == AIRING                   ? "Down to Hop Hill"
           : p->area == SHED_ROOM                ? "Out to the fair"
           : hollowOf(p->area) >= 0              ? places[nuisances[hollowOf(p->area)].land].name

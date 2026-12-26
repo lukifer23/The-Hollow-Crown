@@ -1,12 +1,11 @@
 # Release evidence
 
-**Latest released build** [1.34 · Room to Grow](archive/releases/1.34.md), main. Local package build/archive/Long-Road-1.34.tar.gz, 25,010,983 bytes. SHA-256 `38ffc935021464dc307536e2dd56987f767ed00b95fb4db40edd0519b491325b`.
+**Latest released build** [1.34a · Crosswinds](archive/releases/1.34a.md), main. Local package build/archive/Long-Road-1.34a.tar.gz, 25,165,450 bytes. SHA-256 `4276b776b769cc99896345c2af4fc5cf85158d240d30ce48b4c4a6f7bfd1a609`.
 
-* **Host and ARM.** 250 checks on Linux, with sanitizers and in ARMv7 emulation. 2,662 save snapshots on each. All 130 journeys rendered and reloaded on the host. [Detailed evidence and known failures](archive/releases/1.34.md#build-and-verification)
-* **Presentation and abuse.** 708 comparisons to full geometry, 124 speakers, 9,900 opponent poses, 42,092 flashing samples, 14,447 lines, damaged records at 11,358 moments, 130 simulated ten-minute random input sessions.
-* **Physical.** [Matched runs](archive/releases/1.34.md#matched-full-peak-runs) of peak on the original and third, with separate candidate and final results. The third also ran an [85.93-minute diagnostic journey](archive/releases/1.34.md#a-sustained-journey-on-the-third-tekko). Both installations stayed at 1.32. [Device status](TEKKO.md#what-each-unit-ran) · [Frame and save timings](PERFORMANCE.md)
-
-* **Human.** Flight comfort, storm cues and the peaceful route still need [unaided observation](PLAYTESTING.md).
+* **Host and ARM.** 252 checks each on Linux, under sanitizers and in ARMv7 emulation including [targeted corrections](archive/releases/1.34a.md#save-and-navigation-checks). The host played and reloaded all 131 packaged journeys.
+* **Presentation and abuse.** 727 comparisons with full geometry, 124 speakers, 9,900 opponent poses, 42,839 flashing samples including two corrected routes, 14,567 lines, damaged records at 11,666 moments, all 131 interaction sweeps on the first candidate, 131 simulated ten-minute random input sessions.
+* **Physical.** [Four checks on the third handheld](archive/releases/1.34a.md#third-handheld), including the whole candidate journey and a repeat from the return flight on the final binary. [Matched peak runs](archive/releases/1.34.md#matched-full-peak-runs) and [85.93-minute diagnostic](archive/releases/1.34.md#a-sustained-journey-on-the-third-tekko) from 1.34. [Device status](TEKKO.md#what-each-unit-ran) · [Frame and save timings](PERFORMANCE.md)
+* **Human.** Recovering a missed gate, reading the squalls and finding the loft by kite still need [unaided observation](PLAYTESTING.md).
 
 ## How to check a release
 

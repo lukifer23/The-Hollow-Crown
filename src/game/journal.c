@@ -47,6 +47,7 @@ const char *questTitle(int i) {
         [Q_WARM] = "Warm Rock",
         [Q_KINDS] = "Six Kinds of Dragon",
         [Q_WINDS] = "Wings and Weather",
+        [Q_CROSS] = "Crosswinds",
         [Q_PEAK] = "The Grumbling Peak"};
     return titles[i];
 }
@@ -87,6 +88,11 @@ const Task *questStep(const Game *g, int quest) {
         return hillTask(p) ? hillTask(p) : roadTo(HOP_HILL, HOME);
     if (p->area == SNOW_FAIR || p->area == SHED_ROOM)
         return roadTo(p->area, HOME);
+    if (p->area == REED_LOFT) {
+        if (quest == Q_CROSS && !completed(p, quest))
+            return crossTask(p, quest);
+        return roadTo(REED_LOFT, FIELD);
+    }
     if (p->area == AIRING && (quest < Q_WINDS || !laterStory(quest)->task(p, quest))) // Down first, whatever it is
         return roadTo(AIRING, FIELD);
     if (p->area == GULLY)
@@ -97,6 +103,13 @@ const Task *questStep(const Game *g, int quest) {
         return courtTask(p);
     if (p->area == ROADHOUSE || p->area == INN_CELLAR)
         return innTask(p);
+    // The cottage is also a route. Follow the story through the big room
+    // and the yard before falling back to the ordinary way outdoors.
+    if ((p->area == BIG_ROOM || p->area == BACK_YARD) && quest >= Q_POST) {
+        const Task *step = laterStory(quest)->task(p, quest);
+        if (step)
+            return step;
+    }
     if (houseOf(p->area) >= 0 || callOf(p->area) >= 0 || ownRoom(p->area)) // Indoors. The story is outside
         return roadTo(p->area, FIELD);
     const Task *local = localTask(g, quest);

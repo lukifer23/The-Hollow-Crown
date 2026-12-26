@@ -1,5 +1,5 @@
 #include "conversations.h"
-#include "pilot.h"
+#include "dragonroads.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -7,7 +7,7 @@
 static Game t;
 static const unsigned three = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP;
 static Save onHopHill(unsigned bits) {
-    Save p = beenEverywhere();
+    Save p = beforeCrosswinds();
     p.hop = bits;
     p.area = HOP_HILL, p.x = 0, p.z = -18.4f, p.yaw = 0;
     return p;
@@ -124,7 +124,7 @@ static void lessonTwo(void) {
     assert(turnip && canFetch(&t.p) && nextHop(&t.p) == HILL_LAMP);
     // Something nice, once a day and no more, if you go for a walk
     Save q = t.p;
-    t = (Game){.p = beenEverywhere(), .opt = {.mode = 1}};
+    t = (Game){.p = beforeCrosswinds(), .opt = {.mode = 1}};
     t.p.post = t.p.warm = t.p.kinds = t.p.winds = t.p.peak = 0, t.p.hop = q.hop, t.p.flags |= COMPANION, t.p.resting = 0, t.p.area = FIELD, t.p.riding = 0;
     int gifts = 0, had = 0;
     for (int day = 0; day < 2; day++) {

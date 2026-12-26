@@ -145,6 +145,8 @@ void oldRoadChecks(void); // See postroads.c
 void oldRoadWalk(void);
 void oldRoadHome(void);
 void upHopHill(void);
+void crossChecks(void);
+void crossWalk(void);
 void peakChecks(void); // See peak.c
 void peakWalk(void);
 void wingsChecks(void); // See winds.c

@@ -205,6 +205,16 @@ const Task *roadTo(int from, int to) {
     static const Task office = {0, OFFICE_DOOR, "The door under the tower"}, offOffice = {0, OFFICE_OUT, "Out to Hop Hill"}, oldRoad = {0, ROAD_DOOR, "The round door"}, offRoad = {0, ROAD_BACK, "Back to the post office"};
     static const Task warmIn = {0, WARM_RIDE, "Down the old road, with Parcel"}, warmOut = {0, WARM_HOME, "Back to the old post road"};
     static const Task airIn = {0, WIND_BOARD, "Ring for a ride"}, airOut = {0, AIRING_OUT, "Fly down to Hop Hill"};
+    static const Task loftOut = {0, LOFT_OUT, "Fly down to Hop Hill"};
+    if (from == REED_LOFT && to != from)
+        return &loftOut;
+    if (to == REED_LOFT && from != to) {
+        // Before the chute opens both rooms have to go via the hill.
+        static const Task loftIn = {0, WIND_BOARD, "Ride to the Reed Loft"};
+        if (from == HOP_HILL)
+            return &loftIn;
+        to = HOP_HILL;
+    }
     if (from == AIRING && to != from)
         return &airOut;
     if (from == HOP_HILL && to == AIRING)

@@ -1,5 +1,5 @@
 #include "conversations.h"
-#include "pilot.h"
+#include "dragonroads.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -7,7 +7,7 @@
 // the geese about, and a cupboard with all the weather in it.
 static Game t;
 static void start(unsigned bits, int area) {
-    Save p = beenEverywhere();
+    Save p = beforeCrosswinds();
     p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL | GROWN_UP, p.post = POST_BITS, p.warm = WARM_BITS, p.kinds = KIND_BITS, p.winds = bits, p.peak = 0, p.sunrises = 1;
     p.area = area, p.x = area == HOP_HILL ? 4.4f : 0, p.z = area == HOP_HILL ? 3.4f : area == AIRING ? -3.2f : 0, p.yaw = 0;
     const Save want = p;
@@ -77,7 +77,7 @@ static void flying(void) {
             assert(t.winds.goal == goal && t.winds.steer);
             const int mine = goal < WIND_LABELS ? LABEL_GOT << goal : 0;
             int n = 0;
-            for (; n < 60 * 90 && t.page == ROUND_PAGE && (goal == GO_RACE ? !t.winds.done : !(t.p.winds & mine) || !mine); n++)
+            for (; n < 60 * 90 && t.page == ROUND_PAGE && (goal == GO_RACE || goal == GO_SHUTTLE ? !t.winds.done : !(t.p.winds & mine) || !mine); n++)
                 step(&t, (Cmd){0}), sane();
             if (n == 60 * 90 || (goal == GO_CUPBOARD && t.p.area != AIRING) || (goal == GO_HOME && t.page != PLAY)) {
                 fprintf(stderr, "%s never got to %d: %.1f %.1f %.1f\n", flyers[who].name, goal, t.winds.x, t.winds.y, t.winds.z);

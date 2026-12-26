@@ -1,12 +1,12 @@
 #include "conversations.h"
-#include "pilot.h"
+#include "dragonroads.h"
 #include <stdlib.h>
 #include <string.h>
 
 // Six kinds of dragon, three things each, and one of them's going to sneeze.
 static Game t;
 static void start(unsigned bits, int area) {
-    Save p = beenEverywhere();
+    Save p = beforeCrosswinds();
     p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP, p.post = POST_BITS, p.warm = WARM_BITS, p.kinds = bits, p.winds = p.peak = 0, p.sunrises = 1;
     p.area = area, p.x = 0, p.z = area == WARM_ROCK ? -15.6f : area == HOP_HILL ? -9 : 0, p.yaw = 0;
     const Save want = p;

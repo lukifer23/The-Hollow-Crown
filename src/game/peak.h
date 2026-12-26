@@ -8,6 +8,8 @@
 // feel it, but it's your dragon who decides: when they've had enough, you both
 // go down to the hill to rest, and everything you've broken stays broken.
 enum { MUTTERS = 5, PATIENCE = 5, HAILSTONES = 8, PUFFS_OUT = 4, BOOM_ROUNDS = 3, COUNTS = 3, COUNT_MOST = 6 };
+enum { HOWL_WIND, RAKE_TILES, HARROW_ICE, FLINT_SPARK, TATTER_TWIST, SQUALL_KINDS };
+_Static_assert((int)SQUALL_KINDS == (int)MUTTERS, "Every squall needs a warning and a pattern");
 enum { // p->peak
     PEAK_ASKED = 1,
     MUTTER_DONE = 2,       // One each
@@ -41,6 +43,12 @@ typedef struct {
     bool here;
     int goal, pips, ouch, wait[MUTTERS], hurt[MUTTERS], hits, round, act, clock;
     Flying hail[HAILSTONES], puff[PUFFS_OUT];
+    // Mark the target before firing. No tracking after the warning.
+    struct {
+        float x, y, z;
+        int ticks;
+    } aim[MUTTERS];
+    unsigned char source[HAILSTONES];
     int go, beat, say, nearly, right; // Counting the thunder
     int gone[MUTTERS];                // Coming apart
     int bolt, brew, by;               // Lightning, and what hit you

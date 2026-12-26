@@ -159,20 +159,20 @@ bool proofMap(void) {
         Save there = {.bells = 1, .city = ENTERED_CITY}; // Been about a bit
         const char *said[] = {s->words, s->news, bellWords(&there, i)};
         for (int k = 0; k < 3; k++)
-            if (paragraph(said[k], 34, 377, 570, CREAM) > 377 + 2 * 25) {
+            if (proofParagraph(said[k], 34, 377, 570, CREAM) > 377 + 2 * 25) {
                 fprintf(stderr, "%s has too much to say: %s\n", places[s->area].name, said[k]);
                 return false;
             }
     }
     for (int k = 0; k < SIDE_NOTICES; k++) {
         const SideNotice *n = sideNotice(k);
-        if (paragraph(n->paper, 55, 240, 524, 0x362738) > 240 + 3 * 25 || textWidth(n->action, 0) > 545 || textWidth(n->title, 0) > 280) {
+        if (proofParagraph(n->paper, 55, 240, 524, 0x362738) > 240 + 3 * 25 || textWidth(n->action, 0) > 545 || textWidth(n->title, 0) > 280) {
             fprintf(stderr, "The notice doesn't fit: %s\n", n->title);
             return false;
         }
     }
     for (int i = 0; i < FINERY_COUNT; i++)
-        if (paragraph(finery[i].words, 284, 329, 321, CREAM) > 329 + 2 * 25 || textWidth(finery[i].name, 0) > 205) {
+        if (proofParagraph(finery[i].words, 284, 329, 321, CREAM) > 329 + 2 * 25 || textWidth(finery[i].name, 0) > 205) {
             fprintf(stderr, "The label doesn't fit: %s\n", finery[i].name);
             return false;
         }

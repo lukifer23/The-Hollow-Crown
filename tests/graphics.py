@@ -2241,3 +2241,23 @@ least(peak,"itLetsGo",(0,60,640,420),lambda r,g,b:r>150 and r>b+15,60000) # And 
 least(peak,"howManyBeats",(150,60,490,330),lambda r,g,b:b>190 and r>150,2500) # Five of them, all lit
 least(peak,"theStormPost",(160,0,560,290),lambda r,g,b:r<80 and g<60 and b<60,700) # Cut deep
 print("PASS five squalls, one storm, and your name on a post")
+
+# The kite leads this rescue. Furl stays above the rider's collar. Both
+# pipes and melody have shape cues for travelers playing without sound.
+cross_names = "bothFeetOffTheGround theTailOfTheKite bestSoFar threadTheNeedle acrossTheWind ourFirstTime aRedBow catchTheString holdOnTight theQuietWay redSails insideTheCloud theKiteKeeper readingMusic theWayHome oneMoreNote laundryChute letGo sunOnAString".split()
+cross = capture(cross_names, width=480, route="build/crosswinds.txt",
+                index="build/crosswinds-points.txt", verify=True)
+assert len({im.tobytes() for im in cross.values()}) == len(cross_names)
+least(cross, "catchTheString", (40, 48, 500, 340),
+      lambda r,g,b: r > 164 and g < 90 and b < 90, 2100)
+least(cross, "redSails", (154, 52, 425, 210),
+      lambda r,g,b: r > 166 and g < 91 and b < 86, 460)
+least(cross, "holdOnTight", (215, 216, 247, 277),
+      lambda r,g,b: r > 210 and 107 < g < 201 and 85 < b < 165, 26)
+least(cross, "theKiteKeeper", (190, 65, 445, 290),
+      lambda r,g,b: r > 210 and 107 < g < 201 and 85 < b < 165, 430)
+for x,y in [(228,107), (320,231), (413,169)]:
+    least(cross, "readingMusic", (x-19,y-19,x+19,y+19),
+          lambda r,g,b: r > 160 and g < 90 and b < 96, 300)
+assert ImageChops.difference(cross["theWayHome"], cross["oneMoreNote"]).crop((180,50,425,288)).getbbox()
+print("PASS two flights, the red kite, Furl aboard, mill door, score and secret")

@@ -1,10 +1,10 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.34 · Room to Grow](archive/releases/1.34.md) on main. The verified archive is Long-Road-1.34.tar.gz. All 57 stories and 130 journeys remain in place. Saving after visiting a new place takes less work and Windmere has more room.
+**Released** [1.34a · Crosswinds](archive/releases/1.34a.md) on main. The verified archive is Long-Road-1.34a.tar.gz. 58 stories, 131 journeys. Wobble's rescue and second course open after Wings and Weather. The five squalls have separate warning patterns and safe positions.
 
-**In development** [1.34a · Crosswinds](ROADMAP.md#the-dragon-roads-now). Second race, personal times, a rescue and a connected cloud cave. Dudgeon remains a separate choice.
+**In development** [1.35 · A Roost at Home](ROADMAP.md#the-dragon-roads-now). Build beside the cottage and invite the post dragons. Preserve the existing bed and ordinary cottage routines. Check the first illustrated page and [transitions over 100 ms](PERFORMANCE.md) on the third handheld.
 
-**Next action** inspect active sessions, Git status, held locks, direct make jobs and logs. Finish comparing both squall routes and flying shots. Check a missed gate, a mid-rescue reload and the return from the new cave. Compare the first illustrated page at finaleBell in meeting with [the recorded pause](KNOWN_ISSUES.md).
+**Next action** inspect sessions, status, held locks, direct make jobs and logs. Check both orders of the house deliveries, returning mid-visit, customizing, flying home, and the view around every bed. Verify the weapon and Stellum camera fixes in motion.
 
 * **Build** with ./build.sh desktop. Use ./build.sh test, ./build.sh emulate and ./build.sh package from the root. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

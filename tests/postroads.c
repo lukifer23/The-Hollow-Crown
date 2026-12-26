@@ -1,5 +1,5 @@
 #include "conversations.h"
-#include "pilot.h"
+#include "dragonroads.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -8,7 +8,7 @@ static Game t;
 static const unsigned lessons = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP;
 static const unsigned sorted = ASKED_POST | SAW_OFFICE | MET_SORTER | SORTED_POST;
 static void start(unsigned bits, int area) {
-    Save p = beenEverywhere();
+    Save p = beforeCrosswinds();
     p.hop = lessons, p.post = bits, p.warm = p.kinds = p.winds = p.peak = 0;
     p.area = area, p.x = 0, p.z = area == OLD_ROAD ? -31.4f : area == SORTING_ROOM ? -4.2f : -18.4f, p.yaw = 0;
     const Save want = p;

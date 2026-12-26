@@ -107,3 +107,4 @@ compare("sixkinds", "sixBlankPages somebodysAtTheFerry countsTheLetters withoutL
 compare("warmrock", "myBestHandwriting mindThePaving warmAsToast tailPlease threeAahs ting whatWouldItLike againAgain onlyForAMinute everybodyCopies aVerySmallClass readItAgain allInARow itsUs".split())
 compare("postroads", "whoAreTheLampsFor thereIsAKettle theFastOnes waxAndStamp notMuchOfIt aCrinkle asFarAsTheLight aBiggerBasket theyAllFit somebodyLitTheirs".split())
 compare("hereicome", "somethingLoud everybodyCame theDarkBit justEyes shhh doYouKnowWhatElse sayItWithUs hereICome everythingThereIs joinThemUp whatsItCalled theOnesThatAreUs".split())
+compare("crosswinds", "bothFeetOffTheGround theTailOfTheKite bestSoFar threadTheNeedle acrossTheWind ourFirstTime aRedBow catchTheString holdOnTight theQuietWay redSails insideTheCloud theKiteKeeper readingMusic theWayHome oneMoreNote laundryChute letGo sunOnAString".split())
