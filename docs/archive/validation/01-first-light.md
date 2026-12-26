@@ -1,0 +1,135 @@
+[Current page](../../VALIDATION.md) · [Contents](README.md) · [Next](02-011.md)
+
+> Historical record through 1.33. Consult the [current guidance](../../VALIDATION.md) before acting on it.
+
+<!-- retained text begins -->
+# First Light validation
+
+19 December 2026, HP Ryzen 5 7535HS, six cores / twelve threads, 30 GiB RAM, 38 GiB swap, 207 GiB free at discovery. Omarchy 7.3.6-17, Wayland and XWayland, GCC 16.2.1, SDL2-compat 2.32.74, SDL3 3.4.22. Wayland with PipeWire and X11 with dummy audio opened hidden EGL windows on Mesa AMD. Offscreen runs selected the NVIDIA RTX 2050. No driver changes. GDB, CMake, Ninja, Make, Python, FFmpeg, libmtp, QEMU user static and ARM binutils available. No system Clang, Blender, Valgrind or perf found. Project-local clang-format used.
+
+## Hardware measurements
+
+Physical GA36-MB A23, KMSDRM swap interval 1, Mali400 GLES 2.0 Mesa 26.1.8. Max texture 4096, reported fragment medium precision 23, RGBA and depth16 FBO operational. ALSA opened. SDL detected the GA36-MB pad with A/B/X/Y on b1/b0/b2/b3, sticks a0..3, trigger axes mapped from b6/b7. No physical button presses or listening tests. The replay sends commands at the simulation boundary, two 60 Hz ticks per frame independent of presentation. It is accelerated at full refresh. Measurements are elapsed presentation intervals, with submission costs distinct from GPU completion. Startup is after SDL initialization to first swap. RSS is process high water, excluding separate kernel graphics accounting.
+
+| Build and storage | Play frames | Median ms | p95 | p99 | Max | Peak KiB |
+|---|---:|---:|---:|---:|---:|---:|
+| [Initial village, 400x300, tmpfs](../../../benchmarks/initial-device.csv) |352|18.138|18.396|19.106|20.225|19256|
+| [Full story, 480x360, card](../../../benchmarks/ga36-480-card.csv) |1442|18.139|18.271|19.165|36.161|19448|
+
+Full story preview executable SHA-256 744406beea29cae228bf5fbb162ada288bc88d52c5e54254f7362a26810ceed4. First frame 1827.73 ms including renderer and audio initialization. 30 transitions median 18.165 ms, p95 35.944, p99 and worst 37.813. Worst save 30.997 ms, synchronous. Median simulation with input 0.228, draw submission 4.635, swap 12.936 ms. 1548 total frames. Flags 12ff, area 0, 61 coins, 180 XP after the cottage. Returned to launcher. [Separate GL readback](../../shots/tekko-bridge.png) verified by SHA-256 before conversion. No panel photography. No inference for other boards or prolonged thermal behavior.
+
+## Desktop and emulation
+
+* Headless route runs new game and continue in separate processes. It uses movement input, not warps. Unit fixtures separately seed inventory and combat cases. GCC ASan and UBSan passed, including 110000 simulation steps. ARM headless replay passed under qemu-arm-static with assertions enabled. No emulated GPU test.
+* Desktop full route matched the handheld flags. Offscreen NVIDIA 480 wide unpaced median/p95/p99/max 0.132/0.166/0.203/1.805 ms. These are asynchronous host submission intervals without display sync. They cannot predict handheld performance.
+* F12 captures the current framebuffer. At 0.1 tools/record.sh recorded the scripted adventure as silent video at simulation speed. Review found a bridge culled with the village and foliage blocking the camera. Landmarks now have a separate draw range and obstructing tree spans are skipped. More contact and clipping review is needed.
+
+## Physical 0.1 preview after guardian and UI changes
+
+Executable SHA-256 25d236b972cc5ab08fe7de9cf3f5fe043273a2d1bca5f584d260886618ddb251. Standalone folder verified before launch. [On-card CSV](../../../benchmarks/first-light-01.csv) has 1553 rows from the updated command route. The replay separately reopens the latest bank and requires the expected quest flags, 61 coins, 180 XP and one stored tea. It passed and returned to the launcher. A separate interactive launch opened the dedicated directory, pad and ALSA, and logged its first frame at 1824.03 ms. Physical controls, sound quality and panel appearance still require a human.
+
+| Phase | Frames | median ms | p95 | p99 | worst |
+|---|---:|---:|---:|---:|---:|
+| Play |1447|18.139|18.291|19.175|36.144|
+| Transition |30|18.127|36.068|36.372|36.372|
+| Menu |75|18.136|18.940|37.100|37.100|
+
+First frame after SDL init 1813.33 ms. Peak 18576 KiB. Median play simulation 0.225 ms, drawing 4.678 ms, swap 12.942 ms. Worst save 12.776 ms in this run. Test logs show an inaccurate device clock, so use generation numbers and monotonic timers. These are short, scripted samples on one console.
+
+Desktop paced offscreen with affinity 0,1 and 480 width measured 18.139/18.140/18.382/19.248 ms play median/p95/p99/worst. Desktop peak was 135564 KiB. These measurements reflect the imposed 55.13 Hz cap. The virtual SDL pad passed edge, stick and trigger tests. Visual regression tests sample the deck and player colors on approach to the tower. Additional fixtures passed Reed's noncombat quest, the second dragon choice, changing decor and jumping the guardian pulse.
+
+The graphical ASan run on the NVIDIA offscreen backend reported 1822 bytes in seven allocations at exit. A separate minimal SDL window and context lifecycle with no game code reproduced both direct allocation sizes and the same total. A Wayland diagnostic with D-Bus disabled still reported 128 bytes. No graphical leak-free claim. Headless ASan/UBSan passed. There has been no destructive power-loss test.
+
+### Reproduction and save fault injection
+
+A clean Git export of 0b00ef9 with explicit SDK/tool paths produced the identical ARM executable and adventure trace. Its Linux tests passed independently of the development build tree. The separate Linux tests/failures.c target uses linker-wrapped system calls on disposable profiles. Simulated ENOSPC, a short write, failed file fsync and denied rename each kept the previous 15-coin revision readable after reopening storage and left Save and return on the pause screen with error feedback. A newer version blocked writes. A bad CRC recovered the prior revision, retaining the damaged bank on the next write. Two other slots retained independent balances. These failures were injected on the host only.
+
+## 0.2 journal and skills
+
+Linux native and ASan/UBSan headless runs, SDL virtual controller and offscreen bridge/tower checks passed. The same simulation and migration assertions ran under qemu-arm-static. Includes every landmark, both quest tracks, map pinning, rank limits and effects, real v1 fixture upgrade, protected future records, interrupted writes and the save/restart/continue story. The ARM executable and package passed inspection (highest GLIBC 2.34). No physical run for this revision.
+
+On this host's NVIDIA offscreen driver at 480 wide, unpaced with dummy audio, the accelerated route recorded 1,411 play frames at median/p95/p99/worst 0.133/0.166/0.216/1.718 ms. Thirty transition frames measured 0.140/0.229/0.242/0.242 ms. First frame 105.31 ms, process high-water 135,300 KiB, maximum save 0.080 ms in temporary storage. The driver can queue work. These timings measure the host loop and submission.
+
+## 0.3 characters, camera and painted valley
+
+Desktop ASan and UBSan verified mesh bounds on 432 traveler poses and 20 resident models at two distances. Reviewed the movement frames and dialogue camera, first-person setting and character customization captures. The save/restart route now tests appearance as well. Native, sanitizer and ARM emulation runs found connected approaches for all 34 interactions on a half-metre grid. The ARM package passed ABI and checksum checks.
+
+NVIDIA offscreen, 480 wide, dummy audio, no pacing, 1,396 gameplay frames on the same command stream. Costs are host submissions. Ground rendering and actor visibility were measured in sequence.
+
+| Pass | Median tris | Median draws | Peak KiB | Median ms | p95 | p99 | Max |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Updated models | 25,329 | 26 | 135,860 | .157 | .259 | .296 | 1.348 |
+| RGB565 ground | 30,791 | 25 | 139,932 | .157 | .264 | .288 | 2.420 |
+| Ground culling, batched draws, actor culling | 19,849 | 14 | 139,236 | .096 | .198 | .222 | 4.018 |
+
+The last pass measured 34 transition frames at .134/.196/.218/.218 ms, first frame 80.95 ms, maximum temporary save .076 ms. The slowest play frame warrants monitoring. Of 26 paired screenshots, 22 were unchanged. Four changed in small distant wildlife areas. A read-only check on the GA36-MB A23 found the supervisor's application group populated. No on-device performance result for these changes yet.
+
+## Brindlewick activities
+
+The village and market routes exercise trading, gathering, recipes, weapon improvements and fishing with directional and button commands. Linux, ASan/UBSan and ARM emulation passed. The fishing checks cover early and missed bites, retry, catch limits, all three difficulty modes, a held button after landing and persistence of the catch. Reviewed the float, hook, reeling and record screens at 640×480.
+
+## 0.4 homes and interiors
+
+All seven pantry supplies round-tripped between pack and storage with capped transfers in both directions. Verified wardrobe cancellation, persistent wardrobe changes, preview cancellation and saved furnishings. The command route visits the inn, cottage and loom. Reviewed renders of the rooms, clothing previews and UI at 640×480. Fixed blocked views of the copper pot and the windowsill. Native, ASan/UBSan, ARM emulation, executable inspection and standalone packaging passed.
+
+[Desktop 480-wide paced CSV](../../../benchmarks/desktop/0.4-480-paced.csv.gz) was recorded before the last windowsill camera adjustment. Ran with CPU_LIST=0,1 WIDTHS=480 PACE=--tekko, NVIDIA offscreen, dummy audio. Median/p95/p99/worst over 1,439 play frames were 18.139/18.153/18.485/19.108 ms and 40 transition frames 18.139/18.197/18.326/18.326 ms. Startup to first frame 101.25 ms, host high-water 140,440 KiB, max save 0.262 ms. This measures desktop pacing. No physical performance result for this revision.
+
+## 0.5 The Hush Below
+
+The 2,484-frame desktop command stream starts with a new profile, saves to title, loads the traveler, explores both wings, lights the old clock and returns to Brindlewick with Cinder. The final reload checks both seals and the earlier inventory and quest assertions. Native, ASan/UBSan and QEMU ARM runs passed, including the reverse order, unarmed exits, a wrong step, two mid-puzzle reloads, all 32 mirror settings, the only valid path to the lens, v1/v2 upgrades and connected approaches to all 54 sites. Reviewed the dungeon views and the maps, moved the beam above head height and corrected the overlay position.
+
+Linux NVIDIA offscreen with dummy audio, 480 pixels wide, unconstrained, unpaced. The 2,274 play frames measured median/p95/p99/worst .084/.181/.207/2.225 ms and 67 transitions measured .117/.203/.217/.217 ms. Startup 641.09 ms, peak process RSS 141,184 KiB, max temporary save .091 ms. GPU work may still be queued. ARM hard-float packaging passed the symbol and SHA-256 checks.
+
+## Companion checks
+
+Tested both dragon choices, travel and town healing effects, all five bond levels, nickname limits and saving, both friends together through 3,700 movement ticks and 240 creature poses. The separate lamp route walks from character creation to adopting and naming Reed, shopping, lighting the lamp and reloading with the friend still present, entirely unarmed. Linux, sanitizer, ARM emulation and package checks passed. Reviewed the egg, wing motion, choice, trail, name editor and portraits. The last read-only supervisor check on the GA36-MB A23 still showed a populated application group. Logged out without staging changes.
+
+## 0.6 Wildwood encounters
+
+The hunt replay guards against an imp, opens the chest, dodges the hound, evades a glasswing, uses the bow and reloads with all three victories and 36 coins. The bell replay now jumps an expanding shock wave. Linux, ASan/UBSan, QEMU ARM and package checks passed. Reviewed attacks in the woods and vault, lifted the close combat camera, removed tree interference and corrected foot placement. Tested 720 opponent poses for finite coordinates and body bounds. A pillar blocked melee, both directions of missile fire and shock damage. The keeper successfully planned around it. Separate checks cover timed guard, ordinary block, knockback, invulnerability, assisted aim, manual aim and delayed projectile hits.
+
+[Unpaced 480-wide Linux CSV](../../../benchmarks/desktop/0.6-480.csv.gz) uses the NVIDIA offscreen driver and dummy audio. Median/p95/p99/worst were .092/.200/.233/2.396 ms across 2,307 play frames and .107/.196/.255/.255 ms across 71 transitions. First frame 114.23 ms, peak host RSS 141,212 KiB, max save .075 ms. The graphics driver can queue work. These are desktop frame intervals. The 0.6 build has not been run on a console.
+
+The extended hunt route visits Veil after quieting both flares, then Fen twice, and returns with 52 coins and long stride after another reload. The score route uses no weapons. It finds both records, meets Una and Pip, plays a wrong note, returns to title between phrases and completes the song. Checked each phrase, the visible pipes, free play, dusk and morning, crop and harvest timing, rewards and migration of the previous three formats. Linux, ASan/UBSan and QEMU ARM pass. Audio pitch events were checked in simulation. A listening test on physical speakers is still needed.
+
+## 0.7 The old roads
+
+Linux, ASan/UBSan, ARM functional emulation and package verification passed. Checked connected approaches to 67 sites, region-specific map state, v1–4 profiles and refusal to overwrite a future area. The roads command route uses two gates in each direction, visits both mills, fishes in Windmere, gathers honeycomb and glass and verifies the journal after returning home. Reviewed the initial views, rounded the apples, cleared a blocked trail, corrected the pond name and recaptured the maps and river.
+
+[5,063-frame Linux travel CSV](../../../benchmarks/desktop/0.7-roads-480.csv.gz), 480-wide NVIDIA offscreen, unpaced with dummy audio. Play median/p95/p99/worst across 4,782 frames were .073/.171/.213/1.966 ms. The 32 transitions were .087/4.990/10.051/10.051 ms. Eight landscape builds and uploads took 3.192/9.820/9.820/9.820 ms of host elapsed time. This includes the title returns and reloads. GPU work can complete later. Startup 86.75 ms, peak process RSS 166,416 KiB, max save .089 ms. This desktop high-water exceeds the target typical RSS, while each current outdoor mesh is at most 3,144 KiB. No 0.7 physical measurement.
+
+## 0.8 A Shadow for Rowan
+
+The Linux, sanitizer and ARM emulation tests passed, including 72 reachable interaction sites, v1–5 upgrades and two complete circuits with no repeat quest reward. The ride trace starts with a new character, collects an apple out of order, uses Save and return in the orchard and halfway round the course, remounts after canceling, sets a record and crosses both roads on Rowan. Its 2,408-frame Linux graphics replay reached Bellwater on foot with 55 XP. Inspected the saddle, Ama, foreground flags and orchard. Hid distant gates to clear the starting line. The pose test sampled 180 sunhart and rider pairs. No physical controller or panel check of this version.
+
+## 0.8 Field guide
+
+The wild route draws four species through normal commands, reads the book and checks that Ivi teaches Quiet Step once. A guarded approach to the stone hound at seven metres avoided its notice only with Quiet Step. Both approaches triggered notice at three metres. The 2,345-frame desktop replay reached the healer with 67 XP. Inspected the observation view, guide pages and character close-ups. Corrected two indoor dens, a foreground obstruction and sunhart footing on sloping ground. Tests now include 384 wildlife poses, 48 foot placement grades, a v6 riding record and a future tracked quest with a readable older bank. Linux, ASan/UBSan, QEMU ARM and package verification passed. Real hardware is still on 0.1.
+
+## 0.9 Bellwater and the Counting House
+
+Linux, ASan/UBSan, ARM emulation, ELF and archive checks passed. The route tests 69,632 pipe layouts against independently specified solutions, solves the west side before speaking to Orla, resumes a partial circuit, uses hints on the east side, crosses six times, sets the bells out of order, tries the reward twice, then leaves and reloads in Bellwater with 12 coins and 125 XP. Tests cover all 88 site approaches, including ferry connections. Reviewed the actual map, waterfall and crossing images and corrected label margins, markers, foreground spray and camera collision with the dial. Automated frames check the star and traveler remain visible.
+
+[2,562-frame desktop CSV](../../../benchmarks/desktop/0.9-river-480.csv.gz) from `ROUTE=river WIDTHS=480 ./build.sh benchmark` on Linux, unpaced NVIDIA offscreen with dummy audio. Play median/p95/p99/worst were .110/.191/.225/1.675 ms over 2,094 frames. The 64 transitions were .148/3.601/5.573/5.573 ms. The 13 landscape transfers took 2.933/5.330/5.330/5.330 ms of host time. Startup to first frame from SDL video initialization was 100.15 ms. Maximum resident size 147,332 KiB and longest journal write .096 ms. These include desktop driver overhead and asynchronous submission. No on-device result for this version.
+
+## 0.9 Music, atmosphere and recording
+
+The Linux release mixer rendered all 818.45 seconds of the eleven scores at full gain in .417 CPU seconds. No music slot was stolen or sample limited in those isolated pieces. The sample bank is 938,222 bytes. The live mixer state is 33,912 bytes on x86-64 and 33,716 bytes on ARM. The timing excludes SDL, display and recording I/O. Linux sanitizers and QEMU ARM passed the same loop, pitch, mute, voice pressure and buffer partition checks. The first pitch run showed too much of the lower octave on the highest chime. Reduced its backing part and checked all four again. Explicitly enabled assertions under the Zig release build. A desktop roads run with a deliberately missing audio driver also succeeded.
+
+[River capture](../../shots/river.mp4) uses the same mixer as play. The original was 2,562 frames at 30 Hz. The repository copy is 20 Hz, 640×480. FFprobe reports 85.400 s for both tracks. FFmpeg measured −24.9 LUFS integrated and −4.9 dB true peak on the encoded file. This supersedes silent video export. Speaker balance and perceived comfort on Tekko remain untested.
+
+## 0.10 Three Little Suns and new character rigs
+
+The snow route travels to the White Spine, interrupts a glide, reloads from a completed stop, resets to the pier without losing a light, wakes Rime, rings the gong twice and returns to Windmere with 64 XP. The hint solver finished from all 198 reachable combinations of stop and light set. Verified connected approaches to 96 sites. Native Linux, ASan/UBSan, QEMU ARM, ELF and package checks passed, including v1–7 saves, future version refusal, wardrobe cancellation, restyling and reload.
+
+Checked 432 traveler and 28 resident poses, with a peak of 2,100 triangles in the sampled poses. Tests measure stance slip at three speeds, leg continuity on 64 grades, hand placement, dodging, braking and the jump buffer. Reviewed all fourteen conversations and seven sets of creator looks from the front, close up and behind. Frame checks include both eyes, the skater and Rime waking. The [desktop video](../../shots/snow.mp4) comes from a 30 Hz replay with the game mix, downsampled to 20 Hz for distribution.
+
+[2,867-frame Linux CSV](../../../benchmarks/desktop/0.10-snow-480.csv.gz) at 480 pixels wide, CPU_LIST=0,1, NVIDIA offscreen and dummy audio, unpaced. Play median/p95/p99/worst intervals were .109/.215/.242/2.003 ms across 2,566 frames. The 24 transitions measured .153/4.646/5.969/5.969 ms. Five landscape uploads took 2.760/5.654/5.654/5.654 ms on the host. First frame 88.02 ms, peak desktop RSS 151,740 KiB and longest temporary save .082 ms. Work on the GPU may finish asynchronously. This version has no physical handheld timing.
+
+On the [half-refresh replay](../../../benchmarks/desktop/0.10-snow-half.csv.gz), with the same CPU list (two sibling hardware threads) and PACE=--half, play intervals were 36.278/36.494/36.929/2713.133 ms and transitions were 36.278/36.346/36.818/36.818 ms. Three play frames spent 2.58 to 2.71 seconds in drawing. None included a save or area change. The stalls warrant a separate driver and scheduling investigation.
+
+The [synchronized comparison](../../../benchmarks/desktop/0.10-snow-half-sync.csv.gz) used the same inputs with SYNC_GPU=1 and PACE=--half. Play measured 36.278/36.681/37.001/37.626 ms and transitions 36.278/36.705/37.235/37.235 ms. The additional glFinish wait measured 1.806/2.381/3.497/4.055 ms across all frames, with 135,472 KiB peak RSS. That run did not reproduce the stalls. A single comparison cannot identify their cause. Ordinary play never forces this wait.
+
+<!-- retained text ends -->
+
+[Current page](../../VALIDATION.md) · [Contents](README.md) · [Next](02-011.md)

@@ -1,0 +1,35 @@
+# Playing together
+
+These are optional at-home trials. Pick one when somebody wants to play. They may stop, change goals or ask for help at any time. An unfinished trip can tell us more than a finished one.
+
+**Keep it private.** No account, recording or telemetry. Use a spare traveler and leave existing slots alone. Keep raw notes offline. Never put a child’s name, age, voice, photograph, profile or identifiable details in the repository. Share only an anonymous design finding if the family wants to.
+
+## One card at a time
+
+Read only the invitation aloud. Let the player decide what comes next. If they want help, give it and note the first hint. Don't count that part as unaided.
+
+| Card | Invitation | Watch for |
+|---|---|---|
+| Fresh explorer, 15–25 minutes | “Find something you want to do. Then see if you can find your way home.” | First goal and time to choose it. What attracted attention? Which signs helped? Where did the player stop or get turned around? |
+| Returning traveler, after a break | “What were you doing? Where would you like to go next?” | What comes back unaided? Can they resume from the journal, map or suggestion page? What is still missing? |
+| Peaceful player | “Can you help somebody with a big problem without fighting?” | How did they discover another way? What took thought or skill? What did they think changed afterward? Did that feel worth doing? |
+| Action player | “Choose your gear, try a dangerous place and, if you like, try a different plan.” | Warnings, why a hit landed, how gear mattered, where recovery felt fair, what frustrated them and whether they chose another try. |
+| Maker | “Change something you wear or use. Try it out. Change it back, save and come back.” | What was owned, spent or kept? Could they find the change and undo it? Check the restored appearance on return. Start with the wardrobe or forge. Repeat with smithing once available. |
+| Dragon Roads | “Take a dragon somewhere. See what happens when the weather changes.” | Try the prompts below on different visits. Watch thumb fatigue, overcorrection and recovery after a missed landing. |
+| Longer free play | “What would you like to do today?” | Let them set the length. Notice unexpected detours, repeats, abandoned goals, voluntary returns, confusion, delight and what prompted either stopping or one more trip. |
+
+## Open Dragon Roads questions
+
+* Can the traveler make out the Old Post Roads in the dark and read the pigeonhole numbers at arm's length?
+* Does sitting quietly to observe a dragon hold their interest? Which kinds do they recognize without a label?
+* Can they take off, turn, climb, find the way and land again after missing? Which hand gets tired?
+* Can they read the weather and the storm warning with sound low? Does a mistake leave enough time to recover? Can they find the peaceful answer without being told?
+* When the last letter arrives in 1.36, ask what the traveler thinks happened that first evening and whose life changed. Wait until they have finished.
+
+## A small private note
+
+Record the version, handheld or desktop, card chosen and whether the player was unaided, assisted or watching a developer. Mark a rough start and stop, subtract breaks, and estimate **separate** minutes moving or acting, reading, and using menus. Mark uncertainty. Count unprompted exploration as part of play, without adding it twice. Note one choice, one sticking point, any help, a return visit, and what made them stop or continue.
+
+Keep evidence separate. A scripted simulation checks rules. A controller replay exercises a recorded sequence. Fuzzing tries surprising actions. ARM emulation checks the target code path. A physical replay measures a device. A developer playing can evaluate controls. Only an actual player's unaided choices answer the questions above. Replay length and simulated ticks cannot establish a campaign length.
+
+No new unaided results are recorded here. Keep questions open until there is evidence, then link an anonymous observation to the affected version, any change and a later retest. [Report a defect](KNOWN_ISSUES.md) · [Return to the handoff](HANDOFF.md)

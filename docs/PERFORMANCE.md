@@ -1,0 +1,26 @@
+# Performance on the Tekko One
+
+Use [the device table](TEKKO.md#what-each-unit-ran) for provenance. These are scripted runs. Automated execution time is a poor estimate of how long somebody spends in Avarra.
+
+## Comparable baselines
+
+The two 1.33 rows use the same standalone peak route at 480 wide with sound and a fresh card traveler. Of 43,757 intervals, 31,600 are marked play. The other routes provide context only.
+
+| Build, unit and trace | Play/s | Play p50 / p95 / p99 / max, ms | Peak KiB | Save frames | Save p50 / p95 / max, ms | Over 60 / over 100 |
+|---|---:|---|---:|---:|---|---|
+| [1.33 original, peak](../benchmarks/tekko/1.33-original-peak-480.csv.gz) | 52.2 | 18.14 / 33.78 / 36.40 / 84.53 | 55,864 | 347 | 13.64 / 74.76 / 99.39 | 106 / 0 |
+| [1.33 third, peak](../benchmarks/tekko/1.33-third-peak-480.csv.gz) | 52.2 | 18.14 / 35.18 / 36.40 / 100.65 | 56,196 | 347 | 12.03 / 73.14 / 93.58 | 106 / 0 |
+| [1.31 second, sixkinds](../benchmarks/tekko/1.31-second-sixkinds-480.csv.gz) | 52.4 | 18.1 / 20.9 / 36.4 / 81.2 | 55,692 | 289 | 12 / 72 / 100 | 106 / 0 |
+
+**Time windows matter.** The frame interval includes synchronous saving. The play summary excludes menu and transition frames. In sixkinds, frame 5,012 spent 99.739 ms on saving during a 106.032 ms transition. The longest interval overall was 141.226 ms. [The full breakdown](archive/validation/32-131.md#physical-131) reconciles the apparently shorter worst play frame. Save time covers all of finishSave, including notice updates. Two ticks can request writes in one interval.
+
+**Two kinds of geometry limit.** The [busy view test](../tests/weight.py) measures submitted triangles at the 95th percentile for each region on readyornot and dayout. That budget differs from storage for vertices, allocated buffers and the maximum of a single frame. In 1.33 Windmere reached 40,461 and 40,163 of 40,500. Check a ground approach and a high flight. Capture counts for moving geometry, near and horizon cells, draw calls, overdraw, resident bytes and new uploads. [Older frame studies](SPEED.md)
+
+## Measuring a change
+
+1. Hold executable, trace, starting banks, width, sound, supervisor and power conditions constant across units. Then change only the executable on one unit. Check the command count, final rewards, CPU frequency or thermal readings where exposed, filesystem and free space. Record when the device must write the CSV on the same card.
+2. Use fresh and mature synthetic travelers, one ordinary route and a burst of changes. Measure the beginning and end of a 60–90 minute real-time run when a dedicated unit is available. Keep one gate for duplicate writes and a separate one for repeated payouts. Re-test recovery on disposable data.
+3. Separate request, generation, bytes, serialization, snapshot, old-bank reads, file creation, write, file sync, rename, directory sync and post-save work. Join by tick and frame. Report median, p95, p99 with enough observations, maximum and counts above 60 and 100 ms. Track consecutive late frames, command-to-presentation time, audio gaps, peak and steady RSS, load and shutdown. A callback gap alone cannot establish an audible glitch.
+4. Review repeatable matched regressions around 5%, any new interval over 100 ms, missed input and unexplained memory growth. Compare both play and all phases. Keep synchronization, movement frequency and essential visibility intact. Publish the method, trace hash and data with the release.
+
+[Full historical measurements](archive/validation/README.md) · [Active investigations](KNOWN_ISSUES.md)

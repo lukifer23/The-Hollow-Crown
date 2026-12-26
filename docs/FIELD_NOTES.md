@@ -22,7 +22,7 @@ Take an evening off. Put a light by the loom. Turn the pages of a folktale while
 |---|---|
 | ![Orrin recognizes a story from his grandfather](shots/grandad.png) | ![Paper boats over a little door and a bird lamp](shots/alongTheLoom.png) |
 
-Run `ROUTE=decorator ./build.sh capture` to see a new traveler find the two records, repair a ladle, meet both companions, earn a home, make a moth and take the story back to Orrin. The uncut 6 min 35 s desktop replay includes reading time and returns to the title. See [how to arrange the cottage](TRAVELERS_GUIDE.md#a-room-of-your-own).
+Run `ROUTE=decorator ./build.sh capture` to see a new traveler find the two records, repair a ladle, meet both companions, earn a home, make a moth and take the story back to Orrin. The uncut 6 min 35 s desktop replay includes reading time and returns to the title. See [how to arrange the cottage](guide/caravan.md#a-room-of-your-own).
 
 **Preview 0.58 · A Light to Follow**
 
@@ -40,15 +40,15 @@ Two travelers bring different stories to the same table. `tern` goes straight to
 
 </details>
 
-Run `ROUTE=tern ./build.sh capture` for a 4 min 22 s controller replay with the game's sound. It includes saves, Continue and pauses to read. The [lamp guide](TRAVELERS_GUIDE.md#a-light-to-follow) gives the directions from Brindlewick.
+Run `ROUTE=tern ./build.sh capture` for a 4 min 22 s controller replay with the game's sound. It includes saves, Continue and pauses to read. The [lamp guide](guide/brindlewick.md#a-light-to-follow) gives the directions from Brindlewick.
 
 **Previews 0.56–0.57 · The Salt Reach and The Way Home**
 
-The south road runs all the way from the wedding tree to the salt pans. Reach the striped Daymark on foot, take the high road back or mark a favorite spot and ask for directions from home. The [flag guide](TRAVELERS_GUIDE.md#my-flags) covers all four slots. Run `ROUTE=flags ./build.sh capture` to watch the two-way journey.
+The south road runs all the way from the wedding tree to the salt pans. Reach the striped Daymark on foot, take the high road back or mark a favorite spot and ask for directions from home. The [flag guide](guide/brindlewick.md#my-flags) covers all four slots. Run `ROUTE=flags ./build.sh capture` to watch the two-way journey.
 
 **Preview 0.55 · When the Wire Sang**
 
-A brake in the high country, a child's song in the valley and a letter that never reached its reader. You can find all three without meeting anyone in town. The [guide](TRAVELERS_GUIDE.md#when-the-wire-sang) explains which lever does what.
+A brake in the high country, a child's song in the valley and a letter that never reached its reader. You can find all three without meeting anyone in town. The [guide](guide/brindlewick.md#when-the-wire-sang) explains which lever does what.
 
 ![Three painted panes on the wick house](shots/address.png)
 
@@ -60,7 +60,7 @@ Pip and Marn each know half of a small mystery. Follow the sound of the lowest p
 
 ![An open door on the shelf above the tulips, with the paper boats overhead](shots/littleDoor.png)
 
-The [guide](TRAVELERS_GUIDE.md#a-place-at-the-table) includes both ways to start. To record the three-minute route with the original mixer, run `./build.sh desktop` and `./build.sh trace` followed by `ROUTE=social bash tools/record.sh`. The automated player spends extra time on the dialogue pages. The ordinary command replay includes the same journey, reloads and decision.
+The [guide](guide/brindlewick.md#a-place-at-the-table) includes both ways to start. To record the three-minute route with the original mixer, run `./build.sh desktop` and `./build.sh trace` followed by `ROUTE=social bash tools/record.sh`. The automated player spends extra time on the dialogue pages. The ordinary command replay includes the same journey, reloads and decision.
 
 **Preview 0.51 · The Clock Remembers**
 
@@ -74,7 +74,7 @@ South of Brindlewick, the road forks by the red sails. Follow it to Gannet Farm 
 
 ![Rowan jumping a split rail near the mill](shots/aboveRail.png)
 
-[Earn the post coat](TRAVELERS_GUIDE.md#a-shadow-for-rowan) · [Meet the pink sheep](TRAVELERS_GUIDE.md#a-hill-of-pink-sheep) · [Read Fox’s reply](TRAVELERS_GUIDE.md#a-letter-to-yesterday) · [Release checks](VALIDATION.md#050--over-the-rails)
+[Earn the post coat](guide/weapons.md#a-shadow-for-rowan) · [Meet the pink sheep](guide/weapons.md#a-hill-of-pink-sheep) · [Read Fox’s reply](guide/letters.md#a-letter-to-yesterday) · [Release checks](archive/validation/08-050.md#050--over-the-rails)
 
 **Preview 0.49 · A Hill of Pink Sheep**
 
@@ -84,7 +84,7 @@ Len once saw a hillside full of pink sheep. By the time anyone else got there th
 
 Follow the red sails to Gannet Farm. Check the barley barn, listen to Len’s story or go straight up the hill. Whistle to lead the ewes, or walk behind them. You can bring a group home on Rowan. The sheep remember where you left them.
 
-[The shepherd’s guide](TRAVELERS_GUIDE.md#a-hill-of-pink-sheep) · [Rowan’s new blanket](shots/freshBlanket.png) · [One traveler through 21 stories](VALIDATION.md#049--a-hill-of-pink-sheep)
+[The shepherd’s guide](guide/weapons.md#a-hill-of-pink-sheep) · [Rowan’s new blanket](shots/freshBlanket.png) · [One traveler through 21 stories](archive/validation/07-045.md#049--a-hill-of-pink-sheep)
 
 **The Letter Fox Kept · 0.48**
 
@@ -94,7 +94,7 @@ Fox keeps the picture you sent. You can change your wings anywhere without chang
 
 If you found one of the records under the watchtower, the journal shows which one and sends you to the other wing. The Counting House now helps you with the bell on your own landing, even if you took the east ferry first.
 
-[Reading the reply](TRAVELERS_GUIDE.md#a-letter-to-yesterday) · [The two records](TRAVELERS_GUIDE.md#a-song-for-the-mountain) · [Fixes and tests](VALIDATION.md#048--the-letter-fox-kept)
+[Reading the reply](guide/letters.md#a-letter-to-yesterday) · [The two records](guide/morning.md#a-song-for-the-mountain) · [Fixes and tests](archive/validation/07-045.md#048--the-letter-fox-kept)
 
 **Across the Valley · 0.47**
 
@@ -102,7 +102,7 @@ From the Meridian, look past the watchtower. Can you pick out the sails at Ganne
 
 ![Leafwing above Greywater](shots/aboveGreywater.png)
 
-The renderer now shares the distant ground between hills, simplifies branches further down the road and skips scenery hidden behind solid village walls. [How it works](ARCHITECTURE.md#distant-ground-and-trees) · [Measurements](VALIDATION.md#047--across-the-valley)
+The renderer now shares the distant ground between hills, simplifies branches further down the road and skips scenery hidden behind solid village walls. [How it works](archive/architecture/country.md#distant-ground-and-trees) · [Measurements](archive/validation/07-045.md#047--across-the-valley)
 
 **The Twelfth Ring · 0.46**
 
@@ -112,7 +112,7 @@ Someone has tied a wedding bell to the antlers of a white sunhart. Follow her fr
 
 This walk is open on your first morning. The trail runs 224 m through the southern hills of Hearthvale. Mallow waits if you wander off. Take Rowan if you have him, or go on foot. Meet a ferryman who remembers the wedding and look inside your cottage when you get home.
 
-[How to find the trail](TRAVELERS_GUIDE.md#the-twelfth-ring) · [The tree at night](shots/fullCircle.png) · [One traveler through all 20 stories](VALIDATION.md#046--the-twelfth-ring)
+[How to find the trail](guide/morning.md#the-twelfth-ring) · [The tree at night](shots/fullCircle.png) · [One traveler through all 20 stories](archive/validation/07-045.md#046--the-twelfth-ring)
 
 **Finding your way · 0.45**
 
@@ -120,7 +120,7 @@ If Fox kept your picture, the letter arrived. Press **X** by the reply to see yo
 
 ![Nearby stories on the way home from the letterbox](shots/nearTasks.png)
 
-[Finding a quest](TRAVELERS_GUIDE.md#finding-a-quest) · [Reading Fox’s reply](shots/deliveredBox.png) · [What the replays check](VALIDATION.md#045--finding-your-way) · [Original Tekko results](VALIDATION.md#physical-045)
+[Finding a quest](guide/bellwater.md#finding-a-quest) · [Reading Fox’s reply](shots/deliveredBox.png) · [What the replays check](archive/validation/07-045.md#045--finding-your-way) · [Original Tekko results](archive/validation/07-045.md#physical-045)
 
 **The Eighth Window · 0.44**
 
@@ -130,7 +130,7 @@ Seven pairs of shoes in a stranded school boat. Seven books open on desks across
 
 Take the west road through the ford toward Willowwood. At the school, **A** reads the door and **X** steps inside. Or find the boat first and take a rubbing from its hull. A teacher's puzzle connects the two places. Bring the window to life to send supplies between the school and home.
 
-[Walking directions and hints](TRAVELERS_GUIDE.md#the-eighth-window) · [The glass in motion](shots/eighthWindow.mp4) · [One traveler through all 19 stories](VALIDATION.md#044--the-eighth-window)
+[Walking directions and hints](guide/morning.md#the-eighth-window) · [The glass in motion](shots/eighthWindow.mp4) · [One traveler through all 19 stories](archive/validation/06-041.md#044--the-eighth-window)
 
 **Under the Boughs · 0.43.1**
 
@@ -138,7 +138,7 @@ Follow the blue cord under the cedars. As you walk, low branches fade where they
 
 ![Following Eda's trail between the cedars](shots/willowShade.png)
 
-[Jory on the path](shots/riverbound.png) · [Finding people](TRAVELERS_GUIDE.md#blue-twine) · [Tests and measurements](VALIDATION.md#043--under-the-boughs)
+[Jory on the path](shots/riverbound.png) · [Finding people](guide/morning.md#blue-twine) · [Tests and measurements](archive/validation/06-041.md#043--under-the-boughs)
 
 **Blue Twine · 0.42**
 
@@ -148,7 +148,7 @@ A line of blue cord disappears between the trees in Willowwood. At one end lies 
 
 **Select → Left → Friends** opens the way to the quilt. Pick a voice and press **Y** to follow the speaker through the arches. Two of those voices can change what you find at the school and what hangs over your bed. If someone is standing by the wagon, ask about it with **Y** while talking.
 
-[Where to start](TRAVELERS_GUIDE.md#blue-twine) · [Jory at the school](shots/joryAtWork.png) · [Walk the blue line](shots/blueTwine.mp4) · [Tests and measurements](VALIDATION.md#042--blue-twine)
+[Where to start](guide/morning.md#blue-twine) · [Jory at the school](shots/joryAtWork.png) · [Walk the blue line](shots/blueTwine.mp4) · [Tests and measurements](archive/validation/06-041.md#042--blue-twine)
 
 **Two Fires · 0.41**
 
@@ -158,7 +158,7 @@ There’s a boat on the back of the crown. Where was it going? Turn the gold in 
 
 You can meet Wick before Rime, bring either fire to Nim or recover the empty band first. **Select → Skills → Y** opens your keepsakes after the first find. Fox's reply is there too. If the journal runs out of open stories, try **X** on a finished page.
 
-[How to read the carving](TRAVELERS_GUIDE.md#two-fires) · [Fox's folded letter](shots/greenLetter.png) · [The original 18-story route](VALIDATION.md#041--two-fires)
+[How to read the carving](guide/letters.md#two-fires) · [Fox's folded letter](shots/greenLetter.png) · [The original 18-story route](archive/validation/06-041.md#041--two-fires)
 
 **Tor's Window · 0.40**
 
@@ -166,7 +166,7 @@ Tor can see one pear tree from his bed. Bring him the rest of Hearthvale. Follow
 
 ![A locket owl in the trees at Willowwood](shots/locket.png)
 
-[How to sketch and call](TRAVELERS_GUIDE.md#tors-window) · [The climb to the ibex](shots/flint.png) · [Making the lamp](shots/window.png)
+[How to sketch and call](guide/fieldbook.md#tors-window) · [The climb to the ibex](shots/flint.png) · [Making the lamp](shots/window.png)
 
 **The long way home**
 
@@ -174,7 +174,7 @@ A mountain points north to the White Spine. A bell marks the way home. The arche
 
 ![The arch to Blackroot with a turquoise leaf](shots/wickArch.png)
 
-[Reading the arches](TRAVELERS_GUIDE.md#reading-the-arches) · [The bell on the way home](shots/bellArch.png) · [Testing the long way home](VALIDATION.md#039--the-long-way-home)
+[Reading the arches](guide/brindlewick.md#reading-the-arches) · [The bell on the way home](shots/bellArch.png) · [Testing the long way home](archive/validation/05-037.md#039--the-long-way-home)
 
 **Seven Sails for Nell**
 
@@ -182,13 +182,13 @@ Nell's class made seven wishes before the river dried up. After either Waterwork
 
 ![Nell's wish at the folding bench](shots/paperSun.png)
 
-[Where to fold the boats](TRAVELERS_GUIDE.md#seven-sails-for-nell) · [Launch](shots/riverLights.png) · [The cottage keepsake](shots/classOfSeven.png)
+[Where to fold the boats](guide/bellwater.md#seven-sails-for-nell) · [Launch](shots/riverLights.png) · [The cottage keepsake](shots/classOfSeven.png)
 
 **Finding the way**
 
 A gold needle helps you find the way around houses, pumps and water. Turn until it points up and shines blue-green, then walk forward. **Select → A** shows a trail of gold dots. Turn Guidance off in Settings to explore on your own.
 
-[Following the needle](TRAVELERS_GUIDE.md#following-the-needle) · [The Paper Lock on foot](shots/paperRoute.png) · [Looking for Fox](shots/findFox.png)
+[Following the needle](guide/brindlewick.md#following-the-needle) · [The Paper Lock on foot](shots/paperRoute.png) · [Looking for Fox](shots/findFox.png)
 
 **The Forgotten Waterworks**
 
@@ -196,19 +196,19 @@ A little otter has caught her collar on the lock gate. Can a boat made of paper 
 
 ![Purl by the high dock in the Paper Lock](shots/purl.png)
 
-[Playing the Waterworks](TRAVELERS_GUIDE.md#the-forgotten-waterworks) · [Pilot the lock](shots/launchBoat.png) · [Water on the stair](shots/rainStair.png) · [The split wheel turning](shots/workingWheel.png)
+[Playing the Waterworks](guide/bellwater.md#the-forgotten-waterworks) · [Pilot the lock](shots/launchBoat.png) · [Water on the stair](shots/rainStair.png) · [The split wheel turning](shots/workingWheel.png)
 
 **The Road That Vanished** Why are there mooring rings on a bridge over grass? Follow the lane south of Brindlewick, rub a leaf on a milestone or ask Veil about a village missing from the map. Read a clue to add a story to the journal. Keep exploring in any order.
 
 ![The bridge through the Toll House survey glass](shots/sightReed.png)
 
-Find the old survey glass, sight the three landmarks from the Toll House and change the way the valley trades. [Traveler's guide and optional hints](TRAVELERS_GUIDE.md#the-road-that-vanished) · [The farm through the glass](shots/sightSheaf.png) · [The mill](shots/sightWheel.png).
+Find the old survey glass, sight the three landmarks from the Toll House and change the way the valley trades. [Traveler's guide and optional hints](guide/bellwater.md#the-road-that-vanished) · [The farm through the glass](shots/sightSheaf.png) · [The mill](shots/sightWheel.png).
 
 ![Tippet carrying the market along the restored road](shots/wren.png)
 
 **Following a quest** A saved finish shows the quest title. If the fox already has your drawing, look for the check mark in the journal. Select a finished story, press **X** to look for an open one, then **X** to follow it.
 
-Spent every flower on tea? [Wait with Marn](TRAVELERS_GUIDE.md#the-lamp-and-the-hare) and finish Len's request in the morning. Rime's post, Fox's drawing and the Counting House now keep your chosen quest through their earlier steps.
+Spent every flower on tea? [Wait with Marn](guide/morning.md#the-lamp-and-the-hare) and finish Len's request in the morning. Rime's post, Fox's drawing and the Counting House now keep your chosen quest through their earlier steps.
 
 ![Fox's letterbox with the finished quest](shots/foxStitch.png)
 
@@ -218,7 +218,7 @@ Spent every flower on tea? [Wait with Marn](TRAVELERS_GUIDE.md#the-lamp-and-the-
 
 [Watch a day in Brindlewick](shots/brindlewick.mp4) (36 seconds of desktop gameplay highlights with game audio) · [Rain in town](shots/rainyLane.png) · [Fishing during the shower](shots/float.png) · [Lamps after dark](shots/nightStreet.png)
 
-Brindlewick now keeps its own hours. Use **Select → A → Y** in Hearthvale to see where Talla, Len, Fen, Pip, Eda and Jory are today. Press **A** to find someone, even on the move. [Finding a friend](TRAVELERS_GUIDE.md#finding-a-friend) explains who goes where.
+Brindlewick now keeps its own hours. Use **Select → A → Y** in Hearthvale to see where Talla, Len, Fen, Pip, Eda and Jory are today. Press **A** to find someone, even on the move. [Finding a friend](guide/fieldbook.md#finding-a-friend) explains who goes where.
 
 **The Long Road** opens the roads beyond town. Walk from Brindlewick to the farms, cross Greywater, climb to the Meridian and come home through Willowwood. The valley is 504 m across. No arch, loading screen or special equipment is needed for the circuit. Examine places with A and find them again on the valley chart with Select → A. X swaps the village and valley views.
 
@@ -230,9 +230,9 @@ Once Wick lends you Leafwing, climb above the watchtower to the brass sun and ju
 
 ![An overlook above Brindlewick](shots/overlook.png)
 
-[The Golden Fields](shots/oats.png) · [Greywater](shots/greywater.png) · [Valley map](shots/valley.png) · [Build and validation](VALIDATION.md#continuous-hearthvale)
+[The Golden Fields](shots/oats.png) · [Greywater](shots/greywater.png) · [Valley map](shots/valley.png) · [Build and validation](archive/validation/03-025.md#continuous-hearthvale)
 
-The 0.31 renderer skips out-of-view river sections and scenery. The [validation results](VALIDATION.md#031--terrain-visibility) include the 504 m valley's terrain checks and route measurements.
+The 0.31 renderer skips out-of-view river sections and scenery. The [validation results](archive/validation/03-025.md#031--terrain-visibility) include the 504 m valley's terrain checks and route measurements.
 
 [Meet Captain Clack](shots/spar.mp4) · [White Spine replay with sound](shots/snow.mp4) · [Bellwater replay](shots/river.mp4) · [Original 0.1 desktop replay](shots/journey.mp4) · [Tekko 0.1 framebuffer](shots/tekko-bridge.png) · [Standalone installation](TEKKO.md)
 
@@ -248,7 +248,7 @@ Jump with Sunsteel, then tap **X** to come down in a sweep. Catch the top of you
 
 ![Landing a Kestrel cut](shots/kestrel.png)
 
-[See the forge, the bridge and the hound](shots/kestrel.mp4) · [Kestrel timing](TRAVELERS_GUIDE.md#kestrel)
+[See the forge, the bridge and the hound](shots/kestrel.mp4) · [Kestrel timing](guide/weapons.md#kestrel)
 
 ## A Letter to Yesterday
 
@@ -258,7 +258,7 @@ Did the sun look like a flower? A child in the long night would like to know. Bo
 
 The journal marks the story **Quest complete** after the first picture. An old save with a reply immediately loses the letterbox arrow. Press **Select → X** on a finished story to highlight another open quest. **X** again tracks it. [See the completed page](shots/foxComplete.png).
 
-[Flight and Fox's letter](shots/leafwing.mp4) · [Find the three lilies](TRAVELERS_GUIDE.md#a-letter-to-yesterday)
+[Flight and Fox's letter](shots/leafwing.mp4) · [Find the three lilies](guide/letters.md#a-letter-to-yesterday)
 
 ## A Light at Every Door
 
@@ -268,7 +268,7 @@ Walk through **Bellwater's east arch** to Blackroot. Ride a leaf down the boughs
 
 ![Leaf ride above Blackroot](shots/blackroot.png)
 
-[Ride with Wick's music](shots/blackroot.mp4) · [Leaf riding guide](TRAVELERS_GUIDE.md#a-light-at-every-door)
+[Ride with Wick's music](shots/blackroot.mp4) · [Leaf riding guide](guide/letters.md#a-light-at-every-door)
 
 ## Starweave
 
@@ -276,7 +276,7 @@ Let the kites cross. A thread of light can leap from one to the next, each jump 
 
 ![Casting from the High Watch in first person](shots/starweave.png)
 
-[Watch the two kites in both views](shots/starweave.mp4) · [Learn the spell](TRAVELERS_GUIDE.md#starweave)
+[Watch the two kites in both views](shots/starweave.mp4) · [Learn the spell](guide/skills.md#starweave)
 
 ## A Quilt of Voices
 
@@ -284,7 +284,7 @@ What do you miss about the dark? Ask Pip, the apprentice south of the bell. Hold
 
 ![Una remembers her first book](shots/elsewhere.png)
 
-[Watch the quilt take shape](shots/voices.mp4) · [Choose your patches](TRAVELERS_GUIDE.md#a-quilt-of-voices)
+[Watch the quilt take shape](shots/voices.mp4) · [Choose your patches](guide/weapons.md#a-quilt-of-voices)
 
 ## A turning cut
 
@@ -292,7 +292,7 @@ Finish Captain Clack's timed rematch or reach Blades rank two on the road. With 
 
 ![Catching the light in the High Watch ring](shots/sunwheel.png)
 
-[Watch the rematch, slow-motion turn and footwork](shots/sunwheel.mp4) · [Timing and controls](TRAVELERS_GUIDE.md#sunwheel)
+[Watch the rematch, slow-motion turn and footwork](shots/sunwheel.mp4) · [Timing and controls](guide/skills.md#sunwheel)
 
 ## The Sunstring Trail
 
@@ -300,7 +300,7 @@ Fen remembers three brass birds that spoke in the fog. Take a bow from Talla, th
 
 ![Looking down a fully drawn bow in Windmere](shots/sunstring.png)
 
-[Watch three shots and a visit to Fen](shots/sunstring.mp4) · [Learn the bow controls](TRAVELERS_GUIDE.md#the-sunstring-trail)
+[Watch three shots and a visit to Fen](shots/sunstring.mp4) · [Learn the bow controls](guide/skills.md#the-sunstring-trail)
 
 ## Letters from the Night
 
@@ -308,7 +308,7 @@ Above Mirror Lake, three old letters in a dragon's postbag have lost their addre
 
 ![A rider banking with Rime between the islands](shots/banking.png)
 
-[Flight controls and clues](TRAVELERS_GUIDE.md#flying-with-rime) · [Watch a desktop flight with the new score](shots/flight.mp4)
+[Flight controls and clues](guide/doors.md#flying-with-rime) · [Watch a desktop flight with the new score](shots/flight.mp4)
 
 ## A morning in Brindlewick
 
@@ -325,7 +325,7 @@ Bring Talla two pieces of sky glass and a honeycomb. She can cast a **Bell maul*
 
 ![A two-handed Bell maul with a sky glass heart](shots/maul.png)
 
-[Forge recipe and timing](TRAVELERS_GUIDE.md#the-bell-maul) · [Watch Great Toll on the rooftop and in the woods](shots/maul.mp4)
+[Forge recipe and timing](guide/weapons.md#the-bell-maul) · [Watch Great Toll on the rooftop and in the woods](shots/maul.mp4)
 
 ## The Feather Guard
 
@@ -349,11 +349,11 @@ With four feathers, visit the drum east of the High Watch stairs. Face a clockwo
 
 ![The Rook spreads its tail and lowers its head](shots/rook.png)
 
-[Playbill and controls](TRAVELERS_GUIDE.md#the-tin-parade) · [Watch a desktop run with the parade theme](shots/parade.mp4)
+[Playbill and controls](guide/skills.md#the-tin-parade) · [Watch a desktop run with the parade theme](shots/parade.mp4)
 
 ## Sunmarks
 
-At rank one each skill unlocks a technique. Open **Skills**, press A, then choose two marks to wear. Try an extra jump over Brindlewick, cook by the river, turn a dodge into a rising sword cut or use the staff to heal. Switching is free. [Learn each move](TRAVELERS_GUIDE.md#sunmarks).
+At rank one each skill unlocks a technique. Open **Skills**, press A, then choose two marks to wear. Try an extra jump over Brindlewick, cook by the river, turn a dodge into a rising sword cut or use the staff to heal. Switching is free. [Learn each move](guide/skills.md#sunmarks).
 
 ![Amber Eye and Slipcut equipped](shots/sunmarks.png)
 
@@ -366,7 +366,7 @@ You can change your appearance for free at the cottage loom. Pick Y in the weavi
 
 Use Left and Right in the journal to switch between quests, pack, skills, outfits and friends. Choose a quest with Up or Down. R2 (C) on a quest page opens the list. You can also use X from Pause. Y (Space) reveals a clue, X tracks it, and A (Enter) opens the map. Browse discovered places with Up and Down and select one to set a temporary destination. The guide can be hidden in Settings. Select a weapon in the pack to compare it on your traveler. X opens the move guide and A equips the weapon. Y opens Supplies. Eat or drink with A and bind a food or drink to Down with X.
 
-Choose **Outfits** to try on Feather Guard mail, Windmere Post leathers, Glassbinder robes, Stormweave and Patchwork. Press Y to turn around, X to zoom and A to wear the set or follow the quest that earns it. These clothes change how you move, guard and use weapons. [See the outfit guide](TRAVELERS_GUIDE.md#outfits).
+Choose **Outfits** to try on Feather Guard mail, Windmere Post leathers, Glassbinder robes, Stormweave and Patchwork. Press Y to turn around, X to zoom and A to wear the set or follow the quest that earns it. These clothes change how you move, guard and use weapons. [See the outfit guide](guide/skills.md#outfits).
 
 ![Feather Guard in the fitting room](shots/feather-guard.png)
 

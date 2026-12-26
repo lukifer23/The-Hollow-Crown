@@ -1,0 +1,105 @@
+# Handoffs and backup inventories
+
+[Current page](../../HANDOFF.md) · [All records](../README.md)
+
+Snapshot through 1.33. Follow the current page for the latest limits, instructions and status.
+
+## [1.33 through 1.20](01-133.md)
+
+* [The Hollow Crown · 1.33 · The Grumbling Peak](01-133.md#the-hollow-crown--133--the-grumbling-peak)
+* [Current build](01-133.md#current-build)
+* [Previous build · 1.32](01-133.md#previous-build--132)
+* [Previous build · 1.31](01-133.md#previous-build--131)
+* [Previous build · 1.30](01-133.md#previous-build--130)
+* [Previous build · 1.29](01-133.md#previous-build--129)
+* [Previous build · 1.28](01-133.md#previous-build--128)
+* [Previous build · 1.27](01-133.md#previous-build--127)
+* [Previous build · 1.26](01-133.md#previous-build--126)
+* [Previous build · 1.25](01-133.md#previous-build--125)
+* [Previous build · 1.24](01-133.md#previous-build--124)
+* [Previous build · 1.23](01-133.md#previous-build--123)
+* [Previous build · 1.22](01-133.md#previous-build--122)
+* [Previous build · 1.21](01-133.md#previous-build--121)
+* [Previous build · 1.20](01-133.md#previous-build--120)
+
+## [1.19 through 1.07](02-119.md)
+
+* [Previous build · 1.19](02-119.md#previous-build--119)
+* [Previous build · 1.18](02-119.md#previous-build--118)
+* [Previous build · 1.17](02-119.md#previous-build--117)
+* [Previous build · 1.16](02-119.md#previous-build--116)
+* [Previous build · 1.15](02-119.md#previous-build--115)
+* [Previous build · 1.14](02-119.md#previous-build--114)
+* [Previous build · 1.13](02-119.md#previous-build--113)
+* [Previous build · 1.12](02-119.md#previous-build--112)
+* [Previous build · 1.11](02-119.md#previous-build--111)
+* [Previous build · 1.10](02-119.md#previous-build--110)
+* [Previous build · 1.09](02-119.md#previous-build--109)
+* [Previous build · 1.08](02-119.md#previous-build--108)
+* [Previous build · 1.07](02-119.md#previous-build--107)
+
+## [1.06 through 0.996](03-106.md)
+
+* [Previous build · 1.06](03-106.md#previous-build--106)
+* [Previous build · 1.05](03-106.md#previous-build--105)
+* [Previous build · 1.04](03-106.md#previous-build--104)
+* [Previous build · 1.03](03-106.md#previous-build--103)
+* [Previous build · 1.02](03-106.md#previous-build--102)
+* [Previous build · 1.01](03-106.md#previous-build--101)
+* [Before that · 0.9999](03-106.md#before-that--09999)
+* [Before that · 0.999](03-106.md#before-that--0999)
+* [Before that · 0.9987](03-106.md#before-that--09987)
+* [Before that · 0.9985](03-106.md#before-that--09985)
+* [Before that · 0.998](03-106.md#before-that--0998)
+* [Before that · 0.9975](03-106.md#before-that--09975)
+* [Before that · 0.997](03-106.md#before-that--0997)
+* [Previous build · 0.996](03-106.md#previous-build--0996)
+
+## [0.995 through 0.88](04-0995.md)
+
+* [Previous build · 0.995](04-0995.md#previous-build--0995)
+* [Previous build · 0.994](04-0995.md#previous-build--0994)
+* [Previous build · 0.993](04-0995.md#previous-build--0993)
+* [Previous build · 0.992](04-0995.md#previous-build--0992)
+* [Previous build · 0.991](04-0995.md#previous-build--0991)
+* [Previous build · 0.99](04-0995.md#previous-build--099)
+* [Previous build · 0.98](04-0995.md#previous-build--098)
+* [Previous build · 0.97](04-0995.md#previous-build--097)
+* [Previous build · 0.96](04-0995.md#previous-build--096)
+* [Previous build · 0.95.1](04-0995.md#previous-build--0951)
+* [Previous build · 0.94](04-0995.md#previous-build--094)
+* [Earlier build · 0.93](04-0995.md#earlier-build--093)
+* [Earlier build · 0.92](04-0995.md#earlier-build--092)
+* [Earlier build · 0.91](04-0995.md#earlier-build--091)
+* [Earlier build · 0.90](04-0995.md#earlier-build--090)
+* [Earlier build · 0.89](04-0995.md#earlier-build--089)
+* [Earlier build · 0.88](04-0995.md#earlier-build--088)
+
+## [0.87 through 0.77](05-087.md)
+
+* [Earlier build · 0.87](05-087.md#earlier-build--087)
+* [Earlier build · 0.86](05-087.md#earlier-build--086)
+* [Earlier build · 0.85](05-087.md#earlier-build--085)
+* [Earlier build · 0.84](05-087.md#earlier-build--084)
+* [Earlier build · 0.83](05-087.md#earlier-build--083)
+* [Earlier build · 0.82](05-087.md#earlier-build--082)
+* [Earlier build · 0.81](05-087.md#earlier-build--081)
+* [Earlier build · 0.80](05-087.md#earlier-build--080)
+* [Earlier build · 0.79](05-087.md#earlier-build--079)
+* [Earlier build · 0.78](05-087.md#earlier-build--078)
+* [Earlier build · 0.77](05-087.md#earlier-build--077)
+
+## [0.76 through 0.73](06-076.md)
+
+* [Earlier build · 0.76](06-076.md#earlier-build--076)
+* [Earlier build · 0.75](06-076.md#earlier-build--075)
+* [Earlier build · 0.74](06-076.md#earlier-build--074)
+* [Earlier build · 0.73](06-076.md#earlier-build--073)
+
+## [Earlier checkpoints](07-earlier-checkpoints.md)
+
+* [Earlier checkpoints](07-earlier-checkpoints.md#earlier-checkpoints)
+
+## [Next](08-next.md)
+
+* [Next](08-next.md#next)

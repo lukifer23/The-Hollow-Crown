@@ -1,0 +1,15 @@
+# Pictures, movement and sound
+
+## What goes to the screen
+
+The [Makefile](../../Makefile) compiles original host-generated assets and [assets.S](../../src/render/assets.S) embeds them. [Art](../../tools/art.py) produces type metrics, the painted skyline and lettering. [Field ink](../../tools/fieldink.py) packs individual leaves. Rebuild affected assets and use [embedded.py](../../tools/embedded.py) to check the executable. A generated asset without a source change is a reason to inspect the build.
+
+[GPU submission](../../src/render/gpu.c) and [scenery](../../src/render/scenery.c) handle the scene, retained shapes and interface. Static submission, moving actors, persistent bytes, per-frame uploads and screen overdraw have different costs. [The frame studies](../archive/architecture/budget.md) explain how to compare full visibility with the optimized draw. Inspect close, distant, side-on and high approaches. A route’s p95 does not bound its worst frame.
+
+[Actors](../../src/render/actors.c), [poses](../../src/render/stance.c), [the rig](../../src/render/rig.c) and [weather](../../src/render/weather.c) work together. Compare hand and foot contact through the whole gesture. Look at the wing fold on landing and clearance on a bank. Never use an almost identical second surface to hide a flicker. Check day, night, rain, the handheld’s 480-wide setting and 640×480 captures.
+
+## What reaches the speakers
+
+[Instruments](../../tools/instruments.py) and [score](../../tools/score.py) generate samples and note lists. [mixer.h](../../src/audio/mixer.h) defines 14 music voices and ten additional voices at 22,050 Hz. [The SDL bridge](../../src/platform/audio.c) protects shared state during callbacks. Keep file access out of the callback. [Sky and tune discovery](../../src/game/skies.c) have their own lifetime IDs.
+
+A captured frame with two simulation ticks uses 735 mono samples. Use ROUTE=river ./build.sh capture to hear a recorded route. Mixer tests can find clipping, discontinuity and missing music. Check balance and cue recognition separately by ear and with the device muted.

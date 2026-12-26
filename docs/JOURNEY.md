@@ -10,7 +10,7 @@ The bell can wait. Several stories start with something you notice on a walk. Ot
 
 ### A dry bridge and a paper boat
 
-Follow the milestones across the grass. Where did the river go? Enter the [Forgotten Waterworks](TRAVELERS_GUIDE.md#the-forgotten-waterworks) through the split wheel or look behind Greywater Veil. Downstairs, try steering a paper boat between chambers of equal depth. If you see a paw print, take a detour.
+Follow the milestones across the grass. Where did the river go? Enter the [Forgotten Waterworks](guide/bellwater.md#the-forgotten-waterworks) through the split wheel or look behind Greywater Veil. Downstairs, try steering a paper boat between chambers of equal depth. If you see a paw print, take a detour.
 
 | Pilot the Paper Lock | Meet Purl | Return to the mill |
 |---|---|---|
@@ -20,7 +20,7 @@ At Branch House you decide where the water goes. Read the register and weigh bot
 
 ### A coat sewn out of conversations
 
-The apprentice in goggles wants to make a [quilt of village memories](TRAVELERS_GUIDE.md#a-quilt-of-voices). Ask Pip and four other people about the dark, or about the morning it ended. Turn each patch over and choose the side you'd like to wear. Later, meet Eda and Jory on the trail of [the blue twine](TRAVELERS_GUIDE.md#blue-twine). Change their patches and look at the school window.
+The apprentice in goggles wants to make a [quilt of village memories](guide/weapons.md#a-quilt-of-voices). Ask Pip and four other people about the dark, or about the morning it ended. Turn each patch over and choose the side you'd like to wear. Later, meet Eda and Jory on the trail of [the blue twine](guide/morning.md#blue-twine). Change their patches and look at the school window.
 
 | Fen’s first morning | A walk to school |
 |---|---|
@@ -42,7 +42,7 @@ The newest chapters come first.
 
 ### Another Dawn
 
-**0.87 · [Hear it all again, from the first morning](TRAVELERS_GUIDE.md#another-dawn)**
+**0.87 · [Hear it all again, from the first morning](guide/capital.md#another-dawn)**
 
 You rang the bell. You can stay in that world as long as you like. Or your traveler can set another one off, in **an empty slot of their own**, with the same face, every coat they ever earned and one small thing to keep.
 
@@ -58,7 +58,7 @@ Nobody has met you yet. The stories, the keys, the coins and the puzzles all sta
 
 ### The Last Meeting
 
-**0.86 · [Five neighbors, five chairs, and one very small one](TRAVELERS_GUIDE.md#the-last-meeting)**
+**0.86 · [Five neighbors, five chairs, and one very small one](guide/capital.md#the-last-meeting)**
 
 Everybody you've helped on the long road has come to King's Rest, on a dragon, with a chair. Somebody has to work out where they all sit. And somebody very old and very tired has to be told that it's warm now, and he can get up.
 
@@ -76,7 +76,7 @@ For anyone who wants it, there's a red sign on an icy door. Take a light for the
 
 ### Letter Forty-Two
 
-**0.85 · [King's Rest, where it's evening all day long](TRAVELERS_GUIDE.md#letter-forty-two)**
+**0.85 · [King's Rest, where it's evening all day long](guide/capital.md#letter-forty-two)**
 
 There's a city across the water with a lid over the sun and one window lit. Take the big raft. Everybody there is warm, and kind, and a bit worried. You've had their letter in your pocket since Hushwater.
 
@@ -94,7 +94,7 @@ For anyone who wants it, there's a red sign by the square and a suit of armor th
 
 ### Whose Chair Is It?
 
-**0.84 · [The Glass Coast, where the sea does as it's asked](TRAVELERS_GUIDE.md#whose-chair-is-it)**
+**0.84 · [The Glass Coast, where the sea does as it's asked](guide/frontier.md#whose-chair-is-it)**
 
 There's a gap where the sleeper was lying, and gulls on the other side. Climb out onto a beach made of a very old window. Marram has been mending it for nineteen years and is five pieces short.
 
@@ -112,7 +112,7 @@ For anyone who wants it, there's a red sign at the back of the caves, and a hall
 
 ### Somebody Singing Low
 
-**0.83 · [Hushwater, the quietest town there is](TRAVELERS_GUIDE.md#somebody-singing-low)**
+**0.83 · [Hushwater, the quietest town there is](guide/frontier.md#somebody-singing-low)**
 
 There's a round lid in the floor of the Listening Mine, and somebody has knitted it a cover. Under it is a town that has whispered for three hundred winters, because of who's asleep next door.
 
@@ -130,7 +130,7 @@ For anyone who wants it, there are the rooms the palace took the light from. The
 
 ### A Splinter in the Mountain
 
-**0.82 · [Emberfall, where the walls are warm](TRAVELERS_GUIDE.md#a-splinter-in-the-mountain)**
+**0.82 · [Emberfall, where the walls are warm](guide/frontier.md#a-splinter-in-the-mountain)**
 
 On the White Spine there's a crack where the snow won't settle. Somebody keeps a door there. Inside is a whole town with washing on the lines, a smith whose fire keeps going out, and a listener who has had a tin cup against the same wall for thirty-one years.
 
@@ -148,7 +148,7 @@ Past a red sign, for anyone who wants it, the old palace machines are still digg
 
 ### An Inn of Your Own
 
-**0.81 · [For sale, to the right person](TRAVELERS_GUIDE.md#an-inn-of-your-own)**
+**0.81 · [For sale, to the right person](guide/nightwardens.md#an-inn-of-your-own)**
 
 Hettie Larch kept the inn at Bellwater Falls for forty years. Now her knees would like to stop. Going in to look is free. Buying it costs 120 coins once, and it's yours for good.
 
@@ -164,7 +164,7 @@ Mend five things in any order, with coins or with whatever you've picked and cau
 
 ### The Nightwardens
 
-**0.80 · [Three pages in the hunt book](TRAVELERS_GUIDE.md#the-nightwardens)**
+**0.80 · [Three pages in the hunt book](guide/nightwardens.md#the-nightwardens)**
 
 Something in the woods is full of spoons. Something else has swallowed a road lamp and got hiccups. Brock has a hunt book, and **none of the things in it is an animal**. Read the signs first, then go and look. Then come home. Home is the big one.
 
@@ -180,7 +180,7 @@ There are four ranks to earn, three keepsakes for the board at Owlhold and a riv
 
 ### A Fair Fight
 
-**0.79 · [Say please to the water](TRAVELERS_GUIDE.md#say-please-to-the-water)**
+**0.79 · [Say please to the water](guide/nightwardens.md#say-please-to-the-water)**
 
 How does Joss cross the river without a boat? They ask it to hold still. Learn **Frost** at a rain tub in Bellbough, then walk over seven white stones to a court nobody has visited in years.
 
@@ -188,7 +188,7 @@ How does Joss cross the river without a boat? They ask it to hold still. Learn *
 |---|---|
 | ![A rain tub with a skin of ice and a paper boat stuck in it](shots/briar/frozenTub.jpg) | ![A traveler on ice stones between two boat houses](shots/briar/onTheIce.jpg) |
 
-**[Briar Edge](TRAVELERS_GUIDE.md#briar-edge) is dangerous and entirely optional.** The hedges have woken up cross. Brock keeps a lamp and a kettle by the gate, and nothing crosses the gold line. Past it are straw wardens who are clever in a gang, mushrooms that won't stay put, a hedgeback that can't steer and one very large hedge in a very bad mood.
+**[Briar Edge](guide/nightwardens.md#briar-edge) is dangerous and entirely optional.** The hedges have woken up cross. Brock keeps a lamp and a kettle by the gate, and nothing crosses the gold line. Past it are straw wardens who are clever in a gang, mushrooms that won't stay put, a hedgeback that can't steer and one very large hedge in a very bad mood.
 
 | Clever in a gang | Old Hedge |
 |---|---|
@@ -198,7 +198,7 @@ Every fight in Avarra is fairer too. Foes take turns, a tap of **A** picks which
 
 ### The Keeper Under the Water
 
-**0.78 · [Down the red steps with Joss](TRAVELERS_GUIDE.md#the-keeper-under-the-water)**
+**0.78 · [Down the red steps with Joss](guide/watch.md#the-keeper-under-the-water)**
 
 The fare is one tale. At the bottom of the steps the river has filled a cathedral, and somebody has been keeping the lamps lit. They are very big, very polite and own a very small cup.
 
@@ -209,7 +209,7 @@ The fare is one tale. At the bottom of the steps the river has filled a cathedra
 
 Shut the water doors on a full breath, ring five bells in order and read a wall by light off the water. Then ask the people who would live with it: does the bell go home to Osier, or stay and sing? Both are kind, and both places change. No weapon needed.
 
-**[The Low Crypt](TRAVELERS_GUIDE.md#the-low-crypt) is dangerous and entirely optional.** Read the red sign. Nothing crosses the brass line by the lamp. Beyond it, empty armor still guards an empty room.
+**[The Low Crypt](guide/watch.md#the-low-crypt) is dangerous and entirely optional.** Read the red sign. Nothing crosses the brass line by the lamp. Beyond it, empty armor still guards an empty room.
 
 | Wait for the shield to drop | Undertow takes his job seriously |
 |---|---|
@@ -217,7 +217,7 @@ Shut the water doors on a full breath, ring five bells in order and read a wall 
 
 ### Nobody Trod on Anybody
 
-**0.77 · [Who lives along the road](TRAVELERS_GUIDE.md#nobody-trod-on-anybody)**
+**0.77 · [Who lives along the road](guide/watch.md#nobody-trod-on-anybody)**
 
 Forty lamps. Thirty nine. Thirty eight. Somebody is borrowing Dot's road lamps, and they have very wet feet. Look at the ground, match the drawing and work out who it was, which way they went and how long ago.
 
@@ -226,7 +226,7 @@ Forty lamps. Thirty nine. Thirty eight. Somebody is borrowing Dot's road lamps, 
 | ![Webbed prints under a road lamp in the forest](shots/road/prints.jpg) | ![Prints on a page beside drawings of a wolf, a webbed foot and a boot](shots/road/whoStood.png) |
 | ![An owl beside a stone owl, and only one of them blinks](shots/road/owlLens.jpg) | ![A moth like buttered toast warms its wings on a lamp](shots/road/mothLens.jpg) |
 
-Ivi's book has [six new pages](TRAVELERS_GUIDE.md#ivis-field-guide) for Bellbough, Owlhold and the March, starting with Dumpling. [Two rods](TRAVELERS_GUIDE.md#fish-in-the-march) wait by the water. The wardens have [a board of their own](TRAVELERS_GUIDE.md#work-at-the-bell) with ten new jobs. One of the pups has gone exploring again.
+Ivi's book has [six new pages](guide/fieldbook.md#ivis-field-guide) for Bellbough, Owlhold and the March, starting with Dumpling. [Two rods](guide/watch.md#fish-in-the-march) wait by the water. The wardens have [a board of their own](guide/starting.md#work-at-the-bell) with ten new jobs. One of the pups has gone exploring again.
 
 | Ten jobs for a Nightwarden | Walk Kevin home |
 |---|---|
@@ -234,7 +234,7 @@ Ivi's book has [six new pages](TRAVELERS_GUIDE.md#ivis-field-guide) for Bellboug
 
 ### The Bell in the Water
 
-**0.76 · [Beyond Owlhold's east doors](TRAVELERS_GUIDE.md#the-bell-in-the-water)**
+**0.76 · [Beyond Owlhold's east doors](guide/watch.md#the-bell-in-the-water)**
 
 Somebody down there answered when you blinked goodnight. The road ends at a town that moved upstairs when the river came in. Nineteen teacups hang on a rail, each tied on with a bootlace, because every so often something very big rings under the water.
 
@@ -253,7 +253,7 @@ Dot will take you on her rounds after dark now. Dumpling's pups grow a little ev
 
 ### Leave a Light On
 
-**0.75 · [East of Bellbough](TRAVELERS_GUIDE.md#leave-a-light-on)**
+**0.75 · [East of Bellbough](guide/watch.md#leave-a-light-on)**
 
 The road lamps have gone out, so the wolves are sleeping on the path. In an old fort with a face like an owl, Brock wants people in the light and wolves in the dark. Dot is nine. She has named all the wolves.
 
@@ -276,11 +276,11 @@ The game now opens on a sunrise above the valley, with your own traveler, their 
 |---|---|
 | ![The title screen with a traveler, a rabbit, a horse and a young dragon](shots/title/title.jpg) | ![A ledger of time, distance, coins and fish](shots/title/travels.jpg) |
 
-Press **Y** for [Your travels](TRAVELERS_GUIDE.md#your-travels). Press **Start** while making a traveler to give them a name. If you want a slot back, **X** sets a traveler aside after a long press, and X again can [bring them back](TRAVELERS_GUIDE.md#erase-a-traveler). Saves from earlier versions work as they are.
+Press **Y** for [Your travels](guide/starting.md#your-travels). Press **Start** while making a traveler to give them a name. If you want a slot back, **X** sets a traveler aside after a long press, and X again can [bring them back](guide/starting.md#erase-a-traveler). Saves from earlier versions work as they are.
 
 ### Work at the bell
 
-**0.74 · [Small jobs for spare hours](TRAVELERS_GUIDE.md#work-at-the-bell)**
+**0.74 · [Small jobs for spare hours](guide/starting.md#work-at-the-bell)**
 
 Ivi is out of starblooms. A goose called the Professor has been staring at a milestone all morning. Open the bell board and press **Y** for the Work page.
 
@@ -293,7 +293,7 @@ Gather, deliver, keep a lookout, walk a goose home or scare off two ash wolves. 
 
 ### The Second Knock
 
-**0.73 · [East through Blackroot](TRAVELERS_GUIDE.md#the-second-knock)**
+**0.73 · [East through Blackroot](guide/caravan.md#the-second-knock)**
 
 Tansy mends the copper pipes that let families speak across the forest. Yesterday she asked her sister if she'd like a bowl of cold nails for supper. Her sister said yes.
 
@@ -311,7 +311,7 @@ Follow **The Second Knock** from the bell board, or go straight through the thre
 
 This opens **Act IV**. The high exchange, both banks, Joss's boatyard, the old ferry landing and ten local map discoveries are playable. The steps toward the Drowned March end in roots. Ask around, look for a gardener's record of an impossible tide and stop for barley at the fire.
 
-[Returning with a save from the Watch?](TRAVELERS_GUIDE.md#story-so-far) Press **Start → Y**, then **Left** to wrap to your last illustrated page. Five more woodcuts cover Vesper, Six Feet Trading, the White Stag, the Night Printer and Bellbough. They appear as you find their subjects.
+[Returning with a save from the Watch?](guide/brindlewick.md#story-so-far) Press **Start → Y**, then **Left** to wrap to your last illustrated page. Five more woodcuts cover Vesper, Six Feet Trading, the White Stag, the Night Printer and Bellbough. They appear as you find their subjects.
 
 | A gold heron | Six little feet | A voice in a tree |
 |---|---|---|
@@ -329,7 +329,7 @@ This opens **Act IV**. The high exchange, both banks, Joss's boatyard, the old f
 
 ### The Last Shift
 
-**0.72 · [Return to the Watch](TRAVELERS_GUIDE.md#the-last-shift)**
+**0.72 · [Return to the Watch](guide/mountain.md#the-last-shift)**
 
 A bit of blanket tucked in a boot. The cook's spoons still over the fire. A piece of red cloth on the floor where someone opened a seam. Walk back through the Citadel after the evacuation story and see what the watch left for the next person through the pass.
 
@@ -362,7 +362,7 @@ Look for the return channels in the Cistern of Stars, copper bellows above the d
 
 ### A Pocketful of Sky
 
-**0.72a · [The Night Printer](TRAVELERS_GUIDE.md#a-pocketful-of-sky)**
+**0.72a · [The Night Printer](guide/discovery.md#a-pocketful-of-sky)**
 
 A child on an evacuation cart wanted to know if anyone had remembered to pack the stars. After sending the signal at the end of the Vault, come back to the Well of Hours. The shutter opposite the lift has come loose. Fen has a note on the bell board for travelers who went straight home.
 
@@ -382,7 +382,7 @@ At the cottage loom, choose **Shelves**, set out **Pocket sky** and press **A** 
 
 ### The Grand Bestiary
 
-**0.71 · [An Ear to the Ground](TRAVELERS_GUIDE.md#an-ear-to-the-ground).** A cloven hoof has left a print big enough to hold a child's breakfast. Who made it? Ask Ivi about tracks, read her scrap on the bell board, or follow a sound in Blackroot. Try tapping the roots. You can follow this story on your first morning.
+**0.71 · [An Ear to the Ground](guide/bellwater.md#an-ear-to-the-ground).** A cloven hoof has left a print big enough to hold a child's breakfast. Who made it? Ask Ivi about tracks, read her scrap on the bell board, or follow a sound in Blackroot. Try tapping the roots. You can follow this story on your first morning.
 
 | A visitor through the trees | The corner of a page the book kept hidden |
 |---|---|
@@ -394,7 +394,7 @@ There's an old voice in these woods. Wick might recognize something in it. Bring
 |---|---|
 | ![The back of the Mosscloak](shots/listener/leafBack.jpg) | ![A hare leaves a trail near the trading wagon](shots/listener/mudTrail.jpg) |
 
-**Wild trails.** Try the walk down from the Ridge through Willowwood. The locket owl on the blue rail is small enough to shelter behind its own tail. The sketch camera now fits its subject, right down to the feet. The [first wildlife pass](VALIDATION.md#following-ivis-trails) brings hares to Blackroot and families of ibex to the high pass.
+**Wild trails.** Try the walk down from the Ridge through Willowwood. The locket owl on the blue rail is small enough to shelter behind its own tail. The sketch camera now fits its subject, right down to the feet. The [first wildlife pass](archive/validation/14-071.md#following-ivis-trails) brings hares to Blackroot and families of ibex to the high pass.
 
 ![Young locket owl on a blue rail](shots/habitats/locket2.jpg)
 
@@ -417,7 +417,7 @@ There are 40 original illustrations. The eight animal trails have hints right fr
 | ![Orchard fans in the grass](shots/smallwings/fanFlight.jpg) | ![Darners on the silver reeds](shots/smallwings/backward.jpg) | ![Three humming ferns and their guests](shots/smallwings/lanterns.jpg) |
 | ![Two eyes on a cloak](shots/smallwings/twoEyes.jpg) | ![Four glass oars](shots/smallwings/fourOars.jpg) | ![Ivi's note on the Hush moth](shots/smallwings/threeNotes.jpg) |
 
-**Something to try without a sword.** Walk north across the bridge, then slow down and face the stone hound. Can you see it getting ready to leap? Dodge to one side with **B** and head back to the village. [Read what you learned](TRAVELERS_GUIDE.md#ivis-field-guide) from that first warning.
+**Something to try without a sword.** Walk north across the bridge, then slow down and face the stone hound. Can you see it getting ready to leap? Dodge to one side with **B** and head back to the village. [Read what you learned](guide/fieldbook.md#ivis-field-guide) from that first warning.
 
 | A hound with a spine of stone | The tell before the leap |
 |---|---|
@@ -437,7 +437,7 @@ Finish [The Amber Caravan](#the-amber-caravan) and visit the wagon. Back Iris's 
 |---|---|
 | ![Iris describes her plan to use the slope](shots/company/uphillAndDown.jpg) | ![A traveling copy of the ledger with its next investment](shots/company/travelBook.jpg) |
 
-Once you’ve visited a destination and backed that line, rides are free, including the way back from Saltwake. Visits count even if you made them before meeting the family. Read [the trading guide](TRAVELERS_GUIDE.md#six-feet-trading) for the stops, costs and how to collect your share.
+Once you’ve visited a destination and backed that line, rides are free, including the way back from Saltwake. Visits count even if you made them before meeting the family. Read [the trading guide](guide/caravan.md#six-feet-trading) for the stops, costs and how to collect your share.
 
 | Five lines from Brindlewick | The name Penny chose |
 |---|---|
@@ -473,7 +473,7 @@ Under the West Weighhouse, the market has a river down the middle. The people wh
 |---|---|
 | ![Iris offers the dry lamp](shots/amber/ropeMaker.jpg) | ![With two lamps on the newly lowered bridge](shots/amber/twoLamps.jpg) |
 
-Start from the bell board, the wagon or the road itself. A new traveler can do it with empty pockets. [Directions, controls and optional hints](TRAVELERS_GUIDE.md#the-amber-caravan) cover both entrances and getting everyone home. The shop comes next. The [original handheld](VALIDATION.md#physical-069) still has the Vault build.
+Start from the bell board, the wagon or the road itself. A new traveler can do it with empty pockets. [Directions, controls and optional hints](guide/caravan.md#the-amber-caravan) cover both entrances and getting everyone home. The shop comes next. The [original handheld](archive/validation/13-069.md#physical-069) still has the Vault build.
 
 ### The Vault Beneath the Watch
 
@@ -501,11 +501,11 @@ In **The Hour They Kept**, something has gone badly wrong with the astronomer’
 
 The sound you send up the pass, or the sight you put on the gate, stays there. On the way home ask Fen about the missing guards. Take the new mantle to Talla and press **R1** at the forge to hear how it works.
 
-[The six rooms, hints and exits](TRAVELERS_GUIDE.md#the-vault-beneath-the-watch) · [The witnesses and the unanswered question](NARRATIVE.md#the-hour-they-kept) (spoilers)
+[The six rooms, hints and exits](guide/mountain.md#the-vault-beneath-the-watch) · [The witnesses and the unanswered question](lore/citadel.md#the-hour-they-kept) (spoilers)
 
 ### Wake Me at the Barley
 
-**Preview 0.68.1.** If the battery is low, the game tells you when to plug in. If the card is full or read-only, it warns you before you choose a traveler. [Saving and shutting down](TRAVELERS_GUIDE.md#before-you-put-the-game-away) includes the messages to look for.
+**Preview 0.68.1.** If the battery is low, the game tells you when to plug in. If the card is full or read-only, it warns you before you choose a traveler. [Saving and shutting down](guide/starting.md#before-you-put-the-game-away) includes the messages to look for.
 
 **Preview 0.68.** Vico has lost a tune on the road. There’s a red cart under the walls of the Last Watch. Climb in, hold the left brake on the first bend and listen. It’s a long way down.
 
@@ -519,7 +519,7 @@ Take the little cart all the way down to Gannet Farm. You can take a break at th
 |---|---|
 | ![A brake cart banks into the fields](shots/newRoad.png) | ![The Barley music box plays on a shelf](shots/sixBrakes.png) |
 
-[How to ride, unlock a shortcut and play the song at home](TRAVELERS_GUIDE.md#wake-me-at-the-barley)
+[How to ride, unlock a shortcut and play the song at home](guide/mountain.md#wake-me-at-the-barley)
 
 ### At the fork
 
@@ -535,7 +535,7 @@ On the map, **Left** or **Right** opens **Places**. The road signs you've read, 
 |---|---|
 | ![Six stops near Gannet Farm, with their status and distance](shots/twoRoads.png) | ![The marked road winds up the pass](shots/fortPath.png) |
 
-[Follow a road and find your way back](TRAVELERS_GUIDE.md#places-and-road-signs) · [Set your own flags](TRAVELERS_GUIDE.md#my-flags)
+[Follow a road and find your way back](guide/discovery.md#places-and-road-signs) · [Set your own flags](guide/brindlewick.md#my-flags)
 
 ### The Right to Refuse
 
@@ -555,7 +555,7 @@ Try **R1** inside the Watch. See that shadow standing where you were a second ag
 |---|---|
 | ![The smith appears beside the hammer in a ray of light](shots/restShadow.png) | ![Fen describes a recruit's first lesson](shots/littleDrill.png) |
 
-[How to get there](#the-laurel-stair) · [Help with the mechanisms](TRAVELERS_GUIDE.md#the-right-to-refuse) · [How the king got five answers](NARRATIVE.md#the-right-to-refuse) (spoilers)
+[How to get there](#the-laurel-stair) · [Help with the mechanisms](guide/mountain.md#the-right-to-refuse) · [How the king got five answers](lore/citadel.md#the-right-to-refuse) (spoilers)
 
 ### Scraps by the bell
 
@@ -565,13 +565,13 @@ A message from a thirsty sailor reads, “My teapot walked into the salt pools. 
 |---|---|
 | ![A traveler facing the papers pinned beside the bell](shots/boardBell.png) | ![A note from Fen about the eastern pass](shots/boardWatch.png) |
 
-Take a copy on the road with **Select → L2**. **X** follows a lead. **A** also opens the map. You can see the whole route, then use **L2** again to trace the turns. [Board and map controls](TRAVELERS_GUIDE.md#the-bell-board)
+Take a copy on the road with **Select → L2**. **X** follows a lead. **A** also opens the map. You can see the whole route, then use **L2** again to trace the turns. [Board and map controls](guide/starting.md#the-bell-board)
 
 ![A fitted walking route from the bell to the Last Watch, with distance and bearing](shots/boardWalk.png)
 
 ### A window for Tor
 
-At Ivi's, **Y** shows four paper patterns. Pick **Draw first** and press **A** to find an animal. Stand still nearby and hold **L1** to sketch. The [black lamp on older Tekko builds](TRAVELERS_GUIDE.md#tors-window) is fixed in 0.67. The picture on the left comes from the handheld.
+At Ivi's, **Y** shows four paper patterns. Pick **Draw first** and press **A** to find an animal. Stand still nearby and hold **L1** to sketch. The [black lamp on older Tekko builds](guide/fieldbook.md#tors-window) is fixed in 0.67. The picture on the left comes from the handheld.
 
 Ivi's patient Tor has looked out at the same pear tree for a long time. See what happens when you bring him a drawing from farther away. **One lamp finishes the story.** Swapping lamps is free. Ask Ivi how he liked it, and you may find a little bit of the village waiting to go on your own windowsill.
 
@@ -579,7 +579,7 @@ Ivi's patient Tor has looked out at the same pear tree for a long time. See what
 |---|---|
 | ![The four patterns and a barley goose ready to hang](shots/torAfter.png) | ![A little pear tree with hanging fruit made from folded paper](shots/torHouse.png) |
 
-[Find the animals, hang the lamp and claim Tor’s gift](TRAVELERS_GUIDE.md#tors-window)
+[Find the animals, hang the lamp and claim Tor’s gift](guide/fieldbook.md#tors-window)
 
 ## The Age of Adventure
 
@@ -601,7 +601,7 @@ The next time you see the west gate, it might look a bit different.
 
 And when you get home, find **Len**. Ask about goats. Then try whistling.
 
-[Where to start, how to hold on and how to find the perches](TRAVELERS_GUIDE.md#the-shadow-shepherd) · [A story before bed](TRAVELERS_GUIDE.md#a-story-before-bed)
+[Where to start, how to hold on and how to find the perches](guide/discovery.md#the-shadow-shepherd) · [A story before bed](guide/caravan.md#a-story-before-bed)
 
 ### The Laurel Stair
 
@@ -619,7 +619,7 @@ The long way up starts near the charcoal burners. Climb the track where the cart
 
 There’s a question hiding here. Which way do the defenses face? Ask Fen on your way back. If the marks on the table remind you of something from Saltwake, take a description to Una and Bess. Try **R1** in a conversation, then come back later to hear the other half. Walk up to a ring on any of the four great doors. Press **A** to go in.
 
-[Travel directions and optional hints](TRAVELERS_GUIDE.md#two-roads-to-the-last-watch) · [What the guards knew](NARRATIVE.md#the-laurel-stair) (spoilers)
+[Travel directions and optional hints](guide/mountain.md#two-roads-to-the-last-watch) · [What the guards knew](lore/citadel.md#the-laurel-stair) (spoilers)
 
 **0.64 · Trace the road**
 
@@ -639,21 +639,21 @@ Run down the lane with Reed. Stop at a quiet spot and wait for those ears to tur
 
 **0.63 · The shell that sings**
 
-Take Cinder back to the broken egg beneath the watchtower. Press **A** and listen. Now find the little marks on [the height chart](TRAVELERS_GUIDE.md#a-song-for-the-mountain) and see if Pip knows what comes next.
+Take Cinder back to the broken egg beneath the watchtower. Press **A** and listen. Now find the little marks on [the height chart](guide/morning.md#a-song-for-the-mountain) and see if Pip knows what comes next.
 
 | The first three notes | Rime over the Twin Mills |
 |---|---|
 | ![Cinder sings into the shell](shots/nestSong.png) | ![Rime banks over the Kite Sea](shots/frostFlight.png) |
 
-Stop for a moment on a quiet stretch of road. Cinder will settle beside you. If Reed has come along, watch who turns to greet whom. Far to the north, [the White Spine post](TRAVELERS_GUIDE.md#flying-with-rime) has a dragon with a wingspan of fifteen metres. Catch the twist in the wingtips as you slow down for a delivery.
+Stop for a moment on a quiet stretch of road. Cinder will settle beside you. If Reed has come along, watch who turns to greet whom. Far to the north, [the White Spine post](guide/doors.md#flying-with-rime) has a dragon with a wingspan of fifteen metres. Catch the twist in the wingtips as you slow down for a delivery.
 
 **0.62 · Four feet off the ground**
 
-Feed [Rowan](TRAVELERS_GUIDE.md#a-shadow-for-rowan) three different apples. Take the post road at a walk, ease into a trot, then hold **L2** to gallop. Look sideways at the gold flags to catch the instant all four hooves leave the ground.
+Feed [Rowan](guide/weapons.md#a-shadow-for-rowan) three different apples. Take the post road at a walk, ease into a trot, then hold **L2** to gallop. Look sideways at the gold flags to catch the instant all four hooves leave the ground.
 
 ![Rowan at the seventh gate, 0.61.1 on the left and 0.62 on the right](shots/gallop14-pair.png)
 
-The young sunhart in [Ivi's book](TRAVELERS_GUIDE.md#ivis-field-guide) has lost a fork of its antlers. See the hollow tip? You can spot the same fawn in the wild. Out by the ford, watch the stone hound's ears. When they flatten and its shoulders drop, get ready to dodge.
+The young sunhart in [Ivi's book](guide/fieldbook.md#ivis-field-guide) has lost a fork of its antlers. See the hollow tip? You can spot the same fawn in the wild. Out by the ford, watch the stone hound's ears. When they flatten and its shoulders drop, get ready to dodge.
 
 | A whistle in the making | The leap at the ford |
 |---|---|
@@ -661,11 +661,11 @@ The young sunhart in [Ivi's book](TRAVELERS_GUIDE.md#ivis-field-guide) has lost 
 
 **0.61.1 · What did the bird carry?**
 
-Visit [Miss Lark's school](TRAVELERS_GUIDE.md#the-eighth-window) or climb aboard the last barge first. The children left part of a picture on each bank. Trace the brass on the boat, then see what fits in the bird's beak.
+Visit [Miss Lark's school](guide/morning.md#the-eighth-window) or climb aboard the last barge first. The children left part of a picture on each bank. Trace the brass on the boat, then see what fits in the bird's beak.
 
 ![The same blackboard in 0.61 on the left and 0.61.1 on the right](shots/drawing-pair.png)
 
-The [stone hawk](TRAVELERS_GUIDE.md#the-twelfth-ring) has a picture on its map tube, too. Follow the reeds to find the missing courier. Down at [the kiln](TRAVELERS_GUIDE.md#a-house-with-legs), the potter drew a plan for a house with room for six legs.
+The [stone hawk](guide/morning.md#the-twelfth-ring) has a picture on its map tube, too. Follow the reeds to find the missing courier. Down at [the kiln](guide/caravan.md#a-house-with-legs), the potter drew a plan for a house with room for six legs.
 
 **0.61 · A coat of your own**
 
@@ -683,7 +683,7 @@ New travelers can pick their build, trim, hair streak and cloak sign with **Sele
 
 That teapot just walked away.
 
-There's a family living in the crockery west of Saltwake. Two of them fit. The third keeps getting its knees wet. You can head straight for the salt pools on your first morning and [follow those little tracks](TRAVELERS_GUIDE.md#a-house-with-legs). Bring your sketchbook. Leave the sword at home.
+There's a family living in the crockery west of Saltwake. Two of them fit. The third keeps getting its knees wet. You can head straight for the salt pools on your first morning and [follow those little tracks](guide/caravan.md#a-house-with-legs). Bring your sketchbook. Leave the sword at home.
 
 | A kettle crab in the shallows | Two taps on the old mug |
 |---|---|
@@ -699,7 +699,7 @@ At the kiln you can turn a pot on the wheel and pick a glaze. Make one roomy eno
 
 Five neighbors bring five chairs to supper. Who's under the table asking for a slice of pie?
 
-Take a seat in [your cottage](TRAVELERS_GUIDE.md#a-room-of-your-own). There's a book on the arm of the chair. Read the first story, then ask Orrin about the ending. You might come back with an extra page.
+Take a seat in [your cottage](guide/caravan.md#a-room-of-your-own). There's a book on the arm of the chair. Read the first story, then ask Orrin about the ending. You might come back with an extra page.
 
 | A folktale by the bed | Two tired adventurers |
 |---|---|
@@ -707,7 +707,7 @@ Take a seat in [your cottage](TRAVELERS_GUIDE.md#a-room-of-your-own). There's a 
 
 Press **R1** anywhere inside to decorate. The little floor plan keeps the front door at the bottom. **Left / Right** picks the spot. **Up / Down** previews what fits. Move your chair, put up a picture from Blackroot or try building something with glass and honeycomb. You can preview every change, turn a keepsake toward the light and put things away for another day. If you've already earned the cottage, your key still fits.
 
-For the rug, quilt, banner and windowsills, walk to the **colored threads** opposite the door and press **A**. Try a color with **Left / Right**. **B** cancels, **A** keeps it. See [A Room of Your Own](TRAVELERS_GUIDE.md#a-room-of-your-own) for recipes and how to move a gift.
+For the rug, quilt, banner and windowsills, walk to the **colored threads** opposite the door and press **A**. Try a color with **Left / Right**. **B** cancels, **A** keeps it. See [A Room of Your Own](guide/caravan.md#a-room-of-your-own) for recipes and how to move a gift.
 
 | Which nook am I in? | Comparing the rug and quilt |
 |---|---|
@@ -719,7 +719,7 @@ For the rug, quilt, banner and windowsills, walk to the **colored threads** oppo
 
 ## A Light to Follow
 
-There’s a fire-tern with cold feet halfway down the hill to Saltwake. He can carry a spark, but he needs someone on the ground to ring the bell. Find him opposite the toll bowl. [Walk with Brass](TRAVELERS_GUIDE.md#a-light-to-follow) on your very first morning or bring the letter you found on the copper post.
+There’s a fire-tern with cold feet halfway down the hill to Saltwake. He can carry a spark, but he needs someone on the ground to ring the bell. Find him opposite the toll bowl. [Walk with Brass](guide/brindlewick.md#a-light-to-follow) on your very first morning or bring the letter you found on the copper post.
 
 | Brass hears the low bell | The last stretch of the salt road |
 |---|---|
@@ -733,7 +733,7 @@ Bess cuts glass for the lamps. Kit hauls salt up the steps. At midday they put d
 
 ## The Way Home
 
-Found a quiet spot you want to visit again? Leave a flag there. Each traveler can keep four favorite places. See the [waypoint guide](TRAVELERS_GUIDE.md#my-flags).
+Found a quiet spot you want to visit again? Leave a flag there. Each traveler can keep four favorite places. See the [waypoint guide](guide/brindlewick.md#my-flags).
 
 In Hearthvale, press **Select → A → R2** to open the map cursor. **L1** zooms out to show the whole trip. Move the stick, press **A** to preview the walk, then **A** to save and follow. **Y → A** at the cursor points you home to Brindlewick’s bell at any time. Watch the needle turn as you approach a bridge. When you arrive, your old quest takes over.
 
@@ -743,7 +743,7 @@ In Hearthvale, press **Select → A → R2** to open the map cursor. **L1** zoom
 
 ## South of the wedding tree
 
-Take the little road east of the sealed gate. Beyond the pass, the white pans of [Saltwake](TRAVELERS_GUIDE.md#saltwake) reflect the daylight. Walk across the Stitch to the lamp makers' roofs, climb the western headland or follow the striped tower to the end of the spit.
+Take the little road east of the sealed gate. Beyond the pass, the white pans of [Saltwake](guide/brindlewick.md#saltwake) reflect the daylight. Walk across the Stitch to the lamp makers' roofs, climb the western headland or follow the striped tower to the end of the spit.
 
 ![Above the evaporation pools on the first approach to Saltwake](shots/firstBrine.png)
 
@@ -753,9 +753,9 @@ A copper wire hangs high above the Bellcut. Someone once trusted it with the pos
 
 ![Riding the post cradle above the old tracks toward the west windlass](shots/copperAir.png)
 
-Walk south from Brindlewick, past the wedding tree. Look for the windlass, the three blue panes or the singers’ hollow. Press **A** and then **Y** to [try the machinery](TRAVELERS_GUIDE.md#when-the-wire-sang). You can go on your very first morning.
+Walk south from Brindlewick, past the wedding tree. Look for the windlass, the three blue panes or the singers’ hollow. Press **A** and then **Y** to [try the machinery](guide/brindlewick.md#when-the-wire-sang). You can go on your very first morning.
 
-Press **R1** during a conversation to [ask around](TRAVELERS_GUIDE.md#a-place-at-the-table). You can ask 24 people and creatures about their lives and discoveries. Some answers open up a conversation with someone else.
+Press **R1** during a conversation to [ask around](guide/brindlewick.md#a-place-at-the-table). You can ask 24 people and creatures about their lives and discoveries. Some answers open up a conversation with someone else.
 
 **Story so far**
 
@@ -769,7 +769,7 @@ Follow the road past the wedding tree. Beyond the last bend a copper wire stretc
 
 ![The moon over the sealed salt gate](shots/moonGate.png)
 
-[Story so far](TRAVELERS_GUIDE.md#story-so-far) · [The Bellcut](TRAVELERS_GUIDE.md#the-bellcut) · [The old clock](TRAVELERS_GUIDE.md#the-old-clock-remembers) · [Meet the pink sheep](TRAVELERS_GUIDE.md#a-hill-of-pink-sheep) · [Read Fox’s reply](TRAVELERS_GUIDE.md#a-letter-to-yesterday) · [Release checks](VALIDATION.md#0531--across-the-divide)
+[Story so far](guide/brindlewick.md#story-so-far) · [The Bellcut](guide/brindlewick.md#the-bellcut) · [The old clock](guide/morning.md#the-old-clock-remembers) · [Meet the pink sheep](guide/weapons.md#a-hill-of-pink-sheep) · [Read Fox’s reply](guide/letters.md#a-letter-to-yesterday) · [Release checks](archive/validation/08-050.md#0531--across-the-divide)
 
 ## First journeys
 
@@ -778,16 +778,16 @@ You can follow the village bell from Orrin’s doorstep or leave town right away
 * [Work at the bell](#work-at-the-bell) has small jobs for a few coins. Open the bell board and press **Y**.
 * [The Second Knock](#the-second-knock) opens at the bell board or on entering Bellbough. Follow the three east arches through Bellwater Falls and Blackroot.
 * [The Amber Caravan](#the-amber-caravan) starts with a broken wagon on the south side of Brindlewick.
-* [The Right to Refuse](TRAVELERS_GUIDE.md#the-right-to-refuse) begins when you enter any of the four Watch buildings. Examining clues outside is a separate investigation.
+* [The Right to Refuse](guide/mountain.md#the-right-to-refuse) begins when you enter any of the four Watch buildings. Examining clues outside is a separate investigation.
 * [A Sky to Share and The Hour They Kept](#the-vault-beneath-the-watch) follow the refusal at the Citadel. Use the star chart, the shutters, the furnace and the two bells.
-* [The Shadow Shepherd](TRAVELERS_GUIDE.md#the-shadow-shepherd) begins with a strange track in the birches below the Last Watch.
-* [The Road That Vanished](TRAVELERS_GUIDE.md#the-road-that-vanished) starts with an old milestone and a bridge over grass.
-* [The Forgotten Waterworks](TRAVELERS_GUIDE.md#the-forgotten-waterworks) changes the water above ground. Which way should it flow?
-* [The Twelfth Ring](TRAVELERS_GUIDE.md#the-twelfth-ring) follows a wedding post through the southern hills.
-* [A Letter to Yesterday](TRAVELERS_GUIDE.md#a-letter-to-yesterday) takes you through the treetops of Blackroot. You can change the color of your wings after the letter arrives.
+* [The Shadow Shepherd](guide/discovery.md#the-shadow-shepherd) begins with a strange track in the birches below the Last Watch.
+* [The Road That Vanished](guide/bellwater.md#the-road-that-vanished) starts with an old milestone and a bridge over grass.
+* [The Forgotten Waterworks](guide/bellwater.md#the-forgotten-waterworks) changes the water above ground. Which way should it flow?
+* [The Twelfth Ring](guide/morning.md#the-twelfth-ring) follows a wedding post through the southern hills.
+* [A Letter to Yesterday](guide/letters.md#a-letter-to-yesterday) takes you through the treetops of Blackroot. You can change the color of your wings after the letter arrives.
 
 ![An overlook above Brindlewick](shots/overlook.png)
 
 [Traveler’s guide](TRAVELERS_GUIDE.md) · [Valley map](shots/walkPreview.png) · [Field notes and recordings](FIELD_NOTES.md) · [What’s next](ROADMAP.md)
 
-Hearthvale spans 757 m east to west and about 1,010 m north to south at its widest points. There are 48 places to record and 6.14 km of lanes. The other walking landscapes are about 118 m across. Rime flies within a 192 m wide circle in the Kite Sea. The roads use short transitions at the arches. This is a development preview. The Age of Adventure follows The Long Road, and [The Age of Shadows](ROADMAP.md#from-the-watch-to-a-new-dawn) runs from the fort to the last meeting and home again. There is no co-op. See [research](RESEARCH.md) and [provenance](../THIRD_PARTY.md). Keep SDKs, saves and device-specific files out of Git.
+Hearthvale spans 757 m east to west and about 1,010 m north to south at its widest points. There are 48 places to record and 6.14 km of lanes. The other walking landscapes are about 118 m across. Rime flies within a 192 m wide circle in the Kite Sea. The roads use short transitions at the arches. This is a development preview. The Age of Adventure follows The Long Road, and [The Age of Shadows](archive/roadmaps/dawn.md#from-the-watch-to-a-new-dawn) runs from the fort to the last meeting and home again. There is no co-op. See [research](RESEARCH.md) and [provenance](../THIRD_PARTY.md). Keep SDKs, saves and device-specific files out of Git.

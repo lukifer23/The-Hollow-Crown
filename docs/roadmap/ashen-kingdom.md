@@ -1,0 +1,56 @@
+# The Ashen Kingdom
+
+**Optional campaign for 1.54–1.62.** Build it after Home by Supper. Keep [the earlier brief and moves](../archive/roadmaps/ash.md) alongside this one. Nothing here changes the ending of the Dragon Roads. A traveler can arrive without finishing the main story, buying a business or filling a collection.
+
+## The hour the ovens go cold
+
+Beyond a ridge of white ash every chimney bends toward the same black tower. At dusk the smoke goes backward. First the ovens cool. Then the streets darken. A baker wraps a warm brick in a towel and places it in a child’s hands. Above the valley, a palace without doors lights up one window at a time.
+
+Keep control in the player’s hands. They can help, follow the smoke, look at the ovens or leave. A soot line on the inside of a chimney, the pale imprint of the brick and the baker’s next round preserve the evidence. The scene can happen while the player is somewhere else.
+
+## The Keeper of the Last Fire
+
+The queen joined the hearths during the long night. It worked. Now that daylight has returned, a district that disobeys her can lose its heat. Opening every valve at once really is dangerous. Her lie is that only she can hold the keys. Let her be very good at this work, precise about its cost and frighteningly willing to choose who pays.
+
+Use the black tower’s window sequence and the intake of breath before the fires recede as a distant signature. At the audience, a window brightens when she restores heat to one household by name. She asks which household should pay for it. Leave the player time to refuse, name a contradiction they have found or ask to see the works. No joke interrupts the silence.
+
+**Naming and continuity remain open.** Queen Orra is a working name close to Orrin and Ondra. Check the full speaking cast and pronunciations before choosing one. Reconcile [the single sun and five fires](../lore/mystery.md), the Watch, the Briar King, the Ashen Colossus and Emberfall with the first evening established by 1.36. Give the local hearth network a source, an operator, a believable lifetime and a way to share control. Never replace the cause of Avarra’s night with this queen.
+
+In a warm room elsewhere, oven mice are trying to settle the legal definition of pie. One knows which bakery missed a delivery. A retired sweep curates a museum of what landed on his roof and keeps a dated collection of backwards soot. A small dragon returns stolen laundry folded into impossible shapes. Give them jobs, friendships and something they want after the heat comes back.
+
+## Release promises
+
+| Release | What changes for a traveler |
+|---|---|
+| 1.54 · The Bread That Wouldn’t Rise | Reach the settlement, investigate a heat transfer, restore the bakery and get past the ridge threat by skill or the sheltered gallery. Bring home a useful reversible equipment change. After saving, leaving and reloading, see a changed shop, service and conversation. |
+| 1.55 · The Road That Breathes | Follow an ash front by its advancing fringe and warning sounds. Mend shelters, choose courier routes, learn what heat seekers follow and open the Bellows. |
+| 1.56 · The Debt of Bells | Compare an allocation ledger, a bellkeeper’s story and a physical mark on a sealed kiln. File conflicting accounts in the casebook in any order. Allow deduction from sufficient evidence with an optional clue missing. Explore the Glass Abbey. |
+| 1.57 · The First Furnace | Demonstrate safely why opening every valve will fail. Rebuild a regulator at the forge, recover an old one or reopen a natural heat channel. Keep all three visible in the works and the streets, with distinct schedules and reactions. |
+| 1.58 · The Audience | Refuse the bargain, challenge it with evidence or investigate the engineer’s alternative route. An engineer can change allegiance upon seeing a workable alternative. Let a traveler who declines the audience learn the essential facts in the works. |
+| 1.59 · Safe and Sound, in the Ash | No new story. Test every approach, recovery from each mechanism, pacing, equipment balance, temporary magic, migration, heat effects and sustained handheld performance. |
+| 1.60 · The House of Winter and the First Ordinary Morning | Enter the palace from below. Defend the regulators actively or coordinate crews to reroute pressure. Let the player switch after failure. Offer both settlements either way. Give the morning back to the people, and sit down to breakfast. |
+| 1.61 · Practice | Repeat the challenge in empty practice armor or a voluntary competition. Keep the settled world intact. Offer a difficult noncombat ordeal, first-clear rewards, mastery goals and bounded repeat rewards. |
+| 1.62 · The Whole Road Again | Replay from fresh, old and finished travelers, including a traveler who never crosses the ridge. Vary clues, solutions, endings, equipment and linked replay. Revisit older regions and check who can know what. |
+
+## Three spaces to learn
+
+* **The Bellows Under the Wood.** Show a safe cycle of the central pressure engine. The upper walk reveals which passage will open. Its return shortcut leads to a landmark seen on entry. Counterweights let an observant traveler hold the route open without a timer.
+* **The Glass Abbey.** A frozen window casts a floor map. Heating the glass exposes writing and changes the projection. The journal keeps both observations. Route light and water down connected levels. A player who understands the projection early may open a shorter path.
+* **The Palace Without Doors.** Show the final chamber from below before it can be reached. Cross connected districts using earlier heat-routing lessons in a new arrangement. Provide alternate entries, an unlockable return lift and an optional lower vault. Allies should have places to work.
+
+For each, enter from the wrong side, backtrack, move an object, save and reload. Change gear mid-puzzle. Interrupt traversal, leave a fight, reset a mechanism, pass a companion through a narrow turn and aim the camera against a wall. Return after completion and after both endings. Preserve mandatory keys, reachable reset points and harmless arrival positions. A missing temporary bridge must never trap a traveler.
+
+## The morning after
+
+District custody can require mutual aid during a cold week. A public central hearth can spread the load while independent stewards watch an emergency override. Each gives something up. Neither leaves anyone able to cut the heat on a whim. Show who works the early shift, where a delivery goes, whose room was repaired, how the baker and engineer get along and which services open. Bring one consequence back to a familiar region. Leave time for breakfast without a new emergency.
+
+## Mastery
+
+Give an ordinary traveler a fair route through the same encounter used for all four builds.
+
+* **Hearthguard** takes pressure on a weighted guard and manages heat. Repositioning takes longer.
+* **Glasswalker** moves quickly across Frost footing in light equipment. A long defense costs more.
+* **Lantern Keeper** uses Glow and reflections to interrupt an unseen threat. Setting up leaves an opening.
+* **Greenwright** prepares tools, lures, roots and rescue shelter. It needs time and space.
+
+Working trials are **The Hollow Forge**, **The White Road** and **The Last Watchfire**. A voluntary return should offer practice without daily chores or ever-growing stats. [Equipment, artifacts and magic](equipment.md) · [Roadmap](../ROADMAP.md)

@@ -15,7 +15,7 @@ Run `./build.sh test` for sign and edge tests, full lane clearance at 20 cm inte
 
 Add height knots to `WATCH_GRADES` in `tools/bellcut.py` when editing the Laurel Stair, cart road or either cut between them. Each meeting point needs a common grade. The height compiler blends the first slopes into Greywater. Keep the court at 72 m. When editing a `last_watch` entry use kind, X, Z, half-width, half-depth and wall height. Towers use their radius for both horizontal values. Preserve a passage under both arches. The C bake includes the piers in routes and the artist’s arch dimensions live beside the collision shape in `hearth.h`.
 
-Use IDs 40–47 for the first eight discoveries on the pass, with the next free bits in the same [east record](ARCHITECTURE.md#terrain-at-the-last-watch). Stage the view in `watchCamera` at the actual location. Verify what the player reads against the physical object, particularly the lowest cup rim, the interrupted circle and the shape inside the frame. Try both `--width 320` and `--width 480` with `tools/tour.py --route watch`. Use the same evidence in question prerequisites. Recheck the visit in either order.
+Use IDs 40–47 for the first eight discoveries on the pass, with the next free bits in the same [east record](archive/architecture/signs.md#terrain-at-the-last-watch). Stage the view in `watchCamera` at the actual location. Verify what the player reads against the physical object, particularly the lowest cup rim, the interrupted circle and the shape inside the frame. Try both `--width 320` and `--width 480` with `tools/tour.py --route watch`. Use the same evidence in question prerequisites. Recheck the visit in either order.
 
 ## The Bellcut
 
@@ -218,7 +218,7 @@ The two new stories have persistent quest IDs 29 and 30. Their clues on the bell
 ## Iris's trading lines
 
 * Keep the order of `runs` in `src/game/freight.c`. The row is the permanent agreement number. Sign keys, existing visit records and the landing points are separate. Check two-way travel at every hour including after a reset. Preserve the ability to walk, supply a stop and ride home without booking an outbound seat.
-* Check both supply offers with the pantry discount applied to all five retail prices. Pay for a delivery once, never on opening a panel. Exercise a full purse, empty pack and a full stack. Recheck all Vico recipes as well as the direct sale prices. Measure costs with the actual traveler journeys in [validation](VALIDATION.md#070--six-feet-trading).
+* Check both supply offers with the pantry discount applied to all five retail prices. Pay for a delivery once, never on opening a panel. Exercise a full purse, empty pack and a full stack. Recheck all Vico recipes as well as the direct sale prices. Measure costs with the actual traveler journeys in [validation](archive/validation/13-069.md#070--six-feet-trading).
 * Use `content/conversations.json` for the family and witnesses. `IRIS_RULE` requires the actual inscription. New questions can depend on it across speakers. Leave both order-specific answers hidden if an older save knows neither. The wool handoff is a sequence of remembered answers, so re-reading a question never hands out extra wool. Exercise the final panel and the lamp with `basket` and `odyssey`.
 
 ## The bestiary
@@ -241,7 +241,7 @@ Each stand has one site, one stable bit and an authored name, clue, caption and 
 
 [The Last Shift](JOURNEY.md#the-last-shift) shows the matched views. The static pieces in [lastshift.c](../src/render/lastshift.c) and [vaultlife.c](../src/render/vaultlife.c) belong in the packed rooms. Check a view from the opposite wall at 480×360 before accepting overlapping planes. The side jets, desks, listening rings and boss floor have to read over the new work. Keep both boots and the blanket scrap visible. The nose of the cat is glass even before the player finds the middle tile.
 
-Use `nightprint` for five finds, `barge` for the sixth and `basket` to walk straight past. Keep each glint on the actual object. Use the full-size note view to check the object, the story text and the amount left behind. Never use the actor's visibility or camera to grant a reward. Check both parts of a [recovery byte](ARCHITECTURE.md#finds-left-for-travelers) against the full pack tests.
+Use `nightprint` for five finds, `barge` for the sixth and `basket` to walk straight past. Keep each glint on the actual object. Use the full-size note view to check the object, the story text and the amount left behind. Never use the actor's visibility or camera to grant a reward. Check both parts of a [recovery byte](archive/architecture/shelf.md#finds-left-for-travelers) against the full pack tests.
 
 ## Bellbough
 

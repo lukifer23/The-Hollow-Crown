@@ -1,0 +1,22 @@
+# Stories, places and possessions
+
+## Keep one identity through every view
+
+Start with [game.h](../../src/game/game.h), [profile.h](../../src/game/profile.h) and [storypages.h](../../src/game/storypages.h). Choose an unused permanent ID after the last one. Keep older IDs stable when the display order changes. Story leads, a bookmark, a visible row, a story picture and a side notice are different things. Review all [storage fields](storage.md) before adding a bit.
+
+1. Decide how the player hears about a journey, arrives early, declines, leaves, returns and completes it. Check [story](../../src/game/story.c), [journal](../../src/game/journal.c), [contents](../../src/game/contents.c) and [recap](../../src/game/recap.c). Check the next destination after every stage, including completion and an older load.
+2. Route hints through [whatnext](../../src/game/whatnext.c), [notices](../../src/game/notices.c) and [map states](../../src/game/farmap.c). A copied lead must survive a detour. Preserve a player's separate pin.
+3. Make people present and aware only where appropriate. [Routines](../../src/game/routines.c), [conversations](../../src/game/conversations.c), [Everybody](../../src/game/everybody.c) and [news](../../src/game/news.c) handle different pieces of that job. Set up repeat responses and a remembered consequence in an older place.
+4. Link creature knowledge to [folio](../../src/game/folio.c), [habitat](../../src/game/habitat.c), [wildlife](../../src/game/wildlife.c) and [the fieldbook](../../content/fieldbook.json). Contacts, subjects and [people pages](../../content/everybody.txt) are different namespaces. Pair each permanent leaf with an illustration and check the incomplete entry too. [Pets](../../src/game/pets.c), [friends](../../src/game/friends.c) and [together](../../src/game/together.c) distinguish ownership, companionship and tricks.
+
+## Combat and equipment
+
+[handling.c](../../src/game/handling.c) and [combat.c](../../src/game/combat.c) lead to [encounters.c](../../src/game/encounters.c), [bow.c](../../src/game/bow.c), [maul.c](../../src/game/maul.c), [Frost](../../src/game/frostwork.c) and [techniques](../../src/game/techniques.c). Match tell, hit, evade, block and recovery to the [stance](../../src/render/stance.c) on screen. Test interruption, a second foe, a missed attack and a failed escape. Keep a safe noncombat solution for a required story.
+
+[Items](../../src/game/items.c), [the cellar](../../src/game/trove.c), [finery](../../src/game/finery.c), [trades](../../src/game/trades.c) and [cooking](../../src/game/cooking.c) own distinct counters or bit fields. Show costs and ownership before committing. Confirm the whole transaction fits. Test cancellation, another purchase after a failed save, sell-back and repeated hand-ins. [Planned specialization](../roadmap/equipment.md)
+
+## Jobs and home
+
+A [job](../../src/game/jobs.c) has a permanent ID and a held slot. [Money](../../src/game/money.c), [freight](../../src/game/freight.c), [the inn](../../src/game/lodge.c) and local visits own credit and payout rules. Protect earned progress through midnight, fast travel and a reload. Test the journey with no investments.
+
+[Hillside](../../src/game/hillside.c), [room](../../src/game/room.c), [layout](../../src/game/layout.c) and [housemate](../../src/game/housemate.c) cover the cottage, occupied bays and shared life. Match interior and exterior changes to the same profile. Leave the door, stairs and companion path usable after every purchase and move. [Another Dawn](../../src/game/again.c) carries only the agreed pieces into a separate slot. Always test the source traveler after starting a replay.

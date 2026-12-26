@@ -1,0 +1,144 @@
+{
+  "baseline": "c2089fe",
+  "sources": {
+    "docs/VALIDATION.md": {
+      "parts": [
+        "docs/archive/validation/01-first-light.md",
+        "docs/archive/validation/02-011.md",
+        "docs/archive/validation/03-025.md",
+        "docs/archive/validation/04-032.md",
+        "docs/archive/validation/05-037.md",
+        "docs/archive/validation/06-041.md",
+        "docs/archive/validation/07-045.md",
+        "docs/archive/validation/08-050.md",
+        "docs/archive/validation/09-054.md",
+        "docs/archive/validation/10-059.md",
+        "docs/archive/validation/11-063.md",
+        "docs/archive/validation/12-067.md",
+        "docs/archive/validation/13-069.md",
+        "docs/archive/validation/14-071.md",
+        "docs/archive/validation/15-074.md",
+        "docs/archive/validation/16-078.md",
+        "docs/archive/validation/17-082.md",
+        "docs/archive/validation/18-086.md",
+        "docs/archive/validation/19-089.md",
+        "docs/archive/validation/20-094.md",
+        "docs/archive/validation/21-103.md",
+        "docs/archive/validation/22-0999.md",
+        "docs/archive/validation/23-0997.md",
+        "docs/archive/validation/24-0992.md",
+        "docs/archive/validation/25-097.md",
+        "docs/archive/validation/26-108.md",
+        "docs/archive/validation/27-111.md",
+        "docs/archive/validation/28-115.md",
+        "docs/archive/validation/29-120.md",
+        "docs/archive/validation/30-124.md",
+        "docs/archive/validation/31-128.md",
+        "docs/archive/validation/32-131.md"
+      ],
+      "sections": 428,
+      "normalized": "7d5738ede0fa54fdc917dd37af1c596db3415b5c0a5fb775958ce86f1a751a16"
+    },
+    "docs/HANDOFF.md": {
+      "parts": [
+        "docs/archive/handoffs/01-133.md",
+        "docs/archive/handoffs/02-119.md",
+        "docs/archive/handoffs/03-106.md",
+        "docs/archive/handoffs/04-0995.md",
+        "docs/archive/handoffs/05-087.md",
+        "docs/archive/handoffs/06-076.md",
+        "docs/archive/handoffs/07-earlier-checkpoints.md",
+        "docs/archive/handoffs/08-next.md"
+      ],
+      "sections": 76,
+      "normalized": "e0342d36e8018c68d4622e66d2404e5837aa041a19deca217bf3d9a90ffc792c"
+    },
+    "docs/TRAVELERS_GUIDE.md": {
+      "parts": [
+        "docs/guide/starting.md",
+        "docs/guide/watch.md",
+        "docs/guide/nightwardens.md",
+        "docs/guide/frontier.md",
+        "docs/guide/capital.md",
+        "docs/guide/caravan.md",
+        "docs/guide/mountain.md",
+        "docs/guide/discovery.md",
+        "docs/guide/brindlewick.md",
+        "docs/guide/bellwater.md",
+        "docs/guide/fieldbook.md",
+        "docs/guide/morning.md",
+        "docs/guide/weapons.md",
+        "docs/guide/skills.md",
+        "docs/guide/dragon-roads.md",
+        "docs/guide/starless.md",
+        "docs/guide/visitors.md",
+        "docs/guide/seasons.md",
+        "docs/guide/pastimes.md",
+        "docs/guide/business.md",
+        "docs/guide/doors.md",
+        "docs/guide/letters.md"
+      ],
+      "sections": 200,
+      "normalized": "421856e1ca945006a8e6e17554d3988d790a296fbfd36338fbabc65a0ad41297"
+    },
+    "docs/NARRATIVE.md": {
+      "parts": [
+        "docs/lore/mystery.md",
+        "docs/lore/campaign.md",
+        "docs/lore/letters.md",
+        "docs/lore/citadel.md",
+        "docs/lore/march.md",
+        "docs/lore/ending.md",
+        "docs/lore/home.md",
+        "docs/lore/music.md",
+        "docs/lore/isles.md",
+        "docs/lore/post.md"
+      ],
+      "sections": 67,
+      "normalized": "1721966bdc5d6115639429e9d08a59cce0cce233022073ebb8dc258e18965b42"
+    },
+    "docs/ARCHITECTURE.md": {
+      "parts": [
+        "docs/archive/architecture/engine.md",
+        "docs/archive/architecture/fights.md",
+        "docs/archive/architecture/people.md",
+        "docs/archive/architecture/country.md",
+        "docs/archive/architecture/navigation.md",
+        "docs/archive/architecture/passes.md",
+        "docs/archive/architecture/signs.md",
+        "docs/archive/architecture/interiors.md",
+        "docs/archive/architecture/budget.md",
+        "docs/archive/architecture/wardrobe.md",
+        "docs/archive/architecture/depths.md",
+        "docs/archive/architecture/shelf.md",
+        "docs/archive/architecture/capital.md",
+        "docs/archive/architecture/hearth.md",
+        "docs/archive/architecture/companions.md",
+        "docs/archive/architecture/post.md"
+      ],
+      "sections": 127,
+      "normalized": "06cdb67d07c69628bdd78298a09a77b7779993d8ddb29c4f120b7e4523e1b4ca"
+    },
+    "docs/ROADMAP.md": {
+      "parts": [
+        "docs/archive/roadmaps/foundations.md",
+        "docs/archive/roadmaps/chapters.md",
+        "docs/archive/roadmaps/ash.md",
+        "docs/archive/roadmaps/capital.md",
+        "docs/archive/roadmaps/dawn.md",
+        "docs/archive/roadmaps/review.md"
+      ],
+      "sections": 19,
+      "normalized": "abad20d45aadc755f0b4ba37f6877f367a5b73370a4d42c8be65261bb0773d7c"
+    },
+    "docs/TEKKO.md": {
+      "parts": [
+        "docs/archive/hardware/early.md",
+        "docs/archive/hardware/staging.md",
+        "docs/archive/hardware/home.md"
+      ],
+      "sections": 10,
+      "normalized": "ea84228eb025632f8960eb830ef657d49ff52a7db509487571002b6b43e6a766"
+    }
+  }
+}

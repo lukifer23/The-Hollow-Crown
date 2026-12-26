@@ -1,0 +1,21 @@
+# Simulation and controls
+
+## A frame
+
+[main.c](../../src/platform/main.c) chooses the data directory, starts SDL and the renderer, brings up sound and polls events. Normal play uses elapsed time at 60 simulation ticks per second with a six-step catch-up cap. Rendering may run at a different frequency. Benchmarks and snapshots read **two commands per frame**. A replay frame is a position in a recording. It cannot tell us how long an unaided person took to read a clue.
+
+[input.c](../../src/platform/input.c) combines one active controller, keyboard and mouse. Keep held and edge-triggered buttons separate and preserve settings for stick dead zones. [loop.c](../../src/game/loop.c) initializes the traveler, resumes the playable world and routes each step through playTick. Modal pages own their inputs. An action that opens a page must not confirm the next choice. After playTick, the deferred message, bell and travel ledger advance. The platform services a save request before the next presentation. [Storage details](storage.md)
+
+For a new prompt, check the hint, target availability and the exact action that consumes the key. Exercise an NPC, a doorway and a pickup in reach together. Re-enter from Pause or Talk with the button held, disconnect a controller and release. Use [pad.c](../../tests/pad.c), actual controller replays and [interaction testing](../../tests/mash.c).
+
+## Movement and travel
+
+* [world.c](../../src/game/world.c) builds the world and spatial queries. Ground collision, flightClear, cameraBlocked, sight lines, swept shots and recovery have different purposes. A decorative omission in the renderer must never open a passage. [region.c](../../src/game/region.c), [sites.c](../../src/game/sites.c) and each local plan keep places aligned with their owning region.
+* [motion.c](../../src/game/motion.c) handles people in the way, the traveler, jumping and camera obstruction. Follow [footwork](../../src/game/footwork.c) and [hoofbeats](../../src/game/hoofbeat.c) into the poses. Exercise hills, steps, narrow doorways, landings, camera turns and a companion catching up.
+* [navigation.c](../../src/game/navigation.c) and [directions.c](../../src/game/directions.c) handle reachability. Check a destination against [the world map](../../src/game/farmap.c), its local approach, signs, personal flags and [waybells](../../src/game/waybell.c). Test both arrival directions and a fresh load. Keep a safe place to stand when a temporary ride or puzzle ends.
+
+## The different flights
+
+Follow [flight.c](../../src/game/flight.c) for sky steering and its camera. The Dragon Roads add [Hop Hill](../../src/game/hophill.c), [post](../../src/game/postroads.c), [the school](../../src/game/warmrock.c) and [observations](../../src/game/kinds.c). [winds.c](../../src/game/winds.c) and [winds.h](../../src/game/winds.h) define the Weather Round, seven mounts, labels and chooser. [weatherround.c](../../src/game/weatherround.c) owns the actual course, steering, rescue approach and return. [peak.c](../../src/game/peak.c) owns squalls and Dudgeon. Draw what these systems decide in [render/winds.c](../../src/render/winds.c) and [render/peak.c](../../src/render/peak.c).
+
+Keep flight physics, controls and the camera in agreement across takeoff, slow hover, boost, low approach, missed gates and interrupted landing. Match a visible cue to every sound a player needs. Recheck [the two resolutions](../guide/dragon-roads.md#the-grumbling-peak) and [the latest technical notes](../archive/architecture/post.md) after changes.

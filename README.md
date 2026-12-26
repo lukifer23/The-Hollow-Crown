@@ -21,7 +21,9 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 | See the whole story in pictures (it gives everything away) | [The journey](docs/JOURNEY.md) |
 | Know what's new, or what's next | [Every version](docs/CHANGELOG.md) · [Roadmap](docs/ROADMAP.md) |
 | Put it on a Tekko, or update one | [Handheld setup](docs/TEKKO.md) |
-| Read or change the code | [How it's made](#engineering) |
+| Read or change the code | [Working handoff](docs/HANDOFF.md) · [How it's made](#engineering) · [Code map](docs/ARCHITECTURE.md) |
+| Check a build | [Evidence](docs/VALIDATION.md) · [Performance](docs/PERFORMANCE.md) · [Open issues](docs/KNOWN_ISSUES.md) |
+| Try a short playtest at home | [Optional play cards](docs/PLAYTESTING.md) |
 
 ## A look around
 
@@ -152,21 +154,21 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 | **1.15 · A Song for Everyone** | There's a bandstand on the green in Brindlewick, with eight empty chairs and a conductor called Quaver who can't play a note. Eight people you already know hum a tune each. Learn them all, on a whistle, a drum, a harp, a fiddle, bells and a horn, and there's a concert with everybody in it. Every button is a note that goes with all the others, so nothing you play is ever wrong. |
 | **1.14 · Four Seasons** | It has been summer for ever such a long time. By Izzy's weather station there's a wheel with four quarters, and it's stuck. Find the first leaf, the first snowflake and the first bud, hang them up and give it a push. Then the year goes round: orange leaves, snow on every roof, pink blossom, and two things to do in each. Vegetables and fish have favorite seasons too. |
 | **1.13 · Loose Threads** | Mabel at Lost Property has a bottom drawer. There are eight labels in it with nothing tied to them: a blue sock, a pair of shoes, a very late pear, the number a hundred. Everybody in the game has been missing something, and you're the one who goes everywhere. Take all eight home, and there's a blanket on your bed. |
-| **1.12 · The Second Hunt Book** | Dot has made a hunt book too, in crayon. There are four trails to follow across the open country, and at the end of each is something enchanted that wants settling: a plow that won't stop, a pump that's lost its bucket, a draught in seven scarves and a harp stuck in the middle of a tune. None of them was ever an animal. And Dot teaches you a song, so that anything tired can be sung to sleep instead. [How to find them](docs/TRAVELERS_GUIDE.md#dots-hunt-book) |
-| **1.11 · Home Sweet Home** | Good reasons to stay in. The cottage has grown a round tower with a flag on it, and behind a bookcase there's a snug: a fire to light, armchairs to sink into, and a friend who comes round when they see the smoke. At the round table there are sixteen jigsaws to do, which go up on the wall, and pairs, and four apples in a row against Pip, Velvet or the cat. And you can choose the colors, from the front door to the flames. [How to find it](docs/TRAVELERS_GUIDE.md#an-evening-in) |
-| **1.10 · Safe and Sound** | Nothing new to find. This one's for looking after what's here. Drawing people takes the handheld less work, so a crowd in Brindlewick runs a little better. If a console is left switched on for days, everybody still moves smoothly. And saves have been through the worst we could think of: 350,000 spoiled and forged ones, and not one of them stopped the game. [What was tested](docs/VALIDATION.md#110--safe-and-sound) |
-| **1.09 · A World That's Busy** | Things go by. A cart full of hay, a goose taking her class for a walk, somebody chasing a hat, a picnic on a sledge, a lantern walk, a snail race, a balloon and five more. Each keeps its own hours, and Ivi's book has an **I spy** page for the ones you've seen. The pets move better as well: Sasha's paws stay where she puts them and she really gallops, Stellum holds on to your shoulder and always lands, and Claude's coat is long and smooth from every side. [Where to look](docs/TRAVELERS_GUIDE.md#i-spy) |
-| **1.08 · Big and Beautiful** | The earliest places had become the plainest, so they've been dressed up. Every house in Brindlewick has something of its own now: spots on the sweet shop, painted flowers, brass cogs, flower boxes, climbing roses, windows in the roof and stones across the square. There are new things to walk to, as well: a broken arch and a hay stack in Windmere, a watchtower in the trees at Bellwater, an igloo with a light on, an arch of ice, and a ring of mushrooms that shine at night. [What changed](docs/VALIDATION.md#108--big-and-beautiful) |
-| **1.07 · In Motion** | Everybody moves better. The people in the newer towns used to spin round to look at you and stand like posts. Now they turn with proper steps, wave hello with an open hand, shift from foot to foot, stretch, scratch their heads, and use their hands and mouths when they talk. Stand still and you'll look about a bit too. Hares sit up, geese flap, lambs shake themselves, and wild animals turn their heads to watch you go by. Wick, the owls and Brass the lantern bird no longer spin on the spot, and the big wolf's tail has stopped thrashing about. [What changed](docs/VALIDATION.md#107--in-motion) |
-| **1.06 · Never Lost** | Click a stick and ask "What shall I do next?" There are always five ideas, and **A** takes you: lights come up along both sides of the path. Turn the page to ask where you can cook, fish, sleep or buy sweets, or where anybody is that you've met. For small hands, you can run without holding a button and let the camera turn itself. The needle can find its way into your cottage now, too. And two far-off places where the game sometimes couldn't save have been mended. [How it works](docs/TRAVELERS_GUIDE.md#what-shall-i-do-next) |
-| **1.05 · The Book of Everybody** | Ivi's book had eighty creatures in it and not one person. Una has sewn in more pages. Say hello to anybody, from a bellkeeper to a hen, and they get a page with their portrait on it. Get to know them and there's something in the margin. Anybody you haven't met is a shadow, with a clue, and **A** shows you the way. [How it works](docs/TRAVELERS_GUIDE.md#the-book-of-everybody) |
-| **1.04 · What Happened Next** | The bell has rung, and everybody has something to tell you about it. Look for the little speech bubbles: seventy-five people have news, from Orrin to a mole. And somebody has started putting a spare chair out. There's one in every town, no two match, and you can sit in all twelve. [How it works](docs/TRAVELERS_GUIDE.md#what-happened-next) |
+| **1.12 · The Second Hunt Book** | Dot has made a hunt book too, in crayon. There are four trails to follow across the open country, and at the end of each is something enchanted that wants settling: a plow that won't stop, a pump that's lost its bucket, a draught in seven scarves and a harp stuck in the middle of a tune. None of them was ever an animal. And Dot teaches you a song, so that anything tired can be sung to sleep instead. [How to find them](docs/guide/nightwardens.md#dots-hunt-book) |
+| **1.11 · Home Sweet Home** | Good reasons to stay in. The cottage has grown a round tower with a flag on it, and behind a bookcase there's a snug: a fire to light, armchairs to sink into, and a friend who comes round when they see the smoke. At the round table there are sixteen jigsaws to do, which go up on the wall, and pairs, and four apples in a row against Pip, Velvet or the cat. And you can choose the colors, from the front door to the flames. [How to find it](docs/guide/discovery.md#an-evening-in) |
+| **1.10 · Safe and Sound** | Nothing new to find. This one's for looking after what's here. Drawing people takes the handheld less work, so a crowd in Brindlewick runs a little better. If a console is left switched on for days, everybody still moves smoothly. And saves have been through the worst we could think of: 350,000 spoiled and forged ones, and not one of them stopped the game. [What was tested](docs/archive/validation/26-108.md#110--safe-and-sound) |
+| **1.09 · A World That's Busy** | Things go by. A cart full of hay, a goose taking her class for a walk, somebody chasing a hat, a picnic on a sledge, a lantern walk, a snail race, a balloon and five more. Each keeps its own hours, and Ivi's book has an **I spy** page for the ones you've seen. The pets move better as well: Sasha's paws stay where she puts them and she really gallops, Stellum holds on to your shoulder and always lands, and Claude's coat is long and smooth from every side. [Where to look](docs/guide/discovery.md#i-spy) |
+| **1.08 · Big and Beautiful** | The earliest places had become the plainest, so they've been dressed up. Every house in Brindlewick has something of its own now: spots on the sweet shop, painted flowers, brass cogs, flower boxes, climbing roses, windows in the roof and stones across the square. There are new things to walk to, as well: a broken arch and a hay stack in Windmere, a watchtower in the trees at Bellwater, an igloo with a light on, an arch of ice, and a ring of mushrooms that shine at night. [What changed](docs/archive/validation/26-108.md#108--big-and-beautiful) |
+| **1.07 · In Motion** | Everybody moves better. The people in the newer towns used to spin round to look at you and stand like posts. Now they turn with proper steps, wave hello with an open hand, shift from foot to foot, stretch, scratch their heads, and use their hands and mouths when they talk. Stand still and you'll look about a bit too. Hares sit up, geese flap, lambs shake themselves, and wild animals turn their heads to watch you go by. Wick, the owls and Brass the lantern bird no longer spin on the spot, and the big wolf's tail has stopped thrashing about. [What changed](docs/archive/validation/25-097.md#107--in-motion) |
+| **1.06 · Never Lost** | Click a stick and ask "What shall I do next?" There are always five ideas, and **A** takes you: lights come up along both sides of the path. Turn the page to ask where you can cook, fish, sleep or buy sweets, or where anybody is that you've met. For small hands, you can run without holding a button and let the camera turn itself. The needle can find its way into your cottage now, too. And two far-off places where the game sometimes couldn't save have been mended. [How it works](docs/guide/starting.md#what-shall-i-do-next) |
+| **1.05 · The Book of Everybody** | Ivi's book had eighty creatures in it and not one person. Una has sewn in more pages. Say hello to anybody, from a bellkeeper to a hen, and they get a page with their portrait on it. Get to know them and there's something in the margin. Anybody you haven't met is a shadow, with a clue, and **A** shows you the way. [How it works](docs/guide/pastimes.md#the-book-of-everybody) |
+| **1.04 · What Happened Next** | The bell has rung, and everybody has something to tell you about it. Look for the little speech bubbles: seventy-five people have news, from Orrin to a mole. And somebody has started putting a spare chair out. There's one in every town, no two match, and you can sit in all twelve. [How it works](docs/guide/seasons.md#what-happened-next) |
 
 [Every version](docs/CHANGELOG.md) · [What comes next](docs/ROADMAP.md) · [Everything found and fixed](docs/AUDIT.md)
 
 ## Play
 
-**On a Tekko that's already set up,** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu, updates and rollback](docs/TEKKO.md#home-menu)
+**On a Tekko that's already set up,** press Down three times from Barrelwing, then A on The Hollow Crown. The original Doom games remain under X → Left → Native. [Menu, updates and rollback](docs/TEKKO.md#launcher-and-updates)
 
 **On Linux:**
 
@@ -209,11 +211,11 @@ Select **New journey** and choose a cloak, hairstyle, hair color, skin tone and 
 
 **Change the camera** with **Start → Settings → Up three times → A**. This switches between Third person and First person. Press **B** twice to return. On goodluckOS, pressing Start and Select together can close the game.
 
-In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switches between hair and clothes and the finishing touches. **A** keeps everything, **B** cancels. [Wardrobe and cloak designs](docs/TRAVELERS_GUIDE.md#the-cottage-wardrobe)
+In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switches between hair and clothes and the finishing touches. **A** keeps everything, **B** cancels. [Wardrobe and cloak designs](docs/guide/caravan.md#the-cottage-wardrobe)
 
 ## Saving
 
-Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#if-the-battery-runs-out). The game writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
+Three independent slots save as you play. Choose **Save and return to title** in Pause before [shutting down](docs/TEKKO.md#keeping-your-place). The game writes format 29 and loads earlier profiles through format 28. Older builds may reject new entries even within format 29. Back up the whole save directory before downgrading.
 
 ## Your first morning
 
@@ -229,7 +231,7 @@ A few steps up the road, a man in a blue hat is standing underneath a bell. Ask 
 |---|---|
 | ![Talla offers three weapons](docs/shots/smithsCuff.png) | ![The sword, bow and staff in a new traveler's pack](docs/shots/firstWeapons.png) |
 
-**Follow the blue glass across the bridge.** Something heavy has been through the woods. The prints go the other way as well, through the village and out past Windmere. Keep an eye on the hound’s ears. Past the trees, the stair beneath the watchtower leads to a well with three doors. Take either side first. If you go home halfway through [the old clock puzzle](docs/TRAVELERS_GUIDE.md#the-old-clock-remembers), your lights stay lit.
+**Follow the blue glass across the bridge.** Something heavy has been through the woods. The prints go the other way as well, through the village and out past Windmere. Keep an eye on the hound’s ears. Past the trees, the stair beneath the watchtower leads to a well with three doors. Take either side first. If you go home halfway through [the old clock puzzle](docs/guide/morning.md#the-old-clock-remembers), your lights stay lit.
 
 | West of the well | The keeper starts a shock wave | What’s inside? |
 |---|---|---|
@@ -239,7 +241,7 @@ A few steps up the road, a man in a blue hat is standing underneath a bell. Ask 
 
 ## A sword, a bow and a spark
 
-Tap **Left** or **Right** to unfold a different weapon. Try these on the road or take a lesson from [Captain Clack](docs/TRAVELERS_GUIDE.md#fens-rooftop-lesson). For a closer look, press **Select → Right → X** to open the move guide. **Y** slows down the action.
+Tap **Left** or **Right** to unfold a different weapon. Try these on the road or take a lesson from [Captain Clack](docs/guide/skills.md#fens-rooftop-lesson). For a closer look, press **Select → Right → X** to open the move guide. **Y** slows down the action.
 
 | Try this | How it works |
 |---|---|
@@ -247,14 +249,14 @@ Tap **Left** or **Right** to unfold a different weapon. Try these on the road or
 | [Dive with Kestrel](docs/shots/kestrel.mp4) | Jump with **Y** and tap **X** near the top with Sunsteel drawn. Later, glide from a high place and fold the wings into a diving cut. |
 | [Ring a brass bird](docs/shots/sunstring.mp4) | Hold **L1**, pull back **R2** until the string sings, then release **R2**. Look for the first sun mosaic west of town and aim back toward the village. |
 | [Play Starweave](docs/shots/starweave.mp4) | At Magic rank 2, equip the Spark staff. Hold **L1** until numbers appear over nearby targets. Tap **X** to send a spark skipping from one to the next. |
-| [Breathe out Frost](docs/TRAVELERS_GUIDE.md#say-please-to-the-water) | Learn it from Joss in Bellbough. Hold **L1** and tap **A** to slow whatever is in front of you, then crack its shield with something heavy. |
+| [Breathe out Frost](docs/guide/nightwardens.md#say-please-to-the-water) | Learn it from Joss in Bellbough. Hold **L1** and tap **A** to slow whatever is in front of you, then crack its shield with something heavy. |
 | [Try the Tin Parade](docs/shots/parade.mp4) | Earn four feathers on the High Watch, then try the drum east of the stairs. A hit here costs a ribbon. Watch for the Grand Rook’s charge. |
 
 | Catch a strike | Make your own combination |
 |---|---|
 | ![The blue circle of Bell Ward after guarding](docs/shots/catch.png) | ![Two equipped Sunmarks in the Skills book](docs/shots/sunmarks.png) |
 
-Each of six skills unlocks a [Sunmark](docs/TRAVELERS_GUIDE.md#sunmarks). Wear two at once and switch for free. For a trip into the hills, take **Updraft** for a second jump and **Pocket Stove** to cook outdoors. When you're going underground, try **Slipcut** to turn a dodge into a rising attack and **Hearthfire** to heal for 32 mana. Step clear first. Your guard comes down when you cast.
+Each of six skills unlocks a [Sunmark](docs/guide/skills.md#sunmarks). Wear two at once and switch for free. For a trip into the hills, take **Updraft** for a second jump and **Pocket Stove** to cook outdoors. When you're going underground, try **Slipcut** to turn a dodge into a rising attack and **Hearthfire** to heal for 32 mana. Step clear first. Your guard comes down when you cast.
 
 ## Engineering
 
@@ -266,26 +268,26 @@ Recorded journeys played on real Tekko One handhelds, with a 480×360 world and 
 
 | Where | Average FPS | Measured with |
 |---|---:|---|
-| Windmere | 55.1 | [1.03](docs/VALIDATION.md#physical-103) |
-| The Drowned March | 55.1 | [1.03](docs/VALIDATION.md#physical-103) |
-| Blackroot | 55.0 | [1.03](docs/VALIDATION.md#physical-103) |
-| Bellbough | 53.8 | [1.03](docs/VALIDATION.md#physical-103) |
-| Brindlewick, turning right round beside the bell | 50.6 | [1.03](docs/VALIDATION.md#physical-103) |
-| Brindlewick, in a crowd of nine or ten | 44.1 | [1.04](docs/VALIDATION.md#physical-104) |
-| Emberfall, Hushwater, the Glass Coast and Briar Edge | 55.1 | [0.92](docs/VALIDATION.md#physical-092) |
-| King's Rest and the long hall | 55.0 and 55.1 | [0.91](docs/VALIDATION.md#physical-091) |
+| Windmere | 55.1 | [1.03](docs/archive/validation/21-103.md#physical-103) |
+| The Drowned March | 55.1 | [1.03](docs/archive/validation/21-103.md#physical-103) |
+| Blackroot | 55.0 | [1.03](docs/archive/validation/21-103.md#physical-103) |
+| Bellbough | 53.8 | [1.03](docs/archive/validation/21-103.md#physical-103) |
+| Brindlewick, turning right round beside the bell | 50.6 | [1.03](docs/archive/validation/21-103.md#physical-103) |
+| Brindlewick, in a crowd of nine or ten | 44.1 | [1.04](docs/archive/validation/20-094.md#physical-104) |
+| Emberfall, Hushwater, the Glass Coast and Briar Edge | 55.1 | [0.92](docs/archive/validation/19-089.md#physical-092) |
+| King's Rest and the long hall | 55.0 and 55.1 | [0.91](docs/archive/validation/19-089.md#physical-091) |
 
-The middle of Brindlewick is still the slowest place. About one frame in ten there is late, and one in four in a crowd. [Every measurement](docs/SPEED.md)
+Those short walks measured the busy parts of Brindlewick at the time. See [current timings and longer routes](docs/PERFORMANCE.md) and [earlier measurements](docs/SPEED.md).
 
 ```sh
 ./build.sh test               # Gameplay, sanitizers, saves, graphics, sound and controller checks
 ./build.sh check-routes       # Render all controller traces and verify saves
 ./build.sh check-visibility   # Compare against full scenery
-make check-map                # Probe 98,304 routes with riding clearance
-make check-flashes            # Look for anything that flickers, over every journey
-make check-mash               # Press everything, from the middle of every journey
-make check-jerks              # Follow everything with joints through every journey, and look for jumps
-make check-nosy               # Look at everything within reach, in any order, from every moment of every journey
+./build.sh check-map                # Probe 98,304 routes with riding clearance
+./build.sh check-flashes            # Look for anything that flickers, over every journey
+./build.sh check-mash               # Press everything, from the middle of every journey
+./build.sh check-jerks              # Follow everything with joints through every journey, and look for jumps
+./build.sh check-nosy               # Look at everything within reach, in any order, from every moment of every journey
 ROUTE=kettle ./build.sh capture  # Full walk with sound and pauses to read
 ROUTE=flags WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 ./build.sh package            # ARM SDK required
@@ -295,12 +297,12 @@ ROUTE=flags WIDTHS=480 SYNC_GPU=1 ./build.sh benchmark
 
 | Folder | What's in it |
 |---|---|
-| [src](src/) | The engine and the game, in C |
-| [content](content/) | Conversations, signs, the field book and maps, as plain data |
-| [tests](tests/) | Checks that play the game and look at it |
-| [tools](tools/) | Programs that build the art, the sound and the packages |
-| [packaging](packaging/) | What goes on the handheld |
-| [benchmarks](benchmarks/) | Raw recordings behind every number |
+| [src](src) | The engine and the game, in C |
+| [content](content) | Conversations, signs, the field book and maps, as plain data |
+| [tests](tests) | Checks that play the game and look at it |
+| [tools](tools) | Programs that build the art, the sound and the packages |
+| [packaging](packaging) | What goes on the handheld |
+| [benchmarks](benchmarks) | Raw recordings behind every number |
 
 | Document | For |
 |---|---|
