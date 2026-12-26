@@ -2,7 +2,7 @@
 
 **Latest release** [1.44 · Three Schools of Magic](archive/releases/1.44.md). Long-Road-1.44.tar.gz, 27,182,054 bytes. SHA-256 `a17ea549e3d3f01ea725dfeee8a72a6aeb2e01224f531ffd3954b14dda6b3b1a`.
 
-The [board correction](archive/releases/1.44.md#the-notice-at-osier) passed the original width test. Both latest journeys verify after a seeded reload on the host and the original Tekko. [Native and sanitizer checks](archive/releases/1.44.md#checks-on-the-host) passed. [ARM emulation](archive/releases/1.44.md#armv7-under-qemu) covers all 270 checks across two builds. The full movement and interaction sweeps passed on the first build.
+The [board correction](archive/releases/1.44.md#the-notice-at-osier) passed the original width test. Both latest journeys verify after a seeded reload on the host and the original Tekko. [Native and sanitizer checks](archive/releases/1.44.md#checks-on-the-host) passed. [ARM emulation](archive/releases/1.44.md#armv7-under-qemu) covers all 270 checks across two builds. The full movement and interaction sweeps passed on the first build. The [installed copy on the original](archive/releases/1.44.md#installed-on-the-original) reached the title in 1,659 ms.
 
 ## How to check a release
 
