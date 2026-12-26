@@ -1,11 +1,11 @@
 # Release evidence
 
-**Latest released build** [1.43 · The Art Pass](archive/releases/1.43.md), main. Local package build/archive/Long-Road-1.43.tar.gz, 26,960,236 bytes. SHA-256 `4b9259175973d0d565aa3bbad18ecd16ab382a2b1541714ad64b39b098336e47`.
+**Latest released build** [1.43a · A Way Back In](archive/releases/1.43a.md), main. Local package build/archive/Long-Road-1.43a.tar.gz, 26,948,512 bytes. SHA-256 `5cf0752b076259010bfd26f9cbd3a9f2c05a0a87f83d0f79b76f0efd741a9ff0`.
 
 * **Host and ARM.** 268 checks each on Linux, under sanitizers and in ARMv7 emulation. 139 journeys played and reloaded on the host. Each save matrix compared 3,043 requests.
-* **Presentation and abuse.** 983 comparisons with full geometry, 46,797 flashing samples, 15,842 lines and 139 simulated ten-minute input sessions. [Full interaction sweep, damage tests and corrections](archive/releases/1.43.md#checks-and-corrections).
-* **Physical.** [Third handheld](archive/releases/1.43.md#third-handheld) in isolation. End of footlights and end of odyssey, 10,258 frames and 108 durable saves. [Thirty pairs of views](archive/releases/1.43.md#what-the-camera-sees) in a separate diagnostic. [Both installed copies](archive/releases/1.42.md#installed-on-the-original-and-third) remain on 1.42.
-* **Human.** Can players tell who is talking by the face? Can they see the red path after dark? [Short test cards](PLAYTESTING.md)
+* **Presentation and abuse.** 983 comparisons with full geometry, 46,798 flashing samples, 15,845 lines and 139 simulated ten-minute input sessions. [Full interaction sweep and damage tests](archive/releases/1.43a.md#checks-and-corrections).
+* **Physical.** [Third handheld](archive/releases/1.43a.md#third-handheld) in isolation. Notices, Whatnow and the end of Odyssey, 14,350 frames and 141 durable saves. [Both installed copies](archive/releases/1.42.md#installed-on-the-original-and-third) remain on 1.42.
+* **Human.** Can someone returning after a break choose an invitation and find the person they want? [Short test cards](PLAYTESTING.md)
 
 ## How to check a release
 

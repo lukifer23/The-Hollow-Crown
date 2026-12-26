@@ -14,7 +14,9 @@ typedef struct {
     short kind, id;
 } Idea;
 typedef struct {
-    int tab, turn, from, row, count, at;
+    int tab;
+    unsigned turn;
+    int from, row, count, at;
     int lights; // Ticks left of the lights on the ground, after somebody asked
     Idea list[NEXT_MOST];
 } NextUp;

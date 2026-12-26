@@ -59,16 +59,36 @@ static const char *storyKind(int id) {
         return "Main story";
     case Q_STARS:
     case Q_TEAPOT:
+    case Q_WAVE:
+    case Q_PLAY:
+    case Q_TOPSY:
+    case Q_UM:
+    case Q_SKYFUL:
         return "The Age of Dawn";
+    case Q_POST:
+    case Q_WARM:
+    case Q_KINDS:
+    case Q_WINDS:
+    case Q_PEAK:
+    case Q_CROSS:
+    case Q_ROOST:
+    case Q_NIGHT:
+        return "Dragon Roads";
+    case Q_TRIALS:
+        return "Warden training";
     case Q_AMBER:
     case Q_PRINTER:
     case Q_TRACKS:
         return "Side adventure";
+    case Q_CASE:
+    case Q_MINUTE:
+    case Q_THIRD:
     case Q_WORKS:
     case Q_VANISHED:
     case Q_CABLE:
     case Q_WINDOW:
         return "Investigation";
+    case Q_CURTAIN:
     case Q_RIVER:
     case Q_RIME:
     case Q_RIDE:
@@ -101,12 +121,11 @@ static void noticesPanel(const Game *g) {
     if (!q->count) {
         icon(293, 122, 54, I_CHECK, TEAL);
         // Later chapters aren't posted yet. Never say there are none.
-        bool more = !(p->city & TOLD_QUILL), open = q->totals[LIST_OPEN];
-        label(-320, 210, 1, GOLD, more ? "Nothing new today" : "Every notice answered");
-        label(-320, 274, 0, CREAM,
-              more   ? "More go up when a chapter ends. Your quest list has the rest."
-              : open ? "Open the quest list to see which stories still need you."
-                     : "Every story in this book is complete. Enjoy the road!");
+        bool all = q->totals[LIST_DONE] == QUEST_COUNT;
+        label(-320, 210, 1, GOLD, all ? "All the stories told" : "Nothing new today");
+        label(-320, 274, 0, CREAM, q->totals[LIST_OPEN] ? "Look in Open for stories that still need you."
+                              : all ? "A fine day to visit old friends."
+                                    : "Keep exploring. More notices can go up later.");
         label(-320, 423, 0, CREAM, "Y   Work        R2   Quest list        B   Back");
         return;
     }
@@ -117,20 +136,28 @@ static void noticesPanel(const Game *g) {
         rect(41, y, 554, 34, hot ? SELECTED : 0x1a273e, 255);
         if (hot)
             rect(41, y, 4, 34, GOLD, 255);
-        icon(51, y + 4, 26, id < QUEST_COUNT ? questIcon(id) : I_COMPASS, hot ? GOLD : MUTED);
         const SideNotice *side = sideNotice(id - QUEST_COUNT);
-        label(87, y + 5, 0, hot ? GOLD : CREAM, "%s", side ? side->title : questTitle(id));
-        if (side) {
-            int area = sideArea(p, id - QUEST_COUNT);
-            if (areaPin(g) == area)
-                icon(372, y + 5, 23, I_PIN, TEAL);
-            label(582 - textWidth(places[area].name, 0), y + 5, 0, TEAL, "%s", places[area].name);
-            continue;
-        }
-        if (hasLead(p, id))
-            icon(398, y + 5, 23, p->tracked == id ? I_PIN : I_BOOK, TEAL);
-        const char *place = questRegion(id);
-        label(582 - textWidth(place, 0), y + 5, 0, TEAL, "%s", place);
+        int area = side ? sideArea(p, id - QUEST_COUNT) : -1;
+        bool pin = side ? areaPin(g) == area : p->tracked == id;
+        icon(51, y + 4, 26,
+             pin    ? I_PIN
+             : side ? I_COMPASS
+                    : questIcon(id),
+             pin   ? TEAL
+             : hot ? GOLD
+                   : MUTED);
+        const char *title = side ? side->title : questTitle(id);
+        const char *place = side ? places[area].name : questRegion(id);
+        const char *status = side                     ? "Side"
+                             : leadFirst(p, id) != id ? "First"
+                             : hasLead(p, id)         ? "Book"
+                                                      : "New";
+        label(87, y + 5, 0, hot ? GOLD : CREAM, "%s", title);
+        int right = 582 - textWidth(place, 0);
+        // The Looking Rooms need a little more space than most.
+        int middle = right - 9 - (textWidth(status, 0) + 1) / 2;
+        label(middle < 384 ? -middle : -384, y + 5, 0, hot ? CREAM : MUTED, "%s", status);
+        label(right, y + 5, 0, TEAL, "%s", place);
     }
     int chosen = q->ids[q->cursor];
     const SideNotice *side = sideNotice(chosen - QUEST_COUNT);
@@ -168,14 +195,13 @@ void contentsPanel(const Game *g) {
         return;
     }
     const QuestList *q = &g->index;
-    static const char *const names[] = {"All", "Open", "Here", "Side", "Done"};
+    static const char *const names[] = {"Book", "Open", "Here", "Side", "Done"};
     rect(0, 0, 640, 480, INK, 146);
     panel(17, 12, 606, 456);
     icon(41, 29, 36, I_BOOK, GOLD);
     label(89, 25, 1, GOLD, "Quest list");
     int left = pageCount(q->missing) + sidesOpen(&g->p);
-    if (left)
-        label(278, 32, 0, GOLD, "L2   Notices %d", left);
+    label(266, 32, 0, GOLD, "L2   Notices %d", left);
     label(-516, 32, 0, TEAL, "%d / %d done", q->totals[LIST_DONE], QUEST_COUNT);
 
     for (int i = 0; i < LIST_FILTERS; ++i) {
@@ -214,7 +240,7 @@ void contentsPanel(const Game *g) {
             continue;
         }
         if (g->p.tracked == id && !done)
-            icon(391, y + 7, 22, I_PIN, TEAL);
+            icon(375, y + 7, 22, I_PIN, TEAL);
         char dist[30];
         const char *tag = questRegion(id);
         bool here = !done && q->metres[id] >= 0;
@@ -246,7 +272,7 @@ void contentsPanel(const Game *g) {
           done ? outcome(&g->p, pick) : questStep(g, pick)->goal);
     label(-551, 363, 0, MUTED, "%d / %d", q->cursor + 1, q->count);
     label(50, 398, 0, GOLD, "%s",
-          hasPage(activeLeads(&g->p), pick) ? "Bell board lead" : storyKind(pick));
+          hasPage(activeLeads(&g->p), pick) ? "Copied lead" : storyKind(pick));
     label(233, 398, 0, MUTED, "Left / Right   Filter      Up / Down   Pick");
     label(-320, 430, 0, CREAM, "%s",
           done ? "A   Read        Y   Hint        B   Back"
@@ -277,4 +303,30 @@ void recapPanel(const Game *g) {
     label(-320, 424, 0, CREAM,
           n > 1 ? "Left / Right   Turn     A   Journal     B   Back"
                 : "A   Journal          B   Back");
+}
+
+// Even a currently locked notice needs a full page. Leave a gap either
+// side of the word in the middle, and three lines for the letter.
+bool proofNotices(const Save *p) {
+    bool ok = true;
+    for (int id = 0; id < QUEST_COUNT + SIDE_NOTICES; ++id) {
+        int k = id - QUEST_COUNT;
+        const SideNotice *side = sideNotice(k);
+        const char *title = side ? side->title : questTitle(id);
+        const char *place = side ? places[sideArea(p, k)].name : questRegion(id);
+        const char *paper = side ? side->paper : leadText(id);
+        const char *action = side ? side->action : leadAction(p, id);
+        int width = textWidth(side ? "Side" : "Book", 0);
+        if (textWidth(title, 0) + 87 + 6 > 384 - width / 2 ||
+            textWidth(title, 0) + width + textWidth(place, 0) + 15 > 582 - 87 ||
+            (!side && textWidth(storyKind(id), 0) > 175) ||
+            (id >= Q_VANISHED &&
+             (!paper || !*paper || !action || !*action || textWidth(action, 0) > 546 ||
+              proofParagraph(paper, 700, 240, 524, 0) > 315))) {
+            fprintf(stderr, "Check the notice for %s (%d + %d, action %d)\n", title,
+                    textWidth(title, 0), textWidth(place, 0), action ? textWidth(action, 0) : 0);
+            ok = false;
+        }
+    }
+    return ok;
 }

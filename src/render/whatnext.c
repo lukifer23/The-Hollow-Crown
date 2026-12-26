@@ -22,7 +22,7 @@ static int badge(Idea it) {
 }
 static const char *kindOf(const Save *p, Idea it) {
     return it.kind == IDEA_STORY     ? "Your story"
-           : it.kind == IDEA_CHAPTER ? "A new story"
+           : it.kind == IDEA_CHAPTER ? journalRow(p, it.id) < 0 ? "New" : "Book"
            : it.kind == IDEA_HELLO   ? "Somebody new"
            : it.kind == IDEA_SIDE    ? signedDanger(sideArea(p, it.id)) ? "Only if you want to" : "On the notice board"
            : it.kind == IDEA_PLACE   ? "Somewhere new"
@@ -58,7 +58,13 @@ void whatNextPanel(const Game *g) {
         icon(47, y + 6, 29, badge(u->list[i]), hot ? GOLD : TEAL);
         label(88, y + 9, 0, hot ? GOLD : CREAM, "%s", ideaTitle(g, u->list[i]));
         const char *where = places[ideaArea(g, u->list[i])].name;
-        label(595 - textWidth(where, 0), y + 9, 0, TEAL, "%s", where);
+        int right = 595 - textWidth(where, 0);
+        int middle = right < 416 ? right - 34 : 382;
+        if (u->list[i].kind == IDEA_CHAPTER)
+            label(-middle, y + 9, 0, hot ? CREAM : MUTED, "%s", kindOf(&g->p, u->list[i]));
+        if (u->list[i].kind == IDEA_STORY)
+            icon(middle - 11, y + 9, 22, I_PIN, TEAL);
+        label(right, y + 9, 0, TEAL, "%s", where);
     }
     Idea it = u->list[u->at];
     rect(33, 296, 574, 126, 0xf8e0b0, 255);
@@ -80,6 +86,10 @@ void whatNextPanel(const Game *g) {
 }
 // How wide the longest line is, for the check that nothing runs into anything.
 bool ideaFits(const Game *g, Idea it) {
+    if (it.kind == IDEA_CHAPTER &&
+        (textWidth(ideaTitle(g, it), 0) > 262 ||
+         textWidth(ideaTitle(g, it), 0) + textWidth(places[ideaArea(g, it)].name, 0) > 595 - 88 - 66))
+        return false;
     return textWidth(ideaTitle(g, it), 0) + textWidth(places[ideaArea(g, it)].name, 0) <= 595 - 88 - 14 &&
            proofParagraph(ideaWords(g, it), 700, 326, 540, 0) <= 426 && textWidth(ideaGoal(g, it), 0) <= 540;
 }

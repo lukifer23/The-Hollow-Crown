@@ -1,6 +1,6 @@
 # Capacity at Room to Grow
 
-These counts describe **1.43**. Regenerate the changing figures with `./build.sh check-capacity` and `./build.sh check-arm-capacity`. Run both after changing an ID, word, mask or storage owner. [headroom.c](../../tests/headroom.c) fails at a boundary or when the reserve drops below its ten-release allowance. Allowances are planning estimates, not measured growth. They leave time to split a range without reassigning a single earlier ID.
+These counts describe **1.43a**. Regenerate the changing figures with `./build.sh check-capacity` and `./build.sh check-arm-capacity`. Run both after changing an ID, word, mask or storage owner. [headroom.c](../../tests/headroom.c) fails at a boundary or when the reserve drops below its ten-release allowance. Allowances are planning estimates, not measured growth. They leave time to split a range without reassigning a single earlier ID.
 
 ## One traveler, for life
 

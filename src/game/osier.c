@@ -116,60 +116,10 @@ static StoryPages discoveredPages(const Save *p) {
             addPage(&pages, id);
     return pages;
 }
-StoryPages pendingStories(const Save *p) {
-    // Some people post only after their household is back together.
-    StoryPages posted = firstPages(QUEST_COUNT);
-    if (!(p->knock & RETURN_WIRE))
-        posted = withoutPages(posted, onePage(Q_LIGHT));
-    if (!(p->hold & OWL_BADGE))
-        posted = withoutPages(posted, joinPages(onePage(Q_WATERBELL), onePage(Q_TRACKS)));
-    if (!(p->march & CARRIED_WORD))
-        posted = withoutPages(posted, onePage(Q_KEEPER));
-    if (!(p->choir & HEARD_BREATHER))
-        posted = withoutPages(posted, onePage(Q_EMBER));
-    if (!(p->ember & PULLED_SPLINTER))
-        posted = withoutPages(posted, onePage(Q_DEEP));
-    if (!(p->deep & SANG_LOW))
-        posted = withoutPages(posted, onePage(Q_COAST));
-    if (!(p->coast & TOLD_MARRAM))
-        posted = withoutPages(posted, onePage(Q_CITY));
-    if (!(p->city & TOLD_QUILL))
-        posted = withoutPages(posted, onePage(Q_MEETING));
-    if (!journeyDone(p) || !(p->snow & WOKE_RIME))
-        posted = withoutPages(posted, onePage(Q_STARS));
-    if (!potOpen(p))
-        posted = withoutPages(posted, onePage(Q_TEAPOT));
-    if (!waveOpen(p))
-        posted = withoutPages(posted, onePage(Q_WAVE));
-    if (!playOpen(p))
-        posted = withoutPages(posted, onePage(Q_PLAY));
-    if (!topsyOpen(p))
-        posted = withoutPages(posted, onePage(Q_TOPSY));
-    if (!umOpen(p))
-        posted = withoutPages(posted, onePage(Q_UM));
-    if (!skyfulOpen(p))
-        posted = withoutPages(posted, onePage(Q_SKYFUL));
-    for (int id = Q_POST; id < QUEST_COUNT; id++)
-        if (!laterStory(id)->open(p))
-            posted = withoutPages(posted, onePage(id));
-    if (!(p->keeper & COURT_SIGNAL))
-        posted = withoutPages(posted, onePage(Q_PRINTER));
-    if (!(p->amber & AMBER_RETURN))
-        posted = withoutPages(posted, onePage(Q_BASKET));
-    return withoutPages(posted, discoveredPages(p));
-}
-StoryPages activeLeads(const Save *p) {
-    return anyPages(p->leads) ? withoutPages(p->leads, discoveredPages(p)) : (StoryPages){0};
-}
-bool hasLead(const Save *p, int id) {
-    return hasPage(p->leads, id);
-}
-// A locked lead directs the traveler to its prerequisite instead.
-StoryPages availableLeads(const Save *p) {
+// Some notices only go up when a household is back together. Others can
+// be read early, but point to a different page until a friend is ready.
+static StoryPages postedStories(const Save *p) {
     StoryPages blocked = firstPages(Q_VANISHED);
-    addPage(&blocked, Q_FLEET);
-    addPage(&blocked, Q_ORBITS);
-    addPage(&blocked, Q_VESPER);
     if (!(p->knock & RETURN_WIRE))
         addPage(&blocked, Q_LIGHT);
     if (!(p->hold & OWL_BADGE)) {
@@ -209,9 +159,27 @@ StoryPages availableLeads(const Save *p) {
         addPage(&blocked, Q_PRINTER);
     if (!(p->amber & AMBER_RETURN))
         addPage(&blocked, Q_BASKET);
-    if (!(p->tales & PIPES))
-        addPage(&blocked, Q_TABLE);
     return withoutPages(firstPages(QUEST_COUNT), blocked);
+}
+StoryPages pendingStories(const Save *p) {
+    return withoutPages(postedStories(p), discoveredPages(p));
+}
+StoryPages activeLeads(const Save *p) {
+    return anyPages(p->leads) ? withoutPages(p->leads, discoveredPages(p)) : (StoryPages){0};
+}
+bool hasLead(const Save *p, int id) {
+    return hasPage(p->leads, id);
+}
+// A locked lead directs the traveler to its prerequisite instead.
+StoryPages availableLeads(const Save *p) {
+    // These three go straight into the book when they open. They never
+    // need a copied lead, even when loading a traveler's older notebook.
+    StoryPages skip = onePage(Q_FLEET);
+    addPage(&skip, Q_ORBITS);
+    addPage(&skip, Q_VESPER);
+    if (!(p->tales & PIPES))
+        addPage(&skip, Q_TABLE);
+    return withoutPages(postedStories(p), skip);
 }
 StoryPages bookPages(const Save *p) {
     return joinPages(discoveredPages(p), p->leads);

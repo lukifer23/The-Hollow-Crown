@@ -917,9 +917,10 @@ static void valleyMap(Game *g) {
     } else if (look) {
         paragraph(places[p->area].name, 383, 96, 215, GOLD);
         paragraph(farStops[farStopOf(p->area)].words, 383, 136, 215, CREAM);
-    } else if (!g->pin && completed(p, p->tracked) && nextStory(p) >= 0) {
-        label(383, 96, 0, GOLD, "On the notice board");
-        paragraph(questTitle(nextStory(p)), 383, 136, 215, CREAM);
+    } else if (!g->pin && completed(p, p->tracked) && nextStory(p, 0) >= 0) {
+        int next = nextStory(p, 0);
+        label(383, 96, 0, GOLD, journalRow(p, next) >= 0 ? "In your book" : "On the notice board");
+        paragraph(questTitle(next), 383, 136, 215, CREAM);
     } else {
         label(383, 96, 0, GOLD, g->pin ? "Pinned route"
                                           : completed(p,p->tracked) ? "Finished" : "Quest route");

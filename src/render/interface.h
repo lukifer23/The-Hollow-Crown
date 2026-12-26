@@ -107,6 +107,7 @@ void reticle(const Game *g, int weaponId);
 int questIcon(int id);
 void whatNextPanel(const Game *g);
 bool ideaFits(const Game *g, Idea it);
+bool proofNotices(const Save *p);
 const char *questRegion(int id);
 void contentsPanel(const Game *g);
 void workPanel(const Game *g);

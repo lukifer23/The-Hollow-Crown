@@ -96,14 +96,18 @@ static bool calm(int k) { // For the bottom of the page, when you'd rather not b
 }
 // Five ideas: the long story, somebody, a notice, somewhere, and something
 // gentle. Whatever's missing is made up from the ones that are left.
-int whatNext(const Game *g, int turn, Idea out[IDEAS_SHOWN]) {
+int whatNext(const Game *g, unsigned turn, Idea out[IDEAS_SHOWN]) {
     const Save *p = &g->p;
     short side[SIDE_NOTICES], rest[ERRANDS], fresh[FAR_STOPS];
     int n = 0, sidesUp = sideOrder(p, side), rests = 0, places = 0;
-    int now = completed(p, p->tracked) ? -1 : p->tracked, next = nextStory(p);
-    add(out, &n, IDEAS_SHOWN, IDEA_STORY, now);
-    if (next != now)
-        add(out, &n, IDEAS_SHOWN, IDEA_CHAPTER, next);
+    int now = completed(p, p->tracked) ? -1 : p->tracked, next = nextStory(p, turn);
+    // Open on the tracked story. On More ideas, put the changing suggestion
+    // under the cursor so its directions can be read without moving first.
+    if (!turn)
+        add(out, &n, IDEAS_SHOWN, IDEA_STORY, now);
+    add(out, &n, IDEAS_SHOWN, IDEA_CHAPTER, next);
+    if (turn)
+        add(out, &n, IDEAS_SHOWN, IDEA_STORY, now);
     add(out, &n, IDEAS_SHOWN, IDEA_HELLO, nextFolk(p));
     int states[FAR_STOPS];
     farStates(p, states);
@@ -118,13 +122,13 @@ int whatNext(const Game *g, int turn, Idea out[IDEAS_SHOWN]) {
     int room = IDEAS_SHOWN - 1 - n, notices = room - somewhere;
     // Every other page gives one line to somewhere new. Carry straight on from
     // the last page, whatever it had room for, so that nobody's notice is ever skipped.
-    int from = turn / 2 * (2 * room - (places && room > 0)) + turn % 2 * room;
+    uint64_t from = (uint64_t)(turn / 2) * (2 * room - (places && room > 0)) + turn % 2 * room;
     for (int i = 0; i < notices && i < sidesUp; i++)
         add(out, &n, IDEAS_SHOWN - 1, IDEA_SIDE, side[(from + i) % sidesUp]);
     if (somewhere)
         add(out, &n, IDEAS_SHOWN - 1, IDEA_PLACE, fresh[turn / 2 % places]);
     for (int i = 0; n < IDEAS_SHOWN && i < rests; i++)
-        add(out, &n, IDEAS_SHOWN, IDEA_ERRAND, rest[(turn + i) % rests]);
+        add(out, &n, IDEAS_SHOWN, IDEA_ERRAND, rest[(turn % rests + i) % rests]);
     return n;
 }
 static int byName(const void *a, const void *b) {
@@ -202,8 +206,13 @@ const char *ideaWords(const Game *g, Idea it) {
     switch (it.kind) {
     case IDEA_STORY:
     case IDEA_CHAPTER: {
-        const Chapter *c = chapter(&g->p, leadFirst(&g->p, it.id));
-        return c ? c->hint : ideaGoal(g, it);
+        int id = leadFirst(&g->p, it.id);
+        const Chapter *c = chapter(&g->p, id);
+        if (c)
+            return c->hint;
+        // The bell and the hare predate the chapter table. Away from
+        // home a local hint can be for the room we're standing in.
+        return g->p.area == FIELD ? hintFor(g, id) : questStory(g, id);
     }
     case IDEA_HELLO:
         return folio[LEAF_FOLK + it.id].question;

@@ -17,6 +17,9 @@
 enum { FIRST_TAG = 16 + 4 * (3 FIELDS(FIELD)) };
 #undef FIELD
 
+void readJournal(Save saved, int n);
+void journalReport(const char *route);
+
 static Game g;
 static unsigned generations[TRAVELERS];
 static int largest;
@@ -350,11 +353,13 @@ int main(int argc, char **argv) {
         assert(g.card == CARD_OK && load(g.slot, &p) == SLOT_READY);
         compare(&before, p);
         last = roundTrip(&p, saves++ % TRAVELERS);
+        readJournal(p, saves);
         if (saves == 1)
             first = last;
     }
     assert(feof(f) && !ferror(f) && !fclose(f) && ticks && !(ticks % 2));
     assert(saves > TRAVELERS && verifyRun(&g, argv[2]));
+    journalReport(argv[2]);
     if (!strcmp(argv[2], "odyssey")) {
         experience(p);
         dense(p);

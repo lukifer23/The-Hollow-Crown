@@ -99,59 +99,58 @@ void openContents(Game *g) {
     g->sound = RUSTLE;
 }
 
-// The chapter that would be at the top of the board
-int nextStory(const Save *p) {
-    StoryPages up = pendingStories(p);
+// One order for the chapter suggestions, maps and bell board. With a
+// traveler, leave room between chapters for the local notices too.
+static int boardOrder(StoryPages up, const Save *p, int *order) {
+    int n = 0;
     for (int id = Q_POST - 1; id >= Q_LIGHT; --id)
         if (id != Q_TRACKS && hasPage(up, id))
-            return id;
-    for (int id = QUEST_COUNT - 1; id >= Q_POST; --id)
-        if (id < Q_CASE && hasPage(up, id))
-            return id;
-    if (hasPage(up, Q_TRACKS))
-        return Q_TRACKS;
+            order[n++] = id;
+    for (int id = Q_CASE - 1; id >= Q_POST; --id) // The post has waited three hundred years
+        if (hasPage(up, id))
+            order[n++] = id;
+    if (hasPage(up, Q_TRACKS)) // Dot's lamps can wait for the long story
+        order[n++] = Q_TRACKS;
+    for (int k = 0; p && k < SIDE_NOTICES; ++k)
+        if (sideOpen(p, k))
+            order[n++] = QUEST_COUNT + k;
     for (int id = Q_VANISHED; id < Q_LIGHT; ++id)
         if (hasPage(up, id))
-            return id;
+            order[n++] = id;
+    // No need to put Cobb ahead of an invitation someone is
+    // already following. His case can start on the first visit home.
     for (int id = Q_CASE; id < QUEST_COUNT; ++id)
         if (hasPage(up, id))
-            return id;
-    return -1;
+            order[n++] = id;
+    return n;
+}
+
+// A fresh lead comes before a page already in the book. Keep copied and
+// unfinished pages in the rotation, but a prerequisite isn't a second lead.
+int nextStory(const Save *p, unsigned turn) {
+    StoryPages book = bookPages(p);
+    int order[QUEST_COUNT], count = boardOrder(withoutPages(pendingStories(p), book), NULL, order);
+    int n = 0;
+    for (int i = 0; i < count; ++i) {
+        int id = order[i];
+        if (leadFirst(p, id) == id && !completed(p, id))
+            order[n++] = id;
+    }
+    for (int id = 0; id < QUEST_COUNT; ++id)
+        if (id != p->tracked && hasPage(book, id) && !completed(p, id) && leadFirst(p, id) == id)
+            order[n++] = id;
+    return n ? order[turn % n] : -1;
 }
 
 void showLeads(Game *g) {
     QuestList *list = &g->index;
     list->prior = list->count ? list->ids[list->cursor] : g->p.tracked;
     list->leads = true;
-    list->count = list->cursor = 0;
-    // The next chapter goes at the top, where nobody can miss it. Then the
-    // side adventures, and then everything that has been up since the start.
-    int order[QUEST_COUNT + SIDE_NOTICES], n = 0;
-    for (int id = Q_POST - 1; id >= Q_LIGHT; --id)
-        if (id != Q_TRACKS && hasPage(list->missing, id))
-            order[n++] = id;
-    for (int id = QUEST_COUNT - 1; id >= Q_POST; --id) // The post has waited three hundred years
-        if (id < Q_CASE && hasPage(list->missing, id))
-            order[n++] = id;
-    if (hasPage(list->missing, Q_TRACKS)) // Dot's lamps can wait for the long story
-        order[n++] = Q_TRACKS;
-    for (int k = 0; k < SIDE_NOTICES; ++k)
-        if (sideOpen(&g->p, k))
-            order[n++] = QUEST_COUNT + k;
-    for (int id = Q_VANISHED; id < Q_LIGHT; ++id)
-        if (hasPage(list->missing, id))
-            order[n++] = id;
-    // No need to put Cobb ahead of an invitation someone is
-    // already following. His case can start on the first visit home.
-    for (int id = Q_CASE; id < QUEST_COUNT; ++id)
-        if (hasPage(list->missing, id))
-            order[n++] = id;
-    for (int i = 0; i < n; ++i) {
-        int id = order[i];
-        if (id == list->prior)
-            list->cursor = list->count;
-        list->ids[list->count++] = id;
-    }
+    list->cursor = 0;
+    list->count = boardOrder(list->missing, &g->p, list->ids);
+    for (int i = 0; i < list->count; ++i)
+        if (list->ids[i] == list->prior)
+            list->cursor = i;
     g->sound = RUSTLE;
 }
 

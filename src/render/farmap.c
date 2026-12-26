@@ -103,7 +103,7 @@ void farMapPanel(const Game *g) {
         if (g->far.ring && state == PLACE_BEEN && i != here) // The bell there hums back
             icon(s->x + r - 7, s->y - r - 9, 17, I_BELL, 0xb0362f);
     }
-    int story = p->area, quest = completed(p, p->tracked) ? nextStory(p) : p->tracked;
+    int story = p->area, quest = completed(p, p->tracked) ? nextStory(p, 0) : p->tracked;
     const Task *deed = quest >= 0 ? journeysEnd(g, quest, &story) : NULL;
     int star = deed ? farStopOf(story) : -1;
     if (star >= 0 && states[star] != PLACE_HIDDEN) {

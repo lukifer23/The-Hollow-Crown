@@ -42,7 +42,9 @@ In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switc
 
 * **Select → R2** opens the list from the Quests tab. On a keyboard press **Tab → C**. The book starts with fifteen stories. As you meet people, find evidence or copy down a lead, you get more pages.
 * **Select → L2** takes you to the notices. On a keyboard use **Tab → Left Shift**. You can read them away from the bell. Open a notice with **A** to follow it on the map or **X** to head straight back outside with the needle set. If the page says **Follow first**, that’s the errand you need to do on the way.
-* **Here** sorts nearby open pages by distance. **Side** has its own list of small adventures. Press **Y** at the board to look for work.
+* The **Book** holds your pages. **Open** leaves out stories you’ve finished. **Here** sorts nearby open pages by distance. **Side** has its own list of smaller adventures. **Done** lets you look back.
+* On the board, **New** means it hasn’t gone into the book yet. **Book** means you’ve copied it. **First** points to something you need to do on the way. **Side** is a smaller adventure. **Y** shows work for hire.
+* Click either stick or press **H** for **What next?** Your current story comes first. Press **X** for a different idea. You can keep turning until you find something you like. The little pin marks the story you’re following.
 * You can read without changing your route. Choosing to follow replaces your current pin. You can come back for the other story later.
 
 ## Your first morning

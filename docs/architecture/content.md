@@ -9,6 +9,12 @@ Start with [game.h](../../src/game/game.h), [profile.h](../../src/game/profile.h
 3. Make people present and aware only where appropriate. [Routines](../../src/game/routines.c), [conversations](../../src/game/conversations.c), [Everybody](../../src/game/everybody.c) and [news](../../src/game/news.c) handle different pieces of that job. Set up repeat responses and a remembered consequence in an older place.
 4. Link creature knowledge to [folio](../../src/game/folio.c), [habitat](../../src/game/habitat.c), [wildlife](../../src/game/wildlife.c) and [the fieldbook](../../content/fieldbook.json). Contacts, subjects and [people pages](../../content/everybody.txt) are different namespaces. Pair each permanent leaf with an illustration and check the incomplete entry too. [Pets](../../src/game/pets.c), [friends](../../src/game/friends.c) and [together](../../src/game/together.c) distinguish ownership, companionship and tricks.
 
+### Which stories can I follow?
+
+[contents.c](../../src/game/contents.c) orders the bell board and the story rotation. Draw from pending stories outside the book, then open pages, once each. Check leadFirst before offering either. [whatnext.c](../../src/game/whatnext.c) keeps the tracked story in view. The turn number belongs to the open menu. Copying and following can change the save. Looking cannot.
+
+[reader.c](../../tests/reader.c) forks the controller at changes of page set, board, completed stories, area and tracker, and every 127th request. It follows the actual buttons both ways and tries a full rotation. The work board has its own five slots and changing suppliers. Keep its jobs separate from story pages.
+
 ## Combat and equipment
 
 [handling.c](../../src/game/handling.c) and [combat.c](../../src/game/combat.c) lead to [encounters.c](../../src/game/encounters.c), [bow.c](../../src/game/bow.c), [maul.c](../../src/game/maul.c), [Frost](../../src/game/frostwork.c) and [techniques](../../src/game/techniques.c). Match tell, hit, evade, block and recovery to the [stance](../../src/render/stance.c) on screen. Test interruption, a second foe, a missed attack and a failed escape. Keep a safe noncombat solution for a required story.

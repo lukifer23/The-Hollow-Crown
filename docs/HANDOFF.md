@@ -1,10 +1,10 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.43 · The Art Pass](archive/releases/1.43.md) on main. Long-Road-1.43.tar.gz. 66 stories, 139 journeys. [Before and after on the third handheld](gallery/art-pass.md).
+**Released** [1.43a · A Way Back In](archive/releases/1.43a.md) on main. Long-Road-1.43a.tar.gz. 66 stories, 139 journeys. Click a stick, press X and keep the old route in view.
 
-**In development** [1.43a · A Way Back In](ROADMAP.md#whodunits-friends-and-deep-places). A fresh traveler has 15 actionable story notices. More ideas in 1.43 keeps suggesting the same one. The book and the board need distinct labels for pages, leads and prerequisites.
+**In development** [1.43b · Time in Avarra](ROADMAP.md#whodunits-friends-and-deep-places). Preserve the old ledger, keep replays off the traveler’s clock and exercise large XP awards during interrupted writes. The next story at Osier crosses area 128.
 
-**Next action** check processes and held locks. Finish the 1.43a controller and recovery checks. Compare ideas on the bell board with the book and the stick prompt. Keep 0x200082 clear for the reader probe. The next story crosses area 128. Recheck identity and idle state before using any handheld.
+**Next action** check processes and locks, then check the clock and additional timing columns against identical routes. Reserve 0x200082 for the reader probe. Re-identify the original unit before isolated tests. Both installed copies are still on 1.42.
 
 * **Build** with ./build.sh desktop. Use ./build.sh test, ./build.sh emulate and ./build.sh package from the root. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

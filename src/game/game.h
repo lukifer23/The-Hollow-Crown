@@ -3127,7 +3127,7 @@ int mapRows(const Game *g);
 int mapSpot(const Game *g, int row);
 const char *spotKind(int site);
 const Task *journeysEnd(const Game *g, int quest, int *area);
-int nextStory(const Save *p);
+int nextStory(const Save *p, unsigned turn);
 void reachArea(Game *g);
 void openFarMap(Game *g);
 void farMapInput(Game *g, unsigned hit);
@@ -3402,7 +3402,7 @@ void populate(Game *g);
 bool hostile(const Game *g, int n);
 // Display only. A fading opponent can never be selected by aim or attacks.
 int frameOpponent(const Game *g);
-int whatNext(const Game *g, int turn, Idea out[IDEAS_SHOWN]);
+int whatNext(const Game *g, unsigned turn, Idea out[IDEAS_SHOWN]);
 int errandSite(const Game *g, int k);
 int ideaArea(const Game *g, Idea it);
 const char *ideaTitle(const Game *g, Idea it);

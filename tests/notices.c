@@ -30,6 +30,27 @@ void noticesWalk(void) {
     mark("boatFirst");
     press(B);
     assert(g.page == PLAY && !anyPages(g.p.leads) && g.p.tracked == Q_BELL);
+    // Nineteen notices, four of which point back to a prerequisite.
+    // Try every invitation before settling on the trip to the hall.
+    press(WONDER);
+    assert(g.page == WHAT_NEXT && g.next.list[0].kind == IDEA_STORY);
+    StoryPages offered = {0};
+    for (int i = 0; i < FIRST_BELL_NOTICES - 4; ++i) {
+        if (i)
+            press(X);
+        Idea it = g.next.list[i ? 0 : 1];
+        assert(it.kind == IDEA_CHAPTER && !hasPage(offered, it.id));
+        assert(journalRow(&g.p, it.id) < 0 && leadFirst(&g.p, it.id) == it.id);
+        assert(hasPage(pendingStories(&g.p), it.id));
+        addPage(&offered, it.id);
+        if (i == 1)
+            mark("secondInvitation");
+    }
+    press(X);
+    assert(g.next.list[0].kind == IDEA_CHAPTER && g.next.list[0].id == Q_LAMP);
+    mark("inTheBook");
+    press(B);
+    assert(g.page == PLAY && !anyPages(g.p.leads) && g.p.tracked == Q_BELL);
     use(NOTICEBOARD);
     press(UP);
     assert(g.index.ids[g.index.cursor] == Q_KNOCK && leadFirst(&g.p, Q_KNOCK) == Q_KNOCK);
@@ -101,7 +122,21 @@ void noticesWalk(void) {
     resumeTrip();
     assert(samePages(g.p.leads, onePage(Q_SHADOW)) && g.p.tracked == Q_WINGS &&
            goal(&g)->site == ROPE_DRUM);
+    // The copied lead is still available but never marked new. Follow it
+    // from the suggestions once, reload, then follow from the book too.
+    press(WONDER);
+    for (int i = 0; i < QUEST_COUNT && g.next.list[0].id != Q_SHADOW; i++)
+        press(X);
+    assert(g.next.list[0].kind == IDEA_CHAPTER && g.next.list[0].id == Q_SHADOW);
+    mark("oldInvitation");
+    press(A);
+    assert(g.page == PLAY && g.p.tracked == Q_SHADOW && g.next.lights);
+    resumeTrip();
+    assert(g.p.tracked == Q_SHADOW && samePages(g.p.leads, onePage(Q_SHADOW)));
     press(SELECT);
+    assert(g.row == Q_SHADOW);
+    press(UP);
+    assert(g.row == Q_WINGS);
     mark("confirmedCry");
     press(DOWN);
     assert(g.row == Q_SHADOW);
