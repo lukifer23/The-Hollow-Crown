@@ -4,7 +4,7 @@
 
 * **Host and ARM.** 268 checks each on Linux, under sanitizers and in ARMv7 emulation. 139 journeys played and reloaded on the host. Each save matrix compared 3,043 requests.
 * **Presentation and abuse.** 983 comparisons with full geometry, 46,797 flashing samples, 15,842 lines and 139 simulated ten-minute input sessions. [Full interaction sweep, damage tests and corrected exit check](archive/releases/1.42.md#checks-and-corrections).
-* **Physical.** [Third handheld](archive/releases/1.42.md#third-handheld) in isolation. The ends of footlights and odyssey on the released archive passed both reloads. 10,258 frames and 108 saves under 39 ms. [Installed versions](TEKKO.md#what-each-unit-ran) are tracked separately.
+* **Physical.** [Third handheld](archive/releases/1.42.md#third-handheld) in isolation. The ends of footlights and odyssey on the released archive passed both reloads. 10,258 frames and 108 saves under 39 ms. [Both installations](archive/releases/1.42.md#installed-on-the-original-and-third) reached the title. The original also completed the same 3,579-frame footlights segment. [Installed versions](TEKKO.md#what-each-unit-ran) are tracked separately.
 * **Human.** Can players find the free wire, use the depth signs and switch between pipes and sword? Does the seat facing the door make sense after the play? [Short test cards](PLAYTESTING.md)
 
 ## How to check a release

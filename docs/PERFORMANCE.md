@@ -8,6 +8,7 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 
 | Build, unit and trace | Play/s | Play p50 / p95 / p99 / max, ms | Peak KiB | Save frames | Save p50 / p95 / max, ms | Over 60 / over 100 |
 |---|---:|---|---:|---:|---|---|
+| [1.42 original, end of footlights](../benchmarks/tekko/1.42-original-footlights-480.csv.gz) | 54.9 | 18.14 / 18.30 / 19.18 / 36.93 | 49,228 | [34](../benchmarks/tekko/1.42-original-footlights-480-stages.csv.gz) | 11.62 / 14.94 / 14.99 | 0 / 0 |
 | [1.42 third, end of footlights](../benchmarks/tekko/1.42-third-footlights-480.csv.gz) | 54.7 | 18.14 / 18.36 / 19.51 / 36.46 | 48,568 | [34](../benchmarks/tekko/1.42-third-footlights-480-stages.csv.gz) | 11.57 / 13.48 / 36.80 | 0 / 0 |
 | [1.42 third, end of odyssey](../benchmarks/tekko/1.42-third-odyssey-480.csv.gz) | 53.0 | 18.14 / 19.14 / 36.35 / 41.36 | 46,560 | [74](../benchmarks/tekko/1.42-third-odyssey-480-stages.csv.gz) | 12.14 / 13.55 / 38.12 | 0 / 0 |
 | [1.41 third, full thirdcup a](../benchmarks/tekko/1.41-third-thirdcup-a-480.csv.gz) | 55.0 | 18.14 / 18.33 / 19.37 / 36.43 | 48,872 | [86](../benchmarks/tekko/1.41-third-thirdcup-a-480-stages.csv.gz) | 11.62 / 13.13 / 26.53 | 0 / 0 |

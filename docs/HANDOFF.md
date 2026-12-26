@@ -8,7 +8,7 @@
 
 * **Build** with ./build.sh desktop. Use ./build.sh test, ./build.sh emulate and ./build.sh package from the root. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.
-* **Devices** Original and third last installed 1.41. Second last installed 1.28. [Launch, test, backup and recovery history](TEKKO.md). Re-identify before use.
+* **Devices** Original and third last installed 1.42. Second last installed 1.28. [Launch, test, backup and recovery history](TEKKO.md). Re-identify before use.
 
 [Code map](ARCHITECTURE.md) · [Defects](KNOWN_ISSUES.md) · [Story](NARRATIVE.md) · [Players](PLAYTESTING.md) · [Earlier handoffs](archive/handoffs/README.md)
 
