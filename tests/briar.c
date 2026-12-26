@@ -100,14 +100,17 @@ void frostWalk(void) {
     pauseSteps(20);
     mark("frozenTub");
     readSite(FROST_TUB, "L1 and tap A", NULL);
-    // Nothing to hit out here. It's only pretty, and costs a little mana.
+    // The tub is a target. A real cast sends its paper boat skating.
     float mana = g.mana;
     markHeld("coldBreath", (Cmd){.held = L, .hit = L});
     pauseSteps(1);
     cmd((Cmd){.held = L | A, .hit = L | A});
     pauseSteps(20);
     assert(g.page == PLAY && g.mana < mana); // It works right where it was taught.
+    assert(g.magic.ice > 0);
+    mark("skatingBoat");
     pauseSteps(60);
+    assert(!g.magic.ice);
     resumeTrip();
     visitReader(SEDGE, NULL);
     greetReader(SEDGE, NULL);

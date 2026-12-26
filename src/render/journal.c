@@ -10,7 +10,7 @@ int questIcon(int id) {
         I_SHIELD, I_BOOK,    I_BOW,  I_PEOPLE, I_LEAF, I_BLOOM, I_COMPASS, I_BOOK,  I_LAMP,
         I_SUN,    I_BLOOM,   I_PAW,  I_PEOPLE, I_LAMP, I_SPARK, I_TEA,     I_PAW,   I_CROWN,
         I_LAMP,   I_COMPASS, I_SUN,  I_SHIELD, I_LAMP, I_PAW,   I_LEAF,    I_SPARK, I_BELL,
-        I_LAMP,   I_BELL,    I_PAW,  I_TEA,    I_HAMMER, I_LAMP, I_COMPASS, I_CROWN, I_SUN, I_SPARK, I_TEA, I_BLOOM, I_BELL, I_FAR, I_BOOK, I_SPARK, I_PAW, I_STOVE, I_BOOK, I_FAR, I_BELL, I_UPDRAFT, I_HOME, I_MOON, I_BOOK, I_HOME, I_SHIELD, I_PAW, I_TEA, I_FISH};
+        I_LAMP,   I_BELL,    I_PAW,  I_TEA,    I_HAMMER, I_LAMP, I_COMPASS, I_CROWN, I_SUN, I_SPARK, I_TEA, I_BLOOM, I_BELL, I_FAR, I_BOOK, I_SPARK, I_PAW, I_STOVE, I_BOOK, I_FAR, I_BELL, I_UPDRAFT, I_HOME, I_MOON, I_BOOK, I_HOME, I_SHIELD, I_PAW, I_TEA, I_FISH, I_LEAF};
     _Static_assert(COUNT(symbols) == QUEST_COUNT, "One icon per quest");
     return symbols[id];
 }
@@ -25,7 +25,7 @@ const char *questRegion(int id) {
         "Laurel Stair", "Last Watch",      "Pear tree",      "Ox road",     "Sky vault",
         "Noon Cage",    "West Weighhouse", "South wagon",    "Blackroot",   "Sky vault",
         "Bellbough",    "Owlhold",
-        "Drowned March", "Lamp road", "Drowned choir", "Emberfall", "Hushwater", "Glass Coast", "King's Rest", "Everywhere", "Starless Isles", "Halfway Rock", "Drip End", "Dawdle", "Topsy", "Um", "Everybody", "Post roads", "Warm Rock", "Six dragons", "Weather Round", "Grumbling Peak", "Reed Loft", "Dragon House", "Night run", "Brindlewick", "King's Rest", "Owlhold", "The fair", "Saltwake", "Osier"};
+        "Drowned March", "Lamp road", "Drowned choir", "Emberfall", "Hushwater", "Glass Coast", "King's Rest", "Everywhere", "Starless Isles", "Halfway Rock", "Drip End", "Dawdle", "Topsy", "Um", "Everybody", "Post roads", "Warm Rock", "Six dragons", "Weather Round", "Grumbling Peak", "Reed Loft", "Dragon House", "Night run", "Brindlewick", "King's Rest", "Owlhold", "The fair", "Saltwake", "Osier", "Osier"};
     _Static_assert(COUNT(names) == QUEST_COUNT, "One label per quest");
     return names[id];
 }
@@ -526,7 +526,7 @@ static void skills(Game *g) {
         static const char *const how[TRADES] = {"Plant, water and pick at the Muddy Knees Club.", "Knock on rocks with a blue seam.", "Follow fresh prints. Pick the right feet."};
         label(54, 336, 0, GOLD, "%s", does[g->row - SKILL_COUNT]);
         label(54, 371, 0, CREAM, "%s", how[g->row - SKILL_COUNT]);
-        label(-320, 417, 0, CREAM, "A   Club book       X   Bestiary       B   Close");
+        label(-320, 417, 0, CREAM, "%s", p->school & MET_CRESS ? "A  Club   X  Bestiary   L2  Magic   B  Close" : "A   Club book       X   Bestiary       B   Close");
         return;
     }
     const Discipline *d = disciplines + g->row;
@@ -564,6 +564,8 @@ static void skills(Game *g) {
         practice = "Pierce   /   A full Sunstring hits twice in a line.";
     label(54, 371, 0, CREAM, "%s", practice);
     label(-320, 417, 0, CREAM, "%s",
+          p->school & MET_CRESS ? (keepsakes(p) ? "A  Marks   X  Book   Y  Keepsakes   L2  Magic   B  Close"
+                                               : "A  Sunmarks   X  Bestiary   L2  Magic   B  Close") :
           keepsakes(p) ? "A  Sunmarks    X  Bestiary    Y  Keepsakes    B  Close"
                        : "A   Sunmarks       X   Bestiary       B   Close");
 }

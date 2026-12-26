@@ -8,6 +8,7 @@ The Hollow Crown runs on the Tekko One and on Linux. The game is C, SDL2 and GLE
 | [Walking, travel and flight](architecture/simulation.md#movement-and-travel) | [world.c](../src/game/world.c) owns collision and recovery. [motion.c](../src/game/motion.c) owns the walk and camera. The Weather Round has its own flight controller. |
 | [Story and daily life](architecture/content.md) | [game.h](../src/game/game.h) owns permanent identifiers and working state. Persist story IDs, never visible list positions. |
 | [Experience, mastery and the ledger](architecture/progression.md) | [progress.c](../src/game/progress.c) owns experience and ranks. Keep earned knowledge, prepared abilities and the traveler’s clock separate. |
+| [Magic and bindings](architecture/magic.md) | [Field magic](../src/game/fieldmagic.c) owns temporary effects. The lessons, wheel and one setting on the guard belong to the traveler. |
 | [Fighting, making and trading](architecture/content.md#combat-and-equipment) | Equipment, moves, cosmetics, jobs and tills each have a specific owner. Protect one-time rewards across saves. |
 | [Save files](architecture/storage.md) | [profile.h](../src/game/profile.h) and [save.c](../src/platform/save.c) define the traveler and disk contract. A failed commit must stay visible. |
 | [Pictures and sound](architecture/presentation.md) | [gpu.c](../src/render/gpu.c), [scenery.c](../src/render/scenery.c) and [mixer.c](../src/audio/mixer.c) own submission, retained geometry and voices. |

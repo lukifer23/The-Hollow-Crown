@@ -159,6 +159,7 @@ static void compare(const Save *p, const Save back) {
     CHECK(braid);
     CHECK(thirdCup);
     CHECK(curtain);
+    CHECK(school);
     CHECK(winds);
     CHECK(kinds);
     CHECK(warm);

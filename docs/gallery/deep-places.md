@@ -52,4 +52,14 @@ After the last lamp in Saltwake, [count the cups](../guide/thirdcup.md). The hig
 
 The seat facing the door is for the person who waits until everyone’s out. You can leave it empty. Go back to Rill for Little Rue’s play. Her gran went back for the lids on the school desks. Just in case.
 
+## The first willow
+
+On the way back from the lake, have a look inside the green arch. Cress has two thousand cuttings from the last willow. Today the sun is making her wheel run backwards and the bank is drying out.
+
+| Cress at the glasshouse | Joss’s little red sail | A light in Emberfall |
+|---|---|---|
+| ![Cress inside the nursery](../shots/millrace/cressCounts.png) | ![A paper boat on the ice](../shots/millrace/jossAgain.png) | ![A tiny sun shining in the ice over a valve](../shots/millrace/sunInTheIce.png) |
+
+[Take a lesson](../guide/millrace.md) · [See the boat, Whorl and the willow bed in motion](../shots/millrace/theWheel.mp4)
+
 [Back to the journeys](../JOURNEY.md) · [All the pictures](../GALLERY.md)

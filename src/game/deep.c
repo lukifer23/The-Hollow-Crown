@@ -1,4 +1,4 @@
-#include "game.h"
+#include "fieldmagic.h"
 #include "earnings.h"
 
 bool validDeep(const Save *p) {
@@ -589,14 +589,17 @@ bool askGlow(Game *g, Cmd *c) {
         g->attack || g->dodge || g->parade.active)
         return false;
     bool dark = p->area >= LISTENING_MINE && p->area <= UNLIT_ROOMS;
-    if (!dark && ((!outside(p->area) && p->area != VAULT && !signedDanger(p->area)) || !foesNear(g, GLOW_REACH + 2)) && propNear(g, ASKS_GLOW, GLOW_REACH) < 0)
+    bool lens = canReflect(g);
+    if (!dark && !lens && !((p->school & PAN_LESSON) && outside(p->area)) &&
+        ((!outside(p->area) && p->area != VAULT && !signedDanger(p->area)) || !foesNear(g, GLOW_REACH + 2)) &&
+        propNear(g, ASKS_GLOW, GLOW_REACH) < 0)
         return false;
     for (int n = 0; n < ENCOUNTERS; n++)
         if (hostile(g, n) && g->enemy[n].pulse && (g->enemy[n].wind || g->enemy[n].wave) &&
             dist(g->enemy[n].x - p->x, g->enemy[n].z - p->z) < 9)
             return false;
     c->hit &= ~Y;
-    if (dark && !signedDanger(p->area)) { // Nobody draws a staff in Hushwater. Cupped hands will do.
+    if (lens || (dark && !signedDanger(p->area))) { // No staff needed in town.
         if (g->mana < GLOW_COST)
             note(g, "Glow needs 16 mana");
         else {
@@ -614,12 +617,19 @@ void glowSpell(Game *g) {
     g->fight.glow = GLOW_TICKS + (p->deep & SPARE_LIGHT ? GLOW_TICKS / 2 : 0) + (treasured(p, POCKET_DARK) ? GLOW_TICKS / 3 : 0);
     g->sound = MAGIC;
     askProps(g, ASKS_GLOW, GLOW_REACH);
+    if (p->school & PAN_LESSON) {
+        fieldMagic(g, BRIGHT_HAND);
+        if (p->school & BRIEF_GLOW)
+            g->fight.glow /= 2;
+        else
+            g->fight.glow += 120;
+    }
     for (int n = 0; n < ENCOUNTERS; n++) {
         Enemy *e = g->enemy + n;
         if (!canChill(g, n) || is(encounters[n].kind, LEADER) || dist(e->x - p->x, e->z - p->z) > GLOW_REACH ||
             !clear(p->area, p->x, p->z, e->x, e->z))
             continue;
-        e->stun = DAZZLE;
+        e->stun = DAZZLE + (p->school & BRIEF_GLOW ? 42 : 0);
         e->wind = e->drive = 0;
         e->state = RECOVER;
         e->flash = 6;

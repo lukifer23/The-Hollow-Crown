@@ -2718,6 +2718,49 @@ def the_highest_mark(a):
         a.line(HONEY, 4, (139-i*12,112+i*12), (158-i*10,132+i*13))
 
 
+def three_hands(a):
+    # Paper, the seed on the sail, and Tuck's light caught between.
+    a.stars()
+    a.halo(92, 72, 56)
+    a.disc(92, 72, 40, HONEY, RUST, 4)
+    a.disc(92, 72, 34, GILT)
+    for y, c in ((114, PINE), (145, SEA), (172, INK)):
+        a.poly(c, (0,y+17), (70,y-8), (130,y), (168,y-15), (168,192), (0,192))
+        for i in range(4):
+            x = 13+i*46
+            a.line(MINT, 2, (x,y+12-i*4), (x+14,y+9-i*4))
+    a.poly(INK, (15,98), (65,106), (97,52), (109,96), (158,80), (124,140), (51,148))
+    a.poly(MILK, (43,128), (96,59), (120,122))
+    a.poly(MINT, (96,59), (120,122), (91,127))
+    a.poly(POP, (23,104), (100,117), (151,87), (120,135), (54,143))
+    a.poly(WINE, (55,137), (149,90), (118,133))
+    a.line(PINE, 4, (96,68), (92,39))
+    a.poly(MINT, (93,45), (61,41), (53,24), (79,26))
+    a.poly(SEA, (93,39), (101,20), (125,17), (119,31))
+    a.flare(38,75,MILK,11)
+    a.flare(127,62,MILK,7)
+
+
+def two_thousand(a):
+    a.stars()
+    a.halo(74, 98, 60)
+    a.disc(74, 98, 46, MILK, HONEY, 4)
+    a.poly(INK, (0,116), (61,128), (134,111), (168,116), (168,192), (0,192))
+    for x,y,s in ((16,122,0.5),(140,119,0.79),(46,129,0.64),(116,128,0.56),(85,131,1.0)):
+        a.line(GILT, 3, (x,y-3), (x-4,y+15), (x+7,y+25), (x-5,y+43))
+        a.line(RUST, 2, (x-2,y+16), (x-15,y+21), (x-18,y+30))
+        a.line(RUST, 2, (x+5,y+26), (x+17,y+32))
+        a.line(PINE, 6, (x,y), (x+5,y-27*s), (x-8,y-49*s),(x,y-89*s))
+        for sign, i in ((-1,0),(1,1),(-1,2),(1,3)):
+            u=x+4-i*2
+            v=y-(30+14*i)*s
+            def point(dx,dy):
+                return (u+sign*dx*s, v+dy*s)
+            a.poly(PINE,point(0,0),point(12,-17),point(42,-23),point(30,-4),point(22,2))
+            a.poly(MINT,point(1,0),point(12,-14),point(40,-21),point(18,-6))
+    a.flare(84,32,GILT,12)
+
+
 def main():
     pages = [(morning, WINE, POP), (tune, INDIGO, SEA), (road, PINE, MILK),
              (wheel, INK, SEA), (school, INK, PINE), (band, INDIGO, WINE),
@@ -2752,11 +2795,12 @@ def main():
     pages[86:86] = [(a_loose_end, PINE, WINE), (just_the_one, INDIGO, PINE)]
     pages[88:88] = [(through_the_floor, PINE, INDIGO), (the_highest_mark, INDIGO, SEA)]
     pages[90:90] = [(give_me_line, PINE, INDIGO), (one_seat_backwards, INDIGO, WINE)]
-    assert len(pages)==95
+    pages[92:92] = [(three_hands, INDIGO, SEA), (two_thousand, PINE, WINE)]
+    assert len(pages)==97
     # As many rows as it takes. The game counts the same way.
     art = Image.new("RGB", (W*8, H*((len(pages)+7)//8)), INK)
     for i, (carve, top, bottom) in enumerate(pages):
-        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<50 else i-38 if i<52 else i+60 if i<82 else i-68 if i<84 else i+58 if i<86 else i+74 if i<90 else i+86 if i<92 else i-76, top, bottom)
+        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<50 else i-38 if i<52 else i+60 if i<82 else i-68 if i<84 else i+58 if i<86 else i+74 if i<90 else i+86 if i<92 else i+91 if i<94 else i-78, top, bottom)
         carve(page)
         art.paste(page.finish(), (i%8*W, i//8*H))
     target = Path("build")

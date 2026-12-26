@@ -20,6 +20,8 @@ Select **New journey** and choose a cloak, hairstyle, hair color, skin tone and 
 | Switch weapons | Left and Right | Left and Right |
 | Quick item | Down | Down |
 | Face forward or call Rowan | Tap or hold Up | Tap or hold Up |
+| [Frost, Glow or Growing](millrace.md#in-the-world) | Hold L1, then tap A, Y or click either stick | Hold F, then E, Space or H |
+| [Magic notes](millrace.md#learning-a-hand) | In Skills after meeting Cress, press L2 | Left Shift in Skills |
 | What shall I do next? | Click either stick | H |
 | Journal and pause | Select and Start separately | Tab and Escape |
 | [Grand Bestiary](../JOURNEY.md#the-grand-bestiary) | Select, Right twice, X | Tab, Right twice, X |

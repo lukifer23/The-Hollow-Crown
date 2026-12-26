@@ -481,6 +481,7 @@ int main(int argc, char **argv) {
                 !i                                                                  ? "first"
                 : old != g.page || area != g.p.area                                 ? "transition"
                 : g.page == GREEN_PAGE && (g.green.mode == STAGE_FIGHT || g.green.mode == BELOW_WATER) ? "play"
+                : g.page == MILL_PAGE && g.mill.mode == MILL_DUEL                 ? "play"
                 : g.page == YARD_PAGE && g.yard.mode == YARD_FLOOR                   ? "play"
                 : g.page == SKY_LIFT                                                ? "flight"
                 : g.page == PLAY || (g.page == ROOT_RUN && g.leaf.state == CARVING) ? "play"

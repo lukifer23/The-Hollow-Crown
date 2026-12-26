@@ -36,7 +36,7 @@ static void firstMap(void) {
     g.page = MAP;
     g.bookTab = QUESTS;
     directions = 0;
-    journalInput(&g, (Cmd){.held=B, .hit=B});
+    journalInput(&g, (Cmd){.held = B, .hit = B});
     assert(g.page == BOOK && g.row == g.p.tracked && !directions);
     g.page = MAP;
     int rows = mapRows(&g);
@@ -52,7 +52,8 @@ static void firstMap(void) {
     }
     // Also ensure the budget actually includes lookups.
     assert(directions > 0 && directions < 3u * AREAS * AREAS);
-    printf("PASS closing Hush without a route lookup, %u first-use queries across %d maps, none on repeats\n",
+    printf("PASS closing Hush without a route lookup, %u first-use queries across %d maps, none on "
+           "repeats\n",
            directions, AREAS);
 }
 

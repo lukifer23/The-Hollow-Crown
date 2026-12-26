@@ -640,9 +640,27 @@ def room_budget(frames):
         assert count == len(order) <= 4 and sum(held.values()) <= 2048*1024
         yield area, built, hit, drop
 
+def with_nursery(frames, minimum):
+    # Watch the actual room. A frame returning to the title may still
+    # remember the player's last area while drawing a different place.
+    limits = dict(tris=21100, actor_tris=9400, calls=14, room_bytes=412*1024)
+    high = dict.fromkeys(limits, 0)
+    seen = 0
+    for row in frames:
+        if row["render_area"] == "128":
+            seen += 1
+            for name in limits:
+                high[name] = max(high[name], int(row[name]))
+        yield row
+    assert seen >= minimum and high['room_bytes'] > 0, (seen, high)
+    for name, value in high.items():
+        assert value <= limits[name], (name, value, limits[name])
+    print("PASS willow nursery", seen, "frames", high)
+
+
 def room_journey(frames):
     builds=hits=drops=0
-    for area,built,hit,drop in room_budget(frames):
+    for area,built,hit,drop in room_budget(with_nursery(frames, 1350)):
         builds+=built
         hits+=hit
         drops+=drop
@@ -674,8 +692,10 @@ chapters = ("dawnCard", "songCard", "roadCard", "waterCard", "classCard",
 case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel",
                 "keelFirst", "lastDrawing", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor",
                 "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo", "launchWire", "allTwentyThree", "allTwentyFour", "allTwentyFive", "nightBorrower", "fiveSuns", "walkHome",
-                "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","allThirty","allThirtyOne","allThirtyTwo","allThirtyThree","allThirtyFour","allThirtyFive","allThirtySix","allThirtySeven","allThirtyEight","allThirtyNine","allForty","insideTheRim","litSky","snailSky","aSeaAbove","nightMail","skyAtHome","sweetDreams","glowFromIris","uphillAndDown","fiveLines","fullCompany","buyCordial","theCompany","fortyThree","mist","oldRecording","heronTailor","tallaAtForge","vicoBox","sixBrakes","torDone","torGift","paperTree","torHouse","littleWing","wetBoots","trough"),
+                "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","allThirty","allThirtyOne","allThirtyTwo","allThirtyThree","allThirtyFour","allThirtyFive","allThirtySix","allThirtySeven","allThirtyEight","allThirtyNine","allForty","insideTheRim","litSky","snailSky","aSeaAbove","nightMail","skyAtHome","sweetDreams","glowFromIris","uphillAndDown","fiveLines","fullCompany","buyCordial","theCompany","fortyThree","mist","oldRecording","heronTailor","tallaAtForge","vicoBox","sixBrakes","torDone","torGift","paperTree","torHouse","littleWing","wetBoots","trough",
+                "lateFrost","shadowOfTheCatch","iceInTheReeds","twoDrops","aNoseForApples","whereItGoes","safePassage"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True,metrics=room_journey)
+nursery_pages = {name: case[name] for name in ("lateFrost", "shadowOfTheCatch", "iceInTheReeds", "twoDrops", "aNoseForApples", "whereItGoes", "safePassage")}
 # The actual atlas, in reading order. Detect a cropped print, swapped page
 # or a black texture on the GLES2 path at reduced world resolution.
 printed = Path("build/chapters.bin").read_bytes()
@@ -2612,3 +2632,62 @@ least(reeds, "theShowStarts", (123,122,256,269), lambda r,g,b: b>86 and b>r*1.52
 least(reeds, "theShowStarts", (420,157,516,283), cheeks, 72)
 least(reeds, "anotherShow", (210,102,397,216), brass, 416)
 print("PASS hood, flippers, charge line, sweep, shutter, front seat, two actors and an encore")
+
+
+# At 480 wide look below the captions. The glass roof used to fill
+# the screen while the controller could still finish all three bouts.
+school = capture(("theGreenArch glassInTheMorning cressCounts theFirstBed feedTheShoot "
+                  "jossAgain theSkater aBoatInTheTub aYardOfIce redValve frostOnCopper sunInTheIce bendTheLight printsInFlour "
+                  "aBrownPip leafLikeAHand threeHands aMasterInPearl wakesForLettuce shineFromTheSide "
+                  "whenTheShellTurns beforeTheSpring cuttingsTake littleLunch").split(),
+                 route="build/millrace.txt", index="build/millrace-points.txt",
+                 width=480, verify=True, metrics=lambda frames: list(room_budget(with_nursery(frames, 2000))))
+assert len({pic.tobytes() for pic in school.values()}) == len(school)
+def amber_glass(r, g, b):
+    return r > 184 and g > 112 and b < 125
+
+def sap(r, g, b):
+    return g > 119 and g > r + 11 and b < 158
+
+def ice_shard(r, g, b):
+    return b > 160 and g > 125 and r < 153
+
+least(school, "theGreenArch", (114,137,442,353), lambda r,g,b: g>98 and g>r+36 and b>65, 13900)
+least(school, "glassInTheMorning", (70,64,590,192), lambda r,g,b: g>131 and b>123 and r<g-8, 22500)
+least(school, "cressCounts", (214,37,401,180), lambda r,g,b: r>139 and g<r*.68 and b<88, 4150)
+for name in ("feedTheShoot", "aYardOfIce", "bendTheLight"):
+    least(school, name, (23,84,340,378), amber_glass, 1380)
+# Check the water inside the rim, the red sail, the boat in the other
+# channel and a light above the cooled pipe. A wooden lid, the cloak
+# and a passing lamp all used to cover parts of the lesson.
+least(school, "jossAgain", (155,94,465,286), ice_shard, 17800)
+least(school, "jossAgain", (155,94,465,286), lambda r,g,b: r>151 and g<r*.61 and b<87, 411)
+least(school, "theSkater", (248,172,348,248), ice_shard, 695)
+least(school, "aBoatInTheTub", (234,201,292,258), lambda r,g,b: r>171 and g>130 and b>64 and r>b+28, 85)
+least(school, "sunInTheIce", (268,172,345,263), ice_shard, 510)
+least(school, "sunInTheIce", (268,172,345,263), lambda r,g,b: r>177 and g>157 and r>b+20, 200)
+least(school, "redValve", (154,70,414,345), lambda r,g,b: r>155 and r>1.7*g and b<96, 490)
+least(school, "frostOnCopper", (164,86,464,350), ice_shard, 470)
+least(school, "printsInFlour", (82,124,277,308), lambda r,g,b: r>167 and g>130 and 64<b<187, 710)
+least(school, "aBrownPip", (181,122,394,288), lambda r,g,b: r>150 and g<99 and b<93, 653)
+least(school, "leafLikeAHand", (220,12,466,220), sap, 1370)
+least(school, "leafLikeAHand", (184,92,317,232), lambda r,g,b: r>139 and g<92 and b<82, 73)
+for name in ("shineFromTheSide", "whenTheShellTurns", "beforeTheSpring"):
+    least(school, name, (60,79,570,399), lambda r,g,b: r>146 and r>g*1.3 and b<120, 93400)
+least(school, "shineFromTheSide", (201,103,328,217), amber_glass, 650)
+least(school, "whenTheShellTurns", (180,265,352,401), ice_shard, 1390)
+least(school, "beforeTheSpring", (218,109,383,235), sap, 475)
+least(school, "cuttingsTake", (145,104,594,307), sap, 1590)
+print("PASS nursery light, lessons, field signs, the beetle and three clear sparring windows")
+
+# The peaceful answers are on the connected journey, along with the
+# belated Frost lesson and a different way of finding the windfall.
+for page in ("shadowOfTheCatch", "iceInTheReeds", "twoDrops"):
+    least(nursery_pages, page, (20, 84, 340, 376), amber_glass, 350)
+least(nursery_pages, "aNoseForApples", (26, 83, 541, 338), lambda r,g,b: g>105 and b>99 and r<154, 2000)
+least(school, "wakesForLettuce", (276, 138, 427, 270), lambda r,g,b: g>102 and b>73 and g>r+22, 775)
+least(school, "littleLunch", (130, 157, 248, 266), sap, 110)
+for page in ("whereItGoes", "safePassage"):
+    least(nursery_pages, page, (227, 146, 410, 248), lambda r,g,b: r>95 and g>r and b<116, 50)
+assert nursery_pages['whereItGoes'].tobytes() != nursery_pages['safePassage'].tobytes()
+print("PASS a lettuce for Whorl and the extra cutting on the way to Osier")

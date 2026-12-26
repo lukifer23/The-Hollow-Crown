@@ -248,6 +248,7 @@ typedef struct {
     uint16_t wildLife[WILD_PAGES]; // Eight neighbors, and the frames they go in. See wilds.h.
     unsigned frames;
     unsigned thirdCup; // Saltwake, the scales and three invitations
+    unsigned school; // Osier nursery, spells and the guard setting
     unsigned curtain; // The theater under Osier
     unsigned braid; // Pockets, the finder’s loop and how the party walks
     unsigned trials; // Owlhold crossings, bouts and the interchangeable fitting

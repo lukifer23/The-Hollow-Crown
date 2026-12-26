@@ -70,6 +70,25 @@ def run(directory, task):
     subprocess.run([*sys.argv[1:], directory, task], check=True)
 
 
+# One synthetic Odyssey traveler with both clocks set. The 1.43b writer
+# accepted each of these four positions unchanged. Compare every byte
+# except the new revision number, relocated coordinates and checksum.
+bank = bytes.fromhex(Path('tests/fixtures/old-bank-143b.hex').read_text())
+assert signed(bank[:-4]) == bank
+for area, x, z in ((31, -9.54, -7.52), (41, 6.86, -.74), (44, 7.34, -11.42), (100, 6.04, -11.12)):
+    with TemporaryDirectory() as directory:
+        old = signed(bank[:16] + pack('<I', area) + bank[20:80] + pack('<ff', x, z) + bank[88:-4])
+        original_bank = Path(directory) / 'dawn-0-1.save'
+        original_bank.write_bytes(old)
+        run(directory, 'newWorkshop')
+        assert original_bank.read_bytes() == old
+        new = (Path(directory) / 'dawn-0-0.save').read_bytes()
+        assert new[16:80] == old[16:80] and new[88:-4] == old[88:-4]
+        u, v = unpack_from('<ff', new, 80)
+        assert .01 < (u-x)**2 + (v-z)**2 < 9
+        assert signed(new[:-4]) == new
+
+
 with TemporaryDirectory() as directory:
     v1 = Path(directory)/'dawn-0-1.save'
     v2 = Path(directory)/'dawn-0-0.save'
@@ -890,6 +909,8 @@ with TemporaryDirectory() as directory:
                       current[:52]+pack('<I',9999)+current[56:92]+pack('<II',0x200081,90001),
                       current[:52]+pack('<I',9999)+current[56:92]+pack('<II',0x200081,0xffffffff),
                       current[:92]+pack('<II',0x200082,1),
+                      current[:92]+pack('<II',0x200083,1<<31),
+                      current[:92]+pack('<II',0x200084,1),
                       current[:92]+pack('<II',0x200085,3600000000),
                       current[:92]+pack('<II',0x200086,0xffffffff),
                       current[:92]+pack('<II',0x200087,1),

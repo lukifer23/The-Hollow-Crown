@@ -417,6 +417,7 @@ void underMap(Game *g) {
                                         : "Ledger by the door. The hatch in the north is dangerous, and nobody has to use it.";
         break;
     case EMBERFALL:
+        if (schoolSite(p,STEAM_VALVE)) source(STEAM_VALVE, I_MEND, TEAL);
         for (int i = 0; i < emberWallCount; i++) {
             const CryptWall *w = emberWalls + i;
             rect(mx(w->x - w->wide), my(w->z + w->deep), mx(w->x + w->wide) - mx(w->x - w->wide),
@@ -455,6 +456,8 @@ void underMap(Game *g) {
                                           : "The carts on the right level the bridge.";
         break;
     case UNDERDEEP:
+        if (schoolSite(p,TUCK_GLASS)) source(TUCK_GLASS, I_SUN, GOLD);
+        if (schoolSite(p,LAMP_STEPS)) source(LAMP_STEPS, I_BOOK, TEAL);
         for (int i = 0; i < deepWallCount; i++) {
             const CryptWall *w = deepWalls + i;
             rect(mx(w->x - w->wide), my(w->z + w->deep), mx(w->x + w->wide) - mx(w->x - w->wide),
@@ -1099,6 +1102,18 @@ void underMap(Game *g) {
                                            : "Somebody gray is standing up the path from the teapot. She's got a list.";
         break;
     }
+    case NURSERY:
+        source(NURSERY_OUT, I_HOME, CREAM);
+        source(CRESS, I_PEOPLE, GOLD);
+        source(PRACTICE_BED, I_LEAF, p->school & BED_LESSON ? TEAL : GOLD);
+        source(BINDING_BENCH, I_MEND, CREAM);
+        source(SLUICE_TABLE, I_BOOK, TEAL);
+        source(WHORL, I_BELL, RUST);
+        source(WILLOW_BANK, I_LEAF, TEAL);
+        line = p->school & WATER_RIGHT    ? "Bind a spell or try another lesson."
+               : runsOpen(p->school) == 3 ? "New roots on the north bank."
+                                          : "Table on the left. Spar on the right.";
+        break;
     case DROWNED_STAGE:
         source(STAGE_OUT, I_HOME, CREAM);
         source(HOUSE_SIGN, I_BOOK, p->curtain & SAW_SIGN ? TEAL : GOLD);
@@ -1406,6 +1421,7 @@ void underMap(Game *g) {
         rect(mx(-24), my(OSIER_SHORE), mx(24) - mx(-24), my(-25) - my(OSIER_SHORE), 0x5f8f5c, 255);
         for (int i = 0; i < deckCount; i++)
             rect(mx(decks[i].x - decks[i].w), my(decks[i].z + decks[i].d), mx(decks[i].x + decks[i].w) - mx(decks[i].x - decks[i].w), my(decks[i].z - decks[i].d) - my(decks[i].z + decks[i].d), 0xd9a064, 255);
+        if (schoolOpen(p)) source(SEED_DOOR, I_LEAF, GOLD);
         source(DIVER_JETTY, I_FISH, p->curtain & GAVE_SHOW ? TEAL : GOLD);
         source(SPOOL_STAND, I_MEND, p->curtain & HAS_SPOOL ? TEAL : CREAM);
         for (int i = 0; i < SUNK_ROOFS; i++) {
@@ -1869,6 +1885,7 @@ void underMap(Game *g) {
           : p->area == SORTING_ROOM             ? "Under the old tower"
           : p->area == OLD_ROAD                 ? "The round door"
           : p->area == WARM_ROCK                ? "The old post road"
+          : p->area == NURSERY                 ? "Back to Osier"
           : p->area == WEIGH_HOUSE              ? "Out to Saltwake"
           : p->area == DRILL_YARD               ? "Out to Owlhold"
           : p->area == WEST_ROOM                ? "Out to the square"

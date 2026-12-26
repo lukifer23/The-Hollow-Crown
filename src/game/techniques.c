@@ -414,7 +414,7 @@ void attackStep(Game *g, Cmd c) {
         if (g->mana < frostCost(p))
             note(g, frostCost(p) < FROST_COST ? "Frost needs 9 mana" : "Frost needs 14 mana");
         else if (!g->attack && !g->cool && !g->dodge && !g->y) {
-            g->mana -= frostCost(p);
+            // A cold breath may find only air. Pay on contact.
             begin(g, STAFF, FROST_FAN);
         }
         return;

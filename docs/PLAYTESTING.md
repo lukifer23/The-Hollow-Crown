@@ -18,10 +18,16 @@ Read only the invitation aloud. Let the player decide what comes next. If they w
 | Action player | “Choose your gear, try a dangerous place and, if you like, try a different plan.” | Warnings, why a hit landed, how gear mattered, where recovery felt fair, what frustrated them and whether they chose another try. |
 | Maker | “Change something you wear or use. Try it out. Change it back, save and come back.” | What was owned, spent or kept? Could they find the change and undo it? Check the restored appearance on return. Try the fitting bench. Can they explain a material, a trade-off and how to change it back? |
 | Growing skills | “Show me something you can do now that you couldn’t do before.” | Does the player notice a rank, new move or lesson? Can they try a different preparation and return to the old one? |
-| Magic student, when the schools are ready | “Show me each kind of magic. Could you use one somewhere else?” | Selected hand, available target, expiry, comfortable button use and transfer to an older place. |
+| Magic student | “Show me each kind of magic. Could you use one somewhere else?” | Selected hand, available target, expiry, comfortable button use and transfer to an older place. |
 | Under the Green Water | “See what’s happening at the lake.” | Can they dive and see the town, find a free alternative, read the singer’s warning, discover a peaceful solution, explain the choice and choose to return? |
 | Dragon Roads | “Take a dragon somewhere. See what happens when the weather changes.” | Try the prompts below on different visits. Watch thumb fatigue, overcorrection and recovery after a missed landing. |
 | Longer free play | “What would you like to do today?” | Let them set the length. Notice unexpected detours, repeats, abandoned goals, voluntary returns, confusion, delight and what prompted either stopping or one more trip. |
+
+## Open questions at the nursery
+
+* Can someone find the other two lessons after visiting just one? Do the paper boat, the polished pans and the root make sense with the sound low?
+* Can they tell when Whorl wants them on one side? Do they discover they can change to the table without losing a catch? Ask what they noticed about the tree.
+* Can they find their chosen technique again and distinguish it from a binding? Does L1 with a stick click work comfortably? Watch for confusion between a missed spell, a tired guard and a cooldown.
 
 ## Open Dragon Roads questions
 

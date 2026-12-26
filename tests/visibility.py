@@ -54,7 +54,7 @@ compare("footprints", ("smallOwl prints toastMoth curtsey birdLens slipway holt 
 compare("wardens", "socks lampThere dryDock foundKevin kevinHome eastWolves".split())
 compare("keeper", ("choirFirst firstRaft riverWarden smallCup softBop breathing smallProudBell").split())
 compare("lowcrypt", ("lowDoor safeLamp sentinelSwing wispSpark lastHall anchorSwing stoodDown").split())
-compare("briar", ("rainTub frozenTub sevenRings sevenStones onTheIce redSign lampPost frogStone rakeSwing "
+compare("briar", ("rainTub frozenTub skatingBoat sevenRings sevenStones onTheIce redSign lampPost frogStone rakeSwing "
                   "thornCharge slowPuff oldHedge bigArms sitsDown inRoses").split())
 compare("thorncourt", ("wildCamp thistle rattleRun twoPuffs longRake thornCourt firstCord kingRuns roseArch").split())
 compare("roadhouse", ("forSale hettie dustyRoom biscuit bram firstGuest fullHouse cellarLine lidThrow goesQuiet copperLid ourInn").split())
@@ -131,6 +131,11 @@ compare("footlights", ("aHelmetByTheLake theGlassHood aClearChannel theLowerTown
                        "whileSheBreathes oneLatch aWayUp brassLine strikeTheMark turnAside aFanOfReeds bothEnds "
                        "theChainFalls houseLightsUp facingTheDoor keepOneEmpty theLastToArrive aFullHouse "
                        "theShowStarts whenTheWaterCame theCurtainCall rueCountsTwice anotherShow").split())
+
+compare("millrace", ("theGreenArch glassInTheMorning cressCounts theFirstBed jossAgain theSkater aBoatInTheTub jossBoat redValve frostOnCopper sunInTheIce "
+                     "polishedPans printsInFlour tucksClue theLastPip aBrownPip lightOnASeed appleSapling "
+                     "leafLikeAHand aMasterInPearl wakesForLettuce shineFromTheSide whenTheShellTurns "
+                     "beforeTheSpring cuttingsTake twoThousandHoles theBankAtDusk littleLunch").split())
 
 
 def check(route, names, folder=None):

@@ -47,6 +47,7 @@ const char *questTitle(int i) {
         [Q_WARM] = "Warm Rock",
         [Q_KINDS] = "Six Kinds of Dragon",
         [Q_WINDS] = "Wings and Weather",
+        [Q_SCHOOL] = "Three Schools of Magic",
         [Q_CURTAIN] = "The last seat",
         [Q_THIRD] = "The third cup",
         [Q_POCKETS] = "Pockets, come home",
@@ -88,6 +89,11 @@ const Task *questStep(const Game *g, int quest) {
         return roadTo(BRIAR, FIELD);
     if (p->area == THORNWILD)
         return huntTask(p);
+    if (p->area == NURSERY || (quest == Q_SCHOOL && p->area == OSIER_TOWN)) {
+        if (quest == Q_SCHOOL && !completed(p, quest))
+            return schoolTask(p, quest);
+        return roadTo(p->area, FIELD);
+    }
     if (p->area == OSIER_TOWN || p->area == DROWNED_STAGE) {
         if (quest == Q_CURTAIN && !completed(p, quest))
             return curtainTask(p, quest);
@@ -221,7 +227,7 @@ static const Task *errand(const Game *g) {
     if (workSlot(g) >= 0 && (outside(g->p.area) || g->p.area == OWLHOLD || g->p.area == CHOIR ||
                              g->p.area == ROADHOUSE || g->p.area == EMBERFALL || g->p.area == LISTENING_MINE ||
                              g->p.area == UNDERDEEP || g->p.area == PILLOW || g->p.area == GLASS_COAST || g->p.area == TIDE_CAVES || g->p.area == OBSERVATORY ||
-                             g->p.area == DROWNED_STAGE || g->p.area == WEIGH_HOUSE || g->p.area == DRILL_YARD || g->p.area == WEST_ROOM || g->p.area == KINGS_REST || g->p.area == LONG_HALL || g->p.area == SUN_LOFT || g->p.area == ROUND_ROOM || g->p.area == SUN_STORE || houseOf(g->p.area) >= 0 || callOf(g->p.area) >= 0 || ownRoom(g->p.area) ||
+                             g->p.area == NURSERY || g->p.area == DROWNED_STAGE || g->p.area == WEIGH_HOUSE || g->p.area == DRILL_YARD || g->p.area == WEST_ROOM || g->p.area == KINGS_REST || g->p.area == LONG_HALL || g->p.area == SUN_LOFT || g->p.area == ROUND_ROOM || g->p.area == SUN_STORE || houseOf(g->p.area) >= 0 || callOf(g->p.area) >= 0 || ownRoom(g->p.area) ||
                              signedDanger(g->p.area)))
         return workTask(g, workSlot(g));
     // Somebody in one of the old rooms under the vale. Their way down is a
@@ -353,6 +359,8 @@ const char *hintFor(const Game *g, int quest) {
     if (p->area == SNOW_FAIR)
         return p->made & FEASTED ? "The fair's staying as long as the snow does. Every game's free, and you can ring for supper whenever you like."
                                  : "Three lanterns to win, and three to make in the shed. Hang all six on the great tree, put five things on the table, and ring for supper.";
+    if (quest == Q_SCHOOL && schoolOpen(p))
+        return schoolHint(p, quest);
     if (quest == Q_CURTAIN && curtainOpen(p))
         return curtainHint(p, quest);
     if (p->area == OSIER_TOWN)
@@ -911,6 +919,12 @@ void journalInput(Game *g, Cmd c) {
     if ((h & START) && (g->page == MAP || (g->page == BOOK && g->bookTab == QUESTS))) {
         g->desk.mode = ATLAS_CLOSED;
         openFarMap(g);
+        return;
+    }
+    if (g->page == BOOK && g->bookTab == SKILLS && (g->p.school & MET_CRESS) &&
+        (h & SPRINT) && !(h & (B | START | SELECT))) {
+        g->mill = (Millrace){0};
+        millPage(g, MILL_NOTES);
         return;
     }
     if (g->page == BOOK && g->bookTab == FRIENDS && g->p.braid && (h & SPRINT) && !(h & B)) {

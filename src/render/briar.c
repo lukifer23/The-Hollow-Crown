@@ -1,4 +1,5 @@
 #include "dungeon.h"
+#include "fieldmagic.h"
 #include "render.h"
 #include "thicket.h"
 #include <stdlib.h>
@@ -655,17 +656,42 @@ void frostScene(const Game *g) {
     if (g->attack && g->fight.action.form == FROST_FAN)
         frostFan(area, (V){p->x, surface(area, p->x, p->z), p->z}, g->face, forms[FROST_FAN].duration - g->attack);
     iceRows(g, t);
-    if (area == BELLBOUGH && inView(-11.6f, -9.4f, 2)) {
-        float x = -11.6f, z = -9.4f, y = surface(area, x, z) - .05f;
+    if (area == BELLBOUGH && inView(RAIN_TUB_X, RAIN_TUB_Z, 2)) {
+        float x = RAIN_TUB_X, z = RAIN_TUB_Z, y = surface(area, x, z) - .05f;
         bool cold = p->frost & FROST_KNOWN;
-        taper(x, y, z, .56f, .66f, .56f, 12, 0x8a5a36);
+        // An open tub. A solid cap on the staves used to hide both
+        // the water and the ice a few centimetres below the rim.
+        linkBeam((V){x, y, z}, (V){x, y + .56f, z}, .56f, .66f, 12, 0x8a5a36);
+        linkBeam((V){x, y + .56f, z}, (V){x, y + .557f, z}, .66f, .582f, 12, 0xca8954);
+        linkBeam((V){x, y + .557f, z}, (V){x, y + .484f, z}, .582f, .574f, 12, 0x693929);
         for (int i = 0; i < 2; i++)
             taper(x, y + .12f + .28f * i, z, .6f + .05f * i, .62f + .05f * i, .06f, 12, 0x59606e);
-        taper(x, y + .5f, z, .6f, .6f, .02f, 12, cold ? 0xc9f0f8 : 0x2f6f86);
-        float a = cold ? .8f : t * .35f, bx = x + .28f * sinf(a), bz = z + .28f * cosf(a);
-        limb((V){bx - .14f, y + .57f, bz}, (V){bx + .14f, y + .57f, bz}, .07f, .05f, 4, 0xfff4d8);
-        tri((V){bx - .02f, y + .6f, bz}, (V){bx + .12f, y + .6f, bz}, (V){bx - .02f, y + .84f, bz}, 0xd8553f);
-        tri((V){bx + .12f, y + .6f, bz}, (V){bx - .02f, y + .6f, bz}, (V){bx - .02f, y + .84f, bz}, 0xd8553f);
+        taper(x, y + .5f, z, .59f, .59f, .02f, 12, cold ? 0x92c8e7 : 0x2f6f86);
+        float a = cold ? .8f : t * .35f;
+        if (cold && g->magic.ice && nearRune(g, FROST_TUB, 2.7f)) {
+            float u = (38 - g->magic.ice) / 38.f;
+            a += PI * (1 - cosf(PI * u));
+            for (int i = 0; i < 6; ++i) {
+                float angle = i * PI / 3;
+                float lift = (.085f + .035f * cosf(angle - a)) * sinf(PI * u);
+                taper(x + .488f * sinf(angle), y + .515f, z + .488f * cosf(angle),
+                      .055f, .009f, .016f + lift, 5, 0x64bcf2);
+            }
+        }
+        float bx = x + .28f * sinf(a), bz = z + .28f * cosf(a);
+        // Folded paper. The prow follows the tangent as it skates.
+        float dx = cosf(a), dz = -sinf(a);
+        V keel = {bx, y + .523f, bz}, mast = {bx, y + .842f, bz};
+        V port = {bx - .083f * dz, y + .604f, bz + .083f * dx};
+        V starboard = {bx + .083f * dz, y + .604f, bz - .083f * dx};
+        for (int side = -1; side <= 1; side += 2) {
+            V end = {bx + .189f * side * dx, y + .654f, bz + .189f * side * dz};
+            tri(keel, port, end, 0xfff2bf);
+            tri(keel, end, starboard, 0xf4d295);
+            tri(port, starboard, end, 0xffedce);
+            if (side > 0)
+                tri(mast, end, keel, 0xf24d30);
+        }
     }
     if (area == MARCH && inView(-43.4f, 1.4f, 3)) {
         float y = .7f;

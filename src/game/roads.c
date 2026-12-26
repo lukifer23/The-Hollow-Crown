@@ -143,6 +143,15 @@ static const Task *homesWay(int from, int to) {
 }
 
 const Task *roadTo(int from, int to) {
+    static const Task seedDoor = {0, SEED_DOOR, "The nursery at Osier"};
+    static const Task seedExit = {0, NURSERY_OUT, "Back to the shore"};
+    if (from == NURSERY && to != from)
+        return &seedExit;
+    if (to == NURSERY && from != to) {
+        if (from == OSIER_TOWN)
+            return &seedDoor;
+        to = OSIER_TOWN;
+    }
     static const Task downLine = {0, DIVER_JETTY, "Down to the theater"};
     static const Task upLine = {0, STAGE_OUT, "Up to Osier"};
     if (from == DROWNED_STAGE && to != from)

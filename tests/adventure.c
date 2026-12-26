@@ -483,6 +483,7 @@ static void (*const checks[])(void) = {
     pocketsChecks,
     thirdChecks,
     curtainChecks,
+    millraceChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -729,6 +730,14 @@ int main(int argc, char **argv) {
         use(PILLOW_DOOR);
         coastWalk();
         lookingWalk();
+    } else if (!strcmp(argv[2], "millrace")) {
+        owlholdWalk(false);
+        marchWalk(true);
+        keeperWalk(false, true);
+        frostWalk();
+        emberWalk();
+        deepWalk();
+        millraceWalk(true);
     } else if (!strcmp(argv[2], "footlights")) {
         owlholdWalk(false);
         marchWalk(true);
@@ -1370,6 +1379,11 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[2], "relocate")) {
         assert(load(0, &g.p) == SLOT_MOVED && valid(&g.p));
         assert(dist(g.p.x - 10, g.p.z + 12) < 5 && g.p.gold == 61 && g.p.stored == 1);
+    } else if (!strcmp(argv[2], "newWorkshop")) {
+        assert(load(0, &g.p) == SLOT_MOVED && valid(&g.p));
+        assert(!g.p.school && g.p.here == 183012 && g.p.active == 162713);
+        assert(g.p.xp == 9432 && g.p.gold == 958);
+        assert(writeSave(0, &g.p) && load(0, &g.p) == SLOT_READY);
     } else if (!strcmp(argv[2], "reject")) {
         assert(load(0, &g.p) == SLOT_PROTECTED);
         init(&g);

@@ -1,4 +1,5 @@
 #include "shoal.h"
+#include "fieldmagic.h"
 void showScene(const Game *g);
 #include "dungeon.h"
 #include "manners.h"
@@ -187,6 +188,22 @@ static void inspectFind(int id) {
     const Site *s = sites + id;
     V at = {s->x, .39f, s->z};
     switch (id) {
+    case APPLE_PIP:
+        at.y = surface(WINDMERE, at.x, at.z) + .657f;
+        eye = (V){at.x + 1.03f, at.y + .893f, at.z - 2.119f};
+        break;
+    case FROST_TUB:
+        at = (V){RAIN_TUB_X, surface(BELLBOUGH, RAIN_TUB_X, RAIN_TUB_Z) + .595f, RAIN_TUB_Z};
+        eye = (V){at.x - 1.455f, at.y + 1.153f, at.z - .447f};
+        break;
+    case STEAM_VALVE:
+        at = (V){OLD_VALVE_X, .719f, OLD_VALVE_Z};
+        eye = (V){5.92f, 1.474f, -2.92f};
+        break;
+    case LAMP_STEPS:
+        at = (V){11.8f, 1.387f, -13.16f};
+        eye = (V){10.886f, 1.616f, -16.782f};
+        break;
     case FORGE_STRAP:
         eye = (V){-2.21f, 2.12f, -2.34f};
         at.y = 1.52f;
@@ -250,7 +267,7 @@ void scene(Game *g) {
     if (g->page == TITLE) {
         coverCamera(g);
     }
-    if (greenCamera(g) || cupCamera(g) || pocketsCamera(g) || drillCamera(g) || westCamera(g) || caseScene(g))
+    if (cressTalk(g) || greenCamera(g) || cupCamera(g) || pocketsCamera(g) || drillCamera(g) || westCamera(g) || caseScene(g))
         return;
     float facing = g->face;
     if (g->page == PLAYBILL) {
@@ -306,7 +323,8 @@ void scene(Game *g) {
         portrait = marchCamera(g->dialog);
     if (inCitadel(a) && g->page == TALK)
         portrait = glassView(g);
-    if (g->page == TALK && isSalvage(g->dialog)) {
+    if (g->page == TALK && (isSalvage(g->dialog) || g->dialog == STEAM_VALVE ||
+                            g->dialog == FROST_TUB || g->dialog == APPLE_PIP || g->dialog == LAMP_STEPS)) {
         inspectFind(g->dialog);
         portrait = true;
     }
@@ -495,6 +513,8 @@ void scene(Game *g) {
             contact(a, p.x, p.z, .57f, .426f, 142 - g->y * 68);
         if (!mounted)
             traveler(g, (V){p.x, gy + g->y, p.z}, facing);
+        if (!mounted && g->page == PLAY && (p.school & SCHOOL_LESSONS))
+            handLights(g);
         if (!mounted)
             ownUmbrella(g, (V){p.x, gy + g->y, p.z}, facing);
         petsAlong(g, facing, mounted);
@@ -504,6 +524,8 @@ void scene(Game *g) {
         divePlume(a, (V){p.x, gy + g->y, p.z}, facing, forms[KESTREL].duration - g->attack,
                   g->fight.action.dive.crest);
     stats.actors += showPlayer ? 1 + mounted : 0;
+    if (p.school || a == OSIER_TOWN || a == UNDERDEEP || a == EMBERFALL || a == BELLBOUGH)
+        schoolProps(g);
     if (a == UNDERFAIR || (a == FIELD && (p.amber & IN_YARD)))
         lampBeetle(g);
     // Tansy's little blue cup. A soft light underfoot, only outdoors after dark.
@@ -899,6 +921,8 @@ void scene(Game *g) {
         cupboardScene(g);
     else if (a == HOP_HILL)
         (roundUp(g) ? weatherRound : hillScene)(g);
+    else if (a == NURSERY)
+        cressNow(g);
     else if (a == DROWNED_STAGE)
         greenHall(g);
     else if (a == WEIGH_HOUSE)

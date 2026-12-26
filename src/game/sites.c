@@ -113,6 +113,7 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [BACK_CUPBOARD] = {"The Back of the Cupboard", CUP_WIDE, CUP_DEEP, true},
                              [SORTING_ROOM] = {"The Sorting Office", OFFICE_WIDE, OFFICE_DEEP, true},
                              [OLD_ROAD] = {"The Old Post Road", ROAD_WIDE, ROAD_DEEP, false},
+                             [NURSERY] = {"The willow nursery", 13, 16, true},
                              [DROWNED_STAGE] = {"The drowned stage", 11, 12, true},
                              [WEIGH_HOUSE] = {"The Weigh House", 9, 9, true},
                              [DRILL_YARD] = {"The West Yard", 9, 9, true},
@@ -871,7 +872,8 @@ const Site sites[SITES] = {
     [TOP_LANTERN + 5] = {TOPSIDE, -5.6f, -2.4f, 0xffa9c6, "Look at the lantern", ""},
     [TOP_LANTERN + 6] = {TOPSIDE, 1.8f, -4.6f, 0x9fdcff, "Look at the lantern", ""},
     [DANCE_SIGN] = {TOPSIDE, -2.6f, 2, 0xffb45e, "Read the sign", ""},
-    [CHANDELIER_FRIEND] = {TOPSIDE, 0, 11.4f, 0xffe9a8, "The Chandelier  /  May I have this one?", ""},
+    [CHANDELIER_FRIEND] = {TOPSIDE, 0, 11.4f, 0xffe9a8, "The Chandelier  /  May I have this one?",
+                           ""},
     [CLOAK_BOX] = {TOPSIDE, 3.4f, 18.7f, 0xffd66e, "The cloakroom box", ""},
     [UM_POT] = {UM, 0, -11.9f, 0xffd66e, "Take the big spoon", ""},
     [WHATSERNAME] = {UM, -2.3f, -8.6f, 0xffb27a, "Whatsername  /  Keeper of the list", ""},
@@ -922,6 +924,19 @@ const Site sites[SITES] = {
     [KITE_CRUMB] = {FIELD, 75.7f, -575.6f, 0xfb8959, "Crumbs by the fish", ""},
     [WEIGHT_BOOK] = {FIELD, 50.48f, -584, 0x8ce6db, "The weighing book", ""},
     [SALT_HATCH] = {FIELD, 71.58f, -607.32f, 0xffc554, "Weigh house  /  Listen", ""},
+    [SEED_DOOR] = {OSIER_TOWN, 6.04f, -11.88f, 0xa2f7d5, "Into the willow nursery", ""},
+    [NURSERY_OUT] = {NURSERY, 0, -15.2f, 0xffdc75, "Back to Osier", ""},
+    [CRESS] = {NURSERY, -3.45f, -8.36f, 0xa6f891, "Cress  /  Gardener", ""},
+    [PRACTICE_BED] = {NURSERY, -8.24f, -6.5f, 0xaff377, "The practice bed", ""},
+    [FROST_RILL] = {BELLBOUGH, -9.47f, -6.69f, 0xa8eeff, "Joss's boat race", ""},
+    [TUCK_GLASS] = {UNDERDEEP, 7.34f, -12.34f, 0xffee91, "Tuck's mirrors", ""},
+    [BINDING_BENCH] = {NURSERY, 6.33f, -7.6f, 0xf1c9ff, "Cress's binding bench", ""},
+    [SLUICE_TABLE] = {NURSERY, -8.55f, 2.82f, 0xffd27a, "Mend the millrace", ""},
+    [WHORL] = {NURSERY, 4.72f, 3.81f, 0xff9862, "Spar with Whorl", ""},
+    [WILLOW_BANK] = {NURSERY, 0, 11.14f, 0xadfb93, "A bank of bare earth", ""},
+    [APPLE_PIP] = {WINDMERE, 8.6f, 29.73f, 0xaffe8d, "A windfall", ""},
+    [STEAM_VALVE] = {EMBERFALL, 6.11f, -1.29f, 0xa7f4ff, "The scalding valve", ""},
+    [LAMP_STEPS] = {UNDERDEEP, 11.8f, -14.07f, 0xffed92, "Footprints on the wall", ""},
     [DIVER_JETTY] = {OSIER_TOWN, -4.98f, -11.72f, 0xffcf62, "Rill's diving hood", ""},
     [SPOOL_STAND] = {OSIER_TOWN, -9.63f, -11.78f, 0x99f7dc, "Teasel's wire counter", ""},
     [STAGE_OUT] = {DROWNED_STAGE, 0, -11.27f, 0xffce69, "Up the line to Osier", ""},
@@ -1794,6 +1809,12 @@ Site liveSite(const Game *g, int id) {
         s.x=g->maud.at.x;
         s.z=g->maud.at.z;
     }
+    if (g && id==APPLE_PIP && (g->p.school&APPLE_TREE))
+        s.name="An apple tree";
+    if (g && id==WILLOW_BANK && (g->p.school&WILLOW_ROOTS))
+        s.name="A bank of young willows";
+    if (g && id==STEAM_VALVE && (g->p.school&VALVE_GLASS))
+        s.name="A quiet valve";
     if (g && id==SALT_HATCH && (g->p.thirdCup&FOUND_HOIST))
         s.name="Into the weigh house";
     if (g && id==COLD_CUP && (g->p.thirdCup&MAUD_SAID))

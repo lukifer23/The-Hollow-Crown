@@ -18,6 +18,8 @@ static Save stranger(void) { // Been everywhere, and somehow never said hello to
     Save p = beforeCrosswinds();
     p.kinds = p.winds = p.peak = 0;
     p.lamps = LAMPS_KEPT;
+    p.lake |= SAW_OSIER;
+    p.school = ENTERED_GLASS;
     p.thirdCup = CASE_BEGUN | CASE_NOTE * CASE_NOTES | CUP_PAIRS | FOUND_HOIST |
                  WEIGHED_IN | BOTH_THREADS | LEFT_DRUM | RIGHT_DRUM | LOWER_PIN | MAUD_SAFE;
     p.amber = amberHousehold();

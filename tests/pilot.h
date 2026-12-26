@@ -163,6 +163,8 @@ void pocketsChecks(void);
 void thirdChecks(void);
 void curtainChecks(void);
 void curtainWalk(bool fight);
+void millraceChecks(void);
+void millraceWalk(bool fight);
 void thirdWalk(bool all);
 void mailChecks(void);
 void mailWalk(bool guard);

@@ -253,6 +253,11 @@ Soundscape listenTo(const Game *g) {
         s.theme = M_ROUNDWEGO;
         s.wind = .2f + .02f * clamp(g->winds.speed, 0, 22) + .08f * fabsf(g->winds.drift);
         s.birds = 0;
+    } else if (a == NURSERY) {
+        s.theme = p->school & WILLOW_ROOTS ? M_WILLOWS : M_SEEDGLASS;
+        s.birds = 0;
+        s.wind = .044f;
+        s.water = .17f + .27f * nearSound(p, 0, 11, 17);
     } else if (a == DROWNED_STAGE) {
         s.theme = (p->curtain & LAMPS_UP) == LAMPS_UP ? M_BACKTOSHOW : M_BELOWGLASS;
         s.water = .21f + .28f * nearSound(p, 0, 9, 11);
@@ -564,6 +569,8 @@ Soundscape listenTo(const Game *g) {
     if (g->page == YARD_PAGE && g->yard.bout &&
         (g->yard.mode == YARD_FLOOR || g->yard.mode == YARD_PAUSE || g->yard.mode == YARD_RESULT))
         s.theme = M_PADDED;
+    if (g->page == MILL_PAGE && (g->mill.mode == MILL_DUEL || g->mill.mode == MILL_HOLD))
+        s.theme = M_NAUTILUS;
     if (g->page == GREEN_PAGE) {
         int page=g->green.mode;
         if (page==BELOW_WATER || page==DIVER_FOUND || page==SURFACE_LINE) {

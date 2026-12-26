@@ -268,7 +268,7 @@ int farState(const Save *p, int i) {
 }
 // Rooms count as the place they're in.
 int farStopOf(int area) {
-    if (area == DROWNED_STAGE)
+    if (area == DROWNED_STAGE || area == NURSERY)
         return MAP_OSIER;
     if (area == WEIGH_HOUSE)
         return farStopOf(FIELD);

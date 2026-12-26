@@ -1,4 +1,4 @@
-#include "game.h"
+#include "fieldmagic.h"
 #include "hoofbeat.h"
 
 static bool closeTo(float x, float z, float a, float b, float radius) {
@@ -280,6 +280,17 @@ static float sightline(const Game *g, bool snap) {
     return snap ? goal : bias + clamp((goal - bias) * .119f, -.014f, .014f);
 }
 
+// Low cast targets disappear behind the cloak at arm's length. Use the
+// actual fixture, not its approach site. Keep one shoulder as we pass
+// between the boats, even while the cast briefly clears the A prompt.
+static float overRim(const Save *p, float s, float c, float x, float z) {
+    x -= p->x;
+    z -= p->z;
+    float d = dist(x, z);
+    float facing = (s * x + c * z) / fmaxf(.1f, d);
+    return clamp((facing - .57f) * 3, 0, 1) * clamp((4.6f - d) * .42f, 0, 1);
+}
+
 void updateCamera(Game *g, bool snap) {
     const Save *p = &g->p;
     Camera *view = &g->view;
@@ -330,6 +341,17 @@ void updateCamera(Game *g, bool snap) {
             rise = close * (id == VESPER ? .84f : .53f);
             lift *= .52f;
         }
+    }
+    if (!g->opt.steady && g->opt.assist && !p->riding && !g->fight.conflict) {
+        float close = 0;
+        if (p->area == BELLBOUGH) {
+            close = overRim(p, s, c, RAIN_TUB_X, RAIN_TUB_Z);
+            if (schoolSite(p, FROST_RILL))
+                close = fmaxf(close, overRim(p, s, c, PAPER_BOAT_X, PAPER_BOAT_Z));
+        } else if (p->area == EMBERFALL && schoolSite(p, STEAM_VALVE))
+            close = overRim(p, s, c, OLD_VALVE_X, OLD_VALVE_Z);
+        lift = fmaxf(lift, .83f * close);
+        orbit = fmaxf(orbit, .512f * close);
     }
     // Frame a large resting creature above the traveler's shoulder.
     if (!g->opt.steady && p->area == SPINE) {

@@ -103,6 +103,81 @@ static void timedWrites(void) {
     puts("PASS timing the same writes through seven failures, directory retry and reload");
 }
 
+// Exercise both halves of a real purchase and the two permanent rewards.
+// Failure to sync the directory may leave the new pair visible. In that
+// case the previous traveler and the complete new one are both safe.
+static void schoolWrites(const CardIssue expected[]) {
+    static Game t;
+    Save first = {.hp = 100,
+                  .area = NURSERY,
+                  .lake = SAW_OSIER,
+                  .z = -13.25f,
+                  .ember = EMBER_BITS & ~SEAM_TODAY,
+                  .deep = ENTERED_DEEP | MET_NOD | MET_TUCK | HUNG_PANS | KNOWS_GLOW,
+                  .knock = ENTERED_BOUGH | MET_JOSS,
+                  .frost = FROST_KNOWN,
+                  .xp = 9990,
+                  .gold = 201,
+                  .school = ENTERED_GLASS | MET_CRESS | SCHOOL_LESSONS};
+    assert(changeStock(&first, SKY_GLASS, 1));
+    for (int op = 0; op < 3; op++) {
+        Save after = {0};
+        if (op == 2)
+            first.school |= OPEN_RUNS | WILLOW_ROOTS;
+        for (int i = FULL; i <= DIRECTORY_SYNC; i++) {
+            assert(valid(&first) && writeSave(2, &first));
+            init(&t);
+            t.slot = 2;
+            resume(&t, first);
+            if (op == 0) {
+                schoolVisit(&t, BINDING_BENCH);
+                millInput(&t, (Cmd){.hit = DOWN});
+                millInput(&t, (Cmd){.hit = A});
+                millInput(&t, (Cmd){.hit = A});
+                assert(cuffHand(t.p.school) == ICE_HAND && !stock(&t.p, SKY_GLASS));
+            } else if (op == 1) {
+                schoolVisit(&t, SLUICE_TABLE);
+                millInput(&t, (Cmd){.hit = A});
+                for (int j = 0; j < 30 && t.mill.mode == MILL_PUZZLE; j++)
+                    millInput(&t, (Cmd){.hit = millHint(&t.mill)});
+                assert(runsOpen(t.p.school) == 1 && t.p.xp == 10010);
+            } else {
+                schoolVisit(&t, CRESS);
+                millInput(&t, (Cmd){.hit = A});
+                millInput(&t, (Cmd){.hit = A});
+                assert(completed(&t.p, Q_SCHOOL) && t.p.gold == 231 && t.p.xp == 10085);
+            }
+            assert(t.save == 1);
+            after = t.p;
+            failure = i;
+            finishSave(&t);
+            assert(!t.saved && t.card == (i == DIRECTORY_SYNC ? CARD_IO : expected[i]));
+            failure = OK;
+            Save disk;
+            assert(load(2, &disk) == SLOT_READY);
+            bool committed = disk.school == after.school;
+            if (i != DIRECTORY_SYNC)
+                assert(!committed);
+            const Save *check = committed ? &after : &first;
+            assert(disk.school == check->school && disk.gold == check->gold &&
+                   disk.xp == check->xp);
+            assert(stock(&disk, SKY_GLASS) == stock(check, SKY_GLASS));
+            t.save = 3;
+            finishSave(&t);
+            assert(t.card == CARD_OK && load(2, &disk) == SLOT_READY);
+            assert(disk.school == after.school && disk.xp == after.xp && disk.gold == after.gold);
+            assert(!stock(&disk, SKY_GLASS));
+            if (op == 2) {
+                resume(&t, disk);
+                assert(schoolVisit(&t, CRESS) != NULL && t.p.xp == 10085 && t.p.gold == 231);
+            }
+        }
+        first = after;
+    }
+    puts("PASS binding purchase, mill repair and willow reward, seven failures then durable retry "
+         "each");
+}
+
 int main(int argc, char **argv) {
     assert(argc == 2 && !chdir(argv[1]) && storage("."));
     world();
@@ -897,6 +972,7 @@ int main(int argc, char **argv) {
     assert(!writeSave(0, &disk) && lastWriteIssue() == CARD_STATE);
     puts("PASS read-only and full start, remount on write, directory sync, protected and rejected "
          "data, late retry");
+    schoolWrites(expected);
     timedWrites();
     puts("PASS isolated profiles, ENOSPC, short write, fsync failure, denied rename, future "
          "schema, bad CRC");

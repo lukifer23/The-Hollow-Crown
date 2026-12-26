@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.44 · Three Schools of Magic** | [A wheel that runs on moonlight](guide/millrace.md). Save Cress’s cuttings, face Whorl or route the water, change your guard and plant a tree. The [map](PERFORMANCE.md#closing-the-hush-below-map) comes back to the book more quickly. |
 | **1.43b · Time in Avarra** | [Check the time](guide/controls.md#time-in-avarra) for this visit and for the whole road. Keep the old estimate. Awards near the XP ceiling report only what fits. [Checks and seven rides on the original](archive/releases/1.43b.md) |
 | **1.43a · A Way Back In** | Try [More ideas](guide/controls.md#finding-a-story) again without losing the needle. The board tells a fresh invitation from a lead in the book and shows which errand comes first. [Checks](archive/releases/1.43a.md) |
 | **1.43 · The Art Pass** | [Compare fourteen views on a handheld](gallery/art-pass.md). Look up at the old houses and down at the tide line. See who’s talking at the show. Travelers can keep earning experience past level 200. [Checks and save details](archive/releases/1.43.md). |

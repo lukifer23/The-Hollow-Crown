@@ -22,6 +22,8 @@ The highest mark on the door is the height of Bess at six on her dad’s shoulde
 
 Rill’s hood lets us visit the town below Osier. It stays under the lake. The curtain pumps the air pocket clear. Keep the bell decision and the mystery of the old schoolchildren intact. Rue’s play is about what her gran did after everyone was safely on the roof. She went back to open the lids of all the desks, just in case. Whoever takes the seat facing the door waits for the last person to come out.
 
+Cress learned the mill from Whorl, the snail with the spare parts. Her mother’s willow held the bank through the long night and fell on the first morning. Cress took two thousand cuttings. In [Three Schools](guide/millrace.md) the turn of the wheel is local. A machine made to run on moonlight misbehaves in the sun. The player restores the water to the nursery. The lake and the old town stay as they were. Whorl is a willing teacher on either route. Let Cress have the quiet ending.
+
 ## Before writing the next letter
 
 1. Follow [the people who lived through it](lore/campaign.md) and [the letters and the wire](lore/letters.md). Read the post route and storm's [continuity notes](lore/post.md), then play the corresponding [Dragon Roads chapters](guide/dragon-roads.md).

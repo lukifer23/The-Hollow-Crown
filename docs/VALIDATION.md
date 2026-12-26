@@ -1,11 +1,8 @@
 # Release evidence
 
-**Latest released build** [1.43b · Time in Avarra](archive/releases/1.43b.md), main. Local package build/archive/Long-Road-1.43b.tar.gz, 26,952,052 bytes. SHA-256 `c53d743fe95d8c303cc268e2c277c3785f5feca46259474aabdd0e522d66dd81`.
+**Latest release** [1.44 · Three Schools of Magic](archive/releases/1.44.md). Long-Road-1.44.tar.gz, 27,182,054 bytes. SHA-256 `a17ea549e3d3f01ea725dfeee8a72a6aeb2e01224f531ffd3954b14dda6b3b1a`.
 
-* **Host and ARM.** 268 checks each on Linux, under sanitizers and in ARMv7 emulation. 139 journeys played and reloaded on the host. Each save matrix compared 3,043 requests.
-* **Presentation and abuse.** 983 comparisons with full geometry, 46,798 flashing samples, 15,848 lines and 139 simulated ten-minute input sessions. [Full interaction sweep and damage tests](archive/releases/1.43b.md#checks-and-corrections).
-* **Physical.** [Seven isolated runs](archive/releases/1.43b.md#original-handheld) on the original Tekko. 27,295 frames and 296 durable saves. [Both installed copies](archive/releases/1.42.md#installed-on-the-original-and-third) remain on 1.42.
-* **Human.** Can a player tell which clock includes reading? [Short test cards](PLAYTESTING.md) · [Scope of the time measurements](duration.md)
+The [board correction](archive/releases/1.44.md#the-notice-at-osier) passed the original width test. Both latest journeys verify after a seeded reload on the host and the original Tekko. [Native and sanitizer checks](archive/releases/1.44.md#checks-on-the-host) passed. [ARM emulation](archive/releases/1.44.md#armv7-under-qemu) covers all 270 checks across two builds. The full movement and interaction sweeps passed on the first build.
 
 ## How to check a release
 

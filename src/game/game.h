@@ -17,6 +17,7 @@
 #include "braid.h"
 #include "thirdcup.h"
 #include "curtain.h"
+#include "millrace.h"
 #include "whatnext.h"
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
@@ -158,7 +159,8 @@ enum {
     CASE_PAGE,   // One spread at a time. See casebook.h
     YARD_PAGE,   // The wardens’ practice floor. See yard.h
     BRAID_PAGE,  // Bobbin’s finder and the traveling party
-    GREEN_PAGE   // Under the Green Water
+    GREEN_PAGE,  // Under the Green Water
+    MILL_PAGE    // Three Schools of Magic
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -229,6 +231,7 @@ enum {
     Q_POCKETS = 63,
     Q_THIRD = 64,
     Q_CURTAIN = 65,
+    Q_SCHOOL = 66,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -460,6 +463,7 @@ enum {
     DRILL_YARD = 125, // Under the west roof of Owlhold
     WEIGH_HOUSE = 126, // In the drying house at Saltwake
     DROWNED_STAGE = 127, // Through the actors’ stair under Osier
+    NURSERY = 128, // Behind the east bank of Osier
     AREAS
 };
 typedef struct {
@@ -1313,7 +1317,9 @@ enum {
     COLD_CUP, KITE_CRUMB, WEIGHT_BOOK, SALT_HATCH,
     SCALE_OUT, SCALE_LEFT, SCALE_RIGHT, SCALE_DRUM, MAUD, LONG_DOOR, BIRTH_TABLE,
     DIVER_JETTY, SPOOL_STAND, STAGE_OUT, HOUSE_SIGN, FOOTLIGHTS, PROMPT_BOX, TICKET_RAIL, FINAL_SEAT,
-    LAST_SITE = FINAL_SEAT,
+    SEED_DOOR, NURSERY_OUT, CRESS, PRACTICE_BED, FROST_RILL, TUCK_GLASS, BINDING_BENCH,
+    SLUICE_TABLE, WHORL, WILLOW_BANK, APPLE_PIP, STEAM_VALVE, LAMP_STEPS,
+    LAST_SITE = LAMP_STEPS,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1647,6 +1653,9 @@ typedef struct {
     Braid braid;
     GreenWater green;
     Singer fin;
+    Millrace mill;
+    Whorl shell;
+    Casts magic;
     NightWalk nightWalk;
     int folioView;
     int lastHello; // Who you spoke to last, counting from one
@@ -2019,6 +2028,25 @@ int laterFirst(const Save *p, int quest);
 const Later *laterStory(int quest); // From Q_POST on
 bool laterBegun(const Save *p, int quest);
 int mailCount(const Save *p);
+bool schoolOpen(const Save *p);
+bool validSchool(const Save *p);
+const Chapter *schoolChapter(const Save *p);
+const Task *schoolTask(const Save *p, int quest);
+const char *schoolHint(const Save *p, int quest);
+const char *schoolAsk(Game *g, int site);
+const char *schoolVisit(Game *g, int site);
+bool schoolSite(const Save *p, int site);
+void millInput(Game *g, Cmd c);
+void millPage(Game *g, int mode);
+void millClose(Game *g);
+void spillway(Game *g, bool duel);
+void whorlBegin(Game *g);
+void whorlStep(Game *g, Cmd c);
+void castGrowing(Game *g);
+void tickMagic(Game *g);
+void guardMagic(Game *g, int n);
+void fieldMagic(Game *g, int school);
+bool nearRune(const Game *g, int site, float radius);
 bool curtainOpen(const Save *p);
 bool validCurtain(const Save *p);
 const Chapter *curtainChapter(const Save *p);
@@ -2060,6 +2088,7 @@ const char *braidVisit(Game *g, int site);
 bool braidSite(const Save *p, int site);
 void braidInput(Game *g, Cmd c);
 void openFinders(Game *g);
+int finderRows(const Save *p);
 int braidTarget(const Game *g, int row);
 int nearestSource(const Save *p, int item);
 int activeFinder(const Save *p, int which);
@@ -3300,9 +3329,9 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { PRINT_WORDS = 4, STORY_PRINTS = 92 };
+enum { PRINT_WORDS = 4, STORY_PRINTS = 94 };
 // The last five woodcuts. The closing pages use them as well.
-enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE, TEN_PLATE, US_PLATE, LATE_PLATE, LAMP_PLATE, TOAST_PLATE, SMILE_PLATE, KINDS_PLATE, STILL_PLATE, ROUND_PLATE, DRAWER_PLATE, PEAK_PLATE, COUNT_PLATE, KITE_PLATE, REED_PLATE, SLATE_PLATE, KEY_PLATE, FERRY_GLASS_PLATE, SIGNED_PLATE, ONLY_KEY_PLATE, LITTLE_RIVER_PLATE, STAR_BOW_PLATE, PORTER_PLATE, YARD_PLATE, TWO_HANDLES_PLATE, BRAID_PLATE, POCKETS_PLATE, PIPE_PLATE, NOTCH_PLATE, HELMET_PLATE, LAST_SEAT_PLATE };
+enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE, TEN_PLATE, US_PLATE, LATE_PLATE, LAMP_PLATE, TOAST_PLATE, SMILE_PLATE, KINDS_PLATE, STILL_PLATE, ROUND_PLATE, DRAWER_PLATE, PEAK_PLATE, COUNT_PLATE, KITE_PLATE, REED_PLATE, SLATE_PLATE, KEY_PLATE, FERRY_GLASS_PLATE, SIGNED_PLATE, ONLY_KEY_PLATE, LITTLE_RIVER_PLATE, STAR_BOW_PLATE, PORTER_PLATE, YARD_PLATE, TWO_HANDLES_PLATE, BRAID_PLATE, POCKETS_PLATE, PIPE_PLATE, NOTCH_PLATE, HELMET_PLATE, LAST_SEAT_PLATE, THREE_HANDS_PLATE, CUTTINGS_PLATE };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 StoryCard finaleCard(const Save *p, int page);

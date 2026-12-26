@@ -59,6 +59,8 @@ int leadsTo(int site) {
     if (!known[site]) {
         Save p = everywhere;
         p.area = sites[site].area;
+        if (p.area==NURSERY)
+            p.school=ENTERED_GLASS;
         if (p.area==DROWNED_STAGE || site==DIVER_JETTY)
             p.curtain=TOOK_HOOD|REED_SPOOL|LIFELINE|SAW_STAGE;
         if (p.area==WEIGH_HOUSE || site==SALT_HATCH)
@@ -131,10 +133,11 @@ void worldMapChecks(void) {
             assert(abs(s->x - farStops[j].x) > 28 || abs(s->y - farStops[j].y) > 28);
     }
     // Five places had a page of their own that nobody could open. You got the village's
-    static const int lost[] = {OSIER_TOWN, SNOW_FAIR, HOP_HILL, OLD_ROAD, WARM_ROCK, AIRING, REED_LOFT, DRAGON_HOUSE, WEST_ROOM, DRILL_YARD, WEIGH_HOUSE, DROWNED_STAGE, GULLY, GLASS_COAST, KINGS_REST, HIGH_TIDE, BACK_YARD, SHED_ROOM};
+    static const int lost[] = {OSIER_TOWN, SNOW_FAIR, HOP_HILL, OLD_ROAD, WARM_ROCK, AIRING, REED_LOFT, DRAGON_HOUSE, WEST_ROOM, DRILL_YARD, WEIGH_HOUSE, DROWNED_STAGE, NURSERY, GULLY, GLASS_COAST, KINGS_REST, HIGH_TIDE, BACK_YARD, SHED_ROOM};
     for (int i = 0; i < COUNT(lost); i++)
         assert(ownMap(lost[i]));
     assert(!ownMap(FIELD) && !ownMap(HOME) && !ownMap(INN) && !ownMap(WINDMERE) && !ownMap(SPINE) && !ownMap(TRAINING));
+    assert(farStopOf(NURSERY)==MAP_OSIER);
     assert(farStopOf(DROWNED_STAGE)==MAP_OSIER);
     assert(farStopOf(WEIGH_HOUSE)==MAP_VALE);
     assert(farStopOf(DRILL_YARD) == MAP_OWLHOLD);
@@ -726,6 +729,11 @@ static void stepsAgree(Save p, int *stories) {
             const Task *step = questStep(&g, quest);
             // The first task is to unlock the door. Walking through it
             // starts a different chapter. Pin the actual side with the key.
+            if (quest == Q_SCHOOL && schoolOpen(&p) && !(p.school & ENTERED_GLASS) &&
+                step->site == SEED_DOOR) {
+                assert(at == OSIER_TOWN && star == OSIER_TOWN && t->site == SEED_DOOR);
+                break;
+            }
             if (quest == Q_CURTAIN && curtainOpen(&p) && step->site == DIVER_JETTY &&
                 curtainChapter(&p)->task.site == DIVER_JETTY) {
                 assert(at == OSIER_TOWN && star == OSIER_TOWN && t->site == DIVER_JETTY);
@@ -751,6 +759,8 @@ static void stepsAgree(Save p, int *stories) {
                 break;
             been[at = next] = true;
         }
+        if (quest == Q_SCHOOL && schoolOpen(&p))
+            assert(t->site == schoolChapter(&p)->task.site && star == sites[t->site].area);
         if (quest == Q_SKYFUL && p.skyful && t->site != skyfulChapter(&p)->task.site) {
             fprintf(stderr, "Step %x of the skyful ends at '%s', not '%s'\n", p.skyful, t->goal, skyfulChapter(&p)->task.goal);
             abort();
@@ -816,6 +826,8 @@ static Save mapVisit(int area) {
     Save p = everywhere;
     if (area == WEST_ROOM)
         p.minuteCase = CASE_BEGUN;
+    if (area==NURSERY)
+        p.school=ENTERED_GLASS;
     if (area==DROWNED_STAGE || area==OSIER_TOWN)
         p.curtain=TOOK_HOOD|REED_SPOOL|LIFELINE|SAW_STAGE;
     if (area==FIELD || area==WEIGH_HOUSE)
@@ -859,6 +871,7 @@ void spotChecks(void) {
         }
     }
     assert(wayTo(WEST_DOOR) == WEST_ROOM && wayTo(WEST_OUT) == KINGS_REST);
+    assert(wayTo(SEED_DOOR)==NURSERY && wayTo(NURSERY_OUT)==OSIER_TOWN);
     assert(wayTo(DIVER_JETTY)==DROWNED_STAGE && wayTo(STAGE_OUT)==OSIER_TOWN);
     assert(wayTo(SALT_HATCH)==WEIGH_HOUSE && wayTo(SCALE_OUT)==FIELD);
     assert(wayTo(YARD_GATE) == DRILL_YARD && wayTo(DRILL_OUT) == OWLHOLD);
@@ -941,6 +954,27 @@ void spotChecks(void) {
     int asked = 0;
     stepsAgree((Save){.hp = 100, .z = -27, .tea = 2}, &stories);
     p.again = 0;
+    // The star moves indoors on entering, then across regions for the two
+    // other teachers. Check every lesson order and each missing catch.
+    assert(schoolOpen(&p) && !p.school);
+    stepsAgree(p, &stories);
+    p.school = ENTERED_GLASS;
+    stepsAgree(p, &stories);
+    waysFromEverywhere(p, &asked);
+    for (int lessons = 0; lessons <= SCHOOL_LESSONS; lessons += TUB_LESSON) {
+        p.school = ENTERED_GLASS | MET_CRESS | lessons;
+        stepsAgree(p, &stories);
+        waysFromEverywhere(p, &asked);
+    }
+    for (int n = 1; n <= 3; n++) {
+        p.school |= OPEN_RUN << (n - 1);
+        stepsAgree(p, &stories);
+        waysFromEverywhere(p, &asked);
+    }
+    p.school |= WILLOW_ROOTS;
+    stepsAgree(p, &stories);
+    waysFromEverywhere(p, &asked);
+    p.school = 0;
     static const unsigned gap[] = {STARS_UP * 2 - 1, STARS_UP - 1, (HEARD_COUNT * 2 - 1) | FOUND_SNEEZER | FOUND_HIGH | RAN_OFF, (HEARD_COUNT * 2 - 1) | FOUND_SNEEZER, HEARD_COUNT * 2 - 1, MET_NOUGHT * 2 - 1,
                                    ON_ISLE * 2 - 1, LIT_HOMEWARD * 2 - 1, ASKED_YARA | LAMP_BITS, ASKED_YARA | GOT_RING | GOT_GLASS, ASKED_YARA | GOT_WICK, ASKED_YARA, 0};
     static const unsigned pot[] = {FOUND_FIFTH * 2 - 1, SHEEP_HOME * 2 - 1, MET_MIZZLE * 2 - 1, SAW_HALFWAY * 2 - 1, ABOARD_POT * 2 - 1, KETTLE_ON * 2 - 1, KETTLE_ON - 1,

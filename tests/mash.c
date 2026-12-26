@@ -64,6 +64,16 @@ static bool playing(void) {
     return g.page == PLAY;
 }
 static void outOfHere(void) {
+    if (g.page == MILL_PAGE && g.mill.mode == MILL_DUEL) {
+        press((Cmd){.hit = START, .held = START});
+        assert(g.page == MILL_PAGE && g.mill.mode == MILL_HOLD);
+        press((Cmd){0});
+    }
+    if (g.page == MILL_PAGE && g.mill.mode == MILL_HOLD) {
+        press((Cmd){.hit = X, .held = X});
+        if (!playing())
+            fail("step back from Whorl");
+    }
     // B dodges Rattlefin, then resumes the bout from the pause screen.
     // Follow the two prompts before trying the usual books and doors.
     if (g.page == GREEN_PAGE && g.green.mode == STAGE_FIGHT) {

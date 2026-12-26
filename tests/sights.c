@@ -342,6 +342,16 @@ static Save visitorForPortrait(int k, int who) {
     Save p = everywhere;
     p.area = sites[who].area;
     p.clock = 12000;
+    if (who == CRESS) {
+        p.lake |= SAW_OSIER;
+        p.school = ENTERED_GLASS;
+        checkedView(validSchool(&p) && schoolSite(&p, who));
+    }
+    if (who == SMITH) {
+        // Talla opens the forge instead of greeting an armed visitor.
+        p.flags &= ~ARMED;
+        p.weapon = 0;
+    }
     if (who == SHOW_JUDGE) {
         for (p.sunrises = 1; p.sunrises <= SHOW_JUDGES; ++p.sunrises)
             if (judgeToday(&p) == everybody[k].judge)
@@ -364,6 +374,34 @@ static Save visitorForPortrait(int k, int who) {
         }
     }
     return p;
+}
+// The glasshouse has its own lens. Check the image it actually draws
+// instead of relying on the general conversation camera's previous flag.
+// Two eyes under the orange curls, and the green coat above the text.
+static bool seeGardener(const Game *g) {
+    if (g->page != TALK || g->dialog != CRESS || !(g->p.school & MET_CRESS))
+        return false;
+    enum { W = 192, H = 222 };
+    static unsigned char ink[H][W][4];
+    ReadPixels(214, 480-259, W, H, GL_RGBA, GL_UNSIGNED_BYTE, ink);
+    int hair = 0, coat = 0, eyes[2] = {0};
+    for (int y = 0; y < H; ++y) {
+        for (int x = 0; x < W; ++x) {
+            const unsigned char *c = ink[H-1-y][x];
+            int px = 214+x, py = y+37;
+            if (py < 180 && c[0] > 139 && c[1] < c[0]*.68f && c[2] < 88)
+                ++hair;
+            if (py > 198 && c[1] > c[0]+35 && c[1] > 80)
+                ++coat;
+            if (py > 121 && py < 171 && px > 267 && px < 347 &&
+                c[0] > 135 && c[1] > 153 && c[2] > 161)
+                ++eyes[px > 308];
+        }
+    }
+    if (hair >= 4150 && coat >= 1620 && eyes[0] >= 5 && eyes[1] >= 5)
+        return true;
+    fprintf(stderr, "Glasshouse curls %d coat %d eyes %d and %d\n", hair, coat, eyes[0], eyes[1]);
+    return false;
 }
 // Everybody in the book, saying hello. CHAT="from to" are pages of it.
 static void helloAll(int from, int to) {
@@ -393,13 +431,17 @@ static void helloAll(int from, int to) {
             if (said && getenv("SEEN")) { // Every way up to them, and no pictures
                 __real_frame(&h);
                 __real_frame(&h);
-                if (!heartToHeart && who != NELLS_WINDOW) // Nobody lives in the window
+                if (who == CRESS ? !seeGardener(&h) : !heartToHeart && who != NELLS_WINDOW) // Nobody lives in the window
                     fprintf(stderr, "HIDDEN %d %s from %.2f\n", k, s->name, turn), exit(1);
                 ways++;
                 said = false;
             }
         }
         if (!said) {
+            if (who == CRESS && getenv("SEEN")) {
+                checkedView(ways > 0);
+                fprintf(stderr, "GLASSHOUSE %d approaches\n", ways);
+            }
             fprintf(stderr, ways ? "SEEN %d %s\n" : "QUIET %d %s\n", k, s->name);
             continue;
         }

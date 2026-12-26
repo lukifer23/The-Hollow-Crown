@@ -355,6 +355,7 @@ void hurt(Game *g, int n, bool wave) {
             note(g, strap ? "Kite strap   /   X   Counter" : "Perfect guard!   X   Counter");
         if (n == CAPTAIN && !g->bout.running)
             onLesson(g, GUARD_MARK);
+        guardMagic(g,n);
         return;
     }
     if (g->shield) {
@@ -374,7 +375,14 @@ void hurt(Game *g, int n, bool wave) {
             impact(g, g->p.x, g->p.z, 1.2f, 0xff8a5c, 3);
             note(g, "Guard broken!   B   Step away");
         }
+        guardMagic(g,n);
     } else {
+        if (g->magic.shelter && n != CAPTAIN && n != VESPER && !g->parade.active) {
+            loss = (loss + 1) / 2;
+            g->magic.shelter = 0;
+            impact(g, g->p.x, g->p.z, .76f, 0xbbfb85, 2);
+            note(g, "Roots took half the blow");
+        }
         float dx = g->p.x - e->x, dz = g->p.z - e->z;
         float k = .105f / fmaxf(.001f, dist(dx, dz));
         if (n != CAPTAIN)

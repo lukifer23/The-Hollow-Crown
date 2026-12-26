@@ -8,6 +8,10 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 
 | Build, unit and trace | Play/s | Play p50 / p95 / p99 / max, ms | Peak KiB | Save frames | Save p50 / p95 / max, ms | Over 60 / over 100 |
 |---|---:|---|---:|---:|---|---|
+| [1.44 original, millrace, first candidate](../benchmarks/tekko/1.44-original-millrace-first-480.csv.gz) | 54.2 | 18.14 / 18.89 / 36.19 / 37.42 | 53,816 | [276](../benchmarks/tekko/1.44-original-millrace-first-480-stages.csv.gz) | 12.13 / 17.34 / 41.07 | 0 / 0 |
+| [1.44 original, odyssey, first candidate](../benchmarks/tekko/1.44-original-odyssey-first-480.csv.gz) | 53.4 | 18.14 / 19.05 / 36.34 / 37.60 | 50,732 | [141](../benchmarks/tekko/1.44-original-odyssey-first-480-stages.csv.gz) | 12.91 / 18.21 / 40.83 | 0 / 0 |
+| [1.44 original, millrace, correction](../benchmarks/tekko/1.44-original-millrace-480.csv.gz) | 54.6 | 18.14 / 18.36 / 28.55 / 37.23 | 49,764 | [67](../benchmarks/tekko/1.44-original-millrace-480-stages.csv.gz) | 12.33 / 16.53 / 27.21 | 0 / 0 |
+| [1.44 original, odyssey, correction](../benchmarks/tekko/1.44-original-odyssey-480.csv.gz) | 53.4 | 18.14 / 19.06 / 36.34 / 37.44 | 50,624 | [141](../benchmarks/tekko/1.44-original-odyssey-480-stages.csv.gz) | 13.02 / 16.30 / 31.20 | 0 / 0 |
 | [1.43b original, whatnow map probe](../benchmarks/tekko/1.43b-original-map-probe-480.csv.gz) | 47.4 | 18.15 / 36.35 / 36.64 / 38.04 | 46,040 | [52](../benchmarks/tekko/1.43b-original-map-probe-480-stages.csv.gz) | 12.72 / 16.10 / 43.35 | 0 / 0 |
 | [1.43b original, end of footlights](../benchmarks/tekko/1.43b-original-footlights-480.csv.gz) | 54.8 | 18.14 / 18.30 / 19.19 / 46.46 | 48,872 | [34](../benchmarks/tekko/1.43b-original-footlights-480-stages.csv.gz) | 11.83 / 19.41 / 48.07 | 0 / 0 |
 | [1.43b original, immediate](../benchmarks/tekko/1.43b-original-bell0-480.csv.gz) | 54.2 | 18.14 / 18.95 / 36.11 / 37.17 | 48,284 | [42](../benchmarks/tekko/1.43b-original-bell0-480-stages.csv.gz) | 12.42 / 17.97 / 27.16 | 0 / 0 |
@@ -52,6 +56,8 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 | [1.33 original, peak](../benchmarks/tekko/1.33-original-peak-480.csv.gz) | 52.2 | 18.14 / 33.78 / 36.40 / 84.53 | 55,864 | 347 | 13.64 / 74.76 / 99.39 | 106 / 0 |
 | [1.33 third, peak](../benchmarks/tekko/1.33-third-peak-480.csv.gz) | 52.2 | 18.14 / 35.18 / 36.40 / 100.65 | 56,196 | 347 | 12.03 / 73.14 / 93.58 | 106 / 0 |
 | [1.31 second, sixkinds](../benchmarks/tekko/1.31-second-sixkinds-480.csv.gz) | 52.4 | 18.1 / 20.9 / 36.4 / 81.2 | 55,692 | 289 | 12 / 72 / 100 | 106 / 0 |
+
+**Return from the mill.** [Both Windmere approaches](archive/releases/1.44.md#arriving-in-windmere) repeated across both 1.44 candidates on the original. Streaming took 80–82 ms on four arrivals. Keep separate baselines for each approach and the Bellbough trip from Osier. The first two 1.44 rows cover the build before the Osier notice correction.
 
 **Cold and prepared.** [Seven runs on the original](archive/releases/1.43b.md#where-the-time-goes). The first Footlights frame in Bellbough took 131.63 ms with no save. Windmere and Blackroot took 119.79 and 110.48 ms on immediate selection. Give each 30 preview frames and the confirmation intervals were 36.25 and 32.15 ms. Include discarded work in any future comparison. Run `python3 tools/arrivals.py benchmarks/tekko/1.43b-original-bell0-480.csv.gz` for the full breakdown.
 

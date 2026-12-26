@@ -16,11 +16,11 @@ The bellkeeper has been waiting his whole life for this morning. Ask him what wo
 |---|---|---|
 | ![A dragon and rider following a red kite above the mountains](docs/shots/crosswinds/aRedBow.jpg) | ![A clockwork fox on Bobbin’s workbench](docs/shots/pockets/restOfMe.png) | ![Rattlefin sweeps the boards in the drowned theater](docs/shots/footlights/aFanOfReeds.png) |
 
-Follow **66 stories** and meet **139 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The main stories have peaceful ways through. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
+Follow **67 stories** and meet **140 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The main stories have peaceful ways through. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
 
 ## What's new
 
-**1.43b · Time in Avarra.** How much of this afternoon did you spend in Avarra? Open **Trips** with **R1** from Pause, then press **X** for [your clock](docs/guide/controls.md#time-in-avarra). You can still [find a story](docs/guide/controls.md#finding-a-story), [see the Art Pass on a Tekko](docs/gallery/art-pass.md) or [dive under the lake at Osier](docs/guide/footlights.md).
+**1.44 · Three Schools of Magic.** The sun has come up and the wheel at Osier is running backwards. Cress has two thousand trees to save. Ask Joss about ice, borrow a pan from Tuck and learn [what a root can do](docs/guide/millrace.md). You can fix the wheel without waking its keeper. Or you can ask him to fight.
 
 [Release notes](docs/CHANGELOG.md) · [What passed and on which device](docs/VALIDATION.md) · [What’s next](docs/ROADMAP.md)
 

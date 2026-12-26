@@ -463,6 +463,8 @@ void room(int a) {
         hillGround();
     else if (a == SORTING_ROOM)
         officeRoom();
+    else if (a == NURSERY)
+        nurseryRoom();
     else if (a == DROWNED_STAGE)
         greenRoom();
     else if (a == WEIGH_HOUSE)

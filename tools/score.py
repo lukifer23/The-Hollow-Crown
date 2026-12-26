@@ -95,6 +95,14 @@ phrases = {
     # Listen for a C rising a fourth then falling a semitone. The
     # theater plays it with the first pulse missing. When the lamps
     # come on the first note belongs to the little reed upstairs.
+    # The drop on the pane falls in thirds. The same figure, climbing,
+    # starts the tune that plays when the willow cuttings take.
+    "panedrop": ("F C Am Em", "a f . c - . / g e . c . g / e c . a - c / b g . e - ."),
+    "dewline": ("Dm G C C", "d f a - f d / g . b d - g / e - c g e c / g - - . . ."),
+    "nautilus": ("Em Am Dm Em", "b e . g b g / a . c e . a / d f a d . f / e g . b e ."),
+    "whipcoil": ("Am G F Em", "c a e . e a / b . d g b . / a c . f a c / b g e . . ."),
+    "newtree": ("C F Dm G", "c e . g - . / f a . c . f / d . f a . d / g - b d b g"),
+    "cuttings": ("Am F C C", "e . a - e c / f . a c - a / g - e c - e / c - - - . ."),
     "diver": ("Am Dm Em Am", "c - f e - . / d . a - g . / e - b a g e / a - - e . ."),
     "hoodair": ("F Dm Am Em", "a . . f a c / d . f e d . / a - c e - - / b . g e . ."),
     "chainfall": ("Dm Am Em Am", ". c f e d a / . e a c - b / . g b e b g / . a e a c e"),
@@ -451,6 +459,9 @@ pieces = [
     ("BELOWGLASS", 73, "bell", "viol", "diver _hoodair hoodair diver _diver hoodair"),
     ("RATTLEFIN", 122, "bass", "reed", "chainfall ironjaw _ironjaw chainfall _chainfall ironjaw chainfall ironjaw"),
     ("BACKTOSHOW", 87, "reed", "harp", "countout emptyseat _emptyseat _countout emptyseat countout"),
+    ("SEEDGLASS", 84, "harp", "bell", "panedrop dewline _panedrop panedrop _dewline dewline"),
+    ("NAUTILUS", 126, "bass", "reed", "nautilus whipcoil _nautilus whipcoil _whipcoil nautilus nautilus whipcoil"),
+    ("WILLOWS", 80, "viol", "harp", "newtree cuttings _newtree _cuttings newtree cuttings"),
     ("PULL", 93, "lute", "harp", "lampskein turnpegs _lampskein turnpegs lampskein _turnpegs"),
     ("ONEBOOT", 113, "bell", "viol", "squareshoe _squareshoe foxecho _foxecho squareshoe foxecho"),
     ("MOONBOARD", 112, "lute", "reed", "wideplank twopoles _twopoles wideplank _wideplank twopoles"),

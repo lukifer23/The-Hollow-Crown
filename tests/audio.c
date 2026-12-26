@@ -177,6 +177,16 @@ static void soundChecks(void) {
     drill.yard.mode = YARD_PAUSE;
     assert(listenTo(&drill).theme == M_PADDED);
     Game scales = hall;
+    Game willow = {.p = {.area = NURSERY}, .page = PLAY};
+    assert(listenTo(&willow).theme == M_SEEDGLASS);
+    willow.page = MILL_PAGE;
+    willow.mill.mode = MILL_DUEL;
+    assert(listenTo(&willow).theme == M_NAUTILUS);
+    willow.mill.mode = MILL_HOLD;
+    assert(listenTo(&willow).theme == M_NAUTILUS);
+    willow.mill.mode = MILL_ANSWER;
+    willow.p.school = WILLOW_ROOTS;
+    assert(listenTo(&willow).theme == M_WILLOWS);
     Game stage = {.p = {.area=DROWNED_STAGE}, .page=PLAY};
     assert(listenTo(&stage).theme==M_BELOWGLASS);
     stage.page=GREEN_PAGE;

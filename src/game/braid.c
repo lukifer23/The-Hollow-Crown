@@ -124,6 +124,9 @@ static int helper(const Game *g) {
             return who;
     return OWN_FEET;
 }
+int finderRows(const Save *p) {
+    return p->school & BED_LESSON ? SEEK_COUNT : SEEK_PIP;
+}
 int braidTarget(const Game *g, int row) {
     const Save *p = &g->p;
     if (row == SEEK_FOX) {
@@ -139,6 +142,8 @@ int braidTarget(const Game *g, int row) {
         if (p->area == OSIER_TOWN)
             return p->curtain & (SAW_COUNTER | HAS_SPOOL) ? DIVER_JETTY : SPOOL_STAND;
     }
+    if (row == SEEK_PIP && loopDye(p->braid) && (p->school & BED_LESSON) && p->area == WINDMERE)
+        return APPLE_PIP;
     if (row == SEEK_HOME)
         return COTTAGE;
     if (!loopDye(p->braid) || p->area != FIELD || row < SEEK_BLOOM || row > SEEK_GLASS)
@@ -247,9 +252,10 @@ static void finders(Game *g, unsigned h) {
         g->sound = RUSTLE;
         return;
     }
-    if (h & (UP | DOWN))
-        b->row = (b->row + (h & UP ? SEEK_COUNT-1 : 1)) % SEEK_COUNT;
-    else if (h & (LEFT | RIGHT)) {
+    if (h & (UP | DOWN)) {
+        int rows = finderRows(p);
+        b->row = (b->row + (h & UP ? rows - 1 : 1)) % rows;
+    } else if (h & (LEFT | RIGHT)) {
         do {
             b->helper = (b->helper + (h & LEFT ? FIND_KINDS-1 : 1)) % FIND_KINDS;
         } while (!activeFinder(p, b->helper));

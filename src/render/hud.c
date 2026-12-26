@@ -1,3 +1,4 @@
+#include "fieldmagic.h"
 #include "dungeon.h"
 #include "interface.h"
 #include "memories.h"
@@ -214,6 +215,12 @@ static void hudPlay(Game *g) {
                      255);
             }
     }
+    if (!p.riding && !g->parade.active && (g->magic.shelter || g->magic.cooldown || g->magic.roots)) {
+        int wait = g->magic.shelter ? g->magic.shelter : g->magic.cooldown ? g->magic.cooldown : g->magic.roots;
+        const char *effect = g->magic.shelter ? "Shelter" : g->magic.cooldown ? "Guard rests" : "Roots rest";
+        rect(13, 152, 161, 30, INK, 215);
+        label(20, 155, 0, g->magic.shelter ? TEAL : CREAM, "%s   %d s", effect, (wait + 59) / 60);
+    }
     if (g->parade.active)
         paradeHUD(g);
     else if (g->opt.guide && (p.area == HOME || p.area == INN) && areaPin(g) < 0) {
@@ -342,7 +349,22 @@ static void hudPlay(Game *g) {
         if (p.area == LEDGER && (p.ledger & WEIGHED) &&
             (g->target == WEST_BELL || g->target == EAST_BELL))
             action = "Listen to the bell";
-        if (friend) {
+        if (g->target == STEAM_VALVE && !(p.school & VALVE_GLASS)) {
+            if (g->magic.vent == VENT_LIT)
+                label(-320, 411, 0, TEAL, "A   Reach in     Ice holds");
+            else if (g->magic.vent && (p.school & PAN_LESSON))
+                label(-320, 411, 0, TEAL, "A   Reach in   %d s    L1 + Y   Hold", (g->magic.vent + 59) / 60);
+            else if (g->magic.vent)
+                label(-320, 411, 0, TEAL, "A   Reach in   /   %d s", (g->magic.vent + 59) / 60);
+            else
+                label(-320, 411, 0, GOLD, "A   Look     L1 + A   Cool");
+        } else if (g->target == LAMP_STEPS && !(p.school & SAW_FOOTING))
+            label(-320, 411, 0, GOLD,
+                  g->magic.beacon || g->fight.glow ? "A   Read the prints"
+                                                   : "A   Look     L1 + Y   Glow");
+        else if (g->target == WILLOW_BANK && !(p.school & WILLOW_ROOTS) && runsOpen(p.school) == 3)
+            label(-320, 411, 0, GOLD, "A   Look     L1 + stick click   Grow");
+        else if (friend) {
             label(88, 411, 0, GOLD, "A   %s", action);
             label(406, 411, 0, TEAL, "L1 + A    Stories");
         } else
@@ -557,6 +579,9 @@ void hud(Game *g) {
         break;
     case BRAID_PAGE:
         braidPanel(g);
+        break;
+    case MILL_PAGE:
+        millPanel(g);
         break;
     case GREEN_PAGE:
         greenPanel(g);

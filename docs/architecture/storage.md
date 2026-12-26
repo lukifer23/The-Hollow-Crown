@@ -6,6 +6,8 @@ The current disk format is **29**. A player slot has two generations. There are 
 
 From 1.43b, format 29 can store two unsigned tenths-of-a-second values, 0x200085 (foreground) and 0x200086 (recent input). Both default to zero. Never exceed 3,599,999,999 or allow active time to exceed foreground time. The [old ledger and the clock](progression.md#the-clock) have different units and provenance. A reading alone never requests a write.
 
+The [schools](magic.md) use 0x200083 before both clocks. Require actual visits and lessons. A guard setting and the material it used share a transaction. The [old positions test](../../tests/migration.py) moves a synthetic 1.43b traveler out of each new solid fixture without altering the earlier bank.
+
 ## Commit path
 
 1. A simulation change raises a save request. [finishSave](../../src/game/loop.c) indexes the book and takes a safe profile snapshot. The snapshot must be safe to resume after a ride, trip, fight or puzzle is interrupted.

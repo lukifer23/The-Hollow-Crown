@@ -45,27 +45,43 @@ bool askFrost(Game *g, Cmd c) {
 void frostSpell(Game *g) {
     Save *p = &g->p;
     float s = sinf(g->face), c = cosf(g->face);
-    int found = 0;
+    int found = 0, cost = frostCost(p);
+    if (g->mana < cost)
+        return;
     g->sound = FROST_SOUND;
-    askProps(g, ASKS_FROST, 4);
+    bool pool = propNear(g, ASKS_FROST, 4) >= 0;
+    bool tub = g->target == FROST_TUB && nearRune(g, FROST_TUB, 2.7f);
+    if (pool)
+        askProps(g, ASKS_FROST, 4);
+    // A cast at Joss's tub sets the little boat skating. The valve
+    // uses its own immediate cast in loop.c.
+    if (tub || (p->school & TUB_LESSON))
+        g->magic.ice = 38;
     for (int n = 0; n < ENCOUNTERS; n++) {
         if (!canChill(g, n))
             continue;
         Enemy *e = g->enemy + n;
         float x = e->x - p->x, z = e->z - p->z, d = dist(x, z);
         float r = species[encounters[n].kind].radius;
-        if (d > FROST_REACH + r || x * s + z * c < d * .86f - r ||
+        if (d > FROST_REACH + r || x * s + z * c < d * ((p->school & TUB_LESSON) && !(p->school & LONG_FROST) ? .61f : .86f) - r ||
             !clear(p->area, p->x, p->z, e->x, e->z))
             continue;
-        e->chill = CHILL + 15 * rank(p, SORCERY) + (g->opt.mode ? 0 : 90) + (p->table & LAST_ICICLE ? 60 : 0) + (treasured(p, STAYED_WAVE) ? 60 : 0);
+        e->chill = CHILL + (p->school & LONG_FROST ? 90 : 0) + 15 * rank(p, SORCERY) + (g->opt.mode ? 0 : 90) + (p->table & LAST_ICICLE ? 60 : 0) + (treasured(p, STAYED_WAVE) ? 60 : 0);
         e->flash = 6;
         e->last = (Point){p->x, p->z};
         e->memory = 174;
         impact(g, e->x, e->z, .5f, 0xd6f6ff, 3);
         found++;
     }
-    if (!found)
+    if (pool || tub || found)
+        g->mana -= cost;
+    if (!found) {
+        if (tub)
+            note(g, "Once round on the ice!");
+        else if (!pool && !g->notice)
+            note(g, "Just air   /   No mana spent");
         return;
+    }
     g->fight.conflict = 180;
     train(g, SORCERY, 2);
     if (!g->notice)
@@ -129,7 +145,7 @@ const char *frostVisit(Game *g, int site) {
                    "boat is going round and round, very slowly.";
         if (knowsFrost(p))
             return "The tub has a skin of ice on it. The paper boat is stuck fast, and looks "
-                   "pleased. Hold L1 and tap A to breathe Frost.";
+                   "pleased. Hold L1 and tap A to send it skating.";
         p->frost |= FROST_KNOWN;
         g->save = 1;
         g->sound = FROST_SOUND;

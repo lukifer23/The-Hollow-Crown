@@ -830,6 +830,10 @@ void cameraUniforms(GLuint id, int a) {
         hazeOver(id, .55f * f, .62f * f, .82f * f, 58);
         return;
     }
+    if (a == NURSERY) {
+        hazeOver(id, .76f, .89f, .82f, 57);
+        return;
+    }
     if (a == DROWNED_STAGE) {
         hazeOver(id, .075f, .228f, .266f, 33);
         return;

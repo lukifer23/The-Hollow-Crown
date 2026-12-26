@@ -20,10 +20,18 @@
 | Medium · through 1.33 | Run python3 tests/folio.py after a desktop build. Twelve creature leaves have home or type captions wider than the 240-pixel allowance. The longest spans 374 pixels. | A caption stays within the left-hand page without squeezing type. See [field book](../src/render/fieldbook.c). | Fixed in 1.34. Shorter captions and directions checked across the book. |
 | Medium · 1.34 diagnostic | Open meeting at finaleBell. A 124 ms pause and 7,040 KiB peak increase on the long run. | The renderer should fetch one picture for the page. | [Matched 247-frame segment](archive/releases/1.35.md#third-handheld) after the page-cache change. 92.02 to 35.98 ms for the first picture. |
 
+## Current fixes in progress
+
+| Severity and version | Reproduce | Behavior and expected result | Next check |
+|---|---|---|---|
+| Medium · 1.44 | On desktop, disconnect a controller in a timed bout at the mill, theater or west yard. | [Live input](../src/platform/main.c) pauses field play but can leave the bout running. Press Start before disconnecting. Those three pages also use a menu delay absent from benchmark playback. | Exercise pad loss followed by focus loss and restore the exact window in 1.44a. Measure live pacing separately. |
+| Low · 1.43b–1.44 | Pause a yard trial, Rattlefin or Whorl and wait. | The [traveler clock](../src/game/travels.c) excludes the main Pause page. Since the clock arrived in 1.43b, activity pauses can count toward time. No effect on progress or rewards. | Check every local pause in 1.44a. |
+
 ## Continuing investigations
 
 | Severity and version | Reproduction | Actual and expected behavior | Evidence and next check |
 |---|---|---|---|
+| Medium · 1.44 | Return from Emberfall on Millrace or Osier on Odyssey and confirm Windmere immediately. | Four cold arrivals on the original unit exceeded 110 ms. About 81 ms went to scenery. Keep a complete first frame and reduce the delay. | [Two matched pairs](archive/releases/1.44.md#arriving-in-windmere). Compare the same save and trace in The Way Between, including the frame before arrival. |
 | Medium · 1.43a | Play Whatnow through Hearthvale. | 548 of 549 ordinary play intervals over 30 ms are here. Aim for smooth travel on the same route. | [Third unit](archive/releases/1.43a.md#third-handheld). [Original probe](PERFORMANCE.md#closing-the-hush-below-map) also shows a slow group. Compare draw and swap by viewpoint. |
 | Medium · 1.38 | Use midnight from westOfTheSquare. Return to title after naming the porter. | 191.37 ms saving, 204.12 ms between pictures. Investigate every pause over 100 ms. | [Release frame 1,335 and two instrumented repeats](archive/releases/1.38.md#third-handheld). Did not recur. Compare the full frame and sync stages on another card. Preserve both bank and directory sync. |
 | Medium · 1.35 | From markedInChalk on roost, use the waybell for Windmere and Blackroot. | Landscape work holds two transitions over 100 ms. Both should stay responsive even when confirming quickly. | [Measured CPU, upload and save times](archive/releases/1.35.md#third-handheld). [Preparation during map browsing](archive/releases/1.37.md#reading-the-waybell) took both below 37 ms for a 60-frame pause. Retest immediate choices and changed destinations. |

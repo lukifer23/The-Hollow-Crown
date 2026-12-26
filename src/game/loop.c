@@ -1,3 +1,4 @@
+#include "fieldmagic.h"
 #include "memories.h"
 #include "room.h"
 #include "conversations.h"
@@ -267,6 +268,10 @@ static void menu(Game *g, Cmd c) {
     }
     if (g->page == POT_CHOICE) {
         potChoiceInput(g, c.hit);
+        return;
+    }
+    if (g->page == MILL_PAGE) {
+        millInput(g, c);
         return;
     }
     if (g->page == GREEN_PAGE) {
@@ -939,9 +944,16 @@ static void playTick(Game *g, Cmd c) {
     }
     if (c.hit & WONDER) {
         lowerBow(g);
-        openNext(g);
-        return;
+        if ((c.held & L) && (p->school & BED_LESSON)) {
+            castGrowing(g);
+            c.hit = 0;
+        } else {
+            openNext(g);
+            return;
+        }
     }
+    if (p->school || g->magic.ice)
+        tickMagic(g);
     // There is no combat inside the cottage. The free shoulder button
     // opens furniture from the doorway, including after a restart.
     if (p->area == HOME && (p->flags & DEED) && (c.hit & R)) {
@@ -1077,7 +1089,22 @@ static void playTick(Game *g, Cmd c) {
     if (!(g->tick & 7) && (p->area == FIELD || p->area == VAULT))
         observePatrol(g);
     int previousArea = p->area;
-    bool cast = (c.hit & A) && ((foesNear(g, 6) && askLull(g, c)) || ((g->target == FROST_TUB || foesNear(g, 6)) && askFrost(g, c)));
+    bool valve = (c.hit & A) && (c.held & L) && canCool(g) && !p->riding && !g->y &&
+                 !g->attack && !g->dodge;
+    if (valve) {
+        if (g->magic.vent)
+            note(g, "Still cool   /   Let go of L1 and reach in with A");
+        else if (g->mana < frostCost(p))
+            note(g, "Wait for more mana");
+        else {
+            g->mana -= frostCost(p);
+            g->sound = FROST_SOUND;
+            fieldMagic(g, ICE_HAND);
+        }
+    }
+    bool cast =
+        valve || ((c.hit & A) && ((foesNear(g, 6) && askLull(g, c)) ||
+                                  ((g->target == FROST_TUB || foesNear(g, 6)) && askFrost(g, c))));
     if (cast)
         g->target = -1;
     else if ((c.hit & A) && g->target >= 0 && !g->wild.progress) {

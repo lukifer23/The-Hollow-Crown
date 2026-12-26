@@ -6,7 +6,7 @@
 
 ## Friends and deep places
 
-[Start with the six letters](gallery/deep-places.md) · [Pick up the casebook](gallery/deep-places.md#the-clockmakers) · [Go below Osier](gallery/deep-places.md#the-last-person-out) · [Earlier travels](#leave-the-main-road)
+[Start with the six letters](gallery/deep-places.md) · [Pick up the casebook](gallery/deep-places.md#the-clockmakers) · [Go below Osier](gallery/deep-places.md#the-last-person-out) · [The first willow](gallery/deep-places.md#the-first-willow) · [Earlier travels](#leave-the-main-road)
 
 | The old post roads | The third cup | Beneath the green water |
 |---|---|---|

@@ -715,6 +715,31 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p = (Pose){.role = -1, .seated = true, .atTable = true, .display = true,
                    .lift = .704f - .806f, .breath = p.breath, .elapsed = p.elapsed,
                    .lean = .073f, .look = .317f * sinf(g->green.time * .036f)};
+    } else if (g->page == MILL_PAGE && g->p.area == NURSERY) {
+        const Whorl *w = &g->shell;
+        p.stride = clamp(w->spin * .011f, 0, 1);
+        p.speed = 4 * p.stride;
+        p.phase = w->feet;
+        p.look = p.direction = 0;
+        p.lean = .196f * p.stride - .314f * clamp(w->recoil * .12f, 0, 1);
+        p.guard = w->guard > 0;
+        p.brace = p.guard;
+        p.parrying = w->parried && w->age < 9;
+        p.weapon = g->p.weapon;
+        p.attacking = w->swing > 0;
+        p.form = p.weapon == MAUL    ? SWING_BELL
+                 : p.weapon == STAFF ? KINDLE
+                 : p.weapon == BOW   ? DRAW_BOW
+                                     : SWEEP_OUT;
+        const Technique *f = forms + p.form;
+        int contact = p.weapon == MAUL ? 10 : p.weapon == BOW ? 6 : 4;
+        int elapsed = 17 - w->swing;
+        p.age = elapsed < contact ? elapsed * f->contact / contact
+                                  : f->contact + (elapsed - contact) * (f->duration - f->contact) /
+                                                     (17 - contact);
+        wield(&p);
+        if (w->dodge)
+            evadePose(&p, (16 - w->dodge) * (.0625f * EVADE_TICKS), atan2f(w->dx, w->dz) - angle);
     } else if (g->page == GREEN_PAGE && g->p.area == DROWNED_STAGE) {
         // Use the equipped model. The first contact in each pose should
         // land as the reeds sound, including a slow blow with the maul.
