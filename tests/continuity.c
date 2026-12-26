@@ -311,6 +311,10 @@ static void foxSideTrip(void) {
                 t.p.city = CITY_BITS;
                 t.p.minuteCase = CASE_BEGUN;
             }
+            if (id == Q_CURTAIN) {
+                t.p.lake=SAW_OSIER;
+                t.p.curtain=TOOK_HOOD;
+            }
             if (id == Q_THIRD) {
                 t.p.lamps=LAMPS_KEPT;
                 introduce(&t,BESS);

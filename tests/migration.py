@@ -394,6 +394,11 @@ with TemporaryDirectory() as directory:
               current[:28] + pack('<I',0x10ff) + current[32:92] +
               pack('<II', 0x200075, 1), # open case before the cottage
               current[:92] + pack('<II', 0x200075, 1 | (1<<11)), # solution without evidence
+              current[:92] + pack('<II', 0x20007f, 0),
+              current[:92] + pack('<II', 0x20007f, 1), # hood before visiting Osier
+              current[:92] + pack('<II', 0x20007f, 3 | (1 << 30)), # badge without a round
+              current[:92] + pack('<IIII', 0x20007f, 1, 0x20007f, 1),
+              current[:92] + pack('<IIII', 0x20007f, 1, 0x20007d, 1),
               current[:92] + pack('<II', 0x20007d, 0),
               current[:92] + pack('<II', 0x20007d, 1), # loft lamps still dark
               current[:92] + pack('<II', 0x20007d, 1 | (1 << 19)), # rescue without threading
@@ -859,6 +864,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x20007c,1),
                       current[:92]+pack('<II',0x20007d,1<<29),
                       current[:92]+pack('<II',0x20007e,1),
+                      current[:92]+pack('<II',0x20007f,1<<31),
+                      current[:92]+pack('<II',0x200080,1),
                       current[:92]+pack('<II',0x200078,1), # reserved future-reader probe
                       current[:92]+pack('<II',0x7fff0001,1), # unknown domain
                       current[:92]+b"".join(pack("<II", i+0x50000, 1) for i in range(1012)),

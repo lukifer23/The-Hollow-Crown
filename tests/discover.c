@@ -33,6 +33,10 @@ static bool throughDoor(int site) {
             if (nearest(&g) != site)
                 continue;
             cmd((Cmd){.hit = A});
+            if (site == DIVER_JETTY) {
+                assert(g.page==GREEN_PAGE && g.green.mode==HOOD_PAGE);
+                cmd((Cmd){.hit=X});
+            }
             for (int n = 0; n < 200 && (g.page != PLAY || g.p.area == s->area); n++)
                 cmd((Cmd){.hit = n % 20 == 19 && g.page != PLAY ? A : 0});
             return g.p.area != s->area;
@@ -55,6 +59,8 @@ int leadsTo(int site) {
     if (!known[site]) {
         Save p = everywhere;
         p.area = sites[site].area;
+        if (p.area==DROWNED_STAGE || site==DIVER_JETTY)
+            p.curtain=TOOK_HOOD|REED_SPOOL|LIFELINE|SAW_STAGE;
         if (p.area==WEIGH_HOUSE || site==SALT_HATCH)
             scalesOpen(&p,p.area);
         if (p.area == DRILL_YARD)
@@ -125,10 +131,11 @@ void worldMapChecks(void) {
             assert(abs(s->x - farStops[j].x) > 28 || abs(s->y - farStops[j].y) > 28);
     }
     // Five places had a page of their own that nobody could open. You got the village's
-    static const int lost[] = {OSIER_TOWN, SNOW_FAIR, HOP_HILL, OLD_ROAD, WARM_ROCK, AIRING, REED_LOFT, DRAGON_HOUSE, WEST_ROOM, DRILL_YARD, WEIGH_HOUSE, GULLY, GLASS_COAST, KINGS_REST, HIGH_TIDE, BACK_YARD, SHED_ROOM};
+    static const int lost[] = {OSIER_TOWN, SNOW_FAIR, HOP_HILL, OLD_ROAD, WARM_ROCK, AIRING, REED_LOFT, DRAGON_HOUSE, WEST_ROOM, DRILL_YARD, WEIGH_HOUSE, DROWNED_STAGE, GULLY, GLASS_COAST, KINGS_REST, HIGH_TIDE, BACK_YARD, SHED_ROOM};
     for (int i = 0; i < COUNT(lost); i++)
         assert(ownMap(lost[i]));
     assert(!ownMap(FIELD) && !ownMap(HOME) && !ownMap(INN) && !ownMap(WINDMERE) && !ownMap(SPINE) && !ownMap(TRAINING));
+    assert(farStopOf(DROWNED_STAGE)==MAP_OSIER);
     assert(farStopOf(WEIGH_HOUSE)==MAP_VALE);
     assert(farStopOf(DRILL_YARD) == MAP_OWLHOLD);
     assert(farStopOf(WEST_ROOM) == MAP_CITY);
@@ -719,6 +726,11 @@ static void stepsAgree(Save p, int *stories) {
             const Task *step = questStep(&g, quest);
             // The first task is to unlock the door. Walking through it
             // starts a different chapter. Pin the actual side with the key.
+            if (quest == Q_CURTAIN && curtainOpen(&p) && step->site == DIVER_JETTY &&
+                curtainChapter(&p)->task.site == DIVER_JETTY) {
+                assert(at == OSIER_TOWN && star == OSIER_TOWN && t->site == DIVER_JETTY);
+                break;
+            }
             if (quest == Q_MINUTE && !p.minuteCase && step->site == WEST_DOOR) {
                 assert(at == KINGS_REST && star == KINGS_REST && t->site == WEST_DOOR);
                 break;
@@ -804,6 +816,8 @@ static Save mapVisit(int area) {
     Save p = everywhere;
     if (area == WEST_ROOM)
         p.minuteCase = CASE_BEGUN;
+    if (area==DROWNED_STAGE || area==OSIER_TOWN)
+        p.curtain=TOOK_HOOD|REED_SPOOL|LIFELINE|SAW_STAGE;
     if (area==FIELD || area==WEIGH_HOUSE)
         scalesOpen(&p,area);
     if (area == DRILL_YARD)
@@ -845,6 +859,7 @@ void spotChecks(void) {
         }
     }
     assert(wayTo(WEST_DOOR) == WEST_ROOM && wayTo(WEST_OUT) == KINGS_REST);
+    assert(wayTo(DIVER_JETTY)==DROWNED_STAGE && wayTo(STAGE_OUT)==OSIER_TOWN);
     assert(wayTo(SALT_HATCH)==WEIGH_HOUSE && wayTo(SCALE_OUT)==FIELD);
     assert(wayTo(YARD_GATE) == DRILL_YARD && wayTo(DRILL_OUT) == OWLHOLD);
     assert(wayTo(LOFT_OUT) == HOP_HILL && wayTo(AIRING_OUT) == HOP_HILL);

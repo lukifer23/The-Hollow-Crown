@@ -20,6 +20,8 @@ Bobbin made Pockets to find lost children in the snow. Now his tail has turned u
 
 The highest mark on the door is the height of Bess at six on her dad’s shoulders. Kit knows the door has to stay. When Bess heard about cutting, nobody said it was a new frame being cut. Keep both inscriptions whichever way they hang the door. Maud is Kit’s mum. Kit and Bess still have their own shifts, including tea.
 
+Rill’s hood lets us visit the town below Osier. It stays under the lake. The curtain pumps the air pocket clear. Keep the bell decision and the mystery of the old schoolchildren intact. Rue’s play is about what her gran did after everyone was safely on the roof. She went back to open the lids of all the desks, just in case. Whoever takes the seat facing the door waits for the last person to come out.
+
 ## Before writing the next letter
 
 1. Follow [the people who lived through it](lore/campaign.md) and [the letters and the wire](lore/letters.md). Read the post route and storm's [continuity notes](lore/post.md), then play the corresponding [Dragon Roads chapters](guide/dragon-roads.md).

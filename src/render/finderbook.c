@@ -9,21 +9,22 @@ static void findList(const Game *g) {
     const Save *p=&g->p;
     char leader[48];
     finderName(p,b->helper,leader);
-    static const char *const choices[]={"Pockets", "Starbloom", "Honeycomb", "Sky glass", "The cottage"};
-    static const int pic[]={I_PAW,I_BLOOM,I_COIN,I_SPARK,I_HOME};
+    static const char *const choices[]={"Pockets", "Starbloom", "Honeycomb", "Sky glass", "The cottage", "Spring wire"};
+    static const int pic[]={I_PAW,I_BLOOM,I_COIN,I_SPARK,I_HOME,I_FISH};
     panel(20,16,600,400);
     label(44,33,1,GOLD,"Finders");
     label(303,38,0,CREAM,"Walk   %s",p->braid & WALK_CLOSE ? "Close" : "Spread out");
     label(-320,79,0,TEAL,"<   %s   >",leader);
     for(int i=0;i<SEEK_COUNT;i++) {
-        int site=braidTarget(g,i), y=126+39*i;
+        int site=braidTarget(g,i), y=114+35*i;
         bool open=site>=0;
         if(i==b->row)
-            rect(36,y-7,568,37,SELECTED,255);
+            rect(36,y-5,568,34,SELECTED,255);
         icon(47,y-2,25,pic[i],open?GOLD:MUTED);
         label(83,y,0,open?CREAM:MUTED,"%s",choices[i]);
         label(280,y,0,open?TEAL:MUTED,"%s",open?places[sites[site].area].name:
-              !loopDye(p->braid)?"Make the loop first":p->area!=FIELD?"Out in Hearthvale":"None left today");
+              !loopDye(p->braid)?"Make the loop first":
+              i==SEEK_WIRE ? (!curtainOpen(p) ? "After the bell" : "By way of Osier") : p->area!=FIELD?"Out in Hearthvale":"None left today");
     }
     rect(44,327,550,1,GOLD,150);
     static const char *const help[]={

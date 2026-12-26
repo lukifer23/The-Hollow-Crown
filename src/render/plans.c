@@ -1099,6 +1099,19 @@ void underMap(Game *g) {
                                            : "Somebody gray is standing up the path from the teapot. She's got a list.";
         break;
     }
+    case DROWNED_STAGE:
+        source(STAGE_OUT, I_HOME, CREAM);
+        source(HOUSE_SIGN, I_BOOK, p->curtain & SAW_SIGN ? TEAL : GOLD);
+        source(TICKET_RAIL, I_BOOK, p->curtain & PROMPT_CARD ? GOLD : CREAM);
+        if (houseRound(p->curtain)<HOUSE_CATCHES) {
+            source(FOOTLIGHTS, I_BELL, RUST);
+            source(PROMPT_BOX, I_MEND, TEAL);
+            line = "A fight at the red rail or shutters in the left wing.";
+        } else {
+            source(FINAL_SEAT,I_PEOPLE, GOLD);
+            line = p->curtain & LAST_SEAT ? "The show starts up on the bank." : "One seat faces the way out.";
+        }
+        break;
     case WEIGH_HOUSE:
         source(SCALE_OUT, I_HOME, CREAM);
         if (!(p->thirdCup & MAUD_SAFE)) {
@@ -1393,6 +1406,8 @@ void underMap(Game *g) {
         rect(mx(-24), my(OSIER_SHORE), mx(24) - mx(-24), my(-25) - my(OSIER_SHORE), 0x5f8f5c, 255);
         for (int i = 0; i < deckCount; i++)
             rect(mx(decks[i].x - decks[i].w), my(decks[i].z + decks[i].d), mx(decks[i].x + decks[i].w) - mx(decks[i].x - decks[i].w), my(decks[i].z - decks[i].d) - my(decks[i].z + decks[i].d), 0xd9a064, 255);
+        source(DIVER_JETTY, I_FISH, p->curtain & GAVE_SHOW ? TEAL : GOLD);
+        source(SPOOL_STAND, I_MEND, p->curtain & HAS_SPOOL ? TEAL : CREAM);
         for (int i = 0; i < SUNK_ROOFS; i++) {
             const Site *s = sites + SUNK_ROOF + i;
             rect(mx(s->x) - 8, my(s->z) - 6, 16, 12, 0x2c5f78, 255);

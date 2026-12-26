@@ -26,7 +26,7 @@ static void answer(bool together) {
     press(together ? Y : foxCall(k,2));
     assert(g.page==PLAY && (g.p.braid & FOX_FOUND));
 }
-static void gather(int who, int row) {
+void pickFinder(int who, int row) {
     assert(g.page==PLAY);
     press(SELECT);
     for(int j=0; j<BOOK_TABS && g.bookTab!=FRIENDS; j++)
@@ -36,6 +36,8 @@ static void gather(int who, int row) {
     assert(g.page==BRAID_PAGE && g.braid.mode==RACK_PACK);
     for (int j=0;j<FIND_KINDS && g.braid.helper!=who;++j)
         press(RIGHT);
+    if(g.braid.helper!=who)
+        fprintf(stderr,"Finder %d missing in area %d, riding %d, row %d\n",who,g.p.area,g.p.riding,row);
     assert(g.braid.helper==who);
     for (int j=0;j<SEEK_COUNT && g.braid.row!=row;++j)
         press(DOWN);
@@ -81,7 +83,7 @@ void pocketsWalk(bool dog) {
     resumeTrip();
     visit(SHED_OUT);
     int who=dog ? FIND_DOG : OWN_FEET;
-    gather(who, SEEK_FOX);
+    pickFinder(who, SEEK_FOX);
     press(Y);
     mark("findersTogether");
     press(A);
@@ -120,7 +122,7 @@ void pocketsWalk(bool dog) {
     visit(SHED_OUT);
     for(int i=FOX_CURL;i<=FOX_DEN;++i) {
         assert(goal(&g)->site==i);
-        gather(who,SEEK_FOX);
+        pickFinder(who,SEEK_FOX);
         press(A);
         assert(g.page==PLAY && spotPin(&g)==i);
         pauseSteps(64);
@@ -159,7 +161,7 @@ void pocketsWalk(bool dog) {
         visit(SHED_OUT);
         resumeTrip();
         assert(hidAgain(g.p.braid)==k);
-        gather(FIND_DOG,SEEK_FOX);
+        pickFinder(FIND_DOG,SEEK_FOX);
         press(A);
         visit(FOX_CURL+k-1);
         answer(true);
@@ -175,7 +177,7 @@ void pocketsWalk(bool dog) {
     use(LEAVE);
     assert(g.p.area==FIELD && g.p.xp==xp+90 && g.p.gold==gold);
     if (dog) {
-        gather(FIND_DOG,SEEK_BLOOM);
+        pickFinder(FIND_DOG,SEEK_BLOOM);
         int k=braidTarget(&g,SEEK_BLOOM);
         assert(k>=HERB1 && k<=HERB4);
         mark("needFlowers");
@@ -188,7 +190,7 @@ void pocketsWalk(bool dog) {
         if (g.page==TALK)
             press(A);
         assert(stock(&g.p,STARBLOOM)==n+1);
-        gather(FIND_BIRD,SEEK_GLASS);
+        pickFinder(FIND_BIRD,SEEK_GLASS);
         mark("glassFromTheAir");
         press(A);
         assert(spotPin(&g)>=0);

@@ -482,6 +482,7 @@ static void (*const checks[])(void) = {
     yardChecks,
     pocketsChecks,
     thirdChecks,
+    curtainChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -728,6 +729,11 @@ int main(int argc, char **argv) {
         use(PILLOW_DOOR);
         coastWalk();
         lookingWalk();
+    } else if (!strcmp(argv[2], "footlights")) {
+        owlholdWalk(false);
+        marchWalk(true);
+        keeperWalk(true, false);
+        curtainWalk(true);
     } else if (!strcmp(argv[2], "thirdcup")) {
         ternWalk(false);
         thirdWalk(true);

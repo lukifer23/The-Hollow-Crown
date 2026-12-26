@@ -213,6 +213,11 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == FIELD && s.hop == p->hop && cinderGrown(&s) && lessonsPassed(&s) && sideDone(&s, SIDE_LESSONS) && s.gold == p->gold && s.xp == p->xp && valid(p);
     if (!strcmp(name, "postroads")) // Nine lamps, six letters, and somebody a long way off
         return s.area == OLD_ROAD && s.post == p->post && s.post == POST_BITS && completed(&s, Q_POST) && s.gold == p->gold && s.xp == p->xp && valid(p);
+    if (!strcmp(name, "footlights"))
+        return s.area==FIELD && s.curtain==p->curtain && completed(&s,Q_CURTAIN) &&
+               (s.curtain&CUT_CHAINS)==CUT_CHAINS && (s.curtain&SINGER_BADGE) &&
+               (s.curtain&REED_SPOOL) && (s.curtain&PROMPT_CARD) && (s.curtain&TOOK_SEAT) &&
+               s.tracked==Q_CURTAIN && s.gold==25 && s.gold==p->gold && s.xp==381 && s.xp==p->xp;
     if (!strcmp(name, "thirdcup"))
         return s.area==FIELD && s.thirdCup==p->thirdCup && completed(&s,Q_THIRD) &&
                cupLinks(s.thirdCup)==3 && (s.thirdCup&DAYS_DONE)==DAYS_DONE && (s.thirdCup&OLD_ABOVE) &&
@@ -547,14 +552,14 @@ bool verifyRun(const Game *g, const char *name) {
                roostGuest(&s) == KIND_RUSTY && !roostTray(&s) && completed(&s, Q_PEAK) &&
                s.post == POST_BITS && s.warm == WARM_BITS && s.kinds == KIND_BITS && s.winds == p->winds && s.winds & WINDS_TOLD && s.peak == p->peak && s.peak & PEAK_TOLD &&
                s.loft == p->loft && completed(&s, Q_CROSS) && s.loft & GOLD_THREAD && s.shuttleTime &&
-               s.gooseTime && s.gooseTime == p->gooseTime && s.shuttleTime == p->shuttleTime && s.hop == p->hop && s.xp == 2956 + 280 + 320 + 320 + 340 + 375 + 480 + 445 + 660 + 525 + 469 + 335 + 405 + 305 + 215 + 390 + 100 + 110 + 170 + 20 + 90 + 5 + 105 + 2 * newsHeard(&s) + (s.march & WALKED_ROUND ? 24 : 0) && !memcmp(s.news, p->news, sizeof s.news) && s.amber == p->amber &&
+               s.gooseTime && s.gooseTime == p->gooseTime && s.shuttleTime == p->shuttleTime && s.hop == p->hop && s.xp == 2956 + 280 + 320 + 320 + 340 + 375 + 480 + 445 + 660 + 525 + 469 + 335 + 405 + 305 + 215 + 390 + 100 + 110 + 170 + 20 + 90 + 5 + 105 + 5 + 155 + 2 * newsHeard(&s) + (s.march & WALKED_ROUND ? 24 : 0) && !memcmp(s.news, p->news, sizeof s.news) && s.amber == p->amber &&
                panGoods(s.amber, 0) == 18 && panGoods(s.amber, 1) == 37 &&
                (s.keeper & SOUND_HORN) && s.keeper == p->keeper && s.carriage == CART_OPEN &&
                s.chimes == CART_SONG && placedAt(&s, BARLEY_BOX) == SILL_FIRST + 1 &&
                s.watch == WATCH_RECORDS && p->watch == s.watch &&
                !memcmp(s.conversations, p->conversations, sizeof s.conversations) &&
                s.sail == SKY_BITS && s.teaSet == CUP_SUN && s.lamps == LAMPS_KEPT &&
-               metWriter(&s) && s.line == WIRE_ALL && p->line == s.line && s.gold == 44 + 105 + 105 + 115 + 125 + 140 + 80 + 90 + 100 + 60 - FIT_COST &&
+               metWriter(&s) && s.line == WIRE_ALL && p->line == s.line && s.gold == 44 + 105 + 105 + 115 + 125 + 140 + 80 + 90 + 100 + 60 - FIT_COST + 25 - SPOOL_PRICE &&
                s.partnership == RUNS && freightRate(&s, RUNS) == 29 && s.cordial == 1 &&
                s.till == p->till && s.till >= DAY_TICKS && s.dispatch == p->dispatch &&
                s.stitching.sign == SIGN_KETTLE && p->stitching.sign == SIGN_KETTLE &&
@@ -575,7 +580,9 @@ bool verifyRun(const Game *g, const char *name) {
                (s.riverCase & (CASE_TOR | CASE_SEEN)) == (CASE_TOR | CASE_SEEN) &&
                !(s.riverCase & (CASE_STEP | CASE_SPAR | CASE_CART | CASE_SWEET)) &&
                s.minuteCase == p->minuteCase && completed(&s, Q_MINUTE) && !(s.minuteCase & SIGN_BY_NAME) &&
-               westGuest(&s) == 3 && (s.minuteCase & TOOK_TEA) && s.tracked == Q_THIRD && p->tracked == s.tracked &&
+               westGuest(&s) == 3 && (s.minuteCase & TOOK_TEA) && s.tracked == Q_CURTAIN && p->tracked == s.tracked &&
+               s.curtain==p->curtain && completed(&s,Q_CURTAIN) && (s.curtain&PAID_SPOOL) &&
+               !(s.curtain&(TOOK_SEAT|CUT_CHAINS)) &&
                s.thirdCup==p->thirdCup && completed(&s,Q_THIRD) && cupLinks(s.thirdCup)==2 &&
                (s.thirdCup&DAYS_DONE)==DAYS_DONE && !(s.thirdCup&OLD_ABOVE) &&
                s.braid == p->braid && completed(&s, Q_POCKETS) && !foundWith(s.braid) &&

@@ -16,6 +16,7 @@
 #include "yard.h"
 #include "braid.h"
 #include "thirdcup.h"
+#include "curtain.h"
 #include "whatnext.h"
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
@@ -156,7 +157,8 @@ enum {
     STAR_PAGE,   // Nine stars, wherever you like. See skyful.h
     CASE_PAGE,   // One spread at a time. See casebook.h
     YARD_PAGE,   // The wardens’ practice floor. See yard.h
-    BRAID_PAGE   // Bobbin’s finder and the traveling party
+    BRAID_PAGE,  // Bobbin’s finder and the traveling party
+    GREEN_PAGE   // Under the Green Water
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -226,6 +228,7 @@ enum {
     Q_TRIALS = 62,
     Q_POCKETS = 63,
     Q_THIRD = 64,
+    Q_CURTAIN = 65,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -456,6 +459,7 @@ enum {
     WEST_ROOM = 124, // A room of your own in King's Rest
     DRILL_YARD = 125, // Under the west roof of Owlhold
     WEIGH_HOUSE = 126, // In the drying house at Saltwake
+    DROWNED_STAGE = 127, // Through the actors’ stair under Osier
     AREAS
 };
 typedef struct {
@@ -1308,7 +1312,8 @@ enum {
     BRAID_RACK, MITTEN_TUFT, FOX_CURL, FOX_SOLE, FOX_DEN,
     COLD_CUP, KITE_CRUMB, WEIGHT_BOOK, SALT_HATCH,
     SCALE_OUT, SCALE_LEFT, SCALE_RIGHT, SCALE_DRUM, MAUD, LONG_DOOR, BIRTH_TABLE,
-    LAST_SITE = BIRTH_TABLE,
+    DIVER_JETTY, SPOOL_STAND, STAGE_OUT, HOUSE_SIGN, FOOTLIGHTS, PROMPT_BOX, TICKET_RAIL, FINAL_SEAT,
+    LAST_SITE = FINAL_SEAT,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1635,6 +1640,8 @@ typedef struct {
     FileView file;
     Yard yard;
     Braid braid;
+    GreenWater green;
+    Singer fin;
     NightWalk nightWalk;
     int folioView;
     int lastHello; // Who you spoke to last, counting from one
@@ -2006,6 +2013,24 @@ int laterFirst(const Save *p, int quest);
 const Later *laterStory(int quest); // From Q_POST on
 bool laterBegun(const Save *p, int quest);
 int mailCount(const Save *p);
+bool curtainOpen(const Save *p);
+bool validCurtain(const Save *p);
+const Chapter *curtainChapter(const Save *p);
+const Task *curtainTask(const Save *p, int quest);
+const char *curtainHint(const Save *p, int quest);
+const char *curtainAsk(Game *g, int site);
+const char *curtainVisit(Game *g, int site);
+bool curtainSite(const Save *p, int site);
+void curtainInput(Game *g, Cmd c);
+void theaterPage(Game *g, int mode);
+void houseRelease(Game *g, bool bout);
+void toFootlights(Game *g);
+void greenSwim(Game *g, Cmd c);
+void diveIn(Game *g);
+int nearDiveGoal(const GreenWater *d);
+void stagePipes(Game *g, unsigned h);
+void finBegin(Game *g);
+void finTick(Game *g, Cmd c);
 bool thirdOpen(const Save *p);
 bool validCup(const Save *p);
 const Chapter *thirdChapter(const Save *p);
@@ -3269,9 +3294,9 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { PRINT_WORDS = 4, STORY_PRINTS = 90 };
+enum { PRINT_WORDS = 4, STORY_PRINTS = 92 };
 // The last five woodcuts. The closing pages use them as well.
-enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE, TEN_PLATE, US_PLATE, LATE_PLATE, LAMP_PLATE, TOAST_PLATE, SMILE_PLATE, KINDS_PLATE, STILL_PLATE, ROUND_PLATE, DRAWER_PLATE, PEAK_PLATE, COUNT_PLATE, KITE_PLATE, REED_PLATE, SLATE_PLATE, KEY_PLATE, FERRY_GLASS_PLATE, SIGNED_PLATE, ONLY_KEY_PLATE, LITTLE_RIVER_PLATE, STAR_BOW_PLATE, PORTER_PLATE, YARD_PLATE, TWO_HANDLES_PLATE, BRAID_PLATE, POCKETS_PLATE, PIPE_PLATE, NOTCH_PLATE };
+enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE, TEN_PLATE, US_PLATE, LATE_PLATE, LAMP_PLATE, TOAST_PLATE, SMILE_PLATE, KINDS_PLATE, STILL_PLATE, ROUND_PLATE, DRAWER_PLATE, PEAK_PLATE, COUNT_PLATE, KITE_PLATE, REED_PLATE, SLATE_PLATE, KEY_PLATE, FERRY_GLASS_PLATE, SIGNED_PLATE, ONLY_KEY_PLATE, LITTLE_RIVER_PLATE, STAR_BOW_PLATE, PORTER_PLATE, YARD_PLATE, TWO_HANDLES_PLATE, BRAID_PLATE, POCKETS_PLATE, PIPE_PLATE, NOTCH_PLATE, HELMET_PLATE, LAST_SEAT_PLATE };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 StoryCard finaleCard(const Save *p, int page);

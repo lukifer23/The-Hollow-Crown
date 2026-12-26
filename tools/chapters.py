@@ -2577,6 +2577,73 @@ def just_the_one(a):
     a.line(INDIGO,5,(8,182),(42,179),(119,181),(161,176))
 
 
+def give_me_line(a):
+    # A glint of last night's rehearsal in the faceplate.
+    a.stars()
+    a.halo(45, 57, 68)
+    for x in (27, 54, 91, 111):
+        a.poly(SEA, (x, 0), (x+8, 0), (x+50, 99))
+    a.line(INK, 14, (160, 93), (175, 74), (172, 55), (132, 21), (129, -4))
+    a.line(HONEY, 7, (160, 93), (174, 74), (171, 55), (131, 21), (128, -4))
+    for x, y, r in ((34, 72, 7), (17, 53, 4), (29, 28, 12), (54, 24, 5), (16, 82, 3)):
+        a.disc(x, y, r, PINE, MINT, 2)
+        a.disc(x-r//3, y-r//3, max(1, r//4), MILK)
+    a.poly(INK, (9, 194), (21, 160), (125, 113), (175, 136), (178, 194))
+    a.poly(HONEY, (25, 194), (29, 166), (131, 120), (173, 141), (175, 194))
+    a.disc(99, 101, 66, HONEY, INK, 5)
+    a.disc(97, 100, 60, GILT, WINE, 2)
+    a.disc(94, 103, 55, RUST, INK, 3)
+    a.disc(86, 107, 53, PINE, HONEY, 5)
+    a.disc(85, 107, 46, INK, MILK, 2)
+    a.halo(78, 114, 34)
+    for i in range(3):
+        x, y = 57+21*i, 102-9*(i==1)
+        a.poly(SEA, (x-7, 130), (x-6, y), (x, y-6), (x+6, y), (x+7, 130))
+        a.disc(x, y+3, 4, MILK)
+        a.line(MINT, 2, (x, y+9), (x, 124))
+    for i in range(4):
+        a.line(SEA, 2, (57+i*3, 132+i*4), (109-i*5, 131+i*4))
+    a.poly(MILK, (46, 102), (50, 88), (63, 75), (80, 69), (61, 86))
+    a.disc(140, 104, 16, HONEY, INK, 4)
+    a.disc(143, 102, 9, GILT, RUST, 3)
+    for x, y in ((39, 170), (69, 178), (103, 175), (138, 157), (153, 142)):
+        a.disc(x, y, 5, GILT, WINE, 2)
+
+
+def one_seat_backwards(a):
+    # The fire door is in the top of the print. The only empty chair
+    # has its back towards us.
+    a.stars()
+    a.halo(84, 56, 64)
+    a.disc(84, 43, 25, GILT, HONEY, 6)
+    a.poly(GILT, (62, 43), (106, 43), (106, 95), (62, 95))
+    a.line(HONEY, 5, (65, 25), (65, 90))
+    a.line(HONEY, 4, (85, 20), (85, 87))
+    a.disc(94, 58, 4, WINE)
+    a.poly(HONEY, (61, 83), (106, 83), (158, 181), (28, 181))
+    for x in (0, 168):
+        s = 1 if not x else -1
+        a.poly(WINE, (x, 0), (x+s*67, 0), (x+s*26, 66), (x+s*45, 113), (x, 127))
+        for j in range(3):
+            a.line(RUST, 6, (x+s*(15+19*j), 0), (x+s*(10+6*j), 61), (x+s*(12+14*j), 109))
+        a.line(GILT, 6, (x, 73), (x+s*29, 61))
+        for i in range(3):
+            y, w = 93+26*i, 24+8*i
+            a.poly(INK, (x,y), (x+s*w,y+3), (x+s*(w+12),y+33), (x,y+39))
+            a.line(SEA, 5, (x,y+4), (x+s*w,y+8))
+    a.poly(INK, (52, 187), (56, 101), (125, 170), (125, 187))
+    for x in (57, 105):
+        a.line(INK, 10, (x, 180), (x, 108))
+        a.line(GILT, 4, (x, 177), (x, 111))
+    a.poly(INK, (44, 145), (57, 133), (101, 133), (116, 145), (101, 150), (53, 150))
+    a.poly(RUST, (47, 144), (66, 136), (97, 136), (110, 144))
+    for x in (68, 81, 94):
+        a.line(INK, 6, (x, 109), (x, 145))
+    a.line(INK, 14, (51, 116), (79, 107), (111, 114))
+    a.line(POP, 6, (51, 114), (79, 105), (111, 112))
+    a.disc(80, 105, 8, GILT, INK, 3)
+
+
 def through_the_floor(a):
     # Looking up the shaft past the break in a chain. The last thing
     # through the speaking pipe was the sound of a kettle being poured.
@@ -2684,11 +2751,12 @@ def main():
     pages[84:84] = [(velvet_antlers, WINE, PINE), (both_handles, INDIGO, SEA)]
     pages[86:86] = [(a_loose_end, PINE, WINE), (just_the_one, INDIGO, PINE)]
     pages[88:88] = [(through_the_floor, PINE, INDIGO), (the_highest_mark, INDIGO, SEA)]
-    assert len(pages)==93
+    pages[90:90] = [(give_me_line, PINE, INDIGO), (one_seat_backwards, INDIGO, WINE)]
+    assert len(pages)==95
     # As many rows as it takes. The game counts the same way.
     art = Image.new("RGB", (W*8, H*((len(pages)+7)//8)), INK)
     for i, (carve, top, bottom) in enumerate(pages):
-        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<50 else i-38 if i<52 else i+60 if i<82 else i-68 if i<84 else i+58 if i<86 else i+74 if i<90 else i-74, top, bottom)
+        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<50 else i-38 if i<52 else i+60 if i<82 else i-68 if i<84 else i+58 if i<86 else i+74 if i<90 else i+86 if i<92 else i-76, top, bottom)
         carve(page)
         art.paste(page.finish(), (i%8*W, i//8*H))
     target = Path("build")

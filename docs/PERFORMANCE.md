@@ -8,10 +8,13 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 
 | Build, unit and trace | Play/s | Play p50 / p95 / p99 / max, ms | Peak KiB | Save frames | Save p50 / p95 / max, ms | Over 60 / over 100 |
 |---|---:|---|---:|---:|---|---|
+| [1.42 third, end of footlights](../benchmarks/tekko/1.42-third-footlights-480.csv.gz) | 54.7 | 18.14 / 18.36 / 19.51 / 36.46 | 48,568 | [34](../benchmarks/tekko/1.42-third-footlights-480-stages.csv.gz) | 11.57 / 13.48 / 36.80 | 0 / 0 |
+| [1.42 third, end of odyssey](../benchmarks/tekko/1.42-third-odyssey-480.csv.gz) | 53.0 | 18.14 / 19.14 / 36.35 / 41.36 | 46,560 | [74](../benchmarks/tekko/1.42-third-odyssey-480-stages.csv.gz) | 12.14 / 13.55 / 38.12 | 0 / 0 |
 | [1.41 third, full thirdcup a](../benchmarks/tekko/1.41-third-thirdcup-a-480.csv.gz) | 55.0 | 18.14 / 18.33 / 19.37 / 36.43 | 48,872 | [86](../benchmarks/tekko/1.41-third-thirdcup-a-480-stages.csv.gz) | 11.62 / 13.13 / 26.53 | 0 / 0 |
 | [1.41 third, end of odyssey a](../benchmarks/tekko/1.41-third-odyssey-a-480.csv.gz) | 54.8 | 18.14 / 18.32 / 19.21 / 37.30 | 46,652 | [62](../benchmarks/tekko/1.41-third-odyssey-a-480-stages.csv.gz) | 12.71 / 14.21 / 35.42 | 0 / 0 |
 | [1.41 third, end of thirdcup b](../benchmarks/tekko/1.41-third-thirdcup-480.csv.gz) | 55.0 | 18.14 / 18.30 / 19.10 / 37.16 | 48,320 | [53](../benchmarks/tekko/1.41-third-thirdcup-480-stages.csv.gz) | 11.69 / 14.53 / 37.30 | 0 / 0 |
 | [1.41 third, the bookcase d](../benchmarks/tekko/1.41-third-eveningin-d-480.csv.gz) | 54.9 | 18.14 / 18.31 / 19.43 / 35.67 | 46,112 | [16](../benchmarks/tekko/1.41-third-eveningin-d-480-stages.csv.gz) | 11.56 / 13.20 / 13.20 | 0 / 0 |
+| [1.41 original, end of thirdcup d](../benchmarks/tekko/1.41-original-thirdcup-d-480.csv.gz) | 55.0 | 18.14 / 18.29 / 19.11 / 36.50 | 48,856 | [53](../benchmarks/tekko/1.41-original-thirdcup-d-480-stages.csv.gz) | 12.62 / 18.17 / 37.78 | 0 / 0 |
 | [1.41 third, end of thirdcup d](../benchmarks/tekko/1.41-third-thirdcup-d-480.csv.gz) | 55.0 | 18.14 / 18.28 / 19.12 / 36.20 | 48,332 | [53](../benchmarks/tekko/1.41-third-thirdcup-d-480-stages.csv.gz) | 11.66 / 13.06 / 39.11 | 0 / 0 |
 | [1.40 third, end of midwinter b](../benchmarks/tekko/1.40-third-midwinter-480.csv.gz) | 54.6 | 18.14 / 18.41 / 28.23 / 42.85 | 45,596 | [95](../benchmarks/tekko/1.40-third-midwinter-480-stages.csv.gz) | 11.56 / 12.62 / 40.88 | 0 / 0 |
 | [1.40 third, full pockets](../benchmarks/tekko/1.40-third-pockets-480.csv.gz) | 51.8 | 18.14 / 36.15 / 36.42 / 40.26 | 46,024 | [118](../benchmarks/tekko/1.40-third-pockets-480-stages.csv.gz) | 11.51 / 13.33 / 38.60 | 0 / 0 |

@@ -1,11 +1,11 @@
 # Release evidence
 
-**Latest released build** [1.41 · Everybody’s Day](archive/releases/1.41.md), main. Local package build/archive/Long-Road-1.41.tar.gz, 26,599,206 bytes. SHA-256 `9d7b5b89793b4ef2e5f739d750033bd2f516217723c5a65a3e4badf270105579`.
+**Latest released build** [1.42 · Under the Green Water](archive/releases/1.42.md), main. Local package build/archive/Long-Road-1.42.tar.gz, 26,868,847 bytes. SHA-256 `1240dbaf5ec2104af2dbf1838782bfb32f991d33e0c8086bd1aecaa757a071f7`.
 
-* **Host and ARM.** 266 checks each on Linux, under sanitizers and in ARMv7 emulation, including [retests and build scope](archive/releases/1.41.md#checks-and-corrections). All 138 journeys played and reloaded on the host. Each save matrix compared 2,970 requests.
-* **Presentation and abuse.** 938 comparisons with full geometry, 46,228 flashing samples, 15,640 lines and 138 simulated ten-minute input sessions. Full interaction sweep. After fixing two location checks, repeated the full damage sweep at 12,886 moments.
-* **Physical.** [Third handheld](archive/releases/1.41.md#third-handheld) in isolation. Full thirdcup and the end of odyssey on A. The final archive passed the bookcase, the end of thirdcup and both reloads. 4,286 frames, 69 saves under 40 ms. [Devices](TEKKO.md#what-each-unit-ran) · [Timings](PERFORMANCE.md)
-* **Human.** Can players tell which way to move each drum from the sounds and marks? Does the family’s choice of where to put the door feel like theirs? [Short test cards](PLAYTESTING.md)
+* **Host and ARM.** 268 checks each on Linux, under sanitizers and in ARMv7 emulation. 139 journeys played and reloaded on the host. Each save matrix compared 3,043 requests.
+* **Presentation and abuse.** 983 comparisons with full geometry, 46,797 flashing samples, 15,842 lines and 139 simulated ten-minute input sessions. [Full interaction sweep, damage tests and corrected exit check](archive/releases/1.42.md#checks-and-corrections).
+* **Physical.** [Third handheld](archive/releases/1.42.md#third-handheld) in isolation. The ends of footlights and odyssey on the released archive passed both reloads. 10,258 frames and 108 saves under 39 ms. [Installed versions](TEKKO.md#what-each-unit-ran) are tracked separately.
+* **Human.** Can players find the free wire, use the depth signs and switch between pipes and sword? Does the seat facing the door make sense after the play? [Short test cards](PLAYTESTING.md)
 
 ## How to check a release
 

@@ -269,6 +269,10 @@ static void menu(Game *g, Cmd c) {
         potChoiceInput(g, c.hit);
         return;
     }
+    if (g->page == GREEN_PAGE) {
+        curtainInput(g, c);
+        return;
+    }
     if (g->page == BRAID_PAGE) {
         braidInput(g, c);
         return;

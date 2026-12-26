@@ -2549,3 +2549,55 @@ for name in ("asTallAsSix", "theLastNotch"):
 for name in ("aBowForKit", "mumsDayOff"):
     least(cups, name, (245,40,486,167), lambda r,g,b: r > 102 and g < r*.58 and b < r*.71, 1120)
 print("PASS both drums, Maud rising, tea together, the measuring door and Kit's fish")
+
+
+def theatre_budget(rows):
+    # Include the whole ascent, the close-up of the cast and a return
+    # trip with everything lit. Offstage rooms share the same route.
+    rows = list(rows)
+    for area, title, minimum, limits in (
+            ("100", "Osier", 760, (38400, 8800, 110, 350 * 1024)),
+            ("127", "The drowned stage", 1170, (36400, 7100, 108, 260 * 1024))):
+        part = [row for row in rows if row["area"] == area]
+        assert len(part) >= minimum
+        for field, limit in zip(("tris", "actor_tris", "calls", "room_bytes"), limits):
+            high = max(int(r[field]) for r in part)
+            print(title, field, high, "of", limit)
+            assert high <= limit, (title, field, high, limit)
+
+
+reeds = capture(("theLowerTown theDryLip howToBrace brassLine aFanOfReeds aBoardInTheWings "
+                 "theLastToArrive theShowStarts anotherShow").split(),
+                route="build/footlights.txt", index="build/footlights-points.txt",
+                width=480, verify=True, metrics=theatre_budget)
+assert len({pic.tobytes() for pic in reeds.values()}) == len(reeds)
+
+
+def brass(r, g, b):
+    return r > 179 and g > 92 and b < 105
+
+
+def cheeks(r, g, b):
+    return r > 166 and r > 1.16 * g and g > 102 and g > b
+
+
+def warning_line(r, g, b):
+    return r > 187 and g < 116 and b < 87
+
+
+# Visor and flippers stay in view even at the mouth of the stair.
+for name in ("theLowerTown", "theDryLip"):
+    least(reeds, name, (258,130,378,353), brass, 1310)
+least(reeds, "theDryLip", (241,310,382,361), brass, 197)
+least(reeds, "howToBrace", (168,104,347,221), brass, 390)
+least(reeds, "brassLine", (183,137,533,337), warning_line, 1290)
+least(reeds, "aFanOfReeds", (147,147,438,296), warning_line, 830)
+least(reeds, "aBoardInTheWings", (20,69,143,165), lambda r,g,b: g>160 and b>132 and r<158, 810)
+# Someone in the chair, knees in front of the seat. Rill and Rue above
+# the panel, then the singer on her own on a return to the ticket rail.
+least(reeds, "theLastToArrive", (296,109,364,174), cheeks, 1080)
+least(reeds, "theLastToArrive", (299,243,372,267), lambda r,g,b: r<75 and r+12<b<102, 680)
+least(reeds, "theShowStarts", (123,122,256,269), lambda r,g,b: b>86 and b>r*1.52 and g>56, 8400)
+least(reeds, "theShowStarts", (420,157,516,283), cheeks, 72)
+least(reeds, "anotherShow", (210,102,397,216), brass, 416)
+print("PASS hood, flippers, charge line, sweep, shutter, front seat, two actors and an encore")

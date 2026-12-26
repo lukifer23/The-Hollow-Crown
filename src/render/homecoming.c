@@ -626,6 +626,18 @@ void osierScene(const Game *g) {
     const Save *p = &g->p;
     float t = g->poseTime * DT;
     lake(t);
+    shoreHood(g);
+    if (g->page == GREEN_PAGE) {
+        if (g->green.mode == STAGE_ENCORE || g->green.mode == STAGE_RILL) {
+            // Same coat and height as on the two jetties.
+            float rhythm = sinf(g->green.time * .087f);
+            rowBoat((V){-7.56f, LAKE_LEVEL + .143f, -8.1f}, 1.157f, .04f * rhythm, 0x9a4149, true);
+            rowBoat((V){-3.28f, LAKE_LEVEL + .16f, -7.7f}, -1.066f, -.052f * rhythm, 0x376c91, true);
+            figure(g, rillLook, (V){-6.439f, 0, -12.041f}, 2.248f, 0, 158);
+            figure(g, rueLook, (V){-3.511f, 0, -11.991f}, -2.505f + .236f * rhythm, 0, 159);
+        }
+        return;
+    }
     for (int k = 0; k < SUNK_ROOFS; k++)
         sunkenRoof(k, t);
     for (int k = 0; k < LAKE_HOUSES; k++)

@@ -711,7 +711,35 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.lean = .052f - .084f * p.stride;
         p.nod += .101f;
     }
-    if (g->page == YARD_PAGE)
+    if (g->page == GREEN_PAGE && g->green.mode == STAGE_BOW) {
+        p = (Pose){.role = -1, .seated = true, .atTable = true, .display = true,
+                   .lift = .704f - .806f, .breath = p.breath, .elapsed = p.elapsed,
+                   .lean = .073f, .look = .317f * sinf(g->green.time * .036f)};
+    } else if (g->page == GREEN_PAGE && g->p.area == DROWNED_STAGE) {
+        // Use the equipped model. The first contact in each pose should
+        // land as the reeds sound, including a slow blow with the maul.
+        const Singer *s = &g->fin;
+        p.stride = s->move * .01f;
+        p.speed = 4 * p.stride;
+        p.phase = s->step;
+        p.look = 0;
+        p.lean = .156f * p.stride - .287f * clamp((s->hurt - 29) * .05f, 0, 1);
+        p.guard = s->shield > 0;
+        p.brace = p.guard;
+        p.parrying = s->braced && s->state == FIN_REST && s->age < 9;
+        p.weapon = g->p.weapon;
+        p.attacking = s->reel > 0;
+        p.form = p.weapon == MAUL ? SWING_BELL : p.weapon == STAFF ? KINDLE :
+                 p.weapon == BOW ? DRAW_BOW : SWEEP_OUT;
+        int start = p.weapon == MAUL ? 10 : p.weapon == BOW ? 5 : 3;
+        int elapsed = 15 - s->reel;
+        const Technique *f = forms + p.form;
+        p.age = elapsed < start ? elapsed * f->contact / start
+                                : f->contact + (elapsed-start)*(f->duration-f->contact)/(15-start);
+        wield(&p);
+        if (s->dodge)
+            evadePose(&p,(16-s->dodge)*(.0625f*EVADE_TICKS),atan2f(s->dx,s->dz)-angle);
+    } else if (g->page == YARD_PAGE)
         drillPose(g, &p, g->yard.actor);
     else if (onPlank(g))
         plankPose(g, &p);
@@ -806,7 +834,7 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
             limb(end, addV(end, scaleV(saddle->x, side * .047f)), .069f, .051f, 6,
                  p.brakes->lever[i] > .5f ? 0xfffaac : 0xe99c37);
         }
-    } else if (p.seated) {
+    } else if (p.seated && g->page != GREEN_PAGE) {
         for (int i = 0; i < 2; i++) {
             float j = i ? 1 : -1;
             V palm = grip(&r, i);

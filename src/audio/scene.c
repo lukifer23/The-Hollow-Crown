@@ -253,6 +253,11 @@ Soundscape listenTo(const Game *g) {
         s.theme = M_ROUNDWEGO;
         s.wind = .2f + .02f * clamp(g->winds.speed, 0, 22) + .08f * fabsf(g->winds.drift);
         s.birds = 0;
+    } else if (a == DROWNED_STAGE) {
+        s.theme = (p->curtain & LAMPS_UP) == LAMPS_UP ? M_BACKTOSHOW : M_BELOWGLASS;
+        s.water = .21f + .28f * nearSound(p, 0, 9, 11);
+        s.wind = .081f;
+        s.birds = 0;
     } else if (a == WEIGH_HOUSE) {
         s.theme = p->thirdCup & MAUD_SAFE ? M_FOURTHSEAT : M_WEIGHER;
         s.water = .42f * nearSound(p, 0, 7.8f, 11);
@@ -559,6 +564,17 @@ Soundscape listenTo(const Game *g) {
     if (g->page == YARD_PAGE && g->yard.bout &&
         (g->yard.mode == YARD_FLOOR || g->yard.mode == YARD_PAUSE || g->yard.mode == YARD_RESULT))
         s.theme = M_PADDED;
+    if (g->page == GREEN_PAGE) {
+        int page=g->green.mode;
+        if (page==BELOW_WATER || page==DIVER_FOUND || page==SURFACE_LINE) {
+            s.theme=M_BELOWGLASS;
+            s.birds=s.wind=0;
+            s.water=.49f+.106f*greenCurrent(g->green.z,g->green.depth);
+        } else if (page==STAGE_FIGHT || page==STAGE_STOP)
+            s.theme=M_RATTLEFIN;
+        else if (page==STAGE_ENCORE || page==STAGE_RILL)
+            s.theme=M_BACKTOSHOW;
+    }
     if (g->page == CASE_PAGE) {
         if (g->file.kind == SALT_FILE)
             s.theme = p->thirdCup & MAUD_SAFE ? M_FOURTHSEAT : M_WEIGHER;

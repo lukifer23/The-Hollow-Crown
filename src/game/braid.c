@@ -133,6 +133,12 @@ int braidTarget(const Game *g, int row) {
             return BRAID_RACK;
         return braidChapter(p)->task.site;
     }
+    if (row == SEEK_WIRE && loopDye(p->braid) && curtainOpen(p)) {
+        if (p->area == FIELD)
+            return OSIER_STEPS;
+        if (p->area == OSIER_TOWN)
+            return p->curtain & (SAW_COUNTER | HAS_SPOOL) ? DIVER_JETTY : SPOOL_STAND;
+    }
     if (row == SEEK_HOME)
         return COTTAGE;
     if (!loopDye(p->braid) || p->area != FIELD || row < SEEK_BLOOM || row > SEEK_GLASS)

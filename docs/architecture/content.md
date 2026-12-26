@@ -21,6 +21,8 @@ The [west yard](../../src/game/yard.c) saves stamps and purchased fittings once 
 
 [The third cup](../../src/game/thirdcup.c) shares the casebook controls. Dispatch by the file’s kind. Keep the lower ten bits in step with the river case. The drum positions survive leaving, as do the catch and the two handles. The waiting prompt calls the existing tea routine. It can advance the day and change gifts and visitors. A birthday’s half-finished attempt stays in memory. Its first success sets a bit without touching stock or XP.
 
+[Under the Green Water](../../src/game/curtain.c) gives Osier a second level. [The dive](../../src/game/greenwater.c) keeps coordinates, steering and depth in the active game. Restart at the bank with every find. The theater is a room. Each of three catches can come off by [routing water](../../src/game/stagesluice.c) or [interrupting Rattlefin](../../src/game/rattlefin.c). One word holds permanent choices, progress and five two-bit wheel positions. Reset the wheels when a catch comes free. Keep combat phases transient and the last secured catch durable. The ending uses the existing guest model for Rill.
+
 ## Jobs and home
 
 A [job](../../src/game/jobs.c) has a permanent ID and a held slot. [Money](../../src/game/money.c), [freight](../../src/game/freight.c), [the inn](../../src/game/lodge.c) and local visits own credit and payout rules. Protect earned progress through midnight, fast travel and a reload. Test the journey with no investments.

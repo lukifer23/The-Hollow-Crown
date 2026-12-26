@@ -143,6 +143,15 @@ static const Task *homesWay(int from, int to) {
 }
 
 const Task *roadTo(int from, int to) {
+    static const Task downLine = {0, DIVER_JETTY, "Down to the theater"};
+    static const Task upLine = {0, STAGE_OUT, "Up to Osier"};
+    if (from == DROWNED_STAGE && to != from)
+        return &upLine;
+    if (to == DROWNED_STAGE && from != to) {
+        if (from == OSIER_TOWN)
+            return &downLine;
+        to = OSIER_TOWN;
+    }
     static const Task weighDoor = {0, SALT_HATCH, "Weigh house at Saltwake"};
     static const Task weighOut = {0, SCALE_OUT, "Out to Saltwake"};
     if (from == WEIGH_HOUSE && to != from)

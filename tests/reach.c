@@ -78,6 +78,8 @@ static void floodLayout(int area, float startZ, int chair) {
         g.p.loft = FURL_ASKED | FURL_FOUND | FURL_HOME | REEDS_SING;
     }
     g.p.lake = SAW_OSIER | 7u * RAISED | 7u * SAW_LAKE | MY_BOAT;
+    if (area == DROWNED_STAGE)
+        g.p.curtain = TOOK_HOOD | REED_SPOOL | LIFELINE | SAW_STAGE;
     g.p.ember = EMBER_BITS;
     g.p.deep = DEEP_BITS;
     g.p.coast = COAST_BITS;
@@ -525,6 +527,7 @@ void reachChecks(void) {
     flood(WEST_ROOM, -4.8f);
     flood(DRILL_YARD, -6.79f);
     flood(WEIGH_HOUSE, -6.783f);
+    flood(DROWNED_STAGE, -9.44f);
     flood(DARK_BIT, -17.5f);
     floodLayout(GULLY, -15, 1);
     for (int k = 0; k < HOLLOWS; k++)

@@ -92,6 +92,15 @@ phrases = {
     # Three strokes of the weigher's pencil. In the high room the
     # seventh keeps hanging. At tea the phrase settles in C with a
     # fourth answer above the three. There's a chair to spare.
+    # Listen for a C rising a fourth then falling a semitone. The
+    # theater plays it with the first pulse missing. When the lamps
+    # come on the first note belongs to the little reed upstairs.
+    "diver": ("Am Dm Em Am", "c - f e - . / d . a - g . / e - b a g e / a - - e . ."),
+    "hoodair": ("F Dm Am Em", "a . . f a c / d . f e d . / a - c e - - / b . g e . ."),
+    "chainfall": ("Dm Am Em Am", ". c f e d a / . e a c - b / . g b e b g / . a e a c e"),
+    "ironjaw": ("Em Dm G Am", "e . g b . g / f . a d e d / g a b D b a / a . e c b a"),
+    "countout": ("C F C G", "c . f e - g / a - c f - a / g e c e g - / g - d b - ."),
+    "emptyseat": ("Am F Dm C", "e . a c - . / c - a f . a / d f a d f a / g . e c - -"),
     "weigher": ("Dm Dm G Am", "a . a d . f / a . a e . f / b . a g d . / e . c e - ."),
     "underpans": ("F G Dm Am", "c f a c f a / b - d - g . / a f d g f d / e - c b . ."),
     "fourthseat": ("C F Dm G", "g . g c . e / a . a c . f / a f d a f d / g - a b - ."),
@@ -439,6 +448,9 @@ pieces = [
     ("SNAPLOCK", 138, "mallet", "bass", "hookleft slipunder hookleft _hookleft slipunder hookleft _slipunder slipunder"),
     ("WEIGHER", 99, "mallet", "viol", "weigher _weigher underpans _underpans weigher underpans"),
     ("FOURTHSEAT", 85, "harp", "reed", "fourthseat evenhigher _fourthseat fourthseat _evenhigher evenhigher"),
+    ("BELOWGLASS", 73, "bell", "viol", "diver _hoodair hoodair diver _diver hoodair"),
+    ("RATTLEFIN", 122, "bass", "reed", "chainfall ironjaw _ironjaw chainfall _chainfall ironjaw chainfall ironjaw"),
+    ("BACKTOSHOW", 87, "reed", "harp", "countout emptyseat _emptyseat _countout emptyseat countout"),
     ("PULL", 93, "lute", "harp", "lampskein turnpegs _lampskein turnpegs lampskein _turnpegs"),
     ("ONEBOOT", 113, "bell", "viol", "squareshoe _squareshoe foxecho _foxecho squareshoe foxecho"),
     ("MOONBOARD", 112, "lute", "reed", "wideplank twopoles _twopoles wideplank _wideplank twopoles"),

@@ -6,7 +6,7 @@ Build for people who want a home, people who want a formidable challenge and peo
 
 ## The Dragon Roads now
 
-**Finished through 1.41.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
+**Finished through 1.42.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
 
 * [x] **1.34 · Room to Grow.** [Geometry headroom, limits, save recovery, timing and standalone deployment](archive/releases/1.34.md). [Working references and preserved archives](archive/README.md) checked by [the documentation test](../tests/docs.py). No campaign additions.
 * [x] **1.34a · Crosswinds.** [Guide](guide/crosswinds.md) · [Release evidence](archive/releases/1.34a.md). Follow-up to 1.32 and 1.33 before the cottage. Keep the first race and three rescues. Add a second course teaching different skills, personal times, optional targets, a missed-gate signal and checkpoint retries. Let a traveler read the wind with sound off, choose a sheltered rescue approach, bring someone home and hear about it later. Connect a second cloud cave by a discoverable shortcut with a puzzle, a secret and a reason to return. Make each squall teach something different. Check flight controls, terrain clearance, companion placement and recovery at every entry, failure and reload. Keep the storm a weather event.
@@ -24,7 +24,7 @@ Build for people who want a home, people who want a formidable challenge and peo
 | **1.39 · The Warden’s Trials** | Done. [The other end](guide/yard.md) has three crossings, three bouts, a handover with Dot and reversible fittings for Sunsteel. |
 | **1.40 · Good Company** | Done. [Pockets, come home](guide/pockets.md) brings a clockwork fox, a woven loop, a choice of walking companions and help with gathering. |
 | **1.41 · Everybody’s Day** | Done. [The third cup](guide/thirdcup.md) brings Maud to Saltwake. Six clues, a two-stop lift, tea on the coast, a choice of places for a door and three birthday visits. |
-| 1.42 · Under the Green Water | Diving, a lake village, a sunken theater, a material trail and an optional encounter with an alternative through the machinery. |
+| **1.42 · Under the Green Water** | Done. [Rill’s hood](guide/footlights.md), a trail of spring wire, the old town below Osier and the drowned stage. Fight Rattlefin or untangle the machinery. |
 | 1.43 · The Art Pass | Compare the plainest places, faces, rooms and skies before and after on a handheld. |
 | 1.44 · Three Schools of Magic | Frost, Glow and Growing. Each gets a teacher, practice, independent use, combat, exploration, a return to an old place and a combination with equipment. |
 | 1.45 · The Traveling Fair | A happily silly visit that moves from town to town. |

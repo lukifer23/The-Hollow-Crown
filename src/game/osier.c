@@ -298,7 +298,7 @@ const char *loosePage(const Save *p) {
             if (journeyDone(p) && p->snow & WOKE_RIME && !p->isles && !hasLead(p, Q_STARS))
                 return "A page with frost on it. 'There's a bit of the night with no stars in. Rime won't stop looking at it. Come up?   - Yara'";
             for (int id = QUEST_COUNT - 1; id >= Q_POST; id--)
-                if ((id != Q_THIRD || completed(p, Q_POCKETS)) && (id != Q_POCKETS || completed(p, Q_TRIALS)) && (id != Q_TRIALS || completed(p, Q_MINUTE)) && (id != Q_MINUTE || completed(p, Q_CASE)) && (id != Q_CASE || completed(p, Q_NIGHT)) &&
+                if ((id < Q_CASE || completed(p, id - 1)) &&
                     laterStory(id)->open(p) && !laterBegun(p, id) && !hasLead(p, id))
                     return laterStory(id)->letter;
             if (skyfulOpen(p) && !p->skyful && !hasLead(p, Q_SKYFUL))

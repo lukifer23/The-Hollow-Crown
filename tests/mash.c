@@ -64,6 +64,18 @@ static bool playing(void) {
     return g.page == PLAY;
 }
 static void outOfHere(void) {
+    // B dodges Rattlefin, then resumes the bout from the pause screen.
+    // Follow the two prompts before trying the usual books and doors.
+    if (g.page == GREEN_PAGE && g.green.mode == STAGE_FIGHT) {
+        press((Cmd){.hit = START, .held = START});
+        assert(g.page == GREEN_PAGE && g.green.mode == STAGE_STOP);
+        press((Cmd){0});
+    }
+    if (g.page == GREEN_PAGE && g.green.mode == STAGE_STOP) {
+        press((Cmd){.hit = X, .held = X});
+        if (!playing())
+            fail("step back from Rattlefin");
+    }
     static const unsigned keys[] = {B, B, A, B, START};
     for (int i = 0; i < 3600 && !playing(); i++)
         press((Cmd){.hit = i % 24 ? 0 : keys[i / 24 % 5], .held = i % 24 ? 0 : keys[i / 24 % 5]});

@@ -830,6 +830,14 @@ void cameraUniforms(GLuint id, int a) {
         hazeOver(id, .55f * f, .62f * f, .82f * f, 58);
         return;
     }
+    if (a == DROWNED_STAGE) {
+        hazeOver(id, .075f, .228f, .266f, 33);
+        return;
+    }
+    if (a == OSIER_TOWN && eye.y < -16) {
+        hazeOver(id, .061f, .327f, .334f, 22);
+        return;
+    }
     if (a == OSIER_TOWN) {
         hazeOver(id, .62f * f, .78f * f, .84f * f, 66);
         return;

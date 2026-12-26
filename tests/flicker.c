@@ -1354,6 +1354,54 @@ int main(int argc, char **argv) {
             places_++;
         }
     }
+    if (MINE(341)) {
+        // At the jetty, below the glass and on both sides of the curtain.
+        allowed=.012f;
+        const int kit[]={0, SWORD, STAFF, BOW, MAUL};
+        for (int i=0;i<72;i++) {
+            bool wet=i<16, shore=i>=16 && i<24;
+            country=i<24 ? OSIER_TOWN : DROWNED_STAGE;
+            wide=deep=i<24 ? 26.f : 13.41f;
+            g=(Game){.page=GREEN_PAGE,.poseTime=49*i};
+            g.p=(Save){.area=country,.hp=100,.lake=SAW_OSIER,.weapon=kit[i%5],
+                .curtain=TOOK_HOOD|REED_SPOOL|LIFELINE|SAW_STAGE|SAW_SIGN};
+            g.green=(GreenWater){.age=i*7,.time=i*59,.mode=BELOW_WATER};
+            if (wet) {
+                g.green.x=2.3f*cosf(i);
+                g.green.z=i-6.f;
+                g.green.depth=.76f+i*.472f;
+                g.green.kick=i*1.98f;
+                g.green.face=.53f*i;
+            } else if (shore) {
+                g.green.mode=i<18 ? HOOD_PAGE : i<20 ? SPOOL_PAGE : STAGE_ENCORE;
+                g.p.curtain|=LAMPS_UP|LAST_SEAT|GAVE_SHOW;
+                if (i%2) g.p.curtain|=TOOK_SEAT;
+            } else if (i<32) {
+                g.green.mode=i<26 ? STAGE_RULES : i<29 ? STAGE_CHAIR : STAGE_BOW;
+                if (i>=26) g.p.curtain|=PROMPT_CARD|LAMPS_UP;
+                if (i>=29) g.p.curtain|=LAST_SEAT|TOOK_SEAT;
+            } else {
+                int state=(i-32)%8;
+                g.green.mode=STAGE_FIGHT;
+                g.fin=(Singer){.state=state,.age=1+(i-32)/8*6,.length=finLength(0,state),
+                    .x=1.71f,.z=-1.28f,.fx=.33f,.fz=1.41f,.face=-.42f,.heading=2.73f,.lives=3,
+                    .fromX=0,.fromZ=2.41f,.endX=2.59f,.endZ=-3.054f,.braced=state==FIN_REST,
+                    .exposed=state==FIN_REST,.reel=state==FIN_BREATH ? 12 : 0};
+                if(g.fin.age>=g.fin.length) g.fin.age=g.fin.length-1;
+            }
+            assert(validCurtain(&g.p));
+            nv=printCount=0;
+            if (!wet) room(country);
+            int bare=nv;
+            assert(greenCamera(&g) && nv>bare+600);
+            // The scanner expects eye positions above zero. Move the
+            // entire lake in one piece, retaining the original depths.
+            if (wet)
+                for (int j=0;j<nv;j++) verts[j].y+=43;
+            scan(wet?"Sunken Osier":shore?"The last performance":"The footlights",false,one?4:0);
+            places_++;
+        }
+    }
     fflush(stdout);
     assert(!one || scans > 0); // A misspelled or stale probe must not pass.
     assert(!failed);

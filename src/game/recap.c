@@ -48,7 +48,7 @@ enum Plate {
     WINDOW_PLATE,
     VOICE_PLATE,
     COAT_PLATE,
-    PLATES = NOTCH_PLATE + 1
+    PLATES = LAST_SEAT_PLATE + 1
 };
 _Static_assert(COAT_PLATE + 1 == TABLE_PLATE, "The last five follow on");
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
@@ -241,6 +241,10 @@ static Prints witnessed(const Save *p) {
         saw(&pages, PIPE_PLATE);
     if (p->thirdCup & DOOR_HUNG)
         saw(&pages, NOTCH_PLATE);
+    if (p->curtain & SAW_STAGE)
+        saw(&pages, HELMET_PLATE);
+    if (p->curtain & GAVE_SHOW)
+        saw(&pages, LAST_SEAT_PLATE);
     return pages;
 }
 
@@ -1403,13 +1407,27 @@ static StoryCard upOnHisShoulders(const Save *p) {
             "Bess let us write our names on her door. The top line was out of reach. It was the last time her dad had carried her on his shoulders.",
         "Who was there the last time you grew?"};
 }
+static StoryCard aHouseOfAir(const Save *p) {
+    return (StoryCard){HELMET_PLATE, Q_CURTAIN, "A house of air",
+        p->curtain & PROMPT_CARD ?
+            "I found a page of stage directions on the balcony. Even after all that time the little arrows were still pointing down." :
+            "I came down on a string. I could see all the way up to the underside of a boat. The noise was coming from the theater.",
+        "How do the oars look from below?"};
+}
+static StoryCard oneChairBackwards(const Save *p) {
+    return (StoryCard){LAST_SEAT_PLATE, Q_CURTAIN, "The last seat",
+        p->curtain & TOOK_SEAT ?
+            "I sat with my back to the stage. I was the only person who could see everybody laugh." :
+            "We left a seat for the one who counts everybody out. When the lights came up, there was a feather on it.",
+        "Who waits by the door for you?"};
+}
 StoryCard storyCard(const Save *p, int row) {
     static StoryCard (*const compose[])(const Save *) = {
         sunrise, chimes,      towpath, millRecord, pupils,     band,       flight,    doors,
         post,    meal,        letter,  coast,      shellHouse, shepherd,   lastWatch, almanac,
         cradle,  heronMemory, sixFeet, whiteStag,  nurserySky, secondKnock,
         nightRoad, bellInWater, nobodyTrod, riverKeeper, deepSleeper, holdStill, crossHedges, oneWord, bootsOnTheStep, bigCopper,
-        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope, sameRoad, gapInTheStars, readyOrNot, notAHouse, fiveLegs, middleHighLow, inCaseSomebodyCame, whoStandsBehindWhom, tryingNotToLaugh, startingWithTheWashingUp, veryGoodLantern, kitesBoatsTrainsAndCake, theOneWhoWentFirst, readyOrNotHereICome, theOnesThatAreUs, slightlyLate, somebodyLitTheirs, warmAsToast, byTheSmile, moreToItThanThat, nobodyKeptStill, allTheWayRound, everythingInItsPlace, aBitOfAMood, oneElephant, aRedBow, threeStops, theBlueSlates, noDeliveries, aTideMark, theLastLine, theOnlyKey, theLittleRiver, brassStar, isel, firstCrossing, bothEnds, aLooseEnd, aSmallShoe, theLongPipe, upOnHisShoulders};
+        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope, sameRoad, gapInTheStars, readyOrNot, notAHouse, fiveLegs, middleHighLow, inCaseSomebodyCame, whoStandsBehindWhom, tryingNotToLaugh, startingWithTheWashingUp, veryGoodLantern, kitesBoatsTrainsAndCake, theOneWhoWentFirst, readyOrNotHereICome, theOnesThatAreUs, slightlyLate, somebodyLitTheirs, warmAsToast, byTheSmile, moreToItThanThat, nobodyKeptStill, allTheWayRound, everythingInItsPlace, aBitOfAMood, oneElephant, aRedBow, threeStops, theBlueSlates, noDeliveries, aTideMark, theLastLine, theOnlyKey, theLittleRiver, brassStar, isel, firstCrossing, bothEnds, aLooseEnd, aSmallShoe, theLongPipe, upOnHisShoulders, aHouseOfAir, oneChairBackwards};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
     const Prints pages = witnessed(p);
     if (p->again && row) { // Second in the book, so the last page is still the latest news

@@ -1,14 +1,14 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.41 · Everybody’s Day](archive/releases/1.41.md) on main. Long-Road-1.41.tar.gz. 65 stories, 138 journeys. Visit Saltwake’s tea stools after the lamp relay. [The case, the lift and the birthdays](guide/thirdcup.md).
+**Released** [1.42 · Under the Green Water](archive/releases/1.42.md) on main. Long-Road-1.42.tar.gz. 66 stories, 139 journeys. [Dive at Osier and free Rattlefin](guide/footlights.md).
 
-**In development** [1.42 · Under the Green Water](ROADMAP.md#whodunits-friends-and-deep-places). Dive from Osier. Find the old theater, interrupt the singer or work the machinery, and bring something home.
+**In development** [1.43 · The Art Pass](ROADMAP.md#whodunits-friends-and-deep-places). Compare the plainest rooms, faces and skies in matching views on the handheld. Keep the same game and camera budgets.
 
-**Next action** check processes and held locks. Try the lake from both bell decisions and without buying a house or boat. Check that diving never costs a breath on reload. The connected journey has 9,432 XP against the current 9,999 limit. Test the ceiling before the next long journey.
+**Next action** check processes and held locks. Verify portrait crops during real conversations and repeat the lake journey after any shared renderer changes. The connected journey has 9,592 XP. Test the 9,999 boundary and the journal’s wider numbers before adding new lessons.
 
 * **Build** with ./build.sh desktop. Use ./build.sh test, ./build.sh emulate and ./build.sh package from the root. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.
-* **Devices** Original and third last installed 1.32. Second last installed 1.28. [Launch, test, backup and recovery history](TEKKO.md). Re-identify before use.
+* **Devices** Original and third last installed 1.41. Second last installed 1.28. [Launch, test, backup and recovery history](TEKKO.md). Re-identify before use.
 
 [Code map](ARCHITECTURE.md) · [Defects](KNOWN_ISSUES.md) · [Story](NARRATIVE.md) · [Players](PLAYTESTING.md) · [Earlier handoffs](archive/handoffs/README.md)
 
