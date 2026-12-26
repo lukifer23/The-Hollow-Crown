@@ -199,15 +199,9 @@ void interact(Game *g, int i) {
         dismount(g);
     g->sound = UI;
     sayHello(g, i);
-    const char *latest = handLetter(g, i); // It's waited three hundred years
-    if (!latest)
-        latest = warmLetter(g, i);
-    if (!latest)
-        latest = kindAsk(g, i);
-    if (!latest)
-        latest = windAsk(g, i);
-    if (!latest)
-        latest = peakAsk(g, i);
+    const char *latest = NULL;
+    for (int id = Q_POST; id < QUEST_COUNT && !latest; id++) // The post first. It's waited three hundred years
+        latest = laterStory(id)->ask(g, i);
     if (!latest)
         latest = tellThread(g, i);
     if (!latest)

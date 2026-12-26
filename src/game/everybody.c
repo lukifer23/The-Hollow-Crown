@@ -12,6 +12,8 @@ bool hasFolkPage(int site) {
     return false;
 }
 bool folkMet(const Save *p, int k) {
+    if ((unsigned)k >= FOLK_PAGES)
+        return false;
     const FolkPage *f = everybody + k;
     if (bit(p->folkMet, k))
         return true;
@@ -66,9 +68,13 @@ bool folkMet(const Save *p, int k) {
     }
 }
 bool folkKnown(const Save *p, int k) {
+    if ((unsigned)k >= FOLK_PAGES)
+        return false;
     return bit(p->folkKnown, k) || (folkMet(p, k) && storiesAsked(p, everybody[k].site));
 }
 bool folkTalker(int k) {
+    if ((unsigned)k >= FOLK_PAGES)
+        return false;
     return *speakerName(everybody[k].site) && !everybody[k].pet;
 }
 int folkCount(const Save *p) {
@@ -79,6 +85,8 @@ int folkCount(const Save *p) {
 }
 // A page with nobody on it yet is only there once you've been to their town.
 bool folkNear(const Save *p, int k) {
+    if ((unsigned)k >= FOLK_PAGES)
+        return false;
     return folkMet(p, k) || beenTo(p, farStopOf(sites[everybody[k].site].area));
 }
 // Somebody new, for the needle: here first, then the next door along.
@@ -97,6 +105,8 @@ int nextFolk(const Save *p) {
 }
 // Can anybody say hello to them today?
 bool folkAbout(const Save *p, int k) {
+    if ((unsigned)k >= FOLK_PAGES)
+        return false;
     int site = everybody[k].site;
     switch (site) {
     case SHOW_JUDGE:
@@ -141,10 +151,7 @@ void sayHello(Game *g, int site) {
 }
 bool validFolk(const Save *p) {
     for (int i = 0; i < FOLK_WORDS; i++)
-        if (p->folkKnown[i] & ~p->folkMet[i])
-            return false;
-    for (int k = FOLK_PAGES; k < 32 * FOLK_WORDS; k++) // Pages that nobody's written yet
-        if (bit(p->folkMet, k))
+        if ((p->folkKnown[i] & ~p->folkMet[i]) || (p->folkMet[i] & ~catalogueMask(FOLK_PAGES, i)))
             return false;
     return true;
 }

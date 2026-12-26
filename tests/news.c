@@ -1,3 +1,4 @@
+#include "catalogues.h"
 #include "conversations.h"
 #include "pilot.h"
 #include "room.h"
@@ -111,7 +112,7 @@ static void theNeedleFindsThem(void) {
 }
 static void twelveChairs(void) {
     Save p = beenEverywhere();
-    p.news[2] &= (1u << (NEWS_FOLK - 64)) - 1;
+    p.news[2] &= TEST_WORD(NEWS_FOLK, 2);
     assert(valid(&p) && sideOpen(&p, SIDE_CHAIRS) && !knownDesign(&p, VISITORS_CHAIR));
     t = (Game){.p = p, .opt = {.mode = 1}};
     for (int k = 0; k < CHAIRS; k++)
@@ -163,8 +164,11 @@ static void twelveChairs(void) {
     assert(writeSave(1, &t.p) && load(1, &back) > 0 && onDisplay(&back, BAY_FIRST) == VISITORS_CHAIR && !memcmp(back.news, t.p.news, sizeof back.news));
     back.table &= ~(RANG_HOME);
     assert(!validNews(&back));
-    back = t.p, back.news[2] |= 1u << (NEWS_LAST - 64);
-    assert(!validNews(&back));
+    for (int k = NEWS_LAST; k < 32*NEWS_WORDS; k++) {
+        back = t.p;
+        back.news[k/32] |= 1u << (k%32);
+        assert(!validNews(&back));
+    }
     Save early = {.hp = 100, .z = -27, .tea = 2};
     t = (Game){.p = early, .opt = {.mode = 1}};
     for (int k = 0; k < CHAIRS; k++)

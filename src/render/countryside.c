@@ -1,4 +1,5 @@
 #include "render.h"
+#include "wildflowers.h"
 #include <stdlib.h>
 
 // Most of the colour in Windmere is concentrated at the edge of the
@@ -29,6 +30,31 @@ void foliage(float x, float y, float z, float r, float h, int n, Color c) {
         tri(mid[k], mid[m], high[k], shade(c, .98f * light));
         tri(mid[m], high[m], high[k], shade(c, .87f * light));
         tri(high[k], high[m], tip, shade(c, 1.19f * light));
+    }
+}
+// The same crown from across a valley: the same boughs in the same places, with
+// two of them sharing each bright top and a plain belly nobody can see into.
+static void farFoliage(float x, float y, float z, float r, float h, int n, Color c) {
+    V mid[8], high[8];
+    n &= ~1;
+    int seed = abs((int)(x * 7.3f) + (int)(z * 13.1f));
+    float turn = seed * .77f;
+    V tip = {x + .16f * r * sinf(turn), y + h, z + .16f * r * cosf(turn)};
+    for (int k = 0; k < n; k++) {
+        float a = turn + k * 2 * PI / n, b = a + PI / n;
+        float out = r * (k % 2 ? .80f : 1.02f) * (.92f + .18f * leafRand(seed + k));
+        float up = h * ((k % 2 ? .47f : .33f) + .09f * leafRand(seed * 3 + k));
+        mid[k] = (V){x + out * sinf(a), y + up, z + out * cosf(a)};
+        high[k] = (V){x + .66f * r * sinf(b), y + h * (.74f + .1f * leafRand(seed * 5 + k)), z + .66f * r * cosf(b)};
+    }
+    for (int k = 0; k < n; k += 2) {
+        int m = k + 1, o = (k + 2) % n;
+        float light = .93f + .15f * leafRand(seed * 7 + k) + .08f * sinf(turn + k * 2 * PI / n);
+        tri((V){x, y, z}, mid[o], mid[k], shade(c, .66f * light));
+        tri(mid[k], mid[m], high[k], shade(c, .98f * light));
+        tri(mid[m], mid[o], high[k], shade(c, .94f * light));
+        tri(mid[o], high[o], high[k], shade(c, .87f * light));
+        tri(high[k], high[o], tip, shade(c, 1.19f * light));
     }
 }
 static void crown(float x, float y, float z, float h, Color color) {
@@ -90,6 +116,65 @@ void canopy(Tree b, float y) {
     crown(x, y + 3.08f * h, z, h, shade(leaves, 1.15f));
 }
 
+// Any tree that a district plants, from farther off than FAR_TREES. It has the same
+// outline and the same colors as the one it stands in for, and fewer sides.
+void farTree(Tree b, float y, int area) {
+    float x = b.x, z = b.z, h = b.size;
+    if (b.kind == TREE_BOULDER) {
+        taper(x, y - .4f, z, h * 1.2f, h * .63f, h * 1.44f, 4, area == SPINE ? 0x6779a4 : 0x777684);
+        if (area == SPINE)
+            taper(x, y + h * 1.31f - .44f, z, h * .76f, h * .51f, h * .29f, 4, 0xe6f6ff);
+        return;
+    }
+    if (b.kind == TREE_CRYSTAL) {
+        frostPine(b, y);
+        return;
+    }
+    if (b.kind == TREE_SNOW) {
+        taper(x, y - 1, z, .311f * h, 0, h * 5.56f, 3, 0x563942);
+        for (int i = 0; i < 4; i++) {
+            float w = (1.962f - i * .326f) * h, u = x + .042f * i * h * sinf(z), k = y + h * (1.126f + 1.2f * i);
+            taper(u, k, z, w, 0, 2.68f * h, 5, shade(0x1b4b64, 1 + .116f * i));
+            taper(u, k + .31f * h, z, w * .916f, 0, 2.712f * h, 5, i > 1 ? 0xe6f6ff : 0xb9dcec);
+        }
+        return;
+    }
+    if (b.kind == TREE_CEDAR) {
+        taper(x, y - .71f, z, .33f * h, 0, 6.93f * h, 3, 0x4e3d4c);
+        for (int j = 0; j < 5; j++)
+            taper(x, y + h * (1.59f + j * 1.27f), z, (1 - j * .132f) * 2.33f * h, 0, h * 3.49f, 5, shade(0x1e5d62, 1.f + .16f * j));
+        return;
+    }
+    if (b.kind < 2) {
+        taper(x, y - .5f, z, .32f * h, 0, 4 * h, 3, 0x683f36);
+        for (int j = 0; j < 3; j++)
+            taper(x, y + h * (1.2f + j * 1.35f), z, h * (1.86f - j * .34f), 0, h * 3.3f, 5, shade(b.kind ? 0x206353 : 0x244e51, 1 + j * .14f));
+        return;
+    }
+    if (b.kind < TREE_BOULDER) {
+        Color col = b.kind == 2 ? 0xd78336 : 0x67a13e;
+        taper(x, y - .5f, z, .32f * h, .14f * h, 4 * h, 3, 0x683f36);
+        farFoliage(x, y + 1.85f * h, z, 2.26f * h, 3.52f * h, 6, col);
+        farFoliage(x + 1.02f * h, y + 3.5f * h, z + .1f * h, 1.18f * h, 2.2f * h, 6, shade(col, 1.13f));
+        farFoliage(x - .82f * h, y + 3.32f * h, z - .55f * h, 1.06f * h, 1.72f * h, 6, shade(col, .95f));
+        return;
+    }
+    if (b.kind == TREE_BIRCH) {
+        taper(x, y - .62f, z, .284f * h, .141f * h, 4.31f * h + .67f, 3, 0xe3ccb0);
+        farFoliage(x, y + 2.27f * h, z, 1.42f * h, 2.36f * h, 6, 0x8c9a3c);
+        farFoliage(x + .16f * h, y + 3.71f * h, z - .1f * h, 1.17f * h, 2.12f * h, 6, 0xb5aa40);
+        farFoliage(x - .07f * h, y + 5.02f * h, z + .06f * h, .79f * h, 1.86f * h, 6, 0xd6c44c);
+        return;
+    }
+    Color leaves = b.kind == TREE_APPLE_TREE ? 0x82ac3b : 0xdd858c;
+    taper(x, y - .62f, z, .284f * h, .141f * h, 2.28f * h + .67f, 3, 0x633c3c);
+    for (int i = 0; i < 3; i++) {
+        float w = x * .581f + z * .41f + 2 * PI * i / 3, k = h * .862f;
+        farFoliage(x + cosf(w) * 1.13f * h, y + (1.97f + .126f * i) * h - .06f * k, z + sinf(w) * 1.13f * h, 1.42f * k, 2.38f * k, 6, shade(leaves, 1 - .115f * i));
+    }
+    farFoliage(x, y + 3.02f * h, z, 1.42f * h, 2.38f * h, 6, shade(leaves, 1.15f));
+}
+
 // From across a field an apple is two pixels wide.
 void farApples(Tree b, float y) {
     for (int k = 0; k < 9; k++) {
@@ -103,11 +188,13 @@ static float drawRand(uint32_t *seed) {
     return (*seed >> 8) * (1.f / 16777216);
 }
 
-enum { GRASS, FLOWERS, FAR_FLOWERS };
-static void plants(int a, int X, int Z, int which) {
+Meadow meadow;
+void fieldFlowers(Flowers *row, int a, int X, int Z) {
+    int first = nv;
+    row->count = 0;
     bool farm = a == WINDMERE;
     unsigned seed = 17403u * X + Z * 3299u;
-    for (int i = 0; i < (a == SPINE ? 21 : (a == BLACKROOT || a == BELLBOUGH) ? 72 : 102); i++) {
+    for (int i = 0; i < (a == SPINE ? 21 : (a == BLACKROOT || a == BELLBOUGH) ? 72 : COUNT(row->heads)); i++) {
         float x = X + drawRand(&seed) * 16, z = Z + drawRand(&seed) * 16;
         if (dist(x, z - 25) > 57 || landscapeBlocks(a, x, z, .15f, 0) || onTrail(a, x, z, 0))
             continue;
@@ -117,7 +204,7 @@ static void plants(int a, int X, int Z, int which) {
                      : a == SPINE                       ? 0x6385b1
                      : farm                             ? 0xc4b349
                                                         : 0x458d6c;
-        for (int j = -1; j <= 1 && which == GRASS; j++) {
+        for (int j = -1; j <= 1; j++) {
             float u = x + .118f * j;
             tri((V){u - .12f, y, z}, (V){u + .09f, y, z - .042f},
                 (V){u + .203f * j, y + h, z + .13f}, shade(leaf, .93f + .247f * j));
@@ -129,22 +216,20 @@ static void plants(int a, int X, int Z, int which) {
                       : farm                             ? 0xffed90
                                                          : 0x99fffa;
             float tall = lavender ? .45f : .193f;
-            if (which == FLOWERS)
-                taper(x, y + h * .55f, z + .061f, .103f, .076f, tall, 4, c);
-            else if (which == FAR_FLOWERS)
-                taper(x, y + h * .55f, z + .061f, .1f, 0, 1.4f * tall, 3, c);
+            row->heads[row->count++] = (Blossom){x, y + h * .55f, z + .061f, tall, c};
         }
     }
-}
-Meadow meadow;
-void farFlowers(int a, int X, int Z) {
-    plants(a, X, Z, FAR_FLOWERS);
-}
-void fieldPlants(int a, int X, int Z) {
-    int first = nv;
-    plants(a, X, Z, GRASS);
     meadow.grass = nv - first;
-    plants(a, X, Z, FLOWERS);
+    for (int i = 0; i < row->count; i++) {
+        const Blossom *b = row->heads + i;
+        taper(b->x, b->y, b->z, .103f, .076f, b->height, 4, b->color);
+    }
+}
+void distantFlowers(const Flowers *row) {
+    for (int i = 0; i < row->count; i++) {
+        const Blossom *b = row->heads + i;
+        taper(b->x, b->y, b->z, .1f, 0, 1.4f * b->height, 3, b->color);
+    }
 }
 // Rows of wheat outside the western mill
 void harvest(int X, int Z) {

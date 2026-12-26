@@ -1,9 +1,12 @@
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 // Compile the same operations beyond the currently authored book. Use an
 // independent byte per story as a reference for sparse row/ID translation.
 #include <assert.h>
 #include <limits.h>
 #include <stdio.h>
-enum { QUEST_COUNT = 348 };
+enum { QUEST_COUNT = 465 };
 #include "storypages.h"
 
 static void checkBook(StoryPages pages, const bool present[QUEST_COUNT]) {
@@ -54,6 +57,6 @@ int main(void) {
             present[i] = !present[i];
         checkBook(withoutPages(full, sparse), present);
     }
-    puts("PASS 348 story IDs, dense and sparse row order, boundaries, gaps and repeats");
+    puts("PASS 465 story IDs, dense and sparse row order, boundaries, gaps and repeats");
     return 0;
 }

@@ -14,6 +14,7 @@ typedef struct {
     const char *words, *news; // Once you've been, and before
 } FarStop;
 extern const FarStop farStops[FAR_STOPS];
+void farStates(const Save *p, int states[FAR_STOPS]);
 enum { AREA_PIN = -8192, SITE_PIN = -16384 }; // A needle for each area, and for each named spot, below the work slips
 enum { SPOT_WAY, SPOT_PERSON, SPOT_THING, SPOTS_MAX = 48 };
 typedef struct {

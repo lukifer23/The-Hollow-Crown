@@ -111,16 +111,9 @@ static StoryPages discoveredPages(const Save *p) {
         addPage(&pages, Q_UM);
     if (p->skyful)
         addPage(&pages, Q_SKYFUL);
-    if (p->post)
-        addPage(&pages, Q_POST);
-    if (p->warm)
-        addPage(&pages, Q_WARM);
-    if (p->kinds)
-        addPage(&pages, Q_KINDS);
-    if (p->winds)
-        addPage(&pages, Q_WINDS);
-    if (p->peak)
-        addPage(&pages, Q_PEAK);
+    for (int id = Q_POST; id < QUEST_COUNT; id++)
+        if (laterBegun(p, id))
+            addPage(&pages, id);
     return pages;
 }
 StoryPages pendingStories(const Save *p) {
@@ -156,16 +149,9 @@ StoryPages pendingStories(const Save *p) {
         posted = withoutPages(posted, onePage(Q_UM));
     if (!skyfulOpen(p))
         posted = withoutPages(posted, onePage(Q_SKYFUL));
-    if (!postOpen(p))
-        posted = withoutPages(posted, onePage(Q_POST));
-    if (!warmOpen(p))
-        posted = withoutPages(posted, onePage(Q_WARM));
-    if (!kindsOpen(p))
-        posted = withoutPages(posted, onePage(Q_KINDS));
-    if (!windsOpen(p))
-        posted = withoutPages(posted, onePage(Q_WINDS));
-    if (!peakOpen(p))
-        posted = withoutPages(posted, onePage(Q_PEAK));
+    for (int id = Q_POST; id < QUEST_COUNT; id++)
+        if (!laterStory(id)->open(p))
+            posted = withoutPages(posted, onePage(id));
     if (!(p->keeper & COURT_SIGNAL))
         posted = withoutPages(posted, onePage(Q_PRINTER));
     if (!(p->amber & AMBER_RETURN))
@@ -216,16 +202,9 @@ StoryPages availableLeads(const Save *p) {
         addPage(&blocked, Q_UM);
     if (!skyfulOpen(p))
         addPage(&blocked, Q_SKYFUL);
-    if (!postOpen(p))
-        addPage(&blocked, Q_POST);
-    if (!warmOpen(p))
-        addPage(&blocked, Q_WARM);
-    if (!kindsOpen(p))
-        addPage(&blocked, Q_KINDS);
-    if (!windsOpen(p))
-        addPage(&blocked, Q_WINDS);
-    if (!peakOpen(p))
-        addPage(&blocked, Q_PEAK);
+    for (int id = Q_POST; id < QUEST_COUNT; id++)
+        if (!laterStory(id)->open(p))
+            addPage(&blocked, id);
     if (!(p->keeper & COURT_SIGNAL))
         addPage(&blocked, Q_PRINTER);
     if (!(p->amber & AMBER_RETURN))
@@ -318,16 +297,9 @@ const char *loosePage(const Save *p) {
                        "the lift in the mine. Knock softly.   - Nod'";
             if (journeyDone(p) && p->snow & WOKE_RIME && !p->isles && !hasLead(p, Q_STARS))
                 return "A page with frost on it. 'There's a bit of the night with no stars in. Rime won't stop looking at it. Come up?   - Yara'";
-            if (peakOpen(p) && !p->peak && !hasLead(p, Q_PEAK))
-                return "A napkin from the inn, a bit damp. 'GRUMBLE,' it says. 'GRUMBLE. (That's what it sounds like.) Please come.   - Marn'";
-            if (windsOpen(p) && !p->winds && !hasLead(p, Q_WINDS))
-                return "A forecast, crossed out, and crossed out again. At the bottom it says, 'STUCK. Come and see me. Bring wings.   - Izzy'";
-            if (kindsOpen(p) && !p->kinds && !hasLead(p, Q_KINDS))
-                return "A page with one word on it. 'DRAGON.' And on the back: 'There's more to it than that. Come and see me?   - Ivi'";
-            if (warmOpen(p) && !p->warm && !hasLead(p, Q_WARM))
-                return "An inky thumbprint, and under it: 'I've written back! Come to the ferry at Bellbough, and don't squash it.   - Joss'";
-            if (postOpen(p) && !p->post && !hasLead(p, Q_POST))
-                return "A very old envelope. It says 'PLEASE FORWARD', and there's a small hot pawprint on the back. 'Come up to the hill?   - Auntie Billow'";
+            for (int id = QUEST_COUNT - 1; id >= Q_POST; id--)
+                if (laterStory(id)->open(p) && !laterBegun(p, id) && !hasLead(p, id))
+                    return laterStory(id)->letter;
             if (skyfulOpen(p) && !p->skyful && !hasLead(p, Q_SKYFUL))
                 return "A page with nine small holes in it. If you hold it up to the light, it says 'WHERE'S EVERYBODY ELSE?' Come up, and bring your loud voice.   - Nought";
             if (umOpen(p) && !p->um && !hasLead(p, Q_UM))

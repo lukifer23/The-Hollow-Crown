@@ -102,19 +102,12 @@ void openContents(Game *g) {
 // The chapter that would be at the top of the board
 int nextStory(const Save *p) {
     StoryPages up = pendingStories(p);
-    for (int id = QUEST_COUNT - 1; id >= Q_LIGHT; --id)
-        if (id != Q_TRACKS && id != Q_POST && id != Q_WARM && id != Q_KINDS && id != Q_WINDS && id != Q_PEAK && hasPage(up, id))
+    for (int id = Q_POST - 1; id >= Q_LIGHT; --id)
+        if (id != Q_TRACKS && hasPage(up, id))
             return id;
-    if (hasPage(up, Q_PEAK))
-        return Q_PEAK;
-    if (hasPage(up, Q_WINDS))
-        return Q_WINDS;
-    if (hasPage(up, Q_KINDS))
-        return Q_KINDS;
-    if (hasPage(up, Q_WARM))
-        return Q_WARM;
-    if (hasPage(up, Q_POST))
-        return Q_POST;
+    for (int id = QUEST_COUNT - 1; id >= Q_POST; --id)
+        if (hasPage(up, id))
+            return id;
     if (hasPage(up, Q_TRACKS))
         return Q_TRACKS;
     for (int id = Q_VANISHED; id < Q_LIGHT; ++id)
@@ -131,19 +124,12 @@ void showLeads(Game *g) {
     // The next chapter goes at the top, where nobody can miss it. Then the
     // side adventures, and then everything that has been up since the start.
     int order[QUEST_COUNT + SIDE_NOTICES], n = 0;
-    for (int id = QUEST_COUNT - 1; id >= Q_LIGHT; --id)
-        if (id != Q_TRACKS && id != Q_POST && id != Q_WARM && id != Q_KINDS && id != Q_WINDS && id != Q_PEAK && hasPage(list->missing, id))
+    for (int id = Q_POST - 1; id >= Q_LIGHT; --id)
+        if (id != Q_TRACKS && hasPage(list->missing, id))
             order[n++] = id;
-    if (hasPage(list->missing, Q_PEAK))
-        order[n++] = Q_PEAK;
-    if (hasPage(list->missing, Q_WINDS))
-        order[n++] = Q_WINDS;
-    if (hasPage(list->missing, Q_KINDS))
-        order[n++] = Q_KINDS;
-    if (hasPage(list->missing, Q_WARM))
-        order[n++] = Q_WARM;
-    if (hasPage(list->missing, Q_POST)) // It's waited three hundred years
-        order[n++] = Q_POST;
+    for (int id = QUEST_COUNT - 1; id >= Q_POST; --id) // The post has waited three hundred years
+        if (hasPage(list->missing, id))
+            order[n++] = id;
     if (hasPage(list->missing, Q_TRACKS)) // Dot's lamps can wait for the long story
         order[n++] = Q_TRACKS;
     for (int k = 0; k < SIDE_NOTICES; ++k)

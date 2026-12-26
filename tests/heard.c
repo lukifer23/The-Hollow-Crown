@@ -141,10 +141,14 @@ static void nineVisitors(void) {
     Save back;
     t.p.heard[0] = 0x80000001u, t.p.heard[1] = 7;
     assert(valid(&t.p) && writeSave(1, &t.p) && load(1, &back) > 0 && !memcmp(back.heard, t.p.heard, sizeof back.heard));
-    back.heard[2] = 1u << (SUPPER_BIT - 64);
+    memset(back.heard, 0, sizeof back.heard);
+    back.heard[SUPPER_BIT/32] = 1u << (SUPPER_BIT%32);
     assert(!validHeard(&back));
-    back.heard[2] = 1u << (HEARD_LAST - 64);
-    assert(!validHeard(&back));
+    for (int k = HEARD_LAST; k < 32*HEARD_WORDS; k++) {
+        back = t.p;
+        back.heard[k/32] |= 1u << (k%32);
+        assert(!validHeard(&back));
+    }
     back = t.p, back.skyful = 0;
     assert(!validHeard(&back));
     printf("PASS %d visitors in %d towns, and Nought for supper\n", OUTING, OUTING);

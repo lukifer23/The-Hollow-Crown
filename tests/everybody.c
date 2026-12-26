@@ -1,3 +1,4 @@
+#include "catalogues.h"
 #include "conversations.h"
 #include "folio.h"
 #include "memories.h"
@@ -21,7 +22,7 @@ static Save stranger(void) { // Been everywhere, and somehow never said hello to
     p.folkMet[0] = p.folkMet[1] = p.folkMet[2] = p.folkMet[3] = 0;
     memset(p.folkKnown, 0, sizeof p.folkKnown);
     memset(p.conversations, 0, sizeof p.conversations);
-    p.news[0] = p.news[1] = 0, p.news[2] &= ~((1u << (NEWS_FOLK - 64)) - 1);
+    p.news[0] = p.news[1] = 0, p.news[2] &= ~(TEST_WORD(NEWS_FOLK, 2));
     p.homes &= ~MET_TIBB;
     p.tackle = p.show = p.pets = 0, p.isles &= ~MET_NOUGHT;
     p.band = 0;

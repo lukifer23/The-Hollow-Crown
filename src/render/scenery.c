@@ -13,24 +13,43 @@ static const struct {
 #undef TILE_DEF
 };
 
+enum { STEPS = 7 };
 typedef struct {
     int start, count;
     float x, z;
     Bounds bounds;
+    int upTo[STEPS]; // For landmarks and houses. See biggestFirst
 } Cell;
 enum { CHUNKS = 64, MONUMENTS = CHUNKS, GROUND = MONUMENTS + 1 };
 
 // Preserve tree spans inside a cell so foliage between camera and player
 // can be omitted without resubmitting a buffer or cutting a hole in terrain.
 typedef struct {
-    int id, start, end;
+    int id, start, end, full; // Up to full is what it looks like from far off
 } Span;
+typedef struct {
+    int start, end;
+} Leave; // Corners to leave out
 
 // Keep the title village and the last two remote districts. Pairs of arches
 // and the title screen can round-trip without replacing large buffers.
 enum { LUMPS = 96 };
+// A flat panel repeats two of its six corners, and this GPU works through
+// every one it is given. Each landscape keeps a corner once. Ranges are still
+// counted in the original corners, so cells, trees and landmarks don't change.
+// Sixteen bit indices need a fresh base now and then.
 typedef struct {
+    int first, end, base;
+} Run;
+typedef struct {
+    uint16_t *corner;
+    Run run[8];
+    int runs;
+} Welded;
+typedef struct {
+    Welded welded;
     Cell cells[GROUND + CHUNKS];
+    Cell built[CHUNKS]; // The end of each cell, after its trees: whatever somebody put there
     Cell lumps[LUMPS]; // Its landmarks, a few boards and stones at a time, so that the ones behind you can stay there
     int lumpCount;
     Meadow meadow[CHUNKS];
@@ -59,20 +78,70 @@ static Cell homestead[HOUSES][PARTS];
 static Cell monuments[2 * COUNTRY_SIDE + 40];
 static int monumentCount, head;
 
+// A lantern's cap is a pixel wide from the far end of the valley, and there are a
+// lot of them. Landmarks and houses keep their biggest pieces first, so that from
+// a long way off it's possible to stop before the ones that nobody could see.
+static const float sizes[STEPS] = {1.4f, 1, .7f, .45f, .3f, .2f, .12f};
+static void biggestFirst(Vertex *v, Cell *c) {
+    const int triangles = c->count / 3;
+    Vertex *loose = malloc(c->count * (sizeof *loose + 1) + 1); // And a byte each for which size it is
+    if (!loose)
+        abort();
+    unsigned char *size = (unsigned char *)(loose + c->count);
+    int many[STEPS + 1] = {0}, next[STEPS + 1];
+    memcpy(loose, v, c->count * sizeof *loose);
+    for (int i = 0; i < triangles; i++) {
+        float longest = 0;
+        for (int k = 0; k < 3; k++) {
+            const Vertex *a = loose + 3 * i + k, *b = loose + 3 * i + (k + 1) % 3;
+            float x = a->x - b->x, y = a->y - b->y, z = a->z - b->z;
+            longest = fmaxf(longest, x * x + y * y + z * z);
+        }
+        int mine = 0;
+        while (mine < STEPS && longest < sizes[mine] * sizes[mine])
+            mine++;
+        many[size[i] = mine]++;
+    }
+    for (int step = 0, n = 0; step <= STEPS; step++) {
+        next[step] = n;
+        n += 3 * many[step];
+        if (step < STEPS)
+            c->upTo[step] = n;
+    }
+    for (int i = 0; i < triangles; i++) {
+        memcpy(v + next[size[i]], loose + 3 * i, 3 * sizeof *loose);
+        next[size[i]] += 3;
+    }
+    free(loose);
+}
+// How much of it there's any point in drawing from here
+static int worthSeeing(const Cell *c) {
+    const float x = fmaxf(0, fmaxf(c->bounds.lo.x - eye.x, eye.x - c->bounds.hi.x)), z = fmaxf(0, fmaxf(c->bounds.lo.z - eye.z, eye.z - c->bounds.hi.z));
+    const float least = .0065f * dist(x, z) / lensScale; // About two pixels
+    for (int k = 0; k < STEPS; k++)
+        if (sizes[k] <= least)
+            return c->upTo[k];
+    return c->count;
+}
+
 void endLandmark(void) {
     if (nv == head)
         return;
     if (monumentCount == COUNT(monuments) || nv < head)
         abort();
-    monuments[monumentCount++] = (Cell){
-        .start = offset + head, .count = nv - head, .bounds = measure(verts + head, nv - head)};
+    Cell *m = &monuments[monumentCount++];
+    *m = (Cell){.start = offset + head, .count = nv - head, .bounds = measure(verts + head, nv - head)};
+    biggestFirst(verts + head, m);
     head = nv;
 }
 
-void treerange(int i, int start) {
+void plantRange(int i, int start, int full) {
     if (writing->spanCount >= CANOPY)
         abort();
-    writing->spans[writing->spanCount++] = (Span){i, offset + start, offset + nv};
+    writing->spans[writing->spanCount++] = (Span){i, offset + start, offset + nv, offset + full};
+}
+void treerange(int i, int start) {
+    plantRange(i, start, start);
 }
 
 // The synchronous field builder and the incremental arch builder must
@@ -98,6 +167,7 @@ static void buildPart(int area, int i, int total) {
             for (int from = 0; from < nv; from += most) {
                 int count = from + most < nv ? most : nv - from;
                 writing->lumps[writing->lumpCount++] = (Cell){.start = total + from, .count = count, .bounds = measure(verts + from, count)};
+                biggestFirst(verts + from, writing->lumps + writing->lumpCount - 1);
             }
         }
     }
@@ -105,48 +175,55 @@ static void buildPart(int area, int i, int total) {
         snowCaps(0);
     if (i < CHUNKS)
         writing->meadow[i] = meadow;
-    writing->cells[i] = (Cell){total, nv, x + 8, z + 8, measure(verts, nv)};
+    writing->cells[i] = (Cell){total, nv, x + 8, z + 8, measure(verts, nv), {0}};
+    if (i < CHUNKS && area != FIELD) {
+        const Span *last = writing->spanCount ? writing->spans + writing->spanCount - 1 : NULL;
+        const int trees = last && last->start >= total ? last->end - total : 0, plants = meadow.grass + meadow.near + meadow.far;
+        const int from = trees > plants ? trees : plants;
+        writing->built[i] = (Cell){.start = total + from, .count = nv - from, .bounds = measure(verts + from, nv - from)};
+        biggestFirst(verts + from, writing->built + i);
+    }
 }
 
-enum { STATIC_VERTICES = 600000, NEARBY = 8 };
+enum { STATIC_VERTICES = 600000, NEARBY = 32 };
 
-// A flat panel repeats two of its six corners, and this GPU works through
-// every one it is given. The village keeps each corner once. Ranges are still
-// counted in the original corners, so cells, trees and landmarks don't change.
-// Sixteen bit indices need a fresh base now and then.
-static struct {
-    uint16_t *corner;
-    struct {
-        int first, end, base;
-    } run[8];
-    int runs;
-} village;
-
-// Pack in place. Only look back a few corners, which keeps ranges compact.
-static int weld(Vertex *v, int count) {
-    free(village.corner);
-    memset(&village, 0, sizeof village);
-    if (!(village.corner = malloc(count * sizeof *village.corner)))
-        return -1;
-    int kept = 0, base = 0;
-    village.run[village.runs++].first = 0;
+// Pack corners in after the ones that are there. Only look back a few, which keeps
+// ranges compact. Most corners are new, so a small table of where each kind of
+// corner was last put says so in one look. A Tekko takes 11 ms over the biggest
+// country this way, and took 45 to compare with each of the last eight.
+// Out is where corner number start goes, and it can be the same place.
+static int weld(Welded *w, const Vertex *v, int count, int at, int start, Vertex *out) {
+    static int lately[1024];
+    _Static_assert(sizeof *v == 16, "four words to a corner");
+    int kept = start;
+    if (!w->runs)
+        w->run[w->runs++] = (Run){0, 0, 0};
+    int base = w->run[w->runs - 1].base;
     for (int i = 0; i < count; i++) {
         if (i % 3 == 0 && kept - base > UINT16_MAX - 3) {
-            if (village.runs == COUNT(village.run))
+            if (w->runs == COUNT(w->run))
                 return -1;
-            village.run[village.runs - 1].end = i;
+            w->run[w->runs - 1].end = at + i;
             base = kept;
-            village.run[village.runs].first = i;
-            village.run[village.runs++].base = base;
+            w->run[w->runs++] = (Run){at + i, at + i, base};
         }
-        int j = kept - 1, last = kept - NEARBY < base ? base : kept - NEARBY;
-        while (j >= last && memcmp(v + j, v + i, sizeof *v))
-            j--;
-        if (j < last)
-            v[j = kept++] = v[i];
-        village.corner[i] = j - base;
+        uint32_t a[4], b[4];
+        memcpy(a, v + i, sizeof a);
+        int *seen = lately + ((a[0] ^ a[2] * 3 ^ a[1] * 7 ^ a[3]) * 2654435761u >> 22), j = *seen;
+        int last = kept - NEARBY < base ? base : kept - NEARBY;
+        last = last < start ? start : last;
+        bool same = j >= last && j < kept;
+        if (same) {
+            memcpy(b, out + (j - start), sizeof b);
+            same = a[0] == b[0] && a[1] == b[1] && a[2] == b[2] && a[3] == b[3];
+        }
+        if (!same) {
+            memcpy(out + (kept - start), a, sizeof a);
+            *seen = j = kept++;
+        }
+        w->corner[at + i] = j - base;
     }
-    village.run[village.runs - 1].end = count;
+    w->run[w->runs - 1].end = at + count;
     return kept;
 }
 
@@ -157,18 +234,22 @@ static void corners(int base) {
 }
 
 void landBatch(GLuint buffer, int start, int count) {
-    if (buffer != mapsInUse[0].vbo) {
+    const Welded *w = NULL;
+    for (int i = 0; i < COUNT(mapsInUse); i++)
+        if (buffer == mapsInUse[i].vbo)
+            w = &mapsInUse[i].welded;
+    if (!w) {
         batch(start, count);
         return;
     }
-    for (int k = 0; k < village.runs && count > 0; k++) {
-        if (start >= village.run[k].end)
+    for (int k = 0; k < w->runs && count > 0; k++) {
+        if (start >= w->run[k].end)
             continue;
-        int n = village.run[k].end - start;
+        int n = w->run[k].end - start;
         if (n > count)
             n = count;
-        corners(village.run[k].base);
-        DrawElements(GL_TRIANGLES, n, GL_UNSIGNED_SHORT, village.corner + start);
+        corners(w->run[k].base);
+        DrawElements(GL_TRIANGLES, n, GL_UNSIGNED_SHORT, w->corner + start);
         stats.calls++;
         stats.tris += n / 3;
         start += n;
@@ -180,21 +261,27 @@ static void piece(int start, int count) {
     landBatch(active->vbo, start, count);
 }
 
+// Next to each other goes in one piece, up to the first that's too far off to need all of itself.
+static struct {
+    int start, count;
+} joined;
+static void sendJoined(void) {
+    if (joined.count)
+        piece(joined.start, joined.count);
+    joined.count = 0;
+}
+static void join(const Cell *c) {
+    if (joined.count && joined.start + joined.count != c->start)
+        sendJoined();
+    if (!joined.count)
+        joined.start = c->start;
+    joined.count += worthSeeing(c);
+}
 static void drawMonuments(const Cell *all, int many, const Frustum *f) {
-    int start = 0, count = 0;
-    for (int i = 0; i < many; i++) {
-        const Cell *m = all + i;
-        if (!f || inFrustum(f, &m->bounds)) {
-            if (!count)
-                start = m->start;
-            count += m->count;
-        } else if (count) {
-            piece(start, count);
-            count = 0;
-        }
-    }
-    if (count)
-        piece(start, count);
+    for (int i = 0; i < many; i++)
+        if (!f || inFrustum(f, &all[i].bounds))
+            join(all + i);
+    sendJoined();
 }
 
 // Which wall is all of this in front of? Next to each other going round, so
@@ -234,7 +321,8 @@ static bool sortWalls(int index, int start, int total, Cell *part) {
                 nv += 3;
             }
         }
-        part[k] = (Cell){total + from - start, nv - from, b->x, b->z, measure(verts + from, nv - from)};
+        part[k] = (Cell){total + from - start, nv - from, b->x, b->z, measure(verts + from, nv - from), {0}};
+        biggestFirst(verts + from, part + k);
     }
     free(loose);
     return true;
@@ -245,22 +333,11 @@ static bool partShows(const Cell *part, int k, const Frustum *f) {
     return inFrustum(f, &part[k].bounds);
 }
 static void drawHomesteads(const Frustum *f) {
-    int start = 0, count = 0;
     for (int i = 0; i < nhouses; i++)
-        for (int k = 0; k < PARTS; k++) {
-            const Cell *m = &homestead[i][k];
-            if (partShows(homestead[i], k, f)) {
-                if (count && m->start != start + count) {
-                    piece(start, count);
-                    count = 0;
-                }
-                if (!count)
-                    start = m->start;
-                count += m->count;
-            }
-        }
-    if (count)
-        piece(start, count);
+        for (int k = 0; k < PARTS; k++)
+            if (partShows(homestead[i], k, f))
+                join(&homestead[i][k]);
+    sendJoined();
 }
 
 // The CPU staging array lives only for this transfer, never on steady frames.
@@ -284,7 +361,7 @@ static bool makeScenery(int area) {
             nv=0;
             if(homes) villageCell(x,z), snowCaps(0);
             else terrain(FIELD,x,z,true);
-            (homes?buildings:middle)[k]=(Cell){total,nv,x+8,z+8,measure(verts,nv)};
+            (homes ? buildings : middle)[k] = (Cell){total, nv, x + 8, z + 8, measure(verts, nv), {0}};
         }
         if (nv + total > STATIC_VERTICES) {
             fprintf(stderr, "Static budget exceeded\n");
@@ -310,7 +387,9 @@ static bool makeScenery(int area) {
         memcpy(all + total, verts, nv * sizeof(Vertex));
         total += nv;
     }
-    int kept = weld(all, total);
+    free(active->welded.corner);
+    active->welded = (Welded){.corner = malloc(total * sizeof(uint16_t))};
+    int kept = active->welded.corner ? weld(&active->welded, all, total, 0, 0, all) : -1;
     if (kept < 0) {
         fprintf(stderr, "Village corners exceeded their index runs\n");
         free(all);
@@ -389,12 +468,13 @@ int paintRows(GLuint tex, const unsigned char *data, int width, int offset, int 
 enum {
     ARCH_PARTS = CHUNKS * 2 + 1,
     REMOTE_VERTICES = 224 * 1024,
+    REMOTE_CORNERS = 320 * 1024, // Before any are shared
     BURST = 8192, // 128 KiB at 16 bytes per vertex
     PIECES = 6
 };
 static struct {
     Landscape *slot;
-    int area, part, used, waiting, paintedBytes;
+    int area, part, used, waiting, corners, paintedBytes;
     Vertex batch[COUNT(verts) + BURST];
 } progress;
 
@@ -428,7 +508,8 @@ static bool advance(int area) {
         s->area = -1;
         progress.slot = s;
         progress.area = area;
-        progress.part = progress.waiting = progress.used = progress.paintedBytes = 0;
+        progress.part = progress.waiting = progress.used = progress.corners = progress.paintedBytes = 0;
+        s->welded.runs = 0;
     }
     writing = progress.slot;
     int target = surveyIndex(area);
@@ -453,16 +534,18 @@ static bool advance(int area) {
     for (int i = 0; i < PIECES && progress.part < ARCH_PARTS && progress.waiting < BURST; ++i) {
         int n = progress.part++;
         int part = n < CHUNKS ? n : n == CHUNKS ? MONUMENTS : GROUND + n - CHUNKS - 1;
-        buildPart(area, part, progress.used + progress.waiting);
-        if (progress.used + progress.waiting + nv > REMOTE_VERTICES) {
+        buildPart(area, part, progress.corners);
+        const int first = progress.used + progress.waiting;
+        const int kept = progress.corners + nv > REMOTE_CORNERS ? -1 : weld(&writing->welded, verts, nv, progress.corners, first, progress.batch + progress.waiting);
+        if (kept < 0 || kept > REMOTE_VERTICES) {
             fprintf(stderr, "District %d exceeded the static vertex budget\n", area);
 #ifndef TEKKO
             abort(); // Or the next frame carries on without this piece, and leaves a hole
 #endif
             return false;
         }
-        memcpy(progress.batch + progress.waiting, verts, nv * sizeof(Vertex));
-        progress.waiting += nv;
+        progress.corners += nv;
+        progress.waiting = kept - progress.used;
         ++stats.gateCells;
     }
     stats.prepareMs += elapsedMs(begin);
@@ -484,8 +567,8 @@ static bool advance(int area) {
         writing->area = area;
         writing->bytes = progress.used * sizeof(Vertex);
 #ifndef TEKKO
-        fprintf(stderr, "district %d, %d triangles, %d KiB\n", area, progress.used / 3,
-                writing->bytes / 1024);
+        fprintf(stderr, "district %d, %d triangles, %d KiB, %d of %d corners\n", area, progress.corners / 3,
+                writing->bytes / 1024, progress.used, progress.corners);
 #endif
         progress.slot = NULL;
         ++stats.prepared;
@@ -560,6 +643,9 @@ bool firstScenery(void) {
         s->area = -1;
         GenBuffers(1, &s->vbo);
         if (i) {
+            s->welded.corner = malloc(REMOTE_CORNERS * sizeof(uint16_t));
+            if (!s->welded.corner)
+                return false;
             BindBuffer(GL_ARRAY_BUFFER, s->vbo);
             BufferData(GL_ARRAY_BUFFER, REMOTE_VERTICES * sizeof(Vertex), NULL, GL_STATIC_DRAW);
         }
@@ -645,8 +731,8 @@ void freeScenery(void) {
     DeleteTextures(COUNT(surfaces), surfaces);
     for (int i = 0; i < COUNT(mapsInUse); ++i)
         DeleteBuffers(1, &mapsInUse[i].vbo);
-    free(village.corner);
-    memset(&village, 0, sizeof village);
+    for (int i = 0; i < COUNT(mapsInUse); ++i)
+        free(mapsInUse[i].welded.corner);
     memset(mapsInUse, 0, sizeof mapsInUse);
     freeStills();
     freeRooms();
@@ -655,7 +741,7 @@ void freeScenery(void) {
 
 // Join adjacent visible ranges and split only at a skipped tree. The
 // ground and the scenery have identical chunk order but different shaders.
-static void submitCells(const Cell *cells, const bool *visible, const Span *skip, int skips) {
+static void submitCells(const Cell *cells, const bool *visible, const Leave *skip, int skips) {
     int i = 0, j = 0;
     while (i < CHUNKS) {
         if (!visible[i]) {
@@ -715,33 +801,41 @@ void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP, const Fru
     cameraUniforms(worldP, a);
     // Spans are in cell order. Keep every overlap even during a dive
     // through a dense canopy, with scratch space bounded by the source.
-    static Span skip[2 * (CANOPY + CHUNKS)];
+    static Leave skip[3 * CANOPY + 3 * CHUNKS];
     int skips = 0;
     for (int cell = 0, i = 0; cell < CHUNKS; cell++) {
         Meadow m = active->meadow[cell];
         int from = cells[cell].start, end = from + cells[cell].count, near = from + m.grass + m.near;
         float away = dist(cells[cell].x - eye.x, cells[cell].z - eye.z);
-        bool simple = m.far && away > 48;
+        bool simple = m.far && away > 40;
         if (visible[cell] && m.grass + m.near) {
             // Grass thins out with distance, a few blades at a time.
             int tufts = m.grass / 9, kept = away > 30 ? tufts * clamp(1 - (away - 30) / 62, .2f, 1) : tufts;
             if (kept < tufts || simple)
-                skip[skips++] = (Span){-1, from + kept * 9, simple ? near : from + m.grass};
+                skip[skips++] = (Leave){from + kept * 9, simple ? near : from + m.grass};
         }
         bool passed = !visible[cell] || simple || !m.far; // Skips have to be in order
         for (; i < active->spanCount && spans[i].start < end; i++) {
             if (!visible[cell] || (simple && spans[i].start < near))
                 continue;
             if (!passed && spans[i].start >= near) {
-                skip[skips++] = (Span){-1, near, near + m.far};
+                skip[skips++] = (Leave){near, near + m.far};
                 passed = true;
             }
             Tree t = grove(a)->trees[spans[i].id];
             float x = t.x - eye.x, z = t.z - eye.z, d = x * s + z * c;
             int start = spans[i].start;
+            if (spans[i].full > start) {
+                if (dist(x, z) > FAR_TREES) {
+                    skip[skips++] = (Leave){spans[i].full, spans[i].end};
+                    continue; // Much too far off to be in the way
+                }
+                skip[skips++] = (Leave){start, spans[i].full};
+                start = spans[i].full;
+            }
             if (!field && t.kind == TREE_APPLE_TREE) {
                 bool far = dist(x, z) > 30;
-                skip[skips++] = far ? (Span){-1, start + FAR_APPLES, start + FAR_APPLES + NEAR_APPLES} : (Span){-1, start, start + FAR_APPLES};
+                skip[skips++] = far ? (Leave){start + FAR_APPLES, start + FAR_APPLES + NEAR_APPLES} : (Leave){start, start + FAR_APPLES};
                 if (far)
                     continue; // Much too far off to be in the way
                 start += FAR_APPLES;
@@ -751,12 +845,16 @@ void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP, const Fru
             if ((g->page == ROOT_RUN || (g->p.secondFire && g->y > .36f && !g->p.riding)) &&
                 d > -3 && d < 14 && eye.y - 5 < countryGround(a, t.x, t.z) + 9 * t.size &&
                 fabsf(x * c - z * s) < 3 + 2.5f * t.size)
-                skip[skips++] = (Span){-1, start, spans[i].end};
+                skip[skips++] = (Leave){start, spans[i].end};
             else if (trimTree(active->vbo, start, spans[i].end, t, d, fabsf(x * c - z * s)))
-                skip[skips++] = (Span){-1, start, spans[i].end};
+                skip[skips++] = (Leave){start, spans[i].end};
         }
         if (!passed)
-            skip[skips++] = (Span){-1, near, near + m.far};
+            skip[skips++] = (Leave){near, near + m.far};
+        if (visible[cell] && !field) {
+            const Cell *b = active->built + cell;
+            skip[skips++] = (Leave){b->start + worthSeeing(b), b->start + b->count};
+        }
     }
     if (field)
         drawMonuments(monuments, monumentCount, f);

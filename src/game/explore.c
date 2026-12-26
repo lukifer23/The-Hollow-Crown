@@ -1,28 +1,36 @@
 #include "game.h"
 
 _Static_assert(BELL_CUT == 24 && PASS_BOWL - BELL_CUT == 6 && LAUREL_POST - PASS_BOWL == 10 &&
-                   NMARKS - LAUREL_POST < 31,
+                   FAR_MARKS - LAUREL_POST < 31 && FAR_MARKS % 32 == 0,
                "review discovery banks");
 
 bool seenPlace(const Save *p, int id) {
     if ((unsigned)id >= NMARKS)
         return false;
+    if (id >= FAR_MARKS)
+        return p->farRead[(id - FAR_MARKS) / 32] & (1u << (id % 32));
     if (id >= LAUREL_POST)
         return p->passRead & (1u << (id - LAUREL_POST));
     if (id >= PASS_BOWL)
         return p->shore & (1 << (id - PASS_BOWL));
     return id < BELL_CUT ? p->placesRead & (1 << id) : p->cutRead & (1 << (id - BELL_CUT));
 }
-_Static_assert(NMARKS > 32 && NMARKS <= 64, "extend the notebook");
+_Static_assert(NMARKS <= 32 * MARK_WORDS, "extend the notebook");
+// Which bits of a word stand for somewhere there is.
+uint32_t placeBits(int word) {
+    return catalogueMask(NMARKS, word);
+}
 bool visitedPlace(const Save *p, int id) {
     if ((unsigned)id >= NMARKS)
         return false;
     return (p->visited[id / 32] & (1u << (id % 32))) || seenPlace(p, id);
 }
 bool validVisits(const Save *p) {
-    if ((p->visited[1] >> (NMARKS - 33)) > 1u || (p->roads[1] >> (NMARKS - 33)) > 1u ||
-        (unsigned)p->followPlace > NMARKS)
+    if ((unsigned)p->followPlace > NMARKS)
         return false;
+    for (int i = 0; i < MARK_WORDS; i++)
+        if ((p->visited[i] | p->roads[i] | (i >= FAR_MARKS / 32 ? p->farRead[i - FAR_MARKS / 32] : 0)) & ~placeBits(i))
+            return false;
     // A read page already proves the visit. Reject two owners for one stamp.
     for (int i = 0; i < NMARKS; i++) {
         if ((p->visited[i / 32] & (1u << (i % 32))) && seenPlace(p, i))
@@ -46,7 +54,10 @@ int visitCount(const Save *p) {
 }
 
 int readCount(const Save *p) {
-    return __builtin_popcount((unsigned)p->placesRead) + __builtin_popcount((unsigned)p->cutRead) +
+    int far = 0;
+    for (int i = 0; i < COUNT(p->farRead); i++)
+        far += __builtin_popcount(p->farRead[i]);
+    return far + __builtin_popcount((unsigned)p->placesRead) + __builtin_popcount((unsigned)p->cutRead) +
            __builtin_popcount((unsigned)p->shore) + __builtin_popcount(p->passRead);
 }
 
@@ -126,6 +137,8 @@ void readPlace(Game *g, int id) {
         g->p.visited[id / 32] &= ~(1u << (id % 32));
         if (id < BELL_CUT)
             g->p.placesRead |= 1 << id;
+        else if (id >= FAR_MARKS)
+            g->p.farRead[(id - FAR_MARKS) / 32] |= 1u << (id % 32);
         else if (id >= LAUREL_POST)
             g->p.passRead |= 1u << (id - LAUREL_POST);
         else if (id >= PASS_BOWL)

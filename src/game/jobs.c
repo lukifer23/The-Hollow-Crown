@@ -26,21 +26,21 @@ static const Job jobs[JOB_END] = {
                      "Quiet as a mouse, they say. Now they miss the singing.", 0, 2,
                      {{5, 3.5f}, {80, -63.5f}},
                      {GO("Pick up the box by the forge"), GO("Take the hinges to the windmill")},
-                     {"Hinges packed   /   Gannet Farm", "Hinges at the mill door"}},
+                     {"Hinges packed   /   Gannet Farm", "Hinges at the mill door"}, .where = {FIELD}},
     [LENT_BOOK] = {DELIVER, 12, "A book going home", "Una",
                    "I borrowed this book nine years ago. Leave it at the Three Woods sign and "
                    "its owner will find it. Please don't mention the nine years.",
                    "Not a word about nine years? You're a true friend of the library.", 0, 2,
                    {{2.5f, 16.5f}, {-92, -27.5f}},
                    {GO("Pick up the book near Una"), GO("Leave it at the Three Woods")},
-                   {"Book packed   /   Three Woods", "Book left by the sign"}},
+                   {"Book packed   /   Three Woods", "Book left by the sign"}, .where = {FIELD}},
     [CAMP_FLEECE] = {DELIVER, 13, "A warm fleece for the hill", "Len",
                      "It blows cold at the surveyor's camp. There's a rolled fleece by my gate. "
                      "Carry it up for whoever sleeps there next.",
                      "Somebody will wake up warm and never know why. Best kind of job.", 0, 2,
                      {{-1, 20.5f}, {99, -46}},
                      {GO("Pick up the fleece by the green"), GO("Take the fleece to the camp")},
-                     {"Fleece packed   /   Surveyor's camp", "Fleece left at the camp"}},
+                     {"Fleece packed   /   Surveyor's camp", "Fleece left at the camp"}, .where = {FIELD}},
     [QUIET_CORNERS] = {LOOKOUT, 8, "Three quiet corners", "Fen",
                        "Stand a moment in three corners of the village and tell me what you see. "
                        "Nothing is a very good answer.",
@@ -48,7 +48,7 @@ static const Job jobs[JOB_END] = {
                        {{-1, -37}, {16, -6}, {12, 18}},
                        {GO("Look out from the south fork"), GO("Look out from the east side"),
                         GO("Look out below the orchard")},
-                       {"All quiet at the fork", "All quiet to the east", "One hen. All quiet."}},
+                       {"All quiet at the fork", "All quiet to the east", "One hen. All quiet."}, .where = {FIELD}},
     [DRY_LANE] = {LOOKOUT, 9, "Is the back lane dry?", "Hobb",
                   "I won't take a wheel down the back lane until someone has looked at it. Stop "
                   "in three places and check the ruts.",
@@ -56,7 +56,7 @@ static const Job jobs[JOB_END] = {
                   {{-28, -46.5f}, {-58, -41.5f}, {-75, -30}},
                   {GO("Check the ruts on the back lane"), GO("Check the ruts at the bend"),
                    GO("Check the ruts by the woods")},
-                  {"Dry here", "Dry at the bend", "Dry all the way"}},
+                  {"Dry here", "Dry at the bend", "Dry all the way"}, .where = {FIELD}},
     [SAIL_COUNT] = {LOOKOUT, 10, "Which way the wind goes", "Una",
                     "Watch the grass from the old stone, the oat road and the mill. I want to "
                     "know if the wind takes the road or cuts the corner.",
@@ -64,7 +64,7 @@ static const Job jobs[JOB_END] = {
                     {{22, -51.5f}, {54, -55}, {80, -63.5f}},
                     {GO("Watch the wind by the stone"), GO("Watch the wind on the oat road"),
                      GO("Watch the wind at the mill")},
-                    {"The grass leans east", "It leans over the hill", "The sails lean back"}},
+                    {"The grass leans east", "It leans over the hill", "The sails lean back"}, .where = {FIELD}},
     [GOOSE_BISCUIT] = {ESCORT, 10, "Biscuit went for a walk", "Gannet Farm",
                  "Our goose Biscuit went up the cart track. She'll follow boots, any boots. "
                  "Walk her home, and don't hurry her.",
@@ -380,7 +380,7 @@ static const Job jobs[JOB_END] = {
                        "All of it? Even the wet bit? That's a weight off my mind. I'll sleep tonight.", 0, 3,
                        {{-20, 23.5f}, {16, 22.6f}, {30, 22.6f}},
                        {GO("Look at the river past Fathom"), GO("Look at the river by the reeds"), GO("Look at the river further east")},
-                       {"River's here. Very wet", "Still here. Going that way", "And here. It's kept going, then"}},
+                       {"River's here. Very wet", "Still here. Going that way", "And here. It's kept going, then"}, .where = {FIELD}},
     [FUNNY_GOURDS] = {GATHER, 13, "Something to laugh at", "Fen",
                       "The night watch is a bit gloomy. Could you grow us three giggling gourds? We'll put them where the echo is. Bring them to the bell.",
                       "One of them snorted at midnight, and that was that. Nobody watched anything. Best night in years.", CROP_GOODS + GOURD, 3,
@@ -390,13 +390,13 @@ static const Job jobs[JOB_END] = {
                     "It didn't fit through the big door. They've had soup out of it, and now two of the geese live inside.", 0, 2,
                     {{16, -34}, {80, -63.5f}},
                     {GO("Pick up the marrow by the club"), GO("Take the marrow to the windmill")},
-                    {"Marrow packed   /   Mostly", "Marrow delivered. The sails stopped to look"}},
+                    {"Marrow packed   /   Mostly", "Marrow delivered. The sails stopped to look"}, .where = {FIELD}},
     [WHO_ATE_IT] = {LOOKOUT, 10, "Who's eating my cabbages?", "Burdock",
                     "There's a bite out of my best cabbage. Have a look round the beds from three sides, and tell me who's chewing.",
                     "Cabbage on ALL their whiskers? Well. I expect they were hungry. I'll plant one more, with a sign.", 0, 3,
                     {{28, -31.5f}, {22.5f, -44}, {6.5f, -19.5f}},
                     {GO("Look out past the club beds"), GO("Look out behind the beds"), GO("Look out by the kitchen garden")},
-                    {"A trail of very small crumbs", "Something hiccuped", "Four rabbits, whistling"}}};
+                    {"A trail of very small crumbs", "Something hiccuped", "Four rabbits, whistling"}, .where = {FIELD}}};
 static const Task toBoard = GO("Collect your pay at the bell"), vico = GO("Vico has some to sell");
 static const Task toWardens = GO("Collect your pay at Owlhold");
 
@@ -422,6 +422,8 @@ _Static_assert(HUNT + 1 == JOB_SLOTS && LONG_NIGHT_TEA == 1 + JOB_SLOTS * JOB_PO
                    SOFT_FEET == TWO_LENSES + ESCORT && FLASK_SOUP == SOFT_FEET + ESCORT && CORNER_BUNS == FLASK_SOUP + ESCORT && TABLE_FLOWERS == CORNER_BUNS + ESCORT && CAT_SUPPER == TABLE_FLOWERS + ESCORT && FUNNY_GOURDS == CAT_SUPPER + ESCORT && JOB_END == FUNNY_GOURDS + ESCORT,
                "Fill each pool on both boards");
 _Static_assert(CRYPT_FOES == ASH_WOLVES + 6 * WOLVES, "One den for each hunt");
+_Static_assert(JOB_END <= 256 && JOB_TURNS <= 256 && LANE_END < (1 << 10),
+               "Change job packing and migration before widening a slip");
 _Static_assert(COUNT(((Save *)0)->jobs) == JOB_SLOTS, "One saved word for each slot");
 
 const Job *jobAt(int id) {

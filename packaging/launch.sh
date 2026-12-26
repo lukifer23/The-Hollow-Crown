@@ -13,20 +13,17 @@ echo "$state"
 echo "$state" | grep -q '^appd: running'
 echo "$state" | grep -q '^launcher cgroup: populated'
 if echo "$state" | grep -q '^application cgroup: populated'; then exit 3; fi
-case "${1:-play}" in
- play) args="--data /home/player/.local/hollow-crown-preview";;
- proof) args="--proof-book --width 480";;
- *[!a-z0-9]*)
+game=/home/player/hollow-crown-preview
+case "${1-play}" in
+ play) cmd="$game/crown --data /home/player/.local/hollow-crown-preview";;
+ proof) cmd="$game/crown --proof-book --width 480";;
+ ''|*[!a-z0-9]*)
     echo "Use play, proof, verify or a packaged replay name" >&2; exit 2;;
  *)
-    if [ "$1" = verify ] || [ "$1" = adventure ]; then input=adventure.txt; verify=--verify-story
-    elif [ "$1" = visor ]; then input=visor.txt; verify=--verify-inscribe
-    else input=$1.txt; verify=--verify-$1; fi
-    # Only accept command files listed in the manifest verified above.
-    if ! grep -q "  ${input%.txt}\\.txt$" SHA256SUMS; then
-        echo "Unknown replay $1" >&2; exit 2
-    fi
-    args="--bench /tmp/crown-$$.csv --tekko --width 480 $verify --trace /home/player/hollow-crown-preview/$input --frames $(($(wc -l <"$input")/2)) --card-test";;
+    route=$1
+    if [ "$route" = verify ]; then route=adventure; fi
+    grep -q "^$route " journeys.list || { echo "Unknown replay $1" >&2; exit 2; }
+    cmd="sh $game/replay.sh $route";;
 esac
 echo "Logging to /tmp/crown-run-$$.log"
-control launch-application "/home/player/hollow-crown-preview/crown $args >/tmp/crown-run-$$.log 2>&1"
+control launch-application "$cmd >/tmp/crown-run-$$.log 2>&1"

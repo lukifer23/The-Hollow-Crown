@@ -1,13 +1,13 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.33 · The Grumbling Peak](archive/validation/32-131.md#133--the-grumbling-peak) on main, c2089fe. The player can fly the Weather Round and meet Dudgeon with dragon breath or by reading the storm.
+**Released** [1.34 · Room to Grow](archive/releases/1.34.md) on main. The verified archive is Long-Road-1.34.tar.gz. All 57 stories and 130 journeys remain in place. Saving after visiting a new place takes less work and Windmere has more room.
 
-**In development** [1.34 · Room to Grow](ROADMAP.md#the-dragon-roads-now), an engineering release. The documentation split is complete. Finish checking the save and geometry changes before starting Crosswinds. No new story in 1.34.
+**In development** [1.34a · Crosswinds](ROADMAP.md#the-dragon-roads-now). Second race, personal times, a rescue and a connected cloud cave. Dudgeon remains a separate choice.
 
-**Next action** inspect active sessions, git status, held locks, direct make jobs and existing logs. Use the matched peak recordings to compare notice-board time and first-entry transitions. Run all interaction checks for this release. Verify the exact ARM archive and leave the physical result open for unavailable units.
+**Next action** inspect active sessions, Git status, held locks, direct make jobs and logs. Finish comparing both squall routes and flying shots. Check a missed gate, a mid-rescue reload and the return from the new cave. Compare the first illustrated page at finaleBell in meeting with [the recorded pause](KNOWN_ISSUES.md).
 
 * **Build** with ./build.sh desktop. Use ./build.sh test, ./build.sh emulate and ./build.sh package from the root. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
-* **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check the actual serializer before assigning a tag. Format 29. Three player slots and a settings pair. Preserve both banks.
+* **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.
 * **Devices** Original and third last installed 1.32. Second last installed 1.28. [Launch, test, backup and recovery history](TEKKO.md). Re-identify before use.
 
 [Code map](ARCHITECTURE.md) · [Defects](KNOWN_ISSUES.md) · [Story](NARRATIVE.md) · [Players](PLAYTESTING.md) · [Earlier handoffs](archive/handoffs/README.md)

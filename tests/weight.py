@@ -18,6 +18,8 @@ LIMITS = {0: ("Hearthvale", 44000), 7: ("Windmere", 40500), 8: ("Bellwater", 320
           13: ("Blackroot", 43500), 31: ("Bellbough", 46500), 33: ("The Drowned March", 35500)}
 # Whatever moves is built and sent again every frame, so it costs the most.
 MOVING = 9700
+# A place with less than this to spare needs some made before anything else goes in it.
+SPARE = 1000
 STILL = 256 * 1024  # Bytes put away for good in any one frame
 # The last star, and then the day out, once everybody and their suitcase has come to stay
 routes = [Path("build/readyornot.txt"), Path("build/dayout.txt")]
@@ -38,8 +40,8 @@ for trace in routes:
         counts = sorted(seen[area])
         assert len(counts) > 500, name
         busy = counts[len(counts) * 95 // 100]
-        heavy |= busy > limit
-        print(f"{'FAIL' if busy > limit else 'PASS'} {name}: {busy:,} triangles in a busy view, {limit:,} allowed")
+        heavy |= busy > limit - SPARE
+        print(f"{'FAIL' if busy > limit - SPARE else 'PASS'} {name}: {busy:,} triangles in a busy view, {limit:,} allowed, {limit - busy:,} to spare")
         count = sorted(moving[area])[len(counts) * 95 // 100]
         heavy |= count > MOVING
         print(f"{'FAIL' if count > MOVING else 'PASS'} {name}: {count:,} of them moving, {MOVING:,} allowed")

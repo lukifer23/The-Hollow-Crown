@@ -6,10 +6,17 @@
 
 | Severity and version | Reproduce and observe | Expected and affected code | Status and retest |
 |---|---|---|---|
-| High · 1.31–1.33 | Run sixkinds or peak on card. In [peak](archive/validation/32-131.md#physical-133), 106 of 347 save intervals on **each** unit take over 60 ms in finishSave. Input and presentation wait. | Durable saves with responsive presentation. Check post-save notice and map lookups as well as storage. | 1.34 investigation. Compare identical replay, device and storage. Keep both syncs and reliable failure messages. |
-| Medium · 1.33 | Change regions in peak. A transition reached 146.52 ms on the third while save work was only 12.16 ms. | Smooth transitions. Separate map construction, stream/upload, display and save work. | Compare first and repeated crossings on the same unit. Keep measured outliers in the record. |
-| Capacity risk · 1.33 | Run the [busy-view check](../tests/weight.py). Windmere uses 40,461 of 40,500 submitted triangles at p95 on readyornot. | Leave room for landmarks and flight. Check the separate packed vertex limit too. | Hold new geometry in that region until measured headroom returns. Verify ground, flight, visibility and flashes. |
-| Medium · through 1.33 | Run python3 tests/folio.py after a desktop build. Twelve creature leaves have home or type captions wider than the 240-pixel allowance. The longest spans 374 pixels. | A caption stays within the left-hand page without squeezing type. See [field book](../src/render/fieldbook.c). | Shorten captions in 1.34, preserve directions and recheck all leaves. |
+| High · 1.31–1.33 | Run sixkinds or peak on card. In [peak](archive/validation/32-131.md#physical-133), 106 of 347 save intervals on **each** unit take over 60 ms in finishSave. Input and presentation wait. | Durable saves with responsive presentation. Check post-save notice and map lookups as well as storage. | Fixed in 1.34. Repeated notice lookups cost more than the write. [Matched runs](PERFORMANCE.md) on both units cleared the 60 ms tail with both syncs intact. |
+| Medium · 1.33 | Change regions in peak. A transition reached 146.52 ms on the third while save work was only 12.16 ms. | Smooth transitions. Separate map construction, stream/upload, display and save work. | [Final 1.34](archive/releases/1.34.md#matched-full-peak-runs) took 119.595 ms at Windmere and 81.856 ms at Bellwater on the third unit. Windmere still needs work. |
+| Capacity risk · 1.33 | Run the [busy-view check](../tests/weight.py). Windmere uses 40,461 of 40,500 submitted triangles at p95 on readyornot. | Leave room for landmarks and flight. Check the separate packed vertex limit too. | 1.34 retested at 33,415 of 40,500 on the busier route. Watch the separate 16,583 welded vertices left in [one regional slot](architecture/capacity.md). |
+| Medium · through 1.33 | Run python3 tests/folio.py after a desktop build. Twelve creature leaves have home or type captions wider than the 240-pixel allowance. The longest spans 374 pixels. | A caption stays within the left-hand page without squeezing type. See [field book](../src/render/fieldbook.c). | Fixed in 1.34. Shorter captions and directions checked across the book. |
+
+## Continuing investigations
+
+| Severity and version | Reproduction | Actual and expected behavior | Evidence and next check |
+|---|---|---|---|
+| Medium · 1.34 diagnostic | Open the first illustrated page at finaleBell in meeting. On odyssey this is frame 201,715. | A 124 ms pause and a 7,040 KiB rise in peak memory. Turning one page should cost one picture. | [Frame log](archive/releases/1.34.md#a-sustained-journey-on-the-third-tekko). Compare the same saved segment with a cold cache on both builds. |
+| Medium · 1.34 diagnostic | Full odyssey on the third unit with logging on the card. | Three of 1,907 saves took over 100 ms. Sync latency can hold up presentation. | [Stage log](archive/releases/1.34.md#a-sustained-journey-on-the-third-tekko). Compare logging in memory and a second card when available. Never interrupt a pending save. |
 
 ## Reports needing fresh visual checks
 

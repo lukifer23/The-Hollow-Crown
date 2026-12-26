@@ -298,5 +298,5 @@ bool validNews(const Save *p) {
     unsigned any = 0;
     for (int i = 0; i < NEWS_WORDS; i++)
         any |= p->news[i];
-    return !any || (journeyDone(p) && !(p->news[NEWS_WORDS - 1] >> (NEWS_LAST - 32 * (NEWS_WORDS - 1))));
+    return !any || (journeyDone(p) && !(p->news[NEWS_WORDS - 1] & ~catalogueMask(NEWS_LAST, NEWS_WORDS - 1)));
 }

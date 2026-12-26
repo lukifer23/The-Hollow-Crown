@@ -1,3 +1,4 @@
+#include "savebounds.h"
 #include "memories.h"
 #include "conversations.h"
 #include "room.h"
@@ -87,7 +88,7 @@ bool storage(const char *path) {
 // Older builds reject an unknown domain record before choosing a bank to replace.
 enum {
     REACH_SIGHTS = (1u << (LAUREL_POST - PASS_BOWL)) - 1,
-    PASS_SIGHTS = (1u << (NMARKS - LAUREL_POST)) - 1
+    PASS_SIGHTS = (1u << ((NMARKS < FAR_MARKS ? NMARKS : FAR_MARKS) - LAUREL_POST)) - 1
 };
 static bool coastRecord(const Save *p) {
     return p->shore ||
@@ -213,7 +214,7 @@ bool valid(const Save *p) {
 // Each entry still takes exactly eight bytes, so the length check works for
 // every generation. The extra byte detects an oversized file on read.
 enum {
-    BANK_BYTES = 4096,
+    BANK_BYTES = CROWN_BANK_BYTES,
     CONTACT_DOMAIN = 1,
     BREAKFAST = 0x20001,
     WIRE = 0x20002,
@@ -235,6 +236,7 @@ enum {
     ROADS_BASE = 0x40022,
     PLACE_ACTIVE = 0x40030,
     SIGN_ROUTE = 0x40031,
+    MORE_PLACES = 0x40040, // Visited, then signs, then inscriptions, from FAR_MARKS on. Up to 0x40045
     NEW_SEAM = 0x50001,
     WAGON_SEAM = 0x50002,
     ROOM_BASE = 0x60000,
@@ -336,6 +338,7 @@ enum {
     PEAK_STORM = 0x20005a,     // See peak.h
     MORE_TUNES = 0x200053,     // The ninety-seventh tune, and on. Up to 0x200057
     MORE_FOLK_MET = 0x200049,  // The other four words, and the other four again. Up to 0x200050
+    LAST_FOLK_MET = 0x20005b,  // Eight more words, and eight more again. Up to 0x20006a
     FINERY_WORN = 0x210001,
     AREA_FOLLOWED = 0x210002,
     SWEET_TILL = 0x210003,
@@ -348,7 +351,7 @@ enum {
     EXTRA_PATCHES = (1u << (PATCHES - 18)) - 1
 };
 enum { FIRST_TUNES = 3, LATER_TUNES = TUNE_WORDS - FIRST_TUNES };
-enum { FIRST_FOLK = 4, MORE_FOLK = FOLK_WORDS - FIRST_FOLK };
+enum { FIRST_FOLK = 4, MORE_FOLK = 4, LAST_FOLK = FOLK_WORDS - FIRST_FOLK - MORE_FOLK, NEAR_WORDS = FAR_MARKS / 32, FAR_WORDS = MARK_WORDS - NEAR_WORDS };
 typedef struct {
     unsigned char data[BANK_BYTES + 1];
     int i;
@@ -387,7 +390,7 @@ enum {
     // partnership, dispatch, leads, visited and copied words, active place and sign route.
     TAGGED = 4 + 3 + 1 + 11 + 2 + 6 + 2 + STORY_WORDS + COUNT(((Save *)0)->visited) +
         COUNT(((Save *)0)->roads) + 2 + (FIELD_PAGES / 2) + 3 + WING_PAGES + FIND_WORDS + 2 +
-        COUNT(((Save *)0)->valves) + JOB_SLOTS + 2 + LEDGER_LINES + 4 + ROAD_PAGES + 4 + 2 + 2 + 3 + 1 + 1 + 1 + 1 + 1 + 2 + 3 + 4 + 5 + 1 + 7 + WILD_PAGES + 1 + NEWS_WORDS + 32 + LATER_TUNES + 2 * MORE_FOLK,
+        COUNT(((Save *)0)->valves) + JOB_SLOTS + 2 + LEDGER_LINES + 4 + ROAD_PAGES + 4 + 2 + 2 + 3 + 1 + 1 + 1 + 1 + 1 + 2 + 3 + 4 + 5 + 1 + 7 + WILD_PAGES + 1 + NEWS_WORDS + 32 + LATER_TUNES + 2 * (MORE_FOLK + LAST_FOLK) + FAR_WORDS,
     MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
@@ -411,12 +414,33 @@ static unsigned roomTag(int id) {
 _Static_assert(FIELD_PAGES % 2 == 0 && HABITATS + FIELD_PAGES / 2 <= BOOKMARK,
                "Allocate sighting pairs");
 _Static_assert(PATCHES <= 26 && PATCHES % 2 == 0, "Add another matched pair of quilt records");
+// Extra words live in separate, permanent runs. Growing a run in the middle
+// would reassign old "known" tags to "met" or old roads to visited places.
+_Static_assert(CHAIR_BIT == 75 && OUT_BIT == 75 && SUPPER_BIT == 84,
+               "Reserve separate words for more news or outings. Keep historical bits in place.");
+_Static_assert(NEWS_HISTORY + NEWS_WORDS <= FOLK_MET && EVERYBODY_HEARD + HEARD_WORDS <= 0x200048,
+               "Do not run into the next set of story tags");
+_Static_assert(FIRST_FOLK == 4 && MORE_FOLK == 4 && LAST_FOLK == 8,
+               "Allocate a fresh pair of people ranges after 512");
+_Static_assert(NEAR_WORDS == 2 && FAR_MARKS == 64 && FAR_WORDS == 2,
+               "Allocate a new map range after 128");
+_Static_assert(FIRST_TUNES == 3 && LATER_TUNES <= 5, "Add a new tune range after 256");
 _Static_assert(LEAD_RECORD + STORY_WORDS <= VISITED_BASE, "Reserve additional lead tags");
 _Static_assert(0x60019 + FURNITURE_IDS - NIGHT_GLASS <= BEDTIME_RECORD,
                "Reserve a new tag range before this one is full");
 _Static_assert((MAX_DATA + 5) * 4 <= BANK_BYTES && (MAX_PREF + 5) * 4 <= BANK_BYTES &&
                    sizeof(float) == 4,
                "record size");
+// The longest a save can get, and the longest it's allowed to. See tests/headroom.c
+int longestSave(void) {
+    return (MAX_DATA + 5) * 4;
+}
+int saveRoom(void) {
+    return BANK_BYTES;
+}
+int storyRoom(void) {
+    return STORIES_PER_WORD * (VISITED_BASE - LEAD_RECORD);
+}
 typedef struct {
     Save p;
     Settings s;
@@ -585,7 +609,7 @@ static int decode(Record *r, int slot, Buf *b, int n) {
             }
             if (tag >= NEWS_HISTORY && tag < NEWS_HISTORY + NEWS_WORDS) {
                 int word = tag - NEWS_HISTORY;
-                if (word == NEWS_WORDS - 1 && value >> (NEWS_LAST - 32 * word))
+                if (value & ~catalogueMask(NEWS_LAST, word))
                     return -2;
                 if (!value)
                     return -1;
@@ -601,11 +625,12 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 r->p.heardTunes[word] = value;
                 continue;
             }
-            if ((tag >= FOLK_MET && tag < FOLK_MET + 2 * FIRST_FOLK) || (tag >= MORE_FOLK_MET && tag < MORE_FOLK_MET + 2 * MORE_FOLK)) {
-                const bool more = tag >= MORE_FOLK_MET;
-                const int k = tag - (more ? MORE_FOLK_MET : FOLK_MET), each = more ? MORE_FOLK : FIRST_FOLK;
-                const int word = k % each + (more ? FIRST_FOLK : 0), mine = clamp(FOLK_PAGES - 32 * word, 0, 32);
-                if (mine < 32 && value >> mine) // Somebody who hasn't moved in yet
+            if ((tag >= FOLK_MET && tag < FOLK_MET + 2 * FIRST_FOLK) || (tag >= MORE_FOLK_MET && tag < MORE_FOLK_MET + 2 * MORE_FOLK) ||
+                (tag >= LAST_FOLK_MET && tag < LAST_FOLK_MET + 2 * LAST_FOLK)) {
+                const bool last = tag >= LAST_FOLK_MET, more = !last && tag >= MORE_FOLK_MET;
+                const int k = tag - (last ? LAST_FOLK_MET : more ? MORE_FOLK_MET : FOLK_MET), each = last ? LAST_FOLK : more ? MORE_FOLK : FIRST_FOLK;
+                const int word = k % each + (last ? FIRST_FOLK + MORE_FOLK : more ? FIRST_FOLK : 0);
+                if (value & ~catalogueMask(FOLK_PAGES, word)) // Somebody who hasn't moved in yet
                     return -2;
                 if (!value)
                     return -1;
@@ -672,7 +697,7 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 continue;
             }
             if (tag >= EVERYBODY_HEARD && tag < EVERYBODY_HEARD + HEARD_WORDS) {
-                if (tag == EVERYBODY_HEARD + HEARD_WORDS - 1 && value >> (HEARD_LAST - 32 * (HEARD_WORDS - 1)))
+                if (value & ~catalogueMask(HEARD_LAST, tag - EVERYBODY_HEARD))
                     return -2;
                 if (!value)
                     return -1;
@@ -1351,10 +1376,10 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 r->p.followPlace = value;
                 continue;
             }
-            if (tag >= VISITED_BASE && tag < ROADS_BASE + COUNT(r->p.roads)) {
+            if (tag >= VISITED_BASE && tag < ROADS_BASE + NEAR_WORDS) {
                 bool road = tag >= ROADS_BASE;
                 unsigned word = tag - (road ? ROADS_BASE : VISITED_BASE);
-                if (word == 1 && (value >> (NMARKS - 33)) > 1u)
+                if (value & ~placeBits(word))
                     return -2;
                 if (!value)
                     return -1;
@@ -1367,6 +1392,15 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                     r->p.roads[word] = value;
                 } else
                     r->p.visited[word] = value;
+                continue;
+            }
+            if (tag >= MORE_PLACES && tag < MORE_PLACES + 3 * FAR_WORDS) {
+                const int k = tag - MORE_PLACES, word = NEAR_WORDS + k % FAR_WORDS;
+                if (value & ~placeBits(word))
+                    return -2;
+                if (!value)
+                    return -1;
+                *(k < FAR_WORDS ? &r->p.visited[word] : k < 2 * FAR_WORDS ? &r->p.roads[word] : &r->p.farRead[word - NEAR_WORDS]) = value;
                 continue;
             }
             if (tag >= LEAD_RECORD && tag < LEAD_RECORD + STORY_WORDS) {
@@ -1781,12 +1815,12 @@ static int accessSlot(int slot, Record *val, bool putIt) {
                 put(&b, LEAD_RECORD + i);
                 put(&b, leads.words[i]);
             }
-        for (int k = 0; k < COUNT(val->p.visited); k++)
+        for (int k = 0; k < NEAR_WORDS; k++)
             if (val->p.visited[k]) {
                 put(&b, VISITED_BASE + k);
                 put(&b, val->p.visited[k]);
             }
-        for (int k = 0; k < COUNT(val->p.roads); k++)
+        for (int k = 0; k < NEAR_WORDS; k++)
             if (val->p.roads[k]) {
                 put(&b, ROADS_BASE + k);
                 put(&b, val->p.roads[k]);
@@ -1798,6 +1832,14 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (val->p.viaSign) {
             put(&b, SIGN_ROUTE);
             put(&b, val->p.viaSign);
+        }
+        for (int k = 0; k < 3 * FAR_WORDS; k++) {
+            const int word = NEAR_WORDS + k % FAR_WORDS;
+            const uint32_t far = k < FAR_WORDS ? val->p.visited[word] : k < 2 * FAR_WORDS ? val->p.roads[word] : val->p.farRead[word - NEAR_WORDS];
+            if (far) {
+                put(&b, MORE_PLACES + k);
+                put(&b, far);
+            }
         }
         // Preserve the exact two Saltwake bits per byte in the older seam.
         for (unsigned tag = NEW_SEAM; tag <= WAGON_SEAM; tag++) {
@@ -2247,6 +2289,13 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (val->p.peak) {
             put(&b, PEAK_STORM);
             put(&b, val->p.peak);
+        }
+        for (int k = 0; k < 2 * LAST_FOLK; k++) {
+            const uint32_t word = (k < LAST_FOLK ? val->p.folkMet : val->p.folkKnown)[FIRST_FOLK + MORE_FOLK + k % LAST_FOLK];
+            if (word) {
+                put(&b, LAST_FOLK_MET + k);
+                put(&b, word);
+            }
         }
         if (val->p.dressed) {
             put(&b, FINERY_WORN);

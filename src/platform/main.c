@@ -1,4 +1,5 @@
 #include "platform.h"
+#include "savebounds.h"
 #include "render.h"
 #include <unistd.h>
 #include <errno.h>
@@ -25,7 +26,7 @@ static void closeScratch(void) {
 // Give a replay its own copies of some travelers. The originals are only read.
 static bool seedScratch(const char *from) {
     char path[600];
-    unsigned char bytes[8192];
+    unsigned char bytes[CROWN_BANK_BYTES + 1];
     for (int i = 0; i < 6; ++i) {
         snprintf(path, sizeof path, "%s/dawn-%d-%d.save", from, i / 2, i % 2);
         FILE *in = fopen(path, "rb");

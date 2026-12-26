@@ -1,10 +1,11 @@
 # Release evidence
 
-**Latest released build** [1.33 · The Grumbling Peak](archive/validation/32-131.md#133--the-grumbling-peak), main at c2089fe. Local package build/archive/Long-Road-1.33.tar.gz, 42,729,303 bytes. SHA-256 `1ebbdd2027cb2eda90ddfad319dcece735831e635945a415924bf3dc5d67153a`.
+**Latest released build** [1.34 · Room to Grow](archive/releases/1.34.md), main. Local package build/archive/Long-Road-1.34.tar.gz, 25,010,983 bytes. SHA-256 `38ffc935021464dc307536e2dd56987f767ed00b95fb4db40edd0519b491325b`.
 
-* **Host and ARM.** All 250 routes and checks passed natively, with sanitizers and under ARMv7 emulation. Historical layout and audio checks passed. The 130 packaged journeys reread rewards.
-* **Presentation and abuse.** 131 pictures, six visibility surveys, 124 speakers, 9,900 opponent poses, 42,092 flashing samples, 14,438 lines, damaged records at 11,358 moments, 130 ten-minute random input simulations. Interaction rotation sampled 45 of 130 journeys.
-* **Physical.** [Original and third](archive/validation/32-131.md#physical-133) passed peak in separate test folders. Neither installation changed. [Device status](TEKKO.md#what-each-unit-ran) · [Frame and save timings](PERFORMANCE.md) · [Motion sequence](shots/peak/motion.jpg)
+* **Host and ARM.** 250 checks on Linux, with sanitizers and in ARMv7 emulation. 2,662 save snapshots on each. All 130 journeys rendered and reloaded on the host. [Detailed evidence and known failures](archive/releases/1.34.md#build-and-verification)
+* **Presentation and abuse.** 708 comparisons to full geometry, 124 speakers, 9,900 opponent poses, 42,092 flashing samples, 14,447 lines, damaged records at 11,358 moments, 130 simulated ten-minute random input sessions.
+* **Physical.** [Matched runs](archive/releases/1.34.md#matched-full-peak-runs) of peak on the original and third, with separate candidate and final results. The third also ran an [85.93-minute diagnostic journey](archive/releases/1.34.md#a-sustained-journey-on-the-third-tekko). Both installations stayed at 1.32. [Device status](TEKKO.md#what-each-unit-ran) · [Frame and save timings](PERFORMANCE.md)
+
 * **Human.** Flight comfort, storm cues and the peaceful route still need [unaided observation](PLAYTESTING.md).
 
 ## How to check a release
@@ -24,6 +25,7 @@ Run these from the repository root. ./build.sh acquires build/.lock on systems w
 ./build.sh check-nosy
 ./build.sh emulate
 ./build.sh package
+./build.sh check-package
 python3 tests/docs.py
 python3 tests/action.py
 ```
@@ -33,6 +35,8 @@ For focused work, replay the changed journey and its adjacent systems. Use ROUTE
 [Interaction rotation](../tests/nosy.py) takes visits, concurrency, numeric seed and an optional previous package. An unchanged trace can still exercise a changed movement, save or rendering path. Omit the package for reliability and shared-system changes. For a local content change include all changed journeys and one rotating third of the rest. Record the actual subset, seed and previous build. Append new route IDs. Three consecutive seed values cover the unchanged set.
 
 Keep full test evidence in per-release pages. Record failed runs and what fixed them. Report standalone launch, scripted play, install, developer play and unaided play separately. Never keep personal data or private deployment logs here.
+
+[1.33 evidence](archive/validation/32-131.md#133--the-grumbling-peak) · [Earlier validation](archive/validation/README.md)
 
 ## Earlier section links
 

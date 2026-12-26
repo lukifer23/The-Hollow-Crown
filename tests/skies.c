@@ -203,15 +203,15 @@ static void records(void) {
     p.boxTune = THEMES + 1;
     assert(!valid(&p));
     p.boxTune = 0;
-    p.heardTunes[2] = 1u << (THEMES - 64);
-    assert(!valid(&p));
-    p.heardTunes[2] = 0;
+    for (int k = THEMES; k < 32*TUNE_WORDS; k++) {
+        p.heardTunes[k/32] |= 1u << (k%32);
+        assert(!valid(&p));
+        p.heardTunes[k/32] &= ~(1u << (k%32));
+    }
     for (int i = 0; i < TUNE_WORDS; i++) // There's a bit for each one there is, and none for any that there aren't
         for (int k = 0; k < 32; k++)
             assert(tunesWritten(i, 1u << k) == (32 * i + k < THEMES));
-    p.heardTunes[TUNE_WORDS - 1] = 1;
-    assert(!valid(&p));
-    p.heardTunes[TUNE_WORDS - 1] = 0;
+    assert(!tunesWritten(TUNE_WORDS, 1));
     // Something new on the board counts, wherever on the board it is
     for (int k = 0; k < 32 * SIDE_WORDS; k++) {
         BoardNews was = {0}, now = {0};
@@ -224,7 +224,8 @@ static void records(void) {
         assert(newsSince(now, was) && !newsSince(was, now) && !newsSince(now, now));
     }
     // Out and back again
-    p.heardTunes[2] = 1u << (THEMES - 65), p.heardTunes[1] = 1u << 31;
+    p.heardTunes[(THEMES-1)/32] |= 1u << ((THEMES-1)%32);
+    p.heardTunes[1] |= 1u << 31;
     p.boxTune = THEMES;
     p.skies = MET_IZZY | 5 | 2u << SNOW_ROLLED | 3u << SNOWMEN;
     assert(valid(&p) && writeSave(2, &p));

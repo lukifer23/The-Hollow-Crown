@@ -1,4 +1,5 @@
 #include "dungeon.h"
+#include "wildflowers.h"
 #include <assert.h>
 #include <stdlib.h>
 Color shade(Color c, float k) {
@@ -222,14 +223,15 @@ void terrain(int area, int X, int Z, bool middle) {
     if (area != FIELD) {
         // Close to, then far off. See Meadow.
         int first = nv;
-        fieldPlants(area, X, Z);
+        Flowers flowers;
+        fieldFlowers(&flowers, area, X, Z);
         woodland(area, X, Z, false);
         if (area == BELLBOUGH)
             courtCell(X, Z);
         meadow.near = nv - first - meadow.grass;
         first = nv;
         woodland(area, X, Z, true);
-        farFlowers(area, X, Z);
+        distantFlowers(&flowers);
         meadow.far = nv - first;
         if (area == WINDMERE)
             harvest(X, Z);
@@ -272,21 +274,27 @@ void terrain(int area, int X, int Z, bool middle) {
             continue;
         }
         float x = b.x, z = b.z, h = b.size, y = countryGround(area, x, z);
-        int begin = nv;
         if (inWoodland(b))
             continue;
+        int begin = nv;
+        if (area != FIELD) {
+            farTree(b, y, area);
+            if (b.kind == TREE_APPLE_TREE)
+                farApples(b, y);
+        }
+        const int full = nv;
         if (b.kind > TREE_BOULDER) {
             if (b.kind == TREE_APPLE_TREE)
                 farApples(b, y);
             canopy(b, y);
-            treerange(i, begin);
+            plantRange(i, begin, full);
             continue;
         }
         if (b.kind == 4) {
             taper(x, y - .4, z, h * 1.2, h * .63, h * 1.44, 6, area == SPINE ? 0x6779a4 : 0x777684);
             if (area == SPINE)
                 taper(x, y + h * 1.31f - .44f, z, h * .76f, h * .51f, h * .29f, 6, 0xe6f6ff);
-            treerange(i, begin);
+            plantRange(i, begin, full);
             continue;
         }
         linkBeam((V){x, y - .5, z}, (V){x, y - .5 + 4 * h, z}, .32 * h, .14 * h, 5, 0x683f36); // It ends inside the leaves
@@ -303,7 +311,7 @@ void terrain(int area, int X, int Z, bool middle) {
             foliage(x + 1.02f * h, y + 3.5f * h, z + .1f * h, 1.18f * h, 2.2f * h, 5, shade(col, 1.13f));
             foliage(x - .82f * h, y + 3.32f * h, z - .55f * h, 1.06f * h, 1.72f * h, 5, shade(col, .95f));
         }
-        treerange(i, begin);
+        plantRange(i, begin, full);
     }
     if (area == BLACKROOT)
         forestCell(X, Z);
@@ -316,6 +324,11 @@ void villageCell(int X, int Z) {
 #undef HERE
 }
 void farSights(int area);
+// Light on the water. Only the top of it is ever out of the water.
+static void glint(float x, float z, float w) {
+    const float y = -.33f;
+    quad((V){x - w, y, z - .04f}, (V){x + w, y, z - .04f}, (V){x + w, y, z + .04f}, (V){x - w, y, z + .04f}, 0xb6ffff);
+}
 void buildLandmarks(int area) {
     for (int i = WEST_ROAD; i < SITES; ++i)
         if (sites[i].area == area && gateAt(i)) {
@@ -362,7 +375,7 @@ void buildLandmarks(int area) {
     endLandmark();
     box3(0, -.7, 28, 64, .35, 3.51, 0x399ba9);
     for (int j = 0; j < 55; j++)
-        box3(randf() * 70 - 35, -.34, 25.5 + randf() * 5, .12 + randf() * .61, .01, .04, 0x92e3d0);
+        glint(randf() * 70 - 35, 25.5 + randf() * 5, .12 + randf() * .61);
 }
 void room(int a) {
     int first = nv;

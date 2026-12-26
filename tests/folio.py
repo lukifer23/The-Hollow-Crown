@@ -50,8 +50,8 @@ def lines(text, limit=282):
 
 
 for row in rows:
-    assert width(row["name"], True) < 240 and width(row["name"]) < 172
-    assert max(width(row["home"]), width(row["type"])) <= 240
+    assert width(row["name"], True) < 240 and width(row["name"]) < 172, row["key"]
+    assert max(width(row["home"]), width(row["type"])) <= 240, row["key"]
     for key in ("text", "look", "note"):
         assert lines(row[key]) <= 6, row
 folk = everybody()

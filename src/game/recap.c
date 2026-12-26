@@ -55,9 +55,9 @@ _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
 
 // More than 64 of them, and the handheld has nothing wider than that
 typedef struct {
-    uint64_t w[2];
+    uint64_t w[PRINT_WORDS];
 } Prints;
-_Static_assert(STORY_PRINTS <= 128, "One bit for every woodcut");
+_Static_assert(STORY_PRINTS <= 64 * PRINT_WORDS, "One bit for every woodcut");
 static void saw(Prints *b, int plate) {
     b->w[plate / 64] |= 1ull << plate % 64;
 }
@@ -217,7 +217,10 @@ bool printKnown(const Save *p, int plate) {
 }
 int recapCount(const Save *p) {
     const Prints pages = witnessed(p);
-    return __builtin_popcountll(pages.w[0]) + __builtin_popcountll(pages.w[1]);
+    int n = 0;
+    for (int i = 0; i < PRINT_WORDS; i++)
+        n += __builtin_popcountll(pages.w[i]);
+    return n;
 }
 
 static StoryCard sunrise(const Save *p) {

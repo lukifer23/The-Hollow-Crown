@@ -43,13 +43,15 @@ static const struct {
     [MAP_UM] = {"Er", "It goes... er. Then it goes DING, all in a rush, as if it had only just thought of it."}};
 
 const char *bellWords(const Save *p, int stop) {
+    if ((unsigned)stop >= FAR_STOPS)
+        return "";
     return farFound(p) < 2 ? "It hums. Find somewhere new, and then ring it. It'll know the way." : bells[stop].first;
 }
 const char *bellName(int stop) {
     return (unsigned)stop < FAR_STOPS ? bells[stop].name : "";
 }
 int bellSite(int stop) {
-    return WAYBELL + stop;
+    return (unsigned)stop < FAR_STOPS ? WAYBELL + stop : -1;
 }
 int bellsRung(const Save *p) {
     return __builtin_popcount(p->bells) + __builtin_popcount(p->moreBells);
@@ -58,7 +60,7 @@ bool bellRung(const Save *p, int stop) {
     return (unsigned)stop < FAR_STOPS && (stop < 32 ? p->bells : p->moreBells) >> stop % 32 & 1;
 }
 bool bellReady(const Save *p, int stop) {
-    return (unsigned)stop < FAR_STOPS && farState(p, stop) == PLACE_BEEN;
+    return (unsigned)stop < FAR_STOPS && beenTo(p, stop);
 }
 // Ting-a-ling: three strikes, a sixth of a second apart. Anything else that
 // wants to be heard goes first.
@@ -80,6 +82,8 @@ void pealTick(Game *g) {
 }
 void ringWaybell(Game *g, int site) {
     Save *p = &g->p;
+    if (site < WAYBELL || site >= WAYBELL + FAR_STOPS)
+        return;
     int stop = site - WAYBELL;
     if (!bellRung(p, stop)) {
         *(stop < 32 ? &p->bells : &p->moreBells) |= 1u << stop % 32;

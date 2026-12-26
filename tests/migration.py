@@ -749,9 +749,15 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x200007,1<<26), # a fourth trade
                       current[:92]+pack('<IIII',0x200007,1,0x20000a,1<<30),
                       current[:92]+pack('<II',0x200006,1<<17), # a fourth newcomer
+                      current[:92]+pack('<II',0x40040,1), # somewhere past the sixty-fourth place, visited
+                      current[:92]+pack('<II',0x40042,1), # on a sign
+                      current[:92]+pack('<II',0x40045,1<<31), # and read
+                      current[:92]+pack('<II',0x20005b,1), # the two hundred and fifty-seventh person
+                      current[:92]+pack('<II',0x20006a,1<<31), # and the last there's room for
+                      current[:92]+pack('<II',0x20006b,1), # whatever comes after them
                       current[:92]+pack('<II',0x7fff0001,1), # unknown domain
-                      current[:92]+b"".join(pack("<II", i+0x50000, 1) for i in range(500)),
-                      current[:92]+bytes(4096),
+                      current[:92]+b"".join(pack("<II", i+0x50000, 1) for i in range(1012)),
+                      current[:92]+bytes(8192),
                       current[:-4] + pack('<II', 48879, 37)):
         v1.write_bytes(original)
         v2.write_bytes(signed(protected))

@@ -14,15 +14,19 @@ The labels refer to the owner’s three units. A common board model or a reused 
 
 | Unit | Installed and last confirmed start | Latest released build tested in isolation and benchmarked | Backup status | Still open |
 |---|---|---|---|---|
-| Original | [1.32](archive/validation/32-131.md#physical-132), 1,924 ms | [1.33 peak](archive/validation/32-131.md#physical-133), full route and reward reload. Also ran 1.32 wings before installation. | Off-device save copy, unchanged on start. 1.31 at .pre-132. | Re-identify before any update. |
+| Original | [1.32](archive/validation/32-131.md#physical-132), 1,924 ms | [1.33 peak](archive/validation/32-131.md#physical-133), full route and reward reload. Also ran the [1.34 candidate](archive/releases/1.34.md#matched-full-peak-runs) in isolation. | Off-device save copy, unchanged on start. 1.31 at .pre-132. | Re-identify before any update. |
 | Second | [1.28](archive/validation/31-128.md#physical-128), 3,385 ms | [1.31 sixkinds](archive/validation/32-131.md#physical-131), isolated route. Absent during installation, so its installed copy stayed at 1.28. | 1.27 at .pre-128, saves compared. Make a fresh off-device backup when present. | Recheck storage, profile and menu. Install only the latest verified build. |
-| Third | [1.32](archive/validation/32-131.md#physical-132), 1,957 ms, startup check only | [1.33 peak](archive/validation/32-131.md#physical-133), full route and reward reload. | Off-device save copy, unchanged on start. 1.31 at .pre-132. | Use an isolated traveler for sustained testing. |
+| Third | [1.32](archive/validation/32-131.md#physical-132), 1,957 ms, startup check only | [1.34 peak](archive/releases/1.34.md#matched-full-peak-runs), full route and reward reload. Also ran a [short odyssey check](archive/releases/1.34.md#repeating-a-late-check) and [diagnostic odyssey](archive/releases/1.34.md#a-sustained-journey-on-the-third-tekko). | Off-device save copy, unchanged on start. 1.31 at .pre-132. | Recheck the Windmere transition and the illustrated finale. |
 
-No exhaustive physical run of every journey or new unaided human playtest is recorded for any unit. The complete 1.33 command suite ran on the host. Each physical result above covers one specific route or startup. Keep [player observations](PLAYTESTING.md) separate. Preserve [prior launcher backups](archive/hardware/home.md#home-menu), [all earlier pairs](archive/handoffs/01-133.md) and [changes since 1.28](archive/hardware/home.md#kept-since-128).
+No exhaustive physical run of every journey or new unaided human playtest is recorded for any unit. The complete 1.34 command suite ran on the host. Each physical result above covers one specific route or startup. Keep [player observations](PLAYTESTING.md) separate. Preserve [prior launcher backups](archive/hardware/home.md#home-menu), [all earlier pairs](archive/handoffs/01-133.md) and [changes since 1.28](archive/hardware/home.md#kept-since-128).
 
 ## Build for the board
 
 Use Zig 0.14.1, GNU Make, readelf, SDL 2.32.10 headers and the matching ARM SDL2 library. Set ZIG, SDL_HEADERS, TEKKO_SDK and ARM_ROOT in ignored .env.local. Run ./build.sh tekko, ./build.sh emulate and ./build.sh package from the root. The standalone archive is build/First-Light.tar.gz. The [build reference](BUILD.md) and [ABI notes](archive/hardware/staging.md#build) cover dependencies. Never ship the SDK, the link stub or real saves.
+
+## Shorter repeat checks
+
+For an isolated iteration, [export a proven segment](BUILD.md#repeat-a-late-test-without-replaying-the-whole-game-on-the-handheld) from a real return to title. Match the ARM binary, trace, command count and all seed banks. Use a new temporary directory, supply only the generated banks and keep --card-test. Record where playback began. A segment cannot establish the complete journey. For an update, [reuse only verified files](../tools/update.py) from the matching prior test folder. Require an empty new destination and verify both manifests after assembly. The standalone archive remains the reference.
 
 ## Launcher and updates
 

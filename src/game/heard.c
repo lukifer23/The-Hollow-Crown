@@ -234,5 +234,5 @@ bool validHeard(const Save *p) {
     unsigned any = 0;
     for (int i = 0; i < HEARD_WORDS; i++)
         any |= p->heard[i];
-    return !any || (skyNamed(p) && !(p->heard[HEARD_WORDS - 1] >> (HEARD_LAST - 32 * (HEARD_WORDS - 1))) && (!supperHad(p) || supperOn(p)));
+    return !any || (skyNamed(p) && !(p->heard[HEARD_WORDS - 1] & ~catalogueMask(HEARD_LAST, HEARD_WORDS - 1)) && (!supperHad(p) || supperOn(p)));
 }

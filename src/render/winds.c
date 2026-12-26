@@ -611,7 +611,7 @@ bool windCamera(const Game *g) {
         static const struct {
             V at;
             float from, back, up;
-        } close[] = {{{8.2f, .35f, -4.9f}, 1.1f, 2.6f, 1.05f}, {{8.6f, .85f, .4f}, 1.15f, 2.5f, .55f}, {{0}, 0, 0, 0}, {{-4.4f, 1.15f, -.3f}, -1.1f, 2.6f, .35f}, {{3.9f, .85f, -2.2f}, 1.2f, 2, .3f}};
+        } close[] = {{{8.2f, .35f, -4.9f}, 1.1f, 2.6f, 1.05f}, {{8.6f, .85f, .4f}, 1.15f, 2.5f, .55f}, {{0, 0, 0}, 0, 0, 0}, {{-4.4f, 1.15f, -.3f}, -1.1f, 2.6f, .35f}, {{3.9f, .85f, -2.2f}, 1.2f, 2, .3f}};
         const int i = g->dialog - PICNICKERS;
         const float a = close[i].from;
         eye = (V){close[i].at.x - close[i].back * sinf(a), close[i].at.y + close[i].up, close[i].at.z - close[i].back * cosf(a)};

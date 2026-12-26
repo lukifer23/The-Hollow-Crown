@@ -1,6 +1,8 @@
-# Building and recording Dawnforge
+# Building and recording The Hollow Crown
 
 Run these commands in the project root. See the [preview](../README.md#play) for required packages and [Tekko instructions](TEKKO.md) for the ARM toolchain.
+
+Use ./build.sh for one target at a time. Its advisory lock covers assets, objects, traces and packaging on a host with flock. Inspect direct make processes too. Direct make bypasses build/.lock. A second file lock coordinates recording generation.
 
 When two builds request recordings, `tools/trace.sh` serializes generation with `flock` on Linux. Each recording and its index are prepared under `build/` and individually renamed into place on that filesystem. On systems without `flock` run one producer at a time. Wait for it to finish before reading a recording with its index.
 
@@ -13,10 +15,10 @@ All named [controller routes](../tests/routes.txt), the two-part adventure and t
 ./build.sh debug         # build/debug with ASan + UBSan
 ./build.sh benchmark     # four offscreen widths, CSV under build/run.*
 ./build.sh check-visibility  # compare to full terrain submission
-make check-map           # extended navigation sample at riding width
+./build.sh check-map     # extended navigation sample at riding width
 # Optionally log endpoints, metres, turns, peak A* visits and CPU microseconds.
 # Choose an unused filename. The logger refuses to overwrite an existing file.
-MAP_REPORT=build/walks.csv make check-map
+MAP_REPORT=build/walks.csv ./build.sh check-map
 python3 tools/tour.py --route decorator --out build/decorator
 ROUTE=decorator ./build.sh capture  # build/decorator.mp4, a new traveler earns the cottage
 python3 tools/tour.py --route tern --out build/tern
@@ -196,3 +198,34 @@ ROUTE=river ./build.sh capture  # 640x480 with the same mix as the game
 Music changes with the area, time of day and nearby threats. Settings has master, music and effects levels. Set the master to zero to mute. Pip's lesson quiets the score so you can hear each chime.
 
 Use F12 for a desktop BMP. For a paced desktop run use `./build/crown --tekko --width 480` or `--half`. The default game width is 480. Pick 320, 400, 480 or 640 in Settings. For a bounded benchmark try `CPU_LIST=0,1 WIDTHS=480 PACE=--tekko ./build.sh benchmark`. Use `SYNC_GPU=1` for benchmarks that wait for GPU completion after each frame. This reports the wait separately and includes it in draw time. The optional VM_KIB limit constrains virtual address space, which desktop GPU drivers can reserve in large amounts. It is not an RSS limit or a CPU emulator.
+
+## Repeat a late test without replaying the whole game on the handheld
+
+Use a fresh test folder and an idle, positively identified development unit. [Device safety and recovery](TEKKO.md) come first. The installed game and its profiles stay outside this procedure.
+
+1. Build the exact package and native tools. Check the package before copying anything. The game, desktop player and route must come from this checkout.
+
+```sh
+./build.sh desktop
+./build.sh package
+./build.sh check-package
+./build.sh build/segment
+python3 tools/segment.py odyssey sixDays build/storm-check
+```
+
+2. [segment.py](../tools/segment.py) locks the build and compares the recording with its packaged copy. [The simulator](../tests/segment.c) starts fresh, finds a real return to the title before the named moment and saves all synthetic generations. It repeats the remaining commands in a clean directory and requires the final banks to match byte for byte. A 480-wide rendered replay then reloads and verifies rewards. An unsuitable cut or stale build must fail. Choose a new output directory for each proof.
+3. Match the manifest’s executable hash to the exact isolated package. Verify the seed, trace, length and every checksum on arrival. Supply `--seed` with that temporary directory together with `--trace`, `--frames` and the manifest’s verification name under the usual supervisor. Keep logs and seed in disposable locations away from real profiles. Require a normal exit, full expected frame count and reward verification.
+4. Record which suffix ran. Repeat a full relevant journey for a release, a new entry path or a shared-system change. Timings from a cold restart halfway through a game cannot directly replace full-route timings.
+
+## Timing the save path
+
+```sh
+./build.sh build/saveprobe
+./build.sh build/arm/saveprobe
+out=$(mktemp -d)
+frames=$(( $(wc -l <build/peak.txt) / 2 ))
+build/saveprobe "$out/stages.csv" "$out/frames.csv" build/peak.txt "$frames" peak 480
+python3 tools/save_report.py "$out/frames.csv" "$out/stages.csv"
+```
+
+Generate the route first with ./build.sh trace. Use unused paths. The diagnostic build substitutes four instrumented objects and reuses the remaining production objects. The host runs with a disposable profile. The optional final argument `--tekko` enables a real card test. Use that only in an isolated supervised folder after checking space and identity. Collect both files. The detailed log can stay in memory. Record when a long frame log shares the card with the test profile. Keep timing builds out of installed packages.

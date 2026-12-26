@@ -680,7 +680,7 @@ case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGol
 # or a black texture on the GLES2 path at reduced world resolution.
 printed = Path("build/chapters.bin").read_bytes()
 rows = len(printed)//(1344*192*3)
-assert len(printed)==1344*192*rows*3 and 6<=rows and 192*rows<=2048 # As tall as a picture can safely be on the handheld
+assert len(printed)==1344*192*rows*3 and 6<=rows # The game takes four rows at a time
 sheet = Image.frombytes("RGB",(1344,192*rows),printed)
 story_prints = int(re.search(r'STORY_PRINTS = (\d+)', Path('src/game/game.h').read_text())[1])
 def print_at(i):

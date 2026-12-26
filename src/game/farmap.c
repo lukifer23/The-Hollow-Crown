@@ -249,7 +249,21 @@ static bool sideWaits(const Save *p, int i) {
             return true;
     return false;
 }
+// One map redraw (or one move of the cursor) only needs one survey of
+// the board. Rebuild it from this save so returning from a quest cannot
+// leave a stale path or reveal a room that should still be hidden.
+void farStates(const Save *p, int states[FAR_STOPS]) {
+    bool waiting[AREAS] = {false};
+    for (int k = 0; k < SIDE_NOTICES; k++)
+        if (k != SIDE_BELLS && sideOpen(p, k))
+            waiting[sideArea(p, k)] = true;
+    for (int i = 0; i < FAR_STOPS; i++)
+        states[i] = beenTo(p, i) ? PLACE_BEEN :
+                    wayOpen(p, i) || waiting[farStops[i].area] ? PLACE_NEW : PLACE_HIDDEN;
+}
 int farState(const Save *p, int i) {
+    if ((unsigned)i >= FAR_STOPS)
+        return PLACE_HIDDEN;
     return beenTo(p, i) ? PLACE_BEEN : wayOpen(p, i) || sideWaits(p, i) ? PLACE_NEW : PLACE_HIDDEN;
 }
 // Rooms count as the place they're in.
@@ -277,10 +291,11 @@ int farStopOf(int area) {
            : area == SUN_LOFT || area == ROUND_ROOM || area == SUN_STORE      ? MAP_PALACE
                                                                               : MAP_VALE;
 }
+// Only where they've been. Every save asks, so don't look up what's waiting anywhere.
 int farFound(const Save *p) {
     int n = 0;
     for (int i = 0; i < FAR_STOPS; i++)
-        n += farState(p, i) == PLACE_BEEN;
+        n += beenTo(p, i);
     return n;
 }
 // The one route finder, with the choir's own stairs put in at both ends.
@@ -329,6 +344,9 @@ void farMapInput(Game *g, unsigned h) {
         return;
     }
     int dx = !!(h & RIGHT) - !!(h & LEFT), dy = !!(h & DOWN) - !!(h & UP);
+    int state[FAR_STOPS];
+    if (dx || dy || (h & (L | R)))
+        farStates(&g->p, state);
     if (dx || dy) {
         // The nearest place on that side. Straight ahead counts for more.
         const FarStop *here = farStops + g->far.at;
@@ -336,7 +354,7 @@ void farMapInput(Game *g, unsigned h) {
         for (int i = 0; i < FAR_STOPS; i++) {
             int x = farStops[i].x - here->x, y = farStops[i].y - here->y;
             int along = x * dx + y * dy, aside = abs(dx ? y : x);
-            if (i == g->far.at || farState(&g->p, i) == PLACE_HIDDEN || along < 12)
+            if (i == g->far.at || state[i] == PLACE_HIDDEN || along < 12)
                 continue;
             int cost = along + 2 * aside;
             if (cost < best) {
@@ -353,11 +371,11 @@ void farMapInput(Game *g, unsigned h) {
     if (h & (L | R)) { // Every place in turn, for anybody who'd rather not aim
         do
             g->far.at = (g->far.at + (h & L ? FAR_STOPS - 1 : 1)) % FAR_STOPS;
-        while (farState(&g->p, g->far.at) == PLACE_HIDDEN);
+        while (state[g->far.at] == PLACE_HIDDEN);
         g->sound = RUSTLE;
         return;
     }
-    if ((h & X) && !g->far.ring && farState(&g->p, g->far.at) == PLACE_BEEN) {
+    if ((h & X) && !g->far.ring && beenTo(&g->p, g->far.at)) {
         lookCloser(g, farStops[g->far.at].area);
         return;
     }
@@ -713,14 +731,15 @@ int sideArea(const Save *p, int k) {
                                             LOOKING_ROOMS, ARMORY, BAD_WINTER, FIELD, CAT_HOTEL, FIELD, FIELD, FIELD, FIELD};
     if (k == SIDE_LESSONS || k == SIDE_FAIR || k == SIDE_MAKING || k == SIDE_CALLS || k == SIDE_VISITS || k == SIDE_FRIENDS || k == SIDE_SAGE || k == SIDE_MONEY || k == SIDE_POT || k == SIDE_FISH || k == SIDE_SHOW || k == SIDE_SNUG || k == SIDE_SECOND || k == SIDE_THREADS || k == SIDE_YEAR || k == SIDE_BAND || k == SIDE_PARLORS || k == SIDE_WALKS || k == SIDE_TRICKS || k == SIDE_OSIER)
         return sites[sideSite(p, k)].area;
-    if (k == SIDE_NEWS || k == SIDE_CHAIRS || k == SIDE_HEARD || k == SIDE_OUTING || k == SIDE_BOOK || k == SIDE_SPY)
-        return sideSite(p, k) < 0 ? FIELD : sites[sideSite(p, k)].area;
+    if (k == SIDE_NEWS || k == SIDE_CHAIRS || k == SIDE_HEARD || k == SIDE_OUTING ||
+        k == SIDE_BOOK || k == SIDE_SPY || (k >= SIDE_BODKIN && k <= SIDE_KEEPING)) {
+        int site = sideSite(p, k);
+        return site < 0 ? FIELD : sites[site].area;
+    }
     if (k == SIDE_FRAMES)
         return framesNext(p) < 0 ? FIELD : wildArea(framesNext(p));
     if (k == SIDE_GULLY)
         return GULLY;
-    if (k >= SIDE_BODKIN && k <= SIDE_KEEPING)
-        return sideSite(p, k) < 0 ? FIELD : sites[sideSite(p, k)].area;
     if (k == SIDE_INN)
         return BELLWATER; // The board with the price on it is outside.
     if (k == SIDE_HUNTS && !(p->wild & READ_HUNTS))

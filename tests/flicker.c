@@ -2,6 +2,7 @@
 #undef NDEBUG
 #endif
 
+#include "catalogues.h"
 #include "interface.h"
 void bellwingGrown(bool on); // rig.h
 #include "country.h"
@@ -329,7 +330,7 @@ int main(int argc, char **argv) {
             scan("The weather station", true, one ? 20 : 0);
             places_++;
         }
-        g.p = (Save){.hp = 100, .area = TREASURE_HALL, .x = 0, .z = 4.6f, .heardTunes = {~0u, ~0u, (1u << (THEMES - 64)) - 1}, .boxTune = 3, .weapon = SWORD, .flags = ARMED | DEED};
+        g.p = (Save){.hp = 100, .area = TREASURE_HALL, .x = 0, .z = 4.6f, .heardTunes = TEST_TUNES, .boxTune = 3, .weapon = SWORD, .flags = ARMED | DEED};
         nv = 0;
         country = TREASURE_HALL;
         eye = (V){0, 2, 4};

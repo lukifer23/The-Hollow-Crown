@@ -174,6 +174,7 @@ static bool fits(int spot, int id) {
         return false;
     return (spot >= BAY_FIRST) == catalogue[id].nook;
 }
+_Static_assert(BAY_LAST < 32, "Expand the occupied spot mask");
 bool validLayout(const Save *p) {
     unsigned taken = 0;
     if (p->room.item[0] || !validBedtime(p))

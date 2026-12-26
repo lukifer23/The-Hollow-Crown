@@ -140,16 +140,8 @@ const Chapter *chapter(const Save *p, int quest) {
         return coastChapter(p);
     if (quest == Q_MEETING)
         return meetingChapter(p);
-    if (quest == Q_PEAK)
-        return peakChapter(p);
-    if (quest == Q_WINDS)
-        return windChapter(p);
-    if (quest == Q_KINDS)
-        return kindChapter(p);
-    if (quest == Q_WARM)
-        return warmChapter(p);
-    if (quest == Q_POST)
-        return postChapter(p);
+    if (quest >= Q_POST)
+        return laterStory(quest)->chapter(p);
     if (quest == Q_SKYFUL)
         return skyfulChapter(p);
     if (quest == Q_UM)
@@ -264,21 +256,11 @@ const Task *localTask(const Game *g, int quest) {
     const Chapter *c = chapter(p, quest);
     if (p->area == UNDERFAIR || (quest == Q_AMBER && p->area == FIELD))
         return fairGoal(g, quest);
-    const Task *peak = ifKnown(peakTask(p, quest));
-    if (peak)
-        return peak;
-    const Task *wind = ifKnown(windTask(p, quest));
-    if (wind)
-        return wind;
-    const Task *kind = ifKnown(kindTask(p, quest));
-    if (kind)
-        return kind;
-    const Task *warm = ifKnown(warmTask(p, quest));
-    if (warm)
-        return warm;
-    const Task *post = ifKnown(postTask(p, quest));
-    if (post)
-        return post;
+    for (int id = QUEST_COUNT - 1; id >= Q_POST; id--) {
+        const Task *later = ifKnown(laterStory(id)->task(p, quest));
+        if (later)
+            return later;
+    }
     const Task *skyful = ifKnown(skyfulTask(p, quest));
     if (skyful)
         return skyful;

@@ -18,7 +18,7 @@ static float lensShift;
 static Weather weather;
 static int season; // Whichever quarter of the wheel is at the top
 static bool nearLight;
-static GLuint cloudTex, atlasTex, passTex, letterTex, storyTex, windowTex, facesP, facesTex, worldP,
+static GLuint cloudTex, atlasTex, passTex, letterTex, storyTex[PRINT_SHEETS], windowTex, facesP, facesTex, worldP,
     soilP, meadowP, soilSnowP, meadowSnowP, worldSnowP, leavesP, quadP, atlas, view, skytex, woodtex, airtex, depth, fbo;
 static int width;
 void batch(int start, int count) {
@@ -300,8 +300,6 @@ bool renderer(const Game *start) {
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     texture(&letterTex, 512, 184, GL_RGB, cards);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    texture(&storyTex, PRINT_W * PRINT_COLS, PRINT_H * PRINT_ROWS, GL_RGB, chapters);
-    TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     texture(&skytex, 1024, 256, GL_RGB, sky);
     texture(&cloudTex, 512, 64, GL_ALPHA, cloudCover);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -330,14 +328,42 @@ typedef struct {
 static Sprite ui[12000];
 static PrintVertex woodcuts[6 * JIGSAWS];
 static int woodcutCount;
+static unsigned char woodcutSheet[JIGSAWS];
+// Two sheets stay ready. A third is only for a wall with pictures from all over.
+static unsigned sheetUsed[PRINT_SHEETS], sheetClock;
+enum { SHEETS_READY = 2 };
+static int sheetRows(int sheet) {
+    return sheet == PRINT_SHEETS - 1 ? PRINT_ROWS - sheet * SHEET_ROWS : SHEET_ROWS;
+}
+static GLuint printSheet(int sheet) {
+    sheetUsed[sheet] = ++sheetClock;
+    if (storyTex[sheet])
+        return storyTex[sheet];
+    int held = 0, oldest = -1;
+    for (int i = 0; i < PRINT_SHEETS; i++)
+        if (storyTex[i]) {
+            held++;
+            if (oldest < 0 || sheetUsed[i] < sheetUsed[oldest])
+                oldest = i;
+        }
+    if (held >= SHEETS_READY && !woodcutCount) {
+        DeleteTextures(1, &storyTex[oldest]);
+        storyTex[oldest] = 0;
+    }
+    texture(&storyTex[sheet], PRINT_W * PRINT_COLS, PRINT_H * sheetRows(sheet), GL_RGB, chapters + 3 * PRINT_W * PRINT_COLS * PRINT_H * SHEET_ROWS * sheet);
+    TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    return storyTex[sheet];
+}
 void hangWoodcut(V a, V b, V c, V d, int plate) {
     if (woodcutCount + 6 > COUNT(woodcuts))
         return;
     const V at[] = {a, b, c, d};
-    float left = plate % PRINT_COLS, top = plate / PRINT_COLS;
+    const int sheet = plate / SHEET_PRINTS;
+    float left = plate % PRINT_COLS, top = plate / PRINT_COLS % SHEET_ROWS;
+    woodcutSheet[woodcutCount / 6] = sheet;
     for (int j = 0; j < 6; j++) {
         int i = j < 3 ? j : j == 3 ? 0 : j - 2;
-        float u = (left + (i == 1 || i == 2 ? .985f : .015f)) / PRINT_COLS, v = (top + (i > 1 ? .015f : .985f)) / PRINT_ROWS;
+        float u = (left + (i == 1 || i == 2 ? .985f : .015f)) / PRINT_COLS, v = (top + (i > 1 ? .015f : .985f)) / sheetRows(sheet);
         woodcuts[woodcutCount++] = (PrintVertex){at[i], 255, 255, 255, 226, (uint16_t)(u * 65535), (uint16_t)(v * 65535)};
     }
 }
@@ -449,10 +475,11 @@ void fieldPlate(int id, int x, int y, int stage) {
 
 void drawChapterAt(int x, int y, int w, int h, int i) {
     flush(atlas, 1);
-    _Static_assert(PRINT_COLS * PRINT_ROWS >= PRINT_COUNT, "a place for every print");
-    float u = 1.f / PRINT_COLS, v = 1.f / PRINT_ROWS;
-    sprite(x, y, w, h, (i % PRINT_COLS) * u, (i / PRINT_COLS) * v, u, v, 0xffffff, 255);
-    flush(storyTex, 0);
+    _Static_assert(SHEET_PRINTS * PRINT_SHEETS >= PRINT_COUNT, "a place for every print");
+    const int sheet = i / SHEET_PRINTS;
+    float u = 1.f / PRINT_COLS, v = 1.f / sheetRows(sheet);
+    sprite(x, y, w, h, (i % PRINT_COLS) * u, (i / PRINT_COLS % SHEET_ROWS) * v, u, v, 0xffffff, 255);
+    flush(printSheet(sheet), 0);
 }
 void drawChapter(int x, int y, int i) {
     drawChapterAt(x, y, PRINT_W, PRINT_H, i);
@@ -460,13 +487,14 @@ void drawChapter(int x, int y, int i) {
 // Some of a woodcut, in squares: which one goes in each place, left to right.
 void jigsawSheet(int x, int y, int w, int h, int plate, int side, const signed char *order, int gap) {
     flush(atlas, 1);
-    float u = (plate % PRINT_COLS) / (float)PRINT_COLS, v = (plate / PRINT_COLS) / (float)PRINT_ROWS;
-    float du = 1.f / (PRINT_COLS * side), dv = 1.f / (PRINT_ROWS * side);
+    const int sheet = plate / SHEET_PRINTS;
+    float u = (plate % PRINT_COLS) / (float)PRINT_COLS, v = (plate / PRINT_COLS % SHEET_ROWS) / (float)sheetRows(sheet);
+    float du = 1.f / (PRINT_COLS * side), dv = 1.f / (sheetRows(sheet) * side);
     for (int i = 0; i < side * side; i++) {
         int from = order[i], edge = from == i ? 0 : gap;
         sprite(x + i % side * w + edge, y + i / side * h + edge, w - 2 * edge, h - 2 * edge, u + from % side * du, v + from / side * dv, du, dv, 0xffffff, 255);
     }
-    flush(storyTex, 0);
+    flush(printSheet(sheet), 0);
 }
 enum { LETTER_W = 256, LETTER_H = 184 };
 static void showLetters(void) {
@@ -1241,12 +1269,18 @@ bool frame(Game *g) {
     }
     if (woodcutCount) {
         cameraUniforms(facesP, a);
-        BindTexture(GL_TEXTURE_2D, storyTex);
         EnableVertexAttribArray(2);
         VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(PrintVertex), woodcuts);
         VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(PrintVertex), &woodcuts[0].r);
         VertexAttribPointer(2, 2, GL_UNSIGNED_SHORT, 1, sizeof(PrintVertex), &woodcuts[0].u);
-        batch(0, woodcutCount);
+        for (int i = 0; i < woodcutCount;) { // As many together as came from the same sheet
+            int n = i;
+            while (n < woodcutCount && woodcutSheet[n / 6] == woodcutSheet[i / 6])
+                n += 6;
+            BindTexture(GL_TEXTURE_2D, printSheet(woodcutSheet[i / 6]));
+            batch(i, n - i);
+            i = n;
+        }
         DisableVertexAttribArray(2);
     }
     cameraUniforms(worldP, g->page == MOVES ? TRAINING : a);
@@ -1526,7 +1560,8 @@ void shutdownGL(void) {
     DeleteTextures(1, &atlasTex);
     DeleteTextures(1, &passTex);
     DeleteTextures(1, &letterTex);
-    DeleteTextures(1, &storyTex);
+    DeleteTextures(PRINT_SHEETS, storyTex);
+    memset(storyTex, 0, sizeof storyTex);
     DeleteTextures(2, leafTex);
     leafTex[0] = leafTex[1] = 0;
     leafKey[0] = leafKey[1] = -1;

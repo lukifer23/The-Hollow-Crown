@@ -131,14 +131,11 @@ int leadFirst(const Save *p, int id) {
         return leadFirst(p, Q_DEEP);
     if (id == Q_CITY && !(p->coast & TOLD_MARRAM))
         return leadFirst(p, Q_COAST);
-    if (id == Q_PEAK && !peakOpen(p))
-        return leadFirst(p, windsOpen(p) ? Q_WINDS : kindsOpen(p) ? Q_KINDS : warmOpen(p) ? Q_WARM : postFirst(p));
-    if (id == Q_WINDS && !windsOpen(p))
-        return leadFirst(p, kindsOpen(p) ? Q_KINDS : warmOpen(p) ? Q_WARM : postFirst(p));
-    if (id == Q_KINDS && !kindsOpen(p))
-        return leadFirst(p, warmOpen(p) ? Q_WARM : postFirst(p));
-    if (id == Q_WARM && !warmOpen(p))
-        return leadFirst(p, postFirst(p));
+    if (id > Q_POST && !laterStory(id)->open(p)) { // Whichever of the ones before it is up
+        while (--id > Q_POST && !laterStory(id)->open(p))
+            ;
+        return leadFirst(p, id > Q_POST ? id : postFirst(p));
+    }
     if (id == Q_POST && postFirst(p) != Q_POST)
         return leadFirst(p, postFirst(p));
     if (id == Q_SKYFUL && !skyfulOpen(p))

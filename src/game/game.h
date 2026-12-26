@@ -1924,6 +1924,7 @@ bool newsFrom(const Save *p, int site); // Has this one told you theirs?
 bool isAbout(const Save *p, int site);  // Anywhere to be found at all
 void sayHello(Game *g, int site);          // The Book of Everybody. See everybody.h
 bool folkMet(const Save *p, int k);
+uint32_t placeBits(int word); // Which bits stand for a marked place
 bool folkKnown(const Save *p, int k);
 bool folkTalker(int k); // Has stories to ask about
 bool folkNear(const Save *p, int k);
@@ -1952,6 +1953,20 @@ int nextOut(const Save *p); // Which site, or -1
 bool supperOn(const Save *p);
 bool supperHad(const Save *p);
 bool outingBlocks(const Save *p, int area, float x, float z, float r); // Only while they're here
+// Everything that the rest of the game needs to know about a story since the Old
+// Post Roads: when it's up, what it's asking, who asks, and what the board says.
+// A new story is one row in later.c, and won't build without the whole of it.
+typedef struct {
+    bool (*open)(const Save *p);                   // Is it up yet?
+    const Chapter *(*chapter)(const Save *p);      // Where has it got to?
+    const Task *(*task)(const Save *p, int quest); // Where to go next, or NULL
+    const char *(*hint)(const Save *p, int quest);
+    const char *(*ask)(Game *g, int site); // What somebody says about it, once, or NULL
+    int bits;                              // Which word of the save is its own
+    const char *letter;                    // The page that turns up before it's begun
+} Later;
+const Later *laterStory(int quest); // From Q_POST on
+bool laterBegun(const Save *p, int quest);
 bool peakOpen(const Save *p); // The Grumbling Peak. See peak.h
 bool validPeak(const Save *p);
 int muttersDone(const Save *p);
@@ -3076,7 +3091,7 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { STORY_PRINTS = 74 };
+enum { PRINT_WORDS = 4, STORY_PRINTS = 74 };
 // The last five woodcuts. The closing pages use them as well.
 enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE, TEN_PLATE, US_PLATE, LATE_PLATE, LAMP_PLATE, TOAST_PLATE, SMILE_PLATE, KINDS_PLATE, STILL_PLATE, ROUND_PLATE, DRAWER_PLATE, PEAK_PLATE, COUNT_PLATE };
 int recapCount(const Save *p);

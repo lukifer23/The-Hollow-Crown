@@ -10,6 +10,7 @@ The Hollow Crown runs on the Tekko One and on Linux. The game is C, SDL2 and GLE
 | [Fighting, making and trading](architecture/content.md#combat-and-equipment) | Equipment, moves, cosmetics, jobs and tills each have a specific owner. Protect one-time rewards across saves. |
 | [Save files](architecture/storage.md) | [profile.h](../src/game/profile.h) and [save.c](../src/platform/save.c) define the traveler and disk contract. A failed commit must stay visible. |
 | [Pictures and sound](architecture/presentation.md) | [gpu.c](../src/render/gpu.c), [scenery.c](../src/render/scenery.c) and [mixer.c](../src/audio/mixer.c) own submission, retained geometry and voices. |
+| [Capacity and expansion](architecture/capacity.md) | Lifelong IDs, active scene limits, save ranges, regression fixtures and growth triggers. |
 | [Release evidence](VALIDATION.md) | [build.sh](../build.sh) serializes writers. [tests/run.sh](../tests/run.sh) includes the older layouts. [Physical testing](TEKKO.md) uses disposable travelers only. |
 
 When extending a system, read the latest source, its [content instructions](CONTENT.md), the [continuity notes](NARRATIVE.md) and its existing route together. Early records describe the limits at that time.

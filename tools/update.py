@@ -27,7 +27,9 @@ def package(path):
     with tarfile.open(path, "r:gz") as archive:
         for member in archive:
             total += member.size
-            if total > 96 * 1024 * 1024 or len(contents) >= 128:
+            # 1.33 held 135 files, about 181 MiB before compression. Bound
+            # legacy expansion separately from the compact packages.
+            if total > 256 * 1024 * 1024 or len(contents) >= 192:
                 raise ValueError(f"Package too large in {path}")
             name = member.name.removeprefix(APP + "/")
             if (member.name == name or not member.isfile() or name in contents or
@@ -65,7 +67,7 @@ def instructions(old, new):
 
 
 def create(old, new, reuse=False):
-    shared = sorted(n for n, data in new.items() if reuse and n.endswith(".txt")
+    shared = sorted(n for n, data in new.items() if reuse and n.endswith((".txt", "journeys.tar.xz"))
                     and old.get(n) == data)
     result = {f"{APP}/{n}": data for n, data in new.items() if n != "crown" and n not in shared}
     commands = ["#!/bin/sh", "set -eu", "test $# = 1", 'test -f "$1"',
@@ -98,7 +100,7 @@ def check(parts, old, new):
             (root/name).write_bytes(data)
         base = root/"base"
         for name, data in old.items():
-            if name.endswith(".txt"):
+            if name.endswith((".txt", "journeys.tar.xz")):
                 (root/name).write_bytes(data)
 
         def assemble(where=d):
@@ -108,7 +110,7 @@ def check(parts, old, new):
         if assemble().returncode == 0 or (root/APP/"crown").exists():
             raise ValueError("Accepted a different release")
         base.write_bytes(old["crown"])
-        shared = sorted(n for n in new if n.endswith(".txt") and f"{APP}/{n}" not in parts)
+        shared = sorted(n for n in new if n.endswith((".txt", "journeys.tar.xz")) and f"{APP}/{n}" not in parts)
         if shared:
             # Reject a missing or changed re-used recording in a disposable
             # subdirectory. The staging executable must never be runnable.
@@ -140,7 +142,7 @@ def main():
     for name in ("previous", "release", "output"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--reuse-traces", action="store_true",
-                        help="Copy unchanged .txt files from beside the old executable")
+                        help="Copy unchanged journeys or .txt files from beside the old executable")
     args = parser.parse_args()
     old, new = package(args.previous), package(args.release)
     parts = create(old, new, args.reuse_traces)
@@ -155,7 +157,7 @@ def main():
                     archive.addfile(info, io.BytesIO(data))
     print("Verified reconstruction, base mismatch and overwrite protection")
     if args.reuse_traces:
-        count = sum(n.endswith(".txt") and f"{APP}/{n}" not in parts for n in new)
+        count = sum(n.endswith((".txt", "journeys.tar.xz")) and f"{APP}/{n}" not in parts for n in new)
         print("Verified unchanged replays", count)
     print("Base", digest(old["crown"]))
     print("Next", digest(new["crown"]))

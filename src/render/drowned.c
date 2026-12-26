@@ -52,8 +52,21 @@ enum { EDGE_PAST = 25 };
 static float inside(float x, float z) {
     return marchStreet(x, z) + EDGE_PAST * .01f;
 }
+// Four adjacent squares share a corner. Measure each one once per cell,
+// including the odd grid points used to test the two-metre shortcuts.
+typedef struct {
+    float edge[17][17];
+    int x, z;
+} Paving;
+static void surveyQuay(Paving *p, int x, int z) {
+    p->x = x;
+    p->z = z;
+    for (int i = 0; i <= 16; i++)
+        for (int j = 0; j <= 16; j++)
+            p->edge[i][j] = inside(x + i, z + j);
+}
 // The part of one grid square that is street. Returns corners in order.
-static int paving(float x, float z, V *out, int *cut) {
+static int paving(const Paving *grid, int x, int z, V *out, int *cut) {
     const float px[] = {x, x + 1, x + 1, x}, pz[] = {z, z, z + 1, z + 1};
     float f[4];
     int n = 0;
@@ -62,7 +75,7 @@ static int paving(float x, float z, V *out, int *cut) {
         return 0;
     float y = marchFloor(x + .5f, z + .5f);
     for (int i = 0; i < 4; i++)
-        f[i] = inside(px[i], pz[i]);
+        f[i] = grid->edge[(int)px[i] - grid->x][(int)pz[i] - grid->z];
     for (int i = 0; i < 4; i++) {
         int j = (i + 1) % 4;
         if (f[i] > 0)
@@ -77,12 +90,14 @@ static int paving(float x, float z, V *out, int *cut) {
     return n;
 }
 void marchSoil(int X, int Z) {
+    Paving grid;
+    surveyQuay(&grid, X, Z);
     for (int x = X; x < X + 16; x++)
         for (int z = Z; z < Z + 16; z++) {
             V p[8];
             int cut, n;
             // Whole two metre squares need only two triangles.
-            if (!(x & 1) && !(z & 1) && inside(x + 1, z + 1) > 1.5f &&
+            if (!(x & 1) && !(z & 1) && grid.edge[x - X + 1][z - Z + 1] > 1.5f &&
                 gapAt(x + 1, z + 1, 1) < 0) {
                 float y = marchFloor(x + 1, z + 1);
                 quad((V){x, y, z}, (V){x + 2, y, z}, (V){x + 2, y, z + 2}, (V){x, y, z + 2},
@@ -90,18 +105,20 @@ void marchSoil(int X, int Z) {
                 continue;
             }
             int a = x & ~1, b = z & ~1;
-            if (inside(a + 1, b + 1) > 1.5f && gapAt(a + 1, b + 1, 1) < 0)
+            if (grid.edge[a - X + 1][b - Z + 1] > 1.5f && gapAt(a + 1, b + 1, 1) < 0)
                 continue;
-            n = paving(x, z, p, &cut);
+            n = paving(&grid, x, z, p, &cut);
             for (int i = 2; i < n; i++)
                 tri(p[0], p[i - 1], p[i], 0xffffff);
         }
 }
 static void quays(int X, int Z) {
+    Paving grid;
+    surveyQuay(&grid, X, Z);
     for (int x = X; x < X + 16; x++)
         for (int z = Z; z < Z + 16; z++) {
             V p[8];
-            int cut, n = paving(x, z, p, &cut);
+            int cut, n = paving(&grid, x, z, p, &cut);
             if (n < 3 || cut < 0)
                 continue;
             V a = p[cut], b = p[(cut + 1) % n];

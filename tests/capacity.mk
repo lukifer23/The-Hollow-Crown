@@ -1,0 +1,52 @@
+# Zig -O3 defines NDEBUG. Always keep checks in the test translation units.
+build/cross/tests/%.o: ARM += -UNDEBUG
+
+# The same boundary and serialization fixtures on host and ARM. Only apply
+# the board timing budget in an optimized native build on the build machine.
+sweep_sources := $(CORE) src/platform/replay.c tests/save_matrix.c
+build/save-matrix: $(call native,$(sweep_sources))
+	$(CC) $(OPT) $^ -lm -o $@
+build/save-matrix-san: $(call debugobj,$(sweep_sources))
+	$(CC) $(SAN) $^ -lm -o $@
+build/arm-save-matrix: $(call armobj,$(sweep_sources))
+	$(ARM) $^ -lm -o $@
+build/arm-pages: $(call armobj,tests/pages.c)
+	$(ARM) $^ -lm -o $@
+build/arm-headroom: $(call armobj,$(CORE) tests/headroom.c)
+	$(ARM) $^ -lm -o $@
+build/headroom-san: $(call debugobj,$(CORE) tests/headroom.c)
+	$(CC) $(SAN) $^ -lm -o $@
+matrix_traces = build/odyssey.txt build/anotherdawn.txt build/peak.txt
+matrix-inputs: build/adventure
+	@for input in $(matrix_traces); do \
+	    if test ! -f "$$input" || test build/adventure -nt "$$input"; then bash tools/trace.sh || exit 1; break; fi; \
+	done
+check-capacity: build/regions matrix-inputs build/headroom build/headroom-san build/save-matrix build/save-matrix-san
+	build/headroom
+	build/regions
+	build/headroom-san --bounds
+	python3 tests/save_matrix.py build/save-matrix $(matrix_traces)
+	python3 tests/save_matrix.py build/save-matrix-san $(matrix_traces)
+check-arm-capacity: matrix-inputs build/arm-pages build/arm-headroom build/arm-save-matrix
+	qemu-arm-static -L "$${ARM_ROOT:-../LumenWild/src/build/courts/runtime}" build/arm-pages
+	qemu-arm-static -L "$${ARM_ROOT:-../LumenWild/src/build/courts/runtime}" build/arm-headroom --bounds
+	python3 tests/save_matrix.py qemu-arm-static -L "$${ARM_ROOT:-../LumenWild/src/build/courts/runtime}" build/arm-save-matrix $(matrix_traces)
+.PHONY: matrix-inputs check-capacity check-arm-capacity
+# Compile the renderer into the test so it can check every private index,
+# including those which never face the camera on a recorded journey.
+build/native/tests/regions.o: EXTRA = $(SDL_CFLAGS)
+build/regions: $(filter-out build/native/src/platform/main.o build/native/src/render/scenery.o,$(native_game)) build/native/tests/regions.o
+	$(CC) $(OPT) $^ $(SDL_LIBS) -lm -o $@
+
+build/segment: $(call native,$(CORE) src/platform/replay.c tests/segment.c)
+	$(CC) $(OPT) $^ -lm -o $@
+
+.PHONY: clean-segment
+clean: clean-segment
+clean-segment:
+	rm -f build/segment
+
+# Use the archive from this build. Checking it should not rebuild or replace it.
+.PHONY: check-package
+check-package:
+	python3 tests/packaged.py

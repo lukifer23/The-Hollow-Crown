@@ -25,8 +25,7 @@ bool tuneHeard(const Save *p, int k) {
     return (unsigned)k < THEMES && p->heardTunes[k / 32] >> k % 32 & 1;
 }
 bool tunesWritten(int word, unsigned heard) { // None that nobody has written yet
-    const int mine = clamp(THEMES - 32 * word, 0, 32);
-    return mine == 32 || !(heard >> mine);
+    return (unsigned)word < TUNE_WORDS && !(heard & ~catalogueMask(THEMES, word));
 }
 bool knownTunes(const unsigned *heard) {
     // Saved by number. If one of these moves, everybody's tunes turn into other tunes.

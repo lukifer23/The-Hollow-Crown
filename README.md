@@ -133,6 +133,7 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 | Version | What changed |
 |---|---|
+| **1.34 · Room to Grow** | Save a little time when you save your place. The hills take less space, the field book fits its pages again, and all the journeys fit in a much smaller parcel. |
 | **1.33 · The Grumbling Peak** | There's a storm on the northern peak, it's growing, and Hearthvale's underneath. Fly up and break it. Five squalls, lightning, and one enormous storm. |
 | **1.32 · Wings and Weather** | Choose a dragon and fly right over the top of the clouds. Race some geese, rescue a picnic, and find the cupboard where all the weather's kept. |
 | **1.31 · Six Kinds of Dragon** | Ivi's book has six pages that only say DRAGON. Sit very still, wait, and write down what each of them does. Then get all six to stand in a row for one picture. |

@@ -1,0 +1,372 @@
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
+// How full everything is that can fill up. A new story needs pictures, people,
+// places and a few words of the save, and each of those has room for so many.
+// This says so long before one runs out, while there's still time to do it well.
+#include "catalogues.h"
+#include "game.h"
+#include "savebounds.h"
+#include "conversations.h"
+#include "room.h"
+#include <limits.h>
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+#include <time.h>
+
+// What the notice board costs to look over, which happens in the same frame as
+// every save. Up to 1.33 it worked out where everything was once for every place on
+// the map, and that was five times as slow as writing to the card.
+static double lookOver(const Save *p) {
+    double best = 1e9;
+    for (int k = 0; k < 60; k++) {
+        struct timespec a, b;
+        clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &a);
+        boardNews(p);
+        clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &b);
+        best = fmin(best, 1e3 * (b.tv_sec - a.tv_sec) + 1e-6 * (b.tv_nsec - a.tv_nsec));
+    }
+    return best;
+}
+static bool quickEnough(void) {
+    static Game g;
+    init(&g);
+    double worst = 0;
+    for (int area = 0; area < AREAS; area++) { // From everywhere, with nothing done yet, which is the most there is to look at
+        g.p.area = area;
+        int been = 0;
+        int states[FAR_STOPS];
+        farStates(&g.p, states);
+        for (int i = 0; i < FAR_STOPS; i++) {
+            assert(states[i] == farState(&g.p, i));
+            been += states[i] == PLACE_BEEN;
+        }
+        assert(been == farFound(&g.p));
+        worst = fmax(worst, lookOver(&g.p));
+    }
+    printf("%s looking over the notice board: %.2f ms at most, of .60\n", worst > .6 ? "FAIL" : "PASS", worst);
+    return worst <= .6;
+}
+
+static void checkWords(void) {
+    // Compare production masks with a deliberately slow, one-ID-at-a-time model.
+    for (int n = 0; n <= 512; n++) {
+        for (int word = 0; word <= 16; word++) {
+            uint32_t mask = 0;
+            for (int k = 0; k < 32; k++)
+                if (32 * word + k < n)
+                    mask |= UINT32_C(1) << k;
+            assert(catalogueMask(n, word) == mask && TEST_WORD(n, word) == mask);
+        }
+    }
+    static const uint32_t news[] = TEST_NEWS, tunes[] = TEST_TUNES;
+    _Static_assert(COUNT(news) == NEWS_WORDS && COUNT(tunes) == TUNE_WORDS,
+                   "Grow the test traveler alongside the saved catalogues");
+    for (int i = 0; i < COUNT(tunes); i++)
+        assert(tunes[i] == catalogueMask(THEMES, i));
+    for (int i = 0; i < COUNT(news); i++)
+        assert(news[i] == catalogueMask(NEWS_LAST, i));
+    assert(catalogueMask(64, 1) == UINT32_MAX);
+    assert(!catalogueMask(128, INT_MIN) && !catalogueMask(INT_MAX, INT_MAX));
+    assert(!catalogueMask(INT_MIN, 1));
+    assert(saveRoom() == CROWN_BANK_BYTES);
+    assert(storyRoom() == 465);
+    // Every scalar extension needs a unique, ordered, positive disk tag.
+#define TAG(id, name, maximum) id,
+    static const int progress[] = {PROGRESS(TAG)}, settings[] = {PREFERENCES(TAG)};
+#undef TAG
+    for (int i = 0; i < COUNT(progress); i++)
+        assert(progress[i] > (i ? progress[i - 1] : 0) && progress[i] < 65536);
+    for (int i = 0; i < COUNT(settings); i++)
+        assert(settings[i] > (i ? settings[i - 1] : 0) && settings[i] < 65536);
+}
+
+static void checkStories(void) {
+    const Save p = {0};
+    for (int q = Q_POST; q < QUEST_COUNT; q++) {
+        const Later *row = laterStory(q);
+        assert(row && row->open && row->chapter && row->task && row->hint && row->ask);
+        assert(row->letter && *row->letter && row->bits >= 0 &&
+               (size_t)row->bits <= sizeof p - sizeof(unsigned) && row->bits % _Alignof(unsigned) == 0);
+        assert(!laterBegun(&p, q));
+        for (int j = Q_POST; j < q; j++)
+            assert(laterStory(j)->bits != row->bits);
+    }
+    assert(!laterStory(Q_POST - 1) && !laterStory(QUEST_COUNT));
+    assert(!laterStory(INT_MIN) && !laterStory(INT_MAX));
+}
+
+static void checkJobs(void) {
+    assert(!jobAt(NO_JOB) && !jobAt(-1) && !jobAt(JOB_END));
+    for (int id = 1; id < JOB_END; id++) {
+        const Job *j = jobAt(id);
+        assert(j && j->title && j->ask && j->thanks && (unsigned)j->kind < JOB_SLOTS);
+        const unsigned goal = jobGoal(id);
+        assert(goal < 1024);
+        Save p = {0};
+        p.jobs[j->kind] = (unsigned)id | goal << 8 | (JOB_TURNS - 1u) << 19;
+        assert(validSlips(&p) && heldJob(&p, j->kind) == id);
+        assert(jobProgress(&p, j->kind) == (int)goal);
+        p.jobs[j->kind] |= 1u << 18; // Only allowed on disk, as the needle.
+        assert(!validSlips(&p));
+        p.jobs[j->kind] = (unsigned)id | (goal + 1) << 8;
+        assert(!validSlips(&p));
+        p.jobs[j->kind] = (unsigned)id | (unsigned)JOB_TURNS << 19;
+        assert(!validSlips(&p));
+    }
+}
+
+static void checkCatalogues(void) {
+    Save p = {0};
+    for (int k = 0; k < FOLK_PAGES; k++) {
+        assert((unsigned)everybody[k].site < SITES);
+        p.folkMet[k / 32] |= 1u << (k % 32);
+        p.folkKnown[k / 32] |= 1u << (k % 32);
+        assert(validFolk(&p) && folkKnown(&p, k) && folkMet(&p, k));
+        for (int j = 0; j < k; j++)
+            assert(everybody[k].site != everybody[j].site || everybody[k].judge != everybody[j].judge ||
+                   everybody[k].pet != everybody[j].pet);
+    }
+    assert(folkCount(&p) == FOLK_PAGES);
+    for (int k = FOLK_PAGES; k < 32 * FOLK_WORDS; k++) {
+        p.folkMet[k / 32] |= 1u << (k % 32);
+        assert(!validFolk(&p));
+        p.folkMet[k / 32] &= ~(1u << (k % 32));
+    }
+    p.folkMet[0] &= ~1u;
+    assert(!validFolk(&p));
+    assert(!folkMet(&p, FOLK_PAGES) && !folkKnown(&p, -1) && !folkAbout(&p, INT_MAX));
+    assert(!folkNear(&p, INT_MIN) && !folkTalker(FOLK_PAGES));
+    p = (Save){0};
+    for (int k = 0; k < 32 * TUNE_WORDS; k++) {
+        unsigned bit = 1u << (k % 32);
+        assert(tunesWritten(k / 32, bit) == (k < THEMES));
+        p.heardTunes[k / 32] |= bit;
+        assert(tuneHeard(&p, k) == (k < THEMES));
+    }
+    assert(!tunesWritten(-1, 1) && !tunesWritten(INT_MAX, 1));
+    assert(!tuneHeard(&p, -1) && !tuneHeard(&p, THEMES));
+    p = (Save){.bells = FIRST_BELLS, .moreBells = MORE_BELLS};
+    for (int k = 0; k < FAR_STOPS; k++) {
+        assert(bellRung(&p, k) && *bellName(k) && (unsigned)bellSite(k) < SITES);
+        assert((unsigned)farStops[k].area < AREAS && sites[bellSite(k)].area == farStops[k].area);
+    }
+    assert(!bellRung(&p, -1) && !bellRung(&p, FAR_STOPS) && bellsRung(&p) == FAR_STOPS);
+    assert(bellSite(FAR_STOPS) == -1 && !*bellName(INT_MAX));
+    for (int k = 0; k < 32 * MARK_WORDS; k++) {
+        uint32_t bit = UINT32_C(1) << (k % 32);
+        p.visited[k / 32] |= bit;
+        assert(visitedPlace(&p, k) == (k < NMARKS));
+        assert(validVisits(&p) == (k < NMARKS));
+        p.visited[k / 32] &= ~bit;
+    }
+    assert(!visitedPlace(&p, NMARKS) && !seenPlace(&p, INT_MIN));
+    assert(!placeBits(-1) && !placeBits(INT_MAX));
+}
+
+_Static_assert(SITES <= SHRT_MAX && AREAS <= 1024, "Review map rows and region storage");
+_Static_assert(AREAS <= UINT8_MAX + 1, "Widen wildlife area IDs before adding region 256");
+_Static_assert(HOLLY_CROWN == 16 && HOLLY_CROWN < 32, "Append purchased accessories in a new word");
+_Static_assert(COUNT(((QuestList *)0)->ids) == QUEST_COUNT + LIST_SIDES, "Size the journal index");
+_Static_assert((int)NMARKS < -PERSONAL && PERSONAL - MAP_FLAGS > WORK_PIN &&
+               WORK_PIN - JOB_SLOTS > AREA_PIN && AREA_PIN - AREAS > SITE_PIN, "Overlapping pins");
+_Static_assert(COUNT(((Game *)0)->enemy) == ENCOUNTERS, "Match enemy states to encounter IDs");
+_Static_assert(COUNT(((Save *)0)->jobs) == JOB_SLOTS, "Extend the active job records");
+_Static_assert(COUNT(((Save *)0)->shoal) == FISH_WORDS && NEW_FISH <= 4 * FISH_WORDS,
+               "Reserve additional fish words");
+_Static_assert(2 * ARMS < 32 && (1u << (2 * ARMS)) == ARM_READY &&
+               (ARM_READY << ARMS) == SAW_CELLAR, "Separate weapon progress from choice");
+_Static_assert(ALL_PETS == 4 && HOUSE_PETS == 3, "Repack pet ownership, bond and daily actions");
+_Static_assert(COUNT(((Game *)0)->slotArea) == TRAVELERS && COUNT(((Game *)0)->slotState) == TRAVELERS &&
+               COUNT(((Game *)0)->slotLevel) == TRAVELERS, "Extend the entire traveler shelf together");
+
+// Catalogues grow for the lifetime of a traveler. Test their public IDs,
+// encoded boundaries and display rows independently of the on-screen pools.
+static void checkPossessions(void) {
+    Save p = {0};
+    assert(ngoods == BELL_SOUP && !item(NO_ITEM) && !item(ngoods + 1));
+    assert(!changeStock(&p, NO_ITEM, 1) && !changeStock(&p, ngoods + 1, 1));
+    assert(bagRows(&p) == VALLEY_GOODS);
+    p.marchCatch[0] = 1;
+    assert(bagRows(&p) == ngoods && listTop(ngoods - 1) + LIST_ROWS == ngoods);
+    for (int i = 0; i < ngoods; i++) {
+        int id = goods[i].id;
+        assert(id > 0 && id <= ngoods && item(id) == goods + i);
+        assert(!changeStock(&p, id, -1) && changeStock(&p, id, 99));
+        assert(!changeStock(&p, id, 1) && !changeStock(&p, id, INT_MAX));
+        assert(!changeStock(&p, id, INT_MIN) && stock(&p, id) == 99);
+        assert(changeStock(&p, id, -99) && !stock(&p, id));
+    }
+    for (int i = 0; i < noutfits; i++) {
+        assert(outfits[i].name && outfits[i].source && outfitRow(outfits[i].id) == i);
+        for (int j = 0; j < i; j++)
+            assert(outfits[j].id != outfits[i].id);
+    }
+    assert(!ownsFinery(&p, -1) && !ownsFinery(&p, FINERY_COUNT));
+    for (int i = 0; i < FINERY_COUNT; i++) {
+        assert((unsigned)finery[i].place < FINERY_PLACES && finery[i].name);
+        if (i < HOLLY_CROWN)
+            p.finery |= 1u << i;
+        wearFinery(&p, i, true);
+        assert(finerOn(&p, finery[i].place) == i && validFinery(&p) == ownsFinery(&p, i));
+        wearFinery(&p, i, false);
+        assert(finerOn(&p, finery[i].place) == -1 && validFinery(&p));
+    }
+    p.dressed = FINERY_COUNT + 1;
+    assert(!validFinery(&p));
+    p.dressed = 1u << (FINERY_PLACES * WORN_SHIFT);
+    assert(!validFinery(&p));
+    p = (Save){.flags = DEED};
+    for (int i = 1; i < FURNITURE_IDS; i++) {
+        const Furnishing *piece = pieceInfo(i);
+        assert(piece && piece->name && piece->source);
+    }
+    assert(!knownDesign(&p, FURNITURE_IDS));
+    p.room.item[OCHRE_JUG] = PUT_AWAY;
+    assert(validLayout(&p));
+    p.room.item[OCHRE_JUG] = BAY_LAST + 1;
+    assert(!validLayout(&p));
+    p.room.item[OCHRE_JUG] = 3u << 8 | SILL_FIRST;
+    assert(!validLayout(&p));
+    for (int k = 0; k < ARMS; k++) {
+        p.arms = (unsigned)ARM_READY << k;
+        assert(!validTrove(&p));
+        p.arms |= (unsigned)ARM_STEPS << (2 * k);
+        assert(validTrove(&p) && ownsArm(&p, k) && wields(&p, k));
+    }
+    p.arms = ARMS_BITS + 1;
+    assert(!validTrove(&p));
+    assert(armOf(0) < 0 && armOf(MAUL) == NUMBER_NINE && armOf(MAUL + 1) < 0);
+    printf("PASS inventory: %d goods, %d outfits, %d accessories, %d arms and %d furnishings\n",
+           ngoods, noutfits, FINERY_COUNT, ARMS, FURNITURE_IDS - 1);
+}
+
+static void checkLivelihoods(void) {
+    Save p = {.tackle = MET_FATHOM};
+    for (int k = 0; k < NEW_FISH; k++) {
+        int id = k + OLD_FISH, size = fishes[id].high;
+        assert(size > 0 && size < 128 && fishes[id].low <= size);
+        p.shoal[k / 4] |= (unsigned)size << (7 * (k % 4));
+        assert(validFish(&p) && fishBest(&p, id) == size);
+    }
+    for (int i = 0; i < FISH_WORDS; i++) {
+        int unused = 7 * ((i == NEW_FISH / 4) ? NEW_FISH % 4 : 4);
+        p.shoal[i] |= 1u << unused;
+        assert(!validFish(&p));
+        p.shoal[i] &= ~(1u << unused);
+    }
+    for (int i = 1; i <= DISHES; i++) {
+        assert(dishes[i].name && dishes[i].coins > 0);
+        for (int j = 0; j < IN_THE_POT; j++)
+            assert((unsigned)dishes[i].needs[j] <= LARDER);
+    }
+    p = (Save){0};
+    for (int i = 0; i < BUSINESSES; i++) {
+        Business b = business(&p, i);
+        assert(b.name && b.place && (unsigned)b.site < SITES && b.waiting == 0 && !b.owned);
+        for (int j = 0; j < i; j++)
+            assert(strcmp(business(&p, j).name, b.name));
+    }
+    for (int i = 0; i < TRADES_OPEN; i++) {
+        assert(tradeTill(&p, i));
+        for (int j = 0; j < i; j++)
+            assert(tradeTill(&p, i) != tradeTill(&p, j));
+    }
+    printf("PASS livelihoods: %d businesses, %d dishes, %d fish (%d new records of %d)\n",
+           BUSINESSES, DISHES, FISH_KINDS, NEW_FISH, 4 * FISH_WORDS);
+}
+
+static void checkPeopleAndPlaces(void) {
+    static Game g;
+    init(&g);
+    assert(!contactMask(0) && !contactMask(CONTACTS + 1) && !contactMask(UINT_MAX));
+    int questions = 0;
+    for (int i = 1; i <= CONTACTS; i++) {
+        unsigned mask = contactMask(i);
+        assert(mask & 1);
+        questions += __builtin_popcount(mask) - 1;
+    }
+    for (int n = 0; n < RESIDENTS; n++)
+        assert((unsigned)actorSite(n) < SITES && actorIndex(actorSite(n)) == n);
+    for (int i = 0; i < PLATE_COUNT; i++)
+        assert((unsigned)folio[i].group < DIVISIONS);
+    for (int i = 0; i < FOLK_WORDS; i++)
+        g.p.folkMet[i] = g.p.folkKnown[i] = catalogueMask(FOLK_PAGES, i);
+    assert(research(&g.p, PLATE_COUNT - 1) == FIELD_NOTE);
+    assert(!bookHas(&g.p, PLATE_COUNT) && !bookHas(&g.p, -1));
+    int leaves[PLATE_COUNT], total = 0;
+    for (int group = 0; group < DIVISIONS; group++) {
+        int n = leafNumbers(&g.p, group, leaves);
+        for (int i = 0; i < n; i++) {
+            assert((unsigned)leaves[i] < PLATE_COUNT && (!i || leaves[i] > leaves[i - 1]));
+            total += leaves[i] >= LEAF_FOLK;
+        }
+    }
+    assert(total == FOLK_PAGES);
+    assert(!leafNumbers(&g.p, DIVISIONS, leaves));
+    int high = 0, where = -1;
+    for (int a = 0; a < AREAS; a++) {
+        assert(places[a].name && *places[a].name);
+        g.p.area = a;
+        short ids[SPOTS_MAX];
+        int n = spotList(&g, ids);
+        // At capacity the public list might be silently truncating a place.
+        if (n == SPOTS_MAX)
+            fprintf(stderr, "Review the local map limit in %s\n", places[a].name);
+        assert(n < SPOTS_MAX);
+        for (int k = 0; k < n; k++) {
+            assert((unsigned)ids[k] < SITES);
+            for (int j = 0; j < k; j++)
+                assert(ids[j] != ids[k]);
+        }
+        if (n > high)
+            high = n, where = a;
+        assert(mapSpot(&g, mapRows(&g)) == -1);
+    }
+    assert(where >= 0);
+    printf("PASS %d contacts, %d topics, %d leaves, %d actors, %d enemy records, %d sounds\n",
+           CONTACTS, questions, PLATE_COUNT, RESIDENTS, ENCOUNTERS, BAND_NOTE);
+    printf("PASS %d areas, %d sites, local list sample %d of %d at %s, Game %zu Save %zu bytes\n",
+           AREAS, SITES, high, SPOTS_MAX, places[where].name, sizeof(Game), sizeof(Save));
+}
+
+int main(int argc, char **argv) {
+    if (argc != 1 && (argc != 2 || strcmp(argv[1], "--bounds")))
+        return 2;
+    world();
+    checkWords();
+    checkStories();
+    checkJobs();
+    checkCatalogues();
+    checkPossessions();
+    checkLivelihoods();
+    checkPeopleAndPlaces();
+    puts("PASS stable tags, story rows, job packing, people, tunes, waybells and marks");
+    // What it is, how much there is, how much there can be, and about how much ten releases use
+    const struct {
+        const char *name;
+        int used, room, ten;
+    } all[] = {
+        {"jobs", JOB_END - 1, 255, 30},
+        {"side notices", LIST_SIDES, 32 * SIDE_WORDS, 20},
+        {"waybells", FAR_STOPS, 64, 10},
+        {"furniture tags", FURNITURE_IDS - 1, 58, 10},
+        {"wearable IDs", FINERY_COUNT, WORN_MASK - 1, 10},
+        {"stories", QUEST_COUNT, storyRoom(), 20},
+        {"people with a page", FOLK_PAGES, 32 * FOLK_WORDS, 45},
+        {"marked places", NMARKS, 32 * MARK_WORDS, 20},
+        {"tunes", THEMES, 32 * TUNE_WORDS, 25},
+        {"bytes in the longest save", longestSave(), saveRoom(), 700},
+        {"pictures in the storybook", STORY_PRINTS, 64 * PRINT_WORDS, 25},
+    };
+    bool full = false;
+    for (int i = 0; i < COUNT(all); i++) {
+        const int left = all[i].room - all[i].used;
+        full |= left < all[i].ten;
+        printf("%s %s: %d of %d, %d left\n", left < all[i].ten ? "FAIL" : "PASS", all[i].name, all[i].used, all[i].room, left);
+    }
+    if (argc == 1 && !quickEnough())
+        return 1;
+    return full;
+}

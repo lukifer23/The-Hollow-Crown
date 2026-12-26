@@ -71,7 +71,11 @@ enum {
     OX_TOKEN = 45,
     FIRST_HIDE = 46,
     CROOK_REST = 47,
-    NMARKS
+    NMARKS,
+    // Inscriptions are kept in five banks, because they were found in that order.
+    // Everything from the sixty-fifth on goes in the last one.
+    FAR_MARKS = 64,
+    MARK_WORDS = 4
 };
 enum {
     SITE_MARKER,

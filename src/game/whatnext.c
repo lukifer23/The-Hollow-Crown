@@ -105,8 +105,10 @@ int whatNext(const Game *g, int turn, Idea out[IDEAS_SHOWN]) {
     if (next != now)
         add(out, &n, IDEAS_SHOWN, IDEA_CHAPTER, next);
     add(out, &n, IDEAS_SHOWN, IDEA_HELLO, nextFolk(p));
+    int states[FAR_STOPS];
+    farStates(p, states);
     for (int i = 0; i < FAR_STOPS; i++)
-        if (farState(p, i) == PLACE_NEW && !farStops[i].danger)
+        if (states[i] == PLACE_NEW && !farStops[i].danger)
             fresh[places++] = i;
     for (int i = 0; i < ERRANDS; i++)
         if (calm(i) && errandSite(g, i) >= 0)

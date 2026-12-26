@@ -80,12 +80,14 @@ void farMapPanel(const Game *g) {
     snprintf(count, sizeof count, "%d places found", farFound(p));
     label(604 - textWidth(count, 0), 20, 0, TEAL, "%s", count);
     paper();
+    int states[FAR_STOPS];
+    farStates(p, states);
     for (int i = 0; i < FAR_STOPS; i++)
-        if (farStops[i].from >= 0 && farState(p, i) != PLACE_HIDDEN)
-            trodden(farStops + farStops[i].from, farStops + i, farState(p, i) == PLACE_BEEN);
+        if (farStops[i].from >= 0 && states[i] != PLACE_HIDDEN)
+            trodden(farStops + farStops[i].from, farStops + i, states[i] == PLACE_BEEN);
     for (int i = 0; i < FAR_STOPS; i++) {
         const FarStop *s = farStops + i;
-        int state = farState(p, i);
+        int state = states[i];
         if (state == PLACE_HIDDEN)
             continue;
         bool hot = g->far.at == i;
@@ -104,7 +106,7 @@ void farMapPanel(const Game *g) {
     int story = p->area, quest = completed(p, p->tracked) ? nextStory(p) : p->tracked;
     const Task *deed = quest >= 0 ? journeysEnd(g, quest, &story) : NULL;
     int star = deed ? farStopOf(story) : -1;
-    if (star >= 0 && farState(p, star) != PLACE_HIDDEN) {
+    if (star >= 0 && states[star] != PLACE_HIDDEN) {
         int sx = farStops[star].x - 21, sy = farStops[star].y - 21 + (int)(2.5f * sinf(g->poseTime * DT * 2.4f));
         for (int k = 0; k < 2; k++) { // Eight points, red round gold
             int r = k ? 9 : 12;
@@ -125,7 +127,7 @@ void farMapPanel(const Game *g) {
     inkFace((Point){x + 2, y - 16}, (Point){x + 18, y - 11}, (Point){x + 2, y - 5}, 0xff5a4e, 255);
 
     const FarStop *s = farStops + g->far.at;
-    int state = farState(p, g->far.at);
+    int state = states[g->far.at];
     label(34, 341, 1, GOLD, "%s", g->far.at == MAP_INN && (p->inn & OWN_INN) ? innTitle(p) : g->far.at == MAP_INN ? "The old inn" : places[s->area].name);
     const char *tag = g->far.at == star ? "Your story goes on here" : g->far.at == here ? (g->far.ring ? bellName(here) : "You are here") : state == PLACE_NEW ? "Somewhere new!" : g->far.ring ? bellName(g->far.at) : s->danger ? "Only if you want to" : "";
     label(604 - textWidth(tag, 0), 347, 0, g->far.at == star ? GOLD : state == PLACE_NEW ? RUST : TEAL, "%s", tag);

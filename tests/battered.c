@@ -12,6 +12,7 @@
 #undef NDEBUG
 #endif
 #include "game.h"
+#include "savebounds.h"
 #include <assert.h>
 #include <fcntl.h>
 #include <stdlib.h>
@@ -19,7 +20,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-enum { FULL = 4097, HEADER = 16 };
+enum { FULL = CROWN_BANK_BYTES + 1, HEADER = 16 };
 typedef struct {
     unsigned char b[FULL];
     int n;
@@ -208,7 +209,7 @@ int main(int argc, char **argv) {
         unlink("bad/dawn-0-0.save"), unlink("bad/dawn-0-1.save");
         assert(writeSave(0, &now));
         Bytes good = slurp("bad/dawn-0-1.save"), a;
-        assert(good.n > HEADER);
+        assert(good.n > HEADER && good.n < FULL);
         for (attempt = 0; attempt < each; attempt++) {
             Save got;
             if (byAccident(&a, &good, &older)) {
@@ -223,7 +224,7 @@ int main(int argc, char **argv) {
                 int how = load(0, &got);
                 if (how > 0 && memcmp(&got, &now, sizeof got))
                     fail("the wrong save opened");
-                if (how <= 0 && word(&a, 4) == word(&good, 4) && a.n <= 4096 && a.n >= 16)
+                if (how <= 0 && a.n >= HEADER && a.n <= CROWN_BANK_BYTES && word(&a, 4) == word(&good, 4))
                     fail("the good save beside it didn't open");
             }
             onPurpose(&a, &good);
