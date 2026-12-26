@@ -240,7 +240,7 @@ static void onTheRoad(char *list) {
         float x, z, face, ex, ey, ez, ew, ep;
         assert(sscanf(s, "%39s %x %f %f %f %19s %d %d %f %f %f %f %f", name, &bits, &x, &z, &face, what, &n, &clock, &ex, &ey, &ez, &ew, &ep) == 13);
         Save p = everywhere;
-        p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL, p.post = bits;
+        p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL, p.post = bits, p.warm = 0;
         p.area = !strcmp(what, "road") || !strcmp(what, "puff") || !strcmp(what, "end") ? OLD_ROAD : SORTING_ROOM, p.x = x, p.z = z, p.yaw = face, p.clock = clock;
         p.flags |= COMPANION, p.resting = 0;
         static Game h;
@@ -258,6 +258,41 @@ static void onTheRoad(char *list) {
             for (int t = 0; t < 20; t++)
                 step(&h, (Cmd){0});
         }
+        h.notice = 0;
+        for (int i = 0; i < 12; i++)
+            __real_frame(&h);
+        where = (V){ex, ey, ez}, toward = ew, tipped = ep, placed = ey != 0;
+        __real_frame(&h);
+        placed = false;
+        picture(name);
+    }
+}
+// WARM="..." is Warm Rock, with p->warm. "talk" n counts from WARM_RIDE, "class" is ten times the lesson and how far in, "nest" n is an egg
+static void atWarmRock(char *list) {
+    for (char *s = strtok(list, ";"); s; s = strtok(NULL, ";")) {
+        char name[40], what[20];
+        int n, clock;
+        unsigned bits;
+        float x, z, face, ex, ey, ez, ew, ep;
+        assert(sscanf(s, "%39s %x %f %f %f %19s %d %d %f %f %f %f %f", name, &bits, &x, &z, &face, what, &n, &clock, &ex, &ey, &ez, &ew, &ep) == 13);
+        Save p = everywhere;
+        p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL, p.post = POST_BITS, p.warm = bits;
+        p.area = !strcmp(what, "ferry") ? OLD_ROAD : !strcmp(what, "map") && n ? n : WARM_ROCK, p.x = x, p.z = z, p.yaw = face, p.clock = clock;
+        p.flags |= COMPANION, p.resting = 0;
+        static Game h;
+        h = (Game){.p = p, .opt = {.mode = 1, .res = 2, .steady = true}};
+        resume(&h, h.p);
+        h.p.x = x, h.p.z = z, h.p.yaw = h.face = face, h.page = PLAY;
+        for (int t = 0; t < 40; t++)
+            step(&h, (Cmd){0});
+        if (!strcmp(what, "talk"))
+            interact(&h, WARM_RIDE + n), h.speaking = 400, h.warm.look = n == WARM_EDGE - WARM_RIDE && !(bits & LAMPS_SEEN) ? 30 : 0;
+        else if (!strcmp(what, "class"))
+            h.page = CLASS_PAGE, h.warm.class_ = n / 10, h.warm.move = n % 10 + 1, h.warm.copy = classMoves[n / 10][n % 10], h.warm.wait = 26;
+        else if (!strcmp(what, "map"))
+            h.page = MAP;
+        else if (!strcmp(what, "nest"))
+            interact(&h, NEST_EGG + n), h.warm.choice = 2;
         h.notice = 0;
         for (int i = 0; i < 12; i++)
             __real_frame(&h);
@@ -367,6 +402,10 @@ bool __wrap_frame(Game *g) {
     }
     if (getenv("POT")) {
         atTheTeapot(strdup(getenv("POT")), false);
+        exit(0);
+    }
+    if (getenv("WARM")) {
+        atWarmRock(strdup(getenv("WARM")));
         exit(0);
     }
     if (getenv("POST")) {

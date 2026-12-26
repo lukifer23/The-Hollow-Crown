@@ -139,7 +139,7 @@ bool valid(const Save *p) {
         return false;
     if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p) || !validTern(p) ||
         !validWind(p) || !validWatch(p) || !validSky(p) || !validKeeper(p) || !validPrinter(p) ||
-        !validGully(p) || !validSecond(p) || !validThreads(p) || !validYear(p) || !validBand(p) || !validParlors(p) || !validTogether(p) || !validOsier(p) || !validSnowfair(p) || !validTeapot(p) || !validSea(p) || !validPlaytime(p) || !validTopsy(p) || !validUm(p) || !validSkyful(p) || !validNews(p) || !validHeard(p) || !validHop(p) || !validPost(p) || !validFolk(p) || !validTrove(p) || !validSkies(p) || !validPets(p) || !validSnug(p) || !validPot(p) || !validFish(p) || !validShow(p) || !validIsles(p) || !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validChoir(p) || !validCrypt(p) || !validFrost(p) || !validBriar(p) || !validWild(p) || !validCourt(p) || !validInn(p) || !validEmber(p) || !validDeep(p) || !validCoast(p) || !validCity(p) || !validTable(p) || !validAgain(p) || !validHomes(p) || !validCottage(p) || !validCompany(p) || !validClub(p) || p->bells & ~FIRST_BELLS || p->moreBells & ~MORE_BELLS || !validCalls(p) || !validFarCalls(p) || !validWilds(p) || !validFinery(p) || (unsigned)p->followArea > AREAS || (p->followArea && (p->followFlag || p->followPlace || p->followWork)) || !validJobs(p) || !validName(p))
+        !validGully(p) || !validSecond(p) || !validThreads(p) || !validYear(p) || !validBand(p) || !validParlors(p) || !validTogether(p) || !validOsier(p) || !validSnowfair(p) || !validTeapot(p) || !validSea(p) || !validPlaytime(p) || !validTopsy(p) || !validUm(p) || !validSkyful(p) || !validNews(p) || !validHeard(p) || !validHop(p) || !validPost(p) || !validWarm(p) || !validFolk(p) || !validTrove(p) || !validSkies(p) || !validPets(p) || !validSnug(p) || !validPot(p) || !validFish(p) || !validShow(p) || !validIsles(p) || !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validChoir(p) || !validCrypt(p) || !validFrost(p) || !validBriar(p) || !validWild(p) || !validCourt(p) || !validInn(p) || !validEmber(p) || !validDeep(p) || !validCoast(p) || !validCity(p) || !validTable(p) || !validAgain(p) || !validHomes(p) || !validCottage(p) || !validCompany(p) || !validClub(p) || p->bells & ~FIRST_BELLS || p->moreBells & ~MORE_BELLS || !validCalls(p) || !validFarCalls(p) || !validWilds(p) || !validFinery(p) || (unsigned)p->followArea > AREAS || (p->followArea && (p->followFlag || p->followPlace || p->followWork)) || !validJobs(p) || !validName(p))
         return false;
 #define CHECK(n, m)                                                                                \
     if ((unsigned)p->n > m)                                                                        \
@@ -330,6 +330,7 @@ enum {
     EVERYBODY_HEARD = 0x200045, // And 46, and 47. See heard.h
     FLYING_LESSONS = 0x200048,  // See hophill.h
     OLD_POST = 0x200051,       // See postroads.h
+    WARM_WELCOME = 0x200052,   // See warmrock.h
     MORE_FOLK_MET = 0x200049,  // The other four words, and the other four again. Up to 0x200050
     FINERY_WORN = 0x210001,
     AREA_FOLLOWED = 0x210002,
@@ -381,7 +382,7 @@ enum {
     // partnership, dispatch, leads, visited and copied words, active place and sign route.
     TAGGED = 4 + 3 + 1 + 11 + 2 + 6 + 2 + STORY_WORDS + COUNT(((Save *)0)->visited) +
         COUNT(((Save *)0)->roads) + 2 + (FIELD_PAGES / 2) + 3 + WING_PAGES + FIND_WORDS + 2 +
-        COUNT(((Save *)0)->valves) + JOB_SLOTS + 2 + LEDGER_LINES + 4 + ROAD_PAGES + 4 + 2 + 2 + 3 + 1 + 1 + 1 + 1 + 1 + 2 + 3 + 4 + 5 + 1 + 7 + WILD_PAGES + 1 + NEWS_WORDS + 24 + 2 * MORE_FOLK,
+        COUNT(((Save *)0)->valves) + JOB_SLOTS + 2 + LEDGER_LINES + 4 + ROAD_PAGES + 4 + 2 + 2 + 3 + 1 + 1 + 1 + 1 + 1 + 2 + 3 + 4 + 5 + 1 + 7 + WILD_PAGES + 1 + NEWS_WORDS + 26 + 2 * MORE_FOLK,
     MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
@@ -663,6 +664,14 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 if (!value)
                     return -1;
                 r->p.heard[tag - EVERYBODY_HEARD] = value;
+                continue;
+            }
+            if (tag == WARM_WELCOME) {
+                if (value & ~(unsigned)WARM_BITS)
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.warm = value;
                 continue;
             }
             if (tag == OLD_POST) {
@@ -2174,6 +2183,10 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (val->p.post) {
             put(&b, OLD_POST);
             put(&b, val->p.post);
+        }
+        if (val->p.warm) {
+            put(&b, WARM_WELCOME);
+            put(&b, val->p.warm);
         }
         if (val->p.dressed) {
             put(&b, FINERY_WORN);

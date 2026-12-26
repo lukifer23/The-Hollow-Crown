@@ -113,6 +113,7 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [BACK_CUPBOARD] = {"The Back of the Cupboard", CUP_WIDE, CUP_DEEP, true},
                              [SORTING_ROOM] = {"The Sorting Office", OFFICE_WIDE, OFFICE_DEEP, true},
                              [OLD_ROAD] = {"The Old Post Road", ROAD_WIDE, ROAD_DEEP, false},
+                             [WARM_ROCK] = {"Warm Rock", WARM_WIDE, WARM_DEEP, false},
                              [HOP_HILL] = {"Hop Hill", HILL_WIDE, HILL_DEEP, false},
                              [DARK_BIT] = {"The Dark Bit", DARK_WIDE, DARK_DEEP, true},
                              [TREASURE_HALL] = {"The Treasure Cellar", 13, 12, true},
@@ -898,6 +899,21 @@ const Site sites[SITES] = {
     [DAY_OUT + 8] = {KINGS_REST, -6, -10.4f, 0xffb27a, "Whatsername  /  Writing it all down", ""},
     [SUPPER_GUEST] = {FIELD, 13.5f, -7.5f, 0xb9a8ff, "Nought  /  Came for supper", ""},
     [OFFICE_DOOR] = {HOP_HILL, -3.1f, 17.2f, 0xffd66e, "A very small door", ""},
+    [WARM_RIDE] = {OLD_ROAD, 1, 28.9f, 0xffb070, "Down the old road, with Parcel", ""},
+    [WARM_HOME] = {WARM_ROCK, 0, -17.6f, 0xffd66e, "Back to the old post road", ""},
+    [PARCEL] = {WARM_ROCK, 2.2f, -13, 0xf0b84a, "Parcel  /  Very sorry they're late", ""},
+    [SCORCH] = {WARM_ROCK, -4.7f, 8.6f, 0xff9a5a, "Nan Scorch  /  Teacher", ""},
+    [LITTLE_ONES] = {WARM_ROCK, 1.2f, 5.2f, 0xf2cf58, "A very small class", ""},
+    [POOL_TAP] = {WARM_ROCK, -7.6f, -6.0f, 0x7fd0e6, "Turn the tap", ""},
+    [POOL_TAP + 1] = {WARM_ROCK, -9.4f, 0.4f, 0x7fd0e6, "Turn the tap", ""},
+    [POOL_TAP + 2] = {WARM_ROCK, -7.6f, 6.8f, 0x7fd0e6, "Turn the tap", ""},
+    [SOAK_STEP] = {WARM_ROCK, -9.7f, 3.5f, 0x9ae6df, "Boots off, toes in", ""},
+    [NEST_EGG] = {WARM_ROCK, 7.9f, -7.4f, 0xe8c26c, "An egg that hums", ""},
+    [NEST_EGG + 1] = {WARM_ROCK, 10.7f, -3.6f, 0xe8c26c, "An egg with cold feet", ""},
+    [NEST_EGG + 2] = {WARM_ROCK, 11.7f, 0.7f, 0xe8c26c, "An egg that likes the sun", ""},
+    [NEST_EGG + 3] = {WARM_ROCK, 10.8f, 4.9f, 0xe8c26c, "An egg that's listening", ""},
+    [NEST_EGG + 4] = {WARM_ROCK, 8.2f, 8.6f, 0xe8c26c, "An egg that likes company", ""},
+    [WARM_EDGE] = {WARM_ROCK, 0, 16.2f, 0x9fdcf0, "See what they're looking at", ""},
     [OFFICE_OUT] = {SORTING_ROOM, 0, -5.2f, 0xffd66e, "Out to Hop Hill", ""},
     [EXPRESS] = {SORTING_ROOM, -2.6f, -.6f, 0xffb27a, "Express  /  The fast ones", ""},
     [SORT_TABLE] = {SORTING_ROOM, 2.7f, -.6f, 0xffe38a, "The sorting table", ""},
@@ -1647,5 +1663,5 @@ Site liveSite(const Game *g, int id) {
     return s;
 }
 bool openAir(int area) {
-    return area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == OSIER_TOWN || area == SNOW_FAIR || area == HOP_HILL || area == OLD_ROAD || area == BACK_YARD || area == HIGH_TIDE || hollowOf(area) >= 0;
+    return area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == OSIER_TOWN || area == SNOW_FAIR || area == HOP_HILL || area == OLD_ROAD || area == WARM_ROCK || area == BACK_YARD || area == HIGH_TIDE || hollowOf(area) >= 0;
 }

@@ -2201,3 +2201,13 @@ least(late,"theyAllFit",(150,60,500,280),lambda r,g,b:r>190 and 130<g<210 and b<
 least(late,"somebodyLitTheirs",(400,240,640,330),lambda r,g,b:r>190 and g>130 and b<140,20) # A long way off
 assert len({late[k].tobytes() for k in late}) == 10
 print("PASS one snail, nine lamps and somebody a long way off")
+warm = capture(("myBestHandwriting","mindThePaving","warmAsToast","tailPlease","threeAahs","ting","whatWouldItLike","againAgain","onlyForAMinute","everybodyCopies","aVerySmallClass","readItAgain","allInARow","itsUs"), width=640, route="build/warmrock.txt", index="build/warmrock-points.txt", verify=True)
+brassy = lambda r,g,b:r>170 and 110<g<215 and b<110 and r>b+80
+least(warm,"readItAgain",(200,60,460,290),brassy,4000) # Parcel, all of them, with a head on
+least(warm,"tailPlease",(200,60,520,290),lambda r,g,b:r<100 and g<95 and 45<b<120 and abs(r-g)<25,3000) # Nan's as black as coal
+least(warm,"aVerySmallClass",(200,40,460,290),lambda r,g,b:r>190 and g>160 and b<120,300) # Smudge is yellow
+least(warm,"aVerySmallClass",(0,40,260,300),lambda r,g,b:b>140 and r>100 and g<r and b>g+30,900) # Doze isn't
+assert ImageChops.difference(warm["ting"], warm["againAgain"]).crop((200, 100, 460, 290)).getbbox()
+least(warm,"itsUs",(180,100,460,280),lambda r,g,b:r>190 and g>130 and b<150,120) # Nine of them, a long way off
+assert len({warm[k].tobytes() for k in warm}) == 14
+print("PASS six dragons, three small ones and somewhere to be home")

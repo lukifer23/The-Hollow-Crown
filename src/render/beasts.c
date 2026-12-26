@@ -28,6 +28,10 @@ void bellwingFold(Joint *tip, const Joint *arm, int side, float angle) {
 // Grown up, on the same bones. A longer neck and longer legs, a good deal more
 // wing, and the head stays the size it always was. That's how you know who it is.
 static bool grownUp;
+static const Color *borrowed; // Six colors, for anybody who isn't Cinder. HIDE to MEMBRANE
+void drakeCoat(const Color *coat) {
+    borrowed = coat;
+}
 void bellwingGrown(bool on) {
     grownUp = on;
 }
@@ -37,7 +41,7 @@ static void swell(Joint *j, V hinge, float x, float y, float z) {
     j->pos = addV(pivot, scaleV(vector(j, hinge), -1));
 }
 static void grownBits(const Joint *p, float t) {
-    const Color hide = 0x22a8ad, ridge = 0x20687f, horn = 0xffe1a1, belly = 0xffd68d;
+    const Color hide = borrowed ? borrowed[HIDE] : 0x22a8ad, ridge = borrowed ? borrowed[RIDGE] : 0x20687f, horn = borrowed ? borrowed[CREST] : 0xffe1a1, belly = borrowed ? borrowed[BELLY] : 0xffd68d;
     const float k = sqrtf(p[BODY].x.x * p[BODY].x.x + p[BODY].x.y * p[BODY].x.y + p[BODY].x.z * p[BODY].x.z);
     const V low = transform(p + BODY, (V){0, .98f, .3f}), high = transform(p + SKULL, (V){0, 1.2f, .42f}), mid = addV(scaleV(addV(low, high), .5f), scaleV(p[BODY].z, -.1f));
     linkBeam(low, mid, .31f * k, .225f * k, 9, hide);
@@ -50,7 +54,7 @@ static void grownBits(const Joint *p, float t) {
     for (int i = 0; i < 4; i++) { // And the crest, down the back of it
         const float u = .1f + .27f * i;
         const V m = addV(addV(scaleV(low, 1 - u), scaleV(high, u)), scaleV(p[BODY].z, -.2f - .09f * sinf(PI * u)));
-        linkBeam(m, addV(m, addV(scaleV(p[BODY].y, .16f), scaleV(p[BODY].z, -.17f))), .075f * k, .012f * k, 5, i % 2 ? 0xffac36 : ridge);
+        linkBeam(m, addV(m, addV(scaleV(p[BODY].y, .16f), scaleV(p[BODY].z, -.17f))), .075f * k, .012f * k, 5, i % 2 ? (borrowed ? borrowed[SAFFRON] : 0xffac36) : ridge);
     }
     for (int s = -1; s <= 1; s += 2) { // Horns. They ring, very slightly
         const V a = transform(p + SKULL, (V){.2f * s, 1.72f, .4f}), b = transform(p + SKULL, (V){.3f * s, 1.98f, .1f}), c = transform(p + SKULL, (V){.27f * s, 2.16f + .01f * sinf(t), -.3f});
@@ -60,9 +64,12 @@ static void grownBits(const Joint *p, float t) {
 }
 static void drawDrake(V origin, float angle, float t, float size, float flight, float call,
                       bool nest, float bank, Point grade, bool traveling, int worn) {
-    static const Color colors[] = {[HIDE] = 0x22a8ad,  [RIDGE] = 0x20687f,   [BELLY] = 0xffd68d,
-                                   [CREST] = 0xffe1a1, [SAFFRON] = 0xffac36, [MEMBRANE] = 0xf57531,
-                                   [AMBER] = 0xffad30, [ONYX] = 0x15122b,    [GLINT] = 0xffffff};
+    Color colors[] = {[HIDE] = 0x22a8ad,  [RIDGE] = 0x20687f,   [BELLY] = 0xffd68d,
+                      [CREST] = 0xffe1a1, [SAFFRON] = 0xffac36, [MEMBRANE] = 0xf57531,
+                      [AMBER] = 0xffad30, [ONYX] = 0x15122b,    [GLINT] = 0xffffff};
+    if (borrowed)
+        for (int i = HIDE; i <= MEMBRANE; i++)
+            colors[i] = borrowed[i];
     Rig r;
     paintRig(&r, colors, COUNT(colors));
     Joint *p = r.pose;

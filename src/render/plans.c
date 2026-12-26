@@ -1114,6 +1114,26 @@ void underMap(Game *g) {
                : !(p->post & SORTED_POST) ? "Six letters to sort. Match the wax and the stamp."
                                           : "The round door goes to the old road. The round table's for keepsakes.";
         break;
+    case WARM_ROCK:
+        for (int i = 0; i < WARM_POOLS; i++) {
+            const WarmSpot *w = warmPools + i;
+            rect(mx(w->x - w->r * .8f), my(w->z + w->r * .8f), mx(w->x + w->r * .8f) - mx(w->x - w->r * .8f), my(w->z - w->r * .8f) - my(w->z + w->r * .8f), 0x58bfc4, 255);
+            if (!(p->warm & POOLS_RIGHT))
+                source(POOL_TAP + i, I_STOVE, GOLD);
+        }
+        source(WARM_HOME, I_HOME, CREAM);
+        source(PARCEL, I_PACK, p->warm & READ_REPLY ? CREAM : GOLD);
+        source(SCORCH, I_BOOK, warmTaught(p) == WARM_CLASSES ? CREAM : GOLD);
+        source(LITTLE_ONES, I_PEOPLE, CREAM);
+        source(SOAK_STEP, I_TEA, p->warm & SOAKED ? TEAL : GOLD);
+        for (int i = 0; i < WARM_NESTS; i++)
+            source(NEST_EGG + i, I_HEART, p->warm & (unsigned)NEST_COZY << i ? TEAL : GOLD);
+        source(WARM_EDGE, I_FAR, p->warm & LAMPS_SEEN ? TEAL : GOLD);
+        line = !(p->warm & MET_SCORCH)     ? "Nan Scorch is up at the north end, by the flat rock."
+               : !(p->warm & POOLS_RIGHT) ? "Three baths down the west side. Five nests down the east."
+               : warmNest(p) >= 0         ? "The baths are perfect. There are eggs to listen to, down the east side."
+                                          : "It was only meant to be for the evening.";
+        break;
     case OLD_ROAD:
         for (int i = 0; i < 60; i++) { // As much of it as there is
             const float z = -33 + i * 1.1f;
@@ -1718,6 +1738,7 @@ void underMap(Game *g) {
           : p->area == HOP_HILL                 ? "Over the stile"
           : p->area == SORTING_ROOM             ? "Under the old tower"
           : p->area == OLD_ROAD                 ? "The round door"
+          : p->area == WARM_ROCK                ? "The old post road"
           : p->area == SHED_ROOM                ? "Out to the fair"
           : hollowOf(p->area) >= 0              ? places[nuisances[hollowOf(p->area)].land].name
           : p->area == STARLESS                 ? "Fly home with Rime"

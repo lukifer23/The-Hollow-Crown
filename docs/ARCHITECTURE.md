@@ -1321,3 +1321,13 @@ The nine visitors are places of their own from `DAY_OUT` on. They're only solid 
 `postFirst` says which story has to come before this one, so that the needle always has somewhere to go. `roadBlocks` stops you where the light does.
 
 `witnessed()` holds 128 story cards now, and the bestiary has room for 256 people. Tags `0x200049` to `0x200050` are only written when they're needed, so an older save looks the same as it did.
+
+## Warm Rock
+
+[warmrock.c](../src/game/warmrock.c) has the story, the taps, the eggs and the lessons. [warmplan.c](../src/game/warmplan.c) says where things are, and [render/warmrock.c](../src/render/warmrock.c) draws them.
+
+`p->warm` is 15 bits, under save tag `0x200052`. The taps and lessons aren't saved until they're finished.
+
+The dragons are Cinder's model in other colors. `drakeCoat` lends one drawing six colors, and `NULL` gives Cinder hers back. `warmBlocks` only puts a dragon in your way while it's at home.
+
+`ownMap` in [country.h](../src/game/country.h) decides whether a place opens its own map. Everywhere does, except for open country, the cottage and the inn, so a new place can't be forgotten.

@@ -882,6 +882,8 @@ void scene(Game *g) {
         hillScene(g);
     else if (a == SORTING_ROOM)
         officeScene(g);
+    else if (a == WARM_ROCK)
+        warmScene(g);
     else if (a == OLD_ROAD)
         oldRoadScene(g);
     else if (a == DARK_BIT)

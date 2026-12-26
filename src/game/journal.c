@@ -43,7 +43,8 @@ const char *questTitle(int i) {
         [Q_TOPSY] = "The Other Way Up",
         [Q_UM] = "On the Tip of My Tongue",
         [Q_SKYFUL] = "Here I Come",
-        [Q_POST] = "The Old Post Roads"};
+        [Q_POST] = "The Old Post Roads",
+        [Q_WARM] = "Warm Rock"};
     return titles[i];
 }
 
@@ -58,6 +59,8 @@ const Task *questStep(const Game *g, int quest) {
     static const Task doors[] = {{0, RETURN, "Leave the inn"}, {0, LEAVE, "Leave your cottage"}};
     static const Task bloom = {0, -3, "Gather a starbloom"};
     const Save *p = &g->p;
+    if (quest == Q_WARM && !warmOpen(p)) // The post comes first
+        quest = Q_POST;
     if (quest == Q_POST && postFirst(p) != Q_POST)
         quest = postFirst(p);
     // A finished chapter can still describe a repeat visit. Its old
@@ -77,7 +80,7 @@ const Task *questStep(const Game *g, int quest) {
         return huntTask(p);
     if (p->area == OSIER_TOWN)
         return roadTo(OSIER_TOWN, FIELD);
-    if (p->area == HOP_HILL && (quest != Q_POST || !postTask(p, quest)))
+    if (p->area == HOP_HILL && !warmTask(p, quest) && (quest != Q_POST || !postTask(p, quest)))
         return hillTask(p) ? hillTask(p) : roadTo(HOP_HILL, HOME);
     if (p->area == SNOW_FAIR || p->area == SHED_ROOM)
         return roadTo(p->area, HOME);
@@ -272,7 +275,7 @@ const char *hintFor(const Game *g, int quest) {
     }
     if (p->area == SHED_ROOM)
         return "Choose something at the bench, and press A when the needle's over the mark. There's no such thing as a wrong stitch.";
-    if (p->area == HOP_HILL && (quest != Q_POST || !postHint(p, quest)))
+    if (p->area == HOP_HILL && !warmHint(p, quest) && (quest != Q_POST || !postHint(p, quest)))
         return hillHint(p);
     if (p->area == SNOW_FAIR)
         return p->made & FEASTED ? "The fair's staying as long as the snow does. Every game's free, and you can ring for supper whenever you like."
@@ -288,6 +291,8 @@ const char *hintFor(const Game *g, int quest) {
     if (p->area == THORNWILD)
         return "The camp is at the south end, and nothing crosses the gold line. The hunt book at Owlhold says what "
                "to look for. Read three signs and then look around.";
+    if (warmTask(p, quest) && warmHint(p, quest))
+        return warmHint(p, quest);
     if (postTask(p, quest) && postHint(p, quest))
         return postHint(p, quest);
     if ((skyfulTask(p, quest) || skyfulNow(g)) && skyfulHint(g, quest))

@@ -261,6 +261,7 @@ void oldRoadScene(const Game *g) {
         aglow(first);
     }
     hillCinder(g, t);
+    warmFerry(g);
 }
 
 // ---- Wax and stamp

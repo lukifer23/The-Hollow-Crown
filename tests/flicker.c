@@ -547,6 +547,31 @@ int main(int argc, char **argv) {
         }
         country = FIELD;
     }
+    if (MINE(331)) { // Warm Rock, from the first morning to everybody up at the edge
+        static const unsigned how[] = {GOT_REPLY | SAW_WARM, GOT_REPLY | SAW_WARM | MET_SCORCH, GOT_REPLY | SAW_WARM | MET_SCORCH | POOLS_RIGHT | EVERY_NEST, WARM_BITS & ~(LAMPS_SEEN | SOAKED), WARM_BITS, WARM_BITS};
+        allowed = .012f;
+        country = WARM_ROCK;
+        for (int k = 0; k < 6; k++) {
+            wide = WARM_WIDE + 4, deep = WARM_DEEP + 4;
+            g = (Game){0};
+            g.p = (Save){.hp = 100, .weapon = SWORD, .area = country, .x = 0, .z = -4, .flags = ARMED | DEED | HATCH, .drakeBond = 5, .hop = HOP_BITS & ~BROUGHT_ONE & ~GROWN_UP, .post = POST_BITS, .warm = how[k]};
+            g.page = k == 2 ? CLASS_PAGE : PLAY, g.poseTime = 77 + 40 * k;
+            g.hill = (HillTrip){.here = true, .x = -1.2f, .z = -4.6f, .yaw = 2, .settled = 1};
+            g.warm.tap[0] = k == 1 ? 2 : 0;
+            if (k == 2)
+                g.warm.copy = 1, g.warm.wait = 24;
+            if (k == 5)
+                g.warm.look = 200;
+            eye = (V){0, 2.6f, k < 3 ? -14 : 6};
+            nv = printCount = 0;
+            warmGround(), warmScene(&g);
+            assert(nv > 1500);
+            scan("Warm Rock", false, one ? 20 : 0);
+            places_++;
+        }
+        wide = deep = 1e9f;
+        country = FIELD;
+    }
     if (MINE(330)) { // The Sorting Office before and after, and the old road with none, some and all of it there
         static const unsigned how[] = {ASKED_POST | SAW_OFFICE, 0x1f, 0x1f | POST_LIT | POST_LIT << 1, 0x1f | EVERY_POST_LAMP, 0x1f | EVERY_POST_LAMP | EVERY_LETTER, POST_BITS};
         allowed = .012f;

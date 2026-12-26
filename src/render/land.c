@@ -450,6 +450,8 @@ void room(int a) {
         hillGround();
     else if (a == SORTING_ROOM)
         officeRoom();
+    else if (a == WARM_ROCK)
+        warmGround();
     else if (a == OLD_ROAD)
         oldRoadGround();
     else if (a == DARK_BIT)

@@ -6,9 +6,9 @@
 
 Walk, ride, glide and fly through an original 3D world. It's one player, made for children, and never needs the internet.
 
-* **53 stories** to follow, or ignore. Most have a way through without fighting, and anything dangerous has a red sign on it.
+* **54 stories** to follow, or ignore. Most have a way through without fighting, and anything dangerous has a red sign on it.
 * **35 waybells** to travel by, 20 fish to find, ten dinners to discover, eight businesses to own part of and a palace under the rug to fill.
-* **124 people and friends** to meet, and a book with a page for each of them.
+* **127 people and friends** to meet, and a book with a page for each of them.
 * **Four animals who are always pleased to see you,** a horse who comes when he's called, and dragons.
 * **No getting stuck.** Click a stick and it'll suggest five things to do, and light the way to whichever you pick.
 * **Nothing to buy** with real money, and nobody else can talk to whoever's playing.
@@ -24,6 +24,8 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 | Read or change the code | [How it's made](#engineering) |
 
 ## A look around
+
+![Four pictures of Warm Rock after dark: the round valley with a big golden dragon, three very small dragons on their mats, Cinder beside a silver dragon in the bath, and six dragons in a row looking at nine little lamps](docs/shots/warmrock/warmrock.jpg)
 
 ![Four pictures from the story: a snail in a blue post cap on a counter, Cinder and the traveler by a dark lamp with a paper moth asleep on it, Hettie reading a letter about a very long towel, and a row of lamps coming on a long way off in the dark](docs/shots/postroads/postroads.jpg)
 
@@ -123,6 +125,7 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 | Version | What changed |
 |---|---|
+| **1.29 · Warm Rock** | Joss has written back, and somebody's come to fetch it. Past the end of the old road there are six post dragons, three baths, five eggs, and a very small class that needs a teacher. |
 | **1.28 · The Old Post Roads** | A new campaign. There's a kettle on under the old tower, and a snail called Express with six letters that are three hundred years late. Sort them, light the old road, and take them to whoever's there now. |
 | **1.27 · Flying Lessons** | There's a stile in the back yard, and a hill behind it where the post used to teach its dragons to fly. Cinder has three lessons: Up, Fetch, and Mind the Curtains. Then you two decide how big she's going to be. |
 | **1.26 · Everybody Heard** | It's all anybody can talk about. Seventy-five people have something to say about the sky, and some of them know what you called your stars. And there's a teapot in the field: nine people from the Isles have come down to see where YOU live. |

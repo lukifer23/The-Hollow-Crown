@@ -143,6 +143,10 @@ void hillChecks(void); // See hophill.c
 void hillWalk(void);
 void oldRoadChecks(void); // See postroads.c
 void oldRoadWalk(void);
+void oldRoadHome(void);
+void upHopHill(void);
+void warmChecks(void); // See warmrock.c
+void warmWalk(void);
 void rouseRime(void);
 void backWithRime(void); // From Nought's. See isles.c
 void umWalk(void);

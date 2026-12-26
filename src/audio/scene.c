@@ -234,6 +234,10 @@ Soundscape listenTo(const Game *g) {
         s.theme = M_LONGROAD;
         s.wind = .18f;
         s.birds = 0;
+    } else if (a == WARM_ROCK) {
+        s.theme = g->page == CLASS_PAGE ? M_SMALLCLASS : M_WARMROCK;
+        s.water = .22f * nearSound(p, -11.6f, .4f, 9);
+        s.birds = .2f;
     } else if (a == HOP_HILL) {
         s.theme = M_TIPTOP;
         s.wind = hillWindy(g) ? .42f : .1f;

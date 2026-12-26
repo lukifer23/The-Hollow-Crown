@@ -899,11 +899,14 @@ void odysseyWalk(void) {
     assert(postOpen(&g.p) && samePages(pendingStories(&g.p), onePage(Q_POST)));
     oldRoadWalk();
     reached(Q_POST);
+    assert(samePages(finishedStories(&g.p), firstPages(Q_WARM)) && samePages(pendingStories(&g.p), onePage(Q_WARM)));
+    warmWalk();
+    reached(Q_WARM);
     assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT && !anyPages(g.index.missing));
-    mark("allFiftyThree");
+    mark("allFiftyFour");
     press(B);
     press(X);
     assert(g.page == PLAY && strstr(g.msg, "All quests complete"));

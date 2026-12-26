@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.29 · Warm Rock** | Joss has written back, and somebody's come to fetch it. Past the end of the old road there are six post dragons, three baths, five eggs, and a very small class that needs a teacher. |
 | **1.28 · The Old Post Roads** | A new campaign. There's a kettle on under the old tower, and a snail called Express with six letters that are three hundred years late. Sort them, light the old road, and take them to whoever's there now. |
 | **1.27 · Flying Lessons** | There's a stile in the back yard, and a hill behind it where the post used to teach its dragons to fly. Cinder has three lessons: Up, Fetch, and Mind the Curtains. Then you two decide how big she's going to be. |
 | **1.26 · Everybody Heard** | It's all anybody can talk about. Seventy-five people have something to say about the sky, and some of them know what you called your stars. And there's a teapot in the field: nine people from the Isles have come down to see where YOU live. |

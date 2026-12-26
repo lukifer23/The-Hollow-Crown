@@ -203,13 +203,16 @@ const Task *roadTo(int from, int to) {
     static const Task lane = {0, LANE_GATE, "The gate at the back of the yard"}, down = {0, LANE_OUT, "Down the lane, and home"}, shed = {0, SHED_DOOR, "The Making Shed"}, fairAgain = {0, SHED_OUT, "Out to the fair"};
     static const Task stile = {0, HILL_STILE, "The stile, on the west side of the yard"}, offHill = {0, HILL_OUT, "Over the stile, and home"};
     static const Task office = {0, OFFICE_DOOR, "The door under the tower"}, offOffice = {0, OFFICE_OUT, "Out to Hop Hill"}, oldRoad = {0, ROAD_DOOR, "The round door"}, offRoad = {0, ROAD_BACK, "Back to the post office"};
+    static const Task warmIn = {0, WARM_RIDE, "Down the old road, with Parcel"}, warmOut = {0, WARM_HOME, "Back to the old post road"};
+    if (from == WARM_ROCK && to != from)
+        return &warmOut;
     if (from == OLD_ROAD && to != from)
-        return &offRoad;
+        return to == WARM_ROCK ? &warmIn : &offRoad;
     if (from == SORTING_ROOM && to != from)
-        return to == OLD_ROAD ? &oldRoad : &offOffice;
+        return to == OLD_ROAD || to == WARM_ROCK ? &oldRoad : &offOffice;
     if (from == HOP_HILL && to != from)
-        return to == SORTING_ROOM || to == OLD_ROAD ? &office : &offHill;
-    if ((to == HOP_HILL || to == SORTING_ROOM || to == OLD_ROAD) && from != to) {
+        return to == SORTING_ROOM || to == OLD_ROAD || to == WARM_ROCK ? &office : &offHill;
+    if ((to == HOP_HILL || to == SORTING_ROOM || to == OLD_ROAD || to == WARM_ROCK) && from != to) {
         if (from == BACK_YARD)
             return &stile;
         to = BACK_YARD;

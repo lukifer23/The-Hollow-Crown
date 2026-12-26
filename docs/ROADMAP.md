@@ -90,7 +90,7 @@ The owner approved this on 24 December 2026. Each release is finished, tested an
 
 ### 1.26 to 1.53
 
-Approved the same day, and changed on 25 December 2026 to make room for mysteries, a pass over home, and a second house. 1.10, 1.30, 1.42 and 1.52 add nothing new and are for speed, saves, the story and a full check on a real Tekko.
+Approved the same day, and changed on 25 December 2026 to make room for mysteries, a pass over home, and a second house. 1.10, 1.30, 1.34 and 1.52 add nothing new and are for speed, saves, the story and a full check on a real Tekko.
 
 Every new place is looked over before its full checks: nothing flat, nothing that jumps about, and nothing you can't find.
 
@@ -101,67 +101,118 @@ Every new place is looked over before its full checks: nothing flat, nothing tha
 * [x] **1.26 · Everybody Heard.** [Seventy-five opinions, nine visitors and one for supper](TRAVELERS_GUIDE.md#everybody-heard).
 * [x] **1.27 · Flying Lessons.** [Cinder learns to glide, fetch and light lamps, and grows up if you'd both like that](TRAVELERS_GUIDE.md#flying-lessons).
 * [x] **1.28 · The Old Post Roads.** [A new campaign: six late letters, one very fast snail, and a road that comes back a lamp at a time](TRAVELERS_GUIDE.md#the-old-post-roads).
-* [ ] **1.29 · Warm Rock.** A dragon valley with nests, hot springs and a school for very small dragons.
+* [x] **1.29 · Warm Rock.** [A dragon valley with nests, hot baths and a school for very small dragons](TRAVELERS_GUIDE.md#warm-rock).
 * [ ] **1.30 · Safe and sound again.** Reliability.
 * [ ] **1.31 · Six kinds of dragon.** Each with a story and a page.
 * [ ] **1.32 · Wings and weather.** Better flying: races, rescues and cloud caves.
 * [ ] **1.33 · The grumbling peak.** Sky fights and a very big storm. It's dangerous up there, and it can still be settled without a fight.
-* [ ] **1.34 · A roost at home.** A dragon house by the cottage, and another pass over the cottage itself, inside and out. Somewhere quiet to come home to.
-* [ ] **1.35 · All the post delivered.** The finale. A hard flight in the dark, and what really happened on the first evening of the long night.
+* [ ] **1.34 · Room to grow.** Nothing new to find. Room in the towns, the saves and the storybook for everything below, and quicker saving. It comes first because it's easier now than later.
+* [ ] **1.35 · A roost at home.** A dragon house by the cottage, and another pass over the cottage itself, inside and out. Somewhere quiet to come home to.
+* [ ] **1.36 · All the post delivered.** The finale. A hard flight in the dark, and what really happened on the first evening of the long night.
 
 **Whodunits**
 
 Something's happened, and nobody's owning up. Look for clues, talk to people, and the casebook remembers what they said. Notice when two stories don't match, then get everybody together and say who it was. A wrong guess only means another look. These are real mysteries, with false trails and somebody who's hiding something. Whoever did it had a reason. They may have been afraid, or looking after somebody, or just wrong.
 
-* [ ] **1.36 · The casebook.** The first case, in Brindlewick, along with another pass over the town: better details, not lots more of them.
-* [ ] **1.37 · A key to the capital.** A second home, in King's Rest, and a case that's three hundred years old. Somebody in the palace refused the emperor's order. Who?
+* [ ] **1.37 · The casebook.** The first case, in Brindlewick, along with another pass over the town: better details, not lots more of them. There's a chase or a duel in it for anybody who wants one, and the same evidence for anybody who doesn't.
+* [ ] **1.38 · A key to the capital.** A second home, in King's Rest, and a case that's three hundred years old. Somebody in the palace refused the emperor's order. Who?
 
-More follow in 1.40, 1.46 and the city on stilts.
+More follow in 1.41, 1.46 and the city on stilts.
 
 **Friends and deep places**
 
-* [ ] **1.38 · The warden's trials.** New fights and team moves that take some skill. All optional.
-* [ ] **1.39 · Good company.** Friends, pets and dragons get better at helping and staying close.
-* [ ] **1.40 · Everybody's day.** Routines, birthdays, friendships and quarrels to mend. When everybody has somewhere to be, somebody wasn't there, so there's a case in one of the older towns.
-* [ ] **1.41 · Under the green water.** A lake to dive in, a village and a sunken theater. Quiet, strange and a bit eerie.
-* [ ] **1.42 · Safe and sound, third time.** Reliability, smoothness in the newest places, and one long read for continuity.
+* [ ] **1.39 · The warden's trials.** New fights and team moves that take some skill. All optional. The first smithing that changes how something you own behaves: one trade-off, shown before you pay, that can always be undone.
+* [ ] **1.40 · Good company.** Friends, pets and dragons get better at helping and staying close.
+* [ ] **1.41 · Everybody's day.** Routines, birthdays, friendships and quarrels to mend. When everybody has somewhere to be, somebody wasn't there, so there's a case in one of the older towns.
+* [ ] **1.42 · Under the green water.** A lake to dive in, a village and a sunken theater. Quiet, strange and a bit eerie.
 * [ ] **1.43 · The art pass.** The plainest places, faces, skies and rooms again.
-* [ ] **1.44 · Three schools of magic.** Frost, Glow and Growing, each with a teacher, a place and puzzles.
+* [ ] **1.44 · Three schools of magic.** Frost, Glow and Growing, each with a teacher, a place and puzzles. Each is learned from a person, used somewhere old, and useful in a fight. [How the older ideas fit](#the-ashen-kingdom).
 * [ ] **1.45 · The traveling fair.** It moves from town to town. One of the silly ones.
 
 **The far shore**
 
 * [ ] **1.46 · A ship with a kitchen.** Built with friends from every town. There's a case on board, and nobody can leave.
-* [ ] **1.47 to 1.50 · Four new lands.** A jungle of bells, a desert of clocks, a city on stilts, with a case of its own, and a forest that walks. An expedition into country nobody has mapped, with a reason to go.
+* [ ] **1.47 to 1.50 · Four new lands.** A jungle of bells, a desert of clocks, a city on stilts, with a case of its own, and a forest that walks. An expedition into country nobody has mapped, with a reason to go. One of them has an enemy that changes the ground you fight on.
 * [ ] **1.51 · Threads together.** Long stories meet. The mysteries kept on purpose stay kept.
 * [ ] **1.52 · The golden edition.** The whole game played, polished and checked on every Tekko.
 * [ ] **1.53 · Home by supper.** The finale, in Brindlewick.
 
-### 1.54 to 1.77
+### The Ashen Kingdom
 
-Approved on 24 December 2026, and moved back by two the day after. 1.62 and 1.76 add nothing new.
+**1.54 to 1.62.** The owner asked for this on 25 December 2026. It's a new campaign for anybody who wants it, after the homecoming. Nobody needs every collection, every side story or a finished game to reach the first village. The names are working names.
+
+Past a ridge of white ash, every chimney bends toward the same black tower, and at dusk the smoke goes backward. The queen there once joined every hearth together to keep a mountain full of people alive through the long night. When the morning came she kept the power to call the heat back. Now whole districts go cold when somebody disobeys. She's clever and quiet, and she's right about one thing: open the great furnace carelessly and people will be hurt. She's wrong that only she can be trusted with it.
+
+It's a frightening place with a warm kitchen in it. No gore, danger's always signed, and the way through without fighting takes just as much courage.
+
+* [ ] **1.54 · The bread that wouldn't rise.** The whole first journey, finished properly: walk there, see the smoke turn, mend a bakery, take the ridge or the gallery, outwit or fight one thing, change something you own, and find it all still so after going home. How this turns out decides the rest.
+* [ ] **1.55 · The road that breathes.** A courier's road with an ash front that moves, shelters to mend and hounds that follow heat. The first dungeon is under it.
+* [ ] **1.56 · The debt of bells.** A ledger, a bellkeeper and a sealed kiln, in any order. The second dungeon is an abbey made of glass.
+* [ ] **1.57 · The first furnace.** Down into the works. Three ways to mend it, and the town looks different after each.
+* [ ] **1.58 · The audience.** The queen, face to face. You're allowed to say no.
+* [ ] **1.59 · Safe and sound, in the ash.** Nothing new. Reliability before the finale.
+* [ ] **1.60 · The house of winter, and the first ordinary morning.** The palace without doors, two endings, neither of them better, and breakfast.
+* [ ] **1.61 · Practice.** Hard optional trials, a rematch with the queen's old armor, and one ordeal with no fighting in it. The kingdom stays settled.
+* [ ] **1.62 · The whole road again.** Played from a new traveler, an old one, a finished one and somebody who never goes.
+
+**Magic.** Older notes here speak of Ember, Storm, Verdant and Radiance. There's one tree, not two. *Frost* is taught at the rain tub since 0.79, and *Glow* came later. *Growing* is what Verdant was going to be. What Ember and Radiance were for becomes a use of what you know already: heat moved from one place to another, and Glow sent through glass. Storm stays an idea.
+
+**Four ways to be good at it.** A heavy guard that stands its ground, light feet on ice, a lantern that stops things before they start, and somebody who plants things and plans ahead. Each has to feel different against the same thing, and each has to be worse at something. An ordinary traveler with ordinary things can still win.
+
+**Before any of it's built,** check it against [the writer's notes](NARRATIVE.md): the briar king, the Watch, the Ashen Colossus in Emberfall and where the sun comes from. The queen's name is open, since *Orra* is close to Orrin and Ondra. So is *Cinderwood*, because Cinder is somebody we know.
+
+### Where the action is
+
+From 25 December 2026, every three releases with something new in them say where the next real fight is, what it teaches and which way goes round it. A race doesn't count.
+
+| Release | What there is | What it teaches | The other way |
+|---|---|---|---|
+| 1.33 | Five squalls and Dudgeon | Reading the wind, and where to be in the air | Hold steady till it blows out |
+| 1.36 | A hard flight in the dark | Keeping your nerve when you can't see far | To be decided |
+| 1.37 | A chase or a duel in the first case | Choosing your moment | The same evidence, by looking |
+| 1.39 | The warden's trials, and one changed weapon | Timing, and working as a pair | They're all optional |
+| 1.44 | A school of magic used in a fight | Stopping something before it starts | Every spell has a use that isn't fighting |
+| 1.47 to 1.50 | Something that changes the ground | Moving while the place moves | An expedition that goes round |
+| 1.54 | One thing on the ash road | Drawing heat away | The sheltered gallery |
+
+### What moved
+
+| It was | It's now | Why | It needs | What you'll see | How we'll know |
+|---|---|---|---|---|---|
+| Safe and sound, third time, at 1.42 | 1.34, Room to grow | Stories, people and saves were nearly full | Nothing | The same game, with quicker saves | `tests/headroom.c`, and a long session on a real Tekko |
+| 1.34 to 1.41 | 1.35 to 1.42 | One place later, for Room to grow | 1.34 | The same releases | Each one's own checks |
+| Very small, 1.54 to 1.61 | 1.63 to 1.70 | It's a happy change after a serious campaign | The Ashen Kingdom, only for its turn. No story depends on it | The same releases | Each one's own checks |
+| Safe and sound, fourth time, at 1.62 | 1.71 | It stays with what's round it | Nothing | Nothing new | A full run |
+| A town of your own, 1.63 to 1.69 | 1.72 to 1.78 | The same | Nothing | The same releases | Each one's own checks |
+| The moon, 1.70 to 1.77 | 1.79 to 1.86 | The same. The platinum edition is 1.85 | Nothing | The same releases | Each one's own checks |
+
+Nothing was dropped.
+
+### 1.63 to 1.86
+
+Approved on 24 December 2026. It was 1.52 to 1.75 then, and has moved back twice to make room. 1.71 and 1.85 add nothing new.
 
 **Very small**
 
-* [ ] **1.54 · The mouse at the door.** A thimble of tea makes you the size of a mouse, and your own cottage becomes a country.
-* [ ] **1.55 to 1.59 · Five small places.** Under the floor, the long grass, the bakery at night, inside the bell tower and the pond from below. Each has a town, a story, creatures and a puzzle.
-* [ ] **1.60 · Sasha is a mountain.** The pets at their full size, and you not at yours.
-* [ ] **1.61 · Big again.** The finale. The small folk keep a door open.
+* [ ] **1.63 · The mouse at the door.** A thimble of tea makes you the size of a mouse, and your own cottage becomes a country.
+* [ ] **1.64 to 1.68 · Five small places.** Under the floor, the long grass, the bakery at night, inside the bell tower and the pond from below. Each has a town, a story, creatures and a puzzle.
+* [ ] **1.69 · Sasha is a mountain.** The pets at their full size, and you not at yours.
+* [ ] **1.70 · Big again.** The finale. The small folk keep a door open.
 
 **A town of your own**
 
-* [ ] **1.62 · Safe and sound, fourth time.** Reliability.
-* [ ] **1.63 · An empty valley.** Pick the spot, name the town and light its first lamp.
-* [ ] **1.64 to 1.67 · Somebody moves in.** Houses, shops, a school and a harbor to choose, place and paint.
-* [ ] **1.68 · The art pass, again.** The plainest places, creatures and rooms, with pictures from before and after.
-* [ ] **1.69 · Its own bell.** The town's first festival.
+* [ ] **1.71 · Safe and sound, fourth time.** Reliability.
+* [ ] **1.72 · An empty valley.** Pick the spot, name the town and light its first lamp.
+* [ ] **1.73 to 1.76 · Somebody moves in.** Houses, shops, a school and a harbor to choose, place and paint.
+* [ ] **1.77 · The art pass, again.** The plainest places, creatures and rooms, with pictures from before and after.
+* [ ] **1.78 · Its own bell.** The town's first festival.
 
 **The night the moon came down**
 
-* [ ] **1.70 · A very large visitor.** The moon comes down in a field, and the nights go dark.
-* [ ] **1.71 to 1.75 · Five borrowed lights.** Each in a new place, with a guardian, a story and a boss who can be won over.
-* [ ] **1.76 · The platinum edition.** The whole game played, polished and checked on every Tekko.
-* [ ] **1.77 · Goodnight, everybody.** The moon goes home, and every friend comes to wave.
+* [ ] **1.79 · A very large visitor.** The moon comes down in a field, and the nights go dark.
+* [ ] **1.80 to 1.84 · Five borrowed lights.** Each in a new place, with a guardian, a story and a boss who can be won over.
+* [ ] **1.85 · The platinum edition.** The whole game played, polished and checked on every Tekko.
+* [ ] **1.86 · Goodnight, everybody.** The moon goes home, and every friend comes to wave.
 
 ### Asked for next
 

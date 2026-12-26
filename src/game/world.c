@@ -762,6 +762,8 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
             return true;
         if (area == OLD_ROAD && roadSolid(x, z, r, height))
             return true;
+        if (area == WARM_ROCK && warmSolid(x, z, r, height))
+            return true;
         if (area == DARK_BIT && darkSolid(x, z, r, height))
             return true;
         if (area == STARLESS && isleSolid(x, z, r, height))

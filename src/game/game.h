@@ -8,6 +8,7 @@
 #include "heard.h"
 #include "hophill.h"
 #include "postroads.h"
+#include "warmrock.h"
 #include "whatnext.h"
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
@@ -135,6 +136,8 @@ enum {
     MAKING_PAGE, // Fifteen things to make by hand
     POT_FLIGHT,  // Twelve rings of steam. See teapot.h
     POT_CHOICE,  // Where to? See sea.h
+    CLASS_PAGE,  // You're the teacher. See warmrock.h
+    NEST_PAGE,
     SORT_PAGE,   // Six letters. See postroads.h
     HILL_GLIDE,  // Lesson one. See hophill.h
     HILL_TALL,   // And how big to be
@@ -196,6 +199,7 @@ enum {
     Q_UM = 50,
     Q_SKYFUL = 51,
     Q_POST = 52,
+    Q_WARM = 53,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -417,6 +421,7 @@ enum {
     HOP_HILL = 117, // Over the stile from the yard. See hophill.h.
     SORTING_ROOM = 118, // Under the old tower. See postroads.h.
     OLD_ROAD = 119,
+    WARM_ROCK = 120, // Past the end of it. See warmrock.h.
     AREAS
 };
 typedef struct {
@@ -1226,6 +1231,16 @@ enum {
     ROAD_END,
     POST_LAMP,
     POST_END = POST_LAMP + POST_LAMPS - 1,
+    WARM_RIDE, // Warm Rock. See warmrock.h
+    WARM_HOME,
+    PARCEL,
+    SCORCH,
+    LITTLE_ONES,
+    POOL_TAP,
+    SOAK_STEP = POOL_TAP + WARM_POOLS,
+    NEST_EGG,
+    WARM_EDGE = NEST_EGG + WARM_NESTS,
+    WARM_END = WARM_EDGE,
     VISITOR_CHAIR, // One in every town. See news.h
     BOOK_STAND_SITE = VISITOR_CHAIR + CHAIRS, // In the cottage, if you've put it out
     LAST_SITE = BOOK_STAND_SITE,
@@ -1668,6 +1683,7 @@ typedef struct {
     SkyTrip skyful;
     HillTrip hill;
     PostTrip post;
+    WarmTrip warm;
     int lastStory, storyTimer;
     bool regionChart, peopleChart;
     int chartPan; // -1 north, +1 Bellcut, +2 Saltwake, 0 follows the landmark
@@ -1901,6 +1917,23 @@ int nextOut(const Save *p); // Which site, or -1
 bool supperOn(const Save *p);
 bool supperHad(const Save *p);
 bool outingBlocks(const Save *p, int area, float x, float z, float r); // Only while they're here
+bool warmOpen(const Save *p); // Warm Rock. See warmrock.h
+bool validWarm(const Save *p);
+int warmNest(const Save *p);
+int warmTaught(const Save *p);
+bool warmAway(const Save *p);
+int poolWarmth(const WarmTrip *t, int k);
+bool warmSolid(float x, float z, float r, float height);
+bool warmBlocks(const Game *g, int area, float x, float z, float r);
+bool warmSiteOpen(const Save *p, int site);
+const Chapter *warmChapter(const Save *p);
+const Task *warmTask(const Save *p, int quest);
+const char *warmHint(const Save *p, int quest);
+const char *warmLetter(Game *g, int site);
+const char *warmVisit(Game *g, int site);
+void classInput(Game *g, unsigned hit);
+void nestInput(Game *g, unsigned hit);
+void warmTick(Game *g);
 bool postOpen(const Save *p); // The old post roads. See postroads.h
 bool validPost(const Save *p);
 int postLit(const Save *p);
@@ -2936,9 +2969,9 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { STORY_PRINTS = 66 };
+enum { STORY_PRINTS = 68 };
 // The last five woodcuts. The closing pages use them as well.
-enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE, TEN_PLATE, US_PLATE, LATE_PLATE, LAMP_PLATE };
+enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE, TEN_PLATE, US_PLATE, LATE_PLATE, LAMP_PLATE, TOAST_PLATE, SMILE_PLATE };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 StoryCard finaleCard(const Save *p, int page);

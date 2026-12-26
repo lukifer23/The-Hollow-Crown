@@ -607,6 +607,11 @@ void cameraUniforms(GLuint id, int a) {
     float r = 1 - (valley ? .665f : .58f) * cool + .154f * amber - .271f * storm;
     float g = 1 - (valley ? .581f : .48f) * cool - .084f * amber - .204f * storm;
     float b = 1 - (valley ? .314f : .22f) * cool - .238f * amber - .106f * storm;
+    if (a == WARM_ROCK) { // It comes up out of the ground, so it doesn't go down with the sun
+        r += .4f * cool;
+        g += .25f * cool;
+        b += .02f * cool;
+    }
     if (nearLight && valley) {
         r += .218f * cool;
         g += .177f * cool;
@@ -719,6 +724,10 @@ void cameraUniforms(GLuint id, int a) {
     }
     if (a == OLD_ROAD) { // Evening, and it has been for a while
         hazeOver(id, .34f * f, .32f * f, .55f * f, 84);
+        return;
+    }
+    if (a == WARM_ROCK) { // Sunset, as near as you can tell
+        hazeOver(id, .93f * f, .66f * f, .58f * f, 100);
         return;
     }
     if (a == HOP_HILL) { // You can see for miles

@@ -2479,6 +2479,21 @@ Saltwake is a walk south from Brindlewick on the salt road, and it's open from y
 
 </details>
 
+## Warm Rock
+
+**You need to finish the Old Post Roads.** Joss has a letter for whoever lit those lamps. He's by the ferry in Bellbough. There's nothing in this story to fight.
+
+![Four pictures of Warm Rock after dark: the round valley with a big golden dragon, three very small dragons on their mats, Cinder beside a silver dragon in the bath, and six dragons in a row looking at nine little lamps](shots/warmrock/warmrock.jpg)
+
+* **Getting there.** Go through the Sorting Office and along the old road. Somebody very polite is waiting at the end of it.
+* **Nan Scorch** is at the north end, by the flat rock. She has three jobs for you, and you can do them in any order.
+* **Three baths.** Each tap runs into two of them, so watch what everybody says. Once they're right, you can put your toes in.
+* **Five eggs.** Have a listen, and then pick what you think it would like. If it's the wrong thing, the egg only rolls over.
+* **Three lessons, and you're the teacher.** Do each move on the card, and they'll copy you. There's always one who does something else.
+* **Then give Parcel the letter,** and see what they're all looking at.
+
+Warm Rock has its own map. Parcel, Nan, and the very small class all have pages in the bestiary. You can go back whenever you like.
+
 ## The Old Post Roads
 
 **You need all three flying lessons, and Rime awake.** Auntie Billow has a notice up. If something else has to come first, the needle goes there instead. There's nothing in this story to fight.

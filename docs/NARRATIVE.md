@@ -732,3 +732,14 @@ Hop Hill, 1.27.
 * **The letters speak for themselves.** Nobody claims that the people who wrote them are still about, and nobody says that they aren't. The families they were for have gone, but somebody always lives there.
 * **Nobody says it's Cinder's family.** Not Express, not Rime and not Auntie Billow. Rime knows where the letters went, and not where the others are.
 * **Somebody lit theirs.** We see a row of lamps, and never who's holding them. That's for 1.29.
+
+## Warm Rock
+
+1.29, and the place all six old roads go to.
+
+* **They only stopped for the evening.** Nobody was lost or trapped, and nobody forgot them. They thought we'd all gone, and we thought they had.
+* **You're allowed two homes.** They want to see the old road again, and they want to come back after. Nobody is asked to choose.
+* **Parcel is sorry they're late.** Nobody else is cross about it, and nobody ever says that it's all right as if it weren't.
+* **Nobody says it's Cinder's family.** They notice her tail is clean, and that's all.
+* **The eggs aren't ready.** They aren't sad or poorly, and there's no hurry.
+* **Two of the six have names so far.** The other four get theirs in 1.31.

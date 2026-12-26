@@ -423,7 +423,7 @@ void hillTick(Game *g) {
     HillTrip *h = &g->hill;
     const Save *p = &g->p;
     h->growing -= h->growing > 0;
-    const bool road = p->area == OLD_ROAD;
+    const bool road = p->area == OLD_ROAD || p->area == WARM_ROCK;
     if (p->area != HOP_HILL && !road) {
         h->here = false;
         h->fetch = h->puff = 0;

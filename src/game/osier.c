@@ -113,6 +113,8 @@ static StoryPages discoveredPages(const Save *p) {
         addPage(&pages, Q_SKYFUL);
     if (p->post)
         addPage(&pages, Q_POST);
+    if (p->warm)
+        addPage(&pages, Q_WARM);
     return pages;
 }
 StoryPages pendingStories(const Save *p) {
@@ -150,6 +152,8 @@ StoryPages pendingStories(const Save *p) {
         posted = withoutPages(posted, onePage(Q_SKYFUL));
     if (!postOpen(p))
         posted = withoutPages(posted, onePage(Q_POST));
+    if (!warmOpen(p))
+        posted = withoutPages(posted, onePage(Q_WARM));
     if (!(p->keeper & COURT_SIGNAL))
         posted = withoutPages(posted, onePage(Q_PRINTER));
     if (!(p->amber & AMBER_RETURN))
@@ -202,6 +206,8 @@ StoryPages availableLeads(const Save *p) {
         addPage(&blocked, Q_SKYFUL);
     if (!postOpen(p))
         addPage(&blocked, Q_POST);
+    if (!warmOpen(p))
+        addPage(&blocked, Q_WARM);
     if (!(p->keeper & COURT_SIGNAL))
         addPage(&blocked, Q_PRINTER);
     if (!(p->amber & AMBER_RETURN))
@@ -294,6 +300,8 @@ const char *loosePage(const Save *p) {
                        "the lift in the mine. Knock softly.   - Nod'";
             if (journeyDone(p) && p->snow & WOKE_RIME && !p->isles && !hasLead(p, Q_STARS))
                 return "A page with frost on it. 'There's a bit of the night with no stars in. Rime won't stop looking at it. Come up?   - Yara'";
+            if (warmOpen(p) && !p->warm && !hasLead(p, Q_WARM))
+                return "An inky thumbprint, and under it: 'I've written back! Come to the ferry at Bellbough, and don't squash it.   - Joss'";
             if (postOpen(p) && !p->post && !hasLead(p, Q_POST))
                 return "A very old envelope. It says 'PLEASE FORWARD', and there's a small hot pawprint on the back. 'Come up to the hill?   - Auntie Billow'";
             if (skyfulOpen(p) && !p->skyful && !hasLead(p, Q_SKYFUL))

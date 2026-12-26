@@ -264,6 +264,14 @@ static void menu(Game *g, Cmd c) {
         potChoiceInput(g, c.hit);
         return;
     }
+    if (g->page == CLASS_PAGE) {
+        classInput(g, c.hit);
+        return;
+    }
+    if (g->page == NEST_PAGE) {
+        nestInput(g, c.hit);
+        return;
+    }
     if (g->page == SORT_PAGE) {
         sortInput(g, c.hit);
         return;
@@ -767,6 +775,7 @@ static void playTick(Game *g, Cmd c) {
     skyfulTick(g);
     hillTick(g);
     postTick(g);
+    warmTick(g);
     if (g->saved)
         g->saved--;
     if (g->respond)

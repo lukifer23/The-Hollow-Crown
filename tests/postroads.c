@@ -9,7 +9,7 @@ static const unsigned lessons = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND
 static const unsigned sorted = ASKED_POST | SAW_OFFICE | MET_SORTER | SORTED_POST;
 static void start(unsigned bits, int area) {
     Save p = beenEverywhere();
-    p.hop = lessons, p.post = bits;
+    p.hop = lessons, p.post = bits, p.warm = 0;
     p.area = area, p.x = 0, p.z = area == OLD_ROAD ? -31.4f : area == SORTING_ROOM ? -4.2f : -18.4f, p.yaw = 0;
     const Save want = p;
     t = (Game){.p = p, .opt = {.mode = 1}};
@@ -157,7 +157,7 @@ static void say(int site, const char *name) {
         mark(name);
     shut();
 }
-static void downTheHill(void) { // Back through all the doors, if you're behind any
+void oldRoadHome(void) { // Back through all the doors, if you're behind any
     while (farStopOf(g.p.area) == MAP_VALE && g.p.area != FIELD) {
         const int out = wardensWay(g.p.area, FIELD)->site;
         if (dist(sites[out].x - g.p.x, sites[out].z - g.p.z) > 12) // It's a long road
@@ -167,7 +167,7 @@ static void downTheHill(void) { // Back through all the doors, if you're behind 
         pauseSteps(4);
     }
 }
-static void upTheHill(void) { // Home first, and in by your own front door
+void upHopHill(void) { // Home first, and in by your own front door
     if (g.p.area != FIELD)
         ringFor(MAP_VALE);
     strollTo(COTTAGE);
@@ -185,7 +185,7 @@ static void upTheHill(void) { // Home first, and in by your own front door
 void oldRoadWalk(void) {
     assert(postOpen(&g.p) && !g.p.post);
     shut();
-    upTheHill();
+    upHopHill();
     say(BILLOW, "whoAreTheLampsFor");
     assert(g.p.post == ASKED_POST);
     strollTo(OFFICE_DOOR);
@@ -224,7 +224,7 @@ void oldRoadWalk(void) {
         const int i = nextLetter(&g.p);
         assert(i >= 0);
         if (g.p.area != sites[oldLetters[i].who].area)
-            downTheHill();
+            oldRoadHome();
         if (farState(&g.p, farStopOf(sites[oldLetters[i].who].area)) == PLACE_BEEN) // No bell there yet? Then it's a walk, by the needle
             ringFor(farStopOf(sites[oldLetters[i].who].area));
         for (int doors = 0; g.p.area != sites[oldLetters[i].who].area; doors++) {
@@ -241,7 +241,7 @@ void oldRoadWalk(void) {
         mark(got[i]);
         shut();
     }
-    upTheHill();
+    upHopHill();
     travelTo(OFFICE_DOOR);
     press(A);
     strollTo(ROUND_MAP);

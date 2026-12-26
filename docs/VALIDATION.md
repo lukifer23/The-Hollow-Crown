@@ -5556,3 +5556,63 @@ Times are in milliseconds.
 * **Installed on the original too,** which is the one that played the journey. Its saves were copied off first, and were the same to the last byte after installing and starting. It started in 3,410 ms, and keeps 1.27 at `.pre-128`.
 * **The third wasn't used.** It has 1.10, and gets the newest build when it's back.
 * **Still to do by hand:** whether the road is too dark for anybody, and whether the sums over the pigeonholes are the right size.
+
+## 1.29 · Warm Rock
+
+It was only meant to be for the evening.
+
+![Four pictures of Warm Rock after dark: the round valley with a big golden dragon, three very small dragons on their mats, Cinder beside a silver dragon in the bath, and six dragons in a row looking at nine little lamps](shots/warmrock/warmrock.jpg)
+
+### What's new
+
+* **A new place and the 54th story,** with two story cards and two tunes.
+* **Six post dragons,** each the color of the keepsake it left behind.
+* **Three baths, five eggs and three lessons.**
+* **Three new pages in the bestiary.** The notice is on the board, and the story is in the journal.
+
+A save has one new word in it. Older saves open as they were.
+
+### What the checks found before anybody else did
+
+* **Warm Rock's map showed Brindlewick.** So did four other places' maps, which is why [1.27](#127--flying-lessons) has that fix.
+* **The paving flickered,** because some of the stones overlapped. They've been laid again.
+* **Three caves were inside the rock,** where nobody could see them.
+* **Cinder didn't come in with you.** She does now.
+* **The slate stood in front of the best view in the valley.** It's moved to one side.
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-129).
+
+* **Every route and check: 244 of 244,** and 244 of 244 with the memory and arithmetic checkers on.
+* **Pictures:** all five parts of the graphics checks, 128 different pictures among them, and all six parts of the visibility survey.
+* **Busy views:** all seven places are inside their limits, and no limit moved.
+* **Flashing:** nothing flashes, in 39,878 looks at every journey.
+* **Filming and jumps:** 67 people, none of them moving badly, and nobody jumps. 9,900 poses for whoever you're up against.
+* **Packaged journeys:** 127 of 127 play from start to finish with their rewards checked.
+* **Rough handling:** 10,451 moments from 127 journeys. 245,356 spoiled saves and none of them opened. Of 261,275 forged ones, 225,255 were refused and 36,020 opened and played safely.
+* **127 children** pressing everything for ten minutes each: nobody found a crash, a trap or a broken save. These are pretend children, made by a program.
+* **Looking at everything within reach,** from every moment of every journey: 516,790 things from 10,451 moments, and none of them caused any trouble.
+* **Words:** 14,076 lines read, no slips.
+* **Old saves:** every layout since the first opens.
+* **ARMv7, under emulation:** all 244 routes and checks, the old saves and the sound.
+* **It took more than one go.** Two checks were still counting the stories from before, and one name in the bestiary was too long for its page. The long journey through every story was still expecting the one before to be the last. Those four were put right. The pictures, the jumps, the filming and the flashing were then all run again from the start, and everything passed.
+
+The package is 41.7 MB, SHA-256 `50cb8462fc160d9e5cadd912a349a5d52028f8cfce8fb80a9a69289039a3b3b1`.
+
+### Physical 1.29
+
+One real Tekko, the second, plugged in, at 480 wide with sound on. This is the finished build, played from a folder of its own before it was installed. Nobody's own traveler was used.
+
+| | Per second | Median | 95th | 99th | Worst |
+|---|---|---|---|---|---|
+| [`warmrock`, playing, on the second](../benchmarks/tekko/1.29-second-warmrock-480.csv.gz) | 52.3 | 18.1 | 27.5 | 36.4 | 80.1 |
+
+Times are in milliseconds.
+
+* **A whole evening at Warm Rock:** three baths, five eggs, three lessons and six dragons looking out, with the rewards still there after reloading.
+* **Saving and memory:** 230 saves, 44 ms in the middle, 72 at the 95th and 80 at worst. 107 took over 60 ms and 0 over 100, and the picture waits for each one. The most memory it used was 54,732 KB.
+* **Installed on the third, over 1.28**, without playing the journey, since it's the same hardware. Its saves were copied off first. The saves were the same to the last byte after installing and starting. It started in 3,404 ms, and keeps 1.28 at `.pre-129`.
+* **Installed on the original, over 1.28**, without playing the journey, since it's the same hardware. Its saves were copied off first. The saves were the same to the last byte after installing and starting. It started in 3,462 ms, and keeps 1.28 at `.pre-129`.
+* **The second wasn't plugged in when this was installed.** It has 1.28, and gets the newest build when it's back.
+* **Still to do by hand:** whether the baths are easy to get right, whether the lessons go at a good speed, and whether it feels as warm as it should.

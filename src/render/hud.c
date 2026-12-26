@@ -527,6 +527,12 @@ void hud(Game *g) {
     case POT_FLIGHT:
         flightPanel(g);
         break;
+    case CLASS_PAGE:
+        classPanel(g);
+        break;
+    case NEST_PAGE:
+        nestPanel(g);
+        break;
     case SORT_PAGE:
         sortPanel(g);
         break;
