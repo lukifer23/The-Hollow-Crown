@@ -30,6 +30,7 @@
 
 - [ ] Ask a man in a blue hat what woke him up
 - [ ] Hatch an egg. (It's not a chicken.)
+- [ ] Try a bow for free at [Talla’s bench](guide/hammer.md#try-a-different-bow)
 - [ ] Get a horse called Rowan
 - [ ] Find the house with a lollipop over the door
 - [ ] Buy the cottage. A cat, a parrot and an **enormous** dog are waiting

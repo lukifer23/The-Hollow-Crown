@@ -256,6 +256,10 @@ void trading(Game *g, Cmd c) {
         g->notice = 0;
         return;
     }
+    if (g->shop == ANVIL && (h & Y) && (g->p.flags & ARMED)) {
+        visitBench(g, BENCH_CARD);
+        return;
+    }
     if (g->shop == ANVIL && (h & R) && canDiscuss(&g->p, SMITH)) {
         askAround(g, SMITH);
         return;

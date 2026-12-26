@@ -270,6 +270,10 @@ static void menu(Game *g, Cmd c) {
         potChoiceInput(g, c.hit);
         return;
     }
+    if (g->page == WORKSHOP) {
+        workInput(g, c);
+        return;
+    }
     if (g->page == MILL_PAGE) {
         millInput(g, c);
         return;
@@ -1159,6 +1163,42 @@ static void waitItsTurn(Game *g) {
         *g->later = 0;
     }
 }
+// These activities have continuous movement or timed guards despite
+// owning their own pages. Live pacing and benchmark labels must agree.
+bool onActionFloor(const Game *g) {
+    return (g->page == GREEN_PAGE &&
+            (g->green.mode == STAGE_FIGHT || g->green.mode == BELOW_WATER)) ||
+           (g->page == WORKSHOP &&
+            (g->bench.mode == FLOOR_FIGHT || g->bench.mode == FLOOR_ROUTE)) ||
+           (g->page == MILL_PAGE && g->mill.mode == MILL_DUEL) ||
+           (g->page == YARD_PAGE && g->yard.mode == YARD_FLOOR);
+}
+
+// Enter the ordinary pause for this activity. Do not simulate a command
+// on a confirmation screen. An unplug followed by focus loss is common.
+void controllerAway(Game *g) {
+    if (g->page == PLAY || g->page == ANGLING) {
+        lowerBow(g);
+        g->page = PAUSE;
+        g->row = 0;
+    } else if (g->page == ROOT_RUN && g->leaf.state == CARVING) {
+        g->leaf.state = FOLDED;
+    } else if (onActionFloor(g)) {
+        if (g->page == YARD_PAGE)
+            g->yard.mode = YARD_PAUSE;
+        else if (g->page == MILL_PAGE)
+            millPage(g, MILL_HOLD);
+        else if (g->page == GREEN_PAGE && g->green.mode == STAGE_FIGHT)
+            theaterPage(g, STAGE_STOP);
+        else if (g->page == WORKSHOP) {
+            g->bench.draw = 0; // Losing a held trigger isn't a shot.
+            treadInput(g, (Cmd){.hit = START});
+        }
+        // Swimming has no threat or timer. Its B panel is a question
+        // about leaving the lake, never open that on a disconnect.
+    }
+}
+
 void step(Game *g, Cmd c) {
     Moment was = {g->page, g->p.area, g->p.gold, g->p.x, g->p.z};
     playTick(g, c);

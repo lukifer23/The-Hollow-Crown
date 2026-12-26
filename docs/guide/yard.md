@@ -1,6 +1,6 @@
 # The other end
 
-[Traveler’s guide](../TRAVELERS_GUIDE.md) · [The Warden’s Trials](../archive/releases/1.39.md)
+[Traveler’s guide](../TRAVELERS_GUIDE.md) · [The Warden’s Trials](../archive/releases/1.39.md) · [The Second Hammer](hammer.md#the-floor-at-owlhold)
 
 Look for Dot’s notice after earning the knitted owl. Go through the door on the west side of Owlhold. You can go in without a sword. There’s a spare one.
 

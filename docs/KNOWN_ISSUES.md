@@ -6,7 +6,7 @@
 
 | Severity and version | Reproduce and observe | Expected and affected code | Status and retest |
 |---|---|---|---|
-| Low · 1.43b | Sit at the first shared bench with 99,994 XP and a friend. | XP reaches 99,999. The delayed note says full instead of showing the five received. [Walks](../src/game/together.c) check the final total after closing the conversation. | Display only, no loss of earned XP. Keep the actual award with the pending note. Retest at the cap and on a repeat visit in The Second Hammer. |
+| Low · 1.43b | Sit at the first shared bench with 99,994 XP and a friend. | The delayed note said full after giving five XP. | Fixed in 1.44a. Keep the accepted amount with the pending note. [Retested](../tests/together.c) below, at and across the limit and on a repeat visit. |
 | Medium · 1.43a–1.43b | Whatnow, frame 446. B from the Hush Below map. | Rebuilding the list on close took most of a 67 ms frame. Return to the book directly. | [Fix after 1.43b](PERFORMANCE.md#closing-the-hush-below-map). Matched original-unit replay, 18.10 ms. |
 | Medium · 1.41–1.43 | Start a traveler, click a stick and keep asking for More ideas. Only one of 15 actionable notices appeared. | Rotate all available invitations while preserving the selected route. [Shared ordering](../src/game/contents.c) and [suggestions](../src/game/whatnext.c). | [1.43a](archive/releases/1.43a.md#following-a-real-traveler) retested all 599 saved states with multiple options. |
 | Medium · through 1.42 | Speak to Major Toots from behind the show tent, visit the baths or load a long traveler name. | A hat or pool edge could hide the speaker and numbers could run off the panel. | [1.43](archive/releases/1.43.md#what-the-camera-sees) checks real face crops and the longest name, level and time together. |
@@ -20,12 +20,12 @@
 | Medium · through 1.33 | Run python3 tests/folio.py after a desktop build. Twelve creature leaves have home or type captions wider than the 240-pixel allowance. The longest spans 374 pixels. | A caption stays within the left-hand page without squeezing type. See [field book](../src/render/fieldbook.c). | Fixed in 1.34. Shorter captions and directions checked across the book. |
 | Medium · 1.34 diagnostic | Open meeting at finaleBell. A 124 ms pause and 7,040 KiB peak increase on the long run. | The renderer should fetch one picture for the page. | [Matched 247-frame segment](archive/releases/1.35.md#third-handheld) after the page-cache change. 92.02 to 35.98 ms for the first picture. |
 
-## Current fixes in progress
+## Pause and input
 
 | Severity and version | Reproduce | Behavior and expected result | Next check |
 |---|---|---|---|
-| Medium · 1.44 | On desktop, disconnect a controller in a timed bout at the mill, theater or west yard. | [Live input](../src/platform/main.c) pauses field play but can leave the bout running. Press Start before disconnecting. Those three pages also use a menu delay absent from benchmark playback. | Exercise pad loss followed by focus loss and restore the exact window in 1.44a. Measure live pacing separately. |
-| Low · 1.43b–1.44 | Pause a yard trial, Rattlefin or Whorl and wait. | The [traveler clock](../src/game/travels.c) excludes the main Pause page. Since the clock arrived in 1.43b, activity pauses can count toward time. No effect on progress or rewards. | Check every local pause in 1.44a. |
+| Medium · 1.44 | Disconnect a controller at the mill, theater or west yard. | A bout could keep running. Those pages also used a menu delay absent from benchmark playback. | In 1.44a [live input](../src/platform/main.c) uses the action path and pauses a bout. [Tested](../tests/hammer.c) loss twice and recovery. Check live handheld pacing separately. |
+| Low · 1.43b–1.44 | Pause a yard trial, Rattlefin or Whorl and wait. | Time on these pauses counted toward the [traveler clock](../src/game/travels.c). No effect on progress or rewards. | Fixed in 1.44a. [Tests](../tests/hammer.c) hold each pause for 30 seconds of synthetic time and verify both totals and the visit. |
 
 ## Continuing investigations
 

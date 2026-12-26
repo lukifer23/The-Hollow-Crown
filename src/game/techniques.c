@@ -301,6 +301,7 @@ static void begin(Game *g, int id, int form) {
     a->form = form;
     a->struck = 0;
     a->tension = 0;
+    a->pullTicks = 0;
     a->released = a->clearNote = false;
     a->queued = a->counter = a->buffer = a->slip = 0;
     g->attackId = id;

@@ -16,9 +16,11 @@ The bellkeeper has been waiting his whole life for this morning. Ask him what wo
 |---|---|---|
 | ![A dragon and rider following a red kite above the mountains](docs/shots/crosswinds/aRedBow.jpg) | ![A clockwork fox on Bobbin’s workbench](docs/shots/pockets/restOfMe.png) | ![Rattlefin sweeps the boards in the drowned theater](docs/shots/footlights/aFanOfReeds.png) |
 
-Follow **67 stories** and meet **140 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The main stories have peaceful ways through. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
+Follow **68 stories** and meet **140 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The main stories have peaceful ways through. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
 
 ## What's new
+
+**1.44a · The Second Hammer.** There’s one hammer in Dot’s practice hall, so why does the floor knock twice? [Take a look underneath](docs/guide/hammer.md), try a different bow at Talla’s bench or [watch both ways through](docs/shots/hammer/twoAnswers.mp4). Keep a spare set of gear and magic for the next long walk.
 
 **1.44 · Three Schools of Magic.** The sun has come up and the wheel at Osier is running backwards. Cress has two thousand trees to save. Ask Joss about ice, borrow a pan from Tuck and learn [what a root can do](docs/guide/millrace.md). You can fix the wheel without waking its keeper. Or you can ask him to fight.
 
@@ -64,7 +66,7 @@ Save format 29 reads earlier profiles. Before changing builds, back up the entir
 
 ## A sword, a bow and a spark
 
-[Learn Sunsteel, the bow and staff](docs/guide/controls.md#a-sword-a-bow-and-a-spark) · [Try Dot’s bridges and bouts](docs/guide/yard.md) · [Choose skills and Sunmarks](docs/guide/skills.md)
+[Learn Sunsteel, the bow and staff](docs/guide/controls.md#a-sword-a-bow-and-a-spark) · [Try Dot’s bridges and bouts](docs/guide/yard.md) · [Choose skills and Sunmarks](docs/guide/skills.md) · [Keep a spare roll](docs/guide/hammer.md#remember-a-preparation)
 
 ## Engineering
 

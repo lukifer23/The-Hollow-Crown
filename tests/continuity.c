@@ -299,6 +299,13 @@ static void foxSideTrip(void) {
                 t.p.um = id == Q_UM ? ASKED_UM : id == Q_SKYFUL ? (SAW_CUPBOARD * 2 - 1) | FOUND_NINTH | NINTH_UP : 0;
                 t.p.skyful = id == Q_SKYFUL ? ASKED_SKY : 0;
             }
+            if (id == Q_HAMMER) {
+                t.p.flags |= ARMED;
+                t.p.weapon = SWORD;
+                t.p.knock = ENTERED_BOUGH;
+                t.p.hold = HOLD_BITS;
+                t.p.hammer = TALLA_SENT;
+            }
             if (id == Q_TRIALS) {
                 t.p.knock = ENTERED_BOUGH;
                 t.p.hold = HOLD_BITS;

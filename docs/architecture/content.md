@@ -23,6 +23,8 @@ Start with [game.h](../../src/game/game.h), [profile.h](../../src/game/profile.h
 
 The [west yard](../../src/game/yard.c) saves stamps and purchased fittings once in `trials`. [The masks](../../src/game/padded.c) borrow the guard and recovery rules from Sunsteel. Only the demonstration uses a proposed grip. Keep the committed grip independent of Bobbin’s cosmetics. The current crossing, partner positions, timer and hit counters belong to the room and can be restarted. [Coverage](../../tests/yard.c) includes corner clearance, grip changes, all three boards and a third-word notice.
 
+[The workshop](workshop.md) keeps the bow fittings, Firefly and both repairs in `hammer`. Talla’s [forge](../../src/game/items.c) and the rail in the same yard lead to the floor. Reuse the permanent stamp as evidence for a spare roll. A change of preparation keeps both ownership records.
+
 [Finders](../../src/game/braid.c) use the traveler’s own route to a known site. Save the spacing preference, loop dye, fox progress, first helper and repeat star in `braid`. Clear a live search when a different errand takes over. A call does not move the traveler or collect stock. Preview all five exchanges before accepting the material cost. [Pockets](../../src/render/pockets.c) uses the ear sequence from the simulation for both pose and prompt.
 
 [The third cup](../../src/game/thirdcup.c) shares the casebook controls. Dispatch by the file’s kind. Keep the lower ten bits in step with the river case. The drum positions survive leaving, as do the catch and the two handles. The waiting prompt calls the existing tea routine. It can advance the day and change gifts and visitors. A birthday’s half-finished attempt stays in memory. Its first success sets a bit without touching stock or XP.

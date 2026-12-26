@@ -1,5 +1,7 @@
 """Run the same small branches twice and compare every child."""
 from pathlib import Path
+import subprocess
+import tempfile
 from nosy import exercise, schedule, read_results, resolve
 
 
@@ -32,6 +34,17 @@ def test():
     together, ran, _ = exercise(samples, 2, 2, 48)
     separate, full, _ = exercise(samples, 2, 2, 48, True)
     assert together == separate and 0 < ran < full
+    # Make exactly one child fail, with unread commands buffered at the fork.
+    # The remaining experiments still have to see the same whole recording.
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "long.txt"
+        path.write_bytes(samples["long"])
+        (Path(tmp) / "nosy1-0").mkdir()
+        failed = subprocess.run(["build/nosy", tmp, str(path), "48", "nosy", "2", "report"],
+                                text=True, capture_output=True)
+        assert failed.returncode == 1 and failed.stdout.count("cannot start a separate save folder") == 1
+        assert "opening 0 lines 760" in failed.stdout and "incomplete interaction trace" not in failed.stdout
+        assert f"things from {len(separate['long'])} moments" in failed.stdout
     print(f"PASS same moment, location and three results at {full} checkpoints, {ran} distinct")
 
 

@@ -213,6 +213,10 @@ void armory(Game *g) {
         int fit = swordGrip(p);
         label(285, 345, 0, GOLD, "%s   /   Owlhold", gripName(fit));
         label(285, 375, 0, CREAM, "Recovery %d    Guard %d", yardDelay(fit), yardParry(fit));
+    } else if (w->id == BOW && !other && (p->hammer & (PAID_LIMBS | ARROW_GLASS))) {
+        int limb = bowLimb(p);
+        label(285, 345, 0, GOLD, "%s   /   %s", limbName(limb), fireflyBow(p) ? "Firefly" : "No binding");
+        label(285, 374, 0, CREAM, "L1 + R2   %d ticks   %.0f steps", NOCKED + pullTime(limb), w->reach + stringExtra(limb));
     } else
         paragraph(other ? armTrails[armOf(w->id)].trick : tips[g->row], 285, 346, 309, other ? CREAM : MUTED);
     rect(18, 428, 604, 38, INK, 242);

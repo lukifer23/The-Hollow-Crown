@@ -1,5 +1,7 @@
 [Current page](../TRAVELERS_GUIDE.md) · [Contents](README.md) · [Previous](weapons.md) · [Next](dragon-roads.md)
 
+**At Talla’s bench** you can now change the [bow limbs](hammer.md#try-a-different-bow). The 24 metres below describe the ash bow. Willow reaches 20 and Horn reaches 29. Every set can ring all three birds from their suns. See [how to remember your choices](hammer.md#remember-a-preparation) in Sunmarks.
+
 <!-- retained text begins -->
 ## The Sunstring Trail
 

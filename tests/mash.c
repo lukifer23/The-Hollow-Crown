@@ -27,6 +27,7 @@
 
 static Game g;
 static int tick_;
+static bool inBranch;
 static unsigned seed;
 static int roll(int n) {
     seed = seed * 1664525u + 1013904223u;
@@ -36,6 +37,12 @@ static const char *route;
 static int began;
 static void fail(const char *what) {
     printf("FAIL %s: %s. Seed %d, tick %d, page %d, %s at %.3f %.3f %.3f\n", route, what, began, tick_, g.page, places[g.p.area].name, g.p.x, g.y, g.p.z);
+    if (inBranch) {
+        // exit() also closes the inherited input stream and can rewind
+        // the parent's shared file position by the unread buffer.
+        fflush(stdout);
+        _exit(1);
+    }
     exit(1);
 }
 static bool readCommand(FILE *in, Cmd *c) { // As in replay.c
@@ -64,6 +71,21 @@ static bool playing(void) {
     return g.page == PLAY;
 }
 static void outOfHere(void) {
+    // On the West Yard tread B is a dodge or a resume. Use the
+    // displayed exit and check every step, including the rail itself.
+    if (g.page == WORKSHOP && (g.bench.mode == FLOOR_ROUTE || g.bench.mode == FLOOR_FIGHT)) {
+        press((Cmd){.hit = START, .held = START});
+        assert(g.page == WORKSHOP && g.bench.mode == FLOOR_REST);
+        press((Cmd){0});
+    }
+    if (g.page == WORKSHOP && g.bench.mode == FLOOR_REST) {
+        press((Cmd){.hit = X, .held = X});
+        assert(g.page == WORKSHOP && g.bench.mode == FLOOR_CHOICE);
+        press((Cmd){0});
+        press((Cmd){.hit = B, .held = B});
+        if (!playing())
+            fail("step away from the West Yard rail");
+    }
     if (g.page == MILL_PAGE && g.mill.mode == MILL_DUEL) {
         press((Cmd){.hit = START, .held = START});
         assert(g.page == MILL_PAGE && g.mill.mode == MILL_HOLD);
@@ -292,11 +314,12 @@ static int everyMoment(FILE *in, int visits, int matched, bool report, int lines
             pid_t child = fork();
             assert(child >= 0);
             if (!child) { // It has its own copy of everything, and somewhere else to save
+                inBranch = true;
                 char room[24];
                 snprintf(room, sizeof room, "nosy%d-%d", moments, who);
                 seed += (moments * CHILDREN + who) * 7919u;
                 if (mkdir(room, 0700) || !storage(room))
-                    _exit(3);
+                    fail("cannot start a separate save folder");
                 int n = nosy(visits);
                 if (write(say[1], &n, sizeof n) != sizeof n)
                     _exit(3);

@@ -45,6 +45,7 @@ void fire(Game *g, int n, int weaponId, float x, float z, float yaw, float reach
         if (weaponId == BOW && n < 0 && g->attack && g->fight.action.form == SUNSTRING &&
             g->fight.action.tension == STRING_POWER) {
             b->charged = true;
+            b->firefly = fireflyBow(&g->p) && !g->magic.shaftDelay;
             b->pierce = rank(&g->p, ARCHERY) >= 2;
         }
         if (n < 0 && holds(&g->p, weaponId)) {
@@ -536,6 +537,8 @@ static void projectileStep(Game *g, Missile *b, float length) {
             !clear(p->area, x, z, e->x, e->z))
             continue;
         bool far = b->amber && dist(e->x - b->origin.x, e->z - b->origin.z) >= FAR_RANGE;
+        if (b->firefly)
+            nimbleShot(g, b, j);
         strike(g, j, b->weapon, b->damage + (far ? FAR_BONUS : 0));
         if (b->reflected)
             g->fight.reflected = true;

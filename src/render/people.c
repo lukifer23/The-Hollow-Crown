@@ -695,6 +695,8 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
             p.weapon = gear[g->row].id;
             p.other = holds(&g->p, p.weapon);
             p.fisher = g->p.signals == KINGFISHER;
+            p.limb = bowLimb(&g->p);
+            p.firefly = fireflyBow(&g->p);
             p.turn = 0;
             p.roll = -.014f;
         }
@@ -715,6 +717,36 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p = (Pose){.role = -1, .seated = true, .atTable = true, .display = true,
                    .lift = .704f - .806f, .breath = p.breath, .elapsed = p.elapsed,
                    .lean = .073f, .look = .317f * sinf(g->green.time * .036f)};
+    } else if (g->page == WORKSHOP && g->p.area == DRILL_YARD && g->bench.mode >= FLOOR_FIGHT) {
+        const Workshop *b = &g->bench;
+        p.stride = b->moved ? .81f : 0;
+        p.speed = 5 * p.stride;
+        p.phase = b->stride;
+        p.look = p.direction = 0;
+        p.lean = .19f * p.stride - .32f * clamp(b->recoil * .113f, 0, 1);
+        p.guard = b->shield;
+        p.brace = p.guard;
+        p.parrying = b->guard > 0;
+        p.weapon = b->draw || b->arrow ? BOW : b->fighting ? g->p.weapon : 0;
+        p.other = holds(&g->p, p.weapon);
+        p.attacking = b->wheel || b->draw || b->arrow;
+        if (b->draw || b->arrow) {
+            p.form = SUNSTRING;
+            p.tension = clamp((b->draw - NOCKED) / (float)pullTime(p.limb), 0, 1);
+            p.age = b->arrow ? TAUT + 12 - b->arrow : b->draw < NOCKED ? b->draw :
+                    NOCKED + (int)(STRING_POWER * p.tension);
+        } else {
+            p.form = p.weapon == MAUL ? SWING_BELL : p.weapon == STAFF ? KINDLE :
+                     p.weapon == BOW ? DRAW_BOW : SWEEP_OUT;
+            int start = p.weapon == MAUL ? 18 : p.weapon == SWORD && p.fitting == QUICK_GRIP ? 6 : 10;
+            const Technique *f = forms + p.form;
+            p.age = b->wheel > 8 ? (start+8-b->wheel)*f->contact/start :
+                    f->contact + (8-b->wheel)*(f->duration-f->contact)/8;
+        }
+        if (p.weapon)
+            wield(&p);
+        if (b->dodge)
+            evadePose(&p,(11-b->dodge)*(EVADE_TICKS/11.f),atan2f(b->dx,b->dz)-angle);
     } else if (g->page == MILL_PAGE && g->p.area == NURSERY) {
         const Whorl *w = &g->shell;
         p.stride = clamp(w->spin * .011f, 0, 1);

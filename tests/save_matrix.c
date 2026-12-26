@@ -160,6 +160,8 @@ static void compare(const Save *p, const Save back) {
     CHECK(thirdCup);
     CHECK(curtain);
     CHECK(school);
+    CHECK(hammer);
+    CHECK(spare);
     CHECK(winds);
     CHECK(kinds);
     CHECK(warm);
@@ -320,7 +322,14 @@ static void measured(Save p) {
     int previous = p.travels[LEDGER_SECONDS];
     static Game v;
     resume(&v, p);
-    int stopped[] = {TITLE, CREATE, PAUSE, OPTIONS};
+    // Local Start menus are pauses too. The rules, the score and
+    // the stations count as reading, just like an ordinary page.
+    v.mill.mode = MILL_HOLD;
+    v.green.mode = STAGE_STOP;
+    v.leaf.state = FOLDED;
+    v.yard.mode = YARD_PAUSE;
+    v.bench.mode = FLOOR_REST;
+    int stopped[] = {TITLE, CREATE, PAUSE, OPTIONS, YARD_PAGE, WORKSHOP, MILL_PAGE, GREEN_PAGE, ROOT_RUN};
     for (int i = 0; i < COUNT(stopped); i++) {
         v.page = stopped[i];
         v.shelf.settings = true;

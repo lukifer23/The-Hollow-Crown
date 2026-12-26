@@ -21,7 +21,22 @@ void lowerBow(Game *g) {
 }
 
 float arrowReach(const Game *g) {
-    return weapon(BOW)->reach + STRING_EXTRA * g->fight.action.tension / (float)STRING_POWER;
+    const Save *p = &g->p;
+    int limb = bowLimb(p), tension = g->fight.action.tension;
+    float reach = weapon(BOW)->reach + stringExtra(limb) * tension / (float)STRING_POWER;
+    // From its own sun the vane draws a blue arrow the last few steps.
+    // Only the part of a true shot up to the bird, never past it. Manual
+    // aim and the sight use this very same line. Cover still stops flight.
+    const Signal *s = limb == WILLOW_BOW && tension == STRING_POWER ? onDisk(p) : NULL;
+    if (s) {
+        float x = s->vane.x - p->x, z = s->vane.z - p->z;
+        float dx = sinf(g->face), dz = cosf(g->face);
+        float along = x * dx + z * dz;
+        if (along > reach && fabsf(x * dz - z * dx) < VANE_RADIUS &&
+            missileLine(p->area, p->x, p->z, s->vane.x, s->vane.z))
+            return along;
+    }
+    return reach;
 }
 
 // The accurate shot favours the direction of the camera. Do not snap
@@ -31,7 +46,7 @@ int bowTarget(const Game *g) {
         return -1;
     const Save *p = &g->p;
     float x = sinf(p->yaw), z = cosf(p->yaw), best = 1;
-    float limit = weapon(BOW)->reach + STRING_EXTRA;
+    float limit = weapon(BOW)->reach + stringExtra(bowLimb(p));
     int id = -1;
     for (int i = 0; i < ENCOUNTERS; i++) {
         if (!hostile(g, i))
@@ -63,7 +78,16 @@ bool drawBow(Game *g, Cmd c) {
     if (age >= NOCKED && a->released) {
         g->attack = m->duration - TAUT;
         g->cool = m->duration - TAUT + (improved(&g->p, BOW) ? 1 : 6);
-    } else if (age >= NOCKED && ++a->tension == STRING_POWER)
-        g->sound = CHIME;
+    } else if (age >= NOCKED) {
+        // The pose always runs from slack through TAUT. The limbs set
+        // how many real ticks those poses take. Contact follows release.
+        int ticks = pullTime(bowLimb(&g->p));
+        if (a->pullTicks < ticks)
+            a->pullTicks++;
+        a->tension = a->pullTicks * STRING_POWER / ticks;
+        g->attack = m->duration - NOCKED - a->tension + 1;
+        if (a->tension == STRING_POWER)
+            g->sound = CHIME;
+    }
     return false;
 }

@@ -2,6 +2,10 @@
 
 [Current page](../TRAVELERS_GUIDE.md) · [All records](../archive/README.md)
 
+## Friends and deep places
+
+[The Warden’s Trials](yard.md) · [Pockets](pockets.md) · [The third cup](thirdcup.md) · [Under the Green Water](footlights.md) · [Three Schools of Magic](millrace.md) · [The Second Hammer](hammer.md)
+
 ## [Profiles, controls and the map](starting.md)
 
 * [A traveler's guide to Avarra](starting.md#a-travelers-guide-to-avarra)

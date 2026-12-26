@@ -693,9 +693,11 @@ case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGol
                 "keelFirst", "lastDrawing", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor",
                 "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo", "launchWire", "allTwentyThree", "allTwentyFour", "allTwentyFive", "nightBorrower", "fiveSuns", "walkHome",
                 "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","allThirty","allThirtyOne","allThirtyTwo","allThirtyThree","allThirtyFour","allThirtyFive","allThirtySix","allThirtySeven","allThirtyEight","allThirtyNine","allForty","insideTheRim","litSky","snailSky","aSeaAbove","nightMail","skyAtHome","sweetDreams","glowFromIris","uphillAndDown","fiveLines","fullCompany","buyCordial","theCompany","fortyThree","mist","oldRecording","heronTailor","tallaAtForge","vicoBox","sixBrakes","torDone","torGift","paperTree","torHouse","littleWing","wetBoots","trough",
-                "lateFrost","shadowOfTheCatch","iceInTheReeds","twoDrops","aNoseForApples","whereItGoes","safePassage"),
+                "lateFrost","shadowOfTheCatch","iceInTheReeds","twoDrops","aNoseForApples","whereItGoes","safePassage",
+                "letItSink", "lightFromLeft", "passItAlong", "daylightThrough"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True,metrics=room_journey)
 nursery_pages = {name: case[name] for name in ("lateFrost", "shadowOfTheCatch", "iceInTheReeds", "twoDrops", "aNoseForApples", "whereItGoes", "safePassage")}
+brake = {name: case[name] for name in ("letItSink", "lightFromLeft", "passItAlong", "daylightThrough")}
 # The actual atlas, in reading order. Detect a cropped print, swapped page
 # or a black texture on the GLES2 path at reduced world resolution.
 printed = Path("build/chapters.bin").read_bytes()
@@ -2691,3 +2693,63 @@ for page in ("whereItGoes", "safePassage"):
     least(nursery_pages, page, (227, 146, 410, 248), lambda r,g,b: r>95 and g>r and b<116, 50)
 assert nursery_pages['whereItGoes'].tobytes() != nursery_pages['safePassage'].tobytes()
 print("PASS a lettuce for Whorl and the extra cutting on the way to Osier")
+
+
+def hammer_budget(rows):
+    frames = list(rows)
+    list(room_budget(frames))
+    yard = [r for r in frames if r["render_area"] == "125"]
+    assert len(yard) >= 390
+    high = {k: max(int(r[k]) for r in yard) for k in ("actor_tris", "tris", "calls", "room_bytes")}
+    assert 0 < high["room_bytes"] <= 220*1024 and high["calls"] <= 108, high
+    assert high["tris"] <= 39000 and high["actor_tris"] <= 9000, high
+    print("PASS hammer floor", len(yard), "frames", high)
+
+
+fixture = capture(("aGentlerPull twentySteps pairOfShoes longAndSlow glassOnTheString threadAndFirefly "
+                   "lightUnderThePin firefly acrossTheBoards theColdArm dotsDayOff outByTheBell").split(),
+                  width=480, route="build/hammer.txt", index="build/hammer-points.txt",
+                  verify=True, metrics=hammer_budget)
+assert len({pic.tobytes() for pic in fixture.values()}) == len(fixture)
+# The striped row, bow and pin need to be visible behind the directions.
+# A full hammer head once hid the traveler inside the frozen shot.
+def rose_floor(r, g, b):
+    return r>175 and r>1.65*g and b<107
+
+def white_line(r, g, b):
+    return min(r,g,b)>194
+
+def new_metal(r, g, b):
+    return r>181 and g>120 and r>b+69
+
+def crystal(r, g, b):
+    return b>174 and g>156 and b>r+16
+
+def indigo(r, g, b):
+    return b>102 and b>1.33*r and b>1.28*g
+
+least(fixture,"aGentlerPull",(63,123,139,272),lambda r,g,b: g>173 and r>105 and b<154,875)
+least(fixture,"twentySteps",(292,182,392,228),white_line,44)
+least(fixture,"pairOfShoes",(29,120,590,374),crystal,2920)
+least(fixture,"longAndSlow",(29,120,590,374),crystal,2550)
+least(fixture,"glassOnTheString",(29,120,590,374),crystal,1370)
+least(fixture,"threadAndFirefly",(29,120,590,374),crystal,1870)
+least(fixture,"lightUnderThePin",(242,140,391,363),rose_floor,11500)
+least(fixture,"lightUnderThePin",(197,84,352,103),crystal,900)
+least(fixture,"lightUnderThePin",(258,309,373,388),indigo,915)
+least(fixture,"firefly",(278,198,364,286),new_metal,1550)
+least(fixture,"acrossTheBoards",(137,219,503,310),rose_floor,12500)
+least(fixture,"theColdArm",(132,112,288,289),crystal,640)
+least(fixture,"theColdArm",(184,164,242,230),indigo,360)
+least(fixture,"dotsDayOff",(188,55,406,219),rose_floor,5990)
+least(fixture,"outByTheBell",(15,92,178,224),crystal,1230)
+least(brake,"letItSink",(272,312,361,377),new_metal,840)
+for gear_x in (235,320,405):
+    box=(gear_x-28,123,gear_x+28,186)
+    least(brake,"lightFromLeft",box,new_metal,245)
+    least(brake,"passItAlong",box,new_metal,245)
+    # Sample the arrow itself, away from reflections along the rim.
+    least(brake, "daylightThrough", (gear_x-15,143,gear_x+15,163),
+          lambda r,g,b: min(g,b)>146 and r>154 and r+64>g and b+24>r, 72)
+least(brake,"daylightThrough",(172,186,253,362),crystal,380)
+print("PASS three pins, three gears, the practice bow, Firefly, both rolls and Dot")

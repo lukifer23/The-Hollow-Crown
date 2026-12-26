@@ -8,6 +8,8 @@ typedef struct {
 static const Notice notices[] = {
     [Q_STARS] = {"There's a bit of the night with NO STARS IN IT. Rime keeps staring at it. She's packed a lunch. Could somebody come up?   - Yara",
                  "On the White Spine, ask Yara about the gap in the stars."},
+    [Q_HAMMER] = {"PLEASE KEEP OFF the west tread. It hits back. Dot and I could use another pair of ears.   - Talla",
+                   "Talla's forge at Brindlewick. Y for the bench."},
     [Q_SCHOOL] = {"WATER RUNNING BACKWARDS. Two thousand willow trees in danger. A hat would cover them all.   - Cress of Osier",
                    "Osier nursery. Green arch east of the purple boat."},
     [Q_CURTAIN] = {"DIVER WANTED. Every time we haul the nets someone under the water starts clapping.   - Rill, Osier",
@@ -137,6 +139,8 @@ const char *leadText(int id) {
     return (unsigned)id < QUEST_COUNT ? notices[id].paper : NULL;
 }
 const char *leadAction(const Save *p, int id) {
+    if (id == Q_HAMMER && !(p->flags & ARMED))
+        return "Meet Talla at the forge for a free kit.";
     if (id == Q_TABLE && !(p->tales & PIPES))
         return "First help Pip make the pipes for the bell.";
     return (unsigned)id < QUEST_COUNT ? notices[id].action : NULL;

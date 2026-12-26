@@ -103,7 +103,12 @@ void visitFrame(Game *g, double ms, bool ready) {
     if (!underway(g))
         return;
     g->visit.measuring = true;
-    if (!ready || !(ms > 0 && ms < 1000) || g->page == PAUSE)
+    if (!ready || !(ms > 0 && ms < 1000) || g->page == PAUSE ||
+        (g->page == MILL_PAGE && g->mill.mode == MILL_HOLD) ||
+        (g->page == GREEN_PAGE && g->green.mode == STAGE_STOP) ||
+        (g->page == ROOT_RUN && g->leaf.state == FOLDED) ||
+        (g->page == YARD_PAGE && g->yard.mode == YARD_PAUSE) ||
+        (g->page == WORKSHOP && g->bench.mode == FLOOR_REST))
         return;
     g->visit.remainder += ms;
     uint32_t ticks = (uint32_t)(g->visit.remainder / 100);

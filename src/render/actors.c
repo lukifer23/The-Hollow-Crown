@@ -267,7 +267,7 @@ void scene(Game *g) {
     if (g->page == TITLE) {
         coverCamera(g);
     }
-    if (cressTalk(g) || greenCamera(g) || cupCamera(g) || pocketsCamera(g) || drillCamera(g) || westCamera(g) || caseScene(g))
+    if (cressTalk(g) || greenCamera(g) || cupCamera(g) || pocketsCamera(g) || workCamera(g) || drillCamera(g) || westCamera(g) || caseScene(g))
         return;
     float facing = g->face;
     if (g->page == PLAYBILL) {

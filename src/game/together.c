@@ -155,7 +155,9 @@ static const char *goodPlace(Game *g, int k) {
     }
     p->together |= (unsigned)SAT_AT << k;
     g->together.brought = k + 1;
+    int before = p->xp;
     gainExperience(p, 10);
+    g->together.walkXP = p->xp - before;
     g->save = 1;
     g->sound = CHIME;
     return spoken[k][partnerOf(p)];
@@ -391,10 +393,11 @@ void togetherTick(Game *g) {
         else {
             char text[80];
             snprintf(text, sizeof text, "%s", found[n->brought - 1]);
-            appendEarnings(text, sizeof text, p->xp == MAX_XP ? 0 : 10, 0);
+            appendEarnings(text, sizeof text, n->walkXP, 0);
             note(g, text);
         }
         n->brought = 0;
+        n->walkXP = 0;
     }
     if (!walkingWithYou(p)) {
         n->area = -1;

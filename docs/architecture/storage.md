@@ -8,6 +8,8 @@ From 1.43b, format 29 can store two unsigned tenths-of-a-second values, 0x200085
 
 The [schools](magic.md) use 0x200083 before both clocks. Require actual visits and lessons. A guard setting and the material it used share a transaction. The [old positions test](../../tests/migration.py) moves a synthetic 1.43b traveler out of each new solid fixture without altering the earlier bank.
 
+[The forge and spare roll](workshop.md#what-fits-in-the-roll) add optional words 0x200088 and 0x200089. An old traveler keeps an ash bow and an empty spare. Check the roll against current ownership after decoding the complete traveler. Preserve the unknown-field probes at 0x200082, 0x200084, 0x200087 and 0x20008a. Never reuse a probe for a new story.
+
 ## Commit path
 
 1. A simulation change raises a save request. [finishSave](../../src/game/loop.c) indexes the book and takes a safe profile snapshot. The snapshot must be safe to resume after a ride, trip, fight or puzzle is interrupted.

@@ -170,7 +170,7 @@ typedef struct {
     bool charged, pierce;
     bool freeFlight;
     float gradient;
-    bool hopped;
+    bool hopped, firefly;
     signed char hops, home; // Hopscotch has two left. Come-Back is on its way out (1), or home (2).
 } Missile;
 typedef struct {
@@ -237,6 +237,7 @@ typedef struct {
     // The previous follow-through survives into the next wind-up.
     int fromWindow, tension;
     bool poised, released, clearNote;
+    unsigned char pullTicks; // Held time independent of the visible draw pose
     Point bell;
     StarPath stars;
     Dive dive;

@@ -1,10 +1,10 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.44 · Three Schools of Magic](archive/releases/1.44.md) on main. Long-Road-1.44.tar.gz. 67 stories, 140 journeys. Find Cress in Osier after learning Glow. [Controls and both answers](guide/millrace.md).
+**Released** [1.44a · The Second Hammer](archive/releases/1.44a.md) on main. Long-Road-1.44a.tar.gz. 68 stories, 141 journeys. Press Y at Talla’s forge. [Bow, spare roll and both ways through the yard](guide/hammer.md).
 
-**In development** [1.44a · The Second Hammer](ROADMAP.md#whodunits-friends-and-deep-places). Talla’s workshop, a second weapon, an optional loose hammer and the inspection path. Remember an earned preparation. The cold-arrival pass and the Fair follow.
+**In development** [1.44b · The Way Between](roadmap/travel.md). Reduce cold travel delays while keeping Brindlewick pinned and two remote slots. The Traveling Fair follows.
 
-**Next action** try the new bow fittings at [Talla’s bench](roadmap/equipment.md), check all three signal lanes and the spare [preparation](architecture/progression.md) with the cellar weapons. Preserve the [three hands](architecture/magic.md) and the [travel baselines](archive/releases/1.43b.md#where-the-time-goes). Keep 0x200082, 0x200084 and 0x200087 free for older reader probes.
+**Next action** compare [immediate and prepared arrivals](archive/releases/1.43b.md#where-the-time-goes) on Roost with the same banks, then [Windmere on Millrace and Odyssey](archive/releases/1.44.md#arriving-in-windmere). Check the new bow on Hammer. Preserve the [save order and reader probes](architecture/storage.md).
 
 * **Build** with ./build.sh desktop. Use ./build.sh test, ./build.sh emulate and ./build.sh package from the root. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

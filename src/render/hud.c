@@ -171,6 +171,13 @@ static void hudPlay(Game *g) {
         label(-95, 108, 0, n == STRING_POWER ? TEAL : CREAM, "%s", action);
         rect(22, 139, 146, 8, 0x4f5c79, 255);
         rect(22, 139, 146 * n / STRING_POWER, 8, n == STRING_POWER ? TEAL : GOLD, 255);
+        if (fireflyBow(&p)) {
+            rect(14, 157, 163, 34, INK, 226);
+            if (g->magic.shaftDelay)
+                label(-95, 161, 0, MUTED, "Glow in %d s", (g->magic.shaftDelay + 59) / 60);
+            else
+                label(-95, 161, 0, GOLD, "Glow   5+ steps");
+        }
     } else if (id == MAUL && g->attack && g->fight.action.form == GREAT_TOLL) {
         int age = forms[GREAT_TOLL].duration - g->attack;
         bool note = g->fight.action.clearNote, ring = age > NOTE_CLOSE;
@@ -579,6 +586,9 @@ void hud(Game *g) {
         break;
     case BRAID_PAGE:
         braidPanel(g);
+        break;
+    case WORKSHOP:
+        hammerPanel(g);
         break;
     case MILL_PAGE:
         millPanel(g);

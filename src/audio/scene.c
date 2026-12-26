@@ -569,6 +569,8 @@ Soundscape listenTo(const Game *g) {
     if (g->page == YARD_PAGE && g->yard.bout &&
         (g->yard.mode == YARD_FLOOR || g->yard.mode == YARD_PAUSE || g->yard.mode == YARD_RESULT))
         s.theme = M_PADDED;
+    if (g->page == WORKSHOP && g->bench.fighting)
+        s.theme = M_PADDED;
     if (g->page == MILL_PAGE && (g->mill.mode == MILL_DUEL || g->mill.mode == MILL_HOLD))
         s.theme = M_NAUTILUS;
     if (g->page == GREEN_PAGE) {

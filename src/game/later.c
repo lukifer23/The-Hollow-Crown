@@ -11,6 +11,8 @@ static const Later stories[] = {
         "A page with one word on it. 'DRAGON.' And on the back: 'There's more to it than that. Come and see me?   - Ivi'"},
     [Q_WINDS - Q_POST] = {windsOpen, windChapter, windTask, windHint, windAsk, offsetof(Save, winds),
         "A forecast, crossed out, and crossed out again. At the bottom it says, 'STUCK. Come and see me. Bring wings.   - Izzy'"},
+    [Q_HAMMER - Q_POST] = {yardOpen, hammerChapter, hammerTask, hammerHint, hammerAsk, offsetof(Save, hammer),
+        "A paper packet of bent pins. 'I put these in straight. Could you come to the forge?   - Talla'"},
     [Q_SCHOOL - Q_POST] = {schoolOpen, schoolChapter, schoolTask, schoolHint, schoolAsk, offsetof(Save, school),
         "A paper packet with water coming out of it. 'URGENT. Please bring a cold hand and a little light. East bank, Osier.   - Cress'"},
     [Q_CURTAIN - Q_POST] = {curtainOpen, curtainChapter, curtainTask, curtainHint, curtainAsk, offsetof(Save, curtain),
@@ -52,6 +54,11 @@ int laterFirst(const Save *p, int id) {
                 return Q_BELL; // Orrin may still have the cottage key.
             id = Q_PEAK;
             break;
+        case Q_HAMMER:
+            // The cottage deed is not proof the traveler visited the smith.
+            if (!(p->flags & ARMED) && !completed(p, Q_BELL))
+                return Q_BELL;
+            return Q_LIGHT;
         case Q_SCHOOL: return curtainOpen(p) ? Q_DEEP : Q_KEEPER;
         case Q_CURTAIN: return Q_KEEPER;
         case Q_THIRD: return Q_TERN;
@@ -67,5 +74,7 @@ int laterFirst(const Save *p, int id) {
     return id == Q_POST ? postFirst(p) : id;
 }
 bool laterBegun(const Save *p, int quest) {
+    if (quest == Q_HAMMER)
+        return p->hammer & (TALLA_SENT | HEARD_HAMMER);
     return *(const unsigned *)((const char *)p + laterStory(quest)->bits) != 0;
 }

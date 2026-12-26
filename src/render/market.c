@@ -107,9 +107,13 @@ static void station(const Game *g) {
         label(357, 81, 0, MUTED, "You have");
         label(480, 81, 0, MUTED, "%s", g->shop == BUY ? "Costs" : "Pays");
     } else {
-        label(54, 82, 0, TEAL, "%s", cooking ? "Choose a recipe" : "Choose a weapon");
-        if (g->shop == ANVIL && canDiscuss(p, SMITH))
-            label(282, 82, 0, GOLD, "R1   Ask Talla");
+        if (g->shop == ANVIL) {
+            label(54, 82, 0, TEAL, "Y   Talla's bench");
+            if (canDiscuss(p, SMITH))
+                label(268, 82, 0, GOLD, "R1   Ask Talla");
+        } else {
+            label(54, 82, 0, TEAL, "%s", cooking ? "Choose a recipe" : "Choose a weapon");
+        }
         label(cooking ? 436 : 460, 82, 0, MUTED, "%s", cooking ? "You have" : "Costs");
     }
     const Deal *sel = s->deals + g->row;

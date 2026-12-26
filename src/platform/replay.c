@@ -213,6 +213,18 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == FIELD && s.hop == p->hop && cinderGrown(&s) && lessonsPassed(&s) && sideDone(&s, SIDE_LESSONS) && s.gold == p->gold && s.xp == p->xp && valid(p);
     if (!strcmp(name, "postroads")) // Nine lamps, six letters, and somebody a long way off
         return s.area == OLD_ROAD && s.post == p->post && s.post == POST_BITS && completed(&s, Q_POST) && s.gold == p->gold && s.xp == p->xp && valid(p);
+    if (!strcmp(name, "hammer")) {
+        Save other;
+        return s.area == FIELD && s.tracked == Q_HAMMER && p->tracked == s.tracked &&
+               completed(&s, Q_HAMMER) && completed(&s, Q_SCHOOL) && s.school == p->school &&
+               s.hammer == p->hammer && s.spare == p->spare && (s.hammer & TALLA_READ) &&
+               (s.hammer & DOT_READ) &&
+               (s.hammer & CLEAN_HAMMER) && !(s.hammer & BRAKED_HAMMER) &&
+               bowLimb(&s) == HORN_BOW && fireflyBow(&s) && layOut(&s, &other) &&
+               bowLimb(&other) == ASH_BOW && !fireflyBow(&other) && s.glass == 0 &&
+               s.glass == p->glass && s.gold == 52 - LIMB_COST && s.xp == 611 + 75 &&
+               s.crafting == 6 && s.crafting == p->crafting && valid(p);
+    }
     if (!strcmp(name, "millrace"))
         return s.area==FIELD && s.school==p->school && completed(&s,Q_SCHOOL) &&
                (s.school&SHELL_WINS)==SHELL_WINS && (s.school&WON_WHIRL) &&
@@ -558,7 +570,7 @@ bool verifyRun(const Game *g, const char *name) {
                roostGuest(&s) == KIND_RUSTY && !roostTray(&s) && completed(&s, Q_PEAK) &&
                s.post == POST_BITS && s.warm == WARM_BITS && s.kinds == KIND_BITS && s.winds == p->winds && s.winds & WINDS_TOLD && s.peak == p->peak && s.peak & PEAK_TOLD &&
                s.loft == p->loft && completed(&s, Q_CROSS) && s.loft & GOLD_THREAD && s.shuttleTime &&
-               s.gooseTime && s.gooseTime == p->gooseTime && s.shuttleTime == p->shuttleTime && s.hop == p->hop && s.xp == 2956 + 280 + 320 + 320 + 340 + 375 + 480 + 445 + 660 + 525 + 469 + 335 + 405 + 305 + 215 + 390 + 100 + 110 + 170 + 20 + 90 + 5 + 105 + 5 + 155 + 180 + 2 * newsHeard(&s) + (s.march & WALKED_ROUND ? 24 : 0) && !memcmp(s.news, p->news, sizeof s.news) && s.amber == p->amber &&
+               s.gooseTime && s.gooseTime == p->gooseTime && s.shuttleTime == p->shuttleTime && s.hop == p->hop && s.xp == 2956 + 280 + 320 + 320 + 340 + 375 + 480 + 445 + 660 + 525 + 469 + 335 + 405 + 305 + 215 + 390 + 100 + 110 + 170 + 20 + 90 + 5 + 105 + 5 + 155 + 180 + 75 + 3 * skiesTold(&s) + 2 * newsHeard(&s) + (s.march & WALKED_ROUND ? 24 : 0) && !memcmp(s.news, p->news, sizeof s.news) && s.amber == p->amber &&
                panGoods(s.amber, 0) == 18 && panGoods(s.amber, 1) == 37 &&
                (s.keeper & SOUND_HORN) && s.keeper == p->keeper && s.carriage == CART_OPEN &&
                s.chimes == CART_SONG && placedAt(&s, BARLEY_BOX) == SILL_FIRST + 1 &&
@@ -573,7 +585,7 @@ bool verifyRun(const Game *g, const char *name) {
                s.stitching.streak == THREAD_DYES - 1 && s.skyInk == 2 &&
                s.room.read == BEDTIME_BITS && hasLenToy(&s) && hasTorTree(&s) &&
                placedAt(&s, TOR_TREE) == WEST_GLASS && displayTurn(&s, TOR_TREE) &&
-               placedAt(&s, SHEPHERD_TOY) == SILL_FIRST && s.crafting == 69 && knowsMoth(&s) &&
+               placedAt(&s, SHEPHERD_TOY) == SILL_FIRST && s.crafting == 69 + 6 && s.crafting == p->crafting && knowsMoth(&s) &&
                placedAt(&s, TIDE_SHIP) == SILL_FIRST + 2 &&
                placedAt(&s, WRITING_DESK) == BAY_FIRST + 2 &&
                !memcmp(s.room.item, p->room.item, sizeof s.room.item) &&
@@ -586,7 +598,11 @@ bool verifyRun(const Game *g, const char *name) {
                (s.riverCase & (CASE_TOR | CASE_SEEN)) == (CASE_TOR | CASE_SEEN) &&
                !(s.riverCase & (CASE_STEP | CASE_SPAR | CASE_CART | CASE_SWEET)) &&
                s.minuteCase == p->minuteCase && completed(&s, Q_MINUTE) && !(s.minuteCase & SIGN_BY_NAME) &&
-               westGuest(&s) == 3 && (s.minuteCase & TOOK_TEA) && s.tracked == Q_SCHOOL && p->tracked == s.tracked &&
+               westGuest(&s) == 3 && (s.minuteCase & TOOK_TEA) && s.tracked == Q_HAMMER && p->tracked == s.tracked &&
+               s.hammer == p->hammer && completed(&s, Q_HAMMER) && (s.hammer & BRAKED_HAMMER) &&
+               !(s.hammer & CAUGHT_HAMMER) && !s.spare && !p->spare && (s.hammer & TALLA_READ) &&
+               newsFrom(&s, SMITH) && !hasNews(&s, SMITH) && skiesTold(&s) == 1 &&
+               !memcmp(s.heard, p->heard, sizeof s.heard) &&
                s.school==p->school && completed(&s,Q_SCHOOL) && (s.school&APPLE_TREE) &&
                !(s.school&SHELL_WINS) && cuffHand(s.school)==ICE_HAND &&
                s.curtain==p->curtain && completed(&s,Q_CURTAIN) && (s.curtain&PAID_SPOOL) &&

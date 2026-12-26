@@ -8,6 +8,8 @@
 
 For a new prompt, check the hint, target availability and the exact action that consumes the key. Exercise an NPC, a doorway and a pickup in reach together. Re-enter from Pause or Talk with the button held, disconnect a controller and release. Use [pad.c](../../tests/pad.c), actual controller replays and [interaction testing](../../tests/mash.c).
 
+[onActionFloor](../../src/game/loop.c) keeps timed actions out of the live menu delay. A controller loss and a focus loss can arrive together. A second loss must leave a paused bout alone. Stop a drawn practice shot without releasing it and never answer an order prompt. [Tests](../../tests/hammer.c) also check which pauses stop the [traveler clock](progression.md#the-clock).
+
 ## Movement and travel
 
 * [world.c](../../src/game/world.c) builds the world and spatial queries. Ground collision, flightClear, cameraBlocked, sight lines, swept shots and recovery have different purposes. A decorative omission in the renderer must never open a passage. [region.c](../../src/game/region.c), [sites.c](../../src/game/sites.c) and each local plan keep places aligned with their owning region.

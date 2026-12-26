@@ -42,7 +42,7 @@ void cmd(Cmd c) {
             sales += difference;
         if (page == SHOP && station == BUY)
             purchases -= difference;
-        if (page == SHOP && station == ANVIL)
+        if ((page == SHOP && station == ANVIL) || (page == WORKSHOP && difference < 0))
             forged -= difference;
         if (g.p.gold > peakCoins)
             peakCoins = g.p.gold;

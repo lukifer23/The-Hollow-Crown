@@ -1150,6 +1150,8 @@ void underMap(Game *g) {
         source(YARD_BELL, I_BELL, yardRound(p->trials) == YARD_ROUNDS ? GOLD : MUTED);
         source(YARD_FORGE, I_MEND, p->trials & FITTING_PAID ? TEAL : GOLD);
         source(YARD_CARVING, I_BOOK, CREAM);
+        if (hammerOpen(p))
+            source(HAMMER_TREAD, I_MEND, p->hammer & MEND_HAMMER ? TEAL : GOLD);
         line = "Dot's drills in the middle. Bell to the north. Talla's bench on the left.";
         break;
     case WEST_ROOM:

@@ -681,6 +681,18 @@ void handLights(const Game *g) {
         if (c->spark)
             sparkle(add(palm, dir, .178f), t, .252f, spellLight[hand]);
     }
+    if (c->shaft && inView(c->sx, c->sz, 3.3f)) {
+        float y = surface(a, c->sx, c->sz);
+        float f = clamp(c->shaft / 30.f, 0, 1);
+        glowPool(a, c->sx, c->sz, 3, (int)(116 * f), 0xffbe54);
+        rune(RUNE_SUN, (V){c->sx, y + .098f, c->sz}, .66f * f, false, WAX);
+        for (int i = 0; i < 5; ++i) {
+            float spin = i * 2 * PI / 5 + t * 1.13f;
+            float radius = (2.12f + .389f * cosf(spin + t)) * f;
+            float x = c->sx + cosf(spin) * radius, z = c->sz + sinf(spin) * radius;
+            ball((V){x, y + .71f + .35f * sinf(spin + 2 * t), z}, .061f, 0xffffad);
+        }
+    }
     if (c->beacon) {
         float height = surface(a, c->bx, c->bz);
         V b = {c->bx, height + .421f + .076f * sinf(2.87f * t), c->bz};

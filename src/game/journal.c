@@ -47,6 +47,7 @@ const char *questTitle(int i) {
         [Q_WARM] = "Warm Rock",
         [Q_KINDS] = "Six Kinds of Dragon",
         [Q_WINDS] = "Wings and Weather",
+        [Q_HAMMER] = "The second hammer",
         [Q_SCHOOL] = "Three Schools of Magic",
         [Q_CURTAIN] = "The last seat",
         [Q_THIRD] = "The third cup",
@@ -112,6 +113,8 @@ const Task *questStep(const Game *g, int quest) {
         return roadTo(WEIGH_HOUSE, FIELD);
     }
     if (p->area == DRILL_YARD) {
+        if (quest == Q_HAMMER && !completed(p, quest))
+            return hammerTask(p, quest);
         if (quest == Q_TRIALS && !completed(p, quest))
             return yardTask(p, quest);
         return roadTo(DRILL_YARD, OWLHOLD);
@@ -359,6 +362,8 @@ const char *hintFor(const Game *g, int quest) {
     if (p->area == SNOW_FAIR)
         return p->made & FEASTED ? "The fair's staying as long as the snow does. Every game's free, and you can ring for supper whenever you like."
                                  : "Three lanterns to win, and three to make in the shed. Hang all six on the great tree, put five things on the table, and ring for supper.";
+    if (quest == Q_HAMMER && yardOpen(p))
+        return hammerHint(p, quest);
     if (quest == Q_SCHOOL && schoolOpen(p))
         return schoolHint(p, quest);
     if (quest == Q_CURTAIN && curtainOpen(p))

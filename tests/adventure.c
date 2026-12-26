@@ -484,6 +484,7 @@ static void (*const checks[])(void) = {
     thirdChecks,
     curtainChecks,
     millraceChecks,
+    hammerChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -730,7 +731,7 @@ int main(int argc, char **argv) {
         use(PILLOW_DOOR);
         coastWalk();
         lookingWalk();
-    } else if (!strcmp(argv[2], "millrace")) {
+    } else if (!strcmp(argv[2], "millrace") || !strcmp(argv[2], "hammer")) {
         owlholdWalk(false);
         marchWalk(true);
         keeperWalk(false, true);
@@ -738,6 +739,8 @@ int main(int argc, char **argv) {
         emberWalk();
         deepWalk();
         millraceWalk(true);
+        if (!strcmp(argv[2], "hammer"))
+            hammerWalk(true);
     } else if (!strcmp(argv[2], "footlights")) {
         owlholdWalk(false);
         marchWalk(true);
@@ -1379,6 +1382,25 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[2], "relocate")) {
         assert(load(0, &g.p) == SLOT_MOVED && valid(&g.p));
         assert(dist(g.p.x - 10, g.p.z + 12) < 5 && g.p.gold == 61 && g.p.stored == 1);
+    } else if (!strcmp(argv[2], "spareKit")) {
+        assert(load(0, &g.p) == SLOT_READY && valid(&g.p));
+        assert(g.p.school && completed(&g.p, Q_SCHOOL));
+        assert(g.p.xp == 9772 && g.p.gold == 1006 && !g.p.hammer && !g.p.spare);
+        assert(rollEarned(&g.p) && hammerOpen(&g.p) && !laterBegun(&g.p, Q_HAMMER));
+        assert(!hasLead(&g.p, Q_HAMMER) && !completed(&g.p, Q_HAMMER));
+        assert(writeSave(0, &g.p) && load(0, &g.p) == SLOT_READY);
+        openShop(&g, ANVIL);
+        visitBench(&g, BENCH_WRITE);
+        assert(rememberKit(&g, BENCH_WRITE));
+        g.bench.mode = BENCH_PAY;
+        g.bench.choice = HORN_BOW;
+        assert(orderBow(&g, HORN_BOW));
+        assert(writeSave(0, &g.p) && load(0, &g.p) == SLOT_READY);
+        assert(g.p.xp == 9772 && g.p.gold == 1006 - LIMB_COST && g.p.glass == 10);
+        Save original;
+        assert(layOut(&g.p, &original));
+        assert(bowLimb(&original) == ASH_BOW && bowLimb(&g.p) == HORN_BOW);
+        assert(original.school == g.p.school && original.gold == g.p.gold && original.glass == g.p.glass);
     } else if (!strcmp(argv[2], "newWorkshop")) {
         assert(load(0, &g.p) == SLOT_MOVED && valid(&g.p));
         assert(!g.p.school && g.p.here == 183012 && g.p.active == 162713);

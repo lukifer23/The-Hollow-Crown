@@ -40,6 +40,10 @@ void browseMarks(Game *g, Cmd c) {
         g->notice = 0;
         return;
     }
+    if (h & X) {
+        visitBench(g, BENCH_ROLL);
+        return;
+    }
     int d = !!(h & (R | RIGHT)) - !!(h & (L | LEFT));
     if (d) {
         g->row = (g->row + d + SKILL_COUNT) % SKILL_COUNT;

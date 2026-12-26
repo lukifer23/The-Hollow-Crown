@@ -138,6 +138,11 @@ compare("millrace", ("theGreenArch glassInTheMorning cressCounts theFirstBed jos
                      "beforeTheSpring cuttingsTake twoThousandHoles theBankAtDusk littleLunch").split())
 
 
+compare("hammer", ("twoHammers aGentlerPull twentySteps pairOfShoes longAndSlow glassOnTheString "
+                   "twoWaysToPack threadAndFirefly takeTheOldOne brassRail looseHammer lightUnderThePin "
+                   "firefly acrossTheBoards onTheRim theColdArm threeBellsLeft aDayForDot tallaAfter outByTheBell dotsDayOff").split())
+
+
 def check(route, names, folder=None):
     args = dict(route=f"build/{route}.txt", index=f"build/{route}-points.txt")
     if folder is None:

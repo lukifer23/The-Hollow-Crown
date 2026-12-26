@@ -1,5 +1,6 @@
 #pragma once
 #include <stdbool.h>
+#include <stdint.h>
 
 // Whoever shares the cottage comes for a walk, and the three pets at home learn
 // three tricks each. There are six good places for two, and one small thing to
@@ -28,6 +29,7 @@ typedef struct {
     int still;
     int step, chat;
     bool moving;
+    uint8_t walkXP;              // Actual award, held until the conversation closes
     int row, at, showing, tried; // The tricks page
     int act, acting;             // The circus, counting from one, and how long this bit has been going
     int brought;                 // Something for the chime, once you've read what they said

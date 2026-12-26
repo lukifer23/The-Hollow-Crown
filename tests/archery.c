@@ -68,6 +68,53 @@ static void signalChecks(void) {
         }
     puts("PASS all six road signal orders, 48 clear sightlines, assisted and manual aim");
 }
+// A light bow is shorter than two of the old lanes from their back edges.
+// Release from around the entire sun, with and without turning assistance.
+// Repeating the shot is practice. Neither skill nor XP may be farmed.
+static void sunShots(void) {
+    for (int i = 0; i < SIGNALS; i++) {
+        const Signal *s = signals + i;
+        for (int j = 0; j < 16; j++) {
+            float a = j * PI / 8;
+            for (int limb = 0; limb < LIMBS; limb++)
+                for (int assist = 0; assist <= 1; assist++) {
+                    Game r = {.opt = {.assist = assist}};
+                    Save p = {.area = s->area, .flags = ARMED, .weapon = SWORD, .hp = 100,
+                              .hammer = PAID_LIMBS | limb,
+                              .x = s->disk.x + .99f * DISK_RADIUS * sinf(a),
+                              .z = s->disk.z + .99f * DISK_RADIUS * cosf(a)};
+                    p.yaw = atan2f(s->vane.x - p.x, s->vane.z - p.z) + assist * .21f;
+                    resume(&r, p);
+                    assert(onDisk(&r.p) == s && valid(&r.p));
+                    for (int repeat = 0; repeat <= 1; repeat++) {
+                        assert(hold(&r, 1 + NOCKED + pullTime(limb)) == STRING_POWER);
+                        float d = dist(s->vane.x - r.p.x, s->vane.z - r.p.z);
+                        assert(arrowReach(&r) + .001f >= d);
+                        if (limb == WILLOW_BOW)
+                            assert(fabsf(arrowReach(&r) - fmaxf(20, d)) < .001f);
+                        run(&r, 68);
+                        assert(r.fight.ring && r.p.signals == s->bit && valid(&r.p));
+                        assert(r.p.archery == 5 && r.p.xp == 10);
+                    }
+                }
+        }
+        for (int j = 0; j < 3; j++) {
+            Game r = {0};
+            float a = atan2f(s->vane.x - s->disk.x, s->vane.z - s->disk.z);
+            float back = DISK_RADIUS * (j == 0 ? 1.04f : .99f);
+            Save p = {.area = s->area, .flags = ARMED, .weapon = SWORD, .hp = 100,
+                      .hammer = PAID_LIMBS | WILLOW_BOW, .yaw = a + (j == 1 ? .15f : 0),
+                      .x = s->disk.x - back * sinf(a), .z = s->disk.z - back * cosf(a)};
+            resume(&r, p);
+            assert((onDisk(&r.p) != NULL) == (j != 0));
+            hold(&r, j == 2 ? NOCKED + pullTime(WILLOW_BOW) : 46);
+            assert(arrowReach(&r) <= 20);
+            run(&r, 68);
+            assert(!r.fight.ring && !r.p.signals && !r.p.archery && !r.p.xp);
+        }
+    }
+    puts("PASS all 288 sun shots twice, outside, off line and short draws");
+}
 static Game magicLane(void) {
     Game q = rangeLane(15);
     q.p.magic = 15;
@@ -148,9 +195,98 @@ static void threadChecks(void) {
     puts("PASS Starweave timings, rank gate, power snapshot, guard, counter, missed link, moving "
          "foe and cover");
 }
+// Keep the original ash bow's full timing check independent of the two
+// new pulls. Scale the pose, range and release together at every tick.
+static void limbsAndLight(void) {
+    static const int pulls[] = {21, 14, 30}, lengths[] = {24, 20, 29};
+    for (int limb = 0; limb < LIMBS; limb++) {
+        int full = 1 + NOCKED + pulls[limb];
+        assert(pulls[limb] == pullTime(limb));
+        for (int ticks = NOCKED; ticks <= full + 3; ++ticks) {
+            Game r = rangeLane(15);
+            r.p.hammer = PAID_LIMBS | limb;
+            assert(valid(&r.p));
+            int frames = clamp(ticks - 1 - NOCKED, 0, pulls[limb]);
+            int tension = frames * STRING_POWER / pulls[limb];
+            assert(hold(&r, ticks) == tension);
+            float length = 16 + (lengths[limb] - 16) * tension / (float)STRING_POWER;
+            assert(fabsf(arrowReach(&r) - length) < .001f);
+            run(&r, NOCKED + 2 > ticks ? NOCKED + 2 - ticks : 1);
+            const Missile *arrow = &r.fight.shots[0];
+            assert(arrow->left > 0 && !arrow->firefly);
+            assert(arrow->charged == (ticks >= full) && arrow->pierce == arrow->charged);
+            assert(fabsf(arrow->left + weapon(BOW)->release - length) < .001f);
+            run(&r, 75);
+            assert(!r.attack && !r.cool && r.p.archery == (ticks >= full ? 19 : 17));
+        }
+        for (int test = 0; test < 5; test++) {
+            Game r = rangeLane(15);
+            r.p.ember = EMBER_BITS & ~SEAM_TODAY;
+            r.p.deep = ENTERED_DEEP | MET_NOD | MET_TUCK | HUNG_PANS | KNOWS_GLOW;
+            r.p.lake = SAW_OSIER;
+            r.p.school = ENTERED_GLASS | MET_CRESS | PAN_LESSON;
+            r.p.hammer = PAID_LIMBS | limb | ARROW_GLASS | ARROW_LIGHT;
+            assert(valid(&r.p) && fireflyBow(&r.p));
+            // Bolt is too near. A later hit on Peal may not light up.
+            if (test != 1)
+                r.enemy[BOLT].hp = 0;
+            if (test == 2)
+                r.magic.shaftDelay = 160;
+            if (test == 3)
+                r.p.hammer &= ~ARROW_LIGHT;
+            hold(&r, full - (test == 4));
+            run(&r, 1);
+            assert(r.fight.shots[0].firefly == (test < 2));
+            run(&r, 40);
+            assert(r.enemy[PEAL].hp < 100);
+            assert((r.magic.shaft > 0) == (test == 0));
+            if (test == 0) {
+                assert(r.magic.shaftDelay - r.magic.shaft == SHAFT_DELAY - SHAFT_TIME);
+                assert(r.magic.sz == 1 && r.magic.sx == 0);
+                int remaining = r.magic.shaftDelay;
+                step(&r, (Cmd){.hit = START});
+                assert(r.page == PAUSE);
+                int frozen = r.magic.shaftDelay;
+                run(&r, 24);
+                assert(r.magic.shaftDelay == frozen && frozen >= remaining - 1);
+                step(&r, (Cmd){.hit = B});
+                run(&r, frozen + 2);
+                assert(!r.magic.shaftDelay && !r.magic.shaft);
+            } else if (test == 2) {
+                assert(r.magic.shaftDelay > 0 && r.magic.shaftDelay < 160);
+            } else {
+                assert(!r.magic.shaftDelay);
+            }
+        }
+    }
+    // Only an ordinary attacker winding up within sight of the flash
+    // should stagger. A distant or idle bystander keeps its own clock.
+    for (int test = 0; test < 8; test++) {
+        Game r = {.p = {.hp = 100, .z = 40, .x = 4, .flags = ARMED, .weapon = SWORD}};
+        Enemy *e = r.enemy + ROAD_HOUND, *other = r.enemy + CACHE_STONE;
+        *e = (Enemy){.x = 4, .z = 46, .hp = 36, .wind = 24};
+        *other = (Enemy){.x = test == 1 ? 7.01f : 5, .z = 46, .hp = 24, .drive = test == 2 ? 0 : 6};
+        assert(canChill(&r, ROAD_HOUND) && canChill(&r, CACHE_STONE));
+        Missile m = {.weapon = BOW, .owner = test == 3 ? 0 : -1, .charged = test != 4,
+                     .reflected = test == 5, .passed = test == 6, .origin = {4, 40}, .firefly = true};
+        r.parade.active = test == 7;
+        nimbleShot(&r, &m, ROAD_HOUND);
+        assert(!m.firefly && e->hp == 36 && other->hp == 24);
+        assert((r.magic.shaft == SHAFT_TIME) == (test < 3));
+        assert((e->stun == 47 && !e->wind && e->state == RECOVER) == (test < 3));
+        assert((other->stun == 47 && !other->drive) == (test == 0));
+        e->wind = 24;
+        nimbleShot(&r, &m, ROAD_HOUND);
+        assert(e->wind == 24);
+    }
+    puts("PASS three bow pulls, release and reach at every tick, first contact, light, pause and cooldown");
+}
+
 void stringChecks(void) {
+    limbsAndLight();
     threadChecks();
     signalChecks();
+    sunShots();
     for (int ticks = 1; ticks <= 89; ++ticks) {
         Game r = rangeLane(0);
         int tension = hold(&r, ticks);

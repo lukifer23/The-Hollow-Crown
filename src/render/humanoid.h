@@ -72,6 +72,8 @@ typedef struct {
     bool surfing, handrail, reading, offDuty, laden, leading;
     int activity;
     bool other; // The second of a pair. See trove.h
+    int limb;
+    bool firefly;
     int fitting; // Sunsteel only. The ribbons stay on with either guard.
     int grips; // Ribbon round the handle. See snowfair.h
     bool fisher, mirror, guard, seated, riding, atTable, skating, airborne, display, talking,

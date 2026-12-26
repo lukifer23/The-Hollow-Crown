@@ -63,3 +63,17 @@ On the way back from the lake, have a look inside the green arch. Cress has two 
 [Take a lesson](../guide/millrace.md) · [See the boat, Whorl and the willow bed in motion](../shots/millrace/theWheel.mp4)
 
 [Back to the journeys](../JOURNEY.md) · [All the pictures](../GALLERY.md)
+
+## Dot’s day off
+
+[Try a bow for free](../guide/hammer.md#try-a-different-bow). If you hear an answering knock in the west yard, watch the tread under your boots. [See the two repairs in motion](../shots/hammer/twoAnswers.mp4).
+
+| A change of limbs | A light on the string | A second preparation |
+|---|---|---|
+| ![Willow next to Ash](../shots/hammer/pairOfShoes.png) | ![The socket before fitting](../shots/hammer/glassOnTheString.png) | ![Firefly next to an unbound set](../shots/hammer/threadAndFirefly.png) |
+
+| At the wheels | Under the crossbar | A little time to think |
+|---|---|---|
+| ![The first gear and its neighbor](../shots/hammer/lightFromLeft.png) | ![The warning stripes across three treads](../shots/hammer/acrossTheBoards.png) | ![An arm stopped by ice](../shots/hammer/theColdArm.png) |
+
+[Ask Dot about the book](../shots/hammer/dotsDayOff.png). She got a surprisingly long way up.

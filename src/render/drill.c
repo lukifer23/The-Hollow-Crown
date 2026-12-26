@@ -364,6 +364,8 @@ void drillHall(const Game *g) {
     visitor(g,DOT,(V){-1.574f,.02f,-4.631f},.64f,3.11f,false);
     handles(0,false);
     bench(g,g->p.trials/FITTING & 3);
+    if (hammerOpen(&g->p))
+        hammerRail(g);
 }
 bool drillCamera(const Game *g) {
     if (g->page!=YARD_PAGE || g->p.area!=DRILL_YARD)

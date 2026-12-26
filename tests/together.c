@@ -221,7 +221,34 @@ void smallCircusWalk(void) { // Straight after petsWalk, with two of them out fo
     assert(valid(&kept) && writeSave(g.slot, &kept) && load(g.slot, &back) == SLOT_READY && back.together == g.p.together);
     puts("PASS nine tricks and a very small circus");
 }
+// The toast is delayed until after the conversation. At the ceiling
+// the final XP total alone cannot tell how many points just arrived.
+static void lastFeather(void) {
+    const int left[] = {11, 10, 5, 1, 0};
+    const char *const paid[] = {"+10 XP", "+10 XP", "+5 XP", "+1 XP", "XP full"};
+    for (int i = 0; i < COUNT(left); i++) {
+        Save p = sharedHousehold(0);
+        p.xp = MAX_XP - left[i];
+        p.together = ALONG;
+        resume(&g, p);
+        standBy(TWO_PLACE);
+        says(TWO_PLACE, NULL);
+        int after = left[i] > 10 ? p.xp + 10 : MAX_XP;
+        assert(g.p.xp == after && g.together.brought);
+        press(A);
+        pauseSteps(2);
+        assert(g.page == PLAY && g.notice && strstr(g.msg, paid[i]));
+        assert(!g.together.walkXP && !g.together.brought);
+        resumeTrip();
+        assert(satAt(&g.p, 0) && g.p.xp == after);
+        standBy(TWO_PLACE);
+        says(TWO_PLACE, NULL);
+        assert(!g.together.brought && g.p.xp == after);
+    }
+}
+
 void togetherChecks(void) {
+    lastFeather();
     float furthest = 0;
     for (int who = 0; who < NEWCOMERS; who++) {
         furthest = fmaxf(furthest, walkRound(who));

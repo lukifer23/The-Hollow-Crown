@@ -94,6 +94,8 @@ bool validSignals(const Save *p) {
 const char *gearName(const Save *p, int id) {
     if (holds(p, id))
         return armTrails[armOf(id)].name;
+    if (id == BOW && p->signals != KINGFISHER && bowLimb(p) != ASH_BOW)
+        return bowLimb(p) == HORN_BOW ? "Horn bow" : "Willow bow";
     return id == BOW && p->signals == KINGFISHER ? "Kingfisher" : weapon(id)->name;
 }
 
@@ -121,7 +123,7 @@ bool signalHit(Game *g, const Missile *b) {
     Save *p = &g->p;
     const Signal *s = signalAt(p->area);
     if (!s || b->owner >= 0 || b->weapon != BOW || !b->charged || !(p->flags & ARMED) ||
-        !inside(s, b->origin.x, b->origin.z) || dist(b->x - s->vane.x, b->z - s->vane.z) > 1.14f ||
+        !inside(s, b->origin.x, b->origin.z) || dist(b->x - s->vane.x, b->z - s->vane.z) > VANE_RADIUS ||
         !missileLine(p->area, b->x, b->z, s->vane.x, s->vane.z))
         return false;
     g->fight.newBow = false;

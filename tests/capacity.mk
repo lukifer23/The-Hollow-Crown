@@ -20,7 +20,7 @@ build/arm-headroom: $(call armobj,$(headroom_sources))
 	$(ARM) $^ -lm -o $@
 build/headroom-san: $(call debugobj,$(headroom_sources))
 	$(CC) $(SAN) $^ -lm -o $@
-matrix_traces = build/odyssey.txt build/anotherdawn.txt build/peak.txt build/millrace.txt
+matrix_traces = build/odyssey.txt build/anotherdawn.txt build/peak.txt build/millrace.txt build/hammer.txt
 # One trace producer, even with test, emulate and both matrix targets
 # requested together under parallel make. trace verifies the full receipt.
 matrix-inputs: trace

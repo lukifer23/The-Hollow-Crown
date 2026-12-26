@@ -70,6 +70,26 @@ def run(directory, task):
     subprocess.run([*sys.argv[1:], directory, task], check=True)
 
 
+# The first willow, from the 1.44 Odyssey recording. With no workshop
+# records the old traveler can use the spare immediately. Retain the
+# entire original profile through a save before spending one glass.
+willow = bytes.fromhex(Path('tests/fixtures/first-willow-144.hex').read_text())
+assert unpack_from('<5I', willow) == (0x4e574144, 29, 0, 2406, 0)
+assert signed(willow[:-4]) == willow
+with TemporaryDirectory() as directory:
+    A, B = (Path(directory) / f'dawn-0-{i}.save' for i in (0, 1))
+    A.write_bytes(willow)
+    run(directory, 'spareKit')
+    plain, equipped = B.read_bytes(), A.read_bytes()
+    assert plain[:12] == willow[:12] and plain[16:-4] == willow[16:-4]
+    assert signed(plain[:-4]) == plain and signed(equipped[:-4]) == equipped
+    assert unpack_from('<I', plain, 12)[0] == 2407
+    assert unpack_from('<I', equipped, 12)[0] == 2408
+    pairs = [unpack_from('<II', equipped, k) for k in range(92, len(equipped) - 4, 8)]
+    assert all(a[0] < b[0] for a, b in zip(pairs, pairs[1:]))
+    assert pairs[-2] == (0x200088, 6) and pairs[-1][0] == 0x200089 and pairs[-1][1]
+    assert dict(pairs)[0x200083] == 0x3fe3d3f
+
 # One synthetic Odyssey traveler with both clocks set. The 1.43b writer
 # accepted each of these four positions unchanged. Compare every byte
 # except the new revision number, relocated coordinates and checksum.
@@ -426,6 +446,12 @@ with TemporaryDirectory() as directory:
               pack('<II', 0x200075, 1), # open case before the cottage
               current[:92] + pack('<II', 0x200075, 1 | (1<<11)), # solution without evidence
               current[:52] + pack('<I', 10000) + current[56:92], # the old word stays capped
+              current[:92] + pack('<II', 0x200088, 0),
+              current[:92] + pack('<II', 0x200088, 2), # unpaid horn limbs
+              current[:92] + pack('<II', 0x200089, 0),
+              current[:92] + pack('<II', 0x200089, 1), # no equipment
+              current[:92] + pack('<4I', 0x200088, 2, 0x200088, 2),
+              current[:92] + pack('<4I', 0x200089, 1, 0x200088, 2),
               current[:92] + pack('<II', 0x200085, 0),
               current[:92] + pack('<II', 0x200086, 1),
               current[:92] + pack('<4I', 0x200085, 2, 0x200086, 3),
@@ -914,6 +940,9 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x200085,3600000000),
                       current[:92]+pack('<II',0x200086,0xffffffff),
                       current[:92]+pack('<II',0x200087,1),
+                      current[:92]+pack('<II',0x200088,1<<13),
+                      current[:92]+pack('<II',0x200089,1<<23),
+                      current[:92]+pack('<II',0x20008a,1),
                       current[:92]+pack('<II',0x200078,1), # reserved future-reader probe
                       current[:92]+pack('<II',0x7fff0001,1), # unknown domain
                       current[:92]+b"".join(pack("<II", i+0x50000, 1) for i in range(1012)),

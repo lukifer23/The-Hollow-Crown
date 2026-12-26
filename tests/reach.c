@@ -139,6 +139,19 @@ static void floodLayout(int area, float startZ, int chair) {
         g.p.x = x;
         g.p.z = z;
         int site = nearest(&g);
+        if (area == DRILL_YARD) {
+            // Keep every unarmed stop. Then ask again on the very same
+            // patch of connected ground with Talla's kit.
+            assert(!(g.p.flags & ARMED) && site != HAMMER_TREAD);
+            if (!reached[HAMMER_TREAD]) {
+                g.p.flags |= ARMED;
+                g.p.weapon = SWORD;
+                assert(hammerOpen(&g.p));
+                reached[HAMMER_TREAD] = !occupied(&g, area, x, z, .32f) && nearest(&g) == HAMMER_TREAD;
+                g.p.flags &= ~ARMED;
+                g.p.weapon = 0;
+            }
+        }
         // Each snow clue disappears when taken. Check the next from
         // connected ground with the real interaction priorities.
         if (area == SNOW_FAIR || area == SHED_ROOM) {

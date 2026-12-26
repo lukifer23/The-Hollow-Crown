@@ -9,6 +9,10 @@ bool nearRune(const Game *g, int site, float radius) {
 }
 void tickMagic(Game *g) {
     Casts *c = &g->magic;
+    if (c->shaft)
+        --c->shaft;
+    if (c->shaftDelay)
+        --c->shaftDelay;
     if (c->cooldown)
         --c->cooldown;
     if (c->roots)

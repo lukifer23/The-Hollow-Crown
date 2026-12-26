@@ -178,6 +178,78 @@ static void schoolWrites(const CardIssue expected[]) {
          "each");
 }
 
+// At Talla's, a failed write must leave a whole preparation on either
+// side of the rename. Nothing may spend a sky glass or pay for the
+// spring a second time while retrying.
+static void forgeWrites(const CardIssue expected[]) {
+    static Game t;
+    Save first = {.hp = 100, .z = -27, .gold = LIMB_COST, .glass = 2,
+                  .flags = ARMED, .weapon = SWORD, .xp = 9990, .crafting = 95,
+                  .lake = SAW_OSIER, .knock = ENTERED_BOUGH, .hold = HOLD_BITS, .trials = YARD_ENTERED,
+                  .ember = EMBER_BITS & ~SEAM_TODAY,
+                  .deep = ENTERED_DEEP | MET_NOD | MET_TUCK | HUNG_PANS | KNOWS_GLOW,
+                  .school = ENTERED_GLASS | MET_CRESS | PAN_LESSON};
+    for (int op = 0; op < 6; op++) {
+        Save after = {0};
+        if (op == 4)
+            first.hammer |= HEARD_HAMMER | BRAKED_HAMMER;
+        for (int i = FULL; i <= DIRECTORY_SYNC; ++i) {
+            assert(valid(&first) && writeSave(2, &first));
+            init(&t);
+            t.slot = 2;
+            resume(&t, first);
+            openShop(&t, ANVIL);
+            visitBench(&t, BENCH_CARD);
+            t.save = 0;
+            if (op == 1 || op == 2) {
+                t.bench.mode = BENCH_PAY;
+                t.bench.choice = op == 1 ? HORN_BOW : LIMBS;
+                workInput(&t, (Cmd){.hit = A});
+                assert(bowLimb(&t.p) == HORN_BOW && !t.p.gold && t.p.glass == 2 - op);
+                assert(fireflyBow(&t.p) == (op == 2));
+            } else if (op == 4) {
+                workInput(&t, (Cmd){.hit = A});
+                assert(t.bench.claimed && t.p.xp == 10065 && t.p.crafting == 100);
+            } else {
+                t.bench.mode = op == 0 ? BENCH_WRITE : op == 3 ? BENCH_SWAP : BENCH_UNDO;
+                workInput(&t, (Cmd){.hit = A});
+                assert(t.p.spare == (op == 5 ? 0 : tieRoll(&first)));
+                if (op == 3)
+                    assert(!fireflyBow(&t.p) && bowLimb(&t.p) == ASH_BOW);
+            }
+            after = t.p;
+            assert(valid(&after) && t.save == 1);
+            failure = i;
+            finishSave(&t);
+            assert(!t.saved && t.card == (i == DIRECTORY_SYNC ? CARD_IO : expected[i]));
+            failure = OK;
+            Save disk;
+            assert(load(2, &disk) == SLOT_READY);
+            bool committed = disk.hammer == after.hammer && disk.spare == after.spare;
+            assert(!committed || i == DIRECTORY_SYNC);
+            const Save *v = committed ? &after : &first;
+            assert(disk.hammer == v->hammer && disk.spare == v->spare &&
+                   disk.crafting == v->crafting && disk.xp == v->xp &&
+                   disk.gold == v->gold && disk.glass == v->glass);
+            t.save = 3;
+            finishSave(&t);
+            assert(t.card == CARD_OK && load(2, &disk) == SLOT_READY);
+            assert(disk.hammer == after.hammer && disk.spare == after.spare &&
+                   disk.crafting == after.crafting && disk.xp == after.xp &&
+                   disk.gold == after.gold && disk.glass == after.glass);
+            if (op == 4) {
+                resume(&t, disk);
+                openShop(&t, ANVIL);
+                visitBench(&t, BENCH_CARD);
+                workInput(&t, (Cmd){.hit = A});
+                assert(!t.bench.claimed && t.p.xp == 10065 && !t.p.gold && !t.p.glass);
+            }
+        }
+        first = after;
+    }
+    puts("PASS two fittings, three roll changes and one spring, seven write failures and retries each");
+}
+
 int main(int argc, char **argv) {
     assert(argc == 2 && !chdir(argv[1]) && storage("."));
     world();
@@ -973,6 +1045,7 @@ int main(int argc, char **argv) {
     puts("PASS read-only and full start, remount on write, directory sync, protected and rejected "
          "data, late retry");
     schoolWrites(expected);
+    forgeWrites(expected);
     timedWrites();
     puts("PASS isolated profiles, ENOSPC, short write, fsync failure, denied rename, future "
          "schema, bad CRC");

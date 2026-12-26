@@ -332,13 +332,7 @@ int main(int argc, char **argv) {
                     ev.type == SDL_CONTROLLERDEVICEREMOVED) {
                     ready = false;
                     resetInput();
-                    if (g.page == ROOT_RUN && g.leaf.state == CARVING)
-                        g.leaf.state = FOLDED;
-                    if (g.page == PLAY || g.page == ANGLING) {
-                        lowerBow(&g);
-                        g.page = PAUSE;
-                        g.row = 0;
-                    }
+                    controllerAway(&g);
                     if (ev.type != SDL_CONTROLLERDEVICEREMOVED) {
                         paused = true;
                         audioPause(true);
@@ -354,7 +348,8 @@ int main(int argc, char **argv) {
             SDL_Delay(40);
             continue;
         }
-        if (!bench && !shots && g.page != PLAY && g.page != ANGLING && g.page != ROOT_RUN && dt < .024) {
+        if (!bench && !shots && g.page != PLAY && g.page != ANGLING && g.page != ROOT_RUN &&
+            !onActionFloor(&g) && dt < .024) {
             SDL_Delay((Uint32)(24 - 1000 * dt));
         }
         if (!bench && !shots && grab != (g.page == PLAY)) {
@@ -480,9 +475,7 @@ int main(int argc, char **argv) {
                 i,
                 !i                                                                  ? "first"
                 : old != g.page || area != g.p.area                                 ? "transition"
-                : g.page == GREEN_PAGE && (g.green.mode == STAGE_FIGHT || g.green.mode == BELOW_WATER) ? "play"
-                : g.page == MILL_PAGE && g.mill.mode == MILL_DUEL                 ? "play"
-                : g.page == YARD_PAGE && g.yard.mode == YARD_FLOOR                   ? "play"
+                : onActionFloor(&g)                                                  ? "play"
                 : g.page == SKY_LIFT                                                ? "flight"
                 : g.page == PLAY || (g.page == ROOT_RUN && g.leaf.state == CARVING) ? "play"
                                                                                     : "menu",

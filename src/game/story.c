@@ -109,7 +109,7 @@ void enter(Game *g, int area, float x, float z) {
         dismount(g);
     g->p.area = area;
     g->shade = (Afterlight){0};
-    g->magic = (Casts){.cooldown = g->magic.cooldown};
+    g->magic = (Casts){.cooldown = g->magic.cooldown, .shaftDelay = g->magic.shaftDelay};
     g->vault = (SkyWork){0};
     g->heron = (Sunbird){0};
     settleFair(g);
@@ -272,6 +272,7 @@ void interact(Game *g, int i) {
                                : i < BIG_DOOR  ? skyVisit(g, i)
                                : i < STIR_POT  ? petsVisit(g, i)
                                : i == STIR_POT ? (openPot(g), NULL)
+                                               : i == HAMMER_TREAD ? hammerVisit(g)
                                                : i >= SEED_DOOR ? schoolVisit(g, i)
                                                : i >= DIVER_JETTY ? curtainVisit(g, i)
                                                : i >= COLD_CUP ? thirdVisit(g, i)

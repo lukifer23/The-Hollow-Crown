@@ -128,6 +128,10 @@ static void bow(Rig *r, const Rig *body, const Pose *p, bool forged) {
         pigment(r, FLETCH, 0x19b9ff);
         pigment(r, IVORY, 0x88ecff);
     }
+    if (p->limb != ASH_BOW) {
+        pigment(r, ASH_GRAIN, p->limb == WILLOW_BOW ? 0xb7d55f : 0x552a35);
+        pigment(r, AMBER, p->limb == WILLOW_BOW ? 0x427d48 : 0xf5dfba);
+    }
     float draw = p->arms.charge;
     V nock = transform(h, (V){0, .016, -.19});
     bool pulling = p->attacking && p->age >= 7 && p->age < forms[p->form].contact;
@@ -138,6 +142,23 @@ static void bow(Rig *r, const Rig *body, const Pose *p, bool forged) {
         int s = k ? 1 : -1;
         rotateJoint(tip, h, (V){0, s * .391f, .063f}, -s * .26f * draw, 0, 0);
         V knot = transform(tip, (V){0, s * .682f, -.19f});
+        if (p->limb == WILLOW_BOW) {
+            for (int j = -1; j <= 1; j += 2) {
+                V leaf = transform(tip, (V){.061f * j, s * .566f, -.007f});
+                limb(knot, leaf, .033f, .006f, 4, j > 0 ? 0xc4e560 : 0x7cba49);
+            }
+        } else if (p->limb == HORN_BOW) {
+            V end = transform(tip, (V){0, s * .762f, -.043f});
+            limb(knot, end, .051f, .008f, 6, 0xffdd9b);
+            limb(knot, addV(knot, scaleV(tip->y, s * .04f)), .062f, .059f, 6, 0xa06836);
+        }
+        if (p->firefly) {
+            V top = transform(tip, (V){.026f, s * .094f, .038f});
+            V rim = transform(tip, (V){-.026f, s * .094f, .038f});
+            limb(top, rim, .075f, .075f, 6, 0xa25d26);
+            limb(top, addV(top, scaleV(tip->x, .067f)), .057f, .021f, 6,
+                 draw >= .95f ? 0xffffd5 : 0xffc746);
+        }
         float cord = p->firstPerson && p->form == SUNSTRING ? .005f : .009f;
         limb(knot, nock, cord, cord, 3, 0xfff3cd);
     }

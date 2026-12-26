@@ -18,6 +18,7 @@
 #include "thirdcup.h"
 #include "curtain.h"
 #include "millrace.h"
+#include "hammer.h"
 #include "whatnext.h"
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
@@ -160,7 +161,8 @@ enum {
     YARD_PAGE,   // The wardens’ practice floor. See yard.h
     BRAID_PAGE,  // Bobbin’s finder and the traveling party
     GREEN_PAGE,  // Under the Green Water
-    MILL_PAGE    // Three Schools of Magic
+    MILL_PAGE,   // Three Schools of Magic
+    WORKSHOP     // Talla, preparations and the loose hammer
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -232,6 +234,7 @@ enum {
     Q_THIRD = 64,
     Q_CURTAIN = 65,
     Q_SCHOOL = 66,
+    Q_HAMMER = 67,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -1319,7 +1322,8 @@ enum {
     DIVER_JETTY, SPOOL_STAND, STAGE_OUT, HOUSE_SIGN, FOOTLIGHTS, PROMPT_BOX, TICKET_RAIL, FINAL_SEAT,
     SEED_DOOR, NURSERY_OUT, CRESS, PRACTICE_BED, FROST_RILL, TUCK_GLASS, BINDING_BENCH,
     SLUICE_TABLE, WHORL, WILLOW_BANK, APPLE_PIP, STEAM_VALVE, LAMP_STEPS,
-    LAST_SITE = LAMP_STEPS,
+    HAMMER_TREAD,
+    LAST_SITE = HAMMER_TREAD,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1655,6 +1659,7 @@ typedef struct {
     Singer fin;
     Millrace mill;
     Whorl shell;
+    Workshop bench;
     Casts magic;
     NightWalk nightWalk;
     int folioView;
@@ -2030,6 +2035,40 @@ bool laterBegun(const Save *p, int quest);
 int mailCount(const Save *p);
 bool schoolOpen(const Save *p);
 bool validSchool(const Save *p);
+bool hammerOpen(const Save *p);
+const Chapter *hammerChapter(const Save *p);
+const Task *hammerTask(const Save *p, int quest);
+const char *hammerHint(const Save *p, int quest);
+const char *hammerAsk(Game *g, int site);
+const char *hammerVisit(Game *g);
+bool validHammer(const Save *p);
+bool rollEarned(const Save *p);
+unsigned tieRoll(const Save *p);
+bool layOut(const Save *p, Save *next);
+bool rememberKit(Game *g, int action);
+const char *rollTrouble(const Game *g);
+int bowLimb(const Save *p);
+const char *limbName(int limb);
+int pullTime(int limb);
+int stringExtra(int limb);
+void nimbleShot(Game *g, Missile *b, int id);
+bool fireflyBow(const Save *p);
+bool orderBow(Game *g, int choice);
+const char *bowOrder(const Save *p, int choice);
+void visitBench(Game *g, int mode);
+void workInput(Game *g, Cmd c);
+void workNote(Workshop *b, int note);
+void treadEnd(Game *g, bool won);
+void treadInput(Game *g, Cmd c);
+void treadStart(Game *g, bool fight);
+int treadGear(const Workshop *b, int lane);
+float treadDot(int lane);
+bool treadHit(const Workshop *b);
+int treadBeat(const Workshop *b);
+float treadHeight(const Workshop *b, int lane);
+float treadHead(const Workshop *b);
+bool treadReady(const Workshop *b, int lane);
+bool fireflyWindow(const Game *g);
 const Chapter *schoolChapter(const Save *p);
 const Task *schoolTask(const Save *p, int quest);
 const char *schoolHint(const Save *p, int quest);
@@ -3390,6 +3429,8 @@ Save safeProfile(const Game *g);
 void refreshSlots(Game *g);
 void init(Game *g);
 void resume(Game *g, Save s);
+bool onActionFloor(const Game *g);
+void controllerAway(Game *g);
 void step(Game *g, Cmd c);
 int biteTime(int difficulty);
 float hookWidth(int difficulty);
@@ -3456,6 +3497,7 @@ int bowTarget(const Game *g);
 bool drawBow(Game *g, Cmd c);
 enum { SIGNAL_TARGET = -14, KINGFISHER = 7, SIGNALS = 3, REPLY_TICKS = 291 };
 #define DISK_RADIUS 2.15f
+#define VANE_RADIUS 1.14f
 typedef struct {
     int area, bit;
     Point disk, vane;

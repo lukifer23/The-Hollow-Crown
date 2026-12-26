@@ -6,6 +6,8 @@
 
 ## Friends and deep places
 
+[Catch the loose hammer or mend the floor](gallery/deep-places.md#dots-day-off) · [Both answers in motion](shots/hammer/twoAnswers.mp4)
+
 [Start with the six letters](gallery/deep-places.md) · [Pick up the casebook](gallery/deep-places.md#the-clockmakers) · [Go below Osier](gallery/deep-places.md#the-last-person-out) · [The first willow](gallery/deep-places.md#the-first-willow) · [Earlier travels](#leave-the-main-road)
 
 | The old post roads | The third cup | Beneath the green water |

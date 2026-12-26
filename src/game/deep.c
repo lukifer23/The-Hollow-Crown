@@ -568,6 +568,9 @@ void wakeUnlit(Game *g) {
 }
 bool inLight(const Game *g, float x, float z) {
     const Save *p = &g->p;
+    if (g->magic.shaft && dist(x - g->magic.sx, z - g->magic.sz) <= 3 &&
+        clear(p->area, g->magic.sx, g->magic.sz, x, z))
+        return true;
     if (g->fight.glow && dist(x - p->x, z - p->z) < GLOW_REACH)
         return true;
     for (int i = 0; p->area == UNLIT_ROOMS && i < WAKERS; i++)

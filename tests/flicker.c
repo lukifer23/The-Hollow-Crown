@@ -1402,6 +1402,49 @@ int main(int argc, char **argv) {
             places_++;
         }
     }
+    if (MINE(342)) {
+        // Three moving boards. Cover the vulnerable faces of a lowered
+        // mallet, the next stroke, each gear direction and both brakes.
+        allowed = .012f;
+        country = DRILL_YARD;
+        wide = places[country].width + 3;
+        deep = places[country].depth + 3;
+        const int kit[] = {SWORD, STAFF, BOW, MAUL};
+        for (int i = 0; i < 96; i++) {
+            bool duel = i >= 16;
+            int n = i - 16;
+            g = (Game){.page = WORKSHOP, .poseTime = 29 * i};
+            g.p = (Save){.area = country, .hp = 100, .weapon = kit[i % 4],
+                         .flags = ARMED, .maul = 1, .hold = HOLD_BITS,
+                         .trials = YARD_ENTERED, .hammer = HEARD_HAMMER};
+            Workshop *w = &g.bench;
+            *w = (Workshop){.mode = duel ? FLOOR_FIGHT : FLOOR_ROUTE, .fighting = duel,
+                            .x = treadDot(i % 3) + .1f, .z = (i % 7) * .7f - 2.83f,
+                            .time = i * 37, .stride = i * .42f, .yaw = i * .57f, .moved = i % 3};
+            if (duel) {
+                w->step = n / 20 < 2 ? n / 20 : 2;
+                w->side = n >= 60;
+                w->phase = n / 4 % 5;
+                w->duration = 24;
+                w->clock = 24 - n % 4 * 7;
+                w->lane = n % 3;
+                w->shield = i % 4 == 1;
+                w->wheel = i % 4 == 3 ? i % 25 + 1 : 0;
+                w->draw = i % 4 == 2 ? i % 34 + 1 : 0;
+                w->spark = w->phase == TREAD_LOCK ? 16 : 0;
+                w->stop = w->phase == TREAD_FALL && i % 2;
+            } else {
+                w->cog = (i * 17) & 63;
+                w->brake = i % 3;
+            }
+            nv = printCount = 0;
+            room(country);
+            int bare = nv;
+            assert(workCamera(&g) && nv > bare + 600 && nv < 35500 * 3);
+            scan(duel ? "Loose hammer" : "Inspection walk", false, one ? 4 : 0);
+            places_++;
+        }
+    }
     fflush(stdout);
     assert(!one || scans > 0); // A misspelled or stale probe must not pass.
     assert(!failed);

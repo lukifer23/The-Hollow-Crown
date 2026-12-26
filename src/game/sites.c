@@ -959,6 +959,7 @@ const Site sites[SITES] = {
     [FOX_DEN] = {SNOW_FAIR, -13.78f, 11.26f, 0xffb462, "Something stirring", ""},
     [YARD_GATE] = {OWLHOLD, -8.84f, 7.12f, 0xf7c077, "The west yard   /   Warden trials", ""},
     [DRILL_OUT] = {DRILL_YARD, 0, -8.48f, 0xffc55e, "Back into Owlhold", ""},
+    [HAMMER_TREAD] = {DRILL_YARD, -5.64f, 4.67f, 0xffa174, "The second hammer", ""},
     [YARD_POST] = {DRILL_YARD, 0, -4.35f, 0xffce56, "Dot's trials   /   Start here", ""},
     [YARD_FORGE] = {DRILL_YARD, -6.27f, -.86f, 0x94ddfa, "Fit a guard to Sunsteel", ""},
     [YARD_BELL] = {DRILL_YARD, 0, 6.72f, 0xffbf68, "The two-handled bell", ""},

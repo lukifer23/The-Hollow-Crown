@@ -70,7 +70,7 @@ void marksPanel(const Game *g) {
     else
         paragraph(m->tip, 54, 360, 532, MUTED);
     rect(49, 410, 542, 1, GOLD, 110);
-    label(-320, 420, 0, CREAM, "Up / Down   Slot      A   %s      B   Skills",
+    label(-320, 420, 0, CREAM, "Up / Down   Slot    A   %s    X   Roll    B   Back",
           level ? verb : "Check");
 }
 

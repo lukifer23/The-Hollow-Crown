@@ -49,6 +49,8 @@ static inline int raceHand(int round) {
 typedef struct {
     int cooldown, roots, shelter, vent, beacon, sap, spark, ice;
     float x, z, bx, bz;
+    int shaft, shaftDelay;
+    float sx, sz;
 } Casts;
 enum {
     MILL_WELCOME,
