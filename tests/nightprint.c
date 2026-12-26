@@ -282,8 +282,8 @@ void skyFromHome(bool all) {
     assert(journalRow(&g.p, Q_PRINTER) < 0);
     press(SELECT);
     press(SPRINT);
-    assert(g.page == CONTENTS && g.index.leads && g.index.count == (all ? 2 : 3) + sidesOpen(&g.p) &&
-           g.index.ids[g.index.count - 1] == Q_KNOCK);
+    assert(g.page == CONTENTS && g.index.leads && g.index.count == (all ? 2 : 3) + sidesOpen(&g.p) + caseNotice() &&
+           g.index.ids[g.index.count - 1 - caseNotice()] == Q_KNOCK);
     for (int i = 0; i < g.index.count && g.index.ids[g.index.cursor] != Q_PRINTER; i++)
         press(DOWN);
     assert(g.index.ids[g.index.cursor] == Q_PRINTER);
@@ -298,7 +298,7 @@ void skyFromHome(bool all) {
         press(SELECT);
         press(SHOT);
         assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_KNOCK &&
-               samePages(g.index.missing, onePage(Q_KNOCK)));
+               samePages(g.index.missing, joinPages(onePage(Q_KNOCK), onePage(Q_CASE))));
         mark("allThirtyFive");
         press(B);
         press(X);

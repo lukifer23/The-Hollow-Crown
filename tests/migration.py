@@ -27,6 +27,16 @@ assert len(original) == 96
 assert unpack_from('<I', original, 92)[0] == zlib.crc32(original[:92])
 
 
+# The met and known fields travel in three pairs of banks. Exercise the
+# first future bit of both even when a new friend fills the last word.
+folk_pages = int(re.search(r'FOLK_PAGES = (\d+)', Path("src/game/everybody.h").read_text())[1])
+folk_words = [(first+i, first+size+i) for first, size in
+              ((0x200026, 4), (0x200049, 4), (0x20005b, 8)) for i in range(size)]
+assert 138 <= folk_pages < 32 * len(folk_words), "Reserve another bank before the last friend"
+next_met, next_known = folk_words[folk_pages // 32]
+future_friend = 1 << (folk_pages % 32)
+
+
 def signed(payload):
     return payload + pack('<I', zlib.crc32(payload))
 
@@ -65,6 +75,24 @@ with TemporaryDirectory() as directory:
     assert unpack_from('<4I', current) == (0x4e574144, FORMAT, 0, 22)
     assert unpack_from('<I', current, len(current)-4)[0] == zlib.crc32(current[:-4])
     assert current[16:92] == original[16:92]
+
+    # The v1 traveler already has the deed. A newly opened case is
+    # legitimate here and must survive upgrading and writing the other bank.
+    assert unpack_from('<I', current, 28)[0] == 0x12ff
+    met, known = folk_words[(folk_pages-1) // 32]
+    friend = 1 << ((folk_pages-1) % 32)
+    opened = pack('<II', 0x200075, 1)
+    acquaintance = pack('<4I', met, friend, known, friend)
+    with TemporaryDirectory() as investigation:
+        root = Path(investigation)
+        marked = signed(current[:92] + acquaintance + opened)
+        (root / v1.name).write_bytes(marked)
+        (root / 'dawn-3-0.save').write_bytes(signed(pack('<14I', *values)))
+        run(investigation, 'migrate')
+        assert (root / v1.name).read_bytes() == marked
+        rewritten = (root / v2.name).read_bytes()[92:-4]
+        pairs = {unpack_from('<II', rewritten, i) for i in range(0, len(rewritten), 8)}
+        assert {(met, friend), (known, friend), (0x200075, 1)} <= pairs
 
     # The archived v1 traveler already hatched Cinder. The same cloak
     # is refused below before the nest opens, without changing the bank.
@@ -353,6 +381,10 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x20005a, 0),
               current[:92] + pack('<II', 0x200070, 0),
               current[:92] + pack('<II', 0x200070, 1), # posts without Talla's drawing
+              current[:92] + pack('<II', 0x200075, 0),
+              current[:28] + pack('<I',0x10ff) + current[32:92] +
+              pack('<II', 0x200075, 1), # open case before the cottage
+              current[:92] + pack('<II', 0x200075, 1 | (1<<11)), # solution without evidence
               current[:92] + pack('<II', 0x200073, 0),
               current[:92] + pack('<II', 0x200073, 1), # replies without the road
               current[:92] + pack('<II', 0x200071, 0),
@@ -699,8 +731,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x200021,1<<23),
                       current[:92]+pack('<II',0x200022,1<<21), # more hiding than anybody's done yet
                       current[:92]+pack('<II',0x200025,1<<23), # a thirteenth chair
-                      current[:92]+pack('<II',0x200049,1<<9), # somebody who hasn't moved in yet
-                      current[:92]+pack('<II',0x200049,1<<9),
+                      current[:92]+pack('<II',next_met,future_friend),
+                      current[:92]+pack('<II',next_known,future_friend),
                       current[:92]+pack('<II',0x200033,1<<18), # something that was never in the drawer
                       current[:92]+pack('<II',0x200034,1<<24), # a fifth season
                       current[:92]+pack('<II',0x200036,1<<21), # a ninth door
@@ -787,7 +819,9 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x200071,1<<18),
                       current[:92]+pack('<II',0x200072,1),
                       current[:92]+pack('<II',0x200073,1<<19),
-                      current[:92]+pack('<II',0x200074,1), # reserved future-reader probe
+                      current[:92]+pack('<II',0x200074,1),
+                      current[:92]+pack('<II',0x200075,1<<19),
+                      current[:92]+pack('<II',0x200076,1), # reserved future-reader probe
                       current[:92]+pack('<II',0x7fff0001,1), # unknown domain
                       current[:92]+b"".join(pack("<II", i+0x50000, 1) for i in range(1012)),
                       current[:92]+bytes(8192),

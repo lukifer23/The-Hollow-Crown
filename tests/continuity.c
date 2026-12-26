@@ -298,6 +298,11 @@ static void foxSideTrip(void) {
                 t.p.um = id == Q_UM ? ASKED_UM : id == Q_SKYFUL ? (SAW_CUPBOARD * 2 - 1) | FOUND_NINTH | NINTH_UP : 0;
                 t.p.skyful = id == Q_SKYFUL ? ASKED_SKY : 0;
             }
+            if (id == Q_CASE) {
+                t.p.flags |= ARMED | BOSS | PAID | DEED | HATCH;
+                t.p.puzzle = 3, t.p.weapon = SWORD;
+                t.p.riverCase = CASE_BEGUN;
+            }
             if (id == Q_POST || id == Q_WARM || id == Q_KINDS || id == Q_WINDS || id == Q_PEAK || id == Q_CROSS || id == Q_ROOST || id == Q_NIGHT) {
                 t.p.flags |= ARMED | BOSS | PAID | DEED | HATCH;
                 t.p.puzzle = 3, t.p.weapon = SWORD;

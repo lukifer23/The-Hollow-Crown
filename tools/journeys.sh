@@ -20,8 +20,16 @@ for name in "${traces[@]}"; do
     echo "$name $lines $(wc -c < "$data") ${sum%% *}"
 done > "$tmp/journeys.list"
 
+# Odyssey is both the longest trip and normally the one that grows.
+# Keep the list in player order but place this member after the stable
+# routes, so adding to the ending need not change the entire xz stream.
+ordered=()
+for name in "${traces[@]}"; do
+    if [[ $name != odyssey ]]; then ordered+=("$name"); fi
+done
+if [[ -n ${present[odyssey]:-} ]]; then ordered+=(odyssey); fi
 contents() {
-    tar -C build --format=ustar --owner=0 --group=0 --numeric-owner --mtime=@0 --mode=644 -cf - "${traces[@]/%/.txt}"
+    tar -C build --format=ustar --owner=0 --group=0 --numeric-owner --mtime=@0 --mode=644 -cf - "${ordered[@]/%/.txt}"
 }
 matches() {
     local actual

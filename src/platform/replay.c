@@ -213,6 +213,9 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == FIELD && s.hop == p->hop && cinderGrown(&s) && lessonsPassed(&s) && sideDone(&s, SIDE_LESSONS) && s.gold == p->gold && s.xp == p->xp && valid(p);
     if (!strcmp(name, "postroads")) // Nine lamps, six letters, and somebody a long way off
         return s.area == OLD_ROAD && s.post == p->post && s.post == POST_BITS && completed(&s, Q_POST) && s.gold == p->gold && s.xp == p->xp && valid(p);
+    if (!strcmp(name, "casebook"))
+        return s.area == FIELD && s.riverCase == p->riverCase && s.riverCase == CASE_MASK &&
+               completed(&s, Q_CASE) && s.gold == p->gold && s.xp == p->xp && valid(&s);
     if (!strcmp(name, "nightpost"))
         return s.area == FIELD && completed(&s, Q_NIGHT) && mailCount(&s) == MAIL_STOPS &&
                s.night == p->night && (s.night & (MAIL_FOUND | MAIL_CLEAR)) == (MAIL_FOUND | MAIL_CLEAR) &&
@@ -525,7 +528,7 @@ bool verifyRun(const Game *g, const char *name) {
                roostGuest(&s) == KIND_BLUEBELL && !roostTray(&s) && completed(&s, Q_PEAK) &&
                s.post == POST_BITS && s.warm == WARM_BITS && s.kinds == KIND_BITS && s.winds == p->winds && s.winds & WINDS_TOLD && s.peak == p->peak && s.peak & PEAK_TOLD &&
                s.loft == p->loft && completed(&s, Q_CROSS) && s.loft & GOLD_THREAD && s.shuttleTime &&
-               s.gooseTime && s.gooseTime == p->gooseTime && s.shuttleTime == p->shuttleTime && s.hop == p->hop && s.xp == 2956 + 280 + 320 + 320 + 340 + 375 + 480 + 445 + 660 + 525 + 469 + 335 + 405 + 305 + 215 + 390 + 2 * newsHeard(&s) + (s.march & WALKED_ROUND ? 24 : 0) && !memcmp(s.news, p->news, sizeof s.news) && s.amber == p->amber &&
+               s.gooseTime && s.gooseTime == p->gooseTime && s.shuttleTime == p->shuttleTime && s.hop == p->hop && s.xp == 2956 + 280 + 320 + 320 + 340 + 375 + 480 + 445 + 660 + 525 + 469 + 335 + 405 + 305 + 215 + 390 + 100 + 2 * newsHeard(&s) + (s.march & WALKED_ROUND ? 24 : 0) && !memcmp(s.news, p->news, sizeof s.news) && s.amber == p->amber &&
                panGoods(s.amber, 0) == 18 && panGoods(s.amber, 1) == 37 &&
                (s.keeper & SOUND_HORN) && s.keeper == p->keeper && s.carriage == CART_OPEN &&
                s.chimes == CART_SONG && placedAt(&s, BARLEY_BOX) == SILL_FIRST + 1 &&
@@ -549,7 +552,10 @@ bool verifyRun(const Game *g, const char *name) {
                s.night == p->night && completed(&s, Q_NIGHT) && mailCount(&s) == MAIL_STOPS &&
                !(s.night & (MAIL_FOUND | MAIL_CLEAR | (MAIL_ALL * MAIL_ESCORT))) &&
                (s.night / MAIL_FLOWN & MAIL_ALL) == 42 &&
-               s.tracked == Q_NIGHT && p->tracked == s.tracked && completed(&s, Q_POST) && s.skyful == p->skyful && s.us[0] == p->us[0] && s.us[1] == p->us[1] && completed(&s, Q_SKYFUL) && s.um == p->um && completed(&s, Q_UM) && s.topsy == p->topsy && completed(&s, Q_TOPSY) && s.playtime == p->playtime && completed(&s, Q_PLAY) && s.wave == p->wave && completed(&s, Q_WAVE) && s.teapot == p->teapot && completed(&s, Q_TEAPOT) && s.isles == LOOKED_UP * 2 - 1 && p->isles == s.isles && completed(&s, Q_STARS) && (s.choir & BELL_CHOSEN) == BELL_STAYS &&
+               s.riverCase == p->riverCase && completed(&s, Q_CASE) &&
+               (s.riverCase & (CASE_TOR | CASE_SEEN)) == (CASE_TOR | CASE_SEEN) &&
+               !(s.riverCase & (CASE_STEP | CASE_SPAR | CASE_CART | CASE_SWEET)) &&
+               s.tracked == Q_CASE && p->tracked == s.tracked && completed(&s, Q_POST) && s.skyful == p->skyful && s.us[0] == p->us[0] && s.us[1] == p->us[1] && completed(&s, Q_SKYFUL) && s.um == p->um && completed(&s, Q_UM) && s.topsy == p->topsy && completed(&s, Q_TOPSY) && s.playtime == p->playtime && completed(&s, Q_PLAY) && s.wave == p->wave && completed(&s, Q_WAVE) && s.teapot == p->teapot && completed(&s, Q_TEAPOT) && s.isles == LOOKED_UP * 2 - 1 && p->isles == s.isles && completed(&s, Q_STARS) && (s.choir & BELL_CHOSEN) == BELL_STAYS &&
                s.choir == p->choir && s.ember == p->ember && completed(&s, Q_EMBER) && s.deep == p->deep && completed(&s, Q_DEEP) && s.coast == p->coast && completed(&s, Q_COAST) && s.city == p->city && completed(&s, Q_CITY) && s.table == p->table && completed(&s, Q_MEETING) && (s.table & RETURNED_HOURS) && !s.crypt && !p->crypt && s.tracks == p->tracks &&
                s.tracks == (TRACK_BITS & ~HUNG_LOW) && s.march == p->march && (s.march & CARRIED_WORD) &&
                s.marchSites == p->marchSites && s.hold == p->hold && (s.hold & OWL_BADGE) &&

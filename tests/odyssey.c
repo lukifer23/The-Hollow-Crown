@@ -5,6 +5,11 @@
 // Start as the child who followed Fox before ever meeting the bellkeeper.
 // Play on using a single ordinary save. No inserted currency, quest flags,
 // time skips, position changes or character resets between adventures.
+// Cobb's case is available from the cottage, in parallel with every
+// later invitation. It stays open until we come home after the night run.
+static bool withCase(StoryPages actual, StoryPages expected) {
+    return samePages(actual, joinPages(expected, onePage(Q_CASE)));
+}
 static void followStory(int id) {
     assert(g.page == PLAY && !completed(&g.p, id));
     press(SELECT);
@@ -408,13 +413,13 @@ void odysseyWalk(void) {
     mark("torDone");
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_CART &&
-           samePages(g.index.missing,
+           withCase(g.index.missing,
                      joinPages(joinPages(onePage(Q_CART), onePage(Q_VESPER)),
                                joinPages(onePage(Q_AMBER),
                                          joinPages(onePage(Q_LISTENER), onePage(Q_KNOCK))))));
     mark("allTwentyEight");
     press(SPRINT);
-    assert(g.index.leads && g.index.count == 5 + sidesOpen(&g.p) && g.index.ids[4 + sidesOpen(&g.p)] == Q_KNOCK &&
+    assert(g.index.leads && g.index.count == 5 + sidesOpen(&g.p) + caseNotice() && g.index.ids[4 + sidesOpen(&g.p)] == Q_KNOCK &&
            g.index.ids[3 + sidesOpen(&g.p)] == Q_LISTENER && g.index.ids[2 + sidesOpen(&g.p)] == Q_AMBER &&
            g.index.ids[1 + sidesOpen(&g.p)] == Q_VESPER && g.index.ids[sidesOpen(&g.p)] == Q_CART &&
            strstr(loosePage(&g.p), "Six bends"));
@@ -433,7 +438,7 @@ void odysseyWalk(void) {
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_ORBITS &&
            g.index.totals[LIST_OPEN] == 1 &&
-           samePages(g.index.missing,
+           withCase(g.index.missing,
                      joinPages(onePage(Q_VESPER),
                                joinPages(onePage(Q_AMBER),
                                          joinPages(onePage(Q_LISTENER), onePage(Q_KNOCK))))));
@@ -452,7 +457,7 @@ void odysseyWalk(void) {
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_VESPER &&
-           samePages(g.index.missing, joinPages(onePage(Q_AMBER), joinPages(onePage(Q_LISTENER),
+           withCase(g.index.missing, joinPages(onePage(Q_AMBER), joinPages(onePage(Q_LISTENER),
                                                                             onePage(Q_KNOCK)))) &&
            g.index.totals[LIST_OPEN] == 1);
     mark("allThirty");
@@ -466,7 +471,7 @@ void odysseyWalk(void) {
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_AMBER &&
-           samePages(g.index.missing,
+           withCase(g.index.missing,
                      joinPages(joinPages(onePage(Q_AMBER),
                                          joinPages(onePage(Q_LISTENER), onePage(Q_KNOCK))),
                                onePage(Q_PRINTER))));
@@ -514,7 +519,7 @@ void odysseyWalk(void) {
     press(SELECT);
     press(SHOT);
     assert(g.index.totals[LIST_DONE] == Q_AMBER + 1 &&
-           samePages(g.index.missing,
+           withCase(g.index.missing,
                      joinPages(joinPages(onePage(Q_BASKET),
                                          joinPages(onePage(Q_LISTENER), onePage(Q_KNOCK))),
                                onePage(Q_PRINTER))));
@@ -526,7 +531,7 @@ void odysseyWalk(void) {
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_LISTENER &&
-           samePages(g.index.missing, joinPages(joinPages(onePage(Q_LISTENER), onePage(Q_KNOCK)),
+           withCase(g.index.missing, joinPages(joinPages(onePage(Q_LISTENER), onePage(Q_KNOCK)),
                                                 onePage(Q_PRINTER))));
     mark("allThirtyThree");
     press(B);
@@ -546,7 +551,7 @@ void odysseyWalk(void) {
            placedAt(&g.p, PENNY_LAMP) == EAST_GLASS);
     press(SELECT);
     press(SPRINT);
-    assert(g.index.leads && g.index.count == 3 + sidesOpen(&g.p) && g.index.ids[2 + sidesOpen(&g.p)] == Q_KNOCK &&
+    assert(g.index.leads && g.index.count == 3 + sidesOpen(&g.p) + caseNotice() && g.index.ids[2 + sidesOpen(&g.p)] == Q_KNOCK &&
            g.index.ids[sidesOpen(&g.p)] == Q_LISTENER && g.index.ids[1 + sidesOpen(&g.p)] == Q_PRINTER);
     while (g.index.ids[g.index.cursor] != Q_LISTENER)
         press(DOWN);
@@ -559,7 +564,7 @@ void odysseyWalk(void) {
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_PRINTER &&
-           samePages(g.index.missing, joinPages(onePage(Q_PRINTER), onePage(Q_KNOCK))));
+           withCase(g.index.missing, joinPages(onePage(Q_PRINTER), onePage(Q_KNOCK))));
     mark("allThirtyFour");
     press(B);
     press(X);
@@ -581,7 +586,7 @@ void odysseyWalk(void) {
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_LIGHT &&
-           samePages(g.index.missing, onePage(Q_LIGHT)));
+           withCase(g.index.missing, onePage(Q_LIGHT)));
     mark("allThirtySix");
     press(B);
     press(X);
@@ -614,7 +619,7 @@ void odysseyWalk(void) {
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_WATERBELL &&
-           samePages(g.index.missing, joinPages(onePage(Q_WATERBELL), onePage(Q_TRACKS))));
+           withCase(g.index.missing, joinPages(onePage(Q_WATERBELL), onePage(Q_TRACKS))));
     mark("allThirtySeven");
     press(B);
     press(X);
@@ -642,7 +647,7 @@ void odysseyWalk(void) {
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_TRACKS &&
-           samePages(g.index.missing, joinPages(onePage(Q_TRACKS), onePage(Q_KEEPER))));
+           withCase(g.index.missing, joinPages(onePage(Q_TRACKS), onePage(Q_KEEPER))));
     mark("allThirtyEight");
     press(B);
     press(X);
@@ -682,7 +687,7 @@ void odysseyWalk(void) {
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_KEEPER &&
-           samePages(g.index.missing, onePage(Q_KEEPER)));
+           withCase(g.index.missing, onePage(Q_KEEPER)));
     mark("allThirtyNine");
     press(B);
     press(X);
@@ -711,7 +716,7 @@ void odysseyWalk(void) {
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_EMBER &&
-           samePages(g.index.missing, onePage(Q_EMBER)));
+           withCase(g.index.missing, onePage(Q_EMBER)));
     mark("allForty");
     press(B);
     press(X);
@@ -736,7 +741,7 @@ void odysseyWalk(void) {
     assert(samePages(finishedStories(&g.p), firstPages(Q_DEEP)));
     press(SELECT);
     press(SHOT);
-    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_DEEP && samePages(g.index.missing, onePage(Q_DEEP)));
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_DEEP && withCase(g.index.missing, onePage(Q_DEEP)));
     press(B);
     press(X);
     // One very small notice, in blue wool.
@@ -748,7 +753,7 @@ void odysseyWalk(void) {
     assert(samePages(finishedStories(&g.p), firstPages(Q_COAST)));
     press(SELECT);
     press(SHOT);
-    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_COAST && samePages(g.index.missing, onePage(Q_COAST)));
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_COAST && withCase(g.index.missing, onePage(Q_COAST)));
     press(B);
     press(X);
     // The last page has sand on it.
@@ -762,7 +767,7 @@ void odysseyWalk(void) {
     assert(samePages(finishedStories(&g.p), firstPages(Q_CITY)));
     press(SELECT);
     press(SHOT);
-    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_CITY && samePages(g.index.missing, onePage(Q_CITY)));
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_CITY && withCase(g.index.missing, onePage(Q_CITY)));
     press(B);
     press(X);
     // The last page is in very big pencil.
@@ -774,7 +779,7 @@ void odysseyWalk(void) {
     assert(samePages(finishedStories(&g.p), firstPages(Q_MEETING)));
     press(SELECT);
     press(SHOT);
-    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_MEETING && samePages(g.index.missing, onePage(Q_MEETING)));
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_MEETING && withCase(g.index.missing, onePage(Q_MEETING)));
     press(B);
     press(X);
     // A very neat one, this time.
@@ -786,7 +791,7 @@ void odysseyWalk(void) {
     assert(samePages(finishedStories(&g.p), firstPages(Q_STARS)));
     press(SELECT);
     press(SHOT);
-    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_STARS && samePages(g.index.missing, onePage(Q_STARS)));
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_STARS && withCase(g.index.missing, onePage(Q_STARS)));
     mark("allFortyFive");
     press(B);
     press(X);
@@ -823,7 +828,7 @@ void odysseyWalk(void) {
     assert(samePages(finishedStories(&g.p), firstPages(Q_TEAPOT)));
     press(SELECT);
     press(SHOT);
-    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_TEAPOT && samePages(g.index.missing, onePage(Q_TEAPOT)));
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_TEAPOT && withCase(g.index.missing, onePage(Q_TEAPOT)));
     mark("allFortySix");
     press(B);
     press(X);
@@ -836,7 +841,7 @@ void odysseyWalk(void) {
     assert(samePages(finishedStories(&g.p), firstPages(Q_WAVE)));
     press(SELECT);
     press(SHOT);
-    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_WAVE && samePages(g.index.missing, onePage(Q_WAVE)));
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_WAVE && withCase(g.index.missing, onePage(Q_WAVE)));
     press(B);
     press(X);
     assert(g.page == BOOK && g.hint == 2 && strstr(loosePage(&g.p), "a towel"));
@@ -847,7 +852,7 @@ void odysseyWalk(void) {
     assert(samePages(finishedStories(&g.p), firstPages(Q_PLAY)));
     press(SELECT);
     press(SHOT);
-    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_PLAY && samePages(g.index.missing, onePage(Q_PLAY)));
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_PLAY && withCase(g.index.missing, onePage(Q_PLAY)));
     mark("allFortyEight");
     press(B);
     press(X);
@@ -859,7 +864,7 @@ void odysseyWalk(void) {
     assert(samePages(finishedStories(&g.p), firstPages(Q_TOPSY)));
     press(SELECT);
     press(SHOT);
-    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_TOPSY && samePages(g.index.missing, onePage(Q_TOPSY)));
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_TOPSY && withCase(g.index.missing, onePage(Q_TOPSY)));
     mark("allFortyNine");
     press(B);
     press(X);
@@ -871,7 +876,7 @@ void odysseyWalk(void) {
     assert(samePages(finishedStories(&g.p), firstPages(Q_UM)));
     press(SELECT);
     press(SHOT);
-    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_UM && samePages(g.index.missing, onePage(Q_UM)));
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_UM && withCase(g.index.missing, onePage(Q_UM)));
     mark("allFifty");
     press(B);
     press(X);
@@ -883,7 +888,7 @@ void odysseyWalk(void) {
     assert(samePages(finishedStories(&g.p), firstPages(Q_SKYFUL)));
     press(SELECT);
     press(SHOT);
-    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_SKYFUL && samePages(g.index.missing, onePage(Q_SKYFUL)));
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_SKYFUL && withCase(g.index.missing, onePage(Q_SKYFUL)));
     mark("allFiftyOne");
     press(B);
     press(X);
@@ -896,39 +901,42 @@ void odysseyWalk(void) {
     backWithRime();
     ringFor(MAP_VALE);
     hillWalk();
-    assert(postOpen(&g.p) && samePages(pendingStories(&g.p), onePage(Q_POST)));
+    assert(postOpen(&g.p) && withCase(pendingStories(&g.p), onePage(Q_POST)));
     oldRoadWalk();
     reached(Q_POST);
-    assert(samePages(finishedStories(&g.p), firstPages(Q_WARM)) && samePages(pendingStories(&g.p), onePage(Q_WARM)));
+    assert(samePages(finishedStories(&g.p), firstPages(Q_WARM)) && withCase(pendingStories(&g.p), onePage(Q_WARM)));
     warmWalk();
     reached(Q_WARM);
-    assert(samePages(finishedStories(&g.p), firstPages(Q_KINDS)) && samePages(pendingStories(&g.p), onePage(Q_KINDS)));
+    assert(samePages(finishedStories(&g.p), firstPages(Q_KINDS)) && withCase(pendingStories(&g.p), onePage(Q_KINDS)));
     kindWalk();
     reached(Q_KINDS);
-    assert(samePages(finishedStories(&g.p), firstPages(Q_WINDS)) && samePages(pendingStories(&g.p), onePage(Q_WINDS)));
+    assert(samePages(finishedStories(&g.p), firstPages(Q_WINDS)) && withCase(pendingStories(&g.p), onePage(Q_WINDS)));
     wingsWalk();
     reached(Q_WINDS);
     StoryPages both = onePage(Q_PEAK);
     addPage(&both, Q_CROSS);
-    assert(samePages(finishedStories(&g.p), firstPages(Q_PEAK)) && samePages(pendingStories(&g.p), both));
+    assert(samePages(finishedStories(&g.p), firstPages(Q_PEAK)) && withCase(pendingStories(&g.p), both));
     crossWalk();
     reached(Q_CROSS);
-    assert(samePages(pendingStories(&g.p), onePage(Q_PEAK)));
+    assert(withCase(pendingStories(&g.p), onePage(Q_PEAK)));
     peakWalk();
     reached(Q_PEAK);
     both = onePage(Q_ROOST);
     addPage(&both, Q_NIGHT);
-    assert(samePages(pendingStories(&g.p), both));
+    assert(withCase(pendingStories(&g.p), both));
     roostWalk();
     reached(Q_ROOST);
-    assert(samePages(pendingStories(&g.p), onePage(Q_NIGHT)));
+    assert(withCase(pendingStories(&g.p), onePage(Q_NIGHT)));
     mailWalk(false);
     reached(Q_NIGHT);
+    assert(samePages(pendingStories(&g.p), onePage(Q_CASE)));
+    caseWalk(false);
+    reached(Q_CASE);
     assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT && !anyPages(g.index.missing));
-    mark("allSixty");
+    mark("allSixtyOne");
     press(B);
     press(X);
     assert(g.page == PLAY && strstr(g.msg, "All quests complete"));

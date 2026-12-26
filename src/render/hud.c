@@ -555,6 +555,9 @@ void hud(Game *g) {
     case HILL_TALL:
         hillPanel(g);
         break;
+    case CASE_PAGE:
+        filePanel(g);
+        break;
     case STAR_PAGE:
         starPage(g);
         break;

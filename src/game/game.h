@@ -12,6 +12,7 @@
 #include "kinds.h"
 #include "winds.h"
 #include "roost.h"
+#include "casebook.h"
 #include "whatnext.h"
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
@@ -149,7 +150,8 @@ enum {
     SORT_PAGE,   // Six letters. See postroads.h
     HILL_GLIDE,  // Lesson one. See hophill.h
     HILL_TALL,   // And how big to be
-    STAR_PAGE    // Nine stars, wherever you like. See skyful.h
+    STAR_PAGE,   // Nine stars, wherever you like. See skyful.h
+    CASE_PAGE    // One spread at a time. See casebook.h
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -214,6 +216,7 @@ enum {
     Q_CROSS = 57,
     Q_ROOST = 58,
     Q_NIGHT = 59,
+    Q_CASE = 60,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -1286,7 +1289,8 @@ enum {
     ROOST_DOOR, ROOST_OUT, ROOST_TABLE, ROOST_BASIN, ROOST_BOOK,
     ROOST_LAMP, ROOST_SEAT, ROOST_GUESTBOOK, ROOST_LAUNCH,
     ROOST_BED, // Six beds, in pairs from the door to the hearth
-    LAST_SITE = ROOST_BED + ROOST_GUESTS - 1,
+    RIVER_CASE = ROOST_BED + ROOST_GUESTS, DACE, WET_STEPS, DRY_KEY, SWEET_TRAY,
+    LAST_SITE = SWEET_TRAY,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1609,6 +1613,7 @@ typedef struct {
     RopePanel ropes;
     LightPanel light;
     OarBout oars;
+    FileView file;
     NightWalk nightWalk;
     int folioView;
     int lastHello; // Who you spoke to last, counting from one
@@ -1980,6 +1985,27 @@ int laterFirst(const Save *p, int quest);
 const Later *laterStory(int quest); // From Q_POST on
 bool laterBegun(const Save *p, int quest);
 int mailCount(const Save *p);
+bool riverOpen(const Save *p);
+bool validCasebook(const Save *p);
+const Chapter *caseChapter(const Save *p);
+const Task *riverTask(const Save *p, int quest);
+const char *riverHint(const Save *p, int quest);
+const char *riverAsk(Game *g, int site);
+bool riverSite(const Save *p, int site);
+const char *riverVisit(Game *g, int site);
+bool riverHas(const Save *p, int k);
+void riverFile(Game *g, bool fromBook);
+void fileInput(Game *g, Cmd c);
+bool torsDrawing(const Game *g);
+const char *fileText(const Game *g);
+int riverMatch(int a, int b);
+int plankMove(const FileView *f);
+int plankTime(const FileView *f);
+int plankSide(const FileView *f);
+int plankReturn(const FileView *f);
+bool onPlank(const Game *g);
+void plankInput(Game *g, Cmd c);
+void plankBegin(Game *g, bool chase);
 bool nightOpen(const Save *p);
 bool validNight(const Save *p);
 const Chapter *nightChapter(const Save *p);
@@ -3164,9 +3190,9 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { PRINT_WORDS = 4, STORY_PRINTS = 80 };
+enum { PRINT_WORDS = 4, STORY_PRINTS = 82 };
 // The last five woodcuts. The closing pages use them as well.
-enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE, TEN_PLATE, US_PLATE, LATE_PLATE, LAMP_PLATE, TOAST_PLATE, SMILE_PLATE, KINDS_PLATE, STILL_PLATE, ROUND_PLATE, DRAWER_PLATE, PEAK_PLATE, COUNT_PLATE, KITE_PLATE, REED_PLATE, SLATE_PLATE, KEY_PLATE, FERRY_GLASS_PLATE, SIGNED_PLATE };
+enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE, TEN_PLATE, US_PLATE, LATE_PLATE, LAMP_PLATE, TOAST_PLATE, SMILE_PLATE, KINDS_PLATE, STILL_PLATE, ROUND_PLATE, DRAWER_PLATE, PEAK_PLATE, COUNT_PLATE, KITE_PLATE, REED_PLATE, SLATE_PLATE, KEY_PLATE, FERRY_GLASS_PLATE, SIGNED_PLATE, ONLY_KEY_PLATE, LITTLE_RIVER_PLATE };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 StoryCard finaleCard(const Save *p, int page);

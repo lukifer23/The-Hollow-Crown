@@ -48,7 +48,7 @@ enum Plate {
     WINDOW_PLATE,
     VOICE_PLATE,
     COAT_PLATE,
-    PLATES = SIGNED_PLATE + 1
+    PLATES = LITTLE_RIVER_PLATE + 1
 };
 _Static_assert(COAT_PLATE + 1 == TABLE_PLATE, "The last five follow on");
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
@@ -221,6 +221,10 @@ static Prints witnessed(const Save *p) {
         saw(&pages, FERRY_GLASS_PLATE);
     if (p->night & MAIL_WROTE)
         saw(&pages, SIGNED_PLATE);
+    if (p->riverCase & CASE_KEY)
+        saw(&pages, ONLY_KEY_PLATE);
+    if (p->riverCase & CASE_SOLVED)
+        saw(&pages, LITTLE_RIVER_PLATE);
     return pages;
 }
 
@@ -1314,6 +1318,18 @@ static StoryCard theLastLine(const Save *p) {
                                             : "The riders walked the last mile with their lamps held low. In the log, three hundred years below the last line, you wrote 'We found them.'",
                        "Who was the last person you walked home?"};
 }
+static StoryCard theOnlyKey(const Save *p) {
+    return (StoryCard){ONLY_KEY_PLATE, Q_CASE, "Washing ink",
+                       "There was a sun on the key. Dace said she'd gone into the river with it in her pocket. The paper was dry and we could count every ray.",
+                       p->riverCase & CASE_ROUTE ? "Why would Dace tell us that?" : "Where did those wet footprints go?"};
+}
+static StoryCard theLittleRiver(const Save *p) {
+    return (StoryCard){LITTLE_RIVER_PLATE, Q_CASE, "On both bridges",
+                       p->riverCase & CASE_CART ?
+                         "We put Tor's little river on wheels. Every morning it comes to his window. People along the lane listen for the squeak." :
+                         "We put the river under Tor's window. He points out the little people who stop to look. We stop too.",
+                       "Which part of Avarra would you put in a box for a friend?"};
+}
 static StoryCard noDeliveries(const Save *p) {
     return (StoryCard){KEY_PLATE, Q_ROOST, "A key by every bed",
                        "Parcel knows how long it takes a letter to go round the world. Tonight he found out how long a story takes.",
@@ -1325,7 +1341,7 @@ StoryCard storyCard(const Save *p, int row) {
         post,    meal,        letter,  coast,      shellHouse, shepherd,   lastWatch, almanac,
         cradle,  heronMemory, sixFeet, whiteStag,  nurserySky, secondKnock,
         nightRoad, bellInWater, nobodyTrod, riverKeeper, deepSleeper, holdStill, crossHedges, oneWord, bootsOnTheStep, bigCopper,
-        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope, sameRoad, gapInTheStars, readyOrNot, notAHouse, fiveLegs, middleHighLow, inCaseSomebodyCame, whoStandsBehindWhom, tryingNotToLaugh, startingWithTheWashingUp, veryGoodLantern, kitesBoatsTrainsAndCake, theOneWhoWentFirst, readyOrNotHereICome, theOnesThatAreUs, slightlyLate, somebodyLitTheirs, warmAsToast, byTheSmile, moreToItThanThat, nobodyKeptStill, allTheWayRound, everythingInItsPlace, aBitOfAMood, oneElephant, aRedBow, threeStops, theBlueSlates, noDeliveries, aTideMark, theLastLine};
+        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope, sameRoad, gapInTheStars, readyOrNot, notAHouse, fiveLegs, middleHighLow, inCaseSomebodyCame, whoStandsBehindWhom, tryingNotToLaugh, startingWithTheWashingUp, veryGoodLantern, kitesBoatsTrainsAndCake, theOneWhoWentFirst, readyOrNotHereICome, theOnesThatAreUs, slightlyLate, somebodyLitTheirs, warmAsToast, byTheSmile, moreToItThanThat, nobodyKeptStill, allTheWayRound, everythingInItsPlace, aBitOfAMood, oneElephant, aRedBow, threeStops, theBlueSlates, noDeliveries, aTideMark, theLastLine, theOnlyKey, theLittleRiver};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
     const Prints pages = witnessed(p);
     if (p->again && row) { // Second in the book, so the last page is still the latest news

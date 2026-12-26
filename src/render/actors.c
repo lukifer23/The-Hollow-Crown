@@ -5,6 +5,10 @@ void showScene(const Game *g);
 #include "memories.h"
 #include "rig.h"
 static float viewSin, viewCos;
+void setSightline(void) {
+    viewSin = sinf(yaw);
+    viewCos = cosf(yaw);
+}
 bool inView(float x, float z, float radius) {
     float u = x - eye.x, v = z - eye.z;
     float d = u * viewSin + v * viewCos;
@@ -246,6 +250,8 @@ void scene(Game *g) {
     if (g->page == TITLE) {
         coverCamera(g);
     }
+    if (caseScene(g))
+        return;
     float facing = g->face;
     if (g->page == PLAYBILL) {
         modelAct(g);
@@ -440,8 +446,7 @@ void scene(Game *g) {
         portrait = true;
         wingCamera(g);
     }
-    viewSin = sinf(yaw);
-    viewCos = cosf(yaw);
+    setSightline();
     if (a==FIELD) {
         if (p.x > 221 && p.x < 450 && p.z > -191 && p.z < 25)
             shepherdHollow(g);
@@ -468,7 +473,7 @@ void scene(Game *g) {
         portrait = portraitCamera(g);
     heartToHeart = (portrait && g->page == TALK && hasFolkPage(kindFolk(g->dialog))) || g->page == WATCH_PAGE;
     eyesOnly = g->page == WATCH_PAGE || (g->page == TALK && g->dialog >= KIND_SIT && g->dialog <= WIND_END);
-    bool showPlayer = !portrait && !rowing(g) && g->page != FAIR_GAME && g->page != MAKING_PAGE && g->page != POT_FLIGHT && g->page != ROUND_PAGE && g->page != COUNT_PAGE && g->page != LABEL_PAGE && !potScene(g) && (g->page != TITLE || coverTraveler(g)) && (g->cart.active || g->line.active || g->page == SKATING ||
+    bool showPlayer = g->page != CASE_PAGE && !portrait && !rowing(g) && g->page != FAIR_GAME && g->page != MAKING_PAGE && g->page != POT_FLIGHT && g->page != ROUND_PAGE && g->page != COUNT_PAGE && g->page != LABEL_PAGE && !potScene(g) && (g->page != TITLE || coverTraveler(g)) && (g->cart.active || g->line.active || g->page == SKATING ||
                                     dist(eye.x - p.x, eye.z - p.z) > room);
     if (showPlayer && g->cart.active)
         brakeCart(g, -1);
@@ -723,6 +728,8 @@ void scene(Game *g) {
     if (!portrait && outside(a) && g->page >= PLAY)
         showSignal(g);
     if (a == FIELD) {
+        if (g->page >= PLAY)
+            bankDetails(g);
         townRope(g);
         greenTable(g);
     }

@@ -3,7 +3,7 @@ WARN := -std=c11 -D_DEFAULT_SOURCE -Isrc/game -Isrc/render -Isrc/platform -Isrc/
 OPT := -O3 -g
 SAN := -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
 CORE := $(sort $(wildcard src/game/*.c)) src/platform/save.c src/audio/scene.c
-CHECKS := tests/adventure.c tests/region.c tests/return.c tests/movement.c tests/journal.c tests/continuity.c tests/reach.c tests/signposts.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/fencing.c tests/feel.c tests/archery.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/fieldbook.c tests/listener.c tests/river.c tests/snow.c tests/spar.c tests/inscribe.c tests/parade.c tests/foundry.c tests/kite.c tests/trail.c tests/quilt.c tests/weave.c tests/forest.c tests/glide.c tests/kestrel.c tests/longroad.c tests/ridge.c tests/crossing.c tests/livingday.c tests/secondchance.c tests/unmarked.c tests/mill.c tests/school.c tests/postmark.c tests/homestead.c tests/detour.c tests/naturalist.c tests/odyssey.c tests/visitors.c tests/lark.c tests/procession.c tests/pasture.c tests/hedges.c tests/sunmarks.c tests/counting.c tests/bellcut.c tests/social.c tests/line.c tests/saltwake.c tests/flags.c tests/tern.c tests/decorator.c tests/pottery.c tests/watch.c tests/sailback.c tests/refusal.c tests/notices.c tests/forks.c tests/barley.c tests/orbits.c tests/vesper.c tests/nightprint.c tests/knock.c tests/owlhold.c tests/march.c tests/roadside.c tests/choir.c tests/crypt.c tests/briar.c tests/lodge.c tests/ember.c tests/deep.c tests/coast.c tests/city.c tests/table.c tests/again.c tests/discover.c tests/homes.c tests/callers.c tests/visits.c tests/neighbors.c tests/gully.c tests/trove.c tests/skies.c tests/pets.c tests/fireside.c tests/hollow.c tests/threads.c tests/seasons.c tests/band.c tests/parlor.c tests/together.c tests/homecoming.c tests/snowfair.c tests/teapot.c tests/sea.c tests/dawdle.c tests/topsy.c tests/um.c tests/skyful.c tests/heard.c tests/hophill.c tests/postroads.c tests/warmrock.c tests/kinds.c tests/winds.c tests/peak.c tests/crosswinds.c tests/roost.c tests/nightpost.c tests/manners.c tests/money.c tests/cooking.c tests/tackle.c tests/show.c tests/news.c tests/everybody.c tests/bustle.c tests/whatnext.c tests/isles.c tests/hillside.c tests/housemate.c tests/trades.c tests/caravan.c tests/merchant.c tests/jobs.c
+CHECKS := tests/adventure.c tests/region.c tests/return.c tests/movement.c tests/journal.c tests/continuity.c tests/reach.c tests/signposts.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/fencing.c tests/feel.c tests/archery.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/fieldbook.c tests/listener.c tests/river.c tests/snow.c tests/spar.c tests/inscribe.c tests/parade.c tests/foundry.c tests/kite.c tests/trail.c tests/quilt.c tests/weave.c tests/forest.c tests/glide.c tests/kestrel.c tests/longroad.c tests/ridge.c tests/crossing.c tests/livingday.c tests/secondchance.c tests/unmarked.c tests/mill.c tests/school.c tests/postmark.c tests/homestead.c tests/detour.c tests/naturalist.c tests/odyssey.c tests/visitors.c tests/lark.c tests/procession.c tests/pasture.c tests/hedges.c tests/sunmarks.c tests/counting.c tests/bellcut.c tests/social.c tests/line.c tests/saltwake.c tests/flags.c tests/tern.c tests/decorator.c tests/pottery.c tests/watch.c tests/sailback.c tests/refusal.c tests/notices.c tests/forks.c tests/barley.c tests/orbits.c tests/vesper.c tests/nightprint.c tests/knock.c tests/owlhold.c tests/march.c tests/roadside.c tests/choir.c tests/crypt.c tests/briar.c tests/lodge.c tests/ember.c tests/deep.c tests/coast.c tests/city.c tests/table.c tests/again.c tests/discover.c tests/homes.c tests/callers.c tests/visits.c tests/neighbors.c tests/gully.c tests/trove.c tests/skies.c tests/pets.c tests/fireside.c tests/hollow.c tests/threads.c tests/seasons.c tests/band.c tests/parlor.c tests/together.c tests/homecoming.c tests/snowfair.c tests/teapot.c tests/sea.c tests/dawdle.c tests/topsy.c tests/um.c tests/skyful.c tests/heard.c tests/hophill.c tests/postroads.c tests/warmrock.c tests/kinds.c tests/winds.c tests/peak.c tests/crosswinds.c tests/roost.c tests/nightpost.c tests/casebook.c tests/manners.c tests/money.c tests/cooking.c tests/tackle.c tests/show.c tests/news.c tests/everybody.c tests/bustle.c tests/whatnext.c tests/isles.c tests/hillside.c tests/housemate.c tests/trades.c tests/caravan.c tests/merchant.c tests/jobs.c
 ALL := $(sort $(wildcard src/*/*.c))
 TYPE := build/width.h build/type.bin build/sky.bin build/cloud.bin
 COUNTRY_MAPS := build/windmere.bin build/falls.bin build/winter.bin build/blackroot.bin build/bellbough.bin build/march.bin
@@ -96,21 +96,17 @@ build/geography.inc: tools/region.py tools/bellcut.py content/hearthvale.json
 build/native/src/game/region.o build/san/src/game/region.o build/cross/src/game/region.o: build/geography.inc build/signs.inc
 build/footpaths: $(call native,src/game/region.c src/game/rails.c src/game/world.c src/game/sites.c src/game/westroad.c src/game/layout.c src/game/country.c src/game/cryptplan.c src/game/briarplan.c src/game/cellarplan.c src/game/emberplan.c src/game/deepplan.c src/game/coastplan.c src/game/cityplan.c src/game/tableplan.c src/game/wildplan.c src/game/gullyplan.c src/game/lakeplan.c src/game/fairplan.c src/game/hollowplan.c src/game/isleplan.c src/game/teaplan.c src/game/seaplan.c src/game/dawdleplan.c src/game/topsyplan.c src/game/umplan.c src/game/skyplan.c src/game/hillplan.c src/game/postplan.c src/game/warmplan.c src/game/kindplan.c src/game/windplan.c src/game/roostplan.c src/game/troveplan.c src/game/petsplan.c src/game/roads.c tools/footpaths.c tools/passes.c)
 	$(CC) $(OPT) $^ -lm -o $@
-# Two local invocations can reach the same survey concurrently. Give
-# each generator a private temporary and publish only a complete result.
-define update_if_changed
-@set -eu; tmp=$$(mktemp "$@.XXXXXX"); trap 'rm -f "$$tmp"' EXIT; \
-  $(1) >"$$tmp"; cmp -s "$$tmp" "$@" || mv "$$tmp" "$@"
-endef
-build/footpaths.inc: build/footpaths
-	$(call update_if_changed,$<)
+# Re-run only when inputs change and leave dependent paint alone if
+# the geometry stays the same. Each generator publishes its own receipt.
+build/footpaths.inc: build/footpaths tools/survey.sh
+	bash tools/survey.sh "$@" "$<"
 build/native/src/game/directions.o build/cross/src/game/directions.o build/san/src/game/directions.o: build/footpaths.inc
 build/survey: $(call native,src/game/region.c src/game/rails.c src/game/world.c src/game/sites.c src/game/westroad.c src/game/layout.c src/game/country.c src/game/cryptplan.c src/game/briarplan.c src/game/cellarplan.c src/game/emberplan.c src/game/deepplan.c src/game/coastplan.c src/game/cityplan.c src/game/tableplan.c src/game/wildplan.c src/game/gullyplan.c src/game/lakeplan.c src/game/fairplan.c src/game/hollowplan.c src/game/isleplan.c src/game/teaplan.c src/game/seaplan.c src/game/dawdleplan.c src/game/topsyplan.c src/game/umplan.c src/game/skyplan.c src/game/hillplan.c src/game/postplan.c src/game/warmplan.c src/game/kindplan.c src/game/windplan.c src/game/roostplan.c src/game/troveplan.c src/game/petsplan.c src/game/roads.c tools/survey.c)
 	$(CC) $(OPT) $^ -lm -o $@
 # Changes to a shared header can relink the survey tool without moving
 # any terrain. Keep paint and texture timestamps when its output agrees.
-build/survey.txt $(patsubst build/%.bin,build/survey-%.txt,$(COUNTRY_MAPS)): build/survey
-	$(call update_if_changed,$< $(patsubst build/survey-%.txt,%,$(filter build/survey-%.txt,$@)))
+build/survey.txt $(patsubst build/%.bin,build/survey-%.txt,$(COUNTRY_MAPS)): build/survey tools/survey.sh
+	bash tools/survey.sh "$@" "$<" $(patsubst build/survey-%.txt,%,$(filter build/survey-%.txt,$@))
 build/village.png: tools/paint.py tools/lanes.py build/survey.txt
 	python3 tools/paint.py
 build/chart.bin: tools/atlas.py tools/lanes.py build/survey.txt build/fields.bin build/bellcut.bin build/reach.bin build/watch.bin
@@ -282,12 +278,13 @@ build/arm-soundcheck: $(call armobj,$(MIX)) build/cross/art.o
 music: build/soundcheck
 	build/soundcheck build/score.pcm
 	ffmpeg -loglevel error -y -f s16le -ar 22050 -ac 1 -i build/score.pcm build/score.wav
-test: build/nosy build/soundcheck build/soundcheck-san trace desktop build/sights build/failures build/shelf build/pad build/pages build/sanitize build/poses build/flicker build/film build/weapons build/battered build/headroom
-	$(MAKE) check-capacity
+test: build/nosy build/soundcheck build/soundcheck-san trace desktop build/sights build/failures build/shelf build/pad build/pages build/sanitize build/poses build/flicker build/film build/weapons build/battered build/headroom check-capacity
 	python3 tools/embedded.py build/crown build/soundcheck build/soundcheck-san
 	python3 tools/readalong.py --check
 	python3 tests/rails.py
 	python3 tests/recordings.py
+	python3 tests/transfers.py
+	python3 tests/regenerate.py
 	python3 tests/prefixes.py
 	python3 tests/survey.py
 	python3 tests/routines.py
@@ -318,8 +315,7 @@ test: build/nosy build/soundcheck build/soundcheck-san trace desktop build/sight
 	bash tests/run.sh build/sanitize
 build/arm-test: $(arm_test)
 	$(ARM) $^ -lm -o $@
-emulate: tekko trace build/arm-test build/arm-soundcheck
-	$(MAKE) check-arm-capacity
+emulate: tekko trace build/arm-test build/arm-soundcheck check-arm-capacity
 	python3 tools/embedded.py build/arm-soundcheck
 	qemu-arm-static -L "$${ARM_ROOT:-../LumenWild/src/build/courts/runtime}" build/arm-soundcheck
 	bash tests/run.sh qemu-arm-static -L "$${ARM_ROOT:-../LumenWild/src/build/courts/runtime}" build/arm-test

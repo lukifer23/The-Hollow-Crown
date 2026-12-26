@@ -11,6 +11,35 @@ static bool besideSeat(const Save *p, float x, float z, float r) {
     return fabsf(x - at.x) < .86f + r && fabsf(z - at.z) < .43f + r;
 }
 
+// These appear during play. A position from an earlier life may be
+// under the table when the cottage changes hands. Let it walk out.
+// A rounded edge on each end of the counter also leaves the door free.
+static const struct {
+    int site;
+    float x, z, reach, depth;
+} riverside[] = {
+    {RIVER_CASE, 0, 0, .55f, .39f}, {DACE, 0, 0, 0, .32f},
+    {DACE, .92f, .24f, .16f, .12f}, {DRY_KEY, 0, 0, .47f, .28f},
+    {SWEET_TRAY, 0, 0, .47f, .28f}
+};
+static Point riverEdge(int i, float x) {
+    const Site *s = sites + riverside[i].site;
+    float c = s->x + riverside[i].x, half = riverside[i].reach;
+    return (Point){clamp(x, c - half, c + half), s->z + riverside[i].z};
+}
+static bool byCounter(const Save *p, float x, float z, float radius, float high) {
+    if (!riverOpen(p) || z > 25 || z < -16 || fabsf(x) > 13 || high > 2.56f)
+        return false;
+    for (int i = 0; i < COUNT(riverside); ++i) {
+        int id = riverside[i].site;
+        if ((id >= DRY_KEY && (!p->riverCase || high > 1.45f)) || (id == DACE && high > 1.7f))
+            continue;
+        Point c = riverEdge(i, x);
+        if (closeTo(x, z, c.x, c.z, radius + riverside[i].depth))
+            return true;
+    }
+    return false;
+}
 bool occupied(const Game *g,int area, float x, float z, float radius) {
     for (int n = 0; n < RESIDENTS; n++) {
         Site actor = liveSite(g,actorSite(n));
@@ -19,7 +48,7 @@ bool occupied(const Game *g,int area, float x, float z, float radius) {
     }
     if (g && area == DRAGON_HOUSE && besideSeat(&g->p, x, z, radius))
         return true;
-    if (g && area == FIELD && cottageBlocks(&g->p, x, z, radius))
+    if (g && area == FIELD && (cottageBlocks(&g->p, x, z, radius) || byCounter(&g->p, x, z, radius, 0)))
         return true;
     if (g && (companyBlocks(&g->p, area, x, z, radius) || clubBlocks(&g->p, area, x, z, radius) || snowmanBlocks(&g->p, area, x, z, radius) || outingBlocks(&g->p, area, x, z, radius) || roadBlocks(&g->p, area, x, z, radius) || warmBlocks(g, area, x, z, radius) || kindBlocks(g, area, x, z, radius)))
         return true;
@@ -74,7 +103,7 @@ void moveTraveler(Game *g, float dx, float dz) {
         float x = p->x + dx, z = p->z + dz;
         float high = g->y + surface(p->area, p->x, p->z) - surface(p->area, x, z);
         if (high > 1.912f && flightClear(p->area, x, z, high) &&
-            !(p->area == FIELD && high < 6.1f && roostBlock(p, x, z, radius))) {
+            !(p->area == FIELD && high < 6.1f && (roostBlock(p, x, z, radius) || byCounter(p, x, z, radius, high)))) {
             if (!g->gait.over)
                 g->gait.lastGround = (Point){p->x, p->z};
             p->x = x;
@@ -88,6 +117,13 @@ void moveTraveler(Game *g, float dx, float dz) {
         if (actor.area == p->area)
             separate(p->x, p->z, &dx, &dz, actor.x, actor.z, radius + .33f);
     }
+    if (p->area == FIELD && riverOpen(p) && p->z > -16 && p->z < 25 && fabsf(p->x) < 13)
+        for (int i = 0; i < COUNT(riverside); ++i) {
+            if (riverside[i].site >= DRY_KEY && !p->riverCase)
+                continue;
+            Point c = riverEdge(i, p->x);
+            separate(p->x, p->z, &dx, &dz, c.x, c.z, radius + riverside[i].depth);
+        }
     for (int i = DAY_OUT; i <= SUPPER_GUEST && outingOn(p); i++) // Whoever's down for the day
         if (sites[i].area == p->area && heardSiteOpen(p, i))
             separate(p->x, p->z, &dx, &dz, sites[i].x, sites[i].z, radius + .33f);
@@ -358,7 +394,7 @@ void updateCamera(Game *g, bool snap) {
         float x = p->x + dx * d, z = p->z + dz * d;
         float h = surface(p->area, x, z), y = fmaxf(focus + slope * d, h + .45f);
         if (cameraBlocked(p->area, x, z, y - h) ||
-            (p->area == FIELD && y - h < 6.1f && roostBlock(p, x, z, .27f)) ||
+            (p->area == FIELD && y - h < 6.1f && (roostBlock(p, x, z, .27f) || byCounter(p, x, z, .24f, y - h))) ||
             (p->area == DRAGON_HOUSE && y < 1.2f && besideSeat(p, x, z, .18f)) ||
             (!outside(p->area) && p->area != TRAINING &&
              y > ((inSkyworks(p->area) || p->area == NIGHT_ROOM) ? vaultRoof(p->area) - .67f

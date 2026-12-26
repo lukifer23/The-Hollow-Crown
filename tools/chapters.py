@@ -2245,6 +2245,96 @@ def last_line(a):
     a.line(INDIGO,1.5,(122,141),(149,103))
 
 
+def only_key(a):
+    # Seal unspoiled, wet boot. Draw it as a pair of things found in the
+    # same place so the player can still argue for either explanation.
+    a.stars()
+    a.halo(118,36,20)
+    a.ridge(66, PINE, MINT)
+    a.poly(SEA,(0,72),(168,63),(168,192),(0,192))
+    for x,y in ((22,82),(133,70),(47,97),(96,77),(131,89)):
+        a.line(MINT,2,(x-14,y),(x-6,y+1),(x+11,y-2))
+    a.poly(INK,(0,66),(37,59),(69,55),(105,56),(168,62),(168,85),(147,85),
+           (139,75),(118,70),(89,69),(62,72),(41,81),(34,99),(0,105))
+    a.line(GILT,3,(0,66),(36,58),(86,54),(122,55),(168,61))
+    for x in range(10,167,21):
+        y=55+.0014*(x-82)**2
+        a.line(INK,4,(x,y+2),(x-3,y-15))
+        a.disc(x-3,y-16,3,GILT)
+    a.line(WINE,3,(0,50),(33,46),(83,40),(124,41),(168,46))
+    a.poly(INK,(0,91),(168,107),(168,192),(0,192))
+    for i in range(6):
+        x=-57+44*i
+        y=95+(i-1)*4
+        a.poly(WINE,(x,y),(x+42,y+4),(x+80,192),(x+30,192))
+        a.line(RUST,2,(x+5,y+10),(x+20,y+57),(x+26,y+64))
+    # Gilt key, with a loop through the little drawing.
+    a.line(INK,15,(37,159),(116,113))
+    a.line(GILT,8,(37,156),(116,110))
+    a.line(MILK,2,(40,152),(112,110))
+    for x,y,z in [(101,119,8),(110,114,5),(117,111,8)]:
+        a.line(HONEY,6,(x,y),(x+z,y+z*1.6))
+        a.line(GILT,4,(x,y-1),(x+z,y+z*1.6-1))
+    a.disc(38,157,23,INK)
+    a.disc(37,154,19,HONEY,MILK,2)
+    a.disc(37,154,11,INK,GILT,4)
+    a.line(MILK,2,(38,153),(50,123),(90,103),(89,78),(64,86),(41,125),(38,153))
+    a.poly(INK,(66,77),(87,62),(121,74),(112,110),(74,102))
+    a.poly(MILK,(67,74),(87,59),(120,71),(111,107),(75,100))
+    a.disc(76,79,2,WINE)
+    for t in range(12):
+        a.line(WINE,1.8,polar(95,84,10,t*pi/6),polar(95,84,16,t*pi/6))
+    a.disc(95,84,7,RUST)
+    for x,y in [(140,137),(104,164)]:
+        a.disc(x,y,12,INK)
+        a.disc(x,y,10,MINT)
+        a.disc(x+2,y-5,10,INK)
+        a.line(SEA,2,(x-12,y-20),(x-10,y-14),(x+6,y-13),(x+8,y-19))
+    a.flare(25,140,MILK,5)
+
+
+def little_river(a):
+    # Two archways, one in a window and one only as tall as a spool.
+    a.stars()
+    a.halo(86,64,34)
+    a.ridge(98,PINE,MINT)
+    a.poly(SEA,(0,111),(168,85),(168,192),(0,192))
+    for sign in (-1,1):
+        at=lambda u,y:(84+sign*u,y)
+        a.poly(INK,at(84,0),at(0,0),at(0,11),at(26,18),at(44,31),
+               at(59,53),at(62,104),at(65,154),at(84,164))
+        a.line(HONEY,3,at(0,12),at(26,19),at(44,32),at(58,53),at(61,112))
+        a.poly(WINE,at(83,21),at(54,38),at(57,64),at(68,82),at(54,116),at(84,119))
+        a.line(POP,3,at(70,29),at(67,53),at(74,80),at(69,108))
+        a.line(GILT,4,at(67,80),at(84,75))
+    a.poly(INK,(0,125),(168,119),(168,192),(0,192))
+    a.poly(HONEY,(0,128),(168,121),(168,137),(0,144))
+    a.poly(INDIGO,(16,126),(123,114),(157,128),(155,161),(53,178),(16,162))
+    a.poly(SEA,(16,126),(123,114),(157,128),(53,143))
+    for y in [128,132]:
+        a.line(MINT,1.5,(51,y+5),(71,y+1),(76,y+2),(103,y-2))
+    a.line(GILT,3,(16,126),(53,143),(157,128))
+    for x,y,r in ((69,158,12),(93,155,8),(112,152,11),(133,149,6)):
+        for t in range(10):
+            a.line(HONEY,4,polar(x,y,r-1,t*pi/5),polar(x,y,r+2,t*pi/5))
+        a.disc(x,y,r,INK,GILT,3)
+        for t in range(6):
+            a.line(HONEY,1.4,(x,y),polar(x,y,r-2,t*pi/3))
+        a.disc(x,y,2,MILK)
+    a.poly(INK,(32,129),(32,113),(61,101),(96,98),(132,106),(132,122),(117,124),
+           (109,116),(95,111),(77,112),(60,117),(48,128))
+    a.line(GILT,3,(32,113),(61,101),(96,98),(132,106))
+    for x,y,c in ((46,107,POP),(82,99,INDIGO),(114,101,PINE)):
+        a.line(INK,3,(x-3,y),(x-2,y-9),(x+4,y))
+        a.poly(c,(x-7,y-5),(x-4,y-17),(x+3,y-17),(x+7,y-6))
+        a.disc(x,y-21,6,MILK,INK,1)
+        a.line(c,3,(x-6,y-23),(x-2,y-26),(x+6,y-23))
+    a.line(INK,4,(82,86),(91,90),(97,94))
+    a.line(GILT,4,(47,159),(21,149))
+    for x,y in ((17,149),(22,140)):
+        a.disc(x,y,6,INK,GILT,3)
+
+
 def main():
     pages = [(morning, WINE, POP), (tune, INDIGO, SEA), (road, PINE, MILK),
              (wheel, INK, SEA), (school, INK, PINE), (band, INDIGO, WINE),
@@ -2273,11 +2363,12 @@ def main():
     pages[74:74] = [(a_red_bow, INDIGO, SEA), (the_reeds, WINE, INDIGO)]
     pages[76:76] = [(blue_slates, INDIGO, SEA), (no_deliveries, INDIGO, WINE)]
     pages[78:78] = [(ferry_glass, INDIGO, PINE), (last_line, WINE, POP)]
-    assert len(pages)==83
+    pages[80:80] = [(only_key, INDIGO, PINE), (little_river, WINE, GILT)]
+    assert len(pages)==85
     # As many rows as it takes. The game counts the same way.
     art = Image.new("RGB", (W*8, H*((len(pages)+7)//8)), INK)
     for i, (carve, top, bottom) in enumerate(pages):
-        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<50 else i-38 if i<52 else i+60 if i<80 else i-66, top, bottom)
+        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<50 else i-38 if i<52 else i+60 if i<82 else i-68, top, bottom)
         carve(page)
         art.paste(page.finish(), (i%8*W, i//8*H))
     target = Path("build")

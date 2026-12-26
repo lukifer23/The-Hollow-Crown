@@ -192,7 +192,7 @@ void borrowersWalk(bool returning) {
         assert(g.page == BOOK && g.row == Q_TOR && !g.hint);
         press(SPRINT);
         // The inn is still for sale, so Hettie's notice goes above the old ones.
-        assert(g.page == CONTENTS && g.index.leads && g.index.count == 8 + sidesOpen(&g.p) &&
+        assert(g.page == CONTENTS && g.index.leads && g.index.count == 8 + sidesOpen(&g.p) + caseNotice() &&
                g.index.ids[7 + sidesOpen(&g.p)] == Q_KNOCK && g.index.ids[6 + sidesOpen(&g.p)] == Q_LISTENER &&
                g.index.ids[5 + sidesOpen(&g.p)] == Q_AMBER && g.index.ids[4 + sidesOpen(&g.p)] == Q_VESPER &&
                g.index.ids[3 + sidesOpen(&g.p)] == Q_ORBITS && g.index.ids[2 + sidesOpen(&g.p)] == Q_CART && g.index.ids[sidesOpen(&g.p)] == Q_WINGS);

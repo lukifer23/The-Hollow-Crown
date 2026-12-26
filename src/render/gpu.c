@@ -1181,6 +1181,26 @@ static void backdrop(const Game *g, int a, bool fitting) {
     DepthFunc(GL_LESS);
     behind = false;
 }
+// The side of the camera that a boot is on can change while a villager
+// waves or the player turns. Use bounds of the actual posed triangles,
+// preserving their order and leaving the transparent pass intact. Adjacent
+// visible blocks are still one draw. Use the open lens, with no assumptions
+// about houses, terrain or whether the rows have finished loading.
+static void crowd(int opaque) {
+    enum { BLOCK = 64 * 3 };
+    Frustum lens = openLens(yaw, pitch, lensScale, eye);
+    int start = 0;
+    for (int i = 0; i < opaque; i += BLOCK) {
+        int n = opaque - i < BLOCK ? opaque - i : BLOCK;
+        Bounds b = measure(verts + i, n);
+        if (!inFrustum(&lens, &b)) {
+            batch(start, i - start);
+            start = i + n;
+        }
+    }
+    batch(start, opaque - start);
+}
+
 bool frame(Game *g) {
     stats.coverDraws = stats.coverTris = stats.coverFallback = 0;
     stats.gateCells = stats.gatePending = stats.gateMiss = stats.gateCancelled = 0;
@@ -1278,6 +1298,8 @@ bool frame(Game *g) {
         return false;
     if (outside(a) && !fitting && g->page != MOVES && !prepareScenery(g))
         return false;
+    if (!warmWaybell(g))
+        return false;
     if (a == OWLHOLD && !fitting && !warmDoors(g))
         return false;
     if (a == FIELD && !fitting && g->page != MOVES && !prepareCountry(g))
@@ -1333,7 +1355,10 @@ bool frame(Game *g) {
     cameraUniforms(worldP, g->page == MOVES ? TRAINING : a);
     VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), verts);
     VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), &verts[0].r);
-    batch(0, opaque);
+    if (a == FIELD && !lensShift && g->page != MOVES && opaque >= 7600 * 3)
+        crowd(opaque);
+    else
+        batch(0, opaque);
     stats.movingTris = stats.tris - before;
     drawStills();
     nearLight = false;

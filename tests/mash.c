@@ -82,6 +82,10 @@ static bool standable(Point a) {
         return false; // Water, until the bridge is down. See move() in motion.c
     return !solid(g.p.area, a.x, a.z, .33f) && !boatsStop(&g.p, a.x, a.z, .05f) && !occupied(&g, g.p.area, a.x, a.z, .33f);
 }
+// Keep the complete breadth-first search as a reference for every question
+// asked of the quicker search. NOSY_GRID=1 compares both with the same game,
+// at the same moment, before any more buttons or random choices.
+static bool compareGrid;
 static void lookAbout(Point from) {
     static int queue[CELLS];
     static const int way[] = {1, -1, WIDE, -WIDE};
@@ -104,6 +108,50 @@ static void lookAbout(Point from) {
         }
     }
 }
+// Try the nearest part of the frontier first. We only need a legal path
+// from the player to the chosen square. A blocked square cannot be reached.
+// A dead end leaves *all* the other paths to try, including detours away
+// from the target. No change to which sites or standing places we try.
+static unsigned char visited[CELLS];
+static int frontier[CELLS], pending;
+static void startWalk(Point from) {
+    if (compareGrid)
+        lookAbout(from);
+    memset(visited, 0, sizeof visited);
+    visited[CELLS / 2] = 1;
+    pending = 1;
+    frontier[0] = CELLS / 2;
+}
+static bool reachable(Point from, int goal) {
+    if (visited[goal])
+        return true;
+    if (!pending || !standable(cellAt(from, goal)))
+        return false;
+    while (pending) {
+        int c = frontier[--pending], u = c % WIDE, v = c / WIDE;
+        if (!u || !v || u == WIDE - 1 || v == WIDE - 1)
+            continue;
+        Point a = cellAt(from, c);
+        int dx = goal % WIDE - u, dz = goal / WIDE - v;
+        int x = dx < 0 ? -1 : 1, z = dz < 0 ? -WIDE : WIDE;
+        int along = abs(dx) > abs(dz) ? x : z, across = along == x ? z : x;
+        const int way[] = {-along, -across, across, along};
+        for (int k = 0; k < 4; k++) {
+            int n = c + way[k];
+            if (visited[n])
+                continue;
+            Point b = cellAt(from, n), mid = {(a.x + b.x) / 2, (a.z + b.z) / 2};
+            if (!standable(b) || !standable(mid) ||
+                fabsf(surface(g.p.area, a.x, a.z) - surface(g.p.area, b.x, b.z)) > .3f)
+                continue;
+            visited[n] = 1;
+            frontier[pending++] = n;
+        }
+        if (visited[goal])
+            return true;
+    }
+    return false;
+}
 static bool goUpTo(int i, Point from) {
     Site s = liveSite(&g, i);
     if (s.area != g.p.area || fabsf(s.x - from.x) > 40 || fabsf(s.z - from.z) > 40)
@@ -114,14 +162,20 @@ static bool goUpTo(int i, Point from) {
         for (int j = -r; j <= r; j++)
             for (int k = -r; k <= r; k++) {
                 int cu = u + k, cv = v + j;
-                if ((abs(j) != r && abs(k) != r) || cu < 0 || cv < 0 || cu >= WIDE || cv >= WIDE || !reached[cv * WIDE + cu])
+                if ((abs(j) != r && abs(k) != r) || cu < 0 || cv < 0 || cu >= WIDE || cv >= WIDE)
+                    continue;
+                bool walk = reachable(from, cv * WIDE + cu);
+                if (compareGrid)
+                    assert(walk == reached[cv * WIDE + cu]);
+                if (!walk)
                     continue;
                 Point at = cellAt(from, cv * WIDE + cu);
                 g.p.x = at.x, g.p.z = at.z, g.p.yaw = atan2f(s.x - at.x, s.z - at.z);
                 if (nearest(&g) == i)
                     return true;
+                // The remaining search must see the original player.
+                g.p.x = x, g.p.z = z, g.p.yaw = yaw;
             }
-    g.p.x = x, g.p.z = z, g.p.yaw = yaw;
     return false;
 }
 static int nosy(int visits) {
@@ -135,7 +189,7 @@ static int nosy(int visits) {
         for (int i = 0; i < 90 && (g.y > 0 || g.gait.over || g.gait.gliding); i++)
             press((Cmd){.hit = 0});
         Point from = {g.p.x, g.p.z};
-        lookAbout(from);
+        startWalk(from);
         // The least looked at first, starting anywhere
         // and in a different shuffle each time. Things that belong together
         // are numbered in the order the story wants.
@@ -264,6 +318,7 @@ int main(int argc, char **argv) {
         lines += c == '\n';
     rewind(in);
     if (!strcmp(argv[4], "nosy")) {
+        compareGrid = getenv("NOSY_GRID") && !strcmp(getenv("NOSY_GRID"), "1");
         bool report = argc > 6 && !strcmp(argv[6], "report");
         int matched = report && argc > 7 ? sameOpening(in, argv[7]) : 0;
         if (matched < 0)

@@ -1,6 +1,6 @@
 """Make a smaller, verified staging archive from two local ARM release archives.
 
-No device access. Reuse matching executable blocks and, on request, identical replays.
+No device access. Reuse matching executable blocks and, on request, identical replay data.
 Run assemble.sh inside a fresh staging directory, never over an installation.
 """
 import argparse
@@ -66,20 +66,47 @@ def instructions(old, new):
         yield None, new[start:]
 
 
+def common_recording_bytes(old, new):
+    # Appending a journey often leaves most of the xz stream unchanged.
+    # Compare complete blocks of bytes. Never assume that a route name
+    # or even a matching manifest entry implies the same compressed data.
+    length = min(len(old), len(new))
+    prefix = 0
+    while (prefix + WINDOW <= length and
+           old[prefix:prefix+WINDOW] == new[prefix:prefix+WINDOW]):
+        prefix += WINDOW
+    # Tiny savings are worth less than a second trip through the old file.
+    return prefix if prefix >= 4*WINDOW else 0
+
+
 def create(old, new, reuse=False):
     shared = sorted(n for n, data in new.items() if reuse and n.endswith((".txt", "journeys.tar.xz"))
                     and old.get(n) == data)
-    result = {f"{APP}/{n}": data for n, data in new.items() if n != "crown" and n not in shared}
+    archive = "journeys.tar.xz"
+    prefix = 0
+    if reuse and archive in new and archive in old and archive not in shared:
+        prefix = common_recording_bytes(old[archive], new[archive])
+    result = {f"{APP}/{n}": data for n, data in new.items()
+              if n != "crown" and n not in shared and not (prefix and n == archive)}
     commands = ["#!/bin/sh", "set -eu", "test $# = 1", 'test -f "$1"',
                 'base=$(sha256sum "$1")', 'test "${base%% *}" = ' + digest(old["crown"]),
                 f"test ! -e {APP}/crown", "set -C"]
-    if shared:
+    if shared or prefix:
         commands.append('folder=$(dirname "$1")')
         for name in shared:
             commands.extend([f'test -f "$folder/{name}" && test ! -L "$folder/{name}" || exit 1',
                              f'cat "$folder/{name}" > {APP}/{name}'])
+    if prefix:
+        commands.extend([f'test -f "$folder/{archive}" && test ! -L "$folder/{archive}" || exit 1',
+                         f'prior=$(sha256sum "$folder/{archive}")',
+                         'test "${prior%% *}" = ' + digest(old[archive]),
+                         "{", f'    head -c {prefix} "$folder/{archive}"'])
+        if prefix < len(new[archive]):
+            result["part-0000"] = new[archive][prefix:]
+            commands.append("    cat part-0000")
+        commands.append("} > " + APP + "/" + archive)
     commands.append("{")
-    for n, (offset, data) in enumerate(instructions(old["crown"], new["crown"])):
+    for n, (offset, data) in enumerate(instructions(old["crown"], new["crown"]), start=1):
         if offset is None:
             part = f"part-{n:04d}"
             result[part] = data
@@ -98,10 +125,12 @@ def check(parts, old, new):
         (root/APP).mkdir()
         for name, data in parts.items():
             (root/name).write_bytes(data)
-        base = root/"base"
+        recordings = root/"previous"
+        recordings.mkdir()
+        base = recordings/"crown"
         for name, data in old.items():
             if name.endswith((".txt", "journeys.tar.xz")):
-                (root/name).write_bytes(data)
+                (recordings/name).write_bytes(data)
 
         def assemble(where=d):
             return subprocess.run(["sh", "assemble.sh", str(base)], cwd=where,
@@ -112,24 +141,28 @@ def check(parts, old, new):
         base.write_bytes(old["crown"])
         shared = sorted(n for n in new if n.endswith((".txt", "journeys.tar.xz")) and f"{APP}/{n}" not in parts)
         if shared:
-            # Reject a missing or changed re-used recording in a disposable
-            # subdirectory. The staging executable must never be runnable.
-            for contents in (None, b"damaged recording"):
+            # Exercise the partial archive first if there are also many
+            # unchanged single-file recordings from a legacy package.
+            record = "journeys.tar.xz" if "journeys.tar.xz" in shared else shared[0]
+            for case in ("missing", "changed", "link"):
                 with tempfile.TemporaryDirectory(dir=d) as trial:
                     stage = Path(trial)
                     (stage/APP).mkdir()
                     for name, data in parts.items():
                         (stage/name).write_bytes(data)
-                    copy = root/shared[0]
-                    if contents is None:
-                        copy.unlink()
-                    else:
-                        copy.write_bytes(contents)
+                    copy = recordings/record
+                    copy.unlink()
+                    if case == "changed":
+                        copy.write_bytes(old[record][:-1] + bytes([old[record][-1] ^ 1]))
+                    if case == "link":
+                        (stage/"copy").write_bytes(old[record])
+                        copy.symlink_to(stage/"copy")
                     result = assemble(stage)
                     target = stage/APP/"crown"
                     if not result.returncode or (target.exists() and target.stat().st_mode & 0o111):
                         raise ValueError("Accepted a missing or corrupted trace")
-                    copy.write_bytes(old[shared[0]])
+                    copy.unlink(missing_ok=True)
+                    copy.write_bytes(old[record])
         run = assemble()
         if run.returncode or any((root/APP/name).read_bytes() != data for name, data in new.items()):
             raise ValueError("Reconstruction failed")
@@ -142,7 +175,7 @@ def main():
     for name in ("previous", "release", "output"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--reuse-traces", action="store_true",
-                        help="Copy unchanged journeys or .txt files from beside the old executable")
+                        help="Reuse identical recording bytes from beside the previous executable")
     args = parser.parse_args()
     old, new = package(args.previous), package(args.release)
     parts = create(old, new, args.reuse_traces)
@@ -157,8 +190,9 @@ def main():
                     archive.addfile(info, io.BytesIO(data))
     print("Verified reconstruction, base mismatch and overwrite protection")
     if args.reuse_traces:
-        count = sum(n.endswith((".txt", "journeys.tar.xz")) and f"{APP}/{n}" not in parts for n in new)
-        print("Verified unchanged replays", count)
+        shared = [n for n in new if n.endswith((".txt", "journeys.tar.xz")) and f"{APP}/{n}" not in parts]
+        size = sum(len(new[n]) if old[n] == new[n] else common_recording_bytes(old[n],new[n]) for n in shared)
+        print("Verified reused recording bytes", size)
     print("Base", digest(old["crown"]))
     print("Next", digest(new["crown"]))
     print("Stage", digest(args.output.read_bytes()), args.output.stat().st_size, "bytes")

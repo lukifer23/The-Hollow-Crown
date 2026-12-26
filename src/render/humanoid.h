@@ -113,6 +113,8 @@ void toolsInHand(const Rig *r, const Pose *p, bool detailed);
 void poseArms(Joint *j, const Pose *p, float step);
 void carryWeapon(Pose *p, const Game *g);
 void wield(Pose *pose);
+void practiceSword(const Rig *r, const Pose *p, bool dace);
+void plankPose(const Game *g, Pose *p);
 V glassPoint(const Joint *hand, const Pose *p);
 GuardPose sampleStrike(int form, float t);
 void leafMantle(const Rig *r,const Pose *p,const Save *s);

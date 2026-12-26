@@ -81,6 +81,13 @@ phrases = {
     "lamplow": ("Dm F C Bb", "a - d f . . / a - c a g . / e - c e . . / f - d c - ."),
     "bywater": ("Gm Dm Bb Am", "d - g a . . / d - f e d . / d f a bb - a / e - - . . ."),
     "sixdoors": ("F Bb C F", "a - f a . . / d - f bb a . / g e c g . e / f - - . . ."),
+    # The same three steps, twice. The third note disappears when
+    # the clockwork walkers stop to peer over the rail.
+    "mold": ("Dm F Gm Am", "d . a . f e / f . a . c . / d . g . f d / e - . . a ."),
+    "tooth": ("Dm C F Am", "a . f . d . / g . e . c . / f . a . . . / e - d . c ."),
+    "pause": ("F C Dm Am", "a - g f - . / g - e c - . / f - . . e . / d - . . . ."),
+    "plank": ("Am Em F G", "e e a . b . / g . e b . e / a a c . f . / d . b g . d"),
+    "otherfoot": ("Am G Dm Em", "a . e c . e / d d b . g . / f . a d . a / e e . b - ."),
     "hookleft": ("Em D C Bm", "e . b . e g / f# . a . f# d / e . c . g e / d . f# b . ."),
     "slipunder": ("Em G Am Bm", "e - g . f# e / b . a . g . / a - e . c e / f# - . d - ."),
     "sixbeds": ("G D Em C", "b - . g a b / a . d f# - . / g - b e - . / g - e c - ."),
@@ -405,6 +412,8 @@ pieces = [
     ("CROSS", 144, "viol", "bass", "stormriders holdsteady _stormriders stormriders holdsteady _holdsteady stormriders holdsteady"),
     ("HANDS", 78, "viol", "harp", "lamplow bywater _lamplow lamplow bywater _bywater lamplow sixdoors"),
     ("SNAPLOCK", 138, "mallet", "bass", "hookleft slipunder hookleft _hookleft slipunder hookleft _slipunder slipunder"),
+    ("BARLEYKEY", 102, "lute", "reed", "mold tooth _mold pause tooth _tooth mold pause"),
+    ("CROSSSTEP", 164, "mallet", "bass", "plank otherfoot _plank plank _otherfoot otherfoot plank otherfoot"),
     ("OFFDUTY", 84, "harp", "bell", "sixbeds lastround _sixbeds sixbeds _lastround offduty"),
     ("REEDLOFT", 102, "harp", "reed", "thisend otherend _thisend thisend otherend letgo"),
     ("ELEPHANTS", 88, "mallet", "harp", "oneelephant howfaraway _oneelephant oneelephant howfaraway _howfaraway oneelephant"),

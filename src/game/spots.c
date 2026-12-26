@@ -66,6 +66,8 @@ bool siteStands(const Game *g, int i) {
         return skyfulSiteOpen(p, i);
     if (i >= DAY_OUT && i <= SUPPER_GUEST)
         return heardSiteOpen(p, i);
+    if (i >= RIVER_CASE)
+        return riverSite(p, i);
     if (i >= ROOST_DOOR)
         return roostSiteOpen(p, i);
     if (i >= LOFT_OUT)

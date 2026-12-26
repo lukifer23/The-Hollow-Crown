@@ -606,7 +606,7 @@ void roadOpens(void) {
         press(SELECT);
     press(SPRINT);
     // The river has a notice of its own by now, and the newest goes on top.
-    assert(g.index.leads && g.index.count == 2 + sidesOpen(&g.p) && g.index.ids[0] == Q_KEEPER &&
+    assert(g.index.leads && g.index.count == 2 + sidesOpen(&g.p) + caseNotice() && g.index.ids[0] == Q_KEEPER &&
            g.index.ids[1] == Q_TRACKS);
     while (g.index.ids[g.index.cursor] != Q_TRACKS)
         press(DOWN);

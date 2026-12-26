@@ -2321,3 +2321,38 @@ for x in (133,200,271,370,440,507):
     assert windows > dark+60,(x,windows,dark)
 least(outgoing,"everyWindow",(340,46,530,170),lambda r,g,b:r>222 and g>198 and b>144,950)
 print("PASS the rider below the sweep, high above a feint, three lamps, the last line and six lit houses")
+
+# Read the evidence by shape. The two keys should have different
+# teeth. Keep both the ink and the crescent above the conversation.
+def river_budget(rows):
+    town = [r for r in rows if int(r['area']) == 0]
+    assert len(town) > 4000
+    for name, limit in (("tris", 43000), ("actor_tris", 9700)):
+        values = sorted(int(row[name]) for row in town)
+        busy = values[len(values)*95//100]
+        print("Brindlewick case", name, busy, "of", limit)
+        assert busy <= limit, (name, busy, limit)
+clue_names = ("blueAwning washingInk sixPockets wetFootprints sugarMold oneOnAStick "
+              "aWetPocket chalkStep highGuard stepBackAcross falseTap secondStroke "
+              "inkStaysDry twoAccounts stickyTeeth chairsForThree notQuiteTheft "
+              "missingTooth roomForTor travellingRiver lookingOver bothBridges").split()
+case = capture(clue_names, route="build/casebook.txt", index="build/casebook-points.txt",
+               width=480, verify=True, metrics=river_budget)
+assert len({p.tobytes() for p in case.values()}) == len(case)
+def brass_key(r,g,b):
+    return r > 200 and 104 < g < 236 and b < 146
+least(case,"washingInk",(236,136,409,243),lambda r,g,b: r>215 and g>206 and b>179,3500)
+least(case,"wetFootprints",(279,128,458,269),brass_key,175)
+least(case,"oneOnAStick",(197,71,532,235),lambda r,g,b:r>181 and g<76 and b<129,5000)
+least(case,"inkStaysDry",(205,74,464,207),brass_key,2500)
+least(case,"inkStaysDry",(270,133,374,244),lambda r,g,b:r<100 and 46<g<130 and b>92,780)
+least(case,"twoAccounts",(279,90,602,331),lambda r,g,b:r>211 and g>192 and b>147,46000)
+for x in (148,256,359,474):
+    least(case,"chairsForThree",(x-41,99,x+42,214),lambda r,g,b:r>126 and r>g*1.24 and r>b*1.37,320)
+least(case,"missingTooth",(252,78,388,234),lambda r,g,b:r>208 and g>153 and b<150,700)
+for name in ("travellingRiver", "lookingOver"):
+    least(case,name,(217,192,444,301),brass_key,680)
+from PIL import ImageChops
+changed = ImageChops.difference(case["travellingRiver"],case["lookingOver"])
+assert pixels_in(changed,(137,79,520,202),lambda r,g,b:r+g+b>118)>1200
+print("PASS brass and sugar keys, heel, four faces, drawing and moving exhibition")

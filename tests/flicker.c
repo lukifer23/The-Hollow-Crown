@@ -1131,6 +1131,40 @@ int main(int argc, char **argv) {
                 places_++;
             }
     }
+    // Up to this point the scanner asks for *all* sides of a scene,
+    // even geometry behind the eye. A close-up sets the renderer's
+    // sight line. Leave the photographic views until the end so a step
+    // on the bridge cannot make a dragon on Hop Hill disappear.
+    assert(inView(eye.x+8,eye.z,1) && inView(eye.x-8,eye.z,1));
+    assert(inView(eye.x,eye.z+8,1) && inView(eye.x,eye.z-8,1));
+    if (MINE(336)) {
+        country = FIELD;
+        wide = deep = 100;
+        allowed = .012f;
+        for (int m=0; m<9; ++m) {
+            for (int step=0; step<6; ++step) {
+                const Site *s = sites + (m==4 ? DRY_KEY : RIVER_CASE);
+                g = (Game){.page=CASE_PAGE, .poseTime=step*31};
+                g.p = (Save){.area=FIELD, .hp=100, .flags=DEED, .x=s->x, .z=s->z-1.31f, .riverCase=CASE_BEGUN};
+                if (m < 3) {
+                    g.page = TALK;
+                    g.dialog = WET_STEPS + m;
+                } else if (m < 5) {
+                    g.file = (FileView){.mode=FILE_EXHIBIT, .age=step*59, .byBridge=m==3};
+                    g.p.riverCase = CASE_MASK ^ (m==4 ? CASE_CART : 0);
+                } else if (m < 7)
+                    g.file = (FileView){.mode=m==5 ? FILE_START : FILE_MEET, .byBridge=true};
+                else
+                    g.file = (FileView){.mode=m==7 ? FILE_DUEL : FILE_CHASE, .age=57, .point=step,
+                        .slow=m==8, .here=step%3-1, .there=1-step%3};
+                nv = printCount = 0;
+                assert(caseScene(&g));
+                assert(nv>60 && nv<9700*3);
+                scan("A river in a box", true, one ? 20 : 0);
+                places_++;
+            }
+        }
+    }
     fflush(stdout);
     assert(!failed);
     printf("PASS %d places, nothing flashes: %.3f square metres at the most, %.1f in all\n", places_, worst, total);

@@ -699,7 +699,9 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.lean = .052f - .084f * p.stride;
         p.nod += .101f;
     }
-    if (p.weapon || p.guard)
+    if (onPlank(g))
+        plankPose(g, &p);
+    else if (p.weapon || p.guard)
         wield(&p);
     if (g->fight.hurtTime && g->page == PLAY && !p.evading && !p.seated) {
         float recoil = sinf(PI * sqrtf(1 - g->fight.hurtTime / 18.f));
@@ -808,7 +810,9 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         beltCup(transform(r.pose + WAIST, (V){.345f, .71f, -.06f}), cupLight(&g->p));
     if (p.wing > .001f)
         leafMantle(&r, &p, &g->p);
-    if ((p.weapon && !(p.wing > 0 && p.fold >= 1)) || p.guard)
+    if (onPlank(g) && p.weapon)
+        practiceSword(&r, &p, g->file.first == -2);
+    else if ((p.weapon && !(p.wing > 0 && p.fold >= 1)) || p.guard)
         dressHands(&r, &p, improved(&g->p, p.weapon));
 }
 

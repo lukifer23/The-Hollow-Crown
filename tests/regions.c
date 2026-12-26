@@ -90,8 +90,43 @@ static unsigned district(int area) {
            fingerprint, cpu[0], cpu[1], cpu[2], cpu[3]);
     return fingerprint;
 }
+static void waitAtBell(void) {
+    static Game g;
+    BellView view = {0};
+    g.page = FAR_MAP;
+    g.p.area = FIELD;
+    g.far.at = MAP_WINDMERE;
+    g.far.ring = true;
+    for (int i=0; i<30; ++i)
+        assert(waitingForBell(&view, &g, true, -1) == -1); // Never been
+    g.p.windSites = g.p.rootSites = 1;
+    g.far.ring = false;
+    for (int i=0; i<30; ++i)
+        assert(waitingForBell(&view, &g, true, -1) == -1); // Journal map
+    g.far.ring = true;
+    for (int i=0; i<60; ++i) {
+        g.far.at = i%2 ? MAP_WINDMERE : MAP_BLACKROOT;
+        assert(waitingForBell(&view, &g, true, -1) == -1);
+    }
+    for (int i=0; i<4; ++i)
+        assert(waitingForBell(&view, &g, true, -1) == -1);
+    assert(waitingForBell(&view, &g, true, -1) == WINDMERE);
+    assert(waitingForBell(&view, &g, false, WINDMERE) == WINDMERE);
+    g.far.at = MAP_BLACKROOT; // Change of mind, let the other work stand
+    for (int i=0; i<15; ++i)
+        assert(waitingForBell(&view, &g, false, WINDMERE) == -1);
+    assert(waitingForBell(&view, &g, false, WINDMERE) == BLACKROOT);
+    view.ready = true;
+    g.far.at = MAP_WINDMERE;
+    for (int i=0; i<26; ++i)
+        assert(waitingForBell(&view, &g, false, -1) == -1);
+    g.page = PLAY;
+    assert(waitingForBell(&view, &g, false, -1) == -1 && !view.ready && !view.rests);
+    puts("PASS waybell browsing, visited places, cursor changes, one completed district and departure");
+}
 int main(void) {
     world();
+    waitAtBell();
     unsigned first[OUTDOORS] = {0};
 #define REGION(a, name, size, flags) a,
     const int regions[] = {LANDSCAPES(REGION)};

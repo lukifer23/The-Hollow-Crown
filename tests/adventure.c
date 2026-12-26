@@ -476,6 +476,7 @@ static void (*const checks[])(void) = {
     topsyChecks,
     umChecks, skyfulChecks, heardChecks, hillChecks, oldRoadChecks, warmChecks, kindChecks, wingsChecks, peakChecks, crossChecks, roostChecks, mailChecks,
     mannersChecks,
+    caseChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -794,6 +795,9 @@ int main(int argc, char **argv) {
     } else if (!strcmp(argv[2], "friends")) {
         beforeBellWalk();
         petsWalk();
+    } else if (!strcmp(argv[2], "casebook")) {
+        beforeBellWalk();
+        caseWalk(true);
     } else if (!strcmp(argv[2], "eveningin")) {
         beforeBellWalk();
         snugWalk();

@@ -113,6 +113,8 @@ bool folkAbout(const Save *p, int k) {
         return everybody[k].judge == judgeToday(p);
     case SNOW_HEAP:
         return weatherAt(p).lying > .5f;
+    case DACE:
+        return riverOpen(p);
     case STELLUM:
     case CLAUDE:
     case SASHA:

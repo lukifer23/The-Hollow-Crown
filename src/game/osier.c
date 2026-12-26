@@ -298,7 +298,8 @@ const char *loosePage(const Save *p) {
             if (journeyDone(p) && p->snow & WOKE_RIME && !p->isles && !hasLead(p, Q_STARS))
                 return "A page with frost on it. 'There's a bit of the night with no stars in. Rime won't stop looking at it. Come up?   - Yara'";
             for (int id = QUEST_COUNT - 1; id >= Q_POST; id--)
-                if (laterStory(id)->open(p) && !laterBegun(p, id) && !hasLead(p, id))
+                if ((id != Q_CASE || completed(p, Q_NIGHT)) &&
+                    laterStory(id)->open(p) && !laterBegun(p, id) && !hasLead(p, id))
                     return laterStory(id)->letter;
             if (skyfulOpen(p) && !p->skyful && !hasLead(p, Q_SKYFUL))
                 return "A page with nine small holes in it. If you hold it up to the light, it says 'WHERE'S EVERYBODY ELSE?' Come up, and bring your loud voice.   - Nought";

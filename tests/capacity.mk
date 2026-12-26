@@ -17,10 +17,9 @@ build/arm-headroom: $(call armobj,$(CORE) tests/headroom.c)
 build/headroom-san: $(call debugobj,$(CORE) tests/headroom.c)
 	$(CC) $(SAN) $^ -lm -o $@
 matrix_traces = build/odyssey.txt build/anotherdawn.txt build/peak.txt
-matrix-inputs: build/adventure
-	@for input in $(matrix_traces); do \
-	    if test ! -f "$$input" || test build/adventure -nt "$$input"; then bash tools/trace.sh || exit 1; break; fi; \
-	done
+# One trace producer, even with test, emulate and both matrix targets
+# requested together under parallel make. trace verifies the full receipt.
+matrix-inputs: trace
 check-capacity: build/regions matrix-inputs build/headroom build/headroom-san build/save-matrix build/save-matrix-san
 	build/headroom
 	build/regions

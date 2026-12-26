@@ -1,10 +1,10 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.36 · All the Post Delivered](archive/releases/1.36.md) on main. Long-Road-1.36.tar.gz. 60 stories and 133 journeys. At the end of the Dragon Roads, go back to Express after settling the storm. [Both routes and the optional guard](guide/nightpost.md) lead to the book under the last lamp.
+**Released** [1.37 · The Casebook](archive/releases/1.37.md) on main. Long-Road-1.37.tar.gz. 61 stories and 134 journeys. Visit your own cottage, then the blue awning beside the bridge. [The River in a Box](guide/casebook.md) has six leads, optional swordplay and two places to put the river.
 
-**In development** [1.37 · The Casebook](ROADMAP.md#whodunits-friends-and-deep-places). The River in a Box, a Brindlewick mystery with an optional chase and duel. Keep the witness route open and the evidence available in any order.
+**In development** [1.38 · A Key to the Capital](ROADMAP.md#whodunits-friends-and-deep-places). A home, visitors, a stopped clock and a second case. Keep it open after either dawn, even for someone who has never visited the awning.
 
-**Next action** check sessions, builds, tests and held locks. Test both answers, travel with the case open, reload during deductions and come back to the exhibit. Compare the crowded bridge with the full renderer. Measure cold waybell arrivals and the cost of changing the selected destination.
+**Next action** check sessions, builds, tests and held locks. Inspect the west door, the clock hands and both inscriptions at 480 and 640. Exercise the new music word at tune 96. Compare both outcomes and check long-lived saves. Repeat the waybell test for immediate choices.
 
 * **Build** with ./build.sh desktop. Use ./build.sh test, ./build.sh emulate and ./build.sh package from the root. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

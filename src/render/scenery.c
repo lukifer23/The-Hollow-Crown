@@ -612,6 +612,51 @@ bool prepareScenery(const Game *g) {
     return true;
 }
 
+// Looking at a map is free. At the rope, start work only after the
+// cursor has rested on a reachable outdoor destination. Ignore the
+// journal arrow, rapid scrolling and unvisited districts. Let the
+// existing loader keep ownership of a partly uploaded gate until the
+// choice has settled. Never claim a second slot on one visit.
+typedef struct {
+    int stop, rests;
+    bool ready;
+} BellView;
+static BellView rope;
+static int waitingForBell(BellView *view, const Game *g, bool spare, int pending) {
+    if (g->page != FAR_MAP || !g->far.ring) {
+        *view = (BellView){0};
+        return -1;
+    }
+    int n = g->far.at;
+    if (view->stop != n) {
+        view->stop = n;
+        view->rests = 0;
+    }
+    if (view->ready || !bellReady(&g->p, n) || n == farStopOf(g->p.area))
+        return -1;
+    int area = sites[bellSite(n)].area;
+    if (area == FIELD || !outside(area))
+        return -1;
+    int wait = spare || pending == area ? 5 : 15;
+    if (view->rests < wait) {
+        ++view->rests;
+        return -1;
+    }
+    return area;
+}
+
+bool warmWaybell(const Game *g) {
+    int slot = active == mapsInUse + oldest ? 3 - oldest : oldest;
+    bool spare = mapsInUse[slot].area < 0 && !progress.slot;
+    int to = waitingForBell(&rope, g, spare, progress.slot ? progress.area : -1);
+    if (to < 0 || resident(to))
+        return true;
+    if (!advance(to))
+        return false;
+    rope.ready = !progress.slot;
+    return true;
+}
+
 // The doors at either end of Owlhold open on two different landscapes. Bring in
 // whichever is missing while the traveler is indoors, one slice a frame, so that
 // neither door ever has to stop and wait.
@@ -640,6 +685,7 @@ bool primeSurfaces(GLuint soil) {
 
 bool firstScenery(void) {
     progress.slot = NULL;
+    rope = (BellView){0};
     for (int i = 0; i < COUNT(mapsInUse); ++i) {
         Landscape *s = mapsInUse + i;
         s->area = -1;

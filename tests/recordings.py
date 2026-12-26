@@ -6,6 +6,10 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from segment import read_waybells
 
 
 def packing(root):
@@ -54,7 +58,28 @@ def packing(root):
     print("PASS complete tar comparison, recovery from damaged archive and changed recordings")
 
 
+def waits():
+    tick = b"0 0 0 0 0 0\n"
+    a = b"0 0 1 1 0 0\n" + tick
+    r = b"0 0 32 32 0 0\n" + tick
+    l = b"0 0 16 16 0 0\n" + tick
+    first, second, third = [a + r * n + a + tick * 4 for n in (1, 3, 5)]
+    before = first + tick
+    after = first + second + third
+    expected = (before + a + r + tick * 120 + a + tick * 4 +
+                a + r + tick * 16 + l + r + r * 2 + tick * 120 + a + tick * 4 +
+                a + r + tick * 44 + l + r * 5 + a + tick * 4)
+    assert read_waybells(before + after, 5) == expected
+    for broken in (third + first + second, first + second, first + after, b"1" + after):
+        try:
+            read_waybells(broken, 0)
+        except ValueError:
+            continue
+        raise AssertionError("Accepted an ambiguous or missing waybell visit")
+
+
 def check():
+    waits()
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
         for name in ("tests", "tools", "build"):

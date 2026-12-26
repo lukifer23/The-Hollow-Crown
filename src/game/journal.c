@@ -47,6 +47,7 @@ const char *questTitle(int i) {
         [Q_WARM] = "Warm Rock",
         [Q_KINDS] = "Six Kinds of Dragon",
         [Q_WINDS] = "Wings and Weather",
+        [Q_CASE] = "The River in a Box",
         [Q_NIGHT] = "All the Post Delivered",
         [Q_ROOST] = "A Roost at Home",
         [Q_CROSS] = "Crosswinds",
@@ -1051,6 +1052,10 @@ void journalInput(Game *g, Cmd c) {
     if (d)
         g->hint = 0;
     if (g->bookTab == QUESTS) {
+        if ((h & Y) && g->row == Q_CASE && g->p.riverCase) {
+            riverFile(g, true);
+            return;
+        }
         if (h & Y)
             g->hint = !g->hint;
         if ((h & X) && completed(&g->p, g->row)) {

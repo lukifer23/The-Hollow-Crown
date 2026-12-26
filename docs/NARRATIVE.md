@@ -10,6 +10,8 @@ A character can know something because they witnessed it, were told it, inherite
 
 The [riders' log](guide/nightpost.md) records a choice at ground level. On the first evening six dragons were out of sight. A boy at the ferry couldn't see a flooded step. One rider took a high lamp down for him. The others carried theirs to the houses and walked people home in pairs. They promised to look again in the morning. Three centuries later the traveler signs the last line. Both readings preserve what happened. The riders saw what darkness did to their neighbors. They did not witness the emperor's decision.
 
+Cobb made the clockwork river. Tor drew the plans. Dace took the river to his window and then lied to cover for herself. When people at the bridge ask why the little walkers stop halfway, it was Tor who filed one tooth off the gear. He wanted them to see the river. [The choice](guide/casebook.md) determines where they cross it tomorrow.
+
 ## Before writing the next letter
 
 1. Follow [the people who lived through it](lore/campaign.md) and [the letters and the wire](lore/letters.md). Read the post route and storm's [continuity notes](lore/post.md), then play the corresponding [Dragon Roads chapters](guide/dragon-roads.md).

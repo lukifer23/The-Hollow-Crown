@@ -23,12 +23,51 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def read_waybells(raw, marker):
+    """Wait over two destinations and reconsider a third. Only in a copy."""
+    blank = b"0 0 0 0 0 0\n"
+
+    def tap(number):
+        return f"0 0 {number} {number} 0 0\n".encode() + blank
+
+    # Two ticks per frame. Find whole visits by the *buttons*, so a longer
+    # walk to the door doesn't move the pause onto an unrelated command.
+    lines = raw.splitlines(keepends=True)
+    split = 2 * marker
+    suffix = b"".join(lines[split:])
+    accept, right, left = tap(1), tap(32), tap(16)
+    positions = []
+    for times in (1, 3, 5):
+        visit = accept + right * times + accept
+        if suffix.count(visit) != 1:
+            raise ValueError(f"Expected exactly one bell visit with {times} right presses")
+        offset = suffix.index(visit)
+        if offset and suffix[offset-1:offset] != b"\n":
+            raise ValueError("A bell press must begin on a complete command")
+        positions.append(split + suffix[:offset].count(b"\n"))
+    mill, wood, home = positions
+    if not (mill + 6 < wood and wood + 10 < home):
+        raise ValueError("The three bell visits changed order")
+    # Waver briefly on the way to Blackroot. On the way back, spend
+    # enough time on another destination to leave a partial preparation.
+    for i, extra in [(home + 2, right + blank * 44 + left),
+                     (wood + 8, blank * 120),
+                     (wood + 4, blank * 16 + left + right),
+                     (mill + 4, blank * 120)]:
+        lines[i:i] = [extra]
+    return b"".join(lines)
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("route", choices=["adventure", "visor", *Path("tests/routes.txt").read_text().split()])
     cli.add_argument("marker")
     cli.add_argument("output", type=Path)
+    cli.add_argument("--read-waybells", action="store_true",
+                     help="Roost diagnostic only. Add two one-second waits and two changes of mind.")
     args = cli.parse_args()
+    if args.read_waybells and (args.route, args.marker) != ("roost", "markedInChalk"):
+        cli.error("--read-waybells needs roost markedInChalk")
     if args.output.exists():
         cli.error("Choose a new output directory")
     lock = open("build/.lock", "a")
@@ -52,6 +91,11 @@ def main():
         cli.error("ARM build has changed since packaging")
     with tempfile.TemporaryDirectory(dir="build") as tmp:
         work = Path(tmp)
+        original = raw
+        if args.read_waybells:
+            raw = read_waybells(original, marker[0])
+            trace = work / "roost.txt"
+            trace.write_bytes(raw)
         run = subprocess.run([Path("build/segment").resolve(), trace.resolve(), verify,
                               str(marker[0])], cwd=work, stdout=subprocess.PIPE, check=True)
         start, frames, offset = map(int, run.stdout.splitlines()[-1].split())
@@ -68,6 +112,10 @@ def main():
         files = {p.name: sha(p.read_bytes()) for p in dest.iterdir()}
         report = dict(route=name, verify=verify, marker=args.marker, start=start, frames=frames,
                       whole=start + frames, arm=executable, recording=sha(raw), files=files)
+        if args.read_waybells:
+            # Preserve both identities. Never count the variation as
+            # footage or timings of a straight packaged journey.
+            report.update(diagnostic="read-waybells", packaged=sha(original))
         (dest / "segment.json").write_text(json.dumps(report, sort_keys=True, indent=2) + "\n")
         shutil.copytree(dest, args.output)
         print(f"PASS {name}, both banks match. Start at frame {start}, replay {frames} of {start + frames}.")

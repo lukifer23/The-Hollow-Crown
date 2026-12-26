@@ -914,6 +914,11 @@ const Site sites[SITES] = {
     [WIND_BOARD] = {HOP_HILL, 5.9f, 4.6f, 0x9fdcf0, "Ring for a ride", ""},
     [PICNICKERS] = {HOP_HILL, 7.1f, -4.9f, 0xffc8a0, "Prickle and Nettle  /  Picnic", ""},
     [WOBBLE] = {HOP_HILL, 7.6f, .4f, 0xfff6e6, "Wobble  /  Staying down here", ""},
+    [RIVER_CASE] = {FIELD, 8.9f, 21.7f, 0xffcb7e, "The river in a box", ""},
+    [DACE] = {FIELD, -7.28f, 21.16f, 0xffae75, "Dace  /  Bridge painter", ""},
+    [WET_STEPS] = {FIELD, -1.18f, 23.7f, 0xabe3fc, "Half a moon", ""},
+    [DRY_KEY] = {FIELD, -8.9f, 12.49f, 0xffe588, "On the windowsill", ""},
+    [SWEET_TRAY] = {FIELD, -7.15f, -13.63f, 0xf6aab3, "The sugar tray", ""},
     [ROOST_DOOR] = {FIELD, 14.84f, ROOST_Z, 0xffc55e, "Talla's drawing", ""},
     [ROOST_OUT] = {DRAGON_HOUSE, 0, -8.6f, 0xffc55e, "Out to the cottage", ""},
     [ROOST_TABLE] = {DRAGON_HOUSE, -3.5f, 6.9f, 0xf19c5c, "Take a tray", ""},
@@ -1608,7 +1613,7 @@ static Site siteNow(const Game *g, int id) {
             s.name = "Letters and answers";
         return s;
     }
-    if (g && id >= ROOST_DOOR && id <= LAST_SITE)
+    if (g && id >= ROOST_DOOR && id < RIVER_CASE)
         return roostSite(&g->p, id, sites[id]);
     if (g && g->band.concert && onStage(g, id)) {
         Site s = sites[id];

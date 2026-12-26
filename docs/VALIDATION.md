@@ -1,11 +1,11 @@
 # Release evidence
 
-**Latest released build** [1.36 · All the Post Delivered](archive/releases/1.36.md), main. Local package build/archive/Long-Road-1.36.tar.gz, 25,495,473 bytes. SHA-256 `91c7839804775d9855b201569771c3df003eeef93f69a1e5ee7d5566effa18d1`.
+**Latest released build** [1.37 · The Casebook](archive/releases/1.37.md), main. Local package build/archive/Long-Road-1.37.tar.gz, 25,764,955 bytes. SHA-256 `4d68f8f42de33a93e1eaace81d3ee9f1d821640e1eac0e7381d11bbf322764d5`.
 
-* **Host and ARM.** 256 checks each on Linux, under sanitizers and in ARMv7 emulation. All 133 packaged journeys played and reloaded on the host. Each save matrix compared 2,796 requests, including the last six replies and both ways of carrying the mail.
-* **Presentation and abuse.** 768 comparisons with full geometry, 44,631 flashing samples, 14,878 lines, damaged records at 12,382 moments, 133 simulated ten-minute random input sessions and a [full interaction sweep](archive/releases/1.36.md#release-checks).
-* **Physical.** [Third handheld](archive/releases/1.36.md#third-handheld) in a test directory. Both the full nightpost journey and the final 3,424 frames of odyssey reloaded with the intended signature. All 400 saves took under 60 ms. The trip to Windmere still took 105 ms. [Device status](TEKKO.md#what-each-unit-ran) · [Frame and save timings](PERFORMANCE.md)
-* **Human.** Can a rider read the hooks in time on the dark road, follow the lamp links and remember the six replies? [Short test cards](PLAYTESTING.md)
+* **Host and ARM.** 258 routes and checks each on Linux, under sanitizers and in ARMv7 emulation. All 134 packaged journeys played and reloaded on the host. Each save matrix compared 2,817 requests.
+* **Presentation and abuse.** 788 comparisons with full geometry, 44,769 flashing samples, 15,023 lines, damaged records at 12,437 moments, 134 simulated ten-minute random input sessions and a [full interaction sweep](archive/releases/1.37.md#release-checks).
+* **Physical.** [Third handheld](archive/releases/1.37.md#third-handheld) in a test directory. The full casebook route and last 1,545 frames of odyssey reloaded with the intended signature. All 99 saves took under 40 ms. [Device status](TEKKO.md#what-each-unit-ran) · [Frame and save timings](PERFORMANCE.md)
+* **Human.** Can players tell the keys apart, reopen the case and explain why the river moved? [Short test cards](PLAYTESTING.md)
 
 ## How to check a release
 

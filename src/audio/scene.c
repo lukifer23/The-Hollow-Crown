@@ -540,6 +540,11 @@ Soundscape listenTo(const Game *g) {
     }
     if (g->fight.conflict && a != MERIDIAN)
         s.theme = a == VAULT || a == THORN_COURT || (a == INN_CELLAR && p->z > 3) || ((a == OLD_WORKINGS || a == UNLIT_ROOMS || a == LOOKING_ROOMS || a == ARMORY || a == BAD_WINTER) && p->z > 6) || ((a == CRYPT || a == BRIAR) && p->z > 6) || (a == GULLY && p->z > 10) || (hollowOf(a) >= 0 && p->z > HOLLOW_LINE) ? M_BOSS : M_CHASE;
+    if (g->page == CASE_PAGE) {
+        s.theme = onPlank(g) ? M_CROSSSTEP : M_BARLEYKEY;
+        s.music *= onPlank(g) ? .76f : .61f;
+        s.birds *= .28f;
+    }
     if (g->page == FINALE)
         s.theme = M_DAWN;
     if (g->page == PLAYBILL || g->parade.active)

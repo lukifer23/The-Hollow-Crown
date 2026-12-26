@@ -113,9 +113,18 @@ static void floodLayout(int area, float startZ, int chair) {
     g.p.topsy = area >= UM ? (SAW_TOPSIDE * 2 - 1) | FOUND_EIGHTH | EIGHTH_UP : area >= TOPSY ? SAW_TOPSIDE * 2 - 1 : 0;
     g.p.um = area >= DARK_BIT ? (SAW_CUPBOARD * 2 - 1) | FOUND_NINTH | NINTH_UP : area >= UM ? SAW_CUPBOARD * 2 - 1 : 0;
     g.p.skyful = area >= DARK_BIT ? ASKED_SKY | ALL_INVITED | SAW_DARK : 0;
+    // A separate survey with the table, practice line and both trays.
+    // Check approach and collision with them all present together.
+    if (area == FIELD && chair == -3) {
+        g.p.flags |= DEED;
+        g.p.riverCase = CASE_BEGUN;
+        for (int i = RIVER_CASE; i <= SWEET_TRAY; ++i)
+            assert(riverSite(&g.p, i));
+    }
     bool reached[SITES] = {0};
     for (int i = JUNIPER; i < SITES; i++) // Not today, but another layout has it
-        reached[i] = !companyOpen(&g.p, i) || !clubOpen(&g.p, i) || !gullyOpen(&g.p, i) || !hollowOpen(&g.p, i);
+        reached[i] = !companyOpen(&g.p, i) || !clubOpen(&g.p, i) || !gullyOpen(&g.p, i) || !hollowOpen(&g.p, i) ||
+                     (i >= RIVER_CASE && i <= SWEET_TRAY && !riverSite(&g.p, i));
     static const int dir[] = {-1, 1, -WIDTH, WIDTH};
     while (head < tail) {
         int q = queue[head++];
@@ -360,7 +369,8 @@ static void floodLayout(int area, float startZ, int chair) {
         for (int k = 0; k < 16; k++)
             reached[i] |= boatClear(sites[i].x + 1.2f * sinf(k * PI / 8), sites[i].z + 1.2f * cosf(k * PI / 8));
     for (int i = JUNIPER; i < SITES; i++)
-        newOnes[i] |= companyOpen(&g.p, i) && clubOpen(&g.p, i) && gullyOpen(&g.p, i) && hollowOpen(&g.p, i) && sites[i].area == area;
+        newOnes[i] |= companyOpen(&g.p, i) && clubOpen(&g.p, i) && gullyOpen(&g.p, i) && hollowOpen(&g.p, i) && sites[i].area == area &&
+                      (i < RIVER_CASE || i > SWEET_TRAY || riverSite(&g.p, i));
     for (int i = 0; i < SITES; i++) {
         int home = i >= HOBB && i <= TOLL_RULE ? liveSite(&g, i).area : sites[i].area;
         if (home == area && !reached[i]) {
@@ -420,6 +430,7 @@ void reachChecks(void) {
     flood(FIELD, -27);
     floodLayout(FIELD, -27, -1);
     floodLayout(FIELD, -27, -2);
+    floodLayout(FIELD, -27, -3);
     floodLayout(UNDERFAIR, -14, 0);
     floodLayout(UNDERFAIR, -14, 1);
     flood(WINDMERE, 12);
