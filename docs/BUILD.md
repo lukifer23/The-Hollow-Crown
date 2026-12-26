@@ -1,6 +1,17 @@
 # Building and recording The Hollow Crown
 
-Run these commands in the project root. See the [preview](../README.md#play) for required packages and [Tekko instructions](TEKKO.md) for the ARM toolchain.
+Run these commands in the project root. See [Play on Linux](../README.md#play) for required packages and [Tekko instructions](TEKKO.md) for the ARM toolchain.
+
+The Linux build reads `LiberationSans-Bold.ttf` and `LiberationSerif-Bold.ttf` from the same directory. If your fonts are elsewhere, point `FONT_DIR` at it. Packaged art and music are built locally. The Linux build needs no handheld SDK.
+
+```sh
+./build.sh desktop
+./build/crown
+```
+
+For a disposable Linux traveler, create a fresh directory with `profile=$(mktemp -d)` and use `./build/crown --data "$profile"`. The normal desktop path comes from [SDL_GetPrefPath in main.c](../src/platform/main.c). Keep personal data outside the repository. See [the Tekko instructions](TEKKO.md#keeping-your-place) for the separate handheld location.
+
+Run `python3 tests/docs.py` after changing the front page, the current release or a relative link. It checks the release label against the changelog and the evidence, reads the story and people counts from the headers, and verifies the archived text.
 
 Use ./build.sh for one target at a time. Its advisory lock covers assets, objects, traces and packaging on a host with flock. Inspect direct make processes too. Direct make bypasses build/.lock. A second file lock coordinates recording generation.
 

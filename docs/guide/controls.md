@@ -1,0 +1,87 @@
+# Buttons, keys and the road to Brindlewick
+
+[Start here](../START_HERE.md) · [Linux and Tekko setup](../../README.md#play) · [Saving](../../README.md#saving) · [Traveler’s guide](../TRAVELERS_GUIDE.md)
+
+## Controls
+
+Select **New journey** and choose a cloak, hairstyle, hair color, skin tone and face. Turn with the shoulders, see the back with **Y**, zoom with **X** and press **Select** for a second page. Confirm with **A** or Enter. Look for Orrin’s gold diamond by the village bell.
+
+| Action | Tekko | Keyboard and mouse |
+|---|---|---|
+| Move and look | Left and right sticks | WASD and mouse or J/L and I/K |
+| Talk or confirm | A | E or Enter |
+| Ask around while talking | R1 | R |
+| Dodge or go back | B | Q or Backspace |
+| Jump or glide | Y | Space |
+| Sprint | L2 | Left Shift |
+| Attack and guard | X and L1 | X or left click, and F |
+| Cast and shoot | R1 and R2 | R and C or right click |
+| Leave a shadow inside the Watch | Tap R1 | Tap R |
+| Switch weapons | Left and Right | Left and Right |
+| Quick item | Down | Down |
+| Face forward or call Rowan | Tap or hold Up | Tap or hold Up |
+| What shall I do next? | Click either stick | H |
+| Journal and pause | Select and Start separately | Tab and Escape |
+| [Grand Bestiary](../JOURNEY.md#the-grand-bestiary) | Select, Right twice, X | Tab, Right twice, X |
+| Story so far | Start, then Y | Escape, then Space |
+| Places in Hearthvale | Select, A, Left | Tab, E, Left |
+| Ring a waybell, pick a place, go | A, D-pad, A | E, arrows, E |
+| Road sign, then road or footpath | A, then A or X | E, then E or left click |
+| Waypoints in Hearthvale | Select, A, R2 | Tab, E, C |
+| Trace a walk on the map | L2, Left / Right | Left Shift, Left / Right |
+| Move cursor and zoom | Left stick or D-pad, L1 and R1 | WASD or arrows, F and R |
+| Return to the bell from the cursor | Y, A | Space, E |
+| Arrange furniture and shelves anywhere in the cottage | R1 | R |
+| Change the rug, banner or windowsills at the loom | A | E |
+
+**Change the camera** with **Start → Settings → Camera view → A**. This switches between Third person and First person. Press **B** twice to return. Press Start and Select separately. On goodluckOS, pressing them together can close the game.
+
+In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switches between hair and clothes and the finishing touches. **A** keeps everything, **B** cancels. [Wardrobe and cloak designs](caravan.md#the-cottage-wardrobe)
+
+## Finding a story
+
+* **Select → R2** opens the list from the Quests tab. On a keyboard press **Tab → C**. The book starts with fifteen stories. As you meet people, find evidence or copy down a lead, you get more pages.
+* **Select → L2** takes you to the notices. On a keyboard use **Tab → Left Shift**. You can read them away from the bell. Open a notice with **A** to follow it on the map or **X** to head straight back outside with the needle set. If the page says **Follow first**, that’s the errand you need to do on the way.
+* **Here** sorts nearby open pages by distance. **Side** has its own list of small adventures. Press **Y** at the board to look for work.
+* You can read without changing your route. Choosing to follow replaces your current pin. You can come back for the other story later.
+
+## Your first morning
+
+A few steps up the road, a man in a blue hat is standing underneath a bell. Ask Orrin what woke him. Before you head across the bridge, ask him a different question with **X**. What was it like to spend your whole life waiting for this morning?
+
+| Walk up from the valley | Meet the bellkeeper |
+|---|---|
+| ![A traveler enters the timber houses of Brindlewick](../shots/firstLane.png) | ![Orrin by the bell, with buttons for questions and memories](../shots/bellKeeper.png) |
+
+**Look for Talla.** The smith in red carries a cuff that folds three weapons into the space of a bracelet. She works at the forge, visits the market and eats at the inn. In Hearthvale, press **Select → A → Y**, pick a person and press **A**. Your compass will follow them, even if they’ve just gone for lunch.
+
+| The smith explains the cuff | Compare reach and damage in your pack |
+|---|---|
+| ![Talla offers three weapons](../shots/smithsCuff.png) | ![The sword, bow and staff in a new traveler's pack](../shots/firstWeapons.png) |
+
+**Follow the blue glass across the bridge.** Something heavy has been through the woods. The prints go the other way as well, through the village and out past Windmere. Keep an eye on the hound’s ears. Past the trees, the stair beneath the watchtower leads to a well with three doors. Take either side first. If you go home halfway through [the old clock puzzle](morning.md#the-old-clock-remembers), your lights stay lit.
+
+| West of the well | The keeper starts a shock wave | What’s inside? |
+|---|---|---|
+| ![Stones at Singing Rill](../shots/rill.png) | ![The keeper raises its arms and the floor rings turn gold](../shots/windup.png) | ![An unopened egg in the cradle](../shots/firstEgg.png) |
+
+**Give yourself a way back.** Press **Start → Y** for the story so far. Press **Start → X** to browse the quest list. Look under **Here** for nearby things to do and under **Side** for side adventures. Press **X** on a story to follow it. Want to explore on your own? Turn off Guidance in Settings. You can still open the map and [mark a place to come back to](../JOURNEY.md#the-way-home).
+
+## A sword, a bow and a spark
+
+Tap **Left** or **Right** to unfold a different weapon. Try these on the road or take a lesson from [Captain Clack](skills.md#fens-rooftop-lesson). For a closer look, press **Select → Right → X** to open the move guide. **Y** slows down the action.
+
+| Try this | How it works |
+|---|---|
+| [Catch the blow](../shots/footwork.mp4) | Raise **L1** just as a strike lands. Listen for a bell, then tap **X** to counter. With **Bell Ward** equipped, a perfect guard catches shots and restores mana. |
+| [Dive with Kestrel](../shots/kestrel.mp4) | Jump with **Y** and tap **X** near the top with Sunsteel drawn. Later, glide from a high place and fold the wings into a diving cut. |
+| [Ring a brass bird](../shots/sunstring.mp4) | Hold **L1**, pull back **R2** until the string sings, then release **R2**. Look for the first sun mosaic west of town and aim back toward the village. |
+| [Play Starweave](../shots/starweave.mp4) | At Magic rank 2, equip the Spark staff. Hold **L1** until numbers appear over nearby targets. Tap **X** to send a spark skipping from one to the next. |
+| [Breathe out Frost](nightwardens.md#say-please-to-the-water) | Learn it from Joss in Bellbough. Hold **L1** and tap **A** to slow whatever is in front of you, then crack its shield with something heavy. |
+| [Try the Tin Parade](../shots/parade.mp4) | Earn four feathers on the High Watch, then try the drum east of the stairs. A hit here costs a ribbon. Watch for the Grand Rook’s charge. |
+
+| Catch a strike | Make your own combination |
+|---|---|
+| ![The blue circle of Bell Ward after guarding](../shots/catch.png) | ![Two equipped Sunmarks in the Skills book](../shots/sunmarks.png) |
+
+Each of six skills unlocks a [Sunmark](skills.md#sunmarks). Wear two at once and switch for free. For a trip into the hills, take **Updraft** for a second jump and **Pocket Stove** to cook outdoors. When you're going underground, try **Slipcut** to turn a dodge into a rising attack and **Hearthfire** to heal for 32 mana. Step clear first. Your guard comes down when you cast.

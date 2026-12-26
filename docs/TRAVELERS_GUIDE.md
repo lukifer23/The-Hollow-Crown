@@ -2,7 +2,7 @@
 
 **Three hundred years without the sun. This morning it rose.** You have time to find out why. You also have time to follow that sheep.
 
-[Start with the buttons](START_HERE.md) · [At a keyboard](guide/letters.md#at-the-keyboard) · [All the routes and solutions](guide/README.md)
+[Start with the buttons](START_HERE.md) · [Full controls](guide/controls.md) · [At a keyboard](guide/letters.md#at-the-keyboard) · [All the routes and solutions](guide/README.md)
 
 ## Still finding your feet
 

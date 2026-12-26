@@ -99,6 +99,29 @@ def records(index, texts, anchors):
     print(f"PASS {count} retained headings, all previous anchors and {len(parts)} reconstructed documents")
 
 
+def front_page(texts):
+    # A release used to mean copying a large part of the changelog here.
+    # Check the short introduction against its owners on disk.
+    readme = texts["README.md"]
+    release = re.search(r"^\| \*\*([0-9.]+[a-z]? · [^|*]+)\*\* \|", texts["docs/CHANGELOG.md"], re.M)
+    if not release:
+        raise SystemExit("Missing latest release in the changelog")
+    for path in ("README.md", "docs/HANDOFF.md", "docs/VALIDATION.md"):
+        intro = texts[path].partition("\n## Play" if path == "README.md" else "\n## ")[0]
+        if release[1] not in intro:
+            raise SystemExit(f"{path} should introduce {release[1]}")
+    last = re.search(r"Q_\w+\s*=\s*(\d+),\s*QUEST_COUNT\b", Path("src/game/game.h").read_text())
+    people = re.search(r"FOLK_PAGES\s*=\s*(\d+)", Path("src/game/everybody.h").read_text())
+    if not last or not people:
+        raise SystemExit("Check the story and people counts in the headers")
+    for figure in (f"{int(last[1]) + 1} stories", f"{people[1]} people and friends"):
+        if f"**{figure}**" not in readme:
+            raise SystemExit(f"Check {figure} on the front page")
+    images = re.findall(r"!\[[^\]]*\]\(([^)]+)\)", readme)
+    total = sum(Path(url).stat().st_size for url in images if not url.startswith("http"))
+    print(f"PASS {release[1]}, {len(images)} front page images, {total:,} local bytes")
+
+
 def main():
     paths = [Path("README.md"), Path("THIRD_PARTY.md"), *sorted(Path("docs").rglob("*.md"))]
     texts = {p.as_posix(): p.read_text() for p in paths}
@@ -124,6 +147,7 @@ def main():
     if bad:
         raise SystemExit("\n".join(bad))
     print(f"PASS {total} local links and images across {len(paths)} documents")
+    front_page(texts)
     records(json.loads(Path("docs/archive/records.json").read_text()), texts, anchors)
 
 

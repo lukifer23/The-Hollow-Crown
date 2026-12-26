@@ -1,6 +1,18 @@
 # Pictures
 
-[Front page](../README.md) · [The journey, with spoilers](JOURNEY.md)
+[Front page](../README.md) · [Your first morning](guide/controls.md#your-first-morning) · [The journey, with spoilers](JOURNEY.md)
+
+## Choose a walk
+
+| Where | What to look for |
+|---|---|
+| [The Dragon Roads](gallery/dragon-roads.md) | Lessons on Hop Hill, warm baths, a little school and a storm |
+| [At sea, overhead and under the lake](gallery/beyond.md) | A flying teapot, a street on the ceiling and a town under water |
+| [Neighbors, festivals and home](gallery/home.md) | A circus, a concert, a changing year and a room behind a bookcase |
+| [The valley and the wild](gallery/valley.md) | Faces, animals, weather, islands and a map of the whole world |
+| [From the last post run to the footlights](JOURNEY.md#friends-and-deep-places) | A missing river, a lost fox, a lamp for two and a diving hood. Story spoilers. |
+
+## Earlier views of Avarra
 
 ![The Meridian from inside Brindlewick](shots/skyline.png)
 

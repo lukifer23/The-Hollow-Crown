@@ -2,7 +2,17 @@
 
 [Front page](../README.md) · [Start here](START_HERE.md) · [Traveler's guide](TRAVELERS_GUIDE.md)
 
-**This page gives the story away.** It walks through all of The Hollow Crown, newest chapters near the top. To find something out for yourself, use [the one-page guide](START_HERE.md) instead.
+**This page gives the story away.** To find things out for yourself, use [the one-page guide](START_HERE.md). For individual puzzles and alternate answers, see [the route index](guide/README.md).
+
+## Friends and deep places
+
+[Start with the six letters](gallery/deep-places.md) · [Pick up the casebook](gallery/deep-places.md#the-clockmakers) · [Go below Osier](gallery/deep-places.md#the-last-person-out) · [Earlier travels](#leave-the-main-road)
+
+| The old post roads | The third cup | Beneath the green water |
+|---|---|---|
+| ![A rider and dragon crossing the ferry by lamplight](shots/nightpost/overTheFerry.png) | ![Tea stools in Saltwake with one person missing](shots/thirdcup/waitForMum.png) | ![A swimmer looking for the basket shop in the drowned town](shots/footlights/theLowerTown.png) |
+
+The **[illustrated continuation](gallery/deep-places.md)** follows the mail through the dark, opens two mysteries, takes Dot to the other end of a lamp and goes looking for a fox, a weigher and a singer.
 
 ## Leave the main road
 

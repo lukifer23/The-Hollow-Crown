@@ -1,8 +1,8 @@
 # What the refinement pass has found
 
-[Order of work](archive/roadmaps/foundations.md#the-refinement-pass) · [Current build](HANDOFF.md) · [Measurements](VALIDATION.md)
+[Current issues](KNOWN_ISSUES.md) · [Order of work](archive/roadmaps/foundations.md#the-refinement-pass) · [Current build](HANDOFF.md) · [Measurements](VALIDATION.md)
 
-A working list, kept short. **P0** loses a save or stops the game. **P1** blocks, cheats or badly misleads. **P2** is a real weakness in play. **P3** is polish. Fixed items keep one line until the pass is over, then go.
+This records the earlier refinement pass. Use the current issues list for retests and open investigations. **P0** loses a save or stops the game. **P1** blocks, cheats or badly misleads. **P2** is a real weakness in play. **P3** is polish. Fixed items keep one line until the pass is over, then go.
 
 ## Fixed
 

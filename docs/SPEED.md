@@ -1,6 +1,6 @@
 # How fast it runs
 
-[Front page](../README.md#on-the-handheld) · [How everything is checked](VALIDATION.md) · [Raw recordings](../benchmarks)
+**Historical measurements through 1.04.** [Current performance](PERFORMANCE.md) · [Release evidence](VALIDATION.md) · [Raw recordings](../benchmarks) · [Front page](../README.md#on-the-handheld)
 
 Real Tekko One handhelds, 480×360 world and 640×480 output, playing recorded journeys. Newest first. The screen can show 55 frames a second.
 
@@ -91,3 +91,18 @@ The [original Tekko running 0.66](archive/validation/11-063.md#physical-066) rea
 The [earlier 0.63 run on the third Tekko](archive/validation/11-063.md#physical-063) averaged 46.58 fps through the first adventure and 43.67 fps through the chimes quest at 480×360. Both reached the first frame in under 3.3 seconds. The slowest gameplay frame took 69 ms, including 62 ms for a save. Peak process memory was 43.1 MiB.
 
 On the [original Tekko at 480×360](archive/validation/10-059.md#physical-061) the 0.61 village run took 18.29 ms median and 36.34 ms p95 per gameplay frame. Sparring took 18.16 ms and 36.19 ms. Both controller replays verified progress after reloading from the card. Peak process memory was 40.8 MiB. The [0.60 results](archive/validation/10-059.md#physical-060) include the kettle crab trip and riding.
+
+## Short walks on the early builds
+
+| Where | Average FPS | Measured with |
+|---|---:|---|
+| Windmere | 55.1 | [1.03](archive/validation/21-103.md#physical-103) |
+| The Drowned March | 55.1 | [1.03](archive/validation/21-103.md#physical-103) |
+| Blackroot | 55.0 | [1.03](archive/validation/21-103.md#physical-103) |
+| Bellbough | 53.8 | [1.03](archive/validation/21-103.md#physical-103) |
+| Brindlewick, turning right round beside the bell | 50.6 | [1.03](archive/validation/21-103.md#physical-103) |
+| Brindlewick, in a crowd of nine or ten | 44.1 | [1.04](archive/validation/20-094.md#physical-104) |
+| Emberfall, Hushwater, the Glass Coast and Briar Edge | 55.1 | [0.92](archive/validation/19-089.md#physical-092) |
+| King's Rest and the long hall | 55.0 and 55.1 | [0.91](archive/validation/19-089.md#physical-091) |
+
+Those short walks measured the busy parts of Brindlewick at the time. See [current timings and longer routes](PERFORMANCE.md) and [earlier measurements](SPEED.md).
