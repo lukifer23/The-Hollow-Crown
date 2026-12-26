@@ -47,6 +47,7 @@ const char *questTitle(int i) {
         [Q_WARM] = "Warm Rock",
         [Q_KINDS] = "Six Kinds of Dragon",
         [Q_WINDS] = "Wings and Weather",
+        [Q_POCKETS] = "Pockets, come home",
         [Q_TRIALS] = "The other end",
         [Q_MINUTE] = "Five to Midnight",
         [Q_CASE] = "The River in a Box",
@@ -89,8 +90,11 @@ const Task *questStep(const Game *g, int quest) {
         return roadTo(OSIER_TOWN, FIELD);
     if (p->area == HOP_HILL && (quest < Q_POST || !laterStory(quest)->task(p, quest)))
         return hillTask(p) ? hillTask(p) : roadTo(HOP_HILL, HOME);
-    if (p->area == SNOW_FAIR || p->area == SHED_ROOM)
+    if (p->area == SNOW_FAIR || p->area == SHED_ROOM) {
+        if (quest == Q_POCKETS && !completed(p, quest))
+            return braidTask(p, quest);
         return roadTo(p->area, HOME);
+    }
     if (p->area == DRILL_YARD) {
         if (quest == Q_TRIALS && !completed(p, quest))
             return yardTask(p, quest);
@@ -330,6 +334,8 @@ const char *hintFor(const Game *g, int quest) {
             "Jump the notes. One peg in four is shining. Turn that one, three times over, and it'll be too tangled to play."};
         return settledIt(p, hollowOf(p->area)) ? "It's settled, and it isn't cross any more. Dot will want it for her book." : how[hollowOf(p->area)];
     }
+    if ((p->area == SNOW_FAIR || p->area == SHED_ROOM) && quest == Q_POCKETS && braidOpen(p))
+        return braidHint(p, quest);
     if (p->area == SHED_ROOM)
         return "Choose something at the bench, and press A when the needle's over the mark. There's no such thing as a wrong stitch.";
     if (p->area == HOP_HILL && (quest < Q_POST || !laterStory(quest)->hint(p, quest)))
@@ -893,6 +899,10 @@ void journalInput(Game *g, Cmd c) {
     if ((h & START) && (g->page == MAP || (g->page == BOOK && g->bookTab == QUESTS))) {
         g->desk.mode = ATLAS_CLOSED;
         openFarMap(g);
+        return;
+    }
+    if (g->page == BOOK && g->bookTab == FRIENDS && g->p.braid && (h & SPRINT) && !(h & B)) {
+        openFinders(g);
         return;
     }
     if (g->page == BOOK && g->bookTab == PACK && (h & SHOT) && !(h & B) &&

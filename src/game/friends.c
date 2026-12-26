@@ -189,11 +189,29 @@ static Point offsetOf(const Game *g, int kind, Point origin) {
     const Save *p=&g->p;
     float s = sinf(p->yaw), c = cosf(p->yaw);
     float w = (kind == HARE ? 1.16f : cinderGrown(p) ? -1.62f : -1.054f) * (p->riding ? 1.37f : 1);
-    static const float offset[] = {1, .74f, -.94f, .43f, -.42f};
+    if (p->braid & WALK_CLOSE)
+        w *= .8f;
+    // With a full party the two taller companions take the back rank.
+    float ahead = kind == HARE && walkingWithYou(p) ? .96f :
+                  kind == BELLWING && p->pets & WALKIES ? (cinderGrown(p) ? 1.48f : 1.09f) : .574f;
+    static const float offset[] = {1, .74f, -.94f, .43f, -.42f, 0, 1.36f, -1.36f};
     for (int j = 0; j < COUNT(offset); j++) {
-        Point pt = {origin.x + c * w * offset[j] + .574f * s, origin.z - s * w * offset[j] + .574f * c};
-        if (pathFree(p->area, origin, pt) && !occupied(g,p->area, pt.x, pt.z, .215f))
-            return pt;
+        float forward=j==5 ? ahead+.66f : j>=6 ? .04f : ahead;
+        Point pt = {origin.x + c*w*offset[j] + forward*s, origin.z - s*w*offset[j] + forward*c};
+        if (!pathFree(p->area, origin, pt) || occupied(g,p->area,pt.x,pt.z,.215f))
+            continue;
+        // The mirrored fallback used to put both pets on a single spot
+        // when a fence or a bystander blocked the usual shoulder.
+        const Buddy *reed=g->party.pet+HARE;
+        if (kind==BELLWING && reed->active && dist(pt.x-reed->x,pt.z-reed->z)<.82f)
+            continue;
+        if (p->pets & WALKIES && g->pets.area==p->area &&
+            dist(pt.x-g->pets.dog.x,pt.z-g->pets.dog.z)<.85f)
+            continue;
+        if (walkingWithYou(p) && g->together.area==p->area &&
+            dist(pt.x-g->together.x,pt.z-g->together.z)<.83f)
+            continue;
+        return pt;
     }
     return origin;
 }
@@ -201,7 +219,9 @@ static Point offsetOf(const Game *g, int kind, Point origin) {
 static void walkWith(const Game *g, Party *a, int kind, Point origin) {
     const Save *p=&g->p;
     Buddy *b = a->pet + kind;
-    Point pt = offsetOf(g, kind, origin);
+    Point pt;
+    if (!finderStep(g, kind + FIND_REED, &pt) || !pathFree(p->area, origin, pt))
+        pt = offsetOf(g, kind, origin);
     if (!b->active || b->stuck >= 120 || dist(origin.x - b->x, origin.z - b->z) > 10.7f) {
         *b = (Buddy){.active = true, .x = pt.x, .z = pt.z, .yaw = p->yaw};
         return;
@@ -304,7 +324,7 @@ void follow(Game *g) {
                          .z = k == HARE ? sites[BURROW].z : -1.11,
                          .yaw = PI};
         } else if (following(p, k) && (outside(p->area) || p->area == HOME || p->area == INN ||
-                                       p->area == SCHOOLROOM)) {
+                                       p->area == SCHOOLROOM || (p->area == SNOW_FAIR && p->braid))) {
             walkWith(g, a, k, origin);
         } else
             b->active = false;

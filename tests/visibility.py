@@ -112,6 +112,10 @@ compare("yard", ("onTheWestSide dotNeedsAHand followTheOwl theLittleYard halfALa
                  "twoCharges lastWatch overToDot takeMyPlace backToBack lastDone theBigBell takeTheWeight bothRopes howToCross "
                  "moonBoards sunBoards lookingBack namesInWood outToBrock").split())
 
+compare("pockets", ("findMyTail threeLooseStrands notYetWool lookingForPockets findersTogether sashaKnows aLooseEnd "
+                    "whatItCosts firstCross middleThread lastKnot bitsOfStuffing aSquarePrint beyondTheCastle "
+                    "aLittleSquareShoe earsPricked twoTapsBack restOfMe hideAndSeek tickingAgain needFlowers guardingTheBloom glassFromTheAir").split())
+
 def check(route, names, folder=None):
     args = dict(route=f"build/{route}.txt", index=f"build/{route}-points.txt")
     if folder is None:

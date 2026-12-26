@@ -250,7 +250,7 @@ void scene(Game *g) {
     if (g->page == TITLE) {
         coverCamera(g);
     }
-    if (drillCamera(g) || westCamera(g) || caseScene(g))
+    if (pocketsCamera(g) || drillCamera(g) || westCamera(g) || caseScene(g))
         return;
     float facing = g->face;
     if (g->page == PLAYBILL) {
@@ -473,7 +473,7 @@ void scene(Game *g) {
         portrait = portraitCamera(g);
     heartToHeart = (portrait && g->page == TALK && hasFolkPage(kindFolk(g->dialog))) || g->page == WATCH_PAGE;
     eyesOnly = g->page == WATCH_PAGE || (g->page == TALK && g->dialog >= KIND_SIT && g->dialog <= WIND_END);
-    bool showPlayer = g->page != CASE_PAGE && !portrait && !rowing(g) && g->page != FAIR_GAME && g->page != MAKING_PAGE && g->page != POT_FLIGHT && g->page != ROUND_PAGE && g->page != COUNT_PAGE && g->page != LABEL_PAGE && !potScene(g) && (g->page != TITLE || coverTraveler(g)) && (g->cart.active || g->line.active || g->page == SKATING ||
+    bool showPlayer = (g->page != BRAID_PAGE || g->braid.mode == RACK_PACK) && g->page != CASE_PAGE && !portrait && !rowing(g) && g->page != FAIR_GAME && g->page != MAKING_PAGE && g->page != POT_FLIGHT && g->page != ROUND_PAGE && g->page != COUNT_PAGE && g->page != LABEL_PAGE && !potScene(g) && (g->page != TITLE || coverTraveler(g)) && (g->cart.active || g->line.active || g->page == SKATING ||
                                     dist(eye.x - p.x, eye.z - p.z) > room);
     if (showPlayer && g->cart.active)
         brakeCart(g, -1);
@@ -950,7 +950,9 @@ void scene(Game *g) {
         devices(g);
     if (a == VAULT)
         cradle(g);
-    if (!portrait && g->page > TITLE && !g->line.active && !g->cart.active)
+    if (a == SHED_ROOM || a == SNOW_FAIR)
+        drawPockets(g);
+    if (!portrait && g->page > TITLE && !g->line.active && !g->cart.active && (g->page != BRAID_PAGE || g->braid.mode == RACK_PACK))
         partyMembers(g);
     if (!a) {
         amberCart(g);

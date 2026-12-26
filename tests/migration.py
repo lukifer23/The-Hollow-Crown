@@ -15,7 +15,7 @@ AREAS = int(places[-1]) + 1 # The first one nobody has built yet
 # story roster, including when the next story opens another word.
 story_ids = [int(v) for v in re.findall(r"^    Q_\w+ = (\d+),", Path("src/game/game.h").read_text(), re.M)]
 stories = len(story_ids)
-assert 63 <= stories < 465 and story_ids == list(range(stories))
+assert 64 <= stories < 465 and story_ids == list(range(stories))
 next_lead = pack('<II', 0x40011 + stories // 31, 1 << (stories % 31))
 
 # The first unpublished tune moves every time the orchestra learns a new one.
@@ -88,7 +88,9 @@ with TemporaryDirectory() as directory:
     assert unpack_from('<I', current, 28)[0] == 0x12ff
     met, known = folk_words[(folk_pages-1) // 32]
     friend = 1 << ((folk_pages-1) % 32)
-    opened = pack('<II', 0x200075, 1)
+    # The case is still open when Pockets hides for a second time.
+    fox = 1 | 2 | 4 | 0x3f0 | (3 << 10) | (2 << 13) | (1 << 15)
+    opened = pack('<IIII', 0x200075, 1, 0x20007b, fox)
     acquaintance = pack('<4I', met, friend, known, friend)
     with TemporaryDirectory() as investigation:
         root = Path(investigation)
@@ -99,7 +101,7 @@ with TemporaryDirectory() as directory:
         assert (root / v1.name).read_bytes() == marked
         rewritten = (root / v2.name).read_bytes()[92:-4]
         pairs = {unpack_from('<II', rewritten, i) for i in range(0, len(rewritten), 8)}
-        assert {(met, friend), (known, friend), (0x200075, 1)} <= pairs
+        assert {(met, friend), (known, friend), (0x200075, 1), (0x20007b, fox)} <= pairs
 
     # The archived v1 traveler already hatched Cinder. The same cloak
     # is refused below before the nest opens, without changing the bank.
@@ -392,6 +394,14 @@ with TemporaryDirectory() as directory:
               current[:28] + pack('<I',0x10ff) + current[32:92] +
               pack('<II', 0x200075, 1), # open case before the cottage
               current[:92] + pack('<II', 0x200075, 1 | (1<<11)), # solution without evidence
+              current[:92] + pack('<II', 0x20007b, 0),
+              current[:28] + pack('<I',0x10ff) + current[32:92] +
+              pack('<II', 0x20007b, 1), # no invitation without the cottage
+              current[:92] + pack('<II', 0x20007b, 5), # wool missing
+              current[:92] + pack('<II', 0x20007b, 129), # never found
+              current[:92] + pack('<II', 0x20007b, fox | (7 << 10)), # unknown helper
+              current[:92] + pack('<IIII', 0x20007b, 1, 0x20007b, fox),
+              current[:92] + pack('<IIII', 0x20007b, fox, 0x200075, 1),
               current[:92] + pack('<II', 0x200079, 0),
               current[:92] + pack('<II', 0x200079, 1), # no west yard without a badge
               current[:92] + pack('<II', 0x40013, 0),
@@ -840,6 +850,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x200077,1<<30), # later room decoration
                       current[:92]+pack('<II',0x200079,1<<15),
                       current[:92]+pack('<II',0x20007a,1),
+                      current[:92]+pack('<II',0x20007b,1<<16),
+                      current[:92]+pack('<II',0x20007c,1),
                       current[:92]+pack('<II',0x200078,1), # reserved future-reader probe
                       current[:92]+pack('<II',0x7fff0001,1), # unknown domain
                       current[:92]+b"".join(pack("<II", i+0x50000, 1) for i in range(1012)),

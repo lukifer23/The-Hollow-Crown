@@ -1,4 +1,4 @@
-#include "game.h"
+#include "formation.h"
 
 bool metPet(const Save *p, int pet) {
     return (unsigned)pet < ALL_PETS && p->pets & (unsigned)MET_PET << pet;
@@ -493,8 +493,9 @@ void placePets(Game *g) {
     n->dog.ball = n->dog.carrying = false;
     n->sage.still = n->sage.hops = n->sage.puff = 0;
     n->sage.wave = 120;
+    Point start = g->p.pets & WALKIES ? walkArrival(g, true) : (Point){g->p.x,g->p.z};
     for (int i = 0; i < CRUMBS; i++)
-        n->trail[i][0] = g->p.x - 1.4f * sinf(g->p.yaw), n->trail[i][1] = g->p.z - 1.4f * cosf(g->p.yaw);
+        n->trail[i][0] = start.x, n->trail[i][1] = start.z;
     if (g->p.area == BACK_YARD && metPet(&g->p, SASHA_PET)) { // You've been gone for AGES
         n->dog.mood = GREETING;
         n->dog.happy = 400;
@@ -744,7 +745,8 @@ static void walkTick(Game *g, PetsNow *n) {
     if (moved > 6) { // A door, a bell or a very long jump
         for (int i = 0; i < CRUMBS; i++)
             n->trail[i][0] = p->x, n->trail[i][1] = p->z;
-        n->dog.x = p->x - 1.3f * sinf(p->yaw), n->dog.z = p->z - 1.3f * cosf(p->yaw);
+        Point start = walkArrival(g, true);
+        n->dog.x = start.x, n->dog.z = start.z;
     } else if (moved > .3f) {
         n->crumb = (n->crumb + 1) % CRUMBS;
         n->trail[n->crumb][0] = p->x, n->trail[n->crumb][1] = p->z;
@@ -755,6 +757,14 @@ static void walkTick(Game *g, PetsNow *n) {
         --n->dog.happy;
     // At heel, if there's room there for somebody her size
     float sx = p->x - 1.45f * cosf(p->yaw) - .15f * sinf(p->yaw), sz = p->z + 1.45f * sinf(p->yaw) - .15f * cosf(p->yaw), high = surface(p->area, p->x, p->z);
+    Point front;
+    if (finderStep(g, FIND_DOG, &front))
+        sx = front.x, sz = front.z;
+    else if (p->braid & WALK_CLOSE || following(p, BELLWING)) {
+        float w = p->braid & WALK_CLOSE ? 1.01f : 1.35f;
+        sx = p->x - w * cosf(p->yaw) - .92f * sinf(p->yaw);
+        sz = p->z + w * sinf(p->yaw) - .92f * cosf(p->yaw);
+    }
     bool room = true;
     for (int i = 1; i <= 5 && room; i++) {
         float u = i / 5.f, x = n->dog.x + (sx - n->dog.x) * u, z = n->dog.z + (sz - n->dog.z) * u;
@@ -769,7 +779,7 @@ static void walkTick(Game *g, PetsNow *n) {
         return;
     }
     float far = dist(p->x - n->dog.x, p->z - n->dog.z);
-    if (far < 1.9f)
+    if (far < (p->braid & WALK_CLOSE ? 1.36f : 1.9f))
         return;
     // The nearest crumb behind her nose, and then the one after it.
     int best = n->crumb;

@@ -16,6 +16,8 @@ Isel was night porter number nine, on duty with Edda and Pella. She sent five br
 
 In Owlhold, Brock and Dot’s names have worn smooth from people touching the wood. Dot brings out a two-handled lamp. A pair rings the big bell on the way home. If only one comes back, everybody goes out. [The other end](guide/yard.md) leaves space for two more names.
 
+Bobbin made Pockets to find lost children in the snow. Now his tail has turned up without him. In [Pockets, come home](guide/pockets.md), it matters that he has been looking for something all this time. The pocket on the front is just big enough for one of Bobbin’s shoes from when she was six.
+
 ## Before writing the next letter
 
 1. Follow [the people who lived through it](lore/campaign.md) and [the letters and the wire](lore/letters.md). Read the post route and storm's [continuity notes](lore/post.md), then play the corresponding [Dragon Roads chapters](guide/dragon-roads.md).

@@ -549,6 +549,8 @@ Soundscape listenTo(const Game *g) {
     }
     if (g->fight.conflict && a != MERIDIAN)
         s.theme = a == VAULT || a == THORN_COURT || (a == INN_CELLAR && p->z > 3) || ((a == OLD_WORKINGS || a == UNLIT_ROOMS || a == LOOKING_ROOMS || a == ARMORY || a == BAD_WINTER) && p->z > 6) || ((a == CRYPT || a == BRIAR) && p->z > 6) || (a == GULLY && p->z > 10) || (hollowOf(a) >= 0 && p->z > HOLLOW_LINE) ? M_BOSS : M_CHASE;
+    if (g->page == BRAID_PAGE && g->braid.mode != RACK_PACK)
+        s.theme = g->braid.mode >= RACK_RETURN ? M_ONEBOOT : M_PULL;
     if (g->page == YARD_PAGE && g->yard.bout &&
         (g->yard.mode == YARD_FLOOR || g->yard.mode == YARD_PAUSE || g->yard.mode == YARD_RESULT))
         s.theme = M_PADDED;

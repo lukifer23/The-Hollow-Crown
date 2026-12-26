@@ -8,6 +8,9 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 
 | Build, unit and trace | Play/s | Play p50 / p95 / p99 / max, ms | Peak KiB | Save frames | Save p50 / p95 / max, ms | Over 60 / over 100 |
 |---|---:|---|---:|---:|---|---|
+| [1.40 third, end of midwinter b](../benchmarks/tekko/1.40-third-midwinter-480.csv.gz) | 54.6 | 18.14 / 18.41 / 28.23 / 42.85 | 45,596 | [95](../benchmarks/tekko/1.40-third-midwinter-480-stages.csv.gz) | 11.56 / 12.62 / 40.88 | 0 / 0 |
+| [1.40 third, full pockets](../benchmarks/tekko/1.40-third-pockets-480.csv.gz) | 51.8 | 18.14 / 36.15 / 36.42 / 40.26 | 46,024 | [118](../benchmarks/tekko/1.40-third-pockets-480-stages.csv.gz) | 11.51 / 13.33 / 38.60 | 0 / 0 |
+| [1.40 third, end of odyssey](../benchmarks/tekko/1.40-third-odyssey-480.csv.gz) | 53.8 | 18.14 / 18.96 / 36.35 / 37.41 | 47,556 | [36](../benchmarks/tekko/1.40-third-odyssey-480-stages.csv.gz) | 12.35 / 14.06 / 38.67 | 0 / 0 |
 | [1.39 third, end of yard, final](../benchmarks/tekko/1.39-third-yard-final-480.csv.gz) | 55.1 | 18.14 / 18.24 / 19.01 / 19.56 | 48,908 | [20](../benchmarks/tekko/1.39-third-yard-final-480-stages.csv.gz) | 11.44 / 13.26 / 13.26 | 0 / 0 |
 | [1.39 third, end of odyssey, final](../benchmarks/tekko/1.39-third-odyssey-final-480.csv.gz) | 54.7 | 18.14 / 18.84 / 24.08 / 36.47 | 48,828 | [24](../benchmarks/tekko/1.39-third-odyssey-final-480-stages.csv.gz) | 12.43 / 14.56 / 14.79 | 0 / 0 |
 | [1.39 third, full yard, first](../benchmarks/tekko/1.39-third-yard-first-480.csv.gz) | 54.8 | 18.14 / 18.33 / 19.21 / 37.19 | 51,996 | [50](../benchmarks/tekko/1.39-third-yard-first-480-stages.csv.gz) | 11.64 / 13.17 / 38.08 | 0 / 0 |

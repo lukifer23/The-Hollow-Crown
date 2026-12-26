@@ -1,10 +1,10 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.39 · The Warden’s Trials](archive/releases/1.39.md) on main. Long-Road-1.39.tar.gz. 63 stories, 136 journeys. Take the west door in Owlhold after earning the knitted owl. [Bridge, bout and fitting controls](guide/yard.md).
+**Released** [1.40 · Good Company](archive/releases/1.40.md) on main. Long-Road-1.40.tar.gz. 64 stories, 137 journeys. After getting the cottage, try the mitten and the loom at the snow fair. [Finders and the fox](guide/pockets.md).
 
-**In development** [1.40 · Good Company](ROADMAP.md#whodunits-friends-and-deep-places). Help Bobbin find a clockwork fox. Make a loop, ask someone to lead and look for materials on old roads.
+**In development** [1.41 · Everybody’s Day](ROADMAP.md#whodunits-friends-and-deep-places). A missing weigher, an old door and the third cup at Saltwake.
 
-**Next action** check processes and held locks. Try a full party at doors, turns and narrow crossings. Make sure a solo traveler can finish. Inspect the journey after story 64 and keep the 65th ID available.
+**Next action** check processes and held locks. Confirm story 65 in the journal, the storybook and old slots. Follow both directions round the salt pans. Wait for tea before and after noon. Try both homes for the door, three birthdays and an unaccompanied visit.
 
 * **Build** with ./build.sh desktop. Use ./build.sh test, ./build.sh emulate and ./build.sh package from the root. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

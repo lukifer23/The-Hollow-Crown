@@ -2469,3 +2469,46 @@ for name in ("takeTheWeight", "bothRopes"):
     least(yard, name, (385, 108, 445, 206), copper, 271)
     least(yard, name, (229, 128, 280, 190), ice, 100)
 print("PASS both drills, guard window, grips, hands, bell, stage times and directory sync")
+
+
+def pockets_budget(rows):
+    fair, shed = [], []
+    for r in rows:
+        if r["area"] == "104":
+            fair.append(r)
+        elif r["area"] == "105":
+            shed.append(r)
+    assert len(fair) > 1200 and len(shed) > 410
+    for name, seen, moving, upper in (("Midwinter", fair, 16800, 672), ("Making Shed", shed, 11600, 190)):
+        for field, maximum in (("tris", 35500), ("actor_tris", moving), ("calls", 100), ("room_bytes", upper*1024)):
+            top = max(int(row[field]) for row in seen)
+            print(name, field, top, "of", maximum)
+            assert top <= maximum, (name, field, top, maximum)
+
+
+fox_names = ("threeLooseStrands findersTogether whatItCosts firstCross middleThread lastKnot aLittleSquareShoe "
+             "earsPricked twoTapsBack restOfMe hideAndSeek tickingAgain needFlowers guardingTheBloom").split()
+fox = capture(fox_names, route="build/pockets.txt", index="build/pockets-points.txt",
+              width=480, verify=True, metrics=pockets_budget)
+assert len({pic.tobytes() for pic in fox.values()}) == len(fox)
+fox_red = lambda r,g,b: r > 134 and g < .77*r and b < 95
+aubergine = lambda r,g,b: r < 94 and g < 61 and b < 87
+brass = lambda r,g,b: r > 119 and g > 78 and b < 80 and r > 1.23*g
+mint = lambda r,g,b: r < 175 and g > 158 and b > 148
+
+for name in ("aLittleSquareShoe", "earsPricked", "twoTapsBack", "tickingAgain"):
+    least(fox, name, (273, 92, 376, 168), fox_red, 1220)
+    least(fox, name, (249, 182, 299, 222), brass, 231)
+    least(fox, name, (295, 239, 370, 273), aubergine, 410)
+    least(fox, name, (125, 276, 520, 310), lambda r,g,b: r > 171 and g > 112 and b < 96, 248)
+least(fox, "earsPricked", (272, 79, 372, 109), aubergine, 57)
+for name in ("restOfMe", "hideAndSeek"):
+    least(fox, name, (258, 55, 383, 138), fox_red, 2020)
+    least(fox, name, (289, 217, 352, 255), aubergine, 240)
+for name in ("firstCross", "middleThread"):
+    least(fox, name, (273, 96, 363, 232), mint, 751)
+    least(fox, name, (247, 102, 375, 229), fox_red, 1610)
+for name in ("findersTogether", "needFlowers"):
+    least(fox, name, (220, 68, 420, 109), mint, 190)
+least(fox, "twoTapsBack", (141, 362, 475, 405), mint, 640)
+print("PASS the loom, the finder list, three answers and the fox from ears to feet")

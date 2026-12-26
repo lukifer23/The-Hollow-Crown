@@ -20,7 +20,7 @@ These pages include solutions and what happens if you take another way. [The jou
 | Around here | Try |
 |---|---|
 | Whodunits | [The river in a box](guide/casebook.md) · [The west window](guide/midnight.md) |
-| Friends and Deep Places | [The Warden’s Trials](guide/yard.md) |
+| Friends and Deep Places | [The Warden’s Trials](guide/yard.md) · [Finders and the fox](guide/pockets.md) |
 | Brindlewick and the valley | [Your first morning](guide/morning.md), [home and neighbors](guide/doors.md), [the road out](guide/brindlewick.md#leaving-brindlewick-in-the-long-road) |
 | Bellwater and the roads | [Water, mills and sails](guide/bellwater.md), [discoveries and signposts](guide/discovery.md), [the traveling house](guide/caravan.md) |
 | The mountain | [Two ways to the Last Watch and the Vault](guide/mountain.md), [the March and the Low Crypt](guide/watch.md) |

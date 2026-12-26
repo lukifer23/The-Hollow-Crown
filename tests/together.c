@@ -9,7 +9,7 @@ Save beenEverywhere(void);
 static const unsigned roommate[NEWCOMERS] = {1, 2, 3};
 enum { FAVORITES = 7 | 63 * DID_FAVOR, FRIENDLY = 7u * MET_PET | (4u | 4u << 3 | 4u << 6) << BOND };
 
-static Save shared(int who) { // Been everywhere, and somebody's moved in
+Save sharedHousehold(int who) { // Been everywhere, and somebody's moved in
     Save p = beenEverywhere();
     p.company = FAVORITES | roommate[who] * PARTNER | ALL_READY | MOVED_IN;
     p.pets = (p.pets & ~(7u * TREATED | 15u * CUDDLED | WALKIES | ON_SHOULDER)) | FRIENDLY;
@@ -57,7 +57,7 @@ static void standBy(int site) { // Somewhere next to it that's open, and looking
 // A proper walk, with corners in it. They never go through anything, never get
 // lost, and never jump.
 static float walkRound(int who) {
-    resume(&g, shared(who));
+    resume(&g, sharedHousehold(who));
     standBy(WALK_HATS);
     says(WALK_HATS, "walk");
     press(A);
@@ -229,7 +229,7 @@ void togetherChecks(void) {
         readable(g.msg);
     }
     // Alone, all six still have something to say, and so do the hook and the ring
-    Save p = shared(0);
+    Save p = sharedHousehold(0);
     p.company = 0;
     for (int k = 0; k < TWO_PLACES; k++) {
         resume(&g, p);
@@ -246,7 +246,7 @@ void togetherChecks(void) {
     assert(!sideOpen(&p, SIDE_WALKS));
     // How it reads with any number of things on it
     for (int n = 0; n < 1 << TWO_PLACES; n++) {
-        p = shared(n % 3);
+        p = sharedHousehold(n % 3);
         p.together = (unsigned)n * SAT_AT;
         assert(validTogether(&p));
         resume(&g, p);
@@ -254,7 +254,7 @@ void togetherChecks(void) {
         readable(line);
     }
     // They wait outside anything with a roof on, or a long way off the ground, and they're there when you come out
-    p = shared(1);
+    p = sharedHousehold(1);
     p.together = ALONG;
     static const int indoors[] = {HOME, INN, BIG_ROOM, STARLESS, MERIDIAN};
     for (int i = 0; i < COUNT(indoors); i++) {
@@ -271,7 +271,7 @@ void togetherChecks(void) {
     pauseSteps(2);
     assert(dist(g.together.x - g.p.x, g.together.z - g.p.z) < 2 && !solid(FIELD, g.together.x, g.together.z, .2f));
     // Best friends only, and then nine tricks and a circus
-    p = shared(0);
+    p = sharedHousehold(0);
     p.pets &= ~(7u << BOND | 7u << (BOND + 3) | 7u << (BOND + 6));
     p.area = BIG_ROOM, p.x = 0, p.z = -3;
     for (int pet = 0; pet < HOUSE_PETS; pet++) {
@@ -280,7 +280,7 @@ void togetherChecks(void) {
         says(TRICK_TIN + pet, "best friends");
     }
     assert(!sideOpen(&p, SIDE_TRICKS) && nextTrick(&p) < 0);
-    p = shared(0);
+    p = sharedHousehold(0);
     resume(&g, p);
     for (int pet = 0; pet < HOUSE_PETS; pet++) {
         assert(sideOpen(&g.p, SIDE_TRICKS) && sideSite(&g.p, SIDE_TRICKS) == TRICK_TIN + pet);
@@ -298,18 +298,18 @@ void togetherChecks(void) {
     bigNight(false, false); // As often as they like
     // Things that can't have happened
     static const unsigned never[] = {1u << 17, CIRCUS_DONE, CIRCUS_DONE | 255u * KNOWS};
-    p = shared(0);
+    p = sharedHousehold(0);
     for (int i = 0; i < COUNT(never); i++) {
         p.together = never[i];
         assert(!validTogether(&p) && !valid(&p));
     }
     for (int k = 0; k < ALL_TRICKS; k++) {
-        p = shared(0);
+        p = sharedHousehold(0);
         p.pets -= 1u << (BOND + 3 * (k / TRICKS_EACH));
         p.together = (unsigned)KNOWS << k;
         assert(!validTogether(&p));
     }
-    p = shared(0);
+    p = sharedHousehold(0);
     p.company = 0;
     for (int k = 0; k <= TWO_PLACES; k++) {
         p.together = 1u << k;

@@ -298,7 +298,7 @@ void skyFromHome(bool all) {
         press(SELECT);
         press(SHOT);
         assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_KNOCK &&
-               samePages(g.index.missing, joinPages(onePage(Q_KNOCK), onePage(Q_CASE))));
+               samePages(g.index.missing, joinPages(onePage(Q_KNOCK), joinPages(onePage(Q_CASE), onePage(Q_POCKETS)))));
         mark("allThirtyFive");
         press(B);
         press(X);

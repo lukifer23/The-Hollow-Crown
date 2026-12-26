@@ -916,6 +916,11 @@ const Site sites[SITES] = {
     [WIND_BOARD] = {HOP_HILL, 5.9f, 4.6f, 0x9fdcf0, "Ring for a ride", ""},
     [PICNICKERS] = {HOP_HILL, 7.1f, -4.9f, 0xffc8a0, "Prickle and Nettle  /  Picnic", ""},
     [WOBBLE] = {HOP_HILL, 7.6f, .4f, 0xfff6e6, "Wobble  /  Staying down here", ""},
+    [BRAID_RACK] = {SHED_ROOM, -3.18f, -1.22f, 0xffc568, "Little loom   /   Bobbin's fox", ""},
+    [MITTEN_TUFT] = {SNOW_FAIR, 3.36f, -16.52f, 0x8edfea, "Pull the loose wool", ""},
+    [FOX_CURL] = {SNOW_FAIR, -5.58f, -6.53f, 0xffa259, "Something caught in the snow", ""},
+    [FOX_SOLE] = {SNOW_FAIR, -3.1f, 10.52f, 0xffd76e, "Tiny boot prints", ""},
+    [FOX_DEN] = {SNOW_FAIR, -13.78f, 11.26f, 0xffb462, "Something stirring", ""},
     [YARD_GATE] = {OWLHOLD, -8.84f, 7.12f, 0xf7c077, "The west yard   /   Warden trials", ""},
     [DRILL_OUT] = {DRILL_YARD, 0, -8.48f, 0xffc55e, "Back into Owlhold", ""},
     [YARD_POST] = {DRILL_YARD, 0, -4.35f, 0xffce56, "Dot's trials   /   Start here", ""},
@@ -1587,7 +1592,7 @@ int judgeToday(const Save *p) { // All six in six mornings, and never in an obvi
 // Anywhere with a sky over it that you can walk about in. They'll wait at the
 // door of anything else, and they don't care for heights.
 bool goodForTwo(int area) {
-    return outside(area) && area != STARLESS;
+    return (outside(area) && area != STARLESS) || area == SNOW_FAIR;
 }
 bool couldBeIn(int id, int area) {
     return sites[id].area == area || id == DOT || (id == WALK_MATE && goodForTwo(area)) || (id >= HOBB && id <= TOLL_RULE);

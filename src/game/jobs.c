@@ -786,7 +786,7 @@ Point lanePoint(int id, float at) {
     return l->at[0];
 }
 
-static int nearestSource(const Save *p, int item) {
+int nearestSource(const Save *p, int item) {
     int id = -1;
     float best = 1e6f;
     if (item > CROP_GOODS)

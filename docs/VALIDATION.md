@@ -1,11 +1,11 @@
 # Release evidence
 
-**Latest released build** [1.39 · The Warden’s Trials](archive/releases/1.39.md), main. Local package build/archive/Long-Road-1.39.tar.gz, 26,129,603 bytes. SHA-256 `6f2707cba5fa264c53f9c8ec2afc1feeae2c03c9fed36faf0534fa8782a72432`.
+**Latest released build** [1.40 · Good Company](archive/releases/1.40.md), main. Local package build/archive/Long-Road-1.40.tar.gz, 26,286,653 bytes. SHA-256 `665ed7dfe1aa021590252b1f216187d920663d15546a3a291d43495f02e7a505`.
 
-* **Host and ARM.** 262 routes and checks each on Linux, under sanitizers and in ARMv7 emulation, including [focused retests](archive/releases/1.39.md#checks-and-corrections). All 136 journeys played and reloaded on the host. Each save matrix compared 2,876 requests.
-* **Presentation and abuse.** 864 comparisons with full geometry, 45,798 flashing samples, 15,308 lines, damaged records at 12,710 moments and 136 simulated ten-minute random input sessions. The interaction sweep covered all 136 journeys.
-* **Physical.** [Third handheld](archive/releases/1.39.md#third-handheld) in isolation. Both approaches and both reloads, 3,442 frames on the final package and 44 saves under 15 ms. The new trace includes file sync, directory sync and presentation delay. [Devices](TEKKO.md#what-each-unit-ran) · [Timings](PERFORMANCE.md)
-* **Human.** Can players tell when to give ground, when to strike and how to switch to a bridge? [Short test cards](PLAYTESTING.md)
+* **Host and ARM.** 264 checks each on Linux, under sanitizers and in ARMv7 emulation, including [retests and build scope](archive/releases/1.40.md#checks-and-corrections). All 137 journeys played and reloaded on the host. Each save matrix compared 2,909 requests.
+* **Presentation and abuse.** 887 comparisons with full geometry, 45,976 flashing samples, 15,417 lines and 137 simulated ten-minute input sessions. Full interaction sweep. After correcting a location check, repeated the full damage sweep at 12,806 moments.
+* **Physical.** [Third handheld](archive/releases/1.40.md#third-handheld) in isolation. Both fox approaches on A. Final package through supper, workshop and reload, 9,268 frames, 95 saves under 41 ms. [Devices](TEKKO.md#what-each-unit-ran) · [Timings](PERFORMANCE.md)
+* **Human.** Can someone follow a friend through the fair without looking at the map? Are the fox’s taps clear with sound off? [Short test cards](PLAYTESTING.md)
 
 ## How to check a release
 

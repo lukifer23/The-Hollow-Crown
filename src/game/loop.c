@@ -269,6 +269,10 @@ static void menu(Game *g, Cmd c) {
         potChoiceInput(g, c.hit);
         return;
     }
+    if (g->page == BRAID_PAGE) {
+        braidInput(g, c);
+        return;
+    }
     if (g->page == YARD_PAGE) {
         yardInput(g, c);
         return;
@@ -797,6 +801,8 @@ static void playTick(Game *g, Cmd c) {
     islesTick(g);
     troveTick(g);
     skyTick(g);
+    if (g->braid.goal)
+        scoutTick(g);
     petsTick(g);
     togetherTick(g);
     osierTick(g);

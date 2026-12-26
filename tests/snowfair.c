@@ -266,6 +266,20 @@ void midwinterWalk(void) {
     puts("PASS three games, six lanterns, one coat and a very long supper");
 }
 void snowfairChecks(void) {
+    // A damaged Warm Rock record changed area 120 to 104 and left the
+    // feast table usable. Two dishes later the traveler couldn't save.
+    Save lost = upTheLane(SAW_SNOWFAIR);
+    lost.x = -4.5957f;
+    lost.z = 8.5989f;
+    assert(valid(&lost));
+    lost.made = 0;
+    assert(!validSnowfair(&lost) && !valid(&lost) && !writeSave(1, &lost));
+    lost.area = SHED_ROOM;
+    lost.x = 0;
+    lost.z = -3;
+    assert(!validSnowfair(&lost) && !valid(&lost));
+    lost.made = SAW_SNOWFAIR;
+    assert(valid(&lost));
     // Losing costs nothing, and says something kind
     resume(&g, upTheLane(SAW_SNOWFAIR));
     int gold = g.p.gold;

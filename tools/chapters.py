@@ -2488,6 +2488,95 @@ def both_handles(a):
     a.line(GILT,3,(3,184),(66,174),(99,180),(164,182))
 
 
+def a_loose_end(a):
+    # Bobbin's hands at the top of the little frame. The tail is only
+    # attached by a single thread. A mitten hangs on to the other end.
+    a.stars()
+    a.halo(83,86,62)
+    for x in (34,134):
+        a.line(INK,16,(x,39),(x,166))
+        a.line(WINE,8,(x+2,41),(x+2,154))
+        a.disc(x,39,9,HONEY,INK,2)
+        a.disc(x-2,37,4,MILK)
+    a.poly(INK,(27,45),(141,45),(141,62),(27,62))
+    a.poly(HONEY,(28,46),(137,47),(137,53),(28,55))
+    a.poly(INK,(11,143),(154,143),(169,169),(0,169))
+    a.line(WINE,6,(9,150),(154,149))
+    a.line(HONEY,2,(8,155),(161,155))
+    hues = (POP, MINT, MILK)
+    x = [58,84,110]
+    for col,h in enumerate(hues):
+        a.disc(x[col],50,7,h,INK,2)
+    # Crossings follow the five strokes of the wool pattern in play.
+    slots = [0,1,2]
+    for row,outer in enumerate([0,2,0,0,2]):
+        y=55+row*17
+        for i in [2-outer,1,outer]:
+            j=1 if i==outer else outer if i==1 else i
+            a.line(INK,10,(x[i],y),(x[j],y+18))
+            a.line(hues[slots[i]],5,(x[i],y-1),(x[j],y+18))
+        slots[outer],slots[1]=slots[1],slots[outer]
+    for j,i in enumerate(slots):
+        a.disc(x[j],142,5,hues[i])
+    a.line(POP,3,(84,143),(81,169),(105,176),(124,163))
+    a.poly(INK,(8,116),(20,108),(35,113),(42,132),(52,136),(54,147),(38,150),(33,165),(11,161))
+    a.poly(SEA,(11,119),(20,113),(33,116),(39,138),(50,139),(48,145),(35,146),(28,160),(15,158))
+    a.line(MINT,3,(16,128),(21,135),(25,128),(31,136),(34,130))
+    a.poly(MILK,(9,157),(34,158),(31,168),(9,166))
+    a.line(MILK,2,(24,164),(51,177),(68,169),(57,140))
+    a.poly(INK,(109,161),(142,132),(146,113),(140,99),(159,115),(160,139),(143,162),(117,171))
+    a.poly(POP,(113,163),(146,132),(150,119),(155,123),(155,138),(140,160),(118,167))
+    a.poly(MILK,(143,106),(157,117),(161,132),(152,126),(145,137),(148,121))
+    for i in (60,84,108):
+        a.line(INK,7,(i-4,23),(i,51))
+        a.disc(i-4,21,6,GILT,INK,2)
+        a.disc(i-4,21,2,WINE)
+
+
+def just_the_one(a):
+    a.stars()
+    a.halo(84,84,63)
+    a.poly(PINE,(0,148),(17,133),(52,139),(108,158),(137,132),(168,138),(168,192),(0,192))
+    a.poly(MINT,(0,162),(42,150),(106,161),(155,142),(168,147),(168,192),(0,192))
+    a.poly(MILK,(0,168),(51,161),(120,172),(168,151),(168,192),(0,192))
+    a.poly(INK,(32,153),(35,113),(64,88),(101,92),(131,153),(114,173),(47,171))
+    a.poly(RUST,(39,154),(41,117),(66,94),(98,101),(122,157),(114,168),(52,167))
+    a.line(INK,9,(108,123),(137,109))
+    a.line(GILT,5,(108,123),(137,109))
+    for x,y in ((132,102),(141,113)):
+        a.disc(x,y,9,GILT,INK,2)
+        a.disc(x,y,3,INDIGO)
+    a.poly(INK,(25,95),(41,68),(35,20),(73,50),(100,47),(141,19),(125,73),(140,97),(101,109),(80,121),(58,109))
+    a.poly(POP,(41,84),(46,69),(41,31),(72,55),(99,53),(133,29),(119,74),(128,94),(82,115))
+    a.poly(HONEY,(60,75),(87,58),(114,74),(86,107))
+    for i in (-1,1):
+        def f(x,y):
+            return 84+i*x,y
+        a.poly(WINE,f(29,60),f(43,39),f(32,72))
+        a.poly(MILK,f(0,101),f(49,82),f(46,95),f(0,118))
+        a.line(INK,3,f(20,67),f(32,64))
+        a.disc(*f(22,81),9,INK)
+        a.disc(*f(22,81),6,WINE,POP,1)
+        a.disc(*f(22,79),3,MILK)
+        a.disc(*f(19,84),1,GILT)
+        a.poly(INK,f(24,123),f(43,129),f(46,155),f(26,155))
+        a.poly(POP,f(29,123),f(38,131),f(42,146),f(32,147))
+    a.poly(INK,(72,96),(95,96),(84,106))
+    a.line(WINE,2,(76,108),(84,105),(92,108))
+    a.poly(INK,(56,129),(110,127),(105,161),(83,166),(61,162))
+    a.poly(SEA,(60,133),(106,132),(102,157),(83,162),(64,158))
+    a.line(MINT,3,(61,136),(103,135))
+    for x in range(68,102,7):
+        a.line(MILK,1,(x,154),(x+4,154))
+    a.poly(INK,(72,131),(72,109),(86,111),(87,121),(96,123),(97,130))
+    a.poly(RUST,(75,128),(75,112),(82,113),(85,124),(93,125),(93,128))
+    a.line(GILT,2,(74,115),(84,116))
+    a.poly(INK,(39,150),(64,150),(66,174),(37,174))
+    a.line(HONEY,4,(39,154),(63,154))
+    a.disc(116,161,13,INK)
+    a.line(INDIGO,5,(8,182),(42,179),(119,181),(161,176))
+
+
 def main():
     pages = [(morning, WINE, POP), (tune, INDIGO, SEA), (road, PINE, MILK),
              (wheel, INK, SEA), (school, INK, PINE), (band, INDIGO, WINE),
@@ -2519,11 +2608,12 @@ def main():
     pages[80:80] = [(only_key, INDIGO, PINE), (little_river, WINE, GILT)]
     pages[82:82] = [(pierced_star, INDIGO, WINE), (five_buttons, SEA, WINE)]
     pages[84:84] = [(velvet_antlers, WINE, PINE), (both_handles, INDIGO, SEA)]
-    assert len(pages)==89
+    pages[86:86] = [(a_loose_end, PINE, WINE), (just_the_one, INDIGO, PINE)]
+    assert len(pages)==91
     # As many rows as it takes. The game counts the same way.
     art = Image.new("RGB", (W*8, H*((len(pages)+7)//8)), INK)
     for i, (carve, top, bottom) in enumerate(pages):
-        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<50 else i-38 if i<52 else i+60 if i<82 else i-68 if i<84 else i+58 if i<86 else i-70, top, bottom)
+        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<50 else i-38 if i<52 else i+60 if i<82 else i-68 if i<84 else i+58 if i<86 else i+74 if i<88 else i-72, top, bottom)
         carve(page)
         art.paste(page.finish(), (i%8*W, i//8*H))
     target = Path("build")

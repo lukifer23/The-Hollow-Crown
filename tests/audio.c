@@ -176,6 +176,16 @@ static void soundChecks(void) {
     assert(listenTo(&drill).theme == M_PADDED);
     drill.yard.mode = YARD_PAUSE;
     assert(listenTo(&drill).theme == M_PADDED);
+    Game loom = hall;
+    loom.p.area = SHED_ROOM;
+    loom.p.braid = FOX_MISSING;
+    loom.page = BRAID_PAGE;
+    loom.braid.mode = RACK_WEAVE;
+    assert(listenTo(&loom).theme == M_PULL);
+    loom.braid.mode = RACK_RETURN;
+    assert(listenTo(&loom).theme == M_ONEBOOT);
+    loom.braid.mode = RACK_PACK;
+    assert(listenTo(&loom).theme == M_SNOWFAIR);
     hall.p.x = 5;
     hall.p.z = -3;
     assert(listenTo(&hall).theme == M_WESTLIGHT && listenTo(&hall).fire > .31f);

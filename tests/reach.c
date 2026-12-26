@@ -134,6 +134,23 @@ static void floodLayout(int area, float startZ, int chair) {
         g.p.x = x;
         g.p.z = z;
         int site = nearest(&g);
+        // Each snow clue disappears when taken. Check the next from
+        // connected ground with the real interaction priorities.
+        if (area == SNOW_FAIR || area == SHED_ROOM) {
+            const unsigned loop = FOX_MISSING | FOX_WOOL | LOOP_DYE;
+            const unsigned when[] = {FOX_MISSING, FOX_MISSING, loop, loop | FOX_TUCK, loop | FOX_TUCK | FOX_PRINT};
+            _Static_assert(COUNT(when) == FOX_DEN - BRAID_RACK + 1, "cover each stop");
+            const unsigned flags = g.p.flags, before = g.p.braid;
+            g.p.flags |= DEED;
+            for (int i = BRAID_RACK; i <= FOX_DEN; ++i)
+                if (area == sites[i].area && !reached[i]) {
+                    g.p.braid = when[i - BRAID_RACK];
+                    assert(validBraid(&g.p) && braidSite(&g.p, i));
+                    reached[i] = !occupied(&g, area, x, z, .32f) && nearest(&g) == i;
+                }
+            g.p.flags = flags;
+            g.p.braid = before;
+        }
         if (area == FIELD && !reached[ROOST_DOOR]) {
             // Talla marks the site after the storm. Restore the original
             // village layout for every other house and job in the survey.

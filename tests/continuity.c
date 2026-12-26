@@ -310,6 +310,11 @@ static void foxSideTrip(void) {
                 t.p.city = CITY_BITS;
                 t.p.minuteCase = CASE_BEGUN;
             }
+            if (id == Q_POCKETS) {
+                t.p.flags |= ARMED | BOSS | PAID | DEED | HATCH;
+                t.p.puzzle = 3, t.p.weapon = SWORD;
+                t.p.braid = FOX_MISSING;
+            }
             if (id == Q_CASE) {
                 t.p.flags |= ARMED | BOSS | PAID | DEED | HATCH;
                 t.p.puzzle = 3, t.p.weapon = SWORD;

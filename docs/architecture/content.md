@@ -17,6 +17,8 @@ Start with [game.h](../../src/game/game.h), [profile.h](../../src/game/profile.h
 
 The [west yard](../../src/game/yard.c) saves stamps and purchased fittings once in `trials`. [The masks](../../src/game/padded.c) borrow the guard and recovery rules from Sunsteel. Only the demonstration uses a proposed grip. Keep the committed grip independent of Bobbin’s cosmetics. The current crossing, partner positions, timer and hit counters belong to the room and can be restarted. [Coverage](../../tests/yard.c) includes corner clearance, grip changes, all three boards and a third-word notice.
 
+[Finders](../../src/game/braid.c) use the traveler’s own route to a known site. Save the spacing preference, loop dye, fox progress, first helper and repeat star in `braid`. Clear a live search when a different errand takes over. A call does not move the traveler or collect stock. Preview all five exchanges before accepting the material cost. [Pockets](../../src/render/pockets.c) uses the ear sequence from the simulation for both pose and prompt.
+
 ## Jobs and home
 
 A [job](../../src/game/jobs.c) has a permanent ID and a held slot. [Money](../../src/game/money.c), [freight](../../src/game/freight.c), [the inn](../../src/game/lodge.c) and local visits own credit and payout rules. Protect earned progress through midnight, fast travel and a reload. Test the journey with no investments.

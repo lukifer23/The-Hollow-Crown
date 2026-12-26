@@ -87,6 +87,12 @@ phrases = {
     # are the beginning of the porter's tune, twice as far apart.
     # Two parts of one tune. Dot holds two beats longer each time
     # across the boards. In the drill the Hare starts on the upbeat.
+    # A hand reaches across the bench on each third beat. The high
+    # echo of the clock answers with three quick steps and a thump.
+    "lampskein": ("C Am F G", "e g . e c . / a C . a e . / a g . f e . / d g . a g ."),
+    "turnpegs": ("Dm G C Am", "d f a . d . / e g b . D . / C b a - . g / e - c - . ."),
+    "squareshoe": ("Am F G C", "a b C . e . / f g a . c . / g a b . d . / e g C . G ."),
+    "foxecho": ("Am G F C", "e . a e . c / d . b g . d / f . C a . g / e - - . . ."),
     "wideplank": ("Am C Dm Am", "e . a b c . / g . E . D . / d . f . a g / e - . . . c"),
     "twopoles": ("F C Dm G", "a - C . a c / E - D - c . / d - a - . f / g - - - . ."),
     "hart": ("Dm Am Dm G", "d . a a . d / a . e g e . / d d . f a . / g - d - b ."),
@@ -424,6 +430,8 @@ pieces = [
     ("CROSS", 144, "viol", "bass", "stormriders holdsteady _stormriders stormriders holdsteady _holdsteady stormriders holdsteady"),
     ("HANDS", 78, "viol", "harp", "lamplow bywater _lamplow lamplow bywater _bywater lamplow sixdoors"),
     ("SNAPLOCK", 138, "mallet", "bass", "hookleft slipunder hookleft _hookleft slipunder hookleft _slipunder slipunder"),
+    ("PULL", 93, "lute", "harp", "lampskein turnpegs _lampskein turnpegs lampskein _turnpegs"),
+    ("ONEBOOT", 113, "bell", "viol", "squareshoe _squareshoe foxecho _foxecho squareshoe foxecho"),
     ("MOONBOARD", 112, "lute", "reed", "wideplank twopoles _twopoles wideplank _wideplank twopoles"),
     ("PADDED", 168, "mallet", "bass", "hart _hart hare _hare hart hare _hart _hare"),
     ("WESTLIGHT", 92, "harp", "lute", "westlight roomkettle _westlight westlight _roomkettle roomkettle"),

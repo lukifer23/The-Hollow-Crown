@@ -212,6 +212,15 @@ static void noticeWidths(void) {
             assert(!line || textWidth(line,0)<=530);
         }
     }
+    // Both renameable walkers take at most six letters. The only
+    // longer fixed label is checked alongside the household names.
+    const char *leaders[]={"Wwwwww", "Stellum", "Sasha", "On my own"};
+    for (int n=0; n<COUNT(leaders)+NEWCOMERS; ++n) {
+        char reply[112];
+        const char *name=n<COUNT(leaders)?leaders[n]:newNames[n-COUNT(leaders)];
+        snprintf(reply,sizeof reply,"Y   Let %s answer the last one",name);
+        assert(textWidth(reply,0)<=548);
+    }
     for (int id=0;id<SIDE_NOTICES;++id) {
         const SideNotice *notice=sideNotice(id);
         assert(notice && notice->action && textWidth(notice->action,0)<=530);
@@ -1266,6 +1275,43 @@ int main(int argc, char **argv) {
                 scan("West yard", false, one ? 10 : 0);
                 places_++;
             }
+    }
+    if (MINE(339)) {
+        // A special camera takes over the entire actor pass. Drawing the
+        // fair and then forgetting the fox used to pass the logic replay.
+        allowed=.012f;
+        for (int view=0;view<32;view++) {
+            bool fox=view>=20;
+            country=fox?SNOW_FAIR:SHED_ROOM;
+            wide=deep=fox?22.f:5.2f;
+            g=(Game){.page=BRAID_PAGE,.poseTime=view*43};
+            g.p=(Save){.hp=100,.area=country,.flags=DEED,.made=SAW_SNOWFAIR,.braid=FOX_MISSING|FOX_WOOL};
+            Braid *b=&g.braid;
+            if (fox) {
+                int den=(view-20)/3;
+                g.p.braid|=LOOP_DYE|FOX_TUCK|FOX_PRINT;
+                if (den)
+                    g.p.braid|=FOX_FOUND|FOX_HOME|den*FOX_PLAY;
+                b->mode=RACK_CALL;
+                b->answer=((view-20)%3)*FOX_BEAT+FOX_BEAT/2;
+            } else if (view<18) {
+                b->mode=view%6==5?RACK_ASK:RACK_WEAVE;
+                b->moves=view%6;
+                b->row=view/6;
+            } else {
+                b->mode=RACK_RETURN;
+                g.p.braid|=LOOP_DYE|FOX_TUCK|FOX_PRINT|FOX_FOUND|FOX_HOME;
+                if (view==19)
+                    g.p.braid|=FOX_STAR;
+            }
+            nv=printCount=0;
+            room(country);
+            int bare=nv;
+            assert(pocketsCamera(&g));
+            assert(nv>bare+600 && nv<36000*3);
+            scan("Pockets",outside(country),one?5:0);
+            places_++;
+        }
     }
     fflush(stdout);
     assert(!one || scans > 0); // A misspelled or stale probe must not pass.

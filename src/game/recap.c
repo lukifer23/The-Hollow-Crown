@@ -48,7 +48,7 @@ enum Plate {
     WINDOW_PLATE,
     VOICE_PLATE,
     COAT_PLATE,
-    PLATES = TWO_HANDLES_PLATE + 1
+    PLATES = POCKETS_PLATE + 1
 };
 _Static_assert(COAT_PLATE + 1 == TABLE_PLATE, "The last five follow on");
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
@@ -233,6 +233,10 @@ static Prints witnessed(const Save *p) {
         saw(&pages, YARD_PLATE);
     if (p->trials & HALL_SIGNED)
         saw(&pages, TWO_HANDLES_PLATE);
+    if (loopDye(p->braid))
+        saw(&pages, BRAID_PLATE);
+    if (p->braid & FOX_HOME)
+        saw(&pages, POCKETS_PLATE);
     return pages;
 }
 
@@ -1368,13 +1372,27 @@ static StoryCard bothEnds(const Save *p) {
         "Each time two wardens come home together, they ring the bell. I asked Dot what happens if only one comes back. She said everybody goes out.",
         "Who would you go looking for?"};
 }
+static StoryCard aLooseEnd(const Save *p) {
+    return (StoryCard){BRAID_PLATE, Q_POCKETS, "Never two ends",
+        loopDye(p->braid)==1 ?
+            "I found the end of a mitten. Bobbin found the end of a tail. By the time we had them woven together they had no ends at all." :
+            "We made a loop that would find things. Bobbin said the thread knew it was a loop because it could find its own tail.",
+        "What would you send your loop to find?"};
+}
+static StoryCard aSmallShoe(const Save *p) {
+    return (StoryCard){POCKETS_PLATE, Q_POCKETS, "Just the one",
+        p->braid & FOX_STAR ?
+            "A clockwork fox gave me a star for finding him. I sewed it to the front of his pocket, where he can see it whenever he likes." :
+            "Pockets brought back a shoe that Bobbin lost when she was six. She said she'd given up looking for it. Pockets hadn't.",
+        "What else might he have in his pocket?"};
+}
 StoryCard storyCard(const Save *p, int row) {
     static StoryCard (*const compose[])(const Save *) = {
         sunrise, chimes,      towpath, millRecord, pupils,     band,       flight,    doors,
         post,    meal,        letter,  coast,      shellHouse, shepherd,   lastWatch, almanac,
         cradle,  heronMemory, sixFeet, whiteStag,  nurserySky, secondKnock,
         nightRoad, bellInWater, nobodyTrod, riverKeeper, deepSleeper, holdStill, crossHedges, oneWord, bootsOnTheStep, bigCopper,
-        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope, sameRoad, gapInTheStars, readyOrNot, notAHouse, fiveLegs, middleHighLow, inCaseSomebodyCame, whoStandsBehindWhom, tryingNotToLaugh, startingWithTheWashingUp, veryGoodLantern, kitesBoatsTrainsAndCake, theOneWhoWentFirst, readyOrNotHereICome, theOnesThatAreUs, slightlyLate, somebodyLitTheirs, warmAsToast, byTheSmile, moreToItThanThat, nobodyKeptStill, allTheWayRound, everythingInItsPlace, aBitOfAMood, oneElephant, aRedBow, threeStops, theBlueSlates, noDeliveries, aTideMark, theLastLine, theOnlyKey, theLittleRiver, brassStar, isel, firstCrossing, bothEnds};
+        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope, sameRoad, gapInTheStars, readyOrNot, notAHouse, fiveLegs, middleHighLow, inCaseSomebodyCame, whoStandsBehindWhom, tryingNotToLaugh, startingWithTheWashingUp, veryGoodLantern, kitesBoatsTrainsAndCake, theOneWhoWentFirst, readyOrNotHereICome, theOnesThatAreUs, slightlyLate, somebodyLitTheirs, warmAsToast, byTheSmile, moreToItThanThat, nobodyKeptStill, allTheWayRound, everythingInItsPlace, aBitOfAMood, oneElephant, aRedBow, threeStops, theBlueSlates, noDeliveries, aTideMark, theLastLine, theOnlyKey, theLittleRiver, brassStar, isel, firstCrossing, bothEnds, aLooseEnd, aSmallShoe};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
     const Prints pages = witnessed(p);
     if (p->again && row) { // Second in the book, so the last page is still the latest news

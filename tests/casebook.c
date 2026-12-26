@@ -11,6 +11,7 @@ int caseNotice(void) {
         (g.p.flags & DEED) && !g.p.riverCase,
         (g.p.city & TOLD_QUILL) && !g.p.minuteCase,
         (g.p.hold & OWL_BADGE) && !g.p.trials,
+        (g.p.flags & DEED) && !g.p.braid,
     };
     _Static_assert(COUNT(expected) == QUEST_COUNT-Q_CASE, "Check new invitations on the old notice boards");
     int end = g.index.count;

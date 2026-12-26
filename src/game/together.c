@@ -1,4 +1,5 @@
 #include "conversations.h"
+#include "formation.h"
 #include <stdio.h>
 
 const Trick petTricks[ALL_TRICKS] = {
@@ -71,7 +72,8 @@ int nextTrick(const Save *p) { // For somebody who's your best friend already
     return -1;
 }
 bool walkingWithYou(const Save *p) {
-    return outWalking(p) && goodForTwo(p->area) && !p->riding;
+    return outWalking(p) && goodForTwo(p->area) && !p->riding &&
+           (p->area != SNOW_FAIR || p->braid);
 }
 static void tell(Game *g, const char *line) {
     g->page = TALK;
@@ -83,9 +85,8 @@ static void tell(Game *g, const char *line) {
 static void behind(Game *g) {
     Together *n = &g->together;
     n->area = g->p.area;
-    n->x = g->p.x - 1.2f * sinf(g->p.yaw), n->z = g->p.z - 1.2f * cosf(g->p.yaw);
-    if (solid(g->p.area, n->x, n->z, .3f))
-        n->x = g->p.x, n->z = g->p.z;
+    Point start = walkArrival(g, false);
+    n->x = start.x, n->z = start.z;
     n->yaw = g->p.yaw;
     n->pace = 0;
     for (int i = 0; i < STEPS_BEHIND; i++)
@@ -407,18 +408,26 @@ void togetherTick(Game *g) {
     n->wasX = p->x, n->wasZ = p->z;
     n->moving = false;
     float sx = p->x + 1.05f * cosf(p->yaw) - .75f * sinf(p->yaw), sz = p->z - 1.05f * sinf(p->yaw) - .75f * cosf(p->yaw), high = surface(p->area, p->x, p->z);
+    Point front;
+    bool leading = finderStep(g, FIND_MATE, &front);
+    if (leading)
+        sx = front.x, sz = front.z;
+    else if (p->braid & WALK_CLOSE) {
+        sx = p->x + .86f * cosf(p->yaw) - .81f * sinf(p->yaw);
+        sz = p->z - .86f * sinf(p->yaw) - .81f * cosf(p->yaw);
+    }
     bool room = true;
     for (int i = 1; i <= 5 && room; i++) {
         float u = i / 5.f, x = n->x + (sx - n->x) * u, z = n->z + (sz - n->z) * u;
         room = !solid(p->area, x, z, .36f) && fabsf(surface(p->area, x, z) - high) < .8f && dist(x - p->x, z - p->z) > .62f;
     }
     float far = dist(p->x - n->x, p->z - n->z), off = dist(sx - n->x, sz - n->z);
-    if (n->still > 45 && far > .7f && far < 3.2f) {
+    if (!leading && n->still > 45 && far > .7f && far < (p->braid & WALK_CLOSE ? 1.64f : 3.2f)) {
         // You've stopped, so they have. Turn round, and that's where they'll be.
     } else if (room && far < 4) {
         if (off > .5f || (n->pace > .3f && off > .06f))
             walkOn(n, sx, sz, clamp(.06f * off, .008f, .15f));
-    } else if (far > 1.5f) {
+    } else if (far > (p->braid & WALK_CLOSE ? 1.21f : 1.5f)) {
         int best = n->step;
         float near = 1e9f;
         for (int i = 0; i < STEPS_BEHIND; i++) {

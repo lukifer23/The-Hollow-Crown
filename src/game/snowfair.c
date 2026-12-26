@@ -51,6 +51,10 @@ bool validFairBest(unsigned v) {
     return (v & 15) <= HOOPS && (v >> 4 & 15) <= TIN_MEN && (v >> 8 & 127) <= 100 && !(v >> 15);
 }
 bool validSnowfair(const Save *p) {
+    // The lane awards the visit before the first save. An area change
+    // alone must never put a newcomer beside the dishes or the bench.
+    if ((p->area == SNOW_FAIR || p->area == SHED_ROOM) && !(p->made & SAW_SNOWFAIR))
+        return false;
     unsigned have = p->made / HAS_LANTERN & ((1 << TREE_LANTERNS) - 1), up = p->made / LANTERN_UP & ((1 << TREE_LANTERNS) - 1);
     if (p->made >> 31 || (p->made && !(p->made & SAW_SNOWFAIR)) || up & ~have || dishesOut(p) > FEAST_DISHES || !validFairBest(p->fairBest) || (p->fairBest && !p->made))
         return false;

@@ -1020,6 +1020,9 @@ void underMap(Game *g) {
         rect(mx(-1.4f), my(11.8f), mx(1.4f) - mx(-1.4f), my(9) - my(11.8f), 0x5f9a78, 255);
         source(HOOP_STALL, I_SUN, hasLantern(p, STAR_LANTERN) ? TEAL : GOLD);
         source(BELL_POLE, I_SPARK, hasLantern(p, MOON_LANTERN) ? TEAL : GOLD);
+        for (int k=MITTEN_TUFT; k<=FOX_DEN; ++k)
+            if (braidSite(p,k))
+                source(k, I_PAW, GOLD);
         source(SNOW_ALLEY, I_FAR, hasLantern(p, SNOW_LANTERN) ? TEAL : GOLD);
         source(SHED_DOOR, I_HAMMER, madeCount(p) == HAND_MADE && hasLantern(p, FISH_LANTERN) && hasLantern(p, OWL_LANTERN) && hasLantern(p, DRAGON_LANTERN) ? TEAL : GOLD);
         source(GREAT_TREE, I_LAMP, lanternsUp(p) == TREE_LANTERNS ? TEAL : GOLD);
@@ -1360,6 +1363,8 @@ void underMap(Game *g) {
     case SHED_ROOM:
         rect(mx(-1.7f), my(2.9f), mx(1.7f) - mx(-1.7f), my(1.5f) - my(2.9f), 0xc48a54, 255);
         source(WORK_BENCH, I_HAMMER, madeCount(p) == HAND_MADE ? TEAL : GOLD);
+        if (braidOpen(p))
+            source(BRAID_RACK, I_PAW, p->braid & FOX_HOME ? TEAL : GOLD);
         source(SHED_MIRROR, I_PEOPLE, CREAM);
         source(BOBBIN, I_HEART, CREAM);
         line = "Twelve things to make by hand, and three lanterns for the great tree. Any stitch will do.";
