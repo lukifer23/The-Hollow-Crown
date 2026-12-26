@@ -396,6 +396,19 @@ void weatherRound(const Game *g) {
         }
     day = now;
     homeward(t);
+    if (roostBuilt(&g->p) && g->winds.goal == GO_ROOST) {
+        // Six warm landing lights under a pitched roof, open to both sides.
+        V m = aloft(windGoals[GO_ROOST]);
+        for (int side = -1; side <= 1; side += 2) {
+            V eave = {m.x + side*5.5f, m.y + 3.1f, m.z};
+            limb(eave, (V){m.x, m.y + 6.9f, m.z}, .31f, .31f, 7, 0xd95332);
+            limb(eave, (V){eave.x, m.y - 5.6f, m.z}, .18f, .23f, 7, 0x884728);
+            for (int j = 0; j < 3; j++) {
+                V lamp = {eave.x, m.y + 2 - j * 2.5f, m.z};
+                limb(lamp, (V){lamp.x, lamp.y - 1, lamp.z}, .39f, .42f, 6, 0xffd267);
+            }
+        }
+    }
     cupboardDoor(g, t);
     stuckOnes(g, t);
     gate(t);
@@ -692,7 +705,7 @@ void roundPanel(const Game *g) {
         peakPanel(g);
         return;
     }
-    static const char *const names[WIND_GOALS] = {"The Thursday Geese", "A picnic blanket", "Somebody stuck", "Somebody crying", "The Airing Cupboard", "Home to Hop Hill", "The Grumbling Peak", "The Shuttle", "The red kite", "The Reed Loft"};
+    static const char *const names[WIND_GOALS] = {"The Thursday Geese", "A picnic blanket", "Somebody stuck", "Somebody crying", "The Airing Cupboard", "Home to Hop Hill", "The Grumbling Peak", "The Shuttle", "The red kite", "The Reed Loft", "The Dragon House"};
     const WindTrip *w = &g->winds;
     const Save *p = &g->p;
     const WindSpot q = goalSpot(g);

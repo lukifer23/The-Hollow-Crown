@@ -75,6 +75,10 @@ phrases = {
     "holdsteady": ("Dm C Bb A","a . f d - . / g . e c - . / f . d bb - . / a - c# e - ."),
     # The two scores in the loft use the same three notes as the stops.
     # D5 D4 A4 to open the way home, D4 D5 D4 in the passage behind.
+    # A bell, two steps up the stair and one long breath. Leave room for the fire.
+    "sixbeds": ("G D Em C", "b - . g a b / a . d f# - . / g - b e - . / g - e c - ."),
+    "lastround": ("Em Bm C D", "b - e g . a / b - f# d - . / e g . a - g / f# - a d - ."),
+    "offduty": ("G C D G", "b - . g a b / C - . e g . / a . f# d - . / g - - . . ."),
     "thisend": ("D G Bm A", "D - d a - . / b - . g . a / f# a b D - b / a - - . . ."),
     "otherend": ("D Bm G A", "d . D d - . / f# - . a b . / b - a g . d / e - - . . ."),
     "letgo": ("G A Bm D", "g b . D - . / C# . e a - . / b . a f# - e / d - - . . ."),
@@ -392,6 +396,7 @@ pieces = [
     ("ROUNDWEGO", 138, "reed", "harp", "roundwego overthetop _roundwego mindthegoose roundwego overthetop _mindthegoose roundwego"),
     ("FOLDED", 84, "mallet", "reed", "foldednicely youcantfold _foldednicely youcantfold foldednicely _youcantfold"),
     ("CROSS", 144, "viol", "bass", "stormriders holdsteady _stormriders stormriders holdsteady _holdsteady stormriders holdsteady"),
+    ("OFFDUTY", 84, "harp", "bell", "sixbeds lastround _sixbeds sixbeds _lastround offduty"),
     ("REEDLOFT", 102, "harp", "reed", "thisend otherend _thisend thisend otherend letgo"),
     ("ELEPHANTS", 88, "mallet", "harp", "oneelephant howfaraway _oneelephant oneelephant howfaraway _howfaraway oneelephant"),
     ("SITSTILL", 92, "harp", "reed", "sitverystill lookatthat _sitverystill pencilsharp sitverystill _lookatthat pencilsharp sitverystill"),

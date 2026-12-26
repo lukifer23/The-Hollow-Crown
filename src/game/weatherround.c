@@ -26,6 +26,8 @@ bool goalOpen(const Save *p, int goal) { // Anything the D-pad can take you to
         return (p->loft & (FURL_ASKED | FURL_FOUND)) == FURL_ASKED;
     if (goal == GO_LOFT)
         return p->loft & FURL_ASKED;
+    if (goal == GO_ROOST)
+        return roostBuilt(p);
     if (goal == GO_PEAK)
         return p->peak & PEAK_ASKED;
     return goal == GO_RACE || goal == GO_HOME || (goal == GO_CUPBOARD ? p->winds & LABEL_GOT << HANKY_LABEL : !(p->winds & (unsigned)LABEL_GOT << goal));
@@ -296,7 +298,7 @@ static void steer(Game *g, Cmd c) {
     if (t->steer) {
         const WindSpot s = goalSpot(g);
         const float dx = s.x - t->x, dz = s.z - t->z, d2 = dist(dx, dz), angle = remainderf(atan2f(dx, dz) - t->yaw, 2 * PI);
-        const bool through = there ? t->peak.goal == AT_PEAK_HOME : t->racing || t->goal == GO_SHUTTLE || t->goal == GO_LOFT || t->goal == GO_CUPBOARD || t->goal == GO_HOME || t->goal == GO_RACE;
+        const bool through = there ? t->peak.goal == AT_PEAK_HOME : t->racing || t->goal == GO_SHUTTLE || t->goal == GO_LOFT || t->goal == GO_CUPBOARD || t->goal == GO_HOME || t->goal == GO_ROOST || t->goal == GO_RACE;
         turn = d2 > 1.5f ? clamp(angle * .2f, -f->turn, f->turn) : 0;
         speed = f->fast * (t->racing ? 1 : .82f) * clamp(1.3f - fabsf(angle), .2f, 1); // No hurry, unless there are geese
         if (!through)
@@ -389,6 +391,10 @@ void roundInput(Game *g, Cmd c) {
         return;
     if (!goalOpen(&g->p, GO_KITE) || far(t, windGoals[GO_KITE]) >= 8)
         help(g);
+    if (t->goal == GO_ROOST && roostBuilt(&g->p) && far(t, windGoals[GO_ROOST]) < 6.5f) {
+        landRoost(g);
+        return;
+    }
     if (crossFlight(g, c))
         return;
     if (g->p.peak & PEAK_ASKED && far(t, windGoals[GO_PEAK]) < 7) {

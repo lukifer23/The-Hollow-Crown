@@ -11,6 +11,8 @@ static const Later stories[] = {
         "A page with one word on it. 'DRAGON.' And on the back: 'There's more to it than that. Come and see me?   - Ivi'"},
     [Q_WINDS - Q_POST] = {windsOpen, windChapter, windTask, windHint, windAsk, offsetof(Save, winds),
         "A forecast, crossed out, and crossed out again. At the bottom it says, 'STUCK. Come and see me. Bring wings.   - Izzy'"},
+    [Q_ROOST - Q_POST] = {roostOpen, roostChapter, roostTask, roostHint, roostAsk, offsetof(Save, roost),
+        "A drawing on the back of a bill. Six beds, a door as high as a haystack and, in Talla's hand, 'Room by your cottage?'"},
     [Q_CROSS - Q_POST] = {crossOpen, crossChapter, crossTask, crossHint, crossAsk, offsetof(Save, loft),
         "There's a length of string in the envelope. 'I'm still holding the other end.   - Wobble'"},
     [Q_PEAK - Q_POST] = {peakOpen, peakChapter, peakTask, peakHint, peakAsk, offsetof(Save, peak),
@@ -23,6 +25,22 @@ const Later *laterStory(int quest) {
     if (quest < Q_POST || quest >= QUEST_COUNT)
         return NULL;
     return &stories[quest - Q_POST];
+}
+// Crosswinds and the Peak branch off from Wings and Weather. A rider
+// who has helped Furl still needs the storm before starting the house.
+int laterFirst(const Save *p, int id) {
+    while (id > Q_POST && !laterStory(id)->open(p)) {
+        switch (id) {
+        case Q_ROOST:
+            if (!(p->flags & DEED) && completed(p, Q_PEAK))
+                return Q_BELL; // Orrin may still have the cottage key.
+            id = Q_PEAK;
+            break;
+        case Q_CROSS: id = Q_WINDS; break;
+        default: --id; break;
+        }
+    }
+    return id == Q_POST ? postFirst(p) : id;
 }
 bool laterBegun(const Save *p, int quest) {
     return *(const unsigned *)((const char *)p + laterStory(quest)->bits) != 0;

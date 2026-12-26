@@ -2080,6 +2080,68 @@ def the_reeds(a):
     a.line(RUST, 2, (30, 184), (61, 152), (85, 144), (108, 152), (139, 184))
 
 
+def blue_slates(a):
+    # Look down a very steep roof. The pawprint was made before the kiln.
+    a.stars()
+    a.halo(43, 57, 50)
+    a.disc(43, 57, 24, MILK)
+    a.ridge(109, PINE, MINT)
+    for x, y in ((30,111), (16,123), (153,94), (139,116)):
+        a.fir(x,y,69,INK)
+    a.poly(INK, (-8,133), (109,53), (184,125), (172,193), (-8,193))
+    for j in range(3,-1,-1):
+        for i in range(-1,5):
+            x = i*47 - j*9 + 7
+            y = 103 - i*16 + j*35
+            c = "#337ab2" if (i,j) in ((2,1),(1,2)) else WINE
+            edge = MINT if c == SEA else POP
+            a.poly(INK, (x,y), (x+55,y-18), (x+45,y+29), (x+33,y+42), (x+7,y+47), (x-8,y+37))
+            a.poly(c, (x+3,y+2), (x+50,y-15), (x+42,y+27), (x+31,y+37), (x+8,y+43), (x-4,y+36))
+            a.line(edge, 3, (x-1,y+34), (x+9,y+40), (x+31,y+34), (x+39,y+26))
+    a.line(INK,14,(-8,113),(154,58))
+    a.line(HONEY,6,(-8,111),(154,56))
+    for x,y,r in ((111,132,7),(103,122,3),(113,119,3),(123,120,3)):
+        a.disc(x,y+2,r,HONEY)
+        a.disc(x,y,r,INK)
+    a.flare(84, 54, MILK, 11)
+    a.flare(72, 30, MILK, 5)
+
+
+def no_deliveries(a):
+    # A very small key beside the sleeping post dragon. A wing is a blanket too.
+    a.stars()
+    for r, c in ((64, INK), (60, GILT), (57, WINE), (52, INDIGO)):
+        a.disc(84,89,r,c)
+    a.disc(64,58,17,MILK)
+    a.disc(72,52,15,INDIGO)
+    for x,y in ((88,48),(103,57),(42,85),(115,73),(81,73)):
+        a.flare(x,y,GILT,5)
+    a.line(INK,4,(23,89),(148,89))
+    a.line(INK,4,(84,29),(84,89))
+    a.poly(INK,(0,134),(48,119),(93,108),(170,116),(170,200),(0,200))
+    a.poly(PINE,(0,145),(62,128),(168,130),(168,200),(0,200))
+    for i in range(3):
+        a.line(SEA,4,(16,148+10*i),(44,157+10*i),(92,145+10*i),(163,152+10*i))
+    a.disc(110,119,39,RUST,INK,5)
+    a.poly(INK,(82,116),(115,75),(153,68),(139,91),(145,123),(114,111),(103,134))
+    a.poly(POP,(91,112),(117,80),(145,74),(134,89),(138,114),(113,106),(103,126))
+    a.line(WINE,4,(104,126),(118,83),(134,89))
+    a.poly(INK,(55,100),(42,71),(79,91),(103,63),(94,112))
+    a.poly(GILT,(59,97),(51,82),(71,92),(94,76),(89,104))
+    a.disc(70,114,30,POP,INK,5)
+    a.disc(46,131,20,HONEY,INK,5)
+    a.disc(49,126,15,HONEY)
+    a.line(INK,4,(52,109),(60,114),(69,110))
+    a.disc(38,127,3,INK)
+    a.line(INK,4,(41,142),(57,142),(69,135))
+    for c, w in ((INK,11),(GILT,5)):
+        a.line(c,w,(99,156),(137,143),(139,152))
+        a.line(c,w,(126,147),(129,155))
+    a.disc(92,158,13,GILT,INK,3)
+    a.disc(92,158,5,INK)
+    a.flare(133,140,MILK,7)
+
+
 def through_the_middle(a):
     # Straight up, through the middle of it, and there's the sky.
     for r,c in ((92,INK),(86,SEA),(74,INK),(69,WINE),(58,INK),(54,SEA),(44,INK),(40,GILT)):
@@ -2138,11 +2200,12 @@ def main():
     pages[70:70] = [(all_the_way, INDIGO, SEA), (in_its_place, WINE, POP)]
     pages[72:72] = [(storm_with_a_name, INDIGO, WINE), (through_the_middle, INDIGO, SEA)]
     pages[74:74] = [(a_red_bow, INDIGO, SEA), (the_reeds, WINE, INDIGO)]
-    assert len(pages)==79
+    pages[76:76] = [(blue_slates, INDIGO, SEA), (no_deliveries, INDIGO, WINE)]
+    assert len(pages)==81
     # As many rows as it takes. The game counts the same way.
     art = Image.new("RGB", (W*8, H*((len(pages)+7)//8)), INK)
     for i, (carve, top, bottom) in enumerate(pages):
-        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<50 else i-38 if i<52 else i+60 if i<76 else i-62, top, bottom)
+        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<50 else i-38 if i<52 else i+60 if i<78 else i-64, top, bottom)
         carve(page)
         art.paste(page.finish(), (i%8*W, i//8*H))
     target = Path("build")

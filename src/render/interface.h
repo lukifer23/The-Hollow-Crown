@@ -120,9 +120,6 @@ enum {
     PRINT_COUNT,
     PRINT_COLS = 8,
     PRINT_ROWS = (PRINT_COUNT + PRINT_COLS - 1) / PRINT_COLS,
-    SHEET_ROWS = 4, // They go to the screen a sheet at a time, so there can be as many as anybody likes
-    SHEET_PRINTS = SHEET_ROWS * PRINT_COLS,
-    PRINT_SHEETS = (PRINT_ROWS + SHEET_ROWS - 1) / SHEET_ROWS,
     PRINT_W = 168,
     PRINT_H = 192
 };

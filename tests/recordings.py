@@ -1,4 +1,6 @@
 """Check reuse, tampering, regeneration and interruptions on a tiny local set."""
+import hashlib
+import lzma
 import os
 from pathlib import Path
 import shutil
@@ -6,12 +8,58 @@ import subprocess
 import tempfile
 
 
+def packing(root):
+    dest = root / "build/hollow-crown-preview"
+    dest.mkdir()
+    packed = dest / "journeys.tar.xz"
+    stamp = root / "build/.journeys.sha256"
+    raw = root / "build/inscribe.txt"
+    program = root / "tools/journeys.sh"
+
+    def pack(reuse=False, fail=False):
+        command = subprocess.run(["bash", "tools/journeys.sh"], cwd=root, capture_output=True)
+        assert bool(command.returncode) == fail, command.stderr
+        assert (b"Verified the full archive" in command.stdout) == reuse, command.stdout
+
+    pack()
+    original = packed.read_bytes()
+    fields = (dest / "journeys.list").read_text().splitlines()
+    assert [line.split()[0] for line in fields] == ["adventure", "inscribe", "ridge", "visor"]
+    pack(True)
+    packed.write_bytes(original[:-1])
+    pack()
+    assert original == packed.read_bytes()
+    with program.open("a") as output:
+        output.write("\n# Change packing instructions\n")
+    pack()
+    pack(True)
+    # Even matching receipt bytes and a valid XZ stream are insufficient.
+    # The complete decoded stream must still match the current tar.
+    packed.write_bytes(lzma.compress(lzma.decompress(original) + b"extra"))
+    receipt = subprocess.check_output(
+        ["sha256sum", "tools/journeys.sh", "build/hollow-crown-preview/journeys.tar.xz"], cwd=root,
+    )
+    stamp.write_bytes(receipt)
+    pack()
+    assert original == packed.read_bytes()
+    before = raw.read_bytes()
+    raw.write_bytes(before + b"1 2 3 4\n")
+    pack(fail=True)
+    assert packed.read_bytes() == original and not list(root.glob("build/packing.*"))
+    raw.write_bytes(before.replace(b"0", b"1", 1))
+    pack()
+    assert packed.read_bytes() != original
+    assert hashlib.sha256(raw.read_bytes()).hexdigest() in (dest / "journeys.list").read_text()
+    pack(True)
+    print("PASS complete tar comparison, recovery from damaged archive and changed recordings")
+
+
 def check():
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
         for name in ("tests", "tools", "build"):
             (root / name).mkdir()
-        for name in ("trace.sh", "replays.sh", "tour.py", "views.py", "visor.py"):
+        for name in ("trace.sh", "replays.sh", "journeys.sh", "tour.py", "views.py", "visor.py"):
             shutil.copy(Path("tools") / name, root / "tools")
         (root / "tests/routes.txt").write_text("inscribe\n")
         game = root / "build/adventure"
@@ -62,6 +110,7 @@ printf 'high 0 0 0 0 0\\nlater 1 0 0 0 0\\n' >"$1/points.txt"
         run(True)
         run(False)
         assert (root / "build/ridge.txt").is_file()
+        packing(root)
     print("PASS recording reuse, forced recording, content and recipe changes, interruption and repair")
 
 

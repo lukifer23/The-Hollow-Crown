@@ -6,6 +6,47 @@
 #include "../src/render/scenery.c"
 #include <assert.h>
 #include <time.h>
+#include "roads.h"
+
+// Independent of the SIMD implementation. Each extreme must belong to
+// this range, even for short runs and runs not divisible by four.
+static void sameBox(const Vertex *data, int n) {
+    const Bounds b = measure(data, n);
+    if (!n) {
+        assert(b.lo.x > b.hi.x && b.lo.y > b.hi.y && b.lo.z > b.hi.z);
+        return;
+    }
+    unsigned seen = 0;
+    for (int j = 0; j < n; ++j) {
+        const Vertex p = data[j];
+        assert(p.x >= b.lo.x && p.x <= b.hi.x && p.y >= b.lo.y && p.y <= b.hi.y &&
+               p.z >= b.lo.z && p.z <= b.hi.z);
+        seen |= (p.x == b.lo.x) | (p.x == b.hi.x) << 1 | (p.y == b.lo.y) << 2 |
+                (p.y == b.hi.y) << 3 | (p.z == b.lo.z) << 4 | (p.z == b.hi.z) << 5;
+    }
+    assert(seen == 63);
+}
+
+static void sameRoads(int area) {
+    for (int i = 0; i < CHUNKS; ++i) {
+        int x = i % 8 * 16 - 64, z = i / 8 * 16 - 40;
+        Parcel p;
+        nearbyRoads(&p, area, x, z);
+        const Parcel fallback = {.area = area, .n = -1};
+        for (int k = 0; k < 17 * 17; ++k) {
+            float a = x + k % 17, b = z + k / 17;
+            bool trail = onTrail(area, a, b, 0);
+            assert(onLocalRoad(&p, a, b) == trail && onLocalRoad(&fallback, a, b) == trail);
+            if (area == MARCH) {
+                float full = marchStreet(a, b), clipped = quayEdge(&p, a, b);
+                // Water beyond the interpolation margin only needs a sign.
+                if (full >= -1.5f || clipped >= -1.5f)
+                    assert(full == clipped);
+                assert(quayEdge(&fallback, a, b) == full);
+            }
+        }
+    }
+}
 
 static unsigned district(int area) {
     static uint16_t indices[REMOTE_CORNERS];
@@ -20,6 +61,10 @@ static unsigned district(int area) {
         buildPart(area, i, total);
         cpu[i < CHUNKS ? 0 : i == MONUMENTS ? 1 : 2] += (clock() - start) * (1000.0 / CLOCKS_PER_SEC);
         assert(total + nv <= REMOTE_CORNERS && nv % 3 == 0);
+        sameBox(verts, nv);
+        if (nv >= 35)
+            for (int n = 31; n <= 34; n++)
+                sameBox(verts + 1, n);
         start = clock();
         int end = weld(&writing->welded, verts, nv, total, used, packed);
         cpu[3] += (clock() - start) * (1000.0 / CLOCKS_PER_SEC);
@@ -52,6 +97,10 @@ int main(void) {
     const int regions[] = {LANDSCAPES(REGION)};
 #undef REGION
     assert(regions[0] == FIELD);
+    sameBox(NULL, 0);
+    for (int i = 1; i < COUNT(regions); i++)
+        sameRoads(regions[i]);
+    puts("PASS roads, fallback, quay edges across every district");
     for (int i = 1; i < COUNT(regions); i++)
         first[i] = district(regions[i]);
     for (int i = COUNT(regions) - 1; i > 0; i--)

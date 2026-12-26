@@ -737,6 +737,16 @@ void hud(Game *g) {
                                   : liveSite(g, g->dialog).name;
         if (g->dialog == HIGH_RELAY && (p.knock & HEARD_SEDGE))
             speaker = "Sedge  /  Drowned March";
+        else if (g->dialog >= ROOST_BED && g->dialog < ROOST_BED + ROOST_GUESTS)
+            speaker = roostName(g->dialog - ROOST_BED);
+        else if (g->dialog == ROOST_DOOR)
+            speaker = "The Dragon House";
+        else if (g->dialog == BED && roostBuilt(&p))
+            speaker = "In the morning";
+        else if (g->dialog >= ROOST_TABLE && g->dialog <= ROOST_BOOK)
+            speaker = (const char *[]){"The breakfast tray", "The warm brush", "The story book"}[g->dialog - ROOST_TABLE];
+        else if (g->dialog == ROOST_GUESTBOOK)
+            speaker = "The guest book";
         else if (g->dialog == COPY_BELL)
             speaker = "The glass drum";
         else if (g->dialog == REED_BELL)

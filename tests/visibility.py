@@ -108,3 +108,4 @@ compare("warmrock", "myBestHandwriting mindThePaving warmAsToast tailPlease thre
 compare("postroads", "whoAreTheLampsFor thereIsAKettle theFastOnes waxAndStamp notMuchOfIt aCrinkle asFarAsTheLight aBiggerBasket theyAllFit somebodyLitTheirs".split())
 compare("hereicome", "somethingLoud everybodyCame theDarkBit justEyes shhh doYouKnowWhatElse sayItWithUs hereICome everythingThereIs joinThemUp whatsItCalled theOnesThatAreUs".split())
 compare("crosswinds", "bothFeetOffTheGround theTailOfTheKite bestSoFar threadTheNeedle acrossTheWind ourFirstTime aRedBow catchTheString holdOnTight theQuietWay redSails insideTheCloud theKiteKeeper readingMusic theWayHome oneMoreNote laundryChute letGo sunOnAString".split())
+compare("roost", "markedInChalk holdThePost blueSlates firstMorning aHighDoor sixBeds parcelPost roomToLand addressedToHim theLittleBell noDeliveries aLightOutside anotherKey theSchoolBell flyingWithNan sixLittleLights homeWithNan keysInTheMorning".split())

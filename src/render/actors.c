@@ -890,6 +890,8 @@ void scene(Game *g) {
         cupboardScene(g);
     else if (a == HOP_HILL)
         (roundUp(g) ? weatherRound : hillScene)(g);
+    else if (a == DRAGON_HOUSE)
+        roostScene(g);
     else if (a == REED_LOFT)
         reedScene(g);
     else if (a == AIRING)

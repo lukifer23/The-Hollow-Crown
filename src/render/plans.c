@@ -1084,6 +1084,20 @@ void underMap(Game *g) {
                                            : "Somebody gray is standing up the path from the teapot. She's got a list.";
         break;
     }
+    case DRAGON_HOUSE: {
+        const Point chair = roostSeat(p);
+        rect(mx(chair.x-.86f), my(chair.z+.43f), mx(chair.x+.86f)-mx(chair.x-.86f),
+             my(chair.z-.43f)-my(chair.z+.43f), 0xc18a5e, 255);
+        for (int i = 0; i < ROOST_GUESTS; i++)
+            source(ROOST_BED + i, I_PAW, roostGuest(p) == i ? GOLD :
+                   roostStays(p) & (1 << i) ? TEAL : MUTED);
+        source(ROOST_OUT, I_HOME, CREAM);
+        source(ROOST_BOOK, I_BOOK, GOLD);
+        source(ROOST_TABLE, I_SPARK, p->roost & ROOST_FED ? MUTED : CREAM);
+        source(ROOST_BASIN, I_SPARK, p->roost & ROOST_WASHED ? MUTED : TEAL);
+        source(ROOST_LAUNCH, I_UPDRAFT, TEAL);
+        break;
+    }
     case REED_LOFT:
         for (int k = -1; k <= 1; k += 2) {
             float x = k * 3.05f;
@@ -1788,6 +1802,7 @@ void underMap(Game *g) {
           : p->area == SORTING_ROOM             ? "Under the old tower"
           : p->area == OLD_ROAD                 ? "The round door"
           : p->area == WARM_ROCK                ? "The old post road"
+          : p->area == DRAGON_HOUSE             ? "Out to the cottage"
           : p->area == REED_LOFT                ? "Down to Hop Hill"
           : p->area == AIRING                   ? "Down to Hop Hill"
           : p->area == SHED_ROOM                ? "Out to the fair"

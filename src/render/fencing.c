@@ -6,7 +6,7 @@ typedef struct {
     int tick;
     GuardPose pose;
 } Key;
-#define IDLE {{.414, .822, .24}, {-.36, .72, .104}, -.04, 0, 0, .389, .357, -1.02, 0}
+#define IDLE {{.426, .866, .214}, {-.36, .72, .104}, -.04, 0, 0, .445, .468, -1.218, 0}
 #define ASH {{.36, .72, .104}, {-.391, .904, .236}, .06, 0, 0, -.169, .01, .399, 0}
 #define RILL {{.432, .96, .217}, {-.36, .72, .104}, -.06, 0, 0, 0, .096, -.189, 0}
 // clang-format off
@@ -268,7 +268,7 @@ static float poised(int remaining) {
 void carryWeapon(Pose *p, const Game *g) {
     // No combat in a house. Leave the wrist clasp visible, including on
     // Continue, when the saved loadout has already primed the hand.
-    if (g->page == PLAY && (g->p.area == HOME || g->p.area == INN))
+    if (g->p.area == DRAGON_HOUSE || (g->page == PLAY && (g->p.area == HOME || g->p.area == INN)))
         return;
     const Sequence *a = &g->fight.action;
     p->form = a->form;
@@ -357,7 +357,8 @@ static GuardPose carriedBlade(const Pose *p, GuardPose a, float swing, float eff
     side.right.x += .052f * effort;
     side.right.y += .06f * effort - .05f * swing;
     side.yaw += .06f * effort + .09f * swing;
-    side.bend += .06f * swing - .165f * effort;
+    // Lift the point as soon as the first foot comes forward.
+    side.bend += .06f * swing - .165f * effort - .078f * clamp(4 * effort, 0, 1);
     side.roll -= .22f * effort - .1f * swing;
     run.right = (V){.529f, .853f + .03f * swing, -.113f - .11f * swing};
     run.left.y += .04f;

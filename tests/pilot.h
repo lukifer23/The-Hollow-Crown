@@ -147,6 +147,8 @@ void oldRoadHome(void);
 void upHopHill(void);
 void crossChecks(void);
 void crossWalk(void);
+void roostChecks(void);
+void roostWalk(void);
 void peakChecks(void); // See peak.c
 void peakWalk(void);
 void wingsChecks(void); // See winds.c

@@ -113,6 +113,7 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [BACK_CUPBOARD] = {"The Back of the Cupboard", CUP_WIDE, CUP_DEEP, true},
                              [SORTING_ROOM] = {"The Sorting Office", OFFICE_WIDE, OFFICE_DEEP, true},
                              [OLD_ROAD] = {"The Old Post Road", ROAD_WIDE, ROAD_DEEP, false},
+                             [DRAGON_HOUSE] = {"The Dragon House", ROOST_WIDTH, ROOST_DEPTH, true},
                              [REED_LOFT] = {"The Reed Loft", 9, 8, true},
                              [AIRING] = {"The Airing Cupboard", 6, 5, true},
                              [WARM_ROCK] = {"Warm Rock", WARM_WIDE, WARM_DEEP, false},
@@ -913,6 +914,21 @@ const Site sites[SITES] = {
     [WIND_BOARD] = {HOP_HILL, 5.9f, 4.6f, 0x9fdcf0, "Ring for a ride", ""},
     [PICNICKERS] = {HOP_HILL, 7.1f, -4.9f, 0xffc8a0, "Prickle and Nettle  /  Picnic", ""},
     [WOBBLE] = {HOP_HILL, 7.6f, .4f, 0xfff6e6, "Wobble  /  Staying down here", ""},
+    [ROOST_DOOR] = {FIELD, 14.84f, ROOST_Z, 0xffc55e, "Talla's drawing", ""},
+    [ROOST_OUT] = {DRAGON_HOUSE, 0, -8.6f, 0xffc55e, "Out to the cottage", ""},
+    [ROOST_TABLE] = {DRAGON_HOUSE, -3.5f, 6.9f, 0xf19c5c, "Take a tray", ""},
+    [ROOST_BASIN] = {DRAGON_HOUSE, 3.5f, 6.9f, 0xa6dee7, "Take a warm brush", ""},
+    [ROOST_BOOK] = {DRAGON_HOUSE, 0, 6.3f, 0xffda83, "A bedtime story", ""},
+    [ROOST_LAMP] = {DRAGON_HOUSE, -3.4f, -7.6f, 0xffd770, "Change lamps and rugs", ""},
+    [ROOST_SEAT] = {DRAGON_HOUSE, -1.8f, -7.6f, 0xffd770, "Arrange the furniture", ""},
+    [ROOST_GUESTBOOK] = {DRAGON_HOUSE, 1.9f, -7.6f, 0xf2d295, "Sign for a visitor", ""},
+    [ROOST_LAUNCH] = {DRAGON_HOUSE, 3.6f, -7.6f, 0x89eaf0, "Fly the Weather Round", ""},
+    [ROOST_BED + 0] = {DRAGON_HOUSE, -5.2f, -5.0f, 0xffdf91, "Parcel's bed", ""},
+    [ROOST_BED + 1] = {DRAGON_HOUSE, 5.2f, -5.0f, 0xffdf91, "Nan Scorch's bed", ""},
+    [ROOST_BED + 2] = {DRAGON_HOUSE, -5.2f, 0.0f, 0xffdf91, "Bluebell's bed", ""},
+    [ROOST_BED + 3] = {DRAGON_HOUSE, 5.2f, 0.0f, 0xffdf91, "Rusty's bed", ""},
+    [ROOST_BED + 4] = {DRAGON_HOUSE, -5.2f, 5.0f, 0xffdf91, "Fizz's bed", ""},
+    [ROOST_BED + 5] = {DRAGON_HOUSE, 5.2f, 5.0f, 0xffdf91, "Sleet's bed", ""},
     [LOFT_OUT] = {REED_LOFT, 0, -7.1f, 0xffd66e, "Down to Hop Hill", ""},
     [LOFT_WEST] = {REED_LOFT, -6.1f, 1.9f, 0xd9ac6d, "Raise the left reed", ""},
     [LOFT_MIDDLE] = {REED_LOFT, 0, 1.9f, 0x96d0d8, "Raise the middle reed", ""},
@@ -1551,6 +1567,25 @@ bool goodForTwo(int area) {
 bool couldBeIn(int id, int area) {
     return sites[id].area == area || id == DOT || (id == WALK_MATE && goodForTwo(area)) || (id >= HOBB && id <= TOLL_RULE);
 }
+// Only membership depends on the area alone. In particular, a person
+// can move between the forge, the inn and a concert in the same village.
+// Keep a single scratch list and preserve site order for tied prompts.
+const uint16_t *localSites(int area, int *count) {
+    _Static_assert(SITES <= UINT16_MAX, "each site must fit in the local list");
+    static uint16_t ids[SITES];
+    static int last, n;
+    static bool ready;
+    if (!ready || area != last) {
+        n = 0;
+        for (int i = 0; i < SITES; ++i)
+            if (couldBeIn(i, area))
+                ids[n++] = i;
+        last = area;
+        ready = true;
+    }
+    *count = n;
+    return ids;
+}
 // Five along the back, and three in front of them. Everybody can see the stick.
 Point bandStool(int k) {
     float a = k < 5 ? (k - 2) * .62f : (k - 6) * .85f, r = k < 5 ? 1.75f : .62f;
@@ -1561,6 +1596,8 @@ bool onStage(const Game *g, int id) {
     return g->band.concert && g->p.area == FIELD && (id == KEEPER || id == INNKEEPER || id == SMITH || id == SHEPHERD);
 }
 static Site siteNow(const Game *g, int id) {
+    if (g && id >= ROOST_DOOR && id <= LAST_SITE)
+        return roostSite(&g->p, id, sites[id]);
     if (g && g->band.concert && onStage(g, id)) {
         Site s = sites[id];
         Point at = bandStool(id == KEEPER ? 0 : id == INNKEEPER ? 1 : id == SMITH ? 2 : 3);

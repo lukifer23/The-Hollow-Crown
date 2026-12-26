@@ -221,6 +221,10 @@ static const char *tin(Game *g, int pet) {
         g->pets.dog.mood = SIT_DOG;
         g->pets.dog.left = 900;
     }
+    // Start facing the pupil. The previous conversation may have been
+    // across the room, on the other side of Stellum's wooden perch.
+    g->pets.look = pet == STELLUM_PET ? stellumPerches[g->pets.bird.perch].yaw
+                   : pet == CLAUDE_PET ? g->pets.cat.yaw : g->pets.dog.yaw;
     snprintf(g->msg, sizeof g->msg, "%s", pet == CLAUDE_PET ? "Claude has seen the tin. He's ready to be asked." : pet == SASHA_PET ? "Sasha has seen the tin. All of her is wagging." : "\"Is that MY tin? That's my tin!\"");
     return NULL;
 }

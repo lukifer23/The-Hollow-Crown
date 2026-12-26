@@ -1,4 +1,5 @@
 #include "rig.h"
+#include "roads.h"
 #define inside insideRoom
 #include "masonry.h"
 #undef inside
@@ -59,11 +60,13 @@ typedef struct {
     int x, z;
 } Paving;
 static void surveyQuay(Paving *p, int x, int z) {
+    Parcel streets;
+    nearbyRoads(&streets, MARCH, x, z);
     p->x = x;
     p->z = z;
     for (int i = 0; i <= 16; i++)
         for (int j = 0; j <= 16; j++)
-            p->edge[i][j] = inside(x + i, z + j);
+            p->edge[i][j] = quayEdge(&streets, x + i, z + j) + EDGE_PAST * .01f;
 }
 // The part of one grid square that is street. Returns corners in order.
 static int paving(const Paving *grid, int x, int z, V *out, int *cut) {
@@ -71,11 +74,13 @@ static int paving(const Paving *grid, int x, int z, V *out, int *cut) {
     float f[4];
     int n = 0;
     *cut = -1;
+    for (int i = 0; i < 4; i++)
+        f[i] = grid->edge[(int)px[i] - grid->x][(int)pz[i] - grid->z];
+    if (f[0] <= 0 && f[1] <= 0 && f[2] <= 0 && f[3] <= 0)
+        return 0;
     if (gapAt(x + .5f, z + .5f, 0) >= 0)
         return 0;
     float y = marchFloor(x + .5f, z + .5f);
-    for (int i = 0; i < 4; i++)
-        f[i] = grid->edge[(int)px[i] - grid->x][(int)pz[i] - grid->z];
     for (int i = 0; i < 4; i++) {
         int j = (i + 1) % 4;
         if (f[i] > 0)

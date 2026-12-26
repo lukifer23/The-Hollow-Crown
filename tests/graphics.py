@@ -2261,3 +2261,25 @@ for x,y in [(228,107), (320,231), (413,169)]:
           lambda r,g,b: r > 160 and g < 90 and b < 96, 300)
 assert ImageChops.difference(cross["theWayHome"], cross["oneMoreNote"]).crop((180,50,425,288)).getbbox()
 print("PASS two flights, the red kite, Furl aboard, mill door, score and secret")
+
+# On a flight from the cottage the saved room is still the Dragon House.
+# Require actual sky, wings and a visible traveler at both ends. HUD text
+# alone used to pass the scripted flight over an empty navy rectangle.
+roost_names = ("markedInChalk holdThePost blueSlates firstMorning aHighDoor sixBeds parcelPost "
+               "roomToLand addressedToHim theLittleBell noDeliveries aLightOutside anotherKey "
+               "theSchoolBell flyingWithNan sixLittleLights homeWithNan keysInTheMorning").split()
+room = capture(roost_names, width=480, route="build/roost.txt",
+               index="build/roost-points.txt", verify=True)
+assert len({im.tobytes() for im in room.values()}) == len(roost_names)
+least(room, "aHighDoor", (165,51,451,330), lambda r,g,b: g > 73 and r < 86 and b > 83, 11000)
+least(room, "addressedToHim", (191,68,430,274), lambda r,g,b: r > 164 and g > 105 and b < 72, 4600)
+least(room, "theSchoolBell", (166,60,475,280), lambda r,g,b: r < 57 and b < 78 and g < 52, 4400)
+for name, box, count in [("flyingWithNan", (300,106,555,294), 2200),
+                         ("sixLittleLights", (35,140,333,345), 4600)]:
+    least(room, name, box, lambda r,g,b: r > 151 and 52 < g < 168 and b < 90 and r > g+65, count)
+least(room, "sixLittleLights", (40,65,600,178), lambda r,g,b: b > 122 and g > 145 and r+12 < b, 9600)
+for name in ("roomToLand", "homeWithNan"):
+    least(room, name, (118,109,359,393), lambda r,g,b: r > 111 and g < 74 and b > 41, 1400)
+for x in (229, 262):
+    least(room, "keysInTheMorning", (x-11,143,x+13,181), lambda r,g,b: r > 171 and g > 126 and b < 115, 72)
+print("PASS a lit door, both visitors, flight from home, two arrivals and two keys")

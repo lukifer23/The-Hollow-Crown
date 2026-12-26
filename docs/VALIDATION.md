@@ -1,11 +1,11 @@
 # Release evidence
 
-**Latest released build** [1.34a · Crosswinds](archive/releases/1.34a.md), main. Local package build/archive/Long-Road-1.34a.tar.gz, 25,165,450 bytes. SHA-256 `4276b776b769cc99896345c2af4fc5cf85158d240d30ce48b4c4a6f7bfd1a609`.
+**Latest released build** [1.35 · A Roost at Home](archive/releases/1.35.md), main. Local package build/archive/Long-Road-1.35.tar.gz, 25,312,164 bytes. SHA-256 `2b8bc0ab1f50ab17c1837a63aa04a042d22f0a7a36b5f66d4a59e28012ea1cb0`.
 
-* **Host and ARM.** 252 checks each on Linux, under sanitizers and in ARMv7 emulation including [targeted corrections](archive/releases/1.34a.md#save-and-navigation-checks). The host played and reloaded all 131 packaged journeys.
-* **Presentation and abuse.** 727 comparisons with full geometry, 124 speakers, 9,900 opponent poses, 42,839 flashing samples including two corrected routes, 14,567 lines, damaged records at 11,666 moments, all 131 interaction sweeps on the first candidate, 131 simulated ten-minute random input sessions.
-* **Physical.** [Four checks on the third handheld](archive/releases/1.34a.md#third-handheld), including the whole candidate journey and a repeat from the return flight on the final binary. [Matched peak runs](archive/releases/1.34.md#matched-full-peak-runs) and [85.93-minute diagnostic](archive/releases/1.34.md#a-sustained-journey-on-the-third-tekko) from 1.34. [Device status](TEKKO.md#what-each-unit-ran) · [Frame and save timings](PERFORMANCE.md)
-* **Human.** Recovering a missed gate, reading the squalls and finding the loft by kite still need [unaided observation](PLAYTESTING.md).
+* **Host and ARM.** 254 checks each on Linux, under sanitizers and in ARMv7 emulation including [targeted corrections](archive/releases/1.35.md#saves-visits-and-repairs). All 132 packaged journeys played and reloaded on the host. Each save matrix covered 2,768 requests. The hearth overlap, final journal selection and notice-board setup all needed corrections.
+* **Presentation and abuse.** 745 comparisons with full geometry, 6,480 guest and 9,900 opponent poses, 43,738 flashing samples, 14,731 lines, damaged records at 12,047 moments and 132 simulated ten-minute random input sessions. [Interaction sweep and shared work](archive/releases/1.35.md#repeating-less-work).
+* **Physical.** [Third handheld](archive/releases/1.35.md#third-handheld) in isolated folders. Compared page loads and two road journeys on earlier candidates, then played the final 3,933 frames of roost on the release binary. The waybell arrivals in Windmere and Blackroot still took over 100 ms. [Device status](TEKKO.md#what-each-unit-ran) · [Frame and save timings](PERFORMANCE.md)
+* **Human.** Finding the drawing, remembering whose breakfast it is and bringing a tired guest home still need [unaided observation](PLAYTESTING.md).
 
 ## How to check a release
 

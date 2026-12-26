@@ -11,6 +11,7 @@
 #include "warmrock.h"
 #include "kinds.h"
 #include "winds.h"
+#include "roost.h"
 #include "whatnext.h"
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
@@ -211,6 +212,7 @@ enum {
     Q_WINDS = 55,
     Q_PEAK = 56,
     Q_CROSS = 57,
+    Q_ROOST = 58,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -437,6 +439,7 @@ enum {
     WARM_ROCK = 120, // Past the end of it. See warmrock.h.
     AIRING = 121, // A cupboard, a long way up. See winds.h.
     REED_LOFT = 122, // In the shelter of the east bank
+    DRAGON_HOUSE = 123, // Built beside the little cottage
     AREAS
 };
 typedef struct {
@@ -1279,7 +1282,10 @@ enum {
     BOOK_STAND_SITE = VISITOR_CHAIR + CHAIRS, // In the cottage, if you've put it out
     LOFT_OUT, LOFT_WEST, LOFT_MIDDLE, LOFT_EAST, LOFT_FURL, LOFT_ECHO,
     LOFT_CHUTE, CHUTE_BACK, LOFT_SCORE,
-    LAST_SITE = LOFT_SCORE,
+    ROOST_DOOR, ROOST_OUT, ROOST_TABLE, ROOST_BASIN, ROOST_BOOK,
+    ROOST_LAMP, ROOST_SEAT, ROOST_GUESTBOOK, ROOST_LAUNCH,
+    ROOST_BED, // Six beds, in pairs from the door to the hearth
+    LAST_SITE = ROOST_BED + ROOST_GUESTS - 1,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1969,8 +1975,30 @@ typedef struct {
     int bits;                              // Which word of the save is its own
     const char *letter;                    // The page that turns up before it's begun
 } Later;
+int laterFirst(const Save *p, int quest);
 const Later *laterStory(int quest); // From Q_POST on
 bool laterBegun(const Save *p, int quest);
+bool roostOpen(const Save *p);
+bool roostBuilt(const Save *p);
+bool validRoost(const Save *p);
+int roostGuest(const Save *p);
+Point roostSeat(const Save *p);
+void landRoost(Game *g);
+int roostBed(const Save *p, int i);
+int roostTray(const Save *p);
+int roostFavourite(int i);
+int roostStays(const Save *p);
+const char *roostName(int i);
+void roostMorning(Save *p);
+const char *roostGoodMorning(int guest);
+bool roostBlock(const Save *p, float x, float z, float radius);
+const Chapter *roostChapter(const Save *p);
+const Task *roostTask(const Save *p, int quest);
+const char *roostHint(const Save *p, int quest);
+const char *roostAsk(Game *g, int site);
+bool roostSiteOpen(const Save *p, int site);
+Site roostSite(const Save *p, int site, Site s);
+const char *roostVisit(Game *g, int site);
 bool crossOpen(const Save *p);
 bool validCross(const Save *p);
 const Chapter *crossChapter(const Save *p);
@@ -3074,6 +3102,8 @@ void openSpying(Game *g);
 bool spyInput(Game *g, unsigned hit); // False when it's time to shut the page
 Site liveSite(const Game *g, int site);
 bool couldBeIn(int site, int area); // Quick. liveSite has the last word
+// In site order. Valid until the next call for a different area.
+const uint16_t *localSites(int area, int *count);
 void walkResident(Neighbor *n, int id, Point pt, bool remote);
 void routine(Game *g, int id, Neighbor *n, bool place, float direction);
 const char *stationName(const Game *g, int site);
@@ -3114,9 +3144,9 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { PRINT_WORDS = 4, STORY_PRINTS = 76 };
+enum { PRINT_WORDS = 4, STORY_PRINTS = 78 };
 // The last five woodcuts. The closing pages use them as well.
-enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE, TEN_PLATE, US_PLATE, LATE_PLATE, LAMP_PLATE, TOAST_PLATE, SMILE_PLATE, KINDS_PLATE, STILL_PLATE, ROUND_PLATE, DRAWER_PLATE, PEAK_PLATE, COUNT_PLATE, KITE_PLATE, REED_PLATE };
+enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE, TEN_PLATE, US_PLATE, LATE_PLATE, LAMP_PLATE, TOAST_PLATE, SMILE_PLATE, KINDS_PLATE, STILL_PLATE, ROUND_PLATE, DRAWER_PLATE, PEAK_PLATE, COUNT_PLATE, KITE_PLATE, REED_PLATE, SLATE_PLATE, KEY_PLATE };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 StoryCard finaleCard(const Save *p, int page);

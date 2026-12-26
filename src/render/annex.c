@@ -162,6 +162,8 @@ void cottageOutside(const Save *p) {
     cottagePaint[1] = roofs[roofColor(p)];
     cottagePaint[2] = doorInk(p);
     house(COTTAGE_HOUSE);
+    if (roostOpen(p))
+        roostOutside(p);
     towerOutside(p, cottagePaint[0], cottagePaint[1]);
     float y = ground(10, -12);
     Face front = {10, -15, 0, -1};

@@ -474,7 +474,7 @@ static void (*const checks[])(void) = {
     seaChecks,
     playChecks,
     topsyChecks,
-    umChecks, skyfulChecks, heardChecks, hillChecks, oldRoadChecks, warmChecks, kindChecks, wingsChecks, peakChecks, crossChecks,
+    umChecks, skyfulChecks, heardChecks, hillChecks, oldRoadChecks, warmChecks, kindChecks, wingsChecks, peakChecks, crossChecks, roostChecks,
     mannersChecks,
 };
 enum { PARTS = 8 };
@@ -869,7 +869,7 @@ int main(int argc, char **argv) {
         kindWalk();
         wingsWalk();
         crossWalk();
-    } else if (!strcmp(argv[2], "peak")) {
+    } else if (!strcmp(argv[2], "peak") || !strcmp(argv[2], "roost")) {
         beforeBellWalk();
         petsWalk();
         smallCircusWalk();
@@ -880,6 +880,8 @@ int main(int argc, char **argv) {
         kindWalk();
         wingsWalk();
         peakWalk();
+        if (!strcmp(argv[2], "roost"))
+            roostWalk();
     } else if (!strcmp(argv[2], "sixkinds")) {
         beforeBellWalk();
         petsWalk();

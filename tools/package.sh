@@ -14,23 +14,9 @@ test "$(printf '%s\n' "$version" GLIBC_2.36|sort -V|tail -1)" = GLIBC_2.36
 echo "Highest GLIBC requirement $version"
 dest=build/hollow-crown-preview
 mkdir -p "$dest"
-source tools/replays.sh
 files=(crown launch.sh replay.sh FONT-LICENSE THIRD_PARTY.md journeys.list journeys.tar.xz)
-traces=(adventure "${routes[@]}" visor)
 cp "$arm" packaging/{FONT-LICENSE,launch.sh,replay.sh} THIRD_PARTY.md "$dest/"
-# Every recorded journey, for trying the finished build on a real Tekko. They have
-# a great deal in common, so together they come to a fifth of what they were apart.
-for name in "${traces[@]}"; do
-    data=build/$name.txt
-    lines=$(wc -l < "$data")
-    test "$lines" -gt 0 && test "$((lines % 2))" -eq 0 || exit 2
-    sum=$(sha256sum "$data")
-    echo "$name $lines $(wc -c < "$data") ${sum%% *}"
-done > "$dest/journeys.list"
-tar -C build --format=ustar --owner=0 --group=0 --numeric-owner --mtime=@0 --mode=644 -cf - "${traces[@]/%/.txt}" |
-    xz -T1 --lzma2=preset=6e,dict=32MiB -c >"$dest/journeys.tar.xz"
-xz -dc "$dest/journeys.tar.xz" | tar xOf - | cmp - <(cd build && cat "${traces[@]/%/.txt}")
-test "$(xz -dc "$dest/journeys.tar.xz" | tar tf - | wc -l)" = "${#traces[@]}"
+bash tools/journeys.sh
 (
     cd "$dest"
     sha256sum "${files[@]}" >SHA256SUMS

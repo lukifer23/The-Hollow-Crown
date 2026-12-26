@@ -91,6 +91,7 @@ void wildModel(int kind, V origin, float yaw, float time, float phase, float pac
 void roostOnTines(const Joint *head, float t, float speed);
 void fireTern(V foot, const FlightPath *f, float t);
 Joint sailback(SkyPose p, float t, bool far);
+void restingDrake(V pillow, float angle, float t, float size, float call, float sleep);
 void drake(V origin, float angle, float time, float size, float flight, float call, int worn);
 void drakePitch(float angle); // Nose down, or right over the top
 const Joint *drakeSaddle(void); // Of whoever was drawn last

@@ -129,6 +129,10 @@ static void learnThem(int pet, bool film) {
     static const char *const shot[ALL_TRICKS] = {"takeABow", "upsideDown", "theWiggle", "beALoaf", "slowBlink", "highPaw", "giveAPaw", "rollOver", "speak"};
     press(A);
     assert(g.page == TRICKS_PAGE && trickPet(&g) == pet && petTalk(&g) == pet + 1);
+    if (pet == STELLUM_PET) {
+        assert(g.pets.bird.perch == 0 && !g.pets.bird.flying);
+        assert(fabsf(g.pets.look - stellumPerches[0].yaw) < .001f);
+    }
     readable(g.msg);
     for (int t = 0; t < TRICKS_EACH; t++) {
         int k = pet * TRICKS_EACH + t, known = tricksKnown(&g.p), xp = g.p.xp;

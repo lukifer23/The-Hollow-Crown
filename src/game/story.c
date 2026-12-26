@@ -38,22 +38,28 @@ int nearest(Game *g) {
         if (s.area == p.area && d < 1.3f && x * sinf(p.yaw) + z * cosf(p.yaw) > .8f * d && visibleSite(g, p.x, p.z, sent))
             return sent;
     }
-    for (int i = 0; i < SITES; i++) {
-        if (!couldBeIn(i, p.area))
+    int count;
+    const uint16_t *ids = localSites(p.area, &count);
+    for (int at = 0; at < count; ++at) {
+        int i = ids[at];
+        Site s = liveSite(g, i);
+        if (s.area != p.area || (g->parade.active && i == HOURGLASS) || (p.riding && i == ROWAN))
             continue;
-        Site s = liveSite(g,i);
-        if (s.area != p.area || (g->parade.active && i == HOURGLASS) || (p.riding && i == ROWAN) || !siteStands(g, i))
+        // Resolve moving sites first. Only a person or object within
+        // reach can need the full story, weather and combat checks.
+        // The closet can outrank a nearer pantry, so keep the full radius.
+        float d = dist(s.x - p.x, s.z - p.z);
+        if (d >= TALK_RANGE || !siteStands(g, i))
             continue;
         // A picks a foe in a fight. The signs in the wood can wait until it's over.
         if (i >= WILD_SIGN && i <= WILD_SIGN_END && foesNear(g, 9))
             continue;
-        float d = dist(s.x - p.x, s.z - p.z);
         if (i >= CART_HIGH && i <= CART_LOW && (g->dodge || g->attack || g->y > .18f))
             continue;
         if (i >= GILT_KID && i <= HIGH_CALL && (g->dodge || g->attack || g->y > .18f))
             continue;
         if (i == CLOSET) {
-            if (d >= TALK_RANGE || g->dodge || g->attack || g->y > 0)
+            if (g->dodge || g->attack || g->y > 0)
                 continue;
             // The pantry is close to the cupboard. Let a player looking at
             // the mirror select it, even from the near side of the pantry.
@@ -265,6 +271,7 @@ void interact(Game *g, int i) {
                                : i < BIG_DOOR  ? skyVisit(g, i)
                                : i < STIR_POT  ? petsVisit(g, i)
                                : i == STIR_POT ? (openPot(g), NULL)
+                                               : i >= ROOST_DOOR ? roostVisit(g, i)
                                                : i >= LOFT_OUT ? loftVisit(g, i)
                                                : i == BOOK_STAND_SITE ? (openEverybody(g), NULL) : i >= VISITOR_CHAIR ? chairVisit(g, i) : i >= WIND_BOARD ? windVisit(g, i) : i >= KIND_SIT ? kindVisit(g, i) : i >= WARM_RIDE ? warmVisit(g, i) : i >= OFFICE_DOOR ? postVisit(g, i) : i >= HILL_STILE ? hillVisit(g, i) : i >= TEA_BALL ? isleVisit(g, i) : i >= LANE_GATE ? snowfairVisit(g, i) : i >= OSIER_STEPS ? osierVisit(g, i) : i >= WALK_HATS ? togetherVisit(g, i) : i >= PARLOR_DOOR ? parlorVisit(g, i) : i >= QUAVER ? bandVisit(g, i) : i >= YEAR_WHEEL ? yearVisit(g, i) : i >= BOTTOM_DRAWER ? threadsVisit(g, i) : i >= SECOND_BOOK ? hollowVisit(g, i) : i >= SNUG_DOOR ? snugVisit(g, i) : i >= HOMEWARD_LAMP ? islesVisit(g, i) : i >= SHOW_JUDGE ? showVisit(g, i) : tackleVisit(g, i);
         if (!line)
@@ -682,15 +689,22 @@ void interact(Game *g, int i) {
             return;
         }
         break;
-    case BED:
+    case BED: {
+        const int guest = roostGuest(p);
+        const bool tuckedIn = (p->roost & ROOST_READ) && !roostTray(p);
         passTime(p, DAY_TICKS - p->clock);
         p->hp = 100;
         p->catchWait = 0;
         if (p->crop)
             p->crop = 3601;
         line = "Fresh light fills the valley. The starblooms have opened.";
+        if (tuckedIn && roostGuest(p) != guest) {
+            snprintf(echo, sizeof echo, "%s %s is at the door.", roostGoodMorning(guest), roostName(roostGuest(p)));
+            line = echo;
+        }
         g->save = 1;
         break;
+    }
     case STORE:
         openPantry(g);
         return;

@@ -11,8 +11,8 @@ typedef struct {
 typedef struct {
     float frame, sim, render, present;
     int rss, tris, calls, cells, actors, streamKiB, geometryKiB;
-    int plateBytes;
-    float plateMs;
+    int plateBytes, chapterBytes;
+    float plateMs, chapterMs;
     int wildDrawn, wildFramed, wildTris;
     int insects, wingsInFrame, nectarTris;
     int stillBytes; // Put on the shelf this frame. See stills.c
@@ -80,6 +80,7 @@ bool postCamera(const Game *g);
 bool warmCamera(const Game *g);
 bool kindCamera(const Game *g);
 bool windCamera(const Game *g);
+bool roostCamera(const Game *g);
 void hillPanel(const Game *g);
 void sortPanel(const Game *g);
 void classPanel(const Game *g);

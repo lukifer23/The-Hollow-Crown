@@ -47,6 +47,7 @@ const char *questTitle(int i) {
         [Q_WARM] = "Warm Rock",
         [Q_KINDS] = "Six Kinds of Dragon",
         [Q_WINDS] = "Wings and Weather",
+        [Q_ROOST] = "A Roost at Home",
         [Q_CROSS] = "Crosswinds",
         [Q_PEAK] = "The Grumbling Peak"};
     return titles[i];
@@ -63,10 +64,8 @@ const Task *questStep(const Game *g, int quest) {
     static const Task doors[] = {{0, RETURN, "Leave the inn"}, {0, LEAVE, "Leave your cottage"}};
     static const Task bloom = {0, -3, "Gather a starbloom"};
     const Save *p = &g->p;
-    while (quest > Q_POST && !laterStory(quest)->open(p)) // Whatever comes first
-        quest--;
-    if (quest == Q_POST && postFirst(p) != Q_POST)
-        quest = postFirst(p);
+    if (quest >= Q_POST)
+        quest = laterFirst(p, quest);
     // A finished chapter can still describe a repeat visit. Its old
     // destination is no longer a job, even when viewed from another region.
     if (quest == Q_SKYFUL && skyfulNow(g)) // Shh
@@ -88,6 +87,11 @@ const Task *questStep(const Game *g, int quest) {
         return hillTask(p) ? hillTask(p) : roadTo(HOP_HILL, HOME);
     if (p->area == SNOW_FAIR || p->area == SHED_ROOM)
         return roadTo(p->area, HOME);
+    if (p->area == DRAGON_HOUSE) {
+        if (quest == Q_ROOST && !completed(p, quest))
+            return roostTask(p, quest);
+        return roadTo(DRAGON_HOUSE, FIELD);
+    }
     if (p->area == REED_LOFT) {
         if (quest == Q_CROSS && !completed(p, quest))
             return crossTask(p, quest);
@@ -233,6 +237,27 @@ static const Task *errand(const Game *g) {
     if(visit>=0) return visitGoal(&g->p,visit);
     if (g->pin && outside(g->p.area))
         return &pinned;
+    // Carrying something to a guest is a local errand, even on a
+    // return visit. Keep an explicit pin and the tracked story intact.
+    if (!g->pin && g->p.area == DRAGON_HOUSE && roostTray(&g->p)) {
+        static const Task bed[] = {
+            {0, ROOST_BED + KIND_PARCEL, "Back to Parcel"},
+            {0, ROOST_BED + KIND_NAN, "Back to Nan Scorch"},
+            {0, ROOST_BED + KIND_BLUEBELL, "Back to Bluebell"},
+            {0, ROOST_BED + KIND_RUSTY, "Back to Rusty"},
+            {0, ROOST_BED + KIND_FIZZ, "Back to Fizz"},
+            {0, ROOST_BED + KIND_SLEET, "Back to Sleet"}
+        };
+        static const Task shelf[] = {
+            {0, ROOST_TABLE, "Put the tray back"},
+            {0, ROOST_BASIN, "Put the brush back"},
+            {0, ROOST_BOOK, "Put the book back"}
+        };
+        _Static_assert(COUNT(bed) == ROOST_GUESTS, "a direction to each bed");
+        if (g->p.roost & ROOST_READ)
+            return shelf + roostTray(&g->p) - ROOST_BREAKFAST;
+        return bed + roostGuest(&g->p);
+    }
     return questStep(g, g->p.tracked);
 }
 const Task *goal(const Game *g) {

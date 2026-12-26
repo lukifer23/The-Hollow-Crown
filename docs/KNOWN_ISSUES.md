@@ -12,19 +12,20 @@
 | Medium · 1.33 | Change regions in peak. A transition reached 146.52 ms on the third while save work was only 12.16 ms. | Smooth transitions. Separate map construction, stream/upload, display and save work. | [Final 1.34](archive/releases/1.34.md#matched-full-peak-runs) took 119.595 ms at Windmere and 81.856 ms at Bellwater on the third unit. Windmere still needs work. |
 | Capacity risk · 1.33 | Run the [busy-view check](../tests/weight.py). Windmere uses 40,461 of 40,500 submitted triangles at p95 on readyornot. | Leave room for landmarks and flight. Check the separate packed vertex limit too. | 1.34 retested at 33,415 of 40,500 on the busier route. Watch the separate 16,583 welded vertices left in [one regional slot](architecture/capacity.md). |
 | Medium · through 1.33 | Run python3 tests/folio.py after a desktop build. Twelve creature leaves have home or type captions wider than the 240-pixel allowance. The longest spans 374 pixels. | A caption stays within the left-hand page without squeezing type. See [field book](../src/render/fieldbook.c). | Fixed in 1.34. Shorter captions and directions checked across the book. |
+| Medium · 1.34 diagnostic | Open meeting at finaleBell. A 124 ms pause and 7,040 KiB peak increase on the long run. | The renderer should fetch one picture for the page. | [Matched 247-frame segment](archive/releases/1.35.md#third-handheld) after the page-cache change. 92.02 to 35.98 ms for the first picture. |
 
 ## Continuing investigations
 
 | Severity and version | Reproduction | Actual and expected behavior | Evidence and next check |
 |---|---|---|---|
-| Medium · 1.34 diagnostic | Open the first illustrated page at finaleBell in meeting. On odyssey this is frame 201,715. | A 124 ms pause and a 7,040 KiB rise in peak memory. Turning one page should cost one picture. | [Frame log](archive/releases/1.34.md#a-sustained-journey-on-the-third-tekko). Compare the same saved segment with a cold cache on both builds. |
+| Medium · 1.35 | From markedInChalk on roost, use the waybell for Windmere and Blackroot. | Landscape work holds two transitions over 100 ms. Both should stay responsive even when confirming quickly. | [Measured CPU, upload and save times](archive/releases/1.35.md#third-handheld). Test preparation during the approach and map browsing. |
 | Medium · 1.34 diagnostic | Full odyssey on the third unit with logging on the card. | Three of 1,907 saves took over 100 ms. Sync latency can hold up presentation. | [Stage log](archive/releases/1.34.md#a-sustained-journey-on-the-third-tekko). Compare logging in memory and a second card when available. Never interrupt a pending save. |
 
-## Reports needing fresh visual checks
+## Visual checks and remaining questions
 
 | Priority | Place and starting point | What to look for | Next check |
 |---|---|---|---|
-| Medium | Stand with a sword, switch to bow, draw and release in an open field. | Prior review noted a flat sword pose, sudden appearance and disappearance, and little visible draw. Hands should stay on the grip and a shot should show tension and recovery. | Inspect frame sequences, joints and both camera modes before 1.35. Keep combat timing unchanged unless explicitly tested. |
-| Low | Start Stellum’s trick near the wooden posts in the small circus. | A post may intersect the camera. The trick and companion should stay visible. | Compare both approaches and the full sequence on return. Check the rest of the circus. |
+| Medium | Stand with a sword, switch to bow, draw and release in an open field. | Prior review noted a flat sword pose, sudden appearance and disappearance, and little visible draw. Hands should stay on the grip and a shot should show tension and recovery. | [1.35 draw and recovery](shots/roost/draw.jpg) and pose checks passed. Ask a player how easy the release is to read. |
+| Low | Start Stellum’s trick near the wooden posts in the small circus. | A post may intersect the camera. The trick and companion should stay visible. | 1.35 retested the sequence with the post clear of the camera. Keep an eye on other trick views. |
 
 If a save warning appears, [keep the system powered](TEKKO.md#keeping-your-place). Preserve both banks. New findings need the version, route, starting state, exact actions, expected and actual result, safe recovery, subsystem, evidence and the build that passed a retest. Store personal profiles and device logs privately.

@@ -119,7 +119,7 @@ bool faceToFace(const Game *g) {
     return false;
 }
 bool portraitCamera(const Game *g) {
-    if (partyCamera(g))
+    if (roostCamera(g) || partyCamera(g))
         return true;
     if (g->page == CART_BOOK) {
         cartCamera(g);

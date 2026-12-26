@@ -4,7 +4,7 @@
 const WindSpot windStart = {0, 14, -78}, windGate = {-26, 15, -46};
 const WindSpot windRings[RACE_RINGS] = {{-44, 17, -28}, {-62, 21, -6}, {-60, 26, 20}, {-42, 24, 40}, {-18, 17, 46}, {4, 13, 34}, {14, 17, 10}, {6, 21, -14}, {-10, 17, -34}};
 const WindSpot windGoals[WIND_GOALS] = {{-26, 15, -46}, {46, 12, -18}, {66, 28, 30}, {34, 19, 58}, {0, 20, 77.4f}, {0, 10, -92}, {-56, 18, 76},
-                                         {28, 14, -52}, {43, 36, 64}, {75, 13, -15}};
+                                         {28, 14, -52}, {43, 36, 64}, {75, 13, -15}, {-58, 15, -57}};
 // From the loom, over the high bar, down under two rails, then the long
 // climb to the bell. Catch the wind on the way back, or turn under it.
 const WindSpot shuttle[SHUTTLES + 1] = {

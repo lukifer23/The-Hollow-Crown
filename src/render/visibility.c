@@ -1,10 +1,35 @@
 #include "visibility.h"
+#ifdef __ARM_NEON
+#include <arm_neon.h>
+
+// Coordinates are finite game metres. Mask off RGBA before the comparison
+// so even a white corner cannot inject a signalling NaN.
+static inline float32x4_t xyz(const Vertex *v) {
+    float32x4_t a;
+    _Static_assert(sizeof a == sizeof *v, "one vertex per register");
+    memcpy(&a, v, sizeof a);
+    return vsetq_lane_f32(0, a, 3);
+}
+#endif
 
 Bounds measure(const Vertex *data, int count) {
     if (!count)
         return (Bounds){.lo = {1, 1, 1}};
     V lo = {data->x, data->y, data->z}, hi = lo;
-    for (int k = 1; k < count; ++k) {
+    int k = 1;
+#ifdef __ARM_NEON
+    if (count >= 32) {
+        float32x4_t low = xyz(data), high = low;
+        for (; k < count; k++) {
+            float32x4_t a = xyz(data + k);
+            low = vminq_f32(low, a);
+            high = vmaxq_f32(high, a);
+        }
+        lo = (V){low[0], low[1], low[2]};
+        hi = (V){high[0], high[1], high[2]};
+    }
+#endif
+    for (; k < count; ++k) {
         const Vertex *p = data + k;
         if (p->x < lo.x)
             lo.x = p->x;

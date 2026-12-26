@@ -233,7 +233,7 @@ static void hangPictures(const Face *f, const Save *p, int first) {
         if (!pictureHung(p, k))
             continue;
         float u = -2.4f + 1.6f * (i % 4), y = i / 4 ? 1.3f : 2.9f;
-        hangWoodcut(upon(f, u - .52f, y, .11f), upon(f, u + .52f, y, .11f), upon(f, u + .52f, y + 1.25f, .11f), upon(f, u - .52f, y + 1.25f, .11f), jigsaws[k].plate);
+        hangWoodcut(upon(f, u - .52f, y, .11f), upon(f, u + .52f, y, .11f), upon(f, u + .52f, y + 1.25f, .11f), upon(f, u - .52f, y + 1.25f, .11f), k, jigsaws[k].plate);
     }
 }
 static void flamesUp(const Game *g, float t) {

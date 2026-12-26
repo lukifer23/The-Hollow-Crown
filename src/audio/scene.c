@@ -248,6 +248,11 @@ Soundscape listenTo(const Game *g) {
         s.theme = M_ROUNDWEGO;
         s.wind = .2f + .02f * clamp(g->winds.speed, 0, 22) + .08f * fabsf(g->winds.drift);
         s.birds = 0;
+    } else if (a == DRAGON_HOUSE) {
+        s.theme = M_OFFDUTY;
+        s.fire = .52f * nearSound(p, 0, 7.82f, 10);
+        s.wind = .035f;
+        s.birds = 0;
     } else if (a == REED_LOFT) {
         s.theme = p->loft & REEDS_SING ? M_REEDLOFT : M_ROUNDWEGO;
         s.wind = p->loft & REEDS_SING ? .1f : .42f;

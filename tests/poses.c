@@ -2,6 +2,7 @@
 #undef NDEBUG
 #endif
 #include "humanoid.h"
+#include "manners.h"
 #include "memories.h"
 #include "expression.h"
 #include "animal.h"
@@ -385,6 +386,55 @@ static void staffPoses(int cut) {
     }
     puts("PASS three staff motions, crystal release and clearance");
 }
+// Use the same idle memory as the traveler, not just an isolated attack
+// pose. The hands must open the string *before* the arrow is sent. Also
+// sample at a lower presentation rate and twice at the same instant.
+static void bowTiming(void) {
+    const Look look = {.height = 1, .breadth = 1};
+    int draws = 0;
+    for (int held = 0; held < 2; held++)
+        for (int ready = 0; ready < 2; ready++)
+            for (int every = 1; every <= 4; every++)
+                for (int phase = 0; phase < every; phase++) {
+                    Game g = {0};
+                    resume(&g, (Save){.area = TRAINING, .hp = 100, .flags = ARMED | BOSS | HATCH | PAID | DEED,
+                                      .z = -7.5f, .weapon = ready ? BOW : SWORD, .xp = 900, .arms = 0xff,
+                                      .march = MARCH_BITS});
+                    g.page = PLAY;
+                    float deep = 0;
+                    int aimed = 0;
+                    for (int tick = 0; tick < 120; ++tick) {
+                        unsigned buttons = held ? SHOT | L : SHOT;
+                        for (int i = 0; i < ENCOUNTERS; ++i)
+                            g.enemy[i].hp = 0;
+                        step(&g, (Cmd){.hit = tick == 40 ? buttons : 0,
+                                       .held = tick >= 40 && tick < (held ? 94 : 43) ? buttons : 0});
+                        if (tick % every != phase)
+                            continue;
+                        Pose p = {.role = -1};
+                        carryWeapon(&p, &g);
+                        wield(&p);
+                        Manners m = idleManners(&g, (V){0}, 0);
+                        withManners(&p, &m);
+                        Rig a, b;
+                        skeleton(&a, &look, (V){0}, 0, p);
+                        skeleton(&b, &look, (V){0}, 0, p);
+                        for (int k = 0; k < 2; k++)
+                            assert(gap(grip(&a,k),grip(&b,k)) < .001f);
+                        if (p.attacking && p.weapon == BOW && p.age >= 7 && p.age < forms[p.form].contact) {
+                            assert(!p.fold);
+                            V bow = grip(&a,0), hand = grip(&a,1);
+                            deep = fmaxf(deep, bow.z - hand.z);
+                            if (bow.z - hand.z > .38f && hand.y > 1.21f && bow.y > 1.13f)
+                                aimed++;
+                        }
+                    }
+                    assert(aimed && deep > (held ? .56f : .40f));
+                    draws++;
+                }
+    printf("PASS %d quick, equipped and held draws with idle memory and repeated presentations\n", draws);
+}
+
 static void stanceContinuity(void) {
     const Look look = {.height = 1, .breadth = 1};
     for (int wait = 0; wait < CHAIN_TICKS; wait++) {
@@ -797,6 +847,7 @@ int main(void) {
     loadoutBudget();
     closePoses();
     articulated();
+    bowTiming();
     stanceContinuity();
     Joint base, elbow;
     V hinge = {.24f, .99f, .04f};
@@ -944,6 +995,40 @@ int main(void) {
         assert(high < .019f && low > -.067f);
     }
     puts("PASS 1080 sleeping poses, wings in the alcove and feet on the cushions");
+    // A visitor is fully grown. Check both sides of the room and the
+    // whole way from standing at attention to sound asleep. The tips
+    // must stay off the rails, the paws in contact with the bed.
+    {
+        Game guest = {.page = TALK, .p = {.area = DRAGON_HOUSE, .roost = ROOST_READ}};
+        float lowest = 8, highest = -8, widest = 0, longest = 0;
+        int samples = 0;
+        for (int i = 0; i < ROOST_GUESTS; ++i) {
+            guest.dialog = ROOST_BED + i;
+            for (int j = -1; j <= 1; ++j) {
+                guest.p.z = j * 3;
+                for (int tick = 0; tick < 360; ++tick) {
+                    nv = printCount = 0;
+                    guest.household.settling = clamp(120 + TUCK_IN_TICKS - tick, 0, TUCK_IN_TICKS);
+                    roostVisitor(&guest, i, (V){0}, tick / 42.f + 3 * j);
+                    creatureBounds();
+                    float pad = 8;
+                    for (int n = 0; n < nv; ++n) {
+                        Vertex v = verts[n];
+                        longest = fmaxf(longest, fabsf(v.x));
+                        widest = fmaxf(widest, fabsf(v.z));
+                        pad = fminf(pad, v.y);
+                    }
+                    lowest = fminf(lowest, pad);
+                    highest = fmaxf(highest, pad);
+                    ++samples;
+                }
+            }
+        }
+        printf("Visitors on quilts %.3f..%.3f m, sides %.3f, ends %.3f\n", lowest, highest, widest, longest);
+        assert(lowest > -.02f && highest < .02f);
+        assert(widest < 1.66f && longest < 1.88f);
+        printf("PASS %d visiting dragon poses on the quilt\n", samples);
+    }
     // Up close, whatever it is. The last test left the camera a field away.
     eye = (V){0, 1, -4};
     for (int k = 0; k < KINDS; k++) {

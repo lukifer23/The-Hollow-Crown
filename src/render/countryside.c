@@ -1,31 +1,46 @@
 #include "render.h"
+#include "roads.h"
 #include "wildflowers.h"
 #include <stdlib.h>
 
 // Most of the colour in Windmere is concentrated at the edge of the
 // silhouette. Branches, blossom and fruit use the same seeded survey.
 static float leafRand(int i) {
+    // The same small integers recur on the near and far crowns and on
+    // neighbouring trees. Remember the actual samples, including zeroes.
+    static float sample[8192];
+    static uint32_t set[COUNT(sample) / 32];
+    const unsigned n = i;
+    unsigned bit = 1u << (n % 32);
+    if (n < COUNT(sample) && (set[n / 32] & bit))
+        return sample[n];
     float v = sinf(i * 83.1f + 4.7f) * 19273.7f;
-    return v - floorf(v);
+    v -= floorf(v);
+    if (n < COUNT(sample)) {
+        sample[n] = v;
+        set[n / 32] |= bit;
+    }
+    return v;
 }
 // Boughs reach out unevenly and hang at different heights, so no two sides of
 // a crown match. Each bough has a dark belly, a lit face and a brighter top.
 void foliage(float x, float y, float z, float r, float h, int n, Color c) {
     V low[8], mid[8], high[8];
     int seed = abs((int)(x * 7.3f) + (int)(z * 13.1f));
-    float turn = seed * .77f;
+    float turn = seed * .77f, side[8];
     V tip = {x + .16f * r * sinf(turn), y + h, z + .16f * r * cosf(turn)};
     for (int k = 0; k < n; k++) {
         float a = turn + k * 2 * PI / n, b = a + .42f;
+        side[k] = sinf(a);
         float out = r * (k % 2 ? .80f : 1.02f) * (.92f + .18f * leafRand(seed + k));
         float up = h * ((k % 2 ? .47f : .33f) + .09f * leafRand(seed * 3 + k));
-        low[k] = (V){x + .42f * r * sinf(a), y + h * .1f * (k % 2), z + .42f * r * cosf(a)};
-        mid[k] = (V){x + out * sinf(a), y + up, z + out * cosf(a)};
+        low[k] = (V){x + .42f * r * side[k], y + h * .1f * (k % 2), z + .42f * r * cosf(a)};
+        mid[k] = (V){x + out * side[k], y + up, z + out * cosf(a)};
         high[k] = (V){x + .60f * r * sinf(b), y + h * (.74f + .1f * leafRand(seed * 5 + k)), z + .60f * r * cosf(b)};
     }
     for (int k = 0; k < n; k++) {
         int m = (k + 1) % n;
-        float light = .93f + .15f * leafRand(seed * 7 + k) + .08f * sinf(turn + k * 2 * PI / n);
+        float light = .93f + .15f * leafRand(seed * 7 + k) + .08f * side[k];
         quad(low[k], low[m], mid[m], mid[k], shade(c, .66f * light));
         tri(mid[k], mid[m], high[k], shade(c, .98f * light));
         tri(mid[m], high[m], high[k], shade(c, .87f * light));
@@ -38,18 +53,19 @@ static void farFoliage(float x, float y, float z, float r, float h, int n, Color
     V mid[8], high[8];
     n &= ~1;
     int seed = abs((int)(x * 7.3f) + (int)(z * 13.1f));
-    float turn = seed * .77f;
+    float turn = seed * .77f, side[8];
     V tip = {x + .16f * r * sinf(turn), y + h, z + .16f * r * cosf(turn)};
     for (int k = 0; k < n; k++) {
         float a = turn + k * 2 * PI / n, b = a + PI / n;
+        side[k] = sinf(a);
         float out = r * (k % 2 ? .80f : 1.02f) * (.92f + .18f * leafRand(seed + k));
         float up = h * ((k % 2 ? .47f : .33f) + .09f * leafRand(seed * 3 + k));
-        mid[k] = (V){x + out * sinf(a), y + up, z + out * cosf(a)};
+        mid[k] = (V){x + out * side[k], y + up, z + out * cosf(a)};
         high[k] = (V){x + .66f * r * sinf(b), y + h * (.74f + .1f * leafRand(seed * 5 + k)), z + .66f * r * cosf(b)};
     }
     for (int k = 0; k < n; k += 2) {
         int m = k + 1, o = (k + 2) % n;
-        float light = .93f + .15f * leafRand(seed * 7 + k) + .08f * sinf(turn + k * 2 * PI / n);
+        float light = .93f + .15f * leafRand(seed * 7 + k) + .08f * side[k];
         tri((V){x, y, z}, mid[o], mid[k], shade(c, .66f * light));
         tri(mid[k], mid[m], high[k], shade(c, .98f * light));
         tri(mid[m], mid[o], high[k], shade(c, .94f * light));
@@ -193,10 +209,12 @@ void fieldFlowers(Flowers *row, int a, int X, int Z) {
     int first = nv;
     row->count = 0;
     bool farm = a == WINDMERE;
+    Parcel field;
+    nearbyRoads(&field, a, X, Z);
     unsigned seed = 17403u * X + Z * 3299u;
     for (int i = 0; i < (a == SPINE ? 21 : (a == BLACKROOT || a == BELLBOUGH) ? 72 : COUNT(row->heads)); i++) {
         float x = X + drawRand(&seed) * 16, z = Z + drawRand(&seed) * 16;
-        if (dist(x, z - 25) > 57 || landscapeBlocks(a, x, z, .15f, 0) || onTrail(a, x, z, 0))
+        if (dist(x, z - 25) > 57 || landscapeBlocks(a, x, z, .15f, 0) || onLocalRoad(&field, x, z))
             continue;
         float h = .182f + .433f * drawRand(&seed), y = countryGround(a, x, z) - .068f;
         bool lavender = farm && z < 9 && x < -2;

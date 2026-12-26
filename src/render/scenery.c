@@ -95,7 +95,9 @@ static void biggestFirst(Vertex *v, Cell *c) {
         for (int k = 0; k < 3; k++) {
             const Vertex *a = loose + 3 * i + k, *b = loose + 3 * i + (k + 1) % 3;
             float x = a->x - b->x, y = a->y - b->y, z = a->z - b->z;
-            longest = fmaxf(longest, x * x + y * y + z * z);
+            float edge = x * x + y * y + z * z;
+            if (edge > longest)
+                longest = edge;
         }
         int mine = 0;
         while (mine < STEPS && longest < sizes[mine] * sizes[mine])
@@ -680,13 +682,14 @@ bool firstScenery(void) {
 // a buffer of its own, and it's only made again when something is different.
 static struct {
     GLuint vbo;
-    unsigned key;
+    unsigned key, roost;
     Cell part[PARTS];
     bool made;
 } cottage;
 bool cottageGeometry(const Save *p, GLuint worldP, const Frustum *f) {
     unsigned key = (p->cottage & (POT_STAGE - 1)) + (p->snug >> CHOICES & 63) * POT_STAGE; // The door and the flag
-    if (!cottage.made || cottage.key != key) {
+    const unsigned roost = roostOpen(p) ? 1 + (p->roost & ROOST_BUILT) + 8 * (p->roostRoom / ROOST_LIGHT & 3) : 0;
+    if (!cottage.made || cottage.key != key || cottage.roost != roost) {
         Uint64 begin = SDL_GetPerformanceCounter();
         int start = nv;
         cottageOutside(p);
@@ -704,6 +707,7 @@ bool cottageGeometry(const Save *p, GLuint worldP, const Frustum *f) {
         stats.prepareMs += elapsedMs(begin);
         nv = start;
         cottage.key = key;
+        cottage.roost = roost;
         cottage.made = GetError() == GL_NO_ERROR;
     }
     bool seen[PARTS], any = false;

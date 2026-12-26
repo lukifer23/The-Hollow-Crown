@@ -110,12 +110,12 @@ echo "$6 ${10} $2" > "$LOG"
     for wrong in ("nosuchroute", "../adventure", "bad name", "a;echo"):
         run(wrong, 2, via="launch.sh")
         run(wrong, 2)
-    for name, route in (("verify", "adventure"), ("visor", "visor"), ("peak", "peak"), ("crosswinds", "crosswinds")):
+    for name, route in (("verify", "adventure"), ("visor", "visor"), ("peak", "peak"), ("crosswinds", "crosswinds"), ("roost", "roost")):
         command = run(name, via="launch.sh")
         assert command.startswith(f"sh {stage}/replay.sh {route} >"), command
     run("adventure", 3, ram=8192)
     run("odyssey", 3, ram=70000, card=524288)
-    for name, check_name in (("adventure", "story"), ("visor", "inscribe"), ("peak", "peak"), ("crosswinds", "crosswinds"), ("odyssey", "odyssey")):
+    for name, check_name in (("adventure", "story"), ("visor", "inscribe"), ("peak", "peak"), ("crosswinds", "crosswinds"), ("roost", "roost"), ("odyssey", "odyssey")):
         result = run(name, ram=70000)
         location = root if name == "odyssey" else temp
         assert result.startswith(f"--verify-{check_name} {lines[name] // 2} {location}/crown-journey-")

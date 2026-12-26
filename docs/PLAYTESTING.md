@@ -26,6 +26,8 @@ Read only the invitation aloud. Let the player decide what comes next. If they w
 * Can they read the weather and the storm warning with sound low? Does a mistake leave enough time to recover? Can they find the peaceful answer without being told?
 * When the last letter arrives in 1.36, ask what the traveler thinks happened that first evening and whose life changed. Wait until they have finished.
 
+**A visitor at home.** Without naming the guest book, ask how the visitor likes their bed. Watch where the player takes a tray, what they make of a key and whether they can find the house from the air.
+
 ## A small private note
 
 Record the version, handheld or desktop, card chosen and whether the player was unaided, assisted or watching a developer. Mark a rough start and stop, subtract breaks, and estimate **separate** minutes moving or acting, reading, and using menus. Mark uncertainty. Count unprompted exploration as part of play, without adding it twice. Note one choice, one sticking point, any help, a return visit, and what made them stop or continue.

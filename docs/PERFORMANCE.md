@@ -8,6 +8,8 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 
 | Build, unit and trace | Play/s | Play p50 / p95 / p99 / max, ms | Peak KiB | Save frames | Save p50 / p95 / max, ms | Over 60 / over 100 |
 |---|---:|---|---:|---:|---|---|
+| [1.35 third, roost from the chalk](../benchmarks/tekko/1.35-third-roost-short-480.csv.gz) | 54.2 | 18.14 / 18.94 / 36.15 / 37.12 | 47,332 | 42 | 11.55 / 13.26 / 41.74 | 0 / 0 |
+| [1.35 candidate C third, late odyssey](../benchmarks/tekko/1.35-candidate-third-odyssey-short-480.csv.gz) | 52.8 | 18.14 / 19.21 / 36.35 / 38.15 | 50,200 | 398 | 12.19 / 13.78 / 35.56 | 0 / 0 |
 | [1.34a third, crosswinds return only](../benchmarks/tekko/1.34a-third-crosswinds-short-480.csv.gz) | 54.6 | 18.14 / 18.48 / 23.25 / 96.17 | 44,340 | 23 | 11.56 / 13.62 / 18.73 | 0 / 0 |
 | [1.34 third, peak](../benchmarks/tekko/1.34-third-peak-480.csv.gz) | 52.6 | 18.14 / 20.00 / 36.36 / 40.97 | 49,844 | 347 | 11.51 / 12.54 / 39.25 | 0 / 0 |
 | [1.33 original, peak](../benchmarks/tekko/1.33-original-peak-480.csv.gz) | 52.2 | 18.14 / 33.78 / 36.40 / 84.53 | 55,864 | 347 | 13.64 / 74.76 / 99.39 | 106 / 0 |
@@ -21,6 +23,8 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 **Where the delay went.** A [profiled odyssey](archive/releases/1.34.md#a-sustained-journey-on-the-third-tekko) made 1,907 durable saves in 85.93 minutes on the third unit. The revised board took 0.195 ms at p95. File and directory sync account for three outlying saves over 100 ms. The frame log shares the card. A further six transitions over 100 ms spent most of the time drawing. Separate those from storage and from ordinary movement. Use the [timing probe](BUILD.md#timing-the-save-path) to compare.
 
 In [Crosswinds](archive/releases/1.34a.md#third-handheld), use the late odyssey segment starting at theOnesThatAreUs for repeat measurements. The candidate crossed into Blackroot in 106.214 ms and Windmere in 120.017 ms, with saves of 12.50 and 11.77 ms. Keep area changes separate from ordinary play percentiles. The shorter final return flight tests the rescue and reward and misses both of these crossings.
+
+**Open the same page.** On the third device, the [matched meeting segment](archive/releases/1.35.md#third-handheld) fell from 92.02 to 35.98 ms on the frame that opens the book. Peak memory fell by 6,180 KiB. Two fast waybell transitions in the final roost segment still took 115.68 and 104.03 ms. Most of that time went into building and sending the new landscape.
 
 ## Measuring a change
 

@@ -71,7 +71,7 @@ static void grownBits(const Joint *p, float t) {
     }
 }
 static void drawDrake(V origin, float angle, float t, float size, float flight, float call,
-                      bool nest, float bank, Point grade, bool traveling, int worn) {
+                      bool nest, float sleep, float bank, Point grade, bool traveling, int worn) {
     Color colors[] = {[HIDE] = 0x22a8ad,  [RIDGE] = 0x20687f,   [BELLY] = 0xffd68d,
                       [CREST] = 0xffe1a1, [SAFFRON] = 0xffac36, [MEMBRANE] = 0xf57531,
                       [AMBER] = 0xffad30, [ONYX] = 0x15122b,    [GLINT] = 0xffffff};
@@ -86,10 +86,18 @@ static void drawDrake(V origin, float angle, float t, float size, float flight, 
     float brace = 4 * flight * perch;
     if (grownUp && !nest)
         origin.y += .112f * size;
-    float nap = nest ? clamp(.91f + .974f * sinf(t * .773f + 1.38f), 0, 1) : 0;
+    // A visiting post dragon can stay asleep through the whole story.
+    // Cinder still dozes and wakes at her own pace.
+    const bool visiting = nest && sleep >= 0;
+    float nap = visiting ? sleep : nest ? clamp(.91f + .974f * sinf(t * .773f + 1.38f), 0, 1) : 0;
+    float curl = visiting ? nap : 0;
     // The bind-space feet start 0.197 above zero. Tuck in until belly
     // and paws meet the quilt, leaving the lantern tail over the rim.
-    origin.y += size * (nest ? -.287f : (1 - perch) * .034f * breathe - .105f * flight * stroke);
+    // The couriers have longer shins. Leave the extra room underneath
+    // and fold the outer panels without driving the tips into the bed.
+    float lift = nest ? (visiting ? -.139f : -.287f)
+                      : (1 - perch) * .034f * breathe - .105f * flight * stroke;
+    origin.y += size * lift;
     Joint base;
     rootJoint(&base, origin, angle, size);
     rotateJoint(p + BODY, &base, (V){0, .21f, 0},
@@ -98,14 +106,15 @@ static void drawDrake(V origin, float angle, float t, float size, float flight, 
     drakeBack = p[BODY];
     if (nest) {
         p[BODY].y = scaleV(p[BODY].y, .862f + .024f * breathe);
-        call = clamp(7 * (sinf(t * .773f - .824f) - .859f), 0, 1);
+        if (!visiting)
+            call = clamp(7 * (sinf(t * .773f - .824f) - .859f), 0, 1);
     }
     rotateJoint(p + SKULL, p + BODY, (V){0, 1.124, .441},
                 .401f * nap - .124f * call + .081f * breathe + .104f * perch * sinf(t * 1.6f),
                 .213f * sinf(t * 1.68f) + .393f * nap - .537f * bank,
                 .089f * sinf(t * 1.87f) + .108f * nap - .47f * bank);
     if (grownUp) {
-        const V reach = nest ? (V){.16f, .06f, .2f} : (V){0, .37f, .17f};
+        const V reach = nest ? (V){.16f+.14f*curl, .06f-.19f*curl, .2f-.07f*curl} : (V){0, .37f, .17f};
         p[SKULL].pos = addV(p[SKULL].pos, vector(p + BODY, reach));
         swell(p + SKULL, (V){0, 1.124f, .441f}, .8f, .8f, .8f);
     }
@@ -119,16 +128,18 @@ static void drawDrake(V origin, float angle, float t, float size, float flight, 
                          .235f * perch * clamp(6 * (sinf(t * 2.63f + i) - .832f), 0, 1)));
         float swing = nest ? .277f + .021f * breathe
                            : flight * .495f * stroke + (1 - flight) * (.063f * breathe - .23f);
-        swing += perch * (.435f - .048f * breathe) + .315f * brace;
+        // The shoulders sink first. Then the tips slip back along the
+        // flanks and the snout comes to rest between the front paws.
+        swing += perch * (.435f - .048f * breathe) + .315f * brace - .076f * curl;
         rotateJoint(
             p + SAIL0 + i, p + BODY, (V){.211f * j, .896, .149}, .143f * flight * cosf(t * 6.16f),
-            j * (nest ? .564f : (1 - flight) * .361f + .243f * perch) - .223f * bank * flight,
+            j * (nest ? .564f + .28f * curl : (1 - flight) * .361f + .243f * perch) - .223f * bank * flight,
             j * swing - .25f * bank * flight);
         if (grownUp)
             swell(p + SAIL0 + i, (V){.211f * j, .896f, .149f}, 1.26f, 1.26f, 1.26f);
         float fold = nest ? 1.9f + .057f * nap
                           : .356f * (1 - flight) - flight * .412f * sinf(t * 6.16f - 1.18f);
-        fold += 1.451f * perch * perch - .187f * brace;
+        fold += 1.451f * perch * perch - .187f * brace + .15f * curl * curl;
         bellwingFold(p + TIP0 + i, p + SAIL0 + i, i ? 1 : -1, fold);
         for (int k = 0; k < 2; k++) {
             float tuck = flight * (.622f + k * .252f + .148f * j * sinf(t * 3.42f));
@@ -162,11 +173,15 @@ static void drawDrake(V origin, float angle, float t, float size, float flight, 
 // Wings out, and hardly moving them. A flap's from one down to nothing.
 void drakeAloft(V origin, float angle, float t, float size, float flap, float bank, float dive, int worn) {
     const float beat = flap > 0 ? (PI / 2 + 4 * PI * (1 - flap)) / 6.16f : .1f * sinf(t * 1.1f);
-    drawDrake(origin, angle, beat, size, 1, 0, false, bank, (Point){0, -dive}, true, worn);
+    drawDrake(origin, angle, beat, size, 1, 0, false, 0, bank, (Point){0, -dive}, true, worn);
+}
+
+void restingDrake(V pillow, float angle, float t, float size, float call, float sleep) {
+    drawDrake(pillow, angle, t, size, 0, (1 - sleep) * call, true, sleep, 0, (Point){0}, false, -1);
 }
 
 void drake(V origin, float angle, float t, float size, float flight, float call, int worn) {
-    drawDrake(origin, angle, t, size, flight, call, false, 0, (Point){0}, false, worn);
+    drawDrake(origin, angle, t, size, flight, call, false, 0, 0, (Point){0}, false, worn);
 }
 
 void trailDrake(const Buddy *b, int area, float height, float t, float size, bool bell, int worn) {
@@ -174,7 +189,7 @@ void trailDrake(const Buddy *b, int area, float height, float t, float size, boo
     float hover = (bell ? 5.989f : 1.108f) + .109f * sinf(t * 3.92f);
     Point slope = settle > 0 ? footing(area, b->x, b->z, b->yaw, size) : (Point){0};
     V pos = {b->x, height + (1 - settle) * hover - settle * .204f * size, b->z};
-    drawDrake(pos, b->yaw, t, size, 1 - settle, 0, false, b->bank, slope, true, worn);
+    drawDrake(pos, b->yaw, t, size, 1 - settle, 0, false, 0, b->bank, slope, true, worn);
 }
 
 // Wild ones go white when the wheel says it's winter. Pets have more sense.
@@ -232,7 +247,7 @@ void restingFriend(V cushion, float angle, float t, float size, int kind, int wo
     if (kind == HARE)
         drawHare(cushion, angle, t * .887f, size, 0, true, (HareMotion){.nest = true}, worn);
     else
-        drawDrake(cushion, angle, t * .84f, size, 0, 0, true, 0, (Point){0}, false, worn);
+        drawDrake(cushion, angle, t * .84f, size, 0, 0, true, -1, 0, (Point){0}, false, worn);
 }
 
 static void buckle(Rig *r, const Enemy *e, int kind) {

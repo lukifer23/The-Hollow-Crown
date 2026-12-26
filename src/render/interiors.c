@@ -368,6 +368,7 @@ void furnishings(const Game *g) {
     }
     nookFurniture(g);
     cottageCat(g);
+    cottageKeys(&g->p);
     cottageFittings(&g->p);
     shelfPieces(g);
     starCeiling(g);

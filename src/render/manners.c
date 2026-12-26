@@ -241,12 +241,19 @@ void withManners(Pose *p, const Manners *m) {
         break;
     }
 }
+// A wave or change of mind should settle gradually. A keyed attack
+// already has its own acceleration and follow-through. Filtering it again
+// can leave a bow still drawing when the arrow has reached its target.
+// Keep sampling the hands so the next idle frame starts where they ended.
+static bool timedPose(const Memory *m, const Pose *p) {
+    return m->key == -1 && (p->attacking || p->guard || p->fold || p->recover);
+}
 void softenPose(Pose *p) {
     if (!p->carry)
         return;
     Memory *m = memories + p->carry - 1;
     float *now[] = {&p->turn, &p->look, &p->nod, &p->tilt, &p->lean, &p->roll};
-    int ticks = m->seen - m->posed;
+    int ticks = timedPose(m, p) ? -1 : m->seen - m->posed;
     for (int i = 0; i < COUNT(now); i++) {
         float v = *now[i];
         if (ticks < 0 || ticks > FORGET)
@@ -268,7 +275,7 @@ void softenHands(Joint *j, const Pose *p) {
     if (!p->carry)
         return;
     Memory *m = memories + p->carry - 1;
-    int ticks = m->seen - m->handed;
+    int ticks = timedPose(m, p) ? -1 : m->seen - m->handed;
     for (int k = 0; k < 2; k++) {
         float s = k ? 1 : -1;
         V now = transform(j + ELBOW_L + k, (V){s * .285f, .677f, .094f});

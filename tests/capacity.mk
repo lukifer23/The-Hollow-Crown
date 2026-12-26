@@ -27,9 +27,10 @@ check-capacity: build/regions matrix-inputs build/headroom build/headroom-san bu
 	build/headroom-san --bounds
 	python3 tests/save_matrix.py build/save-matrix $(matrix_traces)
 	python3 tests/save_matrix.py build/save-matrix-san $(matrix_traces)
-check-arm-capacity: matrix-inputs build/arm-pages build/arm-headroom build/arm-save-matrix
+check-arm-capacity: build/arm-regions matrix-inputs build/arm-pages build/arm-headroom build/arm-save-matrix
 	qemu-arm-static -L "$${ARM_ROOT:-../LumenWild/src/build/courts/runtime}" build/arm-pages
 	qemu-arm-static -L "$${ARM_ROOT:-../LumenWild/src/build/courts/runtime}" build/arm-headroom --bounds
+	qemu-arm-static -L "$${ARM_ROOT:-../LumenWild/src/build/courts/runtime}" -E LD_LIBRARY_PATH="$${TEKKO_SDK:-../LumenWild/src/build/sdlarm}" build/arm-regions
 	python3 tests/save_matrix.py qemu-arm-static -L "$${ARM_ROOT:-../LumenWild/src/build/courts/runtime}" build/arm-save-matrix $(matrix_traces)
 .PHONY: matrix-inputs check-capacity check-arm-capacity
 # Compile the renderer into the test so it can check every private index,
@@ -37,6 +38,9 @@ check-arm-capacity: matrix-inputs build/arm-pages build/arm-headroom build/arm-s
 build/native/tests/regions.o: EXTRA = $(SDL_CFLAGS)
 build/regions: $(filter-out build/native/src/platform/main.o build/native/src/render/scenery.o,$(native_game)) build/native/tests/regions.o
 	$(CC) $(OPT) $^ $(SDL_LIBS) -lm -o $@
+
+build/arm-regions: $(filter-out build/cross/src/platform/main.o build/cross/src/render/scenery.o,$(cross_game)) build/cross/tests/regions.o build/api.so
+	$(ARM) -s -Wl,--gc-sections $^ -lm -o $@
 
 build/segment: $(call native,$(CORE) src/platform/replay.c tests/segment.c)
 	$(CC) $(OPT) $^ -lm -o $@

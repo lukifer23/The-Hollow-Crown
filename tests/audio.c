@@ -158,6 +158,12 @@ static void soundChecks(void) {
     hall.p.loft = FURL_ASKED | FURL_FOUND | FURL_HOME | REEDS_SING;
     assert(listenTo(&hall).theme == M_REEDLOFT && listenTo(&hall).wind < .2f);
     hall.p.loft = 0;
+    hall.p.area = DRAGON_HOUSE;
+    hall.p.x = 0;
+    hall.p.z = 6;
+    Soundscape coals = listenTo(&hall);
+    hall.p.z = -6;
+    assert(coals.theme == M_OFFDUTY && coals.fire > .3f && coals.fire > listenTo(&hall).fire);
     hall.p.area = UNDERFAIR;
     hall.p.x = 0;
     hall.p.z = -1;

@@ -354,7 +354,7 @@ static void rabbitFeet(void) {
                 V at = {sinf(yaw) * d, d * grade.z, cosf(yaw) * d};
                 float alert = k ? 0 : gaitMix(1 - fabsf(150.f - tick) / 90.f);
                 harePose(p, at, yaw, REED_SIZE, tick * DT, phase,
-                         (HareMotion){v, alert, .39f * sinf(tick * .038f), grade, false});
+                         (HareMotion){v, alert, .39f * sinf(tick * .038f), grade, false, 0});
                 int ground = 0;
                 for (int i = 0; i < 4; i++) {
                     bool hind = i >= 2;

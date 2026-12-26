@@ -71,7 +71,8 @@ static void floodLayout(int area, float startZ, int chair) {
     g.p.post = area == SORTING_ROOM || area == OLD_ROAD || area == WARM_ROCK ? POST_BITS : 0;
     g.p.warm = area == OLD_ROAD || area == WARM_ROCK ? WARM_BITS : 0;
     g.p.kinds = 0, g.p.winds = 0, g.p.peak = 0;
-    if (area == AIRING || area == REED_LOFT) {
+    g.p.roost = area == DRAGON_HOUSE ? ROOST_BUILT : 0;
+    if (area == AIRING || area == REED_LOFT || area == DRAGON_HOUSE) {
         g.p.winds = WINDS_ASKED | EVERY_LABEL | EVERY_HOOK | SKY_PICKED | WINDS_TOLD;
         g.p.peak = PEAK_BITS;
         g.p.loft = FURL_ASKED | FURL_FOUND | FURL_HOME | REEDS_SING;
@@ -122,6 +123,16 @@ static void floodLayout(int area, float startZ, int chair) {
         g.p.x = x;
         g.p.z = z;
         int site = nearest(&g);
+        if (area == FIELD && !reached[ROOST_DOOR]) {
+            // Talla marks the site after the storm. Restore the original
+            // village layout for every other house and job in the survey.
+            unsigned flags = g.p.flags, peak = g.p.peak;
+            g.p.flags |= DEED;
+            g.p.peak = PEAK_BITS;
+            reached[ROOST_DOOR] = nearest(&g) == ROOST_DOOR;
+            g.p.peak = peak;
+            g.p.flags = flags;
+        }
         if (area == FIELD && !reached[SNOW_HEAP]) { // There's a heap when there's snow
             int clock = g.p.clock, day = g.p.sunrises;
             g.p.clock = 6 * 60 * MINUTE_TICKS, g.p.sunrises = 8;
@@ -466,6 +477,7 @@ void reachChecks(void) {
     flood(WARM_ROCK, -15.6f);
     flood(AIRING, -3.2f);
     flood(REED_LOFT, -5.7f);
+    flood(DRAGON_HOUSE, -6.4f);
     flood(DARK_BIT, -17.5f);
     floodLayout(GULLY, -15, 1);
     for (int k = 0; k < HOLLOWS; k++)

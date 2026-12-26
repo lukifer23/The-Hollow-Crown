@@ -39,4 +39,5 @@ typedef struct {
     int hour[CLOCKS], lever, shade, eaten, again, trade;
     int feather; // Ticks of being waved about
     bool sure;
+    unsigned char settling; // A dragon folding up for the night. Forgotten at the door.
 } Household;

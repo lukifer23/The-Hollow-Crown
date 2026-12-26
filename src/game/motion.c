@@ -6,12 +6,19 @@ static bool closeTo(float x, float z, float a, float b, float radius) {
     return u * u + v * v < radius * radius;
 }
 
+static bool besideSeat(const Save *p, float x, float z, float r) {
+    const Point at = roostSeat(p);
+    return fabsf(x - at.x) < .86f + r && fabsf(z - at.z) < .43f + r;
+}
+
 bool occupied(const Game *g,int area, float x, float z, float radius) {
     for (int n = 0; n < RESIDENTS; n++) {
         Site actor = liveSite(g,actorSite(n));
         if (actor.area == area && closeTo(x, z, actor.x, actor.z, radius + .33f))
             return true;
     }
+    if (g && area == DRAGON_HOUSE && besideSeat(&g->p, x, z, radius))
+        return true;
     if (g && area == FIELD && cottageBlocks(&g->p, x, z, radius))
         return true;
     if (g && (companyBlocks(&g->p, area, x, z, radius) || clubBlocks(&g->p, area, x, z, radius) || snowmanBlocks(&g->p, area, x, z, radius) || outingBlocks(&g->p, area, x, z, radius) || roadBlocks(&g->p, area, x, z, radius) || warmBlocks(g, area, x, z, radius) || kindBlocks(g, area, x, z, radius)))
@@ -66,7 +73,8 @@ void moveTraveler(Game *g, float dx, float dz) {
         (p->area==FIELD && g->y>1.912f && !g->attack))) {
         float x = p->x + dx, z = p->z + dz;
         float high = g->y + surface(p->area, p->x, p->z) - surface(p->area, x, z);
-        if (high > 1.912f && flightClear(p->area, x, z, high)) {
+        if (high > 1.912f && flightClear(p->area, x, z, high) &&
+            !(p->area == FIELD && high < 6.1f && roostBlock(p, x, z, radius))) {
             if (!g->gait.over)
                 g->gait.lastGround = (Point){p->x, p->z};
             p->x = x;
@@ -127,6 +135,17 @@ void moveTraveler(Game *g, float dx, float dz) {
     if (p->area == UNDERFAIR && (!(p->amber & FAIR_SPAN) || g->caravan.lowering) &&
         p->z + dz > -3.6f && dz > 0)
         dz = 0;
+    // These two obstructions move with the household. Apply an axis at
+    // a time so you can slide past, and always allow a step out.
+    if ((p->area == FIELD && (p->roost & ROOST_POSTS)) || p->area == DRAGON_HOUSE) {
+        bool (*blocked)(const Save *, float, float, float) = p->area == FIELD ? roostBlock : besideSeat;
+        if (!blocked(p, u, v, radius)) {
+            if (blocked(p, u + dx, v, radius))
+                dx = 0;
+            if (blocked(p, u + dx, v + dz, radius))
+                dz = 0;
+        }
+    }
     slide(p->area, &p->x, &p->z, dx, dz, radius);
     if (p->area != FIELD || p->x != u || p->z != v || (!dx && !dz))
         return;
@@ -339,6 +358,8 @@ void updateCamera(Game *g, bool snap) {
         float x = p->x + dx * d, z = p->z + dz * d;
         float h = surface(p->area, x, z), y = fmaxf(focus + slope * d, h + .45f);
         if (cameraBlocked(p->area, x, z, y - h) ||
+            (p->area == FIELD && y - h < 6.1f && roostBlock(p, x, z, .27f)) ||
+            (p->area == DRAGON_HOUSE && y < 1.2f && besideSeat(p, x, z, .18f)) ||
             (!outside(p->area) && p->area != TRAINING &&
              y > ((inSkyworks(p->area) || p->area == NIGHT_ROOM) ? vaultRoof(p->area) - .67f
                   : places[p->area].underground                  ? 7.7f

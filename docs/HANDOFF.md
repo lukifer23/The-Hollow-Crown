@@ -1,10 +1,10 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.34a · Crosswinds](archive/releases/1.34a.md) on main. The verified archive is Long-Road-1.34a.tar.gz. 58 stories, 131 journeys. Wobble's rescue and second course open after Wings and Weather. The five squalls have separate warning patterns and safe positions.
+**Released** [1.35 · A Roost at Home](archive/releases/1.35.md) on main. Long-Road-1.35.tar.gz. 59 stories, 132 journeys. With a cottage and the storm settled, look for chalk on the east side of the house. Guests, their keys, the tray and room changes persist.
 
-**In development** [1.35 · A Roost at Home](ROADMAP.md#the-dragon-roads-now). Build beside the cottage and invite the post dragons. Preserve the existing bed and ordinary cottage routines. Check the first illustrated page and [transitions over 100 ms](PERFORMANCE.md) on the third handheld.
+**In development** [1.36 · All the Post Delivered](ROADMAP.md#the-dragon-roads-now). Express has six replies. Preserve the six original letters, a hard night flight, sheltered relays, voluntary escort fights and a lasting choice at the log.
 
-**Next action** inspect sessions, status, held locks, direct make jobs and logs. Check both orders of the house deliveries, returning mid-visit, customizing, flying home, and the view around every bed. Verify the weapon and Stellum camera fixes in motion.
+**Next action** check sessions, builds, tests and held locks. Follow both routes through reload, mistakes, switching paths and a return to the office. Check the first evening against the [existing history](NARRATIVE.md). Inspect dark scenes and the guard cues at 480 and 640.
 
 * **Build** with ./build.sh desktop. Use ./build.sh test, ./build.sh emulate and ./build.sh package from the root. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

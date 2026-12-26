@@ -18,7 +18,7 @@ static float lensShift;
 static Weather weather;
 static int season; // Whichever quarter of the wheel is at the top
 static bool nearLight;
-static GLuint cloudTex, atlasTex, passTex, letterTex, storyTex[PRINT_SHEETS], windowTex, facesP, facesTex, worldP,
+static GLuint cloudTex, atlasTex, passTex, letterTex, wallTex, windowTex, facesP, facesTex, worldP,
     soilP, meadowP, soilSnowP, meadowSnowP, worldSnowP, leavesP, quadP, atlas, view, skytex, woodtex, airtex, depth, fbo;
 static int width;
 void batch(int start, int count) {
@@ -328,42 +328,63 @@ typedef struct {
 static Sprite ui[12000];
 static PrintVertex woodcuts[6 * JIGSAWS];
 static int woodcutCount;
-static unsigned char woodcutSheet[JIGSAWS];
-// Two sheets stay ready. A third is only for a wall with pictures from all over.
-static unsigned sheetUsed[PRINT_SHEETS], sheetClock;
-enum { SHEETS_READY = 2 };
-static int sheetRows(int sheet) {
-    return sheet == PRINT_SHEETS - 1 ? PRINT_ROWS - sheet * SHEET_ROWS : SHEET_ROWS;
+// The journal turns one page at a time. Copy only its columns out of the
+// printed sheet, using the field guide's scratch space between uploads.
+enum { CARD_SLOTS = 4, WALL_COLS = 4, WALL_ROWS = (JIGSAWS + WALL_COLS - 1) / WALL_COLS };
+static unsigned char printInk[LEAF_HEIGHT * LEAF_WIDTH * 3];
+static GLuint storyTex[CARD_SLOTS];
+static int imageId[CARD_SLOTS], nextPrintSlot, framed[JIGSAWS];
+static void copyPrint(int id) {
+    _Static_assert(sizeof printInk >= 3 * PRINT_W * PRINT_H, "room for an illustration");
+    _Static_assert((PRINT_W * 3) % 4 == 0, "RGB rows must be word aligned");
+    const int stride = 3 * PRINT_W * PRINT_COLS;
+    const unsigned char *p = chapters + id / PRINT_COLS * PRINT_H * stride + id % PRINT_COLS * 3 * PRINT_W;
+    for (int y = 0; y < PRINT_H; y++)
+        memcpy(printInk + y * PRINT_W * 3, p + y * stride, PRINT_W * 3);
+    stats.chapterBytes += 3 * PRINT_W * PRINT_H;
 }
-static GLuint printSheet(int sheet) {
-    sheetUsed[sheet] = ++sheetClock;
-    if (storyTex[sheet])
-        return storyTex[sheet];
-    int held = 0, oldest = -1;
-    for (int i = 0; i < PRINT_SHEETS; i++)
-        if (storyTex[i]) {
-            held++;
-            if (oldest < 0 || sheetUsed[i] < sheetUsed[oldest])
-                oldest = i;
-        }
-    if (held >= SHEETS_READY && !woodcutCount) {
-        DeleteTextures(1, &storyTex[oldest]);
-        storyTex[oldest] = 0;
+static GLuint storyPrint(int id) {
+    for (int i = 0; i < CARD_SLOTS; i++)
+        if (storyTex[i] && imageId[i] == id)
+            return storyTex[i];
+    Uint64 start = SDL_GetPerformanceCounter();
+    int slot = nextPrintSlot;
+    nextPrintSlot = (nextPrintSlot + 1) % CARD_SLOTS;
+    copyPrint(id);
+    if (!storyTex[slot]) {
+        texture(&storyTex[slot], PRINT_W, PRINT_H, GL_RGB, printInk);
+        TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    } else {
+        BindTexture(GL_TEXTURE_2D, storyTex[slot]);
+        TexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, PRINT_W, PRINT_H, GL_RGB, GL_UNSIGNED_BYTE, printInk);
     }
-    texture(&storyTex[sheet], PRINT_W * PRINT_COLS, PRINT_H * sheetRows(sheet), GL_RGB, chapters + 3 * PRINT_W * PRINT_COLS * PRINT_H * SHEET_ROWS * sheet);
-    TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    return storyTex[sheet];
+    imageId[slot] = id;
+    stats.chapterMs += elapsedMs(start);
+    return storyTex[slot];
 }
-void hangWoodcut(V a, V b, V c, V d, int plate) {
-    if (woodcutCount + 6 > COUNT(woodcuts))
+// The two walls have fixed frames. Give each its own square on one texture,
+// independent of which pictures were finished first or which slot is active.
+void hangWoodcut(V a, V b, V c, V d, int frame, int plate) {
+    if ((unsigned)frame >= JIGSAWS || (unsigned)plate >= PRINT_COUNT || woodcutCount + 6 > COUNT(woodcuts))
         return;
     const V at[] = {a, b, c, d};
-    const int sheet = plate / SHEET_PRINTS;
-    float left = plate % PRINT_COLS, top = plate / PRINT_COLS % SHEET_ROWS;
-    woodcutSheet[woodcutCount / 6] = sheet;
+    int left = frame % WALL_COLS, top = frame / WALL_COLS;
+    if (GenTextures && framed[frame] != plate + 1) {
+        Uint64 start = SDL_GetPerformanceCounter();
+        if (!wallTex) {
+            texture(&wallTex, WALL_COLS * PRINT_W, WALL_ROWS * PRINT_H, GL_RGB, NULL);
+            TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        }
+        copyPrint(plate);
+        BindTexture(GL_TEXTURE_2D, wallTex);
+        TexSubImage2D(GL_TEXTURE_2D, 0, left * PRINT_W, top * PRINT_H, PRINT_W, PRINT_H, GL_RGB, GL_UNSIGNED_BYTE, printInk);
+        framed[frame] = plate + 1;
+        stats.chapterMs += elapsedMs(start);
+    }
     for (int j = 0; j < 6; j++) {
         int i = j < 3 ? j : j == 3 ? 0 : j - 2;
-        float u = (left + (i == 1 || i == 2 ? .985f : .015f)) / PRINT_COLS, v = (top + (i > 1 ? .015f : .985f)) / sheetRows(sheet);
+        float u = (left + (i == 1 || i == 2 ? .985f : .015f)) / WALL_COLS;
+        float v = (top + (i > 1 ? .015f : .985f)) / WALL_ROWS;
         woodcuts[woodcutCount++] = (PrintVertex){at[i], 255, 255, 255, 226, (uint16_t)(u * 65535), (uint16_t)(v * 65535)};
     }
 }
@@ -407,7 +428,7 @@ static void flush(GLuint tex, int font) {
 extern const unsigned char fieldInk[], fieldInkEnd[];
 static GLuint leafTex[2];
 static int leafKey[2] = {-1, -1}, leafSlot;
-static unsigned char printInk[LEAF_HEIGHT * LEAF_WIDTH * 3];
+
 
 static uint32_t leafOffset(int i) {
     const unsigned char *b = fieldInk + 4 * i;
@@ -484,11 +505,10 @@ void fieldPlate(int id, int x, int y, int stage) {
 
 void drawChapterAt(int x, int y, int w, int h, int i) {
     flush(atlas, 1);
-    _Static_assert(SHEET_PRINTS * PRINT_SHEETS >= PRINT_COUNT, "a place for every print");
-    const int sheet = i / SHEET_PRINTS;
-    float u = 1.f / PRINT_COLS, v = 1.f / sheetRows(sheet);
-    sprite(x, y, w, h, (i % PRINT_COLS) * u, (i / PRINT_COLS % SHEET_ROWS) * v, u, v, 0xffffff, 255);
-    flush(printSheet(sheet), 0);
+    if ((unsigned)i >= PRINT_COUNT)
+        return;
+    sprite(x, y, w, h, 0, 0, 1, 1, 0xffffff, 255);
+    flush(storyPrint(i), 0);
 }
 void drawChapter(int x, int y, int i) {
     drawChapterAt(x, y, PRINT_W, PRINT_H, i);
@@ -496,14 +516,14 @@ void drawChapter(int x, int y, int i) {
 // Some of a woodcut, in squares: which one goes in each place, left to right.
 void jigsawSheet(int x, int y, int w, int h, int plate, int side, const signed char *order, int gap) {
     flush(atlas, 1);
-    const int sheet = plate / SHEET_PRINTS;
-    float u = (plate % PRINT_COLS) / (float)PRINT_COLS, v = (plate / PRINT_COLS % SHEET_ROWS) / (float)sheetRows(sheet);
-    float du = 1.f / (PRINT_COLS * side), dv = 1.f / (sheetRows(sheet) * side);
+    if ((unsigned)plate >= PRINT_COUNT || side < 1)
+        return;
+    float step = 1.f / side;
     for (int i = 0; i < side * side; i++) {
         int from = order[i], edge = from == i ? 0 : gap;
-        sprite(x + i % side * w + edge, y + i / side * h + edge, w - 2 * edge, h - 2 * edge, u + from % side * du, v + from / side * dv, du, dv, 0xffffff, 255);
+        sprite(x + i % side * w + edge, y + i / side * h + edge, w - 2 * edge, h - 2 * edge, from % side * step, from / side * step, step, step, 0xffffff, 255);
     }
-    flush(printSheet(sheet), 0);
+    flush(storyPrint(plate), 0);
 }
 enum { LETTER_W = 256, LETTER_H = 184 };
 static void showLetters(void) {
@@ -1171,6 +1191,7 @@ bool frame(Game *g) {
     stats.cellCpuMs = stats.cellUploadMs = 0;
     stats.tris = stats.calls = stats.cells = stats.actors = 0;
     stats.plateMs = stats.plateBytes = 0;
+    stats.chapterMs = stats.chapterBytes = 0;
     stats.wildDrawn = stats.wildFramed = stats.wildTris = 0;
     stats.insects = stats.wingsInFrame = stats.nectarTris = stats.stillBytes = 0;
     stats.horizonBytes = stats.ridgeCuts = stats.wallCuts = stats.middleCells = stats.closeTris = stats.horizonTris = stats.townTris = stats.movingTris = 0;
@@ -1202,6 +1223,12 @@ bool frame(Game *g) {
     } else if (g->page == FERRY) {
         preview = *g;
         aboard(&preview);
+        g = &preview;
+    } else if (roundUp(g) && g->p.area == DRAGON_HOUSE) {
+        // The bell opens onto the same sky as Hop Hill. Only the set
+        // changes. The traveler's feet and the save stay at home.
+        preview = *g;
+        preview.p.area = HOP_HILL;
         g = &preview;
     } else if (visiting(g)) {
         preview = *g;
@@ -1290,14 +1317,8 @@ bool frame(Game *g) {
         VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(PrintVertex), woodcuts);
         VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(PrintVertex), &woodcuts[0].r);
         VertexAttribPointer(2, 2, GL_UNSIGNED_SHORT, 1, sizeof(PrintVertex), &woodcuts[0].u);
-        for (int i = 0; i < woodcutCount;) { // As many together as came from the same sheet
-            int n = i;
-            while (n < woodcutCount && woodcutSheet[n / 6] == woodcutSheet[i / 6])
-                n += 6;
-            BindTexture(GL_TEXTURE_2D, printSheet(woodcutSheet[i / 6]));
-            batch(i, n - i);
-            i = n;
-        }
+        BindTexture(GL_TEXTURE_2D, wallTex);
+        batch(0, woodcutCount);
         DisableVertexAttribArray(2);
     }
     cameraUniforms(worldP, g->page == MOVES ? TRAINING : a);
@@ -1487,6 +1508,33 @@ static bool proofLeaves(const Game *g) {
     return true;
 }
 
+// Both walls full, first in reverse order, then redrawn and finally replaced.
+// Use every slot and read the actual ink from the display after the upload.
+static bool proofFrames(void) {
+    bool ok = true;
+    V zero = {0};
+    for (int pass = 0; pass < 3; pass++) {
+        woodcutCount = stats.chapterBytes = 0;
+        for (int i = JIGSAWS; i-- > 0;) {
+            int id = pass < 2 ? i : PRINT_COUNT - 1 - i;
+            hangWoodcut(zero, zero, zero, zero, i, id);
+        }
+        ok &= woodcutCount == 6 * JIGSAWS;
+        ok &= stats.chapterBytes == (pass == 1 ? 0 : JIGSAWS * 3 * PRINT_W * PRINT_H);
+        for (int i = 0; i < JIGSAWS; i++) {
+            int id = pass < 2 ? i : PRINT_COUNT - 1 - i;
+            sprite(47, 95, PRINT_W, PRINT_H, (i % WALL_COLS) / (float)WALL_COLS,
+                   (i / WALL_COLS) / (float)WALL_ROWS, 1.f / WALL_COLS, 1.f / WALL_ROWS, 0xffffff, 255);
+            flush(wallTex, 0);
+            ok &= checkPage(id, 0, 47, 95);
+        }
+    }
+    woodcutCount = 0;
+    if (ok)
+        fprintf(stderr, "PASS %d wall prints, reuse and replacement\n", JIGSAWS);
+    return ok;
+}
+
 bool proofBook(Game *g) {
     bool ok = true;
     BindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -1498,9 +1546,15 @@ bool proofBook(Game *g) {
     ok &= proofTracks();
     for (int i = 0; i < PRINT_COUNT; i++) {
         rect(0, 0, 640, 480, INK, 255);
+        stats.chapterBytes = 0;
         drawChapter(47, 95, i);
+        ok &= stats.chapterBytes <= 3 * PRINT_W * PRINT_H;
         ok &= checkPage(i, 0, 47, 95);
+        stats.chapterBytes = 0;
+        drawChapter(47, 95, i);
+        ok &= stats.chapterBytes == 0;
     }
+    ok &= proofFrames();
     ok &= proofLeaves(g);
     showLetters();
     ok &= checkPage(PRINT_COUNT, 0, 47, 128);
@@ -1577,7 +1631,11 @@ void shutdownGL(void) {
     DeleteTextures(1, &atlasTex);
     DeleteTextures(1, &passTex);
     DeleteTextures(1, &letterTex);
-    DeleteTextures(PRINT_SHEETS, storyTex);
+    DeleteTextures(CARD_SLOTS, storyTex);
+    DeleteTextures(1, &wallTex);
+    memset(storyTex, 0, sizeof storyTex);
+    memset(framed, 0, sizeof framed);
+    wallTex = 0;
     memset(storyTex, 0, sizeof storyTex);
     DeleteTextures(2, leafTex);
     leafTex[0] = leafTex[1] = 0;

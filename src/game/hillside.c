@@ -94,6 +94,8 @@ bool cottageOpen(const Save *p, int site) {
 }
 // The sunroom, two porch posts and the swing are only there once they're paid for.
 bool cottageBlocks(const Save *p, float x, float z, float r) {
+    if (roostBlock(p, x, z, r))
+        return true;
     if (built(p, WORK_SUNROOM) && fabsf(x - SUNROOM_X) < SUNROOM_WIDE + r && fabsf(z - SUNROOM_Z) < SUNROOM_DEEP + r)
         return true;
     if (built(p, WORK_LAMPS))

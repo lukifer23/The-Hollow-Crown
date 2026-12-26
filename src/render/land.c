@@ -463,6 +463,8 @@ void room(int a) {
         hillGround();
     else if (a == SORTING_ROOM)
         officeRoom();
+    else if (a == DRAGON_HOUSE)
+        roostRoom();
     else if (a == REED_LOFT)
         reedRoom();
     else if (a == AIRING)

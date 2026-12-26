@@ -173,7 +173,24 @@ static int nosy(int visits) {
     }
     return kinds;
 }
-static int everyMoment(FILE *in, int visits) {
+// In a joint run another selected journey may own the experiments along
+// an identical opening. We still simulate it here, including every save.
+// Compare complete command lines ourselves before reusing a single branch.
+static int sameOpening(FILE *in, const char *other) {
+    FILE *peer = fopen(other, "r");
+    if (!peer)
+        return -1;
+    int count = 0;
+    char a[144], b[144];
+    while (fgets(a, sizeof a, in) && fgets(b, sizeof b, peer) && strchr(a, '\n') && !strcmp(a, b))
+        count++;
+    if (ferror(in) || ferror(peer))
+        count = -1;
+    rewind(in);
+    fclose(peer);
+    return count;
+}
+static int everyMoment(FILE *in, int visits, int matched, bool report, int lines) {
     int moments = 0, wrong = 0, kinds = 0, last = 0;
     Cmd c;
     while (readCommand(in, &c)) {
@@ -186,6 +203,12 @@ static int everyMoment(FILE *in, int visits) {
         if (!news || g.page <= CREATE || g.quit || (last && tick_ - last < 90))
             continue;
         last = tick_, moments++;
+        if (report)
+            printf("moment %d %d %d %d", tick_, moments, g.p.area, g.page);
+        if (tick_ <= matched) {
+            puts(" shared");
+            continue;
+        }
         for (int who = 0; who < CHILDREN; who++) {
             fflush(stdout);
             int say[2];
@@ -206,14 +229,23 @@ static int everyMoment(FILE *in, int visits) {
             close(say[1]);
             int how, n = 0;
             assert(waitpid(child, &how, 0) == child);
-            if (read(say[0], &n, sizeof n) == sizeof n)
-                kinds += n;
+            if (read(say[0], &n, sizeof n) != sizeof n)
+                how = 1;
+            if (report)
+                printf(" %d", n);
+            kinds += n;
             close(say[0]);
             if (how)
                 printf("%s, moment %d\n", route, moments), wrong++;
         }
+        if (report)
+            putchar('\n');
     }
+    if (tick_ != lines || !feof(in) || ferror(in))
+        fail("incomplete interaction trace");
     fclose(in);
+    if (report)
+        printf("opening %d lines %d\n", matched, lines);
     printf("%s %s seed %d, %d things from %d moments\n", wrong ? "FAIL" : "PASS", route, began, kinds, moments);
     return wrong > 0;
 }
@@ -231,8 +263,13 @@ int main(int argc, char **argv) {
     for (int c; (c = fgetc(in)) != EOF;)
         lines += c == '\n';
     rewind(in);
-    if (!strcmp(argv[4], "nosy"))
-        return everyMoment(in, argc > 5 ? atoi(argv[5]) : 20);
+    if (!strcmp(argv[4], "nosy")) {
+        bool report = argc > 6 && !strcmp(argv[6], "report");
+        int matched = report && argc > 7 ? sameOpening(in, argv[7]) : 0;
+        if (matched < 0)
+            return 2;
+        return everyMoment(in, argc > 5 ? atoi(argv[5]) : 20, matched, report, lines);
+    }
     int until = lines < 4000 ? lines : lines / 40 * (1 + roll(39));
     Cmd c;
     while (tick_ < until && readCommand(in, &c))

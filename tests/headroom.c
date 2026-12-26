@@ -278,6 +278,21 @@ static void checkLivelihoods(void) {
 }
 
 static void checkPeopleAndPlaces(void) {
+    // Enter every area, stay, and retrace the route. Include moving
+    // people, before asking liveSite for their actual whereabouts.
+    for (int pass = 0; pass < 2; ++pass)
+        for (int a = 0; a < AREAS; ++a)
+            for (int repeat = 0; repeat < 2; ++repeat) {
+                int area = pass ? AREAS - 1 - a : a, count, expected = 0;
+                const uint16_t *ids = localSites(area, &count);
+                assert(count >= 0 && count <= SITES);
+                for (int i = 0; i < SITES; ++i)
+                    if (couldBeIn(i, area)) {
+                        assert(expected < count && ids[expected] == i);
+                        ++expected;
+                    }
+                assert(expected == count);
+            }
     static Game g;
     init(&g);
     assert(!contactMask(0) && !contactMask(CONTACTS + 1) && !contactMask(UINT_MAX));

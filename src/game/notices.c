@@ -8,6 +8,8 @@ typedef struct {
 static const Notice notices[] = {
     [Q_STARS] = {"There's a bit of the night with NO STARS IN IT. Rime keeps staring at it. She's packed a lunch. Could somebody come up?   - Yara",
                  "On the White Spine, ask Yara about the gap in the stars."},
+    [Q_ROOST] = {"SIX BEDS WANTED. Just the one room. They're old friends and they snore in parts. I'll bring the timber.   - Talla",
+                 "Read the drawing east of the cottage. No money needed."},
     [Q_CROSS] = {"IF YOU SEE A MOUSE ON A KITE, she's not doing it on purpose. I'm holding the string but I could do with some help.   - Wobble",
                  "Ask Wobble, on Hop Hill. Bring somebody who likes heights."},
     [Q_PEAK] = {"THE STORM ON THE NORTHERN PEAK ISN'T MOVING, and it's growing. Bring in anything loose. I need a rider, and soon.   - Marn",
@@ -133,13 +135,11 @@ int leadFirst(const Save *p, int id) {
         return leadFirst(p, Q_DEEP);
     if (id == Q_CITY && !(p->coast & TOLD_MARRAM))
         return leadFirst(p, Q_COAST);
-    if (id > Q_POST && !laterStory(id)->open(p)) { // Whichever of the ones before it is up
-        while (--id > Q_POST && !laterStory(id)->open(p))
-            ;
-        return leadFirst(p, id > Q_POST ? id : postFirst(p));
+    if (id >= Q_POST) {
+        int first = laterFirst(p, id);
+        if (first != id)
+            return leadFirst(p, first);
     }
-    if (id == Q_POST && postFirst(p) != Q_POST)
-        return leadFirst(p, postFirst(p));
     if (id == Q_SKYFUL && !skyfulOpen(p))
         return leadFirst(p, Q_UM);
     if (id == Q_UM && !umOpen(p))

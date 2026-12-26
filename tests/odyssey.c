@@ -916,11 +916,14 @@ void odysseyWalk(void) {
     assert(samePages(pendingStories(&g.p), onePage(Q_PEAK)));
     peakWalk();
     reached(Q_PEAK);
+    assert(samePages(pendingStories(&g.p), onePage(Q_ROOST)));
+    roostWalk();
+    reached(Q_ROOST);
     assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT && !anyPages(g.index.missing));
-    mark("allFiftyEight");
+    mark("allFiftyNine");
     press(B);
     press(X);
     assert(g.page == PLAY && strstr(g.msg, "All quests complete"));

@@ -750,6 +750,7 @@ static void menu(Game *g, Cmd c) {
 static void playTick(Game *g, Cmd c) {
     g->poseTime = (g->poseTime + 1) % 5184000;
     g->household.feather -= g->household.feather > 0;
+    g->household.settling -= g->household.settling > 0;
     g->sound = 0;
     if (g->page == PLAY && callOf(g->p.area) >= FIRST_VISIT)
         callOf(g->p.area) >= FIRST_LAKE ? (void)0 : callOf(g->p.area) >= FIRST_PARLOR ? parlorTick(g) : visitTick(g);

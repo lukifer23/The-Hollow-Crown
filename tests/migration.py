@@ -351,6 +351,10 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x200059, 0),
               current[:92] + pack('<II', 0x20005a, 1), # a grumble, before there's anybody to fly with
               current[:92] + pack('<II', 0x20005a, 0),
+              current[:92] + pack('<II', 0x200070, 0),
+              current[:92] + pack('<II', 0x200070, 1), # posts without Talla's drawing
+              current[:92] + pack('<II', 0x200071, 0),
+              current[:92] + pack('<II', 0x200071, 1), # a bed without a house
               current[:92] + pack('<II', 0x20006c, 0),
               current[:92] + pack('<II', 0x20006c, 1), # Wobble before the Weather Round
               current[:92] + pack('<II', 0x20006c, 2), # Furl without Wobble
@@ -777,6 +781,9 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x20006d,216001), # too long with the geese
                       current[:92]+pack('<II',0x20006e,216001), # too long on the Shuttle
                       current[:92]+pack('<II',0x20006f,1), # reserved future-reader probe
+                      current[:92]+pack('<II',0x200070,1<<17),
+                      current[:92]+pack('<II',0x200071,1<<18),
+                      current[:92]+pack('<II',0x200072,1), # reserved future-reader probe
                       current[:92]+pack('<II',0x7fff0001,1), # unknown domain
                       current[:92]+b"".join(pack("<II", i+0x50000, 1) for i in range(1012)),
                       current[:92]+bytes(8192),
