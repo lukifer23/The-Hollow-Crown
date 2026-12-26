@@ -1,10 +1,10 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.42 · Under the Green Water](archive/releases/1.42.md) on main. Long-Road-1.42.tar.gz. 66 stories, 139 journeys. [Dive at Osier and free Rattlefin](guide/footlights.md).
+**Released** [1.43 · The Art Pass](archive/releases/1.43.md) on main. Long-Road-1.43.tar.gz. 66 stories, 139 journeys. [Before and after on the third handheld](gallery/art-pass.md).
 
-**In development** [1.43 · The Art Pass](ROADMAP.md#whodunits-friends-and-deep-places). Compare the plainest rooms, faces and skies in matching views on the handheld. Keep the same game and camera budgets.
+**In development** [1.43a · A Way Back In](ROADMAP.md#whodunits-friends-and-deep-places). A fresh traveler has 15 actionable story notices. More ideas in 1.43 keeps suggesting the same one. The book and the board need distinct labels for pages, leads and prerequisites.
 
-**Next action** check processes and held locks. Verify portrait crops during real conversations and repeat the lake journey after any shared renderer changes. The connected journey has 9,592 XP. Test the 9,999 boundary and the journal’s wider numbers before adding new lessons.
+**Next action** check processes and held locks. Finish the 1.43a controller and recovery checks. Compare ideas on the bell board with the book and the stick prompt. Keep 0x200082 clear for the reader probe. The next story crosses area 128. Recheck identity and idle state before using any handheld.
 
 * **Build** with ./build.sh desktop. Use ./build.sh test, ./build.sh emulate and ./build.sh package from the root. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

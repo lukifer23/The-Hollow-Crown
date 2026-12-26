@@ -4,6 +4,8 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
+from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from fresh import fresh
 
@@ -20,3 +22,45 @@ for first in range(0, PAGES, 32):
 # Some people ask you something first, or only come on their own morning.
 assert len(seen) + len(busy) == PAGES and len(busy) <= 14, busy
 print(f"PASS {len(seen)} people, and you can see all of them when they talk")
+
+
+def pixels(folder, name, box):
+    with Image.open(Path(folder) / (name + ".bmp")) as im:
+        assert im.size == (640, 480)
+        patch = im.crop(box).convert("RGB")
+        return (patch.get_flattened_data() if hasattr(patch, "get_flattened_data")
+                else patch.getdata())
+
+
+# A camera can have a clear line to the back of a hat. Check material inside
+# the head, above the captions, at the actual 480-wide play setting. Leave
+# room for differences in antialiasing. These are fixed views, not portraits
+# composited by the test. Check all six mornings at the show.
+with tempfile.TemporaryDirectory() as folder:
+    def frames(**settings):
+        subprocess.run(["build/sights", "--hidden", "--width", "480", "--trace",
+                        "build/hunt.txt", "--frames", "2", "--bench", f"{folder}/{next(iter(settings))}.csv"],
+                       env=dict(os.environ, OUT=folder, SIGHTS="", **settings),
+                       check=True, stdout=subprocess.PIPE)
+
+    warm = (39, 40, 42, 44)  # Velvet's coat, the Major, Lady Almost and Grandpa
+    eyes = (41, 43, 45, 128, 129, 130)
+    frames(FACES=" ".join(map(str, (*warm, *eyes, 105))))
+    for k in (*warm, *eyes, 105):
+        box = (277, 105, 370, 183) if k < 128 else (238, 84, 348, 185)
+        face = pixels(folder, f"chat{k:03}", box)
+        if k in warm:
+            assert sum(r > 100 and r > 1.25*g and b < .8*r for r, g, b in face) > 800, k
+        elif k in eyes:
+            assert sum(r < 80 and g < 70 and b < 90 for r, g, b in face) > 80, k
+        else:
+            assert sum(r > 190 and g > 175 and b > 170 for r, g, b in face) > 1500, k  # Parsnip
+    # A long name, level and playtime used to run onto the scenery at the
+    # right. No warm landscape colours should enter the cool strip of type.
+    frames(BIG_NUMBERS="1")
+    for name, box in (("longJourney", (81, 180, 405, 205)), ("longName", (81, 226, 412, 244)),
+                      ("longPause", (102, 123, 540, 144))):
+        strip = pixels(folder, name, box)
+        assert not any(r > 1.05*g and r > 1.1*b for r, g, b in strip), name
+        assert sum(g > 180 and b > 180 for r, g, b in strip) > 450, name
+print("PASS eleven close views and three long travel records")

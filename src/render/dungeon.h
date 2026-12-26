@@ -181,6 +181,7 @@ void officeScene(const Game *g);
 void oldRoadGround(void);
 void oldRoadScene(const Game *g);
 void warmGround(void); // Warm Rock. See warmrock.c
+float batherFacing(int kind);
 void warmScene(const Game *g);
 void peakScene(const Game *g, float t); // The Grumbling Peak. See peak.c
 bool peakCamera(const Game *g);

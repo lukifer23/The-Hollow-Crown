@@ -9,7 +9,7 @@
 #include "gl.h"
 #include "conversations.h"
 #include <SDL.h>
-#include <assert.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -42,6 +42,14 @@ void __wrap_scene(Game *g) {
     if (placed)
         eye = where, yaw = toward, pitch = tipped;
 }
+// ARM release builds can define NDEBUG. Parsing a camera must run in
+// every build, including the diagnostic linked with the handheld renderer.
+static void checkedView(bool valid) {
+    if (!valid) {
+        fprintf(stderr, "Invalid camera or conversation.\n");
+        exit(2);
+    }
+}
 static void picture(const char *name) {
     static unsigned char ink[640 * 480 * 4];
     char path[300];
@@ -50,7 +58,10 @@ static void picture(const char *name) {
     for (int j = 0; j < 480; j++)
         memcpy((char *)b->pixels + 2560 * j, ink + 2560 * (479 - j), 2560);
     snprintf(path, sizeof path, "%s/%s.bmp", getenv("OUT"), name);
-    SDL_SaveBMP(b, path);
+    if (SDL_SaveBMP(b, path) < 0) {
+        fprintf(stderr, "Could not save %s. %s\n", path, SDL_GetError());
+        exit(1);
+    }
     SDL_FreeSurface(b);
 }
 // WALK="name area x z yaw push run side far high;..." goes for a walk with a dog and a bird along, and takes eight pictures of it
@@ -59,7 +70,7 @@ static void walkAbout(char *list) {
         char name[40], shot[60];
         int area, run;
         float x, z, face, push, side, far, high;
-        assert(sscanf(s, "%39s %d %f %f %f %f %d %f %f %f", name, &area, &x, &z, &face, &push, &run, &side, &far, &high) == 10);
+        checkedView(sscanf(s, "%39s %d %f %f %f %f %d %f %f %f", name, &area, &x, &z, &face, &push, &run, &side, &far, &high) == 10);
         Save p = everywhere;
         p.area = area, p.x = x, p.z = z, p.yaw = face, p.clock = 18000, p.pets |= WALKIES | ON_SHOULDER;
         if (getenv("ARM")) { // What's in your hand: 11 a sword, 22 a bow, 33 a staff, 44 the maul. And nobody else in the way
@@ -94,7 +105,7 @@ static void atHome(char *list) {
         char name[40];
         int pet, spot, mood, ticks;
         float side, far, high;
-        assert(sscanf(s, "%39s %d %d %d %f %f %f %d", name, &pet, &spot, &mood, &side, &far, &high, &ticks) == 8);
+        checkedView(sscanf(s, "%39s %d %d %d %f %f %f %d", name, &pet, &spot, &mood, &side, &far, &high, &ticks) == 8);
         Save p = everywhere;
         p.area = BIG_ROOM, p.x = 3, p.z = 3, p.clock = 18000, p.pets &= ~(unsigned)(WALKIES | ON_SHOULDER);
         static Game h;
@@ -154,7 +165,7 @@ static void toOsier(char *list) {
         int area, n, clock;
         unsigned bits;
         float x, z, face, ex, ey, ez, ew, ep;
-        assert(sscanf(s, "%39s %x %d %f %f %f %19s %d %d %f %f %f %f %f", name, &bits, &area, &x, &z, &face, what, &n, &clock, &ex, &ey, &ez, &ew, &ep) == 14);
+        checkedView(sscanf(s, "%39s %x %d %f %f %f %19s %d %d %f %f %f %f %f", name, &bits, &area, &x, &z, &face, what, &n, &clock, &ex, &ey, &ez, &ew, &ep) == 14);
         Save p = everywhere;
         p.lake = bits, p.area = area, p.x = x, p.z = z, p.yaw = face, p.clock = clock;
         static Game h;
@@ -195,7 +206,7 @@ static void atTheTeapot(char *list, bool sea) {
         int area, n;
         unsigned bits;
         float x, z, face, ex, ey, ez, ew, ep;
-        assert(sscanf(s, "%39s %x %d %f %f %f %19s %d %f %f %f %f %f", name, &bits, &area, &x, &z, &face, what, &n, &ex, &ey, &ez, &ew, &ep) == 13);
+        checkedView(sscanf(s, "%39s %x %d %f %f %f %19s %d %f %f %f %f %f", name, &bits, &area, &x, &z, &face, what, &n, &ex, &ey, &ez, &ew, &ep) == 13);
         Save p = everywhere;
         p.teapot = sea ? FIFTH_UP * 2 - 1 : bits, p.wave = area >= DAWDLE ? (SAW_HIGH_TIDE * 2 - 1) | FOUND_SIXTH | SIXTH_UP : sea ? bits : 0, p.playtime = area >= TOPSY ? (IN_LINE * 2 - 1) | FOUND_SEVENTH | SEVENTH_UP : area >= DAWDLE ? bits : 0, p.topsy = area >= UM ? (SAW_TOPSIDE * 2 - 1) | FOUND_EIGHTH | EIGHTH_UP : area >= TOPSY ? bits : 0, p.um = area >= UM ? bits : 0, p.skyful = 0, p.area = area, p.x = x, p.z = z, p.yaw = face, p.clock = outside(area) ? 43200 : 21600;
         wearFinery(&p, area >= UM ? PROPELLER_CAP : area >= TOPSY ? HEAD_BOOT : area >= DAWDLE ? PAPER_CROWN : sea ? BROLLY_HAT : COZY_HAT, true);
@@ -254,7 +265,7 @@ static void onTheRoad(char *list) {
         int n, clock;
         unsigned bits;
         float x, z, face, ex, ey, ez, ew, ep;
-        assert(sscanf(s, "%39s %x %f %f %f %19s %d %d %f %f %f %f %f", name, &bits, &x, &z, &face, what, &n, &clock, &ex, &ey, &ez, &ew, &ep) == 13);
+        checkedView(sscanf(s, "%39s %x %f %f %f %19s %d %d %f %f %f %f %f", name, &bits, &x, &z, &face, what, &n, &clock, &ex, &ey, &ez, &ew, &ep) == 13);
         Save p = everywhere;
         p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL, p.post = bits, p.warm = p.kinds = p.winds = p.peak = 0;
         p.area = !strcmp(what, "road") || !strcmp(what, "puff") || !strcmp(what, "end") ? OLD_ROAD : SORTING_ROOM, p.x = x, p.z = z, p.yaw = face, p.clock = clock;
@@ -290,7 +301,7 @@ static void withSix(char *list) {
         int n, clock, area;
         unsigned bits;
         float x, z, face, u, ex, ey, ez, ew, ep;
-        assert(sscanf(s, "%39s %x %d %f %f %f %19s %d %d %f %f %f %f %f %f", name, &bits, &area, &x, &z, &face, what, &n, &clock, &u, &ex, &ey, &ez, &ew, &ep) == 15);
+        checkedView(sscanf(s, "%39s %x %d %f %f %f %19s %d %d %f %f %f %f %f %f", name, &bits, &area, &x, &z, &face, what, &n, &clock, &u, &ex, &ey, &ez, &ew, &ep) == 15);
         Save p = everywhere;
         p.kinds = bits, p.area = area, p.x = x, p.z = z, p.yaw = face, p.clock = clock, p.sunrises = 1;
         p.flags |= COMPANION, p.resting = 0;
@@ -323,7 +334,37 @@ static void withSix(char *list) {
         picture(name);
     }
 }
-// WARM="..." is Warm Rock, with p->warm. "talk" n counts from WARM_RIDE, "class" is ten times the lesson and how far in, "nest" n is an egg
+// WARM="..." is Warm Rock, with p->warm. "talk" n counts from WARM_RIDE, "class" is ten times the
+// lesson and how far in, "nest" n is an egg A site number alone does not make a speaker appear. Use
+// the right morning and the same prerequisites as the visit. Keep unrelated areas in their ordinary
+// state, so the other camera studies stay comparable.
+static Save visitorForPortrait(int k, int who) {
+    Save p = everywhere;
+    p.area = sites[who].area;
+    p.clock = 12000;
+    if (who == SHOW_JUDGE) {
+        for (p.sunrises = 1; p.sunrises <= SHOW_JUDGES; ++p.sunrises)
+            if (judgeToday(&p) == everybody[k].judge)
+                break;
+        checkedView(judgeToday(&p) == everybody[k].judge);
+    }
+    if ((who >= KIND_SIT && who <= KIND_END) || who == PICNICKERS || who == WOBBLE ||
+        who == HANKY || who == BOOM_BOX || who == MUTTER_FOLK) {
+        p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL;
+        p.post = POST_BITS;
+        p.warm = WARM_BITS;
+        p.kinds = KIND_BITS;
+        if (who >= KIND_SIT && who <= KIND_END) {
+            p.sunrises = who >= KIND_HOME ? 2 : 1;
+            checkedView(kindSiteOpen(&p, who));
+        } else {
+            p.winds = WINDS_ASKED | EVERY_LABEL | EVERY_HOOK | SKY_PICKED | WINDS_TOLD;
+            p.peak = who == MUTTER_FOLK ? PEAK_ASKED : PEAK_BITS;
+            checkedView(windSiteOpen(&p, who));
+        }
+    }
+    return p;
+}
 // Everybody in the book, saying hello. CHAT="from to" are pages of it.
 static void helloAll(int from, int to) {
     for (int k = from; k < to && k < FOLK_PAGES; k++) {
@@ -331,13 +372,14 @@ static void helloAll(int from, int to) {
         if (who < 0)
             continue;
         static Game h;
-        h.p = everywhere, h.p.area = sites[who].area, h.p.clock = 12000;
+        const Save ready = visitorForPortrait(k, who);
+        h = (Game){.p = ready};
         const Site live = liveSite(&h, who), *s = &live;
         bool said = false;
         int ways = 0;
         for (int i = 0; i < 16 && !said; i++) { // Whichever way there's room to stand
             const float turn = PI + (i + 1) / 2 * (i % 2 ? 1 : -1) * PI / 8, far = 1.9f;
-            Save p = everywhere;
+            Save p = ready;
             p.area = s->area, p.x = s->x - sinf(turn) * far, p.z = s->z - cosf(turn) * far, p.yaw = turn, p.clock = 12000, p.resting = 0;
             if (solid(p.area, p.x, p.z, .42f))
                 continue;
@@ -378,7 +420,7 @@ static void onTheRound(char *list) { // name winds what n clock x y z yaw ticks,
         int n, clock, ticks;
         unsigned bits;
         float x, y, z, face, ex, ey, ez, ew, ep;
-        assert(sscanf(s, "%39s %x %19s %d %d %f %f %f %f %d %f %f %f %f %f", name, &bits, what, &n, &clock, &x, &y, &z, &face, &ticks, &ex, &ey, &ez, &ew, &ep) == 15);
+        checkedView(sscanf(s, "%39s %x %19s %d %d %f %f %f %f %d %f %f %f %f %f", name, &bits, what, &n, &clock, &x, &y, &z, &face, &ticks, &ex, &ey, &ez, &ew, &ep) == 15);
         Save p = everywhere;
         p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL | (n == ON_CINDER ? GROWN_UP : 0), p.post = POST_BITS, p.warm = WARM_BITS, p.kinds = KIND_BITS, p.winds = bits & 0x3ffff, p.peak = 0;
         const char *up = getenv("PEAK"); // With p->peak, and it's the other mountain
@@ -426,7 +468,7 @@ static void atWarmRock(char *list) {
         int n, clock;
         unsigned bits;
         float x, z, face, ex, ey, ez, ew, ep;
-        assert(sscanf(s, "%39s %x %f %f %f %19s %d %d %f %f %f %f %f", name, &bits, &x, &z, &face, what, &n, &clock, &ex, &ey, &ez, &ew, &ep) == 13);
+        checkedView(sscanf(s, "%39s %x %f %f %f %19s %d %d %f %f %f %f %f", name, &bits, &x, &z, &face, what, &n, &clock, &ex, &ey, &ez, &ew, &ep) == 13);
         Save p = everywhere;
         p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL, p.post = POST_BITS, p.warm = bits, p.kinds = p.winds = p.peak = 0;
         p.area = !strcmp(what, "ferry") ? OLD_ROAD : !strcmp(what, "map") && n ? n : WARM_ROCK, p.x = x, p.z = z, p.yaw = face, p.clock = clock;
@@ -460,7 +502,7 @@ static void onTheHill(char *list) {
         int n, clock;
         unsigned bits;
         float x, z, face, ex, ey, ez, ew, ep;
-        assert(sscanf(s, "%39s %x %f %f %f %19s %d %d %f %f %f %f %f", name, &bits, &x, &z, &face, what, &n, &clock, &ex, &ey, &ez, &ew, &ep) == 13);
+        checkedView(sscanf(s, "%39s %x %f %f %f %19s %d %d %f %f %f %f %f", name, &bits, &x, &z, &face, what, &n, &clock, &ex, &ey, &ez, &ew, &ep) == 13);
         Save p = everywhere;
         p.hop = bits, p.area = !strcmp(what, "road") || !strcmp(what, "friends") ? n : HOP_HILL, p.x = x, p.z = z, p.yaw = face, p.clock = clock;
         p.flags |= COMPANION, p.resting = 0;
@@ -507,7 +549,7 @@ static void atTheFair(char *list) {
         int area, n, clock;
         unsigned bits;
         float x, z, face, ex, ey, ez, ew, ep;
-        assert(sscanf(s, "%39s %x %d %f %f %f %19s %d %d %f %f %f %f %f", name, &bits, &area, &x, &z, &face, what, &n, &clock, &ex, &ey, &ez, &ew, &ep) == 14);
+        checkedView(sscanf(s, "%39s %x %d %f %f %f %19s %d %d %f %f %f %f %f", name, &bits, &area, &x, &z, &face, what, &n, &clock, &ex, &ey, &ez, &ew, &ep) == 14);
         Save p = everywhere;
         p.made = bits, p.fairBest = 0, p.area = area, p.x = x, p.z = z, p.yaw = face, p.clock = clock, p.gold = 240;
         int set = bits >> 12 & 3;
@@ -547,7 +589,48 @@ static void atTheFair(char *list) {
         picture(name);
     }
 }
+// A width study, never loaded into a player slot. Include the widest
+// possible traveler name and an estimated time after many years of play.
+static void bigNumbers(void) {
+    static Game h;
+    Save p = everywhere;
+    p.xp = MAX_XP;
+    p.gold = 9999;
+    p.hp = 100;
+    p.travels[LEDGER_SECONDS] = LEDGER_MAX;
+    p.travels[LEDGER_SINCE] = 0;
+    packName("WWWWWWWWWWWW", p.name);
+    h = (Game){.p = p, .opt = {.mode = 1, .res = 2, .steady = true}};
+    resume(&h, p);
+    h.shelf.traveler[0] = p;
+    h.shelf.stories[0] = QUEST_COUNT;
+    h.slotState[0] = SLOT_READY;
+    h.shelf.traveler[1] = p;
+    h.slotState[1] = SLOT_RECOVERED;
+    h.slotLevel[1] = FIRST_XP / 50 + 1;
+    h.slotLevel[0] = 1 + p.xp / 50;
+    h.page = TITLE;
+    __real_frame(&h);
+    picture("longJourney");
+    h.shelf.mode = SHELF_ERASE;
+    __real_frame(&h);
+    picture("longName");
+    h.page = PAUSE;
+    __real_frame(&h);
+    picture("longPause");
+    h.page = BOOK;
+    h.bookTab = PACK;
+    __real_frame(&h);
+    picture("equipment");
+    h.p.weapon = 0;
+    __real_frame(&h);
+    picture("traveler");
+}
 bool __wrap_frame(Game *g) {
+    if (getenv("BIG_NUMBERS")) {
+        bigNumbers();
+        exit(0);
+    }
     if (getenv("SEA")) {
         atTheTeapot(strdup(getenv("SEA")), true);
         exit(0);
@@ -558,7 +641,7 @@ bool __wrap_frame(Game *g) {
     }
     if (getenv("CHAT")) {
         int from, to;
-        assert(sscanf(getenv("CHAT"), "%d %d", &from, &to) == 2);
+        checkedView(sscanf(getenv("CHAT"), "%d %d", &from, &to) == 2);
         helloAll(from, to);
         exit(0);
     }
@@ -602,7 +685,7 @@ bool __wrap_frame(Game *g) {
         for (char *v = strtok(strdup(getenv("SPY")), ";"); v; v = strtok(NULL, ";")) {
             char name[40];
             unsigned k, seen;
-            assert(sscanf(v, "%39s %u %u", name, &k, &seen) == 3);
+            checkedView(sscanf(v, "%39s %u %u", name, &k, &seen) == 3);
             Save p = everywhere;
             p.spied = seen;
             static Game h;
@@ -653,12 +736,21 @@ bool __wrap_frame(Game *g) {
         }
         exit(0);
     }
+    const char *faces = getenv("FACES");
+    while (faces && *faces) {
+        char *end;
+        long k = strtol(faces, &end, 10);
+        if (end == faces || k < 0 || k >= FOLK_PAGES)
+            exit(2);
+        helloAll((int)k, (int)k + 1);
+        faces = end;
+    }
     char *list = strdup(getenv("SIGHTS"));
     for (char *s = strtok(list, ";"); s; s = strtok(NULL, ";")) {
         char name[40];
         int area, clock;
         float y;
-        assert(sscanf(s, "%39s %d %f %f %f %f %f %d", name, &area, &where.x, &y, &where.z, &toward, &tipped, &clock) == 8);
+        checkedView(sscanf(s, "%39s %d %f %f %f %f %f %d", name, &area, &where.x, &y, &where.z, &toward, &tipped, &clock) == 8);
         Save p = everywhere;
         if (getenv("SNUG")) // The fire, the colors, and what's on the wall
             sscanf(getenv("SNUG"), "%i,%i", (int *)&p.snug, (int *)&p.games);

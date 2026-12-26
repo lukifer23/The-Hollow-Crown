@@ -101,7 +101,9 @@ bool faceToFace(const Game *g) {
     if (who < 0)
         return false;
     const V at = faces[who].at;
-    const float to = atan2f(at.x - g->p.x, at.z - g->p.z), high = faces[who].small ? 1.24f : 1.62f;
+    const bool mole = g->dialog == VELVET_MOLE;
+    const float to = atan2f(at.x - g->p.x, at.z - g->p.z);
+    const float high = mole ? .886f : faces[who].small ? 1.24f : 1.62f;
     static const float turn[] = {.5f, -.5f, .26f, -.26f, .8f, -.8f, 0, 1.2f, -1.2f}, far[] = {2.3f, 1.9f, 1.55f};
     for (int k = 0; k < (int)COUNT(far); k++)
         for (int i = 0; i < (int)COUNT(turn); i++) {
@@ -113,7 +115,7 @@ bool faceToFace(const Game *g) {
                 continue;
             eye = (V){x, at.y + high, z};
             yaw = a;
-            pitch = .2f;
+            pitch = mole ? atanf(.301f / far[k]) + .182f : .2f;
             return true;
         }
     return false;

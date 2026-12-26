@@ -20,7 +20,7 @@ Follow **66 stories** and meet **139 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
-**1.42 · Under the Green Water.** Borrow a diving hood at Osier. Find the shop among the old roofs, then follow a sound under the lake. You can work the curtain machinery or go out on the stage yourself.
+**1.43 · The Art Pass.** Meet the judges face to face. Find the houses on the dark street and the star charts in the broken observatory. [See what changed on a Tekko](docs/gallery/art-pass.md). You can also [dive under the lake at Osier](docs/guide/footlights.md).
 
 [Release notes](docs/CHANGELOG.md) · [What passed and on which device](docs/VALIDATION.md) · [What’s next](docs/ROADMAP.md)
 

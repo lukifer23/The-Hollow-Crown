@@ -26,8 +26,12 @@ typedef struct {
     bool set;
 } MapFlag;
 enum { DYES_COAT = 6, DYES_HAIR = 8, SKIN_TONES = 7, HAIRCUTS = 7, FEATURES = 6 };
+// The original XP field stops at level 200. Its range remains readable
+// by every reader back to the preview. Surplus XP has its own tag.
+enum { FIRST_XP = 9999, MAX_XP = 99999 };
 // clang-format off
-#define FIELDS(F)      \
+#define FIELDS(F) PROFILE_CORE(F, F)
+#define PROFILE_CORE(F, EXPERIENCE)      \
     F(area, 1023)      \
     F(coat, DYES_COAT - 1)         \
     F(hp, 100)         \
@@ -37,7 +41,7 @@ enum { DYES_COAT = 6, DYES_HAIR = 8, SKIN_TONES = 7, HAIRCUTS = 7, FEATURES = 6 
     F(herbs, 99)       \
     F(tea, 99)         \
     F(fish, 99)        \
-    F(xp, 9999)        \
+    EXPERIENCE(xp, FIRST_XP)        \
     F(clock, 51839)    \
     F(puzzle, 3)       \
     F(picked, 15)      \

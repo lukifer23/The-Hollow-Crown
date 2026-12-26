@@ -1151,8 +1151,14 @@ static void backdrop(const Game *g, int a, bool fitting) {
         if (weather.fog > .01f) { // Fog doesn't stop at the hills. Thickest low down.
             Enable(GL_BLEND);
             int band = (int)clamp(48 - 48 * lensScale * sinf(pitch), 24, 80);
-            for (int k = 0; k < 6; k++)
-                rect(0, k * band, 640, k == 5 ? 480 - 5 * band : band, hazed, weather.fog * (92 + 27 * k));
+            // Interpolate down to the horizon instead of drawing
+            // six visible bands. The floor of the haze stays constant.
+            int begin = count;
+            rect(0, 0, 640, band * 5, hazed, weather.fog * 92);
+            for (int j = begin; j < count; j++)
+                if (ui[j].y > 0)
+                    ui[j].a = weather.fog * 227;
+            rect(0, 5 * band, 640, 480 - 5 * band, hazed, weather.fog * 227);
             flush(atlas, 1);
             Disable(GL_BLEND);
         }
@@ -1175,7 +1181,7 @@ static void backdrop(const Game *g, int a, bool fitting) {
                 bool gap = !out && fabsf(fmodf(j * .61803399f, 1) - .5f) < .021f && fabsf((j * 53 % 137) * .003f - .235f) < .075f; // It has always been there
                 if (fabsf(u) < halfSky && v > 0 && !gap)
                     rect(320 + 3047 * u * lensScale, 595 * v * lensScale, j % 2 + 1 + (j > 430 && j % 13 == 0), j % 2 + 1 + (j > 430 && j % 13 == 0),
-                         0xc6eafc, (.6f - day) * 370);
+                         j % 11 == 3 ? 0xffdeaf : j % 7 == 0 ? 0xf4f3ff : 0xc6eafc, (.6f - day) * 370);
             }
             if (a == FIELD && g->p.isles & LOOKED_UP && weather.fog < .4f && weather.cloud < .8f) {
                 float u = fmodf(1.5f - yaw / (2 * PI) + 1, 1) - .5f, v = .235f - top;

@@ -483,7 +483,76 @@ void thornScene(const Game *g) {
     thornArch(0, 0, 27.3f, true);
 }
 
+// A second set of boughs grows across the ribs. Their pointed leaves
+// pick out the broken edge against a blue gap in the upper canopy.
+static void courtSprig(V p, float yaw, float scale, int seed) {
+    float dx = cosf(yaw) * scale, dz = sinf(yaw) * scale;
+    for (int i = 0; i < 5; i++) {
+        float s = i % 2 ? 1 : -1, along = i * .19f, width = (.71f - .072f * i) * s;
+        V a = {p.x + along * dx, p.y + .24f * along, p.z + along * dz},
+          b = {a.x + dx * .48f - dz * width, a.y - .24f * scale + .094f * s,
+               a.z + dz * .48f + dx * width};
+        V c = {(a.x + b.x) * .5f, (a.y + b.y) * .5f, (a.z + b.z) * .5f};
+        V l = {c.x + .183f * dx * s, c.y + .183f * scale, c.z + .183f * dz * s};
+        V r = {c.x - .193f * dx * s, c.y - .096f * scale, c.z - .193f * dz * s};
+        Color leaf = (seed + i) % 5 ? 0x375061 : 0x66736c;
+        tri(a, l, b, leaf);
+        tri(a, r, b, shade(leaf, .67f));
+    }
+    limb(p, (V){p.x + .83f * dx, p.y + .218f, p.z + .83f * dz}, .067f, .019f, 4, 0x594354);
+}
+static void midnightCourt(void) {
+    for (int i = 0; i < 36; i++) {
+        float a = i * PI / 18, b = (i + 1) * PI / 18;
+        V l = {21 * sinf(a), .18f, 23 * cosf(a)}, r = {21 * sinf(b), .18f, 23 * cosf(b)};
+        // A fading band of evening, well behind the roots.
+        int first = nv;
+        quad(l, r, (V){r.x, 9.1f, r.z}, (V){l.x, 9.1f, l.z}, 0x403958);
+        for (int n = first; n < nv; n++)
+            if (verts[n].y > 8) {
+                verts[n].r = 27;
+                verts[n].g = 25;
+                verts[n].b = 47;
+            }
+        for (int k = 0; k < 3; k++) {
+            float t = (k + .312f) * .296f;
+            V base = {l.x * (1 - t) + r.x * t, .34f, l.z * (1 - t) + r.z * t};
+            float h = 2.37f + 1.87f * sinf(9 * i + 4 * k);
+            V end = {.901f * base.x, h + 1.32f, .9f * base.z};
+            V v = {1.13f * cosf(a), 0, -1.13f * sinf(a)};
+            tri((V){base.x - v.x, base.y, base.z - v.z}, end,
+                (V){base.x + v.x, base.y, base.z + v.z}, k ? 0x24253d : 0x1f2939);
+        }
+        float h = 5.307f + .725f * sinf(7 * a);
+        V p = {13.75f * sinf(a), h, 15.8f * cosf(a)};
+        V q = {13.75f * sinf(b), 5.307f + .725f * sinf(7 * b), 15.8f * cosf(b)};
+        limb(p, q, .207f, .176f, 5, 0x503747);
+        courtSprig(p, -a, 1.14f, i);
+        V tip = {p.x * .919f, p.y - .969f, p.z * .915f};
+        limb(p, tip, .172f, .009f, 4, i % 5 ? 0x93716b : 0xe5a967);
+        if (i % 3 == 0) {
+            V far = {p.x * .969f, p.y - 1.217f, p.z * .974f};
+            limb(p, far, .041f, .019f, 4, 0x594354);
+            courtSprig(far, PI - a, .74f, i);
+        }
+    }
+    // Seven living points behind the seat. Keep a gap round the King's
+    // face and his own little crown, even when he sits down.
+    for (int i = -3; i <= 3; i++) {
+        V base = {.62f * i, 3.6f - .3f * abs(i), 16.4f};
+        V elbow = {i * .97f, 4.47f - .45f * abs(i), 16.72f};
+        V end = {i * 1.119f, elbow.y + .891f + (i % 2 ? 0 : .378f), 16.347f};
+        limb(base, elbow, .13f, .179f, 6, 0x794659);
+        limb(elbow, end, .187f, .009f, 5, 0xd8a15d);
+        courtSprig(elbow, i < 0 ? PI : 0, .672f, i + 4);
+        if (i > -3) {
+            V prev = {.97f * (i - 1), 4.47f - .45f * abs(i - 1), 16.72f};
+            limb(elbow, prev, .107f, .124f, 5, 0x825558);
+        }
+    }
+}
 void thornHall(void) {
+    midnightCourt();
     int first = nv;
     for (int j = 0; j < 22; j++)
         for (int i = 0; i < 18; i++) {

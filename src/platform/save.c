@@ -146,7 +146,9 @@ bool valid(const Save *p) {
 #define CHECK(n, m)                                                                                \
     if ((unsigned)p->n > m)                                                                        \
         return false;
-    FIELDS(CHECK)
+#define CHECK_XP(n, m) CHECK(n, MAX_XP)
+    PROFILE_CORE(CHECK, CHECK_XP)
+#undef CHECK_XP
 #define CHECK_TAG(id, n, m) CHECK(n, m)
     PROGRESS(CHECK_TAG)
 #undef CHECK_TAG
@@ -361,6 +363,8 @@ enum {
     THIRD_CUP = 0x20007d,
     // Keep the 1.41 future field probe at 0x20007e.
     HOUSE_LIGHTS = 0x20007f,
+    // The Osier reader protects its unknown 0x200080 probe.
+    LATER_XP = 0x200081,
     FINERY_WORN = 0x210001,
     AREA_FOLLOWED = 0x210002,
     SWEET_TILL = 0x210003,
@@ -412,7 +416,7 @@ enum {
     // partnership, dispatch, leads, visited and copied words, active place and sign route.
     TAGGED = 4 + 3 + 1 + 11 + 2 + 6 + 2 + STORY_WORDS + COUNT(((Save *)0)->visited) +
         COUNT(((Save *)0)->roads) + 2 + (FIELD_PAGES / 2) + 3 + WING_PAGES + FIND_WORDS + 2 +
-        COUNT(((Save *)0)->valves) + JOB_SLOTS + 2 + LEDGER_LINES + 4 + ROAD_PAGES + 4 + 2 + 2 + 3 + 1 + 1 + 1 + 1 + 1 + 2 + 3 + 4 + 5 + 1 + 7 + WILD_PAGES + 1 + NEWS_WORDS + 32 + LATER_TUNES + 2 * (MORE_FOLK + LAST_FOLK) + FAR_WORDS + 12,
+        COUNT(((Save *)0)->valves) + JOB_SLOTS + 2 + LEDGER_LINES + 4 + ROAD_PAGES + 4 + 2 + 2 + 3 + 1 + 1 + 1 + 1 + 1 + 2 + 3 + 4 + 5 + 1 + 7 + WILD_PAGES + 1 + NEWS_WORDS + 32 + LATER_TUNES + 2 * (MORE_FOLK + LAST_FOLK) + FAR_WORDS + 13,
     MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
@@ -442,7 +446,7 @@ _Static_assert(CHAIR_BIT == 75 && OUT_BIT == 75 && SUPPER_BIT == 84,
                "Reserve separate words for more news or outings. Keep historical bits in place.");
 _Static_assert(NEWS_HISTORY + NEWS_WORDS <= FOLK_MET && EVERYBODY_HEARD + HEARD_WORDS <= 0x200048,
                "Do not run into the next set of story tags");
-_Static_assert(LAST_FOLK_MET + 2 * LAST_FOLK < REED_RECORD && SHUTTLE_BEST < DRAGON_STAY && DRAGON_STAY < DRAGON_ROOM && DRAGON_ROOM < NIGHT_DELIVERY && NIGHT_DELIVERY < RIVER_BOOK && RIVER_BOOK < WEST_WINDOW && WEST_WINDOW < WEST_YARD && WEST_YARD < FOX_THREAD && FOX_THREAD < THIRD_CUP && THIRD_CUP < HOUSE_LIGHTS && HOUSE_LIGHTS < FINERY_WORN,
+_Static_assert(LAST_FOLK_MET + 2 * LAST_FOLK < REED_RECORD && SHUTTLE_BEST < DRAGON_STAY && DRAGON_STAY < DRAGON_ROOM && DRAGON_ROOM < NIGHT_DELIVERY && NIGHT_DELIVERY < RIVER_BOOK && RIVER_BOOK < WEST_WINDOW && WEST_WINDOW < WEST_YARD && WEST_YARD < FOX_THREAD && FOX_THREAD < THIRD_CUP && THIRD_CUP < HOUSE_LIGHTS && HOUSE_LIGHTS < LATER_XP && LATER_XP < FINERY_WORN,
                "Leave room for the 1.34 probe and the two courses");
 _Static_assert(FIRST_FOLK == 4 && MORE_FOLK == 4 && LAST_FOLK == 8,
                "Allocate a fresh pair of people ranges after 512");
@@ -726,6 +730,16 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 if (!value)
                     return -1;
                 r->p.heard[tag - EVERYBODY_HEARD] = value;
+                continue;
+            }
+            if (tag == LATER_XP) {
+                // A future build may support more experience. Protect
+                // that record even if the other bank can be opened.
+                if (value > MAX_XP - FIRST_XP)
+                    return -2;
+                if (!value || r->p.xp != FIRST_XP)
+                    return -1;
+                r->p.xp += (int)value;
                 continue;
             }
             if (tag == HOUSE_LIGHTS) {
@@ -1837,7 +1851,9 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (!valid(&val->p))
             return failed(CARD_STATE);
 #define WRITE(n, m) put(&b, val->p.n);
-        FIELDS(WRITE)
+#define WRITE_XP(n, m) put(&b, val->p.n > m ? m : val->p.n);
+        PROFILE_CORE(WRITE, WRITE_XP)
+#undef WRITE_XP
 #undef WRITE
         float v[] = {val->p.x, val->p.z, val->p.yaw};
         for (int i = 0; i < 3; i++) {
@@ -2468,6 +2484,10 @@ static int accessSlot(int slot, Record *val, bool putIt) {
         if (val->p.curtain) {
             put(&b, HOUSE_LIGHTS);
             put(&b, val->p.curtain);
+        }
+        if (val->p.xp > FIRST_XP) {
+            put(&b, LATER_XP);
+            put(&b, val->p.xp - FIRST_XP);
         }
         if (val->p.dressed) {
             put(&b, FINERY_WORN);

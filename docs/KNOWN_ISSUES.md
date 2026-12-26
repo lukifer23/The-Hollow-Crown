@@ -6,6 +6,7 @@
 
 | Severity and version | Reproduce and observe | Expected and affected code | Status and retest |
 |---|---|---|---|
+| Medium · through 1.42 | Speak to Major Toots from behind the show tent, visit the baths or load a long traveler name. | A hat or pool edge could hide the speaker and numbers could run off the panel. | [1.43](archive/releases/1.43.md#what-the-camera-sees) checks real face crops and the longest name, level and time together. |
 | High · 1.41 candidate | Run tests/battered.py 25 141. Change the big room to the Snug before using the red book, then light the fire. | A record without the visit should fail at load. It opened and the next save failed. | [Fireside reader](../src/game/fireside.c) · [retest](archive/releases/1.41.md#checks-and-corrections). Fixed in build D. Keep the other bank if this record is rejected. |
 | High · 1.40 candidate | Run tests/battered.py 25 140. Seven routes share a change from Warm Rock to the fair. Serve dishes and the next save fails. | The reader should reject a fair or shed location with no arrival. | Fixed in [1.40](archive/releases/1.40.md#checks-and-corrections). Check 105, full damage sweep and a real fair visit in isolated handheld replay passed. |
 | High · 1.34a candidate | A checksum-correct edit can put a traveler in Warm Rock before it opens. Reproduce with tests/battered.py 25 1341. | Refuse impossible visits before restoring a traveler. See [save checks](archive/releases/1.34a.md#save-and-navigation-checks). | Fixed at four destinations. All 131 routes retested. |

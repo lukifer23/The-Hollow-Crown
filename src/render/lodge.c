@@ -669,6 +669,73 @@ static void cask(float x, float z, float r, float h, int i) {
     for (int k = 0; k < 2; k++)
         taper(x, h * (.16f + .6f * k), z, r * .95f, r * .95f, .09f, 10, IRONPOT);
 }
+// The cooper built the end wall round the old vats. The centre one
+// still carries the orchard mark. Everything sits in the wall recess
+// or above the fight, clear of the lid and the line by the stairs.
+static void coopersMark(const Face *wall) {
+    const Color cooper = 0xe6a15d;
+    for (int i = -2; i <= 2; i++) {
+        float u = i * 3.42f, r = i ? 1.105f : 1.433f, level = i ? 1.775f : 2.103f;
+        lancet(wall, u, .201f, .083f, r, level, false, SOOT);
+        archBand(wall, u, level, .138f, r, .152f, false, 0xb28e79);
+        for (int s = -1; s <= 1; s += 2)
+            plate(wall, u + s * (r + .076f), .137f, .141f, .076f, level - .139f, 0xb28e79);
+        for (int j = 0; j < (i ? 3 : 1); j++) {
+            float x = u + (j ? j == 1 ? .521f : -.521f : 0);
+            float y = i ? level + (j ? -.687f : .198f) : level;
+            float size = i ? .493f : 1.291f;
+            V at = upon(wall, x, y, .174f);
+            limb(at, upon(wall, x, y, .203f), size, size, 14, IRONPOT);
+            limb(upon(wall, x, y, .21f), upon(wall, x, y, .23f), size * .922f, size * .901f, 14,
+                 i ? BOARD : cooper);
+            if (i) {
+                facing(wall, x, y - .194f, .237f, .296f, .034f, BEAM);
+                facing(wall, x, y + .143f, .237f, .296f, .035f, BEAM);
+                facing(wall, x, y - .063f, .242f, .053f, .092f, SOOT);
+            } else {
+                limb(upon(wall, 0, y, .237f), upon(wall, 0, y, .253f), 1.038f, 1.071f, 16,
+                     0x692f36);
+                for (int s = -1; s <= 1; s += 2) {
+                    float side = .23f * s;
+                    limb(upon(wall, side, y - .155f, .26f),
+                         upon(wall, side, y - .155f, .279f + s * .004f), .419f, .46f, 9, 0xff9762);
+                    tri(upon(wall, 0, y + .32f, .308f), upon(wall, s * .22f, y + .696f, .31f),
+                        upon(wall, s * .613f, y + .725f, .311f), 0xace998);
+                    tri(upon(wall, 0, y + .32f, .308f), upon(wall, s * .446f, y + .389f, .309f),
+                        upon(wall, s * .613f, y + .725f, .311f), 0x64bf96);
+                }
+                facing(wall, 0, y + .128f, .29f, .043f, .516f, 0xf4ce8d);
+            }
+        }
+        plate(wall, u, .112f, .18f, r + .18f, .15f, BEAM);
+    }
+    plate(wall, 0, 4.013f, .182f, 8.97f, .21f, PLANKING);
+    plate(wall, 0, 3.946f, .214f, 8.98f, .047f, cooper);
+}
+static void cellarRibs(void) {
+    for (int i = -2; i <= 2; i++) {
+        float z = 5 * i;
+        box3(0, 4.896f, z, 9, .304f, .203f, BEAM);
+        for (int s = -1; s <= 1; s += 2) {
+            linkBeam((V){s * 8.921f, 2.964f, z}, (V){s * 6.977f, 5.013f, z}, .162f, .169f, 5,
+                     PLANKING);
+            box3(8.907f * s, 0, z, .09f, 4.891f, .208f, BEAM);
+            if (i == 0)
+                linkBeam((V){s * 3.612f, 3.799f, .204f}, (V){s * 1.765f, 4.941f, .15f}, .166f,
+                         .153f, 6, BOARD);
+        }
+        if (i && i != -2) {
+            // Amber glass in a dark basket with a little metal hat.
+            float x = i == 2 ? 0 : (i < 0 ? -1 : 1) * 2.06f;
+            limb((V){x, 4.42f, z}, (V){x, 4.926f, z}, .033f, .033f, 4, IRONPOT);
+            taper(x, 4.293f, z, .342f, .067f, .216f, 8, IRONPOT);
+            int b = nv;
+            taper(x, 3.867f, z, .189f, .254f, .417f, 8, 0xffcd82);
+            aglow(b);
+            taper(x, 3.798f, z, .092f, .259f, .082f, 8, REDCOPPER);
+        }
+    }
+}
 void innCellar(void) {
     box3(0, -.3f, 0, 9, .28f, 13, SOOT);
     for (int j = 0; j < 13; j++)
@@ -685,10 +752,15 @@ void innCellar(void) {
         const Bond cool = {0x7d7280, 0x66707a, 0x9a8a90, .8f, LAMP};
         Face side = inside(k > 0 ? EAST_WALL : WEST_WALL, 9, 13), end = inside(k > 0 ? NORTH_WALL : SOUTH_WALL, 9, 13);
         ashlar(&side, -13, 13, 5.2f, 7, 60 + k, &cool);
-        ashlar(&end, -9, 9, 5.2f, 7, 360 + k, &cool);
+        if (k > 0) {
+            Bond shadow = cool;
+            shadow.candle = 0;
+            ashlar(&end, -9, 9, 5.2f, 7, 360 + k, &shadow);
+            coopersMark(&end);
+        } else
+            ashlar(&end, -9, 9, 5.2f, 7, 360 + k, &cool);
     }
-    for (int i = -2; i <= 2; i++)
-        box3(0, 4.9f, 5 * i, 9, .3f, .2f, BEAM);
+    cellarRibs();
     for (int i = 0; i < 4; i++) { // Four stacks of casks
         const CryptWall *w = cellarWalls + i;
         for (int j = 0; j < 4; j++)
@@ -702,6 +774,16 @@ void innCellar(void) {
     for (int i = 5; i < cellarWallCount; i++) {
         w = cellarWalls + i;
         box3(w->x, 0, w->z, w->wide, 4.9f, w->deep, 0x8d8190);
+        box3(w->x, .427f, w->z, .566f, .303f, .567f, 0xa86b42);
+        box3(w->x, 3.832f, w->z, .568f, .556f, .569f, PLANKING);
+        for (int j = 0; j < 2; j++)
+            box3(w->x, 3.88f + .413f * j, w->z, .584f, .073f, .582f, REDCOPPER);
+        for (int s = -1; s <= 1; s += 2) {
+            float z = w->z + s * .562f;
+            box3(w->x, 1.46f, z, .215f, 1.221f, .009f, 0x62596c);
+            for (int j = 0; j < 3; j++)
+                box3(w->x, 1.632f + .347f * j, z, .157f, .115f, .019f, 0xe9c289);
+        }
         box3(w->x, 0, w->z, w->wide + .1f, .4f, w->deep + .1f, 0x6f6473);
         box3(w->x, 4.4f, w->z, w->wide + .2f, .5f, w->deep + .2f, 0x6f6473);
     }

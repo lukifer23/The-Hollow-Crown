@@ -394,6 +394,10 @@ with TemporaryDirectory() as directory:
               current[:28] + pack('<I',0x10ff) + current[32:92] +
               pack('<II', 0x200075, 1), # open case before the cottage
               current[:92] + pack('<II', 0x200075, 1 | (1<<11)), # solution without evidence
+              current[:52] + pack('<I', 10000) + current[56:92], # the old word stays capped
+              current[:92] + pack('<II', 0x200081, 1), # incomplete first counter
+              current[:52] + pack('<I', 9999) + current[56:92] + pack('<II', 0x200081, 0),
+              current[:52] + pack('<I', 9999) + current[56:92] + pack('<IIII', 0x200081, 1, 0x200081, 1),
               current[:92] + pack('<II', 0x20007f, 0),
               current[:92] + pack('<II', 0x20007f, 1), # hood before visiting Osier
               current[:92] + pack('<II', 0x20007f, 3 | (1 << 30)), # badge without a round
@@ -866,6 +870,9 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x20007e,1),
                       current[:92]+pack('<II',0x20007f,1<<31),
                       current[:92]+pack('<II',0x200080,1),
+                      current[:52]+pack('<I',9999)+current[56:92]+pack('<II',0x200081,90001),
+                      current[:52]+pack('<I',9999)+current[56:92]+pack('<II',0x200081,0xffffffff),
+                      current[:92]+pack('<II',0x200082,1),
                       current[:92]+pack('<II',0x200078,1), # reserved future-reader probe
                       current[:92]+pack('<II',0x7fff0001,1), # unknown domain
                       current[:92]+b"".join(pack("<II", i+0x50000, 1) for i in range(1012)),

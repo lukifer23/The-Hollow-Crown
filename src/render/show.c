@@ -342,11 +342,14 @@ void showScene(const Game *g) {
         box3(at.x, at.y - .1f, at.z, .36f, .42f, .3f, 0xb98a5e);
         for (int k = -1; k <= 1; k++)
             box3(at.x, at.y + .02f + .1f * k, at.z - .305f, .37f, .012f, .008f, 0x7a5236);
-        valleyAnimal(BARLEY_GOOSE, above(at, .32f), PI + .3f * sinf(t * .5f), t, 0, 0, 1, (Point){0, 0}, 0, 0);
+        valleyAnimal(BARLEY_GOOSE, above(at, .32f), PI + (g->page == TALK && g->dialog == SHOW_JUDGE ? -.48f : .3f * sinf(t * .5f)), t, 0, 0, 1, (Point){0, 0}, 0, 0);
         ribbon((V){at.x, at.y + .18f, at.z - .32f}, RED_RIBBON, .8f, false);
         return;
     }
-    figure(g, looks[who], at, PI, 6, 111 + who);
+    // The close view always looks past the tent pole. A judge who
+    // turns towards a player behind the tent shows us the back of a hat.
+    bool speaking = g->page == TALK && g->dialog == SHOW_JUDGE;
+    figure(g, looks[who], at, speaking ? PI - .46f : PI, speaking ? 0 : 6, 111 + who);
     if (who == 0) { // His tuba, which he isn't allowed to play indoors
         limb((V){at.x + .55f, at.y + .1f, at.z + .2f}, (V){at.x + .55f, at.y + .75f, at.z + .2f}, .12f, .09f, 9, 0xe2b45a);
         taper(at.x + .55f, at.y + .72f, at.z + .2f, .1f, .36f, .4f, 12, 0xf2c86a);

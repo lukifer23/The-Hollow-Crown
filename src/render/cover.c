@@ -108,25 +108,27 @@ static void facts(const Game *g, int slot, char *out, int size) {
              time);
 }
 // The traveler's own name, with where they are if there is room beside it.
-static void heading(const Game *g, int slot, int x, int y, bool backup, Color ink) {
+static void heading(const Game *g, int slot, int x, int y, int width, bool backup, Color ink) {
     char name[NAME_LETTERS + 1];
     const char *where = backup ? "Recover backup" : places[g->slotArea[slot]].name;
     travelerName(g->shelf.traveler + slot, name);
     label(x, y, 0, ink, "%s", *name ? name : where);
-    int left = CARD_X + CARD_W - 12 - textWidth(where, 0);
+    int left = CARD_X + width - 12 - textWidth(where, 0);
+    if (*name && backup && left <= x + textWidth(name, 0) + 14) {
+        where = "Backup";
+        left = CARD_X + width - 12 - textWidth(where, 0);
+    }
     if (*name && (backup || left > x + textWidth(name, 0) + 14))
         label(left, y, 0, MUTED, "%s", where);
 }
-static void slotCard(const Game *g, int i) {
+static void slotCard(const Game *g, int i, const char *line, int width) {
     const Shelf *s = &g->shelf;
     int y = CARD_Y + i * CARD_STEP, state = g->slotState[i];
     bool hot = g->row == i;
-    card(CARD_X, y, CARD_W, CARD_H, hot);
+    card(CARD_X, y, width, CARD_H, hot);
     if (state > 0) {
-        char line[80];
-        facts(g, i, line, sizeof line);
         swatch(CARD_X + 14, y + 9, s->traveler + i, false);
-        heading(g, i, CARD_X + 57, y + 2, state == SLOT_RECOVERED, hot ? GOLD : CREAM);
+        heading(g, i, CARD_X + 57, y + 2, width, state == SLOT_RECOVERED, hot ? GOLD : CREAM);
         label(CARD_X + 57, y + 25, 0, hot ? TEAL : MUTED, "%s", line);
         return;
     }
@@ -148,17 +150,20 @@ static void question(const Game *g) {
     bool erase = s->mode == SHELF_ERASE;
     char line[80];
     facts(g, g->slot, line, sizeof line);
-    panel(CARD_X, 156, CARD_W + 18, 228);
+    int width = textWidth(line, 0) + 62 + 12;
+    if (width < CARD_W + 18)
+        width = CARD_W + 18;
+    panel(CARD_X, 156, width, 228);
     label(CARD_X + 18, 164, 1, GOLD, "%s", erase ? "Erase traveler?" : "Set aside");
     swatch(CARD_X + 18, 206, s->traveler + g->slot, !erase);
-    heading(g, g->slot, CARD_X + 62, 201, false, CREAM);
+    heading(g, g->slot, CARD_X + 62, 201, width, false, CREAM);
     label(CARD_X + 62, 224, 0, TEAL, "%s", line);
     static const char *const words[2][3] = {
         {"Keep this traveler", "Hold A to erase", ""},
         {"Bring them back", "Not now", "Hold A to forget forever"}};
     if (erase)
         label(CARD_X + 18, 352, 0, MUTED, "X can bring them back later.");
-    int n = erase ? 2 : 3, w = CARD_W - 10;
+    int n = erase ? 2 : 3, w = width - 28;
     for (int i = 0; i < n; i++) {
         int y = (erase ? 262 : 258) + i * (erase ? 42 : 40);
         bool last = i == n - 1;
@@ -256,10 +261,29 @@ void coverPanel(const Game *g) {
     if (s->mode)
         question(g);
     else {
+        // Measure once, then align all three cards. A four-digit level,
+        // an estimated time and a recovery notice must all fit together.
+        char line[TRAVELERS][80] = {{0}};
+        int width = CARD_W;
+        for (int i = 0; i < TRAVELERS; i++) {
+            if (g->slotState[i] <= 0)
+                continue;
+            facts(g, i, line[i], sizeof line[i]);
+            int need = 57 + textWidth(line[i], 0) + 12;
+            if (g->slotState[i] == SLOT_RECOVERED) {
+                char name[NAME_LETTERS + 1];
+                travelerName(s->traveler + i, name);
+                int both = 57 + textWidth(name, 0) + 15 + textWidth("Backup", 0) + 12;
+                if (need < both)
+                    need = both;
+            }
+            if (width < need)
+                width = need;
+        }
         for (int i = 0; i < TRAVELERS; i++)
-            slotCard(g, i);
-        choice(CARD_X, 322, CARD_W, g->row == TRAVELERS, "Settings");
-        choice(CARD_X, 356, CARD_W, g->row == TRAVELERS + 1, "Exit game");
+            slotCard(g, i, line[i], width);
+        choice(CARD_X, 322, width, g->row == TRAVELERS, "Settings");
+        choice(CARD_X, 356, width, g->row == TRAVELERS + 1, "Exit game");
     }
     if (g->card) {
         panel(26, FOOT_Y, 588, 70);

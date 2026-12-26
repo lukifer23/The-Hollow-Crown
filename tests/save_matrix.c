@@ -11,6 +11,7 @@
 #include "trove.h"
 #include <assert.h>
 #include <sys/stat.h>
+#include <limits.h>
 
 #define FIELD(n, max) + 1
 enum { FIRST_TAG = 16 + 4 * (3 FIELDS(FIELD)) };
@@ -243,7 +244,48 @@ static int roundTrip(const Save *p, int slot) {
     return n;
 }
 
+static void experience(Save p) {
+    int cases[] = {9998, 9999, 10000, 10001, 65535, 65536, MAX_XP - 1, MAX_XP};
+    int bytes = 0;
+    for (int i = 0; i < COUNT(cases); i++) {
+        int slot = i % TRAVELERS;
+        p.xp = cases[i] - 1;
+        gainExperience(&p, 1);
+        assert(p.xp == cases[i]);
+        int size = roundTrip(&p, slot);
+        if (!i)
+            bytes = size;
+        bool more = p.xp > FIRST_XP;
+        assert(size == bytes + (more ? 8 : 0));
+        unsigned char b[CROWN_BANK_BYTES + 1];
+        assert(storage("mirror") && readBank(slot, generations[slot], b) == size);
+        assert(word(b + 16 + 9 * 4) == (more ? FIRST_XP : (unsigned)p.xp));
+        int extras = 0;
+        for (int j = FIRST_TAG; j < size - 4; j += 8)
+            if (word(b + j) == 0x200081u) {
+                extras++;
+                assert(word(b + j + 4) == (unsigned)(p.xp - FIRST_XP));
+            }
+        assert(extras == more && storage("live"));
+    }
+    p.xp = FIRST_XP - 3;
+    gainExperience(&p, 25);
+    assert(p.xp == FIRST_XP + 22);
+    gainExperience(&p, INT_MIN);
+    assert(p.xp == FIRST_XP + 22);
+    gainExperience(&p, INT_MAX);
+    assert(p.xp == MAX_XP);
+    assert(storage("mirror"));
+    for (int i = 0; i < 2; i++) {
+        p.xp = i ? MAX_XP + 1 : -1;
+        assert(!valid(&p) && !writeSave(0, &p) && timesSaved(0) == generations[0]);
+    }
+    assert(storage("live"));
+    puts("PASS first XP counter, one optional tag, 16-bit crossing and last level");
+}
+
 static void dense(Save p) {
+    p.xp = MAX_XP;
     for (int i = 0; i < FOLK_WORDS; i++)
         p.folkMet[i] = p.folkKnown[i] = catalogueMask(FOLK_PAGES, i);
     for (int i = 0; i < TUNE_WORDS; i++)
@@ -313,8 +355,10 @@ int main(int argc, char **argv) {
     }
     assert(feof(f) && !ferror(f) && !fclose(f) && ticks && !(ticks % 2));
     assert(saves > TRAVELERS && verifyRun(&g, argv[2]));
-    if (!strcmp(argv[2], "odyssey"))
+    if (!strcmp(argv[2], "odyssey")) {
+        experience(p);
         dense(p);
+    }
     printf("PASS %s: %d ticks, %d requests through all slots, bytes first %d last %d max %d\n",
            argv[2], ticks, saves, first, last, largest);
     return 0;

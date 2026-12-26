@@ -355,17 +355,26 @@ bool kindCamera(const Game *g) {
     if (i < 0)
         return false;
     const bool bath = g->p.area == WARM_ROCK && i > KIND_BLUEBELL;
-    const float x0 = bath ? warmDragons[i].x : kindSpots[i].x, z0 = bath ? warmDragons[i].z : kindSpots[i].z, ground = surface(g->p.area, x0, z0), viewing = atan2f(x0 - g->p.x, z0 - g->p.z), far = bath ? 4.3f : g->page == WATCH_PAGE ? 5.4f : 4.9f;
+    const float x0 = bath ? warmDragons[i].x : kindSpots[i].x;
+    const float z0 = bath ? warmDragons[i].z : kindSpots[i].z;
+    const float ground = surface(g->p.area, x0, z0);
+    const float viewing = bath ? PI + batherFacing(i) : atan2f(x0 - g->p.x, z0 - g->p.z);
+    const float far = bath ? 4.3f : g->page == WATCH_PAGE ? 5.4f : 4.9f;
     for (int n = 0; n < 12; n++) {
         const float a = viewing + (n % 2 ? -1 : 1) * (.3f + .26f * (n / 2)), x = x0 - far * sinf(a), z = z0 - far * cosf(a);
         bool shut = surface(g->p.area, x, z) > ground + .8f || (g->p.area == WARM_ROCK && dist(x - g->hill.x, z - g->hill.z) < 2.6f); // Or somebody's wing
-        for (int k = 0; k < 8 && !shut; k++)
-            shut = solid(g->p.area, x + k * .085f * (x0 - x), z + k * .085f * (z0 - z), .22f);
+        for (int k = 0; k < 8 && !shut; k++) {
+            const float u = x + k * .085f * (x0 - x), v = z + k * .085f * (z0 - z);
+            // Boots cannot enter a pool. A line of sight clears the rim.
+            shut = bath ? cameraBlocked(WARM_ROCK, u, v, 2.2f - .165f * k) : solid(g->p.area, u, v, .22f);
+        }
         if (shut && n < 11)
             continue;
         eye = (V){x, ground + 2.2f, z};
         yaw = a;
-        pitch = g->page == WATCH_PAGE ? .22f : .22f;
+        // In the bath they are up to their necks in water. Leave
+        // space for two lines of conversation under the whole snout.
+        pitch = bath ? .458f : .22f;
         return true;
     }
     return false;

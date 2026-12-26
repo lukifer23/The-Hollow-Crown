@@ -503,6 +503,8 @@ static void parsnip(const Game *g, V at, float home, float t) {
         return;
     bool near = dist(g->p.x - at.x, g->p.z - at.z) < 4;
     float turn = near ? home + clamp(remainderf(atan2f(g->p.x - at.x, g->p.z - at.z) - home, 2 * PI), -.5f, .5f) : home + .1f * sinf(t * .4f), chew = .02f * sinf(t * 6), kick = g->fair.bite ? .1f * fabsf(sinf(t * 14)) : 0;
+    if (g->page == TALK && g->dialog == PARSNIP)
+        turn = home - .21f;
     Stand q = {at, sinf(home), cosf(home), 1.05f, 1}, h = {in(&q, 0, 1.02f, .52f), sinf(turn), cosf(turn), 1.05f, 1};
     const Color wool = 0xf6f0e2, dim = 0xdccfb8;
     contact(SNOW_FAIR, at.x, at.z, .5f, .7f, 140);
@@ -629,6 +631,12 @@ void snowfairScene(const Game *g) {
     figure(g, bodgeLook, (V){12.3f, 0, 2.4f}, -2.5f, 5, 174);
 }
 bool snowfairCamera(const Game *g) {
+    if (g->page == TALK && g->dialog == PARSNIP) {
+        eye = (V){3.18f, 1.312f, -14.46f};
+        yaw = .536f;
+        pitch = .336f;
+        return true;
+    }
     static const float shot[FEAST_PAGES][6] = {{-2.9f, 2, -1.8f, .4f, .2f, -9}, {-6.4f, 2.7f, -.8f, -10, .8f, 4.4f}, {-6.1f, 1.7f, 10.2f, -8.4f, .8f, 6.6f}, {-4.4f, 2.6f, -2.2f, -5.4f, 1.9f, 8}, {-3.4f, 2.6f, -6.6f, -.4f, 1.6f, 10.4f}, {-5.4f, 3.6f, -8.4f, -2.6f, 1.4f, 8}};
     const float *s;
     if (g->page == FAIR_GAME && g->fair.game) {

@@ -814,14 +814,18 @@ void hud(Game *g) {
                   g->card == CARD_READ_ONLY ? "Plug in. Ask for help before you quit."
                                             : "Keep power on. Try Save now.");
         }
-        panel(118, 78, 404, 360);
-        label(-320, 395, 0, TEAL, "X  Quests   Y  Story   L1  World   R1  Trips");
-        label(-320, 88, 1, GOLD, "%s", places[p.area].name);
-        char who[NAME_LETTERS + 1], time[32];
+        char who[NAME_LETTERS + 1], time[32], journey[80];
         travelerName(&p, who);
         playedTime(&p, time, sizeof time);
-        label(-320, 122, 0, TEAL, "%s%sLv %d     %s", who, *who ? "     " : "", 1 + p.xp / 50,
-              time);
+        snprintf(journey, sizeof journey, "%s%sLv %d     %s", who, *who ? "     " : "",
+                 1 + p.xp / 50, time);
+        int width = textWidth(journey, 0) + 28;
+        if (width < 404)
+            width = 404;
+        panel(320 - width / 2, 78, width, 360);
+        label(-320, 395, 0, TEAL, "X  Quests   Y  Story   L1  World   R1  Trips");
+        label(-320, 88, 1, GOLD, "%s", places[p.area].name);
+        label(-320, 122, 0, TEAL, "%s", journey);
         const char *items[] = {"Resume",   "What shall I do next?", "Field notes",             "Save now",
                                "Settings", "Controller check",      "Save and return to title"};
         for (int j = 0; j < 7; j++)

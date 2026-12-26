@@ -60,7 +60,7 @@ int teaHealing(const Save *p) {
 }
 void gainExperience(Save *p, int xp) {
     if (xp > 0)
-        p->xp += xp > 9999 - p->xp ? 9999 - p->xp : xp;
+        p->xp += xp > MAX_XP - p->xp ? MAX_XP - p->xp : xp;
 }
 
 // Flags stay fixed when the order on a map changes.

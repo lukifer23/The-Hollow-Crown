@@ -504,6 +504,31 @@ void emberGateGlow(const Game *g) {
     }
 }
 
+// A low roof of hanging lamps turns blue as you approach Shale's
+// sky glass. Nothing on the floor between the carts and the bridge.
+static void pitLamp(float x, float z, float y, bool blue) {
+    box3(x, y + .75f, z, .033f, 5.84f - y - .75f, .034f, 0x342d42);
+    taper(x, y, z, .188f, .298f, .153f, 6, BLACKIRON);
+    int first = nv;
+    taper(x, y + .148f, z, .225f, .257f, .436f, 6, blue ? 0x8ce6ef : 0xffd57e);
+    aglow(first);
+    taper(x, y + .574f, z, .356f, .131f, .219f, 6, 0xb4804c);
+    for (int s = -1; s <= 1; s += 2)
+        limb((V){x + s * .178f, y + .064f, z - .147f}, (V){x + s * .174f, y + .607f, z - .186f},
+             .027f, .026f, 4, BLACKIRON);
+}
+static void pitBraces(float z, int side, int row) {
+    float x = side * 12.3f;
+    for (int i = 0; i < 3; i++)
+        box3(x, .43f + 2.02f * i, z, .282f, .23f, .283f, 0xa87256);
+    float u = side * (row == 3 ? 5.358f : 8.34f);
+    limb((V){x, 4.847f, z}, (V){u, 5.875f, z}, .089f, .134f, 5, 0xa07458);
+    pitLamp(u, z, 3.84f - .419f * (row % 2), row < 2 && side < 0);
+    if (row == 3) {
+        box3(u, 5.58f, z, .31f, .614f, .303f, 0x9a694b);
+        box3(u, 5.56f, z, .234f, .26f, .32f, BRASSWORK);
+    }
+}
 // Shale's mine. The north wall is not a wall.
 void listeningMine(void) {
     float w = places[LISTENING_MINE].width, d = places[LISTENING_MINE].depth;
@@ -542,6 +567,7 @@ void listeningMine(void) {
     for (int i = 0; i < 4; i++) {
         float z = -13.4f + 5 * i + (i > 1 ? 4.4f : 0);
         for (int s = -1; s <= 1; s += 2) {
+            pitBraces(z,s,i);
             box3(12.3f * s, 0, z, .24f, 6, .24f, TIMBER);
             limb((V){12.2f * s, 4.2f, z}, (V){10.4f * s, 5.8f, z}, .14f, .12f, 5, TIMBER);
         }
@@ -704,11 +730,86 @@ static void rail(float x0, float z0, float x1, float z1) {
     for (float a = .3f; a < l; a += .8f)
         limb((V){x0 + dx * a + .62f * dz, .03f, z0 + dz * a - .62f * dx}, (V){x0 + dx * a - .62f * dz, .03f, z0 + dz * a + .62f * dx}, .07f, .07f, 4, TIMBER);
 }
+// At the far end, two old winding wheels and the lamp the miners
+// copied for the Colossus. Keep the grate in shadow, so silhouettes
+// and the red warning on the floor still read in front of it.
+static void windingWheel(const Face *f, float x, float y, float r, float depth, float angle) {
+    for (int i = 0; i < 18; i++) {
+        float a = angle + 2 * PI * i / 18, b = angle + 2 * PI * (i + 1) / 18;
+        float ax = r * cosf(a), ay = r * sinf(a), bx = r * cosf(b), by = r * sinf(b);
+        V m = upon(f, x + ax, y + ay, depth), n = upon(f, x + bx, y + by, depth);
+        quad(m, n, upon(f, x + .79f * bx, y + .79f * by, depth),
+             upon(f, x + .79f * ax, y + .79f * ay, depth), i % 3 ? 0xb56839 : 0xe2a150);
+        quad(m, n, upon(f, x + bx, y + by, depth - .22f), upon(f, x + ax, y + ay, depth - .22f),
+             shade(0x754946, .9f + .22f * sinf(a)));
+        if (!(i % 3)) {
+            V end = upon(f, x + .82f * ax, y + .82f * ay, depth - .09f);
+            limb(upon(f, x, y, depth - .09f), end, .124f, .091f, 4, 0xba8154);
+        }
+    }
+    limb(upon(f, x, y, depth - .36f), upon(f, x, y, depth + .084f), .29f * r, .19f * r, 8,
+         0x654255);
+    limb(upon(f, x, y, depth + .078f), upon(f, x, y, depth + .13f), .12f * r, .095f * r, 6,
+         BRASSWORK);
+}
+static void windingHouse(const Face *f) {
+    plate(f, 0, 0, .51f, 7.2f, 6.48f, 0x443445);
+    lancet(f, 0, .12f, .555f, 2.8f, 3.1f, false, 0x241f34);
+    archBand(f, 0, 3.1f, .628f, 2.8f, .276f, false, 0x96736e);
+    for (int i = -5; i <= 5; i++)
+        facing(f, i * .465f, 0, .59f, .078f, 3.06f + sqrtf(7.84f - .465f * .465f * i * i),
+               0x4b4358);
+    for (int side = -1; side <= 1; side += 2) {
+        float x = side * 4.86f;
+        plate(f, 3 * side, .03f, .67f, .235f, 3.14f, 0x957072);
+        plate(f, 5.14f * side, .03f, .579f, 1.69f, 5.76f, 0x2f2739);
+        for (int k = -1; k <= 1; k += 2) {
+            float u = x + k * 1.387f;
+            facing(f, u, 0, .694f, .066f, 4.02f, 0xb38a70);
+            plate(f, side * 5.17f + 1.85f * k, .22f, .755f, .179f, 6.3f, BLACKIRON);
+        }
+        windingWheel(f, x, 3.865f, 1.49f, .943f, .29f * side);
+        for (int i = 0; i < 4; i++)
+            facing(f, side * 5.17f, .3f + .284f * i, .711f, 1.07f, .141f, 0x855050);
+    }
+    plate(f, 0, 6.27f, .862f, 7.5f, .36f, 0x9a5942);
+    plate(f, 0, 6.64f, .899f, 7.56f, .108f, BRASSWORK);
+    // The headlamp sits on the grille, between the two wheels.
+    V mount = upon(f, 0, 4.64f, .691f);
+    limb(mount, upon(f, 0, 4.64f, 1.044f), 1.044f, .95f, 12, 0x684751);
+    limb(upon(f, 0, 4.64f, 1.019f), upon(f, 0, 4.64f, 1.163f), .94f, .82f, 12, 0xd29243);
+    int first = nv;
+    limb(upon(f, 0, 4.64f, 1.143f), upon(f, 0, 4.64f, 1.241f), .648f, .535f, 12, 0xffb85b);
+    limb(upon(f, 0, 4.64f, 1.232f), upon(f, 0, 4.64f, 1.32f), .51f, .308f, 10, 0xffeeb4);
+    aglow(first);
+}
+static void ironBraces(const CryptWall *r) {
+    float x = r->x, z = r->z;
+    int s = x > 0 ? 1 : -1;
+    for (int k = -1; k <= 1; k += 2) {
+        Face face = {x, z + k * r->deep, 0, k};
+        for (int j = 0; j < 3; j++) {
+            float y = .72f + 1.7f * j;
+            facing(&face, 0, y, .026f, .498f, .76f, 0x493747);
+            facing(&face, 0, y + .168f, .054f, .237f, .47f, 0x956554);
+            facing(&face, 0, y + 1.013f, .095f, .083f, .1f, BRASSWORK);
+        }
+    }
+    box3(x, 5.79f, z, r->wide + .12f, .39f, r->deep + .13f, 0x915942);
+    box3(x, 6.19f, z, r->wide + .24f, .28f, r->deep + .248f, BRASSWORK);
+    limb((V){x - .56f * s, 4.845f, z}, (V){x - 2.46f * s, 6.739f, z}, .218f, .175f, 5, 0x9a5a45);
+    if (s > 0) {
+        box3(0, 6.519f, z, x + 1.26f, .457f, .338f, BLACKIRON);
+        box3(0, 6.976f, z, x + 1.207f, .215f, .355f, 0x8f654d);
+    }
+}
 void oldWorkings(void) {
     float w = places[OLD_WORKINGS].width, d = places[OLD_WORKINGS].depth;
     box3(0, -.4f, 0, w, .37f, d, 0x2b2234);
     flagstones(w, d, 2.3f, 0x67565e, 23, 99, 99);
     cavern(w, d, 8.6f, 0x57424f, 0x3d3142, 17);
+    Face end=inside(NORTH_WALL,w,d);
+    windingHouse(&end);
     for (int i = 0; i < workWallCount; i++) {
         const CryptWall *r = workWalls + i;
         if (r->wide > 2) { // Spoil heaps, tipped in a row
@@ -716,6 +817,7 @@ void oldWorkings(void) {
             for (int k = 0; k <= n; k++)
                 boulder(r->x - r->wide + .7f + (2 * r->wide - 1.4f) * k / n, 0, r->z + .12f * sinf(k * 5), .95f, 1.9f + 1.1f * rough(i * 11 + k), k % 3 ? ROCK : ROCKWARM, i * 7 + k);
         } else {
+            ironBraces(r);
             box3(r->x, 0, r->z, r->wide, 7.6f, r->deep, 0x6b5560);
             box3(r->x, 0, r->z, r->wide + .12f, .5f, r->deep + .12f, ROCKDEEP);
             for (int k = 0; k < 3; k++)

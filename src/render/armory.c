@@ -169,8 +169,8 @@ void armory(Game *g) {
     label(-442, 31, 1, GOLD, "<     Pack     >");
     icon(291, 71, 22, I_CROWN, GOLD);
     label(319, 70, 0, CREAM, "Lv %d    %d XP", p->xp / 50 + 1, p->xp);
-    icon(500, 71, 22, I_COIN, GOLD);
-    label(530, 70, 0, CREAM, "%d", p->gold);
+    icon(515, 71, 22, I_COIN, GOLD);
+    label(545, 70, 0, CREAM, "%d", p->gold);
     panel(265, 118, 354, 299);
     int count = weaponCount(p);
     for (int i = 0; i < count; i++) {

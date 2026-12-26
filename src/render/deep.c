@@ -442,14 +442,85 @@ void pillowScene(const Game *g) {
 }
 
 // The unlit rooms. Hooks for lamps, and no lamps.
+// The light went to the palace. The old houses have kept their quilts.
+// Catch just enough cold light at the eaves to distinguish the far row
+// from the nearer doorways. Only the wake stones shine here.
+static void quietGable(const Face *wall, float u, float y, float w, float high, float d,
+                       int pattern) {
+    const Color slate[] = {0x3f4167, 0x333358, 0x484365};
+    Color c = slate[pattern % 3];
+    float top = y + high;
+    V a = upon(wall, u - w, y, d), b = upon(wall, u, top, d), e = upon(wall, u + w, y, d);
+    tri(a, b, e, c);
+    for (int s = -1; s <= 1; s += 2) {
+        float x = u + s * w;
+        quad(upon(wall, x, y, d + .036f), upon(wall, u, top, d + .036f),
+             upon(wall, u, top + .152f, d + .036f), upon(wall, x, y + .152f, d + .036f),
+             s < 0 ? 0x8079a4 : 0x5c638e);
+    }
+    float r = w * .132f;
+    lancet(wall, u, y + .09f, d + .064f, r, high * .32f, true, 0x191831);
+    facing(wall, u, y + .11f, d + .077f, .04f, high * .38f, 0x645f89);
+}
+static void emptyStreet(const Face *f) {
+    for (int i = -4; i <= 4; i++) {
+        float x = i * 3.451f, top = 3.31f + .814f * ((i + 5) % 3) + (i ? 0 : 1.32f);
+        Color c = i % 2 ? 0x393559 : 0x464265;
+        plate(f, x, 0, .479f, 1.715f, top, c);
+        quietGable(f, x, top, 1.715f, 1.287f + (i ? 0 : .515f), .488f, i + 5);
+        facing(f, x, top - .134f, .516f, 1.705f, .138f, 0x68688c);
+        lancet(f, x, .027f, .508f, .785f, 1.54f, false, 0x19182e);
+        if (i % 3)
+            facing(f, x, .067f, .53f, .692f, 1.4f, i % 2 ? 0x26304d : 0x2c223c);
+        for (int s = -1; s <= 1; s += 2) {
+            float side = x + s * .621f;
+            lancet(f, side, top - 1.21f, .533f, .314f, .495f, true, 0x17152b);
+            facing(f, side, top - 1.303f, .572f, .417f, .097f, 0x60638b);
+            facing(f, side + .052f, top - 1.193f, .582f, .038f, .693f, 0x50527a);
+        }
+    }
+}
+static void quiltEnds(const CryptWall *r) {
+    for (int s = -1; s <= 1; s += 2) {
+        Face f = {r->x, r->z + s * r->deep, 0, s};
+        for (int k = -1; k <= 1; k++) {
+            float u = k * 2.54f;
+            if (k) {
+                facing(&f, u, 1.162f, .081f, .624f, .13f, 0x8180a4);
+                facing(&f, u, 1.316f, .099f, .045f, 1.1f, 0x5e658b);
+                facing(&f, u, 1.948f, .11f, .45f, .062f, 0x666996);
+            } else {
+                facing(&f, .397f, 1.003f, .154f, .063f, .121f, 0xbaa176);
+                facing(&f, 0, 1.31f, .143f, .341f, .644f, 0x262a4d);
+            }
+        }
+        // A folded bedspread still hanging over the parapet.
+        float u = (r->x > 0 ? -1 : 1) * s * 1.323f;
+        quad(upon(&f, u - .565f, 3.638f, .135f), upon(&f, u + .565f, 3.638f, .135f),
+             upon(&f, u + .565f, 2.138f, .177f), upon(&f, u - .565f, 2.315f, .172f), 0x363152);
+        for (int i = 0; i < 3; i++) {
+            float v = 2.28f + i * .43f;
+            Color c = i == 1 ? 0x617b9a : 0x82617f;
+            for (int j = -1; j <= 1; j++) {
+                float x = u + j * .363f;
+                quad(upon(&f, x - .169f, v + .258f, .196f), upon(&f, x, v + .455f, .196f),
+                     upon(&f, x + .169f, v + .258f, .196f), upon(&f, x, v + .069f, .196f),
+                     i == j + 1 ? 0x9990a8 : c);
+            }
+        }
+    }
+}
 void unlitRooms(void) {
     float w = places[UNLIT_ROOMS].width, d = places[UNLIT_ROOMS].depth;
     box3(0, -.4f, 0, w, .37f, d, SLATEDARK);
     flagstones(w, d, 2.2f, 0x47426a, 101, 99, 99);
     cavern(w, d, 8.6f, 0x353052, 0x221e3a, 117);
+    Face north=inside(NORTH_WALL,w,d);
+    emptyStreet(&north);
     for (int i = 0; i < unlitWallCount; i++) {
         const CryptWall *r = unlitWalls + i;
         if (r->wide > 2) { // What's left of a street. Doors, and nobody to knock.
+            quiltEnds(r);
             box3(r->x, 0, r->z, r->wide, 3.4f, r->deep, ROOMSTONE);
             box3(r->x, 3.4f, r->z, r->wide + .1f, .24f, r->deep + .1f, 0x4d4870);
             box3(r->x, 0, r->z, r->wide + .06f, .4f, r->deep + .06f, SLATEDARK);
@@ -467,7 +538,9 @@ void unlitRooms(void) {
         } else {
             taper(r->x, 0, r->z, 1, .72f, 3.4f, 8, ROOMSTONE);
             taper(r->x, 3.4f, r->z, .72f, 1.3f, 5, 8, 0x34304f);
-            taper(r->x, 1.7f, r->z, .96f, .94f, .2f, 8, 0x4d4870);
+            taper(r->x, 1.7f, r->z, .96f, .94f, .2f, 8, 0x5f5f89);
+            taper(r->x, 3.21f, r->z, .778f, .987f, .41f, 8, 0x565981);
+            taper(r->x, 3.577f, r->z, .988f, .974f, .083f, 8, 0x8890a9);
         }
     }
     // Chalk, low down, where a child could reach.

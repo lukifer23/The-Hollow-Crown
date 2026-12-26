@@ -230,11 +230,14 @@ void warmGround(void) {
 }
 
 // ---- Everybody else
+float batherFacing(int kind) {
+    return 1.35f - .35f * (kind - KIND_RUSTY);
+}
 static void bather(const Game *g, int i, float t) {
     const WarmTrip *w = &g->warm;
     const int k = i - 3, warmth = g->p.warm & POOLS_RIGHT ? poolLikes[k] : poolWarmth(w, k), off = warmth - poolLikes[k];
     const float shiver = off < 0 ? .03f * sinf(t * 31) : 0, up = off > 0 ? .28f + .05f * sinf(t * 7) : 0; // On tiptoe
-    drake((V){warmDragons[i].x + shiver, -.82f + up + .025f * sinf(t * 1.3f + i), warmDragons[i].z}, 1.35f - .35f * k, t * .8f + 3 * i, 1.24f, 0, off ? .5f + .5f * sinf(t * 5) : 0, -1);
+    drake((V){warmDragons[i].x + shiver, -.82f + up + .025f * sinf(t * 1.3f + i), warmDragons[i].z}, batherFacing(i), t * .8f + 3 * i, 1.24f, 0, off ? .5f + .5f * sinf(t * 5) : 0, -1);
 }
 static void alongEdge(int i, float t) { // Along the edge, looking out
     static const float along[POST_DRAGONS] = {6.4f, -1.2f, 1.6f, -3.9f, 4.2f, -6.4f};

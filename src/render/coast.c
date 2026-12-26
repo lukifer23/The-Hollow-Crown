@@ -554,18 +554,88 @@ void coastScene(const Game *g) {
 }
 
 // The caves. Blue light, wet floor, and one or two things that go whoosh.
+// The tide has worn a shelf in the stone. A pale band of shells marks
+// the highest water, so the dark wet foot is readable from either side.
+static void tideStone(float x, float z, float r, float h, int i) {
+    float cut = .852f + .045f * grain(i + 9), u = .08f * r;
+    taper(x, -.082f, z, r, r * .95f, cut + .076f, 7, shade(0x265769, .86f + .22f * grain(i + 2)));
+    taper(x, cut - .016f, z, .954f * r, .93f * r, .119f, 7, shade(0x98bba6, .8f + .28f * grain(i)));
+    taper(x, cut + .086f, z, .919f * r, .86f * r, .74f, 7,
+          shade(CAVEROCK, .88f + .29f * grain(i + 5)));
+    taper(x + u, cut + .801f, z, .875f * r, .415f * r, h - cut - .801f, 7,
+          shade(0x577e89, .84f + .31f * grain(i + 4)));
+    taper(x + u, h - .05f, z, .446f * r, .211f * r, .206f, 7,
+          shade(0x98aeaa, .9f + .13f * grain(i + 7)));
+}
+// Delicate fans grow from the crevices. Give them forks like antlers
+// so they read differently from the wisps of spray at a live vent.
+static void seaFan(float x, float z, float height, int seed) {
+    Color shell = seed % 3 ? 0xfa8e73 : 0xf6bd8f;
+    float drift = .22f * (grain(seed + 3) - .5f);
+    V start = {x, .435f, z};
+    limb((V){x - drift, .083f, z + .046f}, start, .103f, .061f, 5, 0xa55d66);
+    for (int i = -1; i <= 1; i++) {
+        V joint = {x + height * .224f * i + drift,
+                   start.y + height * (.53f - .232f * i * i + .13f * grain(i + seed)),
+                   z + .117f * sinf(seed + i)};
+        limb(start, joint, .068f, .044f, 4, 0xd46d69);
+        for (int s = -1; s <= 1; s += 2) {
+            V tine = {joint.x + height * (.129f * s + .103f * i) + drift * .67f,
+                      joint.y + height * (.207f + .261f * grain(seed + i * 5 + s)),
+                      joint.z + .053f * s};
+            limb(joint, tine, .046f, .028f, 4, shell);
+            limb(tine, (V){tine.x - .039f * s, tine.y + .147f, tine.z}, .032f, .018f, 4, 0xffcfac);
+        }
+    }
+}
+static void tidalArch(const Face *wall) {
+    for (int i = -2; i <= 2; i++) {
+        float x = 4.462f * i, level = i ? 2.283f : 3.584f;
+        lancet(wall, x, .059f, .428f, 1.93f, level, false, 0x2a515d);
+        archBand(wall, x, level + .059f, .498f, 1.93f, .256f, false, 0x779c9d);
+        for (int j = -1; j <= 1; j += 2)
+            facing(wall, x + 2.058f * j, .052f, .501f, .128f, level + .01f, 0x719293);
+        for (int k = 0; k < 6; k++) {
+            float u = x + 1.54f - k * .616f, y = level - .079f + sqrtf(3.74f - (u - x) * (u - x));
+            tri(upon(wall, u - .188f, y, .462f), upon(wall, u + .188f, y, .462f),
+                upon(wall, u - .109f, y - .39f - .98f * grain(90 + i * 8 + k), .513f), 0x47878c);
+        }
+        facing(wall, x, .086f, .511f, 1.91f, .764f, 0x3b818c);
+        facing(wall, x, .854f, .547f, 1.925f, .054f, 0xb3d1c4);
+        for (int k = 0; k < 13; k++) {
+            float a = grain(67 + 19 * i + k), b = grain(i + 17 * k);
+            facing(wall, x + 2.78f * (a - .5f), .141f + .592f * b, .568f + .003f * k,
+                   .082f + .345f * grain(k + 6), .023f, k % 3 ? 0x529798 : 0x89c6be);
+        }
+        if (i != 1) {
+            float u = -x + .989f * sinf(3.734f * i + 1);
+            float z = wall->z - .699f;
+            boulder(u, 0, z, .573f, .682f, CAVEDARK, 31 + i);
+            seaFan(u, z - .217f, 1.01f + grain(3 * i + 8), i + 10);
+        }
+    }
+}
 void tideCaves(void) {
     float w = places[TIDE_CAVES].width, d = places[TIDE_CAVES].depth;
     box3(0, -.4f, 0, w, .37f, d, CAVEDARK);
     flagstones(w, d, 1.7f, 0x7f9a94, 141, 99, 99);
     cavern(w, d, 7.6f, CAVEROCK, 0x2f4f5e, 151);
+    Face back=inside(NORTH_WALL,w,d);
+    tidalArch(&back);
     for (int i = 0; i < caveWallCount; i++) {
         const CryptWall *r = caveWalls + i;
         int n = (int)(r->wide / .8f);
-        for (int k = 0; k < n; k++)
-            boulder(r->x - r->wide + (2 * k + 1) * r->wide / n, 0, r->z + .2f * (k % 2 ? 1 : -1), r->deep * 1.08f, 2.6f + 1.4f * grain(i * 9 + k), k % 2 ? CAVEROCK : 0x55808a, i * 11 + k);
-        for (int k = 0; k < n; k++) // A high water line, in small shells
-            taper(r->x - r->wide + (2 * k + 1) * r->wide / n, .9f, r->z - r->deep - .12f, .07f, .03f, .08f, 5, k % 2 ? LINEN : 0xf0b8a8);
+        for (int k = 0; k < n; k++) {
+            float x = r->x - r->wide + (2 * k + 1) * r->wide / n, z = r->z + .2f * (k % 2 ? 1 : -1);
+            int id = i * 9 + k;
+            tideStone(x, z, r->deep * 1.08f, 2.472f + 1.44f * grain(id), id);
+            for (int side = -1; side <= 1; side += 2) {
+                taper(x, .903f, z + side * (r->deep + .085f), .084f, .032f, .082f, 5,
+                      k % 2 ? LINEN : 0xf0b8a8);
+                if (k == (side < 0 ? 0 : n - 1) || (n > 4 && k == 2))
+                    seaFan(x, z + side * r->deep * .957f, 1.025f + .571f * grain(id + 3), id);
+            }
+        }
     }
     for (int i = 0; i < SPOUTS; i++) {
         taper(spouts[i].x, 0, spouts[i].z, .56f, .42f, .1f, 9, 0x5f8a90);
@@ -680,6 +750,83 @@ static void sixChairs(float t) {
         onEast(z + .17f * k - .03f, .94f, z + .17f * k + .03f, 1.4f, 9, 0xffd98a);
     aglow(first);
 }
+// Painted glass diagrams in the bays of the observatory. The wall
+// keeps the cold colours. Only the real mirror path gets hot white.
+static void glint(const Face *f, float u, float y, float r, Color c) {
+    for (int s = -1; s <= 1; s += 2) {
+        tri(upon(f, u - r * .345f, y, .129f), upon(f, u + r * .345f, y, .129f),
+            upon(f, u, y + s * r, .129f), c);
+        tri(upon(f, u, y - .249f * r, .141f), upon(f, u, y + .249f * r, .141f),
+            upon(f, u + s * .761f * r, y, .141f), c);
+    }
+}
+static void skyChart(const Face *wall, float x, int k) {
+    facing(wall, x, .62f, .032f, 1.94f, 3.883f, 0x242957);
+    facing(wall, x, .66f, .044f, 1.815f, 3.792f, 0x323766);
+    for (int s = -1; s <= 1; s += 2) {
+        facing(wall, x + 1.866f * s, .81f, .062f, .026f, 3.504f, 0xb19479);
+        facing(wall, x, 2.52f + 1.877f * s, .079f, 1.797f, .05f, 0xb19479);
+    }
+    int id = 51 * k + (int)((x + 9) * 11);
+    for (int i = 0; i < 19; i++) {
+        float u = x - 1.63f + grain(id + i) * 3.26f, y = .977f + 3.08f * grain(id + 59 + 3 * i);
+        glint(wall, u, y, i % 4 ? .067f : .166f, i % 4 ? 0x879fcc : 0xeacca2);
+    }
+    if (k <= 0) {
+        // A different constellation in each empty bay.
+        for (int i = 0; i < 5; i++) {
+            float u = x - 1.32f + .61f * i, v = u + .61f;
+            float a = 2.46f + .62f * sinf(i * 1.977f + x),
+                  b = 2.46f + .62f * sinf((i + 1) * 1.977f + x);
+            quad(upon(wall, u, a, .094f), upon(wall, v, b, .094f), upon(wall, v, b + .036f, .094f),
+                 upon(wall, u, a + .036f, .094f), 0x8a8ab5);
+            glint(wall, u, a, .171f, 0xc4e4ec);
+            if (i == 4)
+                glint(wall, v, b, .122f, 0xeec978);
+        }
+        return;
+    }
+    // Elliptic orbit, a small moon and the shadow side of the globe.
+    float y = 2.55f;
+    for (int i = 0; i < 30; i++) {
+        float a = i * PI / 15, b = (i + 1) * PI / 15;
+        float u = 1.61f * sinf(a), v = 1.61f * sinf(b);
+        float p = .876f * cosf(a) + .38f * u, q = .876f * cosf(b) + .38f * v;
+        quad(upon(wall, x + u, y + p, .161f), upon(wall, x + v, y + q, .161f),
+             upon(wall, x + .936f * v, y + .946f * q, .161f),
+             upon(wall, x + .936f * u, y + .946f * p, .161f), 0xbaa067);
+        float r = .662f;
+        tri(upon(wall, x, y, .178f), upon(wall, x + r * sinf(a), y + r * cosf(a), .178f),
+            upon(wall, x + r * sinf(b), y + r * cosf(b), .178f), 0x5967a5);
+        if (i < 15) {
+            quad(upon(wall, x + r * sinf(a), y + r * cosf(a), .199f),
+                 upon(wall, x + r * sinf(b), y + r * cosf(b), .199f),
+                 upon(wall, x + .213f * sinf(b), y + r * cosf(b), .199f),
+                 upon(wall, x + .213f * sinf(a), y + r * cosf(a), .199f), 0x91bdd4);
+        }
+    }
+    glint(wall, x + 1.126f, 3.59f, .303f, 0xffcd81);
+}
+static void starFrieze(float w, float d) {
+    Face north = inside(NORTH_WALL, w, d);
+    for (int i = -3; i <= 3; i += 2)
+        skyChart(&north, i * 2.25f, i == -3 ? 3 : -i * i);
+    for (int side = -1; side <= 1; side += 2) {
+        Face f = {side * w, 0, -side, 0};
+        for (int k = -3; k <= 3; k += 2) {
+            float z = k * 2.5f;
+            if (side < 0 ? k != -1 : z < 0)
+                skyChart(&f, z * f.nx, k == -3 ? 1 : -k * k);
+        }
+    }
+    for (int i = -2; i <= 2; i++) {
+        float x = i * 4.5f;
+        plate(&north, x, .046f, .34f, .316f, .531f, 0x464370);
+        plate(&north, x, .577f, .333f, .264f, .14f, 0xc18d47);
+        plate(&north, x, 4.188f, .328f, .241f, .161f, 0xcca458);
+        plate(&north, x, 4.35f, .359f, .41f, .267f, 0x8680ab);
+    }
+}
 void starRoom(void) {
     float w = places[OBSERVATORY].width, d = places[OBSERVATORY].depth, high = 5;
     box3(0, -.4f, 0, w, .37f, d, 0x35325a);
@@ -697,6 +844,7 @@ void starRoom(void) {
         box3(k * (w - .1f), high - .3f, 0, .2f, .3f, d, BRASSWORK);
         box3(0, high - .3f, k * (d - .1f), w, .3f, .2f, BRASSWORK);
     }
+    starFrieze(w,d);
     enum { N = 16, TIERS = 4 };
     for (int k = 0; k < TIERS; k++) // Dome, and the night sky somebody painted on it
         for (int i = 0; i < N; i++) {
