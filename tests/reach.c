@@ -84,6 +84,8 @@ static void floodLayout(int area, float startZ, int chair) {
     g.p.city = CITY_BITS;
     g.p.minuteCase = CASE_BEGUN;
     g.p.trials = YARD_ENTERED;
+    if (area == WEIGH_HOUSE)
+        g.p.lamps = LAMPS_KEPT;
     g.p.table = TABLE_BITS & ~RETURNED_HOURS;
     g.p.again = SECOND_DAWN;
     g.p.cottage = 127; // Porch, posts and all
@@ -150,6 +152,18 @@ static void floodLayout(int area, float startZ, int chair) {
                 }
             g.p.flags = flags;
             g.p.braid = before;
+        }
+        if (area == WEIGH_HOUSE) {
+            const unsigned first = CASE_BEGUN | CASE_NOTE * CASE_NOTES | CUP_PAIRS | FOUND_HOIST | WEIGHED_IN;
+            const unsigned back = first | BOTH_THREADS | LOWER_PIN | LEFT_DRUM | RIGHT_DRUM |
+                                  MAUD_SAFE | MAUD_SAID | TEA_TOGETHER;
+            for (int i = SCALE_OUT; i <= BIRTH_TABLE; ++i)
+                if (!reached[i]) {
+                    g.p.thirdCup = i < MAUD ? first : i == BIRTH_TABLE ? back | DOOR_HUNG : back;
+                    assert(validCup(&g.p) && thirdSite(&g.p, i));
+                    reached[i] = !occupied(&g, area, x, z, .32f) && nearest(&g) == i;
+                }
+            g.p.thirdCup = 0;
         }
         if (area == FIELD && !reached[ROOST_DOOR]) {
             // Talla marks the site after the storm. Restore the original
@@ -510,6 +524,7 @@ void reachChecks(void) {
     flood(DRAGON_HOUSE, -6.4f);
     flood(WEST_ROOM, -4.8f);
     flood(DRILL_YARD, -6.79f);
+    flood(WEIGH_HOUSE, -6.783f);
     flood(DARK_BIT, -17.5f);
     floodLayout(GULLY, -15, 1);
     for (int k = 0; k < HOLLOWS; k++)

@@ -486,6 +486,7 @@ static void inHandBook(const Rig *r, const Pose *p, const Game *g) {
     }
 }
 
+bool guestOilskin;
 bool guestTalking;
 const struct Manners *guestManners;
 V handsNow[2]; // The same, for something to hold
@@ -502,6 +503,12 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
     if (g->trims && lookRow(g, g->row) == CLOAK_SIGN)
         outfit = NULL; // Embroidery belongs to the travel cloak.
     dyes(&r, &playerLook, coats[g->p.coat], outfit);
+    if (guestOilskin && outfit && outfit->id == SMITH_APRON) {
+        pigment(&r, LEATHER, 0xffcc40);
+        pigment(&r, FABRIC, 0x2c7083);
+        pigment(&r, GILT, 0xfff2ac);
+        pigment(&r, LINING, 0x347578);
+    }
     if (t.streak)
         pigment(&r, HAIRLIGHT, threads[t.streak]);
     if (t.trim)

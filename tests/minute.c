@@ -18,7 +18,7 @@ static void at(int site, const char *name) {
 static void checkFile(int mode) {
     if (g.page != CASE_PAGE || g.file.mode != (enum FileMode)mode)
         fprintf(stderr,"Expected file %d, page %d mode %d site %d notes %08x\n",mode,g.page,g.file.mode,nearest(&g),g.p.minuteCase);
-    assert(g.page == CASE_PAGE && g.file.capital && !onPlank(&g) && g.file.mode == (enum FileMode)mode);
+    assert(g.page == CASE_PAGE && g.file.kind==PALACE_FILE && !onPlank(&g) && g.file.mode == (enum FileMode)mode);
 }
 static void see(enum MinuteNote id, const char *name) {
     assert((unsigned)id < MINUTE_NOTES);

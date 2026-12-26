@@ -18,6 +18,8 @@ In Owlhold, Brock and Dot’s names have worn smooth from people touching the wo
 
 Bobbin made Pockets to find lost children in the snow. Now his tail has turned up without him. In [Pockets, come home](guide/pockets.md), it matters that he has been looking for something all this time. The pocket on the front is just big enough for one of Bobbin’s shoes from when she was six.
 
+The highest mark on the door is the height of Bess at six on her dad’s shoulders. Kit knows the door has to stay. When Bess heard about cutting, nobody said it was a new frame being cut. Keep both inscriptions whichever way they hang the door. Maud is Kit’s mum. Kit and Bess still have their own shifts, including tea.
+
 ## Before writing the next letter
 
 1. Follow [the people who lived through it](lore/campaign.md) and [the letters and the wire](lore/letters.md). Read the post route and storm's [continuity notes](lore/post.md), then play the corresponding [Dragon Roads chapters](guide/dragon-roads.md).

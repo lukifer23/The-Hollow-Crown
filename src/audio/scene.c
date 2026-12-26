@@ -253,6 +253,11 @@ Soundscape listenTo(const Game *g) {
         s.theme = M_ROUNDWEGO;
         s.wind = .2f + .02f * clamp(g->winds.speed, 0, 22) + .08f * fabsf(g->winds.drift);
         s.birds = 0;
+    } else if (a == WEIGH_HOUSE) {
+        s.theme = p->thirdCup & MAUD_SAFE ? M_FOURTHSEAT : M_WEIGHER;
+        s.water = .42f * nearSound(p, 0, 7.8f, 11);
+        s.wind = .06f;
+        s.birds = 0;
     } else if (a == DRILL_YARD) {
         s.theme = M_MOONBOARD;
         s.fire = .37f * nearSound(p, -7.76f, -.92f, 7);
@@ -555,7 +560,9 @@ Soundscape listenTo(const Game *g) {
         (g->yard.mode == YARD_FLOOR || g->yard.mode == YARD_PAUSE || g->yard.mode == YARD_RESULT))
         s.theme = M_PADDED;
     if (g->page == CASE_PAGE) {
-        if (g->file.capital)
+        if (g->file.kind == SALT_FILE)
+            s.theme = p->thirdCup & MAUD_SAFE ? M_FOURTHSEAT : M_WEIGHER;
+        else if (g->file.kind == PALACE_FILE)
             s.theme = g->file.mode == FILE_ROOM || g->file.mode == FILE_TEA || g->file.mode == FILE_VISIT ||
                       g->file.mode == FILE_START ? M_WESTLIGHT : M_ISEL;
         else

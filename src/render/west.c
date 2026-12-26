@@ -206,7 +206,7 @@ static void movingClock(const Game *g) {
     const FileView *f=&g->file;
     const Save *p=&g->p;
     float x=4.23f,t=g->poseTime*DT;
-    bool set=(g->page==CASE_PAGE && f->capital && f->mode==FILE_DIAL);
+    bool set=(g->page==CASE_PAGE && f->kind==PALACE_FILE && f->mode==FILE_DIAL);
     bool open=(p->minuteCase & (CASE_NOTE<<BRASS_STAR))!=0;
     float m=localMinute(p);
     float hour=open?m/60.f:set?f->point: (int)(p->minuteCase/MINUTE_HOUR&15);
@@ -285,7 +285,7 @@ static void tea(const Game *g) {
             figure(g,guests[id-1],(V){-1.644f,.049f,-.306f},PI/2,0, (int[]){51,53,57}[id-1]);
         }
     }
-    if(g->page==CASE_PAGE && g->file.capital && g->file.mode==FILE_VISIT) {
+    if(g->page==CASE_PAGE && g->file.kind==PALACE_FILE && g->file.mode==FILE_VISIT) {
         const Save *p=&g->p;
         Guest traveler={p->hair,p->skin,p->style,p->coat,p->features,p->outfit|SITTING_DOWN};
         box3(1.894f,.391f,-.264f,.431f,.09f,.375f,HONEYPINE);
@@ -298,7 +298,7 @@ static void tea(const Game *g) {
 }
 void westScene(const Game *g) {
     const FileView *f=&g->file;
-    bool preview=g->page==CASE_PAGE && f->capital && f->mode==FILE_ROOM;
+    bool preview=g->page==CASE_PAGE && f->kind==PALACE_FILE && f->mode==FILE_ROOM;
     Color lamp=lamps[preview?f->point:westLamp(&g->p)];
     cityLights(&g->p,lamp);
     quilt(preview?f->step:westCloth(&g->p));
@@ -457,7 +457,7 @@ bool westCamera(const Game *g) {
         evidence(g->dialog);
         return true;
     }
-    if(g->p.area!=WEST_ROOM || g->page!=CASE_PAGE || !g->file.capital || g->file.fromBook)
+    if(g->p.area!=WEST_ROOM || g->page!=CASE_PAGE || g->file.kind!=PALACE_FILE || g->file.fromBook)
         return false;
     switch(g->file.mode) {
     case FILE_DIAL:

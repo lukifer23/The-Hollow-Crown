@@ -48,7 +48,7 @@ enum Plate {
     WINDOW_PLATE,
     VOICE_PLATE,
     COAT_PLATE,
-    PLATES = POCKETS_PLATE + 1
+    PLATES = NOTCH_PLATE + 1
 };
 _Static_assert(COAT_PLATE + 1 == TABLE_PLATE, "The last five follow on");
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
@@ -237,6 +237,10 @@ static Prints witnessed(const Save *p) {
         saw(&pages, BRAID_PLATE);
     if (p->braid & FOX_HOME)
         saw(&pages, POCKETS_PLATE);
+    if (p->thirdCup & WEIGHED_IN)
+        saw(&pages, PIPE_PLATE);
+    if (p->thirdCup & DOOR_HUNG)
+        saw(&pages, NOTCH_PLATE);
     return pages;
 }
 
@@ -1386,13 +1390,26 @@ static StoryCard aSmallShoe(const Save *p) {
             "Pockets brought back a shoe that Bobbin lost when she was six. She said she'd given up looking for it. Pockets hadn't.",
         "What else might he have in his pocket?"};
 }
+static StoryCard theLongPipe(const Save *p) {
+    (void)p;
+    return (StoryCard){PIPE_PLATE, Q_THIRD, "Down sixteen",
+        "We found Maud at the bottom of the lift by her voice. She could hear every word we said up above her. Including the bit about the spare slice.",
+        "What would you send down first?"};
+}
+static StoryCard upOnHisShoulders(const Save *p) {
+    return (StoryCard){NOTCH_PLATE, Q_THIRD, "The tallest mark",
+        p->thirdCup & OLD_ABOVE ?
+            "We hung the door up sideways. No hook for our coats was ever high enough for Bess. She told us about the last birthday with her dad." :
+            "Bess let us write our names on her door. The top line was out of reach. It was the last time her dad had carried her on his shoulders.",
+        "Who was there the last time you grew?"};
+}
 StoryCard storyCard(const Save *p, int row) {
     static StoryCard (*const compose[])(const Save *) = {
         sunrise, chimes,      towpath, millRecord, pupils,     band,       flight,    doors,
         post,    meal,        letter,  coast,      shellHouse, shepherd,   lastWatch, almanac,
         cradle,  heronMemory, sixFeet, whiteStag,  nurserySky, secondKnock,
         nightRoad, bellInWater, nobodyTrod, riverKeeper, deepSleeper, holdStill, crossHedges, oneWord, bootsOnTheStep, bigCopper,
-        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope, sameRoad, gapInTheStars, readyOrNot, notAHouse, fiveLegs, middleHighLow, inCaseSomebodyCame, whoStandsBehindWhom, tryingNotToLaugh, startingWithTheWashingUp, veryGoodLantern, kitesBoatsTrainsAndCake, theOneWhoWentFirst, readyOrNotHereICome, theOnesThatAreUs, slightlyLate, somebodyLitTheirs, warmAsToast, byTheSmile, moreToItThanThat, nobodyKeptStill, allTheWayRound, everythingInItsPlace, aBitOfAMood, oneElephant, aRedBow, threeStops, theBlueSlates, noDeliveries, aTideMark, theLastLine, theOnlyKey, theLittleRiver, brassStar, isel, firstCrossing, bothEnds, aLooseEnd, aSmallShoe};
+        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope, sameRoad, gapInTheStars, readyOrNot, notAHouse, fiveLegs, middleHighLow, inCaseSomebodyCame, whoStandsBehindWhom, tryingNotToLaugh, startingWithTheWashingUp, veryGoodLantern, kitesBoatsTrainsAndCake, theOneWhoWentFirst, readyOrNotHereICome, theOnesThatAreUs, slightlyLate, somebodyLitTheirs, warmAsToast, byTheSmile, moreToItThanThat, nobodyKeptStill, allTheWayRound, everythingInItsPlace, aBitOfAMood, oneElephant, aRedBow, threeStops, theBlueSlates, noDeliveries, aTideMark, theLastLine, theOnlyKey, theLittleRiver, brassStar, isel, firstCrossing, bothEnds, aLooseEnd, aSmallShoe, theLongPipe, upOnHisShoulders};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
     const Prints pages = witnessed(p);
     if (p->again && row) { // Second in the book, so the last page is still the latest news

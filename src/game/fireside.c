@@ -29,7 +29,7 @@ bool validSnug(const Save *p) {
             return false;
     if (p->snug & FIRE_LIT && !(p->snug & LIT_ONCE))
         return false;
-    if (((p->snug & ~(unsigned)SAW_SNUG) || p->games) && !(p->snug & SAW_SNUG))
+    if ((p->area == SNUG || p->snug || p->games) && !(p->snug & SAW_SNUG))
         return false; // Everything in there is on the other side of the bookcase
     return p->flags & DEED || (!p->snug && !p->games && p->area != SNUG);
 }

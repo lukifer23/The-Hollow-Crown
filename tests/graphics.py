@@ -2512,3 +2512,40 @@ for name in ("findersTogether", "needFlowers"):
     least(fox, name, (220, 68, 420, 109), mint, 190)
 least(fox, "twoTapsBack", (141, 362, 475, 405), mint, 640)
 print("PASS the loom, the finder list, three answers and the fox from ears to feet")
+
+
+def weigh_budget(rows):
+    room = [r for r in rows if r["area"] == "126"]
+    assert len(room) > 1200
+    for field, maximum in (("tris", 25200), ("actor_tris", 8400), ("calls", 84),
+                           ("room_bytes", 180*1024)):
+        top = max(int(r[field]) for r in room)
+        print("Weigh house", field, top, "of", maximum)
+        assert top <= maximum, (field, top, maximum)
+
+
+cup_names = ("oneAndOne yellowApron upToTheLight cutItDown turnRound asTallAsSix "
+             "theLastNotch tallestOfAll aFishInTheRoof aBowForKit mumsDayOff").split()
+cups = capture(cup_names, route="build/thirdcup.txt", index="build/thirdcup-points.txt",
+               width=480, verify=True, metrics=weigh_budget)
+assert len({pic.tobytes() for pic in cups.values()}) == len(cups)
+# Check both blocks and the actual lift. The caption is already up
+# while Maud is coming into view. Wait for her apron to clear it.
+apron = lambda r,g,b: r > 200 and g > 175 and b < 110
+cap = lambda r,g,b: min(r,g,b) > 185 and r > 225 and g > 206
+ink = lambda r,g,b: r < 82 and g < 66 and b < 86
+least(cups, "oneAndOne", (128,166,210,238), lambda r,g,b: r > 190 and g < 153 and b < 149, 164)
+least(cups, "oneAndOne", (390,166,488,238), lambda r,g,b: r < 169 and g > 166 and b > 170, 820)
+assert pixels_in(cups["yellowApron"], (291,163,347,260), apron) < 900
+least(cups, "upToTheLight", (291,163,347,260), apron, 2140)
+least(cups, "cutItDown", (260,200,359,283), apron, 3780)
+least(cups, "cutItDown", (265,35,360,77), cap, 1700)
+for x in (264,306):
+    least(cups, "cutItDown", (x,94,x+41,128), ink, 68)
+for x in (125,382):
+    least(cups, "turnRound", (x,87,x+114,247), ink, 1830)
+for name in ("asTallAsSix", "theLastNotch"):
+    least(cups, name, (230,90,450,176), lambda r,g,b: r > 193 and g > 120 and b < 84, 238)
+for name in ("aBowForKit", "mumsDayOff"):
+    least(cups, name, (245,40,486,167), lambda r,g,b: r > 102 and g < r*.58 and b < r*.71, 1120)
+print("PASS both drums, Maud rising, tea together, the measuring door and Kit's fish")

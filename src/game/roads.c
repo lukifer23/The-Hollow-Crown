@@ -143,6 +143,15 @@ static const Task *homesWay(int from, int to) {
 }
 
 const Task *roadTo(int from, int to) {
+    static const Task weighDoor = {0, SALT_HATCH, "Weigh house at Saltwake"};
+    static const Task weighOut = {0, SCALE_OUT, "Out to Saltwake"};
+    if (from == WEIGH_HOUSE && to != from)
+        return &weighOut;
+    if (to == WEIGH_HOUSE && from != to) {
+        if (from == FIELD)
+            return &weighDoor;
+        to = FIELD;
+    }
     static const Task drillDoor = {0, YARD_GATE, "The west yard at Owlhold"};
     static const Task backToHall = {0, DRILL_OUT, "Back into the hall"};
     if (from == DRILL_YARD && to != from)

@@ -16,12 +16,13 @@ The labels refer to the owner’s three units. A common board model or a reused 
 |---|---|---|---|---|
 | Original | [1.32](archive/validation/32-131.md#physical-132), 1,924 ms | [1.33 peak](archive/validation/32-131.md#physical-133), full route and reward reload. Also ran the [1.34 candidate](archive/releases/1.34.md#matched-full-peak-runs) in isolation. | Off-device save copy, unchanged on start. 1.31 at .pre-132. | Re-identify before any update. |
 | Second | [1.28](archive/validation/31-128.md#physical-128), 3,385 ms | [1.31 sixkinds](archive/validation/32-131.md#physical-131), isolated route. Absent during installation, so its installed copy stayed at 1.28. | 1.27 at .pre-128, saves compared. Make a fresh off-device backup when present. | Recheck storage, profile and menu. Install only the latest verified build. |
-| Third | [1.32](archive/validation/32-131.md#physical-132), 1,957 ms, startup check only | [1.40 fox runs on A, fair and workshop on B](archive/releases/1.40.md#third-handheld). [1.34–1.39 tests](#earlier-isolated-runs-on-the-third-handheld). | Off-device save copy, unchanged on start. 1.31 at .pre-132. | Recheck fast arrivals by waybell. The page check passed. |
+| Third | [1.32](archive/validation/32-131.md#physical-132), 1,957 ms, startup check only | [1.41 full thirdcup and odyssey ending on A, thirdcup ending on B, bookcase and thirdcup on D](archive/releases/1.41.md#third-handheld). [1.34–1.40 tests](#earlier-isolated-runs-on-the-third-handheld). | Off-device save copy, unchanged on start. 1.31 at .pre-132. | Recheck fast arrivals by waybell. The page check passed. |
 
 No exhaustive physical run of every journey or new unaided human playtest is recorded for any unit. The complete 1.34 command suite ran on the host. Each physical result above covers one specific route or startup. Keep [player observations](PLAYTESTING.md) separate. Preserve [prior launcher backups](archive/hardware/home.md#home-menu), [all earlier pairs](archive/handoffs/01-133.md) and [changes since 1.28](archive/hardware/home.md#kept-since-128).
 
 ## Earlier isolated runs on the third handheld
 
+* [1.40 fox runs on A, fair and workshop on B](archive/releases/1.40.md#third-handheld).
 * [1.39 final yard and bridge endings](archive/releases/1.39.md#third-handheld), plus full yard and bridge ending on the first build.
 * [1.38 final 2,027 frames of midnight and 2,154 of odyssey on both builds, plus two diagnostics](archive/releases/1.38.md#third-handheld).
 * [1.37 full casebook, the last 1,545 frames of odyssey and two matched comparisons](archive/releases/1.37.md#third-handheld), all temporary.

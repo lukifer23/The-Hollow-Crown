@@ -66,6 +66,8 @@ bool siteStands(const Game *g, int i) {
         return skyfulSiteOpen(p, i);
     if (i >= DAY_OUT && i <= SUPPER_GUEST)
         return heardSiteOpen(p, i);
+    if (i >= COLD_CUP)
+        return thirdSite(p, i);
     if (i >= BRAID_RACK)
         return braidSite(p, i);
     if (i >= YARD_GATE)

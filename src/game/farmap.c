@@ -268,6 +268,8 @@ int farState(const Save *p, int i) {
 }
 // Rooms count as the place they're in.
 int farStopOf(int area) {
+    if (area == WEIGH_HOUSE)
+        return farStopOf(FIELD);
     if (area == DRILL_YARD)
         return MAP_OWLHOLD;
     if (area == WEST_ROOM)

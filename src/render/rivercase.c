@@ -382,7 +382,7 @@ bool caseScene(const Game *g) {
         tray(g,g->dialog,true);
         return true;
     }
-    if (g->page!=CASE_PAGE || g->file.capital || g->file.fromBook)
+    if (g->page!=CASE_PAGE || g->file.kind!=RIVER_FILE || g->file.fromBook)
         return false;
     if (onPlank(g)) {
         fencingScene(g);

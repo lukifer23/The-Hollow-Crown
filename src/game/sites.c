@@ -113,6 +113,7 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [BACK_CUPBOARD] = {"The Back of the Cupboard", CUP_WIDE, CUP_DEEP, true},
                              [SORTING_ROOM] = {"The Sorting Office", OFFICE_WIDE, OFFICE_DEEP, true},
                              [OLD_ROAD] = {"The Old Post Road", ROAD_WIDE, ROAD_DEEP, false},
+                             [WEIGH_HOUSE] = {"The Weigh House", 9, 9, true},
                              [DRILL_YARD] = {"The West Yard", 9, 9, true},
                              [WEST_ROOM] = {"The West Window", 7, 7, true},
                              [DRAGON_HOUSE] = {"The Dragon House", ROOST_WIDTH, ROOST_DEPTH, true},
@@ -916,6 +917,17 @@ const Site sites[SITES] = {
     [WIND_BOARD] = {HOP_HILL, 5.9f, 4.6f, 0x9fdcf0, "Ring for a ride", ""},
     [PICNICKERS] = {HOP_HILL, 7.1f, -4.9f, 0xffc8a0, "Prickle and Nettle  /  Picnic", ""},
     [WOBBLE] = {HOP_HILL, 7.6f, .4f, 0xfff6e6, "Wobble  /  Staying down here", ""},
+    [COLD_CUP] = {FIELD, 55.12f, -604.95f, 0xffd469, "The third cup", ""},
+    [KITE_CRUMB] = {FIELD, 75.7f, -575.6f, 0xfb8959, "Crumbs by the fish", ""},
+    [WEIGHT_BOOK] = {FIELD, 50.48f, -584, 0x8ce6db, "The weighing book", ""},
+    [SALT_HATCH] = {FIELD, 71.58f, -607.32f, 0xffc554, "Weigh house  /  Listen", ""},
+    [SCALE_OUT] = {WEIGH_HOUSE, 0, -8.3f, 0xffbf54, "Out to Saltwake", ""},
+    [SCALE_LEFT] = {WEIGH_HOUSE, -6.23f, .38f, 0xff8a66, "The left rope", ""},
+    [SCALE_RIGHT] = {WEIGH_HOUSE, 6.23f, .38f, 0x90e4e9, "The right rope", ""},
+    [SCALE_DRUM] = {WEIGH_HOUSE, 0, 4.62f, 0xfeda77, "Balance the lift", ""},
+    [MAUD] = {WEIGH_HOUSE, 3.94f, 2.92f, 0xffc765, "Maud  /  Weigher", ""},
+    [LONG_DOOR] = {WEIGH_HOUSE, -5.12f, 6.22f, 0xffc464, "An old door", ""},
+    [BIRTH_TABLE] = {WEIGH_HOUSE, 0, -2.85f, 0x96ebcb, "The birthday table", ""},
     [BRAID_RACK] = {SHED_ROOM, -3.18f, -1.22f, 0xffc568, "Little loom   /   Bobbin's fox", ""},
     [MITTEN_TUFT] = {SNOW_FAIR, 3.36f, -16.52f, 0x8edfea, "Pull the loose wool", ""},
     [FOX_CURL] = {SNOW_FAIR, -5.58f, -6.53f, 0xffa259, "Something caught in the snow", ""},
@@ -1769,6 +1781,14 @@ Site liveSite(const Game *g, int id) {
     static const char *const within[PARLORS] = {"Into the white windmill", "Into the Sock Mill", "Into the Crumb Bakery", "Into the lute maker's", "Into Raincoat Row", "Into the bookbinder's",
                                                 "Into the Three Buckets", "Into the Knock-Knock House"};
     Site s = siteNow(g, id);
+    if (g && id==MAUD && g->maud.station) {
+        s.x=g->maud.at.x;
+        s.z=g->maud.at.z;
+    }
+    if (g && id==SALT_HATCH && (g->p.thirdCup&FOUND_HOIST))
+        s.name="Into the weigh house";
+    if (g && id==COLD_CUP && (g->p.thirdCup&MAUD_SAID))
+        s.name=g->p.thirdCup&TEA_TOGETHER ? "Our tea stool" : "Wait for Bess and Kit";
     int parlor = parlorAt(id);
     if (g && parlor >= 0 && parlorOpen(&g->p, parlor) && (sawParlor(&g->p, parlor) || g->knocked == id))
         s.name = within[parlor];

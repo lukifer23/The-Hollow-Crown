@@ -6,9 +6,9 @@
 
 Walk, ride, glide and fly through an original 3D world. It's one player, made for children, and never needs the internet.
 
-* **64 stories** to follow, or ignore. Most have a way through without fighting, and anything dangerous has a red sign on it.
+* **65 stories** to follow, or ignore. Most have a way through without fighting, and anything dangerous has a red sign on it.
 * **35 waybells** to travel by, 20 fish to find, ten dinners to discover, eight businesses to own part of and a palace under the rug to fill.
-* **138 people and friends** to meet, and a book with a page for each of them.
+* **139 people and friends** to meet, and a book with a page for each of them.
 * **Four animals who are always pleased to see you,** a horse who comes when he's called, and dragons.
 * **No getting stuck.** Click a stick and it'll suggest five things to do, and light the way to whichever you pick.
 * **Nothing to buy** with real money, and nobody else can talk to whoever's playing.
@@ -133,6 +133,7 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 | Version | What changed |
 |---|---|
+| **1.41 · Everybody’s Day** | Maud hasn’t come for tea. Find the missing weigher, work a lift with her on the other end and mend a quarrel over an old door. Come back for three birthdays. |
 | **1.40 · Good Company** | A clockwork fox has lost his tail. Weave a loop, put Sasha on the trail or follow the prints yourself. Bring a friend along on the next walk home. |
 | **1.39 · The Warden’s Trials** | Help Dot bring a lamp across three bridges. Borrow a padded sword and face two masked wardens. At Talla’s bench, try a quicker grip or a heavier guard. |
 | **1.38 · A Key to the Capital** | Quill found you a room with a west window. Invite a friend for tea, put on a new bedcover and find out why the night porter handed in her coat without any buttons. |

@@ -1099,6 +1099,23 @@ void underMap(Game *g) {
                                            : "Somebody gray is standing up the path from the teapot. She's got a list.";
         break;
     }
+    case WEIGH_HOUSE:
+        source(SCALE_OUT, I_HOME, CREAM);
+        if (!(p->thirdCup & MAUD_SAFE)) {
+            source(SCALE_LEFT, I_MEND, p->thirdCup & LEFT_THREAD ? TEAL : GOLD);
+            source(SCALE_RIGHT, I_MEND, p->thirdCup & RIGHT_THREAD ? TEAL : GOLD);
+            source(SCALE_DRUM, I_BELL, (p->thirdCup & BOTH_THREADS) == BOTH_THREADS ? GOLD : MUTED);
+            line = "A rope on each side. The lift is at the far end.";
+        } else {
+            source(MAUD, I_PEOPLE, GOLD);
+            if (thirdSite(p, LONG_DOOR))
+                source(LONG_DOOR, I_BOOK, p->thirdCup & DOOR_HUNG ? CREAM : GOLD);
+            if (thirdSite(p, BIRTH_TABLE))
+                source(BIRTH_TABLE, I_BELL, (p->thirdCup & DAYS_DONE) == DAYS_DONE ? TEAL : GOLD);
+            line = p->thirdCup & DOOR_HUNG ? "Birthdays by the door to Saltwake. Look for the cake." :
+                   p->thirdCup & TEA_TOGETHER ? "A new frame by the old lift." : "Maud walks between the ropes and the table.";
+        }
+        break;
     case DRILL_YARD:
         source(DRILL_OUT, I_HOME, CREAM);
         source(YARD_POST, I_PEOPLE, yardRound(p->trials) == YARD_ROUNDS ? TEAL : GOLD);
@@ -1837,6 +1854,7 @@ void underMap(Game *g) {
           : p->area == SORTING_ROOM             ? "Under the old tower"
           : p->area == OLD_ROAD                 ? "The round door"
           : p->area == WARM_ROCK                ? "The old post road"
+          : p->area == WEIGH_HOUSE              ? "Out to Saltwake"
           : p->area == DRILL_YARD               ? "Out to Owlhold"
           : p->area == WEST_ROOM                ? "Out to the square"
           : p->area == DRAGON_HOUSE             ? "Out to the cottage"

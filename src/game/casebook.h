@@ -17,19 +17,23 @@ enum FileMode {
     FILE_START, FILE_NOTES, FILE_PAIR, FILE_SHOW, FILE_PROOF, FILE_MEET,
     FILE_NAME, FILE_REASON, FILE_END, FILE_RETURN, FILE_EXHIBIT,
     FILE_PIER, FILE_CHASE, FILE_LESSON, FILE_DUEL, FILE_RESULT,
-    FILE_DIAL, FILE_TEA, FILE_ROOM, FILE_VISIT, FILE_INSCRIPTION, FILE_LETTER
+    FILE_DIAL, FILE_TEA, FILE_ROOM, FILE_VISIT, FILE_INSCRIPTION, FILE_LETTER,
+    FILE_WHERE, FILE_PANS, FILE_THREAD, FILE_MEASURE, FILE_TABLE, FILE_DAY, FILE_HELP, FILE_GIFT
 };
+enum CaseKind { RIVER_FILE, PALACE_FILE, SALT_FILE, CASE_KINDS };
 enum PlankAttack { TAP, BIND_LEFT, BIND_RIGHT, FALSE_TAP, TWO_BEATS, PLANK_ATTACKS };
 typedef struct {
     enum FileMode mode;
     int row, first, text, age, point, pace, step, strain, parry, counter, wind, hits;
     float here, there;
-    bool capital, fromBook, byBridge, pause, won, second, slow;
+    enum CaseKind kind;
+    bool fromBook, byBridge, pause, won, second, slow;
 } FileView;
 typedef struct {
     int site;
     const char *tab, *lead, *note;
 } CaseNote;
+const CaseNote *cluesFor(enum CaseKind kind);
 extern const CaseNote riverNotes[RIVER_NOTES];
 
 // Five to Midnight uses the same paper, pin and comparison controls.

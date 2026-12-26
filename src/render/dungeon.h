@@ -83,6 +83,7 @@ extern float guestHeight;
 extern V shoulderNow, handsNow[2];
 struct Manners;
 extern const struct Manners *guestManners;
+extern bool guestOilskin; // The weigher wears yellow waxed cloth in place of leather
 extern bool guestTalking; // Whoever's face is being drawn is the one speaking
 extern int guestFar, guestHabit; // A habit, or -1 for whatever they like
 enum { STILL_SMALL = 0x400, SITTING_DOWN = 0x200, DOZING_OFF = 0x100 }; // Along with an outfit, for somebody asleep on their feet
@@ -191,6 +192,10 @@ void yardPanel(const Game *g);
 void drillRoom(void);
 void heldRope(int side, V hand, int age);
 bool drillCamera(const Game *g);
+void weighRoom(void);
+void weighScene(const Game *g);
+bool cupCamera(const Game *g);
+void cupScene(const Game *g);
 void drillHall(const Game *g);
 void drillDoor(void);
 void bankDetails(const Game *g);

@@ -11,7 +11,7 @@ import sys
 LITERAL = re.compile(r'"(?:\\.|[^"\\\n])*"(?:\s*"(?:\\.|[^"\\\n])*")*')
 PIECE = re.compile(r'"((?:\\.|[^"\\\n])*)"')
 WHO = {
-    "she": "Ama Andarna Bess Bettany Dilly Dot Duchess Eda Iris Ivi Juniper Mabel Madder Marn Marram "
+    "she": "Ama Andarna Bess Bettany Dilly Dot Duchess Eda Iris Ivi Juniper Mabel Madder Marn Marram Maud "
            "Mallow Orla Penny Posy Rime Sasha Sedge Talla Tansy Una Vesper Yara Ondra Hettie",
     "he": "Boom Bram Brock Claude Gerald Hobb Hollis Jory Joss Orrin Rowan Tor Vico Wick",
     "they": "Burdock Cobb Eider Fig Izzy Nod Nought Perrin Quill Thistle Tibb Tuck",

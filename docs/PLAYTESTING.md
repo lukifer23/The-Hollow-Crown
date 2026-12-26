@@ -24,6 +24,7 @@ Read only the invitation aloud. Let the player decide what comes next. If they w
 * Does sitting quietly to observe a dragon hold their interest? Which kinds do they recognize without a label?
 * Can they take off, turn, climb, find the way and land again after missing? Which hand gets tired?
 * Can they read the weather and the storm warning with sound low? Does a mistake leave enough time to recover? Can they find the peaceful answer without being told?
+* At Saltwake, see if the player notices the third cup. Can they tell which way the square handle turns the second block? After tea, ask what Bess thought Kit meant. Do they go back for a birthday on their own?
 * Leave the mitten alone at first. Can the player choose someone to lead, recover after a missed tap and explain where the loop will work next? When they’ve found Pockets, let them choose whether to play again.
 * Give the player Dot’s invitation. Can they tell which guard will move next, change places with Dot, get both walkers across a bridge and explain the fitting they chose? Can they undo it?
 * Offer the room in the capital. Can the player find the blue door and read both clock hands? Do they feel at home before they solve the mystery? Who gets a cup? Leave the inscription up to them.

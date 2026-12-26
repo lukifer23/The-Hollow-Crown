@@ -31,6 +31,7 @@ bool hasTorTree(const Save *p);
 bool knowsMoth(const Save *p);
 bool coastalTea(const Game *g);
 bool canTakeTea(const Game *g);
+void gatherForTea(Game *g);
 void waitForTea(Game *g);
 void teaInput(Game *g, unsigned hit);
 bool teaChoice(const Game *g);

@@ -159,6 +159,8 @@ void yardWalk(bool fight);
 Save sharedHousehold(int who);
 void pocketsWalk(bool dog);
 void pocketsChecks(void);
+void thirdChecks(void);
+void thirdWalk(bool all);
 void mailChecks(void);
 void mailWalk(bool guard);
 void peakChecks(void); // See peak.c

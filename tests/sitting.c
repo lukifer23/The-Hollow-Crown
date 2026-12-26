@@ -146,6 +146,11 @@ static void sit(const Save *p, int site, const char *name) {
     g.p.amber |= MET_IRIS | IN_YARD;
     if (site >= OSIER_STEPS && site <= NELLS_WINDOW)
         g.p.lake = OSIER_BITS;
+    if (site == MAUD) {
+        g.p.lamps = LAMPS_KEPT;
+        g.p.thirdCup = CASE_BEGUN | CASE_NOTES*CASE_NOTE | CUP_PAIRS | FOUND_HOIST |
+            WEIGHED_IN | BOTH_THREADS | LEFT_DRUM | RIGHT_DRUM | LOWER_PIN | MAUD_SAFE;
+    }
     if (site == SNOW_HEAP)
         g.p.skies |= 3u << SNOW_ROLLED;
     if (site == WINKLE || site == EBB)
@@ -228,6 +233,7 @@ bool __wrap_frame(Game *g) {
     }
     static const Extra extras[] = {
         {"dace", DACE, .day = 1},
+        {"maud", MAUD, .day = 1},
         {"judge0", SHOW_JUDGE, .day = 0}, {"judge1", SHOW_JUDGE, .day = 1}, {"judge2", SHOW_JUDGE, .day = 2}, {"judge4", SHOW_JUDGE, .day = 4}, {"judge5", SHOW_JUDGE, .day = 5},
         {"judge3", SHOW_JUDGE, 0, {-3.1f, .62f, -28.3f}, .5f, 1.35f, -.6f, 3},
         {"stellum", STELLUM, 1, {-.46f, .3f, 0}, 1, 2, .2f, 1}, {"claude", CLAUDE, 2, {-.46f, .3f, .1f}, 1, 2, .1f, 1},

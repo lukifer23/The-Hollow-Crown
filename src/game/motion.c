@@ -46,6 +46,9 @@ bool occupied(const Game *g,int area, float x, float z, float radius) {
         if (actor.area == area && closeTo(x, z, actor.x, actor.z, radius + .33f))
             return true;
     }
+    if (g && area==WEIGH_HOUSE && (g->p.thirdCup&MAUD_SAFE) &&
+        closeTo(x,z,g->maud.at.x,g->maud.at.z,radius+.33f))
+        return true;
     if (g && area == DRAGON_HOUSE && besideSeat(&g->p, x, z, radius))
         return true;
     if (g && area == FIELD && (cottageBlocks(&g->p, x, z, radius) || byCounter(&g->p, x, z, radius, 0)))
@@ -117,6 +120,8 @@ void moveTraveler(Game *g, float dx, float dz) {
         if (actor.area == p->area)
             separate(p->x, p->z, &dx, &dz, actor.x, actor.z, radius + .33f);
     }
+    if (p->area==WEIGH_HOUSE && (p->thirdCup&MAUD_SAFE))
+        separate(p->x,p->z,&dx,&dz,g->maud.at.x,g->maud.at.z,radius+.33f);
     if (p->area == FIELD && riverOpen(p) && p->z > -16 && p->z < 25 && fabsf(p->x) < 13)
         for (int i = 0; i < COUNT(riverside); ++i) {
             if (riverside[i].site >= DRY_KEY && !p->riverCase)

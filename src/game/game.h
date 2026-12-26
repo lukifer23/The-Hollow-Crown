@@ -15,6 +15,7 @@
 #include "casebook.h"
 #include "yard.h"
 #include "braid.h"
+#include "thirdcup.h"
 #include "whatnext.h"
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
@@ -224,6 +225,7 @@ enum {
     Q_MINUTE = 61,
     Q_TRIALS = 62,
     Q_POCKETS = 63,
+    Q_THIRD = 64,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -453,6 +455,7 @@ enum {
     DRAGON_HOUSE = 123, // Built beside the little cottage
     WEST_ROOM = 124, // A room of your own in King's Rest
     DRILL_YARD = 125, // Under the west roof of Owlhold
+    WEIGH_HOUSE = 126, // In the drying house at Saltwake
     AREAS
 };
 typedef struct {
@@ -1303,7 +1306,9 @@ enum {
     MINT_TRAY, WEST_CUFF, SHIFT_SLATE, BALLOON_TAG,
     YARD_GATE, DRILL_OUT, YARD_POST, YARD_FORGE, YARD_BELL, YARD_CARVING,
     BRAID_RACK, MITTEN_TUFT, FOX_CURL, FOX_SOLE, FOX_DEN,
-    LAST_SITE = FOX_DEN,
+    COLD_CUP, KITE_CRUMB, WEIGHT_BOOK, SALT_HATCH,
+    SCALE_OUT, SCALE_LEFT, SCALE_RIGHT, SCALE_DRUM, MAUD, LONG_DOOR, BIRTH_TABLE,
+    LAST_SITE = BIRTH_TABLE,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1603,6 +1608,7 @@ typedef struct {
     FlightPath tern;
     Pottery clay;
     Neighbor folk[RESIDENTS];
+    Neighbor maud; // Local to the weigh house, never a quilt or village pose index.
     Bustle bustle[OUTINGS];
     int spying; // Which line of the I spy page
     int boat, crossing;
@@ -2000,6 +2006,19 @@ int laterFirst(const Save *p, int quest);
 const Later *laterStory(int quest); // From Q_POST on
 bool laterBegun(const Save *p, int quest);
 int mailCount(const Save *p);
+bool thirdOpen(const Save *p);
+bool validCup(const Save *p);
+const Chapter *thirdChapter(const Save *p);
+const Task *thirdTask(const Save *p, int quest);
+const char *thirdHint(const Save *p, int quest);
+const char *thirdAsk(Game *g, int site);
+const char *thirdVisit(Game *g, int site);
+bool thirdSite(const Save *p, int site);
+void cupFile(Game *g, bool fromBook);
+void cupInput(Game *g, Cmd c);
+int birthdayHint(const Game *g);
+void maudTick(Game *g, bool place);
+const char *cupWords(const Game *g);
 bool braidOpen(const Save *p);
 bool validBraid(const Save *p);
 const Chapter *braidChapter(const Save *p);
@@ -3250,9 +3269,9 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { PRINT_WORDS = 4, STORY_PRINTS = 88 };
+enum { PRINT_WORDS = 4, STORY_PRINTS = 90 };
 // The last five woodcuts. The closing pages use them as well.
-enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE, TEN_PLATE, US_PLATE, LATE_PLATE, LAMP_PLATE, TOAST_PLATE, SMILE_PLATE, KINDS_PLATE, STILL_PLATE, ROUND_PLATE, DRAWER_PLATE, PEAK_PLATE, COUNT_PLATE, KITE_PLATE, REED_PLATE, SLATE_PLATE, KEY_PLATE, FERRY_GLASS_PLATE, SIGNED_PLATE, ONLY_KEY_PLATE, LITTLE_RIVER_PLATE, STAR_BOW_PLATE, PORTER_PLATE, YARD_PLATE, TWO_HANDLES_PLATE, BRAID_PLATE, POCKETS_PLATE };
+enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE, TEN_PLATE, US_PLATE, LATE_PLATE, LAMP_PLATE, TOAST_PLATE, SMILE_PLATE, KINDS_PLATE, STILL_PLATE, ROUND_PLATE, DRAWER_PLATE, PEAK_PLATE, COUNT_PLATE, KITE_PLATE, REED_PLATE, SLATE_PLATE, KEY_PLATE, FERRY_GLASS_PLATE, SIGNED_PLATE, ONLY_KEY_PLATE, LITTLE_RIVER_PLATE, STAR_BOW_PLATE, PORTER_PLATE, YARD_PLATE, TWO_HANDLES_PLATE, BRAID_PLATE, POCKETS_PLATE, PIPE_PLATE, NOTCH_PLATE };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 StoryCard finaleCard(const Save *p, int page);

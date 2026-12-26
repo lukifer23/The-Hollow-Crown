@@ -1,11 +1,11 @@
 # Release evidence
 
-**Latest released build** [1.40 · Good Company](archive/releases/1.40.md), main. Local package build/archive/Long-Road-1.40.tar.gz, 26,286,653 bytes. SHA-256 `665ed7dfe1aa021590252b1f216187d920663d15546a3a291d43495f02e7a505`.
+**Latest released build** [1.41 · Everybody’s Day](archive/releases/1.41.md), main. Local package build/archive/Long-Road-1.41.tar.gz, 26,599,206 bytes. SHA-256 `9d7b5b89793b4ef2e5f739d750033bd2f516217723c5a65a3e4badf270105579`.
 
-* **Host and ARM.** 264 checks each on Linux, under sanitizers and in ARMv7 emulation, including [retests and build scope](archive/releases/1.40.md#checks-and-corrections). All 137 journeys played and reloaded on the host. Each save matrix compared 2,909 requests.
-* **Presentation and abuse.** 887 comparisons with full geometry, 45,976 flashing samples, 15,417 lines and 137 simulated ten-minute input sessions. Full interaction sweep. After correcting a location check, repeated the full damage sweep at 12,806 moments.
-* **Physical.** [Third handheld](archive/releases/1.40.md#third-handheld) in isolation. Both fox approaches on A. Final package through supper, workshop and reload, 9,268 frames, 95 saves under 41 ms. [Devices](TEKKO.md#what-each-unit-ran) · [Timings](PERFORMANCE.md)
-* **Human.** Can someone follow a friend through the fair without looking at the map? Are the fox’s taps clear with sound off? [Short test cards](PLAYTESTING.md)
+* **Host and ARM.** 266 checks each on Linux, under sanitizers and in ARMv7 emulation, including [retests and build scope](archive/releases/1.41.md#checks-and-corrections). All 138 journeys played and reloaded on the host. Each save matrix compared 2,970 requests.
+* **Presentation and abuse.** 938 comparisons with full geometry, 46,228 flashing samples, 15,640 lines and 138 simulated ten-minute input sessions. Full interaction sweep. After fixing two location checks, repeated the full damage sweep at 12,886 moments.
+* **Physical.** [Third handheld](archive/releases/1.41.md#third-handheld) in isolation. Full thirdcup and the end of odyssey on A. The final archive passed the bookcase, the end of thirdcup and both reloads. 4,286 frames, 69 saves under 40 ms. [Devices](TEKKO.md#what-each-unit-ran) · [Timings](PERFORMANCE.md)
+* **Human.** Can players tell which way to move each drum from the sounds and marks? Does the family’s choice of where to put the door feel like theirs? [Short test cards](PLAYTESTING.md)
 
 ## How to check a release
 

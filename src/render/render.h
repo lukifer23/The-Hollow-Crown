@@ -375,6 +375,7 @@ int rowansPost(const Save *p, int blanket, int antlers);
 void fittingScene(const Game *g);
 void partyMembers(Game *g);
 void friendPanel(Game *g);
+void cupPanel(const Game *g);
 void braidPanel(const Game *g);
 void drawPockets(const Game *g);
 bool pocketsCamera(const Game *g);

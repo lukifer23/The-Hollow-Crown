@@ -240,6 +240,7 @@ typedef struct {
     int toastTill, quietTill, cocoaTill;
     uint16_t wildLife[WILD_PAGES]; // Eight neighbors, and the frames they go in. See wilds.h.
     unsigned frames;
+    unsigned thirdCup; // Saltwake, the scales and three invitations
     unsigned braid; // Pockets, the finder’s loop and how the party walks
     unsigned trials; // Owlhold crossings, bouts and the interchangeable fitting
     unsigned minuteCase; // The clock key, lamp, cloth and tea at the west window

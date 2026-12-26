@@ -116,6 +116,14 @@ compare("pockets", ("findMyTail threeLooseStrands notYetWool lookingForPockets f
                     "whatItCosts firstCross middleThread lastKnot bitsOfStuffing aSquarePrint beyondTheCastle "
                     "aLittleSquareShoe earsPricked twoTapsBack restOfMe hideAndSeek tickingAgain needFlowers guardingTheBloom glassFromTheAir").split())
 
+compare("thirdcup", ("aMissingCup teaStools underTheCup pencilledHeights missedTheHorn aSecondSlice atTheFlyingFish "
+                     "anEmptyTin marksOnTheDoor theLoftDoor weighBook twoNumbers belowTheChimneys inThePipe twoOrThree "
+                     "tryTheScales theBlueHatch aVoiceBelow theWeighHouse anEmptySocket aLooseRope theRoundHandle "
+                     "aSecondRope theSquareHandle howToLift twoAndThree oneAndOne yellowApron upToTheLight aSecondTick "
+                     "cutItDown waitForMum backToBackAgain turnRound oneVeryTallMark bothNames aPlaceForTheDoor "
+                     "threePlaces anInvitation atSix asTallAsSix theLastNotch tallestOfAll noErrands aFishInTheRoof "
+                     "aBowForKit noScales theSecondBoat mumsDayOff apronFull oneMoreChair").split())
+
 def check(route, names, folder=None):
     args = dict(route=f"build/{route}.txt", index=f"build/{route}-points.txt")
     if folder is None:

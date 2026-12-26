@@ -2577,6 +2577,80 @@ def just_the_one(a):
     a.line(INDIGO,5,(8,182),(42,179),(119,181),(161,176))
 
 
+def through_the_floor(a):
+    # Looking up the shaft past the break in a chain. The last thing
+    # through the speaking pipe was the sound of a kettle being poured.
+    a.stars()
+    a.halo(88, 62, 55)
+    a.disc(88, 62, 37, MINT, SEA, 4)
+    for x in (60, 77, 94, 111):
+        a.poly(PINE, (x, 17), (x+5, 17), (x+4, 97), (x, 105))
+    a.line(INK, 7, (35, 69), (148, 51))
+    for x, y, r in ((21, 36, 18), (142, 24, 23)):
+        a.disc(x, y, r+5, INK)
+        a.disc(x, y, r, PINE, HONEY, 3)
+        for t in range(6):
+            a.line(HONEY, 3, (x,y), polar(x,y,r,t*pi/3))
+        a.disc(x, y, 7, GILT, INK, 2)
+        for j in range(12):
+            u, v = x+(r+2 if x<80 else 2-r), y+12*j
+            a.disc(u, v, 6, INK, GILT if j%2 else HONEY, 2)
+            a.line(WINE, 4, (u, v), (u, v+10))
+    a.poly(INK, (0,99), (56,113), (168,88), (168,192), (0,192))
+    a.poly(WINE, (9,117), (143,92), (141,150), (8,170))
+    a.poly(RUST, (18,121), (133,99), (131,105), (18,128))
+    # The copper bell of the pipe, with a cold blue lip.
+    a.line(HONEY, 30, (55,186), (55,145), (77,129))
+    a.line(GILT, 6, (47,182), (48,142), (73,125))
+    a.poly(POP, (64,125), (72,137), (111,136), (88,74))
+    a.disc(104, 102, 32, HONEY, INK, 3)
+    a.disc(106, 101, 26, SEA, MINT, 3)
+    a.disc(110, 99, 20, INK, PINE, 3)
+    for x, y, l in ((122, 73, 14), (133, 83, 16), (138, 96, 14)):
+        a.line(MILK, 4, (x, y), (x+l, y-13+(y-73)*.46))
+    a.line(PINE, 12, (8,170), (175,144))
+    a.line(GILT, 2, (2,164), (171,139))
+    for x in range(12,166,13):
+        a.disc(x, 172-x*.15, 2, HONEY)
+
+
+def the_highest_mark(a):
+    # A picture of the notch, rather than the people it belonged to.
+    # A runner's pencil, still held at arm's length beside it.
+    a.stars()
+    a.halo(94,70,67)
+    a.poly(INK, (-8, 37), (77, 1), (98, 191), (-17, 196))
+    a.poly(RUST, (-8, 46), (71, 10), (89, 192), (2, 192))
+    for i in range(4):
+        x, y = i*20-6, 50-i*10
+        a.line(WINE, 4, (x,y), (x+14,y+81), (x+18,198))
+        a.line(HONEY, 3, (x-4,y+14), (x+5,y+83), (x+10,193))
+    a.poly(HONEY,(23,66),(89,50),(94,59),(26,75))
+    a.line(INK, 4, (24,66), (88,50))
+    a.line(MILK, 2, (25,69), (88,53))
+    for i, y in enumerate((106,119,131,148,155,167)):
+        a.line(INK, 3, (48+i*2,y), (83+i,y-8))
+        a.line(GILT, 2, (48+i*2,y+3), (83+i,y-5))
+    # Two halves of a bow, one tail moved by a draught.
+    a.poly(PINE, (76,57), (89,56), (111,98), (95,92), (91,111))
+    a.poly(MINT, (83,57), (92,55), (108,95), (96,89), (93,101))
+    a.poly(MILK, (87,53), (127,81), (138,74), (132,88), (141,95), (115,93))
+    a.poly(SEA, (91,53), (108,28), (117,35), (110,54))
+    a.line(MINT, 3, (89,54), (113,37))
+    a.poly(GILT, (87,54), (66,36), (61,52), (77,57))
+    a.disc(87,55,8,MILK,INK,2)
+    a.flare(91,47,MILK,9)
+    a.poly(INK, (99,60), (127,70), (174,137), (172,182), (111,91))
+    a.poly(MILK, (101,63), (126,73), (115,86))
+    a.poly(INDIGO, (98,60), (110,65), (105,70))
+    a.poly(GILT, (115,85), (127,72), (174,137), (170,156))
+    a.line(POP, 5, (122,85), (173,151))
+    a.poly(PINE, (122,156), (147,113), (178,122), (178,200), (120,200))
+    for i in range(3):
+        a.line(POP, 14, (140-i*12,116+i*12), (163-i*10,139+i*13))
+        a.line(HONEY, 4, (139-i*12,112+i*12), (158-i*10,132+i*13))
+
+
 def main():
     pages = [(morning, WINE, POP), (tune, INDIGO, SEA), (road, PINE, MILK),
              (wheel, INK, SEA), (school, INK, PINE), (band, INDIGO, WINE),
@@ -2609,11 +2683,12 @@ def main():
     pages[82:82] = [(pierced_star, INDIGO, WINE), (five_buttons, SEA, WINE)]
     pages[84:84] = [(velvet_antlers, WINE, PINE), (both_handles, INDIGO, SEA)]
     pages[86:86] = [(a_loose_end, PINE, WINE), (just_the_one, INDIGO, PINE)]
-    assert len(pages)==91
+    pages[88:88] = [(through_the_floor, PINE, INDIGO), (the_highest_mark, INDIGO, SEA)]
+    assert len(pages)==93
     # As many rows as it takes. The game counts the same way.
     art = Image.new("RGB", (W*8, H*((len(pages)+7)//8)), INK)
     for i, (carve, top, bottom) in enumerate(pages):
-        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<50 else i-38 if i<52 else i+60 if i<82 else i-68 if i<84 else i+58 if i<86 else i+74 if i<88 else i-72, top, bottom)
+        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<50 else i-38 if i<52 else i+60 if i<82 else i-68 if i<84 else i+58 if i<86 else i+74 if i<90 else i-74, top, bottom)
         carve(page)
         art.paste(page.finish(), (i%8*W, i//8*H))
     target = Path("build")

@@ -19,6 +19,8 @@ The [west yard](../../src/game/yard.c) saves stamps and purchased fittings once 
 
 [Finders](../../src/game/braid.c) use the traveler’s own route to a known site. Save the spacing preference, loop dye, fox progress, first helper and repeat star in `braid`. Clear a live search when a different errand takes over. A call does not move the traveler or collect stock. Preview all five exchanges before accepting the material cost. [Pockets](../../src/render/pockets.c) uses the ear sequence from the simulation for both pose and prompt.
 
+[The third cup](../../src/game/thirdcup.c) shares the casebook controls. Dispatch by the file’s kind. Keep the lower ten bits in step with the river case. The drum positions survive leaving, as do the catch and the two handles. The waiting prompt calls the existing tea routine. It can advance the day and change gifts and visitors. A birthday’s half-finished attempt stays in memory. Its first success sets a bit without touching stock or XP.
+
 ## Jobs and home
 
 A [job](../../src/game/jobs.c) has a permanent ID and a held slot. [Money](../../src/game/money.c), [freight](../../src/game/freight.c), [the inn](../../src/game/lodge.c) and local visits own credit and payout rules. Protect earned progress through midnight, fast travel and a reload. Test the journey with no investments.

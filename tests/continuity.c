@@ -1,4 +1,5 @@
 #include "pilot.h"
+#include "conversations.h"
 
 // Ask the same questions a player can ask in the journal at every
 // checkpoint of every command route. Do not change their active quest.
@@ -309,6 +310,11 @@ static void foxSideTrip(void) {
                 t.p.coast = COAST_BITS;
                 t.p.city = CITY_BITS;
                 t.p.minuteCase = CASE_BEGUN;
+            }
+            if (id == Q_THIRD) {
+                t.p.lamps=LAMPS_KEPT;
+                introduce(&t,BESS);
+                t.p.thirdCup=CASE_BEGUN;
             }
             if (id == Q_POCKETS) {
                 t.p.flags |= ARMED | BOSS | PAID | DEED | HATCH;

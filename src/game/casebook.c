@@ -253,10 +253,21 @@ void fileTurn(Game *g, int mode) {
     g->file.age = 0;
     g->sound = RUSTLE;
 }
+const CaseNote *cluesFor(enum CaseKind kind) {
+    static const CaseNote *const clues[] = {riverNotes, minuteNotes, cupNotes};
+    _Static_assert(COUNT(clues) == CASE_KINDS, "one spread for each case");
+    return clues[kind];
+}
 void fileInput(Game *g, Cmd c) {
     FileView *f = &g->file;
-    unsigned h = c.hit, *k = f->capital ? &g->p.minuteCase : &g->p.riverCase;
-    const CaseNote *clues = f->capital ? minuteNotes : riverNotes;
+    unsigned h = c.hit;
+    unsigned *const pages[] = {&g->p.riverCase, &g->p.minuteCase, &g->p.thirdCup};
+    static int (*const link[])(int, int) = {riverMatch, minuteMatch, cupMatch};
+    static void (*const turn[])(Game *, Cmd) = {NULL, minuteInput, cupInput};
+    _Static_assert(COUNT(pages)==CASE_KINDS && COUNT(turn)==CASE_KINDS && COUNT(link)==CASE_KINDS,
+                   "each file owns its evidence, comparisons and conclusions");
+    unsigned *k = pages[f->kind];
+    const CaseNote *clues = cluesFor(f->kind);
     int d = !!(h & (RIGHT | DOWN)) - !!(h & (LEFT | UP));
     if (onPlank(g)) {
         plankInput(g, c);
@@ -266,8 +277,8 @@ void fileInput(Game *g, Cmd c) {
         f->age = (f->age + 1) % 348;
     else if (f->age < 36000)
         ++f->age;
-    if (f->capital && f->mode != FILE_NOTES && f->mode != FILE_PAIR) {
-        minuteInput(g, c);
+    if (turn[f->kind] && f->mode != FILE_NOTES && f->mode != FILE_PAIR) {
+        turn[f->kind](g, c);
         return;
     }
     if (h & (B | SELECT)) {
@@ -283,8 +294,8 @@ void fileInput(Game *g, Cmd c) {
             f->row = (f->row + d + RIVER_NOTES) % RIVER_NOTES;
             g->sound = RUSTLE;
         }
-        if (f->capital && ((h & Y) || ((h & X) && f->mode == FILE_NOTES))) {
-            minuteInput(g, c);
+        if (turn[f->kind] && ((h & Y) || ((h & X) && f->mode == FILE_NOTES))) {
+            turn[f->kind](g, c);
         } else if (h & Y) {
             f->text = FIRST_MARK;
             fileTurn(g, FILE_SHOW);
@@ -312,8 +323,8 @@ void fileInput(Game *g, Cmd c) {
                 fileTurn(g, FILE_PAIR);
                 f->row = (f->row + 1) % RIVER_NOTES;
             } else if (f->first != f->row) {
-                int pair = f->capital ? minuteMatch(f->first, f->row) : riverMatch(f->first, f->row);
-                f->text = pair ? pair : f->capital ? -1 : WRONG_PAIR;
+                int pair = link[f->kind](f->first, f->row);
+                f->text = pair ? pair : f->kind != RIVER_FILE ? -1 : WRONG_PAIR;
                 fileTurn(g, pair ? FILE_PROOF : FILE_SHOW);
                 if (pair && !(*k & pair)) {
                     *k |= pair;

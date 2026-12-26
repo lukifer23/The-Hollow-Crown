@@ -234,7 +234,16 @@ static void anyColor(void) {
     assert(valid(&p) && writeSave(0, &p) && load(0, &q) == SLOT_READY && q.games == GAMES_BITS && picturesHung(&q) == JIGSAWS);
     p.snug = 0;
     assert(!valid(&p)); // Pictures on the wall of a room you've never been in
-    p.games = 0, p.flags &= ~DEED, p.area = SNUG;
+    // Changing just the room number used to let a deed holder light
+    // the fire before opening the bookcase, leaving no valid next save.
+    p.games = 0;
+    p.area = BIG_ROOM;
+    assert(valid(&p));
+    p.area = SNUG;
+    assert(!validSnug(&p) && !valid(&p) && !writeSave(0, &p));
+    p.snug = SAW_SNUG;
+    assert(valid(&p) && writeSave(0, &p) && load(0, &q) == SLOT_READY && q.area == SNUG);
+    p.flags &= ~DEED;
     assert(!valid(&p));
 }
 static void pressTable(unsigned key) {

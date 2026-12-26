@@ -250,7 +250,7 @@ void scene(Game *g) {
     if (g->page == TITLE) {
         coverCamera(g);
     }
-    if (pocketsCamera(g) || drillCamera(g) || westCamera(g) || caseScene(g))
+    if (cupCamera(g) || pocketsCamera(g) || drillCamera(g) || westCamera(g) || caseScene(g))
         return;
     float facing = g->face;
     if (g->page == PLAYBILL) {
@@ -899,6 +899,8 @@ void scene(Game *g) {
         cupboardScene(g);
     else if (a == HOP_HILL)
         (roundUp(g) ? weatherRound : hillScene)(g);
+    else if (a == WEIGH_HOUSE)
+        weighScene(g);
     else if (a == DRILL_YARD)
         drillHall(g);
     else if (a == WEST_ROOM)
@@ -950,6 +952,8 @@ void scene(Game *g) {
         devices(g);
     if (a == VAULT)
         cradle(g);
+    if (a == FIELD && thirdOpen(&p))
+        cupScene(g);
     if (a == SHED_ROOM || a == SNOW_FAIR)
         drawPockets(g);
     if (!portrait && g->page > TITLE && !g->line.active && !g->cart.active && (g->page != BRAID_PAGE || g->braid.mode == RACK_PACK))

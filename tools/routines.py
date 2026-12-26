@@ -9,7 +9,7 @@ from bellcut import boundary
 
 DAY = 51840
 MINUTE = 36
-KINDS = {"KEEPER", "SMITH", "INNKEEPER", "TRADER", "SHEPHERD", "PIP", "SAGE", "GUARD", "HEALER", "STRANGER", "EDA", "JORY", "BESS", "KIT", "TANSY", "JOSS"}
+KINDS = {"KEEPER", "SMITH", "INNKEEPER", "TRADER", "SHEPHERD", "PIP", "SAGE", "GUARD", "HEALER", "STRANGER", "EDA", "JORY", "BESS", "KIT", "TANSY", "JOSS", "MAUD"}
 
 
 # A label can change without changing what the resident is doing.

@@ -120,10 +120,8 @@ void teaInput(Game *g, unsigned h) {
     g->speaking = 0;
     g->sound = g->stories.course == GIFT ? CHIME : UI;
 }
-void waitForTea(Game *g) {
-    if (g->page != WAYSIDE || g->inspected != LAMP_LOFT || g->p.area != FIELD)
-        return;
-    if (!coastalTea(g)) {
+void gatherForTea(Game *g) {
+    if (g->p.area==FIELD && !coastalTea(g)) {
         int noon = (12 * 60 + 40 - 360) * MINUTE_TICKS;
         int wait = (noon + DAY_TICKS - g->p.clock) % DAY_TICKS;
         passTime(&g->p, wait);
@@ -137,5 +135,10 @@ void waitForTea(Game *g) {
         g->page = PLAY;
         note(g, "Tea by the lantern loft");
     }
+}
+void waitForTea(Game *g) {
+    if (g->page != WAYSIDE || g->inspected != LAMP_LOFT || g->p.area != FIELD)
+        return;
+    gatherForTea(g);
     teaInput(g, Y);
 }

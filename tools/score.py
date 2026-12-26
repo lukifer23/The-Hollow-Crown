@@ -89,6 +89,13 @@ phrases = {
     # across the boards. In the drill the Hare starts on the upbeat.
     # A hand reaches across the bench on each third beat. The high
     # echo of the clock answers with three quick steps and a thump.
+    # Three strokes of the weigher's pencil. In the high room the
+    # seventh keeps hanging. At tea the phrase settles in C with a
+    # fourth answer above the three. There's a chair to spare.
+    "weigher": ("Dm Dm G Am", "a . a d . f / a . a e . f / b . a g d . / e . c e - ."),
+    "underpans": ("F G Dm Am", "c f a c f a / b - d - g . / a f d g f d / e - c b . ."),
+    "fourthseat": ("C F Dm G", "g . g c . e / a . a c . f / a f d a f d / g - a b - ."),
+    "evenhigher": ("C Am F C", "C - . g e c / C a g e a c / f a C D C a / g - e c - ."),
     "lampskein": ("C Am F G", "e g . e c . / a C . a e . / a g . f e . / d g . a g ."),
     "turnpegs": ("Dm G C Am", "d f a . d . / e g b . D . / C b a - . g / e - c - . ."),
     "squareshoe": ("Am F G C", "a b C . e . / f g a . c . / g a b . d . / e g C . G ."),
@@ -430,6 +437,8 @@ pieces = [
     ("CROSS", 144, "viol", "bass", "stormriders holdsteady _stormriders stormriders holdsteady _holdsteady stormriders holdsteady"),
     ("HANDS", 78, "viol", "harp", "lamplow bywater _lamplow lamplow bywater _bywater lamplow sixdoors"),
     ("SNAPLOCK", 138, "mallet", "bass", "hookleft slipunder hookleft _hookleft slipunder hookleft _slipunder slipunder"),
+    ("WEIGHER", 99, "mallet", "viol", "weigher _weigher underpans _underpans weigher underpans"),
+    ("FOURTHSEAT", 85, "harp", "reed", "fourthseat evenhigher _fourthseat fourthseat _evenhigher evenhigher"),
     ("PULL", 93, "lute", "harp", "lampskein turnpegs _lampskein turnpegs lampskein _turnpegs"),
     ("ONEBOOT", 113, "bell", "viol", "squareshoe _squareshoe foxecho _foxecho squareshoe foxecho"),
     ("MOONBOARD", 112, "lute", "reed", "wideplank twopoles _twopoles wideplank _wideplank twopoles"),

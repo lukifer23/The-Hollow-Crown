@@ -17,6 +17,9 @@ static void tap(unsigned b) {
 static Save stranger(void) { // Been everywhere, and somehow never said hello to anybody
     Save p = beforeCrosswinds();
     p.kinds = p.winds = p.peak = 0;
+    p.lamps = LAMPS_KEPT;
+    p.thirdCup = CASE_BEGUN | CASE_NOTE * CASE_NOTES | CUP_PAIRS | FOUND_HOIST |
+                 WEIGHED_IN | BOTH_THREADS | LEFT_DRUM | RIGHT_DRUM | LOWER_PIN | MAUD_SAFE;
     p.amber = amberHousehold();
     p.knock |= MET_TANSY;
     p.folkMet[0] = p.folkMet[1] = p.folkMet[2] = p.folkMet[3] = 0;

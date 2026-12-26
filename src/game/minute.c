@@ -123,7 +123,7 @@ bool minuteSite(const Save *p, int site) {
     return site >= WEST_DOOR && site <= BALLOON_TAG && minuteOpen(p) && (site == WEST_DOOR || p->minuteCase);
 }
 void minuteFile(Game *g, bool fromBook) {
-    g->file = (FileView){.mode = FILE_NOTES, .capital = true, .first = -1, .fromBook = fromBook};
+    g->file = (FileView){.mode = FILE_NOTES, .kind = PALACE_FILE, .first = -1, .fromBook = fromBook};
     g->page = CASE_PAGE;
     g->notice = 0;
     g->sound = RUSTLE;

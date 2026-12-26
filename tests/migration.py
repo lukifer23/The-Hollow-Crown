@@ -39,7 +39,7 @@ assert unpack_from('<I', original, 92)[0] == zlib.crc32(original[:92])
 folk_pages = int(re.search(r'FOLK_PAGES = (\d+)', Path("src/game/everybody.h").read_text())[1])
 folk_words = [(first+i, first+size+i) for first, size in
               ((0x200026, 4), (0x200049, 4), (0x20005b, 8)) for i in range(size)]
-assert 138 <= folk_pages < 32 * len(folk_words), "Reserve another bank before the last friend"
+assert 139 <= folk_pages < 32 * len(folk_words), "Reserve another bank before the last friend"
 next_met, next_known = folk_words[folk_pages // 32]
 future_friend = 1 << (folk_pages % 32)
 
@@ -394,6 +394,11 @@ with TemporaryDirectory() as directory:
               current[:28] + pack('<I',0x10ff) + current[32:92] +
               pack('<II', 0x200075, 1), # open case before the cottage
               current[:92] + pack('<II', 0x200075, 1 | (1<<11)), # solution without evidence
+              current[:92] + pack('<II', 0x20007d, 0),
+              current[:92] + pack('<II', 0x20007d, 1), # loft lamps still dark
+              current[:92] + pack('<II', 0x20007d, 1 | (1 << 19)), # rescue without threading
+              current[:92] + pack('<IIII', 0x20007d, 1, 0x20007d, 1),
+              current[:92] + pack('<IIII', 0x20007d, 1, 0x20007b, 1),
               current[:92] + pack('<II', 0x20007b, 0),
               current[:28] + pack('<I',0x10ff) + current[32:92] +
               pack('<II', 0x20007b, 1), # no invitation without the cottage
@@ -852,6 +857,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x20007a,1),
                       current[:92]+pack('<II',0x20007b,1<<16),
                       current[:92]+pack('<II',0x20007c,1),
+                      current[:92]+pack('<II',0x20007d,1<<29),
+                      current[:92]+pack('<II',0x20007e,1),
                       current[:92]+pack('<II',0x200078,1), # reserved future-reader probe
                       current[:92]+pack('<II',0x7fff0001,1), # unknown domain
                       current[:92]+b"".join(pack("<II", i+0x50000, 1) for i in range(1012)),

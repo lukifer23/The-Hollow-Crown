@@ -1,10 +1,10 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.40 · Good Company](archive/releases/1.40.md) on main. Long-Road-1.40.tar.gz. 64 stories, 137 journeys. After getting the cottage, try the mitten and the loom at the snow fair. [Finders and the fox](guide/pockets.md).
+**Released** [1.41 · Everybody’s Day](archive/releases/1.41.md) on main. Long-Road-1.41.tar.gz. 65 stories, 138 journeys. Visit Saltwake’s tea stools after the lamp relay. [The case, the lift and the birthdays](guide/thirdcup.md).
 
-**In development** [1.41 · Everybody’s Day](ROADMAP.md#whodunits-friends-and-deep-places). A missing weigher, an old door and the third cup at Saltwake.
+**In development** [1.42 · Under the Green Water](ROADMAP.md#whodunits-friends-and-deep-places). Dive from Osier. Find the old theater, interrupt the singer or work the machinery, and bring something home.
 
-**Next action** check processes and held locks. Confirm story 65 in the journal, the storybook and old slots. Follow both directions round the salt pans. Wait for tea before and after noon. Try both homes for the door, three birthdays and an unaccompanied visit.
+**Next action** check processes and held locks. Try the lake from both bell decisions and without buying a house or boat. Check that diving never costs a breath on reload. The connected journey has 9,432 XP against the current 9,999 limit. Test the ceiling before the next long journey.
 
 * **Build** with ./build.sh desktop. Use ./build.sh test, ./build.sh emulate and ./build.sh package from the root. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

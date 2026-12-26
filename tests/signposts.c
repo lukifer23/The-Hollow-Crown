@@ -1,4 +1,5 @@
 #include "pilot.h"
+#include "conversations.h"
 #include <string.h>
 #include "footpaths.h"
 
@@ -65,6 +66,7 @@ static void liftFixture(Save *p) {
 void reachByGuide(int site) {
     // Start before and during each shift. Alternate on foot and Rowan.
     // Use an independent simulation so each route must reach a live greeting.
+    bool cup = site >= COLD_CUP && site <= SALT_HATCH;
     bool lamp = site >= SALT_ROOST && site <= LOFT_BEACON;
     bool wing = site >= GILT_KID && site <= HIGH_CALL;
     bool court = site >= HALL_DOOR && site <= MESS_DOOR;
@@ -79,7 +81,7 @@ void reachByGuide(int site) {
     bool boat = site == OSIER_STEPS; // Once the bell's been talked about
     bool chair = site == VISITOR_CHAIR + 3; // Once there's been a last meeting
     bool guest = site == DAY_OUT + 2 || site == SUPPER_GUEST; // Down for the day
-    assert((actorIndex(site) >= 0 || chair || guest || bank || lamp || wing || court || stand || lift || trail || barge || hill || door || two || boat) &&
+    assert((actorIndex(site) >= 0 || cup || chair || guest || bank || lamp || wing || court || stand || lift || trail || barge || hill || door || two || boat) &&
            sites[site].area == FIELD);
     Game walk={0};
     Save p={.hp=100,.x=0,.z=-27,.flags=HEARD|ARMED|PRINTS|WOOD,.weapon=SWORD,
@@ -97,6 +99,11 @@ void reachByGuide(int site) {
         if (lift)
             liftFixture(&p);
         resume(&walk,p);
+        if (cup) {
+            introduce(&walk, BESS);
+            walk.p.lamps = LAMPS_KEPT;
+            assert(valid(&walk.p));
+        }
         if (hill) {
             walk.p.again = SECOND_DAWN | LAST_SHARED | 1 << JOURNEY_SHIFT | ALL_LIGHTS;
             walk.p.flagsOnMap[0] = (MapFlag){.x = 39, .z = -57, .set = true};
@@ -128,7 +135,7 @@ void reachByGuide(int site) {
             resume(&walk, after);
             followSpot(&walk, site);
             assert(goal(&walk)->site == site);
-        } else if (door || bank || two) { // From the map, or from the notice on the board
+        } else if (cup || door || bank || two) { // From the map, or from the notice on the board
             followSpot(&walk, site);
             assert(goal(&walk)->site == site);
         } else if (trail) {
@@ -202,6 +209,11 @@ void reachByGuide(int site) {
                    valid(&walk.p));
         } else if (wing) {
             assert(walk.page == WIND_TALE && walk.inspected == site && valid(&walk.p));
+        } else if (cup) {
+            static const int clue[] = {CUP_RIM, KITE_SALT, LEDGER_CHALK, COPPER_TAP};
+            assert(walk.page == TALK && walk.dialog == site && !walk.p.riding && !walk.pin);
+            assert(walk.p.thirdCup == (CASE_BEGUN | ((unsigned)CASE_NOTE << clue[site - COLD_CUP])) &&
+                   valid(&walk.p));
         } else if (lamp && site > SALT_ROOST) {
             assert(walk.page == PLAY && walk.tern.call);
             int start = walk.p.lamps;

@@ -213,6 +213,12 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == FIELD && s.hop == p->hop && cinderGrown(&s) && lessonsPassed(&s) && sideDone(&s, SIDE_LESSONS) && s.gold == p->gold && s.xp == p->xp && valid(p);
     if (!strcmp(name, "postroads")) // Nine lamps, six letters, and somebody a long way off
         return s.area == OLD_ROAD && s.post == p->post && s.post == POST_BITS && completed(&s, Q_POST) && s.gold == p->gold && s.xp == p->xp && valid(p);
+    if (!strcmp(name, "thirdcup"))
+        return s.area==FIELD && s.thirdCup==p->thirdCup && completed(&s,Q_THIRD) &&
+               cupLinks(s.thirdCup)==3 && (s.thirdCup&DAYS_DONE)==DAYS_DONE && (s.thirdCup&OLD_ABOVE) &&
+               (s.thirdCup&BESS_THANKS) && (s.thirdCup&KIT_THANKS) && s.tracked==Q_THIRD &&
+               s.teaSet==CUP_SUN && s.lamps==LAMPS_KEPT && s.xp==133 && s.xp==p->xp &&
+               !s.flags && !s.gold && !p->gold && valid(&s) && valid(p);
     if (!strcmp(name, "pockets"))
         return s.area == FIELD && s.braid == p->braid && completed(&s, Q_POCKETS) && foundWith(s.braid) == FIND_DOG &&
                (s.braid & FOX_CHAT) && (s.braid & FOX_STAR) && loopDye(s.braid) == 1 && !hidAgain(s.braid) &&
@@ -538,10 +544,10 @@ bool verifyRun(const Game *g, const char *name) {
         return research(&s, LEAF_VESPER) == FIELD_NOTE && research(&s, LEAF_PENNY) == FIELD_NOTE &&
                s.area == FIELD && s.roost == p->roost && s.roostRoom == p->roostRoom &&
                completed(&s, Q_ROOST) && (roostStays(&s) & 3) == 3 &&
-               roostGuest(&s) == KIND_BLUEBELL && !roostTray(&s) && completed(&s, Q_PEAK) &&
+               roostGuest(&s) == KIND_RUSTY && !roostTray(&s) && completed(&s, Q_PEAK) &&
                s.post == POST_BITS && s.warm == WARM_BITS && s.kinds == KIND_BITS && s.winds == p->winds && s.winds & WINDS_TOLD && s.peak == p->peak && s.peak & PEAK_TOLD &&
                s.loft == p->loft && completed(&s, Q_CROSS) && s.loft & GOLD_THREAD && s.shuttleTime &&
-               s.gooseTime && s.gooseTime == p->gooseTime && s.shuttleTime == p->shuttleTime && s.hop == p->hop && s.xp == 2956 + 280 + 320 + 320 + 340 + 375 + 480 + 445 + 660 + 525 + 469 + 335 + 405 + 305 + 215 + 390 + 100 + 110 + 170 + 20 + 90 + 2 * newsHeard(&s) + (s.march & WALKED_ROUND ? 24 : 0) && !memcmp(s.news, p->news, sizeof s.news) && s.amber == p->amber &&
+               s.gooseTime && s.gooseTime == p->gooseTime && s.shuttleTime == p->shuttleTime && s.hop == p->hop && s.xp == 2956 + 280 + 320 + 320 + 340 + 375 + 480 + 445 + 660 + 525 + 469 + 335 + 405 + 305 + 215 + 390 + 100 + 110 + 170 + 20 + 90 + 5 + 105 + 2 * newsHeard(&s) + (s.march & WALKED_ROUND ? 24 : 0) && !memcmp(s.news, p->news, sizeof s.news) && s.amber == p->amber &&
                panGoods(s.amber, 0) == 18 && panGoods(s.amber, 1) == 37 &&
                (s.keeper & SOUND_HORN) && s.keeper == p->keeper && s.carriage == CART_OPEN &&
                s.chimes == CART_SONG && placedAt(&s, BARLEY_BOX) == SILL_FIRST + 1 &&
@@ -569,7 +575,9 @@ bool verifyRun(const Game *g, const char *name) {
                (s.riverCase & (CASE_TOR | CASE_SEEN)) == (CASE_TOR | CASE_SEEN) &&
                !(s.riverCase & (CASE_STEP | CASE_SPAR | CASE_CART | CASE_SWEET)) &&
                s.minuteCase == p->minuteCase && completed(&s, Q_MINUTE) && !(s.minuteCase & SIGN_BY_NAME) &&
-               westGuest(&s) == 3 && (s.minuteCase & TOOK_TEA) && s.tracked == Q_POCKETS && p->tracked == s.tracked &&
+               westGuest(&s) == 3 && (s.minuteCase & TOOK_TEA) && s.tracked == Q_THIRD && p->tracked == s.tracked &&
+               s.thirdCup==p->thirdCup && completed(&s,Q_THIRD) && cupLinks(s.thirdCup)==2 &&
+               (s.thirdCup&DAYS_DONE)==DAYS_DONE && !(s.thirdCup&OLD_ABOVE) &&
                s.braid == p->braid && completed(&s, Q_POCKETS) && !foundWith(s.braid) &&
                s.trials == p->trials && completed(&s, Q_TRIALS) &&
                (s.trials & (BRIDGE_MARK * 7 | BOUT_MARK * 7)) == BRIDGE_MARK * 7 && (s.trials & FITTING_PAID) && ((s.trials / FITTING) & 3) == QUICK_GRIP && completed(&s, Q_POST) && s.skyful == p->skyful && s.us[0] == p->us[0] && s.us[1] == p->us[1] && completed(&s, Q_SKYFUL) && s.um == p->um && completed(&s, Q_UM) && s.topsy == p->topsy && completed(&s, Q_TOPSY) && s.playtime == p->playtime && completed(&s, Q_PLAY) && s.wave == p->wave && completed(&s, Q_WAVE) && s.teapot == p->teapot && completed(&s, Q_TEAPOT) && s.isles == LOOKED_UP * 2 - 1 && p->isles == s.isles && completed(&s, Q_STARS) && (s.choir & BELL_CHOSEN) == BELL_STAYS &&

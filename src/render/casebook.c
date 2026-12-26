@@ -16,11 +16,11 @@ static void notebook(const Game *g) {
     const Save *p = &g->p;
     const FileView *f = &g->file;
     bool pair = f->mode == FILE_PAIR;
-    const CaseNote *clues = f->capital ? minuteNotes : riverNotes;
-    unsigned bits = f->capital ? p->minuteCase : p->riverCase;
+    const CaseNote *clues = cluesFor(f->kind);
+    unsigned bits = f->kind==SALT_FILE ? p->thirdCup : f->kind==PALACE_FILE ? p->minuteCase : p->riverCase;
     panel(16, 14, 608, 399);
     icon(32, 27, 35, I_BOOK, GOLD);
-    label(79, 26, 1, GOLD, "%s", f->capital ? "Five to Midnight" : "The River in a Box");
+    label(79, 26, 1, GOLD, "%s", f->kind==SALT_FILE ? "The third cup" : f->kind==PALACE_FILE ? "Five to Midnight" : "The River in a Box");
     label(455, 31, 0, TEAL, "%d of %d notes",
           __builtin_popcount(bits / CASE_NOTE & CASE_NOTES), RIVER_NOTES);
     rect(32, 72, 576, 2, 0x9b7854, 245);
@@ -43,22 +43,26 @@ static void notebook(const Game *g) {
     bool got = (bits & (CASE_NOTE << row)) != 0;
     int drawing[] = {I_PEOPLE,I_TEA,I_MEND,I_MOON,I_SUN,I_SPARK};
     int clock[] = {I_CROWN,I_LOCK,I_STOVE,I_MEND,I_PEOPLE,I_PIN};
-    icon(296, 97, 30, got ? (f->capital ? clock : drawing)[row] : I_COMPASS, 0x6a3842);
+    int tea[] = {I_TEA,I_PEOPLE,I_BOOK,I_LAMP,I_SPARK,I_BELL};
+    icon(296, 97, 30, got ? (f->kind==SALT_FILE ? tea : f->kind==PALACE_FILE ? clock : drawing)[row] : I_COMPASS, 0x6a3842);
     label(333, 99, 0, 0x6a3842, "%s", got ? clues[row].tab : "Where to look");
     rect(298, 133, 288, 2, 0xb78b64, 210);
     paragraph(got ? clues[row].note : clues[row].lead, 298, 144, 292, INK);
     if (pair)
         label(35, 346, 0, GOLD, "Match with    /    %s", clues[f->first].tab);
     else {
-        static const char *const labels[][3] = {{"Route", "Key", "Sugar"}, {"Star", "Brass", "Post"}};
+        static const char *const labels[][3] = {{"Route", "Key", "Sugar"}, {"Star", "Brass", "Post"}, {"Time", "Door", "Lift"}};
+        _Static_assert(COUNT(labels)==CASE_KINDS, "labels for all casebooks");
         for (int i = 0; i < 3; ++i) {
-            bool made = bits & ((f->capital ? LINK_STAR : CASE_ROUTE) << i);
+            bool made = bits & (CASE_ROUTE << i);
             icon(32 + i * 161, 345, 24, made ? I_CHECK : I_BOOK, made ? TEAL : MUTED);
-            label(62 + i * 161, 345, 0, made ? TEAL : MUTED, "%s", labels[f->capital][i]);
+            label(62 + i * 161, 345, 0, made ? TEAL : MUTED, "%s", labels[f->kind][i]);
         }
     }
     label(36, 378, 0, TEAL, "%s", pair ? "B   Unpin" :
-          f->capital ? bits & MINUTE_DONE ? "X   Read the letter" :
+          f->kind==SALT_FILE ? bits & DOOR_HUNG ? "X   The invitation" :
+          bits & FOUND_HOIST ? "X   Read the notes" : "X   Where is Maud?" :
+          f->kind==PALACE_FILE ? bits & MINUTE_DONE ? "X   Read the letter" :
           f->fromBook ? "X   Where to sign" : "X   Answer the letter" :
           p->riverCase & CASE_SOLVED ? "X   Tor's drawing" :
           f->byBridge ? "X   Call everyone to the bridge" : "X   Where to meet");
@@ -221,7 +225,11 @@ void filePanel(const Game *g) {
         notebook(g);
         return;
     }
-    if (f->capital) {
+    if (f->kind==SALT_FILE) {
+        cupPanel(g);
+        return;
+    }
+    if (f->kind==PALACE_FILE) {
         minutePanel(g);
         return;
     }

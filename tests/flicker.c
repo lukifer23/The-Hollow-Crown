@@ -1179,7 +1179,7 @@ int main(int argc, char **argv) {
                     country = WEST_ROOM;
                     wide = deep = 7.1f;
                     g = (Game){.page = use ? CASE_PAGE : PLAY, .poseTime = i*37+id*9,
-                               .file = {.capital = true, .mode = FILE_VISIT}};
+                               .file = {.kind = PALACE_FILE, .mode = FILE_VISIT}};
                     g.p = (Save){.hp = 100, .area = WEST_ROOM, .city = TOLD_QUILL,
                                  .minuteCase = solved | (i/3)*MINUTE_LAMP | (i%3)*MINUTE_CLOTH |
                                                id*MINUTE_GUEST | (id && !use ? TOOK_TEA : 0)};
@@ -1310,6 +1310,47 @@ int main(int argc, char **argv) {
             assert(pocketsCamera(&g));
             assert(nv>bare+600 && nv<36000*3);
             scan("Pockets",outside(country),one?5:0);
+            places_++;
+        }
+    }
+    if (MINE(340)) {
+        country=WEIGH_HOUSE;
+        allowed=.012f;
+        wide=deep=9.11f;
+        for(int i=0;i<44;i++) {
+            g=(Game){.page=CASE_PAGE,.poseTime=53*i};
+            g.p=(Save){.area=WEIGH_HOUSE,.hp=100,.lamps=LAMPS_KEPT,.z=-2,
+                .thirdCup=CASE_BEGUN|CASE_NOTE*CASE_NOTES|CUP_PAIRS|FOUND_HOIST|WEIGHED_IN|BOTH_THREADS};
+            g.file=(FileView){.kind=SALT_FILE,.mode=FILE_PANS,.age=i*7};
+            if (i<16)
+                g.p.thirdCup|=i*LEFT_DRUM;
+            else if(i<18) {
+                g.file.mode=FILE_THREAD;
+                g.file.row=i-16;
+            } else {
+                g.p.thirdCup|=MAUD_SAFE|LEFT_DRUM|RIGHT_DRUM|LOWER_PIN;
+                if (i<22) {
+                    g.file.mode=FILE_RETURN;
+                    g.file.age=(i-18)*32;
+                } else if (i<24) {
+                    g.p.thirdCup|=MAUD_SAID|TEA_TOGETHER;
+                    g.file.mode=FILE_MEASURE;
+                    g.file.row=i-22;
+                } else {
+                    g.p.thirdCup|=MAUD_SAID|TEA_TOGETHER|DOOR_HUNG|DAYS_DONE;
+                    if (i%2) g.p.thirdCup|=OLD_ABOVE;
+                    g.file.mode=i<26?FILE_TABLE:i<32?FILE_DAY:i<38?FILE_HELP:FILE_GIFT;
+                    g.file.point=(i/2-1)%3;
+                    g.file.step=i%2;
+                    g.file.row=i%4;
+                }
+            }
+            assert(validCup(&g.p));
+            nv=printCount=0;
+            room(country);
+            int bare=nv;
+            assert(cupCamera(&g) && nv>bare+600 && nv<35500*3);
+            scan("The third cup",false,one?4:0);
             places_++;
         }
     }

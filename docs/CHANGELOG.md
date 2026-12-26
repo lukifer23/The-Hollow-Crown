@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.41 · Everybody’s Day** | Maud hasn’t come for tea. Find the missing weigher, work a lift with her on the other end and mend a quarrel over an old door. Come back for three birthdays. |
 | **1.40 · Good Company** | A clockwork fox has lost his tail. Weave a loop, put Sasha on the trail or follow the prints yourself. Bring a friend along on the next walk home. |
 | **1.39 · The Warden’s Trials** | Help Dot bring a lamp across three bridges. Borrow a padded sword and face two masked wardens. At Talla’s bench, try a quicker grip or a heavier guard. |
 | **1.38 · A Key to the Capital** | Quill found you a room with a west window. Invite a friend for tea, put on a new bedcover and find out why the night porter handed in her coat without any buttons. |
