@@ -150,6 +150,11 @@ Weather weatherAt(const Save *p) {
         w.wind *= 1 - .6f * w.fog;
         break;
     }
+    if (p->area == FIELD && p->peak & PEAK_ASKED && !(p->peak & BOOM_CALM)) { // It's not here yet
+        w.cloud = fmaxf(w.cloud, .7f);
+        w.wind = fmaxf(w.wind, .85f);
+        w.rumble = fmaxf(w.rumble, .8f);
+    }
     if (seasonOf(p) == WINTER && p->area != SPINE) { // Snow for as long as it's at the top, and no rain
         w.lying = 1;
         w.snow = fmaxf(w.snow, fmaxf(w.rain, .16f));
@@ -165,6 +170,8 @@ Weather weatherAt(const Save *p) {
             w.snow = .85f, w.lying = 1, w.cloud = .55f, w.wind = .1f;
         else if (sky == SKY_RAINY)
             w.rain = .85f, w.cloud = .8f, w.wind = .4f;
+        else if (sky == SKY_STORMY)
+            w.rain = .9f, w.cloud = 1, w.rumble = 1, w.wind = .7f;
         else if (sky == SKY_RAINBOW)
             w.rain = .22f, w.cloud = .2f, w.bow = ease((w.sun - .3f) / .4f);
     }

@@ -10,7 +10,7 @@ int questIcon(int id) {
         I_SHIELD, I_BOOK,    I_BOW,  I_PEOPLE, I_LEAF, I_BLOOM, I_COMPASS, I_BOOK,  I_LAMP,
         I_SUN,    I_BLOOM,   I_PAW,  I_PEOPLE, I_LAMP, I_SPARK, I_TEA,     I_PAW,   I_CROWN,
         I_LAMP,   I_COMPASS, I_SUN,  I_SHIELD, I_LAMP, I_PAW,   I_LEAF,    I_SPARK, I_BELL,
-        I_LAMP,   I_BELL,    I_PAW,  I_TEA,    I_HAMMER, I_LAMP, I_COMPASS, I_CROWN, I_SUN, I_SPARK, I_TEA, I_BLOOM, I_BELL, I_FAR, I_BOOK, I_SPARK, I_PAW, I_STOVE, I_BOOK, I_FAR};
+        I_LAMP,   I_BELL,    I_PAW,  I_TEA,    I_HAMMER, I_LAMP, I_COMPASS, I_CROWN, I_SUN, I_SPARK, I_TEA, I_BLOOM, I_BELL, I_FAR, I_BOOK, I_SPARK, I_PAW, I_STOVE, I_BOOK, I_FAR, I_BELL};
     _Static_assert(COUNT(symbols) == QUEST_COUNT, "One icon per quest");
     return symbols[id];
 }
@@ -25,7 +25,7 @@ const char *questRegion(int id) {
         "Laurel Stair", "Last Watch",      "Pear tree",      "Ox road",     "Sky vault",
         "Noon Cage",    "West Weighhouse", "South wagon",    "Blackroot",   "Sky vault",
         "Bellbough",    "Owlhold",
-        "Drowned March", "Lamp road", "Drowned choir", "Emberfall", "Hushwater", "Glass Coast", "King's Rest", "Everywhere", "Starless Isles", "Halfway Rock", "Drip End", "Dawdle", "Topsy", "Um", "Everybody", "Post roads", "Warm Rock", "Six dragons", "Weather Round"};
+        "Drowned March", "Lamp road", "Drowned choir", "Emberfall", "Hushwater", "Glass Coast", "King's Rest", "Everywhere", "Starless Isles", "Halfway Rock", "Drip End", "Dawdle", "Topsy", "Um", "Everybody", "Post roads", "Warm Rock", "Six dragons", "Weather Round", "Grumbling Peak"};
     _Static_assert(COUNT(names) == QUEST_COUNT, "One label per quest");
     return names[id];
 }

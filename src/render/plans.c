@@ -1092,6 +1092,8 @@ void underMap(Game *g) {
         source(HANKY, I_PEOPLE, CREAM);
         for (int i = 0; i < WIND_LABELS; i++)
             source(AIR_DRAWER + i, I_BOOK, p->winds & (unsigned)LABEL_HUNG << i ? TEAL : GOLD);
+        if (p->peak & PEAK_TOLD)
+            source(BOOM_BOX, I_BELL, TEAL);
         source(ODDS_DRAWER, I_SPARK, p->winds & WINDS_TOLD ? TEAL : MUTED);
         line = (p->winds & EVERY_HOOK) != EVERY_HOOK ? "Four drawers, and four labels. Listen first, and then hang one up."
                : p->winds & WINDS_TOLD               ? "One drawer a day. It's all back in its place by the morning."
@@ -1108,6 +1110,8 @@ void underMap(Game *g) {
             source(HILL_FIND + i, I_PACK, GOLD);
         for (int i = 0; i < HILL_LAMPS; i++)
             source(HILL_LAMP + i, I_LAMP, p->hop & (unsigned)LAMP_LIT << i ? TEAL : GOLD);
+        if (windSiteOpen(p, MUTTER_FOLK))
+            source(MUTTER_FOLK, I_BOOK, CREAM);
         if (kindSiteOpen(p, KIND_PICTURE))
             source(KIND_PICTURE, I_BOOK, p->kinds & KINDS_DRAWN ? TEAL : GOLD);
         for (int i = WIND_BOARD; i <= WOBBLE; i++) // And whoever came down again

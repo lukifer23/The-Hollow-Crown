@@ -103,8 +103,10 @@ void openContents(Game *g) {
 int nextStory(const Save *p) {
     StoryPages up = pendingStories(p);
     for (int id = QUEST_COUNT - 1; id >= Q_LIGHT; --id)
-        if (id != Q_TRACKS && id != Q_POST && id != Q_WARM && id != Q_KINDS && id != Q_WINDS && hasPage(up, id))
+        if (id != Q_TRACKS && id != Q_POST && id != Q_WARM && id != Q_KINDS && id != Q_WINDS && id != Q_PEAK && hasPage(up, id))
             return id;
+    if (hasPage(up, Q_PEAK))
+        return Q_PEAK;
     if (hasPage(up, Q_WINDS))
         return Q_WINDS;
     if (hasPage(up, Q_KINDS))
@@ -130,8 +132,10 @@ void showLeads(Game *g) {
     // side adventures, and then everything that has been up since the start.
     int order[QUEST_COUNT + SIDE_NOTICES], n = 0;
     for (int id = QUEST_COUNT - 1; id >= Q_LIGHT; --id)
-        if (id != Q_TRACKS && id != Q_POST && id != Q_WARM && id != Q_KINDS && id != Q_WINDS && hasPage(list->missing, id))
+        if (id != Q_TRACKS && id != Q_POST && id != Q_WARM && id != Q_KINDS && id != Q_WINDS && id != Q_PEAK && hasPage(list->missing, id))
             order[n++] = id;
+    if (hasPage(list->missing, Q_PEAK))
+        order[n++] = Q_PEAK;
     if (hasPage(list->missing, Q_WINDS))
         order[n++] = Q_WINDS;
     if (hasPage(list->missing, Q_KINDS))

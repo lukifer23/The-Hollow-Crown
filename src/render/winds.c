@@ -347,11 +347,40 @@ static void pointer(const Game *g, V m, float t) { // Where to, on a bit of noth
     aglow(first);
 }
 bool roundUp(const Game *g) {
-    return g->page == ROUND_PAGE;
+    return (g->page == ROUND_PAGE || g->page == COUNT_PAGE);
 }
+static void upInTheSaddle(const Game *g, float t) { // You, and whoever you came with
+    const WindTrip *w = &g->winds;
+    const int who = lastFlyer(&g->p);
+    const V m = {w->x, UP_HERE + w->y, w->z};
+    const float loop = w->loop ? 2 * PI * (1 - (float)w->loop / LOOP_TICKS) : 0;
+    if (who != ON_CINDER)
+        drakeCoat(postCoat(who));
+    bellwingGrown(true);
+    drakePitch(w->dive - loop);
+    drakeAloft((V){m.x, m.y + .12f * sinf(t * 1.6f), m.z}, w->yaw, t, 1.3f, w->flap ? (float)w->flap / FLAP_TICKS : clamp(w->climb / 14, 0, 1) * fmodf(1 - t * 1.4f + 40 * floorf(t), 1), w->bank, 0, -1);
+    drakePitch(0);
+    skyRider(g, drakeSaddle());
+    bellwingGrown(cinderGrown(&g->p));
+    drakeCoat(NULL);
+    behindThem(w, who, m, t);
+    if (!w->loop)
+        onTheirBack(g, m, t);
+    if (!w->loop)
+        pointer(g, m, t);
+}
+
 void weatherRound(const Game *g) {
     const WindTrip *w = &g->winds;
     const float t = g->poseTime * DT;
+    if (w->peak.here) {
+        peakScene(g, t);
+        if (g->page == ROUND_PAGE)
+            upInTheSaddle(g, t);
+        return;
+    }
+    if (g->p.peak & PEAK_ASKED)
+        grumblingHeap(g, t);
     static Still sea, heaps[CLOUD_HEAPS]; // They don't go anywhere. Only the light changes, a little at a time
     const float now = day;
     const unsigned look = 1 + (unsigned)lrintf(day * 10);
@@ -386,23 +415,7 @@ void weatherRound(const Game *g) {
         if (!k && !(g->p.winds & LABEL_GOT << RACE_LABEL))
             smallLabel((V){m.x, m.y - .55f, m.z}, face + PI / 2, RACE_LABEL, 1.2f);
     }
-    const int who = lastFlyer(&g->p);
-    const V m = {w->x, UP_HERE + w->y, w->z};
-    const float loop = w->loop ? 2 * PI * (1 - (float)w->loop / LOOP_TICKS) : 0;
-    if (who != ON_CINDER)
-        drakeCoat(postCoat(who));
-    bellwingGrown(true);
-    drakePitch(w->dive - loop);
-    drakeAloft((V){m.x, m.y + .12f * sinf(t * 1.6f), m.z}, w->yaw, t, 1.3f, w->flap ? (float)w->flap / FLAP_TICKS : clamp(w->climb / 14, 0, 1) * fmodf(1 - t * 1.4f + 40 * floorf(t), 1), w->bank, 0, -1);
-    drakePitch(0);
-    skyRider(g, drakeSaddle());
-    bellwingGrown(cinderGrown(&g->p));
-    drakeCoat(NULL);
-    behindThem(w, who, m, t);
-    if (!w->loop)
-        onTheirBack(g, m, t);
-    if (!w->loop)
-        pointer(g, m, t);
+    upInTheSaddle(g, t);
 }
 
 // ---- Back down on the hill
@@ -442,6 +455,8 @@ void windHillScene(const Game *g, float t) {
         if (g->page == TALK && g->dialog == WOBBLE)
             noteFace(g, WOBBLE, (V){8.6f, 1.1f, .4f}, true);
     }
+    if (p->peak & PEAK_ASKED)
+        stormPost(g, t);
     if (g->page == WING_PAGE && flyerAsks(p, g->winds.pick)) { // Come down for a look at you
         const int who = g->winds.pick;
         if (who != ON_CINDER)
@@ -564,14 +579,19 @@ void airingScene(const Game *g) {
     if (g->page == TALK && g->dialog == HANKY)
         noteFace(g, HANKY, (V){3.9f, .85f, -2.2f}, true);
     glowPool(AIRING, -5, -3.7f, 2.4f, 110, 0xffb25a);
+    if (p->peak & PEAK_TOLD)
+        hatbox(g, t);
 }
 bool windCamera(const Game *g) {
+    if (peakCamera(g))
+        return true;
     const WindTrip *w = &g->winds;
     if (g->page == ROUND_PAGE) {
         const float a = w->yaw + w->orbit, back = 8.2f + .22f * w->swoop, s = sinf(a), c = cosf(a);
-        eye = (V){w->x - back * s, UP_HERE + fmaxf(w->y + 3.4f + 2.6f * w->dive, 2.4f), w->z - back * c};
+        const float over = w->peak.here ? 1.3f : 0, across = w->peak.here ? 3.1f * clamp(1 - w->orbit / .6f, 0, 1.4f) : 0; // There's more to look at in front, so stand to one side
+        eye = (V){w->x - (back + over) * s + across * c, UP_HERE + fmaxf(w->y + 3.4f + over + 2.6f * w->dive, 2.4f), w->z - (back + over) * c - across * s};
         yaw = a;
-        pitch = .2f + .35f * w->dive;
+        pitch = .2f - .06f * over + .35f * w->dive;
         return true;
     }
     if (g->page == WING_PAGE) {
@@ -599,6 +619,18 @@ bool windCamera(const Game *g) {
         pitch = atanf(close[i].up / close[i].back) + .2f; // Room for the words
         return true;
     }
+    if (g->page == TALK && g->dialog == MUTTER_FOLK) {
+        eye = (V){-4.95f, 1.75f, .8f};
+        yaw = atan2f(-7 - eye.x, 1.2f - eye.z);
+        pitch = .34f;
+        return true;
+    }
+    if (g->page == TALK && g->dialog == BOOM_BOX) {
+        eye = (V){-1.6f, 1.9f, -.2f};
+        yaw = atan2f(-4.9f - eye.x, 1.9f - eye.z);
+        pitch = .28f;
+        return true;
+    }
     if (g->page == TALK && g->dialog == ODDS_DRAWER) {
         eye = (V){1.7f, 1.9f, -.4f};
         yaw = atan2f(5.3f - eye.x, 1 - eye.z);
@@ -610,7 +642,11 @@ bool windCamera(const Game *g) {
 
 // ---- And what it says on the glass
 void roundPanel(const Game *g) {
-    static const char *const names[WIND_GOALS] = {"The Thursday Geese", "A picnic blanket", "Somebody stuck", "Somebody crying", "The Airing Cupboard", "Home to Hop Hill"};
+    if (g->winds.peak.here) {
+        peakPanel(g);
+        return;
+    }
+    static const char *const names[WIND_GOALS] = {"The Thursday Geese", "A picnic blanket", "Somebody stuck", "Somebody crying", "The Airing Cupboard", "Home to Hop Hill", "The Grumbling Peak"};
     const WindTrip *w = &g->winds;
     const Save *p = &g->p;
     const WindSpot q = goalSpot(g);

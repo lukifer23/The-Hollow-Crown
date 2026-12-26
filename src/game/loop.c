@@ -277,6 +277,10 @@ static void menu(Game *g, Cmd c) {
         wingInput(g, c.hit);
         return;
     }
+    if (g->page == COUNT_PAGE) {
+        countInput(g, c.hit);
+        return;
+    }
     if (g->page == LABEL_PAGE) {
         labelInput(g, c.hit);
         return;

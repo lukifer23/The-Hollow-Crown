@@ -18,12 +18,16 @@ float roundFloor(float x, float z) { // Every heap's got a round top
     return y;
 }
 bool goalOpen(const Save *p, int goal) { // Anything the D-pad can take you to
+    if (goal == GO_PEAK)
+        return p->peak & PEAK_ASKED;
     return goal == GO_RACE || goal == GO_HOME || (goal == GO_CUPBOARD ? p->winds & LABEL_GOT << HANKY_LABEL : !(p->winds & (unsigned)LABEL_GOT << goal));
 }
 int nextGoal(const Save *p) {
     for (int i = 0; i < WIND_LABELS; i++)
         if (!(p->winds & (unsigned)LABEL_GOT << i))
             return i;
+    if (p->peak & PEAK_ASKED && !(p->peak & BOOM_CALM))
+        return GO_PEAK;
     return p->winds & SKY_PICKED && !(p->winds & WINDS_TOLD) ? GO_HOME : GO_CUPBOARD;
 }
 // Once round, from the balloon and back to it.
@@ -54,6 +58,8 @@ WindSpot geeseAt(float flown, float *yaw) {
 }
 WindSpot goalSpot(const Game *g) { // What the arrow's pointing at
     const WindTrip *t = &g->winds;
+    if (t->peak.here)
+        return peakSpot(g);
     if (t->racing && t->goal == GO_RACE)
         return corner(t->ring + 1);
     return windGoals[t->goal];
@@ -65,7 +71,8 @@ void leaveHill(Game *g) {
     g->page = ROUND_PAGE;
     g->notice = 0;
     g->sound = DOWNSTROKE;
-    leadQuest(g, Q_WINDS);
+    if (!completed(&g->p, Q_WINDS))
+        leadQuest(g, Q_WINDS);
 }
 void landHome(Game *g) {
     enter(g, HOP_HILL, 4.4f, 3.4f);
@@ -73,6 +80,7 @@ void landHome(Game *g) {
     g->page = PLAY;
     g->winds.aboard = 0;
     g->winds.racing = 0;
+    g->winds.peak.here = false;
     g->sound = LAND;
     g->save = 1;
 }
@@ -158,7 +166,10 @@ static void help(Game *g) { // Come up slowly, and hold steady
 static void steer(Game *g, Cmd c) {
     WindTrip *t = &g->winds;
     const Flyer *f = flyers + lastFlyer(&g->p);
-    const int d = !!(c.hit & RIGHT) - !!(c.hit & LEFT);
+    const bool there = t->peak.here;
+    if (there)
+        peakSteer(g, c);
+    const int d = there ? 0 : !!(c.hit & RIGHT) - !!(c.hit & LEFT);
     if (d) {
         do
             t->goal = (t->goal + d + WIND_GOALS) % WIND_GOALS;
@@ -170,7 +181,7 @@ static void steer(Game *g, Cmd c) {
         t->steer = true;
     if (fabsf(c.x) > .2f || fabsf(c.z) > .5f || c.held & (Y | B))
         t->steer = false;
-    if (c.hit & A && !t->flap) {
+    if (c.hit & A && !t->flap && !there) {
         t->flap = FLAP_TICKS;
         t->swoop = fminf(t->swoop + 4, 12);
         g->sound = DOWNSTROKE;
@@ -186,7 +197,7 @@ static void steer(Game *g, Cmd c) {
     if (t->steer) {
         const WindSpot s = goalSpot(g);
         const float dx = s.x - t->x, dz = s.z - t->z, d2 = dist(dx, dz), angle = remainderf(atan2f(dx, dz) - t->yaw, 2 * PI);
-        const bool through = (t->racing && t->goal == GO_RACE) || t->goal == GO_CUPBOARD || t->goal == GO_HOME || t->goal == GO_RACE;
+        const bool through = there ? t->peak.goal == AT_PEAK_HOME : (t->racing && t->goal == GO_RACE) || t->goal == GO_CUPBOARD || t->goal == GO_HOME || t->goal == GO_RACE;
         turn = d2 > 1.5f ? clamp(angle * .2f, -f->turn, f->turn) : 0;
         speed = f->fast * (t->racing ? 1 : .82f) * clamp(1.3f - fabsf(angle), .2f, 1); // No hurry, unless there are geese
         if (!through)
@@ -202,11 +213,12 @@ static void steer(Game *g, Cmd c) {
     t->speed += clamp((speed + (t->steer && !t->racing ? .15f : 1) * t->swoop - t->speed) * .1f, -.5f, .6f);
     t->x += DT * t->speed * sinf(t->yaw), t->z += DT * t->speed * cosf(t->yaw), t->y += DT * t->climb;
     const float r = dist(t->x, t->z);
-    if (r > ROUND_WIDE) { // The wind turns you round. It's very good about it
-        t->x *= ROUND_WIDE / r, t->z *= ROUND_WIDE / r;
+    const float wide = there ? PEAK_WIDE : ROUND_WIDE;
+    if (r > wide) { // The wind turns you round. It's very good about it
+        t->x *= wide / r, t->z *= wide / r;
         t->yaw += clamp(remainderf(atan2f(-t->x, -t->z) - t->yaw, 2 * PI), -.03f, .03f);
     }
-    const float ground = roundFloor(t->x, t->z);
+    const float ground = there ? peakFloor(t->x, t->z) : roundFloor(t->x, t->z);
     if (t->y < ground) {
         if (t->climb < -2.5f && !t->boing)
             t->boing = BOING_TICKS, g->sound = LAND;
@@ -230,13 +242,21 @@ void roundInput(Game *g, Cmd c) {
         return;
     }
     t->home = c.held & DOWN ? t->home + 1 : 0;
-    if (t->home >= HOME_HOLD || (t->goal == GO_HOME && t->taken > 120 && far(t, windGoals[GO_HOME]) < 8)) {
+    if (t->home >= HOME_HOLD || (t->goal == GO_HOME && !t->peak.here && t->taken > 120 && far(t, windGoals[GO_HOME]) < 8)) {
         landHome(g);
         return;
     }
     steer(g, c);
+    if (t->peak.here) {
+        peakTick(g);
+        return;
+    }
     race(g);
     help(g);
+    if (g->p.peak & PEAK_ASKED && far(t, windGoals[GO_PEAK]) < 7) {
+        enterPeak(g);
+        return;
+    }
     if (far(t, windGoals[GO_CUPBOARD]) < 7) {
         if (g->p.winds & LABEL_GOT << HANKY_LABEL) {
             enter(g, AIRING, 0, -3.2f);

@@ -181,7 +181,13 @@ void oldRoadGround(void);
 void oldRoadScene(const Game *g);
 void warmGround(void); // Warm Rock. See warmrock.c
 void warmScene(const Game *g);
-bool roundUp(const Game *g); // Over the top of the cloud. See winds.c
+void peakScene(const Game *g, float t); // The Grumbling Peak. See peak.c
+bool peakCamera(const Game *g);
+void peakPanel(const Game *g);
+void countPanel(const Game *g);
+void grumblingHeap(const Game *g, float t);
+void stormPost(const Game *g, float t);
+void hatbox(const Game *g, float t);
 void weatherRound(const Game *g);
 void windHillScene(const Game *g, float t);
 void airingRoom(void);

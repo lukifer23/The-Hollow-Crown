@@ -105,7 +105,7 @@ Every new place is looked over before its full checks: nothing flat, nothing tha
 * [x] **1.30 · Safe and sound again.** [Everybody looks at you when they talk, nobody's talked over, and it starts sooner](VALIDATION.md#130--safe-and-sound-again).
 * [x] **1.31 · Six kinds of dragon.** [Six dragons, eighteen things to write down and one picture](TRAVELERS_GUIDE.md#six-kinds-of-dragon).
 * [x] **1.32 · Wings and Weather.** [Seven dragons to fly, one race, three rescues and a cupboard full of weather](TRAVELERS_GUIDE.md#wings-and-weather).
-* [ ] **1.33 · The grumbling peak.** Sky fights and a very big storm. It's dangerous up there, and it can still be settled without a fight.
+* [x] **1.33 · The Grumbling Peak.** [Five squalls and a storm with a name](TRAVELERS_GUIDE.md#the-grumbling-peak). A proper fight in the sky, with Hearthvale underneath, and a steadier way through for anybody who'd rather.
 * [ ] **1.34 · Room to grow.** Nothing new to find. Room in the towns, the saves and the storybook for everything below, and quicker saving. It comes first because it's easier now than later.
 * [ ] **1.35 · A roost at home.** A dragon house by the cottage, and another pass over the cottage itself, inside and out. Somewhere quiet to come home to.
 * [ ] **1.36 · All the post delivered.** The finale. A hard flight in the dark, and what really happened on the first evening of the long night.

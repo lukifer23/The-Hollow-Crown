@@ -547,6 +547,37 @@ int main(int argc, char **argv) {
         }
         country = FIELD;
     }
+    if (MINE(334)) { // The Grumbling Peak, dark and gold, with lightning, and the post on the hill
+        for (int k = 0; k < 7; k++) {
+            g = (Game){0};
+            g.p = (Save){.hp = 100, .weapon = SWORD, .flags = ARMED | DEED | HATCH, .drakeBond = 5, .hop = HOP_BITS & ~BROUGHT_ONE & ~GROWN_UP, .post = POST_BITS, .warm = WARM_BITS, .kinds = KIND_BITS, .winds = WINDS_ASKED | EVERY_LABEL | EVERY_HOOK | SKY_PICKED | WINDS_TOLD | (k == 6 ? SKY_STORMY * SKY_TODAY : 0), .peak = k < 2 ? PEAK_ASKED | SAW_PEAK : k == 2 ? PEAK_ASKED | SAW_PEAK | EVERY_MUTTER : PEAK_BITS};
+            g.poseTime = 77 + 40 * k;
+            nv = printCount = 0;
+            if (k < 4) {
+                static const WindSpot from[] = {{-20, 14, -52}, {30, 15, 10}, {0, 34, 0}, {0, 34, -4}};
+                country = HOP_HILL, wide = deep = 200, allowed = .35f;
+                g.p.area = country, g.page = k == 2 ? COUNT_PAGE : ROUND_PAGE;
+                g.winds = (WindTrip){.x = from[k].x, .y = from[k].y, .z = from[k].z, .speed = 12, .peak = {.here = true, .pips = 5, .light = k == 3, .beat = COUNT_FLASH + 200, .bolt = k == 0 ? 60 : k == 1 ? 95 : 0, .boltX = from[k].x + 4, .boltZ = from[k].z + 14, .gone = {k == 1 ? 60 : 0}, .hail = {{2, 15, -40, 0, 0, -1, 90}}, .act = k == 3 ? BOOM_REST : BOOM_RING, .clock = 60}};
+                eye = (V){from[k].x, 70 + from[k].y + 3.4f, from[k].z - 8}, yaw = 0, pitch = .2f;
+                weatherRound(&g);
+            } else if (k == 4) {
+                country = HOP_HILL, wide = deep = 40, allowed = .012f;
+                g.page = PLAY, g.p.area = country, g.p.x = -4, g.p.z = 1;
+                eye = (V){-2, 2.4f, 0}, yaw = -1.4f, pitch = .2f;
+                stormPost(&g, g.poseTime * DT);
+            } else {
+                country = AIRING, wide = 8, deep = 7, allowed = .012f;
+                g.page = PLAY, g.p.area = country, g.p.x = -2, g.p.z = 0;
+                eye = (V){-2, 2.2f, 0}, yaw = -1, pitch = .2f;
+                hatbox(&g, g.poseTime * DT);
+            }
+            assert(nv > 100);
+            scan("The Grumbling Peak", false, one ? 20 : 0);
+            places_++;
+        }
+        wide = deep = 1e9f;
+        country = FIELD;
+    }
     if (MINE(333)) { // On top of the cloud, down on the hill, and in the cupboard with each of the drawers open
         const unsigned all = WINDS_ASKED | EVERY_LABEL | EVERY_HOOK | SKY_PICKED | WINDS_TOLD;
         for (int k = 0; k < 6 + SKIES_TO_PICK; k++) {

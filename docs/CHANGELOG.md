@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.33 · The Grumbling Peak** | There's a storm on the northern peak, it's growing, and Hearthvale's underneath. Fly up and break it. Five squalls, lightning, and one enormous storm. |
 | **1.32 · Wings and Weather** | Choose a dragon and fly right over the top of the clouds. Race some geese, rescue a picnic, and find the cupboard where all the weather's kept. |
 | **1.31 · Six Kinds of Dragon** | Ivi's book has six pages that only say DRAGON. Sit very still, wait, and write down what each of them does. Then get all six to stand in a row for one picture. |
 | **1.30 · Safe and Sound Again** | No new story, and a lot of old things put right. You hold your sword properly, everybody looks at you when they talk, you can read what you've been given, and the game starts over a second sooner. |

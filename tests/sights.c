@@ -255,7 +255,7 @@ static void onTheRoad(char *list) {
         float x, z, face, ex, ey, ez, ew, ep;
         assert(sscanf(s, "%39s %x %f %f %f %19s %d %d %f %f %f %f %f", name, &bits, &x, &z, &face, what, &n, &clock, &ex, &ey, &ez, &ew, &ep) == 13);
         Save p = everywhere;
-        p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL, p.post = bits, p.warm = p.kinds = p.winds = 0;
+        p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL, p.post = bits, p.warm = p.kinds = p.winds = p.peak = 0;
         p.area = !strcmp(what, "road") || !strcmp(what, "puff") || !strcmp(what, "end") ? OLD_ROAD : SORTING_ROOM, p.x = x, p.z = z, p.yaw = face, p.clock = clock;
         p.flags |= COMPANION, p.resting = 0;
         static Game h;
@@ -379,7 +379,10 @@ static void onTheRound(char *list) { // name winds what n clock x y z yaw ticks,
         float x, y, z, face, ex, ey, ez, ew, ep;
         assert(sscanf(s, "%39s %x %19s %d %d %f %f %f %f %d %f %f %f %f %f", name, &bits, what, &n, &clock, &x, &y, &z, &face, &ticks, &ex, &ey, &ez, &ew, &ep) == 15);
         Save p = everywhere;
-        p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL | (n == ON_CINDER ? GROWN_UP : 0), p.post = POST_BITS, p.warm = WARM_BITS, p.kinds = KIND_BITS, p.winds = bits;
+        p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL | (n == ON_CINDER ? GROWN_UP : 0), p.post = POST_BITS, p.warm = WARM_BITS, p.kinds = KIND_BITS, p.winds = bits & 0x3ffff, p.peak = 0;
+        const char *up = getenv("PEAK"); // With p->peak, and it's the other mountain
+        if (up)
+            p.peak = strtoul(up, NULL, 16);
         const bool round = !strcmp(what, "fly");
         p.area = !strcmp(what, "field") ? FIELD : !strcmp(what, "room") || !strcmp(what, "drawer") || !strcmp(what, "map") ? AIRING : HOP_HILL, p.clock = clock, p.flags |= COMPANION, p.resting = 0;
         if (round)
@@ -394,6 +397,8 @@ static void onTheRound(char *list) { // name winds what n clock x y z yaw ticks,
         if (round) {
             leaveHill(&h);
             h.p.winds = (h.p.winds & ~(7u * LAST_FLYER)) | (unsigned)n * LAST_FLYER;
+            if (p.peak & SAW_PEAK)
+                enterPeak(&h);
             h.winds.x = x, h.winds.y = y, h.winds.z = z, h.winds.yaw = face, h.winds.speed = 11;
             h.winds.aboard = (bits & EVERY_LABEL) / LABEL_GOT & ~1u;
         }
@@ -422,7 +427,7 @@ static void atWarmRock(char *list) {
         float x, z, face, ex, ey, ez, ew, ep;
         assert(sscanf(s, "%39s %x %f %f %f %19s %d %d %f %f %f %f %f", name, &bits, &x, &z, &face, what, &n, &clock, &ex, &ey, &ez, &ew, &ep) == 13);
         Save p = everywhere;
-        p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL, p.post = POST_BITS, p.warm = bits, p.kinds = p.winds = 0;
+        p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL, p.post = POST_BITS, p.warm = bits, p.kinds = p.winds = p.peak = 0;
         p.area = !strcmp(what, "ferry") ? OLD_ROAD : !strcmp(what, "map") && n ? n : WARM_ROCK, p.x = x, p.z = z, p.yaw = face, p.clock = clock;
         p.flags |= COMPANION, p.resting = 0;
         static Game h;

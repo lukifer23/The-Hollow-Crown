@@ -1365,3 +1365,21 @@ The dragons are Cinder's model in other colors. `drakeCoat` lends one drawing si
 `goalSpot` is what the arrow points at, what the D-pad flies you to, and what the tests aim for.
 
 **Nothing here needs drawing twice to be seen from both sides.** The graphics chip never hides the back of anything. Two sheets in one place can flicker.
+
+## The Grumbling Peak
+
+[peak.c](../src/game/peak.c) has the story, the squalls, Dudgeon, the lightning and the counting, and [render/peak.c](../src/render/peak.c) draws them. It's the same flying as [Wings and Weather](#wings-and-weather), with `winds.peak.here` set.
+
+`p->peak` is 15 bits, under save tag `0x20005a`: asked, five stopped, five stopped by holding steady, been there, Dudgeon stopped, stopped by counting, and told Marn. How many paws are left isn't saved.
+
+**There's no health up there.** `pips` is how much more your dragon can take. It never touches `p->hp`.
+
+**Difficulty** changes how many breaths it takes, how fast the hail flies, how long the air glows before lightning (`boltWarns`), how hard the wind shoves, and whether there's a second ring. The tests fly all seven dragons through it at all three.
+
+**You can't shelter and fight.** `riled` runs for ten seconds after a breath, and nothing lets you ride it out until then.
+
+**Nothing flashes.** The storm lights up over 50 ticks or more, and fades just as slowly. A bolt's a thin line that fades, and the sky never jumps.
+
+**A cloud lights up for every beat,** so you can play it with the sound off.
+
+`peakWall` is how wide the rock is at any height, with the storm on top until it's gone. You slide round it.

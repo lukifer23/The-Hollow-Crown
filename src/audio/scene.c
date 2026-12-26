@@ -240,6 +240,10 @@ Soundscape listenTo(const Game *g) {
         s.theme = g->page == CLASS_PAGE ? M_SMALLCLASS : M_WARMROCK;
         s.water = .22f * nearSound(p, -11.6f, .4f, 9);
         s.birds = .2f;
+    } else if (g->page == COUNT_PAGE || (g->page == ROUND_PAGE && g->winds.peak.here)) {
+        s.theme = g->page == COUNT_PAGE || p->peak & BOOM_CALM ? M_ELEPHANTS : M_CROSS;
+        s.wind = p->peak & BOOM_CALM ? .12f : .42f;
+        s.birds = 0;
     } else if (g->page == ROUND_PAGE) {
         s.theme = M_ROUNDWEGO;
         s.wind = .2f + .02f * clamp(g->winds.speed, 0, 22);

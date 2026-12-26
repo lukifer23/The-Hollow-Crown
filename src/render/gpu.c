@@ -597,6 +597,7 @@ static void hazeOver(GLuint id, float r, float g, float b, float solid) {
     hazed = (Color)(clamp(r, 0, 1) * 255) << 16 | (Color)(clamp(g, 0, 1) * 255) << 8 | (Color)(clamp(b, 0, 1) * 255);
     Uniform4f(GetUniformLocation(id, "fog"), r, g, b, 1.f / (.75f * solid));
 }
+static Color grumbling; // The air round the Grumbling Peak, when that's where you are
 static float remembered; // How much of Um has got its color back, this frame
 void cameraUniforms(GLuint id, int a) {
     UseProgram(id);
@@ -746,6 +747,10 @@ void cameraUniforms(GLuint id, int a) {
     }
     if (a == AIRING) {
         hazeOver(id, .86f, .91f, .98f, 90);
+        return;
+    }
+    if (grumbling) {
+        hazeOver(id, (grumbling >> 16) / 255.f, (grumbling >> 8 & 255) / 255.f, (grumbling & 255) / 255.f, 230);
         return;
     }
     if (a == HOP_HILL && eye.y > 50) { // And from on top of the cloud, further than that
@@ -1078,7 +1083,12 @@ static void backdrop(const Game *g, int a, bool fitting) {
             flush(atlas, 1);
             Disable(GL_BLEND);
         }
-        if (day < .6f) {
+        if (roundUp(g) && g->winds.peak.here) {
+            Enable(GL_BLEND);
+            peakSky(g);
+            flush(atlas, 1);
+            Disable(GL_BLEND);
+        } else if (day < .6f) {
             Enable(GL_BLEND);
             const bool out = g->p.skyful & COUNTED_TEN; // There used to be a gap
             for (int j = 0; j < (out ? 1100 : 430); j++) {
@@ -1122,6 +1132,7 @@ bool frame(Game *g) {
     bool fitting = fittingRoom(g) || g->page == PLAYBILL;
     lensShift = fitting ? -188.f / 320 : 0;
     remembered = umColor(g);
+    grumbling = roundUp(g) && g->winds.peak.here ? peakAir(g) : 0;
     lensScale = g->opt.firstPerson && !g->cart.active && !g->line.active && g->page == PLAY &&
                         !g->wild.progress && g->p.area != KITE_SEA
                     ? .792f

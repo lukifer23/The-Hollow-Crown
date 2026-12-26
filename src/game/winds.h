@@ -1,5 +1,6 @@
 #pragma once
 #include <stdbool.h>
+#include "peak.h"
 
 // Wings and Weather. The post dragons used to carry the weather round as well.
 // Four labels have blown off four drawers, and each of them has turned up
@@ -7,7 +8,7 @@
 // crash: it's cloud all the way down, and it bounces.
 enum { WIND_LABELS = 4, WIND_FLYERS = 7, RACE_RINGS = 9, AIR_DRAWERS = 5, ON_CINDER = 6 };
 enum { RACE_LABEL, BLANKET_LABEL, GOOSE_LABEL, HANKY_LABEL }; // Who had it
-enum { SKY_AS_IT_COMES, SKY_FOGGY, SKY_SUNNY, SKY_SNOWY, SKY_RAINY, SKY_RAINBOW, SKIES_TO_PICK }; // In the order of the drawers
+enum { SKY_AS_IT_COMES, SKY_FOGGY, SKY_SUNNY, SKY_SNOWY, SKY_RAINY, SKY_RAINBOW, SKY_STORMY, SKIES_TO_PICK }; // In the order of the drawers
 enum { // p->winds
     WINDS_ASKED = 1,
     LABEL_GOT = 2,        // One each
@@ -20,7 +21,7 @@ enum { // p->winds
     WIND_BITS = (1 << 18) - 1
 };
 enum { EVERY_LABEL = LABEL_GOT * ((1 << WIND_LABELS) - 1), EVERY_HOOK = LABEL_HUNG * ((1 << WIND_LABELS) - 1) };
-enum { GO_RACE, GO_BLANKET, GO_GOOSE, GO_HANKY, GO_CUPBOARD, GO_HOME, WIND_GOALS };
+enum { GO_RACE, GO_BLANKET, GO_GOOSE, GO_HANKY, GO_CUPBOARD, GO_HOME, GO_PEAK, WIND_GOALS };
 enum { STEADY_FOR = 80, FLAP_TICKS = 26, LOOP_TICKS = 66, BOING_TICKS = 30, HOME_HOLD = 45, GEESE_REST = 170 };
 #define ROUND_WIDE 98
 #define ROUND_TOP 46
@@ -50,4 +51,5 @@ typedef struct {
     int foggy;                                      // Told once
     int drawer, card, fell, hung;                   // In the cupboard
     int hello, again;
+    PeakTrip peak; // Somewhere rougher. See peak.h
 } WindTrip;

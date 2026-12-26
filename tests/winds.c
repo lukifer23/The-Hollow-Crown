@@ -8,7 +8,7 @@
 static Game t;
 static void start(unsigned bits, int area) {
     Save p = beenEverywhere();
-    p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL | GROWN_UP, p.post = POST_BITS, p.warm = WARM_BITS, p.kinds = KIND_BITS, p.winds = bits, p.sunrises = 1;
+    p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL | GROWN_UP, p.post = POST_BITS, p.warm = WARM_BITS, p.kinds = KIND_BITS, p.winds = bits, p.peak = 0, p.sunrises = 1;
     p.area = area, p.x = area == HOP_HILL ? 4.4f : 0, p.z = area == HOP_HILL ? 3.4f : area == AIRING ? -3.2f : 0, p.yaw = 0;
     const Save want = p;
     t = (Game){.p = p, .opt = {.mode = 1}};

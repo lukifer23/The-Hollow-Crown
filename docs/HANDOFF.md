@@ -1,20 +1,31 @@
-# The Hollow Crown · 1.32 · Wings and Weather
+# The Hollow Crown · 1.33 · The Grumbling Peak
 
-<!-- tekkos -->**1.32 is built and tested.** This is what each Tekko has.
+<!-- tekkos -->**1.33 is verified in isolated folders.** Here are the last confirmed installations.
 
-| Tekko | It has | For 1.32 |
+| Tekko | Installed | Last checks |
 |---|---|---|
-| Original | [1.32](VALIDATION.md#physical-132) | Isolated wings replay, then installed and started |
-| Second | [1.28](VALIDATION.md#physical-128) | Absent during installation. See the [1.31 replay](VALIDATION.md#physical-131). |
-| Third | [1.32](VALIDATION.md#physical-132) | Installed and started |
+| Original | [1.32](VALIDATION.md#physical-132) | Started after installation. [1.33 peak](VALIDATION.md#physical-133) in isolation. |
+| Second | [1.28](VALIDATION.md#physical-128) | Ran [1.31 sixkinds](VALIDATION.md#physical-131) separately. Absent for the upgrades. |
+| Third | [1.32](VALIDATION.md#physical-132) | Started after installation. [1.33 peak](VALIDATION.md#physical-133) in isolation. |
 
-The [roadmap](ROADMAP.md) continues with the Grumbling Peak. Recheck device identity, the supervisor and backups before any upgrade.<!-- /tekkos -->
+Next is [Room to Grow](ROADMAP.md). Check the device, supervisor and backups before any upgrade.<!-- /tekkos -->
 
 Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measured results and TEKKO for supervised standalone runs. Development is Linux first. No runtime dependence on the sibling games. No SDKs, device files or private logs in commits.
 
 **What each one kept, up to 1.28.** [Since then](TEKKO.md#kept-since-128). The original Tekko had [1.28](VALIDATION.md#physical-128), with 1.27 under `.pre-128`, 1.26 under `.pre-127`, 1.25 under `.pre-126`, 1.24 under `.pre-125`, 1.23 under `.pre-124`, 1.22 under `.pre-123`, 1.11 under `.pre-122`, 1.10 under `.pre-111`, 1.07 under `.pre-110`, 1.06 under `.pre-107`, 1.05 under `.pre-106`, 1.04 under `.pre-105`, 1.03 under `.pre-104`, 0.994 under `.pre-103`, 0.993 under `.pre-0994`, 0.992 under `.pre-0993`, 0.991 under `.pre-0992`, 0.99 under `.pre-0991`, 0.97 under `.pre-099` and 0.94 under `.pre-097`. The [third](VALIDATION.md#physical-110) has 1.10, with 1.09 under `.pre-110`, 1.08 under `.pre-109`, 1.05 under `.pre-108`, 0.94 under `.pre-105`, 0.93 under `.pre-094` and 0.76 under `.pre-093`. The [second](VALIDATION.md#physical-128) had 1.28, with 1.27 under `.pre-128`, 1.26 under `.pre-127`, 1.25 under `.pre-126`, 1.24 under `.pre-125`, 1.23 under `.pre-124`, 1.22 under `.pre-123`, 1.21 under `.pre-122`, 1.20 under `.pre-121`, 1.19 under `.pre-120`, 1.18 under `.pre-119`, 1.17 under `.pre-118`, 1.16 under `.pre-117`, 1.15 under `.pre-116`, 1.14 under `.pre-115`, 1.13 under `.pre-114`, 1.12 under `.pre-113`, 1.11 under `.pre-112`, 1.10 under `.pre-111`, 1.09 under `.pre-110`, 1.08 under `.pre-109`, 1.07 under `.pre-108`, 1.03 under `.pre-107`, 1.01 under `.pre-103`, 0.97 under `.pre-101` and 0.76 under `.pre-097`. Each keeps its older game and saves under `.pre-076`. All three use /home/player/hollow-crown-preview and a reversible [menu tile](TEKKO.md#home-menu). Down three times from Barrelwing, then A. Doom is under X → Left → Native. 0.49 verified the letter and wing color, Gannet, both records and the east-first ferry. 0.50 verified both jumps on the courier route and a trip through the flock on the installed game. 0.51 verified an unarmed watchtower visit, the farm and Long Road. The 0.31 measurements cover the story, Fox, Long Road, Kestrel, Crossing and Ridge. The original unit's previous 0.67 game and verified data snapshot carry the suffix `.pre-069`. Preserve the older `.pre-093`, `.pre-092`, `.pre-091`, `.pre-090`, `.pre-089`, `.pre-088`, `.pre-087`, `.pre-086`, `.pre-085`, `.pre-084`, `.pre-083`, `.pre-082`, `.pre-081`, `.pre-080`, `.pre-079`, `.pre-078`, `.pre-077`, `.pre-076`, `.pre-075`, `.pre-074`, `.pre-073`, `.pre-072`, `.pre-071`, `.pre-071a`, `.pre-067`, `.pre-066`, `.pre-061`, `.pre-060`, `.pre-059`, `.pre-057`, `.pre-0531`, `.pre-052`, `.pre-051`, `.pre-050`, `.pre-049`, `.pre-047`, `.pre-046`, `.pre-045`, `.pre-0431`, `.pre-042`, `.pre-041`, `.pre-040`, `.pre-039`, `.pre-038`, `.pre-037`, `.pre-036`, `.pre-035`, `.pre-034` and `.pre-031` recovery pairs too. The second ran a 200-frame startup and walk with an isolated profile. On the third, story and score (0.63), signs and lamps (0.68) ran with temporary profiles. All three menu hashes matched on their last checks. Keep the previous preview, menu backups and original saves. Recheck device identity and supervisor state before any further work. Never interrupt a game or automate input into a real profile. The test runner uses a temporary directory and the package includes its command traces.
 
 ## Current build
+
+1.33 is The Grumbling Peak. See [validation](VALIDATION.md#133--the-grumbling-peak).
+
+* **[How it works](ARCHITECTURE.md#the-grumbling-peak).**
+* **`PEAK=bits` with `WINGS="..."` and `build/sights`** photographs the peak at any moment. See `tests/sights.c`.
+* **Run `build/crown --hidden --proof-book` whenever a page is added to the bestiary.** It says which names don't fit.
+* **Windmere is nearly full:** 40,461 submitted triangles at the 95th percentile on readyornot, against a budget of 40,500. Measure before adding detail.
+* **Save format 29.** 1.33 took tag `0x20005a`. The next free save tag is `0x20005b`, the next free job is 61, contact is `0x1002d` and furniture is `0x60027`.
+* The local archive is `build/archive/Long-Road-1.33.tar.gz`.
+
+## Previous build · 1.32
 
 1.32 is Wings and Weather. See [validation](VALIDATION.md#132--wings-and-weather).
 

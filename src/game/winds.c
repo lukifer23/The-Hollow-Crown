@@ -36,7 +36,7 @@ bool validWinds(const Save *p) {
             return false;
     if ((w & SKY_PICKED && (w & EVERY_HOOK) != EVERY_HOOK) || (w & WINDS_TOLD && !(w & SKY_PICKED)))
         return false;
-    if (skyPicked(p) >= SKIES_TO_PICK || (skyPicked(p) && !(w & SKY_PICKED)))
+    if (skyPicked(p) >= SKIES_TO_PICK || (skyPicked(p) == SKY_STORMY && !(p->peak & PEAK_TOLD)) || (skyPicked(p) && !(w & SKY_PICKED)))
         return false;
     const int who = w / LAST_FLYER & 7;
     return who < WIND_FLYERS && (who != KIND_BLUEBELL || w & WINDS_TOLD) && (p->area != AIRING || w & LABEL_GOT << HANKY_LABEL);
@@ -53,6 +53,10 @@ bool windSiteOpen(const Save *p, int site) {
         return p->winds & LABEL_GOT << GOOSE_LABEL;
     if (site == HANKY)
         return p->winds & LABEL_GOT << HANKY_LABEL;
+    if (site == MUTTER_FOLK)
+        return p->peak & PEAK_ASKED;
+    if (site == BOOM_BOX)
+        return p->peak & PEAK_TOLD;
     if (site == ODDS_DRAWER)
         return (p->winds & EVERY_HOOK) == EVERY_HOOK;
     return p->winds & WINDS_ASKED;
@@ -145,6 +149,19 @@ const char *windVisit(Game *g, int site) {
         g->sound = CHIME;
         return NULL;
     }
+    if (site == MUTTER_FOLK) {
+        static const char *const said[] = {"DUDGEON, it says, across the top. 'Once in a lifetime. Fly in pairs. Count the thunder. If you can't see the hill, come home.'",
+                                           "'It feeds on five. HOWL. RAKE. HARROW. FLINT. TATTER.' Under each there's a row of notches, one for every time that somebody stopped it.",
+                                           "'The air glows first. Don't be under it.' That one's been cut twice as deep as all the others."};
+        static const char *const cut[] = {"There are riders down the side, each with a dragon. The last is three hundred years old. Then there's yours, and the wood's still pale.",
+                                          "HOWL. RAKE. HARROW. FLINT. TATTER. There's a new notch under all five, and a long one under DUDGEON."};
+        if (!(p->peak & PEAK_TOLD))
+            return turns(t, said, COUNT(said));
+        if (!(t->hello & 64)) // Yours first
+            t->hello |= 64, t->again = 0;
+        const int n = t->again++ % 5;
+        return n < 2 ? cut[n] : said[n - 2];
+    }
     if (site == PICNICKERS) {
         static const char *const said[] = {"I'm Prickle. This is Nettle. We're not allowed to pin the blanket down ourselves any more. Would you like a sandwich? It's been very high up.",
                                            "We waved at some geese. They waved back, and that's why they were second.", "Nettle says it was the best picnic ever. Nettle had their eyes shut."};
@@ -159,6 +176,8 @@ const char *windVisit(Game *g, int site) {
         static const char *const said[] = {"I'm Hanky! I only rain a bit. I did a puddle. Do you want to see it? It's gone. It was THERE.", "When I'm big I'm going to be a Tuesday."};
         return turns(t, said, COUNT(said));
     }
+    if (site == BOOM_BOX)
+        return boomBox(g);
     if (site == AIRING_OUT) {
         landHome(g);
         return NULL;

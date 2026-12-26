@@ -30,7 +30,7 @@ bool tunesWritten(int word, unsigned heard) { // None that nobody has written ye
 }
 bool knownTunes(const unsigned *heard) {
     // Saved by number. If one of these moves, everybody's tunes turn into other tunes.
-    _Static_assert(M_TITLE == 0 && M_HICCUPS == 67 && M_COMEIN == 70 && M_ONETWOTHREE == 73 && M_BUNNYHOP == 76 && M_SHHH == 79 && M_TIPTOP == 80 && M_LONGROAD == 82 && M_SMALLCLASS == 84 && M_SITSTILL == 85 && M_ROUNDWEGO == 86 && M_FOLDED == 87, "new ones go on the end");
+    _Static_assert(M_TITLE == 0 && M_HICCUPS == 67 && M_COMEIN == 70 && M_ONETWOTHREE == 73 && M_BUNNYHOP == 76 && M_SHHH == 79 && M_TIPTOP == 80 && M_LONGROAD == 82 && M_SMALLCLASS == 84 && M_SITSTILL == 85 && M_ROUNDWEGO == 86 && M_FOLDED == 87 && M_CROSS == 88 && M_ELEPHANTS == 89, "new ones go on the end");
     for (int i = 0; i < TUNE_WORDS; i++)
         if (!tunesWritten(i, heard[i]))
             return false;

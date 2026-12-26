@@ -57,6 +57,10 @@ bool folkMet(const Save *p, int k) {
     case FIZZ:
     case SLEET:
         return kindNoted(p, KIND_RUSTY + f->site - RUSTY);
+    case MUTTER_FOLK:
+        return p->peak & EVERY_MUTTER;
+    case BOOM_BOX:
+        return p->peak & BOOM_CALM;
     default:
         return metBefore(p, f->site) || (!f->pet && newsFrom(p, f->site));
     }

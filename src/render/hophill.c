@@ -511,7 +511,7 @@ void hillScene(const Game *g) {
         found(i, (V){k->x + lift[i][0], k->y + lift[i][1], k->z}, t);
     }
     figure(g, billowLook, (V){-3.6f, 0, -13.3f}, .5f, 6, 181);
-    if (g->page != TALK || (g->dialog != PICNICKERS && g->dialog != WOBBLE)) // She's behind you, looking over your shoulder
+    if (g->page != TALK || (g->dialog != PICNICKERS && g->dialog != WOBBLE && g->dialog != MUTTER_FOLK)) // She's behind you, looking over your shoulder
         hillCinder(g, t);
     kindRowScene(g, t);
     windHillScene(g, t);

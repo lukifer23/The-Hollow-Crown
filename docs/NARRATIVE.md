@@ -764,3 +764,14 @@ Hop Hill, 1.27.
 * **The geese never find out it was a race.** They think you were keeping them company.
 * **Hanky was crying because they were lost,** and stopped because somebody came. Nothing else needed fixing.
 * **Bluebell stays with the eggs until the story's over.** She waves. She isn't sad about it.
+
+## The Grumbling Peak
+
+1.33. A serious one. A storm stands on the peak and grows, and if nobody breaks it, it comes down on Hearthvale.
+
+* **It's weather.** Nobody sent it, it isn't angry with anybody, and it isn't lonely. Dudgeon's the name the post riders gave to the kind that comes once in a lifetime. The five squalls have names so that riders could shout which one was coming.
+* **Everybody's right to be worried.** Marn's calm because somebody has to be. Nobody makes a joke of it until it's over, and then not much of one.
+* **Breaking it and riding it out are both fine.** Neither gets a better ending, and nobody remarks on it.
+* **Nobody's name on the storm post is read out.** The last is three hundred years old. Don't say who it was.
+* **Nobody says who built the post,** or how the riders came to stop.
+* **What's in the hatbox is only what was left.** It isn't Dudgeon, and it isn't a pet.

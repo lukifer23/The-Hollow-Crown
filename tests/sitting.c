@@ -244,12 +244,15 @@ bool __wrap_frame(Game *g) {
         {"dabble", DABBLE, .day = 1}, {"tiddle", TIDDLE, .day = 1}, {"spout", MRS_SPOUT, .day = 1}, {"bilge", BILGE, .day = 1},
         {"thimble", THIMBLE, .day = 1}, {"grub", GRUB, .day = 1}, {"pockets", POCKETS, .day = 1}, {"whatsername", WHATSERNAME, .day = 1}, {"doohickey", DOOHICKEY, .day = 1}, {"soandso", SOANDSO, .day = 1}, {"overhead", OVERHEAD, .day = 1}, {"upsy", UPSY, .day = 1}, {"loft", UNCLE_LOFT, .day = 1}, {"puff", SMALL_CLOUD, 0, {4.4f, 0, -4.2f}, .75f, 1.25f, PI + .3f, 1},
         {"mizzle", MIZZLE, .day = 1}, {"rumble", RUMBLE, 0, {4.3f, .1f, 1.2f}, .5f, 1.5f, PI - .12f, 1},
-        {"flannel", FLANNEL, 0, {-4.4f, .35f, -.3f}, 1.15f, 2, 2.04f + PI + .15f, 1}, {"hanky", HANKY, 0, {3.9f, .3f, -2.2f}, .75f, 1.3f, 1.35f, 1}, {"picnickers", PICNICKERS, 0, {8.25f, .02f, -4.9f}, 1.1f, .9f, 1.2f, 1}, {"wobble", WOBBLE, 0, {8.6f, .02f, .4f}, .8f, 1.6f, 1.2f, 1},
+        {"flannel", FLANNEL, 0, {-4.4f, .35f, -.3f}, 1.15f, 2, 2.04f + PI + .15f, 1}, {"hanky", HANKY, 0, {3.9f, .3f, -2.2f}, .75f, 1.3f, 1.35f, 1}, {"picnickers", PICNICKERS, 0, {8.25f, .02f, -4.9f}, 1.1f, .9f, 1.2f, 1}, {"dudgeon", BOOM_BOX, 0, {-5, 1.05f, 1.7f}, .95f, 1.9f, 2.02f + PI + .1f, 1}, {"wobble", WOBBLE, 0, {8.6f, .02f, .4f}, .8f, 1.6f, 1.2f, 1},
         {"trumpet", OSIER_GOOSE, 0, {2.5f, 0, 6.75f}, .55f, 1.3f, PI + .6f, 1}};
     for (int i = 0; i < COUNT(extras); i++) {
         Extra e = extras[i];
         p.kinds = e.site >= KIND_SIT && e.site < KIND_HOME ? KINDS_ASKED : e.site >= WIND_BOARD && e.site <= WIND_END ? KIND_BITS : 0; // Out visiting, or it's all steam
         p.winds = e.site >= WIND_BOARD && e.site <= WIND_END ? WINDS_ASKED | EVERY_LABEL : 0;
+        p.peak = e.site == MUTTER_FOLK || e.site == BOOM_BOX ? PEAK_BITS : 0;
+        if (p.peak)
+            p.winds = WINDS_ASKED | EVERY_LABEL | EVERY_HOOK | SKY_PICKED | WINDS_TOLD | (e.site == BOOM_BOX ? SKY_STORMY * SKY_TODAY : 0);
         if (e.site == NOUGHT)
             e.at = (V){sites[NOUGHT].x, 0, sites[NOUGHT].z};
         if (sites[e.site].area == FIELD)

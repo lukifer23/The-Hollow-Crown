@@ -2479,6 +2479,23 @@ Saltwake is a walk south from Brindlewick on the salt road, and it's open from y
 
 </details>
 
+## The Grumbling Peak
+
+**You need to have finished Wings and Weather.** Then see Marn, at the inn. This one's a proper fight, and it's meant to be hard. If your dragon's had enough, you both go down to the hill to rest, and every squall you've broken stays broken. It's gentler on Story.
+
+![Four pictures: a dragon and rider flying up to a dark twisting squall with roof tiles going round in it, a storm towering over a mountain with one pale opening, five clouds lit up in a row to count the thunder by, and a carved wooden post on a green hill with a new pale notch beside each name](shots/peak/peak.jpg)
+
+* **Read the storm post first.** It's on the west side of Hop Hill. The old riders cut everything they knew into it.
+* **Then ring the bell on Hop Hill,** and choose the Grumbling Peak.
+* **Five squalls feed the storm.** Press **A** for your dragon's breath, and keep on till the squall breaks. It throws hail back.
+* **Or ride one out.** Fly up beside it, slow right down, lean into the wind and hold steady. Neither way's better than the other. You can't do both at once.
+* **Hail comes up and over.** Move, or press **X** for a loop.
+* **When there are two squalls gone, there's lightning.** The air glows first, in a ring, where it's going to land. Don't be there.
+* **Then there's Dudgeon.** Breathe into the pale place while it's open. When it closes, get well above it, or below. The last time, there are two rings of thunder.
+* **Or hold steady beside Dudgeon,** and count the beats from the flash to the thunder. When it's one, the middle's right overhead, and it's open.
+
+**When it's over,** there's a new name on the storm post, and Flannel has what's left strapped in a hatbox in the Airing Cupboard. Undo the strap for a storm in Hearthvale until morning.
+
 ## Wings and Weather
 
 **You need to have finished Ivi's page of dragons.** Then see Izzy, by the weather station in the northwest of Hearthvale. There's nothing in this story to fight, and you can't fall off.

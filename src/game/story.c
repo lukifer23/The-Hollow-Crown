@@ -207,6 +207,8 @@ void interact(Game *g, int i) {
     if (!latest)
         latest = windAsk(g, i);
     if (!latest)
+        latest = peakAsk(g, i);
+    if (!latest)
         latest = tellThread(g, i);
     if (!latest)
         latest = tellYear(g, i);

@@ -8,7 +8,7 @@ static Game t;
 static const unsigned settled = GOT_REPLY | SAW_WARM | MET_SCORCH | POOLS_RIGHT | EVERY_NEST | EVERY_CLASS;
 static void start(unsigned bits, int area) {
     Save p = beenEverywhere();
-    p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP, p.post = POST_BITS, p.warm = bits, p.kinds = p.winds = 0;
+    p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP, p.post = POST_BITS, p.warm = bits, p.kinds = p.winds = p.peak = 0;
     p.area = area, p.x = 0, p.z = area == WARM_ROCK ? -15.6f : area == OLD_ROAD ? 27.5f : 0, p.yaw = 0;
     const Save want = p;
     t = (Game){.p = p, .opt = {.mode = 1}};

@@ -3,7 +3,7 @@
 // The Weather Round, and who you can fly it with.
 const WindSpot windStart = {0, 14, -78}, windGate = {-26, 15, -46};
 const WindSpot windRings[RACE_RINGS] = {{-44, 17, -28}, {-62, 21, -6}, {-60, 26, 20}, {-42, 24, 40}, {-18, 17, 46}, {4, 13, 34}, {14, 17, 10}, {6, 21, -14}, {-10, 17, -34}};
-const WindSpot windGoals[WIND_GOALS] = {{-26, 15, -46}, {46, 12, -18}, {66, 28, 30}, {34, 19, 58}, {0, 20, 84}, {0, 10, -92}};
+const WindSpot windGoals[WIND_GOALS] = {{-26, 15, -46}, {46, 12, -18}, {66, 28, 30}, {34, 19, 58}, {0, 20, 84}, {0, 10, -92}, {-56, 18, 76}};
 // Where, how high the top is, and how wide. The fifth has a door in it
 const float cloudHeaps[CLOUD_HEAPS][4] = {{66, 26, 30, 11}, {-84, 18, -30, 12}, {-34, 9, 10, 10}, {28, 8, -52, 11}, {0, 32, 92, 15}, {-24, 22, 88, 11}, {25, 24, 88, 11}, {84, 12, -14, 10}, {-74, 14, 56, 12}, {-60, 8, -70, 11}, {62, 10, -66, 10}};
 const Flyer flyers[WIND_FLYERS] = {

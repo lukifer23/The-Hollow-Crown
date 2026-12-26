@@ -2234,3 +2234,10 @@ least(wings,"halfARainbow",(100,20,420,240),lambda r,g,b:b>190 and r<120 and 130
 least(wings,"wouldYouLikeASandwich",(60,40,560,240),lambda r,g,b:r>140 and g<90 and b<90,2500) # A tartan blanket
 assert len({wings[k].tobytes() for k in wings}) == 18
 print("PASS on top of all the cloud, and down again with a goose")
+peak = capture(("sixDays","theStormPost","overTheRound","fiveSqualls","holdSteady","tilesGoingRound","hail","darkestJustBefore","dudgeon","itsClosing","fromTheFlash","howManyBeats","rightOverhead","itLetsGo","neverTouchedUs","threeHundredYearsBelow","whatWasLeft"), width=640, route="build/peak.txt", index="build/peak-points.txt", verify=True)
+assert len({peak[k].tobytes() for k in peak}) == 17
+least(peak,"darkestJustBefore",(0,60,640,420),lambda r,g,b:r<110 and g<110 and b<140,90000) # It's dark up there
+least(peak,"itLetsGo",(0,60,640,420),lambda r,g,b:r>150 and r>b+15,60000) # And then it isn't
+least(peak,"howManyBeats",(150,60,490,330),lambda r,g,b:b>190 and r>150,2500) # Five of them, all lit
+least(peak,"theStormPost",(160,0,560,290),lambda r,g,b:r<80 and g<60 and b<60,700) # Cut deep
+print("PASS five squalls, one storm, and your name on a post")

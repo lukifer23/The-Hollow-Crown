@@ -5812,3 +5812,64 @@ Times are in milliseconds.
 * **The second wasn't plugged in when this was installed.** It has 1.28, and gets the newest build when it's back.
 * **Still to do by hand:** whether flying feels good in small hands, and whether anybody's thumbs get tired.
 * A fresh host build also completed `wings` at 271 coins and 2,933 XP. The separate navigation survey passed 98,304 trips with a maximum of 2,814 search nodes and 92 turns.
+
+## 1.33 · The Grumbling Peak
+
+It's bigger every night.
+
+![Four pictures: a dragon and rider flying up to a dark twisting squall with roof tiles going round in it, a storm towering over a mountain with one pale opening, five clouds lit up in a row to count the thunder by, and a carved wooden post on a green hill with a new pale notch beside each name](shots/peak/peak.jpg)
+
+### What's new
+
+* **The 57th story,** with two story cards and two tunes.
+* **A real fight in the sky,** against five squalls and the storm behind them, with hail, lightning and rings of thunder. Every part of it can be ridden out instead.
+* **The storm post on Hop Hill,** which tells you how it's done, and ends up with your name on it.
+* **A village that's worried.** The wind's up in Hearthvale until the storm's gone.
+* **Two new pages in the bestiary,** for the five squalls and for Dudgeon. The notice is on the board, the story is in the journal, and the new places are on the maps.
+* **A storm you can let out,** for a day at a time.
+
+This was a much sillier story to begin with. The game needed a serious one, so it was written again.
+
+A save has one new word in it. Older saves open as they were.
+
+### What the checks found before anybody else did
+
+* **You could fly straight through the mountain.** Now you slide round it, and round Dudgeon.
+* **It could be beaten in seven seconds.** Sitting close to it stopped it attacking, and you could still breathe on it. Now it's one or the other.
+* **The flat top of the storm hung low enough to fly into.** It's higher up now.
+* **Three names were too long for their pages in the bestiary.** One was in 1.29 and two were in 1.32. All of them were put right before those came out.
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-133).
+
+* All 250 gameplay checks passed natively, under ASan and UBSan, and on ARMv7 under emulation. The old save layouts and the sound checks passed. All 130 packaged journeys verified their rewards.
+* The storm checks cover seven dragons, three difficulty settings and both resolutions. A fresh build repeated the encounter checks and completed the headless and rendered peak route with 371 coins and 3,338 XP after reload.
+* The graphics checks covered 131 pictures, six visibility surveys and conversation framing for 124 speakers. The animation checks covered 67 people and 9,900 opponent poses. The flashing checks passed all 42,092 samples. The word checks read 14,438 lines.
+* All seven busy views fit their budgets. Windmere reached 40,461 and 40,163 submitted triangles at the 95th percentile on readyornot and dayout. These are sampled budgets. Individual frames can be higher.
+* Damaged saves across 11,358 points in 130 journeys included 266,111 spoiled records, all refused. Of 283,950 forged records, 245,129 were refused and 38,821 played safely.
+* Random input ran 130 simulated sessions of ten minutes each without a reported failure. The rotating interaction check covered 230,889 interactions at 4,784 moments in **45 of 130** journeys.
+* [Flight sequence](shots/peak/motion.jpg) sampled from 300 captured desktop frames at 480 wide. The four groups cover frames 39,245–39,443, 40,885–41,083, 41,404–41,482 and 41,903–42,021. Check the lightning warning, altitude cues and thumb comfort with human players.
+
+### Physical 1.33
+
+Both units ran the same standalone build under the supervisor, at 480 wide with sound enabled and a fresh card profile. After the peak route both verified 371 coins and 3,338 XP on reload. Neither installation changed. These are scripted runs.
+
+The play sample is 31,600 of 43,757 intervals on each unit. Times are in milliseconds.
+
+| Tekko and measurements | Play/s | Median | p95 | p99 | Longest play | Peak KiB |
+|---|---:|---:|---:|---:|---:|---:|
+| [Original](../benchmarks/tekko/1.33-original-peak-480.csv.gz) | 52.2 | 18.14 | 33.78 | 36.40 | 84.53 | 55,864 |
+| [Third](../benchmarks/tekko/1.33-third-peak-480.csv.gz) | 52.2 | 18.14 | 35.18 | 36.40 | 100.65 | 56,196 |
+
+Each run had 347 frames with save work. The timer sums synchronous requests in the frame, including preparing the snapshot and updating the notice board. The final column covers every phase, including menus and transitions.
+
+| Tekko | Save median | p95 | p99 | Max | Over 60 | Over 100 | Longest interval |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Original | 13.64 | 74.76 | 76.75 | 99.39 | 106 | 0 | 146.24 |
+| Third | 12.03 | 73.14 | 77.47 | 93.58 | 106 | 0 | 146.52 |
+
+* On the original the longest save work took 99.385 ms in a 107.428 ms transition interval (frame 3472). The longest interval was a transition (frame 14068) with 11.399 ms of save work.
+* On the third the longest save work took 93.580 ms in a 100.654 ms play interval (frame 5144). The longest interval was a transition (frame 14068) with 12.162 ms of save work.
+
+The local archive `Long-Road-1.33.tar.gz` is 42,729,303 bytes. SHA-256 is `1ebbdd2027cb2eda90ddfad319dcece735831e635945a415924bf3dc5d67153a`. The executable is `eed43644c2441768dc9f9b6bc2ef5401e543232119d495ffafd610fbb1ffb9ce`.
