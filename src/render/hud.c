@@ -527,6 +527,15 @@ void hud(Game *g) {
     case POT_FLIGHT:
         flightPanel(g);
         break;
+    case ROUND_PAGE:
+        roundPanel(g);
+        break;
+    case WING_PAGE:
+        wingPanel(g);
+        break;
+    case LABEL_PAGE:
+        labelPanel(g);
+        break;
     case WATCH_PAGE:
         watchPanel(g);
         break;

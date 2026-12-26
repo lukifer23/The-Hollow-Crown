@@ -2225,3 +2225,12 @@ least(kinds,"everybodyKeepStill",(0,60,640,280),lambda r,g,b:b>140 and r<130 and
 least(kinds,"everybodyKeepStill",(0,60,640,280),lambda r,g,b:r>140 and g<90 and b<80,2000)
 assert len({kinds[k].tobytes() for k in kinds}) == 12
 print("PASS six kinds of dragon, and nobody kept still")
+wings = capture(("itSaysStuck","practicingOnTheHill","mindTheLeaves","onTopOfAllTheCloud","nobodyToldTheGeese","twoHedgehogsAndAPicnic","rightOverTheTop","notLooking","somebodyLittleCrying","fourLabels","mindTheDrawers","veryPoliteAboutIt","onlyABitOfRain","halfARainbow","allTheSameHeight","wouldYouLikeASandwich","snowInWhateverMonthItIs","itWasACupboard"), width=640, route="build/wings.txt", index="build/wings-points.txt", verify=True)
+least(wings,"nobodyToldTheGeese",(0,60,640,420),lambda r,g,b:g>140 and g>r+12 and g>b+6,1200) # Green, for the ones you've been through
+least(wings,"onTopOfAllTheCloud",(0,280,640,420),lambda r,g,b:r>120 and g>120 and b>r+8,40000) # It's cloud all the way down
+least(wings,"mindTheDrawers",(160,10,500,240),lambda r,g,b:min(r,g,b)>205,14000) # Flannel's very white
+least(wings,"halfARainbow",(100,20,420,240),lambda r,g,b:r>190 and g<120 and b<110,500)
+least(wings,"halfARainbow",(100,20,420,240),lambda r,g,b:b>190 and r<120 and 130<g<190,300)
+least(wings,"wouldYouLikeASandwich",(60,40,560,240),lambda r,g,b:r>140 and g<90 and b<90,2500) # A tartan blanket
+assert len({wings[k].tobytes() for k in wings}) == 18
+print("PASS on top of all the cloud, and down again with a goose")

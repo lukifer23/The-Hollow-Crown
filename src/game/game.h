@@ -10,6 +10,7 @@
 #include "postroads.h"
 #include "warmrock.h"
 #include "kinds.h"
+#include "winds.h"
 #include "whatnext.h"
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
@@ -137,6 +138,9 @@ enum {
     MAKING_PAGE, // Fifteen things to make by hand
     POT_FLIGHT,  // Twelve rings of steam. See teapot.h
     POT_CHOICE,  // Where to? See sea.h
+    WING_PAGE,   // Who shall we go up with? See winds.h
+    ROUND_PAGE,  // Up there
+    LABEL_PAGE,  // Whose is this one?
     WATCH_PAGE,  // Sit very still. See kinds.h
     CLASS_PAGE,  // You're the teacher. See warmrock.h
     NEST_PAGE,
@@ -203,6 +207,7 @@ enum {
     Q_POST = 52,
     Q_WARM = 53,
     Q_KINDS = 54,
+    Q_WINDS = 55,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -427,6 +432,7 @@ enum {
     SORTING_ROOM = 118, // Under the old tower. See postroads.h.
     OLD_ROAD = 119,
     WARM_ROCK = 120, // Past the end of it. See warmrock.h.
+    AIRING = 121, // A cupboard, a long way up. See winds.h.
     AREAS
 };
 typedef struct {
@@ -1254,6 +1260,15 @@ enum {
     FIZZ,
     SLEET,
     KIND_END = KIND_PICTURE,
+    WIND_BOARD, // Wings and Weather. See winds.h
+    PICNICKERS,
+    WOBBLE,
+    AIRING_OUT,
+    FLANNEL,
+    HANKY,
+    AIR_DRAWER,
+    ODDS_DRAWER = AIR_DRAWER + WIND_LABELS,
+    WIND_END = ODDS_DRAWER,
     VISITOR_CHAIR, // One in every town. See news.h
     BOOK_STAND_SITE = VISITOR_CHAIR + CHAIRS, // In the cottage, if you've put it out
     LAST_SITE = BOOK_STAND_SITE,
@@ -1699,6 +1714,7 @@ typedef struct {
     PostTrip post;
     WarmTrip warm;
     KindTrip kinds;
+    WindTrip winds;
     int lastStory, storyTimer;
     bool regionChart, peopleChart;
     int chartPan; // -1 north, +1 Bellcut, +2 Saltwake, 0 follows the landmark
@@ -1932,6 +1948,33 @@ int nextOut(const Save *p); // Which site, or -1
 bool supperOn(const Save *p);
 bool supperHad(const Save *p);
 bool outingBlocks(const Save *p, int area, float x, float z, float r); // Only while they're here
+bool windsOpen(const Save *p); // Wings and Weather. See winds.h
+bool validWinds(const Save *p);
+int windLabels(const Save *p);
+bool flyerAsks(const Save *p, int i);
+int lastFlyer(const Save *p);
+int skyPicked(const Save *p);
+void shutDrawers(Save *p);
+int labelFor(int drawer);
+bool labelInHand(const Save *p, int who);
+bool windSiteOpen(const Save *p, int site);
+const Chapter *windChapter(const Save *p);
+const Task *windTask(const Save *p, int quest);
+const char *windHint(const Save *p, int quest);
+const char *windAsk(Game *g, int site);
+const char *windVisit(Game *g, int site);
+void wingInput(Game *g, unsigned hit);
+void labelInput(Game *g, unsigned hit);
+void windTick(Game *g);
+float roundFloor(float x, float z); // And weatherround.c
+bool goalOpen(const Save *p, int goal);
+int nextGoal(const Save *p);
+float raceLength(void);
+WindSpot geeseAt(float flown, float *yaw);
+WindSpot goalSpot(const Game *g);
+void leaveHill(Game *g);
+void landHome(Game *g);
+void roundInput(Game *g, Cmd c);
 bool kindsOpen(const Save *p); // Six kinds of dragon. See kinds.h
 bool validKinds(const Save *p);
 int kindNoted(const Save *p, int i);
@@ -3004,9 +3047,9 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { STORY_PRINTS = 70 };
+enum { STORY_PRINTS = 72 };
 // The last five woodcuts. The closing pages use them as well.
-enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE, TEN_PLATE, US_PLATE, LATE_PLATE, LAMP_PLATE, TOAST_PLATE, SMILE_PLATE, KINDS_PLATE, STILL_PLATE };
+enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE, TEN_PLATE, US_PLATE, LATE_PLATE, LAMP_PLATE, TOAST_PLATE, SMILE_PLATE, KINDS_PLATE, STILL_PLATE, ROUND_PLATE, DRAWER_PLATE };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 StoryCard finaleCard(const Save *p, int page);

@@ -15,7 +15,7 @@ static void tap(unsigned b) {
 }
 static Save stranger(void) { // Been everywhere, and somehow never said hello to anybody
     Save p = beenEverywhere();
-    p.kinds = 0;
+    p.kinds = p.winds = 0;
     p.amber = amberHousehold();
     p.knock |= MET_TANSY;
     p.folkMet[0] = p.folkMet[1] = p.folkMet[2] = p.folkMet[3] = 0;

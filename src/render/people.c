@@ -487,6 +487,7 @@ V handsNow[2]; // The same, for something to hold
 V shoulderNow; // Of whoever was drawn last, for somebody to sit on
 float guestHeight = 1; // For somebody who hasn't finished growing
 int guestFar; // One, plainer hands and face. Two, right across the square: same colors, simpler hair and coat.
+static const float SEAT_LIFT = .15f; // On a post dragon
 static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddle) {
     Rig r;
     Tailoring t = g->p.stitching;
@@ -572,6 +573,22 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
                    .turn = -.19f * bird.roll,
                    .roll = -.316f * bird.roll,
                    .tilt = -.29f * bird.roll};
+    } else if (saddle && (g->page == ROUND_PAGE)) { // Holding on, and leaning in
+        const WindTrip *w = &g->winds;
+        const float rush = clamp((w->speed - 6) / 12, 0, 1);
+        p = (Pose){.role = -1,
+                   .saddle = saddle,
+                   .seated = true,
+                   .speed = rush,
+                   .lift = SEAT_LIFT,
+                   .breath = p.breath,
+                   .elapsed = p.elapsed,
+                   .lean = .12f + .28f * rush + .2f * w->dive,
+                   .look = clamp(-9 * w->turn, -.5f, .5f),
+                   .turn = -.17f * w->bank,
+                   .roll = -.3f * w->bank,
+                   .turnSpeed = -.26f * w->bank,
+                   .tilt = -.29f * w->bank};
     } else if (saddle && g->p.area == KITE_SEA) {
         const Flight *f = &g->flight;
         float rush = clamp(f->speed / 20, 0, 1);

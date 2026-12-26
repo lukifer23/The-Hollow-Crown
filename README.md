@@ -6,9 +6,9 @@
 
 Walk, ride, glide and fly through an original 3D world. It's one player, made for children, and never needs the internet.
 
-* **55 stories** to follow, or ignore. Most have a way through without fighting, and anything dangerous has a red sign on it.
+* **56 stories** to follow, or ignore. Most have a way through without fighting, and anything dangerous has a red sign on it.
 * **35 waybells** to travel by, 20 fish to find, ten dinners to discover, eight businesses to own part of and a palace under the rug to fill.
-* **131 people and friends** to meet, and a book with a page for each of them.
+* **135 people and friends** to meet, and a book with a page for each of them.
 * **Four animals who are always pleased to see you,** a horse who comes when he's called, and dragons.
 * **No getting stuck.** Click a stick and it'll suggest five things to do, and light the way to whichever you pick.
 * **Nothing to buy** with real money, and nobody else can talk to whoever's playing.
@@ -24,6 +24,8 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 | Read or change the code | [How it's made](#engineering) |
 
 ## A look around
+
+![Four pictures: a silver dragon flying through a ring of cloud, a red dragon over a hedgehog picnic on a drifting blanket, a smiling cloud in glasses and an apron, and a round blue door in the side of an enormous cloud](docs/shots/wings/wings.jpg)
 
 ![Four pictures of dragons: a black one lighting a lamp in the forest, a silver one with a row of gold buttons, a pale blue one counting knots in the snow, and all six in a row on a hill with somebody behind an easel](docs/shots/sixkinds/sixkinds.jpg)
 
@@ -127,6 +129,7 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 | Version | What changed |
 |---|---|
+| **1.32 · Wings and Weather** | Choose a dragon and fly right over the top of the clouds. Race some geese, rescue a picnic, and find the cupboard where all the weather's kept. |
 | **1.31 · Six Kinds of Dragon** | Ivi's book has six pages that only say DRAGON. Sit very still, wait, and write down what each of them does. Then get all six to stand in a row for one picture. |
 | **1.30 · Safe and Sound Again** | No new story, and a lot of old things put right. You hold your sword properly, everybody looks at you when they talk, you can read what you've been given, and the game starts over a second sooner. |
 | **1.29 · Warm Rock** | Joss has written back, and somebody's come to fetch it. Past the end of the old road there are six post dragons, three baths, five eggs, and a very small class that needs a teacher. |

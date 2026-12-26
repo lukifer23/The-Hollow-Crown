@@ -905,11 +905,14 @@ void odysseyWalk(void) {
     assert(samePages(finishedStories(&g.p), firstPages(Q_KINDS)) && samePages(pendingStories(&g.p), onePage(Q_KINDS)));
     kindWalk();
     reached(Q_KINDS);
+    assert(samePages(finishedStories(&g.p), firstPages(Q_WINDS)) && samePages(pendingStories(&g.p), onePage(Q_WINDS)));
+    wingsWalk();
+    reached(Q_WINDS);
     assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT && !anyPages(g.index.missing));
-    mark("allFiftyFive");
+    mark("allFiftySix");
     press(B);
     press(X);
     assert(g.page == PLAY && strstr(g.msg, "All quests complete"));

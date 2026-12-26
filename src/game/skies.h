@@ -48,7 +48,8 @@ extern const char *const skyNames[SKIES];
     T(HIDEANDSEEK, "Keep Very Still") T(HEREICOME, "Here I Come") T(SHHH, "Somebody Knows Something") \
     T(TIPTOP, "Lesson One Is Up") T(FASTONES, "The Fast Ones") T(LONGROAD, "As Far as the Light Goes") \
     T(WARMROCK, "Warm as Toast") T(SMALLCLASS, "Up, Fetch, and Mind the Curtains") \
-    T(SITSTILL, "Sit Very Still")
+    T(SITSTILL, "Sit Very Still") T(ROUNDWEGO, "All the Way Round") \
+    T(FOLDED, "You Can't Fold Fog")
 #define TUNE_ID(id, name) M_##id,
 enum { TUNES(TUNE_ID) THEMES };
 _Static_assert(THEMES <= 32 * TUNE_WORDS, "One bit for every tune");

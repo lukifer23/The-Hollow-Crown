@@ -181,6 +181,11 @@ void oldRoadGround(void);
 void oldRoadScene(const Game *g);
 void warmGround(void); // Warm Rock. See warmrock.c
 void warmScene(const Game *g);
+bool roundUp(const Game *g); // Over the top of the cloud. See winds.c
+void weatherRound(const Game *g);
+void windHillScene(const Game *g, float t);
+void airingRoom(void);
+void airingScene(const Game *g);
 void warmFerry(const Game *g);
 const Color *postCoat(int i); // Six colors for each of them
 void kindScene(const Game *g, float t); // Whoever's visiting. See kinds.c

@@ -1351,3 +1351,17 @@ The dragons are Cinder's model in other colors. `drakeCoat` lends one drawing si
 `kindAct` says what a dragon is doing from the clock alone. The drawing, the card and the tests all ask it, so what you see is always what gets written down. `kindPlace` says where each dragon is today, and nothing else decides that.
 
 **Words in a save go in the order of their numbers.** The reader stops at one that's out of order, so a new one goes where its number says and not beside whatever it's like.
+
+## Wings and Weather
+
+[winds.c](../src/game/winds.c) has the story, the board and the cupboard. [weatherround.c](../src/game/weatherround.c) is the flying. [windplan.c](../src/game/windplan.c) says where everything is up there and how each dragon flies, and [render/winds.c](../src/render/winds.c) draws it.
+
+`p->winds` is 18 bits, under save tag `0x200059`: asked, four labels, whether you beat the geese, four hooks, the first drawer, finished, today's weather (three bits, gone at sunrise) and who you flew with last (three bits).
+
+**The Weather Round is a page and not a place.** You're still on Hop Hill as far as a save is concerned, so there's no such thing as being saved in midair.
+
+**The clouds are put away.** The sea and the eleven heaps are drawn once and kept on the graphics chip, and only drawn again when the light has changed by a tenth. `sunlit` gives them their colors, so they never go the color of a rock.
+
+`goalSpot` is what the arrow points at, what the D-pad flies you to, and what the tests aim for.
+
+**Nothing here needs drawing twice to be seen from both sides.** The graphics chip never hides the back of anything. Two sheets in one place can flicker.

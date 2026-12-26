@@ -744,6 +744,14 @@ void cameraUniforms(GLuint id, int a) {
         hazeOver(id, .93f * f, .66f * f, .58f * f, 100);
         return;
     }
+    if (a == AIRING) {
+        hazeOver(id, .86f, .91f, .98f, 90);
+        return;
+    }
+    if (a == HOP_HILL && eye.y > 50) { // And from on top of the cloud, further than that
+        hazeOver(id, .66f * f, .84f * f, .98f * f, 260);
+        return;
+    }
     if (a == HOP_HILL) { // You can see for miles
         hazeOver(id, .72f * f, .85f * f, .93f * f, 150);
         return;

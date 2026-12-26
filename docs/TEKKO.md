@@ -301,3 +301,4 @@ The game that was there before, and the saves that go with it, are kept beside e
 * **1.29:** the original (with 1.28 at `.pre-129`), the third (with 1.28 at `.pre-129`).
 * **1.30:** the original (with 1.29 at `.pre-130`), the third (with 1.29 at `.pre-130`).
 * **1.31:** the original (with 1.30 at `.pre-131`), the third (with 1.30 at `.pre-131`).
+* **1.32:** the original (with 1.31 at `.pre-132`), the third (with 1.31 at `.pre-132`).

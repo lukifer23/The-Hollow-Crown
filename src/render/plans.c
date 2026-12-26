@@ -1084,6 +1084,19 @@ void underMap(Game *g) {
                                            : "Somebody gray is standing up the path from the teapot. She's got a list.";
         break;
     }
+    case AIRING:
+        rect(mx(-4.8f), my(5), mx(4.8f) - mx(-4.8f), my(3.95f) - my(5), 0xd99a5a, 255);
+        rect(mx(4.9f), my(1.4f), mx(5.8f) - mx(4.9f), my(-.2f) - my(1.4f), 0xd99a5a, 255);
+        source(AIRING_OUT, I_HOME, CREAM);
+        source(FLANNEL, I_PEOPLE, CREAM);
+        source(HANKY, I_PEOPLE, CREAM);
+        for (int i = 0; i < WIND_LABELS; i++)
+            source(AIR_DRAWER + i, I_BOOK, p->winds & (unsigned)LABEL_HUNG << i ? TEAL : GOLD);
+        source(ODDS_DRAWER, I_SPARK, p->winds & WINDS_TOLD ? TEAL : MUTED);
+        line = (p->winds & EVERY_HOOK) != EVERY_HOOK ? "Four drawers, and four labels. Listen first, and then hang one up."
+               : p->winds & WINDS_TOLD               ? "One drawer a day. It's all back in its place by the morning."
+                                                     : "Every label's back on its hook. Flannel would like a word.";
+        break;
     case HOP_HILL:
         rect(mx(12.2f), my(7), mx(15.4f) - mx(12.2f), my(3.6f) - my(7), 0x5fb4d8, 255);
         rect(mx(-1.9f), my(19.6f), mx(1.9f) - mx(-1.9f), my(15.8f) - my(19.6f), 0xb98452, 255);
@@ -1097,6 +1110,9 @@ void underMap(Game *g) {
             source(HILL_LAMP + i, I_LAMP, p->hop & (unsigned)LAMP_LIT << i ? TEAL : GOLD);
         if (kindSiteOpen(p, KIND_PICTURE))
             source(KIND_PICTURE, I_BOOK, p->kinds & KINDS_DRAWN ? TEAL : GOLD);
+        for (int i = WIND_BOARD; i <= WOBBLE; i++) // And whoever came down again
+            if (windSiteOpen(p, i))
+                source(i, i == WIND_BOARD ? I_FAR : I_PEOPLE, i == WIND_BOARD ? p->winds & WINDS_TOLD ? TEAL : GOLD : CREAM);
         source(TALL_POST, I_SPARK, p->hop & STOOD_TALL ? TEAL : GOLD);
         source(HILL_BOARD, I_BOOK, CREAM);
         line = !(p->hop & MET_BILLOW) ? "Say hello by the round hut. She's the one with the clipboard."
@@ -1748,6 +1764,7 @@ void underMap(Game *g) {
           : p->area == SORTING_ROOM             ? "Under the old tower"
           : p->area == OLD_ROAD                 ? "The round door"
           : p->area == WARM_ROCK                ? "The old post road"
+          : p->area == AIRING                   ? "Down to Hop Hill"
           : p->area == SHED_ROOM                ? "Out to the fair"
           : hollowOf(p->area) >= 0              ? places[nuisances[hollowOf(p->area)].land].name
           : p->area == STARLESS                 ? "Fly home with Rime"

@@ -255,7 +255,7 @@ static void onTheRoad(char *list) {
         float x, z, face, ex, ey, ez, ew, ep;
         assert(sscanf(s, "%39s %x %f %f %f %19s %d %d %f %f %f %f %f", name, &bits, &x, &z, &face, what, &n, &clock, &ex, &ey, &ez, &ew, &ep) == 13);
         Save p = everywhere;
-        p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL, p.post = bits, p.warm = p.kinds = 0;
+        p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL, p.post = bits, p.warm = p.kinds = p.winds = 0;
         p.area = !strcmp(what, "road") || !strcmp(what, "puff") || !strcmp(what, "end") ? OLD_ROAD : SORTING_ROOM, p.x = x, p.z = z, p.yaw = face, p.clock = clock;
         p.flags |= COMPANION, p.resting = 0;
         static Game h;
@@ -370,6 +370,50 @@ static void helloAll(int from, int to) {
         fprintf(stderr, "CHAT %d %s\n", k, s->name);
     }
 }
+// WINGS="..." is Wings and Weather, with p->winds. Flying, "fly" n is who with, and x y z yaw is where. Otherwise n is who to talk to.
+static void onTheRound(char *list) { // name winds what n clock x y z yaw ticks, and a camera if you want one
+    for (char *s = strtok(list, ";"); s; s = strtok(NULL, ";")) {
+        char name[40], what[20];
+        int n, clock, ticks;
+        unsigned bits;
+        float x, y, z, face, ex, ey, ez, ew, ep;
+        assert(sscanf(s, "%39s %x %19s %d %d %f %f %f %f %d %f %f %f %f %f", name, &bits, what, &n, &clock, &x, &y, &z, &face, &ticks, &ex, &ey, &ez, &ew, &ep) == 15);
+        Save p = everywhere;
+        p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL | (n == ON_CINDER ? GROWN_UP : 0), p.post = POST_BITS, p.warm = WARM_BITS, p.kinds = KIND_BITS, p.winds = bits;
+        const bool round = !strcmp(what, "fly");
+        p.area = !strcmp(what, "field") ? FIELD : !strcmp(what, "room") || !strcmp(what, "drawer") || !strcmp(what, "map") ? AIRING : HOP_HILL, p.clock = clock, p.flags |= COMPANION, p.resting = 0;
+        if (round)
+            p.x = 4.4f, p.z = 3.4f;
+        else
+            p.x = x, p.z = z;
+        p.yaw = face;
+        static Game h;
+        h = (Game){.p = p, .opt = {.mode = 1, .res = 2, .steady = true}};
+        resume(&h, h.p);
+        h.p.x = p.x, h.p.z = p.z, h.p.yaw = h.face = face, h.page = PLAY;
+        if (round) {
+            leaveHill(&h);
+            h.p.winds = (h.p.winds & ~(7u * LAST_FLYER)) | (unsigned)n * LAST_FLYER;
+            h.winds.x = x, h.winds.y = y, h.winds.z = z, h.winds.yaw = face, h.winds.speed = 11;
+            h.winds.aboard = (bits & EVERY_LABEL) / LABEL_GOT & ~1u;
+        }
+        for (int t = 0; t < ticks; t++)
+            step(&h, (Cmd){.z = round ? 1 : 0, .hit = round && t == ticks - 9 ? A : 0});
+        h.notice = 0;
+        if (!strcmp(what, "talk") || !strcmp(what, "room") ? n > 0 : !strcmp(what, "drawer"))
+            interact(&h, n), h.speaking = 400;
+        else if (!strcmp(what, "pick"))
+            interact(&h, WIND_BOARD), h.winds.pick = n;
+        else if (!strcmp(what, "map"))
+            h.page = MAP;
+        for (int i = 0; i < 12; i++)
+            __real_frame(&h);
+        where = (V){ex, ey, ez}, toward = ew, tipped = ep, placed = ey != 0;
+        __real_frame(&h);
+        placed = false;
+        picture(name);
+    }
+}
 static void atWarmRock(char *list) {
     for (char *s = strtok(list, ";"); s; s = strtok(NULL, ";")) {
         char name[40], what[20];
@@ -378,7 +422,7 @@ static void atWarmRock(char *list) {
         float x, z, face, ex, ey, ez, ew, ep;
         assert(sscanf(s, "%39s %x %f %f %f %19s %d %d %f %f %f %f %f", name, &bits, &x, &z, &face, what, &n, &clock, &ex, &ey, &ez, &ew, &ep) == 13);
         Save p = everywhere;
-        p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL, p.post = POST_BITS, p.warm = bits, p.kinds = 0;
+        p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL, p.post = POST_BITS, p.warm = bits, p.kinds = p.winds = 0;
         p.area = !strcmp(what, "ferry") ? OLD_ROAD : !strcmp(what, "map") && n ? n : WARM_ROCK, p.x = x, p.z = z, p.yaw = face, p.clock = clock;
         p.flags |= COMPANION, p.resting = 0;
         static Game h;
@@ -514,6 +558,10 @@ bool __wrap_frame(Game *g) {
     }
     if (getenv("SIX")) {
         withSix(strdup(getenv("SIX")));
+        exit(0);
+    }
+    if (getenv("WINGS")) {
+        onTheRound(strdup(getenv("WINGS")));
         exit(0);
     }
     if (getenv("WARM")) {

@@ -23,6 +23,7 @@ void passTime(Save *p, int ticks) {
         skyMorning(p);
         petsMorning(p);
         hopMorning(p);
+        shutDrawers(p);
         snugMorning(p);
         potMorning(p);
         showMorning(p);
@@ -153,6 +154,19 @@ Weather weatherAt(const Save *p) {
         w.lying = 1;
         w.snow = fmaxf(w.snow, fmaxf(w.rain, .16f));
         w.rain = w.bow = w.rumble = 0;
+    }
+    if (skyPicked(p) && p->area != SPINE) { // Somebody's opened a drawer
+        const int sky = skyPicked(p);
+        w.cloud = w.rain = w.snow = w.fog = w.rumble = w.bow = 0;
+        w.wind = .22f;
+        if (sky == SKY_FOGGY)
+            w.fog = .85f, w.mist = .85f, w.wind = .08f;
+        else if (sky == SKY_SNOWY)
+            w.snow = .85f, w.lying = 1, w.cloud = .55f, w.wind = .1f;
+        else if (sky == SKY_RAINY)
+            w.rain = .85f, w.cloud = .8f, w.wind = .4f;
+        else if (sky == SKY_RAINBOW)
+            w.rain = .22f, w.cloud = .2f, w.bow = ease((w.sun - .3f) / .4f);
     }
     w.wind = fminf(w.wind, 1);
     return w;

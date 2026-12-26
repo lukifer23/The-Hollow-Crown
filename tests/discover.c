@@ -6,7 +6,7 @@
 
 // Can everything be found? The world map, the notices that aren't chapters,
 // the work from the newest places, and the pretty things on Vico's stall.
-static const Save everywhere = {.windows = 15, .post = POST_BITS, .warm = WARM_BITS, .kinds = KIND_BITS, .hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL, .made = SAW_SNOWFAIR | 4095u | 63u * HAS_LANTERN | 63u * LANTERN_UP | 5u * DISHES_OUT | FEASTED, .fairBest = 5 | 5 << 4 | 100 << 8, .lake = SAW_OSIER | 127u * GRANTED | 7u * RAISED | 7u * SAW_LAKE | BASKET_MADE | MY_BOAT | ALL_HOME, .together = ((1u << ALL_TRICKS) - 1) * KNOWS | CIRCUS_DONE, .parlors = 0xffffu | STORY_SHELF, .band = BAND_MET | 255u * TUNE_KNOWN | BAND_PLAYED, .spied = (1u << OUTINGS) - 1, .snug = SAW_SNUG | LIT_ONCE, .games = 7u * HUNG, .second = SECOND_BITS, .thanks = THANKS_BITS, .threads = THREAD_BITS, .year = YEAR_BITS & ~(YEAR_WEDGED | 3u << YEAR_NOW | 7u << YEAR_DAYS), .news = {~0u, ~0u, (1u << (NEWS_LAST - 64)) - 1}, .pot = 63 << STAR_JAM, .show = BEEN_TO_SHOW | 6u << RED_RIBBONS | 3u << JUDGES_PLEASED, .showbook = RED_RIBBON << BEST_RIBBON, .tackle = MET_FATHOM | OWNS_FLOAT, // Ten fish, all of them small
+static const Save everywhere = {.windows = 15, .post = POST_BITS, .warm = WARM_BITS, .kinds = KIND_BITS, .winds = WIND_BITS & ~(7 * SKY_TODAY | 7 * LAST_FLYER), .hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL, .made = SAW_SNOWFAIR | 4095u | 63u * HAS_LANTERN | 63u * LANTERN_UP | 5u * DISHES_OUT | FEASTED, .fairBest = 5 | 5 << 4 | 100 << 8, .lake = SAW_OSIER | 127u * GRANTED | 7u * RAISED | 7u * SAW_LAKE | BASKET_MADE | MY_BOAT | ALL_HOME, .together = ((1u << ALL_TRICKS) - 1) * KNOWS | CIRCUS_DONE, .parlors = 0xffffu | STORY_SHELF, .band = BAND_MET | 255u * TUNE_KNOWN | BAND_PLAYED, .spied = (1u << OUTINGS) - 1, .snug = SAW_SNUG | LIT_ONCE, .games = 7u * HUNG, .second = SECOND_BITS, .thanks = THANKS_BITS, .threads = THREAD_BITS, .year = YEAR_BITS & ~(YEAR_WEDGED | 3u << YEAR_NOW | 7u << YEAR_DAYS), .news = {~0u, ~0u, (1u << (NEWS_LAST - 64)) - 1}, .pot = 63 << STAR_JAM, .show = BEEN_TO_SHOW | 6u << RED_RIBBONS | 3u << JUDGES_PLEASED, .showbook = RED_RIBBON << BEST_RIBBON, .tackle = MET_FATHOM | OWNS_FLOAT, // Ten fish, all of them small
                                 .shoal = {4 | 30 << 7 | 14 << 14 | 20 << 21, 18 | 22 << 7 | 10 << 14 | 10 << 21, 12 | 12 << 7}, .cottage = 127, .company = 7 | 63 * DID_FAVOR, .club = IN_CLUB | 15u << CLUB_MARKS | 15u << (CLUB_MARKS + 7) | 15u << (CLUB_MARKS + 14), .homes = 63 | ALL_KITTENS | MET_TIBB | CATS_HOME, .z = -27, .hp = 100, .area = FIELD, .gold = 2000, .xp = 900, .flags = ARMED | BOSS | HATCH | PAID | DEED, .puzzle = 3, .weapon = SWORD,
                                 .knock = ENTERED_BOUGH | MET_JOSS, .frost = FROST_KNOWN, .crypt = CRYPT_BITS, .briar = BRIAR_BITS, .wild = WILD_BITS, .court = COURT_BITS,
                                 .inn = INN_OPENED | (CELLAR_HOARD * 2 - READ_CELLAR) | (HIRED_FIG * 2 - 1),
@@ -49,7 +49,17 @@ int leadsTo(int site) {
         for (int tide = 0; tide < 2 && known[site] < 0; tide++) { // The coast has two ways of being
             p.coast ^= SEA_OUT;
             resume(&g, p);
-            if (throughDoor(site))
+            if (site == WIND_BOARD) { // It's a bit further than a door. Somebody flies you
+                g.p.area = p.area, g.p.x = p.x, g.p.z = p.z, g.page = PLAY;
+                interact(&g, site);
+                step(&g, (Cmd){.hit = A});
+                while (g.page == ROUND_PAGE && g.winds.goal != GO_CUPBOARD)
+                    step(&g, (Cmd){.hit = RIGHT});
+                for (int n = 0; n < 60 * 60 && g.page == ROUND_PAGE; n++)
+                    step(&g, (Cmd){.hit = n ? 0 : UP});
+                if (g.page == PLAY && g.p.area != p.area)
+                    known[site] = g.p.area + 1;
+            } else if (throughDoor(site))
                 known[site] = g.p.area + 1;
         }
     }
@@ -97,13 +107,13 @@ void worldMapChecks(void) {
             assert(abs(s->x - farStops[j].x) > 28 || abs(s->y - farStops[j].y) > 28);
     }
     // Five places had a page of their own that nobody could open. You got the village's
-    static const int lost[] = {OSIER_TOWN, SNOW_FAIR, HOP_HILL, OLD_ROAD, WARM_ROCK, GULLY, GLASS_COAST, KINGS_REST, HIGH_TIDE, BACK_YARD, SHED_ROOM};
+    static const int lost[] = {OSIER_TOWN, SNOW_FAIR, HOP_HILL, OLD_ROAD, WARM_ROCK, AIRING, GULLY, GLASS_COAST, KINGS_REST, HIGH_TIDE, BACK_YARD, SHED_ROOM};
     for (int i = 0; i < COUNT(lost); i++)
         assert(ownMap(lost[i]));
     assert(!ownMap(FIELD) && !ownMap(HOME) && !ownMap(INN) && !ownMap(WINDMERE) && !ownMap(SPINE) && !ownMap(TRAINING));
     // Every room belongs somewhere.
     for (int a = OWLHOLD; a < AREAS; a++)
-        assert((farStopOf(a) == MAP_VALE) == (houseOf(a) >= 0 || ownRoom(a) || a == SNOW_FAIR || a == SHED_ROOM || a == HOP_HILL || a == SORTING_ROOM || a == OLD_ROAD || a == WARM_ROCK || (callOf(a) >= 0 && callTown(callOf(a)) == FIELD))); // Sixteen of them are out in the vale
+        assert((farStopOf(a) == MAP_VALE) == (houseOf(a) >= 0 || ownRoom(a) || a == SNOW_FAIR || a == SHED_ROOM || a == HOP_HILL || a == SORTING_ROOM || a == OLD_ROAD || a == WARM_ROCK || a == AIRING || (callOf(a) >= 0 && callTown(callOf(a)) == FIELD))); // Sixteen of them are out in the vale
     needleWalks();
 
     // Open it from the pause menu, choose King's Rest, and follow.
@@ -177,7 +187,7 @@ void boardChecks(void) {
     static const int chapters[] = {Q_KEEPER, Q_EMBER, Q_DEEP, Q_COAST, Q_CITY, Q_MEETING};
     for (int i = 0; i < COUNT(chapters); i++) {
         Save p = everywhere;
-        p.isles = p.teapot = p.wave = p.playtime = p.topsy = p.um = p.skyful = p.post = p.warm = p.kinds = p.us[0] = p.us[1] = 0;
+        p.isles = p.teapot = p.wave = p.playtime = p.topsy = p.um = p.skyful = p.post = p.warm = p.kinds = p.winds = p.us[0] = p.us[1] = 0;
         if (chapters[i] < Q_MEETING)
             p.table = 0, memset(p.news, 0, sizeof p.news);
         if (chapters[i] < Q_CITY)
@@ -339,7 +349,7 @@ void boardChecks(void) {
                 packUs(&p, (const signed char[US_STARS]){21, 11, 22, 24, 15, 25, 45, 41, 31}, 14);
                 break;
             case SIDE_LESSONS:
-                p.hop = p.post = p.warm = p.kinds = 0;
+                p.hop = p.post = p.warm = p.kinds = p.winds = 0;
                 break;
             case SIDE_CHAIRS:
                 p.news[2] &= (1u << (NEWS_FOLK - 64)) - 1;
@@ -686,8 +696,8 @@ static void stepsAgree(Save p, int *stories) {
             resume(&g, there);
             const Task *step = questStep(&g, quest);
             int next = step->site >= 0 && step->site < SITES && sites[step->site].area == at && wayTo(step->site) >= 0 ? leadsTo(step->site) : -1;
-            if (((quest == Q_WAVE && p.wave) || (quest == Q_PLAY && p.playtime) || (quest == Q_TOPSY && p.topsy) || (quest == Q_UM && p.um) || (quest == Q_SKYFUL && p.skyful) || (quest == Q_POST && p.post) || (quest == Q_WARM && p.warm) || (quest == Q_KINDS && p.kinds)) && next >= 0) {
-                int own = (quest == Q_KINDS ? kindChapter(&p) : quest == Q_WARM ? warmChapter(&p) : quest == Q_POST ? postChapter(&p) : quest == Q_SKYFUL ? skyfulChapter(&p) : quest == Q_UM ? umChapter(&p) : quest == Q_TOPSY ? topsyChapter(&p) : quest == Q_PLAY ? playChapter(&p) : seaChapter(&p))->task.site;
+            if (((quest == Q_WAVE && p.wave) || (quest == Q_PLAY && p.playtime) || (quest == Q_TOPSY && p.topsy) || (quest == Q_UM && p.um) || (quest == Q_SKYFUL && p.skyful) || (quest == Q_POST && p.post) || (quest == Q_WARM && p.warm) || (quest == Q_KINDS && p.kinds) || (quest == Q_WINDS && p.winds)) && next >= 0) {
+                int own = (quest == Q_WINDS ? windChapter(&p) : quest == Q_KINDS ? kindChapter(&p) : quest == Q_WARM ? warmChapter(&p) : quest == Q_POST ? postChapter(&p) : quest == Q_SKYFUL ? skyfulChapter(&p) : quest == Q_UM ? umChapter(&p) : quest == Q_TOPSY ? topsyChapter(&p) : quest == Q_PLAY ? playChapter(&p) : seaChapter(&p))->task.site;
                 next = step->site == own ? -1 : potToward(step->site, sites[own].area) >= 0 ? potToward(step->site, sites[own].area) : next;
             }
             if (next < 0 || been[next])

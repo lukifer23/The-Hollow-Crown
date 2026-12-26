@@ -2479,6 +2479,31 @@ Saltwake is a walk south from Brindlewick on the salt road, and it's open from y
 
 </details>
 
+## Wings and Weather
+
+**You need to have finished Ivi's page of dragons.** Then see Izzy, by the weather station in the northwest of Hearthvale. There's nothing in this story to fight, and you can't fall off.
+
+![Four pictures: a silver dragon flying through a ring of cloud, a red dragon over a hedgehog picnic on a drifting blanket, a smiling cloud in glasses and an apron, and a round blue door in the side of an enormous cloud](shots/wings/wings.jpg)
+
+* **Ring the bell on Hop Hill.** Choose who you'd like to go up with. They're all good at something different.
+* **Four labels have blown away.** Your journal and the arrow say where each of them has got to, and you can go in any order.
+* **The geese don't know it's a race.** You get their label for going all the way round, whoever's first.
+* **If somebody's stuck, go gently.** Pull back to slow right down, and stay beside them until the bar's full.
+* **Then find the cupboard.** Listen at each drawer, and hang up the label you think it is. A wrong one only falls off.
+
+| To | Press |
+|---|---|
+| Steer, speed up and slow down | The stick |
+| Go up or down | Y or B |
+| Flap, for a push | A |
+| Loop the loop | X |
+| Choose somewhere, and be taken there | Left or right on the D-pad |
+| Go home | Hold down on the D-pad |
+
+**Once all four labels are up, you can choose the weather.** Open a drawer for fog, sun, snow or rain. It lasts in Hearthvale, Windmere and Bellwater until the sun comes up. There's half a rainbow in the odds and ends.
+
+Cinder can take you too, if she's had her growing-up lesson. Bluebell comes once the story's finished and somebody else can mind the eggs.
+
 ## Six Kinds of Dragon
 
 **You need to have been to Warm Rock** and given Parcel the letter. Then see Ivi in Hearthvale. There's nothing in this story to fight.

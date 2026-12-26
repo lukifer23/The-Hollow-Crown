@@ -467,8 +467,8 @@ void scene(Game *g) {
     if (chairSat(g) >= 0 || (g->page == TALK && g->dialog == SNUG_CHAIR)) // Whatever that town's own camera thinks
         portrait = portraitCamera(g);
     heartToHeart = (portrait && g->page == TALK && hasFolkPage(kindFolk(g->dialog))) || g->page == WATCH_PAGE;
-    eyesOnly = g->page == WATCH_PAGE || (g->page == TALK && g->dialog >= KIND_SIT && g->dialog <= KIND_PICTURE);
-    bool showPlayer = !portrait && !rowing(g) && g->page != FAIR_GAME && g->page != MAKING_PAGE && g->page != POT_FLIGHT && !potScene(g) && (g->page != TITLE || coverTraveler(g)) && (g->cart.active || g->line.active || g->page == SKATING ||
+    eyesOnly = g->page == WATCH_PAGE || (g->page == TALK && g->dialog >= KIND_SIT && g->dialog <= WIND_END);
+    bool showPlayer = !portrait && !rowing(g) && g->page != FAIR_GAME && g->page != MAKING_PAGE && g->page != POT_FLIGHT && g->page != ROUND_PAGE && g->page != LABEL_PAGE && !potScene(g) && (g->page != TITLE || coverTraveler(g)) && (g->cart.active || g->line.active || g->page == SKATING ||
                                     dist(eye.x - p.x, eye.z - p.z) > room);
     if (showPlayer && g->cart.active)
         brakeCart(g, -1);
@@ -514,6 +514,8 @@ void scene(Game *g) {
         if (g->page == TALK && i == g->dialog && (a == ROUND_ROOM || i == RIME_QUAY)) // Not in front of his face
             continue;
         if (i >= NOUGHT && i <= RUNAWAY + 2) // They do their own glowing
+            continue;
+        if (i >= WIND_BOARD && i <= WIND_END && (g->page == LABEL_PAGE || g->page == WING_PAGE || g->page == ROUND_PAGE || g->page == TALK)) // Or in front of a drawer
             continue;
         if ((i >= FOLD_SHEEP && i < FOLD_SHEEP + CLOUD_SHEEP) || (i >= TEA_BALL && i < TEA_BALL + TEA_BALLS) || (g->page == TALK && (a == HALFWAY || a == DRIP_END || a == HIGH_TIDE || a == DAWDLE || a == LONG_HALLWAY || a == TOPSY || a == TOPSIDE || a == UM || a == BACK_CUPBOARD || a == DARK_BIT || a == HOP_HILL) && i == g->dialog) || (i >= SMALL_CLOUD && i < SMALL_CLOUD + SMALL_CLOUDS && cloudInLine(g, i - SMALL_CLOUD)))
             continue;
@@ -887,7 +889,9 @@ void scene(Game *g) {
     else if (a == BACK_CUPBOARD)
         cupboardScene(g);
     else if (a == HOP_HILL)
-        hillScene(g);
+        (roundUp(g) ? weatherRound : hillScene)(g);
+    else if (a == AIRING)
+        airingScene(g);
     else if (a == SORTING_ROOM)
         officeScene(g);
     else if (a == WARM_ROCK)

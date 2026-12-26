@@ -269,6 +269,18 @@ static void menu(Game *g, Cmd c) {
         potChoiceInput(g, c.hit);
         return;
     }
+    if (g->page == ROUND_PAGE) {
+        roundInput(g, c);
+        return;
+    }
+    if (g->page == WING_PAGE) {
+        wingInput(g, c.hit);
+        return;
+    }
+    if (g->page == LABEL_PAGE) {
+        labelInput(g, c.hit);
+        return;
+    }
     if (g->page == WATCH_PAGE) {
         watchInput(g, c.hit);
         return;
@@ -786,6 +798,7 @@ static void playTick(Game *g, Cmd c) {
     postTick(g);
     warmTick(g);
     kindTick(g);
+    windTick(g);
     if (g->saved)
         g->saved--;
     if (g->respond)

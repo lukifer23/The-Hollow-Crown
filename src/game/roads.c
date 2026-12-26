@@ -204,6 +204,13 @@ const Task *roadTo(int from, int to) {
     static const Task stile = {0, HILL_STILE, "The stile, on the west side of the yard"}, offHill = {0, HILL_OUT, "Over the stile, and home"};
     static const Task office = {0, OFFICE_DOOR, "The door under the tower"}, offOffice = {0, OFFICE_OUT, "Out to Hop Hill"}, oldRoad = {0, ROAD_DOOR, "The round door"}, offRoad = {0, ROAD_BACK, "Back to the post office"};
     static const Task warmIn = {0, WARM_RIDE, "Down the old road, with Parcel"}, warmOut = {0, WARM_HOME, "Back to the old post road"};
+    static const Task airIn = {0, WIND_BOARD, "Ring for a ride"}, airOut = {0, AIRING_OUT, "Fly down to Hop Hill"};
+    if (from == AIRING && to != from)
+        return &airOut;
+    if (from == HOP_HILL && to == AIRING)
+        return &airIn;
+    if (to == AIRING && from != to)
+        to = HOP_HILL;
     if (from == WARM_ROCK && to != from)
         return &warmOut;
     if (from == OLD_ROAD && to != from)

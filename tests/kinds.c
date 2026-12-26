@@ -7,7 +7,7 @@
 static Game t;
 static void start(unsigned bits, int area) {
     Save p = beenEverywhere();
-    p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP, p.post = POST_BITS, p.warm = WARM_BITS, p.kinds = bits, p.sunrises = 1;
+    p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP, p.post = POST_BITS, p.warm = WARM_BITS, p.kinds = bits, p.winds = 0, p.sunrises = 1;
     p.area = area, p.x = 0, p.z = area == WARM_ROCK ? -15.6f : area == HOP_HILL ? -9 : 0, p.yaw = 0;
     const Save want = p;
     t = (Game){.p = p, .opt = {.mode = 1}};
@@ -98,7 +98,7 @@ static void sitting(void) {
         }
         assert(t.page == TALK && t.dialog == KIND_SIT + i && kindNoted(&t.p, i) == 7);
         readable(t.msg);
-        assert(folkMet(&t.p, FOLK_PAGES - 1) || i != KIND_SLEET);
+        assert(folkMet(&t.p, 131 - 1) || i != KIND_SLEET);
         for (int k = 0; k < 4 && n < KIND_COUNT - 1; k++)
             at(KIND_SIT + i);
     }

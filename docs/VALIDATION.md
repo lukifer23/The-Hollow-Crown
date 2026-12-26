@@ -5749,3 +5749,66 @@ Times are in milliseconds.
 * **Installed on the original, over 1.30**, without playing the journey, since it's the same hardware. Its saves were copied off first. The saves were the same to the last byte after installing and starting. It started in 1,940 ms, and keeps 1.30 at `.pre-131`.
 * **The second wasn't plugged in when this was installed.** It has 1.28, and gets the newest build when it's back.
 * **Still to do by hand:** whether it's fun to sit still, and whether anybody guesses a kind before the book says.
+
+**Reading the timings.** The table covers only rows marked `play`. Across all 34,218 frames the maximum was 141.226 ms. Frame 5,012 was a transition, with 99.739 ms inside `finishSave` and 106.032 ms between presentations. Of the 106 intervals with more than 60 ms of save work, 56 were transitions, 41 were play and nine were menu. The timer includes the notice board update after the durable write. The CSV aggregates calls within a frame. The second unit ran the isolated trace before the installation phase and kept 1.28.
+
+## 1.32 · Wings and Weather
+
+On top of all the cloud.
+
+![Four pictures: a silver dragon flying through a ring of cloud, a red dragon over a hedgehog picnic on a drifting blanket, a smiling cloud in glasses and an apron, and a round blue door in the side of an enormous cloud](shots/wings/wings.jpg)
+
+### What's new
+
+* **The 56th story,** with two story cards and two tunes.
+* **Flying, properly.** Seven dragons who each fly differently, a loop, and a way of being taken anywhere if you'd rather sit back.
+* **A race, three rescues and a new place,** the Airing Cupboard.
+* **You can choose the weather,** for a day at a time.
+* **Four new pages in the bestiary.** The notice is on the board, the story is in the journal, and the new places are on the maps.
+
+The optional Weather Round record adds a tag and one data word to format 29. Older saves open as they were.
+
+### What the checks found before anybody else did
+
+* **The journal gave up in the cupboard.** If you were following any other story, it didn't say how to get out. It does now.
+* **A test tool had stopped building.** The one that looks for flashing had a name in it that 1.30 also used. It's put right in 1.30 and 1.31 as well, before either of them had their full run.
+* **Double sheets.** The goose's wings and the washing were each drawn twice in one place, and could have flickered.
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-132).
+
+* **Every route and check: 248 of 248,** and 248 of 248 with the memory and arithmetic checkers on.
+* **Pictures:** all five parts of the graphics checks, 130 different pictures among them, and all six parts of the visibility survey.
+* **Busy views:** all seven places are inside their limits, and no limit moved.
+* **Flashing:** nothing flashes, in 41,267 looks at every journey.
+* **Filming and jumps:** 67 people, none of them moving badly, and nobody jumps. 9,900 poses for whoever you're up against.
+* **Packaged journeys:** 129 of 129 play from start to finish with their rewards checked.
+* **Rough handling:** 11,040 moments from 129 journeys. 258,990 spoiled saves and none of them opened. Of 276,000 forged ones, 237,910 were refused and 38,090 opened and played safely.
+* **Automated input stress** ran 129 ten-minute simulations without a reported failure. Human playtesting is still open.
+* **Looking at everything within reach,** in a rotating sample of 44 of the 129 journeys: 222,906 things from 4,654 moments, and none of them caused any trouble.
+* **Words:** 14,339 lines read, no slips.
+* **Old saves:** every layout since the first opens.
+* **ARMv7, under emulation:** all 248 routes and checks, the old saves and the sound.
+* **Talking to people:** all 122 who can talk are in view when they do.
+* **It took more than one go.** The board on Hop Hill has a little cap on one of its posts, and the top of the cap was exactly level with the top of the post, so it flashed. It's a bit higher now, and the pictures, the jumps, the filming and the flashing were all run again from the start.
+
+The package is 42.3 MB, SHA-256 `dfb8719ddf19ebab2d1143da71085dad7d4b452f69fa3a02aa08034e9691e84e`.
+
+### Physical 1.32
+
+The original Tekko ran an automated controller replay at 480 wide with sound, from an isolated folder before installation. It used a disposable traveler. The table covers the 29,844 frames marked `play`. The Weather Round itself is grouped with menu frames in this build.
+
+| | Per second | Median | 95th | 99th | Worst |
+|---|---|---|---|---|---|
+| [`wings`, playing, on the original](../benchmarks/tekko/1.32-original-wings-480.csv.gz) | 52.5 | 18.1 | 20.7 | 36.4 | 89.7 |
+
+Times are in milliseconds.
+
+* **The Weather Round** covered four labels, the goose race, four matching hooks, the odds drawer and a day of snow. The rewards survived reloading.
+* **Saving and memory.** 319 frames with save work, 14 ms in the middle, 75 at the 95th and 95 at worst. 106 took over 60 ms and 0 over 100, and the picture waits for each one. Peak RSS was 56,048 KiB. Across all 38,024 frames the worst interval was 147.697 ms. The longest save was in transition frame 9,350 (94.983 of 100.775 ms).
+* **Installed on the third, over 1.31**, with a startup check only. Its saves were copied off first. The saves were the same to the last byte after installing and starting. It started in 1,957 ms, and keeps 1.31 at `.pre-132`.
+* **Installed on the original, over 1.31**, after the isolated test. Its saves were copied off first. The saves were the same to the last byte after installing and starting. It started in 1,924 ms, and keeps 1.31 at `.pre-132`.
+* **The second wasn't plugged in when this was installed.** It has 1.28, and gets the newest build when it's back.
+* **Still to do by hand:** whether flying feels good in small hands, and whether anybody's thumbs get tired.
+* A fresh host build also completed `wings` at 271 coins and 2,933 XP. The separate navigation survey passed 98,304 trips with a maximum of 2,814 search nodes and 92 turns.

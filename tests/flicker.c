@@ -547,6 +547,39 @@ int main(int argc, char **argv) {
         }
         country = FIELD;
     }
+    if (MINE(333)) { // On top of the cloud, down on the hill, and in the cupboard with each of the drawers open
+        const unsigned all = WINDS_ASKED | EVERY_LABEL | EVERY_HOOK | SKY_PICKED | WINDS_TOLD;
+        for (int k = 0; k < 6 + SKIES_TO_PICK; k++) {
+            const int sky = k - 6;
+            g = (Game){0};
+            g.p = (Save){.hp = 100, .weapon = SWORD, .flags = ARMED | DEED | HATCH, .drakeBond = 5, .hop = HOP_BITS & ~BROUGHT_ONE & ~GROWN_UP, .post = POST_BITS, .warm = WARM_BITS, .kinds = KIND_BITS, .winds = k < 4 ? WINDS_ASKED : all | (sky > 0 ? sky * SKY_TODAY : 0)};
+            g.page = PLAY, g.poseTime = 77 + 40 * k;
+            nv = printCount = 0;
+            if (k < 5) { // Flying, by all three of them, and home
+                static const WindSpot from[] = {{-20, 16, -62}, {40, 13, -26}, {56, 28, 18}, {22, 19, 44}, {0, 20, 62}};
+                country = HOP_HILL, wide = deep = 200, allowed = .3f; // Clouds go into each other. It's what they're for
+                g.p.area = country, g.page = ROUND_PAGE;
+                g.winds = (WindTrip){.x = from[k].x, .y = from[k].y, .z = from[k].z, .yaw = .5f, .speed = 12, .ring = k, .racing = !k, .flown = 30};
+                eye = (V){from[k].x - 4, 70 + from[k].y + 3.4f, from[k].z - 8}, yaw = .5f, pitch = .2f;
+                weatherRound(&g);
+            } else if (k == 5) {
+                country = HOP_HILL, wide = deep = 40, allowed = .012f;
+                g.p.area = country, g.p.x = 4, g.p.z = 1;
+                eye = (V){2, 2.4f, 0}, yaw = 1.4f, pitch = .2f;
+                windHillScene(&g, g.poseTime * DT);
+            } else {
+                country = AIRING, wide = 8, deep = 7, allowed = .012f;
+                g.p.area = country, g.p.x = 0, g.p.z = -3;
+                eye = (V){0, 2.2f, -3.4f}, yaw = 0, pitch = .2f;
+                airingRoom(), airingScene(&g);
+            }
+            assert(nv > 500);
+            scan("The Weather Round", false, one ? 20 : 0);
+            places_++;
+        }
+        wide = deep = 1e9f;
+        country = FIELD;
+    }
     if (MINE(332)) { // Six dragons, wherever they've got to, and all of them in a row
         allowed = .02f;
         for (int k = 0; k <= KIND_COUNT * KIND_NOTES; k++) {

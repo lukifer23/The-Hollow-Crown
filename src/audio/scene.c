@@ -240,6 +240,14 @@ Soundscape listenTo(const Game *g) {
         s.theme = g->page == CLASS_PAGE ? M_SMALLCLASS : M_WARMROCK;
         s.water = .22f * nearSound(p, -11.6f, .4f, 9);
         s.birds = .2f;
+    } else if (g->page == ROUND_PAGE) {
+        s.theme = M_ROUNDWEGO;
+        s.wind = .2f + .02f * clamp(g->winds.speed, 0, 22);
+        s.birds = 0;
+    } else if (a == AIRING) {
+        s.theme = M_FOLDED;
+        s.water = skyPicked(p) == SKY_RAINY ? .3f : 0;
+        s.birds = 0;
     } else if (a == HOP_HILL) {
         s.theme = M_TIPTOP;
         s.wind = hillWindy(g) ? .42f : .1f;

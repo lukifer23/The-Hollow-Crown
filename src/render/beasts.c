@@ -28,6 +28,14 @@ void bellwingFold(Joint *tip, const Joint *arm, int side, float angle) {
 // Grown up, on the same bones. A longer neck and longer legs, a good deal more
 // wing, and the head stays the size it always was. That's how you know who it is.
 static bool grownUp;
+static float loopOver; // All the way round, if they feel like it
+static Joint drakeBack;
+void drakePitch(float angle) {
+    loopOver = angle;
+}
+const Joint *drakeSaddle(void) {
+    return &drakeBack;
+}
 static const Color *borrowed; // Six colors, for anybody who isn't Cinder. HIDE to MEMBRANE
 void drakeCoat(const Color *coat) {
     borrowed = coat;
@@ -85,8 +93,9 @@ static void drawDrake(V origin, float angle, float t, float size, float flight, 
     Joint base;
     rootJoint(&base, origin, angle, size);
     rotateJoint(p + BODY, &base, (V){0, .21f, 0},
-                .079f * bank * bank - .15f * brace - grade.z * perch, 0,
+                .079f * bank * bank - .15f * brace - grade.z * perch + loopOver, 0,
                 bank * flight + grade.x * perch);
+    drakeBack = p[BODY];
     if (nest) {
         p[BODY].y = scaleV(p[BODY].y, .862f + .024f * breathe);
         call = clamp(7 * (sinf(t * .773f - .824f) - .859f), 0, 1);

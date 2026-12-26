@@ -67,7 +67,7 @@ static void floodLayout(int area, int startZ, int chair) {
     g.p.hop = area == HOP_HILL ? SAW_HILL | MET_BILLOW : area == SORTING_ROOM || area == OLD_ROAD || area == WARM_ROCK ? SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP : 0;
     g.p.post = area == SORTING_ROOM || area == OLD_ROAD || area == WARM_ROCK ? POST_BITS : 0;
     g.p.warm = area == OLD_ROAD || area == WARM_ROCK ? WARM_BITS : 0;
-    g.p.kinds = 0;
+    g.p.kinds = 0, g.p.winds = area == AIRING ? WINDS_ASKED | EVERY_LABEL | EVERY_HOOK : 0;
     g.p.lake = SAW_OSIER | 7u * RAISED | 7u * SAW_LAKE | MY_BOAT;
     g.p.ember = EMBER_BITS;
     g.p.deep = DEEP_BITS;
@@ -198,6 +198,14 @@ static void floodLayout(int area, int startZ, int chair) {
                     reached[mine] = true;
             }
             g.p.kinds = done, g.p.sunrises = day;
+        }
+        if (area == HOP_HILL) { // And everybody who's been fetched down
+            const unsigned done = g.p.winds;
+            g.p.winds = WINDS_ASKED | EVERY_LABEL;
+            int mine = occupied(&g, area, x, z, .32f) ? -1 : nearest(&g);
+            if (mine >= 0)
+                reached[mine] = true;
+            g.p.winds = done;
         }
         if (area == HIGH_TIDE) { // While it's cross, and when it isn't
             const unsigned done = g.p.wave;
@@ -447,6 +455,7 @@ void reachChecks(void) {
     flood(SORTING_ROOM, -4);
     flood(OLD_ROAD, -31);
     flood(WARM_ROCK, -15.6f);
+    flood(AIRING, -3.2f);
     flood(DARK_BIT, -17.5f);
     floodLayout(GULLY, -15, 1);
     for (int k = 0; k < HOLLOWS; k++)

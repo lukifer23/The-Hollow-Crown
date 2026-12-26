@@ -753,3 +753,14 @@ Hop Hill, 1.27.
 * **Nobody says which kind Cinder is.** Ivi has left that page with only her name on it.
 * **Nobody is told off for moving.** Ivi asks them to keep still, nobody does, and she says it's the best page in the book.
 * **Two homes, still.** Some days they're out and some days they're in, and neither is the real one.
+
+## Wings and Weather
+
+1.32. The post dragons used to carry the weather round as well. "Weather, daily, except Sundays."
+
+* **Nobody knows who left the cupboard door open.** Nobody asks, either.
+* **Flannel isn't in charge of the weather.** They do the folding. "I always just do what's on top."
+* **Wobble doesn't get over it.** A goose who'd rather stay on the ground is a perfectly good goose. They went up one step, on purpose, and that's plenty.
+* **The geese never find out it was a race.** They think you were keeping them company.
+* **Hanky was crying because they were lost,** and stopped because somebody came. Nothing else needed fixing.
+* **Bluebell stays with the eggs until the story's over.** She waves. She isn't sad about it.

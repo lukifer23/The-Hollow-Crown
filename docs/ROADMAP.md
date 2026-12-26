@@ -104,11 +104,15 @@ Every new place is looked over before its full checks: nothing flat, nothing tha
 * [x] **1.29 · Warm Rock.** [A dragon valley with nests, hot baths and a school for very small dragons](TRAVELERS_GUIDE.md#warm-rock).
 * [x] **1.30 · Safe and sound again.** [Everybody looks at you when they talk, nobody's talked over, and it starts sooner](VALIDATION.md#130--safe-and-sound-again).
 * [x] **1.31 · Six kinds of dragon.** [Six dragons, eighteen things to write down and one picture](TRAVELERS_GUIDE.md#six-kinds-of-dragon).
-* [ ] **1.32 · Wings and weather.** Better flying: races, rescues and cloud caves.
+* [x] **1.32 · Wings and Weather.** [Seven dragons to fly, one race, three rescues and a cupboard full of weather](TRAVELERS_GUIDE.md#wings-and-weather).
 * [ ] **1.33 · The grumbling peak.** Sky fights and a very big storm. It's dangerous up there, and it can still be settled without a fight.
 * [ ] **1.34 · Room to grow.** Nothing new to find. Room in the towns, the saves and the storybook for everything below, and quicker saving. It comes first because it's easier now than later.
 * [ ] **1.35 · A roost at home.** A dragon house by the cottage, and another pass over the cottage itself, inside and out. Somewhere quiet to come home to.
 * [ ] **1.36 · All the post delivered.** The finale. A hard flight in the dark, and what really happened on the first evening of the long night.
+
+**Dragon Roads follow-up.** The shipped Weather Round has one race and one cloud interior. After the 1.34 engineering work, extend it with a second course, personal times, checkpoint retries, a wind lesson and an interconnected cloud cave with a way back. Keep the original flight and drawer puzzle accessible. Review the five squalls for distinct counterplay. Do this before the finale so that the last flight can draw on these skills.
+
+**1.34 documentation work.** Split the working notes and the historical evidence into linked references. Check anchors, original sections, release tools and rollback paths. Separate hardware replays, installations, human play, frame timings and save timings.
 
 **Whodunits**
 
