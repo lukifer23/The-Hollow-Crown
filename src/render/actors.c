@@ -250,7 +250,7 @@ void scene(Game *g) {
     if (g->page == TITLE) {
         coverCamera(g);
     }
-    if (westCamera(g) || caseScene(g))
+    if (drillCamera(g) || westCamera(g) || caseScene(g))
         return;
     float facing = g->face;
     if (g->page == PLAYBILL) {
@@ -899,6 +899,8 @@ void scene(Game *g) {
         cupboardScene(g);
     else if (a == HOP_HILL)
         (roundUp(g) ? weatherRound : hillScene)(g);
+    else if (a == DRILL_YARD)
+        drillHall(g);
     else if (a == WEST_ROOM)
         westScene(g);
     else if (a == DRAGON_HOUSE)

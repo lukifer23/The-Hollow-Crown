@@ -405,6 +405,10 @@ const Task *wardensWay(int from, int to) {
         return &up;
     if (from == MARCH)
         return to == CHOIR ? &down : &west;
+    // A map pin in the practice yard uses the west door. The east
+    // doors lead to the March, and the south door back to Bellbough.
+    if (from == OWLHOLD && to == DRILL_YARD)
+        return roadTo(from, to);
     if (from == OWLHOLD)
         return to == MARCH || to == CHOIR ? &east : &south;
     if (to != MARCH && to != OWLHOLD && to != CHOIR)

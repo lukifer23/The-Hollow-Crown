@@ -1,5 +1,6 @@
 // GNU ld --wrap redirects only this test executable's file operations.
 #include "game.h"
+#include "savetimes.h"
 #include "conversations.h"
 #include <assert.h>
 #include <errno.h>
@@ -64,6 +65,42 @@ static void flip(const char *name, off_t offset) {
     byte ^= 1;
     assert(pwrite(fd, &byte, 1, offset) == 1);
     assert(!close(fd));
+}
+
+// An observation must never cover up the card error or credit a
+// failed transaction. Give every reached operation one unit of time.
+static double testClock(void) {
+    static double t;
+    errno = EDOM;
+    return ++t;
+}
+static void timedWrites(void) {
+    Save p = {.hp=100, .z=-27};
+    assert(valid(&p) && !mkdir("clock",0700) && storage("clock"));
+    static const CardIssue reason[]={CARD_OK, CARD_FULL, CARD_IO, CARD_IO, CARD_DENIED,
+                                    CARD_READ_ONLY, CARD_READ_ONLY, CARD_IO};
+    for (int i=FULL; i<=DIRECTORY_SYNC; ++i) {
+        SaveTimes t = {.now=testClock};
+        failure = i;
+        timeSave(&t);
+        assert(!writeSave(0,&p) && lastWriteIssue()==reason[i] && !t.durable);
+        timeSave(NULL);
+        assert(t.revision==1 && t.elapsed[WRITE_TEMP]==1 && t.elapsed[CLOSE_TEMP]==1);
+        assert(t.elapsed[SYNC_TEMP]==(i==SYNC || i==DENIED || i==DIRECTORY_SYNC));
+        assert(t.elapsed[RENAME_BANK]==(i==DENIED || i==DIRECTORY_SYNC));
+        assert(t.elapsed[SYNC_FOLDER]==(i==DIRECTORY_SYNC));
+    }
+    failure=OK;
+    p.gold=18;
+    SaveTimes t = {.now=testClock};
+    timeSave(&t);
+    assert(writeSave(0,&p) && t.durable && t.bytes>=96 && t.revision==2);
+    timeSave(NULL);
+    for (int k=0;k<SAVE_STAGES;++k)
+        assert(t.elapsed[k]==1);
+    Save result;
+    assert(load(0,&result)==SLOT_READY && result.gold==18);
+    puts("PASS timing the same writes through seven failures, directory retry and reload");
 }
 
 int main(int argc, char **argv) {
@@ -834,6 +871,7 @@ int main(int argc, char **argv) {
     assert(!writeSave(0, &disk) && lastWriteIssue() == CARD_STATE);
     puts("PASS read-only and full start, remount on write, directory sync, protected and rejected "
          "data, late retry");
+    timedWrites();
     puts("PASS isolated profiles, ENOSPC, short write, fsync failure, denied rename, future "
          "schema, bad CRC");
 }

@@ -2402,3 +2402,70 @@ least(west, "warmPaws", (131, 122, 195, 224), lambda r,g,b: b>165 and g>147 and 
 least(west, "aboveTheDoor", (318, 111, 391, 179), bright_teal, 520)
 least(west, "aboveTheDoor", (339, 175, 389, 219), lambda r,g,b: r>83 and r>g*1.7 and r>b*1.25, 222)
 print("PASS five buttons, slate, receipts, ticket, both hands, letter, quilt, tea and the window from the square")
+
+
+def yard_budget(rows):
+    floor = [r for r in rows if int(r["area"]) == 125]
+    assert len(floor) > 1550 and max(int(r["actors"]) for r in floor) >= 4
+    for field, maximum in (("tris", 39000), ("actor_tris", 9000), ("calls", 108), ("room_bytes", 220*1024)):
+        top = max(int(row[field]) for row in floor)
+        print("Drill yard", field, top, "of", maximum)
+        assert top <= maximum, (field, top, maximum)
+
+
+def save_events(frames, requests):
+    from save_report import analyze, rows
+
+    analyze(frames, requests)
+    events = list(rows(requests))
+    assert len(events) >= 35 and any(r["area"] == "125" for r in events)
+    assert {"title", "travel", "activity"} <= {r["trigger"] for r in events}
+    bad = requests.with_name("bad.csv")
+    for sample in (events[:-1], events + events[-1:], [dict(events[0], durable=0)] + events[1:],
+                   [dict(events[0], dir_sync_ms=1e7)] + events[1:]):
+        with bad.open("w", newline="") as out:
+            writer = csv.DictWriter(out, fieldnames=events[0])
+            writer.writeheader()
+            writer.writerows(sample)
+        try:
+            analyze(frames, bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted incomplete, duplicate or failed save evidence")
+
+
+yard_names = ("dotNeedsAHand halfALamp reedPreview bellPreview antlersUp firstCut twoGuards lastWatch "
+              "takeTheWeight bothRopes moonBoards sunBoards lookingBack namesInWood").split()
+yard = capture(yard_names, route="build/yard.txt", index="build/yard-points.txt",
+               width=480, verify=True, metrics=yard_budget, save_times=save_events)
+assert len({pic.tobytes() for pic in yard.values()}) == len(yard)
+
+
+def copper(r, g, b):
+    return r > 165 and g > 100 and b < .62*g and r > g
+
+
+def red_coat(r, g, b):
+    return r > 90 and r > g*1.8 and r > b*1.5
+
+
+def ice(r, g, b):
+    return b > 172 and g > 165 and r < 157
+
+
+least(yard, "twoGuards", (246, 140, 334, 247), red_coat, 480)
+least(yard, "twoGuards", (425, 92, 494, 193), lambda r,g,b: b > 171 and g > 122 and b > r, 242)
+least(yard, "lastWatch", (210, 32, 434, 61), ice, 612)
+least(yard, "moonBoards", (243, 182, 379, 266), ice, 150)
+least(yard, "sunBoards", (126, 150, 265, 260), copper, 200)
+least(yard, "lookingBack", (296, 233, 400, 322), ice, 80)
+for name in ("reedPreview", "bellPreview"):
+    least(yard, name, (204, 78, 307, 166), copper, 980)
+    least(yard, name, (37, 277, 453, 303), ice, 480)
+for name in ("takeTheWeight", "bothRopes"):
+    least(yard, name, (263, 45, 370, 142), copper, 2100)
+    least(yard, name, (167, 135, 250, 222), red_coat, 1060)
+    least(yard, name, (385, 108, 445, 206), copper, 271)
+    least(yard, name, (229, 128, 280, 190), ice, 100)
+print("PASS both drills, guard window, grips, hands, bell, stage times and directory sync")

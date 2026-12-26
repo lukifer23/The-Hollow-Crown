@@ -6,7 +6,7 @@ Build for people who want a home, people who want a formidable challenge and peo
 
 ## The Dragon Roads now
 
-**Finished through 1.38.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
+**Finished through 1.39.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
 
 * [x] **1.34 · Room to Grow.** [Geometry headroom, limits, save recovery, timing and standalone deployment](archive/releases/1.34.md). [Working references and preserved archives](archive/README.md) checked by [the documentation test](../tests/docs.py). No campaign additions.
 * [x] **1.34a · Crosswinds.** [Guide](guide/crosswinds.md) · [Release evidence](archive/releases/1.34a.md). Follow-up to 1.32 and 1.33 before the cottage. Keep the first race and three rescues. Add a second course teaching different skills, personal times, optional targets, a missed-gate signal and checkpoint retries. Let a traveler read the wind with sound off, choose a sheltered rescue approach, bring someone home and hear about it later. Connect a second cloud cave by a discoverable shortcut with a puzzle, a secret and a reason to return. Make each squall teach something different. Check flight controls, terrain clearance, companion placement and recovery at every entry, failure and reload. Keep the storm a weather event.
@@ -21,7 +21,7 @@ Build for people who want a home, people who want a formidable challenge and peo
 |---|---|
 | **1.37 · The Casebook** | Done. [The River in a Box](guide/casebook.md). Interview witnesses, inspect the evidence or try Dace’s chase and duel. Compare notes and decide where to display the clockwork river. [Checks](archive/releases/1.37.md) |
 | **1.38 · A Key to the Capital** | Done. [Five to Midnight](guide/midnight.md), a second home in King’s Rest and a mystery from three centuries ago. |
-| 1.39 · The Warden’s Trials | Optional fights, a team move, a peaceful practice drill and the first reversible smithing tradeoff. |
+| **1.39 · The Warden’s Trials** | Done. [The other end](guide/yard.md) has three crossings, three bouts, a handover with Dot and reversible fittings for Sunsteel. |
 | 1.40 · Good Company | Friends, pets and dragons help and stay near. Make and use a component with a friend. |
 | 1.41 · Everybody’s Day | Visits, birthdays, a quarrel to mend and a missing person’s case rooted in a routine. |
 | 1.42 · Under the Green Water | Diving, a lake village, a sunken theater, a material trail and an optional encounter with an alternative through the machinery. |

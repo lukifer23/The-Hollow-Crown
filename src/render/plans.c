@@ -322,6 +322,8 @@ void underMap(Game *g) {
         for (int k = -1; k <= 1; k += 2)
             rect(mx(-10), my(7.6f + .8f * k) - 1, mx(10) - mx(-10), 3, MUTED, 255);
         rect(mx(-1.9f), my(-.35f), mx(1.9f) - mx(-1.9f), my(-2.65f) - my(-.35f), 0xb98b58, 255);
+        if (yardOpen(p))
+            source(YARD_GATE, I_LAMP, p->trials ? TEAL : GOLD);
         source(HOLD_STOVE, I_TEA, CREAM);
         source(WATCH_LOG, I_BOOK, p->hold & READ_LOG ? TEAL : GOLD);
         source(SOCK_PEGS, I_PEOPLE, p->hold & COUNTED_PEGS ? TEAL : MUTED);
@@ -1094,6 +1096,14 @@ void underMap(Game *g) {
                                            : "Somebody gray is standing up the path from the teapot. She's got a list.";
         break;
     }
+    case DRILL_YARD:
+        source(DRILL_OUT, I_HOME, CREAM);
+        source(YARD_POST, I_PEOPLE, yardRound(p->trials) == YARD_ROUNDS ? TEAL : GOLD);
+        source(YARD_BELL, I_BELL, yardRound(p->trials) == YARD_ROUNDS ? GOLD : MUTED);
+        source(YARD_FORGE, I_MEND, p->trials & FITTING_PAID ? TEAL : GOLD);
+        source(YARD_CARVING, I_BOOK, CREAM);
+        line = "Dot's drills in the middle. Bell to the north. Talla's bench on the left.";
+        break;
     case WEST_ROOM:
         source(WEST_OUT, I_HOME, CREAM);
         source(WEST_DESK, I_BOOK, GOLD);
@@ -1822,6 +1832,7 @@ void underMap(Game *g) {
           : p->area == SORTING_ROOM             ? "Under the old tower"
           : p->area == OLD_ROAD                 ? "The round door"
           : p->area == WARM_ROCK                ? "The old post road"
+          : p->area == DRILL_YARD               ? "Out to Owlhold"
           : p->area == WEST_ROOM                ? "Out to the square"
           : p->area == DRAGON_HOUSE             ? "Out to the cottage"
           : p->area == REED_LOFT                ? "Down to Hop Hill"

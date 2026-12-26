@@ -85,6 +85,12 @@ phrases = {
     # the clockwork walkers stop to peer over the rail.
     # A rocking bed song. The last two notes when the shutter opens
     # are the beginning of the porter's tune, twice as far apart.
+    # Two parts of one tune. Dot holds two beats longer each time
+    # across the boards. In the drill the Hare starts on the upbeat.
+    "wideplank": ("Am C Dm Am", "e . a b c . / g . E . D . / d . f . a g / e - . . . c"),
+    "twopoles": ("F C Dm G", "a - C . a c / E - D - c . / d - a - . f / g - - - . ."),
+    "hart": ("Dm Am Dm G", "d . a a . d / a . e g e . / d d . f a . / g - d - b ."),
+    "hare": ("Am C G Dm", ". b C E C b / a g e . . g / b . D C b . / a . f e d ."),
     "westlight": ("F C Dm Am", "a . c a g . / e . g e . . / d - f a f . / e - . c e ."),
     "roomkettle": ("Gm Dm C F", "g . d . f g / a - f d . . / e . g . c . / f - . . e d"),
     "portertime": ("Dm Am Gm Am", "e - . d - . / c . . e - . / g - . f e . / e - . . . ."),
@@ -418,6 +424,8 @@ pieces = [
     ("CROSS", 144, "viol", "bass", "stormriders holdsteady _stormriders stormriders holdsteady _holdsteady stormriders holdsteady"),
     ("HANDS", 78, "viol", "harp", "lamplow bywater _lamplow lamplow bywater _bywater lamplow sixdoors"),
     ("SNAPLOCK", 138, "mallet", "bass", "hookleft slipunder hookleft _hookleft slipunder hookleft _slipunder slipunder"),
+    ("MOONBOARD", 112, "lute", "reed", "wideplank twopoles _twopoles wideplank _wideplank twopoles"),
+    ("PADDED", 168, "mallet", "bass", "hart _hart hare _hare hart hare _hart _hare"),
     ("WESTLIGHT", 92, "harp", "lute", "westlight roomkettle _westlight westlight _roomkettle roomkettle"),
     ("ISEL", 74, "bell", "viol", "portertime _portertime bluecoat _bluecoat portertime bluecoat"),
     ("BARLEYKEY", 102, "lute", "reed", "mold tooth _mold pause tooth _tooth mold pause"),

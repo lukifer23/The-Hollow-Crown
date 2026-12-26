@@ -169,8 +169,8 @@ void armory(Game *g) {
     label(-442, 31, 1, GOLD, "<     Pack     >");
     icon(291, 71, 22, I_CROWN, GOLD);
     label(319, 70, 0, CREAM, "Lv %d    %d XP", p->xp / 50 + 1, p->xp);
-    icon(473, 71, 22, I_COIN, GOLD);
-    label(503, 70, 0, CREAM, "%d", p->gold);
+    icon(500, 71, 22, I_COIN, GOLD);
+    label(530, 70, 0, CREAM, "%d", p->gold);
     panel(265, 118, 354, 299);
     int count = weaponCount(p);
     for (int i = 0; i < count; i++) {
@@ -209,7 +209,12 @@ void armory(Game *g) {
                               : "R2 fires. Hold L1 + R2 for a stronger shot. Release R2.",
         mana, "Hold X for a 24 stamina slam. Release on blue for a clear note."};
     _Static_assert(COUNT(tips) == COUNT(gear), "one tip per tool");
-    paragraph(other ? armTrails[armOf(w->id)].trick : tips[g->row], 285, 346, 309, other ? CREAM : MUTED);
+    if (w->id == SWORD && !other && (p->trials & FITTING_PAID)) {
+        int fit = swordGrip(p);
+        label(285, 345, 0, GOLD, "%s   /   Owlhold", gripName(fit));
+        label(285, 375, 0, CREAM, "Recovery %d    Guard %d", yardDelay(fit), yardParry(fit));
+    } else
+        paragraph(other ? armTrails[armOf(w->id)].trick : tips[g->row], 285, 346, 309, other ? CREAM : MUTED);
     rect(18, 428, 604, 38, INK, 242);
     label(-320, 435, 0, CREAM, "%s",
           g->p.amber & AMBER_RETURN ? (pair && ready ? "A Swap  X Moves  Y Supplies  L2 Money  R2 Ledger  B Close" : "A Equip  X Moves  Y Supplies  L2 Money  R2 Ledger  B Close")

@@ -72,6 +72,7 @@ typedef struct {
     bool surfing, handrail, reading, offDuty, laden, leading;
     int activity;
     bool other; // The second of a pair. See trove.h
+    int fitting; // Sunsteel only. The ribbons stay on with either guard.
     int grips; // Ribbon round the handle. See snowfair.h
     bool fisher, mirror, guard, seated, riding, atTable, skating, airborne, display, talking,
         evading;
@@ -115,6 +116,10 @@ void carryWeapon(Pose *p, const Game *g);
 void wield(Pose *pose);
 void practiceSword(const Rig *r, const Pose *p, bool dace);
 void plankPose(const Game *g, Pose *p);
+void drillPose(const Game *g, Pose *p, int who);
+void drillKit(const Rig *r, const Pose *p, int who, const Yard *y);
+void gripFitting(const Joint *h, int fitting);
+void fittingSample(V hand, int fit, bool forged);
 V glassPoint(const Joint *hand, const Pose *p);
 GuardPose sampleStrike(int form, float t);
 void leafMantle(const Rig *r,const Pose *p,const Save *s);

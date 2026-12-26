@@ -106,6 +106,12 @@ compare("midnight", ("westOfTheSquare aBlueDoor rentBook westMorning westInk lit
                      "coatLoops balloonClaim lastShift fiveOunces westJournal wrongNumber twoStars buttonsOnThread numberNine westPorter "
                      "fiveMinutes inscription isel linen aSpareCup teaWithPosy milkForOne warmPaws oneWarmCat clockRuns aboveTheDoor").split())
 
+compare("yard", ("onTheWestSide dotNeedsAHand followTheOwl theLittleYard halfALamp practiceFloor benchByWindow reedPreview bellPreview tryItFirst "
+                 "stopTheDrill firstCarving theRail chooseACrossing littleLesson antlersUp hornsDown stopTheStag practiceBlade "
+                 "oneDone oneStamp splitLesson bigEars firstCut catchTheHare quickTouch twoDone twoStamps bothLesson twoGuards "
+                 "twoCharges lastWatch overToDot takeMyPlace backToBack lastDone theBigBell takeTheWeight bothRopes howToCross "
+                 "moonBoards sunBoards lookingBack namesInWood outToBrock").split())
+
 def check(route, names, folder=None):
     args = dict(route=f"build/{route}.txt", index=f"build/{route}-points.txt")
     if folder is None:

@@ -1,5 +1,6 @@
 #include "platform.h"
 #include "savebounds.h"
+#include "savetimes.h"
 #include "render.h"
 #include <unistd.h>
 #include <errno.h>
@@ -63,6 +64,22 @@ static Cmd route(int t) {
         c.turn = .5f;
     return c;
 }
+typedef struct {
+    SaveTimes stages;
+    int page, area, tick;
+    double input, total;
+    const char *trigger;
+} TimedRequest;
+
+static void reportRequest(FILE *out, const TimedRequest *r, int frame, double swapped) {
+    const SaveTimes *t = &r->stages;
+    fprintf(out, "%d,%d,%d,%d,%s,%u,%d,%d,%.5f,%.5f", frame, r->tick, r->page, r->area,
+            r->trigger, t->revision, t->bytes, t->durable, r->total, swapped - r->input);
+    for (int j=0; j<SAVE_STAGES; ++j)
+        fprintf(out, ",%.5f", t->elapsed[j]);
+    fputc('\n', out);
+}
+
 int main(int argc, char **argv) {
     const char *verify = NULL;
     bool card = false, record = false, bench = false, shots = false, hidden = false;
@@ -77,7 +94,7 @@ int main(int argc, char **argv) {
         const char *path;
     } snapshots[512]; // One pass through all of Odyssey, including the story book.
     int nshots = 0, nextShot = 0;
-    const char *seed = NULL;
+    const char *seed = NULL, *timesPath = NULL;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--bench") && i + 1 < argc) {
             bench = true;
@@ -86,6 +103,8 @@ int main(int argc, char **argv) {
             frames = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--data") && i + 1 < argc)
             dir = argv[++i];
+        else if (!strcmp(argv[i], "--save-times") && i + 1 < argc && !timesPath)
+            timesPath = argv[++i];
         else if (!strcmp(argv[i], "--seed") && i + 1 < argc)
             seed = argv[++i];
         else if (!strcmp(argv[i], "--width") && i + 1 < argc) {
@@ -142,7 +161,7 @@ int main(int argc, char **argv) {
             return 2;
         shots = true; // An isolated directory, never real travelers or settings.
     }
-    if ((syncGpu && !bench) || (pcm && !record) || (verify && !trace) ||
+    if ((timesPath && (!bench || !trace)) || (syncGpu && !bench) || (pcm && !record) || (verify && !trace) ||
         (trace && !bench && !shots) || (seed && !bench && !shots) || frames < 1)
         return 2;
     FILE *commands = trace ? fopen(trace, "r") : NULL;
@@ -243,6 +262,15 @@ int main(int argc, char **argv) {
         perror("CSV");
         return 2;
     }
+    FILE *timings = timesPath ? fopen(timesPath, "wx") : NULL;
+    if (timesPath && !timings) {
+        perror("Save times");
+        fclose(out);
+        return 2;
+    }
+    if (timings)
+        fputs("frame,tick,page,area,trigger,revision,bytes,durable,total_ms,input_to_swap_ms,"
+              "read_ms,encode_ms,create_ms,write_ms,file_sync_ms,close_ms,rename_ms,dir_sync_ms\n",timings);
     if (out)
         fprintf(out,
                 "frame,phase,ms,sim,draw,swap,rss_kib,tris,calls,actors,cells,width,save_ms,"
@@ -326,6 +354,8 @@ int main(int argc, char **argv) {
             SDL_SetRelativeMouseMode(grab);
         }
         int n = bench || shots ? 2 : ticks(&acc, dt), old = g.page, area = g.p.area;
+        TimedRequest requests[2]; // Fixed two-step benchmark only.
+        int saves = 0;
         double saveMs = 0;
         for (int j = 0; j < n; j++) {
             Cmd c = bench || shots ? route(tick++) : input(&g);
@@ -334,16 +364,31 @@ int main(int argc, char **argv) {
                 result = 3;
                 break;
             }
-            int before = g.page;
+            int before = g.page, from = g.p.area;
+            double entered = timings ? now() : 0;
             step(&g, c);
             if (before != g.page)
                 resetInput();
             if (pcm || g.sound || j == 0)
                 sound(&g);
             if (g.save) {
+                TimedRequest *r = timings ? requests + saves++ : NULL;
+                if (r) {
+                    *r = (TimedRequest){.stages.now=now, .page=before, .area=from,
+                                        .tick=tick-1, .input=entered,
+                                        .trigger=g.save==2 ? "title" : g.save==3 ? "manual" :
+                                                 from != g.p.area ? "travel" : before != g.page ? "page" :
+                                                 before == PLAY ? "field" : "activity"};
+                    timeSave(&r->stages);
+                }
                 double a = now();
                 finishSave(&g);
-                saveMs += now() - a;
+                double took = now() - a;
+                if (r) {
+                    timeSave(NULL);
+                    r->total = took;
+                }
+                saveMs += took;
             }
         }
         if (result)
@@ -420,6 +465,7 @@ int main(int argc, char **argv) {
                 i,
                 !i                                                                  ? "first"
                 : old != g.page || area != g.p.area                                 ? "transition"
+                : g.page == YARD_PAGE && g.yard.mode == YARD_FLOOR                   ? "play"
                 : g.page == SKY_LIFT                                                ? "flight"
                 : g.page == PLAY || (g.page == ROOT_RUN && g.leaf.state == CARVING) ? "play"
                                                                                     : "menu",
@@ -442,6 +488,9 @@ int main(int argc, char **argv) {
                 (int)outside(g.p.area), outside(g.p.area) ? g.wild.count : 0, stats.wildDrawn,
                 stats.wildFramed, stats.wildTris, stats.plateBytes, stats.plateMs, stats.insects,
                 stats.wingsInFrame, stats.nectarTris, stats.stillBytes, stats.chapterBytes, stats.chapterMs);
+        // Report only after swap. No logging on the path to durability.
+        for (int j=0; j<saves; ++j)
+            reportRequest(timings, requests+j, i, t3);
         if ((bench || shots) && i + 1 >= frames)
             break;
     }
@@ -450,6 +499,8 @@ int main(int argc, char **argv) {
         fprintf(stderr, "Route flags=%x area=%d gold=%d xp=%d page=%d\n", g.p.flags, g.p.area,
                 g.p.gold, g.p.xp, g.page);
     }
+    if (timings && fclose(timings))
+        result = 4;
     if (out && fclose(out))
         result = 4;
     if (verify && !result) {

@@ -1,0 +1,470 @@
+#include "pilot.h"
+#include <stdio.h>
+
+// Walk through the same west door on both trips. Either partner can
+// bring the lamp home. Only the completed crossings are written down.
+static const char *const crossingMoves[YARD_ROUNDS] = {"UYULUURYRUUULYU", "ULYUUURYRRRUUULLYLU", "YRYUULYLUULLUULYRRRUUYR"};
+static void showAt(int site, const char *frame) {
+    assert(g.page == PLAY && g.p.area == sites[site].area);
+    strollTo(site);
+    assert(nearest(&g) == site);
+    if (frame)
+        mark(frame);
+    press(A);
+}
+static void cross(int n) {
+    const char *p = crossingMoves[n];
+    while (*p) {
+        int b = *p == 'Y' ? Y : *p == 'R' ? RIGHT : *p == 'L' ? LEFT : *p == 'U' ? UP : DOWN;
+        int turns = g.yard.turns;
+        press(b);
+        assert(g.yard.turns == turns + (b != Y));
+        if (turns == 2 && b != Y)
+            mark(n == 0 ? "moonBoards" : n == 1 ? "sunBoards" : "lookingBack");
+        pauseSteps(11);
+        ++p;
+    }
+}
+static Cmd readMove(const Yard *y, int window) {
+    const YardRival *r = &y->rival[y->active];
+    if (y->traded)
+        return (Cmd){.hit = Y, .held = Y};
+    float dx = r->x - y->x, dz = r->z - y->z, d = dist(dx,dz);
+    if (r->mode == PINNED_STEP || r->mode == CATCH_BREATH) {
+        if (d > 1.65f)
+            return (Cmd){.x = dx/d, .z = dz/d};
+        if (!y->cool && !y->swing)
+            return (Cmd){.hit = X, .held = X};
+    }
+    if (r->mode == YARD_RUSH && d < (y->active == STAG_MASK ? 1.14f : 1.42f) + .17f*(window-2))
+        return (Cmd){.hit = y->blocking ? 0 : L, .held = L};
+    return (Cmd){0};
+}
+static void spar(int n) {
+    bool lift = false, rush = false, block = false, touch = false, change = false, call = false;
+    Yard *y = &g.yard;
+    for (int i = 0; i < 1800 && y->mode == YARD_FLOOR; ++i) {
+        YardRival *r = &y->rival[y->active];
+        if (!lift && r->mode == LIFT_SHIELD && r->age >= 23) {
+            mark(n == 0 ? "antlersUp" : n == 1 ? "bigEars" : "twoGuards");
+            lift = true;
+        } else if (!rush && r->mode == YARD_RUSH && r->age >= 3) {
+            mark(n == 0 ? "hornsDown" : n == 1 ? "firstCut" : "twoCharges");
+            rush = true;
+        } else if (!block && r->mode == PINNED_STEP && r->age >= 2) {
+            mark(n == 0 ? "stopTheStag" : n == 1 ? "catchTheHare" : "lastWatch");
+            block = true;
+        } else if (!touch && y->swing && y->swing < 15) {
+            mark(n == 0 ? "practiceBlade" : n == 1 ? "quickTouch" : "backToBack");
+            touch = true;
+        } else if (!call && y->traded) {
+            pauseSteps(24);
+            mark("overToDot");
+            call = true;
+        } else if (!change && y->partners && r->age >= 34) {
+            mark("takeMyPlace");
+            change = true;
+        }
+        cmd(readMove(y,yardParry(y->fit)));
+    }
+    if (!y->won || y->lives!=3 || !lift || !block || !touch)
+        fprintf(stderr,"Round %d, %d lives at %d. Won %d, lift %d, rush %d, block %d, touch %d, trades %d, hits %d and %d\n",
+                n,y->lives,y->time,y->won,lift,rush,block,touch,y->partners,y->rival[0].hits,y->rival[1].hits);
+    assert(y->won && y->lives == 3 && lift && block && touch);
+    assert(n != 2 || (call && change && y->partners == 3));
+}
+void yardWalk(bool fight) {
+    assert(yardOpen(&g.p) && !g.p.trials);
+    if (g.p.area == BELLBOUGH) {
+        strollTo(HOLD_DOOR);
+        use(HOLD_DOOR);
+    }
+    assert(g.p.area == OWLHOLD);
+    int xp = g.p.xp;
+    mark("onTheWestSide");
+    if (fight) {
+        // First story in the third 31-bit word. Copy Dot's notice,
+        // save it under glass and follow it before entering the yard.
+        press(SELECT);
+        press(SPRINT);
+        assert(g.page==CONTENTS && g.index.leads);
+        for(int k=0;k<g.index.count && g.index.ids[g.index.cursor]!=Q_TRIALS;++k)
+            press(UP);
+        assert(g.index.ids[g.index.cursor]==Q_TRIALS);
+        mark("dotNeedsAHand");
+        press(X);
+        assert(g.page==PLAY && g.p.tracked==Q_TRIALS && hasLead(&g.p,Q_TRIALS));
+        resumeTrip();
+        assert(g.p.leads.words[2]&1u);
+        assert(g.p.tracked==Q_TRIALS && hasPage(activeLeads(&g.p),Q_TRIALS));
+        assert(goal(&g)->site==YARD_GATE);
+        mark("followTheOwl");
+    }
+    showAt(YARD_GATE, "theLittleYard");
+    assert(g.page == YARD_PAGE && g.p.area == DRILL_YARD && g.yard.mode == YARD_WELCOME);
+    mark("halfALamp");
+    press(A);
+    pauseSteps(27);
+    mark("practiceFloor");
+    resumeTrip();
+    assert(g.p.tracked == Q_TRIALS && g.p.trials == YARD_ENTERED && !hasLead(&g.p,Q_TRIALS));
+    showAt(YARD_FORGE, "benchByWindow");
+    assert(g.page == YARD_PAGE && g.yard.mode == YARD_BENCH);
+    press(RIGHT);
+    mark("reedPreview");
+    press(RIGHT);
+    mark("bellPreview");
+    if (fight) {
+        assert(!(g.p.flags & ARMED));
+        press(A);
+        assert(g.yard.mode==YARD_BENCH && g.yard.message==SAY_NONE && !(g.p.trials & FITTING_PAID));
+        press(X);
+        press(A);
+        pauseSteps(90);
+        mark("tryItFirst");
+        press(SELECT);
+        mark("stopTheDrill");
+        press(B);
+        assert(g.yard.mode == YARD_BENCH && g.yard.fit == HEAVY_GRIP);
+        press(B);
+    } else {
+        assert(g.p.flags & ARMED);
+        int gold = g.p.gold, glass = stock(&g.p, SKY_GLASS);
+        printf("At the bench with %d sky glass, %d coins\n",glass,gold);
+        assert(glass && gold >= FIT_COST);
+        press(A);
+        mark("makingTheGuard");
+        assert(g.yard.mode == YARD_BUY);
+        press(A);
+        resumeTrip();
+        assert(g.p.gold == gold-FIT_COST && stock(&g.p, SKY_GLASS) == glass-1 && (g.p.trials & FITTING_PAID));
+        showAt(YARD_FORGE, NULL);
+        press(LEFT);
+        press(A);
+        press(A);
+        assert(g.p.gold == gold-FIT_COST && stock(&g.p, SKY_GLASS) == glass-1 && (g.p.trials/FITTING & 3) == QUICK_GRIP);
+        resumeTrip();
+        press(SELECT);
+        press(RIGHT);
+        assert(g.page == BOOK && g.bookTab == PACK);
+        for (int i=0;i<weaponCount(&g.p) && gear[g.row].id!=SWORD;i++)
+            press(DOWN);
+        assert(gear[g.row].id==SWORD);
+        if (g.p.weapon!=SWORD)
+            press(A);
+        if (holds(&g.p,SWORD))
+            press(A);
+        assert(g.p.weapon==SWORD && swordGrip(&g.p)==QUICK_GRIP);
+        pauseSteps(20);
+        mark("wearTheReed");
+        press(B);
+    }
+    showAt(YARD_CARVING, NULL);
+    assert(g.yard.mode == YARD_LOG);
+    mark("firstCarving");
+    press(B);
+    showAt(YARD_POST,"theRail");
+    for (int n = 0; n < YARD_ROUNDS; ++n) {
+        assert(g.page == YARD_PAGE && g.yard.mode == YARD_BOARD && g.yard.round == n);
+        mark(n == 0 ? "chooseACrossing" : n == 1 ? "oneStamp" : "twoStamps");
+        press(fight ? X : A);
+        assert(g.yard.mode == YARD_BRIEF);
+        mark(n == 0 ? "littleLesson" : n == 1 ? "splitLesson" : "bothLesson");
+        press(A);
+        assert(g.yard.mode == YARD_FLOOR);
+        if (fight)
+            spar(n);
+        else
+            cross(n);
+        assert(g.yard.mode == YARD_RESULT && g.yard.won && g.yard.newMark && valid(&g.p));
+        assert(g.p.xp == xp + 30*(n+1));
+        mark(n == 0 ? "oneDone" : n == 1 ? "twoDone" : "lastDone");
+        press(A);
+        if (!n) {
+            press(B);
+            showAt(DRILL_OUT, NULL);
+            resumeTrip();
+            showAt(YARD_GATE, NULL);
+            assert(g.page == PLAY);
+            showAt(YARD_POST, NULL);
+        }
+    }
+    assert(!completed(&g.p, Q_TRIALS));
+    showAt(YARD_BELL,"theBigBell");
+    assert(g.yard.mode == YARD_RETURN && completed(&g.p,Q_TRIALS) && g.p.xp == xp+170);
+    mark("takeTheWeight");
+    pauseSteps(18);
+    mark("bothRopes");
+    pauseSteps(73);
+    press(A);
+    resumeTrip();
+    showAt(YARD_BELL,NULL);
+    assert(g.yard.mode == YARD_RETURN && g.p.xp == xp+170);
+    press(B);
+    if (fight) {
+        // The last stamp is already dry. Walk the bridges afterwards
+        // and reload both sets of marks without a second payment.
+        for (int n=0;n<YARD_ROUNDS;++n) {
+            showAt(YARD_POST,NULL);
+            for(int k=0;k<n;k++)
+                press(DOWN);
+            assert(g.yard.round==n);
+            press(A);
+            if (!n)
+                mark("howToCross");
+            press(A);
+            cross(n);
+            assert(g.yard.mode==YARD_RESULT && g.yard.won && !g.yard.newMark);
+            press(A);
+            assert(g.page==PLAY && g.p.xp==xp+170);
+        }
+        resumeTrip();
+        assert((g.p.trials & 7*BRIDGE_MARK)==7*BRIDGE_MARK && g.p.xp==xp+170);
+    }
+    showAt(YARD_CARVING,NULL);
+    mark("namesInWood");
+    press(A);
+    showAt(DRILL_OUT,"outToBrock");
+    assert(g.page == PLAY && g.p.area == OWLHOLD);
+    strollTo(DOT);
+    use(DOT);
+    resumeTrip();
+    assert(valid(&g.p) && g.p.xp == xp+170 && g.p.trials & YARD_READ);
+    puts(fight ? "PASS three clean bouts in Owlhold with a borrowed blade" : "PASS three bridges with Dot, Sunsteel fitted and refitted");
+}
+
+// Compare all combinations with a description independent of the bit
+// offsets used by the writer. A rematch may add a stamp, never another fee.
+static void yardWords(void) {
+    Save p = {.area=DRILL_YARD, .knock=ENTERED_BOUGH, .hold=HOLD_BITS, .hp=100, .flags=ARMED, .weapon=SWORD, .z=-6.79f};
+    for (unsigned k=0; k<=YARD_MASK; k++) {
+        p.trials=k;
+        bool ok = k & YARD_ENTERED;
+        int count=0;
+        for (int n=0; n<YARD_ROUNDS; n++) {
+            bool bout = k & (BOUT_MARK<<n);
+            if (!bout && (k & (CLEAN_MARK<<n)))
+                ok=false;
+            if (bout || (k & (BRIDGE_MARK<<n))) {
+                if (count!=n) ok=false;
+                count++;
+            }
+        }
+        if ((k & HALL_SIGNED) && count!=YARD_ROUNDS) ok=false;
+        if ((k & YARD_READ) && !(k & HALL_SIGNED)) ok=false;
+        if (k & (3*FITTING))
+            ok = ok && (k & FITTING_PAID) && (k & (3*FITTING)) != 3*FITTING;
+        assert(validYard(&p)==ok);
+        if (ok) {
+            assert(yardRound(k)==count);
+            assert(!!(k & HALL_SIGNED)==completed(&p,Q_TRIALS));
+            assert(yardChapter(&p)->task.site == (k & HALL_SIGNED ? -1 : count==3 ? YARD_BELL : YARD_POST));
+        }
+    }
+    p.trials=YARD_ENTERED | 1u<<15;
+    assert(!validYard(&p));
+    p.trials=YARD_ENTERED;
+    p.hold &= ~OWL_BADGE;
+    assert(!validYard(&p));
+    assert(yardStep(0,7,8,5)==-SAY_MOON && yardStep(0,7,6,5)==12);
+    assert(yardStep(1,6,7,5)==-SAY_SUN && yardStep(1,6,9,5)==11);
+    assert(yardStep(2,0,1,-1)==-SAY_OFF && yardStep(2,0,1,1)==-SAY_TOGETHER);
+    assert(yardStep(0,1,3,2)==-SAY_OFF && yardStep(1,4,2,1)==-SAY_OFF);
+}
+static void fittings(void) {
+    Game a = {0};
+    Save p = {.hp=100, .area=DRILL_YARD, .z=-6.79f, .knock=ENTERED_BOUGH, .hold=HOLD_BITS, .trials=YARD_ENTERED,
+              .flags=ARMED, .weapon=SWORD, .gold=FIT_COST};
+    assert(valid(&p));
+    resume(&a,p);
+    yardVisit(&a,YARD_FORGE);
+    yardInput(&a,(Cmd){.hit=RIGHT});
+    yardInput(&a,(Cmd){.hit=A});
+    assert(a.yard.mode==YARD_BENCH && a.p.gold==FIT_COST && a.yard.message==SAY_SHORT);
+    assert(changeStock(&a.p,SKY_GLASS,1));
+    yardInput(&a,(Cmd){.hit=A});
+    assert(a.yard.mode==YARD_BUY);
+    yardInput(&a,(Cmd){.hit=B});
+    assert(a.yard.mode==YARD_BENCH && stock(&a.p,SKY_GLASS)==1 && a.p.gold==FIT_COST);
+    int delay[]={26,23,30}, guard[]={10,7,14};
+    for (int i=0; i<6; ++i) {
+        int k=(i+1)%3;
+        if (i) {
+            yardVisit(&a,YARD_FORGE);
+            yardInput(&a,(Cmd){.hit=RIGHT});
+        }
+        assert(a.yard.fit==k);
+        yardInput(&a,(Cmd){.hit=A});
+        assert(a.yard.mode==YARD_BUY);
+        yardInput(&a,(Cmd){.hit=A});
+        assert(a.page==PLAY && a.save && !a.p.gold && !stock(&a.p,SKY_GLASS));
+        assert(valid(&a.p) && swordGrip(&a.p)==k && weaponDelay(&a.p,SWORD)==delay[k]);
+        for (int mode=0;mode<2;mode++) {
+            Game b={0};
+            p=a.p;
+            p.area=BELLBOUGH;
+            p.z=60;
+            resume(&b,p);
+            b.opt.mode=mode;
+            b.energy=100;
+            combat(&b,(Cmd){.hit=L,.held=L});
+            assert(b.shield && b.fight.parry==guard[k]+(mode?0:8));
+            b.p.outfit=FEATHER_MAIL;
+            assert(parryWindow(&b)==b.fight.parry+5);
+            b.p.arms |= ARM_READY;
+            assert(weaponDelay(&b.p,SWORD)==18 && swordGrip(&b.p)==ORIGINAL_GRIP && parryWindow(&b)==15+(mode?0:8));
+            b.p.arms=0;
+            b.p.weapon=MAUL;
+            assert(parryWindow(&b)==15+(mode?0:8));
+        }
+    }
+}
+static void practice(void) {
+    Game a={0};
+    Save p = {.hp=100,.area=DRILL_YARD,.z=-6.79f,.knock=ENTERED_BOUGH,.hold=HOLD_BITS,.trials=YARD_ENTERED};
+    resume(&a,p);
+    a.opt.mode=1;
+    yardVisit(&a,YARD_POST);
+    yardInput(&a,(Cmd){.hit=X});
+    yardInput(&a,(Cmd){.hit=A});
+    for (int t=0;t<1500 && a.yard.mode==YARD_FLOOR;t++)
+        yardInput(&a,(Cmd){0});
+    assert(a.yard.mode==YARD_RESULT && !a.yard.won && !a.p.xp && a.p.hp==100 && a.p.trials==YARD_ENTERED);
+    yardInput(&a,(Cmd){.hit=X});
+    assert(a.yard.lives==3);
+    yardInput(&a,(Cmd){.hit=SELECT});
+    for (int t=0;t<450;t++)
+        yardInput(&a,(Cmd){0});
+    assert(a.yard.mode==YARD_PAUSE && a.yard.rival[0].age==0);
+    yardInput(&a,(Cmd){.hit=B});
+    assert(a.yard.mode==YARD_BOARD);
+    yardInput(&a,(Cmd){.hit=A});
+    yardInput(&a,(Cmd){.hit=A});
+    yardInput(&a,(Cmd){.hit=UP});
+    yardInput(&a,(Cmd){.hit=X});
+    assert(a.yard.tile[0]==1 && a.yard.active==0 && !a.yard.turns && !a.yard.stepping);
+    yardInput(&a,(Cmd){0});
+    for (int i=0;i<40;++i)
+        yardInput(&a,(Cmd){.z=.9f});
+    assert(a.yard.turns==1 && a.yard.tile[0]==6);
+    for (int mode=0;mode<2;mode++)
+        for (int fit=0;fit<FITTINGS;fit++)
+            for (int n=0;n<YARD_ROUNDS;n++) {
+                a.opt.mode=mode;
+                a.yard=(Yard){.mode=YARD_FLOOR,.bout=true,.round=n,.fit=fit};
+                startBout(&a.yard);
+                for (int t=0;t<1600 && a.yard.mode==YARD_FLOOR;t++)
+                    yardInput(&a,readMove(&a.yard,yardParry(fit)));
+                assert(a.yard.mode==YARD_RESULT && a.yard.won && a.yard.lives==3 && a.p.hp==100);
+                assert(a.p.xp==(mode==0 && fit==0 ? 30*(n+1) : 90));
+                a.yard.mode=YARD_FLOOR;
+                a.yard.bout=false;
+                yardResult(&a,true);
+                assert(!a.yard.newMark && valid(&a.p));
+            }
+    assert(yardScores(a.p.trials)==7 && (a.p.trials & 7*BRIDGE_MARK)==7*BRIDGE_MARK);
+    yardVisit(&a,YARD_BELL);
+    assert(a.p.xp==170 && valid(&a.p));
+    yardVisit(&a,YARD_BELL);
+    assert(a.p.xp==170);
+    assert(yardAsk(&a,DOT) && !yardAsk(&a,DOT) && valid(&a.p));
+}
+static void corners(void) {
+    Game a={0};
+    a.opt.mode=1;
+    a.p=(Save){.hp=100, .area=DRILL_YARD, .hold=HOLD_BITS, .trials=YARD_ENTERED|7*BRIDGE_MARK};
+    a.page=YARD_PAGE;
+    Yard *y=&a.yard;
+    // Hold the guard, take a hit, slip a charge and trade a place.
+    // Each edge sees both rushing masks and the resting partner.
+    for (int test=0;test<8;++test) {
+        *y=(Yard){.mode=YARD_FLOOR,.bout=true,.round=2};
+        startBout(y);
+        y->active=test&1;
+        float x=test&2?4.51f:-4.51f, z=test&4?3.78f:-3.78f;
+        y->x=x;
+        y->z=z;
+        y->dotX=x*.88f;
+        y->dotZ=z*.92f;
+        YardRival *r=y->rival+y->active;
+        r->x=x;
+        r->z=z*.71f;
+        r->mode=YARD_RUSH;
+        r->aimZ=z>0?1:-1;
+        r->length=16;
+        r=y->rival+(y->active^1);
+        r->mode=GUARD_SWAP;
+        r->x=x*.82f;
+        r->z=z;
+        for(int t=0;t<200;++t) {
+            Cmd c={.x=x>0?1:-1,.z=z>0?1:-1};
+            if (t==0)
+                c.hit=c.held=B;
+            if (t>=30)
+                c.held=L;
+            yardInput(&a,c);
+            if (t==1)
+                assert(y->lives==3 && y->message==SAY_DODGE);
+            float xx[]={y->x,y->dotX,y->rival[0].x,y->rival[1].x};
+            float zz[]={y->z,y->dotZ,y->rival[0].z,y->rival[1].z};
+            assert(y->mode==YARD_FLOOR);
+            for(int i=0;i<4;++i) {
+                assert(fabsf(xx[i])<=4.51f && fabsf(zz[i])<=3.78f);
+                for(int j=i+1;j<4;++j)
+                    assert(dist(xx[i]-xx[j],zz[i]-zz[j])>=.819f);
+            }
+        }
+    }
+    // A held block absorbs the first cut, but never earns a perfect
+    // guard. The Hare changes her line and can be dodged or interrupted.
+    *y=(Yard){.mode=YARD_FLOOR,.bout=true,.round=1};
+    startBout(y);
+    bool blocked=false, again=false;
+    for(int t=0;t<360 && !again;++t) {
+        yardInput(&a,(Cmd){.hit=t==0?L:0,.held=L});
+        assert(y->lives==3 && y->rival[1].mode!=PINNED_STEP);
+        if (y->message==SAY_BLOCK) blocked=true;
+        if (y->rival[1].second && y->rival[1].mode==YARD_RUSH) again=true;
+    }
+    assert(blocked && again && y->lives==3);
+    // The board is safe when practice is interrupted. A return to the
+    // rail after a sample win must give neither stamps nor experience.
+    a.p.trials=YARD_ENTERED;
+    yardVisit(&a,YARD_FORGE);
+    yardInput(&a,(Cmd){.hit=RIGHT});
+    yardInput(&a,(Cmd){.hit=X});
+    yardInput(&a,(Cmd){.hit=A});
+    for(int t=0;t<1300 && y->mode==YARD_FLOOR;++t)
+        yardInput(&a,readMove(y,yardParry(y->fit)));
+    assert(y->mode==YARD_RESULT && y->won && y->sample && !a.p.xp && a.p.trials==YARD_ENTERED);
+    yardInput(&a,(Cmd){.hit=A});
+    assert(y->mode==YARD_BENCH && y->fit==QUICK_GRIP);
+}
+// A story star and a visitor's pin reach the same west door. Leave by
+// the rail, open the map again and come back without tracking the story.
+static void yardDirections(void) {
+    Game a = {0};
+    Save p = {.hp=100, .area=OWLHOLD, .knock=ENTERED_BOUGH, .hold=HOLD_BITS, .trials=YARD_ENTERED};
+    assert(valid(&p));
+    resume(&a,p);
+    markSpot(&a,YARD_FORGE);
+    assert(spotPin(&a)==YARD_FORGE && areaPin(&a)==DRILL_YARD);
+    assert(goal(&a)->site==YARD_GATE);
+    p.area=DRILL_YARD;
+    p.z=-6.79f;
+    resume(&a,p);
+    markSpot(&a,YARD_FORGE);
+    assert(goal(&a)->site==YARD_FORGE);
+    markSpot(&a,DOT);
+    assert(goal(&a)->site==DRILL_OUT);
+}
+void yardChecks(void) {
+    yardDirections();
+    yardWords();
+    assert(solid(DRILL_YARD,-1.242f,7.09f,.32f) && solid(DRILL_YARD,1.242f,7.09f,.32f));
+    assert(!solid(DRILL_YARD,0,6.72f,.32f));
+    fittings();
+    practice();
+    corners();
+    puts("PASS 32768 yard records, 18 clean bouts, corner dodges, practice, retries, both marks, guard timing and six refits");
+}

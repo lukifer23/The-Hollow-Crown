@@ -11,6 +11,13 @@ FORMAT = 29
 places = re.findall(r'^    [A-Z_]+ = (\d+),', Path('src/game/game.h').read_text().split('    AREAS\n')[0], re.M)
 AREAS = int(places[-1]) + 1 # The first one nobody has built yet
 
+# Leads keep their sign bit free. Move both first-future probes with the
+# story roster, including when the next story opens another word.
+story_ids = [int(v) for v in re.findall(r"^    Q_\w+ = (\d+),", Path("src/game/game.h").read_text(), re.M)]
+stories = len(story_ids)
+assert 63 <= stories < 465 and story_ids == list(range(stories))
+next_lead = pack('<II', 0x40011 + stories // 31, 1 << (stories % 31))
+
 # The first unpublished tune moves every time the orchestra learns a new one.
 # Test both sides of the split between the old third word and the later five.
 songs = Path("src/game/skies.h").read_text().split("#define TUNES(T)", 1)[1].split("#define TUNE_ID", 1)[0]
@@ -385,6 +392,10 @@ with TemporaryDirectory() as directory:
               current[:28] + pack('<I',0x10ff) + current[32:92] +
               pack('<II', 0x200075, 1), # open case before the cottage
               current[:92] + pack('<II', 0x200075, 1 | (1<<11)), # solution without evidence
+              current[:92] + pack('<II', 0x200079, 0),
+              current[:92] + pack('<II', 0x200079, 1), # no west yard without a badge
+              current[:92] + pack('<II', 0x40013, 0),
+              current[:92] + pack('<II', 0x40013, 1), # no call to drill yet
               current[:92] + pack('<II', 0x200077, 0),
               current[:92] + pack('<II', 0x200077, 1), # a latch key before meeting Quill
               current[:92] + pack('<II', 0x200073, 0),
@@ -657,6 +668,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x40005,0x7ff58001),
                       current[:92]+pack('<II',0x40011,1<<31),  # future lead, protect both banks
                       current[:92]+pack('<II',0x40012,1<<31),  # likewise beyond first word
+                      current[:92]+next_lead,
+                      current[:92]+pack('<II',111,stories), # first future tracker
                       current[:92]+pack('<II',0x4001f,1<<29),  # unshipped group
                       current[:92]+pack('<II',0x40010,6),
                       current[:92]+pack('<II',0x40021,1<<31),
@@ -825,6 +838,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x200075,1<<19),
                       current[:92]+pack('<II',0x200076,1),
                       current[:92]+pack('<II',0x200077,1<<30), # later room decoration
+                      current[:92]+pack('<II',0x200079,1<<15),
+                      current[:92]+pack('<II',0x20007a,1),
                       current[:92]+pack('<II',0x200078,1), # reserved future-reader probe
                       current[:92]+pack('<II',0x7fff0001,1), # unknown domain
                       current[:92]+b"".join(pack("<II", i+0x50000, 1) for i in range(1012)),

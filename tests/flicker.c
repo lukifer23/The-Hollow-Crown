@@ -1233,6 +1233,40 @@ int main(int argc, char **argv) {
             }
         }
     }
+    if (MINE(338)) {
+        country = DRILL_YARD;
+        wide = deep = 9.1f;
+        allowed = .012f;
+        for (int n = 0; n < YARD_ROUNDS; ++n)
+            for (int view = 0; view < 12; ++view) {
+                g = (Game){.page = YARD_PAGE, .poseTime = view*31};
+                g.p = (Save){.hp = 100, .area = country, .hold = OWL_BADGE, .trials = YARD_ENTERED};
+                Yard *y = &g.yard;
+                *y = (Yard){.mode = YARD_FLOOR, .round = n, .fit = n, .tile = {1,3}};
+                if (view < 3) {
+                    y->mode = view == 0 ? YARD_BENCH : view == 1 ? YARD_RETURN : YARD_WELCOME;
+                    y->time = 15;
+                } else if (view < 6) {
+                    y->tile[0] = view == 3 ? 1 : view == 4 ? (n == 1 ? 5 : n == 2 ? 4 : 6) : 21;
+                    y->tile[1] = view == 5 ? 23 : 3;
+                    y->active = view & 1;
+                    y->time = view * 31;
+                } else {
+                    y->bout = true;
+                    startBout(y);
+                    g.opt.mode = 1;
+                    for (int t = 0; t < 18 + (view-6)*31; ++t)
+                        yardInput(&g,(Cmd){0});
+                }
+                nv = printCount = 0;
+                room(country);
+                int bare = nv;
+                assert(drillCamera(&g));
+                assert(bare > 600 && nv > bare+600 && nv < 30000*3);
+                scan("West yard", false, one ? 10 : 0);
+                places_++;
+            }
+    }
     fflush(stdout);
     assert(!one || scans > 0); // A misspelled or stale probe must not pass.
     assert(!failed);

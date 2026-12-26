@@ -154,6 +154,8 @@ void caseChecks(void);
 void caseWalk(bool fight);
 void westWalk(bool named);
 void minuteChecks(void);
+void yardChecks(void);
+void yardWalk(bool fight);
 void mailChecks(void);
 void mailWalk(bool guard);
 void peakChecks(void); // See peak.c

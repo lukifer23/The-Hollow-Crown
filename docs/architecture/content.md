@@ -15,6 +15,8 @@ Start with [game.h](../../src/game/game.h), [profile.h](../../src/game/profile.h
 
 [Items](../../src/game/items.c), [the cellar](../../src/game/trove.c), [finery](../../src/game/finery.c), [trades](../../src/game/trades.c) and [cooking](../../src/game/cooking.c) own distinct counters or bit fields. Show costs and ownership before committing. Confirm the whole transaction fits. Test cancellation, another purchase after a failed save, sell-back and repeated hand-ins. [Planned specialization](../roadmap/equipment.md)
 
+The [west yard](../../src/game/yard.c) saves stamps and purchased fittings once in `trials`. [The masks](../../src/game/padded.c) borrow the guard and recovery rules from Sunsteel. Only the demonstration uses a proposed grip. Keep the committed grip independent of Bobbin’s cosmetics. The current crossing, partner positions, timer and hit counters belong to the room and can be restarted. [Coverage](../../tests/yard.c) includes corner clearance, grip changes, all three boards and a third-word notice.
+
 ## Jobs and home
 
 A [job](../../src/game/jobs.c) has a permanent ID and a held slot. [Money](../../src/game/money.c), [freight](../../src/game/freight.c), [the inn](../../src/game/lodge.c) and local visits own credit and payout rules. Protect earned progress through midnight, fast travel and a reload. Test the journey with no investments.

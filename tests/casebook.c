@@ -2,13 +2,29 @@
 #include <stdio.h>
 #include <string.h>
 
-// Earlier travelers can reach the same chapter with or without the
-// deed. Keep the order of every older notice in both cases.
+// A pre-Whodunits traveler might already own the cottage, have told
+// Quill, or earned the badge. Check *all* the invitations after the old
+// list, in order, including the first one beyond two words of lead bits.
 int caseNotice(void) {
-    bool posted = (g.p.flags & DEED) && !g.p.riverCase;
     assert(g.index.leads && g.index.count > 0);
-    assert((g.index.ids[g.index.count-1] == Q_CASE) == posted);
-    return posted;
+    const bool expected[] = {
+        (g.p.flags & DEED) && !g.p.riverCase,
+        (g.p.city & TOLD_QUILL) && !g.p.minuteCase,
+        (g.p.hold & OWL_BADGE) && !g.p.trials,
+    };
+    _Static_assert(COUNT(expected) == QUEST_COUNT-Q_CASE, "Check new invitations on the old notice boards");
+    int end = g.index.count;
+    for (int i=COUNT(expected)-1; i>=0; --i) {
+        int id=Q_CASE+i, n=0;
+        for (int j=0; j<g.index.count; ++j)
+            n += g.index.ids[j] == id;
+        assert(n==expected[i]);
+        if (expected[i]) {
+            --end;
+            assert(end >= 0 && g.index.ids[end] == id);
+        }
+    }
+    return g.index.count-end;
 }
 static void visit(int site, const char *view) {
     assert(g.page == PLAY && g.p.area == sites[site].area);

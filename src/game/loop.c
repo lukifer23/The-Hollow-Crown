@@ -269,6 +269,10 @@ static void menu(Game *g, Cmd c) {
         potChoiceInput(g, c.hit);
         return;
     }
+    if (g->page == YARD_PAGE) {
+        yardInput(g, c);
+        return;
+    }
     if (g->page == CASE_PAGE) {
         fileInput(g, c);
         return;

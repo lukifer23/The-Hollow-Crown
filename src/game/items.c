@@ -156,7 +156,7 @@ int spellCost(const Save *p) {
 int weaponDelay(const Save *p, int id) {
     if (holds(p, id) && (id == SWORD || id == MAUL)) // Bodkin's in a hurry. So is Number Nine, for a pan.
         return id == SWORD ? 18 : 37;
-    return id == MAUL ? 40 : id == SWORD ? 26 : id == BOW && improved(p, id) ? 30 : 37;
+    return id == MAUL ? 40 : id == SWORD ? yardDelay(swordGrip(p)) : id == BOW && improved(p, id) ? 30 : 37;
 }
 
 // A positive price is paid to the traveler. A zero is a recipe.

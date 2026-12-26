@@ -385,6 +385,35 @@ void sunDisk(Joint *shield, const Rig *body, const Pose *p) {
     shield->pos = grip(body, 0);
 }
 
+// Both fittings bear on the existing grip. Leave the silhouette of the
+// sun, the sharpened edge and the two dyed ends of ribbon alone.
+void gripFitting(const Joint *h, int fitting) {
+    if (fitting == HEAVY_GRIP) {
+        V crown = transform(h, (V){0,0,-.185f}), rim = transform(h,(V){0,0,-.272f});
+        float w = sqrtf(h->x.x*h->x.x+h->x.y*h->x.y+h->x.z*h->x.z);
+        limb(crown,rim,.055f*w,.118f*w,8,0x733f30);
+        limb(rim,transform(h,(V){0,0,-.308f}),.127f*w,.114f*w,8,0xffcb58);
+        limb(transform(h,(V){0,0,-.308f}),transform(h,(V){0,0,-.348f}),.045f*w,.032f*w,6,0xffe1a1);
+        for (int i=-1; i<=1; i+=2) {
+            V a = transform(h,(V){i*.17f,0,.155f}), b = transform(h,(V){i*.281f,0,.113f});
+            limb(a,b,.047f*w,.052f*w,6,0x984c2e);
+            limb(b,transform(h,(V){i*.315f,0,.169f}),.062f*w,.043f*w,6,0xffc85f);
+        }
+    } else if (fitting == QUICK_GRIP) {
+        for (int i=-1; i<=1; i+=2) {
+            V a = transform(h,(V){i*.033f,0,-.171f}), b = transform(h,(V){i*.118f,0,-.251f});
+            V c = transform(h,(V){i*.086f,0,-.367f}), middle = transform(h,(V){i*.071f,.036f,-.251f});
+            V d = transform(h,(V){i*.025f,0,-.25f});
+            tri(a,b,middle,0x3cc69b);
+            tri(b,c,middle,0x5edbc2);
+            tri(a,middle,d,0x256377);
+            tri(d,middle,c,0x308586);
+            tri(a,d,b,0xffdc82);
+            tri(c,b,d,0x62bc88);
+        }
+    }
+}
+
 void dressHands(const Rig *body, const Pose *p, bool sharp) {
     Rig r;
     plate(&r, sharp);
@@ -419,6 +448,8 @@ void dressHands(const Rig *body, const Pose *p, bool sharp) {
             drawModel(&r, sharp ? &noonEdge : &morningEdge);
         else
             drawModel(&r, sharp ? &noonEdgeField : &morningEdgeField);
+        if (!p->other && p->fitting && p->fold < .95f)
+            gripFitting(h,p->fitting);
         if (p->attacking)
             trail(body->pose + WAIST, h, p, sharp);
     } else if (p->weapon == MAUL && p->fold < 1) {
@@ -490,4 +521,15 @@ void armOnShow(int k, V at, float turn) {
         drawModel(&r, &wendleStaff);
     } else
         drawModel(&r, &numberNine);
+}
+
+// The same model and fittings as the one in hand. Lay the flat of
+// the blade on the pad so the visitor sees both quillons from above.
+void fittingSample(V hand, int fit, bool forged) {
+    Rig r;
+    plate(&r, forged);
+    Joint *h = r.pose+GRIP;
+    rootJoint(h,hand,0,1);
+    drawModel(&r,forged?&noonEdge:&morningEdge);
+    gripFitting(h,fit);
 }

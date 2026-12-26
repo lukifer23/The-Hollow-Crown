@@ -1,4 +1,5 @@
 #include "pilot.h"
+#include "platform.h"
 #include <stdlib.h>
 #include <unistd.h>
 #include <sys/stat.h>
@@ -478,6 +479,7 @@ static void (*const checks[])(void) = {
     mannersChecks,
     caseChecks,
     minuteChecks,
+    yardChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -724,6 +726,9 @@ int main(int argc, char **argv) {
         use(PILLOW_DOOR);
         coastWalk();
         lookingWalk();
+    } else if (!strcmp(argv[2], "yard")) {
+        owlholdWalk(false);
+        yardWalk(true);
     } else if (!strcmp(argv[2], "kingsrest") || !strcmp(argv[2], "midnight")) {
         owlholdWalk(false);
         marchWalk(true);
@@ -1358,5 +1363,14 @@ int main(int argc, char **argv) {
     else
         return 2;
     stopRecording();
+    // Reuse the just-played state and its real save before packing a
+    // recording. The separate rendered replay still checks the commands.
+    if (argc == 4 && strcmp(argv[2],"start")) {
+        const char *name = !strcmp(argv[2],"finish") ? "story" : argv[2];
+        if (!verifyRun(&g, name)) {
+            fprintf(stderr,"Recording %s failed reload at %d coins, %d XP\n", name, g.p.gold, g.p.xp);
+            return 1;
+        }
+    }
     printf("PASS %s flags=%x coins=%d XP=%d\n", argv[2], g.p.flags, g.p.gold, g.p.xp);
 }

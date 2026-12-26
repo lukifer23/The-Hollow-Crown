@@ -143,6 +143,15 @@ static const Task *homesWay(int from, int to) {
 }
 
 const Task *roadTo(int from, int to) {
+    static const Task drillDoor = {0, YARD_GATE, "The west yard at Owlhold"};
+    static const Task backToHall = {0, DRILL_OUT, "Back into the hall"};
+    if (from == DRILL_YARD && to != from)
+        return &backToHall;
+    if (to == DRILL_YARD && from != to) {
+        if (from == OWLHOLD)
+            return &drillDoor;
+        to = OWLHOLD;
+    }
     static const Task room = {0, WEST_DOOR, "The blue door west of the clock"};
     static const Task square = {0, WEST_OUT, "Out to the square"};
     if (from == WEST_ROOM && to != from)
@@ -473,7 +482,7 @@ const Task *roadTo(int from, int to) {
             return &gate;
         to = BLACKROOT;
     }
-    if (to == MARCH && from != MARCH) {
+    if ((to == MARCH || to == OWLHOLD) && from != to) {
         if (from == BELLBOUGH)
             return &fort;
         to = BELLBOUGH;

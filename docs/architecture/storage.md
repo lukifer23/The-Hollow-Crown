@@ -9,6 +9,12 @@ The current disk format is **29**. A player slot has two generations. There are 
 3. Encode and verify. Create the pending file, write, sync it and close it. Preserve a rejected bank in a free .badN when necessary. Rename the new generation and sync the directory. Keep errors visible even when the rename already succeeded. Never let an unverified or newer layout be overwritten.
 4. Only a successful return updates the saved state, notices and completed-story feedback. The timed section includes book work and the notice board. A slow finishSave may be CPU work. [Timing definitions](../PERFORMANCE.md)
 
+## Following one write
+
+[The frame loop](../../src/platform/main.c) accepts `--save-times requests.csv` with `--bench frames.csv --trace ...` for an isolated replay. Each request includes the two-tick frame number, simulation tick, trigger, page, area, generation, bytes, completion, eight measured stages, total save work and elapsed time from sampling the command to returning from swap. This last interval excludes time before the input sample and any later display scanout. It is not a measurement of human reaction or button-to-photon time.
+
+[The writer](../../src/platform/save.c) uses the calling thread. It marks completion only after syncing the directory. Ordinary play does no extra stage timing. [Join and check the two files](../../tools/save_report.py) with `python3 tools/save_report.py frames.csv requests.csv`. The script also accepts compressed files and the older diagnostic player's format. A missing or failed request invalidates the run.
+
 ## A change to the record
 
 Start at [profile.h](../../src/game/profile.h). Check every reserved range and unknown-data fixture in the **current** reader and writer. 1.34 reserves 0x20005b through 0x20006a for further contact words and 0x40040 through 0x40045 for the map. See [the bounds](../../src/platform/savebounds.h) for the limit shared by the reader and scratch-profile copies. A bank may occupy 8,192 bytes. Old short records still decode with absent words zero. See [capacity and live sizes](capacity.md). Never allocate by copying the next number from an old release note. Keep field order strictly increasing and old meanings stable. An omitted optional value must have a valid default. Recheck both read and write order at an exact word boundary. Count the largest legitimate combination as well as measuring real saves.

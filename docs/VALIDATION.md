@@ -1,11 +1,11 @@
 # Release evidence
 
-**Latest released build** [1.38 · A Key to the Capital](archive/releases/1.38.md), main. Local package build/archive/Long-Road-1.38.tar.gz, 25,961,463 bytes. SHA-256 `c77ade835b8f70d2a4e9b7808fe0a5b27daeedcd1407226635d24556f444c57e`.
+**Latest released build** [1.39 · The Warden’s Trials](archive/releases/1.39.md), main. Local package build/archive/Long-Road-1.39.tar.gz, 26,129,603 bytes. SHA-256 `6f2707cba5fa264c53f9c8ec2afc1feeae2c03c9fed36faf0534fa8782a72432`.
 
-* **Host and ARM.** 260 routes and checks each on Linux, under sanitizers and in ARMv7 emulation, including [focused retests](archive/releases/1.38.md#release-checks). All 135 journeys played and reloaded on the host. Each save matrix compared 2,855 requests.
-* **Presentation and abuse.** 819 comparisons with full geometry, 45,665 flashing samples, 15,173 lines, damaged records at 12,666 moments and 135 simulated ten-minute random input sessions. The interaction sweep covered 46 of 135 journeys.
-* **Physical.** [Third handheld](archive/releases/1.38.md#third-handheld) in isolation. Two decisions, 4,181 frames on the final package and 71 saves under 40 ms. A 191 ms save on the earlier build remains [under investigation](KNOWN_ISSUES.md). [Devices](TEKKO.md#what-each-unit-ran) · [Timings](PERFORMANCE.md)
-* **Human.** Can returning players find the desk and read the two clock hands? [Short test cards](PLAYTESTING.md)
+* **Host and ARM.** 262 routes and checks each on Linux, under sanitizers and in ARMv7 emulation, including [focused retests](archive/releases/1.39.md#checks-and-corrections). All 136 journeys played and reloaded on the host. Each save matrix compared 2,876 requests.
+* **Presentation and abuse.** 864 comparisons with full geometry, 45,798 flashing samples, 15,308 lines, damaged records at 12,710 moments and 136 simulated ten-minute random input sessions. The interaction sweep covered all 136 journeys.
+* **Physical.** [Third handheld](archive/releases/1.39.md#third-handheld) in isolation. Both approaches and both reloads, 3,442 frames on the final package and 44 saves under 15 ms. The new trace includes file sync, directory sync and presentation delay. [Devices](TEKKO.md#what-each-unit-ran) · [Timings](PERFORMANCE.md)
+* **Human.** Can players tell when to give ground, when to strike and how to switch to a bridge? [Short test cards](PLAYTESTING.md)
 
 ## How to check a release
 

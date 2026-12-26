@@ -83,6 +83,7 @@ static void floodLayout(int area, float startZ, int chair) {
     g.p.coast = COAST_BITS;
     g.p.city = CITY_BITS;
     g.p.minuteCase = CASE_BEGUN;
+    g.p.trials = YARD_ENTERED;
     g.p.table = TABLE_BITS & ~RETURNED_HOURS;
     g.p.again = SECOND_DAWN;
     g.p.cottage = 127; // Porch, posts and all
@@ -491,6 +492,7 @@ void reachChecks(void) {
     flood(REED_LOFT, -5.7f);
     flood(DRAGON_HOUSE, -6.4f);
     flood(WEST_ROOM, -4.8f);
+    flood(DRILL_YARD, -6.79f);
     flood(DARK_BIT, -17.5f);
     floodLayout(GULLY, -15, 1);
     for (int k = 0; k < HOLLOWS; k++)

@@ -381,6 +381,9 @@ static void neighborly(const Game *g, int id, V feet, float angle, float distanc
         own.sway *= rest;
         withManners(&p, &own);
     }
+    bool partner = id == DOT && g->page == YARD_PAGE && g->p.area == DRILL_YARD;
+    if (partner)
+        drillPose(g, &p, 3);
     guestTalking = visit && m->talking;
     skeleton(&r, a, feet, angle, p);
     static const int eyeStyle[RESIDENTS] = {3, 1, 5, 4, 3, 2, 3, 1, 5, 4, 0,
@@ -395,6 +398,8 @@ static void neighborly(const Game *g, int id, V feet, float angle, float distanc
                       : eyeStyle[index],
          &p);
     drawModel(&r, costumes[index]);
+    if (partner)
+        drillKit(&r, &p, 3, &g->yard);
     if (distance < 7.7f)
         drawModel(&r, details[index]);
     if (!table && !visit && distance < 15.5f && (!p.talking || p.activity == SERVE_TEA))
@@ -699,7 +704,9 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.lean = .052f - .084f * p.stride;
         p.nod += .101f;
     }
-    if (onPlank(g))
+    if (g->page == YARD_PAGE)
+        drillPose(g, &p, g->yard.actor);
+    else if (onPlank(g))
         plankPose(g, &p);
     else if (p.weapon || p.guard)
         wield(&p);
@@ -810,7 +817,9 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         beltCup(transform(r.pose + WAIST, (V){.345f, .71f, -.06f}), cupLight(&g->p));
     if (p.wing > .001f)
         leafMantle(&r, &p, &g->p);
-    if (onPlank(g) && p.weapon)
+    if (g->page == YARD_PAGE)
+        drillKit(&r, &p, g->yard.actor, &g->yard);
+    else if (onPlank(g) && p.weapon)
         practiceSword(&r, &p, g->file.first == -2);
     else if ((p.weapon && !(p.wing > 0 && p.fold >= 1)) || p.guard)
         dressHands(&r, &p, improved(&g->p, p.weapon));

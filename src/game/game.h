@@ -13,6 +13,7 @@
 #include "winds.h"
 #include "roost.h"
 #include "casebook.h"
+#include "yard.h"
 #include "whatnext.h"
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
@@ -151,7 +152,8 @@ enum {
     HILL_GLIDE,  // Lesson one. See hophill.h
     HILL_TALL,   // And how big to be
     STAR_PAGE,   // Nine stars, wherever you like. See skyful.h
-    CASE_PAGE    // One spread at a time. See casebook.h
+    CASE_PAGE,   // One spread at a time. See casebook.h
+    YARD_PAGE    // The wardens’ practice floor. See yard.h
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -218,6 +220,7 @@ enum {
     Q_NIGHT = 59,
     Q_CASE = 60,
     Q_MINUTE = 61,
+    Q_TRIALS = 62,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -446,6 +449,7 @@ enum {
     REED_LOFT = 122, // In the shelter of the east bank
     DRAGON_HOUSE = 123, // Built beside the little cottage
     WEST_ROOM = 124, // A room of your own in King's Rest
+    DRILL_YARD = 125, // Under the west roof of Owlhold
     AREAS
 };
 typedef struct {
@@ -1294,7 +1298,8 @@ enum {
     RIVER_CASE = ROOST_BED + ROOST_GUESTS, DACE, WET_STEPS, DRY_KEY, SWEET_TRAY,
     WEST_DOOR, WEST_OUT, WEST_DESK, WEST_BED, WEST_HEARTH, WEST_QUILT, WEST_DIAL, WEST_SEAT,
     MINT_TRAY, WEST_CUFF, SHIFT_SLATE, BALLOON_TAG,
-    LAST_SITE = BALLOON_TAG,
+    YARD_GATE, DRILL_OUT, YARD_POST, YARD_FORGE, YARD_BELL, YARD_CARVING,
+    LAST_SITE = YARD_CARVING,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1618,6 +1623,7 @@ typedef struct {
     LightPanel light;
     OarBout oars;
     FileView file;
+    Yard yard;
     NightWalk nightWalk;
     int folioView;
     int lastHello; // Who you spoke to last, counting from one
@@ -1989,6 +1995,18 @@ int laterFirst(const Save *p, int quest);
 const Later *laterStory(int quest); // From Q_POST on
 bool laterBegun(const Save *p, int quest);
 int mailCount(const Save *p);
+bool yardOpen(const Save *p);
+bool validYard(const Save *p);
+const Chapter *yardChapter(const Save *p);
+const Task *yardTask(const Save *p, int quest);
+const char *yardHint(const Save *p, int quest);
+const char *yardAsk(Game *g, int site);
+const char *yardVisit(Game *g, int site);
+void yardInput(Game *g, Cmd c);
+void playBout(Game *g, Cmd c);
+void yardResult(Game *g, bool won);
+int swordGrip(const Save *p);
+int parryWindow(const Game *g);
 bool minuteOpen(const Save *p);
 bool validMinute(const Save *p);
 const Chapter *minuteChapter(const Save *p);
@@ -3211,9 +3229,9 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { PRINT_WORDS = 4, STORY_PRINTS = 84 };
+enum { PRINT_WORDS = 4, STORY_PRINTS = 86 };
 // The last five woodcuts. The closing pages use them as well.
-enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE, TEN_PLATE, US_PLATE, LATE_PLATE, LAMP_PLATE, TOAST_PLATE, SMILE_PLATE, KINDS_PLATE, STILL_PLATE, ROUND_PLATE, DRAWER_PLATE, PEAK_PLATE, COUNT_PLATE, KITE_PLATE, REED_PLATE, SLATE_PLATE, KEY_PLATE, FERRY_GLASS_PLATE, SIGNED_PLATE, ONLY_KEY_PLATE, LITTLE_RIVER_PLATE, STAR_BOW_PLATE, PORTER_PLATE };
+enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE, TEN_PLATE, US_PLATE, LATE_PLATE, LAMP_PLATE, TOAST_PLATE, SMILE_PLATE, KINDS_PLATE, STILL_PLATE, ROUND_PLATE, DRAWER_PLATE, PEAK_PLATE, COUNT_PLATE, KITE_PLATE, REED_PLATE, SLATE_PLATE, KEY_PLATE, FERRY_GLASS_PLATE, SIGNED_PLATE, ONLY_KEY_PLATE, LITTLE_RIVER_PLATE, STAR_BOW_PLATE, PORTER_PLATE, YARD_PLATE, TWO_HANDLES_PLATE };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 StoryCard finaleCard(const Save *p, int page);

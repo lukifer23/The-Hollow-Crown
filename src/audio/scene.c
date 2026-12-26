@@ -253,6 +253,10 @@ Soundscape listenTo(const Game *g) {
         s.theme = M_ROUNDWEGO;
         s.wind = .2f + .02f * clamp(g->winds.speed, 0, 22) + .08f * fabsf(g->winds.drift);
         s.birds = 0;
+    } else if (a == DRILL_YARD) {
+        s.theme = M_MOONBOARD;
+        s.fire = .37f * nearSound(p, -7.76f, -.92f, 7);
+        s.birds = 0;
     } else if (a == WEST_ROOM) {
         s.theme = M_WESTLIGHT;
         s.fire = .44f * nearSound(p, 5.53f, -2.75f, 9);
@@ -545,6 +549,9 @@ Soundscape listenTo(const Game *g) {
     }
     if (g->fight.conflict && a != MERIDIAN)
         s.theme = a == VAULT || a == THORN_COURT || (a == INN_CELLAR && p->z > 3) || ((a == OLD_WORKINGS || a == UNLIT_ROOMS || a == LOOKING_ROOMS || a == ARMORY || a == BAD_WINTER) && p->z > 6) || ((a == CRYPT || a == BRIAR) && p->z > 6) || (a == GULLY && p->z > 10) || (hollowOf(a) >= 0 && p->z > HOLLOW_LINE) ? M_BOSS : M_CHASE;
+    if (g->page == YARD_PAGE && g->yard.bout &&
+        (g->yard.mode == YARD_FLOOR || g->yard.mode == YARD_PAUSE || g->yard.mode == YARD_RESULT))
+        s.theme = M_PADDED;
     if (g->page == CASE_PAGE) {
         if (g->file.capital)
             s.theme = g->file.mode == FILE_ROOM || g->file.mode == FILE_TEA || g->file.mode == FILE_VISIT ||

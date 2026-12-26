@@ -2417,6 +2417,77 @@ def five_buttons(a):
         a.flare(x+6,y-8,GILT,3)
 
 
+def velvet_antlers(a):
+    a.stars()
+    a.halo(84,91,48)
+    # The wooden deer mask hangs on a peg. Velvet guards over every tine.
+    for side in [-1,1]:
+        def r(dx, y):
+            return 84+side*dx, y
+        a.poly(WINE,r(0,92),r(23,56),r(61,62),r(47,84),r(31,91),r(22,132),r(0,153))
+        a.poly(POP,r(26,76),r(39,66),r(55,66),r(39,79))
+        for w,c in [(13,INK),(9,HONEY),(4,MILK)]:
+            a.line(c,w,r(17,81),r(26,55),r(49,44),r(65,21))
+            a.line(c,w,r(29,55),r(30,30),r(17,20))
+            a.line(c,w,r(46,44),r(49,16))
+        for x,y in [(17,20),(65,21),(49,16)]:
+            a.disc(*r(x,y),8,WINE,INK,2)
+            a.disc(*r(x+1,y-2),5,POP)
+        a.poly(RUST if side<0 else POP,r(0,63),r(31,72),r(37,99),r(22,126),r(13,143),r(0,145))
+        a.poly(HONEY,r(2,79),r(29,80),r(33,94),r(20,109),r(11,113))
+        a.poly(INK,r(9,98),r(29,89),r(25,105),r(13,103))
+        a.disc(*r(19,98),3,MILK)
+        a.line(WINE,3,r(9,117),r(11,128),r(6,133))
+        a.disc(*r(29,115),3,GILT)
+        a.line(INDIGO,5,r(11,138),r(41,153),r(58,182))
+        a.poly(SEA,r(0,147),r(24,128),r(36,147),r(68,158),r(84,191),r(0,193))
+        a.line(MINT,4,r(7,150),r(26,138),r(34,155),r(62,166))
+    a.poly(INDIGO,(70,134),(84,129),(98,134),(93,148),(75,148))
+    a.line(MILK,2,(76,136),(86,133))
+    a.flare(84,82,MILK,10)
+    a.disc(84,163,11,HONEY,INK,2)
+    a.disc(84,160,7,GILT)
+    a.line(INK,2,(80,159),(88,159))
+    a.line(MILK,6,(4,168),(63,185))
+    a.line(MILK,6,(164,168),(105,185))
+
+
+def both_handles(a):
+    a.stars()
+    a.ridge(122, PINE, SEA)
+    a.halo(84,72,29)
+    # One rope each. Different lengths for different heights.
+    a.line(INK,13,(84,2),(84,89))
+    a.disc(84,93,10,POP,INK,3)
+    for side in [-1,1]:
+        def r(dx,y):
+            return 84+side*dx,y
+        a.poly(HONEY if side<0 else GILT,r(0,39),r(24,52),r(30,85),r(44,94),r(0,94))
+        a.line(INK,3,r(0,39),r(24,52),r(30,85),r(44,94),r(0,94))
+        a.line(MILK,3,r(2,83),r(23,83))
+        a.line(RUST,3,r(9,69),r(17,60),r(19,71))
+        a.flare(*r(42,62),GILT,8)
+        hand=123 if side<0 else 138
+        a.line(INK,8,r(24,94),r(25,hand-6))
+        a.line(GILT,4,r(24,94),r(25,hand-6))
+        a.disc(*r(25,hand),11,WINE,INK,2)
+        a.line(POP,9,r(23,hand),r(33,hand+1),r(38,hand+9))
+        a.line(INK,17,r(38,hand+9),r(59,hand+27))
+        a.line(SEA if side<0 else RUST,11,r(38,hand+9),r(59,hand+27))
+        a.disc(*r(63,hand+2),14,INK)
+        a.disc(*r(62,hand+2),11,HONEY)
+        a.poly(INK,r(48,hand+1),r(61,hand+6),r(72,hand+16),r(76,hand),r(62,hand-9))
+        a.poly(INDIGO,r(59,hand+11),r(75,hand+13),r(87,192),r(36,192))
+        a.line(GILT,3,r(53,hand+23),r(74,hand+18))
+        a.poly(SEA if side<0 else POP,r(48,hand+17),r(78,hand+11),r(83,hand+20),r(61,hand+25))
+        a.poly(INDIGO if side<0 else WINE,r(44,hand+1),r(53,hand-17),r(69,hand-19),r(79,hand-7),r(79,hand+3))
+        a.line(GILT,4,r(46,hand-2),r(76,hand-4))
+        a.disc(*r(61,hand-18),4,GILT)
+    a.disc(84,73,7,WINE,GILT,2)
+    a.poly(INK,(0,184),(66,174),(99,180),(168,182),(168,192),(0,192))
+    a.line(GILT,3,(3,184),(66,174),(99,180),(164,182))
+
+
 def main():
     pages = [(morning, WINE, POP), (tune, INDIGO, SEA), (road, PINE, MILK),
              (wheel, INK, SEA), (school, INK, PINE), (band, INDIGO, WINE),
@@ -2447,11 +2518,12 @@ def main():
     pages[78:78] = [(ferry_glass, INDIGO, PINE), (last_line, WINE, POP)]
     pages[80:80] = [(only_key, INDIGO, PINE), (little_river, WINE, GILT)]
     pages[82:82] = [(pierced_star, INDIGO, WINE), (five_buttons, SEA, WINE)]
-    assert len(pages)==87
+    pages[84:84] = [(velvet_antlers, WINE, PINE), (both_handles, INDIGO, SEA)]
+    assert len(pages)==89
     # As many rows as it takes. The game counts the same way.
     art = Image.new("RGB", (W*8, H*((len(pages)+7)//8)), INK)
     for i, (carve, top, bottom) in enumerate(pages):
-        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<50 else i-38 if i<52 else i+60 if i<82 else i-68, top, bottom)
+        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<50 else i-38 if i<52 else i+60 if i<82 else i-68 if i<84 else i+58 if i<86 else i-70, top, bottom)
         carve(page)
         art.paste(page.finish(), (i%8*W, i//8*H))
     target = Path("build")

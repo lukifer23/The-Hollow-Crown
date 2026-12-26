@@ -20,7 +20,7 @@ def markers(path):
 
 
 def capture(names=(), width=480, binary="build/crown", route="build/adventure.txt",
-            index="build/points.txt", verify=False, metrics=None):
+            index="build/points.txt", verify=False, metrics=None, save_times=None):
     frames = markers(index)
     names = names or list(frames)
     count = max(frames[name] for name in names)+1
@@ -29,6 +29,8 @@ def capture(names=(), width=480, binary="build/crown", route="build/adventure.tx
     with tempfile.TemporaryDirectory() as d:
         cmd = [binary, "--hidden", "--bench", f"{d}/run.csv", "--width", str(width),
                "--trace", route, "--frames", str(count)]
+        if save_times is not None:
+            cmd.extend(["--save-times", f"{d}/requests.csv"])
         if verify:
             cmd.append("--verify-story" if Path(route).stem=="adventure" else "--verify-"+Path(route).stem)
         for name in names:
@@ -38,6 +40,8 @@ def capture(names=(), width=480, binary="build/crown", route="build/adventure.tx
         if metrics is not None:
             with open(f"{d}/run.csv") as stream:
                 metrics(csv.DictReader(stream))
+        if save_times is not None:
+            save_times(Path(d) / "run.csv", Path(d) / "requests.csv")
         return {name: Image.open(f"{d}/{name}.bmp").convert("RGB") for name in names}
 
 

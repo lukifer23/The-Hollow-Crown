@@ -1,10 +1,10 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.38 · A Key to the Capital](archive/releases/1.38.md) on main. Long-Road-1.38.tar.gz. 62 stories and 135 journeys. Find the [blue door in King's Rest](guide/midnight.md) after talking to Quill.
+**Released** [1.39 · The Warden’s Trials](archive/releases/1.39.md) on main. Long-Road-1.39.tar.gz. 63 stories, 136 journeys. Take the west door in Owlhold after earning the knitted owl. [Bridge, bout and fitting controls](guide/yard.md).
 
-**In development** [1.39 · The Warden's Trials](ROADMAP.md#whodunits-friends-and-deep-places). After the great lamp, visit the west yard with Dot. Three rounds, two approaches to each, a reversible change to Sunsteel.
+**In development** [1.40 · Good Company](ROADMAP.md#whodunits-friends-and-deep-places). Help Bobbin find a clockwork fox. Make a loop, ask someone to lead and look for materials on old roads.
 
-**Next action** check sessions, compilers and held locks. Play the yard on the early road and after the capital. Check the first story on the third lead word, rematches, changing approaches and first-person and third-person guard timing. Run full interactions for shared combat changes.
+**Next action** check processes and held locks. Try a full party at doors, turns and narrow crossings. Make sure a solo traveler can finish. Inspect the journey after story 64 and keep the 65th ID available.
 
 * **Build** with ./build.sh desktop. Use ./build.sh test, ./build.sh emulate and ./build.sh package from the root. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

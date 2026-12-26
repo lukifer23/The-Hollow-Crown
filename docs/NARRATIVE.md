@@ -14,6 +14,8 @@ Cobb made the clockwork river. Tor drew the plans. Dace took the river to his wi
 
 Isel was night porter number nine, on duty with Edda and Pella. She sent five brass coat buttons to the furnace in place of the city clock's winding key. The timing matters. She promised her son five minutes to the new year. At the west window the traveler can name her or thank the whole shift. The little clock there can run again. The great clock in the square stays still. Keep the key distinct from the letter Quill opened three hundred years later. [The order and the letter](../src/game/minute.c)
 
+In Owlhold, Brock and Dot’s names have worn smooth from people touching the wood. Dot brings out a two-handled lamp. A pair rings the big bell on the way home. If only one comes back, everybody goes out. [The other end](guide/yard.md) leaves space for two more names.
+
 ## Before writing the next letter
 
 1. Follow [the people who lived through it](lore/campaign.md) and [the letters and the wire](lore/letters.md). Read the post route and storm's [continuity notes](lore/post.md), then play the corresponding [Dragon Roads chapters](guide/dragon-roads.md).

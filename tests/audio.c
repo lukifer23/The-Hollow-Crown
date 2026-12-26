@@ -165,6 +165,17 @@ static void soundChecks(void) {
     hall.p.z = -6;
     assert(coals.theme == M_OFFDUTY && coals.fire > .3f && coals.fire > listenTo(&hall).fire);
     hall.p.area = WEST_ROOM;
+    Game drill = hall;
+    drill.p.area = DRILL_YARD;
+    drill.p.x = -7;
+    drill.p.z = -1;
+    drill.page = YARD_PAGE;
+    drill.yard.mode = YARD_FLOOR;
+    assert(listenTo(&drill).theme == M_MOONBOARD && listenTo(&drill).fire > .25f);
+    drill.yard.bout = true;
+    assert(listenTo(&drill).theme == M_PADDED);
+    drill.yard.mode = YARD_PAUSE;
+    assert(listenTo(&drill).theme == M_PADDED);
     hall.p.x = 5;
     hall.p.z = -3;
     assert(listenTo(&hall).theme == M_WESTLIGHT && listenTo(&hall).fire > .31f);

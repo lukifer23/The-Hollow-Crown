@@ -8,6 +8,10 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 
 | Build, unit and trace | Play/s | Play p50 / p95 / p99 / max, ms | Peak KiB | Save frames | Save p50 / p95 / max, ms | Over 60 / over 100 |
 |---|---:|---|---:|---:|---|---|
+| [1.39 third, end of yard, final](../benchmarks/tekko/1.39-third-yard-final-480.csv.gz) | 55.1 | 18.14 / 18.24 / 19.01 / 19.56 | 48,908 | [20](../benchmarks/tekko/1.39-third-yard-final-480-stages.csv.gz) | 11.44 / 13.26 / 13.26 | 0 / 0 |
+| [1.39 third, end of odyssey, final](../benchmarks/tekko/1.39-third-odyssey-final-480.csv.gz) | 54.7 | 18.14 / 18.84 / 24.08 / 36.47 | 48,828 | [24](../benchmarks/tekko/1.39-third-odyssey-final-480-stages.csv.gz) | 12.43 / 14.56 / 14.79 | 0 / 0 |
+| [1.39 third, full yard, first](../benchmarks/tekko/1.39-third-yard-first-480.csv.gz) | 54.8 | 18.14 / 18.33 / 19.21 / 37.19 | 51,996 | [50](../benchmarks/tekko/1.39-third-yard-first-480-stages.csv.gz) | 11.64 / 13.17 / 38.08 | 0 / 0 |
+| [1.39 third, end of odyssey, first](../benchmarks/tekko/1.39-third-odyssey-first-480.csv.gz) | 54.7 | 18.14 / 18.50 / 23.63 / 36.28 | 48,708 | [24](../benchmarks/tekko/1.39-third-odyssey-first-480-stages.csv.gz) | 12.40 / 14.83 / 15.35 | 0 / 0 |
 | [1.38 third, end of midnight](../benchmarks/tekko/1.38-third-midnight-final-480.csv.gz) | 55.1 | 18.14 / 18.27 / 19.06 / 34.24 | 45,652 | 34 | 11.59 / 13.30 / 34.27 | 0 / 0 |
 | [1.38 third, end of odyssey](../benchmarks/tekko/1.38-third-odyssey-final-480.csv.gz) | 54.9 | 18.14 / 18.30 / 19.13 / 36.48 | 46,052 | 37 | 12.38 / 22.27 / 39.73 | 0 / 0 |
 | [1.38 candidate, third, end of midnight](../benchmarks/tekko/1.38-third-midnight-short-480.csv.gz) | 55.1 | 18.14 / 18.27 / 19.05 / 34.48 | 45,868 | 34 | 11.61 / 13.58 / 191.37 | 1 / 1 |
@@ -31,6 +35,8 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 **Where the delay went.** A [profiled odyssey](archive/releases/1.34.md#a-sustained-journey-on-the-third-tekko) made 1,907 durable saves in 85.93 minutes on the third unit. The revised board took 0.195 ms at p95. File and directory sync account for three outlying saves over 100 ms. The frame log shares the card. A further six transitions over 100 ms spent most of the time drawing. Separate those from storage and from ordinary movement. Use the [timing probe](BUILD.md#timing-the-save-path) to compare.
 
 In [Crosswinds](archive/releases/1.34a.md#third-handheld), use the late odyssey segment starting at theOnesThatAreUs for repeat measurements. The candidate crossed into Blackroot in 106.214 ms and Windmere in 120.017 ms, with saves of 12.50 and 11.77 ms. Keep area changes separate from ordinary play percentiles. The shorter final return flight tests the rescue and reward and misses both of these crossings.
+
+**Check the first frame.** The [1.39 return to Bellbough](archive/releases/1.39.md#reading-the-timings) took 124.29 ms on the first benchmark interval. An initial map build and upload accounted for most of it. The four recordings now include matching individual write stages.
 
 **Follow a slow save.** On the first midnight run the worst play interval was 34.48 ms. Returning to the title took 204.12 ms including 191.37 ms saving. [Two repeats of that same save](archive/releases/1.38.md#third-handheld) took 12.10 and 12.20 ms. Add `--seed folder` to the separate saveprobe after any `--tekko` flag to replay a checked segment. The probe times the stages on new runs. The exact stage responsible for the original pause remains unknown.
 

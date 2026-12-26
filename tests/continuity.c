@@ -298,6 +298,11 @@ static void foxSideTrip(void) {
                 t.p.um = id == Q_UM ? ASKED_UM : id == Q_SKYFUL ? (SAW_CUPBOARD * 2 - 1) | FOUND_NINTH | NINTH_UP : 0;
                 t.p.skyful = id == Q_SKYFUL ? ASKED_SKY : 0;
             }
+            if (id == Q_TRIALS) {
+                t.p.knock = ENTERED_BOUGH;
+                t.p.hold = HOLD_BITS;
+                t.p.trials = YARD_ENTERED;
+            }
             if (id == Q_MINUTE) {
                 t.p.ember = EMBER_BITS & ~SEAM_TODAY;
                 t.p.deep = DEEP_BITS;

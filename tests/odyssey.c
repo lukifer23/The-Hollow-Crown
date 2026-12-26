@@ -8,6 +8,8 @@
 // Cobb's case is available from the cottage, in parallel with every
 // later invitation. It stays open until we come home after the night run.
 static bool withCase(StoryPages actual, StoryPages expected) {
+    if (yardOpen(&g.p))
+        addPage(&expected, Q_TRIALS);
     if (minuteOpen(&g.p))
         addPage(&expected, Q_MINUTE);
     return samePages(actual, joinPages(expected, onePage(Q_CASE)));
@@ -934,16 +936,20 @@ void odysseyWalk(void) {
     assert(withCase(pendingStories(&g.p), onePage(Q_MINUTE)));
     caseWalk(false);
     reached(Q_CASE);
-    assert(samePages(pendingStories(&g.p), onePage(Q_MINUTE)));
+    assert(samePages(pendingStories(&g.p), joinPages(onePage(Q_MINUTE), onePage(Q_TRIALS))));
     ringFor(MAP_CITY);
     westWalk(false);
     reached(Q_MINUTE);
+    assert(samePages(pendingStories(&g.p), onePage(Q_TRIALS)));
+    ringFor(MAP_OWLHOLD);
+    yardWalk(false);
+    reached(Q_TRIALS);
     ringFor(MAP_VALE);
     assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT && !anyPages(g.index.missing));
-    mark("allSixtyTwo");
+    mark("allSixtyThree");
     press(B);
     press(X);
     assert(g.page == PLAY && strstr(g.msg, "All quests complete"));

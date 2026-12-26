@@ -661,7 +661,7 @@ bool combat(Game *g, Cmd c) {
         --f->broken;
     g->shield = (c.held & L) && !f->broken && g->energy >= guardCost(p) && !g->attack && !g->dodge;
     if (g->shield && (c.hit & L) && !f->lapse)
-        f->parry = (g->opt.mode == 0 ? 18 : 10) + (p->outfit == FEATHER_MAIL ? 5 : 0);
+        f->parry = parryWindow(g);
     if (!g->shield && f->parry) {
         f->parry = 0;
         f->lapse = g->opt.mode ? LAPSE : 0;

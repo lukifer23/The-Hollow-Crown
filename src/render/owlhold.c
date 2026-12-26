@@ -641,6 +641,8 @@ static void lastSock(const Game *g) {
 }
 void holdScene(const Game *g) {
     const Save *p = &g->p;
+    if (yardOpen(p))
+        drillDoor();
     lastSock(g);
     if (p->hold & OWL_BADGE)
         huntStand(g);
