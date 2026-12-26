@@ -148,13 +148,24 @@ int wayTo(int site) {
     const Gate *arch = gateAt(site);
     if (arch)
         found = sites[arch->other].area;
-    for (int a = 0; a < AREAS && found < 0 && routed(from); a++) {
-        if (!routed(a) || firstDoor(from, a) != site)
+    // A workshop, a teacher and a door in the same room have the
+    // same routes out. Compute the first step to each destination
+    // once for this origin. These are static roads, never availability.
+    static int origin = -1;
+    static int doors[AREAS];
+    bool inspect = found < 0 && routed(from);
+    if (inspect && origin != from) {
+        for (int a = 0; a < AREAS; ++a)
+            doors[a] = routed(a) ? firstDoor(from, a) : -1;
+        origin = from;
+    }
+    for (int a = 0; inspect && a < AREAS && found < 0; a++) {
+        if (doors[a] != site)
             continue;
         int home = firstDoor(a, from);
         bool nearest = home >= 0;
         for (int b = 0; b < AREAS && nearest; b++)
-            if (b != a && routed(b) && firstDoor(from, b) == site)
+            if (b != a && doors[b] == site)
                 nearest = firstDoor(a, b) != home;
         if (nearest)
             found = a;
@@ -175,13 +186,21 @@ int spotList(const Game *g, short *ids) {
     int area = paperOf(&g->p), n = 0;
     if (area == KITE_SEA || area == TRAINING)
         return 0;
+    // The first visit must not classify every door in the world.
+    // localSites keeps the old order, including possible visitors.
+    // Position, story gates and harvests still come from this traveler.
+    int count;
+    const uint16_t *here = localSites(area, &count);
     // The village puts its newest neighbors first and keeps the ways out last.
     for (int turn = SPOT_WAY; turn <= SPOT_THING; turn++)
-        for (int i = 0; i < SITES && n < SPOTS_MAX; i++) {
+        for (int j = 0; j < count && n < SPOTS_MAX; j++) {
+            int i = here[j];
+            if (!*sites[i].name || liveSite(g, i).area != area)
+                continue;
             int kind = area == FIELD && turn < SPOT_THING ? SPOT_PERSON - turn : turn;
             // The bell is as good as a neighbor.
             int is = area == FIELD && i >= WAYBELL && i <= WAYBELL_LAST ? SPOT_PERSON : kindOf(i);
-            if (!couldBeIn(i, area) || liveSite(g, i).area != area || !*sites[i].name || is != kind || !siteStands(g, i) ||
+            if (is != kind || !siteStands(g, i) ||
                 (area == FIELD && (wayTo(i) < 0 || kind != SPOT_WAY) && !(i >= JUNIPER && kind == SPOT_PERSON) && (i < WAYBELL || i > WAYBELL_LAST)) || (outside(area) && kind == SPOT_THING && i < WAYBELL))
                 continue;
             bool listed = false;

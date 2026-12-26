@@ -258,8 +258,6 @@ build/nosy: $(call native,$(CORE) tests/mash.c)
 	$(CC) $(OPT) $^ -lm -o $@
 build/failures: $(call native,$(CORE) tests/failures.c)
 	$(CC) $(OPT) $^ -lm -Wl,--wrap=write,--wrap=fsync,--wrap=renameat,--wrap=fstatvfs -o $@
-build/headroom: $(call native,$(CORE) tests/headroom.c)
-	$(CC) $(OPT) $^ -lm -o $@
 build/shelf: $(call native,$(CORE) tests/shelf.c)
 	$(CC) $(OPT) $^ -lm -Wl,--wrap=renameat,--wrap=unlinkat,--wrap=fsync,--wrap=fstatvfs -o $@
 build/pages: tests/pages.c src/game/storypages.h

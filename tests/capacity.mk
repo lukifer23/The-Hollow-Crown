@@ -12,9 +12,13 @@ build/arm-save-matrix: $(call armobj,$(sweep_sources))
 	$(ARM) $^ -lm -o $@
 build/arm-pages: $(call armobj,tests/pages.c)
 	$(ARM) $^ -lm -o $@
-build/arm-headroom: $(call armobj,$(CORE) tests/headroom.c)
+# The headroom test includes spots.c to count route queries on all three builds.
+headroom_sources := $(filter-out src/game/spots.c,$(CORE)) tests/headroom.c
+build/headroom: $(call native,$(headroom_sources))
+	$(CC) $(OPT) $^ -lm -o $@
+build/arm-headroom: $(call armobj,$(headroom_sources))
 	$(ARM) $^ -lm -o $@
-build/headroom-san: $(call debugobj,$(CORE) tests/headroom.c)
+build/headroom-san: $(call debugobj,$(headroom_sources))
 	$(CC) $(SAN) $^ -lm -o $@
 matrix_traces = build/odyssey.txt build/anotherdawn.txt build/peak.txt
 # One trace producer, even with test, emulate and both matrix targets

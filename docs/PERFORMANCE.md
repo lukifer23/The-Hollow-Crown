@@ -8,6 +8,7 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 
 | Build, unit and trace | Play/s | Play p50 / p95 / p99 / max, ms | Peak KiB | Save frames | Save p50 / p95 / max, ms | Over 60 / over 100 |
 |---|---:|---|---:|---:|---|---|
+| [1.43b original, whatnow map probe](../benchmarks/tekko/1.43b-original-map-probe-480.csv.gz) | 47.4 | 18.15 / 36.35 / 36.64 / 38.04 | 46,040 | [52](../benchmarks/tekko/1.43b-original-map-probe-480-stages.csv.gz) | 12.72 / 16.10 / 43.35 | 0 / 0 |
 | [1.43b original, end of footlights](../benchmarks/tekko/1.43b-original-footlights-480.csv.gz) | 54.8 | 18.14 / 18.30 / 19.19 / 46.46 | 48,872 | [34](../benchmarks/tekko/1.43b-original-footlights-480-stages.csv.gz) | 11.83 / 19.41 / 48.07 | 0 / 0 |
 | [1.43b original, immediate](../benchmarks/tekko/1.43b-original-bell0-480.csv.gz) | 54.2 | 18.14 / 18.95 / 36.11 / 37.17 | 48,284 | [42](../benchmarks/tekko/1.43b-original-bell0-480-stages.csv.gz) | 12.42 / 17.97 / 27.16 | 0 / 0 |
 | [1.43b original, read for 15](../benchmarks/tekko/1.43b-original-bell15-480.csv.gz) | 54.3 | 18.14 / 18.88 / 35.79 / 36.63 | 48,208 | [42](../benchmarks/tekko/1.43b-original-bell15-480-stages.csv.gz) | 11.95 / 17.66 / 34.54 | 0 / 0 |
@@ -71,6 +72,16 @@ In [Crosswinds](archive/releases/1.34a.md#third-handheld), use the late odyssey 
 **Count the time between areas.** The longest play frame in nightpost was 41.92 ms. The longest [transition](archive/releases/1.36.md#third-handheld) was 105.02 ms at Windmere. A save on that frame took 11.74 ms. Compare the full interval as well as the play distribution.
 
 **Open the same page.** On the third device, the [matched meeting segment](archive/releases/1.35.md#third-handheld) fell from 92.02 to 35.98 ms on the frame that opens the book. Peak memory fell by 6,180 KiB. Two fast waybell transitions in the final roost segment still took 115.68 and 104.03 ms. Most of that time went into building and sending the new landscape.
+
+## Closing the Hush Below map
+
+At frame 446 of [Whatnow](../benchmarks/tekko/1.43b-original-whatnow-480.csv.gz), press B to go back to the book. In the released 1.43b, simulation spent 63.12 ms out of 67.45 ms on that interval. On the [same original unit and recording](../benchmarks/tekko/1.43b-original-map-probe-480.csv.gz) with the map change it took 0.20 of 18.10 ms. Both showed the same 6,969 triangles. Neither streamed or saved. Both played all 3,687 frames and verified the traveler on reload. These are isolated runs. The diagnostic program (SHA-256 `da06d61f14b3573461aa6e918646ed66a0e2356725adca7a08b146dd74ac290e`) left the installed copy on 1.42.
+
+[The book](../src/game/journal.c) used to count all the rows before closing. [Filtering the map](../src/game/spots.c) classified doors across the world before asking which sites could appear here. Now closing asks no directions. The first list uses local candidates and shares one row of first steps to other areas. Only static roads are cached. Query current visitors and story conditions every time.
+
+* The cold Hush close dropped from 143,774 route queries to zero. A host comparison from the Hush, Windmere, Hearthvale and Hushwater found identical rows for 128 maps and directions for 1,339 sites. One sweep from the Hush after closing and listing it took 112.42 ms of host CPU time before and 5.04 ms after.
+* [The permanent check](../tests/headroom.c) found 25,927 first-use queries across 128 maps and no repeat queries when reading the rows, on Linux, under sanitizers and under ARM emulation. Check the budget again when adding destinations.
+* A separate problem remains in Hearthvale. On the probe, play intervals in the valley over 30 ms had a median of 36.29 ms (557 frames). The other 1,450 had a median of 18.13. Compare geometry, draw and swap at matching viewpoints before choosing a change.
 
 ## Measuring a change
 

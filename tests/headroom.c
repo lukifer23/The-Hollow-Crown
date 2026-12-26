@@ -15,6 +15,47 @@
 #include <string.h>
 #include <time.h>
 
+// Route queries are a reproducible budget on the handheld and in CI.
+// Exercise this before anything else asks which way the doors lead.
+// Previously B on the Hush map asked about 143,774 routes.
+static unsigned directions;
+static const Task *countedDirection(int from, int to) {
+    directions++;
+    return areaWay(from, to);
+}
+// Use the production code with a local counter, including with Zig's
+// ARM linker. Ordinary game builds carry no instrumentation.
+#define areaWay countedDirection
+#include "../src/game/spots.c"
+#undef areaWay
+
+static void firstMap(void) {
+    static Game g;
+    init(&g);
+    g.p.area = HUSH;
+    g.page = MAP;
+    g.bookTab = QUESTS;
+    directions = 0;
+    journalInput(&g, (Cmd){.held=B, .hit=B});
+    assert(g.page == BOOK && g.row == g.p.tracked && !directions);
+    g.page = MAP;
+    int rows = mapRows(&g);
+    assert(rows > 1 && directions < 4 * AREAS);
+    directions = 0;
+    for (int i = 0; i < AREAS; ++i) {
+        g.p.area = i;
+        int n = mapRows(&g);
+        unsigned cold = directions;
+        for (int j = 0; j < n; j++)
+            (void)mapSpot(&g, j);
+        assert(cold == directions);
+    }
+    // Also ensure the budget actually includes lookups.
+    assert(directions > 0 && directions < 3u * AREAS * AREAS);
+    printf("PASS closing Hush without a route lookup, %u first-use queries across %d maps, none on repeats\n",
+           directions, AREAS);
+}
+
 // What the notice board costs to look over, which happens in the same frame as
 // every save. Up to 1.33 it worked out where everything was once for every place on
 // the map, and that was five times as slow as writing to the card.
@@ -350,6 +391,7 @@ int main(int argc, char **argv) {
     if (argc != 1 && (argc != 2 || strcmp(argv[1], "--bounds")))
         return 2;
     world();
+    firstMap();
     checkWords();
     checkStories();
     checkJobs();

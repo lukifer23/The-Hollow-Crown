@@ -961,14 +961,17 @@ void journalInput(Game *g, Cmd c) {
             return;
         }
         if (places[g->p.area].underground || g->p.area == TRAINING || g->p.area == SCHOOLROOM) {
-            int rows = mapRows(g);
-            g->row = (g->row + rows + d) % rows;
             if (h & B) {
                 g->page = BOOK;
                 g->row = g->p.tracked;
-            } else if (h & A) {
-                if (mapSpot(g, g->row) >= 0)
-                    markSpot(g, mapSpot(g, g->row));
+                return;
+            }
+            int rows = mapRows(g);
+            g->row = (g->row + rows + d) % rows;
+            if (h & A) {
+                int i = mapSpot(g, g->row);
+                if (i >= 0)
+                    markSpot(g, i);
                 g->page = PLAY;
             }
             return;
@@ -1029,16 +1032,19 @@ void journalInput(Game *g, Cmd c) {
             }
             return;
         }
-        int n = mapRows(g);
-        g->row = (g->row + n + d) % n;
         if (h & B) {
             g->page = BOOK;
             g->row = g->p.tracked;
-        } else if ((h & A) && mapSpot(g, g->row) >= 0) {
-            markSpot(g, mapSpot(g, g->row));
-            g->page = PLAY;
-        } else if (h & A) {
-            pinDirection(g, mapLandmark(&g->p, g->row) + 1);
+            return;
+        }
+        int n = mapRows(g);
+        g->row = (g->row + n + d) % n;
+        if (h & A) {
+            int i = mapSpot(g, g->row);
+            if (i >= 0)
+                markSpot(g, i);
+            else
+                pinDirection(g, mapLandmark(&g->p, g->row) + 1);
             g->page = PLAY;
         }
         return;
