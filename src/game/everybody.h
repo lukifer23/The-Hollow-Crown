@@ -12,3 +12,4 @@ typedef struct {
     bool pet;
 } FolkPage;
 extern const FolkPage everybody[FOLK_PAGES];
+bool hasFolkPage(int site); // Is there a page for whoever's here?

@@ -16,7 +16,10 @@ enum {
     SOUTH = 1,
     EAST = 2,
     NORTH = 4,
-    WEST = 8
+    WEST = 8,
+    FAR_SHIFT = 4, // How far off, above the four sides: 1 past 150 m, 2 past 250
+    FAR_EDGES = 6, // Then the sides where the page over the edge is just as far off
+    NEVER_FLAT = 3
 };
 // The surveys share a height field, but not a vertex buffer. Keep
 // the largest possible index stream and reuse it for each sheet.
@@ -30,9 +33,12 @@ typedef struct {
     Bounds bounds;
     uint16_t indices[MAX_INDICES];
     // One bit per 8 m interval along the four outside edges.
-    uint16_t fine;
+    uint16_t fine, bumpy; // Bumpy: even from 250 m
     uint16_t count;
-    uint8_t diagonal[TILE_SIDE * TILE_SIDE], adjacent;
+    // Which way to fold a square in two, and how far off it has to be (0 to 2)
+    // before that's out by less than a pixel. NEVER_FLAT keeps its middle.
+    uint8_t diagonal[TILE_SIDE * TILE_SIDE], flatFrom[TILE_SIDE * TILE_SIDE];
+    uint16_t adjacent;
 } GroundPlan;
 
 void horizonVertices(const Sheet *sheet, Vertex *data);

@@ -19,6 +19,7 @@ typedef struct {
     GroundPlan ground;
     int start, end, trunk, trunkEnd;
     bool visible, land, bare; // Bare: too far off to draw the trunks
+    unsigned char away;       // See FAR_SHIFT
 } Distant;
 typedef struct {
     GLuint buffer;
@@ -559,6 +560,9 @@ static void selectPages(const Frustum *f) {
                 p->visible = r->buffer && far && inFrustum(f, &p->bounds);
                 float dx = centerX(map->left + col) - eye.x, dz = centerZ(map->bottom + row) - eye.z;
                 p->bare = dx * dx + dz * dz > 200 * 200 * lensScale * lensScale;
+                // A step nearer before it changes back, so nothing flickers on the line
+                const float off = sqrtf(dx * dx + dz * dz) / lensScale + (p->away ? 8 : 0);
+                p->away = (off > 158) + (off > 258);
                 stats.farCells += p->land || p->visible;
             }
         }
@@ -568,6 +572,11 @@ static void selectPages(const Frustum *f) {
 static bool closeAt(int i, int j) {
     int n = pageIndex(i, j);
     return n >= 0 && fine[n];
+}
+
+static bool farOff(int i, int j) {
+    int n = pageIndex(i, j);
+    return n >= 0 && hills[n].away == 2;
 }
 
 // Each sheet owns a single 16-bit index stream assembled in the same
@@ -590,6 +599,10 @@ static void drawHorizon(int sheet, bool seams) {
             if (!mask == seams)
                 continue;
             GroundPlan *g = &p[col].ground;
+            if (p[col].away == 2) // Both sides have to say the same about an edge
+                mask |= ((farOff(i, j - 1) ? SOUTH : 0) | (farOff(i, j + 1) ? NORTH : 0) |
+                         (farOff(i - 1, j) ? WEST : 0) | (farOff(i + 1, j) ? EAST : 0)) << FAR_EDGES;
+            mask |= p[col].away << FAR_SHIFT;
             if (g->adjacent != mask) {
                 joinGround(map, g, col, row, mask);
                 renumber(sheet, g);

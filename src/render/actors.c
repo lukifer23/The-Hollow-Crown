@@ -35,7 +35,10 @@ static bool inTheWay(const Game *g, int id, float h) {
     Site s=liveSite(g,id);
     return blocksView(g,(V){s.x,h+2.08f*actorHeight(id),s.z},.45f);
 }
+bool heartToHeart; // Nothing shiny in front of anybody's nose
 static void diamond(float x, float y, float z, Color c) {
+    if (heartToHeart && dist(eye.x - x, eye.z - z) < 5)
+        return;
     V top = {x, y + .62f, z}, low = {x, y, z};
     for (int i = 0; i < 4; i++) { // Eight sides and no more. There can be sixteen of these in view.
         float a = i * PI / 2, b = a + PI / 2;
@@ -462,6 +465,7 @@ void scene(Game *g) {
         coverCompany(g);
     if (chairSat(g) >= 0 || (g->page == TALK && g->dialog == SNUG_CHAIR)) // Whatever that town's own camera thinks
         portrait = portraitCamera(g);
+    heartToHeart = portrait && g->page == TALK && hasFolkPage(g->dialog);
     bool showPlayer = !portrait && !rowing(g) && g->page != FAIR_GAME && g->page != MAKING_PAGE && g->page != POT_FLIGHT && !potScene(g) && (g->page != TITLE || coverTraveler(g)) && (g->cart.active || g->line.active || g->page == SKATING ||
                                     dist(eye.x - p.x, eye.z - p.z) > room);
     if (showPlayer && g->cart.active)
@@ -762,8 +766,10 @@ void scene(Game *g) {
         bandPlayer(g);
     if (g->page >= PLAY && !fittingRoom(g))
         togetherScene(g);
-    if (portrait && !sketch && g->page == TALK && g->dialog == IZZY_BARR)
+    if (portrait && !sketch && g->page == TALK && (g->dialog == IZZY_BARR || g->dialog == WEATHER_HEN))
         weatherStation(g);
+    if (portrait && !sketch && g->page == TALK && g->dialog == FATHOM)
+        fathomsPitch(g);
     foes(g);
     if (g->page == PLAY && g->attack && g->fight.action.form == STARWEAVE) {
         if (g->opt.firstPerson)

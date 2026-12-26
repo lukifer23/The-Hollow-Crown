@@ -1,3 +1,4 @@
+#include "rig.h"
 // Stands a camera anywhere in the valley and takes a picture, to see how places look.
 //
 //   SIGHTS="name area x y z yaw pitch clock;..." OUT=folder build/sights --hidden --bench x.csv --width 640 --trace build/hunt.txt --frames 5
@@ -25,6 +26,16 @@ static const Save everywhere = {.spied = (1u << OUTINGS) - 1, .second = 0x1ffff,
                                 .wildLife = {WILLOWS_DISTRICT | ACTION_NOTED, GREYWATER | ACTION_NOTED, WHITE_SPINE | ACTION_NOTED, ROOT_EDGE | ACTION_NOTED,
                                              BOUGH_PATHS | ACTION_NOTED, EMBER_TOWN | ACTION_NOTED, SHINING_SHORE | ACTION_NOTED, CAPITAL_STREETS | ACTION_NOTED}};
 
+// Faces turned away from the game's own camera aren't drawn. Turned away from
+// this one is what matters here.
+void __real_drawModel(const Rig *r, const Model *m);
+void __wrap_drawModel(const Rig *r, const Model *m) {
+    const V own = eye;
+    if (placed)
+        eye = where;
+    __real_drawModel(r, m);
+    eye = own;
+}
 void __wrap_scene(Game *g) {
     __real_scene(g);
     if (placed)
@@ -50,13 +61,17 @@ static void walkAbout(char *list) {
         assert(sscanf(s, "%39s %d %f %f %f %f %d %f %f %f", name, &area, &x, &z, &face, &push, &run, &side, &far, &high) == 10);
         Save p = everywhere;
         p.area = area, p.x = x, p.z = z, p.yaw = face, p.clock = 18000, p.pets |= WALKIES | ON_SHOULDER;
+        if (getenv("ARM")) { // What's in your hand: 11 a sword, 22 a bow, 33 a staff, 44 the maul. And nobody else in the way
+            p.weapon = atoi(getenv("ARM"));
+            p.pets &= ~(unsigned)(WALKIES | ON_SHOULDER);
+        }
         static Game h;
         h = (Game){.p = p, .opt = {.mode = 1, .res = 2, .steady = true}};
         resume(&h, h.p);
         h.p.x = x, h.p.z = z, h.p.yaw = h.face = face, h.page = PLAY;
         for (int t = 0; t < 150 + 8 * 5; t++) {
             h.notice = 0;
-            step(&h, (Cmd){.z = push, .held = run ? SPRINT : 0, .hit = run && !t ? SPRINT : 0});
+            step(&h, (Cmd){.z = push, .held = run ? SPRINT : 0, .hit = (run && !t ? SPRINT : 0) | (getenv("BLOW") && t >= 100 && t % 50 == 0 ? X : 0)});
             if (t % 2)
                 continue;
             float cx = *name == 'd' ? h.pets.dog.x : h.p.x, cz = *name == 'd' ? h.pets.dog.z : h.p.z; // A name with a d is about the dog
@@ -268,6 +283,53 @@ static void onTheRoad(char *list) {
     }
 }
 // WARM="..." is Warm Rock, with p->warm. "talk" n counts from WARM_RIDE, "class" is ten times the lesson and how far in, "nest" n is an egg
+// Everybody in the book, saying hello. CHAT="from to" are pages of it.
+static void helloAll(int from, int to) {
+    for (int k = from; k < to && k < FOLK_PAGES; k++) {
+        const int who = everybody[k].site;
+        if (who < 0)
+            continue;
+        static Game h;
+        h.p = everywhere, h.p.area = sites[who].area, h.p.clock = 12000;
+        const Site live = liveSite(&h, who), *s = &live;
+        bool said = false;
+        int ways = 0;
+        for (int i = 0; i < 16 && !said; i++) { // Whichever way there's room to stand
+            const float turn = PI + (i + 1) / 2 * (i % 2 ? 1 : -1) * PI / 8, far = 1.9f;
+            Save p = everywhere;
+            p.area = s->area, p.x = s->x - sinf(turn) * far, p.z = s->z - cosf(turn) * far, p.yaw = turn, p.clock = 12000, p.resting = 0;
+            if (solid(p.area, p.x, p.z, .42f))
+                continue;
+            h = (Game){.p = p, .opt = {.mode = 1, .res = 2, .steady = true}};
+            resume(&h, p);
+            h.page = PLAY;
+            for (int t = 0; t < 30; t++)
+                step(&h, (Cmd){0});
+            interact(&h, who);
+            said = h.page == TALK;
+            if (said && getenv("SEEN")) { // Every way up to them, and no pictures
+                __real_frame(&h);
+                __real_frame(&h);
+                if (!heartToHeart && who != NELLS_WINDOW) // Nobody lives in the window
+                    fprintf(stderr, "HIDDEN %d %s from %.2f\n", k, s->name, turn), exit(1);
+                ways++;
+                said = false;
+            }
+        }
+        if (!said) {
+            fprintf(stderr, ways ? "SEEN %d %s\n" : "QUIET %d %s\n", k, s->name);
+            continue;
+        }
+        for (int t = 0; t < 30; t++) {
+            step(&h, (Cmd){0});
+            __real_frame(&h);
+        }
+        char name[40];
+        snprintf(name, sizeof name, "chat%03d", k);
+        picture(name);
+        fprintf(stderr, "CHAT %d %s\n", k, s->name);
+    }
+}
 static void atWarmRock(char *list) {
     for (char *s = strtok(list, ";"); s; s = strtok(NULL, ";")) {
         char name[40], what[20];
@@ -402,6 +464,12 @@ bool __wrap_frame(Game *g) {
     }
     if (getenv("POT")) {
         atTheTeapot(strdup(getenv("POT")), false);
+        exit(0);
+    }
+    if (getenv("CHAT")) {
+        int from, to;
+        assert(sscanf(getenv("CHAT"), "%d %d", &from, &to) == 2);
+        helloAll(from, to);
         exit(0);
     }
     if (getenv("WARM")) {

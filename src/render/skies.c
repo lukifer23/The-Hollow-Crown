@@ -114,6 +114,7 @@ static void station(const Game *g, float t, const Weather *w) {
     if (inView(s->x, s->z, 1.2f)) {
         figure(g, forecaster, up(s->x, 0, s->z), PI + .5f, 6, 61);
     }
+    noteFace(g, HEN_FACE, up(sites[WEATHER_HEN].x, .1f, sites[WEATHER_HEN].z), true);
     if (inView(sites[WEATHER_HEN].x, sites[WEATHER_HEN].z, 1.2f))
         barometer(g, t);
     float x = -33.9f, z = -32.2f;

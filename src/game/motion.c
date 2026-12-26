@@ -399,7 +399,19 @@ static bool runningAtRail(const Save *p, float dx, float dz) {
     return false;
 }
 
+// Running, the sword swings round behind you and stays there through a jump or
+// a roll. It's back in front before the first cut could land.
+void trailBlade(Game *g) {
+    float *trail = &g->gait.trail;
+    bool ready = g->attack || g->shield || g->fight.brace;
+    if (g->dodge && !ready)
+        return;
+    bool running = g->y > 0 ? *trail > .5f : g->gait.speed > 5.6f;
+    *trail = ready ? fmaxf(0, *trail - .25f) : clamp(*trail + (running ? 1 / 13.f : -1 / 13.f), 0, 1);
+}
+
 static void jump(Game *g, Cmd c, bool vault) {
+    trailBlade(g);
     if (g->attack && g->fight.action.form == KESTREL) {
         int t = forms[KESTREL].duration - g->attack + 1; // contact resolves after travel
         if (t <= DIVE_LAND) {

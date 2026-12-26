@@ -50,6 +50,7 @@ extern const char *const skyNames[SKIES];
     T(WARMROCK, "Warm as Toast") T(SMALLCLASS, "Up, Fetch, and Mind the Curtains")
 #define TUNE_ID(id, name) M_##id,
 enum { TUNES(TUNE_ID) THEMES };
+_Static_assert(THEMES <= 32 * TUNE_WORDS, "One bit for every tune");
 #undef TUNE_ID
 // clang-format on
 extern const char *const tuneNames[THEMES];

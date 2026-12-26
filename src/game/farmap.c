@@ -860,11 +860,15 @@ int sidesOpen(const Save *p) {
 // Everything on the board at once, so that something new can be noticed.
 BoardNews boardNews(const Save *p) {
     BoardNews up = {0};
-    StoryPages leads = pendingStories(p);
-    for (int id = 0; id < QUEST_COUNT; id++)
-        up.chapters |= (uint64_t)hasPage(leads, id) << id;
-    _Static_assert(QUEST_COUNT <= 64 && SIDE_NOTICES <= 64, "one bit for each notice");
+    up.chapters = pendingStories(p);
+    _Static_assert(SIDE_NOTICES <= 32 * SIDE_WORDS, "one bit for each notice");
     for (int k = 0; k < SIDE_NOTICES; k++)
-        up.sides |= (uint64_t)sideOpen(p, k) << k;
+        up.sides[k / 32] |= (uint32_t)sideOpen(p, k) << k % 32;
     return up;
+}
+bool newsSince(BoardNews now, BoardNews then) {
+    for (int i = 0; i < SIDE_WORDS; i++)
+        if (now.sides[i] & ~then.sides[i])
+            return true;
+    return anyPages(withoutPages(now.chapters, then.chapters));
 }

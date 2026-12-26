@@ -139,7 +139,7 @@ static void residentsOnFoot(void) {
 // opposite knee. Check both directions of the stroke and the low point of
 // the edge, not just a vertex count or a single well-chosen pose.
 static void counterbalance(void) {
-    const float pace[] = {1.6f, 4.4f, 7.3f};
+    const float pace[] = {1.6f, 4.4f, 7.3f, 7.3f}; // The last with the blade streaming out behind
     for (int i = 0; i < COUNT(pace); ++i) {
         float speed = pace[i], toe = 4, near = 4;
         float swing[2] = {0}, knee = 0, arm[2] = {0};
@@ -149,7 +149,8 @@ static void counterbalance(void) {
                       .phase = 2 * PI * tick / 120,
                       .weapon = SWORD,
                       .speed = speed,
-                      .stride = clamp(speed * .176f, 0, 1.19f)};
+                      .stride = clamp(speed * .176f, 0, 1.19f),
+                      .trail = i == 3};
             p.lean = .212f * p.stride;
             wield(&p);
             Rig r;

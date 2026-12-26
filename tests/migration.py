@@ -343,6 +343,7 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x20003f, 0),
               current[:92] + pack('<II', 0x20003b, 0), # no more bells
               current[:92] + pack('<II', 0x20003c, 0), # no more tunes
+              current[:92] + pack('<II', 0x200057, 0), # or a good many more
               current[:92] + pack('<II', 0x200037, 1), # out for a walk with nobody
               current[:92] + pack('<II', 0x200037, 1<<7), # a trick from a stranger
               current[:92] + pack('<II', 0x200037, 1<<16), # a circus with no tricks
@@ -691,7 +692,7 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x200048,1<<22), # lesson four
                       current[:92]+pack('<II',0x200051,1<<22), # a tenth lamp
                       current[:92]+pack('<II',0x200052,1<<15), # something else that's warm
-                      current[:92]+pack('<II',0x200053,1), # nobody has thought of this yet
+                      current[:92]+pack('<II',0x200058,1), # nobody has thought of this yet
                       current[:92]+pack('<II',0x200031,1<<29), # a fifth thing to settle
                       current[:92]+pack('<II',0x200032,1<<8),
                       current[:92]+pack('<II',0x20002f,1<<20), # a sixth thing to paint
@@ -699,6 +700,7 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack("<II",0x20002e,1<<12), # A thirteenth thing to spot
                       current[:92]+pack('<II',0x200014,1<<16), # an eighth sky
                       current[:92]+pack('<II',0x20003c,1<<21), # and one nobody's written
+                      current[:92]+pack('<II',0x200053,1), # or that nobody will for ages
                       current[:92]+pack('<II',0x20000e,1<<22), # a tenth far door
                       current[:92]+pack('<II',0x20000d,1<<16), # an eighth door
                       current[:92]+pack('<II',0x20003b,1<<6), # a thirty-ninth bell

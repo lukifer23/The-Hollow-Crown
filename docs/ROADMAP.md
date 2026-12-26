@@ -102,7 +102,7 @@ Every new place is looked over before its full checks: nothing flat, nothing tha
 * [x] **1.27 · Flying Lessons.** [Cinder learns to glide, fetch and light lamps, and grows up if you'd both like that](TRAVELERS_GUIDE.md#flying-lessons).
 * [x] **1.28 · The Old Post Roads.** [A new campaign: six late letters, one very fast snail, and a road that comes back a lamp at a time](TRAVELERS_GUIDE.md#the-old-post-roads).
 * [x] **1.29 · Warm Rock.** [A dragon valley with nests, hot baths and a school for very small dragons](TRAVELERS_GUIDE.md#warm-rock).
-* [ ] **1.30 · Safe and sound again.** Reliability.
+* [x] **1.30 · Safe and sound again.** [Everybody looks at you when they talk, nobody's talked over, and it starts sooner](VALIDATION.md#130--safe-and-sound-again).
 * [ ] **1.31 · Six kinds of dragon.** Each with a story and a page.
 * [ ] **1.32 · Wings and weather.** Better flying: races, rescues and cloud caves.
 * [ ] **1.33 · The grumbling peak.** Sky fights and a very big storm. It's dangerous up there, and it can still be settled without a fight.

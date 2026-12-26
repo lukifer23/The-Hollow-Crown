@@ -205,6 +205,24 @@ static void records(void) {
     p.boxTune = 0;
     p.heardTunes[2] = 1u << (THEMES - 64);
     assert(!valid(&p));
+    p.heardTunes[2] = 0;
+    for (int i = 0; i < TUNE_WORDS; i++) // There's a bit for each one there is, and none for any that there aren't
+        for (int k = 0; k < 32; k++)
+            assert(tunesWritten(i, 1u << k) == (32 * i + k < THEMES));
+    p.heardTunes[TUNE_WORDS - 1] = 1;
+    assert(!valid(&p));
+    p.heardTunes[TUNE_WORDS - 1] = 0;
+    // Something new on the board counts, wherever on the board it is
+    for (int k = 0; k < 32 * SIDE_WORDS; k++) {
+        BoardNews was = {0}, now = {0};
+        assert(!newsSince(now, was));
+        now.sides[k / 32] = 1u << k % 32;
+        assert(newsSince(now, was) && !newsSince(was, now) && !newsSince(now, now));
+    }
+    for (int id = 0; id < QUEST_COUNT; id++) {
+        BoardNews was = {0}, now = {.chapters = onePage(id)};
+        assert(newsSince(now, was) && !newsSince(was, now) && !newsSince(now, now));
+    }
     // Out and back again
     p.heardTunes[2] = 1u << (THEMES - 65), p.heardTunes[1] = 1u << 31;
     p.boxTune = THEMES;

@@ -7,9 +7,37 @@ static Mixer mixer;
 static FILE *output;
 static unsigned ticksRecorded;
 
+// A handheld's sound can take a second and a half to wake up. That's as long as
+// everything else put together, so it's opened to one side, and the music starts
+// when it's ready. Only the main thread ever uses the device after that.
+static SDL_Thread *opening;
+static SDL_atomic_t found, answered;
+static bool quiet;
+
 static void callback(void *unused, Uint8 *bytes, int length) {
     (void)unused;
     mixFrames(&mixer, (int16_t *)bytes, length / sizeof(int16_t));
+}
+
+static SDL_AudioSpec want;
+static int openDevice(void *unused) {
+    (void)unused;
+    const SDL_AudioDeviceID id = SDL_OpenAudioDevice(NULL, 0, &want, NULL, 0);
+    fprintf(stderr, "Audio %s %s\n", SDL_GetCurrentAudioDriver(), id ? "open" : SDL_GetError());
+    SDL_AtomicSet(&found, (int)id);
+    SDL_AtomicSet(&answered, 1);
+    return 0;
+}
+static bool ready(void) {
+    if (!device && SDL_AtomicGet(&answered)) {
+        SDL_AtomicSet(&answered, 0);
+        SDL_WaitThread(opening, NULL);
+        opening = NULL;
+        device = (SDL_AudioDeviceID)SDL_AtomicGet(&found);
+        if (device)
+            SDL_PauseAudioDevice(device, quiet);
+    }
+    return device != 0;
 }
 
 bool audioInit(const char *path) {
@@ -30,17 +58,26 @@ bool audioInit(const char *path) {
                           .channels = 1,
                           .samples = 512,
                           .callback = callback};
-    device = SDL_OpenAudioDevice(NULL, 0, &spec, NULL, 0);
-    fprintf(stderr, "Audio %s %s\n", SDL_GetCurrentAudioDriver(), device ? "open" : SDL_GetError());
-    if (device)
-        SDL_PauseAudioDevice(device, 0);
+    want = spec;
+    opening = SDL_CreateThread(openDevice, "sound", NULL);
+    if (!opening) { // Then everybody waits
+        openDevice(NULL);
+        ready();
+    }
     return true;
 }
 void audioPause(bool p) {
-    if (device)
+    quiet = p;
+    if (ready())
         SDL_PauseAudioDevice(device, p);
 }
 bool audioClose(void) {
+    if (opening) { // Gone before it ever made a sound
+        SDL_WaitThread(opening, NULL);
+        opening = NULL;
+        SDL_AtomicSet(&answered, 0);
+        device = (SDL_AudioDeviceID)SDL_AtomicGet(&found);
+    }
     if (device)
         SDL_CloseAudioDevice(device);
     device = 0;
@@ -64,7 +101,7 @@ void sound(const Game *g) {
             perror("Recording audio");
         return;
     }
-    if (!device)
+    if (!ready())
         return;
     SDL_LockAudioDevice(device);
     mixGame(&mixer, g);

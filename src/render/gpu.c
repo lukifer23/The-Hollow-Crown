@@ -110,6 +110,16 @@ static void resize(int w) {
         fprintf(stderr, "Depth %d bits\n", depthBits = fine ? 24 : 16);
     width = w;
 }
+void startLap(const char *what) {
+    static Uint64 last;
+    static char laps[400];
+    const size_t n = strlen(laps);
+    if (what)
+        snprintf(laps + n, sizeof laps - n, "%s%s %.0f", n ? ", " : "", what, elapsedMs(last));
+    else if (n)
+        fprintf(stderr, "Start-up: %s ms\n", laps), *laps = 0;
+    last = SDL_GetPerformanceCounter();
+}
 // The A23 defers substantial static-scene work to the first submission.
 // Exercise every terrain material against the real depth attachment while
 // loading. No swap, simulation, near-page requests or user data changes.
@@ -279,6 +289,7 @@ bool renderer(const Game *start) {
         "sampler2D tex;uniform vec4 mode;"
         "void main(){vec4 "
         "t=texture2D(tex,uv);gl_FragColor=tint*vec4(mix(t.rgb,vec3(1.),mode.x),max(t.a,mode.y));}");
+    startLap("shaders");
     texture(&atlas, 512, 512, GL_ALPHA, sheet);
     texture(&facesTex, 512, 512, GL_RGBA, pigments);
     texture(&windowTex, 640, 480, GL_RGB, windowView);
@@ -299,14 +310,17 @@ bool renderer(const Game *start) {
     GenFramebuffers(1, &fbo);
     GenRenderbuffers(1, &depth);
     resize(resolution[start->opt.res]);
+    startLap("paint");
     if (!firstScenery())
         return false;
+    startLap("scenery");
     EnableVertexAttribArray(0);
     EnableVertexAttribArray(1);
     // UI, weather and contact overlays must preserve the opaque surface below.
     BlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
     if (!primeField(start))
         return false;
+    startLap("warm-up");
     return GetError() == GL_NO_ERROR;
 }
 typedef struct {

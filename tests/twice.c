@@ -34,7 +34,7 @@ static int hitCount;
 static bool listening;
 static V beam;
 static float front; // Where the picture starts, along the beam
-void noteFace(V a, V b, V c, Color col) {
+void noteLeaf(V a, V b, V c, Color col) {
     if (!listening || hitCount == COUNT(hits))
         return;
     float ax = b.x - a.x, ay = b.y - a.y, az = b.z - a.z, bx = c.x - a.x, by = c.y - a.y, bz = c.z - a.z;
@@ -52,7 +52,7 @@ void noteFace(V a, V b, V c, Color col) {
 }
 void noteModel(int first, int n) {
     for (int i = first; listening && i < first + n; i += 3)
-        noteFace((V){verts[i].x, verts[i].y, verts[i].z}, (V){verts[i + 1].x, verts[i + 1].y, verts[i + 1].z}, (V){verts[i + 2].x, verts[i + 2].y, verts[i + 2].z},
+        noteLeaf((V){verts[i].x, verts[i].y, verts[i].z}, (V){verts[i + 1].x, verts[i + 1].y, verts[i + 1].z}, (V){verts[i + 2].x, verts[i + 2].y, verts[i + 2].z},
                  verts[i].r << 16 | verts[i].g << 8 | verts[i].b);
 }
 static int nearer(const void *a, const void *b) {
@@ -64,7 +64,7 @@ static int nearer(const void *a, const void *b) {
 static bool onlyPaint(void) {
     int drawn = hitCount;
     for (int i = 0; i + 2 < printCount; i += 3)
-        noteFace(prints[i].point, prints[i + 1].point, prints[i + 2].point, 0);
+        noteLeaf(prints[i].point, prints[i + 1].point, prints[i + 2].point, 0);
     float paint = 1e9f, other = 1e9f;
     for (int i = 0; i < hitCount; i++)
         *(i < drawn ? &other : &paint) = fminf(i < drawn ? other : paint, hits[i].t);

@@ -55,7 +55,7 @@ typedef struct {
     float pivot, foot, sway, habitWeight, habitAge; // Standing about. See manners.c
     int habit, carry; // Whose movements to carry on with, plus one
     float brace, ready, link, plant, closeGuard;
-    float gather, previous, soar, spring, wing;
+    float gather, previous, soar, spring, wing, trail;
     int form, age;
     bool attacking, firstPerson, parrying;
     float fold, recover, tension;

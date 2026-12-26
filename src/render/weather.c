@@ -1,3 +1,4 @@
+#include "rig.h"
 #include "render.h"
 
 // These effects share the existing blended contact draw. All particles
@@ -218,9 +219,15 @@ static void flecks(const Game *g, float strength) {
             if (d < 2 || d > 14 || !inView(x, z, .5f))
                 continue;
             float y = surface(g->p.area, x, z) + .2f + 2.7f * (1 - age) + .24f * sinf(t * 2.3f + key % 11);
-            float turn = t * 3.1f + key % 5, c = .085f * cosf(turn), s = .085f * sinf(turn);
+            // Pointed at both ends and folded down the middle, so it turns over in the light
+            float turn = t * 3.1f + key % 5, spin = t * .7f + key % 9, c = cosf(turn), s = sinf(turn);
+            V along = {cosf(spin), .35f * s, sinf(spin)}, wide = {-sinf(spin) * c, s, cosf(spin) * c}, up = {sinf(spin) * s, c, -cosf(spin) * s};
+            V at = {x, y, z}, root = addV(at, scaleV(along, -.115f)), tip = addV(at, scaleV(along, .13f));
+            V left = addV(at, addV(scaleV(wide, .072f), scaleV(up, .038f))), rightSide = addV(at, addV(scaleV(wide, -.072f), scaleV(up, .038f)));
             int first = nv, alpha = (int)(230 * clamp(age * 6, 0, 1) * clamp((1 - age) * 6, 0, 1) * clamp((14 - d) * .3f, 0, 1));
-            quad((V){x - c, y - s, z - .07f}, (V){x + s, y - .03f, z + c}, (V){x + c, y + s, z + .07f}, (V){x - s, y + .03f, z - c}, paint[key >> 5 & 3]);
+            Color ink = paint[key >> 5 & 3];
+            tri(root, left, tip, ink);
+            tri(root, tip, rightSide, shade(ink, .8f));
             for (int n = first; n < nv; n++)
                 verts[n].a = alpha;
         }

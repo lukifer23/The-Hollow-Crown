@@ -23,8 +23,13 @@ int ticks(double *acc, double dt) {
         *acc = fmod(*acc, 1. / 60);
     return n;
 }
+// It never talks over anybody. If there's a conversation, it waits. See waitItsTurn.
 void note(Game *g, const char *s) {
-    snprintf(g->msg, sizeof g->msg, "%s", s);
+    if (s != g->later)
+        snprintf(g->later, sizeof g->later, "%s", s);
+    if (g->page == TALK)
+        return;
+    snprintf(g->msg, sizeof g->msg, "%s", g->later);
     g->notice = 145;
 }
 void resume(Game *g, Save p) {
@@ -106,7 +111,7 @@ void finishSave(Game *g) {
         StoryPages earned = withoutPages(done, g->finishedStories);
         g->finishedStories = done;
         BoardNews up = boardNews(&snapshot);
-        g->freshNotice |= (up.chapters & ~g->posted.chapters) || (up.sides & ~g->posted.sides);
+        g->freshNotice |= newsSince(up, g->posted);
         g->posted = up;
         if (anyPages(earned)) {
             g->lastStory =
@@ -1074,9 +1079,21 @@ static void playTick(Game *g, Cmd c) {
     follow(g);
     updateCamera(g, p->area != previousArea);
 }
+// Somebody might have started talking just after a notice went up.
+static void waitItsTurn(Game *g) {
+    if (!*g->later)
+        return;
+    if (!strcmp(g->msg, g->later) && (g->notice || g->page == TALK)) // It's been seen
+        *g->later = 0;
+    else if (g->page == PLAY && !g->notice) {
+        note(g, g->later);
+        *g->later = 0;
+    }
+}
 void step(Game *g, Cmd c) {
     Moment was = {g->page, g->p.area, g->p.gold, g->p.x, g->p.z};
     playTick(g, c);
+    waitItsTurn(g);
     pealTick(g);
     keepLedger(g, &was);
 }

@@ -1882,7 +1882,7 @@ assert ImageChops.difference(wild["sixFrames"].crop((150,190,390,300)),wild["ful
 supper = capture(("gullySign","lookout","comeIn","maAtTheTub","theHeap","heapGone"), width=320, route="build/onehotsupper.txt",
                  index="build/onehotsupper-points.txt", verify=True)
 least(supper,"gullySign",(220,130,360,190),lambda r,g,b:r>180 and g<85 and b<75,3500) # You can't say it wasn't signed
-least(supper,"lookout",(130,200,230,300),lambda r,g,b:r>200 and 150<g<215 and b<120,450) # A very smart raincoat
+least(supper,"lookout",(250,180,390,292),lambda r,g,b:r>200 and 150<g<215 and b<120,1400) # A very smart raincoat, and nobody's head in front of it
 least(supper,"maAtTheTub",(200,60,640,130),lambda r,g,b:r>200 and g>180 and 110<b<170,1500)
 least(supper,"theHeap",(180,220,420,340),lambda r,g,b:r>190 and 140<g<200 and b<110,900)
 def gully_budget(frames): # No dearer than anywhere else with a gold line in it

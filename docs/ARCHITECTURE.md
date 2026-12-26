@@ -1331,3 +1331,13 @@ The nine visitors are places of their own from `DAY_OUT` on. They're only solid 
 The dragons are Cinder's model in other colors. `drakeCoat` lends one drawing six colors, and `NULL` gives Cinder hers back. `warmBlocks` only puts a dragon in your way while it's at home.
 
 `ownMap` in [country.h](../src/game/country.h) decides whether a place opens its own map. Everywhere does, except for open country, the cottage and the inn, so a new place can't be forgotten.
+
+## Talking, notices and starting up
+
+* **Whoever's talking has the whole view.** `figure()` and a few animals call `noteFace` each time they're drawn. `faceToFace` in [staging.c](../src/render/staging.c) stands the camera beside you, looking at that face, and tries other angles if something's in the way. A person with a view of their own keeps it.
+* **A notice waits its turn.** `note()` never writes over a line that somebody's saying. It keeps the notice in `later`, and `waitItsTurn` in [loop.c](../src/game/loop.c) puts it up once you're walking about again.
+* **Far fields are simpler.** From 150 m, a square of ground folds in two if that's out by less than a pixel. Two pages only simplify the edge between them if they're both past 250 m, so there's never a gap. See [horizon.c](../src/render/horizon.c).
+* **The sound opens to one side.** On a Tekko it can take a second and a half to wake up. The rest of the game doesn't wait for it, and the music starts when it's ready.
+* **`Start-up:` in the log** says how long each part of starting took.
+* **How a blade is carried** is `carriedBlade` in [fencing.c](../src/render/fencing.c). `gait.trail` goes from 0, at your side, to 1, streaming out behind, and `trailBlade` in [motion.c](../src/game/motion.c) eases it.
+* **There's room to grow.** Tunes have eight words in the save, so 256 of them, under tags `0x200053` to `0x200057`. The board can hold any number of stories and 128 side notices.

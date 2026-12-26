@@ -475,6 +475,7 @@ static void (*const checks[])(void) = {
     playChecks,
     topsyChecks,
     umChecks, skyfulChecks, heardChecks, hillChecks, oldRoadChecks, warmChecks,
+    mannersChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {

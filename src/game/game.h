@@ -215,8 +215,10 @@ enum {
 #include "topsy.h"
 #include "um.h"
 #include "skyful.h"
+enum { SIDE_WORDS = 4, TUNE_WORDS = 8 }; // Room for 128 notices, and 256 tunes
 typedef struct {
-    uint64_t chapters, sides; // One bit each, and room for 64 of either
+    StoryPages chapters;
+    uint32_t sides[SIDE_WORDS]; // One bit each
 } BoardNews;
 enum { LIST_SIDES = 53 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_ASIDE, LIST_DONE, LIST_FILTERS };
@@ -1479,6 +1481,7 @@ typedef struct {
     bool steps;
     float speed, turn, heading, push;
     int landing, queueJump, queueDodge, updraft, lineUp;
+    float trail; // 0 a blade at your side, 1 streaming out behind you at a run
     bool secondJump, gliding, folded;
     float spread, bank;
     bool over, diving;
@@ -1710,7 +1713,7 @@ typedef struct {
     CardIssue card;
     bool lowPower;
     int battery;
-    char msg[160];
+    char msg[160], later[160]; // And one that's waiting for somebody to finish talking
 } Game;
 void indexBook(Game *g, bool opening);
 void sighting(Game *g, int n, bool sketch);
@@ -2123,6 +2126,7 @@ bool snowmanBlocks(const Save *p, int area, float x, float z, float r);
 int skiesSeen(const Save *p);
 int snowRolled(const Save *p);
 int snowmen(const Save *p);
+bool tunesWritten(int word, unsigned heard);
 bool knownTunes(const unsigned *heard);
 int tunesHeard(const Save *p);
 bool tuneHeard(const Save *p, int k);
@@ -2817,6 +2821,7 @@ bool sideDone(const Save *p, int k);
 int sideArea(const Save *p, int k);
 int sidesOpen(const Save *p);
 BoardNews boardNews(const Save *p);
+bool newsSince(BoardNews now, BoardNews then);
 const char *jobProblem(const Game *g, int slot);
 bool acceptJob(Game *g, int slot);
 void followJob(Game *g, int slot);
@@ -3020,6 +3025,7 @@ typedef struct {
 } WalkCycle;
 WalkCycle walkCycle(float speed, float effort, float side, float forward);
 void travel(Game *g, Cmd c);
+void trailBlade(Game *g);
 bool canDive(const Game *g);
 bool atCrest(const Game *g);
 void windLift(Game *g, Cmd c);

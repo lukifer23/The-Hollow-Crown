@@ -52,6 +52,22 @@ static void farmland(FieldMesh *p, int i, int j) {
             sheaf(63.51f, ground(63.51f, -80 + n * 1.2f), -80 + n * 1.2f);
     endPlot(p, stacks);
 }
+// Five petals round a cup, each catching the light its own way, and a raised heart
+static void wildflower(V at, float size, float turn, Color petal) {
+    static const float light[] = {1, .84f, .93f, .78f, .9f};
+    for (int i = 0; i < 5; i++) {
+        float a = turn + i * 2 * PI / 5;
+        tri((V){at.x, at.y - .035f, at.z}, (V){at.x + size * cosf(a - .5f), at.y + .062f, at.z + size * sinf(a - .5f)},
+            (V){at.x + size * cosf(a + .5f), at.y + .062f, at.z + size * sinf(a + .5f)}, shade(petal, light[i]));
+    }
+    const V tip = {at.x, at.y + .066f, at.z};
+    for (int i = 0; i < 3; i++) {
+        float a = turn + i * 2 * PI / 3, b = a + 2 * PI / 3;
+        tri((V){at.x + .3f * size * cosf(a), at.y + .008f, at.z + .3f * size * sinf(a)},
+            (V){at.x + .3f * size * cosf(b), at.y + .008f, at.z + .3f * size * sinf(b)}, tip, petal == 0xffd73d ? 0xd97a2b : i ? 0xf2a93b : 0xffc861);
+    }
+}
+
 static void tufts(FieldMesh *p, int i, int j) {
     int X = FIELD_CELL * i, Z = HEART_Z + FIELD_CELL * j;
     unsigned seed = 872911u + (unsigned)i * 71581u + (unsigned)j * 765791u;
@@ -122,13 +138,10 @@ static void tufts(FieldMesh *p, int i, int j) {
                                       : wood            ? 0x82e7cb
                                       : ((n >> 15) & 1) ? 0xffd73d
                                                         : 0xffead5;
-                        for (int k = 0; k < 3; k++) {
-                            float u = x + .17f * k, v = z + (k == 1 ? .19f : -.08f),
-                                  a = y + h * (1.1f - .129f * k);
-                            tri((V){u - .146f, a, v}, (V){u + .149f, a, v - .04f},
-                                (V){u, a + .168f, v + .11f}, petal);
-                            tri((V){u - .06f, a + .11f, v - .093f},
-                                (V){u + .069f, a + .07f, v + .173f}, (V){u, a - .116f, v}, petal);
+                        for (int k = 0; k < 2; k++) {
+                            float u = x + .21f * k - .03f, v = z + (k ? .17f : -.08f), a = y + h * (1.13f - .15f * k);
+                            tri((V){x + .1f * k - .02f, y, z}, (V){x + .1f * k + .02f, y, z + .02f}, (V){u, a - .03f, v}, shade(hue, .8f)); // Its stem
+                            wildflower((V){u, a, v}, .158f - .024f * k, (n >> 4 & 7) + 2.1f * k, petal);
                         }
                     }
                 }

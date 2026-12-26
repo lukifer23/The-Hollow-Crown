@@ -5616,3 +5616,75 @@ Times are in milliseconds.
 * **Installed on the original, over 1.28**, without playing the journey, since it's the same hardware. Its saves were copied off first. The saves were the same to the last byte after installing and starting. It started in 3,462 ms, and keeps 1.28 at `.pre-129`.
 * **The second wasn't plugged in when this was installed.** It has 1.28, and gets the newest build when it's back.
 * **Still to do by hand:** whether the baths are easy to get right, whether the lessons go at a good speed, and whether it feels as warm as it should.
+
+## 1.30 · Safe and Sound Again
+
+There's no new story in this one. It's all things that were already there, working better.
+
+![Six people talking to you, close up: Fathom fishing, Mumble in the library, Dab the painter, Teasel by the lake, Bodge at the fair, and Velvet the mole](shots/faces/faces.jpg)
+
+### Moving about, and things with some shape to them
+
+![Four pictures: running with the sword streaming out behind, a sword cut with a gold trail, Hop Hill with tufts of grass and daisies, and three small dragons on fat round cushions](shots/faces/sword.jpg)
+
+* **The sword is held properly.** Running, it used to stick out sideways, flat, like a tray. Now it hangs low at your side when you walk, and streams out behind you when you run, with the edge down. It stays there through a jump or a roll, and comes round to the front for the first cut.
+* **The staff stays clear of your boots** when you run.
+* **Wildflowers have petals.** The ones by the road in Hearthvale were flat triangles. Now they have five petals in a cup, a heart and a stalk. Leaves on the wind are folded down the middle, and turn over.
+* **Hop Hill has more on it.** Tufts of grass, daisies in drifts, humps of turf, half-buried stones, an edge to the path, molehills, and lilies on the pond.
+* **Warm Rock has thicker paving,** and the three little ones each have a fat cushion with a button and tassels.
+* **There's a new test for how a sword is carried.** It follows a walk, a run, a jump, a roll, a stop, and a cut straight from a run. The blade can't lie flat, touch the ground or change direction in a jump.
+
+### What was wrong, and isn't now
+
+* **You couldn't see who was talking.** About forty people were behind your own head, or a boat, or a tree trunk. That was most of the shopkeepers upstairs, everybody in Osier and everybody at the fair. A new check walks up to 114 people from every side there's room to stand, and makes sure that you can see all of them.
+* **Rewards went by without a word.** Since [The Sea That Fell Up](#121--the-sea-that-fell-up), each story has ended with a line like "+100 XP, +80 coins", and the last thing anybody said was written over the top of it. The coins were always paid, but nobody ever saw it say so. The tin whistle and Fathom's float had the same trouble. Notices wait until everybody's finished talking now.
+* **The game started slowly.** Nearly half of it was spent waiting for the sound to wake up.
+* **The village was full.** A busy view of Hearthvale was 36 triangles under its limit. It's 1,258 under now, because fields that are a long way off are drawn more simply. In the 32 views that were compared, 32 pixels at most had changed.
+* **Two lists were nearly full.** The notice board had room for 64 stories and the save had room for 96 tunes. Both would have filled up in the next few releases.
+
+### Starting up, on a real Tekko
+
+| From | 1.23 | 1.30 |
+| --- | --- | --- |
+| Nothing at all in memory | 4,474 ms | 3,060 and 3,035 ms |
+
+These were short runs from a test folder on the second Tekko, before the release was finished. The finished one is [below](#physical-130).
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-130).
+
+* **Every route and check: 245 of 245,** and 245 of 245 with the memory and arithmetic checkers on.
+* **Pictures:** all five parts of the graphics checks, 128 different pictures among them, and all six parts of the visibility survey.
+* **Busy views:** all seven places are inside their limits, and no limit moved.
+* **Flashing:** nothing flashes, in 39,878 looks at every journey.
+* **Filming and jumps:** 67 people, none of them moving badly, and nobody jumps. 9,900 poses for whoever you're up against.
+* **Packaged journeys:** 127 of 127 play from start to finish with their rewards checked.
+* **Rough handling:** 10,451 moments from 127 journeys. 245,356 spoiled saves and none of them opened. Of 261,275 forged ones, 225,255 were refused and 36,020 opened and played safely.
+* **127 children** pressing everything for ten minutes each: nobody found a crash, a trap or a broken save. These are pretend children, made by a program.
+* **Looking at everything within reach,** from every moment of every journey: 516,790 things from 10,451 moments, and none of them caused any trouble.
+* **Words:** 14,076 lines read, no slips.
+* **Old saves:** every layout since the first opens.
+* **ARMv7, under emulation:** all 245 routes and checks, the old saves and the sound.
+* **Holding a sword:** the new check follows it through a walk, a run, a jump, a roll, a stop and a cut straight from a run, and it's never flat or on the ground.
+* **Talking to people:** all 114 who can talk are in view when they do.
+* **It took more than one go.** The first full run found something flashing in one journey, and it was an old fault. In the room over the kitchen, the painted hills outside the window overlapped at exactly the same distance. They're one in front of the other now, and that journey was looked at 2,213 times without a flash. One picture check was still looking for Pocket's raincoat where it used to be, behind your head. The pictures, the jumps, the filming and the flashing were then all run again from the start.
+
+The package is 41.7 MB, SHA-256 `7b09b6cee25ac25e63e2de508dd77f43adefbce4ff51c21dc8c87881fda5f4d9`.
+
+### Physical 1.30
+
+One real Tekko, the original, plugged in, at 480 wide with sound on. This is the finished build, played from a folder of its own before it was installed. Nobody's own traveler was used.
+
+| | Per second | Median | 95th | 99th | Worst |
+|---|---|---|---|---|---|
+| [`snaffles`, playing, on the original](../benchmarks/tekko/1.30-original-snaffles-480.csv.gz) | 53.8 | 18.1 | 19.0 | 36.3 | 59.9 |
+
+Times are in milliseconds.
+
+* **The scuffle in Snaffle Gully,** because it's a few minutes of running about with a sword, with the rewards still there after reloading.
+* **Saving and memory:** 84 saves, 13 ms in the middle, 44 at the 95th and 53 at worst. 0 took over 60 ms and 0 over 100, and the picture waits for each one. The most memory it used was 55,312 KB.
+* **Installed on the third, over 1.29**, without playing the journey, since it's the same hardware. Its saves were copied off first. The saves were the same to the last byte after installing and starting. It started in 1,901 ms, and keeps 1.29 at `.pre-130`.
+* **Installed on the original, over 1.29**, which is the one that played the journey. Its saves were copied off first. The saves were the same to the last byte after installing and starting. It started in 1,925 ms, and keeps 1.29 at `.pre-130`.
+* **The second wasn't plugged in when this was installed.** It has 1.28, and gets the newest build when it's back.
+* **Still to do by hand:** whether running with a sword feels as good as it looks, on a small screen in somebody's hands.

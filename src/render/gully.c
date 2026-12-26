@@ -456,6 +456,7 @@ void gullyScene(const Game *g) {
     aglow(first);
     taper(5.8f, .86f, -17, .24f, .03f, .2f, 8, 0xb9834a);
     lampPool(GULLY, 5.2f, -16, 4.2f, 150);
+    noteFace(g, POCKET_FACE, (V){-5.6f, .3f, -16.2f}, true);
     float wave = p->gully & MET_POCKET ? 0 : .16f * sinf(t * 7);
     folk(g, (V){-5.6f, .6f, -16.2f}, .4f, .74f, (Raccoon){.left = {-.32f, .5f, .2f}, .right = {.4f, 1.05f + wave, .12f}, .hat = SAUCEPAN, .coat = jumper[2]}, 3);
     for (int i = 0; i < PEGS; i++)

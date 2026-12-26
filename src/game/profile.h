@@ -261,7 +261,7 @@ typedef struct {
     unsigned year;    // Where the wheel on the green has got to. See seasons.h.
     unsigned spied; // Who you've spotted out and about. See bustle.h.
     unsigned gully; // Snaffle Gully, and what went home. See gully.h.
-    unsigned skies, heardTunes[3]; // The weather book, and every tune so far. See skies.h.
+    unsigned skies, heardTunes[TUNE_WORDS]; // The weather book, and every tune so far. See skies.h.
     unsigned pets;                 // Who you've met and how well you get on. See pets.h.
     unsigned second, thanks;       // Dot's hunt book, and what came of it. See hollow.h.
     unsigned snug, games;          // A fire, five colors, sixteen pictures and three people to beat. See fireside.h.

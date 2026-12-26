@@ -136,7 +136,12 @@ void schoolJoinery(const Waymark *m, float y, bool small);
 void towpathLights(const Game *g);
 void fishingScene(const Game *g);
 void fishingHud(Game *g);
+void startLap(const char *what); // How long each part of starting up takes, for the log
 bool portraitCamera(const Game *g);
+enum { HEN_FACE = 300, GOAT_FACE, MOLE_FACE, POCKET_FACE, GOOSE_FACE }; // The ones that figure() doesn't draw
+void noteFace(const Game *g, int who, V at, bool small);
+extern bool heartToHeart; // Somebody in the book has the whole view
+bool faceToFace(const Game *g); // Whoever's talking, if they haven't a view of their own
 void contact(int area, float x, float z, float w, float d, int density);
 void lampPool(int area, float x, float z, float r, int density);
 int finishContacts(void);

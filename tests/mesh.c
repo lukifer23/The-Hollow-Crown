@@ -11,6 +11,7 @@
 typedef struct {
     unsigned starts[4];
 } Seams;
+static float slack = .15001f; // Metres, and more from far away
 static Seams inspectSurface(int x, int z, int count, bool near, unsigned neighbors) {
     Seams seams = {0};
     static signed char edges[289][289];
@@ -55,7 +56,7 @@ static Seams inspectSurface(int x, int z, int count, bool near, unsigned neighbo
                 for (int i = 1; i < n; i++) {
                     float f = i / (float)n;
                     assert(fabsf(ground(a.x + f * (b.x - a.x), a.z + f * (b.z - a.z)) -
-                                 (a.y + f * (b.y - a.y))) <= .15001f);
+                                 (a.y + f * (b.y - a.y))) <= slack);
                 }
             } else {
                 int u = (int)(a.x - x + 17 * (a.z - z)) / 2,
@@ -239,6 +240,27 @@ void meshChecks(void) {
                         if (!(mask & (int[]){WEST, EAST, SOUTH, NORTH}[h]))
                             assert(here.starts[h] == basic.starts[h]);
                 }
+                // Far off it's simpler, but both pages along an edge still agree
+                static Seams wasAbove[HORIZON_SIDE], wasLeft;
+                const int simple = plan.count;
+                joinGround(sheet, &plan, col, r, 2 << FAR_SHIFT | 15 << FAR_EDGES);
+                slack = .60001f;
+                assert(plan.count <= simple);
+                for (int k = 0; k < plan.count; k++)
+                    verts[k] = data[plan.indices[k]];
+                Seams off = inspectSurface(x, z, plan.count, false, 0);
+                if (r)
+                    assert(wasAbove[col].starts[3] == off.starts[2]);
+                if (col)
+                    assert(wasLeft.starts[1] == off.starts[0]);
+                wasAbove[col] = wasLeft = off;
+                slack = .15001f;
+                joinGround(sheet, &plan, col, r, 2 << FAR_SHIFT); // Next to one that's nearer
+                for (int k = 0; k < plan.count; k++)
+                    verts[k] = data[plan.indices[k]];
+                off = inspectSurface(x, z, plan.count, false, 0);
+                for (int h = 0; h < 4; h++)
+                    assert(off.starts[h] == basic.starts[h]);
                 nv = 0;
                 silhouette(i, j);
                 row += nv;

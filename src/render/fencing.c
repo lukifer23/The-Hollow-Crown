@@ -284,6 +284,7 @@ void carryWeapon(Pose *p, const Game *g) {
     p->weapon = g->attack ? g->attackId : g->p.weapon;
     p->brace = ease((float)g->fight.brace / BRACE_TICKS);
     p->guard = p->brace > 0;
+    p->trail = ease(g->gait.trail);
     p->fisher = g->p.signals == KINGFISHER;
     p->mirror = mirrorShield(&g->p);
     p->grips = gripsOn(&g->p);
@@ -345,6 +346,33 @@ static GuardPose finish(int form, float u) {
                             0};
     return form == SWEEP_OUT ? blend(crosscut[COUNT(crosscut) - 2].pose, low, u)
                              : blend(backhand[COUNT(backhand) - 2].pose, high, u);
+}
+
+// At your side when you walk: low, a little out, with the edge down. When you
+// run, the arm goes back and the blade streams out behind, clear of the cape,
+// the boots and the road.
+static GuardPose carriedBlade(const Pose *p, GuardPose a, float swing, float effort) {
+    GuardPose side = a, run = a;
+    side.right.z -= .2f * swing;
+    side.right.x += .052f * effort;
+    side.right.y += .06f * effort - .05f * swing;
+    side.yaw += .06f * effort + .09f * swing;
+    side.bend += .06f * swing - .165f * effort;
+    side.roll -= .22f * effort - .1f * swing;
+    run.right = (V){.529f, .853f + .03f * swing, -.113f - .11f * swing};
+    run.left.y += .04f;
+    run.yaw = 2.62f - .1f * swing;
+    run.bend = .19f + .06f * swing;
+    run.roll = -1.36f + .12f * swing;
+    a = blend(side, run, p->trail);
+    // On the way round it swings out wide and low, not through your knees
+    float across = sinf(PI * p->trail);
+    a.right.x += .09f * across;
+    a.bend -= .1f * across;
+    a.right.x += .072f * p->land;
+    a.right.y += .087f * p->land;
+    a.bend -= .11f * p->land;
+    return a;
 }
 
 static GuardPose attackPose(Pose *p) {
@@ -433,6 +461,8 @@ void wield(Pose *p) {
     float step = armDrive(p);
     if (p->attacking) {
         a = attackPose(p);
+        if (p->weapon == SWORD && p->trail > 0 && !p->firstPerson) // Straight from the run into the first cut
+            a = blend(a, carriedBlade(p, (GuardPose)IDLE, 0, 0), p->trail);
         p->look *= .36f;
         p->lean *= .37f;
         p->turnSpeed *= .56f;
@@ -470,22 +500,17 @@ void wield(Pose *p) {
         a.left.y -= .016f * p->breath;
         a.bend += .016f * p->breath;
         if (p->weapon == SWORD) {
-            a.right.z -= .222f * swing;
-            a.right.x += .041f * effort + .072f * p->land;
-            a.right.y += .086f * effort - .081f * swing + .087f * p->land;
-            a.bend += .104f * swing - .212f * effort - .184f * p->land;
-            a.yaw += .377f * effort + .215f * swing;
-            a.roll += .27f * swing;
+            a = carriedBlade(p, a, swing, effort);
         } else if (p->weapon == BOW) {
             a.left.x -= .126f * effort;
             a.left.z += .181f * swing;
             a.left.y += .036f * effort + .085f * swing;
             a.roll += .227f * effort + .067f * swing;
         } else if (p->weapon == STAFF) {
-            a.right.x += .089f * effort;
-            a.right.z -= .144f * swing;
+            a.right.x += .131f * effort; // Clear of your boots
+            a.right.z -= .096f * swing;
             a.right.y += .063f * effort - .073f * swing;
-            a.bend -= .263f * effort + .198f * swing;
+            a.bend -= .263f * effort + .094f * swing;
         } else {
             a.right.y += .044f * swing;
             a.turn += .086f * swing;
@@ -497,7 +522,7 @@ void wield(Pose *p) {
             a.right.y += .382f * p->soar;
             a.left.y += .304f * p->soar;
             if (p->weapon == SWORD)
-                a.bend -= .621f * p->soar;
+                a.bend -= .621f * p->soar * (1 - p->trail);
         }
         if (p->display) {
             // Lift the blade beside the face to read its edge, inlay and guard.
@@ -530,8 +555,9 @@ void wield(Pose *p) {
             a.left.x -= .221f * arc;
             a.right.z -= .257f * arc * cosf(p->direction);
             a.left.z += .236f * arc;
-            a.yaw += .582f * arc;
-            a.bend += (p->weapon == SWORD ? -.615f : .17f) * arc;
+            float held = p->weapon == SWORD ? 1 - p->trail : 1;
+            a.yaw += .582f * arc * held;
+            a.bend += (p->weapon == SWORD ? -.615f * held : .17f) * arc;
             a.roll -= s * .43f * arc;
         }
     }

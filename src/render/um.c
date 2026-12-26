@@ -721,7 +721,10 @@ bool umCamera(const Game *g) {
         float viewing = atan2f(close[k].x - g->p.x, close[k].z - g->p.z);
         for (int i = 0; i < 6; i++) {
             float a = viewing + (i % 2 ? -1 : 1) * (.5f + .3f * (i / 2)), x = close[k].x - close[k].r * sinf(a), z = close[k].z - close[k].r * cosf(a);
-            if ((g->p.area == UM ? umSolid : cupboardSolid)(x, z, .25f, 1) && i < 5)
+            bool shut = false; // Is there something between you?
+            for (int n = 0; n < 5; n++)
+                shut |= (g->p.area == UM ? umSolid : cupboardSolid)(x + n * .16f * (close[k].x - x), z + n * .16f * (close[k].z - z), .25f, 1);
+            if (shut && i < 5)
                 continue;
             eye = (V){x, close[k].high, z};
             yaw = a;

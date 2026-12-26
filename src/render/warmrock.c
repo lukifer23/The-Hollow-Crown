@@ -25,6 +25,7 @@ static const Color littles[LITTLES][6] = {
     {0xf2cf58, 0x3f78b8, 0xfff6d2, 0xffffff, 0x5aa0dc, 0x4f8fd0},  // Smudge
     {0xa88bd0, 0x6e5a9e, 0xf3e4f7, 0xfff0d0, 0xffb8c8, 0x8a6cba}}; // Doze
 
+#define CUSHIONED .21f // How far up a cushion you sit
 static float speck(int i) {
     const float v = sinf(i * 37.91f + 5.7f) * 43758.547f;
     return v - floorf(v);
@@ -84,10 +85,15 @@ static void floorStones(void) { // Laid by somebody with a very big, very carefu
             V p[6];
             for (int n = 0; n < 6; n++) { // Six corners, and none of them quite where you'd think
                 const float a = n * PI / 3 + .16f * (speck(6 * k + n) - .5f), r = .866f * (.86f + .09f * speck(6 * k + n + 900));
-                p[n] = (V){x + r * sinf(a), .024f, z + r * cosf(a)};
+                p[n] = (V){x + r * sinf(a), .01f, z + r * cosf(a)};
             }
-            for (int n = 0; n < 6; n++)
-                tri((V){x, .024f, z}, p[n], p[(n + 1) % 6], c);
+            for (int n = 0; n < 6; n++) { // Worn round at the edges, and up a bit in the middle
+                static const float light[] = {1.05f, 1.02f, .95f, .89f, .93f, 1};
+                const int m = (n + 1) % 6;
+                const V a = {x + .78f * (p[n].x - x), .042f, z + .78f * (p[n].z - z)}, b = {x + .78f * (p[m].x - x), .042f, z + .78f * (p[m].z - z)};
+                tri((V){x, .046f, z}, a, b, c);
+                quad(a, p[n], p[m], b, shade(c, light[n]));
+            }
         }
 }
 static void cave(float x, float z, float face, Color glow) { // Somewhere to sleep, with a curtain
@@ -158,6 +164,34 @@ static void nest(int k) {
     }
     disc(n->x, .3f, n->z, .8f, .8f, 12, 0xf3d68f);
 }
+// A big fat one each. They've all been sat on for years
+static void cushion(float x, float z, int k) {
+    static const Color cloth[] = {0xd9606a, 0x5aa0dc, 0xb79ad8}, piping[] = {0xffd98a, 0xfff3dc, 0xffe0f0};
+    const Color c = cloth[k];
+    for (int i = 0; i < 14; i++) {
+        const float a = i * 2 * PI / 14, b = a + 2 * PI / 14, light = .97f + .12f * sinf((a + b) / 2 + .8f);
+        static const float side[][2] = {{.44f, .01f}, {.56f, .08f}, {.56f, .16f}, {.42f, .245f}, {0, CUSHIONED}};
+        const Color face = i % 2 ? c : blend(c, piping[k], .3f); // In slices, like a cake
+        for (int j = 0; j < 4; j++) {
+            const V p = {x + side[j][0] * sinf(a), side[j][1], z + side[j][0] * cosf(a)}, q = {x + side[j][0] * sinf(b), side[j][1], z + side[j][0] * cosf(b)};
+            const V u = {x + side[j + 1][0] * sinf(a), side[j + 1][1], z + side[j + 1][0] * cosf(a)}, v = {x + side[j + 1][0] * sinf(b), side[j + 1][1], z + side[j + 1][0] * cosf(b)};
+            const Color ink = shade(face, light * (.72f + .1f * j));
+            if (j == 1)
+                limb((V){(p.x + u.x) / 2, .12f, (p.z + u.z) / 2}, (V){(q.x + v.x) / 2, .12f, (q.z + v.z) / 2}, .026f, .026f, 4, piping[k]);
+            if (j == 3)
+                tri(p, q, u, shade(face, light * 1.06f));
+            else
+                quad(u, p, q, v, ink);
+        }
+    }
+    ball((V){x, CUSHIONED + .01f, z}, .055f, piping[k]);
+    for (int i = 0; i < 4; i++) { // A tassel on every corner, except that it's round
+        const float a = PI / 4 + i * PI / 2;
+        const V knot = {x + .6f * sinf(a), .12f, z + .6f * cosf(a)};
+        ball(knot, .045f, piping[k]);
+        limb(knot, (V){x + .72f * sinf(a), .02f, z + .72f * cosf(a)}, .025f, .055f, 5, shade(c, 1.1f));
+    }
+}
 void warmGround(void) {
     warmBowl();
     farAway();
@@ -177,7 +211,7 @@ void warmGround(void) {
     for (int i = 0; i < COUNT(chalk); i++)
         limb((V){3.6f + chalk[i][0], chalk[i][1], 12.23f}, (V){3.6f + chalk[i][2], chalk[i][3], 12.23f}, .018f, .018f, 4, CHALKY);
     for (int i = 0; i < LITTLES; i++) // Somewhere warm to sit
-        disc(warmLittles[i].x, .03f, warmLittles[i].z, .62f, .56f, 11, (Color[]){0xd9606a, 0x5aa0dc, 0xb79ad8}[i]);
+        cushion(warmLittles[i].x, warmLittles[i].z, i);
     // Somewhere to hang a satchel
     limb((V){2, 0, -16.4f}, (V){2, 1.8f, -16.4f}, .08f, .06f, 6, WOODY);
     limb((V){2, 1.7f, -16.4f}, (V){2.5f, 1.8f, -16.4f}, .05f, .04f, 5, WOODY);
@@ -210,7 +244,7 @@ static void pupil(const Game *g, int i, float t) {
     const float x = warmLittles[i].x, z = warmLittles[i].z, u = lesson ? sinf(PI * clamp((46 - w->wait - 3 * i) / 36.f, 0, 1)) : 0;
     const float nod = i == 2 && !lesson ? .5f : 0;
     const float spin = does == 2 ? 2 * PI * clamp((46 - w->wait - 3 * i) / 32.f, 0, 1) : 0;
-    drake((V){x, does == 1 ? .12f * u : does == 3 && lesson ? -.09f * u : 0, z}, spin + .16f * (1 - i) + .06f * sinf(t + i), i == 2 ? t * .4f : t * 1.2f + i, (.44f + .02f * i) * (does == 0 ? 1 + .17f * u : 1), does == 1 ? .85f * u : 0, does == 0 ? u : nod * .2f, -1);
+    drake((V){x, CUSHIONED + (does == 1 ? .12f * u : does == 3 && lesson ? -.09f * u : 0), z}, spin + .16f * (1 - i) + .06f * sinf(t + i), i == 2 ? t * .4f : t * 1.2f + i, (.44f + .02f * i) * (does == 0 ? 1 + .17f * u : 1), does == 1 ? .85f * u : 0, does == 0 ? u : nod * .2f, -1);
     contact(WARM_ROCK, x, z, .4f, .34f, 120);
 }
 static void egg(const Game *g, int k, float t) {

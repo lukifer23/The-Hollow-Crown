@@ -937,6 +937,7 @@ void treasureScene(const Game *g) {
     glowPool(TREASURE_HALL, 0, -8.4f, 2.6f, 80, 0xffd98a);
     float x = p->x - 3.6f, z = p->z + 7.6f;
     bool near = dist(x, z) < 4.5f;
+    noteFace(g, MOLE_FACE, (V){3.6f, 0, -7.6f}, true);
     mole((V){3.6f, 0, -7.6f}, near ? atan2f(x, z) : -.7f, t, !near);
     if (cellarGuest(p)) {
         static const Guest who[GUESTS_SHOWN] = {{4, 2, 3, 5, 4, BEACH_COAT}, {1, 5, 1, 3, 2, NIGHTCOAT}, {6, 3, 2, 1, 5, STILL_SMALL}, {5, 1, 4, 2, 1, LAMP_CAPE}};

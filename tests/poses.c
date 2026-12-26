@@ -694,6 +694,54 @@ static void furnished(void) {
         }
     printf("PASS every piece of furniture can be seen, in %d places\n", seen);
 }
+// Walking, the sword hangs low at your side. Running, it streams out behind.
+// It never lies flat like a tray, drags on the road or gets there in a jump.
+static void carriedSword(int cut) {
+    const Look look = {.height = 1, .breadth = 1};
+    float low = 9, fastest = 0;
+    V last = {0};
+    Game g = {.page = PLAY, .p = {.area = FIELD, .weapon = SWORD, .hp = 100}};
+    // Off for a run, a jump, a roll, a stop, and straight from a run into a cut
+    for (int t = 0; t < 400; t++) {
+        const bool running = (t > 30 && t < 200) || t > 270;
+        g.gait.speed = running ? 7.3f : t > 200 ? 0 : 4.4f;
+        g.stride = running ? .9f : t > 200 ? 0 : .55f;
+        g.walk += g.gait.speed * DT * 1.6f;
+        g.y = t > 90 && t < 120 ? 1 : 0;
+        g.dodge = t > 140 && t < 140 + EVADE_TICKS ? 140 + EVADE_TICKS - t : 0;
+        g.attack = t > 330 && t < 352 ? 352 - t : 0;
+        g.attackId = SWORD;
+        g.poseTime = t;
+        trailBlade(&g);
+        Pose p = {.role = -1, .cut = cut, .stride = g.stride, .speed = g.gait.speed, .phase = g.walk};
+        carryWeapon(&p, &g);
+        if (g.y > 0)
+            p.airborne = true, p.stride = 0;
+        if (g.dodge)
+            evadePose(&p, EVADE_TICKS - g.dodge, 0);
+        wield(&p);
+        Rig r;
+        skeleton(&r, &look, (V){0}, 0, p);
+        Joint blade;
+        rotateJoint(&blade, r.pose + WAIST, (V){0}, p.arms.bend, p.arms.yaw, p.arms.roll);
+        blade.pos = grip(&r, 1);
+        const V tip = transform(&blade, (V){0, 0, 1.27f});
+        if (!g.attack && !g.dodge && !g.y) {
+            low = fminf(low, tip.y);
+            assert(fabsf(blade.x.y) > .5f); // Edge down, more than flat
+            if (p.trail == 1)
+                assert(blade.z.z < -.7f && blade.z.y < -.05f && blade.pos.x > .3f);
+            else if (!p.trail)
+                assert(blade.z.z > .6f && blade.z.y < -.1f);
+        }
+        if (t && !g.attack)
+            fastest = fmaxf(fastest, gap(blade.z, last));
+        last = blade.z;
+    }
+    printf("Sword carried, coat %d: lowest %.3f m, at most %.3f a tick\n", cut, low, fastest);
+    assert(low > .06f && fastest < .5f);
+}
+
 int main(void) {
     furnished();
     meshChecks();
@@ -714,6 +762,7 @@ int main(void) {
     courierChecks();
     for (int cut = 0; cut < BODY_CUTS; ++cut) {
         maulPoses(cut);
+        carriedSword(cut);
         staffPoses(cut);
     }
     smithContact();

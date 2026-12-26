@@ -498,6 +498,7 @@ static void thePole(const Game *g, float t) {
     limb((V){head.x - .2f, head.y, head.z}, (V){head.x + .2f, head.y, head.z}, .15f, .15f, 9, RIBBON);
 }
 static void parsnip(const Game *g, V at, float home, float t) {
+    noteFace(g, GOAT_FACE, (V){at.x, at.y + .2f, at.z}, true);
     if (!inView(at.x, at.z, 1.5f))
         return;
     bool near = dist(g->p.x - at.x, g->p.z - at.z) < 4;

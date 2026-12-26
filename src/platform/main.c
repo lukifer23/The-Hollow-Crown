@@ -168,6 +168,7 @@ int main(int argc, char **argv) {
         return 2;
     }
     double start = now();
+    startLap(NULL);
     char *pref = NULL;
     if (!dir && !bench && !shots)
         dir = pref = SDL_GetPrefPath("Dawnforge", "HollowCrown");
@@ -209,9 +210,12 @@ int main(int argc, char **argv) {
     }
     SDL_GL_SetSwapInterval((bench || shots) && !pace ? 0 : 1);
     fprintf(stderr, "SDL %s swap %d\n", SDL_GetCurrentVideoDriver(), SDL_GL_GetSwapInterval());
+    startLap("window");
     world();
+    startLap("roads");
     Game g;
     init(&g);
+    startLap("travelers");
     if (res >= 0)
         g.opt.res = res;
     if (!renderer(&g)) {
@@ -231,6 +235,7 @@ int main(int argc, char **argv) {
         return 4;
     }
     attach();
+    startLap("sound");
     SDL_ShowCursor(0);
     FILE *out = bench ? fopen(csv, "wx") : NULL;
     if (bench && !out) {
@@ -399,8 +404,11 @@ int main(int argc, char **argv) {
         struct rusage usage;
         getrusage(RUSAGE_SELF, &usage);
         stats.rss = usage.ru_maxrss;
-        if (!i)
+        if (!i) {
+            startLap("frame");
+            startLap(NULL);
             fprintf(stderr, "First frame %.2f ms\n", end - start);
+        }
         if (out)
             fprintf(
                 out,

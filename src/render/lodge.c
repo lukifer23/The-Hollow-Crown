@@ -134,6 +134,7 @@ void innHouse(void) {
 int guestHabit = -1;
 void figure(const Game *g, Guest who, V at, float home, float reach, int seed) {
     static Game other;
+    noteFace(g, seed, at, who.outfit & STILL_SMALL);
     if (!inView(at.x, at.z, 1.6f) || behindHouse(g->p.area, at, 1, 2.5f))
         return;
     bool close = dist(g->p.x - at.x, g->p.z - at.z) < reach;

@@ -35,7 +35,7 @@ static void clump(float x, float y, float z, float r, int seed) {
 
 // ---- What never changes
 static void hilltop(void) {
-    enum { ROUND = 40, RINGS = 6 };
+    enum { ROUND = 40, RINGS = 9 };
     const int first = nv;
     for (int j = 0; j < RINGS; j++)
         for (int i = 0; i < ROUND; i++) {
@@ -48,7 +48,9 @@ static void hilltop(void) {
         }
     for (int i = first; i < nv; i++) { // A path up the middle, where everybody's run at it
         const float x = verts[i].x, z = verts[i].z, path = clamp(1.7f - fabsf(x - .9f * sinf(z * .22f)) * .8f, 0, 1) * clamp((z + 22) * .5f, 0, 1);
-        const Color c = blend(blend(GRASSY, GRASSLIT, .5f + .5f * sinf(x * .41f + z * .37f)), TRODDEN, .75f * path);
+        const float patch = speck((int)floorf(x * 1.3f + 50) * 31 + (int)floorf(z * 1.3f + 50) * 17); // Longer here, nibbled there
+        const Color turf = blend(blend(GRASSY, GRASSLIT, .5f + .5f * sinf(x * .41f + z * .37f)), patch > .5f ? GRASSDIM : 0xb4e283, .55f * fabsf(patch - .5f) * 2);
+        const Color c = blend(turf, TRODDEN, .75f * path);
         verts[i].r = c >> 16, verts[i].g = c >> 8, verts[i].b = c;
     }
     for (int i = 0; i < ROUND; i++) { // Over the edge, and a long way down
@@ -222,15 +224,88 @@ static void lampBase(int i) {
     }
     taper(k->x, 2.55f, k->z, .32f, .05f, .24f, 8, HUTROOF);
 }
+// Where there's room for something to grow: off the path, and not under anything
+static bool roomToGrow(float x, float z, float r) {
+    return fabsf(x - .9f * sinf(z * .22f)) > 1.9f + r && !hillSolid(x, z, r, 0) && dist(x - 13.6f, z - 5.4f) > 2.9f;
+}
+static void tuft(float x, float z, float h, int seed) { // Five blades, all leaning their own way
+    for (int k = 0; k < 5; k++) {
+        const float a = k * 1.27f + seed, r = .05f + .09f * speck(seed + k), up = h * (.7f + .5f * speck(seed + 3 * k)), c = .045f * cosf(a), s = .045f * sinf(a);
+        const V tip = {x + (r + .55f * up) * sinf(a), up, z + (r + .55f * up) * cosf(a)};
+        const Color ink = k % 3 == 0 ? GRASSLIT : k % 3 == 1 ? GRASSDIM : 0x5fa24e;
+        tri((V){x + r * sinf(a) - c, 0, z + r * cosf(a) + s}, (V){x + r * sinf(a) + c, 0, z + r * cosf(a) - s}, tip, ink);
+    }
+}
+static void bloom(float x, float z, float h, float size, Color c, int seed) { // Petals in a cup, on a stalk with a leaf
+    const V top = {x + .06f * sinf(seed), h, z + .06f * cosf(seed)};
+    limb((V){x, 0, z}, top, .013f, .011f, 3, STALKY);
+    tri((V){x, .3f * h, z}, (V){x + .1f * cosf(seed), .62f * h, z + .1f * sinf(seed)}, (V){x + .03f * sinf(seed), .5f * h, z}, LEAFY);
+    for (int k = 0; k < 6; k++) {
+        const float a = k * PI / 3 + seed, l = a - .46f, r = a + .46f;
+        tri((V){top.x, top.y - .02f, top.z}, (V){top.x + size * sinf(l), top.y + .4f * size, top.z + size * cosf(l)}, (V){top.x + size * sinf(r), top.y + .4f * size, top.z + size * cosf(r)}, shade(c, .8f + .22f * (k % 2) - .05f * (k % 3)));
+    }
+    ball((V){top.x, top.y + .02f, top.z}, .3f * size, c == 0xffd84a ? 0xe08a2a : 0xffd84a);
+}
 static void flowers(void) {
     static const Color petal[] = {0xffffff, 0xffd84a, 0xff9ac0, 0xb9a4f0};
-    for (int i = 0; i < 90; i++) {
-        const float a = i * 2.4f, r = .3f + .66f * sqrtf(speck(i)), x = HILL_WIDE * r * sinf(a), z = HILL_DEEP * r * cosf(a);
-        if (fabsf(x) < 2.2f || hillSolid(x, z, .3f, 0))
+    for (int i = 0; i < 32; i++) { // In drifts, the way they grow, with their own grass
+        const float a = i * 2.4f, r = .28f + .66f * sqrtf(speck(i)), x = HILL_WIDE * r * sinf(a), z = HILL_DEEP * r * cosf(a);
+        for (int k = 0; k < 4; k++) {
+            const float b = k * 1.9f + i, u = x + (.18f + .24f * k) * sinf(b), v = z + (.18f + .24f * k) * cosf(b);
+            if (roomToGrow(u, v, .3f))
+                bloom(u, v, .24f + .18f * speck(5 * i + k), .1f + .035f * speck(i + 9 * k), petal[(i + (k == 3)) % 4], i + 3 * k);
+        }
+        if (roomToGrow(x, z, .3f))
+            tuft(x, z, .3f, 7 * i);
+    }
+    for (int i = 0; i < 150; i++) {
+        const float a = i * 2.4f + 1.1f, r = .2f + .8f * sqrtf(speck(i + 200)), x = HILL_WIDE * r * sinf(a), z = HILL_DEEP * r * cosf(a);
+        if (roomToGrow(x, z, .2f))
+            tuft(x, z, .2f + .24f * speck(i + 230), i + 60);
+    }
+}
+static void knolls(void) { // It isn't only flat grass with an edge
+    for (int i = 0; i < 26; i++) { // Humps of turf, all round where it drops away
+        const float a = i * 2 * PI / 26 + .1f * speck(i + 300), r = 1.045f + .03f * speck(i + 320), x = HILL_WIDE * r * sinf(a), z = HILL_DEEP * r * cosf(a), w = 1.1f + .8f * speck(i + 340);
+        if (fabsf(x) < 6 && z < 0) // Not over the way in
             continue;
-        limb((V){x, 0, z}, (V){x, .2f, z}, .012f, .012f, 3, STALKY);
-        taper(x, .19f, z, .09f, .06f, .035f, 5, petal[i % 4]);
-        taper(x, .22f, z, .03f, .02f, .02f, 4, i % 4 == 1 ? 0xe08a2a : 0xffd84a);
+        taper(x, -.12f, z, w, .72f * w, .26f + .16f * speck(i + 360), 9, i % 2 ? GRASSY : 0x7bbd60);
+        taper(x, .12f + .16f * speck(i + 360), z, .72f * w, .22f * w, .2f, 9, i % 2 ? GRASSLIT : GRASSY);
+        tuft(x + .3f * w, z, .5f, i + 11);
+    }
+    for (int i = 0; i < 9; i++) { // Old gray stones, mostly underneath
+        const float a = i * .698f + .35f, x = .985f * HILL_WIDE * sinf(a), z = .985f * HILL_DEEP * cosf(a), w = .3f + .34f * speck(i + 400);
+        if (fabsf(x) < 5.6f && z < 0)
+            continue;
+        taper(x, -.1f, z, w, .74f * w, .34f + .3f * speck(i + 410), 6, 0x9aa3a8);
+        taper(x, .24f + .3f * speck(i + 410), z, .74f * w, .3f * w, .15f, 6, 0xb9c2c4);
+        ball((V){x + .6f * w, .05f, z + .5f * w}, .17f, 0x8b949c);
+    }
+    for (int i = 0; i < 34; i++) { // Small stones down both sides of the path
+        const float z = -19 + 1.02f * (i / 2) + .3f * speck(i + 440), x = .9f * sinf(z * .22f) + (i % 2 ? 1 : -1) * (1.62f + .2f * speck(i + 460)), w = .1f + .08f * speck(i + 480);
+        if (!hillSolid(x, z, .1f, 0))
+            taper(x, -.03f, z, w, .6f * w, .1f + .05f * speck(i + 470), 6, i % 3 ? 0xcfcbb8 : 0xaab0ac);
+    }
+    static const HillPoint moles[] = {{-3.4f, 0, 5.6f, .42f}, {-4.3f, 0, 6.2f, .3f}, {-3.7f, 0, 6.9f, .22f}}; // Somebody's got the right idea
+    for (int i = 0; i < COUNT(moles); i++) {
+        const float r = moles[i].r;
+        taper(moles[i].x, -.02f, moles[i].z, r, .62f * r, .3f * r, 9, 0x8a6248);
+        taper(moles[i].x, .28f * r, moles[i].z, .62f * r, .12f * r, .32f * r, 9, 0xa87a58);
+        for (int k = 0; k < 4; k++)
+            ball((V){moles[i].x + 1.05f * r * sinf(k * 1.7f + i), .02f, moles[i].z + 1.05f * r * cosf(k * 1.7f + i)}, .05f, 0x9a6e50);
+    }
+    for (int i = 0; i < 17; i++) { // Round the pond, and what floats on it
+        const float a = i * 2 * PI / 17, r = 2.36f + .12f * speck(i + 500);
+        ball((V){13.6f + r * sinf(a), .02f, 5.4f + r * cosf(a)}, .15f + .1f * speck(i + 520), i % 3 ? 0xb9c2c4 : 0x9aa3a8);
+    }
+    static const float pads[][3] = {{12.5f, 4.6f, .3f}, {13, 4.2f, .22f}, {14.7f, 6.3f, .32f}, {14.3f, 6.8f, .2f}};
+    for (int i = 0; i < COUNT(pads); i++) {
+        taper(pads[i][0], .04f, pads[i][1], pads[i][2], 1.08f * pads[i][2], .035f, 9, i % 2 ? LEAFGLOW : LEAFY);
+        if (i % 2 == 0) // A lily, wide open
+            for (int k = 0; k < 7; k++) {
+                const float a = k * 2 * PI / 7;
+                limb((V){pads[i][0], .08f, pads[i][1]}, (V){pads[i][0] + .15f * sinf(a), .17f, pads[i][1] + .15f * cosf(a)}, .045f, .01f, 4, k % 2 ? 0xfff0f6 : 0xffc2da);
+            }
     }
 }
 void hillGround(void) {
@@ -243,6 +318,7 @@ void hillGround(void) {
     things();
     for (int i = 0; i < HILL_LAMPS; i++)
         lampBase(i);
+    knolls();
     flowers();
     limb((V){-8.4f, 0, 16.6f}, (V){-8.4f, 4.9f, 16.6f}, .08f, .05f, 6, CREAMY);
     limb((V){1.9f, 0, -17.6f}, (V){1.9f, 1.05f, -17.6f}, .06f, .06f, 5, PLANKDIM); // An old board

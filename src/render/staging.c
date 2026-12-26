@@ -1,5 +1,8 @@
 #include "render.h"
 #include "memories.h"
+#include <stdlib.h>
+
+enum { FACES = 320 }; // One for each number that figure() is given
 
 // Keep the width of a face in the clear too. The restored lantern by
 // the bell is scenery, so the walkable point test alone cannot see it.
@@ -55,7 +58,6 @@ static bool from(V at, V to) {
     return true;
 }
 static bool parlorCamera(const Game *g) {
-    static const V keeper[PARLORS] = {{0, 1.2f, 1.6f}, {-4.9f, 1.2f, .4f}, {5, 1.2f, -.6f}, {.2f, 1.2f, 2.3f}, {-4.8f, 1.2f, -.5f}, {3.3f, 1.2f, 3.7f}, {4.6f, 1.2f, .9f}, {4.2f, .75f, 1.5f}};
     const Call *c = &g->call;
     if (g->page == PLAY && g->p.area == MILL_ROOM && c->clock)
         return from((V){1.5f, 1.9f, -2.2f}, (V){3.9f, 1.05f, -.7f});
@@ -63,17 +65,6 @@ static bool parlorCamera(const Game *g) {
         return from((V){0, 2.7f, -1}, (V){0, 1, 2.4f});
     if (g->page != TALK)
         return false;
-    int k = g->dialog - BARLEY_KEEPER;
-    if (k >= 0 && k < PARLORS) {
-        const Site *s = sites + g->dialog;
-        V at = keeper[k];
-        float dx = s->x - at.x, dz = s->z - at.z, d = dist(dx, dz);
-        dx /= d, dz /= d;
-        float side = at.x * dz - at.z * dx > 0 ? -.85f : .85f;
-        V stand = {at.x + 1.5f * dx + side * dz, at.y + .35f, at.z + 1.5f * dz - side * dx};
-        at.y -= .3f; // Above the words
-        return from(stand, at);
-    }
     if (g->dialog >= MOONCAKE && g->dialog < MOONCAKE + CAKES) {
         float x = sites[g->dialog].x;
         return from((V){x + .12f, 1.95f, 1.42f}, (V){x, .95f, 2.05f});
@@ -84,6 +75,47 @@ static bool parlorCamera(const Game *g) {
         return from((V){.9f, 1.95f, -.95f}, (V){0, .75f, .5f});
     if (g->dialog >= BUCKET && g->dialog < BUCKET + PAILS)
         return from((V){sites[g->dialog].x * .5f, 1.95f, .75f}, (V){sites[g->dialog].x, .55f, 2.4f});
+    return false;
+}
+// Where everybody is, so that you can see whoever's talking, wherever you've
+// come up to them from. It's from the last time they were drawn, which is one
+// frame ago, and it doesn't matter if they were behind you.
+static struct {
+    V at;
+    int area, tick;
+    bool small;
+} faces[FACES];
+void noteFace(const Game *g, int who, V at, bool small) {
+    if ((unsigned)who < FACES)
+        faces[who].at = at, faces[who].area = g->p.area + 1, faces[who].tick = g->tick, faces[who].small = small;
+}
+bool faceToFace(const Game *g) {
+    if (g->page != TALK || !hasFolkPage(g->dialog))
+        return false;
+    const Site s = liveSite(g, g->dialog);
+    int who = -1;
+    float best = 3.6f; // The other side of a counter
+    for (int i = 0; i < FACES; i++)
+        if (faces[i].area == s.area + 1 && abs(g->tick - faces[i].tick) < 30 && dist(faces[i].at.x - s.x, faces[i].at.z - s.z) < best)
+            who = i, best = dist(faces[i].at.x - s.x, faces[i].at.z - s.z);
+    if (who < 0)
+        return false;
+    const V at = faces[who].at;
+    const float to = atan2f(at.x - g->p.x, at.z - g->p.z), high = faces[who].small ? 1.24f : 1.62f;
+    static const float turn[] = {.5f, -.5f, .26f, -.26f, .8f, -.8f, 0, 1.2f, -1.2f}, far[] = {2.3f, 1.9f, 1.55f};
+    for (int k = 0; k < (int)COUNT(far); k++)
+        for (int i = 0; i < (int)COUNT(turn); i++) {
+            const float a = to + turn[i], x = at.x - far[k] * sinf(a), z = at.z - far[k] * cosf(a);
+            bool clear = true;
+            for (int n = 0; n < 7 && clear; n++) // As far as the end of their nose
+                clear = !cameraBlocked(s.area, x + n * .1f * (at.x - x), z + n * .1f * (at.z - z), 1.5f);
+            if (!clear)
+                continue;
+            eye = (V){x, at.y + high, z};
+            yaw = a;
+            pitch = .2f;
+            return true;
+        }
     return false;
 }
 bool portraitCamera(const Game *g) {
@@ -381,11 +413,13 @@ bool portraitCamera(const Game *g) {
         return true;
     }
     if (g->page != TALK || actorIndex(g->dialog) < 0)
-        return false;
+        return faceToFace(g);
     Site actor=liveSite(g,g->dialog);
     const Site *b = &actor;
     float scale = actorHeight(g->dialog);
     float start = atan2f(b->x - g->p.x, b->z - g->p.z);
+    if (g->dialog == SEDGE) // There's half a boat on the other side
+        start = 0;
     static const float turn[] = {-.27f, .27f, 0, -.75f, .75f, -1.24f, 1.24f};
     bool fallback = false;
     for (int i = 0; i < COUNT(turn); i++) {

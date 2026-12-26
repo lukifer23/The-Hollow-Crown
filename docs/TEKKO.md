@@ -299,3 +299,4 @@ The game that was there before, and the saves that go with it, are kept beside e
 
 * The third went from 1.10 to **1.28** on 25 December 2026, with 1.10 at `.pre-128`. Installed and started, and nothing played on it.
 * **1.29:** the original (with 1.28 at `.pre-129`), the third (with 1.28 at `.pre-129`).
+* **1.30:** the original (with 1.29 at `.pre-130`), the third (with 1.29 at `.pre-130`).

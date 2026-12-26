@@ -16,16 +16,25 @@ int snowmen(const Save *p) {
     return p->skies >> SNOWMEN & 15;
 }
 int tunesHeard(const Save *p) {
-    return __builtin_popcount(p->heardTunes[0]) + __builtin_popcount(p->heardTunes[1]) + __builtin_popcount(p->heardTunes[2]);
+    int n = 0;
+    for (int i = 0; i < TUNE_WORDS; i++)
+        n += __builtin_popcount(p->heardTunes[i]);
+    return n;
 }
 bool tuneHeard(const Save *p, int k) {
     return (unsigned)k < THEMES && p->heardTunes[k / 32] >> k % 32 & 1;
 }
-bool knownTunes(const unsigned *heard) { // None that nobody has written yet
-    _Static_assert(THEMES > 64 && THEMES < 96, "three words of tunes");
+bool tunesWritten(int word, unsigned heard) { // None that nobody has written yet
+    const int mine = clamp(THEMES - 32 * word, 0, 32);
+    return mine == 32 || !(heard >> mine);
+}
+bool knownTunes(const unsigned *heard) {
     // Saved by number. If one of these moves, everybody's tunes turn into other tunes.
     _Static_assert(M_TITLE == 0 && M_HICCUPS == 67 && M_COMEIN == 70 && M_ONETWOTHREE == 73 && M_BUNNYHOP == 76 && M_SHHH == 79 && M_TIPTOP == 80 && M_LONGROAD == 82 && M_SMALLCLASS == 84, "new ones go on the end");
-    return !(heard[2] >> (THEMES - 64));
+    for (int i = 0; i < TUNE_WORDS; i++)
+        if (!tunesWritten(i, heard[i]))
+            return false;
+    return true;
 }
 bool validSkies(const Save *p) {
     if (p->skies & ~(unsigned)SKIES_BITS || !knownTunes(p->heardTunes) || (unsigned)p->boxTune > THEMES)

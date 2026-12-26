@@ -5,6 +5,12 @@
 static bool bit(const uint32_t *words, int k) {
     return words[k / 32] >> k % 32 & 1;
 }
+bool hasFolkPage(int site) {
+    for (int k = 0; k < FOLK_PAGES; k++)
+        if (everybody[k].site == site)
+            return true;
+    return false;
+}
 bool folkMet(const Save *p, int k) {
     const FolkPage *f = everybody + k;
     if (bit(p->folkMet, k))

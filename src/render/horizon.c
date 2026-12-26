@@ -86,12 +86,12 @@ void joinGround(const Sheet *sheet, GroundPlan *p, int col, int row, unsigned ad
             int a = z * (sheet->tiles + 1) + x, b = a + 1, d = a + sheet->tiles + 1, c = d + 1;
             int ring[] = {a, b, c, d, a};
             int m = sheet->knots + z * sheet->tiles + x;
-            int sides = boundary(i, j), split = sides & adjacent;
+            int sides = boundary(i, j), split = sides & adjacent & (NORTH | SOUTH | EAST | WEST);
             for (int k = 0; k < 4; k++)
-                if ((sides & (1 << k)) && (p->fine & segment(i, j, k)))
+                if ((sides & (1 << k)) && ((adjacent >> FAR_EDGES & (1 << k) ? p->bumpy : p->fine) & segment(i, j, k)))
                     split |= 1 << k;
             int diagonal = p->diagonal[j * TILE_SIDE + i];
-            if (!split && diagonal) {
+            if (!split && p->flatFrom[j * TILE_SIDE + i] <= (adjacent >> FAR_SHIFT & 3)) {
                 int t = diagonal - 1;
                 face(p, ring[t], ring[t + 1], ring[t + 2]);
                 face(p, ring[t + 2], ring[t + 3], ring[t]);
@@ -115,8 +115,8 @@ void joinGround(const Sheet *sheet, GroundPlan *p, int col, int row, unsigned ad
 void planGround(const Sheet *sheet, GroundPlan *p, const Vertex *data, int col, int row) {
     int x0 = (col + sheet->left) * FIELD_CELL, z0 = (row + sheet->bottom) * FIELD_CELL + HEART_Z;
     p->bounds = (Bounds){{x0, 1e5f, z0}, {x0 + FIELD_CELL, -1e5f, z0 + FIELD_CELL}};
-    p->fine = 0;
-    p->adjacent = 255;
+    p->fine = p->bumpy = 0;
+    p->adjacent = UINT16_MAX;
     for (int j = 0; j < TILE_SIDE; j++)
         for (int i = 0; i < TILE_SIDE; i++) {
             int x = col * TILE_SIDE + i, z = row * TILE_SIDE + j;
@@ -125,10 +125,13 @@ void planGround(const Sheet *sheet, GroundPlan *p, const Vertex *data, int col, 
             const Vertex *center = data + sheet->knots + z * sheet->tiles + x;
             include(&p->bounds, center);
             // Collapse a fan only when its better diagonal is within
-            // 12 cm of the original center. Keep the other centers.
+            // 12 cm of the original center. Keep the other centers, unless it's
+            // so far away that nobody could tell.
             float u = fabsf((data[r[0]].y + data[r[2]].y) * .5f - center->y);
             float v = fabsf((data[r[1]].y + data[r[3]].y) * .5f - center->y);
-            p->diagonal[j * TILE_SIDE + i] = u > .12f && v > .12f ? 0 : u <= v ? 1 : 2;
+            const float bump = fminf(u, v);
+            p->diagonal[j * TILE_SIDE + i] = u <= v ? 1 : 2;
+            p->flatFrom[j * TILE_SIDE + i] = bump <= .12f ? 0 : bump <= .33f ? 1 : bump <= .6f ? 2 : NEVER_FLAT;
             for (int k = 0; k < 4; k++) {
                 include(&p->bounds, data + r[k]);
                 if (!(boundary(i, j) & (1 << k)))
@@ -137,8 +140,11 @@ void planGround(const Sheet *sheet, GroundPlan *p, const Vertex *data, int col, 
                 float l = data[r[k < 2 ? k : k + 1]].y, h = data[r[k < 2 ? k + 1 : k]].y;
                 for (int t = 0; t < 3; t++) {
                     include(&p->bounds, q + t);
-                    if (fabsf(q[t].y - (l + (h - l) * ((t + 1) * .25f))) > .15f)
+                    const float bump = fabsf(q[t].y - (l + (h - l) * ((t + 1) * .25f)));
+                    if (bump > .15f)
                         p->fine |= segment(i, j, k);
+                    if (bump > .6f)
+                        p->bumpy |= segment(i, j, k);
                 }
             }
         }

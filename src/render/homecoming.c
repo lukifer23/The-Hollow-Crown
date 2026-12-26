@@ -371,6 +371,7 @@ static void trumpet(const Game *g, float t) {
     if (!n) {
         contact(OSIER_TOWN, gooseHome.x, gooseHome.z, .32f, .3f, 130);
         float home = PI + .3f * sinf(t * .4f), near = dist(g->p.x - gooseHome.x, g->p.z - gooseHome.z);
+        noteFace(g, GOOSE_FACE, gooseHome, true);
         goose(gooseHome, near < 4 ? atan2f(g->p.x - gooseHome.x, g->p.z - gooseHome.z) : home, t, 0, false, granted(&g->p, OLLO_WISH) || !g->osier.tries ? 3 : 0);
         return;
     }
@@ -863,7 +864,7 @@ static void overTheKitchen(void) {
     slab(&north, 0, .82f, .08f, 2.76f, 2.4f, .012f, 0xc4e8f0);
     slab(&north, 0, .82f, .095f, 2.76f, .95f, .012f, 0x58a8bc);
     for (int i = 0; i < 7; i++)
-        slab(&north, -2.4f + .8f * i, 1.74f, .1f, .42f, .16f + .13f * ((i * 3) % 4), .012f, i % 2 ? 0x7fae72 : 0x669a6c);
+        slab(&north, -2.4f + .8f * i, 1.74f, i % 2 ? .124f : .11f, .42f, .16f + .13f * ((i * 3) % 4), .012f, i % 2 ? 0x7fae72 : 0x669a6c); // They overlap, so every other one is nearer
     for (int i = 0; i < 6; i++) // The river, going off round the hill
         slab(&north, -.2f + .22f * i * (i % 2 ? 1 : .6f), .95f + .13f * i, .11f, .9f - .12f * i, .03f, .012f, 0xb4e4ea);
     aglow(first);

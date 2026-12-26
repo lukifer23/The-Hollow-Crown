@@ -331,6 +331,7 @@ enum {
     FLYING_LESSONS = 0x200048,  // See hophill.h
     OLD_POST = 0x200051,       // See postroads.h
     WARM_WELCOME = 0x200052,   // See warmrock.h
+    MORE_TUNES = 0x200053,     // The ninety-seventh tune, and on. Up to 0x200057
     MORE_FOLK_MET = 0x200049,  // The other four words, and the other four again. Up to 0x200050
     FINERY_WORN = 0x210001,
     AREA_FOLLOWED = 0x210002,
@@ -343,6 +344,7 @@ enum {
     JOB_FOLLOWED = 1u << 18,
     EXTRA_PATCHES = (1u << (PATCHES - 18)) - 1
 };
+enum { FIRST_TUNES = 3, LATER_TUNES = TUNE_WORDS - FIRST_TUNES };
 enum { FIRST_FOLK = 4, MORE_FOLK = FOLK_WORDS - FIRST_FOLK };
 typedef struct {
     unsigned char data[BANK_BYTES + 1];
@@ -382,7 +384,7 @@ enum {
     // partnership, dispatch, leads, visited and copied words, active place and sign route.
     TAGGED = 4 + 3 + 1 + 11 + 2 + 6 + 2 + STORY_WORDS + COUNT(((Save *)0)->visited) +
         COUNT(((Save *)0)->roads) + 2 + (FIELD_PAGES / 2) + 3 + WING_PAGES + FIND_WORDS + 2 +
-        COUNT(((Save *)0)->valves) + JOB_SLOTS + 2 + LEDGER_LINES + 4 + ROAD_PAGES + 4 + 2 + 2 + 3 + 1 + 1 + 1 + 1 + 1 + 2 + 3 + 4 + 5 + 1 + 7 + WILD_PAGES + 1 + NEWS_WORDS + 26 + 2 * MORE_FOLK,
+        COUNT(((Save *)0)->valves) + JOB_SLOTS + 2 + LEDGER_LINES + 4 + ROAD_PAGES + 4 + 2 + 2 + 3 + 1 + 1 + 1 + 1 + 1 + 2 + 3 + 4 + 5 + 1 + 7 + WILD_PAGES + 1 + NEWS_WORDS + 26 + LATER_TUNES + 2 * MORE_FOLK,
     MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
@@ -587,6 +589,15 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 r->p.news[word] = value;
                 continue;
             }
+            if (tag >= MORE_TUNES && tag < MORE_TUNES + LATER_TUNES) {
+                const int word = FIRST_TUNES + tag - MORE_TUNES;
+                if (!tunesWritten(word, value))
+                    return -2;
+                if (!value)
+                    return -1;
+                r->p.heardTunes[word] = value;
+                continue;
+            }
             if ((tag >= FOLK_MET && tag < FOLK_MET + 2 * FIRST_FOLK) || (tag >= MORE_FOLK_MET && tag < MORE_FOLK_MET + 2 * MORE_FOLK)) {
                 const bool more = tag >= MORE_FOLK_MET;
                 const int k = tag - (more ? MORE_FOLK_MET : FOLK_MET), each = more ? MORE_FOLK : FIRST_FOLK;
@@ -631,8 +642,7 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 continue;
             }
             if (tag == BELLS_AFTER || tag == TUNES_AFTER) {
-                unsigned heard[3] = {0, 0, value};
-                if (tag == BELLS_AFTER ? value & ~MORE_BELLS : !knownTunes(heard))
+                if (tag == BELLS_AFTER ? value & ~MORE_BELLS : !tunesWritten(2, value))
                     return -2;
                 if (!value)
                     return -1;
@@ -2074,11 +2084,10 @@ static int accessSlot(int slot, Record *val, bool putIt) {
                 put(&b, NEWS_HISTORY + k);
                 put(&b, val->p.news[k]);
             }
-        for (int k = 0; k < 2 * FOLK_WORDS; k++) {
-            const int i = k % FOLK_WORDS, known = k >= FOLK_WORDS;
-            const uint32_t word = (known ? val->p.folkKnown : val->p.folkMet)[i];
-            if (word) { // The first four are where they've always been
-                put(&b, i < FIRST_FOLK ? FOLK_MET + known * FIRST_FOLK + i : MORE_FOLK_MET + known * MORE_FOLK + i - FIRST_FOLK);
+        for (int k = 0; k < 2 * FIRST_FOLK; k++) { // The first four are where they've always been
+            const uint32_t word = (k < FIRST_FOLK ? val->p.folkMet : val->p.folkKnown)[k % FIRST_FOLK];
+            if (word) {
+                put(&b, FOLK_MET + k);
                 put(&b, word);
             }
         }
@@ -2180,6 +2189,13 @@ static int accessSlot(int slot, Record *val, bool putIt) {
             put(&b, FLYING_LESSONS);
             put(&b, val->p.hop);
         }
+        for (int k = 0; k < 2 * MORE_FOLK; k++) { // These go in the order of their numbers, or it won't open
+            const uint32_t word = (k < MORE_FOLK ? val->p.folkMet : val->p.folkKnown)[FIRST_FOLK + k % MORE_FOLK];
+            if (word) {
+                put(&b, MORE_FOLK_MET + k);
+                put(&b, word);
+            }
+        }
         if (val->p.post) {
             put(&b, OLD_POST);
             put(&b, val->p.post);
@@ -2188,6 +2204,11 @@ static int accessSlot(int slot, Record *val, bool putIt) {
             put(&b, WARM_WELCOME);
             put(&b, val->p.warm);
         }
+        for (int i = FIRST_TUNES; i < TUNE_WORDS; i++)
+            if (val->p.heardTunes[i]) {
+                put(&b, MORE_TUNES + i - FIRST_TUNES);
+                put(&b, val->p.heardTunes[i]);
+            }
         if (val->p.dressed) {
             put(&b, FINERY_WORN);
             put(&b, val->p.dressed);
