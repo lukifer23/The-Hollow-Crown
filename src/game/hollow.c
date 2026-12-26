@@ -1,4 +1,5 @@
 #include "game.h"
+#include "earnings.h"
 
 bool hollowFoe(int n) {
     return n >= HOLLOW_FOES && n < HOLLOW_FOES + HOLLOWS;
@@ -157,9 +158,10 @@ static void settleIt(Game *g, int n, bool sung) {
     g->sound = sung ? TRUE_NOTE : DEEP_BELL;
     char line[80];
     if (sung)
-        snprintf(line, sizeof line, "%s is fast asleep    +%d XP    +%d coins", nuisances[k].name, p->xp - xp, p->gold - gold);
+        snprintf(line, sizeof line, "%s is fast asleep", nuisances[k].name);
     else
-        snprintf(line, sizeof line, "%s    +%d XP    +%d coins", how[k], p->xp - xp, p->gold - gold);
+        snprintf(line, sizeof line, "%s", how[k]);
+    appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);
     note(g, line);
 }
 void hollowWon(Game *g, int n) {

@@ -1,4 +1,5 @@
 #include "conversations.h"
+#include "earnings.h"
 #include "formation.h"
 #include <stdio.h>
 
@@ -131,8 +132,8 @@ static const char *const spoken[TWO_PLACES][NEWCOMERS] = {
     {"\"Look at it all,\" says Juniper. \"It's been iced!\" She's quiet for a bit. \"I'm glad I moved here.\"",
      "\"I can see our house!\" says Hollis. It's a different house. You don't say so. It's a nice thing to be able to see.",
      "\"You can hear it snow,\" says Perrin. So you sit very close together, and you do."}};
-static const char *const found[TWO_PLACES] = {"A duck feather, for the chime    +10 XP", "A lost button, for the chime    +10 XP", "A stone with a hole in it, for the chime", "An acorn that glows, for the chime",
-                                              "A pink shell, for the chime    +10 XP", "An icicle that won't melt, for the chime"};
+static const char *const found[TWO_PLACES] = {"A duck feather, for the chime", "A lost button, for the chime", "A stone with a hole in it, for the chime", "An acorn that glows, for the chime",
+                                              "A pink shell, for the chime", "An icicle that won't melt, for the chime"};
 static const char *goodPlace(Game *g, int k) {
     static const char *const alone[TWO_PLACES] = {"Two flat stones by the river, just far enough apart. There's room for somebody else.",
                                                   "A blanket's worth of short grass, out of the wind. There's room for somebody else.",
@@ -326,11 +327,12 @@ bool circusNext(Game *g) { // True while there's another page
         return false;
     }
     p->together |= CIRCUS_DONE;
+    int beforeXP = p->xp, beforeGold = p->gold;
     p->gold = p->gold > 9959 ? 9999 : p->gold + 40;
     gainExperience(p, 60);
     g->save = 1;
     g->sound = TRUE_NOTE;
-    note(g, "A hat full of coins    +40 coins  +60 XP");
+    earningsNote(g, "A hat full of coins", beforeXP, beforeGold);
     return false;
 }
 static const char *hoop(Game *g) {
@@ -384,7 +386,14 @@ void togetherTick(Game *g) {
     n->showing -= n->showing > 0;
     n->acting += circusOn(g);
     if (n->brought && g->page == PLAY) {
-        note(g, placesSat(p) == TWO_PLACES ? "All six! Go and hear the chime at home" : found[n->brought - 1]);
+        if (placesSat(p) == TWO_PLACES)
+            note(g, "All six! Go and hear the chime at home");
+        else {
+            char text[80];
+            snprintf(text, sizeof text, "%s", found[n->brought - 1]);
+            appendEarnings(text, sizeof text, p->xp == MAX_XP ? 0 : 10, 0);
+            note(g, text);
+        }
         n->brought = 0;
     }
     if (!walkingWithYou(p)) {

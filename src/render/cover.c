@@ -249,7 +249,7 @@ void coverPanel(const Game *g) {
     for (int i = 0; i < 10; i++)
         rect(i * 38, 153, 38, 327, INK, 90 - i * 9);
     if (s->mode == SHELF_TRAVELS) {
-        travelsPanel(s->traveler + g->slot, 14, journeyDone(s->traveler + g->slot) ? "A   Another dawn       B   Back" : "B   Back");
+        travelsPanel(g);
         return;
     }
     if (s->mode >= SHELF_DAWN) {

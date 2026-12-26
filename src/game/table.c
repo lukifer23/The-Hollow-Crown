@@ -1,4 +1,5 @@
 #include "game.h"
+#include "earnings.h"
 #include "conversations.h"
 
 enum { EMPTY_CHAIR_CUT = 39 }; // The small chair's own woodcut
@@ -815,12 +816,14 @@ void winterWon(Game *g, int n) {
         gainExperience(p, 110);
         p->gold = p->gold > 9924 ? 9999 : p->gold + 75;
         g->sound = TRUE_NOTE;
-        snprintf(line, sizeof line, "%s    +%d XP    +%d coins", stovesBurning(g) == STOVES ? "It's spring!" : "It was only a winter", p->xp - xp, p->gold - gold);
+        snprintf(line, sizeof line, "%s", stovesBurning(g) == STOVES ? "It's spring!" : "It was only a winter");
+        appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);
     } else {
         gainExperience(p, 4);
         p->gold = p->gold < 9999 ? p->gold + 1 : 9999;
         g->sound = CHIME;
-        snprintf(line, sizeof line, "%s    +%d XP    +%d coin", kind == SNOWLING ? "Snowling goes to get warm" : "Flurry blows over", p->xp - xp, p->gold - gold);
+        snprintf(line, sizeof line, "%s", kind == SNOWLING ? "Snowling goes to get warm" : "Flurry blows over");
+        appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);
     }
     note(g, line);
 }

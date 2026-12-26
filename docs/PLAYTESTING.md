@@ -40,6 +40,10 @@ Read only the invitation aloud. Let the player decide what comes next. If they w
 
 **A visitor at home.** Without naming the guest book, ask how the visitor likes their bed. Watch where the player takes a tray, what they make of a key and whether they can find the house from the air.
 
+## How long was that visit?
+
+[Trips](guide/controls.md#time-in-avarra) has two local totals and a visit clock. If the player wants to show you, compare the visit with the time on your own watch, allowing for breaks. Can they explain why the old log and the clock disagree? Does a long read cause an underestimate? Record only a rough duration with permission. [Keep script time and human time separate](duration.md).
+
 ## A small private note
 
 Record the version, handheld or desktop, card chosen and whether the player was unaided, assisted or watching a developer. Mark a rough start and stop, subtract breaks, and estimate **separate** minutes moving or acting, reading, and using menus. Mark uncertainty. Count unprompted exploration as part of play, without adding it twice. Note one choice, one sticking point, any help, a return visit, and what made them stop or continue.

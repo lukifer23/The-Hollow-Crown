@@ -625,6 +625,19 @@ static void bigNumbers(void) {
     h.p.weapon = 0;
     __real_frame(&h);
     picture("traveler");
+    h.p.here = TRAVEL_TIME_MAX;
+    h.p.active = TRAVEL_TIME_MAX - 610;
+    h.visit.session = TRAVEL_TIME_MAX;
+    h.page = TRAVELS;
+    __real_frame(&h);
+    picture("hoursAndDays");
+    h.visit.showTime = true;
+    __real_frame(&h);
+    picture("clockOpen");
+    h.page = TITLE;
+    h.shelf.mode = SHELF_TRAVELS;
+    __real_frame(&h);
+    picture("clockShelf");
 }
 bool __wrap_frame(Game *g) {
     if (getenv("BIG_NUMBERS")) {

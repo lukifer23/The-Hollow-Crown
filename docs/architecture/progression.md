@@ -10,11 +10,17 @@
 * **Preparation.** Rank one opens a [Sunmark](../../src/game/sunmarks.c). Wear two and change either for free. Slipcut, Amber Eye, Hearthfire, Bell Ward, Updraft and Pocket Stove support different outings. [Talla’s fitting](../../src/game/yard.c) changes timing. [Bobbin’s finders](../../src/game/braid.c) can lead a gatherer to materials. Another Dawn starts a [separate traveler](../../src/game/again.c) with selected keepsakes and familiar clothes.
 * **Money.** Gold has its own 9,999 limit. The six-coin fitting, seven-coin wire and free wire search fit that purse. Measure balances before and after a normal purchase, revenue collection and full-pack sale. Keep ordinary roads accessible. Follow retained earnings, foregone rewards at a full purse and time to afford a useful improvement across peaceful, action, business, direct and completionist routes before changing the limit.
 
+## The clock
+
+[main.c](../../src/platform/main.c) delivers monotonic elapsed time only to live control. Skip title, creation, Pause, background, transition intervals and gaps of one second or longer. [visitFrame](../../src/game/travels.c) carries the fraction between frames. Time is independent of simulation steps, in-world days and the system date. Dialogue, the journal and puzzles count. **In play** estimates activity using a 90-second input grace while walking and five minutes on other pages. No action history is saved.
+
+The two [totals](storage.md#time-in-a-slot) saturate independently of the session clock. Resume starts a visit, defeat continues it, slot changes and Another Dawn start afresh. Replays and stills never advance these counters. Keep LEDGER_SECONDS for the separate old estimate and compatibility. [Which numbers answer which questions](../duration.md).
+
 ## Commitments after the Art Pass
 
 The level number keeps moving after its last combat benefit. Existing travelers need new ways to prepare, especially once the six ranks are filled.
 
-1. **Time in Avarra.** Keep early clock estimates separate. Test levels at 0, 49–50, 399–400, 9,590–10,001, 65,535–65,536 and the final boundary. Compare a real award and its flag across a failed write, reload and repeat. Keep all three slots independent.
+1. **Time in Avarra.** [Shipped](../archive/releases/1.43b.md). Retest 0, 49–50, 399–400, 9,590–10,001, 65,535–65,536 and the upper boundary. Compare an award and its flag across a failed write, retry and reload.
 2. **Three Schools.** Recognize durable earlier lessons. If nothing records a particular skill, offer a short demonstration. Separate knowing a spell, selecting its technique, equipment effects and one-time discoveries. Revisit a familiar place with each school. Mark mastery through a result someone can point to.
 3. **The Second Hammer.** Let experienced travelers keep a second preparation of earned marks and gear. Let one completed practical trial also qualify, so a focused traveler needn’t grind. Keep every manual choice available. Preview the change and any missing equipment. Require a safe moment and deliberate confirmation. A remembered setup cannot teach a technique, duplicate a weapon or supply missing materials.
 4. **Expeditions.** Use experience and a relevant accomplishment for optional advanced lessons and recognition. Compare the same threat with ordinary gear and with each [specialization](../roadmap/ashen-kingdom.md#mastery), including a mixed build and a companion. Record distinct actions, timing, costs, retraining and the quiet solution. Never scale a familiar threat to erase progress.

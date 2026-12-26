@@ -1,4 +1,5 @@
 #include "game.h"
+#include "earnings.h"
 #include <stddef.h>
 
 const Discipline disciplines[SKILL_COUNT] = {
@@ -61,6 +62,25 @@ int teaHealing(const Save *p) {
 void gainExperience(Save *p, int xp) {
     if (xp > 0)
         p->xp += xp > MAX_XP - p->xp ? MAX_XP - p->xp : xp;
+}
+
+void appendEarnings(char *text, size_t capacity, int xp, int coins) {
+    size_t n = strlen(text);
+    if (n >= capacity)
+        return;
+    if (xp > 0)
+        snprintf(text + n, capacity - n, "    +%d XP", xp);
+    else
+        snprintf(text + n, capacity - n, "    XP full");
+    n = strlen(text);
+    if (coins > 0)
+        snprintf(text + n, capacity - n, "    +%d coin%s", coins, coins == 1 ? "" : "s");
+}
+void earningsNote(Game *g, const char *what, int beforeXP, int beforeGold) {
+    char text[sizeof g->msg];
+    snprintf(text, sizeof text, "%s", what);
+    appendEarnings(text, sizeof text, g->p.xp - beforeXP, g->p.gold - beforeGold);
+    note(g, text);
 }
 
 // Flags stay fixed when the order on a map changes.

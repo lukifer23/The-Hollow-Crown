@@ -176,7 +176,14 @@ void shelfInput(Game *g, Cmd c) {
         return;
     }
     if (s->mode == SHELF_TRAVELS) {
-        if ((c.hit & A) && journeyDone(&s->traveler[g->slot])) {
+        if (g->visit.showTime && !(c.hit & (X | B)))
+            return;
+        if ((c.hit & X) && !(c.hit & B)) {
+            g->visit.showTime = !g->visit.showTime;
+            g->sound = RUSTLE;
+            return;
+        }
+        if (!(c.hit & B) && (c.hit & A) && journeyDone(&s->traveler[g->slot])) {
             s->into = emptySlot(g);
             s->mode = s->into < 0 ? SHELF_FULL : SHELF_DAWN;
             s->souvenir = 0;
@@ -208,6 +215,7 @@ void shelfInput(Game *g, Cmd c) {
         return;
     }
     if ((h & Y) && g->row < TRAVELERS && g->slotState[g->row] > 0) {
+        g->visit.showTime = false;
         open(g, SHELF_TRAVELS);
         g->sound = RUSTLE;
         return;

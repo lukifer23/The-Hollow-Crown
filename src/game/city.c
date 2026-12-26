@@ -1,4 +1,5 @@
 #include "game.h"
+#include "earnings.h"
 
 bool validCity(const Save *p) {
     static const unsigned after[][2] = {
@@ -473,12 +474,14 @@ void armorWon(Game *g, int n) {
         gainExperience(p, 100);
         p->gold = p->gold > 9929 ? 9999 : p->gold + 70;
         g->sound = DEEP_BELL;
-        snprintf(line, sizeof line, "%s    +%d XP    +%d coins", g->manners >= MANNERS ? "It sits down, too" : "Off duty at last", p->xp - xp, p->gold - gold);
+        snprintf(line, sizeof line, "%s", g->manners >= MANNERS ? "It sits down, too" : "Off duty at last");
+        appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);
     } else {
         gainExperience(p, 4);
         p->gold = p->gold < 9999 ? p->gold + 1 : 9999;
         g->sound = CHIME;
-        snprintf(line, sizeof line, "%s    +%d XP    +%d coin", kind == TIN_GUARD ? "Tin guard goes off duty" : "Mothlight finds a lamp", p->xp - xp, p->gold - gold);
+        snprintf(line, sizeof line, "%s", kind == TIN_GUARD ? "Tin guard goes off duty" : "Mothlight finds a lamp");
+        appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);
     }
     note(g, line);
 }

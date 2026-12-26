@@ -1606,6 +1606,11 @@ typedef struct {
     bool active, second, stalled, journey;
 } HillCart;
 typedef struct {
+    double remainder; // milliseconds carried between presentations
+    uint32_t session, idle;
+    bool measuring, showTime;
+} VisitClock;
+typedef struct {
     GuidePath guide;
     MapDesk desk;
     SchoolView school;
@@ -1786,6 +1791,7 @@ typedef struct {
         float part[LEDGER_LINES]; // Less than a metre, carried to the next tick.
         int ticks;
     } travels;
+    VisitClock visit;
     CardIssue card;
     bool lowPower;
     int battery;
@@ -3574,6 +3580,8 @@ void tally(Save *p, int line, int n);
 void openLedger(Save *p, unsigned timesSaved);
 bool ledgerGuessed(const Save *p);
 void keepLedger(Game *g, const Moment *was);
+void visitFrame(Game *g, double ms, bool ready);
+void visitInput(Game *g, Cmd c);
 bool validName(const Save *p);
 void travelerName(const Save *p, char *text);
 void packName(const char *text, int name[2]);

@@ -6,6 +6,7 @@
 // No hand-edited files are used for the route. The final case deliberately
 // combines valid high-water marks to exercise tags not seen together in play.
 #include "platform.h"
+#include "earnings.h"
 #include "savebounds.h"
 #include "room.h"
 #include "trove.h"
@@ -74,6 +75,7 @@ static void compare(const Save *p, const Save back) {
     ARRAY(news);
     ARRAY(heard);
     ARRAY(travels);
+    assert(p->here == back.here && p->active == back.active);
     ARRAY(observations);
     ARRAY(wings);
     ARRAY(roadLife);
@@ -248,12 +250,13 @@ static int roundTrip(const Save *p, int slot) {
 }
 
 static void experience(Save p) {
-    int cases[] = {9998, 9999, 10000, 10001, 65535, 65536, MAX_XP - 1, MAX_XP};
+    int cases[] = {0, 1, 49, 50, 399, 400, 9590, 9592, 9998, 9999, 10000, 10001,
+                   65535, 65536, MAX_XP - 1, MAX_XP};
     int bytes = 0;
     for (int i = 0; i < COUNT(cases); i++) {
         int slot = i % TRAVELERS;
-        p.xp = cases[i] - 1;
-        gainExperience(&p, 1);
+        p.xp = cases[i] ? cases[i] - 1 : 0;
+        gainExperience(&p, cases[i] ? 1 : 0);
         assert(p.xp == cases[i]);
         int size = roundTrip(&p, slot);
         if (!i)
@@ -271,6 +274,29 @@ static void experience(Save p) {
             }
         assert(extras == more && storage("live"));
     }
+    p.xp = 9990;
+    gainExperience(&p, 9);
+    gainExperience(&p, 1);
+    gainExperience(&p, 25);
+    assert(p.xp == 10025 && p.xp / 50 + 1 == 201);
+    roundTrip(&p, 1);
+    char award[80] = "A full purse";
+    appendEarnings(award, sizeof award, 0, 0);
+    assert(!strstr(award, "+0") && strstr(award, "XP full"));
+    Game *owner = &g;
+    const Save last = owner->p;
+    owner->p = p;
+    owner->p.xp = MAX_XP - 1;
+    owner->p.gold = 9999;
+    int bonus = damage(owner, SWORD);
+    gainExperience(&owner->p, 100);
+    earningsNote(owner, "A coil", MAX_XP - 1, 9999);
+    assert(!strcmp(owner->later, "A coil    +1 XP") && damage(owner, SWORD) == bonus);
+    owner->p.xp = 400;
+    assert(damage(owner, SWORD) == bonus);
+    owner->p.xp = 399;
+    assert(damage(owner, SWORD) == bonus - 2);
+    owner->p = last;
     p.xp = FIRST_XP - 3;
     gainExperience(&p, 25);
     assert(p.xp == FIRST_XP + 22);
@@ -287,8 +313,86 @@ static void experience(Save p) {
     puts("PASS first XP counter, one optional tag, 16-bit crossing and last level");
 }
 
+static void measured(Save p) {
+    // The entire journey above ran on a scripted controller. No measured time.
+    assert(!p.here && !p.active && !g.visit.measuring);
+    int previous = p.travels[LEDGER_SECONDS];
+    static Game v;
+    resume(&v, p);
+    int stopped[] = {TITLE, CREATE, PAUSE, OPTIONS};
+    for (int i = 0; i < COUNT(stopped); i++) {
+        v.page = stopped[i];
+        v.shelf.settings = true;
+        visitFrame(&v, 500, true);
+    }
+    v.shelf.settings = false;
+    v.page = PLAY;
+    visitFrame(&v, 3000, true);
+    visitFrame(&v, -500, true);
+    visitFrame(&v, NAN, true);
+    visitFrame(&v, 500, false);
+    assert(!v.visit.session && !v.p.here);
+    for (int k = 0; k < 200; ++k)
+        visitFrame(&v, 17.5, true);
+    assert(v.visit.session == 35 && v.p.here == 35 && v.p.active == 35);
+    for (int k = 0; k < 180; ++k)
+        visitFrame(&v, 500, true);
+    assert(v.p.here == 935 && v.p.active == 900);
+    visitInput(&v, (Cmd){.turn = .5f});
+    visitFrame(&v, 100, true);
+    assert(v.p.active == 901);
+    int reading[] = {TALK, BOOK, TRAVELS, OPTIONS, MAP};
+    for (int i = 0; i < COUNT(reading); ++i) {
+        v.page = reading[i];
+        visitInput(&v, (Cmd){.hit = A});
+        unsigned before = v.p.active;
+        for (int k = 0; k < 620; ++k)
+            visitFrame(&v, 500, true);
+        assert(v.p.active == before + 3000);
+    }
+    assert(!v.save && v.p.here == v.visit.session && v.p.travels[LEDGER_SECONDS] == previous);
+    roundTrip(&v.p, 0);
+    // Reload even after an uncommitted interval. The open slot owns the total.
+    Save disk;
+    assert(storage("mirror") && load(0, &disk) == SLOT_READY && storage("live"));
+    visitFrame(&v, 500, true);
+    assert(v.p.here == disk.here + 5);
+    resume(&v, disk);
+    assert(!v.visit.session && !v.visit.idle && v.p.here == disk.here);
+    v.page = PLAY;
+    visitFrame(&v, 520, true);
+    assert(v.visit.session == 5 && v.p.active == disk.active + 5);
+    // Switching traveler and setting out on Another Dawn both start fresh.
+    Save next = dawnAgain(&v.p, 0);
+    assert(!next.here && !next.active && !next.travels[LEDGER_SECONDS]);
+    v.slot = 1;
+    resume(&v, next);
+    assert(!v.visit.session && !v.visit.remainder && !v.visit.measuring);
+    visitFrame(&v, 80, true);
+    assert(!v.p.here);
+    v.p.here = v.p.active = TRAVEL_TIME_MAX - 1;
+    v.visit.session = TRAVEL_TIME_MAX - 2;
+    visitFrame(&v, 725, true);
+    assert(v.p.here == TRAVEL_TIME_MAX && v.p.active == v.p.here && v.visit.session == v.p.here);
+    roundTrip(&v.p, 1);
+    v.p.here--;
+    assert(!valid(&v.p));
+    v.p.here = TRAVEL_TIME_MAX + 1;
+    assert(!valid(&v.p));
+    // Going down in the field is still the same visit.
+    resume(&v, (Save){.hp = 100, .z = -27});
+    visitFrame(&v, 675, true);
+    v.p.hp = 0;
+    assert(!combat(&v, (Cmd){0}));
+    visitFrame(&v, 25, true);
+    assert(v.p.hp == 100 && v.visit.session == 7 && v.p.here == 7);
+    puts("PASS local clock, reading, inactivity, recovery, new visits, separate slots and another "
+         "dawn");
+}
+
 static void dense(Save p) {
     p.xp = MAX_XP;
+    p.here = p.active = TRAVEL_TIME_MAX;
     for (int i = 0; i < FOLK_WORDS; i++)
         p.folkMet[i] = p.folkKnown[i] = catalogueMask(FOLK_PAGES, i);
     for (int i = 0; i < TUNE_WORDS; i++)
@@ -362,6 +466,7 @@ int main(int argc, char **argv) {
     journalReport(argv[2]);
     if (!strcmp(argv[2], "odyssey")) {
         experience(p);
+        measured(p);
         dense(p);
     }
     printf("PASS %s: %d ticks, %d requests through all slots, bytes first %d last %d max %d\n",

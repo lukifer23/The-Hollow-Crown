@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.43b · Time in Avarra** | [Check the time](guide/controls.md#time-in-avarra) for this visit and for the whole road. Keep the old estimate. Awards near the XP ceiling report only what fits. [Checks and seven rides on the original](archive/releases/1.43b.md) |
 | **1.43a · A Way Back In** | Try [More ideas](guide/controls.md#finding-a-story) again without losing the needle. The board tells a fresh invitation from a lead in the book and shows which errand comes first. [Checks](archive/releases/1.43a.md) |
 | **1.43 · The Art Pass** | [Compare fourteen views on a handheld](gallery/art-pass.md). Look up at the old houses and down at the tide line. See who’s talking at the show. Travelers can keep earning experience past level 200. [Checks and save details](archive/releases/1.43.md). |
 | **1.42 · Under the Green Water** | Borrow a diving hood. Look for a shop among the drowned roofs of Osier. There’s a theater down there, and the singer is caught in the curtain. [Two ways to set her free](guide/footlights.md). |

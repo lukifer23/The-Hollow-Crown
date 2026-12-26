@@ -1,4 +1,5 @@
 #include "game.h"
+#include "earnings.h"
 
 bool gullySettled(const Save *p) {
     return p->gully & (BEAT_MA | HAD_SUPPER);
@@ -92,7 +93,8 @@ static void settle(Game *g, const char *how) {
     g->save = 1;
     g->sound = TRUE_NOTE;
     char line[80];
-    snprintf(line, sizeof line, "%s    +%d XP    +%d coins", how, p->xp - xp, p->gold - gold);
+    snprintf(line, sizeof line, "%s", how);
+    appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);
     note(g, line);
 }
 void gullyWon(Game *g, int n) {
@@ -110,8 +112,8 @@ void gullyWon(Game *g, int n) {
     p->gold = p->gold > 9997 ? 9999 : p->gold + 2;
     g->sound = CHIME;
     char line[80];
-    snprintf(line, sizeof line, "%s    +%d XP    +%d coins", kind == SNAFFLER ? "Snaffler runs home to Ma" : kind == SLINGER ? "Slinger's out of mud" : "Grumblestone nods off", p->xp - xp,
-             p->gold - gold);
+    snprintf(line, sizeof line, "%s", kind == SNAFFLER ? "Snaffler runs home to Ma" : kind == SLINGER ? "Slinger's out of mud" : "Grumblestone nods off");
+    appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);
     note(g, line);
 }
 // The paddle, then three wet socks, then the paddle on the floor.

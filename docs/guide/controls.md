@@ -38,6 +38,15 @@ Select **New journey** and choose a cloak, hairstyle, hair color, skin tone and 
 
 In the cottage, press **A** at the mirror or **Y** at the loom. **Select** switches between hair and clothes and the finishing touches. **A** keeps everything, **B** cancels. [Wardrobe and cloak designs](caravan.md#the-cottage-wardrobe)
 
+## Time in Avarra
+
+Press **Start**, **R1**, **X**. Or, on the title screen, point to a traveler, press **Y** for Trips and **then X**. Press X again to turn back. On the title screen you’ll see the last saved times.
+
+* **On the clock** counts your time here, even if you leave your traveler watching the ducks. It includes reading. Stay on Pause to stop the clock.
+* **In play** is a guess. After a minute and a half standing still in the world, or five quiet minutes on a page, this one waits for you to move or press a button.
+* **This visit** starts again when you come back to your traveler. Your other totals go into the usual saves. A sudden power cut can lose time since the last one.
+* **Old log** is the earlier estimate, if you had one. Your new clock starts at zero. Starting Another Dawn starts a new clock too.
+
 ## Finding a story
 
 * **Select → R2** opens the list from the Quests tab. On a keyboard press **Tab → C**. The book starts with fifteen stories. As you meet people, find evidence or copy down a lead, you get more pages.

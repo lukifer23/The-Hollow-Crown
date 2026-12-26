@@ -1,4 +1,5 @@
 #include "game.h"
+#include "earnings.h"
 
 bool validDeep(const Save *p) {
     static const unsigned after[][2] = {
@@ -672,13 +673,14 @@ void deepWon(Game *g, int n) {
         gainExperience(p, 80);
         p->gold = p->gold > 9939 ? 9999 : p->gold + 60;
         g->sound = DEEP_BELL;
-        snprintf(line, sizeof line, "It only wanted a lamp of its own    +%d XP    +%d coins", p->xp - xp, p->gold - gold);
+        snprintf(line, sizeof line, "It only wanted a lamp of its own");
+        appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);
     } else {
         gainExperience(p, 4);
         p->gold = p->gold < 9999 ? p->gold + 1 : 9999;
         g->sound = CHIME;
-        snprintf(line, sizeof line, "%s    +%d XP    +%d coin", kind == DIMLING ? "Dimling drifts off" : "Snuffer's put out", p->xp - xp,
-                 p->gold - gold);
+        snprintf(line, sizeof line, "%s", kind == DIMLING ? "Dimling drifts off" : "Snuffer's put out");
+        appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);
     }
     note(g, line);
 }

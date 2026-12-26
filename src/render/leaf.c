@@ -215,7 +215,7 @@ void leafPanel(const Game *g) {
     } else if (r->state == LANDED_LEAF) {
         panel(65, 25, 510, 83);
         label(-320, 34, 1, GOLD, "%s", name);
-        const char *result = r->newLight ? "Window lit    +10 XP"
+        const char *result = r->newLight ? (g->p.xp == MAX_XP ? "Window lit    XP full" : "Window lit    +10 XP")
                              : r->lit    ? "Home again"
                                          : "A little more light";
         label(-320, 73, 0, CREAM, "%d / 5    %s%s", r->points, result,

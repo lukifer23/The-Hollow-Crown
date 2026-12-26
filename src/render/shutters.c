@@ -146,7 +146,7 @@ void rosePanel(const Game *g) {
     rect(404, 67, 208, 1, 0x92574e, 255);
     if (done) {
         icon(477, 82, 64, I_SUN, GOLD);
-        label(-508, 160, 0, TEAL, "Miss Lark   /   +30 XP");
+        label(-508, 160, 0, TEAL, p->xp == MAX_XP ? "Miss Lark   /   XP full" : "Miss Lark   /   +30 XP");
         paragraph("She counted seven. They called back, 'Eight! We counted you too.'", 407, 203,
                   207, CREAM);
         paragraph("A click from the parcel cupboard.", 407, 328, 207, GOLD);

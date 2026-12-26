@@ -1,4 +1,5 @@
 #include "conversations.h"
+#include "earnings.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -151,9 +152,10 @@ bool homecomingNext(Game *g) {
     g->osier.page = 0;
     g->page = PLAY;
     if (!(g->p.lake & ALL_HOME)) {
+        int beforeXP = g->p.xp, beforeGold = g->p.gold;
         lakeReward(g, ALL_HOME, 70, 100);
         sayHello(g, NELLS_WINDOW);
-        note(g, "Everybody's home    +70 coins  +100 XP");
+        earningsNote(g, "Everybody's home", beforeXP, beforeGold);
     }
     return true;
 }

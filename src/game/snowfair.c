@@ -1,4 +1,5 @@
 #include "game.h"
+#include "earnings.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -417,8 +418,9 @@ bool feastNext(Game *g) {
     g->fair.page = 0;
     g->page = PLAY;
     if (!(g->p.made & FEASTED)) {
+        int beforeXP = g->p.xp, beforeGold = g->p.gold;
         callReward(g, &g->p.made, FEASTED, 100, 120);
-        note(g, "Happy midwinter!    +100 coins  +120 XP");
+        earningsNote(g, "Happy midwinter!", beforeXP, beforeGold);
     }
     return true;
 }

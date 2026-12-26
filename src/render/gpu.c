@@ -1216,6 +1216,8 @@ static void crowd(int opaque) {
 }
 
 bool frame(Game *g) {
+    if (stats.census)
+        stats.district = (DistrictWork){.district = -1, .evicted = -1, .cancelled = -1};
     stats.coverDraws = stats.coverTris = stats.coverFallback = 0;
     stats.gateCells = stats.gatePending = stats.gateMiss = stats.gateCancelled = 0;
     stats.streamMs = stats.prepareMs = stats.uploadMs = 0;

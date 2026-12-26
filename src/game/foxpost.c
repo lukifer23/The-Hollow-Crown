@@ -148,7 +148,7 @@ void writeLetter(Game *g, Cmd c) {
         g->dialog = FOX_PERCH;
         g->speaking = 0;
         snprintf(g->msg, sizeof g->msg, "%s    %s", foxAnswer(p->skyInk),
-                 first ? "Delivered   +25 XP"
+                 first ? (p->xp == MAX_XP ? "Delivered   XP full" : "Delivered   +25 XP")
                  : same ? "Fox kept your picture."
                  : wingInk(p) == 1 ? "Pink wings. Same letter!"
                                    : "Green wings. Same letter!");

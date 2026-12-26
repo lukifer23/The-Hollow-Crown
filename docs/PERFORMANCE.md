@@ -8,6 +8,13 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 
 | Build, unit and trace | Play/s | Play p50 / p95 / p99 / max, ms | Peak KiB | Save frames | Save p50 / p95 / max, ms | Over 60 / over 100 |
 |---|---:|---|---:|---:|---|---|
+| [1.43b original, end of footlights](../benchmarks/tekko/1.43b-original-footlights-480.csv.gz) | 54.8 | 18.14 / 18.30 / 19.19 / 46.46 | 48,872 | [34](../benchmarks/tekko/1.43b-original-footlights-480-stages.csv.gz) | 11.83 / 19.41 / 48.07 | 0 / 0 |
+| [1.43b original, immediate](../benchmarks/tekko/1.43b-original-bell0-480.csv.gz) | 54.2 | 18.14 / 18.95 / 36.11 / 37.17 | 48,284 | [42](../benchmarks/tekko/1.43b-original-bell0-480-stages.csv.gz) | 12.42 / 17.97 / 27.16 | 0 / 0 |
+| [1.43b original, read for 15](../benchmarks/tekko/1.43b-original-bell15-480.csv.gz) | 54.3 | 18.14 / 18.88 / 35.79 / 36.63 | 48,208 | [42](../benchmarks/tekko/1.43b-original-bell15-480-stages.csv.gz) | 11.95 / 17.66 / 34.54 | 0 / 0 |
+| [1.43b original, read for 30](../benchmarks/tekko/1.43b-original-bell30-480.csv.gz) | 54.3 | 18.14 / 18.96 / 35.37 / 36.37 | 48,168 | [42](../benchmarks/tekko/1.43b-original-bell30-480-stages.csv.gz) | 12.10 / 16.17 / 41.83 | 0 / 0 |
+| [1.43b original, read for 60](../benchmarks/tekko/1.43b-original-bell60-480.csv.gz) | 54.4 | 18.14 / 18.69 / 35.84 / 37.11 | 48,196 | [42](../benchmarks/tekko/1.43b-original-bell60-480-stages.csv.gz) | 12.26 / 15.76 / 34.25 | 0 / 0 |
+| [1.43b original, change course](../benchmarks/tekko/1.43b-original-bellchange-480.csv.gz) | 54.3 | 18.14 / 18.68 / 36.15 / 37.04 | 48,928 | [42](../benchmarks/tekko/1.43b-original-bellchange-480-stages.csv.gz) | 12.13 / 16.62 / 24.27 | 0 / 0 |
+| [1.43b original, whatnow](../benchmarks/tekko/1.43b-original-whatnow-480.csv.gz) | 47.4 | 18.15 / 36.33 / 36.50 / 37.79 | 45,896 | [52](../benchmarks/tekko/1.43b-original-whatnow-480-stages.csv.gz) | 11.95 / 17.72 / 34.66 | 0 / 0 |
 | [1.43a third, notices](../benchmarks/tekko/1.43a-third-notices-480.csv.gz) | 53.6 | 18.14 / 19.02 / 36.31 / 37.25 | 45,792 | [15](../benchmarks/tekko/1.43a-third-notices-480-stages.csv.gz) | 11.97 / 13.73 / 13.73 | 0 / 0 |
 | [1.43a third, whatnow](../benchmarks/tekko/1.43a-third-whatnow-480.csv.gz) | 47.6 | 18.15 / 36.37 / 36.65 / 40.15 | 45,608 | [52](../benchmarks/tekko/1.43a-third-whatnow-480-stages.csv.gz) | 11.55 / 13.10 / 25.74 | 0 / 0 |
 | [1.43a third, end of odyssey](../benchmarks/tekko/1.43a-third-odyssey-480.csv.gz) | 53.1 | 18.14 / 19.11 / 36.35 / 55.44 | 46,412 | [74](../benchmarks/tekko/1.43a-third-odyssey-480-stages.csv.gz) | 12.33 / 13.77 / 43.85 | 0 / 0 |
@@ -44,6 +51,8 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 | [1.33 original, peak](../benchmarks/tekko/1.33-original-peak-480.csv.gz) | 52.2 | 18.14 / 33.78 / 36.40 / 84.53 | 55,864 | 347 | 13.64 / 74.76 / 99.39 | 106 / 0 |
 | [1.33 third, peak](../benchmarks/tekko/1.33-third-peak-480.csv.gz) | 52.2 | 18.14 / 35.18 / 36.40 / 100.65 | 56,196 | 347 | 12.03 / 73.14 / 93.58 | 106 / 0 |
 | [1.31 second, sixkinds](../benchmarks/tekko/1.31-second-sixkinds-480.csv.gz) | 52.4 | 18.1 / 20.9 / 36.4 / 81.2 | 55,692 | 289 | 12 / 72 / 100 | 106 / 0 |
+
+**Cold and prepared.** [Seven runs on the original](archive/releases/1.43b.md#where-the-time-goes). The first Footlights frame in Bellbough took 131.63 ms with no save. Windmere and Blackroot took 119.79 and 110.48 ms on immediate selection. Give each 30 preview frames and the confirmation intervals were 36.25 and 32.15 ms. Include discarded work in any future comparison. Run `python3 tools/arrivals.py benchmarks/tekko/1.43b-original-bell0-480.csv.gz` for the full breakdown.
 
 **Time windows matter.** The frame interval includes synchronous saving. The play summary excludes menu and transition frames. In sixkinds, frame 5,012 spent 99.739 ms on saving during a 106.032 ms transition. The longest interval overall was 141.226 ms. [The full breakdown](archive/validation/32-131.md#physical-131) reconciles the apparently shorter worst play frame. Save time covers all of finishSave, including notice updates. Two ticks can request writes in one interval.
 

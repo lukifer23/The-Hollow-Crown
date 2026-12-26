@@ -1,4 +1,5 @@
 #include "conversations.h"
+#include "earnings.h"
 #include "game.h"
 
 #define TURN(words) words[g->sea.again++ % COUNT(words)]
@@ -225,7 +226,8 @@ static void settle(Game *g, unsigned how, const char *said) {
     g->save = 1;
     g->sound = TRUE_NOTE;
     char line[80];
-    snprintf(line, sizeof line, "%s    +%d XP    +%d coins", said, p->xp - xp, p->gold - gold);
+    snprintf(line, sizeof line, "%s", said);
+    appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);
     note(g, line);
 }
 bool seaFoe(int n) {

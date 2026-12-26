@@ -1,4 +1,5 @@
 #include "game.h"
+#include "earnings.h"
 
 const Hunt hunts[QUARRIES] = {
     [RATTLEBRIAR] =
@@ -168,12 +169,15 @@ void wildWon(Game *g, int n) {
                 g->enemy[k].hp = 0;
             }
         gainExperience(p, hunts[hunt].xp);
-        snprintf(line, sizeof line, "%s is settled    +%d XP   /   Tell the book", hunts[hunt].name, p->xp - xp);
+        if (p->xp == xp)
+            snprintf(line, sizeof line, "%s is settled    /   Tell the book", hunts[hunt].name);
+        else
+            snprintf(line, sizeof line, "%s is settled    +%d XP   /   Tell the book", hunts[hunt].name, p->xp - xp);
     } else {
         gainExperience(p, 4);
         p->gold = p->gold < 9998 ? p->gold + 2 : 9999;
-        snprintf(line, sizeof line, "%s settles down    +%d XP    +%d coins", encounters[n].name, p->xp - xp,
-                 p->gold - gold);
+        snprintf(line, sizeof line, "%s settles down", encounters[n].name);
+        appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);
     }
     note(g, line);
 }

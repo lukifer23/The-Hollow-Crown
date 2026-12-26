@@ -1,10 +1,10 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.43a · A Way Back In](archive/releases/1.43a.md) on main. Long-Road-1.43a.tar.gz. 66 stories, 139 journeys. Click a stick, press X and keep the old route in view.
+**Released** [1.43b · Time in Avarra](archive/releases/1.43b.md) on main. Long-Road-1.43b.tar.gz. 66 stories, 139 journeys. Press Start, R1, X for a traveler’s clock. Legacy estimates stay separate.
 
-**In development** [1.43b · Time in Avarra](ROADMAP.md#whodunits-friends-and-deep-places). Preserve the old ledger, keep replays off the traveler’s clock and exercise large XP awards during interrupted writes. The next story at Osier crosses area 128.
+**In development** [1.44 · Three Schools](ROADMAP.md#whodunits-friends-and-deep-places). Return to Joss and Tuck, learn Growing at Osier and rescue a willow bed. Cover area 128 and both answers to the millrace. Keep 0x200082 and 0x200087 free for older reader probes.
 
-**Next action** check processes and locks, then check the clock and additional timing columns against identical routes. Reserve 0x200082 for the reader probe. Re-identify the original unit before isolated tests. Both installed copies are still on 1.42.
+**Next action** reproduce the delay on leaving the Hush Below map in Whatnow. Verify door directions for every origin before changing the search. Keep the [Bellbough and waybell baselines](archive/releases/1.43b.md#where-the-time-goes) for the streaming work.
 
 * **Build** with ./build.sh desktop. Use ./build.sh test, ./build.sh emulate and ./build.sh package from the root. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

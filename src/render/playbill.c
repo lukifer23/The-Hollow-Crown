@@ -53,7 +53,13 @@ void showAct(const Game *g) {
         icon(283, y, 29, s->ribbons == s->initial ? I_SUN : I_CHECK, GOLD);
         label(323, y + 2, 0, GOLD, "%s   %.2f s", s->record ? "New best!" : "Act cleared",
               s->ticks * DT);
-        if (s->first)
+        if (s->first && g->p.xp == MAX_XP && !s->coins)
+            label(284, y + 42, 0, TEAL, "Purse and XP full");
+        else if (s->first && g->p.xp == MAX_XP)
+            label(284, y + 42, 0, TEAL, "+%d coins     XP full", s->coins);
+        else if (s->first && !s->coins)
+            label(284, y + 42, 0, TEAL, "Purse full     +%d XP", a->xp);
+        else if (s->first)
             label(284, y + 42, 0, TEAL, "+%d coins     +%d XP", s->coins, a->xp);
         else
             label(284, y + 42, 0, TEAL, "%d of %d ribbons", s->ribbons, s->initial);

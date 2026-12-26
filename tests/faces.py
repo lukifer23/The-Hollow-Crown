@@ -63,4 +63,16 @@ with tempfile.TemporaryDirectory() as folder:
         strip = pixels(folder, name, box)
         assert not any(r > 1.05*g and r > 1.1*b for r, g, b in strip), name
         assert sum(g > 180 and b > 180 for r, g, b in strip) > 450, name
+
+    # Largest clock beside the largest earlier estimate. Keep space to
+    # distinguish the label from the value and show the old log separately.
+    def numerals(page, box):
+        return sum(g > 160 and b > 136 and r < .77*g for r, g, b in pixels(folder, page, box))
+    for y in (68, 105, 142):
+        assert numerals("clockOpen", (344, y, 464, y + 30)) > 510
+        assert not numerals("clockOpen", (302, y, 337, y + 30))
+    assert numerals("clockOpen", (321, 302, 464, 333)) > 490
+    assert numerals("clockShelf", (162, 300, 324, 332)) > 490
+    assert numerals("hoursAndDays", (342, 58, 474, 84)) > 510
 print("PASS eleven close views and three long travel records")
+print("PASS local time, this visit and separate historical estimate at 480 wide")

@@ -1,4 +1,5 @@
 #include "game.h"
+#include "earnings.h"
 
 const Fish fishes[FISH_KINDS] = {
     [A_TROUT] = {RIVER, ANY_TIME, 18, 58, "River trout", "Beautiful catch!", "In the river, whenever you like."},
@@ -215,18 +216,20 @@ static const char *fathom(Game *g) {
     }
     if (n >= FLOAT_AT && !(p->tackle & OWNS_FLOAT)) {
         p->tackle |= OWNS_FLOAT;
+        int beforeXP = p->xp, beforeGold = p->gold;
         gainExperience(p, 40);
         g->save = 1;
         g->sound = TRUE_NOTE;
-        note(g, "Fathom's patient float    +40 XP");
+        earningsNote(g, "Fathom's patient float", beforeXP, beforeGold);
         return "Ten kinds! Take my float. It's very patient, so the fish aren't. They'll come sooner. I shan't need it. I took the hook off in the first year.";
     }
     if (n == FISH_KINDS && !(p->tackle & OWNS_GOLD_ROD)) {
         p->tackle |= OWNS_GOLD_ROD;
+        int beforeXP = p->xp, beforeGold = p->gold;
         gainExperience(p, 120);
         g->save = 1;
         g->sound = TRUE_NOTE;
-        note(g, "The golden rod    +120 XP");
+        earningsNote(g, "The golden rod", beforeXP, beforeGold);
         return "All twenty. Even THAT one! I've told people about it for forty years, and nobody believed me. Here's my golden rod. I'm going to sit down.";
     }
     if (n == FISH_KINDS)

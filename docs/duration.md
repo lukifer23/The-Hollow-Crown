@@ -1,0 +1,27 @@
+# How long is a journey?
+
+[Playtest cards](PLAYTESTING.md) · [A traveler’s clock](guide/controls.md#time-in-avarra) · [How it works](architecture/progression.md#the-clock)
+
+There are no unaided play durations here yet. A person can put down the book, spend the evening fishing or take a wrong turning. All three are missing from the timings below.
+
+## What counts as finishing
+
+* The current campaign ends when the [bell at home](../src/game/table.c) rings after the decision about daylight. The table needs the news from Quill and the guests’ evidence. Sharing the dawn and returning the hours are alternatives. The [shorter recording](../tests/adventure.c) goes by Owlhold, the March, Emberfall, Blackroot, the coast and the capital. It includes some detours. It makes the first choice. You can keep playing.
+* [Odyssey](../tests/odyssey.c) uses one traveler, a different answer and many more visits to earlier places. It finishes all 66 story pages in 1.43b. The bell divides that single recording into two parts. It also appears in Meeting and several other recordings. Count it once.
+* The book leaves room for other goals. Count finding the waybells, catching every fish, the bestiary, recipes and home collections separately. Ask what a player considers a finished home or a successful business. Finishing the stories leaves many of these open.
+* A second way through a trial, case, dive or dragon flight can share almost the whole opening with the first. Time the new part from a known branch. Keep repeat fishing, farming, flights, performances, optional combat practice and house arranging open-ended. [Another Dawn](../src/game/again.c) starts a separate road.
+
+## Scripted examples in 1.43b
+
+Run `./build.sh trace` and `python3 tools/journey_time.py`. Each pair of controller steps advances 1/30 simulated second. The first home bell marker separates the columns.
+
+| Recording | Frames to the bell | Further frames | Whole recording in simulation seconds |
+|---|---:|---:|---:|
+| Meeting | 57,741 | 113 | 1,928.47 |
+| Odyssey | 201,732 | 97,252 | 9,966.13 |
+
+These are two examples of what already knowing the route buys you. They include scripted waits, repeated checks and very fast page turns. They measure neither a shortest path nor the time to read a page. The [device recordings](PERFORMANCE.md) time presentation, which can run faster or slower than simulation. Summing tests would count shared roads repeatedly.
+
+## What to record next
+
+With permission, mark a broad starting point, which road the player chose, the point they stopped and approximate elapsed time excluding breaks. Separate reading, menus, exploration and retries when obvious. Compare an ordinary first ending, an ending with side stories, a personal collection goal and a voluntary return visit separately. Record the number of observations, assistance and range before quoting any estimate. Leave private notes off the public repository.

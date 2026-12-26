@@ -1,4 +1,5 @@
 #include "game.h"
+#include "earnings.h"
 
 // The side door hangs in the passage until its bolt has been drawn.
 bool sideDoor(const Save *p, float x, float z, float r) {
@@ -104,8 +105,8 @@ static void reward(Game *g, const char *name, int xp, int coins) {
     gainExperience(p, xp);
     p->gold = p->gold + coins > 9999 ? 9999 : p->gold + coins;
     char line[72];
-    snprintf(line, sizeof line, "%s    +%d XP    +%d coin%s", name, p->xp - before, p->gold - gold,
-             p->gold - gold == 1 ? "" : "s");
+    snprintf(line, sizeof line, "%s", name);
+    appendEarnings(line, sizeof line, p->xp - before, p->gold - gold);
     note(g, line);
 }
 void cryptWon(Game *g, int n) {

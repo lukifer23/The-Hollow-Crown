@@ -204,7 +204,9 @@ static void travels(void) {
     press(Y);
     assert(g.shelf.mode == SHELF_TRAVELS && g.slot == 2);
     press(X);
-    assert(g.shelf.mode == SHELF_TRAVELS);
+    assert(g.shelf.mode == SHELF_TRAVELS && g.visit.showTime);
+    press(A);
+    assert(g.shelf.mode == SHELF_TRAVELS && g.visit.showTime);
     press(B);
     assert(!g.shelf.mode && g.row == 2);
     readCard(&after);
@@ -272,7 +274,12 @@ static void travels(void) {
     // Name someone who has been traveling for days.
     press(DOWN);
     press(R);
-    assert(g.page == TRAVELS);
+    assert(g.page == TRAVELS && !g.visit.showTime);
+    press(X);
+    press(Y);
+    assert(g.visit.showTime && !g.pen.open);
+    press(X);
+    assert(!g.visit.showTime);
     press(Y);
     assert(g.pen.open);
     for (const char *c = "marigold"; *c; c++)

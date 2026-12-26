@@ -297,6 +297,6 @@ void herdPanel(const Game *g) {
     if (!flight && sailKnown(p) && p->tracked != Q_WINGS)
         label(action ? 263 : 44, 425, 0, TEAL, "Y   Track");
     if (flight && w->first)
-        label(300, 425, 0, GOLD, "+40 XP");
+        label(300, 425, 0, GOLD, p->xp == MAX_XP ? "XP full" : "+40 XP");
     label(475, 425, 0, CREAM, action ? "B   Stay" : "A   Close");
 }

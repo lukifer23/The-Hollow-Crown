@@ -1358,7 +1358,14 @@ int main(int argc, char **argv) {
         fromLongRoad(false);
     else if (!strcmp(argv[2], "dawn18"))
         fromLongRoad(true);
-    else if (!strcmp(argv[2], "migrate"))
+    else if (!strcmp(argv[2], "migrateXP")) {
+        Save old, back;
+        assert(load(0, &old) == SLOT_READY && old.xp == FIRST_XP && old.gold == 61);
+        assert(old.flags == 0x12ff && !old.here && !old.active);
+        gainExperience(&old, 12);
+        assert(writeSave(0, &old) && load(0, &back) == SLOT_READY);
+        assert(back.xp == 10011 && back.flags == old.flags && back.gold == old.gold);
+    } else if (!strcmp(argv[2], "migrate"))
         migrate();
     else if (!strcmp(argv[2], "relocate")) {
         assert(load(0, &g.p) == SLOT_MOVED && valid(&g.p));

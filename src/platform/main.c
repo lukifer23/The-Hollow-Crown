@@ -285,10 +285,14 @@ int main(int argc, char **argv) {
                 "cpu_ms,row_upload_ms,ink_sheet,ink_bytes,ink_pending,ink_ms,render_area,"
                 "room_slots,room_built,room_hit,room_evicted,room_bytes,room_cpu_ms,room_upload_ms,"
                 "minute,rain,outdoors,wild_slots,wild_drawn,wild_framed,wild_tris,plate_bytes,"
-                "plate_ms,insects,wing_framed,nectar_tris,still_bytes,chapter_bytes,chapter_ms\n");
+                "plate_ms,insects,wing_framed,nectar_tris,still_bytes,chapter_bytes,chapter_ms,"
+                "source_area,source_page,page,command_to_swap_ms,district,evicted_area,cancelled_area,"
+                "district_corners,district_vertices,district_sorts,props_ms,ground_ms,landmarks_ms,"
+                "sort_ms,weld_ms,paint_ms\n");
     stats.census = bench;
     double prev = now(), last = prev, acc = 0;
-    bool paused = false, grab = false;
+    bool paused = false, grab = false, ready = false;
+    const bool live = !bench && !shots;
     int tick = 0, result = 0;
     // SDL2 reads the system battery on GA36. Keep power state outside
     // the simulation and ignore unknown capacity and charging devices.
@@ -317,6 +321,7 @@ int main(int argc, char **argv) {
                 if (ev.type == SDL_APP_DIDENTERFOREGROUND ||
                     (ev.type == SDL_WINDOWEVENT &&
                      ev.window.event == SDL_WINDOWEVENT_FOCUS_GAINED)) {
+                    ready = false;
                     paused = false;
                     powerDue = 0;
                     resetInput();
@@ -325,6 +330,7 @@ int main(int argc, char **argv) {
                 if (ev.type == SDL_APP_WILLENTERBACKGROUND ||
                     (ev.type == SDL_WINDOWEVENT && ev.window.event == SDL_WINDOWEVENT_FOCUS_LOST) ||
                     ev.type == SDL_CONTROLLERDEVICEREMOVED) {
+                    ready = false;
                     resetInput();
                     if (g.page == ROOT_RUN && g.leaf.state == CARVING)
                         g.leaf.state = FOLDED;
@@ -340,6 +346,8 @@ int main(int argc, char **argv) {
                 }
             }
         }
+        if (live)
+            visitFrame(&g, dt * 1000, ready && !paused);
         if (g.quit)
             break;
         if (paused) {
@@ -356,7 +364,7 @@ int main(int argc, char **argv) {
         int n = bench || shots ? 2 : ticks(&acc, dt), old = g.page, area = g.p.area;
         TimedRequest requests[2]; // Fixed two-step benchmark only.
         int saves = 0;
-        double saveMs = 0;
+        double saveMs = 0, commandAt = 0;
         for (int j = 0; j < n; j++) {
             Cmd c = bench || shots ? route(tick++) : input(&g);
             if (commands && !readCommand(commands, &c)) {
@@ -365,7 +373,11 @@ int main(int argc, char **argv) {
                 break;
             }
             int before = g.page, from = g.p.area;
-            double entered = timings ? now() : 0;
+            double entered = out ? now() : 0;
+            if (!j)
+                commandAt = entered;
+            if (live)
+                visitInput(&g, c);
             step(&g, c);
             if (before != g.page)
                 resetInput();
@@ -435,6 +447,7 @@ int main(int argc, char **argv) {
         // ahead of the graphics card that the queue fills the computer's memory.
         if (catchUp && i % 30 == 29)
             catchUp();
+        ready = old > CREATE && area == g.p.area;
         double t3 = now();
         if (pace && t3 - last < pace - 1)
             SDL_Delay((Uint32)(pace - (t3 - last)));
@@ -455,13 +468,15 @@ int main(int argc, char **argv) {
             startLap(NULL);
             fprintf(stderr, "First frame %.2f ms\n", end - start);
         }
-        if (out)
+        if (out) {
+            const DistrictWork *w = &stats.district;
             fprintf(
                 out,
                 "%d,%s,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%d,%d,%d,%.3f,%d,%d,%.3f,%.3f,"
                 "%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d,%d,%"
                 "d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d,%.4f,%d,%d,%"
-                "d,%d,%d,%d,%.4f,%.4f,%d,%.3f,%d,%d,%d,%d,%d,%d,%.4f,%d,%d,%d,%d,%d,%.4f\n",
+                "d,%d,%d,%d,%.4f,%.4f,%d,%.3f,%d,%d,%d,%d,%d,%d,%.4f,%d,%d,%d,%d,%d,%.4f,"
+                "%d,%d,%d,%.3f,%d,%d,%d,%d,%d,%d,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f\n",
                 i,
                 !i                                                                  ? "first"
                 : old != g.page || area != g.p.area                                 ? "transition"
@@ -488,7 +503,11 @@ int main(int argc, char **argv) {
                 stats.roomCpuMs, stats.roomUploadMs, localMinute(&g.p), weatherAt(&g.p).rain,
                 (int)outside(g.p.area), outside(g.p.area) ? g.wild.count : 0, stats.wildDrawn,
                 stats.wildFramed, stats.wildTris, stats.plateBytes, stats.plateMs, stats.insects,
-                stats.wingsInFrame, stats.nectarTris, stats.stillBytes, stats.chapterBytes, stats.chapterMs);
+                stats.wingsInFrame, stats.nectarTris, stats.stillBytes, stats.chapterBytes, stats.chapterMs,
+                area, old, g.page, t3 - commandAt, w->district, w->evicted, w->cancelled,
+                w->corners, w->kept, w->sorts, w->propsMs, w->groundMs, w->landmarksMs,
+                w->sortMs, w->weldMs, w->paintMs);
+        }
         // Report only after swap. No logging on the path to durability.
         for (int j=0; j<saves; ++j)
             reportRequest(timings, requests+j, i, t3);

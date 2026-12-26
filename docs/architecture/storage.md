@@ -2,6 +2,10 @@
 
 The current disk format is **29**. A player slot has two generations. There are three independent player slots and a fourth pair for settings. Use the [whole data directory](../TEKKO.md#launcher-and-updates) for recovery. On Linux the default comes from SDL_GetPrefPath with Dawnforge and HollowCrown. Keep tests in new disposable folders.
 
+## Time in a slot
+
+From 1.43b, format 29 can store two unsigned tenths-of-a-second values, 0x200085 (foreground) and 0x200086 (recent input). Both default to zero. Never exceed 3,599,999,999 or allow active time to exceed foreground time. The [old ledger and the clock](progression.md#the-clock) have different units and provenance. A reading alone never requests a write.
+
 ## Commit path
 
 1. A simulation change raises a save request. [finishSave](../../src/game/loop.c) indexes the book and takes a safe profile snapshot. The snapshot must be safe to resume after a ride, trip, fight or puzzle is interrupted.

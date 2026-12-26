@@ -20,7 +20,7 @@ Follow **66 stories** and meet **139 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
-**1.43a · A Way Back In.** Click a stick for a suggestion. Press **X** to try another. Keep your place in the [quest book](docs/guide/controls.md#finding-a-story) while you look. [See the Art Pass on a Tekko](docs/gallery/art-pass.md) or [dive under the lake at Osier](docs/guide/footlights.md).
+**1.43b · Time in Avarra.** How much of this afternoon did you spend in Avarra? Open **Trips** with **R1** from Pause, then press **X** for [your clock](docs/guide/controls.md#time-in-avarra). You can still [find a story](docs/guide/controls.md#finding-a-story), [see the Art Pass on a Tekko](docs/gallery/art-pass.md) or [dive under the lake at Osier](docs/guide/footlights.md).
 
 [Release notes](docs/CHANGELOG.md) · [What passed and on which device](docs/VALIDATION.md) · [What’s next](docs/ROADMAP.md)
 

@@ -1,4 +1,5 @@
 #include "game.h"
+#include "earnings.h"
 #include "mixer.h"
 
 #define TUNE_NAME(id, name) name,
@@ -99,10 +100,11 @@ static const char *izzy(Game *g) {
     }
     if (skiesSeen(p) == SKIES && !(p->skies & OWNS_UMBRELLA)) {
         p->skies |= OWNS_UMBRELLA;
+        int beforeXP = p->xp, beforeGold = p->gold;
         gainExperience(p, 90);
         g->save = 1;
         g->sound = TRUE_NOTE;
-        note(g, "Izzy's second-best umbrella    +90 XP");
+        earningsNote(g, "Izzy's second-best umbrella", beforeXP, beforeGold);
         return "All seven skies! My book's FULL! Have my second-best umbrella. It pops up by itself when it rains, so your hands are free. The best one blew away.";
     }
     if (p->skies & OWNS_UMBRELLA) {
@@ -152,7 +154,8 @@ static const char *rollSnow(Game *g) {
         p->skies += 1u << SNOWMEN;
     gainExperience(p, 15);
     char line[80];
-    snprintf(line, sizeof line, "He's got a hat! Snowman number %d    +%d XP", snowmen(p), p->xp - xp);
+    snprintf(line, sizeof line, "He's got a hat! Snowman number %d", snowmen(p));
+    appendEarnings(line, sizeof line, p->xp - xp, 0);
     note(g, line);
     return NULL;
 }

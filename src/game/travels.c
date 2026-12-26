@@ -91,12 +91,47 @@ static void distance(Game *g, int line, float metres) {
         *part -= whole;
     }
 }
+// The real controller and monotonic presentation clock are the only callers.
+// A long gap, backgrounding or loading a destination never earns hours.
+// Keep one aggregate for time here, one estimate after allowing for reading.
+// No wall time, inputs, or activity history are retained.
+static uint32_t laterTime(uint32_t was, uint32_t more) {
+    return more > TRAVEL_TIME_MAX - was ? TRAVEL_TIME_MAX : was + more;
+}
+
+void visitFrame(Game *g, double ms, bool ready) {
+    if (!underway(g))
+        return;
+    g->visit.measuring = true;
+    if (!ready || !(ms > 0 && ms < 1000) || g->page == PAUSE)
+        return;
+    g->visit.remainder += ms;
+    uint32_t ticks = (uint32_t)(g->visit.remainder / 100);
+    if (!ticks)
+        return;
+    g->visit.remainder -= 100 * ticks;
+    // Give someone studying a page, a map or a puzzle five quiet minutes.
+    uint32_t grace = g->page == PLAY ? 900 : 3000;
+    uint32_t left = g->visit.idle < grace ? grace - g->visit.idle : 0;
+    uint32_t more = laterTime(g->p.here, ticks) - g->p.here;
+    g->p.here += more;
+    g->p.active += more < left ? more : left;
+    g->visit.session = laterTime(g->visit.session, ticks);
+    g->visit.idle = laterTime(g->visit.idle, ticks);
+}
+void visitInput(Game *g, Cmd c) {
+    if (c.hit || c.held || fabsf(c.x) + fabsf(c.z) + fabsf(c.turn) + fabsf(c.tilt) > .02f)
+        g->visit.idle = 0;
+}
+
 void keepLedger(Game *g, const Moment *was) {
     Save *p = &g->p;
     if (was->page <= CREATE || g->page <= CREATE || !p->travels[LEDGER_SINCE] ||
         (was->page == OPTIONS && g->shelf.settings))
         return;
-    if (was->page != PAUSE && ++g->travels.ticks >= 60) {
+    // Preserve the original simulation counter for deterministic routes.
+    // Never fold those ticks into a measured traveler or a historical estimate.
+    if (!g->visit.measuring && !p->here && was->page != PAUSE && ++g->travels.ticks >= 60) {
         g->travels.ticks = 0;
         tally(p, LEDGER_SECONDS, 1);
     }
@@ -150,9 +185,14 @@ void penInput(Game *g, unsigned h) {
     }
 }
 void travelsInput(Game *g, unsigned h) {
+    if (g->visit.showTime)
+        h &= X | B | R | START | SELECT;
     if (h & Y) {
         openPen(g);
         g->sound = UI;
+    } else if ((h & X) && !(h & (A | B | R | START | SELECT))) {
+        g->visit.showTime = !g->visit.showTime;
+        g->sound = RUSTLE;
     } else if (h & (A | B | R | START | SELECT)) {
         g->page = h & (START | SELECT) ? PLAY : PAUSE;
         g->row = g->oldRow;

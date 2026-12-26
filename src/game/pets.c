@@ -1,4 +1,5 @@
 #include "formation.h"
+#include "earnings.h"
 
 bool metPet(const Save *p, int pet) {
     return (unsigned)pet < ALL_PETS && p->pets & (unsigned)MET_PET << pet;
@@ -394,11 +395,12 @@ static void learned(Game *g) {
     Save *p = &g->p;
     p->pets += 1u << LESSONS;
     bool all = lessonsLearned(p) == ALL_LESSONS;
+    int beforeXP = p->xp, beforeGold = p->gold;
     gainExperience(p, all ? 60 : 15);
     g->save = 1;
     g->sound = all ? TRUE_NOTE : CHIME;
     g->pets.sage.puff = 160;
-    note(g, all ? "Andarna's three lessons    +60 XP" : lessonsLearned(p) == 1 ? "Lesson one: still    +15 XP" : "Lesson two: brave    +15 XP");
+    earningsNote(g, all ? "Andarna's three lessons" : lessonsLearned(p) == 1 ? "Lesson one: still" : "Lesson two: brave", beforeXP, beforeGold);
 }
 static const char *andarna(Game *g) {
     Save *p = &g->p;

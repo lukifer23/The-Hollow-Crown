@@ -142,7 +142,7 @@ static void hangLight(Game *g) {
         : k == FLINT_IBEX
             ? "There. Tor traced the horns with his finger. Now he's drawing mountains."
             : "We put the goose by the pear tree. Tor says it can have the crusts from his supper.",
-        first ? "   +12 XP" : "");
+        first ? (p->xp == MAX_XP ? "   XP full" : "   +12 XP") : "");
 }
 
 void guideInput(Game *g, Cmd c) {

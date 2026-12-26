@@ -4,6 +4,8 @@
 
 **Before changing the loader** reproduce a cold arrival and separate it from play. In footlights, entering Bellbough from the shortened recording cost [138.47 ms on the original and 132.23 ms on the third](../archive/releases/1.42.md), then [145.03 on the third](../archive/releases/1.43.md#third-handheld). None spent that interval saving. Preserve both the route prefix and the seeded start. They may have different cache contents.
 
+[1.43b on the original](../archive/releases/1.43b.md#where-the-time-goes) covers a cold first frame, immediate arrival, the three reading intervals and a canceled choice. Compare those again after each change to scenery. Preserve the source, trace, cache state, resolution and save stages. Add repeats before inferring a trend.
+
 | Exercise | What to compare |
 |---|---|
 | Bellbough, Windmere and Blackroot | Cold and return. Use the same waybell inputs with immediate confirmation and 15, 30 or 60 frames to read. Change the choice during preparation. |

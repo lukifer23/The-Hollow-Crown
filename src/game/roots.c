@@ -1,4 +1,5 @@
 #include "game.h"
+#include "earnings.h"
 
 // Blackroot's four house fires can be found in any order, even before
 // meeting their keeper. The launch and the leaf are temporary. The save
@@ -125,6 +126,7 @@ const char *forestVisit(Game *g, int site) {
                    "again? Look for the bell at the very center.";
         if (p->windows == EVERY_DOOR) {
             p->secondFire = 1;
+            int beforeXP = p->xp;
             gainExperience(p, 40);
             p->gold = (int)fminf(9999, p->gold + 18);
             g->energy = g->mana = 100;
@@ -138,14 +140,19 @@ const char *forestVisit(Game *g, int site) {
             if (!met)
                 return "I'm Wick! I put the lamps out at sunrise. You lit them and woke the "
                        "second fire. See that city under the water? Take my Leafwing. Hold Y to glide.";
-            if (p->firstFire)
-                return "Hear that? My leaf is singing with Rime's snowflake! The bell in the "
-                       "drowned city sings back. Take my Leafwing. Hold Y to glide!   +40 XP";
-            if (p->ledger & KEYSTONE)
-                return "See the leaf in the gold? The second fire remembers the drowned city. "
-                       "Watch for its bell. Take my Leafwing. Hold Y to glide!   +40 XP";
-            return "Look up! The second fire remembers the drowned city. Its bell is calling "
-                   "underwater. Take my Leafwing. Hold Y to glide!    +40 XP";
+            const char *words =
+                p->firstFire
+                    ? "Hear that? My leaf is singing with Rime's snowflake! The bell in the "
+                      "drowned city sings back. Take my Leafwing. Hold Y to glide!"
+                : p->ledger & KEYSTONE
+                    ? "See the leaf in the gold? The second fire remembers the drowned city. "
+                      "Watch for its bell. Take my Leafwing. Hold Y to glide!"
+                    : "Look up! The second fire remembers the drowned city. Its bell is calling "
+                      "underwater. Take my Leafwing. Hold Y to glide!";
+            static char answer[160];
+            snprintf(answer, sizeof answer, "%s", words);
+            appendEarnings(answer, sizeof answer, p->xp - beforeXP, 0);
+            return answer;
         }
         if (!met && p->windows)
             return "I'm Wick. See those dark windows? My fault. I thought the sun would light "

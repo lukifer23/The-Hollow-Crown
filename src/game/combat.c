@@ -1,4 +1,5 @@
 #include "game.h"
+#include "earnings.h"
 #include "hoofbeat.h"
 
 void impact(Game *g, float x, float z, float height, Color color, int strength) {
@@ -263,7 +264,8 @@ void strike(Game *g, int n, int id, int amount) {
     int reward = (int)fminf(9999 - p->gold, foe->coins);
     p->gold += reward;
     char line[72];
-    snprintf(line, sizeof line, "%s stilled    +%d XP    +%d coins", foe->name, xp, reward);
+    snprintf(line, sizeof line, "%s stilled", foe->name);
+    appendEarnings(line, sizeof line, xp, reward);
     note(g, line);
     g->save = 1;
     g->sound = CHIME;
@@ -737,7 +739,10 @@ bool combat(Game *g, Cmd c) {
     p->x = 0;
     p->z = -5;
     p->yaw = 0;
+    // Ivi takes the same traveler home. This visit continues.
+    VisitClock visit = g->visit;
     resume(g, *p);
+    g->visit = visit;
     note(g, "Ivi brought you home. Bag safe.");
     g->save = 1;
     return false;

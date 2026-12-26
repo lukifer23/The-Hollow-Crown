@@ -83,6 +83,7 @@ static int monumentCount, head;
 // a long way off it's possible to stop before the ones that nobody could see.
 static const float sizes[STEPS] = {1.4f, 1, .7f, .45f, .3f, .2f, .12f};
 static void biggestFirst(Vertex *v, Cell *c) {
+    Uint64 then = stats.census ? SDL_GetPerformanceCounter() : 0;
     const int triangles = c->count / 3;
     Vertex *loose = malloc(c->count * (sizeof *loose + 1) + 1); // And a byte each for which size it is
     if (!loose)
@@ -115,6 +116,10 @@ static void biggestFirst(Vertex *v, Cell *c) {
         next[size[i]] += 3;
     }
     free(loose);
+    if (stats.census) {
+        ++stats.district.sorts;
+        stats.district.sortMs += elapsedMs(then);
+    }
 }
 // How much of it there's any point in drawing from here
 static int worthSeeing(const Cell *c) {
@@ -497,12 +502,20 @@ static void choose(Landscape *s) {
 // Continue can finish synchronously, but normal play advances one burst.
 static bool advance(int area) {
     Uint64 begin = SDL_GetPerformanceCounter();
+    DistrictWork *report = &stats.district;
+    if (stats.census)
+        report->district = area;
     if (!progress.slot || progress.area != area) {
-        if (progress.slot)
+        if (progress.slot) {
             ++stats.gateCancelled;
+            if (stats.census)
+                report->cancelled = progress.area;
+        }
         int k = active == mapsInUse + oldest ? 3 - oldest : oldest;
         Landscape *s = mapsInUse + k;
         if (s->area >= 0) {
+            if (stats.census)
+                report->evicted = s->area;
             ++stats.evicted;
             --stats.residentMaps;
         }
@@ -526,6 +539,8 @@ static bool advance(int area) {
         progress.paintedBytes += sent;
         if (progress.paintedBytes == DISTRICT_BYTES)
             writing->painted = target;
+        if (stats.census)
+            report->paintMs += elapsedMs(begin);
         stats.uploadBytes += sent;
         stats.uploadMs += elapsedMs(begin);
         stats.streamMs += elapsedMs(begin);
@@ -536,7 +551,17 @@ static bool advance(int area) {
     for (int i = 0; i < PIECES && progress.part < ARCH_PARTS && progress.waiting < BURST; ++i) {
         int n = progress.part++;
         int part = n < CHUNKS ? n : n == CHUNKS ? MONUMENTS : GROUND + n - CHUNKS - 1;
+        Uint64 then = stats.census ? SDL_GetPerformanceCounter() : 0;
         buildPart(area, part, progress.corners);
+        if (stats.census) {
+            // Includes bounds, ordering, and spans, so don't add sortMs again.
+            float *stage = part < CHUNKS       ? &report->propsMs
+                           : part == MONUMENTS ? &report->landmarksMs
+                                               : &report->groundMs;
+            *stage += elapsedMs(then);
+            report->corners += nv;
+            then = SDL_GetPerformanceCounter();
+        }
         const int first = progress.used + progress.waiting;
         const int kept = progress.corners + nv > REMOTE_CORNERS ? -1 : weld(&writing->welded, verts, nv, progress.corners, first, progress.batch + progress.waiting);
         if (kept < 0 || kept > REMOTE_VERTICES) {
@@ -545,6 +570,10 @@ static bool advance(int area) {
             abort(); // Or the next frame carries on without this piece, and leaves a hole
 #endif
             return false;
+        }
+        if (stats.census) {
+            report->weldMs += elapsedMs(then);
+            report->kept += kept - first;
         }
         progress.corners += nv;
         progress.waiting = kept - progress.used;

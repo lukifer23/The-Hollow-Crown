@@ -652,7 +652,7 @@ void hud(Game *g) {
         albumPanel(g);
         break;
     case TRAVELS:
-        travelsPanel(&p, 155, "Y   Your name       B   Back");
+        travelsPanel(g);
         break;
     case RECAP:
         recapPanel(g);

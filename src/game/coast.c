@@ -1,4 +1,5 @@
 #include "game.h"
+#include "earnings.h"
 
 int piecesFound(const Save *p) {
     int n = 0;
@@ -525,13 +526,14 @@ void lookWon(Game *g, int n) {
         gainExperience(p, 90);
         p->gold = p->gold > 9934 ? 9999 : p->gold + 65;
         g->sound = DEEP_BELL;
-        snprintf(line, sizeof line, "It does look nice    +%d XP    +%d coins", p->xp - xp, p->gold - gold);
+        snprintf(line, sizeof line, "It does look nice");
+        appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);
     } else {
         gainExperience(p, 4);
         p->gold = p->gold < 9999 ? p->gold + 1 : 9999;
         g->sound = CHIME;
-        snprintf(line, sizeof line, "%s    +%d XP    +%d coin", kind == BOTTLER ? "Bottler finds a quieter bottle" : "Glimmer blinks out",
-                 p->xp - xp, p->gold - gold);
+        snprintf(line, sizeof line, "%s", kind == BOTTLER ? "Bottler finds a quieter bottle" : "Glimmer blinks out");
+        appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);
     }
     note(g, line);
 }

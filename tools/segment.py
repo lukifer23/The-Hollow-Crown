@@ -23,8 +23,10 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def read_waybells(raw, marker):
-    """Wait over two destinations and reconsider a third. Only in a copy."""
+def read_waybells(raw, marker, wait=60, reconsider=True):
+    """Hold two selections for a fixed number of frames. Only in a copy."""
+    if wait not in (0, 15, 30, 60):
+        raise ValueError("Unexpected wait")
     blank = b"0 0 0 0 0 0\n"
 
     def tap(number):
@@ -50,10 +52,11 @@ def read_waybells(raw, marker):
         raise ValueError("The three bell visits changed order")
     # Waver briefly on the way to Blackroot. On the way back, spend
     # enough time on another destination to leave a partial preparation.
-    for i, extra in [(home + 2, right + blank * 44 + left),
-                     (wood + 8, blank * 120),
-                     (wood + 4, blank * 16 + left + right),
-                     (mill + 4, blank * 120)]:
+    changes = [(wood + 8, blank * (2 * wait)), (mill + 4, blank * (2 * wait))]
+    if reconsider:
+        changes.extend([(home + 2, right + blank * 44 + left),
+                        (wood + 4, blank * 16 + left + right)])
+    for i, extra in sorted(changes, reverse=True):
         lines[i:i] = [extra]
     return b"".join(lines)
 
@@ -63,11 +66,20 @@ def main():
     cli.add_argument("route", choices=["adventure", "visor", *Path("tests/routes.txt").read_text().split()])
     cli.add_argument("marker")
     cli.add_argument("output", type=Path)
-    cli.add_argument("--read-waybells", action="store_true",
+    cli.add_argument("--keep-frames", action="store_true",
+                     help="Write the host benchmark alongside the segment as OUTPUT.csv.")
+    choice = cli.add_mutually_exclusive_group()
+    choice.add_argument("--bell-frames", type=int, choices=[15, 30, 60],
+                        help="Roost diagnostic only. Hold two choices without other changes.")
+    choice.add_argument("--read-waybells", action="store_true",
                      help="Roost diagnostic only. Add two one-second waits and two changes of mind.")
     args = cli.parse_args()
-    if args.read_waybells and (args.route, args.marker) != ("roost", "markedInChalk"):
-        cli.error("--read-waybells needs roost markedInChalk")
+    diagnostic = args.read_waybells or args.bell_frames
+    frame_file = Path(str(args.output) + ".csv")
+    if args.keep_frames and frame_file.exists():
+        cli.error("Choose a new frame recording")
+    if diagnostic and (args.route, args.marker) != ("roost", "markedInChalk"):
+        cli.error("Bell variations need roost markedInChalk")
     if args.output.exists():
         cli.error("Choose a new output directory")
     lock = open("build/.lock", "a")
@@ -92,8 +104,8 @@ def main():
     with tempfile.TemporaryDirectory(dir="build") as tmp:
         work = Path(tmp)
         original = raw
-        if args.read_waybells:
-            raw = read_waybells(original, marker[0])
+        if diagnostic:
+            raw = read_waybells(original, marker[0], args.bell_frames or 60, args.read_waybells)
             trace = work / "roost.txt"
             trace.write_bytes(raw)
         run = subprocess.run([Path("build/segment").resolve(), trace.resolve(), verify,
@@ -112,12 +124,16 @@ def main():
         files = {p.name: sha(p.read_bytes()) for p in dest.iterdir()}
         report = dict(route=name, verify=verify, marker=args.marker, start=start, frames=frames,
                       whole=start + frames, arm=executable, recording=sha(raw), files=files)
-        if args.read_waybells:
+        if diagnostic:
             # Preserve both identities. Never count the variation as
             # footage or timings of a straight packaged journey.
-            report.update(diagnostic="read-waybells", packaged=sha(original))
+            kind = "read-waybells" if args.read_waybells else f"bell-{args.bell_frames}"
+            report.update(diagnostic=kind, packaged=sha(original))
         (dest / "segment.json").write_text(json.dumps(report, sort_keys=True, indent=2) + "\n")
         shutil.copytree(dest, args.output)
+        if args.keep_frames:
+            with frame_file.open("xb") as keep, (work / "frames.csv").open("rb") as frames_in:
+                shutil.copyfileobj(frames_in, keep)
         print(f"PASS {name}, both banks match. Start at frame {start}, replay {frames} of {start + frames}.")
 
 

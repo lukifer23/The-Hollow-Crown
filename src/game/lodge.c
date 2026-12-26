@@ -1,4 +1,5 @@
 #include "game.h"
+#include "earnings.h"
 
 // Every repair can be paid for with a few coins or with things that anybody
 // can pick, catch or be given on a walk. The order never matters.
@@ -661,7 +662,8 @@ void cellarWon(Game *g, int n) {
         gainExperience(p, 50);
         p->gold = p->gold > 9959 ? 9999 : p->gold + 40;
         g->sound = DEEP_BELL;
-        snprintf(line, sizeof line, "Best pot on the road    +%d XP    +%d coins", p->xp - xp, p->gold - gold);
+        snprintf(line, sizeof line, "Best pot on the road");
+        appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);
     } else {
         bool pan = encounters[n].kind == SKILLET;
         p->inn |= pan ? SAW_SKILLET | BEAT_SKILLET : SAW_POTLING | BEAT_POTLING;
@@ -669,8 +671,8 @@ void cellarWon(Game *g, int n) {
         gainExperience(p, 3);
         p->gold = p->gold < 9999 ? p->gold + 1 : 9999;
         g->sound = CHIME;
-        snprintf(line, sizeof line, "%s goes back on its hook    +%d XP    +%d coin", encounters[n].name, p->xp - xp,
-                 p->gold - gold);
+        snprintf(line, sizeof line, "%s goes back on its hook", encounters[n].name);
+        appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);
     }
     note(g, line);
 }

@@ -1,4 +1,5 @@
 #include "game.h"
+#include "earnings.h"
 
 static const Chapter watch[] = {
     {CUT_MARK,
@@ -133,12 +134,11 @@ void onLesson(Game *g, int mark) {
     g->sound = BELL;
     if (!b->running) {
         int gold = (int)fminf(12, 9999 - p->gold);
+        int beforeXP = p->xp, beforeGold = p->gold;
         p->gold += gold;
         gainExperience(p, 30);
         earnedOutfit(g, FEATHER_MAIL);
-        char line[72];
-        snprintf(line, sizeof line, "Feather Guard!    +%d coins    +30 XP", gold);
-        note(g, line);
+        earningsNote(g, "Feather Guard!", beforeXP, beforeGold);
         return;
     }
     // The first full four-part rematch teaches the Captain's turning cut.

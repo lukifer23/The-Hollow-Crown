@@ -489,8 +489,11 @@ int main(int argc, char **argv) {
     // Leave the other travelers, including the copy of the Watch, untouched.
     resume(&take, (Save){.hp = 100, .area = BELLBOUGH, .x = 0, .z = 60, .knock = ENTERED_BOUGH});
     assert(writeSave(2, &take.p));
+    Save beforeReward;
     for (int stage = 0; stage < 6; stage++) {
         Save old = take.p;
+        if (stage == 5)
+            beforeReward = old;
         take.save = 0;
         if (stage == 0) {
             assert(boughVisit(&take, TANSY) && (take.p.knock & MET_TANSY));
@@ -533,6 +536,29 @@ int main(int argc, char **argv) {
     assert(load(1, &disk) > 0 && !disk.knock);
     puts("PASS Bellbough local lines, signed ticket, call and coil under six interrupted writes "
          "each");
+    // Repeat the claim at the old XP boundary with the clock running.
+    take.slot = 2;
+    beforeReward.xp = FIRST_XP;
+    beforeReward.here = 755;
+    beforeReward.active = 450;
+    assert(writeSave(2, &beforeReward));
+    for (int i = FULL; i <= REMOUNT; i++) {
+        assert(load(2, &disk) > 0 && disk.xp == FIRST_XP && disk.here == 755 && disk.active == 450);
+        resume(&take, disk);
+        visitFrame(&take, 650, true);
+        assert(boughVisit(&take, TANSY) && take.save && take.p.xp == FIRST_XP + 58);
+        failure = i;
+        finishSave(&take);
+        failure = OK;
+        assert(take.card == expected[i] && !take.saved);
+    }
+    take.save = 3;
+    finishSave(&take);
+    assert(take.saved && load(2, &disk) > 0 && disk.here == 761 && disk.active == 456);
+    resume(&take, disk);
+    assert(boughVisit(&take, TANSY) && take.p.xp == FIRST_XP + 58 && !take.save);
+    puts(
+        "PASS a single Bellbough award and local time across failed writes and reload at 9,999 XP");
     // Owlhold. Each fact lands whole or not at all, and the owl is given once.
     resume(&take, (Save){.hp = 100, .area = BELLBOUGH, .x = 44, .z = 15.5f, .knock = ENTERED_BOUGH});
     assert(writeSave(2, &take.p));

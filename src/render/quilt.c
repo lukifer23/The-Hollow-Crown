@@ -126,7 +126,7 @@ void talesPanel(const Game *g) {
                                  : "Long night");
     paragraph(g->msg, 40, 344, 560, CREAM);
     if (mode == FINISHED_QUILT) {
-        label(40, 441, 0, GOLD, "+25 XP     +5 Crafting");
+        label(40, 441, 0, GOLD, p->xp == MAX_XP ? "XP full     Quilt finished" : "+25 XP     +5 Crafting");
         label(525, 441, 0, TEAL, "A   OK");
     } else {
         if (d == patchSide(p, i)) {

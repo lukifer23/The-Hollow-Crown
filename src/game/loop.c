@@ -450,6 +450,7 @@ static void menu(Game *g, Cmd c) {
     }
     if (g->page == PAUSE && (h & R) && !(h & (B | START))) {
         g->oldRow = g->row;
+        g->visit.showTime = false;
         g->page = TRAVELS;
         g->notice = 0;
         g->sound = RUSTLE;

@@ -60,7 +60,7 @@ void printPanel(const Game *g);
 void coverPanel(const Game *g);
 void playedTime(const Save *p, char *out, int size);
 int storiesTold(const Save *p);
-void travelsPanel(const Save *p, int x, const char *foot);
+void travelsPanel(const Game *g);
 void penPanel(const Game *g);
 void icon(int x, int y, int size, int id, Color tint);
 void panel(int x, int y, int w, int h);

@@ -29,6 +29,9 @@ enum { DYES_COAT = 6, DYES_HAIR = 8, SKIN_TONES = 7, HAIRCUTS = 7, FEATURES = 6 
 // The original XP field stops at level 200. Its range remains readable
 // by every reader back to the preview. Surplus XP has its own tag.
 enum { FIRST_XP = 9999, MAX_XP = 99999 };
+// Local tenths of a second, enough for 99,999 hours, 59 minutes and 59.9 seconds.
+// The old LEDGER_SECONDS stays separate, including any estimated time.
+#define TRAVEL_TIME_MAX 3599999999u
 // clang-format off
 #define FIELDS(F) PROFILE_CORE(F, F)
 #define PROFILE_CORE(F, EXPERIENCE)      \
@@ -314,6 +317,7 @@ typedef struct {
     int followWork;    // Slot + 1 while a job owns the needle. Only set in a checkpoint.
     int name[2];       // Twelve letters. See travels.c.
     int travels[LEDGER_LINES];
+    uint32_t here, active;
 } Save;
 typedef struct {
     SETS(DECLARE_VALUE)

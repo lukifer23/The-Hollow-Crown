@@ -88,6 +88,18 @@ with TemporaryDirectory() as directory:
     assert unpack_from('<I', current, 28)[0] == 0x12ff
     met, known = folk_words[(folk_pages-1) // 32]
     friend = 1 << ((folk_pages-1) % 32)
+    # Start on the last legal point of a historical v1 field, then keep the
+    # original bank, the saturated core and the surplus in their own places.
+    with TemporaryDirectory() as edge:
+        first = Path(edge) / v1.name
+        marked = signed(original[:52] + pack('<I', 9999) + original[56:92])
+        first.write_bytes(marked)
+        run(edge, 'migrateXP')
+        assert first.read_bytes() == marked
+        later = (Path(edge) / v2.name).read_bytes()
+        assert unpack_from('<I', later, 52)[0] == 9999
+        assert (0x200081, 12) in (unpack_from('<II', later, i) for i in range(92, len(later)-4, 8))
+
     # The case is still open when Pockets hides for a second time.
     fox = 1 | 2 | 4 | 0x3f0 | (3 << 10) | (2 << 13) | (1 << 15)
     opened = pack('<IIII', 0x200075, 1, 0x20007b, fox)
@@ -395,6 +407,11 @@ with TemporaryDirectory() as directory:
               pack('<II', 0x200075, 1), # open case before the cottage
               current[:92] + pack('<II', 0x200075, 1 | (1<<11)), # solution without evidence
               current[:52] + pack('<I', 10000) + current[56:92], # the old word stays capped
+              current[:92] + pack('<II', 0x200085, 0),
+              current[:92] + pack('<II', 0x200086, 1),
+              current[:92] + pack('<4I', 0x200085, 2, 0x200086, 3),
+              current[:92] + pack('<4I', 0x200085, 2, 0x200085, 2),
+              current[:92] + pack('<4I', 0x200086, 2, 0x200085, 3),
               current[:92] + pack('<II', 0x200081, 1), # incomplete first counter
               current[:52] + pack('<I', 9999) + current[56:92] + pack('<II', 0x200081, 0),
               current[:52] + pack('<I', 9999) + current[56:92] + pack('<IIII', 0x200081, 1, 0x200081, 1),
@@ -873,6 +890,9 @@ with TemporaryDirectory() as directory:
                       current[:52]+pack('<I',9999)+current[56:92]+pack('<II',0x200081,90001),
                       current[:52]+pack('<I',9999)+current[56:92]+pack('<II',0x200081,0xffffffff),
                       current[:92]+pack('<II',0x200082,1),
+                      current[:92]+pack('<II',0x200085,3600000000),
+                      current[:92]+pack('<II',0x200086,0xffffffff),
+                      current[:92]+pack('<II',0x200087,1),
                       current[:92]+pack('<II',0x200078,1), # reserved future-reader probe
                       current[:92]+pack('<II',0x7fff0001,1), # unknown domain
                       current[:92]+b"".join(pack("<II", i+0x50000, 1) for i in range(1012)),

@@ -1,4 +1,5 @@
 #include "game.h"
+#include "earnings.h"
 
 bool validEmber(const Save *p) {
     static const unsigned after[][2] = {
@@ -611,13 +612,14 @@ void workWon(Game *g, int n) {
         gainExperience(p, 70);
         p->gold = p->gold > 9949 ? 9999 : p->gold + 50;
         g->sound = DEEP_BELL;
-        snprintf(line, sizeof line, "It stops digging, and sits down    +%d XP    +%d coins", p->xp - xp, p->gold - gold);
+        snprintf(line, sizeof line, "It stops digging, and sits down");
+        appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);
     } else {
         gainExperience(p, 4);
         p->gold = p->gold < 9999 ? p->gold + 1 : 9999;
         g->sound = CHIME;
-        snprintf(line, sizeof line, "%s    +%d XP    +%d coin", kind == CLINKER ? "Clinker goes cold" : "Huffer's out of puff",
-                 p->xp - xp, p->gold - gold);
+        snprintf(line, sizeof line, "%s", kind == CLINKER ? "Clinker goes cold" : "Huffer's out of puff");
+        appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);
     }
     note(g, line);
 }

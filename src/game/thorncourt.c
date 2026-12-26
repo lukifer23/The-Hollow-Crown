@@ -106,7 +106,10 @@ void courtWon(Game *g, int n) {
     gainExperience(p, 90);
     g->sound = DEEP_BELL;
     char line[72];
-    snprintf(line, sizeof line, "He puts the crown down    +%d XP   /   Talk to him", p->xp - xp);
+    if (p->xp == xp)
+        snprintf(line, sizeof line, "He puts the crown down    /   Talk to him");
+    else
+        snprintf(line, sizeof line, "He puts the crown down    +%d XP   /   Talk to him", p->xp - xp);
     note(g, line);
 }
 // Sweep, stamp, thorns, run. While he's tied he can't leave the middle.

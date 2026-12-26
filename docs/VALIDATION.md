@@ -1,11 +1,11 @@
 # Release evidence
 
-**Latest released build** [1.43a · A Way Back In](archive/releases/1.43a.md), main. Local package build/archive/Long-Road-1.43a.tar.gz, 26,948,512 bytes. SHA-256 `5cf0752b076259010bfd26f9cbd3a9f2c05a0a87f83d0f79b76f0efd741a9ff0`.
+**Latest released build** [1.43b · Time in Avarra](archive/releases/1.43b.md), main. Local package build/archive/Long-Road-1.43b.tar.gz, 26,952,052 bytes. SHA-256 `c53d743fe95d8c303cc268e2c277c3785f5feca46259474aabdd0e522d66dd81`.
 
 * **Host and ARM.** 268 checks each on Linux, under sanitizers and in ARMv7 emulation. 139 journeys played and reloaded on the host. Each save matrix compared 3,043 requests.
-* **Presentation and abuse.** 983 comparisons with full geometry, 46,798 flashing samples, 15,845 lines and 139 simulated ten-minute input sessions. [Full interaction sweep and damage tests](archive/releases/1.43a.md#checks-and-corrections).
-* **Physical.** [Third handheld](archive/releases/1.43a.md#third-handheld) in isolation. Notices, Whatnow and the end of Odyssey, 14,350 frames and 141 durable saves. [Both installed copies](archive/releases/1.42.md#installed-on-the-original-and-third) remain on 1.42.
-* **Human.** Can someone returning after a break choose an invitation and find the person they want? [Short test cards](PLAYTESTING.md)
+* **Presentation and abuse.** 983 comparisons with full geometry, 46,798 flashing samples, 15,848 lines and 139 simulated ten-minute input sessions. [Full interaction sweep and damage tests](archive/releases/1.43b.md#checks-and-corrections).
+* **Physical.** [Seven isolated runs](archive/releases/1.43b.md#original-handheld) on the original Tekko. 27,295 frames and 296 durable saves. [Both installed copies](archive/releases/1.42.md#installed-on-the-original-and-third) remain on 1.42.
+* **Human.** Can a player tell which clock includes reading? [Short test cards](PLAYTESTING.md) · [Scope of the time measurements](duration.md)
 
 ## How to check a release
 

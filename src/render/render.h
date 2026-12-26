@@ -9,6 +9,12 @@ typedef struct {
     float x, y, z;
 } V;
 typedef struct {
+    // Extra observations for --bench. Timers nest inside prepareMs and uploadMs.
+    int district, evicted, cancelled, corners, kept, sorts;
+    float propsMs, groundMs, landmarksMs, sortMs, weldMs, paintMs;
+} DistrictWork;
+typedef struct {
+    DistrictWork district;
     float frame, sim, render, present;
     int rss, tris, calls, cells, actors, streamKiB, geometryKiB;
     int plateBytes, chapterBytes;
