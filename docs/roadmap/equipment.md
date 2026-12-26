@@ -6,13 +6,16 @@
 
 | Release | Playable decision | Proof to keep |
 |---|---|---|
-| 1.39 | At the Warden’s Trials, compare a first reversible physical modification against the weapon in hand. A lighter grip shortens recovery at the expense of a deliberate guard. A weighted guard can offer the inverse. Let the traveler try it at the bench first. | Show the equipped comparison, timing change, visible model change, ingredients and cost. Confirm or cancel, use it in a drill and ordinary fight, undo, save, reload and change weapon. Preserve existing upgrades. |
-| 1.40–1.42 | Make a component or useful tool with Bobbin. A companion can help source it. Follow a supplier from a known town to a deterministic find in the lake. Open a second path through gathering or a shop. | Check mining, fishing, gardening and regional teachers for useful connections. Confirm count before and after each transaction, exhausted stock, interruption, repeat sale, refunds and a full pack. |
-| 1.44 | Bind a learned effect at a teacher’s bench. Try cooling a vent after a block, showing hidden footing with Glow or raising roots as a brief defense. Separate a bound effect from grip, appearance, consumable and story keepsake. | Preview the trigger, duration, cost and limitation. Test rebinding and removal, a failed write, reload, a combination with the first modification and use in an older region. |
+| 1.39 · shipped | [Dot’s yard](../guide/yard.md) has free practice and three Sunsteel fittings. The oak, reed and bell fittings take 26, 23 and 30 ticks between base attacks. Their base guard windows are 10, 7 and 14. | One sky glass and six coins open changes. Check the stored fitting when switching to Bodkin, the practice preview and ordinary combat. |
+| 1.40–1.42 · shipped | [Bobbin’s loop](../guide/pockets.md) helps a finder locate material. At [Osier](../guide/footlights.md) buy Teasel’s spring wire or find it free. | The loop and the wire have distinct owners. Test purchase after finding, leaving mid-search, returning with another friend and a full purse. Reusable weapon bindings are still ahead. |
+| 1.44 | Learn the three hands. Bind one learned effect at a time. Preview cost, trigger, range, duration and recovery. Remove or replace a binding at will. | Start with one complete response to a guard. Test timing, a miss, a second trigger, an older region and a failed commit. No self-triggering effects. Keep the underlying grip and the lesson when removing the binding. |
+| 1.44a | Specialize a second weapon with Talla and bind a response to a deliberate action. Change a weapon’s handling in a way particular to it. Reuse a known source or seek advice from a friend. [Remember a preparation](../architecture/progression.md). | Try first and compare the current and proposed motion. Show the cost. Cancel, confirm, test, undress, retry, swap and reload. Try an ordinary traveler, a guard, an agile fighter, a caster, a maker and a mixed traveler with and without help. |
 | 1.46–1.50 | Use regional materials, a merchant, a teacher and a dungeon discovery to build distinct expedition loadouts. Let a familiar business provide a shortcut. | Supply a non-owner’s route and a repeatable clue to each rare ingredient. Compare ordinary, specialized and restored gear on the same encounter. |
 | 1.54–1.61 | Take a practical modification home from the ridge. Let deliberate defense, movement, reflected light and prepared tools change the same late challenge. Reserve one artifact each for exploration, peaceful mastery and craftsmanship. | Verify the [four approaches](ashen-kingdom.md#mastery) and ordinary equipment with the same stakes. Check older saves and linked replay. |
 
 Crafting supplies tools and components. Smithing changes physical behavior. Enchanting binds a magical response. Cosmetics stay independently selectable where possible. Consumables have an explicit count and effect. Never dismantle a unique keepsake, roll random junk, charge for a cancelled preview or award both a refund and a retained material. Compare buy, sell, craft, undo and repeat paths for money or item creation. Reconcile a failed save through the game’s existing transaction and recovery rules.
+
+**Workshop checks.** Follow each coin and item through buying, making, using, undoing, selling, a full pack, a full purse and a failed save. One operation has one durable result. A player can reach each unusual material without a random drop or business investment. Revisit the mine, a catch, the garden and a familiar merchant before adding new stock. Compare cost and acquisition on a direct journey, at a peaceful pace and with business income. Offer commissions and home improvements without putting a fee on mandatory progress.
 
 ## Lessons through 1.44 and the expeditions
 
@@ -26,9 +29,15 @@ Keep one progression. Growing includes Verdant. Represent warmth and radiance as
 
 Make each mastery choice reversible. Warn visibly before temporary footing or roots expire. Pause, reload, retreat and return from the far side with no spell active. Keep a safe bank, permanent way out or rescue nearby.
 
+### How to tell the schools are ready
+
+For each, demonstrate discovery, safe practice, a separate field use, a peaceful use, a fight, a binding and a reversible advanced choice. Use the existing controls. Read the target and refusal, cancel, miss, retry and leave. Protect talking, aiming, guard, mounts, diving and companion controls. Keep ordinary practice free. Distinguish shape, gesture, motion and sound. Check small-screen labels without relying on colour or sound. Try Frost with a reflector and Glow with a seed. Check unwanted combinations as carefully as successful ones.
+
+Preserve lessons across travel, then start temporary effects afresh. Never strand a player, helper or mount when an effect ends. Test expiration, pause, reload, recall after a failed save, both solutions in mixed order and return after ordinary progress. A different input sequence should be useful to a different build. Record the shared challenge with the same equipment apart from the intended change.
+
 ## Artifacts to test against existing lore and names
 
-Each needs a rumor, a maker, an origin, a recognizable silhouette, a memorable acquisition, a limit and a later reaction. Use working titles until a cast and item audit.
+Each needs a rumor, a maker, an origin, a recognizable silhouette, a memorable acquisition, a limit, permanent ownership, a use outside combat, a later reaction and a possible display at home. Use working titles until a cast and item audit.
 
 * **The Last Bell** stores one impact. Its cracked bronze lip can send that impact to a remote latch. Follow a founder’s ledger to a silent foundry. Let a bellkeeper recognize its pitch.
 * **The Lamplighter’s Needle** draws a short-lived guiding line between two visible beacons. Recover the long silver shuttle by guiding a lost crew to safety. A courier later follows the line.

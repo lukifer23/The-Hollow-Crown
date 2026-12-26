@@ -28,8 +28,16 @@ Build for people who want a home, people who want a formidable challenge and peo
 | **1.43 · The Art Pass** | Done. [Thirty matching views](archive/releases/1.43.md#what-the-camera-sees) on the third Tekko. [See the changes](gallery/art-pass.md). |
 | **1.43a · A Way Back In** | Done. [The book, board and stick prompt](archive/releases/1.43a.md) agree about the next step. |
 | 1.43b · Time in Avarra | Protect large awards and older travelers. Give each traveler a local clock and measure where a cold arrival spends its time before adding the next story. |
-| 1.44 · Three Schools of Magic | Frost, Glow and Growing. Each gets a teacher, practice, independent use, combat, exploration, a return to an old place and a combination with equipment. |
+| 1.44 · Three Schools of Magic | Learn with Joss, Tuck and Cress. Take each school back to a familiar place. Restore the millrace or face its keeper. Take a reversible technique and a binding home. |
+| 1.44a · The Second Hammer | Bring the schools to Talla’s bench. Specialize a second weapon and prove a technique in an optional moving fight or by repairing the practice floor. Return to earlier gear at will. |
+| 1.44b · The Way Between | Reliability. Compare cold and prepared travel with the new gear and magic on the same routes. Keep the scenery complete and the player in control. |
 | 1.45 · The Traveling Fair | A happily silly visit that moves from town to town. |
+
+### Why these steps come before the Fair
+
+The Art Pass opened the XP ceiling. The short follow-ups protect leads, awards and the distinction between earlier estimates and measured play. They add no quests. [Character progression](architecture/progression.md) sets the boundaries. The schools still owe each traveler a complete set of uses in 1.44. The follow-up gives the workshop and mastery trials their own adventure. Test every school before adding a second weapon’s handling or a second kind of binding. Check the same encounter with a generalist, older gear and several preparations.
+
+Measure the cold arrival before changing the loader. Use [matched journeys](roadmap/travel.md) for the later engineering pass so the first expedition can rely on the result. Keep the Fair silly. The Far Shore, the Golden Edition, Home by Supper and the subsequent campaigns retain their order. Carry the new techniques into the four lands before the ash ridge.
 
 [Workshop and school progression](roadmap/equipment.md) · [Optional encounters and alternatives in every three-release window](roadmap/action.md)
 

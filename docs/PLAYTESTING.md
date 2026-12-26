@@ -16,7 +16,10 @@ Read only the invitation aloud. Let the player decide what comes next. If they w
 | Returning traveler, after a break | “What were you doing? Where would you like to go next?” | What comes back unaided? Can they resume from the journal, map or suggestion page? What is still missing? |
 | Peaceful player | “Can you help somebody with a big problem without fighting?” | How did they discover another way? What took thought or skill? What did they think changed afterward? Did that feel worth doing? |
 | Action player | “Choose your gear, try a dangerous place and, if you like, try a different plan.” | Warnings, why a hit landed, how gear mattered, where recovery felt fair, what frustrated them and whether they chose another try. |
-| Maker | “Change something you wear or use. Try it out. Change it back, save and come back.” | What was owned, spent or kept? Could they find the change and undo it? Check the restored appearance on return. Start with the wardrobe or forge. Repeat with smithing once available. |
+| Maker | “Change something you wear or use. Try it out. Change it back, save and come back.” | What was owned, spent or kept? Could they find the change and undo it? Check the restored appearance on return. Try the fitting bench. Can they explain a material, a trade-off and how to change it back? |
+| Growing skills | “Show me something you can do now that you couldn’t do before.” | Does the player notice a rank, new move or lesson? Can they try a different preparation and return to the old one? |
+| Magic student, when the schools are ready | “Show me each kind of magic. Could you use one somewhere else?” | Selected hand, available target, expiry, comfortable button use and transfer to an older place. |
+| Under the Green Water | “See what’s happening at the lake.” | Can they dive and see the town, find a free alternative, read the singer’s warning, discover a peaceful solution, explain the choice and choose to return? |
 | Dragon Roads | “Take a dragon somewhere. See what happens when the weather changes.” | Try the prompts below on different visits. Watch thumb fatigue, overcorrection and recovery after a missed landing. |
 | Longer free play | “What would you like to do today?” | Let them set the length. Notice unexpected detours, repeats, abandoned goals, voluntary returns, confusion, delight and what prompted either stopping or one more trip. |
 
@@ -40,6 +43,8 @@ Read only the invitation aloud. Let the player decide what comes next. If they w
 ## A small private note
 
 Record the version, handheld or desktop, card chosen and whether the player was unaided, assisted or watching a developer. Mark a rough start and stop, subtract breaks, and estimate **separate** minutes moving or acting, reading, and using menus. Mark uncertainty. Count unprompted exploration as part of play, without adding it twice. Note one choice, one sticking point, any help, a return visit, and what made them stop or continue.
+
+For an anonymous finding, include the build, general starting state, activity, observed obstacle, help offered, impact, possible change and retest. Try a stronger silhouette, a clearer gesture, staging, timing or route order before adding a paragraph. Watch which older place they revisit and what they want to do after the ending.
 
 Keep evidence separate. A scripted simulation checks rules. A controller replay exercises a recorded sequence. Fuzzing tries surprising actions. ARM emulation checks the target code path. A physical replay measures a device. A developer playing can evaluate controls. Only an actual player's unaided choices answer the questions above. Replay length and simulated ticks cannot establish a campaign length.
 

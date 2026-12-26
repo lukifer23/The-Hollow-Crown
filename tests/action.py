@@ -1,4 +1,4 @@
-"""The action schedule is a rolling window of feature releases, not calendar blocks."""
+"""Check every rolling window, including intermediate content releases."""
 from pathlib import Path
 import re
 
@@ -8,14 +8,28 @@ def windows(releases, encounters):
             if encounters.isdisjoint(releases[n:n + 3])]
 
 
+def schedule(roadmap):
+    # The active roadmap names intermediate releases directly. Whole chapters
+    # may use ranges. Ignore historical anchors and infer no exemptions here.
+    active = roadmap.partition("## Earlier section links")[0]
+    labels = re.findall(r"\b1\.(\d{2})([a-z]?)\b", active)
+    last = max(int(n) for n, suffix in labels)
+    assert last >= 86, "Keep the full schedule through Goodnight, Everybody"
+    editions = {(n, "") for n in range(33, last + 1)}
+    editions.update((int(n), suffix) for n, suffix in labels if suffix and int(n) >= 33)
+    return [f"1.{n}{suffix}" for n, suffix in sorted(editions)]
+
+
 def main():
     page = Path("docs/roadmap/action.md").read_text()
-    releases = [f"1.{i}" for i in range(33, 87)]
-    releases.insert(2, "1.34a")
+    roadmap = Path("docs/ROADMAP.md").read_text()
+    releases = schedule(roadmap)
     exemptions = re.search(r"passes \*\*(.+?)\*\* are outside", page)
     assert exemptions, "Identify releases which add no gameplay"
     exempt = re.findall(r"1\.\d+[a-z]?", exemptions[1])
-    assert exempt == "1.34 1.43 1.52 1.59 1.62 1.71 1.77 1.85".split()
+    assert exempt == [r for r in releases if r in exempt]
+    # Retain earlier exclusions and require deliberate review of any new one.
+    assert exempt == "1.34 1.43 1.43a 1.43b 1.44b 1.52 1.59 1.62 1.71 1.77 1.85".split()
     content = [r for r in releases if r not in exempt]
     encounters = set()
     for row in page.splitlines():
@@ -27,10 +41,12 @@ def main():
         encounters.add(name)
     gaps = windows(content, encounters)
     assert not gaps, gaps
-    # A flight alone at the finale, or no fight between the trials and magic,
-    # would break the guarantee even though nearby groups of three pass.
-    for essential in ("1.36", "1.42"):
+    for essential in ("1.36", "1.42", "1.44a"):
         assert windows(content, encounters - {essential})
+    assert "1.34a" in content
+    # A newly named feature between the Fair and the ship has to count too.
+    sample = schedule(roadmap.replace("## Earlier section links", "1.45a\n## Earlier section links"))
+    assert ["1.45", "1.45a", "1.46"] in windows([r for r in sample if r not in exempt], encounters)
     print(f"PASS {len(content) - 2} rolling windows in {len(content)} planned content releases")
 
 
