@@ -269,6 +269,10 @@ static void menu(Game *g, Cmd c) {
         potChoiceInput(g, c.hit);
         return;
     }
+    if (g->page == WATCH_PAGE) {
+        watchInput(g, c.hit);
+        return;
+    }
     if (g->page == CLASS_PAGE) {
         classInput(g, c.hit);
         return;
@@ -781,6 +785,7 @@ static void playTick(Game *g, Cmd c) {
     hillTick(g);
     postTick(g);
     warmTick(g);
+    kindTick(g);
     if (g->saved)
         g->saved--;
     if (g->respond)

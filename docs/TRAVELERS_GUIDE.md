@@ -2479,6 +2479,29 @@ Saltwake is a walk south from Brindlewick on the salt road, and it's open from y
 
 </details>
 
+## Six Kinds of Dragon
+
+**You need to have been to Warm Rock** and given Parcel the letter. Then see Ivi in Hearthvale. There's nothing in this story to fight.
+
+![Four pictures of dragons: a black one lighting a lamp in the forest, a silver one with a row of gold buttons, a pale blue one counting knots in the snow, and all six in a row on a hill with somebody behind an easel](shots/sixkinds/sixkinds.jpg)
+
+* **Six dragons have gone visiting.** Your journal says where each of them is, and Wonder will light the way. You can see them in any order.
+* **Sit very still.** Press A beside a dragon, and then only watch. Every so often they'll do something. Press A while they're doing it, and it goes in the book.
+* **Three things each.** The card has a hint for each one. If you miss it, it comes round again. There's no clock, and you can come back later.
+* **One of them can't come out.** She's minding the eggs, so you'll have to go to her.
+* **Then go up Hop Hill,** where Ivi has set up her easel. She only needs everybody to keep still.
+
+| Kind | Who | Where |
+|---|---|---|
+| Brassback | Parcel | By the ferry in Bellbough |
+| Coalsnout | Nan Scorch | Blackroot, near Wick |
+| Eggshell | Bluebell | Warm Rock, with the eggs |
+| Windfall | Rusty | The orchard at Windmere |
+| Silverside | Fizz | Bellwater, outside the inn |
+| Frostfern | Sleet | The White Spine, by the rope walk |
+
+Afterward they're at home some days and visiting on others. You can sit with any of them whenever you like.
+
 ## Warm Rock
 
 **You need to finish the Old Post Roads.** Joss has a letter for whoever lit those lamps. He's by the ferry in Bellbough. There's nothing in this story to fight.

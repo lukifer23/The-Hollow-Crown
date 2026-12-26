@@ -8,6 +8,8 @@ typedef struct {
 static const Notice notices[] = {
     [Q_STARS] = {"There's a bit of the night with NO STARS IN IT. Rime keeps staring at it. She's packed a lunch. Could somebody come up?   - Yara",
                  "On the White Spine, ask Yara about the gap in the stars."},
+    [Q_KINDS] = {"WANTED: somebody who can sit VERY still. I have six empty pages, and they all say DRAGON. Bring a pencil.   - Ivi",
+                "Ask Ivi, west of the road in Brindlewick."},
     [Q_WARM] = {"I'VE FINISHED MY LETTER. It's for whoever put those lamps on. Who's going that way? Mind the ink, it's a bit wet.   - Joss",
                 "Ask Joss, by the ferry in Bellbough."},
     [Q_POST] = {"SIX LETTERS, SLIGHTLY LATE. Would anybody with a small dragon please come? I can hear a kettle under the tower.   - Auntie Billow",
@@ -125,6 +127,8 @@ int leadFirst(const Save *p, int id) {
         return leadFirst(p, Q_DEEP);
     if (id == Q_CITY && !(p->coast & TOLD_MARRAM))
         return leadFirst(p, Q_COAST);
+    if (id == Q_KINDS && !kindsOpen(p))
+        return leadFirst(p, warmOpen(p) ? Q_WARM : postFirst(p));
     if (id == Q_WARM && !warmOpen(p))
         return leadFirst(p, postFirst(p));
     if (id == Q_POST && postFirst(p) != Q_POST)

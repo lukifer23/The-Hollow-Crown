@@ -240,6 +240,7 @@ typedef struct {
     int toastTill, quietTill, cocoaTill;
     uint16_t wildLife[WILD_PAGES]; // Eight neighbors, and the frames they go in. See wilds.h.
     unsigned frames;
+    unsigned kinds; // Six kinds of dragon. See kinds.h.
     unsigned warm; // Warm Rock. See warmrock.h.
     unsigned post; // The old post roads. See postroads.h.
     unsigned hop; // Flying lessons, and how big Cinder is. See hophill.h.

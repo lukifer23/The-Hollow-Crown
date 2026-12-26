@@ -6,9 +6,9 @@
 
 Walk, ride, glide and fly through an original 3D world. It's one player, made for children, and never needs the internet.
 
-* **54 stories** to follow, or ignore. Most have a way through without fighting, and anything dangerous has a red sign on it.
+* **55 stories** to follow, or ignore. Most have a way through without fighting, and anything dangerous has a red sign on it.
 * **35 waybells** to travel by, 20 fish to find, ten dinners to discover, eight businesses to own part of and a palace under the rug to fill.
-* **127 people and friends** to meet, and a book with a page for each of them.
+* **131 people and friends** to meet, and a book with a page for each of them.
 * **Four animals who are always pleased to see you,** a horse who comes when he's called, and dragons.
 * **No getting stuck.** Click a stick and it'll suggest five things to do, and light the way to whichever you pick.
 * **Nothing to buy** with real money, and nobody else can talk to whoever's playing.
@@ -24,6 +24,8 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 | Read or change the code | [How it's made](#engineering) |
 
 ## A look around
+
+![Four pictures of dragons: a black one lighting a lamp in the forest, a silver one with a row of gold buttons, a pale blue one counting knots in the snow, and all six in a row on a hill with somebody behind an easel](docs/shots/sixkinds/sixkinds.jpg)
 
 ![Four pictures of Warm Rock after dark: the round valley with a big golden dragon, three very small dragons on their mats, Cinder beside a silver dragon in the bath, and six dragons in a row looking at nine little lamps](docs/shots/warmrock/warmrock.jpg)
 
@@ -125,6 +127,7 @@ Walk, ride, glide and fly through an original 3D world. It's one player, made fo
 
 | Version | What changed |
 |---|---|
+| **1.31 · Six Kinds of Dragon** | Ivi's book has six pages that only say DRAGON. Sit very still, wait, and write down what each of them does. Then get all six to stand in a row for one picture. |
 | **1.30 · Safe and Sound Again** | No new story, and a lot of old things put right. You hold your sword properly, everybody looks at you when they talk, you can read what you've been given, and the game starts over a second sooner. |
 | **1.29 · Warm Rock** | Joss has written back, and somebody's come to fetch it. Past the end of the old road there are six post dragons, three baths, five eggs, and a very small class that needs a teacher. |
 | **1.28 · The Old Post Roads** | A new campaign. There's a kettle on under the old tower, and a snail called Express with six letters that are three hundred years late. Sort them, light the old road, and take them to whoever's there now. |

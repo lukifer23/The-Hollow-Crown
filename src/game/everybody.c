@@ -51,6 +51,12 @@ bool folkMet(const Save *p, int k) {
         return p->gully & MET_POCKET;
     case NOUGHT:
         return p->isles & MET_NOUGHT;
+    case BLUEBELL:
+        return kindNoted(p, KIND_BLUEBELL);
+    case RUSTY:
+    case FIZZ:
+    case SLEET:
+        return kindNoted(p, KIND_RUSTY + f->site - RUSTY);
     default:
         return metBefore(p, f->site) || (!f->pet && newsFrom(p, f->site));
     }
@@ -114,6 +120,7 @@ static void greet(Game *g, int k) {
 // changes nothing else. The next save picks it up.
 void sayHello(Game *g, int site) {
     int first = -1;
+    site = kindFolk(site); // It's the same dragon, wherever they've got to
     if ((site == GARDEN_MATE || site == INDOOR_MATE || site == WALK_MATE) && partnerOf(&g->p) >= 0)
         site = JUNIPER + partnerOf(&g->p);
     for (int k = 0; k < FOLK_PAGES; k++) {

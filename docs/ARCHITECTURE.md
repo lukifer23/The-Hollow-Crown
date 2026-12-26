@@ -1341,3 +1341,13 @@ The dragons are Cinder's model in other colors. `drakeCoat` lends one drawing si
 * **`Start-up:` in the log** says how long each part of starting took.
 * **How a blade is carried** is `carriedBlade` in [fencing.c](../src/render/fencing.c). `gait.trail` goes from 0, at your side, to 1, streaming out behind, and `trailBlade` in [motion.c](../src/game/motion.c) eases it.
 * **There's room to grow.** Tunes have eight words in the save, so 256 of them, under tags `0x200053` to `0x200057`. The board can hold any number of stories and 128 side notices.
+
+## Six kinds of dragon
+
+[kinds.c](../src/game/kinds.c) has the story and the sitting still. [kindplan.c](../src/game/kindplan.c) says who's where and what's written about them, and [render/kinds.c](../src/render/kinds.c) draws what they do.
+
+`p->kinds` is 20 bits, under save tag `0x200058`: asked, eighteen notes, and the picture.
+
+`kindAct` says what a dragon is doing from the clock alone. The drawing, the card and the tests all ask it, so what you see is always what gets written down. `kindPlace` says where each dragon is today, and nothing else decides that.
+
+**Words in a save go in the order of their numbers.** The reader stops at one that's out of order, so a new one goes where its number says and not beside whatever it's like.

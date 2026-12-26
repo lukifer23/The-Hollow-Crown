@@ -14,7 +14,7 @@ static Save onHopHill(unsigned bits) {
 }
 static void start(unsigned bits) {
     t = (Game){.p = onHopHill(bits), .opt = {.mode = 1}};
-    t.p.post = t.p.warm = 0; // That comes after
+    t.p.post = t.p.warm = t.p.kinds = 0; // That comes after
     resume(&t, t.p);
     t.p.x = 0, t.p.z = -18.4f, t.page = PLAY;
     step(&t, (Cmd){0});
@@ -125,7 +125,7 @@ static void lessonTwo(void) {
     // Something nice, once a day and no more, if you go for a walk
     Save q = t.p;
     t = (Game){.p = beenEverywhere(), .opt = {.mode = 1}};
-    t.p.post = t.p.warm = 0, t.p.hop = q.hop, t.p.flags |= COMPANION, t.p.resting = 0, t.p.area = FIELD, t.p.riding = 0;
+    t.p.post = t.p.warm = t.p.kinds = 0, t.p.hop = q.hop, t.p.flags |= COMPANION, t.p.resting = 0, t.p.area = FIELD, t.p.riding = 0;
     int gifts = 0, had = 0;
     for (int day = 0; day < 2; day++) {
         for (int i = 0; i < 60 * 200; i++) {

@@ -52,7 +52,7 @@ bool warmBlocks(const Game *g, int area, float x, float z, float r) { // They're
         return false;
     const bool away = warmAway(&g->p) || g->warm.look;
     for (int i = 0; i < 3; i++)
-        if ((!away || !i) && dist(x - warmDragons[i].x, z - warmDragons[i].z) < warmDragons[i].r + r)
+        if ((!away || !i) && (!i || kindPlace(&g->p, i) == WARM_ROCK) && dist(x - warmDragons[i].x, z - warmDragons[i].z) < warmDragons[i].r + r)
             return true;
     for (int i = 0; i < LITTLES && !away; i++)
         if (dist(x - warmLittles[i].x, z - warmLittles[i].z) < warmLittles[i].r + r)
@@ -75,7 +75,7 @@ bool warmSiteOpen(const Save *p, int site) {
     if (site == WARM_EDGE)
         return k & READ_REPLY;
     if (site == SCORCH || site == LITTLE_ONES)
-        return !warmAway(p);
+        return !warmAway(p) && (site != SCORCH || kindPlace(p, KIND_NAN) == WARM_ROCK);
     return true;
 }
 

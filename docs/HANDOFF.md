@@ -1,12 +1,12 @@
-# The Hollow Crown · 1.30 · Safe and Sound Again
+# The Hollow Crown · 1.31 · Six Kinds of Dragon
 
-<!-- tekkos -->**1.30 is built and tested.** This is what each Tekko has.
+<!-- tekkos -->**1.31 is built and tested.** This is what each Tekko has. The journey was played on the second from a test folder, before the game was installed anywhere.
 
-| Tekko | It has | For 1.30 |
+| Tekko | It has | For 1.31 |
 |---|---|---|
-| Original | [1.30](VALIDATION.md#physical-130) | Installed, and played a whole journey |
+| Original | [1.31](VALIDATION.md#physical-131) | Installed and started |
 | Second | [1.28](VALIDATION.md#physical-128) | Not plugged in this time |
-| Third | [1.30](VALIDATION.md#physical-130) | Installed and started |
+| Third | [1.31](VALIDATION.md#physical-131) | Installed and started |
 
 When one comes back: copy its saves off, install the newest build and run the short check. What comes next is in [the plan](ROADMAP.md).<!-- /tekkos -->
 
@@ -15,6 +15,16 @@ Use README for commands, ARCHITECTURE for save ownership, VALIDATION for measure
 **What each one kept, up to 1.28.** [Since then](TEKKO.md#kept-since-128). The original Tekko had [1.28](VALIDATION.md#physical-128), with 1.27 under `.pre-128`, 1.26 under `.pre-127`, 1.25 under `.pre-126`, 1.24 under `.pre-125`, 1.23 under `.pre-124`, 1.22 under `.pre-123`, 1.11 under `.pre-122`, 1.10 under `.pre-111`, 1.07 under `.pre-110`, 1.06 under `.pre-107`, 1.05 under `.pre-106`, 1.04 under `.pre-105`, 1.03 under `.pre-104`, 0.994 under `.pre-103`, 0.993 under `.pre-0994`, 0.992 under `.pre-0993`, 0.991 under `.pre-0992`, 0.99 under `.pre-0991`, 0.97 under `.pre-099` and 0.94 under `.pre-097`. The [third](VALIDATION.md#physical-110) has 1.10, with 1.09 under `.pre-110`, 1.08 under `.pre-109`, 1.05 under `.pre-108`, 0.94 under `.pre-105`, 0.93 under `.pre-094` and 0.76 under `.pre-093`. The [second](VALIDATION.md#physical-128) had 1.28, with 1.27 under `.pre-128`, 1.26 under `.pre-127`, 1.25 under `.pre-126`, 1.24 under `.pre-125`, 1.23 under `.pre-124`, 1.22 under `.pre-123`, 1.21 under `.pre-122`, 1.20 under `.pre-121`, 1.19 under `.pre-120`, 1.18 under `.pre-119`, 1.17 under `.pre-118`, 1.16 under `.pre-117`, 1.15 under `.pre-116`, 1.14 under `.pre-115`, 1.13 under `.pre-114`, 1.12 under `.pre-113`, 1.11 under `.pre-112`, 1.10 under `.pre-111`, 1.09 under `.pre-110`, 1.08 under `.pre-109`, 1.07 under `.pre-108`, 1.03 under `.pre-107`, 1.01 under `.pre-103`, 0.97 under `.pre-101` and 0.76 under `.pre-097`. Each keeps its older game and saves under `.pre-076`. All three use /home/player/hollow-crown-preview and a reversible [menu tile](TEKKO.md#home-menu). Down three times from Barrelwing, then A. Doom is under X → Left → Native. 0.49 verified the letter and wing color, Gannet, both records and the east-first ferry. 0.50 verified both jumps on the courier route and a trip through the flock on the installed game. 0.51 verified an unarmed watchtower visit, the farm and Long Road. The 0.31 measurements cover the story, Fox, Long Road, Kestrel, Crossing and Ridge. The original unit's previous 0.67 game and verified data snapshot carry the suffix `.pre-069`. Preserve the older `.pre-093`, `.pre-092`, `.pre-091`, `.pre-090`, `.pre-089`, `.pre-088`, `.pre-087`, `.pre-086`, `.pre-085`, `.pre-084`, `.pre-083`, `.pre-082`, `.pre-081`, `.pre-080`, `.pre-079`, `.pre-078`, `.pre-077`, `.pre-076`, `.pre-075`, `.pre-074`, `.pre-073`, `.pre-072`, `.pre-071`, `.pre-071a`, `.pre-067`, `.pre-066`, `.pre-061`, `.pre-060`, `.pre-059`, `.pre-057`, `.pre-0531`, `.pre-052`, `.pre-051`, `.pre-050`, `.pre-049`, `.pre-047`, `.pre-046`, `.pre-045`, `.pre-0431`, `.pre-042`, `.pre-041`, `.pre-040`, `.pre-039`, `.pre-038`, `.pre-037`, `.pre-036`, `.pre-035`, `.pre-034` and `.pre-031` recovery pairs too. The second ran a 200-frame startup and walk with an isolated profile. On the third, story and score (0.63), signs and lamps (0.68) ran with temporary profiles. All three menu hashes matched on their last checks. Keep the previous preview, menu backups and original saves. Recheck device identity and supervisor state before any further work. Never interrupt a game or automate input into a real profile. The test runner uses a temporary directory and the package includes its command traces.
 
 ## Current build
+
+1.31 is Six Kinds of Dragon. See [validation](VALIDATION.md#131--six-kinds-of-dragon).
+
+* **[How it works](ARCHITECTURE.md#six-kinds-of-dragon).**
+* **`SIX="..."` with `build/sights`** photographs any dragon at any moment. See `tests/sights.c`.
+* **Windmere is nearly full:** 40,453 triangles out of 40,500. Take something away before adding anything.
+* **Save format 29.** 1.31 took tag `0x200058`. The next free save tag is `0x200059`, the next free job is 61, contact is `0x1002d` and furniture is `0x60027`.
+* The local archive is `build/archive/Long-Road-1.31.tar.gz`.
+
+## Previous build · 1.30
 
 1.30 has no new story. It's repairs, and there are more of them than you'd think. See [validation](VALIDATION.md#130--safe-and-sound-again).
 

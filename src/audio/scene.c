@@ -234,6 +234,8 @@ Soundscape listenTo(const Game *g) {
         s.theme = M_LONGROAD;
         s.wind = .18f;
         s.birds = 0;
+    } else if (g->page == WATCH_PAGE || (g->page == TALK && g->dialog >= KIND_SIT && g->dialog < KIND_PICTURE)) {
+        s.theme = M_SITSTILL;
     } else if (a == WARM_ROCK) {
         s.theme = g->page == CLASS_PAGE ? M_SMALLCLASS : M_WARMROCK;
         s.water = .22f * nearSound(p, -11.6f, .4f, 9);

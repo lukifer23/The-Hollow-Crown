@@ -145,6 +145,8 @@ void oldRoadChecks(void); // See postroads.c
 void oldRoadWalk(void);
 void oldRoadHome(void);
 void upHopHill(void);
+void kindChecks(void); // See kinds.c
+void kindWalk(void);
 void warmChecks(void); // See warmrock.c
 void mannersChecks(void); // See manners.c
 void warmWalk(void);

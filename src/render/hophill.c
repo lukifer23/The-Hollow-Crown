@@ -447,7 +447,7 @@ static void lamps(const Game *g, float t) {
         if (p->hop & (unsigned)LAMP_LIT << i)
             glowPool(HOP_HILL, hillLamps[i].x, hillLamps[i].z, 2.3f, 90, 0xffd27a);
 }
-static void breath(V from, V to, float u) { // Hardly a flame at all
+void lampBreath(V from, V to, float u) { // Hardly a flame at all
     const int first = nv;
     for (int i = 0; i < 6; i++) {
         const float v = clamp(u * 1.4f - .08f * i, 0, 1);
@@ -488,7 +488,7 @@ void hillCinder(const Game *g, float t) {
     }
     if (h->puff && h->puff < BREATH_TICKS - 8) {
         const HillPoint far = roadLampTop(h->target), *k = area == OLD_ROAD ? &far : hillLamps + h->target;
-        breath((V){h->x + .6f * size * sinf(h->yaw), h->y + 1.35f * size, h->z + .6f * size * cosf(h->yaw)}, (V){k->x, 2.3f, k->z}, 1 - h->puff / (float)(BREATH_TICKS - 8));
+        lampBreath((V){h->x + .6f * size * sinf(h->yaw), h->y + 1.35f * size, h->z + .6f * size * cosf(h->yaw)}, (V){k->x, 2.3f, k->z}, 1 - h->puff / (float)(BREATH_TICKS - 8));
     }
     stats.actors++;
 }
@@ -512,6 +512,7 @@ void hillScene(const Game *g) {
     }
     figure(g, billowLook, (V){-3.6f, 0, -13.3f}, .5f, 6, 181);
     hillCinder(g, t);
+    kindRowScene(g, t);
 }
 bool hillCamera(const Game *g) {
     const HillTrip *h = &g->hill;

@@ -255,7 +255,7 @@ static void onTheRoad(char *list) {
         float x, z, face, ex, ey, ez, ew, ep;
         assert(sscanf(s, "%39s %x %f %f %f %19s %d %d %f %f %f %f %f", name, &bits, &x, &z, &face, what, &n, &clock, &ex, &ey, &ez, &ew, &ep) == 13);
         Save p = everywhere;
-        p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL, p.post = bits, p.warm = 0;
+        p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL, p.post = bits, p.warm = p.kinds = 0;
         p.area = !strcmp(what, "road") || !strcmp(what, "puff") || !strcmp(what, "end") ? OLD_ROAD : SORTING_ROOM, p.x = x, p.z = z, p.yaw = face, p.clock = clock;
         p.flags |= COMPANION, p.resting = 0;
         static Game h;
@@ -274,6 +274,46 @@ static void onTheRoad(char *list) {
                 step(&h, (Cmd){0});
         }
         h.notice = 0;
+        for (int i = 0; i < 12; i++)
+            __real_frame(&h);
+        where = (V){ex, ey, ez}, toward = ew, tipped = ep, placed = ey != 0;
+        __real_frame(&h);
+        placed = false;
+        picture(name);
+    }
+}
+// SIX="..." is six kinds of dragon, with p->kinds. "watch" n is ten times who, and which act. "talk" n counts from KIND_SIT. u is how far through
+static void withSix(char *list) {
+    for (char *s = strtok(list, ";"); s; s = strtok(NULL, ";")) {
+        char name[40], what[20];
+        int n, clock, area;
+        unsigned bits;
+        float x, z, face, u, ex, ey, ez, ew, ep;
+        assert(sscanf(s, "%39s %x %d %f %f %f %19s %d %d %f %f %f %f %f %f", name, &bits, &area, &x, &z, &face, what, &n, &clock, &u, &ex, &ey, &ez, &ew, &ep) == 15);
+        Save p = everywhere;
+        p.kinds = bits, p.area = area, p.x = x, p.z = z, p.yaw = face, p.clock = clock, p.sunrises = 1;
+        p.flags |= COMPANION, p.resting = 0;
+        static Game h;
+        h = (Game){.p = p, .opt = {.mode = 1, .res = 2, .steady = true}};
+        resume(&h, h.p);
+        h.p.x = x, h.p.z = z, h.p.yaw = h.face = face, h.page = PLAY;
+        for (int t = 0; t < 40; t++)
+            step(&h, (Cmd){0});
+        const bool watch = !strcmp(what, "watch"), talk = !strcmp(what, "talk");
+        const int who = watch ? n / 10 : n;
+        if (watch || (talk && who < KIND_COUNT)) {
+            const Site *k = sites + KIND_SIT + who;
+            h.p.area = k->area, h.p.x = k->x, h.p.z = k->z;
+        }
+        if (talk)
+            interact(&h, KIND_SIT + n), h.speaking = 400, h.kinds.flash = h.kinds.flash ? (int)(PICTURE_TICKS * (1 - u)) : 0;
+        else if (watch)
+            h.page = WATCH_PAGE, h.kinds.who = who;
+        else if (!strcmp(what, "map"))
+            h.page = MAP;
+        h.notice = 0;
+        if (n >= 0 && who < KIND_COUNT)
+            h.poseTime = KIND_TURN * (30 + (watch ? n % 10 : 0)) + KIND_REST + (int)(KIND_ACT * u) - 97 * who;
         for (int i = 0; i < 12; i++)
             __real_frame(&h);
         where = (V){ex, ey, ez}, toward = ew, tipped = ep, placed = ey != 0;
@@ -338,7 +378,7 @@ static void atWarmRock(char *list) {
         float x, z, face, ex, ey, ez, ew, ep;
         assert(sscanf(s, "%39s %x %f %f %f %19s %d %d %f %f %f %f %f", name, &bits, &x, &z, &face, what, &n, &clock, &ex, &ey, &ez, &ew, &ep) == 13);
         Save p = everywhere;
-        p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL, p.post = POST_BITS, p.warm = bits;
+        p.hop = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP | STOOD_TALL, p.post = POST_BITS, p.warm = bits, p.kinds = 0;
         p.area = !strcmp(what, "ferry") ? OLD_ROAD : !strcmp(what, "map") && n ? n : WARM_ROCK, p.x = x, p.z = z, p.yaw = face, p.clock = clock;
         p.flags |= COMPANION, p.resting = 0;
         static Game h;
@@ -470,6 +510,10 @@ bool __wrap_frame(Game *g) {
         int from, to;
         assert(sscanf(getenv("CHAT"), "%d %d", &from, &to) == 2);
         helloAll(from, to);
+        exit(0);
+    }
+    if (getenv("SIX")) {
+        withSix(strdup(getenv("SIX")));
         exit(0);
     }
     if (getenv("WARM")) {

@@ -67,6 +67,7 @@ static void floodLayout(int area, int startZ, int chair) {
     g.p.hop = area == HOP_HILL ? SAW_HILL | MET_BILLOW : area == SORTING_ROOM || area == OLD_ROAD || area == WARM_ROCK ? SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND | EVERY_HILL_LAMP : 0;
     g.p.post = area == SORTING_ROOM || area == OLD_ROAD || area == WARM_ROCK ? POST_BITS : 0;
     g.p.warm = area == OLD_ROAD || area == WARM_ROCK ? WARM_BITS : 0;
+    g.p.kinds = 0;
     g.p.lake = SAW_OSIER | 7u * RAISED | 7u * SAW_LAKE | MY_BOAT;
     g.p.ember = EMBER_BITS;
     g.p.deep = DEEP_BITS;
@@ -185,6 +186,18 @@ static void floodLayout(int area, int startZ, int chair) {
             if (mine >= 0)
                 reached[mine] = true;
             g.p.warm = done;
+        }
+        if (area == WARM_ROCK || area == HOP_HILL || area == BELLBOUGH || area == BLACKROOT || area == WINDMERE || area == BELLWATER || area == SPINE) { // Six dragons, out, up on the hill, and home
+            static const unsigned when[] = {KINDS_ASKED, KINDS_ASKED | EVERY_NOTE, KIND_BITS};
+            const unsigned done = g.p.kinds;
+            const int day = g.p.sunrises;
+            for (int k = 0; k < 3; k++) {
+                g.p.kinds = when[k], g.p.sunrises = 0;
+                int mine = occupied(&g, area, x, z, .32f) ? -1 : nearest(&g);
+                if (mine >= 0)
+                    reached[mine] = true;
+            }
+            g.p.kinds = done, g.p.sunrises = day;
         }
         if (area == HIGH_TIDE) { // While it's cross, and when it isn't
             const unsigned done = g.p.wave;

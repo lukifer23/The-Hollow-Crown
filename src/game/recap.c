@@ -48,7 +48,7 @@ enum Plate {
     WINDOW_PLATE,
     VOICE_PLATE,
     COAT_PLATE,
-    PLATES = SMILE_PLATE + 1
+    PLATES = STILL_PLATE + 1
 };
 _Static_assert(COAT_PLATE + 1 == TABLE_PLATE, "The last five follow on");
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
@@ -197,6 +197,10 @@ static Prints witnessed(const Save *p) {
         saw(&pages, TOAST_PLATE);
     if (p->warm & LAMPS_SEEN)
         saw(&pages, SMILE_PLATE);
+    if (p->kinds & EVERY_NOTE)
+        saw(&pages, KINDS_PLATE);
+    if (p->kinds & KINDS_DRAWN)
+        saw(&pages, STILL_PLATE);
     return pages;
 }
 
@@ -1222,13 +1226,27 @@ static StoryCard byTheSmile(const Save *p) {
                        "I read them Joss's letter, and then I read it again. Then we all looked at nine little lamps, a long way off. They'd thought we'd all gone.",
                        "Can somebody have two homes?"};
 }
+static StoryCard moreToItThanThat(const Save *p) {
+    StoryCard card = {KINDS_PLATE, Q_KINDS, "More to it than that",
+                      "Ivi had six pages that only said DRAGON. They're not all the same. You find that out if you sit down, keep quiet, and wait to see what they do.",
+                      "Who do you know who's one of a kind?"};
+    if ((p->kinds & EVERY_NOTE) == EVERY_NOTE)
+        card.question = "Bun, scarf, hedgehog, rake, towel, knot. Who did each one belong to?";
+    return card;
+}
+static StoryCard nobodyKeptStill(const Save *p) {
+    (void)p;
+    return (StoryCard){STILL_PLATE, Q_KINDS, "Nobody kept still",
+                       "Six dragons in a row on Hop Hill, and all they had to do was keep still. Rusty sneezed. Ivi says it's the best page in the book.",
+                       "Is a picture better when it goes a bit wrong?"};
+}
 StoryCard storyCard(const Save *p, int row) {
     static StoryCard (*const compose[])(const Save *) = {
         sunrise, chimes,      towpath, millRecord, pupils,     band,       flight,    doors,
         post,    meal,        letter,  coast,      shellHouse, shepherd,   lastWatch, almanac,
         cradle,  heronMemory, sixFeet, whiteStag,  nurserySky, secondKnock,
         nightRoad, bellInWater, nobodyTrod, riverKeeper, deepSleeper, holdStill, crossHedges, oneWord, bootsOnTheStep, bigCopper,
-        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope, sameRoad, gapInTheStars, readyOrNot, notAHouse, fiveLegs, middleHighLow, inCaseSomebodyCame, whoStandsBehindWhom, tryingNotToLaugh, startingWithTheWashingUp, veryGoodLantern, kitesBoatsTrainsAndCake, theOneWhoWentFirst, readyOrNotHereICome, theOnesThatAreUs, slightlyLate, somebodyLitTheirs, warmAsToast, byTheSmile};
+        warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope, sameRoad, gapInTheStars, readyOrNot, notAHouse, fiveLegs, middleHighLow, inCaseSomebodyCame, whoStandsBehindWhom, tryingNotToLaugh, startingWithTheWashingUp, veryGoodLantern, kitesBoatsTrainsAndCake, theOneWhoWentFirst, readyOrNotHereICome, theOnesThatAreUs, slightlyLate, somebodyLitTheirs, warmAsToast, byTheSmile, moreToItThanThat, nobodyKeptStill};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
     const Prints pages = witnessed(p);
     if (p->again && row) { // Second in the book, so the last page is still the latest news

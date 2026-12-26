@@ -101,6 +101,7 @@ compare("topsy", "holdOnToYourHat topsy goodbye shoesForYourHead helloAtLast the
 compare("um", "justSayUm um whatsername notTheSame twoTheSame aQuarterOfIt allOfIt biggerInside youreHot youCameForMe underTheRug flops numberNine".split())
 compare("dayout", "pipKnowsYou onAnOuting cloudFallenDown waterInAHole hungProperly bigStoneHoot havingASit hotDinners allGotNames goesInAndOut cameForSupper everybodyHeard".split())
 compare("flyinglessons", "overTheStile auntieBillow offTheTopStep aLovelyTurnip someGlasses mindTheCurtains howBigIsCinder tallerThanTheDoor bigOnTheBell".split())
+compare("sixkinds", "sixBlankPages somebodysAtTheFerry countsTheLetters withoutLooking itsOctober theNicestThing veryLongTowel aGardenOfFrost twiceTheSize everybodyKeepStill nobodyKeptStill seeAlsoEverybody".split())
 compare("warmrock", "myBestHandwriting mindThePaving warmAsToast tailPlease threeAahs ting whatWouldItLike againAgain onlyForAMinute everybodyCopies aVerySmallClass readItAgain allInARow itsUs".split())
 compare("postroads", "whoAreTheLampsFor thereIsAKettle theFastOnes waxAndStamp notMuchOfIt aCrinkle asFarAsTheLight aBiggerBasket theyAllFit somebodyLitTheirs".split())
 compare("hereicome", "somethingLoud everybodyCame theDarkBit justEyes shhh doYouKnowWhatElse sayItWithUs hereICome everythingThereIs joinThemUp whatsItCalled theOnesThatAreUs".split())

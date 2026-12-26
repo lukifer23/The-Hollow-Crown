@@ -140,6 +140,8 @@ const Chapter *chapter(const Save *p, int quest) {
         return coastChapter(p);
     if (quest == Q_MEETING)
         return meetingChapter(p);
+    if (quest == Q_KINDS)
+        return kindChapter(p);
     if (quest == Q_WARM)
         return warmChapter(p);
     if (quest == Q_POST)
@@ -258,6 +260,9 @@ const Task *localTask(const Game *g, int quest) {
     const Chapter *c = chapter(p, quest);
     if (p->area == UNDERFAIR || (quest == Q_AMBER && p->area == FIELD))
         return fairGoal(g, quest);
+    const Task *kind = ifKnown(kindTask(p, quest));
+    if (kind)
+        return kind;
     const Task *warm = ifKnown(warmTask(p, quest));
     if (warm)
         return warm;

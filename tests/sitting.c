@@ -164,7 +164,7 @@ static void sit(const Save *p, int site, const char *name) {
             g.p.yaw = who.angle + PI - .3f, g.view.orbit = 0;
             g.view.x = who.feet.x - 1.7f * sinf(g.p.yaw), g.view.z = who.feet.z - 1.7f * cosf(g.p.yaw), g.view.y = who.feet.y + 1.4f;
         }
-        g.poseTime = site == DABBLE ? 260 : 200; // Mid-blink at the usual moment
+        g.poseTime = site == DABBLE ? 260 : site >= KIND_SIT && site < KIND_HOME ? KIND_TURN * KIND_NOTES * 2 + 66 - 97 * (site - KIND_SIT) : 200; // Mid-blink at the usual moment
         g.tick = 200;
         g.speaking = 200;
         g.folk[actorIndex(site) < 0 ? 0 : actorIndex(site)].at = (Point){s.x, s.z};
@@ -239,7 +239,7 @@ bool __wrap_frame(Game *g) {
         {"barley", BARLEY_KEEPER, .day = 1}, {"tumble", TUMBLE, .day = 1}, {"crumb", CRUMB_BAKER, .day = 1}, {"fret", FRET, .day = 1},
         {"galosh", GALOSH, .day = 1}, {"vellum", VELLUM, .day = 1}, {"plum", BOSUN_PLUM, .day = 1}, {"titter", TITTER, .day = 1},
         {"teasel", TEASEL, .day = 1}, {"rill", RILL_BUILDER, .day = 1}, {"rue", LITTLE_RUE, .day = 1}, {"nell", NELLS_WINDOW, .day = 1},
-        {"parcel", PARCEL, 0, {4.4f, .03f, -14.2f}, 2.5f, 3.6f, PI - .75f, 1}, {"scorch", SCORCH, 0, {-3.4f, .03f, 10.8f}, 2.5f, 3.6f, PI + 2.95f, 1}, {"little_ones", LITTLE_ONES, 0, {0, 0, 6.8f}, .55f, 1.35f, PI + .3f, 1},
+        {"parcel", PARCEL, 0, {4.4f, .03f, -14.2f}, 2.5f, 3.6f, PI - .75f, 1}, {"scorch", SCORCH, 0, {-3.4f, .03f, 10.8f}, 2.5f, 3.6f, PI + 2.95f, 1}, {"bluebell", BLUEBELL, 0, {14.2f, .03f, 9.6f}, 2.5f, 3.6f, PI - .55f, 1}, {"rusty", KIND_SIT + KIND_RUSTY, 0, {8.6f, .03f, 20}, 2.5f, 3.6f, PI - .35f, 1}, {"fizz", KIND_SIT + KIND_FIZZ, 0, {15.4f, .03f, 12.3f}, 2.5f, 3.6f, PI - .4f, 1}, {"sleet", KIND_SIT + KIND_SLEET, 0, {.6f, .03f, -8}, 2.5f, 3.6f, PI + .95f, 1}, {"little_ones", LITTLE_ONES, 0, {0, 0, 6.8f}, .55f, 1.35f, PI + .3f, 1},
         {"express", EXPRESS, 0, {-2.55f, 1, .7f}, .42f, .74f, -.75f, 1}, {"billow", BILLOW, .day = 1}, {"nutmeg", NUTMEG, .day = 1}, {"bobbin", BOBBIN, .day = 1}, {"quoits", QUOITS, .day = 1}, {"bodge", BODGE, .day = 1}, {"parsnip", PARSNIP, 0, {4.3f, 0, -12.6f}, .95f, 1.55f, .6f, 1},
         {"dabble", DABBLE, .day = 1}, {"tiddle", TIDDLE, .day = 1}, {"spout", MRS_SPOUT, .day = 1}, {"bilge", BILGE, .day = 1},
         {"thimble", THIMBLE, .day = 1}, {"grub", GRUB, .day = 1}, {"pockets", POCKETS, .day = 1}, {"whatsername", WHATSERNAME, .day = 1}, {"doohickey", DOOHICKEY, .day = 1}, {"soandso", SOANDSO, .day = 1}, {"overhead", OVERHEAD, .day = 1}, {"upsy", UPSY, .day = 1}, {"loft", UNCLE_LOFT, .day = 1}, {"puff", SMALL_CLOUD, 0, {4.4f, 0, -4.2f}, .75f, 1.25f, PI + .3f, 1},
@@ -247,6 +247,7 @@ bool __wrap_frame(Game *g) {
         {"trumpet", OSIER_GOOSE, 0, {2.5f, 0, 6.75f}, .55f, 1.3f, PI + .6f, 1}};
     for (int i = 0; i < COUNT(extras); i++) {
         Extra e = extras[i];
+        p.kinds = e.site >= KIND_SIT && e.site < KIND_HOME ? KINDS_ASKED : 0; // Out visiting, or it's all steam
         if (e.site == NOUGHT)
             e.at = (V){sites[NOUGHT].x, 0, sites[NOUGHT].z};
         if (sites[e.site].area == FIELD)

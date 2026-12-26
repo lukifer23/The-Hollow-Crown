@@ -25,6 +25,9 @@ static const Color littles[LITTLES][6] = {
     {0xf2cf58, 0x3f78b8, 0xfff6d2, 0xffffff, 0x5aa0dc, 0x4f8fd0},  // Smudge
     {0xa88bd0, 0x6e5a9e, 0xf3e4f7, 0xfff0d0, 0xffb8c8, 0x8a6cba}}; // Doze
 
+const Color *postCoat(int i) {
+    return dragonCoats[i];
+}
 #define CUSHIONED .21f // How far up a cushion you sit
 static float speck(int i) {
     const float v = sinf(i * 37.91f + 5.7f) * 43758.547f;
@@ -297,6 +300,13 @@ void warmScene(const Game *g) {
     const bool away = warmAway(p) || g->warm.look;
     bellwingGrown(true);
     for (int i = 0; i < POST_DRAGONS; i++) {
+        if (i && kindPlace(p, i) != WARM_ROCK) // Gone to see somebody
+            continue;
+        if (i == KIND_BLUEBELL && p->kinds) {
+            kindMinder(g, t);
+            bellwingGrown(true);
+            continue;
+        }
         if (dist(warmDragons[i].x - eye.x, warmDragons[i].z - eye.z) > 48)
             continue;
         drakeCoat(dragonCoats[i]);

@@ -743,3 +743,13 @@ Hop Hill, 1.27.
 * **Nobody says it's Cinder's family.** They notice her tail is clean, and that's all.
 * **The eggs aren't ready.** They aren't sad or poorly, and there's no hurry.
 * **Two of the six have names so far.** The other four get theirs in 1.31.
+
+## Six Kinds of Dragon
+
+1.31. Everybody at Warm Rock has a name now, and somebody they've gone to see.
+
+* **They've each gone where their old letter was going.** They're delivering themselves.
+* **A kind isn't a family.** It's what somebody does when they sneeze. Nobody is asked who they're related to.
+* **Nobody says which kind Cinder is.** Ivi has left that page with only her name on it.
+* **Nobody is told off for moving.** Ivi asks them to keep still, nobody does, and she says it's the best page in the book.
+* **Two homes, still.** Some days they're out and some days they're in, and neither is the real one.

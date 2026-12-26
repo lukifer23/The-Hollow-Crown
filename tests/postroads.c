@@ -9,7 +9,7 @@ static const unsigned lessons = SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND
 static const unsigned sorted = ASKED_POST | SAW_OFFICE | MET_SORTER | SORTED_POST;
 static void start(unsigned bits, int area) {
     Save p = beenEverywhere();
-    p.hop = lessons, p.post = bits, p.warm = 0;
+    p.hop = lessons, p.post = bits, p.warm = p.kinds = 0;
     p.area = area, p.x = 0, p.z = area == OLD_ROAD ? -31.4f : area == SORTING_ROOM ? -4.2f : -18.4f, p.yaw = 0;
     const Save want = p;
     t = (Game){.p = p, .opt = {.mode = 1}};

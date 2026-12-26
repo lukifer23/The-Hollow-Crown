@@ -547,6 +547,33 @@ int main(int argc, char **argv) {
         }
         country = FIELD;
     }
+    if (MINE(332)) { // Six dragons, wherever they've got to, and all of them in a row
+        allowed = .02f;
+        for (int k = 0; k <= KIND_COUNT * KIND_NOTES; k++) {
+            const int who = k / KIND_NOTES, act = k % KIND_NOTES;
+            const bool row = k == KIND_COUNT * KIND_NOTES;
+            const KindSpot *s = kindSpots + who % KIND_COUNT;
+            country = row ? HOP_HILL : sites[KIND_SIT + who].area;
+            wide = deep = 60;
+            g = (Game){0};
+            g.p = (Save){.hp = 100, .weapon = SWORD, .area = country, .x = row ? 0 : s->x, .z = row ? -8 : s->z + 4, .flags = ARMED | DEED | HATCH, .drakeBond = 5, .hop = HOP_BITS & ~BROUGHT_ONE & ~GROWN_UP, .post = POST_BITS, .warm = WARM_BITS, .kinds = row ? KINDS_ASKED | EVERY_NOTE : KINDS_ASKED};
+            g.page = PLAY, g.poseTime = KIND_TURN * (KIND_NOTES * 3 + act) + KIND_REST + KIND_ACT * 6 / 10 - 97 * who;
+            eye = row ? (V){0, 2.6f, -9} : (V){s->x + 1, surface(country, s->x, s->z) + 2.2f, s->z + 5};
+            yaw = row ? 0 : PI;
+            nv = printCount = 0;
+            if (row)
+                kindRowScene(&g, g.poseTime * DT);
+            else if (who == KIND_BLUEBELL)
+                kindMinder(&g, g.poseTime * DT);
+            else
+                kindScene(&g, g.poseTime * DT);
+            assert(nv > 500);
+            scan("Six kinds of dragon", false, one ? 20 : 0);
+            places_++;
+        }
+        wide = deep = 1e9f;
+        country = FIELD;
+    }
     if (MINE(331)) { // Warm Rock, from the first morning to everybody up at the edge
         static const unsigned how[] = {GOT_REPLY | SAW_WARM, GOT_REPLY | SAW_WARM | MET_SCORCH, GOT_REPLY | SAW_WARM | MET_SCORCH | POOLS_RIGHT | EVERY_NEST, WARM_BITS & ~(LAMPS_SEEN | SOAKED), WARM_BITS, WARM_BITS};
         allowed = .012f;

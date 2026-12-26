@@ -103,7 +103,7 @@ Every new place is looked over before its full checks: nothing flat, nothing tha
 * [x] **1.28 · The Old Post Roads.** [A new campaign: six late letters, one very fast snail, and a road that comes back a lamp at a time](TRAVELERS_GUIDE.md#the-old-post-roads).
 * [x] **1.29 · Warm Rock.** [A dragon valley with nests, hot baths and a school for very small dragons](TRAVELERS_GUIDE.md#warm-rock).
 * [x] **1.30 · Safe and sound again.** [Everybody looks at you when they talk, nobody's talked over, and it starts sooner](VALIDATION.md#130--safe-and-sound-again).
-* [ ] **1.31 · Six kinds of dragon.** Each with a story and a page.
+* [x] **1.31 · Six kinds of dragon.** [Six dragons, eighteen things to write down and one picture](TRAVELERS_GUIDE.md#six-kinds-of-dragon).
 * [ ] **1.32 · Wings and weather.** Better flying: races, rescues and cloud caves.
 * [ ] **1.33 · The grumbling peak.** Sky fights and a very big storm. It's dangerous up there, and it can still be settled without a fight.
 * [ ] **1.34 · Room to grow.** Nothing new to find. Room in the towns, the saves and the storybook for everything below, and quicker saving. It comes first because it's easier now than later.

@@ -5688,3 +5688,64 @@ Times are in milliseconds.
 * **Installed on the original, over 1.29**, which is the one that played the journey. Its saves were copied off first. The saves were the same to the last byte after installing and starting. It started in 1,925 ms, and keeps 1.29 at `.pre-130`.
 * **The second wasn't plugged in when this was installed.** It has 1.28, and gets the newest build when it's back.
 * **Still to do by hand:** whether running with a sword feels as good as it looks, on a small screen in somebody's hands.
+
+## 1.31 · Six Kinds of Dragon
+
+Sit very still.
+
+![Four pictures of dragons: a black one lighting a lamp in the forest, a silver one with a row of gold buttons, a pale blue one counting knots in the snow, and all six in a row on a hill with somebody behind an easel](shots/sixkinds/sixkinds.jpg)
+
+### What's new
+
+* **The 55th story,** with two story cards and a tune.
+* **Four new dragons with names,** and all six out visiting.
+* **Eighteen things to see them do.** Three are only for that kind.
+* **Four new pages in the bestiary.** The notice is on the board, and the story is in the journal.
+
+A save has one new word in it. Older saves open as they were.
+
+### What the checks found before anybody else did
+
+* **Saving failed.** The new word was written just before an older one, and a save has to be in order. Two older kinds of word had the same mistake, waiting for the 129th page and the 97th tune. All three are in order now.
+* **Nobody was there.** The dragons were drawn with the Starless Isles, so you couldn't see them unless you'd finished that first. A journey played from the very beginning found it.
+* **The list of everybody stopped at 128 people.** There are 131 now, and room for more.
+* **Cinder stood in front of Bluebell.** The view looks round her.
+* **The leaves flickered** in Rusty's pile. They don't touch now.
+
+### Checks
+
+On a desktop computer. The ARM results are the handheld's own program run under emulation. What a real Tekko did is [below](#physical-131).
+
+* **Every route and check: 247 of 247,** and 247 of 247 with the memory and arithmetic checkers on.
+* **Pictures:** all five parts of the graphics checks, 129 different pictures among them, and all six parts of the visibility survey.
+* **Busy views:** all seven places are inside their limits, and no limit moved.
+* **Flashing:** nothing flashes, in 40,571 looks at every journey.
+* **Filming and jumps:** 67 people, none of them moving badly, and nobody jumps. 9,900 poses for whoever you're up against.
+* **Packaged journeys:** 128 of 128 play from start to finish with their rewards checked.
+* **Rough handling:** 10,746 moments from 128 journeys. 252,159 spoiled saves and none of them opened. Of 268,650 forged ones, 231,597 were refused and 37,053 opened and played safely.
+* **128 children** pressing everything for ten minutes each: nobody found a crash, a trap or a broken save. These are pretend children, made by a program.
+* **Looking at everything within reach,** from every moment of 44 of the 128 journeys: 217,333 things from 4,511 moments, and none of them caused any trouble. From this release it plays everything new, and a different third of the rest each time with a new shuffle. Three releases in a row cover them all.
+* **Words:** 14,201 lines read, no slips.
+* **Old saves:** every layout since the first opens.
+* **ARMv7, under emulation:** all 247 routes and checks, the old saves and the sound.
+* **Talking to people:** all 118 who can talk are in view when they do.
+* **It took more than one go.** The first full run saw Rusty's leaves and Fizz's towel flashing. Each had a front and a back painted in exactly the same place. The leaves are folded and pointed now, the towel is thicker, and the pictures, the jumps, the filming and the flashing were all run again from the start.
+
+The package is 42.0 MB, SHA-256 `e87a2a629c2007b8ca4b4b6efbb3a84a9cb6f26b941ddf6bb6eaaa23a03296e8`.
+
+### Physical 1.31
+
+One real Tekko, the second, plugged in, at 480 wide with sound on. This is the finished build, played from a folder of its own before it was installed. Nobody's own traveler was used.
+
+| | Per second | Median | 95th | 99th | Worst |
+|---|---|---|---|---|---|
+| [`sixkinds`, playing, on the second](../benchmarks/tekko/1.31-second-sixkinds-480.csv.gz) | 52.4 | 18.1 | 20.9 | 36.4 | 81.2 |
+
+Times are in milliseconds.
+
+* **All six kinds of dragon,** eighteen things to write down and one picture, with the rewards still there after reloading.
+* **Saving and memory:** 289 saves, 12 ms in the middle, 72 at the 95th and 100 at worst. 106 took over 60 ms and 0 over 100, and the picture waits for each one. The most memory it used was 55,692 KB.
+* **Installed on the third, over 1.30**, without playing the journey, since it's the same hardware. Its saves were copied off first. The saves were the same to the last byte after installing and starting. It started in 1,945 ms, and keeps 1.30 at `.pre-131`.
+* **Installed on the original, over 1.30**, without playing the journey, since it's the same hardware. Its saves were copied off first. The saves were the same to the last byte after installing and starting. It started in 1,940 ms, and keeps 1.30 at `.pre-131`.
+* **The second wasn't plugged in when this was installed.** It has 1.28, and gets the newest build when it's back.
+* **Still to do by hand:** whether it's fun to sit still, and whether anybody guesses a kind before the book says.

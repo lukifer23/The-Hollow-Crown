@@ -173,6 +173,7 @@ void wingScreen(void);
 void laneGate(void);
 void hillGround(void); // Hop Hill. See hophill.c
 void hillStile(void);
+void lampBreath(V from, V to, float u); // Hardly a flame at all
 void hillCinder(const Game *g, float t);
 void officeRoom(void); // The old post roads. See postroads.c
 void officeScene(const Game *g);
@@ -181,6 +182,10 @@ void oldRoadScene(const Game *g);
 void warmGround(void); // Warm Rock. See warmrock.c
 void warmScene(const Game *g);
 void warmFerry(const Game *g);
+const Color *postCoat(int i); // Six colors for each of them
+void kindScene(const Game *g, float t); // Whoever's visiting. See kinds.c
+void kindMinder(const Game *g, float t);
+void kindRowScene(const Game *g, float t);
 void hillScene(const Game *g);
 void setAlong(const Game *g, V feet, float face);
 void osierRoom(void);

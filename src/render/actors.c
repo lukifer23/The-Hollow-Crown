@@ -36,8 +36,9 @@ static bool inTheWay(const Game *g, int id, float h) {
     return blocksView(g,(V){s.x,h+2.08f*actorHeight(id),s.z},.45f);
 }
 bool heartToHeart; // Nothing shiny in front of anybody's nose
+static bool eyesOnly;    // And somebody big needs a bit more room
 static void diamond(float x, float y, float z, Color c) {
-    if (heartToHeart && dist(eye.x - x, eye.z - z) < 5)
+    if (heartToHeart && dist(eye.x - x, eye.z - z) < (eyesOnly ? 9 : 5))
         return;
     V top = {x, y + .62f, z}, low = {x, y, z};
     for (int i = 0; i < 4; i++) { // Eight sides and no more. There can be sixteen of these in view.
@@ -465,7 +466,8 @@ void scene(Game *g) {
         coverCompany(g);
     if (chairSat(g) >= 0 || (g->page == TALK && g->dialog == SNUG_CHAIR)) // Whatever that town's own camera thinks
         portrait = portraitCamera(g);
-    heartToHeart = portrait && g->page == TALK && hasFolkPage(g->dialog);
+    heartToHeart = (portrait && g->page == TALK && hasFolkPage(kindFolk(g->dialog))) || g->page == WATCH_PAGE;
+    eyesOnly = g->page == WATCH_PAGE || (g->page == TALK && g->dialog >= KIND_SIT && g->dialog <= KIND_PICTURE);
     bool showPlayer = !portrait && !rowing(g) && g->page != FAIR_GAME && g->page != MAKING_PAGE && g->page != POT_FLIGHT && !potScene(g) && (g->page != TITLE || coverTraveler(g)) && (g->cart.active || g->line.active || g->page == SKATING ||
                                     dist(eye.x - p.x, eye.z - p.z) > room);
     if (showPlayer && g->cart.active)
@@ -739,7 +741,7 @@ void scene(Game *g) {
     if (g->page >= PLAY)
         showScene(g);
     if (g->page >= PLAY && !fittingRoom(g))
-        chairScene(g, portrait);
+        chairScene(g, portrait), kindScene(g, g->poseTime * DT);
     if (a == TRAINING)
         trainingMotion(g);
     if ((!portrait || sketch) && g->page >= PLAY)

@@ -680,7 +680,7 @@ case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGol
 # or a black texture on the GLES2 path at reduced world resolution.
 printed = Path("build/chapters.bin").read_bytes()
 rows = len(printed)//(1344*192*3)
-assert len(printed)==1344*192*rows*3 and 6<=rows<=9 # witnessed() has 64 bits, and there are three more after those
+assert len(printed)==1344*192*rows*3 and 6<=rows and 192*rows<=2048 # As tall as a picture can safely be on the handheld
 sheet = Image.frombytes("RGB",(1344,192*rows),printed)
 story_prints = int(re.search(r'STORY_PRINTS = (\d+)', Path('src/game/game.h').read_text())[1])
 def print_at(i):
@@ -2211,3 +2211,17 @@ assert ImageChops.difference(warm["ting"], warm["againAgain"]).crop((200, 100, 4
 least(warm,"itsUs",(180,100,460,280),lambda r,g,b:r>190 and g>130 and b<150,120) # Nine of them, a long way off
 assert len({warm[k].tobytes() for k in warm}) == 14
 print("PASS six dragons, three small ones and somewhere to be home")
+kinds = capture(("sixBlankPages","somebodysAtTheFerry","countsTheLetters","withoutLooking","itsOctober","theNicestThing","veryLongTowel","aGardenOfFrost","twiceTheSize","everybodyKeepStill","nobodyKeptStill","seeAlsoEverybody"), width=640, route="build/sixkinds.txt", index="build/sixkinds-points.txt", verify=True)
+brass = lambda r,g,b:r>60 and g>.65*r and b<.55*r
+rusty = lambda r,g,b:r>60 and g<.55*r and b<.62*r
+least(kinds,"countsTheLetters",(170,40,560,310),brass,7000) # Parcel, after dark, and very much there
+least(kinds,"withoutLooking",(170,40,560,310),lambda r,g,b:40<b<110 and r<90 and g<75 and b>g+8,30000) # Nan's as black as coal
+least(kinds,"itsOctober",(170,40,560,310),rusty,7000) # Rusty is
+least(kinds,"theNicestThing",(170,40,560,290),rusty,7000)
+least(kinds,"veryLongTowel",(170,40,560,310),lambda r,g,b:b>120 and r>95 and abs(r-g)<30 and b>r,5000) # Fizz, and most of a towel
+least(kinds,"aGardenOfFrost",(170,40,560,310),lambda r,g,b:b>150 and g>110 and r<170,12000) # Sleet
+least(kinds,"twiceTheSize",(140,0,600,310),lambda r,g,b:b>170 and 110<g<210 and r<130,8000) # Bluebell, with Cinder out of the way
+least(kinds,"everybodyKeepStill",(0,60,640,280),lambda r,g,b:b>140 and r<130 and g<190 and b>r+40,5000) # All six of them
+least(kinds,"everybodyKeepStill",(0,60,640,280),lambda r,g,b:r>140 and g<90 and b<80,2000)
+assert len({kinds[k].tobytes() for k in kinds}) == 12
+print("PASS six kinds of dragon, and nobody kept still")

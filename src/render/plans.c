@@ -1095,6 +1095,8 @@ void underMap(Game *g) {
             source(HILL_FIND + i, I_PACK, GOLD);
         for (int i = 0; i < HILL_LAMPS; i++)
             source(HILL_LAMP + i, I_LAMP, p->hop & (unsigned)LAMP_LIT << i ? TEAL : GOLD);
+        if (kindSiteOpen(p, KIND_PICTURE))
+            source(KIND_PICTURE, I_BOOK, p->kinds & KINDS_DRAWN ? TEAL : GOLD);
         source(TALL_POST, I_SPARK, p->hop & STOOD_TALL ? TEAL : GOLD);
         source(HILL_BOARD, I_BOOK, CREAM);
         line = !(p->hop & MET_BILLOW) ? "Say hello by the round hut. She's the one with the clipboard."
@@ -1123,7 +1125,11 @@ void underMap(Game *g) {
         }
         source(WARM_HOME, I_HOME, CREAM);
         source(PARCEL, I_PACK, p->warm & READ_REPLY ? CREAM : GOLD);
-        source(SCORCH, I_BOOK, warmTaught(p) == WARM_CLASSES ? CREAM : GOLD);
+        for (int i = KIND_SIT; i < KIND_PICTURE; i++)
+            if (sites[i].area == WARM_ROCK && kindSiteOpen(p, i))
+                source(i, I_PAW, kindNoted(p, i < KIND_HOME ? i - KIND_SIT : KIND_RUSTY + i - KIND_HOME) == 7 ? TEAL : GOLD);
+        if (warmSiteOpen(p, SCORCH))
+            source(SCORCH, I_BOOK, warmTaught(p) == WARM_CLASSES ? CREAM : GOLD);
         source(LITTLE_ONES, I_PEOPLE, CREAM);
         source(SOAK_STEP, I_TEA, p->warm & SOAKED ? TEAL : GOLD);
         for (int i = 0; i < WARM_NESTS; i++)
@@ -1702,6 +1708,9 @@ void underMap(Game *g) {
     for (int i = 0; i <= OUTING; i++) // And Nought, last of all
         if (sites[DAY_OUT + i].area == p->area && siteStands(g, DAY_OUT + i))
             source(DAY_OUT + i, I_PEOPLE, (i < OUTING ? outMet(p, i) : supperHad(p)) ? CREAM : GOLD);
+    for (int i = 0; i < KIND_COUNT; i++) // And anybody with wings
+        if (p->area != WARM_ROCK && sites[KIND_SIT + i].area == p->area && kindSiteOpen(p, KIND_SIT + i))
+            source(KIND_SIT + i, I_PAW, kindNoted(p, i) == 7 ? TEAL : GOLD);
     if (!g->far.look) {
         rect(x - 6, y - 6, 13, 13, INK, 255);
         rect(x - 4, y - 4, 9, 9, 0xffffff, 255);

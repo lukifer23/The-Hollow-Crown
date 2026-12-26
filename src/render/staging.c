@@ -223,7 +223,7 @@ bool portraitCamera(const Game *g) {
     }
     if (callOf(g->p.area) >= FIRST_PARLOR && callOf(g->p.area) < FIRST_LAKE && parlorCamera(g))
         return true;
-    if (osierCamera(g) || snowfairCamera(g) || teapotCamera(g) || seaCamera(g) || playCamera(g) || topsyCamera(g) || umCamera(g) || skyfulCamera(g) || heardCamera(g) || hillCamera(g) || postCamera(g) || warmCamera(g))
+    if (osierCamera(g) || snowfairCamera(g) || teapotCamera(g) || seaCamera(g) || playCamera(g) || topsyCamera(g) || umCamera(g) || skyfulCamera(g) || heardCamera(g) || hillCamera(g) || postCamera(g) || warmCamera(g) || kindCamera(g))
         return true;
     if (togetherCamera(g))
         return true;

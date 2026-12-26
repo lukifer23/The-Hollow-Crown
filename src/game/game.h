@@ -9,6 +9,7 @@
 #include "hophill.h"
 #include "postroads.h"
 #include "warmrock.h"
+#include "kinds.h"
 #include "whatnext.h"
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
@@ -136,6 +137,7 @@ enum {
     MAKING_PAGE, // Fifteen things to make by hand
     POT_FLIGHT,  // Twelve rings of steam. See teapot.h
     POT_CHOICE,  // Where to? See sea.h
+    WATCH_PAGE,  // Sit very still. See kinds.h
     CLASS_PAGE,  // You're the teacher. See warmrock.h
     NEST_PAGE,
     SORT_PAGE,   // Six letters. See postroads.h
@@ -200,6 +202,7 @@ enum {
     Q_SKYFUL = 51,
     Q_POST = 52,
     Q_WARM = 53,
+    Q_KINDS = 54,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -1243,6 +1246,14 @@ enum {
     NEST_EGG,
     WARM_EDGE = NEST_EGG + WARM_NESTS,
     WARM_END = WARM_EDGE,
+    KIND_SIT, // Six kinds of dragon. See kinds.h
+    KIND_HOME = KIND_SIT + KIND_COUNT, // Rusty, Fizz and Sleet, on a day in
+    KIND_PICTURE = KIND_HOME + KIND_HOMES,
+    BLUEBELL = KIND_SIT + KIND_BLUEBELL,
+    RUSTY = KIND_HOME,
+    FIZZ,
+    SLEET,
+    KIND_END = KIND_PICTURE,
     VISITOR_CHAIR, // One in every town. See news.h
     BOOK_STAND_SITE = VISITOR_CHAIR + CHAIRS, // In the cottage, if you've put it out
     LAST_SITE = BOOK_STAND_SITE,
@@ -1687,6 +1698,7 @@ typedef struct {
     HillTrip hill;
     PostTrip post;
     WarmTrip warm;
+    KindTrip kinds;
     int lastStory, storyTimer;
     bool regionChart, peopleChart;
     int chartPan; // -1 north, +1 Bellcut, +2 Saltwake, 0 follows the landmark
@@ -1920,6 +1932,24 @@ int nextOut(const Save *p); // Which site, or -1
 bool supperOn(const Save *p);
 bool supperHad(const Save *p);
 bool outingBlocks(const Save *p, int area, float x, float z, float r); // Only while they're here
+bool kindsOpen(const Save *p); // Six kinds of dragon. See kinds.h
+bool validKinds(const Save *p);
+int kindNoted(const Save *p, int i);
+int kindNext(const Save *p);
+bool kindsGather(const Save *p);
+int kindPlace(const Save *p, int i);
+int kindFolk(int site);
+bool kindSiteOpen(const Save *p, int site);
+bool kindRowUp(const Game *g);
+bool kindBlocks(const Game *g, int area, float x, float z, float r);
+const Chapter *kindChapter(const Save *p);
+const Task *kindTask(const Save *p, int quest);
+const char *kindHint(const Save *p, int quest);
+const char *kindAsk(Game *g, int site);
+int kindAct(int clock);
+const char *kindVisit(Game *g, int site);
+void watchInput(Game *g, unsigned hit);
+void kindTick(Game *g);
 bool warmOpen(const Save *p); // Warm Rock. See warmrock.h
 bool validWarm(const Save *p);
 int warmNest(const Save *p);
@@ -2974,9 +3004,9 @@ typedef struct {
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { STORY_PRINTS = 68 };
+enum { STORY_PRINTS = 70 };
 // The last five woodcuts. The closing pages use them as well.
-enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE, TEN_PLATE, US_PLATE, LATE_PLATE, LAMP_PLATE, TOAST_PLATE, SMILE_PLATE };
+enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE, TEN_PLATE, US_PLATE, LATE_PLATE, LAMP_PLATE, TOAST_PLATE, SMILE_PLATE, KINDS_PLATE, STILL_PLATE };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 StoryCard finaleCard(const Save *p, int page);
