@@ -20,6 +20,9 @@ if command -v flock >/dev/null; then
     exec 9>build/.lock
     flock -n 9 || { echo "Waiting for the current Crown build" >&2; flock 9; }
 fi
+if [[ "$target" == check-release || "$target" == package ]]; then
+    bash tools/package.sh --check-inputs
+fi
 if [[ "$target" == check-release ]]; then
     pkg-config --exists sdl2 || { echo 'Need pkg-config and SDL2 development headers'; exit 2; }
     exec python3 tests/release.py

@@ -1,5 +1,17 @@
 #!/bin/bash
 set -euo pipefail
+# These files come from the checkout. Catch an incomplete staging copy
+# before recording journeys, even when an old archive is still in build/.
+inputs=(packaging/launch.sh packaging/replay.sh packaging/FONT-LICENSE THIRD_PARTY.md)
+for input in "${inputs[@]}"; do
+    if [[ ! -f "$input" || ! -s "$input" || ! -r "$input" ]]; then
+        printf 'Missing, empty or unreadable package input: %s\n' "$input" >&2
+        exit 1
+    fi
+done
+if [[ ${1:-} == --check-inputs ]]; then
+    exit 0
+fi
 arm=build/arm/crown
 test -x "$arm"
 readelf -WhldVs "$arm" >build/arm-inspection.txt
@@ -14,8 +26,8 @@ test "$(printf '%s\n' "$version" GLIBC_2.36|sort -V|tail -1)" = GLIBC_2.36
 echo "Highest GLIBC requirement $version"
 dest=build/hollow-crown-preview
 mkdir -p "$dest"
-files=(crown launch.sh replay.sh FONT-LICENSE THIRD_PARTY.md journeys.list journeys.tar.xz)
-cp "$arm" packaging/{FONT-LICENSE,launch.sh,replay.sh} THIRD_PARTY.md "$dest/"
+files=(crown "${inputs[@]##*/}" journeys.list journeys.tar.xz)
+cp "$arm" "${inputs[@]}" "$dest/"
 bash tools/journeys.sh
 (
     cd "$dest"

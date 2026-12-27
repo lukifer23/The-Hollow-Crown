@@ -184,6 +184,36 @@ fail:
     print("PASS release plan rejects duplicate, missing or mismatched commands and propagates failures")
 
 
+def test_package_inputs():
+    # The archive in build/ might predate the current executable. A staging
+    # mistake must fail before recording, with the missing source named.
+    script = Path("tools/package.sh").resolve()
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        inputs = ["THIRD_PARTY.md", "packaging/FONT-LICENSE",
+                  "packaging/launch.sh", "packaging/replay.sh"]
+        for name in [*inputs, "build/First-Light.tar.gz"]:
+            path = root / name
+            path.parent.mkdir(exist_ok=True)
+            path.write_text("present")
+        def check():
+            return subprocess.run(["bash", script, "--check-inputs"], cwd=root,
+                                  capture_output=True, text=True)
+        assert check().returncode == 0
+        for name in inputs:
+            path = root / name
+            path.unlink()
+            for state in ("missing", "empty"):
+                if state == "empty":
+                    path.touch()
+                result = check()
+                assert result.returncode and name in result.stderr, (state, result)
+            path.write_text("present")
+        assert check().returncode == 0
+        assert (root / "build/First-Light.tar.gz").read_text() == "present"
+    print("PASS incomplete package inputs rejected before assembly")
+
+
 def test_queue():
     # Identical make commands can still produce a much longer critical
     # path. Inspect the evaluated graph, without building any prerequisites.
@@ -271,6 +301,7 @@ sys.exit(int(os.environ['BAD_MIGRATION']))
 
 
 if __name__ == "__main__":
+    test_package_inputs()
     test_queue()
     test_independent_failures()
     test_early_warning()
