@@ -10,6 +10,7 @@ import time
 
 from fresh import fresh
 import visibility
+from motion import Motion, partition
 import weight
 import tour
 
@@ -42,9 +43,10 @@ def paths(name):
 
 
 class Presentation:
-    def __init__(self):
+    def __init__(self, joints=False):
         fresh("build/crown", "build/fullview")
         self.names = roster()
+        self.motion = Motion(partition(self.names)[0]) if joints else None
         self.done = {}
         self.shared = 0
         self.galleries = set()
@@ -59,6 +61,13 @@ class Presentation:
             self.galleries.add(key)
             if width == 480:
                 return self.play(name, names, metrics, save_times)
+            if width == 320 and self.motion is not None:
+                # Same game objects and camera, with the joint observer linked.
+                # Never share a partial trace, a different width or a reference.
+                points = tour.markers(index)
+                return tour.replay(names or list(points), points, width, "build/jerks",
+                                   route, True, metrics, save_times, count_frames,
+                                   lambda data, n: self.motion.record(name, data, n))
         return tour.capture(names, width, binary, route, index, verify, metrics, save_times)
 
     def play(self, name, shots=None, metrics=None, save_times=None):
@@ -96,6 +105,9 @@ class Presentation:
         return {n: images[n] for n in requested}
 
     def finish(self):
+        if self.motion is not None:
+            self.motion.finish()
+            self.shared += self.motion.frames
         for name in self.names:
             if name not in self.done:
                 self.play(name)

@@ -59,12 +59,12 @@ def measured(command):
 def compare(standalone, together, seed):
     """The only differences allowed are the shared rendering and explicit seeds."""
     expected = standalone.copy()
-    for command in ("python3 tests/graphics.py", "python3 tests/weight.py",
+    for command in ("python3 tests/graphics.py", "python3 tests/weight.py", "python3 tests/jerks.py",
                     "bash tests/replays.sh --visibility", "python3 tests/nosy.py",
                     "python3 tests/battered.py 25"):
         if expected.pop(command, 0) != 1:
             raise ValueError(f"Expected one standalone {command}")
-    expected.update(["python3 tests/graphics.py --presentation",
+    expected.update(["python3 tests/graphics.py --presentation --motion", "python3 tests/jerks.py --remaining",
                      f"python3 tests/nosy.py 20 1 {seed}", f"python3 tests/battered.py 25 {seed}"])
     repeated = {c: n for c, n in together.items()
                 if n > 1 and measured(c)}
@@ -74,7 +74,7 @@ def compare(standalone, together, seed):
         raise ValueError(f"Release commands differ. Missing {expected - together}, extra {together - expected}")
     for command in ("bash tools/trace.sh", "bash tools/package.sh", "python3 tests/packaged.py",
                     "bash tests/run.sh build/adventure", "bash tests/run.sh build/sanitize",
-                    "python3 tests/graphics.py --presentation"):
+                    "python3 tests/graphics.py --presentation --motion", "python3 tests/jerks.py --remaining"):
         if together[command] != 1:
             raise ValueError(f"Expected one {command}")
 

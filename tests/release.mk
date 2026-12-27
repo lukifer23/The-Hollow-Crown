@@ -14,7 +14,7 @@ release_checks := emulate check-pictures check-flashes package check-faces check
 # and retain opportunistic scheduling. Each check owns its dependencies
 # either way, so -k can still report independent failures.
 .PHONY: .WAIT
-release_inputs := check-folio trace tekko build/arm-test build/arm-soundcheck desktop build/fullview build/twice
+release_inputs := check-folio trace tekko build/arm-test build/arm-soundcheck desktop build/fullview build/jerks build/twice
 check-release: $(release_inputs) .WAIT $(release_checks)
 # Check print width as soon as the illustrated pages exist. Give camera
 # checks their own result so a bad greeting cannot skip the word review.
@@ -23,8 +23,8 @@ check-folio: build/fieldink.bin build/width.h
 	python3 tests/folio.py
 check-faces: desktop build/sights
 	python3 tests/faces.py
-check-pictures: desktop build/fullview trace
-	python3 tests/graphics.py --presentation
+check-pictures: desktop build/fullview build/jerks trace
+	python3 tests/graphics.py --presentation --motion
 check-native: trace
 	bash tests/run.sh build/adventure
 check-sanitized: trace build/sanitize

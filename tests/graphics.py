@@ -9,9 +9,9 @@ import tempfile
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
 from tour import capture, markers
 
-if sys.argv[1:] == ["--presentation"]:
+if sys.argv[1:] in (["--presentation"], ["--presentation", "--motion"]):
     from presentation import Presentation
-    presentation = Presentation()
+    presentation = Presentation(joints="--motion" in sys.argv)
     capture = presentation.capture
 else:
     presentation = None

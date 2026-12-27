@@ -228,7 +228,7 @@ check-nosy: build/nosy trace
 check-battered: build/battered trace
 	python3 tests/battered.py 25 $(BATTERED_SEED)
 check-jerks: build/jerks trace
-	python3 tests/jerks.py
+	python3 tests/jerks.py $(if $(filter check-release,$(MAKECMDGOALS)),--remaining)
 check-flashes: build/twice trace
 	python3 tests/flashes.py
 check-presentation: desktop build/fullview trace

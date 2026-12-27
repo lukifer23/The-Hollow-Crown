@@ -4,7 +4,7 @@
 
 **In development** 1.51 · Threads Together. [The four crossings](ROADMAP.md#after-the-first-crossing) lead back to Saltwake. Keep 1.52 for the full review and 1.53 for Brindlewick.
 
-**Next action** share identical gallery and movement playback in release checks, then take the four invitations to Nettle’s button tin. Test both a new traveler and the full connected journey.
+**Next action** take the four invitations to Nettle’s button tin. Test both a new traveler and the full connected journey. Verify the [two motion reports](BUILD.md) cover the entire roster once.
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

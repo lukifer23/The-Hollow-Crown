@@ -25,7 +25,7 @@ def capture(names=(), width=480, binary="build/crown", route="build/adventure.tx
     return replay(names or list(points), points, width, binary, route, verify, metrics, save_times)
 
 
-def replay(names, points, width, binary, route, verify, metrics=None, save_times=None, inspect=None):
+def replay(names, points, width, binary, route, verify, metrics=None, save_times=None, inspect=None, report=None):
     """Run one fresh application. An empty shot list is valid for a complete replay."""
     if verify:
         recording = Path(route).read_bytes()
@@ -46,7 +46,11 @@ def replay(names, points, width, binary, route, verify, metrics=None, save_times
         for name in names:
             cmd.extend(["--snap", str(points[name]), f"{d}/{name}.bmp"])
         env = dict(os.environ, SDL_VIDEODRIVER="offscreen", SDL_AUDIODRIVER="dummy")
-        subprocess.run(cmd, check=True, env=env)
+        if report is None:
+            subprocess.run(cmd, check=True, env=env)
+        else:
+            run = subprocess.run(cmd, check=True, env=env, text=True, stdout=subprocess.PIPE)
+            report(run.stdout, count)
         if inspect is not None:
             inspect(Path(d) / "run.csv", count)
         if metrics is not None:

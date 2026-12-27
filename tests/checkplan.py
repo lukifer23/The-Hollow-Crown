@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 from PIL import Image
 import presentation
+import motion
 import release
 from viewplan import refused
 import tour
@@ -52,6 +53,7 @@ def test_share():
         for file in args:
             if file.endswith(".bmp"):
                 frame.save(file)
+        return subprocess.CompletedProcess(args, 0, "jerks 2 ticks, 6000 looks, 5999 followed\n")
 
     with contextlib.ExitStack() as stack:
         mock = stack.enter_context
@@ -84,6 +86,16 @@ def test_share():
             suite.capture(index="other", verify=True, route=str(path))
             suite.capture(["bend"], route=str(path), index=args["index"])
             assert separate.call_count == 5
+        with patch.object(motion, "fresh"), patch.object(motion, "symbols", return_value={}), \
+             patch.object(presentation, "partition", return_value=({"lane"}, set())):
+            paired = presentation.Presentation(joints=True)
+            samples.clear()
+            images = paired.capture(["bend"], width=320, **args, metrics=lambda rows: samples.extend(rows))
+            assert checked[-1][0] == "build/jerks" and checked[-1].count("--snap") == 1
+            assert images.keys() == {"bend"} and len(samples) == 2
+            paired.motion.finish()
+            assert paired.motion.frames == 2 and paired.motion.followed == 5999
+            refused(ValueError, lambda: paired.capture(["roof"], width=320, **args))
         with patch.object(tour, "replay", return_value={}):
             refused(ValueError, presentation.Presentation().play, "lane")
         limit.return_value = True
@@ -96,14 +108,44 @@ def test_share():
     print("PASS one replay, separate widths and reference, all metrics, save, budget and image assertions")
 
 
+def test_motion():
+    roster = presentation.roster()
+    paired, others = motion.partition(roster)
+    assert "odyssey" in paired and paired.isdisjoint(others) and paired | others == set(roster)
+    full = 'capture(("gate",), width=320, route="build/road.txt", index="build/road-points.txt", verify=True)'
+    source = "\n".join((full, full.replace("320", "640"), full.replace("True", "False"),
+                        full.replace("road-points", "wrong"), full.replace("320", "width")))
+    with patch.object(Path, "read_text", return_value=source):
+        assert motion.partition(["road", "next"]) == ({"road"}, {"next"})
+        refused(ValueError, motion.partition, ["next"])
+        refused(ValueError, motion.partition, ["next", "road", "road"])
+    with patch.object(Path, "read_text", return_value=full+"\n"+full):
+        refused(ValueError, motion.partners)
+    report = "jerks 7 ticks, 7000 looks, 6800 followed\n"
+    warning = "jerk 0x123 looks 4 jumps 2 leaps 1 worst 1.7 tick 2\n"
+    with patch.object(motion, "fresh"), patch.object(motion, "symbols", return_value={0x123:"stag"}):
+        run = motion.Motion({"road"})
+        refused(ValueError, run.finish)
+        refused(ValueError, run.record, "road", "", 7)
+        refused(ValueError, run.record, "road", report*2, 7)
+        refused(ValueError, run.record, "other", report, 7)
+        refused(ValueError, run.record, "road", report+"jerk missing totals", 7)
+        run.record("road", report + warning, 7)
+        refused(ValueError, run.record, "road", report, 7)
+        with contextlib.redirect_stdout(io.StringIO()):
+            refused(AssertionError, run.finish)
+    print(f"PASS motion partition, {len(paired)} shared, {len(others)} separate, missed and repeated reports rejected")
+
+
 def test_schedule():
     fixed = Counter(["bash tools/trace.sh", "bash tools/package.sh", "python3 tests/packaged.py",
                      "bash tests/run.sh build/adventure", "bash tests/run.sh build/sanitize",
-                     "qemu-arm-static a", "python3 tests/jerks.py"])
-    old = fixed + Counter(["python3 tests/graphics.py", "python3 tests/weight.py",
+                     "qemu-arm-static a"])
+    old = fixed + Counter(["python3 tests/jerks.py", "python3 tests/graphics.py", "python3 tests/weight.py",
                            "bash tests/replays.sh --visibility", "python3 tests/nosy.py",
                            "python3 tests/battered.py 25"])
-    new = fixed + Counter(["python3 tests/graphics.py --presentation", "python3 tests/nosy.py 20 1 83",
+    new = fixed + Counter(["python3 tests/graphics.py --presentation --motion",
+                           "python3 tests/jerks.py --remaining", "python3 tests/nosy.py 20 1 83",
                            "python3 tests/battered.py 25 83"])
     release.compare(old, new, 83)
     for step in new:
@@ -220,4 +262,5 @@ if __name__ == "__main__":
     test_independent_failures()
     test_frames()
     test_share()
+    test_motion()
     test_schedule()
