@@ -21,7 +21,8 @@ def spoil(name):
 
 # The longest first, or everybody waits for it at the end
 names.sort(key=lambda n: -os.path.getsize(f"build/{n}.txt"))
-with ThreadPoolExecutor(min(4, os.cpu_count() or 2)) as pool:
+workers = int(os.environ.get("JOBS", min(4, os.cpu_count() or 2)))
+with ThreadPoolExecutor(workers) as pool:
     results = list(pool.map(spoil, names))
 failed = [text for code, text in results if code]
 print("\n".join(failed[:5]))

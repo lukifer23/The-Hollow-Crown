@@ -11,23 +11,14 @@
 Run these from the repository root. ./build.sh acquires build/.lock on systems with flock. Before writing, inspect held locks and direct make jobs. A file named .lock alone says nothing about ownership. Avoid concurrent generators. Use the [toolchain guide](BUILD.md) and [device procedure](TEKKO.md).
 
 ```sh
-./build.sh desktop
-./build.sh test
-./build.sh check-map
-./build.sh check-presentation
-./build.sh check-flashes
-./build.sh check-jerks
-./build.sh check-mash
-./build.sh check-battered
-./build.sh check-nosy
-./build.sh emulate
-./build.sh package
-./build.sh check-package
+CHECK_SEED=1473 ./build.sh check-release
 python3 tests/docs.py
 python3 tests/action.py
 ```
 
-The presentation check plays every recording and compares selected frames with the complete scene. Use ./build.sh check-routes for playback alone or ./build.sh check-visibility for an independent comparison.
+Use a fresh numeric seed of at least 2 for each release. Keep seed 1 for the short save test. The [release command](../tests/release.py) checks the plan before starting, then builds both targets, records or verifies the inputs once, checks the game and the standalone archive, and writes timings and logs to a new directory under `build/checks.*`. Record the seed, archive hash, full elapsed time and any reruns with the release. Count input preparation, packaging and testing on the host separately from a device transfer, supervised playback or player time. Investigate a recurring run over an hour or any run over 90 minutes. Count time waiting for another build separately.
+
+Use the [individual checks](BUILD.md#release-checks) for a specific change or a diagnosed failure. Running them all again after a successful combined run duplicates the work. Check the docs and the action schedule against the finished release notes. Physical checks still need the [hardware procedure](TEKKO.md).
 
 For focused work, replay the changed journey and its adjacent systems. Use ROUTE=peak WIDTHS=480 ./build.sh benchmark and ./build.sh endurance for the corresponding performance and endurance checks. Inspect the actual pictures at handheld size, a sequence in motion and the wording of the prompts. Missing hardware leaves the physical result open.
 

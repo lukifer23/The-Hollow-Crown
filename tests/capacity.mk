@@ -55,7 +55,7 @@ build/segment: $(call native,$(CORE) src/platform/replay.c tests/segment.c)
 # Exercise the real title screen with banks from a recorded trip. Keep
 # the same trace producer when running together with the save matrices.
 .PHONY: check-continue
-test: check-continue
+check-core: check-continue
 check-continue: build/segment desktop trace
 	python3 tests/covertrip.py
 

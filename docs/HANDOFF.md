@@ -6,7 +6,7 @@
 
 **Next action** test departing from the bow with a first voyage in the log. Visit each bend, follow the calls by sight, try the moving bell floor and take both answers home. Check returning to the Long Table with either compass placement.
 
-* **Build** with ./build.sh desktop. Use ./build.sh test, ./build.sh emulate and ./build.sh package from the root. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
+* **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.
 * **Devices** Original last installed [1.45](archive/releases/1.45.md#installed-on-the-original). Third last installed 1.42. Second last installed 1.28. [Launch, test, backup and recovery history](TEKKO.md). Re-identify before use.
 

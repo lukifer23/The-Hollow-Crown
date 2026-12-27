@@ -9,6 +9,13 @@ import tempfile
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
 from tour import capture, markers
 
+if sys.argv[1:] == ["--presentation"]:
+    from presentation import Presentation
+    presentation = Presentation()
+    capture = presentation.capture
+else:
+    presentation = None
+
 views=capture(("bridge","tower","guardian","nest","home"), verify=True)
 for name, im in views.items():
     assert im.size==(640,480)
@@ -2879,3 +2886,6 @@ least(ship,"fourPlacesSet",(186,81,340,216),lambda r,g,b: r<92 and g>77 and b>10
 for name in ("firstWatch","acrossTheTide","roundTheSpit","homeWater","aSeatAtSea"):
     least(ship,name,(56,390,582,462),white_line,260)
 print("PASS daymark, flag ropes, kitchen, north readings, watches, homecoming and supper")
+
+if presentation is not None:
+    presentation.finish()

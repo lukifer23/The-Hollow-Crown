@@ -166,6 +166,11 @@ def check(route, names, folder=None):
         for name in names or points:
             with Image.open(folder / f"{route}-{points[name]}-{name}.bmp") as image:
                 visible[name] = image.convert("RGB")
+    compare_full(route, names, visible)
+
+
+def compare_full(route, names, visible):
+    args = dict(route=f"build/{route}.txt", index=f"build/{route}-points.txt")
     reference = capture(names, binary="build/fullview", **args)
     if not visible or visible.keys() != reference.keys():
         raise ValueError(f"Missing frame in {route}")

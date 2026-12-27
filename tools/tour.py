@@ -21,22 +21,34 @@ def markers(path):
 
 def capture(names=(), width=480, binary="build/crown", route="build/adventure.txt",
             index="build/points.txt", verify=False, metrics=None, save_times=None):
-    frames = markers(index)
-    names = names or list(frames)
-    count = max(frames[name] for name in names)+1
+    points = markers(index)
+    return replay(names or list(points), points, width, binary, route, verify, metrics, save_times)
+
+
+def replay(names, points, width, binary, route, verify, metrics=None, save_times=None, inspect=None):
+    """Run one fresh application. An empty shot list is valid for a complete replay."""
     if verify:
-        count = len(Path(route).read_text().splitlines())//2
+        recording = Path(route).read_bytes()
+        ticks = recording.count(b"\n")
+        if not ticks or ticks % 2 or not recording.endswith(b"\n"):
+            raise ValueError(f"Incomplete trace {route}")
+        count = ticks // 2
+    else:
+        count = max(points[name] for name in names) + 1
     with tempfile.TemporaryDirectory() as d:
         cmd = [binary, "--hidden", "--bench", f"{d}/run.csv", "--width", str(width),
                "--trace", route, "--frames", str(count)]
         if save_times is not None:
             cmd.extend(["--save-times", f"{d}/requests.csv"])
         if verify:
-            cmd.append("--verify-story" if Path(route).stem=="adventure" else "--verify-"+Path(route).stem)
+            name = Path(route).stem
+            cmd.append("--verify-" + {"adventure": "story", "visor": "inscribe"}.get(name, name))
         for name in names:
-            cmd.extend(["--snap", str(frames[name]), f"{d}/{name}.bmp"])
+            cmd.extend(["--snap", str(points[name]), f"{d}/{name}.bmp"])
         env = dict(os.environ, SDL_VIDEODRIVER="offscreen", SDL_AUDIODRIVER="dummy")
         subprocess.run(cmd, check=True, env=env)
+        if inspect is not None:
+            inspect(Path(d) / "run.csv", count)
         if metrics is not None:
             with open(f"{d}/run.csv") as stream:
                 metrics(csv.DictReader(stream))

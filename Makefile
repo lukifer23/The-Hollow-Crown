@@ -3,7 +3,7 @@ WARN := -std=c11 -D_DEFAULT_SOURCE -Isrc/game -Isrc/render -Isrc/platform -Isrc/
 OPT := -O3 -g
 SAN := -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
 CORE := $(sort $(wildcard src/game/*.c)) src/platform/save.c src/audio/scene.c
-CHECKS := src/platform/replay.c tests/adventure.c tests/region.c tests/return.c tests/movement.c tests/journal.c tests/continuity.c tests/reach.c tests/signposts.c tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c tests/fencing.c tests/feel.c tests/archery.c tests/recital.c tests/roads.c tests/ride.c tests/wild.c tests/fieldbook.c tests/listener.c tests/river.c tests/snow.c tests/spar.c tests/inscribe.c tests/parade.c tests/foundry.c tests/kite.c tests/trail.c tests/quilt.c tests/weave.c tests/forest.c tests/glide.c tests/kestrel.c tests/longroad.c tests/ridge.c tests/crossing.c tests/livingday.c tests/secondchance.c tests/unmarked.c tests/mill.c tests/school.c tests/postmark.c tests/homestead.c tests/detour.c tests/naturalist.c tests/odyssey.c tests/visitors.c tests/lark.c tests/procession.c tests/pasture.c tests/hedges.c tests/sunmarks.c tests/counting.c tests/bellcut.c tests/social.c tests/line.c tests/saltwake.c tests/flags.c tests/tern.c tests/decorator.c tests/pottery.c tests/watch.c tests/sailback.c tests/refusal.c tests/notices.c tests/forks.c tests/barley.c tests/orbits.c tests/vesper.c tests/nightprint.c tests/knock.c tests/owlhold.c tests/march.c tests/roadside.c tests/choir.c tests/crypt.c tests/briar.c tests/lodge.c tests/ember.c tests/deep.c tests/coast.c tests/city.c tests/table.c tests/again.c tests/discover.c tests/homes.c tests/callers.c tests/visits.c tests/neighbors.c tests/gully.c tests/trove.c tests/skies.c tests/pets.c tests/fireside.c tests/hollow.c tests/threads.c tests/seasons.c tests/band.c tests/parlor.c tests/together.c tests/homecoming.c tests/snowfair.c tests/teapot.c tests/sea.c tests/dawdle.c tests/topsy.c tests/um.c tests/skyful.c tests/heard.c tests/hophill.c tests/postroads.c tests/warmrock.c tests/kinds.c tests/winds.c tests/peak.c tests/crosswinds.c tests/roost.c tests/nightpost.c tests/casebook.c tests/minute.c tests/yard.c tests/pockets.c tests/thirdcup.c tests/curtain.c tests/crosscurrent.c tests/hammer.c tests/thursday.c tests/longtable.c tests/manners.c tests/money.c tests/cooking.c tests/tackle.c tests/show.c tests/news.c tests/everybody.c tests/bustle.c tests/whatnext.c tests/isles.c tests/hillside.c tests/housemate.c tests/trades.c tests/caravan.c tests/merchant.c tests/jobs.c
+include tests/journeys.mk
 ALL := $(sort $(wildcard src/*/*.c))
 TYPE := build/width.h build/type.bin build/sky.bin build/cloud.bin
 COUNTRY_MAPS := build/windmere.bin build/falls.bin build/winter.bin build/blackroot.bin build/bellbough.bin build/march.bin
@@ -191,7 +191,7 @@ build/cross/%.o: %.c Makefile
 	$(ARM) -MMD -MP -c "$<" -o "$@"
 -include $(wildcard build/*/src/*/*.d build/*/tests/*.d build/*/tools/*.d)
 
-include tests/probe.mk tests/capacity.mk tests/gallery.mk
+include tests/probe.mk tests/capacity.mk tests/gallery.mk tests/release.mk
 
 desktop: build/crown
 build/crown: $(native_game)
@@ -224,9 +224,9 @@ build/jerks: $(native_game) tests/jerks.c
 check-mash: build/mash trace
 	python3 tests/mash.py
 check-nosy: build/nosy trace
-	python3 tests/nosy.py
+	python3 tests/nosy.py $(NOSY_ARGS)
 check-battered: build/battered trace
-	python3 tests/battered.py 25
+	python3 tests/battered.py 25 $(BATTERED_SEED)
 check-jerks: build/jerks trace
 	python3 tests/jerks.py
 check-flashes: build/twice trace
@@ -246,10 +246,10 @@ build/arm/crown: $(cross_game) build/api.so
 build/api.so: tools/abi.sh Makefile $(wildcard .env.local)
 	bash tools/abi.sh
 headless: build/adventure
-build/adventure: $(native_test)
-	$(CC) $(OPT) $(CFLAGS) $(LDFLAGS) $^ -lm -o $@
-build/sanitize: $(san_test)
-	$(CC) $(SAN) $^ -lm -o $@
+build/adventure: $(native_test) tests/journeys.mk
+	$(CC) $(OPT) $(CFLAGS) $(LDFLAGS) $(filter %.o,$^) -lm -o $@
+build/sanitize: $(san_test) tests/journeys.mk
+	$(CC) $(SAN) $(filter %.o,$^) -lm -o $@
 build/mash: $(call debugobj,$(CORE) tests/mash.c)
 	$(CC) $(SAN) $^ -lm -o $@
 build/battered: $(call debugobj,$(CORE) tests/battered.c)
@@ -278,12 +278,13 @@ build/arm-soundcheck: $(call armobj,$(MIX)) build/cross/art.o
 music: build/soundcheck
 	build/soundcheck build/score.pcm
 	ffmpeg -loglevel error -y -f s16le -ar 22050 -ac 1 -i build/score.pcm build/score.wav
-test: build/nosy build/soundcheck build/soundcheck-san trace desktop build/sights build/failures build/shelf build/pad build/pages build/sanitize build/poses build/flicker build/film build/weapons build/battered build/headroom check-capacity
+check-core: build/nosy build/soundcheck build/soundcheck-san trace desktop build/sights build/failures build/shelf build/pad build/pages build/sanitize build/poses build/flicker build/film build/weapons build/battered build/headroom check-capacity
 	python3 tools/embedded.py build/crown build/soundcheck build/soundcheck-san
 	python3 tools/readalong.py --check
 	python3 tests/rails.py
 	python3 tests/recordings.py
 	python3 tests/viewplan.py
+	python3 tests/checkplan.py
 	python3 tests/transfers.py
 	python3 tests/regenerate.py
 	python3 tests/prefixes.py
@@ -308,14 +309,16 @@ test: build/nosy build/soundcheck build/soundcheck-san trace desktop build/sight
 	build/pad
 	build/pages
 	SDL_VIDEODRIVER=offscreen build/crown --hidden --proof-book
-	python3 tests/graphics.py
-	python3 tests/weight.py
 	python3 tests/faces.py
 	python3 tests/words.py
+
+test: check-core
+	python3 tests/graphics.py
+	python3 tests/weight.py
 	bash tests/run.sh build/adventure
 	bash tests/run.sh build/sanitize
-build/arm-test: $(arm_test)
-	$(ARM) $^ -lm -o $@
+build/arm-test: $(arm_test) tests/journeys.mk
+	$(ARM) $(filter %.o,$^) -lm -o $@
 emulate: tekko trace build/arm-test build/arm-soundcheck check-arm-capacity
 	python3 tools/embedded.py build/arm-soundcheck
 	qemu-arm-static -L "$${ARM_ROOT:-../LumenWild/src/build/courts/runtime}" build/arm-soundcheck

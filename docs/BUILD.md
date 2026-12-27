@@ -17,6 +17,14 @@ Use ./build.sh for one target at a time. Its advisory lock covers assets, object
 
 When two builds request recordings, `tools/trace.sh` serializes generation with `flock` on Linux. Each recording and its index are prepared under `build/` and individually renamed into place on that filesystem. On systems without `flock` run one producer at a time. Wait for it to finish before reading a recording with its index.
 
+## Release checks
+
+Use `CHECK_SEED=1473 ./build.sh check-release` once for a release, choosing a new seed for the next one. The [release graph](../tests/release.mk) queues the longest checks early. Make has four jobs, with bounded pools inside the tests. Every run gets its own evidence folder. Look in `check-pictures.log` for completed journeys, `emulate.log` for the ARM tests and `summary.json` for times in seconds and the exit code. Stage times overlap. Wall time starts once the lock is acquired. Keep the first failure and the evidence for any focused reruns.
+
+The [plan comparison](../tests/release.py) expands both schedules without running any recipes. Only explicitly seeded sweeps and [shared playback](../tests/presentation.py) may differ. A 480-wide journey with full reload verification can supply screenshots, geometry counts, save measurements and the optimized half of visibility together. The full scene, other widths, movement tracking, flicker checks, native, sanitizer and emulated game still run independently. There is no cross-build cache of passing checks. Recordings have a separate content receipt. Register test sources in [journeys.mk](../tests/journeys.mk) so changing the list relinks the three test programs without recompiling unrelated sources.
+
+Use `./build.sh check-presentation` to isolate the full player and visibility sweep. `./build.sh check-flashes`, `check-jerks`, `check-mash`, `check-battered` and `check-nosy` isolate the other long jobs. See [release evidence](VALIDATION.md#how-to-check-a-release) for the remaining steps.
+
 All named [controller routes](../tests/routes.txt), the two-part adventure and the visor camera variant ship with the standalone validation build. Run `ROUTE=score WIDTHS=480 ./build.sh benchmark` for the record hunt, or `ROUTE=market ./build.sh capture` for trading and cooking. Use `ROUTE=kettle ./build.sh capture` for a trip to the salt pools from a fresh slot. This makes `build/kettle.mp4` with the game's audio, plus reading time while the game is paused. `python3 tools/tour.py --route kettle --out build/kettle` exports the named moments at 640×480.
 
 ```sh
