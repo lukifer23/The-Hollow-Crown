@@ -487,6 +487,7 @@ static void (*const checks[])(void) = {
     hammerChecks,
     thursdayChecks,
     shipChecks,
+    rainChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -748,6 +749,10 @@ int main(int argc, char **argv) {
         marchWalk(true);
         keeperWalk(true, false);
         curtainWalk(true);
+    } else if (!strcmp(argv[2], "tallrain")) {
+        ternWalk(false);
+        shipWalk(true);
+        tallrainWalk(true);
     } else if (!strcmp(argv[2], "longtable")) {
         ternWalk(false);
         shipWalk(true);
@@ -1390,6 +1395,27 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[2], "relocate")) {
         assert(load(0, &g.p) == SLOT_MOVED && valid(&g.p));
         assert(dist(g.p.x - 10, g.p.z + 12) < 5 && g.p.gold == 61 && g.p.stored == 1);
+    } else if (!strcmp(argv[2], "pindaTicket")) {
+        assert(load(0, &g.p) == SLOT_READY && valid(&g.p));
+        assert(g.p.xp == 10052 && g.p.gold == 1026 && g.p.passage == 0x426ff79 && !g.p.tallrain);
+        assert(samePages(finishedStories(&g.p), firstPages(70)));
+        assert(rainOpen(&g.p) && !hasLead(&g.p, Q_TALLRAIN) && !laterBegun(&g.p, Q_TALLRAIN));
+        assert(writeSave(0, &g.p) && load(0, &g.p) == SLOT_READY);
+        resume(&g, g.p);
+        assert(copyLead(&g, Q_TALLRAIN) == Q_TALLRAIN && hasLead(&g.p, Q_TALLRAIN));
+        trackQuest(&g, Q_TALLRAIN);
+        assert(goal(&g)->site == SALT_TENDER);
+        assert(!shipVisit(&g, SALT_TENDER) && g.helm.mode == SEA_SIGN);
+        passageInput(&g, (Cmd){.hit = A});
+        assert(g.save && g.p.area == SHIP_DECK && goal(&g)->site == RAIN_PASSAGE);
+        assert(!rainVisit(&g, RAIN_PASSAGE) && g.rain.mode == RAIN_OUT);
+        rainInput(&g, (Cmd){.hit = A});
+        assert(g.save && g.p.area == TALLRAIN && goal(&g)->site == PINDA);
+        finishSave(&g);
+        assert(g.card == CARD_OK && load(0, &g.p) == SLOT_READY && valid(&g.p));
+        assert(g.p.area == TALLRAIN && g.p.tallrain == SAILED_EAST && g.p.tracked == Q_TALLRAIN);
+        assert(g.p.xp == 10052 && g.p.gold == 1026 && g.p.passage == 0x426ff79);
+        assert(g.p.thursday == 0xa9f && samePages(finishedStories(&g.p), firstPages(70)));
     } else if (!strcmp(argv[2], "tenderTicket")) {
         assert(load(0, &g.p) == SLOT_READY && valid(&g.p));
         assert(g.p.xp == 9947 && g.p.gold == 1026 && g.p.thursday == 0xa9f && !g.p.passage);

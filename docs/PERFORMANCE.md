@@ -8,6 +8,8 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 
 | Build, unit and trace | Play/s | Play p50 / p95 / p99 / max, ms | Peak KiB | Save frames | Save p50 / p95 / max, ms | Over 60 / over 100 |
 |---|---:|---|---:|---:|---|---|
+| [1.47 second, tallrain](../benchmarks/tekko/1.47-second-tallrain-480.csv.gz) | 55.1 | 18.14 / 18.28 / 19.12 / 37.62 | 49,564 | [123](../benchmarks/tekko/1.47-second-tallrain-480-stages.csv.gz) | 11.68 / 13.69 / 34.30 | 0 / 0 |
+| [1.47 second, odyssey, ferry](../benchmarks/tekko/1.47-second-odyssey-ferry-480.csv.gz) | 55.1 | 18.14 / 18.25 / 19.01 / 20.05 | 46,852 | [55](../benchmarks/tekko/1.47-second-odyssey-ferry-480-stages.csv.gz) | 12.61 / 15.19 / 36.93 | 0 / 0 |
 | [1.46 original, long table](../benchmarks/tekko/1.46-original-longtable-480.csv.gz) | 55.0 | 18.14 / 18.30 / 19.20 / 37.30 | 48,976 | [81](../benchmarks/tekko/1.46-original-longtable-480-stages.csv.gz) | 11.97 / 15.47 / 34.86 | 0 / 0 |
 | [1.46 original, odyssey, pantry](../benchmarks/tekko/1.46-original-odyssey-pantry-480.csv.gz) | 55.0 | 18.14 / 18.29 / 19.10 / 37.28 | 47,312 | [49](../benchmarks/tekko/1.46-original-odyssey-pantry-480-stages.csv.gz) | 12.99 / 15.02 / 28.86 | 0 / 0 |
 | [1.46 second, long table](../benchmarks/tekko/1.46-second-longtable-480.csv.gz) | 55.0 | 18.14 / 18.29 / 19.18 / 44.30 | 48,956 | [81](../benchmarks/tekko/1.46-second-longtable-480-stages.csv.gz) | 11.74 / 13.14 / 37.03 | 0 / 0 |

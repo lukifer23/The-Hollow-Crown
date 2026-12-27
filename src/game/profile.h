@@ -251,6 +251,7 @@ typedef struct {
     unsigned hammer; // Talla's work, current bow and practice floor
     unsigned spare;  // A second preparation of already earned equipment
     unsigned passage; // The Long Table and its compass case
+    unsigned tallrain; // A new course for the ferry
     unsigned thursday; // Knot, ribbons and the location of the traveling fair
     unsigned school; // Osier nursery, spells and the guard setting
     unsigned curtain; // The theater under Osier

@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.47 · The Map That Rang** | [Find the missing ferry](guide/tallrain.md). Roll a river into place, learn Pinda’s knots and try the bell floor or the ropes. [Two recordings](gallery/far-shore.md#tallrain) · [Checks](archive/releases/1.47.md) |
 | **1.46 · A Ship with a Kitchen** | [Join Brim, Bosun Plum and Nip](guide/longtable.md). Set the flags, make supper, solve North by Soup and steer by the lights. [See the ship](gallery/far-shore.md) · [Checks](archive/releases/1.46.md) |
 | **1.45 · The Traveling Fair** | [Give Knot a seat](guide/thursday.md), send the fair to two towns in either order and [play it again at home](shots/thursday/musicBox.mp4). |
 | **1.44b · The Way Between** | [Keep a road ready](archive/releases/1.44b.md) at a waybell and while choosing a traveler. Less to upload when revisiting familiar places. |

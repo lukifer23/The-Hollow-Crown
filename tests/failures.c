@@ -345,6 +345,142 @@ static void fairWrites(const CardIssue expected[]) {
 
 // Trip a different write stage for each of the changes that could strand
 // a traveler aboard, pay out again, or leave the compass in two places.
+// Start with the successful first watch above. Interruption during a
+// payment, a drawing or a return trip must leave one coherent generation.
+static void ferryWrites(const CardIssue expected[], Save before, bool duel) {
+    enum {
+        BOARD,
+        CROSS,
+        SHEET,
+        PAPER_BOAT,
+        TIE_LINE,
+        CHANGE_LINE,
+        UNTIE_LINE,
+        POD,
+        SOLES,
+        REMOVE,
+        REFIT,
+        MOTH,
+        FAN,
+        IBIS,
+        LEFT_BANK,
+        NEXT_BANK,
+        LAST_BANK,
+        FERRY,
+        RETURN,
+        POST,
+        STEPS
+    };
+    Game t;
+    init(&t);
+    t.slot = 2;
+    assert(rainOpen(&before) && !before.tallrain);
+    before.gold = 8;
+    assert(pitchCost(&before) == before.gold);
+    int xp = before.xp;
+    for (int act = 0; act < STEPS; act++) {
+        Save after = {0};
+        if (act == LEFT_BANK) {
+            before.x = 2;
+            before.z = 26;
+        }
+        if (act == FERRY) {
+            before.x = 7.73f;
+            before.z = -27.6f;
+        }
+        for (int i = FULL; i <= DIRECTORY_SYNC; i++) {
+            assert(valid(&before) && writeSave(2, &before));
+            resume(&t, before);
+            t.page = RAIN_PAGE;
+            unsigned key = A;
+            if (act == BOARD) {
+                t.page = PLAY;
+                assert(!shipVisit(&t, SALT_TENDER) && t.helm.mode == SEA_SIGN);
+                passageInput(&t, (Cmd){.hit = A});
+            } else if (act == CROSS) {
+                t.rain.mode = RAIN_OUT;
+            } else if (act == SHEET) {
+                t.rain.mode = RAIN_STORY;
+            } else if (act == PAPER_BOAT) {
+                t.rain = (Rainbook){.mode = RAIN_TRY, .score = 1, .pick = 3};
+            } else if (act >= TIE_LINE && act <= UNTIE_LINE) {
+                t.rain = (Rainbook){.mode = RAIN_KNOTS, .pick = act - TIE_LINE};
+            } else if (act == POD) {
+                t.rain.mode = duel ? RAIN_PAY : RAIN_BASKET;
+            } else if (act == SOLES || act == REMOVE || act == REFIT) {
+                t.rain.mode = RAIN_BENCH;
+            } else if (act >= MOTH && act <= IBIS) {
+                int index = act - MOTH;
+                const int chart[][3] = {{1, 3, 2}, {3, 1, 2}, {0, 1, 3}};
+                t.rain = (Rainbook){.mode = RAIN_CHART, .place = index};
+                memcpy(t.rain.tile, chart[index], sizeof t.rain.tile);
+                assert(soundMap(&t.rain));
+            } else if (act == LAST_BANK && duel) {
+                // After muffling two clappers the traveler changes course.
+                t.rain.mode = RAIN_MARCH;
+                t.drum = (Tambour){.round = 2,
+                                   .lives = 1,
+                                   .step = DRUM_LAND,
+                                   .beat = 64,
+                                   .length = 65,
+                                   .hits = 2,
+                                   .caught = 3};
+                key = 0;
+            } else if (act >= LEFT_BANK && act <= LAST_BANK) {
+                int index = act - LEFT_BANK;
+                t.rain = (Rainbook){.mode = RAIN_ROPES, .place = index, .pick = !bankSign(index)};
+            } else if (act == FERRY) {
+                t.rain.mode = RAIN_HOME;
+            } else if (act == RETURN) {
+                t.rain.mode = RAIN_BACK;
+            } else {
+                assert(act == POST);
+                t.rain.mode = RAIN_OUT;
+                key = X;
+            }
+            if (act != BOARD)
+                rainInput(&t, (Cmd){.hit = key});
+            after = t.p;
+            assert(t.save == 1 && valid(&after));
+            assert(after.tallrain != before.tallrain || after.area != before.area);
+            assert(after.xp == xp + (act < MOTH    ? 0
+                                     : act <= IBIS ? (act - MOTH + 1) * 10
+                                     : act < FERRY ? 30
+                                                   : 115));
+            assert(after.gold == (duel && act >= POD ? 0 : 8));
+            failure = i;
+            finishSave(&t);
+            assert(!t.saved && t.card == (i == DIRECTORY_SYNC ? CARD_IO : expected[i]));
+            failure = OK;
+            for (int pass = 0; pass < 2; pass++) {
+                Save disk;
+                if (pass) {
+                    t.save = 3;
+                    finishSave(&t);
+                    assert(t.card == CARD_OK);
+                }
+                assert(load(2, &disk) == SLOT_READY);
+                const Save *kept =
+                    disk.area == after.area && disk.tallrain == after.tallrain ? &after : &before;
+                assert(!pass || kept == &after);
+                assert(pass || kept == &before || i == DIRECTORY_SYNC);
+                assert(disk.area == kept->area && disk.tallrain == kept->tallrain &&
+                       disk.passage == kept->passage && disk.xp == kept->xp &&
+                       disk.gold == kept->gold && disk.tracked == kept->tracked &&
+                       disk.hp == kept->hp);
+            }
+        }
+        before = after;
+    }
+    assert(completed(&before, Q_TALLRAIN) && (before.tallrain & MAP_POSTED) &&
+           !(before.tallrain & RINGER_STAR) && !!(before.tallrain & CAUGHT_ECHO) == duel);
+    assert((before.tallrain & (POD_BOUGHT | THREE_MUFFLES)) ==
+           (duel ? POD_BOUGHT | MOTH_WRAP | FAN_WRAP : THREE_MUFFLES));
+    puts(duel ? "PASS paid soles, two mufflers then a clean switch to the bell floor through seven "
+                "failures"
+              : "PASS free pod, three boards, quiet ropes and ferry home through seven failures");
+}
+
 // Use the same final inputs as the controller journey.
 static void shipWrites(const CardIssue expected[]) {
     Game t;
@@ -439,6 +575,8 @@ static void shipWrites(const CardIssue expected[]) {
     assert(before.area == FIELD && (before.passage & BOW_COMPASS) &&
            (before.passage & (SAILOR_STORY << 1)) && completed(&before, Q_VOYAGE));
     puts("PASS the tender, soup, rig, three watches, proof, repair, supper and return through seven failures and retries each");
+    ferryWrites(expected, before, false);
+    ferryWrites(expected, before, true);
 }
 
 int main(int argc, char **argv) {

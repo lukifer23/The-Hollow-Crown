@@ -1,10 +1,10 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.46 · A Ship with a Kitchen](archive/releases/1.46.md) on main. Long-Road-1.46.tar.gz. 70 stories, 143 journeys. [Take the tender in Saltwake](guide/longtable.md).
+**Released** [1.47 · The Map That Rang](archive/releases/1.47.md) on main. Long-Road-1.47.tar.gz. 71 stories, 144 journeys. [The missing ferry](guide/tallrain.md) opens at the bow after the first voyage.
 
-**In development** 1.47 · The Map That Rang. The first of four lands over the water. A ferry is overdue in Tallrain. Can you draw a river that was somewhere else yesterday?
+**In development** 1.48 · the desert of clocks. Second of four lands. [Crossing review](archive/releases/1.47.md#after-the-first-crossing) and [next steps](ROADMAP.md#after-the-first-crossing).
 
-**Next action** test departing from the bow with a first voyage in the log. Visit each bend, follow the calls by sight, try the moving bell floor and take both answers home. Check returning to the Long Table with either compass placement.
+**Next action** let a traveler who has charted the river set a course from the ship to the desert. Keep both compass positions and the route home. Test the first mechanism without a clock running or equipment bought.
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

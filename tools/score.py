@@ -105,6 +105,12 @@ phrases = {
     "sitinfront": ("Em C D G", "b . e g . b / C g e . . g / a - d f# a . / g - - . . ."),
     # The two lights stay one above the other. The lower voice keeps
     # rowing while the reed crosses it, then the crew sing together.
+    "paperboats": ("C Am Dm G", "g - e g a . / c . e g a - / d - f a f d / g . b . d ."),
+    "overwater": ("Em Am F G", "e g b . a - / c - . e c a / f . a g f e / d g - . d ."),
+    "whitepages": ("Dm G F C", "a f . d . f / g . b g d - / c a f - e . / c - - . . ."),
+    "armraised": ("Em Dm Em Am", "e e . b g e / d . a . f . / e g b e - . / a . e . c ."),
+    "doubles": ("Am G Em Dm", "a c . a c . / g b d . b g / b . e b g . / d f . a f d"),
+    "hightongue": ("F Dm G Em", "a . a f . c / d . d a f d / b g d b . g / e - e . . ."),
     "searoom": ("Dm F C G", "d - a d f . / c . a - f c / e g . e c . / d - g a b ."),
     "headway": ("C Em Am G", "C - a g e g / b . g - e b / a e c . e a / g - . d g ."),
     "shoreward": ("Am Dm G C", "a - e a c e / f a . d f . / g d b - g e / c - - . . ."),
@@ -472,6 +478,8 @@ pieces = [
     ("NAUTILUS", 126, "bass", "reed", "nautilus whipcoil _nautilus whipcoil _whipcoil nautilus nautilus whipcoil"),
     ("BUTTONROW", 148, "lute", "reed", "coatbuttons slipjig _coatbuttons sitinfront coatbuttons _slipjig slipjig sitinfront"),
     ("OFFING", 107, "reed", "lute", "searoom headway _searoom shoreward headway _headway searoom shoreward"),
+    ("MOTHBEND", 119, "reed", "harp", "paperboats _paperboats overwater whitepages _overwater overwater paperboats whitepages"),
+    ("TAMBOUR", 163, "lute", "reed", "armraised _armraised doubles hightongue doubles _doubles armraised hightongue"),
     ("WILLOWS", 80, "viol", "harp", "newtree cuttings _newtree _cuttings newtree cuttings"),
     ("PULL", 93, "lute", "harp", "lampskein turnpegs _lampskein turnpegs lampskein _turnpegs"),
     ("ONEBOOT", 113, "bell", "viol", "squareshoe _squareshoe foxecho _foxecho squareshoe foxecho"),
@@ -672,6 +680,14 @@ def arrange(theme, tempo, strings, lead, steps):
             if theme == "GULLY":
                 emit(t+1.03, "wood", 64, .5, .075)
                 emit(t+4.03, "wood", 64, .5, .066)
+            if theme == "MOTHBEND" and measure in (0, 2):
+                emit(t+.011, "wood", 57, .41, .071)
+                emit(t+2.04, "wood", 50, .55, .056)
+            if theme == "TAMBOUR":
+                emit(t+.03, "wood", 49, .31, .093)
+                emit(t+1.55, "wood", 53, .48, .07)
+                if measure == 3:
+                    emit(t+4.04, "bell", 64, 1.28, .042)
             if theme == "OFFING" and measure == 1:
                 emit(t+.02, "wood", 51, .48, .063)
                 emit(t+3.04, "wood", 57, .51, .049)

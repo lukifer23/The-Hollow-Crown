@@ -1445,6 +1445,76 @@ int main(int argc, char **argv) {
             places_++;
         }
     }
+    if (MINE(343)) {
+        // Include the old and new river, the two tools on the banks and
+        // both sides of the berth. Only the bell floor replaces the room.
+        allowed = .012f;
+        country = TALLRAIN;
+        wide = 36;
+        deep = 53;
+        const int views[] = {RAIN_ASK, RAIN_PAY, RAIN_STAIRWAY, RAIN_STONE, RAIN_GATE,
+                             RAIN_REST, RAIN_HOME, RAIN_POST, RAIN_BASKET};
+        for (int i = 0; i < COUNT(views); i++) {
+            g = (Game){.page=RAIN_PAGE,.poseTime=i * 181,.rain={.mode=views[i], .age=i * 29}};
+            g.p = (Save){.area = country, .hp = 100, .x = -4, .z = -28,
+                         .tallrain = i % 2 ? SAILED_EAST : SAILED_EAST | FERRY_SHEET |
+                           TALL_CHART | THREE_MUFFLES | NEW_CHANNEL | FROST_STONE | SAW_BEACON | VINE_PATH};
+            nv = printCount = 0;
+            room(country);
+            int bare = nv;
+            assert(rainCamera(&g));
+            if (views[i] != RAIN_PAY)
+                assert(nv > bare);
+            assert(nv < 35500 * 3);
+            scan("The ferry steps", false, one ? 5 : 0);
+            places_++;
+        }
+    }
+    if (MINE(344)) {
+        allowed = .012f;
+        country = TALLRAIN;
+        wide = deep = 14;
+        for (int i = 0; i < 84; i++) {
+            int step = i % 7;
+            g = (Game){.page=RAIN_PAGE,.poseTime=i * 23,.rain={.mode=RAIN_MARCH}};
+            g.p = (Save){.area = country, .hp = 100, .weapon = i % 2 ? SWORD : 0,
+                         .pets = i % 3 ? WALKIES : 0};
+            g.drum = (Tambour){.phase=i*35, .z=-3.12f, .step=step, .beat=(i*19)%78, .length=78,
+                               .round=i/7%3, .cycle=i/21%2, .guard=i%2, .frost=i%5==0,
+                               .glow=i%3==1, .roots=i%2, .lives=3};
+            nv = printCount = 0;
+            bellFloor(&g);
+            assert(nv > 600 && nv < 35500 * 3);
+            scan("Tambour", false, one ? 4 : 0);
+            places_++;
+        }
+    }
+    if (MINE(345)) {
+        allowed = .012f;
+        wide = 14;
+        deep = 18;
+        // Before and after Pinda's map goes up. Check Brim's gesture
+        // and the whole curl of peel hanging from the stove.
+        for (int i = 0; i < 12; ++i) {
+            country = i % 3 == 0 ? SHIP_DECK : GALLEY;
+            bool talk = i % 3 == 1;
+            g = (Game){.page=talk ? TALK : PLAY, .dialog=talk ? GALLEY_BRIM : 0,
+                       .poseTime=i * 77};
+            g.p = (Save){.area=country, .hp=100, .x=2, .z=3,
+                         .passage=FIRST_VOYAGE | FED_CREW | TRUE_NORTH | BOW_COMPASS,
+                         .tallrain=SAILED_EAST | (i >= 3 ? MAP_POSTED | RETURN_CARGO : 0)};
+            nv = printCount = 0;
+            room(country);
+            int bare = nv;
+            if (talk)
+                assert(shipCamera(&g));
+            else
+                shipScene(&g);
+            assert(nv > bare && nv < 35500 * 3);
+            scan("The new chart and the oranges", false, one ? 4 : 0);
+            places_++;
+        }
+    }
     fflush(stdout);
     assert(!one || scans > 0); // A misspelled or stale probe must not pass.
     assert(!failed);

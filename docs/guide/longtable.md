@@ -42,3 +42,5 @@ You can keep the compass beside the wheel and replace the stone, or keep the sto
 Round the spit and take the ship home. The first crossing earns 85 XP. The fourth watch is optional. Sail it after dark without missing a pair, waiting or asking Sasha for help to put a star in the log.
 
 Read the builders’ book again and press **X**. There’s a place at the table for you. Cook something different another evening. Brim, Plum and Nip have three stories to tell between them.
+
+After the first voyage, [take Pinda’s chart east to Tallrain](tallrain.md).

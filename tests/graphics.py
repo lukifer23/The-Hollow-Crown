@@ -711,9 +711,40 @@ def ship_budget(frames, early):
     print("PASS deck, galley and open sea", seen, peaks, "room hits", hits)
 
 
+def grove_budget(rows, early):
+    # The river, board, traveler and keeper share a room. Returning from a
+    # board or a bout must not rebuild the fixed banks or stream the valley.
+    n = drawn = stage = board = built = hits = 0
+    high = [0] * 4
+    for row in rows:
+        if int(row["render_area"]) == 131:
+            n += 1
+            if int(row["static_tris"]):
+                drawn += 1
+            else:
+                assert row["page"] == "109"
+                assert int(row["tris"]) == int(row["actor_tris"])
+                stage += 1
+            if row["page"] == "109" and int(row["static_tris"]):
+                board += 1
+            assert not int(row["gate_pending"])
+            built += int(row["room_built"])
+            hits += int(row["room_hit"])
+            for j, key in enumerate(("tris", "actor_tris", "calls", "room_bytes")):
+                high[j] = max(high[j], int(row[key]))
+        yield row
+    assert built == 1 and hits >= 10, (built, hits)
+    # On the open floor the river itself is absent. The late traveler
+    # steps onto that floor, then switches to the untimed clappers.
+    assert n >= 3380 and drawn >= 3000 and board >= 390, (n, drawn, board)
+    assert stage >= (550 if early else 30), stage
+    assert all(0 < v <= limit for v, limit in zip(high, (27500, 8500, 16, 645*1024))), high
+    print("PASS Tallrain, river, board and floor", drawn, board, stage, "peaks", high, "room hits", hits)
+
+
 def room_journey(frames):
     builds=hits=drops=0
-    for area,built,hit,drop in room_budget(with_nursery(fair_budget(ship_budget(frames, False), True), 1350)):
+    for area,built,hit,drop in room_budget(with_nursery(fair_budget(ship_budget(grove_budget(frames, False), False), True), 1350)):
         builds+=built
         hits+=hit
         drops+=drop
@@ -749,9 +780,12 @@ case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGol
                 "lateFrost","shadowOfTheCatch","iceInTheReeds","twoDrops","aNoseForApples","whereItGoes","safePassage",
                 "letItSink", "lightFromLeft", "passItAlong", "daylightThrough",
                 "aboveTheTeaJars", "theKitchenClock", "theCupboardMarch", "theLastTooth", "allSixtyNine",
-                "whereNorthLives", "fourPlacesSet", "allSeventy"),
+                "whereNorthLives", "fourPlacesSet", "allSeventy",
+                "shiningSix", "aFigHasStairs", "wrongClapper", "allSeventyOne"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True,metrics=room_journey)
 assert case["allSeventy"].tobytes() != case["allSixtyNine"].tobytes()
+assert case["allSeventyOne"].tobytes() != case["allSeventy"].tobytes()
+late_river = {name: case[name] for name in ("shiningSix", "aFigHasStairs", "wrongClapper", "allSeventyOne")}
 music_box = {name: case[name] for name in ("aboveTheTeaJars", "theKitchenClock", "theCupboardMarch", "theLastTooth", "allSixtyNine")}
 nursery_pages = {name: case[name] for name in ("lateFrost", "shadowOfTheCatch", "iceInTheReeds", "twoDrops", "aNoseForApples", "whereItGoes", "safePassage")}
 brake = {name: case[name] for name in ("letItSink", "lightFromLeft", "passItAlong", "daylightThrough")}
@@ -2886,6 +2920,45 @@ least(ship,"fourPlacesSet",(186,81,340,216),lambda r,g,b: r<92 and g>77 and b>10
 for name in ("firstWatch","acrossTheTide","roundTheSpit","homeWater","aSeatAtSea"):
     least(ship,name,(56,390,582,462),white_line,260)
 print("PASS daymark, flag ropes, kitchen, north readings, watches, homecoming and supper")
+
+river = capture(("theBlankInTheMiddle eastward lastFerry twoPencils paperFerry aLengthOfLine "
+                 "mothBoard mothAnswers fanBoard fanAnswers ibisBoard ibisAnswers rubberFromAFig "
+                 "ferryBook myRiver underSixBells heRingsForBoats answeringStrike ferryCatch "
+                 "twoShadows ferryAtLast twoForTheMap firstOranges tomorrowsRun orangePeel allInOnePiece").split(),
+                width=480, route="build/tallrain.txt", index="build/tallrain-points.txt",
+                verify=True, metrics=lambda rows: list(room_budget(grove_budget(rows, True))))
+assert len({pic.tobytes() for pic in river.values()}) == len(river)
+least(river,"theBlankInTheMiddle",(46,69,583,108),white_line,90)
+least(river,"eastward",(210,69,395,167),lambda r,g,b: r>145 and r>2*g and b<74,125)
+least(river,"lastFerry",(0,112,103,250),rose_floor,640)
+least(river,"twoPencils",(219,147,409,271),new_metal,350)
+least(river,"paperFerry",(75,178,550,279),crystal,490)
+least(river,"aLengthOfLine",(60,181,570,258),crystal,78)
+assert len({river[name].tobytes() for name in ("mothBoard","fanBoard","ibisBoard")}) == 3
+for name in ("mothBoard","fanBoard","ibisBoard"):
+    least(river,name,(142,105,502,331),lambda r,g,b: g>227 and b>229 and r<222,1550)
+    least(river,name,(139,109,490,318),new_metal,27000)
+for name in ("mothAnswers","fanAnswers","ibisAnswers"):
+    least(river,name,(240,253,400,343),white_line,346)
+least(river,"rubberFromAFig",(132,191,290,279),lambda r,g,b: r>120 and r>g*1.6 and b<91,770)
+least(river,"ferryBook",(111,135,462,204),new_metal,201)
+least(river,"myRiver",(133,94,314,317),crystal,300)
+least(river,"underSixBells",(177,132,424,283),new_metal,455)
+least(river,"heRingsForBoats",(215,74,411,151),new_metal,249)
+least(river,"answeringStrike",(132,141,291,288),white_line,76)
+least(river,"ferryCatch",(430,210,521,300),rose_floor,97)
+least(river,"twoShadows",(208,150,441,323),lambda r,g,b: r>g*1.6 and g<52 and b>30,680)
+least(river,"twoForTheMap",(350,65,540,192),lambda r,g,b: r>141 and r>2*g and b<74,1050)
+least(river,"firstOranges",(227,182,323,256),lambda r,g,b: r>142 and r>g*1.3 and b<58,300)
+least(river,"tomorrowsRun",(172,195,413,278),new_metal,485)
+least(river,"orangePeel",(157,100,258,233),lambda r,g,b: r>148 and r>g*1.4 and b<58,730)
+least(river,"allInOnePiece",(246,113,346,204),lambda r,g,b: r>216 and g>111 and g<214 and b<104,600)
+least(late_river,"shiningSix",(185,122,429,269),lambda r,g,b: b>151 and r<159 and g>147,325)
+least(late_river,"aFigHasStairs",(175,164,431,276),crystal,340)
+least(late_river,"wrongClapper",(402,189,568,254),white_line,144)
+least(late_river,"wrongClapper",(372,142,596,352),new_metal,540)
+least(late_river,"allSeventyOne",(110,297,466,338),new_metal,100)
+print("PASS river strips, signals, bell floor, night ferry, both oranges and the galley")
 
 if presentation is not None:
     presentation.finish()

@@ -996,11 +996,23 @@ void odysseyWalk(void) {
     shipWalk(false);
     reached(Q_VOYAGE);
     assert(g.p.xp == 10052 && g.p.gold == 1026);
+    assert(samePages(finishedStories(&g.p), firstPages(Q_TALLRAIN)));
+    assert(samePages(pendingStories(&g.p), onePage(Q_TALLRAIN)));
+    press(SELECT);
+    press(SHOT);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_TALLRAIN &&
+           samePages(g.index.missing,onePage(Q_TALLRAIN)));
+    mark("allSeventy");
+    press(B);
+    press(B);
+    tallrainWalk(false);
+    reached(Q_TALLRAIN);
+    assert(g.p.xp == 10167 && g.p.gold == 1026-pitchCost(&g.p));
     assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT && !anyPages(g.index.missing));
-    mark("allSeventy");
+    mark("allSeventyOne");
     press(B);
     press(X);
     assert(g.page == PLAY && strstr(g.msg, "All quests complete"));

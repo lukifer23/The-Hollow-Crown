@@ -18,6 +18,15 @@ static Save stranger(void) { // Been everywhere, and somehow never said hello to
     Save p = beforeCrosswinds();
     p.kinds = p.winds = p.peak = 0;
     p.lamps = LAMPS_KEPT;
+    // The tender is open, but the needle cannot send us across the sea yet.
+    int pinda = 0;
+    while (pinda < FOLK_PAGES && everybody[pinda].site != PINDA)
+        pinda++;
+    assert(pinda < FOLK_PAGES && !folkAbout(&p, pinda));
+    p.passage = CASE_BEGUN | RIGGED | FED_CREW | ADRIFT | GUESSED_WEIGHT | NEEDLE_TEST |
+                TRUE_NORTH | ROUND_SPIT | FIRST_VOYAGE | IRON_DRAW | KEPT_COURSE | 63u * CASE_NOTE;
+    p.tallrain = SAILED_EAST;
+    assert(validVoyage(&p) && validRain(&p) && folkAbout(&p, pinda) && !folkMet(&p, pinda));
     p.lake |= SAW_OSIER;
     p.school = ENTERED_GLASS;
     p.thirdCup = CASE_BEGUN | CASE_NOTE * CASE_NOTES | CUP_PAIRS | FOUND_HOIST |

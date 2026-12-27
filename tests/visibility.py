@@ -156,6 +156,12 @@ compare("longtable", ("lastBoatOut aPlaceAtDinner theLongTable theReturnRope wit
                       "afterTheWashingUp").split())
 
 
+compare("tallrain", ("theBlankInTheMiddle eastward lastFerry twoPencils paperFerry aLengthOfLine "
+                     "mothBoard mothAnswers fanBoard fanAnswers ibisBoard ibisAnswers rubberFromAFig "
+                     "ferryBook myRiver underSixBells heRingsForBoats answeringStrike ferryCatch "
+                     "twoShadows ferryAtLast twoForTheMap firstOranges tomorrowsRun orangePeel allInOnePiece").split())
+
+
 def check(route, names, folder=None):
     args = dict(route=f"build/{route}.txt", index=f"build/{route}-points.txt")
     if folder is None:

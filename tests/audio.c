@@ -187,6 +187,15 @@ static void soundChecks(void) {
     willow.mill.mode = MILL_ANSWER;
     willow.p.school = WILLOW_ROOTS;
     assert(listenTo(&willow).theme == M_WILLOWS);
+    Game landing = {.p = {.area=TALLRAIN,.z=-9}, .page=PLAY};
+    assert(listenTo(&landing).theme==M_MOTHBEND && listenTo(&landing).water>.31f);
+    landing.page=RAIN_PAGE;
+    landing.rain.mode=RAIN_MARCH;
+    assert(listenTo(&landing).theme==M_TAMBOUR);
+    landing.rain.mode=RAIN_STOP;
+    assert(listenTo(&landing).theme==M_TAMBOUR);
+    landing.rain.mode=RAIN_ROPES;
+    assert(listenTo(&landing).theme==M_MOTHBEND);
     Game atSea = {.page = PLAY, .p = {.area = SHIP_DECK}};
     assert(listenTo(&atSea).theme == M_OFFING);
     atSea.p.area = GALLEY;

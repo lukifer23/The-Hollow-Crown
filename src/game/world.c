@@ -69,7 +69,45 @@ float ground(float x, float z) {
         return h0 * (1 - a) + heightAt(u + 2, v) * (a - b) + h1 * b;
     return h0 * (1 - b) + heightAt(u, v + 2) * (b - a) + h1 * a;
 }
+// Tallrain. Three banks, two channels. The rapids run across the map, so
+// each riverbed is level. Put the climbs on dry land and keep all six
+// crossings open, even without resin, magic or a traveling companion.
+float rainHeight(float z) {
+    return clamp((z + 18) * .24f, 0, 1.44f) + clamp((z + 7) * .16f, 0, 1.12f) +
+           clamp((z - 2) * .22f, 0, 1.54f) + clamp((z - 15) * .25f, 0, 1.5f);
+}
+
+const RainTree *rainTrees(int *count) {
+    static const RainTree trees[] = {
+        {-27, -29, .95f}, {-23, -18, .54f}, {-19, -31, 1.04f}, {-14, -30, .52f}, {-10, -19, .68f},
+        {-6, -23, .41f},  {-4, -17, .81f},  {5, -24, .64f},    {11, -18, .52f},  {16, -29, .97f},
+        {20, -31, .54f},  {25, -19, .58f},  {27, -24, .75f},   {-26, 5, .81f},   {-23, -4, .63f},
+        {-17, 6, 1.07f},  {-11, 1, .6f},    {-4, 6, .48f},     {5, -3, .82f},    {9, 7, .56f},
+        {12, 3, .43f},    {19, -5, .59f},   {23, 6, .82f},     {26, -1, .97f},   {-25, 22, .92f},
+        {-25, 32, 1.21f}, {-21, 28, .53f},  {-13, 31, .85f},   {-10, 18, .6f},   {-6, 25, .48f},
+        {-4, 32, 1.02f},  {9, 33, .82f},    {11, 22, .77f},    {16, 31, .65f},   {21, 19, .64f},
+        {27, 27, 1.13f},  {24, 33, .82f}};
+    *count = COUNT(trees);
+    return trees;
+}
+bool rainSolid(float x, float z, float r, float h) {
+    if (h < .58f && (fabsf(z + 9.5f) < 1.5f + r || fabsf(z - 12.5f) < 1.5f + r))
+        return fabsf(x) > 1.8f - r && fabsf(fabsf(x) - 15) > 1.8f - r;
+    int n;
+    const RainTree *trees = rainTrees(&n);
+    if (h < 7)
+        for (int i = 0; i < n; i++) {
+            const RainTree *t = trees + i;
+            float dx = x - t->x, dz = z - t->z, w = r + t->r;
+            if (dx * dx + dz * dz < w * w)
+                return true;
+        }
+    return false;
+}
+
 float surface(int area, float x, float z) {
+    if (area == TALLRAIN)
+        return rainHeight(z);
     if (area == ORRERY)
         return clamp((z - 3.5f) * .5f, 0, 4);
     if (area == NIGHT_ROOM)
@@ -529,6 +567,16 @@ static const Fixture fixtures[] = {
     {SNOW_FAIR, BELL_POLE, 10.4f, 3.6f, .7f, 0, 4.8f},
     {SNOW_FAIR, NUTMEG, -3.6f, -14, .3f, 0, 1.6f},
     {FIELD, SALT_TENDER, 13.68f, -707.34f, 1.51f, .641f, .96f},
+    {SHIP_DECK, RAIN_PASSAGE, 3.23f, 10.31f, .946f, .445f, 1.27f},
+    {TALLRAIN, PINDA, -5.97f, -27.16f, .334f, 0, 1.79f},
+    {TALLRAIN, POD_STALL, -10.71f, -26.78f, 1.64f, .578f, 1.188f},
+    {TALLRAIN, TALL_MOTH, -19, -19.92f, .923f, .56f, 1.48f},
+    {TALLRAIN, TALL_FAN, 18, 2.07f, .923f, .56f, 1.48f},
+    {TALLRAIN, TALL_IBIS, -17, 23.76f, .923f, .56f, 1.48f},
+    {TALLRAIN, BELL_GROVE, 2, 31, 3.42f, 2.688f, 5.9f},
+    {TALLRAIN, RESIN_TREE, 21.35f, 27.67f, 1.52f, 0, 8.4f},
+    {TALLRAIN, WATER_STAIR, -18.88f, -.89f, 1.26f, .91f, 1.79f},
+    {TALLRAIN, RAIN_LEDGE, 21.07f, -20.38f, 1.19f, .9f, 1.34f},
     {SHIP_DECK, SHIP_WHEEL, 0, -6.68f, 1.30f, .45f, 1.6f},
     {SHIP_DECK, BINNACLE, -4.65f, -6.72f, .63f, .66f, 1.36f},
     {SHIP_DECK, SHIP_LOG, 4.67f, -8.4f, .56f, 1.38f, 1.16f},
@@ -851,6 +899,8 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
         if (area == STARLESS && isleSolid(x, z, r, height))
             return true;
         if (hollowOf(area) >= 0 && hollowSolid(area, x, z, r, height))
+            return true;
+        if (area == TALLRAIN && rainSolid(x, z, r, height))
             return true;
         if (area == OSIER_TOWN && osierSolid(area, x, z, r, height))
             return true;

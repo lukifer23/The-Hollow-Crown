@@ -494,6 +494,24 @@ V shoulderNow; // Of whoever was drawn last, for somebody to sit on
 float guestHeight = 1; // For somebody who hasn't finished growing
 int guestFar; // One, plainer hands and face. Two, right across the square: same colors, simpler hair and coat.
 static const float SEAT_LIFT = .15f; // On a post dragon
+// The map maker keeps both hands free. Anchor the pencil above
+// each ear to the neck, and the spare to the outside of her boot.
+static void pencils(const Rig *r) {
+    for (int i = -1; i <= 1; i += 2) {
+        const Joint *head = r->pose + NECK;
+        V a = transform(head, (V){i * .252f, 1.602f, .156f});
+        V b = transform(head, (V){i * .314f, 1.946f, -.076f});
+        V c = transform(head, (V){i * .323f, 1.992f, -.108f});
+        limb(a, b, .02f, .02f, 5, i > 0 ? 0xff7327 : 0xf9cd44);
+        limb(b, c, .021f, .008f, 5, 0xffefbc);
+        limb(c, transform(head, (V){i * .326f, 2.009f, -.119f}), .009f, 0, 4, 0x312236);
+    }
+    const Joint *leg = r->pose + BOOT_R;
+    V a = transform(leg, (V){.195f, .175f, .017f});
+    V b = transform(leg, (V){.233f, .437f, -.019f});
+    limb(a, b, .021f, .021f, 5, 0xffc634);
+    limb(b, transform(leg, (V){.237f, .47f, -.023f}), .021f, .022f, 5, 0xe75a3d);
+}
 static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddle) {
     Rig r;
     Tailoring t = g->p.stitching;
@@ -724,6 +742,43 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p = (Pose){.role = -1, .seated = true, .atTable = true, .display = true,
                    .lift = .704f - .806f, .breath = p.breath, .elapsed = p.elapsed,
                    .lean = .073f, .look = .317f * sinf(g->green.time * .036f)};
+    } else if (amongBells(g)) {
+        // The moving floor carries the traveler. Only self-propelled
+        // steps drive the legs. Stay facing the brass pad while backing up.
+        const Tambour *d = &g->drum;
+        p.stride = clamp(d->pace * 10, 0, 1);
+        p.speed = 60 * d->pace;
+        p.phase = d->stride;
+        p.grade = (Point){0};
+        p.direction = d->heading - angle;
+        p.look = p.turn = p.turnSpeed = 0;
+        p.lean = .168f * p.stride - .29f * clamp(d->stun * .085f, 0, 1);
+        p.guard = d->guard > 0;
+        p.brace = p.guard;
+        p.parrying = d->parry > 0;
+        p.weapon = g->p.weapon;
+        p.other = holds(&g->p, p.weapon);
+        p.attacking = d->swung || d->draw || d->cast;
+        if (d->cast) {
+            p.form = KINDLE;
+            p.age = (15 - d->cast) * forms[KINDLE].duration / 15;
+        } else if (d->draw || d->bolt) {
+            p.form = SUNSTRING;
+            p.limb = bowLimb(&g->p);
+            p.tension = clamp(d->draw / (float)pullTime(p.limb), 0, 1);
+            p.age = d->bolt ? TAUT + 13 - d->bolt : NOCKED + (int)(STRING_POWER * p.tension);
+        } else if (d->swung) {
+            p.form = p.weapon == MAUL ? SWING_BELL : p.weapon == STAFF ? KINDLE : SWEEP_OUT;
+            int length = p.weapon == MAUL ? 26 : 16;
+            const Technique *f = forms + p.form;
+            int touch = length / 3;
+            int age = length - d->swung;
+            p.age = age < touch ? age * f->contact / touch :
+                f->contact + (age - touch) * (f->duration - f->contact) / (length - touch);
+        }
+        wield(&p);
+        if (d->dodge)
+            evadePose(&p, (17 - d->dodge) * (EVADE_TICKS / 17.f), atan2f(d->dx, d->dz) - angle);
     } else if (g->page == WORKSHOP && g->p.area == DRILL_YARD && g->bench.mode >= FLOOR_FIGHT) {
         const Workshop *b = &g->bench;
         p.stride = b->moved ? .81f : 0;
@@ -875,6 +930,8 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         drawModel(&r, p.display ? cuts[g->p.style] : fieldCuts[g->p.style]);
     if (!g->trims)
         drawHat(r.pose + NECK, showing(g, HAT_PLACE), g->p.style, p.elapsed);
+    if (g->p.area == TALLRAIN && !guestFar && guestManners && guestManners->who == PINDA)
+        pencils(&r);
     if (p.leading)
         beetleLamp(grip(&r, 1));
     if (tray)

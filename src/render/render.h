@@ -167,6 +167,10 @@ void snowCaps(int first); // Whatever slopes, from here on, is somewhere snow ca
 void weatherStation(const Game *g);
 void bandScene(const Game *g); // Everything on the south green. See band.c
 void bandCamera(const Game *g);
+static inline bool amongBells(const Game *g) {
+    return g->page == RAIN_PAGE && (g->rain.mode == RAIN_MARCH ||
+           g->rain.mode == RAIN_STOP || g->rain.mode == RAIN_KNOCKED);
+}
 static inline bool atHelm(const Game *g) {
     return g->page == SHIP_PAGE && g->helm.mode >= SEA_HELM && g->helm.mode <= SEA_RESULT;
 }

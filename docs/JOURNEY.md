@@ -6,6 +6,8 @@
 
 ## The Far Shore
 
+[The last ferry](gallery/far-shore.md#tallrain) · [Tambour on the bell floor](shots/tallrain/byHand.mp4) · [Finding the ropes](shots/tallrain/byEar.mp4)
+
 [Four places at dinner](gallery/far-shore.md#four-places-at-dinner) · [An evening watch](shots/longtable/nightWatch.mp4) · [The galley](shots/longtable/supper.mp4)
 
 ## Friends and deep places

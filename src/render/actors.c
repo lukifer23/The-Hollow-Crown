@@ -245,6 +245,8 @@ void scene(Game *g) {
         day = fmaxf(day, .5f);
     if (a == SNOW_FAIR) // Always just about lantern time
         day = feastOn(g) && g->fair.page >= 4 ? .3f : clamp(day, .46f, .62f);
+    if (a == TALLRAIN)
+        day = fmaxf(day, .55f);
     if (a == SHIP_DECK)
         day = fmaxf(day,.62f);
     if (a == OSIER_TOWN)
@@ -276,6 +278,12 @@ void scene(Game *g) {
         modelAct(g);
         return;
     }
+    if (amongBells(g)) {
+        bellFloor(g);
+        return;
+    }
+    if (a == TALLRAIN && rainCamera(g))
+        return;
     if (atHelm(g)) {
         helmScene(g);
         return;
@@ -952,6 +960,8 @@ void scene(Game *g) {
         cupboardScene(g);
     else if (a == HOP_HILL)
         (roundUp(g) ? weatherRound : hillScene)(g);
+    else if (a == TALLRAIN)
+        riverLife(g);
     else if (aboardShip(a))
         shipScene(g);
     else if (a == NURSERY)

@@ -78,6 +78,11 @@ static void floodLayout(int area, float startZ, int chair) {
         g.p.loft = FURL_ASKED | FURL_FOUND | FURL_HOME | REEDS_SING;
     }
     g.p.lake = SAW_OSIER | 7u * RAISED | 7u * SAW_LAKE | MY_BOAT;
+    if (area == TALLRAIN || area == SHIP_DECK) {
+        g.p.passage = CASE_BEGUN|RIGGED|FED_CREW|ADRIFT|GUESSED_WEIGHT|NEEDLE_TEST|TRUE_NORTH|
+                      ROUND_SPIT|FIRST_VOYAGE|IRON_DRAW|KEPT_COURSE|63u*CASE_NOTE;
+        g.p.tallrain = SAILED_EAST|FERRY_SHEET;
+    }
     g.p.school=ENTERED_GLASS|MET_CRESS|SCHOOL_LESSONS;
     if (area == DROWNED_STAGE)
         g.p.curtain = TOOK_HOOD | REED_SPOOL | LIFELINE | SAW_STAGE;
@@ -87,7 +92,7 @@ static void floodLayout(int area, float startZ, int chair) {
     g.p.city = CITY_BITS;
     g.p.minuteCase = CASE_BEGUN;
     g.p.trials = YARD_ENTERED;
-    if (area == WEIGH_HOUSE || aboardShip(area))
+    if (area == WEIGH_HOUSE || aboardShip(area) || area == TALLRAIN)
         g.p.lamps = LAMPS_KEPT;
     g.p.table = TABLE_BITS & ~RETURNED_HOURS;
     g.p.again = SECOND_DAWN;
@@ -565,6 +570,7 @@ void reachChecks(void) {
     flood(NURSERY, -13.25f);
     flood(SHIP_DECK, -11.25f);
     flood(GALLEY, -.72f);
+    flood(TALLRAIN, -31.f);
     flood(DARK_BIT, -17.5f);
     floodLayout(GULLY, -15, 1);
     for (int k = 0; k < HOLLOWS; k++)

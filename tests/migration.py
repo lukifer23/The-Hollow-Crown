@@ -70,6 +70,25 @@ def run(directory, task):
     subprocess.run([*sys.argv[1:], directory, task], check=True)
 
 
+# From allSeventy in the 1.46 controller journey. Preserve the compass,
+# cupboard, 70 finished stories and XP over 9,999 on the first crossing.
+chart = bytes.fromhex(Path('tests/fixtures/bearings-146.hex').read_text())
+assert unpack_from('<5I', chart) == (0x4e574144, 29, 0, 2485, 0)
+assert signed(chart[:-4]) == chart
+with TemporaryDirectory() as directory:
+    A, B = (Path(directory) / f'dawn-0-{i}.save' for i in (0, 1))
+    B.write_bytes(chart)
+    run(directory, 'pindaTicket')
+    plain, landed = A.read_bytes(), B.read_bytes()
+    assert plain[:12] == chart[:12] and plain[16:-4] == chart[16:-4]
+    assert signed(plain[:-4]) == plain and signed(landed[:-4]) == landed
+    assert unpack_from('<I', plain, 12)[0] == 2486
+    assert unpack_from('<I', landed, 12)[0] == 2487
+    pairs = [unpack_from('<II', landed, k) for k in range(92, len(landed) - 4, 8)]
+    assert all(a[0] < b[0] for a, b in zip(pairs, pairs[1:]))
+    assert pairs[-3:] == [(0x20008b, 0xa9f), (0x20008d, 0x426ff79), (0x20008f, 1)]
+    assert dict(pairs)[0x200088] == 0xce0 and dict(pairs)[0x200083] == 0x3fe3d3f
+
 # A real 69-story synthetic traveler at the last page of 1.45. Read the
 # old pair, make a lossless copy and board. The first name on the new
 # register must come after the fair and retain all of those stamps.
@@ -489,6 +508,15 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x200088, 2), # unpaid horn limbs
               current[:92] + pack('<II', 0x200089, 0),
               current[:92] + pack('<II', 0x200089, 1), # no equipment
+              current[:92] + pack('<II', 0x20008f, 0),
+              current[:92] + pack('<II', 0x20008f, 1), # no first voyage
+              current[:92] + pack('<II', 0x20008f, 1<<22), # the lesson needs a chart
+              chart[:-4] + pack('<II', 0x20008f, 1 | 1<<22), # first crossing without a sheet
+              chart[:-4] + pack('<II', 0x20008f, 3 | 1<<23), # mooring knot without the lesson
+              chart[:-4] + pack('<II', 0x20008f, 3 | 1<<24), # slip knot without the lesson
+              chart[:-4] + pack('<II', 0x20008f, 3 | 7<<22), # both at once
+              current[:92] + pack('<4I', 0x20008f, 1, 0x20008f, 1),
+              current[:92] + pack('<4I', 0x20008f, 1, 0x20008d, 1),
               current[:92] + pack('<II', 0x20008d, 0),
               current[:92] + pack('<II', 0x20008d, 1), # no lamps
               current[:92] + pack('<4I', 0x20008d, 1, 0x20008d, 1),
@@ -992,6 +1020,9 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x20008b,1<<16),
                       current[:92]+pack('<II',0x20008d,1<<27),
                       current[:92]+pack('<II',0x20008e,1),
+                      current[:92]+pack('<II',0x20008f,1<<25), # first future bit after both knots
+                      chart[:-4]+pack('<II',0x20008f,3 | 1<<25),
+                      current[:92]+pack('<II',0x200090,1),
                       current[:92]+pack('<II',0x20008c,1),
                       current[:92]+pack('<II',0x200078,1), # reserved future-reader probe
                       current[:92]+pack('<II',0x7fff0001,1), # unknown domain

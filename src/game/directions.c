@@ -2,6 +2,10 @@
 #include "trailgrid.h"
 #include "footpaths.inc"
 
+// A stale generated table sized by today's AREAS would leave whole new
+// destinations silently zero-filled. Require a survey of every area.
+_Static_assert((int)SURVEY_AREAS == AREAS, "Regenerate footpaths for this world");
+
 // A* on nearby steps or regional junctions. Reuse the same sparse
 // workspace, then keep only the turns. A local edge costs 10, a
 // diagonal 14. Long journeys use an admissible octile lower bound.

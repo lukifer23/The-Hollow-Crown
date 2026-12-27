@@ -21,6 +21,7 @@
 #include "hammer.h"
 #include "thursday.h"
 #include "passage.h"
+#include "tallrain.h"
 #include "whatnext.h"
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
@@ -166,7 +167,8 @@ enum {
     MILL_PAGE,   // Three Schools of Magic
     WORKSHOP,    // Talla, preparations and the loose hammer
     THURSDAY,   // Knot and the traveling fair
-    SHIP_PAGE   // A ship with a kitchen
+    SHIP_PAGE,  // A ship with a kitchen
+    RAIN_PAGE   // Follow the bells inland from the Long Table
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -241,6 +243,7 @@ enum {
     Q_HAMMER = 67,
     Q_THURSDAY = 68,
     Q_VOYAGE = 69,
+    Q_TALLRAIN = 70,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -477,6 +480,7 @@ enum {
     NURSERY = 128, // Behind the east bank of Osier
     SHIP_DECK = 129,
     GALLEY = 130,
+    TALLRAIN = 131,
     AREAS
 };
 typedef struct {
@@ -1337,7 +1341,9 @@ enum {
     SALT_TENDER, SHIP_STERN, SHIP_WHEEL, BINNACLE, SHIP_LOG, SHIP_PLUM,
     SHIP_STAIR, HALYARDS, FIRST_NIP, LEADING_LIGHTS, GALLEY_STAIR,
     LIFT_RAIL, GALLEY_BRIM, STUCK_SPOONS, MESS_POT, BUILDERS,
-    LAST_SITE = BUILDERS,
+    RAIN_PASSAGE, RAIN_JETTY, PINDA, POD_STALL, TALL_MOTH, TALL_FAN, TALL_IBIS,
+    BELL_GROVE, RESIN_TREE, WATER_STAIR, FERRY_POST, RAIN_LEDGE,
+    LAST_SITE = RAIN_LEDGE,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1676,6 +1682,8 @@ typedef struct {
     Workshop bench;
     Thursday midway;
     ShipWatch helm;
+    Rainbook rain;
+    Tambour drum;
     Casts magic;
     NightWalk nightWalk;
     int folioView;
@@ -2051,6 +2059,46 @@ bool laterBegun(const Save *p, int quest);
 int mailCount(const Save *p);
 bool schoolOpen(const Save *p);
 bool validSchool(const Save *p);
+int pitchCost(const Save *p);
+bool rainOpen(const Save *p);
+bool knotCredit(const Save *p);
+int paperDrift(const Rainbook *r);
+int paperDock(const Rainbook *r);
+bool validRain(const Save *p);
+const Chapter *rainChapter(const Save *p);
+const Task *rainTask(const Save *p, int quest);
+const char *rainHint(const Save *p, int quest);
+const char *rainAsk(Game *g, int site);
+const char *rainVisit(Game *g, int site);
+void rainInput(Game *g, Cmd c);
+void rainPage(Game *g, int mode);
+void readRain(Game *g, bool book);
+const char *bankName(int station);
+const char *bankSound(int station);
+int bankSign(int station);
+int bellCall(int station,int side);
+int bankPin(int station,bool lower);
+int passageSlot(int station, int row, int column);
+int bendCell(const Rainbook *r,int row,int col);
+int firstGap(const Rainbook *r);
+int callBeat(int call,int beat);
+bool soundMap(const Rainbook *r);
+void drumStart(Game *g);
+void drumStep(Game *g, Cmd c);
+float bellSweep(const Tambour *d);
+float bellLane(const Tambour *d,int hand);
+float bellX(const Tambour *d,int hand);
+float drumFlow(const Tambour *d);
+float drumPlateZ(const Tambour *d);
+float drumReach(const Save *p,const Tambour *d);
+int echoWindow(const Game *g);
+const char *drumMessage(const Tambour *d);
+int drumSide(const Tambour *d);
+void warned(Game *g, bool fought);
+float rainHeight(float z);
+bool rainSolid(float x,float z,float r,float h);
+const RainTree *rainTrees(int *count);
+
 bool voyageOpen(const Save *p);
 bool validVoyage(const Save *p);
 bool aboardShip(int area);

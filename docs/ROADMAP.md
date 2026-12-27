@@ -6,7 +6,7 @@ Build for people who want a home, people who want a formidable challenge and peo
 
 ## The Dragon Roads now
 
-**Finished through 1.46.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
+**Finished through 1.47.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
 
 * [x] **1.34 · Room to Grow.** [Geometry headroom, limits, save recovery, timing and standalone deployment](archive/releases/1.34.md). [Working references and preserved archives](archive/README.md) checked by [the documentation test](../tests/docs.py). No campaign additions.
 * [x] **1.34a · Crosswinds.** [Guide](guide/crosswinds.md) · [Release evidence](archive/releases/1.34a.md). Follow-up to 1.32 and 1.33 before the cottage. Keep the first race and three rescues. Add a second course teaching different skills, personal times, optional targets, a missed-gate signal and checkpoint retries. Let a traveler read the wind with sound off, choose a sheltered rescue approach, bring someone home and hear about it later. Connect a second cloud cave by a discoverable shortcut with a puzzle, a secret and a reason to return. Make each squall teach something different. Check flight controls, terrain clearance, companion placement and recovery at every entry, failure and reload. Keep the storm a weather event.
@@ -33,11 +33,12 @@ Build for people who want a home, people who want a formidable challenge and peo
 | **1.44b · The Way Between** | Done. [Compare immediate and prepared travel](archive/releases/1.44b.md). Reuse terrain, preserve the earlier district and prepare the highlighted traveler. [Cold travel work continues](roadmap/travel.md). |
 | **1.45 · The Traveling Fair** | Done. [Three games, one seat and a music box](guide/thursday.md). |
 | **1.46 · A Ship with a Kitchen** | Done. [Four watches, three suppers and a case at sea](guide/longtable.md). |
-| 1.47 · The Map That Rang | Draw three bends for the last ferry. At the jungle bells test the ropes, a bout, and a change of mind halfway. Bring a use for each hand from Osier. Try the walking bench with and without coins. |
+| **1.47 · The Map That Rang** | Done. [Pinda, Tambour and two ways to bring the ferry home](guide/tallrain.md). |
+| 1.48 · The desert of clocks | Take a second bearing. Read a clock in the sand, change a route and bring a use for a choice made on the river. Include an ordinary traveler with neither lessons nor spare coins. |
 
 ### After the first crossing
 
-Before building the desert in 1.48, take a fresh traveler and an experienced one from Saltwake to Tallrain and home again. Try old gear, a generalist and several preparations on the same moving floor. Check the peaceful way, changing approaches, new journal leads, an interrupted crossing and the crew’s memories after reload. Ask whether a player can read the river without sound. Use those results to tune the next three lands while the original crossing is still small enough to change.
+The [first crossing review](archive/releases/1.47.md#after-the-first-crossing) follows a fresh and an experienced traveler, including a change of plan on the bell floor. Keep testing both compass settings, returning to earlier shores, a crew that remembers and missed clues after a break. [Reading the river without sound](PLAYTESTING.md) still needs a player.
 
 This brings one integration check forward from [the Golden Edition](#across-the-water-and-beyond). Keep the full review in 1.52 and the four lands in order. Recheck [cold and prepared arrivals](roadmap/travel.md) with the same travelers before adding more scenery. Carry [experience and mastery](architecture/progression.md) and [the three schools](architecture/magic.md) into the new lands before the ash ridge. Test every school with existing equipment before adding another weapon or binding.
 

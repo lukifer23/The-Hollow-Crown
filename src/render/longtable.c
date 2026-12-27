@@ -336,6 +336,7 @@ static void compass(float x, float z, bool lost) {
 }
 static void afterDeck(const Game *g, float t) {
     const Save *p = &g->p;
+    eastwardChart(g);
     unsigned k = p->passage;
     bool bow = k & BOW_COMPASS;
     float x = bow ? 4.87f : -4.65f, z = bow ? 6.12f : -6.72f;
@@ -366,6 +367,27 @@ static void afterDeck(const Game *g, float t) {
     leadingLights(t);
 }
 
+// Brim hangs the whole curl from a hook on the copper hood. One
+// continuous strip, dark on the inside. Keep it with the current
+// traveler, out of the reusable galley mesh.
+static void orangePeel(float t) {
+    V hook = {.937f, 2.811f, 6.472f};
+    linkBeam(hook, (V){.937f, 2.623f, 6.472f}, .033f, .027f, 5, OCHRE);
+    V a = {0}, b = {0};
+    for (int i = 0; i <= 28; i++) {
+        float f = i / 28.f, angle = i * .546f;
+        float width = .045f * (1 - f*f) + .015f;
+        float r = .022f + .143f * sinf(f * 2.68f);
+        V c = {hook.x + r * sinf(angle) + .043f * f * sinf(t * 1.52f),
+               2.68f - f * .714f, hook.z - r * cosf(angle)};
+        V e = {c.x, c.y + width, c.z};
+        c.y -= width;
+        if (i)
+            quad3(a, b, e, c, 0xe76a18, 0xffc238, 0xffd54f, 0xfa7514);
+        a = c;
+        b = e;
+    }
+}
 static void soupTable(const Game *g, float t, bool sitting) {
     unsigned k = g->p.passage;
     Color soup = (Color[]){0xffc569, 0xff9155, 0xc5d54d, 0xffc569}[shipSupper(&g->p)];
@@ -386,8 +408,20 @@ static void soupTable(const Game *g, float t, bool sitting) {
         taper(4.458f, .642f, -4.211f, .259f, .27f, .038f, 9, OCHRE);
         crab((V){4.458f, .684f, -4.211f}, 1.355f, 0xff8a5a, t);
     } else {
-        figure(g, (Guest){0, 3, 1, 1, 3, SMITH_APRON}, (V){4.12f, 0, 4.46f}, -PI / 2, 5, 92);
+        bool talk = g->page == TALK && g->dialog == GALLEY_BRIM;
+        bool fruit = talk && (g->p.tallrain & RETURN_CARGO);
+        int before = stats.actors;
+        figure(g, (Guest){0, 3, 1, 1, 3, SMITH_APRON}, (V){4.12f, 0, 4.46f},
+               talk ? -1.811f : -PI / 2, talk ? 0 : 5, 92);
+        if (fruit && stats.actors > before) {
+            V at = handsNow[1];
+            at.y += .102f;
+            at.x -= .056f;
+            ferryOrange(at, (V){.024f, .063f, -.148f});
+        }
     }
+    if ((g->p.tallrain & RETURN_CARGO) && !(g->page == TALK && g->dialog == GALLEY_BRIM))
+        orangePeel(t);
     taper(.12f, 1.485f, 6.5f, .568f, .573f, .047f, 11, k & FED_CREW ? soup : 0xe8b770);
     for (int j = 0; j < 11; j++) {
         float a = j * 2.41f, r = .113f + .111f * (j % 4), lift = .012f * sinf(4 * t + j);
@@ -438,6 +472,15 @@ void shipScene(const Game *g) {
     }
 }
 bool shipCamera(const Game *g) {
+    if (g->page == TALK && g->p.area == GALLEY && g->dialog == GALLEY_BRIM) {
+        eye = (V){1.78f, 1.653f, 3.821f};
+        yaw = 1.304f;
+        pitch = .215f;
+        day = 1;
+        setSightline();
+        shipScene(g);
+        return true;
+    }
     if (g->page != SHIP_PAGE)
         return false;
     int mode = g->helm.mode;

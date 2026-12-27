@@ -14,6 +14,8 @@ The [schools](magic.md) use 0x200083 before both clocks. Require actual visits a
 
 [The Long Table](../../src/game/passage.h) adds a 27-bit word at 0x20008d. Keep 0x20008c unknown. [Check](../../src/game/bearing.c) the lamps, boarding, dinner, completed watches and the evidence behind each comparison. Losing a bearing during a watch cannot cost an earlier leg. The tiller, moving counterweight and questions still open on the page belong to the current visit.
 
+[Tallrain](../../src/game/tallrain.h) uses 25 bits in 0x20008f. Keep 0x20008e and the current future-reader probe 0x200090 unknown. [The validator](../../src/game/river.c) checks the voyage, each chart and the lesson before either knot. A partial set of muffles can precede a bout. Only the first resolution changes the channel. The return, cargo, map and conversations are separate. Never save the position of a swinging bell or a partly rolled strip.
+
 ## Commit path
 
 1. A simulation change raises a save request. [finishSave](../../src/game/loop.c) indexes the book and takes a safe profile snapshot. The snapshot must be safe to resume after a ride, trip, fight or puzzle is interrupted.

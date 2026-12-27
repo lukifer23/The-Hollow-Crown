@@ -253,6 +253,11 @@ Soundscape listenTo(const Game *g) {
         s.theme = M_ROUNDWEGO;
         s.wind = .2f + .02f * clamp(g->winds.speed, 0, 22) + .08f * fabsf(g->winds.drift);
         s.birds = 0;
+    } else if (a == TALLRAIN) {
+        s.theme = M_MOTHBEND;
+        s.water = .24f + .32f * fmaxf(0,1-fminf(fabsf(p->z+9.5f),fabsf(p->z-12.5f))*.1f);
+        s.wind = .07f;
+        s.birds = .54f;
     } else if (aboardShip(a)) {
         s.theme = M_OFFING;
         s.birds = 0;
@@ -578,6 +583,8 @@ Soundscape listenTo(const Game *g) {
         s.theme = M_PADDED;
     if (g->page == THURSDAY && g->midway.mode != TIN_CORD)
         s.theme = M_BUTTONROW;
+    if (g->page == RAIN_PAGE && (g->rain.mode == RAIN_MARCH || g->rain.mode == RAIN_STOP))
+        s.theme = M_TAMBOUR;
     if (g->page == WORKSHOP && g->bench.fighting)
         s.theme = M_PADDED;
     if (g->page == MILL_PAGE && (g->mill.mode == MILL_DUEL || g->mill.mode == MILL_HOLD))

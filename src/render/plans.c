@@ -1102,6 +1102,19 @@ void underMap(Game *g) {
                                            : "Somebody gray is standing up the path from the teapot. She's got a list.";
         break;
     }
+    case TALLRAIN:
+        source(RAIN_JETTY, I_HOME, CREAM);
+        source(PINDA, I_PEOPLE, GOLD);
+        source(POD_STALL, I_MEND, CREAM);
+        for (int i = 0; i < RAIN_STATIONS; ++i)
+            source(TALL_MOTH + i, I_BOOK, p->tallrain & (MOTH_BANK << i) ? TEAL : GOLD);
+        source(BELL_GROVE, I_BELL, p->tallrain & NEW_CHANNEL ? TEAL : GOLD);
+        source(WATER_STAIR, I_MEND, TEAL);
+        source(RESIN_TREE, I_MEND, GOLD);
+        source(FERRY_POST, I_COMPASS, CREAM);
+        source(RAIN_LEDGE, I_LAMP, TEAL);
+        line = "Three dry bridges over each channel. The ship waits at the south end.";
+        break;
     case SHIP_DECK:
         source(SHIP_STERN, I_HOME, CREAM);
         source(SHIP_WHEEL, I_COMPASS, GOLD);
@@ -1112,7 +1125,10 @@ void underMap(Game *g) {
         source(HALYARDS, I_MEND, p->passage & RIGGED ? TEAL : GOLD);
         source(FIRST_NIP, I_PEOPLE, CREAM);
         source(LEADING_LIGHTS, I_LAMP, GOLD);
-        line = "Steer at the stern. Galley stair opposite Plum.";
+        if (rainOpen(p))
+            source(RAIN_PASSAGE, I_BOOK, GOLD);
+        line = rainOpen(p) ? "Chart to Tallrain on the right at the bow."
+                           : "Steer at the stern. Galley stair opposite Plum.";
         break;
     case GALLEY:
         source(GALLEY_STAIR, I_HOME, CREAM);
@@ -1909,6 +1925,7 @@ void underMap(Game *g) {
           : p->area == OLD_ROAD                 ? "The round door"
           : p->area == WARM_ROCK                ? "The old post road"
           : p->area == GALLEY                  ? "Back on deck"
+          : p->area == TALLRAIN                 ? "Back to the ship"
           : p->area == SHIP_DECK                ? "Back to Saltwake"
           : p->area == NURSERY                 ? "Back to Osier"
           : p->area == WEIGH_HOUSE              ? "Out to Saltwake"

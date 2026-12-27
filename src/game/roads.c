@@ -151,6 +151,15 @@ const Task *roadTo(int from, int to) {
     static const Task returnShore = {0, SHIP_STERN, "Return to Saltwake"};
     static const Task meals = {0, SHIP_STAIR, "Down to the galley"};
     static const Task deck = {0, GALLEY_STAIR, "Up to the deck"};
+    static const Task inland = {0, RAIN_PASSAGE, "The chart at the bow"};
+    static const Task returnBoat = {0, RAIN_JETTY, "Return to the Long Table"};
+    if (from == TALLRAIN && to != from)
+        return &returnBoat;
+    if (to == TALLRAIN && from != to) {
+        if (from == SHIP_DECK)
+            return &inland;
+        to = SHIP_DECK;
+    }
     if (from == GALLEY && to != from)
         return &deck;
     if (from == SHIP_DECK && to != from)

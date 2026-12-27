@@ -270,6 +270,10 @@ static void menu(Game *g, Cmd c) {
         potChoiceInput(g, c.hit);
         return;
     }
+    if (g->page == RAIN_PAGE) {
+        rainInput(g, c);
+        return;
+    }
     if (g->page == SHIP_PAGE) {
         passageInput(g, c);
         return;
@@ -1174,7 +1178,8 @@ static void waitItsTurn(Game *g) {
 // These activities have continuous movement or timed guards despite
 // owning their own pages. Live pacing and benchmark labels must agree.
 bool onActionFloor(const Game *g) {
-    return (g->page == SHIP_PAGE && g->helm.mode == SEA_RUN) ||
+    return (g->page == RAIN_PAGE && g->rain.mode == RAIN_MARCH) ||
+           (g->page == SHIP_PAGE && g->helm.mode == SEA_RUN) ||
            (g->page == THURSDAY &&
             (g->midway.mode == TIN_CATCH || g->midway.mode == TIN_MARCH)) ||
            (g->page == GREEN_PAGE &&
@@ -1195,7 +1200,9 @@ void controllerAway(Game *g) {
     } else if (g->page == ROOT_RUN && g->leaf.state == CARVING) {
         g->leaf.state = FOLDED;
     } else if (onActionFloor(g)) {
-        if (g->page == SHIP_PAGE)
+        if (g->page == RAIN_PAGE)
+            rainPage(g, RAIN_STOP);
+        else if (g->page == SHIP_PAGE)
             passageInput(g, (Cmd){.hit = START});
         else if (g->page == THURSDAY)
             midwayInput(g, (Cmd){.hit = START});

@@ -1241,7 +1241,7 @@ bool frame(Game *g) {
     stats.insects = stats.wingsInFrame = stats.nectarTris = stats.stillBytes = 0;
     stats.horizonBytes = stats.ridgeCuts = stats.wallCuts = stats.middleCells = stats.closeTris = stats.horizonTris = stats.townTris = stats.movingTris = 0;
     bool fitting = fittingRoom(g) || g->page == PLAYBILL;
-    bool stage = g->page == MOVES || g->page == THURSDAY || atHelm(g);
+    bool stage = g->page == MOVES || g->page == THURSDAY || atHelm(g) || amongBells(g);
     lensShift = fitting ? -188.f / 320 : 0;
     remembered = umColor(g);
     grumbling = roundUp(g) && g->winds.peak.here ? peakAir(g) : 0;

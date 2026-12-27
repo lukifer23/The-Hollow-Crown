@@ -18,6 +18,8 @@ bool folkMet(const Save *p, int k) {
     if (bit(p->folkMet, k))
         return true;
     switch (f->site) {
+    case PINDA:
+        return p->tallrain & FERRY_SHEET;
     case CRESS:
         return p->school & MET_CRESS;
     case MAUD:
@@ -117,6 +119,8 @@ bool folkAbout(const Save *p, int k) {
         return everybody[k].judge == judgeToday(p);
     case SNOW_HEAP:
         return weatherAt(p).lying > .5f;
+    case PINDA:
+        return rainOpen(p);
     case CRESS:
         return schoolOpen(p);
     case MAUD:

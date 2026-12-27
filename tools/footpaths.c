@@ -127,7 +127,8 @@ int main(void) {
         bytes += maps[a].cols * maps[a].rows * 2;
         build(a, maps[a]);
     }
-    puts("static const Footmap maps[AREAS]={");
+    printf("enum { SURVEY_AREAS = %d };\n", AREAS);
+    puts("static const Footmap maps[SURVEY_AREAS]={");
     for (int a = 0; a < AREAS; a++) {
         Footmap m = maps[a];
         if (m.cols)

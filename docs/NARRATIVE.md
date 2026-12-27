@@ -24,6 +24,8 @@ Rill’s hood lets us visit the town below Osier. It stays under the lake. The c
 
 Cress learned the mill from Whorl, the snail with the spare parts. Her mother’s willow held the bank through the long night and fell on the first morning. Cress took two thousand cuttings. In [Three Schools](guide/millrace.md) the turn of the wheel is local. A machine made to run on moonlight misbehaves in the sun. The player restores the water to the nursery. The lake and the old town stay as they were. Whorl is a willing teacher on either route. Let Cress have the quiet ending.
 
+[The Map That Rang](guide/tallrain.md). In Tallrain the river moved overnight. Pinda’s mother is steering the late ferry by bells that used to hang over water. The bronze keeper is faithfully playing yesterday’s route. Either correction brings the boat back. Pinda runs past her mother to count the passengers first. Mum’s order for a new map every morning is an apology. One of the two oranges makes the whole galley smell of the place.
+
 [A ship with a kitchen](guide/longtable.md). Plum, Brim and Nip take the Long Table out for her first watch. The builders’ book belongs to everyone who made a piece of her. The person at the head of the table tonight gets to say how big they used to think the world was. Keep the choice of compass position in the log and carry it into the four new lands.
 
 [Knot](guide/thursday.md) can lead a parade or see one. He’s never managed both. The wave belongs to a crab on a thimble at the shore. Keep the little tin one in the pantry out of Nettle’s memories.

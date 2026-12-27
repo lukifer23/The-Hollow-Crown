@@ -115,6 +115,7 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [OLD_ROAD] = {"The Old Post Road", ROAD_WIDE, ROAD_DEEP, false},
                              [NURSERY] = {"The willow nursery", 13, 16, true},
                              [SHIP_DECK] = {"The Long Table", 6, 14, true},
+                             [TALLRAIN] = {"Tallrain", RAIN_WIDTH, RAIN_DEPTH, false},
                              [GALLEY] = {"The galley", 5, 10, true},
                              [DROWNED_STAGE] = {"The drowned stage", 11, 12, true},
                              [WEIGH_HOUSE] = {"The Weigh House", 9, 9, true},
@@ -961,6 +962,18 @@ const Site sites[SITES] = {
     [FOX_DEN] = {SNOW_FAIR, -13.78f, 11.26f, 0xffb462, "Something stirring", ""},
     [YARD_GATE] = {OWLHOLD, -8.84f, 7.12f, 0xf7c077, "The west yard   /   Warden trials", ""},
     [DRILL_OUT] = {DRILL_YARD, 0, -8.48f, 0xffc55e, "Back into Owlhold", ""},
+    [RAIN_PASSAGE] = {SHIP_DECK, 2.94f, 9.52f, 0xdbf987, "Chart  /  Sail to Tallrain", ""},
+    [RAIN_JETTY] = {TALLRAIN, 0, -34.43f, 0xffde74, "Back to the Long Table", ""},
+    [PINDA] = {TALLRAIN, -5.53f, -27.74f, 0xffd471, "Pinda  /  Map seller", ""},
+    [POD_STALL] = {TALLRAIN, -10.71f, -27.7f, 0xa8f369, "The walking bench", ""},
+    [TALL_MOTH] = {TALLRAIN, -19, -20.89f, 0xffeca9, "Moth  /  First bend", ""},
+    [TALL_FAN] = {TALLRAIN, 18, 1.1f, 0xb8f87d, "Fan  /  Second bend", ""},
+    [TALL_IBIS] = {TALLRAIN, -17, 22.79f, 0xff9875, "Ibis  /  Third bend", ""},
+    [BELL_GROVE] = {TALLRAIN, 2, 27.65f, 0xffca4d, "The bell grove  /  Danger", ""},
+    [RESIN_TREE] = {TALLRAIN, 21.35f, 25.68f, 0xb9ee89, "The amber fig", ""},
+    [WATER_STAIR] = {TALLRAIN, -18.88f, -2.15f, 0x89e8f5, "A broken water stair", ""},
+    [FERRY_POST] = {TALLRAIN, 7.73f, -28.67f, 0xffefa2, "Ferry steps", ""},
+    [RAIN_LEDGE] = {TALLRAIN, 21.07f, -21.7f, 0xfcc790, "A polished stone", ""},
     [SALT_TENDER] = {FIELD, 12.f, -705.f, 0x9bf7fa, "Tender to the Long Table", ""},
     [SHIP_STERN] = {SHIP_DECK, 0, -13.15f, 0xf9c66f, "Return to Saltwake", ""},
     [SHIP_WHEEL] = {SHIP_DECK, 0, -7.85f, 0xffd57c, "Take the wheel", ""},
@@ -1848,5 +1861,5 @@ Site liveSite(const Game *g, int id) {
     return s;
 }
 bool openAir(int area) {
-    return area == SHIP_DECK || area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == OSIER_TOWN || area == SNOW_FAIR || area == HOP_HILL || area == OLD_ROAD || area == WARM_ROCK || area == BACK_YARD || area == HIGH_TIDE || hollowOf(area) >= 0;
+    return area == TALLRAIN || area == SHIP_DECK || area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == OSIER_TOWN || area == SNOW_FAIR || area == HOP_HILL || area == OLD_ROAD || area == WARM_ROCK || area == BACK_YARD || area == HIGH_TIDE || hollowOf(area) >= 0;
 }
