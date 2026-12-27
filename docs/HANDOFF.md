@@ -8,7 +8,7 @@
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.
-* **Devices** Original and third [verified 1.59 in isolation](archive/releases/1.59.md#handhelds). [Installed versions and rollback pairs](TEKKO.md#what-each-unit-ran). Re-identify and verify backups before every switch.
+* **Devices** Original and third [started 1.59](archive/releases/1.59.md#installed-on-the-original-and-third) after separate isolated playbacks. Second [tested 1.58](archive/releases/1.58.md#second-handheld) and last launched 1.57. [Installed versions and rollback pairs](TEKKO.md#what-each-unit-ran). Re-identify before use.
 
 [Compass through all five passes](roadmap/whole-road.md#the-travelers-compass) · [Who owns a direction](architecture/navigation.md) · [Five visual comparisons](gallery/quiet.md) · [After the Ashen review](roadmap/living-roads.md) · [Code map](ARCHITECTURE.md) · [Defects](KNOWN_ISSUES.md) · [Story](NARRATIVE.md) · [Players](PLAYTESTING.md) · [Earlier handoffs](archive/handoffs/README.md)
 
