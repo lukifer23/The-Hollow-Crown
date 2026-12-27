@@ -2,7 +2,7 @@
 #undef NDEBUG
 #endif
 // Exercise the production landscape generator and packed index runs without
-// a window. The runtime only retains the active region and one spare.
+// a window. The valley stays pinned next to two remote slots.
 #include "../src/render/scenery.c"
 #include <assert.h>
 #include <time.h>
@@ -124,6 +124,8 @@ static void waitAtBell(void) {
     assert(waitingForBell(&view, &g, false, -1) == -1 && !view.ready && !view.rests);
     puts("PASS waybell browsing, visited places, cursor changes, one completed district and departure");
 }
+#include "district_uploads.h"
+
 int main(void) {
     world();
     waitAtBell();
@@ -140,6 +142,13 @@ int main(void) {
         first[i] = district(regions[i]);
     for (int i = COUNT(regions) - 1; i > 0; i--)
         assert(first[i] == district(regions[i]));
+    transfers(first);
+    previewTrips(first);
+    approaches(first);
+    junctions(first);
+    homeRoads(first);
+    openingTrips(first);
+    runEdges();
     puts("PASS remote landscape indices, bounds and draw order on return");
     return 0;
 }

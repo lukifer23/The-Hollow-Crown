@@ -74,14 +74,14 @@ void cameraUniforms(GLuint id, int area);
 void batch(int start, int count);
 // As batch, for a range of the bound landscape. The village shares corners.
 void landBatch(GLuint buffer, int start, int count);
-bool firstScenery(void);
+bool firstScenery(const Game *start);
 bool firstRooms(int landscapes);
 bool prepareRoom(int area);
 void submitRoom(GLuint world, int area, const Frustum *f);
 void freeRooms(void);
 bool prepareScenery(const Game *g);
 bool warmDoors(const Game *g);
-bool warmWaybell(const Game *g);
+bool warmDestination(const Game *g);
 bool primeSurfaces(GLuint soil);
 void beginCutaway(const Game *g);
 bool trimTree(GLuint buffer, int start, int end, Tree tree, float depth, float side);

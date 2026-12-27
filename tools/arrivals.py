@@ -53,6 +53,17 @@ def analyze(path):
             for key in ("district_corners", "district_vertices", "district_sorts",
                         "sort_ms", "paint_ms", "weld_ms", "props_ms", "landmarks_ms", "ground_ms"):
                 work[key] += float(r[key])
+            # Older recordings lack these columns. Do not present their
+            # unmeasured allocation and copy counts as zero.
+            if "district_allocs" in r:
+                for key in ("district_allocs", "spill_bytes", "paint_bytes", "vertex_bytes"):
+                    value = int(r[key])
+                    if value < 0:
+                        raise ValueError(f"Negative {key} at {i}")
+                    work[key] += value
+                sent = int(r["paint_bytes"]) + int(r["vertex_bytes"])
+                if sent > int(r["upload_bytes"]):
+                    raise ValueError(f"District uploads exceed frame total at {i}")
         unused.pop(dest, None)
         miss = int(r["gate_fallback"])
         if miss:

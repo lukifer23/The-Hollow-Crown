@@ -24,9 +24,10 @@ matrix_traces = build/odyssey.txt build/anotherdawn.txt build/peak.txt build/mil
 # One trace producer, even with test, emulate and both matrix targets
 # requested together under parallel make. trace verifies the full receipt.
 matrix-inputs: trace
-check-capacity: build/regions matrix-inputs build/headroom build/headroom-san build/save-matrix build/save-matrix-san
+check-capacity: build/regions build/regions-san matrix-inputs build/headroom build/headroom-san build/save-matrix build/save-matrix-san
 	build/headroom
 	build/regions
+	build/regions-san
 	build/headroom-san --bounds
 	python3 tests/save_matrix.py build/save-matrix $(matrix_traces)
 	python3 tests/save_matrix.py build/save-matrix-san $(matrix_traces)
@@ -38,9 +39,12 @@ check-arm-capacity: build/arm-regions matrix-inputs build/arm-pages build/arm-he
 .PHONY: matrix-inputs check-capacity check-arm-capacity
 # Compile the renderer into the test so it can check every private index,
 # including those which never face the camera on a recorded journey.
-build/native/tests/regions.o: EXTRA = $(SDL_CFLAGS)
+build/native/tests/regions.o build/san/tests/regions.o: EXTRA = $(SDL_CFLAGS)
 build/regions: $(filter-out build/native/src/platform/main.o build/native/src/render/scenery.o,$(native_game)) build/native/tests/regions.o
 	$(CC) $(OPT) $^ $(SDL_LIBS) -lm -o $@
+
+build/regions-san: $(filter-out build/san/src/platform/main.o build/san/src/render/scenery.o,$(san_game)) build/san/tests/regions.o
+	$(CC) $(SAN) $^ $(SDL_LIBS) -lm -o $@
 
 build/arm-regions: $(filter-out build/cross/src/platform/main.o build/cross/src/render/scenery.o,$(cross_game)) build/cross/tests/regions.o build/api.so
 	$(ARM) -s -Wl,--gc-sections $^ -lm -o $@
@@ -48,10 +52,17 @@ build/arm-regions: $(filter-out build/cross/src/platform/main.o build/cross/src/
 build/segment: $(call native,$(CORE) src/platform/replay.c tests/segment.c)
 	$(CC) $(OPT) $^ -lm -o $@
 
+# Exercise the real title screen with banks from a recorded trip. Keep
+# the same trace producer when running together with the save matrices.
+.PHONY: check-continue
+test: check-continue
+check-continue: build/segment desktop trace
+	python3 tests/covertrip.py
+
 .PHONY: clean-segment
 clean: clean-segment
 clean-segment:
-	rm -f build/segment
+	rm -f build/segment build/regions-san
 
 # Use the archive from this build. Checking it should not rebuild or replace it.
 .PHONY: check-package

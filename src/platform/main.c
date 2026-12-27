@@ -288,7 +288,7 @@ int main(int argc, char **argv) {
                 "plate_ms,insects,wing_framed,nectar_tris,still_bytes,chapter_bytes,chapter_ms,"
                 "source_area,source_page,page,command_to_swap_ms,district,evicted_area,cancelled_area,"
                 "district_corners,district_vertices,district_sorts,props_ms,ground_ms,landmarks_ms,"
-                "sort_ms,weld_ms,paint_ms\n");
+                "sort_ms,weld_ms,paint_ms,district_allocs,spill_bytes,paint_bytes,vertex_bytes\n");
     stats.census = bench;
     double prev = now(), last = prev, acc = 0;
     bool paused = false, grab = false, ready = false;
@@ -471,7 +471,7 @@ int main(int argc, char **argv) {
                 "%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d,%d,%"
                 "d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d,%.4f,%d,%d,%"
                 "d,%d,%d,%d,%.4f,%.4f,%d,%.3f,%d,%d,%d,%d,%d,%d,%.4f,%d,%d,%d,%d,%d,%.4f,"
-                "%d,%d,%d,%.3f,%d,%d,%d,%d,%d,%d,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f\n",
+                "%d,%d,%d,%.3f,%d,%d,%d,%d,%d,%d,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%d,%d,%d,%d\n",
                 i,
                 !i                                                                  ? "first"
                 : old != g.page || area != g.p.area                                 ? "transition"
@@ -500,7 +500,8 @@ int main(int argc, char **argv) {
                 stats.wingsInFrame, stats.nectarTris, stats.stillBytes, stats.chapterBytes, stats.chapterMs,
                 area, old, g.page, t3 - commandAt, w->district, w->evicted, w->cancelled,
                 w->corners, w->kept, w->sorts, w->propsMs, w->groundMs, w->landmarksMs,
-                w->sortMs, w->weldMs, w->paintMs);
+                w->sortMs, w->weldMs, w->paintMs, w->sortAllocs, w->movedBytes, w->paintBytes,
+                w->vertexBytes);
         }
         // Report only after swap. No logging on the path to durability.
         for (int j=0; j<saves; ++j)

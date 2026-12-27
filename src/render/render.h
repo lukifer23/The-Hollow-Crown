@@ -11,6 +11,7 @@ typedef struct {
 typedef struct {
     // Extra observations for --bench. Timers nest inside prepareMs and uploadMs.
     int district, evicted, cancelled, corners, kept, sorts;
+    int sortAllocs, movedBytes, paintBytes, vertexBytes;
     float propsMs, groundMs, landmarksMs, sortMs, weldMs, paintMs;
 } DistrictWork;
 typedef struct {

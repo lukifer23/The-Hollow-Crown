@@ -2,16 +2,21 @@
 #include "wildflowers.h"
 #include <assert.h>
 #include <stdlib.h>
+static inline int lit(float component) {
+    return component < 255 ? (int)component : 255;
+}
 Color shade(Color c, float k) {
-    return ((int)fminf(255, (c >> 16) * k) << 16) | ((int)fminf(255, ((c >> 8) & 255) * k) << 8) |
-           (int)fminf(255, (c & 255) * k);
+    return (lit((c >> 16) * k) << 16) | (lit(((c >> 8) & 255) * k) << 8) | lit((c & 255) * k);
 }
 void tri(V a, V b, V c, Color col) {
     if (nv + 3 > COUNT(verts))
         abort();
-    V pts[] = {a, b, c};
-    for (int i = 0; i < 3; i++)
-        verts[nv++] = (Vertex){pts[i].x, pts[i].y, pts[i].z, col >> 16, col >> 8, col, 255};
+    unsigned char r = col >> 16, g = col >> 8, blue = col;
+    Vertex *v = verts + nv;
+    v[0] = (Vertex){a.x, a.y, a.z, r, g, blue, 255};
+    v[1] = (Vertex){b.x, b.y, b.z, r, g, blue, 255};
+    v[2] = (Vertex){c.x, c.y, c.z, r, g, blue, 255};
+    nv += 3;
 }
 // Roofs and branches, once, when they're made. The last bit of a corner's
 // alpha says so, and nothing looks at it until there's snow. Flat things are
@@ -187,12 +192,18 @@ void soil(int area, int X, int Z) {
         marchSoil(X, Z);
         return;
     }
-    for (int x = X; x < X + 16; x += 2)
-        for (int z = Z; z < Z + 16; z += 2) {
-            if (area != FIELD && dist(x, z - 25) > 79)
+    // Adjacent squares share samples, including the last interpolated row.
+    // Keep the same diagonal, corner order and shading in the two triangles.
+    V grid[9][9];
+    for (int i = 0; i <= 8; ++i)
+        for (int j = 0; j <= 8; ++j)
+            grid[i][j] = land(area, X + 2 * i, Z + 2 * j);
+    for (int i = 0; i < 8; ++i)
+        for (int j = 0; j < 8; ++j) {
+            V a = grid[i][j];
+            if (area != FIELD && dist(a.x, a.z - 25) > 79)
                 continue;
-            V a = land(area, x, z), b = land(area, x + 2, z), c = land(area, x + 2, z + 2),
-              d = land(area, x, z + 2);
+            V b = grid[i + 1][j], c = grid[i + 1][j + 1], d = grid[i][j + 1];
             float k = clamp(.93f + .078f * (a.y - c.y), .64f, 1);
             tri(a, b, c, shade(0xffffff, k));
             tri(a, c, d, shade(0xffffff, k + .035f));
@@ -202,10 +213,12 @@ void soil(int area, int X, int Z) {
 static bool inWoodland(Tree t) {
     return t.kind == TREE_FERN || t.kind == TREE_FAN;
 }
-static void woodland(int area, int X, int Z, bool far) {
-    for (int i = 0; i < grove(area)->count; i++) {
-        Tree t = grove(area)->trees[i];
-        if (!inWoodland(t) || t.x < X || t.x >= X + 16 || t.z < Z || t.z >= Z + 16)
+static void woodland(int area, const uint16_t *local, int count, bool far) {
+    const Grove *woods = grove(area);
+    for (int k = 0; k < count; k++) {
+        int i = local[k];
+        Tree t = woods->trees[i];
+        if (!inWoodland(t))
             continue;
         int begin = nv;
         woodTree(t, countryGround(area, t.x, t.z), far);
@@ -220,17 +233,27 @@ void terrain(int area, int X, int Z, bool middle) {
         marchCell(X, Z);
         return;
     }
+    // Collect in survey order once. The two fern passes and the canopy
+    // need exactly the same tree IDs for fading and camera cutaways.
+    const Grove *woods = grove(area);
+    uint16_t local[CANOPY];
+    int count = 0;
+    for (int i = 0; i < woods->count; ++i) {
+        const Tree *t = woods->trees + i;
+        if (t->x >= X && t->x < X + 16 && t->z >= Z && t->z < Z + 16)
+            local[count++] = i;
+    }
     if (area != FIELD) {
         // Close to, then far off. See Meadow.
         int first = nv;
         Flowers flowers;
         fieldFlowers(&flowers, area, X, Z);
-        woodland(area, X, Z, false);
+        woodland(area, local, count, false);
         if (area == BELLBOUGH)
             courtCell(X, Z);
         meadow.near = nv - first - meadow.grass;
         first = nv;
-        woodland(area, X, Z, true);
+        woodland(area, local, count, true);
         distantFlowers(&flowers);
         meadow.far = nv - first;
         if (area == WINDMERE)
@@ -264,18 +287,16 @@ void terrain(int area, int X, int Z, bool middle) {
                     }
                 }
             }
-#define HERE(x, z) ((x) >= X && (x) < X + 16 && (z) >= Z && (z) < Z + 16)
-    for (int i = 0; i < grove(area)->count; i++) {
-        Tree b = grove(area)->trees[i];
-        if (!HERE(b.x, b.z))
-            continue;
+    for (int k = 0; k < count; k++) {
+        int i = local[k];
+        Tree b = woods->trees[i];
         if(middle) {
             middleTree(b,true);
             continue;
         }
-        float x = b.x, z = b.z, h = b.size, y = countryGround(area, x, z);
         if (inWoodland(b))
             continue;
+        float x = b.x, z = b.z, h = b.size, y = countryGround(area, x, z);
         int begin = nv;
         if (area != FIELD) {
             farTree(b, y, area);
@@ -321,7 +342,6 @@ void terrain(int area, int X, int Z, bool middle) {
 
 void villageCell(int X, int Z) {
     villageDetails(X, Z);
-#undef HERE
 }
 void farSights(int area);
 // Light on the water. Only the top of it is ever out of the water.

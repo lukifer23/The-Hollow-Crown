@@ -8,6 +8,11 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 
 | Build, unit and trace | Play/s | Play p50 / p95 / p99 / max, ms | Peak KiB | Save frames | Save p50 / p95 / max, ms | Over 60 / over 100 |
 |---|---:|---|---:|---:|---|---|
+| [1.44b original, complete Odyssey](../benchmarks/tekko/1.44b-original-odyssey-full-480.csv.gz) | 51.5 | 18.14 / 36.12 / 36.41 / 54.75 | 63,840 | [2,374](../benchmarks/tekko/1.44b-original-odyssey-full-480-stages.csv.gz) | 12.77 / 16.82 / 205.98 | 1 / 1 |
+| [1.44b original, hammer, west yard](../benchmarks/tekko/1.44b-original-hammer-480.csv.gz) | 54.0 | 18.14 / 18.95 / 36.18 / 37.14 | 49,484 | [31](../benchmarks/tekko/1.44b-original-hammer-480-stages.csv.gz) | 12.98 / 18.82 / 38.58 | 0 / 0 |
+| [1.44b original, footlights, bellbough](../benchmarks/tekko/1.44b-original-footlights-480.csv.gz) | 54.8 | 18.14 / 18.30 / 19.18 / 37.06 | 48,616 | [34](../benchmarks/tekko/1.44b-original-footlights-480-stages.csv.gz) | 11.86 / 17.14 / 28.98 | 0 / 0 |
+| [1.44b original, millrace, last crossing](../benchmarks/tekko/1.44b-original-millrace-480.csv.gz) | 54.6 | 18.14 / 18.32 / 22.23 / 37.58 | 49,840 | [67](../benchmarks/tekko/1.44b-original-millrace-480-stages.csv.gz) | 12.04 / 14.30 / 61.65 | 1 / 0 |
+| [1.44b original, odyssey, last crossing](../benchmarks/tekko/1.44b-original-odyssey-480.csv.gz) | 53.2 | 18.14 / 19.09 / 36.35 / 51.23 | 50,932 | [162](../benchmarks/tekko/1.44b-original-odyssey-480-stages.csv.gz) | 12.71 / 16.10 / 35.68 | 0 / 0 |
 | [1.44a original, hammer, west yard](../benchmarks/tekko/1.44a-original-hammer-480.csv.gz) | 53.8 | 18.14 / 19.00 / 36.22 / 37.12 | 50,480 | [31](../benchmarks/tekko/1.44a-original-hammer-480-stages.csv.gz) | 12.75 / 15.48 / 16.40 | 0 / 0 |
 | [1.44a original, footlights, bellbough](../benchmarks/tekko/1.44a-original-footlights-480.csv.gz) | 54.8 | 18.14 / 18.28 / 19.19 / 37.12 | 49,200 | [34](../benchmarks/tekko/1.44a-original-footlights-480-stages.csv.gz) | 11.88 / 14.80 / 38.71 | 0 / 0 |
 | [1.44a original, millrace, last crossing](../benchmarks/tekko/1.44a-original-millrace-480.csv.gz) | 54.6 | 18.14 / 18.33 / 29.58 / 37.38 | 49,840 | [67](../benchmarks/tekko/1.44a-original-millrace-480-stages.csv.gz) | 12.18 / 18.76 / 38.46 | 0 / 0 |
@@ -60,6 +65,10 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 | [1.33 original, peak](../benchmarks/tekko/1.33-original-peak-480.csv.gz) | 52.2 | 18.14 / 33.78 / 36.40 / 84.53 | 55,864 | 347 | 13.64 / 74.76 / 99.39 | 106 / 0 |
 | [1.33 third, peak](../benchmarks/tekko/1.33-third-peak-480.csv.gz) | 52.2 | 18.14 / 35.18 / 36.40 / 100.65 | 56,196 | 347 | 12.03 / 73.14 / 93.58 | 106 / 0 |
 | [1.31 second, sixkinds](../benchmarks/tekko/1.31-second-sixkinds-480.csv.gz) | 52.4 | 18.1 / 20.9 / 36.4 / 81.2 | 55,692 | 289 | 12 / 72 / 100 | 106 / 0 |
+
+**Full Odyssey.** [98 minutes of real-time playback](archive/releases/1.44b.md#the-whole-road) found a 197 ms directory sync, 33 consecutive slow frames in the March and a warm return from Osier. All 2,374 saves completed. Full and shortened inputs can see different cache contents.
+
+**Travel.** Across [nine matched recordings per build](archive/releases/1.44b.md#original-handheld), uploads fell from 122.6 to 72.8 MB and intervals over 100 ms from five to three on the original. [Cold and prepared arrivals](archive/releases/1.44b.md#where-time-went) include saves, including a separate 159.76 ms file delay on the 1.44a repeat. Continue to report the full interval and its parts.
 
 **Timed controls.** [1.44a](archive/releases/1.44a.md#corrections-and-checks) exempts the loose hammer, trial floor, Whorl, Rattlefin and the swim from the live menu delay. Check the pauses, release window and input in a live session. The scripted benchmark already skipped that delay. Keep earlier handheld measurements labeled with their own builds.
 

@@ -309,7 +309,7 @@ bool renderer(const Game *start) {
     GenRenderbuffers(1, &depth);
     resize(resolution[start->opt.res]);
     startLap("paint");
-    if (!firstScenery())
+    if (!firstScenery(start))
         return false;
     startLap("scenery");
     EnableVertexAttribArray(0);
@@ -1318,7 +1318,7 @@ bool frame(Game *g) {
         return false;
     if (outside(a) && !fitting && g->page != MOVES && !prepareScenery(g))
         return false;
-    if (!warmWaybell(g))
+    if (!warmDestination(player))
         return false;
     if (a == OWLHOLD && !fitting && !warmDoors(g))
         return false;

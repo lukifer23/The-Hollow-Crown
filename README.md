@@ -20,6 +20,8 @@ Follow **68 stories** and meet **140 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.44b · The Way Between.** Heading home from the mill? The waybell can now keep the road to Windmere ready. [See where the trip got quicker](docs/archive/releases/1.44b.md#where-time-went).
+
 **1.44a · The Second Hammer.** There’s one hammer in Dot’s practice hall, so why does the floor knock twice? [Take a look underneath](docs/guide/hammer.md), try a different bow at Talla’s bench or [watch both ways through](docs/shots/hammer/twoAnswers.mp4). Keep a spare set of gear and magic for the next long walk.
 
 **1.44 · Three Schools of Magic.** The sun has come up and the wheel at Osier is running backwards. Cress has two thousand trees to save. Ask Joss about ice, borrow a pan from Tuck and learn [what a root can do](docs/guide/millrace.md). You can fix the wheel without waking its keeper. Or you can ask him to fight.

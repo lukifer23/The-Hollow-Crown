@@ -1,5 +1,7 @@
 """Check reuse, tampering, regeneration and interruptions on a tiny local set."""
+import csv
 import hashlib
+import json
 import lzma
 import os
 from pathlib import Path
@@ -10,6 +12,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from segment import read_waybells
+import pair_travel
 
 
 def packing(root):
@@ -78,8 +81,58 @@ def waits():
         raise AssertionError("Accepted an ambiguous or missing waybell visit")
 
 
+def must_refuse(test, *args):
+    try:
+        test(*args)
+    except ValueError:
+        return
+    raise AssertionError("Mismatched travel recordings were accepted")
+
+
+def journeys():
+    row = dict.fromkeys(pair_travel.SAME + pair_travel.TIMES, "0")
+    row.update(frame="0", ms="7", area="7", command_to_swap_ms="6", upload_bytes="2048",
+               gate_fallback="1", rss_kib="1000")
+    second = dict(row, frame="1", source_area="7", gate_fallback="0", upload_bytes="0")
+    a = [row, second]
+    b = [dict(row, ms="4", command_to_swap_ms="3"), second]
+    totals, changes = pair_travel.match(a, b, 2)
+    assert totals[0]["ms"] == 14 and totals[1]["ms"] == 11 and len(changes) == 1
+    for bad in ({"tris": "2"}, {"width": "640"}, {"source_area": "8"}, {"save_ms": ".1"},
+                {"ms": "inf"}, {"frame": "0"}, {"upload_bytes": "-4096"}, {"command_to_swap_ms": "9"}):
+        must_refuse(pair_travel.match, a, [row, dict(second, **bad)], 2)
+    must_refuse(pair_travel.match, a, b[:1], 2)
+    must_refuse(pair_travel.match, a, b, 3)
+    with tempfile.TemporaryDirectory() as directory:
+        first, later = (Path(directory) / k for k in ("before", "after"))
+        for directory in (first, later):
+            directory.mkdir()
+            files = {"roost.txt": b"0 0 0 0 0 0\n"*4, "dawn-0-1.save": b"synthetic bank"}
+            for name, data in files.items():
+                (directory / name).write_bytes(data)
+            details = dict(route="roost", frames=2, start=4, whole=6, marker="aBell", arm=directory.name,
+                           files={k: hashlib.sha256(v).hexdigest() for k, v in files.items()})
+            (directory / "segment.json").write_text(json.dumps(details))
+            with directory.with_suffix(".csv").open("w", newline="") as frames:
+                log = csv.DictWriter(frames, fieldnames=list(row))
+                log.writeheader()
+                log.writerows(a if directory == first else b)
+        assert pair_travel.inputs(first)[1] == pair_travel.inputs(later)[1]
+        pair_travel.compare(first, later)
+        must_refuse(pair_travel.compare, first, first)
+        details["marker"] = "somewhereElse"
+        (later / "segment.json").write_text(json.dumps(details))
+        must_refuse(pair_travel.compare, first, later)
+        (first / "roost.txt").write_bytes(b"changed")
+        must_refuse(pair_travel.inputs, first)
+        (later / "dawn-0-1.save").write_bytes(b"changed")
+        must_refuse(pair_travel.inputs, later)
+    print("PASS paired travel inputs, submissions, saves, timing and rejected mismatches")
+
+
 def check():
     waits()
+    journeys()
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
         for name in ("tests", "tools", "build"):

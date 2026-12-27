@@ -83,9 +83,17 @@ static int monumentCount, head;
 // a long way off it's possible to stop before the ones that nobody could see.
 static const float sizes[STEPS] = {1.4f, 1, .7f, .45f, .3f, .2f, .12f};
 static void biggestFirst(Vertex *v, Cell *c) {
+    if (!c->count) {
+        memset(c->upTo, 0, sizeof c->upTo);
+        return;
+    }
     Uint64 then = stats.census ? SDL_GetPerformanceCounter() : 0;
     const int triangles = c->count / 3;
-    Vertex *loose = malloc(c->count * (sizeof *loose + 1) + 1); // And a byte each for which size it is
+    // Each caller sorts a complete span within verts[0..nv). Borrow the
+    // unused tail for a copy and one size byte per triangle.
+    size_t bytes = c->count * sizeof *v + triangles;
+    bool fits = bytes <= (COUNT(verts) - nv) * sizeof *v;
+    Vertex *loose = fits ? verts + nv : malloc(bytes);
     if (!loose)
         abort();
     unsigned char *size = (unsigned char *)(loose + c->count);
@@ -115,9 +123,11 @@ static void biggestFirst(Vertex *v, Cell *c) {
         memcpy(v + next[size[i]], loose + 3 * i, 3 * sizeof *loose);
         next[size[i]] += 3;
     }
-    free(loose);
+    if (!fits)
+        free(loose);
     if (stats.census) {
         ++stats.district.sorts;
+        stats.district.sortAllocs += !fits;
         stats.district.sortMs += elapsedMs(then);
     }
 }
@@ -187,7 +197,8 @@ static void buildPart(int area, int i, int total) {
         const Span *last = writing->spanCount ? writing->spans + writing->spanCount - 1 : NULL;
         const int trees = last && last->start >= total ? last->end - total : 0, plants = meadow.grass + meadow.near + meadow.far;
         const int from = trees > plants ? trees : plants;
-        writing->built[i] = (Cell){.start = total + from, .count = nv - from, .bounds = measure(verts + from, nv - from)};
+        Bounds bounds = from ? measure(verts + from, nv - from) : writing->cells[i].bounds;
+        writing->built[i] = (Cell){.start = total + from, .count = nv - from, .bounds = bounds};
         biggestFirst(verts + from, writing->built + i);
     }
 }
@@ -195,40 +206,42 @@ static void buildPart(int area, int i, int total) {
 enum { STATIC_VERTICES = 600000, NEARBY = 32 };
 
 // Pack corners in after the ones that are there. Only look back a few, which keeps
-// ranges compact. Most corners are new, so a small table of where each kind of
-// corner was last put says so in one look. A Tekko takes 11 ms over the biggest
-// country this way, and took 45 to compare with each of the last eight.
-// Out is where corner number start goes, and it can be the same place.
+// ranges compact. Most corners are new. Test any hit against both the
+// window and the exact bytes. A stale bucket from another span is harmless.
+// Out is where corner number start goes. The pinned valley packs in place.
 static int weld(Welded *w, const Vertex *v, int count, int at, int start, Vertex *out) {
     static int lately[1024];
+    if (count % 3)
+        return -1;
     _Static_assert(sizeof *v == 16, "four words to a corner");
-    int kept = start;
     if (!w->runs)
         w->run[w->runs++] = (Run){0, 0, 0};
     int base = w->run[w->runs - 1].base;
-    for (int i = 0; i < count; i++) {
-        if (i % 3 == 0 && kept - base > UINT16_MAX - 3) {
+    int floor = base > start ? base : start;
+    int kept = start;
+    uint16_t *index = w->corner + at;
+    for (int i = 0; i < count; i += 3) {
+        // Keep whole triangles together, even across an upload boundary.
+        if (kept - base > UINT16_MAX - 3) {
             if (w->runs == COUNT(w->run))
                 return -1;
             w->run[w->runs - 1].end = at + i;
-            base = kept;
+            floor = base = kept;
             w->run[w->runs++] = (Run){at + i, at + i, base};
         }
-        uint32_t a[4], b[4];
-        memcpy(a, v + i, sizeof a);
-        int *seen = lately + ((a[0] ^ a[2] * 3 ^ a[1] * 7 ^ a[3]) * 2654435761u >> 22), j = *seen;
-        int last = kept - NEARBY < base ? base : kept - NEARBY;
-        last = last < start ? start : last;
-        bool same = j >= last && j < kept;
-        if (same) {
-            memcpy(b, out + (j - start), sizeof b);
-            same = a[0] == b[0] && a[1] == b[1] && a[2] == b[2] && a[3] == b[3];
+        for (int k = i; k < i + 3; ++k) {
+            uint32_t a[4];
+            memcpy(a, v + k, sizeof a);
+            unsigned hash = (a[0] ^ a[2] * 3 ^ a[1] * 7 ^ a[3]) * 2654435761u;
+            int *seen = lately + (hash >> 22);
+            int j = *seen;
+            if ((unsigned)(kept - 1 - j) >= NEARBY || j < floor ||
+                memcmp(out + (j - start), a, sizeof a)) {
+                memcpy(out + (kept - start), a, sizeof a);
+                *seen = j = kept++;
+            }
+            index[k] = j - base;
         }
-        if (!same) {
-            memcpy(out + (kept - start), a, sizeof a);
-            *seen = j = kept++;
-        }
-        w->corner[at + i] = j - base;
     }
     w->run[w->runs - 1].end = at + count;
     return kept;
@@ -481,6 +494,7 @@ enum {
 };
 static struct {
     Landscape *slot;
+    int head; // First queued vertex. Never move a partial batch just to consume its front.
     int area, part, used, waiting, corners, paintedBytes;
     Vertex batch[COUNT(verts) + BURST];
 } progress;
@@ -498,6 +512,20 @@ static void choose(Landscape *s) {
     stats.geometryKiB = s->bytes / 1024;
 }
 
+// A slot initially has its neighbor's paint but no mesh. An early visit to
+// the falls should not overwrite Windmere and then repaint the falls twice.
+// Prefer a free slot, and never touch either the pinned or active landscape.
+static int slotForDistrict(int area) {
+    int key = surveyIndex(area);
+    for (int k = 1; k <= 2; ++k)
+        if (mapsInUse[k].area < 0 && mapsInUse[k].painted == key)
+            return k;
+    for (int k = 1; k <= 2; ++k)
+        if (mapsInUse[k].area < 0)
+            return k;
+    return active == mapsInUse + oldest ? 3 - oldest : oldest;
+}
+
 // All generation and GLES work runs on the presentation thread. A cold
 // Continue can finish synchronously, but normal play advances one burst.
 static bool advance(int area) {
@@ -511,7 +539,7 @@ static bool advance(int area) {
             if (stats.census)
                 report->cancelled = progress.area;
         }
-        int k = active == mapsInUse + oldest ? 3 - oldest : oldest;
+        int k = slotForDistrict(area);
         Landscape *s = mapsInUse + k;
         if (s->area >= 0) {
             if (stats.census)
@@ -522,6 +550,7 @@ static bool advance(int area) {
         s->spanCount = 0;
         s->area = -1;
         progress.slot = s;
+        progress.head = 0;
         progress.area = area;
         progress.part = progress.waiting = progress.used = progress.corners = progress.paintedBytes = 0;
         s->welded.runs = 0;
@@ -539,8 +568,11 @@ static bool advance(int area) {
         progress.paintedBytes += sent;
         if (progress.paintedBytes == DISTRICT_BYTES)
             writing->painted = target;
-        if (stats.census)
+        if (stats.census) {
             report->paintMs += elapsedMs(begin);
+            report->paintBytes += sent;
+        }
+        stats.gatePending = ARCH_PARTS;
         stats.uploadBytes += sent;
         stats.uploadMs += elapsedMs(begin);
         stats.streamMs += elapsedMs(begin);
@@ -562,8 +594,19 @@ static bool advance(int area) {
             report->corners += nv;
             then = SDL_GetPerformanceCounter();
         }
+        // Wait until even the unshared corners of a whole cell would
+        // run out of room. Preserve queued bytes and all global offsets.
+        if (progress.head + progress.waiting + nv > COUNT(progress.batch)) {
+            size_t bytes = progress.waiting * sizeof(Vertex);
+            memmove(progress.batch, progress.batch + progress.head, bytes);
+            if (stats.census)
+                report->movedBytes += bytes;
+            progress.head = 0;
+        }
         const int first = progress.used + progress.waiting;
-        const int kept = progress.corners + nv > REMOTE_CORNERS ? -1 : weld(&writing->welded, verts, nv, progress.corners, first, progress.batch + progress.waiting);
+        Vertex *tail = progress.batch + progress.head + progress.waiting;
+        int kept = progress.corners + nv > REMOTE_CORNERS ? -1
+            : weld(&writing->welded, verts, nv, progress.corners, first, tail);
         if (kept < 0 || kept > REMOTE_VERTICES) {
             fprintf(stderr, "District %d exceeded the static vertex budget\n", area);
 #ifndef TEKKO
@@ -585,14 +628,16 @@ static bool advance(int area) {
         int count = progress.waiting < BURST ? progress.waiting : BURST;
         BindBuffer(GL_ARRAY_BUFFER, writing->vbo);
         BufferSubData(GL_ARRAY_BUFFER, progress.used * sizeof(Vertex), count * sizeof(Vertex),
-                      progress.batch);
+                      progress.batch + progress.head);
         if (GetError() != GL_NO_ERROR)
             return false;
         stats.uploadMs += elapsedMs(upload);
         stats.uploadBytes += count * sizeof(Vertex);
+        if (stats.census)
+            report->vertexBytes += count * sizeof(Vertex);
         progress.used += count;
         progress.waiting -= count;
-        memmove(progress.batch, progress.batch + count, progress.waiting * sizeof(Vertex));
+        progress.head = progress.waiting ? progress.head + count : 0;
     }
     if (progress.part == ARCH_PARTS && !progress.waiting) {
         writing->area = area;
@@ -605,9 +650,35 @@ static bool advance(int area) {
         ++stats.prepared;
         ++stats.residentMaps;
     }
+    stats.gatePending = progress.slot ? ARCH_PARTS - progress.part + !!progress.waiting : 0;
     stats.streamMs += elapsedMs(begin);
     stats.lastStreamMs = stats.streamMs;
     stats.streamKiB = stats.uploadBytes / 1024;
+    return true;
+}
+
+// Two west arches share their approach with a waybell. A traveler
+// stepping off the bell into town shouldn't evict the district just left.
+// Start early on a line toward the arch. Beyond the bell keep preparing
+// even if a tree or a passerby forces the traveler to turn aside.
+static bool westRoad(const Game *g, int gate, int bell) {
+    const Save *p = &g->p;
+    if (p->x < sites[bellSite(bell)].x || p->riding)
+        return true;
+    if (!g->moving)
+        return false;
+    float x = sites[gate].x - p->x, z = sites[gate].z - p->z;
+    float dx = sinf(g->gait.heading), dz = cosf(g->gait.heading);
+    return x * dx + z * dz > 0 && fabsf(x * dz - z * dx) < 3;
+}
+
+static bool approaching(const Game *g, int to) {
+    if (progress.slot && progress.area == to)
+        return true;
+    if (g->p.area == BELLBOUGH && to == BLACKROOT)
+        return westRoad(g, BOUGH_GATE, MAP_BELLBOUGH);
+    if (g->p.area == BLACKROOT && to == BELLWATER)
+        return westRoad(g, MOSS_ARCH, MAP_BLACKROOT);
     return true;
 }
 
@@ -634,8 +705,16 @@ bool prepareScenery(const Game *g) {
         // to take the eastern spur before evicting Bellwater on the way home.
         if (area == BLACKROOT && to == BELLBOUGH && g->p.x < sites[LARCH_GATE].x - 20.f)
             to = -1;
-        if (to >= 0 && !resident(to) && !advance(to))
-            return false;
+        if (to >= 0) {
+            Landscape *next = resident(to);
+            // A return through the valley can pass the same road twice.
+            // Honor that prediction even when the first trip already
+            // paid for it. Both remote slots are replaceable only here.
+            if (next && area == FIELD)
+                oldest = 3 - (int)(next - mapsInUse);
+            else if (!next && approaching(g, to) && !advance(to))
+                return false;
+        }
     }
     stats.gatePending = progress.slot ? ARCH_PARTS - progress.part + !!progress.waiting : 0;
     return true;
@@ -650,7 +729,7 @@ typedef struct {
     int stop, rests;
     bool ready;
 } BellView;
-static BellView rope;
+static BellView rope, shelf;
 static int waitingForBell(BellView *view, const Game *g, bool spare, int pending) {
     if (g->page != FAR_MAP || !g->far.ring) {
         *view = (BellView){0};
@@ -674,9 +753,46 @@ static int waitingForBell(BellView *view, const Game *g, bool spare, int pending
     return area;
 }
 
-bool warmWaybell(const Game *g) {
-    int slot = active == mapsInUse + oldest ? 3 - oldest : oldest;
-    bool spare = mapsInUse[slot].area < 0 && !progress.slot;
+// Only the highlighted, readable traveler on the main cover. No profile
+// data or NPC state belongs to a landscape. Continue still reloads the slot.
+static int highlightedDistrict(const Game *g) {
+    if (g->page != TITLE || g->shelf.mode != SHELF_SLOTS || g->card != CARD_OK ||
+        (unsigned)g->row >= TRAVELERS || g->slotState[g->row] <= 0)
+        return -1;
+    int area = g->slotArea[g->row];
+    return outside(area) && area != FIELD ? area : -1;
+}
+
+// A traveler reading the cover gets one ordinary burst per frame, after
+// settling on a row. Only use a free slot. Do not evict, cancel somebody
+// else's preparation or keep loading each time the cursor moves.
+static bool warmShelf(const Game *g) {
+    int to = highlightedDistrict(g);
+    if (shelf.stop != to) {
+        shelf.stop = to;
+        shelf.rests = 0;
+    }
+    if (to < 0 || shelf.ready || resident(to) ||
+        (mapsInUse[1].area >= 0 && mapsInUse[2].area >= 0) ||
+        (progress.slot && progress.area != to))
+        return true;
+    if (shelf.rests < 5) {
+        ++shelf.rests;
+        return true;
+    }
+    if (!advance(to))
+        return false;
+    shelf.ready = !progress.slot;
+    return true;
+}
+
+bool warmDestination(const Game *g) {
+    if (g->page == TITLE) {
+        rope = (BellView){0};
+        return warmShelf(g);
+    }
+    shelf = (BellView){0};
+    bool spare = !progress.slot && (mapsInUse[1].area < 0 || mapsInUse[2].area < 0);
     int to = waitingForBell(&rope, g, spare, progress.slot ? progress.area : -1);
     if (to < 0 || resident(to))
         return true;
@@ -686,14 +802,22 @@ bool warmWaybell(const Game *g) {
     return true;
 }
 
-// The doors at either end of Owlhold open on two different landscapes. Bring in
-// whichever is missing while the traveler is indoors, one slice a frame, so that
-// neither door ever has to stop and wait.
+// An afternoon in the west yard needs neither the canal nor a second
+// copy of Bellbough. Start within a run of the nearer exit. Once started,
+// finish even if the traveler stops to read the log.
 bool warmDoors(const Game *g) {
-    int to = !resident(BELLBOUGH) ? BELLBOUGH : MARCH;
-    if (g->page != PLAY || !(g->p.hold & OWL_BADGE) || resident(to))
+    if (g->page != PLAY || !(g->p.hold & OWL_BADGE))
         return true;
-    return advance(to);
+    float south = dist(g->p.x - sites[HOLD_OUT].x, g->p.z - sites[HOLD_OUT].z);
+    float east = dist(g->p.x - sites[MARCH_DOOR].x, g->p.z - sites[MARCH_DOOR].z);
+    // A first visit needs 37 bursts south, 29 east. Allow a running
+    // start and a couple of steps to reach the interaction circle.
+    int to = south <= east ? BELLBOUGH : MARCH;
+    if (!resident(to) && (to == BELLBOUGH ? south <= 13 : east <= 11))
+        return advance(to);
+    if (progress.slot && (progress.area == BELLBOUGH || progress.area == MARCH))
+        return advance(progress.area);
+    return true;
 }
 
 // First use of a 512-square mip chain on the A23 took ~49 ms in 0.37.
@@ -712,9 +836,20 @@ bool primeSurfaces(GLuint soil) {
     return GetError() == GL_NO_ERROR;
 }
 
-bool firstScenery(void) {
+// All remote maps have the same size and mip levels. If Continue would
+// lead beyond the two neighbors, spend the second upload on that district.
+static int initialPaint(const Game *g, int slot) {
+    if (slot == 0)
+        return INDEX_FIELD;
+    if (slot == 1)
+        return INDEX_WINDMERE;
+    int area = highlightedDistrict(g);
+    return area < 0 || area == WINDMERE ? INDEX_BELLWATER : surveyIndex(area);
+}
+
+bool firstScenery(const Game *start) {
     progress.slot = NULL;
-    rope = (BellView){0};
+    rope = shelf = (BellView){0};
     for (int i = 0; i < COUNT(mapsInUse); ++i) {
         Landscape *s = mapsInUse + i;
         s->area = -1;
@@ -731,12 +866,9 @@ bool firstScenery(void) {
     oldest = 1;
     GenTextures(COUNT(surfaces), surfaces);
     int textures = 0;
-    // The two direct neighbors get first use. More surveys cost no
-    // additional resident texture storage and keep full-size mipmaps.
-    const int initial[] = {INDEX_FIELD, INDEX_WINDMERE, INDEX_BELLWATER};
-    _Static_assert(COUNT(initial) == COUNT(surfaces), "One terrain chain per landscape slot");
+    _Static_assert(COUNT(surfaces) == 3, "One terrain chain per landscape slot");
     for (int i = 0; i < COUNT(surfaces); i++) {
-        int key = initial[i];
+        int key = initialPaint(start, i);
         mapsInUse[i].painted = key;
         int bytes = groundTexture(surfaces[i], maps[key].data, maps[key].width, false);
         if (!bytes)

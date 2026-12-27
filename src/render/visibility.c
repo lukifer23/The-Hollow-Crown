@@ -1,14 +1,28 @@
 #include "visibility.h"
 #ifdef __ARM_NEON
 #include <arm_neon.h>
+typedef float32x4_t Corner;
+static inline Corner lower(Corner a, Corner b) { return vminq_f32(a, b); }
+static inline Corner upper(Corner a, Corner b) { return vmaxq_f32(a, b); }
+#elif defined(__SSE2__)
+#include <emmintrin.h>
+typedef __m128 Corner;
+static inline Corner lower(Corner a, Corner b) { return _mm_min_ps(a, b); }
+static inline Corner upper(Corner a, Corner b) { return _mm_max_ps(a, b); }
+#endif
 
+#if defined(__ARM_NEON) || defined(__SSE2__)
 // Coordinates are finite game metres. Mask off RGBA before the comparison
 // so even a white corner cannot inject a signalling NaN.
-static inline float32x4_t xyz(const Vertex *v) {
-    float32x4_t a;
+static inline Corner xyz(const Vertex *v) {
+    Corner a;
     _Static_assert(sizeof a == sizeof *v, "one vertex per register");
     memcpy(&a, v, sizeof a);
+#ifdef __ARM_NEON
     return vsetq_lane_f32(0, a, 3);
+#else
+    return _mm_and_ps(a, _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1)));
+#endif
 }
 #endif
 
@@ -17,13 +31,13 @@ Bounds measure(const Vertex *data, int count) {
         return (Bounds){.lo = {1, 1, 1}};
     V lo = {data->x, data->y, data->z}, hi = lo;
     int k = 1;
-#ifdef __ARM_NEON
+#if defined(__ARM_NEON) || defined(__SSE2__)
     if (count >= 32) {
-        float32x4_t low = xyz(data), high = low;
+        Corner low = xyz(data), high = low;
         for (; k < count; k++) {
-            float32x4_t a = xyz(data + k);
-            low = vminq_f32(low, a);
-            high = vmaxq_f32(high, a);
+            Corner a = xyz(data + k);
+            low = lower(low, a);
+            high = upper(high, a);
         }
         lo = (V){low[0], low[1], low[2]};
         hi = (V){high[0], high[1], high[2]};

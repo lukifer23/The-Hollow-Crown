@@ -2636,6 +2636,32 @@ least(reeds, "anotherShow", (210,102,397,216), brass, 416)
 print("PASS hood, flippers, charge line, sweep, shutter, front seat, two actors and an encore")
 
 
+def school_crossings(rows, returns):
+    # The short journey used to hit a warm Windmere while the complete
+    # trip dropped it for the Spine. Exercise the real prefix on both.
+    seen = False
+    stops = cold = 0
+    for r in rows:
+        sent = int(r["paint_bytes"]) + int(r["vertex_bytes"])
+        assert 0 <= sent <= int(r["upload_bytes"])
+        assert 0 <= int(r["gate_pending"]) <= 129 and not int(r["district_allocs"])
+        if int(r["gate_fallback"]):
+            cold += 1
+        else:
+            assert sent <= 128 * 1024 and int(r["gate_pieces"]) <= 6
+        if r["source_area"] == "41" and r["area"] == "7":
+            assert not seen and r["map_hit"] == "1" and not sent
+            seen = True
+        if seen:
+            assert not sent and not int(r["map_evicted"]), r["frame"]
+            if r["area"] == "31" and r["source_area"] != "31":
+                assert r["map_hit"] == "1"
+                stops += 1
+        yield r
+    assert seen and stops >= returns and cold <= 1, (seen, stops, cold)
+    print("PASS prepared Windmere and", stops, "warm returns to Bellbough")
+
+
 # At 480 wide look below the captions. The glass roof used to fill
 # the screen while the controller could still finish all three bouts.
 school = capture(("theGreenArch glassInTheMorning cressCounts theFirstBed feedTheShoot "
@@ -2643,7 +2669,7 @@ school = capture(("theGreenArch glassInTheMorning cressCounts theFirstBed feedTh
                   "aBrownPip leafLikeAHand threeHands aMasterInPearl wakesForLettuce shineFromTheSide "
                   "whenTheShellTurns beforeTheSpring cuttingsTake littleLunch").split(),
                  route="build/millrace.txt", index="build/millrace-points.txt",
-                 width=480, verify=True, metrics=lambda frames: list(room_budget(with_nursery(frames, 2000))))
+                 width=480, verify=True, metrics=lambda frames: list(room_budget(with_nursery(school_crossings(frames, 1), 2000))))
 assert len({pic.tobytes() for pic in school.values()}) == len(school)
 def amber_glass(r, g, b):
     return r > 184 and g > 112 and b < 125
@@ -2696,7 +2722,7 @@ print("PASS a lettuce for Whorl and the extra cutting on the way to Osier")
 
 
 def hammer_budget(rows):
-    frames = list(rows)
+    frames = list(school_crossings(rows, 3))
     list(room_budget(frames))
     yard = [r for r in frames if r["render_area"] == "125"]
     assert len(yard) >= 390

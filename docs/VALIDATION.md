@@ -1,10 +1,10 @@
 # Release evidence
 
-**Latest release** [1.44a · The Second Hammer](archive/releases/1.44a.md). Long-Road-1.44a.tar.gz, 27,216,535 bytes. SHA-256 `2ae89b367d1d04f3bcc538251b2bc88f53be869a54970953c3bbcaca627bf241`.
+**Latest release** [1.44b · The Way Between](archive/releases/1.44b.md). Long-Road-1.44b.tar.gz, 27,217,941 bytes. SHA-256 `ea1bda2a15d5bb8399497cd1ea14c03dfeeb381545ba5d97569126d254f474f5`.
 
-All 272 checks passed natively, with sanitizers and on emulated ARMv7. All 141 rendered journeys passed. [Final counts and test runner correction](archive/releases/1.44a.md#final-checks).
+[Release checks](archive/releases/1.44b.md#final-checks) cover 272 gameplay checks per build, all 141 rendered journeys, the full interaction sweep and the new scenery checks. The gameplay layer matched the previously checked binaries byte for byte.
 
-The [workshop checks](archive/releases/1.44a.md#corrections-and-checks) cover all three bows, both answers to the hammer and the spare roll. [Nine isolated runs](archive/releases/1.44a.md#original-handheld) on the original Tekko verified all 504 saves. [Device history](TEKKO.md#what-each-unit-ran). The [original last started 1.44](archive/releases/1.44.md#installed-on-the-original).
+[Matched runs on the original](archive/releases/1.44b.md#original-handheld) show which arrivals improved and which still take over 100 ms. [Device history](TEKKO.md#what-each-unit-ran). The [original last started 1.44](archive/releases/1.44.md#installed-on-the-original) from its installed folder.
 
 ## How to check a release
 
