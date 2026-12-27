@@ -5,6 +5,7 @@ set -euo pipefail
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
 source tools/replays.sh
+status=0
 recorded=0
 if [[ $1 == --recorded ]]; then
     shift
@@ -12,18 +13,21 @@ if [[ $1 == --recorded ]]; then
     # roster with these same assertions, plus recording and reload checks.
     # Never share that result with the sanitizers or the ARM interpreter.
     [[ $# == 1 && $1 == build/adventure ]] || { echo "Wrong recording program" >&2; exit 2; }
-    sha256sum build/adventure tests/routes.txt > "$dir/producer"
-    head -n 2 build/.recordings.sha256 | cmp - "$dir/producer"
+    # Check at the point of reuse, too. A partial stamp, a missing marker
+    # or an input changed after trace must never excuse a native journey.
+    bash tools/trace.sh --verify
     recorded=$((${#routes[@]} + 1))
     echo "PASS $recorded native journeys covered by verified recordings (including the reboot)"
 else
-    "$@" "$dir" start
-    "$@" "$dir" finish
+    runJourneyCase start "$dir/start.log" "$@" "$dir" start || status=1
+    if (( !status )); then
+        runJourneyCase finish "$dir/finish.log" "$@" "$dir" finish || status=1
+    fi
 fi
 jobs=()
 # Run the short numbered fixtures early. A broken group query cannot
 # turn into a successful run of zero assertions.
-"$@" "$dir" groups >"$dir/list"
+runJourneyCase groups "$dir/list" "$@" "$dir" groups
 read -r checks <"$dir/list"
 [[ $checks =~ ^[1-9][0-9]*$ ]] || { echo "Invalid check count" >&2; exit 1; }
 declare -A early=()
@@ -44,21 +48,17 @@ fi
 jobs+=(twoRivers flagarch)
 one() {
     mkdir "$dir/$1" || return 1
-    if ! "${@:2}" "$dir/$1" "$1" > "$dir/$1.log" 2>&1; then
-        tail -n 12 "$dir/$1.log"
-        echo "FAIL $1"
-        return 1
-    fi
-    grep -a ^PASS "$dir/$1.log" || true
+    runJourneyCase "$1" "$dir/$1.log" "${@:2}" "$dir/$1" "$1"
 }
-export -f one
+export -f one runJourneyCase
 export dir
 # Migrations use their own banks. A broken gameplay fixture must stay red
 # without discarding this independent part of a long run.
-status=0
 printf '%s\n' "${jobs[@]}" | xargs -P "${JOBS:-4}" -I{} bash -c 'one "$@"' _ {} "$@" || status=$?
 if (( status == 0 )); then
     echo "PASS ${#jobs[@]} routes and checks"
 fi
+migration_start=$SECONDS
 python3 tests/migration.py "$@"
+echo "Migration finished in $((SECONDS - migration_start)) seconds"
 exit "$status"

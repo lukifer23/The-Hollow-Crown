@@ -289,10 +289,11 @@ static void planChecks(Save p) {
             Point a = start[i];
             for (int k = 0; k < walk.guide.count; k++) {
                 Point b = walk.guide.bends[k];
-                if (!footLine(FIELD, a, b, .49f))
+                bool passable = footLine(FIELD, a, b, .49f);
+                if (!passable)
                     fprintf(stderr, "Failed %d to %d via %.2f,%.2f -> %.2f,%.2f edge %d/%d\n",
                             i, j, a.x, a.z, b.x, b.z, k, walk.guide.count);
-                assert(footLine(FIELD, a, b, .49f));
+                assert(passable);
                 a = b;
             }
             walk.p.x = a.x;

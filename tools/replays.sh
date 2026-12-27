@@ -3,12 +3,48 @@
 mapfile -t routes < tests/routes.txt
 declare -A present=()
 for route in "${routes[@]}"; do
-    if [[ ! $route =~ ^[a-z][a-z0-9]*$ || $route == adventure || $route == visor || -n ${present[$route]:-} ]]; then
+    if [[ ! $route =~ ^[a-z][a-z0-9]*$ || $route == adventure || $route == visor ||
+          $route == check* || $route == flagarch || $route == start || $route == finish || $route == groups ||
+          -n ${present[$route]:-} ]]; then
         echo "Invalid or duplicate test route '$route'" >&2
         exit 2
     fi
     present[$route]=1
 done
+
+# The test program prints this line once, after its final assertions and
+# any recording reload. An early zero exit or another case's output cannot
+# stand in for it. Read the existing log once, without a grep per case.
+runJourneyCase() {
+    local name=$1 log=$2 started=$SECONDS row reports=0
+    shift 2
+    if ! "$@" >"$log" 2>&1; then
+        tail -n 12 "$log"
+        echo "FAIL $name"
+        return 1
+    fi
+    while IFS= read -r row; do
+        if [[ $row == "FAIL "* ]]; then
+            echo "FAIL $name ($row)"
+            return 1
+        fi
+        if [[ $row =~ ^PASS\ ([[:alnum:]]+)\ flags=[0-9a-f]+\ coins=[0-9]+\ XP=[0-9]+$ ]]; then
+            if [[ ${BASH_REMATCH[1]} != "$name" ]]; then
+                echo "FAIL $name (unexpected result $row)"
+                return 1
+            fi
+            reports=$((reports + 1))
+        fi
+        [[ $row == PASS* || $log == *.record ]] && printf '%s\n' "$row"
+    done < "$log"
+    if (( reports != 1 )); then
+        echo "FAIL $name ($reports completion lines)"
+        return 1
+    fi
+    if (( SECONDS - started >= 3 )); then
+        echo "Long case $name $((SECONDS - started)) seconds"
+    fi
+}
 
 selectReplay() {
     route=${ROUTE:-adventure}

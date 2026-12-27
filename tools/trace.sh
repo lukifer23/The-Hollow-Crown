@@ -1,5 +1,10 @@
 #!/bin/bash
-set -eu
+set -euo pipefail
+verify=0
+if (( $# )); then
+    [[ $# == 1 && $1 == --verify ]] || { echo "Usage: trace.sh [--verify]" >&2; exit 2; }
+    verify=1
+fi
 # Package and visibility checks can both request a trace set. Use
 # same-filesystem renames so a reader cannot observe a partial route.
 mkdir -p build
@@ -24,7 +29,9 @@ recipe_hash() { sha256sum "${recipe[@]}"; }
 outputs() {
     local file
     for file in "${files[@]}"; do
-        [[ -f "$file" && ! -L "$file" && "$file" -nt build/adventure ]] || return 1
+        # Relinking an identical producer can change its date. Compare its
+        # contents, the complete recipe and every output, regardless of date.
+        [[ -f "$file" && -s "$file" && ! -L "$file" ]] || return 1
     done
     sha256sum "${files[@]}"
 }
@@ -32,21 +39,25 @@ reuse=0
 if command -v sha256sum >/dev/null; then
     reuse=1
     recipe_hash >"$d/recipe"
-    if [[ ${RECORD_AGAIN:-0} == 0 && -f "$stamp" && ! -L "$stamp" ]] &&
+    if [[ ($verify == 1 || ${RECORD_AGAIN:-0} == 0) && -f "$stamp" && ! -L "$stamp" ]] &&
        outputs >"$d/outputs" && cat "$d/recipe" "$d/outputs" | cmp -s - "$stamp"; then
         echo "Verified all ${#files[@]} recordings and indices against their generator"
         exit 0
     fi
 fi
-build/adventure "$d" start route
-build/adventure "$d" finish route
+if (( verify )); then
+    echo "No complete recording set for this producer. Run make trace first." >&2
+    exit 1
+fi
+runJourneyCase start "$d/start.record" build/adventure "$d" start route
+runJourneyCase finish "$d/finish.record" build/adventure "$d" finish route
 # Every route has its own folder, so four can be recorded at a time. One that
 # fails stops the script before anything is moved into place.
 record() {
     mkdir "$d/$1"
-    build/adventure "$d/$1" "$1" route
+    runJourneyCase "$1" "$d/$1.record" build/adventure "$d/$1" "$1" route
 }
-export -f record
+export -f record runJourneyCase
 export d
 printf '%s\n' "${routes[@]}" | xargs -P "${JOBS:-4}" -I{} bash -euc 'record {}'
 # A duplicate label in the long trip used to survive until the picture
@@ -72,8 +83,7 @@ python3 tools/visor.py --trace
 if (( reuse )); then
     recipe_hash >"$d/after"
     cmp "$d/recipe" "$d/after"
-    if outputs >"$d/outputs"; then
-        cat "$d/recipe" "$d/outputs" >"$d/stamp"
-        mv -fT "$d/stamp" "$stamp"
-    fi
+    outputs >"$d/outputs"
+    cat "$d/recipe" "$d/outputs" >"$d/stamp"
+    mv -fT "$d/stamp" "$stamp"
 fi

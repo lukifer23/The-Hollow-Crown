@@ -327,7 +327,16 @@ def test_independent_failures():
         (root / "driver").write_text("""set -eu
 echo "$2" >> visits
 if [[ "$2" == groups ]]; then echo 2; echo first 1; fi
-if [[ "$2" == check0 ]] && (( BAD_CHECK )); then exit 11; fi
+if [[ "$2" == check0 ]]; then
+    case "$BAD_CHECK" in
+        1) exit 11 ;;
+        2) exit 0 ;;
+        3) echo "PASS check1 flags=0 coins=0 XP=0" ;;
+        4) echo "PASS check0 flags=0 coins=0 XP=0" ;;
+        5) echo "FAIL other" ;;
+    esac
+fi
+echo "PASS $2 flags=0 coins=0 XP=0"
 """)
         (root / "tests/migration.py").write_text("""import os, sys
 assert sys.argv[1:] == ['bash', 'driver']
@@ -335,7 +344,7 @@ with open('visits', 'a') as f:
     print('migration', file=f)
 sys.exit(int(os.environ['BAD_MIGRATION']))
 """)
-        for fixture, migration in ((0, 0), (1, 0), (0, 1), (1, 1)):
+        for fixture, migration in ((0, 0), (1, 0), (0, 1), (1, 1), (2, 0), (3, 0), (4, 0), (5, 0)):
             (root / "visits").write_text("")
             result = subprocess.run(
                 ["bash", Path("tests/run.sh").resolve(), "bash", "driver"], cwd=root,
@@ -343,6 +352,7 @@ sys.exit(int(os.environ['BAD_MIGRATION']))
                 text=True, capture_output=True)
             assert bool(result.returncode) == bool(fixture or migration), result
             assert ("FAIL check0" in result.stdout) == bool(fixture)
+            assert ("Migration finished in " in result.stdout) == (not migration)
             assert (root / "visits").read_text().split() == [
                 "start", "finish", "groups", "check1", "check0", "downriver",
                 "twoRivers", "flagarch", "migration"]
@@ -354,6 +364,13 @@ sys.exit(int(os.environ['BAD_MIGRATION']))
         program.write_text("#!/bin/bash\n" + (root / "driver").read_text())
         program.chmod(0o700)
         stamp = root / "build/.recordings.sha256"
+        recipe = ["tools/" + name for name in ("trace.sh", "replays.sh", "visor.py", "views.py", "tour.py")]
+        for name in recipe:
+            (root / name).write_bytes(Path(name).read_bytes())
+        traces = ["build/" + name + ".txt" for name in
+                  ("adventure", "points", "downriver", "downriver-points", "visor", "visor-points")]
+        for name in traces:
+            (root / name).write_text("one fixture\n")
         (root / "tests/migration.py").write_text("""import sys
 assert sys.argv[1:] == ['build/adventure']
 with open('visits','a') as f:
@@ -364,7 +381,7 @@ with open('visits','a') as f:
             (root / "visits").write_text("")
             if renew:
                 stamp.write_bytes(subprocess.check_output(
-                    ["sha256sum", "build/adventure", "tests/routes.txt"], cwd=root))
+                    ["sha256sum", "build/adventure", "tests/routes.txt", *recipe, *traces], cwd=root))
             outcome = subprocess.run(
                 ["bash", Path("tests/run.sh").resolve(), "--recorded", binary], cwd=root,
                 env=dict(os.environ, JOBS="1", BAD_CHECK="0"), text=True, capture_output=True)
@@ -374,13 +391,33 @@ with open('visits','a') as f:
         assert not recorded()
         assert recorded(renew=True, fails=False) == ["groups", "check1", "check0", "twoRivers", "flagarch", "migration"]
         assert not recorded("build/sanitize")
+        # An independent request cannot rely on a successful trace earlier
+        # in the day or silently regenerate the files it was asked to verify.
+        good = stamp.read_bytes()
+        stamp.write_bytes(b"".join(good.splitlines(keepends=True)[:2]))
+        assert not recorded()
+        stamp.write_bytes(good)
+        for name in ("tools/visor.py", "build/downriver.txt", "build/visor-points.txt"):
+            path = root / name
+            original = path.read_bytes()
+            path.write_bytes(b"changed")
+            assert not recorded() and path.read_bytes() == b"changed"
+            path.unlink()
+            assert not recorded() and not path.exists()
+            path.write_bytes(original)
+        trace = root / "build/downriver.txt"
+        trace.unlink()
+        trace.symlink_to("adventure.txt")
+        assert not recorded()
+        trace.unlink()
+        trace.write_text("one fixture\n")
         (root / "tests/routes.txt").write_text("downriver\nupstream\n")
         assert not recorded()
         (root / "tests/routes.txt").write_text("downriver\n")
         program.write_text(program.read_text().replace("echo first 1", "echo first 1; echo first 1"))
         assert not recorded()
         assert recorded(renew=True) == ["groups"]
-    print("PASS verified native reuse, fixture order and independent gameplay and migration failures")
+    print("PASS full producer and recording identity, named completions, fixture order and independent migration failures")
 
 
 if __name__ == "__main__":

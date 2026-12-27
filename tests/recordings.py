@@ -150,6 +150,9 @@ printf 'high 0 0 0 0 0\\nlater 1 0 0 0 0\\n' >"$1/points.txt"
 if test -e repeat && test "$2" = ridge; then
     echo 'high 1 0 0 0 0' >>"$1/points.txt"
 fi
+if test ! -e silent || test "$2" != ridge; then
+    echo "PASS $2 flags=aa coins=12 XP=220"
+fi
 """)
         game.chmod(0o700)
         os.utime(game, (1, 1))
@@ -165,6 +168,11 @@ fi
             assert (log.stat().st_size != before) == expect, command.stdout
 
         run(True)
+        run(False)
+        # Identical bytes after a relink should not replay the whole roster.
+        previous = game.read_bytes()
+        game.write_bytes(previous)
+        assert game.stat().st_mtime_ns >= (root / "build/points.txt").stat().st_mtime_ns
         run(False)
         run(True, force=True)
         run(False)
@@ -182,6 +190,12 @@ fi
                 out.write("\n# Different input\n")
             run(True)
             run(False)
+        # The dispatcher treats these as control words or runs them in a
+        # separate fixture. Reject collisions before starting the producer.
+        roster = root / "tests/routes.txt"
+        for reserved in ("check0", "checkriver", "start", "finish", "groups", "flagarch", "inscribe"):
+            roster.write_text(f"inscribe\n{reserved}\n")
+            run(False, fail=True)
         flag = root / "interrupt"
         flag.touch()
         (root / "tests/routes.txt").write_text("inscribe\nridge\n")
@@ -193,6 +207,11 @@ fi
         run(True, fail=True)
         assert not (root / "build/ridge.txt").exists()
         repeat.unlink()
+        silent = root / "silent"
+        silent.touch()
+        run(True, fail=True)
+        assert not (root / "build/ridge.txt").exists()
+        silent.unlink()
         run(True)
         run(False)
         assert (root / "build/ridge.txt").is_file()
