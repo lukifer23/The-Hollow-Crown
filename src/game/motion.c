@@ -366,6 +366,15 @@ void updateCamera(Game *g, bool snap) {
         float facing = clamp((x * s + z * c) / fmaxf(1, d), 0, 1);
         lift = fmaxf(lift, 1.56f * clamp((17 - d) * .097f, 0, 1) * facing);
     }
+    // See the back row over Ivi's easel when looking along the path.
+    // Use the usual boom easing. Turning away gives the camera back.
+    if (p->area == HOP_HILL && !g->opt.steady && kindRowUp(g)) {
+        const Site *e = sites + KIND_PICTURE;
+        float near = clamp((5 - dist(p->x - e->x, p->z - e->z)) * .28f, 0, 1);
+        float group = near * clamp((c - .65f) * 3, 0, 1);
+        lift = fmaxf(lift, group * .78f);
+        rise = fmaxf(rise, group * .35f);
+    }
     // Sight over the shoulder while following the antlers, with no
     // turn assist. A player facing away keeps the ordinary view.
     if (!g->opt.steady && p->area == BLACKROOT && g->stag.active) {

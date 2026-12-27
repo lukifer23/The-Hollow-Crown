@@ -1229,6 +1229,18 @@ static void crowd(int opaque) {
     batch(start, opaque - start);
 }
 
+static Frustum fieldLens(void) {
+    Frustum f = landscapeLens(yaw, pitch, lensScale, eye);
+    // A cold Continue can still be missing a building's row. Never
+    // cull behind a wall before its silhouette is ready.
+    if (stats.waitingRows)
+        f.walls = 0;
+    frameRidges(&f);
+    return f;
+}
+static void drawHud(Game *g, Game *player) {
+    hud(g->page == FIELD_GUIDE || g->page == KEEPSAKES || onCover(player) ? player : g);
+}
 bool frame(Game *g) {
     if (stats.census)
         stats.district = (DistrictWork){.district = -1, .evicted = -1, .cancelled = -1};
@@ -1313,6 +1325,12 @@ bool frame(Game *g) {
     stats.renderArea = a;
     stats.roomHit = stats.roomDrop = stats.roomBuilt = stats.roomBytes = 0;
     stats.roomCpuMs = stats.roomUploadMs = 0;
+#ifdef PICTURE_REVIEW
+    // Keep every stream request, room change, upload and book preview.
+    extern bool intermediate;
+    if (g->page == FIELD_GUIDE)
+        intermediate = false;
+#endif
     // A two-page spread covers the full display. Keep the current room
     // resident instead of preparing and drawing a hidden cottage set.
     if (g->page == FIELD_GUIDE && !g->wild.binding && g->folioView != LEAF_MODEL) {
@@ -1348,6 +1366,22 @@ bool frame(Game *g) {
     if (g->page == ROUND_PAGE && g->winds.night.stage)
         weather = (Weather){.sun = day};
     int opaque = finishContacts();
+#ifdef PICTURE_REVIEW
+    // Scene assembly advances the actors' pose history even if nobody
+    // needs these pixels. Only omit submission after recording the pose.
+    if (intermediate) {
+        // Terrain detail depends on earlier views of each patch.
+        if (a == FIELD && !fitting && !stage && g->page != KEEPSAKES) {
+            Frustum f = fieldLens();
+            selectCountryPages(&f);
+        }
+        // HUD guidance advances the turn and remaining distance.
+        // Discard its sprite list after it has visited the same path.
+        drawHud(g, player);
+        count = 0;
+        return true;
+    }
+#endif
     weatherEffects(g, weather);
     Uint64 built = SDL_GetPerformanceCounter();
     BindFramebuffer(GL_FRAMEBUFFER, fbo);
@@ -1397,14 +1431,8 @@ bool frame(Game *g) {
     if (!fitting && !stage && g->page != KEEPSAKES) {
         Frustum frustum;
         beginCutaway(g);
-        if (a == FIELD) {
-            frustum = landscapeLens(yaw, pitch, lensScale, eye);
-            // A cold Continue can still be missing a building's row.
-            // Never cull behind a wall before its silhouette is ready.
-            if (stats.waitingRows)
-                frustum.walls = 0;
-            frameRidges(&frustum);
-        }
+        if (a == FIELD)
+            frustum = fieldLens();
         bool cull = a == FIELD || a == BELLBOUGH || a == MARCH || !lensShift;
         if (cull && a != FIELD)
             frustum = openLens(yaw, pitch, lensScale, eye);
@@ -1459,7 +1487,7 @@ bool frame(Game *g) {
     sprite(0, 0, 640, 480, 0, 1, 1, -1, 0xffffff, 255);
     flush(view, 0);
     Enable(GL_BLEND);
-    hud(g->page == FIELD_GUIDE || g->page == KEEPSAKES || onCover(player) ? player : g);
+    drawHud(g, player);
     flush(atlas, 1);
     if (g->page == FOX_REPLY)
         showLetters();

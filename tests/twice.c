@@ -215,6 +215,16 @@ static void checkFilter(void) {
     memset(moved, 0, sizeof moved);
 }
 static int number, looks, followups, sources;
+// On request fingerprint every sampled panel, including all four
+// nudges. Do not keep gigabytes of images or charge this to releases.
+static void witness(const unsigned char *pixels, int offset) {
+    if (!getenv("CROWN_FLASH_WITNESS"))
+        return;
+    uint64_t h = UINT64_C(14695981039346656037);
+    for (int i = 0; i < 640 * 480 * 4; ++i)
+        h = (h ^ pixels[i]) * UINT64_C(1099511628211);
+    printf("Panel %d %d %016llx\n", number, offset, (unsigned long long)h);
+}
 static void report(void) {
     printf("Checked flashes %d frames %d looks %d followups %d sources\n", number, looks, followups, sources);
 }
@@ -233,6 +243,7 @@ static int look(Game *g, int frameNumber, bool sure) {
     if (!__real_frame(g))
         abort();
     ReadPixels(0, 0, 640, 480, GL_RGBA, GL_UNSIGNED_BYTE, again);
+    witness(first, 0);
     if (memcmp(first, again, sizeof first)) {
         printf("0 moving by itself, frame %d, %s, page %d\n", frameNumber, places[g->p.area].name, g->page);
         return 0;
@@ -247,6 +258,7 @@ static int look(Game *g, int frameNumber, bool sure) {
             for (int i = 0; i < SAMPLES; ++i)
                 moved[i] |= different(original + 4 * i, shifted + 4 * i);
         ReadPixels(0, 0, 640, 480, GL_RGBA, GL_UNSIGNED_BYTE, again);
+        witness(again, k + 1);
         for (int i = 0; i < COUNT(changed); i++)
             changed[i] |= different(first + 4 * i, again + 4 * i);
     }
@@ -300,8 +312,12 @@ bool __wrap_frame(Game *g) {
             abort();
         checkFilter();
     }
+    extern bool intermediate;
+    bool inspect = g->page > CREATE && (again || number % every == 0);
+    if (inspect)
+        intermediate = false;
     bool drawn = __real_frame(g);
-    if (drawn && g->page > CREATE && (again || number % every == 0)) {
+    if (drawn && inspect) {
         // A far tree can change its shape in this very frame, and that's once.
         // Something that flashes is still doing it in the next.
         if (again)

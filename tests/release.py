@@ -80,12 +80,12 @@ def compare(standalone, together, seed):
     if standalone[words] != 1 or together[words] != 1:
         raise ValueError("Expected the story vocabulary check exactly once in each plan")
     expected = standalone.copy()
-    for command in ("python3 tests/graphics.py", "python3 tests/weight.py", "python3 tests/jerks.py",
+    for command in ("bash tests/run.sh build/adventure", "python3 tests/graphics.py", "python3 tests/weight.py", "python3 tests/jerks.py",
                     "bash tests/replays.sh --visibility", "python3 tests/nosy.py",
                     "python3 tests/battered.py 25"):
         if expected.pop(command, 0) != 1:
             raise ValueError(f"Expected one standalone {command}")
-    expected.update(["python3 tests/graphics.py --tekko",
+    expected.update(["bash tests/run.sh --recorded build/adventure", "python3 tests/graphics.py --tekko",
                      f"python3 tests/nosy.py 20 1 {seed}", f"python3 tests/battered.py 25 {seed}"])
     # Comparing plans alone would miss a stray pass added to both.
     for command in together:
@@ -104,13 +104,15 @@ def compare(standalone, together, seed):
         raise ValueError(f"Release commands differ. Missing {expected - together}, extra {together - expected}")
     for command in ("bash tools/trace.sh", "bash tools/package.sh", "python3 tests/packaged.py",
                     "build/flicker --board", "build/flicker --geometry",
-                    "bash tests/run.sh build/adventure", "bash tests/run.sh build/sanitize",
+                    "bash tests/run.sh --recorded build/adventure", "bash tests/run.sh build/sanitize",
                     "python3 tests/graphics.py --tekko"):
         if together[command] != 1:
             raise ValueError(f"Expected one {command}")
 
 
 def run():
+    if any(k in os.environ for k in ("CROWN_ALL_DRAWS", "CROWN_FLASH_WITNESS", "LOOK")):
+        raise ValueError("Use custom review modes only for standalone checks")
     start = time.monotonic()
     seed = int(os.environ.get("CHECK_SEED", "2"))
     if not 2 <= seed <= 2147483647:

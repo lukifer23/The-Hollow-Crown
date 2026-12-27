@@ -517,7 +517,7 @@ static void closeTrees(const Patch *p, const Frustum *f, float s, float c) {
 
 // The same 36 slots span all sheets. Decide all edge splits before
 // culling, even for the opposite bank of a seam just outside the view.
-static void selectPages(const Frustum *f) {
+void selectCountryPages(const Frustum *f) {
     memset(fine, 0, sizeof fine);
     for (int n = 0; n < SHEETS; n++)
         vista[n].close = false;
@@ -677,7 +677,7 @@ static void farTrees(int sheet) {
 
 void drawCountry(GLuint meadow, GLuint world, const Frustum *f) {
     float s = sinf(yaw), c = cosf(yaw);
-    selectPages(f);
+    selectCountryPages(f);
     cameraUniforms(world, FIELD);
     int first = stats.tris;
     for (int k = 0; k < SLOTS; k++) {

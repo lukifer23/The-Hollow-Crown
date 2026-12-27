@@ -11,12 +11,12 @@ The second [verified 1.58 on four isolated routes](archive/releases/1.58.md#seco
 Run these from the repository root. ./build.sh acquires build/.lock on systems with flock. Before writing, inspect held locks and direct make jobs. A file named .lock alone says nothing about ownership. Avoid concurrent generators. Use the [toolchain guide](BUILD.md) and [device procedure](TEKKO.md).
 
 ```sh
-CHECK_SEED=1581 ./build.sh check-release
+CHECK_SEED=1592 ./build.sh check-release
 python3 tests/docs.py
 python3 tests/action.py
 ```
 
-Use a fresh numeric seed of at least 2 for each release. Keep seed 1 for the short save test. The [release command](../tests/release.py) checks the plan before starting, then builds both targets, records or verifies the inputs once, checks the game and the standalone archive, and writes timings and logs to a new directory under `build/checks.*`. Record the seed, archive hash, full elapsed time and any reruns with the release. Count input preparation, packaging and testing on the host separately from a device transfer, supervised playback or player time. Investigate a recurring run over an hour or any run over 90 minutes. Count time waiting for another build separately.
+Use a fresh numeric seed of at least 2 for each release. Keep seed 1 for the short save test. The [release command](../tests/release.py) checks the plan before starting, then builds both targets, records or verifies the inputs once, checks the game and the standalone archive, and writes timings and logs to a new directory under `build/checks.*`. Record the seed, archive hash, full elapsed time and any reruns with the release. Count input preparation, packaging and testing on the host separately from a device transfer, supervised playback or player time. Investigate a recurring run over an hour or any run over 90 minutes. Count time waiting for another build separately. After changing replay or rendering shortcuts, also compare [direct and shared playback](BUILD.md#release-checks) on matching synthetic profiles.
 
 ARM gameplay waited about 35 minutes on both [1.47](archive/releases/1.47.md#final-checks) and [1.48](archive/releases/1.48.md#final-checks). Moving the target to the front was insufficient when the ARM link finished after recording. On GNU make 4.4 the queue now assembles the inputs for emulation, pictures, flashes and packaging before starting that group. Older make versions can still schedule checks individually. On [1.50](archive/releases/1.50.md#final-checks) emulation began 121 seconds in. Keep comparing actual offsets and total time on every release. Guide widths run as soon as the pages exist. The camera check has its own result so a failure cannot skip the later text review.
 

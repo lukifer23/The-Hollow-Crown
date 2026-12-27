@@ -165,12 +165,12 @@ def test_motion():
 
 def test_schedule():
     fixed = Counter(["python3 tests/words.py", "bash tools/trace.sh", "bash tools/package.sh", "python3 tests/packaged.py",
-                     "bash tests/run.sh build/adventure", "bash tests/run.sh build/sanitize",
+                     "bash tests/run.sh build/sanitize",
                      "build/flicker --board", "build/flicker --geometry", "qemu-arm-static a"])
-    old = fixed + Counter(["python3 tests/jerks.py", "python3 tests/graphics.py", "python3 tests/weight.py",
+    old = fixed + Counter(["bash tests/run.sh build/adventure", "python3 tests/jerks.py", "python3 tests/graphics.py", "python3 tests/weight.py",
                            "bash tests/replays.sh --visibility", "python3 tests/nosy.py",
                            "python3 tests/battered.py 25"])
-    new = fixed + Counter(["python3 tests/graphics.py --tekko", "python3 tests/nosy.py 20 1 83",
+    new = fixed + Counter(["bash tests/run.sh --recorded build/adventure", "python3 tests/graphics.py --tekko", "python3 tests/nosy.py 20 1 83",
                            "python3 tests/battered.py 25 83"])
     release.compare(old, new, 83)
     words = Counter(["python3 tests/words.py"])
@@ -180,7 +180,7 @@ def test_schedule():
         refused(ValueError, release.compare, old, new + Counter([step]), 83)
         refused(ValueError, release.compare, old, new - Counter([step]), 83)
     refused(ValueError, release.compare, old, new, 81)
-    for command in ("python3 tests/jerks.py --remaining", "python3 tests/graphics.py --presets",
+    for command in ("bash tests/run.sh build/adventure", "python3 tests/jerks.py --remaining", "python3 tests/graphics.py --presets",
                     "python3 tests/weight.py --extra", "python3 tests/same.py", "bash tests/replays.sh"):
         extra = Counter([command])
         refused(ValueError, release.compare, old + extra, new + extra, 83)
@@ -266,7 +266,7 @@ def test_queue():
         for line in result.stdout.splitlines():
             target, mark, rest = line.partition(":")
             if mark and target in ("check-release", "check-package", "emulate",
-                                   "package", "check-flashes", "check-pictures", "check-words", "check-folio",
+                                   "package", "check-native", "check-flashes", "check-pictures", "check-words", "check-folio",
                                    "check-faces", "check-board", "check-geometry", "check-core") and "=" not in rest:
                 found[target] = rest.split()
         return found
@@ -279,6 +279,7 @@ def test_queue():
     assert queue[gate+5:gate+8] == ["check-faces", "check-package", "check-native"]
     assert queue.count("check-package") == 1
     assert queue.count("check-pictures") == 1 and not {"check-jerks", "check-presets"} & set(queue)
+    assert group["check-native"] == ["trace"]
     assert set(group["check-pictures"]) == {"desktop", "trace", "build/fullview", "build/jerks"}
     inputs = {item for target in first + ["check-faces"] for item in group[target]}
     assert queue[0] == "check-words" and group["check-words"] == []
@@ -322,7 +323,7 @@ def test_independent_failures():
         (root / "tests/routes.txt").write_text("downriver\n")
         (root / "driver").write_text("""set -eu
 echo "$2" >> visits
-if [[ "$2" == groups ]]; then echo 2; fi
+if [[ "$2" == groups ]]; then echo 2; echo first 1; fi
 if [[ "$2" == check0 ]] && (( BAD_CHECK )); then exit 11; fi
 """)
         (root / "tests/migration.py").write_text("""import os, sys
@@ -340,9 +341,43 @@ sys.exit(int(os.environ['BAD_MIGRATION']))
             assert bool(result.returncode) == bool(fixture or migration), result
             assert ("FAIL check0" in result.stdout) == bool(fixture)
             assert (root / "visits").read_text().split() == [
-                "start", "finish", "groups", "check0", "check1", "downriver",
+                "start", "finish", "groups", "check1", "check0", "downriver",
                 "twoRivers", "flagarch", "migration"]
-    print("PASS independent gameplay and migration successes, both single failures and both together")
+        # Native recordings can replace only their own route producers.
+        # A stale binary or roster, a different runner and a repeated
+        # high-priority fixture must all fail closed.
+        program = root / "build/adventure"
+        program.parent.mkdir()
+        program.write_text("#!/bin/bash\n" + (root / "driver").read_text())
+        program.chmod(0o700)
+        stamp = root / "build/.recordings.sha256"
+        (root / "tests/migration.py").write_text("""import sys
+assert sys.argv[1:] == ['build/adventure']
+with open('visits','a') as f:
+    print('migration', file=f)
+""")
+
+        def recorded(binary="build/adventure", fails=True, renew=False):
+            (root / "visits").write_text("")
+            if renew:
+                stamp.write_bytes(subprocess.check_output(
+                    ["sha256sum", "build/adventure", "tests/routes.txt"], cwd=root))
+            outcome = subprocess.run(
+                ["bash", Path("tests/run.sh").resolve(), "--recorded", binary], cwd=root,
+                env=dict(os.environ, JOBS="1", BAD_CHECK="0"), text=True, capture_output=True)
+            assert bool(outcome.returncode) == fails, outcome
+            return (root / "visits").read_text().splitlines()
+
+        assert not recorded()
+        assert recorded(renew=True, fails=False) == ["groups", "check1", "check0", "twoRivers", "flagarch", "migration"]
+        assert not recorded("build/sanitize")
+        (root / "tests/routes.txt").write_text("downriver\nupstream\n")
+        assert not recorded()
+        (root / "tests/routes.txt").write_text("downriver\n")
+        program.write_text(program.read_text().replace("echo first 1", "echo first 1; echo first 1"))
+        assert not recorded()
+        assert recorded(renew=True) == ["groups"]
+    print("PASS verified native reuse, fixture order and independent gameplay and migration failures")
 
 
 if __name__ == "__main__":

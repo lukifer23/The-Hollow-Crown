@@ -16,7 +16,7 @@ fresh("build/twice")
 BIG = 50  # Pixels of 640 by 480. Less than that is a crease between two leaves
 part, parts = map(int, sys.argv[1:3]) if len(sys.argv) > 2 else (0, 1)
 names = Path("tests/routes.txt").read_text().split() + ["adventure", "visor"]
-failed = looks = confirmations = sources = total = 0
+failed = looks = confirmations = sources = total = omitted = 0
 interval = int(os.environ.get("LOOK", "60"))
 assert 0 < interval <= 2147483647 and parts > 0
 for i, name in enumerate(sorted(names)):
@@ -34,6 +34,10 @@ for i, name in enumerate(sorted(names)):
     summary, = re.findall(r"^Checked flashes (\d+) frames (\d+) looks (\d+) followups (\d+) sources$", run.stdout, re.M)
     count, inspected, again, measured = map(int, summary)
     assert count == frames and measured <= again <= inspected and inspected + again <= count, (name, summary)
+    if "CROWN_ALL_DRAWS" not in env:
+        skipped, = re.findall(r"^Omitted (\d+) unobserved draws$", run.stdout, re.M)
+        assert int(skipped) + inspected + again <= count
+        omitted += int(skipped)
     if interval == 60:
         assert inspected > 0, f"No sampled play on {name}"
     looks += inspected
@@ -48,6 +52,9 @@ for i, name in enumerate(sorted(names)):
 assert total > 0
 if parts == 1 and interval == 60:
     assert sources, "No 480-wide confirmation images"
+    if "CROWN_ALL_DRAWS" not in os.environ:
+        assert omitted, "Replayed every unobserved frame"
+print(f"Skipped {omitted} unobserved draws in the flash probe")
 print(f"{'FAIL' if failed else 'PASS'} {total} frames, {looks} looks, {confirmations} next frames "
       f"({sources} with source images), {failed} journeys with something flashing")
 sys.exit(failed > 0)

@@ -2763,6 +2763,9 @@ least(kinds,"aGardenOfFrost",(170,40,560,310),lambda r,g,b:b>150 and g>110 and r
 least(kinds,"twiceTheSize",(140,0,600,310),lambda r,g,b:b>170 and 110<g<210 and r<130,8000) # Bluebell, with Cinder out of the way
 least(kinds,"everybodyKeepStill",(0,60,640,280),lambda r,g,b:b>140 and r<130 and g<190 and b>r+40,5000) # All six of them
 least(kinds,"everybodyKeepStill",(0,60,640,280),lambda r,g,b:r>140 and g<90 and b<80,2000)
+# The cape can also be red. Look for Rusty above and to the right
+# of the easel, between Nan and Sleet, clear of Fizz's near wing.
+least(kinds,"everybodyKeepStill",(320,132,393,223),lambda r,g,b:r>78 and r>1.65*g and b<.68*r,475)
 assert len({kinds[k].tobytes() for k in kinds}) == 12
 print("PASS six kinds of dragon, and nobody kept still")
 wings = capture(("itSaysStuck","practicingOnTheHill","mindTheLeaves","onTopOfAllTheCloud","nobodyToldTheGeese","twoHedgehogsAndAPicnic","rightOverTheTop","notLooking","somebodyLittleCrying","fourLabels","mindTheDrawers","veryPoliteAboutIt","onlyABitOfRain","halfARainbow","allTheSameHeight","wouldYouLikeASandwich","snowInWhateverMonthItIs","itWasACupboard"), width=high_width, route="build/wings.txt", index="build/wings-points.txt", verify=True)

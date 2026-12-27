@@ -170,7 +170,16 @@ include tests/probe.mk tests/capacity.mk tests/gallery.mk tests/release.mk
 desktop: build/crown
 build/crown: $(native_game)
 	$(CC) $(OPT) $(CFLAGS) $(LDFLAGS) $^ $(SDL_LIBS) -lm -o $@
-build/fullview: $(native_game) build/native/tests/fullview.o
+# Only the reference and flashing tools may leave unobserved frames
+# undrawn. The regular verified presentation (including motion) draws all.
+review_game := $(filter-out build/native/src/platform/main.o build/native/src/render/gpu.o,$(native_game)) build/review/main.o build/review/gpu.o
+build/review/gpu.o: src/render/gpu.c build/width.h
+build/review/main.o: src/platform/main.c
+build/review/gpu.o build/review/main.o: $(compile_inputs)
+	@mkdir -p $(@D)
+	$(CC) $(WARN) $(OPT) $(CFLAGS) $(SDL_CFLAGS) -DPICTURE_REVIEW -MMD -MP -c "$(filter %.c,$^)" -o "$@"
+-include $(wildcard build/review/*.d)
+build/fullview: $(review_game) build/native/tests/fullview.o
 	$(CC) $(OPT) $^ $(SDL_LIBS) -lm -Wl,--wrap=inFrustum -o $@
 build/twice.c: src/render/land.c
 	sed 's/^void tri(V a, V b, V c, Color col) {/void noteLeaf(V a, V b, V c, Color col);\n&\n    noteLeaf(a, b, c, col);/' $< > $@
@@ -178,10 +187,10 @@ build/twice.c: src/render/land.c
 build/twice-rig.c: src/render/rig.c
 	sed 's/^    nv = to - verts;/    void noteModel(int first, int n);\n    noteModel(nv, to - verts - nv);\n&/' $< > $@
 	grep -q noteModel $@
-build/twice: $(filter-out build/native/src/render/land.o build/native/src/render/rig.o,$(native_game)) build/twice.c build/twice-rig.c tests/twice.c
+build/twice: $(filter-out build/native/src/render/land.o build/native/src/render/rig.o,$(review_game)) build/twice.c build/twice-rig.c tests/twice.c
 	$(CC) -O1 -g -no-pie -fno-omit-frame-pointer $(WARN) $(SDL_CFLAGS) $^ $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=endLandmark -Wl,--wrap=treerange -Wl,--wrap=stillAgain -Wl,--wrap=stillKeep -o $@
-build/sitting-gpu.c: src/render/gpu.c
-	sed -e 's/^bool frame(Game \*g) {/extern bool sitting;\n&/' -e 's/^    drawStills();/    if (!sitting)\n    &/' -e 's/^    if (!fitting \&\& !stage \&\& g->page != KEEPSAKES) {/    if (!sitting \&\& !fitting \&\& !stage \&\& g->page != KEEPSAKES) {/' -e 's/^    if (g->page != THURSDAY)/    if (!sitting \&\& g->page != THURSDAY)/' -e 's/^    ClearColor(.09, .085, .16, 1);/    if (sitting) ClearColor(0, 1, 0, 1); else\n&/' -e 's/^    if (nv > opaque) {/    if (nv > opaque \&\& !sitting) {/' -e 's/^    hud(g->page == FIELD_GUIDE/    if (!sitting)\n&/' $< > $@
+build/sitting-gpu.c: src/render/gpu.c Makefile
+	sed -e 's/^bool frame(Game \*g) {/extern bool sitting;\n&/' -e 's/^    drawStills();/    if (!sitting)\n    &/' -e 's/^    if (!fitting \&\& !stage \&\& g->page != KEEPSAKES) {/    if (!sitting \&\& !fitting \&\& !stage \&\& g->page != KEEPSAKES) {/' -e 's/^    if (g->page != THURSDAY)/    if (!sitting \&\& g->page != THURSDAY)/' -e 's/^    ClearColor(.09, .085, .16, 1);/    if (sitting) ClearColor(0, 1, 0, 1); else\n&/' -e 's/^    if (nv > opaque) {/    if (nv > opaque \&\& !sitting) {/' -e 's/^    drawHud(g, player);/    if (!sitting)\n&/' $< > $@
 	test `grep -c sitting $@` = 7
 build/weapons: $(filter-out build/native/src/render/gpu.o,$(native_game)) build/sitting-gpu.o tests/weapons.c
 	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $^ $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=skeleton -o $@
@@ -314,5 +323,5 @@ tour: desktop trace
 clean:
 	rm -f build/folio.inc build/bestiary.h build/naturalist.h build/bank.h build/score.h
 	rm -rf build/native build/san build/cross
-	rm -f build/direct build/observed build/bellview build/fieldprobe build/arm/fieldprobe build/gallery build/arm/gallery build/regions build/arm-regions build/arm-pages build/arm-headroom build/headroom-san build/save-matrix build/save-matrix-san build/arm-save-matrix build/saveprobe build/arm/saveprobe build/backs build/coaster.inc build/bedtime.inc build/signs.inc build/procession.inc build/habitats.inc build/classroll.inc build/footpaths build/footpaths.inc build/fullview build/mash build/battered build/nosy build/film build/weapons build/sitting-gpu.o build/jerks build/twice build/twice.c build/twice-rig.c build/village.png build/routines.inc build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/shelf build/headroom build/pad build/pages build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/tippet.h build/paperlock.inc build/osier.inc build/workshop.h build/survey build/survey.txt build/survey-*.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
+	rm -f build/review/main.o build/review/main.d build/review/gpu.o build/review/gpu.d build/direct build/observed build/bellview build/fieldprobe build/arm/fieldprobe build/gallery build/arm/gallery build/regions build/arm-regions build/arm-pages build/arm-headroom build/headroom-san build/save-matrix build/save-matrix-san build/arm-save-matrix build/saveprobe build/arm/saveprobe build/backs build/coaster.inc build/bedtime.inc build/signs.inc build/procession.inc build/habitats.inc build/classroll.inc build/footpaths build/footpaths.inc build/fullview build/mash build/battered build/nosy build/film build/weapons build/sitting-gpu.o build/jerks build/twice build/twice.c build/twice-rig.c build/village.png build/routines.inc build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/shelf build/headroom build/pad build/pages build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/tippet.h build/paperlock.inc build/osier.inc build/workshop.h build/survey build/survey.txt build/survey-*.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
 .PHONY: check-presentation check-battered check-jerks check-mash check-nosy check-flashes check-map check-routes check-visibility endurance music desktop headless tekko debug test emulate package benchmark trace clean capture tour

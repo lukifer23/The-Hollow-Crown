@@ -59,6 +59,52 @@ def check(name):
               f"{len(frames)} frames, {first[0][1]} saves, states and paired banks identical")
 
 
+def probe(name, binary, direct):
+    route, index = paths(name)
+    points = tour.markers(index)
+    names = list(points) if binary == "fullview" else []
+    reports = []
+    skipped = 0
+
+    def report(stdout, count):
+        nonlocal skipped
+        omissions = re.findall(r"^Omitted (\d+) unobserved draws$", stdout, re.M)
+        if direct:
+            assert not omissions
+        else:
+            skipped = int(omissions[0])
+            assert len(omissions) == 1 and 0 < skipped < count
+        if binary == "twice":
+            result, = re.findall(r"^Checked flashes (\d+) frames (\d+) looks (\d+) followups (\d+) sources$", stdout, re.M)
+            frames, looks, again, sources = map(int, result)
+            panels = re.findall(r"^Panel \d+ [0-4] [0-9a-f]{16}$", stdout, re.M)
+            assert frames == count and looks and sources <= again <= looks
+            assert len(panels) == (looks + again) * 5
+            reports.append((result, panels))
+
+    with patch.dict(os.environ, LOOK="60", CROWN_FLASH_WITNESS="1"):
+        if direct:
+            os.environ["CROWN_ALL_DRAWS"] = "1"
+        else:
+            os.environ.pop("CROWN_ALL_DRAWS", None)
+        images = tour.replay(names, points, 480, "build/" + binary, route, True,
+                             inspect=lambda path, frames: count_frames(path, frames - skipped),
+                             report=report)
+    return reports, images, skipped
+
+
+def check_probes(name):
+    for binary in ("fullview", "twice"):
+        first, frames, _ = probe(name, binary, True)
+        second, observed, skipped = probe(name, binary, False)
+        assert first == second, f"Different flash panels on {name}"
+        assert frames.keys() == observed.keys()
+        for key, image in frames.items():
+            assert image.tobytes() == observed[key].tobytes(), f"Different reference on {name} at {key}"
+        print(f"PASS {name} {binary} matches direct, {skipped} unobserved draws omitted")
+
+
 if __name__ == "__main__":
     for route in sys.argv[1:] or ("inscribe", "weave", "warmbrick"):
         check(route)
+        check_probes(route)

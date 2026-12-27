@@ -4,18 +4,44 @@
 set -euo pipefail
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
-"$@" "$dir" start
-"$@" "$dir" finish
 source tools/replays.sh
+recorded=0
+if [[ $1 == --recorded ]]; then
+    shift
+    # The trace prerequisite already ran start/finish and the route
+    # roster with these same assertions, plus recording and reload checks.
+    # Never share that result with the sanitizers or the ARM interpreter.
+    [[ $# == 1 && $1 == build/adventure ]] || { echo "Wrong recording program" >&2; exit 2; }
+    sha256sum build/adventure tests/routes.txt > "$dir/producer"
+    head -n 2 build/.recordings.sha256 | cmp - "$dir/producer"
+    recorded=$((${#routes[@]} + 1))
+    echo "PASS $recorded native journeys covered by verified recordings (including the reboot)"
+else
+    "$@" "$dir" start
+    "$@" "$dir" finish
+fi
 jobs=()
 # Run the short numbered fixtures early. A broken group query cannot
 # turn into a successful run of zero assertions.
-checks=$("$@" "$dir" groups | sed -n 1p)
+"$@" "$dir" groups >"$dir/list"
+read -r checks <"$dir/list"
 [[ $checks =~ ^[1-9][0-9]*$ ]] || { echo "Invalid check count" >&2; exit 1; }
+declare -A early=()
+while read -r label n; do
+    [[ $label == first ]] || continue
+    [[ $n =~ ^(0|[1-9][0-9]*)$ && $n -lt $checks && ! -v early[$n] ]] ||
+        { echo "Invalid fixture priority" >&2; exit 1; }
+    early[$n]=1
+    jobs+=("check$n")
+done <"$dir/list"
 for ((i = 0; i < checks; i++)); do
-    jobs+=("check$i")
+    [[ -v early[$i] ]] || jobs+=("check$i")
 done
-jobs+=("${routes[@]}" twoRivers flagarch)
+(( ${#jobs[@]} == checks ))
+if (( !recorded )); then
+    jobs+=("${routes[@]}")
+fi
+jobs+=(twoRivers flagarch)
 one() {
     mkdir "$dir/$1" || return 1
     if ! "${@:2}" "$dir/$1" "$1" > "$dir/$1.log" 2>&1; then

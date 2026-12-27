@@ -254,7 +254,12 @@ static void someKind(const Game *g, int i, const KindSpot *k, bool still, float 
         call = fmaxf(call, u < .3f);
     drakeCoat(postCoat(i));
     bellwingGrown(true);
-    drake((V){k->x, y + high, k->z}, turn, t * .8f + 4 * i, size, flight, call, -1);
+    // Ivi has asked the front two to sit. Otherwise Fizz and
+    // Bluebell spread their wings right across the back row.
+    if (still && (i == KIND_BLUEBELL || i == KIND_FIZZ))
+        restingDrake((V){k->x, y, k->z}, turn, t * .8f + 4 * i, size, call, 0);
+    else
+        drake((V){k->x, y + high, k->z}, turn, t * .8f + 4 * i, size, flight, call, -1);
     bellwingGrown(cinderGrown(p));
     drakeCoat(NULL);
     contact(p->area, k->x, k->z, 1.3f, 1.1f, 140);

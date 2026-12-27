@@ -80,6 +80,11 @@ static void reportRequest(FILE *out, const TimedRequest *r, int frame, double sw
     fputc('\n', out);
 }
 
+#ifdef PICTURE_REVIEW
+// Only linked into the two independent picture probes. A requested
+// screenshot or camera comparison can never be an intermediate frame.
+bool intermediate;
+#endif
 int main(int argc, char **argv) {
     const char *verify = NULL;
     bool card = false, record = false, bench = false, shots = false, hidden = false;
@@ -293,6 +298,12 @@ int main(int argc, char **argv) {
     double prev = now(), last = prev, acc = 0;
     bool paused = false, grab = false, ready = false;
     const bool live = !bench && !shots;
+#ifdef PICTURE_REVIEW
+    const bool review = hidden && bench && trace && !shots && !record && !card && !pace &&
+                        !timesPath && !syncGpu && !pcm && !getenv("CROWN_ALL_DRAWS") &&
+                        (nshots || getenv("LOOK"));
+    int omitted = 0;
+#endif
     int tick = 0, result = 0;
     // SDL2 reads the system battery on GA36. Keep power state outside
     // the simulation and ignore unknown capacity and charging devices.
@@ -408,11 +419,22 @@ int main(int argc, char **argv) {
         g.lowPower = battery >= 0 && battery <= 15;
         g.battery = battery;
         double t1 = now();
+#ifdef PICTURE_REVIEW
+        intermediate = review && !shot && (nextShot == nshots || snapshots[nextShot].frame != i);
+#endif
         if (!frame(&g)) {
             fprintf(stderr, "Unable to load scenery for %s\n", places[g.p.area].name);
             result = 3;
             break;
         }
+#ifdef PICTURE_REVIEW
+        if (intermediate) {
+            ++omitted;
+            if (i + 1 >= frames)
+                break;
+            continue;
+        }
+#endif
         while (nextShot < nshots && snapshots[nextShot].frame == i)
             capture(snapshots[nextShot++].path);
         if (shot)
@@ -514,6 +536,13 @@ int main(int argc, char **argv) {
         fprintf(stderr, "Route flags=%x area=%d gold=%d xp=%d page=%d\n", g.p.flags, g.p.area,
                 g.p.gold, g.p.xp, g.page);
     }
+#ifdef PICTURE_REVIEW
+    if (review) {
+        if (nextShot != nshots)
+            result = 5;
+        printf("Omitted %d unobserved draws\n", omitted);
+    }
+#endif
     if (timings && fclose(timings))
         result = 4;
     if (out && fclose(out))

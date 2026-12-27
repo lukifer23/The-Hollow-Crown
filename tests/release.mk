@@ -20,7 +20,7 @@ build/direct: $(native_game) tests/same.c tests/release.mk
 build/observed: $(native_game) tests/same.c tests/jerks.c tests/release.mk
 	$(CC) $(OPT) -no-pie $(WARN) $(SDL_CFLAGS) $(filter %.o %.c,$^) $(SDL_LIBS) -lm $(witness) -Wl,--wrap=frame,--wrap=scene,--wrap=drawModel -o $@
 .PHONY: check-sharing
-check-sharing: build/direct build/observed trace
+check-sharing: build/direct build/observed build/twice build/fullview trace
 	python3 tests/same.py
 # On a rebuild, trace may finish before the last ARM link. Otherwise
 # already runnable short checks fill all four slots and keep the archive
@@ -56,7 +56,7 @@ check-faces: desktop build/sights trace
 check-pictures: desktop build/fullview build/jerks trace
 	python3 tests/graphics.py --tekko
 check-native: trace
-	bash tests/run.sh build/adventure
+	bash tests/run.sh --recorded build/adventure
 check-sanitized: trace build/sanitize
 	bash tests/run.sh build/sanitize
 

@@ -639,9 +639,15 @@ int main(int argc, char **argv) {
         runVillage();
     else if (!strncmp(argv[2], "part", 4) && argv[2][4] >= '0' && argv[2][4] < '0' + PARTS)
         runPart(argv[2][4] - '0');
-    else if (!strcmp(argv[2], "groups")) // How many there are, for the scripts
+    else if (!strcmp(argv[2], "groups")) {
+        // Keep fixture numbers stable for focused reruns. Fail early on
+        // broken journal directions before the long navigation sweeps.
         printf("%d\n", (int)COUNT(checks));
-    else if (!strncmp(argv[2], "check", 5))
+        for (int i = 0; i < COUNT(checks); ++i)
+            if (checks[i] == topsyChecks || checks[i] == whatNextChecks || checks[i] == consistencyChecks ||
+                checks[i] == boardChecks || checks[i] == waybellChecks)
+                printf("first %d\n", i);
+    } else if (!strncmp(argv[2], "check", 5))
         runCheck(atoi(argv[2] + 5));
     else if (!strcmp(argv[2], "bounties"))
         bountiesWalk();
