@@ -1,6 +1,6 @@
 # The Ashen Kingdom
 
-**Optional campaign for 1.54–1.62.** Build it after Home by Supper. Keep [the earlier brief and moves](../archive/roadmaps/ash.md) alongside this one. Nothing here changes the ending of the Dragon Roads. A traveler can arrive without finishing the main story, buying a business or filling a collection.
+**Optional campaign for 1.54–1.62.** The first journey opens in Emberfall. Home by Supper and the sea crossings are optional. Keep [the earlier brief and moves](../archive/roadmaps/ash.md) alongside this one. Nothing here changes the ending of the Dragon Roads. A traveler can arrive without finishing the main story, buying a business or filling a collection.
 
 ## The hour the ovens go cold
 
@@ -14,7 +14,7 @@ The queen joined the hearths during the long night. It worked. Now that daylight
 
 Use the black tower’s window sequence and the intake of breath before the fires recede as a distant signature. At the audience, a window brightens when she restores heat to one household by name. She asks which household should pay for it. Leave the player time to refuse, name a contradiction they have found or ask to see the works. No joke interrupts the silence.
 
-**Naming and continuity remain open.** Queen Orra is a working name close to Orrin and Ondra. Check the full speaking cast and pronunciations before choosing one. Reconcile [the single sun and five fires](../lore/mystery.md), the Watch, the Briar King, the Ashen Colossus and Emberfall with the first evening established by 1.36. Give the local hearth network a source, an operator, a believable lifetime and a way to share control. Never replace the cause of Avarra’s night with this queen.
+**Queen Veska** (VESS-ka) replaces the working name Orra, too near Ondra and Orrin. The plate on the upper square dates the joining to **twenty-seven winters** ago, after vents collapsed. Veska could have managed it herself. The hearths draw from local hot rock. Waste heat already runs under the crocus. Keep the distinction between a district losing its fire and [the loss of the sun](../lore/mystery.md). Keep the Watch’s accounts, the Briar King, Emberfall, the Ashen Colossus and the riders’ first evening intact. The shared works need safe operators after her rule.
 
 In a warm room elsewhere, oven mice are trying to settle the legal definition of pie. One knows which bakery missed a delivery. A retired sweep curates a museum of what landed on his roof and keeps a dated collection of backwards soot. A small dragon returns stolen laundry folded into impossible shapes. Give them jobs, friendships and something they want after the heat comes back.
 
@@ -22,7 +22,7 @@ In a warm room elsewhere, oven mice are trying to settle the legal definition of
 
 | Release | What changes for a traveler |
 |---|---|
-| 1.54 · The Bread That Wouldn’t Rise | Reach the settlement, investigate a heat transfer, restore the bakery and get past the ridge threat by skill or the sheltered gallery. Bring home a useful reversible equipment change. After saving, leaving and reloading, see a changed shop, service and conversation. |
+| [1.54 · The Bread That Wouldn’t Rise](../guide/ashbank.md) · shipped | Reach the settlement, investigate a heat transfer, restore the bakery and get past the ridge threat by skill or the sheltered gallery. Bring home a useful reversible equipment change. After saving, leaving and reloading, see a changed shop, service and conversation. |
 | 1.55 · The Road That Breathes | Follow an ash front by its advancing fringe and warning sounds. Mend shelters, choose courier routes, learn what heat seekers follow and open the Bellows. |
 | 1.56 · The Debt of Bells | Compare an allocation ledger, a bellkeeper’s story and a physical mark on a sealed kiln. File conflicting accounts in the casebook in any order. Allow deduction from sufficient evidence with an optional clue missing. Explore the Glass Abbey. |
 | 1.57 · The First Furnace | Demonstrate safely why opening every valve will fail. Rebuild a regulator at the forge, recover an old one or reopen a natural heat channel. Keep all three visible in the works and the streets, with distinct schedules and reactions. |

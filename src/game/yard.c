@@ -90,7 +90,8 @@ int yardParry(int fit) {
 int parryWindow(const Game *g) {
     const Save *p = &g->p;
     int fit = p->weapon == SWORD ? swordGrip(p) : ORIGINAL_GRIP;
-    return yardParry(fit) + (!g->opt.mode ? 8 : 0) + (p->outfit == FEATHER_MAIL ? 5 : 0);
+    return yardParry(fit) + (!g->opt.mode ? 8 : 0) + (p->outfit == FEATHER_MAIL ? 5 : 0)
+           + (ovenRing(p, p->weapon) ? 6 : 0);
 }
 const char *yardName(int round) {
     static const char *const names[YARD_ROUNDS] = {"Narrow bridge", "Split road", "Two at once"};

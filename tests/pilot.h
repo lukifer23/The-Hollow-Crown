@@ -176,6 +176,8 @@ void farstepWalk(bool quiet);
 void sleeveWalk(bool old);
 void sleeveChecks(void);
 void pearChecks(void);
+void ashChecks(void);
+void breadWalk(bool old);
 void pearWalk(bool old);
 void gardenChecks(void);
 void quietFerry(void);

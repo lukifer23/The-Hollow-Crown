@@ -345,6 +345,11 @@ static Save visitorForPortrait(int k, int who) {
     Save p = everywhere;
     p.area = sites[who].area;
     p.clock = 12000;
+    if (who == WINNOW || who == LINT || who == SENNET) {
+        p.ember |= ENTERED_EMBER;
+        p.ashbank = FOUND_ASHBANK | (who == SENNET ? FOUND_CUT : 0);
+        checkedView(validAshbank(&p) && folkAbout(&p, k));
+    }
     if (bySea(who)) {
         p.lamps = LAMPS_KEPT;
         p.passage = CASE_BEGUN | RIGGED | FED_CREW | ADRIFT | GUESSED_WEIGHT | NEEDLE_TEST |
@@ -463,6 +468,30 @@ static bool seeSailor(int who) {
     fprintf(stderr, "%s face %d cloth %d eyes %d and %d\n", sites[who].name, skin, cloth, eyes[0], eyes[1]);
     return false;
 }
+// At the ridge the lens looks out from under the canvas. A clear view
+// of a hood can still leave both eyes hidden for the entire conversation.
+static bool seeAshbank(int who) {
+    enum { W = 54, H = 46 };
+    unsigned char ink[H][W][4];
+    int x = who == WINNOW ? 323 : who == LINT ? 340 : 336;
+    int y = who == WINNOW ? 136 : who == LINT ? 158 : 140;
+    ReadPixels(x - W/2, 480 - y - 30, W, H, GL_RGBA, GL_UNSIGNED_BYTE, ink);
+    int face = 0, whites[2] = {0};
+    for (int j = 0; j < H; j++)
+        for (int i = 0; i < W; i++) {
+            const unsigned char *c = ink[j][i];
+            int r = c[0], g = c[1], b = c[2], dx = abs(i - W/2);
+            if (r > 100 && r > g + 23 && r > b + 20 && g > 55)
+                face++;
+            if (j >= 20 && j < 38 && dx >= 3 && dx < 24 &&
+                r > 137 && g > 149 && b > 140 && g + 15 > r && b + 19 > r)
+                whites[i >= W/2]++;
+        }
+    if (face >= 1450 && whites[0] >= 5 && whites[1] >= 5)
+        return true;
+    fprintf(stderr, "%s face %d eyes %d and %d\n", sites[who].name, face, whites[0], whites[1]);
+    return false;
+}
 // Everybody in the book, saying hello. CHAT="from to" are pages of it.
 static void helloAll(int from, int to) {
     for (int k = from; k < to && k < FOLK_PAGES; k++) {
@@ -475,28 +504,46 @@ static void helloAll(int from, int to) {
         const Site live = liveSite(&h, who), *s = &live;
         bool said = false;
         int ways = 0;
-        for (int i = 0; i < 16 && !said; i++) { // Whichever way there's room to stand
+        bool ridge = who == WINNOW || who == LINT || who == SENNET;
+        int visits = ridge && getenv("SEEN") ? 2 : 1;
+        for (int pass = 0; pass < visits * 16 && !said; pass++) {
+            int i = pass % 16; // Whichever way there's room to stand
             const float turn = PI + (i + 1) / 2 * (i % 2 ? 1 : -1) * PI / 8, far = 1.9f;
             Save p = ready;
             p.area = s->area, p.x = s->x - sinf(turn) * far, p.z = s->z - cosf(turn) * far, p.yaw = turn, p.clock = 12000, p.resting = 0;
             if (solid(p.area, p.x, p.z, .42f))
                 continue;
+            if (pass >= 16) {
+                // Say hello again with the parcel through, or interrupt
+                // the warm brick handoff while the two face one another.
+                if (who == SENNET)
+                    p.ashbank |= MET_SENNET | TRIED_ROAD | COURAGE_ROAD;
+                else
+                    p.clock = (ASH_BELL - DAWN_STOVE) * MINUTE_TICKS + 95;
+                checkedView(validAshbank(&p));
+            }
             h = (Game){.p = p, .opt = {.mode = 1, .res = 2, .steady = true}};
             resume(&h, p);
             h.page = PLAY;
             for (int t = 0; t < 30; t++)
                 step(&h, (Cmd){0});
             interact(&h, who);
-            said = who == PINDA ? h.page == RAIN_PAGE && h.rain.mode == RAIN_ASK
+            bool choice = who == SENNET && pass < 16;
+            said = choice ? h.page == ASH_PAGE && h.bake.mode == ASH_POST && h.bake.site == who
+                   : ridge ? h.page == TALK && h.dialog == who
+                   : who == PINDA ? h.page == RAIN_PAGE && h.rain.mode == RAIN_ASK
                    : who == TAVI ? h.page == SAND_PAGE && h.sand.mode == SAND_INTRO
                    : who == VENN ? h.page == QUAY_PAGE && h.quay.mode == QUAY_SEW
                    : who == HESTER ? h.page == TALK && h.dialog == HESTER && (h.p.farstep & HESTER_MET)
                    : who == NETTY ? h.page == TALK && h.dialog == NETTY && (h.p.quay & NETTY_ROUND)
                                  : h.page == TALK;
+            if (ridge)
+                checkedView(said);
             if (said && getenv("SEEN")) { // Every way up to them, and no pictures
                 __real_frame(&h);
                 __real_frame(&h);
-                bool visible = who == CRESS ? seeGardener(&h)
+                bool visible = ridge ? (choice || heartToHeart) && seeAshbank(who)
+                             : who == CRESS ? seeGardener(&h)
                              : bySea(who) ? seeSailor(who)
                              : heartToHeart || who == NELLS_WINDOW; // Nobody lives in the window
                 if (!visible)
@@ -506,6 +553,11 @@ static void helloAll(int from, int to) {
             }
         }
         if (!said) {
+            if (ridge && getenv("SEEN")) {
+                checkedView(ways >= 2 && ways % 2 == 0);
+                fprintf(stderr, "RIDGE %s %d approaches twice\n", who == SENNET ? "Sennet" :
+                        who == WINNOW ? "Winnow" : "Lint", ways/2);
+            }
             if ((bySea(who)) && getenv("SEEN")) {
                 checkedView(ways > 0);
                 fprintf(stderr, "CROSSING %s %d approaches\n", who == PINDA ? "Pinda" :

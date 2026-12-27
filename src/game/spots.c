@@ -66,6 +66,8 @@ bool siteStands(const Game *g, int i) {
         return skyfulSiteOpen(p, i);
     if (i >= DAY_OUT && i <= SUPPER_GUEST)
         return heardSiteOpen(p, i);
+    if (i >= WHITE_ARCH)
+        return !rowing(g) && ashOpen(p);
     if (i >= PEAR_DOOR)
         return !rowing(g) && supperOpen(p);
     if (i >= THREAD_TIN)

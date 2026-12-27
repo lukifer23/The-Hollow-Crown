@@ -366,17 +366,119 @@ static void retryCrossing(Game *t, const CardIssue expected[], int i, Save befor
         }
         assert(load(2, &disk) == SLOT_READY);
         bool updated = disk.quay == after.quay && disk.farstep == after.farstep &&
-                       disk.sleeve == after.sleeve && disk.pearYard == after.pearYard &&
+                       disk.sleeve == after.sleeve && disk.pearYard == after.pearYard && disk.ashbank == after.ashbank &&
                        disk.area == after.area;
         const Save *kept = updated ? &after : &before;
         assert(pass ? kept == &after : (kept == &before || i == DIRECTORY_SYNC));
         assert(disk.quay == kept->quay && disk.area == kept->area &&
                disk.farstep == kept->farstep && disk.sleeve == kept->sleeve &&
-               disk.pearYard == kept->pearYard &&
+               disk.pearYard == kept->pearYard && disk.ashbank == kept->ashbank &&
                disk.xp == kept->xp && disk.gold == kept->gold &&
                disk.tracked == kept->tracked && disk.passage == kept->passage &&
                disk.tallrain == kept->tallrain && disk.sundrift == kept->sundrift);
     }
+}
+
+// Test each durable change on the road separately. A successful sync
+// followed by a lost acknowledgement can expose the whole new bank.
+// The next visit must never reveal just the bread or just the XP.
+static void breadWrites(const CardIssue expected[], bool fight) {
+    enum {
+        ARCH,
+        WAIT,
+        BAKER,
+        CHILD,
+        OVEN,
+        FLUE,
+        RIDGE,
+        POST,
+        FIRST,
+        WICK,
+        LEFT_MORE,
+        RIGHT_MORE,
+        LINK,
+        WHISTLE,
+        ATTEMPT,
+        CROSS,
+        PARCEL,
+        HOME,
+        LOAF,
+        CRUST,
+        FIT,
+        UNFIT,
+        STEPS
+    };
+    const int sites[] = {WHITE_ARCH, ASH_WATCH, WINNOW,     LINT,      BREAD_OVEN, SOOT_PIPE,
+                         ASH_ROAD,   SENNET,    WEST_TAP,   EAST_TAP,  WEST_TAP,   EAST_TAP,
+                         STOVE_TAP,  STOVE_TAP, DOG_GATE,   DOG_GATE,  SENNET,     CUT_OUT,
+                         BREAD_OVEN, LINT,      COPPER_JIG, COPPER_JIG};
+    Game t;
+    init(&t);
+    t.slot = 2;
+    resume(&t, (Save){.hp = 100, .xp = 9985, .gold = 31, .ember = ENTERED_EMBER});
+    enter(&t, EMBERFALL, -9.18f, -14.18f);
+    Save before = t.p;
+    int runs = 0;
+    for (int step = 0; step < STEPS; ++step) {
+        if ((fight && step >= FIRST && step <= WHISTLE) ||
+            (!fight && (step == ATTEMPT || step == CROSS)))
+            continue;
+        Save after = {0};
+        for (int i = FULL; i <= DIRECTORY_SYNC; ++i) {
+            assert(valid(&before) && writeSave(2, &before));
+            resume(&t, before);
+            ashVisit(&t, sites[step]);
+            if (step == LEFT_MORE || step == RIGHT_MORE || step == LINK || step == LOAF ||
+                step == FIRST || step == WICK) {
+                ashInput(&t, (Cmd){.hit = step == LOAF ? LEFT : RIGHT});
+                if (step == FIRST || step == WICK)
+                    ashInput(&t, (Cmd){.hit = RIGHT});
+                assert(!t.save);
+            }
+            if (t.page == ASH_PAGE && t.bake.mode != ASH_POST) {
+                ashInput(&t, (Cmd){.hit = A});
+                if (step == FIT || step == UNFIT) {
+                    assert(t.bake.mode == ASH_POLISH && !t.save);
+                    ashInput(&t, (Cmd){.hit = A});
+                } else if (step == CROSS) {
+                    // The last opening after two successful catches.
+                    assert(!t.save && t.bake.mode == ASH_RUN);
+                    t.bake.dog = (Turnspit){
+                        .nails = 1, .state = HOUND_OPEN, .intercepted = true, .dogZ = 1.2f};
+                    ashInput(&t, (Cmd){.hit = X, .held = X});
+                    assert(t.bake.mode == ASH_WON);
+                }
+            }
+            after = t.p;
+            assert(t.save && valid(&after));
+            if (step == HOME)
+                assert(before.area == CINDER_CUT && after.area == ASHBANK &&
+                       after.ashbank == before.ashbank);
+            else
+                assert(after.ashbank != before.ashbank);
+            assert(after.gold == 31 &&
+                   after.xp - before.xp == (step == BAKER || step == OVEN || step == POST ? 5
+                                            : step == WHISTLE || step == CROSS            ? 70
+                                            : step == LOAF                                ? 55
+                                                                                          : 0));
+            retryCrossing(&t, expected, i, before, after);
+            ++runs;
+            Save loaded;
+            assert(load(2, &loaded) == SLOT_READY);
+            resume(&t, loaded);
+            assert(t.p.ashbank == after.ashbank && t.p.xp == after.xp);
+            if (step == LOAF || step == CRUST || step == PARCEL) {
+                assert(ashVisit(&t, sites[step]) && !t.save && t.p.xp == after.xp);
+            }
+            if (step == FIT || step == UNFIT)
+                assert(ovenRing(&t.p, MAUL) == (step == FIT));
+        }
+        before = after;
+    }
+    assert(completed(&before, Q_ASHBANK) && before.xp == 10125);
+    assert((before.ashbank & MAIL_THROUGH) == (fight ? COURAGE_ROAD : COURAGE_COVER));
+    printf("PASS Ashbank %s through %d interruptions and retries, one loaf and reversible copper\n",
+           fight ? "post" : "gallery", runs);
 }
 
 // Two first voyages, two ways of keeping a place for the night watch.
@@ -1793,6 +1895,8 @@ int main(int argc, char **argv) {
     schoolWrites(expected);
     forgeWrites(expected);
     fairWrites(expected);
+    breadWrites(expected, false);
+    breadWrites(expected, true);
     shipWrites(expected);
     timedWrites();
     puts("PASS isolated profiles, ENOSPC, short write, fsync failure, denied rename, future "

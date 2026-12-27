@@ -178,6 +178,8 @@ static void strikeTooth(Game *g) {
                : id == BOW   ? 39
                : id == STAFF ? 33
                              : 22;
+    if (ovenRing(&g->p, id))
+        w->delay += 7;
     if (w->state != WHORL_OPEN) {
         pointOut(w, WHIRL_EARLY, 24);
         g->sound = STEEL;

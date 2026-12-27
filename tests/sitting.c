@@ -146,6 +146,10 @@ static void sit(const Save *p, int site, const char *name) {
     g.p.amber |= MET_IRIS | IN_YARD;
     if (site >= OSIER_STEPS && site <= NELLS_WINDOW)
         g.p.lake = OSIER_BITS;
+    if (site == WINNOW || site == LINT || site == SENNET) {
+        g.p.ember |= ENTERED_EMBER;
+        g.p.ashbank = FOUND_ASHBANK | (site == SENNET ? FOUND_CUT : 0);
+    }
     if (site == CRESS) {
         g.p.lake |= SAW_OSIER;
         g.p.deep |= ENTERED_DEEP | MET_NOD | MET_TUCK | HUNG_PANS | KNOWS_GLOW;
@@ -242,6 +246,7 @@ bool __wrap_frame(Game *g) {
         {"maud", MAUD, .day = 1},
         {"cress", CRESS, .day = 1}, {"pinda", PINDA, .day = 1}, {"tavi", TAVI, .day = 1},
         {"netty", NETTY, .day = 1}, {"venn", VENN, .day = 1}, {"hester", HESTER, .day = 1},
+        {"winnow", WINNOW, .day = 1}, {"lint", LINT, .day = 1}, {"sennet", SENNET, .day = 1},
         {"judge0", SHOW_JUDGE, .day = 0}, {"judge1", SHOW_JUDGE, .day = 1}, {"judge2", SHOW_JUDGE, .day = 2}, {"judge4", SHOW_JUDGE, .day = 4}, {"judge5", SHOW_JUDGE, .day = 5},
         {"judge3", SHOW_JUDGE, 0, {-3.1f, .62f, -28.3f}, .5f, 1.35f, -.6f, 3},
         {"stellum", STELLUM, 1, {-.46f, .3f, 0}, 1, 2, .2f, 1}, {"claude", CLAUDE, 2, {-.46f, .3f, .1f}, 1, 2, .1f, 1},

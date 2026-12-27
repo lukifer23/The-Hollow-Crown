@@ -493,6 +493,7 @@ static void (*const checks[])(void) = {
     farstepChecks,
     sleeveChecks,
     pearChecks,
+    ashChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -713,6 +714,10 @@ int main(int argc, char **argv) {
         briarWalk();
         thornwildWalk();
         roadhouseWalk();
+    } else if (!strcmp(argv[2], "warmbrick")) {
+        init(&g);
+        beginJourney();
+        breadWalk(false);
     } else if (!strcmp(argv[2], "emberfall")) {
         owlholdWalk(false);
         marchWalk(true);
@@ -1426,6 +1431,28 @@ int main(int argc, char **argv) {
             assert(samePages(finishedStories(&g.p), firstPages(72)));
         }
         return 0;
+    } else if (!strcmp(argv[2], "recoverBread") || !strcmp(argv[2], "bakerTicket")) {
+        bool recover = !strcmp(argv[2], "recoverBread");
+        assert(load(0, &g.p) == (recover ? SLOT_RECOVERED : SLOT_READY) && valid(&g.p));
+        assert(g.p.xp == 10847 && g.p.gold == 1018 && g.p.sleeve == 0x7dffdf);
+        assert(g.p.pearYard == 0x657f && !g.p.ashbank && ashOpen(&g.p));
+        assert(samePages(finishedStories(&g.p), firstPages(76)));
+        if (recover)
+            return 0;
+        assert(!hasLead(&g.p, Q_ASHBANK) && !laterBegun(&g.p, Q_ASHBANK));
+        assert(writeSave(0, &g.p) && load(0, &g.p) == SLOT_READY);
+        resume(&g, g.p);
+        assert(copyLead(&g, Q_ASHBANK) == Q_ASHBANK && hasLead(&g.p, Q_ASHBANK));
+        trackQuest(&g, Q_ASHBANK);
+        assert(goal(&g)->site == roadTo(FIELD,EMBERFALL)->site);
+        enter(&g, EMBERFALL, -9.18f, -14.18f);
+        assert(goal(&g)->site == WHITE_ARCH && !ashVisit(&g, WHITE_ARCH));
+        assert(g.page == PLAY && g.save && goal(&g)->site == WINNOW);
+        finishSave(&g);
+        assert(g.card == CARD_OK && load(0, &g.p) == SLOT_READY && valid(&g.p));
+        assert(g.p.area == ASHBANK && g.p.tracked == Q_ASHBANK && g.p.ashbank == FOUND_ASHBANK);
+        assert(g.p.pearYard == 0x657f && g.p.xp == 10847 && g.p.gold == 1018);
+        assert(samePages(finishedStories(&g.p), firstPages(76)));
     } else if (!strcmp(argv[2], "recoverSupper") || !strcmp(argv[2], "pearTicket")) {
         bool recover = !strcmp(argv[2], "recoverSupper");
         assert(load(0, &g.p) == (recover ? SLOT_RECOVERED : SLOT_READY) && valid(&g.p));

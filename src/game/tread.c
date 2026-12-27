@@ -338,7 +338,8 @@ static void hands(Game *g, Cmd c) {
         b->wheel = p->weapon == MAUL                                  ? 26
                    : swordGrip(p) == QUICK_GRIP && p->weapon == SWORD ? 14
                                                                       : 18;
-        b->cool = p->weapon == MAUL ? 40 : p->weapon == SWORD ? yardDelay(swordGrip(p)) : 26;
+        b->cool = (p->weapon == MAUL ? 40 : p->weapon == SWORD ? yardDelay(swordGrip(p)) : 26)
+                  + (ovenRing(p, p->weapon) ? 7 : 0);
         g->sound = SWEEP;
     }
 }

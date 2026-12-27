@@ -47,6 +47,7 @@ const char *questTitle(int i) {
         [Q_WARM] = "Warm Rock",
         [Q_KINDS] = "Six Kinds of Dragon",
         [Q_WINDS] = "Wings and Weather",
+        [Q_ASHBANK] = "The bread that wouldn't rise",
         [Q_SUPPER] = "Home by supper",
         [Q_SLEEVE] = "Threads together",
         [Q_FARSTEP] = "One tree behind",
@@ -98,6 +99,12 @@ const Task *questStep(const Game *g, int quest) {
         return roadTo(BRIAR, FIELD);
     if (p->area == THORNWILD)
         return huntTask(p);
+    // In older rooms localTask lets the room choose its own way out.
+    if ((p->area == ASHBANK || p->area == CINDER_CUT) &&
+        quest == Q_ASHBANK && ashOpen(p) && !completed(p, quest))
+        return ashTask(p, quest);
+    if (p->area == ASHBANK || p->area == CINDER_CUT)
+        return roadTo(p->area, FIELD);
     if (quest == Q_SUPPER && supperOpen(p) && !completed(p, quest))
         return supperTask(p, quest);
     if (p->area == PEAR_YARD)
@@ -407,6 +414,8 @@ const char *hintFor(const Game *g, int quest) {
     if (p->area == SNOW_FAIR)
         return p->made & FEASTED ? "The fair's staying as long as the snow does. Every game's free, and you can ring for supper whenever you like."
                                  : "Three lanterns to win, and three to make in the shed. Hang all six on the great tree, put five things on the table, and ring for supper.";
+    if (quest == Q_ASHBANK && ashOpen(p))
+        return ashHint(p, quest);
     if (quest == Q_SUPPER && supperOpen(p))
         return supperHint(p, quest);
     if (quest == Q_SLEEVE && sleeveOpen(p))

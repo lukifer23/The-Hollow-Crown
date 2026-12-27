@@ -427,6 +427,8 @@ void underMap(Game *g) {
             float half = SPRING_R * sqrtf(1 - i * i / 20.25f), z = SPRING_Z + SPRING_R * i / 4.5f;
             rect(mx(SPRING_X - half), my(z) - 3, mx(SPRING_X + half) - mx(SPRING_X - half), 7, 0x5fb9c4, 255);
         }
+        if (ashOpen(p))
+            source(WHITE_ARCH, I_BELL, p->ashbank & FOUND_ASHBANK ? CREAM : GOLD);
         source(ONDRA, I_HAMMER, p->ember & TOLD_ONDRA ? TEAL : GOLD);
         source(NUB, I_LAMP, p->ember & MET_NUB ? TEAL : GOLD);
         source(HOT_SPRING, I_HEART, TEAL);
@@ -1104,6 +1106,26 @@ void underMap(Game *g) {
                                            : "Somebody gray is standing up the path from the teapot. She's got a list.";
         break;
     }
+    case ASHBANK:
+        source(ASH_OUT, I_HOME, CREAM);
+        source(WINNOW, I_PEOPLE, p->ashbank & MET_WINNOW ? CREAM : GOLD);
+        source(LINT, I_PEOPLE, p->ashbank & MET_LINT ? CREAM : GOLD);
+        source(BREAD_OVEN, I_TEA, p->ashbank & BREAD_RISEN ? TEAL : GOLD);
+        source(COPPER_JIG, I_HAMMER, p->ashbank & BREAD_RISEN ? GOLD : MUTED);
+        source(SOOT_PIPE, I_LEAF, p->ashbank & SOOT_RING ? CREAM : GOLD);
+        source(TOWER_PLATE, I_SUN, p->ashbank & READ_CROWN ? CREAM : GOLD);
+        source(ASH_WATCH, I_BELL, CREAM);
+        source(ASH_ROAD, I_BLOOM, GOLD);
+        line = "Cup   Bakery\nBell   Evening bench\nFlower   Ridge post";
+        break;
+    case CINDER_CUT:
+        source(CUT_OUT, I_HOME, CREAM);
+        source(SENNET, I_PEOPLE, GOLD);
+        for (int j = WEST_TAP; j <= STOVE_TAP; j++)
+            source(j, I_TEA, p->ashbank & MAIL_THROUGH ? TEAL : GOLD);
+        source(DOG_GATE, I_HAMMER, 0xff8169);
+        line = "Left   Covered pipes\nRight   Face the hound\nHouse   Ashbank";
+        break;
     case PEAR_YARD: {
         static const int cook[] = {I_BELL, I_SUN, I_FISH, I_LEAF};
         source(PEAR_OUT, I_HOME, CREAM);
@@ -1980,6 +2002,8 @@ void underMap(Game *g) {
                                    : p->area == STARLESS || p->area == HALFWAY || p->area == DRIP_END || p->area == HIGH_TIDE || p->area == DAWDLE || p->area == TOPSY || p->area == TOPSIDE || p->area == UM || p->area == BACK_CUPBOARD || p->area == DARK_BIT ? "South end" : "South door");
     label(left, 351, 0, CREAM, "%s",
           p->area == UNDERFAIR                  ? "South to the road"
+          : p->area == ASHBANK                 ? "To Emberfall"
+          : p->area == CINDER_CUT              ? "Down to the bakery"
           : p->area == PEAR_YARD                ? "To the Copper Kettle"
           : p->area == NIGHT_ROOM               ? "To the well"
           : p->area == OWLHOLD                  ? "To the Common Tree"

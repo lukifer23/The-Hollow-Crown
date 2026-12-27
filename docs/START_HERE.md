@@ -41,6 +41,7 @@
 - [ ] Put the wrong things in a cooking pot
 - [ ] Meet somebody who's fished for forty years and never caught a fish
 - [ ] Win a ribbon from a goose
+- [ ] Look for the chimney that’s breathing in
 - [ ] Build a snowman
 - [ ] Find a very small dragon with a very big beard
 - [ ] Fly on a very big one

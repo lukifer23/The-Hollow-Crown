@@ -70,6 +70,25 @@ def run(directory, task):
     subprocess.run([*sys.argv[1:], directory, task], check=True)
 
 
+# Synthetic 1.53 Odyssey. A quiet resave retains every tag. The first
+# step into Ashbank adds a chapter after all 76 older stories.
+supper = bytes.fromhex(Path('tests/fixtures/supper-153.hex').read_text())
+assert unpack_from('<5I', supper) == (0x4e574144, 29, 0, 2826, 0)
+assert signed(supper[:-4]) == supper
+with TemporaryDirectory() as directory:
+    A, B = (Path(directory) / f'dawn-0-{i}.save' for i in (0, 1))
+    A.write_bytes(supper)
+    run(directory, 'bakerTicket')
+    plain, arrived = B.read_bytes(), A.read_bytes()
+    assert plain[:12] == supper[:12] and plain[20:-4] == supper[20:-4]
+    assert signed(plain[:-4]) == plain and signed(arrived[:-4]) == arrived
+    assert unpack_from('<I', plain, 12)[0] == 2827
+    assert unpack_from('<I', arrived, 12)[0] == 2828
+    tags = [unpack_from('<II', arrived, k) for k in range(92, len(arrived) - 4, 8)]
+    assert all(a[0] < b[0] for a, b in zip(tags, tags[1:]))
+    assert tags[-3:] == [(0x200097, 0x7dffdf), (0x200099, 0x657f), (0x20009b, 1)]
+
+
 # Synthetic 1.51 Odyssey, all four replies and 75 stories. Both the book
 # and the new doorway must survive a plain resave, then a first visit.
 sleeve = bytes.fromhex(Path('tests/fixtures/sleeve-151.hex').read_text())
@@ -941,6 +960,24 @@ with TemporaryDirectory() as directory:
         assert v1.read_bytes() == sleeve and v2.read_bytes() == damaged
     print("PASS Home by Supper damage alone and beside the 1.51 traveler")
 
+    # Unmet courier, false clean run, missing fire, opposing endings,
+    # a fitting before the oven, or heat taps without a visit.
+    courier = 1 | 64 | 128
+    for value in (0, 2, 1 | 128, 1 | 256, 1 | 4096, 1 | 8192, 1 | 16384,
+                  1 | 32768, 1 | 65536, 1 | (1 << 17), 1 | (1 << 18),
+                  1 | (1 << 19), 1 | (1 << 20), 1 | (1 << 21), 1 | (1 << 22),
+                  courier | 32768, courier | 65536, courier | 98304, courier | (1 << 21)):
+        raw = supper[:12] + pack('<I', 2827) + supper[16:-4]
+        damaged = signed(raw + pack('<II', 0x20009b, value))
+        v1.unlink(missing_ok=True)
+        v2.write_bytes(damaged)
+        run(directory, 'reject')
+        assert not v1.exists() and v2.read_bytes() == damaged
+        v1.write_bytes(supper)
+        run(directory, 'recoverBread')
+        assert v1.read_bytes() == supper and v2.read_bytes() == damaged
+    print("PASS Ashbank damage alone and beside the 1.53 traveler")
+
     # In Farstep two wins may coexist only as practice. Never accept two
     # historical resolutions or a later ledge without the earlier one.
     for value in (0, 2, 1 | 64, 63 | 128, 63 | 256, 255 | 256 | 512,
@@ -1218,6 +1255,8 @@ with TemporaryDirectory() as directory:
                       farstep[:-4]+pack('<II',0x200098,1),
                       sleeve[:-4]+pack('<II',0x200099,1 | 1<<17),
                       sleeve[:-4]+pack('<II',0x20009a,1),
+                      supper[:-4]+pack('<II',0x20009b,1 | 1<<24),
+                      supper[:-4]+pack('<II',0x20009c,1),
                       current[:92]+pack('<II',0x20008c,1),
                       current[:92]+pack('<II',0x200078,1), # reserved future-reader probe
                       current[:92]+pack('<II',0x7fff0001,1), # unknown domain

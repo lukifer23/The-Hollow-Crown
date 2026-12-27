@@ -211,6 +211,14 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == FIELD && !memcmp(s.heard, p->heard, sizeof s.heard) && supperHad(&s) && skiesTold(&s) == 1 && s.us[0] == p->us[0] && s.gold == p->gold && s.xp == p->xp && valid(p);
     if (!strcmp(name, "flyinglessons")) // Up, Fetch, Lamps, and taller than the door
         return s.area == FIELD && s.hop == p->hop && cinderGrown(&s) && lessonsPassed(&s) && sideDone(&s, SIDE_LESSONS) && s.gold == p->gold && s.xp == p->xp && valid(p);
+    if (!strcmp(name, "warmbrick")) {
+        unsigned covered = FOUND_ASHBANK | MET_WINNOW | MET_LINT | SOOT_RING | READ_CROWN | OVEN_COLD |
+                           FOUND_CUT | MET_SENNET | FEEDS | WICK_LIT | BASKET_READY | COURAGE_COVER |
+                           BREAD_RISEN | BAKER_RING | FIRST_CRUST | STOOD_WATCH;
+        return s.area == FIELD && s.tracked == Q_ASHBANK && p->tracked == s.tracked &&
+               s.ashbank == covered && p->ashbank == s.ashbank && s.xp == 140 && !s.gold &&
+               completed(&s, Q_ASHBANK) && !completed(&s,Q_EMBER) && valid(p);
+    }
     if (!strcmp(name, "postroads")) // Nine lamps, six letters, and somebody a long way off
         return s.area == OLD_ROAD && s.post == p->post && s.post == POST_BITS && completed(&s, Q_POST) && s.gold == p->gold && s.xp == p->xp && valid(p);
     if (!strcmp(name, "sundrift") || !strcmp(name, "trestle") || !strcmp(name, "farstep") ||
@@ -628,7 +636,7 @@ bool verifyRun(const Game *g, const char *name) {
                roostGuest(&s) == KIND_SLEET && s.sunrises == 18 && !roostTray(&s) && completed(&s, Q_PEAK) &&
                s.post == POST_BITS && s.warm == WARM_BITS && s.kinds == KIND_BITS && s.winds == p->winds && s.winds & WINDS_TOLD && s.peak == p->peak && s.peak & PEAK_TOLD &&
                s.loft == p->loft && completed(&s, Q_CROSS) && s.loft & GOLD_THREAD && s.shuttleTime &&
-               s.gooseTime && s.gooseTime == p->gooseTime && s.shuttleTime == p->shuttleTime && s.hop == p->hop && s.xp == 2956 + 280 + 320 + 320 + 340 + 375 + 480 + 445 + 660 + 525 + 469 + 335 + 405 + 305 + 215 + 390 + 100 + 110 + 170 + 20 + 90 + 5 + 105 + 5 + 155 + 180 + 75 + 25 + 5 + 65 + 20 + 85 + 3 * 10 + 85 + 120 + 45 + 60 + 20 + 3 * 10 + 80 + 45 +
+               s.gooseTime && s.gooseTime == p->gooseTime && s.shuttleTime == p->shuttleTime && s.hop == p->hop && s.xp == 140 + 2956 + 280 + 320 + 320 + 340 + 375 + 480 + 445 + 660 + 525 + 469 + 335 + 405 + 305 + 215 + 390 + 100 + 110 + 170 + 20 + 90 + 5 + 105 + 5 + 155 + 180 + 75 + 25 + 5 + 65 + 20 + 85 + 3 * 10 + 85 + 120 + 45 + 60 + 20 + 3 * 10 + 80 + 45 +
                    3 * 25 + 55 + 25 + 5 + 4 * 5 + 15 + 25 + 60 + 3 * skiesTold(&s) + 2 * newsHeard(&s) + (s.march & WALKED_ROUND ? 24 : 0) && !memcmp(s.news, p->news, sizeof s.news) && s.amber == p->amber &&
                panGoods(s.amber, 0) == 18 && panGoods(s.amber, 1) == 37 &&
                (s.keeper & SOUND_HORN) && s.keeper == p->keeper && s.carriage == CART_OPEN &&
@@ -657,7 +665,11 @@ bool verifyRun(const Game *g, const char *name) {
                (s.riverCase & (CASE_TOR | CASE_SEEN)) == (CASE_TOR | CASE_SEEN) &&
                !(s.riverCase & (CASE_STEP | CASE_SPAR | CASE_CART | CASE_SWEET)) &&
                s.minuteCase == p->minuteCase && completed(&s, Q_MINUTE) && !(s.minuteCase & SIGN_BY_NAME) &&
-               westGuest(&s) == 3 && (s.minuteCase & TOOK_TEA) && s.tracked == Q_SUPPER && p->tracked == s.tracked &&
+               westGuest(&s) == 3 && (s.minuteCase & TOOK_TEA) && s.tracked == Q_ASHBANK && p->tracked == s.tracked &&
+               s.ashbank == p->ashbank && completed(&s,Q_ASHBANK) &&
+               s.ashbank == (FOUND_ASHBANK | MET_WINNOW | MET_LINT | READ_CROWN | OVEN_COLD |
+                             FOUND_CUT | MET_SENNET | BASKET_READY | COURAGE_ROAD | BREAD_RISEN |
+                             BAKER_RING | ONDRA_RING | FIRST_CRUST | CLEAN_RUN | TRIED_ROAD) &&
                s.pearYard == p->pearYard && completed(&s,Q_SUPPER) &&
                s.pearYard == (PEAR_GATE | PEAR_GUESTS | BREAD_ASHORE | STEW_ASHORE |
                               EXTRA_CHAIR | FIRST_HELPING | 12 * BEST_STEW) &&
@@ -676,7 +688,7 @@ bool verifyRun(const Game *g, const char *name) {
                               SPARE_TOOTH | LAMP_GARDEN | TAVI_SAT | LENS_FOUND | LENS_SET | GARDEN_SHOOT |
                               GARDEN_STORY | GARDEN_PLUM | 11u * CUP_LEVEL) &&
                s.passage == p->passage && completed(&s,Q_VOYAGE) && !(s.passage & (BOW_COMPASS | WATCH_STAR)) &&
-               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 10847 &&
+               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 10987 &&
                (s.tallrain & (TIDE_LESSON | TIDE_KNOT)) == (TIDE_LESSON | FAST_KNOT) &&
                s.tallrain == p->tallrain && completed(&s,Q_TALLRAIN) && !(s.tallrain & CAUGHT_ECHO) &&
                (s.tallrain & (POD_BOUGHT | SHOES_ON | SAW_BEACON | FROST_STONE | VINE_PATH)) ==

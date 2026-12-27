@@ -117,6 +117,10 @@ static void floodLayout(int area, float startZ, int chair) {
     g.p.school=ENTERED_GLASS|MET_CRESS|SCHOOL_LESSONS;
     if (area == DROWNED_STAGE)
         g.p.curtain = TOOK_HOOD | REED_SPOOL | LIFELINE | SAW_STAGE;
+    if (area == ASHBANK)
+        g.p.ashbank = FOUND_ASHBANK;
+    if (area == CINDER_CUT)
+        g.p.ashbank = FOUND_ASHBANK | FOUND_CUT;
     g.p.ember = EMBER_BITS;
     g.p.deep = DEEP_BITS;
     g.p.coast = COAST_BITS;
@@ -612,6 +616,8 @@ void reachChecks(void) {
     flood(FARSTEP, -24.f);
     flood(INN, -2);
     flood(PEAR_YARD, -7.1f);
+    flood(ASHBANK, -10.44f);
+    flood(CINDER_CUT, -10.39f);
     flood(UNDERGLASS, -15.7f);
     flood(DARK_BIT, -17.5f);
     floodLayout(GULLY, -15, 1);

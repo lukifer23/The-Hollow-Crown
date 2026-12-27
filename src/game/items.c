@@ -153,10 +153,14 @@ int weaponBonus(const Save *p, int id) {
 int spellCost(const Save *p) {
     return (improved(p, STAFF) ? 15 : 20) - (p->outfit == GLASSBINDER ? 4 : 0);
 }
-int weaponDelay(const Save *p, int id) {
+static int plainDelay(const Save *p, int id) {
     if (holds(p, id) && (id == SWORD || id == MAUL)) // Bodkin's in a hurry. So is Number Nine, for a pan.
         return id == SWORD ? 18 : 37;
     return id == MAUL ? 40 : id == SWORD ? yardDelay(swordGrip(p)) : id == BOW && improved(p, id) ? 30 : 37;
+}
+
+int weaponDelay(const Save *p, int id) {
+    return plainDelay(p,id) + (ovenRing(p,id) ? 7 : 0);
 }
 
 // A positive price is paid to the traveler. A zero is a recipe.

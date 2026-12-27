@@ -4,6 +4,7 @@ import contextlib
 import io
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import tempfile
@@ -17,6 +18,25 @@ from viewplan import refused
 import tour
 import visibility
 import weight
+
+
+def test_save_reserve():
+    # The journey macro counts itself. Additional independent fields or
+    # array writers need their own space, even on a mostly empty map.
+    source = Path("src/platform/save.c").read_text()
+    writer = source.split("PROGRESS(WRITE)", 1)[1].split("if (b.i > BANK_BYTES", 1)[0]
+    before, after = writer.split("#define WRITE_JOURNEY")
+    body = before + after.split("#undef WRITE_JOURNEY", 1)[1]
+    loops = re.findall(r"^        for \((.+)\)", body, re.M)
+    assert len(loops) == 29, "check ARRAY_TAGS against the repeated writes"
+    fixed = [int(n) for line in loops for n in re.findall(r"< (\d+);", line)]
+    sizes = re.search(r"FIXED_ARRAY_TAGS = ([^,]+)", source)[1]
+    assert fixed == list(map(int, sizes.split("+"))), "check fixed save arrays"
+    singles = int(re.search(r"SINGLE_TAGS = (\d+)", source)[1])
+    assert body.count("put(&b,") == 2 * (len(loops) + singles), "unbudgeted save field"
+    for action in ("PAIR", "WRITE_JOURNEY", "READ_JOURNEY"):
+        assert source.count("JOURNEY_WORDS(" + action + ")") == 1
+    print("PASS save writer, single fields, arrays and journey words")
 
 
 def test_frames():
@@ -301,6 +321,7 @@ sys.exit(int(os.environ['BAD_MIGRATION']))
 
 
 if __name__ == "__main__":
+    test_save_reserve()
     test_package_inputs()
     test_queue()
     test_independent_failures()

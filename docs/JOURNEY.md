@@ -4,6 +4,10 @@
 
 **This page gives the story away.** To find things out for yourself, use [the one-page guide](START_HERE.md). For individual puzzles and alternate answers, see [the route index](guide/README.md).
 
+## The Ashen Kingdom
+
+[The evening bell and the high road](gallery/ashbank.md) · [Turnspit in motion](shots/ashbank/atSix.mp4)
+
 ## The Far Shore
 
 [The garden table](gallery/far-shore.md#under-the-pears) · [The little boat in motion](shots/pears/pearleaf.mp4) · [Four invitations](gallery/far-shore.md#four-invitations) · [The walking wood](gallery/far-shore.md#farstep) · [The Trestle case](gallery/far-shore.md#trestle) · [A garden clock](gallery/far-shore.md#sundrift)

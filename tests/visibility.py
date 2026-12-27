@@ -190,6 +190,12 @@ compare("pearleaf", ("greenLintel pearLeaf yardGate placeCard gardenPlan pearBel
                     "lidRising threeCooks stillHot theLastPlace ourWatch homeBySupper roundTheTable "
                     "companyForOne afterThePlates onAnotherNight marnsNews").split())
 
+compare("warmbrick", ("ridgeBeyond whiteGutters breadStory townPipes beforeTheBell smokeTurns lastChimney "
+                    "palaceLit aWarmBrick redSide ovenCold frozenFlue theKeeper theCut waxSeal "
+                    "brassCollar galleryPipes threeTwos wicksAlight fourWarm denWhistle anEarComesUp "
+                    "uphillPost threeCorks waxPractice borrowedCoals hotDrain breadRisen larkOnTheDoor "
+                    "twoLoaves firstCrust ringBender holdsLonger warmAgain").split())
+
 def check(route, names, folder=None):
     args = dict(route=f"build/{route}.txt", index=f"build/{route}-points.txt")
     if folder is None:

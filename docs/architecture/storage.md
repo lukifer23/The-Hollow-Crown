@@ -24,6 +24,12 @@ The [schools](magic.md) use 0x200083 before both clocks. Require actual visits a
 
 [Threads Together](../../src/game/sleeve.h) uses 23 bits at 0x200097. Absent means the tin is untouched. Reserve 0x200096 and 0x200098 for unknown-field tests. Require Farstep’s trail, the invitation and consecutive sleeves. A star requires its sleeve. Record the first landing separately from all visits. A button requires the corresponding trip and the final thanks need all four and Nettle’s first story. Hints, light in motion and dial positions are transient. Never reconstruct earlier decisions from a pattern. Load the [Farstep profile](../../tests/fixtures/farstep-150.hex) before trying the new word.
 
+## Beyond the white ridge
+
+[Ashbank](../../src/game/ashbank.h) occupies 24 bits at 0x20009b. Leave 0x20009a and 0x20009c unknown. A traveler without this field starts at the arch if they have visited Emberfall. Save the feeds, crossover, proof, conversations and reversible copper ring. Recompute the heat balance from the feed settings. A lit wick survives a change to the supply. The gallery ending needs a hot den, the road ending needs a real attempt, and neither can coexist with the other. The first loaf requires the oven, the baker, a clue and the parcel. The moving hound, timing windows and unconfirmed choices are local to an attempt.
+
+In [save.c](../../src/platform/save.c), append a plain journey word to `JOURNEY_WORDS` in tag order. The list drives the reader, writer and maximum encoded size together. Keep conditional pairs and variable ranges in the explicit counts above `MAX_DATA`. [checkplan.py](../../tests/checkplan.py) checks those counts against the branches. Verify the resulting maximum and an actual densely filled traveler in the capacity tests. Keep every old wire ID, including gaps reserved for damage fixtures.
+
 ## The pear yard
 
 [Home by Supper](../../src/game/supper.h) uses the low 17 bits at 0x200099. Leave 0x200098 and 0x20009a unknown. A 1.52 traveler has no field and starts outside. Require Nettle’s first crossing for the door. Guest order is free. Serving bread needs both bakers. Stew requires the bread and all four guests. The [reader](../../src/game/supper.c) checks a possible score against that traveler’s four clocks. A durable friendship can explain the extra stroke even after Sasha goes home.

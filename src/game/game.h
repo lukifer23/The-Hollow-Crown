@@ -27,6 +27,7 @@
 #include "farstep.h"
 #include "sleeve.h"
 #include "supper.h"
+#include "ashbank.h"
 #include "whatnext.h"
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
@@ -178,7 +179,8 @@ enum {
     QUAY_PAGE,  // Two Doors Down
     FARSTEP_PAGE, // One Tree Behind
     SLEEVE_PAGE, // Threads Together
-    SUPPER_PAGE  // Home by Supper
+    SUPPER_PAGE, // Home by Supper
+    ASH_PAGE
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -259,6 +261,7 @@ enum {
     Q_FARSTEP = 73,
     Q_SLEEVE = 74,
     Q_SUPPER = 75,
+    Q_ASHBANK = 76,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -501,6 +504,8 @@ enum {
     TRESTLE = 134,
     FARSTEP = 135,
     PEAR_YARD = 136,
+    ASHBANK = 137,
+    CINDER_CUT = 138,
     AREAS
 };
 typedef struct {
@@ -1372,7 +1377,9 @@ enum {
     THREAD_TIN, THREAD_BELL,
     PEAR_DOOR, PEAR_OUT, SUPPER_HEAD, SUPPER_PINDA, SUPPER_TAVI, SUPPER_NETTY, SUPPER_HESTER,
     LATE_BENCH,
-    LAST_SITE = LATE_BENCH,
+    WHITE_ARCH, ASH_OUT, WINNOW, LINT, SOOT_PIPE, TOWER_PLATE, BREAD_OVEN, ASH_ROAD, COPPER_JIG,
+    CUT_OUT, SENNET, WEST_TAP, EAST_TAP, STOVE_TAP, DOG_GATE, ASH_WATCH,
+    LAST_SITE = ASH_WATCH,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1718,6 +1725,7 @@ typedef struct {
     Footpath foot;
     Crossing hem;
     Supper meal;
+    Bakehouse bake;
     HedgeFight hedge;
     Tambour drum;
     Casts magic;
@@ -2104,6 +2112,28 @@ const char *supperHint(const Save *p, int quest);
 const char *supperAsk(Game *g, int site);
 const char *supperVisit(Game *g, int site);
 void supperInput(Game *g, Cmd c);
+bool ashOpen(const Save *p);
+bool validAshbank(const Save *p);
+const Chapter *ashChapter(const Save *p);
+const Task *ashTask(const Save *p, int quest);
+const char *ashHint(const Save *p, int quest);
+const char *ashAsk(Game *g, int site);
+const char *ashVisit(Game *g, int site);
+void ashInput(Game *g, Cmd c);
+void ashPage(Game *g, int mode);
+void ashCross(Game *g, bool fight);
+bool ashDusk(const Save *p);
+float ashDraw(const Save *p);
+int ashHeat(unsigned taps, int stove);
+unsigned ashTurn(unsigned taps, int site, int delta);
+bool ovenRing(const Save *p, int weapon);
+void turnBegin(Game *g);
+void turnInput(Game *g, Cmd c);
+const char *turnMemo(const Game *g);
+int turnWarn(const Game *g);
+int turnRest(const Game *g);
+float turnReach(const Save *p);
+bool turnBare(const Game *g);
 
 void setBoat(DishBoat *b, const Save *p, bool stew);
 int boatLid(const DishBoat *b, int port);

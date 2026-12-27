@@ -141,7 +141,7 @@ bool valid(const Save *p) {
         return false;
     if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p) || !validTern(p) ||
         !validWind(p) || !validWatch(p) || !validSky(p) || !validKeeper(p) || !validPrinter(p) ||
-        !validGully(p) || !validSecond(p) || !validThreads(p) || !validYear(p) || !validBand(p) || !validParlors(p) || !validTogether(p) || !validOsier(p) || !validSnowfair(p) || !validTeapot(p) || !validSea(p) || !validPlaytime(p) || !validTopsy(p) || !validUm(p) || !validSkyful(p) || !validNews(p) || !validHeard(p) || !validHop(p) || !validPost(p) || !validWarm(p) || !validKinds(p) || !validWinds(p) || !validPeak(p) || !validCross(p) || !validRoost(p) || !validNight(p) || !validCasebook(p) || !validMinute(p) || !validYard(p) || !validBraid(p) || !validCup(p) || !validCurtain(p) || !validSchool(p) || !validHammer(p) || !validThursday(p) || !validVoyage(p) || !validRain(p) || !validSands(p) || !validQuay(p) || !validFarstep(p) || !validSleeve(p) || !validSupper(p) || !validFolk(p) || !validTrove(p) || !validSkies(p) || !validPets(p) || !validSnug(p) || !validPot(p) || !validFish(p) || !validShow(p) || !validIsles(p) || !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validChoir(p) || !validCrypt(p) || !validFrost(p) || !validBriar(p) || !validWild(p) || !validCourt(p) || !validInn(p) || !validEmber(p) || !validDeep(p) || !validCoast(p) || !validCity(p) || !validTable(p) || !validAgain(p) || !validHomes(p) || !validCottage(p) || !validCompany(p) || !validClub(p) || p->bells & ~FIRST_BELLS || p->moreBells & ~MORE_BELLS || !validCalls(p) || !validFarCalls(p) || !validWilds(p) || !validFinery(p) || (unsigned)p->followArea > AREAS || (p->followArea && (p->followFlag || p->followPlace || p->followWork)) || !validJobs(p) || !validName(p))
+        !validGully(p) || !validSecond(p) || !validThreads(p) || !validYear(p) || !validBand(p) || !validParlors(p) || !validTogether(p) || !validOsier(p) || !validSnowfair(p) || !validTeapot(p) || !validSea(p) || !validPlaytime(p) || !validTopsy(p) || !validUm(p) || !validSkyful(p) || !validNews(p) || !validHeard(p) || !validHop(p) || !validPost(p) || !validWarm(p) || !validKinds(p) || !validWinds(p) || !validPeak(p) || !validCross(p) || !validRoost(p) || !validNight(p) || !validCasebook(p) || !validMinute(p) || !validYard(p) || !validBraid(p) || !validCup(p) || !validCurtain(p) || !validSchool(p) || !validHammer(p) || !validThursday(p) || !validVoyage(p) || !validRain(p) || !validSands(p) || !validQuay(p) || !validFarstep(p) || !validSleeve(p) || !validSupper(p) || !validAshbank(p) || !validFolk(p) || !validTrove(p) || !validSkies(p) || !validPets(p) || !validSnug(p) || !validPot(p) || !validFish(p) || !validShow(p) || !validIsles(p) || !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validChoir(p) || !validCrypt(p) || !validFrost(p) || !validBriar(p) || !validWild(p) || !validCourt(p) || !validInn(p) || !validEmber(p) || !validDeep(p) || !validCoast(p) || !validCity(p) || !validTable(p) || !validAgain(p) || !validHomes(p) || !validCottage(p) || !validCompany(p) || !validClub(p) || p->bells & ~FIRST_BELLS || p->moreBells & ~MORE_BELLS || !validCalls(p) || !validFarCalls(p) || !validWilds(p) || !validFinery(p) || (unsigned)p->followArea > AREAS || (p->followArea && (p->followFlag || p->followPlace || p->followWork)) || !validJobs(p) || !validName(p))
         return false;
 #define CHECK(n, m)                                                                                \
     if ((unsigned)p->n > m)                                                                        \
@@ -379,9 +379,10 @@ enum {
     FERRY_CHANNEL = 0x20008f, // Keep 8e for the historical next-field check
     GARDEN_MINUTE = 0x200091, // 90 stays unknown to the previous reader
     SLIP_ROLL = 0x200093, // 92 remains the future-field probe for the garden
+    SMALL_TRACK = 0x200095, // 94 remains the unknown-field probe for Trestle
     PILOT_SLEEVE = 0x200097, // 96 stays unknown to the Farstep reader
     PEAR_TABLE = 0x200099, // 98 is the unknown-field fixture for Threads Together
-    SMALL_TRACK = 0x200095, // 94 remains the unknown-field probe for Trestle
+    OVEN_POST = 0x20009b, // 9a detects unknown fields in Home by Supper
     FINERY_WORN = 0x210001,
     AREA_FOLLOWED = 0x210002,
     SWEET_TILL = 0x210003,
@@ -423,18 +424,35 @@ static uint32_t crc(Buf *b) {
     }
     return ~c;
 }
+// Optional, single-word chapters from the Long Table onwards. Keep tag
+// numbers stable. The same list counts, reads and writes in wire order.
+#define JOURNEY_WORDS(X)                                                                       \
+    X(LONG_TABLE, passage, PASSAGE_BITS)                                                       \
+    X(FERRY_CHANNEL, tallrain, RAIN_BITS)                                                      \
+    X(GARDEN_MINUTE, sundrift, SANDS_BITS)                                                     \
+    X(SLIP_ROLL, quay, QUAY_BITS)                                                              \
+    X(SMALL_TRACK, farstep, STEP_BITS)                                                         \
+    X(PILOT_SLEEVE, sleeve, SLEEVE_BITS)                                                       \
+    X(PEAR_TABLE, pearYard, PEAR_BITS)                                                         \
+    X(OVEN_POST, ashbank, ASHBANK_BITS)
 #define ONE(n, m) +1
 #define PAIR(id, n, m) +2
 enum {
     FORMAT = 29,
     DATA = 3 FIELDS(ONE),
     PREF = 0 SETS(ONE),
-    // Eleven stories, two regions, flag, two seams, book, sketch, tailoring,
-    // partnership, dispatch, leads, visited and copied words, active place and sign route.
-    TAGGED = 4 + 3 + 1 + 11 + 2 + 6 + 2 + STORY_WORDS + COUNT(((Save *)0)->visited) +
-        COUNT(((Save *)0)->roads) + 2 + (FIELD_PAGES / 2) + 3 + WING_PAGES + FIND_WORDS + 2 +
-        COUNT(((Save *)0)->valves) + JOB_SLOTS + 2 + LEDGER_LINES + 4 + ROAD_PAGES + 4 + 2 + 2 + 3 + 1 + 1 + 1 + 1 + 1 + 2 + 3 + 4 + 5 + 1 + 7 + WILD_PAGES + 1 + NEWS_WORDS + 32 + LATER_TUNES + 2 * (MORE_FOLK + LAST_FOLK) + FAR_WORDS + 17 + 8,
-    MAX_DATA = DATA PROGRESS(PAIR) + 2 * (CONTACTS + TAGGED + MAP_FLAGS + FURNITURE_IDS - 1),
+    // Count every optional pair, including unused words beyond today's
+    // people and tune catalogues. The older one-off fields are checked
+    // against the writer by tests/checkplan.py.
+    SINGLE_TAGS = 119,
+    // Names, March fish, club, tunes, nine friends, tills.
+    FIXED_ARRAY_TAGS = 2 + 2 + 5 + 2 + 2 + 3,
+    ARRAY_TAGS = CONTACTS + MAP_FLAGS + STORY_WORDS + 2 * NEAR_WORDS + 3 * FAR_WORDS +
+        (WAGON_SEAM - NEW_SEAM + 1) + (FURNITURE_IDS - 1) + FIELD_PAGES / 2 + WING_PAGES +
+        ROAD_PAGES + WILD_PAGES + FIND_WORDS + COUNT(((Save *)0)->valves) + JOB_SLOTS +
+        LEDGER_LINES + FISH_WORDS + NEWS_WORDS + 2 * FOLK_WORDS + HEARD_WORDS + LATER_TUNES,
+    TAGGED = SINGLE_TAGS + FIXED_ARRAY_TAGS + ARRAY_TAGS,
+    MAX_DATA = DATA PROGRESS(PAIR) JOURNEY_WORDS(PAIR) + 2 * TAGGED,
     MAX_PREF = PREF PREFERENCES(PAIR)
 };
 #undef PAIR
@@ -463,7 +481,7 @@ _Static_assert(CHAIR_BIT == 75 && OUT_BIT == 75 && SUPPER_BIT == 84,
                "Reserve separate words for more news or outings. Keep historical bits in place.");
 _Static_assert(NEWS_HISTORY + NEWS_WORDS <= FOLK_MET && EVERYBODY_HEARD + HEARD_WORDS <= 0x200048,
                "Do not run into the next set of story tags");
-_Static_assert(LAST_FOLK_MET + 2 * LAST_FOLK < REED_RECORD && SHUTTLE_BEST < DRAGON_STAY && DRAGON_STAY < DRAGON_ROOM && DRAGON_ROOM < NIGHT_DELIVERY && NIGHT_DELIVERY < RIVER_BOOK && RIVER_BOOK < WEST_WINDOW && WEST_WINDOW < WEST_YARD && WEST_YARD < FOX_THREAD && FOX_THREAD < THIRD_CUP && THIRD_CUP < HOUSE_LIGHTS && HOUSE_LIGHTS < LATER_XP && LATER_XP < WATER_SCHOOL && WATER_SCHOOL < TIME_HERE && TIME_HERE < TIME_ACTIVE && TIME_ACTIVE < SECOND_HAMMER && SECOND_HAMMER < SPARE_ROLL && SPARE_ROLL < FAIR_TICKET && FAIR_TICKET < LONG_TABLE && LONG_TABLE < FERRY_CHANNEL && FERRY_CHANNEL < GARDEN_MINUTE && GARDEN_MINUTE < SLIP_ROLL && SLIP_ROLL < SMALL_TRACK && SMALL_TRACK < PILOT_SLEEVE && PILOT_SLEEVE < PEAR_TABLE && PEAR_TABLE < FINERY_WORN,
+_Static_assert(LAST_FOLK_MET + 2 * LAST_FOLK < REED_RECORD && SHUTTLE_BEST < DRAGON_STAY && DRAGON_STAY < DRAGON_ROOM && DRAGON_ROOM < NIGHT_DELIVERY && NIGHT_DELIVERY < RIVER_BOOK && RIVER_BOOK < WEST_WINDOW && WEST_WINDOW < WEST_YARD && WEST_YARD < FOX_THREAD && FOX_THREAD < THIRD_CUP && THIRD_CUP < HOUSE_LIGHTS && HOUSE_LIGHTS < LATER_XP && LATER_XP < WATER_SCHOOL && WATER_SCHOOL < TIME_HERE && TIME_HERE < TIME_ACTIVE && TIME_ACTIVE < SECOND_HAMMER && SECOND_HAMMER < SPARE_ROLL && SPARE_ROLL < FAIR_TICKET && FAIR_TICKET < LONG_TABLE && LONG_TABLE < FERRY_CHANNEL && FERRY_CHANNEL < GARDEN_MINUTE && GARDEN_MINUTE < SLIP_ROLL && SLIP_ROLL < SMALL_TRACK && SMALL_TRACK < PILOT_SLEEVE && PILOT_SLEEVE < PEAR_TABLE && PEAR_TABLE < OVEN_POST && OVEN_POST < FINERY_WORN,
                "Leave room for the 1.34 probe and the two courses");
 _Static_assert(FIRST_FOLK == 4 && MORE_FOLK == 4 && LAST_FOLK == 8,
                "Allocate a fresh pair of people ranges after 512");
@@ -749,62 +767,17 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 r->p.heard[tag - EVERYBODY_HEARD] = value;
                 continue;
             }
-            if (tag == PEAR_TABLE) {
-                if (value & ~(unsigned)PEAR_BITS)
-                    return -2;
-                if (!value)
-                    return -1;
-                r->p.pearYard = value;
-                continue;
+#define READ_JOURNEY(id, field, mask)                                                          \
+            if (tag == id) {                                                                   \
+                if (value & ~(unsigned)(mask))                                                 \
+                    return -2;                                                                 \
+                if (!value)                                                                    \
+                    return -1;                                                                 \
+                r->p.field = value;                                                            \
+                continue;                                                                      \
             }
-            if (tag == PILOT_SLEEVE) {
-                if (value & ~(unsigned)SLEEVE_BITS)
-                    return -2;
-                if (!value)
-                    return -1;
-                r->p.sleeve = value;
-                continue;
-            }
-            if (tag == SMALL_TRACK) {
-                if (value & ~(unsigned)STEP_BITS)
-                    return -2;
-                if (!value)
-                    return -1;
-                r->p.farstep = value;
-                continue;
-            }
-            if (tag == SLIP_ROLL) {
-                if (value & ~(unsigned)QUAY_BITS)
-                    return -2;
-                if (!value)
-                    return -1;
-                r->p.quay = value;
-                continue;
-            }
-            if (tag == GARDEN_MINUTE) {
-                if (value & ~(unsigned)SANDS_BITS)
-                    return -2;
-                if (!value)
-                    return -1;
-                r->p.sundrift = value;
-                continue;
-            }
-            if (tag == FERRY_CHANNEL) {
-                if (value & ~(unsigned)RAIN_BITS)
-                    return -2;
-                if (!value)
-                    return -1;
-                r->p.tallrain = value;
-                continue;
-            }
-            if (tag == LONG_TABLE) {
-                if (value & ~(unsigned)PASSAGE_BITS)
-                    return -2;
-                if (!value)
-                    return -1;
-                r->p.passage = value;
-                continue;
-            }
+            JOURNEY_WORDS(READ_JOURNEY)
+#undef READ_JOURNEY
             if (tag == FAIR_TICKET) {
                 if (value & ~(unsigned)THURSDAY_BITS)
                     return -2;
@@ -2624,34 +2597,13 @@ static int accessSlot(int slot, Record *val, bool putIt) {
             put(&b, FAIR_TICKET);
             put(&b, val->p.thursday);
         }
-        if (val->p.passage) {
-            put(&b, LONG_TABLE);
-            put(&b, val->p.passage);
+#define WRITE_JOURNEY(id, field, mask)                                                         \
+        if (val->p.field) {                                                                    \
+            put(&b, id);                                                                       \
+            put(&b, val->p.field);                                                             \
         }
-        if (val->p.tallrain) {
-            put(&b, FERRY_CHANNEL);
-            put(&b, val->p.tallrain);
-        }
-        if (val->p.sundrift) {
-            put(&b, GARDEN_MINUTE);
-            put(&b, val->p.sundrift);
-        }
-        if (val->p.quay) {
-            put(&b, SLIP_ROLL);
-            put(&b, val->p.quay);
-        }
-        if (val->p.farstep) {
-            put(&b, SMALL_TRACK);
-            put(&b, val->p.farstep);
-        }
-        if (val->p.sleeve) {
-            put(&b, PILOT_SLEEVE);
-            put(&b, val->p.sleeve);
-        }
-        if (val->p.pearYard) {
-            put(&b, PEAR_TABLE);
-            put(&b, val->p.pearYard);
-        }
+        JOURNEY_WORDS(WRITE_JOURNEY)
+#undef WRITE_JOURNEY
         if (val->p.dressed) {
             put(&b, FINERY_WORN);
             put(&b, val->p.dressed);

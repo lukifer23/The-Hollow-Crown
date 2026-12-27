@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [Beyond the white ridge](gallery/ashbank.md) | Smoke running backwards, the high road and the brass lark |
 | [The Art Pass](gallery/art-pass.md) | Before and after on a Tekko. The old street, a dragon at the baths and a line of shells |
 | [The Dragon Roads](gallery/dragon-roads.md) | Lessons on Hop Hill, warm baths, a little school and a storm |
 | [At sea, overhead and under the lake](gallery/beyond.md) | A flying teapot, a street on the ceiling and a town under water |

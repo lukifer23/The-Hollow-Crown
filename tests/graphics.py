@@ -877,6 +877,33 @@ def first_supper(frames):
     list(room_budget(supper_budget(frames)))
 
 
+def ash_budget(frames, road):
+    # Each location is revisited. Its static room should be drawn once,
+    # then retained while the windows, oven, taps, dog and weather change.
+    for_town = {137: [0, 0, 0], 138: [0, 0, 0]}
+    peaks = [0, 0, 0, 0]
+    for row in frames:
+        area = int(row["render_area"])
+        if area in for_town:
+            assert int(row["static_tris"]) and not int(row["gate_pending"])
+            count = for_town[area]
+            count[0] += int(row["room_built"])
+            count[1] += int(row["room_hit"])
+            count[2] += row["page"] == "115"
+            for i, col in enumerate(("tris", "actor_tris", "calls", "room_bytes")):
+                peaks[i] = max(peaks[i], int(row[col]))
+        yield row
+    assert all(builds == 1 and hits >= 2 and views >= 10
+               for builds, hits, views in for_town.values()), for_town
+    assert for_town[138][2] >= (600 if road else 40), for_town
+    assert all(0 < x <= limit for x, limit in zip(peaks, (14200, 7200, 12, 256*1024))), peaks
+    print("PASS Ashbank and Cinder Cut, builds, hits, views and peaks", for_town, peaks)
+
+
+def gallery_trip(frames):
+    list(room_budget(ash_budget(frames, False)))
+
+
 def room_journey(frames):
     builds=hits=drops=0
     evicted = []
@@ -890,7 +917,7 @@ def room_journey(frames):
         river = [area for victim, area in evicted if victim == 131]
         assert len(river) == 1 and river[0] in (132,133,134,135), river
         print("PASS Tallrain evicted for", river[0], "and restored once on the return from Farstep")
-        yield from supper_budget(sleeve_budget(rows, True))
+        yield from ash_budget(supper_budget(sleeve_budget(rows, True)), True)
 
     for area,built,hit,drop in room_budget(to_the_tangle(), evicted):
         builds+=built
@@ -940,8 +967,21 @@ case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGol
                 "walkingFruit", "littleFerry", "firstStroke", "nextLoaf", "breadAboard", "ferryPost",
                 "clockStove", "coldPot", "threeCooks", "stillHot", "theLastPlace", "ourWatch",
                 "homeBySupper", "roundTheTable", "companyForOne", "afterThePlates",
-                "onAnotherNight", "marnsNews", "allSeventySix"),
+                "onAnotherNight", "marnsNews", "allSeventySix",
+                "whiteGutters", "breadStory", "townPipes", "theKeeper", "theCut", "waxSeal",
+                "brassCollar", "catchLesson", "waitOnTheRoad", "ridgeRetry", "ridgeIce",
+                "headDown", "ridgeGuard", "ridgeStrike", "sweepWarning", "lateFork", "bagHedge",
+                "mailThrough", "uphillPost", "ovenCold", "aWarmBrick", "borrowedCoals", "hotDrain",
+                "breadRisen", "larkOnTheDoor", "twoLoaves", "firstCrust", "ringBender",
+                "holdsLonger", "ondrasTongs", "warmAgain", "allSeventySeven"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True,metrics=room_journey)
+high_road = {name: case[name] for name in (
+                "whiteGutters", "breadStory", "townPipes", "theKeeper", "theCut", "waxSeal",
+                "brassCollar", "catchLesson", "waitOnTheRoad", "ridgeRetry", "ridgeIce",
+                "headDown", "ridgeGuard", "ridgeStrike", "sweepWarning", "lateFork", "bagHedge",
+                "mailThrough", "uphillPost", "ovenCold", "aWarmBrick", "borrowedCoals", "hotDrain",
+                "breadRisen", "larkOnTheDoor", "twoLoaves", "firstCrust", "ringBender",
+                "holdsLonger", "ondrasTongs", "warmAgain", "allSeventySeven")}
 assert case["allSeventy"].tobytes() != case["allSixtyNine"].tobytes()
 assert case["allSeventyOne"].tobytes() != case["allSeventy"].tobytes()
 assert case["allSeventyThree"].tobytes() != case["allSeventyTwo"].tobytes()
@@ -3317,6 +3357,51 @@ least(late_pear,"onAnotherNight",(213,174,366,212),lambda r,g,b:g>88 and b>98 an
 least(late_pear,"allSeventySix",(72,302,269,339),new_metal,180)
 assert late_pear["allSeventySix"].tobytes() != late_pear["allSeventyFive"].tobytes()
 print("PASS four kitchens, a ride home, two suppers and 76 stories")
+
+covered = capture(("ridgeBeyond whiteGutters breadStory townPipes beforeTheBell smokeTurns lastChimney "
+                    "palaceLit aWarmBrick redSide ovenCold frozenFlue theKeeper theCut waxSeal "
+                    "brassCollar galleryPipes threeTwos wicksAlight fourWarm denWhistle anEarComesUp "
+                    "uphillPost threeCorks waxPractice borrowedCoals hotDrain breadRisen larkOnTheDoor "
+                    "twoLoaves firstCrust ringBender holdsLonger warmAgain").split(),
+                  route="build/warmbrick.txt", index="build/warmbrick-points.txt", width=480,
+                  verify=True, metrics=gallery_trip)
+
+# At six the light leaves the street before the last pair of windows
+# opens. No camera corrections in the recording during that handoff.
+def window_gold(r, g, b):
+    return r>140 and g>102 and r>b+48
+
+tower = (345,81,398,208)
+windows = [pixels_in(covered[name], tower, window_gold)
+           for name in ("smokeTurns","lastChimney","palaceLit")]
+assert windows[0]<20 and windows[1]>500 and windows[2]>windows[1]+300, windows
+for x in (348,373):
+    for y in (85,110,135,160,185):
+        least(covered,"palaceLit",(x,y,x+17,y+21),window_gold,55)
+street = (0,245,62,277)
+least(covered,"smokeTurns",street,window_gold,70)
+assert pixels_in(covered["palaceLit"],street,window_gold)<10
+least(covered,"threeTwos",(36,301,610,329),new_metal,1400)
+least(covered,"redSide",(276,233,374,282),lambda r,g,b:b>125 and abs(r-g)<18,1000)
+least(covered,"anEarComesUp",(167,83,497,267),lambda r,g,b:r>86 and r>g+28 and g>b+9,3500)
+assert covered["brassCollar"].tobytes() != covered["threeCorks"].tobytes()
+for view in (covered,high_road):
+    assert view["borrowedCoals"].tobytes()!=view["hotDrain"].tobytes()
+    assert view["ringBender"].tobytes()!=view["holdsLonger"].tobytes()
+    least(view,"larkOnTheDoor",(385,88,559,225),window_gold,3000)
+    # Both hands in the flour and the bird above them, clear of the text.
+    hand = lambda r,g,b:r>68 and r>g+18 and g>b+5
+    least(view,"larkOnTheDoor",(265,238,370,264),hand,250)
+    for x in (280,328):
+        least(view,"larkOnTheDoor",(x,239,x+34,263),hand,125)
+    least(view,"larkOnTheDoor",(303,41,363,90),window_gold,530)
+# Line of attack, tail radius and living guard must be legible in motion.
+least(high_road,"lateFork",(353,158,437,284),lambda r,g,b:b>136 and b>r+27 and g>r+12,65)
+least(high_road,"sweepWarning",(197,143,381,304),window_gold,250)
+least(high_road,"bagHedge",(329,243,484,320),lambda r,g,b:g>90 and g>r+18 and g>b+12,160)
+least(high_road,"allSeventySeven",(72,302,379,339),new_metal,270)
+assert high_road["allSeventySeven"].tobytes()!=late_pear["allSeventySix"].tobytes()
+print("PASS Ashbank, all ten windows, the gallery, three charges and 77 stories")
 
 if presentation is not None:
     presentation.finish()

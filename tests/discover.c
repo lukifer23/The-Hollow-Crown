@@ -124,6 +124,8 @@ int leadsTo(int site) {
             p.minuteCase = CASE_BEGUN;
         p.x = sites[site].x, p.z = sites[site].z;
         p.riding = 0;
+        if (p.area == ASHBANK || p.area == CINDER_CUT)
+            p.ashbank = FOUND_ASHBANK | (p.area == CINDER_CUT ? FOUND_CUT : 0);
         if (site == PEAR_DOOR || site == PEAR_OUT)
             supperVisitFixture(&p, p.area);
         if (site == STEP_HORN) {
@@ -816,6 +818,20 @@ static void stepsAgree(Save p, int *stories) {
                 assert(at == OSIER_TOWN && star == OSIER_TOWN && t->site == DIVER_JETTY);
                 break;
             }
+            if (quest == Q_ASHBANK && ashOpen(&p) && !p.ashbank && step->site == WHITE_ARCH) {
+                assert(at == EMBERFALL && star == EMBERFALL && t->site == WHITE_ARCH);
+                assert(wayTo(step->site) == ASHBANK);
+                ashVisit(&g, step->site);
+                assert(g.p.area == ASHBANK && questStep(&g, quest)->site == WINNOW);
+                break;
+            }
+            if (quest == Q_ASHBANK && ashOpen(&p) && step->site == ASH_ROAD && !(p.ashbank & FOUND_CUT)) {
+                assert(at == ASHBANK && star == ASHBANK && t->site == ASH_ROAD);
+                assert(wayTo(step->site) == CINDER_CUT);
+                ashVisit(&g, step->site);
+                assert(g.p.area == CINDER_CUT && questStep(&g, quest)->site == SENNET);
+                break;
+            }
             if (quest == Q_MINUTE && !p.minuteCase && step->site == WEST_DOOR) {
                 assert(at == KINGS_REST && star == KINGS_REST && t->site == WEST_DOOR);
                 break;
@@ -911,6 +927,8 @@ static Save mapVisit(int area) {
         scalesOpen(&p,area);
     if (aboardShip(area) || area == TALLRAIN || area == TRESTLE || area == FARSTEP || area == SUNDRIFT || area == UNDERGLASS)
         sailingVisit(&p, area);
+    if (area == ASHBANK || area == CINDER_CUT)
+        p.ashbank = FOUND_ASHBANK | (area == CINDER_CUT ? FOUND_CUT : 0);
     if (area == PEAR_YARD)
         supperVisitFixture(&p, area);
     if (area == DRILL_YARD)
@@ -958,6 +976,10 @@ void spotChecks(void) {
     assert(wayTo(SHIP_STAIR) == GALLEY && wayTo(GALLEY_STAIR) == SHIP_DECK);
     assert(wayTo(SAND_CHART) == SUNDRIFT && wayTo(SAND_PIER) == SHIP_DECK);
     assert(leadsTo(SAND_CHART) == SUNDRIFT);
+    assert(wayTo(WHITE_ARCH) == ASHBANK && leadsTo(WHITE_ARCH) == ASHBANK);
+    assert(wayTo(ASH_OUT) == EMBERFALL && leadsTo(ASH_OUT) == EMBERFALL);
+    assert(wayTo(ASH_ROAD) == CINDER_CUT && leadsTo(ASH_ROAD) == CINDER_CUT);
+    assert(wayTo(CUT_OUT) == ASHBANK && leadsTo(CUT_OUT) == ASHBANK);
     assert(wayTo(DOOR)==INN && wayTo(RETURN)==FIELD);
     assert(leadsTo(DOOR)==INN && leadsTo(RETURN)==FIELD);
     assert(wayTo(PEAR_DOOR)==PEAR_YARD && wayTo(PEAR_OUT)==INN);

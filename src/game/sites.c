@@ -115,6 +115,8 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [OLD_ROAD] = {"The Old Post Road", ROAD_WIDE, ROAD_DEEP, false},
                              [NURSERY] = {"The willow nursery", 13, 16, true},
                              [SHIP_DECK] = {"The Long Table", 6, 14, true},
+                             [ASHBANK] = {"Ashbank", 11.5f, 14, false},
+                             [CINDER_CUT] = {"The Cinder Cut", 12, 14, false},
                              [PEAR_YARD] = {"Marn's pear yard", 10, 11, false},
                              [FARSTEP] = {"Farstep", STEP_EAST, STEP_NORTH, false},
                              [TRESTLE] = {"Trestle", PILE_X, PILE_Z, false},
@@ -977,6 +979,22 @@ const Site sites[SITES] = {
     [TIDE_BELL] = {TRESTLE, 0, 6.5f, 0xffda6d, "Tide bell  /  Change the tide", ""},
     [BUNTING] = {TRESTLE, -16.5f, 12.1f, 0xfb8088, "Red thread  /  Free scraps", ""},
     [SHIP_NAMES] = {TRESTLE, 0, 18.3f, 0xffdea4, "Boat on the stocks", ""},
+    [WHITE_ARCH] = {EMBERFALL, -9.18f, -16.42f, 0xffeed3, "White arch   /   Ashbank", ""},
+    [ASH_OUT] = {ASHBANK, 0, -12.84f, 0xffaf67, "Back to Emberfall", ""},
+    [WINNOW] = {ASHBANK, -5.15f, .16f, 0xffca6a, "Winnow  /  Baker", ""},
+    [LINT] = {ASHBANK, -2.67f, .59f, 0x8adacc, "Lint  /  One warm brick", ""},
+    [SOOT_PIPE] = {ASHBANK, 6.56f, -4.35f, 0xd8bcda, "Soot on the sill", ""},
+    [TOWER_PLATE] = {ASHBANK, 4.74f, 5.64f, 0xfed369, "The Queen's measure", ""},
+    [BREAD_OVEN] = {ASHBANK, -6.08f, 4.94f, 0xff9551, "Winnow's oven", ""},
+    [ASH_ROAD] = {ASHBANK, 0, 12.72f, 0xffc962, "Ridge and sheltered gallery", ""},
+    [COPPER_JIG] = {ASHBANK, -6.48f, -4.44f, 0x78d4bf, "The ring bender", ""},
+    [CUT_OUT] = {CINDER_CUT, 0, -12.8f, 0xffcf70, "Back to Ashbank", ""},
+    [SENNET] = {CINDER_CUT, -.37f, -6.88f, 0xffda78, "Sennet  /  Ridge post", ""},
+    [WEST_TAP] = {CINDER_CUT, -7.45f, -4.18f, 0x9bdecd, "One notch  /  Wicks", ""},
+    [EAST_TAP] = {CINDER_CUT, -7.45f, 2.31f, 0xffbf59, "Two notches  /  Den", ""},
+    [STOVE_TAP] = {CINDER_CUT, -6.07f, 8.36f, 0xe7905f, "Brass crossover", ""},
+    [DOG_GATE] = {CINDER_CUT, 4.45f, -2.93f, 0xff8770, "Face Turnspit  /  Danger", ""},
+    [ASH_WATCH] = {ASHBANK, 3.84f, -7.17f, 0xbae2ed, "Wait for the bell", ""},
     [PEAR_DOOR] = {INN, -3.12f, -4.24f, 0x92cd60, "The green door", ""},
     [PEAR_OUT] = {PEAR_YARD, 0, -9.85f, 0xfbc76f, "Back to the Copper Kettle", ""},
     [SUPPER_HEAD] = {PEAR_YARD, 0, -3.53f, 0xf4bc49, "Pip's little boat", ""},
@@ -1933,6 +1951,10 @@ Site liveSite(const Game *g, int id) {
     static const char *const within[PARLORS] = {"Into the white windmill", "Into the Sock Mill", "Into the Crumb Bakery", "Into the lute maker's", "Into Raincoat Row", "Into the bookbinder's",
                                                 "Into the Three Buckets", "Into the Knock-Knock House"};
     Site s = siteNow(g, id);
+    if (g && id==ASH_WATCH && (g->p.ashbank&STOOD_WATCH))
+        s.name="The evening bench";
+    if (g && id==DOG_GATE && (g->p.ashbank&MAIL_THROUGH))
+        s.name="Turnspit   /   Practice";
     if (g && id==MAUD && g->maud.station) {
         s.x=g->maud.at.x;
         s.z=g->maud.at.z;
@@ -1956,5 +1978,5 @@ Site liveSite(const Game *g, int id) {
     return s;
 }
 bool openAir(int area) {
-    return area == PEAR_YARD || area == FARSTEP || area == TRESTLE || area == SUNDRIFT || area == TALLRAIN || area == SHIP_DECK || area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == OSIER_TOWN || area == SNOW_FAIR || area == HOP_HILL || area == OLD_ROAD || area == WARM_ROCK || area == BACK_YARD || area == HIGH_TIDE || hollowOf(area) >= 0;
+    return area == ASHBANK || area == CINDER_CUT || area == PEAR_YARD || area == FARSTEP || area == TRESTLE || area == SUNDRIFT || area == TALLRAIN || area == SHIP_DECK || area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == OSIER_TOWN || area == SNOW_FAIR || area == HOP_HILL || area == OLD_ROAD || area == WARM_ROCK || area == BACK_YARD || area == HIGH_TIDE || hollowOf(area) >= 0;
 }

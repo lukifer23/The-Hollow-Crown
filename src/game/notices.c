@@ -8,6 +8,8 @@ typedef struct {
 static const Notice notices[] = {
     [Q_STARS] = {"There's a bit of the night with NO STARS IN IT. Rime keeps staring at it. She's packed a lunch. Could somebody come up?   - Yara",
                  "On the White Spine, ask Yara about the gap in the stars."},
+    [Q_ASHBANK] = {"WANTED. Someone good with chimneys. Mine has learnt to breathe in. White arch in Emberfall.   - Winnow",
+                   "In the White Spine, follow the warmth into Emberfall."},
     [Q_SUPPER] = {"HOT MEAL WANTED. Must go round corners. Apply to the green door inside the Copper Kettle.   - Pip",
                   "Sail with Nettle. Go inside Marn's inn in Brindlewick."},
     [Q_SLEEVE] = {"FOUR INVITATIONS. All addressed to the person who has to stay behind. See my button tin in the Tangle.   - Nettle",

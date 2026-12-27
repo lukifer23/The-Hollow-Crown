@@ -2,12 +2,21 @@
 #include "memories.h"
 #include "room.h"
 
+// Once the arch has opened, the ridge remains an independent invitation.
+static bool withArch(StoryPages actual, StoryPages expected) {
+    assert(ashOpen(&g.p) && !hasPage(expected, Q_ASHBANK));
+    addPage(&expected,Q_ASHBANK);
+    return samePages(actual,expected);
+}
+
 // Start as the child who followed Fox before ever meeting the bellkeeper.
 // Play on using a single ordinary save. No inserted currency, quest flags,
 // time skips, position changes or character resets between adventures.
 // Cobb's case is available from the cottage, in parallel with every
 // later invitation. It stays open until we come home after the night run.
 static bool withCase(StoryPages actual, StoryPages expected) {
+    if (ashOpen(&g.p))
+        addPage(&expected,Q_ASHBANK);
     if (voyageOpen(&g.p))
         addPage(&expected,Q_VOYAGE);
     if (thursdayOpen(&g.p))
@@ -950,31 +959,31 @@ void odysseyWalk(void) {
     assert(withCase(pendingStories(&g.p), onePage(Q_MINUTE)));
     caseWalk(false);
     reached(Q_CASE);
-    assert(samePages(pendingStories(&g.p), withoutPages(firstPages(Q_VOYAGE+1), firstPages(Q_MINUTE))));
+    assert(withArch(pendingStories(&g.p), withoutPages(firstPages(Q_VOYAGE+1), firstPages(Q_MINUTE))));
     ringFor(MAP_CITY);
     westWalk(false);
     reached(Q_MINUTE);
-    assert(samePages(pendingStories(&g.p), withoutPages(firstPages(Q_VOYAGE+1), firstPages(Q_TRIALS))));
+    assert(withArch(pendingStories(&g.p), withoutPages(firstPages(Q_VOYAGE+1), firstPages(Q_TRIALS))));
     ringFor(MAP_OWLHOLD);
     yardWalk(false);
     reached(Q_TRIALS);
     ringFor(MAP_VALE);
-    assert(samePages(pendingStories(&g.p), withoutPages(firstPages(Q_VOYAGE+1), firstPages(Q_POCKETS))));
+    assert(withArch(pendingStories(&g.p), withoutPages(firstPages(Q_VOYAGE+1), firstPages(Q_POCKETS))));
     pocketsWalk(false);
     reached(Q_POCKETS);
-    assert(samePages(pendingStories(&g.p), withoutPages(firstPages(Q_VOYAGE+1), firstPages(Q_THIRD))));
+    assert(withArch(pendingStories(&g.p), withoutPages(firstPages(Q_VOYAGE+1), firstPages(Q_THIRD))));
     thirdWalk(false);
     reached(Q_THIRD);
-    assert(samePages(pendingStories(&g.p), withoutPages(firstPages(Q_VOYAGE+1), firstPages(Q_CURTAIN))));
+    assert(withArch(pendingStories(&g.p), withoutPages(firstPages(Q_VOYAGE+1), firstPages(Q_CURTAIN))));
     curtainWalk(false);
     reached(Q_CURTAIN);
-    assert(samePages(pendingStories(&g.p), withoutPages(firstPages(Q_VOYAGE+1), firstPages(Q_SCHOOL))));
+    assert(withArch(pendingStories(&g.p), withoutPages(firstPages(Q_VOYAGE+1), firstPages(Q_SCHOOL))));
     millraceWalk(false);
     reached(Q_SCHOOL);
-    assert(samePages(pendingStories(&g.p), withoutPages(firstPages(Q_VOYAGE+1),firstPages(Q_HAMMER))));
+    assert(withArch(pendingStories(&g.p), withoutPages(firstPages(Q_VOYAGE+1),firstPages(Q_HAMMER))));
     hammerWalk(false);
     reached(Q_HAMMER);
-    assert(samePages(pendingStories(&g.p),joinPages(onePage(Q_THURSDAY),onePage(Q_VOYAGE))));
+    assert(withArch(pendingStories(&g.p),joinPages(onePage(Q_THURSDAY),onePage(Q_VOYAGE))));
     // The walk from the sea takes us into a new morning. Keep the old
     // stopping point as well as checking the next guest after the fair.
     assert(g.p.sunrises == 16 && roostGuest(&g.p) == KIND_RUSTY && !roostTray(&g.p));
@@ -984,7 +993,7 @@ void odysseyWalk(void) {
     assert(g.p.sunrises == 17 && roostGuest(&g.p) == KIND_FIZZ && !roostTray(&g.p));
     reached(Q_THURSDAY);
     assert(samePages(finishedStories(&g.p), firstPages(Q_THURSDAY+1)));
-    assert(samePages(pendingStories(&g.p), onePage(Q_VOYAGE)));
+    assert(withArch(pendingStories(&g.p), onePage(Q_VOYAGE)));
     assert(g.p.xp == 9947 && g.p.gold == 1026);
     press(SELECT);
     press(SHOT);
@@ -997,11 +1006,11 @@ void odysseyWalk(void) {
     reached(Q_VOYAGE);
     assert(g.p.xp == 10052 && g.p.gold == 1026);
     assert(samePages(finishedStories(&g.p), firstPages(Q_TALLRAIN)));
-    assert(samePages(pendingStories(&g.p), onePage(Q_TALLRAIN)));
+    assert(withArch(pendingStories(&g.p), onePage(Q_TALLRAIN)));
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_TALLRAIN &&
-           samePages(g.index.missing,onePage(Q_TALLRAIN)));
+           withArch(g.index.missing,onePage(Q_TALLRAIN)));
     mark("allSeventy");
     press(B);
     press(B);
@@ -1009,11 +1018,11 @@ void odysseyWalk(void) {
     reached(Q_TALLRAIN);
     assert(g.p.xp == 10167 && g.p.gold == 1026-pitchCost(&g.p));
     assert(samePages(finishedStories(&g.p), firstPages(Q_SUNDRIFT)));
-    assert(samePages(pendingStories(&g.p), onePage(Q_SUNDRIFT)));
+    assert(withArch(pendingStories(&g.p), onePage(Q_SUNDRIFT)));
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_SUNDRIFT &&
-           samePages(g.index.missing, onePage(Q_SUNDRIFT)));
+           withArch(g.index.missing, onePage(Q_SUNDRIFT)));
     mark("allSeventyOne");
     press(B);
     press(B);
@@ -1021,11 +1030,11 @@ void odysseyWalk(void) {
     reached(Q_SUNDRIFT);
     assert(g.p.xp == 10287 && g.p.gold == 1026-pitchCost(&g.p));
     assert(samePages(finishedStories(&g.p), firstPages(Q_TRESTLE)));
-    assert(samePages(pendingStories(&g.p), onePage(Q_TRESTLE)));
+    assert(withArch(pendingStories(&g.p), onePage(Q_TRESTLE)));
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_TRESTLE &&
-           samePages(g.index.missing, onePage(Q_TRESTLE)));
+           withArch(g.index.missing, onePage(Q_TRESTLE)));
     mark("allSeventyTwo");
     press(B);
     press(B);
@@ -1033,11 +1042,11 @@ void odysseyWalk(void) {
     reached(Q_TRESTLE);
     assert(g.p.xp == 10412 && g.p.gold == 1026-pitchCost(&g.p)-ribbonCost(&g.p));
     assert(samePages(finishedStories(&g.p), firstPages(Q_FARSTEP)));
-    assert(samePages(pendingStories(&g.p), onePage(Q_FARSTEP)));
+    assert(withArch(pendingStories(&g.p), onePage(Q_FARSTEP)));
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_FARSTEP &&
-           samePages(g.index.missing, onePage(Q_FARSTEP)));
+           withArch(g.index.missing, onePage(Q_FARSTEP)));
     mark("allSeventyThree");
     press(B);
     press(B);
@@ -1047,11 +1056,11 @@ void odysseyWalk(void) {
     reached(Q_FARSTEP);
     assert(g.p.xp == 10567 && g.p.gold == 1026-pitchCost(&g.p)-ribbonCost(&g.p));
     assert(samePages(finishedStories(&g.p), firstPages(Q_SLEEVE)));
-    assert(samePages(pendingStories(&g.p), onePage(Q_SLEEVE)));
+    assert(withArch(pendingStories(&g.p), onePage(Q_SLEEVE)));
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_SLEEVE &&
-           samePages(g.index.missing, onePage(Q_SLEEVE)));
+           withArch(g.index.missing, onePage(Q_SLEEVE)));
     mark("allSeventyFour");
     press(B);
     press(B);
@@ -1059,22 +1068,34 @@ void odysseyWalk(void) {
     reached(Q_SLEEVE);
     assert(g.p.xp == 10722 && g.p.gold == 1026-pitchCost(&g.p)-ribbonCost(&g.p));
     assert(samePages(finishedStories(&g.p), firstPages(Q_SUPPER)));
-    assert(samePages(pendingStories(&g.p), onePage(Q_SUPPER)));
+    assert(withArch(pendingStories(&g.p), onePage(Q_SUPPER)));
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_SUPPER &&
-           samePages(g.index.missing, onePage(Q_SUPPER)));
+           withArch(g.index.missing, onePage(Q_SUPPER)));
     mark("allSeventyFive");
     press(B);
     press(B);
     pearWalk(true);
     reached(Q_SUPPER);
     assert((g.p.hop & BROUGHT_ONE) && g.p.xp == 10847 && g.p.gold == 1026-pitchCost(&g.p)-ribbonCost(&g.p));
+    assert(samePages(finishedStories(&g.p), firstPages(Q_ASHBANK)));
+    assert(samePages(pendingStories(&g.p), onePage(Q_ASHBANK)));
+    press(SELECT);
+    press(SHOT);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_ASHBANK &&
+           samePages(g.index.missing,onePage(Q_ASHBANK)));
+    mark("allSeventySix");
+    press(B);
+    press(B);
+    breadWalk(true);
+    reached(Q_ASHBANK);
+    assert(g.p.xp == 10987 && g.p.gold == 1026-pitchCost(&g.p)-ribbonCost(&g.p));
     assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT && !anyPages(g.index.missing));
-    mark("allSeventySix");
+    mark("allSeventySeven");
     press(B);
     press(X);
     assert(g.page == PLAY && strstr(g.msg, "All quests complete"));

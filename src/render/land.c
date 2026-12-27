@@ -417,8 +417,10 @@ void room(int a) {
         innRoom();
     else if (a == INN_CELLAR)
         innCellar();
-    else if (a == EMBERFALL)
+    else if (a == EMBERFALL) {
         emberTown();
+        whiteArch();
+    }
     else if (a == LISTENING_MINE)
         listeningMine();
     else if (a == OLD_WORKINGS)
@@ -483,6 +485,8 @@ void room(int a) {
         hillGround();
     else if (a == SORTING_ROOM)
         officeRoom();
+    else if (a == ASHBANK || a == CINDER_CUT)
+        ashRoom(a);
     else if (a == PEAR_YARD)
         pearRoom();
     else if (a == FARSTEP)

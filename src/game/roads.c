@@ -147,6 +147,19 @@ bool aboardShip(int area) {
 }
 
 const Task *roadTo(int from, int to) {
+    static const Task arch = {0, WHITE_ARCH, "White arch by the waybell"};
+    static const Task soot = {0, ASH_OUT, "Back to Emberfall"};
+    static const Task ravine = {0, ASH_ROAD, "Follow the pipes uphill"};
+    static const Task cut = {0, CUT_OUT, "Back to the bakery"};
+    if (from == CINDER_CUT && to != from)
+        return &cut;
+    if (from == ASHBANK && to != from)
+        return to == CINDER_CUT ? &ravine : &soot;
+    if ((to == CINDER_CUT || to == ASHBANK) && from != to) {
+        if (from == EMBERFALL)
+            return &arch;
+        to = EMBERFALL;
+    }
     static const Task green = {0, PEAR_DOOR, "Green door by the exit"};
     static const Task yardExit = {0, PEAR_OUT, "Through the green door"};
     if (from == PEAR_YARD && to != from)

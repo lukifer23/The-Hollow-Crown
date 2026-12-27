@@ -1,17 +1,17 @@
 # Release evidence
 
-**Latest release** [1.53 · Home by Supper](archive/releases/1.53.md). Long-Road-1.53.tar.gz, 28,021,809 bytes. SHA-256 `7f9b653bcb4e1d82cb727ce01b29b6c1cb02dd4e0189865f081a8d2dc7c6a7d9`.
+**Latest release** [1.54 · The Bread That Wouldn’t Rise](archive/releases/1.54.md). Long-Road-1.54.tar.gz, 28,107,476 bytes. SHA-256 `fa9da4b3c7afe3b796151cf56b92cbdaf4ae092f626d68557855724ba1ba98cf`.
 
-[Release checks and package retry](archive/releases/1.53.md#final-checks) · [Two ways home](archive/releases/1.53.md#the-whole-book) · [The Golden Edition](archive/releases/1.52.md#final-checks) · [The page that moved](archive/releases/1.52.md#finding-the-same-page-twice) · [Seven matched travel tests](archive/releases/1.52.md#cold-and-prepared-arrivals) · [The whole journey](archive/releases/1.52.md#the-whole-journey) · [Earlier failures and retests](archive/releases/1.51.md#what-caught)
+[Release checks and targeted retests](archive/releases/1.54.md#final-checks) · [Both routes through Ashbank](archive/releases/1.54.md#second-handheld) · [1.53 package retry](archive/releases/1.53.md#final-checks) · [Two ways home](archive/releases/1.53.md#the-whole-book) · [The Golden Edition](archive/releases/1.52.md#final-checks) · [The page that moved](archive/releases/1.52.md#finding-the-same-page-twice) · [Seven matched travel tests](archive/releases/1.52.md#cold-and-prepared-arrivals) · [The whole journey](archive/releases/1.52.md#the-whole-journey) · [Earlier failures and retests](archive/releases/1.51.md#what-caught)
 
-The second ran [both supper endings](archive/releases/1.53.md#second-handheld) and 1.52 from separate folders. [It also ran the Glass Coast and sailed with Nettle](archive/releases/1.51.md#second-handheld) from a separate folder, following the [two Farstep runs](archive/releases/1.50.md#second-handheld). It then [launched the installed 1.53 title](archive/releases/1.53.md#installed-on-the-second). [Trestle](archive/releases/1.49.md#second-handheld) · [Garden](archive/releases/1.48.md#second-handheld), [river](archive/releases/1.47.md#second-handheld), [Fair on the original](archive/releases/1.45.md#original-handheld) and [matched travel](archive/releases/1.44b.md#where-time-went). [Device history](TEKKO.md#what-each-unit-ran). The original and second both [ran the two voyages](archive/releases/1.46.md#two-handhelds) in isolation, then [launched 1.46](archive/releases/1.46.md#installed-on-the-original-and-second) from the installed folder.
+The second ran [both Ashbank routes](archive/releases/1.54.md#second-handheld) in isolation with 1.53 still installed. It ran [both supper endings](archive/releases/1.53.md#second-handheld) and 1.52 from separate folders. [It also ran the Glass Coast and sailed with Nettle](archive/releases/1.51.md#second-handheld) from a separate folder, following the [two Farstep runs](archive/releases/1.50.md#second-handheld). After those earlier runs it [launched the installed 1.53 title](archive/releases/1.53.md#installed-on-the-second). [Trestle](archive/releases/1.49.md#second-handheld) · [Garden](archive/releases/1.48.md#second-handheld), [river](archive/releases/1.47.md#second-handheld), [Fair on the original](archive/releases/1.45.md#original-handheld) and [matched travel](archive/releases/1.44b.md#where-time-went). [Device history](TEKKO.md#what-each-unit-ran). The original and second both [ran the two voyages](archive/releases/1.46.md#two-handhelds) in isolation, then [launched 1.46](archive/releases/1.46.md#installed-on-the-original-and-second) from the installed folder.
 
 ## How to check a release
 
 Run these from the repository root. ./build.sh acquires build/.lock on systems with flock. Before writing, inspect held locks and direct make jobs. A file named .lock alone says nothing about ownership. Avoid concurrent generators. Use the [toolchain guide](BUILD.md) and [device procedure](TEKKO.md).
 
 ```sh
-CHECK_SEED=1537 ./build.sh check-release
+CHECK_SEED=1543 ./build.sh check-release
 python3 tests/docs.py
 python3 tests/action.py
 ```

@@ -841,13 +841,20 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.direction = p.turn = p.turnSpeed = 0;
         p.weapon = p.guard = 0;
         p.laden = true;
-    } else if (amongBells(g) || (g->page == FARSTEP_PAGE &&
+    } else if ((g->page == ASH_PAGE && !guestManners &&
+                (g->bake.mode == ASH_RUN || g->bake.mode == ASH_HOLD || g->bake.mode == ASH_LOST)) ||
+               amongBells(g) || (g->page == FARSTEP_PAGE &&
                (g->foot.mode == STEP_BOUT || g->foot.mode == STEP_PAUSE || g->foot.mode == STEP_LOST))) {
         // Both moving floors carry the traveler. Only self-propelled
         // steps drive the legs. Stay facing the opening while backing up.
         bool wood = g->page == FARSTEP_PAGE;
         const HedgeFight *w = &g->hedge;
-        const Tambour *d = wood ? &(Tambour){.pace=w->pace, .stride=w->stride, .heading=w->heading,
+        bool ridge = g->page == ASH_PAGE;
+        const Turnspit *u = &g->bake.dog;
+        const Tambour *d = ridge ? &(Tambour){.pace=u->pace, .stride=u->stride, .heading=u->heading,
+              .stun=u->stun, .guard=u->guard, .parry=u->intercepted && u->spark, .swung=u->swung,
+              .draw=u->draw, .bolt=u->bolt, .cast=u->cast, .dodge=u->dodge, .dx=u->dx, .dz=u->dz}
+              : wood ? &(Tambour){.pace=w->pace, .stride=w->stride, .heading=w->heading,
               .stun=w->stun, .guard=w->guard, .parry=w->parry, .swung=w->swung,
               .draw=w->draw, .bolt=w->bolt, .cast=w->cast, .dodge=w->dodge, .dx=w->dx, .dz=w->dz}
               : &g->drum;
@@ -866,16 +873,16 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.attacking = d->swung || d->draw || d->cast;
         if (d->cast) {
             p.form = KINDLE;
-            int ticks = wood ? 17 : 15;
+            int ticks = ridge ? 16 : wood ? 17 : 15;
             p.age = (ticks - d->cast) * forms[KINDLE].duration / ticks;
         } else if (d->draw || d->bolt) {
             p.form = SUNSTRING;
             p.limb = bowLimb(&g->p);
             p.tension = clamp(d->draw / (float)pullTime(p.limb), 0, 1);
-            p.age = d->bolt ? TAUT + (wood ? 14 : 13) - d->bolt : NOCKED + (int)(STRING_POWER * p.tension);
+            p.age = d->bolt ? TAUT + (ridge ? 12 : wood ? 14 : 13) - d->bolt : NOCKED + (int)(STRING_POWER * p.tension);
         } else if (d->swung) {
             p.form = p.weapon == MAUL ? SWING_BELL : p.weapon == STAFF ? KINDLE : SWEEP_OUT;
-            int length = p.weapon == MAUL ? 26 : 16;
+            int length = p.weapon == MAUL ? (ridge ? 24 : 26) : 16;
             const Technique *f = forms + p.form;
             int touch = length / 3;
             int age = length - d->swung;
@@ -884,7 +891,7 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         }
         wield(&p);
         if (d->dodge) {
-            float ticks = wood ? 16 : 17;
+            float ticks = ridge ? 14 : wood ? 16 : 17;
             evadePose(&p, (ticks - d->dodge) * (EVADE_TICKS / ticks), atan2f(d->dx, d->dz) - angle);
         }
     } else if (g->page == WORKSHOP && g->p.area == DRILL_YARD && g->bench.mode >= FLOOR_FIGHT) {

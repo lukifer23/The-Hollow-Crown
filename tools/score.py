@@ -140,6 +140,14 @@ phrases = {
     "shoreward": ("Am Dm G C", "a - e a c e / f a . d f . / g d b - g e / c - - . . ."),
     # The call from Nettle's rope finally lands on the slow, low
     # answer from the Copper Kettle. Leave a whole bar for a late guest.
+    # The same three notes pass from the bread knife to the palace
+    # and come down the ridge backwards in the dog's quick tread.
+    "larkloaf": ("F C Dm Bb", "f a C - . a / g . e g c . / f a C d - . / f d . . c d"),
+    "ovenbird": ("F Am Bb F", "f - c . f g / a e . c - . / bb - a g f d / f - - . . ."),
+    "shutflue": ("Dm Bb Gm Am", "C - a . f . / d . . . . . / C - a . f d / e . . e - ."),
+    "veska": ("Gm Dm Bb Am", "g - d . . g / a - f . d - / bb - - a - d / e - . . . ."),
+    "redwax": ("Dm C Bb Am", "C a f . d a / e g c g . g / f d f bb . f / a . e g e c"),
+    "postdog": ("Dm Gm Bb C", "a . d a . d / g d bb g - d / f . f d . a / g c . e g ."),
     "pearleaf": ("C Am F Em", "e g . . e d / c - a . c e / f - a f . c / b g e - . ."),
     "lateplate": ("F C Dm G", "a . a g f a / g - . e c e / d . f . a . / g - d - b -"),
     "stays": ("F Em G C", "f - c . f a / g e - . b . / . . . . . . / c - - g e c"),
@@ -518,6 +526,9 @@ pieces = [
     ("ONEBEHIND", 96, "lute", "reed", "catchup _catchup waitforme catchup _wetmoss _waitforme waitforme catchup"),
     ("TWOENDS", 102, "lute", "reed", "twoends answerit _twoends shoreward _answerit twoends answerit _shoreward"),
     ("PEARLEAF", 108, "harp", "viol", "pearleaf lateplate _pearleaf shoreward twoends _lateplate warmcup stays"),
+    ("LARKLOAF", 93, "lute", "reed", "larkloaf _larkloaf ovenbird larkloaf _ovenbird ovenbird _larkloaf ovenbird"),
+    ("INWARD", 77, "harp", "viol", "shutflue _veska shutflue veska _shutflue veska _veska shutflue"),
+    ("REDWAX", 138, "mallet", "viol", "redwax _redwax postdog redwax _postdog veska _postdog redwax"),
     ("WILLOWS", 80, "viol", "harp", "newtree cuttings _newtree _cuttings newtree cuttings"),
     ("PULL", 93, "lute", "harp", "lampskein turnpegs _lampskein turnpegs lampskein _turnpegs"),
     ("ONEBOOT", 113, "bell", "viol", "squareshoe _squareshoe foxecho _foxecho squareshoe foxecho"),

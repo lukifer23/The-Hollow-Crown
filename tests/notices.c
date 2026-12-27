@@ -212,6 +212,17 @@ void referralChecks(void) {
     assert(!valid(&bad) && leadFirst(&start,Q_FARSTEP)==Q_TERN);
     bad.leads = onePage(Q_SLEEVE);
     assert(!valid(&bad) && leadFirst(&start,Q_SLEEVE)==Q_TERN);
+    bad.leads = onePage(Q_ASHBANK);
+    // The white arch needs Emberfall. A new traveler must still follow
+    // Emberfall's own chain back to the knock at the door.
+    assert(!valid(&bad));
+    assert(laterFirst(&start, Q_ASHBANK) == Q_EMBER);
+    assert(leadFirst(&start, Q_ASHBANK) == Q_KNOCK);
+    Save opened = start;
+    opened.choir |= HEARD_BREATHER;
+    assert(leadFirst(&opened, Q_ASHBANK) == Q_EMBER);
+    opened.ember |= ENTERED_EMBER;
+    assert(leadFirst(&opened, Q_ASHBANK) == Q_ASHBANK);
     bad.leads = onePage(Q_SUPPER);
     assert(!valid(&bad) && leadFirst(&start,Q_SUPPER)==Q_TERN);
     bad.leads = onePage(Q_TRESTLE);

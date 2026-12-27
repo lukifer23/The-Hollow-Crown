@@ -16,15 +16,15 @@ The bellkeeper has been waiting his whole life for this morning. Ask him what wo
 |---|---|---|
 | ![A dragon and rider following a red kite above the mountains](docs/shots/crosswinds/aRedBow.jpg) | ![A clockwork fox on Bobbin’s workbench](docs/shots/pockets/restOfMe.png) | ![Rattlefin sweeps the boards in the drowned theater](docs/shots/footlights/aFanOfReeds.png) |
 
-Follow **76 stories** and meet **145 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The main stories have peaceful ways through. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
+Follow **77 stories** and meet **148 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The main stories have peaceful ways through. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
 
 ## What's new
+
+**1.54 · The Bread That Wouldn’t Rise.** At six in the evening the smoke goes back down the chimneys. Winnow has one warm brick and no bread. [Meet her in Ashbank](docs/guide/ashbank.md) or [watch the palace light up](docs/gallery/ashbank.md).
 
 **1.53 · Home by Supper.** The visitors from the Far Shore are coming to Brindlewick. Pip needs a small boat. For the table. [Come in by the green door](docs/guide/supper.md) or [take a look under the pears](docs/gallery/far-shore.md#under-the-pears).
 
 **1.52 · The Golden Edition.** Open a map from a finished story and come back to [the page you were reading](docs/archive/releases/1.52.md#finding-the-same-page-twice). Follow a little light to its lamp or pick up a familiar animal’s trail in a second habitat.
-
-**1.51 · Threads Together.** Nettle sewed the sail. She’s never seen it from the other side. [Take her on a voyage](docs/guide/threads.md) and find out what the four people who invited her have in common. [See the bell rope in motion](docs/gallery/far-shore.md#four-invitations).
 
 [Release notes](docs/CHANGELOG.md) · [What passed and on which device](docs/VALIDATION.md) · [What’s next](docs/ROADMAP.md)
 
