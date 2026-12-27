@@ -12,6 +12,16 @@ static uint8_t seen[POINTS];
 static int queue[POINTS];
 // Too far for a flood. Each eighth of these is walked by a check of its own.
 static int outlying[SITES], outlyingCount;
+// The main reach check compares this inexpensive list with the actual
+// flood, in site order. Each guide worker needs only its own walks.
+static int fieldWalks(int *ids) {
+    int count = 0;
+    for (int i = 0; i < SITES; ++i)
+        if (sites[i].area == FIELD &&
+            (fabsf(sites[i].x) >= WIDTH / 4 || fabsf(sites[i].z - 25) >= WIDTH / 4))
+            ids[count++] = i;
+    return count;
+}
 static bool newOnes[SITES];
 static void floodLayout(int area, float startZ, int chair) {
     int centerZ = outside(area) ? 25 : 0;
@@ -502,6 +512,11 @@ void reachChecks(void) {
     outlyingCount = 0;
     roadsCheck();
     flood(FIELD, -27);
+    int ids[SITES];
+    int count = fieldWalks(ids);
+    assert(count == outlyingCount && count > 8);
+    for (int i = 0; i < count; ++i)
+        assert(ids[i] == outlying[i]);
     floodLayout(FIELD, -27, -1);
     floodLayout(FIELD, -27, -2);
     floodLayout(FIELD, -27, -3);
@@ -672,13 +687,13 @@ void reachChecks(void) {
     printf("PASS connected routes to %d interaction sites, collision and camera\n", SITES);
 }
 static void walkOutlying(int eighth) {
-    outlyingCount = 0;
-    floodLayout(FIELD, -27, 0);
-    assert(outlyingCount > 8);
+    int ids[SITES];
+    int count = fieldWalks(ids);
+    assert(count > 8);
     int walked = 0;
-    for (int i = eighth; i < outlyingCount; i += 8, walked++)
-        reachByGuide(outlying[i]);
-    printf("PASS %d of %d outlying sites, by the needle\n", walked, outlyingCount);
+    for (int i = eighth; i < count; i += 8, walked++)
+        reachByGuide(ids[i]);
+    printf("PASS %d of %d outlying sites, by the needle\n", walked, count);
 }
 void outlying0(void) { walkOutlying(0); }
 void outlying1(void) { walkOutlying(1); }

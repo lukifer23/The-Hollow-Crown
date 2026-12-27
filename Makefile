@@ -319,7 +319,7 @@ test: check-core
 	bash tests/run.sh build/sanitize
 build/arm-test: $(arm_test) tests/journeys.mk
 	$(ARM) $(filter %.o,$^) -lm -o $@
-emulate: tekko trace build/arm-test build/arm-soundcheck check-arm-capacity
+emulate: tekko trace build/arm-test build/arm-soundcheck
 	python3 tools/embedded.py build/arm-soundcheck
 	qemu-arm-static -L "$${ARM_ROOT:-../LumenWild/src/build/courts/runtime}" build/arm-soundcheck
 	bash tests/run.sh qemu-arm-static -L "$${ARM_ROOT:-../LumenWild/src/build/courts/runtime}" build/arm-test

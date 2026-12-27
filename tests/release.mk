@@ -1,8 +1,11 @@
 CHECK_SEED ?= 2
 # One dependency graph and one set of recordings. Queue long jobs first.
-# On its own, check-package still inspects an existing archive.
-release_checks := check-pictures emulate check-flashes check-sanitized check-jerks \
-                  check-nosy check-native check-core check-map check-mash check-battered check-package
+# QEMU gameplay and the ARM capacity matrix only share immutable inputs.
+# Nesting the latter under emulate can leave the long gameplay run queued
+# behind every other ready test, even after its binaries have been built.
+release_checks := emulate check-pictures check-flashes package check-sanitized check-nosy \
+                  check-jerks check-arm-capacity check-core check-native check-map \
+                  check-mash check-battered check-package
 .PHONY: check-release check-pictures check-core check-native check-sanitized
 check-release: $(release_checks)
 check-pictures: desktop build/fullview trace
@@ -13,6 +16,7 @@ check-sanitized: trace build/sanitize
 	bash tests/run.sh build/sanitize
 
 ifneq ($(filter check-release,$(MAKECMDGOALS)),)
+# Standalone check-package still inspects an existing archive.
 check-package: package
 # Let make own the pool. Bound the few scripts which have pools of their
 # own. QEMU has a long tail of independent jobs, each with its own slot.
@@ -23,8 +27,11 @@ check-battered: private BATTERED_SEED := $(CHECK_SEED)
 # Capturing each recipe separately keeps failures attributable and leaves
 # the normal, uninstrumented shell in charge of all prerequisites.
 ifneq ($(CROWN_EVIDENCE),)
-timed_checks := $(release_checks) check-continue check-arm-capacity check-capacity trace package
+timed_checks := $(release_checks) check-continue check-capacity trace
 $(timed_checks): private SHELL := python3
 $(timed_checks): private .SHELLFLAGS = tests/release.py $(CROWN_EVIDENCE) $@ -c
 endif
+else
+# Standalone emulate must keep the same coverage.
+emulate: check-arm-capacity
 endif

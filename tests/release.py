@@ -1,5 +1,5 @@
 """Run the whole release once under build.sh's lock, retaining per-target evidence."""
-from collections import Counter
+from collections import Counter, deque
 import json
 import os
 from pathlib import Path
@@ -13,17 +13,28 @@ def recipe(folder, target, flag, command):
     """Make calls this as a shell only for the measured test targets."""
     assert flag == "-c"
     log = Path(folder, target + ".log")
-    if not log.exists():
-        print(f"Starting {target}", flush=True)
     start = time.monotonic()
+    offset = start - float(os.environ.get("CROWN_CHECK_START", start))
+    if not log.exists():
+        print(f"Starting {target} at +{offset:.1f}s", flush=True)
     with log.open("ab") as output:
+        before = output.tell()
         code = subprocess.call(["/bin/sh", "-c", command], stdout=output, stderr=subprocess.STDOUT)
     elapsed = time.monotonic() - start
     with log.with_suffix(".jsonl").open("a") as output:
-        print(json.dumps([command, code, elapsed]), file=output)
+        print(json.dumps([command, code, elapsed, offset]), file=output)
     if code:
         print(f"FAIL {target} ({code}) in {log}", file=sys.stderr)
-        subprocess.run(["tail", "-n", "12", log], stderr=sys.stderr)
+        # The last several hundred lines after one bad fixture may all
+        # say PASS. Show its diagnosis, including the failed route name.
+        context = deque(maxlen=12)
+        with log.open("rb") as stream:
+            stream.seek(before)
+            for row in stream:
+                context.append(row)
+                if row.startswith(b"FAIL "):
+                    break
+        print(b"".join(context).decode(errors="replace"), end="", file=sys.stderr)
     return code if code >= 0 else 128 - code
 
 
@@ -31,6 +42,18 @@ def plan(*targets):
     # Account for every recipe, even on an already-built checkout.
     dry = subprocess.check_output(["make", "--no-print-directory", "-Bn", *targets], text=True)
     return Counter(line.strip() for line in dry.splitlines() if line.strip())
+
+
+def measured(command):
+    # Standalone asset generators such as build/backs are prerequisites,
+    # and the embedded check of the ARM game runs only on relink.
+    if command.startswith("build/"):
+        return not command.startswith("build/backs ")
+    return command.startswith(("python3 tests/", "bash tests/", "bash tools/trace.sh",
+                               "bash tools/package.sh", "qemu-arm-static ", "python3 -c ",
+                               "python3 tools/readalong.py --check", "SDL_VIDEODRIVER=",
+                               "python3 tools/embedded.py build/arm-soundcheck",
+                               "python3 tools/embedded.py build/crown "))
 
 
 def compare(standalone, together, seed):
@@ -44,7 +67,7 @@ def compare(standalone, together, seed):
     expected.update(["python3 tests/graphics.py --presentation",
                      f"python3 tests/nosy.py 20 1 {seed}", f"python3 tests/battered.py 25 {seed}"])
     repeated = {c: n for c, n in together.items()
-                if n > 1 and c.startswith(("bash tests/", "python3 tests/", "qemu-arm-static "))}
+                if n > 1 and measured(c)}
     if repeated:
         raise ValueError(f"Repeated release checks {repeated}")
     if expected != together:
@@ -68,35 +91,33 @@ def run():
                     "check-flashes", "check-nosy", "check-mash", "check-battered", "package", "check-package")
     scheduled = plan("check-release")
     compare(separate, scheduled, seed)
-    required = Counter({cmd: n for cmd, n in scheduled.items()
-                        if cmd.startswith(("python3 tests/", "bash tests/", "bash tools/trace.sh",
-                                           "bash tools/package.sh", "qemu-arm-static "))})
+    required = Counter({cmd: n for cmd, n in scheduled.items() if measured(cmd)})
     print("PASS release plan covers the standalone checks with a single trace producer", flush=True)
     if sys.argv[1:] == ["--plan"]:
         return 0
     folder = Path("build") / Path(tempfile.mkdtemp(prefix="checks.", dir="build")).name
     print(f"Release checks, seed {seed}. Live logs in {folder}", flush=True)
     result = subprocess.call(["make", "-sk", "-j4", "check-release"],
-                             env=dict(os.environ, CROWN_EVIDENCE=str(folder)))
-    records = {}
+                             env=dict(os.environ, CROWN_EVIDENCE=str(folder), CROWN_CHECK_START=str(start)))
+    records, launched = {}, {}
     ran = Counter()
     for path in folder.glob("*.jsonl"):
         rows = [json.loads(row) for row in path.read_text().splitlines()]
         records[path.stem] = sum(row[2] for row in rows)
+        launched[path.stem] = rows[0][3]
         ran.update(row[0] for row in rows)
         if any(row[1] for row in rows):
             result = result or 1
-    if not result:
-        missing = required - ran
-        if missing or ran - scheduled:
-            print(f"FAIL execution differs from plan. Missing {missing}, extra {ran - scheduled}")
-            result = 1
+    missing = required - ran
+    if missing or ran - scheduled:
+        print(f"FAIL execution differs from plan. Missing {missing}, extra {ran - scheduled}")
+        result = result or 1
     elapsed = time.monotonic() - start
     for step in sorted(records, key=records.get, reverse=True):
-        print(f"{step:<22} {records[step]:8.1f}s")
+        print(f"{step:<22} {records[step]:8.1f}s   started at +{launched[step]:.1f}s")
     print(f"{'FAIL' if result else 'PASS'} release wall time {elapsed:.1f}s")
     (folder / "summary.json").write_text(json.dumps(dict(seed=seed, exit=result, seconds=elapsed,
-                                                         targets=records), indent=2) + "\n")
+                                                         targets=records, first_start=launched), indent=2) + "\n")
     return result
 
 

@@ -17,7 +17,7 @@ for ((i = 0; i < checks; i++)); do
 done
 jobs+=("${routes[@]}" twoRivers flagarch)
 one() {
-    mkdir "$dir/$1"
+    mkdir "$dir/$1" || return 1
     if ! "${@:2}" "$dir/$1" "$1" > "$dir/$1.log" 2>&1; then
         tail -n 12 "$dir/$1.log"
         echo "FAIL $1"
@@ -27,6 +27,12 @@ one() {
 }
 export -f one
 export dir
-printf '%s\n' "${jobs[@]}" | xargs -P "${JOBS:-4}" -I{} bash -c 'one "$@"' _ {} "$@"
-echo "PASS ${#jobs[@]} routes and checks"
+# Migrations use their own banks. A broken gameplay fixture must stay red
+# without discarding this independent part of a long run.
+status=0
+printf '%s\n' "${jobs[@]}" | xargs -P "${JOBS:-4}" -I{} bash -c 'one "$@"' _ {} "$@" || status=$?
+if (( status == 0 )); then
+    echo "PASS ${#jobs[@]} routes and checks"
+fi
 python3 tests/migration.py "$@"
+exit "$status"

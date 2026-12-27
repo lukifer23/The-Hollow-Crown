@@ -110,8 +110,10 @@ def test_schedule():
         refused(ValueError, release.compare, old, new + Counter([step]), 83)
         refused(ValueError, release.compare, old, new - Counter([step]), 83)
     refused(ValueError, release.compare, old, new, 81)
-    doubled = Counter(["python3 tests/jerks.py"])
-    refused(ValueError, release.compare, old + doubled, new + doubled, 83)
+    for duplicate in ("python3 tests/jerks.py", "build/soundcheck", "build/headroom-san --bounds",
+                      "python3 -c 'check()'", "SDL_VIDEODRIVER=offscreen build/crown --proof-book"):
+        doubled = Counter({duplicate: 2})
+        refused(ValueError, release.compare, old + doubled, new + doubled, 83)
     # Only the timing shell crosses into this directory. No game, checkout,
     # package or real build scripts are available to the synthetic recipes.
     with tempfile.TemporaryDirectory(prefix="release tests ") as folder:
@@ -124,19 +126,84 @@ ok:
 \t@printf '%s' 'two words'
 \t@echo done
 fail:
-\t@exit 19
+\t@echo 'bad route' && echo 'FAIL check94' && seq 1 20 && exit 19
 """
         env = {k: v for k, v in os.environ.items() if k not in ("MAKEFLAGS", "MAKEFILES", "MFLAGS")}
         result = subprocess.run(["make", "-sf", "-", "-kj2", "ok", "fail"], cwd=root,
-                                input=body, env=env, capture_output=True, text=True)
+                                input=body, env=dict(env, CROWN_CHECK_START="0"), capture_output=True, text=True)
         assert result.returncode and "FAIL fail (19)" in result.stdout + result.stderr, result
+        assert "bad route\nFAIL check94" in result.stderr, result
+        assert (root / "evidence/fail.log").read_text().endswith("20\n")
         assert (root / "evidence/ok.log").read_text() == "two wordsdone\n"
         rows = (root / "evidence/ok.jsonl").read_text().splitlines()
         assert len(rows) == 2 and all(json.loads(r)[1] == 0 for r in rows)
+        first, second = map(json.loads, rows)
+        assert 0 <= first[3] <= second[3]
     print("PASS release plan rejects duplicate, missing or mismatched commands and propagates failures")
 
 
+def test_queue():
+    # Identical make commands can still produce a much longer critical
+    # path. Inspect the evaluated graph, without building any prerequisites.
+    def edges(goal):
+        env = {k: v for k, v in os.environ.items()
+               if k not in ("MAKEFLAGS", "MAKEFILES", "MFLAGS", "CROWN_EVIDENCE")}
+        result = subprocess.run(["make", "--no-print-directory", "-qp", goal],
+                                env=dict(env, LC_ALL="C"), text=True, capture_output=True)
+        # Query mode returns 1 for an out-of-date target.
+        assert result.returncode in (0, 1), result.stderr
+        found = {}
+        for line in result.stdout.splitlines():
+            target, mark, rest = line.partition(":")
+            if mark and target in ("check-release", "check-package", "emulate") and "=" not in rest:
+                found[target] = rest.split()
+        return found
+
+    group, solo = edges("check-release"), edges("emulate")
+    assert set(group["check-release"][:4]) == {"emulate", "check-pictures", "check-flashes", "package"}
+    assert group["check-release"].count("check-arm-capacity") == 1
+    assert "check-arm-capacity" not in group["emulate"]
+    assert sorted(group["emulate"] + ["check-arm-capacity"]) == sorted(solo["emulate"])
+    assert group["check-package"] == ["package"] and solo["check-package"] == []
+    print("PASS ARM gameplay and capacity can run independently, archive built before inspection")
+
+
+def test_independent_failures():
+    """One bad fixture cannot lose a migration or make the group pass."""
+    with tempfile.TemporaryDirectory(prefix="route group ") as folder:
+        root = Path(folder)
+        (root / "tools").mkdir()
+        (root / "tests").mkdir()
+        (root / "tools/replays.sh").write_bytes(Path("tools/replays.sh").read_bytes())
+        (root / "tests/routes.txt").write_text("downriver\n")
+        (root / "driver").write_text("""set -eu
+echo "$2" >> visits
+if [[ "$2" == groups ]]; then echo 2; fi
+if [[ "$2" == check0 ]] && (( BAD_CHECK )); then exit 11; fi
+""")
+        (root / "tests/migration.py").write_text("""import os, sys
+assert sys.argv[1:] == ['bash', 'driver']
+with open('visits', 'a') as f:
+    print('migration', file=f)
+sys.exit(int(os.environ['BAD_MIGRATION']))
+""")
+        for fixture, migration in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            (root / "visits").write_text("")
+            result = subprocess.run(
+                ["bash", Path("tests/run.sh").resolve(), "bash", "driver"], cwd=root,
+                env=dict(os.environ, JOBS="1", BAD_CHECK=str(fixture), BAD_MIGRATION=str(migration)),
+                text=True, capture_output=True)
+            assert bool(result.returncode) == bool(fixture or migration), result
+            assert ("FAIL check0" in result.stdout) == bool(fixture)
+            assert (root / "visits").read_text().split() == [
+                "start", "finish", "groups", "check0", "check1", "downriver",
+                "twoRivers", "flagarch", "migration"]
+    print("PASS independent gameplay and migration successes, both single failures and both together")
+
+
 if __name__ == "__main__":
+    test_queue()
+    test_independent_failures()
     test_frames()
     test_share()
     test_schedule()
