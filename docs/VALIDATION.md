@@ -4,7 +4,7 @@
 
 [Release checks](archive/releases/1.45.md#final-checks) cover 274 gameplay checks in each of three builds, 142 rendered journeys and a full interaction sweep. The [ticket and three games](archive/releases/1.45.md#can-i-do-it-the-other-way) use either town order and the same traveler as earlier stories.
 
-[Fair on the original](archive/releases/1.45.md#original-handheld) and [matched travel](archive/releases/1.44b.md#where-time-went). [Device history](TEKKO.md#what-each-unit-ran). The [original last started 1.44](archive/releases/1.44.md#installed-on-the-original) from its installed folder.
+[Fair on the original](archive/releases/1.45.md#original-handheld) and [matched travel](archive/releases/1.44b.md#where-time-went). [Device history](TEKKO.md#what-each-unit-ran). The [original last started 1.45](archive/releases/1.45.md#installed-on-the-original) from its installed folder.
 
 ## How to check a release
 
