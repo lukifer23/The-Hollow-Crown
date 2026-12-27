@@ -18,6 +18,8 @@ bool folkMet(const Save *p, int k) {
     if (bit(p->folkMet, k))
         return true;
     switch (f->site) {
+    case VESKA:
+        return p->audience & MET_VESKA;
     case MALKA:
         return p->furnace & MET_MALKA;
     case RUSK_PORTER:
@@ -144,7 +146,10 @@ bool folkAbout(const Save *p, int k) {
     case SHOW_JUDGE:
         return everybody[k].judge == judgeToday(p);
     case SNOW_HEAP:
-        return weatherAt(p).lying > .5f;
+        return snowAtHeap(p);
+    case VESKA:
+        return audienceOpen(p) &&
+               (veskaAnswer(p->audience) != SEALED_REPLY || (p->audience & OATH_MADE));
     case MALKA:
     case RUSK_PORTER:
         return furnaceOpen(p);

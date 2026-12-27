@@ -26,11 +26,11 @@ In a warm room elsewhere, oven mice are trying to settle the legal definition of
 | [1.55 · The Road That Breathes](../guide/greymile.md) · shipped | Cross the front, mend the shelters or defend the night fire. Open the Bellows and choose where people can check the count. |
 | [1.56 · The Debt of Bells](../guide/abbey.md) · shipped | Weigh two pairs of accounts, test the return valve in the Glass Abbey and settle the debt by name or in one sum. |
 | [1.57 · The First Furnace](../guide/furnace.md) · shipped | Test a street in miniature. At the table or the red rail take ten tons off the wheel. Make a pair of jaws, recover the float or open the hot seam. See which shift comes to work. |
-| 1.58 · The Audience | Refuse the bargain, challenge it with evidence or investigate the engineer’s alternative route. An engineer can change allegiance upon seeing a workable alternative. Let a traveler who declines the audience learn the essential facts in the works. |
-| 1.59 · Safe and Sound, in the Ash | No new story. Test every approach, recovery from each mechanism, pacing, equipment balance, temporary magic, migration, heat effects and sustained handheld performance. |
+| [1.58 · The Audience](../guide/audience.md) · shipped | Answer the Keeper, challenge her with the Abbey findings, or send her letter back sealed. Carry warmth past the fourth bell. Give Malka a second hand at the tower or a watch on the street. |
+| 1.59 · Safe and Sound, in the Ash | No new story. Test every approach, recovery from each mechanism, pacing, equipment balance, temporary magic, migration, heat effects and sustained handheld performance. Check travel and quest handoffs at [reported trouble spots](whole-road.md). |
 | 1.60 · The House of Winter and the First Ordinary Morning | Enter the palace from below. Defend the regulators actively or coordinate crews to reroute pressure. Let the player switch after failure. Offer both settlements either way. Give the morning back to the people, and sit down to breakfast. |
 | 1.61 · Practice | Repeat the challenge in empty practice armor or a voluntary competition. Keep the settled world intact. Offer a difficult noncombat ordeal, first-clear rewards, mastery goals and bounded repeat rewards. |
-| 1.62 · The Whole Road Again | Replay from fresh, old and finished travelers, including a traveler who never crosses the ridge. Vary clues, solutions, endings, equipment and linked replay. Revisit older regions and check who can know what. |
+| 1.62 · The Whole Road Again | Replay from fresh, old and finished travelers, including a traveler who never crosses the ridge. Vary clues, solutions, endings, equipment and linked replay. Revisit older regions and check who can know what. Complete the [five existing-world reviews](whole-road.md) before Living Roads. |
 
 ## Three spaces to learn
 

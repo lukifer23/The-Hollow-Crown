@@ -76,6 +76,9 @@ def measured(command):
 
 def compare(standalone, together, seed):
     """The only differences allowed are the shared rendering and explicit seeds."""
+    words = "python3 tests/words.py"
+    if standalone[words] != 1 or together[words] != 1:
+        raise ValueError("Expected the story vocabulary check exactly once in each plan")
     expected = standalone.copy()
     for command in ("python3 tests/graphics.py", "python3 tests/weight.py", "python3 tests/jerks.py",
                     "bash tests/replays.sh --visibility", "python3 tests/nosy.py",

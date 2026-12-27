@@ -32,7 +32,7 @@ void macawPortrait(void) { // Everybody sat very nicely for theirs
 }
 // Sitting for the Friends page, on your own hearth rug.
 void petSitting(const Game *g, int pet) {
-    if (!metPet(&g->p, pet))
+    if (pet != ANDARNA_PET && !metPet(&g->p, pet))
         return;
     float t = g->poseTime * DT, x = -.46f, z = 0, turn = PI - .37f + .19f * sinf(t * 1.7f);
     bool hello = g->respond;
@@ -55,7 +55,7 @@ void petSitting(const Game *g, int pet) {
         taper(x, 0, z + .2f, .6f, .5f, .42f, 9, 0xc99a6a);
         taper(x, .41f, z + .2f, .49f, .42f, .05f, 9, 0xf4d29a);
         contact(HOME, x, z + .2f, .7f, .7f, 130);
-        beardedSage(&(Sitter){.at = {x, .47f, z + .2f}, .turn = turn, .t = t, .size = 1.5f, .who = ON_THE_PAGE, .look = 0, .wave = hello ? g->respond : 0});
+        beardedSage(&(Sitter){.at = {x, .47f, z + .2f}, .turn = turn, .t = t, .size = 2.14f, .who = ON_THE_PAGE, .look = 0, .wave = hello ? g->respond : 0});
     }
     stats.actors++;
 }
@@ -83,6 +83,25 @@ void yardDog(const Game *g) {
     contact(BACK_YARD, n->dog.x, n->dog.z, .6f, .85f, 135);
     bigDog(&(Sitter){.at = {n->dog.x, 0, n->dog.z}, .turn = n->dog.yaw, .t = g->poseTime * DT, .size = 1.5f, .mood = n->dog.mood, .look = towards(g, n->dog.x, n->dog.z, n->dog.yaw, 7), .step = n->dog.step, .pace = n->dog.pace, .happy = n->dog.happy, .ball = n->dog.carrying});
 }
+static void coastPennant(float x, float y, float z, float t) {
+    // High enough to see over the traveler. Two tails, like the tips of her beard.
+    V staff = {x - .85f, y + 3.18f, z + .55f};
+    limb((V){staff.x, y + .2f, staff.z}, staff, .038f, .025f, 5, 0x895735);
+    taper(staff.x, staff.y - .03f, staff.z, .082f, .04f, .12f, 5, 0xffce53);
+    float wave = sinf(t * 2.4f), curl = sinf(t * 2.4f - 1.6f);
+    V a = {staff.x, staff.y - .06f, staff.z}, b = {a.x, a.y - .73f, a.z};
+    V c = {a.x + .73f, a.y - .04f + .045f * wave, a.z + .19f + .11f * wave};
+    V d = {c.x, c.y - .68f, c.z}, tip = {c.x + .54f, c.y + .09f * curl, c.z + .17f + .19f * curl};
+    V cut = {c.x + .16f, c.y - .34f, c.z + .05f + .06f * curl};
+    // Sew the stripe into both faces so the wind can't hide it.
+    V seam = {a.x + .16f, a.y - .01f, a.z + .04f + .02f * wave};
+    V hem = {seam.x, b.y, seam.z};
+    quad(a, b, hem, seam, 0xffecae);
+    quad(seam, hem, d, c, 0x136be1);
+    tri(c, cut, tip, 0x289dff);
+    tri(c, d, cut, 0x289dff);
+    tri(d, (V){tip.x, tip.y - .68f, tip.z}, cut, 0x289dff);
+}
 void warmRock(const Game *g) { // The best seat on the Glass Coast
     float t = g->poseTime * DT, x = sunnyRock.x, z = sunnyRock.z, y = surface(GLASS_COAST, x, z);
     taper(x, y - .2f, z, .92f, .8f, .5f, 9, 0xc99a6a);
@@ -92,10 +111,9 @@ void warmRock(const Game *g) { // The best seat on the Glass Coast
     static const Color shells[] = {0xffb8b0, 0xfff0d8, 0x9bdcf0};
     for (int i = 0; i < 5; i++)
         taper(x + 1.15f * sinf(i * .6f + 2.2f), y, z + 1.15f * cosf(i * .6f + 2.2f), .09f, .02f, .07f, 6, shells[i % 3]);
-    // A hand's width of flag, so nobody sits down without looking
-    limb((V){x + .72f, y + .2f, z + .5f}, (V){x + .72f, y + 1.5f, z + .5f}, .025f, .02f, 5, 0x9a6c44);
-    float wave = .06f * sinf(t * 2.4f);
-    quad((V){x + .72f, y + 1.46f, z + .5f}, (V){x + .72f, y + 1.14f, z + .5f}, (V){x + 1.14f, y + 1.2f, z + .5f + wave}, (V){x + 1.14f, y + 1.42f, z + .5f + wave}, 0x3a8bd0);
+    // The conversation camera can be on either side of the post.
+    if (petTalk(g) != ANDARNA_PET + 1)
+        coastPennant(x, y, z, t);
     float dx = g->p.x - x, dz = g->p.z - z, turn = dx * dx + dz * dz < 40 ? atan2f(dx, dz) : 2.6f;
     beardedSage(&(Sitter){.at = {x + .05f, y + .62f, z}, .turn = turn, .t = t, .size = 2, .look = towards(g, x, z, turn, 7), .wave = g->pets.sage.wave, .puff = g->pets.sage.puff});
     glowPool(GLASS_COAST, x, z, 1.5f, 70, 0xffd98a);

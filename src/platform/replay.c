@@ -69,8 +69,17 @@ static bool eastWheel(const Save *s, const Save *p, bool old) {
                       CHANNEL_CUT;
     unsigned route = old ? LOAD_STRUCK | TRUE_TEMPER | (OPEN_SEAM * WHEEL_STEP)
                          : LOAD_DIVERTED | (OLD_FLOAT * WHEEL_STEP);
-    return heardBells(s, p, old) && s->tracked == Q_FURNACE && p->tracked == s->tracked &&
+    return heardBells(s, p, old) && s->tracked == Q_AUDIENCE && p->tracked == s->tracked &&
            s->furnace == (worked | route) && p->furnace == s->furnace && completed(s, Q_FURNACE);
+}
+
+static bool fourthBell(const Save *s, const Save *p, bool old) {
+    unsigned common = INTO_RELAY | READ_WRIT | TRIED_BRICK | OATH_MADE;
+    unsigned path = old ? SEEN_WALK | MET_VESKA | LIT_LOFT | (PIPE_PROOF * ANSWER_STEP) |
+                              ON_THE_STREET | (0x43c3u * PULL_STEP)
+                        : (SEALED_REPLY * ANSWER_STEP) | (0x1696u * PULL_STEP);
+    return eastWheel(s, p, old) && s->audience == (common | path) && p->audience == s->audience &&
+           completed(s, Q_AUDIENCE);
 }
 
 bool verifyRun(const Game *g, const char *name) {
@@ -247,8 +256,8 @@ bool verifyRun(const Game *g, const char *name) {
         unsigned covered = FOUND_ASHBANK | MET_WINNOW | MET_LINT | SOOT_RING | READ_CROWN | OVEN_COLD |
                            FOUND_CUT | MET_SENNET | FEEDS | WICK_LIT | BASKET_READY | COURAGE_COVER |
                            BREAD_RISEN | BAKER_RING | FIRST_CRUST | STOOD_WATCH;
-        return s.area == FIELD && eastWheel(&s, p, false) &&
-               s.ashbank == covered && p->ashbank == s.ashbank && s.xp == 575 && !s.gold &&
+        return s.area == FIELD && fourthBell(&s, p, false) &&
+               s.ashbank == covered && p->ashbank == s.ashbank && s.xp == 710 && !s.gold &&
                completed(&s, Q_ASHBANK) && !completed(&s,Q_EMBER) && valid(p);
     }
     if (!strcmp(name, "postroads")) // Nine lamps, six letters, and somebody a long way off
@@ -437,7 +446,8 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == GLASS_COAST && s.weapon == SWORD && s.gold == p->gold && s.xp == p->xp && s.coast == p->coast &&
                (s.coast | SEA_OUT) == COAST_BITS && completed(&s, Q_COAST) && canWear(&s, BEACH_COAT) && s.outfit == BEACH_COAT &&
                stock(&s, SKY_GLASS) == stock(p, SKY_GLASS) && research(&s, LEAF_LOOKING) == FIELD_NOTE &&
-               research(&s, LEAF_GULL) == FIELD_NOTE && s.deep == p->deep && valid(p);
+               research(&s, LEAF_GULL) == FIELD_NOTE && s.deep == p->deep && valid(p) &&
+               metPet(&s, ANDARNA_PET) && !lessonsLearned(&s) && s.pets == p->pets;
     if (!strcmp(name, "emberfall")) // From a cold forge to a warm stone in the pocket
         return s.area == OLD_WORKINGS && s.weapon == SWORD && s.gold == p->gold && s.xp == p->xp && s.ember == p->ember &&
                s.ember == EMBER_BITS && completed(&s, Q_EMBER) && canWear(&s, SMITH_APRON) && s.outfit == SMITH_APRON &&
@@ -669,8 +679,10 @@ bool verifyRun(const Game *g, const char *name) {
                s.post == POST_BITS && s.warm == WARM_BITS && s.kinds == KIND_BITS && s.winds == p->winds && s.winds & WINDS_TOLD && s.peak == p->peak && s.peak & PEAK_TOLD &&
                s.loft == p->loft && completed(&s, Q_CROSS) && s.loft & GOLD_THREAD && s.shuttleTime &&
                s.gooseTime && s.gooseTime == p->gooseTime && s.shuttleTime == p->shuttleTime && s.hop == p->hop &&
-               // Model, load and the repair the street will keep.
-               s.xp == 25 + 35 + 75 +
+               // Answer, four bells and Malka's key.
+               s.xp == 20 + 60 + 55 +
+                   // Model, load and the repair the street will keep.
+                   25 + 35 + 75 +
                    // Release the drop, then cancel the bill at the hearing.
                    45 + 90 +
                    // Two couriers, the martens, both lifts and the return.
@@ -703,7 +715,7 @@ bool verifyRun(const Game *g, const char *name) {
                (s.riverCase & (CASE_TOR | CASE_SEEN)) == (CASE_TOR | CASE_SEEN) &&
                !(s.riverCase & (CASE_STEP | CASE_SPAR | CASE_CART | CASE_SWEET)) &&
                s.minuteCase == p->minuteCase && completed(&s, Q_MINUTE) && !(s.minuteCase & SIGN_BY_NAME) &&
-               westGuest(&s) == 3 && (s.minuteCase & TOOK_TEA) && eastWheel(&s, p, true) &&
+               westGuest(&s) == 3 && (s.minuteCase & TOOK_TEA) && fourthBell(&s, p, true) &&
                s.ashbank == p->ashbank && completed(&s,Q_ASHBANK) &&
                s.ashbank == (FOUND_ASHBANK | MET_WINNOW | MET_LINT | READ_CROWN | OVEN_COLD |
                              FOUND_CUT | MET_SENNET | BASKET_READY | COURAGE_ROAD | BREAD_RISEN |
@@ -726,7 +738,7 @@ bool verifyRun(const Game *g, const char *name) {
                               SPARE_TOOTH | LAMP_GARDEN | TAVI_SAT | LENS_FOUND | LENS_SET | GARDEN_SHOOT |
                               GARDEN_STORY | GARDEN_PLUM | 11u * CUP_LEVEL) &&
                s.passage == p->passage && completed(&s,Q_VOYAGE) && !(s.passage & (BOW_COMPASS | WATCH_STAR)) &&
-               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 11422 &&
+               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 11557 &&
                (s.tallrain & (TIDE_LESSON | TIDE_KNOT)) == (TIDE_LESSON | FAST_KNOT) &&
                s.tallrain == p->tallrain && completed(&s,Q_TALLRAIN) && !(s.tallrain & CAUGHT_ECHO) &&
                (s.tallrain & (POD_BOUGHT | SHOES_ON | SAW_BEACON | FROST_STONE | VINE_PATH)) ==

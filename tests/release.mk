@@ -14,11 +14,15 @@ release_checks := emulate check-pictures check-flashes package check-native chec
 # and retain opportunistic scheduling. Each check owns its dependencies
 # either way, so -k can still report independent failures.
 .PHONY: .WAIT
-release_inputs := check-folio check-board trace tekko build/arm-test build/arm-soundcheck desktop build/fullview build/jerks build/twice
+release_inputs := check-words check-folio check-board trace tekko build/arm-test build/arm-soundcheck desktop build/fullview build/jerks build/twice
 check-release: $(release_inputs) .WAIT $(release_checks)
 # Check print width as soon as the illustrated pages exist. Give camera
 # checks their own result so a bad greeting cannot skip the word review.
-.PHONY: check-folio check-faces check-board check-geometry
+.PHONY: check-words check-folio check-faces check-board check-geometry
+# Story text needs only source files. Report a bad line before building
+# the recordings and leave every independent check runnable under -k.
+check-words:
+	python3 tests/words.py
 # Use the real font and strings. Split the fast check from the scene
 # scans so a bad label cannot cancel the rest of check-core.
 check-board: build/flicker
@@ -51,12 +55,12 @@ check-battered: private BATTERED_SEED := $(CHECK_SEED)
 # Capturing each recipe separately keeps failures attributable and leaves
 # the normal, uninstrumented shell in charge of all prerequisites.
 ifneq ($(CROWN_EVIDENCE),)
-timed_checks := $(release_checks) check-continue check-capacity trace check-folio check-board
+timed_checks := $(release_checks) check-continue check-capacity trace check-words check-folio check-board
 $(timed_checks): private SHELL := python3
 $(timed_checks): private .SHELLFLAGS = tests/release.py $(CROWN_EVIDENCE) $@ -c
 endif
 else
-check-core: check-folio check-faces check-board check-geometry
+check-core: check-words check-folio check-faces check-board check-geometry
 # Standalone emulate must keep the same coverage.
 emulate: check-arm-capacity
 endif

@@ -34,6 +34,8 @@ The [schools](magic.md) use 0x200083 before both clocks. Require actual visits a
 
 [The First Furnace](../../src/game/furnace.c) adds 25 bits at 0x2000a1. Leave 0x2000a2 unknown. A missing word gives access after the hearing. A visit comes before any other bit, all taps open before two warm houses and exactly one clearance before any repair. Keep the first jaw, reachable crane stops, cuts and the finished work. Only a prepared repair may set the wheel. Derive the shift from that choice and local time. Restart a fight or a moving bar safely. [Tests](../../tests/furnace.c) traverse the crane graph and all 1,440 minutes per shift.
 
+[The Audience](../../src/game/relay.c) adds 27 bits at 0x2000a3. Leave 0x2000a4 unknown. Derive the first ember from the chosen repair. Each pull occupies four bits, one per house and one for the box. Replay the contiguous pulls to check heat, supply and the fourth bell. A reply citing the Abbey needs that particular deduction. A sealed reply can only coexist with a first greeting after the oath. Either oath requires a reply and four valid pulls. [Tests](../../tests/audience.c) check all seven replies across hearings, repairs and oaths. Unpulled marks, hints and the moving light are transient.
+
 In [save.c](../../src/platform/save.c), append a plain journey word to `JOURNEY_WORDS` in tag order. The list drives the reader, writer and maximum encoded size together. Keep conditional pairs and variable ranges in the explicit counts above `MAX_DATA`. [checkplan.py](../../tests/checkplan.py) checks those counts against the branches. Verify the resulting maximum and an actual densely filled traveler in the capacity tests. Keep every old wire ID, including gaps reserved for damage fixtures.
 
 ## The pear yard

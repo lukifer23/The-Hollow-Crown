@@ -582,10 +582,15 @@ static const Fixture fixtures[] = {
     {SNOW_FAIR, BELL_POLE, 10.4f, 3.6f, .7f, 0, 4.8f},
     {SNOW_FAIR, NUTMEG, -3.6f, -14, .3f, 0, 1.6f},
     {FIELD, SALT_TENDER, 13.68f, -707.34f, 1.51f, .641f, .96f},
-    // The rails and both moorings are out over the water. The house
-    // changes position, but the ring of walkable planks is always dry.
-    // Farstep's three lookouts are on permanent stone. The traveling
-    // roots below them only carry people during the crossing.
+    {RELAY_ROOM, RED_WRIT, -5.77f, -6.25f, 1.13f, .44f, 1.27f},
+    {RELAY_ROOM, STORED_BRICK, 5.74f, -6.13f, 1.24f, .75f, 1.16f},
+    {RELAY_ROOM, WATCH_TEST, 0, .12f, 1.58f, .86f, 1.41f},
+    {RELAY_ROOM, TWO_KEYS, -5.82f, 7, 1.26f, .48f, 2.23f},
+    {HIGH_WALK, -1, -4.8f, -7.41f, .16f, .16f, 5.75f},
+    {HIGH_WALK, -1, 4.8f, -7.41f, .16f, .16f, 5.75f},
+    {HIGH_WALK, VESKA, 0, 4.88f, .42f, 0, 1.91f},
+    {HIGH_WALK, LOFT_LIGHT, -5.36f, 1.63f, .97f, .43f, 1.29f},
+    {HIGH_WALK, STEAM_RULE, 5.36f, 1.63f, .97f, .43f, 1.29f},
     {FIRST_FURNACE, MALKA, -4.45f, -10.2f, .36f, 0, 1.74f},
     {FIRST_FURNACE, THREE_HOUSES, 4.51f, -10.11f, 1.43f, .62f, 1.32f},
     {FIRST_FURNACE, LOAD_TABLE, -6.21f, -3.2f, 1.28f, .69f, 1.51f},
@@ -658,6 +663,8 @@ static const Fixture fixtures[] = {
     {PEAR_YARD, SUPPER_TAVI, -6.38f, 4.42f, .51f, 0, 1.77f},
     {PEAR_YARD, SUPPER_NETTY, 6.38f, 4.42f, .51f, 0, 1.77f},
     {PEAR_YARD, SUPPER_HESTER, 6.38f, -3.52f, .51f, 0, 1.77f},
+    // Farstep's three lookouts are on permanent stone. The traveling
+    // roots below them only carry people during the crossing.
     {FARSTEP, -1, 0, 3, 12.6f, 10.7f, .82f},
     {FARSTEP, -1, 0, -28.96f, 26, .28f, 1.2f},
     {FARSTEP, -1, -5.1f, -15.5f, 2.01f, 1.51f, 2.66f},
@@ -677,6 +684,8 @@ static const Fixture fixtures[] = {
     {TRESTLE, PAINT_TIN, 16.5f, 13.12f, 1.14f, .74f, 1.22f},
     {TRESTLE, BUNTING, -16.5f, 13.12f, 1.14f, .74f, 1.22f},
     {TRESTLE, SHIP_NAMES, 0, 20.5f, 5.2f, 1.44f, 2.11f},
+    // The rails and both moorings are out over the water. The house
+    // changes position, but the ring of walkable planks is always dry.
     {SHIP_DECK, SAND_CHART, -3.23f, 10.31f, .946f, .445f, 1.27f},
     // The shelves behind the stalls, canopy poles, palm trunks and wharf.
     {SUNDRIFT, -1, 6.22f, -21.739f, 3.336f, .52f, 2.86f},

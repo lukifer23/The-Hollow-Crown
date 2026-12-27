@@ -71,6 +71,35 @@ void sparkle(V pos, float t, float r, Color col) {
         taper(x, pos.y + k, z, .06, 0, .17, 4, col);
     }
 }
+// Len tied an old brass bell and a pair of ears to the reed by the burrow.
+// Put it on the water side so the traveler doesn't hide it from the fold.
+static void rabbitBank(float x, float z, float t) {
+    float u = x - .14f, v = z + 1.12f, y = surface(FIELD, u, v);
+    float sway = .055f * sinf(t * 2.4f);
+    V tip = {u + sway, y + 1.46f, v};
+    limb((V){u, y - .1f, v}, tip, .05f, .039f, 5, 0x90603b);
+    for (int side = -1; side <= 1; side += 2) {
+        V base = {tip.x, tip.y - .03f, v + side * .09f};
+        V top = {tip.x + sway + side * .09f, tip.y + .55f, v + side * .24f};
+        limb(base, top, .1f, .069f, 5, 0xffe9b9);
+        limb((V){base.x + .08f, base.y + .055f, base.z + side * .02f},
+             (V){top.x + .05f, top.y - .07f, top.z - side * .02f}, .05f, .031f, 4, 0xec7e54);
+    }
+    taper(tip.x, tip.y - .23f, v, .17f, .08f, .23f, 6, 0xffbc37);
+    taper(tip.x, tip.y - .25f, v, .19f, .18f, .06f, 6, 0xffe079);
+    taper(tip.x, tip.y - .32f, v, .045f, .061f, .08f, 5, 0x783925);
+    // Two long prints, two short ones. Their toes point upriver.
+    for (int i = 0; i < 4; i++) {
+        float a = x + 1.05f + .84f * i, b = z + .08f + i * .42f;
+        for (int j = 0; j < 4; j++) {
+            float dx = j < 2 ? .12f : .065f;
+            float px = a + (j >= 2 ? .29f : 0), pz = b + (j >= 2 ? .15f : 0) + (j % 2 ? .11f : -.11f);
+            float h = surface(FIELD, px, pz) + .022f;
+            quad((V){px - dx, h, pz - dx * .5f}, (V){px - .035f, h, pz + .067f},
+                 (V){px + dx, h, pz + dx * .5f}, (V){px + .035f, h, pz - .067f}, 0x764337);
+        }
+    }
+}
 static void cradle(const Game *g) {
     bool birth = g->page == CHOICE;
     int key = 0;
@@ -249,6 +278,8 @@ void scene(Game *g) {
         day = fmaxf(day, .5f);
     if (a == SNOW_FAIR) // Always just about lantern time
         day = feastOn(g) && g->fair.page >= 4 ? .3f : clamp(day, .46f, .62f);
+    if (inAudience(a))
+        day = a == HIGH_WALK ? .72f : .89f;
     if (inFurnace(a))
         day = a == SUNK_STORE ? .77f : .92f;
     if (inAbbey(a))
@@ -298,6 +329,8 @@ void scene(Game *g) {
         bellFloor(g);
         return;
     }
+    if ((inAudience(a) || a == FIRST_FURNACE) && audienceCamera(g))
+        return;
     if (inFurnace(a) && furnaceCamera(g))
         return;
     if (inAbbey(a) && abbeyCamera(g))
@@ -362,7 +395,7 @@ void scene(Game *g) {
         leafScene(g);
         return;
     }
-    bool portrait = portraitCamera(g);
+    bool portrait = g->page == AUDIENCE_PAGE || portraitCamera(g);
     if (inSkyworks(a) && (g->page == TALK || g->page == CLOCK_FACE))
         portrait = instrumentView(g);
     if (petTalk(g))
@@ -762,8 +795,11 @@ void scene(Game *g) {
             if (p.flags & BEACON)
                 sparkle((V){x, y + 1.5, z}, t, .6, 0xffea7e);
         } else if (i == BURROW) {
-            if (!(p.flags & REED))
+            if (!(p.flags & REED)) {
+                if (!heartToHeart && dist(x - p.x, z - p.z) < 21)
+                    rabbitBank(x, z, t);
                 hare((V){x, y + .025f, z}, PI, t, 1, 0, 0, -1);
+            }
         } else if (i == GARDEN) {
             box3(x, y, z, 1, .13, 1, 0x774439);
             if (p.crop)
@@ -991,6 +1027,8 @@ void scene(Game *g) {
         cupboardScene(g);
     else if (a == HOP_HILL)
         (roundUp(g) ? weatherRound : hillScene)(g);
+    else if (inAudience(a))
+        relayLife(g);
     else if (inFurnace(a))
         furnaceLife(g);
     else if (inAbbey(a))

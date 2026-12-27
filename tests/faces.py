@@ -11,12 +11,13 @@ from fresh import fresh
 
 fresh("build/sights")
 PAGES = int(re.search(r"FOLK_PAGES = (\d+)", Path("src/game/everybody.h").read_text())[1])
-seen, busy, angles, crossings, ridge = [], [], [], [], []
+seen, busy, angles, crossings, ridge, keeper = [], [], [], [], [], []
 for first in range(0, PAGES, 32):
     run = subprocess.run(["build/sights"], env=dict(os.environ, SEEN="1", CHAT=f"{first} {first + 32}", OUT="/nonexistent"),
                          capture_output=True, text=True)
     hidden = [line for line in run.stderr.splitlines() if line.startswith("HIDDEN")]
     assert not hidden and run.returncode == 0, hidden or run.stderr[-400:]
+    keeper += re.findall(r"^KEEPER (\d+) approaches", run.stderr, re.M)
     angles += re.findall(r"^GLASSHOUSE (\d+) approaches", run.stderr, re.M)
     ridge += re.findall(r"^RIDGE (Winnow|Lint|Sennet|Pellen|Neris) (\d+) approaches twice", run.stderr, re.M)
     crossings += re.findall(r"^CROSSING (Pinda|Tavi|Netty|Venn|Hester) (\d+) approaches", run.stderr, re.M)
@@ -37,6 +38,8 @@ assert {"Winnow  /  Baker", "Lint  /  One warm brick", "Sennet  /  Ridge post"} 
 assert {"Sivren  /  Bellkeeper", "Mince  /  Oven mice"} <= set(seen)
 assert {"Pellen  /  Last post", "Neris  /  Maker of reeds"} <= set(seen)
 print("PASS Ashbank and the post road at two visits each", ridge)
+assert "Queen Veska" in seen and len(keeper) == 1 and int(keeper[0]) > 0
+print(f"PASS Veska's eyes on the first two frames from {keeper[0]} approaches")
 assert "Talla  /  Smith" in seen
 print(f"PASS Cress at the glasshouse from {angles[0]} approaches and Talla before the forge opens")
 print(f"PASS {len(seen)} people, and you can see all of them when they talk")

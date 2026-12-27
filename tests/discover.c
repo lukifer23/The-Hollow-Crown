@@ -129,8 +129,9 @@ static void hearingVisit(Save *p) {
 static void furnaceMapVisit(Save *p) {
     hearingVisit(p);
     p->debt = HEARING_SETTLED;
-    p->furnace = TO_THE_WORKS | SAW_STORE | SAW_BEDS;
-    assert(validDebt(p) && validFurnace(p));
+    p->furnace = DAWN_JAWS | SAW_STORE | SAW_BEDS;
+    p->audience = INTO_RELAY | SEEN_WALK;
+    assert(validDebt(p) && validFurnace(p) && validAudience(p));
 }
 int leadsTo(int site) {
     static short known[SITES];
@@ -157,7 +158,7 @@ int leadsTo(int site) {
             greyMapVisit(&p);
         if (site == KILN_GATE || inAbbey(p.area))
             hearingVisit(&p);
-        if (site == IRON_STAIR || site == WASH_LINE || inFurnace(p.area))
+        if (site == IRON_STAIR || site == WASH_LINE || inFurnace(p.area) || inAudience(p.area))
             furnaceMapVisit(&p);
         if (site == PEAR_DOOR || site == PEAR_OUT)
             supperVisitFixture(&p, p.area);
@@ -966,7 +967,7 @@ static Save mapVisit(int area) {
         greyMapVisit(&p);
     if (inAbbey(area))
         hearingVisit(&p);
-    if (inFurnace(area))
+    if (inFurnace(area) || inAudience(area))
         furnaceMapVisit(&p);
     if (area == PEAR_YARD)
         supperVisitFixture(&p, area);
@@ -1015,8 +1016,10 @@ void spotChecks(void) {
     assert(wayTo(SHIP_STAIR) == GALLEY && wayTo(GALLEY_STAIR) == SHIP_DECK);
     assert(wayTo(SAND_CHART) == SUNDRIFT && wayTo(SAND_PIER) == SHIP_DECK);
     assert(leadsTo(SAND_CHART) == SUNDRIFT);
-    const int worksDoors[] = {IRON_STAIR, WORKS_STAIR, STORE_LADDER, LADDER_TOP, BED_ARCH, BED_STAIR};
-    const int worksRooms[] = {FIRST_FURNACE, KILN_YARD, SUNK_STORE, FIRST_FURNACE, CROCUS_RUN, FIRST_FURNACE};
+    const int worksDoors[] = {IRON_STAIR, WORKS_STAIR, STORE_LADDER, LADDER_TOP, BED_ARCH, BED_STAIR,
+                              RELAY_STEPS, RELAY_BACK, WALK_LIFT, WALK_RETURN};
+    const int worksRooms[] = {FIRST_FURNACE, KILN_YARD, SUNK_STORE, FIRST_FURNACE, CROCUS_RUN, FIRST_FURNACE,
+                              RELAY_ROOM, FIRST_FURNACE, HIGH_WALK, RELAY_ROOM};
     for (int i = 0; i < COUNT(worksDoors); ++i) {
         assert(wayTo(worksDoors[i]) == worksRooms[i]);
         assert(leadsTo(worksDoors[i]) == worksRooms[i]);

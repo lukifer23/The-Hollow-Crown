@@ -150,6 +150,9 @@ bool aboardShip(int area) {
     return area == SHIP_DECK || area == GALLEY;
 }
 
+bool inAudience(int a) {
+    return a == RELAY_ROOM || a == HIGH_WALK;
+}
 bool inFurnace(int a) {
     return a >= FIRST_FURNACE && a <= CROCUS_RUN;
 }
@@ -157,6 +160,21 @@ bool inAbbey(int a) {
     return a >= KILN_YARD && a <= SOUNDING_WELL;
 }
 const Task *roadTo(int from, int to) {
+    static const Task relay = {0, RELAY_STEPS, "The relay room"};
+    static const Task backToFire = {0, RELAY_BACK, "The First Furnace"};
+    static const Task toWalk = {0, WALK_LIFT, "The high walk"};
+    static const Task fromWalk = {0, WALK_RETURN, "Down to the relay"};
+    if (from != to) {
+        if (from == HIGH_WALK)
+            return &fromWalk;
+        if (from == RELAY_ROOM)
+            return to == HIGH_WALK ? &toWalk : &backToFire;
+        if (inAudience(to)) {
+            if (from == FIRST_FURNACE)
+                return &relay;
+            to = FIRST_FURNACE;
+        }
+    }
     static const Task iron = {0, IRON_STAIR, "Down to the works"};
     static const Task courtUp = {0, WORKS_STAIR, "Up to Kiln Yard"};
     static const Task cellarRun = {0, STORE_LADDER, "Into the store"};

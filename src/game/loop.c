@@ -270,6 +270,10 @@ static void menu(Game *g, Cmd c) {
         potChoiceInput(g, c.hit);
         return;
     }
+    if (g->page == AUDIENCE_PAGE) {
+        audienceInput(g, c);
+        return;
+    }
     if (g->page == FURNACE_PAGE) {
         furnaceInput(g, c);
         return;

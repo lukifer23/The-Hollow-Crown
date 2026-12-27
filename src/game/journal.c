@@ -1,6 +1,6 @@
 #include "memories.h"
 static const Task steps[][4] = {{{FAVOR, SHEPHERD, "Bring a bloom to Len"},
-                                 {REED, BURROW, "Find Reed by the river"},
+                                 {REED, BURROW, "Reed, west of the fishing spot"},
                                  {BEACON, LANTERN, "Relight the flood lantern"},
                                  {0, -1, "Rest near the bell to heal"}}};
 const Task arc[] = {
@@ -47,6 +47,7 @@ const char *questTitle(int i) {
         [Q_WARM] = "Warm Rock",
         [Q_KINDS] = "Six Kinds of Dragon",
         [Q_WINDS] = "Wings and Weather",
+        [Q_AUDIENCE] = "The Audience",
         [Q_FURNACE] = "The First Furnace",
         [Q_DEBT] = "The debt of bells",
         [Q_BELLOWS] = "The road that breathes",
@@ -102,6 +103,11 @@ const Task *questStep(const Game *g, int quest) {
         return roadTo(BRIAR, FIELD);
     if (p->area == THORNWILD)
         return huntTask(p);
+    if ((inAudience(p->area) || inFurnace(p->area) || inAbbey(p->area) || p->area == ASHBANK) &&
+        quest == Q_AUDIENCE && audienceOpen(p) && !completed(p, quest))
+        return audienceTask(p, quest);
+    if (inAudience(p->area))
+        return roadTo(p->area, FIELD);
     if ((inFurnace(p->area) || inAbbey(p->area) || p->area == ASHBANK) &&
         quest == Q_FURNACE && furnaceOpen(p) && !completed(p, quest))
         return furnaceTask(p, quest);
@@ -432,6 +438,8 @@ const char *hintFor(const Game *g, int quest) {
     if (p->area == SNOW_FAIR)
         return p->made & FEASTED ? "The fair's staying as long as the snow does. Every game's free, and you can ring for supper whenever you like."
                                  : "Three lanterns to win, and three to make in the shed. Hang all six on the great tree, put five things on the table, and ring for supper.";
+    if (quest == Q_AUDIENCE && audienceOpen(p))
+        return audienceHint(p, quest);
     if (quest == Q_FURNACE && furnaceOpen(p))
         return furnaceHint(p, quest);
     if (quest == Q_DEBT && debtOpen(p))
@@ -719,8 +727,8 @@ const char *questStory(const Game *g, int quest) {
             return "A tiny map inside Reed's collar shows a lamp on the riverbank. It needs two "
                    "starblooms.";
         if (p->flags & FAVOR)
-            return "Len's lambs are safe, but Reed is still out by the water. A brass tag glints "
-                   "through the reeds.";
+            return "Len's lambs are safe. At the fishing spot, walk west along the bank. Look for "
+                   "long ears and a little brass collar.";
         return "Three lambs wandered into the hills at dawn. All came back trembling. The shepherd "
                "needs a starbloom to settle them.";
     }

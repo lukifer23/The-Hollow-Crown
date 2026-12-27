@@ -57,6 +57,17 @@ static float spell(float hour, float a, float b, float c, float d) {
 int dayInMind(int sunrise) {
     return sunrise % 5 == 3 ? DAY_WINDY + sunrise / 5 % 3 : DAY_SHOWERY;
 }
+// Ground cover in Hearthvale is the same on both sides of the valley.
+// The book can ask about it even when the traveler is indoors or far away.
+static float valleySnow(int day, float since, int season, int sky) {
+    if (season == WINTER || sky == SKY_SNOWY)
+        return 1;
+    return day == DAY_SNOWY ? spell(since, 6.2f, 8.2f, 26, 29.4f) : 0;
+}
+bool snowAtHeap(const Save *p) {
+    float since = p->clock / (float)(MINUTE_TICKS * 60) + 6;
+    return valleySnow(dayInMind(p->sunrises), since, seasonOf(p), skyPicked(p)) > .5f;
+}
 // Further off, every place has a habit of its own.
 static void elsewhere(const Save *p, float since, Weather *w) {
     int d = p->sunrises;
@@ -129,7 +140,8 @@ Weather weatherAt(const Save *p) {
         if (p->sunrises % 5 == 1 || p->sunrises % 5 == 4)
             w.rumble = w.cloud; // Always over the hills. Never overhead.
     }
-    switch (dayInMind(p->sunrises)) {
+    int day = dayInMind(p->sunrises);
+    switch (day) {
     case DAY_WINDY: {
         float blow = spell(since, 7, 9, 18, 20.5f);
         w.wind += .5f * blow;
@@ -141,8 +153,6 @@ Weather weatherAt(const Save *p) {
         w.snow = fmaxf(w.snow, (p->area == SPINE ? 1 : .8f) * falls);
         w.cloud = fmaxf(w.cloud, .62f * falls);
         w.wind *= 1 - .7f * falls; // Straight down, and very quiet
-        if (p->area != SPINE)
-            w.lying = spell(since, 6.2f, 8.2f, 26, 29.4f);
         break;
     }
     case DAY_FOGGY:
@@ -156,19 +166,20 @@ Weather weatherAt(const Save *p) {
         w.wind = fmaxf(w.wind, .85f);
         w.rumble = fmaxf(w.rumble, .8f);
     }
-    if (seasonOf(p) == WINTER && p->area != SPINE) { // Snow for as long as it's at the top, and no rain
-        w.lying = 1;
+    int season = seasonOf(p), sky = skyPicked(p);
+    if (p->area != SPINE)
+        w.lying = valleySnow(day, since, season, sky);
+    if (season == WINTER && p->area != SPINE) { // Snow for as long as it's at the top, and no rain
         w.snow = fmaxf(w.snow, fmaxf(w.rain, .16f));
         w.rain = w.bow = w.rumble = 0;
     }
-    if (skyPicked(p) && p->area != SPINE) { // Somebody's opened a drawer
-        const int sky = skyPicked(p);
+    if (sky && p->area != SPINE) { // Somebody's opened a drawer
         w.cloud = w.rain = w.snow = w.fog = w.rumble = w.bow = 0;
         w.wind = .22f;
         if (sky == SKY_FOGGY)
             w.fog = .85f, w.mist = .85f, w.wind = .08f;
         else if (sky == SKY_SNOWY)
-            w.snow = .85f, w.lying = 1, w.cloud = .55f, w.wind = .1f;
+            w.snow = .85f, w.cloud = .55f, w.wind = .1f;
         else if (sky == SKY_RAINY)
             w.rain = .85f, w.cloud = .8f, w.wind = .4f;
         else if (sky == SKY_STORMY)

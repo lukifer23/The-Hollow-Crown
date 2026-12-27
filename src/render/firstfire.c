@@ -145,6 +145,7 @@ static void governor(void) {
     box3(0, 1.073f, 2.26f, 1.172f, .124f, .389f, FIRE_IRON);
     for (int s = -1; s <= 1; s += 2)
         box3(.73f * s, 1.193f, 2.26f, .391f, .085f, .161f, HOT_EDGE);
+    portal((Face){5.78f, 15.29f, 0, -1}, WARM_COPPER);
     portal((Face){-10.17f, 5.7f, 1, 0}, FROTH);
     portal((Face){10.17f, 5.7f, -1, 0}, DAWN_CROCUS);
     for (int i = -4; i <= 3; i++) {
@@ -241,12 +242,20 @@ void dryingHour(const Game *g) {
 static void onShift(const Game *g) {
     float t = g->poseTime * DT;
     const Save *p = &g->p;
+    if (audienceOpen(p)) {
+        // A red letter outside the mouth of the steps.
+        box3(5.78f, 1.086f, 12.197f, .388f, .52f, .037f, 0xffe6b5);
+        box3(5.78f, 1.084f, 12.151f, .079f, .52f, .016f, 0xb73336);
+        linkBeam((V){5.78f, 1.605f, 12.2f}, (V){5.78f, 5.082f, 12.2f}, .015f, .034f, 5, GILT_WIRE);
+        ball((V){5.78f, 1.338f, 12.13f}, .11f, 0xc33336);
+    }
     bool atStove = g->page == FURNACE_PAGE && g->furnace.site == THREE_HOUSES;
     bool running = tenderHours(p);
     int choice = chosenRepair(p);
     if (g->page != FURNACE_PAGE)
         figure(g, (Guest){1, 3, 2, 4, 1, SMITH_APRON}, (V){-4.45f, 0, -10.2f}, PI - .156f,
-               g->page == TALK && g->dialog == MALKA ? 0 : 4.1f, MALKA);
+               g->page == AUDIENCE_PAGE || (g->page == TALK && g->dialog == MALKA) ? 0 : 4.1f,
+               MALKA);
     if (atStove || inView(4.51f, -10.11f, 2)) {
         const Furnace *w = &g->furnace;
         bool failing = atStove && w->mode == STOVE_COLD;

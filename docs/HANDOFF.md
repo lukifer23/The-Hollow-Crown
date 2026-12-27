@@ -1,14 +1,14 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.57 · The First Furnace](archive/releases/1.57.md). Long-Road-1.57.tar.gz. 80 stories, 150 journeys. After either hearing, try the iron stair in Kiln Yard.
+**Released** [1.58 · The Audience](archive/releases/1.58.md). Long-Road-1.58.tar.gz. 81 stories, 150 journeys. Try the east stair after any repair. [Friends before a first meeting](guide/business.md#four-new-friends) now gives directions.
 
-**In development** [1.58 · The Audience](roadmap/ashen-kingdom.md). Veska can warm one room by name. Who should pay for it? Ask in person or find out what the engineer can prove without going upstairs.
+**In development** [1.59 · Safe and Sound, in the Ash](roadmap/ashen-kingdom.md). The palace stays shut through this reliability review.
 
-**Next action** carry each of the three shifts and both public and private hearings into the audience and the works. Check refusal, a challenge, an investigation and declining the meeting entirely. Keep the palace closed until after [1.59](roadmap/ashen-kingdom.md). Carry [cold travel](roadmap/travel.md) and [the Drowned March](archive/releases/1.52.md#the-whole-journey) into that review.
+**Next action** check the [reported returns and obstructed waybell](KNOWN_ISSUES.md#open-travel-reports), then test all five Ashen stops together. Interrupt the mechanisms, swap gear and magic, revisit both approaches with changed heat, inspect late frames, memory, saves and migration. Compare direct and shared replays. Include [cold travel](roadmap/travel.md) and the [Drowned March](archive/releases/1.52.md#the-whole-journey). Keep Malka’s key and the sealed invitation distinct for 1.60.
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.
-* **Devices** Second and third [launched 1.57](archive/releases/1.57.md#installed-on-the-second-and-third) after isolated runs. Original last installed [1.56](archive/releases/1.56.md#installed-on-the-original). [Launch, test, backup and recovery history](TEKKO.md). Re-identify before use.
+* **Devices** Second [tested 1.58 in isolation](archive/releases/1.58.md#second-handheld). Second and third [launched 1.57](archive/releases/1.57.md#installed-on-the-second-and-third) after isolated runs. Original last installed [1.56](archive/releases/1.56.md#installed-on-the-original). [Launch, test, backup and recovery history](TEKKO.md). Re-identify before use.
 
 [After the Ashen review](roadmap/living-roads.md) · [Code map](ARCHITECTURE.md) · [Defects](KNOWN_ISSUES.md) · [Story](NARRATIVE.md) · [Players](PLAYTESTING.md) · [Earlier handoffs](archive/handoffs/README.md)
 

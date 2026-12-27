@@ -4,12 +4,18 @@ These are optional at-home trials. Pick one when somebody wants to play. They ma
 
 **Keep it private.** No account, recording or telemetry. Use a spare traveler and leave existing slots alone. Keep raw notes offline. Never put a child’s name, age, voice, photograph, profile or identifiable details in the repository. Share only an anonymous design finding if the family wants to.
 
+**Open retest.** The family reported trouble finding both Reed and Andarna. We don’t yet know which step was hard. In 1.58 check whether the names, changing directions and landmarks help without prompting. Record the first obstacle before offering a hint.
+
+**At the other end.** If a player arrives and hesitates, give them time. “What did you expect to happen here?” is enough. If they want help, help. A useful anonymous note is the story or errand, place, last action, exact direction or prompt if remembered, what changed and whether leaving brought it back. No need to recreate a frustrating moment.
+
 ## One card at a time
 
 Read only the invitation aloud. Let the player decide what comes next. If they want help, give it and note the first hint. Don't count that part as unaided.
 
 | Card | Invitation | Watch for |
 |---|---|---|
+| A missing friend | “Could you find Reed? How about Andarna?” | Let them choose who goes first. Do they try Friends before a first meeting? Do they come back to the page after a story and spot the bell or flag outdoors? |
+| A letter | “What did the Queen ask for? Can you help downstairs?” | Do they find the choice to send the letter back? Can they explain a cooling brick, undo a pull and tell who holds the key later? |
 | Art and conversation | “Go to the show. Tell me about the judge.” | Can you see the face from either approach? Can you tell the speaker from a bystander? Is it easy to see the next doorway in the dark street? |
 | Fresh explorer, 15–25 minutes | “Find something you want to do. Then see if you can find your way home.” | First goal and time to choose it. What attracted attention? Which signs helped? Where did the player stop or get turned around? |
 | A second look | “Can you show me where an old story happened? What were you doing before I asked?” | Watch how the reader returns from the maps and finds the next task. Leave the choice of story to them. |

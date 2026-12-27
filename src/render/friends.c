@@ -17,7 +17,7 @@ void portraitPet(Game *g) {
         petSitting(g, k - FIRST_LODGER);
         return;
     }
-    if (k == PETS || !adopted(&g->p, k))
+    if (k == PETS || (k == BELLWING && !adopted(&g->p, k)))
         return;
     float angle = PI - .371f + .19f * sinf(t * 1.712f);
     V v = {-.462f, 0, 0};
@@ -93,7 +93,7 @@ static void lodgerPanel(const Game *g, int pet) {
     static const char *const clues[ALL_PETS] = {"Somebody loud lives in your cottage. Follow the paw prints on the floor.",
                                                 "Somebody flat lives in your cottage. Look for the warmest place.",
                                                 "Somebody HUGE lives in your back yard. There's a door in the big room.",
-                                                "Somebody very wise sits on a warm rock, where the sand is colored glass."};
+                                                "On the Glass Coast, walk past Marram's kiln. Look for a blue flag on a sunny rock."};
     static const char *const about[ALL_PETS] = {"Loves nuts, dancing and the last word.",
                                                 "Loves the brush, the sun and your chair.",
                                                 "Loves dinner, the red ball and you.",
@@ -103,8 +103,16 @@ static void lodgerPanel(const Game *g, int pet) {
     panel(24, 403, 257, 51);
     label(40, 416, 0, CREAM, "Up / Down    Pets & quilt");
     panel(288, 86, 328, 371);
-    label(-452, 100, 0, TEAL, "Up / Down    %s", known ? kinds[pet] : "Somebody new");
-    label(-452, 133, 1, GOLD, "%s", known ? names[pet] : "A new friend");
+    bool named = known || pet == ANDARNA_PET;
+    label(-452, 100, 0, TEAL, "Up / Down    %s", named ? kinds[pet] : "Somebody new");
+    label(-452, 133, 1, GOLD, "%s", named ? names[pet] : "A new friend");
+    if (!known && pet == ANDARNA_PET && !petFindable(p, pet)) {
+        paragraph("She's on the Glass Coast. Finish this story, then look here for the next step.", 307, 185, 290, CREAM);
+        paragraph(questTitle(leadFirst(p, Q_COAST)), 307, 295, 290, GOLD);
+        label(307, 359, 0, TEAL, "A   Follow this story");
+        label(307, 406, 0, MUTED, "B   Close");
+        return;
+    }
     if (!known) {
         paragraph(pet < HOUSE_PETS && !(p->flags & DEED) ? "A cottage of your own comes first. Then you'll see who moves in!" : clues[pet], 313, 197, 283, CREAM);
         if (petFindable(p, pet))
@@ -152,12 +160,15 @@ void friendPanel(Game *g) {
     nameText(petName(p, k), name);
     panel(288, 86, 328, 371);
     label(-452, 100, 0, TEAL, "Up / Down    %s", k ? "Bellwing" : "Rabbit");
-    label(-452, 133, 1, GOLD, "%s", known ? *name ? name : k ? "Cinder" : "Reed" : "A new friend");
+    label(-452, 133, 1, GOLD, "%s", known && *name ? name : k == HARE ? "Reed" : known ? "Cinder" : "A new friend");
     if (!known) {
-        paragraph(k ? "A tiny voice in the darkness. Where did the bell's echo go?"
-                    : "Len's rabbit knows how to mend the old lamps. Look along the river.",
-                  313, 197, 283, CREAM);
-        label(313, 359, 0, TEAL, "A   Follow the story");
+        const char *clue = k == BELLWING ? "A tiny voice in the darkness. Where did the bell's echo go?"
+                         : p->flags & FAVOR ? "From the fishing spot, walk west on the same bank. Look for a little bell with rabbit ears."
+                         : p->herbs ? "Take a starbloom to Len in Hearthvale. Look for a green hat by the bridge."
+                         : p->picked == 15 ? "Wait for dawn with Marn at the inn. Pick a blue starbloom for Len by the bridge."
+                         : "Pick a blue starbloom in Hearthvale. Give it to Len, the shepherd, to hear about Reed.";
+        paragraph(clue, 307, 187, 290, CREAM);
+        label(307, 359, 0, TEAL, "A   Follow the story");
         label(313, 406, 0, MUTED, "B   Close");
         return;
     }

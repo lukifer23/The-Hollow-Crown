@@ -154,6 +154,10 @@ void figure(const Game *g, Guest who, V at, float home, float reach, int seed) {
     // The table guest borrows a pose, never the traveler's position or controls.
     other.hem.age = g->page == SLEEVE_PAGE && g->hem.mode == HEM_SAIL && seed == 91 ? g->hem.age : 0;
     other.sitting = who.outfit & SITTING_DOWN;
+    // Only the raised hand during the intake. The traveler never borrows it.
+    other.audience = (Audience){0};
+    if (seed == VESKA && g->p.area == HIGH_WALK && g->page == AUDIENCE_PAGE)
+        other.audience = g->audience;
     other.page = PLAY;
     other.poseTime = g->poseTime + 61 * seed;
     other.tick = g->tick + 61 * seed;

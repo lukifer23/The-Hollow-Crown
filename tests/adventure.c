@@ -497,6 +497,7 @@ static void (*const checks[])(void) = {
     greyChecks,
     abbeyChecks,
     furnaceChecks,
+    audienceChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -733,6 +734,8 @@ int main(int argc, char **argv) {
         assert(g.p.xp == 440 && !g.p.gold && !completed(&g.p,Q_EMBER));
         worksWalk(false);
         assert(g.p.xp == 575 && !g.p.gold && !completed(&g.p,Q_EMBER));
+        hearVeska(false);
+        assert(g.p.xp == 710 && !g.p.gold && !completed(&g.p,Q_EMBER));
     } else if (!strcmp(argv[2], "emberfall")) {
         owlholdWalk(false);
         marchWalk(true);
@@ -1446,6 +1449,26 @@ int main(int argc, char **argv) {
             assert(samePages(finishedStories(&g.p), firstPages(72)));
         }
         return 0;
+    } else if (!strcmp(argv[2], "recoverShift") || !strcmp(argv[2], "wireTicket")) {
+        bool recover = !strcmp(argv[2], "recoverShift");
+        assert(load(0, &g.p) == (recover ? SLOT_RECOVERED : SLOT_READY) && valid(&g.p));
+        assert(g.p.xp == 11422 && g.p.gold == 1018 && g.p.ashbank == 0x7ec0f7);
+        assert(g.p.bellows == 0x3bf0f43 && g.p.debt == 0x6fe66fb && g.p.furnace == 0x1db9fef);
+        assert(!g.p.audience && audienceOpen(&g.p) && samePages(finishedStories(&g.p), firstPages(80)));
+        if (recover)
+            return 0;
+        assert(!hasLead(&g.p, Q_AUDIENCE) && !laterBegun(&g.p, Q_AUDIENCE));
+        assert(writeSave(0, &g.p) && load(0, &g.p) == SLOT_READY);
+        resume(&g, g.p);
+        assert(copyLead(&g, Q_AUDIENCE) == Q_AUDIENCE && hasLead(&g.p, Q_AUDIENCE));
+        trackQuest(&g, Q_AUDIENCE);
+        assert(goal(&g)->site == roadTo(FIELD, EMBERFALL)->site);
+        enter(&g, FIRST_FURNACE, 5.78f, 10.12f);
+        assert(goal(&g)->site == RELAY_STEPS && !audienceVisit(&g, RELAY_STEPS));
+        assert(g.save && goal(&g)->site == RED_WRIT);
+        finishSave(&g);
+        assert(g.card == CARD_OK && load(0, &g.p) == SLOT_READY && valid(&g.p));
+        assert(g.p.area == RELAY_ROOM && g.p.tracked == Q_AUDIENCE && g.p.audience == INTO_RELAY);
     } else if (!strcmp(argv[2], "recoverHearing") || !strcmp(argv[2], "ironTicket")) {
         bool recover = !strcmp(argv[2], "recoverHearing");
         assert(load(0, &g.p) == (recover ? SLOT_RECOVERED : SLOT_READY) && valid(&g.p));

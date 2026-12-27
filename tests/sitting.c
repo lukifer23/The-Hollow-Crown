@@ -146,18 +146,22 @@ static void sit(const Save *p, int site, const char *name) {
     g.p.amber |= MET_IRIS | IN_YARD;
     if (site >= OSIER_STEPS && site <= NELLS_WINDOW)
         g.p.lake = OSIER_BITS;
-    if (site == SIVREN || site == MINCE || site == MALKA || site == RUSK_PORTER) {
+    if (site == SIVREN || site == MINCE || site == MALKA || site == RUSK_PORTER || site == VESKA) {
         g.p.ember |= ENTERED_EMBER;
         g.p.ashbank = FOUND_ASHBANK | MET_WINNOW | READ_CROWN | OVEN_COLD | FOUND_CUT |
                       MET_SENNET | TRIED_ROAD | BASKET_READY | COURAGE_ROAD | BREAD_RISEN;
         g.p.bellows = GREY_ARRIVAL | MET_PELLEN | OPENED_PACK | HELD_PACK | SEEN_BELLOWS |
                       SEEN_UPPER | BOTH_HEARTS | SAW_RETURN | MET_NERIS | BOX_OPEN | GREY_RETURN;
         g.p.debt = CASE_BEGUN;
-        if (site == MALKA || site == RUSK_PORTER) {
+        if (site == MALKA || site == RUSK_PORTER || site == VESKA) {
             g.p.debt = CASE_BEGUN | 15u * CASE_NOTE | DEBT_FIRE | DEBT_PEAL | ENTERED_NAVE |
                      UP_TO_PRISM | PRISM_STEP | AT_THE_WELL | 2 * GUTTER_STEP |
                      WEIGHED_DROP | DEBT_THEORY | BILL_STRUCK;
             g.p.furnace = TO_THE_WORKS | (site == RUSK_PORTER ? SAW_STORE : 0);
+            if (site == VESKA) {
+                g.p.furnace |= THREE_COLD | TWO_WARM | LOAD_DIVERTED | FIRST_JAW | TWIN_JAWS | WHEEL_STEP;
+                g.p.audience = INTO_RELAY | SEEN_WALK;
+            }
         }
     }
     if (site == PELLEN || site == NERIS) {
@@ -266,6 +270,7 @@ bool __wrap_frame(Game *g) {
         {"maud", MAUD, .day = 1},
         {"cress", CRESS, .day = 1}, {"pinda", PINDA, .day = 1}, {"tavi", TAVI, .day = 1},
         {"netty", NETTY, .day = 1}, {"venn", VENN, .day = 1}, {"hester", HESTER, .day = 1},
+        {"veska", VESKA, .day = 1},
         {"malka", MALKA, .day = 1}, {"rusk", RUSK_PORTER, .day = 1},
         {"sivren", SIVREN, .day = 1}, {"mince", MINCE, 0, {5.5f, 1.206f, -4.557f}, .83f, .81f, -.43f, 1},
         {"pellen", PELLEN, .day = 1}, {"neris", NERIS, .day = 1},

@@ -409,6 +409,8 @@ static const char *andarna(Game *g) {
     g->sound = SNUFFLE;
     if (!metPet(p, ANDARNA_PET)) {
         p->pets |= (unsigned)MET_PET << ANDARNA_PET;
+        if (spotPin(g) == ANDARNA)
+            pinDirection(g, 0);
         g->save = 1;
         return "\"I am Andarna. I'm a dragon. A small one. I've got the beard, though.\" She waves, very slowly. \"I know three things. Would you like them?\"";
     }

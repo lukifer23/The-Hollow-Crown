@@ -44,3 +44,5 @@ Read the hours at the east wheel. Press **A** once to consider a repair. Back ou
 | Hot seam | Noon to six in the evening for warm linen |
 
 Come in during the shift to get all your health back. Outside those hours you can still read the sign. Ask the engineer how your repair sounds.
+
+[There’s a letter for you beside the east wheel.](audience.md)

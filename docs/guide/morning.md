@@ -1,5 +1,7 @@
 [Current page](../TRAVELERS_GUIDE.md) · [Contents](README.md) · [Previous](fieldbook.md) · [Next](weapons.md)
 
+Looking for **Reed**? Press **Select → Left** for Friends. Choose the rabbit with **Up / Down** and press **A**. Follow the needle. When you’re by the river, watch for tracks and a little brass bell with ears.
+
 <!-- retained text begins -->
 ## Your first morning
 

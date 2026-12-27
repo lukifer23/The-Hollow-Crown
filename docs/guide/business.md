@@ -1,5 +1,7 @@
 [Current page](../TRAVELERS_GUIDE.md) · [Contents](README.md) · [Previous](pastimes.md) · [Next](doors.md)
 
+**Finding Andarna.** Press **Select → Left** for Friends, then **Up / Down** to find Andarna. **A** follows the next story that will open the way. Check her page again when you finish that story. Once the way is clear, **A** points straight to her. Look for a blue flag with a fork in its tail. Say hello by her rock. Andarna teaches where she lives. She doesn’t move into your cottage.
+
 <!-- retained text begins -->
 ## Money
 

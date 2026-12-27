@@ -2,10 +2,18 @@
 
 [Handoff](HANDOFF.md) · [Measurements](PERFORMANCE.md) · [Human questions](PLAYTESTING.md)
 
+## Open travel reports
+
+* Arrival can leave the next action unclear, appear to miss completion or immediately direct a return. Precise quests and conditions unknown. Recheck both sides of the doorway, tracked story versus a map pin, action priority, reward and persisted stage. One reproducible case in 1.58 is A Roost at Home after the posts go up. Inside Windmere’s mill the needle sends the traveler out before speaking to Barley. Other reports remain open.
+* A selectable waybell appeared in or behind a door. Exact location unconfirmed. Inspect every arrival and approach, including Wellington by the Owlhold doors. [Review and retest](roadmap/whole-road.md).
+
 ## Confirmed in earlier builds
 
 | Severity and version | Reproduce and observe | Expected and affected code | Status and retest |
 |---|---|---|---|
+| Medium · 1.58 candidate | Look through the high window, or at the gables behind the four bells. | The camera skipped its portrait pose and two little roofs overlapped. | [Face, eye and moving scene checks](archive/releases/1.58.md#final-checks) after correcting both. |
+| Medium · 1.58 candidate | Ask for the last page of the Book of Everybody while up on the high walk. | The needle looked for snow in the traveler’s room. Check the ground in Hearthvale. | [All pages](../tests/everybody.c) and all hours from the high walk, including winter and the weather drawers. |
+| Medium · through 1.57 | Try to find Reed or Andarna before learning their names in Friends. | Missing names and the closed coast gave little direction. | [Changing clues](../tests/pets.c) and landmarks in 1.58. [Unaided retest](PLAYTESTING.md) pending. |
 | Medium · 1.55 candidate | Enter the Bellows on Odyssey, then look towards the tuning-room door. | Two leaves in the same plane flashed at the entrance. [One wall and one door](archive/releases/1.55.md#final-checks), both routes checked against full geometry. |
 | Medium · 1.55 candidate | Ask the field book where to find Neris before clearing the road. | The needle could lead past the closed gate. It now starts with Pellen and waits for the road to open. Both location captions fit the page. |
 | Medium · 1.54 candidate | Ask Sennet about the post after coming up behind him. Speak to the bakers as the smoke turns. | The camera saw a hood instead of the speaker. Winnow also snapped round one frame into the handoff. | [Fixed the two kinds of turn](archive/releases/1.54.md#what-caught). Checked 86 views, both journeys in motion and the 480-wide conversation frames. |

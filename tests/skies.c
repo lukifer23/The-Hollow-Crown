@@ -235,7 +235,7 @@ static void records(void) {
     // Skip every missing tune and wind down after the last known one.
     Game box = {.p = owner};
     const int road[] = {M_GREYMILE, M_HALFTEETH, M_SILENTREED, M_TONGUETIED, M_SUNONLEAD, M_READOUT,
-                        M_MATCHSTICK, M_SECONDARM, M_LINETENDER};
+                        M_MATCHSTICK, M_SECONDARM, M_LINETENDER, M_WAITABELL, M_ONEGLOVE};
     for (int i = 0; i < COUNT(road); i++)
         box.p.heardTunes[road[i]/32] |= 1u << (road[i]%32);
     assert(tunesHeard(&box.p) == COUNT(road));

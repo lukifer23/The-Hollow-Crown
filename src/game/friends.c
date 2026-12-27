@@ -62,7 +62,7 @@ int petSite(int pet) {
 // Somewhere to be sent, that is, and not somebody who's already come with you.
 bool petFindable(const Save *p, int pet) {
     if (pet == ANDARNA_PET)
-        return metPet(p, pet) || beenTo(p, MAP_COAST);
+        return metPet(p, pet) || beenTo(p, MAP_COAST) || (p->deep & SANG_LOW);
     return p->flags & DEED && !(pet == STELLUM_PET && p->pets & ON_SHOULDER) && !(pet == SASHA_PET && p->pets & WALKIES);
 }
 void handleFriends(Game *g, Cmd c) {
@@ -95,6 +95,13 @@ void handleFriends(Game *g, Cmd c) {
             g->page = PLAY;
             note(g, "The needle knows the way");
             g->sound = RUSTLE;
+        } else if ((h & A) && pet == ANDARNA_PET) {
+            // A closed pass needs the next story on the road, never a pin beyond it.
+            int story = copyLead(g, Q_COAST);
+            trackQuest(g, story);
+            g->page = PLAY;
+            note(g, questTitle(story));
+            g->sound = RUSTLE;
         } else if (h & X && metPet(p, pet)) { // Only saying hello. It's a book.
             static const int voices[ALL_PETS] = {SQUAWK, PURR, WOOF, CHIME};
             g->respond = 100;
@@ -104,9 +111,10 @@ void handleFriends(Game *g, Cmd c) {
     }
     if (!adopted(p, k)) {
         if (h & A) {
-            trackQuest(g, k == HARE ? 1 : 0);
+            trackQuest(g, k == HARE ? Q_LAMP : Q_BELL);
             g->page = PLAY;
-            note(g, "Following this quest");
+            note(g, questTitle(p->tracked));
+            g->sound = RUSTLE;
         }
         return;
     }

@@ -83,6 +83,32 @@ static void aPageEach(void) {
     assert(!missing);
     printf("PASS %d people and friends, %d with stories to ask about, and a page each\n", FOLK_PAGES, talkers);
 }
+// After the hearing the traveler can be a long way from the last missing
+// page. Judge the snow at the heap, even at dawn, in winter or under a drawer.
+static void snowBackHome(void) {
+    int heap = 0;
+    while (heap < FOLK_PAGES && everybody[heap].site != SNOW_HEAP)
+        heap++;
+    assert(heap < FOLK_PAGES);
+    int snowy = 0;
+    for (int day = 0; day < 15; ++day)
+        for (int hour = 0; hour < 24; ++hour)
+            for (int sky = 0; sky < SKIES_TO_PICK; ++sky)
+                for (int winter = 0; winter <= 1; ++winter) {
+                    Save p = {.area = FIELD, .sunrises = day, .clock = hour * 60 * MINUTE_TICKS,
+                              .winds = sky * SKY_TODAY, .year = winter ? YEAR_TURNS | WINTER << YEAR_NOW : 0};
+                    bool ready = weatherAt(&p).lying > .5f;
+                    assert(skyOpen(&p, SNOW_HEAP) == ready);
+                    assert(!winter || ready);
+                    assert(sky != SKY_SNOWY || ready);
+                    if (!winter && !sky)
+                        snowy += ready;
+                    p.area = HIGH_WALK;
+                    assert(!weatherAt(&p).lying && !skyOpen(&p, SNOW_HEAP));
+                    assert(folkAbout(&p, heap) == ready);
+                }
+    assert(snowy == 20); // One snowy day, 08:00 to 03:00 inclusive
+}
 // The needle could fill the whole book by itself, and saying hello does it.
 static void sayHelloToAll(void) {
     t = (Game){.p = stranger(), .opt = {.mode = 1}};
@@ -171,6 +197,18 @@ static void sayHelloToAll(void) {
                     assert(!folkMet(&t.p, k) && !folkAbout(&t.p, k));
             t.p.debt = HEARING_SETTLED;
             assert(validDebt(&t.p) && furnaceOpen(&t.p));
+        } else if (furnaceOpen(&t.p) && !audienceOpen(&t.p)) {
+            int workers = 0;
+            for (int k = 0; k < FOLK_PAGES; k++) {
+                if (everybody[k].site == VESKA)
+                    assert(!folkMet(&t.p,k) && !folkAbout(&t.p,k));
+                if (everybody[k].site == MALKA || everybody[k].site == RUSK_PORTER)
+                    workers += folkMet(&t.p,k);
+            }
+            if (workers == 2) {
+                t.p.furnace = DAWN_JAWS;
+                assert(validFurnace(&t.p) && audienceOpen(&t.p));
+            }
         }
         t.p.sunrises++; // Another day, another judge
         t.p.clock = 14 * 60 * MINUTE_TICKS;
@@ -272,6 +310,7 @@ static void oldFriends(void) {
 }
 void everybodyChecks(void) {
     aPageEach();
+    snowBackHome();
     sayHelloToAll();
     theStand();
     oldFriends();

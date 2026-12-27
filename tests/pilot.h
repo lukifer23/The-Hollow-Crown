@@ -186,6 +186,10 @@ enum { GREY_DELIVERED = GREY_ARRIVAL | MET_PELLEN | OPENED_PACK | HELD_PACK | SE
 enum { HEARING_SETTLED = CASE_BEGUN | (15u * CASE_NOTE) | DEBT_FIRE | DEBT_PEAL | ENTERED_NAVE |
                          UP_TO_PRISM | PRISM_STEP | AT_THE_WELL | (2 * GUTTER_STEP) |
                          WEIGHED_DROP | DEBT_THEORY | BILL_STRUCK };
+enum { DAWN_JAWS = TO_THE_WORKS | THREE_COLD | TWO_WARM | LOAD_DIVERTED |
+                   FIRST_JAW | TWIN_JAWS | (NEW_JAWS * WHEEL_STEP) };
+void audienceChecks(void);
+void hearVeska(bool old);
 void furnaceChecks(void);
 void worksWalk(bool old);
 void abbeyChecks(void);

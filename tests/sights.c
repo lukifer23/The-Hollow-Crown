@@ -345,18 +345,22 @@ static Save visitorForPortrait(int k, int who) {
     Save p = everywhere;
     p.area = sites[who].area;
     p.clock = 12000;
-    if (who == SIVREN || who == MINCE || who == MALKA || who == RUSK_PORTER) {
+    if (who == SIVREN || who == MINCE || who == MALKA || who == RUSK_PORTER || who == VESKA) {
         p.ember |= ENTERED_EMBER;
         p.ashbank = FOUND_ASHBANK | FOUND_CUT | MET_SENNET | TRIED_ROAD | COURAGE_ROAD |
                     BASKET_READY | OVEN_COLD | MET_WINNOW | READ_CROWN | BREAD_RISEN;
         p.bellows = GREY_ARRIVAL | MET_PELLEN | OPENED_PACK | HELD_PACK | SEEN_BELLOWS |
                     SEEN_UPPER | BOTH_HEARTS | SAW_RETURN | MET_NERIS | BOX_OPEN | GREY_RETURN;
         p.debt = CASE_BEGUN;
-        if (who == MALKA || who == RUSK_PORTER) {
+        if (who == MALKA || who == RUSK_PORTER || who == VESKA) {
             p.debt = CASE_BEGUN | 15u * CASE_NOTE | DEBT_FIRE | DEBT_PEAL | ENTERED_NAVE |
                      UP_TO_PRISM | PRISM_STEP | AT_THE_WELL | 2 * GUTTER_STEP |
                      WEIGHED_DROP | DEBT_THEORY | BILL_STRUCK;
             p.furnace = TO_THE_WORKS | (who == RUSK_PORTER ? SAW_STORE : 0);
+            if (who == VESKA) {
+                p.furnace |= THREE_COLD | TWO_WARM | LOAD_DIVERTED | FIRST_JAW | TWIN_JAWS | WHEEL_STEP;
+                p.audience = INTO_RELAY | SEEN_WALK;
+            }
         }
         checkedView(validAshbank(&p) && validBellows(&p) && validDebt(&p) && folkAbout(&p, k));
     }
@@ -497,9 +501,9 @@ static bool seeSailor(int who) {
 static bool seeAshbank(int who) {
     enum { W = 54, H = 46 };
     unsigned char ink[H][W][4];
-    int x = who == PELLEN ? 305 : who == NERIS ? 329 :
+    int x = who == VESKA ? 339 : who == PELLEN ? 305 : who == NERIS ? 329 :
             who == WINNOW ? 323 : who == LINT ? 340 : 336;
-    int y = who == PELLEN ? 143 : who == WINNOW ? 136 : who == LINT ? 158 : 140;
+    int y = who == VESKA ? 132 : who == PELLEN ? 143 : who == WINNOW ? 136 : who == LINT ? 158 : 140;
     ReadPixels(x - W/2, 480 - y - 30, W, H, GL_RGBA, GL_UNSIGNED_BYTE, ink);
     int face = 0, whites[2] = {0};
     for (int j = 0; j < H; j++)
@@ -508,7 +512,10 @@ static bool seeAshbank(int who) {
             int r = c[0], g = c[1], b = c[2], dx = abs(i - W/2);
             if (r > 100 && r > g + 23 && r > b + 20 && g > 55)
                 face++;
-            if (j >= 20 && j < 38 && dx >= 3 && dx < 24 &&
+            // Keep the queen's silver hair and circlet out of the eye samples.
+            bool eye = who == VESKA ? j >= 24 && j < 35 && dx >= 9 && dx < 24
+                                    : j >= 20 && j < 38 && dx >= 3 && dx < 24;
+            if (eye &&
                 r > 137 && g > 149 && b > 140 && g + 15 > r && b + 19 > r)
                 whites[i >= W/2]++;
         }
@@ -561,6 +568,7 @@ static void helloAll(int from, int to) {
             said = choice && who == PELLEN ? h.page == GREY_PAGE && h.grey.mode == GREY_INTRO && h.grey.site == who
                    : choice ? h.page == ASH_PAGE && h.bake.mode == ASH_POST && h.bake.site == who
                    : ridge ? h.page == TALK && h.dialog == who
+                   : who == VESKA ? h.page == AUDIENCE_PAGE && h.audience.mode == VESKA_GREETS
                    : who == PINDA ? h.page == RAIN_PAGE && h.rain.mode == RAIN_ASK
                    : who == TAVI ? h.page == SAND_PAGE && h.sand.mode == SAND_INTRO
                    : who == VENN ? h.page == QUAY_PAGE && h.quay.mode == QUAY_SEW
@@ -569,6 +577,8 @@ static void helloAll(int from, int to) {
                                  : h.page == TALK;
             if (ridge)
                 checkedView(said);
+            if (who == VESKA)
+                checkedView(said && validAudience(&h.p) && (h.p.audience & MET_VESKA));
             if (who == MALKA || who == RUSK_PORTER)
                 checkedView(said && h.dialog == who && validFurnace(&h.p) &&
                             (h.p.furnace & (who == MALKA ? MET_MALKA : MET_RUSK)));
@@ -582,8 +592,11 @@ static void helloAll(int from, int to) {
                 __real_frame(&h);
                 if (ridge)
                     checkedView(heartToHeart == !choice);
+                if (who == VESKA)
+                    checkedView(heartToHeart && seeAshbank(who));
                 __real_frame(&h);
                 bool visible = ridge ? (choice || heartToHeart) && seeAshbank(who)
+                             : who == VESKA ? heartToHeart && seeAshbank(who)
                              : who == CRESS ? seeGardener(&h)
                              : bySea(who) ? seeSailor(who)
                              : heartToHeart || who == NELLS_WINDOW; // Nobody lives in the window
@@ -604,6 +617,10 @@ static void helloAll(int from, int to) {
                 checkedView(ways > 0);
                 fprintf(stderr, "CROSSING %s %d approaches\n", who == PINDA ? "Pinda" :
                         who == TAVI ? "Tavi" : who == NETTY ? "Netty" : who == HESTER ? "Hester" : "Venn", ways);
+            }
+            if (who == VESKA && getenv("SEEN")) {
+                checkedView(ways > 0);
+                fprintf(stderr, "KEEPER %d approaches\n", ways);
             }
             if (who == CRESS && getenv("SEEN")) {
                 checkedView(ways > 0);

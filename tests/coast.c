@@ -252,6 +252,25 @@ void lookingWalk(void) {
     resumeTrip();
     assert((g.p.coast | SEA_OUT) == COAST_BITS);
     puts("PASS a red sign, six reflections and one tall mirror who had never been told");
+    press(SELECT);
+    press(LEFT);
+    assert(g.bookTab == FRIENDS);
+    for (int i = 0; i < FRIEND_PAGES && g.row != FIRST_LODGER + ANDARNA_PET; i++)
+        press(UP);
+    assert(g.row == FIRST_LODGER + ANDARNA_PET && !metPet(&g.p, ANDARNA_PET));
+    pauseSteps(16);
+    mark("theBlueFlag");
+    press(A);
+    assert(g.page == PLAY && spotPin(&g) == ANDARNA && goal(&g)->site == ANDARNA);
+    approach(ANDARNA, 6, NULL);
+    lookAt(sites[ANDARNA].x, sites[ANDARNA].z, "sunnyPerch");
+    seek(ANDARNA, "dragonByTheSea");
+    assert(g.target == ANDARNA && spotPin(&g) == ANDARNA && goal(&g)->site == ANDARNA);
+    signSays(ANDARNA, "a dragon", "threeThings");
+    assert(!g.pin && metPet(&g.p, ANDARNA_PET));
+    resumeTrip();
+    assert(metPet(&g.p, ANDARNA_PET) && !lessonsLearned(&g.p) && valid(&g.p));
+    puts("PASS the blue flag, a first hello and a return to the same rock");
 }
 void coastOpens(void) {
     init(&g);

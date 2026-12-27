@@ -28,6 +28,8 @@ Cress learned the mill from Whorl, the snail with the spare parts. Her mother’
 
 [The First Furnace](guide/furnace.md). Malka is right about the little stove. Even a perfect repair leaves a house cold on the model. The drying room upstairs proves the street can run its own shift. Keep both facts in play when Veska asks her question. Rusk trusts a hook more than a brake.
 
+[The Audience](guide/audience.md). Give Veska time to warm one small bed. She knows the child’s address. The street’s objection is that the Queen has to ask whose house should go cold. Let the sealed letter prove the same thing without an audience. In the palace remember who holds the second key, which repair supplied the first warm brick and who spoke at the hearing. Never invent a meeting.
+
 [The Grey Mile](guide/greymile.md). A rescue animal that follows heat can find somebody under an ash fall. It can also keep a whole post road shut for the sake of a warm kettle. The blank strip proves what the hearth didn’t get. Leave the question of who made the entry open.
 
 [Ashbank](guide/ashbank.md). The tower goes bright one street at a time. The baker will lift the pipe off a neighbour’s house even if it means starting again. Let the first warm oven prove something about the Keeper’s arithmetic. [The local hearths and the five fires](roadmap/ashen-kingdom.md#the-keeper-of-the-last-fire).

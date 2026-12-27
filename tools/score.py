@@ -157,6 +157,12 @@ phrases = {
     "heardhim": ("F G C F", "c - a C . c / g d . b . g / e g . C . C / a - f . f ."),
     # Six coals. First two notes of each answer in the bass. On the
     # rail the second hand arrives late, then catches up in a rush.
+    # The slow movement returns to the four notes of the Queen's intake.
+    # The relay anticipates the last bell, leaving a place for it to fall.
+    "wornkey": ("Dm F Gm Am", "d . a . f . / a c . . f . / g . d . bb . / e . . a - ."),
+    "whitebrick": ("Bb F Gm Dm", "d - f . bb d / a . c f . . / bb . g . d g / a . . . . ."),
+    "loftlight": ("Gm Dm Bb Am", "d - . . . . / f - e d . . / d . . f - . / e - - . . ."),
+    "emptycoat": ("Bb Gm Am Dm", "bb . d . f . / g . . . . d / a - e . . . / d - - . . ."),
     "sixcoals": ("Am F Dm G", "a . e . c e / a - . f . c / d . f . a . / g - d . b ."),
     "threehomes": ("F G Am Dm", "c . c f . a / b . . g a b / e . a . e . / d - a f e ."),
     "tongsup": ("Dm Am G F", "d . . a . d / e . . . a e / b g . g d . / c . a c f ."),
@@ -551,6 +557,8 @@ pieces = [
     ("PEARLEAF", 108, "harp", "viol", "pearleaf lateplate _pearleaf shoreward twoends _lateplate warmcup stays"),
     ("LARKLOAF", 93, "lute", "reed", "larkloaf _larkloaf ovenbird larkloaf _ovenbird ovenbird _larkloaf ovenbird"),
     ("INWARD", 77, "harp", "viol", "shutflue _veska shutflue veska _shutflue veska _veska shutflue"),
+    ("WAITABELL", 100, "mallet", "harp", "wornkey _wornkey whitebrick _threehomes wornkey _whitebrick _wornkey whitebrick"),
+    ("ONEGLOVE", 75, "viol", "harp", "loftlight _veska emptycoat _loftlight veska _loftlight _emptycoat emptycoat"),
     ("MATCHSTICK", 92, "reed", "lute", "sixcoals threehomes _sixcoals _spoon sixcoals _threehomes threehomes _sixcoals"),
     ("SECONDARM", 132, "lute", "reed", "tongsup _tongsdown tongsup tongsdown _sixcoals tongsdown _tongsup tongsdown"),
     ("LINETENDER", 97, "viol", "harp", "floatpea washing _heardhim washing _floatpea _washing sixcoals washing"),

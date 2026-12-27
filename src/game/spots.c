@@ -66,6 +66,9 @@ bool siteStands(const Game *g, int i) {
         return skyfulSiteOpen(p, i);
     if (i >= DAY_OUT && i <= SUPPER_GUEST)
         return heardSiteOpen(p, i);
+    if (i >= RELAY_STEPS)
+        return !rowing(g) && audienceOpen(p) &&
+               (i != VESKA || veskaAnswer(p->audience) != SEALED_REPLY || (p->audience & OATH_MADE));
     if (i >= IRON_STAIR)
         return !rowing(g) && (i <= WASH_LINE ? debtOpen(p) : furnaceOpen(p));
     if (i >= KILN_GATE)
@@ -307,6 +310,10 @@ const Task *spotTask(const Game *g) {
 void reachSpot(Game *g) {
     int site = spotPin(g);
     if (site < 0 || liveSite(g, site).area != g->p.area)
+        return;
+    // Keep her name over the rock until the first hello. A finished
+    // coast story otherwise points back through the gap as she comes into reach.
+    if (site == ANDARNA && !metPet(&g->p, ANDARNA_PET))
         return;
     if (g->target == site || !siteStands(g, site))
         g->pin = 0;

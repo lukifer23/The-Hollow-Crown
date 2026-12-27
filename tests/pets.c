@@ -326,6 +326,56 @@ static void wordsAndDeeds(void) {
     puts("PASS everybody does what it says they do");
 }
 // Everybody has a page in the Friends book, met or not, and every page can take you there.
+// Use the book before meeting either friend. A flower may have been sold,
+// and a traveler half way to the coast may not have copied any notices.
+static void askingAround(void) {
+    Save p = {.area = FIELD, .hp = 100, .z = -8};
+    const int targets[] = {-3, INNKEEPER, SHEPHERD, BURROW};
+    for (int i = 0; i < 4; i++) {
+        p.picked = i == 1 ? 15 : i >= 2;
+        p.herbs = i == 2;
+        p.flags = i == 3 ? FAVOR : 0;
+        resume(&t, p);
+        t.page = BOOK;
+        t.bookTab = FRIENDS;
+        t.row = HARE;
+        followSpot(&t, KEEPER);
+        handleFriends(&t, (Cmd){.hit = A});
+        assert(t.page == PLAY && t.p.tracked == Q_LAMP && !t.pin);
+        assert(t.p.herbs == p.herbs && t.p.flags == p.flags && !t.p.pets);
+        assert(goal(&t)->site == targets[i]);
+    }
+    p = (Save){.area = FIELD, .hp = 100, .z = -8};
+    int stories[] = {Q_KNOCK, Q_LIGHT, Q_WATERBELL, Q_KEEPER, Q_EMBER, Q_DEEP};
+    for (int i = 0; i <= 6; i++) {
+        p.knock = i >= 1 ? RETURN_WIRE : 0;
+        p.hold = i >= 2 ? OWL_BADGE : 0;
+        p.march = i >= 3 ? CARRIED_WORD : 0;
+        p.choir = i >= 4 ? HEARD_BREATHER : 0;
+        p.ember = i >= 5 ? PULLED_SPLINTER : 0;
+        p.deep = i >= 6 ? SANG_LOW : 0;
+        resume(&t, p);
+        t.page = BOOK;
+        t.bookTab = FRIENDS;
+        t.row = FIRST_LODGER + ANDARNA_PET;
+        handleFriends(&t, (Cmd){.hit = A});
+        assert(t.page == PLAY && !t.p.pets && !t.p.coast && !t.p.xp && !t.p.gold);
+        assert(goal(&t) && goal(&t)->site >= 0);
+        if (i == 6) {
+            assert(spotPin(&t) == ANDARNA && areaPin(&t) == GLASS_COAST);
+            t.p.area = PILLOW;
+            assert(goal(&t)->site == areaWay(PILLOW, GLASS_COAST)->site);
+            t.p.area = GLASS_COAST;
+            assert(goal(&t)->site == ANDARNA);
+        } else {
+            assert(!t.pin && t.p.tracked == stories[i] && hasLead(&t.p, stories[i]));
+            assert(journalRow(&t.p, stories[i]) >= 0 && t.save);
+            if (!i)
+                assert(valid(&t.p));
+        }
+    }
+    puts("PASS four leads to Reed, six steps to the coast and a first visit to Andarna");
+}
 static void friendPages(void) {
     static Game t;
     for (int met = 0; met < 2; met++)
@@ -352,7 +402,11 @@ static void friendPages(void) {
             bool can = petFindable(&t.p, pet);
             assert(can || (pet == ANDARNA_PET && !met));
             handleFriends(&t, (Cmd){.hit = A});
-            assert(can ? t.page == PLAY && spotPin(&t) == petSite(pet) : t.page == BOOK);
+            assert(t.page == PLAY && t.p.pets == was);
+            if (can)
+                assert(spotPin(&t) == petSite(pet));
+            else
+                assert(t.p.tracked == Q_KNOCK && hasLead(&t.p, Q_KNOCK) && !t.pin && t.save);
         }
     Save p = {.flags = DEED, .pets = 7u * MET_PET | 4u << BOND | 4u << (BOND + 6) | ON_SHOULDER | WALKIES};
     assert(!petFindable(&p, STELLUM_PET) && petFindable(&p, CLAUDE_PET) && !petFindable(&p, SASHA_PET)); // They're right here
@@ -487,6 +541,7 @@ void petsChecks(void) {
     days();
     wordsAndDeeds();
     friendPages();
+    askingAround();
     lessons();
     walks();
 }

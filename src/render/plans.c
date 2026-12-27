@@ -1132,6 +1132,23 @@ void underMap(Game *g) {
         source(ABBEY_STAIR,I_SUN,CREAM);
         line = "Book   Bill\nPin   Hearing\nSun   Glass Abbey";
         break;
+    case HIGH_WALK:
+        source(WALK_RETURN,I_HOME,CREAM);
+        source(LOFT_LIGHT,I_STOVE,GOLD);
+        source(STEAM_RULE,I_PIN,TEAL);
+        if (veskaAnswer(p->audience)!=SEALED_REPLY || (p->audience&OATH_MADE))
+            source(VESKA,I_CROWN,GOLD);
+        line = "Stove   Rope loft\nPin   Shutoff\nDoor   Relay room";
+        break;
+    case RELAY_ROOM:
+        source(RELAY_BACK,I_HOME,CREAM);
+        source(RED_WRIT,I_BOOK,GOLD);
+        source(STORED_BRICK,I_STOVE,GOLD);
+        source(WATCH_TEST,I_BEZEL,TEAL);
+        source(TWO_KEYS,I_PIN,CREAM);
+        source(WALK_LIFT,I_CROWN,GOLD);
+        line = "Book   Letter\nStove   Bricks\nCrown   High walk";
+        break;
     case FIRST_FURNACE:
         source(WORKS_STAIR,I_HOME,CREAM);
         source(MALKA,I_PEOPLE,GOLD);
@@ -1143,6 +1160,8 @@ void underMap(Game *g) {
         source(BED_ARCH,I_LEAF,CREAM);
         source(TENDER_WHEEL,I_SUN,GOLD);
         source(SHIFT_ROTA,I_BOOK,CREAM);
+        if (audienceOpen(p))
+            source(RELAY_STEPS,I_CROWN,GOLD);
         line = "Stove   Model\nShield   Triphammer\nSun   East wheel";
         break;
     case SUNK_STORE:

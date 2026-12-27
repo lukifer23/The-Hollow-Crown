@@ -70,6 +70,55 @@ def run(directory, task):
     subprocess.run([*sys.argv[1:], directory, task], check=True)
 
 
+# Synthetic 1.57 Odyssey with all three repairs, the wash on shift and
+# no royal correspondence. Read, resave and follow a copied lead upstairs.
+shift = bytes.fromhex(Path('tests/fixtures/roll-157.hex').read_text())
+assert unpack_from('<5I', shift) == (0x4e574144, 29, 0, 2949, 0)
+assert signed(shift[:-4]) == shift
+with TemporaryDirectory() as directory:
+    a, b = (Path(directory) / f'dawn-0-{i}.save' for i in (0, 1))
+    b.write_bytes(shift)
+    run(directory, 'wireTicket')
+    plain, entered = a.read_bytes(), b.read_bytes()
+    assert plain[:12] == shift[:12] and plain[20:-4] == shift[20:-4]
+    assert signed(plain[:-4]) == plain and signed(entered[:-4]) == entered
+    assert unpack_from('<I', plain, 12)[0] == 2950
+    assert unpack_from('<I', entered, 12)[0] == 2951
+    tags = [unpack_from('<II', entered, k) for k in range(92, len(entered)-4, 8)]
+    assert all(a[0] < b[0] for a, b in zip(tags, tags[1:]))
+    assert tags[-3:] == [(0x20009f, 0x6fe66fb), (0x2000a1, 0x1db9fef), (0x2000a3, 1)]
+
+# Impossible audiences, evidence, bell orders, key holders. Protect a
+# traveler from a future reply even if the other bank still makes sense.
+with TemporaryDirectory() as directory:
+    a, b = (Path(directory) / f'dawn-0-{i}.save' for i in (0, 1))
+    raw = shift[:12] + pack('<I', 2950) + shift[16:-4]
+    seen = 7 | (1 << 26)
+    visit = 17
+    for value in (0, 2, 5, 1 | (1 << 26), 33, 65, seen | 3 << 5, seen | 7 << 5,
+                  seen | 1 << 5 | 8, 1 | 3 << 8, visit | 9 << 8,
+                  visit | 3 << 12, visit | 0x1696 << 8, visit | 0x3c3 << 8 | 1 << 24,
+                  visit | 0x43c3 << 8 | 1 << 24, visit | 1 << 25):
+        bad = signed(raw + pack('<II', 0x2000a3, value))
+        b.unlink(missing_ok=True)
+        a.write_bytes(bad)
+        run(directory, 'reject')
+        assert not b.exists() and a.read_bytes() == bad
+        b.write_bytes(shift)
+        run(directory, 'recoverShift')
+        assert b.read_bytes() == shift and a.read_bytes() == bad
+    for tag, value in ((0x2000a3, 1 | 1 << 27), (0x2000a4, 1)):
+        future = signed(raw + pack('<II', tag, value))
+        a.write_bytes(future)
+        b.unlink()
+        run(directory, 'reject')
+        assert a.read_bytes() == future and not b.exists()
+        b.write_bytes(shift)
+        run(directory, 'reject')
+        assert a.read_bytes() == future and b.read_bytes() == shift
+    print("PASS relay damage and newer records alone and beside the 1.57 traveler")
+
+
 # Synthetic 1.56 Odyssey, after the private hearing. A quiet save
 # cannot assign a new repair or disturb any earlier decision.
 roll = bytes.fromhex(Path('tests/fixtures/roll-156.hex').read_text())

@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [A window above the ropes](gallery/audience.md) | Finding two friends, Veska’s question and the high walk in motion |
 | [Under ten tons of iron](gallery/furnace.md) | The triphammer, a flooded storeroom and a garden underground |
 | [The weighing bell](gallery/abbey.md) | The rope, the spoon and the Glass Abbey |
 | [Last post](gallery/greymile.md) | A road full of ash, two brass tails and the Bellows Under the Wood |

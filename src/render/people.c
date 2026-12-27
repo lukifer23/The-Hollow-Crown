@@ -565,6 +565,28 @@ static void letterbag(const Rig *r) {
 
 // Both of the clock mender's oven gloves have a sun on the thumb.
 // Sew the cuffs and the embroidery to the palm joints, even in a wave.
+// A band of iron with three working keys. The larger center tooth has
+// lost its tip. Fix it to the head joint, even during a turn or a nod.
+static void fireKeeper(const Rig *r) {
+    const Joint *neck = r->pose + NECK;
+    for (int i = -4; i < 4; ++i) {
+        float a = .327f * i, b = a + .327f;
+        V at = transform(neck, (V){.218f * sinf(a), 1.671f, .242f * cosf(a)});
+        V to = transform(neck, (V){.218f * sinf(b), 1.671f, .242f * cosf(b)});
+        linkBeam(at, to, .018f, .018f, 5, 0xb37037);
+        if (i == -2 || i == 0 || i == 2) {
+            V tip = transform(neck, (V){.224f * sinf(a), i ? 1.756f : 1.802f, .243f * cosf(a)});
+            limb(at, tip, .041f, .014f, 5, 0xfbc962);
+            ball(at, .027f, i ? 0xffedaa : 0xe15036);
+        }
+    }
+    const Joint *hand = r->pose + PALM_L;
+    V cuff = transform(hand, (V){-.285f, .857f, .073f}), b = grip(r, 0);
+    limb(cuff, b, .108f, .096f, 7, 0x322139);
+    limb(cuff, transform(hand, (V){-.285f, .819f, .081f}), .116f, .113f, 7, 0xc79048);
+    limb(b, transform(hand, (V){-.285f, .601f, .107f}), .104f, .072f, 7, 0x39253d);
+    limb(b, transform(hand, (V){-.25f, .722f, .259f}), .072f, .048f, 6, 0x3b263d);
+}
 static void mitts(const Rig *r) {
     for (int i = 0; i < 2; ++i) {
         const Joint *p = r->pose + PALM_L + i;
@@ -604,6 +626,18 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
     if (g->trims && lookRow(g, g->row) == CLOAK_SIGN)
         outfit = NULL; // Embroidery belongs to the travel cloak.
     dyes(&r, &playerLook, coats[g->p.coat], outfit);
+    bool keeper = g->p.area == HIGH_WALK && guestManners && guestManners->who == VESKA;
+    if (keeper) {
+        pigment(&r, FABRIC, 0x23233a);
+        pigment(&r, WOOL, 0x362642);
+        pigment(&r, METAL, 0x272239);
+        pigment(&r, LINING, 0x781d32);
+        pigment(&r, DEEP, 0x41162e);
+        pigment(&r, TRIM, 0xc05732);
+        pigment(&r, PIPING, 0xe8a54f);
+        pigment(&r, POLISH, 0xffdc91);
+        pigment(&r, GILT, 0xfcc86c);
+    }
     if (guestOilskin && outfit && outfit->id == SMITH_APRON) {
         pigment(&r, LEATHER, 0xffcc40);
         pigment(&r, FABRIC, 0x2c7083);
@@ -1005,6 +1039,14 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
             guestTalk(g, &p, guestManners->who);
         if (!guestManners->asleep)
             withManners(&p, guestManners);
+        if (keeper && g->audience.mode == VESKA_LIGHTS) {
+            float t = g->audience.age;
+            p.hand = 1;
+            p.cue = FINGER_POINT;
+            p.talking = true;
+            p.gesture = clamp(t / 11.f, 0, 1) * clamp((62 - t) / 18.f, 0, 1);
+            p.nod -= .15f * p.gesture;
+        }
         if (p.atTable && guestManners->who == 91 && g->hem.age)
             firstSupper(&p, g->hem.age);
     } else if (g->page == PLAY && !saddle && !p.seated && !p.airborne && !p.skating && !p.evading && !p.surfing && !p.laden && !p.leading) {
@@ -1071,6 +1113,8 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
             limb(front, transform(coat, (V){.018f, h, z + .045f}), .029f, .023f, 7, buttons[i]);
         }
     }
+    if (keeper && guestFar < 2)
+        fireKeeper(&r);
     if (g->p.area == TALLRAIN && !guestFar && guestManners && guestManners->who == PINDA)
         pencils(&r);
     if ((g->p.area == SUNDRIFT || g->p.area == UNDERGLASS) && !guestFar && guestManners && guestManners->who == TAVI)

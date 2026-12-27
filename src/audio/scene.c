@@ -253,6 +253,22 @@ Soundscape listenTo(const Game *g) {
         s.theme = M_ROUNDWEGO;
         s.wind = .2f + .02f * clamp(g->winds.speed, 0, 22) + .08f * fabsf(g->winds.drift);
         s.birds = 0;
+    } else if (inAudience(a)) {
+        bool walk = a == HIGH_WALK;
+        s.theme = walk ? M_ONEGLOVE : M_WAITABELL;
+        s.birds = 0;
+        s.wind = walk ? .23f : .03f;
+        s.room = walk ? .02f : .27f;
+        s.pipes = walk ? .095f : .21f;
+        if (walk && g->page == AUDIENCE_PAGE) {
+            int mode = g->audience.mode;
+            if (mode == VESKA_LIGHTS || mode == VESKA_ASKS || mode == SHOW_PROOF ||
+                mode == ANSWER_READ) {
+                s.music = 0;
+                s.wind = .055f;
+                s.pipes = mode == VESKA_LIGHTS ? .42f * clamp(1 - g->audience.age / 32.f, 0, 1) : 0;
+            }
+        }
     } else if (inFurnace(a)) {
         bool hammer = g->page == FURNACE_PAGE && (g->furnace.mode == RAM_RUN ||
                                                    g->furnace.mode == RAM_PAUSE);

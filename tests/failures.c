@@ -369,17 +369,131 @@ static void retryCrossing(Game *t, const CardIssue expected[], int i, Save befor
         bool updated = disk.quay == after.quay && disk.farstep == after.farstep &&
                        disk.sleeve == after.sleeve && disk.pearYard == after.pearYard && disk.ashbank == after.ashbank &&
                        disk.bellows == after.bellows && disk.debt == after.debt &&
-                       disk.furnace == after.furnace && disk.area == after.area;
+                       disk.furnace == after.furnace && disk.audience == after.audience &&
+                       disk.area == after.area;
         const Save *kept = updated ? &after : &before;
         assert(pass ? kept == &after : (kept == &before || i == DIRECTORY_SYNC));
         assert(disk.quay == kept->quay && disk.area == kept->area &&
                disk.farstep == kept->farstep && disk.sleeve == kept->sleeve &&
                disk.pearYard == kept->pearYard && disk.ashbank == kept->ashbank &&
                disk.bellows == kept->bellows && disk.debt == kept->debt && disk.furnace == kept->furnace &&
+               disk.audience == kept->audience &&
                disk.xp == kept->xp && disk.gold == kept->gold &&
                disk.tracked == kept->tracked && disk.passage == kept->passage &&
                disk.tallrain == kept->tallrain && disk.sundrift == kept->sundrift);
     }
+}
+
+// Lose a write at each change of hands. Resume in the high walk,
+// while a brick is banked and after each of the three payments.
+static void wireKey(Game *t, unsigned key) {
+    assert(t->page == AUDIENCE_PAGE);
+    audienceInput(t, (Cmd){.hit = key, .held = key});
+}
+static void wireAction(Game *t, int site, bool decline, int step) {
+    unsigned was = t->p.audience;
+    if (site == MALKA) {
+        furnaceVisit(t, site);
+        assert(t->audience.mode == KEY_OFFER);
+        if (decline)
+            wireKey(t, DOWN);
+        wireKey(t, A);
+        wireKey(t, A);
+        return;
+    }
+    audienceVisit(t, site);
+    switch (site) {
+    case RED_WRIT:
+        if (was & READ_WRIT) {
+            wireKey(t, A);
+            wireKey(t, A);
+        }
+        break;
+    case VESKA:
+        if (was & MET_VESKA) {
+            wireKey(t, A);
+            if (was & LIT_LOFT)
+                wireKey(t, A);
+        }
+        break;
+    case WATCH_TEST:
+        if (step < 0) {
+            wireKey(t, L);
+            break;
+        }
+        assert(relayMove(was) == step && relayHint(&t->p) > 0);
+        for (int row = 0; row < 4; row++) {
+            if (row)
+                wireKey(t, RIGHT);
+            if (relayHint(&t->p) & (1 << row))
+                wireKey(t, A);
+        }
+        wireKey(t, X);
+        break;
+    }
+}
+static void relayWrites(const CardIssue expected[], Save before, bool decline) {
+    struct {
+        int site, step, xp;
+    } order[] = {{RELAY_STEPS, 0, 0},
+                 {RED_WRIT, 0, 0},
+                 {decline ? RED_WRIT : WALK_LIFT, 0, decline ? 20 : 0},
+                 {decline ? -1 : VESKA, 0, 0},
+                 {decline ? -1 : VESKA, 0, 0},
+                 {decline ? -1 : VESKA, 0, 20},
+                 {decline ? -1 : WALK_RETURN, 0, 0},
+                 {STORED_BRICK, 0, 0},
+                 {WATCH_TEST, 0, 0},
+                 {WATCH_TEST, 1, 0},
+                 {WATCH_TEST, -1, 0},
+                 {WATCH_TEST, 1, 0},
+                 {WATCH_TEST, 2, 0},
+                 {WATCH_TEST, 3, 60},
+                 {RELAY_BACK, 0, 0},
+                 {MALKA, 0, 55}};
+    Game t;
+    init(&t);
+    t.slot = 2;
+    int xp = before.xp, runs = 0;
+    for (int n = 0; n < COUNT(order); n++) {
+        int site = order[n].site;
+        if (site < 0)
+            continue;
+        Save after = {0};
+        for (int i = FULL; i <= DIRECTORY_SYNC; i++) {
+            assert(valid(&before) && writeSave(2, &before));
+            resume(&t, before);
+            assert(sites[site].area == t.p.area && t.page == PLAY);
+            wireAction(&t, site, decline, order[n].step);
+            after = t.p;
+            assert(t.save && valid(&after) && after.xp == before.xp + order[n].xp);
+            assert(after.furnace == before.furnace && after.gold == before.gold);
+            assert(after.audience != before.audience || after.area != before.area);
+            retryCrossing(&t, expected, i, before, after);
+            runs++;
+            Save restored;
+            assert(load(2, &restored) == SLOT_READY && restored.audience == after.audience);
+            resume(&t, restored);
+            if (!order[n].xp)
+                continue;
+            if (site == MALKA) {
+                assert(completed(&restored, Q_AUDIENCE) && restored.xp == xp + 135);
+                assert(!!(restored.audience & ON_THE_STREET) == !decline);
+                furnaceVisit(&t, site);
+                assert(t.audience.mode == KEY_KEPT);
+            } else {
+                audienceVisit(&t, site);
+                assert(t.audience.mode == (site == WATCH_TEST ? RELAY_HELD
+                                           : decline          ? ORDER_CLOSED
+                                                              : VESKA_REPLIES));
+            }
+            wireKey(&t, A);
+            assert(!t.save && t.p.audience == after.audience && t.p.xp == after.xp);
+        }
+        before = after;
+    }
+    printf("PASS %s, bell, undo and key through %d interruptions and retries\n",
+           decline ? "closed letter" : "meeting", runs);
 }
 
 // Begin with the traveler's own receipt from either bench. Interrupt each
@@ -511,6 +625,8 @@ static void worksWrites(const CardIssue expected[], Save before, bool byHand) {
         }
         if (site != TENDER_WHEEL)
             before = after;
+        else if (key == (byHand ? OPEN_SEAM : OLD_FLOAT))
+            relayWrites(expected, after, !byHand);
     }
     printf("PASS works by %s, crane reset, both jaws, petals and all shifts through %d "
            "interruptions and retries\n",

@@ -997,9 +997,35 @@ def works_budget(frames, hammer):
     print("PASS First Furnace", "hammer" if hammer else "gauges", counts, peaks, "home", returning)
 
 
+def relay_budget(frames, upstairs):
+    # Sending the order back must never load the high walk. Both routes
+    # see the key board change when they return to the same cached room.
+    built, hits, time_at_wire = [], {150: 0, 151: 0}, {150: 0, 151: 0}
+    peaks = [0] * 4
+    for row in frames:
+        area = int(row["render_area"])
+        if area in hits:
+            assert int(row["static_tris"]) and not int(row["gate_pending"])
+            if int(row["room_built"]):
+                built.append(area)
+            hits[area] += int(row["room_hit"])
+            time_at_wire[area] += row["page"] == "119"
+            for i, k in enumerate(("tris", "actor_tris", "calls", "room_bytes")):
+                peaks[i] = max(peaks[i], int(row[k]))
+        yield row
+    assert built == ([150, 151] if upstairs else [150]), built
+    assert hits[150] >= (3 if upstairs else 2) and time_at_wire[150] >= 42, (hits, time_at_wire)
+    if upstairs:
+        assert hits[151] >= 1 and time_at_wire[151] >= 46, (hits, time_at_wire)
+    else:
+        assert not hits[151] and not time_at_wire[151], (hits, time_at_wire)
+    assert all(0 < n <= cap for n, cap in zip(peaks, (9400, 3950, 8, 208*1024))), peaks
+    print("PASS relay", built, hits, time_at_wire, peaks)
+
+
 def gallery_trip(frames):
     above = abbey_budget(ash_budget(iter(frames), False), False)
-    list(room_budget(works_budget(above, False)))
+    list(room_budget(relay_budget(works_budget(above, False), False)))
 
 
 def room_journey(frames):
@@ -1016,7 +1042,7 @@ def room_journey(frames):
         assert len(river) == 1 and river[0] in (132,133,134,135), river
         print("PASS Tallrain evicted for", river[0], "and restored once on the return from Farstep")
         above = abbey_budget(ash_budget(supper_budget(sleeve_budget(rows, True)), True), True)
-        yield from works_budget(above, True)
+        yield from relay_budget(works_budget(above, True), True)
 
     for area,built,hit,drop in room_budget(to_the_tangle(), evicted):
         builds+=built
@@ -1049,6 +1075,12 @@ works_views = ("ironStair stiffSocks firstFurnace aLittleStove furnacePlan chief
                "overThePool floatHook byThePost brassPea crocusRun wasteHeat longWhiteRoot halfTheBed "
                "spareHeat warmFlowers workRota eastWheel threeRepairs oneShift firstShift "
                "shiftAfterShift pegsOfIron atTheWash outOfTheOven").split()
+relay_views = ("letterUp watchRoom sealByWire relayMap orderInRed closeTheLetter heldEmber firstShutter "
+               "noFires adviceAtOne bellOne bellTwo bellThree bellFour stayedWarm makerOfKeys theSecondHand "
+               "keysKept onlyACopy ironAndInk").split()
+walk_views = relay_views + ("queenOnTheWalk circleInThePane keeperOfTheLastFire herBareHand unlitPane "
+                            "lightTheLoft boyAtTheSill whoseHouse fromTheAbbey showThePipe countAgain "
+                            "windowSun allEightyOne").split()
 hammer_views = works_views + ("underTenTons letItFall catchOne aLoosePin secondFall coolGrate restTheHammers allEighty").split()
 chapters = ("dawnCard", "songCard", "roadCard", "waterCard", "classCard",
             "goldCard", "flightCard", "cityCard", "foxCard", "mealPrint", "letterPrint", "coastPrint",
@@ -1086,9 +1118,10 @@ case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGol
                 "allSeventyEight",
                 "kilnYard", "floorPlan", "warmLead", "thumbMark", "elevenCharges", "fourNotes", "whatCounts",
                 "fallingUp", "upThePipe", "weighed", "atTheBench", "calledOut", "settledPage", "oneOpenPie",
-                "twoLids", "findTheWing", "lateMinutes", "allSeventyNine") + tuple(hammer_views),
+                "twoLids", "findTheWing", "lateMinutes", "allSeventyNine") + tuple(hammer_views + walk_views),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True,metrics=room_journey)
 pin_driver = {name: case[name] for name in hammer_views}
+high_walk = {name: case[name] for name in walk_views}
 hearing = {name: case[name] for name in (
                 "kilnYard", "floorPlan", "warmLead", "thumbMark", "elevenCharges", "fourNotes", "whatCounts",
                 "fallingUp", "upThePipe", "weighed", "atTheBench", "calledOut", "settledPage", "oneOpenPie",
@@ -2100,7 +2133,8 @@ def coast_budget(frames):
         assert all(int(r['tris']) < 40000 for r in inside)
         assert sum(int(r['upload_bytes'])>0 for r in inside) <= 6, area
 coast = capture(("glassCoast","marram","patientGull","lowTide","doorRaft","kingsRest","observatory","turnedMirror","sixChairs","beachCoatBack",
-                 "lookSign","lookLine","bottlerSkid","mirrorProud","calmMirror"),
+                 "lookSign","lookLine","bottlerSkid","mirrorProud","calmMirror",
+                 "theBlueFlag","sunnyPerch","dragonByTheSea","threeThings"),
                 width=320, route="build/glasscoast.txt", index="build/glasscoast-points.txt", verify=True,
                 metrics=coast_budget)
 sea = lambda r,g,b:b>r+35 and g>r+20 and b>90
@@ -2122,6 +2156,40 @@ frame = lambda r,g,b:r>150 and g>r*.6 and b<r*.65
 least(coast,"mirrorProud",(200,40,440,300),frame,5000)
 least(coast,"calmMirror",(200,90,400,330),frame,2500)
 print("PASS two tides, one patient gull, six chairs and a mirror who's feeling better")
+
+# Friends can lead to someone you haven't met. Check each change of
+# directions, then the signs in the same controller journeys at 320.
+hare_story = capture(("empty","coastRoadClosed","whoIsReed","oneForLen","sameBank",
+                      "longEars","collar","reed","named","beacon"),
+                     width=320, route="build/lamp.txt", index="build/lamp-points.txt", verify=True)
+pet_action = lambda r,g,b:g>180 and b>145 and r<149
+pet_title = lambda r,g,b:r>204 and g>167 and b<155
+for name in ("empty","whoIsReed","oneForLen","sameBank"):
+    least(hare_story, name, (67,175,220,333), lambda r,g,b:r>205 and g>157 and b>105 and r>b+27, 4650)
+    least(hare_story, name, (401,134,518,165), pet_title, 164)
+    least(hare_story, name, (304,358,498,395), pet_action, 310)
+path_notes = [hare_story[n].crop((304,182,593,278)).tobytes() for n in ("empty","oneForLen","sameBank")]
+assert len(set(path_notes)) == 3
+least(hare_story, "longEars", (310,169,362,215), lambda r,g,b:r>200 and g>135 and b<125, 23)
+least(hare_story, "collar", (319,219,352,238), pet_title, 83)
+least(hare_story, "collar", (300,343,379,379), lambda r,g,b:80<r<153 and r>g+29 and r>b+27, 67)
+least(hare_story, "reed", (348,176,395,204), lambda r,g,b:r>226 and 105<g<179 and b<145, 222)
+least(hare_story, "named", (360,265,570,296), pet_action, 375)
+least(hare_story, "beacon", (355,302,416,383), lambda r,g,b:min(r,g,b)>177, 340)
+for book, name in ((hare_story, "coastRoadClosed"), (coast, "theBlueFlag")):
+    least(book, name, (80,229,235,315), pet_title, 1255)
+    least(book, name, (392,136,512,165), pet_title, 370)
+    least(book, name, (304,358,528,389), pet_action, 308)
+least(hare_story, "coastRoadClosed", (306,294,493,318), pet_title, 345)
+assert pixels_in(coast["theBlueFlag"], (306,294,493,318), pet_title) < 15
+pennant = lambda r,g,b:b>166 and b>r+107 and b>g+40
+least(coast, "sunnyPerch", (242,138,301,185), pennant, 553)
+least(coast, "dragonByTheSea", (265,103,320,175), pennant, 636)
+least(coast, "dragonByTheSea", (538,18,608,46), pet_action, 90)
+least(coast, "threeThings", (201,75,433,181), lambda r,g,b:r>160 and g>130 and r>b+57, 3900)
+print("PASS Reed's changing directions, tracks and bell, the coast story, Andarna's flag and first hello")
+
+
 
 # Evening all day under a lid, one stripe of sun let in, and a very small chair in a very big one.
 def city_budget(frames):
@@ -3492,7 +3560,7 @@ covered = capture(("ridgeBeyond whiteGutters breadStory townPipes beforeTheBell 
                     "elevenPricks afterTheCount runnersRibbon byThePrice "
                     "kilnYard floorPlan warmLead thumbMark elevenCharges fourNotes whatCounts fallingUp upThePipe "
                     "weighed atTheBench calledOut settledPage oneOpenPie twoLids knottedRope anObjection redOrgan "
-                    "prismWing splitTheWater onHisBoots tenTons sharedWeight").split() + works_views,
+                    "prismWing splitTheWater onHisBoots tenTons sharedWeight").split() + works_views + relay_views + ["stillSealed"],
                   route="build/warmbrick.txt", index="build/warmbrick-points.txt", width=480,
                   verify=True, metrics=gallery_trip)
 
@@ -3644,6 +3712,61 @@ least(pin_driver, "restTheHammers", (304, 150, 337, 250), lambda r,g,b:r>187 and
 least(pin_driver, "allEighty", (72, 302, 379, 339), new_metal, 256)
 assert pin_driver["allEighty"].tobytes() != hearing["allSeventyNine"].tobytes()
 print("PASS stove, gauges, triphammer, jaws, crane, hot seam, two shifts and 80 stories")
+
+
+# The key board and tower have to agree with each witness's answer.
+def relay_gold(r, g, b):
+    return r > 211 and g > 174 and 73 < b < 156 and r > b + 85
+
+
+def trial_windows(view, name, held):
+    for i, x in enumerate((139, 260, 380, 500)):
+        box = (x - 24, 164, x + 24, 204)
+        if i in held:
+            least(view, name, box, relay_gold, 740 if i == 3 else 1340)
+        else:
+            assert pixels_in(view[name], box, relay_gold) < 165, (name, i)
+
+
+wax = lambda r,g,b:r>136 and r>g+62 and r>b+53 and b<111
+for room, hot in ((covered, 0), (high_walk, 2)):
+    # A copy stays on the same wire after the red ribbon has gone.
+    least(room,"orderInRed",(287,78,352,209),wax,3650)
+    assert pixels_in(room["onlyACopy"],(287,78,352,209),wax)<90
+    least(room,"onlyACopy",(383,156,414,190),wax,250)
+    least(room,"heldEmber",(358,200,439,233),lambda r,g,b:r>212 and r>g+60 and 91<g<171,1870)
+    # Two earlier repairs carry different rooms through the first bell.
+    # A brick put away on bell two must still be there after reloading.
+    trial_windows(room, "firstShutter", [hot])
+    trial_windows(room, "bellTwo", [i for i in range(3) if i != hot])
+    trial_windows(room, "bellThree", [hot, 3])
+    trial_windows(room, "bellFour", [i for i in range(4) if i != hot])
+    trial_windows(room, "stayedWarm", [0, 1, 2])
+    least(room, "bellFour", (85, 431, 579, 461), lambda r,g,b:g>183 and b>165 and r<153, 605)
+    least(room, "ironAndInk", (170, 64, 269, 278), new_metal, 3620)
+    assert room["noFires"].tobytes() != room["adviceAtOne"].tobytes()
+    assert room["makerOfKeys"].tobytes() != room["theSecondHand"].tobytes()
+    assert room["orderInRed"].tobytes() != room["closeTheLetter"].tobytes()
+
+ice_key = lambda r,g,b:g>186 and b>189 and r+38<b
+least(high_walk,"ironAndInk",(372,72,477,278),ice_key,3100)
+assert pixels_in(covered["ironAndInk"],(372,72,477,278),ice_key)<70
+for y in (115,164):
+    least(covered,"ironAndInk",(346,y,508,y+49),lambda r,g,b:r>212 and g>194 and 132<b<200,4000)
+# Keep Veska in view, then follow her hand. First a cold square, then a
+# flash of fire, then a face at the sill. After speaking it stays lit.
+least(high_walk,"keeperOfTheLastFire",(233,60,388,244),lambda r,g,b:min(r,g,b)>144 and b>r,5080)
+least(high_walk,"herBareHand",(132,181,196,250),lambda r,g,b:r>130 and r>g+34 and b<123,754)
+pane = (217,116,314,211)
+for name in ("circleInThePane", "unlitPane"):
+    least(high_walk,name,pane,lambda r,g,b:b>r+36 and 48<r<110,5420)
+least(high_walk,"lightTheLoft",pane,lambda r,g,b:min(r,g)>176 and b>130,5300)
+for name in ("boyAtTheSill", "windowSun"):
+    least(high_walk,name,pane,new_metal,4660)
+    least(high_walk,name,(220,166,259,214),lambda r,g,b:r<78 and b<82 and g<61,472)
+least(high_walk,"allEightyOne",(72,302,379,339),new_metal,189)
+assert high_walk["allEightyOne"].tobytes() != pin_driver["allEighty"].tobytes()
+print("PASS the unopened order, Veska, the light, three houses, a saved brick, both key boards and 81 stories")
 
 
 if presentation is not None:

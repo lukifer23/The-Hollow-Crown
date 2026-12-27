@@ -212,6 +212,20 @@ static void soundChecks(void) {
     assert(listenTo(&street).theme == M_REDWAX);
     street.bake.mode = ASH_HOLD;
     assert(listenTo(&street).theme == M_REDWAX);
+    Game loft = {.page = PLAY, .p = {.area = RELAY_ROOM}};
+    assert(listenTo(&loft).theme == M_WAITABELL && listenTo(&loft).pipes > 0);
+    loft.p.area = HIGH_WALK;
+    assert(listenTo(&loft).theme == M_ONEGLOVE);
+    loft.page = AUDIENCE_PAGE;
+    loft.audience.mode = VESKA_LIGHTS;
+    assert(listenTo(&loft).music == 0 && listenTo(&loft).pipes > .4f);
+    loft.audience.age = 33;
+    assert(listenTo(&loft).pipes == 0);
+    for (int i = VESKA_ASKS; i <= ANSWER_READ; i++) {
+        loft.audience.mode = i;
+        assert(listenTo(&loft).music == 0 && listenTo(&loft).pipes == 0);
+    }
+    assert(tunesWritten(4, 511u));
     Game heat = {.page = PLAY, .p = {.area = FIRST_FURNACE}};
     assert(listenTo(&heat).theme == M_MATCHSTICK);
     heat.page = FURNACE_PAGE;

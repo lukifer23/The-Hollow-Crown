@@ -265,7 +265,7 @@ static void foxSideTrip(void) {
                 t.p.knock = ENTERED_BOUGH, t.p.hold = HOLD_BITS, t.p.tracks = READ_GAP;
             if (id == Q_KEEPER)
                 t.p.knock = ENTERED_BOUGH, t.p.hold = HOLD_BITS, t.p.march = MARCH_BITS, t.p.choir = PAID_FARE;
-            if (id == Q_EMBER || id == Q_ASHBANK || id == Q_BELLOWS || id == Q_DEBT || id == Q_FURNACE)
+            if (id == Q_EMBER || id == Q_ASHBANK || id == Q_BELLOWS || id == Q_DEBT || id == Q_FURNACE || id == Q_AUDIENCE)
                 t.p.ember = ENTERED_EMBER;
             if (id == Q_ASHBANK)
                 t.p.ashbank = FOUND_ASHBANK;
@@ -277,6 +277,13 @@ static void foxSideTrip(void) {
                 t.p.ashbank = BREAD_DELIVERED;
                 t.p.bellows = GREY_DELIVERED;
                 t.p.debt = CASE_BEGUN;
+            }
+            if (id == Q_AUDIENCE) {
+                t.p.ashbank = BREAD_DELIVERED;
+                t.p.bellows = GREY_DELIVERED;
+                t.p.debt = HEARING_SETTLED;
+                t.p.furnace = DAWN_JAWS;
+                t.p.audience = INTO_RELAY;
             }
             if (id == Q_FURNACE) {
                 t.p.ashbank = BREAD_DELIVERED;

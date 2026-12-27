@@ -31,6 +31,7 @@
 #include "bellows.h"
 #include "abbey.h"
 #include "furnace.h"
+#include "audience.h"
 #include "whatnext.h"
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
@@ -186,7 +187,8 @@ enum {
     ASH_PAGE,
     GREY_PAGE,
     ABBEY_PAGE,
-    FURNACE_PAGE
+    FURNACE_PAGE,
+    AUDIENCE_PAGE
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -271,6 +273,7 @@ enum {
     Q_BELLOWS = 77,
     Q_DEBT = 78,
     Q_FURNACE = 79,
+    Q_AUDIENCE = 80,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -526,6 +529,8 @@ enum {
     FIRST_FURNACE = 147,
     SUNK_STORE = 148,
     CROCUS_RUN = 149,
+    RELAY_ROOM = 150,
+    HIGH_WALK = 151,
     AREAS
 };
 typedef struct {
@@ -1410,7 +1415,9 @@ enum {
     IRON_STAIR, WASH_LINE, WORKS_STAIR, MALKA, THREE_HOUSES, LOAD_TABLE, HAMMER_RAIL, FIRE_JIG, STORE_LADDER,
     BED_ARCH, TENDER_WHEEL, SHIFT_ROTA, LADDER_TOP, RUSK_PORTER, FLOAT_CRANE, OLD_RULE,
     BED_STAIR, DEEP_SEAM, EAST_PETAL, WEST_PETAL, COOL_ROOT,
-    LAST_SITE = COOL_ROOT,
+    RELAY_STEPS, RELAY_BACK, RED_WRIT, STORED_BRICK, WATCH_TEST, WALK_LIFT, TWO_KEYS,
+    WALK_RETURN, VESKA, LOFT_LIGHT, STEAM_RULE,
+    LAST_SITE = STEAM_RULE,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1760,6 +1767,7 @@ typedef struct {
     WoodPost grey;
     Abbey abbey;
     Furnace furnace;
+    Audience audience;
     HedgeFight hedge;
     Tambour drum;
     Casts magic;
@@ -2146,6 +2154,24 @@ const char *supperHint(const Save *p, int quest);
 const char *supperAsk(Game *g, int site);
 const char *supperVisit(Game *g, int site);
 void supperInput(Game *g, Cmd c);
+bool inAudience(int area);
+bool audienceOpen(const Save *p);
+bool validAudience(const Save *p);
+int veskaAnswer(unsigned k);
+int audienceProof(const Save *p, int row);
+int firstEmber(const Save *p);
+int relayMove(unsigned k);
+int heldEmbers(const Save *p, int turn);
+int bankedBrick(unsigned k);
+int tryRelay(const Save *p, int mask);
+int relayHint(const Save *p);
+const Chapter *audienceChapter(const Save *p);
+const Task *audienceTask(const Save *p, int quest);
+const char *audienceHint(const Save *p, int quest);
+const char *audienceAsk(Game *g, int site);
+const char *audienceVisit(Game *g, int site);
+void audienceInput(Game *g, Cmd c);
+bool malkaOath(Game *g);
 bool inFurnace(int area);
 bool furnaceOpen(const Save *p);
 bool validFurnace(const Save *p);
@@ -2885,6 +2911,7 @@ bool knownTunes(const unsigned *heard);
 int tunesHeard(const Save *p);
 bool tuneHeard(const Save *p, int k);
 bool validSkies(const Save *p);
+bool snowAtHeap(const Save *p);
 bool skyOpen(const Save *p, int site);
 int daysUntil(const Save *p, int sky);
 const char *skyVisit(Game *g, int site);

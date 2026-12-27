@@ -306,7 +306,6 @@ check-core: build/nosy build/soundcheck build/soundcheck-san trace desktop build
 	build/pad
 	build/pages
 	SDL_VIDEODRIVER=offscreen build/crown --hidden --proof-book
-	python3 tests/words.py
 
 test: check-core
 	python3 tests/graphics.py

@@ -326,6 +326,8 @@ const char *furnaceVisit(Game *g, int i) {
         p->yaw = g->face = PI * .5f;
         break;
     case MALKA:
+        if (malkaOath(g))
+            break;
         return engineer(g);
     case THREE_HOUSES:
         showFire(g, i, STOVE_TRY);
