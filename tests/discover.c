@@ -105,6 +105,17 @@ static void supperVisitFixture(Save *p, int area) {
     assert(validSleeve(p) && validSupper(p));
 }
 
+// A label gives the destination, even when a lift is closed. Walk it
+// with both jaws balanced and the little lift freed. The shut arch,
+// missed breath and locked shortcut have their own tests in bellows.c.
+static void greyMapVisit(Save *p) {
+    p->ashbank = BREAD_DELIVERED;
+    p->bellows = GREY_ARRIVAL | MET_PELLEN | OPENED_PACK | HELD_PACK | SEEN_BELLOWS |
+                 MET_NERIS | SEEN_UPPER | 3*LEFT_MASS | RIGHT_MASS | BOTH_HEARTS |
+                 SAW_RETURN | SHORT_LIFT;
+    assert(validAshbank(p) && validBellows(p));
+}
+
 int leadsTo(int site) {
     static short known[SITES];
     if (!known[site]) {
@@ -126,6 +137,8 @@ int leadsTo(int site) {
         p.riding = 0;
         if (p.area == ASHBANK || p.area == CINDER_CUT)
             p.ashbank = FOUND_ASHBANK | (p.area == CINDER_CUT ? FOUND_CUT : 0);
+        if (site == HIGH_MILE || greyWalk(p.area))
+            greyMapVisit(&p);
         if (site == PEAR_DOOR || site == PEAR_OUT)
             supperVisitFixture(&p, p.area);
         if (site == STEP_HORN) {
@@ -929,6 +942,8 @@ static Save mapVisit(int area) {
         sailingVisit(&p, area);
     if (area == ASHBANK || area == CINDER_CUT)
         p.ashbank = FOUND_ASHBANK | (area == CINDER_CUT ? FOUND_CUT : 0);
+    if (greyWalk(area))
+        greyMapVisit(&p);
     if (area == PEAR_YARD)
         supperVisitFixture(&p, area);
     if (area == DRILL_YARD)
@@ -976,6 +991,11 @@ void spotChecks(void) {
     assert(wayTo(SHIP_STAIR) == GALLEY && wayTo(GALLEY_STAIR) == SHIP_DECK);
     assert(wayTo(SAND_CHART) == SUNDRIFT && wayTo(SAND_PIER) == SHIP_DECK);
     assert(leadsTo(SAND_CHART) == SUNDRIFT);
+    assert(wayTo(HIGH_MILE)==GREY_MILE && leadsTo(HIGH_MILE)==GREY_MILE);
+    assert(wayTo(MILE_OUT)==CINDER_CUT && leadsTo(MILE_OUT)==CINDER_CUT);
+    assert(wayTo(WOOD_BACK)==GREY_MILE && leadsTo(WOOD_BACK)==GREY_MILE);
+    assert(wayTo(CHUTE_HOME)==BELLOWS_HALL && leadsTo(CHUTE_HOME)==BELLOWS_HALL);
+    assert(wayTo(LETTER_LIFT)==REED_VAULT && leadsTo(LETTER_LIFT)==REED_VAULT);
     assert(wayTo(WHITE_ARCH) == ASHBANK && leadsTo(WHITE_ARCH) == ASHBANK);
     assert(wayTo(ASH_OUT) == EMBERFALL && leadsTo(ASH_OUT) == EMBERFALL);
     assert(wayTo(ASH_ROAD) == CINDER_CUT && leadsTo(ASH_ROAD) == CINDER_CUT);

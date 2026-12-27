@@ -233,6 +233,10 @@ static void inspectFind(int id) {
     pitch = atan2f(eye.y - at.y, dist(eye.x - at.x, eye.z - at.z)) + .153f;
 }
 void scene(Game *g) {
+    // Dedicated views return early. Never carry a greeting (or its
+    // marker exclusion radius) across frames or from another camera.
+    heartToHeart = g->page == TALK && hasFolkPage(kindFolk(g->dialog));
+    eyesOnly = g->page == WATCH_PAGE || (g->page == TALK && g->dialog >= KIND_SIT && g->dialog <= WIND_END);
     Save p = g->p;
     int a = p.area;
     beholder = g->page > CREATE && g->page != FIELD_GUIDE ? (V){p.x, 0, p.z} : (V){1e6f, 0, 1e6f};
@@ -245,6 +249,8 @@ void scene(Game *g) {
         day = fmaxf(day, .5f);
     if (a == SNOW_FAIR) // Always just about lantern time
         day = feastOn(g) && g->fair.page >= 4 ? .3f : clamp(day, .46f, .62f);
+    if (greyWalk(a))
+        day = a == GREY_MILE ? .78f - ashDraw(&g->p) * .26f : .81f;
     if (a == ASHBANK || a == CINDER_CUT)
         day = .72f - ashDraw(&g->p) * .33f;
     if (a == TRESTLE || a == PEAR_YARD)
@@ -288,6 +294,8 @@ void scene(Game *g) {
         bellFloor(g);
         return;
     }
+    if (greyWalk(a) && greyCamera(g))
+        return;
     if ((a == ASHBANK || a == CINDER_CUT) && ashCamera(g))
         return;
     if (a == PEAR_YARD && supperCamera(g))
@@ -525,8 +533,7 @@ void scene(Game *g) {
         coverCompany(g);
     if (chairSat(g) >= 0 || (g->page == TALK && g->dialog == SNUG_CHAIR)) // Whatever that town's own camera thinks
         portrait = portraitCamera(g);
-    heartToHeart = (portrait && g->page == TALK && hasFolkPage(kindFolk(g->dialog))) || g->page == WATCH_PAGE;
-    eyesOnly = g->page == WATCH_PAGE || (g->page == TALK && g->dialog >= KIND_SIT && g->dialog <= WIND_END);
+    heartToHeart = (portrait && heartToHeart) || g->page == WATCH_PAGE;
     bool showPlayer = (g->page != BRAID_PAGE || g->braid.mode == RACK_PACK) && g->page != CASE_PAGE && !portrait && !rowing(g) && g->page != FAIR_GAME && g->page != MAKING_PAGE && g->page != POT_FLIGHT && g->page != ROUND_PAGE && g->page != COUNT_PAGE && g->page != LABEL_PAGE && !potScene(g) && (g->page != TITLE || coverTraveler(g)) && (g->cart.active || g->line.active || g->page == SKATING ||
                                     dist(eye.x - p.x, eye.z - p.z) > room);
     if (showPlayer && g->cart.active)
@@ -976,6 +983,8 @@ void scene(Game *g) {
         cupboardScene(g);
     else if (a == HOP_HILL)
         (roundUp(g) ? weatherRound : hillScene)(g);
+    else if (greyWalk(a))
+        greyLife(g);
     else if (a == ASHBANK || a == CINDER_CUT)
         ashLife(g);
     else if (a == PEAR_YARD)

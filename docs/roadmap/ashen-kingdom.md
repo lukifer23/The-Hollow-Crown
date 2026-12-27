@@ -23,7 +23,7 @@ In a warm room elsewhere, oven mice are trying to settle the legal definition of
 | Release | What changes for a traveler |
 |---|---|
 | [1.54 · The Bread That Wouldn’t Rise](../guide/ashbank.md) · shipped | Reach the settlement, investigate a heat transfer, restore the bakery and get past the ridge threat by skill or the sheltered gallery. Bring home a useful reversible equipment change. After saving, leaving and reloading, see a changed shop, service and conversation. |
-| 1.55 · The Road That Breathes | Follow an ash front by its advancing fringe and warning sounds. Mend shelters, choose courier routes, learn what heat seekers follow and open the Bellows. |
+| [1.55 · The Road That Breathes](../guide/greymile.md) · shipped | Cross the front, mend the shelters or defend the night fire. Open the Bellows and choose where people can check the count. |
 | 1.56 · The Debt of Bells | Compare an allocation ledger, a bellkeeper’s story and a physical mark on a sealed kiln. File conflicting accounts in the casebook in any order. Allow deduction from sufficient evidence with an optional clue missing. Explore the Glass Abbey. |
 | 1.57 · The First Furnace | Demonstrate safely why opening every valve will fail. Rebuild a regulator at the forge, recover an old one or reopen a natural heat channel. Keep all three visible in the works and the streets, with distinct schedules and reactions. |
 | 1.58 · The Audience | Refuse the bargain, challenge it with evidence or investigate the engineer’s alternative route. An engineer can change allegiance upon seeing a workable alternative. Let a traveler who declines the audience learn the essential facts in the works. |

@@ -494,6 +494,7 @@ static void (*const checks[])(void) = {
     sleeveChecks,
     pearChecks,
     ashChecks,
+    greyChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -718,6 +719,12 @@ int main(int argc, char **argv) {
         init(&g);
         beginJourney();
         breadWalk(false);
+        resumeTrip();
+        assert(g.p.tracked == Q_ASHBANK && g.p.xp == 140 && !g.p.gold && !completed(&g.p,Q_EMBER));
+        assert(g.p.ashbank == (FOUND_ASHBANK | MET_WINNOW | MET_LINT | SOOT_RING | READ_CROWN |
+                               OVEN_COLD | FOUND_CUT | MET_SENNET | FEEDS | WICK_LIT | BASKET_READY |
+                               COURAGE_COVER | BREAD_RISEN | BAKER_RING | FIRST_CRUST | STOOD_WATCH));
+        greyWalkTest(false);
     } else if (!strcmp(argv[2], "emberfall")) {
         owlholdWalk(false);
         marchWalk(true);
@@ -1431,6 +1438,28 @@ int main(int argc, char **argv) {
             assert(samePages(finishedStories(&g.p), firstPages(72)));
         }
         return 0;
+    } else if (!strcmp(argv[2], "recoverPost") || !strcmp(argv[2], "runnerTicket")) {
+        bool recover = !strcmp(argv[2], "recoverPost");
+        assert(load(0, &g.p) == (recover ? SLOT_RECOVERED : SLOT_READY) && valid(&g.p));
+        assert(g.p.xp == 10987 && g.p.gold == 1018 && g.p.pearYard == 0x657f);
+        assert(g.p.ashbank == 0x7ec0f7 && !g.p.bellows && greyOpen(&g.p));
+        assert(samePages(finishedStories(&g.p), firstPages(77)));
+        if (recover)
+            return 0;
+        assert(!hasLead(&g.p, Q_BELLOWS) && !laterBegun(&g.p, Q_BELLOWS));
+        assert(writeSave(0, &g.p) && load(0, &g.p) == SLOT_READY);
+        resume(&g, g.p);
+        assert(copyLead(&g, Q_BELLOWS) == Q_BELLOWS && hasLead(&g.p, Q_BELLOWS));
+        trackQuest(&g, Q_BELLOWS);
+        assert(goal(&g)->site == roadTo(FIELD, EMBERFALL)->site);
+        enter(&g, CINDER_CUT, -2.29f, 10.24f);
+        assert(goal(&g)->site == HIGH_MILE && !greyVisit(&g, HIGH_MILE));
+        assert(g.page == PLAY && g.save && goal(&g)->site == PELLEN);
+        finishSave(&g);
+        assert(g.card == CARD_OK && load(0, &g.p) == SLOT_READY && valid(&g.p));
+        assert(g.p.area == GREY_MILE && g.p.tracked == Q_BELLOWS && g.p.bellows == GREY_ARRIVAL);
+        assert(g.p.ashbank == 0x7ec0f7 && g.p.xp == 10987 && g.p.gold == 1018);
+        assert(samePages(finishedStories(&g.p), firstPages(77)));
     } else if (!strcmp(argv[2], "recoverBread") || !strcmp(argv[2], "bakerTicket")) {
         bool recover = !strcmp(argv[2], "recoverBread");
         assert(load(0, &g.p) == (recover ? SLOT_RECOVERED : SLOT_READY) && valid(&g.p));

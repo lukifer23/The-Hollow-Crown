@@ -1118,13 +1118,50 @@ void underMap(Game *g) {
         source(ASH_ROAD, I_BLOOM, GOLD);
         line = "Cup   Bakery\nBell   Evening bench\nFlower   Ridge post";
         break;
+    case GREY_MILE:
+        source(MILE_OUT, I_HOME, CREAM);
+        source(PELLEN, I_PEOPLE, GOLD);
+        source(LOW_SCREEN, I_MEND, p->bellows & SOUTH_SCREEN ? TEAL : GOLD);
+        source(HIGH_SCREEN, I_MEND, p->bellows & NORTH_SCREEN ? TEAL : GOLD);
+        source(BRAZIER, I_STOVE, GOLD);
+        source(GHOST_KETTLE, I_TEA, CREAM);
+        source(MARTEN_GATE, I_HAMMER, 0xff8169);
+        source(MILE_HATCH, I_PIN, p->bellows & PASS_FREE ? GOLD : MUTED);
+        line = "Left   Screens and fire\nRight   Gate and kettle\nPin   Under the wood";
+        break;
+    case BELLOWS_HALL:
+        source(WOOD_BACK,I_HOME,CREAM);
+        source(NERIS,I_PEOPLE,GOLD);
+        source(VALVE_WEST,I_BELL,p->bellows & HEART_DOWN ? TEAL : GOLD);
+        source(VALVE_EAST,I_BELL,p->bellows & HEART_UP ? TEAL : GOLD);
+        source(WOOD_STAIR,I_PIN,CREAM);
+        source(LETTER_LIFT,I_LEAF,p->bellows & SHORT_LIFT ? TEAL : MUTED);
+        line = "Bell   Lifts\nPin   Stairs up\nLeaf   Little lift";
+        break;
+    case BIRCH_LOFT:
+        source(WOOD_DOWN,I_HOME,CREAM);
+        source(BREATH_GLASS,I_BOOK,GOLD);
+        source(MASS_WEST,I_HAMMER,feedHeld(p->bellows,0)?TEAL:GOLD);
+        source(MASS_EAST,I_HAMMER,feedHeld(p->bellows,1)?TEAL:GOLD);
+        source(HATCH_WEST,I_BELL,p->bellows & HEART_DOWN ? TEAL : GOLD);
+        source(HATCH_EAST,I_BELL,p->bellows & HEART_UP ? TEAL : GOLD);
+        source(REED_DROP,I_PIN,(p->bellows & BOTH_HEARTS)==BOTH_HEARTS ? GOLD:MUTED);
+        line = "Bell   Lifts\nHammer   Weights\nPin   Spiral down";
+        break;
+    case REED_VAULT:
+        source(REED_UP,I_HOME,CREAM);
+        source(COUNTER_LETTER,I_BOOK,GOLD);
+        source(CHUTE_HOME,I_LEAF,TEAL);
+        line = "House   Spiral up\nBook   Record\nLeaf   Little lift";
+        break;
     case CINDER_CUT:
+        source(HIGH_MILE, I_PIN, greyOpen(p) ? GOLD : MUTED);
         source(CUT_OUT, I_HOME, CREAM);
         source(SENNET, I_PEOPLE, GOLD);
         for (int j = WEST_TAP; j <= STOVE_TAP; j++)
             source(j, I_TEA, p->ashbank & MAIL_THROUGH ? TEAL : GOLD);
         source(DOG_GATE, I_HAMMER, 0xff8169);
-        line = "Left   Covered pipes\nRight   Face the hound\nHouse   Ashbank";
+        line = "Left   Covered pipes\nRight   Face the hound\nPin   Birch arch";
         break;
     case PEAR_YARD: {
         static const int cook[] = {I_BELL, I_SUN, I_FISH, I_LEAF};
@@ -2003,6 +2040,10 @@ void underMap(Game *g) {
     label(left, 351, 0, CREAM, "%s",
           p->area == UNDERFAIR                  ? "South to the road"
           : p->area == ASHBANK                 ? "To Emberfall"
+          : p->area == GREY_MILE               ? "To Sennet"
+          : p->area == BELLOWS_HALL            ? "Out to the road"
+          : p->area == BIRCH_LOFT              ? "Down to Neris"
+          : p->area == REED_VAULT              ? "Up to the weights"
           : p->area == CINDER_CUT              ? "Down to the bakery"
           : p->area == PEAR_YARD                ? "To the Copper Kettle"
           : p->area == NIGHT_ROOM               ? "To the well"

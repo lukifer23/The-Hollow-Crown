@@ -137,6 +137,26 @@ static void sayHelloToAll(void) {
                 assert(validQuay(&t.p) && farstepOpen(&t.p));
             }
         }
+        // The compass must find all three in Ashbank before the
+        // bakery reward can count two of them as old acquaintances.
+        int ridge = 0, runner = -1, maker = -1;
+        for (int k = 0; k < FOLK_PAGES; k++) {
+            int site = everybody[k].site;
+            if ((site == WINNOW || site == LINT || site == SENNET) && folkMet(&t.p, k))
+                ++ridge;
+            if (site == PELLEN) runner = k;
+            if (site == NERIS) maker = k;
+        }
+        assert(runner >= 0 && maker >= 0);
+        if (ridge == 3 && !greyOpen(&t.p)) {
+            assert(!folkAbout(&t.p, runner) && !folkAbout(&t.p, maker));
+            t.p.ashbank = BREAD_DELIVERED;
+            assert(validAshbank(&t.p) && folkAbout(&t.p, runner) && !folkAbout(&t.p, maker));
+        } else if (folkMet(&t.p, runner) && !(t.p.bellows & PASS_FREE)) {
+            assert(!folkMet(&t.p, maker) && !folkAbout(&t.p, maker));
+            t.p.bellows = GREY_ARRIVAL | MET_PELLEN | OPENED_PACK | HELD_PACK;
+            assert(validBellows(&t.p) && folkAbout(&t.p, maker));
+        }
         t.p.sunrises++; // Another day, another judge
         t.p.clock = 14 * 60 * MINUTE_TICKS;
     }

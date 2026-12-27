@@ -74,7 +74,10 @@ extern const char *const skyNames[SKIES];
     T(PEARLEAF, "The Last Place") \
     T(LARKLOAF, "Warm Brick") \
     T(INWARD, "A Street Goes Dark") \
-    T(REDWAX, "The Ridge Post")
+    T(REDWAX, "The Ridge Post") \
+    T(GREYMILE, "White Flags") \
+    T(HALFTEETH, "High and Low") \
+    T(SILENTREED, "Eleven Days")
 #define TUNE_ID(id, name) M_##id,
 enum { TUNES(TUNE_ID) THEMES };
 _Static_assert(THEMES <= 32 * TUNE_WORDS, "One bit for every tune");

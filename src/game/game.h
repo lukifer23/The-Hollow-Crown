@@ -28,6 +28,7 @@
 #include "sleeve.h"
 #include "supper.h"
 #include "ashbank.h"
+#include "bellows.h"
 #include "whatnext.h"
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
@@ -180,7 +181,8 @@ enum {
     FARSTEP_PAGE, // One Tree Behind
     SLEEVE_PAGE, // Threads Together
     SUPPER_PAGE, // Home by Supper
-    ASH_PAGE
+    ASH_PAGE,
+    GREY_PAGE
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -262,6 +264,7 @@ enum {
     Q_SLEEVE = 74,
     Q_SUPPER = 75,
     Q_ASHBANK = 76,
+    Q_BELLOWS = 77,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -506,6 +509,10 @@ enum {
     PEAR_YARD = 136,
     ASHBANK = 137,
     CINDER_CUT = 138,
+    GREY_MILE = 139,
+    BELLOWS_HALL = 140,
+    BIRCH_LOFT = 141,
+    REED_VAULT = 142,
     AREAS
 };
 typedef struct {
@@ -1379,7 +1386,11 @@ enum {
     LATE_BENCH,
     WHITE_ARCH, ASH_OUT, WINNOW, LINT, SOOT_PIPE, TOWER_PLATE, BREAD_OVEN, ASH_ROAD, COPPER_JIG,
     CUT_OUT, SENNET, WEST_TAP, EAST_TAP, STOVE_TAP, DOG_GATE, ASH_WATCH,
-    LAST_SITE = ASH_WATCH,
+    HIGH_MILE, MILE_OUT, PELLEN, LOW_SCREEN, HIGH_SCREEN, BRAZIER, GHOST_KETTLE, MARTEN_GATE,
+    MILE_HATCH, WOOD_BACK, NERIS, VALVE_WEST, VALVE_EAST, WOOD_STAIR, LETTER_LIFT,
+    WOOD_DOWN, MASS_WEST, MASS_EAST, BREATH_GLASS, HATCH_WEST, HATCH_EAST, REED_DROP,
+    REED_UP, COUNTER_LETTER, CHUTE_HOME,
+    LAST_SITE = CHUTE_HOME,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1726,6 +1737,7 @@ typedef struct {
     Crossing hem;
     Supper meal;
     Bakehouse bake;
+    WoodPost grey;
     HedgeFight hedge;
     Tambour drum;
     Casts magic;
@@ -2112,6 +2124,27 @@ const char *supperHint(const Save *p, int quest);
 const char *supperAsk(Game *g, int site);
 const char *supperVisit(Game *g, int site);
 void supperInput(Game *g, Cmd c);
+bool greyOpen(const Save *p);
+bool validBellows(const Save *p);
+const Chapter *greyChapter(const Save *p);
+const Task *greyTask(const Save *p, int quest);
+const char *greyHint(const Save *p, int quest);
+const char *greyAsk(Game *g, int site);
+const char *greyVisit(Game *g, int site);
+void greyInput(Game *g, Cmd c);
+void greyPage(Game *g, int mode);
+void greyStep(Game *g);
+bool greyWalk(int area);
+bool inShelter(float x, float z);
+float frontLine(const Game *g);
+bool feedOpen(const Game *g, unsigned side);
+bool feedHeld(unsigned k, unsigned side);
+int woodWeight(unsigned k, unsigned side);
+int hotMarten(const GreyHold *h);
+void packBegin(Game *g);
+void packStep(Game *g, Cmd c);
+const char *packAdvice(const Game *g);
+void packWon(Game *g, bool held);
 bool ashOpen(const Save *p);
 bool validAshbank(const Save *p);
 const Chapter *ashChapter(const Save *p);

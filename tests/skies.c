@@ -231,6 +231,22 @@ static void records(void) {
     assert(valid(&p) && writeSave(2, &p));
     Save q;
     assert(load(2, &q) == SLOT_READY && q.skies == p.skies && q.boxTune == p.boxTune && !memcmp(q.heardTunes, p.heardTunes, sizeof p.heardTunes));
+    // The last bit of word four and the first of word five both play.
+    // Skip every missing tune and wind down after the last known one.
+    Game box = {.p = owner};
+    const int road[] = {M_GREYMILE, M_HALFTEETH, M_SILENTREED};
+    for (int i = 0; i < COUNT(road); i++)
+        box.p.heardTunes[road[i]/32] |= 1u << (road[i]%32);
+    assert(tunesHeard(&box.p) == 3);
+    for (int i = 0; i <= COUNT(road); i++) {
+        assert(!skyVisit(&box, MUSIC_BOX));
+        int expect = i < COUNT(road) ? road[i] + 1 : 0;
+        assert(box.p.boxTune == expect && valid(&box.p) && writeSave(2, &box.p));
+        Save back;
+        assert(load(2, &back) == SLOT_READY && back.boxTune == expect);
+        assert(tunesHeard(&back) == 3 && !memcmp(back.heardTunes, box.p.heardTunes, sizeof back.heardTunes));
+        box.p = back;
+    }
     // He goes in the night. The count of him doesn't.
     skyMorning(&q);
     assert(!snowRolled(&q) && snowmen(&q) == 3 && valid(&q));

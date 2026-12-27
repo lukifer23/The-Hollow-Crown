@@ -123,6 +123,7 @@ void ashLife(const Game *g) {
         return;
     }
     valves(g);
+    birchThread(g);
     bool speaking = (g->page == TALK && g->dialog == SENNET) ||
                     (g->page == ASH_PAGE && g->bake.mode == ASH_POST);
     figure(g, (Guest){3, 4, 2, 4, 2, POST_RIDER}, (V){-.37f, 0, -6.49f}, PI - .11f,

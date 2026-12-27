@@ -10,7 +10,7 @@ int questIcon(int id) {
         I_SHIELD, I_BOOK,    I_BOW,  I_PEOPLE, I_LEAF, I_BLOOM, I_COMPASS, I_BOOK,  I_LAMP,
         I_SUN,    I_BLOOM,   I_PAW,  I_PEOPLE, I_LAMP, I_SPARK, I_TEA,     I_PAW,   I_CROWN,
         I_LAMP,   I_COMPASS, I_SUN,  I_SHIELD, I_LAMP, I_PAW,   I_LEAF,    I_SPARK, I_BELL,
-        I_LAMP,   I_BELL,    I_PAW,  I_TEA,    I_HAMMER, I_LAMP, I_COMPASS, I_CROWN, I_SUN, I_SPARK, I_TEA, I_BLOOM, I_BELL, I_FAR, I_BOOK, I_SPARK, I_PAW, I_STOVE, I_BOOK, I_FAR, I_BELL, I_UPDRAFT, I_HOME, I_MOON, I_BOOK, I_HOME, I_SHIELD, I_PAW, I_TEA, I_FISH, I_LEAF, I_HAMMER, I_FISH, I_COMPASS, I_BELL, I_SUN, I_PIN, I_LEAF, I_MEND, I_TEA, I_STOVE};
+        I_LAMP,   I_BELL,    I_PAW,  I_TEA,    I_HAMMER, I_LAMP, I_COMPASS, I_CROWN, I_SUN, I_SPARK, I_TEA, I_BLOOM, I_BELL, I_FAR, I_BOOK, I_SPARK, I_PAW, I_STOVE, I_BOOK, I_FAR, I_BELL, I_UPDRAFT, I_HOME, I_MOON, I_BOOK, I_HOME, I_SHIELD, I_PAW, I_TEA, I_FISH, I_LEAF, I_HAMMER, I_FISH, I_COMPASS, I_BELL, I_SUN, I_PIN, I_LEAF, I_MEND, I_TEA, I_STOVE, I_PIN};
     _Static_assert(COUNT(symbols) == QUEST_COUNT, "One icon per quest");
     return symbols[id];
 }
@@ -25,7 +25,7 @@ const char *questRegion(int id) {
         "Laurel Stair", "Last Watch",      "Pear tree",      "Ox road",     "Sky vault",
         "Noon Cage",    "West Weighhouse", "South wagon",    "Blackroot",   "Sky vault",
         "Bellbough",    "Owlhold",
-        "Drowned March", "Lamp road", "Drowned choir", "Emberfall", "Hushwater", "Glass Coast", "King's Rest", "Everywhere", "Starless Isles", "Halfway Rock", "Drip End", "Dawdle", "Topsy", "Um", "Everybody", "Post roads", "Warm Rock", "Six dragons", "Weather Round", "Grumbling Peak", "Reed Loft", "Dragon House", "Night run", "Brindlewick", "King's Rest", "Owlhold", "The fair", "Saltwake", "Osier", "Osier", "West yard", "Three towns", "Saltwake", "Tallrain", "Sundrift", "Trestle", "Farstep", "Saltwake", "Pear yard", "Ashbank"};
+        "Drowned March", "Lamp road", "Drowned choir", "Emberfall", "Hushwater", "Glass Coast", "King's Rest", "Everywhere", "Starless Isles", "Halfway Rock", "Drip End", "Dawdle", "Topsy", "Um", "Everybody", "Post roads", "Warm Rock", "Six dragons", "Weather Round", "Grumbling Peak", "Reed Loft", "Dragon House", "Night run", "Brindlewick", "King's Rest", "Owlhold", "The fair", "Saltwake", "Osier", "Osier", "West yard", "Three towns", "Saltwake", "Tallrain", "Sundrift", "Trestle", "Farstep", "Saltwake", "Pear yard", "Ashbank", "Grey Mile"};
     _Static_assert(COUNT(names) == QUEST_COUNT, "One label per quest");
     return names[id];
 }
@@ -81,6 +81,12 @@ static void quests(Game *g) {
     } else if (g->hint) {
         rect(48, 314, 544, 84, 0x273849, 230);
         paragraph(hintFor(g, g->row), 59, 319, 520, GOLD);
+    } else if (g->row == Q_BELLOWS && (p->bellows & GREY_RETURN)) {
+        icon(53, 312, 28, I_PIN, GOLD);
+        label(90, 316, 0, GOLD, p->bellows & HELD_PACK ? "Kept the fire" : "Two tails by the kettle");
+        label(55, 343, 0, CREAM, "%s   /   %s", p->bellows & SHORT_LIFT ? "Little lift open" : "Lift below",
+              p->bellows & DRY_SATCHEL ? "White ribbon" : "Try a clean run");
+        label(55, 370, 0, TEAL, p->bellows & FAST_BELLOWS ? "Caught the breath" : "Balanced the arms");
     } else if (g->row == Q_ASHBANK && (p->ashbank & BREAD_RISEN)) {
         icon(53, 312, 28, I_HAMMER, GOLD);
         label(90, 316, 0, GOLD, p->ashbank & BAKER_RING ? "Copper ring on" : "Copper ring kept");

@@ -470,6 +470,8 @@ void hud(Game *g) {
             skyHUD(g);
         else
             hudPlay(g);
+        if (greyWalk(p.area))
+            greyHUD(g);
         break;
     case ANGLING:
         fishingHud(g);
@@ -586,6 +588,9 @@ void hud(Game *g) {
         break;
     case BRAID_PAGE:
         braidPanel(g);
+        break;
+    case GREY_PAGE:
+        greyPanel(g);
         break;
     case ASH_PAGE:
         ashPanel(g);

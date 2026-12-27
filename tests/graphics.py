@@ -881,12 +881,30 @@ def ash_budget(frames, road):
     # Each location is revisited. Its static room should be drawn once,
     # then retained while the windows, oven, taps, dog and weather change.
     for_town = {137: [0, 0, 0], 138: [0, 0, 0]}
+    # Four distinct rooms fill the cache beyond the arch. Each must
+    # survive the entire descent. Only after that can the Cut and
+    # Ashbank each need one fresh build on the way back to Winnow.
+    above = {area: [0, 0, 0] for area in range(139, 143)}
+    home = {137: [0, 0, 0], 138: [0, 0, 0]}
+    peak_wood = [0, 0, 0, 0]
+    uphill = False
     peaks = [0, 0, 0, 0]
     for row in frames:
         area = int(row["render_area"])
+        if area in above:
+            uphill = True
+            assert int(row["static_tris"]) and not int(row["gate_pending"])
+            count = above[area]
+            count[0] += int(row["room_built"])
+            count[1] += int(row["room_hit"])
+            count[2] += row["page"] == "116"
+            for i, col in enumerate(("tris", "actor_tris", "calls", "room_bytes")):
+                peak_wood[i] = max(peak_wood[i], int(row[col]))
         if area in for_town:
             assert int(row["static_tris"]) and not int(row["gate_pending"])
-            count = for_town[area]
+            if uphill:
+                assert all(above[a][0] == 1 for a in above) and above[139][1] >= 1
+            count = (home if uphill else for_town)[area]
             count[0] += int(row["room_built"])
             count[1] += int(row["room_hit"])
             count[2] += row["page"] == "115"
@@ -898,6 +916,11 @@ def ash_budget(frames, road):
     assert for_town[138][2] >= (600 if road else 40), for_town
     assert all(0 < x <= limit for x, limit in zip(peaks, (14200, 7200, 12, 256*1024))), peaks
     print("PASS Ashbank and Cinder Cut, builds, hits, views and peaks", for_town, peaks)
+    assert all(builds == 1 and hits >= 1 for builds, hits, _ in above.values()), above
+    assert above[139][2] >= (900 if road else 8) and above[142][2] >= 2, above
+    assert all(0 < x <= limit for x, limit in zip(peak_wood, (14800, 5700, 12, 352*1024))), peak_wood
+    assert all(builds == 1 for builds, _, _ in home.values()), home
+    print("PASS Grey Mile, hall, loft and reed box", above, peak_wood, "downhill", home)
 
 
 def gallery_trip(frames):
@@ -973,8 +996,18 @@ case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGol
                 "headDown", "ridgeGuard", "ridgeStrike", "sweepWarning", "lateFork", "bagHedge",
                 "mailThrough", "uphillPost", "ovenCold", "aWarmBrick", "borrowedCoals", "hotDrain",
                 "breadRisen", "larkOnTheDoor", "twoLoaves", "firstCrust", "ringBender",
-                "holdsLonger", "ondrasTongs", "warmAgain", "allSeventySeven"),
+                "holdsLonger", "ondrasTongs", "warmAgain", "allSeventySeven",
+                "redThread", "inTheBirches", "postStory", "greyMap", "theRunner", "twoAtTheGate",
+                "twoKindsOfLeap", "splitTrack", "lostTheFire", "oneBelow", "overTheBag",
+                "changeOfWind", "postThrough", "breathingWood", "makersEar", "reedIn", "reedOut",
+                "theQuietReed", "elevenPricks", "afterTheCount", "runnersRibbon", "byThePrice",
+                "allSeventyEight"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True,metrics=room_journey)
+ridge_post = {name: case[name] for name in ("redThread", "inTheBirches", "postStory", "greyMap", "theRunner", "twoAtTheGate",
+                "twoKindsOfLeap", "splitTrack", "lostTheFire", "oneBelow", "overTheBag",
+                "changeOfWind", "postThrough", "breathingWood", "makersEar", "reedIn", "reedOut",
+                "theQuietReed", "elevenPricks", "afterTheCount", "runnersRibbon", "byThePrice",
+                "allSeventyEight")}
 high_road = {name: case[name] for name in (
                 "whiteGutters", "breadStory", "townPipes", "theKeeper", "theCut", "waxSeal",
                 "brassCollar", "catchLesson", "waitOnTheRoad", "ridgeRetry", "ridgeIce",
@@ -3362,7 +3395,11 @@ covered = capture(("ridgeBeyond whiteGutters breadStory townPipes beforeTheBell 
                     "palaceLit aWarmBrick redSide ovenCold frozenFlue theKeeper theCut waxSeal "
                     "brassCollar galleryPipes threeTwos wicksAlight fourWarm denWhistle anEarComesUp "
                     "uphillPost threeCorks waxPractice borrowedCoals hotDrain breadRisen larkOnTheDoor "
-                    "twoLoaves firstCrust ringBender holdsLonger warmAgain").split(),
+                    "twoLoaves firstCrust ringBender holdsLonger warmAgain "
+                    "redThread inTheBirches postStory greyMap theRunner twoKnots oneKnot keepOneCoal "
+                    "fringeOfAsh ashOnTheFlap emptyShelter twoByTheKettle curledTails breathingWood "
+                    "makersEar oneBigLung armAndGauge oneOnTheRight threeOnTheLeft theQuietReed "
+                    "elevenPricks afterTheCount runnersRibbon byThePrice").split(),
                   route="build/warmbrick.txt", index="build/warmbrick-points.txt", width=480,
                   verify=True, metrics=gallery_trip)
 
@@ -3402,6 +3439,29 @@ least(high_road,"bagHedge",(329,243,484,320),lambda r,g,b:g>90 and g>r+18 and g>
 least(high_road,"allSeventySeven",(72,302,379,339),new_metal,270)
 assert high_road["allSeventySeven"].tobytes()!=late_pear["allSeventySix"].tobytes()
 print("PASS Ashbank, all ten windows, the gallery, three charges and 77 stories")
+
+# The date marks must remain visible while choosing who keeps the strip.
+# They sit on pale paper between two groups of real punches.
+for view in (covered, ridge_post):
+    least(view, "elevenPricks", (45, 168, 134, 394), lambda r,g,b: r>190 and g>183 and b>161, 16500)
+    for y in (181, 201, 220, 240, 260, 280, 302, 324, 345, 367, 389):
+        least(view, "elevenPricks", (24,y-7,71,y+7), lambda r,g,b: r<162 and g<123 and b<128, 26)
+    least(view, "theRunner", (265,96,365,191), lambda r,g,b:r>115 and r>g+20 and g>b+9, 1700)
+    least(view, "makersEar", (280,191,375,266), lambda r,g,b:b>97 and b>r+10 and b>g+12, 850)
+    assert view["byThePrice"].tobytes() != view["afterTheCount"].tobytes()
+assert covered["byThePrice"].tobytes() != ridge_post["byThePrice"].tobytes()
+least(covered, "oneKnot", (217,127,510,251), lambda r,g,b:g>62 and g>r+28 and b>r+28, 23000)
+least(covered, "fringeOfAsh", (338,60,416,92), new_metal, 264)
+# Left and right rails, far crosses and the red barrier all clear of
+# scenery and text as the wind turns. A fork appears at the high leap.
+for shot in ("splitTrack", "oneBelow", "overTheBag", "changeOfWind"):
+    for x in (118,452):
+        least(ridge_post, shot, (x,109,x+67,346), lambda r,g,b:b>134 and g>126 and r>126, 820)
+    least(ridge_post, shot, (151,347,352,376), lambda r,g,b:r>114 and g<78 and r>b+68, 490)
+least(ridge_post, "overTheBag", (331,202,406,302), lambda r,g,b:r>175 and g>164 and b>128, 83)
+least(ridge_post, "allSeventyEight", (72,302,379,339), new_metal, 270)
+assert ridge_post["allSeventyEight"].tobytes() != high_road["allSeventySeven"].tobytes()
+print("PASS the red gate, gust, both sisters, all eleven dates and 78 stories")
 
 if presentation is not None:
     presentation.finish()

@@ -265,10 +265,14 @@ static void foxSideTrip(void) {
                 t.p.knock = ENTERED_BOUGH, t.p.hold = HOLD_BITS, t.p.tracks = READ_GAP;
             if (id == Q_KEEPER)
                 t.p.knock = ENTERED_BOUGH, t.p.hold = HOLD_BITS, t.p.march = MARCH_BITS, t.p.choir = PAID_FARE;
-            if (id == Q_EMBER || id == Q_ASHBANK)
+            if (id == Q_EMBER || id == Q_ASHBANK || id == Q_BELLOWS)
                 t.p.ember = ENTERED_EMBER;
             if (id == Q_ASHBANK)
                 t.p.ashbank = FOUND_ASHBANK;
+            if (id == Q_BELLOWS) {
+                t.p.ashbank = BREAD_DELIVERED;
+                t.p.bellows = GREY_ARRIVAL;
+            }
             if (id == Q_DEEP) {
                 t.p.ember = EMBER_BITS & ~SEAM_TODAY;
                 t.p.deep = ENTERED_DEEP;

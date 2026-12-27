@@ -6,6 +6,8 @@
 
 | Severity and version | Reproduce and observe | Expected and affected code | Status and retest |
 |---|---|---|---|
+| Medium · 1.55 candidate | Enter the Bellows on Odyssey, then look towards the tuning-room door. | Two leaves in the same plane flashed at the entrance. [One wall and one door](archive/releases/1.55.md#final-checks), both routes checked against full geometry. |
+| Medium · 1.55 candidate | Ask the field book where to find Neris before clearing the road. | The needle could lead past the closed gate. It now starts with Pellen and waits for the road to open. Both location captions fit the page. |
 | Medium · 1.54 candidate | Ask Sennet about the post after coming up behind him. Speak to the bakers as the smoke turns. | The camera saw a hood instead of the speaker. Winnow also snapped round one frame into the handoff. | [Fixed the two kinds of turn](archive/releases/1.54.md#what-caught). Checked 86 views, both journeys in motion and the 480-wide conversation frames. |
 | Medium · 1.53 candidate | Walk into the Copper Kettle, out to the yard and back. | The map skipped the inn at its front door. Each door should advance just one room. | [Fixed the connection](archive/releases/1.53.md#what-caught). Retested all four crossings, map, collision and needle. |
 | Medium · through 1.51 | Follow The Bell in the Water in Bellbough. Read Leave a Light On, open its map, press Start, B, B. | The journal jumped to the tracked page. A completed page should stay open and the other journey keep its needle. | Fixed in [journal](../src/game/journal.c). [Before](shots/return/old.png) · [after](shots/return/return.png). [Two-way checks](../tests/reader.c) also go through the world map. |

@@ -15,6 +15,7 @@ void kitten(V at, float turn, int who, float t, bool asleep);
 typedef struct {
     Color wall, panel, trim, boards;
 } Decor;
+void paneledWalls(const Decor *c, float w, float d);
 void roomShell(const Decor *c, float w, float d);
 void roomLamps(int area, Color shadeColor);
 void pane(const Face *f, float u, Color curtain);

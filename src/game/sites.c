@@ -116,6 +116,10 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [NURSERY] = {"The willow nursery", 13, 16, true},
                              [SHIP_DECK] = {"The Long Table", 6, 14, true},
                              [ASHBANK] = {"Ashbank", 11.5f, 14, false},
+                             [GREY_MILE] = {"The Grey Mile", 11, 21, false},
+                             [BELLOWS_HALL] = {"Bellows Under the Wood", 10, 12, true},
+                             [BIRCH_LOFT] = {"The upper walk", 10, 12, true},
+                             [REED_VAULT] = {"The tuning room", 7, 9, true},
                              [CINDER_CUT] = {"The Cinder Cut", 12, 14, false},
                              [PEAR_YARD] = {"Marn's pear yard", 10, 11, false},
                              [FARSTEP] = {"Farstep", STEP_EAST, STEP_NORTH, false},
@@ -979,6 +983,31 @@ const Site sites[SITES] = {
     [TIDE_BELL] = {TRESTLE, 0, 6.5f, 0xffda6d, "Tide bell  /  Change the tide", ""},
     [BUNTING] = {TRESTLE, -16.5f, 12.1f, 0xfb8088, "Red thread  /  Free scraps", ""},
     [SHIP_NAMES] = {TRESTLE, 0, 18.3f, 0xffdea4, "Boat on the stocks", ""},
+    [HIGH_MILE] = {CINDER_CUT, -2.29f, 12.65f, 0x8edcc0, "Birch arch  /  The Grey Mile", ""},
+    [MILE_OUT] = {GREY_MILE, 0, -19.83f, 0xffc68a, "Back to Sennet", ""},
+    [PELLEN] = {GREY_MILE, 1, -14.53f, 0xffd976, "Pellen  /  Last post", ""},
+    [LOW_SCREEN] = {GREY_MILE, -5.56f, -10.76f, 0xe3c998, "Near screen  /  One knot", ""},
+    [HIGH_SCREEN] = {GREY_MILE, -5.56f, 5.24f, 0xe3c998, "Far screen  /  Two knots", ""},
+    [BRAZIER] = {GREY_MILE, -8.03f, -4.85f, 0xe88f62, "The night fire", ""},
+    [GHOST_KETTLE] = {GREY_MILE, 7.2f, 7.35f, 0xffcd6b, "Empty shelter  /  Kettle", ""},
+    [MARTEN_GATE] = {GREY_MILE, 4.75f, -9.2f, 0xff8874, "Guard the fire  /  Danger", ""},
+    [MILE_HATCH] = {GREY_MILE, -2.2f, 19.84f, 0xa3dfc8, "Bellows Under the Wood", ""},
+    [WOOD_BACK] = {BELLOWS_HALL, 0, -10.86f, 0xbad7e5, "Back to the road", ""},
+    [NERIS] = {BELLOWS_HALL, -2.74f, -6.72f, 0xffd976, "Neris  /  Maker of reeds", ""},
+    [VALVE_WEST] = {BELLOWS_HALL, -8.34f, 1.82f, 0xffb57a, "West lift  /  In", ""},
+    [VALVE_EAST] = {BELLOWS_HALL, 8.34f, 1.82f, 0x94e0c6, "East lift  /  Out", ""},
+    [WOOD_STAIR] = {BELLOWS_HALL, -5.6f, 10.34f, 0xd1e2c4, "Up to the weights", ""},
+    [LETTER_LIFT] = {BELLOWS_HALL, 4.94f, -8.3f, 0xffce76, "A little lift", ""},
+    [WOOD_DOWN] = {BIRCH_LOFT, -5.6f, 10.34f, 0xd1e2c4, "Stairs down to Neris", ""},
+    [MASS_WEST] = {BIRCH_LOFT, -5.57f, -5.94f, 0xffb57a, "West weight  /  In", ""},
+    [MASS_EAST] = {BIRCH_LOFT, 5.57f, -5.94f, 0x94e0c6, "East weight  /  Out", ""},
+    [BREATH_GLASS] = {BIRCH_LOFT, 0, -5.73f, 0xbddde2, "Two strokes  /  The gauge", ""},
+    [HATCH_WEST] = {BIRCH_LOFT, -8.34f, 1.82f, 0xffb57a, "West lift  /  In", ""},
+    [HATCH_EAST] = {BIRCH_LOFT, 8.34f, 1.82f, 0x94e0c6, "East lift  /  Out", ""},
+    [REED_DROP] = {BIRCH_LOFT, 3.7f, 10.44f, 0xffe5b6, "Spiral to the tuning room", ""},
+    [REED_UP] = {REED_VAULT, 0, -7.8f, 0x97d7c6, "Spiral to the upper walk", ""},
+    [COUNTER_LETTER] = {REED_VAULT, -2.53f, 6.76f, 0xffdb71, "The brass postbox", ""},
+    [CHUTE_HOME] = {REED_VAULT, 4.96f, 2.3f, 0xffcd76, "Little lift to Neris", ""},
     [WHITE_ARCH] = {EMBERFALL, -9.18f, -16.42f, 0xffeed3, "White arch   /   Ashbank", ""},
     [ASH_OUT] = {ASHBANK, 0, -12.84f, 0xffaf67, "Back to Emberfall", ""},
     [WINNOW] = {ASHBANK, -5.15f, .16f, 0xffca6a, "Winnow  /  Baker", ""},
@@ -1951,6 +1980,10 @@ Site liveSite(const Game *g, int id) {
     static const char *const within[PARLORS] = {"Into the white windmill", "Into the Sock Mill", "Into the Crumb Bakery", "Into the lute maker's", "Into Raincoat Row", "Into the bookbinder's",
                                                 "Into the Three Buckets", "Into the Knock-Knock House"};
     Site s = siteNow(g, id);
+    if (g && id==MARTEN_GATE && (g->p.bellows&PASS_FREE))
+        s.name="The pack   /   Practice";
+    if (g && id==LETTER_LIFT && (g->p.bellows&SHORT_LIFT))
+        s.name="Lift to the tuning room";
     if (g && id==ASH_WATCH && (g->p.ashbank&STOOD_WATCH))
         s.name="The evening bench";
     if (g && id==DOG_GATE && (g->p.ashbank&MAIL_THROUGH))
@@ -1978,5 +2011,5 @@ Site liveSite(const Game *g, int id) {
     return s;
 }
 bool openAir(int area) {
-    return area == ASHBANK || area == CINDER_CUT || area == PEAR_YARD || area == FARSTEP || area == TRESTLE || area == SUNDRIFT || area == TALLRAIN || area == SHIP_DECK || area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == OSIER_TOWN || area == SNOW_FAIR || area == HOP_HILL || area == OLD_ROAD || area == WARM_ROCK || area == BACK_YARD || area == HIGH_TIDE || hollowOf(area) >= 0;
+    return area == GREY_MILE || area == ASHBANK || area == CINDER_CUT || area == PEAR_YARD || area == FARSTEP || area == TRESTLE || area == SUNDRIFT || area == TALLRAIN || area == SHIP_DECK || area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == OSIER_TOWN || area == SNOW_FAIR || area == HOP_HILL || area == OLD_ROAD || area == WARM_ROCK || area == BACK_YARD || area == HIGH_TIDE || hollowOf(area) >= 0;
 }

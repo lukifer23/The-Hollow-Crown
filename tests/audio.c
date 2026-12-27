@@ -212,6 +212,22 @@ static void soundChecks(void) {
     assert(listenTo(&street).theme == M_REDWAX);
     street.bake.mode = ASH_HOLD;
     assert(listenTo(&street).theme == M_REDWAX);
+    Game runner = {.page = PLAY, .p = {.area = GREY_MILE}};
+    assert(listenTo(&runner).theme == M_GREYMILE && !listenTo(&runner).birds);
+    float clear = listenTo(&runner).wind;
+    runner.grey.wind = 251;
+    assert(listenTo(&runner).wind > clear);
+    runner.page = GREY_PAGE;
+    runner.grey.mode = GREY_RUN;
+    assert(listenTo(&runner).theme == M_HALFTEETH);
+    runner.grey.mode = GREY_PAUSE;
+    assert(listenTo(&runner).theme == M_HALFTEETH);
+    runner.page = PLAY;
+    for (int room = BELLOWS_HALL; room <= REED_VAULT; ++room) {
+        runner.p.area = room;
+        assert(listenTo(&runner).theme == M_SILENTREED);
+    }
+    assert(tunesWritten(3, 0xffffffffu) && tunesWritten(4, 1u) && !tunesWritten(4, 2u));
     Game pear = {.page = PLAY, .p = {.area = PEAR_YARD}};
     assert(listenTo(&pear).theme == M_PEARLEAF);
     float conversation = listenTo(&pear).birds;

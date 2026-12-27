@@ -142,11 +142,36 @@ static const Task *homesWay(int from, int to) {
     return in + wanted;
 }
 
+bool greyWalk(int area) {
+    return area >= GREY_MILE && area <= REED_VAULT;
+}
+
 bool aboardShip(int area) {
     return area == SHIP_DECK || area == GALLEY;
 }
 
 const Task *roadTo(int from, int to) {
+    static const Task backCut = {0, MILE_OUT, "Back to the post"};
+    static const Task mile = {0, HIGH_MILE, "Through the birches"};
+    static const Task highWood = {0, WOOD_STAIR, "Above the bellows"};
+    static const Task cellar = {0, MILE_HATCH, "Under the wood"};
+    static const Task returnMile = {0, WOOD_BACK, "Out to the road"};
+    static const Task spiral = {0, REED_UP, "Up the spiral"};
+    static const Task hall = {0, WOOD_DOWN, "Down the stairs"};
+    static const Task below = {0, REED_DROP, "The tuning room"};
+    if (from == REED_VAULT && from != to)
+        return &spiral;
+    if (from == BIRCH_LOFT && from != to)
+        return to == REED_VAULT ? &below : &hall;
+    if (from == BELLOWS_HALL && from != to)
+        return to == REED_VAULT || to == BIRCH_LOFT ? &highWood : &returnMile;
+    if (from == GREY_MILE && from != to)
+        return greyWalk(to) ? &cellar : &backCut;
+    if (from != to && greyWalk(to)) {
+        if (from == CINDER_CUT)
+            return &mile;
+        to = CINDER_CUT;
+    }
     static const Task arch = {0, WHITE_ARCH, "White arch by the waybell"};
     static const Task soot = {0, ASH_OUT, "Back to Emberfall"};
     static const Task ravine = {0, ASH_ROAD, "Follow the pipes uphill"};

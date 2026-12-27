@@ -7,18 +7,18 @@ There are no unaided play durations here yet. A person can put down the book, sp
 ## What counts as finishing
 
 * The current campaign ends when the [bell at home](../src/game/table.c) rings after the decision about daylight. The table needs the news from Quill and the guests’ evidence. Sharing the dawn and returning the hours are alternatives. The [shorter recording](../tests/adventure.c) goes by Owlhold, the March, Emberfall, Blackroot, the coast and the capital. It includes some detours. It makes the first choice. You can keep playing.
-* [Odyssey](../tests/odyssey.c) uses one traveler, a different answer and many more visits to earlier places. It finishes all 76 story pages in 1.53. The bell divides that single recording into two parts. It also appears in Meeting and several other recordings. Count it once.
+* [Odyssey](../tests/odyssey.c) uses one traveler, a different answer and many more visits to earlier places. It finishes all 78 story pages in 1.55. The bell divides that single recording into two parts. It also appears in Meeting and several other recordings. Count it once.
 * The book leaves room for other goals. Count finding the waybells, catching every fish, the bestiary, recipes and home collections separately. Ask what a player considers a finished home or a successful business. Finishing the stories leaves many of these open.
 * A second way through a trial, case, dive or dragon flight can share almost the whole opening with the first. Time the new part from a known branch. Keep repeat fishing, farming, flights, performances, optional combat practice and house arranging open-ended. [Another Dawn](../src/game/again.c) starts a separate road.
 
-## Scripted examples through 1.53
+## Scripted examples through 1.55
 
 Run `./build.sh trace` and `python3 tools/journey_time.py`. Each pair of controller steps advances 1/30 simulated second. The first home bell marker separates the columns.
 
 | Recording | Frames to the bell | Further frames | Whole recording in simulation seconds |
 |---|---:|---:|---:|
 | Meeting | 57,751 | 113 | 1,928.80 |
-| Odyssey | 201,747 | 151,407 | 11,771.80 |
+| Odyssey | 201,747 | 157,219 | 11,965.53 |
 
 For example, Millrace shares the road to Joss with other journeys, then spars with Whorl. Odyssey goes to the table instead. Adding the two totals would count the common stretch twice and include two ways to open the same catches.
 
@@ -41,6 +41,8 @@ The [fair](guide/thursday.md) has two town orders, three gold edges and a repeat
 [Threads Together](guide/threads.md) takes 27,770 recorded frames from an empty slot. The last 4,431 begin by the loft. Odyssey spends 4,466 on its corresponding stretch. Both go on to collect the four buttons and try a sleeve again. One crossing is enough for the story. Only one of the four destinations can be Nettle’s first. Allow for an actual reader’s choice of hints, detours and extra turns.
 
 [Home by Supper](guide/supper.md) runs 33,677 frames from a fresh traveler in pearleaf. The final 5,909 start at an earlier save near the end of Threads Together. Odyssey’s other ending takes 5,371 frames from its own return point. These segments include the trip back to Brindlewick. Both travelers need only one invitation. Their last customs exclude each other. The clock, faster stew runs and the remembered supper are optional.
+
+[Ashbank](guide/ashbank.md) and the [Grey Mile](guide/greymile.md) share warmbrick. Its 6,960 frames include the 3,740 from the bakery trip. In Odyssey the two extensions take 2,683 and 3,129 more frames than the preceding versions. Replaying from a slightly earlier pair of banks takes 2,685 and 3,139. Do not count either lead-in twice. The watch, fire, letters and lift choices can take a different order in play.
 
 ## What to record next
 

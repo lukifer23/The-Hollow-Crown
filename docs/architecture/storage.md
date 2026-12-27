@@ -28,6 +28,8 @@ The [schools](magic.md) use 0x200083 before both clocks. Require actual visits a
 
 [Ashbank](../../src/game/ashbank.h) occupies 24 bits at 0x20009b. Leave 0x20009a and 0x20009c unknown. A traveler without this field starts at the arch if they have visited Emberfall. Save the feeds, crossover, proof, conversations and reversible copper ring. Recompute the heat balance from the feed settings. A lit wick survives a change to the supply. The gallery ending needs a hot den, the road ending needs a real attempt, and neither can coexist with the other. The first loaf requires the oven, the baker, a clue and the parcel. The moving hound, timing windows and unconfirmed choices are local to an attempt.
 
+[The Grey Mile](../../src/game/bellows.c) uses 26 bits at 0x20009d after the oven. Keep the screens, route taken, lift teeth and counterweights, shortcut, delivery, clean carry and practice distinctions. An open road needs a completed approach. A delivery needs the two teeth and the strip. Reject an upstairs or underground arrival without its visit. Wind position, heat changes, leaps, shutters and a half-finished ride stay in the scene. Test interrupted writes on both approaches with [failures.c](../../tests/failures.c).
+
 In [save.c](../../src/platform/save.c), append a plain journey word to `JOURNEY_WORDS` in tag order. The list drives the reader, writer and maximum encoded size together. Keep conditional pairs and variable ranges in the explicit counts above `MAX_DATA`. [checkplan.py](../../tests/checkplan.py) checks those counts against the branches. Verify the resulting maximum and an actual densely filled traveler in the capacity tests. Keep every old wire ID, including gaps reserved for damage fixtures.
 
 ## The pear yard

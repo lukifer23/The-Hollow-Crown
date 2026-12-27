@@ -1,4 +1,5 @@
 #include "pilot.h"
+#include "mixer.h"
 #include <string.h>
 
 static void key(Game *t, unsigned h) {
@@ -219,10 +220,16 @@ void ashChecks(void) {
     controllerAway(&t);
     assert(t.bake.mode == ASH_HOLD && !onActionFloor(&t));
     int tick = t.bake.dog.clock;
+    t.poseTime = 119;
+    step(&t, (Cmd){0});
+    assert(!tuneHeard(&t.p, M_REDWAX));
     key(&t, 0);
     assert(tick == t.bake.dog.clock);
     key(&t, START);
     assert(onActionFloor(&t));
+    t.poseTime = 119;
+    step(&t, (Cmd){0});
+    assert(tuneHeard(&t.p, M_REDWAX));
     for (int k = 0; k < 4000 && t.bake.mode == ASH_RUN; k++)
         key(&t, 0);
     assert(t.bake.mode == ASH_LOST && !(t.p.ashbank & MAIL_THROUGH));

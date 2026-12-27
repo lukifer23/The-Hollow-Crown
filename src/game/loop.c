@@ -270,6 +270,10 @@ static void menu(Game *g, Cmd c) {
         potChoiceInput(g, c.hit);
         return;
     }
+    if (g->page == GREY_PAGE) {
+        greyInput(g, c);
+        return;
+    }
     if (g->page == ASH_PAGE) {
         ashInput(g, c);
         return;
@@ -1013,6 +1017,8 @@ static void playTick(Game *g, Cmd c) {
         g->foundTimer--;
     g->tick = (g->tick + 1) % 5184000;
     passTime(p, 1);
+    if (greyWalk(p->area))
+        greyStep(g);
     if ((p->area == ASHBANK || p->area == CINDER_CUT) &&
         p->clock == (ASH_BELL - DAWN_STOVE) * MINUTE_TICKS)
         g->sound = BELL;
@@ -1207,7 +1213,8 @@ static void waitItsTurn(Game *g) {
 // These activities have continuous movement or timed guards despite
 // owning their own pages. Live pacing and benchmark labels must agree.
 bool onActionFloor(const Game *g) {
-    return (g->page == ASH_PAGE && g->bake.mode == ASH_RUN) ||
+    return (g->page == GREY_PAGE && g->grey.mode == GREY_RUN) ||
+           (g->page == ASH_PAGE && g->bake.mode == ASH_RUN) ||
            (g->page == RAIN_PAGE && g->rain.mode == RAIN_MARCH) ||
            (g->page == SHIP_PAGE && g->helm.mode == SEA_RUN) ||
            (g->page == THURSDAY &&
@@ -1230,7 +1237,9 @@ void controllerAway(Game *g) {
     } else if (g->page == ROOT_RUN && g->leaf.state == CARVING) {
         g->leaf.state = FOLDED;
     } else if (onActionFloor(g)) {
-        if (g->page == ASH_PAGE)
+        if (g->page == GREY_PAGE)
+            greyPage(g, GREY_PAUSE);
+        else if (g->page == ASH_PAGE)
             ashPage(g, ASH_HOLD);
         else if (g->page == RAIN_PAGE)
             rainPage(g, RAIN_STOP);

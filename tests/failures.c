@@ -367,16 +367,79 @@ static void retryCrossing(Game *t, const CardIssue expected[], int i, Save befor
         assert(load(2, &disk) == SLOT_READY);
         bool updated = disk.quay == after.quay && disk.farstep == after.farstep &&
                        disk.sleeve == after.sleeve && disk.pearYard == after.pearYard && disk.ashbank == after.ashbank &&
-                       disk.area == after.area;
+                       disk.bellows == after.bellows && disk.area == after.area;
         const Save *kept = updated ? &after : &before;
         assert(pass ? kept == &after : (kept == &before || i == DIRECTORY_SYNC));
         assert(disk.quay == kept->quay && disk.area == kept->area &&
                disk.farstep == kept->farstep && disk.sleeve == kept->sleeve &&
                disk.pearYard == kept->pearYard && disk.ashbank == kept->ashbank &&
+               disk.bellows == kept->bellows &&
                disk.xp == kept->xp && disk.gold == kept->gold &&
                disk.tracked == kept->tracked && disk.passage == kept->passage &&
                disk.tallrain == kept->tallrain && disk.sundrift == kept->sundrift);
     }
+}
+
+// Continue the same traveler over the ridge. Test both dispatches with
+// power loss between the weight preview and the receipt, either lift,
+// the only copy of the letter, the shortcut and the runner's payment.
+static void runnerWrites(const CardIssue expected[], Save before, bool fight) {
+    const int route[] = {HIGH_MILE, PELLEN, LOW_SCREEN, HIGH_SCREEN, BRAZIER, GHOST_KETTLE,
+                         MARTEN_GATE, MILE_HATCH, NERIS, WOOD_STAIR, MASS_EAST, MASS_WEST,
+                         HATCH_EAST, VALVE_WEST, REED_DROP, COUNTER_LETTER, CHUTE_HOME,
+                         LETTER_LIFT, REED_UP, WOOD_DOWN, WOOD_BACK, PELLEN};
+    Game t;
+    init(&t);
+    t.slot = 2;
+    resume(&t, before);
+    ashVisit(&t, ASH_ROAD);
+    before = t.p;
+    assert(before.area == CINDER_CUT && !before.bellows && greyOpen(&before));
+    int start = before.xp, runs = 0;
+    for (int n = 0; n < COUNT(route); n++) {
+        int site = route[n];
+        if (fight ? (site == LOW_SCREEN || site == HIGH_SCREEN || site == BRAZIER || site == GHOST_KETTLE)
+                  : site == MARTEN_GATE)
+            continue;
+        bool last = n + 1 == COUNT(route);
+        int xp = site == PELLEN ? (last ? 60 : 5) : site == NERIS ? 5 :
+                 site == MARTEN_GATE || site == GHOST_KETTLE ? 65 :
+                 site == HATCH_EAST || site == VALVE_WEST ? 15 : 0;
+        Save after = {0};
+        for (int i = FULL; i <= DIRECTORY_SYNC; i++) {
+            assert(valid(&before) && writeSave(2, &before));
+            resume(&t, before);
+            assert(!t.grey.cleanRun && !t.grey.hold.lives && sites[site].area == t.p.area);
+            greyVisit(&t, site);
+            if (site == BRAZIER || site == MASS_WEST || site == MASS_EAST ||
+                site == COUNTER_LETTER || site == GHOST_KETTLE || site == MARTEN_GATE) {
+                if (site != MARTEN_GATE && site != GHOST_KETTLE && (site != COUNTER_LETTER || fight))
+                    greyInput(&t, (Cmd){.hit = site == MASS_WEST ? LEFT : RIGHT});
+                assert(!t.save && t.p.bellows == before.bellows);
+                greyInput(&t, (Cmd){.hit = A});
+                if (site == MARTEN_GATE) {
+                    assert(t.grey.mode == GREY_RUN && (t.p.bellows & OPENED_PACK));
+                    packWon(&t, true);
+                }
+            }
+            after = t.p;
+            assert(t.save && valid(&after) && after.xp - before.xp == xp && after.gold == before.gold);
+            assert(after.area != before.area || after.bellows != before.bellows);
+            retryCrossing(&t, expected, i, before, after);
+            runs++;
+            Save q;
+            assert(load(2, &q) == SLOT_READY);
+            resume(&t, q);
+            assert(q.bellows == after.bellows && q.xp == after.xp && !t.grey.cleanRun);
+            if (site == COUNTER_LETTER || site == GHOST_KETTLE || last)
+                assert(greyVisit(&t, site) && !t.save && t.p.xp == q.xp);
+        }
+        before = after;
+    }
+    assert(completed(&before, Q_BELLOWS) && before.xp - start == 165 &&
+           !!(before.bellows & LEFT_LETTER) == fight && !(before.bellows & DRY_SATCHEL));
+    printf("PASS Grey Mile %s, both lifts, strip and return through %d interruptions and retries\n",
+           fight ? "guard" : "kettle", runs);
 }
 
 // Test each durable change on the road separately. A successful sync
@@ -479,6 +542,7 @@ static void breadWrites(const CardIssue expected[], bool fight) {
     assert((before.ashbank & MAIL_THROUGH) == (fight ? COURAGE_ROAD : COURAGE_COVER));
     printf("PASS Ashbank %s through %d interruptions and retries, one loaf and reversible copper\n",
            fight ? "post" : "gallery", runs);
+    runnerWrites(expected, before, fight);
 }
 
 // Two first voyages, two ways of keeping a place for the night watch.

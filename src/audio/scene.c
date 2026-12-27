@@ -253,6 +253,12 @@ Soundscape listenTo(const Game *g) {
         s.theme = M_ROUNDWEGO;
         s.wind = .2f + .02f * clamp(g->winds.speed, 0, 22) + .08f * fabsf(g->winds.drift);
         s.birds = 0;
+    } else if (greyWalk(a)) {
+        bool low = a == GREY_MILE;
+        bool chase = g->page == GREY_PAGE && (g->grey.mode == GREY_RUN || g->grey.mode == GREY_PAUSE);
+        s.theme = chase ? M_HALFTEETH : low ? M_GREYMILE : M_SILENTREED;
+        s.wind = low ? .13f + .22f * clamp(1 - fabsf(frontLine(g) - p->z) / 10, 0, 1) : .028f;
+        s.birds = 0;
     } else if (a == ASHBANK || a == CINDER_CUT) {
         bool running = g->page == ASH_PAGE && (g->bake.mode == ASH_RUN || g->bake.mode == ASH_HOLD);
         bool cold = ashDusk(p) && !(p->ashbank & BREAD_RISEN);

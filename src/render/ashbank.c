@@ -285,6 +285,7 @@ void ashRoom(int area) {
     ashSpine(area == CINDER_CUT);
     if (area == CINDER_CUT) {
         gallery();
+        birchArch();
         return;
     }
     lastFire();

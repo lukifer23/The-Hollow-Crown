@@ -345,6 +345,15 @@ static Save visitorForPortrait(int k, int who) {
     Save p = everywhere;
     p.area = sites[who].area;
     p.clock = 12000;
+    if (who == PELLEN || who == NERIS) {
+        p.ember |= ENTERED_EMBER;
+        p.ashbank = FOUND_ASHBANK | FOUND_CUT | MET_SENNET | TRIED_ROAD | COURAGE_ROAD |
+                    BASKET_READY | OVEN_COLD | MET_WINNOW | READ_CROWN | BREAD_RISEN;
+        p.bellows = GREY_ARRIVAL;
+        if (who == NERIS)
+            p.bellows |= MET_PELLEN | OPENED_PACK | HELD_PACK | SEEN_BELLOWS;
+        checkedView(validAshbank(&p) && validBellows(&p) && folkAbout(&p, k));
+    }
     if (who == WINNOW || who == LINT || who == SENNET) {
         p.ember |= ENTERED_EMBER;
         p.ashbank = FOUND_ASHBANK | (who == SENNET ? FOUND_CUT : 0);
@@ -473,8 +482,9 @@ static bool seeSailor(int who) {
 static bool seeAshbank(int who) {
     enum { W = 54, H = 46 };
     unsigned char ink[H][W][4];
-    int x = who == WINNOW ? 323 : who == LINT ? 340 : 336;
-    int y = who == WINNOW ? 136 : who == LINT ? 158 : 140;
+    int x = who == PELLEN ? 305 : who == NERIS ? 329 :
+            who == WINNOW ? 323 : who == LINT ? 340 : 336;
+    int y = who == PELLEN ? 143 : who == WINNOW ? 136 : who == LINT ? 158 : 140;
     ReadPixels(x - W/2, 480 - y - 30, W, H, GL_RGBA, GL_UNSIGNED_BYTE, ink);
     int face = 0, whites[2] = {0};
     for (int j = 0; j < H; j++)
@@ -504,7 +514,7 @@ static void helloAll(int from, int to) {
         const Site live = liveSite(&h, who), *s = &live;
         bool said = false;
         int ways = 0;
-        bool ridge = who == WINNOW || who == LINT || who == SENNET;
+        bool ridge = who == WINNOW || who == LINT || who == SENNET || who == PELLEN || who == NERIS;
         int visits = ridge && getenv("SEEN") ? 2 : 1;
         for (int pass = 0; pass < visits * 16 && !said; pass++) {
             int i = pass % 16; // Whichever way there's room to stand
@@ -516,11 +526,15 @@ static void helloAll(int from, int to) {
             if (pass >= 16) {
                 // Say hello again with the parcel through, or interrupt
                 // the warm brick handoff while the two face one another.
-                if (who == SENNET)
+                if (who == PELLEN)
+                    p.bellows |= MET_PELLEN | OPENED_PACK | HELD_PACK;
+                else if (who == NERIS)
+                    p.bellows |= MET_NERIS;
+                else if (who == SENNET)
                     p.ashbank |= MET_SENNET | TRIED_ROAD | COURAGE_ROAD;
                 else
                     p.clock = (ASH_BELL - DAWN_STOVE) * MINUTE_TICKS + 95;
-                checkedView(validAshbank(&p));
+                checkedView(validAshbank(&p) && validBellows(&p));
             }
             h = (Game){.p = p, .opt = {.mode = 1, .res = 2, .steady = true}};
             resume(&h, p);
@@ -528,8 +542,9 @@ static void helloAll(int from, int to) {
             for (int t = 0; t < 30; t++)
                 step(&h, (Cmd){0});
             interact(&h, who);
-            bool choice = who == SENNET && pass < 16;
-            said = choice ? h.page == ASH_PAGE && h.bake.mode == ASH_POST && h.bake.site == who
+            bool choice = (who == SENNET || who == PELLEN) && pass < 16;
+            said = choice && who == PELLEN ? h.page == GREY_PAGE && h.grey.mode == GREY_INTRO && h.grey.site == who
+                   : choice ? h.page == ASH_PAGE && h.bake.mode == ASH_POST && h.bake.site == who
                    : ridge ? h.page == TALK && h.dialog == who
                    : who == PINDA ? h.page == RAIN_PAGE && h.rain.mode == RAIN_ASK
                    : who == TAVI ? h.page == SAND_PAGE && h.sand.mode == SAND_INTRO
@@ -540,7 +555,11 @@ static void helloAll(int from, int to) {
             if (ridge)
                 checkedView(said);
             if (said && getenv("SEEN")) { // Every way up to them, and no pictures
+                // Even the first view must establish its own framing.
+                heartToHeart = choice;
                 __real_frame(&h);
+                if (ridge)
+                    checkedView(heartToHeart == !choice);
                 __real_frame(&h);
                 bool visible = ridge ? (choice || heartToHeart) && seeAshbank(who)
                              : who == CRESS ? seeGardener(&h)
@@ -556,6 +575,7 @@ static void helloAll(int from, int to) {
             if (ridge && getenv("SEEN")) {
                 checkedView(ways >= 2 && ways % 2 == 0);
                 fprintf(stderr, "RIDGE %s %d approaches twice\n", who == SENNET ? "Sennet" :
+                        who == PELLEN ? "Pellen" : who == NERIS ? "Neris" :
                         who == WINNOW ? "Winnow" : "Lint", ways/2);
             }
             if ((bySea(who)) && getenv("SEEN")) {

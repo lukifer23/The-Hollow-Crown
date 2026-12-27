@@ -252,6 +252,7 @@ typedef struct {
     unsigned spare;  // A second preparation of already earned equipment
     unsigned passage; // The Long Table and its compass case
     unsigned tallrain; // A new course for the ferry
+    unsigned bellows; // From Cinder Cut to the Bellows Under the Wood.
     unsigned ashbank; // First road into the Ashen Kingdom. Tagged, never in the ordered core.
     unsigned pearYard; // Home by Supper. Served dishes, the late watch and best return.
     unsigned sleeve;   // Threads Together. Three hems and four visits with Nettle.

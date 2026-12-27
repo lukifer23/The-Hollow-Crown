@@ -8,6 +8,8 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 
 | Build, unit and trace | Play/s | Play p50 / p95 / p99 / max, ms | Peak KiB | Save frames | Save p50 / p95 / max, ms | Over 60 / over 100 |
 |---|---:|---|---:|---:|---|---|
+| [1.55 second, Grey Mile by the kettle](../benchmarks/tekko/1.55-second-warmbrick-full-480.csv.gz) | 54.5 | 18.14 / 18.37 / 35.76 / 37.22 | 49,436 | [78](../benchmarks/tekko/1.55-second-warmbrick-full-480-stages.csv.gz) | 11.53 / 13.68 / 37.99 | 0 / 0 |
+| [1.55 second, Odyssey to the post](../benchmarks/tekko/1.55-second-odyssey-ridge-480.csv.gz) | 54.6 | 18.14 / 18.29 / 29.63 / 37.32 | 46,416 | [27](../benchmarks/tekko/1.55-second-odyssey-ridge-480-stages.csv.gz) | 12.65 / 16.11 / 16.30 | 0 / 0 |
 | [1.54 second, Ashbank under cover](../benchmarks/tekko/1.54-second-warmbrick-full-480.csv.gz) | 54.2 | 18.14 / 18.90 / 36.15 / 37.97 | 49,784 | [42](../benchmarks/tekko/1.54-second-warmbrick-full-480-stages.csv.gz) | 11.61 / 12.71 / 13.18 | 0 / 0 |
 | [1.54 second, Odyssey over the ridge](../benchmarks/tekko/1.54-second-odyssey-ridge-480.csv.gz) | 54.3 | 18.14 / 18.90 / 36.23 / 45.34 | 46,260 | [27](../benchmarks/tekko/1.54-second-odyssey-ridge-480-stages.csv.gz) | 12.67 / 18.59 / 41.03 | 0 / 0 |
 | [1.53 second, pearleaf, take a tray](../benchmarks/tekko/1.53-second-pearleaf-green-480.csv.gz) | 54.2 | 18.14 / 18.93 / 36.17 / 37.08 | 46,624 | [25](../benchmarks/tekko/1.53-second-pearleaf-green-480-stages.csv.gz) | 12.14 / 13.40 / 28.82 | 0 / 0 |

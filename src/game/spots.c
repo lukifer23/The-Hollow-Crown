@@ -66,6 +66,8 @@ bool siteStands(const Game *g, int i) {
         return skyfulSiteOpen(p, i);
     if (i >= DAY_OUT && i <= SUPPER_GUEST)
         return heardSiteOpen(p, i);
+    if (i > HIGH_MILE)
+        return !rowing(g) && greyOpen(p);
     if (i >= WHITE_ARCH)
         return !rowing(g) && ashOpen(p);
     if (i >= PEAR_DOOR)
@@ -142,6 +144,15 @@ int wayTo(int site) {
     static short led[SITES]; // Two more than the answer
     if ((unsigned)site >= SITES || site == COTTAGE) // Your own front door is just your own front door
         return -1;
+    // An upper stair and two moving hatches share the same landing.
+    // The lift only runs after the first descent through the lower works.
+    if (site == VALVE_WEST || site == VALVE_EAST || site == REED_UP || site == WOOD_STAIR)
+        return BIRCH_LOFT;
+    if (site == HATCH_WEST || site == HATCH_EAST || site == CHUTE_HOME || site == WOOD_DOWN ||
+        site == MILE_HATCH)
+        return BELLOWS_HALL;
+    if (site == REED_DROP || site == LETTER_LIFT)
+        return REED_VAULT;
     // The village and inn share a map. The inn itself isn't a routed
     // destination, so looking through it would label its front door
     // as the yard. Each of these doors leads exactly one room away.
@@ -206,6 +217,9 @@ int wayTo(int site) {
 }
 
 static int kindOf(int site) {
+    if (site >= HIGH_MILE && site <= CHUTE_HOME)
+        return site == PELLEN || site == NERIS ? SPOT_PERSON :
+               site == MARTEN_GATE || wayTo(site) >= 0 ? SPOT_WAY : SPOT_THING;
     return wayTo(site) >= 0 || strstr(sites[site].name, "Danger") ? SPOT_WAY : strstr(sites[site].name, "  /  ") ? SPOT_PERSON : SPOT_THING;
 }
 // A landscape keeps its own list of discoveries, and says nothing about the

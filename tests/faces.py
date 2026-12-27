@@ -18,7 +18,7 @@ for first in range(0, PAGES, 32):
     hidden = [line for line in run.stderr.splitlines() if line.startswith("HIDDEN")]
     assert not hidden and run.returncode == 0, hidden or run.stderr[-400:]
     angles += re.findall(r"^GLASSHOUSE (\d+) approaches", run.stderr, re.M)
-    ridge += re.findall(r"^RIDGE (Winnow|Lint|Sennet) (\d+) approaches twice", run.stderr, re.M)
+    ridge += re.findall(r"^RIDGE (Winnow|Lint|Sennet|Pellen|Neris) (\d+) approaches twice", run.stderr, re.M)
     crossings += re.findall(r"^CROSSING (Pinda|Tavi|Netty|Venn|Hester) (\d+) approaches", run.stderr, re.M)
     seen += re.findall(r"^SEEN \d+ (.*)", run.stderr, re.M)
     busy += re.findall(r"^QUIET \d+ (.*)", run.stderr, re.M)
@@ -31,10 +31,11 @@ assert "Netty  /  Post runner" in seen and "Venn  /  Boatbuilder" in seen
 assert "Hester  /  Signal keeper" in seen
 print("PASS greetings by sea", crossings)
 assert len(angles) == 1 and int(angles[0]) > 0 and "Cress  /  Gardener" in seen
-assert sorted(name for name, _ in ridge) == ["Lint", "Sennet", "Winnow"]
+assert sorted(name for name, _ in ridge) == ["Lint", "Neris", "Pellen", "Sennet", "Winnow"]
 assert all(int(count) > 0 for _, count in ridge)
 assert {"Winnow  /  Baker", "Lint  /  One warm brick", "Sennet  /  Ridge post"} <= set(seen)
-print("PASS Ashbank at two visits each", ridge)
+assert {"Pellen  /  Last post", "Neris  /  Maker of reeds"} <= set(seen)
+print("PASS Ashbank and the post road at two visits each", ridge)
 assert "Talla  /  Smith" in seen
 print(f"PASS Cress at the glasshouse from {angles[0]} approaches and Talla before the forge opens")
 print(f"PASS {len(seen)} people, and you can see all of them when they talk")

@@ -177,6 +177,10 @@ void sleeveWalk(bool old);
 void sleeveChecks(void);
 void pearChecks(void);
 void ashChecks(void);
+void greyChecks(void);
+void greyWalkTest(bool old);
+enum { BREAD_DELIVERED = FOUND_ASHBANK | FOUND_CUT | MET_SENNET | TRIED_ROAD | COURAGE_ROAD |
+                          BASKET_READY | OVEN_COLD | MET_WINNOW | READ_CROWN | BREAD_RISEN };
 void breadWalk(bool old);
 void pearWalk(bool old);
 void gardenChecks(void);

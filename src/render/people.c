@@ -841,7 +841,9 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.direction = p.turn = p.turnSpeed = 0;
         p.weapon = p.guard = 0;
         p.laden = true;
-    } else if ((g->page == ASH_PAGE && !guestManners &&
+    } else if ((g->page == GREY_PAGE && !guestManners &&
+                (g->grey.mode == GREY_RUN || g->grey.mode == GREY_PAUSE || g->grey.mode == GREY_LOST)) ||
+               (g->page == ASH_PAGE && !guestManners &&
                 (g->bake.mode == ASH_RUN || g->bake.mode == ASH_HOLD || g->bake.mode == ASH_LOST)) ||
                amongBells(g) || (g->page == FARSTEP_PAGE &&
                (g->foot.mode == STEP_BOUT || g->foot.mode == STEP_PAUSE || g->foot.mode == STEP_LOST))) {
@@ -849,9 +851,14 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         // steps drive the legs. Stay facing the opening while backing up.
         bool wood = g->page == FARSTEP_PAGE;
         const HedgeFight *w = &g->hedge;
-        bool ridge = g->page == ASH_PAGE;
+        bool pack = g->page == GREY_PAGE;
+        const GreyHold *h = &g->grey.hold;
+        bool ridge = g->page == ASH_PAGE || pack;
         const Turnspit *u = &g->bake.dog;
-        const Tambour *d = ridge ? &(Tambour){.pace=u->pace, .stride=u->stride, .heading=u->heading,
+        const Tambour *d = pack ? &(Tambour){.pace=h->pace, .stride=h->stride, .heading=h->heading,
+              .stun=h->stun, .guard=h->guard, .parry=h->spark, .swung=h->lash, .draw=h->draw,
+              .bolt=h->bow, .cast=h->cast, .dodge=h->dodge, .dx=h->dx, .dz=h->dz}
+              : ridge ? &(Tambour){.pace=u->pace, .stride=u->stride, .heading=u->heading,
               .stun=u->stun, .guard=u->guard, .parry=u->intercepted && u->spark, .swung=u->swung,
               .draw=u->draw, .bolt=u->bolt, .cast=u->cast, .dodge=u->dodge, .dx=u->dx, .dz=u->dz}
               : wood ? &(Tambour){.pace=w->pace, .stride=w->stride, .heading=w->heading,
@@ -873,7 +880,7 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.attacking = d->swung || d->draw || d->cast;
         if (d->cast) {
             p.form = KINDLE;
-            int ticks = ridge ? 16 : wood ? 17 : 15;
+            int ticks = pack ? 14 : ridge ? 16 : wood ? 17 : 15;
             p.age = (ticks - d->cast) * forms[KINDLE].duration / ticks;
         } else if (d->draw || d->bolt) {
             p.form = SUNSTRING;

@@ -18,7 +18,9 @@ static const Color fur[KITTENS] = {0xf4efe6, 0xe89a4a, 0x4a4660, 0xf3ddb0, 0x9aa
 static const Color bib[KITTENS] = {0x2f2b3c, 0xfff0d8, 0x6a6684, 0xffffff, 0xffffff, 0x5f3a2a};
 enum { CEILING = CEILING_AT };
 
-void roomShell(const Decor *c, float w, float d) {
+// A room with its own exits must not inherit a second threshold below
+// its door. In particular, the walk over the bellows has no south exit.
+void paneledWalls(const Decor *c, float w, float d) {
     box3(0, -.3f, 0, w, .28f, d, OAKDARK);
     int n = (int)(w * 2.2f);
     for (int i = 0; i < n; i++) {
@@ -44,6 +46,9 @@ void roomShell(const Decor *c, float w, float d) {
         plate(&f, 0, 1.06f, .12f, half, .09f, shade(c->trim, lit));
         plate(&f, 0, CEILING - .2f, .088f, half, .2f, OAKDARK);
     }
+}
+void roomShell(const Decor *c, float w, float d) {
+    paneledWalls(c, w, d);
     Face south = inside(SOUTH_WALL, w, d);
     doorway(&south, 0, .8f, 2.1f, shade(c->trim, .92f), OAK, BRASSY);
     taper(0, .004f, -d + 1.1f, .95f, .95f, .012f, 14, shade(c->panel, .8f)); // A mat

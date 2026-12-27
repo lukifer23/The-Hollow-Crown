@@ -485,6 +485,8 @@ void room(int a) {
         hillGround();
     else if (a == SORTING_ROOM)
         officeRoom();
+    else if (greyWalk(a))
+        greyRoom(a);
     else if (a == ASHBANK || a == CINDER_CUT)
         ashRoom(a);
     else if (a == PEAR_YARD)

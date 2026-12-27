@@ -6,6 +6,8 @@
 
 [The white arch](ashbank.md) · [Under the roof](ashbank.md#under-the-roof) · [The ridge](ashbank.md#out-on-the-ridge) · [The ring bender](ashbank.md#carry-something-home)
 
+[The Grey Mile](greymile.md) · [Three shutters](greymile.md#three-shutters) · [The lifts](greymile.md#two-teeth) · [Who keeps the count](greymile.md#eleven-days)
+
 ## Friends and deep places
 
 [The Warden’s Trials](yard.md) · [Pockets](pockets.md) · [The third cup](thirdcup.md) · [Under the Green Water](footlights.md) · [Three Schools of Magic](millrace.md) · [The Second Hammer](hammer.md)

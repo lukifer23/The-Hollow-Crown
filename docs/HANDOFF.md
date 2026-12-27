@@ -1,14 +1,14 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.54 · The Bread That Wouldn’t Rise](archive/releases/1.54.md). Long-Road-1.54.tar.gz. 77 stories, 150 journeys. Look for the white arch by the Emberfall waybell. Redirect heat under cover or guard Sennet’s post, then take a copper bend to Winnow and try her ring bender.
+**Released** [1.55 · The Road That Breathes](archive/releases/1.55.md). Long-Road-1.55.tar.gz. 78 stories, 150 journeys. Follow the red thread beyond Sennet once Winnow has bread.
 
-**In development** [1.55 · The Road That Breathes](roadmap/ashen-kingdom.md). Past the ridge, Pellen wants proof of what happened at the kiln. The two routes through the Grey Mile and the Bellows extend warmbrick and Odyssey. Give the letter to the bakery or let the runners read it aloud.
+**In development** [1.56 · The Debt of Bells](roadmap/ashen-kingdom.md). Compare the ledger, the bellkeeper and the kiln seal. The Glass Abbey can show what the bell actually counts. Keep each letter delivery true.
 
-**Next action** check Pellen, Neris, the wind line, both martens, the weight racks and the tuning room in motion. Verify the first tune beyond 128 in the journal and in both banks. [Cold travel](roadmap/travel.md) and the [Drowned March](archive/releases/1.52.md#the-whole-journey) still need attention.
+**Next action** walk both orders of the case and the working bell. Check the frost and water views, all six leaves, the early exit and return, the witness portraits and both ways to answer the bill. Keep [cold travel](roadmap/travel.md) and [the Drowned March](archive/releases/1.52.md#the-whole-journey) under review.
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.
-* **Devices** Second tested [1.54 in isolation](archive/releases/1.54.md#second-handheld). Last installed and launched [1.53](archive/releases/1.53.md#installed-on-the-second). Original last installed [1.46](archive/releases/1.46.md#installed-on-the-original-and-second). Third last installed 1.42. [Launch, test, backup and recovery history](TEKKO.md). Re-identify before use.
+* **Devices** Second tested [1.55 in isolation](archive/releases/1.55.md#second-handheld). Last installed and launched [1.53](archive/releases/1.53.md#installed-on-the-second). Original last installed [1.46](archive/releases/1.46.md#installed-on-the-original-and-second). Third last installed 1.42. [Launch, test, backup and recovery history](TEKKO.md). Re-identify before use.
 
 [Code map](ARCHITECTURE.md) · [Defects](KNOWN_ISSUES.md) · [Story](NARRATIVE.md) · [Players](PLAYTESTING.md) · [Earlier handoffs](archive/handoffs/README.md)
 

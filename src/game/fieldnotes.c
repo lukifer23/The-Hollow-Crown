@@ -184,7 +184,9 @@ void guideInput(Game *g, Cmd c) {
     } else if (k >= LEAF_FOLK && (c.hit & A)) {
         int site = everybody[k - LEAF_FOLK].site;
         if (!folkAbout(&g->p, k - LEAF_FOLK)) {
-            note(g, site == SHOW_JUDGE ? "Not today. There's a new judge every morning" : "They're not about just now");
+            note(g, site == SHOW_JUDGE ? "Not today. There's a new judge every morning" :
+                    (site == PELLEN || site == NERIS) && !greyOpen(&g->p) ? "First help Winnow in Ashbank" :
+                    site == NERIS ? "First help Pellen clear the post road" : "They're not about just now");
             return;
         }
         g->page = PLAY;

@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [Last post](gallery/greymile.md) | A road full of ash, two brass tails and the Bellows Under the Wood |
 | [Beyond the white ridge](gallery/ashbank.md) | Smoke running backwards, the high road and the brass lark |
 | [The Art Pass](gallery/art-pass.md) | Before and after on a Tekko. The old street, a dragon at the baths and a line of shells |
 | [The Dragon Roads](gallery/dragon-roads.md) | Lessons on Hop Hill, warm baths, a little school and a storm |

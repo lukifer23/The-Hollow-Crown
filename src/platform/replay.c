@@ -41,6 +41,16 @@ bool readCommand(FILE *f, Cmd *out) {
     return true;
 }
 
+static bool greyDelivered(const Save *s, const Save *p, bool held) {
+    unsigned route = held ? OPENED_PACK | HELD_PACK | FAST_BELLOWS | CLEAR_GUARD
+                          : SOUTH_SCREEN | NORTH_SCREEN | DEAD_FIRE | KETTLE_FAR | MISLED_PACK |
+                            (3 * LEFT_MASS) | RIGHT_MASS | LEFT_LETTER;
+    unsigned path = GREY_ARRIVAL | MET_PELLEN | SEEN_BELLOWS | MET_NERIS | SEEN_UPPER |
+                    BOTH_HEARTS | SAW_RETURN | SHORT_LIFT | BOX_OPEN | GREY_RETURN | DRY_SATCHEL;
+    return s->tracked == Q_BELLOWS && p->tracked == s->tracked && s->bellows == (path | route) &&
+           s->bellows == p->bellows && completed(s, Q_BELLOWS);
+}
+
 bool verifyRun(const Game *g, const char *name) {
     Save s = {0};
     const Save *p = &g->p;
@@ -215,8 +225,8 @@ bool verifyRun(const Game *g, const char *name) {
         unsigned covered = FOUND_ASHBANK | MET_WINNOW | MET_LINT | SOOT_RING | READ_CROWN | OVEN_COLD |
                            FOUND_CUT | MET_SENNET | FEEDS | WICK_LIT | BASKET_READY | COURAGE_COVER |
                            BREAD_RISEN | BAKER_RING | FIRST_CRUST | STOOD_WATCH;
-        return s.area == FIELD && s.tracked == Q_ASHBANK && p->tracked == s.tracked &&
-               s.ashbank == covered && p->ashbank == s.ashbank && s.xp == 140 && !s.gold &&
+        return s.area == FIELD && greyDelivered(&s, p, false) &&
+               s.ashbank == covered && p->ashbank == s.ashbank && s.xp == 305 && !s.gold &&
                completed(&s, Q_ASHBANK) && !completed(&s,Q_EMBER) && valid(p);
     }
     if (!strcmp(name, "postroads")) // Nine lamps, six letters, and somebody a long way off
@@ -636,7 +646,9 @@ bool verifyRun(const Game *g, const char *name) {
                roostGuest(&s) == KIND_SLEET && s.sunrises == 18 && !roostTray(&s) && completed(&s, Q_PEAK) &&
                s.post == POST_BITS && s.warm == WARM_BITS && s.kinds == KIND_BITS && s.winds == p->winds && s.winds & WINDS_TOLD && s.peak == p->peak && s.peak & PEAK_TOLD &&
                s.loft == p->loft && completed(&s, Q_CROSS) && s.loft & GOLD_THREAD && s.shuttleTime &&
-               s.gooseTime && s.gooseTime == p->gooseTime && s.shuttleTime == p->shuttleTime && s.hop == p->hop && s.xp == 140 + 2956 + 280 + 320 + 320 + 340 + 375 + 480 + 445 + 660 + 525 + 469 + 335 + 405 + 305 + 215 + 390 + 100 + 110 + 170 + 20 + 90 + 5 + 105 + 5 + 155 + 180 + 75 + 25 + 5 + 65 + 20 + 85 + 3 * 10 + 85 + 120 + 45 + 60 + 20 + 3 * 10 + 80 + 45 +
+               s.gooseTime && s.gooseTime == p->gooseTime && s.shuttleTime == p->shuttleTime && s.hop == p->hop &&
+               // Two couriers, the martens, both lifts and the return.
+               s.xp == 2 * 5 + 65 + 2 * 15 + 60 + 140 + 2956 + 280 + 320 + 320 + 340 + 375 + 480 + 445 + 660 + 525 + 469 + 335 + 405 + 305 + 215 + 390 + 100 + 110 + 170 + 20 + 90 + 5 + 105 + 5 + 155 + 180 + 75 + 25 + 5 + 65 + 20 + 85 + 3 * 10 + 85 + 120 + 45 + 60 + 20 + 3 * 10 + 80 + 45 +
                    3 * 25 + 55 + 25 + 5 + 4 * 5 + 15 + 25 + 60 + 3 * skiesTold(&s) + 2 * newsHeard(&s) + (s.march & WALKED_ROUND ? 24 : 0) && !memcmp(s.news, p->news, sizeof s.news) && s.amber == p->amber &&
                panGoods(s.amber, 0) == 18 && panGoods(s.amber, 1) == 37 &&
                (s.keeper & SOUND_HORN) && s.keeper == p->keeper && s.carriage == CART_OPEN &&
@@ -665,7 +677,7 @@ bool verifyRun(const Game *g, const char *name) {
                (s.riverCase & (CASE_TOR | CASE_SEEN)) == (CASE_TOR | CASE_SEEN) &&
                !(s.riverCase & (CASE_STEP | CASE_SPAR | CASE_CART | CASE_SWEET)) &&
                s.minuteCase == p->minuteCase && completed(&s, Q_MINUTE) && !(s.minuteCase & SIGN_BY_NAME) &&
-               westGuest(&s) == 3 && (s.minuteCase & TOOK_TEA) && s.tracked == Q_ASHBANK && p->tracked == s.tracked &&
+               westGuest(&s) == 3 && (s.minuteCase & TOOK_TEA) && greyDelivered(&s, p, true) &&
                s.ashbank == p->ashbank && completed(&s,Q_ASHBANK) &&
                s.ashbank == (FOUND_ASHBANK | MET_WINNOW | MET_LINT | READ_CROWN | OVEN_COLD |
                              FOUND_CUT | MET_SENNET | BASKET_READY | COURAGE_ROAD | BREAD_RISEN |
@@ -688,7 +700,7 @@ bool verifyRun(const Game *g, const char *name) {
                               SPARE_TOOTH | LAMP_GARDEN | TAVI_SAT | LENS_FOUND | LENS_SET | GARDEN_SHOOT |
                               GARDEN_STORY | GARDEN_PLUM | 11u * CUP_LEVEL) &&
                s.passage == p->passage && completed(&s,Q_VOYAGE) && !(s.passage & (BOW_COMPASS | WATCH_STAR)) &&
-               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 10987 &&
+               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 11152 &&
                (s.tallrain & (TIDE_LESSON | TIDE_KNOT)) == (TIDE_LESSON | FAST_KNOT) &&
                s.tallrain == p->tallrain && completed(&s,Q_TALLRAIN) && !(s.tallrain & CAUGHT_ECHO) &&
                (s.tallrain & (POD_BOUGHT | SHOES_ON | SAW_BEACON | FROST_STONE | VINE_PATH)) ==

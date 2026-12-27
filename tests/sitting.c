@@ -146,6 +146,12 @@ static void sit(const Save *p, int site, const char *name) {
     g.p.amber |= MET_IRIS | IN_YARD;
     if (site >= OSIER_STEPS && site <= NELLS_WINDOW)
         g.p.lake = OSIER_BITS;
+    if (site == PELLEN || site == NERIS) {
+        g.p.ember |= ENTERED_EMBER;
+        g.p.ashbank = FOUND_ASHBANK | MET_WINNOW | READ_CROWN | OVEN_COLD | FOUND_CUT |
+                      MET_SENNET | TRIED_ROAD | BASKET_READY | COURAGE_ROAD | BREAD_RISEN;
+        g.p.bellows = GREY_ARRIVAL | MET_PELLEN | HELD_PACK | OPENED_PACK | SEEN_BELLOWS;
+    }
     if (site == WINNOW || site == LINT || site == SENNET) {
         g.p.ember |= ENTERED_EMBER;
         g.p.ashbank = FOUND_ASHBANK | (site == SENNET ? FOUND_CUT : 0);
@@ -246,6 +252,7 @@ bool __wrap_frame(Game *g) {
         {"maud", MAUD, .day = 1},
         {"cress", CRESS, .day = 1}, {"pinda", PINDA, .day = 1}, {"tavi", TAVI, .day = 1},
         {"netty", NETTY, .day = 1}, {"venn", VENN, .day = 1}, {"hester", HESTER, .day = 1},
+        {"pellen", PELLEN, .day = 1}, {"neris", NERIS, .day = 1},
         {"winnow", WINNOW, .day = 1}, {"lint", LINT, .day = 1}, {"sennet", SENNET, .day = 1},
         {"judge0", SHOW_JUDGE, .day = 0}, {"judge1", SHOW_JUDGE, .day = 1}, {"judge2", SHOW_JUDGE, .day = 2}, {"judge4", SHOW_JUDGE, .day = 4}, {"judge5", SHOW_JUDGE, .day = 5},
         {"judge3", SHOW_JUDGE, 0, {-3.1f, .62f, -28.3f}, .5f, 1.35f, -.6f, 3},
