@@ -420,6 +420,48 @@ void tallrainWalk(bool fought) {
     printf("PASS river %06x lead %d, XP %d gold %d\n", g.p.tallrain, g.p.tracked, g.p.xp, g.p.gold);
 }
 
+// A second crossing from an empty pocket. This traveler follows the
+// ropes with no river lesson, magic, gear or recorded bout to lean on.
+void quietFerry(void) {
+    assert(g.p.gold == 0 && !g.p.tallrain);
+    int xp = g.p.xp;
+    openSite(SALT_TENDER);
+    press(A);
+    openSite(RAIN_PASSAGE);
+    press(A);
+    openSite(PINDA);
+    press(A);
+    press(A);
+    page(RAIN_LEGEND);
+    press(B);
+    plot(1);
+    plot(2);
+    plot(0);
+    openSite(BELL_GROVE);
+    page(RAIN_GATE);
+    press(A);
+    press(A);
+    assert(g.p.tallrain & MOTH_WRAP);
+    press(DOWN);
+    press(RIGHT);
+    press(A);
+    press(DOWN);
+    press(LEFT);
+    press(A);
+    page(RAIN_REST);
+    press(A);
+    openSite(FERRY_POST);
+    press(A);
+    press(A);
+    returnBoat();
+    openSite(SHIP_STERN);
+    press(A);
+    assert(g.p.area == FIELD && g.page == PLAY && completed(&g.p, Q_TALLRAIN));
+    assert(g.p.xp == xp + 115 && !g.p.gold && !g.p.school &&
+           g.p.tallrain == (SAILED_EAST | FERRY_SHEET | TALL_CHART | THREE_MUFFLES | NEW_CHANNEL | FERRY_HOME));
+    resumeTrip();
+}
+
 static void proveStrips(void) {
     for (int place = 0; place < RAIN_STATIONS; place++) {
         int solved = 0;
@@ -728,6 +770,22 @@ static void ridingTheCurrent(void) {
             assert((d->step == DRUM_LIFT) == (n == 2));
         }
         assert(!a.save && validRain(&a.p));
+    }
+    // Catch the same echo with the same input. The little clip buys
+    // the last four ticks, at the cost of having to step in to strike.
+    for (int fitted = 0; fitted <= 1; ++fitted) {
+        drumKit(&a, SWORD, 0);
+        d->step = DRUM_ECHO;
+        d->length = 31;
+        int window = echoWindow(&a);
+        float reach = drumReach(&a.p, d);
+        a.p.sundrift = LENS_FOUND | LENS_SET | (fitted ? LENS_FITTED : 0);
+        assert(echoWindow(&a) == window + 4 * fitted);
+        assert(fabsf(drumReach(&a.p, d) - (reach - .36f * fitted)) < .001f);
+        d->beat = d->length - window - 4;
+        for (int tick = 0; tick < window + 4; ++tick)
+            rainInput(&a, (Cmd){.held = L});
+        assert(d->caught == fitted && (d->step == DRUM_LAND) == !!fitted);
     }
     drumKit(&a, SWORD, 0);
     a.p.trials = YARD_ENTERED | FITTING_PAID | HEAVY_GRIP * FITTING;

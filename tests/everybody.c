@@ -105,6 +105,20 @@ static void sayHelloToAll(void) {
             assert(folkCount(&t.p) > was && !folkKnown(&t.p, k) && t.p.xp == before.xp && t.p.gold == before.gold);
             assert(sideDone(&t.p, SIDE_BOOK) == (folkCount(&t.p) >= ENOUGH_FOLK));
         }
+        // Give the guide the second bearing only after it has actually
+        // found Pinda. The ferry sheet itself also counts as meeting her.
+        if (!(t.p.tallrain & FERRY_HOME) && (t.p.tallrain & SAILED_EAST)) {
+            int seller = -1, mender = -1;
+            for (int k = 0; k < FOLK_PAGES; k++) {
+                if (everybody[k].site == PINDA) seller = k;
+                if (everybody[k].site == TAVI) mender = k;
+            }
+            assert(seller >= 0 && mender >= 0 && !folkAbout(&t.p, mender));
+            if (folkMet(&t.p, seller)) {
+                t.p.tallrain |= FERRY_SHEET | TALL_CHART | THREE_MUFFLES | NEW_CHANNEL | FERRY_HOME;
+                assert(validRain(&t.p) && folkAbout(&t.p, mender) && !folkMet(&t.p, mender));
+            }
+        }
         t.p.sunrises++; // Another day, another judge
         t.p.clock = 14 * 60 * MINUTE_TICKS;
     }

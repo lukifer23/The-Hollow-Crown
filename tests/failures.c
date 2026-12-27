@@ -347,6 +347,87 @@ static void fairWrites(const CardIssue expected[]) {
 // a traveler aboard, pay out again, or leave the compass in two places.
 // Start with the successful first watch above. Interruption during a
 // payment, a drawing or a return trip must leave one coherent generation.
+// Follow a real ferry save down the well. At every failure, preserve one
+// whole generation, including both glasses and the first-clear payment.
+static void gardenWrites(const CardIssue expected[], Save before, bool lamp) {
+    enum { LAND, GLOVES, WEST, EAST, WELL, LINES, DRAWER, WHEEL, TOOTH, GARDEN,
+           TOOL, FIT, UNFIT, SHARE, STEPS };
+    Game t;
+    init(&t);
+    t.slot = 2;
+    assert(sandOpen(&before) && !before.sundrift);
+    int xp = before.xp;
+    for (int act = 0; act < STEPS; ++act) {
+        Save after = {0};
+        for (int i = FULL; i <= DIRECTORY_SYNC; ++i) {
+            assert(valid(&before) && writeSave(2, &before));
+            resume(&t, before);
+            t.page = SAND_PAGE;
+            unsigned key = A;
+            Sandbook *s = &t.sand;
+            *s = (Sandbook){0};
+            switch (act) {
+            case LAND:   s->mode = SAND_SAIL; break;
+            case GLOVES: s->mode = SAND_TELL; break;
+            case WEST:
+            case EAST:
+                s->mode = SAND_DIAL;
+                s->station = act == EAST;
+                s->hand[0] = s->hand[1] = shadeMark(s->station);
+                break;
+            case WELL: s->mode = SAND_BELOW; break;
+            case LINES:
+            case DRAWER:
+            case WHEEL:
+                s->mode = SAND_POUR;
+                s->glass[0] = act == LINES ? 5 : act == DRAWER ? 2 : 4;
+                s->glass[1] = act == LINES ? 0 : 3;
+                s->turns = act == WHEEL ? 6 : 2;
+                key = act == LINES ? B : X;
+                break;
+            case TOOTH:  s->mode = SAND_MINUTE; break;
+            case GARDEN: s->mode = SAND_CHECK; s->pick = lamp; break;
+            case TOOL:   s->mode = SAND_LENS; break;
+            case FIT:
+            case UNFIT:  s->mode = SAND_FIT; break;
+            case SHARE:  s->mode = SAND_BED; break;
+            }
+            sandInput(&t, (Cmd){.hit = key});
+            after = t.p;
+            assert(t.save && valid(&after) && before.sundrift != after.sundrift);
+            assert(after.xp == xp + (act < WEST ? 0 : act == WEST ? 15 :
+                                    act < WHEEL ? 30 : act < GARDEN ? 50 : 120));
+            assert(after.gold == before.gold && after.tallrain == before.tallrain);
+            failure = i;
+            finishSave(&t);
+            assert(!t.saved && t.card == (i == DIRECTORY_SYNC ? CARD_IO : expected[i]));
+            failure = OK;
+            for (int pass = 0; pass < 2; ++pass) {
+                Save disk;
+                if (pass) {
+                    t.save = 3;
+                    finishSave(&t);
+                    assert(t.card == CARD_OK);
+                }
+                assert(load(2, &disk) == SLOT_READY);
+                const Save *kept = disk.sundrift == after.sundrift ? &after : &before;
+                assert(pass ? kept == &after : (kept == &before || i == DIRECTORY_SYNC));
+                assert(disk.sundrift == kept->sundrift && disk.area == kept->area &&
+                       disk.xp == kept->xp && disk.gold == kept->gold &&
+                       disk.tracked == kept->tracked && disk.passage == kept->passage &&
+                       disk.tallrain == kept->tallrain && disk.school == kept->school);
+            }
+        }
+        before = after;
+    }
+    assert(completed(&before, Q_SUNDRIFT) && (before.sundrift & SHORT_POUR));
+    assert((before.sundrift & GARDEN_FLOW) == (lamp ? LAMP_GARDEN : SUN_GARDEN));
+    assert((before.sundrift & WATER_LINES) == 19u*CUP_LEVEL && !(before.sundrift & LENS_FITTED));
+    assert((before.sundrift & (LENS_SET | GARDEN_STORY)) == (LENS_SET | GARDEN_STORY));
+    printf("PASS both waterlines, %s garden and lens through seven failures and retries each\n",
+           lamp ? "lamp" : "market");
+}
+
 static void ferryWrites(const CardIssue expected[], Save before, bool duel) {
     enum {
         BOARD,
@@ -476,6 +557,7 @@ static void ferryWrites(const CardIssue expected[], Save before, bool duel) {
            !(before.tallrain & RINGER_STAR) && !!(before.tallrain & CAUGHT_ECHO) == duel);
     assert((before.tallrain & (POD_BOUGHT | THREE_MUFFLES)) ==
            (duel ? POD_BOUGHT | MOTH_WRAP | FAN_WRAP : THREE_MUFFLES));
+    gardenWrites(expected, before, duel);
     puts(duel ? "PASS paid soles, two mufflers then a clean switch to the bell floor through seven "
                 "failures"
               : "PASS free pod, three boards, quiet ropes and ferry home through seven failures");

@@ -270,6 +270,10 @@ static void menu(Game *g, Cmd c) {
         potChoiceInput(g, c.hit);
         return;
     }
+    if (g->page == SAND_PAGE) {
+        sandInput(g, c);
+        return;
+    }
     if (g->page == RAIN_PAGE) {
         rainInput(g, c);
         return;

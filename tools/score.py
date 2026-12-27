@@ -105,6 +105,12 @@ phrases = {
     "sitinfront": ("Em C D G", "b . e g . b / C g e . . g / a - d f# a . / g - - . . ."),
     # The two lights stay one above the other. The lower voice keeps
     # rowing while the reed crosses it, then the crew sing together.
+    # The two shifts share the same five notes. Leave the last beat
+    # unstruck in the garden, even in the answering phrase.
+    "sandstep": ("Dm C Am Dm", "d a . f e d / g e . d c . / e a . c b a / f e d . a ."),
+    "pushcart": ("F G Em Am", "c c a . f a / g b d . b a / b g b . e g / a . c b a -"),
+    "twoshifts": ("Am Em F Dm", "a - c b a . / g - e . b . / f a c . a . / f - e d - ."),
+    "offhour": ("Dm C Am Dm", "d - a f e . / g - e d c . / e a . c b . / f e d - - ."),
     "paperboats": ("C Am Dm G", "g - e g a . / c . e g a - / d - f a f d / g . b . d ."),
     "overwater": ("Em Am F G", "e g b . a - / c - . e c a / f . a g f e / d g - . d ."),
     "whitepages": ("Dm G F C", "a f . d . f / g . b g d - / c a f - e . / c - - . . ."),
@@ -480,6 +486,8 @@ pieces = [
     ("OFFING", 107, "reed", "lute", "searoom headway _searoom shoreward headway _headway searoom shoreward"),
     ("MOTHBEND", 119, "reed", "harp", "paperboats _paperboats overwater whitepages _overwater overwater paperboats whitepages"),
     ("TAMBOUR", 163, "lute", "reed", "armraised _armraised doubles hightongue doubles _doubles armraised hightongue"),
+    ("TWOGLOVES", 116, "lute", "mallet", "sandstep _sandstep pushcart sandstep twoshifts _pushcart twoshifts sandstep"),
+    ("FREETICK", 73, "viol", "bell", "offhour _offhour twoshifts _twoshifts offhour twoshifts _offhour offhour"),
     ("WILLOWS", 80, "viol", "harp", "newtree cuttings _newtree _cuttings newtree cuttings"),
     ("PULL", 93, "lute", "harp", "lampskein turnpegs _lampskein turnpegs lampskein _turnpegs"),
     ("ONEBOOT", 113, "bell", "viol", "squareshoe _squareshoe foxecho _foxecho squareshoe foxecho"),
@@ -680,6 +688,11 @@ def arrange(theme, tempo, strings, lead, steps):
             if theme == "GULLY":
                 emit(t+1.03, "wood", 64, .5, .075)
                 emit(t+4.03, "wood", 64, .5, .066)
+            if theme == "TWOGLOVES":
+                emit(t+.02, "wood", 53, .24, .059)
+                emit(t+3.02, "wood", 60, .19, .047)
+            if theme == "FREETICK" and measure == 1:
+                emit(t+2.01, "harp", 65, .8, .048)
             if theme == "MOTHBEND" and measure in (0, 2):
                 emit(t+.011, "wood", 57, .41, .071)
                 emit(t+2.04, "wood", 50, .55, .056)

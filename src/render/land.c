@@ -483,6 +483,8 @@ void room(int a) {
         hillGround();
     else if (a == SORTING_ROOM)
         officeRoom();
+    else if (a == SUNDRIFT || a == UNDERGLASS)
+        desertRoom(a);
     else if (a == TALLRAIN)
         tallrainRoom();
     else if (aboardShip(a))

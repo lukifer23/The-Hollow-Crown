@@ -105,7 +105,19 @@ bool rainSolid(float x, float z, float r, float h) {
     return false;
 }
 
+// The half buried clocks and the wharf sit on level shelves. Join the
+// shelves on the two metre seams used by the sand mesh.
+float duneHeight(float x, float z) {
+    float high = clamp((z + 18) * .125f, 0, 1.5f);
+    float rise = clamp((z - 10) * .1875f, 0, 1.5f);
+    float lip = clamp((fabsf(x) - 22) * .25f, 0, 2);
+    return high + rise + lip;
+}
 float surface(int area, float x, float z) {
+    if (area == SUNDRIFT)
+        return duneHeight(x, z);
+    if (area == UNDERGLASS)
+        return clamp((z - 4) * .25f, 0, 1.5f);
     if (area == TALLRAIN)
         return rainHeight(z);
     if (area == ORRERY)
@@ -567,6 +579,44 @@ static const Fixture fixtures[] = {
     {SNOW_FAIR, BELL_POLE, 10.4f, 3.6f, .7f, 0, 4.8f},
     {SNOW_FAIR, NUTMEG, -3.6f, -14, .3f, 0, 1.6f},
     {FIELD, SALT_TENDER, 13.68f, -707.34f, 1.51f, .641f, .96f},
+    {SHIP_DECK, SAND_CHART, -3.23f, 10.31f, .946f, .445f, 1.27f},
+    // The shelves behind the stalls, canopy poles, palm trunks and wharf.
+    {SUNDRIFT, -1, 6.22f, -21.739f, 3.336f, .52f, 2.86f},
+    {SUNDRIFT, -1, 3.054f, -23.065f, .13f, 0, 3.48f},
+    {SUNDRIFT, -1, 3.054f, -25.305f, .13f, 0, 3.48f},
+    {SUNDRIFT, -1, 9.386f, -23.065f, .13f, 0, 3.48f},
+    {SUNDRIFT, -1, 9.386f, -25.305f, .13f, 0, 3.48f},
+    {SUNDRIFT, -1, -9.00f, -15.754f, 3.336f, .52f, 2.86f},
+    {SUNDRIFT, -1, -12.166f, -17.080f, .13f, 0, 3.48f},
+    {SUNDRIFT, -1, -12.166f, -19.320f, .13f, 0, 3.48f},
+    {SUNDRIFT, -1, -5.834f, -17.080f, .13f, 0, 3.48f},
+    {SUNDRIFT, -1, -5.834f, -19.320f, .13f, 0, 3.48f},
+    {SUNDRIFT, -1, -13.88f, -29.25f, .4f, 0, 5.3f},
+    {SUNDRIFT, -1, -24.88f, -12.25f, .4f, 0, 5.3f},
+    {SUNDRIFT, -1, -9.48f, 27.73f, .4f, 0, 5.3f},
+    {SUNDRIFT, -1, -12.42f, 29.09f, .4f, 0, 5.3f},
+    {SUNDRIFT, -1, -2.529f, -35.690f, .191f, 0, 1.204f},
+    {SUNDRIFT, -1, -2.529f, -32.815f, .191f, 0, 1.204f},
+    {SUNDRIFT, -1, -2.529f, -29.940f, .191f, 0, 1.204f},
+    {SUNDRIFT, -1, 14.12f, -29.25f, .4f, 0, 5.3f},
+    {SUNDRIFT, -1, 25.12f, -12.25f, .4f, 0, 5.3f},
+    {SUNDRIFT, -1, 9.72f, 27.73f, .4f, 0, 5.3f},
+    {SUNDRIFT, -1, 12.66f, 29.09f, .4f, 0, 5.3f},
+    {SUNDRIFT, -1, 2.529f, -35.690f, .191f, 0, 1.204f},
+    {SUNDRIFT, -1, 2.529f, -32.815f, .191f, 0, 1.204f},
+    {SUNDRIFT, -1, 2.529f, -29.940f, .191f, 0, 1.204f},
+    {SUNDRIFT, TAVI, 6.22f, -24, .345f, 0, 1.77f},
+    {SUNDRIFT, DIAL_FIVE, -20, 2, 1.725f, 0, 7.36f},
+    {SUNDRIFT, DIAL_THREE, 19, 8, 1.725f, 0, 7.36f},
+    {SUNDRIFT, SHADE_WELL, 0, 28, 2.53f, 0, 1.04f},
+    {SUNDRIFT, MARKET_BED, -9, -18, 1.61f, .06f, 1.1f},
+    {SUNDRIFT, AWNING_STAIR, 13, -22, 1.06f, .989f, .73f},
+    {UNDERGLASS, -1, 0, -19.341f, .916f, .153f, 9.126f},
+    {UNDERGLASS, WATER_HANDLES, 0, -5, 1.55f, .1f, 2.65f},
+    {UNDERGLASS, LAMP_STAIR, -11, 3.24f, 1.22f, 0, 3.45f},
+    {UNDERGLASS, TOOTH_BENCH, 11, 3.24f, 1.22f, 0, 2.52f},
+    {UNDERGLASS, LONG_MINUTE, 0, 16.4f, 1.97f, 0, 5.9f},
+    {UNDERGLASS, LAMP_BED, -8, 14, 1.61f, .06f, 1.1f},
     {SHIP_DECK, RAIN_PASSAGE, 3.23f, 10.31f, .946f, .445f, 1.27f},
     {TALLRAIN, PINDA, -5.97f, -27.16f, .334f, 0, 1.79f},
     {TALLRAIN, POD_STALL, -10.71f, -26.78f, 1.64f, .578f, 1.188f},

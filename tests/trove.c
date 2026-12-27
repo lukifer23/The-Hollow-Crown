@@ -103,9 +103,9 @@ static void visitAt(int site, Site there) {
     const Site *s = &there;
     if (g.p.area != s->area)
         travelTo(site);
-    // Tallrain has its own sky and no overland route. Its opposite
-    // landings can still be farther apart than our 40 m local search.
-    else if ((outside(s->area) || s->area == TALLRAIN) && dist(g.p.x - s->x, g.p.z - s->z) > 14) {
+    // The far shores have their own skies and no overland route. Their
+    // opposite landings can still be farther apart than our 40 m local search.
+    else if ((outside(s->area) || s->area == TALLRAIN || s->area == SUNDRIFT) && dist(g.p.x - s->x, g.p.z - s->z) > 14) {
         followSpot(&g, site);
         approach(site, 11, NULL);
     }

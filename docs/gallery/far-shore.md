@@ -1,5 +1,25 @@
 # The Far Shore
 
+## Sundrift
+
+A letter from the clock mender, a thumbprint in jam and a minute everybody needs. [Go there](../guide/sundrift.md)
+
+| The mender | Clock of Five |
+|---|---|
+| ![Tavi under the awning](../shots/sundrift/twoGloves.png) | ![The star and the linked hands](../shots/sundrift/clockOfFive.png) |
+
+<details>
+<summary>Under the well and after the choice</summary>
+
+| Two glasses | One missing tooth |
+|---|---|
+| ![Water ready for the drawer](../shots/sundrift/twoInFive.png) | ![Brass wheel in the cistern](../shots/sundrift/toothAndWheel.png) |
+| ![A minute above ground](../shots/sundrift/offInTheSun.png) | ![A minute under the lamps](../shots/sundrift/offUnderGlass.png) |
+
+[Market film](../shots/sundrift/market.mp4) · [Lamp film](../shots/sundrift/lamps.mp4) · [All 72 pages](../shots/sundrift/allSeventyTwo.png)
+
+</details>
+
 ## Tallrain
 
 Pinda has worn out two pencils since breakfast. Yesterday the ferry would have gone straight through the middle of this map. [Follow the river](../guide/tallrain.md).

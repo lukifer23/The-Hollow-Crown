@@ -62,7 +62,9 @@ extern const char *const skyNames[SKIES];
     T(BUTTONROW, "The Best Seat in the Street") \
     T(OFFING, "Four Places at Dinner") \
     T(MOTHBEND, "Someone Drawing in the Rain") \
-    T(TAMBOUR, "Tongue of Bronze")
+    T(TAMBOUR, "Tongue of Bronze") \
+    T(TWOGLOVES, "A Sun on the Thumb") \
+    T(FREETICK, "A Minute of Our Own")
 #define TUNE_ID(id, name) M_##id,
 enum { TUNES(TUNE_ID) THEMES };
 _Static_assert(THEMES <= 32 * TUNE_WORDS, "One bit for every tune");

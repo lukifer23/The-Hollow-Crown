@@ -16,15 +16,15 @@ The bellkeeper has been waiting his whole life for this morning. Ask him what wo
 |---|---|---|
 | ![A dragon and rider following a red kite above the mountains](docs/shots/crosswinds/aRedBow.jpg) | ![A clockwork fox on Bobbin’s workbench](docs/shots/pockets/restOfMe.png) | ![Rattlefin sweeps the boards in the drowned theater](docs/shots/footlights/aFanOfReeds.png) |
 
-Follow **71 stories** and meet **141 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The main stories have peaceful ways through. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
+Follow **72 stories** and meet **142 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The main stories have peaceful ways through. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
 
 ## What's new
+
+**1.48 · The Minute Garden.** Both clocks keep perfect time. Tavi would like you to fix that. [Sail to Sundrift](docs/guide/sundrift.md), follow the orange thumbprints and find out where the last minute went. [Pictures and motion](docs/gallery/far-shore.md#sundrift)
 
 **1.47 · The Map That Rang.** Every morning Pinda draws the river. This morning she wore out two pencils trying to find it. [Catch the last ferry](docs/guide/tallrain.md), [learn a knot](docs/guide/tallrain.md#read-the-water) or [step onto the bell floor](docs/gallery/far-shore.md#tallrain).
 
 **1.46 · A Ship with a Kitchen.** The needle swung round to the north. The two lights off the bow didn’t move an inch. [Take a watch](docs/guide/longtable.md) on the Long Table, test a theory with a spoon and [stay for supper](docs/gallery/far-shore.md#four-places-at-dinner).
-
-**1.45 · The Traveling Fair.** Knot always leads the parade. Just once, he’d like to see it. [Catch three socks](docs/guide/thursday.md), serve tea to a goose and take a pair of boots dancing. [Watch the parade](docs/shots/thursday/threeTowns.mp4) or [wind up the little one at home](docs/shots/thursday/musicBox.mp4).
 
 [Release notes](docs/CHANGELOG.md) · [What passed and on which device](docs/VALIDATION.md) · [What’s next](docs/ROADMAP.md)
 

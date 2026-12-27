@@ -8,6 +8,8 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 
 | Build, unit and trace | Play/s | Play p50 / p95 / p99 / max, ms | Peak KiB | Save frames | Save p50 / p95 / max, ms | Over 60 / over 100 |
 |---|---:|---|---:|---:|---|---|
+| [1.48 second, sundrift](../benchmarks/tekko/1.48-second-sundrift-480.csv.gz) | 55.1 | 18.14 / 18.28 / 19.11 / 37.30 | 49,252 | [133](../benchmarks/tekko/1.48-second-sundrift-480-stages.csv.gz) | 11.58 / 13.91 / 27.52 | 0 / 0 |
+| [1.48 second, odyssey, garden](../benchmarks/tekko/1.48-second-odyssey-garden-480.csv.gz) | 55.1 | 18.14 / 18.25 / 19.01 / 19.78 | 46,448 | [43](../benchmarks/tekko/1.48-second-odyssey-garden-480-stages.csv.gz) | 12.64 / 13.81 / 14.49 | 0 / 0 |
 | [1.47 second, tallrain](../benchmarks/tekko/1.47-second-tallrain-480.csv.gz) | 55.1 | 18.14 / 18.28 / 19.12 / 37.62 | 49,564 | [123](../benchmarks/tekko/1.47-second-tallrain-480-stages.csv.gz) | 11.68 / 13.69 / 34.30 | 0 / 0 |
 | [1.47 second, odyssey, ferry](../benchmarks/tekko/1.47-second-odyssey-ferry-480.csv.gz) | 55.1 | 18.14 / 18.25 / 19.01 / 20.05 | 46,852 | [55](../benchmarks/tekko/1.47-second-odyssey-ferry-480-stages.csv.gz) | 12.61 / 15.19 / 36.93 | 0 / 0 |
 | [1.46 original, long table](../benchmarks/tekko/1.46-original-longtable-480.csv.gz) | 55.0 | 18.14 / 18.30 / 19.20 / 37.30 | 48,976 | [81](../benchmarks/tekko/1.46-original-longtable-480-stages.csv.gz) | 11.97 / 15.47 / 34.86 | 0 / 0 |

@@ -24,7 +24,7 @@ CHECKS := src/platform/replay.c tests/adventure.c tests/region.c tests/return.c 
     tests/kinds.c tests/winds.c tests/peak.c tests/crosswinds.c tests/roost.c tests/nightpost.c \
     tests/casebook.c tests/minute.c tests/yard.c tests/pockets.c tests/thirdcup.c \
     tests/curtain.c tests/crosscurrent.c tests/hammer.c tests/thursday.c tests/longtable.c \
-    tests/tallrain.c tests/manners.c tests/money.c tests/cooking.c tests/tackle.c tests/show.c \
+    tests/tallrain.c tests/sundrift.c tests/manners.c tests/money.c tests/cooking.c tests/tackle.c tests/show.c \
     tests/news.c tests/everybody.c tests/bustle.c tests/whatnext.c tests/isles.c \
     tests/hillside.c tests/housemate.c tests/trades.c tests/caravan.c tests/merchant.c \
     tests/jobs.c

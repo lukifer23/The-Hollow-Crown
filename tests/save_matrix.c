@@ -165,6 +165,7 @@ static void compare(const Save *p, const Save back) {
     CHECK(thursday);
     CHECK(passage);
     CHECK(tallrain);
+    CHECK(sundrift);
     CHECK(winds);
     CHECK(kinds);
     CHECK(warm);

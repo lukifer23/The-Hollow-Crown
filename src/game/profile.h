@@ -252,6 +252,7 @@ typedef struct {
     unsigned spare;  // A second preparation of already earned equipment
     unsigned passage; // The Long Table and its compass case
     unsigned tallrain; // A new course for the ferry
+    unsigned sundrift; // The minute between two shifts
     unsigned thursday; // Knot, ribbons and the location of the traveling fair
     unsigned school; // Osier nursery, spells and the guard setting
     unsigned curtain; // The theater under Osier

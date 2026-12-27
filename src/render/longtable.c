@@ -337,6 +337,7 @@ static void compass(float x, float z, bool lost) {
 static void afterDeck(const Game *g, float t) {
     const Save *p = &g->p;
     eastwardChart(g);
+    westChart(g);
     unsigned k = p->passage;
     bool bow = k & BOW_COMPASS;
     float x = bow ? 4.87f : -4.65f, z = bow ? 6.12f : -6.72f;
@@ -472,6 +473,14 @@ void shipScene(const Game *g) {
     }
 }
 bool shipCamera(const Game *g) {
+    if (g->p.area == SHIP_DECK && g->page == SAND_PAGE && g->sand.mode == SAND_SAIL) {
+        eye = (V){-2.54f, 1.85f, 7.956f};
+        yaw = -.285f;
+        pitch = .294f;
+        setSightline();
+        afterDeck(g, g->poseTime * DT);
+        return true;
+    }
     if (g->page == TALK && g->p.area == GALLEY && g->dialog == GALLEY_BRIM) {
         eye = (V){1.78f, 1.653f, 3.821f};
         yaw = 1.304f;

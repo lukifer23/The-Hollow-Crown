@@ -66,6 +66,8 @@ bool siteStands(const Game *g, int i) {
         return skyfulSiteOpen(p, i);
     if (i >= DAY_OUT && i <= SUPPER_GUEST)
         return heardSiteOpen(p, i);
+    if (i >= SAND_CHART)
+        return !rowing(g) && sandOpen(p);
     if (i >= RAIN_PASSAGE)
         return !rowing(g) && rainOpen(p);
     if (i >= SALT_TENDER && i <= BUILDERS)
@@ -134,6 +136,8 @@ int wayTo(int site) {
     // longer identifies either door uniquely. The chute is a shortcut.
     if (site == AIRING_OUT || site == LOFT_OUT)
         return HOP_HILL;
+    if (site == AWNING_STAIR || site == LAMP_STAIR)
+        return site == AWNING_STAIR ? UNDERGLASS : SUNDRIFT;
     if (site == LOFT_CHUTE || site == CHUTE_BACK)
         return site == LOFT_CHUTE ? AIRING : REED_LOFT;
     if (site == ATTIC_DOWN || site == CELLAR_OUT) // The needle goes on outside. The ladder doesn't.

@@ -253,6 +253,16 @@ Soundscape listenTo(const Game *g) {
         s.theme = M_ROUNDWEGO;
         s.wind = .2f + .02f * clamp(g->winds.speed, 0, 22) + .08f * fabsf(g->winds.drift);
         s.birds = 0;
+    } else if (a == SUNDRIFT) {
+        s.theme = M_TWOGLOVES;
+        s.wind = .23f;
+        s.water = p->z < -26 ? .35f : .035f;
+        if (p->sundrift & SUN_GARDEN)
+            s.birds = .28f;
+    } else if (a == UNDERGLASS) {
+        s.theme = M_FREETICK;
+        s.water = p->sundrift & LATCH_FOUR ? .38f : .19f;
+        s.wind = 0;
     } else if (a == TALLRAIN) {
         s.theme = M_MOTHBEND;
         s.water = .24f + .32f * fmaxf(0,1-fminf(fabsf(p->z+9.5f),fabsf(p->z-12.5f))*.1f);

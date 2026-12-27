@@ -16,6 +16,8 @@ The [schools](magic.md) use 0x200083 before both clocks. Require actual visits a
 
 [Tallrain](../../src/game/tallrain.h) uses 25 bits in 0x20008f. Keep 0x20008e and the current future-reader probe 0x200090 unknown. [The validator](../../src/game/river.c) checks the voyage, each chart and the lesson before either knot. A partial set of muffles can precede a bout. Only the first resolution changes the channel. The return, cargo, map and conversations are separate. Never save the position of a swinging bell or a partly rolled strip.
 
+[Sundrift](../../src/game/sundrift.h) takes 24 bits at 0x200091. Zero omits the field. The river must already have a ferry home. The two waterlines share five bits, four times the tall level plus the short level. Store on leaving the handles or catching a level. The optional star requires six moves in one sitting from empty without a Frost pour. Turning a dial, following a hint, taking tea and passing the sugar never write. [Validation](../../src/game/sundrift.c) checks the order of discoveries, one garden, reachable levels, lens and blossom. Keep 0x200090 and 0x200092 unknown. [The 1.47 fixture](../../tests/fixtures/river-147.hex) is synthetic.
+
 ## Commit path
 
 1. A simulation change raises a save request. [finishSave](../../src/game/loop.c) indexes the book and takes a safe profile snapshot. The snapshot must be safe to resume after a ride, trip, fight or puzzle is interrupted.

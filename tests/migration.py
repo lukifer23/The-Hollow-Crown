@@ -70,6 +70,25 @@ def run(directory, task):
     subprocess.run([*sys.argv[1:], directory, task], check=True)
 
 
+# Latest bank from a 1.47 traveler just after publishing the river map.
+# A plain resave must retain the payload. Only landing adds the desert.
+river = bytes.fromhex(Path('tests/fixtures/river-147.hex').read_text())
+assert unpack_from('<5I', river) == (0x4e574144, 29, 0, 2539, 0)
+assert signed(river[:-4]) == river
+with TemporaryDirectory() as directory:
+    A, B = (Path(directory) / f'dawn-0-{i}.save' for i in (0, 1))
+    B.write_bytes(river)
+    run(directory, 'taviTicket')
+    plain, landed = A.read_bytes(), B.read_bytes()
+    assert plain[:12] == river[:12] and plain[16:-4] == river[16:-4]
+    assert signed(plain[:-4]) == plain and signed(landed[:-4]) == landed
+    assert unpack_from('<I', plain, 12)[0] == 2540
+    assert unpack_from('<I', landed, 12)[0] == 2541
+    pairs = [unpack_from('<II', landed, k) for k in range(92, len(landed) - 4, 8)]
+    assert all(a[0] < b[0] for a, b in zip(pairs, pairs[1:]))
+    assert pairs[-3:] == [(0x20008d, 0x426ff79), (0x20008f, 0xfefeff), (0x200091, 1)]
+    assert dict(pairs)[0x200088] == 0xce0 and dict(pairs)[0x200083] == 0x3fe3d3f
+
 # From allSeventy in the 1.46 controller journey. Preserve the compass,
 # cupboard, 70 finished stories and XP over 9,999 on the first crossing.
 chart = bytes.fromhex(Path('tests/fixtures/bearings-146.hex').read_text())
@@ -508,6 +527,15 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x200088, 2), # unpaid horn limbs
               current[:92] + pack('<II', 0x200089, 0),
               current[:92] + pack('<II', 0x200089, 1), # no equipment
+              current[:92] + pack('<II', 0x200091, 1),  # ferry has not returned
+              river[:-4] + pack('<II', 0x200091, 0),
+              river[:-4] + pack('<II', 0x200091, 3 | 16),  # neither dial
+              river[:-4] + pack('<II', 0x200091, 31 | (24 << 18)),  # six in five
+              river[:-4] + pack('<II', 0x200091, 31 | 128 | 256 | 512 | 1024),
+              river[:-4] + pack('<II', 0x200091, 31 | 8192),  # lens never found
+              river[:-4] + pack('<II', 0x200091, 31 | 65536),  # bonus without wheel
+              river[:-4] + pack('<4I', 0x200091, 1, 0x200091, 1),
+              river[:-4] + pack('<4I', 0x200091, 1, 0x20008f, 1),
               current[:92] + pack('<II', 0x20008f, 0),
               current[:92] + pack('<II', 0x20008f, 1), # no first voyage
               current[:92] + pack('<II', 0x20008f, 1<<22), # the lesson needs a chart
@@ -1023,6 +1051,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x20008f,1<<25), # first future bit after both knots
                       chart[:-4]+pack('<II',0x20008f,3 | 1<<25),
                       current[:92]+pack('<II',0x200090,1),
+                      river[:-4]+pack('<II',0x200091,1<<24),
+                      river[:-4]+pack('<II',0x200092,1),
                       current[:92]+pack('<II',0x20008c,1),
                       current[:92]+pack('<II',0x200078,1), # reserved future-reader probe
                       current[:92]+pack('<II',0x7fff0001,1), # unknown domain

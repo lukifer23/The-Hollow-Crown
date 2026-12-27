@@ -162,6 +162,12 @@ compare("tallrain", ("theBlankInTheMiddle eastward lastFerry twoPencils paperFer
                      "twoShadows ferryAtLast twoForTheMap firstOranges tomorrowsRun orangePeel allInOnePiece").split())
 
 
+compare("sundrift", ("aLooseTooth aBrassTooth sundrift twoGloves taviNotes clockOfThree "
+                     "twoTeeth shadeOfThree clockOfFive theStarAtTen shadeOfFive underGlass "
+                     "onePourAhead twoInFive sixPulls toothAndWheel theMinuteBetween aFreeMinute "
+                     "inTheMarket aPairOfCups offInTheSun passTheSugar theCatchLens").split())
+
+
 def check(route, names, folder=None):
     args = dict(route=f"build/{route}.txt", index=f"build/{route}-points.txt")
     if folder is None:

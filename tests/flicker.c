@@ -1515,6 +1515,54 @@ int main(int argc, char **argv) {
             places_++;
         }
     }
+    if (MINE(346)) {
+        allowed = .012f;
+        for (int i = 0; i < 16; ++i) {
+            bool lower = i & 1;
+            country = lower ? UNDERGLASS : SUNDRIFT;
+            wide = lower ? WELL_W : DUNE_W;
+            deep = lower ? WELL_D : DUNE_D;
+            unsigned k = FOUND_SANDS | MET_TAVI | (lower || i >= 4 ? TWIN_SHADE : 0);
+            if (lower || i >= 8)
+                k |= UNDER_SAND;
+            if (i >= 6)
+                k |= LATCH_ONE | LATCH_TWO | LATCH_FOUR | 19u * CUP_LEVEL;
+            if (i >= 8)
+                k |= SPARE_TOOTH | (lower ? LAMP_GARDEN : SUN_GARDEN);
+            if (i >= 10)
+                k |= GARDEN_SHOOT | LENS_FOUND;
+            g = (Game){.page=PLAY, .poseTime=i*79, .p={.area=country,.hp=100,
+                       .sundrift=k, .x=0, .z=lower?-11:-26}};
+            nv = printCount = 0;
+            room(country);
+            int bare=nv;
+            desertLife(&g);
+            assert(nv>bare && nv<35500*3);
+            scan(lower ? "The water clock" : "Sundrift", false, one ? 8 : 0);
+            places_++;
+        }
+    }
+    if (MINE(347)) {
+        allowed = .012f;
+        const int views[] = {SAND_INTRO, SAND_BELOW, SAND_LENS, SAND_BED, SAND_MINUTE,
+                             SAND_CHECK, SAND_WOKEN, SAND_BED, SAND_SAIL, SAND_REST, SAND_CUPS};
+        for (int i = 0; i < COUNT(views); i++) {
+            country = i < 2 || i == 3 || i == 9 ? SUNDRIFT : i == 8 ? SHIP_DECK : UNDERGLASS;
+            wide = DUNE_W;
+            deep = DUNE_D;
+            g = (Game){.page=SAND_PAGE,.poseTime=131*i,.sand={.mode=views[i]},
+                       .p={.area=country, .hp=100, .tallrain=FERRY_HOME,
+                           .sundrift=FOUND_SANDS | TWIN_SHADE | LATCH_FOUR | LATCH_TWO |
+                                    SPARE_TOOTH | GARDEN_SHOOT | (i==3 || i==9 ? SUN_GARDEN : LAMP_GARDEN)}};
+            nv = printCount = 0;
+            room(country);
+            int bare=nv;
+            assert(country == SHIP_DECK ? shipCamera(&g) : sandCamera(&g));
+            assert(nv>bare && nv<35500*3);
+            scan("The Minute Garden",false,one?8:0);
+            places_++;
+        }
+    }
     fflush(stdout);
     assert(!one || scans > 0); // A misspelled or stale probe must not pass.
     assert(!failed);

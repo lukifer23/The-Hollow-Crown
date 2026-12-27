@@ -1102,6 +1102,25 @@ void underMap(Game *g) {
                                            : "Somebody gray is standing up the path from the teapot. She's got a list.";
         break;
     }
+    case SUNDRIFT:
+        source(SAND_PIER, I_HOME, CREAM);
+        source(TAVI, I_PEOPLE, CREAM);
+        source(DIAL_FIVE, I_SUN, p->sundrift & WEST_SHADE ? TEAL : GOLD);
+        source(DIAL_THREE, I_MOON, p->sundrift & EAST_SHADE ? TEAL : GOLD);
+        source(SHADE_WELL, I_FAR, (p->sundrift & TWIN_SHADE) == TWIN_SHADE ? TEAL : MUTED);
+        source(MARKET_BED, I_BLOOM, p->sundrift & SUN_GARDEN ? GOLD : MUTED);
+        source(AWNING_STAIR, I_RUSH, p->sundrift & LATCH_ONE ? TEAL : MUTED);
+        line = "Five to the west. Three to the east. The well to the north.";
+        break;
+    case UNDERGLASS:
+        source(WELL_LADDER, I_HOME, CREAM);
+        source(WATER_HANDLES, I_TEA, GOLD);
+        source(TOOTH_BENCH, I_MEND, p->sundrift & LATCH_TWO ? TEAL : MUTED);
+        source(LAMP_STAIR, I_RUSH, p->sundrift & LATCH_ONE ? TEAL : MUTED);
+        source(LONG_MINUTE, I_SUN, p->sundrift & LATCH_FOUR ? GOLD : MUTED);
+        source(LAMP_BED, I_BLOOM, p->sundrift & LAMP_GARDEN ? GOLD : MUTED);
+        line = "One cup for the stair. Two for the bench. Four for the wheel.";
+        break;
     case TALLRAIN:
         source(RAIN_JETTY, I_HOME, CREAM);
         source(PINDA, I_PEOPLE, GOLD);
@@ -1127,7 +1146,10 @@ void underMap(Game *g) {
         source(LEADING_LIGHTS, I_LAMP, GOLD);
         if (rainOpen(p))
             source(RAIN_PASSAGE, I_BOOK, GOLD);
-        line = rainOpen(p) ? "Chart to Tallrain on the right at the bow."
+        if (sandOpen(p))
+            source(SAND_CHART, I_SUN, GOLD);
+        line = sandOpen(p) ? "Left for Sundrift. Right for Tallrain. Both at the bow."
+               : rainOpen(p) ? "Chart to Tallrain on the right at the bow."
                            : "Steer at the stern. Galley stair opposite Plum.";
         break;
     case GALLEY:
@@ -1925,6 +1947,8 @@ void underMap(Game *g) {
           : p->area == OLD_ROAD                 ? "The round door"
           : p->area == WARM_ROCK                ? "The old post road"
           : p->area == GALLEY                  ? "Back on deck"
+          : p->area == SUNDRIFT                ? "Back to the ship"
+          : p->area == UNDERGLASS              ? "Up the ladder"
           : p->area == TALLRAIN                 ? "Back to the ship"
           : p->area == SHIP_DECK                ? "Back to Saltwake"
           : p->area == NURSERY                 ? "Back to Osier"

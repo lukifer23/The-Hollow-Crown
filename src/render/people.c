@@ -4,6 +4,7 @@
 #include "conversations.h"
 #include "manners.h"
 #include "dungeon.h"
+#include "joinery.h"
 
 enum Material {
     WOOL,
@@ -512,6 +513,38 @@ static void pencils(const Rig *r) {
     limb(a, b, .021f, .021f, 5, 0xffc634);
     limb(b, transform(leg, (V){.237f, .47f, -.023f}), .021f, .022f, 5, 0xe75a3d);
 }
+// Both of the clock mender's oven gloves have a sun on the thumb.
+// Sew the cuffs and the embroidery to the palm joints, even in a wave.
+static void mitts(const Rig *r) {
+    for (int i = 0; i < 2; ++i) {
+        const Joint *p = r->pose + PALM_L + i;
+        float x = i ? .285f : -.285f;
+        V a = transform(p, (V){x, .836f, .077f}), b = grip(r,i);
+        V c = transform(p, (V){x, .602f, .107f});
+        limb(a, b, .115f, .102f, 7, 0xd33424);
+        limb(a, transform(p, (V){x,.799f,.081f}), .124f, .123f, 7, 0xffda68);
+        limb(b, c, .104f, .075f, 7, 0xe64a27);
+        V thumb = transform(p,(V){x*.88f,.724f,.238f});
+        limb(b, thumb, .067f, .052f, 6, 0xc52b21);
+        ball(thumb,.056f,0xffd22a);
+        ball(transform(p,(V){x*.88f,.729f,.278f}),.026f,0xffffb9);
+    }
+}
+// Even off duty the lamp keeper lights his lamp. The narrow hood
+// shades his eyes and the light follows his head as he turns.
+static void lampCap(const Joint *head) {
+    V a = transform(head,(V){0,1.775f,0});
+    V b = transform(head,(V){0,1.837f,0});
+    V c = transform(head,(V){0,1.974f,-.019f});
+    V d = transform(head,(V){0,2.058f,-.037f});
+    limb(a,b,.329f,.323f,12,0x314362);
+    limb(b,c,.294f,.261f,12,0x127c89);
+    limb(c,d,.259f,.131f,12,0x339aa1);
+    V front = transform(head,(V){0,1.885f,.347f});
+    limb(transform(head,(V){0,1.893f,.248f}),front,.114f,.104f,10,0xc38121);
+    ball(front,.086f,0xffe581);
+    ball(transform(head,(V){-.018f,1.903f,.411f}),.039f,0xfffddc);
+}
 static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddle) {
     Rig r;
     Tailoring t = g->p.stitching;
@@ -932,6 +965,10 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         drawHat(r.pose + NECK, showing(g, HAT_PLACE), g->p.style, p.elapsed);
     if (g->p.area == TALLRAIN && !guestFar && guestManners && guestManners->who == PINDA)
         pencils(&r);
+    if ((g->p.area == SUNDRIFT || g->p.area == UNDERGLASS) && !guestFar && guestManners && guestManners->who == TAVI)
+        mitts(&r);
+    if ((g->p.area == SUNDRIFT || g->p.area == UNDERGLASS) && !guestFar && guestManners && guestManners->who == LAMP_BED)
+        lampCap(r.pose+NECK);
     if (p.leading)
         beetleLamp(grip(&r, 1));
     if (tray)

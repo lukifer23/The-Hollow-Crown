@@ -70,12 +70,12 @@ float drumReach(const Save *p, const Tambour *d) {
                   : p->weapon == STAFF ? 3.18f
                   : p->weapon == BOW   ? 5.8f + .2f * stringExtra(bowLimb(p))
                                        : 1.94f;
-    return reach + (d->glow ? 1.55f : 0);
+    return reach + (d->glow ? 1.55f : 0) - (p->sundrift & LENS_FITTED ? .36f : 0);
 }
 int echoWindow(const Game *g) {
     // A long catch can cover the whole answering note. It cannot
     // start during the previous lift, or extend past the gauge.
-    int window = parryWindow(g) + (g->drum.glow ? 6 : 0) + (g->drum.frost ? 8 : 0);
+    int window = parryWindow(g) + (g->p.sundrift & LENS_FITTED ? 4 : 0) + (g->drum.glow ? 6 : 0) + (g->drum.frost ? 8 : 0);
     return g->drum.step == DRUM_ECHO && window > g->drum.length ? g->drum.length : window;
 }
 static void beginTurn(Game *g) {

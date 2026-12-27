@@ -7,11 +7,11 @@ There are no unaided play durations here yet. A person can put down the book, sp
 ## What counts as finishing
 
 * The current campaign ends when the [bell at home](../src/game/table.c) rings after the decision about daylight. The table needs the news from Quill and the guests’ evidence. Sharing the dawn and returning the hours are alternatives. The [shorter recording](../tests/adventure.c) goes by Owlhold, the March, Emberfall, Blackroot, the coast and the capital. It includes some detours. It makes the first choice. You can keep playing.
-* [Odyssey](../tests/odyssey.c) uses one traveler, a different answer and many more visits to earlier places. It finishes all 71 story pages in 1.47. The bell divides that single recording into two parts. It also appears in Meeting and several other recordings. Count it once.
+* [Odyssey](../tests/odyssey.c) uses one traveler, a different answer and many more visits to earlier places. It finishes all 72 story pages in 1.48. The bell divides that single recording into two parts. It also appears in Meeting and several other recordings. Count it once.
 * The book leaves room for other goals. Count finding the waybells, catching every fish, the bestiary, recipes and home collections separately. Ask what a player considers a finished home or a successful business. Finishing the stories leaves many of these open.
 * A second way through a trial, case, dive or dragon flight can share almost the whole opening with the first. Time the new part from a known branch. Keep repeat fishing, farming, flights, performances, optional combat practice and house arranging open-ended. [Another Dawn](../src/game/again.c) starts a separate road.
 
-## Scripted examples through 1.47
+## Scripted examples through 1.48
 
 Run `./build.sh trace` and `python3 tools/journey_time.py`. Each pair of controller steps advances 1/30 simulated second. The first home bell marker separates the columns.
 
@@ -31,6 +31,8 @@ The [fair](guide/thursday.md) has two town orders, three gold edges and a repeat
 [Long Table](guide/longtable.md) takes 10,130 presented frames including the lamps. Odyssey already knows the lamps and boards with old friends. It takes the other compass arrangement. The 329,371 frames in that recording include both the fair and this voyage. Neither route times a reader thinking about the case.
 
 [Tallrain](guide/tallrain.md) takes 14,386 recorded frames from an empty slot through the voyage, the keeper and the return. That includes the first crossing. Odyssey in 1.47 takes 333,398 frames and chooses the ropes after trying the floor. The two totals overlap. Neither measures how long someone spends thinking about a strip or learning a catch.
+
+[Sundrift](guide/sundrift.md) takes 16,152 recorded presentations from an empty slot, including the first voyage and the peaceful ferry crossing. The 336,788-frame connected Odyssey includes its own voyage, river and second garden. The two gardens are alternatives. Counting both routes would repeat most of the outbound trip. A first attempt at the dials, reading the notes, practicing a six-move pour and time at tea have no observed player duration yet.
 
 ## What to record next
 

@@ -326,8 +326,14 @@ static void onTheFloor(const Game *g) {
     else if (d->cool)
         label(-320, 436, 0, CREAM, "Hands ready in %d     B  Dodge   L  Guard",
               (d->cool + 59) / 60);
+    else if (handLearned(g->p.school, ICE_HAND) || handLearned(g->p.school, BRIGHT_HAND) ||
+             handLearned(g->p.school, GREEN_HAND))
+        label(-320, 436, 0, CREAM, "B  Dodge   L  Guard%s%s%s",
+              handLearned(g->p.school, ICE_HAND) ? "   A  Frost" : "",
+              handLearned(g->p.school, BRIGHT_HAND) ? "   Y  Glow" : "",
+              handLearned(g->p.school, GREEN_HAND) ? "   R  Grow" : "");
     else
-        label(-320, 436, 0, CREAM, "B  Dodge   L  Guard   A  Frost   Y  Glow   R  Grow");
+        label(-320, 436, 0, CREAM, "B  Dodge   L  Guard   Start  Rest or leave");
 }
 static void pitchPot(const Game *g) {
     char story[238];

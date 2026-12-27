@@ -11,17 +11,22 @@ from fresh import fresh
 
 fresh("build/sights")
 PAGES = int(re.search(r"FOLK_PAGES = (\d+)", Path("src/game/everybody.h").read_text())[1])
-seen, busy, angles = [], [], []
+seen, busy, angles, crossings = [], [], [], []
 for first in range(0, PAGES, 32):
     run = subprocess.run(["build/sights"], env=dict(os.environ, SEEN="1", CHAT=f"{first} {first + 32}", OUT="/nonexistent"),
                          capture_output=True, text=True)
     hidden = [line for line in run.stderr.splitlines() if line.startswith("HIDDEN")]
     assert not hidden and run.returncode == 0, hidden or run.stderr[-400:]
     angles += re.findall(r"^GLASSHOUSE (\d+) approaches", run.stderr, re.M)
+    crossings += re.findall(r"^CROSSING (Pinda|Tavi) (\d+) approaches", run.stderr, re.M)
     seen += re.findall(r"^SEEN \d+ (.*)", run.stderr, re.M)
     busy += re.findall(r"^QUIET \d+ (.*)", run.stderr, re.M)
 # Some people ask you something first, or only come on their own morning.
-assert len(seen) + len(busy) == PAGES and len(busy) <= 14, busy
+assert len(seen) + len(busy) == PAGES and len(busy) <= 13, busy
+assert sorted(name for name, _ in crossings) == ["Pinda", "Tavi"]
+assert all(int(count) > 0 for _, count in crossings)
+assert "Tavi  /  Clock mender" in seen and "Pinda  /  Map seller" in seen
+print("PASS first greetings by sea", crossings)
 assert len(angles) == 1 and int(angles[0]) > 0 and "Cress  /  Gardener" in seen
 assert "Talla  /  Smith" in seen
 print(f"PASS Cress at the glasshouse from {angles[0]} approaches and Talla before the forge opens")

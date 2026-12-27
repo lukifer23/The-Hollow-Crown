@@ -47,6 +47,7 @@ const char *questTitle(int i) {
         [Q_WARM] = "Warm Rock",
         [Q_KINDS] = "Six Kinds of Dragon",
         [Q_WINDS] = "Wings and Weather",
+        [Q_SUNDRIFT] = "The minute garden",
         [Q_TALLRAIN] = "The map that rang",
         [Q_VOYAGE] = "A ship with a kitchen",
         [Q_THURSDAY] = "The traveling fair",
@@ -93,6 +94,10 @@ const Task *questStep(const Game *g, int quest) {
         return roadTo(BRIAR, FIELD);
     if (p->area == THORNWILD)
         return huntTask(p);
+    if (quest == Q_SUNDRIFT && sandOpen(p) && !completed(p, quest))
+        return sandTask(p, quest);
+    if (p->area == SUNDRIFT || p->area == UNDERGLASS)
+        return roadTo(p->area, FIELD);
     if (p->area == TALLRAIN || (aboardShip(p->area) && quest == Q_TALLRAIN && rainOpen(p))) {
         if (quest == Q_TALLRAIN && !completed(p, quest))
             return rainTask(p,quest);
@@ -384,6 +389,8 @@ const char *hintFor(const Game *g, int quest) {
     if (p->area == SNOW_FAIR)
         return p->made & FEASTED ? "The fair's staying as long as the snow does. Every game's free, and you can ring for supper whenever you like."
                                  : "Three lanterns to win, and three to make in the shed. Hang all six on the great tree, put five things on the table, and ring for supper.";
+    if (quest == Q_SUNDRIFT && sandOpen(p))
+        return sandHint(p, quest);
     if (quest == Q_TALLRAIN && rainOpen(p))
         return rainHint(p, quest);
     if (quest == Q_VOYAGE && voyageOpen(p))
@@ -1139,6 +1146,10 @@ void journalInput(Game *g, Cmd c) {
     if (d)
         g->hint = 0;
     if (g->bookTab == QUESTS) {
+        if ((h & Y) && g->row == Q_SUNDRIFT && (g->p.sundrift & MET_TAVI)) {
+            readSands(g, true);
+            return;
+        }
         if ((h & Y) && g->row == Q_TALLRAIN && (g->p.tallrain & FERRY_SHEET)) {
             readRain(g, true);
             return;

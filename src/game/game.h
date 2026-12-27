@@ -22,6 +22,7 @@
 #include "thursday.h"
 #include "passage.h"
 #include "tallrain.h"
+#include "sundrift.h"
 #include "whatnext.h"
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
@@ -168,7 +169,8 @@ enum {
     WORKSHOP,    // Talla, preparations and the loose hammer
     THURSDAY,   // Knot and the traveling fair
     SHIP_PAGE,  // A ship with a kitchen
-    RAIN_PAGE   // Follow the bells inland from the Long Table
+    RAIN_PAGE,  // Follow the bells inland from the Long Table
+    SAND_PAGE   // One minute between the two shifts
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -244,6 +246,7 @@ enum {
     Q_THURSDAY = 68,
     Q_VOYAGE = 69,
     Q_TALLRAIN = 70,
+    Q_SUNDRIFT = 71,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -481,6 +484,8 @@ enum {
     SHIP_DECK = 129,
     GALLEY = 130,
     TALLRAIN = 131,
+    SUNDRIFT = 132,
+    UNDERGLASS = 133,
     AREAS
 };
 typedef struct {
@@ -1343,7 +1348,9 @@ enum {
     LIFT_RAIL, GALLEY_BRIM, STUCK_SPOONS, MESS_POT, BUILDERS,
     RAIN_PASSAGE, RAIN_JETTY, PINDA, POD_STALL, TALL_MOTH, TALL_FAN, TALL_IBIS,
     BELL_GROVE, RESIN_TREE, WATER_STAIR, FERRY_POST, RAIN_LEDGE,
-    LAST_SITE = RAIN_LEDGE,
+    SAND_CHART, SAND_PIER, TAVI, DIAL_FIVE, DIAL_THREE, SHADE_WELL, MARKET_BED, AWNING_STAIR,
+    WELL_LADDER, WATER_HANDLES, LAMP_STAIR, TOOTH_BENCH, LONG_MINUTE, LAMP_BED,
+    LAST_SITE = LAMP_BED,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1683,6 +1690,7 @@ typedef struct {
     Thursday midway;
     ShipWatch helm;
     Rainbook rain;
+    Sandbook sand;
     Tambour drum;
     Casts magic;
     NightWalk nightWalk;
@@ -2060,6 +2068,22 @@ int mailCount(const Save *p);
 bool schoolOpen(const Save *p);
 bool validSchool(const Save *p);
 int pitchCost(const Save *p);
+bool sandOpen(const Save *p);
+bool validSands(const Save *p);
+const Chapter *sandChapter(const Save *p);
+const Task *sandTask(const Save *p, int quest);
+const char *sandHint(const Save *p, int quest);
+const char *sandVisit(Game *g, int site);
+const char *sandAsk(Game *g, int site);
+void sandInput(Game *g, Cmd c);
+void readSands(Game *g, bool book);
+int shadeMark(int station);
+int shadeHint(const int *hand, int station, unsigned knot, int *which);
+void shadeTurn(int *hand, int station, int which, int dir, unsigned knot);
+int glassMove(int *glass, int which, int move, bool frost);
+unsigned waterLatch(const int *glass);
+int glassHint(const int *glass, unsigned target);
+float duneHeight(float x, float z);
 bool rainOpen(const Save *p);
 bool knotCredit(const Save *p);
 int paperDrift(const Rainbook *r);

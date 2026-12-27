@@ -342,6 +342,17 @@ static Save visitorForPortrait(int k, int who) {
     Save p = everywhere;
     p.area = sites[who].area;
     p.clock = 12000;
+    if (who == PINDA || who == TAVI) {
+        p.lamps = LAMPS_KEPT;
+        p.passage = CASE_BEGUN | RIGGED | FED_CREW | ADRIFT | GUESSED_WEIGHT | NEEDLE_TEST |
+                    TRUE_NORTH | ROUND_SPIT | FIRST_VOYAGE | IRON_DRAW | KEPT_COURSE | 63u * CASE_NOTE;
+        p.tallrain = SAILED_EAST;
+        if (who == TAVI) {
+            p.tallrain |= FERRY_SHEET | TALL_CHART | THREE_MUFFLES | NEW_CHANNEL | FERRY_HOME;
+            p.sundrift = FOUND_SANDS;
+        }
+        checkedView(validVoyage(&p) && validRain(&p) && validSands(&p) && folkAbout(&p, k));
+    }
     if (who == CRESS) {
         p.lake |= SAW_OSIER;
         p.school = ENTERED_GLASS;
@@ -403,6 +414,35 @@ static bool seeGardener(const Game *g) {
     fprintf(stderr, "Glasshouse curls %d coat %d eyes %d and %d\n", hair, coat, eyes[0], eyes[1]);
     return false;
 }
+// The two first visits have their own cameras and questions. Look for
+// the face, an open eye on each side and the scarf or apron below it on
+// the composited surface. A page change alone cannot pass this test.
+static bool seeSailor(int who) {
+    enum { W = 148, H = 158 };
+    static unsigned char ink[H][W][4];
+    ReadPixels(247, 480 - 272, W, H, GL_RGBA, GL_UNSIGNED_BYTE, ink);
+    int skin = 0, cloth = 0, eyes[2] = {0};
+    bool map = who == PINDA;
+    int middle = map ? 338 : 313;
+    for (int y = 0; y < H; y++)
+        for (int x = 0; x < W; x++) {
+            const unsigned char *c = ink[y][x];
+            int i = x + 247, j = 271 - y, r = c[0], g = c[1], b = c[2];
+            if (i >= middle - 28 && i < middle + 28 && j >= 122 && j < 185 &&
+                r > 165 && r > g + 22 && r > b + 30 && g > 82)
+                skin++;
+            if (i >= middle - 33 && i < middle + 33 && j >= (map ? 145 : 137) &&
+                j < 164 && b > 128 && g > 145 && r > 130 && b + 18 > r)
+                eyes[i >= middle]++;
+            if (j >= 202 && j < 270 && (map ? b > 85 && g > 80 && r + 38 < b && r + 38 < g
+                                             : r > 125 && r > g + 50 && g > b + 16 && b < 107))
+                cloth++;
+        }
+    if (skin >= 1450 && cloth >= 2200 && eyes[0] >= 5 && eyes[1] >= 5)
+        return true;
+    fprintf(stderr, "%s face %d cloth %d eyes %d and %d\n", sites[who].name, skin, cloth, eyes[0], eyes[1]);
+    return false;
+}
 // Everybody in the book, saying hello. CHAT="from to" are pages of it.
 static void helloAll(int from, int to) {
     for (int k = from; k < to && k < FOLK_PAGES; k++) {
@@ -427,17 +467,26 @@ static void helloAll(int from, int to) {
             for (int t = 0; t < 30; t++)
                 step(&h, (Cmd){0});
             interact(&h, who);
-            said = h.page == TALK;
+            said = who == PINDA ? h.page == RAIN_PAGE && h.rain.mode == RAIN_ASK
+                   : who == TAVI ? h.page == SAND_PAGE && h.sand.mode == SAND_INTRO
+                                 : h.page == TALK;
             if (said && getenv("SEEN")) { // Every way up to them, and no pictures
                 __real_frame(&h);
                 __real_frame(&h);
-                if (who == CRESS ? !seeGardener(&h) : !heartToHeart && who != NELLS_WINDOW) // Nobody lives in the window
+                bool visible = who == CRESS ? seeGardener(&h)
+                             : who == PINDA || who == TAVI ? seeSailor(who)
+                             : heartToHeart || who == NELLS_WINDOW; // Nobody lives in the window
+                if (!visible)
                     fprintf(stderr, "HIDDEN %d %s from %.2f\n", k, s->name, turn), exit(1);
                 ways++;
                 said = false;
             }
         }
         if (!said) {
+            if ((who == PINDA || who == TAVI) && getenv("SEEN")) {
+                checkedView(ways > 0);
+                fprintf(stderr, "CROSSING %s %d approaches\n", who == PINDA ? "Pinda" : "Tavi", ways);
+            }
             if (who == CRESS && getenv("SEEN")) {
                 checkedView(ways > 0);
                 fprintf(stderr, "GLASSHOUSE %d approaches\n", ways);

@@ -187,6 +187,17 @@ static void soundChecks(void) {
     willow.mill.mode = MILL_ANSWER;
     willow.p.school = WILLOW_ROOTS;
     assert(listenTo(&willow).theme == M_WILLOWS);
+    Game sun = {.p = {.area=SUNDRIFT,.z=-33}, .page=PLAY};
+    assert(listenTo(&sun).theme == M_TWOGLOVES && listenTo(&sun).water > .3f);
+    sun.p.z = -18;
+    sun.p.sundrift = SUN_GARDEN;
+    assert(listenTo(&sun).birds > .2f && listenTo(&sun).water < .1f);
+    sun.p.area = UNDERGLASS;
+    sun.p.sundrift = UNDER_SAND;
+    float trickle = listenTo(&sun).water;
+    sun.p.sundrift |= LATCH_FOUR;
+    sun.page = SAND_PAGE;
+    assert(listenTo(&sun).theme == M_FREETICK && listenTo(&sun).water > trickle);
     Game landing = {.p = {.area=TALLRAIN,.z=-9}, .page=PLAY};
     assert(listenTo(&landing).theme==M_MOTHBEND && listenTo(&landing).water>.31f);
     landing.page=RAIN_PAGE;

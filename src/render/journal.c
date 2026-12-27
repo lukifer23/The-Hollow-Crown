@@ -10,7 +10,7 @@ int questIcon(int id) {
         I_SHIELD, I_BOOK,    I_BOW,  I_PEOPLE, I_LEAF, I_BLOOM, I_COMPASS, I_BOOK,  I_LAMP,
         I_SUN,    I_BLOOM,   I_PAW,  I_PEOPLE, I_LAMP, I_SPARK, I_TEA,     I_PAW,   I_CROWN,
         I_LAMP,   I_COMPASS, I_SUN,  I_SHIELD, I_LAMP, I_PAW,   I_LEAF,    I_SPARK, I_BELL,
-        I_LAMP,   I_BELL,    I_PAW,  I_TEA,    I_HAMMER, I_LAMP, I_COMPASS, I_CROWN, I_SUN, I_SPARK, I_TEA, I_BLOOM, I_BELL, I_FAR, I_BOOK, I_SPARK, I_PAW, I_STOVE, I_BOOK, I_FAR, I_BELL, I_UPDRAFT, I_HOME, I_MOON, I_BOOK, I_HOME, I_SHIELD, I_PAW, I_TEA, I_FISH, I_LEAF, I_HAMMER, I_FISH, I_COMPASS, I_BELL};
+        I_LAMP,   I_BELL,    I_PAW,  I_TEA,    I_HAMMER, I_LAMP, I_COMPASS, I_CROWN, I_SUN, I_SPARK, I_TEA, I_BLOOM, I_BELL, I_FAR, I_BOOK, I_SPARK, I_PAW, I_STOVE, I_BOOK, I_FAR, I_BELL, I_UPDRAFT, I_HOME, I_MOON, I_BOOK, I_HOME, I_SHIELD, I_PAW, I_TEA, I_FISH, I_LEAF, I_HAMMER, I_FISH, I_COMPASS, I_BELL, I_SUN};
     _Static_assert(COUNT(symbols) == QUEST_COUNT, "One icon per quest");
     return symbols[id];
 }
@@ -25,7 +25,7 @@ const char *questRegion(int id) {
         "Laurel Stair", "Last Watch",      "Pear tree",      "Ox road",     "Sky vault",
         "Noon Cage",    "West Weighhouse", "South wagon",    "Blackroot",   "Sky vault",
         "Bellbough",    "Owlhold",
-        "Drowned March", "Lamp road", "Drowned choir", "Emberfall", "Hushwater", "Glass Coast", "King's Rest", "Everywhere", "Starless Isles", "Halfway Rock", "Drip End", "Dawdle", "Topsy", "Um", "Everybody", "Post roads", "Warm Rock", "Six dragons", "Weather Round", "Grumbling Peak", "Reed Loft", "Dragon House", "Night run", "Brindlewick", "King's Rest", "Owlhold", "The fair", "Saltwake", "Osier", "Osier", "West yard", "Three towns", "Saltwake", "Tallrain"};
+        "Drowned March", "Lamp road", "Drowned choir", "Emberfall", "Hushwater", "Glass Coast", "King's Rest", "Everywhere", "Starless Isles", "Halfway Rock", "Drip End", "Dawdle", "Topsy", "Um", "Everybody", "Post roads", "Warm Rock", "Six dragons", "Weather Round", "Grumbling Peak", "Reed Loft", "Dragon House", "Night run", "Brindlewick", "King's Rest", "Owlhold", "The fair", "Saltwake", "Osier", "Osier", "West yard", "Three towns", "Saltwake", "Tallrain", "Sundrift"};
     _Static_assert(COUNT(names) == QUEST_COUNT, "One label per quest");
     return names[id];
 }
@@ -81,6 +81,13 @@ static void quests(Game *g) {
     } else if (g->hint) {
         rect(48, 314, 544, 84, 0x273849, 230);
         paragraph(hintFor(g, g->row), 59, 319, 520, GOLD);
+    } else if (g->row == Q_SUNDRIFT && (p->sundrift & MET_TAVI)) {
+        icon(53, 312, 28, I_SUN, GOLD);
+        label(90, 316, 0, GOLD, "Y   Two shifts     /     %d of 3 catches",
+              __builtin_popcount(p->sundrift & (LATCH_ONE | LATCH_TWO | LATCH_FOUR)));
+        label(55, 363, 0, TEAL, "%s", p->sundrift & LENS_FITTED ? "Catch lens fitted" :
+              p->sundrift & SHORT_POUR ? "Four cups in six pulls" :
+              done ? "A minute in the garden" : "Where the hands meet");
     } else if (g->row == Q_TALLRAIN && (p->tallrain & FERRY_SHEET)) {
         icon(53, 312, 28, I_BOOK, GOLD);
         label(90, 316, 0, GOLD, "Y   River chart     /     %d of 3 bends",

@@ -115,6 +115,8 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [OLD_ROAD] = {"The Old Post Road", ROAD_WIDE, ROAD_DEEP, false},
                              [NURSERY] = {"The willow nursery", 13, 16, true},
                              [SHIP_DECK] = {"The Long Table", 6, 14, true},
+                             [SUNDRIFT] = {"Sundrift", DUNE_W, DUNE_D, false},
+                             [UNDERGLASS] = {"Under Glass", WELL_W, WELL_D, true},
                              [TALLRAIN] = {"Tallrain", RAIN_WIDTH, RAIN_DEPTH, false},
                              [GALLEY] = {"The galley", 5, 10, true},
                              [DROWNED_STAGE] = {"The drowned stage", 11, 12, true},
@@ -962,6 +964,20 @@ const Site sites[SITES] = {
     [FOX_DEN] = {SNOW_FAIR, -13.78f, 11.26f, 0xffb462, "Something stirring", ""},
     [YARD_GATE] = {OWLHOLD, -8.84f, 7.12f, 0xf7c077, "The west yard   /   Warden trials", ""},
     [DRILL_OUT] = {DRILL_YARD, 0, -8.48f, 0xffc55e, "Back into Owlhold", ""},
+    [SAND_CHART] = {SHIP_DECK, -2.94f, 9.52f, 0xffcd68, "Chart  /  Sail to Sundrift", ""},
+    [SAND_PIER] = {SUNDRIFT, 0, -34.39f, 0xffdf89, "Back to the Long Table", ""},
+    [TAVI] = {SUNDRIFT, 6.0f, -24.65f, 0xb2fbff, "Tavi  /  Clock mender", ""},
+    [DIAL_FIVE] = {SUNDRIFT, -20, .22f, 0xffea87, "The five cup clock", ""},
+    [DIAL_THREE] = {SUNDRIFT, 19, 6.22f, 0xbff6fe, "The three cup clock", ""},
+    [SHADE_WELL] = {SUNDRIFT, 0, 25.44f, 0xe6b1ff, "The well of two shifts", ""},
+    [MARKET_BED] = {SUNDRIFT, -9, -19.69f, 0x8affd4, "The market garden", ""},
+    [AWNING_STAIR] = {SUNDRIFT, 13, -23.16f, 0xffcc63, "A hatch by the striped awning", ""},
+    [WELL_LADDER] = {UNDERGLASS, 0, -18.34f, 0xffdc77, "Back up to the sand", ""},
+    [WATER_HANDLES] = {UNDERGLASS, 0, -6.62f, 0x78f1ff, "Water clocks  /  Two handles", ""},
+    [LAMP_STAIR] = {UNDERGLASS, -11, 2, 0xffdc77, "One cup  /  A short stair", ""},
+    [TOOTH_BENCH] = {UNDERGLASS, 11, 2, 0xc3ddff, "Two cups  /  Workshop", ""},
+    [LONG_MINUTE] = {UNDERGLASS, 0, 14.39f, 0xffb0cd, "Four cups  /  The lost tooth", ""},
+    [LAMP_BED] = {UNDERGLASS, -8, 12.26f, 0x8affd4, "The lamp garden", ""},
     [RAIN_PASSAGE] = {SHIP_DECK, 2.94f, 9.52f, 0xdbf987, "Chart  /  Sail to Tallrain", ""},
     [RAIN_JETTY] = {TALLRAIN, 0, -34.43f, 0xffde74, "Back to the Long Table", ""},
     [PINDA] = {TALLRAIN, -5.53f, -27.74f, 0xffd471, "Pinda  /  Map seller", ""},
@@ -1861,5 +1877,5 @@ Site liveSite(const Game *g, int id) {
     return s;
 }
 bool openAir(int area) {
-    return area == TALLRAIN || area == SHIP_DECK || area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == OSIER_TOWN || area == SNOW_FAIR || area == HOP_HILL || area == OLD_ROAD || area == WARM_ROCK || area == BACK_YARD || area == HIGH_TIDE || hollowOf(area) >= 0;
+    return area == SUNDRIFT || area == TALLRAIN || area == SHIP_DECK || area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == OSIER_TOWN || area == SNOW_FAIR || area == HOP_HILL || area == OLD_ROAD || area == WARM_ROCK || area == BACK_YARD || area == HIGH_TIDE || hollowOf(area) >= 0;
 }

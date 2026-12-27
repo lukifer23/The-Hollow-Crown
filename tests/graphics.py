@@ -742,9 +742,31 @@ def grove_budget(rows, early):
     print("PASS Tallrain, river, board and floor", drawn, board, stage, "peaks", high, "room hits", hits)
 
 
+def sand_budget(rows):
+    # Reloading shows the title landscape, even while the old traveler
+    # still has a desert position. Charge the scene we actually drew.
+    high = [[0]*4, [0]*4]
+    visits = [[0]*3, [0]*3]
+    for row in rows:
+        area = int(row["render_area"]) - 132
+        if area in (0, 1):
+            visit, peak = visits[area], high[area]
+            visit[0] += 1
+            visit[1] += int(row["room_built"])
+            visit[2] += int(row["room_hit"])
+            assert int(row["static_tris"]) and not int(row["gate_pending"])
+            for i, key in enumerate(("tris", "actor_tris", "calls", "room_bytes")):
+                peak[i] = max(peak[i], int(row[key]))
+        yield row
+    for i, (seen, builds, hits) in enumerate(visits):
+        assert seen >= (1350, 870)[i] and builds == 1 and hits >= 3, (i, visits)
+        assert all(0 < x <= b for x, b in zip(high[i], (23400, 11900, 16, 400*1024))), high
+    print("PASS sand and cistern counts, cold builds, hits and peaks", visits, high)
+
+
 def room_journey(frames):
     builds=hits=drops=0
-    for area,built,hit,drop in room_budget(with_nursery(fair_budget(ship_budget(grove_budget(frames, False), False), True), 1350)):
+    for area,built,hit,drop in room_budget(with_nursery(fair_budget(ship_budget(grove_budget(sand_budget(frames), False), False), True), 1350)):
         builds+=built
         hits+=hit
         drops+=drop
@@ -781,10 +803,13 @@ case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGol
                 "letItSink", "lightFromLeft", "passItAlong", "daylightThrough",
                 "aboveTheTeaJars", "theKitchenClock", "theCupboardMarch", "theLastTooth", "allSixtyNine",
                 "whereNorthLives", "fourPlacesSet", "allSeventy",
-                "shiningSix", "aFigHasStairs", "wrongClapper", "allSeventyOne"),
+                "shiningSix", "aFigHasStairs", "wrongClapper", "allSeventyOne",
+                "onTheLip", "aSecondFlower", "offUnderGlass", "allSeventyTwo"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True,metrics=room_journey)
 assert case["allSeventy"].tobytes() != case["allSixtyNine"].tobytes()
 assert case["allSeventyOne"].tobytes() != case["allSeventy"].tobytes()
+assert case["allSeventyTwo"].tobytes() != case["allSeventyOne"].tobytes()
+late_garden = {name: case[name] for name in ("onTheLip", "aSecondFlower", "offUnderGlass", "allSeventyTwo")}
 late_river = {name: case[name] for name in ("shiningSix", "aFigHasStairs", "wrongClapper", "allSeventyOne")}
 music_box = {name: case[name] for name in ("aboveTheTeaJars", "theKitchenClock", "theCupboardMarch", "theLastTooth", "allSixtyNine")}
 nursery_pages = {name: case[name] for name in ("lateFrost", "shadowOfTheCatch", "iceInTheReeds", "twoDrops", "aNoseForApples", "whereItGoes", "safePassage")}
@@ -2959,6 +2984,41 @@ least(late_river,"wrongClapper",(402,189,568,254),white_line,144)
 least(late_river,"wrongClapper",(372,142,596,352),new_metal,540)
 least(late_river,"allSeventyOne",(110,297,466,338),new_metal,100)
 print("PASS river strips, signals, bell floor, night ferry, both oranges and the galley")
+
+garden = capture(("aLooseTooth aBrassTooth sundrift twoGloves taviNotes clockOfThree "
+                  "twoTeeth shadeOfThree clockOfFive theStarAtTen shadeOfFive underGlass "
+                  "onePourAhead twoInFive sixPulls toothAndWheel theMinuteBetween aFreeMinute "
+                  "inTheMarket aPairOfCups offInTheSun passTheSugar theCatchLens").split(),
+                 width=480, route="build/sundrift.txt", index="build/sundrift-points.txt",
+                 verify=True, metrics=lambda rows: list(room_budget(sand_budget(rows))))
+assert len({pic.tobytes() for pic in garden.values()}) == len(garden)
+
+
+def clear_water(r, g, b):
+    return r < 97 and g >= 112 and b > 147 and b > r+60
+
+
+# One cue for the clock, another for its selected hand. An empty glass
+# should not gain a painted waterline until after the first pour.
+least(garden,"clockOfFive",(227,96,382,234),lambda r,g,b:b > 48 and b > r+32 and b > g+20,6500)
+least(garden,"clockOfFive",(227,96,382,234),lambda r,g,b:r > 120 and g > 86 and r > b+43,366)
+least(garden,"twoTeeth",(203,90,300,187),new_metal,132)
+least(garden,"twoTeeth",(320,152,593,203),new_metal,61)
+least(garden,"shadeOfFive",(47,104,178,260),white_line,233)
+assert pixels_in(garden["onePourAhead"],(67,170,137,274),clear_water)<32
+least(garden,"twoInFive",(67,220,137,274),clear_water,2280)
+least(garden,"twoInFive",(205,198,278,273),clear_water,3610)
+least(garden,"sixPulls",(67,168,137,274),clear_water,4800)
+least(garden,"toothAndWheel",(210,114,480,342),new_metal,1010)
+least(garden,"aPairOfCups",(177,140,458,279),lambda r,g,b: r>145 and r>b+35,242)
+least(garden,"twoGloves",(224,209,410,280),lambda r,g,b:r>118 and r>g*1.4 and g<108,320)
+for key in ("taviNotes","aFreeMinute","theCatchLens","theMinuteBetween","passTheSugar"):
+    least(garden,key,(48,418,590,465),white_line,160)
+least(late_garden,"onTheLip",(67,168,137,274),clear_water,4330)
+least(late_garden,"aSecondFlower",(164,116,495,281),lambda r,g,b:b>151 and r>135 and b>g+19,440)
+least(late_garden,"allSeventyTwo",(111,297,466,338),new_metal,100)
+print("PASS the minute garden, clock hands, water levels, both meetings and the catch lens")
+
 
 if presentation is not None:
     presentation.finish()

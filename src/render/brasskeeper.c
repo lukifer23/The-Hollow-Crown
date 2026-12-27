@@ -193,6 +193,12 @@ static void handsAndFeet(const Game *g) {
     if (g->p.tallrain & SHOES_ON)
         dais(x, .069f, z, .46f, .089f, 12, 0xc8ac59);
     traveler(g, foot, d->face);
+    if (g->p.sundrift & LENS_FITTED) {
+        V a = handsNow[1];
+        V b = {a.x - .18f * sinf(d->face), a.y + .099f, a.z - .18f * cosf(d->face)};
+        limb(a,b,.105f,.12f,7,OLD_BRASS);
+        ball(b, .122f, d->guard ? 0xb2fff4 : 0x40b3d7);
+    }
     float tx = 3.18f * drumSide(d), tz = drumPlateZ(d);
     V end = {tx, .619f, tz};
     if (!g->p.weapon && !d->guard && !d->cast && !d->dodge) {

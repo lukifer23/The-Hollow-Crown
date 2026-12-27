@@ -88,10 +88,12 @@ static void floodLayout(int area, float startZ, int chair) {
         g.p.loft = FURL_ASKED | FURL_FOUND | FURL_HOME | REEDS_SING;
     }
     g.p.lake = SAW_OSIER | 7u * RAISED | 7u * SAW_LAKE | MY_BOAT;
-    if (area == TALLRAIN || area == SHIP_DECK) {
+    if (area == TALLRAIN || area == SHIP_DECK || area == SUNDRIFT || area == UNDERGLASS) {
         g.p.passage = CASE_BEGUN|RIGGED|FED_CREW|ADRIFT|GUESSED_WEIGHT|NEEDLE_TEST|TRUE_NORTH|
                       ROUND_SPIT|FIRST_VOYAGE|IRON_DRAW|KEPT_COURSE|63u*CASE_NOTE;
-        g.p.tallrain = SAILED_EAST|FERRY_SHEET;
+        g.p.tallrain = SAILED_EAST|FERRY_SHEET|TALL_CHART|THREE_MUFFLES|NEW_CHANNEL|FERRY_HOME;
+        if (area == SUNDRIFT || area == UNDERGLASS)
+            g.p.sundrift = FOUND_SANDS|MET_TAVI|TWIN_SHADE|UNDER_SAND;
     }
     g.p.school=ENTERED_GLASS|MET_CRESS|SCHOOL_LESSONS;
     if (area == DROWNED_STAGE)
@@ -102,7 +104,7 @@ static void floodLayout(int area, float startZ, int chair) {
     g.p.city = CITY_BITS;
     g.p.minuteCase = CASE_BEGUN;
     g.p.trials = YARD_ENTERED;
-    if (area == WEIGH_HOUSE || aboardShip(area) || area == TALLRAIN)
+    if (area == WEIGH_HOUSE || aboardShip(area) || area == TALLRAIN || area == SUNDRIFT || area == UNDERGLASS)
         g.p.lamps = LAMPS_KEPT;
     g.p.table = TABLE_BITS & ~RETURNED_HOURS;
     g.p.again = SECOND_DAWN;
@@ -586,6 +588,8 @@ void reachChecks(void) {
     flood(SHIP_DECK, -11.25f);
     flood(GALLEY, -.72f);
     flood(TALLRAIN, -31.f);
+    flood(SUNDRIFT, -31.f);
+    flood(UNDERGLASS, -15.7f);
     flood(DARK_BIT, -17.5f);
     floodLayout(GULLY, -15, 1);
     for (int k = 0; k < HOLLOWS; k++)
