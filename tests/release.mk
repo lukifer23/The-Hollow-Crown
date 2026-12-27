@@ -3,11 +3,26 @@ CHECK_SEED ?= 2
 # QEMU gameplay and the ARM capacity matrix only share immutable inputs.
 # Nesting the latter under emulate can leave the long gameplay run queued
 # behind every other ready test, even after its binaries have been built.
-release_checks := emulate check-pictures check-flashes package check-sanitized check-nosy \
+release_checks := emulate check-pictures check-flashes package check-faces check-sanitized check-nosy \
                   check-jerks check-arm-capacity check-core check-native check-map \
                   check-mash check-battered check-package
 .PHONY: check-release check-pictures check-core check-native check-sanitized
-check-release: $(release_checks)
+# On a rebuild, trace may finish before the last ARM link. Otherwise
+# already runnable short checks fill all four slots and keep the archive
+# and the longest replays in the queue. Build just their inputs together.
+# GNU make 4.4 understands .WAIT. Older makes see an empty phony target
+# and retain opportunistic scheduling. Each check owns its dependencies
+# either way, so -k can still report independent failures.
+.PHONY: .WAIT
+release_inputs := check-folio trace tekko build/arm-test build/arm-soundcheck desktop build/fullview build/twice
+check-release: $(release_inputs) .WAIT $(release_checks)
+# Check print width as soon as the illustrated pages exist. Give camera
+# checks their own result so a bad greeting cannot skip the word review.
+.PHONY: check-folio check-faces
+check-folio: build/fieldink.bin build/width.h
+	python3 tests/folio.py
+check-faces: desktop build/sights
+	python3 tests/faces.py
 check-pictures: desktop build/fullview trace
 	python3 tests/graphics.py --presentation
 check-native: trace
@@ -27,11 +42,12 @@ check-battered: private BATTERED_SEED := $(CHECK_SEED)
 # Capturing each recipe separately keeps failures attributable and leaves
 # the normal, uninstrumented shell in charge of all prerequisites.
 ifneq ($(CROWN_EVIDENCE),)
-timed_checks := $(release_checks) check-continue check-capacity trace
+timed_checks := $(release_checks) check-continue check-capacity trace check-folio
 $(timed_checks): private SHELL := python3
 $(timed_checks): private .SHELLFLAGS = tests/release.py $(CROWN_EVIDENCE) $@ -c
 endif
 else
+check-core: check-folio check-faces
 # Standalone emulate must keep the same coverage.
 emulate: check-arm-capacity
 endif

@@ -292,7 +292,6 @@ check-core: build/nosy build/soundcheck build/soundcheck-san trace desktop build
 	python3 tests/routines.py
 	python3 tests/conversations.py
 	python3 tests/habitats.py
-	python3 tests/folio.py
 	python3 tests/osier.py
 	python3 tests/paperlock.py
 	python3 tests/classroll.py
@@ -309,7 +308,6 @@ check-core: build/nosy build/soundcheck build/soundcheck-san trace desktop build
 	build/pad
 	build/pages
 	SDL_VIDEODRIVER=offscreen build/crown --hidden --proof-book
-	python3 tests/faces.py
 	python3 tests/words.py
 
 test: check-core

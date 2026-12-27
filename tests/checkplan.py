@@ -155,17 +155,31 @@ def test_queue():
         found = {}
         for line in result.stdout.splitlines():
             target, mark, rest = line.partition(":")
-            if mark and target in ("check-release", "check-package", "emulate") and "=" not in rest:
+            if mark and target in ("check-release", "check-package", "emulate",
+                                   "package", "check-flashes", "check-pictures", "check-folio",
+                                   "check-faces", "check-core") and "=" not in rest:
                 found[target] = rest.split()
         return found
 
     group, solo = edges("check-release"), edges("emulate")
-    assert set(group["check-release"][:4]) == {"emulate", "check-pictures", "check-flashes", "package"}
+    queue = group["check-release"]
+    gate = queue.index(".WAIT")
+    first = queue[gate+1:gate+5]
+    assert set(first) == {"emulate", "check-pictures", "check-flashes", "package"}
+    inputs = {item for target in first for item in group[target]}
+    assert queue[0] == "check-folio" and set(group["check-folio"]) == {"build/fieldink.bin", "build/width.h"}
+    assert sorted(queue[1:gate]) == sorted(inputs), (queue[:gate], inputs)
+    assert set(group["check-faces"]) == {"desktop", "build/sights"}
+    # Each is still part of a standalone test run but can fail independently
+    # of the core suite in a release.
+    for target in ("check-folio", "check-faces"):
+        assert target in solo["check-core"] and target not in group["check-core"]
+        assert queue.count(target) == 1
     assert group["check-release"].count("check-arm-capacity") == 1
     assert "check-arm-capacity" not in group["emulate"]
     assert sorted(group["emulate"] + ["check-arm-capacity"]) == sorted(solo["emulate"])
     assert group["check-package"] == ["package"] and solo["check-package"] == []
-    print("PASS ARM gameplay and capacity can run independently, archive built before inspection")
+    print("PASS early folio, independent greetings and ARM checks, archive built before inspection")
 
 
 def test_independent_failures():
