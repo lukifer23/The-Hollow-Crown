@@ -4,7 +4,7 @@ Use [the device table](TEKKO.md#what-each-unit-ran) for provenance. These are sc
 
 ## Comparable baselines
 
-[The 1.59 comparisons](archive/releases/1.59.md#handhelds) replay the same inputs on the original before and after. The third handheld provides separate evidence. For these six runs a dash marks fewer than 20 saves. The table’s final column counts saves. Use the frame traces for late presentations.
+[The 1.59 comparisons](archive/releases/1.59.md#handhelds) replay the same inputs on the original before and after. The third handheld and the [return of the second](archive/releases/1.59.md#installed-on-the-second) provide separate evidence. In these runs a dash marks fewer than 20 saves. The table’s final column counts saves. Use the frame traces for late presentations.
 
 The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-full-peak-runs) use the same standalone peak route at 480 wide with sound and a fresh card traveler. Of 43,757 intervals, 31,600 are marked play. The other routes provide context only.
 
@@ -16,6 +16,8 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 | [1.59 original, Ashbank to the high walk](../benchmarks/tekko/1.59-original-warmbrick-full-480.csv.gz) | 54.6 | 18.14 / 18.29 / 35.14 / 37.44 | 50,700 | [176](../benchmarks/tekko/1.59-original-warmbrick-full-480-stages.csv.gz) | 11.92 / 16.52 / 38.01 | 0 / 0 |
 | [1.59 third, Reed and Len](../benchmarks/tekko/1.59-third-lamp-full-480.csv.gz) | 45.3 | 18.18 / 36.32 / 36.53 / 59.45 | 46,600 | [16](../benchmarks/tekko/1.59-third-lamp-full-480-stages.csv.gz) | 12.23 / — / 43.51 | 0 / 0 |
 | [1.59 third, Smith and training bout](../benchmarks/tekko/1.59-third-foundry-full-480.csv.gz) | 46.5 | 18.16 / 36.35 / 37.09 / 38.20 | 46,732 | [21](../benchmarks/tekko/1.59-third-foundry-full-480-stages.csv.gz) | 11.91 / 14.62 / 22.86 | 0 / 0 |
+| [1.59 second, Reed and Len](../benchmarks/tekko/1.59-second-lamp-full-480.csv.gz) | 45.6 | 18.18 / 36.32 / 37.02 / 39.48 | 46,212 | [16](../benchmarks/tekko/1.59-second-lamp-full-480-stages.csv.gz) | 12.26 / — / 14.81 | 0 / 0 |
+| [1.59 second, Ashbank to the high walk](../benchmarks/tekko/1.59-second-warmbrick-full-480.csv.gz) | 54.5 | 18.14 / 18.31 / 35.28 / 37.55 | 50,480 | [176](../benchmarks/tekko/1.59-second-warmbrick-full-480-stages.csv.gz) | 11.51 / 13.28 / 37.83 | 0 / 0 |
 | [1.56 original, Odyssey by the rose](../benchmarks/tekko/1.56-original-odyssey-abbey-480.csv.gz) | 54.1 | 18.14 / 18.91 / 35.47 / 37.10 | 46,864 | [36](../benchmarks/tekko/1.56-original-odyssey-abbey-480-stages.csv.gz) | 13.90 / 28.96 / 30.30 | 0 / 0 |
 | [1.58 second, The Audience](../benchmarks/tekko/1.58-second-warmbrick-full-480.csv.gz) | 54.6 | 18.14 / 18.30 / 35.21 / 37.44 | 50,120 | [176](../benchmarks/tekko/1.58-second-warmbrick-full-480-stages.csv.gz) | 11.49 / 13.86 / 35.11 | 0 / 0 |
 | [1.58 second, Odyssey on the high walk](../benchmarks/tekko/1.58-second-odyssey-relay-480.csv.gz) | 54.3 | 18.14 / 18.93 / 35.18 / 37.28 | 46,736 | [32](../benchmarks/tekko/1.58-second-odyssey-relay-480-stages.csv.gz) | 12.62 / 15.99 / 16.91 | 0 / 0 |
