@@ -72,6 +72,8 @@ void yearChecks(void) {
         if (k == FIND_LEAF)
             for (int i = 1; i < LEAF_HOPS; i++) {
                 assert(!siteStands(&t, FIRST_LEAF) && siteStands(&t, FIRST_LEAF + i));
+                followSide(&t, SIDE_YEAR, false);
+                assert(spotPin(&t) == FIRST_LEAF + i && goal(&t)->site == FIRST_LEAF + i);
                 use_(FIRST_LEAF + i);
             }
         if (k == FIND_BUD) {

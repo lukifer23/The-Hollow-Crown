@@ -234,7 +234,9 @@ void parlorChecks(void) {
             p.windows = 15;
             next = nextParlor(&p);
         }
-        assert(next >= 0 && sideOpen(&p, SIDE_PARLORS) && sideSite(&p, SIDE_PARLORS) == parlorDoor(next));
+        assert(next >= 0 && sideOpen(&p, SIDE_PARLORS) && sideSite(&p, SIDE_PARLORS) == BARLEY_KEEPER + next &&
+               areaWay(callTown(FIRST_PARLOR + next), sideArea(&p, SIDE_PARLORS))->site == parlorDoor(next));
+        visitNotice(p, SIDE_PARLORS, FIRST_PARLOR + next);
         p.parlors |= 1u << next;
         assert(nextParlor(&p) == next); // Looking in isn't the same as helping
         p.parlors |= finish[next] | (finish[next] == STORY_BOUND ? STORY_SHELF : 0);

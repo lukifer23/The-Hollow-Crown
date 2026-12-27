@@ -1,4 +1,5 @@
 #include "memories.h"
+#include "challenges.h"
 static const Task steps[][4] = {{{FAVOR, SHEPHERD, "Bring a bloom to Len"},
                                  {REED, BURROW, "Reed, west of the fishing spot"},
                                  {BEACON, LANTERN, "Relight the flood lantern"},
@@ -75,7 +76,9 @@ const char *questTitle(int i) {
     return titles[i];
 }
 
-const Task *questStep(const Game *g, int quest) {
+static const Task tieBoat = {0, ROW_BOAT, "Tie up by the boards"};
+
+static const Task *storyStep(const Game *g, int quest) {
 
     static const Task stones[] = {{0, MOON, "Read the three stones"},
                                   {0, STAR, "Find the next light"},
@@ -157,6 +160,8 @@ const Task *questStep(const Game *g, int quest) {
             return voyageTask(p, quest);
         return roadTo(p->area, FIELD);
     }
+    if (rowing(g))
+        return &tieBoat;
     if (p->area == NURSERY || (quest == Q_SCHOOL && p->area == OSIER_TOWN)) {
         if (quest == Q_SCHOOL && !completed(p, quest))
             return schoolTask(p, quest);
@@ -208,7 +213,7 @@ const Task *questStep(const Game *g, int quest) {
     if (hollowOf(p->area) >= 0)
         return hollowTask(p);
     if (p->area == THORN_COURT)
-        return courtTask(p);
+        return p->court & SAW_KING ? kingDirection(g) : courtTask(p);
     if (p->area == ROADHOUSE || p->area == INN_CELLAR)
         return innTask(p);
     // The cottage is also a route. Follow the story through the big room
@@ -224,7 +229,10 @@ const Task *questStep(const Game *g, int quest) {
                                     {0, NET_ROPE + 1, "The last rope"}};
         return pull + ((unsigned)g->call.step < COUNT(pull) ? g->call.step : 0);
     }
-    if (houseOf(p->area) >= 0 || callOf(p->area) >= 0 || ownRoom(p->area)) // Indoors. The story is outside
+    // Barley has an errand in his own parlor as well as the mill puzzle.
+    if (p->area == MILL_ROOM && quest == Q_ROOST && roostOpen(p) && !completed(p, quest))
+        return roostTask(p, quest);
+    if (houseOf(p->area) >= 0 || callOf(p->area) >= 0 || ownRoom(p->area))
         return roadTo(p->area, FIELD);
     const Task *local = localTask(g, quest);
     if (local)
@@ -261,6 +269,22 @@ const Task *questStep(const Game *g, int quest) {
         return p->picked == 15 ? &wait : &bloom;
     }
     return t;
+}
+
+// The band plays for a few seconds. Preserve the original errand while
+// its speaker is busy, whether it came from a story, job or visit.
+static const Task *performing(const Game *g, const Task *next) {
+    if (!next || !onStage(g, next->site))
+        return next;
+    static const Task band[] = {{0, BANDSTAND, "Wait for Orrin to finish"},
+                                {0, BANDSTAND, "Wait for Marn to finish"},
+                                {0, BANDSTAND, "Wait for Talla to finish"},
+                                {0, BANDSTAND, "Wait for Len to finish"}};
+    return band + (next->site == KEEPER ? 0 : next->site == INNKEEPER ? 1 : next->site == SMITH ? 2 : 3);
+}
+
+const Task *questStep(const Game *g, int quest) {
+    return performing(g, storyStep(g, quest));
 }
 
 void trackQuest(Game *g, int id) {
@@ -309,8 +333,13 @@ static const Task *errand(const Game *g) {
     // Somebody in one of the old rooms under the vale. Their way down is a
     // story's, not a road, and a visit already knows it.
     int who = spotPin(g);
+    if (!(g->p.flags & DEED) && areaPin(g) == TREASURE_HALL)
+        return questStep(g, Q_BELL);
     if (who >= 0 && actorIndex(who) >= 0 && sites[who].area != HOME && sites[who].area != INN && !routed(sites[who].area))
         return visitGoal(&g->p, who);
+    const Task *challenge = challengeDirection(g);
+    if (challenge)
+        return challenge;
     const Task *spot = spotTask(g);
     if (spot)
         return spot;
@@ -371,7 +400,10 @@ static const Task *errand(const Game *g) {
     return questStep(g, g->p.tracked);
 }
 const Task *goal(const Game *g) {
-    return overWater(&g->p, errand(g));
+    const Task *task = performing(g, errand(g));
+    if (rowing(g) && !lakeWithin(g, task->site))
+        return &tieBoat;
+    return overWater(&g->p, task);
 }
 const char *hintFor(const Game *g, int quest) {
     const Save *p = &g->p;
@@ -390,12 +422,16 @@ const char *hintFor(const Game *g, int quest) {
         return last ? last->hint : "This story is complete. Explore freely or pick another quest.";
     }
     const Task *q = questStep(g, quest);
+    if (q->site == BANDSTAND && g->band.concert)
+        return "They're playing on the bandstand. Close the book. After the last note the needle will find them again.";
     const Gate *gate = gateAt(q->site);
     if (gate)
         return gate->hint;
+    if (rowing(g))
+        return "Row up to a boardwalk or the bank. Press A at Tie up. Your boat floats back to the jetty.";
     if (p->area == BRIAR)
-        return "The gate back to Blackroot is behind the lamp post, at the south end. Nothing in "
-               "here ever crosses the gold line.";
+        return p->briar & BEAT_OLD_HEDGE ? "The gate back to Blackroot is behind the lamp post at the south end."
+                                          : "Old Hedge is past the gold line to the north. The south gate behind the lamp is safe.";
     if (ownRoom(p->area))
         return p->area == SUNROOM ? "This is your sunroom. The pots like water once a day. The door's at the south end."
                : p->area == BIG_ROOM  ? "This is your big room. Stellum and Claude live here. The cottage is to the west, and the yard's to the east."
@@ -406,6 +442,8 @@ const char *hintFor(const Game *g, int quest) {
     if (p->area == NET_LOFT && quest == Q_THURSDAY)
         return p->calls & KNOT_DONE ? "Knot is free. The door out is at the south end."
                                     : "Look at the crossings. Start with the one on top. Pull all three in one visit.";
+    if (q->site == BARLEY_KEEPER && p->area == MILL_ROOM)
+        return "Ask Barley for the roof slates. He's by the big stone in the middle of the mill.";
     if (houseOf(p->area) >= 0 || callOf(p->area) >= 0)
         return "You're in somebody's house. Have a good look round. The door out is at the south end.";
     if (p->area == INN_CELLAR)
@@ -820,6 +858,23 @@ static bool locate(const Game *g, Point *to, bool crossing, const Task *task, bo
         if (p->area != workArea(g, workSlot(g)) || !jobPoint(g, workSlot(g), to))
             return false;
         if (crossing && p->area == FIELD) guideCrossing(p, to);
+        return true;
+    }
+    if (id <= FOE_TARGET && id > FOE_TARGET - ENCOUNTERS) {
+        int n = FOE_TARGET - id;
+        if (encounters[n].area != p->area)
+            return false;
+        *to = hostile(g, n) ? (Point){g->enemy[n].x, g->enemy[n].z}
+                            : (Point){encounters[n].x, encounters[n].z};
+        return true;
+    }
+    if (id == SPY_TARGET) {
+        int k = spyPin(g);
+        if (k < 0 || outings[k].area != p->area)
+            return false;
+        *to = spyLead(g, k);
+        if (crossing && p->area == FIELD)
+            guideCrossing(p, to);
         return true;
     }
     if (id == NEIGHBOR_TARGET) {

@@ -8,6 +8,7 @@
 
 // Can everything be found? The world map, the notices that aren't chapters,
 // the work from the newest places, and the pretty things on Vico's stall.
+
 Save beenEverywhere(void) {
     return everywhere;
 }
@@ -317,6 +318,136 @@ static void openBoard(void) {
     press(SPRINT);
     assert(g.page == CONTENTS && g.index.leads);
 }
+// The marker at a red sign must survive the doorway. A path to the
+// right room can still send the traveler straight back out again.
+static void insideNotice(Save p, int k) {
+    static const int foe[] = {[SIDE_CELLAR] = COPPER_FOE, [SIDE_BRIAR] = OLD_HEDGE_FOE,
+                              [SIDE_KING] = KING_FOE, [SIDE_CRYPT] = UNDERTOW,
+                              [SIDE_WORKINGS] = COLOSSUS_FOE, [SIDE_UNLIT] = BIG_DIM_FOE,
+                              [SIDE_LOOKING] = LOOKING_FOE, [SIDE_ARMORY] = EMPTY_FOE,
+                              [SIDE_WINTER] = WINTER_FOE};
+    if ((k < SIDE_CELLAR || k > SIDE_WINTER) && k != SIDE_GULLY)
+        return;
+    if (k == SIDE_BRIAR)
+        p.briar = READ_RED_SIGN | ENTERED_BRIAR;
+    if (k == SIDE_CRYPT)
+        p.crypt = READ_WARNING | ENTERED_CRYPT;
+    if (k == SIDE_HUNTS)
+        p.wild = READ_HUNTS | ENTERED_WILD;
+    if (k == SIDE_KING)
+        p.court = ENTERED_COURT;
+    if (k == SIDE_GULLY)
+        p.gully = READ_GULLY | ENTERED_GULLY;
+    p.area = sideArea(&p, k);
+    static const int door[] = {[SIDE_CELLAR] = CELLAR_STAIRS, [SIDE_BRIAR] = BRIAR_OUT, [SIDE_HUNTS] = WILD_OUT,
+                               [SIDE_KING] = COURT_OUT, [SIDE_CRYPT] = CRYPT_OUT, [SIDE_WORKINGS] = WORKINGS_OUT,
+                               [SIDE_UNLIT] = UNLIT_OUT, [SIDE_LOOKING] = LOOK_OUT, [SIDE_ARMORY] = ARMORY_OUT,
+                               [SIDE_WINTER] = WINTER_OUT, [SIDE_GULLY] = GULLY_OUT};
+    int stairs = door[k];
+    const Task *out = areaWay(p.area, FIELD);
+    if (!out || out->site != stairs)
+        fprintf(stderr, "From %s, exit wanted %d, instead got %d\n", places[p.area].name, stairs, out ? out->site : -1);
+    assert(out && out->site == stairs);
+    p.x = sites[stairs].x, p.z = sites[stairs].z + 1;
+    if (!valid(&p))
+        fprintf(stderr, "Check arrival in %s at %d\n", places[p.area].name, stairs);
+    assert(valid(&p) && sites[stairs].area == p.area);
+    static Game t;
+    resume(&t, p);
+    followSide(&t, k, false);
+    for (int pass = 0; pass < 2; pass++) {
+        reachArea(&t);
+        const Task *task = goal(&t);
+        if (!t.pin || task->site == stairs)
+            fprintf(stderr, "At %s the %s notice says %s\n", places[p.area].name, sideNotice(k)->title, task->goal);
+        assert(areaPin(&t) == p.area && task->site != stairs && t.p.tracked == p.tracked);
+        Point pt;
+        assert(destination(&t, &pt) && siteStands(&t, stairs));
+        if (k == SIDE_HUNTS)
+            assert(task->site >= WILD_SIGN && task->site <= WILD_SIGN_END && siteStands(&t, task->site));
+        else if (k == SIDE_GULLY)
+            assert(task->site == POCKET && siteStands(&t, POCKET));
+        else {
+            int n = foe[k];
+            assert(hostile(&t, n));
+            assert(dist(pt.x - t.enemy[n].x, pt.z - t.enemy[n].z) < .01f);
+            t.enemy[n].x += .7f;
+            assert(destination(&t, &pt) && fabsf(pt.x - t.enemy[n].x) < .01f);
+        }
+        if (!pass) {
+            Save saved = safeProfile(&t), back;
+            assert(valid(&saved) && writeSave(0, &saved) && load(0, &back) == SLOT_READY);
+            assert(back.followArea == p.area + 1);
+            resume(&t, back);
+        }
+    }
+    pinDirection(&t, 0);
+    assert(!t.pin && !safeProfile(&t).followArea && t.p.tracked == p.tracked);
+}
+// The same door that was marked from town must lead to a real host.
+// Do not lose the errand on the half-step between the prompt and pressing A.
+void visitNotice(Save p, int side, int call) {
+    static const int hosts[FIRST_LAKE] = {
+        NETTLE, BRIM, WINKLE, EBB, MADDER, HARK, TWILL,
+        POP, PURL, SUDS, NIBBLE, LULL, MUMBLE, DAB, RATCHET, FUDGE,
+        BARLEY_KEEPER, TUMBLE, CRUMB_BAKER, FRET, GALOSH, VELLUM, BOSUN_PLUM, TITTER};
+    int host = hosts[call], door = callDoor(call);
+    Save traveler = everywhere;
+    if (side == SIDE_CALLS)
+        traveler.calls = p.calls;
+    else if (side == SIDE_VISITS)
+        traveler.visits = p.visits;
+    else
+        traveler.parlors = p.parlors, traveler.windows = p.windows;
+    p = traveler;
+    p.area = callTown(call);
+    p.x = sites[door].x;
+    p.z = sites[door].z;
+    if (!valid(&p))
+        fprintf(stderr, "Check the visitor at %s in %s\n", sites[door].name, places[p.area].name);
+    assert(valid(&p));
+    static Game t;
+    resume(&t, p);
+    assert(sideOpen(&t.p, side));
+    followSide(&t, side, false);
+    assert(goal(&t)->site == door && t.p.tracked == p.tracked);
+    Save saved = safeProfile(&t), back;
+    assert(saved.followArea == callArea(call) + 1 && saved.followNotice == (unsigned)side + 1);
+    assert(valid(&saved) && writeSave(0, &saved) && load(0, &back) == SLOT_READY);
+    resume(&t, back);
+    assert(!t.save && t.page == PLAY && spotPin(&t) == host && goal(&t)->site == door);
+    t.target = door;
+    reachSpot(&t);
+    assert(goal(&t)->site == door);
+    interact(&t, door);
+    if (call >= FIRST_PARLOR && t.p.area == p.area) {
+        assert(t.page == TALK && t.knocked == door && goal(&t)->site == door);
+        t.page = PLAY; // Some of these doors have a story before the second knock
+        interact(&t, door);
+    }
+    assert(t.p.area == callArea(call));
+    reachArea(&t);
+    reachSpot(&t);
+    if (goal(&t)->site != host)
+        fprintf(stderr, "Inside %s, %s sent me to %s instead of %s\n", places[t.p.area].name,
+                sideNotice(side)->title, goal(&t)->goal, sites[host].name);
+    assert(spotPin(&t) == host && goal(&t)->site == host && siteStands(&t, host));
+    assert(siteStands(&t, callOut(call)) && t.p.tracked == p.tracked);
+    saved = safeProfile(&t);
+    assert(saved.followArea == t.p.area + 1 && saved.followNotice == (unsigned)side + 1);
+    assert(valid(&saved) && writeSave(0, &saved) && load(0, &back) == SLOT_READY);
+    resume(&t, back);
+    assert(!t.save && t.p.area == callArea(call) && t.p.tracked == p.tracked);
+    assert(spotPin(&t) == host && goal(&t)->site == host);
+    Point at;
+    assert(destination(&t, &at));
+    t.target = host;
+    reachSpot(&t);
+    assert(!t.pin && goal(&t)->site == host && destination(&t, &at));
+    assert(safeProfile(&t).followNotice == (unsigned)side + 1);
+    pinDirection(&t, 0);
+    assert(!t.arrived && !safeProfile(&t).followNotice && !safeProfile(&t).followArea);
+}
 void boardChecks(void) {
     // The next chapter is always the first thing on the board.
     static const int chapters[] = {Q_KEEPER, Q_EMBER, Q_DEEP, Q_COAST, Q_CITY, Q_MEETING};
@@ -533,6 +664,7 @@ void boardChecks(void) {
             abort();
         }
         assert(sideOpen(&p, k) && !sideDone(&p, k));
+        insideNotice(p, k);
         resume(&g, p);
         openBoard();
         int at = 0;
@@ -1102,7 +1234,11 @@ void spotChecks(void) {
         g.p.x = x, g.p.z = z;
         cmd((Cmd){0});
     }
-    assert(!g.pin); // Here she is
+    assert(!g.pin && g.target == BETTANY && goal(&g)->site == BETTANY); // Here she is
+    cmd((Cmd){0});
+    assert(!g.pin && goal(&g)->site == BETTANY);
+    press(A);
+    assert(!g.arrived && !g.pin);
     // The same list from the local map, with nobody's row out of reach.
     g.page = MAP, g.row = 0;
     int rows = mapRows(&g);

@@ -453,7 +453,8 @@ void visitsChecks(void) {
             else
                 p.city = ENTERED_CITY;
         }
-        assert(sideOpen(&p, SIDE_VISITS) && nextVisit(&p) == call && sideSite(&p, SIDE_VISITS) == callDoor(call) && sideArea(&p, SIDE_VISITS) == callTown(call));
+        assert(sideOpen(&p, SIDE_VISITS) && nextVisit(&p) == call && sideArea(&p, SIDE_VISITS) == callArea(call) && areaWay(callTown(call), callArea(call))->site == callDoor(call));
+        visitNotice(p, SIDE_VISITS, call);
         p.visits |= 1u << i;
         assert(!finish[i] || nextVisit(&p) == call); // Looking in isn't the same as helping
         p.visits |= finish[i];

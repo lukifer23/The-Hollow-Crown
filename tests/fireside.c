@@ -91,7 +91,15 @@ static void beatHim(void) {
     assert(g.p.games & BEATEN && t->over == YOURS);
 }
 void snugWalk(void) {
-    assert(g.p.area == HOME && g.p.flags & DEED && !g.p.snug && !g.p.games && sideOpen(&g.p, SIDE_SNUG) && sideSite(&g.p, SIDE_SNUG) == SNUG_DOOR);
+    assert(g.p.area == HOME && g.p.flags & DEED && !g.p.snug && !g.p.games && sideOpen(&g.p, SIDE_SNUG));
+    // The red book is still the second door. The fire is the destination.
+    Game reading = g;
+    followSide(&reading, SIDE_SNUG, false);
+    assert(spotPin(&reading) == SNUG_FIRE && goal(&reading)->site == BIG_DOOR);
+    interact(&reading, BIG_DOOR);
+    assert(reading.p.area == BIG_ROOM && goal(&reading)->site == SNUG_DOOR);
+    interact(&reading, SNUG_DOOR);
+    assert(reading.p.area == SNUG && goal(&reading)->site == SNUG_FIRE);
     strollTo(BIG_DOOR);
     use(BIG_DOOR);
     strollTo(SNUG_DOOR);

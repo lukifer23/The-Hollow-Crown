@@ -1,11 +1,71 @@
 #include "pilot.h"
 #include "conversations.h"
+#include <stdlib.h>
+
+// A coordinate in the right district is not enough. The local object
+// must exist in this state. Vesper's sockets take a reflected beam, not A.
+static bool liveLead(const Game *g, int site) {
+    if (site < 0)
+        return true;
+    if (site >= SITES || liveSite(g, site).area != g->p.area)
+        return false;
+    if (site >= MOON_SOCKET && site <= SUN_SOCKET)
+        return g->p.area == MERIDIAN && site == MOON_SOCKET + unbound(&g->p);
+    return siteStands(g, site);
+}
+
+static void tryNeedle(const Game *g, const char *title) {
+    Point pt;
+    const Task *next = goal(g);
+    if (!next || !*next->goal || !liveLead(g, next->site) ||
+        !destination(g, &pt) || !isfinite(pt.x) || !isfinite(pt.z)) {
+        fprintf(stderr, "Cannot follow %s in %s at %d XP. Needle %d gives %s (%d)\n",
+                title, places[g->p.area].name, g->p.xp, g->pin,
+                next ? next->goal : "nothing", next ? next->site : -1);
+        abort();
+    }
+}
+
+// Exercise live state here. A reload alone loses a moving leaf, a boat,
+// a person on a walk and other things that change during a visit.
+static void liveNotices(const Game *here) {
+    Game t = *here;
+    for (int k = 0; k < SIDE_NOTICES; ++k) {
+        if (!sideOpen(&t.p, k))
+            continue;
+        t.pin = here->pin;
+        followSide(&t, k, false);
+        assert(t.page == PLAY && t.pin && t.p.tracked == here->p.tracked);
+        tryNeedle(&t, sideNotice(k)->title);
+        // A bare area marker must lead beyond the door. If this happens
+        // to be the room already, a fresh selection mustn't just say leave.
+        if (t.pin == AREA_PIN - t.p.area) {
+            int target = goal(&t)->site;
+            if (target >= 0 && wayTo(target) >= 0) {
+                fprintf(stderr, "Notice %s leads straight out of %s via %s\n",
+                        sideNotice(k)->title, places[t.p.area].name, sites[target].name);
+                abort();
+            }
+            reachArea(&t);
+            assert(t.pin);
+        }
+    }
+    for (int slot = 0; slot < JOB_SLOTS; ++slot) {
+        int id = heldJob(&t.p, slot);
+        if (id) {
+            followJob(&t, slot);
+            assert(workSlot(&t) == slot);
+            tryNeedle(&t, jobAt(id)->title);
+        }
+    }
+}
 
 // Ask the same questions a player can ask in the journal at every
 // checkpoint of every command route. Do not change their active quest.
 void checkDirections(const Game *here) {
     if (here->page <= CREATE || runningCourse(here->p.riding))
         return;
+    liveNotices(here);
     Game view = *here;
     const Save *p = &view.p;
     int previous = -1;
@@ -85,6 +145,14 @@ void checkDirections(const Game *here) {
             assert(isfinite(pt.x) && isfinite(pt.z));
         // The list ignores pins. Its distances must match the actual destination once followed.
         if (journalRow(p,id) >= 0) {
+            if (!completed(p, id)) {
+                if (!liveLead(&view, task->site)) {
+                    fprintf(stderr, "Missing step in %s, %s at %d XP. %s (%d)\n",
+                            places[p->area].name, questTitle(id), p->xp, task->goal, task->site);
+                    abort();
+                }
+                tryNeedle(&view, questTitle(id));
+            }
             int metres = -1;
             if (outside(p->area) && !completed(p,id) && !gateAt(task->site) &&
                 destination(&view, &pt))

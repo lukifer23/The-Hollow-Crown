@@ -86,6 +86,9 @@ int callsSeen(const Save *p) {
 // The first one with anything left to do. Bellbough's come last, and the board waits until it can be reached.
 int nextCall(const Save *p) {
     static const unsigned done[CALLS] = {KNOT_DONE, 0, CRABS_DONE, TIDE_DONE, 0, ECHOES_DONE, TUNE_DONE};
+    int here = callOf(p->area);
+    if ((unsigned)here < CALLS && (done[here] & ~p->calls))
+        return here;
     for (int i = 0; i < CALLS; i++)
         if (!sawCall(p, i) || (done[i] && !(p->calls & done[i])))
             return i;

@@ -58,8 +58,15 @@ void resume(Game *g, Save p) {
         g->pin = -p.followPlace;
     else if (p.followWork > 0)
         g->pin = WORK_PIN - (p.followWork - 1);
-    else if (p.followArea > 0)
-        g->pin = AREA_PIN - (p.followArea - 1);
+    else if (p.followArea > 0) {
+        int site = noticeSite(&p, (int)p.followNotice - 1, p.followArea - 1);
+        if (site >= 0) {
+            g->pin = SITE_PIN - site;
+            g->noticeRoute = p.followNotice;
+        } else
+            g->pin = AREA_PIN - (p.followArea - 1);
+    }
+    g->p.followNotice = 0;
     g->viaSign = p.viaSign;
     g->p.viaSign = g->p.followPlace = g->p.followFlag = g->p.followWork = g->p.followArea = 0;
     indexBook(g, true);
@@ -1110,7 +1117,7 @@ static void playTick(Game *g, Cmd c) {
         reachPlace(g);
     if (g->pin > 0 && g->pin<=nlandmarks && outside(p->area)) {
         const Site *s=sites+landmarks[g->pin-1].site;
-        if (dist(s->x - p->x, s->z - p->z) < 2.5f)
+        if (s->area == p->area && dist(s->x - p->x, s->z - p->z) < 2.5f)
             g->pin = 0;
     }
     reachArea(g);
@@ -1137,6 +1144,8 @@ static void playTick(Game *g, Cmd c) {
     bool descending = g->attack && g->fight.action.form == KESTREL &&
                       forms[KESTREL].duration - g->attack < DIVE_RECOVER;
     g->target = g->gait.gliding || g->gait.over || g->y>2.1f || descending ? -1 : nearest(g);
+    if (g->arrived != g->target + 1)
+        g->arrived = 0;
     // A villager can be standing in front of an animal. The explicit
     // L1 + A conversation takes priority over a passive sketch on L1.
     Cmd study = c;
@@ -1176,6 +1185,7 @@ static void playTick(Game *g, Cmd c) {
         // see it before clearing it, or a first meeting can steal the book.
         int visit = nlandmarks + 1 + g->target;
         int site = g->target;
+        g->arrived = 0;
         if (!((c.held | c.hit) & L) || !askForStory(g, site))
             interact(g, site);
         introduce(g,site);

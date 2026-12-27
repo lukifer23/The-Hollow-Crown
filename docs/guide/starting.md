@@ -1,5 +1,11 @@
 [Current page](../TRAVELERS_GUIDE.md) · [Contents](README.md) · [Next](watch.md)
 
+## Who am I looking for?
+
+With the 1.59 build, press **Select → L2** to read the board. Pick an invitation. **A** shows you the map as well as setting the needle. **X** sets it and lets you get straight back to walking.
+
+Going visiting? Follow the needle through the door. Inside, look for the person it points to. If someone answers from the window, try the door again after you’ve talked. You can save here and come back tomorrow. Following a different invitation changes the needle. Your story is still in your journal.
+
 <!-- retained text begins -->
 # A traveler's guide to Avarra
 

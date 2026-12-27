@@ -1,5 +1,6 @@
 #include "game.h"
 #include "folio.h"
+#include <stdio.h>
 
 // Every way here has been walked by tests/bustle.c, with room for a cart where
 // there's a cart. Nobody's in anybody's way: they're no more solid than the
@@ -72,6 +73,50 @@ bool caughtSight(const Save *p, int k, const Whereabouts *w) {
     float x = w->at.x - p->x, z = w->at.z - p->z, d = dist(x, z);
     return d < (outings[k].high > 0 ? 90 : 13) && x * sinf(p->yaw) + z * cosf(p->yaw) > .8f * d;
 }
+// From land you can watch both little boats pass and see the balloon.
+// Don't guide anybody into the river, or beyond the edge of the valley.
+static Point lookout(int k) {
+    switch (k) {
+    case WASHTUB:
+        return (Point){6, -14};
+    case CAT_CAPTAIN:
+        return (Point){-10, 36};
+    case BALLOON:
+        return (Point){0, 8};
+    default:
+        return outings[k].way[1];
+    }
+}
+static bool closeToPasser(const Save *p, int k, Point at) {
+    return dist(p->x - at.x, p->z - at.z) < (outings[k].high > 0 ? 90 : 13);
+}
+Point spyLead(const Game *g, int k) {
+    Whereabouts w;
+    if (!outingAt(&g->p, k, g->bustle[k].late, 0, &w) ||
+        ((k == WASHTUB || k == CAT_CAPTAIN || k == BALLOON) && !closeToPasser(&g->p, k, w.at)))
+        return lookout(k);
+    return w.at;
+}
+const Task *spyTask(const Game *g, int k) {
+    static Task task;
+    static char start[40];
+    Whereabouts w;
+    const char *what;
+    if (!outingAt(&g->p, k, g->bustle[k].late, 0, &w)) {
+        int hour = outings[k].opens;
+        snprintf(start, sizeof start, "I spy   /   From %d %s", hour % 12 ? hour % 12 : 12, hour < 12 ? "am" : "pm");
+        what = start;
+    } else if (caughtSight(&g->p, k, &w))
+        what = "Keep looking!";
+    else if (closeToPasser(&g->p, k, w.at))
+        what = "Turn to face it";
+    else if (closeToPasser(&g->p, k, lookout(k)) && (k == WASHTUB || k == CAT_CAPTAIN || k == BALLOON))
+        what = "Watch it go by";
+    else
+        what = "I spy   /   Get closer";
+    task = (Task){0, SPY_TARGET, what};
+    return &task;
+}
 void bustle(Game *g, bool place) {
     Save *p = &g->p;
     for (int k = 0; k < OUTINGS; k++) {
@@ -90,8 +135,18 @@ void bustle(Game *g, bool place) {
         else if (b->late > 0 && g->tick % 2)
             b->late--;
         b->stare = caughtSight(p, k, &w) ? b->stare + 1 : 0;
-        if (b->stare >= STARE && !(p->spied >> k & 1) && g->page == PLAY && !g->notice) {
+        if (b->stare >= STARE && g->page == PLAY && !g->notice) {
+            bool marked = spyPin(g) == k;
+            if (marked)
+                pinDirection(g, 0);
+            if (p->spied >> k & 1) {
+                if (marked)
+                    note(g, spied[k].name);
+                continue;
+            }
             p->spied |= 1u << k;
+            if (!g->save)
+                g->save = 1;
             g->sound = CHIME;
             note(g, spiedCount(p) == OUTINGS ? "I spy the last one! See Ivi's book" : "I spy! It's in Ivi's book now");
         }
@@ -151,7 +206,9 @@ bool spyInput(Game *g, unsigned hit) {
             return true;
         }
         g->page = PLAY;
-        markSpot(g, spied[k].near);
+        pinDirection(g, SPY_PIN - k);
+        g->sound = CHIME;
+        note(g, "I spy   /   Look at it for a moment");
         lightTheWay(g);
     }
     return true;

@@ -72,6 +72,7 @@ void dawnWalk(void);
 void dawnOpens(void);
 void dawnChecks(void);
 void worldMapChecks(void);
+void visitNotice(Save p, int side, int call);
 void boardChecks(void);
 void waybellChecks(void);
 void asideChecks(void);

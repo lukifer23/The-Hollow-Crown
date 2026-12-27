@@ -190,6 +190,9 @@ const Chapter *meetingChapter(const Save *p) {
         return p->area >= KINGS_REST && p->area <= BAD_WINTER ? &home : &ring;
     return k & SHARED_DAWN ? &shared : &returned;
 }
+static bool collectingGuests(const Save *p, int quest) {
+    return quest == Q_MEETING && (p->table & ENTERED_ROUND) && (p->table & ALL_GUESTS) != ALL_GUESTS;
+}
 const Task *tableTask(const Save *p, int quest) {
     static const Task up = {0, STORE_UP, "Up to the round room"}, out = {0, ROUND_OUT, "Out to the long hall"},
                       warmUp = {0, WINTER_OUT, "Out to the warm"};
@@ -199,6 +202,12 @@ const Task *tableTask(const Save *p, int quest) {
     const Task *next = &meetingChapter(p)->task;
     if (mine && !(p->city & TOLD_QUILL) && p->area != SUN_STORE && p->area != ROUND_ROOM)
         return cityTask(p, Q_CITY);
+    if (collectingGuests(p, quest)) {
+        static const Task guests[] = {{0, ROUND_OUT, "Out to meet the guests"},
+                                      {0, PALACE_OUT, "Meet guests in square"}};
+        if (p->area == ROUND_ROOM || p->area == LONG_HALL)
+            return &guests[p->area == LONG_HALL];
+    }
     if (mine && next->site >= 0) {
         int to = sites[next->site].area;
         return to == p->area ? next : roadTo(p->area, to);
@@ -212,6 +221,12 @@ const char *tableHint(const Game *g, int quest) {
                                       : "Everything in here is cold. There are four stoves. What happens if you light them? Going home is allowed.";
     const Task *t = tableTask(p, quest);
     int site = t ? t->site : -1;
+    if (collectingGuests(p, quest)) {
+        if (site == ROUND_OUT)
+            return "You found the room! The guests are in the square. Go out the little door, then south through the hall.";
+        if (site == PALACE_OUT)
+            return "Rime has brought the guests. Go south through the palace doors and say hello in the square.";
+    }
     return site == STORE_UP      ? "The stairs up are at the south side of the store."
            : site == ROUND_OUT   ? "The little door is at the south side of the round room."
            : site == ROUND_DOOR  ? "The little door is at the far end of the long hall, on the left of the big gold chair."
@@ -588,6 +603,8 @@ const char *tableVisit(Game *g, int site) {
         if (!(k & ENTERED_ROUND))
             leadQuest(g, Q_MEETING);
         arrive(g, ROUND_OUT, 0, 1);
+        if (!(k & ENTERED_ROUND) && collectingGuests(p, p->tracked) && !g->pin)
+            note(g, "Room found!   /   Meet the guests in the square");
         return NULL;
     case ROUND_OUT:
         arrive(g, ROUND_DOOR, 0, -1);

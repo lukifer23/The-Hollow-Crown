@@ -237,6 +237,7 @@ typedef struct {
     unsigned again; // Another dawn, and the little lights. See again.h.
     unsigned trunk; // The coats and signs that came along.
     int followArea; // A place on the world map, counted from one
+    unsigned followNotice; // Optional board entry plus one. Never a site number.
     unsigned homes; // Six houses, six kittens and a sweet shop. See homes.h.
     int sweetTill;  // One coin per DAY_TICKS, like the others
     unsigned club, patch, finds, barrow, spoor; // The Muddy Knees Club. See trades.h.

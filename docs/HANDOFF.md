@@ -4,7 +4,7 @@
 
 **In development** [1.59 · Safe and Sound, in the Ash](roadmap/ashen-kingdom.md). The palace stays shut through this reliability review.
 
-**Next action** check the [reported returns and obstructed waybell](KNOWN_ISSUES.md#open-travel-reports), then test all five Ashen stops together. Interrupt the mechanisms, swap gear and magic, revisit both approaches with changed heat, inspect late frames, memory, saves and migration. Compare direct and shared replays. Include [cold travel](roadmap/travel.md) and the [Drowned March](archive/releases/1.52.md#the-whole-journey). Keep Malka’s key and the sealed invitation distinct for 1.60.
+**Next action** complete the [Tekko release checks](BUILD.md#release-checks) and verify the second handheld in isolation if available. The [four waybells and first guidance fixes](KNOWN_ISSUES.md#open-travel-reports) are in the candidate. Check each of the five Ashen stops, both approaches, changed gear and heat, direct versus observed replay, [cold travel](roadmap/travel.md), save tails and the [Drowned March](PERFORMANCE.md#the-march-crossing). Keep Malka’s key and the sealed invitation distinct for 1.60.
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

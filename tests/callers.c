@@ -311,7 +311,8 @@ void callersChecks(void) {
             p.knock = ENTERED_BOUGH;
         }
         if (i || finish[i])
-            assert(sideOpen(&p, SIDE_CALLS) && nextCall(&p) == i && sideSite(&p, SIDE_CALLS) == CALL_DOOR + i && sideArea(&p, SIDE_CALLS) == callTown(i));
+            assert(sideOpen(&p, SIDE_CALLS) && nextCall(&p) == i && sideArea(&p, SIDE_CALLS) == callArea(i) && areaWay(callTown(i), callArea(i))->site == CALL_DOOR + i);
+        visitNotice(p, SIDE_CALLS, i);
         p.calls |= 1u << i | finish[i];
     }
     assert(sideDone(&p, SIDE_CALLS) && !sideOpen(&p, SIDE_CALLS));

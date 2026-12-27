@@ -242,7 +242,8 @@ void hillsideChecks(void) {
     }
     p = settled;
     p.cottage = 0;
-    assert(sideOpen(&p, SIDE_COTTAGE) && !sideDone(&p, SIDE_COTTAGE) && sideArea(&p, SIDE_COTTAGE) == FIELD);
+    assert(sideOpen(&p, SIDE_COTTAGE) && !sideDone(&p, SIDE_COTTAGE) && sideArea(&p, SIDE_COTTAGE) == HOME &&
+           areaWay(FIELD, sideArea(&p, SIDE_COTTAGE))->site == COTTAGE && sideSite(&p, SIDE_COTTAGE) == COTTAGE_PLANS);
     p.flags &= ~DEED;
     assert(!sideOpen(&p, SIDE_COTTAGE));
     printf("PASS seven things to build for %d coins, a loft, a swing and four pots grown up\n", cost);

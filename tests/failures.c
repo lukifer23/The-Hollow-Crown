@@ -1505,6 +1505,54 @@ static void shipWrites(const CardIssue expected[]) {
     ferryWrites(expected, before, true);
 }
 
+// Two different invitations can point to the same district. Keep the intended
+// person across a failed change and a retry, even when only the notice differs.
+static void noticeWrites(const CardIssue expected[]) {
+    Save start = {.hp = 100, .gold = 42, .xp = 10000, .puzzle = 3, .flags = BOSS | HATCH | PAID | DEED};
+    const int sides[] = {SIDE_FISH, SIDE_CLUB, SIDE_MONEY};
+    const int hosts[] = {FATHOM, BURDOCK, DILLY};
+    Game t;
+    init(&t);
+    t.slot = 2;
+    for (int k = 0; k < COUNT(sides); k++) {
+        int next = (k + 1) % COUNT(sides);
+        resume(&t, start);
+        followSide(&t, sides[k], false);
+        Save old = safeProfile(&t);
+        assert(valid(&old) && old.followNotice == (unsigned)sides[k] + 1);
+        for (int i = FULL; i <= DIRECTORY_SYNC; i++) {
+            assert(writeSave(2, &old));
+            resume(&t, old);
+            assert(spotPin(&t) == hosts[k]);
+            followSide(&t, sides[next], false);
+            t.save = 1;
+            failure = i;
+            finishSave(&t);
+            failure = OK;
+            assert(!t.saved && t.card == (i == DIRECTORY_SYNC ? CARD_IO : expected[i]));
+            for (int pass = 0; pass < 2; pass++) {
+                Save disk;
+                if (pass) {
+                    t.save = 3;
+                    finishSave(&t);
+                    assert(t.card == CARD_OK);
+                }
+                assert(load(2, &disk) == SLOT_READY);
+                bool changed = disk.followNotice == (unsigned)sides[next] + 1;
+                int slot = changed ? next : k;
+                assert(pass ? changed : (!changed || i == DIRECTORY_SYNC));
+                assert(disk.followNotice == (unsigned)sides[slot] + 1);
+                assert(disk.followArea == sites[hosts[slot]].area + 1 &&
+                       disk.gold == start.gold && disk.xp == start.xp);
+                Game check = {0};
+                resume(&check, disk);
+                assert(spotPin(&check) == hosts[slot] && !check.save);
+            }
+        }
+    }
+    puts("PASS 21 interrupted changes of invitation and retries, including two in one village");
+}
+
 int main(int argc, char **argv) {
     assert(argc == 2 && !chdir(argv[1]) && storage("."));
     world();
@@ -2299,6 +2347,7 @@ int main(int argc, char **argv) {
     assert(!writeSave(0, &disk) && lastWriteIssue() == CARD_STATE);
     puts("PASS read-only and full start, remount on write, directory sync, protected and rejected "
          "data, late retry");
+    noticeWrites(expected);
     schoolWrites(expected);
     forgeWrites(expected);
     fairWrites(expected);

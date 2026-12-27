@@ -230,13 +230,13 @@ static void hudPlay(Game *g) {
     }
     if (g->parade.active)
         paradeHUD(g);
-    else if (g->opt.guide && (p.area == HOME || p.area == INN) && areaPin(g) < 0) {
+    else if (g->opt.guide && (p.area == HOME || p.area == INN) && areaPin(g) < 0 && !g->arrived) {
         rect(199, 12, 428, 36, INK, 211);
         label(-413, 18, 0, CREAM, "%s",
               p.area == INN ? "Copper Kettle   /   Cook at the fire"
                             : "R1   Decorate       Loom   Rugs and colors");
-    } else if ((g->opt.guide || guidedTravel(g)) && !combatBanner(g) && !seekingDawn(&p) &&
-               (g->pin || !outside(p.area) || runningCourse(p.riding) ||
+    } else if ((g->opt.guide || guidedTravel(g) || g->arrived) && !combatBanner(g) && !seekingDawn(&p) &&
+               (g->pin || g->arrived || !outside(p.area) || runningCourse(p.riding) ||
                 !completed(&p, p.tracked))) {
         const Task *q = goal(g);
         rect(199, 12, 428, 36, INK, 211);

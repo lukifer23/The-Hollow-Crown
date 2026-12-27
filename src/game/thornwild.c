@@ -1,4 +1,5 @@
 #include "game.h"
+#include "challenges.h"
 #include "earnings.h"
 
 const Hunt hunts[QUARRIES] = {
@@ -120,8 +121,10 @@ const Task *huntTask(const Save *p) {
     static const Task door = {0, THORN_DOOR, "The door with the crown"};
     if (best < 0 && huntsPaid(p) == QUARRIES && !(p->court & SENT_WORD))
         return &door;
-    if (best < 0 || signsRead(p, best) == SIGNS)
+    if (best < 0)
         return roadTo(THORNWILD, FIELD);
+    if (signsRead(p, best) == SIGNS)
+        return faceFoe(QUARRY_FOES + best, hunts[best].name);
     step = (Task){0, WILD_SIGN + best * SIGNS + signsRead(p, best), hunts[best].lead};
     return &step;
 }
@@ -305,8 +308,16 @@ const char *wildVisit(Game *g, int site) {
         return hunts[hunt].sign[sign];
     }
     switch (site) {
-    case HUNT_BOOK:
-        return huntBook(g);
+    case HUNT_BOOK: {
+        const char *page = huntBook(g);
+        if (spotPin(g) == HUNT_BOOK && !huntBookDue(p)) {
+            if (sideOpen(p, SIDE_HUNTS))
+                followArea(g, THORNWILD);
+            else
+                pinDirection(g, 0);
+        }
+        return page;
+    }
     case THISTLE:
         return thistle(g);
     case WILD_GATE:

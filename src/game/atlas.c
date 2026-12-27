@@ -177,6 +177,7 @@ static void browse(Game *g, int slot) {
 void pinDirection(Game *g, int pin) {
     bool previous = guidedTravel(g);
     g->pin = pin;
+    g->arrived = g->noticeRoute = 0;
     g->viaSign = 0;
     if ((previous || guidedTravel(g)) && !g->save)
         g->save = 1;

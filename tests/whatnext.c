@@ -320,8 +320,9 @@ void whatNowWalk(void) {
     mark("followTheLights");
     strollTo(SMITH);
     mark("foundHer");
+    assert(g.target == SMITH && goal(&g)->site == SMITH);
     press(A);
-    assert(g.page != PLAY && !g.pin);
+    assert(g.page != PLAY && !g.pin && !g.arrived);
     for (int i = 0; i < 4 && g.page != PLAY; i++)
         press(B);
     press(WONDER), press(R);

@@ -63,12 +63,16 @@ void meetingWalk(bool share) {
     assert(goal(&g)->site == ROUND_DOOR);
     lookAt(-8.6f, 18, "doorByTheCurtain");
     through(ROUND_DOOR, ROUND_ROOM);
+    assert(g.p.table & ENTERED_ROUND);
+    assert(goal(&g)->site == ROUND_OUT && strstr(mapGoal(&g), "guests"));
+    assert(strstr(hintFor(&g, Q_MEETING), "square"));
     trailTo(0, -7);
     lookAt(0, 1, "roundRoom");
     hears(ROUND_WORDS, "MOVE THE TABLE", NULL);
     hears(SIXTH_PLACE, "NEXT YEAR", NULL);
     assert(goal(&g)->site == ROUND_OUT);
     through(ROUND_OUT, LONG_HALL);
+    assert(goal(&g)->site == PALACE_OUT && strstr(mapGoal(&g), "guests"));
     if (share) { // One traveler goes past the red sign on the way. The other never has to.
         winterWalk();
         xp = g.p.xp;

@@ -1,4 +1,5 @@
 #include "game.h"
+#include "challenges.h"
 #include <stdlib.h>
 
 _Static_assert((int)LIST_SIDES == (int)SIDE_NOTICES, "room on the board for each");
@@ -326,9 +327,11 @@ void followArea(Game *g, int area) {
 }
 void reachArea(Game *g) {
     int to = areaPin(g);
-    if (to < 0 || spotPin(g) >= 0 || farStopOf(g->p.area) != farStopOf(to))
+    if (to < 0 || spotPin(g) >= 0 || g->p.area != to || keepChallenge(g, to))
         return;
     g->pin = 0;
+    if (g->notice || g->page == TALK)
+        return;
     char line[80];
     snprintf(line, sizeof line, "You're here   /   %s", to == ROADHOUSE ? innTitle(&g->p) : places[to].name);
     note(g, line);
@@ -755,7 +758,7 @@ int sideArea(const Save *p, int k) {
         return GULLY;
     if (k == SIDE_INN)
         return BELLWATER; // The board with the price on it is outside.
-    if (k == SIDE_HUNTS && !(p->wild & READ_HUNTS))
+    if (k == SIDE_HUNTS && huntBookDue(p))
         return OWLHOLD;
     if (k == SIDE_KITTENS) {
         // Round the houses, and back to Tibb with whoever turned up.
@@ -764,10 +767,34 @@ int sideArea(const Save *p, int k) {
                 return SWEET_SHOP + i;
         return CAT_HOTEL;
     }
-    if (k == SIDE_LIGHTS)
+    if (k == SIDE_LIGHTS || k == SIDE_TUNES || k == SIDE_COTTAGE || k == SIDE_NEWCOMERS)
         return sites[sideSite(p, k)].area;
     return areas[k];
 }
+static int hostAt(int call) {
+    static const int hosts[FIRST_PARLOR] = {NETTLE, BRIM, WINKLE, EBB, MADDER, HARK, TWILL,
+                                             POP, PURL, SUDS, NIBBLE, LULL, MUMBLE, DAB, RATCHET, FUDGE};
+    return call < FIRST_PARLOR ? hosts[call] : BARLEY_KEEPER + call - FIRST_PARLOR;
+}
+
+// A notice identifies the invitation, not an index into the scenery. Only
+// reconstruct a step that still belongs in the saved destination. Some
+// visits count on entry, before we've so much as greeted the host.
+int noticeSite(const Save *p, int side, int area) {
+    if ((unsigned)side >= SIDE_NOTICES || (unsigned)area >= AREAS)
+        return -1;
+    int call = callOf(area);
+    if (call >= 0 && call < FIRST_LAKE && p->area == area &&
+        side == (call < FIRST_VISIT ? SIDE_CALLS : call < FIRST_PARLOR ? SIDE_VISITS : SIDE_PARLORS))
+        return hostAt(call);
+    // A moving subject depends on the hour. The road to a new town
+    // remains useful even if the traveler stops for the night.
+    if (!sideOpen(p, side) || (side == SIDE_SPY && nextSpied(p) >= 0))
+        return -1;
+    int site = sideSite(p, side);
+    return site >= 0 && sites[site].area == area ? site : -1;
+}
+
 // Where to stand, for the ones that begin at a thing or a person.
 int sideSite(const Save *p, int k) {
     switch (k) {
@@ -776,19 +803,28 @@ int sideSite(const Save *p, int k) {
         return next < 0 ? HILL_SEAT : DAWN_LIGHT + next;
     }
     case SIDE_INN:
-        return SALE_BOARD;
+        if (!(p->inn & READ_SALE))
+            return SALE_BOARD;
+        return !(p->inn & MET_HETTIE) ? HETTIE : !(p->inn & SAW_INN) ? INN_DOOR : SALE_BOARD;
+    case SIDE_HUNTS:
+        return huntBookDue(p) ? HUNT_BOOK : -1;
     case SIDE_COTTAGE:
-        return COTTAGE; // The plans are just inside
+        return COTTAGE_PLANS;
     case SIDE_KITTENS: // Whichever's still out, and then Tibb
         for (int i = 0; i < KITTENS; i++)
             if (i != CAT_HOUSE && !hasKitten(p, i))
                 return KITTEN + i;
         return TIBB;
     case SIDE_NEWCOMERS:
+        if (partnerOf(p) >= 0)
+            return !(p->company & CAKE_MADE) ? DILLY : !(p->company & TOR_COMING) ? TOR_SITE : GREEN_ARCH;
         for (int i = 0; i < NEWCOMERS; i++)
             if (!metNew(p, i))
                 return JUNIPER + i;
-        return -1;
+        for (int i = 0; i < NEWCOMERS; i++)
+            if (favorsDone(p, i) < FAVORS)
+                return JUNIPER + i;
+        return GREEN_ARCH; // Finished, no more invitations on the board
     case SIDE_FRAMES:
         return framesNext(p) < 0 ? IVI_FRAMES : -1;
     case SIDE_GULLY:
@@ -812,6 +848,11 @@ int sideSite(const Save *p, int k) {
         for (int i = 0; i < SETS; i++)
             if (nextPiece(p, i) >= 0)
                 return KEEPING + nextPiece(p, i);
+        // Somebody who collected all 24 before earning a cottage still
+        // has an errand. The bell story opens the way to the first wall.
+        for (int i = 0; i < SETS; i++)
+            if (!setShown(p, i))
+                return SET_WALL + i;
         return -1;
     case SIDE_SKIES:
         return IZZY_BARR;
@@ -835,8 +876,10 @@ int sideSite(const Save *p, int k) {
         return yearSite(p);
     case SIDE_BAND:
         return bandSite(p);
-    case SIDE_PARLORS: // With nothing left within reach, whichever comes first
-        return nextParlor(p) >= 0 ? parlorDoor(nextParlor(p)) : WHITE_MILL;
+    case SIDE_PARLORS: {
+        int next = nextParlor(p);
+        return next >= 0 ? hostAt(FIRST_PARLOR + next) : WHITE_MILL;
+    }
     case SIDE_WALKS:
         return !outWalking(p) || nextTwo(p) < 0 ? WALK_HATS : TWO_PLACE + nextTwo(p);
     case SIDE_TRICKS:
@@ -844,11 +887,11 @@ int sideSite(const Save *p, int k) {
     case SIDE_FAIR:
         return nextFair(p) < 0 ? FEAST_TABLE : nextFair(p);
     case SIDE_MAKING:
-        return p->area == SHED_ROOM ? WORK_BENCH : SHED_DOOR;
+        return WORK_BENCH;
     case SIDE_OSIER:
         return nextLake(p) < 0 ? WISH_BOARD : nextLake(p);
     case SIDE_SNUG:
-        return !(p->snug & SAW_SNUG) ? SNUG_DOOR : p->snug & LIT_ONCE ? SNUG_TABLE : SNUG_FIRE;
+        return p->snug & LIT_ONCE ? SNUG_TABLE : SNUG_FIRE;
     case SIDE_POT:
         return p->flags & DEED ? STIR_POT : HEARTH;
     case SIDE_SHOW:
@@ -862,9 +905,16 @@ int sideSite(const Save *p, int k) {
     case SIDE_LESSONS:
         return nextHop(p) < 0 ? BILLOW : nextHop(p);
     case SIDE_BOOK:
-        return nextFolk(p) < 0 ? -1 : everybody[nextFolk(p)].site;
-    case SIDE_SPY:
-        return nextSpied(p) < 0 ? -1 : spied[nextSpied(p)].near;
+        return folkSite(p, nextFolk(p));
+    case SIDE_SPY: {
+        int next = nextSpied(p);
+        if (next >= 0)
+            return spied[next].near;
+        // Three in the valley, three in Windmere and two in Bellwater.
+        // One of the two public roads still leads to something unseen.
+        unsigned wind = (1 << HAY_CART) | (1 << GOOSE_SCHOOL) | (1 << HAT_CHASE);
+        return sideDone(p, k) ? -1 : (p->spied & wind) == wind ? EAST_ROAD : WEST_ROAD;
+    }
     case SIDE_CHAIRS:
         return nextChair(p) < 0 ? -1 : VISITOR_CHAIR + nextChair(p);
     case SIDE_FISH: {
@@ -874,19 +924,65 @@ int sideSite(const Save *p, int k) {
         return w == RIVER ? FISH : w == QUAY_WATER ? QUAY_LINE : w == STEP_WATER ? STEP_LINE : FISH_SPOT + w - BELL_WATER;
     }
     case SIDE_MONEY: // The cheapest share, and the nearest
-        return p->homes >> SWEET_HOUSE & 1 ? DILLY : HOUSE_DOOR + SWEET_HOUSE;
+        return DILLY;
     case SIDE_CLUB:
         return BURDOCK;
+    // Mark the host. areaWay knows which door leads to them and the
+    // marker will still be there after that door has closed behind us.
     case SIDE_CALLS:
-        return callDoor(nextCall(p));
+        return hostAt(nextCall(p));
     case SIDE_VISITS:
-        return callDoor(nextVisit(p));
+        return hostAt(nextVisit(p));
     case SIDE_BELLS:
         return WAYBELL + MAP_VALE;
     default:
         return -1;
     }
 }
+// Keep the actual paper in the sender's words. The short caption belongs
+// to the traveler and can change as the work progresses.
+const char *noticeAction(const Save *p, int side) {
+    switch (side) {
+    case SIDE_INN:
+        switch (sideSite(p, side)) {
+        case HETTIE:
+            return "Say hello to Hettie by the inn.";
+        case INN_DOOR:
+            return "Step inside the inn. Looking is free.";
+        default:
+            return p->inn & READ_SALE ? "Buy at the board outside for 120 coins." : sides[side].action;
+        }
+    case SIDE_CALLS:
+        return "Visit seven homes. Help with five puzzles.";
+    case SIDE_VISITS:
+        return "Visit nine homes. Try all seven games.";
+    case SIDE_PARLORS:
+        return "Knock again to enter. Play in all eight rooms.";
+    case SIDE_MAKING:
+        return "Make all twelve things at Bobbin's bench.";
+    case SIDE_NEWCOMERS: {
+        int site = sideSite(p, side);
+        if (site == DILLY)
+            return "Ask Dilly in the sweet shop for a cake.";
+        if (site == TOR_SITE)
+            return "Invite Tor. He's at home in Brindlewick.";
+        if (site == GREEN_ARCH)
+            return p->company & FLOWERS_UP ? "Meet under the arch on the green." : "Take three starblooms to the arch.";
+        if (metNew(p, site - JUNIPER)) {
+            static const char *const favor[NEWCOMERS][FAVORS] = {
+                {"Ask Juniper which pie to try.", "Take a honeycomb to Juniper.", "Find the goose with the rolling pin."},
+                {"Ask Hollis about the three lost corners.", "Ask Hollis which flag to find.", "Bring Hollis one piece of sky glass."},
+                {"Ask Perrin for the tune. Try his pedals.", "Take one trout to Perrin.", "Ask Perrin who to invite. Then go back."}};
+            return favor[site - JUNIPER][favorsDone(p, site - JUNIPER)];
+        }
+        break;
+    }
+    default:
+        break;
+    }
+    return sides[side].action;
+}
+
 int sidesOpen(const Save *p) {
     int n = 0;
     for (int k = 0; k < SIDE_NOTICES; k++)

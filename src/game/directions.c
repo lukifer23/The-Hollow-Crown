@@ -595,7 +595,10 @@ bool guideTurn(Game *g, Point *next, float *remaining) {
     }
     int site = goal(g)->site;
     bool air = g->gait.gliding || g->gait.over || p->area == KITE_SEA;
-    bool special = air || runningCourse(p->riding) || p->area == LEDGER || site == COACH_TARGET ||
+    // Once in sight, point across the water or up at the balloon.
+    bool watching = site == SPY_TARGET && spyPin(g) >= 0 &&
+                    gap(at, to) < (outings[spyPin(g)].high > 0 ? 90 : 13);
+    bool special = watching || air || runningCourse(p->riding) || p->area == LEDGER || site == COACH_TARGET ||
                    (site == PETAL_TARGET && (onLily(p) || g->y > 0)) ||
                    (site == SIGNAL_TARGET && onDisk(p));
     if (special) {

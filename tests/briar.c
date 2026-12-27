@@ -1,4 +1,5 @@
 #include "conversations.h"
+#include "challenges.h"
 #include "pilot.h"
 #include <stdlib.h>
 #include <string.h>
@@ -673,11 +674,38 @@ static void quarries(void) {
         for (int k = 0; k < QUARRIES; k++)
             assert(!hostile(&t, QUARRY_FOES + k));
         t.page = PLAY;
+        followSide(&t, SIDE_HUNTS, false);
+        assert(goal(&t)->site == WILD_SIGN + 3 * hunt + 2);
         wildVisit(&t, WILD_SIGN + 3 * hunt + 2);
         for (int k = 0; k < QUARRIES; k++)
             assert(hostile(&t, QUARRY_FOES + k) == (k == hunt));
         wildVisit(&t, WILD_SIGN + 3 * hunt + 2); // Reading twice changes nothing.
         assert(signsRead(&t.p, hunt) == 3 && valid(&t.p));
+        int n = QUARRY_FOES + hunt;
+        assert(goal(&t)->site == FOE_TARGET - n);
+        t.enemy[n].hp = 0;
+        wildWon(&t, n);
+        reachArea(&t);
+        assert(spotPin(&t) == HUNT_BOOK && goal(&t)->site == WILD_OUT);
+        static const int backRoad[] = {WILD_OUT, BRIAR_OUT, LARCH_GATE, HOLD_DOOR};
+        for (int step = 0; step < 4; step++) {
+            assert(goal(&t)->site == backRoad[step]);
+            interact(&t, backRoad[step]);
+            assert(spotPin(&t) == HUNT_BOOK);
+        }
+        assert(t.p.area == OWLHOLD && goal(&t)->site == HUNT_BOOK);
+        Save won = safeProfile(&t), back;
+        assert(won.followNotice == SIDE_HUNTS + 1 && valid(&won));
+        assert(writeSave(2, &won) && load(2, &back) == SLOT_READY);
+        resume(&t, back);
+        assert(goal(&t)->site == HUNT_BOOK);
+        int gold = t.p.gold;
+        wildVisit(&t, HUNT_BOOK);
+        assert(huntsPaid(&t.p) == 1 && t.p.gold > gold && areaPin(&t) == THORNWILD);
+        assert(goal(&t)->site == HOLD_OUT);
+        gold = t.p.gold;
+        wildVisit(&t, HUNT_BOOK);
+        assert(t.p.gold == gold && t.p.xp == won.xp && valid(&t.p));
     }
     // Rattlebriar runs three times and then it has to think.
     resume(&t, byTheKettle);
@@ -791,6 +819,10 @@ static void court(void) {
     t.page = PLAY;
     Enemy *king = t.enemy + KING_FOE;
     assert(hostile(&t, KING_FOE) && cordsLeft(&t) == CORD_COUNT && !hostile(&t, COURT_GANG));
+    followSide(&t, SIDE_KING, false);
+    assert(goal(&t)->site == FOE_TARGET - KING_FOE);
+    courtTick(&t);
+    assert(t.p.court & SAW_KING);
     // While he's tied, blows hardly count, and none of them can be the last.
     int hp = king->hp;
     strike(&t, KING_FOE, MAUL, 50);
@@ -801,6 +833,7 @@ static void court(void) {
     king->hp = 300;
     // A cord lets go of him, and nothing on the cord ever swings back.
     for (int i = 0; i < CORD_COUNT; i++) {
+        assert(goal(&t)->site == FOE_TARGET - (CORD_FOES + i));
         Enemy *cord = t.enemy + CORD_FOES + i;
         for (int k = 0; k < 300; k++) {
             t.tick++;
@@ -817,7 +850,9 @@ static void court(void) {
         assert(king->hp <= hp - 20);
     }
     king->stun = 0;
+    assert(goal(&t)->site == FOE_TARGET - KING_FOE);
     strike(&t, KING_FOE, STAFF, 400);
+    assert(goal(&t)->site == THORN_THRONE);
     assert((t.p.court & BEAT_KING) && !hostile(&t, COURT_GANG) && !hostile(&t, COURT_GANG + 1) && valid(&t.p));
     resume(&t, t.p);
     assert(!hostile(&t, KING_FOE) && !cordsLeft(&t));

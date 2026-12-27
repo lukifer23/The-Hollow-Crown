@@ -1802,6 +1802,8 @@ typedef struct {
     int poseTime, tile, hatching, speaking, wake; // poseTime starts again now and then. See enter
     PadState pad;
     int shop, skillUp, skillTimer, bookTab, hint, pin, viaSign;
+    int arrived; // Site plus one until A or stepping away
+    int noticeRoute; // One-based invitation that supplied this pin
     int found, foundTimer, inspected;
     SurveyView survey;
     Helmsman pilot;
@@ -2102,7 +2104,9 @@ uint32_t placeBits(int word); // Which bits stand for a marked place
 bool folkKnown(const Save *p, int k);
 bool folkTalker(int k); // Has stories to ask about
 bool folkNear(const Save *p, int k);
+int folkSite(const Save *p, int k); // Where to meet the person on this page today
 bool folkAbout(const Save *p, int k);
+const char *folkAway(const Save *p, int k);
 int folkCount(const Save *p);
 void openEverybody(Game *g); // At everybody
 int nextFolk(const Save *p); // The nearest person you've never met, or -1
@@ -3333,6 +3337,7 @@ extern const char *const boatNames[BOAT_NAMES];
 bool sawLake(const Save *p, int k);
 bool rowing(const Game *g);
 int nextLake(const Save *p); // -1 when everybody's home
+int lakeErrand(const Game *g, int site);
 bool osierOpen(const Save *p, int site);
 bool lakeWithin(const Game *g, int site);
 Point tieUp(const Game *g); // Where you'd step up onto the boards
@@ -3553,8 +3558,19 @@ static inline int workSlot(const Game *g) {
     int k = WORK_PIN - g->pin;
     return (unsigned)k < JOB_SLOTS ? k : -1;
 }
+const Task *spyTask(const Game *g, int k);
+Point spyLead(const Game *g, int k);
 int spotArea(const Game *g); // Some people move about
+static inline int spyPin(const Game *g) {
+    int k = SPY_PIN - g->pin;
+    return (unsigned)k < OUTINGS ? k : -1;
+}
+// The old landmark still locates the district. Look for the moving
+// subject rather than asking the player to interact with the landmark.
 static inline int spotPin(const Game *g) {
+    int spy = spyPin(g);
+    if (spy >= 0)
+        return spied[spy].near;
     int k = SITE_PIN - g->pin;
     return (unsigned)k < SITES ? k : -1;
 }
@@ -3597,6 +3613,8 @@ void openFarMap(Game *g);
 void farMapInput(Game *g, unsigned hit);
 #include "waybell.h"
 int sideSite(const Save *p, int k); // The exact spot, or -1
+int noticeSite(const Save *p, int side, int area);
+const char *noticeAction(const Save *p, int side);
 const SideNotice *sideNotice(int k);
 bool sideOpen(const Save *p, int k);
 bool sideDone(const Save *p, int k);

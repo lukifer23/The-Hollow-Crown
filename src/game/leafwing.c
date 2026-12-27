@@ -44,7 +44,18 @@ Save safeProfile(const Game *g) {
     p.followFlag = flagIndex(g) + 1;
     p.followPlace = placeIndex(g) + 1;
     p.followWork = workSlot(g) + 1;
-    p.followArea = spotPin(g) >= 0 && areaPin(g) == p.area ? 0 : areaPin(g) + 1; // One spot is only for now
+    // A local map pin lasts for this visit. A board invitation can also
+    // name the host or task after a stop, even just inside their door.
+    int area = areaPin(g), site = spotPin(g);
+    p.followArea = site >= 0 && area == p.area ? 0 : area + 1;
+    p.followNotice = 0;
+    if (g->noticeRoute && (site >= 0 || (!g->pin && g->arrived))) {
+        int there = site >= 0 ? area : p.area;
+        if (noticeSite(&p, g->noticeRoute - 1, there) == (site >= 0 ? site : g->arrived - 1)) {
+            p.followNotice = g->noticeRoute;
+            p.followArea = there + 1;
+        }
+    }
     p.viaSign = guidedTravel(g) ? g->viaSign : 0;
     // Never resume in the path of a swing whose warning was not saved.
     if (seekingDawn(&p)) {

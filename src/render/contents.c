@@ -165,7 +165,7 @@ static void noticesPanel(const Game *g) {
         rect(41, 232, 555, 92, 0xf8e0b0, 255);
         rect(41, 232, 5, 92, 0x5aa6a0, 255);
         paragraph(side->paper, 55, 240, 524, 0x362738);
-        label(48, 331, 0, CREAM, "%s", side->action);
+        label(48, 331, 0, CREAM, "%s", noticeAction(p, chosen - QUEST_COUNT));
         label(48, 360, 0, TEAL, "%s", signedDanger(sideArea(p, chosen - QUEST_COUNT)) ? "Side adventure   /   Only if you want to" : "Side adventure");
         label(-320, 392, 0, MUTED, "Up / Down   Pick        Left / Right   Page");
         label(-320, 425, 0, CREAM, "A  Follow + map     X  Follow     R2  List     B  Back");
@@ -260,7 +260,7 @@ void contentsPanel(const Game *g) {
         int k = pick - QUEST_COUNT;
         bool over = sideDone(&g->p, k);
         icon(49, 362, 26, over ? I_CHECK : I_COMPASS, over ? GOLD : TEAL);
-        label(87, 363, 0, over ? GOLD : TEAL, "%s", over ? "Done, and very well too" : aside->action);
+        label(87, 363, 0, over ? GOLD : TEAL, "%s", over ? "Done, and very well too" : noticeAction(&g->p, k));
         label(50, 398, 0, GOLD, "%s", signedDanger(sideArea(&g->p, k)) ? "Only if you want to" : "Side adventure");
         label(-551, 398, 0, MUTED, "%d / %d", q->cursor + 1, q->count);
         label(-320, 430, 0, CREAM, "%s", over ? "Left / Right   Filter        B   Back" : "A   Follow + map        X   Follow        B   Back");
@@ -315,7 +315,7 @@ bool proofNotices(const Save *p) {
         const char *title = side ? side->title : questTitle(id);
         const char *place = side ? places[sideArea(p, k)].name : questRegion(id);
         const char *paper = side ? side->paper : leadText(id);
-        const char *action = side ? side->action : leadAction(p, id);
+        const char *action = side ? noticeAction(p, k) : leadAction(p, id);
         int width = textWidth(side ? "Side" : "Book", 0);
         if (textWidth(title, 0) + 87 + 6 > 384 - width / 2 ||
             textWidth(title, 0) + width + textWidth(place, 0) + 15 > 582 - 87 ||

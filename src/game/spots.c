@@ -1,4 +1,5 @@
 #include "conversations.h"
+#include "challenges.h"
 #include "room.h"
 #include <string.h>
 
@@ -294,29 +295,61 @@ const char *spotKind(int site) {
 }
 
 int spotArea(const Game *g) {
-    return liveSite(g, spotPin(g)).area;
+    int spy = spyPin(g);
+    return spy >= 0 ? outings[spy].area : liveSite(g, spotPin(g)).area;
 }
 void followSpot(Game *g, int site) {
     pinDirection(g, SITE_PIN - site);
 }
+// An on-foot errand can still be marked from the water and vice versa.
+// Keep the destination through the move to or from the nearest jetty.
+static bool changeBoat(const Game *g, int site) {
+    return g->p.area == OSIER_TOWN && site != ROW_BOAT &&
+           rowing(g) != (site >= SWAN_FEATHER && site < SUNK_ROOF + SUNK_ROOFS);
+}
 const Task *spotTask(const Game *g) {
     static Task there;
+    int spy = spyPin(g);
+    if (spy >= 0)
+        return g->p.area == outings[spy].area ? spyTask(g, spy) : NULL;
     int site = spotPin(g);
-    if (site < 0 || liveSite(g, site).area != g->p.area)
+    if (!g->pin && g->arrived && g->arrived == g->target + 1)
+        site = g->target;
+    if (site < 0)
         return NULL;
-    there = (Task){0, site, sites[site].name};
+    Site here = liveSite(g, site);
+    if (here.area != g->p.area)
+        return NULL;
+    if (changeBoat(g, site)) {
+        site = ROW_BOAT;
+        here = liveSite(g, site);
+    }
+    there = (Task){0, site, here.name};
     return &there;
 }
 void reachSpot(Game *g) {
+    if (spyPin(g) >= 0)
+        return; // bustle knows when we've seen it
     int site = spotPin(g);
     if (site < 0 || liveSite(g, site).area != g->p.area)
         return;
     // Keep her name over the rock until the first hello. A finished
     // coast story otherwise points back through the gap as she comes into reach.
-    if (site == ANDARNA && !metPet(&g->p, ANDARNA_PET))
+    if (onStage(g, site) || (site == ANDARNA && !metPet(&g->p, ANDARNA_PET)))
         return;
-    if (g->target == site || !siteStands(g, site))
+    if ((site == HUNT_BOOK && huntBookDue(&g->p)) ||
+        (site == HEAP && gullySettled(&g->p) && !gullyDone(&g->p)))
+        return;
+    if (changeBoat(g, site) && osierOpen(&g->p, site))
+        return;
+    // The marker is spent. Keep its name while the A prompt is up,
+    // instead of sending someone who paused to read straight back out.
+    if (!siteStands(g, site))
         g->pin = 0;
+    else if (g->target == site) {
+        g->arrived = site + 1;
+        g->pin = 0;
+    }
 }
 
 // Where a story carries on, however many doors away that is. Each step asks

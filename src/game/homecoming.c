@@ -55,14 +55,35 @@ int nextLake(const Save *p) {
     if (!raised(p, 1))
         return LAKE_SIGN + 1;
     if (!(p->lake & MY_BOAT))
-        return LAKE_DOOR + 1;
+        return LAKE_AGAIN + 1;
     if (!granted(p, RUE_WISH) || !granted(p, NERU_WISH))
         return ROW_BOAT;
     if (!raised(p, 2))
         return LAKE_SIGN + 2;
     if (!granted(p, JORY_WISH))
-        return p->area == GLASS_ROOM ? NELLS_WINDOW : LAKE_DOOR + 2;
+        return NELLS_WINDOW;
     return p->lake & ALL_HOME ? -1 : WISH_BOARD;
+}
+// The board lists the first lamp, plate or mooring. Once there, carry
+// on from the last one the traveler actually used on this visit.
+int lakeErrand(const Game *g, int site) {
+    if (site == MOTH_LAMP) {
+        for (int i = 0; i < MOTH_LAMPS; i++)
+            if (!mothLit(g, i))
+                return MOTH_LAMP + i;
+    } else if (site == SUN_PLATE && platesLit(g) < SUN_PLATES)
+        return SUN_PLATE + platesLit(g);
+    else if (site == ROW_BOAT && rowing(g)) {
+        if (!granted(&g->p, RUE_WISH))
+            for (int i = 0; i < SWAN_FEATHERS; i++)
+                if (!(g->osier.feathers >> i & 1))
+                    return SWAN_FEATHER + i;
+        if (!granted(&g->p, NERU_WISH))
+            for (int i = 0; i < SUNK_ROOFS; i++)
+                if (!(g->osier.roofs >> i & 1))
+                    return SUNK_ROOF + i;
+    }
+    return site;
 }
 bool osierOpen(const Save *p, int site) {
     if (site == OSIER_STEPS)
@@ -161,7 +182,6 @@ bool homecomingNext(Game *g) {
 }
 
 static const char *sunPlate(Game *g, int k) {
-    static const int right[SUN_PLATES] = {2, 1, 3}; // Quarter turns from where they were left
     Lakeside *n = &g->osier;
     if (granted(&g->p, NELL_WISH)) {
         g->sound = CHIME;
@@ -169,9 +189,7 @@ static const char *sunPlate(Game *g, int k) {
     }
     n->turned[k] = (n->turned[k] + 1) % 4;
     g->sound = TONE_LOW + k;
-    int lit = 0;
-    while (lit < SUN_PLATES && n->turned[lit] == right[lit])
-        lit++;
+    int lit = platesLit(g);
     if (lit == SUN_PLATES)
         return grant(g, NELL_WISH, "You've got TWO SHADOWS! One for each foot. You lift one leg, and they both do it. \"Nell,\" says somebody very quietly, \"it WORKS.\"");
     note(g, lit > k                 ? "The light jumps to the next one!"

@@ -20,6 +20,7 @@ enum { SPOT_WAY, SPOT_PERSON, SPOT_THING, SPOTS_MAX = 48 };
 typedef struct {
     const char *title, *paper, *action;
 } SideNotice;
+// Append only. A copied notice can now accompany its destination in a save.
 enum {
     SIDE_INN, SIDE_CELLAR, SIDE_BRIAR, SIDE_HUNTS, SIDE_KING, SIDE_CRYPT, SIDE_WORKINGS, SIDE_UNLIT, SIDE_LOOKING,
     SIDE_ARMORY, SIDE_WINTER, SIDE_LIGHTS, SIDE_KITTENS, SIDE_COTTAGE, SIDE_NEWCOMERS, SIDE_CLUB, SIDE_BELLS,

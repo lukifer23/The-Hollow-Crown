@@ -47,7 +47,7 @@ typedef struct {
 } Whereabouts;
 bool outingAt(const Save *p, int k, int late, float behind, Whereabouts *w);
 bool caughtSight(const Save *p, int k, const Whereabouts *w);
-enum { ENOUGH_SPIED = 8 };
+enum { ENOUGH_SPIED = 8, SPY_PIN = -10240, SPY_TARGET = -28 };
 int spiedCount(const Save *p);
 int nextSpied(const Save *p); // Something you haven't spotted, out just now if there is one. -1 if there's nothing left that you could get to
 bool canSpy(const Save *p, int area); // Whether you've been there, so that nothing's given away

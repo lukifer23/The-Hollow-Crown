@@ -137,6 +137,79 @@ static void inTheBook(void) {
     Save early = {.hp = 100, .area = FIELD};
     assert(canSpy(&early, FIELD) && !canSpy(&early, MARCH) && !canSpy(&early, BELLBOUGH));
 }
+// Follow the page itself. An exhausted seam, a closed shop or a tap
+// on a passerby's landmark mustn't count as actually seeing the outing.
+static void watchFromTheRoad(void) {
+    Save p = beenEverywhere(), back;
+    p.spied = 0;
+    for (int k = 0; k < OUTINGS; k++) {
+        const Outing *o = outings + k;
+        p.area = o->area;
+        p.clock = DAY_TICKS - 60 * MINUTE_TICKS;
+        resume(&t, p);
+        t.spying = k;
+        assert(spyInput(&t, A) && spyPin(&t) == k);
+        Point wait;
+        assert(goal(&t)->site == SPY_TARGET && strstr(goal(&t)->goal, "From") && destination(&t, &wait));
+        if (solid(o->area, wait.x, wait.z, .4f) || tree(o->area, wait.x, wait.z, .4f)) {
+            fprintf(stderr, "No lookout for %s at %.1f %.1f\n", spied[k].name, wait.x, wait.z);
+            assert(false);
+        }
+        t.p.x = wait.x, t.p.z = wait.z;
+        t.target = spied[k].near;
+        reachSpot(&t);
+        assert(spyPin(&t) == k && !safeProfile(&t).followArea);
+        bustle(&t, false);
+        assert(!t.p.spied && goal(&t)->site == SPY_TARGET);
+        // Advance the clock on this same pin until the subject can be seen.
+        t.target = -1;
+        t.notice = t.save = 0;
+        t.p.clock = (o->opens - 6) * 60 * MINUTE_TICKS;
+        Whereabouts w;
+        int waited = 0;
+        while (spyPin(&t) == k && waited++ < (o->shuts - o->opens) * 60 * MINUTE_TICKS) {
+            Point see;
+            assert(destination(&t, &see));
+            if (dist(see.x - wait.x, see.z - wait.z) > .001f)
+                t.p.yaw = atan2f(see.x - wait.x, see.z - wait.z);
+            if (outingAt(&t.p, k, t.bustle[k].late, 0, &w) && caughtSight(&t.p, k, &w)) {
+                Point turn;
+                float d;
+                assert(goal(&t)->site == SPY_TARGET && strstr(goal(&t)->goal, "looking"));
+                assert(guideTurn(&t, &turn, &d) && dist(turn.x - w.at.x, turn.z - w.at.z) < .001f);
+            }
+            bustle(&t, false);
+            t.p.clock = (t.p.clock + 1) % DAY_TICKS;
+            t.tick++;
+        }
+        if (t.p.spied != (1u << k))
+            fprintf(stderr, "Missed %s at %.1f %.1f\n", spied[k].name, wait.x, wait.z);
+        assert(t.p.spied == (1u << k) && t.save && !t.pin);
+        Save now = safeProfile(&t);
+        assert(writeSave(0, &now) && load(0, &back) == SLOT_READY && back.spied == now.spied);
+        assert(spyInput(&t, A));
+        t.notice = t.save = 0;
+        bustle(&t, false);
+        assert(t.p.spied == (1u << k) && !t.pin && t.p.xp == p.xp && t.p.gold == p.gold);
+    }
+    // The notice takes the west road when all three valley sights are in,
+    // then the east road when all six are in. No names from an unknown town.
+    p = (Save){.hp = 100, .area = FIELD, .puzzle = 3, .flags = BOSS | HATCH | PAID | DEED,
+               .spied = (1 << PARCEL_TOWER) | (1 << SHEEP_OUT) | (1 << BALLOON)};
+    resume(&t, p);
+    assert(sideOpen(&p, SIDE_SPY) && nextSpied(&p) < 0);
+    followSide(&t, SIDE_SPY, false);
+    assert(spotPin(&t) == WEST_ROAD && goal(&t)->site == WEST_ROAD);
+    Save road = safeProfile(&t);
+    assert(road.followNotice == SIDE_SPY + 1 && road.followArea == FIELD + 1 && valid(&road));
+    resume(&t, road);
+    assert(spotPin(&t) == WEST_ROAD && goal(&t)->site == WEST_ROAD);
+    t.p.area = WINDMERE;
+    t.p.spied |= (1 << HAY_CART) | (1 << GOOSE_SCHOOL) | (1 << HAT_CHASE);
+    assert(sideOpen(&t.p, SIDE_SPY));
+    followSide(&t, SIDE_SPY, false);
+    assert(spotPin(&t) == EAST_ROAD && goal(&t)->site == WIND_BACK);
+}
 static void stillSpotted(void) {
     Save p = beenEverywhere(), q;
     p.spied = ALL_SPIED;
@@ -147,6 +220,7 @@ void bustleChecks(void) {
     allTwelve();
     afterYou();
     inTheBook();
+    watchFromTheRoad();
     stillSpotted();
     puts("PASS twelve comings and goings, with room to walk, and all of them can be spotted");
 }

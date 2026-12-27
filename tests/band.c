@@ -151,6 +151,25 @@ void bandChecks(void) {
         if (onStage(&t, who)) { // The needle follows them, and so does anybody looking
             Site s = liveSite(&t, who);
             Point at = bandStool(k);
+            Game guest = t;
+            guest.page = PLAY;
+            followSpot(&guest, who);
+            reachSpot(&guest);
+            assert(spotPin(&guest) == who && goal(&guest)->site == BANDSTAND);
+            assert(strstr(goal(&guest)->goal, "finish"));
+            guest.band.concert = 2;
+            int xp = guest.p.xp, gold = guest.p.gold;
+            guest.save = 0;
+            assert(strstr(bandVisit(&guest, BANDSTAND), "last note"));
+            assert(!guest.save && guest.band.concert == 2 && guest.p.gold == gold && guest.p.xp == xp);
+            guest.page = BOOK;
+            bandTick(&guest);
+            assert(guest.band.concert == 2);
+            guest.page = PLAY;
+            bandTick(&guest);
+            assert(goal(&guest)->site == BANDSTAND);
+            bandTick(&guest);
+            assert(siteStands(&guest, who) && spotPin(&guest) == who && goal(&guest)->site == who);
             assert(s.area == FIELD && dist(s.x - at.x, s.z - at.z) < .01f && dist(s.x - sites[BANDSTAND].x, s.z - sites[BANDSTAND].z) < 6);
         }
     }
@@ -240,8 +259,10 @@ void bandWalk(void) {
     look(STAND_X, STAND_Z, .02f);
     pauseSteps(200);
     mark("concert");
+    assert(!(g.p.flags & HEARD) && questStep(&g, Q_BELL)->site == BANDSTAND);
+    assert(strstr(hintFor(&g, Q_BELL), "Close the book"));
     pauseSteps(CONCERT_TICKS);
-    assert(!g.band.concert && valid(&g.p));
+    assert(!g.band.concert && valid(&g.p) && questStep(&g, Q_BELL)->site == KEEPER);
     onTo(QUAVER);
     press(A);
     press(B);

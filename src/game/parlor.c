@@ -21,6 +21,9 @@ static bool parlorNear(const Save *p, int k) {
 }
 // The first one anybody can get to that has something left to do. -1 is a wait.
 int nextParlor(const Save *p) {
+    int here = callOf(p->area) - FIRST_PARLOR;
+    if ((unsigned)here < PARLORS && !parlorDone(p, here) && parlorNear(p, here))
+        return here;
     for (int k = 0; k < PARLORS; k++)
         if (!parlorDone(p, k) && parlorNear(p, k))
             return k;

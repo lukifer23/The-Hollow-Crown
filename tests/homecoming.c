@@ -359,6 +359,19 @@ void homecomingChecks(void) {
     resume(&g, p);
     lap(false);
     assert(granted(&g.p, RUE_WISH) && granted(&g.p, NERU_WISH));
+    // A shore errand selected on the water starts at the nearest landing.
+    assert(nextLake(&g.p) == MOTH_LAMP);
+    strollTo(ROW_BOAT);
+    press(A);
+    assert(rowing(&g) && !siteStands(&g, MOTH_LAMP));
+    followSide(&g, SIDE_OSIER, false);
+    assert(goal(&g)->site == ROW_BOAT && siteStands(&g, ROW_BOAT));
+    assert(strstr(goal(&g)->goal, "Tie up"));
+    reachSpot(&g);
+    assert(spotPin(&g) == MOTH_LAMP);
+    followArea(&g, BRIAR);
+    assert(goal(&g)->site == ROW_BOAT && areaPin(&g) == BRIAR);
+    assert(questStep(&g, Q_CURTAIN)->site == ROW_BOAT);
     unsigned seed = 77;
     resume(&g, p);
     strollTo(ROW_BOAT);

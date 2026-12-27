@@ -266,13 +266,29 @@ void gullyChecks(void) {
     p = visitor;
     p.supper = 2;
     stand(p);
+    followSide(&t, SIDE_GULLY, false);
+    assert(goal(&t)->site == POCKET);
     gullyVisit(&t, POCKET);
     assert(t.p.supper == 2 && !gullySettled(&t.p));
+    assert(goal(&t)->site == POCKET && strstr(goal(&t)->goal, "supper"));
     gullyVisit(&t, POCKET);
     gullyVisit(&t, POCKET);
     assert(t.p.supper == 1 && (t.p.gully & HAD_SUPPER) && t.p.gold == 120 && valid(&t.p) && gullyOpen(&t.p, HEAP) && !gullyOpen(&t.p, PEG));
-    for (int i = 0; i < 9; i++)
+    reachArea(&t);
+    assert(spotPin(&t) == HEAP && goal(&t)->site == HEAP);
+    Save supper = safeProfile(&t), disk;
+    assert(supper.followNotice == SIDE_GULLY + 1 && valid(&supper));
+    assert(writeSave(0, &supper) && load(0, &disk) == SLOT_READY);
+    resume(&t, disk);
+    for (int i = 0; i < 9; i++) {
+        if (!gullyDone(&t.p)) {
+            t.target = HEAP;
+            reachSpot(&t);
+            assert(spotPin(&t) == HEAP && goal(&t)->site == HEAP);
+        }
         gullyVisit(&t, HEAP);
+    }
+    assert(!safeProfile(&t).followNotice);
     assert(gullyDone(&t.p) && t.p.gold == 180 && valid(&t.p));
     Save back, kept = t.p;
     assert(writeSave(g.slot, &kept) && load(g.slot, &back) == SLOT_READY && back.gully == kept.gully && back.area == GULLY);

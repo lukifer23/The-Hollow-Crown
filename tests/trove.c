@@ -761,7 +761,26 @@ static void hall(void) {
     assert(seen == (1 << GUESTS_SHOWN) - 1);
     puts("PASS a hall with room all the way round everything in it");
 }
+static void earlyCollector(void) {
+    Save p = owner;
+    p.keeping = 0xffffff; // All three sets before ever visiting the cottage.
+    p.flags &= ~(PAID | DEED);
+    p.flags |= HEARD | PRINTS | OPEN;
+    for (int i = 0; i < 3; i++) {
+        assert(valid(&p) && sideOpen(&p, SIDE_KEEPING));
+        stand(p);
+        trackQuest(&t, Q_LAMP);
+        followSide(&t, SIDE_KEEPING, false);
+        Point to;
+        int site = i == 0 ? KEEPER : COTTAGE;
+        assert(goal(&t)->site == site && siteStands(&t, site) && destination(&t, &to));
+        assert(spotPin(&t) == SET_WALL && t.p.tracked == Q_LAMP);
+        assert(areaPin(&t) == TREASURE_HALL && valid(&t.p));
+        p.flags |= i ? DEED : PAID;
+    }
+}
 void troveChecks(void) {
+    earlyCollector();
     rules();
     pools();
     tricks();

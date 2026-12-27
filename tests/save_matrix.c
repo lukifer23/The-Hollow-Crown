@@ -129,6 +129,7 @@ static void compare(const Save *p, const Save back) {
     CHECK(again);
     CHECK(trunk);
     CHECK(followArea);
+    CHECK(followNotice);
     CHECK(homes);
     CHECK(sweetTill);
     CHECK(club);
@@ -455,6 +456,63 @@ static void dense(Save p) {
            bytes, pieces, ARMS, FOLK_PAGES, THEMES, NMARKS);
 }
 
+// Keep the empty-handed journey intact. At each Ashen save, try a second
+// traveler with both rolls full. Swap bow/light for sword/ice, reload from
+// the mirror store and switch back. A pipe setting or a banked brick is permanent.
+// A pause, an unconfirmed choice and a moment of shelter are not.
+static int ashStops[Q_AUDIENCE - Q_ASHBANK + 1];
+static void tryRolls(Save p, int slot) {
+    if (!p.ashbank)
+        return;
+    int part = p.audience ? Q_AUDIENCE : p.furnace ? Q_FURNACE : p.debt ? Q_DEBT
+                          : p.bellows ? Q_BELLOWS : Q_ASHBANK;
+    ++ashStops[part - Q_ASHBANK];
+    static Game t;
+    resume(&t, p);
+    int step = questStep(&t, part)->site;
+    p.flags |= ARMED;
+    p.knock |= ENTERED_BOUGH | MET_JOSS;
+    p.hold = HOLD_BITS;
+    p.trials = YARD_ENTERED | FITTING_PAID;
+    p.ember |= EMBER_BITS & ~SEAM_TODAY;
+    p.deep |= ENTERED_DEEP | MET_NOD | MET_TUCK | HUNG_PANS | KNOWS_GLOW;
+    p.lake |= SAW_OSIER;
+    p.frost |= FROST_KNOWN;
+    p.school = ENTERED_GLASS | MET_CRESS | SCHOOL_LESSONS | HAS_CUFF | OPEN_RUN |
+               BRIEF_GLOW | (BRIGHT_HAND + 1) * CUFF_RUNE;
+    p.weapon = BOW;
+    p.hammer = PAID_LIMBS | HORN_BOW | ARROW_GLASS | ARROW_LIGHT;
+    p.spare = tieRoll(&p);
+    p.weapon = SWORD;
+    p.school = (p.school & ~ROLL_HANDS) | LONG_FROST | (ICE_HAND + 1) * CUFF_RUNE;
+    p.hammer = PAID_LIMBS | ARROW_GLASS;
+    p.trials |= HEAVY_GRIP * FITTING;
+    Save bow, sword;
+    assert(valid(&p) && layOut(&p, &bow) && valid(&bow));
+    assert(bow.weapon == BOW && fireflyBow(&bow) && cuffHand(bow.school) == BRIGHT_HAND);
+    for (int i = 0; i < 2; ++i) {
+        const Save *gear = i ? &sword : &bow;
+        roundTrip(gear, slot);
+        Save disk;
+        assert(storage("mirror") && load(slot, &disk) == SLOT_READY && storage("live"));
+        t.bake.dog.ward = t.grey.hold.root = t.furnace.ram.chill = 90;
+        t.audience.pending = 1;
+        resume(&t, disk);
+        assert(t.page == PLAY && !t.save && t.invul && !onActionFloor(&t));
+        assert(!t.bake.dog.ward && !t.grey.hold.root && !t.furnace.ram.chill && !t.audience.pending);
+        assert(t.fight.hand.id == gear->weapon && questStep(&t, part)->site == step);
+        assert(t.p.ashbank == p.ashbank && t.p.bellows == p.bellows && t.p.debt == p.debt &&
+               t.p.furnace == p.furnace && t.p.audience == p.audience);
+        if (!i) {
+            assert(layOut(&t.p, &sword));
+            compare(&p, sword);
+        } else {
+            assert(cuffHand(t.p.school) == ICE_HAND && swordGrip(&t.p) == HEAVY_GRIP);
+            assert(ovenRing(&t.p, SWORD) == !!(p.ashbank & BAKER_RING));
+        }
+    }
+}
+
 int main(int argc, char **argv) {
     if (argc != 3)
         return 2;
@@ -483,12 +541,20 @@ int main(int argc, char **argv) {
         compare(&before, p);
         last = roundTrip(&p, saves++ % TRAVELERS);
         readJournal(p, saves);
+        if (!strcmp(argv[2], "warmbrick"))
+            tryRolls(p, saves % TRAVELERS);
         if (saves == 1)
             first = last;
     }
     assert(feof(f) && !ferror(f) && !fclose(f) && ticks && !(ticks % 2));
     assert(saves > TRAVELERS && verifyRun(&g, argv[2]));
     journalReport(argv[2]);
+    if (!strcmp(argv[2], "warmbrick")) {
+        for (int i = 0; i < COUNT(ashStops); i++) {
+            assert(ashStops[i]);
+            printf("PASS %d paired kit reloads, Ashen chapter %d\n", ashStops[i], i + 1);
+        }
+    }
     if (!strcmp(argv[2], "odyssey")) {
         experience(p);
         measured(p);

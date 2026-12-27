@@ -28,6 +28,8 @@ static int sideVisits, returns;
 static bool chosen[SIDE_NOTICES];
 static int lastPin[SIDE_NOTICES][AREAS];
 static int sideTarget(const Save *p, int side) {
+    if (side == SIDE_SPY && nextSpied(p) >= 0)
+        return SPY_PIN - nextSpied(p);
     int site = sideSite(p, side);
     if (site >= 0)
         return SITE_PIN - site;
@@ -57,6 +59,13 @@ static void sideTrip(int row, int side) {
             farMapInput(&forked, B);
         }
         assert(forked.page == PLAY && forked.pin == pin && forked.p.tracked == p->tracked);
+        if (x && spotPin(&forked) >= 0 && spyPin(&forked) < 0) {
+            Save kept = safeProfile(&forked);
+            assert(kept.followArea == area + 1 && kept.followNotice == (unsigned)side + 1 && valid(&kept));
+            resume(&forked, kept);
+            assert(forked.pin == pin && forked.p.tracked == p->tracked);
+            assert(!forked.p.followNotice && !forked.p.followArea && !forked.save);
+        }
         Point dest;
         if (!destination(&forked, &dest) || !isfinite(dest.x) || !isfinite(dest.z)) {
             fprintf(stderr, "No needle for %s, %s from %s, site %d pin %d\n",

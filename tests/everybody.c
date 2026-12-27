@@ -116,12 +116,17 @@ static void sayHelloToAll(void) {
     assert(!folkCount(&t.p) && !sideDone(&t.p, SIDE_BOOK) && !knownDesign(&t.p, BOOK_STAND) && sideOpen(&t.p, SIDE_BOOK));
     for (int day = 0; day < 40 && folkCount(&t.p) < FOLK_PAGES; day++) {
         for (int k; (k = nextFolk(&t.p)) >= 0; n++) {
-            int site = everybody[k].site, was = folkCount(&t.p);
+            int site = folkSite(&t.p, k), was = folkCount(&t.p);
+            assert(kindFolk(site) == everybody[k].site);
             assert(n < FOLK_PAGES && sideSite(&t.p, SIDE_BOOK) == site && research(&t.p, LEAF_FOLK + k) == NO_SIGN && bookHas(&t.p, LEAF_FOLK + k));
             Site s = sites[site];
             t.p.area = s.area, t.p.x = s.x, t.p.z = s.z;
             if (site == SNOW_HEAP)
                 t.p.skies |= 3u << SNOW_ROLLED;
+            if (!siteStands(&t, site)) {
+                fprintf(stderr, "Nobody at %s in %s for %s\n", s.name, places[s.area].name, folio[LEAF_FOLK + k].name);
+                abort();
+            }
             Save before = t.p;
             sayHello(&t, site);
             if (!folkMet(&t.p, k)) {
@@ -130,6 +135,31 @@ static void sayHelloToAll(void) {
             }
             assert(folkCount(&t.p) > was && !folkKnown(&t.p, k) && t.p.xp == before.xp && t.p.gold == before.gold);
             assert(sideDone(&t.p, SIDE_BOOK) == (folkCount(&t.p) >= ENOUGH_FOLK));
+        }
+        // Meet the dragons on their rounds before crediting any sketches.
+        // Wait until the weather labels have been found before visiting
+        // the picnic. Dudgeon remembers the storm even without a hello bit.
+        if (day == 0) {
+            t.p.kinds = KINDS_ASKED;
+            assert(validKinds(&t.p));
+        } else if (day == 1) {
+            t.p.kinds = KIND_BITS;
+            t.p.winds = WINDS_ASKED | EVERY_LABEL | EVERY_HOOK | SKY_PICKED | WINDS_TOLD;
+            t.p.peak = PEAK_ASKED;
+            assert(validKinds(&t.p) && validWinds(&t.p) && validPeak(&t.p));
+        } else if (day == 2) {
+            t.p.peak = PEAK_BITS;
+            assert(validPeak(&t.p));
+            // Calming Dudgeon earns the entry. Visit him at home for a
+            // first conversation before checking a second one below.
+            for (int j = 0; j < FOLK_PAGES; ++j)
+                if (everybody[j].site == BOOM_BOX) {
+                    assert(folkMet(&t.p, j) && !folkKnown(&t.p, j) && folkAbout(&t.p, j));
+                    t.p.area = AIRING;
+                    assert(siteStands(&t, BOOM_BOX));
+                    sayHello(&t, BOOM_BOX);
+                    assert(!folkKnown(&t.p, j) && t.lastHello == j + 1);
+                }
         }
         // Give the guide the second bearing only after it has actually
         // found Pinda. The ferry sheet itself also counts as meeting her.
@@ -224,7 +254,9 @@ static void sayHelloToAll(void) {
         if (folkTalker(k) || everybody[k].site == SHOW_JUDGE || everybody[k].site == SNOW_HEAP)
             continue;
         t.lastHello = 0;
-        sayHello(&t, everybody[k].site);
+        sayHello(&t, folkSite(&t.p, k));
+        if (!folkKnown(&t.p, k))
+            fprintf(stderr, "Second hello missing for %s\n", folio[LEAF_FOLK + k].name);
         assert(folkKnown(&t.p, k) && research(&t.p, LEAF_FOLK + k) == FIELD_NOTE);
     }
     Save back;
@@ -308,8 +340,45 @@ static void oldFriends(void) {
         assert(!bookHas(&early, LEAF_FOLK + k) || farStopOf(sites[everybody[k].site].area) == MAP_VALE);
     printf("PASS an old save has already met %d of them\n", n);
 }
+// A turn of the day changes a dragon's address, never the identity
+// of the page. The field book and the "Where's...?" tab must agree.
+static void findingFriends(void) {
+    Save p = beforeCrosswinds();
+    int rounds = 0;
+    for (int k = 0; k < FOLK_PAGES; k++) {
+        int site = everybody[k].site;
+        if (site == SCORCH || site == PARCEL || (site >= RUSTY && site <= SLEET)) {
+            for (int day = 0; day < 2; day++) {
+                p.sunrises = day + 2;
+                int who = site == PARCEL ? KIND_PARCEL : site == SCORCH ? KIND_NAN : KIND_RUSTY + site - RUSTY;
+                int want = day ? KIND_SIT + who : site;
+                assert(folkSite(&p, k) == want && kindFolk(want) == site && folkAbout(&p, k));
+                t = (Game){.p=p, .page=FIELD_GUIDE, .row=LEAF_FOLK + k, .folioView=LEAF_PAGE};
+                guideInput(&t, (Cmd){.hit=A});
+                assert(t.page == PLAY && spotPin(&t) == want);
+                assert(ideaArea(&t, (Idea){.kind=IDEA_PERSON, .id=k}) == sites[want].area);
+                t.p.area = sites[want].area;
+                assert(siteStands(&t, want) && goal(&t)->site == want);
+                ++rounds;
+            }
+        }
+        if (site >= WIND_BOARD && site <= WIND_END) {
+            t = (Game){.p=p, .page=FIELD_GUIDE, .row=LEAF_FOLK + k, .folioView=LEAF_PAGE};
+            t.p.winds = WINDS_ASKED;
+            t.p.peak = 0;
+            assert(!folkAbout(&t.p, k) && *folkAway(&t.p, k));
+            guideInput(&t, (Cmd){.hit=A});
+            assert(t.page == FIELD_GUIDE && !t.pin && t.notice);
+            t.p = p;
+            assert(folkAbout(&t.p, k));
+        }
+    }
+    assert(rounds == 10);
+    printf("PASS five dragons on both days, four labels and the storm post\n");
+}
 void everybodyChecks(void) {
     aPageEach();
+    findingFriends();
     snowBackHome();
     sayHelloToAll();
     theStand();

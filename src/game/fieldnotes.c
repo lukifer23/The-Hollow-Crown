@@ -182,15 +182,13 @@ void guideInput(Game *g, Cmd c) {
         g->page = BOOK;
         g->row = EXPLORING;
     } else if (k >= LEAF_FOLK && (c.hit & A)) {
-        int site = everybody[k - LEAF_FOLK].site;
-        if (!folkAbout(&g->p, k - LEAF_FOLK)) {
-            note(g, site == SHOW_JUDGE ? "Not today. There's a new judge every morning" :
-                    (site == PELLEN || site == NERIS) && !greyOpen(&g->p) ? "First help Winnow in Ashbank" :
-                    site == NERIS ? "First help Pellen clear the post road" : "They're not about just now");
+        int page = k - LEAF_FOLK;
+        if (!folkAbout(&g->p, page)) {
+            note(g, folkAway(&g->p, page));
             return;
         }
         g->page = PLAY;
-        markSpot(g, site);
+        markSpot(g, folkSite(&g->p, page));
     } else if (k >= KINDS) {
         return;
     } else if ((c.hit & Y) && k >= IVI_PAGES && sketched(&g->p, k) && g->p.area == FIELD) {

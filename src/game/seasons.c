@@ -271,8 +271,11 @@ void yearTick(Game *g) {
     if (n->playing && !--n->playing)
         n->show = 0;
     n->spin = fmaxf(0, n->spin - .008f);
-    if (n->hop && p->area != sites[FIRST_LEAF].area)
+    if (n->hop && p->area != sites[FIRST_LEAF].area) {
+        if (spotPin(g) == FIRST_LEAF + n->hop)
+            followSpot(g, FIRST_LEAF);
         n->hop = 0; // It goes back to its branch, and holds on
+    }
     if (n->wet && p->area != sites[FIRST_BUD].area)
         n->wet = 0;
     if (!n->still || g->page != PLAY)

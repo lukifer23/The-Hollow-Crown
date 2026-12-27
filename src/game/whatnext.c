@@ -172,7 +172,7 @@ int ideaArea(const Game *g, Idea it) {
     case IDEA_ERRAND:
         return sites[errandSite(g, it.id)].area;
     default:
-        return sites[everybody[it.id].site].area;
+        return sites[folkSite(&g->p, it.id)].area;
     }
 }
 const char *ideaTitle(const Game *g, Idea it) {
@@ -223,7 +223,7 @@ const char *ideaWords(const Game *g, Idea it) {
     case IDEA_ERRAND:
         return errands[it.id].words;
     default:
-        return folkAbout(&g->p, it.id) ? folio[LEAF_FOLK + it.id].opening : "Not about just now. Try again another day.";
+        return folkAbout(&g->p, it.id) ? folio[LEAF_FOLK + it.id].opening : folkAway(&g->p, it.id);
     }
 }
 
@@ -253,10 +253,10 @@ static void take(Game *g, Idea it) {
         break;
     default:
         if (!folkAbout(&g->p, it.id)) {
-            note(g, "Not about just now. Try again another day.");
+            note(g, folkAway(&g->p, it.id));
             return;
         }
-        site = everybody[it.id].site;
+        site = folkSite(&g->p, it.id);
     }
     if (site >= 0)
         followSpot(g, site);

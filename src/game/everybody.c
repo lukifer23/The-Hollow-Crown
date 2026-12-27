@@ -123,14 +123,26 @@ bool folkNear(const Save *p, int k) {
         return false;
     return folkMet(p, k) || beenTo(p, farStopOf(sites[everybody[k].site].area));
 }
+// A page keeps the same identity on both days of a dragon's round.
+// Only the direction changes. A gathering at the easel has no solo greeting.
+int folkSite(const Save *p, int k) {
+    if ((unsigned)k >= FOLK_PAGES)
+        return -1;
+    int home = everybody[k].site;
+    int dragon = home == PARCEL ? KIND_PARCEL : home == SCORCH ? KIND_NAN
+                 : home >= RUSTY && home <= SLEET ? KIND_RUSTY + home - RUSTY : -1;
+    if (dragon >= 0 && kindSiteOpen(p, KIND_SIT + dragon))
+        return KIND_SIT + dragon;
+    return home;
+}
 // Somebody new, for the needle: here first, then the next door along.
 int nextFolk(const Save *p) {
     int best = -1;
     float nearest = 0;
     for (int k = 0; k < FOLK_PAGES; k++) {
-        const Site *s = sites + everybody[k].site;
         if (folkMet(p, k) || !folkNear(p, k) || !folkAbout(p, k))
             continue;
+        const Site *s = sites + folkSite(p, k);
         float far = s->area == p->area ? dist(s->x - p->x, s->z - p->z) : farStopOf(s->area) == farStopOf(p->area) ? 3000 + k : 6000 + k;
         if (best < 0 || far < nearest)
             best = k, nearest = far;
@@ -141,8 +153,23 @@ int nextFolk(const Save *p) {
 bool folkAbout(const Save *p, int k) {
     if ((unsigned)k >= FOLK_PAGES)
         return false;
-    int site = everybody[k].site;
+    int site = folkSite(p, k);
+    if (site >= WIND_BOARD && site <= WIND_END) {
+        if (sites[site].area == AIRING && !(p->winds & (LABEL_GOT << HANKY_LABEL)))
+            return false;
+        return windSiteOpen(p, site);
+    }
+    if (site >= KIND_SIT && site <= KIND_END)
+        return kindSiteOpen(p, site);
     switch (site) {
+    case BILLOW:
+        return hillOpen(p);
+    case EXPRESS:
+        return postSiteOpen(p, OFFICE_DOOR);
+    case PARCEL:
+    case SCORCH:
+    case LITTLE_ONES:
+        return warmSiteOpen(p, WARM_RIDE) && warmSiteOpen(p, site);
     case SHOW_JUDGE:
         return everybody[k].judge == judgeToday(p);
     case SNOW_HEAP:
@@ -188,6 +215,35 @@ bool folkAbout(const Save *p, int k) {
     default:
         return isAbout(p, site);
     }
+}
+const char *folkAway(const Save *p, int k) {
+    int site = folkSite(p, k);
+    if (site >= KIND_SIT && site <= KIND_END)
+        return kindsGather(p) ? "All six are at the easel on Hop Hill" :
+               kindsOpen(p) ? "Ask Ivi about six blank pages first" : "First help at Warm Rock";
+    if (site == SCORCH || site == LITTLE_ONES)
+        return kindsGather(p) ? "Look by the easel on Hop Hill" : "Check the eggs at Warm Rock first";
+    if (site == EXPRESS)
+        return "Ask Auntie Billow about the post first";
+    if (site == FLANNEL || site == HANKY || site == WOBBLE || site == PICNICKERS) {
+        if (!windsOpen(p))
+            return "Ask Ivi about the six dragons first";
+        if (!(p->winds & WINDS_ASKED))
+            return "Ask Izzy about the weather dial first";
+        return site == FLANNEL || site == HANKY ? "Find Hanky's label on the Weather Round" :
+               site == WOBBLE ? "Find the goose label on the Weather Round" :
+                                "Find the blanket label on the Weather Round";
+    }
+    if (site == MUTTER_FOLK || site == BOOM_BOX) {
+        if (!peakOpen(p))
+            return "First help Izzy with the weather dial";
+        return p->peak & PEAK_ASKED ? "Finish the storm story with Marn" : "Ask Marn about the storm first";
+    }
+    if (site == SHOW_JUDGE)
+        return "Not today. There's a new judge every morning";
+    if ((site == PELLEN || site == NERIS) && !greyOpen(p))
+        return "First help Winnow in Ashbank";
+    return site == NERIS ? "First help Pellen clear the post road" : "They're not about just now";
 }
 static void greet(Game *g, int k) {
     Save *p = &g->p;

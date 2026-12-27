@@ -116,6 +116,8 @@ const char *bandVisit(Game *g, int site) {
         g->sound = WOOD_LOW;
         return "A round wooden bandstand with bunting on. There are eight chairs, and nobody on any of them. Somebody small is waving a stick at it.";
     }
+    if (g->band.concert)
+        return "Orrin sings so low the floorboards hum. After the last note you can talk to everyone again.";
     if (tunesKnown(p) == TUNE_KINDS) {
         Bandstand *b = &g->band;
         if (!(p->band & BAND_PLAYED)) {

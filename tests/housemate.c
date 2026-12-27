@@ -287,6 +287,23 @@ static void moveIn(int who, bool wed) {
     assert(g.p.storedHerbs == 99 && g.p.crop == 3601 && valid(&g.p));
 }
 void housemateChecks(void) {
+    // Nobody left to introduce. The invitation still owes a favor or a party.
+    Save new = settled;
+    new.company = 7;
+    for (int i = 0; i < NEWCOMERS; ++i) {
+        for (int n = 0; n < FAVORS; ++n) {
+            assert(sideOpen(&new, SIDE_NEWCOMERS) && sideSite(&new, SIDE_NEWCOMERS) == JUNIPER + i);
+            assert(*noticeAction(&new, SIDE_NEWCOMERS));
+            new.company += DID_FAVOR << (2 * i);
+        }
+    }
+    assert(sideDone(&new, SIDE_NEWCOMERS));
+    new.company |= PARTNER;
+    assert(sideOpen(&new, SIDE_NEWCOMERS) && sideSite(&new, SIDE_NEWCOMERS) == DILLY);
+    new.company |= CAKE_MADE;
+    assert(sideSite(&new, SIDE_NEWCOMERS) == TOR_SITE);
+    new.company |= TOR_COMING;
+    assert(sideSite(&new, SIDE_NEWCOMERS) == GREEN_ARCH);
     refuse(COMPANY_BITS + 1, 127);
     refuse(DID_FAVOR, 127); // Before you've met
     refuse(ALL_FAVORS | 3 * PARTNER, 127 & ~(1u << WORK_LOFT)); // Nowhere to sleep

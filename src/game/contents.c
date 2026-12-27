@@ -66,14 +66,30 @@ static void filterList(Game *g, int chosen) {
 }
 void followSide(Game *g, int k, bool map) {
     int spot = sideSite(&g->p, k);
-    if (spot >= 0)
+    const char *message = "The needle knows the way";
+    if (k == SIDE_OSIER)
+        spot = lakeErrand(g, spot);
+    if (k == SIDE_YEAR && spot == FIRST_LEAF)
+        spot += g->turning.hop;
+    if (k == SIDE_YEAR && spot == FIRST_BUD && spotPin(g) == BUD_WATER && !g->turning.wet)
+        spot = BUD_WATER;
+    int spy = k == SIDE_SPY ? nextSpied(&g->p) : -1;
+    if (k == SIDE_SPY && spy < 0)
+        message = "All spotted here! Try the next town";
+    if (k == SIDE_KEEPING && spot >= SET_WALL && spot < SET_WALL + SETS && !(g->p.flags & DEED))
+        message = "All 24! Finish the bell story for your cottage";
+    if (spy >= 0)
+        pinDirection(g, SPY_PIN - spy);
+    else if (spot >= 0)
         followSpot(g, spot);
     else if (k == SIDE_FRAMES)
         pinDirection(g, WILD_PIN - framesNext(&g->p));
     else
         followArea(g, sideArea(&g->p, k));
+    if (spot >= 0 && spy < 0)
+        g->noticeRoute = k + 1;
     g->page = PLAY;
-    note(g, "The needle knows the way");
+    note(g, message);
     if (map)
         openFarMap(g);
     g->sound = RUSTLE;

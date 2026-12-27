@@ -101,7 +101,31 @@ static void stay(int i) {
     roostMorning(p);
     assert(roostGuest(p) == i);
 }
+// The needle should leave the mill only after Barley hands over the slates.
+// Reload before and after the errand, with Nan's jar still missing or in hand.
+static void millNeedle(bool fire) {
+    start();
+    doAtHome(ROOST_DOOR);
+    if (fire)
+        legible(roostAsk(&t, SCORCH));
+    t.p.area = WINDMERE;
+    assert(goal(&t)->site == parlorDoor(0));
+    enter(&t, MILL_ROOM, 0, -3.0f);
+    assert(goal(&t)->site == BARLEY_KEEPER);
+    backAgain();
+    assert(goal(&t)->site == BARLEY_KEEPER && strstr(mapGoal(&t), "Barley"));
+    assert(strstr(hintFor(&t, Q_ROOST), "slates"));
+    assert(questStep(&t, Q_LAMP)->site == PARLOR_OUT);
+    legible(roostAsk(&t, BARLEY_KEEPER));
+    int xp = t.p.xp;
+    assert(goal(&t)->site == PARLOR_OUT);
+    backAgain();
+    assert(goal(&t)->site == PARLOR_OUT && !roostAsk(&t, BARLEY_KEEPER) && t.p.xp == xp);
+    assert(roostBuilt(&t.p) == fire);
+}
 void roostChecks(void) {
+    millNeedle(false);
+    millNeedle(true);
     start();
     Save *p = &t.p;
     assert(!roostAsk(&t, BARLEY_KEEPER) && !roostAsk(&t, SCORCH));
@@ -230,7 +254,9 @@ void roostWalk(void) {
     if (g.page == TALK)
         press(B), press(A);
     assert(g.p.area == MILL_ROOM);
+    assert(questStep(&g, Q_ROOST)->site == BARLEY_KEEPER);
     visit(BARLEY_KEEPER, "blueSlates");
+    assert(questStep(&g, Q_ROOST)->site == PARLOR_OUT);
     assert(g.p.roost & ROOST_SLATES);
     visit(PARLOR_OUT, NULL);
     if (kindPlace(&g.p, KIND_NAN) == WARM_ROCK) {

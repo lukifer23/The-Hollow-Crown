@@ -108,6 +108,7 @@ void enter(Game *g, int area, float x, float z) {
     if (!outside(area) || runningCourse(g->p.riding))
         dismount(g);
     g->p.area = area;
+    g->arrived = 0;
     g->shade = (Afterlight){0};
     g->magic = (Casts){.cooldown = g->magic.cooldown, .shaftDelay = g->magic.shaftDelay};
     g->vault = (SkyWork){0};

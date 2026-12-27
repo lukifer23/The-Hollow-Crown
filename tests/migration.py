@@ -107,7 +107,19 @@ with TemporaryDirectory() as directory:
         b.write_bytes(shift)
         run(directory, 'recoverShift')
         assert b.read_bytes() == shift and a.read_bytes() == bad
-    for tag, value in ((0x2000a3, 1 | 1 << 27), (0x2000a4, 1)):
+    # A copied invitation without a place, zero identity and two owners.
+    for extra in (pack('<2I', 0x2000a5, 1), pack('<2I', 0x2000a5, 0),
+                  pack('<6I', 0x2000a5, 1, 0x2000a5, 1, 0x210002, 2)):
+        bad = signed(raw + extra)
+        b.unlink(missing_ok=True)
+        a.write_bytes(bad)
+        run(directory, 'reject')
+        assert not b.exists() and a.read_bytes() == bad
+        b.write_bytes(shift)
+        run(directory, 'recoverShift')
+        assert b.read_bytes() == shift and a.read_bytes() == bad
+    for tag, value in ((0x2000a3, 1 | 1 << 27), (0x2000a4, 1),
+                       (0x2000a5, 256), (0x2000a6, 1)):
         future = signed(raw + pack('<II', tag, value))
         a.write_bytes(future)
         b.unlink()

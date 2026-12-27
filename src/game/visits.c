@@ -8,6 +8,9 @@ static const unsigned finish[FAR_CALLS] = {TOAST_GOLDEN, WOOL_WOUND, BUBBLES_DON
 
 // The first one with anything left to do.
 int nextVisit(const Save *p) {
+    int here = callOf(p->area) - FIRST_VISIT;
+    if ((unsigned)here < FAR_CALLS && (finish[here] & ~p->visits))
+        return FIRST_VISIT + here;
     for (int i = 0; i < FAR_CALLS; i++)
         if (!sawCall(p, FIRST_VISIT + i) || (finish[i] & ~p->visits))
             return FIRST_VISIT + i;
