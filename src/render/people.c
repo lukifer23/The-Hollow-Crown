@@ -515,6 +515,21 @@ static void pencils(const Rig *r) {
 }
 // Both of the clock mender's oven gloves have a sun on the thumb.
 // Sew the cuffs and the embroidery to the palm joints, even in a wave.
+// Netty crosses the channel with a little satchel. The brass clasp
+// catches the light as she walks.
+static void letterbag(const Rig *r) {
+    const Joint *p = r->pose + RIBS;
+    V a = transform(p, (V){-.185f, 1.32f, .09f});
+    V b = transform(p, (V){.128f, .953f, .207f});
+    V c = transform(p, (V){.154f, .792f, .223f});
+    limb(a, transform(p, (V){-.029f, 1.158f, .235f}), .026f, .024f, 4, 0x842d26);
+    limb(transform(p, (V){-.029f, 1.158f, .235f}), b, .024f, .026f, 4, 0x842d26);
+    limb(c, b, .147f, .139f, 6, 0xbe1625);
+    limb(transform(p, (V){.14f, .888f, .232f}), b, .155f, .151f, 6, 0xfd4735);
+    limb(transform(p, (V){.14f, .85f, .369f}), transform(p, (V){.135f, .911f, .363f}),
+         .033f, .033f, 5, 0xffdf71);
+}
+
 static void mitts(const Rig *r) {
     for (int i = 0; i < 2; ++i) {
         const Joint *p = r->pose + PALM_L + i;
@@ -967,6 +982,8 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         pencils(&r);
     if ((g->p.area == SUNDRIFT || g->p.area == UNDERGLASS) && !guestFar && guestManners && guestManners->who == TAVI)
         mitts(&r);
+    if (g->p.area == TRESTLE && !guestFar && guestManners && guestManners->who == NETTY)
+        letterbag(&r);
     if ((g->p.area == SUNDRIFT || g->p.area == UNDERGLASS) && !guestFar && guestManners && guestManners->who == LAMP_BED)
         lampCap(r.pose+NECK);
     if (p.leading)

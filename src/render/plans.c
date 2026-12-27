@@ -1102,6 +1102,19 @@ void underMap(Game *g) {
                                            : "Somebody gray is standing up the path from the teapot. She's got a list.";
         break;
     }
+    case TRESTLE:
+        source(PILE_PIER, I_HOME, CREAM);
+        source(NETTY, I_PEOPLE, CREAM);
+        source(VENN, I_MEND, CREAM);
+        source(EBB_SLIP, I_HOME, loadedSlip(p)==EBB_SLIP ? GOLD : MUTED);
+        source(FLOOD_SLIP, I_HOME, loadedSlip(p)==FLOOD_SLIP ? GOLD : MUTED);
+        source(TIDE_BELL, I_BELL, GOLD);
+        source(BUNTING, I_MEND, p->quay & RED_THREAD ? MUTED : TEAL);
+        source(PAINT_TIN, I_BOOK, TEAL);
+        source(SHIP_NAMES, I_PIN, GOLD);
+        line = p->quay&FLOOD_UP ? "High water. Fish market on the right. Bell to change." :
+                                  "Low water. West steps on the left. Bell to change.";
+        break;
     case SUNDRIFT:
         source(SAND_PIER, I_HOME, CREAM);
         source(TAVI, I_PEOPLE, CREAM);
@@ -1148,7 +1161,10 @@ void underMap(Game *g) {
             source(RAIN_PASSAGE, I_BOOK, GOLD);
         if (sandOpen(p))
             source(SAND_CHART, I_SUN, GOLD);
-        line = sandOpen(p) ? "Left for Sundrift. Right for Tallrain. Both at the bow."
+        if (quayOpen(p))
+            source(TOWN_FLAG, I_PIN, TEAL);
+        line = quayOpen(p) ? "Trestle at the stern. Sundrift and Tallrain at the bow."
+               : sandOpen(p) ? "Left for Sundrift. Right for Tallrain. Both at the bow."
                : rainOpen(p) ? "Chart to Tallrain on the right at the bow."
                            : "Steer at the stern. Galley stair opposite Plum.";
         break;

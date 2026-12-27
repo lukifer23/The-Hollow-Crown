@@ -1020,11 +1020,23 @@ void odysseyWalk(void) {
     gardenWalk(true);
     reached(Q_SUNDRIFT);
     assert(g.p.xp == 10287 && g.p.gold == 1026-pitchCost(&g.p));
+    assert(samePages(finishedStories(&g.p), firstPages(Q_TRESTLE)));
+    assert(samePages(pendingStories(&g.p), onePage(Q_TRESTLE)));
+    press(SELECT);
+    press(SHOT);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_TRESTLE &&
+           samePages(g.index.missing, onePage(Q_TRESTLE)));
+    mark("allSeventyTwo");
+    press(B);
+    press(B);
+    quayWalk(true);
+    reached(Q_TRESTLE);
+    assert(g.p.xp == 10412 && g.p.gold == 1026-pitchCost(&g.p)-ribbonCost(&g.p));
     assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT && !anyPages(g.index.missing));
-    mark("allSeventyTwo");
+    mark("allSeventyThree");
     press(B);
     press(X);
     assert(g.page == PLAY && strstr(g.msg, "All quests complete"));

@@ -1,5 +1,25 @@
 # The Far Shore
 
+## Trestle
+
+Netty knows her round by heart. [Find the missing house](../guide/trestle.md).
+
+| The letter | Netty with her satchel |
+|---|---|
+| ![The blue pennant](../shots/trestle/bluePennant.png) | ![Netty on the pier](../shots/trestle/oneLessDoor.png) |
+
+<details>
+<summary>One experiment and two ways to name a boat</summary>
+
+| On the pier | On the water |
+|---|---|
+| ![Red thread on a ring](../shots/trestle/anEmptyRing.png) | ![Cast into the wind](../shots/trestle/throwAhead.png) |
+| ![One long brass plate](../shots/trestle/oneLongName.png) | ![Eleven pairs and the steering oar](../shots/trestle/aNameToEachOar.png) |
+
+[Watch the high tide route](../shots/trestle/prow.mp4) · [Low tide route](../shots/trestle/oars.mp4) · [All 73 stories](../shots/trestle/allSeventyThree.png)
+
+</details>
+
 ## Sundrift
 
 A letter from the clock mender, a thumbprint in jam and a minute everybody needs. [Go there](../guide/sundrift.md)

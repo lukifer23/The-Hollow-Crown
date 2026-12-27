@@ -18,6 +18,10 @@ bool folkMet(const Save *p, int k) {
     if (bit(p->folkMet, k))
         return true;
     switch (f->site) {
+    case NETTY:
+        return p->quay & (CASE_NOTE << POST_KNOCK);
+    case VENN:
+        return p->quay & (CASE_NOTE << FIRST_SHAVING);
     case TAVI:
         return p->sundrift & MET_TAVI;
     case PINDA:
@@ -121,6 +125,9 @@ bool folkAbout(const Save *p, int k) {
         return everybody[k].judge == judgeToday(p);
     case SNOW_HEAP:
         return weatherAt(p).lying > .5f;
+    case NETTY:
+    case VENN:
+        return quayOpen(p);
     case TAVI:
         return sandOpen(p);
     case PINDA:

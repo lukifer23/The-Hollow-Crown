@@ -241,6 +241,7 @@ bool __wrap_frame(Game *g) {
         {"dace", DACE, .day = 1},
         {"maud", MAUD, .day = 1},
         {"cress", CRESS, .day = 1}, {"pinda", PINDA, .day = 1}, {"tavi", TAVI, .day = 1},
+        {"netty", NETTY, .day = 1}, {"venn", VENN, .day = 1},
         {"judge0", SHOW_JUDGE, .day = 0}, {"judge1", SHOW_JUDGE, .day = 1}, {"judge2", SHOW_JUDGE, .day = 2}, {"judge4", SHOW_JUDGE, .day = 4}, {"judge5", SHOW_JUDGE, .day = 5},
         {"judge3", SHOW_JUDGE, 0, {-3.1f, .62f, -28.3f}, .5f, 1.35f, -.6f, 3},
         {"stellum", STELLUM, 1, {-.46f, .3f, 0}, 1, 2, .2f, 1}, {"claude", CLAUDE, 2, {-.46f, .3f, .1f}, 1, 2, .1f, 1},

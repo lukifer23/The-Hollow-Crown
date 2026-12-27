@@ -1,10 +1,10 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.48 · The Minute Garden](archive/releases/1.48.md) on main. Long-Road-1.48.tar.gz. 72 stories, 145 journeys. [The left chart](guide/sundrift.md) opens after the ferry comes home.
+**Released** [1.49 · Two Doors Down](archive/releases/1.49.md) on main. Long-Road-1.49.tar.gz. 73 stories, 146 journeys. [Netty’s letter](guide/trestle.md) arrives after either garden.
 
-**In development** 1.49 · a city on stilts. Third land, second case at sea. [The other crossings](ROADMAP.md#after-the-first-crossing). Keep the walking forest and its combat in 1.50.
+**In development** 1.50 · the walking forest. Last of the four lands. [The other crossings](ROADMAP.md#after-the-first-crossing) · [The fork](roadmap/action.md)
 
-**Next action** board the Long Table with either garden. Follow a clue at high or low water. Keep evidence order independent, let a wrong deduction teach and preserve a way back. [Casebook](guide/casebook.md) · [Equipment](roadmap/equipment.md)
+**Next action** reach the migration from either naming. Map a safe path, signal the crossing or take on the guard and archer as roots move the ground. Compare ordinary equipment, [expedition gear](roadmap/equipment.md) and each [school](architecture/magic.md).
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

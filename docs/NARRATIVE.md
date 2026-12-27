@@ -24,6 +24,8 @@ Rill’s hood lets us visit the town below Osier. It stays under the lake. The c
 
 Cress learned the mill from Whorl, the snail with the spare parts. Her mother’s willow held the bank through the long night and fell on the first morning. Cress took two thousand cuttings. In [Three Schools](guide/millrace.md) the turn of the wheel is local. A machine made to run on moonlight misbehaves in the sun. The player restores the water to the nursery. The lake and the old town stay as they were. Whorl is a willing teacher on either route. Let Cress have the quiet ending.
 
+[Two Doors Down](guide/trestle.md). Both witnesses gave the right address. The paint shop rides on two brass rails between the fish market and the west steps. Netty keeps her route and the twenty-three builders keep their names. A harbor master needs a second breath to hail the boat or the crew read the names on the oars. Let either naming stand. Netty and Plum remember it.
+
 [The Minute Garden](guide/sundrift.md). Tavi mended a gap in the water clock. Everybody now starts exactly when the last shift ends. It cost her the one minute she and her dad had together. He made the old tooth hollow to water the flowers. In either garden both shifts get their minute. The lamp, the sugar and Plum’s new watch marks matter more than a speech.
 
 [The Map That Rang](guide/tallrain.md). In Tallrain the river moved overnight. Pinda’s mother is steering the late ferry by bells that used to hang over water. The bronze keeper is faithfully playing yesterday’s route. Either correction brings the boat back. Pinda runs past her mother to count the passengers first. Mum’s order for a new map every morning is an apology. One of the two oranges makes the whole galley smell of the place.

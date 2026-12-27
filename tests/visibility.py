@@ -168,6 +168,11 @@ compare("sundrift", ("aLooseTooth aBrassTooth sundrift twoGloves taviNotes clock
                      "inTheMarket aPairOfCups offInTheSun passTheSugar theCatchLens").split())
 
 
+compare("trestle", ("aPaperBoat bluePennant trestle highTrestle aDoorMissing theTwoSlips whatMoved "
+                "aBunBox ringStayed anEmptyRing aRedThread bowOnTheMove aDryRoll oneLongName "
+                "oneLessDoor aWindTail onePlankLeft throwAhead allThreeLines").split())
+
+
 def check(route, names, folder=None):
     args = dict(route=f"build/{route}.txt", index=f"build/{route}-points.txt")
     if folder is None:

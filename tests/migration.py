@@ -70,6 +70,26 @@ def run(directory, task):
     subprocess.run([*sys.argv[1:], directory, task], check=True)
 
 
+# A ship back in Saltwake with both shifts watered in the lamp garden.
+# From the last saved moment before allSeventyTwo in the 1.48 recording.
+garden = bytes.fromhex(Path('tests/fixtures/garden-148.hex').read_text())
+assert unpack_from('<5I', garden) == (0x4e574144, 29, 0, 2580, 0)
+assert signed(garden[:-4]) == garden
+with TemporaryDirectory() as directory:
+    A, B = (Path(directory) / f'dawn-0-{i}.save' for i in (0, 1))
+    A.write_bytes(garden)
+    run(directory, 'nettyTicket')
+    plain, landed = B.read_bytes(), A.read_bytes()
+    assert plain[:12] == garden[:12] and plain[20:-4] == garden[20:-4]
+    assert signed(plain[:-4]) == plain and signed(landed[:-4]) == landed
+    assert unpack_from('<I', plain, 12)[0] == 2581
+    assert unpack_from('<I', landed, 12)[0] == 2582
+    pairs = [unpack_from('<II', landed, k) for k in range(92, len(landed) - 4, 8)]
+    assert all(a[0] < b[0] for a, b in zip(pairs, pairs[1:]))
+    assert pairs[-4:] == [(0x20008d, 0x426ff79), (0x20008f, 0xfefeff),
+                         (0x200091, 0xaeddff), (0x200093, 1)]
+
+
 # Latest bank from a 1.47 traveler just after publishing the river map.
 # A plain resave must retain the payload. Only landing adds the desert.
 river = bytes.fromhex(Path('tests/fixtures/river-147.hex').read_text())
@@ -801,6 +821,28 @@ with TemporaryDirectory() as directory:
         assert not v2.exists()
         assert v1.read_bytes() == signed(payload)
 
+    # A contradiction between known fields is damage. Alone it is
+    # protected. With an intact peer we must recover that traveler. Keep
+    # both banks byte-identical until the next deliberate save.
+    for value in (0, 1 | 1<<19,  # naming without a roll
+                  1 | 1<<23,     # unsewn wind tail
+                  1 | 1<<11,     # deduction without two matches
+                  1 | 1<<24,     # payment without a purchase
+                  1 | 1<<26):    # star without completing the line game
+        for peer in (original, garden):
+            raw = garden[:-4] + pack('<II', 0x200093, value)
+            if peer == garden:
+                raw = raw[:12] + pack('<I', 2581) + raw[16:]
+            damaged = signed(raw)
+            v1.unlink(missing_ok=True)
+            v2.write_bytes(damaged)
+            run(directory, 'reject')
+            assert v2.read_bytes() == damaged and not v1.exists()
+            v1.write_bytes(peer)
+            run(directory, 'recoverCrossing')
+            assert v1.read_bytes() == peer and v2.read_bytes() == damaged
+    print("PASS Trestle damage alone and recovery with two eras of valid peer")
+
     # Even if the peer bank can still be read, don't replace a newer game's data.
     for protected in (current[:4] + pack('<I', unpack_from('<I',current,4)[0]+1) + current[8:-4],
                       current[:92]+pack('<II',193,254),
@@ -1053,6 +1095,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x200090,1),
                       river[:-4]+pack('<II',0x200091,1<<24),
                       river[:-4]+pack('<II',0x200092,1),
+                      garden[:-4]+pack('<II',0x200093,1 | 1<<27), # first future bit
+                      garden[:-4]+pack('<II',0x200094,1),
                       current[:92]+pack('<II',0x20008c,1),
                       current[:92]+pack('<II',0x200078,1), # reserved future-reader probe
                       current[:92]+pack('<II',0x7fff0001,1), # unknown domain

@@ -115,6 +115,7 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [OLD_ROAD] = {"The Old Post Road", ROAD_WIDE, ROAD_DEEP, false},
                              [NURSERY] = {"The willow nursery", 13, 16, true},
                              [SHIP_DECK] = {"The Long Table", 6, 14, true},
+                             [TRESTLE] = {"Trestle", PILE_X, PILE_Z, false},
                              [SUNDRIFT] = {"Sundrift", DUNE_W, DUNE_D, false},
                              [UNDERGLASS] = {"Under Glass", WELL_W, WELL_D, true},
                              [TALLRAIN] = {"Tallrain", RAIN_WIDTH, RAIN_DEPTH, false},
@@ -964,6 +965,16 @@ const Site sites[SITES] = {
     [FOX_DEN] = {SNOW_FAIR, -13.78f, 11.26f, 0xffb462, "Something stirring", ""},
     [YARD_GATE] = {OWLHOLD, -8.84f, 7.12f, 0xf7c077, "The west yard   /   Warden trials", ""},
     [DRILL_OUT] = {DRILL_YARD, 0, -8.48f, 0xffc55e, "Back into Owlhold", ""},
+    [TOWN_FLAG] = {SHIP_DECK, -3.92f, -10.74f, 0x86deff, "Pennant  /  Sail to Trestle", ""},
+    [PILE_PIER] = {TRESTLE, 0, -21.41f, 0xffcf85, "Back to the Long Table", ""},
+    [NETTY] = {TRESTLE, -6.6f, -12.42f, 0xff8684, "Netty  /  Post runner", ""},
+    [VENN] = {TRESTLE, 6.6f, -12.42f, 0xffdb9b, "Venn  /  Boatbuilder", ""},
+    [EBB_SLIP] = {TRESTLE, -11.25f, 0, 0x8de9ff, "West steps  /  Low water", ""},
+    [FLOOD_SLIP] = {TRESTLE, 11.25f, 0, 0xfdeba6, "Fish market  /  High water", ""},
+    [PAINT_TIN] = {TRESTLE, 16.5f, 12.1f, 0x95ceff, "The painter's tin", ""},
+    [TIDE_BELL] = {TRESTLE, 0, 6.5f, 0xffda6d, "Tide bell  /  Change the tide", ""},
+    [BUNTING] = {TRESTLE, -16.5f, 12.1f, 0xfb8088, "Red thread  /  Free scraps", ""},
+    [SHIP_NAMES] = {TRESTLE, 0, 18.3f, 0xffdea4, "Boat on the stocks", ""},
     [SAND_CHART] = {SHIP_DECK, -2.94f, 9.52f, 0xffcd68, "Chart  /  Sail to Sundrift", ""},
     [SAND_PIER] = {SUNDRIFT, 0, -34.39f, 0xffdf89, "Back to the Long Table", ""},
     [TAVI] = {SUNDRIFT, 6.0f, -24.65f, 0xb2fbff, "Tavi  /  Clock mender", ""},
@@ -1877,5 +1888,5 @@ Site liveSite(const Game *g, int id) {
     return s;
 }
 bool openAir(int area) {
-    return area == SUNDRIFT || area == TALLRAIN || area == SHIP_DECK || area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == OSIER_TOWN || area == SNOW_FAIR || area == HOP_HILL || area == OLD_ROAD || area == WARM_ROCK || area == BACK_YARD || area == HIGH_TIDE || hollowOf(area) >= 0;
+    return area == TRESTLE || area == SUNDRIFT || area == TALLRAIN || area == SHIP_DECK || area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == OSIER_TOWN || area == SNOW_FAIR || area == HOP_HILL || area == OLD_ROAD || area == WARM_ROCK || area == BACK_YARD || area == HIGH_TIDE || hollowOf(area) >= 0;
 }

@@ -342,14 +342,22 @@ static Save visitorForPortrait(int k, int who) {
     Save p = everywhere;
     p.area = sites[who].area;
     p.clock = 12000;
-    if (who == PINDA || who == TAVI) {
+    if (who == PINDA || who == TAVI || who == NETTY || who == VENN) {
         p.lamps = LAMPS_KEPT;
         p.passage = CASE_BEGUN | RIGGED | FED_CREW | ADRIFT | GUESSED_WEIGHT | NEEDLE_TEST |
                     TRUE_NORTH | ROUND_SPIT | FIRST_VOYAGE | IRON_DRAW | KEPT_COURSE | 63u * CASE_NOTE;
         p.tallrain = SAILED_EAST;
-        if (who == TAVI) {
+        if (who != PINDA) {
             p.tallrain |= FERRY_SHEET | TALL_CHART | THREE_MUFFLES | NEW_CHANNEL | FERRY_HOME;
             p.sundrift = FOUND_SANDS;
+        }
+        if (who == NETTY || who == VENN) {
+            // Both conversations follow the case. Earlier interactions
+            // open the casebook instead of a portrait.
+            p.sundrift |= MET_TAVI | TWIN_SHADE | UNDER_SAND | LATCH_FOUR | SPARE_TOOTH | LAMP_GARDEN;
+            p.quay = CASE_BEGUN | 63u * CASE_NOTE | QUAY_LINKS | HOUSE_THEORY |
+                     RED_THREAD | NAMES_DRY | NAME_PROW;
+            checkedView(validQuay(&p));
         }
         checkedView(validVoyage(&p) && validRain(&p) && validSands(&p) && folkAbout(&p, k));
     }
@@ -414,7 +422,7 @@ static bool seeGardener(const Game *g) {
     fprintf(stderr, "Glasshouse curls %d coat %d eyes %d and %d\n", hair, coat, eyes[0], eyes[1]);
     return false;
 }
-// The two first visits have their own cameras and questions. Look for
+// The first visits and the post-launch visits use their own cameras. Look for
 // the face, an open eye on each side and the scarf or apron below it on
 // the composited surface. A page change alone cannot pass this test.
 static bool seeSailor(int who) {
@@ -423,18 +431,21 @@ static bool seeSailor(int who) {
     ReadPixels(247, 480 - 272, W, H, GL_RGBA, GL_UNSIGNED_BYTE, ink);
     int skin = 0, cloth = 0, eyes[2] = {0};
     bool map = who == PINDA;
-    int middle = map ? 338 : 313;
+    int middle = map ? 338 : who == TAVI ? 313 : who == NETTY ? 333 : 326;
     for (int y = 0; y < H; y++)
         for (int x = 0; x < W; x++) {
             const unsigned char *c = ink[y][x];
             int i = x + 247, j = 271 - y, r = c[0], g = c[1], b = c[2];
             if (i >= middle - 28 && i < middle + 28 && j >= 122 && j < 185 &&
-                r > 165 && r > g + 22 && r > b + 30 && g > 82)
+                r > (who == NETTY || who == VENN ? 86 : 165) && r > g + 22 &&
+                r > b + 30 && g > (who == NETTY || who == VENN ? 45 : 82))
                 skin++;
-            if (i >= middle - 33 && i < middle + 33 && j >= (map ? 145 : 137) &&
+            if (i >= middle - 33 && i < middle + 33 && j >= (map ? 145 : who == TAVI ? 137 : 121) &&
                 j < 164 && b > 128 && g > 145 && r > 130 && b + 18 > r)
                 eyes[i >= middle]++;
-            if (j >= 202 && j < 270 && (map ? b > 85 && g > 80 && r + 38 < b && r + 38 < g
+            if (j >= 202 && j < 270 && (who == NETTY ? b > 53 && g > 53 && b > r*2 && g > r*2
+                         : who == VENN ? r > 75 && r > g+26 && g > b+8 && b < 98
+                         : map ? b > 85 && g > 80 && r + 38 < b && r + 38 < g
                                              : r > 125 && r > g + 50 && g > b + 16 && b < 107))
                 cloth++;
         }
@@ -469,12 +480,14 @@ static void helloAll(int from, int to) {
             interact(&h, who);
             said = who == PINDA ? h.page == RAIN_PAGE && h.rain.mode == RAIN_ASK
                    : who == TAVI ? h.page == SAND_PAGE && h.sand.mode == SAND_INTRO
+                   : who == VENN ? h.page == QUAY_PAGE && h.quay.mode == QUAY_SEW
+                   : who == NETTY ? h.page == TALK && h.dialog == NETTY && (h.p.quay & NETTY_ROUND)
                                  : h.page == TALK;
             if (said && getenv("SEEN")) { // Every way up to them, and no pictures
                 __real_frame(&h);
                 __real_frame(&h);
                 bool visible = who == CRESS ? seeGardener(&h)
-                             : who == PINDA || who == TAVI ? seeSailor(who)
+                             : who == PINDA || who == TAVI || who == NETTY || who == VENN ? seeSailor(who)
                              : heartToHeart || who == NELLS_WINDOW; // Nobody lives in the window
                 if (!visible)
                     fprintf(stderr, "HIDDEN %d %s from %.2f\n", k, s->name, turn), exit(1);
@@ -483,9 +496,10 @@ static void helloAll(int from, int to) {
             }
         }
         if (!said) {
-            if ((who == PINDA || who == TAVI) && getenv("SEEN")) {
+            if ((who == PINDA || who == TAVI || who == NETTY || who == VENN) && getenv("SEEN")) {
                 checkedView(ways > 0);
-                fprintf(stderr, "CROSSING %s %d approaches\n", who == PINDA ? "Pinda" : "Tavi", ways);
+                fprintf(stderr, "CROSSING %s %d approaches\n", who == PINDA ? "Pinda" :
+                        who == TAVI ? "Tavi" : who == NETTY ? "Netty" : "Venn", ways);
             }
             if (who == CRESS && getenv("SEEN")) {
                 checkedView(ways > 0);

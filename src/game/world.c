@@ -114,6 +114,8 @@ float duneHeight(float x, float z) {
     return high + rise + lip;
 }
 float surface(int area, float x, float z) {
+    if (area == TRESTLE)
+        return 0;
     if (area == SUNDRIFT)
         return duneHeight(x, z);
     if (area == UNDERGLASS)
@@ -579,6 +581,16 @@ static const Fixture fixtures[] = {
     {SNOW_FAIR, BELL_POLE, 10.4f, 3.6f, .7f, 0, 4.8f},
     {SNOW_FAIR, NUTMEG, -3.6f, -14, .3f, 0, 1.6f},
     {FIELD, SALT_TENDER, 13.68f, -707.34f, 1.51f, .641f, .96f},
+    // The rails and both moorings are out over the water. The house
+    // changes position, but the ring of walkable planks is always dry.
+    {TRESTLE, -1, 0, 0, 10.53f, 5.27f, .92f},
+    {TRESTLE, -1, 0, -22.66f, 21, .26f, .94f},
+    {TRESTLE, NETTY, -6.6f, -11.82f, .35f, 0, 1.78f},
+    {TRESTLE, VENN, 6.6f, -11.82f, .35f, 0, 1.85f},
+    {TRESTLE, TIDE_BELL, 0, 5.74f, .68f, .48f, 2.37f},
+    {TRESTLE, PAINT_TIN, 16.5f, 13.12f, 1.14f, .74f, 1.22f},
+    {TRESTLE, BUNTING, -16.5f, 13.12f, 1.14f, .74f, 1.22f},
+    {TRESTLE, SHIP_NAMES, 0, 20.5f, 5.2f, 1.44f, 2.11f},
     {SHIP_DECK, SAND_CHART, -3.23f, 10.31f, .946f, .445f, 1.27f},
     // The shelves behind the stalls, canopy poles, palm trunks and wharf.
     {SUNDRIFT, -1, 6.22f, -21.739f, 3.336f, .52f, 2.86f},

@@ -270,6 +270,10 @@ static void menu(Game *g, Cmd c) {
         potChoiceInput(g, c.hit);
         return;
     }
+    if (g->page == QUAY_PAGE) {
+        quayInput(g, c);
+        return;
+    }
     if (g->page == SAND_PAGE) {
         sandInput(g, c);
         return;

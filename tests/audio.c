@@ -187,6 +187,17 @@ static void soundChecks(void) {
     willow.mill.mode = MILL_ANSWER;
     willow.p.school = WILLOW_ROOTS;
     assert(listenTo(&willow).theme == M_WILLOWS);
+    Game slip = {.page = PLAY, .p = {.area=TRESTLE,.quay=CASE_BEGUN}};
+    assert(listenTo(&slip).theme == M_TIDEHOUSE);
+    float ebb = listenTo(&slip).water, quiet = listenTo(&slip).wind;
+    slip.p.quay |= FLOOD_UP;
+    assert(listenTo(&slip).water > ebb);
+    slip.p.quay |= NAME_OARS;
+    slip.page = QUAY_PAGE;
+    slip.quay.mode = QUAY_CAST;
+    assert(listenTo(&slip).theme == M_ALLHANDS && listenTo(&slip).wind > quiet);
+    slip.p.quay ^= NAME_OARS | NAME_PROW;
+    assert(listenTo(&slip).theme == M_ALLHANDS);
     Game sun = {.p = {.area=SUNDRIFT,.z=-33}, .page=PLAY};
     assert(listenTo(&sun).theme == M_TWOGLOVES && listenTo(&sun).water > .3f);
     sun.p.z = -18;

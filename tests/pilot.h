@@ -169,6 +169,8 @@ void hammerWalk(bool fight);
 void hammerChecks(void);
 void thursdayWalk(bool fromScratch);
 void thursdayChecks(void);
+void quayChecks(void);
+void quayWalk(bool late);
 void gardenChecks(void);
 void quietFerry(void);
 void gardenWalk(bool late);

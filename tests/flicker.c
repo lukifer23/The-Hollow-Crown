@@ -1563,6 +1563,48 @@ int main(int argc, char **argv) {
             places_++;
         }
     }
+    if (MINE(348)) {
+        // Both directions, the loose door and a mark tied to the fixed ring.
+        for (int tide = 0; tide < 2; ++tide)
+            for (int i = 0; i <= 12; ++i) {
+                country = TRESTLE;
+                wide = PILE_X;
+                deep = PILE_Z;
+                unsigned k = CASE_BEGUN | (tide ? FLOOD_UP : 0) |
+                             (i % 2 ? MARK_DOOR : MARK_RING | (tide ? 0 : MARKED_EAST));
+                g = (Game){.page=QUAY_PAGE, .poseTime=37*i,
+                           .p={.area=TRESTLE,.hp=100,.quay=k},
+                           .quay={.mode=QUAY_CHANGE,.age=i*10}};
+                nv = printCount = 0;
+                room(country);
+                int bare = nv;
+                assert(trestleCamera(&g));
+                assert(nv > bare && nv < 35500*3);
+                scan("House on rails",false,one?6:0);
+                places_++;
+            }
+    }
+    if (MINE(349)) {
+        const int views[] = {QUAY_OUT, QUAY_WATCH, QUAY_SHOP, QUAY_PAY, QUAY_SEW, QUAY_LOFT,
+            QUAY_TIE, QUAY_KNOT, QUAY_ROLL, QUAY_CHOOSE, QUAY_CHECK, QUAY_LAUNCH, QUAY_CAST,
+            QUAY_CAST, QUAY_CAST, QUAY_LANDED};
+        for (int tide = 0; tide < 2; ++tide)
+            for (int i = 0; i < COUNT(views); i++) {
+                country = views[i] == QUAY_OUT ? SHIP_DECK : TRESTLE;
+                wide = deep = 32;
+                g = (Game){.page=QUAY_PAGE,.poseTime=53*i,.quay={.mode=views[i],.lane=i%3,
+                        .flight=i%3 * 10, .aim=2, .tick=i*43}, .p={.area=country,.hp=100,
+                        .quay=(tide?FLOOD_UP:0) | (i==7?MARK_RING:i==8?MARK_DOOR:
+                               i>=11?PENNANT_ON|(tide?NAME_PROW:NAME_OARS):0)}};
+                nv = printCount = 0;
+                room(country);
+                int bare = nv;
+                assert(trestleCamera(&g));
+                assert(nv > bare && nv < 35500*3);
+                scan("The naming",false,one?6:0);
+                places_++;
+            }
+    }
     fflush(stdout);
     assert(!one || scans > 0); // A misspelled or stale probe must not pass.
     assert(!failed);

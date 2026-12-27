@@ -23,6 +23,7 @@
 #include "passage.h"
 #include "tallrain.h"
 #include "sundrift.h"
+#include "trestle.h"
 #include "whatnext.h"
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
@@ -170,7 +171,8 @@ enum {
     THURSDAY,   // Knot and the traveling fair
     SHIP_PAGE,  // A ship with a kitchen
     RAIN_PAGE,  // Follow the bells inland from the Long Table
-    SAND_PAGE   // One minute between the two shifts
+    SAND_PAGE,  // One minute between the two shifts
+    QUAY_PAGE   // Two Doors Down
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -247,6 +249,7 @@ enum {
     Q_VOYAGE = 69,
     Q_TALLRAIN = 70,
     Q_SUNDRIFT = 71,
+    Q_TRESTLE = 72,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -486,6 +489,7 @@ enum {
     TALLRAIN = 131,
     SUNDRIFT = 132,
     UNDERGLASS = 133,
+    TRESTLE = 134,
     AREAS
 };
 typedef struct {
@@ -1350,7 +1354,9 @@ enum {
     BELL_GROVE, RESIN_TREE, WATER_STAIR, FERRY_POST, RAIN_LEDGE,
     SAND_CHART, SAND_PIER, TAVI, DIAL_FIVE, DIAL_THREE, SHADE_WELL, MARKET_BED, AWNING_STAIR,
     WELL_LADDER, WATER_HANDLES, LAMP_STAIR, TOOTH_BENCH, LONG_MINUTE, LAMP_BED,
-    LAST_SITE = LAMP_BED,
+    TOWN_FLAG, PILE_PIER, NETTY, VENN, EBB_SLIP, FLOOD_SLIP, PAINT_TIN, TIDE_BELL,
+    BUNTING, SHIP_NAMES,
+    LAST_SITE = SHIP_NAMES,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1691,6 +1697,7 @@ typedef struct {
     ShipWatch helm;
     Rainbook rain;
     Sandbook sand;
+    Quaybook quay;
     Tambour drum;
     Casts magic;
     NightWalk nightWalk;
@@ -2068,6 +2075,25 @@ int mailCount(const Save *p);
 bool schoolOpen(const Save *p);
 bool validSchool(const Save *p);
 int pitchCost(const Save *p);
+bool quayOpen(const Save *p);
+bool validQuay(const Save *p);
+bool quayReady(const Save *p);
+bool quayPairable(const Save *p);
+const Chapter *quayChapter(const Save *p);
+const Task *quayTask(const Save *p, int quest);
+const char *quayHint(const Save *p, int quest);
+const char *quayVisit(Game *g, int site);
+const char *quayAsk(Game *g, int site);
+void quayInput(Game *g, Cmd c);
+void quayFile(Game *g, bool book);
+void quayNote(Game *g, int row);
+int quayMatch(int a, int b);
+void slipInput(Game *g, Cmd c);
+const char *slipText(const Game *g);
+extern const CaseNote slipNotes[SLIP_NOTES];
+int ribbonCost(const Save *p);
+int loadedSlip(const Save *p);
+int ribbonSlip(const Save *p);
 bool sandOpen(const Save *p);
 bool validSands(const Save *p);
 const Chapter *sandChapter(const Save *p);

@@ -253,6 +253,10 @@ Soundscape listenTo(const Game *g) {
         s.theme = M_ROUNDWEGO;
         s.wind = .2f + .02f * clamp(g->winds.speed, 0, 22) + .08f * fabsf(g->winds.drift);
         s.birds = 0;
+    } else if (a == TRESTLE) {
+        s.theme = p->quay & BOAT_NAMED ? M_ALLHANDS : M_TIDEHOUSE;
+        s.water = p->quay & FLOOD_UP ? .49f : .24f;
+        s.wind = g->page == QUAY_PAGE && g->quay.mode == QUAY_CAST ? .36f : .17f;
     } else if (a == SUNDRIFT) {
         s.theme = M_TWOGLOVES;
         s.wind = .23f;
@@ -611,7 +615,9 @@ Soundscape listenTo(const Game *g) {
             s.theme=M_BACKTOSHOW;
     }
     if (g->page == CASE_PAGE) {
-        if (g->file.kind == BEARING_FILE)
+        if (g->file.kind == SLIP_FILE)
+            s.theme = p->quay & BOAT_NAMED ? M_ALLHANDS : M_TIDEHOUSE;
+        else if (g->file.kind == BEARING_FILE)
             s.theme = p->passage & TRUE_NORTH ? M_OFFING : M_WEIGHER;
         else if (g->file.kind == SALT_FILE)
             s.theme = p->thirdCup & MAUD_SAFE ? M_FOURTHSEAT : M_WEIGHER;

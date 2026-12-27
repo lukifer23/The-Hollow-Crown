@@ -18,6 +18,8 @@ The [schools](magic.md) use 0x200083 before both clocks. Require actual visits a
 
 [Sundrift](../../src/game/sundrift.h) takes 24 bits at 0x200091. Zero omits the field. The river must already have a ferry home. The two waterlines share five bits, four times the tall level plus the short level. Store on leaving the handles or catching a level. The optional star requires six moves in one sitting from empty without a Frost pour. Turning a dial, following a hint, taking tea and passing the sugar never write. [Validation](../../src/game/sundrift.c) checks the order of discoveries, one garden, reachable levels, lens and blossom. Keep 0x200090 and 0x200092 unknown. [The 1.47 fixture](../../tests/fixtures/river-147.hex) is synthetic.
 
+[Trestle](../../src/game/trestle.h) uses 27 bits at 0x200093 after either garden. Zero omits the field. Keep 0x200092 and 0x200094 unknown. The tide is local. A bow on the ring remembers the original landing. A bow on the door follows the shop. [Validation](../../src/game/slip.c) requires the notes behind each comparison, two comparisons for the theory, a single marker, a dry roll before either naming and a sewn tail before wearing it. Wind, aim and missed throws belong to the current attempt. The two case awards, first line reward and naming choice persist. [Previous traveler](../../tests/fixtures/garden-148.hex) is synthetic.
+
 ## Commit path
 
 1. A simulation change raises a save request. [finishSave](../../src/game/loop.c) indexes the book and takes a safe profile snapshot. The snapshot must be safe to resume after a ride, trip, fight or puzzle is interrupted.

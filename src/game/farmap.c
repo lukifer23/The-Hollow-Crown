@@ -270,7 +270,7 @@ int farState(const Save *p, int i) {
 int farStopOf(int area) {
     if (area == DROWNED_STAGE || area == NURSERY)
         return MAP_OSIER;
-    if (area == SUNDRIFT || area == UNDERGLASS || area == TALLRAIN || area == WEIGH_HOUSE || aboardShip(area))
+    if (area == TRESTLE || area == SUNDRIFT || area == UNDERGLASS || area == TALLRAIN || area == WEIGH_HOUSE || aboardShip(area))
         return farStopOf(FIELD);
     if (area == DRILL_YARD)
         return MAP_OWLHOLD;

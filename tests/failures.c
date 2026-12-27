@@ -349,6 +349,96 @@ static void fairWrites(const CardIssue expected[]) {
 // payment, a drawing or a return trip must leave one coherent generation.
 // Follow a real ferry save down the well. At every failure, preserve one
 // whole generation, including both glasses and the first-clear payment.
+// Interrupt the purchase as well as the free path. A failed sync may
+// leave the new bank visible. Never retain just the payment or just the
+// reward, including the first moving catch and a change of equipment.
+static void quayWrites(const CardIssue expected[], Save before, bool paid) {
+    enum { LAND, CLUE, DECIDE, THREAD, RING, UNDO, KNOT, TIDE, ROLL, LETTERS,
+           FIT, UNFIT, REFIT, LINES, STEPS };
+    Game t;
+    init(&t);
+    t.slot = 2;
+    assert(quayOpen(&before) && !before.quay);
+    before.gold = paid ? 3 : 0;
+    assert(ribbonCost(&before) == 3);
+    int xp = before.xp;
+    for (int act = 0; act < STEPS; ++act) {
+        if (act == DECIDE)
+            before.quay |= 63u * CASE_NOTE | QUAY_LINKS;
+        Save after = {0};
+        for (int i = FULL; i <= DIRECTORY_SYNC; ++i) {
+            assert(valid(&before) && writeSave(2, &before));
+            resume(&t, before);
+            t.page = QUAY_PAGE;
+            Quaybook *s = &t.quay;
+            *s = (Quaybook){0};
+            switch (act) {
+            case LAND:    s->mode = QUAY_OUT; break;
+            case CLUE:    quayNote(&t, FIRST_SHAVING); break;
+            case DECIDE:
+                quayFile(&t, false);
+                t.file.mode = FILE_NAME;
+                t.file.point = 2;
+                slipInput(&t, (Cmd){.hit = A});
+                break;
+            case THREAD:  s->mode = paid ? QUAY_PAY : QUAY_LOFT; break;
+            case RING:    s->mode = QUAY_TIE; s->row = 1; break;
+            case UNDO:    s->mode = QUAY_KNOT; break;
+            case KNOT:    s->mode = QUAY_TIE; break;
+            case TIDE:    s->mode = QUAY_WATCH; break;
+            case ROLL:    s->mode = QUAY_ROLL; break;
+            case LETTERS: s->mode = QUAY_CHECK; s->row = paid; break;
+            case FIT:
+            case UNFIT:
+            case REFIT:   s->mode = QUAY_SEW; break;
+            case LINES:
+                s->mode = QUAY_CAST;
+                s->lane = 2;
+                s->flight = 1;
+                s->practice = !paid;
+                // Crosswind to port. Aim two spans to starboard as
+                // the third skiff comes through the middle.
+                for (; s->tick < ROW_TICKS && rowlock(s, 1); s->tick++) {}
+                assert(s->tick < ROW_TICKS);
+                s->aim = 2;
+                break;
+            }
+            if (act != CLUE && act != DECIDE)
+                quayInput(&t, (Cmd){.hit = A});
+            after = t.p;
+            assert(t.save && valid(&after) && before.quay != after.quay);
+            assert(after.xp == xp + (act < ROLL ? 0 : act == ROLL ? 45 : act < LINES ? 105 : 125));
+            assert(after.gold == (paid && act < THREAD ? 3 : 0));
+            assert(after.sundrift == before.sundrift && after.passage == before.passage);
+            failure = i;
+            finishSave(&t);
+            assert(!t.saved && t.card == (i == DIRECTORY_SYNC ? CARD_IO : expected[i]));
+            failure = OK;
+            for (int pass = 0; pass < 2; ++pass) {
+                Save disk;
+                if (pass) {
+                    t.save = 3;
+                    finishSave(&t);
+                    assert(t.card == CARD_OK);
+                }
+                assert(load(2, &disk) == SLOT_READY);
+                const Save *kept = disk.quay == after.quay ? &after : &before;
+                assert(pass ? kept == &after : (kept == &before || i == DIRECTORY_SYNC));
+                assert(disk.quay == kept->quay && disk.area == kept->area &&
+                       disk.xp == kept->xp && disk.gold == kept->gold &&
+                       disk.tracked == kept->tracked && disk.passage == kept->passage &&
+                       disk.tallrain == kept->tallrain && disk.sundrift == kept->sundrift);
+            }
+        }
+        before = after;
+    }
+    assert(completed(&before, Q_TRESTLE) && before.quay & LINE_HAND);
+    assert(!!(before.quay & LINE_STAR) == paid && !!(before.quay & THREAD_PAID) == paid);
+    assert((before.quay & BOAT_NAMED) == (paid ? NAME_OARS : NAME_PROW));
+    printf("PASS %s thread, tide mark, naming and line through seven failures and retries each\n",
+           paid ? "paid" : "free");
+}
+
 static void gardenWrites(const CardIssue expected[], Save before, bool lamp) {
     enum { LAND, GLOVES, WEST, EAST, WELL, LINES, DRAWER, WHEEL, TOOTH, GARDEN,
            TOOL, FIT, UNFIT, SHARE, STEPS };
@@ -424,6 +514,7 @@ static void gardenWrites(const CardIssue expected[], Save before, bool lamp) {
     assert((before.sundrift & GARDEN_FLOW) == (lamp ? LAMP_GARDEN : SUN_GARDEN));
     assert((before.sundrift & WATER_LINES) == 19u*CUP_LEVEL && !(before.sundrift & LENS_FITTED));
     assert((before.sundrift & (LENS_SET | GARDEN_STORY)) == (LENS_SET | GARDEN_STORY));
+    quayWrites(expected, before, lamp);
     printf("PASS both waterlines, %s garden and lens through seven failures and retries each\n",
            lamp ? "lamp" : "market");
 }

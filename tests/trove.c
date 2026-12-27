@@ -61,7 +61,10 @@ static bool windAgain(float x, float z, int tries) {
         for (int i = 0; i < 4; i++) {
             int n = k + by[i];
             if ((unsigned)n >= PAPER * PAPER || from[n] >= 0 || (i < 2 && n / PAPER != k / PAPER) ||
-                (blocked(CELL(n)) && dist(CELL(n).x - here.x, CELL(n).z - here.z) > .9f)) // Somebody's elbow doesn't count
+                // The first walk can start inside the paper's broad margin.
+                // On a retry go round even the first neighbor. Walking straight
+                // across a colliding post a second time won't shift the post.
+                (blocked(CELL(n)) && (tries || dist(CELL(n).x - here.x, CELL(n).z - here.z) > .9f))) // Somebody's elbow doesn't count
                 continue;
             from[n] = k;
             queue[tail++] = n;
@@ -105,7 +108,7 @@ static void visitAt(int site, Site there) {
         travelTo(site);
     // The far shores have their own skies and no overland route. Their
     // opposite landings can still be farther apart than our 40 m local search.
-    else if ((outside(s->area) || s->area == TALLRAIN || s->area == SUNDRIFT) && dist(g.p.x - s->x, g.p.z - s->z) > 14) {
+    else if ((outside(s->area) || s->area == TALLRAIN || s->area == SUNDRIFT || s->area == TRESTLE) && dist(g.p.x - s->x, g.p.z - s->z) > 14) {
         followSpot(&g, site);
         approach(site, 11, NULL);
     }

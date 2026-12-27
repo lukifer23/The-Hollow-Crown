@@ -18,15 +18,16 @@ for first in range(0, PAGES, 32):
     hidden = [line for line in run.stderr.splitlines() if line.startswith("HIDDEN")]
     assert not hidden and run.returncode == 0, hidden or run.stderr[-400:]
     angles += re.findall(r"^GLASSHOUSE (\d+) approaches", run.stderr, re.M)
-    crossings += re.findall(r"^CROSSING (Pinda|Tavi) (\d+) approaches", run.stderr, re.M)
+    crossings += re.findall(r"^CROSSING (Pinda|Tavi|Netty|Venn) (\d+) approaches", run.stderr, re.M)
     seen += re.findall(r"^SEEN \d+ (.*)", run.stderr, re.M)
     busy += re.findall(r"^QUIET \d+ (.*)", run.stderr, re.M)
 # Some people ask you something first, or only come on their own morning.
 assert len(seen) + len(busy) == PAGES and len(busy) <= 13, busy
-assert sorted(name for name, _ in crossings) == ["Pinda", "Tavi"]
+assert sorted(name for name, _ in crossings) == ["Netty", "Pinda", "Tavi", "Venn"]
 assert all(int(count) > 0 for _, count in crossings)
 assert "Tavi  /  Clock mender" in seen and "Pinda  /  Map seller" in seen
-print("PASS first greetings by sea", crossings)
+assert "Netty  /  Post runner" in seen and "Venn  /  Boatbuilder" in seen
+print("PASS greetings by sea", crossings)
 assert len(angles) == 1 and int(angles[0]) > 0 and "Cress  /  Gardener" in seen
 assert "Talla  /  Smith" in seen
 print(f"PASS Cress at the glasshouse from {angles[0]} approaches and Talla before the forge opens")

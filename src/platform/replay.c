@@ -213,16 +213,20 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == FIELD && s.hop == p->hop && cinderGrown(&s) && lessonsPassed(&s) && sideDone(&s, SIDE_LESSONS) && s.gold == p->gold && s.xp == p->xp && valid(p);
     if (!strcmp(name, "postroads")) // Nine lamps, six letters, and somebody a long way off
         return s.area == OLD_ROAD && s.post == p->post && s.post == POST_BITS && completed(&s, Q_POST) && s.gold == p->gold && s.xp == p->xp && valid(p);
-    if (!strcmp(name, "sundrift")) {
+    if (!strcmp(name, "sundrift") || !strcmp(name, "trestle")) {
+        bool port = !strcmp(name, "trestle");
+        unsigned town = CASE_BEGUN | 15u * CASE_NOTE | WEST_PRINT | EAST_PRINT | HOUSE_THEORY |
+                        RED_THREAD | NAMES_DRY | NAME_PROW | NETTY_ROUND | PLUM_LOG | PENNANT_SEWN | LINE_HAND;
         unsigned garden = FOUND_SANDS | MET_TAVI | TWIN_SHADE | UNDER_SAND | LATCH_TWO | LATCH_FOUR |
                           SPARE_TOOTH | SUN_GARDEN | TAVI_SAT | SHORT_POUR | GARDEN_STORY |
                           GARDEN_PLUM | LENS_FOUND | LENS_SET | LENS_FITTED | 19u * CUP_LEVEL;
-        return s.area == FIELD && s.tracked == Q_SUNDRIFT && p->tracked == s.tracked &&
+        return s.area == FIELD && s.tracked == (port ? Q_TRESTLE : Q_SUNDRIFT) && p->tracked == s.tracked &&
+               s.quay == (port ? town : 0) && s.quay == p->quay && completed(&s, Q_TRESTLE) == port &&
                s.passage == p->passage && completed(&s,Q_VOYAGE) && completed(&s,Q_TERN) &&
                completed(&s,Q_TALLRAIN) && (s.tallrain & THREE_MUFFLES) == THREE_MUFFLES &&
                !(s.tallrain & (TIDE_LESSON | SHOES_ON | CAUGHT_ECHO)) && s.tallrain == p->tallrain &&
                s.sundrift == garden && p->sundrift == garden && completed(&s, Q_SUNDRIFT) &&
-               !s.school && s.xp == 368 && s.xp == p->xp && !s.gold && !p->gold && valid(p);
+               !s.school && s.xp == (port ? 493 : 368) && s.xp == p->xp && !s.gold && !p->gold && valid(p);
     }
     if (!strcmp(name, "tallrain")) {
         unsigned awards = SAILED_EAST | FERRY_SHEET | TALL_CHART | NEW_CHANNEL | FERRY_HOME |
@@ -608,14 +612,14 @@ bool verifyRun(const Game *g, const char *name) {
                roostGuest(&s) == KIND_FIZZ && s.sunrises == 17 && !roostTray(&s) && completed(&s, Q_PEAK) &&
                s.post == POST_BITS && s.warm == WARM_BITS && s.kinds == KIND_BITS && s.winds == p->winds && s.winds & WINDS_TOLD && s.peak == p->peak && s.peak & PEAK_TOLD &&
                s.loft == p->loft && completed(&s, Q_CROSS) && s.loft & GOLD_THREAD && s.shuttleTime &&
-               s.gooseTime && s.gooseTime == p->gooseTime && s.shuttleTime == p->shuttleTime && s.hop == p->hop && s.xp == 2956 + 280 + 320 + 320 + 340 + 375 + 480 + 445 + 660 + 525 + 469 + 335 + 405 + 305 + 215 + 390 + 100 + 110 + 170 + 20 + 90 + 5 + 105 + 5 + 155 + 180 + 75 + 25 + 5 + 65 + 20 + 85 + 3 * 10 + 85 + 120 + 3 * skiesTold(&s) + 2 * newsHeard(&s) + (s.march & WALKED_ROUND ? 24 : 0) && !memcmp(s.news, p->news, sizeof s.news) && s.amber == p->amber &&
+               s.gooseTime && s.gooseTime == p->gooseTime && s.shuttleTime == p->shuttleTime && s.hop == p->hop && s.xp == 2956 + 280 + 320 + 320 + 340 + 375 + 480 + 445 + 660 + 525 + 469 + 335 + 405 + 305 + 215 + 390 + 100 + 110 + 170 + 20 + 90 + 5 + 105 + 5 + 155 + 180 + 75 + 25 + 5 + 65 + 20 + 85 + 3 * 10 + 85 + 120 + 45 + 60 + 20 + 3 * skiesTold(&s) + 2 * newsHeard(&s) + (s.march & WALKED_ROUND ? 24 : 0) && !memcmp(s.news, p->news, sizeof s.news) && s.amber == p->amber &&
                panGoods(s.amber, 0) == 18 && panGoods(s.amber, 1) == 37 &&
                (s.keeper & SOUND_HORN) && s.keeper == p->keeper && s.carriage == CART_OPEN &&
                s.chimes == CART_SONG && placedAt(&s, BARLEY_BOX) == SILL_FIRST + 1 &&
                s.watch == WATCH_RECORDS && p->watch == s.watch &&
                !memcmp(s.conversations, p->conversations, sizeof s.conversations) &&
                s.sail == SKY_BITS && s.teaSet == CUP_SUN && s.lamps == LAMPS_KEPT &&
-               metWriter(&s) && s.line == WIRE_ALL && p->line == s.line && s.gold == 44 + 105 + 105 + 115 + 125 + 140 + 80 + 90 + 100 + 60 - FIT_COST + 25 - SPOOL_PRICE + 30 + 20 - 5 &&
+               metWriter(&s) && s.line == WIRE_ALL && p->line == s.line && s.gold == 44 + 105 + 105 + 115 + 125 + 140 + 80 + 90 + 100 + 60 - FIT_COST + 25 - SPOOL_PRICE + 30 + 20 - 5 - 3 && s.gold == p->gold &&
                s.partnership == RUNS && freightRate(&s, RUNS) == 29 && s.cordial == 1 &&
                s.till == p->till && s.till >= DAY_TICKS && s.dispatch == p->dispatch &&
                s.stitching.sign == SIGN_KETTLE && p->stitching.sign == SIGN_KETTLE &&
@@ -636,13 +640,18 @@ bool verifyRun(const Game *g, const char *name) {
                (s.riverCase & (CASE_TOR | CASE_SEEN)) == (CASE_TOR | CASE_SEEN) &&
                !(s.riverCase & (CASE_STEP | CASE_SPAR | CASE_CART | CASE_SWEET)) &&
                s.minuteCase == p->minuteCase && completed(&s, Q_MINUTE) && !(s.minuteCase & SIGN_BY_NAME) &&
-               westGuest(&s) == 3 && (s.minuteCase & TOOK_TEA) && s.tracked == Q_SUNDRIFT && p->tracked == s.tracked &&
+               westGuest(&s) == 3 && (s.minuteCase & TOOK_TEA) && s.tracked == Q_TRESTLE && p->tracked == s.tracked &&
+               s.quay == p->quay && completed(&s, Q_TRESTLE) &&
+               s.quay == (CASE_BEGUN | (CASE_NOTES & ~(1u << EAST_PAPER)) * CASE_NOTE |
+                          WEST_PRINT | SHOE_PRINT | FLOOD_UP | HOUSE_THEORY | RED_THREAD | COUNTER_THREAD |
+                          NAMES_DRY | NAME_OARS | NETTY_ROUND | PLUM_LOG | PENNANT_SEWN | PENNANT_ON |
+                          THREAD_PAID | LINE_HAND | LINE_STAR) &&
                s.sundrift == p->sundrift && completed(&s,Q_SUNDRIFT) &&
                s.sundrift == (FOUND_SANDS | MET_TAVI | TWIN_SHADE | UNDER_SAND | LATCH_ONE | LATCH_TWO | LATCH_FOUR |
                               SPARE_TOOTH | LAMP_GARDEN | TAVI_SAT | LENS_FOUND | LENS_SET | GARDEN_SHOOT |
                               GARDEN_STORY | GARDEN_PLUM | 11u * CUP_LEVEL) &&
                s.passage == p->passage && completed(&s,Q_VOYAGE) && !(s.passage & (BOW_COMPASS | WATCH_STAR)) &&
-               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 10287 &&
+               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 10412 &&
                (s.tallrain & (TIDE_LESSON | TIDE_KNOT)) == (TIDE_LESSON | FAST_KNOT) &&
                s.tallrain == p->tallrain && completed(&s,Q_TALLRAIN) && !(s.tallrain & CAUGHT_ECHO) &&
                (s.tallrain & (POD_BOUGHT | SHOES_ON | SAW_BEACON | FROST_STONE | VINE_PATH)) ==

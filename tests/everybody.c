@@ -119,6 +119,14 @@ static void sayHelloToAll(void) {
                 assert(validRain(&t.p) && folkAbout(&t.p, mender) && !folkMet(&t.p, mender));
             }
         }
+        if (sandOpen(&t.p) && !quayOpen(&t.p)) {
+            for (int k = 0; k < FOLK_PAGES; ++k)
+                if (everybody[k].site == TAVI && folkMet(&t.p, k)) {
+                    t.p.sundrift = FOUND_SANDS | MET_TAVI | TWIN_SHADE | UNDER_SAND |
+                                   LATCH_FOUR | SPARE_TOOTH | SUN_GARDEN;
+                    assert(validSands(&t.p) && quayOpen(&t.p));
+                }
+        }
         t.p.sunrises++; // Another day, another judge
         t.p.clock = 14 * 60 * MINUTE_TICKS;
     }

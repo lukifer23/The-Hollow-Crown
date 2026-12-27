@@ -489,6 +489,7 @@ static void (*const checks[])(void) = {
     shipChecks,
     rainChecks,
     gardenChecks,
+    quayChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -750,6 +751,12 @@ int main(int argc, char **argv) {
         marchWalk(true);
         keeperWalk(true, false);
         curtainWalk(true);
+    } else if (!strcmp(argv[2], "trestle")) {
+        ternWalk(false);
+        shipWalk(true);
+        quietFerry();
+        gardenWalk(false);
+        quayWalk(false);
     } else if (!strcmp(argv[2], "sundrift")) {
         ternWalk(false);
         shipWalk(true);
@@ -1401,6 +1408,36 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[2], "relocate")) {
         assert(load(0, &g.p) == SLOT_MOVED && valid(&g.p));
         assert(dist(g.p.x - 10, g.p.z + 12) < 5 && g.p.gold == 61 && g.p.stored == 1);
+    } else if (!strcmp(argv[2], "recoverCrossing")) {
+        assert(load(0, &g.p) == SLOT_RECOVERED && valid(&g.p) && !g.p.quay);
+        if (g.p.xp == 180)
+            assert(g.p.flags == 0x12ff && g.p.gold == 61 && g.p.stored == 1);
+        else {
+            assert(g.p.xp == 10287 && g.p.gold == 1021 && g.p.sundrift == 0xaeddff);
+            assert(samePages(finishedStories(&g.p), firstPages(72)));
+        }
+        return 0;
+    } else if (!strcmp(argv[2], "nettyTicket")) {
+        assert(load(0, &g.p) == SLOT_READY && valid(&g.p));
+        assert(g.p.xp == 10287 && g.p.gold == 1021 && g.p.tallrain == 0xfefeff && g.p.sundrift == 0xaeddff && !g.p.quay);
+        assert(samePages(finishedStories(&g.p), firstPages(72)));
+        assert(quayOpen(&g.p) && !hasLead(&g.p, Q_TRESTLE) && !laterBegun(&g.p, Q_TRESTLE));
+        assert(writeSave(0, &g.p) && load(0, &g.p) == SLOT_READY);
+        resume(&g, g.p);
+        assert(copyLead(&g, Q_TRESTLE) == Q_TRESTLE && hasLead(&g.p, Q_TRESTLE));
+        trackQuest(&g, Q_TRESTLE);
+        assert(goal(&g)->site == SALT_TENDER);
+        assert(!shipVisit(&g, SALT_TENDER) && g.helm.mode == SEA_SIGN);
+        passageInput(&g, (Cmd){.hit = A});
+        assert(g.save && g.p.area == SHIP_DECK && goal(&g)->site == TOWN_FLAG);
+        assert(!quayVisit(&g, TOWN_FLAG) && g.quay.mode == QUAY_OUT);
+        quayInput(&g, (Cmd){.hit = A});
+        assert(g.save && g.p.area == TRESTLE && goal(&g)->site == NETTY);
+        finishSave(&g);
+        assert(g.card == CARD_OK && load(0, &g.p) == SLOT_READY && valid(&g.p));
+        assert(g.p.area == TRESTLE && g.p.quay == CASE_BEGUN && g.p.sundrift == 0xaeddff && g.p.tracked == Q_TRESTLE);
+        assert(g.p.xp == 10287 && g.p.gold == 1021 && g.p.tallrain == 0xfefeff);
+        assert(g.p.passage == 0x426ff79 && samePages(finishedStories(&g.p), firstPages(72)));
     } else if (!strcmp(argv[2], "taviTicket")) {
         assert(load(0, &g.p) == SLOT_READY && valid(&g.p));
         assert(g.p.xp == 10167 && g.p.gold == 1021 && g.p.tallrain == 0xfefeff && !g.p.sundrift);

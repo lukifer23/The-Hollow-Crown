@@ -764,9 +764,26 @@ def sand_budget(rows):
     print("PASS sand and cistern counts, cold builds, hits and peaks", visits, high)
 
 
+def quay_budget(rows):
+    high = [0]*4
+    seen = builds = hits = 0
+    for row in rows:
+        if int(row["render_area"]) == 134:
+            seen += 1
+            builds += int(row["room_built"])
+            hits += int(row["room_hit"])
+            assert int(row["static_tris"]) and not int(row["gate_pending"])
+            for i, key in enumerate(("tris", "actor_tris", "calls", "room_bytes")):
+                high[i] = max(high[i], int(row[key]))
+        yield row
+    assert seen >= 3000 and builds == 1 and hits >= 6, (seen, builds, hits)
+    assert all(0 < x <= b for x,b in zip(high, (18600, 8000, 16, 405*1024))), high
+    print("PASS one build across both tides, frames, hits and peaks", seen, hits, high)
+
+
 def room_journey(frames):
     builds=hits=drops=0
-    for area,built,hit,drop in room_budget(with_nursery(fair_budget(ship_budget(grove_budget(sand_budget(frames), False), False), True), 1350)):
+    for area,built,hit,drop in room_budget(with_nursery(fair_budget(ship_budget(grove_budget(sand_budget(quay_budget(frames)), False), False), True), 1350)):
         builds+=built
         hits+=hit
         drops+=drop
@@ -804,11 +821,14 @@ case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGol
                 "aboveTheTeaJars", "theKitchenClock", "theCupboardMarch", "theLastTooth", "allSixtyNine",
                 "whereNorthLives", "fourPlacesSet", "allSeventy",
                 "shiningSix", "aFigHasStairs", "wrongClapper", "allSeventyOne",
-                "onTheLip", "aSecondFlower", "offUnderGlass", "allSeventyTwo"),
+                "onTheLip", "aSecondFlower", "offUnderGlass", "allSeventyTwo",
+                "aDryRoll", "aNameToEachOar", "throwAhead", "allSeventyThree"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True,metrics=room_journey)
 assert case["allSeventy"].tobytes() != case["allSixtyNine"].tobytes()
 assert case["allSeventyOne"].tobytes() != case["allSeventy"].tobytes()
+assert case["allSeventyThree"].tobytes() != case["allSeventyTwo"].tobytes()
 assert case["allSeventyTwo"].tobytes() != case["allSeventyOne"].tobytes()
+late_quay = {name: case[name] for name in ("aDryRoll", "aNameToEachOar", "throwAhead", "allSeventyThree")}
 late_garden = {name: case[name] for name in ("onTheLip", "aSecondFlower", "offUnderGlass", "allSeventyTwo")}
 late_river = {name: case[name] for name in ("shiningSix", "aFigHasStairs", "wrongClapper", "allSeventyOne")}
 music_box = {name: case[name] for name in ("aboveTheTeaJars", "theKitchenClock", "theCupboardMarch", "theLastTooth", "allSixtyNine")}
@@ -3018,6 +3038,48 @@ least(late_garden,"onTheLip",(67,168,137,274),clear_water,4330)
 least(late_garden,"aSecondFlower",(164,116,495,281),lambda r,g,b:b>151 and r>135 and b>g+19,440)
 least(late_garden,"allSeventyTwo",(111,297,466,338),new_metal,100)
 print("PASS the minute garden, clock hands, water levels, both meetings and the catch lens")
+
+
+quay = capture(("aPaperBoat bluePennant trestle highTrestle aDoorMissing theTwoSlips whatMoved "
+                "aBunBox ringStayed anEmptyRing aRedThread bowOnTheMove aDryRoll oneLongName "
+                "oneLessDoor aWindTail onePlankLeft throwAhead allThreeLines").split(),
+               width=480, route="build/trestle.txt", index="build/trestle-points.txt",
+               verify=True, metrics=lambda rows: list(room_budget(quay_budget(rows))))
+assert len({pic.tobytes() for pic in quay.values()}) == len(quay)
+
+# The thread must be visible above the choices. Keep the two possible
+# places to tie it legible, even on the opposite crossing at low tide.
+def thread_red(r, g, b):
+    return r > 120 and g < 80 and b < 75
+
+def house_blue(r, g, b):
+    return b > 75 and b > r+48 and b > g+22
+
+least(quay,"bluePennant",(94,77,558,231),house_blue,8000)
+least(quay,"anEmptyRing",(246,111,389,212),thread_red,700)
+least(quay,"aRedThread",(170,70,352,198),house_blue,4450)
+least(quay,"aDryRoll",(298,84,474,223),thread_red,1700)
+least(late_quay,"aDryRoll",(146,76,315,208),thread_red,1100)
+least(quay,"oneLessDoor",(250,203,358,285),thread_red,320)
+least(quay,"aWindTail",(252,68,418,239),lambda r,g,b:r>110 and b>r+13 and b>g+30,360)
+for stage in (quay, late_quay):
+    least(stage,"throwAhead",(26,108,592,233),house_blue,22000)
+    least(stage,"throwAhead",(84,278,568,316),lambda r,g,b:b>172 and g>174 and r<155,310)
+# The shipwrights' choice stays visible on the finished boat.
+def blade_red(r, g, b):
+    return r > 140 and r > 3*g and r > 3*b
+
+def brass_plate(r, g, b):
+    return r > 126 and 67 < g < 135 and b < 41
+
+blades = (137,102,553,180)
+plaque = (240,256,431,280)
+least(late_quay,"aNameToEachOar",blades,blade_red,1750)
+least(quay,"oneLongName",plaque,brass_plate,1100)
+assert pixels_in(late_quay["aNameToEachOar"],plaque,brass_plate) < 100
+assert pixels_in(quay["oneLongName"],blades,blade_red) < 100
+least(late_quay,"allSeventyThree",(111,297,466,338),new_metal,100)
+print("PASS the two landings, the marked door, satchel, wind tail, skiff and 73 stories")
 
 
 if presentation is not None:

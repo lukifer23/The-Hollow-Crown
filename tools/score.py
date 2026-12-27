@@ -111,6 +111,12 @@ phrases = {
     "pushcart": ("F G Em Am", "c c a . f a / g b d . b a / b g b . e g / a . c b a -"),
     "twoshifts": ("Am Em F Dm", "a - c b a . / g - e . b . / f a c . a . / f - e d - ."),
     "offhour": ("Dm C Am Dm", "d - a f e . / g - e d c . / e a . c b . / f e d - - ."),
+    # Two knocks. The rails go up, the second half works its way down.
+    # The launch makes the unanswered notes into a long rowing stroke.
+    "postknock": ("Em Am D G", "e e . g b a / a a . b c . / d . f a d . / b a g . d ."),
+    "wetrail": ("G D Am Em", "b . d b a g / a a . f e d / e a . e c a / b . g e - ."),
+    "oarlock": ("G C Em D", "d - g . a b / c - e d c . / b . e g b . / a - d . f ."),
+    "camehome": ("C D G G", "e - g e d c / a . d a f d / b - g . a b / g - d . g -"),
     "paperboats": ("C Am Dm G", "g - e g a . / c . e g a - / d - f a f d / g . b . d ."),
     "overwater": ("Em Am F G", "e g b . a - / c - . e c a / f . a g f e / d g - . d ."),
     "whitepages": ("Dm G F C", "a f . d . f / g . b g d - / c a f - e . / c - - . . ."),
@@ -488,6 +494,8 @@ pieces = [
     ("TAMBOUR", 163, "lute", "reed", "armraised _armraised doubles hightongue doubles _doubles armraised hightongue"),
     ("TWOGLOVES", 116, "lute", "mallet", "sandstep _sandstep pushcart sandstep twoshifts _pushcart twoshifts sandstep"),
     ("FREETICK", 73, "viol", "bell", "offhour _offhour twoshifts _twoshifts offhour twoshifts _offhour offhour"),
+    ("TIDEHOUSE", 108, "mallet", "reed", "postknock _postknock wetrail _wetrail wetrail postknock _wetrail postknock"),
+    ("ALLHANDS", 96, "lute", "viol", "oarlock _oarlock postknock camehome _oarlock _camehome oarlock camehome"),
     ("WILLOWS", 80, "viol", "harp", "newtree cuttings _newtree _cuttings newtree cuttings"),
     ("PULL", 93, "lute", "harp", "lampskein turnpegs _lampskein turnpegs lampskein _turnpegs"),
     ("ONEBOOT", 113, "bell", "viol", "squareshoe _squareshoe foxecho _foxecho squareshoe foxecho"),

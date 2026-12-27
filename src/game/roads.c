@@ -151,6 +151,15 @@ const Task *roadTo(int from, int to) {
     static const Task returnShore = {0, SHIP_STERN, "Return to Saltwake"};
     static const Task meals = {0, SHIP_STAIR, "Down to the galley"};
     static const Task deck = {0, GALLEY_STAIR, "Up to the deck"};
+    static const Task flag = {0, TOWN_FLAG, "Blue pennant near the stern"};
+    static const Task pileBack = {0, PILE_PIER, "Return to the Long Table"};
+    if (from == TRESTLE && to != from)
+        return &pileBack;
+    if (to == TRESTLE && from != to) {
+        if (from == SHIP_DECK)
+            return &flag;
+        to = SHIP_DECK;
+    }
     static const Task dunes = {0, SAND_CHART, "The left chart at the bow"};
     static const Task sandBack = {0, SAND_PIER, "Return to the Long Table"};
     static const Task sandWell = {0, SHADE_WELL, "The round well"};

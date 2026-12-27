@@ -63,3 +63,5 @@ At the wheel, fit the hollow tooth. Choose a garden and look at what will change
 Look for flowers under the blue stripes in the market or under the lamps near the wheel. **X** lets you sit with Tavi and her dad. Try Growing if you know it. **A** remembers a story to take to Plum. Talk to Tavi by the red awning on your way back.
 
 The workshop drawer holds a catch lens. Bring it to Tavi. Against Tambour it gives you a little longer to catch a blow with **L**. You'll need to stand closer to strike. After fitting it once, open Tavi’s notes and press **X** to change it anywhere for free. The lens leaves your fittings, spells and choice of knot alone.
+
+A letter from a post runner is waiting. Try the [blue pennant on the Long Table](trestle.md).
