@@ -1,6 +1,6 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.53 · Home by Supper](archive/releases/1.53.md) on main. Long-Road-1.53.tar.gz. 76 stories, 149 journeys. Marn’s pear yard opens after one trip with Nettle. Visit the Copper Kettle in Brindlewick. The other three invitations are optional.
+**Released** [1.53 · Home by Supper](archive/releases/1.53.md) on main at 4aa927e. Long-Road-1.53.tar.gz. 76 stories, 149 journeys. Marn’s pear yard opens after one trip with Nettle. Visit the Copper Kettle in Brindlewick. The other three invitations are optional.
 
 **In development** [1.54 · The Bread That Wouldn’t Rise](roadmap/ashen-kingdom.md). The white arch by the waybell in Emberfall leads to Ashbank, a street of cold ovens. There’s a safe way past the guard and an optional fight to protect the post.
 
@@ -8,7 +8,7 @@
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.
-* **Devices** Original and second last installed [1.46](archive/releases/1.46.md#installed-on-the-original-and-second). Third last installed 1.42. [Launch, test, backup and recovery history](TEKKO.md). Re-identify before use.
+* **Devices** Second last launched [1.53](archive/releases/1.53.md#installed-on-the-second). Original last installed [1.46](archive/releases/1.46.md#installed-on-the-original-and-second). Third last installed 1.42. [Launch, test, backup and recovery history](TEKKO.md). Re-identify before use.
 
 [Code map](ARCHITECTURE.md) · [Defects](KNOWN_ISSUES.md) · [Story](NARRATIVE.md) · [Players](PLAYTESTING.md) · [Earlier handoffs](archive/handoffs/README.md)
 
