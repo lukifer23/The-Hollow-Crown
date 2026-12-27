@@ -4,7 +4,7 @@
 
 [Release checks](archive/releases/1.46.md#final-checks) include 276 gameplay checks in each of three builds, 143 rendered journeys and the full interaction sweep. [Two voyages](archive/releases/1.46.md#what-lasts) use different pairs of clues, compass positions and suppers.
 
-[Fair on the original](archive/releases/1.45.md#original-handheld) and [matched travel](archive/releases/1.44b.md#where-time-went). [Device history](TEKKO.md#what-each-unit-ran). The [original last started 1.45](archive/releases/1.45.md#installed-on-the-original) from its installed folder.
+[Fair on the original](archive/releases/1.45.md#original-handheld) and [matched travel](archive/releases/1.44b.md#where-time-went). [Device history](TEKKO.md#what-each-unit-ran). The original and second both [ran the two voyages](archive/releases/1.46.md#two-handhelds) in isolation, then [launched 1.46](archive/releases/1.46.md#installed-on-the-original-and-second) from the installed folder.
 
 ## How to check a release
 
