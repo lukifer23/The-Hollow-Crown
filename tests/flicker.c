@@ -1669,6 +1669,30 @@ int main(int argc, char **argv) {
             places_++;
         }
     }
+    if (MINE(353)) {
+        // The coat after its fourth button, an interrupted meal and
+        // both faces in the waves from all four landings.
+        const int visits[] = {NET_LOFT, GALLEY, TALLRAIN, SUNDRIFT, TRESTLE, FARSTEP};
+        const float z[] = {-2.5f, 3.64f, -31, -31, -18, -24};
+        for (int v = 0; v < COUNT(visits); ++v) {
+            country = visits[v];
+            wide = places[country].width + .1f;
+            deep = places[country].depth + .1f;
+            for (int i = 0; i <= 150; i += v == 1 ? 6 : 25) {
+                g = (Game){.page=SLEEVE_PAGE, .poseTime=156+i,
+                           .p={.area=country, .hp=100, .x=v < 2 ? 2.656f : 0, .z=z[v],
+                               .sleeve=v ? NETTLE_SAILED : FOUR_LETTERS | FOUR_BUTTONS},
+                           .hem={.mode=!v ? HEM_OFFER : v == 1 ? HEM_SAIL : HEM_LAND, .age=i}};
+                nv = printCount = 0;
+                room(country);
+                int bare = nv;
+                assert(shipCamera(&g));
+                assert(nv > bare && nv < 35500 * 3);
+                scan("Four invitations", false, one ? 6 : 0);
+                places_++;
+            }
+        }
+    }
     fflush(stdout);
     assert(!one || scans > 0); // A misspelled or stale probe must not pass.
     assert(!failed);

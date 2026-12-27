@@ -165,7 +165,7 @@ void referralChecks(void) {
     const Save start = v.p;
     for (int id = Q_VANISHED; id < QUEST_COUNT; ++id) {
         if (id == Q_BASKET || id == Q_PRINTER || id == Q_LIGHT || id == Q_WATERBELL ||
-            id == Q_TRACKS || id == Q_KEEPER || id == Q_EMBER || id == Q_DEEP || id == Q_COAST || id == Q_CITY || id == Q_MEETING || id == Q_STARS || id == Q_TEAPOT || id == Q_WAVE || id == Q_PLAY || id == Q_TOPSY || id == Q_UM || id == Q_SKYFUL || id == Q_POST || id == Q_WARM || id == Q_KINDS || id == Q_WINDS || id == Q_PEAK || id == Q_CROSS || id == Q_ROOST || id == Q_NIGHT || id == Q_CASE || id == Q_MINUTE || id == Q_TRIALS || id == Q_POCKETS || id == Q_THIRD || id == Q_CURTAIN || id == Q_SCHOOL || id == Q_HAMMER || id == Q_THURSDAY || id == Q_VOYAGE || id == Q_TALLRAIN || id == Q_SUNDRIFT || id == Q_TRESTLE || id == Q_FARSTEP)
+            id == Q_TRACKS || id == Q_KEEPER || id == Q_EMBER || id == Q_DEEP || id == Q_COAST || id == Q_CITY || id == Q_MEETING || id == Q_STARS || id == Q_TEAPOT || id == Q_WAVE || id == Q_PLAY || id == Q_TOPSY || id == Q_UM || id == Q_SKYFUL || id == Q_POST || id == Q_WARM || id == Q_KINDS || id == Q_WINDS || id == Q_PEAK || id == Q_CROSS || id == Q_ROOST || id == Q_NIGHT || id == Q_CASE || id == Q_MINUTE || id == Q_TRIALS || id == Q_POCKETS || id == Q_THIRD || id == Q_CURTAIN || id == Q_SCHOOL || id == Q_HAMMER || id == Q_THURSDAY || id == Q_VOYAGE || id == Q_TALLRAIN || id == Q_SUNDRIFT || id == Q_TRESTLE || id == Q_FARSTEP || id == Q_SLEEVE)
             continue;
         resume(&v, start);
         v.pin = -1;
@@ -206,6 +206,8 @@ void referralChecks(void) {
     assert(!valid(&bad));
     bad.leads = onePage(Q_FARSTEP);
     assert(!valid(&bad) && leadFirst(&start,Q_FARSTEP)==Q_TERN);
+    bad.leads = onePage(Q_SLEEVE);
+    assert(!valid(&bad) && leadFirst(&start,Q_SLEEVE)==Q_TERN);
     bad.leads = onePage(Q_TRESTLE);
     assert(!valid(&bad) && leadFirst(&start,Q_TRESTLE)==Q_TERN);
     bad.leads = onePage(Q_SUNDRIFT);

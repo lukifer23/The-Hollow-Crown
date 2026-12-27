@@ -149,6 +149,10 @@ void figure(const Game *g, Guest who, V at, float home, float reach, int seed) {
         m.habit = AT_EASE;
     other.p = (Save){.hp = 100, .area = g->p.area, .x = at.x, .z = at.z, .yaw = face, .hair = who.hair, .skin = who.skin,
                      .style = who.style, .coat = who.coat, .features = who.features, .outfit = who.outfit & (DOZING_OFF - 1)};
+    if (seed == 91)
+        other.p.sleeve = g->p.sleeve;
+    // The table guest borrows a pose, never the traveler's position or controls.
+    other.hem.age = g->page == SLEEVE_PAGE && g->hem.mode == HEM_SAIL && seed == 91 ? g->hem.age : 0;
     other.sitting = who.outfit & SITTING_DOWN;
     other.page = PLAY;
     other.poseTime = g->poseTime + 61 * seed;

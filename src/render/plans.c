@@ -769,6 +769,8 @@ void underMap(Game *g) {
     case NET_LOFT:
         BLOCK(-2.7f, 2.9f, 2.7f, 3.9f, 0x3f8f8c);
         source(CALL_AGAIN + TANGLE, I_PACK, CREAM);
+        if (sleeveOpen(p))
+            source(THREAD_TIN, I_MEND, p->sleeve & HOME_SLEEVE ? TEAL : GOLD);
         source(NETTLE, I_PEOPLE, GOLD);
         for (int i = 0; i < NET_ROPES; i++)
             source(NET_ROPE + i, I_HAMMER, p->calls & KNOT_DONE ? TEAL : GOLD);
@@ -1185,13 +1187,16 @@ void underMap(Game *g) {
                            : "Steer at the stern. Galley stair opposite Plum.";
         break;
     case GALLEY:
+        if (sleeveOpen(p))
+            source(THREAD_BELL, I_BELL, p->sleeve & SHIP_SLEEVE ? TEAL : GOLD);
         source(GALLEY_STAIR, I_HOME, CREAM);
         source(LIFT_RAIL, I_MEND, GOLD);
         source(GALLEY_BRIM, I_PEOPLE, CREAM);
         source(STUCK_SPOONS, I_TEA, TEAL);
         source(MESS_POT, I_STOVE, GOLD);
         source(BUILDERS, I_BOOK, GOLD);
-        line = "Stove forward. Dinner lift under the compass.";
+        line = p->sleeve & TIDE_SLEEVE ? "The bell rope is left of the stove." :
+                                        "Stove forward. Dinner lift under the compass.";
         break;
     case NURSERY:
         source(NURSERY_OUT, I_HOME, CREAM);

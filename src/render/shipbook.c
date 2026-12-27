@@ -277,7 +277,9 @@ void shipPanel(const Game *g) {
                    "unfinished sail and one place left at dinner."
                  : "There's a little boat waiting for you. Take it back out to the Long Table? You "
                    "can come home from the same end of the ship.",
-              "A  Go aboard     B  Stay ashore");
+              g->p.sleeve & NETTLE_SAILED ? "A  Board    X  Other shores    B  Stay" :
+              (g->p.sleeve & HOME_SLEEVE) && !(g->p.sleeve & TIDE_SLEEVE) ?
+                  "A  Board    X  Shore end    B  Stay" : "A  Go aboard     B  Stay ashore");
         break;
     case SEA_LEAVE:
         paper("Back to Saltwake?",

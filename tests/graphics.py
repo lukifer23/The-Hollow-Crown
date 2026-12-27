@@ -1,5 +1,6 @@
 """Verify the real scripted route using named moments across timing changes."""
 import csv
+from itertools import chain, islice
 import os
 from pathlib import Path
 import re
@@ -817,19 +818,64 @@ def wood_budget(rows):
     print("PASS one clearing for both crossings, frames, hits and peaks", seen, hits, high)
 
 
+def sleeve_budget(frames, returning):
+    # New visits to the same rooms, with the same limits. Keep the
+    # four-room cache alive across the last page of the earlier journey.
+    limits = {66: (10500, 5100, 8, 170), 129: (11000, 5300, 10, 200),
+              130: (12400, 6400, 9, 205), 131: (27500, 8500, 16, 645),
+              132: (23400, 11900, 16, 400), 134: (18600, 8000, 16, 405),
+              135: (18000, 5100, 14, 425)}
+    order = (132, 134, 135, 131) if returning else (135, 131, 132, 134)
+    visits, builds, hits, calls = [], {}, {}, {}
+    for row in frames:
+        a = int(row["render_area"])
+        if a in limits:
+            tris, actors, batches, kib = limits[a]
+            assert int(row["static_tris"]) and not int(row["gate_pending"])
+            assert 0 < int(row["tris"]) <= tris and int(row["actor_tris"]) <= actors, (a, row)
+            assert int(row["calls"]) <= batches and int(row["room_bytes"]) <= kib * 1024
+            builds[a] = builds.get(a, 0) + int(row["room_built"])
+            hits[a] = hits.get(a, 0) + int(row["room_hit"])
+            if row["page"] == "113":
+                calls[a] = calls.get(a, 0) + 1
+                if a in order and a not in visits:
+                    visits.append(a)
+        yield row
+    assert list(order) == visits and set(builds) == set(limits), (visits, builds)
+    assert calls[130] >= 130 and calls[66] >= 20, calls
+    for a in order:
+        assert builds[a] <= 1 and builds[a] + hits[a] >= 1, (a, builds, hits)
+    # On a second trip to the chosen landing the room must still be there.
+    assert hits[order[0]] >= 2 and all(builds[a] <= 2 for a in (66,129,130)), (builds,hits)
+    print("PASS Nettle at four landings, builds, hits and views", visits, builds, hits, calls)
+
+
+def buttonline_budget(frames):
+    rows = iter(frames)
+    opening = islice(rows, markers("build/buttonline-points.txt")["oneEnd"])
+    list(room_budget(chain(opening, sleeve_budget(rows, False))))
+
+
 def room_journey(frames):
     builds=hits=drops=0
     evicted = []
-    shore = grove_budget(sand_budget(quay_budget(wood_budget(frames))), False)
+    rows = iter(frames)
+    opening = islice(rows, markers("build/odyssey-points.txt")["allSeventyFour"] + 1)
+    shore = grove_budget(sand_budget(quay_budget(wood_budget(opening))), False)
     rooms = with_nursery(fair_budget(ship_budget(shore, False), True), 1350)
-    for area,built,hit,drop in room_budget(rooms, evicted):
+    def to_the_tangle():
+        yield from rooms
+        # Earlier eviction evidence belongs to that chapter alone.
+        river = [area for victim, area in evicted if victim == 131]
+        assert len(river) == 1 and river[0] in (132,133,134,135), river
+        print("PASS Tallrain evicted for", river[0], "and restored once on the return from Farstep")
+        yield from sleeve_budget(rows, True)
+
+    for area,built,hit,drop in room_budget(to_the_tangle(), evicted):
         builds+=built
         hits+=hit
         drops+=drop
     assert builds >= 10 and hits >= 4 and builds-4 <= drops < builds, (builds,hits,drops)
-    river = [area for victim,area in evicted if victim == 131]
-    assert len(river) == 1 and river[0] in (132,133,134,135), river
-    print("PASS Tallrain evicted for", river[0], "and restored once on the return from Farstep")
     print("PASS four-room cache, journey entries / hits / evictions",builds,hits,drops)
 
 def room_stair(frames):
@@ -865,13 +911,20 @@ case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGol
                 "shiningSix", "aFigHasStairs", "wrongClapper", "allSeventyOne",
                 "onTheLip", "aSecondFlower", "offUnderGlass", "allSeventyTwo",
                 "aDryRoll", "aNameToEachOar", "throwAhead", "allSeventyThree",
-                "aFootMeets", "secondLedge", "theLastCall", "smallPrints", "allSeventyFour"),
+                "aFootMeets", "secondLedge", "theLastCall", "smallPrints", "allSeventyFour",
+                "personalLetter", "oneClaw", "lightsOut", "fourPulls", "twoLoops",
+                "soupStillHot", "firstBell", "someoneElse", "atTheRain", "atTheGarden",
+                "atTheSteps", "atTheTrees", "fullTin", "allSeventyFive"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True,metrics=room_journey)
 assert case["allSeventy"].tobytes() != case["allSixtyNine"].tobytes()
 assert case["allSeventyOne"].tobytes() != case["allSeventy"].tobytes()
 assert case["allSeventyThree"].tobytes() != case["allSeventyTwo"].tobytes()
 assert case["allSeventyTwo"].tobytes() != case["allSeventyOne"].tobytes()
 assert case["allSeventyFour"].tobytes() != case["allSeventyThree"].tobytes()
+assert case["allSeventyFive"].tobytes() != case["allSeventyFour"].tobytes()
+late_stitch = {name: case[name] for name in ("personalLetter", "oneClaw", "lightsOut", "fourPulls",
+               "twoLoops", "soupStillHot", "firstBell", "someoneElse", "atTheRain", "atTheGarden",
+               "atTheSteps", "atTheTrees", "fullTin", "allSeventyFive")}
 late_wood = {name: case[name] for name in ("aFootMeets", "secondLedge", "theLastCall", "smallPrints", "allSeventyFour")}
 late_quay = {name: case[name] for name in ("aDryRoll", "aNameToEachOar", "throwAhead", "allSeventyThree")}
 late_garden = {name: case[name] for name in ("onTheLip", "aSecondFlower", "offUnderGlass", "allSeventyTwo")}
@@ -3170,6 +3223,39 @@ for step in ("secondLedge","theLastCall"):
 assert late_wood["secondLedge"].tobytes() != late_wood["theLastCall"].tobytes()
 least(late_wood,"allSeventyFour",(85,305,250,340),new_metal,190)
 print("PASS the call, Hester, both keepers, three spans, both trails and 74 stories")
+
+# Read the linked eyes and four ends at both resolutions. Include
+# the old traveler's crab and the new traveler's lamp maker.
+stitch = capture(("oneEnd personalLetter wrongButton clipOnLamp shoreChoice lightsOut "
+                    "fourPulls twoLoops soupStillHot firstBell someoneElse passenger atTheTrees "
+                    "woodButton atTheRain rattleButton atTheGarden glassButton atTheSteps bagButton "
+                    "fiveCalls aDayOff firstStop enoughButtons fullTin").split(),
+                 width=480, route="build/buttonline.txt", index="build/buttonline-points.txt",
+                 verify=True, metrics=buttonline_budget)
+assert len({im.tobytes() for im in stitch.values()}) == len(stitch)
+for pictures in (stitch, late_stitch):
+    least(pictures, "fourPulls", (272,81,366,139), keeper_gold, 1400)
+    for u, shade in zip((265,298,331,364), (keeper_gold,blue_call,red_twine,first_leaf)):
+        least(pictures, "fourPulls", (u-15,210,u+16,253), shade, 120)
+    for u in (206,434):
+        least(pictures, "twoLoops", (u-16,303,u+17,323), keeper_gold, 100)
+    # The garden and the compass choices set the order at the far end.
+    right = (3,4,2,1) if pictures is late_stitch else (4,2,3,1)
+    threads = (keeper_gold, blue_call, red_twine, first_leaf)
+    for u, order in ((50,(1,2,3,4)), (588,right)):
+        for y, patch in zip((118,170,222,274), order):
+            shade = threads[patch-1]
+            least(pictures, "lightsOut", (u-20,y-19,u+20,y+20), shade, 450)
+    for name in ("atTheRain", "atTheGarden", "atTheSteps", "atTheTrees"):
+        least(pictures, name, (127,79,249,185), keeper_gold, 1000)
+    for name in ("soupStillHot", "firstBell", "someoneElse"):
+        least(pictures, name, (265,79,376,190), keeper_gold, 900)
+    head = (267,85,373,194)
+    assert ImageStat.Stat(ImageChops.difference(pictures["soupStillHot"].crop(head),
+                                               pictures["firstBell"].crop(head))).mean[0] > 18
+least(late_stitch, "oneClaw", (141,56,197,84), red_twine, 190)
+least(late_stitch, "allSeventyFive", (85,305,250,340), new_metal, 190)
+print("PASS Nettle, four pulls, two brass loops, Knot, a hot supper and 75 stories")
 
 if presentation is not None:
     presentation.finish()

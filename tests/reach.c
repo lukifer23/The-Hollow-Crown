@@ -88,18 +88,21 @@ static void floodLayout(int area, float startZ, int chair) {
         g.p.loft = FURL_ASKED | FURL_FOUND | FURL_HOME | REEDS_SING;
     }
     g.p.lake = SAW_OSIER | 7u * RAISED | 7u * SAW_LAKE | MY_BOAT;
-    if (area == TALLRAIN || area == TRESTLE || area == FARSTEP || area == SHIP_DECK || area == SUNDRIFT || area == UNDERGLASS) {
+    bool returnVisit = area == NET_LOFT || area == GALLEY;
+    if (area == TALLRAIN || area == TRESTLE || area == FARSTEP || area == SHIP_DECK || area == SUNDRIFT || area == UNDERGLASS || returnVisit) {
         g.p.passage = CASE_BEGUN|RIGGED|FED_CREW|ADRIFT|GUESSED_WEIGHT|NEEDLE_TEST|TRUE_NORTH|
                       ROUND_SPIT|FIRST_VOYAGE|IRON_DRAW|KEPT_COURSE|63u*CASE_NOTE;
         g.p.tallrain = SAILED_EAST|FERRY_SHEET|TALL_CHART|THREE_MUFFLES|NEW_CHANNEL|FERRY_HOME;
-        if (area == TRESTLE || area == FARSTEP || area == SHIP_DECK) {
+        if (area == TRESTLE || area == FARSTEP || area == SHIP_DECK || returnVisit) {
             g.p.sundrift = FOUND_SANDS|MET_TAVI|TWIN_SHADE|UNDER_SAND|LATCH_FOUR|SPARE_TOOTH|SUN_GARDEN;
             if (area == TRESTLE)
                 g.p.quay = CASE_BEGUN;
-            if (area == FARSTEP || area == SHIP_DECK)
+            if (area == FARSTEP || area == SHIP_DECK || returnVisit)
                 g.p.quay = CASE_BEGUN | 63u*CASE_NOTE | QUAY_LINKS | HOUSE_THEORY | RED_THREAD | NAMES_DRY | NAME_PROW;
             if (area == FARSTEP)
                 g.p.farstep = FOUND_FARSTEP;
+            if (returnVisit)
+                g.p.farstep = FOUND_FARSTEP | FORK_READY | STRAPS_CUT | HORN_TRAIL;
         }
         if (area == SUNDRIFT || area == UNDERGLASS)
             g.p.sundrift = FOUND_SANDS|MET_TAVI|TWIN_SHADE|UNDER_SAND;

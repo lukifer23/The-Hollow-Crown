@@ -59,3 +59,5 @@ Go back and practice either way across as often as you like. Your original cross
 [See the two marks and the moving roots](../gallery/far-shore.md#farstep)
 
 </details>
+
+When you’ve left a sign for the next family, [Nettle has a button tin to show you](threads.md).

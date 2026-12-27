@@ -646,6 +646,8 @@ Soundscape listenTo(const Game *g) {
     if (g->page == TALK || g->page == AIRMAIL || g->page == BOOK || g->page == MOVES ||
         g->page == PAUSE || g->page == TRAVELS || g->page == CONTENTS || g->page == RECAP)
         s.music *= .65f;
+    if (g->page == SLEEVE_PAGE)
+        s.theme = M_TWOENDS;
     if (g->page == BAND_PAGE) // Yours is the one to listen to
         s.music *= .12f;
     if (g->band.concert) { // From wherever you are on the green

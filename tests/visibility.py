@@ -180,6 +180,11 @@ compare("farstep", ("aNoteInside afterRail fortyPines youSneezed redSignal singi
                     "littleStride fortyCuts byTheTent tinyHouses").split())
 
 
+compare("buttonline", ("oneEnd personalLetter wrongButton clipOnLamp shoreChoice lightsOut "
+                    "fourPulls twoLoops soupStillHot firstBell someoneElse passenger atTheTrees "
+                    "woodButton atTheRain rattleButton atTheGarden glassButton atTheSteps bagButton "
+                    "fiveCalls aDayOff firstStop enoughButtons fullTin").split())
+
 def check(route, names, folder=None):
     args = dict(route=f"build/{route}.txt", index=f"build/{route}-points.txt")
     if folder is None:

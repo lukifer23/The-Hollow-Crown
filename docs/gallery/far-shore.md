@@ -1,5 +1,26 @@
 # The Far Shore
 
+## Four invitations
+
+[Why has Nettle never seen the other side of the sail?](../guide/threads.md)
+
+| At the Tangle | A letter for the person at the other end |
+|---|---|
+| ![Nettle among the spools](../shots/buttonline/oneEnd.png) | ![One of the four invitations](../shots/buttonline/personalLetter.png) |
+
+<details>
+<summary>How bells are answered across the water</summary>
+
+| On the line | Off duty |
+|---|---|
+| ![A claw marks one turn](../shots/buttonline/oneClaw.png) | ![Two eyes move together](../shots/buttonline/twoLoops.png) |
+| ![The bell by the galley stove](../shots/buttonline/soupStillHot.png) | ![A day in Sundrift](../shots/buttonline/atTheGarden.png) |
+| ![The button tin after four crossings](../shots/buttonline/fullTin.png) | ![An old traveler’s book](../shots/buttonline/allSeventyFive.png) |
+
+[See the bell rope and the change of watch in motion](../shots/buttonline/threads.mp4)
+
+</details>
+
 ## Farstep
 
 [Hester has lost a tree](../guide/farstep.md).

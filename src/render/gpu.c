@@ -565,6 +565,16 @@ void inkFace(Point a, Point b, Point c, Color ink, int alpha) {
         ui[count++] =
             (Sprite){corners[i].x, corners[i].z, .003f, .996f, ink >> 16, ink >> 8, ink, alpha};
 }
+// A sloping strip of solid ink, at the same atlas texel as rect.
+// Each crossing stays in the ordinary HUD batch at any screen width.
+void cordStrip(int x, int y, int w, int rise, int h, Color c) {
+    if (!hasSpace(6))
+        return;
+    static const int across[] = {0, 1, 1, 0, 1, 0}, low[] = {0, 0, 1, 0, 1, 1};
+    for (int i = 0; i < 6; i++)
+        ui[count++] = (Sprite){x + across[i] * w, y + across[i] * rise + low[i] * h,
+                               .003f, .996f, c >> 16, c >> 8, c, 255};
+}
 void rect(int x, int y, int w, int h, Color c, int a) {
     sprite(x, y, w, h, .003, .996, 0, 0, c, a);
 }

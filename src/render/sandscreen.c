@@ -266,7 +266,7 @@ void sandPanel(const Game *g) {
         exchange("The Long Table",
                  "A line of salt on the jetty where the tide got to yesterday. A clean blue "
                  "handkerchief on the mast.",
-                 "A   Back to the ship      B   Stay");
+                 g->p.sleeve & NETTLE_SAILED ? "A  Ship    X  Other shores    B  Stay" : "A   Back to the ship      B   Stay");
         break;
     case SAND_INTRO:
         exchange("Tavi",

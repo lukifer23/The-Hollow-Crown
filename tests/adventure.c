@@ -491,6 +491,7 @@ static void (*const checks[])(void) = {
     gardenChecks,
     quayChecks,
     farstepChecks,
+    sleeveChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -752,14 +753,16 @@ int main(int argc, char **argv) {
         marchWalk(true);
         keeperWalk(true, false);
         curtainWalk(true);
-    } else if (!strcmp(argv[2], "trestle") || !strcmp(argv[2], "farstep")) {
+    } else if (!strcmp(argv[2], "trestle") || !strcmp(argv[2], "farstep") || !strcmp(argv[2], "buttonline")) {
         ternWalk(false);
         shipWalk(true);
         quietFerry();
         gardenWalk(false);
         quayWalk(false);
-        if (!strcmp(argv[2], "farstep"))
+        if (strcmp(argv[2], "trestle"))
             farstepWalk(false);
+        if (!strcmp(argv[2], "buttonline"))
+            sleeveWalk(false);
     } else if (!strcmp(argv[2], "sundrift")) {
         ternWalk(false);
         shipWalk(true);
@@ -1420,6 +1423,29 @@ int main(int argc, char **argv) {
             assert(samePages(finishedStories(&g.p), firstPages(72)));
         }
         return 0;
+    } else if (!strcmp(argv[2], "recoverSleeve") || !strcmp(argv[2], "nettleTicket")) {
+        bool recover = !strcmp(argv[2], "recoverSleeve");
+        assert(load(0, &g.p) == (recover ? SLOT_RECOVERED : SLOT_READY) && valid(&g.p));
+        assert(g.p.xp == 10567 && g.p.gold == 1018 && g.p.farstep == 0x2b5ff && !g.p.sleeve);
+        assert(g.p.passage == 0x426ff79 && g.p.quay == 0x7fa3f6f);
+        assert(samePages(finishedStories(&g.p), firstPages(74)));
+        if (recover)
+            return 0;
+        assert(sleeveOpen(&g.p) && !hasLead(&g.p, Q_SLEEVE) && !laterBegun(&g.p, Q_SLEEVE));
+        assert(writeSave(0, &g.p) && load(0, &g.p) == SLOT_READY);
+        resume(&g, g.p);
+        assert(copyLead(&g, Q_SLEEVE) == Q_SLEEVE && hasLead(&g.p, Q_SLEEVE));
+        trackQuest(&g, Q_SLEEVE);
+        assert(goal(&g)->site == CALL_DOOR + TANGLE);
+        assert(!callsVisit(&g, CALL_DOOR + TANGLE) && g.p.area == NET_LOFT);
+        assert(goal(&g)->site == THREAD_TIN && !sleeveVisit(&g, THREAD_TIN));
+        assert(g.page == SLEEVE_PAGE && g.hem.mode == HEM_OFFER && g.save);
+        finishSave(&g);
+        assert(g.card == CARD_OK && load(0, &g.p) == SLOT_READY && valid(&g.p));
+        assert(g.p.area == NET_LOFT && g.p.sleeve == HELD_THE_END && g.p.tracked == Q_SLEEVE);
+        assert(g.p.xp == 10567 && g.p.gold == 1018 && g.p.farstep == 0x2b5ff);
+        assert(g.p.tallrain == 0xfefeff && g.p.sundrift == 0xaeddff);
+        assert(samePages(finishedStories(&g.p), firstPages(74)));
     } else if (!strcmp(argv[2], "recoverFarstep")) {
         assert(load(0, &g.p) == SLOT_RECOVERED && valid(&g.p) && !g.p.farstep);
         assert(g.p.xp == 10412 && g.p.gold == 1018 && g.p.quay == 0x7fa3f6f);

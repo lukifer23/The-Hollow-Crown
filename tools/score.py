@@ -133,6 +133,10 @@ phrases = {
     "hightongue": ("F Dm G Em", "a . a f . c / d . d a f d / b g d b . g / e - e . . ."),
     "searoom": ("Dm F C G", "d - a d f . / c . a - f c / e g . e c . / d - g a b ."),
     "headway": ("C Em Am G", "C - a g e g / b . g - e b / a e c . e a / g - . d g ."),
+    # The first hand pulls twice. Wait for the other to answer.
+    # The tune from the trip back to Saltwake can finish the sentence.
+    "twoends": ("C Am Dm G", "e g . . . . / e a . . c - / . . a d f - / b d . g - ."),
+    "answerit": ("F C Em Am", ". . a c f . / g e . c e - / b . g e . b / c e - a - ."),
     "shoreward": ("Am Dm G C", "a - e a c e / f a . d f . / g d b - g e / c - - . . ."),
     "nautilus": ("Em Am Dm Em", "b e . g b g / a . c e . a / d f a d . f / e g . b e ."),
     "whipcoil": ("Am G F Em", "c a e . e a / b . d g b . / a c . f a c / b g e . . ."),
@@ -507,6 +511,7 @@ pieces = [
     ("LONGSTRIDE", 90, "reed", "viol", "hollows _hollows wetmoss hollows _wetmoss _hollows wetmoss catchup"),
     ("TWOKEEPERS", 136, "mallet", "reed", "flint _flint yew flint _yew yew _flint wetmoss"),
     ("ONEBEHIND", 96, "lute", "reed", "catchup _catchup waitforme catchup _wetmoss _waitforme waitforme catchup"),
+    ("TWOENDS", 102, "lute", "reed", "twoends answerit _twoends shoreward _answerit twoends answerit _shoreward"),
     ("WILLOWS", 80, "viol", "harp", "newtree cuttings _newtree _cuttings newtree cuttings"),
     ("PULL", 93, "lute", "harp", "lampskein turnpegs _lampskein turnpegs lampskein _turnpegs"),
     ("ONEBOOT", 113, "bell", "viol", "squareshoe _squareshoe foxecho _foxecho squareshoe foxecho"),

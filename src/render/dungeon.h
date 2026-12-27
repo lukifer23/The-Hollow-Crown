@@ -195,6 +195,8 @@ void farstepRoom(void);
 void farstepLife(const Game *g);
 void signalHorn(bool close);
 bool farstepCamera(const Game *g);
+bool sleeveSupper(const Game *g);
+void sleevePanel(const Game *g);
 void farstepPanel(const Game *g);
 void trestleRoom(void);
 void trestleLife(const Game *g);

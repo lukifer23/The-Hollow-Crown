@@ -414,7 +414,7 @@ void rainPanel(const Game *g) {
         aside("The Long Table",
               "Plum keeps the little boat at the landing. Your chart goes with you. The bells will "
               "stay as you left them.",
-              "A  Back aboard     B  Stay ashore");
+              g->p.sleeve & NETTLE_SAILED ? "A  Ship    X  Other shores    B  Stay" : "A  Back aboard     B  Stay ashore");
         break;
     case RAIN_ASK:
         aside("Pinda",

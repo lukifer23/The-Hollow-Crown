@@ -275,11 +275,15 @@ static const char *askBoom(Game *g) {
                            : "I tried whispering once! A boat came in to see what was wrong!";
 }
 
-// Standing on a shore when the sea turns is fine. The shells are never out on the flats.
+// The shell stays dry at high tide. Someone reaching it from behind may not.
 static const char *blow(Game *g, int site) {
     Save *p = &g->p;
     if (!(p->coast & MET_MARRAM))
         return "A shell as big as a wheelbarrow, on a post. Somebody has written BLOW HERE on it, and then, smaller, ASK MARRAM FIRST.";
+    if ((p->coast & SEA_OUT) && seaAt(p->x, p->z, 0, false)) {
+        note(g, "Step onto the beach before calling the sea in");
+        return NULL;
+    }
     p->coast ^= SEA_OUT;
     g->save = 1;
     g->sound = DEEP_BELL;

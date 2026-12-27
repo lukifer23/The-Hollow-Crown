@@ -1,6 +1,7 @@
 #include "rig.h"
 #include <stdlib.h>
 #include "longtable.h"
+#include "manners.h"
 
 static void lamp(V c, float s) {
     taper(c.x, c.y, c.z, .17f * s, .15f * s, .09f * s, 6, TAR_LINE);
@@ -290,6 +291,14 @@ static void forecastle(void) {
         bowl(-.18f + 1.059f * j, .791f, -8.69f, .231f, VANILLA, GREEN_PAINT);
     }
     box3(-.18f, 1.746f, -8.89f, 1.409f, .143f, .11f, ELM);
+    // The backboard and the bronze stay on the ship. The painted
+    // panel is flush to the wood. Leave the whole floor passable.
+    box3(-4.927f, .63f, 4.57f, .101f, 1.55f, .684f, ELM);
+    quad((V){-4.81f, .697f, 3.956f}, (V){-4.81f, .697f, 5.184f},
+         (V){-4.81f, 2.101f, 5.184f}, (V){-4.81f, 2.101f, 3.956f}, GREEN_PAINT);
+    box3(-4.716f, 1.99f, 4.57f, .211f, .092f, .55f, ELM);
+    taper(-4.522f, 1.72f, 4.57f, .267f, .12f, .317f, 9, OCHRE);
+    taper(-4.522f, 1.697f, 4.57f, .294f, .29f, .078f, 9, COPPER);
     // Stove. A single forward chimney leaves sightlines between the two
     // worktops, a short distance from the cook.
     box3(.12f, 0, 6.65f, 1.49f, .738f, .832f, 0x983d36);
@@ -393,7 +402,34 @@ static void orangePeel(float t) {
         b = e;
     }
 }
+static void bellPulls(const Game *g, float t) {
+    // On the first voyage one plain pull. Four hands can work the
+    // new sleeve. Roll them with the ship, with a little lag at each end.
+    float roll = sinf(t * 1.54f);
+    float ring = 0;
+    if (g->page == SLEEVE_PAGE && g->hem.mode == HEM_SAIL && g->hem.age >= 28) {
+        float age = (g->hem.age - 28) * DT;
+        ring = .11f * sinf(age * 19) * clamp(1 - age, 0, 1);
+    }
+    V tongue = {-4.522f, 1.581f, 4.57f + .03f * roll + ring};
+    limb(tongue, (V){-4.522f, 1.754f, 4.57f}, .085f, .047f, 7, BRONZE);
+    if (!(g->p.sleeve & TIDE_SLEEVE)) {
+        V end = {-4.54f, .911f, 4.57f + .064f * roll};
+        linkBeam(end, tongue, .034f, .034f, 5, VANILLA);
+        taper(end.x, end.y - .111f, end.z, .064f, .076f, .141f, 6, BRONZE);
+        return;
+    }
+    static const Color yarn[] = {0xffbb4e, 0x9fe5ff, 0xff7e6c, 0xb5e473};
+    for (int j = 0; j < 4; ++j) {
+        float z = 4.57f + (j - 1.5f) * .284f;
+        float y = .866f + (j == 1 || j == 2 ? .079f : 0);
+        V tip = {-4.68f, y, z + .047f * sinf(t * 1.54f + .19f * j)};
+        linkBeam(tip, (V){-4.68f, 2.017f, z}, .035f, .035f, 5, VANILLA);
+        taper(tip.x, y - .104f, tip.z, .104f, .062f, .152f, 7, yarn[j]);
+    }
+}
 static void soupTable(const Game *g, float t, bool sitting) {
+    bellPulls(g, t);
     unsigned k = g->p.passage;
     Color soup = (Color[]){0xffc569, 0xff9155, 0xc5d54d, 0xffc569}[shipSupper(&g->p)];
     for (int i = -1; i <= 1; i += 2)
@@ -407,8 +443,11 @@ static void soupTable(const Game *g, float t, bool sitting) {
         traveler(g, (V){2.19f, 0, -4.211f}, PI / 2);
         figure(g, (Guest){0, 3, 1, 1, 3, SMITH_APRON | SITTING_DOWN}, (V){4.47f, 0, -3.012f},
                -1.834f, 0, 92);
-        figure(g, (Guest){6, 3, 3, 2, 5, FERRY_COAT | SITTING_DOWN}, (V){2.19f, 0, -3.012f}, 1.94f,
-               0, 117);
+        if (g->page == SLEEVE_PAGE)
+            figure(g, (Guest){3, 2, 3, 2, 1, 4 | SITTING_DOWN}, (V){2.19f, 0, -3.012f}, 1.94f, 0, 91);
+        else
+            figure(g, (Guest){6, 3, 3, 2, 5, FERRY_COAT | SITTING_DOWN}, (V){2.19f, 0, -3.012f}, 1.94f,
+                   0, 117);
         taper(4.458f, .505f, -4.211f, .26f, .246f, .158f, 9, LIFE_RING);
         taper(4.458f, .642f, -4.211f, .259f, .27f, .038f, 9, OCHRE);
         crab((V){4.458f, .684f, -4.211f}, 1.355f, 0xff8a5a, t);
@@ -476,7 +515,58 @@ void shipScene(const Game *g) {
         spoonRack(g, t);
     }
 }
+bool sleeveSupper(const Game *g) {
+    return g->page == SLEEVE_PAGE && g->p.area == GALLEY &&
+                   (g->hem.mode == HEM_SAIL || g->hem.mode == HEM_KNOT ||
+                    g->hem.mode == HEM_CHOOSE);
+}
+// Set the arrival on each existing landing. Both friends are on
+// permanent ground. The party and the traveler's feet never move.
+static bool passengerView(const Game *g) {
+    if (g->page != SLEEVE_PAGE)
+        return false;
+    if (g->p.area == NET_LOFT && (g->hem.mode == HEM_OFFER || g->hem.mode == HEM_RULE)) {
+        eye = (V){2.42f, 1.933f, -1.938f};
+        yaw = .452f;
+        pitch = .273f;
+        day = 1;
+        setSightline();
+        callScene(g);
+        return true;
+    }
+    if (g->p.area == GALLEY && g->hem.mode == HEM_RULE && g->hem.frame.frame == SHIP_FRAME) {
+        eye = (V){-.941f, 1.551f, 4.21f};
+        yaw = -1.471f;
+        pitch = .198f;
+        day = 1;
+        setSightline();
+        shipScene(g);
+        return true;
+    }
+    if (g->hem.mode != HEM_LAND)
+        return false;
+    static const Guest host[] = {{0, 3, 4, 2, 3, FERRY_COAT}, {2, 4, 2, 0, 1, SMITH_APRON},
+                                 {3, 3, 2, 1, 4, POST_RIDER}, {4, 3, 5, 3, 4, MOSSCLOAK}};
+    static const int label[] = {PINDA, TAVI, NETTY, HESTER};
+    int i = sleevePort(g->p.area);
+    if (i < 0 || i >= COUNT(host))
+        return false;
+    float z = g->p.z;
+    eye = (V){0, 1.59f, z - 2.619f};
+    yaw = 0;
+    pitch = .176f;
+    setSightline();
+    int was = guestHabit;
+    guestHabit = WAVING;
+    figure(g, host[i], (V){.744f, 0, z + .324f}, -PI + .793f, 0, label[i]);
+    guestHabit = HANDS_TOGETHER;
+    figure(g, (Guest){3, 2, 3, 2, 1, 4}, (V){-.78f, 0, z}, PI - .732f, 0, 91);
+    guestHabit = was;
+    return true;
+}
 bool shipCamera(const Game *g) {
+    if (passengerView(g))
+        return true;
     if (g->p.area == SHIP_DECK && g->page == SAND_PAGE && g->sand.mode == SAND_SAIL) {
         eye = (V){-2.54f, 1.85f, 7.956f};
         yaw = -.285f;
@@ -494,9 +584,10 @@ bool shipCamera(const Game *g) {
         shipScene(g);
         return true;
     }
-    if (g->page != SHIP_PAGE)
+    bool invited = sleeveSupper(g);
+    if (g->page != SHIP_PAGE && !invited)
         return false;
-    int mode = g->helm.mode;
+    int mode = invited ? SEA_TABLE : g->helm.mode;
     if (mode == SEA_SIGN) {
         V landing = {sites[SALT_TENDER].x, 0, sites[SALT_TENDER].z};
         eye = (V){15.91f, surface(FIELD, 13.68f, -707.34f) + 1.95f, -699.4f};
@@ -540,9 +631,9 @@ bool shipCamera(const Game *g) {
     }
     if (mode != SEA_TABLE)
         return false;
-    eye = (V){4.59f, 3.083f, -8.41f};
-    yaw = -.294f;
-    pitch = .537f;
+    eye = invited ? (V){4.097f, 2.012f, -5.465f} : (V){4.59f, 3.083f, -8.41f};
+    yaw = invited ? -.655f : -.294f;
+    pitch = invited ? .356f : .537f;
     day = 1;
     setSightline();
     soupTable(g, g->poseTime * DT, true);

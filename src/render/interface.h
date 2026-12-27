@@ -62,6 +62,7 @@ void playedTime(const Save *p, char *out, int size);
 int storiesTold(const Save *p);
 void travelsPanel(const Game *g);
 void penPanel(const Game *g);
+void cordStrip(int x, int y, int w, int rise, int h, Color tint);
 void icon(int x, int y, int size, int id, Color tint);
 void panel(int x, int y, int w, int h);
 void row(Game *g, int i, int x, int y, int w, const char *name);

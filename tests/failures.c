@@ -366,15 +366,97 @@ static void retryCrossing(Game *t, const CardIssue expected[], int i, Save befor
         }
         assert(load(2, &disk) == SLOT_READY);
         bool updated = disk.quay == after.quay && disk.farstep == after.farstep &&
+                       disk.sleeve == after.sleeve &&
                        disk.area == after.area;
         const Save *kept = updated ? &after : &before;
         assert(pass ? kept == &after : (kept == &before || i == DIRECTORY_SYNC));
         assert(disk.quay == kept->quay && disk.area == kept->area &&
-               disk.farstep == kept->farstep &&
+               disk.farstep == kept->farstep && disk.sleeve == kept->sleeve &&
                disk.xp == kept->xp && disk.gold == kept->gold &&
                disk.tracked == kept->tracked && disk.passage == kept->passage &&
                disk.tallrain == kept->tallrain && disk.sundrift == kept->sundrift);
     }
+}
+
+// Bring a traveler from each resolution to the button tin. Interrupt the
+// real reward at every storage boundary, including its new landing and
+// the four separate promises. No later award can repair an earlier loss.
+static void sleeveWrites(const CardIssue expected[], Save before, int first) {
+    enum { OFFER, SAMPLE, LIGHT, PIER, SHIP, SAIL, RETURN = SAIL + 8, POST, THANKS, COAT, ACTS };
+    static const int host[] = {PINDA, TAVI, NETTY, HESTER};
+    Game t;
+    init(&t);
+    t.slot = 2;
+    assert(sleeveOpen(&before) && !before.sleeve);
+    int xp = before.xp;
+    for (int act = 0; act < ACTS; ++act) {
+        int port = (first + (act - SAIL) / 2) & 3;
+        int site = act == OFFER ? THREAD_TIN : act == LIGHT ? BESS : act == PIER ? SALT_TENDER
+                 : act == SHIP ? THREAD_BELL : act == POST ? BRIM : act == THANKS ? NETTLE : -1;
+        if (site >= 0) {
+            resume(&t, before);
+            int visit = callOf(sites[site].area);
+            if (visit >= 0)
+                callsVisit(&t, callDoor(visit));
+            else
+                enter(&t, sites[site].area, sites[site].x, sites[site].z);
+            before = t.p;
+            assert(before.area == sites[site].area);
+        }
+        Save after = {0};
+        for (int i = FULL; i <= DIRECTORY_SYNC; ++i) {
+            assert(valid(&before) && writeSave(2, &before));
+            resume(&t, before);
+            if (act == OFFER)
+                assert(!sleeveVisit(&t, THREAD_TIN) && t.hem.mode == HEM_OFFER);
+            else if (act == SAMPLE || act == PIER || act == SHIP) {
+                if (act == SAMPLE) {
+                    assert(!sleeveVisit(&t, THREAD_TIN));
+                    sleeveInput(&t, (Cmd){.hit = A});
+                } else if (act == PIER) {
+                    t.page = SHIP_PAGE;
+                    t.helm.mode = SEA_SIGN;
+                    assert(sleeveShortcut(&t, X));
+                } else
+                    assert(!sleeveVisit(&t, THREAD_BELL));
+                assert(t.hem.mode == HEM_RULE);
+                sleeveInput(&t, (Cmd){.hit = A});
+                Sleeve *s = &t.hem.frame;
+                int n = s->best;
+                for (int m = n; m > 0; --m) {
+                    int hint = 0;
+                    assert(sleeveMoves(s, &hint) == m && hint);
+                    turnEye(s, (hint < 0 ? -hint : hint) - 1, hint < 0 ? -1 : 1);
+                    ++s->turns;
+                }
+                sleeveInput(&t, (Cmd){.hit = A});
+                assert(t.p.sleeve & (NEAT_HEM << s->frame));
+            } else if (act == LIGHT || act == POST || act == THANKS || act == COAT)
+                assert(sleeveAsk(&t, act == COAT ? NETTLE : site));
+            else if ((act - SAIL) & 1)
+                assert(sleeveAsk(&t, host[port]));
+            else {
+                t.page = SLEEVE_PAGE;
+                t.hem.mode = HEM_KNOT;
+                t.hem.row = act == RETURN ? PILOT_ENDS : port;
+                sleeveInput(&t, (Cmd){.hit = A});
+                assert(sleevePort(t.p.area) == (act == RETURN ? PILOT_ENDS : port));
+            }
+            after = t.p;
+            assert(t.save && valid(&after) && (after.sleeve != before.sleeve || act == RETURN));
+            int award = act == OFFER ? 0 : act < PIER ? 25 : act == PIER ? 50 : act == SHIP ? 75
+                      : act == COAT ? 155 : 130;
+            assert(after.xp == xp + award && after.gold == before.gold && after.farstep == before.farstep);
+            retryCrossing(&t, expected, i, before, after);
+        }
+        before = after;
+    }
+    assert(completed(&before, Q_SLEEVE) && (before.sleeve & FOUR_LETTERS));
+    assert((before.sleeve & (3 * FIRST_BUTTON)) == (unsigned)first * FIRST_BUTTON);
+    resume(&t, before);
+    assert(!sleeveAsk(&t, NETTLE) && !t.save && t.p.xp == xp + 155);
+    printf("PASS Nettle from port %d through %d interruptions and retries, buttons awarded once\n",
+           first, ACTS * (DIRECTORY_SYNC - FULL + 1));
 }
 
 static void stepWrites(const CardIssue expected[], Save before, bool battle) {
@@ -454,6 +536,7 @@ static void stepWrites(const CardIssue expected[], Save before, bool battle) {
     assert(before.farstep & (battle ? CALLED_AGAIN : CUT_AGAIN));
     printf("PASS Farstep %s first, both ledges, chart, practice and tea through seven failures each\n",
            battle ? "battle" : "calls");
+    sleeveWrites(expected, before, battle ? 3 : 1);
 }
 
 static void quayWrites(const CardIssue expected[], Save before, bool paid) {

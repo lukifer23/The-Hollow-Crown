@@ -25,6 +25,7 @@
 #include "sundrift.h"
 #include "trestle.h"
 #include "farstep.h"
+#include "sleeve.h"
 #include "whatnext.h"
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
@@ -174,7 +175,8 @@ enum {
     RAIN_PAGE,  // Follow the bells inland from the Long Table
     SAND_PAGE,  // One minute between the two shifts
     QUAY_PAGE,  // Two Doors Down
-    FARSTEP_PAGE // One Tree Behind
+    FARSTEP_PAGE, // One Tree Behind
+    SLEEVE_PAGE  // Threads Together
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -253,6 +255,7 @@ enum {
     Q_SUNDRIFT = 71,
     Q_TRESTLE = 72,
     Q_FARSTEP = 73,
+    Q_SLEEVE = 74,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -1362,7 +1365,8 @@ enum {
     BUNTING, SHIP_NAMES,
     STEP_HORN, STEP_LAND, HESTER, LAST_TREE, HEEL_ROCK, SPLIT_BOUGH, NEST_WALK,
     FOREST_FORK, MERCY_STONE, PINE_CONE,
-    LAST_SITE = PINE_CONE,
+    THREAD_TIN, THREAD_BELL,
+    LAST_SITE = THREAD_BELL,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1705,6 +1709,7 @@ typedef struct {
     Sandbook sand;
     Quaybook quay;
     Footpath foot;
+    Crossing hem;
     HedgeFight hedge;
     Tambour drum;
     Casts magic;
@@ -2083,6 +2088,19 @@ int mailCount(const Save *p);
 bool schoolOpen(const Save *p);
 bool validSchool(const Save *p);
 int pitchCost(const Save *p);
+bool sleeveOpen(const Save *p);
+bool validSleeve(const Save *p);
+const Chapter *sleeveChapter(const Save *p);
+const Task *sleeveTask(const Save *p, int quest);
+const char *sleeveHint(const Save *p, int quest);
+const char *sleeveAsk(Game *g, int site);
+const char *sleeveVisit(Game *g, int site);
+bool sleeveShortcut(Game *g, unsigned hit);
+void sleeveInput(Game *g, Cmd c);
+int sleevePattern(const Save *p, int frame);
+int sleevePort(int area);
+bool sleeveGlow(const Save *p);
+
 bool farstepOpen(const Save *p);
 bool validFarstep(const Save *p);
 const Chapter *farstepChapter(const Save *p);

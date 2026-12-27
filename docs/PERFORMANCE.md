@@ -8,6 +8,10 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 
 | Build, unit and trace | Play/s | Play p50 / p95 / p99 / max, ms | Peak KiB | Save frames | Save p50 / p95 / max, ms | Over 60 / over 100 |
 |---|---:|---|---:|---:|---|---|
+| [1.51 second, glass coast, from the gap](../benchmarks/tekko/1.51-second-glasscoast-fromgap-480.csv.gz) | 55.1 | 18.14 / 18.29 / 19.07 / 32.23 | 46,072 | [75](../benchmarks/tekko/1.51-second-glasscoast-fromgap-480-stages.csv.gz) | 11.81 / 13.67 / 25.50 | 0 / 0 |
+| [1.51 second, buttonline, corrected build](../benchmarks/tekko/1.51-second-buttonline-fromloftfinal-480.csv.gz) | 54.7 | 18.14 / 18.31 / 19.32 / 37.01 | 47,148 | [39](../benchmarks/tekko/1.51-second-buttonline-fromloftfinal-480-stages.csv.gz) | 11.73 / 13.00 / 36.62 | 0 / 0 |
+| [1.51 second, buttonline, at the loft (first candidate)](../benchmarks/tekko/1.51-second-buttonline-fromloft-480.csv.gz) | 54.6 | 18.14 / 18.33 / 22.73 / 36.97 | 46,264 | [39](../benchmarks/tekko/1.51-second-buttonline-fromloft-480-stages.csv.gz) | 11.70 / 14.05 / 26.81 | 0 / 0 |
+| [1.51 second, odyssey, at the loft (first candidate)](../benchmarks/tekko/1.51-second-odyssey-fromloft-480.csv.gz) | 52.8 | 18.14 / 19.20 / 36.36 / 37.32 | 47,304 | [46](../benchmarks/tekko/1.51-second-odyssey-fromloft-480-stages.csv.gz) | 12.51 / 14.15 / 38.91 | 0 / 0 |
 | [1.50 second, farstep](../benchmarks/tekko/1.50-second-farstep-480.csv.gz) | 55.1 | 18.14 / 18.26 / 19.04 / 37.25 | 49,628 | [199](../benchmarks/tekko/1.50-second-farstep-480-stages.csv.gz) | 11.62 / 13.14 / 37.63 | 0 / 0 |
 | [1.50 second, odyssey, at the camp](../benchmarks/tekko/1.50-second-odyssey-fromcamp-480.csv.gz) | 55.1 | 18.14 / 18.26 / 19.01 / 25.75 | 47,080 | [35](../benchmarks/tekko/1.50-second-odyssey-fromcamp-480-stages.csv.gz) | 12.87 / 15.99 / 42.84 | 0 / 0 |
 | [1.49 second, trestle](../benchmarks/tekko/1.49-second-trestle-480.csv.gz) | 55.1 | 18.14 / 18.27 / 19.07 / 42.89 | 49,424 | [173](../benchmarks/tekko/1.49-second-trestle-480-stages.csv.gz) | 11.59 / 13.39 / 39.84 | 0 / 0 |

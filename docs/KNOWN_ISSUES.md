@@ -6,6 +6,8 @@
 
 | Severity and version | Reproduce and observe | Expected and affected code | Status and retest |
 |---|---|---|---|
+| High · through the first 1.51 build | Stand just behind the beach shell on the Glass Coast at low tide. Press A. | The sea came in over the traveler and saving failed. Keep low tide while the player stands on the flats. | [Fixed and retested in 1.51](archive/releases/1.51.md#what-caught), including an ordinary traveler at the tideline. |
+| Medium · 1.51 candidate | Read the first four pulls in the galley. The bell took the room over budget and the instructions hid the pull. | Read the rule and see the moving rope together within 205 KiB. | [Reworked bell and framing](archive/releases/1.51.md#what-caught). Both routes exercised, including the return. |
 | Medium · 1.50 candidate | Play the forest fight, draw the bow and watch the hand and guard. | Keep the grip and the guard distinct in motion. | [Separated the surfaces and checked both crossings](archive/releases/1.50.md#what-caught). |
 | Medium · 1.49 candidate | Board with all earlier ports open. The pennants put moving deck detail at 5,336 triangles. | Stay within 5,300 at all distances. | [Changed distant fittings, retested at 5,222](archive/releases/1.49.md#what-caught). |
 | Low · 1.48 candidate | Look up Tavi in the valley pages. The first address exceeded the type allowance. | Keep addresses within 268 pixels. | [Shortened to 219 and checked at 480](archive/releases/1.48.md#the-striped-awning). |

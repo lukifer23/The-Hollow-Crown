@@ -1,5 +1,7 @@
 [Current page](../TRAVELERS_GUIDE.md) · [Contents](README.md) · [Previous](nightwardens.md) · [Next](capital.md)
 
+**At the [big shell](#the-big-shell)** in 1.51 and later, call the sea back from the beach side of the post. If your toes are on the flats, [step round the shell](../shots/glasscoast/onTheFlats.png) and try again.
+
 <!-- retained text begins -->
 ## A Splinter in the Mountain
 

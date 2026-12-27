@@ -1046,11 +1046,23 @@ void odysseyWalk(void) {
     assert(!(g.p.hop & BROUGHT_ONE) && g.p.sunrises == 18 && roostGuest(&g.p) == KIND_SLEET);
     reached(Q_FARSTEP);
     assert(g.p.xp == 10567 && g.p.gold == 1026-pitchCost(&g.p)-ribbonCost(&g.p));
+    assert(samePages(finishedStories(&g.p), firstPages(Q_SLEEVE)));
+    assert(samePages(pendingStories(&g.p), onePage(Q_SLEEVE)));
+    press(SELECT);
+    press(SHOT);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_SLEEVE &&
+           samePages(g.index.missing, onePage(Q_SLEEVE)));
+    mark("allSeventyFour");
+    press(B);
+    press(B);
+    sleeveWalk(true);
+    reached(Q_SLEEVE);
+    assert(g.p.xp == 10722 && g.p.gold == 1026-pitchCost(&g.p)-ribbonCost(&g.p));
     assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT && !anyPages(g.index.missing));
-    mark("allSeventyFour");
+    mark("allSeventyFive");
     press(B);
     press(X);
     assert(g.page == PLAY && strstr(g.msg, "All quests complete"));

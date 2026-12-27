@@ -115,6 +115,16 @@ static void tangleRoom(void) {
         limb((V){4 + .06f * i, .3f, .75f + .1f * i}, (V){4.02f + .07f * i, .58f, .72f + .12f * i}, .015f, .008f, 4, i % 2 ? BRASSY : LINEN);
 }
 static void tangleScene(const Game *g, float t) {
+    if (sleeveOpen(&g->p)) {
+        // The tin rests on the small red coil, beside the door.
+        taper(5, .84f, -3, .319f, .342f, .298f, 9, 0x346c91);
+        taper(5, 1.132f, -3, .368f, .369f, .089f, 9, BRASSY);
+        box3(5, 1.217f, -3, .18f, .048f, .132f, LINEN);
+        for (int i = 0; i < 4; ++i)
+            if (g->p.sleeve & (PINDA_BUTTON << i))
+                taper(5 + (i & 1 ? .109f : -.109f), 1.263f, -3 + (i & 2 ? .072f : -.072f),
+                      .057f, .055f, .03f, 6, i & 1 ? 0xbf4449 : 0x268277);
+    }
     bool done = g->p.calls & KNOT_DONE;
     int step = done ? NET_ROPES : g->call.step;
     figure(g, (Guest){3, 2, 3, 2, 1, 4}, (V){4.1f, 0, 1.6f}, -2.4f, 5, 91);

@@ -201,7 +201,7 @@ void farstepPanel(const Game *g) {
                   k & STEP_CHART ? "One leaf for Pinda. A new sort of path to put on her chart."
                                  : "Hester will keep your place. Your rubbings and the last ledge "
                                    "you reached are safe.",
-                  "A   Back to the Long Table      B   Stay");
+                  g->p.sleeve & NETTLE_SAILED ? "A  Ship    X  Other shores    B  Stay" : "A   Back to the Long Table      B   Stay");
         break;
     case STEP_TRACK:
         storyLeaf(I_BOOK, places[f->site - HEEL_ROCK], readings[f->site - HEEL_ROCK],

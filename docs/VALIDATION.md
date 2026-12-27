@@ -1,17 +1,17 @@
 # Release evidence
 
-**Latest release** [1.50 · One Tree Behind](archive/releases/1.50.md). Long-Road-1.50.tar.gz, 27,932,730 bytes. SHA-256 `271ec80295988a5280a74e88b2dc2e2bb93fa845c4f4a343ba39eff3437317b2`.
+**Latest release** [1.51 · Threads Together](archive/releases/1.51.md). Long-Road-1.51.tar.gz, 27,982,467 bytes. SHA-256 `e4eded93894eca73f345036e1cb7700c50ab218f9b710621fadc520d3516fb7f`.
 
-[Release checks](archive/releases/1.50.md#final-checks), [what caught](archive/releases/1.50.md#what-caught) and [time spent walking](archive/releases/1.50.md#time-spent-walking). See the [deck and recovery corrections](archive/releases/1.49.md#what-caught) for the previous crossing.
+[Release checks](archive/releases/1.51.md#final-checks) and [what caught](archive/releases/1.51.md#what-caught). For the previous landing see [the hand and camera corrections](archive/releases/1.50.md#what-caught) and [time spent walking](archive/releases/1.50.md#time-spent-walking).
 
-[The second ran both Farstep routes](archive/releases/1.50.md#second-handheld) from a separate folder. It still has 1.46 installed. [Trestle](archive/releases/1.49.md#second-handheld) · [Garden](archive/releases/1.48.md#second-handheld), [river](archive/releases/1.47.md#second-handheld), [Fair on the original](archive/releases/1.45.md#original-handheld) and [matched travel](archive/releases/1.44b.md#where-time-went). [Device history](TEKKO.md#what-each-unit-ran). The original and second both [ran the two voyages](archive/releases/1.46.md#two-handhelds) in isolation, then [launched 1.46](archive/releases/1.46.md#installed-on-the-original-and-second) from the installed folder.
+[The second ran the Glass Coast and sailed with Nettle](archive/releases/1.51.md#second-handheld) from a separate folder, following the [two Farstep runs](archive/releases/1.50.md#second-handheld). It still has 1.46 installed. [Trestle](archive/releases/1.49.md#second-handheld) · [Garden](archive/releases/1.48.md#second-handheld), [river](archive/releases/1.47.md#second-handheld), [Fair on the original](archive/releases/1.45.md#original-handheld) and [matched travel](archive/releases/1.44b.md#where-time-went). [Device history](TEKKO.md#what-each-unit-ran). The original and second both [ran the two voyages](archive/releases/1.46.md#two-handhelds) in isolation, then [launched 1.46](archive/releases/1.46.md#installed-on-the-original-and-second) from the installed folder.
 
 ## How to check a release
 
 Run these from the repository root. ./build.sh acquires build/.lock on systems with flock. Before writing, inspect held locks and direct make jobs. A file named .lock alone says nothing about ownership. Avoid concurrent generators. Use the [toolchain guide](BUILD.md) and [device procedure](TEKKO.md).
 
 ```sh
-CHECK_SEED=1513 ./build.sh check-release
+CHECK_SEED=1523 ./build.sh check-release
 python3 tests/docs.py
 python3 tests/action.py
 ```
@@ -20,7 +20,7 @@ Use a fresh numeric seed of at least 2 for each release. Keep seed 1 for the sho
 
 ARM gameplay waited about 35 minutes on both [1.47](archive/releases/1.47.md#final-checks) and [1.48](archive/releases/1.48.md#final-checks). Moving the target to the front was insufficient when the ARM link finished after recording. On GNU make 4.4 the queue now assembles the inputs for emulation, pictures, flashes and packaging before starting that group. Older make versions can still schedule checks individually. On [1.50](archive/releases/1.50.md#final-checks) emulation began 121 seconds in. Keep comparing actual offsets and total time on every release. Guide widths run as soon as the pages exist. The camera check has its own result so a failure cannot skip the later text review.
 
-In the next release, [motion and pictures](BUILD.md) share verified 320-wide journeys. The 1.50 roster has 63 such galleries covering 1,321,172 frames, with 84 separate motion runs. In a paired sample (weave, inscribe, kite) all 119 captures, geometry totals and joint reports agreed across 8,532 frames. Two runs per journey took 8.91 seconds in total. One combined run per journey took 4.93 seconds on the same host. Measure the full release separately, including overlap between jobs.
+From 1.51, [motion and pictures](BUILD.md) share verified 320-wide journeys. The 1.50 roster has 63 such galleries covering 1,321,172 frames, with 84 separate motion runs. In a paired sample (weave, inscribe, kite) all 119 captures, geometry totals and joint reports agreed across 8,532 frames. Two runs per journey took 8.91 seconds in total. One combined run per journey took 4.93 seconds on the same host. Measure the full release separately, including overlap between jobs.
 
 [Navigation](../tests/reach.c) now verifies its destination list against one central flood and walks all 42 outer destinations at 24 hours apiece. Eight guide workers no longer repeat that flood. Both versions reached the same 42 sites in the native comparison.
 

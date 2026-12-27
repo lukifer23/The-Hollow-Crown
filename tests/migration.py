@@ -70,6 +70,27 @@ def run(directory, task):
     subprocess.run([*sys.argv[1:], directory, task], check=True)
 
 
+# The 1.50 Odyssey has brought Pinda the leaf. Preserve the exact body
+# on first write, then follow the invitation through the Tangle door.
+farstep = bytes.fromhex(Path('tests/fixtures/farstep-150.hex').read_text())
+assert unpack_from('<5I', farstep) == (0x4e574144, 29, 0, 2658, 0)
+assert signed(farstep[:-4]) == farstep
+with TemporaryDirectory() as directory:
+    A, B = (Path(directory) / f'dawn-0-{i}.save' for i in (0, 1))
+    A.write_bytes(farstep)
+    run(directory, 'nettleTicket')
+    plain, landed = B.read_bytes(), A.read_bytes()
+    assert plain[:12] == farstep[:12] and plain[20:-4] == farstep[20:-4]
+    assert signed(plain[:-4]) == plain and signed(landed[:-4]) == landed
+    assert unpack_from('<I', plain, 12)[0] == 2659
+    assert unpack_from('<I', landed, 12)[0] == 2660
+    pairs = [unpack_from('<II', landed, k) for k in range(92, len(landed) - 4, 8)]
+    assert all(a[0] < b[0] for a, b in zip(pairs, pairs[1:]))
+    assert pairs[-6:] == [(0x20008d, 0x426ff79), (0x20008f, 0xfefeff),
+                         (0x200091, 0xaeddff), (0x200093, 0x7fa3f6f), (0x200095, 0x2b5ff),
+                         (0x200097, 1)]
+
+
 # The 1.49 Odyssey after launching the boat, before allSeventyThree.
 # The legacy body must round-trip exactly, right down to the blue pennant.
 trestle = bytes.fromhex(Path('tests/fixtures/trestle-149.hex').read_text())
@@ -863,6 +884,27 @@ with TemporaryDirectory() as directory:
             assert v1.read_bytes() == peer and v2.read_bytes() == damaged
     print("PASS Trestle damage alone and recovery with two eras of valid peer")
 
+    # No stitch out of order, star without a stitch, answer before sailing,
+    # button from an unvisited port or coat before she has put it on.
+    on_board = 15 | 64
+    first_trip = on_board | (1 << 19)
+    all_visits = on_board | (15 << 19)
+    for value in (0, 2, 5, 11, 1 | 2048, 3 | 4096, 7 | 8192, 15 | 16,
+                  15 | 128, 15 | 16384, 15 | 32768, 15 | 65536, 15 | (1 << 19),
+                  on_board, 7 | 64 | (1 << 19), first_trip | 16, first_trip | 256,
+                  first_trip | 65536, all_visits | 1920 | 65536,
+                  all_visits | 896 | 16384 | 65536):
+        raw = farstep[:12] + pack('<I', 2659) + farstep[16:-4]
+        damaged = signed(raw + pack('<II', 0x200097, value))
+        v1.unlink(missing_ok=True)
+        v2.write_bytes(damaged)
+        run(directory, 'reject')
+        assert not v1.exists() and v2.read_bytes() == damaged
+        v1.write_bytes(farstep)
+        run(directory, 'recoverSleeve')
+        assert v1.read_bytes() == farstep and v2.read_bytes() == damaged
+    print("PASS Threads Together damage alone and beside the 1.50 traveler")
+
     # In Farstep two wins may coexist only as practice. Never accept two
     # historical resolutions or a later ledge without the earlier one.
     for value in (0, 2, 1 | 64, 63 | 128, 63 | 256, 255 | 256 | 512,
@@ -1136,6 +1178,8 @@ with TemporaryDirectory() as directory:
                       garden[:-4]+pack('<II',0x200094,1),
                       trestle[:-4]+pack('<II',0x200095,1 | 1<<19), # first future bit
                       trestle[:-4]+pack('<II',0x200096,1),
+                      farstep[:-4]+pack('<II',0x200097,1 | 1<<23), # first future bit
+                      farstep[:-4]+pack('<II',0x200098,1),
                       current[:92]+pack('<II',0x20008c,1),
                       current[:92]+pack('<II',0x200078,1), # reserved future-reader probe
                       current[:92]+pack('<II',0x7fff0001,1), # unknown domain

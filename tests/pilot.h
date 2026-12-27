@@ -173,6 +173,8 @@ void quayChecks(void);
 void farstepChecks(void);
 void quayWalk(bool late);
 void farstepWalk(bool quiet);
+void sleeveWalk(bool old);
+void sleeveChecks(void);
 void gardenChecks(void);
 void quietFerry(void);
 void gardenWalk(bool late);

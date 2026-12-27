@@ -587,6 +587,9 @@ void hud(Game *g) {
     case BRAID_PAGE:
         braidPanel(g);
         break;
+    case SLEEVE_PAGE:
+        sleevePanel(g);
+        break;
     case FARSTEP_PAGE:
         farstepPanel(g);
         break;

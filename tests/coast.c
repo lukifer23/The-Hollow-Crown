@@ -278,6 +278,38 @@ static void stand(Save p) {
     resume(&t, p);
     t.page = PLAY;
 }
+// Dayout, seed 1513, save 157. The shell is on dry sand, but its
+// interaction circle also reaches the part that floods at high tide.
+static void dryFeet(void) {
+    Save p = paddler, disk;
+    p.coast |= MET_MARRAM | SEA_OUT;
+    p.x = .63277f;
+    p.yaw = -2.6754f;
+    for (int i = 0; i < 2; ++i) {
+        p.z = i ? SHORE_Z : 2.0667f;
+        stand(p);
+        assert(nearest(&t) == BEACH_SHELL && valid(&t.p));
+        for (int k = 0; k < 2; ++k) {
+            step(&t, (Cmd){.hit = A, .held = A});
+            assert(t.p.coast == p.coast && !t.tideTurn && t.page == PLAY && valid(&t.p));
+            assert(t.notice && strstr(t.msg, "beach"));
+            step(&t, (Cmd){0});
+        }
+        Save at = safeProfile(&t);
+        assert(writeSave(0, &at) && load(0, &disk) > 0 && disk.coast == p.coast && disk.z == p.z);
+    }
+    // Return on the same low tide. Step clear of the post and try again.
+    stand(disk);
+    t.p.x = -.1f;
+    t.p.z = 1.5f;
+    assert(nearest(&t) == BEACH_SHELL && valid(&t.p));
+    step(&t, (Cmd){.hit = A, .held = A});
+    assert(!(t.p.coast & SEA_OUT) && t.tideTurn && t.save && valid(&t.p));
+    Save beach = safeProfile(&t);
+    assert(writeSave(0, &beach) && load(0, &disk) > 0 && disk.coast == beach.coast);
+    puts("PASS wait for dry feet, repeat, reload and call the tide back");
+}
+
 static void paddling(void) {
     // Where it's dry, where it's never dry, and where it depends.
     assert(!seaAt(0, 0, .3f, false) && seaAt(0, 6, .3f, false) && !seaAt(0, 6, .3f, true) && seaAt(12, 14, .3f, true) &&
@@ -719,6 +751,7 @@ static void ledgers(void) {
     puts("PASS three slips with sand in the envelope");
 }
 void coastChecks(void) {
+    dryFeet();
     paddling();
     shoreline();
     mirrors();

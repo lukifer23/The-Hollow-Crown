@@ -299,24 +299,29 @@ static void foxSideTrip(void) {
                 t.p.um = id == Q_UM ? ASKED_UM : id == Q_SKYFUL ? (SAW_CUPBOARD * 2 - 1) | FOUND_NINTH | NINTH_UP : 0;
                 t.p.skyful = id == Q_SKYFUL ? ASKED_SKY : 0;
             }
-            if (id == Q_TALLRAIN || id == Q_SUNDRIFT || id == Q_TRESTLE || id == Q_FARSTEP) {
+            if (id == Q_TALLRAIN || id == Q_SUNDRIFT || id == Q_TRESTLE || id == Q_FARSTEP || id == Q_SLEEVE) {
                 t.p.passage = CASE_BEGUN|RIGGED|FED_CREW|ADRIFT|GUESSED_WEIGHT|NEEDLE_TEST|
                               TRUE_NORTH|ROUND_SPIT|FIRST_VOYAGE|IRON_DRAW|KEPT_COURSE|63u*CASE_NOTE;
                 t.p.tallrain = SAILED_EAST;
             }
-            if (id == Q_SUNDRIFT || id == Q_TRESTLE || id == Q_FARSTEP) {
+            if (id == Q_SUNDRIFT || id == Q_TRESTLE || id == Q_FARSTEP || id == Q_SLEEVE) {
                 t.p.tallrain |= FERRY_SHEET|TALL_CHART|THREE_MUFFLES|NEW_CHANNEL|FERRY_HOME;
                 t.p.sundrift = FOUND_SANDS;
-                if (id == Q_TRESTLE || id == Q_FARSTEP) {
+                if (id == Q_TRESTLE || id == Q_FARSTEP || id == Q_SLEEVE) {
                     t.p.sundrift |= MET_TAVI|TWIN_SHADE|UNDER_SAND|LATCH_FOUR|SPARE_TOOTH|LAMP_GARDEN;
                     t.p.quay = CASE_BEGUN;
-                    if (id == Q_FARSTEP) {
+                    if (id == Q_FARSTEP || id == Q_SLEEVE) {
                         t.p.quay = CASE_BEGUN | 63u*CASE_NOTE | QUAY_LINKS | HOUSE_THEORY | RED_THREAD | NAMES_DRY | NAME_PROW;
                         t.p.farstep = FOUND_FARSTEP;
+                        if (id == Q_SLEEVE) {
+                            t.p.farstep |= FORK_READY | STRAPS_CUT | HORN_TRAIL;
+                            t.p.calls |= 1u << TANGLE;
+                            t.p.sleeve = HELD_THE_END;
+                        }
                     }
                 }
             }
-            if (id == Q_VOYAGE || id == Q_TALLRAIN || id == Q_SUNDRIFT || id == Q_TRESTLE || id == Q_FARSTEP) {
+            if (id == Q_VOYAGE || id == Q_TALLRAIN || id == Q_SUNDRIFT || id == Q_TRESTLE || id == Q_FARSTEP || id == Q_SLEEVE) {
                 introduce(&t, BESS);
                 t.save = 0;
                 t.p.lamps = LAMPS_KEPT;

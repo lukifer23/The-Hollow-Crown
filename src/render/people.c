@@ -490,6 +490,27 @@ static void inHandBook(const Rig *r, const Pose *p, const Game *g) {
 bool guestOilskin;
 bool guestTalking;
 const struct Manners *guestManners;
+
+static float betweenBells(float age, int start, int duration) {
+    float v = clamp((age - start) / duration, 0, 1);
+    return v * v * (3 - 2 * v);
+}
+
+// A net mender hears the call before her table companion. Her eyes
+// lead the turn, then her weight comes forward. At the reply she
+// looks along the table and lets her shoulders drop.
+static void firstSupper(Pose *p, int age) {
+    float hear = betweenBells(age, 28, 11) - betweenBells(age, 68, 26);
+    float turn = betweenBells(age, 32, 18) - betweenBells(age, 74, 36);
+    float rise = betweenBells(age, 39, 17) - betweenBells(age, 80, 33);
+    float back = betweenBells(age, 84, 23) - betweenBells(age, 118, 25);
+    p->look += -.85f * hear + .49f * back;
+    p->turn -= .44f * turn;
+    p->nod += .118f - .32f * hear - .24f * back;
+    p->lean += .327f * turn - .176f * rise;
+    p->tilt -= .096f * back;
+    p->lift += .052f * rise;
+}
 V handsNow[2]; // The same, for something to hold
 V shoulderNow; // Of whoever was drawn last, for somebody to sit on
 float guestHeight = 1; // For somebody who hasn't finished growing
@@ -757,7 +778,8 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
             p.drape.x += g->gait.bank * .479f;
         }
     }
-    if (g->page == SHIP_PAGE && g->helm.mode == SEA_TABLE) {
+    if ((g->page == SHIP_PAGE && g->helm.mode == SEA_TABLE) ||
+        sleeveSupper(g)) {
         // The book is by the bench. Keep the saved position and the
         // walking pose out of supper, including a last stride or a bow.
         p = (Pose){.role = -1, .seated = true, .atTable = true, .display = true,
@@ -962,6 +984,8 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
             guestTalk(g, &p, guestManners->who);
         if (!guestManners->asleep)
             withManners(&p, guestManners);
+        if (p.atTable && guestManners->who == 91 && g->hem.age)
+            firstSupper(&p, g->hem.age);
     } else if (g->page == PLAY && !saddle && !p.seated && !p.airborne && !p.skating && !p.evading && !p.surfing && !p.laden && !p.leading) {
         Manners idle = idleManners(g, feet, angle);
         withManners(&p, &idle);
@@ -1016,6 +1040,16 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         drawModel(&r, p.display ? cuts[g->p.style] : fieldCuts[g->p.style]);
     if (!g->trims)
         drawHat(r.pose + NECK, showing(g, HAT_PLACE), g->p.style, p.elapsed);
+    if ((g->p.sleeve & FOUR_LETTERS) && !guestFar && guestManners && guestManners->who == 91) {
+        const Joint *coat = r.pose + RIBS;
+        static const Color buttons[] = {0xffc244, 0x8bdcff, 0xff8675, 0xb9ec85};
+        for (int i = 0; i < 4; ++i) {
+            float h = 1.206f - .072f * i, z = .212f - .008f * i;
+            V front = transform(coat, (V){.018f, h, z + .03f});
+            limb(transform(coat, (V){.018f, h, z - .055f}), front, .031f, .033f, 7, 0x532737);
+            limb(front, transform(coat, (V){.018f, h, z + .045f}), .029f, .023f, 7, buttons[i]);
+        }
+    }
     if (g->p.area == TALLRAIN && !guestFar && guestManners && guestManners->who == PINDA)
         pencils(&r);
     if ((g->p.area == SUNDRIFT || g->p.area == UNDERGLASS) && !guestFar && guestManners && guestManners->who == TAVI)

@@ -109,7 +109,7 @@ void quayPanel(const Game *g) {
         page(I_COMPASS, "The Long Table",
              "Our tender is waiting. The tide at Trestle will be just as we left it when we come "
              "back.",
-             "A   Go aboard       B   Stay");
+             g->p.sleeve & NETTLE_SAILED ? "A  Ship    X  Other shores    B  Stay" : "A   Go aboard       B   Stay");
         break;
     case QUAY_WATCH:
         page(I_BELL, flood ? "High water" : "Low water",

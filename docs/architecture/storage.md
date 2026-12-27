@@ -22,6 +22,8 @@ The [schools](magic.md) use 0x200083 before both clocks. Require actual visits a
 
 [Farstep](../../src/game/farstep.h) uses 19 bits at 0x200095. Zero omits it. Keep 0x200094 and 0x200096 unknown. Either Trestle name opens the wood. Both ledges survive leaving early. Calls need both, the fight can start at either or neither. Keep first crossing, practice, honors, trail and the two conversations distinct. Never save a moving foot, shot or attack. [Reader checks](../../tests/migration.py) start with a [Trestle traveler](../../tests/fixtures/trestle-149.hex).
 
+[Threads Together](../../src/game/sleeve.h) uses 23 bits at 0x200097. Absent means the tin is untouched. Reserve 0x200096 and 0x200098 for unknown-field tests. Require Farstep’s trail, the invitation and consecutive sleeves. A star requires its sleeve. Record the first landing separately from all visits. A button requires the corresponding trip and the final thanks need all four and Nettle’s first story. Hints, light in motion and dial positions are transient. Never reconstruct earlier decisions from a pattern. Load the [Farstep profile](../../tests/fixtures/farstep-150.hex) before trying the new word.
+
 ## Commit path
 
 1. A simulation change raises a save request. [finishSave](../../src/game/loop.c) indexes the book and takes a safe profile snapshot. The snapshot must be safe to resume after a ride, trip, fight or puzzle is interrupted.
