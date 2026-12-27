@@ -46,6 +46,8 @@ Open decisions include the merchant and destination, the missing friend, the old
 
 ## Evidence before and after
 
+Carry [the Compass](whole-road.md#the-travelers-compass) through all seven strands. At 1.63 budget the cost of finding a destination on fresh and mature travelers. Before each schedule ships, follow the actual clue during work, sleep, travel, weather, events and permanent moves. Hold a conversation or transaction across the change. Check last-known hints, a reachable alternative and guidance after reload. Keep secret destinations secret. Repeat on changed roads with wildlife, merchant deliveries, danger, equipment and companion choices. A cached street must never restore yesterday’s resident.
+
 Record the actual [capacity](../architecture/capacity.md) after 1.62. Check music masks and box selection across word boundaries, story and job IDs, action masks, bestiary, people, 256-area wildlife limit, preparation, standing, recurrence overflow and writer allowance. Set and enforce per-scene and per-update limits for events, residents, travelers, wildlife, fighters, companion actions, props, effects, searches, scheduled and distant transitions, and additional bytes per save.
 
 Keep [device evidence](../PERFORMANCE.md) separate. Match camera, route, hour, weather, build, storage and unit. Vary party and population one factor at a time in Hearthvale. Reproduce the long Drowned March cluster. Separate simulation, visibility, actor pose and submission, collisions, static and moving geometry, water, weather, audio, swap and save stages. Identify estimates and unobservable GPU costs. Test [cold and prepared travel](travel.md), canceled choices and return to changed regions. Preserve population and atmosphere.

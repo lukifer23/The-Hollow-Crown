@@ -4,6 +4,8 @@
 
 ## Open travel reports
 
+The [unaided return walk](PLAYTESTING.md#finding-the-way) is still open, including the first clues for Reed and Andarna. The fixes below cover specific reproductions. A passing recording cannot identify the original wrong turn.
+
 * Arrival can leave the next action unclear, appear to miss completion or immediately direct a return. The reported adventures remain unidentified. In 1.59 development, [Barley at the mill](../tests/roost.c), [24 visits](../tests/discover.c) and [optional challenges](../src/game/challenges.c) now keep a useful direction indoors. Check both sides, story versus pin, the action, reward and reload. Continue the [whole-road review](roadmap/whole-road.md) against any specific examples.
 * A selectable waybell appeared behind a door. The reported location is unconfirmed. In 1.59 development we moved four obstructed bells clear of scenery at Bellbough, the March, the Low Crypt and Osier. The [arrival test](../tests/bellview.c) checks the traveler and two or more walkable views of the bell at every stop. Check the ordinary camera and the reported route again on a handheld.
 

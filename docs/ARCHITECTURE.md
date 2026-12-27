@@ -6,6 +6,7 @@ The Hollow Crown runs on the Tekko One and on Linux. The game is C, SDL2 and GLE
 |---|---|
 | [Simulation and controls](architecture/simulation.md) | [main.c](../src/platform/main.c) owns time and presentation. [loop.c](../src/game/loop.c) owns page dispatch and the order of changes within each tick. |
 | [Walking, travel and flight](architecture/simulation.md#movement-and-travel) | [world.c](../src/game/world.c) owns collision and recovery. [motion.c](../src/game/motion.c) owns the walk and camera. The Weather Round has its own flight controller. |
+| [Directions and interaction](architecture/navigation.md) | Keep the selected page, tracked story, temporary trip, next door and action distinct. Reconstruct a visit from its saved identity. |
 | [Story and daily life](architecture/content.md) | [game.h](../src/game/game.h) owns permanent identifiers and working state. Persist story IDs, never visible list positions. |
 | [Experience, mastery and the ledger](architecture/progression.md) | [progress.c](../src/game/progress.c) owns experience and ranks. Keep earned knowledge, prepared abilities and the traveler’s clock separate. |
 | [Magic and bindings](architecture/magic.md) | [Field magic](../src/game/fieldmagic.c) owns temporary effects. The lessons, wheel and one setting on the guard belong to the traveler. |

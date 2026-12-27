@@ -6,6 +6,10 @@ With the 1.59 build, press **Select → L2** to read the board. Pick an invitati
 
 Going visiting? Follow the needle through the door. Inside, look for the person it points to. If someone answers from the window, try the door again after you’ve talked. You can save here and come back tomorrow. Following a different invitation changes the needle. Your story is still in your journal.
 
+### Lost your place?
+
+Click either stick. If you’re following an unfinished story, look for it at the top of the first page. Press **R1** for things to do or **R1** again to look for someone you’ve met. Just reading the bell board? **B** takes you back. To put a trip aside, follow the story you want in your journal. You can still visit the other place later.
+
 <!-- retained text begins -->
 # A traveler's guide to Avarra
 

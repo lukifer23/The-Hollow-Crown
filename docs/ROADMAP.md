@@ -48,6 +48,7 @@ Build for people who want a home, people who want a formidable challenge and peo
 * **1.56 · The Debt of Bells.** Done. [Two witnesses and the Glass Abbey](guide/abbey.md). [Checks](archive/releases/1.56.md).
 * **1.57 · The First Furnace.** Done. [Six coals, two ways through and three shifts](guide/furnace.md). [Checks](archive/releases/1.57.md).
 * **1.58 · The Audience.** Done. [A sealed letter, four bells and Malka’s key](guide/audience.md). [Checks](archive/releases/1.58.md).
+* **[The Traveler’s Compass](roadmap/whole-road.md#the-travelers-compass)** carries seven responsibilities across the five existing reviews in 1.62. Start checking new handoffs in the palace, then teaching and rewards in Practice. Build adjustable help and a voluntary return summary in the review. Require clear routes before increasing traffic from 1.63 onward.
 * **1.59 · Safe and Sound, in the Ash.** Next. Review recovery, equipment, migration, heat and performance across the five Ashen journeys before opening the palace. Check doors, waybells and misleading returns now. Reserve [five whole-game passes](roadmap/whole-road.md) for 1.62 after Practice. [The two ways through and the morning after](roadmap/ashen-kingdom.md) stay together in 1.60.
 
 ## After the first crossing

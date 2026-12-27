@@ -44,6 +44,20 @@ Read only the invitation aloud. Let the player decide what comes next. If they w
 | Dragon Roads | “Take a dragon somewhere. See what happens when the weather changes.” | Try the prompts below on different visits. Watch thumb fatigue, overcorrection and recovery after a missed landing. |
 | Longer free play | “What would you like to do today?” | Let them set the length. Notice unexpected detours, repeats, abandoned goals, voluntary returns, confusion, delight and what prompted either stopping or one more trip. |
 
+## Finding the way
+
+Try one invitation on a normal walk. Leave room for a more interesting idea.
+
+| Ask | Notice |
+|---|---|
+| “Can you find the person you were helping?” | What did the clue mean to them? Which door, button and person do they try? When do they think they’re done? |
+| “Can you show me what you just got?” | Can they find, put on or use it? Does the next step make sense? |
+| “Can you get out of here?” | Can they recover from a wrong turn or find a landmark with the sound off? |
+| “Can you find where your friend went?” | Watch the return from travel, a dismissal or a change of plans. |
+| “Can you save and come back to this?” | After a break, can they recover a previous interest or change how much help they get? |
+
+For a report, keep the build, broad starting point, first attempt, specific obstacle, help offered and whether they chose to move on. Separate curiosity from confusion. Track reproduction, related findings, correction, regression, device check and voluntary retest separately in [open reports](KNOWN_ISSUES.md#open-travel-reports). Leave unidentified cases open.
+
 ## On the living roads
 
 For [the later campaign](roadmap/living-roads.md), use just one invitation when its feature is playable. These are questions for people. Scripted journeys can only check the mechanics.

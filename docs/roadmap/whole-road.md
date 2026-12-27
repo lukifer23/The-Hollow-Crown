@@ -16,3 +16,27 @@ Finish the palace and Practice. Before adding traffic to old roads, spend **1.62
 For each pass keep concise coverage, reproduced problems, fixes, representative comparisons and open questions in the release evidence. A replay that already knows the answer cannot tell us whether someone understood the clue. Follow the [session cards](../PLAYTESTING.md) when invited. Continue independent checks while awaiting feedback.
 
 **Sequencing.** These broaden the two existing reviews. The palace and ordinary morning remain together in 1.60. Practice stays in 1.61. The resulting paths, persistence tests and measured costs feed [Living Roads](living-roads.md) from 1.63. Reuse the checks through its 1.74 review and later campaigns. Preserve [optional action](action.md) in gameplay releases.
+
+## The Traveler’s Compass
+
+This is the player experience standard for the five passes above, starting with new work now. Each pass can ship corrections in stages. Leave time to play the corrected game across passes before closing 1.62. The [current implementation](../architecture/navigation.md) already supports directions, hints and detours. The following are **acceptance criteria**, including work still to build.
+
+| Responsibility | Main pass | What to prove together |
+|---|---|---|
+| 1. Trust the directions | Directions | Inventory every story, job and activity family by stable ID. At each stage reconcile the journal, map, needle, speech, prompt and action. Check outside, inside, above, below and on return. Track branches, exceptions and untested combinations. |
+| 2. Know when something happened | Directions and growth | Distinguish arrival, availability, action, handoff, reward, ending and optional return. Show the useful verb or a concrete reason to wait or try elsewhere. A full pack, busy actor, held button or failed write must never bury a required step or pay twice. |
+| 3. Choose how much help to get | Directions and engineering | Build the four guidance choices below on one route. Follow, clear, browse, detour and resume without stealing focus. Test unsolicited clues, requested help, safety and spoiler boundaries separately. |
+| 4. Find a friend | People and continuity | From home without a pin or unlocked travel, trace every recruit through clue, meeting, friendship, selection, dismissal, reunion and reload. Keep specific journeys for Reed, Andarna and Sasha. Check Friends, outfits, restricted travel, event absences and the trip alone. |
+| 5. Remember and relearn | People, growth and engineering | Build the optional return view below. Explain actions plainly alongside the story voice. Show how to find and use rewards, recover earlier teaching and reconsider consequential choices. Test mute play, buttons held over transitions and independent settings. |
+| 6. See the way | Motion and places | Walk in from more than one side and arrive by travel. Align landmark, camera, collision, prompt and action. Check light, crowds, weather, animation and unusual heights. Prefer silhouettes, signs and clear approaches to extra HUD. Keep hidden discoveries hidden. |
+| 7. Learn from players | All five passes | Follow what is shown from ordinary saves as well as rehearsed routes. Preserve separate [human questions](../PLAYTESTING.md#finding-the-way), comparisons, hardware evidence and unexplained reports. Turn each reproduced failure into a regression. |
+
+### Choice and recovery
+
+* Offer **Explorer** for self-directed walks with optional tracking, **Traveler** for familiar guidance and quiet arrival cues, **Pathfinder** for landmarks, floors, handoffs and missing conditions, and **Helping Hand** for explicit verbs, controls and recovery. Keep interaction and danger cues in every mode. Adapt to existing settings, prefer a reversible choice per traveler and preserve older preferences. Keep combat, reading aids, rewards, achievements and stories independent.
+* Give clues in stages, from a recognizable landmark to an explicit action only when requested. Let players ask again. Give individual companions optional, occasional ways to help through movement or attention. Keep them clear of doors, the camera and combat. A player traveling alone must have a fair route.
+* Make **What was I doing?** easy to open and dismiss. Show where I am, what I chose, a known development, who is with me, the immediate step and any obstacle. Explain how to pick it up again, leave or get home. When wandering or finished, offer interests without assigning a quest. Test fresh, old, busy, fully settled and untracked travelers. Derive facts from play. Never guess which event was most recent or require a clock or network.
+
+### Carry it onward
+
+Apply this to the [palace and Practice](ashen-kingdom.md), then require the tested guarantees before [Living Roads](living-roads.md) increases traffic. Keep them through Very Small, A Town of Your Own, the Moon and later work. For each changed journey, demonstrate the ordinary path, a wrong turn, an interruption and an independent choice. Preserve difficult challenges, satisfying peaceful routes and long quiet walks.

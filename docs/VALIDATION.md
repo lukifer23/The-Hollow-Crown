@@ -8,10 +8,12 @@ The second [verified 1.58 on four isolated routes](archive/releases/1.58.md#seco
 
 ## How to check a release
 
+For changed journeys apply [the Compass](roadmap/whole-road.md#the-travelers-compass). Keep a record of handoffs and missing branches. Distinguish a route that knows the answer from a walk using only displayed clues. Inspect live prompts and motion at Tekko size, including muted play, camera turns and re-entry. Compare changed layouts at every supported width and relevant mode on selected scenes. Keep the full journey run at the factory setting. Check dense saves, late frames, storage tails and input costs against a matched baseline.
+
 Run these from the repository root. ./build.sh acquires build/.lock on systems with flock. Before writing, inspect held locks and direct make jobs. A file named .lock alone says nothing about ownership. Avoid concurrent generators. Use the [toolchain guide](BUILD.md) and [device procedure](TEKKO.md).
 
 ```sh
-CHECK_SEED=1592 ./build.sh check-release
+CHECK_SEED=1593 ./build.sh check-release
 python3 tests/docs.py
 python3 tests/action.py
 ```

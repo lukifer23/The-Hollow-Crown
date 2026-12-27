@@ -32,6 +32,12 @@ In a warm room elsewhere, oven mice are trying to settle the legal definition of
 | 1.61 · Practice | Repeat the challenge in empty practice armor or a voluntary competition. Keep the settled world intact. Offer a difficult noncombat ordeal, first-clear rewards, mastery goals and bounded repeat rewards. |
 | 1.62 · The Whole Road Again | Replay from fresh, old and finished travelers, including a traveler who never crosses the ridge. Vary clues, solutions, endings, equipment and linked replay. Revisit older regions and check who can know what. Complete the [five existing-world reviews](whole-road.md) before Living Roads. |
 
+## Understanding a choice
+
+Apply [the Compass](whole-road.md#the-travelers-compass) on the way up, at the choice and on the way home. Start from each repair, hearing and oath. Include the unopened invitation, a challenge and a traveler who never meets Veska. Give a practical direction at each landing after a detour or interrupted mechanism. Explain how the shift changed without revealing motives, deciding an oath for the player or ranking the endings. Try either palace approach after abandoning the other.
+
+In Practice make the warning, available response, retreat, lost attempt, first reward and reason to return legible with sound off. Let a returning traveler relearn the move and find the reward without replaying the palace.
+
 ## Three spaces to learn
 
 * **The Bellows Under the Wood.** Show a safe cycle of the central pressure engine. The upper walk reveals which passage will open. Its return shortcut leads to a landmark seen on entry. Counterweights let an observant traveler hold the route open without a timer.
