@@ -212,7 +212,8 @@ _Static_assert(AREAS <= UINT8_MAX + 1, "Widen wildlife area IDs before adding re
 _Static_assert(HOLLY_CROWN == 16 && HOLLY_CROWN < 32, "Append purchased accessories in a new word");
 _Static_assert(COUNT(((QuestList *)0)->ids) == QUEST_COUNT + LIST_SIDES, "Size the journal index");
 _Static_assert((int)NMARKS < -PERSONAL && PERSONAL - MAP_FLAGS > WORK_PIN &&
-               WORK_PIN - JOB_SLOTS > AREA_PIN && AREA_PIN - AREAS > SITE_PIN, "Overlapping pins");
+               WORK_PIN - JOB_SLOTS > WILD_PIN && WILD_PIN - WILD_KINDS > AREA_PIN &&
+               AREA_PIN - AREAS > SITE_PIN, "Overlapping pins");
 _Static_assert(COUNT(((Game *)0)->enemy) == ENCOUNTERS, "Match enemy states to encounter IDs");
 _Static_assert(COUNT(((Save *)0)->jobs) == JOB_SLOTS, "Extend the active job records");
 _Static_assert(COUNT(((Save *)0)->shoal) == FISH_WORDS && NEW_FISH <= 4 * FISH_WORDS,

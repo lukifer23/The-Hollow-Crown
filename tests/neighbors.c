@@ -247,6 +247,21 @@ void neighborsChecks(void) {
         assert(line == wildHint(next) || !strcmp(line, wildHint(next)));
         assert(wildPin(&g) == next && wildTask(&g) && *wildTask(&g)->goal && framesNext(&g.p) == next && sideArea(&g.p, SIDE_FRAMES) == wildArea(next));
         assert(farState(&g.p, farStopOf(wildArea(next))) != PLACE_HIDDEN);
+        // The map opened from the frames should point to the same haunt as the needle.
+        followSide(&g, SIDE_FRAMES, true);
+        assert(g.page == FAR_MAP && g.far.at == farStopOf(wildArea(next)));
+        farMapInput(&g, B);
+        assert(g.page == PLAY && wildPin(&g) == next);
+        if (next == PUDDLE_FROG) {
+            // The first haunt in the list is in the vale. There's a nearer one.
+            int home = g.p.area;
+            g.p.area = BELLWATER;
+            assert(sideArea(&g.p, SIDE_FRAMES) == BELLWATER);
+            openFarMap(&g);
+            assert(g.far.at == MAP_BELLWATER && wildTask(&g)->site == NEIGHBOR_TARGET);
+            farMapInput(&g, B);
+            g.p.area = home;
+        }
         for (int s = 0; s < HAUNTS; s++)
             if (haunts[s].kind == next)
                 g.p.wildLife[next] = haunts[s].district | ACTION_NOTED;

@@ -189,6 +189,13 @@ int wildArea(int kind) {
         h++;
     return haunts[h].area;
 }
+// If frogs live here too, don't send the traveler to another river.
+int wildSearchArea(int kind, int here) {
+    for (int h = 0; h < HAUNTS; h++)
+        if (haunts[h].kind == kind && haunts[h].area == here)
+            return here;
+    return wildArea(kind);
+}
 int wildPin(const Game *g) {
     int k = WILD_PIN - g->pin;
     return (unsigned)k < WILD_KINDS ? k : -1;
@@ -198,12 +205,11 @@ const Task *wildTask(const Game *g) {
     int k = wildPin(g);
     if (k < 0)
         return NULL;
-    for (int h = 0; h < HAUNTS; h++)
-        if (haunts[h].kind == k && haunts[h].area == g->p.area) {
-            here = (Task){0, NEIGHBOR_TARGET, upAndAbout(&g->p, k) ? manners[k].look : "Asleep. Come back when it's dark"};
-            return &here;
-        }
-    return areaWay(g->p.area, wildArea(k));
+    int to = wildSearchArea(k, g->p.area);
+    if (to != g->p.area)
+        return areaWay(g->p.area, to);
+    here = (Task){0, NEIGHBOR_TARGET, upAndAbout(&g->p, k) ? manners[k].look : "Asleep. Come back when it's dark"};
+    return &here;
 }
 // The next one worth looking for: somewhere already walked to, if there is one.
 int nextNeighbor(const Save *p) {

@@ -2,9 +2,9 @@
 
 **Released** [1.51 · Threads Together](archive/releases/1.51.md) on main. Long-Road-1.51.tar.gz. 75 stories, 148 journeys. [Nettle](guide/threads.md) can sail after either sign in Farstep.
 
-**In development** 1.52 · The Golden Edition. Review the book, board, map and return journeys across the whole game. Keep [Home by Supper](ROADMAP.md#after-the-first-crossing) for 1.53 in Brindlewick.
+**In development** [1.52 · The Golden Edition](archive/releases/1.52.md). Journal returns, light and wildlife pins, and faster district packing have passed the release suite. Seven matched travel tests on the second unit. The original and third are outside this review.
 
-**Next action** follow side notices both ways on real saved journeys, including Little lights and the wildlife frames. Compare immediate and prepared arrivals with light and full profiles on the available handheld.
+**Next action** finish checking the isolated, full-length Odyssey on the second unit. Record early and late transitions, save durability and memory. [Home by Supper](ROADMAP.md#after-the-first-crossing) is in progress separately for 1.53.
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

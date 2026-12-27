@@ -253,15 +253,52 @@ static void runEdges(void) {
     uint16_t indices[12] = {0};
     Welded w = {.corner = indices};
     int start = UINT16_MAX - 3;
-    assert(weld(&w, v, 9, 0, start, v) == start + 6);
+    assert(weld(&w, v, 9, 0, start, v, false) == start + 6);
     assert(w.runs == 2 && w.run[0].end == 3 && w.run[1].first == 3 && w.run[1].base == start + 3);
     for (int i = 0; i < 9; ++i)
         assert(indices[i] == (i < 3 ? start + i : i % 3));
-    assert(weld(&w, v, 3, 9, start + 6, v) == start + 9 && indices[9] == 3);
-    assert(weld(&w, v, 2, 0, 0, v) == -1);
+    assert(weld(&w, v, 3, 9, start + 6, v, false) == start + 9 && indices[9] == 3);
+    assert(weld(&w, v, 2, 0, 0, v, false) == -1);
     w.runs = COUNT(w.run);
-    assert(weld(&w, v, 3, 0, UINT16_MAX, v) == -1);
+    assert(weld(&w, v, 3, 0, UINT16_MAX, v, false) == -1);
     puts("PASS exact run boundary, in-place corners, partial triangle and run overflow");
+}
+
+static void splitFaces(void) {
+    // The three diagonals in the prop builders and the two caps of a beam.
+    const char *shape[] = {"012213", "012230", "012023", "012345678029"};
+    for (int k = 0; k < COUNT(shape); ++k) {
+        int n = (int)strlen(shape[k]);
+        for (int change = 0; change < 6; ++change) {
+            Vertex v[12] = {0}, dst[12] = {0};
+            uint16_t indices[15] = {0};
+            Welded w = {.corner = indices};
+            for (int i = 0; i < n; ++i)
+                v[i].x = shape[k][i] - '0';
+            if (change == 1)
+                v[n - 3].y = -0.f;
+            if (change == 2)
+                v[n - (k == 1 ? 1 : 2)].a = 255;
+            if (change == 3)
+                v[n - 3].b = 1;
+            // Last triangle falls into a new index range or starts a new cell.
+            int start = change == 4 ? UINT16_MAX - (n - 3) : 15;
+            int count = change == 5 ? n - 3 : n;
+            int end = weld(&w, v, count, 3, start, dst, true);
+            if (change == 5) {
+                assert(end == start + count);
+                end = weld(&w, v + count, 3, 3 + count, end, dst + count, true);
+            }
+            assert(end == start + n - (change ? 0 : 2));
+            assert(w.runs == 1 + (change == 4));
+            for (int i = 0; i < n; ++i) {
+                int run = change == 4 && i >= n - 3;
+                int at = w.run[run].base + indices[3 + i] - start;
+                assert(at >= 0 && at < end - start && !memcmp(v + i, dst + at, sizeof *v));
+            }
+        }
+    }
+    puts("PASS split faces, end caps, signed zero, tint, alpha and range boundaries");
 }
 
 static void junctions(const unsigned *expected) {

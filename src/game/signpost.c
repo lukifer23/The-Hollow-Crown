@@ -51,6 +51,7 @@ static void followRoad(Game *g, int id, bool map) {
     g->page = PLAY;
     g->sound = CHIME;
     if (map) {
+        g->mapChapter = 0;
         g->bookTab = QUESTS;
         g->chartPan = g->row = g->hint = 0;
         g->peopleChart = false;

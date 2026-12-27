@@ -285,6 +285,31 @@ static void oddRecords(void) {
     }
     puts("PASS 262144 odd records of another dawn, and every lid of the trunk");
 }
+// The chapter list can be opened from the light's own district. A pin
+// for the district itself goes away as soon as you go back to play.
+static void nextOnTheHill(const Save *p, int site) {
+    static Game view;
+    assert(againOpen(p, site) && sideOpen(p, SIDE_LIGHTS));
+    const Site *lamp = sites + site;
+    resume(&view, *p);
+    followSide(&view, SIDE_LIGHTS, true);
+    assert(view.page == FAR_MAP && view.far.at == farStopOf(lamp->area));
+    farMapInput(&view, B);
+    assert(view.page == PLAY && spotPin(&view) == site);
+    view.p.area = lamp->area;
+    view.p.x = lamp->x + 4;
+    view.p.z = lamp->z;
+    view.target = -1;
+    reachArea(&view);
+    reachSpot(&view);
+    Point q;
+    assert(spotPin(&view) == site && destination(&view, &q));
+    assert(q.x == lamp->x && q.z == lamp->z && goal(&view)->site == site);
+    view.target = site;
+    reachSpot(&view);
+    assert(!view.pin && view.p.again == p->again && view.p.xp == p->xp);
+}
+
 static void eightLights(void) {
     Save first = {.z = -27, .hp = 100, .tea = 2};
     for (int i = 0; i <= LIGHTS; i++) {
@@ -300,6 +325,7 @@ static void eightLights(void) {
         t = (Game){.page = PLAY, .p = dawnAgain(&(Save){.table = TABLE_BITS & ~SHARED_DAWN, .hp = 100}, 1)};
         for (int i = 0; i < LIGHTS; i++) {
             assert(!againOpen(&t.p, HILL_SEAT) && lightsFound(&t.p) == i);
+            nextOnTheHill(&t.p, DAWN_LIGHT + nextLight(&t.p));
             const char *line = againVisit(&t, DAWN_LIGHT + (first8 + 3 * i) % LIGHTS);
             assert(line && strlen(line) <= 157 && valid(&t.p));
             char out[64];
@@ -307,7 +333,9 @@ static void eightLights(void) {
             assert(strlen(out) < 44);
         }
         assert(againOpen(&t.p, HILL_SEAT) && nextLight(&t.p) < 0 && !canWear(&t.p, STORY_COAT));
+        nextOnTheHill(&t.p, HILL_SEAT);
         assert(strlen(againVisit(&t, HILL_SEAT)) <= 157 && canWear(&t.p, STORY_COAT) && t.p.xp == 100 && t.newOutfit == outfitRow(STORY_COAT));
+        assert(!sideOpen(&t.p, SIDE_LIGHTS) && sideDone(&t.p, SIDE_LIGHTS));
         int days = t.p.sunrises;
         assert(strlen(againVisit(&t, HILL_SEAT)) <= 157 && t.p.xp == 100 && t.p.clock == DAWN_LOOK && t.p.sunrises == days + 1);
     }

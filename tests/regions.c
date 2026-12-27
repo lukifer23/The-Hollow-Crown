@@ -66,7 +66,7 @@ static unsigned district(int area) {
             for (int n = 31; n <= 34; n++)
                 sameBox(verts + 1, n);
         start = clock();
-        int end = weld(&writing->welded, verts, nv, total, used, packed);
+        int end = weld(&writing->welded, verts, nv, total, used, packed, i < CHUNKS);
         cpu[3] += (clock() - start) * (1000.0 / CLOCKS_PER_SEC);
         assert(end >= used && end <= REMOTE_VERTICES);
         int run = 0;
@@ -149,6 +149,7 @@ int main(void) {
     homeRoads(first);
     openingTrips(first);
     runEdges();
+    splitFaces();
     puts("PASS remote landscape indices, bounds and draw order on return");
     return 0;
 }

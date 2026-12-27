@@ -964,6 +964,15 @@ int mapLandmark(const Save *p, int row) {
             return i;
     return -1;
 }
+// A completed page can show the local map without taking the needle
+// away from a different journey. Keep its place through the world map.
+void backToChapter(Game *g) {
+    g->page = BOOK;
+    g->bookTab = QUESTS;
+    g->row = g->mapChapter ? g->mapChapter - 1 : g->p.tracked;
+    g->mapChapter = 0;
+}
+
 void journalInput(Game *g, Cmd c) {
     unsigned h = c.hit;
     if (g->page == MAP && g->far.look) {
@@ -1023,8 +1032,7 @@ void journalInput(Game *g, Cmd c) {
         if (g->p.area == KITE_SEA) {
             g->row = (g->row + d + PERCHES) % PERCHES;
             if (h & B) {
-                g->page = BOOK;
-                g->row = g->p.tracked;
+                backToChapter(g);
             } else if (h & A) {
                 g->flight.goal = g->row;
                 g->flight.looking = 0;
@@ -1035,8 +1043,7 @@ void journalInput(Game *g, Cmd c) {
         }
         if (places[g->p.area].underground || g->p.area == TRAINING || g->p.area == SCHOOLROOM) {
             if (h & B) {
-                g->page = BOOK;
-                g->row = g->p.tracked;
+                backToChapter(g);
                 return;
             }
             int rows = mapRows(g);
@@ -1097,8 +1104,7 @@ void journalInput(Game *g, Cmd c) {
             }
             g->row=(g->row+n+d)%n;
             if(h & B) {
-                g->page=BOOK;
-                g->row=g->p.tracked;
+                backToChapter(g);
             } else if(h&A) {
                 pinDirection(g, -1 - markedPlace(&g->p, g->row));
                 g->page=PLAY;
@@ -1106,8 +1112,7 @@ void journalInput(Game *g, Cmd c) {
             return;
         }
         if (h & B) {
-            g->page = BOOK;
-            g->row = g->p.tracked;
+            backToChapter(g);
             return;
         }
         int n = mapRows(g);
@@ -1223,6 +1228,7 @@ void journalInput(Game *g, Cmd c) {
             }
         }
         if (h & A) {
+            g->mapChapter = g->row + 1;
             g->page = MAP;
             g->desk.mode = ATLAS_CLOSED;
             g->peopleChart=false;

@@ -92,6 +92,8 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 
 **Return from the mill.** [Both Windmere approaches](archive/releases/1.44.md#arriving-in-windmere) repeated across both 1.44 candidates on the original. Streaming took 80–82 ms on four arrivals. Keep separate baselines for each approach and the Bellbough trip from Osier. The first two 1.44 rows cover the build before the Osier notice correction.
 
+**1.52 travel on the second handheld.** [Seven comparisons and their raw traces](archive/releases/1.52.md#cold-and-prepared-arrivals). Cold Windmere and the first Bellbough picture took 104.36 and 101.49 ms. Warm returns cost no additional scenery upload. Both the slower and faster intervals include the time spent saving.
+
 **Cold and prepared.** [Seven runs on the original](archive/releases/1.43b.md#where-the-time-goes). The first Footlights frame in Bellbough took 131.63 ms with no save. Windmere and Blackroot took 119.79 and 110.48 ms on immediate selection. Give each 30 preview frames and the confirmation intervals were 36.25 and 32.15 ms. Include discarded work in any future comparison. Run `python3 tools/arrivals.py benchmarks/tekko/1.43b-original-bell0-480.csv.gz` for the full breakdown.
 
 **Time windows matter.** The frame interval includes synchronous saving. The play summary excludes menu and transition frames. In sixkinds, frame 5,012 spent 99.739 ms on saving during a 106.032 ms transition. The longest interval overall was 141.226 ms. [The full breakdown](archive/validation/32-131.md#physical-131) reconciles the apparently shorter worst play frame. Save time covers all of finishSave, including notice updates. Two ticks can request writes in one interval.

@@ -1666,6 +1666,7 @@ typedef struct {
 typedef struct {
     GuidePath guide;
     MapDesk desk;
+    int mapChapter; // Page to reopen, plus one. A sign or a work slip uses the tracked story.
     SchoolView school;
     Locomotion gait;
     FlightPath tern;
@@ -2923,6 +2924,7 @@ bool wildFriend(const Save *p); // Nobody wild runs away from one
 bool validWilds(const Save *p);
 Point wildLead(const Game *g, int kind);
 int wildArea(int kind);
+int wildSearchArea(int kind, int here);
 int wildPin(const Game *g);
 const Task *wildTask(const Game *g);
 int nextNeighbor(const Save *p);
@@ -3568,6 +3570,7 @@ void openKeepsakes(Game *g);
 void keepsakeInput(Game *g, Cmd c);
 void liftPetal(Game *g);
 void journalInput(Game *g, Cmd c);
+void backToChapter(Game *g);
 void walkHart(Game *g, bool entering);
 void tendFlock(Game *g, bool place);
 int callRange(const Game *g);

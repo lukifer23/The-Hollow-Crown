@@ -1055,6 +1055,7 @@ void jobInput(Game *g, unsigned h) {
         }
     } else {
         followJob(g, slot);
+        g->mapChapter = 0;
         g->bookTab = QUESTS;
         g->row = 0;
         g->notice = 0;

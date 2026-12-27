@@ -338,7 +338,8 @@ void openFarMap(Game *g) {
     g->far.look = 0;
     g->far.ring = false;
     g->far.at = farStopOf(g->p.area);
-    int to = areaPin(g);
+    int neighbor = wildPin(g);
+    int to = neighbor >= 0 ? wildSearchArea(neighbor, g->p.area) : areaPin(g);
     if (to >= 0)
         g->far.at = farStopOf(to);
     g->page = FAR_MAP;
@@ -744,8 +745,10 @@ int sideArea(const Save *p, int k) {
         int site = sideSite(p, k);
         return site < 0 ? FIELD : sites[site].area;
     }
-    if (k == SIDE_FRAMES)
-        return framesNext(p) < 0 ? FIELD : wildArea(framesNext(p));
+    if (k == SIDE_FRAMES) {
+        int kind = framesNext(p);
+        return kind < 0 ? FIELD : wildSearchArea(kind, p->area);
+    }
     if (k == SIDE_GULLY)
         return GULLY;
     if (k == SIDE_INN)
@@ -760,12 +763,16 @@ int sideArea(const Save *p, int k) {
         return CAT_HOTEL;
     }
     if (k == SIDE_LIGHTS)
-        return nextLight(p) < 0 ? FIELD : sites[DAWN_LIGHT + nextLight(p)].area;
+        return sites[sideSite(p, k)].area;
     return areas[k];
 }
 // Where to stand, for the ones that begin at a thing or a person.
 int sideSite(const Save *p, int k) {
     switch (k) {
+    case SIDE_LIGHTS: {
+        int next = nextLight(p);
+        return next < 0 ? HILL_SEAT : DAWN_LIGHT + next;
+    }
     case SIDE_INN:
         return SALE_BOARD;
     case SIDE_COTTAGE:

@@ -213,11 +213,54 @@ static inline bool sameCorner(const Vertex *v, const uint32_t a[4]) {
     return ((b[0] ^ a[0]) | (b[1] ^ a[1]) | (b[2] ^ a[2]) | (b[3] ^ a[3])) == 0;
 }
 
+static inline bool twins(const Vertex *v, const Vertex *previous) {
+    uint32_t words[4];
+    memcpy(words, v, sizeof words);
+    return sameCorner(previous, words);
+}
+
+// The remote prop builder emits mostly independent faces, split quads and
+// beams. Reuse a shared edge from the preceding triangle or the previous
+// end cap (two side triangles between caps). Only read indices from this
+// cell and run. A different tint, position or winding simply falls through.
+static inline int packFace(const Vertex *v, uint16_t *idx, int span, int next, Vertex *dst) {
+    if (span >= 3 && twins(v, v - 1)) {
+        if (twins(v + 1, v - 2)) {
+            idx[0] = idx[-1];
+            idx[1] = idx[-2];
+            idx[2] = next;
+            *dst = v[2];
+            return 1;
+        }
+        if (twins(v + 2, v - 3)) {
+            idx[0] = idx[-1];
+            idx[1] = next;
+            idx[2] = idx[-3];
+            *dst = v[1];
+            return 1;
+        }
+    }
+    for (int back = 3; back <= 9 && span >= back; back += 6)
+        if (twins(v, v - back) && twins(v + 1, v - back + 2)) {
+            idx[0] = idx[-back];
+            idx[1] = idx[2 - back];
+            idx[2] = next;
+            *dst = v[2];
+            return 1;
+        }
+    idx[0] = next;
+    idx[1] = next + 1;
+    idx[2] = next + 2;
+    memcpy(dst, v, 3 * sizeof *v);
+    return 3;
+}
+
 // Pack corners in after the ones that are there. Only look back a few, which keeps
 // ranges compact. Most corners are new. Test any hit against both the
 // window and the exact bytes. A stale bucket from another span is harmless.
 // Out is where corner number start goes. The pinned valley packs in place.
-static int weld(Welded *w, const Vertex *v, int count, int at, int start, Vertex *out) {
+static int weld(Welded *w, const Vertex *v, int count, int at, int start, Vertex *out,
+                bool panels) {
     static int lately[1024];
     if (count % 3)
         return -1;
@@ -226,7 +269,7 @@ static int weld(Welded *w, const Vertex *v, int count, int at, int start, Vertex
         w->run[w->runs++] = (Run){0, 0, 0};
     int base = w->run[w->runs - 1].base;
     int floor = base > start ? base : start;
-    int kept = start;
+    int kept = start, first = 0;
     uint16_t *index = w->corner + at;
     for (int i = 0; i < count; i += 3) {
         // Keep whole triangles together, even across an upload boundary.
@@ -235,7 +278,12 @@ static int weld(Welded *w, const Vertex *v, int count, int at, int start, Vertex
                 return -1;
             w->run[w->runs - 1].end = at + i;
             floor = base = kept;
+            first = i;
             w->run[w->runs++] = (Run){at + i, at + i, base};
+        }
+        if (panels) {
+            kept += packFace(v + i, index + i, i - first, kept - base, out + (kept - start));
+            continue;
         }
         for (int k = i; k < i + 3; ++k) {
             uint32_t a[4];
@@ -417,7 +465,7 @@ static bool makeScenery(int area) {
     }
     free(active->welded.corner);
     active->welded = (Welded){.corner = malloc(total * sizeof(uint16_t))};
-    int kept = active->welded.corner ? weld(&active->welded, all, total, 0, 0, all) : -1;
+    int kept = active->welded.corner ? weld(&active->welded, all, total, 0, 0, all, false) : -1;
     if (kept < 0) {
         fprintf(stderr, "Village corners exceeded their index runs\n");
         free(all);
@@ -614,7 +662,7 @@ static bool advance(int area) {
         const int first = progress.used + progress.waiting;
         Vertex *tail = progress.batch + progress.head + progress.waiting;
         int kept = progress.corners + nv > REMOTE_CORNERS ? -1
-            : weld(&writing->welded, verts, nv, progress.corners, first, tail);
+            : weld(&writing->welded, verts, nv, progress.corners, first, tail, part < CHUNKS);
         if (kept < 0 || kept > REMOTE_VERTICES) {
             fprintf(stderr, "District %d exceeded the static vertex budget\n", area);
 #ifndef TEKKO

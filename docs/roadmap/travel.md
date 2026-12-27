@@ -2,7 +2,7 @@
 
 [Performance](../PERFORMANCE.md) · [Renderer](../architecture/presentation.md) · [Field procedure](../TEKKO.md)
 
-**Next stop** on the [1.44b recordings](../archive/releases/1.44b.md#where-time-went) is Roost frame 236. Windmere still took 116–117 ms without preparation. Compare vertex packing on ARM and test whether earlier preparation helps without displacing another destination. Compare both [cold and warm returns from Osier](../archive/releases/1.44b.md#the-whole-road). Keep the gains on Millrace, the same ordered triangles and both remote slots.
+**Next stop** is still Roost frame 236. [1.44b on the original](../archive/releases/1.44b.md#where-time-went) saw 116–117 ms. [Matched runs on the second handheld](../archive/releases/1.52.md#cold-and-prepared-arrivals) cut vertex packing by 4.92 ms, leaving 104.36 ms overall. Profile the 36.48 ms spent building props and test earlier preparation without displacing another district. Recheck cold and warm returns from Osier. Keep the gains on Millrace, ordered triangles and both remote slots.
 
 **Before changing the loader** reproduce a cold arrival and separate it from play. In footlights, entering Bellbough from the shortened recording cost [138.47 ms on the original and 132.23 ms on the third](../archive/releases/1.42.md), then [145.03 on the third](../archive/releases/1.43.md#third-handheld). None spent that interval saving. Preserve both the route prefix and the seeded start. They may have different cache contents.
 

@@ -163,19 +163,23 @@ void referralChecks(void) {
     Game v = {0};
     resume(&v, (Save){.hp = 100, .z = -27, .tea = 2});
     const Save start = v.p;
-    for (int id = Q_VANISHED; id < QUEST_COUNT; ++id) {
-        if (id == Q_BASKET || id == Q_PRINTER || id == Q_LIGHT || id == Q_WATERBELL ||
-            id == Q_TRACKS || id == Q_KEEPER || id == Q_EMBER || id == Q_DEEP || id == Q_COAST || id == Q_CITY || id == Q_MEETING || id == Q_STARS || id == Q_TEAPOT || id == Q_WAVE || id == Q_PLAY || id == Q_TOPSY || id == Q_UM || id == Q_SKYFUL || id == Q_POST || id == Q_WARM || id == Q_KINDS || id == Q_WINDS || id == Q_PEAK || id == Q_CROSS || id == Q_ROOST || id == Q_NIGHT || id == Q_CASE || id == Q_MINUTE || id == Q_TRIALS || id == Q_POCKETS || id == Q_THIRD || id == Q_CURTAIN || id == Q_SCHOOL || id == Q_HAMMER || id == Q_THURSDAY || id == Q_VOYAGE || id == Q_TALLRAIN || id == Q_SUNDRIFT || id == Q_TRESTLE || id == Q_FARSTEP || id == Q_SLEEVE)
-            continue;
+    // The first morning has a fixed order. An unexpected posting, including
+    // one for a new story, should fail here without a growing list of skips.
+    static const int first[] = {
+        Q_VANISHED, Q_WORKS, Q_FLEET, Q_WINDOW, Q_GARLAND, Q_SHEEP, Q_TABLE, Q_CABLE,
+        Q_TERN, Q_POTS, Q_WINGS, Q_SHADOW, Q_TOR, Q_CART, Q_ORBITS, Q_VESPER, Q_AMBER,
+        Q_LISTENER, Q_KNOCK,
+    };
+    _Static_assert(COUNT(first) == FIRST_BELL_NOTICES, "Specify every notice on the first board");
+    for (int row = 0; row < COUNT(first); ++row) {
+        int id = first[row];
         resume(&v, start);
         v.pin = -1;
         openContents(&v);
         browseContents(&v, (Cmd){.hit = SPRINT});
         assert(v.index.leads && v.index.count == FIRST_BELL_NOTICES);
-        for (int i = Q_VANISHED; i < id; ++i)
-            if (i != Q_BASKET && i != Q_PRINTER && i != Q_LIGHT && i != Q_WATERBELL && i != Q_TRACKS &&
-                i != Q_KEEPER && i != Q_EMBER && i != Q_DEEP && i != Q_COAST && i != Q_CITY && i != Q_MEETING && i != Q_STARS && i != Q_TEAPOT)
-                browseContents(&v, (Cmd){.hit = DOWN});
+        for (int i = 0; i < row; ++i)
+            browseContents(&v, (Cmd){.hit = DOWN});
         assert(v.index.ids[v.index.cursor] == id && leadText(id) && leadAction(&v.p, id));
         assert(v.pin == -1 && !anyPages(v.p.leads) && v.p.tracked == start.tracked &&
                v.p.clock == start.clock);

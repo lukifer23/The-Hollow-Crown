@@ -280,8 +280,7 @@ void atlasInput(Game *g, Cmd c) {
     if (d->mode == JOURNEY_MAP) {
         if (h & B) {
             d->mode = ATLAS_CLOSED;
-            g->page = BOOK;
-            g->row = p->tracked;
+            backToChapter(g);
         } else if (h & A) {
             d->mode = ATLAS_CLOSED;
             g->page = PLAY;
