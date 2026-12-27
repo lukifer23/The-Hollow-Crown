@@ -149,7 +149,13 @@ At frame 446 of [Whatnow](../benchmarks/tekko/1.43b-original-whatnow-480.csv.gz)
 
 * The cold Hush close dropped from 143,774 route queries to zero. A host comparison from the Hush, Windmere, Hearthvale and Hushwater found identical rows for 128 maps and directions for 1,339 sites. One sweep from the Hush after closing and listing it took 112.42 ms of host CPU time before and 5.04 ms after.
 * [The permanent check](../tests/headroom.c) found 25,927 first-use queries across 128 maps and no repeat queries when reading the rows, on Linux, under sanitizers and under ARM emulation. Check the budget again when adding destinations.
-* A separate problem remains in Hearthvale. On the probe, play intervals in the valley over 30 ms had a median of 36.29 ms (557 frames). The other 1,450 had a median of 18.13. Compare geometry, draw and swap at matching viewpoints before choosing a change.
+* A separate problem remains in Hearthvale. On the probe, play intervals in the valley over 30 ms had a median of 36.29 ms (557 frames). The other 1,450 had a median of 18.13. Compare geometry, draw and swap at matching viewpoints before choosing a change. On [the same Reed walk](archive/releases/1.59.md#handhelds), 35 frames ran late in three recordings. Both drawing work and waiting for the display rose at those viewpoints.
+
+### Cost of following a direction
+
+On the host, compare `build/adventure` with the previous version in fresh synthetic stores. Numbered checks 37 and 5 exercise five outlying destinations at 24 departure times each and the collision and camera sweep. In a development comparison the [terrain and prompt changes](architecture/simulation.md) took those from 5.22 to 4.76 and 2.09 to 1.58 CPU seconds. A separate change in [check 52](../tests/signposts.c) tests each leg of 2,256 plans once and uses the same result in the diagnostic and assertion. One matched sample went from 4.88 to 4.44 CPU seconds. All three printed identical results in their respective pairs.
+
+The rebuilt game matched all 150 [1.59](archive/releases/1.59.md) input files and all marker files byte for byte. Native, sanitizer and interpreted ARM builds agreed on checks 37 and 52 and passed capacity checks. These host samples leave physical frame timing and whole-release cost to measure.
 
 ## The March crossing
 

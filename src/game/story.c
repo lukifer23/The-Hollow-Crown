@@ -42,6 +42,8 @@ int nearest(Game *g) {
     const uint16_t *ids = nearbySites(p->area, p->x, p->z, &count);
     for (int at = 0; at < count; ++at) {
         int i = ids[at];
+        if (!mayReachSite(g, i))
+            continue;
         Site s = liveSite(g, i);
         if (s.area != p->area || (g->parade.active && i == HOURGLASS) || (p->riding && i == ROWAN))
             continue;

@@ -50,12 +50,26 @@ float road(float z) {
            : z < 31 ? 0
                     : 8 * clamp((z - 31) / 36, 0, 1) + 3 * sinf((z - 31) * .17f);
 }
-static float heightAt(float x, float z) {
+float terrainVertex(float x, float z) {
     if (dist(x, z - 25) > 52)
         return fieldSample((int)x, (int)z);
     float h = clamp((fabsf(x) - 15) * .08f, 0, 1) * (1.5f + sinf(x * .16f) + sinf(z * .24f)) +
               clamp((z - 33) * .09f, 0, 1) * (2 + .8f * sinf(x * .22f) + .6f * cosf(z * .3f));
     return h * clamp((fabsf(z - 28) - 4) / 6, 0, 1) - 1.2f * clamp((4 - fabsf(z - 28)) / 2, 0, 1);
+}
+// The camera, feet and follow-up collision probes often touch the same
+// triangle. Only its immutable grid heights are shared. Do the original
+// interpolation at the exact query point, including on a page boundary.
+static float heightAt(float x, float z) {
+    typedef struct {
+        float x, z, height;
+        bool valid;
+    } Vertex;
+    static Vertex recent[4][4];
+    Vertex *v = &recent[((unsigned)(int)x >> 1) & 3][((unsigned)(int)z >> 1) & 3];
+    if (!v->valid || x != v->x || z != v->z)
+        *v = (Vertex){x, z, terrainVertex(x, z), true};
+    return v->height;
 }
 // Match the diagonal used by terrain(), including on sloped ground.
 float ground(float x, float z) {

@@ -339,10 +339,32 @@ static int checkPrompts(Game *g) {
         while (j < n && list[j] < area[i])
             j++;
         assert(j < n && list[j] == area[i]);
+        assert(mayReachSite(g, area[i]));
     }
     return n;
 }
+// Walk the signed two-metre lattice, including the seams of the pass,
+// southern sheets and river. Alternate aliases in both axes. Zero is
+// a real vertex and so is a vertex with zero height.
+static void checkRelief(void) {
+    const int xs[] = {0, -2, 2, -52, 52, -256, -128, 128, 256, 512};
+    const int zs[] = {0, 24, 26, -28, 76, SOUTH_EDGE, REACH_EDGE, SOUTH_ORIGIN,
+                      HEART_Z + PASS_ROW * FIELD_CELL, HEART_Z + (PASS_ROW + SOUTH_SIDE) * FIELD_CELL};
+    for (int i = 0; i < COUNT(xs); ++i)
+        for (int j = 0; j < COUNT(zs); ++j)
+            for (int k = -1; k <= 1; ++k) {
+                float x = xs[i] + k * 2, z = zs[j] - k * 2;
+                float a = terrainVertex(x, z);
+                assert(ground(x, z) == a && ground(x, z) == a);
+                float b = terrainVertex(x + 2, z + 2);
+                assert(ground(x + 1, z + 1) == a * .5f + b * .5f);
+                assert(ground(x + 8, z) == terrainVertex(x + 8, z));
+                assert(ground(x, z - 8) == terrainVertex(x, z - 8));
+                assert(ground(x, z) == a);
+            }
+}
 static void checkPeopleAndPlaces(void) {
+    checkRelief();
     // Enter every area, stay, and retrace the route. Include moving
     // people, before asking liveSite for their actual whereabouts.
     for (int pass = 0; pass < 2; ++pass)
@@ -380,6 +402,30 @@ static void checkPeopleAndPlaces(void) {
     g.folk[KEEPER].station = "At the court";
     g.folk[KEEPER].at = (Point){g.p.x, g.p.z};
     assert(checkPrompts(&g) == small);
+    assert(mayReachSite(&g, KEEPER));
+    g.band.concert = true;
+    assert(!mayReachSite(&g, KEEPER));
+    const int players[] = {KEEPER, INNKEEPER, SMITH, SHEPHERD};
+    for (int i = 0; i < COUNT(players); ++i) {
+        Point seat = bandStool(i);
+        g.p.x = seat.x;
+        g.p.z = seat.z;
+        int id = players[i];
+        Site s = liveSite(&g, id);
+        assert(s.x == seat.x && s.z == seat.z && mayReachSite(&g, id));
+        checkPrompts(&g);
+    }
+    g.band.concert = false;
+    assert(!mayReachSite(&g, KEEPER));
+    for (int i = 0; i < RESIDENTS; ++i) {
+        int id = actorSite(i);
+        g.p.area = sites[id].area;
+        if (g.p.area < 0)
+            continue;
+        g.folk[i].station = "Visiting";
+        g.folk[i].at = (Point){g.p.x, g.p.z};
+        checkPrompts(&g);
+    }
     printf("PASS interaction range at %d sites. Court approach %d of %d candidates\n", SITES, small, inField);
     init(&g);
     assert(!contactMask(0) && !contactMask(CONTACTS + 1) && !contactMask(UINT_MAX));

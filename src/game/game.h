@@ -3737,6 +3737,7 @@ bool couldBeIn(int site, int area); // Quick. liveSite has the last word
 // In site order. Valid until the next call for a different area.
 const uint16_t *localSites(int area, int *count);
 const uint16_t *nearbySites(int area, float x, float z, int *count);
+bool mayReachSite(const Game *g, int id); // Reject distant prompts before resolving names and availability
 void walkResident(Neighbor *n, int id, Point pt, bool remote);
 void routine(Game *g, int id, Neighbor *n, bool place, float direction);
 const char *stationName(const Game *g, int site);

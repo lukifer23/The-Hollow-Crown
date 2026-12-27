@@ -216,6 +216,7 @@ typedef struct {
 } Relief;
 const Relief *reliefAt(int i, int j);
 float fieldSample(int x, int z);
+float terrainVertex(float x, float z); // Uncached two-metre grid, including the valley
 float greyZ(float x);
 float greyDepth(float x, float z);
 int bridgeNear(float x);

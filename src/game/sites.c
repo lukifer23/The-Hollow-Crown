@@ -1846,12 +1846,16 @@ const uint16_t *localSites(int area, int *count) {
     *count = n;
     return ids;
 }
+// People who keep a daily schedule. Other visitors have their own routes.
+static bool keepsHours(int id) {
+    return (unsigned)id <= STRANGER || id == EDA || id == JORY || id == BESS || id == KIT ||
+           id == TANSY || id == JOSS;
+}
 // Only these sites can change position or move between areas. The
 // assertion in liveSite checks this against the actual resolved position.
 // A locked, renamed or temporarily absent fixed site is still a candidate.
 static bool movesAbout(int i) {
-    return i <= STRANGER || i == EDA || i == JORY || i == BESS || i == KIT || i == TANSY ||
-           i == JOSS || i == MAUD || i == IRIS_WAIN || i == PENNY || i == WALK_MATE || i == DOT ||
+    return keepsHours(i) || i == MAUD || i == IRIS_WAIN || i == PENNY || i == WALK_MATE || i == DOT ||
            i == STORY_CHAIR || i == BOOK_STAND_SITE || i == ROW_BOAT || i == PIN_GOOSE ||
            i == BIG_WOLF || i == STELLUM || i == CLAUDE || i == SASHA ||
            (i >= SPOOR && i <= SPOOR_LAST) || (i >= SMALL_CLOUD && i < SMALL_CLOUD + SMALL_CLOUDS);
@@ -1899,6 +1903,26 @@ Point bandStool(int k) {
 bool onStage(const Game *g, int id) {
     return g->band.concert && g->p.area == FIELD && (id == KEEPER || id == INNKEEPER || id == SMITH || id == SHEPHERD);
 }
+static Point dailyPosition(const Game *g, int id) {
+    if (onStage(g, id))
+        return bandStool(id == KEEPER ? 0 : id == INNKEEPER ? 1 : id == SMITH ? 2 : 3);
+    int k = id <= STRANGER ? id : actorIndex(id);
+    assert(k >= 0);
+    return g->folk[k].station ? g->folk[k].at : (Point){sites[id].x, sites[id].z};
+}
+// Never cache a moving position or a decision about who can talk. Distant
+// residents can change shift while the traveler stands still. Leave less
+// common movers to liveSite and preserve the exact distance and tie checks.
+bool mayReachSite(const Game *g, int id) {
+    Point at;
+    if (keepsHours(id))
+        at = dailyPosition(g, id);
+    else if (movesAbout(id))
+        return true;
+    else
+        at = (Point){sites[id].x, sites[id].z};
+    return fabsf(at.x - g->p.x) <= TALK_RANGE + .001f && fabsf(at.z - g->p.z) <= TALK_RANGE + .001f;
+}
 static Site siteNow(const Game *g, int id) {
     if (g && g->p.night && (id == ROUND_MAP || id == ROAD_END || id == LETTER_WALL)) {
         Site s = sites[id];
@@ -1914,9 +1938,9 @@ static Site siteNow(const Game *g, int id) {
     }
     if (g && id >= ROOST_DOOR && id < RIVER_CASE)
         return roostSite(&g->p, id, sites[id]);
-    if (g && g->band.concert && onStage(g, id)) {
+    if (g && keepsHours(id)) {
         Site s = sites[id];
-        Point at = bandStool(id == KEEPER ? 0 : id == INNKEEPER ? 1 : id == SMITH ? 2 : 3);
+        Point at = dailyPosition(g, id);
         s.x = at.x, s.z = at.z;
         return s;
     }
@@ -2010,14 +2034,6 @@ static Site siteNow(const Game *g, int id) {
         s.area = BELLBOUGH;
         s.x = g->nightWalk.at.x;
         s.z = g->nightWalk.at.z;
-    }
-    int k = (unsigned)id <= STRANGER ? id
-            : id == EDA || id == JORY || id == BESS || id == KIT || id == TANSY || id == JOSS
-                ? actorIndex(id)
-                : -1;
-    if (g && k >= 0 && g->folk[k].station) {
-        s.x=g->folk[k].at.x;
-        s.z=g->folk[k].at.z;
     }
     return s;
 }
