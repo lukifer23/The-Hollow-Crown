@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.53 · Home by Supper** | [Pip’s boat](guide/supper.md) calls at four kitchens. The timings depend on what happened across the sea. Bring the stew home and decide who gets the last place. [Pictures and film](gallery/far-shore.md#under-the-pears) · [Checks](archive/releases/1.53.md) |
 | **1.52 · The Golden Edition** | The big map gives you back the page you opened it from. The guiding needle knows which light and which patch of woods you’re visiting. [Before and after](archive/releases/1.52.md) · [Travel on the second handheld](archive/releases/1.52.md#cold-and-prepared-arrivals) |
 | **1.51 · Threads Together** | [A day off for Nettle](guide/threads.md). Untangle the bell rope and sail directly between five landings. The buttons on her coat have a story of their own. [Checks](archive/releases/1.51.md) |
 | **1.50 · One Tree Behind** | [Find the missing tree](guide/farstep.md). Call the roots across three spans or face two keepers at once. Leave a trail for the next family. [Checks](archive/releases/1.50.md) |

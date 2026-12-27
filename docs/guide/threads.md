@@ -54,3 +54,5 @@ At the galley rope, choose any invitation. Press A to look and A again to tie of
 For more visits, open a landing’s return sign or the Saltwake tender with A and press X to pick another stop. A still takes the old way aboard. Sail with Nettle and speak to Pinda in Tallrain, Tavi in Sundrift, Netty in Trestle and Hester in Farstep. You can go in any order. Talk to Brim in the galley and go back to Nettle in the Tangle. Give her time to tell you about her trip before showing her the buttons. If an old friend has other news, speak again.
 
 </details>
+
+After one trip, try the green door in the Copper Kettle in Brindlewick. [Pip’s boat](supper.md) is ready. Your other invitations will keep.

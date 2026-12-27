@@ -1694,6 +1694,43 @@ int main(int argc, char **argv) {
         }
     }
     fflush(stdout);
+    if (MINE(354)) {
+        // The door appears only after Nettle has sailed. At supper the
+        // guests sit at the same table that carries the moving little boat.
+        nv = printCount = 0;
+        country = INN;
+        wide = places[country].width + .1f;
+        deep = places[country].depth + .1f;
+        room(country);
+        pearDoor();
+        scan("Green door", false, one ? 6 : 0);
+        ++places_;
+        country = PEAR_YARD;
+        wide = places[country].width + .1f;
+        deep = places[country].depth + .1f;
+        for (int v = 0; v < 2; v++) {
+            for (int i = 0; i < 20; ++i) {
+                int mode = i < 4 ? AT_THE_HEAD : i < 12 ? ABOARD_FERRY : i < 16 ? AT_SUPPER
+                           : i == 16 ? YARD_NOTE : i == 17 ? LAST_PLACE : i == 18 ? SERVED : OLD_SEAT;
+                g = (Game){.page = SUPPER_PAGE, .poseTime = 13 + 67 * i,
+                           .p = {.area = country, .hp = 100, .z = -4.21f, .sleeve = NETTLE_SAILED,
+                                 .pearYard = PEAR_GATE | PEAR_GUESTS | BREAD_ASHORE | STEW_ASHORE |
+                                             (mode == AT_SUPPER || mode == OLD_SEAT ?
+                                                  (v ? EXTRA_CHAIR : LATE_TRAY) : 0)},
+                           .meal = {.mode = mode, .age = i * 31, .story = i % 4, .guest = i % 4,
+                                    .boat = {.want = v ? STEW_PORTS : BREAD_PORTS,
+                                             .place = {(i + 4) % BERTHS}}}};
+                nv = printCount = 0;
+                room(country);
+                int bare = nv;
+                assert(supperCamera(&g));
+                assert(nv > bare && nv < 35500 * 3);
+                scan("Pear yard", false, one ? 6 : 0);
+                ++places_;
+            }
+        }
+    }
+    fflush(stdout);
     assert(!one || scans > 0); // A misspelled or stale probe must not pass.
     assert(!failed);
     printf("PASS %d places, nothing flashes: %.3f square metres at the most, %.1f in all\n", places_, worst, total);

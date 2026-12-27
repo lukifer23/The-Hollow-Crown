@@ -585,6 +585,16 @@ static const Fixture fixtures[] = {
     // changes position, but the ring of walkable planks is always dry.
     // Farstep's three lookouts are on permanent stone. The traveling
     // roots below them only carry people during the crossing.
+    {PEAR_YARD, SUPPER_PINDA, -8.756f, -3.52f, .24f, .24f, 4.3f},
+    {PEAR_YARD, SUPPER_TAVI, -8.756f, 4.42f, .24f, .24f, 4.3f},
+    {PEAR_YARD, SUPPER_NETTY, 8.756f, 4.42f, .24f, .24f, 4.3f},
+    {PEAR_YARD, SUPPER_HESTER, 8.41f, -3.52f, .55f, 1.22f, 2.3f},
+    {PEAR_YARD, SUPPER_HEAD, 0, .20f, 2.10f, 3.62f, .91f},
+    {PEAR_YARD, LATE_BENCH, 0, 6.86f, 1.42f, .40f, .82f},
+    {PEAR_YARD, SUPPER_PINDA, -6.38f, -3.52f, .51f, 0, 1.77f},
+    {PEAR_YARD, SUPPER_TAVI, -6.38f, 4.42f, .51f, 0, 1.77f},
+    {PEAR_YARD, SUPPER_NETTY, 6.38f, 4.42f, .51f, 0, 1.77f},
+    {PEAR_YARD, SUPPER_HESTER, 6.38f, -3.52f, .51f, 0, 1.77f},
     {FARSTEP, -1, 0, 3, 12.6f, 10.7f, .82f},
     {FARSTEP, -1, 0, -28.96f, 26, .28f, 1.2f},
     {FARSTEP, -1, -5.1f, -15.5f, 2.01f, 1.51f, 2.66f},

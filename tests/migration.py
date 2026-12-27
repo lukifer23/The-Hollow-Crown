@@ -70,6 +70,25 @@ def run(directory, task):
     subprocess.run([*sys.argv[1:], directory, task], check=True)
 
 
+# Synthetic 1.51 Odyssey, all four replies and 75 stories. Both the book
+# and the new doorway must survive a plain resave, then a first visit.
+sleeve = bytes.fromhex(Path('tests/fixtures/sleeve-151.hex').read_text())
+assert unpack_from('<5I', sleeve) == (0x4e574144, 29, 0, 2797, 0)
+assert signed(sleeve[:-4]) == sleeve
+with TemporaryDirectory() as directory:
+    A, B = (Path(directory) / f'dawn-0-{i}.save' for i in (0, 1))
+    A.write_bytes(sleeve)
+    run(directory, 'pearTicket')
+    plain, arrived = B.read_bytes(), A.read_bytes()
+    assert plain[:12] == sleeve[:12] and plain[20:-4] == sleeve[20:-4]
+    assert signed(plain[:-4]) == plain and signed(arrived[:-4]) == arrived
+    assert unpack_from('<I', plain, 12)[0] == 2798
+    assert unpack_from('<I', arrived, 12)[0] == 2799
+    tags = [unpack_from('<II', arrived, k) for k in range(92, len(arrived) - 4, 8)]
+    assert all(a[0] < b[0] for a, b in zip(tags, tags[1:]))
+    assert tags[-3:] == [(0x200095, 0x2b5ff), (0x200097, 0x7dffdf), (0x200099, 1)]
+
+
 # The 1.50 Odyssey has brought Pinda the leaf. Preserve the exact body
 # on first write, then follow the invitation through the Tangle door.
 farstep = bytes.fromhex(Path('tests/fixtures/farstep-150.hex').read_text())
@@ -905,6 +924,23 @@ with TemporaryDirectory() as directory:
         assert v1.read_bytes() == farstep and v2.read_bytes() == damaged
     print("PASS Threads Together damage alone and beside the 1.50 traveler")
 
+    # Check impossible meals separately from unknown later bits. In this
+    # garden the quickest stew takes 12 strokes and even a wrap stops at 17.
+    stew = 127 | (12 << 11)
+    for value in (0, 2, 1 | 32, 1 | 2 | 32, 1 | 16 | 32, 31 | 64, 63 | 128, 63 | 256,
+                  1 | 512, 1 | 1024, 1 | 2048, 63 | 65536, 127, 127 | (11 << 11),
+                  127 | (18 << 11), stew | 512, stew | 1024, stew | 128 | 256):
+        raw = sleeve[:12] + pack('<I', 2798) + sleeve[16:-4]
+        damaged = signed(raw + pack('<II', 0x200099, value))
+        v1.unlink(missing_ok=True)
+        v2.write_bytes(damaged)
+        run(directory, 'reject')
+        assert not v1.exists() and v2.read_bytes() == damaged
+        v1.write_bytes(sleeve)
+        run(directory, 'recoverSupper')
+        assert v1.read_bytes() == sleeve and v2.read_bytes() == damaged
+    print("PASS Home by Supper damage alone and beside the 1.51 traveler")
+
     # In Farstep two wins may coexist only as practice. Never accept two
     # historical resolutions or a later ledge without the earlier one.
     for value in (0, 2, 1 | 64, 63 | 128, 63 | 256, 255 | 256 | 512,
@@ -1180,6 +1216,8 @@ with TemporaryDirectory() as directory:
                       trestle[:-4]+pack('<II',0x200096,1),
                       farstep[:-4]+pack('<II',0x200097,1 | 1<<23), # first future bit
                       farstep[:-4]+pack('<II',0x200098,1),
+                      sleeve[:-4]+pack('<II',0x200099,1 | 1<<17),
+                      sleeve[:-4]+pack('<II',0x20009a,1),
                       current[:92]+pack('<II',0x20008c,1),
                       current[:92]+pack('<II',0x200078,1), # reserved future-reader probe
                       current[:92]+pack('<II',0x7fff0001,1), # unknown domain

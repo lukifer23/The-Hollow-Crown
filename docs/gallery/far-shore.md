@@ -1,5 +1,26 @@
 # The Far Shore
 
+## Under the pears
+
+[Home by Supper](../guide/supper.md) starts beside the way out of the Copper Kettle.
+
+| The table’s a little long | Pinda brought the cloth as well |
+|---|---|
+| ![The courtyard plan with the tea cup and four signs](../shots/pears/gardenPlan.png) | ![Pinda in front of the two bells](../shots/pears/pearBells.png) |
+| ![The little ferry starts by the loaves](../shots/pears/littleFerry.png) | ![A helping aboard and the next stroke on the clock](../shots/pears/threeCooks.png) |
+
+<details>
+<summary>See supper and both ways of keeping the last place</summary>
+
+[Watch the boat and the guests](../shots/pears/pearleaf.mp4). Four pieces of the same Linux replay, 480-wide setting, 262 frames at 30 frames a second. The two bench pictures below use different travelers.
+
+| Bread across the water | A full book |
+|---|---|
+| ![Five people at supper and a dumpling with an oar](../shots/pears/homeBySupper.png) | ![All 76 stories read to the end](../shots/pears/allSeventySix.png) |
+| ![A covered dish on the late tray](../shots/pears/onAnotherNight.png) | ![A cushion for a late arrival](../shots/pears/extraChair.png) |
+
+</details>
+
 ## Four invitations
 
 [Why has Nettle never seen the other side of the sail?](../guide/threads.md)

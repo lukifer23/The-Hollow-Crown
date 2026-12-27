@@ -212,6 +212,8 @@ void referralChecks(void) {
     assert(!valid(&bad) && leadFirst(&start,Q_FARSTEP)==Q_TERN);
     bad.leads = onePage(Q_SLEEVE);
     assert(!valid(&bad) && leadFirst(&start,Q_SLEEVE)==Q_TERN);
+    bad.leads = onePage(Q_SUPPER);
+    assert(!valid(&bad) && leadFirst(&start,Q_SUPPER)==Q_TERN);
     bad.leads = onePage(Q_TRESTLE);
     assert(!valid(&bad) && leadFirst(&start,Q_TRESTLE)==Q_TERN);
     bad.leads = onePage(Q_SUNDRIFT);

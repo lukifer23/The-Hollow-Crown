@@ -366,16 +366,89 @@ static void retryCrossing(Game *t, const CardIssue expected[], int i, Save befor
         }
         assert(load(2, &disk) == SLOT_READY);
         bool updated = disk.quay == after.quay && disk.farstep == after.farstep &&
-                       disk.sleeve == after.sleeve &&
+                       disk.sleeve == after.sleeve && disk.pearYard == after.pearYard &&
                        disk.area == after.area;
         const Save *kept = updated ? &after : &before;
         assert(pass ? kept == &after : (kept == &before || i == DIRECTORY_SYNC));
         assert(disk.quay == kept->quay && disk.area == kept->area &&
                disk.farstep == kept->farstep && disk.sleeve == kept->sleeve &&
+               disk.pearYard == kept->pearYard &&
                disk.xp == kept->xp && disk.gold == kept->gold &&
                disk.tracked == kept->tracked && disk.passage == kept->passage &&
                disk.tallrain == kept->tallrain && disk.sundrift == kept->sundrift);
     }
+}
+
+// Two first voyages, two ways of keeping a place for the night watch.
+// A stroke is temporary. The last stroke, the score and the reward are
+// one write, just as the choice and the first supper are one write.
+static void supperWrites(const CardIssue expected[], Save before, bool chair) {
+    enum { GATE, ROLLS, LOAF, BREAD, CLOCK, OARS, STEW, CUSTOM, LEAVE, MARN, WATCH, ACTS };
+    const int site[] = {PEAR_DOOR, SUPPER_PINDA, SUPPER_HESTER, SUPPER_HEAD, SUPPER_TAVI,
+                        SUPPER_NETTY, SUPPER_HEAD, LATE_BENCH, PEAR_OUT, INNKEEPER, GALLEY_BRIM};
+    const int award[] = {0, 5, 10, 25, 30, 35, 60, 120, 120, 120, 120};
+    Game t;
+    init(&t);
+    t.slot = 2;
+    int xp = before.xp;
+    assert(supperOpen(&before) && !before.pearYard);
+    for (int act = 0; act < ACTS; ++act) {
+        if (act == GATE || act == WATCH || act == MARN) {
+            resume(&t, before);
+            const Site *s = sites + site[act];
+            enter(&t, s->area, s->x, s->z);
+            before = t.p;
+        }
+        Save after = {0};
+        for (int i = FULL; i <= DIRECTORY_SYNC; ++i) {
+            assert(valid(&before) && writeSave(2, &before));
+            resume(&t, before);
+            if (act == MARN || act == WATCH)
+                assert(supperAsk(&t, site[act]));
+            else
+                supperVisit(&t, site[act]);
+            if (act == BREAD || act == STEW) {
+                assert(t.page == SUPPER_PAGE && t.meal.mode == ABOARD_FERRY && !t.save);
+                DishBoat *b = &t.meal.boat;
+                int n = b->par;
+                for (int j = 0; j < n; ++j) {
+                    int left;
+                    int d = boatWay(b, &left);
+                    assert(!t.save && left == n - j);
+                    supperInput(&t, (Cmd){.hit = d > 0 ? LEFT : d < 0 ? RIGHT : A});
+                }
+                assert(t.meal.mode == SERVED && b->steps == n);
+            } else if (act == CUSTOM) {
+                assert(t.page == SUPPER_PAGE && t.meal.mode == LAST_PLACE);
+                if (chair)
+                    supperInput(&t, (Cmd){.hit = RIGHT});
+                supperInput(&t, (Cmd){.hit = A});
+                assert(!t.save && !(t.p.pearYard & HOME_BY_SUPPER));
+                supperInput(&t, (Cmd){.hit = A});
+                assert(t.meal.mode == AT_SUPPER);
+            }
+            after = t.p;
+            assert(t.save && valid(&after) && after.xp == xp + award[act]);
+            assert(after.gold == before.gold && after.sleeve == before.sleeve);
+            retryCrossing(&t, expected, i, before, after);
+            if (act == CUSTOM) {
+                Save loaded;
+                assert(load(2, &loaded) == SLOT_READY);
+                resume(&t, loaded);
+                supperVisit(&t, LATE_BENCH);
+                assert(t.meal.mode == OLD_SEAT);
+                supperInput(&t, (Cmd){.hit = X});
+                assert(t.meal.mode == AT_SUPPER && !t.save && t.p.xp == after.xp);
+            }
+        }
+        before = after;
+    }
+    assert(completed(&before, Q_SUPPER));
+    assert((before.pearYard & HOME_BY_SUPPER) == (chair ? EXTRA_CHAIR : LATE_TRAY));
+    resume(&t, before);
+    assert(!supperAsk(&t, GALLEY_BRIM) && !supperAsk(&t, INNKEEPER) && !t.save);
+    printf("PASS last %s through %d interruptions and retries, one hot supper\n",
+           chair ? "chair" : "tray", ACTS * (DIRECTORY_SYNC - FULL + 1));
 }
 
 // Bring a traveler from each resolution to the button tin. Interrupt the
@@ -457,6 +530,7 @@ static void sleeveWrites(const CardIssue expected[], Save before, int first) {
     assert(!sleeveAsk(&t, NETTLE) && !t.save && t.p.xp == xp + 155);
     printf("PASS Nettle from port %d through %d interruptions and retries, buttons awarded once\n",
            first, ACTS * (DIRECTORY_SYNC - FULL + 1));
+    supperWrites(expected, before, first == 3);
 }
 
 static void stepWrites(const CardIssue expected[], Save before, bool battle) {

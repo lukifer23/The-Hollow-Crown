@@ -1104,6 +1104,16 @@ void underMap(Game *g) {
                                            : "Somebody gray is standing up the path from the teapot. She's got a list.";
         break;
     }
+    case PEAR_YARD: {
+        static const int cook[] = {I_BELL, I_SUN, I_FISH, I_LEAF};
+        source(PEAR_OUT, I_HOME, CREAM);
+        source(SUPPER_HEAD, I_TEA, p->pearYard & STEW_ASHORE ? TEAL : GOLD);
+        for (int i = 0; i < 4; ++i)
+            source(SUPPER_PINDA + i, cook[i], p->pearYard & (GUEST_PINDA << i) ? CREAM : GOLD);
+        source(LATE_BENCH, I_BLOOM, p->pearYard & STEW_ASHORE ? GOLD : MUTED);
+        line = "Tea cup   Pip's boat\nFlower   Last place\nGold   Still to ask";
+        break;
+    }
     case FARSTEP:
         source(STEP_LAND, I_HOME, CREAM);
         source(HESTER, I_PEOPLE, p->farstep & HESTER_MET ? CREAM : GOLD);
@@ -1970,6 +1980,7 @@ void underMap(Game *g) {
                                    : p->area == STARLESS || p->area == HALFWAY || p->area == DRIP_END || p->area == HIGH_TIDE || p->area == DAWDLE || p->area == TOPSY || p->area == TOPSIDE || p->area == UM || p->area == BACK_CUPBOARD || p->area == DARK_BIT ? "South end" : "South door");
     label(left, 351, 0, CREAM, "%s",
           p->area == UNDERFAIR                  ? "South to the road"
+          : p->area == PEAR_YARD                ? "To the Copper Kettle"
           : p->area == NIGHT_ROOM               ? "To the well"
           : p->area == OWLHOLD                  ? "To the Common Tree"
           : p->area == CHOIR                    ? "Up to the March"

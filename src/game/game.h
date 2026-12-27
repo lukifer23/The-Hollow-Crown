@@ -26,6 +26,7 @@
 #include "trestle.h"
 #include "farstep.h"
 #include "sleeve.h"
+#include "supper.h"
 #include "whatnext.h"
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
@@ -176,7 +177,8 @@ enum {
     SAND_PAGE,  // One minute between the two shifts
     QUAY_PAGE,  // Two Doors Down
     FARSTEP_PAGE, // One Tree Behind
-    SLEEVE_PAGE  // Threads Together
+    SLEEVE_PAGE, // Threads Together
+    SUPPER_PAGE  // Home by Supper
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -256,6 +258,7 @@ enum {
     Q_TRESTLE = 72,
     Q_FARSTEP = 73,
     Q_SLEEVE = 74,
+    Q_SUPPER = 75,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -497,6 +500,7 @@ enum {
     UNDERGLASS = 133,
     TRESTLE = 134,
     FARSTEP = 135,
+    PEAR_YARD = 136,
     AREAS
 };
 typedef struct {
@@ -1366,7 +1370,9 @@ enum {
     STEP_HORN, STEP_LAND, HESTER, LAST_TREE, HEEL_ROCK, SPLIT_BOUGH, NEST_WALK,
     FOREST_FORK, MERCY_STONE, PINE_CONE,
     THREAD_TIN, THREAD_BELL,
-    LAST_SITE = THREAD_BELL,
+    PEAR_DOOR, PEAR_OUT, SUPPER_HEAD, SUPPER_PINDA, SUPPER_TAVI, SUPPER_NETTY, SUPPER_HESTER,
+    LATE_BENCH,
+    LAST_SITE = LATE_BENCH,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1711,6 +1717,7 @@ typedef struct {
     Quaybook quay;
     Footpath foot;
     Crossing hem;
+    Supper meal;
     HedgeFight hedge;
     Tambour drum;
     Casts magic;
@@ -2089,6 +2096,20 @@ int mailCount(const Save *p);
 bool schoolOpen(const Save *p);
 bool validSchool(const Save *p);
 int pitchCost(const Save *p);
+bool supperOpen(const Save *p);
+bool validSupper(const Save *p);
+const Chapter *supperChapter(const Save *p);
+const Task *supperTask(const Save *p, int quest);
+const char *supperHint(const Save *p, int quest);
+const char *supperAsk(Game *g, int site);
+const char *supperVisit(Game *g, int site);
+void supperInput(Game *g, Cmd c);
+
+void setBoat(DishBoat *b, const Save *p, bool stew);
+int boatLid(const DishBoat *b, int port);
+bool boatHome(const DishBoat *b);
+int boatWay(const DishBoat *b, int *length);
+bool boatStep(DishBoat *b, int direction);
 bool sleeveOpen(const Save *p);
 bool validSleeve(const Save *p);
 const Chapter *sleeveChapter(const Save *p);

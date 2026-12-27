@@ -88,7 +88,8 @@ static void floodLayout(int area, float startZ, int chair) {
         g.p.loft = FURL_ASKED | FURL_FOUND | FURL_HOME | REEDS_SING;
     }
     g.p.lake = SAW_OSIER | 7u * RAISED | 7u * SAW_LAKE | MY_BOAT;
-    bool returnVisit = area == NET_LOFT || area == GALLEY;
+    bool supper = area == INN || area == PEAR_YARD;
+    bool returnVisit = area == NET_LOFT || area == GALLEY || supper;
     if (area == TALLRAIN || area == TRESTLE || area == FARSTEP || area == SHIP_DECK || area == SUNDRIFT || area == UNDERGLASS || returnVisit) {
         g.p.passage = CASE_BEGUN|RIGGED|FED_CREW|ADRIFT|GUESSED_WEIGHT|NEEDLE_TEST|TRUE_NORTH|
                       ROUND_SPIT|FIRST_VOYAGE|IRON_DRAW|KEPT_COURSE|63u*CASE_NOTE;
@@ -101,6 +102,12 @@ static void floodLayout(int area, float startZ, int chair) {
                 g.p.quay = CASE_BEGUN | 63u*CASE_NOTE | QUAY_LINKS | HOUSE_THEORY | RED_THREAD | NAMES_DRY | NAME_PROW;
             if (area == FARSTEP)
                 g.p.farstep = FOUND_FARSTEP;
+            if (supper) {
+                g.p.calls |= 1u << TANGLE;
+                g.p.sleeve = HELD_THE_END | HOME_SLEEVE | TIDE_SLEEVE | SHIP_SLEEVE |
+                             NETTLE_SAILED | SAILED_TOGETHER;
+                g.p.pearYard = area == PEAR_YARD ? PEAR_GATE : 0;
+            }
             if (returnVisit)
                 g.p.farstep = FOUND_FARSTEP | FORK_READY | STRAPS_CUT | HORN_TRAIL;
         }
@@ -603,6 +610,8 @@ void reachChecks(void) {
     flood(SUNDRIFT, -31.f);
     flood(TRESTLE, -18.f);
     flood(FARSTEP, -24.f);
+    flood(INN, -2);
+    flood(PEAR_YARD, -7.1f);
     flood(UNDERGLASS, -15.7f);
     flood(DARK_BIT, -17.5f);
     floodLayout(GULLY, -15, 1);
@@ -627,7 +636,6 @@ void reachChecks(void) {
             fprintf(stderr, "Nobody ever got to %d, %s in %s\n", i, sites[i].name, places[sites[i].area].name);
         assert(newOnes[i]);
     }
-    flood(INN, -2);
     flood(HUSH, -10);
     flood(RILL, -10);
     flood(ARCHIVE, -10);

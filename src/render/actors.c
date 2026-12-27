@@ -245,7 +245,7 @@ void scene(Game *g) {
         day = fmaxf(day, .5f);
     if (a == SNOW_FAIR) // Always just about lantern time
         day = feastOn(g) && g->fair.page >= 4 ? .3f : clamp(day, .46f, .62f);
-    if (a == TRESTLE)
+    if (a == TRESTLE || a == PEAR_YARD)
         day = fmaxf(day, .55f);
     if (a == SUNDRIFT || a == FARSTEP)
         day = fmaxf(day, .48f);
@@ -286,6 +286,8 @@ void scene(Game *g) {
         bellFloor(g);
         return;
     }
+    if (a == PEAR_YARD && supperCamera(g))
+        return;
     if ((a == FARSTEP || a == SHIP_DECK) && farstepCamera(g))
         return;
     if ((a == TRESTLE || a == SHIP_DECK) && trestleCamera(g))
@@ -970,6 +972,8 @@ void scene(Game *g) {
         cupboardScene(g);
     else if (a == HOP_HILL)
         (roundUp(g) ? weatherRound : hillScene)(g);
+    else if (a == PEAR_YARD)
+        pearLife(g);
     else if (a == FARSTEP)
         farstepLife(g);
     else if (a == TRESTLE)

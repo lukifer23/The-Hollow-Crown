@@ -492,6 +492,7 @@ static void (*const checks[])(void) = {
     quayChecks,
     farstepChecks,
     sleeveChecks,
+    pearChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -753,7 +754,7 @@ int main(int argc, char **argv) {
         marchWalk(true);
         keeperWalk(true, false);
         curtainWalk(true);
-    } else if (!strcmp(argv[2], "trestle") || !strcmp(argv[2], "farstep") || !strcmp(argv[2], "buttonline")) {
+    } else if (!strcmp(argv[2], "trestle") || !strcmp(argv[2], "farstep") || !strcmp(argv[2], "buttonline") || !strcmp(argv[2], "pearleaf")) {
         ternWalk(false);
         shipWalk(true);
         quietFerry();
@@ -761,8 +762,10 @@ int main(int argc, char **argv) {
         quayWalk(false);
         if (strcmp(argv[2], "trestle"))
             farstepWalk(false);
-        if (!strcmp(argv[2], "buttonline"))
+        if (!strcmp(argv[2], "buttonline") || !strcmp(argv[2], "pearleaf"))
             sleeveWalk(false);
+        if (!strcmp(argv[2], "pearleaf"))
+            pearWalk(false);
     } else if (!strcmp(argv[2], "sundrift")) {
         ternWalk(false);
         shipWalk(true);
@@ -1423,6 +1426,28 @@ int main(int argc, char **argv) {
             assert(samePages(finishedStories(&g.p), firstPages(72)));
         }
         return 0;
+    } else if (!strcmp(argv[2], "recoverSupper") || !strcmp(argv[2], "pearTicket")) {
+        bool recover = !strcmp(argv[2], "recoverSupper");
+        assert(load(0, &g.p) == (recover ? SLOT_RECOVERED : SLOT_READY) && valid(&g.p));
+        assert(g.p.xp == 10722 && g.p.gold == 1018 && g.p.farstep == 0x2b5ff);
+        assert(g.p.sleeve == 0x7dffdf && !g.p.pearYard && supperOpen(&g.p));
+        assert(samePages(finishedStories(&g.p), firstPages(75)));
+        if (recover)
+            return 0;
+        assert(!hasLead(&g.p, Q_SUPPER) && !laterBegun(&g.p, Q_SUPPER));
+        assert(writeSave(0, &g.p) && load(0, &g.p) == SLOT_READY);
+        resume(&g, g.p);
+        assert(copyLead(&g, Q_SUPPER) == Q_SUPPER && hasLead(&g.p, Q_SUPPER));
+        trackQuest(&g, Q_SUPPER);
+        assert(goal(&g)->site == DOOR);
+        enter(&g, INN, -2.92f, -3.15f);
+        assert(goal(&g)->site == PEAR_DOOR && !supperVisit(&g, PEAR_DOOR));
+        assert(g.page == SUPPER_PAGE && g.meal.mode == YARD_NOTE && g.save);
+        finishSave(&g);
+        assert(g.card == CARD_OK && load(0, &g.p) == SLOT_READY && valid(&g.p));
+        assert(g.p.area == PEAR_YARD && g.p.tracked == Q_SUPPER && g.p.pearYard == PEAR_GATE);
+        assert(g.p.sleeve == 0x7dffdf && g.p.xp == 10722 && g.p.gold == 1018);
+        assert(samePages(finishedStories(&g.p), firstPages(75)));
     } else if (!strcmp(argv[2], "recoverSleeve") || !strcmp(argv[2], "nettleTicket")) {
         bool recover = !strcmp(argv[2], "recoverSleeve");
         assert(load(0, &g.p) == (recover ? SLOT_RECOVERED : SLOT_READY) && valid(&g.p));

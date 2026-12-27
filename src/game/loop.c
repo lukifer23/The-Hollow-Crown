@@ -270,6 +270,10 @@ static void menu(Game *g, Cmd c) {
         potChoiceInput(g, c.hit);
         return;
     }
+    if (g->page == SUPPER_PAGE) {
+        supperInput(g, c);
+        return;
+    }
     if (g->page == SLEEVE_PAGE) {
         sleeveInput(g, c);
         return;

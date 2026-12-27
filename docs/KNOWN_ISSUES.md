@@ -6,6 +6,7 @@
 
 | Severity and version | Reproduce and observe | Expected and affected code | Status and retest |
 |---|---|---|---|
+| Medium · 1.53 candidate | Walk into the Copper Kettle, out to the yard and back. | The map skipped the inn at its front door. Each door should advance just one room. | [Fixed the connection](archive/releases/1.53.md#what-caught). Retested all four crossings, map, collision and needle. |
 | Medium · through 1.51 | Follow The Bell in the Water in Bellbough. Read Leave a Light On, open its map, press Start, B, B. | The journal jumped to the tracked page. A completed page should stay open and the other journey keep its needle. | Fixed in [journal](../src/game/journal.c). [Before](shots/return/old.png) · [after](shots/return/return.png). [Two-way checks](../tests/reader.c) also go through the world map. |
 | Medium · through 1.51 | Follow Dot’s Little lights near an unlit site. Try the wildlife frames in a second habitat for the same animal. | An area alone gave no nearby light to aim for. From a second habitat the map could point to another region. Both buttons should agree with the needle. | Fixed in [farmap](../src/game/farmap.c) and [wilds](../src/game/wilds.c). [Check the light](../tests/again.c) and [nearby creatures](../tests/neighbors.c). |
 | High · through the first 1.51 build | Stand just behind the beach shell on the Glass Coast at low tide. Press A. | The sea came in over the traveler and saving failed. Keep low tide while the player stands on the flats. | [Fixed and retested in 1.51](archive/releases/1.51.md#what-caught), including an ordinary traveler at the tideline. |
@@ -38,6 +39,7 @@
 
 | Severity and version | Reproduction | Actual and expected behavior | Evidence and next check |
 |---|---|---|---|
+| Medium · 1.53 | From greenLintel, return across Hearthvale on the connected trip. | 666 of 3,992 play frames over 30 ms. Aim for a steady walk with companions even on a late traveler. | [Two different profiles](archive/releases/1.53.md#second-handheld). Repeat the same route and inspect moving submissions before changing detail. |
 | Medium · 1.52 | Full Odyssey on the second, 26 frames before aBiggerBasket. | One 209.65 ms page frame, 188.33 in directory sync. Keep input responsive without weakening durable saves. | [One of 2,704 writes](archive/releases/1.52.md#the-whole-journey). Compare matched isolated runs before changing the writer. |
 | Medium · 1.45 | Replay Odyssey from the last save before aboveTheTeaJars on the original. | Frames 2,400–3,799 run at 40.7 presentations/s on the way home. The theater keeps up. Aim for 50–55 outdoors. | [Recording](archive/releases/1.45.md#original-handheld). Match the approach across builds and inspect dense views and draw time separately. |
 | Medium · 1.44b | Full Odyssey on the original, dialogue frame 93,896. | A save took 206 ms, including 197 ms in directory sync. Preserve durable order and investigate pauses over 100 ms. | [One of 2,374](archive/releases/1.44b.md#the-whole-road). Compare the same card and input before changing the writer. |

@@ -356,6 +356,8 @@ static void flames(float t) {
 
 void furnishings(const Game *g) {
     if (g->p.area == INN) {
+        if (supperOpen(&g->p))
+            pearDoor();
         if (g->page == TALK && g->stories.mode == AT_TABLE)
             serveBreakfast(g);
         else {

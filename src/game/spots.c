@@ -66,6 +66,8 @@ bool siteStands(const Game *g, int i) {
         return skyfulSiteOpen(p, i);
     if (i >= DAY_OUT && i <= SUPPER_GUEST)
         return heardSiteOpen(p, i);
+    if (i >= PEAR_DOOR)
+        return !rowing(g) && supperOpen(p);
     if (i >= THREAD_TIN)
         return !rowing(g) && sleeveOpen(p);
     if (i >= STEP_HORN)
@@ -138,6 +140,13 @@ int wayTo(int site) {
     static short led[SITES]; // Two more than the answer
     if ((unsigned)site >= SITES || site == COTTAGE) // Your own front door is just your own front door
         return -1;
+    // The village and inn share a map. The inn itself isn't a routed
+    // destination, so looking through it would label its front door
+    // as the yard. Each of these doors leads exactly one room away.
+    if (site == DOOR || site == PEAR_OUT)
+        return INN;
+    if (site == RETURN || site == PEAR_DOOR)
+        return site == RETURN ? FIELD : PEAR_YARD;
     // Two cloud rooms share the same ride up. The reverse path no
     // longer identifies either door uniquely. The chute is a shortcut.
     if (site == AIRING_OUT || site == LOFT_OUT)

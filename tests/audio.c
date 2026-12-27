@@ -199,6 +199,11 @@ static void soundChecks(void) {
     migration.foot.mode=STEP_WON;
     migration.p.farstep^=CALLED_ACROSS|STRAPS_CUT;
     assert(listenTo(&migration).theme==M_ONEBEHIND);
+    Game pear = {.page = PLAY, .p = {.area = PEAR_YARD}};
+    assert(listenTo(&pear).theme == M_PEARLEAF);
+    float conversation = listenTo(&pear).birds;
+    pear.page = SUPPER_PAGE;
+    assert(listenTo(&pear).theme == M_PEARLEAF && listenTo(&pear).birds < conversation);
     Game guest = {.page = SLEEVE_PAGE, .p = {.area = GALLEY}};
     guest.hem.mode = HEM_SAIL;
     assert(listenTo(&guest).theme == M_TWOENDS);

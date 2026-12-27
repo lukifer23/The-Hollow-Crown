@@ -147,6 +147,15 @@ bool aboardShip(int area) {
 }
 
 const Task *roadTo(int from, int to) {
+    static const Task green = {0, PEAR_DOOR, "Green door by the exit"};
+    static const Task yardExit = {0, PEAR_OUT, "Through the green door"};
+    if (from == PEAR_YARD && to != from)
+        return &yardExit;
+    if (to == PEAR_YARD && from != to) {
+        if (from == INN)
+            return &green;
+        to = INN;
+    }
     static const Task board = {0, SALT_TENDER, "The tender at Saltwake"};
     static const Task returnShore = {0, SHIP_STERN, "Return to Saltwake"};
     static const Task meals = {0, SHIP_STAIR, "Down to the galley"};

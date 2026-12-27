@@ -94,6 +94,17 @@ static void sailingVisit(Save *p, int area) {
     assert(validVoyage(p));
 }
 // Each real door is opened once, and where it led is remembered.
+static void supperVisitFixture(Save *p, int area) {
+    sailingVisit(p, FARSTEP);
+    p->farstep |= FORK_READY | STRAPS_CUT | HORN_TRAIL;
+    p->calls |= 1u << TANGLE;
+    p->sleeve = HELD_THE_END | HOME_SLEEVE | TIDE_SLEEVE | SHIP_SLEEVE |
+                NETTLE_SAILED | SAILED_TOGETHER;
+    if (area == PEAR_YARD)
+        p->pearYard = PEAR_GATE;
+    assert(validSleeve(p) && validSupper(p));
+}
+
 int leadsTo(int site) {
     static short known[SITES];
     if (!known[site]) {
@@ -113,6 +124,8 @@ int leadsTo(int site) {
             p.minuteCase = CASE_BEGUN;
         p.x = sites[site].x, p.z = sites[site].z;
         p.riding = 0;
+        if (site == PEAR_DOOR || site == PEAR_OUT)
+            supperVisitFixture(&p, p.area);
         if (site == STEP_HORN) {
             gardenVisit(&p);
             p.quay = CASE_BEGUN | 63u*CASE_NOTE | QUAY_LINKS | HOUSE_THEORY | RED_THREAD | NAMES_DRY | NAME_PROW;
@@ -208,7 +221,7 @@ void worldMapChecks(void) {
     assert(farStopOf(WEST_ROOM) == MAP_CITY);
     // Every room belongs somewhere.
     for (int a = OWLHOLD; a < AREAS; a++)
-        assert((farStopOf(a) == MAP_VALE) == (houseOf(a) >= 0 || ownRoom(a) || a == SNOW_FAIR || a == SHED_ROOM || a == HOP_HILL || a == SORTING_ROOM || a == OLD_ROAD || a == WARM_ROCK || a == AIRING || a == REED_LOFT || a == DRAGON_HOUSE || a == WEIGH_HOUSE || a == SHIP_DECK || a == GALLEY || a == TALLRAIN || a == SUNDRIFT || a == UNDERGLASS || a == TRESTLE || a == FARSTEP || (callOf(a) >= 0 && callTown(callOf(a)) == FIELD)));
+        assert((farStopOf(a) == MAP_VALE) == (houseOf(a) >= 0 || ownRoom(a) || a == SNOW_FAIR || a == SHED_ROOM || a == HOP_HILL || a == SORTING_ROOM || a == OLD_ROAD || a == WARM_ROCK || a == AIRING || a == REED_LOFT || a == DRAGON_HOUSE || a == WEIGH_HOUSE || a == SHIP_DECK || a == GALLEY || a == TALLRAIN || a == SUNDRIFT || a == UNDERGLASS || a == TRESTLE || a == FARSTEP || a == PEAR_YARD || (callOf(a) >= 0 && callTown(callOf(a)) == FIELD)));
     needleWalks();
 
     // Open it from the pause menu, choose King's Rest, and follow.
@@ -898,6 +911,8 @@ static Save mapVisit(int area) {
         scalesOpen(&p,area);
     if (aboardShip(area) || area == TALLRAIN || area == TRESTLE || area == FARSTEP || area == SUNDRIFT || area == UNDERGLASS)
         sailingVisit(&p, area);
+    if (area == PEAR_YARD)
+        supperVisitFixture(&p, area);
     if (area == DRILL_YARD)
         p.trials = YARD_ENTERED;
     return p;
@@ -943,6 +958,10 @@ void spotChecks(void) {
     assert(wayTo(SHIP_STAIR) == GALLEY && wayTo(GALLEY_STAIR) == SHIP_DECK);
     assert(wayTo(SAND_CHART) == SUNDRIFT && wayTo(SAND_PIER) == SHIP_DECK);
     assert(leadsTo(SAND_CHART) == SUNDRIFT);
+    assert(wayTo(DOOR)==INN && wayTo(RETURN)==FIELD);
+    assert(leadsTo(DOOR)==INN && leadsTo(RETURN)==FIELD);
+    assert(wayTo(PEAR_DOOR)==PEAR_YARD && wayTo(PEAR_OUT)==INN);
+    assert(leadsTo(PEAR_DOOR)==PEAR_YARD && leadsTo(PEAR_OUT)==INN);
     assert(wayTo(STEP_HORN) == FARSTEP && wayTo(STEP_LAND) == SHIP_DECK);
     assert(leadsTo(STEP_HORN) == FARSTEP && leadsTo(STEP_LAND) == SHIP_DECK);
     assert(wayTo(TOWN_FLAG) == TRESTLE && wayTo(PILE_PIER) == SHIP_DECK);

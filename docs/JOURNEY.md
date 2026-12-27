@@ -6,6 +6,8 @@
 
 ## The Far Shore
 
+[The garden table](gallery/far-shore.md#under-the-pears) · [The little boat in motion](shots/pears/pearleaf.mp4) · [Four invitations](gallery/far-shore.md#four-invitations) · [The walking wood](gallery/far-shore.md#farstep) · [The Trestle case](gallery/far-shore.md#trestle) · [A garden clock](gallery/far-shore.md#sundrift)
+
 [The last ferry](gallery/far-shore.md#tallrain) · [Tambour on the bell floor](shots/tallrain/byHand.mp4) · [Finding the ropes](shots/tallrain/byEar.mp4)
 
 [Four places at dinner](gallery/far-shore.md#four-places-at-dinner) · [An evening watch](shots/longtable/nightWatch.mp4) · [The galley](shots/longtable/supper.mp4)

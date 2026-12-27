@@ -483,6 +483,8 @@ void room(int a) {
         hillGround();
     else if (a == SORTING_ROOM)
         officeRoom();
+    else if (a == PEAR_YARD)
+        pearRoom();
     else if (a == FARSTEP)
         farstepRoom();
     else if (a == TRESTLE)

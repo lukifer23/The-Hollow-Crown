@@ -138,6 +138,11 @@ phrases = {
     "twoends": ("C Am Dm G", "e g . . . . / e a . . c - / . . a d f - / b d . g - ."),
     "answerit": ("F C Em Am", ". . a c f . / g e . c e - / b . g e . b / c e - a - ."),
     "shoreward": ("Am Dm G C", "a - e a c e / f a . d f . / g d b - g e / c - - . . ."),
+    # The call from Nettle's rope finally lands on the slow, low
+    # answer from the Copper Kettle. Leave a whole bar for a late guest.
+    "pearleaf": ("C Am F Em", "e g . . e d / c - a . c e / f - a f . c / b g e - . ."),
+    "lateplate": ("F C Dm G", "a . a g f a / g - . e c e / d . f . a . / g - d - b -"),
+    "stays": ("F Em G C", "f - c . f a / g e - . b . / . . . . . . / c - - g e c"),
     "nautilus": ("Em Am Dm Em", "b e . g b g / a . c e . a / d f a d . f / e g . b e ."),
     "whipcoil": ("Am G F Em", "c a e . e a / b . d g b . / a c . f a c / b g e . . ."),
     "newtree": ("C F Dm G", "c e . g - . / f a . c . f / d . f a . d / g - b d b g"),
@@ -512,6 +517,7 @@ pieces = [
     ("TWOKEEPERS", 136, "mallet", "reed", "flint _flint yew flint _yew yew _flint wetmoss"),
     ("ONEBEHIND", 96, "lute", "reed", "catchup _catchup waitforme catchup _wetmoss _waitforme waitforme catchup"),
     ("TWOENDS", 102, "lute", "reed", "twoends answerit _twoends shoreward _answerit twoends answerit _shoreward"),
+    ("PEARLEAF", 108, "harp", "viol", "pearleaf lateplate _pearleaf shoreward twoends _lateplate warmcup stays"),
     ("WILLOWS", 80, "viol", "harp", "newtree cuttings _newtree _cuttings newtree cuttings"),
     ("PULL", 93, "lute", "harp", "lampskein turnpegs _lampskein turnpegs lampskein _turnpegs"),
     ("ONEBOOT", 113, "bell", "viol", "squareshoe _squareshoe foxecho _foxecho squareshoe foxecho"),

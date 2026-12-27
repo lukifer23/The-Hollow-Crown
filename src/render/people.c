@@ -779,7 +779,7 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         }
     }
     if ((g->page == SHIP_PAGE && g->helm.mode == SEA_TABLE) ||
-        sleeveSupper(g)) {
+        (g->page == SUPPER_PAGE && g->meal.mode == AT_SUPPER) || sleeveSupper(g)) {
         // The book is by the bench. Keep the saved position and the
         // walking pose out of supper, including a last stride or a bow.
         p = (Pose){.role = -1, .seated = true, .atTable = true, .display = true,

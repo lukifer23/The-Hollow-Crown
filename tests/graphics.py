@@ -856,6 +856,27 @@ def buttonline_budget(frames):
     list(room_budget(chain(opening, sleeve_budget(rows, False))))
 
 
+def supper_budget(frames):
+    built = hits = supper = 0
+    peaks = [0, 0, 0, 0]
+    for row in frames:
+        if int(row["render_area"]) == 136:
+            assert int(row["static_tris"]) and not int(row["gate_pending"])
+            built += int(row["room_built"])
+            hits += int(row["room_hit"])
+            supper += row["page"] == "114"
+            for i, col in enumerate(("tris", "actor_tris", "calls", "room_bytes")):
+                peaks[i] = max(peaks[i], int(row[col]))
+        yield row
+    assert built == 1 and hits >= 2 and supper >= 300, (built, hits, supper)
+    assert all(0 < v <= limit for v, limit in zip(peaks, (23100, 9300, 13, 525*1024))), peaks
+    print("PASS under the pears, views, builds, returns and peaks", supper, built, hits, peaks)
+
+
+def first_supper(frames):
+    list(room_budget(supper_budget(frames)))
+
+
 def room_journey(frames):
     builds=hits=drops=0
     evicted = []
@@ -869,7 +890,7 @@ def room_journey(frames):
         river = [area for victim, area in evicted if victim == 131]
         assert len(river) == 1 and river[0] in (132,133,134,135), river
         print("PASS Tallrain evicted for", river[0], "and restored once on the return from Farstep")
-        yield from sleeve_budget(rows, True)
+        yield from supper_budget(sleeve_budget(rows, True))
 
     for area,built,hit,drop in room_budget(to_the_tangle(), evicted):
         builds+=built
@@ -914,7 +935,12 @@ case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGol
                 "aFootMeets", "secondLedge", "theLastCall", "smallPrints", "allSeventyFour",
                 "personalLetter", "oneClaw", "lightsOut", "fourPulls", "twoLoops",
                 "soupStillHot", "firstBell", "someoneElse", "atTheRain", "atTheGarden",
-                "atTheSteps", "atTheTrees", "fullTin", "allSeventyFive"),
+                "atTheSteps", "atTheTrees", "fullTin", "allSeventyFive",
+                "greenLintel", "pearLeaf", "yardGate", "placeCard", "gardenPlan", "pearBells",
+                "walkingFruit", "littleFerry", "firstStroke", "nextLoaf", "breadAboard", "ferryPost",
+                "clockStove", "coldPot", "threeCooks", "stillHot", "theLastPlace", "ourWatch",
+                "homeBySupper", "roundTheTable", "companyForOne", "afterThePlates",
+                "onAnotherNight", "marnsNews", "allSeventySix"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True,metrics=room_journey)
 assert case["allSeventy"].tobytes() != case["allSixtyNine"].tobytes()
 assert case["allSeventyOne"].tobytes() != case["allSeventy"].tobytes()
@@ -922,6 +948,14 @@ assert case["allSeventyThree"].tobytes() != case["allSeventyTwo"].tobytes()
 assert case["allSeventyTwo"].tobytes() != case["allSeventyOne"].tobytes()
 assert case["allSeventyFour"].tobytes() != case["allSeventyThree"].tobytes()
 assert case["allSeventyFive"].tobytes() != case["allSeventyFour"].tobytes()
+# The Casebook below takes its own set of pictures. Keep the connected
+# journey's supper with the other endings before that name is reused.
+late_pear = {name: case[name] for name in ("allSeventyFive",
+                "greenLintel", "pearLeaf", "yardGate", "placeCard", "gardenPlan", "pearBells",
+                "walkingFruit", "littleFerry", "firstStroke", "nextLoaf", "breadAboard", "ferryPost",
+                "clockStove", "coldPot", "threeCooks", "stillHot", "theLastPlace", "ourWatch",
+                "homeBySupper", "roundTheTable", "companyForOne", "afterThePlates",
+                "onAnotherNight", "marnsNews", "allSeventySix")}
 late_stitch = {name: case[name] for name in ("personalLetter", "oneClaw", "lightsOut", "fourPulls",
                "twoLoops", "soupStillHot", "firstBell", "someoneElse", "atTheRain", "atTheGarden",
                "atTheSteps", "atTheTrees", "fullTin", "allSeventyFive")}
@@ -3256,6 +3290,33 @@ for pictures in (stitch, late_stitch):
 least(late_stitch, "oneClaw", (141,56,197,84), red_twine, 190)
 least(late_stitch, "allSeventyFive", (85,305,250,340), new_metal, 190)
 print("PASS Nettle, four pulls, two brass loops, Knot, a hot supper and 75 stories")
+
+# The first supper has a ticking clock and a tray. The returning
+# traveler rows at leisure and sets a place. Check the lettering and
+# the shape on the table, and both pairs of faces above the candles.
+tray = capture(("greenLintel pearLeaf yardGate placeCard gardenPlan pearBells walkingFruit "
+                    "littleFerry firstStroke nextLoaf breadAboard ferryPost onTheSail clockStove coldPot "
+                    "lidRising threeCooks stillHot theLastPlace ourWatch homeBySupper roundTheTable "
+                    "companyForOne afterThePlates onAnotherNight marnsNews").split(),
+               route="build/pearleaf.txt", index="build/pearleaf-points.txt", width=480,
+               verify=True, metrics=first_supper)
+assert len({im.tobytes() for im in tray.values()}) == len(tray)
+for pictures in (tray, late_pear):
+    for x,y in ((130,185),(255,185),(130,269),(255,269)):
+        least(pictures,"gardenPlan",(x-14,y-14,x+14,y+14),keeper_gold,105)
+    least(pictures,"littleFerry",(292,273,348,315),keeper_gold,133)
+    least(pictures,"stillHot",(80,210,191,259),blue_call,1400)
+    for name in ("roundTheTable","companyForOne"):
+        for x in (153,482):
+            least(pictures,name,(x-42,122,x+42,187),lambda r,g,b:r>150 and r>g+13 and g>b+16,250)
+    assert pictures["littleFerry"].crop((15,342,625,385)).tobytes() != pictures["firstStroke"].crop((15,342,625,385)).tobytes()
+    assert pictures["theLastPlace"].tobytes() != pictures["ourWatch"].tobytes()
+least(tray,"onAnotherNight",(271,151,354,191),lambda r,g,b:r>170 and g>153 and b>82,800)
+least(tray,"onAnotherNight",(277,190,347,218),lambda r,g,b:b>104 and g>r+60,900)
+least(late_pear,"onAnotherNight",(213,174,366,212),lambda r,g,b:g>88 and b>98 and g>r+48,1600)
+least(late_pear,"allSeventySix",(72,302,269,339),new_metal,180)
+assert late_pear["allSeventySix"].tobytes() != late_pear["allSeventyFive"].tobytes()
+print("PASS four kitchens, a ride home, two suppers and 76 stories")
 
 if presentation is not None:
     presentation.finish()

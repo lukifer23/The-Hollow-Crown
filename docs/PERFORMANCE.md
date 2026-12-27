@@ -8,6 +8,8 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 
 | Build, unit and trace | Play/s | Play p50 / p95 / p99 / max, ms | Peak KiB | Save frames | Save p50 / p95 / max, ms | Over 60 / over 100 |
 |---|---:|---|---:|---:|---|---|
+| [1.53 second, pearleaf, take a tray](../benchmarks/tekko/1.53-second-pearleaf-green-480.csv.gz) | 54.2 | 18.14 / 18.93 / 36.17 / 37.08 | 46,624 | [25](../benchmarks/tekko/1.53-second-pearleaf-green-480-stages.csv.gz) | 12.14 / 13.40 / 28.82 | 0 / 0 |
+| [1.53 second, Odyssey, an extra chair](../benchmarks/tekko/1.53-second-odyssey-green-480.csv.gz) | 48.6 | 18.15 / 36.34 / 36.50 / 38.19 | 46,756 | [29](../benchmarks/tekko/1.53-second-odyssey-green-480-stages.csv.gz) | 12.69 / 15.00 / 16.62 | 0 / 0 |
 | [1.52 second, complete Odyssey](../benchmarks/tekko/1.52-second-odyssey-full-480.csv.gz) | 52.0 | 18.14 / 35.44 / 36.39 / 45.92 | 64,376 | [2,704](../benchmarks/tekko/1.52-second-odyssey-full-480-stages.csv.gz) | 12.42 / 14.56 / 197.79 | 1 / 1 |
 | [1.51 second, glass coast, from the gap](../benchmarks/tekko/1.51-second-glasscoast-fromgap-480.csv.gz) | 55.1 | 18.14 / 18.29 / 19.07 / 32.23 | 46,072 | [75](../benchmarks/tekko/1.51-second-glasscoast-fromgap-480-stages.csv.gz) | 11.81 / 13.67 / 25.50 | 0 / 0 |
 | [1.51 second, buttonline, corrected build](../benchmarks/tekko/1.51-second-buttonline-fromloftfinal-480.csv.gz) | 54.7 | 18.14 / 18.31 / 19.32 / 37.01 | 47,148 | [39](../benchmarks/tekko/1.51-second-buttonline-fromloftfinal-480-stages.csv.gz) | 11.73 / 13.00 / 36.62 | 0 / 0 |

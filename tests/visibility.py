@@ -185,6 +185,11 @@ compare("buttonline", ("oneEnd personalLetter wrongButton clipOnLamp shoreChoice
                     "woodButton atTheRain rattleButton atTheGarden glassButton atTheSteps bagButton "
                     "fiveCalls aDayOff firstStop enoughButtons fullTin").split())
 
+compare("pearleaf", ("greenLintel pearLeaf yardGate placeCard gardenPlan pearBells walkingFruit "
+                    "littleFerry firstStroke nextLoaf breadAboard ferryPost onTheSail clockStove coldPot "
+                    "lidRising threeCooks stillHot theLastPlace ourWatch homeBySupper roundTheTable "
+                    "companyForOne afterThePlates onAnotherNight marnsNews").split())
+
 def check(route, names, folder=None):
     args = dict(route=f"build/{route}.txt", index=f"build/{route}-points.txt")
     if folder is None:

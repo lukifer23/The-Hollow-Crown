@@ -6,7 +6,7 @@ Build for people who want a home, people who want a formidable challenge and peo
 
 ## The Dragon Roads now
 
-**Finished through 1.52.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
+**Finished through 1.53.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
 
 * [x] **1.34 · Room to Grow.** [Geometry headroom, limits, save recovery, timing and standalone deployment](archive/releases/1.34.md). [Working references and preserved archives](archive/README.md) checked by [the documentation test](../tests/docs.py). No campaign additions.
 * [x] **1.34a · Crosswinds.** [Guide](guide/crosswinds.md) · [Release evidence](archive/releases/1.34a.md). Follow-up to 1.32 and 1.33 before the cottage. Keep the first race and three rescues. Add a second course teaching different skills, personal times, optional targets, a missed-gate signal and checkpoint retries. Let a traveler read the wind with sound off, choose a sheltered rescue approach, bring someone home and hear about it later. Connect a second cloud cave by a discoverable shortcut with a puzzle, a secret and a reason to return. Make each squall teach something different. Check flight controls, terrain clearance, companion placement and recovery at every entry, failure and reload. Keep the storm a weather event.
@@ -39,7 +39,7 @@ Build for people who want a home, people who want a formidable challenge and peo
 | **1.50 · One Tree Behind** | Done. [The walking forest](guide/farstep.md). Three ledges to reach or a moving fight with two keepers. Expedition gear and all three schools work at the fork. |
 | **1.51 · Threads Together** | Done. [Four letters](guide/threads.md) lead to the person at the other end of the rope. The old crossings change the patterns and the homecoming. A lamp from Bess works without any lessons. |
 | **1.52 · The Golden Edition** | Done. [Story returns, notices, cold and prepared journeys](archive/releases/1.52.md) with new and returning travelers. The second unit was available for automated playback. [Human questions](PLAYTESTING.md) remain open. |
-| 1.53 · Home by Supper | Give the Far Shore its own ending in Brindlewick. |
+| **1.53 · Home by Supper** | Done. [The four guests](guide/supper.md) come to Marn’s pear yard. Keep the last choice and the best stew run. [Both outcomes](archive/releases/1.53.md). |
 
 ### After the first crossing
 
