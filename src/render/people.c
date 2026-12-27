@@ -841,7 +841,9 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.direction = p.turn = p.turnSpeed = 0;
         p.weapon = p.guard = 0;
         p.laden = true;
-    } else if ((g->page == GREY_PAGE && !guestManners &&
+    } else if ((g->page == FURNACE_PAGE && !guestManners &&
+                (g->furnace.mode == RAM_RUN || g->furnace.mode == RAM_PAUSE || g->furnace.mode == RAM_LOST)) ||
+               (g->page == GREY_PAGE && !guestManners &&
                 (g->grey.mode == GREY_RUN || g->grey.mode == GREY_PAUSE || g->grey.mode == GREY_LOST)) ||
                (g->page == ASH_PAGE && !guestManners &&
                 (g->bake.mode == ASH_RUN || g->bake.mode == ASH_HOLD || g->bake.mode == ASH_LOST)) ||
@@ -853,9 +855,14 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         const HedgeFight *w = &g->hedge;
         bool pack = g->page == GREY_PAGE;
         const GreyHold *h = &g->grey.hold;
-        bool ridge = g->page == ASH_PAGE || pack;
+        bool hammer = g->page == FURNACE_PAGE;
+        const Triphammer *r = &g->furnace.ram;
+        bool ridge = g->page == ASH_PAGE || pack || hammer;
         const Turnspit *u = &g->bake.dog;
-        const Tambour *d = pack ? &(Tambour){.pace=h->pace, .stride=h->stride, .heading=h->heading,
+        const Tambour *d = hammer ? &(Tambour){.pace=r->pace, .stride=r->stride, .heading=r->heading,
+              .stun=r->stun, .guard=r->guard, .parry=r->spark && r->parried, .swung=r->lash,
+              .draw=r->draw, .bolt=r->bow, .cast=r->cast, .dodge=r->evade, .dx=r->dx, .dz=r->dz}
+              : pack ? &(Tambour){.pace=h->pace, .stride=h->stride, .heading=h->heading,
               .stun=h->stun, .guard=h->guard, .parry=h->spark, .swung=h->lash, .draw=h->draw,
               .bolt=h->bow, .cast=h->cast, .dodge=h->dodge, .dx=h->dx, .dz=h->dz}
               : ridge ? &(Tambour){.pace=u->pace, .stride=u->stride, .heading=u->heading,

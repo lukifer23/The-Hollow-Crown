@@ -183,6 +183,11 @@ enum { BREAD_DELIVERED = FOUND_ASHBANK | FOUND_CUT | MET_SENNET | TRIED_ROAD | C
                           BASKET_READY | OVEN_COLD | MET_WINNOW | READ_CROWN | BREAD_RISEN };
 enum { GREY_DELIVERED = GREY_ARRIVAL | MET_PELLEN | OPENED_PACK | HELD_PACK | SEEN_BELLOWS |
                          SEEN_UPPER | BOTH_HEARTS | SAW_RETURN | MET_NERIS | BOX_OPEN | GREY_RETURN };
+enum { HEARING_SETTLED = CASE_BEGUN | (15u * CASE_NOTE) | DEBT_FIRE | DEBT_PEAL | ENTERED_NAVE |
+                         UP_TO_PRISM | PRISM_STEP | AT_THE_WELL | (2 * GUTTER_STEP) |
+                         WEIGHED_DROP | DEBT_THEORY | BILL_STRUCK };
+void furnaceChecks(void);
+void worksWalk(bool old);
 void abbeyChecks(void);
 void hearingWalk(bool old);
 void breadWalk(bool old);

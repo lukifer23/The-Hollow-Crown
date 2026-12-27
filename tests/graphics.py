@@ -962,8 +962,44 @@ def abbey_budget(frames, shortcut):
     print("PASS Glass Abbey", "rose" if shortcut else "choir", rooms, peaks, "home", back)
 
 
+def works_budget(frames, hammer):
+    # After coming back from the valley the three shops and Kiln Yard
+    # fit in four slots. The street must change with no fresh upload.
+    counts = {a: [0, 0, 0] for a in (147, 148, 149)}
+    order, returning = [], []
+    peaks = [0] * 4
+    for row in frames:
+        area = int(row["render_area"])
+        if area in counts:
+            assert int(row["static_tris"]) and not int(row["gate_pending"])
+            seen = counts[area]
+            if int(row["room_built"]):
+                order.append(area)
+            seen[0] += int(row["room_built"])
+            seen[1] += int(row["room_hit"])
+            seen[2] += row["page"] == "118"
+            for i, col in enumerate(("tris", "actor_tris", "calls", "room_bytes")):
+                peaks[i] = max(peaks[i], int(row[col]))
+        elif order and area in (143, 137):
+            if int(row["room_built"]) or int(row["room_hit"]):
+                returning.append((area, int(row["room_hit"])))
+        elif order and area == 41:
+            yield row
+            yield from frames
+            break
+        yield row
+    assert order == ([147, 149, 148] if hammer else [147, 148, 149]), order
+    assert returning == [(143, 1), (137, 0)], returning
+    for area, (builds, hits, views) in counts.items():
+        assert builds == 1 and hits >= {147: 5, 148: 1, 149: 0}[area], counts
+        assert views >= {147: 480 if hammer else 108, 148: 68, 149: 6}[area], counts
+    assert all(0 < x <= limit for x, limit in zip(peaks, (10200, 4150, 8, 224*1024))), peaks
+    print("PASS First Furnace", "hammer" if hammer else "gauges", counts, peaks, "home", returning)
+
+
 def gallery_trip(frames):
-    list(room_budget(abbey_budget(ash_budget(iter(frames), False), False)))
+    above = abbey_budget(ash_budget(iter(frames), False), False)
+    list(room_budget(works_budget(above, False)))
 
 
 def room_journey(frames):
@@ -979,7 +1015,8 @@ def room_journey(frames):
         river = [area for victim, area in evicted if victim == 131]
         assert len(river) == 1 and river[0] in (132,133,134,135), river
         print("PASS Tallrain evicted for", river[0], "and restored once on the return from Farstep")
-        yield from abbey_budget(ash_budget(supper_budget(sleeve_budget(rows, True)), True), True)
+        above = abbey_budget(ash_budget(supper_budget(sleeve_budget(rows, True)), True), True)
+        yield from works_budget(above, True)
 
     for area,built,hit,drop in room_budget(to_the_tangle(), evicted):
         builds+=built
@@ -1007,6 +1044,12 @@ def room_vesper(frames):
     assert seen==[23,24,26,25,27,28] and hits>=9 and drops==2,(seen,hits,drops)
     print("PASS all six chambers, saved locks, lift and return",seen,hits,drops)
 
+works_views = ("ironStair stiffSocks firstFurnace aLittleStove furnacePlan chiefEngineer everyTap "
+               "oneGone twoGone threeCold twoWarm firstJaw secondJaw twoFreshJaws sunkStore thePorter "
+               "overThePool floatHook byThePost brassPea crocusRun wasteHeat longWhiteRoot halfTheBed "
+               "spareHeat warmFlowers workRota eastWheel threeRepairs oneShift firstShift "
+               "shiftAfterShift pegsOfIron atTheWash outOfTheOven").split()
+hammer_views = works_views + ("underTenTons letItFall catchOne aLoosePin secondFall coolGrate restTheHammers allEighty").split()
 chapters = ("dawnCard", "songCard", "roadCard", "waterCard", "classCard",
             "goldCard", "flightCard", "cityCard", "foxCard", "mealPrint", "letterPrint", "coastPrint",
             "housePrint", "goldenPrint", "guestPrint", "heronCut","pennyCut","stagCut","pressCut","returnCut")
@@ -1043,8 +1086,9 @@ case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGol
                 "allSeventyEight",
                 "kilnYard", "floorPlan", "warmLead", "thumbMark", "elevenCharges", "fourNotes", "whatCounts",
                 "fallingUp", "upThePipe", "weighed", "atTheBench", "calledOut", "settledPage", "oneOpenPie",
-                "twoLids", "findTheWing", "lateMinutes", "allSeventyNine"),
+                "twoLids", "findTheWing", "lateMinutes", "allSeventyNine") + tuple(hammer_views),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True,metrics=room_journey)
+pin_driver = {name: case[name] for name in hammer_views}
 hearing = {name: case[name] for name in (
                 "kilnYard", "floorPlan", "warmLead", "thumbMark", "elevenCharges", "fourNotes", "whatCounts",
                 "fallingUp", "upThePipe", "weighed", "atTheBench", "calledOut", "settledPage", "oneOpenPie",
@@ -3448,7 +3492,7 @@ covered = capture(("ridgeBeyond whiteGutters breadStory townPipes beforeTheBell 
                     "elevenPricks afterTheCount runnersRibbon byThePrice "
                     "kilnYard floorPlan warmLead thumbMark elevenCharges fourNotes whatCounts fallingUp upThePipe "
                     "weighed atTheBench calledOut settledPage oneOpenPie twoLids knottedRope anObjection redOrgan "
-                    "prismWing splitTheWater onHisBoots").split(),
+                    "prismWing splitTheWater onHisBoots tenTons sharedWeight").split() + works_views,
                   route="build/warmbrick.txt", index="build/warmbrick-points.txt", width=480,
                   verify=True, metrics=gallery_trip)
 
@@ -3547,6 +3591,60 @@ least(hearing,"findTheWing",(286,147,368,193),lambda r,g,b:r>187 and g>182 and b
 least(hearing,"allSeventyNine",(72,302,379,339),new_metal,255)
 assert hearing["allSeventyNine"].tobytes() != ridge_post["allSeventyEight"].tobytes()
 print("PASS eleven charges, wax, window, rose, rising drop, both readings and 79 stories")
+
+# Watch the stove lose its lights in order. Both playbacks also
+# leave and reload with the float against the same post.
+def fire_lit(r, g, b):
+    return r > 206 and g > 179 and b < 154
+
+
+def fire_petal(r, g, b):
+    return b > 87 and r > g + 14 and b > g + 36 and r > 87
+
+
+for view in (covered, pin_driver):
+    least(view, "chiefEngineer", (271, 62, 393, 211), lambda r,g,b:r>186 and g>171 and b>117, 2050)
+    least(view, "thePorter", (225, 179, 380, 274), lambda r,g,b:g>84 and g>r+40 and b>r+36, 2140)
+    for name, windows in (("everyTap", "111"), ("oneGone", "011"), ("twoGone", "001"),
+                          ("threeCold", "000"), ("twoWarm", "110")):
+        for x, state in zip((184, 320, 456), windows):
+            tint = fire_lit if state == "1" else lambda r,g,b:b>92 and b>r+49 and g>r+25
+            least(view, name, (x-15, 215, x+15, 239), tint, 535)
+    least(view, "threeCold", (400, 245, 427, 274), cancellation, 67)
+    for name, x in (("firstJaw", 192), ("secondJaw", 336)):
+        least(view, name, (x, 292, x+114, 334), lambda r,g,b:r>182 and g>155 and b<140, 1190)
+    for name, x, y in (("overThePool", 495, 116), ("byThePost", 407, 288)):
+        # Separate checks for the four stops, their crosses, brass float,
+        # teal hook and its bright rim. No credit for the scenery outside.
+        for a, b in ((320, 106), (225, 291), (320, 386), (415, 386)):
+            least(view, name, (a-24, b-23, a+24, b+23), cancellation, 930)
+            least(view, name, (a-17, b-17, a+17, b+17), lambda r,g,b:r>154 and g>143 and b>110 and max(r,g,b)-min(r,g,b)<79, 160)
+        least(view, name, (x-24, y-24, x+24, y+24), new_metal, 321)
+        least(view, name, (123, 350, 170, 399), lambda r,g,b:g>93 and b>94 and g>r+40, 1520)
+        least(view, name, (113, 340, 182, 410), lambda r,g,b:r>178 and g>188 and b<165, 963)
+    least(view, "brassPea", (278, 140, 367, 231), new_metal, 1500)
+    least(view, "spareHeat", (240, 173, 355, 275), fire_petal, 560)
+    least(view, "warmFlowers", (76, 246, 623, 304), lambda r,g,b:r>167 and g>153 and b>116, 838)
+    assert view["oneShift"].tobytes() != view["firstShift"].tobytes()
+    assert view["firstShift"].tobytes() != view["shiftAfterShift"].tobytes()
+
+for x in (217, 422):
+    least(covered, "tenTons", (x-11, 124, x+11, 187), cancellation, 648)
+least(covered, "atTheWash", (153, 149, 284, 275), lambda r,g,b:r<148 and b>157 and g>154, 14100)
+least(covered, "atTheWash", (355, 149, 485, 275), lambda r,g,b:r>141 and g>114 and r>b+44, 14100)
+for name in ("firstShift", "shiftAfterShift"):
+    least(pin_driver, name, (260, 164, 377, 214), fire_petal, 528)
+for x in (269, 360):
+    least(pin_driver, "atTheWash", (x-22, 47, x+22, 88), fire_petal, 220)
+for x in (280, 359):
+    least(pin_driver, "aLoosePin", (x-11, 235, x+11, 261), lambda r,g,b:r>175 and g>168 and b>142, 106)
+least(pin_driver, "secondFall", (432, 17, 478, 46), new_metal, 665)
+least(pin_driver, "coolGrate", (279, 291, 358, 363), lambda r,g,b:g>182 and b>184 and r<130, 1380)
+least(pin_driver, "restTheHammers", (304, 150, 337, 250), lambda r,g,b:r>187 and g>161 and b>122, 1680)
+least(pin_driver, "allEighty", (72, 302, 379, 339), new_metal, 256)
+assert pin_driver["allEighty"].tobytes() != hearing["allSeventyNine"].tobytes()
+print("PASS stove, gauges, triphammer, jaws, crane, hot seam, two shifts and 80 stories")
+
 
 if presentation is not None:
     presentation.finish()

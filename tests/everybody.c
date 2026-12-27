@@ -139,11 +139,13 @@ static void sayHelloToAll(void) {
         }
         // The compass must find all three in Ashbank before the
         // bakery reward can count two of them as old acquaintances.
-        int ridge = 0, runner = -1, maker = -1;
+        int ridge = 0, runner = -1, maker = -1, witnesses = 0;
         for (int k = 0; k < FOLK_PAGES; k++) {
             int site = everybody[k].site;
             if ((site == WINNOW || site == LINT || site == SENNET) && folkMet(&t.p, k))
                 ++ridge;
+            if ((site == SIVREN || site == MINCE) && folkMet(&t.p, k))
+                ++witnesses;
             if (site == PELLEN) runner = k;
             if (site == NERIS) maker = k;
         }
@@ -160,6 +162,15 @@ static void sayHelloToAll(void) {
             assert(folkMet(&t.p, runner));
             t.p.bellows = GREY_DELIVERED;
             assert(validBellows(&t.p) && debtOpen(&t.p));
+        } else if (witnesses == 2 && !furnaceOpen(&t.p)) {
+            // A greeting puts them in the book. It does not collect testimony.
+            // Only advance the hearing after both can be found independently.
+            assert(debtOpen(&t.p));
+            for (int k = 0; k < FOLK_PAGES; ++k)
+                if (everybody[k].site == MALKA || everybody[k].site == RUSK_PORTER)
+                    assert(!folkMet(&t.p, k) && !folkAbout(&t.p, k));
+            t.p.debt = HEARING_SETTLED;
+            assert(validDebt(&t.p) && furnaceOpen(&t.p));
         }
         t.p.sunrises++; // Another day, another judge
         t.p.clock = 14 * 60 * MINUTE_TICKS;

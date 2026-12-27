@@ -1,5 +1,12 @@
 #include "glasswork.h"
 
+// The ink is flush with its page. Keep the exact top faces of these
+// strokes without building the sides and undersides of 45 small boxes.
+static void inkStroke(float x, float y, float z, float w, float d, Color c) {
+    quad((V){x - w, y, z - d}, (V){x + w, y, z - d}, (V){x + w, y, z + d}, (V){x - w, y, z + d},
+         shade(c, 1.25f));
+}
+
 // A ledger the width of the clerk's desk. After the hearing the ink
 // stays on the paper. A row of fine strokes, or a bar across the sum.
 static void desk(float x, float z, float scale, bool bill) {
@@ -19,11 +26,11 @@ static void desk(float x, float z, float scale, bool bill) {
         for (int i = 0; i < lines; ++i) {
             float u = x + s * .413f * scale, v = z + .211f - .079f * i;
             if (bill) {
-                box3(u - .274f, h + .172f, v, .021f, .004f, .021f, POST_RED);
-                box3(u - .055f, h + .172f, v, i % 2 ? .117f : .159f, .004f, .009f, SOOT_BRICK);
-                box3(u + .223f, h + .172f, v, .069f, .004f, .009f, BANK_TEAL);
+                inkStroke(u - .274f, h + .176f, v, .021f, .021f, POST_RED);
+                inkStroke(u - .055f, h + .176f, v, i % 2 ? .117f : .159f, .009f, SOOT_BRICK);
+                inkStroke(u + .223f, h + .176f, v, .069f, .009f, BANK_TEAL);
             } else
-                box3(u, h + .172f, v, (i % 2 ? .276f : .324f) * scale, .004f, .012f, SOOT_BRICK);
+                inkStroke(u, h + .176f, v, (i % 2 ? .276f : .324f) * scale, .012f, SOOT_BRICK);
         }
         if (bill && s > 0) {
             taper(x + .672f, h + .17f, z - .193f, .073f, .068f, .023f, 9, POST_RED);
@@ -82,6 +89,7 @@ static void kiln() {
 }
 
 void kilnSquare(void) {
+    dryingWall();
     box3(0, -.832f, 0, 14, .816f, 15, 0x886877);
     for (int i = -10; i <= 10; ++i) {
         float z = i * 1.231f;
@@ -186,6 +194,7 @@ static void secretary(float t, bool looking) {
     }
 }
 void yardVoices(const Game *g) {
+    dryingHour(g);
     float t = g->poseTime * DT;
     figure(g, (Guest){3, 2, 0, 3, 3, LAMP_CAPE}, (V){-5.1f, 0, -5.55f}, PI + .127f,
            g->page == TALK && g->dialog == SIVREN ? 0 : 3.5f, SIVREN);

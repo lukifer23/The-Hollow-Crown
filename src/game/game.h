@@ -30,6 +30,7 @@
 #include "ashbank.h"
 #include "bellows.h"
 #include "abbey.h"
+#include "furnace.h"
 #include "whatnext.h"
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
@@ -184,7 +185,8 @@ enum {
     SUPPER_PAGE, // Home by Supper
     ASH_PAGE,
     GREY_PAGE,
-    ABBEY_PAGE
+    ABBEY_PAGE,
+    FURNACE_PAGE
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -268,6 +270,7 @@ enum {
     Q_ASHBANK = 76,
     Q_BELLOWS = 77,
     Q_DEBT = 78,
+    Q_FURNACE = 79,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -520,6 +523,9 @@ enum {
     GLASS_ABBEY = 144,
     CHOIR_LOFT = 145,
     SOUNDING_WELL = 146,
+    FIRST_FURNACE = 147,
+    SUNK_STORE = 148,
+    CROCUS_RUN = 149,
     AREAS
 };
 typedef struct {
@@ -1401,7 +1407,10 @@ enum {
     ABBEY_STREET, FROSTED_MAP, BATH_TAP, ROSE_LOCK, WINDOW_STAIR, ROSE_DOWN,
     LOFT_RETURN, LEAD_PRISM, WET_STAIR,
     CISTERN_STAIR, FORK_SLUICE, WELL_BEAM, WEIGHING_BELL, ROSE_UP,
-    LAST_SITE = ROSE_UP,
+    IRON_STAIR, WASH_LINE, WORKS_STAIR, MALKA, THREE_HOUSES, LOAD_TABLE, HAMMER_RAIL, FIRE_JIG, STORE_LADDER,
+    BED_ARCH, TENDER_WHEEL, SHIFT_ROTA, LADDER_TOP, RUSK_PORTER, FLOAT_CRANE, OLD_RULE,
+    BED_STAIR, DEEP_SEAM, EAST_PETAL, WEST_PETAL, COOL_ROOT,
+    LAST_SITE = COOL_ROOT,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1750,6 +1759,7 @@ typedef struct {
     Bakehouse bake;
     WoodPost grey;
     Abbey abbey;
+    Furnace furnace;
     HedgeFight hedge;
     Tambour drum;
     Casts magic;
@@ -2136,6 +2146,35 @@ const char *supperHint(const Save *p, int quest);
 const char *supperAsk(Game *g, int site);
 const char *supperVisit(Game *g, int site);
 void supperInput(Game *g, Cmd c);
+bool inFurnace(int area);
+bool furnaceOpen(const Save *p);
+bool validFurnace(const Save *p);
+const Chapter *furnaceChapter(const Save *p);
+const Task *furnaceTask(const Save *p, int quest);
+const char *furnaceHint(const Save *p, int quest);
+const char *furnaceAsk(Game *g, int site);
+const char *furnaceVisit(Game *g, int site);
+void furnaceInput(Game *g, Cmd c);
+int tenderHours(const Save *p);
+int chosenRepair(const Save *p);
+int furnaceLoad(unsigned bits);
+int forgeBand(const Save *p);
+int forgePosition(int tick);
+bool craneMove(int at, int dx, int dz, int *dest);
+int driftAt(unsigned bits);
+int driftHint(int at);
+bool driftPost(int n);
+bool repairReady(unsigned bits, int n);
+int petalFlow(unsigned bits);
+int ramBeats(const Triphammer *r);
+bool ramLoose(const Game *g);
+bool ramCooling(const Triphammer *r);
+float ramGap(const Triphammer *r);
+void hammerStart(Game *g);
+void hammerStep(Game *g, Cmd c);
+void hammerRest(Game *g);
+const char *hammerCue(const Game *g);
+void loadClear(Game *g, bool fought);
 bool inAbbey(int area);
 bool debtOpen(const Save *p);
 bool validDebt(const Save *p);

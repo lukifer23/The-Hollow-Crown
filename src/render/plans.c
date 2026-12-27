@@ -1121,6 +1121,8 @@ void underMap(Game *g) {
                             "Cup   Bakery\nBell   Evening bench\nFlower   Ridge post";
         break;
     case KILN_YARD:
+        source(IRON_STAIR,furnaceOpen(p)?I_HAMMER:I_LOCK,CREAM);
+        source(WASH_LINE,I_TEA,tenderHours(p)?GOLD:CREAM);
         source(YARD_LANE,I_HOME,CREAM);
         source(SIVREN,I_PEOPLE,GOLD);
         source(MINCE,I_PAW,GOLD);
@@ -1129,6 +1131,34 @@ void underMap(Game *g) {
         source(DEBT_BENCH,I_PIN,p->debt & BILL_STRUCK ? TEAL : GOLD);
         source(ABBEY_STAIR,I_SUN,CREAM);
         line = "Book   Bill\nPin   Hearing\nSun   Glass Abbey";
+        break;
+    case FIRST_FURNACE:
+        source(WORKS_STAIR,I_HOME,CREAM);
+        source(MALKA,I_PEOPLE,GOLD);
+        source(THREE_HOUSES,I_STOVE,p->furnace&TWO_WARM?TEAL:GOLD);
+        source(LOAD_TABLE,I_BEZEL,TEAL);
+        source(HAMMER_RAIL,I_SHIELD,p->furnace&LOAD_CLEAR?TEAL:RUST);
+        source(FIRE_JIG,I_HAMMER,p->furnace&TWIN_JAWS?TEAL:GOLD);
+        source(STORE_LADDER,I_UPDRAFT,CREAM);
+        source(BED_ARCH,I_LEAF,CREAM);
+        source(TENDER_WHEEL,I_SUN,GOLD);
+        source(SHIFT_ROTA,I_BOOK,CREAM);
+        line = "Stove   Model\nShield   Triphammer\nSun   East wheel";
+        break;
+    case SUNK_STORE:
+        source(LADDER_TOP,I_HOME,CREAM);
+        source(RUSK_PORTER,I_PEOPLE,GOLD);
+        source(FLOAT_CRANE,I_HAMMER,driftAt(p->furnace)?GOLD:TEAL);
+        source(OLD_RULE,I_BOOK,CREAM);
+        line = "Book   Salvage\nHammer   Crane";
+        break;
+    case CROCUS_RUN:
+        source(BED_STAIR,I_HOME,CREAM);
+        source(DEEP_SEAM,I_STOVE,GOLD);
+        source(WEST_PETAL,I_LEAF,CREAM);
+        source(EAST_PETAL,I_LEAF,GOLD);
+        source(COOL_ROOT,I_SUN,petalFlow(p->furnace)==3?TEAL:GOLD);
+        line = "Stove   Hot seam\nLeaf   Turn a stone\nSun   Cold root";
         break;
     case GLASS_ABBEY:
         source(ABBEY_STREET,I_HOME,CREAM);
@@ -2075,6 +2105,8 @@ void underMap(Game *g) {
     label(left, 351, 0, CREAM, "%s",
           p->area == UNDERFAIR                  ? "South to the road"
           : p->area == ASHBANK                 ? "To Emberfall"
+          : p->area == FIRST_FURNACE         ? "To Kiln Yard"
+          : inFurnace(p->area)                ? "To the works"
           : p->area == KILN_YARD              ? "To Ashbank"
           : p->area == GLASS_ABBEY            ? "To Kiln Yard"
           : p->area == CHOIR_LOFT             ? "To the window"

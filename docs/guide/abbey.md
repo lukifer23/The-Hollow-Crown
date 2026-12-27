@@ -1,6 +1,6 @@
 # The Debt of Bells
 
-[Traveler’s guide](../TRAVELERS_GUIDE.md) · [Pictures](../gallery/abbey.md) · [The Grey Mile](greymile.md)
+[Traveler’s guide](../TRAVELERS_GUIDE.md) · [Pictures](../gallery/abbey.md) · [The Grey Mile](greymile.md) · [Down the iron stair](furnace.md)
 
 After you decide where to leave the count, go back to Winnow’s bakery in Ashbank. Take the blue door opposite. Somebody in Kiln Yard has been handing out bills. Every house owes eleven nights of fire.
 

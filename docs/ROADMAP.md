@@ -6,7 +6,7 @@ Build for people who want a home, people who want a formidable challenge and peo
 
 ## The Dragon Roads now
 
-**Finished through 1.56.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
+**Finished through 1.57.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
 
 * [x] **1.34 · Room to Grow.** [Geometry headroom, limits, save recovery, timing and standalone deployment](archive/releases/1.34.md). [Working references and preserved archives](archive/README.md) checked by [the documentation test](../tests/docs.py). No campaign additions.
 * [x] **1.34a · Crosswinds.** [Guide](guide/crosswinds.md) · [Release evidence](archive/releases/1.34a.md). Follow-up to 1.32 and 1.33 before the cottage. Keep the first race and three rescues. Add a second course teaching different skills, personal times, optional targets, a missed-gate signal and checkpoint retries. Let a traveler read the wind with sound off, choose a sheltered rescue approach, bring someone home and hear about it later. Connect a second cloud cave by a discoverable shortcut with a puzzle, a secret and a reason to return. Make each squall teach something different. Check flight controls, terrain clearance, companion placement and recovery at every entry, failure and reload. Keep the storm a weather event.
@@ -46,7 +46,8 @@ Build for people who want a home, people who want a formidable challenge and peo
 * **1.54 · The Bread That Wouldn’t Rise.** Done. [Ashbank and the Cinder Cut](guide/ashbank.md) open from Emberfall. [Checks](archive/releases/1.54.md).
 * **1.55 · The Road That Breathes.** Done. [The post and the two lifts](guide/greymile.md) lead to the eleven blank days. [Checks](archive/releases/1.55.md).
 * **1.56 · The Debt of Bells.** Done. [Two witnesses and the Glass Abbey](guide/abbey.md). [Checks](archive/releases/1.56.md).
-* **1.57 · The First Furnace.** Next. Test the valves on a safe model. Take the guard or divert the load. Keep [three repairs](roadmap/ashen-kingdom.md) open either way. Verify each change in the works and the street after leaving and reloading.
+* **1.57 · The First Furnace.** Done. [Six coals, two ways through and three shifts](guide/furnace.md). [Checks](archive/releases/1.57.md).
+* **1.58 · The Audience.** Next. Meet the Keeper or follow the heat from below. Find a way to run the works that Malka can stand behind. Check every answer and the route that skips the meeting after both hearings and all three repairs.
 
 ## After the first crossing
 

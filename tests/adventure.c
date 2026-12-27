@@ -496,6 +496,7 @@ static void (*const checks[])(void) = {
     ashChecks,
     greyChecks,
     abbeyChecks,
+    furnaceChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -729,6 +730,9 @@ int main(int argc, char **argv) {
         resumeTrip();
         assert(g.p.xp == 305 && !g.p.gold && !completed(&g.p,Q_EMBER));
         hearingWalk(false);
+        assert(g.p.xp == 440 && !g.p.gold && !completed(&g.p,Q_EMBER));
+        worksWalk(false);
+        assert(g.p.xp == 575 && !g.p.gold && !completed(&g.p,Q_EMBER));
     } else if (!strcmp(argv[2], "emberfall")) {
         owlholdWalk(false);
         marchWalk(true);
@@ -1442,6 +1446,26 @@ int main(int argc, char **argv) {
             assert(samePages(finishedStories(&g.p), firstPages(72)));
         }
         return 0;
+    } else if (!strcmp(argv[2], "recoverHearing") || !strcmp(argv[2], "ironTicket")) {
+        bool recover = !strcmp(argv[2], "recoverHearing");
+        assert(load(0, &g.p) == (recover ? SLOT_RECOVERED : SLOT_READY) && valid(&g.p));
+        assert(g.p.xp == 11287 && g.p.gold == 1018 && g.p.ashbank == 0x7ec0f7);
+        assert(g.p.bellows == 0x3bf0f43 && g.p.debt == 0x6fe66fb && !g.p.furnace && furnaceOpen(&g.p));
+        assert(samePages(finishedStories(&g.p), firstPages(79)));
+        if (recover)
+            return 0;
+        assert(!hasLead(&g.p, Q_FURNACE) && !laterBegun(&g.p, Q_FURNACE));
+        assert(writeSave(0, &g.p) && load(0, &g.p) == SLOT_READY);
+        resume(&g, g.p);
+        assert(copyLead(&g, Q_FURNACE) == Q_FURNACE && hasLead(&g.p, Q_FURNACE));
+        trackQuest(&g, Q_FURNACE);
+        assert(goal(&g)->site == roadTo(FIELD, EMBERFALL)->site);
+        enter(&g, KILN_YARD, -7.67f, -.39f);
+        assert(goal(&g)->site == IRON_STAIR && !furnaceVisit(&g, IRON_STAIR));
+        assert(g.save && goal(&g)->site == MALKA);
+        finishSave(&g);
+        assert(g.card == CARD_OK && load(0, &g.p) == SLOT_READY && valid(&g.p));
+        assert(g.p.area == FIRST_FURNACE && g.p.tracked == Q_FURNACE && g.p.furnace == TO_THE_WORKS);
     } else if (!strcmp(argv[2], "recoverRoll") || !strcmp(argv[2], "bellTicket")) {
         bool recover = !strcmp(argv[2], "recoverRoll");
         assert(load(0, &g.p) == (recover ? SLOT_RECOVERED : SLOT_READY) && valid(&g.p));

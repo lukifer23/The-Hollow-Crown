@@ -586,6 +586,21 @@ static const Fixture fixtures[] = {
     // changes position, but the ring of walkable planks is always dry.
     // Farstep's three lookouts are on permanent stone. The traveling
     // roots below them only carry people during the crossing.
+    {FIRST_FURNACE, MALKA, -4.45f, -10.2f, .36f, 0, 1.74f},
+    {FIRST_FURNACE, THREE_HOUSES, 4.51f, -10.11f, 1.43f, .62f, 1.32f},
+    {FIRST_FURNACE, LOAD_TABLE, -6.21f, -3.2f, 1.28f, .69f, 1.51f},
+    {FIRST_FURNACE, HAMMER_RAIL, 6.21f, -3.2f, 1.37f, .69f, 1.54f},
+    {FIRST_FURNACE, FIRE_JIG, 0, 2.26f, 1.36f, .73f, 1.42f},
+    {FIRST_FURNACE, TENDER_WHEEL, 0, 12.08f, 1.91f, 1.91f, 3.96f},
+    {FIRST_FURNACE, SHIFT_ROTA, -5.72f, 12.28f, 1.12f, .29f, 2.2f},
+    {SUNK_STORE, RUSK_PORTER, -4.64f, -3.68f, .38f, 0, 1.68f},
+    {SUNK_STORE, FLOAT_CRANE, 0, .84f, 1.08f, .59f, 1.22f},
+    {SUNK_STORE, -1, 0, 7, 8.96f, 4.9f, .56f},
+    {SUNK_STORE, OLD_RULE, 4.69f, -3.61f, .98f, .68f, 1.06f},
+    {CROCUS_RUN, DEEP_SEAM, 0, -5.08f, 1.03f, 0, .74f},
+    {CROCUS_RUN, EAST_PETAL, 5.31f, 1.94f, 1.11f, 0, 1.15f},
+    {CROCUS_RUN, WEST_PETAL, -5.31f, 1.94f, 1.11f, 0, 1.15f},
+    {CROCUS_RUN, COOL_ROOT, 0, 7.91f, 1.42f, 0, 1.71f},
     {KILN_YARD, SIVREN, -5.1f, -5.55f, .38f, 0, 1.64f},
     {KILN_YARD, SIVREN, -6.31f, -5.071f, .18f, 0, 3.8f},
     {KILN_YARD, SIVREN, -3.89f, -5.071f, .18f, 0, 3.8f},

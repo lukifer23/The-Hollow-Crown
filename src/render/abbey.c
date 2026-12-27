@@ -299,6 +299,11 @@ bool abbeyCamera(const Game *g) {
         return false;
     int i = g->page == TALK ? g->dialog : g->abbey.site;
     switch (i) {
+    case WASH_LINE:
+        // The returning traveler can see the sign of the chosen shift
+        // even when the room is closed or a companion is at the door.
+        focusGlass((V){5.455f, 2.121f, -.668f}, (V){9.974f, 1.642f, -.39f});
+        break;
     case SEALED_KILN:
         focusGlass((V){6.918f, 1.214f, 3.877f}, (V){6.72f, .787f, 4.736f});
         break;

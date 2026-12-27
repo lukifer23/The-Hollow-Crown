@@ -12,6 +12,8 @@
 
 [The weighing bell](gallery/abbey.md) · [Mince gives evidence](shots/abbey/weighingBell.mp4)
 
+[Under ten tons of iron](gallery/furnace.md) · [The triphammer](shots/furnace/triphammer.mp4)
+
 ## The Far Shore
 
 [The garden table](gallery/far-shore.md#under-the-pears) · [The little boat in motion](shots/pears/pearleaf.mp4) · [Four invitations](gallery/far-shore.md#four-invitations) · [The walking wood](gallery/far-shore.md#farstep) · [The Trestle case](gallery/far-shore.md#trestle) · [A garden clock](gallery/far-shore.md#sundrift)

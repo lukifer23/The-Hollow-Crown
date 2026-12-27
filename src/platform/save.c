@@ -141,7 +141,7 @@ bool valid(const Save *p) {
         return false;
     if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p) || !validTern(p) ||
         !validWind(p) || !validWatch(p) || !validSky(p) || !validKeeper(p) || !validPrinter(p) ||
-        !validGully(p) || !validSecond(p) || !validThreads(p) || !validYear(p) || !validBand(p) || !validParlors(p) || !validTogether(p) || !validOsier(p) || !validSnowfair(p) || !validTeapot(p) || !validSea(p) || !validPlaytime(p) || !validTopsy(p) || !validUm(p) || !validSkyful(p) || !validNews(p) || !validHeard(p) || !validHop(p) || !validPost(p) || !validWarm(p) || !validKinds(p) || !validWinds(p) || !validPeak(p) || !validCross(p) || !validRoost(p) || !validNight(p) || !validCasebook(p) || !validMinute(p) || !validYard(p) || !validBraid(p) || !validCup(p) || !validCurtain(p) || !validSchool(p) || !validHammer(p) || !validThursday(p) || !validVoyage(p) || !validRain(p) || !validSands(p) || !validQuay(p) || !validFarstep(p) || !validSleeve(p) || !validSupper(p) || !validAshbank(p) || !validBellows(p) || !validDebt(p) || !validFolk(p) || !validTrove(p) || !validSkies(p) || !validPets(p) || !validSnug(p) || !validPot(p) || !validFish(p) || !validShow(p) || !validIsles(p) || !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validChoir(p) || !validCrypt(p) || !validFrost(p) || !validBriar(p) || !validWild(p) || !validCourt(p) || !validInn(p) || !validEmber(p) || !validDeep(p) || !validCoast(p) || !validCity(p) || !validTable(p) || !validAgain(p) || !validHomes(p) || !validCottage(p) || !validCompany(p) || !validClub(p) || p->bells & ~FIRST_BELLS || p->moreBells & ~MORE_BELLS || !validCalls(p) || !validFarCalls(p) || !validWilds(p) || !validFinery(p) || (unsigned)p->followArea > AREAS || (p->followArea && (p->followFlag || p->followPlace || p->followWork)) || !validJobs(p) || !validName(p))
+        !validGully(p) || !validSecond(p) || !validThreads(p) || !validYear(p) || !validBand(p) || !validParlors(p) || !validTogether(p) || !validOsier(p) || !validSnowfair(p) || !validTeapot(p) || !validSea(p) || !validPlaytime(p) || !validTopsy(p) || !validUm(p) || !validSkyful(p) || !validNews(p) || !validHeard(p) || !validHop(p) || !validPost(p) || !validWarm(p) || !validKinds(p) || !validWinds(p) || !validPeak(p) || !validCross(p) || !validRoost(p) || !validNight(p) || !validCasebook(p) || !validMinute(p) || !validYard(p) || !validBraid(p) || !validCup(p) || !validCurtain(p) || !validSchool(p) || !validHammer(p) || !validThursday(p) || !validVoyage(p) || !validRain(p) || !validSands(p) || !validQuay(p) || !validFarstep(p) || !validSleeve(p) || !validSupper(p) || !validAshbank(p) || !validBellows(p) || !validDebt(p) || !validFurnace(p) || !validFolk(p) || !validTrove(p) || !validSkies(p) || !validPets(p) || !validSnug(p) || !validPot(p) || !validFish(p) || !validShow(p) || !validIsles(p) || !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validChoir(p) || !validCrypt(p) || !validFrost(p) || !validBriar(p) || !validWild(p) || !validCourt(p) || !validInn(p) || !validEmber(p) || !validDeep(p) || !validCoast(p) || !validCity(p) || !validTable(p) || !validAgain(p) || !validHomes(p) || !validCottage(p) || !validCompany(p) || !validClub(p) || p->bells & ~FIRST_BELLS || p->moreBells & ~MORE_BELLS || !validCalls(p) || !validFarCalls(p) || !validWilds(p) || !validFinery(p) || (unsigned)p->followArea > AREAS || (p->followArea && (p->followFlag || p->followPlace || p->followWork)) || !validJobs(p) || !validName(p))
         return false;
 #define CHECK(n, m)                                                                                \
     if ((unsigned)p->n > m)                                                                        \
@@ -385,6 +385,7 @@ enum {
     OVEN_POST = 0x20009b, // 9a detects unknown fields in Home by Supper
     COURIER_SCREEN = 0x20009d, // 9c is the unknown tag in the bakery test
     KILN_BILL = 0x20009f, // 9e stays the bad tag for the post road
+    WORKS_RECORD = 0x2000a1, // a0 remains the newer tag for Kiln Yard
     FINERY_WORN = 0x210001,
     AREA_FOLLOWED = 0x210002,
     SWEET_TILL = 0x210003,
@@ -438,7 +439,8 @@ static uint32_t crc(Buf *b) {
     X(PEAR_TABLE, pearYard, PEAR_BITS)                                                         \
     X(OVEN_POST, ashbank, ASHBANK_BITS)                                                        \
     X(COURIER_SCREEN, bellows, BELL_BITS)                                                      \
-    X(KILN_BILL, debt, DEBT_BITS)
+    X(KILN_BILL, debt, DEBT_BITS)                                                              \
+    X(WORKS_RECORD, furnace, FURNACE_BITS)
 #define ONE(n, m) +1
 #define PAIR(id, n, m) +2
 enum {
@@ -485,7 +487,7 @@ _Static_assert(CHAIR_BIT == 75 && OUT_BIT == 75 && SUPPER_BIT == 84,
                "Reserve separate words for more news or outings. Keep historical bits in place.");
 _Static_assert(NEWS_HISTORY + NEWS_WORDS <= FOLK_MET && EVERYBODY_HEARD + HEARD_WORDS <= 0x200048,
                "Do not run into the next set of story tags");
-_Static_assert(LAST_FOLK_MET + 2 * LAST_FOLK < REED_RECORD && SHUTTLE_BEST < DRAGON_STAY && DRAGON_STAY < DRAGON_ROOM && DRAGON_ROOM < NIGHT_DELIVERY && NIGHT_DELIVERY < RIVER_BOOK && RIVER_BOOK < WEST_WINDOW && WEST_WINDOW < WEST_YARD && WEST_YARD < FOX_THREAD && FOX_THREAD < THIRD_CUP && THIRD_CUP < HOUSE_LIGHTS && HOUSE_LIGHTS < LATER_XP && LATER_XP < WATER_SCHOOL && WATER_SCHOOL < TIME_HERE && TIME_HERE < TIME_ACTIVE && TIME_ACTIVE < SECOND_HAMMER && SECOND_HAMMER < SPARE_ROLL && SPARE_ROLL < FAIR_TICKET && FAIR_TICKET < LONG_TABLE && LONG_TABLE < FERRY_CHANNEL && FERRY_CHANNEL < GARDEN_MINUTE && GARDEN_MINUTE < SLIP_ROLL && SLIP_ROLL < SMALL_TRACK && SMALL_TRACK < PILOT_SLEEVE && PILOT_SLEEVE < PEAR_TABLE && PEAR_TABLE < OVEN_POST && OVEN_POST < COURIER_SCREEN && COURIER_SCREEN < KILN_BILL && KILN_BILL < FINERY_WORN,
+_Static_assert(LAST_FOLK_MET + 2 * LAST_FOLK < REED_RECORD && SHUTTLE_BEST < DRAGON_STAY && DRAGON_STAY < DRAGON_ROOM && DRAGON_ROOM < NIGHT_DELIVERY && NIGHT_DELIVERY < RIVER_BOOK && RIVER_BOOK < WEST_WINDOW && WEST_WINDOW < WEST_YARD && WEST_YARD < FOX_THREAD && FOX_THREAD < THIRD_CUP && THIRD_CUP < HOUSE_LIGHTS && HOUSE_LIGHTS < LATER_XP && LATER_XP < WATER_SCHOOL && WATER_SCHOOL < TIME_HERE && TIME_HERE < TIME_ACTIVE && TIME_ACTIVE < SECOND_HAMMER && SECOND_HAMMER < SPARE_ROLL && SPARE_ROLL < FAIR_TICKET && FAIR_TICKET < LONG_TABLE && LONG_TABLE < FERRY_CHANNEL && FERRY_CHANNEL < GARDEN_MINUTE && GARDEN_MINUTE < SLIP_ROLL && SLIP_ROLL < SMALL_TRACK && SMALL_TRACK < PILOT_SLEEVE && PILOT_SLEEVE < PEAR_TABLE && PEAR_TABLE < OVEN_POST && OVEN_POST < COURIER_SCREEN && COURIER_SCREEN < KILN_BILL && KILN_BILL < WORKS_RECORD && WORKS_RECORD < FINERY_WORN,
                "Leave room for the 1.34 probe and the two courses");
 _Static_assert(FIRST_FOLK == 4 && MORE_FOLK == 4 && LAST_FOLK == 8,
                "Allocate a fresh pair of people ranges after 512");

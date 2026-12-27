@@ -126,6 +126,12 @@ static void hearingVisit(Save *p) {
               (3 * ROSE_STEP) | ROSE_UNLATCHED | PRISM_STEP;
     assert(validAshbank(p) && validBellows(p) && validDebt(p));
 }
+static void furnaceMapVisit(Save *p) {
+    hearingVisit(p);
+    p->debt = HEARING_SETTLED;
+    p->furnace = TO_THE_WORKS | SAW_STORE | SAW_BEDS;
+    assert(validDebt(p) && validFurnace(p));
+}
 int leadsTo(int site) {
     static short known[SITES];
     if (!known[site]) {
@@ -151,6 +157,8 @@ int leadsTo(int site) {
             greyMapVisit(&p);
         if (site == KILN_GATE || inAbbey(p.area))
             hearingVisit(&p);
+        if (site == IRON_STAIR || site == WASH_LINE || inFurnace(p.area))
+            furnaceMapVisit(&p);
         if (site == PEAR_DOOR || site == PEAR_OUT)
             supperVisitFixture(&p, p.area);
         if (site == STEP_HORN) {
@@ -958,6 +966,8 @@ static Save mapVisit(int area) {
         greyMapVisit(&p);
     if (inAbbey(area))
         hearingVisit(&p);
+    if (inFurnace(area))
+        furnaceMapVisit(&p);
     if (area == PEAR_YARD)
         supperVisitFixture(&p, area);
     if (area == DRILL_YARD)
@@ -1005,6 +1015,12 @@ void spotChecks(void) {
     assert(wayTo(SHIP_STAIR) == GALLEY && wayTo(GALLEY_STAIR) == SHIP_DECK);
     assert(wayTo(SAND_CHART) == SUNDRIFT && wayTo(SAND_PIER) == SHIP_DECK);
     assert(leadsTo(SAND_CHART) == SUNDRIFT);
+    const int worksDoors[] = {IRON_STAIR, WORKS_STAIR, STORE_LADDER, LADDER_TOP, BED_ARCH, BED_STAIR};
+    const int worksRooms[] = {FIRST_FURNACE, KILN_YARD, SUNK_STORE, FIRST_FURNACE, CROCUS_RUN, FIRST_FURNACE};
+    for (int i = 0; i < COUNT(worksDoors); ++i) {
+        assert(wayTo(worksDoors[i]) == worksRooms[i]);
+        assert(leadsTo(worksDoors[i]) == worksRooms[i]);
+    }
     const int glassDoors[] = {KILN_GATE, YARD_LANE, ABBEY_STAIR, ABBEY_STREET, WINDOW_STAIR,
                               LOFT_RETURN, WET_STAIR, CISTERN_STAIR, ROSE_DOWN, ROSE_UP};
     const int landings[] = {KILN_YARD, ASHBANK, GLASS_ABBEY, KILN_YARD, CHOIR_LOFT,

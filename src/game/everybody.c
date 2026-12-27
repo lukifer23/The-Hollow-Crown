@@ -18,6 +18,10 @@ bool folkMet(const Save *p, int k) {
     if (bit(p->folkMet, k))
         return true;
     switch (f->site) {
+    case MALKA:
+        return p->furnace & MET_MALKA;
+    case RUSK_PORTER:
+        return p->furnace & MET_RUSK;
     case SIVREN:
         return p->debt & (CASE_NOTE << KEEPER_LEAF);
     case MINCE:
@@ -141,6 +145,9 @@ bool folkAbout(const Save *p, int k) {
         return everybody[k].judge == judgeToday(p);
     case SNOW_HEAP:
         return weatherAt(p).lying > .5f;
+    case MALKA:
+    case RUSK_PORTER:
+        return furnaceOpen(p);
     case SIVREN:
     case MINCE:
         return debtOpen(p);

@@ -1115,11 +1115,23 @@ void odysseyWalk(void) {
     hearingWalk(true);
     reached(Q_DEBT);
     assert(g.p.xp == 11287 && g.p.gold == 1026-pitchCost(&g.p)-ribbonCost(&g.p));
+    assert(samePages(finishedStories(&g.p), firstPages(Q_FURNACE)));
+    assert(samePages(pendingStories(&g.p), onePage(Q_FURNACE)));
+    press(SELECT);
+    press(SHOT);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_FURNACE &&
+           samePages(g.index.missing,onePage(Q_FURNACE)));
+    mark("allSeventyNine");
+    press(B);
+    press(B);
+    worksWalk(true);
+    reached(Q_FURNACE);
+    assert(g.p.xp == 11422 && g.p.gold == 1026-pitchCost(&g.p)-ribbonCost(&g.p));
     assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT && !anyPages(g.index.missing));
-    mark("allSeventyNine");
+    mark("allEighty");
     press(B);
     press(X);
     assert(g.page == PLAY && strstr(g.msg, "All quests complete"));

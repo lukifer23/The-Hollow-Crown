@@ -66,6 +66,8 @@ bool siteStands(const Game *g, int i) {
         return skyfulSiteOpen(p, i);
     if (i >= DAY_OUT && i <= SUPPER_GUEST)
         return heardSiteOpen(p, i);
+    if (i >= IRON_STAIR)
+        return !rowing(g) && (i <= WASH_LINE ? debtOpen(p) : furnaceOpen(p));
     if (i >= KILN_GATE)
         return !rowing(g) && (i == KILN_GATE ? ashOpen(p) : debtOpen(p));
     if (i > HIGH_MILE)
@@ -223,6 +225,8 @@ int wayTo(int site) {
 }
 
 static int kindOf(int site) {
+    if (site >= IRON_STAIR && site <= COOL_ROOT)
+        return site == MALKA || site == RUSK_PORTER ? SPOT_PERSON : wayTo(site) >= 0 ? SPOT_WAY : SPOT_THING;
     if (site >= KILN_GATE && site <= ROSE_UP)
         return site == SIVREN || site == MINCE ? SPOT_PERSON : wayTo(site) >= 0 ? SPOT_WAY : SPOT_THING;
     if (site >= HIGH_MILE && site <= CHUTE_HOME)

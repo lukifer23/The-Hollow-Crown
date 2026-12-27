@@ -270,6 +270,10 @@ static void menu(Game *g, Cmd c) {
         potChoiceInput(g, c.hit);
         return;
     }
+    if (g->page == FURNACE_PAGE) {
+        furnaceInput(g, c);
+        return;
+    }
     if (g->page == ABBEY_PAGE) {
         abbeyInput(g, c);
         return;
@@ -1217,7 +1221,8 @@ static void waitItsTurn(Game *g) {
 // These activities have continuous movement or timed guards despite
 // owning their own pages. Live pacing and benchmark labels must agree.
 bool onActionFloor(const Game *g) {
-    return (g->page == GREY_PAGE && g->grey.mode == GREY_RUN) ||
+    return (g->page == FURNACE_PAGE && (g->furnace.mode == RAM_RUN || g->furnace.mode == JIG_HEAT)) ||
+           (g->page == GREY_PAGE && g->grey.mode == GREY_RUN) ||
            (g->page == ASH_PAGE && g->bake.mode == ASH_RUN) ||
            (g->page == RAIN_PAGE && g->rain.mode == RAIN_MARCH) ||
            (g->page == SHIP_PAGE && g->helm.mode == SEA_RUN) ||
@@ -1241,7 +1246,9 @@ void controllerAway(Game *g) {
     } else if (g->page == ROOT_RUN && g->leaf.state == CARVING) {
         g->leaf.state = FOLDED;
     } else if (onActionFloor(g)) {
-        if (g->page == GREY_PAGE)
+        if (g->page == FURNACE_PAGE)
+            hammerRest(g);
+        else if (g->page == GREY_PAGE)
             greyPage(g, GREY_PAUSE);
         else if (g->page == ASH_PAGE)
             ashPage(g, ASH_HOLD);

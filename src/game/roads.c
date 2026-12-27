@@ -150,10 +150,32 @@ bool aboardShip(int area) {
     return area == SHIP_DECK || area == GALLEY;
 }
 
+bool inFurnace(int a) {
+    return a >= FIRST_FURNACE && a <= CROCUS_RUN;
+}
 bool inAbbey(int a) {
     return a >= KILN_YARD && a <= SOUNDING_WELL;
 }
 const Task *roadTo(int from, int to) {
+    static const Task iron = {0, IRON_STAIR, "Down to the works"};
+    static const Task courtUp = {0, WORKS_STAIR, "Up to Kiln Yard"};
+    static const Task cellarRun = {0, STORE_LADDER, "Into the store"};
+    static const Task ring = {0, LADDER_TOP, "Out to the works"};
+    static const Task crocusRun = {0, BED_ARCH, "Under the crocuses"};
+    static const Task gardenOut = {0, BED_STAIR, "Out to the works"};
+    if (from != to) {
+        if (from == SUNK_STORE)
+            return &ring;
+        if (from == CROCUS_RUN)
+            return &gardenOut;
+        if (from == FIRST_FURNACE)
+            return to == SUNK_STORE ? &cellarRun : to == CROCUS_RUN ? &crocusRun : &courtUp;
+        if (inFurnace(to)) {
+            if (from == KILN_YARD)
+                return &iron;
+            to = KILN_YARD;
+        }
+    }
     // The rose is a learned shortcut. These stairs always work, even
     // for a traveler without the third note or a single school.
     static const Task court = {0, KILN_GATE, "Blue door / Kiln Yard"};

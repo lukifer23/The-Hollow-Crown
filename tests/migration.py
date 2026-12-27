@@ -70,6 +70,58 @@ def run(directory, task):
     subprocess.run([*sys.argv[1:], directory, task], check=True)
 
 
+# Synthetic 1.56 Odyssey, after the private hearing. A quiet save
+# cannot assign a new repair or disturb any earlier decision.
+roll = bytes.fromhex(Path('tests/fixtures/roll-156.hex').read_text())
+assert unpack_from('<5I', roll) == (0x4e574144, 29, 0, 2913, 0)
+assert signed(roll[:-4]) == roll
+with TemporaryDirectory() as directory:
+    a, b = (Path(directory) / f'dawn-0-{i}.save' for i in (0, 1))
+    b.write_bytes(roll)
+    run(directory, 'ironTicket')
+    plain, arrived = a.read_bytes(), b.read_bytes()
+    assert plain[:12] == roll[:12] and plain[20:-4] == roll[20:-4]
+    assert signed(plain[:-4]) == plain and signed(arrived[:-4]) == arrived
+    assert unpack_from('<I', plain, 12)[0] == 2914
+    assert unpack_from('<I', arrived, 12)[0] == 2915
+    tags = [unpack_from('<II', arrived, k) for k in range(92, len(arrived) - 4, 8)]
+    assert all(a[0] < b[0] for a, b in zip(tags, tags[1:]))
+    assert tags[-3:] == [(0x20009d, 0x3bf0f43), (0x20009f, 0x6fe66fb), (0x2000a1, 1)]
+
+# A live or half-finished machine must never turn up on a cold stair.
+# The pin, crane, cut and shift each have their own prerequisites.
+with TemporaryDirectory() as directory:
+    a, b = (Path(directory) / f'dawn-0-{i}.save' for i in (0, 1))
+    raw = roll[:12] + pack('<I', 2914) + roll[16:-4]
+    relieved = 1 | 4 | 8 | 16
+    store = relieved | 1 << 9
+    bed = relieved | 3 << 16
+    for value in (0, 2, 9, 17, 33, 129, 257, relieved | 32, relieved | 64,
+                  relieved | 256, relieved | 1024, relieved | 1 << 11,
+                  store | 2 << 11, store | 20 << 11, 513 | 1 << 11,
+                  relieved | 1 << 17, relieved | 1 << 18, bed | 3 << 18,
+                  bed | 3 << 20, bed | 1 << 22, relieved | 1 << 23,
+                  store | 2 << 23, bed | 3 << 23):
+        bad = signed(raw + pack('<II', 0x2000a1, value))
+        b.unlink(missing_ok=True)
+        a.write_bytes(bad)
+        run(directory, 'reject')
+        assert not b.exists() and a.read_bytes() == bad
+        b.write_bytes(roll)
+        run(directory, 'recoverHearing')
+        assert b.read_bytes() == roll and a.read_bytes() == bad
+    for tag, value in ((0x2000a1, relieved | 1 << 25), (0x2000a2, 1)):
+        future = signed(raw + pack('<II', tag, value))
+        a.write_bytes(future)
+        b.unlink()
+        run(directory, 'reject')
+        assert a.read_bytes() == future and not b.exists()
+        b.write_bytes(roll)
+        run(directory, 'reject')
+        assert a.read_bytes() == future and b.read_bytes() == roll
+    print("PASS works damage and newer records alone and beside the 1.56 traveler")
+
+
 # Synthetic 1.55 Odyssey. The first visit to Kiln Yard adds one word.
 # A quiet save preserves every note and decision on the old side.
 post = bytes.fromhex(Path('tests/fixtures/post-155.hex').read_text())

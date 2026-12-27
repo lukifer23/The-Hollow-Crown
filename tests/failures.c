@@ -1,5 +1,6 @@
 // GNU ld --wrap redirects only this test executable's file operations.
 #include "game.h"
+#include "hammerbeat.h"
 #include "savetimes.h"
 #include "conversations.h"
 #include <assert.h>
@@ -367,17 +368,153 @@ static void retryCrossing(Game *t, const CardIssue expected[], int i, Save befor
         assert(load(2, &disk) == SLOT_READY);
         bool updated = disk.quay == after.quay && disk.farstep == after.farstep &&
                        disk.sleeve == after.sleeve && disk.pearYard == after.pearYard && disk.ashbank == after.ashbank &&
-                       disk.bellows == after.bellows && disk.debt == after.debt && disk.area == after.area;
+                       disk.bellows == after.bellows && disk.debt == after.debt &&
+                       disk.furnace == after.furnace && disk.area == after.area;
         const Save *kept = updated ? &after : &before;
         assert(pass ? kept == &after : (kept == &before || i == DIRECTORY_SYNC));
         assert(disk.quay == kept->quay && disk.area == kept->area &&
                disk.farstep == kept->farstep && disk.sleeve == kept->sleeve &&
                disk.pearYard == kept->pearYard && disk.ashbank == kept->ashbank &&
-               disk.bellows == kept->bellows && disk.debt == kept->debt &&
+               disk.bellows == kept->bellows && disk.debt == kept->debt && disk.furnace == kept->furnace &&
                disk.xp == kept->xp && disk.gold == kept->gold &&
                disk.tracked == kept->tracked && disk.passage == kept->passage &&
                disk.tallrain == kept->tallrain && disk.sundrift == kept->sundrift);
     }
+}
+
+// Begin with the traveler's own receipt from either bench. Interrupt each
+// durable change, even when only one position of the float changes. A
+// single proven generation can then try each shift independently.
+static void workKey(Game *g, unsigned key) {
+    assert(g->page == FURNACE_PAGE);
+    furnaceInput(g, (Cmd){.hit = key, .held = key});
+}
+static void workAction(Game *g, int site, int key) {
+    unsigned k = g->p.furnace;
+    furnaceVisit(g, site);
+    switch (site) {
+    case THREE_HOUSES:
+        workKey(g, A);
+        if (!(k & THREE_COLD)) {
+            workKey(g, RIGHT);
+            workKey(g, A);
+        }
+        workKey(g, X);
+        break;
+    case LOAD_TABLE:
+        workKey(g, A);
+        workKey(g, LEFT);
+        workKey(g, A);
+        workKey(g, X);
+        break;
+    case HAMMER_RAIL:
+        workKey(g, A);
+        for (int n = 0; n < 1800 && g->furnace.mode == RAM_RUN; n++)
+            workKey(g, catchBeat(g));
+        assert(g->furnace.mode == RAM_CLEAR && (g->p.furnace & TRUE_TEMPER));
+        break;
+    case FIRE_JIG:
+        for (int n = 0; n < 240 && forgePosition(g->furnace.tick) != forgeBand(&g->p); n++)
+            workKey(g, 0);
+        workKey(g, A);
+        break;
+    case FLOAT_CRANE:
+        workKey(g, key);
+        break;
+    case EAST_PETAL:
+    case WEST_PETAL:
+        workKey(g, key);
+        workKey(g, A);
+        break;
+    case TENDER_WHEEL:
+        assert(key >= NEW_JAWS && key <= OPEN_SEAM);
+        for (int n = 1; n < key; ++n)
+            workKey(g, RIGHT);
+        workKey(g, A);
+        assert(g->furnace.mode == WHEEL_CONFIRM && !g->save && g->p.furnace == k);
+        workKey(g, A);
+        break;
+    }
+}
+static void worksWrites(const CardIssue expected[], Save before, bool byHand) {
+    const struct {
+        int site, key, xp;
+    } route[] = {
+        {IRON_STAIR, 0, 0},
+        {MALKA, 0, 0},
+        {THREE_HOUSES, 0, 0},
+        {THREE_HOUSES, 0, 25},
+        {byHand ? HAMMER_RAIL : LOAD_TABLE, 0, 35},
+        {FIRE_JIG, 0, 0},
+        {FIRE_JIG, 0, 0},
+        {STORE_LADDER, 0, 0},
+        {RUSK_PORTER, 0, 0},
+        {FLOAT_CRANE, LEFT, 0},
+        {FLOAT_CRANE, DOWN, 0},
+        {FLOAT_CRANE, X, 0},
+        {FLOAT_CRANE, LEFT, 0},
+        {FLOAT_CRANE, DOWN, 0},
+        {FLOAT_CRANE, LEFT, 0},
+        {FLOAT_CRANE, UP, 0},
+        {FLOAT_CRANE, LEFT, 0},
+        {FLOAT_CRANE, DOWN, 0},
+        {LADDER_TOP, 0, 0},
+        {BED_ARCH, 0, 0},
+        {DEEP_SEAM, 0, 0},
+        {WEST_PETAL, LEFT, 0},
+        {EAST_PETAL, RIGHT, 0},
+        {COOL_ROOT, 0, 0},
+        {BED_STAIR, 0, 0},
+        {TENDER_WHEEL, NEW_JAWS, 75},
+        {TENDER_WHEEL, OLD_FLOAT, 75},
+        {TENDER_WHEEL, OPEN_SEAM, 75},
+    };
+    Game t;
+    init(&t);
+    t.slot = 2;
+    resume(&t, before);
+    abbeyVisit(&t, KILN_GATE);
+    before = t.p;
+    assert(before.area == KILN_YARD && furnaceOpen(&before) && !before.furnace);
+    int xp = before.xp, runs = 0;
+    for (int n = 0; n < COUNT(route); ++n) {
+        int site = route[n].site, key = route[n].key;
+        Save after = {0};
+        for (int i = FULL; i <= DIRECTORY_SYNC; ++i) {
+            assert(valid(&before) && writeSave(2, &before));
+            resume(&t, before);
+            assert(t.page == PLAY && sites[site].area == t.p.area);
+            workAction(&t, site, key);
+            after = t.p;
+            assert(t.save && valid(&after) && after.xp == before.xp + route[n].xp);
+            assert(after.gold == before.gold && after.debt == before.debt);
+            assert(after.furnace != before.furnace || after.area != before.area);
+            retryCrossing(&t, expected, i, before, after);
+            ++runs;
+            Save restored;
+            assert(load(2, &restored) == SLOT_READY && restored.furnace == after.furnace);
+            resume(&t, restored);
+            assert(t.page == PLAY && t.p.xp == after.xp);
+            if (site == TENDER_WHEEL) {
+                assert(completed(&restored, Q_FURNACE) && restored.xp == xp + 135);
+                assert(chosenRepair(&restored) == key);
+                furnaceVisit(&t, site);
+                assert(t.furnace.mode == WHEEL_DONE);
+                workKey(&t, A);
+                assert(!t.save && t.p.furnace == after.furnace && t.p.xp == restored.xp);
+            } else if (route[n].xp == 25) {
+                workAction(&t, site, 0);
+                assert(!t.save && t.p.xp == restored.xp);
+            } else if (route[n].xp == 35) {
+                assert(furnaceVisit(&t, byHand ? LOAD_TABLE : HAMMER_RAIL) && !t.save);
+            }
+        }
+        if (site != TENDER_WHEEL)
+            before = after;
+    }
+    printf("PASS works by %s, crane reset, both jaws, petals and all shifts through %d "
+           "interruptions and retries\n",
+           byHand ? "hammer" : "table", runs);
 }
 
 // Stop the case between the two observations of the window, each
@@ -466,6 +603,7 @@ static void hearingWrites(const CardIssue expected[], Save before, bool names) {
            !!(before.debt & ALL_THE_NAMES) == names && (before.debt & MOUSE_SUPPER));
     printf("PASS hearing by %s, observations, proof and pie through %d interruptions and retries\n",
            names ? "name" : "sum", runs);
+    worksWrites(expected, before, names);
 }
 
 // Continue the same traveler over the ridge. Test both dispatches with

@@ -485,6 +485,8 @@ void room(int a) {
         hillGround();
     else if (a == SORTING_ROOM)
         officeRoom();
+    else if (inFurnace(a))
+        furnaceRoom(a);
     else if (inAbbey(a))
         abbeyRoom(a);
     else if (greyWalk(a))

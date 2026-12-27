@@ -47,6 +47,7 @@ const char *questTitle(int i) {
         [Q_WARM] = "Warm Rock",
         [Q_KINDS] = "Six Kinds of Dragon",
         [Q_WINDS] = "Wings and Weather",
+        [Q_FURNACE] = "The First Furnace",
         [Q_DEBT] = "The debt of bells",
         [Q_BELLOWS] = "The road that breathes",
         [Q_ASHBANK] = "The bread that wouldn't rise",
@@ -101,6 +102,11 @@ const Task *questStep(const Game *g, int quest) {
         return roadTo(BRIAR, FIELD);
     if (p->area == THORNWILD)
         return huntTask(p);
+    if ((inFurnace(p->area) || inAbbey(p->area) || p->area == ASHBANK) &&
+        quest == Q_FURNACE && furnaceOpen(p) && !completed(p, quest))
+        return furnaceTask(p, quest);
+    if (inFurnace(p->area))
+        return roadTo(p->area, FIELD);
     if ((inAbbey(p->area) || p->area == ASHBANK) && quest == Q_DEBT &&
         debtOpen(p) && !completed(p, quest))
         return debtTask(p, quest);
@@ -426,6 +432,8 @@ const char *hintFor(const Game *g, int quest) {
     if (p->area == SNOW_FAIR)
         return p->made & FEASTED ? "The fair's staying as long as the snow does. Every game's free, and you can ring for supper whenever you like."
                                  : "Three lanterns to win, and three to make in the shed. Hang all six on the great tree, put five things on the table, and ring for supper.";
+    if (quest == Q_FURNACE && furnaceOpen(p))
+        return furnaceHint(p, quest);
     if (quest == Q_DEBT && debtOpen(p))
         return debtHint(p, quest);
     if (quest == Q_BELLOWS && greyOpen(p))

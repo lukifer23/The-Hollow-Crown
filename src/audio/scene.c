@@ -253,6 +253,16 @@ Soundscape listenTo(const Game *g) {
         s.theme = M_ROUNDWEGO;
         s.wind = .2f + .02f * clamp(g->winds.speed, 0, 22) + .08f * fabsf(g->winds.drift);
         s.birds = 0;
+    } else if (inFurnace(a)) {
+        bool hammer = g->page == FURNACE_PAGE && (g->furnace.mode == RAM_RUN ||
+                                                   g->furnace.mode == RAM_PAUSE);
+        s.theme = hammer ? M_SECONDARM : chosenRepair(p) ? M_LINETENDER : M_MATCHSTICK;
+        s.wind = .035f;
+        s.birds = 0;
+        s.room = a == FIRST_FURNACE ? .24f : .30f;
+        s.pipes = hammer ? .05f : tenderHours(p) ? .21f : .11f;
+        s.water = a == SUNK_STORE ? .29f :
+                  a == CROCUS_RUN ? .08f + .078f * petalFlow(p->furnace) : 0;
     } else if (inAbbey(a)) {
         bool open = a == KILN_YARD;
         s.theme = open ? p->debt & BILL_STRUCK ? M_READOUT : M_TONGUETIED : M_SUNONLEAD;

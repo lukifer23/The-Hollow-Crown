@@ -1,14 +1,14 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.56 · The Debt of Bells](archive/releases/1.56.md). Long-Road-1.56.tar.gz. 79 stories, 150 journeys. After either delivery of the post, try the blue door opposite Winnow.
+**Released** [1.57 · The First Furnace](archive/releases/1.57.md). Long-Road-1.57.tar.gz. 80 stories, 150 journeys. After either hearing, try the iron stair in Kiln Yard.
 
-**In development** [1.57 · The First Furnace](roadmap/ashen-kingdom.md). Show why every valve open fails, divert the load or face the guard, then restore control in three different ways.
+**In development** [1.58 · The Audience](roadmap/ashen-kingdom.md). Veska can warm one room by name. Who should pay for it? Ask in person or find out what the engineer can prove without going upstairs.
 
-**Next action** follow both hearings into the works. Check each way through the guard with every repair. Verify changes in the works and street, the new hours and the return after a reload. Keep [cold travel](roadmap/travel.md) and [the Drowned March](archive/releases/1.52.md#the-whole-journey) under review.
+**Next action** carry each of the three shifts and both public and private hearings into the audience and the works. Check refusal, a challenge, an investigation and declining the meeting entirely. Keep the palace closed until after [1.59](roadmap/ashen-kingdom.md). Carry [cold travel](roadmap/travel.md) and [the Drowned March](archive/releases/1.52.md#the-whole-journey) into that review.
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.
-* **Devices** Second tested [1.56 in isolation](archive/releases/1.56.md#second-handheld). Last installed and launched [1.53](archive/releases/1.53.md#installed-on-the-second). Original last installed [1.56](archive/releases/1.56.md#installed-on-the-original). Third last installed 1.42. [Launch, test, backup and recovery history](TEKKO.md). Re-identify before use.
+* **Devices** Second tested [1.57 in isolation](archive/releases/1.57.md#second-handheld). Last installed and launched [1.53](archive/releases/1.53.md#installed-on-the-second). Original last installed [1.56](archive/releases/1.56.md#installed-on-the-original). Third last installed 1.42. [Launch, test, backup and recovery history](TEKKO.md). Re-identify before use.
 
 [After the Ashen review](roadmap/living-roads.md) · [Code map](ARCHITECTURE.md) · [Defects](KNOWN_ISSUES.md) · [Story](NARRATIVE.md) · [Players](PLAYTESTING.md) · [Earlier handoffs](archive/handoffs/README.md)
 

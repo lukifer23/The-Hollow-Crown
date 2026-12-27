@@ -26,6 +26,8 @@ Cress learned the mill from Whorl, the snail with the spare parts. Her mother’
 
 [Kiln Yard](guide/abbey.md). Sivren slept across a bell rope to give his boy a quiet night. Mince heard the other bell through a pipe. Let the player take both witnesses seriously. The account itself is wrong. It matters to some families to hear every name cleared. It matters to another to get a little sleep.
 
+[The First Furnace](guide/furnace.md). Malka is right about the little stove. Even a perfect repair leaves a house cold on the model. The drying room upstairs proves the street can run its own shift. Keep both facts in play when Veska asks her question. Rusk trusts a hook more than a brake.
+
 [The Grey Mile](guide/greymile.md). A rescue animal that follows heat can find somebody under an ash fall. It can also keep a whole post road shut for the sake of a warm kettle. The blank strip proves what the hearth didn’t get. Leave the question of who made the entry open.
 
 [Ashbank](guide/ashbank.md). The tower goes bright one street at a time. The baker will lift the pipe off a neighbour’s house even if it means starting again. Let the first warm oven prove something about the Keeper’s arithmetic. [The local hearths and the five fires](roadmap/ashen-kingdom.md#the-keeper-of-the-last-fire).

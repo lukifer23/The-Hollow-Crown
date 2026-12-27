@@ -345,13 +345,19 @@ static Save visitorForPortrait(int k, int who) {
     Save p = everywhere;
     p.area = sites[who].area;
     p.clock = 12000;
-    if (who == SIVREN || who == MINCE) {
+    if (who == SIVREN || who == MINCE || who == MALKA || who == RUSK_PORTER) {
         p.ember |= ENTERED_EMBER;
         p.ashbank = FOUND_ASHBANK | FOUND_CUT | MET_SENNET | TRIED_ROAD | COURAGE_ROAD |
                     BASKET_READY | OVEN_COLD | MET_WINNOW | READ_CROWN | BREAD_RISEN;
         p.bellows = GREY_ARRIVAL | MET_PELLEN | OPENED_PACK | HELD_PACK | SEEN_BELLOWS |
                     SEEN_UPPER | BOTH_HEARTS | SAW_RETURN | MET_NERIS | BOX_OPEN | GREY_RETURN;
         p.debt = CASE_BEGUN;
+        if (who == MALKA || who == RUSK_PORTER) {
+            p.debt = CASE_BEGUN | 15u * CASE_NOTE | DEBT_FIRE | DEBT_PEAL | ENTERED_NAVE |
+                     UP_TO_PRISM | PRISM_STEP | AT_THE_WELL | 2 * GUTTER_STEP |
+                     WEIGHED_DROP | DEBT_THEORY | BILL_STRUCK;
+            p.furnace = TO_THE_WORKS | (who == RUSK_PORTER ? SAW_STORE : 0);
+        }
         checkedView(validAshbank(&p) && validBellows(&p) && validDebt(&p) && folkAbout(&p, k));
     }
     if (who == PELLEN || who == NERIS) {
@@ -563,6 +569,9 @@ static void helloAll(int from, int to) {
                                  : h.page == TALK;
             if (ridge)
                 checkedView(said);
+            if (who == MALKA || who == RUSK_PORTER)
+                checkedView(said && h.dialog == who && validFurnace(&h.p) &&
+                            (h.p.furnace & (who == MALKA ? MET_MALKA : MET_RUSK)));
             if (who == SIVREN || who == MINCE) {
                 int row = who == SIVREN ? KEEPER_LEAF : MOUSE_LEAF;
                 checkedView(said && h.dialog == who && (h.p.debt & (CASE_NOTE << row)));

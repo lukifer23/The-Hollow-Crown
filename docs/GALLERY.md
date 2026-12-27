@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [Under ten tons of iron](gallery/furnace.md) | The triphammer, a flooded storeroom and a garden underground |
 | [The weighing bell](gallery/abbey.md) | The rope, the spoon and the Glass Abbey |
 | [Last post](gallery/greymile.md) | A road full of ash, two brass tails and the Bellows Under the Wood |
 | [Beyond the white ridge](gallery/ashbank.md) | Smoke running backwards, the high road and the brass lark |

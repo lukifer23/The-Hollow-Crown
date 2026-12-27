@@ -235,6 +235,12 @@ void referralChecks(void) {
     assert(leadFirst(&bread, Q_DEBT) == Q_BELLOWS);
     bread.bellows = GREY_DELIVERED;
     assert(leadFirst(&bread, Q_DEBT) == Q_DEBT);
+    assert(laterFirst(&start, Q_FURNACE) == Q_EMBER);
+    assert(leadFirst(&start, Q_FURNACE) == Q_KNOCK);
+    assert(leadFirst(&opened, Q_FURNACE) == Q_ASHBANK);
+    assert(leadFirst(&bread, Q_FURNACE) == Q_DEBT);
+    bread.debt = HEARING_SETTLED;
+    assert(leadFirst(&bread, Q_FURNACE) == Q_FURNACE);
     bad.leads = onePage(Q_SUPPER);
     assert(!valid(&bad) && leadFirst(&start,Q_SUPPER)==Q_TERN);
     bad.leads = onePage(Q_TRESTLE);

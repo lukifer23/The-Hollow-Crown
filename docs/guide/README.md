@@ -10,6 +10,8 @@
 
 [The Debt of Bells](abbey.md) · [The case](abbey.md#where-to-begin) · [The Glass Abbey](abbey.md#two-things-to-bring-back) · [The hearing](abbey.md#back-in-the-yard)
 
+[The First Furnace](furnace.md) · [The blue table and the red rail](furnace.md#the-weight-on-the-wheel) · [Repairs](furnace.md#what-to-mend) · [The drying room](furnace.md#whose-shift)
+
 ## Friends and deep places
 
 [The Warden’s Trials](yard.md) · [Pockets](pockets.md) · [The third cup](thirdcup.md) · [Under the Green Water](footlights.md) · [Three Schools of Magic](millrace.md) · [The Second Hammer](hammer.md)
