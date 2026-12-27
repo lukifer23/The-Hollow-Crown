@@ -56,7 +56,10 @@ static void lettering(V at, Point axis, const char *s, int face) {
                     rows[last] &= ~m;
                     last++;
                 }
-                float l = base + face * step * a, r = base + face * step * x;
+                // Long names are often seen nearly end-on. Give the narrow
+                // uprights a little more paint but keep the counters open.
+                float ink = n > 5 && x == a + 1 ? .12f : 0;
+                float l = base + face * step * (a - ink), r = base + face * step * (x + ink);
                 float top = .189f - y * .054f, bottom = .189f - last * .054f;
                 quad(pointOnBoard(at, axis, l, rake, top), pointOnBoard(at, axis, r, rake, top),
                      pointOnBoard(at, axis, r, rake, bottom),

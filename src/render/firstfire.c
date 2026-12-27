@@ -68,14 +68,23 @@ static void shell(int a) {
 }
 static void stoveHouse(float x, float y, float z, float r, bool on, bool stocking, float drop) {
     Color c = on ? HONEYED : BOTTLE_BLUE;
-    box3(x, y, z, .393f * r, .72f * r, .314f * r, stocking ? 0xde8e61 : 0xd5b497);
-    box3(x, y + .023f * r, z - .318f * r, .211f * r, .534f * r, .024f * r, PIPE_DARK);
-    box3(x, y + .15f * r, z - .348f * r, .163f * r, .356f * r, .025f * r, c);
-    for (int s = -1; s <= 1; s += 2)
-        linkBeam((V){x + s * .507f * r, y + .681f * r, z}, (V){x, y + .976f * r, z}, .087f * r,
-                 .087f * r, 5, BURNT_EDGE);
-    Face f = {x, z, 0, -1};
-    gable(&f, 0, y + .695f * r, .514f * r, .345f * r, .411f * r, BURNT_EDGE, 0x4b3650, PIPE_DARK);
+    box3(x, y, z, .393f * r, .705f * r, .314f * r, stocking ? 0xde8e61 : 0xd5b497);
+    box3(x, y + .071f * r, z - .318f * r, .211f * r, .556f * r, .024f * r, PIPE_DARK);
+    box3(x, y + .15f * r, z - .348f * r, .163f * r, .414f * r, .025f * r, c);
+
+    // The town gable adds a full-size eave, wider than the gap between these toys.
+    // Cut both ends and the bargeboards to the same scale as the little stove.
+    float sill = y + .678f * r, ridge = y + 1.04f * r;
+    for (int s = -1; s <= 1; s += 2) {
+        float end = z + s * .332f * r, edge = x + s * .489f * r;
+        tri((V){x - .41f * r, sill, end}, (V){x + .41f * r, sill, end},
+            (V){x, ridge, end}, BURNT_EDGE);
+        V eave = {edge, sill, z - .423f * r}, peak = {x, ridge, eave.z};
+        quad(eave, (V){edge, sill, z + .41f * r}, (V){x, ridge, z + .41f * r}, peak,
+             s > 0 ? 0x67415a : 0x482e45);
+        quad(eave, peak, add(peak, (V){0, -1, 0}, .077f * r),
+             add(eave, (V){0, -1, 0}, .077f * r), PIPE_DARK);
+    }
     box3(x + .221f * r, y + .795f * r, z, .083f * r, .432f * r, .11f * r,
          on ? HOT_EDGE : FIRE_IRON);
     if (stocking)

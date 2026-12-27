@@ -157,7 +157,9 @@ static void officialSeal(const Game *g) {
         float z = (.82f + opened * 1.28f) * j;
         box3(7.777f, 1.38f, z, .128f, 3.44f, .82f, 0x4a2c4c);
         box3(7.64f, 1.49f, z, .033f, 3.19f, .684f, 0x953741);
-        box3(7.56f, 1.38f, z - .754f * j, .066f, 3.44f, .05f, 0xffc34c);
+        // Leave the dark joint visible between the two brass edges,
+        // even with the Hall camera centered exactly on the closed doors.
+        box3(7.56f, 1.38f, z - .73f * j, .066f, 3.44f, .05f, 0xffc34c);
         for (int k = 0; k < 3; k++)
             box3(7.56f, 1.75f + k * 1.26f, z, .07f, .12f, .83f, 0xc68c50);
         limb((V){7.51f, 2.63f, z - .48f * j}, (V){7.37f, 2.63f, z - .48f * j}, .23f, .19f, 7,
