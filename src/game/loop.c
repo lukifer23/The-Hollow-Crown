@@ -270,6 +270,10 @@ static void menu(Game *g, Cmd c) {
         potChoiceInput(g, c.hit);
         return;
     }
+    if (g->page == THURSDAY) {
+        midwayInput(g, c);
+        return;
+    }
     if (g->page == WORKSHOP) {
         workInput(g, c);
         return;
@@ -1166,7 +1170,9 @@ static void waitItsTurn(Game *g) {
 // These activities have continuous movement or timed guards despite
 // owning their own pages. Live pacing and benchmark labels must agree.
 bool onActionFloor(const Game *g) {
-    return (g->page == GREEN_PAGE &&
+    return (g->page == THURSDAY &&
+            (g->midway.mode == TIN_CATCH || g->midway.mode == TIN_MARCH)) ||
+           (g->page == GREEN_PAGE &&
             (g->green.mode == STAGE_FIGHT || g->green.mode == BELOW_WATER)) ||
            (g->page == WORKSHOP &&
             (g->bench.mode == FLOOR_FIGHT || g->bench.mode == FLOOR_ROUTE)) ||
@@ -1184,7 +1190,9 @@ void controllerAway(Game *g) {
     } else if (g->page == ROOT_RUN && g->leaf.state == CARVING) {
         g->leaf.state = FOLDED;
     } else if (onActionFloor(g)) {
-        if (g->page == YARD_PAGE)
+        if (g->page == THURSDAY)
+            midwayInput(g, (Cmd){.hit = START});
+        else if (g->page == YARD_PAGE)
             g->yard.mode = YARD_PAUSE;
         else if (g->page == MILL_PAGE)
             millPage(g, MILL_HOLD);

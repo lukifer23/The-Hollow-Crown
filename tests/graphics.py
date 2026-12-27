@@ -658,9 +658,25 @@ def with_nursery(frames, minimum):
     print("PASS willow nursery", seen, "frames", high)
 
 
+def fair_budget(frames, kitchen):
+    # Backstage must stay off the GPU. The miniature uses the same page as
+    # the traveling theatre but has its own instruments and lighting.
+    n = high = 0
+    for row in frames:
+        if row['page'] == "107" and (row['render_area'] == "3") == kitchen:
+            n += 1
+            high = max(high, int(row['tris']))
+            assert int(row['tris']) == int(row['actor_tris']) and not int(row['static_tris'])
+            assert 0 < int(row['calls']) <= 4 and not int(row['room_bytes'])
+            assert not int(row['upload_bytes']) and not int(row['gate_pending'])
+        yield row
+    assert n >= (300 if kitchen else 950) and 0 < high <= (5000 if kitchen else 4600), (n, high)
+    print("PASS music box" if kitchen else "PASS puppet theatre", n, "frames, peak", high)
+
+
 def room_journey(frames):
     builds=hits=drops=0
-    for area,built,hit,drop in room_budget(with_nursery(frames, 1350)):
+    for area,built,hit,drop in room_budget(with_nursery(fair_budget(frames, True), 1350)):
         builds+=built
         hits+=hit
         drops+=drop
@@ -694,8 +710,10 @@ case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGol
                 "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo", "launchWire", "allTwentyThree", "allTwentyFour", "allTwentyFive", "nightBorrower", "fiveSuns", "walkHome",
                 "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","allThirty","allThirtyOne","allThirtyTwo","allThirtyThree","allThirtyFour","allThirtyFive","allThirtySix","allThirtySeven","allThirtyEight","allThirtyNine","allForty","insideTheRim","litSky","snailSky","aSeaAbove","nightMail","skyAtHome","sweetDreams","glowFromIris","uphillAndDown","fiveLines","fullCompany","buyCordial","theCompany","fortyThree","mist","oldRecording","heronTailor","tallaAtForge","vicoBox","sixBrakes","torDone","torGift","paperTree","torHouse","littleWing","wetBoots","trough",
                 "lateFrost","shadowOfTheCatch","iceInTheReeds","twoDrops","aNoseForApples","whereItGoes","safePassage",
-                "letItSink", "lightFromLeft", "passItAlong", "daylightThrough"),
+                "letItSink", "lightFromLeft", "passItAlong", "daylightThrough",
+                "aboveTheTeaJars", "theKitchenClock", "theCupboardMarch", "theLastTooth", "allSixtyNine"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True,metrics=room_journey)
+music_box = {name: case[name] for name in ("aboveTheTeaJars", "theKitchenClock", "theCupboardMarch", "theLastTooth", "allSixtyNine")}
 nursery_pages = {name: case[name] for name in ("lateFrost", "shadowOfTheCatch", "iceInTheReeds", "twoDrops", "aNoseForApples", "whereItGoes", "safePassage")}
 brake = {name: case[name] for name in ("letItSink", "lightFromLeft", "passItAlong", "daylightThrough")}
 # The actual atlas, in reading order. Detect a cropped print, swapped page
@@ -2779,3 +2797,28 @@ for gear_x in (235,320,405):
           lambda r,g,b: min(g,b)>146 and r>154 and r+64>g and b+24>r, 72)
 least(brake,"daylightThrough",(172,186,253,362),crystal,380)
 print("PASS three pins, three gears, the practice bow, Firefly, both rolls and Dot")
+
+
+# The fish used to cover its own wind flags. Keep them beside the word
+# for direction, and keep the pull visible after dark in Bellbough.
+fair = capture(("fishOverTheNets noViewAtAll sockOnTheWind stampFromSaltwake atTheInn "
+                "putTheKettleOn tooMuchTea steadyAsAGoose aTablecloth slipperyUnderfoot "
+                "oneSlipperyStep bootsAtSix theBestSeat theAudience tellTheButtons").split(),
+               width=480, route="build/thursday.txt", index="build/thursday-points.txt",
+               verify=True, metrics=lambda rows: list(room_budget(fair_budget(rows, False))))
+assert len({pic.tobytes() for pic in fair.values()}) == len(fair)
+least(fair,"sockOnTheWind",(454,16,528,55),new_metal,160)
+least(fair,"sockOnTheWind",(260,91,430,204),rose_floor,410)
+least(fair,"noViewAtAll",(97,104,305,247),rose_floor,1430)
+least(fair,"putTheKettleOn",(343,180,418,257),lambda r,g,b: min(r,g,b)>136 and max(r,g,b)-min(r,g,b)<62,280)
+least(fair,"slipperyUnderfoot",(336,232,403,318),new_metal,161)
+least(fair,"oneSlipperyStep",(264,165,375,323),lambda r,g,b: g>173 and b>153 and r<139,153)
+least(fair,"theBestSeat",(27,222,224,384),rose_floor,4000)
+least(fair,"theAudience",(149,149,596,290),new_metal,2900)
+for name in ("tellTheButtons","bootsAtSix","aTablecloth"):
+    least(fair,name,(57,335,595,412),white_line,600)
+least(music_box,"theKitchenClock",(398,31,555,76),lambda r,g,b: g>174 and b>164 and r<156,124)
+least(music_box,"theCupboardMarch",(46,119,189,238),new_metal,400)
+least(music_box,"theLastTooth",(87,173,215,273),rose_floor,1150)
+assert pixels_in(music_box["aboveTheTeaJars"],(383,129,579,401),lambda r,g,b: r>241 and 175<g<224 and b<121)<6000
+print("PASS all three towns, the wind, goose, bells, audience and music box")

@@ -187,6 +187,11 @@ static void soundChecks(void) {
     willow.mill.mode = MILL_ANSWER;
     willow.p.school = WILLOW_ROOTS;
     assert(listenTo(&willow).theme == M_WILLOWS);
+    Game march = {.page = THURSDAY};
+    march.midway.mode = TIN_CORD;
+    assert(listenTo(&march).theme != M_BUTTONROW);
+    march.midway.mode = TIN_MARCH;
+    assert(listenTo(&march).theme == M_BUTTONROW);
     Game stage = {.p = {.area=DROWNED_STAGE}, .page=PLAY};
     assert(listenTo(&stage).theme==M_BELOWGLASS);
     stage.page=GREEN_PAGE;

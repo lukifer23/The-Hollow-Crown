@@ -1,10 +1,10 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.44b · The Way Between](archive/releases/1.44b.md) on main. Long-Road-1.44b.tar.gz. 68 stories, 141 journeys. [The Second Hammer](guide/hammer.md) is the newest story.
+**Released** [1.45 · The Traveling Fair](archive/releases/1.45.md) on main. Long-Road-1.45.tar.gz. 69 stories, 142 journeys. Find [Nettle and Knot in Saltwake](guide/thursday.md).
 
-**In development** 1.45 · The Traveling Fair. Three games across Saltwake, Brindlewick and Bellbough. A Ship with a Kitchen follows.
+**In development** 1.46 · A Ship with a Kitchen. Light the lamps in Saltwake, take the first watch and investigate an impossible turn. The jungle of bells follows.
 
-**Next action** test all three visits, different leaders and the return to the cottage with an older traveler. Check each one-time payout after reload. Keep [cold Windmere and Bellbough](archive/releases/1.44b.md#where-time-went) separate from play when measuring new travel.
+**Next action** take both routes aboard from the daymark after lighting the lamps. Check the low and high counterweight, both placements of the compass and the night watch after reload. Compare [cold travel](archive/releases/1.44b.md#where-time-went) separately from sailing.
 
 * **Build** with ./build.sh desktop. Use ./build.sh test, ./build.sh emulate and ./build.sh package from the root. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

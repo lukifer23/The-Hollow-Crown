@@ -213,6 +213,15 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == FIELD && s.hop == p->hop && cinderGrown(&s) && lessonsPassed(&s) && sideDone(&s, SIDE_LESSONS) && s.gold == p->gold && s.xp == p->xp && valid(p);
     if (!strcmp(name, "postroads")) // Nine lamps, six letters, and somebody a long way off
         return s.area == OLD_ROAD && s.post == p->post && s.post == POST_BITS && completed(&s, Q_POST) && s.gold == p->gold && s.xp == p->xp && valid(p);
+    if (!strcmp(name, "thursday")) {
+        unsigned awards = ALL_STAMPS | FRONT_SEAT | SOCK_STAR | TEA_STAR | BOOT_STAR | NETTLE_CHEER | KNOT_WAVED;
+        return s.area == FIELD && s.tracked == Q_THURSDAY && p->tracked == s.tracked &&
+               (s.calls & KNOT_DONE) && s.calls == p->calls && completed(&s, Q_TERN) &&
+               s.thursday == p->thursday && (s.thursday & awards) == awards &&
+               (s.thursday & (TWILL_CHEER | JUNIPER_CHEER)) == (TWILL_CHEER | JUNIPER_CHEER) &&
+               completed(&s, Q_THURSDAY) && midwayTown(&s) == AT_BAKERS && midwayFirst(&s) == AT_TWILLS &&
+               s.xp == p->xp && s.gold == p->gold && valid(p);
+    }
     if (!strcmp(name, "hammer")) {
         Save other;
         return s.area == FIELD && s.tracked == Q_HAMMER && p->tracked == s.tracked &&
@@ -563,21 +572,23 @@ bool verifyRun(const Game *g, const char *name) {
                s.tracked == Q_AMBER && s.amber == p->amber && (s.amber & READ_RULE) &&
                (s.amber & HATCH_FREE) && panGoods(s.amber, 0) == 33 && panGoods(s.amber, 1) == 22 &&
                valid(&s);
+    // The last long walk spans a sunrise. Cinder fetches one more find
+    // (5 XP) after the net (25) and before the parade (65).
     if (!strcmp(name, "odyssey"))
-        return research(&s, LEAF_VESPER) == FIELD_NOTE && research(&s, LEAF_PENNY) == FIELD_NOTE &&
+        return (s.hop & BROUGHT_ONE) && research(&s, LEAF_VESPER) == FIELD_NOTE && research(&s, LEAF_PENNY) == FIELD_NOTE &&
                s.area == FIELD && s.roost == p->roost && s.roostRoom == p->roostRoom &&
                completed(&s, Q_ROOST) && (roostStays(&s) & 3) == 3 &&
-               roostGuest(&s) == KIND_RUSTY && !roostTray(&s) && completed(&s, Q_PEAK) &&
+               roostGuest(&s) == KIND_FIZZ && s.sunrises == 17 && !roostTray(&s) && completed(&s, Q_PEAK) &&
                s.post == POST_BITS && s.warm == WARM_BITS && s.kinds == KIND_BITS && s.winds == p->winds && s.winds & WINDS_TOLD && s.peak == p->peak && s.peak & PEAK_TOLD &&
                s.loft == p->loft && completed(&s, Q_CROSS) && s.loft & GOLD_THREAD && s.shuttleTime &&
-               s.gooseTime && s.gooseTime == p->gooseTime && s.shuttleTime == p->shuttleTime && s.hop == p->hop && s.xp == 2956 + 280 + 320 + 320 + 340 + 375 + 480 + 445 + 660 + 525 + 469 + 335 + 405 + 305 + 215 + 390 + 100 + 110 + 170 + 20 + 90 + 5 + 105 + 5 + 155 + 180 + 75 + 3 * skiesTold(&s) + 2 * newsHeard(&s) + (s.march & WALKED_ROUND ? 24 : 0) && !memcmp(s.news, p->news, sizeof s.news) && s.amber == p->amber &&
+               s.gooseTime && s.gooseTime == p->gooseTime && s.shuttleTime == p->shuttleTime && s.hop == p->hop && s.xp == 2956 + 280 + 320 + 320 + 340 + 375 + 480 + 445 + 660 + 525 + 469 + 335 + 405 + 305 + 215 + 390 + 100 + 110 + 170 + 20 + 90 + 5 + 105 + 5 + 155 + 180 + 75 + 25 + 5 + 65 + 3 * skiesTold(&s) + 2 * newsHeard(&s) + (s.march & WALKED_ROUND ? 24 : 0) && !memcmp(s.news, p->news, sizeof s.news) && s.amber == p->amber &&
                panGoods(s.amber, 0) == 18 && panGoods(s.amber, 1) == 37 &&
                (s.keeper & SOUND_HORN) && s.keeper == p->keeper && s.carriage == CART_OPEN &&
                s.chimes == CART_SONG && placedAt(&s, BARLEY_BOX) == SILL_FIRST + 1 &&
                s.watch == WATCH_RECORDS && p->watch == s.watch &&
                !memcmp(s.conversations, p->conversations, sizeof s.conversations) &&
                s.sail == SKY_BITS && s.teaSet == CUP_SUN && s.lamps == LAMPS_KEPT &&
-               metWriter(&s) && s.line == WIRE_ALL && p->line == s.line && s.gold == 44 + 105 + 105 + 115 + 125 + 140 + 80 + 90 + 100 + 60 - FIT_COST + 25 - SPOOL_PRICE + 30 &&
+               metWriter(&s) && s.line == WIRE_ALL && p->line == s.line && s.gold == 44 + 105 + 105 + 115 + 125 + 140 + 80 + 90 + 100 + 60 - FIT_COST + 25 - SPOOL_PRICE + 30 + 20 &&
                s.partnership == RUNS && freightRate(&s, RUNS) == 29 && s.cordial == 1 &&
                s.till == p->till && s.till >= DAY_TICKS && s.dispatch == p->dispatch &&
                s.stitching.sign == SIGN_KETTLE && p->stitching.sign == SIGN_KETTLE &&
@@ -598,7 +609,9 @@ bool verifyRun(const Game *g, const char *name) {
                (s.riverCase & (CASE_TOR | CASE_SEEN)) == (CASE_TOR | CASE_SEEN) &&
                !(s.riverCase & (CASE_STEP | CASE_SPAR | CASE_CART | CASE_SWEET)) &&
                s.minuteCase == p->minuteCase && completed(&s, Q_MINUTE) && !(s.minuteCase & SIGN_BY_NAME) &&
-               westGuest(&s) == 3 && (s.minuteCase & TOOK_TEA) && s.tracked == Q_HAMMER && p->tracked == s.tracked &&
+               westGuest(&s) == 3 && (s.minuteCase & TOOK_TEA) && s.tracked == Q_THURSDAY && p->tracked == s.tracked &&
+               s.thursday == p->thursday && completed(&s, Q_THURSDAY) && (s.calls & KNOT_DONE) &&
+               (s.thursday & BOOT_STAR) && !(s.thursday & (KNOT_WAVED | TEA_STAR)) && midwayFirst(&s) == AT_TWILLS &&
                s.hammer == p->hammer && completed(&s, Q_HAMMER) && (s.hammer & BRAKED_HAMMER) &&
                !(s.hammer & CAUGHT_HAMMER) && !s.spare && !p->spare && (s.hammer & TALLA_READ) &&
                newsFrom(&s, SMITH) && !hasNews(&s, SMITH) && skiesTold(&s) == 1 &&

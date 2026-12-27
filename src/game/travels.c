@@ -108,6 +108,7 @@ void visitFrame(Game *g, double ms, bool ready) {
         (g->page == GREEN_PAGE && g->green.mode == STAGE_STOP) ||
         (g->page == ROOT_RUN && g->leaf.state == FOLDED) ||
         (g->page == YARD_PAGE && g->yard.mode == YARD_PAUSE) ||
+        (g->page == THURSDAY && g->midway.mode == TIN_BREAK) ||
         (g->page == WORKSHOP && g->bench.mode == FLOOR_REST))
         return;
     g->visit.remainder += ms;

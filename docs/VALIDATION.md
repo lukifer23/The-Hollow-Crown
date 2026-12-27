@@ -1,10 +1,10 @@
 # Release evidence
 
-**Latest release** [1.44b · The Way Between](archive/releases/1.44b.md). Long-Road-1.44b.tar.gz, 27,217,941 bytes. SHA-256 `ea1bda2a15d5bb8399497cd1ea14c03dfeeb381545ba5d97569126d254f474f5`.
+**Latest release** [1.45 · The Traveling Fair](archive/releases/1.45.md). Long-Road-1.45.tar.gz, 27,394,560 bytes. SHA-256 `b46cd250f60a44e25f1bfb10da6eeffa5f0ec314c614464c084b8bec03f2890f`.
 
-[Release checks](archive/releases/1.44b.md#final-checks) cover 272 gameplay checks per build, all 141 rendered journeys, the full interaction sweep and the new scenery checks. The gameplay layer matched the previously checked binaries byte for byte.
+[Release checks](archive/releases/1.45.md#final-checks) cover 274 gameplay checks in each of three builds, 142 rendered journeys and a full interaction sweep. The [ticket and three games](archive/releases/1.45.md#can-i-do-it-the-other-way) use either town order and the same traveler as earlier stories.
 
-[Matched runs on the original](archive/releases/1.44b.md#original-handheld) show which arrivals improved and which still take over 100 ms. [Device history](TEKKO.md#what-each-unit-ran). The [original last started 1.44](archive/releases/1.44.md#installed-on-the-original) from its installed folder.
+[Fair on the original](archive/releases/1.45.md#original-handheld) and [matched travel](archive/releases/1.44b.md#where-time-went). [Device history](TEKKO.md#what-each-unit-ran). The [original last started 1.44](archive/releases/1.44.md#installed-on-the-original) from its installed folder.
 
 ## How to check a release
 

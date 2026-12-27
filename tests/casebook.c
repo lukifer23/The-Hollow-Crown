@@ -16,6 +16,7 @@ int caseNotice(void) {
         curtainOpen(&g.p) && !g.p.curtain,
         schoolOpen(&g.p) && !g.p.school,
         (g.p.flags & ARMED) && (g.p.hold & OWL_BADGE) && !(g.p.hammer & (TALLA_SENT | HEARD_HAMMER)),
+        ((g.p.calls & KNOT_DONE) || g.p.lamps == LAMPS_KEPT) && !g.p.thursday,
     };
     _Static_assert(COUNT(expected) == QUEST_COUNT-Q_CASE, "Check new invitations on the old notice boards");
     int end = g.index.count;

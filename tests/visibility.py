@@ -143,6 +143,12 @@ compare("hammer", ("twoHammers aGentlerPull twentySteps pairOfShoes longAndSlow 
                    "firefly acrossTheBoards onTheRim theColdArm threeBellsLeft aDayForDot tallaAfter outByTheBell dotsDayOff").split())
 
 
+compare("thursday", ("aTicketOnATowel fishOverTheNets theFirstCord noViewAtAll sockOnTheWind "
+                     "stampFromSaltwake atTheInn theTeaCord putTheKettleOn steadyAsAGoose "
+                     "aTablecloth slipperyUnderfoot theBootCord oneSlipperyStep bootsAtSix "
+                     "youGoFirst theBestSeat theAudience tellTheButtons").split())
+
+
 def check(route, names, folder=None):
     args = dict(route=f"build/{route}.txt", index=f"build/{route}-points.txt")
     if folder is None:

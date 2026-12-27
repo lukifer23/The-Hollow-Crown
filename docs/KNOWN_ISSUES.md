@@ -31,6 +31,7 @@
 
 | Severity and version | Reproduction | Actual and expected behavior | Evidence and next check |
 |---|---|---|---|
+| Medium · 1.45 | Replay Odyssey from the last save before aboveTheTeaJars on the original. | Frames 2,400–3,799 run at 40.7 presentations/s on the way home. The theater keeps up. Aim for 50–55 outdoors. | [Recording](archive/releases/1.45.md#original-handheld). Match the approach across builds and inspect dense views and draw time separately. |
 | Medium · 1.44b | Full Odyssey on the original, dialogue frame 93,896. | A save took 206 ms, including 197 ms in directory sync. Preserve durable order and investigate pauses over 100 ms. | [One of 2,374](archive/releases/1.44b.md#the-whole-road). Compare the same card and input before changing the writer. |
 | Medium · 1.44b | Cross the Drowned March on Odyssey around frame 174,300. | 33 play frames in a row above 30 ms. Aim for consistent control at the normal cadence. | [Full run](archive/releases/1.44b.md#the-whole-road). Check draw work and camera direction. |
 | Medium · 1.44–1.44b | Confirm Windmere after Emberfall on Millrace or Osier on Odyssey. | Four [1.44 arrivals](archive/releases/1.44.md#arriving-in-windmere) exceeded 110 ms on the original. Keep a complete first frame and shorten the delay. | [1.44b](archive/releases/1.44b.md#where-time-went) kept Windmere ready twice on Millrace, 31.47 and 32.7 ms. The short Odyssey took 116.4 ms. The [full journey](archive/releases/1.44b.md#the-whole-road) kept Windmere ready, 28.895 ms. Check cold packing costs. |

@@ -250,6 +250,99 @@ static void forgeWrites(const CardIssue expected[]) {
     puts("PASS two fittings, three roll changes and one spring, seven write failures and retries each");
 }
 
+// A stamp is the checkpoint. No half-finished turn or crossed bell is
+// carried into a retry. Let the actual game pages commit each change.
+static void fairWrites(const CardIssue expected[]) {
+  Game t;
+  Save before = {.hp = 100,
+                 .x = 49.5f,
+                 .z = -577,
+                 .calls = (1u << TANGLE) | KNOT_DONE,
+                 .xp = 9968};
+  for (int action = 0; action < 8; action++) {
+    Save after = {0};
+    for (int i = FULL; i <= DIRECTORY_SYNC; i++) {
+      assert(valid(&before) && writeSave(2, &before));
+      init(&t);
+      t.slot = 2;
+      resume(&t, before);
+      t.save = 0;
+      int town = midwayTown(&t.p);
+      assert(!thursdayVisit(&t, TIN_SALT + town) && t.page == THURSDAY);
+      if (action == 0) {
+        assert(t.midway.mode == TIN_TALK && t.p.thursday == KNOT_TICKET);
+      } else if (action == 1 || action == 7) {
+        assert(town == AT_TANGLE && !t.save);
+        t.midway.mode = TIN_CATCH;
+        t.midway.count = SOCKS_TO_NET - 1;
+        t.midway.spin = SOCK_FLIGHT - 1;
+        t.midway.gust = action == 7;
+        t.midway.missed = action == 1;
+        t.midway.pos = sockPeg(&t.midway);
+        for (int j = 0; j <= SOCK_WAIT; j++)
+          midwayInput(&t, (Cmd){0});
+        assert(t.midway.mode == TIN_STAMP && t.midway.first == (action == 1));
+        assert(t.midway.bright == (action == 7) && (t.p.thursday & SOCK_STAMP));
+      } else if (action == 2 || action == 4) {
+        midwayInput(&t, (Cmd){.hit = X});
+        int to = action == 2 ? AT_BAKERS : AT_TANGLE;
+        if (t.midway.choice != to)
+          midwayInput(&t, (Cmd){.hit = LEFT});
+        assert(t.midway.mode == TIN_ROADS && t.midway.choice == to && !t.save);
+        midwayInput(&t, (Cmd){.hit = A});
+        assert(t.midway.mode == TIN_GONE && midwayTown(&t.p) == to);
+      } else if (action == 3) {
+        t.midway.mode = TIN_BALANCE;
+        int setting[] = {5, 2, 3};
+        for (int j = 0; j < 3; j++) {
+          t.midway.pos = setting[j];
+          midwayInput(&t, (Cmd){.hit = A});
+          assert(!t.save);
+        }
+        midwayInput(&t, (Cmd){.hit = A});
+        assert(t.midway.mode == TIN_STAMP && t.midway.bright &&
+               (t.p.thursday & TEA_STAR));
+      } else {
+        midwayInput(&t, (Cmd){.hit = Y});
+        assert(t.midway.mode == TIN_ORDER);
+        midwayInput(&t, (Cmd){.hit = RIGHT});
+        midwayInput(&t, (Cmd){.hit = A});
+        assert(t.midway.mode == TIN_MARCH && !t.save);
+        for (int j = 0; j < MARCH_LENGTH; j++)
+          midwayInput(&t, (Cmd){.hit = (j == 34 ? A : 0)});
+        assert(t.midway.mode == TIN_REPLY && t.midway.first == (action == 5) &&
+               t.p.xp == 10033);
+        assert((t.p.thursday & KNOT_WAVED) && midwayFirst(&t.p) == action - 4);
+      }
+      after = t.p;
+      assert(t.save == 1 && valid(&after) && before.thursday != after.thursday);
+      failure = i;
+      finishSave(&t);
+      assert(!t.saved &&
+             t.card == (i == DIRECTORY_SYNC ? CARD_IO : expected[i]));
+      failure = OK;
+      Save disk;
+      assert(load(2, &disk) == SLOT_READY);
+      const Save *kept = disk.thursday == after.thursday ? &after : &before;
+      assert(kept == &before || i == DIRECTORY_SYNC);
+      assert(disk.thursday == kept->thursday && disk.xp == kept->xp &&
+             disk.gold == kept->gold && disk.calls == kept->calls);
+      t.save = 3;
+      finishSave(&t);
+      assert(t.card == CARD_OK && load(2, &disk) == SLOT_READY);
+      assert(disk.thursday == after.thursday && disk.xp == after.xp &&
+             disk.gold == after.gold && disk.calls == after.calls);
+    }
+    before = after;
+    // A different trip to Bellbough earned this stamp. The controller
+    // routes check both orders and save again after the sliding game.
+    if (action == 4)
+      before.thursday |= BOOT_STAMP;
+  }
+  puts("PASS fair ticket, stamps, moves, parade, repeat and gold edge through "
+       "seven failures and retries each");
+}
+
 int main(int argc, char **argv) {
     assert(argc == 2 && !chdir(argv[1]) && storage("."));
     world();
@@ -1046,6 +1139,7 @@ int main(int argc, char **argv) {
          "data, late retry");
     schoolWrites(expected);
     forgeWrites(expected);
+    fairWrites(expected);
     timedWrites();
     puts("PASS isolated profiles, ENOSPC, short write, fsync failure, denied rename, future "
          "schema, bad CRC");

@@ -64,8 +64,13 @@ void pantryInput(Game *g, Cmd c) {
         g->notice = 0;
         return;
     }
-    if (!(h & (A | X)))
+    // The miniature lives here, never in the school cupboard that shares
+    // this inventory. Moving stock keeps priority for a combined press.
+    if (!(h & (A | X))) {
+        if (h & Y && hasMusicBox(&g->p))
+            windParade(g);
         return;
+    }
     int id = goods[g->row].id;
     int n = transferStock(&g->p, id, g->take, h & X);
     if (!n) {

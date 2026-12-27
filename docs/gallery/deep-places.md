@@ -77,3 +77,17 @@ On the way back from the lake, have a look inside the green arch. Cress has two 
 | ![The first gear and its neighbor](../shots/hammer/lightFromLeft.png) | ![The warning stripes across three treads](../shots/hammer/acrossTheBoards.png) | ![An arm stopped by ice](../shots/hammer/theColdArm.png) |
 
 [Ask Dot about the book](../shots/hammer/dotsDayOff.png). She got a surprisingly long way up.
+
+## The best seat
+
+[Knot](../guide/thursday.md) has always wanted to see a parade. He can only see the road ahead of it.
+
+| Fishing for socks | Tea on the move |
+|---|---|
+| ![Socks crossing the stage in the wind](../shots/thursday/sockOnTheWind.png) | ![A goose and a teapot on a seesaw](../shots/thursday/putTheKettleOn.png) |
+| Sliding into a bell | The front row |
+| ![Two boots on a sliding board with three bells](../shots/thursday/oneSlipperyStep.png) | ![Knot on a thimble at the edge of the parade](../shots/thursday/theBestSeat.png) |
+| At the shore | At home |
+| ![A parade for one](../shots/thursday/theAudience.png) | ![Tiny parade in the music box](../shots/thursday/theCupboardMarch.png) |
+
+[Three games and the parade in motion](../shots/thursday/threeTowns.mp4) · [The music box](../shots/thursday/musicBox.mp4)

@@ -70,6 +70,25 @@ def run(directory, task):
     subprocess.run([*sys.argv[1:], directory, task], check=True)
 
 
+# The original 68-story Odyssey ending. A notice can be copied before
+# the traveler has ever been inside the net loft. It is not a ticket.
+yard = bytes.fromhex(Path('tests/fixtures/west-yard-144a.hex').read_text())
+assert unpack_from('<5I', yard) == (0x4e574144, 29, 0, 2374, 0)
+assert signed(yard[:-4]) == yard
+with TemporaryDirectory() as directory:
+    A, B = (Path(directory) / f'dawn-0-{i}.save' for i in (0, 1))
+    A.write_bytes(yard)
+    run(directory, 'towelTicket')
+    plain, invitation = B.read_bytes(), A.read_bytes()
+    assert plain[:12] == yard[:12] and plain[16:-4] == yard[16:-4]
+    assert signed(plain[:-4]) == plain and signed(invitation[:-4]) == invitation
+    assert unpack_from('<I', plain, 12)[0] == 2375
+    assert unpack_from('<I', invitation, 12)[0] == 2376
+    pairs = [unpack_from('<II', invitation, k) for k in range(92, len(invitation) - 4, 8)]
+    assert all(a[0] < b[0] for a, b in zip(pairs, pairs[1:]))
+    assert pairs[-1] == (0x200088, 0xce0)
+    assert dict(pairs)[0x200083] == 0x3fe3d3f
+
 # The first willow, from the 1.44 Odyssey recording. With no workshop
 # records the old traveler can use the spare immediately. Retain the
 # entire original profile through a save before spending one glass.
@@ -450,6 +469,9 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x200088, 2), # unpaid horn limbs
               current[:92] + pack('<II', 0x200089, 0),
               current[:92] + pack('<II', 0x200089, 1), # no equipment
+              current[:92] + pack('<II', 0x20008b, 0),
+              current[:92] + pack('<II', 0x20008b, 1), # no crab
+              current[:92] + pack('<4I', 0x20008b, 1, 0x20008b, 1),
               current[:92] + pack('<4I', 0x200088, 2, 0x200088, 2),
               current[:92] + pack('<4I', 0x200089, 1, 0x200088, 2),
               current[:92] + pack('<II', 0x200085, 0),
@@ -943,6 +965,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x200088,1<<13),
                       current[:92]+pack('<II',0x200089,1<<23),
                       current[:92]+pack('<II',0x20008a,1),
+                      current[:92]+pack('<II',0x20008b,1<<16),
+                      current[:92]+pack('<II',0x20008c,1),
                       current[:92]+pack('<II',0x200078,1), # reserved future-reader probe
                       current[:92]+pack('<II',0x7fff0001,1), # unknown domain
                       current[:92]+b"".join(pack("<II", i+0x50000, 1) for i in range(1012)),

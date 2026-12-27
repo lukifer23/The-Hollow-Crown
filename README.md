@@ -16,9 +16,11 @@ The bellkeeper has been waiting his whole life for this morning. Ask him what wo
 |---|---|---|
 | ![A dragon and rider following a red kite above the mountains](docs/shots/crosswinds/aRedBow.jpg) | ![A clockwork fox on Bobbin’s workbench](docs/shots/pockets/restOfMe.png) | ![Rattlefin sweeps the boards in the drowned theater](docs/shots/footlights/aFanOfReeds.png) |
 
-Follow **68 stories** and meet **140 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The main stories have peaceful ways through. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
+Follow **69 stories** and meet **140 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The main stories have peaceful ways through. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
 
 ## What's new
+
+**1.45 · The Traveling Fair.** Knot always leads the parade. Just once, he’d like to see it. [Catch three socks](docs/guide/thursday.md), serve tea to a goose and take a pair of boots dancing. [Watch the parade](docs/shots/thursday/threeTowns.mp4) or [wind up the little one at home](docs/shots/thursday/musicBox.mp4).
 
 **1.44b · The Way Between.** Heading home from the mill? The waybell can now keep the road to Windmere ready. [See where the trip got quicker](docs/archive/releases/1.44b.md#where-time-went).
 

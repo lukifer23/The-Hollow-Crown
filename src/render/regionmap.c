@@ -121,6 +121,14 @@ void regionMap(Game *g) {
             icon(x - 10, y - 24, 20, I_BLOOM, 0xff92af);
         }
     }
+    int fair = TIN_SALT + midwayTown(p);
+    if (thursdaySite(p, fair) && sites[fair].area == FIELD) {
+        int x = paperX(sites[fair].x), y = paperY(sites[fair].z);
+        if (x >= 40 && x < 369 && y >= 87 && y < 412) {
+            icon(x - 12, y - 26, 24, I_FISH, INK);
+            icon(x - 10, y - 24, 20, I_FISH, GOLD);
+        }
+    }
     for (int i = 0; i < MAP_FLAGS; ++i) {
         MapFlag m = p->flagsOnMap[i];
         if (!m.set)

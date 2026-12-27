@@ -8,6 +8,8 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 
 | Build, unit and trace | Play/s | Play p50 / p95 / p99 / max, ms | Peak KiB | Save frames | Save p50 / p95 / max, ms | Over 60 / over 100 |
 |---|---:|---|---:|---:|---|---|
+| [1.45 original, thursday, all three towns](../benchmarks/tekko/1.45-original-thursday-480.csv.gz) | 54.4 | 18.14 / 18.67 / 36.05 / 38.38 | 52,928 | [86](../benchmarks/tekko/1.45-original-thursday-480-stages.csv.gz) | 12.14 / 14.84 / 66.31 | 1 / 0 |
+| [1.45 original, odyssey, the music box](../benchmarks/tekko/1.45-original-odyssey-toybox-480.csv.gz) | 47.7 | 18.15 / 36.36 / 36.98 / 52.88 | 46,628 | [15](../benchmarks/tekko/1.45-original-odyssey-toybox-480-stages.csv.gz) | 14.22 / 39.51 / 39.51 | 0 / 0 |
 | [1.44b original, complete Odyssey](../benchmarks/tekko/1.44b-original-odyssey-full-480.csv.gz) | 51.5 | 18.14 / 36.12 / 36.41 / 54.75 | 63,840 | [2,374](../benchmarks/tekko/1.44b-original-odyssey-full-480-stages.csv.gz) | 12.77 / 16.82 / 205.98 | 1 / 1 |
 | [1.44b original, hammer, west yard](../benchmarks/tekko/1.44b-original-hammer-480.csv.gz) | 54.0 | 18.14 / 18.95 / 36.18 / 37.14 | 49,484 | [31](../benchmarks/tekko/1.44b-original-hammer-480-stages.csv.gz) | 12.98 / 18.82 / 38.58 | 0 / 0 |
 | [1.44b original, footlights, bellbough](../benchmarks/tekko/1.44b-original-footlights-480.csv.gz) | 54.8 | 18.14 / 18.30 / 19.18 / 37.06 | 48,616 | [34](../benchmarks/tekko/1.44b-original-footlights-480-stages.csv.gz) | 11.86 / 17.14 / 28.98 | 0 / 0 |

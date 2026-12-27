@@ -250,6 +250,7 @@ typedef struct {
     unsigned thirdCup; // Saltwake, the scales and three invitations
     unsigned hammer; // Talla's work, current bow and practice floor
     unsigned spare;  // A second preparation of already earned equipment
+    unsigned thursday; // Knot, ribbons and the location of the traveling fair
     unsigned school; // Osier nursery, spells and the guard setting
     unsigned curtain; // The theater under Osier
     unsigned braid; // Pockets, the finder’s loop and how the party walks

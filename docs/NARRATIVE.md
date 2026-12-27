@@ -24,6 +24,8 @@ Rill’s hood lets us visit the town below Osier. It stays under the lake. The c
 
 Cress learned the mill from Whorl, the snail with the spare parts. Her mother’s willow held the bank through the long night and fell on the first morning. Cress took two thousand cuttings. In [Three Schools](guide/millrace.md) the turn of the wheel is local. A machine made to run on moonlight misbehaves in the sun. The player restores the water to the nursery. The lake and the old town stay as they were. Whorl is a willing teacher on either route. Let Cress have the quiet ending.
 
+[Knot](guide/thursday.md) can lead a parade or see one. He’s never managed both. The wave belongs to a crab on a thimble at the shore. Keep the little tin one in the pantry out of Nettle’s memories.
+
 Dot has spent so many years on the west practice floor that part of her boot came back to Talla with a bent spring. In [The Second Hammer](guide/hammer.md), the return knock belongs to the mechanism. Both repairs give Dot an ordinary day off. Talla fixes her heel. Ask Dot where she took her book.
 
 ## Before writing the next letter

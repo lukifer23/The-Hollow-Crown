@@ -19,6 +19,7 @@
 #include "curtain.h"
 #include "millrace.h"
 #include "hammer.h"
+#include "thursday.h"
 #include "whatnext.h"
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
@@ -162,7 +163,8 @@ enum {
     BRAID_PAGE,  // Bobbin’s finder and the traveling party
     GREEN_PAGE,  // Under the Green Water
     MILL_PAGE,   // Three Schools of Magic
-    WORKSHOP     // Talla, preparations and the loose hammer
+    WORKSHOP,    // Talla, preparations and the loose hammer
+    THURSDAY    // Knot and the traveling fair
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -235,6 +237,7 @@ enum {
     Q_CURTAIN = 65,
     Q_SCHOOL = 66,
     Q_HAMMER = 67,
+    Q_THURSDAY = 68,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -1323,7 +1326,8 @@ enum {
     SEED_DOOR, NURSERY_OUT, CRESS, PRACTICE_BED, FROST_RILL, TUCK_GLASS, BINDING_BENCH,
     SLUICE_TABLE, WHORL, WILLOW_BANK, APPLE_PIP, STEAM_VALVE, LAMP_STEPS,
     HAMMER_TREAD,
-    LAST_SITE = HAMMER_TREAD,
+    TIN_SALT, TIN_BUN, TIN_ECHO,
+    LAST_SITE = TIN_ECHO,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1660,6 +1664,7 @@ typedef struct {
     Millrace mill;
     Whorl shell;
     Workshop bench;
+    Thursday midway;
     Casts magic;
     NightWalk nightWalk;
     int folioView;
@@ -2035,6 +2040,32 @@ bool laterBegun(const Save *p, int quest);
 int mailCount(const Save *p);
 bool schoolOpen(const Save *p);
 bool validSchool(const Save *p);
+bool thursdayOpen(const Save *p);
+bool midwayCanMarch(const Save *p);
+bool hasMusicBox(const Save *p);
+void windParade(Game *g);
+bool validThursday(const Save *p);
+const Chapter *thursdayChapter(const Save *p);
+const Task *thursdayTask(const Save *p, int quest);
+const char *thursdayHint(const Save *p, int quest);
+const char *thursdayAsk(Game *g, int site);
+const char *thursdayVisit(Game *g, int site);
+bool thursdaySite(const Save *p, int site);
+int midwayTown(const Save *p);
+int midwayFirst(const Save *p);
+unsigned midwayStamp(int town);
+unsigned midwayStar(int town);
+const char *midwayPlace(int town);
+void midwayInput(Game *g, Cmd c);
+void midwayWin(Game *g, bool star);
+void sideshow(Game *g, Cmd c);
+int sockWind(const Thursday *t);
+int sockStart(const Thursday *t);
+int sockPeg(const Thursday *t);
+int teaTip(const Thursday *t, bool preview);
+int teaSeat(const Thursday *t, int slot);
+int jigCell(int cell);
+int jigNext(int cell, int direction);
 bool hammerOpen(const Save *p);
 const Chapter *hammerChapter(const Save *p);
 const Task *hammerTask(const Save *p, int quest);

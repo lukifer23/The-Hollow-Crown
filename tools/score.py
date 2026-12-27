@@ -99,6 +99,10 @@ phrases = {
     # starts the tune that plays when the willow cuttings take.
     "panedrop": ("F C Am Em", "a f . c - . / g e . c . g / e c . a - c / b g . e - ."),
     "dewline": ("Dm G C C", "d f a - f d / g . b d - g / e - c g e c / g - - . . ."),
+    # A strut on the lid of a tin. Two claw taps answer the march.
+    "coatbuttons": ("G D Em C", "d . g b a g / f# a . d - . / g b e . g b / C - b g . ."),
+    "slipjig": ("C G Am D", "e g C . g e / d g . b a g / a . c e a C / A . F# D - ."),
+    "sitinfront": ("Em C D G", "b . e g . b / C g e . . g / a - d f# a . / g - - . . ."),
     "nautilus": ("Em Am Dm Em", "b e . g b g / a . c e . a / d f a d . f / e g . b e ."),
     "whipcoil": ("Am G F Em", "c a e . e a / b . d g b . / a c . f a c / b g e . . ."),
     "newtree": ("C F Dm G", "c e . g - . / f a . c . f / d . f a . d / g - b d b g"),
@@ -461,6 +465,7 @@ pieces = [
     ("BACKTOSHOW", 87, "reed", "harp", "countout emptyseat _emptyseat _countout emptyseat countout"),
     ("SEEDGLASS", 84, "harp", "bell", "panedrop dewline _panedrop panedrop _dewline dewline"),
     ("NAUTILUS", 126, "bass", "reed", "nautilus whipcoil _nautilus whipcoil _whipcoil nautilus nautilus whipcoil"),
+    ("BUTTONROW", 148, "lute", "reed", "coatbuttons slipjig _coatbuttons sitinfront coatbuttons _slipjig slipjig sitinfront"),
     ("WILLOWS", 80, "viol", "harp", "newtree cuttings _newtree _cuttings newtree cuttings"),
     ("PULL", 93, "lute", "harp", "lampskein turnpegs _lampskein turnpegs lampskein _turnpegs"),
     ("ONEBOOT", 113, "bell", "viol", "squareshoe _squareshoe foxecho _foxecho squareshoe foxecho"),
@@ -500,7 +505,7 @@ def arrange(theme, tempo, strings, lead, steps):
 
     rush = theme in ("CHASE","BOSS","ECLIPSE")
     quiet = theme in ("HUSH","NIGHT","WICK","WATCH","SKYWORKS","EXCHANGE","HOLD","MARCH","CHOIR","CRYPT","BRIAR","THORNWILD","COURT","WORKINGS","DEEP","DIM","COAST","LOOKING","CITY","VOICE","ARMORY","ROUND","KING","WINTER","DAWN","PASS","SALT","TIPTOE","TREASURE","PILLOW","STARS","CAVES","ISLES")
-    dance = theme in ("INN","HEARTH","ORCHARD","POST","PARADE","BRANCHES","FAIR","SNOWDAY","GULLY","COTTAGE","NEIGHBOR","VISITS","SCHOOL","CONCERT","BLOSSOM")
+    dance = theme in ("INN","HEARTH","ORCHARD","POST","PARADE","BRANCHES","FAIR","SNOWDAY","GULLY","COTTAGE","NEIGHBOR","VISITS","SCHOOL","CONCERT","BLOSSOM","BUTTONROW")
     ticking = theme == "CLOCK"
     for line, code in enumerate(bars):
         chords_in_line, melody = phrases[code.strip("_")]
@@ -661,6 +666,9 @@ def arrange(theme, tempo, strings, lead, steps):
             if theme == "GULLY":
                 emit(t+1.03, "wood", 64, .5, .075)
                 emit(t+4.03, "wood", 64, .5, .066)
+            if theme == "BUTTONROW" and measure == 3:
+                emit(t+4.04, "wood", 61, .56, .098)
+                emit(t+5.04, "wood", 68, .51, .092)
             if theme == "TREASURE" and measure in (0, 3):
                 for j in range(3):
                     emit(t+3+j*.5, "bell", top+(12, 15, 19)[j], 2.2, .05-.008*j)

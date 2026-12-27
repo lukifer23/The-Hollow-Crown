@@ -78,10 +78,11 @@ void reachByGuide(int site) {
     bool door = (site >= CALL_DOOR && site < CALL_DOOR + SALT_CALLS) || (site >= PARLOR_DOOR && site < PARLOR_OUT);
     bool bank = site == FATHOM || site == FISH_SPOT + SALT_WATER - BELL_WATER;
     bool two = site == WALK_HATS || site == SIX_CHIME || (site >= TWO_PLACE && site < TWO_PLACE + TWO_PLACES);
+    bool cord = site == TIN_SALT; // After freeing Knot, before taking the ticket
     bool boat = site == OSIER_STEPS; // Once the bell's been talked about
     bool chair = site == VISITOR_CHAIR + 3; // Once there's been a last meeting
     bool guest = site == DAY_OUT + 2 || site == SUPPER_GUEST; // Down for the day
-    assert((actorIndex(site) >= 0 || cup || chair || guest || bank || lamp || wing || court || stand || lift || trail || barge || hill || door || two || boat) &&
+    assert((actorIndex(site) >= 0 || cup || chair || guest || bank || lamp || wing || court || stand || lift || trail || barge || hill || door || two || boat || cord) &&
            sites[site].area == FIELD);
     Game walk={0};
     Save p={.hp=100,.x=0,.z=-27,.flags=HEARD|ARMED|PRINTS|WOOD,.weapon=SWORD,
@@ -128,6 +129,10 @@ void reachByGuide(int site) {
             assert(valid(&walk.p));
             followSpot(&walk, site);
             assert(goal(&walk)->site == site);
+        } else if (cord) {
+            walk.p.calls = (1u << TANGLE) | KNOT_DONE;
+            trackQuest(&walk, Q_THURSDAY);
+            assert(valid(&walk.p) && goal(&walk)->site == site);
         } else if (boat) {
             Save after = beenEverywhere();
             after.clock = p.clock, after.riding = p.riding, after.sunhart = p.sunhart, after.apples = p.apples, after.lake = 0;
@@ -197,6 +202,9 @@ void reachByGuide(int site) {
             assert(chairSat(&walk) == 3 && chairTried(&walk.p, 3) && !walk.p.riding && valid(&walk.p));
         } else if (guest) {
             assert(walk.page == TALK && walk.dialog == site && (site == SUPPER_GUEST ? supperHad(&walk.p) : outMet(&walk.p, 2)) && !walk.p.riding && valid(&walk.p));
+        } else if (cord) {
+            assert(walk.page == THURSDAY && walk.midway.mode == TIN_TALK &&
+                   walk.p.thursday == KNOT_TICKET && !walk.p.riding && valid(&walk.p));
         } else if (boat) {
             assert(walk.page == PLAY && walk.p.area == OSIER_TOWN && walk.p.lake == SAW_OSIER && !walk.p.riding && valid(&walk.p));
         } else if (door) {

@@ -2,7 +2,7 @@
 #include "homes.h"
 
 // Seven more doors, in Saltwake and in the wall of the Common Tree. Nothing in
-// any of them is needed for a story, and there's nothing to be afraid of.
+// the Tangle is needed outside Knot's traveling fair. The others are visits.
 enum { TANGLE, SECOND_BOWL, RIGHT_SHELL, DRY_ROOM, UPSIDE_BAKERY, ECHO_OFFICE, TWILLS_ROPES, CALLS };
 enum { SALT_CALLS = 4, NET_ROPES = 3, CRABS = 3, LIFTS = 3, ECHOES = 3, SMALL_BELLS = 4, SUPPER_NOTES = 5 };
 enum {

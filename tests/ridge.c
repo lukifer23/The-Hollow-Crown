@@ -23,6 +23,7 @@ void resumeTrip(void) {
            g.p.riverCase == expected.riverCase && g.p.weapon == expected.weapon && g.p.secondFire == expected.secondFire);
     assert(g.p.boughSites == expected.boughSites && g.p.knock == expected.knock &&
            !memcmp(g.p.valves, expected.valves, sizeof g.p.valves));
+    assert(g.p.thursday == expected.thursday);
     assert(g.p.school == expected.school);
     assert(g.p.hammer == expected.hammer && g.p.spare == expected.spare);
     assert(g.p.carriage == expected.carriage && g.p.chimes == expected.chimes && !g.cart.active);

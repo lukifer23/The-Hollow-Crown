@@ -167,6 +167,8 @@ void millraceChecks(void);
 void millraceWalk(bool fight);
 void hammerWalk(bool fight);
 void hammerChecks(void);
+void thursdayWalk(bool fromScratch);
+void thursdayChecks(void);
 void thirdWalk(bool all);
 void mailChecks(void);
 void mailWalk(bool guard);

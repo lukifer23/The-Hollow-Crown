@@ -47,6 +47,7 @@ const char *questTitle(int i) {
         [Q_WARM] = "Warm Rock",
         [Q_KINDS] = "Six Kinds of Dragon",
         [Q_WINDS] = "Wings and Weather",
+        [Q_THURSDAY] = "The traveling fair",
         [Q_HAMMER] = "The second hammer",
         [Q_SCHOOL] = "Three Schools of Magic",
         [Q_CURTAIN] = "The last seat",
@@ -150,6 +151,12 @@ const Task *questStep(const Game *g, int quest) {
         const Task *step = laterStory(quest)->task(p, quest);
         if (step)
             return step;
+    }
+    if (p->area == NET_LOFT && quest == Q_THURSDAY && !(p->calls & KNOT_DONE)) {
+        // The next rope depends on this visit. Leaving lays them down again.
+        static const Task pull[] = {{0, NET_ROPE + 2, "The top rope"}, {0, NET_ROPE, "The next rope"},
+                                    {0, NET_ROPE + 1, "The last rope"}};
+        return pull + ((unsigned)g->call.step < COUNT(pull) ? g->call.step : 0);
     }
     if (houseOf(p->area) >= 0 || callOf(p->area) >= 0 || ownRoom(p->area)) // Indoors. The story is outside
         return roadTo(p->area, FIELD);
@@ -330,6 +337,9 @@ const char *hintFor(const Game *g, int quest) {
                : p->area == BACK_YARD ? "This is your back yard. Sasha looks after it. The way in is at the south end."
                : p->area == TREASURE_HALL ? "This is under your rug. Everything that you find goes on show by itself. The stairs are at the south end."
                                           : "This is your loft. The ladder's at the south end.";
+    if (p->area == NET_LOFT && quest == Q_THURSDAY)
+        return p->calls & KNOT_DONE ? "Knot is free. The door out is at the south end."
+                                    : "Look at the crossings. Start with the one on top. Pull all three in one visit.";
     if (houseOf(p->area) >= 0 || callOf(p->area) >= 0)
         return "You're in somebody's house. Have a good look round. The door out is at the south end.";
     if (p->area == INN_CELLAR)
@@ -362,6 +372,8 @@ const char *hintFor(const Game *g, int quest) {
     if (p->area == SNOW_FAIR)
         return p->made & FEASTED ? "The fair's staying as long as the snow does. Every game's free, and you can ring for supper whenever you like."
                                  : "Three lanterns to win, and three to make in the shed. Hang all six on the great tree, put five things on the table, and ring for supper.";
+    if (quest == Q_THURSDAY && thursdayOpen(p))
+        return thursdayHint(p, quest);
     if (quest == Q_HAMMER && yardOpen(p))
         return hammerHint(p, quest);
     if (quest == Q_SCHOOL && schoolOpen(p))

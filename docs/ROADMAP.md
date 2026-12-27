@@ -6,7 +6,7 @@ Build for people who want a home, people who want a formidable challenge and peo
 
 ## The Dragon Roads now
 
-**Finished through 1.44b.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
+**Finished through 1.45.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
 
 * [x] **1.34 · Room to Grow.** [Geometry headroom, limits, save recovery, timing and standalone deployment](archive/releases/1.34.md). [Working references and preserved archives](archive/README.md) checked by [the documentation test](../tests/docs.py). No campaign additions.
 * [x] **1.34a · Crosswinds.** [Guide](guide/crosswinds.md) · [Release evidence](archive/releases/1.34a.md). Follow-up to 1.32 and 1.33 before the cottage. Keep the first race and three rescues. Add a second course teaching different skills, personal times, optional targets, a missed-gate signal and checkpoint retries. Let a traveler read the wind with sound off, choose a sheltered rescue approach, bring someone home and hear about it later. Connect a second cloud cave by a discoverable shortcut with a puzzle, a secret and a reason to return. Make each squall teach something different. Check flight controls, terrain clearance, companion placement and recovery at every entry, failure and reload. Keep the storm a weather event.
@@ -31,7 +31,8 @@ Build for people who want a home, people who want a formidable challenge and peo
 | **1.44 · Three Schools of Magic** | Done. [A willow nursery](guide/millrace.md), Joss, Tuck, Cress and Whorl. Try six techniques, three guard bindings and two combinations. [Checks](archive/releases/1.44.md) |
 | **1.44a · The Second Hammer** | Done. [Try three bows, bind Firefly and remember a preparation](guide/hammer.md). Return a spring to Talla by the inspection walk or the loose hammer. |
 | **1.44b · The Way Between** | Done. [Compare immediate and prepared travel](archive/releases/1.44b.md). Reuse terrain, preserve the earlier district and prepare the highlighted traveler. [Cold travel work continues](roadmap/travel.md). |
-| 1.45 · The Traveling Fair | Follow a towel ticket across three towns. Play three different games, put on a parade and take the little theater home. |
+| **1.45 · The Traveling Fair** | Done. [Three games, one seat and a music box](guide/thursday.md). |
+| 1.46 · A Ship with a Kitchen | Take a ship made by old friends past the leading lights, cook a meal and solve a case at sea. Check both ways to put the needle right, changing tides and the return home. |
 
 ### Why these steps come before the Fair
 

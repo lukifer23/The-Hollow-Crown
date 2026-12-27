@@ -274,6 +274,10 @@ void scene(Game *g) {
         modelAct(g);
         return;
     }
+    if (g->page == THURSDAY) {
+        ticketStage(g);
+        return;
+    }
     if (g->page == MOVES) {
         demonstration(g);
         return;
@@ -554,6 +558,11 @@ void scene(Game *g) {
         if (a != b.area || dist(b.x - p.x, b.z - p.z) > 44 || !inView(b.x, b.z, 2.2f))
             continue;
         float x = b.x, z = b.z, y = surface(a, x, z);
+        if (i >= TIN_SALT && i <= TIN_ECHO) {
+            if (thursdaySite(&p, i))
+                midwayCord(g, i, (V){x, y, z});
+            continue;
+        }
         if (isSalvage(i)) {
             showFind(g, i, (V){x, y, z});
             continue;
@@ -722,8 +731,14 @@ void scene(Game *g) {
                 diamond(x, y + 1.62f + .06f * sinf(t * 3), z - .9f, b.color);
         } else if (i >= FIRST_CLUE && i <= HOLLOW_LAST && (!hollowOpen(&p, i) || i >= HOLLOW_DOOR || (i >= HOLLOW_REST && i < HOLLOW_REST + HOLLOWS))) {
             // Not yet, or somebody's face, or a door or a peg that speaks for itself
-} else if (i != NEST && i != HEARTH && i != BED && i != STORE)
+        } else if (i != NEST && i != HEARTH && i != BED && i != STORE) {
+            // Looking up at the pantry can put Talla's marker against
+            // the lens. It still marks the plans when you approach them.
+            if (i == COTTAGE_PLANS && dist(eye.x - x, eye.z - z) < 1.6f &&
+                dist(p.x - x, p.z - z) > 1.6f)
+                continue;
             diamond(x, y + .55 + .17 * sinf(t * 3), z, b.color);
+        }
     }
     if (a == SPINE) {
         emberGateGlow(g);
@@ -822,8 +837,11 @@ void scene(Game *g) {
         schoolScene(g);
     if (a == HOME || a == INN)
         furnishings(g);
-    if (a == HOME && g->page >= PLAY)
+    if (a == HOME && g->page >= PLAY) {
         cellarHatch(g);
+        if (p.thursday & FRONT_SEAT)
+            littleParade(&p);
+    }
     if (a == UNDERFAIR)
         fairScene(g);
     else if (a == NIGHT_ROOM)

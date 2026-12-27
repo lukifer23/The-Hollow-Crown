@@ -10,6 +10,8 @@ The [schools](magic.md) use 0x200083 before both clocks. Require actual visits a
 
 [The forge and spare roll](workshop.md#what-fits-in-the-roll) add optional words 0x200088 and 0x200089. An old traveler keeps an ash bow and an empty spare. Check the roll against current ownership after decoding the complete traveler. Preserve the unknown-field probes at 0x200082, 0x200084, 0x200087 and 0x20008a. Never reuse a probe for a new story.
 
+[The fair ticket](../../src/game/thursday.h) uses 0x20008b. Validate Knot’s rescue, each gold edge against its stamp, the town, leader, completed parade, wave and later conversations. Keep the game in progress out of the save. Leave 0x20008c as a reader probe. [Failures](../../tests/failures.c) check the decision and its reward through every write stage.
+
 ## Commit path
 
 1. A simulation change raises a save request. [finishSave](../../src/game/loop.c) indexes the book and takes a safe profile snapshot. The snapshot must be safe to resume after a ride, trip, fight or puzzle is interrupted.

@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.45 · The Traveling Fair** | [Give Knot a seat](guide/thursday.md), send the fair to two towns in either order and [play it again at home](shots/thursday/musicBox.mp4). |
 | **1.44b · The Way Between** | [Keep a road ready](archive/releases/1.44b.md) at a waybell and while choosing a traveler. Less to upload when revisiting familiar places. |
 | **1.44a · The Second Hammer** | [Try Willow or Horn](guide/hammer.md). Light an arrow, remember a second preparation, take the inspection walk or catch three blows in Owlhold. [Checks, fixes and migration](archive/releases/1.44a.md) |
 | **1.44 · Three Schools of Magic** | [A wheel that runs on moonlight](guide/millrace.md). Save Cress’s cuttings, face Whorl or route the water, change your guard and plant a tree. The [map](PERFORMANCE.md#closing-the-hush-below-map) comes back to the book more quickly. |

@@ -6,6 +6,8 @@
 
 ## Friends and deep places
 
+[Give Knot the best seat](gallery/deep-places.md#the-best-seat) · [The music box in motion](shots/thursday/musicBox.mp4)
+
 [Catch the loose hammer or mend the floor](gallery/deep-places.md#dots-day-off) · [Both answers in motion](shots/hammer/twoAnswers.mp4)
 
 [Start with the six letters](gallery/deep-places.md) · [Pick up the casebook](gallery/deep-places.md#the-clockmakers) · [Go below Osier](gallery/deep-places.md#the-last-person-out) · [The first willow](gallery/deep-places.md#the-first-willow) · [Earlier travels](#leave-the-main-road)

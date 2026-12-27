@@ -139,6 +139,19 @@ static void floodLayout(int area, float startZ, int chair) {
         g.p.x = x;
         g.p.z = z;
         int site = nearest(&g);
+        // Try each cord with the cart in residence, from the original
+        // connected ground. A traveling fair cannot open a shortcut.
+        for (int i = TIN_SALT; i <= TIN_ECHO; ++i)
+            if (area == sites[i].area && !reached[i] &&
+                fabsf(sites[i].x - x) < TALK_RANGE && fabsf(sites[i].z - z) < TALK_RANGE) {
+                unsigned calls = g.p.calls, ticket = g.p.thursday;
+                g.p.calls |= (1u << TANGLE) | KNOT_DONE;
+                g.p.thursday = KNOT_TICKET | SOCK_STAMP | ((unsigned)(i - TIN_SALT) * CART_TOWN);
+                assert(validThursday(&g.p) && thursdaySite(&g.p, i));
+                reached[i] = !occupied(&g, area, x, z, .32f) && nearest(&g) == i;
+                g.p.calls = calls;
+                g.p.thursday = ticket;
+            }
         if (area == DRILL_YARD) {
             // Keep every unarmed stop. Then ask again on the very same
             // patch of connected ground with Talla's kit.

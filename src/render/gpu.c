@@ -1241,6 +1241,7 @@ bool frame(Game *g) {
     stats.insects = stats.wingsInFrame = stats.nectarTris = stats.stillBytes = 0;
     stats.horizonBytes = stats.ridgeCuts = stats.wallCuts = stats.middleCells = stats.closeTris = stats.horizonTris = stats.townTris = stats.movingTris = 0;
     bool fitting = fittingRoom(g) || g->page == PLAYBILL;
+    bool stage = g->page == MOVES || g->page == THURSDAY;
     lensShift = fitting ? -188.f / 320 : 0;
     remembered = umColor(g);
     grumbling = roundUp(g) && g->winds.peak.here ? peakAir(g) : 0;
@@ -1314,15 +1315,15 @@ bool frame(Game *g) {
         flush(atlas, 1);
         return true;
     }
-    if (!fitting && g->page != MOVES && g->page != KEEPSAKES && !prepareRoom(a))
+    if (!fitting && !stage && g->page != KEEPSAKES && !prepareRoom(a))
         return false;
-    if (outside(a) && !fitting && g->page != MOVES && !prepareScenery(g))
+    if (outside(a) && !fitting && !stage && !prepareScenery(g))
         return false;
     if (!warmDestination(player))
         return false;
     if (a == OWLHOLD && !fitting && !warmDoors(g))
         return false;
-    if (a == FIELD && !fitting && g->page != MOVES && !prepareCountry(g))
+    if (a == FIELD && !fitting && !stage && !prepareCountry(g))
         return false;
     if (w != width)
         resize(w);
@@ -1330,8 +1331,8 @@ bool frame(Game *g) {
     clearStills();
     Uint64 start = SDL_GetPerformanceCounter();
     scene(g);
-    season = g->page > CREATE && !fitting && g->page != MOVES ? seasonOf(&g->p) : SUMMER;
-    weather = ((outside(a) || (openAir(a) && a != TRAINING)) && g->page > CREATE && !fitting && g->page != MOVES)
+    season = g->page > CREATE && !fitting && !stage ? seasonOf(&g->p) : SUMMER;
+    weather = ((outside(a) || (openAir(a) && a != TRAINING)) && g->page > CREATE && !fitting && !stage)
                   ? weatherAt(&g->p)
                   : (Weather){.sun = day};
     if (g->page == ROUND_PAGE && g->winds.night.stage)
@@ -1372,10 +1373,10 @@ bool frame(Game *g) {
         batch(0, woodcutCount);
         DisableVertexAttribArray(2);
     }
-    cameraUniforms(worldP, g->page == MOVES ? TRAINING : a);
+    cameraUniforms(worldP, stage ? TRAINING : a);
     VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), verts);
     VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), &verts[0].r);
-    if (a == FIELD && !lensShift && g->page != MOVES && opaque >= 7600 * 3)
+    if (a == FIELD && !lensShift && !stage && opaque >= 7600 * 3)
         crowd(opaque);
     else
         batch(0, opaque);
@@ -1383,7 +1384,7 @@ bool frame(Game *g) {
     drawStills();
     nearLight = false;
     Uint64 skyDone = SDL_GetPerformanceCounter();
-    if (!fitting && g->page != MOVES && g->page != KEEPSAKES) {
+    if (!fitting && !stage && g->page != KEEPSAKES) {
         Frustum frustum;
         beginCutaway(g);
         if (a == FIELD) {
@@ -1408,11 +1409,12 @@ bool frame(Game *g) {
     }
     stats.townTris =
         stats.tris - before - stats.movingTris - stats.closeTris - stats.horizonTris;
-    backdrop(g, a, fitting);
+    if (g->page != THURSDAY) // The toy theatre fills the frame.
+        backdrop(g, a, fitting);
     Uint64 hillsDone = SDL_GetPerformanceCounter();
     before = stats.tris;
     nearLight = a == FIELD && day < 1;
-    cameraUniforms(worldP, g->page == MOVES ? TRAINING : a);
+    cameraUniforms(worldP, stage ? TRAINING : a);
     BindBuffer(GL_ARRAY_BUFFER, 0);
     VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), verts);
     VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), &verts[0].r);

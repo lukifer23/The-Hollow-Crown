@@ -485,6 +485,7 @@ static void (*const checks[])(void) = {
     curtainChecks,
     millraceChecks,
     hammerChecks,
+    thursdayChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -746,6 +747,9 @@ int main(int argc, char **argv) {
         marchWalk(true);
         keeperWalk(true, false);
         curtainWalk(true);
+    } else if (!strcmp(argv[2], "thursday")) {
+        ternWalk(false);
+        thursdayWalk(true);
     } else if (!strcmp(argv[2], "thirdcup")) {
         ternWalk(false);
         thirdWalk(true);
@@ -1382,6 +1386,18 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[2], "relocate")) {
         assert(load(0, &g.p) == SLOT_MOVED && valid(&g.p));
         assert(dist(g.p.x - 10, g.p.z + 12) < 5 && g.p.gold == 61 && g.p.stored == 1);
+    } else if (!strcmp(argv[2], "towelTicket")) {
+        assert(load(0,&g.p) == SLOT_READY && valid(&g.p));
+        assert(g.p.xp==9852 && g.p.gold==1006 && g.p.hammer==0xce0 && !g.p.thursday);
+        assert(completed(&g.p,Q_HAMMER) && samePages(finishedStories(&g.p),firstPages(68)));
+        assert(thursdayOpen(&g.p) && !hasLead(&g.p,Q_THURSDAY) && !laterBegun(&g.p,Q_THURSDAY));
+        assert(writeSave(0,&g.p) && load(0,&g.p)==SLOT_READY);
+        assert(copyLead(&g,Q_THURSDAY)==Q_THURSDAY && hasLead(&g.p,Q_THURSDAY));
+        trackQuest(&g,Q_THURSDAY);
+        assert(goal(&g)->site==CALL_DOOR+TANGLE && !g.p.thursday);
+        assert(writeSave(0,&g.p) && load(0,&g.p)==SLOT_READY);
+        assert(g.p.tracked==Q_THURSDAY && hasLead(&g.p,Q_THURSDAY) && !g.p.thursday);
+        assert(g.p.hammer==0xce0 && samePages(finishedStories(&g.p),firstPages(68)));
     } else if (!strcmp(argv[2], "spareKit")) {
         assert(load(0, &g.p) == SLOT_READY && valid(&g.p));
         assert(g.p.school && completed(&g.p, Q_SCHOOL));
