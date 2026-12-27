@@ -278,7 +278,7 @@ build/arm-soundcheck: $(call armobj,$(MIX)) build/cross/art.o
 music: build/soundcheck
 	build/soundcheck build/score.pcm
 	ffmpeg -loglevel error -y -f s16le -ar 22050 -ac 1 -i build/score.pcm build/score.wav
-check-core: build/nosy build/soundcheck build/soundcheck-san trace desktop build/sights build/failures build/shelf build/pad build/pages build/sanitize build/poses build/flicker build/film build/weapons build/battered build/headroom check-capacity
+check-core: build/nosy build/soundcheck build/soundcheck-san trace desktop build/sights build/failures build/shelf build/pad build/pages build/sanitize build/poses build/film build/weapons build/battered build/headroom check-capacity
 	python3 tools/embedded.py build/crown build/soundcheck build/soundcheck-san
 	python3 tools/readalong.py --check
 	python3 tests/rails.py
@@ -297,7 +297,6 @@ check-core: build/nosy build/soundcheck build/soundcheck-san trace desktop build
 	python3 tests/procession.py
 	python3 tests/sculpt.py
 	build/poses
-	build/flicker
 	python3 tests/film.py
 	build/soundcheck
 	build/soundcheck-san

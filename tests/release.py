@@ -84,6 +84,8 @@ def compare(standalone, together, seed):
             raise ValueError(f"Expected one standalone {command}")
     expected.update(["python3 tests/graphics.py --presentation --motion", "python3 tests/jerks.py --remaining",
                      f"python3 tests/nosy.py 20 1 {seed}", f"python3 tests/battered.py 25 {seed}"])
+    if "build/flicker" in together:
+        raise ValueError("Combined flicker check repeats both board and geometry checks")
     repeated = {c: n for c, n in together.items()
                 if n > 1 and measured(c)}
     if repeated:
@@ -91,6 +93,7 @@ def compare(standalone, together, seed):
     if expected != together:
         raise ValueError(f"Release commands differ. Missing {expected - together}, extra {together - expected}")
     for command in ("bash tools/trace.sh", "bash tools/package.sh", "python3 tests/packaged.py",
+                    "build/flicker --board", "build/flicker --geometry",
                     "bash tests/run.sh build/adventure", "bash tests/run.sh build/sanitize",
                     "python3 tests/graphics.py --presentation --motion", "python3 tests/jerks.py --remaining"):
         if together[command] != 1:

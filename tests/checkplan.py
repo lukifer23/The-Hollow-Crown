@@ -160,7 +160,7 @@ def test_motion():
 def test_schedule():
     fixed = Counter(["bash tools/trace.sh", "bash tools/package.sh", "python3 tests/packaged.py",
                      "bash tests/run.sh build/adventure", "bash tests/run.sh build/sanitize",
-                     "qemu-arm-static a"])
+                     "build/flicker --board", "build/flicker --geometry", "qemu-arm-static a"])
     old = fixed + Counter(["python3 tests/jerks.py", "python3 tests/graphics.py", "python3 tests/weight.py",
                            "bash tests/replays.sh --visibility", "python3 tests/nosy.py",
                            "python3 tests/battered.py 25"])
@@ -172,6 +172,11 @@ def test_schedule():
         refused(ValueError, release.compare, old, new + Counter([step]), 83)
         refused(ValueError, release.compare, old, new - Counter([step]), 83)
     refused(ValueError, release.compare, old, new, 81)
+    combined = Counter(["build/flicker"])
+    refused(ValueError, release.compare, old + combined, new + combined, 83)
+    for flag in ("--board", "--geometry"):
+        part = Counter(["build/flicker " + flag])
+        refused(ValueError, release.compare, old - part, new - part, 83)
     for duplicate in ("python3 tests/jerks.py", "build/soundcheck", "build/headroom-san --bounds",
                       "python3 -c 'check()'", "SDL_VIDEODRIVER=offscreen build/crown --proof-book"):
         doubled = Counter({duplicate: 2})
@@ -249,7 +254,7 @@ def test_queue():
             target, mark, rest = line.partition(":")
             if mark and target in ("check-release", "check-package", "emulate",
                                    "package", "check-flashes", "check-pictures", "check-folio",
-                                   "check-faces", "check-core") and "=" not in rest:
+                                   "check-faces", "check-board", "check-geometry", "check-core") and "=" not in rest:
                 found[target] = rest.split()
         return found
 
@@ -261,18 +266,21 @@ def test_queue():
     assert queue[gate+5] == "check-native"
     inputs = {item for target in first for item in group[target]}
     assert queue[0] == "check-folio" and set(group["check-folio"]) == {"build/fieldink.bin", "build/width.h"}
-    assert sorted(queue[1:gate]) == sorted(inputs), (queue[:gate], inputs)
+    assert queue[1] == "check-board" and group["check-board"] == ["build/flicker"]
+    assert queue.count("check-geometry") == 1 and queue.index("check-geometry") > gate
+    assert group["check-geometry"] == ["build/flicker"]
+    assert sorted(queue[2:gate]) == sorted(inputs), (queue[:gate], inputs)
     assert set(group["check-faces"]) == {"desktop", "build/sights", "trace"}
     # Each is still part of a standalone test run but can fail independently
     # of the core suite in a release.
-    for target in ("check-folio", "check-faces"):
+    for target in ("check-folio", "check-faces", "check-board", "check-geometry"):
         assert target in solo["check-core"] and target not in group["check-core"]
         assert queue.count(target) == 1
     assert group["check-release"].count("check-arm-capacity") == 1
     assert "check-arm-capacity" not in group["emulate"]
     assert sorted(group["emulate"] + ["check-arm-capacity"]) == sorted(solo["emulate"])
     assert group["check-package"] == ["package"] and solo["check-package"] == []
-    print("PASS early folio, independent greetings and ARM checks, archive built before inspection")
+    print("PASS early folio and board, independent geometry, greetings and ARM checks, archive built before inspection")
 
 
 def test_early_warning():

@@ -230,7 +230,15 @@ int main(int argc, char **argv) {
     static Game g;
     bool one = argc == 3 && !strcmp(argv[1], "show");
     int part = argc == 3 && !one ? atoi(argv[1]) : 0, parts = argc == 3 && !one ? atoi(argv[2]) : 1, turn = 0, places_ = 0, only = one ? atoi(argv[2]) : -1;
-    noticeWidths();
+    // A release checks the board as soon as its font and native build
+    // are ready. Keep both passes for a direct run or a geometry probe.
+    if (argc == 2 && !strcmp(argv[1], "--board")) {
+        noticeWidths();
+        puts("PASS both lead variants, companion names and side notice widths");
+        return 0;
+    }
+    if (argc != 2 || strcmp(argv[1], "--geometry"))
+        noticeWidths();
     lensScale = 1;
     g.p = (Save){.hp = 100, .cottage = 127, .club = 0x1e3c79, .patch = 0xb9ce949, .barrow = 0x110462};
 #define MINE(id) (one ? only == (id) : turn++ % parts == part)
