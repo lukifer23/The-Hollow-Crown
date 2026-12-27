@@ -187,6 +187,15 @@ static void soundChecks(void) {
     willow.mill.mode = MILL_ANSWER;
     willow.p.school = WILLOW_ROOTS;
     assert(listenTo(&willow).theme == M_WILLOWS);
+    Game atSea = {.page = PLAY, .p = {.area = SHIP_DECK}};
+    assert(listenTo(&atSea).theme == M_OFFING);
+    atSea.p.area = GALLEY;
+    assert(listenTo(&atSea).theme == M_OFFING);
+    atSea.page = CASE_PAGE;
+    atSea.file.kind = BEARING_FILE;
+    assert(listenTo(&atSea).theme == M_WEIGHER);
+    atSea.p.passage |= TRUE_NORTH;
+    assert(listenTo(&atSea).theme == M_OFFING);
     Game march = {.page = THURSDAY};
     march.midway.mode = TIN_CORD;
     assert(listenTo(&march).theme != M_BUTTONROW);
@@ -404,6 +413,37 @@ static void soundChecks(void) {
         for (int j = 0; j < k; j++)
             assert(heardAt[j] != heardAt[k]);
     }
+    // Keep the waves on the same sample in both streams. Dispatching an
+    // effect advances the random stream, even at a fixed pitch. Check the
+    // dry breaths independently and their separation on the open deck.
+    g.p.area = SHIP_DECK;
+    for (int deck = 0; deck < 2; deck++)
+        for (int side = 0; side < 2; side++) {
+            g.sound = 0;
+            mixInit(&a);
+            mixGame(&a, &g);
+            b = a;
+            g.sound = side ? NIP_STARBOARD : NIP_PORT;
+            mixGame(&a, &g);
+            b.random = a.random;
+            if (!deck)
+                b.level.room = a.level.room = b.scene.room = a.scene.room = 0;
+            mixFrames(&a, samples, 8192);
+            mixFrames(&b, other, 8192);
+            int peaks[3] = {0};
+            for (int i = 0; i < 8192; i++) {
+                int part = i < 3260 ? 0 : i < 4010 ? 1 : 2;
+                int signal = abs(samples[i] - other[i]);
+                if (signal > peaks[part])
+                    peaks[part] = signal;
+            }
+            printf("Nip %s %s peaks %d / %d / %d\n", deck ? "deck" : "dry", side ? "right" : "left",
+                   peaks[0], peaks[1], peaks[2]);
+            assert(peaks[0] > 300 && peaks[0] < 16000);
+            assert(peaks[1] < (deck ? peaks[0] / 5 : 10));
+            assert(side ? peaks[2] > peaks[0] / 2 && peaks[2] < 16000
+                        : peaks[2] < (deck ? peaks[0] / 5 : 10));
+        }
     g.opt.music = g.opt.effects = 10;
     mixInit(&b);
     for (int i = 0; i < 320; i++) {

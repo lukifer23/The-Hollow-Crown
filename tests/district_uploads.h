@@ -235,6 +235,16 @@ static void approaches(const unsigned *expected) {
 }
 
 static void runEdges(void) {
+    // A hash hit must agree on all 128 bits, even a single sign or alpha bit.
+    const Vertex point = {0.f, -1.f, 2.375f, 11, 255, 0, 128};
+    uint32_t words[4];
+    memcpy(words, &point, sizeof words);
+    for (int i = 0; i < 128; ++i) {
+        assert(sameCorner(&point, words));
+        words[i / 32] ^= 1u << (i % 32);
+        assert(!sameCorner(&point, words));
+        words[i / 32] ^= 1u << (i % 32);
+    }
     // Pack in place like the valley. Reset on a triangle boundary and
     // never refer to a similar corner in another range or an earlier cell.
     Vertex v[9] = {0};

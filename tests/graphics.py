@@ -674,9 +674,39 @@ def fair_budget(frames, kitchen):
     print("PASS music box" if kitchen else "PASS puppet theatre", n, "frames, peak", high)
 
 
+def ship_budget(frames, early):
+    # The two cabins can coexist in the room cache. Steering uses a
+    # moving sea and no room mesh. Do not upload the deck behind it.
+    seen = [0, 0, 0]
+    builds, hits = [0, 0], [0, 0]
+    peaks = [[0] * 4 for _ in seen]
+    for row in frames:
+        area = int(row["render_area"])
+        if area in (129, 130):
+            slot = area - 129
+            if not int(row["static_tris"]):
+                assert not slot and row["page"] == "108"
+                assert int(row["tris"]) == int(row["actor_tris"])
+                assert not any(int(row[k]) for k in ("upload_bytes", "room_hit", "gate_pending"))
+                slot = 2
+            else:
+                builds[slot] += int(row["room_built"])
+                hits[slot] += int(row["room_hit"])
+            seen[slot] += 1
+            for i, key in enumerate(("tris", "actor_tris", "calls", "room_bytes")):
+                peaks[slot][i] = max(peaks[slot][i], int(row[key]))
+        yield row
+    minimum = (960, 850, 1770) if early else (600, 850, 980)
+    limits = ((11000, 5300, 10, 200*1024), (12400, 6400, 9, 205*1024), (3200, 3200, 7, 0))
+    for n, low, peak, limit in zip(seen, minimum, peaks, limits):
+        assert n >= low and all(a <= b for a, b in zip(peak, limit)), (n, low, peak, limit)
+    assert builds == [1, 1] and min(hits) >= 6, (builds, hits)
+    print("PASS deck, galley and open sea", seen, peaks, "room hits", hits)
+
+
 def room_journey(frames):
     builds=hits=drops=0
-    for area,built,hit,drop in room_budget(with_nursery(fair_budget(frames, True), 1350)):
+    for area,built,hit,drop in room_budget(with_nursery(fair_budget(ship_budget(frames, False), True), 1350)):
         builds+=built
         hits+=hit
         drops+=drop
@@ -711,8 +741,10 @@ case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGol
                 "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","allThirty","allThirtyOne","allThirtyTwo","allThirtyThree","allThirtyFour","allThirtyFive","allThirtySix","allThirtySeven","allThirtyEight","allThirtyNine","allForty","insideTheRim","litSky","snailSky","aSeaAbove","nightMail","skyAtHome","sweetDreams","glowFromIris","uphillAndDown","fiveLines","fullCompany","buyCordial","theCompany","fortyThree","mist","oldRecording","heronTailor","tallaAtForge","vicoBox","sixBrakes","torDone","torGift","paperTree","torHouse","littleWing","wetBoots","trough",
                 "lateFrost","shadowOfTheCatch","iceInTheReeds","twoDrops","aNoseForApples","whereItGoes","safePassage",
                 "letItSink", "lightFromLeft", "passItAlong", "daylightThrough",
-                "aboveTheTeaJars", "theKitchenClock", "theCupboardMarch", "theLastTooth", "allSixtyNine"),
+                "aboveTheTeaJars", "theKitchenClock", "theCupboardMarch", "theLastTooth", "allSixtyNine",
+                "whereNorthLives", "fourPlacesSet", "allSeventy"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True,metrics=room_journey)
+assert case["allSeventy"].tobytes() != case["allSixtyNine"].tobytes()
 music_box = {name: case[name] for name in ("aboveTheTeaJars", "theKitchenClock", "theCupboardMarch", "theLastTooth", "allSixtyNine")}
 nursery_pages = {name: case[name] for name in ("lateFrost", "shadowOfTheCatch", "iceInTheReeds", "twoDrops", "aNoseForApples", "whereItGoes", "safePassage")}
 brake = {name: case[name] for name in ("letItSink", "lightFromLeft", "passItAlong", "daylightThrough")}
@@ -2822,3 +2854,28 @@ least(music_box,"theCupboardMarch",(46,119,189,238),new_metal,400)
 least(music_box,"theLastTooth",(87,173,215,273),rose_floor,1150)
 assert pixels_in(music_box["aboveTheTeaJars"],(383,129,579,401),lambda r,g,b: r>241 and 175<g<224 and b<121)<6000
 print("PASS all three towns, the wind, goose, bells, audience and music box")
+
+
+# Keep the boat beside the daymark, both readings, the control weight and
+# all four supper places in the picture. The street needs lit windows even
+# with the sun down. Without emissive panes this last count falls to zero.
+ship = capture(("lastBoatOut theLongTable withAKitchen noClovesWithFish theReturnRope "
+                "firstWatch acrossTheTide withTheStone weightBelow aCommonBrick roundTheSpit "
+                "homeWater aSeatAtSea nightHelm fourPlacesSet").split(),
+               width=480, route="build/longtable.txt", index="build/longtable-points.txt",
+               verify=True, metrics=lambda rows: list(room_budget(ship_budget(rows, True))))
+assert len({pic.tobytes() for pic in ship.values()}) == len(ship)
+least(ship,"lastBoatOut",(75,132,245,297),lambda r,g,b: r<100 and g>70 and b>87 and g>r+36,1670)
+least(ship,"theLongTable",(80,201,562,358),new_metal,5000)
+least(ship,"withAKitchen",(15,136,206,298),crystal,200)
+least(ship,"noClovesWithFish",(267,199,410,260),new_metal,320)
+least(ship,"theReturnRope",(170,82,492,263),new_metal,650)
+least(ship,"withTheStone",(134,152,172,178),new_metal,148)
+least(ship,"weightBelow",(118,118,135,157),new_metal,120)
+least(ship,"aCommonBrick",(373,65,415,119),lambda r,g,b: r>163 and r>g*1.7 and b<103,400)
+least(ship,"aSeatAtSea",(63,160,533,270),new_metal,480)
+least(ship,"nightHelm",(243,91,409,325),lambda r,g,b: r>105 and r>g*1.29 and b<110,180)
+least(ship,"fourPlacesSet",(186,81,340,216),lambda r,g,b: r<92 and g>77 and b>100 and b>r+51,420)
+for name in ("firstWatch","acrossTheTide","roundTheSpit","homeWater","aSeatAtSea"):
+    least(ship,name,(56,390,582,462),white_line,260)
+print("PASS daymark, flag ropes, kitchen, north readings, watches, homecoming and supper")

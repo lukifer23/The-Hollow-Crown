@@ -53,6 +53,17 @@ static void scalesOpen(Save *p, int area) {
         p->thirdCup|=WEIGHED_IN;
     assert(validCup(p));
 }
+// The tender needs both lamps. On the far side of a crossing the
+// traveler has already started the story that opened it.
+static void sailingVisit(Save *p, int area) {
+    Game guest = {.p = *p};
+    introduce(&guest, BESS);
+    *p = guest.p;
+    p->lamps = LAMPS_KEPT;
+    if (aboardShip(area))
+        p->passage = CASE_BEGUN;
+    assert(validVoyage(p));
+}
 // Each real door is opened once, and where it led is remembered.
 int leadsTo(int site) {
     static short known[SITES];
@@ -65,6 +76,8 @@ int leadsTo(int site) {
             p.curtain=TOOK_HOOD|REED_SPOOL|LIFELINE|SAW_STAGE;
         if (p.area==WEIGH_HOUSE || site==SALT_HATCH)
             scalesOpen(&p,p.area);
+        if (site == SALT_TENDER || aboardShip(p.area))
+            sailingVisit(&p, p.area);
         if (p.area == DRILL_YARD)
             p.trials = YARD_ENTERED;
         if (p.area == WEST_ROOM)
@@ -133,18 +146,19 @@ void worldMapChecks(void) {
             assert(abs(s->x - farStops[j].x) > 28 || abs(s->y - farStops[j].y) > 28);
     }
     // Five places had a page of their own that nobody could open. You got the village's
-    static const int lost[] = {OSIER_TOWN, SNOW_FAIR, HOP_HILL, OLD_ROAD, WARM_ROCK, AIRING, REED_LOFT, DRAGON_HOUSE, WEST_ROOM, DRILL_YARD, WEIGH_HOUSE, DROWNED_STAGE, NURSERY, GULLY, GLASS_COAST, KINGS_REST, HIGH_TIDE, BACK_YARD, SHED_ROOM};
+    static const int lost[] = {OSIER_TOWN, SNOW_FAIR, HOP_HILL, OLD_ROAD, WARM_ROCK, AIRING, REED_LOFT, DRAGON_HOUSE, WEST_ROOM, DRILL_YARD, WEIGH_HOUSE, DROWNED_STAGE, NURSERY, GULLY, GLASS_COAST, KINGS_REST, HIGH_TIDE, BACK_YARD, SHED_ROOM, SHIP_DECK, GALLEY};
     for (int i = 0; i < COUNT(lost); i++)
         assert(ownMap(lost[i]));
     assert(!ownMap(FIELD) && !ownMap(HOME) && !ownMap(INN) && !ownMap(WINDMERE) && !ownMap(SPINE) && !ownMap(TRAINING));
     assert(farStopOf(NURSERY)==MAP_OSIER);
     assert(farStopOf(DROWNED_STAGE)==MAP_OSIER);
+    assert(farStopOf(SHIP_DECK) == MAP_VALE && farStopOf(GALLEY) == MAP_VALE);
     assert(farStopOf(WEIGH_HOUSE)==MAP_VALE);
     assert(farStopOf(DRILL_YARD) == MAP_OWLHOLD);
     assert(farStopOf(WEST_ROOM) == MAP_CITY);
     // Every room belongs somewhere.
     for (int a = OWLHOLD; a < AREAS; a++)
-        assert((farStopOf(a) == MAP_VALE) == (houseOf(a) >= 0 || ownRoom(a) || a == SNOW_FAIR || a == SHED_ROOM || a == HOP_HILL || a == SORTING_ROOM || a == OLD_ROAD || a == WARM_ROCK || a == AIRING || a == REED_LOFT || a == DRAGON_HOUSE || a == WEIGH_HOUSE || (callOf(a) >= 0 && callTown(callOf(a)) == FIELD)));
+        assert((farStopOf(a) == MAP_VALE) == (houseOf(a) >= 0 || ownRoom(a) || a == SNOW_FAIR || a == SHED_ROOM || a == HOP_HILL || a == SORTING_ROOM || a == OLD_ROAD || a == WARM_ROCK || a == AIRING || a == REED_LOFT || a == DRAGON_HOUSE || a == WEIGH_HOUSE || a == SHIP_DECK || a == GALLEY || (callOf(a) >= 0 && callTown(callOf(a)) == FIELD)));
     needleWalks();
 
     // Open it from the pause menu, choose King's Rest, and follow.
@@ -832,6 +846,8 @@ static Save mapVisit(int area) {
         p.curtain=TOOK_HOOD|REED_SPOOL|LIFELINE|SAW_STAGE;
     if (area==FIELD || area==WEIGH_HOUSE)
         scalesOpen(&p,area);
+    if (aboardShip(area))
+        sailingVisit(&p, area);
     if (area == DRILL_YARD)
         p.trials = YARD_ENTERED;
     return p;
@@ -873,6 +889,8 @@ void spotChecks(void) {
     assert(wayTo(WEST_DOOR) == WEST_ROOM && wayTo(WEST_OUT) == KINGS_REST);
     assert(wayTo(SEED_DOOR)==NURSERY && wayTo(NURSERY_OUT)==OSIER_TOWN);
     assert(wayTo(DIVER_JETTY)==DROWNED_STAGE && wayTo(STAGE_OUT)==OSIER_TOWN);
+    assert(wayTo(SALT_TENDER) == SHIP_DECK && wayTo(SHIP_STERN) == FIELD);
+    assert(wayTo(SHIP_STAIR) == GALLEY && wayTo(GALLEY_STAIR) == SHIP_DECK);
     assert(wayTo(SALT_HATCH)==WEIGH_HOUSE && wayTo(SCALE_OUT)==FIELD);
     assert(wayTo(YARD_GATE) == DRILL_YARD && wayTo(DRILL_OUT) == OWLHOLD);
     assert(wayTo(LOFT_OUT) == HOP_HILL && wayTo(AIRING_OUT) == HOP_HILL);

@@ -677,7 +677,14 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
             p.drape.x += g->gait.bank * .479f;
         }
     }
-    if (g->sitting) {
+    if (g->page == SHIP_PAGE && g->helm.mode == SEA_TABLE) {
+        // The book is by the bench. Keep the saved position and the
+        // walking pose out of supper, including a last stride or a bow.
+        p = (Pose){.role = -1, .seated = true, .atTable = true, .display = true,
+                   .lift = .713f - .806f, .elapsed = p.elapsed, .breath = p.breath,
+                   .lean = .063f, .nod = .114f + .046f * p.breath,
+                   .look = .32f * sinf(p.elapsed * .71f)};
+    } else if (g->sitting) {
         p.seated = p.atTable = true;
         p.lift = .713f - .806f;
         p.look = .3f * sinf(p.elapsed * .4f);
@@ -891,7 +898,7 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
             limb(end, addV(end, scaleV(saddle->x, side * .047f)), .069f, .051f, 6,
                  p.brakes->lever[i] > .5f ? 0xfffaac : 0xe99c37);
         }
-    } else if (p.seated && g->page != GREEN_PAGE) {
+    } else if (p.seated && !p.atTable && g->page != GREEN_PAGE) {
         for (int i = 0; i < 2; i++) {
             float j = i ? 1 : -1;
             V palm = grip(&r, i);

@@ -205,6 +205,14 @@ static void buildPart(int area, int i, int total) {
 
 enum { STATIC_VERTICES = 600000, NEARBY = 32 };
 
+// Four packed words, compared by bits (including the sign of zero).
+// The ARM build calls bcmp for a constant-size memcmp in this loop.
+static inline bool sameCorner(const Vertex *v, const uint32_t a[4]) {
+    uint32_t b[4];
+    memcpy(b, v, sizeof b);
+    return ((b[0] ^ a[0]) | (b[1] ^ a[1]) | (b[2] ^ a[2]) | (b[3] ^ a[3])) == 0;
+}
+
 // Pack corners in after the ones that are there. Only look back a few, which keeps
 // ranges compact. Most corners are new. Test any hit against both the
 // window and the exact bytes. A stale bucket from another span is harmless.
@@ -236,7 +244,7 @@ static int weld(Welded *w, const Vertex *v, int count, int at, int start, Vertex
             int *seen = lately + (hash >> 22);
             int j = *seen;
             if ((unsigned)(kept - 1 - j) >= NEARBY || j < floor ||
-                memcmp(out + (j - start), a, sizeof a)) {
+                !sameCorner(out + (j - start), a)) {
                 memcpy(out + (kept - start), a, sizeof a);
                 *seen = j = kept++;
             }

@@ -1,8 +1,8 @@
 # Release evidence
 
-**Latest release** [1.45 · The Traveling Fair](archive/releases/1.45.md). Long-Road-1.45.tar.gz, 27,394,560 bytes. SHA-256 `b46cd250f60a44e25f1bfb10da6eeffa5f0ec314c614464c084b8bec03f2890f`.
+**Latest release** [1.46 · A Ship with a Kitchen](archive/releases/1.46.md). Long-Road-1.46.tar.gz, 27,460,623 bytes. SHA-256 `65d3663280fbdcc1466d73dc4f2494d33a22210ee4b66585a4e4552235904301`.
 
-[Release checks](archive/releases/1.45.md#final-checks) cover 274 gameplay checks in each of three builds, 142 rendered journeys and a full interaction sweep. The [ticket and three games](archive/releases/1.45.md#can-i-do-it-the-other-way) use either town order and the same traveler as earlier stories.
+[Release checks](archive/releases/1.46.md#final-checks) include 276 gameplay checks in each of three builds, 143 rendered journeys and the full interaction sweep. [Two voyages](archive/releases/1.46.md#what-lasts) use different pairs of clues, compass positions and suppers.
 
 [Fair on the original](archive/releases/1.45.md#original-handheld) and [matched travel](archive/releases/1.44b.md#where-time-went). [Device history](TEKKO.md#what-each-unit-ran). The [original last started 1.45](archive/releases/1.45.md#installed-on-the-original) from its installed folder.
 

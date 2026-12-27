@@ -254,16 +254,16 @@ void fileTurn(Game *g, int mode) {
     g->sound = RUSTLE;
 }
 const CaseNote *cluesFor(enum CaseKind kind) {
-    static const CaseNote *const clues[] = {riverNotes, minuteNotes, cupNotes};
+    static const CaseNote *const clues[] = {riverNotes, minuteNotes, cupNotes, bearingNotes};
     _Static_assert(COUNT(clues) == CASE_KINDS, "one spread for each case");
     return clues[kind];
 }
 void fileInput(Game *g, Cmd c) {
     FileView *f = &g->file;
     unsigned h = c.hit;
-    unsigned *const pages[] = {&g->p.riverCase, &g->p.minuteCase, &g->p.thirdCup};
-    static int (*const link[])(int, int) = {riverMatch, minuteMatch, cupMatch};
-    static void (*const turn[])(Game *, Cmd) = {NULL, minuteInput, cupInput};
+    unsigned *const pages[] = {&g->p.riverCase, &g->p.minuteCase, &g->p.thirdCup, &g->p.passage};
+    static int (*const link[])(int, int) = {riverMatch, minuteMatch, cupMatch, bearingMatch};
+    static void (*const turn[])(Game *, Cmd) = {NULL, minuteInput, cupInput, bearingInput};
     _Static_assert(COUNT(pages)==CASE_KINDS && COUNT(turn)==CASE_KINDS && COUNT(link)==CASE_KINDS,
                    "each file owns its evidence, comparisons and conclusions");
     unsigned *k = pages[f->kind];

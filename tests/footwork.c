@@ -408,7 +408,23 @@ static void rabbitFeet(void) {
     puts("PASS bound, push, listening and release on twelve grades and headings");
 }
 
+static void atSupper(void) {
+    for (int i = 0; i < 360; ++i) {
+        Rig r;
+        Pose p = {.role = -1, .seated = true, .atTable = true, .display = true,
+                  .elapsed = i * DT, .breath = sinf(i * .039f), .lift = -.093f,
+                  .lean = .063f, .look = .32f * sinf(i * DT * .71f)};
+        skeleton(&r, &walker, (V){0}, 0, p);
+        V neck = transform(r.pose + CAPE, (V){0, 1.31f, -.16f});
+        for (int j = 0; j < 2; ++j) {
+            V hem = transform(r.pose + HEM_L + j, (V){j ? .21f : -.21f, .278f, -.416f});
+            assert(neck.y - hem.y > .78f && hem.y > .04f && hem.z < -.27f);
+        }
+    }
+    puts("PASS cloak below the seat through supper");
+}
 void footworkChecks(void) {
+    atSupper();
     rabbitFeet();
     fourBeats();
     onTheRoad();

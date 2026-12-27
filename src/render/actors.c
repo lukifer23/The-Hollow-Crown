@@ -245,6 +245,8 @@ void scene(Game *g) {
         day = fmaxf(day, .5f);
     if (a == SNOW_FAIR) // Always just about lantern time
         day = feastOn(g) && g->fair.page >= 4 ? .3f : clamp(day, .46f, .62f);
+    if (a == SHIP_DECK)
+        day = fmaxf(day,.62f);
     if (a == OSIER_TOWN)
         day = fmaxf(day, .42f);
     if (a == GLASS_COAST) // The sea holds on to the light. The sun gets into the observatory at any hour.
@@ -274,6 +276,12 @@ void scene(Game *g) {
         modelAct(g);
         return;
     }
+    if (atHelm(g)) {
+        helmScene(g);
+        return;
+    }
+    if (shipCamera(g))
+        return;
     if (g->page == THURSDAY) {
         ticketStage(g);
         return;
@@ -558,6 +566,11 @@ void scene(Game *g) {
         if (a != b.area || dist(b.x - p.x, b.z - p.z) > 44 || !inView(b.x, b.z, 2.2f))
             continue;
         float x = b.x, z = b.z, y = surface(a, x, z);
+        if (i >= SALT_TENDER && i <= BUILDERS) {
+            if (i == SALT_TENDER)
+                tender(g, (V){x,y,z});
+            continue;
+        }
         if (i >= TIN_SALT && i <= TIN_ECHO) {
             if (thursdaySite(&p, i))
                 midwayCord(g, i, (V){x, y, z});
@@ -939,6 +952,8 @@ void scene(Game *g) {
         cupboardScene(g);
     else if (a == HOP_HILL)
         (roundUp(g) ? weatherRound : hillScene)(g);
+    else if (aboardShip(a))
+        shipScene(g);
     else if (a == NURSERY)
         cressNow(g);
     else if (a == DROWNED_STAGE)

@@ -1102,6 +1102,27 @@ void underMap(Game *g) {
                                            : "Somebody gray is standing up the path from the teapot. She's got a list.";
         break;
     }
+    case SHIP_DECK:
+        source(SHIP_STERN, I_HOME, CREAM);
+        source(SHIP_WHEEL, I_COMPASS, GOLD);
+        source(BINNACLE, I_COMPASS, TEAL);
+        source(SHIP_LOG, I_BOOK, TEAL);
+        source(SHIP_PLUM, I_PEOPLE, CREAM);
+        source(SHIP_STAIR, I_STOVE, GOLD);
+        source(HALYARDS, I_MEND, p->passage & RIGGED ? TEAL : GOLD);
+        source(FIRST_NIP, I_PEOPLE, CREAM);
+        source(LEADING_LIGHTS, I_LAMP, GOLD);
+        line = "Steer at the stern. Galley stair opposite Plum.";
+        break;
+    case GALLEY:
+        source(GALLEY_STAIR, I_HOME, CREAM);
+        source(LIFT_RAIL, I_MEND, GOLD);
+        source(GALLEY_BRIM, I_PEOPLE, CREAM);
+        source(STUCK_SPOONS, I_TEA, TEAL);
+        source(MESS_POT, I_STOVE, GOLD);
+        source(BUILDERS, I_BOOK, GOLD);
+        line = "Stove forward. Dinner lift under the compass.";
+        break;
     case NURSERY:
         source(NURSERY_OUT, I_HOME, CREAM);
         source(CRESS, I_PEOPLE, GOLD);
@@ -1887,6 +1908,8 @@ void underMap(Game *g) {
           : p->area == SORTING_ROOM             ? "Under the old tower"
           : p->area == OLD_ROAD                 ? "The round door"
           : p->area == WARM_ROCK                ? "The old post road"
+          : p->area == GALLEY                  ? "Back on deck"
+          : p->area == SHIP_DECK                ? "Back to Saltwake"
           : p->area == NURSERY                 ? "Back to Osier"
           : p->area == WEIGH_HOUSE              ? "Out to Saltwake"
           : p->area == DRILL_YARD               ? "Out to Owlhold"

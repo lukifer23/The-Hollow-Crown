@@ -121,6 +121,13 @@ void regionMap(Game *g) {
             icon(x - 10, y - 24, 20, I_BLOOM, 0xff92af);
         }
     }
+    if (voyageOpen(p)) {
+        int x = paperX(sites[SALT_TENDER].x), y = paperY(sites[SALT_TENDER].z);
+        if (x >= 40 && x < 369 && y >= 87 && y < 412) {
+            icon(x - 12, y - 26, 24, I_COMPASS, INK);
+            icon(x - 10, y - 24, 20, I_COMPASS, GOLD);
+        }
+    }
     int fair = TIN_SALT + midwayTown(p);
     if (thursdaySite(p, fair) && sites[fair].area == FIELD) {
         int x = paperX(sites[fair].x), y = paperY(sites[fair].z);

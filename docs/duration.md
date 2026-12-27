@@ -7,11 +7,11 @@ There are no unaided play durations here yet. A person can put down the book, sp
 ## What counts as finishing
 
 * The current campaign ends when the [bell at home](../src/game/table.c) rings after the decision about daylight. The table needs the news from Quill and the guests’ evidence. Sharing the dawn and returning the hours are alternatives. The [shorter recording](../tests/adventure.c) goes by Owlhold, the March, Emberfall, Blackroot, the coast and the capital. It includes some detours. It makes the first choice. You can keep playing.
-* [Odyssey](../tests/odyssey.c) uses one traveler, a different answer and many more visits to earlier places. It finishes all 69 story pages in 1.45. The bell divides that single recording into two parts. It also appears in Meeting and several other recordings. Count it once.
+* [Odyssey](../tests/odyssey.c) uses one traveler, a different answer and many more visits to earlier places. It finishes all 70 story pages in 1.46. The bell divides that single recording into two parts. It also appears in Meeting and several other recordings. Count it once.
 * The book leaves room for other goals. Count finding the waybells, catching every fish, the bestiary, recipes and home collections separately. Ask what a player considers a finished home or a successful business. Finishing the stories leaves many of these open.
 * A second way through a trial, case, dive or dragon flight can share almost the whole opening with the first. Time the new part from a known branch. Keep repeat fishing, farming, flights, performances, optional combat practice and house arranging open-ended. [Another Dawn](../src/game/again.c) starts a separate road.
 
-## Scripted examples through 1.45
+## Scripted examples through 1.46
 
 Run `./build.sh trace` and `python3 tools/journey_time.py`. Each pair of controller steps advances 1/30 simulated second. The first home bell marker separates the columns.
 
@@ -27,6 +27,8 @@ Hammer reaches Talla’s letter at frame 48,407 of 50,655. Most of that route is
 These are two examples of what already knowing the route buys you. They include scripted waits, repeated checks and very fast page turns. They measure neither a shortest path nor the time to read a page. The [device recordings](PERFORMANCE.md) time presentation, which can run faster or slower than simulation. Summing tests would count shared roads repeatedly.
 
 The [fair](guide/thursday.md) has two town orders, three gold edges and a repeatable cottage show. Thursday uses 21,928 presented frames including the approach. The 321,885-frame Odyssey already includes another order and a home performance. Count shared opening and travel once and report repeats separately.
+
+[Long Table](guide/longtable.md) takes 10,130 presented frames including the lamps. Odyssey already knows the lamps and boards with old friends. It takes the other compass arrangement. The 329,371 frames in that recording include both the fair and this voyage. Neither route times a reader thinking about the case.
 
 ## What to record next
 

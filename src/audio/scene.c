@@ -253,6 +253,13 @@ Soundscape listenTo(const Game *g) {
         s.theme = M_ROUNDWEGO;
         s.wind = .2f + .02f * clamp(g->winds.speed, 0, 22) + .08f * fabsf(g->winds.drift);
         s.birds = 0;
+    } else if (aboardShip(a)) {
+        s.theme = M_OFFING;
+        s.birds = 0;
+        s.water = a == SHIP_DECK ? .46f : .17f;
+        s.wind = a == GALLEY ? .024f : g->page == SHIP_PAGE && g->helm.mode == SEA_RUN ? .42f : .14f;
+        if (a == GALLEY)
+            s.fire = .29f * nearSound(p, .12f, 6.65f, 7);
     } else if (a == NURSERY) {
         s.theme = p->school & WILLOW_ROOTS ? M_WILLOWS : M_SEEDGLASS;
         s.birds = 0;
@@ -587,7 +594,9 @@ Soundscape listenTo(const Game *g) {
             s.theme=M_BACKTOSHOW;
     }
     if (g->page == CASE_PAGE) {
-        if (g->file.kind == SALT_FILE)
+        if (g->file.kind == BEARING_FILE)
+            s.theme = p->passage & TRUE_NORTH ? M_OFFING : M_WEIGHER;
+        else if (g->file.kind == SALT_FILE)
             s.theme = p->thirdCup & MAUD_SAFE ? M_FOURTHSEAT : M_WEIGHER;
         else if (g->file.kind == PALACE_FILE)
             s.theme = g->file.mode == FILE_ROOM || g->file.mode == FILE_TEA || g->file.mode == FILE_VISIT ||

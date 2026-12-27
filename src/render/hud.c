@@ -587,6 +587,9 @@ void hud(Game *g) {
     case BRAID_PAGE:
         braidPanel(g);
         break;
+    case SHIP_PAGE:
+        shipPanel(g);
+        break;
     case THURSDAY:
         ticketPanel(g);
         break;

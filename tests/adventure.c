@@ -486,6 +486,7 @@ static void (*const checks[])(void) = {
     millraceChecks,
     hammerChecks,
     thursdayChecks,
+    shipChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -747,6 +748,9 @@ int main(int argc, char **argv) {
         marchWalk(true);
         keeperWalk(true, false);
         curtainWalk(true);
+    } else if (!strcmp(argv[2], "longtable")) {
+        ternWalk(false);
+        shipWalk(true);
     } else if (!strcmp(argv[2], "thursday")) {
         ternWalk(false);
         thursdayWalk(true);
@@ -1386,6 +1390,26 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[2], "relocate")) {
         assert(load(0, &g.p) == SLOT_MOVED && valid(&g.p));
         assert(dist(g.p.x - 10, g.p.z + 12) < 5 && g.p.gold == 61 && g.p.stored == 1);
+    } else if (!strcmp(argv[2], "tenderTicket")) {
+        assert(load(0, &g.p) == SLOT_READY && valid(&g.p));
+        assert(g.p.xp == 9947 && g.p.gold == 1026 && g.p.thursday == 0xa9f && !g.p.passage);
+        assert(samePages(finishedStories(&g.p), firstPages(69)));
+        assert(voyageOpen(&g.p) && !hasLead(&g.p, Q_VOYAGE) && !laterBegun(&g.p, Q_VOYAGE));
+        assert(writeSave(0, &g.p) && load(0, &g.p) == SLOT_READY);
+        resume(&g, g.p);
+        assert(copyLead(&g, Q_VOYAGE) == Q_VOYAGE && hasLead(&g.p, Q_VOYAGE));
+        trackQuest(&g, Q_VOYAGE);
+        assert(goal(&g)->site == SALT_TENDER && !g.p.passage);
+        g.p.x = 12;
+        g.p.z = -704;
+        assert(!shipVisit(&g, SALT_TENDER) && g.helm.mode == SEA_SIGN);
+        passageInput(&g, (Cmd){.hit = A});
+        assert(g.save && g.p.area == SHIP_DECK && g.p.passage == CASE_BEGUN);
+        finishSave(&g);
+        assert(g.card == CARD_OK && load(0, &g.p) == SLOT_READY);
+        assert(g.p.area == SHIP_DECK && g.p.passage == CASE_BEGUN && g.p.tracked == Q_VOYAGE);
+        assert(g.p.xp == 9947 && g.p.gold == 1026 && g.p.thursday == 0xa9f);
+        assert(g.p.hammer == 0xce0 && samePages(finishedStories(&g.p), firstPages(69)));
     } else if (!strcmp(argv[2], "towelTicket")) {
         assert(load(0,&g.p) == SLOT_READY && valid(&g.p));
         assert(g.p.xp==9852 && g.p.gold==1006 && g.p.hammer==0xce0 && !g.p.thursday);

@@ -343,6 +343,104 @@ static void fairWrites(const CardIssue expected[]) {
        "seven failures and retries each");
 }
 
+// Trip a different write stage for each of the changes that could strand
+// a traveler aboard, pay out again, or leave the compass in two places.
+// Use the same final inputs as the controller journey.
+static void shipWrites(const CardIssue expected[]) {
+    Game t;
+    init(&t);
+    t.slot = 2;
+    resume(&t, (Save){.hp = 100, .x = 12, .z = -704, .xp = 9986, .lamps = LAMPS_KEPT});
+    introduce(&t, BESS);
+    assert(metBefore(&t.p, BESS));
+    Save before = t.p;
+    for (int action = 0; action < 10; action++) {
+        Save after = {0};
+        if (action == 1) {
+            before.area = GALLEY;
+            before.x = -2.73f;
+            before.z = -.72f;
+            before.hp = 61;
+        }
+        if (action == 2 || action == 9) {
+            before.area = SHIP_DECK;
+            before.x = 0;
+            before.z = -11.25f;
+        }
+        if (action == 4) {
+            // Plum, the lights, the spoons and the pin, then the lift.
+            before.passage |= (15u << 1) | KEPT_COURSE | IRON_DRAW | GUESSED_WEIGHT |
+                              (CASE_NOTE << SHAFT_RAIL);
+            before.area = GALLEY;
+            before.x = -2.73f;
+            before.z = -.72f;
+        }
+        if (action == 6) {
+            before.area = SHIP_DECK;
+            before.x = 0;
+            before.z = -11.25f;
+        }
+        if (action == 8) {
+            before.area = GALLEY;
+            before.x = -2.73f;
+            before.z = -.72f;
+        }
+        for (int i = FULL; i <= DIRECTORY_SYNC; i++) {
+            assert(valid(&before) && writeSave(2, &before));
+            resume(&t, before);
+            t.page = SHIP_PAGE;
+            unsigned key = A;
+            if (action == 0) {
+                assert(!shipVisit(&t, SALT_TENDER) && t.helm.mode == SEA_SIGN);
+            } else if (action == 1) {
+                t.helm = (ShipWatch){.mode = SEA_STEW, .recipe = 18};
+                key = X;
+            } else if (action == 2) {
+                int lines = turnRope(turnRope(0, 1), 1);
+                t.helm = (ShipWatch){.mode = SEA_HALYARDS, .sign = lines, .choice = 2};
+            } else if (action == 4) {
+                t.helm = (ShipWatch){.mode = SEA_LIFT, .height = 2, .brick = 1, .trial = 3};
+            } else if (action == 5) {
+                t.helm = (ShipWatch){.mode = SEA_SET, .load = 1};
+            } else if (action == 8) {
+                t.helm = (ShipWatch){.mode = SEA_TABLE, .load = shipSupper(&t.p), .choice = 1};
+            } else if (action == 9) {
+                t.helm.mode = SEA_LEAVE;
+            } else {
+                int leg = action == 3 ? 0 : action - 5;
+                t.helm = (ShipWatch){.mode = SEA_RUN, .leg = leg, .mark = 3,
+                                     .step = SEA_PACE - 1, .course = buoyCenter(leg, 2)};
+                t.helm.trim = buoyCenter(leg, 3) - helmGoal(&t.helm);
+                assert(abs(t.helm.trim) <= SEA_TRIM);
+            }
+            passageInput(&t, (Cmd){.hit = key});
+            after = t.p;
+            assert(t.save == 1 && valid(&after));
+            assert(after.passage != before.passage || after.area != before.area);
+            assert(after.xp == 9986 + (action >= 2 ? 20 : 0) + (action >= 7 ? 85 : 0));
+            failure = i;
+            finishSave(&t);
+            assert(!t.saved && t.card == (i == DIRECTORY_SYNC ? CARD_IO : expected[i]));
+            failure = OK;
+            Save disk;
+            assert(load(2, &disk) == SLOT_READY);
+            const Save *kept = disk.area == after.area && disk.passage == after.passage ? &after : &before;
+            assert(kept == &before || i == DIRECTORY_SYNC);
+            assert(disk.passage == kept->passage && disk.area == kept->area &&
+                   disk.xp == kept->xp && disk.hp == kept->hp && disk.tracked == kept->tracked);
+            t.save = 3;
+            finishSave(&t);
+            assert(t.card == CARD_OK && load(2, &disk) == SLOT_READY);
+            assert(disk.passage == after.passage && disk.area == after.area &&
+                   disk.xp == after.xp && disk.hp == after.hp && disk.tracked == after.tracked);
+        }
+        before = after;
+    }
+    assert(before.area == FIELD && (before.passage & BOW_COMPASS) &&
+           (before.passage & (SAILOR_STORY << 1)) && completed(&before, Q_VOYAGE));
+    puts("PASS the tender, soup, rig, three watches, proof, repair, supper and return through seven failures and retries each");
+}
+
 int main(int argc, char **argv) {
     assert(argc == 2 && !chdir(argv[1]) && storage("."));
     world();
@@ -1140,6 +1238,7 @@ int main(int argc, char **argv) {
     schoolWrites(expected);
     forgeWrites(expected);
     fairWrites(expected);
+    shipWrites(expected);
     timedWrites();
     puts("PASS isolated profiles, ENOSPC, short write, fsync failure, denied rename, future "
          "schema, bad CRC");

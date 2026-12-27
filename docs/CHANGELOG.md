@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.46 · A Ship with a Kitchen** | [Join Brim, Bosun Plum and Nip](guide/longtable.md). Set the flags, make supper, solve North by Soup and steer by the lights. [See the ship](gallery/far-shore.md) · [Checks](archive/releases/1.46.md) |
 | **1.45 · The Traveling Fair** | [Give Knot a seat](guide/thursday.md), send the fair to two towns in either order and [play it again at home](shots/thursday/musicBox.mp4). |
 | **1.44b · The Way Between** | [Keep a road ready](archive/releases/1.44b.md) at a waybell and while choosing a traveler. Less to upload when revisiting familiar places. |
 | **1.44a · The Second Hammer** | [Try Willow or Horn](guide/hammer.md). Light an arrow, remember a second preparation, take the inspection walk or catch three blows in Owlhold. [Checks, fixes and migration](archive/releases/1.44a.md) |

@@ -12,6 +12,8 @@ The [schools](magic.md) use 0x200083 before both clocks. Require actual visits a
 
 [The fair ticket](../../src/game/thursday.h) uses 0x20008b. Validate Knot’s rescue, each gold edge against its stamp, the town, leader, completed parade, wave and later conversations. Keep the game in progress out of the save. Leave 0x20008c as a reader probe. [Failures](../../tests/failures.c) check the decision and its reward through every write stage.
 
+[The Long Table](../../src/game/passage.h) adds a 27-bit word at 0x20008d. Keep 0x20008c unknown. [Check](../../src/game/bearing.c) the lamps, boarding, dinner, completed watches and the evidence behind each comparison. Losing a bearing during a watch cannot cost an earlier leg. The tiller, moving counterweight and questions still open on the page belong to the current visit.
+
 ## Commit path
 
 1. A simulation change raises a save request. [finishSave](../../src/game/loop.c) indexes the book and takes a safe profile snapshot. The snapshot must be safe to resume after a ride, trip, fight or puzzle is interrupted.

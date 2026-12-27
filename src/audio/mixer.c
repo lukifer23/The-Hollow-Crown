@@ -389,6 +389,10 @@ static void effect(Mixer *m, const Game *g) {
     case OTTER_CHIRP:
         fx(m, S_OTTERS, 60, .19f);
         break;
+    case NIP_PORT:
+    case NIP_STARBOARD:
+        fx(m, id == NIP_PORT ? S_PORT : S_STARBOARD, 60, .159f);
+        break;
     case CURTSEY_PIPE:
         fx(m, S_WADER, 60, .16f);
         break;

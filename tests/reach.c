@@ -87,7 +87,7 @@ static void floodLayout(int area, float startZ, int chair) {
     g.p.city = CITY_BITS;
     g.p.minuteCase = CASE_BEGUN;
     g.p.trials = YARD_ENTERED;
-    if (area == WEIGH_HOUSE)
+    if (area == WEIGH_HOUSE || aboardShip(area))
         g.p.lamps = LAMPS_KEPT;
     g.p.table = TABLE_BITS & ~RETURNED_HOURS;
     g.p.again = SECOND_DAWN;
@@ -139,6 +139,13 @@ static void floodLayout(int area, float startZ, int chair) {
         g.p.x = x;
         g.p.z = z;
         int site = nearest(&g);
+        if (area == FIELD && !reached[SALT_TENDER] && fabsf(x-sites[SALT_TENDER].x) < TALK_RANGE &&
+            fabsf(z-sites[SALT_TENDER].z) < TALK_RANGE) {
+            int lamps = g.p.lamps;
+            g.p.lamps = LAMPS_KEPT;
+            reached[SALT_TENDER] = !occupied(&g, area, x, z, .32f) && nearest(&g) == SALT_TENDER;
+            g.p.lamps = lamps;
+        }
         // Try each cord with the cart in residence, from the original
         // connected ground. A traveling fair cannot open a shortcut.
         for (int i = TIN_SALT; i <= TIN_ECHO; ++i)
@@ -556,6 +563,8 @@ void reachChecks(void) {
     flood(WEIGH_HOUSE, -6.783f);
     flood(DROWNED_STAGE, -9.44f);
     flood(NURSERY, -13.25f);
+    flood(SHIP_DECK, -11.25f);
+    flood(GALLEY, -.72f);
     flood(DARK_BIT, -17.5f);
     floodLayout(GULLY, -15, 1);
     for (int k = 0; k < HOLLOWS; k++)

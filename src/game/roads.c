@@ -142,7 +142,24 @@ static const Task *homesWay(int from, int to) {
     return in + wanted;
 }
 
+bool aboardShip(int area) {
+    return area == SHIP_DECK || area == GALLEY;
+}
+
 const Task *roadTo(int from, int to) {
+    static const Task board = {0, SALT_TENDER, "The tender at Saltwake"};
+    static const Task returnShore = {0, SHIP_STERN, "Return to Saltwake"};
+    static const Task meals = {0, SHIP_STAIR, "Down to the galley"};
+    static const Task deck = {0, GALLEY_STAIR, "Up to the deck"};
+    if (from == GALLEY && to != from)
+        return &deck;
+    if (from == SHIP_DECK && to != from)
+        return to == GALLEY ? &meals : &returnShore;
+    if (aboardShip(to) && from != to) {
+        if (from == FIELD)
+            return &board;
+        to = FIELD;
+    }
     static const Task seedDoor = {0, SEED_DOOR, "The nursery at Osier"};
     static const Task seedExit = {0, NURSERY_OUT, "Back to the shore"};
     if (from == NURSERY && to != from)

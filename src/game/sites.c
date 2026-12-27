@@ -114,6 +114,8 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [SORTING_ROOM] = {"The Sorting Office", OFFICE_WIDE, OFFICE_DEEP, true},
                              [OLD_ROAD] = {"The Old Post Road", ROAD_WIDE, ROAD_DEEP, false},
                              [NURSERY] = {"The willow nursery", 13, 16, true},
+                             [SHIP_DECK] = {"The Long Table", 6, 14, true},
+                             [GALLEY] = {"The galley", 5, 10, true},
                              [DROWNED_STAGE] = {"The drowned stage", 11, 12, true},
                              [WEIGH_HOUSE] = {"The Weigh House", 9, 9, true},
                              [DRILL_YARD] = {"The West Yard", 9, 9, true},
@@ -959,6 +961,22 @@ const Site sites[SITES] = {
     [FOX_DEN] = {SNOW_FAIR, -13.78f, 11.26f, 0xffb462, "Something stirring", ""},
     [YARD_GATE] = {OWLHOLD, -8.84f, 7.12f, 0xf7c077, "The west yard   /   Warden trials", ""},
     [DRILL_OUT] = {DRILL_YARD, 0, -8.48f, 0xffc55e, "Back into Owlhold", ""},
+    [SALT_TENDER] = {FIELD, 12.f, -705.f, 0x9bf7fa, "Tender to the Long Table", ""},
+    [SHIP_STERN] = {SHIP_DECK, 0, -13.15f, 0xf9c66f, "Return to Saltwake", ""},
+    [SHIP_WHEEL] = {SHIP_DECK, 0, -7.85f, 0xffd57c, "Take the wheel", ""},
+    [BINNACLE] = {SHIP_DECK, -3.77f, -6.72f, 0xb3f9ee, "The compass", ""},
+    [SHIP_LOG] = {SHIP_DECK, 3.91f, -8.4f, 0xffcf7e, "The log  /  Casebook", ""},
+    [SHIP_PLUM] = {SHIP_DECK, 3.79f, -2.1f, 0xe6b5fe, "Bosun Plum", ""},
+    [SHIP_STAIR] = {SHIP_DECK, -4.16f, -.72f, 0xffce71, "Down to the galley", ""},
+    [HALYARDS] = {SHIP_DECK, -2.57f, 5.1f, 0xffbb68, "Raise the sails", ""},
+    [FIRST_NIP] = {SHIP_DECK, 4.08f, 6.12f, 0xff9d6f, "Nip  /  First mate", ""},
+    [LEADING_LIGHTS] = {SHIP_DECK, 0, 11.42f, 0xcaddff, "Look over the bow", ""},
+    [GALLEY_STAIR] = {GALLEY, -3.55f, -.72f, 0xffcf91, "Up to the deck", ""},
+    [LIFT_RAIL] = {GALLEY, -3.77f, -6.72f, 0xf8ca75, "The dinner lift", ""},
+    [GALLEY_BRIM] = {GALLEY, 3.45f, 4.3f, 0xffb66a, "Brim  /  Cook", ""},
+    [STUCK_SPOONS] = {GALLEY, -.18f, -7.63f, 0xbddfff, "Look at the cutlery", ""},
+    [MESS_POT] = {GALLEY, .12f, 5.26f, 0xff9963, "Cook at the stove", ""},
+    [BUILDERS] = {GALLEY, 1.59f, -3.61f, 0xbff6af, "Supper  /  The ship's roll", ""},
     [TIN_SALT] = {FIELD, 49.5f, -577.f, 0xffad53, "The traveling fair  /  Saltwake", ""},
     [TIN_BUN] = {FIELD, -14.6f, -3.6f, 0xffad53, "The traveling fair  /  Brindlewick", ""},
     [TIN_ECHO] = {BELLBOUGH, -4.f, 17.f, 0xffad53, "The traveling fair  /  Bellbough", ""},
@@ -1830,5 +1848,5 @@ Site liveSite(const Game *g, int id) {
     return s;
 }
 bool openAir(int area) {
-    return area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == OSIER_TOWN || area == SNOW_FAIR || area == HOP_HILL || area == OLD_ROAD || area == WARM_ROCK || area == BACK_YARD || area == HIGH_TIDE || hollowOf(area) >= 0;
+    return area == SHIP_DECK || area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == OSIER_TOWN || area == SNOW_FAIR || area == HOP_HILL || area == OLD_ROAD || area == WARM_ROCK || area == BACK_YARD || area == HIGH_TIDE || hollowOf(area) >= 0;
 }

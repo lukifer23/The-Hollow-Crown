@@ -20,6 +20,7 @@
 #include "millrace.h"
 #include "hammer.h"
 #include "thursday.h"
+#include "passage.h"
 #include "whatnext.h"
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
@@ -164,7 +165,8 @@ enum {
     GREEN_PAGE,  // Under the Green Water
     MILL_PAGE,   // Three Schools of Magic
     WORKSHOP,    // Talla, preparations and the loose hammer
-    THURSDAY    // Knot and the traveling fair
+    THURSDAY,   // Knot and the traveling fair
+    SHIP_PAGE   // A ship with a kitchen
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -238,6 +240,7 @@ enum {
     Q_SCHOOL = 66,
     Q_HAMMER = 67,
     Q_THURSDAY = 68,
+    Q_VOYAGE = 69,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -337,6 +340,8 @@ enum {
     CRUNCH,
     PLOP, // Something's gone in the pot
     BLORP,
+    NIP_PORT,     // One whistle from the bow
+    NIP_STARBOARD, // Two
     BAND_NOTE // Whichever one it is, on whatever you're holding. See band.h
 };
 // These IDs are part of the persistent world format.
@@ -470,6 +475,8 @@ enum {
     WEIGH_HOUSE = 126, // In the drying house at Saltwake
     DROWNED_STAGE = 127, // Through the actors’ stair under Osier
     NURSERY = 128, // Behind the east bank of Osier
+    SHIP_DECK = 129,
+    GALLEY = 130,
     AREAS
 };
 typedef struct {
@@ -1327,7 +1334,10 @@ enum {
     SLUICE_TABLE, WHORL, WILLOW_BANK, APPLE_PIP, STEAM_VALVE, LAMP_STEPS,
     HAMMER_TREAD,
     TIN_SALT, TIN_BUN, TIN_ECHO,
-    LAST_SITE = TIN_ECHO,
+    SALT_TENDER, SHIP_STERN, SHIP_WHEEL, BINNACLE, SHIP_LOG, SHIP_PLUM,
+    SHIP_STAIR, HALYARDS, FIRST_NIP, LEADING_LIGHTS, GALLEY_STAIR,
+    LIFT_RAIL, GALLEY_BRIM, STUCK_SPOONS, MESS_POT, BUILDERS,
+    LAST_SITE = BUILDERS,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1665,6 +1675,7 @@ typedef struct {
     Whorl shell;
     Workshop bench;
     Thursday midway;
+    ShipWatch helm;
     Casts magic;
     NightWalk nightWalk;
     int folioView;
@@ -2040,6 +2051,32 @@ bool laterBegun(const Save *p, int quest);
 int mailCount(const Save *p);
 bool schoolOpen(const Save *p);
 bool validSchool(const Save *p);
+bool voyageOpen(const Save *p);
+bool validVoyage(const Save *p);
+bool aboardShip(int area);
+bool bearingReady(const Save *p);
+const Chapter *voyageChapter(const Save *p);
+const Task *voyageTask(const Save *p, int quest);
+const char *voyageHint(const Save *p, int quest);
+const char *voyageAsk(Game *g, int site);
+const char *shipVisit(Game *g, int site);
+extern const CaseNote bearingNotes[BEARING_NOTES];
+void bearingFile(Game *g, bool fromBook);
+void bearingInput(Game *g, Cmd c);
+int bearingMatch(int a, int b);
+const char *bearingText(const Game *g);
+void takeBearing(Game *g, int row);
+void passageInput(Game *g, Cmd c);
+void embarkMode(Game *g, int mode);
+void conningInput(Game *g, Cmd c);
+int buoyCenter(int leg, int mark);
+int buoyStream(int leg, int mark);
+int helmGoal(const ShipWatch *t);
+float keelX(const ShipWatch *t);
+int shipSupper(const Save *p);
+const char *menuAboard(int dish);
+int turnRope(int state, int pull);
+int needleAngle(const ShipWatch *t);
 bool thursdayOpen(const Save *p);
 bool midwayCanMarch(const Save *p);
 bool hasMusicBox(const Save *p);

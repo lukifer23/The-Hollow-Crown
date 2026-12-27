@@ -163,6 +163,7 @@ static void compare(const Save *p, const Save back) {
     CHECK(hammer);
     CHECK(spare);
     CHECK(thursday);
+    CHECK(passage);
     CHECK(winds);
     CHECK(kinds);
     CHECK(warm);
@@ -331,7 +332,8 @@ static void measured(Save p) {
     v.yard.mode = YARD_PAUSE;
     v.bench.mode = FLOOR_REST;
     v.midway.mode = TIN_BREAK;
-    int stopped[] = {TITLE, CREATE, PAUSE, OPTIONS, YARD_PAGE, WORKSHOP, THURSDAY, MILL_PAGE, GREEN_PAGE, ROOT_RUN};
+    v.helm.mode = SEA_STOP;
+    int stopped[] = {TITLE, CREATE, PAUSE, OPTIONS, YARD_PAGE, WORKSHOP, THURSDAY, SHIP_PAGE, MILL_PAGE, GREEN_PAGE, ROOT_RUN};
     for (int i = 0; i < COUNT(stopped); i++) {
         v.page = stopped[i];
         v.shelf.settings = true;

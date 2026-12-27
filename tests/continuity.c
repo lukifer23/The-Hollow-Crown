@@ -299,6 +299,12 @@ static void foxSideTrip(void) {
                 t.p.um = id == Q_UM ? ASKED_UM : id == Q_SKYFUL ? (SAW_CUPBOARD * 2 - 1) | FOUND_NINTH | NINTH_UP : 0;
                 t.p.skyful = id == Q_SKYFUL ? ASKED_SKY : 0;
             }
+            if (id == Q_VOYAGE) {
+                introduce(&t, BESS);
+                t.save = 0;
+                t.p.lamps = LAMPS_KEPT;
+                t.p.passage = CASE_BEGUN;
+            }
             if (id == Q_THURSDAY) {
                 t.p.calls = (1u << TANGLE) | KNOT_DONE;
                 t.p.thursday = KNOT_TICKET;
@@ -396,6 +402,9 @@ static void foxSideTrip(void) {
                 t.p.placesRead |= 1 << SHAREHOUSE;
             if (id == Q_FLEET)
                 t.p.works |= DRIFT_LIFTED | BOTH_SEALS | ROLL_READ | OSIER_FLOW;
+            // The traveler left the tracked story to fly over Blackroot.
+            // Set prerequisites above, never the location of the petal.
+            assert(t.p.area == BLACKROOT);
             int chosen = pin ? mapLandmark(&t.p, 1) + 1 : 0;
             assert(!pin || (chosen > 0 && landmarks[chosen - 1].site == OLD_TREE));
             t.pin = chosen;

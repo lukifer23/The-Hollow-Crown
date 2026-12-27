@@ -47,6 +47,7 @@ const char *questTitle(int i) {
         [Q_WARM] = "Warm Rock",
         [Q_KINDS] = "Six Kinds of Dragon",
         [Q_WINDS] = "Wings and Weather",
+        [Q_VOYAGE] = "A ship with a kitchen",
         [Q_THURSDAY] = "The traveling fair",
         [Q_HAMMER] = "The second hammer",
         [Q_SCHOOL] = "Three Schools of Magic",
@@ -91,6 +92,11 @@ const Task *questStep(const Game *g, int quest) {
         return roadTo(BRIAR, FIELD);
     if (p->area == THORNWILD)
         return huntTask(p);
+    if (aboardShip(p->area)) {
+        if (quest == Q_VOYAGE && !completed(p, quest))
+            return voyageTask(p, quest);
+        return roadTo(p->area, FIELD);
+    }
     if (p->area == NURSERY || (quest == Q_SCHOOL && p->area == OSIER_TOWN)) {
         if (quest == Q_SCHOOL && !completed(p, quest))
             return schoolTask(p, quest);
@@ -237,7 +243,7 @@ static const Task *errand(const Game *g) {
     if (workSlot(g) >= 0 && (outside(g->p.area) || g->p.area == OWLHOLD || g->p.area == CHOIR ||
                              g->p.area == ROADHOUSE || g->p.area == EMBERFALL || g->p.area == LISTENING_MINE ||
                              g->p.area == UNDERDEEP || g->p.area == PILLOW || g->p.area == GLASS_COAST || g->p.area == TIDE_CAVES || g->p.area == OBSERVATORY ||
-                             g->p.area == NURSERY || g->p.area == DROWNED_STAGE || g->p.area == WEIGH_HOUSE || g->p.area == DRILL_YARD || g->p.area == WEST_ROOM || g->p.area == KINGS_REST || g->p.area == LONG_HALL || g->p.area == SUN_LOFT || g->p.area == ROUND_ROOM || g->p.area == SUN_STORE || houseOf(g->p.area) >= 0 || callOf(g->p.area) >= 0 || ownRoom(g->p.area) ||
+                             aboardShip(g->p.area) || g->p.area == NURSERY || g->p.area == DROWNED_STAGE || g->p.area == WEIGH_HOUSE || g->p.area == DRILL_YARD || g->p.area == WEST_ROOM || g->p.area == KINGS_REST || g->p.area == LONG_HALL || g->p.area == SUN_LOFT || g->p.area == ROUND_ROOM || g->p.area == SUN_STORE || houseOf(g->p.area) >= 0 || callOf(g->p.area) >= 0 || ownRoom(g->p.area) ||
                              signedDanger(g->p.area)))
         return workTask(g, workSlot(g));
     // Somebody in one of the old rooms under the vale. Their way down is a
@@ -372,6 +378,8 @@ const char *hintFor(const Game *g, int quest) {
     if (p->area == SNOW_FAIR)
         return p->made & FEASTED ? "The fair's staying as long as the snow does. Every game's free, and you can ring for supper whenever you like."
                                  : "Three lanterns to win, and three to make in the shed. Hang all six on the great tree, put five things on the table, and ring for supper.";
+    if (quest == Q_VOYAGE && voyageOpen(p))
+        return voyageHint(p,quest);
     if (quest == Q_THURSDAY && thursdayOpen(p))
         return thursdayHint(p, quest);
     if (quest == Q_HAMMER && yardOpen(p))
@@ -1123,6 +1131,10 @@ void journalInput(Game *g, Cmd c) {
     if (d)
         g->hint = 0;
     if (g->bookTab == QUESTS) {
+        if ((h & Y) && g->row == Q_VOYAGE && (g->p.passage & ADRIFT)) {
+            bearingFile(g, true);
+            return;
+        }
         if ((h & Y) && g->row == Q_THIRD && g->p.thirdCup) {
             cupFile(g, true);
             return;

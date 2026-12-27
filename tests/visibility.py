@@ -149,6 +149,13 @@ compare("thursday", ("aTicketOnATowel fishOverTheNets theFirstCord noViewAtAll s
                      "youGoFirst theBestSeat theAudience tellTheButtons").split())
 
 
+compare("longtable", ("lastBoatOut aPlaceAtDinner theLongTable theReturnRope withAKitchen everyTown "
+                      "noClovesWithFish shipSupper firstWatch missedTheChannel acrossTheTide northBySoup "
+                      "pinInTheAir aStoneAndTwoBells halfwayUp withTheStone weightBelow aCommonBrick whereNorthLives "
+                      "roundTheSpit homeWater aSeatAtSea learningTheDark nightHelm fourPlacesSet "
+                      "afterTheWashingUp").split())
+
+
 def check(route, names, folder=None):
     args = dict(route=f"build/{route}.txt", index=f"build/{route}-points.txt")
     if folder is None:

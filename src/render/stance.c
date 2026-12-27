@@ -246,7 +246,11 @@ static void cloth(Joint *j, const Pose *p, float step) {
     if (p->evading)
         wind += .238f * sinf(PI * p->evadeAge / EVADE_TICKS);
     float trail = wind + .108f * fabsf(step) + .316f * p->airborne + p->land * .21f;
-    if (p->seated)
+    // On a bench let the cloak fall over the back. Keep the lift for
+    // saddle clearance and for the brake levers of the moving cart.
+    if (p->atTable && !p->brakes && !p->riding && !p->reading)
+        trail = .173f + .018f * p->breath;
+    else if (p->seated)
         trail += p->riding
                      ? .501f + p->speed * .55f - .369f * p->lean + .066f * sinf(p->elapsed * 13)
                      : .87f + .27f * p->speed + .095f * sinf(p->elapsed * 9);

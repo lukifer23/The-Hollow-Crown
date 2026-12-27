@@ -103,6 +103,11 @@ phrases = {
     "coatbuttons": ("G D Em C", "d . g b a g / f# a . d - . / g b e . g b / C - b g . ."),
     "slipjig": ("C G Am D", "e g C . g e / d g . b a g / a . c e a C / A . F# D - ."),
     "sitinfront": ("Em C D G", "b . e g . b / C g e . . g / a - d f# a . / g - - . . ."),
+    # The two lights stay one above the other. The lower voice keeps
+    # rowing while the reed crosses it, then the crew sing together.
+    "searoom": ("Dm F C G", "d - a d f . / c . a - f c / e g . e c . / d - g a b ."),
+    "headway": ("C Em Am G", "C - a g e g / b . g - e b / a e c . e a / g - . d g ."),
+    "shoreward": ("Am Dm G C", "a - e a c e / f a . d f . / g d b - g e / c - - . . ."),
     "nautilus": ("Em Am Dm Em", "b e . g b g / a . c e . a / d f a d . f / e g . b e ."),
     "whipcoil": ("Am G F Em", "c a e . e a / b . d g b . / a c . f a c / b g e . . ."),
     "newtree": ("C F Dm G", "c e . g - . / f a . c . f / d . f a . d / g - b d b g"),
@@ -466,6 +471,7 @@ pieces = [
     ("SEEDGLASS", 84, "harp", "bell", "panedrop dewline _panedrop panedrop _dewline dewline"),
     ("NAUTILUS", 126, "bass", "reed", "nautilus whipcoil _nautilus whipcoil _whipcoil nautilus nautilus whipcoil"),
     ("BUTTONROW", 148, "lute", "reed", "coatbuttons slipjig _coatbuttons sitinfront coatbuttons _slipjig slipjig sitinfront"),
+    ("OFFING", 107, "reed", "lute", "searoom headway _searoom shoreward headway _headway searoom shoreward"),
     ("WILLOWS", 80, "viol", "harp", "newtree cuttings _newtree _cuttings newtree cuttings"),
     ("PULL", 93, "lute", "harp", "lampskein turnpegs _lampskein turnpegs lampskein _turnpegs"),
     ("ONEBOOT", 113, "bell", "viol", "squareshoe _squareshoe foxecho _foxecho squareshoe foxecho"),
@@ -666,6 +672,9 @@ def arrange(theme, tempo, strings, lead, steps):
             if theme == "GULLY":
                 emit(t+1.03, "wood", 64, .5, .075)
                 emit(t+4.03, "wood", 64, .5, .066)
+            if theme == "OFFING" and measure == 1:
+                emit(t+.02, "wood", 51, .48, .063)
+                emit(t+3.04, "wood", 57, .51, .049)
             if theme == "BUTTONROW" and measure == 3:
                 emit(t+4.04, "wood", 61, .56, .098)
                 emit(t+5.04, "wood", 68, .51, .092)

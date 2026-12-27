@@ -236,6 +236,17 @@ def roadside():
     bake("plop",.49,plop,attack=.004)
 
 
+def boatswain():
+    # Same first breath. A second one after a distinct gap means right.
+    def pip(t):
+        if t < 0 or t >= .126:
+            return 0
+        a = tau * (1090*t + 127*t*t - .88*sin(31*t))
+        return (sin(a) + .117*sin(2*a) + .037*sin(3*a))*sin(pi*t/.126)**.63
+    bake("port", .15, pip, attack=.005, tail=.024)
+    bake("starboard", .343, lambda t: pip(t) + .95*pip(t-.193), attack=.005, tail=.024)
+
+
 def emit():
     assert len(samples)*2 < 1280*1024
     folder = Path("build")
@@ -262,4 +273,5 @@ if __name__ == "__main__":
     creatures()
     hillside()
     roadside()
+    boatswain()
     emit()

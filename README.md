@@ -16,17 +16,15 @@ The bellkeeper has been waiting his whole life for this morning. Ask him what wo
 |---|---|---|
 | ![A dragon and rider following a red kite above the mountains](docs/shots/crosswinds/aRedBow.jpg) | ![A clockwork fox on Bobbin’s workbench](docs/shots/pockets/restOfMe.png) | ![Rattlefin sweeps the boards in the drowned theater](docs/shots/footlights/aFanOfReeds.png) |
 
-Follow **69 stories** and meet **140 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The main stories have peaceful ways through. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
+Follow **70 stories** and meet **140 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The main stories have peaceful ways through. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
 
 ## What's new
+
+**1.46 · A Ship with a Kitchen.** The needle swung round to the north. The two lights off the bow didn’t move an inch. [Take a watch](docs/guide/longtable.md) on the Long Table, test a theory with a spoon and [stay for supper](docs/gallery/far-shore.md#four-places-at-dinner).
 
 **1.45 · The Traveling Fair.** Knot always leads the parade. Just once, he’d like to see it. [Catch three socks](docs/guide/thursday.md), serve tea to a goose and take a pair of boots dancing. [Watch the parade](docs/shots/thursday/threeTowns.mp4) or [wind up the little one at home](docs/shots/thursday/musicBox.mp4).
 
 **1.44b · The Way Between.** Heading home from the mill? The waybell can now keep the road to Windmere ready. [See where the trip got quicker](docs/archive/releases/1.44b.md#where-time-went).
-
-**1.44a · The Second Hammer.** There’s one hammer in Dot’s practice hall, so why does the floor knock twice? [Take a look underneath](docs/guide/hammer.md), try a different bow at Talla’s bench or [watch both ways through](docs/shots/hammer/twoAnswers.mp4). Keep a spare set of gear and magic for the next long walk.
-
-**1.44 · Three Schools of Magic.** The sun has come up and the wheel at Osier is running backwards. Cress has two thousand trees to save. Ask Joss about ice, borrow a pan from Tuck and learn [what a root can do](docs/guide/millrace.md). You can fix the wheel without waking its keeper. Or you can ask him to fight.
 
 [Release notes](docs/CHANGELOG.md) · [What passed and on which device](docs/VALIDATION.md) · [What’s next](docs/ROADMAP.md)
 

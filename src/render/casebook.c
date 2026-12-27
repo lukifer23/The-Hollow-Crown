@@ -17,10 +17,10 @@ static void notebook(const Game *g) {
     const FileView *f = &g->file;
     bool pair = f->mode == FILE_PAIR;
     const CaseNote *clues = cluesFor(f->kind);
-    unsigned bits = f->kind==SALT_FILE ? p->thirdCup : f->kind==PALACE_FILE ? p->minuteCase : p->riverCase;
+    unsigned bits = f->kind==BEARING_FILE ? p->passage : f->kind==SALT_FILE ? p->thirdCup : f->kind==PALACE_FILE ? p->minuteCase : p->riverCase;
     panel(16, 14, 608, 399);
     icon(32, 27, 35, I_BOOK, GOLD);
-    label(79, 26, 1, GOLD, "%s", f->kind==SALT_FILE ? "The third cup" : f->kind==PALACE_FILE ? "Five to Midnight" : "The River in a Box");
+    label(79, 26, 1, GOLD, "%s", f->kind==BEARING_FILE ? "North by soup" : f->kind==SALT_FILE ? "The third cup" : f->kind==PALACE_FILE ? "Five to Midnight" : "The River in a Box");
     label(455, 31, 0, TEAL, "%d of %d notes",
           __builtin_popcount(bits / CASE_NOTE & CASE_NOTES), RIVER_NOTES);
     rect(32, 72, 576, 2, 0x9b7854, 245);
@@ -43,15 +43,16 @@ static void notebook(const Game *g) {
     bool got = (bits & (CASE_NOTE << row)) != 0;
     int drawing[] = {I_PEOPLE,I_TEA,I_MEND,I_MOON,I_SUN,I_SPARK};
     int clock[] = {I_CROWN,I_LOCK,I_STOVE,I_MEND,I_PEOPLE,I_PIN};
+    int ship[] = {I_PEOPLE,I_LAMP,I_PIN,I_TEA,I_BELL,I_MEND};
     int tea[] = {I_TEA,I_PEOPLE,I_BOOK,I_LAMP,I_SPARK,I_BELL};
-    icon(296, 97, 30, got ? (f->kind==SALT_FILE ? tea : f->kind==PALACE_FILE ? clock : drawing)[row] : I_COMPASS, 0x6a3842);
+    icon(296, 97, 30, got ? (f->kind==BEARING_FILE ? ship : f->kind==SALT_FILE ? tea : f->kind==PALACE_FILE ? clock : drawing)[row] : I_COMPASS, 0x6a3842);
     label(333, 99, 0, 0x6a3842, "%s", got ? clues[row].tab : "Where to look");
     rect(298, 133, 288, 2, 0xb78b64, 210);
     paragraph(got ? clues[row].note : clues[row].lead, 298, 144, 292, INK);
     if (pair)
         label(35, 346, 0, GOLD, "Match with    /    %s", clues[f->first].tab);
     else {
-        static const char *const labels[][3] = {{"Route", "Key", "Sugar"}, {"Star", "Brass", "Post"}, {"Time", "Door", "Lift"}};
+        static const char *const labels[][3] = {{"Route", "Key", "Sugar"}, {"Star", "Brass", "Post"}, {"Time", "Door", "Lift"}, {"Course","Iron","Bells"}};
         _Static_assert(COUNT(labels)==CASE_KINDS, "labels for all casebooks");
         for (int i = 0; i < 3; ++i) {
             bool made = bits & (CASE_ROUTE << i);
@@ -60,6 +61,8 @@ static void notebook(const Game *g) {
         }
     }
     label(36, 378, 0, TEAL, "%s", pair ? "B   Unpin" :
+          f->kind==BEARING_FILE ? bits & TRUE_NORTH ? "X   A true bearing" :
+          bits & GUESSED_WEIGHT ? "X   Test the theory" : "X   What turned north?" :
           f->kind==SALT_FILE ? bits & DOOR_HUNG ? "X   The invitation" :
           bits & FOUND_HOIST ? "X   Read the notes" : "X   Where is Maud?" :
           f->kind==PALACE_FILE ? bits & MINUTE_DONE ? "X   Read the letter" :
@@ -223,6 +226,18 @@ void filePanel(const Game *g) {
     }
     if (f->mode == FILE_NOTES || f->mode == FILE_PAIR) {
         notebook(g);
+        return;
+    }
+    if (f->kind==BEARING_FILE) {
+        panel(20, 33, 600, 377);
+        label(-320, 55, 1, GOLD, "%s", f->mode==FILE_PROOF ? "The pieces fit" : "North by soup");
+        icon(296, 101, 48, I_COMPASS, TEAL);
+        paragraph(bearingText(g), 54, 173, 533, CREAM);
+        if (f->mode==FILE_NAME) {
+            static const char *const answers[] = {"The wheel", "The weight", "The soup"};
+            choices(answers, COUNT(answers), f->point);
+        } else
+            strip("A   Back to the notes");
         return;
     }
     if (f->kind==SALT_FILE) {

@@ -10,7 +10,7 @@ int questIcon(int id) {
         I_SHIELD, I_BOOK,    I_BOW,  I_PEOPLE, I_LEAF, I_BLOOM, I_COMPASS, I_BOOK,  I_LAMP,
         I_SUN,    I_BLOOM,   I_PAW,  I_PEOPLE, I_LAMP, I_SPARK, I_TEA,     I_PAW,   I_CROWN,
         I_LAMP,   I_COMPASS, I_SUN,  I_SHIELD, I_LAMP, I_PAW,   I_LEAF,    I_SPARK, I_BELL,
-        I_LAMP,   I_BELL,    I_PAW,  I_TEA,    I_HAMMER, I_LAMP, I_COMPASS, I_CROWN, I_SUN, I_SPARK, I_TEA, I_BLOOM, I_BELL, I_FAR, I_BOOK, I_SPARK, I_PAW, I_STOVE, I_BOOK, I_FAR, I_BELL, I_UPDRAFT, I_HOME, I_MOON, I_BOOK, I_HOME, I_SHIELD, I_PAW, I_TEA, I_FISH, I_LEAF, I_HAMMER, I_FISH};
+        I_LAMP,   I_BELL,    I_PAW,  I_TEA,    I_HAMMER, I_LAMP, I_COMPASS, I_CROWN, I_SUN, I_SPARK, I_TEA, I_BLOOM, I_BELL, I_FAR, I_BOOK, I_SPARK, I_PAW, I_STOVE, I_BOOK, I_FAR, I_BELL, I_UPDRAFT, I_HOME, I_MOON, I_BOOK, I_HOME, I_SHIELD, I_PAW, I_TEA, I_FISH, I_LEAF, I_HAMMER, I_FISH, I_COMPASS};
     _Static_assert(COUNT(symbols) == QUEST_COUNT, "One icon per quest");
     return symbols[id];
 }
@@ -25,7 +25,7 @@ const char *questRegion(int id) {
         "Laurel Stair", "Last Watch",      "Pear tree",      "Ox road",     "Sky vault",
         "Noon Cage",    "West Weighhouse", "South wagon",    "Blackroot",   "Sky vault",
         "Bellbough",    "Owlhold",
-        "Drowned March", "Lamp road", "Drowned choir", "Emberfall", "Hushwater", "Glass Coast", "King's Rest", "Everywhere", "Starless Isles", "Halfway Rock", "Drip End", "Dawdle", "Topsy", "Um", "Everybody", "Post roads", "Warm Rock", "Six dragons", "Weather Round", "Grumbling Peak", "Reed Loft", "Dragon House", "Night run", "Brindlewick", "King's Rest", "Owlhold", "The fair", "Saltwake", "Osier", "Osier", "West yard", "Three towns"};
+        "Drowned March", "Lamp road", "Drowned choir", "Emberfall", "Hushwater", "Glass Coast", "King's Rest", "Everywhere", "Starless Isles", "Halfway Rock", "Drip End", "Dawdle", "Topsy", "Um", "Everybody", "Post roads", "Warm Rock", "Six dragons", "Weather Round", "Grumbling Peak", "Reed Loft", "Dragon House", "Night run", "Brindlewick", "King's Rest", "Owlhold", "The fair", "Saltwake", "Osier", "Osier", "West yard", "Three towns", "Saltwake"};
     _Static_assert(COUNT(names) == QUEST_COUNT, "One label per quest");
     return names[id];
 }
@@ -82,12 +82,12 @@ static void quests(Game *g) {
         rect(48, 314, 544, 84, 0x273849, 230);
         paragraph(hintFor(g, g->row), 59, 319, 520, GOLD);
     } else if ((g->row == Q_CASE && p->riverCase) || (g->row == Q_MINUTE && p->minuteCase) ||
-               (g->row == Q_THIRD && p->thirdCup)) {
-        unsigned notes = g->row == Q_CASE ? p->riverCase : g->row == Q_THIRD ? p->thirdCup : p->minuteCase;
+               (g->row == Q_THIRD && p->thirdCup) || (g->row == Q_VOYAGE && (p->passage & ADRIFT))) {
+        unsigned notes = g->row == Q_VOYAGE ? p->passage : g->row == Q_CASE ? p->riverCase : g->row == Q_THIRD ? p->thirdCup : p->minuteCase;
         icon(53, 312, 28, I_BOOK, GOLD);
         label(90, 316, 0, GOLD, "Y   Casebook     /     %d of %d notes",
               __builtin_popcount(notes / CASE_NOTE & CASE_NOTES), RIVER_NOTES);
-        label(55, 363, 0, TEAL, "%s", done ? (g->row==Q_THIRD ? "Read the invitation" : "Read the verdict again") : "Pick two notes and compare them");
+        label(55, 363, 0, TEAL, "%s", done ? (g->row==Q_VOYAGE ? "Read the log again" : g->row==Q_THIRD ? "Read the invitation" : "Read the verdict again") : "Pick two notes and compare them");
     } else if (hasPage(activeLeads(p), g->row)) {
         icon(53, 311, 28, I_BELL, GOLD);
         label(91, 315, 0, GOLD, "Bell board lead      /      Y   Hint");

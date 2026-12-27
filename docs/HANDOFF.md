@@ -1,10 +1,10 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.45 · The Traveling Fair](archive/releases/1.45.md) on main. Long-Road-1.45.tar.gz. 69 stories, 142 journeys. Find [Nettle and Knot in Saltwake](guide/thursday.md).
+**Released** [1.46 · A Ship with a Kitchen](archive/releases/1.46.md) on main. Long-Road-1.46.tar.gz. 70 stories, 143 journeys. [Take the tender in Saltwake](guide/longtable.md).
 
-**In development** 1.46 · A Ship with a Kitchen. Light the lamps in Saltwake, take the first watch and investigate an impossible turn. The jungle of bells follows.
+**In development** 1.47 · The Map That Rang. The first of four lands over the water. A ferry is overdue in Tallrain. Can you draw a river that was somewhere else yesterday?
 
-**Next action** take both routes aboard from the daymark after lighting the lamps. Check the low and high counterweight, both placements of the compass and the night watch after reload. Compare [cold travel](archive/releases/1.44b.md#where-time-went) separately from sailing.
+**Next action** test departing from the bow with a first voyage in the log. Visit each bend, follow the calls by sight, try the moving bell floor and take both answers home. Check returning to the Long Table with either compass placement.
 
 * **Build** with ./build.sh desktop. Use ./build.sh test, ./build.sh emulate and ./build.sh package from the root. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

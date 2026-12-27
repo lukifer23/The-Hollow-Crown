@@ -4,6 +4,10 @@
 
 **This page gives the story away.** To find things out for yourself, use [the one-page guide](START_HERE.md). For individual puzzles and alternate answers, see [the route index](guide/README.md).
 
+## The Far Shore
+
+[Four places at dinner](gallery/far-shore.md#four-places-at-dinner) · [An evening watch](shots/longtable/nightWatch.mp4) · [The galley](shots/longtable/supper.mp4)
+
 ## Friends and deep places
 
 [Give Knot the best seat](gallery/deep-places.md#the-best-seat) · [The music box in motion](shots/thursday/musicBox.mp4)

@@ -483,6 +483,8 @@ void room(int a) {
         hillGround();
     else if (a == SORTING_ROOM)
         officeRoom();
+    else if (aboardShip(a))
+        shipRoom(a);
     else if (a == NURSERY)
         nurseryRoom();
     else if (a == DROWNED_STAGE)

@@ -70,6 +70,26 @@ def run(directory, task):
     subprocess.run([*sys.argv[1:], directory, task], check=True)
 
 
+# A real 69-story synthetic traveler at the last page of 1.45. Read the
+# old pair, make a lossless copy and board. The first name on the new
+# register must come after the fair and retain all of those stamps.
+fair = bytes.fromhex(Path('tests/fixtures/towel-145.hex').read_text())
+assert unpack_from('<5I', fair) == (0x4e574144, 29, 0, 2435, 0)
+assert signed(fair[:-4]) == fair
+with TemporaryDirectory() as directory:
+    A, B = (Path(directory) / f'dawn-0-{i}.save' for i in (0, 1))
+    B.write_bytes(fair)
+    run(directory, 'tenderTicket')
+    plain, aboard = A.read_bytes(), B.read_bytes()
+    assert plain[:12] == fair[:12] and plain[16:-4] == fair[16:-4]
+    assert signed(plain[:-4]) == plain and signed(aboard[:-4]) == aboard
+    assert unpack_from('<I', plain, 12)[0] == 2436
+    assert unpack_from('<I', aboard, 12)[0] == 2437
+    pairs = [unpack_from('<II', aboard, k) for k in range(92, len(aboard) - 4, 8)]
+    assert all(a[0] < b[0] for a, b in zip(pairs, pairs[1:]))
+    assert pairs[-2:] == [(0x20008b, 0xa9f), (0x20008d, 1)]
+    assert dict(pairs)[0x200088] == 0xce0 and dict(pairs)[0x200083] == 0x3fe3d3f
+
 # The original 68-story Odyssey ending. A notice can be copied before
 # the traveler has ever been inside the net loft. It is not a ticket.
 yard = bytes.fromhex(Path('tests/fixtures/west-yard-144a.hex').read_text())
@@ -469,6 +489,10 @@ with TemporaryDirectory() as directory:
               current[:92] + pack('<II', 0x200088, 2), # unpaid horn limbs
               current[:92] + pack('<II', 0x200089, 0),
               current[:92] + pack('<II', 0x200089, 1), # no equipment
+              current[:92] + pack('<II', 0x20008d, 0),
+              current[:92] + pack('<II', 0x20008d, 1), # no lamps
+              current[:92] + pack('<4I', 0x20008d, 1, 0x20008d, 1),
+              current[:92] + pack('<4I', 0x20008d, 1, 0x20008b, 1),
               current[:92] + pack('<II', 0x20008b, 0),
               current[:92] + pack('<II', 0x20008b, 1), # no crab
               current[:92] + pack('<4I', 0x20008b, 1, 0x20008b, 1),
@@ -966,6 +990,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0x200089,1<<23),
                       current[:92]+pack('<II',0x20008a,1),
                       current[:92]+pack('<II',0x20008b,1<<16),
+                      current[:92]+pack('<II',0x20008d,1<<27),
+                      current[:92]+pack('<II',0x20008e,1),
                       current[:92]+pack('<II',0x20008c,1),
                       current[:92]+pack('<II',0x200078,1), # reserved future-reader probe
                       current[:92]+pack('<II',0x7fff0001,1), # unknown domain
