@@ -208,10 +208,11 @@ def test_queue():
     gate = queue.index(".WAIT")
     first = queue[gate+1:gate+5]
     assert set(first) == {"emulate", "check-pictures", "check-flashes", "package"}
+    assert queue[gate+5] == "check-native"
     inputs = {item for target in first for item in group[target]}
     assert queue[0] == "check-folio" and set(group["check-folio"]) == {"build/fieldink.bin", "build/width.h"}
     assert sorted(queue[1:gate]) == sorted(inputs), (queue[:gate], inputs)
-    assert set(group["check-faces"]) == {"desktop", "build/sights"}
+    assert set(group["check-faces"]) == {"desktop", "build/sights", "trace"}
     # Each is still part of a standalone test run but can fail independently
     # of the core suite in a release.
     for target in ("check-folio", "check-faces"):
@@ -222,6 +223,18 @@ def test_queue():
     assert sorted(group["emulate"] + ["check-arm-capacity"]) == sorted(solo["emulate"])
     assert group["check-package"] == ["package"] and solo["check-package"] == []
     print("PASS early folio, independent greetings and ARM checks, archive built before inspection")
+
+
+def test_early_warning():
+    with tempfile.TemporaryDirectory() as folder:
+        log = Path(folder, "fixture.log")
+        warning = io.StringIO()
+        with log.open("ab") as output, contextlib.redirect_stderr(warning):
+            status = release.gameplay("echo before; echo FAIL check74 >&2; echo after; exit 123",
+                                      output, "check-native")
+        assert status == 123 and log.read_bytes() == b"before\nFAIL check74\nafter\n"
+        assert "check-native reported FAIL check74" in warning.getvalue()
+    print("PASS named fixture failures, complete log and original exit status")
 
 
 def test_independent_failures():
@@ -260,6 +273,7 @@ sys.exit(int(os.environ['BAD_MIGRATION']))
 if __name__ == "__main__":
     test_queue()
     test_independent_failures()
+    test_early_warning()
     test_frames()
     test_share()
     test_motion()

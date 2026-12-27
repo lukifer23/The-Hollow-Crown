@@ -3,8 +3,8 @@ CHECK_SEED ?= 2
 # QEMU gameplay and the ARM capacity matrix only share immutable inputs.
 # Nesting the latter under emulate can leave the long gameplay run queued
 # behind every other ready test, even after its binaries have been built.
-release_checks := emulate check-pictures check-flashes package check-faces check-sanitized check-nosy \
-                  check-jerks check-arm-capacity check-core check-native check-map \
+release_checks := emulate check-pictures check-flashes package check-native check-faces check-sanitized check-nosy \
+                  check-jerks check-arm-capacity check-core check-map \
                   check-mash check-battered check-package
 .PHONY: check-release check-pictures check-core check-native check-sanitized
 # On a rebuild, trace may finish before the last ARM link. Otherwise
@@ -19,9 +19,12 @@ check-release: $(release_inputs) .WAIT $(release_checks)
 # Check print width as soon as the illustrated pages exist. Give camera
 # checks their own result so a bad greeting cannot skip the word review.
 .PHONY: check-folio check-faces
+# Check the dependency graph with the first small tests. Give the native
+# fixtures the first free slot after the long replays and the package.
 check-folio: build/fieldink.bin build/width.h
+	python3 tests/checkplan.py
 	python3 tests/folio.py
-check-faces: desktop build/sights
+check-faces: desktop build/sights trace
 	python3 tests/faces.py
 check-pictures: desktop build/fullview build/jerks trace
 	python3 tests/graphics.py --presentation --motion

@@ -9,6 +9,21 @@ import tempfile
 import time
 
 
+def gameplay(command, output, target):
+    # The native, emulated and sanitized matrices deliberately keep
+    # running after a failure. Surface the short name now, so the fix
+    # can be tried while the other checks are still gathering evidence.
+    with subprocess.Popen(["/bin/sh", "-c", command], stdout=subprocess.PIPE,
+                          stderr=subprocess.STDOUT) as job:
+        for row in job.stdout:
+            output.write(row)
+            if row.startswith(b"FAIL "):
+                output.flush()
+                print(f"{target} reported {row.decode(errors='replace').rstrip()} "
+                      f"in {output.name}. Other checks continue.", file=sys.stderr, flush=True)
+        return job.wait()
+
+
 def recipe(folder, target, flag, command):
     """Make calls this as a shell only for the measured test targets."""
     assert flag == "-c"
@@ -19,7 +34,10 @@ def recipe(folder, target, flag, command):
         print(f"Starting {target} at +{offset:.1f}s", flush=True)
     with log.open("ab") as output:
         before = output.tell()
-        code = subprocess.call(["/bin/sh", "-c", command], stdout=output, stderr=subprocess.STDOUT)
+        if command.startswith("bash tests/run.sh "):
+            code = gameplay(command, output, target)
+        else:
+            code = subprocess.call(["/bin/sh", "-c", command], stdout=output, stderr=subprocess.STDOUT)
     elapsed = time.monotonic() - start
     with log.with_suffix(".jsonl").open("a") as output:
         print(json.dumps([command, code, elapsed, offset]), file=output)

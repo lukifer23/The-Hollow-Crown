@@ -119,9 +119,13 @@ echo "$6 ${10} $2" > "$LOG"
         assert command.startswith(f"sh {stage}/replay.sh {route} >"), command
     run("adventure", 3, ram=8192)
     run("odyssey", 3, ram=70000, card=524288)
+    # Exactly the reserve plus half the frame count is still too little.
+    # A made-up fixed card size silently becomes a rejection as the journey grows.
+    edge = 524288 + lines["odyssey"] // 4
+    run("odyssey", 3, ram=70000, card=edge)
     for name in (*routes, "odyssey"):
         check_name = {"adventure": "story", "visor": "inscribe"}.get(name, name)
-        result = run(name, ram=70000)
+        result = run(name, ram=70000, card=edge + 1)
         location = root if name == "odyssey" else temp
         assert result.startswith(f"--verify-{check_name} {lines[name] // 2} {location}/crown-journey-")
     path = stage / "journeys.tar.xz"

@@ -284,7 +284,6 @@ check-core: build/nosy build/soundcheck build/soundcheck-san trace desktop build
 	python3 tests/rails.py
 	python3 tests/recordings.py
 	python3 tests/viewplan.py
-	python3 tests/checkplan.py
 	python3 tests/transfers.py
 	python3 tests/regenerate.py
 	python3 tests/prefixes.py
