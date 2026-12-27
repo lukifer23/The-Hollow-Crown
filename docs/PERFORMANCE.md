@@ -8,6 +8,7 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 
 | Build, unit and trace | Play/s | Play p50 / p95 / p99 / max, ms | Peak KiB | Save frames | Save p50 / p95 / max, ms | Over 60 / over 100 |
 |---|---:|---|---:|---:|---|---|
+| [1.52 second, complete Odyssey](../benchmarks/tekko/1.52-second-odyssey-full-480.csv.gz) | 52.0 | 18.14 / 35.44 / 36.39 / 45.92 | 64,376 | [2,704](../benchmarks/tekko/1.52-second-odyssey-full-480-stages.csv.gz) | 12.42 / 14.56 / 197.79 | 1 / 1 |
 | [1.51 second, glass coast, from the gap](../benchmarks/tekko/1.51-second-glasscoast-fromgap-480.csv.gz) | 55.1 | 18.14 / 18.29 / 19.07 / 32.23 | 46,072 | [75](../benchmarks/tekko/1.51-second-glasscoast-fromgap-480-stages.csv.gz) | 11.81 / 13.67 / 25.50 | 0 / 0 |
 | [1.51 second, buttonline, corrected build](../benchmarks/tekko/1.51-second-buttonline-fromloftfinal-480.csv.gz) | 54.7 | 18.14 / 18.31 / 19.32 / 37.01 | 47,148 | [39](../benchmarks/tekko/1.51-second-buttonline-fromloftfinal-480-stages.csv.gz) | 11.73 / 13.00 / 36.62 | 0 / 0 |
 | [1.51 second, buttonline, at the loft (first candidate)](../benchmarks/tekko/1.51-second-buttonline-fromloft-480.csv.gz) | 54.6 | 18.14 / 18.33 / 22.73 / 36.97 | 46,264 | [39](../benchmarks/tekko/1.51-second-buttonline-fromloft-480-stages.csv.gz) | 11.70 / 14.05 / 26.81 | 0 / 0 |
@@ -91,6 +92,8 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 **Timed controls.** [1.44a](archive/releases/1.44a.md#corrections-and-checks) exempts the loose hammer, trial floor, Whorl, Rattlefin and the swim from the live menu delay. Check the pauses, release window and input in a live session. The scripted benchmark already skipped that delay. Keep earlier handheld measurements labeled with their own builds.
 
 **Return from the mill.** [Both Windmere approaches](archive/releases/1.44.md#arriving-in-windmere) repeated across both 1.44 candidates on the original. Streaming took 80–82 ms on four arrivals. Keep separate baselines for each approach and the Bellbough trip from Osier. The first two 1.44 rows cover the build before the Osier notice correction.
+
+**1.52 on the second handheld.** [Full Odyssey](archive/releases/1.52.md#the-whole-journey) ran for 111.30 minutes with sound. All 2,704 requests were durable across 2,703 save frames. A single page write included 188.33 ms in directory sync. The 567 area changes peaked at 89.08 ms. The table links to individual writes where a stage log is available.
 
 **1.52 travel on the second handheld.** [Seven comparisons and their raw traces](archive/releases/1.52.md#cold-and-prepared-arrivals). Cold Windmere and the first Bellbough picture took 104.36 and 101.49 ms. Warm returns cost no additional scenery upload. Both the slower and faster intervals include the time spent saving.
 

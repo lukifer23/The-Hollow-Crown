@@ -1,10 +1,10 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.51 · Threads Together](archive/releases/1.51.md) on main. Long-Road-1.51.tar.gz. 75 stories, 148 journeys. [Nettle](guide/threads.md) can sail after either sign in Farstep.
+**Released** [1.52 · The Golden Edition](archive/releases/1.52.md) on main. Long-Road-1.52.tar.gz. 75 stories, 148 journeys. Code at 06fb61c. The book returns to the page you were reading. The second Tekko ran the whole route in isolation.
 
-**In development** [1.52 · The Golden Edition](archive/releases/1.52.md). Journal returns, light and wildlife pins, and faster district packing have passed the release suite. Seven matched travel tests on the second unit. The original and third are outside this review.
+**In development** [1.53 · Home by Supper](ROADMAP.md#across-the-water-and-beyond). The Far Shore ends in Marn’s pear yard in Brindlewick. The new story opens after one trip with Nettle. Keep the other three letters optional.
 
-**Next action** finish checking the isolated, full-length Odyssey on the second unit. Record early and late transitions, save durability and memory. [Home by Supper](ROADMAP.md#after-the-first-crossing) is in progress separately for 1.53.
+**Next action** verify the two 1.53 endings on an identified, idle unit. Export the pearleaf and odyssey [late segments](BUILD.md#repeat-a-late-test-without-replaying-the-whole-game-on-the-handheld) at greenLintel. Check that the last place stays set after reload. [Cold travel](roadmap/travel.md) still needs attention.
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

@@ -20,11 +20,11 @@ Follow **75 stories** and meet **145 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.52 · The Golden Edition.** Open a map from a finished story and come back to [the page you were reading](docs/archive/releases/1.52.md#finding-the-same-page-twice). Follow a little light to its lamp or pick up a familiar animal’s trail in a second habitat.
+
 **1.51 · Threads Together.** Nettle sewed the sail. She’s never seen it from the other side. [Take her on a voyage](docs/guide/threads.md) and find out what the four people who invited her have in common. [See the bell rope in motion](docs/gallery/far-shore.md#four-invitations).
 
 **1.50 · One Tree Behind.** Forty trees came down to the water. Thirty-nine went by the last stone. [Try the horn at the stern](docs/guide/farstep.md), listen for a sneeze and find a way across for somebody with very short legs. [See Farstep](docs/gallery/far-shore.md#farstep).
-
-**1.49 · Two Doors Down.** Netty can find any address in Trestle. Today one went missing. [Take the blue pennant](docs/guide/trestle.md), match the witnesses’ stories and put your theory to the test with a length of thread. [Watch the water](docs/gallery/far-shore.md#trestle)
 
 [Release notes](docs/CHANGELOG.md) · [What passed and on which device](docs/VALIDATION.md) · [What’s next](docs/ROADMAP.md)
 

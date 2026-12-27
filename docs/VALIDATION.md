@@ -1,10 +1,10 @@
 # Release evidence
 
-**Latest release** [1.51 · Threads Together](archive/releases/1.51.md). Long-Road-1.51.tar.gz, 27,982,467 bytes. SHA-256 `e4eded93894eca73f345036e1cb7700c50ab218f9b710621fadc520d3516fb7f`.
+**Latest release** [1.52 · The Golden Edition](archive/releases/1.52.md). Long-Road-1.52.tar.gz, 27,981,911 bytes. SHA-256 `a746f3c51c9657cace819a79a95f5a8127af16588204b5c9088d8ab201c59b0f`.
 
-[Release checks](archive/releases/1.51.md#final-checks) and [what caught](archive/releases/1.51.md#what-caught). For the previous landing see [the hand and camera corrections](archive/releases/1.50.md#what-caught) and [time spent walking](archive/releases/1.50.md#time-spent-walking).
+[Release checks](archive/releases/1.52.md#final-checks) · [The page that moved](archive/releases/1.52.md#finding-the-same-page-twice) · [Seven matched travel tests](archive/releases/1.52.md#cold-and-prepared-arrivals) · [The whole journey](archive/releases/1.52.md#the-whole-journey) · [Earlier failures and retests](archive/releases/1.51.md#what-caught)
 
-[The second ran the Glass Coast and sailed with Nettle](archive/releases/1.51.md#second-handheld) from a separate folder, following the [two Farstep runs](archive/releases/1.50.md#second-handheld). It still has 1.46 installed. [Trestle](archive/releases/1.49.md#second-handheld) · [Garden](archive/releases/1.48.md#second-handheld), [river](archive/releases/1.47.md#second-handheld), [Fair on the original](archive/releases/1.45.md#original-handheld) and [matched travel](archive/releases/1.44b.md#where-time-went). [Device history](TEKKO.md#what-each-unit-ran). The original and second both [ran the two voyages](archive/releases/1.46.md#two-handhelds) in isolation, then [launched 1.46](archive/releases/1.46.md#installed-on-the-original-and-second) from the installed folder.
+The second ran 1.52 from a separate folder. [It also ran the Glass Coast and sailed with Nettle](archive/releases/1.51.md#second-handheld) from a separate folder, following the [two Farstep runs](archive/releases/1.50.md#second-handheld). It still has 1.46 installed. [Trestle](archive/releases/1.49.md#second-handheld) · [Garden](archive/releases/1.48.md#second-handheld), [river](archive/releases/1.47.md#second-handheld), [Fair on the original](archive/releases/1.45.md#original-handheld) and [matched travel](archive/releases/1.44b.md#where-time-went). [Device history](TEKKO.md#what-each-unit-ran). The original and second both [ran the two voyages](archive/releases/1.46.md#two-handhelds) in isolation, then [launched 1.46](archive/releases/1.46.md#installed-on-the-original-and-second) from the installed folder.
 
 ## How to check a release
 

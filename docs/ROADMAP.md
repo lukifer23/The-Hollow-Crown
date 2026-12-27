@@ -6,7 +6,7 @@ Build for people who want a home, people who want a formidable challenge and peo
 
 ## The Dragon Roads now
 
-**Finished through 1.51.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
+**Finished through 1.52.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
 
 * [x] **1.34 · Room to Grow.** [Geometry headroom, limits, save recovery, timing and standalone deployment](archive/releases/1.34.md). [Working references and preserved archives](archive/README.md) checked by [the documentation test](../tests/docs.py). No campaign additions.
 * [x] **1.34a · Crosswinds.** [Guide](guide/crosswinds.md) · [Release evidence](archive/releases/1.34a.md). Follow-up to 1.32 and 1.33 before the cottage. Keep the first race and three rescues. Add a second course teaching different skills, personal times, optional targets, a missed-gate signal and checkpoint retries. Let a traveler read the wind with sound off, choose a sheltered rescue approach, bring someone home and hear about it later. Connect a second cloud cave by a discoverable shortcut with a puzzle, a secret and a reason to return. Make each squall teach something different. Check flight controls, terrain clearance, companion placement and recovery at every entry, failure and reload. Keep the storm a weather event.
@@ -38,14 +38,14 @@ Build for people who want a home, people who want a formidable challenge and peo
 | **1.49 · Two Doors Down** | Done. [A city on stilts](guide/trestle.md). Two matches out of three, one experiment in either direction, free and paid thread, both namings and a game on the water. |
 | **1.50 · One Tree Behind** | Done. [The walking forest](guide/farstep.md). Three ledges to reach or a moving fight with two keepers. Expedition gear and all three schools work at the fork. |
 | **1.51 · Threads Together** | Done. [Four letters](guide/threads.md) lead to the person at the other end of the rope. The old crossings change the patterns and the homecoming. A lamp from Bess works without any lessons. |
-| 1.52 · The Golden Edition | Whole-game review. Follow stories, the book, the board and the map in both directions. Compare cold and prepared arrivals, a new traveler and a full one on each available Tekko. Keep absent hardware and human questions open. |
+| **1.52 · The Golden Edition** | Done. [Story returns, notices, cold and prepared journeys](archive/releases/1.52.md) with new and returning travelers. The second unit was available for automated playback. [Human questions](PLAYTESTING.md) remain open. |
 | 1.53 · Home by Supper | Give the Far Shore its own ending in Brindlewick. |
 
 ### After the first crossing
 
 The [first crossing review](archive/releases/1.47.md#after-the-first-crossing) follows a fresh and an experienced traveler, including a change of plan on the bell floor. Keep testing both compass settings, returning to earlier shores, a crew that remembers and missed clues after a break. [Reading the river without sound](PLAYTESTING.md) still needs a player.
 
-This brings one integration check forward from [the Golden Edition](#across-the-water-and-beyond). Keep the full review in 1.52 and the four lands in order. Recheck [cold and prepared arrivals](roadmap/travel.md) with the same travelers before adding more scenery. Carry [experience and mastery](architecture/progression.md) and [the three schools](architecture/magic.md) into the new lands before the ash ridge. Test every school with existing equipment before adding another weapon or binding.
+This brings one integration check forward from [the Golden Edition](#across-the-water-and-beyond). The four lands and [the 1.52 review](archive/releases/1.52.md) are complete. Recheck [cold and prepared arrivals](roadmap/travel.md) with the same travelers before adding more scenery. Carry [experience and mastery](architecture/progression.md) and [the three schools](architecture/magic.md) into the new lands before the ash ridge. Test every school with existing equipment before adding another weapon or binding.
 
 [Workshop and school progression](roadmap/equipment.md) · [Optional encounters and alternatives in every three-release window](roadmap/action.md)
 
