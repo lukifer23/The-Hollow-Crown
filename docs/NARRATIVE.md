@@ -24,6 +24,8 @@ Rill’s hood lets us visit the town below Osier. It stays under the lake. The c
 
 Cress learned the mill from Whorl, the snail with the spare parts. Her mother’s willow held the bank through the long night and fell on the first morning. Cress took two thousand cuttings. In [Three Schools](guide/millrace.md) the turn of the wheel is local. A machine made to run on moonlight misbehaves in the sun. The player restores the water to the nursery. The lake and the old town stay as they were. Whorl is a willing teacher on either route. Let Cress have the quiet ending.
 
+[Kiln Yard](guide/abbey.md). Sivren slept across a bell rope to give his boy a quiet night. Mince heard the other bell through a pipe. Let the player take both witnesses seriously. The account itself is wrong. It matters to some families to hear every name cleared. It matters to another to get a little sleep.
+
 [The Grey Mile](guide/greymile.md). A rescue animal that follows heat can find somebody under an ash fall. It can also keep a whole post road shut for the sake of a warm kettle. The blank strip proves what the hearth didn’t get. Leave the question of who made the entry open.
 
 [Ashbank](guide/ashbank.md). The tower goes bright one street at a time. The baker will lift the pipe off a neighbour’s house even if it means starting again. Let the first warm oven prove something about the Keeper’s arithmetic. [The local hearths and the five fires](roadmap/ashen-kingdom.md#the-keeper-of-the-last-fire).

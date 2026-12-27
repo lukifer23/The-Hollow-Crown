@@ -891,6 +891,10 @@ def ash_budget(frames, road):
     peaks = [0, 0, 0, 0]
     for row in frames:
         area = int(row["render_area"])
+        if area == 143:  # Kiln Yard starts a new four-room circuit.
+            yield row
+            yield from frames
+            break
         if area in above:
             uphill = True
             assert int(row["static_tris"]) and not int(row["gate_pending"])
@@ -923,8 +927,43 @@ def ash_budget(frames, road):
     print("PASS Grey Mile, hall, loft and reed box", above, peak_wood, "downhill", home)
 
 
+def abbey_budget(frames, shortcut):
+    # The long investigation fills all four slots.
+    # The rose skips the loft and keeps Ashbank for the walk home.
+    rooms = {area: [0, 0, 0] for area in (143, 144, 145, 146)}
+    back = [0, 0]
+    peaks = [0] * 4
+    for row in frames:
+        area = int(row["render_area"])
+        if area in rooms:
+            assert int(row["static_tris"]) and not int(row["gate_pending"])
+            count = rooms[area]
+            count[0] += int(row["room_built"])
+            count[1] += int(row["room_hit"])
+            count[2] += row["page"] == "117"
+            for i, col in enumerate(("tris", "actor_tris", "calls", "room_bytes")):
+                peaks[i] = max(peaks[i], int(row[col]))
+        elif area == 137 and rooms[143][0]:
+            back[0] += int(row["room_built"])
+            back[1] += int(row["room_hit"])
+        elif area == 41 and any(back):
+            yield row
+            yield from frames
+            break
+        yield row
+    for area, (built, hits, views) in rooms.items():
+        if area == 145 and shortcut:
+            assert (built, hits, views) == (0, 0, 0), rooms
+        else:
+            assert built == 1 and hits >= 1 and views >= 3, rooms
+    assert rooms[146][2] >= 30 and rooms[143][2] >= 8, rooms
+    assert back == ([0, 1] if shortcut else [1, 0]), back
+    assert all(0 < x <= limit for x, limit in zip(peaks, (14300, 5900, 12, 288*1024))), peaks
+    print("PASS Glass Abbey", "rose" if shortcut else "choir", rooms, peaks, "home", back)
+
+
 def gallery_trip(frames):
-    list(room_budget(ash_budget(frames, False)))
+    list(room_budget(abbey_budget(ash_budget(iter(frames), False), False)))
 
 
 def room_journey(frames):
@@ -940,7 +979,7 @@ def room_journey(frames):
         river = [area for victim, area in evicted if victim == 131]
         assert len(river) == 1 and river[0] in (132,133,134,135), river
         print("PASS Tallrain evicted for", river[0], "and restored once on the return from Farstep")
-        yield from ash_budget(supper_budget(sleeve_budget(rows, True)), True)
+        yield from abbey_budget(ash_budget(supper_budget(sleeve_budget(rows, True)), True), True)
 
     for area,built,hit,drop in room_budget(to_the_tangle(), evicted):
         builds+=built
@@ -1001,8 +1040,15 @@ case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGol
                 "twoKindsOfLeap", "splitTrack", "lostTheFire", "oneBelow", "overTheBag",
                 "changeOfWind", "postThrough", "breathingWood", "makersEar", "reedIn", "reedOut",
                 "theQuietReed", "elevenPricks", "afterTheCount", "runnersRibbon", "byThePrice",
-                "allSeventyEight"),
+                "allSeventyEight",
+                "kilnYard", "floorPlan", "warmLead", "thumbMark", "elevenCharges", "fourNotes", "whatCounts",
+                "fallingUp", "upThePipe", "weighed", "atTheBench", "calledOut", "settledPage", "oneOpenPie",
+                "twoLids", "findTheWing", "lateMinutes", "allSeventyNine"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True,metrics=room_journey)
+hearing = {name: case[name] for name in (
+                "kilnYard", "floorPlan", "warmLead", "thumbMark", "elevenCharges", "fourNotes", "whatCounts",
+                "fallingUp", "upThePipe", "weighed", "atTheBench", "calledOut", "settledPage", "oneOpenPie",
+                "twoLids", "findTheWing", "lateMinutes", "allSeventyNine")}
 ridge_post = {name: case[name] for name in ("redThread", "inTheBirches", "postStory", "greyMap", "theRunner", "twoAtTheGate",
                 "twoKindsOfLeap", "splitTrack", "lostTheFire", "oneBelow", "overTheBag",
                 "changeOfWind", "postThrough", "breathingWood", "makersEar", "reedIn", "reedOut",
@@ -3399,7 +3445,10 @@ covered = capture(("ridgeBeyond whiteGutters breadStory townPipes beforeTheBell 
                     "redThread inTheBirches postStory greyMap theRunner twoKnots oneKnot keepOneCoal "
                     "fringeOfAsh ashOnTheFlap emptyShelter twoByTheKettle curledTails breathingWood "
                     "makersEar oneBigLung armAndGauge oneOnTheRight threeOnTheLeft theQuietReed "
-                    "elevenPricks afterTheCount runnersRibbon byThePrice").split(),
+                    "elevenPricks afterTheCount runnersRibbon byThePrice "
+                    "kilnYard floorPlan warmLead thumbMark elevenCharges fourNotes whatCounts fallingUp upThePipe "
+                    "weighed atTheBench calledOut settledPage oneOpenPie twoLids knottedRope anObjection redOrgan "
+                    "prismWing splitTheWater onHisBoots").split(),
                   route="build/warmbrick.txt", index="build/warmbrick-points.txt", width=480,
                   verify=True, metrics=gallery_trip)
 
@@ -3462,6 +3511,42 @@ least(ridge_post, "overTheBag", (331,202,406,302), lambda r,g,b:r>175 and g>164 
 least(ridge_post, "allSeventyEight", (72,302,379,339), new_metal, 270)
 assert ridge_post["allSeventyEight"].tobytes() != high_road["allSeventySeven"].tobytes()
 print("PASS the red gate, gust, both sisters, all eleven dates and 78 stories")
+
+# The evidence is visible in the world before opening the casebook.
+# Six charges and five. Neither hearing leaves a payment outstanding.
+def cancellation(r, g, b):
+    return r > 110 and g < 75 and r > b + 57
+
+
+for view in (covered, hearing):
+    for x,y,rows in ((151,97,6),(353,97,5)):
+        for line in range(rows):
+            z = y + line * 18
+            least(view, "elevenCharges", (x-8,z-6,x+8,z+7), cancellation, 22)
+        if rows == 5:
+            assert pixels_in(view["elevenCharges"], (x-8,182,x+8,195), cancellation) == 0
+    # The map has three house lights, three nicks, and a lit central fork.
+    for y in (109,154,204):
+        least(view,"floorPlan",(142,y-9,167,y+12),lambda r,g,b:r>214 and g>215 and r>b+14,36)
+    for y in (228,245,262):
+        least(view,"floorPlan",(265,y-6,307,y+6),lambda r,g,b:g>188 and b>150,105)
+    least(view,"floorPlan",(382,146,441,158),lambda r,g,b:r>214 and g>215 and r>b+14,160)
+    least(view,"warmLead",(156,218,478,301),lambda r,g,b:r<75 and g<79 and b<115,1240)
+    least(view,"thumbMark",(234,108,391,239),lambda r,g,b:r>131 and g>123 and b>89,628)
+    # A rising drop, independently of the direction of the swinging bell.
+    for name, y in (("fallingUp",239),("upThePipe",180),("weighed",123)):
+        least(view,name,(310,y-11,335,y+12),lambda r,g,b:r>154 and g>152 and b>103,105)
+    least(view,"oneOpenPie",(192,117,242,226),lambda r,g,b:r<51 and g<41 and b<61,360)
+    assert view["settledPage"].tobytes() != view["elevenCharges"].tobytes()
+    assert view["atTheBench"].tobytes() != view["calledOut"].tobytes()
+least(covered,"settledPage",(128,82,510,211),cancellation,5430)
+least(hearing,"settledPage",(301,115,336,170),cancellation,92)
+assert pixels_in(hearing["settledPage"],(128,82,510,211),cancellation) < 3970
+least(covered,"onHisBoots",(333,225,419,273),lambda r,g,b:r>126 and r>g+32 and r>b+70,396)
+least(hearing,"findTheWing",(286,147,368,193),lambda r,g,b:r>187 and g>182 and b<178,401)
+least(hearing,"allSeventyNine",(72,302,379,339),new_metal,255)
+assert hearing["allSeventyNine"].tobytes() != ridge_post["allSeventyEight"].tobytes()
+print("PASS eleven charges, wax, window, rose, rising drop, both readings and 79 stories")
 
 if presentation is not None:
     presentation.finish()

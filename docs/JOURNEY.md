@@ -10,6 +10,8 @@
 
 [Last post](gallery/greymile.md) · [The two brass martens](shots/greymile/twoTails.mp4)
 
+[The weighing bell](gallery/abbey.md) · [Mince gives evidence](shots/abbey/weighingBell.mp4)
+
 ## The Far Shore
 
 [The garden table](gallery/far-shore.md#under-the-pears) · [The little boat in motion](shots/pears/pearleaf.mp4) · [Four invitations](gallery/far-shore.md#four-invitations) · [The walking wood](gallery/far-shore.md#farstep) · [The Trestle case](gallery/far-shore.md#trestle) · [A garden clock](gallery/far-shore.md#sundrift)

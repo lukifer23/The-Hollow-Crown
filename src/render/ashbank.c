@@ -80,7 +80,15 @@ static void hearth(int side, int bay) {
     }
     plate(&f, 0, y - .204f, .147f, 2.626f, .237f, DARK_FLUE);
     lancet(&f, 0, y + .079f, .119f, .322f, .247f, false, BANK_TEAL);
-    plate(&f, 0, 0, .071f, .091f, y - .21f, WARM_COPPER);
+    if (bay==0 && side>0) {
+        lancet(&f,0,.001f,.156f,.693f,1.73f,false,0x285788);
+        archBand(&f,0,1.73f,.179f,.721f,.073f,false,CHALK_ASH);
+        for (int j=-1;j<=1;j+=2)
+            slab(&f,.71f*j,0,.157f,.053f,1.768f,.048f,CHALK_ASH);
+        sunCrest(&f,0,1.715f,.208f,.241f,0xacedef);
+        ball(upon(&f,.461f,1.034f,.214f),.074f,WARM_COPPER);
+    } else
+        plate(&f, 0, 0, .071f, .091f, y - .21f, WARM_COPPER);
     V tip = stackTop(side, bay), base = {side * 9.77f, y + .03f, f.z + .641f};
     V joint = between3(base, tip, .431f);
     joint.x = base.x;

@@ -234,17 +234,17 @@ static void records(void) {
     // The last bit of word four and the first of word five both play.
     // Skip every missing tune and wind down after the last known one.
     Game box = {.p = owner};
-    const int road[] = {M_GREYMILE, M_HALFTEETH, M_SILENTREED};
+    const int road[] = {M_GREYMILE, M_HALFTEETH, M_SILENTREED, M_TONGUETIED, M_SUNONLEAD, M_READOUT};
     for (int i = 0; i < COUNT(road); i++)
         box.p.heardTunes[road[i]/32] |= 1u << (road[i]%32);
-    assert(tunesHeard(&box.p) == 3);
+    assert(tunesHeard(&box.p) == COUNT(road));
     for (int i = 0; i <= COUNT(road); i++) {
         assert(!skyVisit(&box, MUSIC_BOX));
         int expect = i < COUNT(road) ? road[i] + 1 : 0;
         assert(box.p.boxTune == expect && valid(&box.p) && writeSave(2, &box.p));
         Save back;
         assert(load(2, &back) == SLOT_READY && back.boxTune == expect);
-        assert(tunesHeard(&back) == 3 && !memcmp(back.heardTunes, box.p.heardTunes, sizeof back.heardTunes));
+        assert(tunesHeard(&back) == COUNT(road) && !memcmp(back.heardTunes, box.p.heardTunes, sizeof back.heardTunes));
         box.p = back;
     }
     // He goes in the night. The count of him doesn't.

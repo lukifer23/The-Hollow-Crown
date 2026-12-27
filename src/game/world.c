@@ -586,6 +586,21 @@ static const Fixture fixtures[] = {
     // changes position, but the ring of walkable planks is always dry.
     // Farstep's three lookouts are on permanent stone. The traveling
     // roots below them only carry people during the crossing.
+    {KILN_YARD, SIVREN, -5.1f, -5.55f, .38f, 0, 1.64f},
+    {KILN_YARD, SIVREN, -6.31f, -5.071f, .18f, 0, 3.8f},
+    {KILN_YARD, SIVREN, -3.89f, -5.071f, .18f, 0, 3.8f},
+    {KILN_YARD, SIVREN, -4.42f, -5.399f, .34f, 0, 1.25f},
+    {KILN_YARD, SIVREN, -5.59f, -5.03f, .45f, 0, .55f},
+    {KILN_YARD, MINCE, 5.5f, -4.51f, 1.04f, .53f, 1.28f},
+    {KILN_YARD, SEALED_KILN, 6.72f, 7.44f, 2.46f, 0, 5.42f},
+    {KILN_YARD, ACCOUNT_BOOK, -6.81f, 5.42f, 1.18f, .649f, 1.24f},
+    {KILN_YARD, DEBT_BENCH, 0, 2.93f, 1.93f, .52f, 1.08f},
+    {GLASS_ABBEY, BATH_TAP, -4.96f, 7.8f, 1.22f, .69f, 1.22f},
+    {GLASS_ABBEY, ROSE_LOCK, 5.46f, -4.48f, .76f, .52f, 1.55f},
+    {CHOIR_LOFT, LEAD_PRISM, -.42f, 6.41f, .96f, 0, 2.81f},
+    {SOUNDING_WELL, FORK_SLUICE, -5.91f, .24f, 1.013f, .57f, 1.43f},
+    {SOUNDING_WELL, WELL_BEAM, 5.92f, .24f, .719f, .527f, 1.9f},
+    {SOUNDING_WELL, WEIGHING_BELL, 0, 7.91f, 1.44f, 1.05f, 2.72f},
     {ASHBANK, -1, -10.55f, 0, 2.66f, 14, 9},
     {ASHBANK, -1, 10.55f, 0, 2.66f, 14, 9},
     {ASHBANK, WINNOW, -5.31f, .58f, .42f, 0, 1.67f},

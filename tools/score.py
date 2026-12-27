@@ -148,6 +148,13 @@ phrases = {
     "veska": ("Gm Dm Bb Am", "g - d . . g / a - f . d - / bb - - a - d / e - . . . ."),
     # The clacks of the road leave space for the real warning. The lift
     # keeps the first four steps of the runners' round but misses a note.
+    # The tune goes up when the bell ought to fall. A little child
+    # finishes the phrase on a single repeated note after the hearing.
+    "spoon": ("Dm F C Am", "d . f e . a / f - a . c . / e . g . a . / . . a - - ."),
+    "tiedrope": ("Dm Am F G", "d a d . e f / a - e . c a / f . a C . c / b . . g - ."),
+    "window": ("G Dm Am F", "g . b D . g / a . d . f . / a - c e . a / f a . . C -"),
+    "rainward": ("F Am G C", "a . f . c - / e . . e a - / g . D b g . / . . c e g C"),
+    "heardhim": ("F G C F", "c - a C . c / g d . b . g / e g . C . C / a - f . f ."),
     "ashlace": ("Am G Dm Am", "e . c - a . / b . g b - . / a . d e . f / e - c a - ."),
     "runner": ("F C Dm Am", "c f a . g f / e c . g e c / f e d a . d / e - c a - ."),
     "coaltail": ("Dm Am Bb C", "d a . e a . / e . a . c a / f d . f bb . / g . e g . c"),
@@ -536,6 +543,9 @@ pieces = [
     ("PEARLEAF", 108, "harp", "viol", "pearleaf lateplate _pearleaf shoreward twoends _lateplate warmcup stays"),
     ("LARKLOAF", 93, "lute", "reed", "larkloaf _larkloaf ovenbird larkloaf _ovenbird ovenbird _larkloaf ovenbird"),
     ("INWARD", 77, "harp", "viol", "shutflue _veska shutflue veska _shutflue veska _veska shutflue"),
+    ("TONGUETIED", 91, "reed", "lute", "spoon tiedrope _spoon _tiedrope spoon _runner tiedrope _spoon"),
+    ("SUNONLEAD", 83, "harp", "mallet", "window _window rainward _spoon _rainward _window rainward window"),
+    ("READOUT", 104, "viol", "harp", "spoon _heardhim tiedrope heardhim _runner heardhim _spoon heardhim"),
     ("GREYMILE", 102, "lute", "reed", "ashlace _ashlace runner ashlace _runner _ashlace runner ashlace"),
     ("HALFTEETH", 147, "mallet", "viol", "coaltail _forked forked _coaltail coaltail forked _coaltail _forked"),
     ("SILENTREED", 76, "reed", "harp", "pinprick _pinprick blankday _blankday pinprick _runner blankday _pinprick"),

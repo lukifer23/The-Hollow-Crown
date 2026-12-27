@@ -8,6 +8,8 @@
 
 [The Grey Mile](greymile.md) · [Three shutters](greymile.md#three-shutters) · [The lifts](greymile.md#two-teeth) · [Who keeps the count](greymile.md#eleven-days)
 
+[The Debt of Bells](abbey.md) · [The case](abbey.md#where-to-begin) · [The Glass Abbey](abbey.md#two-things-to-bring-back) · [The hearing](abbey.md#back-in-the-yard)
+
 ## Friends and deep places
 
 [The Warden’s Trials](yard.md) · [Pockets](pockets.md) · [The third cup](thirdcup.md) · [Under the Green Water](footlights.md) · [Three Schools of Magic](millrace.md) · [The Second Hammer](hammer.md)

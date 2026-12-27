@@ -367,17 +367,105 @@ static void retryCrossing(Game *t, const CardIssue expected[], int i, Save befor
         assert(load(2, &disk) == SLOT_READY);
         bool updated = disk.quay == after.quay && disk.farstep == after.farstep &&
                        disk.sleeve == after.sleeve && disk.pearYard == after.pearYard && disk.ashbank == after.ashbank &&
-                       disk.bellows == after.bellows && disk.area == after.area;
+                       disk.bellows == after.bellows && disk.debt == after.debt && disk.area == after.area;
         const Save *kept = updated ? &after : &before;
         assert(pass ? kept == &after : (kept == &before || i == DIRECTORY_SYNC));
         assert(disk.quay == kept->quay && disk.area == kept->area &&
                disk.farstep == kept->farstep && disk.sleeve == kept->sleeve &&
                disk.pearYard == kept->pearYard && disk.ashbank == kept->ashbank &&
-               disk.bellows == kept->bellows &&
+               disk.bellows == kept->bellows && disk.debt == kept->debt &&
                disk.xp == kept->xp && disk.gold == kept->gold &&
                disk.tracked == kept->tracked && disk.passage == kept->passage &&
                disk.tallrain == kept->tallrain && disk.sundrift == kept->sundrift);
     }
+}
+
+// Stop the case between the two observations of the window, each
+// deduction, the two independent awards and the journey with the pie.
+// Resume from the bank after each failure, never from a menu preview.
+static void compareInYard(Game *t, int a, int b) {
+    debtFile(t, false);
+    t->file.row = a;
+    fileInput(t, (Cmd){.hit = A});
+    assert(t->file.mode == FILE_PAIR && !t->save);
+    t->file.row = b;
+    fileInput(t, (Cmd){.hit = A});
+    assert(t->file.mode == FILE_PROOF);
+}
+
+static void hearingWrites(const CardIssue expected[], Save before, bool names) {
+    enum { WAX_PAIR = -3, PANE_PAIR, ANSWER };
+    const int route[] = {KILN_GATE, ACCOUNT_BOOK, SEALED_KILN, WAX_PAIR, ABBEY_STAIR,
+                         BATH_TAP, BATH_TAP, FROSTED_MAP, PANE_PAIR, ROSE_LOCK, ROSE_DOWN,
+                         FORK_SLUICE, WEIGHING_BELL, ROSE_UP, ABBEY_STREET, ANSWER,
+                         DEBT_BENCH, MINCE, MINCE, YARD_LANE, WINNOW};
+    Game t;
+    init(&t);
+    t.slot = 2;
+    resume(&t, before);
+    greyVisit(&t, MILE_OUT);
+    ashVisit(&t, CUT_OUT);
+    before = t.p;
+    assert(before.area == ASHBANK && !before.debt && debtOpen(&before));
+    int start = before.xp, runs = 0;
+    for (int n = 0; n < COUNT(route); ++n) {
+        int site = route[n];
+        Save after = {0};
+        for (int i = FULL; i <= DIRECTORY_SYNC; ++i) {
+            assert(valid(&before) && writeSave(2, &before));
+            resume(&t, before);
+            assert(t.page == PLAY && (site < 0 || sites[site].area == t.p.area));
+            if (site == WAX_PAIR)
+                compareInYard(&t, SEAL_LEAF, LEVY_LEAF);
+            else if (site == PANE_PAIR)
+                compareInYard(&t, TEXT_LEAF, MAP_LEAF);
+            else if (site == ANSWER) {
+                debtFile(&t, false);
+                fileInput(&t, (Cmd){.hit = X});
+                fileInput(&t, (Cmd){.hit = RIGHT});
+                assert(t.file.mode == FILE_NAME && !t.save);
+                fileInput(&t, (Cmd){.hit = A});
+                assert(t.p.debt & DEBT_THEORY);
+            } else if (site == WINNOW) {
+                assert(debtAsk(&t, WINNOW) && (t.p.debt & MOUSE_SUPPER));
+            } else {
+                abbeyVisit(&t, site);
+                if (t.page == ABBEY_PAGE && t.abbey.mode != ABBEY_EVIDENCE) {
+                    if (site == ROSE_LOCK)
+                        abbeyInput(&t, (Cmd){.hit = LEFT});
+                    if (site == FORK_SLUICE) {
+                        abbeyInput(&t, (Cmd){.hit = RIGHT});
+                        abbeyInput(&t, (Cmd){.hit = RIGHT});
+                    }
+                    if (site == DEBT_BENCH && !names)
+                        abbeyInput(&t, (Cmd){.hit = RIGHT});
+                    assert(!t.save && t.p.debt == before.debt);
+                    abbeyInput(&t, (Cmd){.hit = A});
+                }
+            }
+            after = t.p;
+            int xp = site == WEIGHING_BELL ? 45 : site == DEBT_BENCH ? 90 : 0;
+            assert(t.save && valid(&after) && after.xp == before.xp + xp && after.gold == before.gold);
+            assert(after.area != before.area || after.debt != before.debt);
+            retryCrossing(&t, expected, i, before, after);
+            ++runs;
+            Save onDisk;
+            assert(load(2, &onDisk) == SLOT_READY);
+            resume(&t, onDisk);
+            assert(t.page == PLAY && onDisk.debt == after.debt && onDisk.xp == after.xp);
+            if (xp) {
+                assert(!abbeyVisit(&t, site));
+                assert(t.abbey.mode == (xp == 45 ? ABBEY_PROOF : ABBEY_REPLY));
+                abbeyInput(&t, (Cmd){.hit = A});
+                assert(!t.save && t.p.xp == onDisk.xp && t.p.debt == onDisk.debt);
+            }
+        }
+        before = after;
+    }
+    assert(completed(&before, Q_DEBT) && before.xp == start + 135 &&
+           !!(before.debt & ALL_THE_NAMES) == names && (before.debt & MOUSE_SUPPER));
+    printf("PASS hearing by %s, observations, proof and pie through %d interruptions and retries\n",
+           names ? "name" : "sum", runs);
 }
 
 // Continue the same traveler over the ridge. Test both dispatches with
@@ -440,6 +528,7 @@ static void runnerWrites(const CardIssue expected[], Save before, bool fight) {
            !!(before.bellows & LEFT_LETTER) == fight && !(before.bellows & DRY_SATCHEL));
     printf("PASS Grey Mile %s, both lifts, strip and return through %d interruptions and retries\n",
            fight ? "guard" : "kettle", runs);
+    hearingWrites(expected, before, fight);
 }
 
 // Test each durable change on the road separately. A successful sync

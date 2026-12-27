@@ -1116,7 +1116,42 @@ void underMap(Game *g) {
         source(TOWER_PLATE, I_SUN, p->ashbank & READ_CROWN ? CREAM : GOLD);
         source(ASH_WATCH, I_BELL, CREAM);
         source(ASH_ROAD, I_BLOOM, GOLD);
-        line = "Cup   Bakery\nBell   Evening bench\nFlower   Ridge post";
+        source(KILN_GATE, I_BOOK, debtOpen(p) ? GOLD : MUTED);
+        line = debtOpen(p) ? "Cup   Bakery\nBook   Kiln Yard\nFlower   Ridge post" :
+                            "Cup   Bakery\nBell   Evening bench\nFlower   Ridge post";
+        break;
+    case KILN_YARD:
+        source(YARD_LANE,I_HOME,CREAM);
+        source(SIVREN,I_PEOPLE,GOLD);
+        source(MINCE,I_PAW,GOLD);
+        source(SEALED_KILN,I_STOVE,p->debt & (CASE_NOTE << SEAL_LEAF) ? TEAL : GOLD);
+        source(ACCOUNT_BOOK,I_BOOK,p->debt & (CASE_NOTE << LEVY_LEAF) ? TEAL : GOLD);
+        source(DEBT_BENCH,I_PIN,p->debt & BILL_STRUCK ? TEAL : GOLD);
+        source(ABBEY_STAIR,I_SUN,CREAM);
+        line = "Book   Bill\nPin   Hearing\nSun   Glass Abbey";
+        break;
+    case GLASS_ABBEY:
+        source(ABBEY_STREET,I_HOME,CREAM);
+        source(FROSTED_MAP,I_PIN,GOLD);
+        source(BATH_TAP,I_STOVE,GOLD);
+        source(ROSE_LOCK,I_BLOOM,GOLD);
+        source(WINDOW_STAIR,I_SUN,CREAM);
+        source(ROSE_DOWN,I_BELL,p->debt & ROSE_UNLATCHED ? TEAL : MUTED);
+        line = "Stove   Warm bath\nSun   Prism walk\nBell   Short stair";
+        break;
+    case CHOIR_LOFT:
+        source(LOFT_RETURN,I_HOME,CREAM);
+        source(LEAD_PRISM,I_SUN,pipeSetting(p->debt,PRISM_STEP)==1 ? TEAL : GOLD);
+        source(WET_STAIR,I_BELL,CREAM);
+        line = "House   Window\nSun   Prism\nBell   Well";
+        break;
+    case SOUNDING_WELL:
+        source(CISTERN_STAIR,I_HOME,CREAM);
+        source(FORK_SLUICE,I_MEND,pipeSetting(p->debt,GUTTER_STEP)==2 ? TEAL : GOLD);
+        source(WELL_BEAM,I_LAMP,pipeSetting(p->debt,PRISM_STEP)==1 ? TEAL : GOLD);
+        source(WEIGHING_BELL,I_BELL,p->debt & WEIGHED_DROP ? TEAL : GOLD);
+        source(ROSE_UP,I_BLOOM,p->debt & ROSE_UNLATCHED ? TEAL : MUTED);
+        line = "Mend   Water\nLamp   Glow\nFlower   Short stair";
         break;
     case GREY_MILE:
         source(MILE_OUT, I_HOME, CREAM);
@@ -2040,6 +2075,10 @@ void underMap(Game *g) {
     label(left, 351, 0, CREAM, "%s",
           p->area == UNDERFAIR                  ? "South to the road"
           : p->area == ASHBANK                 ? "To Emberfall"
+          : p->area == KILN_YARD              ? "To Ashbank"
+          : p->area == GLASS_ABBEY            ? "To Kiln Yard"
+          : p->area == CHOIR_LOFT             ? "To the window"
+          : p->area == SOUNDING_WELL          ? "To the prism"
           : p->area == GREY_MILE               ? "To Sennet"
           : p->area == BELLOWS_HALL            ? "Out to the road"
           : p->area == BIRCH_LOFT              ? "Down to Neris"

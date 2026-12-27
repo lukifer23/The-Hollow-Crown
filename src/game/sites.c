@@ -115,6 +115,10 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [OLD_ROAD] = {"The Old Post Road", ROAD_WIDE, ROAD_DEEP, false},
                              [NURSERY] = {"The willow nursery", 13, 16, true},
                              [SHIP_DECK] = {"The Long Table", 6, 14, true},
+                             [KILN_YARD] = {"Kiln Yard", 11, 13, false},
+                             [GLASS_ABBEY] = {"The Glass Abbey", 10, 12, true},
+                             [CHOIR_LOFT] = {"The prism walk", 9, 10, true},
+                             [SOUNDING_WELL] = {"The sounding well", 9, 11, true},
                              [ASHBANK] = {"Ashbank", 11.5f, 14, false},
                              [GREY_MILE] = {"The Grey Mile", 11, 21, false},
                              [BELLOWS_HALL] = {"Bellows Under the Wood", 10, 12, true},
@@ -983,6 +987,28 @@ const Site sites[SITES] = {
     [TIDE_BELL] = {TRESTLE, 0, 6.5f, 0xffda6d, "Tide bell  /  Change the tide", ""},
     [BUNTING] = {TRESTLE, -16.5f, 12.1f, 0xfb8088, "Red thread  /  Free scraps", ""},
     [SHIP_NAMES] = {TRESTLE, 0, 18.3f, 0xffdea4, "Boat on the stocks", ""},
+    [KILN_GATE] = {ASHBANK, 7.03f, 0, 0x8adda9, "Blue door  /  Kiln Yard", ""},
+    [YARD_LANE] = {KILN_YARD, 0, -11.89f, 0xfbbb63, "The bakery in Ashbank", ""},
+    [SIVREN] = {KILN_YARD, -5.1f, -5.94f, 0xfbc476, "Sivren  /  Bellkeeper", ""},
+    [MINCE] = {KILN_YARD, 5.5f, -5.04f, 0xffd195, "Mince  /  Oven mice", ""},
+    [SEALED_KILN] = {KILN_YARD, 6.72f, 4.61f, 0xdfafa6, "The sealed kiln", ""},
+    [ACCOUNT_BOOK] = {KILN_YARD, -6.81f, 4.88f, 0xf4c489, "Ledger of fires", ""},
+    [DEBT_BENCH] = {KILN_YARD, 0, 2.37f, 0xf2d2a9, "The hearing bench", ""},
+    [ABBEY_STAIR] = {KILN_YARD, 0, 11.79f, 0xbcdbfb, "Glass Abbey", ""},
+    [ABBEY_STREET] = {GLASS_ABBEY, 0, -10.84f, 0xeba983, "Out to Kiln Yard", ""},
+    [FROSTED_MAP] = {GLASS_ABBEY, -2.38f, .67f, 0x98dfff, "Light on the floor", ""},
+    [BATH_TAP] = {GLASS_ABBEY, -4.96f, 7.24f, 0xeca961, "Warm the window", ""},
+    [ROSE_LOCK] = {GLASS_ABBEY, 5.46f, -5.01f, 0xffaa87, "Rose of lead", ""},
+    [WINDOW_STAIR] = {GLASS_ABBEY, 5.19f, 8.94f, 0xf4c598, "Up to the prism", ""},
+    [ROSE_DOWN] = {GLASS_ABBEY, 8.21f, -.12f, 0xacc9ed, "Short stair to the well", ""},
+    [LOFT_RETURN] = {CHOIR_LOFT, -5.33f, -8.17f, 0xf4c598, "Down to the window", ""},
+    [LEAD_PRISM] = {CHOIR_LOFT, -.42f, 5.52f, 0xaaddff, "Turn the prism", ""},
+    [WET_STAIR] = {CHOIR_LOFT, 5.43f, -8.11f, 0xfac488, "Down to the well", ""},
+    [CISTERN_STAIR] = {SOUNDING_WELL, 0, -9.61f, 0xfac488, "Up to the prism", ""},
+    [FORK_SLUICE] = {SOUNDING_WELL, -5.91f, -.3f, 0x9cddfe, "Divide the water", ""},
+    [WELL_BEAM] = {SOUNDING_WELL, 5.92f, -.3f, 0xf3cd7a, "Glass foot  /  Light", ""},
+    [WEIGHING_BELL] = {SOUNDING_WELL, 0, 6.66f, 0xf3cd7a, "The weighing bell", ""},
+    [ROSE_UP] = {SOUNDING_WELL, -6.51f, -6.97f, 0xacc9ed, "Short stair to the window", ""},
     [HIGH_MILE] = {CINDER_CUT, -2.29f, 12.65f, 0x8edcc0, "Birch arch  /  The Grey Mile", ""},
     [MILE_OUT] = {GREY_MILE, 0, -19.83f, 0xffc68a, "Back to Sennet", ""},
     [PELLEN] = {GREY_MILE, 1, -14.53f, 0xffd976, "Pellen  /  Last post", ""},
@@ -1980,6 +2006,10 @@ Site liveSite(const Game *g, int id) {
     static const char *const within[PARLORS] = {"Into the white windmill", "Into the Sock Mill", "Into the Crumb Bakery", "Into the lute maker's", "Into Raincoat Row", "Into the bookbinder's",
                                                 "Into the Three Buckets", "Into the Knock-Knock House"};
     Site s = siteNow(g, id);
+    if (g && id==BATH_TAP && (g->p.debt&PANE_CLEAR))
+        s.name="Let the window freeze";
+    if (g && id==ROSE_LOCK && (g->p.debt&ROSE_UNLATCHED))
+        s.name="The open rose";
     if (g && id==MARTEN_GATE && (g->p.bellows&PASS_FREE))
         s.name="The pack   /   Practice";
     if (g && id==LETTER_LIFT && (g->p.bellows&SHORT_LIFT))
@@ -2011,5 +2041,5 @@ Site liveSite(const Game *g, int id) {
     return s;
 }
 bool openAir(int area) {
-    return area == GREY_MILE || area == ASHBANK || area == CINDER_CUT || area == PEAR_YARD || area == FARSTEP || area == TRESTLE || area == SUNDRIFT || area == TALLRAIN || area == SHIP_DECK || area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == OSIER_TOWN || area == SNOW_FAIR || area == HOP_HILL || area == OLD_ROAD || area == WARM_ROCK || area == BACK_YARD || area == HIGH_TIDE || hollowOf(area) >= 0;
+    return area == KILN_YARD || area == GREY_MILE || area == ASHBANK || area == CINDER_CUT || area == PEAR_YARD || area == FARSTEP || area == TRESTLE || area == SUNDRIFT || area == TALLRAIN || area == SHIP_DECK || area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == OSIER_TOWN || area == SNOW_FAIR || area == HOP_HILL || area == OLD_ROAD || area == WARM_ROCK || area == BACK_YARD || area == HIGH_TIDE || hollowOf(area) >= 0;
 }

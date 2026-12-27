@@ -34,6 +34,7 @@ assert len(angles) == 1 and int(angles[0]) > 0 and "Cress  /  Gardener" in seen
 assert sorted(name for name, _ in ridge) == ["Lint", "Neris", "Pellen", "Sennet", "Winnow"]
 assert all(int(count) > 0 for _, count in ridge)
 assert {"Winnow  /  Baker", "Lint  /  One warm brick", "Sennet  /  Ridge post"} <= set(seen)
+assert {"Sivren  /  Bellkeeper", "Mince  /  Oven mice"} <= set(seen)
 assert {"Pellen  /  Last post", "Neris  /  Maker of reeds"} <= set(seen)
 print("PASS Ashbank and the post road at two visits each", ridge)
 assert "Talla  /  Smith" in seen

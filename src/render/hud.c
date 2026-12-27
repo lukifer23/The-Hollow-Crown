@@ -589,6 +589,9 @@ void hud(Game *g) {
     case BRAID_PAGE:
         braidPanel(g);
         break;
+    case ABBEY_PAGE:
+        abbeyPanel(g);
+        break;
     case GREY_PAGE:
         greyPanel(g);
         break;

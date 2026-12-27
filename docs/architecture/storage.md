@@ -30,6 +30,8 @@ The [schools](magic.md) use 0x200083 before both clocks. Require actual visits a
 
 [The Grey Mile](../../src/game/bellows.c) uses 26 bits at 0x20009d after the oven. Keep the screens, route taken, lift teeth and counterweights, shortcut, delivery, clean carry and practice distinctions. An open road needs a completed approach. A delivery needs the two teeth and the strip. Reject an upstairs or underground arrival without its visit. Wind position, heat changes, leaps, shutters and a half-finished ride stay in the scene. Test interrupted writes on both approaches with [failures.c](../../tests/failures.c).
 
+[The Glass Abbey](../../src/game/abbey.c) uses 27 bits at 0x20009f. Leave 0x20009e and 0x2000a0 unknown. A missing word starts with the blue door shut until the count comes home. The [casebook](../../src/game/debt.c) keeps six observations, their matches and the accepted explanation. The well needs either stair. The drop and the explanation can come in either order. Both are required at the bench. Keep the verdict, request and supper. Forget the pin, dial cursor, conversation and motion of the drop. Reopening a page earns nothing. [Damage and future fields](../../tests/migration.py) use the previous journey as the other bank.
+
 In [save.c](../../src/platform/save.c), append a plain journey word to `JOURNEY_WORDS` in tag order. The list drives the reader, writer and maximum encoded size together. Keep conditional pairs and variable ranges in the explicit counts above `MAX_DATA`. [checkplan.py](../../tests/checkplan.py) checks those counts against the branches. Verify the resulting maximum and an actual densely filled traveler in the capacity tests. Keep every old wire ID, including gaps reserved for damage fixtures.
 
 ## The pear yard

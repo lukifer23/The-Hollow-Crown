@@ -16,15 +16,15 @@ The bellkeeper has been waiting his whole life for this morning. Ask him what wo
 |---|---|---|
 | ![A dragon and rider following a red kite above the mountains](docs/shots/crosswinds/aRedBow.jpg) | ![A clockwork fox on Bobbin’s workbench](docs/shots/pockets/restOfMe.png) | ![Rattlefin sweeps the boards in the drowned theater](docs/shots/footlights/aFanOfReeds.png) |
 
-Follow **78 stories** and meet **150 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The main stories have peaceful ways through. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
+Follow **79 stories** and meet **152 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The main stories have peaceful ways through. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
 
 ## What's new
+
+**1.56 · The Debt of Bells.** The bellkeeper slept on the rope. A mouse heard eleven bells. [Take their stories to the Glass Abbey](docs/guide/abbey.md) and [see what happens to one drop of water](docs/gallery/abbey.md).
 
 **1.55 · The Road That Breathes.** Two brass martens follow the last warm thing on the road. [Carry a coal through the ash](docs/guide/greymile.md) or [stand guard at the post](docs/gallery/greymile.md). Down below, someone’s kept count of eleven days that never happened.
 
 **1.54 · The Bread That Wouldn’t Rise.** At six in the evening the smoke goes back down the chimneys. Winnow has one warm brick and no bread. [Meet her in Ashbank](docs/guide/ashbank.md) or [watch the palace light up](docs/gallery/ashbank.md).
-
-**1.53 · Home by Supper.** The visitors from the Far Shore are coming to Brindlewick. Pip needs a small boat. For the table. [Come in by the green door](docs/guide/supper.md) or [take a look under the pears](docs/gallery/far-shore.md#under-the-pears).
 
 [Release notes](docs/CHANGELOG.md) · [What passed and on which device](docs/VALIDATION.md) · [What’s next](docs/ROADMAP.md)
 

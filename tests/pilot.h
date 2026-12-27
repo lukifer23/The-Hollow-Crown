@@ -181,6 +181,10 @@ void greyChecks(void);
 void greyWalkTest(bool old);
 enum { BREAD_DELIVERED = FOUND_ASHBANK | FOUND_CUT | MET_SENNET | TRIED_ROAD | COURAGE_ROAD |
                           BASKET_READY | OVEN_COLD | MET_WINNOW | READ_CROWN | BREAD_RISEN };
+enum { GREY_DELIVERED = GREY_ARRIVAL | MET_PELLEN | OPENED_PACK | HELD_PACK | SEEN_BELLOWS |
+                         SEEN_UPPER | BOTH_HEARTS | SAW_RETURN | MET_NERIS | BOX_OPEN | GREY_RETURN };
+void abbeyChecks(void);
+void hearingWalk(bool old);
 void breadWalk(bool old);
 void pearWalk(bool old);
 void gardenChecks(void);

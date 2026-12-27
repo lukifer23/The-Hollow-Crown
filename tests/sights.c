@@ -345,6 +345,15 @@ static Save visitorForPortrait(int k, int who) {
     Save p = everywhere;
     p.area = sites[who].area;
     p.clock = 12000;
+    if (who == SIVREN || who == MINCE) {
+        p.ember |= ENTERED_EMBER;
+        p.ashbank = FOUND_ASHBANK | FOUND_CUT | MET_SENNET | TRIED_ROAD | COURAGE_ROAD |
+                    BASKET_READY | OVEN_COLD | MET_WINNOW | READ_CROWN | BREAD_RISEN;
+        p.bellows = GREY_ARRIVAL | MET_PELLEN | OPENED_PACK | HELD_PACK | SEEN_BELLOWS |
+                    SEEN_UPPER | BOTH_HEARTS | SAW_RETURN | MET_NERIS | BOX_OPEN | GREY_RETURN;
+        p.debt = CASE_BEGUN;
+        checkedView(validAshbank(&p) && validBellows(&p) && validDebt(&p) && folkAbout(&p, k));
+    }
     if (who == PELLEN || who == NERIS) {
         p.ember |= ENTERED_EMBER;
         p.ashbank = FOUND_ASHBANK | FOUND_CUT | MET_SENNET | TRIED_ROAD | COURAGE_ROAD |
@@ -554,6 +563,10 @@ static void helloAll(int from, int to) {
                                  : h.page == TALK;
             if (ridge)
                 checkedView(said);
+            if (who == SIVREN || who == MINCE) {
+                int row = who == SIVREN ? KEEPER_LEAF : MOUSE_LEAF;
+                checkedView(said && h.dialog == who && (h.p.debt & (CASE_NOTE << row)));
+            }
             if (said && getenv("SEEN")) { // Every way up to them, and no pictures
                 // Even the first view must establish its own framing.
                 heartToHeart = choice;

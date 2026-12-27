@@ -66,6 +66,8 @@ bool siteStands(const Game *g, int i) {
         return skyfulSiteOpen(p, i);
     if (i >= DAY_OUT && i <= SUPPER_GUEST)
         return heardSiteOpen(p, i);
+    if (i >= KILN_GATE)
+        return !rowing(g) && (i == KILN_GATE ? ashOpen(p) : debtOpen(p));
     if (i > HIGH_MILE)
         return !rowing(g) && greyOpen(p);
     if (i >= WHITE_ARCH)
@@ -144,6 +146,10 @@ int wayTo(int site) {
     static short led[SITES]; // Two more than the answer
     if ((unsigned)site >= SITES || site == COTTAGE) // Your own front door is just your own front door
         return -1;
+    if (site == ROSE_UP)
+        return GLASS_ABBEY;
+    if (site == ROSE_DOWN)
+        return SOUNDING_WELL;
     // An upper stair and two moving hatches share the same landing.
     // The lift only runs after the first descent through the lower works.
     if (site == VALVE_WEST || site == VALVE_EAST || site == REED_UP || site == WOOD_STAIR)
@@ -217,6 +223,8 @@ int wayTo(int site) {
 }
 
 static int kindOf(int site) {
+    if (site >= KILN_GATE && site <= ROSE_UP)
+        return site == SIVREN || site == MINCE ? SPOT_PERSON : wayTo(site) >= 0 ? SPOT_WAY : SPOT_THING;
     if (site >= HIGH_MILE && site <= CHUTE_HOME)
         return site == PELLEN || site == NERIS ? SPOT_PERSON :
                site == MARTEN_GATE || wayTo(site) >= 0 ? SPOT_WAY : SPOT_THING;

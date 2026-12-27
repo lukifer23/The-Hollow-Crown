@@ -172,7 +172,7 @@ static void compare(const Save *p, const Save back) {
     CHECK(pearYard);
     CHECK(ashbank);
     CHECK(bellows);
-    CHECK(bellows);
+    CHECK(debt);
     CHECK(winds);
     CHECK(kinds);
     CHECK(warm);

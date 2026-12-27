@@ -70,6 +70,25 @@ def run(directory, task):
     subprocess.run([*sys.argv[1:], directory, task], check=True)
 
 
+# Synthetic 1.55 Odyssey. The first visit to Kiln Yard adds one word.
+# A quiet save preserves every note and decision on the old side.
+post = bytes.fromhex(Path('tests/fixtures/post-155.hex').read_text())
+assert unpack_from('<5I', post) == (0x4e574144, 29, 0, 2878, 0)
+assert signed(post[:-4]) == post
+with TemporaryDirectory() as directory:
+    A, B = (Path(directory) / f'dawn-0-{i}.save' for i in (0, 1))
+    A.write_bytes(post)
+    run(directory, 'bellTicket')
+    plain, arrived = B.read_bytes(), A.read_bytes()
+    assert plain[:12] == post[:12] and plain[20:-4] == post[20:-4]
+    assert signed(plain[:-4]) == plain and signed(arrived[:-4]) == arrived
+    assert unpack_from('<I', plain, 12)[0] == 2879
+    assert unpack_from('<I', arrived, 12)[0] == 2880
+    tags = [unpack_from('<II', arrived, k) for k in range(92, len(arrived) - 4, 8)]
+    assert all(a[0] < b[0] for a, b in zip(tags, tags[1:]))
+    assert tags[-3:] == [(0x20009b, 0x7ec0f7), (0x20009d, 0x3bf0f43), (0x20009f, 1)]
+
+
 # Synthetic 1.54 Odyssey. Keep the old bank byte for byte except for
 # its generation and checksum, then follow the red thread uphill.
 ashbank = bytes.fromhex(Path('tests/fixtures/ashbank-154.hex').read_text())
@@ -1016,6 +1035,38 @@ with TemporaryDirectory() as directory:
         assert v1.read_bytes() == ashbank and v2.read_bytes() == damaged
     print("PASS Grey Mile damage alone and beside the 1.54 traveler")
 
+    # Claims before the hearing, conclusions without both pieces of
+    # evidence, a shortcut without the rose, heat with no lettering.
+    nave = 1 | 1 << 10
+    rose = nave | 3 << 18 | 1 << 20
+    well = rose | 1 << 13
+    tested = well | 1 << 21
+    for value in (0, 2, 33, 65, 129, 257, 513, 1025 | 1 << 11,
+                  nave | 1 << 13, nave | 3 << 18, nave | 1 << 20,
+                  nave | 1 << 14, rose | 1 << 16, rose | 1 << 21,
+                  tested | 1 << 22, tested | 1 << 23, tested | 1 << 24,
+                  tested | 1 << 25, tested | 1 << 26):
+        raw = post[:12] + pack('<I', 2879) + post[16:-4]
+        damaged = signed(raw + pack('<II', 0x20009f, value))
+        v1.unlink(missing_ok=True)
+        v2.write_bytes(damaged)
+        run(directory, 'reject')
+        assert not v1.exists() and v2.read_bytes() == damaged
+        v1.write_bytes(post)
+        run(directory, 'recoverRoll')
+        assert v1.read_bytes() == post and v2.read_bytes() == damaged
+    # A higher bit could belong to a newer writer. Refuse a rollback
+    # over that bank, even if the other generation is readable.
+    future = signed(raw + pack('<II', 0x20009f, tested | 1 << 27))
+    v1.unlink()
+    v2.write_bytes(future)
+    run(directory, 'reject')
+    assert not v1.exists() and v2.read_bytes() == future
+    v1.write_bytes(post)
+    run(directory, 'reject')
+    assert v1.read_bytes() == post and v2.read_bytes() == future
+    print("PASS Abbey damage and future records alone and beside the 1.55 traveler")
+
     # In Farstep two wins may coexist only as practice. Never accept two
     # historical resolutions or a later ledge without the earlier one.
     for value in (0, 2, 1 | 64, 63 | 128, 63 | 256, 255 | 256 | 512,
@@ -1297,6 +1348,8 @@ with TemporaryDirectory() as directory:
                       supper[:-4]+pack('<II',0x20009c,1),
                       ashbank[:-4]+pack('<II',0x20009d,1 | 1<<26),
                       ashbank[:-4]+pack('<II',0x20009e,1),
+                      post[:-4]+pack('<II',0x20009f,1 | 1<<27),
+                      post[:-4]+pack('<II',0x2000a0,1),
                       current[:92]+pack('<II',0x20008c,1),
                       current[:92]+pack('<II',0x200078,1), # reserved future-reader probe
                       current[:92]+pack('<II',0x7fff0001,1), # unknown domain

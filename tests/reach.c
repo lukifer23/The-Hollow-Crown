@@ -121,6 +121,11 @@ static void floodLayout(int area, float startZ, int chair) {
         g.p.ashbank = FOUND_ASHBANK;
     if (area == CINDER_CUT)
         g.p.ashbank = FOUND_ASHBANK | FOUND_CUT;
+    if (inAbbey(area)) {
+        g.p.ashbank = BREAD_DELIVERED;
+        g.p.bellows = GREY_DELIVERED;
+        g.p.debt = CASE_BEGUN | ENTERED_NAVE | UP_TO_PRISM | AT_THE_WELL;
+    }
     if (greyWalk(area)) {
         g.p.ashbank = BREAD_DELIVERED;
         g.p.bellows = GREY_ARRIVAL | MET_PELLEN | HELD_PACK | OPENED_PACK | SEEN_BELLOWS |
@@ -627,6 +632,10 @@ void reachChecks(void) {
     flood(BELLOWS_HALL, -8.62f);
     flood(BIRCH_LOFT, 8.11f);
     flood(REED_VAULT, -5.46f);
+    flood(KILN_YARD, -8.96f);
+    flood(GLASS_ABBEY, -8.18f);
+    flood(CHOIR_LOFT, -5.8f);
+    flood(SOUNDING_WELL, -7.03f);
     flood(UNDERGLASS, -15.7f);
     flood(DARK_BIT, -17.5f);
     floodLayout(GULLY, -15, 1);

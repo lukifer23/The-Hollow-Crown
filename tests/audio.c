@@ -212,6 +212,15 @@ static void soundChecks(void) {
     assert(listenTo(&street).theme == M_REDWAX);
     street.bake.mode = ASH_HOLD;
     assert(listenTo(&street).theme == M_REDWAX);
+    Game glass = {.page=PLAY, .p={.area=KILN_YARD}};
+    assert(listenTo(&glass).theme == M_TONGUETIED);
+    glass.p.debt |= BILL_STRUCK;
+    assert(listenTo(&glass).theme == M_READOUT);
+    glass.p.area = SOUNDING_WELL;
+    assert(listenTo(&glass).theme == M_SUNONLEAD);
+    float glassDrip = listenTo(&glass).water;
+    glass.p.debt |= 2*GUTTER_STEP;
+    assert(listenTo(&glass).water > glassDrip);
     Game runner = {.page = PLAY, .p = {.area = GREY_MILE}};
     assert(listenTo(&runner).theme == M_GREYMILE && !listenTo(&runner).birds);
     float clear = listenTo(&runner).wind;
@@ -227,7 +236,9 @@ static void soundChecks(void) {
         runner.p.area = room;
         assert(listenTo(&runner).theme == M_SILENTREED);
     }
-    assert(tunesWritten(3, 0xffffffffu) && tunesWritten(4, 1u) && !tunesWritten(4, 2u));
+    assert(tunesWritten(3, 0xffffffffu) && tunesWritten(4, 1u) && tunesWritten(4, 15u));
+    // Follow the first unwritten tune across later word boundaries too.
+    assert(!tunesWritten(THEMES / 32, 1u << (THEMES % 32)));
     Game pear = {.page = PLAY, .p = {.area = PEAR_YARD}};
     assert(listenTo(&pear).theme == M_PEARLEAF);
     float conversation = listenTo(&pear).birds;

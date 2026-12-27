@@ -116,6 +116,16 @@ static void greyMapVisit(Save *p) {
     assert(validAshbank(p) && validBellows(p));
 }
 
+// The service stair is a shortcut. Check the locked version and
+// the unassisted long route separately in abbey.c.
+static void hearingVisit(Save *p) {
+    p->ember |= ENTERED_EMBER;
+    p->ashbank = BREAD_DELIVERED;
+    p->bellows = GREY_DELIVERED;
+    p->debt = CASE_BEGUN | ENTERED_NAVE | UP_TO_PRISM | AT_THE_WELL |
+              (3 * ROSE_STEP) | ROSE_UNLATCHED | PRISM_STEP;
+    assert(validAshbank(p) && validBellows(p) && validDebt(p));
+}
 int leadsTo(int site) {
     static short known[SITES];
     if (!known[site]) {
@@ -139,6 +149,8 @@ int leadsTo(int site) {
             p.ashbank = FOUND_ASHBANK | (p.area == CINDER_CUT ? FOUND_CUT : 0);
         if (site == HIGH_MILE || greyWalk(p.area))
             greyMapVisit(&p);
+        if (site == KILN_GATE || inAbbey(p.area))
+            hearingVisit(&p);
         if (site == PEAR_DOOR || site == PEAR_OUT)
             supperVisitFixture(&p, p.area);
         if (site == STEP_HORN) {
@@ -944,6 +956,8 @@ static Save mapVisit(int area) {
         p.ashbank = FOUND_ASHBANK | (area == CINDER_CUT ? FOUND_CUT : 0);
     if (greyWalk(area))
         greyMapVisit(&p);
+    if (inAbbey(area))
+        hearingVisit(&p);
     if (area == PEAR_YARD)
         supperVisitFixture(&p, area);
     if (area == DRILL_YARD)
@@ -991,6 +1005,14 @@ void spotChecks(void) {
     assert(wayTo(SHIP_STAIR) == GALLEY && wayTo(GALLEY_STAIR) == SHIP_DECK);
     assert(wayTo(SAND_CHART) == SUNDRIFT && wayTo(SAND_PIER) == SHIP_DECK);
     assert(leadsTo(SAND_CHART) == SUNDRIFT);
+    const int glassDoors[] = {KILN_GATE, YARD_LANE, ABBEY_STAIR, ABBEY_STREET, WINDOW_STAIR,
+                              LOFT_RETURN, WET_STAIR, CISTERN_STAIR, ROSE_DOWN, ROSE_UP};
+    const int landings[] = {KILN_YARD, ASHBANK, GLASS_ABBEY, KILN_YARD, CHOIR_LOFT,
+                            GLASS_ABBEY, SOUNDING_WELL, CHOIR_LOFT, SOUNDING_WELL, GLASS_ABBEY};
+    for (int i = 0; i < COUNT(glassDoors); ++i) {
+        assert(wayTo(glassDoors[i]) == landings[i]);
+        assert(leadsTo(glassDoors[i]) == landings[i]);
+    }
     assert(wayTo(HIGH_MILE)==GREY_MILE && leadsTo(HIGH_MILE)==GREY_MILE);
     assert(wayTo(MILE_OUT)==CINDER_CUT && leadsTo(MILE_OUT)==CINDER_CUT);
     assert(wayTo(WOOD_BACK)==GREY_MILE && leadsTo(WOOD_BACK)==GREY_MILE);

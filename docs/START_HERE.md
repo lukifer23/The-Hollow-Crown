@@ -41,6 +41,7 @@
 - [ ] Put the wrong things in a cooking pot
 - [ ] Meet somebody who's fished for forty years and never caught a fish
 - [ ] Win a ribbon from a goose
+- [ ] Hear an oven mouse give evidence
 - [ ] Follow two sets of tracks through the birches
 - [ ] Look for the chimney that’s breathing in
 - [ ] Build a snowman

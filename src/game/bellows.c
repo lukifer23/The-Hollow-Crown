@@ -174,7 +174,8 @@ const char *greyHint(const Save *p, int quest) {
 
 const char *greyAsk(Game *g, int site) {
     unsigned k = g->p.bellows;
-    if (!(k & GREY_RETURN))
+    if (!(k & GREY_RETURN) || (site == SENNET && (g->p.debt & BILL_STRUCK)) ||
+        (site == WINNOW && (g->p.debt & TITLE_ROLL)))
         return NULL;
     if (site == SENNET)
         return k & LEFT_LETTER ? "We all stop at Winnow's for the day's count. Now when someone "

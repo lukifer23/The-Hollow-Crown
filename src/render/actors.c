@@ -249,6 +249,8 @@ void scene(Game *g) {
         day = fmaxf(day, .5f);
     if (a == SNOW_FAIR) // Always just about lantern time
         day = feastOn(g) && g->fair.page >= 4 ? .3f : clamp(day, .46f, .62f);
+    if (inAbbey(a))
+        day = a == KILN_YARD ? .71f - ashDraw(&g->p) * .22f : .88f;
     if (greyWalk(a))
         day = a == GREY_MILE ? .78f - ashDraw(&g->p) * .26f : .81f;
     if (a == ASHBANK || a == CINDER_CUT)
@@ -294,6 +296,8 @@ void scene(Game *g) {
         bellFloor(g);
         return;
     }
+    if (inAbbey(a) && abbeyCamera(g))
+        return;
     if (greyWalk(a) && greyCamera(g))
         return;
     if ((a == ASHBANK || a == CINDER_CUT) && ashCamera(g))
@@ -983,6 +987,8 @@ void scene(Game *g) {
         cupboardScene(g);
     else if (a == HOP_HILL)
         (roundUp(g) ? weatherRound : hillScene)(g);
+    else if (inAbbey(a))
+        abbeyLife(g);
     else if (greyWalk(a))
         greyLife(g);
     else if (a == ASHBANK || a == CINDER_CUT)

@@ -229,6 +229,12 @@ void referralChecks(void) {
     Save bread = opened;
     bread.ashbank |= BREAD_RISEN;
     assert(leadFirst(&bread, Q_BELLOWS) == Q_BELLOWS);
+    assert(laterFirst(&start, Q_DEBT) == Q_EMBER);
+    assert(leadFirst(&start, Q_DEBT) == Q_KNOCK);
+    assert(leadFirst(&opened, Q_DEBT) == Q_ASHBANK);
+    assert(leadFirst(&bread, Q_DEBT) == Q_BELLOWS);
+    bread.bellows = GREY_DELIVERED;
+    assert(leadFirst(&bread, Q_DEBT) == Q_DEBT);
     bad.leads = onePage(Q_SUPPER);
     assert(!valid(&bad) && leadFirst(&start,Q_SUPPER)==Q_TERN);
     bad.leads = onePage(Q_TRESTLE);

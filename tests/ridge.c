@@ -26,6 +26,7 @@ void resumeTrip(void) {
     assert(g.p.thursday == expected.thursday);
     assert(g.p.passage == expected.passage);
     assert(g.p.school == expected.school);
+    assert(g.p.ashbank == expected.ashbank && g.p.bellows == expected.bellows && g.p.debt == expected.debt);
     assert(g.p.hammer == expected.hammer && g.p.spare == expected.spare);
     assert(g.p.carriage == expected.carriage && g.p.chimes == expected.chimes && !g.cart.active);
     assert(!g.y && !g.gait.gliding && !g.gait.over && !g.gait.diving);

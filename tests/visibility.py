@@ -198,7 +198,10 @@ compare("warmbrick", ("ridgeBeyond whiteGutters breadStory townPipes beforeTheBe
                     "redThread inTheBirches postStory greyMap theRunner twoKnots oneKnot keepOneCoal "
                     "fringeOfAsh ashOnTheFlap emptyShelter twoByTheKettle curledTails breathingWood "
                     "makersEar oneBigLung armAndGauge oneOnTheRight threeOnTheLeft theQuietReed "
-                    "elevenPricks afterTheCount runnersRibbon byThePrice").split())
+                    "elevenPricks afterTheCount runnersRibbon byThePrice "
+                    "kilnYard floorPlan warmLead thumbMark elevenCharges fourNotes whatCounts fallingUp upThePipe "
+                    "weighed atTheBench calledOut settledPage oneOpenPie twoLids knottedRope anObjection redOrgan "
+                    "prismWing splitTheWater onHisBoots").split())
 
 def check(route, names, folder=None):
     args = dict(route=f"build/{route}.txt", index=f"build/{route}-points.txt")

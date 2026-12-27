@@ -23,6 +23,7 @@ These pages include solutions and what happens if you take another way. [The jou
 | The Far Shore | [The ship, the wheel and North by Soup](guide/longtable.md) · [Tallrain, knots and the last ferry](guide/tallrain.md) · [The desert clocks and the two gardens](guide/sundrift.md) · [A case in Trestle](guide/trestle.md) · [The walking forest](guide/farstep.md) · [Four letters for Nettle](guide/threads.md) · [Home by Supper](guide/supper.md) |
 | The Ashen Kingdom | [The baker, the ridge post and the copper ring](guide/ashbank.md) |
 | Beyond the Cinder Cut | [The courier, two brass martens and the Bellows Under the Wood](guide/greymile.md) |
+| Kiln Yard | [The witnesses, the Glass Abbey and the hearing](guide/abbey.md) |
 | Friends and Deep Places | [The Warden’s Trials](guide/yard.md) · [Finders and the fox](guide/pockets.md) · [The third cup](guide/thirdcup.md) · [Diving at Osier](guide/footlights.md) · [Three Schools of Magic](guide/millrace.md) · [The Second Hammer](guide/hammer.md) · [The Traveling Fair](guide/thursday.md) |
 | Brindlewick and the valley | [Your first morning](guide/morning.md), [home and neighbors](guide/doors.md), [the road out](guide/brindlewick.md#leaving-brindlewick-in-the-long-road) |
 | Bellwater and the roads | [Water, mills and sails](guide/bellwater.md), [discoveries and signposts](guide/discovery.md), [the traveling house](guide/caravan.md) |

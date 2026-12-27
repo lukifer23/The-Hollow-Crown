@@ -495,6 +495,7 @@ static void (*const checks[])(void) = {
     pearChecks,
     ashChecks,
     greyChecks,
+    abbeyChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -725,6 +726,9 @@ int main(int argc, char **argv) {
                                OVEN_COLD | FOUND_CUT | MET_SENNET | FEEDS | WICK_LIT | BASKET_READY |
                                COURAGE_COVER | BREAD_RISEN | BAKER_RING | FIRST_CRUST | STOOD_WATCH));
         greyWalkTest(false);
+        resumeTrip();
+        assert(g.p.xp == 305 && !g.p.gold && !completed(&g.p,Q_EMBER));
+        hearingWalk(false);
     } else if (!strcmp(argv[2], "emberfall")) {
         owlholdWalk(false);
         marchWalk(true);
@@ -1438,6 +1442,26 @@ int main(int argc, char **argv) {
             assert(samePages(finishedStories(&g.p), firstPages(72)));
         }
         return 0;
+    } else if (!strcmp(argv[2], "recoverRoll") || !strcmp(argv[2], "bellTicket")) {
+        bool recover = !strcmp(argv[2], "recoverRoll");
+        assert(load(0, &g.p) == (recover ? SLOT_RECOVERED : SLOT_READY) && valid(&g.p));
+        assert(g.p.xp == 11152 && g.p.gold == 1018 && g.p.ashbank == 0x7ec0f7);
+        assert(g.p.bellows == 0x3bf0f43 && !g.p.debt && debtOpen(&g.p));
+        assert(samePages(finishedStories(&g.p), firstPages(78)));
+        if (recover)
+            return 0;
+        assert(!hasLead(&g.p, Q_DEBT) && !laterBegun(&g.p, Q_DEBT));
+        assert(writeSave(0, &g.p) && load(0, &g.p) == SLOT_READY);
+        resume(&g, g.p);
+        assert(copyLead(&g, Q_DEBT) == Q_DEBT && hasLead(&g.p, Q_DEBT));
+        trackQuest(&g, Q_DEBT);
+        assert(goal(&g)->site == roadTo(FIELD, EMBERFALL)->site);
+        enter(&g, ASHBANK, 5.43f, 0);
+        assert(goal(&g)->site == KILN_GATE && !abbeyVisit(&g, KILN_GATE));
+        assert(g.page == PLAY && g.save && goal(&g)->site == SIVREN);
+        finishSave(&g);
+        assert(g.card == CARD_OK && load(0, &g.p) == SLOT_READY && valid(&g.p));
+        assert(g.p.area == KILN_YARD && g.p.tracked == Q_DEBT && g.p.debt == CASE_BEGUN);
     } else if (!strcmp(argv[2], "recoverPost") || !strcmp(argv[2], "runnerTicket")) {
         bool recover = !strcmp(argv[2], "recoverPost");
         assert(load(0, &g.p) == (recover ? SLOT_RECOVERED : SLOT_READY) && valid(&g.p));

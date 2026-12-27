@@ -156,6 +156,10 @@ static void sayHelloToAll(void) {
             assert(!folkMet(&t.p, maker) && !folkAbout(&t.p, maker));
             t.p.bellows = GREY_ARRIVAL | MET_PELLEN | OPENED_PACK | HELD_PACK;
             assert(validBellows(&t.p) && folkAbout(&t.p, maker));
+        } else if (folkMet(&t.p, maker) && !debtOpen(&t.p)) {
+            assert(folkMet(&t.p, runner));
+            t.p.bellows = GREY_DELIVERED;
+            assert(validBellows(&t.p) && debtOpen(&t.p));
         }
         t.p.sunrises++; // Another day, another judge
         t.p.clock = 14 * 60 * MINUTE_TICKS;

@@ -253,6 +253,15 @@ Soundscape listenTo(const Game *g) {
         s.theme = M_ROUNDWEGO;
         s.wind = .2f + .02f * clamp(g->winds.speed, 0, 22) + .08f * fabsf(g->winds.drift);
         s.birds = 0;
+    } else if (inAbbey(a)) {
+        bool open = a == KILN_YARD;
+        s.theme = open ? p->debt & BILL_STRUCK ? M_READOUT : M_TONGUETIED : M_SUNONLEAD;
+        s.wind = open ? .27f : a == CHOIR_LOFT ? .15f : .04f;
+        s.birds = 0;
+        s.room = open ? .07f : .28f;
+        s.pipes = a == CHOIR_LOFT ? .27f : .10f;
+        s.water = a == SOUNDING_WELL ? pipeSetting(p->debt, GUTTER_STEP) == 2 ? .52f : .19f :
+                  a == GLASS_ABBEY && (p->debt & PANE_CLEAR) ? .22f : 0;
     } else if (greyWalk(a)) {
         bool low = a == GREY_MILE;
         bool chase = g->page == GREY_PAGE && (g->grey.mode == GREY_RUN || g->grey.mode == GREY_PAUSE);
@@ -642,7 +651,9 @@ Soundscape listenTo(const Game *g) {
             s.theme=M_BACKTOSHOW;
     }
     if (g->page == CASE_PAGE) {
-        if (g->file.kind == SLIP_FILE)
+        if (g->file.kind == DEBT_FILE)
+            s.theme = p->debt & BILL_STRUCK ? M_READOUT : M_TONGUETIED;
+        else if (g->file.kind == SLIP_FILE)
             s.theme = p->quay & BOAT_NAMED ? M_ALLHANDS : M_TIDEHOUSE;
         else if (g->file.kind == BEARING_FILE)
             s.theme = p->passage & TRUE_NORTH ? M_OFFING : M_WEIGHER;

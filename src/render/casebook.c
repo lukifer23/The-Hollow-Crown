@@ -26,9 +26,10 @@ static void notebook(const Game *g) {
         {"Five to Midnight", {I_CROWN,I_LOCK,I_STOVE,I_MEND,I_PEOPLE,I_PIN}, {"Star","Brass","Post"}},
         {"The third cup", {I_TEA,I_PEOPLE,I_BOOK,I_LAMP,I_SPARK,I_BELL}, {"Time","Door","Lift"}},
         {"North by soup", {I_PEOPLE,I_LAMP,I_PIN,I_TEA,I_BELL,I_MEND}, {"Course","Iron","Bells"}},
-        {"Two doors down", {I_PEOPLE,I_MEND,I_PIN,I_BOOK,I_SPARK,I_BELL}, {"East","West","Rails"}}
+        {"Two doors down", {I_PEOPLE,I_MEND,I_PIN,I_BOOK,I_SPARK,I_BELL}, {"East","West","Rails"}},
+        {"The debt of bells", {I_BOOK,I_BELL,I_LOCK,I_TEA,I_PIN,I_LAMP}, {"Kiln","Peal","Pipe"}}
     };
-    const unsigned pages[] = {p->riverCase, p->minuteCase, p->thirdCup, p->passage, p->quay};
+    const unsigned pages[] = {p->riverCase, p->minuteCase, p->thirdCup, p->passage, p->quay, p->debt};
     _Static_assert(COUNT(sheet)==CASE_KINDS && COUNT(pages)==CASE_KINDS, "all casebook spreads");
     unsigned bits = pages[f->kind];
     panel(16, 14, 608, 399);
@@ -68,6 +69,8 @@ static void notebook(const Game *g) {
         }
     }
     label(36, 378, 0, TEAL, "%s", pair ? "B   Unpin" :
+          f->kind==DEBT_FILE ? bits & BILL_STRUCK ? "X   A clean page" :
+          bits & DEBT_THEORY ? "X   The test" : "X   Whose fire?" :
           f->kind==SLIP_FILE ? bits & NAMES_DRY ? "X   The missing roll" :
           bits & HOUSE_THEORY ? "X   How to test it" : "X   Where is the door?" :
           f->kind==BEARING_FILE ? bits & TRUE_NORTH ? "X   A true bearing" :
@@ -235,6 +238,18 @@ void filePanel(const Game *g) {
     }
     if (f->mode == FILE_NOTES || f->mode == FILE_PAIR) {
         notebook(g);
+        return;
+    }
+    if (f->kind==DEBT_FILE) {
+        panel(20, 33, 600, 377);
+        label(-320, 55, 1, GOLD, "%s", f->mode==FILE_PROOF ? "The pieces fit" : "The debt of bells");
+        icon(296, 101, 48, I_BELL, TEAL);
+        paragraph(debtText(g), 54, 173, 533, CREAM);
+        if (f->mode==FILE_NAME) {
+            static const char *const answers[] = {"Free heat", "A return", "A fire"};
+            choices(answers, COUNT(answers), f->point);
+        } else
+            strip("A   Back to the notes");
         return;
     }
     if (f->kind==SLIP_FILE) {

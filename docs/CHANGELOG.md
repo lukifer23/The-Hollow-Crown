@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.56 · The Debt of Bells** | [Weigh two witnesses](guide/abbey.md), read the writing beneath a map and take a drop of water to a hearing. Return for supper with the oven mice. [Checks and migration](archive/releases/1.56.md) |
 | **1.55 · The Road That Breathes** | [Meet the sisters](guide/greymile.md), take the post past the brass martens, ride a pair of lifts and decide who keeps the count. [Checks and migration](archive/releases/1.55.md) |
 | **1.54 · The Bread That Wouldn’t Rise** | [Find the baker](guide/ashbank.md), guard the post or whistle Turnspit home. Fit a copper ring and see who gets the first crust. [Checks and migration](archive/releases/1.54.md) |
 | **1.53 · Home by Supper** | [Pip’s boat](guide/supper.md) calls at four kitchens. The timings depend on what happened across the sea. Bring the stew home and decide who gets the last place. [Pictures and film](gallery/far-shore.md#under-the-pears) · [Checks](archive/releases/1.53.md) |

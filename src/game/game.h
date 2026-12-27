@@ -29,6 +29,7 @@
 #include "supper.h"
 #include "ashbank.h"
 #include "bellows.h"
+#include "abbey.h"
 #include "whatnext.h"
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
@@ -182,7 +183,8 @@ enum {
     SLEEVE_PAGE, // Threads Together
     SUPPER_PAGE, // Home by Supper
     ASH_PAGE,
-    GREY_PAGE
+    GREY_PAGE,
+    ABBEY_PAGE
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -265,6 +267,7 @@ enum {
     Q_SUPPER = 75,
     Q_ASHBANK = 76,
     Q_BELLOWS = 77,
+    Q_DEBT = 78,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -513,6 +516,10 @@ enum {
     BELLOWS_HALL = 140,
     BIRCH_LOFT = 141,
     REED_VAULT = 142,
+    KILN_YARD = 143,
+    GLASS_ABBEY = 144,
+    CHOIR_LOFT = 145,
+    SOUNDING_WELL = 146,
     AREAS
 };
 typedef struct {
@@ -1390,7 +1397,11 @@ enum {
     MILE_HATCH, WOOD_BACK, NERIS, VALVE_WEST, VALVE_EAST, WOOD_STAIR, LETTER_LIFT,
     WOOD_DOWN, MASS_WEST, MASS_EAST, BREATH_GLASS, HATCH_WEST, HATCH_EAST, REED_DROP,
     REED_UP, COUNTER_LETTER, CHUTE_HOME,
-    LAST_SITE = CHUTE_HOME,
+    KILN_GATE, YARD_LANE, SIVREN, MINCE, SEALED_KILN, ACCOUNT_BOOK, DEBT_BENCH, ABBEY_STAIR,
+    ABBEY_STREET, FROSTED_MAP, BATH_TAP, ROSE_LOCK, WINDOW_STAIR, ROSE_DOWN,
+    LOFT_RETURN, LEAD_PRISM, WET_STAIR,
+    CISTERN_STAIR, FORK_SLUICE, WELL_BEAM, WEIGHING_BELL, ROSE_UP,
+    LAST_SITE = ROSE_UP,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1738,6 +1749,7 @@ typedef struct {
     Supper meal;
     Bakehouse bake;
     WoodPost grey;
+    Abbey abbey;
     HedgeFight hedge;
     Tambour drum;
     Casts magic;
@@ -2124,6 +2136,22 @@ const char *supperHint(const Save *p, int quest);
 const char *supperAsk(Game *g, int site);
 const char *supperVisit(Game *g, int site);
 void supperInput(Game *g, Cmd c);
+bool inAbbey(int area);
+bool debtOpen(const Save *p);
+bool validDebt(const Save *p);
+const Chapter *debtChapter(const Save *p);
+const Task *debtTask(const Save *p, int quest);
+const char *debtHint(const Save *p, int quest);
+const char *debtAsk(Game *g, int site);
+const char *abbeyVisit(Game *g, int site);
+void abbeyInput(Game *g, Cmd c);
+int pipeSetting(unsigned bits, int step);
+int debtMatch(int a, int b);
+void debtFile(Game *g, bool book);
+const char *debtText(const Game *g);
+void debtInput(Game *g, Cmd c);
+bool debtEvidence(unsigned k);
+extern const CaseNote debtNotes[BELL_LEAVES];
 bool greyOpen(const Save *p);
 bool validBellows(const Save *p);
 const Chapter *greyChapter(const Save *p);

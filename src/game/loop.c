@@ -270,6 +270,10 @@ static void menu(Game *g, Cmd c) {
         potChoiceInput(g, c.hit);
         return;
     }
+    if (g->page == ABBEY_PAGE) {
+        abbeyInput(g, c);
+        return;
+    }
     if (g->page == GREY_PAGE) {
         greyInput(g, c);
         return;

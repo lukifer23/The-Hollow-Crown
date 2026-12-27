@@ -150,7 +150,35 @@ bool aboardShip(int area) {
     return area == SHIP_DECK || area == GALLEY;
 }
 
+bool inAbbey(int a) {
+    return a >= KILN_YARD && a <= SOUNDING_WELL;
+}
 const Task *roadTo(int from, int to) {
+    // The rose is a learned shortcut. These stairs always work, even
+    // for a traveler without the third note or a single school.
+    static const Task court = {0, KILN_GATE, "Blue door / Kiln Yard"};
+    static const Task bread = {0, YARD_LANE, "Out to the bakery"};
+    static const Task window = {0, ABBEY_STAIR, "The Glass Abbey"};
+    static const Task windowOut = {0, ABBEY_STREET, "Back to Kiln Yard"};
+    static const Task choirUp = {0, WINDOW_STAIR, "Stair to the prism"};
+    static const Task downGlass = {0, LOFT_RETURN, "Back to the window"};
+    static const Task wheel = {0, WET_STAIR, "Stair by the water"};
+    static const Task upGlass = {0, CISTERN_STAIR, "Above the well"};
+    if (from != to) {
+        if (from == SOUNDING_WELL)
+            return &upGlass;
+        if (from == CHOIR_LOFT)
+            return to == SOUNDING_WELL ? &wheel : &downGlass;
+        if (from == GLASS_ABBEY)
+            return to == CHOIR_LOFT || to == SOUNDING_WELL ? &choirUp : &windowOut;
+        if (from == KILN_YARD)
+            return inAbbey(to) ? &window : &bread;
+        if (inAbbey(to)) {
+            if (from == ASHBANK)
+                return &court;
+            to = ASHBANK;
+        }
+    }
     static const Task backCut = {0, MILE_OUT, "Back to the post"};
     static const Task mile = {0, HIGH_MILE, "Through the birches"};
     static const Task highWood = {0, WOOD_STAIR, "Above the bellows"};
