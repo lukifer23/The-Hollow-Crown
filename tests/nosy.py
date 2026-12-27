@@ -22,6 +22,17 @@ import tempfile
 from rotation import recordings, select, signatures
 
 
+def common_lines(a, b):
+    # Byte comparisons in bulk. Count only commands ending before the
+    # first difference, even when a block boundary cuts through one.
+    step = 16384
+    i = 0
+    while i + step <= min(len(a), len(b)) and a[i:i + step] == b[i:i + step]:
+        i += step
+    end = os.path.commonprefix((a[i:i + step], b[i:i + step]))
+    return a.count(b"\n", 0, i + len(end))
+
+
 def schedule(records, separate):
     # Lexical neighbors cover every shared prefix. Never share a later stretch
     # after a divergence, even if the player returns to exactly the same place.
@@ -34,7 +45,7 @@ def schedule(records, separate):
             raise ValueError(f"Invalid recording {name}")
         same = 0
         if not separate and previous is not None:
-            same = os.path.commonprefix((records[previous], raw)).count(b"\n")
+            same = common_lines(records[previous], raw)
         plan[name] = (previous if same else None, same, raw.count(b"\n"))
         previous = name
     return plan

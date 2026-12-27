@@ -1,8 +1,10 @@
 """Run the same small branches twice and compare every child."""
+import os
 from pathlib import Path
 import subprocess
 import tempfile
-from nosy import exercise, schedule, read_results, resolve
+import battered
+from nosy import common_lines, exercise, schedule, read_results, resolve
 
 
 def refuses(function, *args):
@@ -10,7 +12,37 @@ def refuses(function, *args):
         function(*args)
     except ValueError:
         return
-    raise AssertionError("Accepted an unverified interaction checkpoint")
+    raise AssertionError("Accepted an unverified checkpoint")
+
+
+def damaged_saves(samples):
+    # Compare not just sums but every checked bank, tick, running totals
+    # and next random draw. A copy can inherit from a route that itself
+    # inherited a shorter opening. Nothing from a different run is trusted.
+    seen = {}
+    baseline = battered.exercise(samples, 3, 1523, 1, True, seen.__setitem__)
+    for workers in (1, 2):
+        checked = {}
+        shared = battered.exercise(samples, 3, 1523, workers, False, checked.__setitem__)
+        assert seen == checked and sum(row[1][0] for row in shared.values()) > 0
+        assert all(total == baseline[name][0] for name, (total, _) in shared.items())
+        if workers == 1:
+            assert shared["copy"][1] == shared["long"][0]
+            assert shared["long"][1] == shared["short"][0]
+    short = samples["short"]
+    length = short.count(b"\n")
+
+    def reject(earlier, seed=1523, each=3, lines=length):
+        refuses(battered.spoil, "short", short, seed, each, lines, length, earlier)
+
+    before = seen["short"]
+    reject(before, seed=1524)
+    reject(before, each=2)
+    reject(before, lines=length + 1)
+    reject(before[:-1])
+    # Change one byte in the first bank, leaving the command history alone.
+    pos = before.index(b"DAWN")
+    reject(before[:pos] + bytes([before[pos] ^ 1]) + before[pos + 1:])
 
 
 def test():
@@ -18,6 +50,11 @@ def test():
     a = b"0 0 1 1\n"
     b = b"0 0 1 11\n"
     raw = {"one": a + a + b, "two": a + b + b, "three": a + b + b}
+    for extra in (0, 1, 16383, 16384, 16385, 32767):
+        start = a * (extra // len(a)) + b" " * (extra % len(a))
+        for end in (a, b, b"", a + b):
+            left, right = start + a, start + end
+            assert common_lines(left, right) == os.path.commonprefix((left, right)).count(b"\n")
     plan = schedule(raw, False)
     assert [p[1] for p in plan.values()] == [0, 1, 3]
     assert all(p[1] == 0 for p in schedule(raw, True).values())
@@ -45,6 +82,8 @@ def test():
         assert failed.returncode == 1 and failed.stdout.count("cannot start a separate save folder") == 1
         assert "opening 0 lines 760" in failed.stdout and "incomplete interaction trace" not in failed.stdout
         assert f"things from {len(separate['long'])} moments" in failed.stdout
+    damaged_saves(samples)
+    print("PASS damaged bank openings, exact draws, different seeds and changed banks")
     print(f"PASS same moment, location and three results at {full} checkpoints, {ran} distinct")
 
 

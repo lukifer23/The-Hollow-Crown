@@ -178,8 +178,26 @@ static void playIt(Save p) {
     if (load(0, &back) <= 0)
         fail("it doesn't load");
 }
+// A checked opening is useful only to the next route in this invocation.
+// The driver compares complete command lines. Also require the exact bank,
+// draw sequence and tick at *every* shared save, starting at the first.
+// That includes the older bank used for torn writes. The totals and next
+// draw depend on which damaged copies the game opened and played.
+typedef struct {
+    int tick, number, each, bytes;
+    unsigned before, after;
+    int spoiled, refused, played;
+} Result;
+
+static Result next(FILE *in) {
+    Result r;
+    if (fread(&r, sizeof r, 1, in) != 1)
+        fail("missing opening result");
+    return r;
+}
+
 int main(int argc, char **argv) {
-    if (argc < 5)
+    if (argc != 5 && argc != 7)
         return 2;
     route = strrchr(argv[2], '/') ? strrchr(argv[2], '/') + 1 : argv[2];
     began = atoi(argv[3]), seed = began * 7919u + 23;
@@ -187,6 +205,13 @@ int main(int argc, char **argv) {
     FILE *in = fopen(argv[2], "r");
     if (!in || chdir(argv[1]) || mkdir("real", 0700) || mkdir("bad", 0700) || !storage("real"))
         return 2;
+    int shared = argc == 7 ? atoi(argv[5]) : 0;
+    int length = argc == 7 ? atoi(argv[6]) : 0;
+    FILE *prior = shared ? fopen("opening", "rb") : NULL;
+    FILE *log = argc == 7 ? fopen("checked", "wbx") : NULL;
+    if (each <= 0 || (argc == 7 && (!log || shared < 0 || length < shared || (shared && !prior))))
+        return 2;
+    Result used = {0};
     world();
     init(&g);
     Cmd c;
@@ -210,7 +235,20 @@ int main(int argc, char **argv) {
         assert(writeSave(0, &now));
         Bytes good = slurp("bad/dawn-0-1.save"), a;
         assert(good.n > HEADER && good.n < FULL);
-        for (attempt = 0; attempt < each; attempt++) {
+        unsigned before = seed;
+        if (tick_ <= shared) {
+            used = next(prior);
+            Bytes check = {.n = good.n};
+            if (used.tick != tick_ || used.number != moment || used.each != each ||
+                used.before != seed || used.bytes != good.n ||
+                fread(check.b, 1, check.n, prior) != (size_t)check.n || !same(&check, &good))
+                fail("different save on a shared opening");
+            spoiled = used.spoiled;
+            refused = used.refused;
+            opened = used.played;
+            seed = used.after;
+        }
+        for (attempt = 0; tick_ > shared && attempt < each; attempt++) {
             Save got;
             if (byAccident(&a, &good, &older)) {
                 spoiled++;
@@ -238,9 +276,26 @@ int main(int argc, char **argv) {
                 fail("it opened, and it isn't right");
             playIt(got);
         }
+        if (log) {
+            Result r = {tick_, moment, each, good.n, before, seed, spoiled, refused, opened};
+            if (fwrite(&r, sizeof r, 1, log) != 1 ||
+                fwrite(good.b, 1, good.n, log) != (size_t)good.n)
+                fail("could not record checked save");
+        }
         older = good;
         assert(storage("real"));
     }
+    if (ferror(in) || !feof(in) || (log && tick_ != length))
+        fail("incomplete replay");
     fclose(in);
+    if (prior && (next(prior).tick <= shared || fclose(prior)))
+        fail("extra save on a shared opening");
+    if (log) {
+        Result end = {.tick = tick_ + 1};
+        if (fwrite(&end, sizeof end, 1, log) != 1 || fclose(log))
+            fail("could not close checked saves");
+        printf("shared %d moments, %d spoiled, %d refused and %d played\n",
+               used.number, used.spoiled, used.refused, used.played);
+    }
     printf("PASS %s, %d moments, %d spoiled, %d forged: %d refused and %d played\n", route, moment, spoiled, refused + opened, refused, opened);
 }
