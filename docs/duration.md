@@ -7,22 +7,22 @@ There are no unaided play durations here yet. A person can put down the book, sp
 ## What counts as finishing
 
 * The current campaign ends when the [bell at home](../src/game/table.c) rings after the decision about daylight. The table needs the news from Quill and the guests’ evidence. Sharing the dawn and returning the hours are alternatives. The [shorter recording](../tests/adventure.c) goes by Owlhold, the March, Emberfall, Blackroot, the coast and the capital. It includes some detours. It makes the first choice. You can keep playing.
-* [Odyssey](../tests/odyssey.c) uses one traveler, a different answer and many more visits to earlier places. It finishes all 81 story pages in 1.58. The bell divides that single recording into two parts. It also appears in Meeting and several other recordings. Count it once.
+* [Odyssey](../tests/odyssey.c) uses one traveler, a different answer and many more visits to earlier places. It finishes all 81 story pages in 1.59. The bell divides that single recording into two parts. It also appears in Meeting and several other recordings. Count it once.
 * The book leaves room for other goals. Count finding the waybells, catching every fish, the bestiary, recipes and home collections separately. Ask what a player considers a finished home or a successful business. Finishing the stories leaves many of these open.
 * A second way through a trial, case, dive or dragon flight can share almost the whole opening with the first. Time the new part from a known branch. Keep repeat fishing, farming, flights, performances, optional combat practice and house arranging open-ended. [Another Dawn](../src/game/again.c) starts a separate road.
 
-## Scripted examples through 1.58
+## Scripted examples through 1.59
 
 Run `./build.sh trace` and `python3 tools/journey_time.py`. Each pair of controller steps advances 1/30 simulated second. The first home bell marker separates the columns.
 
 | Recording | Frames to the bell | Further frames | Whole recording in simulation seconds |
 |---|---:|---:|---:|
-| Meeting | 57,751 | 113 | 1,928.80 |
-| Odyssey | 201,747 | 162,050 | 12,126.57 |
+| Meeting | 57,779 | 113 | 1,929.73 |
+| Odyssey | 201,766 | 164,146 | 12,197.07 |
 
 For example, Millrace shares the road to Joss with other journeys, then spars with Whorl. Odyssey goes to the table instead. Adding the two totals would count the common stretch twice and include two ways to open the same catches.
 
-Hammer reaches Talla’s letter at frame 48,407 of 50,655. Most of that route is a shared opening. Odyssey goes under the floor while Hammer takes the loose arm. The two repairs pay only once.
+Hammer reaches Talla’s letter at frame 48,356 of 50,627. Most of that route is a shared opening. Odyssey goes under the floor while Hammer takes the loose arm. The two repairs pay only once.
 
 These are two examples of what already knowing the route buys you. They include scripted waits, repeated checks and very fast page turns. They measure neither a shortest path nor the time to read a page. The [device recordings](PERFORMANCE.md) time presentation, which can run faster or slower than simulation. Summing tests would count shared roads repeatedly.
 

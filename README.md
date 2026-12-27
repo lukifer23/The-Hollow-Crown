@@ -20,6 +20,8 @@ Follow **81 stories** and meet **155 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.59 · Safe and Sound, in the Ash.** Set out for the mill. Step inside. The needle can keep up with you through the door and pick up a visit after a save. [Find your way back](docs/guide/starting.md) or [look at the little houses on Malka’s stove](docs/gallery/quiet.md).
+
 **1.58 · The Audience.** The Queen knows which bed the boy sleeps in. She can warm his room tonight if you’ll give her one name. [Take the lift](docs/guide/audience.md), send the letter back or [watch the window](docs/shots/audience/theWindow.mp4). Closer to home, try **Select → Left** to ask about [Reed and Andarna](docs/gallery/audience.md#two-friends).
 
 **1.57 · The First Furnace.** There are six coals in the stove and three little houses to warm. [Try the taps with Malka](docs/guide/furnace.md), [step inside the red rail](docs/shots/furnace/triphammer.mp4) or [fish a brass float out of the stores](docs/gallery/furnace.md).

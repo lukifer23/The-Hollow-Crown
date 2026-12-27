@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.59 · Safe and Sound, in the Ash** | [Follow a visit indoors](guide/starting.md), come back after the concert and land in sight of the waybell. [Five clearer views](gallery/quiet.md) and [recovery checks](archive/releases/1.59.md). |
 | **1.58 · The Audience** | [Meet Veska or return the letter unopened](guide/audience.md). Keep three houses warm through the shutoff. Decide who takes the watch. [Find Reed and Andarna](gallery/audience.md#two-friends) by name. [Checks and saves](archive/releases/1.58.md) |
 | **1.57 · The First Furnace** | [Take ten tons off a wheel](guide/furnace.md) at the table or under the triphammer. Choose a repair and see who comes in for a warm blanket. |
 | **1.56 · The Debt of Bells** | [Weigh two witnesses](guide/abbey.md), read the writing beneath a map and take a drop of water to a hearing. Return for supper with the oven mice. [Checks and migration](archive/releases/1.56.md) |

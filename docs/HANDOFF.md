@@ -1,14 +1,14 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.58 · The Audience](archive/releases/1.58.md). Long-Road-1.58.tar.gz. 81 stories, 150 journeys. Try the east stair after any repair. [Friends before a first meeting](guide/business.md#four-new-friends) now gives directions.
+**Released** [1.59 · Safe and Sound, in the Ash](archive/releases/1.59.md). Long-Road-1.59.tar.gz. 81 stories, 150 journeys. [Follow a visit indoors](guide/starting.md) and [ask about Reed and Andarna](gallery/audience.md#two-friends). The original [wrong turns](KNOWN_ISSUES.md#open-travel-reports) still need identification.
 
-**In development** [1.59 · Safe and Sound, in the Ash](roadmap/ashen-kingdom.md). The palace stays shut through this reliability review.
+**In development** [1.60 · The House of Winter and the First Ordinary Morning](roadmap/ashen-kingdom.md). Enter the Palace Without Doors after the oath. The palace is closed in 1.59.
 
-**Next action** complete the [Tekko release checks](BUILD.md#release-checks) and verify the original and third handhelds in isolation when idle and sufficiently charged. The [four waybells and first guidance fixes](KNOWN_ISSUES.md#open-travel-reports) are in the candidate. Check each of the five Ashen stops, both approaches, changed gear and heat, direct versus observed replay, [cold travel](roadmap/travel.md), save tails and the [Drowned March](PERFORMANCE.md#the-march-crossing). Keep Malka’s key and the sealed invitation distinct for 1.60.
+**Next action** trace both approaches from Malka’s stair, keeping the sealed reply, the shift and the hearing intact. Test the view of the last room from below, a departure and a return before building the upper works. Keep the district crews, the voluntary royal confrontation, two defensible settlements and breakfast together.
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.
-* **Devices** Second [tested 1.58 in isolation](archive/releases/1.58.md#second-handheld). Second and third [launched 1.57](archive/releases/1.57.md#installed-on-the-second-and-third) after isolated runs. Original last installed [1.56](archive/releases/1.56.md#installed-on-the-original). [Launch, test, backup and recovery history](TEKKO.md). Re-identify before use.
+* **Devices** Original and third [verified 1.59 in isolation](archive/releases/1.59.md#handhelds). [Installed versions and rollback pairs](TEKKO.md#what-each-unit-ran). Re-identify and verify backups before every switch.
 
 [Compass through all five passes](roadmap/whole-road.md#the-travelers-compass) · [Who owns a direction](architecture/navigation.md) · [Five visual comparisons](gallery/quiet.md) · [After the Ashen review](roadmap/living-roads.md) · [Code map](ARCHITECTURE.md) · [Defects](KNOWN_ISSUES.md) · [Story](NARRATIVE.md) · [Players](PLAYTESTING.md) · [Earlier handoffs](archive/handoffs/README.md)
 
