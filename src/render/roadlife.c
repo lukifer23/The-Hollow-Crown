@@ -311,6 +311,7 @@ typedef struct {
     int area;
     float size, sin, cos;
     Color ink[3];
+    float paving2;
 } Tread;
 static void groundPrint(Point a, Point b, Point c, int tone, void *to) {
     const Tread *q = to;
@@ -319,7 +320,9 @@ static void groundPrint(Point a, Point b, Point c, int tone, void *to) {
     for (int i = 0; i < 3; i++) {
         float x = p[i].x * q->size, z = p[i].z * q->size;
         v[i] = (V){q->o.x + x * q->cos + z * q->sin, 0, q->o.z - x * q->sin + z * q->cos};
-        v[i].y = surface(q->area, v[i].x, v[i].z) + .03f + .004f * tone;
+        float floor = x * x + z * z < q->paving2 ? marchFloor(v[i].x, v[i].z)
+                                                : surface(q->area, v[i].x, v[i].z);
+        v[i].y = floor + .03f + .004f * tone;
     }
     // The shapes are listed for paper, where y runs down. Turn them over here.
     tri(v[0], v[1], v[2], q->ink[tone]);
@@ -328,7 +331,13 @@ static void groundPrint(Point a, Point b, Point c, int tone, void *to) {
 static void tread(int area, Point at, float turn, float size, int kind, int side, int age) {
     static const Color ink[3][3] = {{0x2f5872, 0x4d8099, 0x274b63}, {0x3e2b33, 0x573f43, 0x352530}, {0x65493f, 0x7a5a4a, 0x5b4239}};
     float light = .5f + .5f * day;
-    Tread q = {{at.x, 0, at.z}, area, size, sinf(turn), cosf(turn), {shade(ink[age][0], light), shade(ink[age][1], light), shade(ink[age][2], light)}};
+    // The whole disk up to the nearest edge of this street is dry. A webbed
+    // print used to search every street 168 times. Keep sampling each actual
+    // vertex for slopes and steps, and use the full test outside the disk.
+    float paving = area == MARCH ? fmaxf(0, marchStreet(at.x, at.z)) : 0;
+    Tread q = {{at.x, 0, at.z}, area, size, sinf(turn), cosf(turn),
+               {shade(ink[age][0], light), shade(ink[age][1], light), shade(ink[age][2], light)},
+               paving * paving};
     int first = nv;
     printShape(kind, side, groundPrint, &q);
     aglow(first);

@@ -143,6 +143,23 @@ At frame 446 of [Whatnow](../benchmarks/tekko/1.43b-original-whatnow-480.csv.gz)
 * [The permanent check](../tests/headroom.c) found 25,927 first-use queries across 128 maps and no repeat queries when reading the rows, on Linux, under sanitizers and under ARM emulation. Check the budget again when adding destinations.
 * A separate problem remains in Hearthvale. On the probe, play intervals in the valley over 30 ms had a median of 36.29 ms (557 frames). The other 1,450 had a median of 18.13. Compare geometry, draw and swap at matching viewpoints before choosing a change.
 
+## The March crossing
+
+The second handheld reproduced the slow stretch with the footprints visible. Each vertex of a webbed print searched every street segment for its height. [Ground prints](../src/render/roadlife.c) now measure the dry radius once per print. Inside that radius each vertex still samples its own step or slope. Outside it the original street and water test runs. The [edge check](../tests/paving.c) compares the shortcut against a full height query around every March trail. In two matched desktop runs all 84,784,336 bytes of road life vertices agreed.
+
+[Isolated second Tekko, 480 wide, same card and sound](../benchmarks/tekko/1.59-second-march-approach-480.csv.gz). A uses 1.58 and B changes only the print calculation. Both include the same [diagnostic timing](../tests/fieldprobe.c). Times below are medians in ms over Odyssey 174306–174326 inclusive. Late means at least 30 ms.
+
+| Run order | Road life | Scene construction | Draw | Interval | Late in 21 | Late in 715 March play frames |
+|---|---:|---:|---:|---:|---:|---:|
+| A1 | 18.367 | 21.650 | 28.327 | 31.145 | 21 | 68 |
+| B1 | 2.190 | 5.522 | 13.634 | 18.137 | 1 | 6 |
+| B2 | 2.216 | 5.587 | 13.602 | 18.137 | 1 | 8 |
+| A2 | 18.345 | 21.644 | 28.284 | 31.300 | 21 | 67 |
+
+Counts and order matched for areas, pages, actors, calls, static and moving triangles, sampled vertices and 18 saves per run. All 72 saves reached durable storage. The two remaining late intervals in the short window were both at 174323 with no save and 19.49 / 17.84 ms in swap. The timings include driver waits. Road life is inside scene construction. Avoid adding nested stages or inferring GPU time. Sampled current RSS spanned 50,600–51,672 KiB across these short runs. Retention needs a longer circuit.
+
+To reproduce on the same content, run [segment](../tests/segment.c) with the 1.58 Odyssey trace, route odyssey and limit 173750 in an empty temporary directory. Use the resulting synthetic seed and the first 9,586 command lines after the reported byte offset (frame 170422). Restore the same two banks before every run. Build the separate [field probe](../tests/probe.mk) and pass `report.csv 3550 1061 1 --bench game.csv --trace march.txt --frames 4793 --width 480 --seed isolated --save-times saves.csv` with the usual [isolated handheld options](TEKKO.md). Use new output names each time. The probe reserves at most 8,192 rows up front. Current process RSS comes from Linux statm where available, with −1 for unavailable. The ordinary benchmark records peak RSS. The CSV retains only matched frame data and save timings. Blank fields are unsampled or have no save.
+
 ## Measuring a change
 
 1. Hold executable, trace, starting banks, width, sound, supervisor and power conditions constant across units. Then change only the executable on one unit. Check the command count, final rewards, CPU frequency or thermal readings where exposed, filesystem and free space. Record when the device must write the CSV on the same card.

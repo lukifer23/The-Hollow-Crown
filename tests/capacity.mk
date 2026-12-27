@@ -39,14 +39,14 @@ check-arm-capacity: build/arm-regions matrix-inputs build/arm-pages build/arm-he
 .PHONY: matrix-inputs check-capacity check-arm-capacity
 # Compile the renderer into the test so it can check every private index,
 # including those which never face the camera on a recorded journey.
-build/native/tests/regions.o build/san/tests/regions.o: EXTRA = $(SDL_CFLAGS)
-build/regions: $(filter-out build/native/src/platform/main.o build/native/src/render/scenery.o,$(native_game)) build/native/tests/regions.o
+build/native/tests/regions.o build/san/tests/regions.o build/native/tests/paving.o build/san/tests/paving.o: EXTRA = $(SDL_CFLAGS)
+build/regions: $(filter-out build/native/src/platform/main.o build/native/src/render/scenery.o build/native/src/render/roadlife.o,$(native_game)) build/native/tests/regions.o build/native/tests/paving.o
 	$(CC) $(OPT) $^ $(SDL_LIBS) -lm -o $@
 
-build/regions-san: $(filter-out build/san/src/platform/main.o build/san/src/render/scenery.o,$(san_game)) build/san/tests/regions.o
+build/regions-san: $(filter-out build/san/src/platform/main.o build/san/src/render/scenery.o build/san/src/render/roadlife.o,$(san_game)) build/san/tests/regions.o build/san/tests/paving.o
 	$(CC) $(SAN) $^ $(SDL_LIBS) -lm -o $@
 
-build/arm-regions: $(filter-out build/cross/src/platform/main.o build/cross/src/render/scenery.o,$(cross_game)) build/cross/tests/regions.o build/api.so
+build/arm-regions: $(filter-out build/cross/src/platform/main.o build/cross/src/render/scenery.o build/cross/src/render/roadlife.o,$(cross_game)) build/cross/tests/regions.o build/cross/tests/paving.o build/api.so
 	$(ARM) -s -Wl,--gc-sections $^ -lm -o $@
 
 build/segment: $(call native,$(CORE) src/platform/replay.c tests/segment.c)

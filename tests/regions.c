@@ -126,8 +126,11 @@ static void waitAtBell(void) {
 }
 #include "district_uploads.h"
 
+void checkPrints(void);
+
 int main(void) {
     world();
+    checkPrints();
     waitAtBell();
     unsigned first[OUTDOORS] = {0};
 #define REGION(a, name, size, flags) a,

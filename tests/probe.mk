@@ -21,3 +21,28 @@ build/saveprobe: $(call probe_objects,native,$(native_game))
 build/arm/saveprobe: $(call probe_objects,cross,$(cross_game)) build/api.so
 	@mkdir -p $(@D)
 	$(ARM) -s $^ -lm -o $@
+
+# Field timing is a diagnostic executable only. Redirect the callers so
+# the shipping objects, shader programs and main renderer stay untouched.
+field_sources := platform/main render/gpu render/actors
+field_platform/main := -Dmain=fieldMain '-Dframe(g)=fieldDraw(g)'
+field_render/gpu := -Dscene=fieldScene -DfinishContacts=fieldContacts -DstaticGeometry=fieldFixed \
+                    -DdrawCountry=fieldCountry -Dhud=fieldHud
+field_render/actors := -Dtraveler=fieldTraveler -DpetsAlong=fieldPets -DsetAlong=fieldParty \
+                       -DshowWildlife=fieldWildlife -DmarchScene=fieldMarch -DroadLife=fieldRoad
+field_objects = $(filter-out $(addprefix build/$(1)/src/,$(addsuffix .o,$(field_sources))),$(2)) \
+                $(addprefix build/$(1)/field/,$(addsuffix .o,$(field_sources))) build/$(1)/tests/fieldprobe.o
+build/native/field/%.o: src/%.c tests/probe.mk
+	@mkdir -p $(@D)
+	$(CC) $(WARN) $(OPT) $(SDL_CFLAGS) $(field_$*) -MMD -MP -c $< -o $@
+build/cross/field/%.o: src/%.c tests/probe.mk
+	@mkdir -p $(@D)
+	$(ARM) $(field_$*) -MMD -MP -c $< -o $@
+build/native/field/render/gpu.o build/cross/field/render/gpu.o: build/width.h
+-include $(wildcard build/*/field/*/*.d)
+build/native/tests/fieldprobe.o: EXTRA = $(SDL_CFLAGS)
+build/fieldprobe: $(call field_objects,native,$(native_game))
+	$(CC) $(OPT) $^ $(SDL_LIBS) -lm -o $@
+build/arm/fieldprobe: $(call field_objects,cross,$(cross_game)) build/api.so
+	@mkdir -p $(@D)
+	$(ARM) -s $^ -lm -o $@
