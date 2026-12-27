@@ -1102,6 +1102,19 @@ void underMap(Game *g) {
                                            : "Somebody gray is standing up the path from the teapot. She's got a list.";
         break;
     }
+    case FARSTEP:
+        source(STEP_LAND, I_HOME, CREAM);
+        source(HESTER, I_PEOPLE, p->farstep & HESTER_MET ? CREAM : GOLD);
+        source(LAST_TREE, I_BLOOM, p->farstep & HEARD_SMALL ? TEAL : GOLD);
+        for (int i = 0; i < 3; ++i)
+            source(HEEL_ROCK + i, I_BOOK, p->farstep & (HEEL_SKETCH << i) ? TEAL : GOLD);
+        source(FOREST_FORK, I_BELL, (p->farstep & FORK_READY) == FORK_READY ? GOLD : MUTED);
+        source(MERCY_STONE, I_PIN, p->farstep & TREE_ACROSS ? GOLD : MUTED);
+        if (p->farstep & FOUND_NUT)
+            source(PINE_CONE, I_BLOOM, TEAL);
+        line = p->farstep & TREE_ACROSS ? "The last stone is just south of the forked bough."
+                                        : "Take the long way round. Heel, fork and nest.";
+        break;
     case TRESTLE:
         source(PILE_PIER, I_HOME, CREAM);
         source(NETTY, I_PEOPLE, CREAM);
@@ -1163,7 +1176,10 @@ void underMap(Game *g) {
             source(SAND_CHART, I_SUN, GOLD);
         if (quayOpen(p))
             source(TOWN_FLAG, I_PIN, TEAL);
-        line = quayOpen(p) ? "Trestle at the stern. Sundrift and Tallrain at the bow."
+        if (farstepOpen(p))
+            source(STEP_HORN, I_BELL, GOLD);
+        line = farstepOpen(p) ? "Stern left for Trestle. Horn on the right for Farstep."
+               : quayOpen(p) ? "Trestle at the stern. Sundrift and Tallrain at the bow."
                : sandOpen(p) ? "Left for Sundrift. Right for Tallrain. Both at the bow."
                : rainOpen(p) ? "Chart to Tallrain on the right at the bow."
                            : "Steer at the stern. Galley stair opposite Plum.";

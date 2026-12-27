@@ -352,6 +352,110 @@ static void fairWrites(const CardIssue expected[]) {
 // Interrupt the purchase as well as the free path. A failed sync may
 // leave the new bank visible. Never retain just the payment or just the
 // reward, including the first moving catch and a change of equipment.
+static void retryCrossing(Game *t, const CardIssue expected[], int i, Save before, Save after) {
+    failure = i;
+    finishSave(t);
+    assert(!t->saved && t->card == (i == DIRECTORY_SYNC ? CARD_IO : expected[i]));
+    failure = OK;
+    for (int pass = 0; pass < 2; ++pass) {
+        Save disk;
+        if (pass) {
+            t->save = 3;
+            finishSave(t);
+            assert(t->card == CARD_OK);
+        }
+        assert(load(2, &disk) == SLOT_READY);
+        bool updated = disk.quay == after.quay && disk.farstep == after.farstep &&
+                       disk.area == after.area;
+        const Save *kept = updated ? &after : &before;
+        assert(pass ? kept == &after : (kept == &before || i == DIRECTORY_SYNC));
+        assert(disk.quay == kept->quay && disk.area == kept->area &&
+               disk.farstep == kept->farstep &&
+               disk.xp == kept->xp && disk.gold == kept->gold &&
+               disk.tracked == kept->tracked && disk.passage == kept->passage &&
+               disk.tallrain == kept->tallrain && disk.sundrift == kept->sundrift);
+    }
+}
+
+static void stepWrites(const CardIssue expected[], Save before, bool battle) {
+    enum { LAND, HEEL, FORK, NEST, SNEEZE, LEADER, NUT, FIRST, NEXT, WIN, TRAIL, HEAR,
+           AGAIN, HOME, PINDA_TEA, STEPS };
+    Game t;
+    init(&t);
+    t.slot = 2;
+    resume(&t, before);
+    t.page = QUAY_PAGE;
+    t.quay.mode = QUAY_HOME;
+    quayInput(&t, (Cmd){.hit = A});
+    before = t.p;
+    assert(farstepOpen(&before) && !before.farstep && before.area == SHIP_DECK);
+    int xp = before.xp;
+    for (int act = 0; act < STEPS; ++act) {
+        Save after = {0};
+        for (int i = FULL; i <= DIRECTORY_SYNC; ++i) {
+            assert(valid(&before) && writeSave(2, &before));
+            resume(&t, before);
+            switch (act) {
+            case LAND:
+            case HOME:
+                farstepVisit(&t, act == LAND ? STEP_HORN : STEP_LAND);
+                farstepInput(&t, (Cmd){.hit = A});
+                break;
+            case HEEL:
+            case FORK:
+            case NEST:
+                farstepVisit(&t, HEEL_ROCK + act - HEEL);
+                break;
+            case SNEEZE: farstepVisit(&t, LAST_TREE); break;
+            case LEADER: farstepVisit(&t, HESTER); break;
+            case NUT:    farstepVisit(&t, PINE_CONE); break;
+            case FIRST:
+            case NEXT:
+            case WIN:
+            case AGAIN:
+                // Either path may follow the two saved ledges. On a return
+                // visit finish the other path without paying a second time.
+                if ((act == WIN && battle) || (act == AGAIN && !battle)) {
+                    hedgeBegin(&t);
+                    HedgeFight *d = &t.hedge;
+                    d->guards = 0;
+                    d->cords = d->shot = 1;
+                    d->shotZ = d->z;
+                    hedgeInput(&t, (Cmd){.held = L});
+                } else {
+                    t.foot = (Footpath){.mode = STEP_SONG, .leg = act == AGAIN ? 2 : act - FIRST,
+                                        .move = 1, .place = 3, .marked = act != AGAIN};
+                    guideRoots(&t, 0);
+                }
+                break;
+            case TRAIL:
+                farstepVisit(&t, MERCY_STONE);
+                if (battle)
+                    farstepInput(&t, (Cmd){.hit = RIGHT});
+                farstepInput(&t, (Cmd){.hit = A});
+                assert(!t.save && t.foot.mode == STEP_SIGN);
+                farstepInput(&t, (Cmd){.hit = A});
+                break;
+            case HEAR:      assert(farstepAsk(&t, HESTER)); break;
+            case PINDA_TEA: assert(farstepAsk(&t, PINDA)); break;
+            }
+            after = t.p;
+            assert(t.save && valid(&after));
+            assert(act == HOME ? after.area == SHIP_DECK : after.farstep != before.farstep);
+            int award = act <= NEST ? 10 * act : act < WIN ? 30 : act == WIN ? 110 : 155;
+            assert(after.xp == xp + award && after.gold == before.gold && after.quay == before.quay);
+            retryCrossing(&t, expected, i, before, after);
+        }
+        before = after;
+    }
+    assert(completed(&before, Q_FARSTEP) && before.farstep & PINDA_LEAF);
+    assert((before.farstep & TREE_ACROSS) == (battle ? STRAPS_CUT : CALLED_ACROSS));
+    assert((before.farstep & STEP_CHART) == (battle ? HORN_TRAIL : HEEL_TRAIL));
+    assert(before.farstep & (battle ? CALLED_AGAIN : CUT_AGAIN));
+    printf("PASS Farstep %s first, both ledges, chart, practice and tea through seven failures each\n",
+           battle ? "battle" : "calls");
+}
+
 static void quayWrites(const CardIssue expected[], Save before, bool paid) {
     enum { LAND, CLUE, DECIDE, THREAD, RING, UNDO, KNOT, TIDE, ROLL, LETTERS,
            FIT, UNFIT, REFIT, LINES, STEPS };
@@ -410,25 +514,7 @@ static void quayWrites(const CardIssue expected[], Save before, bool paid) {
             assert(after.xp == xp + (act < ROLL ? 0 : act == ROLL ? 45 : act < LINES ? 105 : 125));
             assert(after.gold == (paid && act < THREAD ? 3 : 0));
             assert(after.sundrift == before.sundrift && after.passage == before.passage);
-            failure = i;
-            finishSave(&t);
-            assert(!t.saved && t.card == (i == DIRECTORY_SYNC ? CARD_IO : expected[i]));
-            failure = OK;
-            for (int pass = 0; pass < 2; ++pass) {
-                Save disk;
-                if (pass) {
-                    t.save = 3;
-                    finishSave(&t);
-                    assert(t.card == CARD_OK);
-                }
-                assert(load(2, &disk) == SLOT_READY);
-                const Save *kept = disk.quay == after.quay ? &after : &before;
-                assert(pass ? kept == &after : (kept == &before || i == DIRECTORY_SYNC));
-                assert(disk.quay == kept->quay && disk.area == kept->area &&
-                       disk.xp == kept->xp && disk.gold == kept->gold &&
-                       disk.tracked == kept->tracked && disk.passage == kept->passage &&
-                       disk.tallrain == kept->tallrain && disk.sundrift == kept->sundrift);
-            }
+            retryCrossing(&t, expected, i, before, after);
         }
         before = after;
     }
@@ -437,6 +523,7 @@ static void quayWrites(const CardIssue expected[], Save before, bool paid) {
     assert((before.quay & BOAT_NAMED) == (paid ? NAME_OARS : NAME_PROW));
     printf("PASS %s thread, tide mark, naming and line through seven failures and retries each\n",
            paid ? "paid" : "free");
+    stepWrites(expected, before, paid);
 }
 
 static void gardenWrites(const CardIssue expected[], Save before, bool lamp) {

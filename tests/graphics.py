@@ -621,7 +621,7 @@ print("PASS four distinct patterns before sketching, hanging lamp and Tor's jour
 # Four rooms at most and never more than 2 MiB of them together. One large room may
 # take 704 KiB of that, and then older rooms have to go, oldest first and no sooner
 # than they must.
-def room_budget(frames):
+def room_budget(frames, evicted=None):
     order=[]
     held={}
     for row in frames:
@@ -635,7 +635,10 @@ def room_budget(frames):
         assert size <= int(row['upload_bytes'])
         for _ in range(drop):
             assert len(order)==4 or sum(held.values())+size > 2048*1024
-            held.pop(order.pop(0))
+            victim = order.pop(0)
+            if evicted is not None:
+                evicted.append((victim, area))
+            held.pop(victim)
         if built:
             assert area not in order and row['phase'] in ('transition','first')
             order.append(area)
@@ -715,9 +718,20 @@ def grove_budget(rows, early):
     # The river, board, traveler and keeper share a room. Returning from a
     # board or a bout must not rebuild the fixed banks or stream the valley.
     n = drawn = stage = board = built = hits = 0
+    returned = restored = 0
+    crossed = False
     high = [0] * 4
     for row in rows:
-        if int(row["render_area"]) == 131:
+        area = int(row["render_area"])
+        crossed |= area == 135
+        if area == 131:
+            if crossed:
+                # After four different landings, Pinda has a new line.
+                # Preserve the original first-visit budget separately.
+                if not returned:
+                    assert int(row["room_built"]) and not int(row["room_hit"])
+                returned += 1
+                restored += int(row["room_built"])
             n += 1
             if int(row["static_tris"]):
                 drawn += 1
@@ -729,14 +743,19 @@ def grove_budget(rows, early):
                 board += 1
             assert not int(row["gate_pending"])
             built += int(row["room_built"])
-            hits += int(row["room_hit"])
+            if not crossed:
+                hits += int(row["room_hit"])
             for j, key in enumerate(("tris", "actor_tris", "calls", "room_bytes")):
                 high[j] = max(high[j], int(row[key]))
         yield row
-    assert built == 1 and hits >= 10, (built, hits)
+    assert built - restored == 1 and hits >= 10, (built, hits)
+    if early:
+        assert not crossed and not returned
+    else:
+        assert returned >= 110 and restored == 1, (returned, restored)
     # On the open floor the river itself is absent. The late traveler
     # steps onto that floor, then switches to the untimed clappers.
-    assert n >= 3380 and drawn >= 3000 and board >= 390, (n, drawn, board)
+    assert n - returned >= 3380 and drawn - returned >= 3000 and board >= 390, (n, drawn, board)
     assert stage >= (550 if early else 30), stage
     assert all(0 < v <= limit for v, limit in zip(high, (27500, 8500, 16, 645*1024))), high
     print("PASS Tallrain, river, board and floor", drawn, board, stage, "peaks", high, "room hits", hits)
@@ -781,13 +800,36 @@ def quay_budget(rows):
     print("PASS one build across both tides, frames, hits and peaks", seen, hits, high)
 
 
+def wood_budget(rows):
+    seen = builds = hits = 0
+    high = [0]*4
+    for row in rows:
+        if int(row["render_area"]) == 135:
+            seen += 1
+            builds += int(row["room_built"])
+            hits += int(row["room_hit"])
+            assert int(row["static_tris"]) and not int(row["gate_pending"])
+            for i,key in enumerate(("tris", "actor_tris", "calls", "room_bytes")):
+                high[i] = max(high[i], int(row[key]))
+        yield row
+    assert seen >= 2550 and builds == 1 and hits >= 5, (seen, builds, hits)
+    assert all(0 < x <= b for x,b in zip(high,(18000,5100,14,425*1024))), high
+    print("PASS one clearing for both crossings, frames, hits and peaks", seen, hits, high)
+
+
 def room_journey(frames):
     builds=hits=drops=0
-    for area,built,hit,drop in room_budget(with_nursery(fair_budget(ship_budget(grove_budget(sand_budget(quay_budget(frames)), False), False), True), 1350)):
+    evicted = []
+    shore = grove_budget(sand_budget(quay_budget(wood_budget(frames))), False)
+    rooms = with_nursery(fair_budget(ship_budget(shore, False), True), 1350)
+    for area,built,hit,drop in room_budget(rooms, evicted):
         builds+=built
         hits+=hit
         drops+=drop
     assert builds >= 10 and hits >= 4 and builds-4 <= drops < builds, (builds,hits,drops)
+    river = [area for victim,area in evicted if victim == 131]
+    assert len(river) == 1 and river[0] in (132,133,134,135), river
+    print("PASS Tallrain evicted for", river[0], "and restored once on the return from Farstep")
     print("PASS four-room cache, journey entries / hits / evictions",builds,hits,drops)
 
 def room_stair(frames):
@@ -822,12 +864,15 @@ case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGol
                 "whereNorthLives", "fourPlacesSet", "allSeventy",
                 "shiningSix", "aFigHasStairs", "wrongClapper", "allSeventyOne",
                 "onTheLip", "aSecondFlower", "offUnderGlass", "allSeventyTwo",
-                "aDryRoll", "aNameToEachOar", "throwAhead", "allSeventyThree"),
+                "aDryRoll", "aNameToEachOar", "throwAhead", "allSeventyThree",
+                "aFootMeets", "secondLedge", "theLastCall", "smallPrints", "allSeventyFour"),
                width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True,metrics=room_journey)
 assert case["allSeventy"].tobytes() != case["allSixtyNine"].tobytes()
 assert case["allSeventyOne"].tobytes() != case["allSeventy"].tobytes()
 assert case["allSeventyThree"].tobytes() != case["allSeventyTwo"].tobytes()
 assert case["allSeventyTwo"].tobytes() != case["allSeventyOne"].tobytes()
+assert case["allSeventyFour"].tobytes() != case["allSeventyThree"].tobytes()
+late_wood = {name: case[name] for name in ("aFootMeets", "secondLedge", "theLastCall", "smallPrints", "allSeventyFour")}
 late_quay = {name: case[name] for name in ("aDryRoll", "aNameToEachOar", "throwAhead", "allSeventyThree")}
 late_garden = {name: case[name] for name in ("onTheLip", "aSecondFlower", "offUnderGlass", "allSeventyTwo")}
 late_river = {name: case[name] for name in ("shiningSix", "aFigHasStairs", "wrongClapper", "allSeventyOne")}
@@ -3081,6 +3126,50 @@ assert pixels_in(quay["oneLongName"],blades,blade_red) < 100
 least(late_quay,"allSeventyThree",(111,297,466,338),new_metal,100)
 print("PASS the two landings, the marked door, satchel, wind tail, skiff and 73 stories")
 
+
+
+# First the standing camp, then the calls and the keepers. Even when
+# they switch places every surface in the clearing shares one room.
+wood = capture(("aNoteInside afterRail fortyPines youSneezed redSignal singingNest forkedStave "
+                "oneStepAhead theThreeToes twoOrders heelAndFork fourStraps aRootPack aRootRune "
+                "aLowWhistle markingTime doNotStandHere atTheBuckle theHook theOpenHand "
+                "forTheNextOne aSecondNote oneAndTwo aFootMeets littleStride fortyCuts byTheTent "
+                "tinyHouses").split(),
+               width=480, route="build/farstep.txt", index="build/farstep-points.txt",
+               verify=True, metrics=lambda rows: list(room_budget(wood_budget(rows))))
+assert len({pic.tobytes() for pic in wood.values()}) == len(wood)
+def keeper_gold(r,g,b):
+    return r>161 and r>g and g>b+52
+
+def first_leaf(r,g,b):
+    return g>125 and g>r+41 and g>b+20
+
+def blue_call(r,g,b):
+    return b>148 and g>127 and b>r+82
+
+def red_twine(r,g,b):
+    return r>120 and r>g+57 and r>b+50
+
+# Eyes and foliage-green coat, both warnings in the same shot, moving
+# tracks and the two distinct memorials, with and without a horn.
+least(wood,"afterRail",(293,182,356,228),red_twine,540)
+least(wood,"redSignal",(254,191,394,267),lambda r,g,b:g>50 and g>r+32 and b>r+25,2200)
+least(wood,"redSignal",(301,130,356,148),lambda r,g,b:b>128 and g>145 and r>130 and b+18>r,12)
+least(wood,"doNotStandHere",(218,178,384,346),red_twine,460)
+least(wood,"doNotStandHere",(319,119,445,290),lambda r,g,b:r>182 and b>124 and r>g+53,145)
+least(wood,"doNotStandHere",(373,139,478,302),lambda r,g,b:r>177 and g>95 and b<91,4300)
+least(wood,"aSecondNote",(281,92,334,128),keeper_gold,445)
+assert pixels_in(late_wood["smallPrints"],(281,92,334,128),keeper_gold)<45
+for stage,note in ((wood,"aSecondNote"),(late_wood,"smallPrints")):
+    least(stage,note,(401,86,493,161),first_leaf,290)
+    least(stage,"aFootMeets",(75,145,564,226),blue_call,220)
+    least(stage,"aFootMeets",(75,226,564,288),keeper_gold,260)
+for step in ("secondLedge","theLastCall"):
+    least(late_wood,step,(75,145,564,226),blue_call,380)
+    least(late_wood,step,(75,226,564,288),keeper_gold,440)
+assert late_wood["secondLedge"].tobytes() != late_wood["theLastCall"].tobytes()
+least(late_wood,"allSeventyFour",(85,305,250,340),new_metal,190)
+print("PASS the call, Hester, both keepers, three spans, both trails and 74 stories")
 
 if presentation is not None:
     presentation.finish()

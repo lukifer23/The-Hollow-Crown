@@ -253,6 +253,14 @@ Soundscape listenTo(const Game *g) {
         s.theme = M_ROUNDWEGO;
         s.wind = .2f + .02f * clamp(g->winds.speed, 0, 22) + .08f * fabsf(g->winds.drift);
         s.birds = 0;
+    } else if (a == FARSTEP) {
+        bool fight = g->page == FARSTEP_PAGE &&
+                     (g->foot.mode == STEP_BOUT || g->foot.mode == STEP_PAUSE);
+        s.theme = fight ? M_TWOKEEPERS :
+                  p->farstep & TREE_ACROSS ? M_ONEBEHIND : M_LONGSTRIDE;
+        s.wind = fight ? .37f : .14f;
+        s.birds = fight ? 0 : p->farstep & TREE_ACROSS ? .41f : .15f;
+        s.water = p->z < -20 ? .22f : .036f;
     } else if (a == TRESTLE) {
         s.theme = p->quay & BOAT_NAMED ? M_ALLHANDS : M_TIDEHOUSE;
         s.water = p->quay & FLOOD_UP ? .49f : .24f;

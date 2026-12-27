@@ -187,6 +187,18 @@ static void soundChecks(void) {
     willow.mill.mode = MILL_ANSWER;
     willow.p.school = WILLOW_ROOTS;
     assert(listenTo(&willow).theme == M_WILLOWS);
+    Game migration = {.page = PLAY, .p = {.area=FARSTEP,.farstep=FOUND_FARSTEP}};
+    assert(listenTo(&migration).theme == M_LONGSTRIDE);
+    migration.page=FARSTEP_PAGE;
+    migration.foot.mode=STEP_SONG;
+    assert(listenTo(&migration).theme==M_LONGSTRIDE);
+    migration.p.farstep|=CALLED_ACROSS;
+    assert(listenTo(&migration).theme==M_ONEBEHIND);
+    migration.foot.mode=STEP_BOUT;
+    assert(listenTo(&migration).theme==M_TWOKEEPERS);
+    migration.foot.mode=STEP_WON;
+    migration.p.farstep^=CALLED_ACROSS|STRAPS_CUT;
+    assert(listenTo(&migration).theme==M_ONEBEHIND);
     Game slip = {.page = PLAY, .p = {.area=TRESTLE,.quay=CASE_BEGUN}};
     assert(listenTo(&slip).theme == M_TIDEHOUSE);
     float ebb = listenTo(&slip).water, quiet = listenTo(&slip).wind;

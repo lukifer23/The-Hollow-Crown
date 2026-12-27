@@ -114,7 +114,7 @@ float duneHeight(float x, float z) {
     return high + rise + lip;
 }
 float surface(int area, float x, float z) {
-    if (area == TRESTLE)
+    if (area == TRESTLE || area == FARSTEP)
         return 0;
     if (area == SUNDRIFT)
         return duneHeight(x, z);
@@ -583,6 +583,19 @@ static const Fixture fixtures[] = {
     {FIELD, SALT_TENDER, 13.68f, -707.34f, 1.51f, .641f, .96f},
     // The rails and both moorings are out over the water. The house
     // changes position, but the ring of walkable planks is always dry.
+    // Farstep's three lookouts are on permanent stone. The traveling
+    // roots below them only carry people during the crossing.
+    {FARSTEP, -1, 0, 3, 12.6f, 10.7f, .82f},
+    {FARSTEP, -1, 0, -28.96f, 26, .28f, 1.2f},
+    {FARSTEP, -1, -5.1f, -15.5f, 2.01f, 1.51f, 2.66f},
+    {FARSTEP, HESTER, -5.1f, -18.0f, .36f, 0, 1.82f},
+    {FARSTEP, LAST_TREE, 5.1f, -18.0f, .75f, 0, 1.9f},
+    {FARSTEP, HEEL_ROCK, -18, -.4f, 1.25f, .65f, 1.05f},
+    {FARSTEP, SPLIT_BOUGH, 0, 21.6f, .89f, .75f, 2.47f},
+    {FARSTEP, NEST_WALK, 18, -.4f, .69f, .65f, 1.95f},
+    {FARSTEP, FOREST_FORK, 0, -7.82f, 1.44f, .4f, 1.08f},
+    {FARSTEP, MERCY_STONE, 0, 14.4f, 1.18f, .33f, 1.19f},
+    {FARSTEP, PINE_CONE, 22, 22.5f, .47f, .47f, .59f},
     {TRESTLE, -1, 0, 0, 10.53f, 5.27f, .92f},
     {TRESTLE, -1, 0, -22.66f, 21, .26f, .94f},
     {TRESTLE, NETTY, -6.6f, -11.82f, .35f, 0, 1.78f},

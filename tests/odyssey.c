@@ -1032,11 +1032,25 @@ void odysseyWalk(void) {
     quayWalk(true);
     reached(Q_TRESTLE);
     assert(g.p.xp == 10412 && g.p.gold == 1026-pitchCost(&g.p)-ribbonCost(&g.p));
+    assert(samePages(finishedStories(&g.p), firstPages(Q_FARSTEP)));
+    assert(samePages(pendingStories(&g.p), onePage(Q_FARSTEP)));
+    press(SELECT);
+    press(SHOT);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_FARSTEP &&
+           samePages(g.index.missing, onePage(Q_FARSTEP)));
+    mark("allSeventyThree");
+    press(B);
+    press(B);
+    assert((g.p.hop & BROUGHT_ONE) && g.p.sunrises == 17 && roostGuest(&g.p) == KIND_FIZZ);
+    farstepWalk(true);
+    assert(!(g.p.hop & BROUGHT_ONE) && g.p.sunrises == 18 && roostGuest(&g.p) == KIND_SLEET);
+    reached(Q_FARSTEP);
+    assert(g.p.xp == 10567 && g.p.gold == 1026-pitchCost(&g.p)-ribbonCost(&g.p));
     assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT && !anyPages(g.index.missing));
-    mark("allSeventyThree");
+    mark("allSeventyFour");
     press(B);
     press(X);
     assert(g.page == PLAY && strstr(g.msg, "All quests complete"));

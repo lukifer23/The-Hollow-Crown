@@ -24,6 +24,7 @@
 #include "tallrain.h"
 #include "sundrift.h"
 #include "trestle.h"
+#include "farstep.h"
 #include "whatnext.h"
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
@@ -172,7 +173,8 @@ enum {
     SHIP_PAGE,  // A ship with a kitchen
     RAIN_PAGE,  // Follow the bells inland from the Long Table
     SAND_PAGE,  // One minute between the two shifts
-    QUAY_PAGE   // Two Doors Down
+    QUAY_PAGE,  // Two Doors Down
+    FARSTEP_PAGE // One Tree Behind
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -250,6 +252,7 @@ enum {
     Q_TALLRAIN = 70,
     Q_SUNDRIFT = 71,
     Q_TRESTLE = 72,
+    Q_FARSTEP = 73,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -490,6 +493,7 @@ enum {
     SUNDRIFT = 132,
     UNDERGLASS = 133,
     TRESTLE = 134,
+    FARSTEP = 135,
     AREAS
 };
 typedef struct {
@@ -1356,7 +1360,9 @@ enum {
     WELL_LADDER, WATER_HANDLES, LAMP_STAIR, TOOTH_BENCH, LONG_MINUTE, LAMP_BED,
     TOWN_FLAG, PILE_PIER, NETTY, VENN, EBB_SLIP, FLOOD_SLIP, PAINT_TIN, TIDE_BELL,
     BUNTING, SHIP_NAMES,
-    LAST_SITE = SHIP_NAMES,
+    STEP_HORN, STEP_LAND, HESTER, LAST_TREE, HEEL_ROCK, SPLIT_BOUGH, NEST_WALK,
+    FOREST_FORK, MERCY_STONE, PINE_CONE,
+    LAST_SITE = PINE_CONE,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1698,6 +1704,8 @@ typedef struct {
     Rainbook rain;
     Sandbook sand;
     Quaybook quay;
+    Footpath foot;
+    HedgeFight hedge;
     Tambour drum;
     Casts magic;
     NightWalk nightWalk;
@@ -2075,6 +2083,24 @@ int mailCount(const Save *p);
 bool schoolOpen(const Save *p);
 bool validSchool(const Save *p);
 int pitchCost(const Save *p);
+bool farstepOpen(const Save *p);
+bool validFarstep(const Save *p);
+const Chapter *farstepChapter(const Save *p);
+const Task *farstepTask(const Save *p, int quest);
+const char *farstepHint(const Save *p, int quest);
+const char *farstepVisit(Game *g, int site);
+const char *farstepAsk(Game *g, int site);
+void farstepInput(Game *g, Cmd c);
+void farstepPage(Game *g, int page);
+void farstepWhistle(Game *g);
+void guideRoots(Game *g,unsigned hit);
+void farstepWin(Game *g, bool battle);
+void hedgeBegin(Game *g);
+void hedgeInput(Game *g, Cmd c);
+bool barkOpen(const HedgeFight *d, int archer);
+float woodReach(const Save *p);
+int woodWindow(const Game *g);
+const char *forkReply(const Game *g);
 bool quayOpen(const Save *p);
 bool validQuay(const Save *p);
 bool quayReady(const Save *p);
@@ -3494,6 +3520,7 @@ Site liveSite(const Game *g, int site);
 bool couldBeIn(int site, int area); // Quick. liveSite has the last word
 // In site order. Valid until the next call for a different area.
 const uint16_t *localSites(int area, int *count);
+const uint16_t *nearbySites(int area, float x, float z, int *count);
 void walkResident(Neighbor *n, int id, Point pt, bool remote);
 void routine(Game *g, int id, Neighbor *n, bool place, float direction);
 const char *stationName(const Game *g, int site);

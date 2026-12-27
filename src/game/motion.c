@@ -42,7 +42,10 @@ static bool byCounter(const Save *p, float x, float z, float radius, float high)
 }
 bool occupied(const Game *g,int area, float x, float z, float radius) {
     for (int n = 0; n < RESIDENTS; n++) {
-        Site actor = liveSite(g,actorSite(n));
+        int site = actorSite(n);
+        if (!couldBeIn(site, area))
+            continue;
+        Site actor = liveSite(g, site);
         if (actor.area == area && closeTo(x, z, actor.x, actor.z, radius + .33f))
             return true;
     }
@@ -116,7 +119,10 @@ void moveTraveler(Game *g, float dx, float dz) {
         }
     }
     for (int n = 0; n < RESIDENTS; n++) {
-        Site actor = liveSite(g,actorSite(n));
+        int site = actorSite(n);
+        if (!couldBeIn(site, p->area))
+            continue;
+        Site actor = liveSite(g, site);
         if (actor.area == p->area)
             separate(p->x, p->z, &dx, &dz, actor.x, actor.z, radius + .33f);
     }

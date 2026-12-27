@@ -1,17 +1,17 @@
 # Release evidence
 
-**Latest release** [1.49 · Two Doors Down](archive/releases/1.49.md). Long-Road-1.49.tar.gz, 27,830,778 bytes. SHA-256 `2a0d52ba987a0e41ffd1b53b4834a1650ec7e5e0cff09f7dc36f40f35227d819`.
+**Latest release** [1.50 · One Tree Behind](archive/releases/1.50.md). Long-Road-1.50.tar.gz, 27,932,730 bytes. SHA-256 `271ec80295988a5280a74e88b2dc2e2bb93fa845c4f4a343ba39eff3437317b2`.
 
-[Release checks](archive/releases/1.49.md#final-checks) and [deck and recovery corrections](archive/releases/1.49.md#what-caught). See also the [field guide fix](archive/releases/1.48.md#the-striped-awning) and [river crossing review](archive/releases/1.47.md#after-the-first-crossing).
+[Release checks](archive/releases/1.50.md#final-checks), [what caught](archive/releases/1.50.md#what-caught) and [time spent walking](archive/releases/1.50.md#time-spent-walking). See the [deck and recovery corrections](archive/releases/1.49.md#what-caught) for the previous crossing.
 
-[The second ran both Trestle routes](archive/releases/1.49.md#second-handheld) from a separate folder. It still has 1.46 installed. [Garden](archive/releases/1.48.md#second-handheld), [river](archive/releases/1.47.md#second-handheld), [Fair on the original](archive/releases/1.45.md#original-handheld) and [matched travel](archive/releases/1.44b.md#where-time-went). [Device history](TEKKO.md#what-each-unit-ran). The original and second both [ran the two voyages](archive/releases/1.46.md#two-handhelds) in isolation, then [launched 1.46](archive/releases/1.46.md#installed-on-the-original-and-second) from the installed folder.
+[The second ran both Farstep routes](archive/releases/1.50.md#second-handheld) from a separate folder. It still has 1.46 installed. [Trestle](archive/releases/1.49.md#second-handheld) · [Garden](archive/releases/1.48.md#second-handheld), [river](archive/releases/1.47.md#second-handheld), [Fair on the original](archive/releases/1.45.md#original-handheld) and [matched travel](archive/releases/1.44b.md#where-time-went). [Device history](TEKKO.md#what-each-unit-ran). The original and second both [ran the two voyages](archive/releases/1.46.md#two-handhelds) in isolation, then [launched 1.46](archive/releases/1.46.md#installed-on-the-original-and-second) from the installed folder.
 
 ## How to check a release
 
 Run these from the repository root. ./build.sh acquires build/.lock on systems with flock. Before writing, inspect held locks and direct make jobs. A file named .lock alone says nothing about ownership. Avoid concurrent generators. Use the [toolchain guide](BUILD.md) and [device procedure](TEKKO.md).
 
 ```sh
-CHECK_SEED=1503 ./build.sh check-release
+CHECK_SEED=1513 ./build.sh check-release
 python3 tests/docs.py
 python3 tests/action.py
 ```

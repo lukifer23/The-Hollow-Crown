@@ -20,6 +20,8 @@ The [schools](magic.md) use 0x200083 before both clocks. Require actual visits a
 
 [Trestle](../../src/game/trestle.h) uses 27 bits at 0x200093 after either garden. Zero omits the field. Keep 0x200092 and 0x200094 unknown. The tide is local. A bow on the ring remembers the original landing. A bow on the door follows the shop. [Validation](../../src/game/slip.c) requires the notes behind each comparison, two comparisons for the theory, a single marker, a dry roll before either naming and a sewn tail before wearing it. Wind, aim and missed throws belong to the current attempt. The two case awards, first line reward and naming choice persist. [Previous traveler](../../tests/fixtures/garden-148.hex) is synthetic.
 
+[Farstep](../../src/game/farstep.h) uses 19 bits at 0x200095. Zero omits it. Keep 0x200094 and 0x200096 unknown. Either Trestle name opens the wood. Both ledges survive leaving early. Calls need both, the fight can start at either or neither. Keep first crossing, practice, honors, trail and the two conversations distinct. Never save a moving foot, shot or attack. [Reader checks](../../tests/migration.py) start with a [Trestle traveler](../../tests/fixtures/trestle-149.hex).
+
 ## Commit path
 
 1. A simulation change raises a save request. [finishSave](../../src/game/loop.c) indexes the book and takes a safe profile snapshot. The snapshot must be safe to resume after a ride, trip, fight or puzzle is interrupted.

@@ -16,6 +16,12 @@ For a new prompt, check the hint, target availability and the exact action that 
 * [motion.c](../../src/game/motion.c) handles people in the way, the traveler, jumping and camera obstruction. Follow [footwork](../../src/game/footwork.c) and [hoofbeats](../../src/game/hoofbeat.c) into the poses. Exercise hills, steps, narrow doorways, landings, camera turns and a companion catching up.
 * [navigation.c](../../src/game/navigation.c) and [directions.c](../../src/game/directions.c) handle reachability. Check a destination against [the world map](../../src/game/farmap.c), its local approach, signs, personal flags and [waybells](../../src/game/waybell.c). Test both arrival directions and a fresh load. Keep a safe place to stand when a temporary ride or puzzle ends.
 
+## Local searches
+
+[sites.c](../../src/game/sites.c) keeps at most 96 candidate IDs, in the original order, within reach of a four-metre square in each direction. Moving sites stay in the search. Crossing an edge or changing areas rebuilds it. Overflow uses the full local list. [story.c](../../src/game/story.c) still checks who is present, in reach and available on this tick. A new moving site must declare where it can be and join movesAbout. Keep this scratch list on the simulation thread.
+
+[region.py](../../tools/region.py) indexes fixed tree bounds with a two-metre margin and a small allowance for rounding. [region.c](../../src/game/region.c) uses the containing cell, including at negative coordinates, and keeps the wider search for larger probes. See the [matched comparison](../archive/releases/1.50.md#time-spent-walking).
+
 ## The different flights
 
 Follow [flight.c](../../src/game/flight.c) for sky steering and its camera. The Dragon Roads add [Hop Hill](../../src/game/hophill.c), [post](../../src/game/postroads.c), [the school](../../src/game/warmrock.c) and [observations](../../src/game/kinds.c). [winds.c](../../src/game/winds.c) and [winds.h](../../src/game/winds.h) define the Weather Round, seven mounts, labels and chooser. [weatherround.c](../../src/game/weatherround.c) owns the actual course, steering, rescue approach and return. [peak.c](../../src/game/peak.c) owns squalls and Dudgeon. Draw what these systems decide in [render/winds.c](../../src/render/winds.c) and [render/peak.c](../../src/render/peak.c).

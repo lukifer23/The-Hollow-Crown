@@ -70,9 +70,15 @@ static void sailingVisit(Save *p, int area) {
     introduce(&guest, BESS);
     *p = guest.p;
     p->lamps = LAMPS_KEPT;
-    if (aboardShip(area) || area == TALLRAIN || area == TRESTLE || area == SUNDRIFT || area == UNDERGLASS) {
+    if (aboardShip(area) || area == TALLRAIN || area == TRESTLE || area == FARSTEP || area == SUNDRIFT || area == UNDERGLASS) {
         p->passage = CASE_BEGUN | RIGGED | FED_CREW | ADRIFT | GUESSED_WEIGHT | NEEDLE_TEST |
                      TRUE_NORTH | ROUND_SPIT | FIRST_VOYAGE | IRON_DRAW | KEPT_COURSE | 63u * CASE_NOTE;
+        if (area == FARSTEP) {
+            gardenVisit(p);
+            p->quay = CASE_BEGUN | 63u*CASE_NOTE | QUAY_LINKS | HOUSE_THEORY | RED_THREAD | NAMES_DRY | NAME_PROW;
+            p->farstep = FOUND_FARSTEP;
+            assert(validQuay(p) && validFarstep(p));
+        }
         if (area == TRESTLE) {
             gardenVisit(p);
             p->quay = CASE_BEGUN;
@@ -99,7 +105,7 @@ int leadsTo(int site) {
             p.curtain=TOOK_HOOD|REED_SPOOL|LIFELINE|SAW_STAGE;
         if (p.area==WEIGH_HOUSE || site==SALT_HATCH)
             scalesOpen(&p,p.area);
-        if (site == SALT_TENDER || aboardShip(p.area) || p.area == TALLRAIN || p.area == TRESTLE || p.area == SUNDRIFT || p.area == UNDERGLASS)
+        if (site == SALT_TENDER || aboardShip(p.area) || p.area == TALLRAIN || p.area == TRESTLE || p.area == FARSTEP || p.area == SUNDRIFT || p.area == UNDERGLASS)
             sailingVisit(&p, p.area);
         if (p.area == DRILL_YARD)
             p.trials = YARD_ENTERED;
@@ -107,6 +113,11 @@ int leadsTo(int site) {
             p.minuteCase = CASE_BEGUN;
         p.x = sites[site].x, p.z = sites[site].z;
         p.riding = 0;
+        if (site == STEP_HORN) {
+            gardenVisit(&p);
+            p.quay = CASE_BEGUN | 63u*CASE_NOTE | QUAY_LINKS | HOUSE_THEORY | RED_THREAD | NAMES_DRY | NAME_PROW;
+            assert(validQuay(&p));
+        }
         if (site == TOWN_FLAG)
             gardenVisit(&p);
         if (site == SAND_CHART)
@@ -189,6 +200,7 @@ void worldMapChecks(void) {
     assert(farStopOf(DROWNED_STAGE)==MAP_OSIER);
     assert(farStopOf(SHIP_DECK) == MAP_VALE && farStopOf(GALLEY) == MAP_VALE);
     assert(farStopOf(TALLRAIN) == MAP_VALE);
+    assert(farStopOf(FARSTEP) == MAP_VALE);
     assert(farStopOf(TRESTLE) == MAP_VALE);
     assert(farStopOf(SUNDRIFT) == MAP_VALE && farStopOf(UNDERGLASS) == MAP_VALE);
     assert(farStopOf(WEIGH_HOUSE)==MAP_VALE);
@@ -196,7 +208,7 @@ void worldMapChecks(void) {
     assert(farStopOf(WEST_ROOM) == MAP_CITY);
     // Every room belongs somewhere.
     for (int a = OWLHOLD; a < AREAS; a++)
-        assert((farStopOf(a) == MAP_VALE) == (houseOf(a) >= 0 || ownRoom(a) || a == SNOW_FAIR || a == SHED_ROOM || a == HOP_HILL || a == SORTING_ROOM || a == OLD_ROAD || a == WARM_ROCK || a == AIRING || a == REED_LOFT || a == DRAGON_HOUSE || a == WEIGH_HOUSE || a == SHIP_DECK || a == GALLEY || a == TALLRAIN || a == SUNDRIFT || a == UNDERGLASS || a == TRESTLE || (callOf(a) >= 0 && callTown(callOf(a)) == FIELD)));
+        assert((farStopOf(a) == MAP_VALE) == (houseOf(a) >= 0 || ownRoom(a) || a == SNOW_FAIR || a == SHED_ROOM || a == HOP_HILL || a == SORTING_ROOM || a == OLD_ROAD || a == WARM_ROCK || a == AIRING || a == REED_LOFT || a == DRAGON_HOUSE || a == WEIGH_HOUSE || a == SHIP_DECK || a == GALLEY || a == TALLRAIN || a == SUNDRIFT || a == UNDERGLASS || a == TRESTLE || a == FARSTEP || (callOf(a) >= 0 && callTown(callOf(a)) == FIELD)));
     needleWalks();
 
     // Open it from the pause menu, choose King's Rest, and follow.
@@ -884,7 +896,7 @@ static Save mapVisit(int area) {
         p.curtain=TOOK_HOOD|REED_SPOOL|LIFELINE|SAW_STAGE;
     if (area==FIELD || area==WEIGH_HOUSE)
         scalesOpen(&p,area);
-    if (aboardShip(area) || area == TALLRAIN || area == TRESTLE || area == SUNDRIFT || area == UNDERGLASS)
+    if (aboardShip(area) || area == TALLRAIN || area == TRESTLE || area == FARSTEP || area == SUNDRIFT || area == UNDERGLASS)
         sailingVisit(&p, area);
     if (area == DRILL_YARD)
         p.trials = YARD_ENTERED;
@@ -931,6 +943,8 @@ void spotChecks(void) {
     assert(wayTo(SHIP_STAIR) == GALLEY && wayTo(GALLEY_STAIR) == SHIP_DECK);
     assert(wayTo(SAND_CHART) == SUNDRIFT && wayTo(SAND_PIER) == SHIP_DECK);
     assert(leadsTo(SAND_CHART) == SUNDRIFT);
+    assert(wayTo(STEP_HORN) == FARSTEP && wayTo(STEP_LAND) == SHIP_DECK);
+    assert(leadsTo(STEP_HORN) == FARSTEP && leadsTo(STEP_LAND) == SHIP_DECK);
     assert(wayTo(TOWN_FLAG) == TRESTLE && wayTo(PILE_PIER) == SHIP_DECK);
     assert(leadsTo(TOWN_FLAG) == TRESTLE && leadsTo(PILE_PIER) == SHIP_DECK);
     assert(leadsTo(AWNING_STAIR) == UNDERGLASS && leadsTo(LAMP_STAIR) == SUNDRIFT);

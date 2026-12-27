@@ -127,6 +127,16 @@ static void sayHelloToAll(void) {
                     assert(validSands(&t.p) && quayOpen(&t.p));
                 }
         }
+        if (quayOpen(&t.p) && !farstepOpen(&t.p)) {
+            int heard=0;
+            for (int k = 0; k < FOLK_PAGES; ++k)
+                if ((everybody[k].site == NETTY || everybody[k].site == VENN) && folkMet(&t.p,k))
+                    ++heard;
+            if (heard==2) {
+                t.p.quay = CASE_BEGUN | 63u*CASE_NOTE | QUAY_LINKS | HOUSE_THEORY | RED_THREAD | NAMES_DRY | NAME_PROW;
+                assert(validQuay(&t.p) && farstepOpen(&t.p));
+            }
+        }
         t.p.sunrises++; // Another day, another judge
         t.p.clock = 14 * 60 * MINUTE_TICKS;
     }

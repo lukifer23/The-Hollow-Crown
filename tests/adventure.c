@@ -490,6 +490,7 @@ static void (*const checks[])(void) = {
     rainChecks,
     gardenChecks,
     quayChecks,
+    farstepChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -751,12 +752,14 @@ int main(int argc, char **argv) {
         marchWalk(true);
         keeperWalk(true, false);
         curtainWalk(true);
-    } else if (!strcmp(argv[2], "trestle")) {
+    } else if (!strcmp(argv[2], "trestle") || !strcmp(argv[2], "farstep")) {
         ternWalk(false);
         shipWalk(true);
         quietFerry();
         gardenWalk(false);
         quayWalk(false);
+        if (!strcmp(argv[2], "farstep"))
+            farstepWalk(false);
     } else if (!strcmp(argv[2], "sundrift")) {
         ternWalk(false);
         shipWalk(true);
@@ -1417,6 +1420,32 @@ int main(int argc, char **argv) {
             assert(samePages(finishedStories(&g.p), firstPages(72)));
         }
         return 0;
+    } else if (!strcmp(argv[2], "recoverFarstep")) {
+        assert(load(0, &g.p) == SLOT_RECOVERED && valid(&g.p) && !g.p.farstep);
+        assert(g.p.xp == 10412 && g.p.gold == 1018 && g.p.quay == 0x7fa3f6f);
+        assert(samePages(finishedStories(&g.p), firstPages(73)));
+        return 0;
+    } else if (!strcmp(argv[2], "hesterTicket")) {
+        assert(load(0, &g.p) == SLOT_READY && valid(&g.p));
+        assert(g.p.xp == 10412 && g.p.gold == 1018 && g.p.tallrain == 0xfefeff && g.p.sundrift == 0xaeddff && g.p.quay == 0x7fa3f6f && !g.p.farstep);
+        assert(samePages(finishedStories(&g.p), firstPages(73)));
+        assert(farstepOpen(&g.p) && !hasLead(&g.p, Q_FARSTEP) && !laterBegun(&g.p, Q_FARSTEP));
+        assert(writeSave(0, &g.p) && load(0, &g.p) == SLOT_READY);
+        resume(&g, g.p);
+        assert(copyLead(&g, Q_FARSTEP) == Q_FARSTEP && hasLead(&g.p, Q_FARSTEP));
+        trackQuest(&g, Q_FARSTEP);
+        assert(goal(&g)->site == SALT_TENDER);
+        assert(!shipVisit(&g, SALT_TENDER) && g.helm.mode == SEA_SIGN);
+        passageInput(&g, (Cmd){.hit = A});
+        assert(g.save && g.p.area == SHIP_DECK && goal(&g)->site == STEP_HORN);
+        assert(!farstepVisit(&g, STEP_HORN) && g.foot.mode == STEP_OUT);
+        farstepInput(&g, (Cmd){.hit = A});
+        assert(g.save && g.p.area == FARSTEP && goal(&g)->site == HESTER);
+        finishSave(&g);
+        assert(g.card == CARD_OK && load(0, &g.p) == SLOT_READY && valid(&g.p));
+        assert(g.p.area == FARSTEP && g.p.quay == 0x7fa3f6f && g.p.farstep == FOUND_FARSTEP && g.p.sundrift == 0xaeddff && g.p.tracked == Q_FARSTEP);
+        assert(g.p.xp == 10412 && g.p.gold == 1018 && g.p.tallrain == 0xfefeff);
+        assert(g.p.passage == 0x426ff79 && samePages(finishedStories(&g.p), firstPages(73)));
     } else if (!strcmp(argv[2], "nettyTicket")) {
         assert(load(0, &g.p) == SLOT_READY && valid(&g.p));
         assert(g.p.xp == 10287 && g.p.gold == 1021 && g.p.tallrain == 0xfefeff && g.p.sundrift == 0xaeddff && !g.p.quay);

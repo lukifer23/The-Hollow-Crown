@@ -108,7 +108,7 @@ static void visitAt(int site, Site there) {
         travelTo(site);
     // The far shores have their own skies and no overland route. Their
     // opposite landings can still be farther apart than our 40 m local search.
-    else if ((outside(s->area) || s->area == TALLRAIN || s->area == SUNDRIFT || s->area == TRESTLE) && dist(g.p.x - s->x, g.p.z - s->z) > 14) {
+    else if ((outside(s->area) || s->area == TALLRAIN || s->area == SUNDRIFT || s->area == TRESTLE || s->area == FARSTEP) && dist(g.p.x - s->x, g.p.z - s->z) > 14) {
         followSpot(&g, site);
         approach(site, 11, NULL);
     }

@@ -319,6 +319,28 @@ static void checkLivelihoods(void) {
            BUSINESSES, DISHES, FISH_KINDS, NEW_FISH, 4 * FISH_WORDS);
 }
 
+// Every live object within reach must survive the broad phase. Ask
+// again after a four-metre move and after moving an NPC under a
+// stationary traveler. Tied prompts depend on the old order.
+static int checkPrompts(Game *g) {
+    int n, all;
+    const uint16_t *list = nearbySites(g->p.area, g->p.x, g->p.z, &n);
+    const uint16_t *area = localSites(g->p.area, &all);
+    assert(n >= 0 && n <= all);
+    for (int i = 0; i < n; i++) {
+        assert(list[i] < SITES && couldBeIn(list[i], g->p.area));
+        assert(!i || list[i] > list[i - 1]);
+    }
+    for (int i = 0, j = 0; i < all; ++i) {
+        Site s = liveSite(g, area[i]);
+        if (s.area != g->p.area || dist(s.x - g->p.x, s.z - g->p.z) >= TALK_RANGE)
+            continue;
+        while (j < n && list[j] < area[i])
+            j++;
+        assert(j < n && list[j] == area[i]);
+    }
+    return n;
+}
 static void checkPeopleAndPlaces(void) {
     // Enter every area, stay, and retrace the route. Include moving
     // people, before asking liveSite for their actual whereabouts.
@@ -336,6 +358,28 @@ static void checkPeopleAndPlaces(void) {
                 assert(expected == count);
             }
     static Game g;
+    init(&g);
+    for (int i = 0; i < SITES; i++) {
+        int a = sites[i].area;
+        if (a < 0)
+            continue;
+        g.p.area = a;
+        g.p.x = sites[i].x + TALK_RANGE + 3.999f;
+        g.p.z = sites[i].z - 4;
+        checkPrompts(&g);
+        g.p.x -= 4;
+        g.p.z += 4;
+        checkPrompts(&g);
+    }
+    g.p = (Save){.area = FIELD, .x = 441, .z = -58};
+    int inField;
+    localSites(FIELD, &inField);
+    int small = checkPrompts(&g);
+    assert(small < inField / 2);
+    g.folk[KEEPER].station = "At the court";
+    g.folk[KEEPER].at = (Point){g.p.x, g.p.z};
+    assert(checkPrompts(&g) == small);
+    printf("PASS interaction range at %d sites. Court approach %d of %d candidates\n", SITES, small, inField);
     init(&g);
     assert(!contactMask(0) && !contactMask(CONTACTS + 1) && !contactMask(UINT_MAX));
     int questions = 0;

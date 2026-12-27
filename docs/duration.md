@@ -7,11 +7,11 @@ There are no unaided play durations here yet. A person can put down the book, sp
 ## What counts as finishing
 
 * The current campaign ends when the [bell at home](../src/game/table.c) rings after the decision about daylight. The table needs the news from Quill and the guests’ evidence. Sharing the dawn and returning the hours are alternatives. The [shorter recording](../tests/adventure.c) goes by Owlhold, the March, Emberfall, Blackroot, the coast and the capital. It includes some detours. It makes the first choice. You can keep playing.
-* [Odyssey](../tests/odyssey.c) uses one traveler, a different answer and many more visits to earlier places. It finishes all 73 story pages in 1.49. The bell divides that single recording into two parts. It also appears in Meeting and several other recordings. Count it once.
+* [Odyssey](../tests/odyssey.c) uses one traveler, a different answer and many more visits to earlier places. It finishes all 74 story pages in 1.50. The bell divides that single recording into two parts. It also appears in Meeting and several other recordings. Count it once.
 * The book leaves room for other goals. Count finding the waybells, catching every fish, the bestiary, recipes and home collections separately. Ask what a player considers a finished home or a successful business. Finishing the stories leaves many of these open.
 * A second way through a trial, case, dive or dragon flight can share almost the whole opening with the first. Time the new part from a known branch. Keep repeat fishing, farming, flights, performances, optional combat practice and house arranging open-ended. [Another Dawn](../src/game/again.c) starts a separate road.
 
-## Scripted examples through 1.49
+## Scripted examples through 1.50
 
 Run `./build.sh trace` and `python3 tools/journey_time.py`. Each pair of controller steps advances 1/30 simulated second. The first home bell marker separates the columns.
 
@@ -34,8 +34,10 @@ The [fair](guide/thursday.md) has two town orders, three gold edges and a repeat
 
 [Sundrift](guide/sundrift.md) takes 16,152 recorded presentations from an empty slot, including the first voyage and the peaceful ferry crossing. The 336,788-frame connected Odyssey includes its own voyage, river and second garden. The two gardens are alternatives. Counting both routes would repeat most of the outbound trip. A first attempt at the dials, reading the notes, practicing a six-move pour and time at tea have no observed player duration yet.
 
-[Trestle](guide/trestle.md) uses 20,052 presentations from an empty slot, including the earlier crossings. Odyssey now runs 340,197 frames. The isolated replay for Netty’s letter takes the final 3,417 frames, including eight before the notice. One route uses the bunting, the other pays Venn. The namings are alternatives. Waiting at the bell is a choice and the line game can be repeated freely. The recordings cannot tell us how long an unaided deduction takes.
+[Trestle](guide/trestle.md) uses 20,052 presentations from an empty slot, including the earlier crossings. Odyssey in 1.49 runs 340,197 frames. The isolated replay for Netty’s letter takes the final 3,417 frames, including eight before the notice. One route uses the bunting, the other pays Venn. The namings are alternatives. Waiting at the bell is a choice and the line game can be repeated freely. The recordings cannot tell us how long an unaided deduction takes.
 
 ## What to record next
 
 With permission, mark a broad starting point, which road the player chose, the point they stopped and approximate elapsed time excluding breaks. Separate reading, menus, exploration and retries when obvious. Compare an ordinary first ending, an ending with side stories, a personal collection goal and a voluntary return visit separately. Record the number of observations, assistance and range before quoting any estimate. Leave private notes off the public repository.
+
+[Farstep](guide/farstep.md) takes 23,340 presentations from an empty slot, including Trestle and the outbound voyage. Odyssey has 343,336 frames through the fourth land. The 3,148-frame cut starts just before the notice. Both scripts try both crossings. Only one is needed. Choosing the other trail requires another traveler or starting over. Neither the reading time nor the number of voluntary attempts at a quiet or clean crossing has been measured with a player.

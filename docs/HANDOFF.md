@@ -1,10 +1,10 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.49 · Two Doors Down](archive/releases/1.49.md) on main. Long-Road-1.49.tar.gz. 73 stories, 146 journeys. [Netty’s letter](guide/trestle.md) arrives after either garden.
+**Released** [1.50 · One Tree Behind](archive/releases/1.50.md) on main. Long-Road-1.50.tar.gz. 74 stories, 147 journeys. [Farstep](guide/farstep.md) opens after either naming in Trestle.
 
-**In development** 1.50 · the walking forest. Last of the four lands. [The other crossings](ROADMAP.md#after-the-first-crossing) · [The fork](roadmap/action.md)
+**In development** 1.51 · Threads Together. [The four crossings](ROADMAP.md#after-the-first-crossing) lead back to Saltwake. Keep 1.52 for the full review and 1.53 for Brindlewick.
 
-**Next action** reach the migration from either naming. Map a safe path, signal the crossing or take on the guard and archer as roots move the ground. Compare ordinary equipment, [expedition gear](roadmap/equipment.md) and each [school](architecture/magic.md).
+**Next action** share identical gallery and movement playback in release checks, then take the four invitations to Nettle’s button tin. Test both a new traveler and the full connected journey.
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

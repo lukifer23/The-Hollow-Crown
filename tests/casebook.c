@@ -21,6 +21,7 @@ int caseNotice(void) {
         (g.p.passage & FIRST_VOYAGE) && !g.p.tallrain,
         (g.p.tallrain & FERRY_HOME) && !g.p.sundrift,
         (g.p.sundrift & GARDEN_FLOW) && !g.p.quay,
+        (g.p.quay & BOAT_NAMED) && !g.p.farstep,
     };
     _Static_assert(COUNT(expected) == QUEST_COUNT-Q_CASE, "Check new invitations on the old notice boards");
     int end = g.index.count;

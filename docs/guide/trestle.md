@@ -46,3 +46,5 @@ Take the roll to the boat beyond the bell. Look at both choices. **B** backs out
 * Earn 20 XP on the first set of catches. For a star, catch all three on your first throws without using the hold. You can use the wind tail.
 
 [See the tide turn and both ways to name the boat](../gallery/far-shore.md#trestle)
+
+After either naming, listen to the [horn on the right near the stern](farstep.md). The line game can wait.

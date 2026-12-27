@@ -113,6 +113,14 @@ phrases = {
     "offhour": ("Dm C Am Dm", "d - a f e . / g - e d c . / e a . c b . / f e d - - ."),
     # Two knocks. The rails go up, the second half works its way down.
     # The launch makes the unanswered notes into a long rowing stroke.
+    # The near foot on one and the answer on four. The sentries
+    # shorten the rest before the second foot. It returns at the stone.
+    "hollows": ("Dm Am C G", "d - a . f . / e . c . a - / c - g e . c / g . d b - ."),
+    "wetmoss": ("G Am Em D", "g . b d . b / e - c e - . / e g b . g e / a - d . f -"),
+    "flint": ("Em D Em Am", "b e . b e . / a d f . d . / b e . g b e / a c e a . ."),
+    "yew": ("C Em G D", "e g . c d e / b . e b g e / g d g . b . / a f . d a d"),
+    "catchup": ("C G Am Em", "g - e . c - / d . b g . d / e - a . c e / b . g e - ."),
+    "waitforme": ("Am D G C", "a . b c - e / a . f d . f / g b . d b g / e - c . . ."),
     "postknock": ("Em Am D G", "e e . g b a / a a . b c . / d . f a d . / b a g . d ."),
     "wetrail": ("G D Am Em", "b . d b a g / a a . f e d / e a . e c a / b . g e - ."),
     "oarlock": ("G C Em D", "d - g . a b / c - e d c . / b . e g b . / a - d . f ."),
@@ -496,6 +504,9 @@ pieces = [
     ("FREETICK", 73, "viol", "bell", "offhour _offhour twoshifts _twoshifts offhour twoshifts _offhour offhour"),
     ("TIDEHOUSE", 108, "mallet", "reed", "postknock _postknock wetrail _wetrail wetrail postknock _wetrail postknock"),
     ("ALLHANDS", 96, "lute", "viol", "oarlock _oarlock postknock camehome _oarlock _camehome oarlock camehome"),
+    ("LONGSTRIDE", 90, "reed", "viol", "hollows _hollows wetmoss hollows _wetmoss _hollows wetmoss catchup"),
+    ("TWOKEEPERS", 136, "mallet", "reed", "flint _flint yew flint _yew yew _flint wetmoss"),
+    ("ONEBEHIND", 96, "lute", "reed", "catchup _catchup waitforme catchup _wetmoss _waitforme waitforme catchup"),
     ("WILLOWS", 80, "viol", "harp", "newtree cuttings _newtree _cuttings newtree cuttings"),
     ("PULL", 93, "lute", "harp", "lampskein turnpegs _lampskein turnpegs lampskein _turnpegs"),
     ("ONEBOOT", 113, "bell", "viol", "squareshoe _squareshoe foxecho _foxecho squareshoe foxecho"),

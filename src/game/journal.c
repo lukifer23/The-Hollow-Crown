@@ -47,6 +47,7 @@ const char *questTitle(int i) {
         [Q_WARM] = "Warm Rock",
         [Q_KINDS] = "Six Kinds of Dragon",
         [Q_WINDS] = "Wings and Weather",
+        [Q_FARSTEP] = "One tree behind",
         [Q_TRESTLE] = "Two doors down",
         [Q_SUNDRIFT] = "The minute garden",
         [Q_TALLRAIN] = "The map that rang",
@@ -95,6 +96,10 @@ const Task *questStep(const Game *g, int quest) {
         return roadTo(BRIAR, FIELD);
     if (p->area == THORNWILD)
         return huntTask(p);
+    if (quest == Q_FARSTEP && farstepOpen(p) && !completed(p, quest))
+        return farstepTask(p, quest);
+    if (p->area == FARSTEP)
+        return roadTo(p->area, FIELD);
     if (quest == Q_TRESTLE && quayOpen(p) && !completed(p, quest))
         return quayTask(p, quest);
     if (p->area == TRESTLE)
@@ -394,6 +399,8 @@ const char *hintFor(const Game *g, int quest) {
     if (p->area == SNOW_FAIR)
         return p->made & FEASTED ? "The fair's staying as long as the snow does. Every game's free, and you can ring for supper whenever you like."
                                  : "Three lanterns to win, and three to make in the shed. Hang all six on the great tree, put five things on the table, and ring for supper.";
+    if (quest == Q_FARSTEP && farstepOpen(p))
+        return farstepHint(p, quest);
     if (quest == Q_TRESTLE && quayOpen(p))
         return quayHint(p, quest);
     if (quest == Q_SUNDRIFT && sandOpen(p))

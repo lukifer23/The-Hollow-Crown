@@ -247,7 +247,7 @@ void scene(Game *g) {
         day = feastOn(g) && g->fair.page >= 4 ? .3f : clamp(day, .46f, .62f);
     if (a == TRESTLE)
         day = fmaxf(day, .55f);
-    if (a == SUNDRIFT)
+    if (a == SUNDRIFT || a == FARSTEP)
         day = fmaxf(day, .48f);
     if (a == TALLRAIN)
         day = fmaxf(day, .55f);
@@ -286,6 +286,8 @@ void scene(Game *g) {
         bellFloor(g);
         return;
     }
+    if ((a == FARSTEP || a == SHIP_DECK) && farstepCamera(g))
+        return;
     if ((a == TRESTLE || a == SHIP_DECK) && trestleCamera(g))
         return;
     if ((a == SUNDRIFT || a == UNDERGLASS) && sandCamera(g))
@@ -968,6 +970,8 @@ void scene(Game *g) {
         cupboardScene(g);
     else if (a == HOP_HILL)
         (roundUp(g) ? weatherRound : hillScene)(g);
+    else if (a == FARSTEP)
+        farstepLife(g);
     else if (a == TRESTLE)
         trestleLife(g);
     else if (a == SUNDRIFT || a == UNDERGLASS)

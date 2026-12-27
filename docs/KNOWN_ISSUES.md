@@ -6,6 +6,7 @@
 
 | Severity and version | Reproduce and observe | Expected and affected code | Status and retest |
 |---|---|---|---|
+| Medium · 1.50 candidate | Play the forest fight, draw the bow and watch the hand and guard. | Keep the grip and the guard distinct in motion. | [Separated the surfaces and checked both crossings](archive/releases/1.50.md#what-caught). |
 | Medium · 1.49 candidate | Board with all earlier ports open. The pennants put moving deck detail at 5,336 triangles. | Stay within 5,300 at all distances. | [Changed distant fittings, retested at 5,222](archive/releases/1.49.md#what-caught). |
 | Low · 1.48 candidate | Look up Tavi in the valley pages. The first address exceeded the type allowance. | Keep addresses within 268 pixels. | [Shortened to 219 and checked at 480](archive/releases/1.48.md#the-striped-awning). |
 | Low · 1.43b | Sit at the first shared bench with 99,994 XP and a friend. | The delayed note said full after giving five XP. | Fixed in 1.44a. Keep the accepted amount with the pending note. [Retested](../tests/together.c) below, at and across the limit and on a repeat visit. |

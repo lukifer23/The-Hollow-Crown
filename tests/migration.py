@@ -70,6 +70,26 @@ def run(directory, task):
     subprocess.run([*sys.argv[1:], directory, task], check=True)
 
 
+# The 1.49 Odyssey after launching the boat, before allSeventyThree.
+# The legacy body must round-trip exactly, right down to the blue pennant.
+trestle = bytes.fromhex(Path('tests/fixtures/trestle-149.hex').read_text())
+assert unpack_from('<5I', trestle) == (0x4e574144, 29, 0, 2624, 0)
+assert signed(trestle[:-4]) == trestle
+with TemporaryDirectory() as directory:
+    A, B = (Path(directory) / f'dawn-0-{i}.save' for i in (0, 1))
+    A.write_bytes(trestle)
+    run(directory, 'hesterTicket')
+    plain, landed = B.read_bytes(), A.read_bytes()
+    assert plain[:12] == trestle[:12] and plain[20:-4] == trestle[20:-4]
+    assert signed(plain[:-4]) == plain and signed(landed[:-4]) == landed
+    assert unpack_from('<I', plain, 12)[0] == 2625
+    assert unpack_from('<I', landed, 12)[0] == 2626
+    pairs = [unpack_from('<II', landed, k) for k in range(92, len(landed) - 4, 8)]
+    assert all(a[0] < b[0] for a, b in zip(pairs, pairs[1:]))
+    assert pairs[-5:] == [(0x20008d, 0x426ff79), (0x20008f, 0xfefeff),
+                         (0x200091, 0xaeddff), (0x200093, 0x7fa3f6f), (0x200095, 1)]
+
+
 # A ship back in Saltwake with both shifts watered in the lamp garden.
 # From the last saved moment before allSeventyTwo in the 1.48 recording.
 garden = bytes.fromhex(Path('tests/fixtures/garden-148.hex').read_text())
@@ -843,6 +863,23 @@ with TemporaryDirectory() as directory:
             assert v1.read_bytes() == peer and v2.read_bytes() == damaged
     print("PASS Trestle damage alone and recovery with two eras of valid peer")
 
+    # In Farstep two wins may coexist only as practice. Never accept two
+    # historical resolutions or a later ledge without the earlier one.
+    for value in (0, 2, 1 | 64, 63 | 128, 63 | 256, 255 | 256 | 512,
+                  63 | 512 | 1024 | 2048, 1 | 4096, 1 | 8192, 1 | 16384,
+                  1 | 32768, 1 | 65536, 1 | 131072):
+        raw = trestle[:12] + pack('<I', 2625) + trestle[16:-4]
+        damaged = signed(raw + pack('<II', 0x200095, value))
+        v1.unlink(missing_ok=True)
+        v2.write_bytes(damaged)
+        run(directory, 'reject')
+        assert not v1.exists() and v2.read_bytes() == damaged
+        v1.write_bytes(trestle)
+        run(directory, 'recoverFarstep')
+        assert v1.read_bytes() == trestle and v2.read_bytes() == damaged
+    print("PASS Farstep damage protected alone and recovered with the Trestle bank")
+    v1.write_bytes(original)
+
     # Even if the peer bank can still be read, don't replace a newer game's data.
     for protected in (current[:4] + pack('<I', unpack_from('<I',current,4)[0]+1) + current[8:-4],
                       current[:92]+pack('<II',193,254),
@@ -1097,6 +1134,8 @@ with TemporaryDirectory() as directory:
                       river[:-4]+pack('<II',0x200092,1),
                       garden[:-4]+pack('<II',0x200093,1 | 1<<27), # first future bit
                       garden[:-4]+pack('<II',0x200094,1),
+                      trestle[:-4]+pack('<II',0x200095,1 | 1<<19), # first future bit
+                      trestle[:-4]+pack('<II',0x200096,1),
                       current[:92]+pack('<II',0x20008c,1),
                       current[:92]+pack('<II',0x200078,1), # reserved future-reader probe
                       current[:92]+pack('<II',0x7fff0001,1), # unknown domain

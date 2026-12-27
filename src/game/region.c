@@ -137,9 +137,11 @@ bool groveContact(float x, float z, float r, float height, bool camera, Point *c
     int left = (int)floorf((x - reach) / 4), right = (int)floorf((x + reach) / 4);
     int south = (int)floorf((z - HEART_Z - reach) / 4),
         north = (int)floorf((z - HEART_Z + reach) / 4);
-    for (int v = south; v <= north; v++)
+    for (int v = south; v <= north; v++) {
+        // Divide eight cells to a page, rounding toward minus infinity.
+        int j = v >= 0 ? v / 8 : -1 - ((-1 - v) / 8);
         for (int u = left; u <= right; u++) {
-            int i = (int)floorf(u / 8.f), j = (int)floorf(v / 8.f);
+            int i = u >= 0 ? u / 8 : -1 - ((-1 - u) / 8);
             Tree t;
             if (!plantedTree(i, j, (v - j * 8) * 8 + u - i * 8, &t))
                 continue;
@@ -156,6 +158,7 @@ bool groveContact(float x, float z, float r, float height, bool camera, Point *c
                 return true;
             }
         }
+    }
     return false;
 }
 
@@ -224,8 +227,13 @@ bool countryObstruction(float x, float z, float r, float height, bool camera) {
         }
     if (groveContact(x, z, r, height, camera, NULL))
         return true;
-    for (int i = 0; i < NMARKS; i++) {
-        const Waymark *m = waymarks + i;
+    // The table includes two metres beyond each object's footprint
+    // on every side. Wider queries still consider every landmark.
+    int page = r <= 2 ? pageIndex(blockX(x), blockZ(z)) : -1;
+    int first = page < 0 ? 0 : markStart[page];
+    int limit = page < 0 ? NMARKS : markStart[page + 1];
+    for (int i = first; i < limit; i++) {
+        const Waymark *m = waymarks + (page < 0 ? i : markIds[i]);
         float dx = fabsf(m->x - x), dz = fabsf(m->z - z);
         static const float heights[] = {4, 20, 3,  0,  10, 12, 32, 9, 0,  6, 3,  22, 7, 19,
                                         7, 8,  8,  16, 3,  4,  11, 4, 14, 5, 36, 12, 4, 13,

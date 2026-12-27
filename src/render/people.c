@@ -513,8 +513,20 @@ static void pencils(const Rig *r) {
     limb(a, b, .021f, .021f, 5, 0xffc634);
     limb(b, transform(leg, (V){.237f, .47f, -.023f}), .021f, .022f, 5, 0xe75a3d);
 }
-// Both of the clock mender's oven gloves have a sun on the thumb.
-// Sew the cuffs and the embroidery to the palm joints, even in a wave.
+// The two reed pipes sit side by side on a cord. The short
+// whistle is a different shape as well as a different color.
+static void reedPipes(const Rig *r) {
+    const Joint *p = r->pose + RIBS;
+    for (int i = -1; i <= 1; i += 2) {
+        V a = transform(p, (V){.16f * i, 1.32f, .119f});
+        V b = transform(p, (V){.053f * i, 1.148f, .243f});
+        V c = transform(p, (V){.084f * i, i < 0 ? .855f : .951f, .265f});
+        limb(a, b, .014f, .015f, 4, 0x681833);
+        limb(b, c, .033f, i < 0 ? .061f : .039f, 7, i < 0 ? 0xffb71d : 0x6ceafa);
+        limb(transform(p, (V){.073f * i, i < 0 ? .963f : 1.024f, .257f}), transform(p, (V){.077f * i, i < 0 ? .926f : .996f, .26f}), .057f, .059f, 6, 0xa51e2f);
+        limb(transform(p, (V){.082f * i, i < 0 ? .879f : .967f, .263f}), c, .064f, .068f, 7, 0xfff3b4);
+    }
+}
 // Netty crosses the channel with a little satchel. The brass clasp
 // catches the light as she walks.
 static void letterbag(const Rig *r) {
@@ -530,6 +542,8 @@ static void letterbag(const Rig *r) {
          .033f, .033f, 5, 0xffdf71);
 }
 
+// Both of the clock mender's oven gloves have a sun on the thumb.
+// Sew the cuffs and the embroidery to the palm joints, even in a wave.
 static void mitts(const Rig *r) {
     for (int i = 0; i < 2; ++i) {
         const Joint *p = r->pose + PALM_L + i;
@@ -790,10 +804,31 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p = (Pose){.role = -1, .seated = true, .atTable = true, .display = true,
                    .lift = .704f - .806f, .breath = p.breath, .elapsed = p.elapsed,
                    .lean = .073f, .look = .317f * sinf(g->green.time * .036f)};
-    } else if (amongBells(g)) {
-        // The moving floor carries the traveler. Only self-propelled
-        // steps drive the legs. Stay facing the brass pad while backing up.
-        const Tambour *d = &g->drum;
+    } else if (g->page == FARSTEP_PAGE && (g->foot.mode == STEP_SONG || g->foot.mode == STEP_HELP)) {
+        // Two steps across a gap. Follow the root sideways with the
+        // weight on both feet, rather than walking in place.
+        const Footpath *f = &g->foot;
+        bool crossing = f->move && f->tip == NEW_ROOT;
+        float turn = crossing ? (24 - f->move) * (2 * PI / 24) : 0;
+        p.phase = turn;
+        p.grade = (Point){0};
+        p.stride = crossing ? .86f : 0;
+        p.lean = crossing ? .079f : -.02f;
+        p.look = .146f * sinf(p.elapsed * 2);
+        p.speed = crossing ? 5.44f : 0;
+        p.direction = p.turn = p.turnSpeed = 0;
+        p.weapon = p.guard = 0;
+        p.laden = true;
+    } else if (amongBells(g) || (g->page == FARSTEP_PAGE &&
+               (g->foot.mode == STEP_BOUT || g->foot.mode == STEP_PAUSE || g->foot.mode == STEP_LOST))) {
+        // Both moving floors carry the traveler. Only self-propelled
+        // steps drive the legs. Stay facing the opening while backing up.
+        bool wood = g->page == FARSTEP_PAGE;
+        const HedgeFight *w = &g->hedge;
+        const Tambour *d = wood ? &(Tambour){.pace=w->pace, .stride=w->stride, .heading=w->heading,
+              .stun=w->stun, .guard=w->guard, .parry=w->parry, .swung=w->swung,
+              .draw=w->draw, .bolt=w->bolt, .cast=w->cast, .dodge=w->dodge, .dx=w->dx, .dz=w->dz}
+              : &g->drum;
         p.stride = clamp(d->pace * 10, 0, 1);
         p.speed = 60 * d->pace;
         p.phase = d->stride;
@@ -809,12 +844,13 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.attacking = d->swung || d->draw || d->cast;
         if (d->cast) {
             p.form = KINDLE;
-            p.age = (15 - d->cast) * forms[KINDLE].duration / 15;
+            int ticks = wood ? 17 : 15;
+            p.age = (ticks - d->cast) * forms[KINDLE].duration / ticks;
         } else if (d->draw || d->bolt) {
             p.form = SUNSTRING;
             p.limb = bowLimb(&g->p);
             p.tension = clamp(d->draw / (float)pullTime(p.limb), 0, 1);
-            p.age = d->bolt ? TAUT + 13 - d->bolt : NOCKED + (int)(STRING_POWER * p.tension);
+            p.age = d->bolt ? TAUT + (wood ? 14 : 13) - d->bolt : NOCKED + (int)(STRING_POWER * p.tension);
         } else if (d->swung) {
             p.form = p.weapon == MAUL ? SWING_BELL : p.weapon == STAFF ? KINDLE : SWEEP_OUT;
             int length = p.weapon == MAUL ? 26 : 16;
@@ -825,8 +861,10 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
                 f->contact + (age - touch) * (f->duration - f->contact) / (length - touch);
         }
         wield(&p);
-        if (d->dodge)
-            evadePose(&p, (17 - d->dodge) * (EVADE_TICKS / 17.f), atan2f(d->dx, d->dz) - angle);
+        if (d->dodge) {
+            float ticks = wood ? 16 : 17;
+            evadePose(&p, (ticks - d->dodge) * (EVADE_TICKS / ticks), atan2f(d->dx, d->dz) - angle);
+        }
     } else if (g->page == WORKSHOP && g->p.area == DRILL_YARD && g->bench.mode >= FLOOR_FIGHT) {
         const Workshop *b = &g->bench;
         p.stride = b->moved ? .81f : 0;
@@ -984,6 +1022,8 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         mitts(&r);
     if (g->p.area == TRESTLE && !guestFar && guestManners && guestManners->who == NETTY)
         letterbag(&r);
+    if (g->p.area == FARSTEP && !guestFar && guestManners && guestManners->who == HESTER)
+        reedPipes(&r);
     if ((g->p.area == SUNDRIFT || g->p.area == UNDERGLASS) && !guestFar && guestManners && guestManners->who == LAMP_BED)
         lampCap(r.pose+NECK);
     if (p.leading)

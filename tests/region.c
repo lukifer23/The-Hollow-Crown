@@ -44,6 +44,7 @@ static void joins(void) {
                        (int)floorf((t.z - HEART_Z) / 4) - j * 8 == k / 8);
                 assert(!onLane(t.x, t.z, .9f));
                 assert(solid(FIELD, t.x, t.z, .1f));
+                assert(groveContact(t.x, t.z, .1f, 0, false, NULL));
             }
         }
     assert(pages == PAGE_COUNT && inCountry(0, -477, 0) && inCountry(0, -477.01f, 0));
@@ -81,7 +82,33 @@ static void roads(void) {
     printf("PASS %.1f m of connecting lanes, %.3f m largest rise over 20 cm\n", travel, worst);
 }
 
+// Cross page boundaries on all four sides of each footprint, including
+// the last supported radius and the uncached path for a wider sweep.
+static void edgeOfMark(void) {
+    int hits = 0, neighbors = 0;
+    const float radii[] = {.32f, 2, 2.25f};
+    for (int i = 0; i < NMARKS; ++i) {
+        const Waymark *m = waymarks + i;
+        if (m->w <= 0)
+            continue;
+        for (int j = 0; j < COUNT(radii); j++)
+            for (int k = 0; k < 4; k++) {
+                float r = radii[j], width = k < 2 || !m->d ? m->w : m->d;
+                float u = (k % 2 ? 1 : -1) * (width + r - .002f);
+                float x = m->x + (k < 2 ? u : 0), z = m->z + (k < 2 ? 0 : u);
+                if (!inCountry(x, z, r) || (fabsf(x) < 60 && fabsf(z - HEART_Z) < 60))
+                    continue;
+                assert(countryObstruction(x, z, r, 0, false));
+                hits++;
+                if (r <= 2 && (blockX(x) != blockX(m->x) || blockZ(z) != blockZ(m->z)))
+                    neighbors++;
+            }
+    }
+    assert(neighbors > 0);
+    printf("PASS %d approaches to landmarks including %d across a page edge\n", hits, neighbors);
+}
 void regionalChecks(void) {
+    edgeOfMark();
     joins();
     roads();
     assert(ground(48, 172) > 50);

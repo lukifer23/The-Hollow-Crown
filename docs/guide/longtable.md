@@ -43,4 +43,4 @@ Round the spit and take the ship home. The first crossing earns 85 XP. The fourt
 
 Read the builders’ book again and press **X**. There’s a place at the table for you. Cook something different another evening. Brim, Plum and Nip have three stories to tell between them.
 
-After the first voyage, [take Pinda’s chart east to Tallrain](tallrain.md). A safe crossing opens the [left chart to Sundrift](sundrift.md). After either garden, check the [blue pennant near the stern](trestle.md).
+After the first voyage, [take Pinda’s chart east to Tallrain](tallrain.md). A safe crossing opens the [left chart to Sundrift](sundrift.md). After either garden, check the [blue pennant near the stern](trestle.md). After either naming, the [horn on the other rail](farstep.md) has something to say.

@@ -1605,6 +1605,70 @@ int main(int argc, char **argv) {
                 places_++;
             }
     }
+    if (MINE(350)) {
+        const int scenes[] = {STEP_OUT, STEP_TRACK, STEP_TRACK, STEP_TRACK, STEP_NUT,
+                              STEP_GATE, STEP_TRAIL, STEP_CODA};
+        for (int i = 0; i < COUNT(scenes); ++i) {
+            country = i ? FARSTEP : SHIP_DECK;
+            wide = deep = 32;
+            g = (Game){.page=FARSTEP_PAGE,.poseTime=59*i,
+                       .p={.area=country,.hp=100, .quay=NAME_PROW,
+                           .farstep=FORK_READY | (i >= 6 ? STRAPS_CUT : 0) | (i == 7 ? HEEL_TRAIL : 0)},
+                       .foot={.mode=scenes[i],.site=i >= 1 && i <= 3 ? HEEL_ROCK + i - 1 : FOREST_FORK}};
+            nv = printCount = 0;
+            room(country);
+            int bare = nv;
+            assert(farstepCamera(&g));
+            assert(nv > bare && nv < 35500*3);
+            scan("One Tree Behind",false,one?6:0);
+            places_++;
+        }
+    }
+    if (MINE(351)) {
+        country = FARSTEP;
+        wide = STEP_EAST;
+        deep = STEP_NORTH;
+        for (int leg = 0; leg < ROOT_SPANS; ++leg)
+            for (int i = 0; i <= 8; ++i) {
+                g = (Game){.page=FARSTEP_PAGE, .poseTime=i*3,
+                           .p={.area=country, .hp=100, .farstep=FORK_READY},
+                           .foot={.mode=STEP_SONG,.leg=leg,.place=i%3,.move=i*3}};
+                for (int j = 0; j < 2; ++j) {
+                    int k = firstTrack(leg, j);
+                    g.foot.previous[j] = k;
+                    g.foot.beat[j] = nextTrack(leg, j, i%2, k);
+                }
+                nv = printCount = 0;
+                room(country);
+                int bare = nv;
+                assert(farstepCamera(&g));
+                assert(nv > bare && nv < 35500*3);
+                scan("Crossing roots",false,one?6:0);
+                places_++;
+            }
+    }
+    if (MINE(352)) {
+        country = FARSTEP;
+        wide = STEP_EAST;
+        deep = STEP_NORTH;
+        g = (Game){.p={.area=country,.hp=100,.farstep=FORK_READY,.pets=WALKIES,
+                       .quay=PENNANT_ON,.school=SCHOOL_LESSONS}};
+        hedgeBegin(&g);
+        for (int i=0; i<=300; ++i) {
+            g.poseTime=i;
+            hedgeInput(&g, (Cmd){.hit=i==86?R:0});
+            assert(g.foot.mode==STEP_BOUT);
+            if (i%15)
+                continue;
+            nv = printCount = 0;
+            room(country);
+            int bare = nv;
+            assert(farstepCamera(&g));
+            assert(nv > bare && nv < 35500*3);
+            scan("The two keepers",false,one?6:0);
+            places_++;
+        }
+    }
     fflush(stdout);
     assert(!one || scans > 0); // A misspelled or stale probe must not pass.
     assert(!failed);

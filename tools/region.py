@@ -323,6 +323,23 @@ class Region:
         for i,key,kind,x,z,w,d,title,line in self.places:
             yield f" [{key}] = {{ SITE_{kind.upper()}, {x}, {z}, {w}, {d}, {json.dumps(title)}, {json.dumps(line)} }},"
         yield "};"
+        # Camera and walking sweeps ask about this page many times per tick.
+        # Include every obstacle within two metres, even across a page seam.
+        # The extra centimetre covers decimal-to-float rounding at the edge.
+        ids, starts = [], [0]
+        for i, j in bellcut.pages():
+            left, south = i * SIZE, CZ + j * SIZE
+            for n, _, _, x, z, w, d, *_ in self.places:
+                deep = d or w
+                if (w > 0 and left-w-2.01 <= x <= left+SIZE+w+2.01
+                        and south-deep-2.01 <= z <= south+SIZE+deep+2.01):
+                    ids.append(n)
+            starts.append(len(ids))
+        if len(ids) >= 65536 or len(self.places) > 256:
+            raise ValueError("landmark index outside budget")
+        yield "static const uint16_t markStart[] = {" + ",".join(map(str, starts)) + "};"
+        yield "static const uint8_t markIds[] = {" + ",".join(map(str, ids)) + "};"
+        yield '_Static_assert(COUNT(markStart) == PAGE_COUNT + 1, "landmark index");'
         yield "const WatchWork watchWorks[] = {"
         for kind,x,z,w,d,h in self.doc["last_watch"]:
             yield f" {{WARD_{kind.upper()},{x},{z},{w},{d},{h}}},"

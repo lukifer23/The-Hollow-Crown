@@ -115,6 +115,7 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [OLD_ROAD] = {"The Old Post Road", ROAD_WIDE, ROAD_DEEP, false},
                              [NURSERY] = {"The willow nursery", 13, 16, true},
                              [SHIP_DECK] = {"The Long Table", 6, 14, true},
+                             [FARSTEP] = {"Farstep", STEP_EAST, STEP_NORTH, false},
                              [TRESTLE] = {"Trestle", PILE_X, PILE_Z, false},
                              [SUNDRIFT] = {"Sundrift", DUNE_W, DUNE_D, false},
                              [UNDERGLASS] = {"Under Glass", WELL_W, WELL_D, true},
@@ -975,6 +976,16 @@ const Site sites[SITES] = {
     [TIDE_BELL] = {TRESTLE, 0, 6.5f, 0xffda6d, "Tide bell  /  Change the tide", ""},
     [BUNTING] = {TRESTLE, -16.5f, 12.1f, 0xfb8088, "Red thread  /  Free scraps", ""},
     [SHIP_NAMES] = {TRESTLE, 0, 18.3f, 0xffdea4, "Boat on the stocks", ""},
+    [STEP_HORN] = {SHIP_DECK, 5.08f, -11.56f, 0xffd187, "Horn  /  Sail to Farstep", ""},
+    [STEP_LAND] = {FARSTEP, 0, -27.6f, 0xffcd84, "Back to the Long Table", ""},
+    [HESTER] = {FARSTEP, -5.1f, -18.6f, 0xff956a, "Hester  /  Signal keeper", ""},
+    [LAST_TREE] = {FARSTEP, 5.1f, -18.6f, 0xadff75, "A very small track", ""},
+    [HEEL_ROCK] = {FARSTEP, -18, -1, 0x8dffbd, "A heel in the moss", ""},
+    [SPLIT_BOUGH] = {FARSTEP, 0, 21, 0xffeab5, "Fork in the bark", ""},
+    [NEST_WALK] = {FARSTEP, 18, -1, 0xadebff, "The walking nest", ""},
+    [FOREST_FORK] = {FARSTEP, 0, -8.4f, 0xffb962, "Crossing  /  Two keepers", ""},
+    [MERCY_STONE] = {FARSTEP, 0, 15, 0xffca76, "The last stone", ""},
+    [PINE_CONE] = {FARSTEP, 22, 22, 0xffe482, "A cone in the stones", ""},
     [SAND_CHART] = {SHIP_DECK, -2.94f, 9.52f, 0xffcd68, "Chart  /  Sail to Sundrift", ""},
     [SAND_PIER] = {SUNDRIFT, 0, -34.39f, 0xffdf89, "Back to the Long Table", ""},
     [TAVI] = {SUNDRIFT, 6.0f, -24.65f, 0xb2fbff, "Tavi  /  Clock mender", ""},
@@ -1714,6 +1725,50 @@ const uint16_t *localSites(int area, int *count) {
     *count = n;
     return ids;
 }
+// Only these sites can change position or move between areas. The
+// assertion in liveSite checks this against the actual resolved position.
+// A locked, renamed or temporarily absent fixed site is still a candidate.
+static bool movesAbout(int i) {
+    return i <= STRANGER || i == EDA || i == JORY || i == BESS || i == KIT || i == TANSY ||
+           i == JOSS || i == MAUD || i == IRIS_WAIN || i == PENNY || i == WALK_MATE || i == DOT ||
+           i == STORY_CHAIR || i == BOOK_STAND_SITE || i == ROW_BOAT || i == PIN_GOOSE ||
+           i == BIG_WOLF || i == STELLUM || i == CLAUDE || i == SASHA ||
+           (i >= SPOOR && i <= SPOOR_LAST) || (i >= SMALL_CLOUD && i < SMALL_CLOUD + SMALL_CLOUDS);
+}
+
+// First pass for the A prompt. Retain every mover and a four metre
+// margin around a stationary prompt's full reach. The list holds only
+// IDs, never a position, name, visibility decision or traveler state.
+// Preserve localSites order for ties. A dense crowd just uses the full list.
+const uint16_t *nearbySites(int area, float x, float z, int *count) {
+    static uint16_t ids[96];
+    static int last = -1, n;
+    static float centerX, centerZ;
+    const float step = 4, reach = TALK_RANGE + step + .001f;
+    if (last != area || fabsf(x - centerX) > step || fabsf(z - centerZ) > step) {
+        int total;
+        const uint16_t *all = localSites(area, &total);
+        n = 0;
+        for (int k = 0; k < total; ++k) {
+            int i = all[k];
+            if (!movesAbout(i) && (sites[i].area != area || fabsf(sites[i].x - x) > reach ||
+                                   fabsf(sites[i].z - z) > reach))
+                continue;
+            if (n == COUNT(ids)) {
+                n = -1;
+                break;
+            }
+            ids[n++] = i;
+        }
+        centerX = x;
+        centerZ = z;
+        last = area;
+    }
+    if (n < 0)
+        return localSites(area, count);
+    *count = n;
+    return ids;
+}
 // Five along the back, and three in front of them. Everybody can see the stick.
 Point bandStool(int k) {
     float a = k < 5 ? (k - 2) * .62f : (k - 6) * .85f, r = k < 5 ? 1.75f : .62f;
@@ -1885,8 +1940,10 @@ Site liveSite(const Game *g, int id) {
     if (g && parlor >= 0 && parlorOpen(&g->p, parlor) && (sawParlor(&g->p, parlor) || g->knocked == id))
         s.name = within[parlor];
     assert(s.area < 0 || couldBeIn(id, s.area));
+    assert(s.area < 0 || (s.area == sites[id].area && s.x == sites[id].x && s.z == sites[id].z) ||
+           movesAbout(id));
     return s;
 }
 bool openAir(int area) {
-    return area == TRESTLE || area == SUNDRIFT || area == TALLRAIN || area == SHIP_DECK || area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == OSIER_TOWN || area == SNOW_FAIR || area == HOP_HILL || area == OLD_ROAD || area == WARM_ROCK || area == BACK_YARD || area == HIGH_TIDE || hollowOf(area) >= 0;
+    return area == FARSTEP || area == TRESTLE || area == SUNDRIFT || area == TALLRAIN || area == SHIP_DECK || area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == OSIER_TOWN || area == SNOW_FAIR || area == HOP_HILL || area == OLD_ROAD || area == WARM_ROCK || area == BACK_YARD || area == HIGH_TIDE || hollowOf(area) >= 0;
 }

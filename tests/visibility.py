@@ -173,6 +173,13 @@ compare("trestle", ("aPaperBoat bluePennant trestle highTrestle aDoorMissing the
                 "oneLessDoor aWindTail onePlankLeft throwAhead allThreeLines").split())
 
 
+compare("farstep", ("aNoteInside afterRail fortyPines youSneezed redSignal singingNest "
+                    "forkedStave oneStepAhead theThreeToes twoOrders heelAndFork fourStraps "
+                    "aRootPack aRootRune aLowWhistle markingTime doNotStandHere atTheBuckle "
+                    "theHook theOpenHand forTheNextOne aSecondNote oneAndTwo aFootMeets "
+                    "littleStride fortyCuts byTheTent tinyHouses").split())
+
+
 def check(route, names, folder=None):
     args = dict(route=f"build/{route}.txt", index=f"build/{route}-points.txt")
     if folder is None:

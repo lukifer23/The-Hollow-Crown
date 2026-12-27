@@ -340,6 +340,8 @@ static void afterDeck(const Game *g, float t) {
     westChart(g);
     if (quayOpen(&g->p))
         townFlag(g);
+    if (farstepOpen(p))
+        signalHorn(false);
     unsigned k = p->passage;
     bool bow = k & BOW_COMPASS;
     float x = bow ? 4.87f : -4.65f, z = bow ? 6.12f : -6.72f;

@@ -1,5 +1,25 @@
 # The Far Shore
 
+## Farstep
+
+[Hester has lost a tree](../guide/farstep.md).
+
+| The call | Hester by the red tent |
+|---|---|
+| ![A horn on the stern rail](../shots/farstep/afterRail.png) | ![Hester counting the trees](../shots/farstep/redSignal.png) |
+
+<details>
+<summary>Two ways over, two ways to help the next family</summary>
+
+| At the fork | At the last stone |
+|---|---|
+| ![The rising root and both warnings](../shots/farstep/doNotStandHere.png) | ![Two notes to call them home](../shots/farstep/aSecondNote.png) |
+| ![The last pair of roots](../shots/farstep/theLastCall.png) | ![Space for little feet](../shots/farstep/smallPrints.png) |
+
+[See the charge, the crossing and a visit to Hester in motion](../shots/farstep/both.mp4) · [The book at 74](../shots/farstep/allSeventyFour.png)
+
+</details>
+
 ## Trestle
 
 Netty knows her round by heart. [Find the missing house](../guide/trestle.md).

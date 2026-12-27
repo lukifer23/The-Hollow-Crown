@@ -19,36 +19,36 @@ int damage(Game *g, int id) {
            weaponBonus(&g->p, id) + troveDamage(&g->p, id) + (g->p.outfit == STORMWEAVE && id == BOW ? 4 : 0);
 }
 int nearest(Game *g) {
-    Save p = g->p;
+    const Save *p = &g->p;
     float best = TALK_RANGE;
     int id = -1;
     // A chosen resident can stand closer to an object than the player's
     // shoulder. Give the explicit visit priority until A actually reaches it.
     int visit=visitingSite(g);
-    if(visit>=0 && p.area==sites[visit].area) {
+    if(visit>=0 && p->area==sites[visit].area) {
         Site s=liveSite(g,visit);
-        if(dist(s.x-p.x,s.z-p.z)<best && visibleSite(g,p.x,p.z,visit)) return visit;
+        if(dist(s.x-p->x,s.z-p->z)<best && visibleSite(g,p->x,p->z,visit)) return visit;
     }
     // The same for whoever the arrow's sending you to, if you've come right up
     // and you're looking at them. They might have stopped beside a rabbit.
     int sent = g->opt.guide ? goal(g)->site : -1;
-    if (sent >= 0 && actorIndex(sent) >= 0 && couldBeIn(sent, p.area) && siteStands(g, sent)) {
+    if (sent >= 0 && actorIndex(sent) >= 0 && couldBeIn(sent, p->area) && siteStands(g, sent)) {
         Site s = liveSite(g, sent);
-        float x = s.x - p.x, z = s.z - p.z, d = dist(x, z);
-        if (s.area == p.area && d < 1.3f && x * sinf(p.yaw) + z * cosf(p.yaw) > .8f * d && visibleSite(g, p.x, p.z, sent))
+        float x = s.x - p->x, z = s.z - p->z, d = dist(x, z);
+        if (s.area == p->area && d < 1.3f && x * sinf(p->yaw) + z * cosf(p->yaw) > .8f * d && visibleSite(g, p->x, p->z, sent))
             return sent;
     }
     int count;
-    const uint16_t *ids = localSites(p.area, &count);
+    const uint16_t *ids = nearbySites(p->area, p->x, p->z, &count);
     for (int at = 0; at < count; ++at) {
         int i = ids[at];
         Site s = liveSite(g, i);
-        if (s.area != p.area || (g->parade.active && i == HOURGLASS) || (p.riding && i == ROWAN))
+        if (s.area != p->area || (g->parade.active && i == HOURGLASS) || (p->riding && i == ROWAN))
             continue;
         // Resolve moving sites first. Only a person or object within
         // reach can need the full story, weather and combat checks.
         // The closet can outrank a nearer pantry, so keep the full radius.
-        float d = dist(s.x - p.x, s.z - p.z);
+        float d = dist(s.x - p->x, s.z - p->z);
         if (d >= TALK_RANGE || !siteStands(g, i))
             continue;
         // A picks a foe in a fight. The signs in the wood can wait until it's over.
@@ -63,8 +63,8 @@ int nearest(Game *g) {
                 continue;
             // The pantry is close to the cupboard. Let a player looking at
             // the mirror select it, even from the near side of the pantry.
-            float dot = (s.x - p.x) * sinf(p.yaw) + (s.z - p.z) * cosf(p.yaw);
-            if (dot > .94f * d && visibleSite(g, p.x, p.z, i))
+            float dot = (s.x - p->x) * sinf(p->yaw) + (s.z - p->z) * cosf(p->yaw);
+            if (dot > .94f * d && visibleSite(g, p->x, p->z, i))
                 return i;
             if (d > 1.86f)
                 continue;
@@ -75,28 +75,28 @@ int nearest(Game *g) {
             continue;
         if (i == WALK_MATE) // Anything else that you've walked up to comes first
             continue;
-        if (d < best && visibleSite(g,p.x, p.z, i)) {
+        if (d < best && visibleSite(g,p->x, p->z, i)) {
             id = i;
             best = d;
         }
     }
-    if (id < 0 && walkingWithYou(&p) && g->together.area == p.area && !foesNear(g, 9)) { // Turn round to them, and they'll talk
-        float x = g->together.x - p.x, z = g->together.z - p.z, d = dist(x, z);
-        if (d < 1.7f && x * sinf(p.yaw) + z * cosf(p.yaw) > .8f * d)
+    if (id < 0 && walkingWithYou(p) && g->together.area == p->area && !foesNear(g, 9)) { // Turn round to them, and they'll talk
+        float x = g->together.x - p->x, z = g->together.z - p->z, d = dist(x, z);
+        if (d < 1.7f && x * sinf(p->yaw) + z * cosf(p->yaw) > .8f * d)
             id = WALK_MATE;
     }
     // The line mender uses the book and eats at the pot. When both
     // prompts are in reach, look straight at one of them to choose it.
     // A specific album visit has already won above.
-    if (p.area == BELLBOUGH && (id == TANSY || id == MENDER_BENCH || id == EVENING_POT)) {
+    if (p->area == BELLBOUGH && (id == TANSY || id == MENDER_BENCH || id == EVENING_POT)) {
         const int nearby[] = {TANSY, MENDER_BENCH, EVENING_POT};
         float focus = .934f;
         for (int j = 0; j < COUNT(nearby); j++) {
             int k = nearby[j];
             Site s = liveSite(g, k);
-            float x = s.x - p.x, z = s.z - p.z, d = dist(x, z);
-            float dot = x * sinf(p.yaw) + z * cosf(p.yaw);
-            if (d < TALK_RANGE && dot > d * focus && visibleSite(g, p.x, p.z, k)) {
+            float x = s.x - p->x, z = s.z - p->z, d = dist(x, z);
+            float dot = x * sinf(p->yaw) + z * cosf(p->yaw);
+            if (d < TALK_RANGE && dot > d * focus && visibleSite(g, p->x, p->z, k)) {
                 focus = dot / d;
                 id = k;
             }
@@ -272,6 +272,7 @@ void interact(Game *g, int i) {
                                : i < BIG_DOOR  ? skyVisit(g, i)
                                : i < STIR_POT  ? petsVisit(g, i)
                                : i == STIR_POT ? (openPot(g), NULL)
+                                               : i >= STEP_HORN ? farstepVisit(g, i)
                                                : i >= TOWN_FLAG ? quayVisit(g, i)
                                                : i >= SAND_CHART ? sandVisit(g, i)
                                                : i >= RAIN_PASSAGE ? rainVisit(g, i)

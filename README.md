@@ -16,15 +16,15 @@ The bellkeeper has been waiting his whole life for this morning. Ask him what wo
 |---|---|---|
 | ![A dragon and rider following a red kite above the mountains](docs/shots/crosswinds/aRedBow.jpg) | ![A clockwork fox on Bobbin’s workbench](docs/shots/pockets/restOfMe.png) | ![Rattlefin sweeps the boards in the drowned theater](docs/shots/footlights/aFanOfReeds.png) |
 
-Follow **73 stories** and meet **144 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The main stories have peaceful ways through. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
+Follow **74 stories** and meet **145 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The main stories have peaceful ways through. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
 
 ## What's new
+
+**1.50 · One Tree Behind.** Forty trees came down to the water. Thirty-nine went by the last stone. [Try the horn at the stern](docs/guide/farstep.md), listen for a sneeze and find a way across for somebody with very short legs. [See Farstep](docs/gallery/far-shore.md#farstep).
 
 **1.49 · Two Doors Down.** Netty can find any address in Trestle. Today one went missing. [Take the blue pennant](docs/guide/trestle.md), match the witnesses’ stories and put your theory to the test with a length of thread. [Watch the water](docs/gallery/far-shore.md#trestle)
 
 **1.48 · The Minute Garden.** Both clocks keep perfect time. Tavi would like you to fix that. [Sail to Sundrift](docs/guide/sundrift.md), follow the orange thumbprints and find out where the last minute went. [Pictures and motion](docs/gallery/far-shore.md#sundrift)
-
-**1.47 · The Map That Rang.** Every morning Pinda draws the river. This morning she wore out two pencils trying to find it. [Catch the last ferry](docs/guide/tallrain.md), [learn a knot](docs/guide/tallrain.md#read-the-water) or [step onto the bell floor](docs/gallery/far-shore.md#tallrain).
 
 [Release notes](docs/CHANGELOG.md) · [What passed and on which device](docs/VALIDATION.md) · [What’s next](docs/ROADMAP.md)
 

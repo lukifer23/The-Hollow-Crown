@@ -252,6 +252,7 @@ typedef struct {
     unsigned spare;  // A second preparation of already earned equipment
     unsigned passage; // The Long Table and its compass case
     unsigned tallrain; // A new course for the ferry
+    unsigned farstep;  // One Tree Behind. Survey, shelters and the last trail.
     unsigned quay;     // Trestle, the sliding house and the boatbuilders
     unsigned sundrift; // The minute between two shifts
     unsigned thursday; // Knot, ribbons and the location of the traveling fair
