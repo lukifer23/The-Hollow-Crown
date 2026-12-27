@@ -9,7 +9,7 @@ source tools/replays.sh
 selectReplay
 sync=()
 if [[ ${SYNC_GPU:-0} = 1 ]]; then sync=(--sync-gpu); fi
-for w in ${WIDTHS:-320 400 480 640}; do
+for w in ${WIDTHS:-480}; do
 build/crown --hidden --bench "$out/$w.csv" --width "$w" --frames $(($(wc -l <"$input")/2)) "$verify" "${sync[@]}" --trace "$input" ${PACE:-}
 done
 python3 tools/report.py "$out"/*.csv

@@ -8,7 +8,7 @@ export SDL_HEADERS=${SDL_HEADERS:-../LumenWild/src/build/SDL2-2.32.10/include}
 export TEKKO_SDK=${TEKKO_SDK:-../LumenWild/src/build/sdlarm}
 export SDL_ARM="$TEKKO_SDK/libSDL2.so"
 [[ -f "$SDL_ARM" ]] || export SDL_ARM="$TEKKO_SDK/libSDL2-2.0.so"
-target=${1:-desktop}
+target=${1:-tekko}
 case "$target" in
  tekko|package|emulate|check-release)
  [[ -x "$ZIG" || -x "$(command -v "$ZIG" || true)" ]] && [[ -f "$SDL_HEADERS/SDL.h" && -f "$SDL_ARM" ]] || { echo 'Set ZIG (0.14.1), SDL_HEADERS and TEKKO_SDK to ARM SDL2 library directory';exit 2; };;

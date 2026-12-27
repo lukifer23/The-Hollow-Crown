@@ -10,12 +10,20 @@ import tempfile
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
 from tour import capture, markers
 
-if sys.argv[1:] in (["--presentation"], ["--presentation", "--motion"]):
+# The Tekko composites a 640 by 480 picture. Use its normal 480-wide
+# world pass throughout the release. Retain the original low and high
+# settings as an explicit, separate preset sweep.
+tekko = sys.argv[1:] == ["--tekko"]
+if tekko or sys.argv[1:] == ["--presentation"]:
     from presentation import Presentation
-    presentation = Presentation(joints="--motion" in sys.argv)
+    presentation = Presentation(joints=tekko)
     capture = presentation.capture
+elif sys.argv[1:] and sys.argv[1:] != ["--presets"]:
+    raise SystemExit("Usage: graphics.py [--tekko|--presentation|--presets]")
 else:
     presentation = None
+
+low_width, high_width = (320, 640) if "--presets" in sys.argv else (480, 480)
 
 views=capture(("bridge","tower","guardian","nest","home"), verify=True)
 for name, im in views.items():
@@ -102,7 +110,7 @@ for a,b in (("steel","ash"),("ash","glass"),("steel","glass")):
 for a,b in (("sun10","sun14"),("draw7","draw17"),("cast9","cast16"),("slip6","slip13"),("mend12","mend24"),("weave10","weave25")):
     assert difference(a,b,(227,128,438,363))>3000,(a,b)
 print("PASS distinct gear, sword swing, bow draw, Slipcut and three staff moves")
-marks=capture(("amber","ward","stove","rising","leap","restored"),width=320,
+marks=capture(("amber","ward","stove","rising","leap","restored"),width=low_width,
               route="build/inscribe.txt",index="build/inscribe-points.txt",verify=True)
 for i,name in enumerate(("amber","ward","stove")):
     x=193+i*170
@@ -112,7 +120,7 @@ for i,name in enumerate(("amber","ward","stove")):
     for y in (282,323):
         ink=iter(marks[name].crop((199,y,232,y+30)).tobytes())
         assert sum(g>159 and b>149 and r<151 for r,g,b in zip(ink,ink,ink))>36,(name,y)
-print("PASS three different Sunmark pairs at 320 wide and verified field replay")
+print(f"PASS three different Sunmark pairs at {low_width} wide and verified field replay")
 
 spar=capture(("high","stretch","timer","record","wheel","turntable"),route="build/spar.txt",
              index="build/spar-points.txt",verify=True)
@@ -130,17 +138,17 @@ for name,frame in (("wheel", (65,172,218,246)), ("turntable", (225,123,455,213))
 print("PASS Captain Clack, visible wind-up, rematch clock and both Sunwheel arcs")
 
 from outfits import outfits,DESIGNS
-fits=outfits(style=3,coat=1,width=320,turn=5)
+fits=outfits(style=3,coat=1,width=low_width,turn=5)
 for i,name in enumerate(DESIGNS):
     for other in DESIGNS[:i]:
         for view in ("","_back"):
             cropped=ImageChops.difference(fits[name+view],fits[other+view]).crop((46,194,228,380))
             changed=sum(max(px)>45 for px in zip(*[iter(cropped.tobytes())]*3))
             assert changed>3400,(name,other,view,changed)
-print("PASS six different front and back outfit silhouettes at 320x240")
+print(f"PASS six different front and back outfit silhouettes at {low_width}x{low_width * 3 // 4}")
 
 from visor import visor
-hands=visor(("arrow","stretch","swing","resound","restored"),width=320)
+hands=visor(("arrow","stretch","swing","resound","restored"),width=low_width)
 # The arrow hand and pale string must remain visible on the archer's right.
 line=iter(hands["arrow"].crop((330,174,397,321)).tobytes())
 assert sum(r>206 and g>201 and b>164 for r,g,b in zip(line,line,line))>225
@@ -152,9 +160,9 @@ assert sum(max(px)>45 for px in zip(*[iter(left.tobytes())]*3))>11000
 for x in (252,333):
     glint=iter(hands["restored"].crop((x,128,x+62,232)).tobytes())
     assert sum(g>112 and b>118 and r<.76*g for r,g,b in zip(glint,glint,glint))>12,x
-print("PASS first-person draw, cut, guard, uphill framing and skill replay at 320")
+print(f"PASS first-person draw, cut, guard, uphill framing and skill replay at {low_width}")
 
-stage=capture(("rook","rush","ring","mirror","rewardShield"), width=320,route="build/parade.txt",
+stage=capture(("rook","rush","ring","mirror","rewardShield"), width=low_width,route="build/parade.txt",
               index="build/parade-points.txt",verify=True)
 for moment in ("rush","ring"):
     # Teal feathers and red clock have to survive below the status bars.
@@ -164,13 +172,13 @@ for moment in ("rush","ring"):
     assert sum(b>120 and b>r*1.6 and g>98 for r,g,b in pixels)>175,moment
 reward=ImageChops.difference(stage["rook"],stage["rewardShield"]).crop((270,130,600,381))
 assert sum(max(px)>65 for px in zip(*[iter(reward.tobytes())]*3))>5100
-print("PASS parade at 320, clock and tail above the traveler, prize and reload")
+print(f"PASS parade at {low_width}, clock and tail above the traveler, prize and reload")
 
 # The two-handed blow has to read on the low setting. Follow its colour
 # into the release cue, then check the animal stays clear of the traveler's
 # head as the wave reaches it. The same bottom row should hold the reward.
 forge=capture(("near","nearLift","hunt","bowed","stilled","fireflies"),
-              width=320,route="build/foundry.txt",index="build/foundry-points.txt",verify=True)
+              width=low_width,route="build/foundry.txt",index="build/foundry-points.txt",verify=True)
 def samples(frame, box, accept):
     rgb=iter(forge[frame].crop(box).tobytes())
     return sum(accept(r,g,b) for r,g,b in zip(rgb,rgb,rgb))
@@ -183,12 +191,12 @@ assert samples("bowed",(66,241,420,368),lambda r,g,b: g>202 and b>203 and r<151)
 assert samples("stilled",(222,122,322,225),lambda r,g,b: r>234 and g>172)>1710
 for frame in ("bowed","stilled","fireflies"):
     assert samples(frame,(68,428,572,460),lambda r,g,b: r>230 and g>172 and b<177)>811,frame
-print("PASS maul blue release, hound visibility, wave, embers and steady reward at 320")
+print(f"PASS maul blue release, hound visibility, wave, embers and steady reward at {low_width}")
 
 # The centered chase camera used to hide the entire landing site under
 # a wing. The rider must move left, leaving room for the three post bells.
 sea=capture(("wings","eggs","pears","sails","hearth","fire","swift"),
-            width=320,route="build/kite.txt",index="build/kite-points.txt",verify=True)
+            width=low_width,route="build/kite.txt",index="build/kite-points.txt",verify=True)
 def pixels_in(frame,bounds,fn):
     p=iter(frame.crop(bounds).tobytes())
     return sum(fn(r,g,b) for r,g,b in zip(p,p,p))
@@ -207,11 +215,11 @@ assert sparks("fire")>sparks("hearth")+970, "hearth fire hidden"
 def plumage(frame):
     return sky_pixels(frame,(75,182,559,334),lambda r,g,b:b>116 and b>1.6*r and r>1.08*g)
 assert plumage("swift")>plumage("wings")+610, "reward colours absent"
-print("PASS island approaches, rider, fire and flight colours at 320")
+print(f"PASS island approaches, rider, fire and flight colours at {low_width}")
 
 # A rushed change to the close bow can put a hand or the string over the
 # plate. Check both views and the persistent feather finish after reload.
-vanes=capture(("windstring","eaststring","bluebow"),width=320,route="build/trail.txt",
+vanes=capture(("windstring","eaststring","bluebow"),width=low_width,route="build/trail.txt",
               index="build/trail-points.txt",verify=True)
 def signal_colors(name,box):
     line=iter(vanes[name].crop(box).tobytes())
@@ -228,7 +236,7 @@ assert signal_colors("bluebow",(4,248,58,290))[1]>125, "kingfisher feathers miss
 print("PASS 320-wide aim, field signals and Kingfisher after reload")
 
 from lines import lines
-talk = lines(("pip","una","fen"),(1,38,103),width=320)
+talk = lines(("pip","una","fen"),(1,38,103),width=low_width)
 for speaker in ("pip","una","fen"):
     moving=talk[speaker+"38"]
     quiet=talk[speaker+"103"]
@@ -237,9 +245,9 @@ for speaker in ("pip","una","fen"):
         changed=sum(max(px)>37 for px in zip(*[iter(pixels.tobytes())]*3))
         assert changed>minimum,(speaker,bounds,changed)
     assert moving.crop((35,342,599,435)).tobytes()==quiet.crop((35,342,599,435)).tobytes()
-print("PASS talking faces, hands and stable subtitles at 320x240")
+print(f"PASS talking faces, hands and stable subtitles at {low_width}x{low_width * 3 // 4}")
 
-book=capture(("review","thread","diamonds","passOrrin","tea"), width=320,verify=True,
+book=capture(("review","thread","diamonds","passOrrin","tea"), width=low_width,verify=True,
              route="build/quilt.txt",index="build/quilt-points.txt")
 for name,fn in (("review",lambda r,g,b:b>2*r and b>92),("thread",lambda r,g,b:r>2*b and r>115)):
     n=pixels_in(book[name],(40,167,97,213),fn)
@@ -249,7 +257,7 @@ for name,box in (("diamonds",(74,204,194,296)),("passOrrin",(215,243,323,337))):
     assert n>560,(name,n)
 print("PASS re-stitching, field coat visible past bellkeeper and continued quilt")
 
-threaded = capture(("waitForIt","link","visorCharge","visorLink","visorReturn"),width=320,
+threaded = capture(("waitForIt","link","visorCharge","visorLink","visorReturn"),width=low_width,
                    route="build/weave.txt",index="build/weave-points.txt",verify=True)
 def ribbon(name):
     return pixels_in(threaded[name],(157,148,477,285),
@@ -262,9 +270,9 @@ assert pixels_in(threaded["visorCharge"],(407,50,620,237),
                  lambda r,g,b: b>130 and r>1.3*g and g<118)>1110
 assert pixels_in(threaded["waitForIt"],(322,408,502,450),
                  lambda r,g,b: r>200 and g>147 and b<145)>212
-print("PASS Starweave guard hint, open hand, crystal, braid and fade at 320x240")
+print(f"PASS Starweave guard hint, open hand, crystal, braid and fade at {low_width}x{low_width * 3 // 4}")
 
-forest=capture(("wick","branch","spring","dark","crumb","tide"),width=320,
+forest=capture(("wick","branch","spring","dark","crumb","tide"),width=low_width,
                route="build/forest.txt", index="build/forest-points.txt", verify=True)
 for name,bounds,fn,minimum in (
         ("wick",(240,201,365,286),lambda r,g,b:g>148 and g-r>90 and b>151,708),
@@ -277,11 +285,11 @@ for name,bounds,fn,minimum in (
 def amber(name):
     return pixels_in(forest[name],(458,105,600,251),lambda r,g,b:r>226 and g>198 and b<195)
 assert amber("crumb")>amber("dark")+1100
-print("PASS Wick's scarf and flame, high spark, leaf, lit house and miniature bell at 320")
+print(f"PASS Wick's scarf and flame, high spark, leaf, lit house and miniature bell at {low_width}")
 
 glide=capture(("bank","free","nearFree","treeLily","rose","green","reply","postcard","foxStitch","foxComplete","nextJourney",
                "roseLetter","roseThread"),
-              width=320, route="build/glide.txt",index="build/glide-points.txt",verify=True)
+              width=low_width, route="build/glide.txt",index="build/glide-points.txt",verify=True)
 sunlit=lambda r,g,b:r>205 and g>168 and b<148
 for name,bounds,fn,minimum in (
         ("bank",(304,138,358,214),sunlit,395),
@@ -303,7 +311,7 @@ assert glide["foxComplete"].tobytes() != glide["nextJourney"].tobytes()
 assert glide["roseLetter"].crop((307,151,585,341)).tobytes()==glide["roseThread"].crop((307,151,585,341)).tobytes()
 assert pixels_in(glide["roseLetter"],(301,355,493,381),lambda r,g,b:g>180 and r<145 and b>125)>400
 assert pixels_in(glide["roseThread"],(301,355,493,381),lambda r,g,b:r>202 and g<190 and b>130)>400
-print("PASS petal, mantle, lily, two postcards, same saved reply and different wing dyes at 320")
+print(f"PASS petal, mantle, lily, two postcards, same saved reply and different wing dyes at {low_width}")
 
 def check_landscapes(frames, detour=False):
     evictions=cancelled=0
@@ -337,7 +345,7 @@ def check_landscapes(frames, detour=False):
     print("PASS village and both remote landscapes retained across title and return")
 
 cut=capture(("morning","noon","highWing","lowWing","firstBlade","firstWind",
-             "firstCut","rise","talon","cleave","wake"),width=320,verify=True,
+             "firstCut","rise","talon","cleave","wake"),width=low_width,verify=True,
             route="build/kestrel.txt",index="build/kestrel-points.txt",metrics=check_landscapes)
 def blueSteel(r,g,b):
     return g>128 and b>160 and b-r>89
@@ -355,7 +363,7 @@ for name,bounds,fn,minimum in (
     assert n>minimum,(name,n)
 blade=lambda k:pixels_in(cut[k],(38,119,113,263),blueSteel)
 assert blade("noon")>blade("morning")+578
-print("PASS Sunsteel inlays, Kestrel lesson, first-person wind-up, trail and plume at 320")
+print(f"PASS Sunsteel inlays, Kestrel lesson, first-person wind-up, trail and plume at {low_width}")
 
 # No whole-map work at an outdoor page edge. The starting band is always
 # resident, even during a cold miss. Every traversal must exercise reuse.
@@ -424,7 +432,7 @@ assert pixels_in(valley["valley"], (33,65,373,408),
 print("PASS Greywater Veil, crops, regional chart and seven records")
 
 flight=capture(("lookDown","overBridge","overRoofs","southRoad"),route="build/ridge.txt",
-               index="build/ridge-points.txt",width=320,verify=True)
+               index="build/ridge-points.txt",width=low_width,verify=True)
 for frame in ("lookDown","overBridge","overRoofs"):
     for x in (100,352):
         n=pixels_in(flight[frame], (x,121,x+185,344),
@@ -432,7 +440,7 @@ for frame in ("lookDown","overBridge","overRoofs"):
         assert n>600,(frame,x,n)
     n=pixels_in(flight[frame], (228,24,403,100),lambda r,g,b: r>198 and g<108 and b<115)
     assert n<800,(frame,"spurious warning",n)
-print("PASS high glide over Greywater and Brindlewick, no ground warnings at 320")
+print(f"PASS high glide over Greywater and Brindlewick, no ground warnings at {low_width}")
 rider=capture(("hartJump","arrowEast","readyToDrop","lowDive","backFromDive"),
               route="build/crossing.txt",index="build/crossing-points.txt",width=480,verify=True)
 assert pixels_in(rider["lowDive"],(231,114,418,367),blueSteel)>120
@@ -474,7 +482,7 @@ assert pixels_in(case["wren"],(405,179,604,386),lambda r,g,b:r>185 and r>1.11*g 
 assert pixels_in(case["towpathDone"],(49,180,272,225),teal)>320
 print("PASS three real Toll House views, Tippet and the finished towpath")
 
-mill=capture(("pumpHall","launchBoat","postSent","rainStair","worksDone","paperMap","firstWater"),width=320,
+mill=capture(("pumpHall","launchBoat","postSent","rainStair","worksDone","paperMap","firstWater"),width=low_width,
              route="build/mill.txt",index="build/mill-points.txt",verify=True)
 # The paper skiff travels from the south-west dock to the north-east post.
 paper=lambda r,g,b:r>225 and g>182 and b<220 and r>b*1.18
@@ -487,7 +495,7 @@ school=capture(("purl","litPump","schoolDock","trout"),route="build/school.txt",
 assert pixels_in(school["purl"],(204,100,405,236),lambda r,g,b:r>224 and g>213 and b>130)>2500
 assert pixels_in(school["purl"],(231,208,381,283),lambda r,g,b:g>118 and b>100 and r<70)>570
 assert pixels_in(school["trout"],(153,94,461,241),lambda r,g,b:r>171 and g>95 and b<104)>220
-print("PASS low-resolution helm, flowing intake, both endings, Purl and the school catch")
+print("PASS helm, flowing intake, both endings, Purl and the school catch")
 
 # Route dots skirting the right bank. The exploration reward stays clear
 # when the shortcut and save notices appear at the same time.
@@ -513,7 +521,7 @@ for name in ("orchardArch","summitArch","bellArch","fallsArch","wickArch"):
     assert pixels_in(arches[name],(265,51,488,237),lambda r,g,b:r>215 and 146<g and b<151)>150,name
 print("PASS colored arch seals and the long way home to Reed")
 
-sails=capture(("paperSun","paperMoth","paperSwan","classOfSeven"),width=320,
+sails=capture(("paperSun","paperMoth","paperSwan","classOfSeven"),width=low_width,
               route="build/homestead.txt", index="build/homestead-points.txt", verify=True)
 # Look for each folded silhouette and the whole front edge above the controls.
 assert pixels_in(sails["paperSun"],(249,100,391,237),lambda r,g,b:r>219 and g>76 and b<101)>2100
@@ -524,10 +532,10 @@ for shape in ("paperSun","paperMoth","paperSwan"):
 for i in range(7):
     x=62+86*i
     assert pixels_in(sails["classOfSeven"],(x-32,165,x+33,320),lambda r,g,b:r>185 and g>118 and b>92)>120
-print("PASS all three paper folds at 320, intact hulls and seven matching boats above the loom")
+print(f"PASS all three paper folds at {low_width}, intact hulls and seven matching boats above the loom")
 
 nature=capture(("barley","flint","locket","owlBook","paperOwl","window","watchman"),
-               width=320,route="build/naturalist.txt",index="build/naturalist-points.txt",verify=True)
+               width=low_width,route="build/naturalist.txt",index="build/naturalist-points.txt",verify=True)
 # A real sketch, a guide read outdoors, the shadow cutout and its smaller copy on the gable.
 plum=lambda r,g,b:r<116 and b>48 and r>g*1.4
 amber=lambda r,g,b:r>180 and g>118 and b<138
@@ -592,7 +600,7 @@ def book_metrics(stream):
     assert 7<=changes<=26,changes
 
 
-bound=capture(("trailsTab","branch","liveFawn","patrol","watchFeet"),width=320,
+bound=capture(("trailsTab","branch","liveFawn","patrol","watchFeet"),width=low_width,
               route="build/leaves.txt",index="build/leaves-points.txt",verify=True,metrics=book_metrics)
 ink=(31,91,279,307)
 assert bound["trailsTab"].crop(ink).tobytes()==bound["branch"].crop(ink).tobytes()
@@ -1119,7 +1127,7 @@ case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGol
                 "kilnYard", "floorPlan", "warmLead", "thumbMark", "elevenCharges", "fourNotes", "whatCounts",
                 "fallingUp", "upThePipe", "weighed", "atTheBench", "calledOut", "settledPage", "oneOpenPie",
                 "twoLids", "findTheWing", "lateMinutes", "allSeventyNine") + tuple(hammer_views + walk_views),
-               width=320, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True,metrics=room_journey)
+               width=low_width, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True,metrics=room_journey)
 pin_driver = {name: case[name] for name in hammer_views}
 high_walk = {name: case[name] for name in walk_views}
 hearing = {name: case[name] for name in (
@@ -1188,7 +1196,7 @@ assert pixels_in(postmark["mailHome"],(251,443,383,470),teal)<8
 assert pixels_in(case["storyTypes"],(48,397,207,420),amber)>285
 vesper = capture(("vesper","aimedAtMe","sunFan","lowWave","returnedRay","lastFortyThree",
                    "goldMantle","wingStitch","wingsInCourt"),
-                  width=320, route="build/vesper.txt", index="build/vesper-points.txt",
+                  width=low_width, route="build/vesper.txt", index="build/vesper-points.txt",
                   verify=True,metrics=room_vesper)
 for name in ("vesper","sunFan","lowWave"):
     assert pixels_in(vesper[name],(130,56,517,330),amber)>800, name
@@ -1205,7 +1213,7 @@ for name in ("goldMantle","wingStitch"):
 print("PASS Vesper at all three clasps, ray, bells, and both faces of the seventh outfit")
 sky = capture(("skyPrint","satchelPrint","pocketChart","chartLines","firstSky","mouthOfFire",
                "windward","crossedGlass","herRider","fiveFromAbove","lastGuard","astronomer"),
-              width=320, route="build/orbits.txt", index="build/orbits-points.txt", verify=True,metrics=room_stair)
+              width=low_width, route="build/orbits.txt", index="build/orbits-points.txt", verify=True,metrics=room_stair)
 for i, name in ((15,"skyPrint"),(16,"satchelPrint")):
     delta = ImageChops.difference(print_at(i),sky[name].crop((47,95,215,287)))
     assert max(ImageStat.Stat(delta).mean) < 2.1, name
@@ -1247,7 +1255,7 @@ print("PASS one character through 21 stories, Fox, two fires, school, wreath and
 
 flock = capture(("firstEwe", "oneHome", "hillView", "twoBells", "allAtGannet",
                  "turnout","turnoutReload","breakfast"),
-                width=320, route="build/pasture.txt", index="build/pasture-points.txt", verify=True)
+                width=low_width, route="build/pasture.txt", index="build/pasture-points.txt", verify=True)
 for name,minimum in (("firstEwe", 450), ("hillView", 3000), ("twoBells", 1100)):
     assert pixels_in(flock[name], (45,105,595,367), rose)>minimum
 assert pixels_in(flock["allAtGannet"], (45,105,595,367), rose)<180
@@ -1266,7 +1274,7 @@ def check_trees(rows):
 
 
 family = capture(("willowEdge", "willowShade", "willowLight", "riverbound", "glazier", "ferryman", "joryAtWork", "classSteps", "coolPanes", "twoChoices",
-                  "sunCatcher", "westRanks"), width=320, route="build/visitors.txt",
+                  "sunCatcher", "westRanks"), width=low_width, route="build/visitors.txt",
                  index="build/visitors-points.txt", verify=True, metrics=check_trees)
 bluegreen = lambda r,g,b: r<131 and g>130 and b>94
 ivory = lambda r,g,b: r>195 and b>153 and g>177
@@ -1296,7 +1304,7 @@ print("PASS Eda and Jory, inspect from a conversation, People, working steps and
 lark = capture(("schoolHouse", "schoolPlan", "copiedChalk", "keelPrint", "threeRings",
                 "chalkKey", "signedSlate", "emptyBeak", "carvedKey", "wingDoor",
                 "followLight", "connected", "eightNames", "blueParcel", "schoolAfter"),
-               width=320, route="build/lark.txt", index="build/lark-points.txt", verify=True)
+               width=low_width, route="build/lark.txt", index="build/lark-points.txt", verify=True)
 assert pixels_in(lark["copiedChalk"], (104,34,506,210), bluegreen)>3200
 assert pixels_in(lark["schoolPlan"], (108,143,316,366), bluegreen)>1300
 for paint in (bluegreen, brass):
@@ -1324,7 +1332,7 @@ assert pixels_in(lark["followLight"], (456,365,595,401), ivory)>300
 assert pixels_in(lark["blueParcel"], (230,414,448,454), ivory)>510
 roof = (237,107,381,192)
 assert pixels_in(lark["schoolAfter"], roof, brass)>pixels_in(lark["schoolHouse"], roof, brass)+740
-print("PASS slate, brass key, school map, lit glass, parcel cupboard and changed roof at 320")
+print(f"PASS slate, brass key, school map, lit glass, parcel cupboard and changed roof at {low_width}")
 
 def check_sunhart(rows):
     # countryLife submits Mallow before the traveler. Both must survive
@@ -1339,7 +1347,7 @@ def check_sunhart(rows):
     assert not watch
 
 wedding = capture(("mallow", "lockedTube", "wingMap", "mapTube", "oldVows", "sixSprigs", "livingBeech", "ringBook", "sunhartMap"),
-                  width=320, route="build/wedding.txt", index="build/wedding-points.txt", verify=True, metrics=check_sunhart)
+                  width=low_width, route="build/wedding.txt", index="build/wedding-points.txt", verify=True, metrics=check_sunhart)
 check_clue(wedding["lockedTube"],0)
 check_clue(wedding["mapTube"],1)
 assert pixels_in(wedding["mallow"], (61,82,218,311), ivory)>1900
@@ -1350,7 +1358,7 @@ assert pixels_in(wedding["livingBeech"], (444,156,628,368), ivory)>9100
 assert pixels_in(wedding["ringBook"], (53,311,558,370), bluegreen)>700
 # At the tree the chart follows the player 69 px toward the south.
 assert pixels_in(wedding["sunhartMap"], (115,235,226,352), rose)>265
-print("PASS pale hart, hawk, twine, six buds, completed circle and pink map trail at 320")
+print(f"PASS pale hart, hawk, twine, six buds, completed circle and pink map trail at {low_width}")
 
 south = capture(("edgeLook", "moonGate", "threePanes", "runner", "scrollNorth", "scrollSouth"),
                 width=480, verify=True, metrics=lambda f:check_stream(f,15,(2,3)),
@@ -1522,7 +1530,7 @@ print("PASS three crabs, no early spare, moving shell, mast lamp, fort glass, 25
 # from the pass sheet. Keep the coast in the slot until the next approach.
 # The longer eastward stretch in the Bellcut replay tests the reverse swap.
 ward=capture(("laurelHerd","gateGlass","lastMist","noBolt","solarHall","fiveCups","eastWall",
-              "cartWay","goldShed","coldCup","homewardBell"), width=320,
+              "cartWay","goldShed","coldCup","homewardBell"), width=low_width,
              route="build/watch.txt", index="build/watch-points.txt", verify=True,
              metrics=lambda f:check_stream(f,15,(2,)))
 # Keep each cup rim and corresponding sun above the letters. The fourth
@@ -1537,7 +1545,7 @@ brass=lambda r,g,b:r>193 and g>141 and b<164
 assert pixels_in(ward["gateGlass"],(294,100,367,172),brass)>1350
 assert pixels_in(ward["eastWall"],(253,72,384,143),brass)>1850
 assert pixels_in(ward["cartWay"],(40,40,251,238),brass)>135
-print("PASS fort glass, five cups, missing light, crown, cart and both remote terrain paints at 320")
+print(f"PASS fort glass, five cups, missing light, crown, cart and both remote terrain paints at {low_width}")
 
 # New unarmed traveler, east sheet only, at the preferred internal size.
 # The flight turns away outside the curtain, before the courtyard wall cuts.
@@ -1627,7 +1635,7 @@ def check_halls(frames):
     print("PASS 4 Watch interiors, peak actors and submitted triangles",actors,triangles)
 
 halls=capture(("oneHand","repeatStamp","whichDie","smithFalls","smithSays","twoGuests","imperial",
-               "doorway","guestPrint"),width=320, route="build/refusal.txt",
+               "doorway","guestPrint"),width=low_width, route="build/refusal.txt",
                index="build/refusal-points.txt",verify=True,metrics=check_halls)
 letters=lambda r,g,b:r<68 and g<72 and b<110
 for mid in (111,216,319,424,529):
@@ -1643,7 +1651,7 @@ print("PASS five stamped answers, one hammer stroke, two returning shadows and a
 
 notes=capture(("firstNotes","easternLead","copiedNote","confirmedHall","leadMap","goalZoom",
                "secondInvitation","inTheBook","oldInvitation","trackedLead","easternCry"),
-              width=320,route="build/notices.txt",index="build/notices-points.txt",verify=True)
+              width=low_width,route="build/notices.txt",index="build/notices-points.txt",verify=True)
 for paper in ("firstNotes","easternLead"):
     assert pixels_in(notes[paper],(47,232,595,324),lambda r,g,b:r>205 and g>190 and b>120)>32000
     assert pixels_in(notes[paper],(47,232,595,324),lambda r,g,b:r<96 and g<82 and b<110)>900
@@ -1701,7 +1709,7 @@ def fair_rooms(frames):
 # themselves above the text box, including the boot and the tiny hobnail.
 market=capture(("brokenWheel","chalkBeetle","heelPrint","theScales","marketStairs","fairPlan",
                 "lastBundle","sixLegs","ropeMaker","lampBeetle","twoLamps","pennyWaits","partners"),
-               route="build/amber.txt",index="build/amber-points.txt",width=320,verify=True,metrics=fair_rooms)
+               route="build/amber.txt",index="build/amber-points.txt",width=low_width,verify=True,metrics=fair_rooms)
 darkink=lambda r,g,b: r<98 and g<71 and b<78
 assert pixels_in(market["brokenWheel"], (208,61,449,263), amber)>1300
 assert pixels_in(market["chalkBeetle"], (129,57,463,233), cream)>1900
@@ -1734,7 +1742,7 @@ def bough_transfer(frames):
 
 lines = capture(("glassHint","glassLine","ourKnock","falseReceipt","twoCircuits","unbroken",
                  "firstCall","answered","copperWire","silkDoor","branchMap"),
-                width=320, route="build/knock.txt", index="build/knock-points.txt", verify=True, metrics=bough_transfer)
+                width=low_width, route="build/knock.txt", index="build/knock-points.txt", verify=True, metrics=bough_transfer)
 for mark in (amber,teal):
     connected = pixels_in(lines["unbroken"], (80,100,554,338), mark)
     broken = pixels_in(lines["twoCircuits"], (80,100,554,338), mark)
@@ -1755,7 +1763,7 @@ def light_board(frames):
     assert not any(int(row['gate_fallback']) or int(row['gate_cancel']) for row in rows)
 
 work = capture(("workPage","giveBack","goodLook","walkHome","payDay","thankYou","newSlips"),
-               width=320, route="build/bounties.txt", index="build/bounties-points.txt",
+               width=low_width, route="build/bounties.txt", index="build/bounties-points.txt",
                verify=True, metrics=light_board)
 ink = lambda r,g,b: r<96 and g<82 and b<110
 for page in ("workPage","payDay","thankYou","newSlips"):
@@ -1768,13 +1776,13 @@ for row in range(4):
 assert ImageChops.difference(work["workPage"],work["giveBack"]).crop((45,330,595,455)).getbbox()
 assert pixels_in(work["goodLook"],(189,380,451,389),amber)>300
 assert pixels_in(work["walkHome"],(170,330,300,440),cream)>400
-wolf = capture(("wolfSlip","ashWolf","offItGoes","wolfThanks"), width=320,
+wolf = capture(("wolfSlip","ashWolf","offItGoes","wolfThanks"), width=low_width,
                route="build/wolfpack.txt", index="build/wolfpack-points.txt", verify=True,
                metrics=light_board)
 grey = lambda r,g,b: 90<r<215 and abs(r-g)<22 and abs(g-b)<34
 assert pixels_in(wolf["ashWolf"],(160,60,460,280),grey)>5000
 assert pixels_in(wolf["offItGoes"],(180,60,420,240),grey)>2500
-print("PASS five work slips, pay and paper at 320, a visible goose and two ash wolves")
+print(f"PASS five work slips, pay and paper at {low_width}, a visible goose and two ash wolves")
 
 # Outdoors nothing larger than one 128 KiB slice. The hall itself is one mesh,
 # built once at its door and kept, inside the 512 KiB a single room may use.
@@ -1787,7 +1795,7 @@ def hold_budget(frames):
 
 # Owlhold. Lit posts, dark posts and the blue reply have to read at 320.
 hold = capture(("nearRoad","nearGold","longRoad","longGold","darkWindow","blueAnswer","blueBlink",
-                "lampCut","blueSock","wolfSits"), width=320, route="build/owlhold.txt",
+                "lampCut","blueSock","wolfSits"), width=low_width, route="build/owlhold.txt",
                index="build/owlhold-points.txt", verify=True, metrics=hold_budget)
 for dark, bright in (("nearRoad","nearGold"),("longRoad","longGold")):
     a, b = (pixels_in(hold[k],(74,98,566,324),amber) for k in (dark,bright))
@@ -1819,7 +1827,7 @@ def march_budget(frames):
 
 march = capture(("marchFirst","rowBoard","rowLast","ropeStar","tooHigh","blinkSlate","slateStar",
                  "understood","notThatOne","boatsLow","boatStair","greatBell","bellCut","cupGlow",
-                 "nineteenCups","sedge"), width=320, route="build/march.txt",
+                 "nineteenCups","sedge"), width=low_width, route="build/march.txt",
                 index="build/march-points.txt", verify=True, metrics=march_budget)
 sea = lambda r,g,b: g>r+30 and b>r+30 and g>70
 assert pixels_in(march["marchFirst"],(0,180,640,400),sea)>14000
@@ -1903,7 +1911,7 @@ print("PASS title page, a traveler with their hours, twelve ledger lines and a s
 # animal has to be in the glass when the glass says it is there.
 road = capture(("lampNotice","owlLens","whoStood","whichWay","mothLens","stillWet","birdOnTop",
                 "birdLens","wayHome","lowLamp","otterLens","firstHushfin","fishLens","firstEel",
-                "pollardsPot","sashFront","sashBack","ottersCut"), width=320,
+                "pollardsPot","sashFront","sashBack","ottersCut"), width=low_width,
                route="build/footprints.txt", index="build/footprints-points.txt", verify=True,
                metrics=march_budget)
 gold = lambda r,g,b: r>220 and 170<g<235 and b<140
@@ -1935,7 +1943,7 @@ def warden_budget(frames):
     rows = list(frames)
     assert sum(int(r['area'])==31 for r in rows) > 3000
     assert all(int(r['tris']) < 64000 for r in rows)
-warden = capture(("wardenWork","kevinWalks","kevinThanks","owlPays","eastWolf"), width=320,
+warden = capture(("wardenWork","kevinWalks","kevinThanks","owlPays","eastWolf"), width=low_width,
                  route="build/wardens.txt", index="build/wardens-points.txt", verify=True,
                  metrics=warden_budget)
 for page in ("wardenWork","owlPays","kevinThanks"):
@@ -1964,7 +1972,7 @@ def least(view, name, box, test, count):
     assert n > count, (name, n, count)
 choir = capture(("choirFirst","firstRaft","riverWarden","softBop","fiveBells","waterLight","bothAreKind",
                  "paneLens","snailLens","smallProudBell","coatFront","coatBack","sleeperCut","keeperCut"),
-                width=320, route="build/keeper.txt", index="build/keeper-points.txt", verify=True,
+                width=low_width, route="build/keeper.txt", index="build/keeper-points.txt", verify=True,
                 metrics=choir_budget)
 moss = lambda r,g,b: g>r+12 and g>b+8 and 70<g<190
 ferry = lambda r,g,b: r>210 and 140<g<200 and b<90
@@ -1983,7 +1991,7 @@ for name, i in (("sleeperCut",26),("keeperCut",25)):
 print("PASS the drowned choir, three panels, a very large listener, two animals and both prints")
 
 crypt = capture(("lowDoor","safeLamp","sentinelSwing","wispSpark","anchorSwing","stoodDown","cryptMap"),
-                width=320, route="build/lowcrypt.txt", index="build/lowcrypt-points.txt", verify=True,
+                width=low_width, route="build/lowcrypt.txt", index="build/lowcrypt-points.txt", verify=True,
                 metrics=choir_budget)
 warning = lambda r,g,b: r>225 and 95<g<175 and b<115
 least(crypt,"lowDoor",(220,140,350,190),lambda r,g,b:r>190 and g<110 and b<100,900)
@@ -2002,7 +2010,7 @@ def briar_budget(frames):
     assert sum(int(r['upload_bytes'])>0 for r in inside) <= 2
 briar = capture(("frozenTub","sevenStones","onTheIce","redSign","lampPost","frogStone","rakeSwing","slowPuff",
                  "bigArms","inRoses","briarMap"),
-                width=320, route="build/briar.txt", index="build/briar-points.txt", verify=True,
+                width=low_width, route="build/briar.txt", index="build/briar-points.txt", verify=True,
                 metrics=briar_budget)
 ice = lambda r,g,b: b>150 and b>r+14 and g>120
 leaves = lambda r,g,b: g>r+14 and g>b
@@ -2025,7 +2033,7 @@ def thorn_budget(frames):
         assert all(int(r['tris']) < 40000 for r in inside)
         assert sum(int(r['upload_bytes'])>0 for r in inside) <= 2
 thorn = capture(("wildMap","thistle","rattleRun","twoPuffs","longRake","threeTicks","thornCourt","kingRuns","crownDown","roseArch"),
-                width=320, route="build/thorncourt.txt", index="build/thorncourt-points.txt", verify=True,
+                width=low_width, route="build/thorncourt.txt", index="build/thorncourt-points.txt", verify=True,
                 metrics=thorn_budget)
 least(thorn,"thistle",(200,40,380,290),lambda r,g,b:b>r+20 and b>g+50,2500)
 least(thorn,"thistle",(260,50,380,130),lambda r,g,b:r>170 and g>130 and b<140,800)
@@ -2055,7 +2063,7 @@ def inn_budget(frames):
         assert all(int(r['tris']) < 40000 for r in inside)
         assert sum(int(r['upload_bytes'])>0 for r in inside) <= 2
 inn = capture(("forSale","dustyRoom","areYouSure","ledger","firstGuest","fullHouse","cellarLine","lidThrow","copperLid","ourInn","innOnMap"),
-                width=320, route="build/roadhouse.txt", index="build/roadhouse-points.txt", verify=True,
+                width=low_width, route="build/roadhouse.txt", index="build/roadhouse-points.txt", verify=True,
                 metrics=inn_budget)
 shutter = lambda r,g,b:b>r+60 and b>g+25 and b>110
 least(inn,"ourInn",(160,60,460,320),shutter,2500)
@@ -2079,7 +2087,7 @@ def ember_budget(frames):
         assert sum(int(r['upload_bytes'])>0 for r in inside) <= 6
 ember = capture(("warmDoor","emberfall","bellows","forgeLit","standingBridge","twoCarts","levelBridge","breathingWall",
                  "slowPull","tooth","extraStool","nubsSign","workLine","clinkerRoll","clinkerCold","colossus","bigSitDown"),
-                width=320, route="build/emberfall.txt", index="build/emberfall-points.txt", verify=True,
+                width=low_width, route="build/emberfall.txt", index="build/emberfall-points.txt", verify=True,
                 metrics=ember_budget)
 fire = lambda r,g,b:r>150 and 80<g<150 and b<80 and r>g+45
 least(ember,"warmDoor",(240,130,390,230),fire,2500) # No tree in the way of it
@@ -2107,7 +2115,7 @@ def deep_budget(frames):
         assert sum(int(r['upload_bytes'])>0 for r in inside) <= 6, area
 deep = capture(("knittedLid","hushwater","quietPans","darkLake","firstGlow","lakePatch","blueLake","letterRack","thePillow","lowSong",
                 "goldEye","newGap","letterFortyTwo","smallSign","unlitLine","dimlingHop","snufferPuff","bigDim","smallDim","darkNiche"),
-               width=320, route="build/underdeep.txt", index="build/underdeep-points.txt", verify=True,
+               width=low_width, route="build/underdeep.txt", index="build/underdeep-points.txt", verify=True,
                metrics=deep_budget)
 aqua = lambda r,g,b:g>150 and b>140 and g>r+35
 least(deep,"blueLake",(190,250,560,300),aqua,600) # Awake
@@ -2135,7 +2143,7 @@ def coast_budget(frames):
 coast = capture(("glassCoast","marram","patientGull","lowTide","doorRaft","kingsRest","observatory","turnedMirror","sixChairs","beachCoatBack",
                  "lookSign","lookLine","bottlerSkid","mirrorProud","calmMirror",
                  "theBlueFlag","sunnyPerch","dragonByTheSea","threeThings"),
-                width=320, route="build/glasscoast.txt", index="build/glasscoast-points.txt", verify=True,
+                width=low_width, route="build/glasscoast.txt", index="build/glasscoast-points.txt", verify=True,
                 metrics=coast_budget)
 sea = lambda r,g,b:b>r+35 and g>r+20 and b>90
 least(coast,"doorRaft",(0,220,640,360),sea,30000) # In
@@ -2161,7 +2169,7 @@ print("PASS two tides, one patient gull, six chairs and a mirror who's feeling b
 # directions, then the signs in the same controller journeys at 320.
 hare_story = capture(("empty","coastRoadClosed","whoIsReed","oneForLen","sameBank",
                       "longEars","collar","reed","named","beacon"),
-                     width=320, route="build/lamp.txt", index="build/lamp-points.txt", verify=True)
+                     width=low_width, route="build/lamp.txt", index="build/lamp-points.txt", verify=True)
 pet_action = lambda r,g,b:g>180 and b>145 and r<149
 pet_title = lambda r,g,b:r>204 and g>167 and b<155
 for name in ("empty","whoIsReed","oneForLen","sameBank"):
@@ -2201,7 +2209,7 @@ def city_budget(frames):
         assert sum(int(r['upload_bytes'])>0 for r in inside) <= 6, area
 city = capture(("kingsRestQuay","posy","warmPipe","cityClock","palaceHall","palaceClerk","theVoice","bigRing","sunComesIn","curtainDown","emptyThrone",
                 "lampCapeBack","stripeOfSun","armorySign","armoryLine","emptyArmor","standingStill","offDuty"),
-               width=320, route="build/kingsrest.txt", index="build/kingsrest-points.txt", verify=True,
+               width=low_width, route="build/kingsrest.txt", index="build/kingsrest-points.txt", verify=True,
                metrics=city_budget)
 least(city,"palaceHall",(230,100,390,300),lambda r,g,b:r>g+70 and g<70 and b<100,1800) # Shut
 gilt = lambda r,g,b:r>190 and g>140 and b<110
@@ -2232,7 +2240,7 @@ def meeting_budget(frames):
         assert sum(int(r['upload_bytes'])>0 for r in inside) <= 6, area
 meeting = capture(("winterSign","flurry","badWinter","snowdrops","rimeOnTheQuay","sedgeInTown","yaraInTown","muddledTable","everybodyFits",
                    "hollowKing","itsWarm","sunStore","afterTheWheel","daylightInTheSquare","finaleDawn","dawnCoatBack","chairsOutside"),
-                  width=320, route="build/meeting.txt", index="build/meeting-points.txt", verify=True, metrics=meeting_budget)
+                  width=low_width, route="build/meeting.txt", index="build/meeting-points.txt", verify=True, metrics=meeting_budget)
 least(meeting,"winterSign",(60,120,240,290),lambda r,g,b:r<170 and b>r+15 and g>r,11000)
 least(meeting,"flurry",(200,100,330,240),lambda r,g,b:r<230 and b>240 and g>200,900)
 least(meeting,"badWinter",(260,170,350,290),lambda r,g,b:r>200 and g>200 and b>200,2100)
@@ -2248,7 +2256,7 @@ least(meeting,"dawnCoatBack",(30,100,260,430),lambda r,g,b:r>220 and 100<g<180 a
 least(meeting,"chairsOutside",(60,220,230,330),lambda r,g,b:b>r+20 and r<130 and b>70,700)
 print("PASS five guests who look like themselves, one very old piece of sunshine, a sky and six chairs on the green")
 
-river = capture(("riverWork","goodEvening","spoonFollows","riverThanks"), width=320,
+river = capture(("riverWork","goodEvening","spoonFollows","riverThanks"), width=low_width,
                 route="build/riverjobs.txt", index="build/riverjobs-points.txt", verify=True,
                 metrics=choir_budget)
 for page in ("riverWork","riverThanks"):
@@ -2260,7 +2268,7 @@ print("PASS five river slips and an otter who can be seen")
 
 # Another dawn. The first traveler's page, the question, and a light in a place you've stood before.
 again = capture(("finishedTravels","whatComesAlong","setOff","sameFace","littleLight","rememberThis","lightsSoFar","windmereLight"),
-                width=320, route="build/anotherdawn.txt", index="build/anotherdawn-points.txt", verify=True)
+                width=low_width, route="build/anotherdawn.txt", index="build/anotherdawn-points.txt", verify=True)
 glow = lambda r,g,b:r>225 and 180<g<235 and 90<b<160
 least(again,"whatComesAlong",(400//4,300,360,320),lambda r,g,b:r>225 and 180<g<235 and b<165,350)
 least(again,"setOff",(50,320,140,342),lambda r,g,b:r>225 and 180<g<235 and b<165,200) # "Not yet" is the answer already chosen
@@ -2284,7 +2292,7 @@ def homes_budget(frames):
         assert all(int(r['tris']) < 20000 for r in inside), (area,max(int(r['tris']) for r in inside))
         assert sum(int(r['upload_bytes'])>0 for r in inside) <= 4, area
 homes = capture(("sugarMouse","lostProperty","torHimself","gooseShadow","hareShadow","stagShadow","tallasKitchen","allTogether"),
-                width=320, route="build/opendoors.txt", index="build/opendoors-points.txt", verify=True,
+                width=low_width, route="build/opendoors.txt", index="build/opendoors-points.txt", verify=True,
                 metrics=homes_budget)
 shade = lambda r,g,b:60<r<100 and 95<g<135 and 115<b<155
 for name in ("gooseShadow","hareShadow","stagShadow"):
@@ -2310,9 +2318,9 @@ def calls_budget(first, last):
             assert sum(int(r['upload_bytes'])>0 for r in inside) <= 4, area
     return check
 salt = capture(("tangleDoor","tangle","greenRope","crabInAKnot","secondBowl","rightShell","dryRoom","dryCat"),
-               width=320, route="build/saltdoors.txt", index="build/saltdoors-points.txt", verify=True, metrics=calls_budget(66,70))
+               width=low_width, route="build/saltdoors.txt", index="build/saltdoors-points.txt", verify=True, metrics=calls_budget(66,70))
 tree = capture(("bakeryDoor","upsideBakery","echoDoor","echoOffice","ropeDoor","twillsRopes","supper"),
-               width=320, route="build/treedoors.txt", index="build/treedoors-points.txt", verify=True, metrics=calls_budget(70,73))
+               width=low_width, route="build/treedoors.txt", index="build/treedoors-points.txt", verify=True, metrics=calls_budget(70,73))
 room = (0,60,640,330)
 least(salt,"tangle",room,lambda r,g,b:g>r+15 and g>200 and b>r and b>185,40000)
 least(salt,"greenRope",room,lambda r,g,b:80<r<115 and 140<g<165 and b>200,500) # The blue one's still at the bottom
@@ -2325,7 +2333,7 @@ least(tree,"echoOffice",room,lambda r,g,b:b>g+25 and r>g+8 and b>190,45000)
 least(tree,"twillsRopes",room,lambda r,g,b:g>r+15 and r>b+15 and g>190,30000)
 far = capture(("toastDoor","toastWorks","goldToast","hatDoor","chimneyHats","bubbleDoor","bubbleHouse","bubbles","quietDoor","midnightKitchen","newtDoor","newtNursery",
                "bookDoor","whisperLibrary","moonBooks","paintDoor","dabsStudio","holdStill","portrait","toyDoor","toyMender","cocoaDoor","chocolateTap"),
-              width=320, route="build/fardoors.txt", index="build/fardoors-points.txt", verify=True, metrics=calls_budget(73,82))
+              width=low_width, route="build/fardoors.txt", index="build/fardoors-points.txt", verify=True, metrics=calls_budget(73,82))
 def near(R,G,B): # A color of paint, a bit lighter or darker
     return lambda r,g,b:abs(r-R)<9 and abs(g-G)<9 and abs(b-B)<9
 for name, paint in dict(toastWorks=(252,215,154),midnightKitchen=(216,196,228),toyMender=(240,216,144),chocolateTap=(230,190,160),
@@ -2339,7 +2347,7 @@ least(far,"portrait",(230,60,380,230),near(255,200,138),1500)
 print("PASS sixteen doors with a picture by each, one crab in a knot, one dry cat, one gold slice and a portrait where the pears were")
 
 # A cottage before and after. The drawing on the plans changes with it.
-grown = capture(("firstPlans","skyAndPlum","newPaint","windowBoxes"), width=320, route="build/roomtogrow.txt",
+grown = capture(("firstPlans","skyAndPlum","newPaint","windowBoxes"), width=low_width, route="build/roomtogrow.txt",
                 index="build/roomtogrow-points.txt", verify=True)
 sky = lambda r,g,b:140<r<185 and 195<g<225 and 215<b<240
 plum = lambda r,g,b:90<r<130 and 50<g<90 and 90<b<130
@@ -2359,7 +2367,7 @@ least(yard,"sunroom",(0,90,640,220),lambda r,g,b:b>220 and g>200 and r<225,20000
 print("PASS a blue cottage with a plum roof, a porch, ten hooks and a room made of windows")
 
 # Three newcomers, everything they own, and one party.
-fresh = capture(("juniper","threePies","gooseCaught","perrin","lullaby","hollis","redFlag"), width=320, route="build/newcomers.txt",
+fresh = capture(("juniper","threePies","gooseCaught","perrin","lullaby","hollis","redFlag"), width=low_width, route="build/newcomers.txt",
                 index="build/newcomers-points.txt", verify=True)
 def moved(name, *presses, made="098"):
     with tempfile.TemporaryDirectory() as folder:
@@ -2380,7 +2388,7 @@ least(days,"piecart",(0,150,640,300),lambda r,g,b:r>190 and 130<g<190 and b<120,
 print("PASS three newcomers, a goose with a rolling pin, a cake and somebody else in the garden")
 
 # The Muddy Knees Club: a barrow, a rock with something in it, and a hare who stayed to look.
-club = capture(("burdock","seeds","knock","fork","atHome","tuft","cart","clubBook"), width=640, route="build/muddyknees.txt",
+club = capture(("burdock","seeds","knock","fork","atHome","tuft","cart","clubBook"), width=high_width, route="build/muddyknees.txt",
                index="build/muddyknees-points.txt", verify=True)
 grown = {"patch":moved("patch",made="099")}
 fluff = lambda r,g,b:r>215 and g>175 and b>130
@@ -2398,7 +2406,7 @@ print("PASS the club's barrow, four beds, a rock, three sets of feet and a hare 
 
 # Eight neighbors, each caught at its favorite trick. Then the Snaffles, before supper and after it.
 wild = capture(("sealWave","warmBrick","foxPounce","buttonFound","lastPiglet","sweptStep","overTheTop","sixFrames","fullFrames"),
-               width=320, route="build/neighbors.txt", index="build/neighbors-points.txt", verify=True)
+               width=low_width, route="build/neighbors.txt", index="build/neighbors-points.txt", verify=True)
 least(wild,"sealWave",(40,180,640,300),lambda r,g,b:r>205 and g>185 and b>160,900) # Three bibs
 least(wild,"warmBrick",(260,320,400,440),lambda r,g,b:r>230 and 175<g<215 and b<120,2600) # Whoever's first gets the warm bit
 least(wild,"foxPounce",(220,130,420,310),lambda r,g,b:r<45 and g<45 and b<60,900) # Two black socks, and no head
@@ -2410,7 +2418,7 @@ def drawn(image): # Ink on the paper in the frames
     return pixels_in(image,(150,170,390,300),lambda r,g,b:r>215 and g>190 and b>105)
 assert drawn(wild["sixFrames"])>1200 and drawn(wild["fullFrames"])>1200
 assert ImageChops.difference(wild["sixFrames"].crop((150,190,390,300)),wild["fullFrames"].crop((150,190,390,300))).getbbox()
-supper = capture(("gullySign","lookout","comeIn","maAtTheTub","theHeap","heapGone"), width=320, route="build/onehotsupper.txt",
+supper = capture(("gullySign","lookout","comeIn","maAtTheTub","theHeap","heapGone"), width=low_width, route="build/onehotsupper.txt",
                  index="build/onehotsupper-points.txt", verify=True)
 least(supper,"gullySign",(220,130,360,190),lambda r,g,b:r>180 and g<85 and b<75,3500) # You can't say it wasn't signed
 least(supper,"lookout",(250,180,390,292),lambda r,g,b:r>200 and 150<g<215 and b<120,1400) # A very smart raincoat, and nobody's head in front of it
@@ -2420,7 +2428,7 @@ def gully_budget(frames): # No dearer than anywhere else with a gold line in it
     inside = [r for r in frames if int(r['area'])==82]
     tris = sorted(int(r['tris']) for r in inside)
     assert len(inside)>2000 and tris[len(tris)//2]<17000 and sum(int(r['upload_bytes'])>0 for r in inside)<=2, (len(inside),tris[len(tris)//2])
-fight = capture(("snafflerSwing","grumbleRush","wetSheet"), width=320, route="build/snaffles.txt",
+fight = capture(("snafflerSwing","grumbleRush","wetSheet"), width=low_width, route="build/snaffles.txt",
                 index="build/snaffles-points.txt", verify=True, metrics=gully_budget)
 orange = lambda r,g,b:r>235 and 125<g<175 and 60<b<125
 least(fight,"snafflerSwing",(120,250,400,360),orange,700) # Where not to stand
@@ -2435,7 +2443,7 @@ def pets_budget(frames): # A lived-in room, a yard with a dog in it, and no dear
         assert len(inside)>300, name
         print(name, "triangles, middle and most:", tris[len(tris)//2], tris[-1])
         assert tris[len(tris)//2]<17000 and tris[-1]<26000, (name,tris[len(tris)//2],tris[-1])
-pets = capture(("stellum","claude","sasha","fetch","walkies"), width=320, route="build/friends.txt",
+pets = capture(("stellum","claude","sasha","fetch","walkies"), width=low_width, route="build/friends.txt",
                index="build/friends-points.txt", verify=True, metrics=lambda rows: pets_budget(list(rows)))
 least(pets,"stellum",(230,60,420,290),lambda r,g,b:r>165 and 105<g<215 and b<80 and r>g+25,3500) # Gold in front, in the light and in the shade
 least(pets,"stellum",(230,60,420,290),lambda r,g,b:b>150 and b>r+90 and g<170,1500) # Blue behind
@@ -2444,7 +2452,7 @@ least(pets,"claude",(295,60,395,185),lambda r,g,b:r>150 and 80<g<190 and b<160 a
 least(pets,"sasha",(180,20,500,290),lambda r,g,b:110<r<235 and r>g+8 and g>b+15 and g>85,12000) # A lot of dog
 print("PASS a macaw in gold and blue, one very flat cat and a dog the size of a sofa")
 
-dinner = capture(("copperRange","blorp","starJam","cookbook","moneyPage"), width=320, route="build/potluck.txt",
+dinner = capture(("copperRange","blorp","starJam","cookbook","moneyPage"), width=low_width, route="build/potluck.txt",
                  index="build/potluck-points.txt", verify=True)
 least(dinner,"copperRange",(180,230,340,330),lambda r,g,b:r<110 and 70<g<150 and 90<b<175,800) # A blue range
 least(dinner,"starJam",(340,180,580,330),lambda r,g,b:r>170 and 70<g<170 and b<110,9000) # A copper pot
@@ -2454,7 +2462,7 @@ assert ImageChops.difference(dinner["cookbook"].crop((40,70,600,340)),dinner["st
 least(dinner,"moneyPage",(460,20,520,60),lambda r,g,b:r>200 and g>150 and b<130,80) # Coins
 print("PASS a copper pot, a good jam, a bad one, and a page about money")
 
-angling = capture(("fathom","wheelPerch","fishTank","fishBook"), width=320, route="build/gonefishing.txt",
+angling = capture(("fathom","wheelPerch","fishTank","fishBook"), width=low_width, route="build/gonefishing.txt",
                   index="build/gonefishing-points.txt", verify=True)
 least(angling,"wheelPerch",(260,120,410,220),lambda r,g,b:r>150 and 50<g<120 and b<90,1200) # Red fins, held up
 least(angling,"wheelPerch",(260,120,410,220),lambda r,g,b:80<r<215 and 55<g<160 and b<95 and r>b+45,1800) # On a striped brown fish
@@ -2462,7 +2470,7 @@ least(angling,"fishTank",(210,170,470,300),lambda r,g,b:r<110 and 80<g<200 and b
 least(angling,"fishBook",(380,140,640,300),lambda r,g,b:r>150 and 50<g<120 and b<90,4000) # The same perch, much bigger
 print("PASS one striped perch, on the line, in the tank and in the book")
 
-show = capture(("muddyShow","theJudge","showTable","redRibbon","onTheTable"), width=320, route="build/muddyshow.txt",
+show = capture(("muddyShow","theJudge","showTable","redRibbon","onTheTable"), width=low_width, route="build/muddyshow.txt",
                index="build/muddyshow-points.txt", verify=True)
 least(show,"muddyShow",(60,60,470,200),lambda r,g,b:r>180 and 60<g<110 and b<105,3000) # Red stripes
 least(show,"muddyShow",(60,60,470,200),lambda r,g,b:r>225 and g>210 and 170<b<235,3000) # And cream ones
@@ -2472,7 +2480,7 @@ least(show,"redRibbon",(60,95,220,320),lambda r,g,b:r>190 and g<90 and b<110,500
 assert ImageChops.difference(show["showTable"].crop((60,80,600,310)),show["redRibbon"].crop((60,80,600,310))).getbbox()
 print("PASS a striped tent, and a very big red ribbon")
 
-chairs = capture(("card6","chairStump","chairWheel","chairYellow","newsSoFar"), width=320, route="build/whatsnext.txt",
+chairs = capture(("card6","chairStump","chairWheel","chairYellow","newsSoFar"), width=low_width, route="build/whatsnext.txt",
                  index="build/whatsnext-points.txt", verify=True)
 least(chairs,"card6",(315,215,375,275),lambda r,g,b:r>235 and g>220 and b>180,60) # An owl, in chalk
 least(chairs,"card6",(90,105,145,155),lambda r,g,b:r>235 and g>220 and b>180,600) # And Dot, with something to say
@@ -2481,7 +2489,7 @@ least(chairs,"newsSoFar",(160,395,480,425),lambda r,g,b:r<150 and g>200 and b>18
 assert ImageChops.difference(chairs["chairStump"].crop((100,40,540,280)),chairs["chairWheel"].crop((100,40,540,280))).getbbox()
 print("PASS twelve spare chairs, and somebody sitting in them")
 
-people = capture(("allSections","somebodysHere","somebodyNew","unasPage","betweenFriends"), width=320, route="build/sayhello.txt",
+people = capture(("allSections","somebodysHere","somebodyNew","unasPage","betweenFriends"), width=low_width, route="build/sayhello.txt",
                  index="build/sayhello-points.txt", verify=True)
 least(people,"somebodyNew",(60,95,250,305),lambda r,g,b:abs(r-93)<4 and abs(g-76)<4 and abs(b-72)<4,12000) # Only a shadow
 least(people,"unasPage",(60,95,250,305),lambda r,g,b:r<150 and g<110 and 110<b<200,4000) # And then a purple coat
@@ -2490,7 +2498,7 @@ least(people,"allSections",(320,68,612,98),lambda r,g,b:r<60 and 70<g<110 and 70
 assert ImageChops.difference(people["unasPage"].crop((320,70,620,330)),people["betweenFriends"].crop((320,70,620,330))).getbbox()
 print("PASS a shadow, then Una, then something only a friend would know")
 
-isles = capture(("rimesLamp","starlessIsle","nought","lastStar","allFour","fourNewStars"), width=320, route="build/readyornot.txt",
+isles = capture(("rimesLamp","starlessIsle","nought","lastStar","allFour","fourNewStars"), width=low_width, route="build/readyornot.txt",
                 index="build/readyornot-points.txt", verify=True)
 least(isles,"rimesLamp",(80,0,320,240),lambda r,g,b:r>235 and 190<g<225 and 70<b<130,2500) # Lit, and you can't miss it
 least(isles,"starlessIsle",(0,110,640,480),lambda r,g,b:60<r<125 and 130<g<195 and 140<b<195,30000) # Somewhere to stand
@@ -2508,7 +2516,7 @@ for q in bright: # Close enough to be one star
 assert sum(len(h)>3 for h in heaps)>=4, [len(h) for h in heaps]
 print("PASS a gap in the stars, and who was in it")
 
-evening = capture(("theSnug","feetUp","jigsaw","allHome","pairs","fourInARow","bookOfColors","smokeFromTheTower"), width=320, route="build/eveningin.txt",
+evening = capture(("theSnug","feetUp","jigsaw","allHome","pairs","fourInARow","bookOfColors","smokeFromTheTower"), width=low_width, route="build/eveningin.txt",
                   index="build/eveningin-points.txt", verify=True)
 least(evening,"theSnug",(60,90,560,420),lambda r,g,b:r<70 and 95<g<150 and 95<b<160,8000) # Two armchairs
 least(evening,"theSnug",(290,200,350,280),lambda r,g,b:r>225 and 110<g<200 and b<100,120) # A fire in
@@ -2522,7 +2530,7 @@ least(evening,"bookOfColors",(0,0,640,220),lambda r,g,b:r<215 and g>200 and b>20
 least(evening,"smokeFromTheTower",(200,40,340,120),lambda r,g,b:r<80 and 80<g<130 and 100<b<150,700) # A pointed blue roof
 print("PASS a room with a fire in it, a whole picture, four apples in a row and a tower")
 
-second = capture(("dotsSong","coldGate","jumpTheNotes","downTheDrain","harrowRush","slam","harpAsleep"), width=640, route="build/dotsbook.txt",
+second = capture(("dotsSong","coldGate","jumpTheNotes","downTheDrain","harrowRush","slam","harpAsleep"), width=high_width, route="build/dotsbook.txt",
                  index="build/dotsbook-points.txt", verify=True)
 least(second,"coldGate",(300,60,480,200),lambda r,g,b:r>190 and g<100 and b<90,2000) # A red sign at every gate
 least(second,"jumpTheNotes",(0,260,640,440),lambda r,g,b:r>170 and 130<g<225 and b<150,3500) # Notes all over the ground
@@ -2534,7 +2542,7 @@ least(second,"slam",(300,200,460,290),lambda r,g,b:max(r,g,b)-min(r,g,b)>60,1000
 least(second,"harpAsleep",(200,80,420,300),lambda r,g,b:r>170 and 110<g<180 and b<90,800)
 print("PASS a gate, a plow, a pump, seven scarves and a harp")
 
-drawer = capture(("firstLabel","balls","blueSockTaken","goodHat"), width=640, route="build/loosethreads.txt",
+drawer = capture(("firstLabel","balls","blueSockTaken","goodHat"), width=high_width, route="build/loosethreads.txt",
                  index="build/loosethreads-points.txt", verify=True)
 card = lambda r,g,b:r>225 and g>220 and b>190
 least(drawer,"firstLabel",(190,140,450,230),card,2500) # Eight labels, in two rows
@@ -2546,7 +2554,7 @@ least(drawer,"goodHat",(0,90,420,260),lambda r,g,b:r<215 and g>220 and b>225,900
 least(drawer,"goodHat",(340,180,490,260),lambda r,g,b:r>180 and 120<g<220 and b<110,250) # A gold band
 print("PASS eight labels, a sock, a hat by a pond and some balls of wool")
 
-lost = capture(("whatNext","moreIdeas","wheresTalla","followTheLights","lightsToTheRiver","smallHands"), width=320, route="build/whatnow.txt",
+lost = capture(("whatNext","moreIdeas","wheresTalla","followTheLights","lightsToTheRiver","smallHands"), width=low_width, route="build/whatnow.txt",
                index="build/whatnow-points.txt", verify=True)
 paper = lambda r,g,b:abs(r-248)<3 and abs(g-224)<3 and abs(b-176)<3
 least(lost,"whatNext",(33,296,607,422),paper,50000) # The card, with something written on it
@@ -2556,7 +2564,7 @@ least(lost,"followTheLights",(300,200,400,320),glow,60)
 least(lost,"lightsToTheRiver",(360,170,560,330),glow,150) # Beside you, not behind you
 least(lost,"smallHands",(98,70,540,100),lambda r,g,b:r<70 and 80<g<120 and 80<b<120,4000)
 print("PASS five ideas, five more, and lights along the way")
-year = capture(("firstBud","autumnComes","whump","winterComes","robin","springComes","ducklings","blossom","summerComes"), width=640,
+year = capture(("firstBud","autumnComes","whump","winterComes","robin","springComes","ducklings","blossom","summerComes"), width=high_width,
                route="build/fourseasons.txt", index="build/fourseasons-points.txt", verify=True)
 # Snow has light and shade in it, so the side of a tree away from the sun is nearer gray
 sky, turned = (0,0,640,280), ("autumnComes","winterComes","springComes","summerComes")
@@ -2574,7 +2582,7 @@ least(year,"robin",sky,lambda r,g,b:r>190 and g<120 and b<90,300) # One red fron
 least(year,"ducklings",sky,lambda r,g,b:r>110 and g>80 and b<70 and r>g,60)
 least(year,"blossom",sky,lambda r,g,b:r>140 and b>95 and r-g>30,9000)
 print("PASS a bud that woke up, and all four seasons, one after another")
-band = capture(("emptyChairs","quaver","bellTune","climbTune","allTogether","concert"), width=640, route="build/onesong.txt", index="build/onesong-points.txt", verify=True)
+band = capture(("emptyChairs","quaver","bellTune","climbTune","allTogether","concert"), width=high_width, route="build/onesong.txt", index="build/onesong-points.txt", verify=True)
 keys = ((224,87,63),(240,138,58),(242,200,58),(143,206,88),(79,184,160),(95,154,224),(154,122,216),(224,122,184))
 for name in ("bellTune","climbTune"): # All eight, whoever's teaching
     for i, want in enumerate(keys):
@@ -2585,7 +2593,7 @@ least(band,"quaver",(160,60,420,290),lambda r,g,b:r>110 and b>140 and g<110 and 
 least(band,"concert",(140,20,520,240),roof,900)
 assert ImageChops.difference(band["emptyChairs"].crop((180,150,440,280)),band["concert"].crop((180,150,440,280))).getbbox()
 print("PASS a bandstand, eight colored notes and one concert")
-parlor = capture(("whiteWindmill","mouseScale","sockMill","sockPairs","tinyBites","lutesHum","greenFrog","ownBook","nipShows","bucketSwap","knockHouse"), width=640, route="build/eightdoors.txt", index="build/eightdoors-points.txt", verify=True)
+parlor = capture(("whiteWindmill","mouseScale","sockMill","sockPairs","tinyBites","lutesHum","greenFrog","ownBook","nipShows","bucketSwap","knockHouse"), width=high_width, route="build/eightdoors.txt", index="build/eightdoors-points.txt", verify=True)
 bucket, brass = lambda r,g,b:r>170 and g<110 and b<90 and r-g>90, lambda r,g,b:r>170 and g>120 and b<110
 least(parlor,"nipShows",(0,150,640,330),bucket,5500) # Three buckets, and one of them's in the air
 least(parlor,"bucketSwap",(0,150,640,330),bucket,5500)
@@ -2599,7 +2607,7 @@ least(parlor,"sockPairs",(0,120,640,290),brass,7500) # Six round doors
 least(parlor,"lutesHum",(0,120,640,290),brass,3400)
 least(parlor,"knockHouse",(0,150,640,330),bucket,14000) # One red door
 print("PASS eight rooms, a frog in green and a crab under a bucket")
-circus = capture(("trickTin","notQuite","takeABow","upsideDown","beALoaf","highPaw","bigHoop","giveAPaw","rollOver","everybodysHere","stellumFirst","aLoaf","sashaNext","theHoop","theNoise","afterTheShow"), width=640, route="build/smallcircus.txt", index="build/smallcircus-points.txt", verify=True)
+circus = capture(("trickTin","notQuite","takeABow","upsideDown","beALoaf","highPaw","bigHoop","giveAPaw","rollOver","everybodysHere","stellumFirst","aLoaf","sashaNext","theHoop","theNoise","afterTheShow"), width=high_width, route="build/smallcircus.txt", index="build/smallcircus-points.txt", verify=True)
 blue, gold, cream = lambda r,g,b:b>140 and b-r>80, lambda r,g,b:r>190 and 130<g<215 and b<90, lambda r,g,b:min(r,g,b)>205
 least(circus,"takeABow",(264,80,640,290),blue,5000) # A macaw, right down to the toes
 least(circus,"upsideDown",(264,80,640,290),blue,5400)
@@ -2612,7 +2620,7 @@ least(circus,"theHoop",(264,80,640,290),gold,1400) # Nine gold stripes
 least(circus,"theNoise",(264,80,640,290),blue,1100)
 least(circus,"afterTheShow",(264,80,640,290),cream,6000)
 print("PASS nine tricks, and a very small circus with everybody in it")
-osier = capture(("osierFromTheBank","twoShadows","tinHouse","boatHouse","yourBoat","overTheRoofs","overTheKitchen","nellComesHome","theOldRoll","sheHops","eightLanterns","allPresent","nellsWindow"), width=640, route="build/sevenwishes.txt", index="build/sevenwishes-points.txt", verify=True)
+osier = capture(("osierFromTheBank","twoShadows","tinHouse","boatHouse","yourBoat","overTheRoofs","overTheKitchen","nellComesHome","theOldRoll","sheHops","eightLanterns","allPresent","nellsWindow"), width=high_width, route="build/sevenwishes.txt", index="build/sevenwishes-points.txt", verify=True)
 lake = lambda r,g,b:b>110 and g>r+35 and b>r+50
 least(osier,"yourBoat",(0,180,640,440),lake,60000) # It's mostly lake
 least(osier,"overTheRoofs",(0,180,640,440),lake,40000)
@@ -2623,7 +2631,7 @@ assert ImageChops.difference(osier["theOldRoll"].crop((180,60,460,290)),osier["s
 colors = {k:sum(1 for r,g,b in zip(*[iter(osier["eightLanterns"].crop((180,60,480,290)).tobytes())]*3) if max(r,g,b)>205) for k in (0,)}
 assert colors[0]>250, "nobody lit the lanterns"
 print("PASS a lake, a pink boat, a kitchen under the floor and everybody home")
-fair = capture(("snowThroughTheGate","upTheLane","fiveHoops","tinSnowmen","sixLanterns","lampsUpTheLane","parsnipEatsTheTablecloth","theGreatTree","madeByHand","newCoatNewFriend"), width=640, route="build/midwinter.txt", index="build/midwinter-points.txt", verify=True)
+fair = capture(("snowThroughTheGate","upTheLane","fiveHoops","tinSnowmen","sixLanterns","lampsUpTheLane","parsnipEatsTheTablecloth","theGreatTree","madeByHand","newCoatNewFriend"), width=high_width, route="build/midwinter.txt", index="build/midwinter-points.txt", verify=True)
 snow = lambda r,g,b:b>140 and b>=g>=r and g>115
 least(fair,"upTheLane",(0,200,640,440),snow,40000)
 least(fair,"snowThroughTheGate",(220,140,420,380),lambda r,g,b:min(r,g,b)>190,500) # It's come under the gate
@@ -2635,7 +2643,7 @@ least(fair,"theGreatTree",(240,0,440,290),lambda r,g,b:max(r,g,b)>200,900) # Eve
 least(fair,"newCoatNewFriend",(200,200,440,400),lambda r,g,b:r>150 and g<70 and b<80,5000) # You made that
 assert ImageChops.difference(fair["fiveHoops"].crop((0,120,640,400)),fair["tinSnowmen"].crop((0,120,640,400))).getbbox()
 print("PASS a gate, five hoops, six lanterns, a very long supper and a red coat")
-pot = capture(("notAHouse","floatingTea","bigTeaLeaf","offComesTheCozy","itsATeapot","insideTheTeapot","ringsOfSteam","halfwayRock","mizzle","rumble","herdingClouds","sevenInTheFold","fiveLegs","notHereEither","starAtTheSpoon","numberFive"), width=640, route="build/flyingteapot.txt", index="build/flyingteapot-points.txt", verify=True)
+pot = capture(("notAHouse","floatingTea","bigTeaLeaf","offComesTheCozy","itsATeapot","insideTheTeapot","ringsOfSteam","halfwayRock","mizzle","rumble","herdingClouds","sevenInTheFold","fiveLegs","notHereEither","starAtTheSpoon","numberFive"), width=high_width, route="build/flyingteapot.txt", index="build/flyingteapot-points.txt", verify=True)
 china = lambda r,g,b:b>120 and b>r+60 and r<110 and g<150
 wool = lambda r,g,b:min(r,g,b)>105 and max(r,g,b)-min(r,g,b)<40
 least(pot,"offComesTheCozy",(200,0,440,130),lambda r,g,b:r>170 and g<110 and b<100,1200) # It's come off
@@ -2650,7 +2658,7 @@ least(pot,"notHereEither",(180,20,460,290),lambda r,g,b:r>170 and g<110 and b<10
 least(pot,"numberFive",(120,0,560,330),lambda r,g,b:r>220 and g>200 and 100<b<205,900) # Up you go
 assert ImageChops.difference(pot["itsATeapot"].crop((160,60,480,380)),pot["numberFive"].crop((160,60,480,380))).getbbox()
 print("PASS a cozy that comes off, a teapot, twelve rings, seven sheep and five legs")
-sea = capture(("whereTo","dripEnd","dabble","tiddle","threeGutters","waterspout","mrsSpout","bilge","highTide","boing","somebodyHasHiccups","muchBetter","numberSix"), width=640, route="build/fellup.txt", index="build/fellup-points.txt", verify=True)
+sea = capture(("whereTo","dripEnd","dabble","tiddle","threeGutters","waterspout","mrsSpout","bilge","highTide","boing","somebodyHasHiccups","muchBetter","numberSix"), width=high_width, route="build/fellup.txt", index="build/fellup-points.txt", verify=True)
 wet = lambda r,g,b:b>140 and g>95 and r<130 and b>r+50
 least(sea,"whereTo",(170,180,470,350),lambda r,g,b:r>230 and 170<g<230 and b<130,300) # Drip End, in gold
 least(sea,"dripEnd",(130,40,640,150),wet,18000) # The sea, on the ceiling
@@ -2663,7 +2671,7 @@ least(sea,"boing",(60,40,240,420),lambda r,g,b:r>130 and g<90 and b<90,4000) # R
 least(sea,"muchBetter",(120,20,560,290),lambda r,g,b:r>140 and 90<g<200 and b<100,20000) # That's one fish
 assert ImageChops.difference(sea["dripEnd"].crop((0,60,640,400)),sea["highTide"].crop((0,60,640,400))).getbbox()
 print("PASS a sea on the ceiling, five jellyfish, and a fish without any hiccups")
-bell = capture(("fiveMoreMinutes","dawdle","missThimble","late","onlyThree","weAreALine","grub","mrPockets","wheeee","longHallway","comeInAtOnce","justItsVoice","numberSeven"), width=640, route="build/playtime.txt", index="build/playtime-points.txt", verify=True)
+bell = capture(("fiveMoreMinutes","dawdle","missThimble","late","onlyThree","weAreALine","grub","mrPockets","wheeee","longHallway","comeInAtOnce","justItsVoice","numberSeven"), width=high_width, route="build/playtime.txt", index="build/playtime-points.txt", verify=True)
 least(bell,"fiveMoreMinutes",(170,150,470,380),lambda r,g,b:r>230 and 170<g<230 and b<130,300) # Dawdle, in gold
 assert ImageChops.difference(bell["dawdle"].crop((0,60,640,400)),bell["weAreALine"].crop((0,60,640,400))).getbbox()
 least(bell,"weAreALine",(0,60,640,300),lambda r,g,b:r>190 and 110<g<165 and 80<b<130,6000) # A school, with a roof on
@@ -2675,7 +2683,7 @@ least(bell,"justItsVoice",(100,0,560,290),lambda r,g,b:r>230 and 170<g<225 and b
 least(bell,"justItsVoice",(100,0,560,290),lambda r,g,b:100<r<210 and b>r+20 and g>r,17000) # And all that wind
 least(bell,"numberSeven",(120,0,560,330),lambda r,g,b:r>220 and g>200 and 100<b<205,1200)
 print("PASS six small clouds in a line, a seesaw, and a wind with glasses on")
-over = capture(("holdOnToYourHat","topsy","goodbye","shoesForYourHead","helloAtLast","theOtherWayUp","sevenLanterns","numberEightWinks","grandBallroom","uncleLoft","mayIHaveThisOne","numberEight"), width=640, route="build/topsy.txt", index="build/topsy-points.txt", verify=True)
+over = capture(("holdOnToYourHat","topsy","goodbye","shoesForYourHead","helloAtLast","theOtherWayUp","sevenLanterns","numberEightWinks","grandBallroom","uncleLoft","mayIHaveThisOne","numberEight"), width=high_width, route="build/topsy.txt", index="build/topsy-points.txt", verify=True)
 least(over,"holdOnToYourHat",(170,130,470,400),lambda r,g,b:r>230 and 170<g<230 and b<130,300) # Topsy, in gold
 least(over,"topsy",(0,0,640,130),lambda r,g,b:90<r<150 and 75<g<130 and 135<b<185,9000) # That's the street. It's on the ceiling
 least(over,"topsy",(0,60,640,290),lambda r,g,b:r>225 and 110<g<185 and 90<b<145,12000) # And that's the evening
@@ -2687,7 +2695,7 @@ print("PASS supper backward, a town on the ceiling, and a Chandelier that can co
 def colorful(picture, box): # How much of it isn't gray
     pixels = list(picture.crop(box).getdata())
     return sum(max(p) - min(p) > 40 for p in pixels) / len(pixels)
-tongue = capture(("justSayUm","um","whatsername","notTheSame","twoTheSame","aQuarterOfIt","allOfIt","biggerInside","youreHot","youCameForMe","underTheRug","flops","numberNine"), width=640, route="build/um.txt", index="build/um-points.txt", verify=True)
+tongue = capture(("justSayUm","um","whatsername","notTheSame","twoTheSame","aQuarterOfIt","allOfIt","biggerInside","youreHot","youCameForMe","underTheRug","flops","numberNine"), width=high_width, route="build/um.txt", index="build/um-points.txt", verify=True)
 gray, some, all_of_it = (colorful(tongue[n], (0, 130, 640, 290)) for n in ("whatsername", "twoTheSame", "allOfIt"))
 assert gray < .12 < .2 < some < .6 < all_of_it, (gray, some, all_of_it) # It comes back a bit at a time
 least(tongue,"um",(0,150,640,420),lambda r,g,b:55<r<110 and 70<g<125 and 130<b<200,5000) # They're all face down, whichever side you're on
@@ -2695,7 +2703,7 @@ least(tongue,"twoTheSame",(0,60,640,290),lambda r,g,b:90<r<170 and 170<g<225 and
 least(tongue,"youCameForMe",(180,60,460,290),lambda r,g,b:r>220 and g>205 and 140<b<215,6000) # The one who went first
 least(tongue,"flops",(180,0,560,290),lambda r,g,b:r>195 and 180<g and 150<b<225,6000) # Somebody's favorite
 print("PASS eight cards that keep a secret, an island that comes back a quarter at a time, and a rabbit")
-skyful = capture(("somethingLoud","everybodyCame","theDarkBit","justEyes","shhh","doYouKnowWhatElse","sayItWithUs","hereICome","everythingThereIs","joinThemUp","whatsItCalled","theOnesThatAreUs"), width=640, route="build/hereicome.txt", index="build/hereicome-points.txt", verify=True)
+skyful = capture(("somethingLoud","everybodyCame","theDarkBit","justEyes","shhh","doYouKnowWhatElse","sayItWithUs","hereICome","everythingThereIs","joinThemUp","whatsItCalled","theOnesThatAreUs"), width=high_width, route="build/hereicome.txt", index="build/hereicome-points.txt", verify=True)
 def twinkling(picture, box): # Small bright things, on something dark
     return sum(min(p) > 120 for p in picture.crop(box).getdata())
 before, after = twinkling(skyful["sayItWithUs"], (240, 0, 400, 40)), twinkling(skyful["hereICome"], (320, 0, 640, 200))
@@ -2705,14 +2713,14 @@ least(skyful,"theDarkBit",(0,120,640,260),lambda r,g,b:40<r<130 and 35<g<120 and
 least(skyful,"joinThemUp",(60,70,600,360),lambda r,g,b:r>180 and g>170 and b>120,260) # Seven stars, and dots between them
 assert ImageChops.difference(skyful["everythingThereIs"], skyful["theOnesThatAreUs"]).crop((280, 60, 480, 200)).getbbox() # They've moved to where they were put
 print("PASS ten numbers, a skyful of stars and nine that are yours")
-outing = capture(("pipKnowsYou","onAnOuting","cloudFallenDown","waterInAHole","hungProperly","bigStoneHoot","havingASit","hotDinners","allGotNames","goesInAndOut","cameForSupper","everybodyHeard"), width=640, route="build/dayout.txt", index="build/dayout-points.txt", verify=True)
+outing = capture(("pipKnowsYou","onAnOuting","cloudFallenDown","waterInAHole","hungProperly","bigStoneHoot","havingASit","hotDinners","allGotNames","goesInAndOut","cameForSupper","everybodyHeard"), width=high_width, route="build/dayout.txt", index="build/dayout-points.txt", verify=True)
 least(outing,"cameForSupper",(200,20,440,200),lambda r,g,b:b>r+30 and b>70 and r<110,3000) # A nightcap, going up
 least(outing,"cameForSupper",(300,40,640,200),lambda r,g,b:r>120 and g<95 and b<95 and r>g+45,900) # And a scarf that won't hang down
 least(outing,"hotDinners",(180,20,460,280),lambda r,g,b:r>150 and 50<g<150 and b<90 and r>g+50,6000) # Grub, near a volcano
 least(outing,"cloudFallenDown",(0,150,300,290),lambda r,g,b:b>110 and abs(r-g)<30 and b>r+15 and r>60,6000) # Rumble, being a snowman
 assert len({outing[k].tobytes() for k in outing}) == 12
 print("PASS nine visitors, one opinion and somebody for supper")
-lessons = capture(("overTheStile","auntieBillow","offTheTopStep","aLovelyTurnip","someGlasses","mindTheCurtains","howBigIsCinder","tallerThanTheDoor","bigOnTheBell"), width=640, route="build/flyinglessons.txt", index="build/flyinglessons-points.txt", verify=True)
+lessons = capture(("overTheStile","auntieBillow","offTheTopStep","aLovelyTurnip","someGlasses","mindTheCurtains","howBigIsCinder","tallerThanTheDoor","bigOnTheBell"), width=high_width, route="build/flyinglessons.txt", index="build/flyinglessons-points.txt", verify=True)
 teal = lambda r,g,b:r<90 and g>110 and b>110 and abs(g-b)<50
 least(lessons,"overTheStile",(80,280,230,430),teal,1500) # Somebody small, at your side
 least(lessons,"offTheTopStep",(200,180,440,340),teal,700) # And up in the air
@@ -2723,7 +2731,7 @@ assert big > 1.6*max(little,1), (little,big) # Taller than the door
 least(lessons,"auntieBillow",(180,20,480,290),lambda r,g,b:r>150 and g<110 and b<90,4000)
 assert len({lessons[k].tobytes() for k in lessons}) == 9
 print("PASS three lessons, one turnip and somebody big")
-late = capture(("whoAreTheLampsFor","thereIsAKettle","theFastOnes","waxAndStamp","notMuchOfIt","aCrinkle","asFarAsTheLight","aBiggerBasket","theyAllFit","somebodyLitTheirs"), width=640, route="build/postroads.txt", index="build/postroads-points.txt", verify=True)
+late = capture(("whoAreTheLampsFor","thereIsAKettle","theFastOnes","waxAndStamp","notMuchOfIt","aCrinkle","asFarAsTheLight","aBiggerBasket","theyAllFit","somebodyLitTheirs"), width=high_width, route="build/postroads.txt", index="build/postroads-points.txt", verify=True)
 least(late,"theFastOnes",(230,60,480,240),lambda r,g,b:r>190 and 120<g<190 and b<150 and r>b+60,1500) # A shell, close to
 least(late,"theFastOnes",(320,60,460,150),lambda r,g,b:b>120 and r<90,150) # And a hat
 least(late,"waxAndStamp",(210,240,460,360),lambda r,g,b:r>240 and g>230 and b>200,12000) # One letter to look at
@@ -2733,7 +2741,7 @@ least(late,"theyAllFit",(150,60,500,280),lambda r,g,b:r>190 and 130<g<210 and b<
 least(late,"somebodyLitTheirs",(400,240,640,330),lambda r,g,b:r>190 and g>130 and b<140,20) # A long way off
 assert len({late[k].tobytes() for k in late}) == 10
 print("PASS one snail, nine lamps and somebody a long way off")
-warm = capture(("myBestHandwriting","mindThePaving","warmAsToast","tailPlease","threeAahs","ting","whatWouldItLike","againAgain","onlyForAMinute","everybodyCopies","aVerySmallClass","readItAgain","allInARow","itsUs"), width=640, route="build/warmrock.txt", index="build/warmrock-points.txt", verify=True)
+warm = capture(("myBestHandwriting","mindThePaving","warmAsToast","tailPlease","threeAahs","ting","whatWouldItLike","againAgain","onlyForAMinute","everybodyCopies","aVerySmallClass","readItAgain","allInARow","itsUs"), width=high_width, route="build/warmrock.txt", index="build/warmrock-points.txt", verify=True)
 brassy = lambda r,g,b:r>170 and 110<g<215 and b<110 and r>b+80
 least(warm,"readItAgain",(200,60,460,290),brassy,4000) # Parcel, all of them, with a head on
 least(warm,"tailPlease",(200,60,520,290),lambda r,g,b:r<100 and g<95 and 45<b<120 and abs(r-g)<25,3000) # Nan's as black as coal
@@ -2743,7 +2751,7 @@ assert ImageChops.difference(warm["ting"], warm["againAgain"]).crop((200, 100, 4
 least(warm,"itsUs",(180,100,460,280),lambda r,g,b:r>190 and g>130 and b<150,120) # Nine of them, a long way off
 assert len({warm[k].tobytes() for k in warm}) == 14
 print("PASS six dragons, three small ones and somewhere to be home")
-kinds = capture(("sixBlankPages","somebodysAtTheFerry","countsTheLetters","withoutLooking","itsOctober","theNicestThing","veryLongTowel","aGardenOfFrost","twiceTheSize","everybodyKeepStill","nobodyKeptStill","seeAlsoEverybody"), width=640, route="build/sixkinds.txt", index="build/sixkinds-points.txt", verify=True)
+kinds = capture(("sixBlankPages","somebodysAtTheFerry","countsTheLetters","withoutLooking","itsOctober","theNicestThing","veryLongTowel","aGardenOfFrost","twiceTheSize","everybodyKeepStill","nobodyKeptStill","seeAlsoEverybody"), width=high_width, route="build/sixkinds.txt", index="build/sixkinds-points.txt", verify=True)
 brass = lambda r,g,b:r>60 and g>.65*r and b<.55*r
 rusty = lambda r,g,b:r>60 and g<.55*r and b<.62*r
 least(kinds,"countsTheLetters",(170,40,560,310),brass,7000) # Parcel, after dark, and very much there
@@ -2757,7 +2765,7 @@ least(kinds,"everybodyKeepStill",(0,60,640,280),lambda r,g,b:b>140 and r<130 and
 least(kinds,"everybodyKeepStill",(0,60,640,280),lambda r,g,b:r>140 and g<90 and b<80,2000)
 assert len({kinds[k].tobytes() for k in kinds}) == 12
 print("PASS six kinds of dragon, and nobody kept still")
-wings = capture(("itSaysStuck","practicingOnTheHill","mindTheLeaves","onTopOfAllTheCloud","nobodyToldTheGeese","twoHedgehogsAndAPicnic","rightOverTheTop","notLooking","somebodyLittleCrying","fourLabels","mindTheDrawers","veryPoliteAboutIt","onlyABitOfRain","halfARainbow","allTheSameHeight","wouldYouLikeASandwich","snowInWhateverMonthItIs","itWasACupboard"), width=640, route="build/wings.txt", index="build/wings-points.txt", verify=True)
+wings = capture(("itSaysStuck","practicingOnTheHill","mindTheLeaves","onTopOfAllTheCloud","nobodyToldTheGeese","twoHedgehogsAndAPicnic","rightOverTheTop","notLooking","somebodyLittleCrying","fourLabels","mindTheDrawers","veryPoliteAboutIt","onlyABitOfRain","halfARainbow","allTheSameHeight","wouldYouLikeASandwich","snowInWhateverMonthItIs","itWasACupboard"), width=high_width, route="build/wings.txt", index="build/wings-points.txt", verify=True)
 least(wings,"nobodyToldTheGeese",(0,60,640,420),lambda r,g,b:g>140 and g>r+12 and g>b+6,1200) # Green, for the ones you've been through
 least(wings,"onTopOfAllTheCloud",(0,280,640,420),lambda r,g,b:r>120 and g>120 and b>r+8,40000) # It's cloud all the way down
 least(wings,"mindTheDrawers",(160,10,500,240),lambda r,g,b:min(r,g,b)>205,14000) # Flannel's very white
@@ -2766,7 +2774,7 @@ least(wings,"halfARainbow",(100,20,420,240),lambda r,g,b:b>190 and r<120 and 130
 least(wings,"wouldYouLikeASandwich",(60,40,560,240),lambda r,g,b:r>140 and g<90 and b<90,2500) # A tartan blanket
 assert len({wings[k].tobytes() for k in wings}) == 18
 print("PASS on top of all the cloud, and down again with a goose")
-peak = capture(("sixDays","theStormPost","overTheRound","fiveSqualls","holdSteady","tilesGoingRound","hail","darkestJustBefore","dudgeon","itsClosing","fromTheFlash","howManyBeats","rightOverhead","itLetsGo","neverTouchedUs","threeHundredYearsBelow","whatWasLeft"), width=640, route="build/peak.txt", index="build/peak-points.txt", verify=True)
+peak = capture(("sixDays","theStormPost","overTheRound","fiveSqualls","holdSteady","tilesGoingRound","hail","darkestJustBefore","dudgeon","itsClosing","fromTheFlash","howManyBeats","rightOverhead","itLetsGo","neverTouchedUs","threeHundredYearsBelow","whatWasLeft"), width=high_width, route="build/peak.txt", index="build/peak-points.txt", verify=True)
 assert len({peak[k].tobytes() for k in peak}) == 17
 least(peak,"darkestJustBefore",(0,60,640,420),lambda r,g,b:r<110 and g<110 and b<140,90000) # It's dark up there
 least(peak,"itLetsGo",(0,60,640,420),lambda r,g,b:r>150 and r>b+15,60000) # And then it isn't

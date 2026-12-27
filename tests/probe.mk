@@ -8,10 +8,10 @@ probe_game/loop := indexBook safeProfile boardNews writeSave
 probe_defs = $(foreach fn,$(probe_$*),-D$(if $(findstring =,$(fn)),$(fn),$(fn)=probe_$(fn)))
 probe_objects = $(filter-out $(addprefix build/$(1)/src/,$(addsuffix .o,$(probe_sources))),$(2)) \
                 $(addprefix build/$(1)/probe/,$(addsuffix .o,$(probe_sources))) build/$(1)/tests/saveprobe.o
-build/native/probe/%.o: src/%.c tests/probe.mk
+build/native/probe/%.o: src/%.c tests/probe.mk $(compile_inputs)
 	@mkdir -p $(@D)
 	$(CC) $(WARN) $(OPT) $(SDL_CFLAGS) $(probe_defs) -MMD -MP -c $< -o $@
-build/cross/probe/%.o: src/%.c tests/probe.mk
+build/cross/probe/%.o: src/%.c tests/probe.mk $(compile_inputs)
 	@mkdir -p $(@D)
 	$(ARM) $(probe_defs) -MMD -MP -c $< -o $@
 -include $(wildcard build/*/probe/*/*.d)
@@ -32,10 +32,10 @@ field_render/actors := -Dtraveler=fieldTraveler -DpetsAlong=fieldPets -DsetAlong
                        -DshowWildlife=fieldWildlife -DmarchScene=fieldMarch -DroadLife=fieldRoad
 field_objects = $(filter-out $(addprefix build/$(1)/src/,$(addsuffix .o,$(field_sources))),$(2)) \
                 $(addprefix build/$(1)/field/,$(addsuffix .o,$(field_sources))) build/$(1)/tests/fieldprobe.o
-build/native/field/%.o: src/%.c tests/probe.mk
+build/native/field/%.o: src/%.c tests/probe.mk $(compile_inputs)
 	@mkdir -p $(@D)
 	$(CC) $(WARN) $(OPT) $(SDL_CFLAGS) $(field_$*) -MMD -MP -c $< -o $@
-build/cross/field/%.o: src/%.c tests/probe.mk
+build/cross/field/%.o: src/%.c tests/probe.mk $(compile_inputs)
 	@mkdir -p $(@D)
 	$(ARM) $(field_$*) -MMD -MP -c $< -o $@
 build/native/field/render/gpu.o build/cross/field/render/gpu.o: build/width.h

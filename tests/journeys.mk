@@ -1,5 +1,5 @@
 # Adding a journey relinks the three test drivers without invalidating
-# every object built with the compiler settings in Makefile.
+# every object built with the compiler settings in tools/compile.mk.
 CHECKS := src/platform/replay.c tests/adventure.c tests/region.c tests/return.c \
     tests/movement.c tests/journal.c tests/continuity.c tests/reach.c tests/signposts.c \
     tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c \

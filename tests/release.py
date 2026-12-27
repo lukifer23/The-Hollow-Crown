@@ -75,7 +75,7 @@ def measured(command):
 
 
 def compare(standalone, together, seed):
-    """The only differences allowed are the shared rendering and explicit seeds."""
+    """Substitute one Tekko render with joint observation and explicit seeds."""
     words = "python3 tests/words.py"
     if standalone[words] != 1 or together[words] != 1:
         raise ValueError("Expected the story vocabulary check exactly once in each plan")
@@ -85,8 +85,15 @@ def compare(standalone, together, seed):
                     "python3 tests/battered.py 25"):
         if expected.pop(command, 0) != 1:
             raise ValueError(f"Expected one standalone {command}")
-    expected.update(["python3 tests/graphics.py --presentation --motion", "python3 tests/jerks.py --remaining",
+    expected.update(["python3 tests/graphics.py --tekko",
                      f"python3 tests/nosy.py 20 1 {seed}", f"python3 tests/battered.py 25 {seed}"])
+    # Comparing plans alone would miss a stray pass added to both.
+    for command in together:
+        if command.startswith(("python3 tests/jerks.py", "python3 tests/weight.py",
+                               "bash tests/replays.sh", "python3 tests/same.py")) or (
+                command.startswith("python3 tests/graphics.py") and
+                command != "python3 tests/graphics.py --tekko"):
+            raise ValueError(f"Unshared second presentation pass: {command}")
     if "build/flicker" in together:
         raise ValueError("Combined flicker check repeats both board and geometry checks")
     repeated = {c: n for c, n in together.items()
@@ -98,7 +105,7 @@ def compare(standalone, together, seed):
     for command in ("bash tools/trace.sh", "bash tools/package.sh", "python3 tests/packaged.py",
                     "build/flicker --board", "build/flicker --geometry",
                     "bash tests/run.sh build/adventure", "bash tests/run.sh build/sanitize",
-                    "python3 tests/graphics.py --presentation --motion", "python3 tests/jerks.py --remaining"):
+                    "python3 tests/graphics.py --tekko"):
         if together[command] != 1:
             raise ValueError(f"Expected one {command}")
 
@@ -116,7 +123,7 @@ def run():
     scheduled = plan("check-release")
     compare(separate, scheduled, seed)
     required = Counter({cmd: n for cmd, n in scheduled.items() if measured(cmd)})
-    print("PASS release plan covers the standalone checks with a single trace producer", flush=True)
+    print("PASS Tekko release, one trace producer and one normal picture and motion pass", flush=True)
     if sys.argv[1:] == ["--plan"]:
         return 0
     folder = Path("build") / Path(tempfile.mkdtemp(prefix="checks.", dir="build")).name

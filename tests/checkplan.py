@@ -106,16 +106,32 @@ def test_share():
             suite.capture(index="other", verify=True, route=str(path))
             suite.capture(["bend"], route=str(path), index=args["index"])
             assert separate.call_count == 5
-        with patch.object(motion, "fresh"), patch.object(motion, "symbols", return_value={}), \
-             patch.object(presentation, "partition", return_value=({"lane"}, set())):
+        with patch.object(motion, "fresh"), patch.object(motion, "symbols", return_value={}):
             paired = presentation.Presentation(joints=True)
             samples.clear()
-            images = paired.capture(["bend"], width=320, **args, metrics=lambda rows: samples.extend(rows))
-            assert checked[-1][0] == "build/jerks" and checked[-1].count("--snap") == 1
-            assert images.keys() == {"bend"} and len(samples) == 2
-            paired.motion.finish()
+            writes.clear()
+            checked.clear()
+            for width in (320, 400, 640):
+                refused(ValueError, lambda: paired.capture(["roof"], width=width, **args))
+            assert not checked
+            images = paired.capture(["bend"], width=480, **args, metrics=lambda rows: samples.extend(rows),
+                                    save_times=lambda _, log: writes.append(log.read_text()))
+            paired.finish()
+            assert len(checked) == 1
+            cmd = checked[0]
+            assert cmd[0] == "build/jerks" and cmd.count("--snap") == 2
+            assert cmd[cmd.index("--width") + 1] == "480"
+            assert images.keys() == {"bend"} and len(samples) == 2 and writes == ["durable"]
             assert paired.motion.frames == 2 and paired.motion.followed == 5999
-            refused(ValueError, lambda: paired.capture(["roof"], width=320, **args))
+            assert paired.shared == 6 and paired.done == {"lane": 2}
+            refused(ValueError, lambda: paired.capture(["roof"], **args))
+            # No gallery at all. The same motion, visibility and budget
+            # checks are still mandatory for every other route.
+            silent = presentation.Presentation(joints=True)
+            silent.finish()
+            assert len(checked) == 2 and checked[1].count("--snap") == 1
+            assert silent.done == {"lane": 2} and silent.motion.done == {"lane"}
+            assert silent.shared == 4 and limit.call_count == full.call_count == 3
         with patch.object(tour, "replay", return_value={}):
             refused(ValueError, presentation.Presentation().play, "lane")
         limit.return_value = True
@@ -130,17 +146,7 @@ def test_share():
 
 def test_motion():
     roster = presentation.roster()
-    paired, others = motion.partition(roster)
-    assert "odyssey" in paired and paired.isdisjoint(others) and paired | others == set(roster)
-    full = 'capture(("gate",), width=320, route="build/road.txt", index="build/road-points.txt", verify=True)'
-    source = "\n".join((full, full.replace("320", "640"), full.replace("True", "False"),
-                        full.replace("road-points", "wrong"), full.replace("320", "width")))
-    with patch.object(Path, "read_text", return_value=source):
-        assert motion.partition(["road", "next"]) == ({"road"}, {"next"})
-        refused(ValueError, motion.partition, ["next"])
-        refused(ValueError, motion.partition, ["next", "road", "road"])
-    with patch.object(Path, "read_text", return_value=full+"\n"+full):
-        refused(ValueError, motion.partners)
+    assert "odyssey" in roster and set(roster) == {"adventure", "visor", *Path("tests/routes.txt").read_text().split()}
     report = "jerks 7 ticks, 7000 looks, 6800 followed\n"
     warning = "jerk 0x123 looks 4 jumps 2 leaps 1 worst 1.7 tick 2\n"
     with patch.object(motion, "fresh"), patch.object(motion, "symbols", return_value={0x123:"stag"}):
@@ -154,7 +160,7 @@ def test_motion():
         refused(ValueError, run.record, "road", report, 7)
         with contextlib.redirect_stdout(io.StringIO()):
             refused(AssertionError, run.finish)
-    print(f"PASS motion partition, {len(paired)} shared, {len(others)} separate, missed and repeated reports rejected")
+    print(f"PASS shared Tekko motion across {len(roster)} routes, missed and repeated reports rejected")
 
 
 def test_schedule():
@@ -164,8 +170,7 @@ def test_schedule():
     old = fixed + Counter(["python3 tests/jerks.py", "python3 tests/graphics.py", "python3 tests/weight.py",
                            "bash tests/replays.sh --visibility", "python3 tests/nosy.py",
                            "python3 tests/battered.py 25"])
-    new = fixed + Counter(["python3 tests/graphics.py --presentation --motion",
-                           "python3 tests/jerks.py --remaining", "python3 tests/nosy.py 20 1 83",
+    new = fixed + Counter(["python3 tests/graphics.py --tekko", "python3 tests/nosy.py 20 1 83",
                            "python3 tests/battered.py 25 83"])
     release.compare(old, new, 83)
     words = Counter(["python3 tests/words.py"])
@@ -175,6 +180,10 @@ def test_schedule():
         refused(ValueError, release.compare, old, new + Counter([step]), 83)
         refused(ValueError, release.compare, old, new - Counter([step]), 83)
     refused(ValueError, release.compare, old, new, 81)
+    for command in ("python3 tests/jerks.py --remaining", "python3 tests/graphics.py --presets",
+                    "python3 tests/weight.py --extra", "python3 tests/same.py", "bash tests/replays.sh"):
+        extra = Counter([command])
+        refused(ValueError, release.compare, old + extra, new + extra, 83)
     combined = Counter(["build/flicker"])
     refused(ValueError, release.compare, old + combined, new + combined, 83)
     for flag in ("--board", "--geometry"):
@@ -252,6 +261,7 @@ def test_queue():
                                 env=dict(env, LC_ALL="C"), text=True, capture_output=True)
         # Query mode returns 1 for an out-of-date target.
         assert result.returncode in (0, 1), result.stderr
+        assert ".DEFAULT_GOAL := tekko" in result.stdout
         found = {}
         for line in result.stdout.splitlines():
             target, mark, rest = line.partition(":")
@@ -266,7 +276,9 @@ def test_queue():
     gate = queue.index(".WAIT")
     first = queue[gate+1:gate+5]
     assert set(first) == {"emulate", "check-pictures", "check-flashes", "package"}
-    assert queue[gate+5] == "check-native"
+    assert queue[gate+5:gate+7] == ["check-faces", "check-native"]
+    assert queue.count("check-pictures") == 1 and not {"check-jerks", "check-presets"} & set(queue)
+    assert set(group["check-pictures"]) == {"desktop", "trace", "build/fullview", "build/jerks"}
     inputs = {item for target in first for item in group[target]}
     assert queue[0] == "check-words" and group["check-words"] == []
     assert queue[1] == "check-folio" and set(group["check-folio"]) == {"build/fieldink.bin", "build/width.h"}

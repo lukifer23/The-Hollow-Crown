@@ -2,7 +2,7 @@
 // then left alone again. It measures every hand, boot and head at every tick, so
 // that nobody jumps, snaps round or skates.
 //
-//   FILM=folder [WHO=3,9] build/film --hidden --bench x.csv --width 640 --trace build/hunt.txt --frames 5
+//   FILM=folder [WHO=3,9] build/film --hidden --bench x.csv --width 480 --trace build/hunt.txt --frames 5
 //
 // Without WHO it only measures. With it there are pictures, every ninth of a second.
 #include "catalogues.h"

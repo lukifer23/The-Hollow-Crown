@@ -24,7 +24,7 @@ for i, name in enumerate(sorted(names)):
     frames = len(trace.read_text().splitlines()) // 2
     with tempfile.TemporaryDirectory() as folder:
         env = dict(os.environ, LOOK=os.environ.get("LOOK", "60"), SDL_VIDEODRIVER="offscreen", SDL_AUDIODRIVER="dummy")
-        run = subprocess.run(["build/twice", "--hidden", "--width", "640", "--bench", folder + "/a.csv", "--trace", str(trace), "--frames", str(frames)],
+        run = subprocess.run(["build/twice", "--hidden", "--width", "480", "--bench", folder + "/a.csv", "--trace", str(trace), "--frames", str(frames)],
                              env=env, capture_output=True, text=True)
     assert run.returncode == 0, (name, run.stderr[-600:])
     looks += frames // int(env["LOOK"])

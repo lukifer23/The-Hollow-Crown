@@ -1,6 +1,6 @@
 # Building and recording The Hollow Crown
 
-Run these commands in the project root. See [Play on Linux](../README.md#play) for required packages and [Tekko instructions](TEKKO.md) for the ARM toolchain.
+Run these commands in the project root. `./build.sh` builds the **Tekko One ARMv7 game**. See [Tekko instructions](TEKKO.md) for the SDK and [Play on Linux](../README.md#play) for the optional desktop game. The release host uses Linux to generate art, check shared gameplay under sanitizers and render the handheld picture offscreen.
 
 The Linux build reads `LiberationSans-Bold.ttf` and `LiberationSerif-Bold.ttf` from the same directory. If your fonts are elsewhere, point `FONT_DIR` at it. Packaged art and music are built locally. The Linux build needs no handheld SDK.
 
@@ -25,9 +25,13 @@ Use `CHECK_SEED=1591 ./build.sh check-release` once for a release, choosing a ne
 
 The first wave after the recordings includes ARM gameplay, pictures, flashing and the archive. ARM capacity runs independently alongside the other checks. Standalone `emulate` still includes it. A bad gameplay fixture leaves the group red and reports its first failure, but the migration script still runs. The [scheduler tests](../tests/checkplan.py) exercise both failures, command counts and the evaluated make dependencies without replaying the game.
 
-The [plan comparison](../tests/release.py) expands both schedules without running any recipes. Only explicitly seeded sweeps and [shared playback](../tests/presentation.py) may differ. A 480-wide journey with full reload verification can supply screenshots, geometry counts, save measurements and the optimized half of visibility together. A complete, verified 320-wide gallery can also follow moving joints. The instrumented binary links the same game objects with [an observer](../tests/jerks.c). The release splits the [motion roster](../tests/motion.py) before launch. The gallery covers matching 320-wide journeys, and a second job covers every remaining journey once. Both jobs require a complete report per journey and reject duplicate or missing work. The reference scene, 480 and 640 views, flicker checks, native, sanitizer and emulated game keep their own runs. There is no cross-build cache of passing checks. Recordings have a separate content receipt. Register test sources in [journeys.mk](../tests/journeys.mk) so changing the list relinks the three test programs without recompiling unrelated sources.
+The [plan comparison](../tests/release.py) expands the release and independent checks without running them. Each entire recording gets one verified [480-wide playback](../tests/presentation.py) with the [joint observer](../tests/jerks.c) attached. That single run supplies the requested views, frame counts, save timings, geometry and optimized half of visibility. Missing reports, extra replays and alternate widths fail. The full-scene reference and small camera shifts for flashing measure different things and run separately.
 
-Use `./build.sh check-presentation` to isolate the full player and visibility sweep. `./build.sh check-flashes`, `check-jerks`, `check-mash`, `check-battered` and `check-nosy` isolate the other long jobs. Standalone `check-jerks` still follows the whole roster. For release results read both `check-pictures.log` and `check-jerks.log`. See [release evidence](VALIDATION.md#how-to-check-a-release) for the remaining steps.
+Use `./build.sh check-sharing` after changes to shared playback, simulation or rendering. [Compare](../tests/same.py) a small sample directly and with observation on fresh synthetic profiles. Check the commands, clock, poses, sound cues, wildlife seeds, story, banks, geometry and pixels. This deliberate comparison stays outside the regular release. The Tekko normally draws a 480×360 world under a 640×480 interface. Use `./build.sh check-presets` for changes affecting other handheld settings. It includes the previous mixed-width galleries and bell sightlines at 320, 400 and 640 wide. `WIDTHS="320 400 480 640" ./build.sh benchmark` explicitly compares all four.
+
+[Compiler recipes](../tools/compile.mk) own the object dependencies. A change to the [release schedule](../tests/release.mk) alone leaves existing objects current. Changing compiler options in the recipe or changing the local SDK configuration rebuilds them. Use a fresh build directory after changing external toolchains or environment flags.
+
+Use `./build.sh check-presentation` to isolate the full player and visibility sweep. `./build.sh check-flashes`, `check-jerks`, `check-mash`, `check-battered` and `check-nosy` isolate the other long jobs. Standalone `check-jerks` still follows the whole roster. For release images and movement results read `check-pictures.log`. See [release evidence](VALIDATION.md#how-to-check-a-release) for the remaining steps.
 
 All named [controller routes](../tests/routes.txt), the two-part adventure and the visor camera variant ship with the standalone validation build. Run `ROUTE=score WIDTHS=480 ./build.sh benchmark` for the record hunt, or `ROUTE=market ./build.sh capture` for trading and cooking. Use `ROUTE=kettle ./build.sh capture` for a trip to the salt pools from a fresh slot. This makes `build/kettle.mp4` with the game's audio, plus reading time while the game is paused. `python3 tools/tour.py --route kettle --out build/kettle` exports the named moments at 640×480.
 
@@ -36,7 +40,7 @@ All named [controller routes](../tests/routes.txt), the two-part adventure and t
 ./build.sh test          # native, sanitizer, virtual pad and image checks
 ./build.sh check-routes  # render and verify every packaged command trace
 ./build.sh debug         # build/debug with ASan + UBSan
-./build.sh benchmark     # four offscreen widths, CSV under build/run.*
+./build.sh benchmark     # Tekko default width, CSV under build/run.*
 ./build.sh check-visibility  # compare to full terrain submission
 ./build.sh check-map     # extended navigation sample at riding width
 # Optionally log endpoints, metres, turns, peak A* visits and CPU microseconds.

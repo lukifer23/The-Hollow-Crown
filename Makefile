@@ -1,16 +1,10 @@
-.DEFAULT_GOAL := desktop
-WARN := -std=c11 -D_DEFAULT_SOURCE -Isrc/game -Isrc/render -Isrc/platform -Isrc/audio -Ibuild -Wall -Wextra
-OPT := -O3 -g
-SAN := -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
+.DEFAULT_GOAL := tekko
 CORE := $(sort $(wildcard src/game/*.c)) src/platform/save.c src/audio/scene.c
 include tests/journeys.mk
 ALL := $(sort $(wildcard src/*/*.c))
 TYPE := build/width.h build/type.bin build/sky.bin build/cloud.bin
 COUNTRY_MAPS := build/windmere.bin build/falls.bin build/winter.bin build/blackroot.bin build/bellbough.bin build/march.bin
 ART := $(TYPE) build/fieldink.bin build/cirrus.bin build/gloam.bin build/postcards.bin build/chapters.bin build/portraits.bin build/atelier.bin build/bank.bin build/valley.bin build/fields.bin build/bellcut.bin build/reach.bin build/watch.bin build/grain.bin build/chart.bin $(COUNTRY_MAPS)
-SDL_CFLAGS = $(shell pkg-config --cflags sdl2)
-SDL_LIBS = $(shell pkg-config --libs sdl2)
-ARM = "$(ZIG)" cc -target arm-linux-gnueabihf.2.36 -mcpu=cortex_a7 $(WARN) -O3 -DTEKKO -I"$(SDL_HEADERS)"
 native = $(patsubst %.c,build/native/%.o,$(1))
 debugobj = $(patsubst %.c,build/san/%.o,$(1))
 armobj = $(patsubst %.c,build/cross/%.o,$(1))
@@ -168,27 +162,7 @@ build/bestiary.h: tools/bestiary.py tools/tern.py tools/sculpt.py tools/guardian
 build/native/src/render/beasts.o build/san/src/render/beasts.o build/san/tests/poses.o build/cross/src/render/beasts.o: build/bestiary.h
 build/native/src/render/people.o build/san/src/render/people.o build/cross/src/render/people.o: build/people.h
 build/native/src/render/gpu.o build/san/src/render/gpu.o build/cross/src/render/gpu.o: build/width.h
-build/native/art.o: src/render/assets.S $(ART)
-	@mkdir -p $(@D)
-	$(CC) -c $< -o $@
-# Zig's assembler cache sees assets.S but can miss .incbin file changes.
-# Pass a content key to the compiler, then verify the linked bytes too.
-build/cross/art.o: src/render/assets.S $(ART) tools/embedded.py Makefile
-	@mkdir -p $(@D)
-	@key=$$(python3 tools/embedded.py --key $(filter %.bin,$(ART))) && \
-	  $(ARM) -DDAWNFORGE_ART_ID=art_$$key -c $< -o $@
-
-# Make compiler dependencies private to each target configuration.
-$(call native,$(filter-out $(CORE),$(ALL)) tests/pad.c tests/fullview.c tests/flicker.c) $(call debugobj,tests/poses.c tests/footwork.c tests/mesh.c) $(call debugobj,$(filter-out $(CORE),$(ALL))): EXTRA = $(SDL_CFLAGS)
-build/native/%.o: %.c Makefile
-	@mkdir -p $(@D)
-	$(CC) $(WARN) $(OPT) $(CFLAGS) $(EXTRA) -MMD -MP -c "$<" -o "$@"
-build/san/%.o: %.c Makefile
-	@mkdir -p $(@D)
-	$(CC) $(WARN) $(SAN) $(EXTRA) -MMD -MP -c "$<" -o "$@"
-build/cross/%.o: %.c Makefile
-	@mkdir -p $(@D)
-	$(ARM) -MMD -MP -c "$<" -o "$@"
+include tools/compile.mk
 -include $(wildcard build/*/src/*/*.d build/*/tests/*.d build/*/tools/*.d)
 
 include tests/probe.mk tests/capacity.mk tests/gallery.mk tests/release.mk
@@ -230,7 +204,7 @@ check-nosy: build/nosy trace
 check-battered: build/battered trace
 	python3 tests/battered.py 25 $(BATTERED_SEED)
 check-jerks: build/jerks trace
-	python3 tests/jerks.py $(if $(filter check-release,$(MAKECMDGOALS)),--remaining)
+	python3 tests/jerks.py
 check-flashes: build/twice trace
 	python3 tests/flashes.py
 check-presentation: desktop build/fullview trace
@@ -245,7 +219,7 @@ tekko: build/arm/crown
 build/arm/crown: $(cross_game) build/api.so
 	@mkdir -p $(@D)
 	$(ARM) -s $^ -lm -o $@
-build/api.so: tools/abi.sh Makefile $(wildcard .env.local)
+build/api.so: tools/abi.sh $(compile_inputs)
 	bash tools/abi.sh
 headless: build/adventure
 build/adventure: $(native_test) tests/journeys.mk
@@ -340,5 +314,5 @@ tour: desktop trace
 clean:
 	rm -f build/folio.inc build/bestiary.h build/naturalist.h build/bank.h build/score.h
 	rm -rf build/native build/san build/cross
-	rm -f build/bellview build/fieldprobe build/arm/fieldprobe build/gallery build/arm/gallery build/regions build/arm-regions build/arm-pages build/arm-headroom build/headroom-san build/save-matrix build/save-matrix-san build/arm-save-matrix build/saveprobe build/arm/saveprobe build/backs build/coaster.inc build/bedtime.inc build/signs.inc build/procession.inc build/habitats.inc build/classroll.inc build/footpaths build/footpaths.inc build/fullview build/mash build/battered build/nosy build/film build/weapons build/sitting-gpu.o build/jerks build/twice build/twice.c build/twice-rig.c build/village.png build/routines.inc build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/shelf build/headroom build/pad build/pages build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/tippet.h build/paperlock.inc build/osier.inc build/workshop.h build/survey build/survey.txt build/survey-*.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
+	rm -f build/direct build/observed build/bellview build/fieldprobe build/arm/fieldprobe build/gallery build/arm/gallery build/regions build/arm-regions build/arm-pages build/arm-headroom build/headroom-san build/save-matrix build/save-matrix-san build/arm-save-matrix build/saveprobe build/arm/saveprobe build/backs build/coaster.inc build/bedtime.inc build/signs.inc build/procession.inc build/habitats.inc build/classroll.inc build/footpaths build/footpaths.inc build/fullview build/mash build/battered build/nosy build/film build/weapons build/sitting-gpu.o build/jerks build/twice build/twice.c build/twice-rig.c build/village.png build/routines.inc build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/shelf build/headroom build/pad build/pages build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/tippet.h build/paperlock.inc build/osier.inc build/workshop.h build/survey build/survey.txt build/survey-*.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
 .PHONY: check-presentation check-battered check-jerks check-mash check-nosy check-flashes check-map check-routes check-visibility endurance music desktop headless tekko debug test emulate package benchmark trace clean capture tour

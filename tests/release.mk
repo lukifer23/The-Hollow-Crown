@@ -3,10 +3,25 @@ CHECK_SEED ?= 2
 # QEMU gameplay and the ARM capacity matrix only share immutable inputs.
 # Nesting the latter under emulate can leave the long gameplay run queued
 # behind every other ready test, even after its binaries have been built.
-release_checks := emulate check-pictures check-flashes package check-native check-faces check-sanitized check-nosy \
-                  check-jerks check-arm-capacity check-core check-geometry check-map \
+release_checks := emulate check-pictures check-flashes package check-faces check-native check-sanitized check-nosy \
+                  check-arm-capacity check-core check-geometry check-map \
                   check-mash check-battered check-package
 .PHONY: check-release check-pictures check-core check-native check-sanitized
+# Optional inspection of the other handheld graphics settings. The
+# mandatory run below always uses the factory setting on every journey.
+.PHONY: check-presets
+check-presets: desktop trace build/bellview
+	python3 tests/bellview.py --presets
+	python3 tests/graphics.py --presets
+# Validate sharing separately on representative routes when it changes.
+witness := -Wl,--wrap=main,--wrap=step,--wrap=storage,--wrap=finishSave
+build/direct: $(native_game) tests/same.c tests/release.mk
+	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $(filter %.o %.c,$^) $(SDL_LIBS) -lm $(witness) -o $@
+build/observed: $(native_game) tests/same.c tests/jerks.c tests/release.mk
+	$(CC) $(OPT) -no-pie $(WARN) $(SDL_CFLAGS) $(filter %.o %.c,$^) $(SDL_LIBS) -lm $(witness) -Wl,--wrap=frame,--wrap=scene,--wrap=drawModel -o $@
+.PHONY: check-sharing
+check-sharing: build/direct build/observed trace
+	python3 tests/same.py
 # On a rebuild, trace may finish before the last ARM link. Otherwise
 # already runnable short checks fill all four slots and keep the archive
 # and the longest replays in the queue. Build just their inputs together.
@@ -30,14 +45,14 @@ check-board: build/flicker
 check-geometry: build/flicker
 	build/flicker --geometry
 # Check the dependency graph with the first small tests. Give the native
-# fixtures the first free slot after the long replays and the package.
+# fixtures a slot right after the short camera checks and package.
 check-folio: build/fieldink.bin build/width.h
 	python3 tests/checkplan.py
 	python3 tests/folio.py
 check-faces: desktop build/sights trace
 	python3 tests/faces.py
 check-pictures: desktop build/fullview build/jerks trace
-	python3 tests/graphics.py --presentation --motion
+	python3 tests/graphics.py --tekko
 check-native: trace
 	bash tests/run.sh build/adventure
 check-sanitized: trace build/sanitize

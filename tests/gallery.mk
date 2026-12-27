@@ -10,10 +10,10 @@ gallery_objects = $(filter-out $(addprefix build/$(1)/src/,$(addsuffix .o,$(gall
                   $(addprefix build/$(1)/gallery/,$(addsuffix .o,$(gallery_sources))) \
                   tests/gallery.c tests/sights.c tests/catalogues.h
 gallery_defs = -D__wrap_main=main -D__wrap_frame=frame -D__wrap_scene=scene -D__wrap_drawModel=drawModel
-build/native/gallery/%.o: src/%.c tests/gallery.mk Makefile
+build/native/gallery/%.o: src/%.c tests/gallery.mk $(compile_inputs)
 	@mkdir -p $(@D)
 	$(CC) $(WARN) $(OPT) $(SDL_CFLAGS) $(gallery_rename) -MMD -MP -c $< -o $@
-build/cross/gallery/%.o: src/%.c tests/gallery.mk Makefile
+build/cross/gallery/%.o: src/%.c tests/gallery.mk $(compile_inputs)
 	@mkdir -p $(@D)
 	$(ARM) $(gallery_rename) -MMD -MP -c $< -o $@
 build/native/gallery/render/gpu.o build/cross/gallery/render/gpu.o: build/width.h

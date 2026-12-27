@@ -1,46 +1,8 @@
-"""Partition the 320-wide motion sweep between full galleries and other journeys."""
-import ast
+"""Follow every rig during the full Tekko playback."""
 import re
 import subprocess
-from pathlib import Path
 
 from fresh import fresh
-
-
-def partners():
-    """Only literal, full 320-wide galleries of unmodified routes qualify.
-    Both runners can discover their work up front, with no shared results
-    directory. Presentation checks these predictions against real calls.
-    """
-    names = set()
-    tree = ast.parse(Path("tests/graphics.py").read_text())
-    for node in ast.walk(tree):
-        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
-                and node.func.id == "capture"):
-            continue
-        args = {key.arg: key.value.value if isinstance(key.value, ast.Constant) else None for key in node.keywords}
-        if args.get("width") != 320 or args.get("verify") is not True:
-            continue
-        if len(node.args) > 1 or None in args or args.get("binary", "build/crown") != "build/crown":
-            continue
-        route = args.get("route", "build/adventure.txt")
-        if not isinstance(route, str):
-            continue
-        name = Path(route).stem
-        index = "points" if name == "adventure" else name + "-points"
-        if route != f"build/{name}.txt" or args.get("index", "build/points.txt") != f"build/{index}.txt":
-            continue
-        if name in names:
-            raise ValueError(f"Combine the two 320-wide galleries for {name}")
-        names.add(name)
-    return names
-
-
-def partition(names):
-    shared = partners()
-    if len(names) != len(set(names)) or not shared or not shared < set(names):
-        raise ValueError("Invalid motion sweep roster")
-    return shared, set(names) - shared
 
 
 def symbols():
