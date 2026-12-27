@@ -78,9 +78,13 @@ static V planking(int rib, int j, float at) {
 }
 static void boatOar(V handle, V end, V fin, int side, unsigned k) {
     linkBeam(handle, end, .044f, .037f, 5, PIER_HONEY);
-    linkBeam(end, fin, .101f, .143f, 4, k & NAME_OARS ? RAG_RED : RAIL_GREEN);
-    if (k & NAME_OARS)
-        ball((V){fin.x, fin.y - .077f, fin.z + .078f * side}, .094f, LATE_LIGHT);
+    // Flare the named blades around the brass stamp. Leave a rim of
+    // red on both sides, even on the far bank of oars at launch.
+    if (k & NAME_OARS) {
+        linkBeam(end, fin, .112f, .169f, 4, RAG_RED);
+        ball((V){fin.x, fin.y - .077f, fin.z + .088f * side}, .094f, LATE_LIGHT);
+    } else
+        linkBeam(end, fin, .101f, .143f, 4, RAIL_GREEN);
 }
 
 void namedBoat(unsigned k, float t) {
