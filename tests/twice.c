@@ -143,16 +143,95 @@ void __wrap_stillKeep(Still *s) {
     if (!listening)
         __real_stillKeep(s);
 }
+// A one-pixel edge in the 480 x 360 scene can color three adjacent
+// pixels on the panel. On the confirmation frame, keep the actual source
+// of each composite too. Read before the renderer returns to the HUD.
+enum { WORLD_W = 480, WORLD_H = 360, SAMPLES = WORLD_W * WORLD_H };
+static unsigned char original[4 * SAMPLES], shifted[4 * SAMPLES], moved[SAMPLES];
+static unsigned char *take;
+static __typeof__(BindFramebuffer) bindFrame;
+static bool captured;
+static void observe(GLenum target, GLuint next) {
+    if (target == GL_FRAMEBUFFER && !next) {
+        GLint buffer, size[4];
+        GetIntegerv(GL_FRAMEBUFFER_BINDING, &buffer);
+        GetIntegerv(GL_VIEWPORT, size);
+        if (buffer && !size[0] && !size[1] && size[2] == WORLD_W && size[3] == WORLD_H) {
+            ReadPixels(0, 0, WORLD_W, WORLD_H, GL_RGBA, GL_UNSIGNED_BYTE, take);
+            captured = true;
+        }
+    }
+    bindFrame(target, next);
+}
+static bool sample(Game *g, unsigned char *source) {
+    captured = false;
+    if (!source)
+        return __real_frame(g);
+    take = source;
+    bindFrame = BindFramebuffer;
+    BindFramebuffer = observe;
+    bool ok = __real_frame(g);
+    BindFramebuffer = bindFrame;
+    return ok;
+}
+static bool different(const unsigned char *a, const unsigned char *b) {
+    return abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2]) > 36;
+}
+// The four contributing texels surround this panel pixel's center.
+// Only exclude a change we can trace to an edge. Keep any unexplained
+// shift (including the HUD), and any patch even two source pixels wide.
+static bool edgeOnly(int i, int j) {
+    int x = ((2 * i + 1) * WORLD_W - 640) / (2 * 640);
+    int y = ((2 * j + 1) * WORLD_H - 480) / (2 * 480);
+    if (x < 1 || x + 2 >= WORLD_W || y < 1 || y + 2 >= WORLD_H)
+        return false;
+    const unsigned char *p = moved + y * WORLD_W + x;
+    if (!(p[0] || p[1] || p[WORLD_W] || p[WORLD_W + 1]))
+        return false;
+    for (int b = -1; b <= 1; ++b)
+        for (int a = -1; a <= 1; ++a) {
+            const unsigned char *q = p + b * WORLD_W + a;
+            if (q[0] && q[1] && q[WORLD_W] && q[WORLD_W + 1])
+                return false;
+        }
+    return true;
+}
+// Check the four center samples of a panel pixel, a narrow seam, a
+// genuine patch at either edge of that seam, and an unexplained change.
+static void checkFilter(void) {
+    unsigned char *p = moved + 179 * WORLD_W + 239;
+    if (edgeOnly(320, 240))
+        abort();
+    for (int i = -1; i <= 2; ++i)
+        p[WORLD_W * i] = 1;
+    if (!edgeOnly(320, 240))
+        abort();
+    for (int k = -1; k <= 1; k += 2) {
+        p[k] = p[WORLD_W + k] = 1;
+        if (edgeOnly(320, 240))
+            abort();
+        p[k] = p[WORLD_W + k] = 0;
+    }
+    memset(moved, 0, sizeof moved);
+}
+static int number, looks, followups, sources;
+static void report(void) {
+    printf("Checked flashes %d frames %d looks %d followups %d sources\n", number, looks, followups, sources);
+}
 static unsigned char first[640 * 480 * 4], again[640 * 480 * 4], changed[640 * 480], inside[640 * 480];
 static int look(Game *g, int frameNumber, bool sure) {
     static const V hair[] = {{.0002f, 0, .0001f}, {-.0002f, .0001f, .0002f}, {.0001f, -.0002f, -.0003f}, {-.0003f, .0001f, -.0001f}};
     memset(changed, 0, sizeof changed);
     // Let anything that's still arriving arrive first
     for (int k = 0; k < 3; k++)
-        if (!__real_frame(g))
-            return 0;
+        if (!sample(g, sure && k == 2 ? original : NULL))
+            abort();
+    bool source = captured;
+    if (source)
+        memset(moved, 0, sizeof moved);
     ReadPixels(0, 0, 640, 480, GL_RGBA, GL_UNSIGNED_BYTE, first);
-    __real_frame(g);
+    if (!__real_frame(g))
+        abort();
     ReadPixels(0, 0, 640, 480, GL_RGBA, GL_UNSIGNED_BYTE, again);
     if (memcmp(first, again, sizeof first)) {
         printf("0 moving by itself, frame %d, %s, page %d\n", frameNumber, places[g->p.area].name, g->page);
@@ -160,13 +239,19 @@ static int look(Game *g, int frameNumber, bool sure) {
     }
     for (int k = 0; k < COUNT(hair); k++) {
         nudge = hair[k];
-        __real_frame(g);
+        if (!sample(g, source ? shifted : NULL))
+            abort();
         nudge = (V){0};
+        source &= captured;
+        if (source)
+            for (int i = 0; i < SAMPLES; ++i)
+                moved[i] |= different(original + 4 * i, shifted + 4 * i);
         ReadPixels(0, 0, 640, 480, GL_RGBA, GL_UNSIGNED_BYTE, again);
         for (int i = 0; i < COUNT(changed); i++)
-            changed[i] |= abs(first[4 * i] - again[4 * i]) + abs(first[4 * i + 1] - again[4 * i + 1]) + abs(first[4 * i + 2] - again[4 * i + 2]) > 36;
+            changed[i] |= different(first + 4 * i, again + 4 * i);
     }
-    int n = 0;
+    sources += source;
+    int n = 0, edges = 0;
     float u = 0, v = 0;
     memset(inside, 0, sizeof inside);
     for (int j = 1; j < 479; j++)
@@ -175,9 +260,13 @@ static int look(Game *g, int frameNumber, bool sure) {
             for (int b = -1; b <= 1 && all; b++)
                 for (int a = -1; a <= 1 && all; a++)
                     all = changed[640 * (j + b) + i + a];
-            if (all)
+            if (all && source && edgeOnly(i, j))
+                ++edges;
+            else if (all)
                 n++, u += i, v += j, inside[640 * j + i] = 1;
         }
+    if (edges && getenv("PICTURES"))
+        printf("frame %d, %d edge pixels, %d other\n", frameNumber, edges, n);
     if (n < 12 || !sure)
         return n < 12 ? 0 : n;
     u /= n, v /= n;
@@ -204,13 +293,21 @@ static int look(Game *g, int frameNumber, bool sure) {
     return n;
 }
 bool __wrap_frame(Game *g) {
-    static int number, every, again;
-    if (!every)
+    static int every, again;
+    if (!every) {
         every = getenv("LOOK") ? atoi(getenv("LOOK")) : 30;
+        if (every < 1 || atexit(report))
+            abort();
+        checkFilter();
+    }
     bool drawn = __real_frame(g);
     if (drawn && g->page > CREATE && (again || number % every == 0)) {
         // A far tree can change its shape in this very frame, and that's once.
         // Something that flashes is still doing it in the next.
+        if (again)
+            ++followups;
+        else
+            ++looks;
         again = look(g, number, again) && !again;
     }
     number++;

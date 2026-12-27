@@ -276,10 +276,11 @@ def test_queue():
     gate = queue.index(".WAIT")
     first = queue[gate+1:gate+5]
     assert set(first) == {"emulate", "check-pictures", "check-flashes", "package"}
-    assert queue[gate+5:gate+7] == ["check-faces", "check-native"]
+    assert queue[gate+5:gate+8] == ["check-faces", "check-package", "check-native"]
+    assert queue.count("check-package") == 1
     assert queue.count("check-pictures") == 1 and not {"check-jerks", "check-presets"} & set(queue)
     assert set(group["check-pictures"]) == {"desktop", "trace", "build/fullview", "build/jerks"}
-    inputs = {item for target in first for item in group[target]}
+    inputs = {item for target in first + ["check-faces"] for item in group[target]}
     assert queue[0] == "check-words" and group["check-words"] == []
     assert queue[1] == "check-folio" and set(group["check-folio"]) == {"build/fieldink.bin", "build/width.h"}
     assert queue[2] == "check-board" and group["check-board"] == ["build/flicker"]

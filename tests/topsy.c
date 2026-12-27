@@ -331,6 +331,29 @@ void topsyChecks(void) {
             assert(!solid(at[k], g.p.x, g.p.z, .32f));
         }
     }
+    // Topsy has one map entry and two floors. Uncle Loft's page is
+    // visible before his rope is usable, including after a reload.
+    int loft = 0;
+    while (loft < FOLK_PAGES && everybody[loft].site != UNCLE_LOFT)
+        ++loft;
+    assert(loft < FOLK_PAGES);
+    for (unsigned meal = SAW_TOPSY; meal <= SAID_HELLO; meal <<= 1) {
+        resume(&g, rock(2 * meal - 1, TOPSY, 0, -9));
+        sayHello(&g, OVERHEAD);
+        sayHello(&g, UPSY);
+        assert(folkNear(&g.p, loft) && !folkMet(&g.p, loft));
+        assert(folkAbout(&g.p, loft) == siteStands(&g, TURN_OVER));
+        followSide(&g, SIDE_BOOK, false);
+        if (meal < SAID_HELLO) {
+            assert(strstr(folkAway(&g.p, loft), meal == SAW_TOPSY ? "Overhead" : "supper"));
+            assert(nextFolk(&g.p) != loft && goal(&g)->site != TURN_OVER);
+        } else {
+            assert(nextFolk(&g.p) == loft && goal(&g)->site == TURN_OVER);
+            strollTo(TURN_OVER);
+            use(TURN_OVER);
+            assert(g.p.area == TOPSIDE && goal(&g)->site == UNCLE_LOFT && siteStands(&g, UNCLE_LOFT));
+        }
+    }
     // Everybody, three times round, says something that fits. Before, during and after
     static const int town[] = {OVERHEAD, UPSY, COURSE + SAY_HELLO, COURSE + SOUP_POT, COURSE + PUDDING_TROLLEY};
     static const int over[] = {UNCLE_LOFT, TOP_LANTERN, TOP_LANTERN + 1, TOP_LANTERN + 2, TOP_LANTERN + 3, TOP_LANTERN + 4, TOP_LANTERN + 5, TOP_LANTERN + 6, DANCE_SIGN};

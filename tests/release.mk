@@ -3,9 +3,9 @@ CHECK_SEED ?= 2
 # QEMU gameplay and the ARM capacity matrix only share immutable inputs.
 # Nesting the latter under emulate can leave the long gameplay run queued
 # behind every other ready test, even after its binaries have been built.
-release_checks := emulate check-pictures check-flashes package check-faces check-native check-sanitized check-nosy \
+release_checks := emulate check-pictures check-flashes package check-faces check-package check-native check-sanitized check-nosy \
                   check-arm-capacity check-core check-geometry check-map \
-                  check-mash check-battered check-package
+                  check-mash check-battered
 .PHONY: check-release check-pictures check-core check-native check-sanitized
 # Optional inspection of the other handheld graphics settings. The
 # mandatory run below always uses the factory setting on every journey.
@@ -24,12 +24,14 @@ check-sharing: build/direct build/observed trace
 	python3 tests/same.py
 # On a rebuild, trace may finish before the last ARM link. Otherwise
 # already runnable short checks fill all four slots and keep the archive
-# and the longest replays in the queue. Build just their inputs together.
+# and the longest replays in the queue. Prelink sights as well. If it
+# first builds after packaging, make can skip ahead to long matrix jobs
+# while the short camera check sits ready for half an hour.
 # GNU make 4.4 understands .WAIT. Older makes see an empty phony target
 # and retain opportunistic scheduling. Each check owns its dependencies
 # either way, so -k can still report independent failures.
 .PHONY: .WAIT
-release_inputs := check-words check-folio check-board trace tekko build/arm-test build/arm-soundcheck desktop build/fullview build/jerks build/twice
+release_inputs := check-words check-folio check-board trace tekko build/arm-test build/arm-soundcheck desktop build/fullview build/jerks build/twice build/sights
 check-release: $(release_inputs) .WAIT $(release_checks)
 # Check print width as soon as the illustrated pages exist. Give camera
 # checks their own result so a bad greeting cannot skip the word review.

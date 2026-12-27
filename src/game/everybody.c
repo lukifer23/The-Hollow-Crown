@@ -162,6 +162,10 @@ bool folkAbout(const Save *p, int k) {
     if (site >= KIND_SIT && site <= KIND_END)
         return kindSiteOpen(p, site);
     switch (site) {
+    case UNCLE_LOFT:
+        // Both sides share a page on the map. The rope only comes down
+        // after supper, even if we've already met everybody else in town.
+        return topsySiteOpen(p, TURN_OVER);
     case BILLOW:
         return hillOpen(p);
     case EXPRESS:
@@ -223,6 +227,8 @@ const char *folkAway(const Save *p, int k) {
                kindsOpen(p) ? "Ask Ivi about six blank pages first" : "First help at Warm Rock";
     if (site == SCORCH || site == LITTLE_ONES)
         return kindsGather(p) ? "Look by the easel on Hop Hill" : "Check the eggs at Warm Rock first";
+    if (site == UNCLE_LOFT)
+        return p->topsy & MET_OVERHEAD ? "Finish backwards supper in Topsy first" : "Meet Mrs. Overhead in Topsy first";
     if (site == EXPRESS)
         return "Ask Auntie Billow about the post first";
     if (site == FLANNEL || site == HANKY || site == WOBBLE || site == PICNICKERS) {
