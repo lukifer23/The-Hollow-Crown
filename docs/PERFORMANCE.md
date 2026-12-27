@@ -9,6 +9,7 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 | Build, unit and trace | Play/s | Play p50 / p95 / p99 / max, ms | Peak KiB | Save frames | Save p50 / p95 / max, ms | Over 60 / over 100 |
 |---|---:|---|---:|---:|---|---|
 | [1.56 original, Odyssey by the rose](../benchmarks/tekko/1.56-original-odyssey-abbey-480.csv.gz) | 54.1 | 18.14 / 18.91 / 35.47 / 37.10 | 46,864 | [36](../benchmarks/tekko/1.56-original-odyssey-abbey-480-stages.csv.gz) | 13.90 / 28.96 / 30.30 | 0 / 0 |
+| [1.57 third, Odyssey by the triphammer](../benchmarks/tekko/1.57-third-odyssey-ram-480.csv.gz) | 54.3 | 18.14 / 18.89 / 34.61 / 37.35 | 47,064 | [72](../benchmarks/tekko/1.57-third-odyssey-ram-480-stages.csv.gz) | 12.62 / 15.24 / 38.87 | 0 / 0 |
 | [1.57 second, Works and the night shift](../benchmarks/tekko/1.57-second-warmbrick-full-480.csv.gz) | 54.5 | 18.14 / 18.32 / 34.83 / 37.34 | 50,396 | [151](../benchmarks/tekko/1.57-second-warmbrick-full-480-stages.csv.gz) | 11.60 / 14.41 / 37.40 | 0 / 0 |
 | [1.57 second, Odyssey by the triphammer](../benchmarks/tekko/1.57-second-odyssey-ram-480.csv.gz) | 54.3 | 18.14 / 18.86 / 35.05 / 37.21 | 46,944 | [72](../benchmarks/tekko/1.57-second-odyssey-ram-480-stages.csv.gz) | 12.83 / 16.78 / 26.49 | 0 / 0 |
 | [1.56 second, Kiln Yard and the choir](../benchmarks/tekko/1.56-second-warmbrick-full-480.csv.gz) | 54.5 | 18.14 / 18.35 / 35.48 / 46.55 | 49,956 | [116](../benchmarks/tekko/1.56-second-warmbrick-full-480-stages.csv.gz) | 11.50 / 13.99 / 33.16 | 0 / 0 |
