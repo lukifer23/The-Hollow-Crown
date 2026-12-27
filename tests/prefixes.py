@@ -20,22 +20,29 @@ def damaged_saves(samples):
     # and next random draw. A copy can inherit from a route that itself
     # inherited a shorter opening. Nothing from a different run is trusted.
     seen = {}
-    baseline = battered.exercise(samples, 3, 1523, 1, True, seen.__setitem__)
+    baseline, = battered.exercise(samples, 3, 1523, 1, True, seen.__setitem__)
     for workers in (1, 2):
         checked = {}
-        shared = battered.exercise(samples, 3, 1523, workers, False, checked.__setitem__)
+        shared, = battered.exercise(samples, 3, 1523, workers, False, checked.__setitem__)
         assert seen == checked and sum(row[1][0] for row in shared.values()) > 0
         assert all(total == baseline[name][0] for name, (total, _) in shared.items())
         if workers == 1:
             assert shared["copy"][1] == shared["long"][0]
             assert shared["long"][1] == shared["short"][0]
+    fixed = {}
+    original, = battered.exercise(samples, 8, 1, 1, True, fixed.__setitem__)
+    joined = {}
+    fresh, other = battered.exercise(samples, 3, 1523, 1, False, joined.__setitem__, paired=True)
+    for name in samples:
+        assert joined[name] == seen[name] + fixed[name]
+        assert fresh[name][0] == baseline[name][0] and other[name][0] == original[name][0]
     short = samples["short"]
     length = short.count(b"\n")
 
     def reject(earlier, seed=1523, each=3, lines=length):
-        refuses(battered.spoil, "short", short, seed, each, lines, length, earlier)
+        refuses(battered.spoil, "short", short, seed, each, lines, length, (earlier,))
 
-    before = seen["short"]
+    before, = seen["short"]
     reject(before, seed=1524)
     reject(before, each=2)
     reject(before, lines=length + 1)
@@ -43,6 +50,10 @@ def damaged_saves(samples):
     # Change one byte in the first bank, leaving the command history alone.
     pos = before.index(b"DAWN")
     reject(before[:pos] + bytes([before[pos] ^ 1]) + before[pos + 1:])
+    proof = joined["short"]
+    for invalid in (proof[:1], proof[::-1], (proof[0], proof[1][:pos]), (proof[1], proof[1])):
+        refuses(battered.spoil, "short", short, 1523, 3, length, length, invalid, True)
+    refuses(battered.spoil, "short", short, 1, 3, length, 0, None, True)
 
 
 def test():

@@ -211,7 +211,7 @@ check-mash: build/mash trace
 check-nosy: build/nosy trace
 	python3 tests/nosy.py $(NOSY_ARGS)
 check-battered: build/battered trace
-	python3 tests/battered.py 25 $(BATTERED_SEED)
+	python3 tests/battered.py 25 $(BATTERED_SEED) $(BATTERED_DEFAULT)
 check-jerks: build/jerks trace
 	python3 tests/jerks.py
 check-flashes: build/twice trace
@@ -288,7 +288,9 @@ check-core: build/bellview build/nosy build/soundcheck build/soundcheck-san trac
 	build/soundcheck-san
 	python3 -c 'import tempfile, subprocess; d=tempfile.TemporaryDirectory(); subprocess.run(["build/failures", d.name], check=True)'
 	python3 -c 'import tempfile, subprocess; d=tempfile.TemporaryDirectory(); subprocess.run(["build/shelf", d.name], check=True)'
+ifeq ($(filter check-release,$(MAKECMDGOALS)),)
 	python3 tests/battered.py
+endif
 	build/pad
 	build/pages
 	SDL_VIDEODRIVER=offscreen build/crown --hidden --proof-book

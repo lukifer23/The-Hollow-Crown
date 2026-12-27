@@ -68,7 +68,9 @@ check-package: package
 check-native check-sanitized check-core check-mash check-battered: private export JOBS := 1
 emulate: private export JOBS := 2
 check-nosy: private NOSY_ARGS := 20 1 $(CHECK_SEED)
+# Seed 1 still runs eight trials at each save. Share only the clean replay.
 check-battered: private BATTERED_SEED := $(CHECK_SEED)
+check-battered: private BATTERED_DEFAULT := --with-default
 # Capturing each recipe separately keeps failures attributable and leaves
 # the normal, uninstrumented shell in charge of all prerequisites.
 ifneq ($(CROWN_EVIDENCE),)

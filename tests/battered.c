@@ -196,22 +196,118 @@ static Result next(FILE *in) {
     return r;
 }
 
+// The short test (8 copies, seed 1) and the release test damage the same
+// clean saves. Keep their files, draws, results and opening proofs separate.
+// Neither experiment steps the traveler that supplies those saves.
+typedef struct {
+    int start, each;
+    unsigned draw;
+    int spoiled, refused, opened;
+    FILE *prior, *log;
+    Result used;
+    bool fixed;
+} Series;
+
+static bool begin(Series *s, int start, int each, int shared, bool report, bool fixed) {
+    *s = (Series){.start = start, .each = each, .draw = start * 7919u + 23, .fixed = fixed};
+    if (shared)
+        s->prior = fopen(fixed ? "opening-fixed" : "opening", "rb");
+    if (report)
+        s->log = fopen(fixed ? "checked-fixed" : "checked", "wbx");
+    return each > 0 && (!shared || s->prior) && (!report || s->log);
+}
+
+static void tryCopies(Series *s, int shared, const Save *clean, const Bytes *current, const Bytes *previous) {
+    const char *bank0 = s->fixed ? "fixed/dawn-0-0.save" : "bad/dawn-0-0.save";
+    const char *bank1 = s->fixed ? "fixed/dawn-0-1.save" : "bad/dawn-0-1.save";
+    if (s->fixed)
+        assert(storage("fixed"));
+    seed = s->draw;
+    began = s->start;
+    attempt = 0;
+    Bytes a;
+    unsigned before = seed;
+    if (tick_ <= shared) {
+        s->used = next(s->prior);
+        Bytes check = {.n = current->n};
+        if (s->used.tick != tick_ || s->used.number != moment || s->used.each != s->each ||
+            s->used.before != seed || s->used.bytes != current->n ||
+            fread(check.b, 1, check.n, s->prior) != (size_t)check.n || !same(&check, current))
+            fail("different save on a shared opening");
+        s->spoiled = s->used.spoiled;
+        s->refused = s->used.refused;
+        s->opened = s->used.played;
+        seed = s->used.after;
+    }
+    for (attempt = 0; tick_ > shared && attempt < s->each; attempt++) {
+        Save got;
+        if (byAccident(&a, current, previous)) {
+            s->spoiled++;
+            spill(bank1, &a), unlink(bank0);
+            if (load(0, &got) > 0)
+                fail("a spoiled save opened as if nothing had happened");
+            // With a good one beside it, nothing's lost
+            Bytes earlier = *current;
+            setWord(&earlier, 12, 7), sign(&earlier);
+            spill(bank0, &earlier);
+            int how = load(0, &got);
+            if (how > 0 && memcmp(&got, clean, sizeof got))
+                fail("the wrong save opened");
+            if (how <= 0 && a.n >= HEADER && a.n <= CROWN_BANK_BYTES && word(&a, 4) == word(current, 4))
+                fail("the good save beside it didn't open");
+        }
+        onPurpose(&a, current);
+        spill(bank1, &a), unlink(bank0);
+        if (load(0, &got) <= 0) {
+            s->refused++;
+            continue;
+        }
+        s->opened++;
+        if (!valid(&got))
+            fail("it opened, and it isn't right");
+        playIt(got);
+    }
+    if (s->log) {
+        Result r = {tick_, moment, s->each, current->n, before, seed, s->spoiled, s->refused, s->opened};
+        if (fwrite(&r, sizeof r, 1, s->log) != 1 ||
+            fwrite(current->b, 1, current->n, s->log) != (size_t)current->n)
+            fail("could not record checked save");
+    }
+    s->draw = seed;
+}
+
+static void finish(Series *s, int shared) {
+    began = s->start;
+    if (s->prior && (next(s->prior).tick <= shared || fclose(s->prior)))
+        fail("extra save on a shared opening");
+    const char *label = s->fixed ? "fixed " : "";
+    if (s->log) {
+        Result end = {.tick = tick_ + 1};
+        if (fwrite(&end, sizeof end, 1, s->log) != 1 || fclose(s->log))
+            fail("could not close checked saves");
+        printf("%sshared %d moments, %d spoiled, %d refused and %d played\n",
+               label, s->used.number, s->used.spoiled, s->used.refused, s->used.played);
+    }
+    printf("%sPASS %s, %d moments, %d spoiled, %d forged: %d refused and %d played\n",
+           label, route, moment, s->spoiled, s->refused + s->opened, s->refused, s->opened);
+}
+
 int main(int argc, char **argv) {
-    if (argc != 5 && argc != 7)
+    bool paired = argc == 8 && !strcmp(argv[7], "--with-default"), report = argc >= 7;
+    if (argc != 5 && argc != 7 && !paired)
         return 2;
     route = strrchr(argv[2], '/') ? strrchr(argv[2], '/') + 1 : argv[2];
-    began = atoi(argv[3]), seed = began * 7919u + 23;
-    int each = atoi(argv[4]), refused = 0, opened = 0, spoiled = 0;
+    began = atoi(argv[3]);
+    int shared = report ? atoi(argv[5]) : 0;
+    int length = report ? atoi(argv[6]) : 0;
+    Series batch, fixed;
     FILE *in = fopen(argv[2], "r");
     if (!in || chdir(argv[1]) || mkdir("real", 0700) || mkdir("bad", 0700) || !storage("real"))
         return 2;
-    int shared = argc == 7 ? atoi(argv[5]) : 0;
-    int length = argc == 7 ? atoi(argv[6]) : 0;
-    FILE *prior = shared ? fopen("opening", "rb") : NULL;
-    FILE *log = argc == 7 ? fopen("checked", "wbx") : NULL;
-    if (each <= 0 || (argc == 7 && (!log || shared < 0 || length < shared || (shared && !prior))))
+    if (shared < 0 || length < shared || !begin(&batch, began, atoi(argv[4]), shared, report, false))
         return 2;
-    Result used = {0};
+    if (paired && (began < 2 || mkdir("fixed", 0700) || !begin(&fixed, 1, 8, shared, true, true)))
+        return 2;
     world();
     init(&g);
     Cmd c;
@@ -233,69 +329,19 @@ int main(int argc, char **argv) {
         assert(storage("bad"));
         unlink("bad/dawn-0-0.save"), unlink("bad/dawn-0-1.save");
         assert(writeSave(0, &now));
-        Bytes good = slurp("bad/dawn-0-1.save"), a;
+        Bytes good = slurp("bad/dawn-0-1.save");
         assert(good.n > HEADER && good.n < FULL);
-        unsigned before = seed;
-        if (tick_ <= shared) {
-            used = next(prior);
-            Bytes check = {.n = good.n};
-            if (used.tick != tick_ || used.number != moment || used.each != each ||
-                used.before != seed || used.bytes != good.n ||
-                fread(check.b, 1, check.n, prior) != (size_t)check.n || !same(&check, &good))
-                fail("different save on a shared opening");
-            spoiled = used.spoiled;
-            refused = used.refused;
-            opened = used.played;
-            seed = used.after;
-        }
-        for (attempt = 0; tick_ > shared && attempt < each; attempt++) {
-            Save got;
-            if (byAccident(&a, &good, &older)) {
-                spoiled++;
-                spill("bad/dawn-0-1.save", &a), unlink("bad/dawn-0-0.save");
-                if (load(0, &got) > 0)
-                    fail("a spoiled save opened as if nothing had happened");
-                // With a good one beside it, nothing's lost
-                Bytes earlier = good;
-                setWord(&earlier, 12, 7), sign(&earlier);
-                spill("bad/dawn-0-0.save", &earlier);
-                int how = load(0, &got);
-                if (how > 0 && memcmp(&got, &now, sizeof got))
-                    fail("the wrong save opened");
-                if (how <= 0 && a.n >= HEADER && a.n <= CROWN_BANK_BYTES && word(&a, 4) == word(&good, 4))
-                    fail("the good save beside it didn't open");
-            }
-            onPurpose(&a, &good);
-            spill("bad/dawn-0-1.save", &a), unlink("bad/dawn-0-0.save");
-            if (load(0, &got) <= 0) {
-                refused++;
-                continue;
-            }
-            opened++;
-            if (!valid(&got))
-                fail("it opened, and it isn't right");
-            playIt(got);
-        }
-        if (log) {
-            Result r = {tick_, moment, each, good.n, before, seed, spoiled, refused, opened};
-            if (fwrite(&r, sizeof r, 1, log) != 1 ||
-                fwrite(good.b, 1, good.n, log) != (size_t)good.n)
-                fail("could not record checked save");
-        }
+        tryCopies(&batch, shared, &now, &good, &older);
+        if (paired)
+            tryCopies(&fixed, shared, &now, &good, &older);
+        began = batch.start;
         older = good;
         assert(storage("real"));
     }
-    if (ferror(in) || !feof(in) || (log && tick_ != length))
+    if (ferror(in) || !feof(in) || (report && tick_ != length))
         fail("incomplete replay");
     fclose(in);
-    if (prior && (next(prior).tick <= shared || fclose(prior)))
-        fail("extra save on a shared opening");
-    if (log) {
-        Result end = {.tick = tick_ + 1};
-        if (fwrite(&end, sizeof end, 1, log) != 1 || fclose(log))
-            fail("could not close checked saves");
-        printf("shared %d moments, %d spoiled, %d refused and %d played\n",
-               used.number, used.spoiled, used.refused, used.played);
-    }
-    printf("PASS %s, %d moments, %d spoiled, %d forged: %d refused and %d played\n", route, moment, spoiled, refused + opened, refused, opened);
+    finish(&batch, shared);
+    if (paired)
+        finish(&fixed, shared);
 }

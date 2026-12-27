@@ -82,11 +82,14 @@ def compare(standalone, together, seed):
     expected = standalone.copy()
     for command in ("bash tests/run.sh build/adventure", "python3 tests/graphics.py", "python3 tests/weight.py", "python3 tests/jerks.py",
                     "bash tests/replays.sh --visibility", "python3 tests/nosy.py",
-                    "python3 tests/battered.py 25"):
+                    "python3 tests/battered.py", "python3 tests/battered.py 25"):
         if expected.pop(command, 0) != 1:
             raise ValueError(f"Expected one standalone {command}")
     expected.update(["bash tests/run.sh --recorded build/adventure", "python3 tests/graphics.py --tekko",
-                     f"python3 tests/nosy.py 20 1 {seed}", f"python3 tests/battered.py 25 {seed}"])
+                     f"python3 tests/nosy.py 20 1 {seed}", f"python3 tests/battered.py 25 {seed} --with-default"])
+    if [cmd for cmd in together if cmd.startswith("python3 tests/battered.py")] != [
+            f"python3 tests/battered.py 25 {seed} --with-default"]:
+        raise ValueError("The two save tests must share one clean replay")
     # Comparing plans alone would miss a stray pass added to both.
     for command in together:
         if command.startswith(("python3 tests/jerks.py", "python3 tests/weight.py",

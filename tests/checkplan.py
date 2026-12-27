@@ -169,10 +169,13 @@ def test_schedule():
                      "build/flicker --board", "build/flicker --geometry", "qemu-arm-static a"])
     old = fixed + Counter(["bash tests/run.sh build/adventure", "python3 tests/jerks.py", "python3 tests/graphics.py", "python3 tests/weight.py",
                            "bash tests/replays.sh --visibility", "python3 tests/nosy.py",
-                           "python3 tests/battered.py 25"])
+                           "python3 tests/battered.py", "python3 tests/battered.py 25"])
     new = fixed + Counter(["bash tests/run.sh --recorded build/adventure", "python3 tests/graphics.py --tekko", "python3 tests/nosy.py 20 1 83",
-                           "python3 tests/battered.py 25 83"])
+                           "python3 tests/battered.py 25 83 --with-default"])
     release.compare(old, new, 83)
+    for standalone in ("python3 tests/battered.py", "python3 tests/battered.py 25 83"):
+        extra = Counter([standalone])
+        refused(ValueError, release.compare, old + extra, new + extra, 83)
     words = Counter(["python3 tests/words.py"])
     refused(ValueError, release.compare, old - words, new - words, 83)
     refused(ValueError, release.compare, old + words, new + words, 83)

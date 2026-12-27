@@ -1,6 +1,7 @@
 """Spoil the saves from every moment of every journey. See tests/battered.c.
 
-battered.py [EACH [SEED]]    how many times over for each save, and which ways
+battered.py [EACH [SEED [--with-default]]]    trials per save and seed
+--with-default also tries the eight original copies on each clean save.
 
 Each worker plays all its recordings, in prefix order. Only successful
 experiments on identical openings carry over to the next journey. The
@@ -17,23 +18,10 @@ import tempfile
 from nosy import schedule
 
 
-def spoil(name, commands, seed, each, lines, shared=0, prior=None):
-    if not name.isidentifier() or bool(shared) != bool(prior):
-        raise ValueError(f"Bad save test input for {name}")
-    with tempfile.TemporaryDirectory() as folder:
-        root = Path(folder).resolve()
-        trace = root / (name + ".txt")
-        trace.write_bytes(commands)
-        if shared:
-            (root / "opening").write_bytes(prior)
-        run = subprocess.run(["build/battered", root, trace, str(seed), str(each), str(shared), str(lines)],
-                             capture_output=True, text=True)
-        if run.returncode:
-            raise ValueError(f"{name} failed\n{run.stdout[-900:]}{run.stderr[-900:]}")
-        checked = (root / "checked").read_bytes()
-    counts = re.search(rf"^PASS {name}\.txt, (\d+) moments, (\d+) spoiled, (\d+) forged: "
-                       r"(\d+) refused and (\d+) played$", run.stdout, re.M)
-    old = re.search(r"^shared (\d+) moments, (\d+) spoiled, (\d+) refused and (\d+) played$", run.stdout, re.M)
+def counts_for(name, output, label, each, shared, checked):
+    counts = re.search(rf"^{label}PASS {name}\.txt, (\d+) moments, (\d+) spoiled, (\d+) forged: "
+                       r"(\d+) refused and (\d+) played$", output, re.M)
+    old = re.search(rf"^{label}shared (\d+) moments, (\d+) spoiled, (\d+) refused and (\d+) played$", output, re.M)
     if not counts or not old or not checked:
         raise ValueError(f"Incomplete save test for {name}")
     n, bad, forged, refused, played = map(int, counts.groups())
@@ -43,10 +31,37 @@ def spoil(name, commands, seed, each, lines, shared=0, prior=None):
             reused[0] * each != sum(reused[2:]) or any(a > b for a, b in zip(reused, total)) or
             (not shared and any(reused))):
         raise ValueError(f"Inconsistent save counts for {name}")
-    return total, reused, checked
+    return total, reused
 
 
-def exercise(records, each, seed, workers, separate=False, inspect=None):
+def spoil(name, commands, seed, each, lines, shared=0, prior=None, paired=False):
+    suffixes = ("", "-fixed") if paired else ("",)
+    if (not name.isidentifier() or bool(shared) != bool(prior) or
+            (paired and seed < 2) or (prior and len(prior) != len(suffixes))):
+        raise ValueError(f"Bad save test input for {name}")
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder).resolve()
+        trace = root / (name + ".txt")
+        trace.write_bytes(commands)
+        if shared:
+            for suffix, proof in zip(suffixes, prior):
+                (root / ("opening" + suffix)).write_bytes(proof)
+        args = ["build/battered", root, trace, str(seed), str(each), str(shared), str(lines)]
+        if paired:
+            args.append("--with-default")
+        run = subprocess.run(args, capture_output=True, text=True)
+        if run.returncode:
+            raise ValueError(f"{name} failed\n{run.stdout[-900:]}{run.stderr[-900:]}")
+        checked = tuple((root / ("checked" + suffix)).read_bytes() for suffix in suffixes)
+    results = [counts_for(name, run.stdout, "", each, shared, checked[0])]
+    if paired:
+        results.append(counts_for(name, run.stdout, "fixed ", 8, shared, checked[1]))
+        if any(a[0] != b[0] for a, b in zip(*results)):
+            raise ValueError(f"Different clean save counts for {name}")
+    return tuple(results), checked
+
+
+def exercise(records, each, seed, workers, separate=False, inspect=None, paired=False):
     if not records or each <= 0 or workers <= 0:
         raise ValueError("Need recordings, positive trials and workers")
     plan = schedule(records, separate)
@@ -72,7 +87,7 @@ def exercise(records, each, seed, workers, separate=False, inspect=None):
             if shared and last != peer:
                 raise ValueError(f"Missing opening of {name}")
             try:
-                total, reused, data = spoil(name, records[name], seed, each, n, shared, data if shared else None)
+                rows, data = spoil(name, records[name], seed, each, n, shared, data if shared else None, paired)
             except ValueError as error:
                 # Keep checking independent journeys. Never inherit a failed run.
                 errors.append(str(error))
@@ -80,7 +95,7 @@ def exercise(records, each, seed, workers, separate=False, inspect=None):
                 continue
             if inspect:
                 inspect(name, data)
-            results[name] = total, reused
+            results[name] = rows
             last = name
         return results, errors
 
@@ -93,18 +108,29 @@ def exercise(records, each, seed, workers, separate=False, inspect=None):
         raise ValueError(f"FAIL {len(errors)} of {len(records)} journeys\n" + "\n".join(errors[:5]))
     if results.keys() != records.keys():
         raise ValueError("Missing save tests")
-    return results
+    return tuple({name: rows[i] for name, rows in results.items()} for i in range(2 if paired else 1))
 
 
 def main():
     each = int(sys.argv[1]) if len(sys.argv) > 1 else 8
     seed = int(sys.argv[2]) if len(sys.argv) > 2 else 1
+    if sys.argv[3:] not in ([], ["--with-default"]):
+        sys.exit("Expected EACH SEED [--with-default]")
+    paired = len(sys.argv) == 4
     names = Path("tests/routes.txt").read_text().split() + ["adventure", "visor"]
     if len(set(names)) != len(names):
         sys.exit("Duplicate route")
     records = {name: Path(f"build/{name}.txt").read_bytes() for name in names}
     workers = int(os.environ.get("JOBS", min(4, os.cpu_count() or 2)))
-    results = exercise(records, each, seed, workers, os.environ.get("BATTERED_SEPARATE") == "1")
+    runs = exercise(records, each, seed, workers, os.environ.get("BATTERED_SEPARATE") == "1", paired=paired)
+    print(f"Seed {seed}, {each} copies")
+    report(runs[0])
+    if paired:
+        print("Seed 1, 8 copies on the same clean journeys")
+        report(runs[1])
+
+
+def report(results):
     whole = [sum(values) for values in zip(*(a for a, _ in results.values()))]
     shared = [sum(values) for values in zip(*(b for _, b in results.values()))]
     n, bad, refused, played = [a - b for a, b in zip(whole, shared)]
