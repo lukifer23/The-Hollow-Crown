@@ -10,7 +10,7 @@
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.
 * **Devices** Second tested [1.55 in isolation](archive/releases/1.55.md#second-handheld). Last installed and launched [1.53](archive/releases/1.53.md#installed-on-the-second). Original last installed [1.46](archive/releases/1.46.md#installed-on-the-original-and-second). Third last installed 1.42. [Launch, test, backup and recovery history](TEKKO.md). Re-identify before use.
 
-[Code map](ARCHITECTURE.md) · [Defects](KNOWN_ISSUES.md) · [Story](NARRATIVE.md) · [Players](PLAYTESTING.md) · [Earlier handoffs](archive/handoffs/README.md)
+[After the Ashen review](roadmap/living-roads.md) · [Code map](ARCHITECTURE.md) · [Defects](KNOWN_ISSUES.md) · [Story](NARRATIVE.md) · [Players](PLAYTESTING.md) · [Earlier handoffs](archive/handoffs/README.md)
 
 ## Earlier section links
 

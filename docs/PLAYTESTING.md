@@ -36,6 +36,19 @@ Read only the invitation aloud. Let the player decide what comes next. If they w
 | Dragon Roads | “Take a dragon somewhere. See what happens when the weather changes.” | Try the prompts below on different visits. Watch thumb fatigue, overcorrection and recovery after a missed landing. |
 | Longer free play | “What would you like to do today?” | Let them set the length. Notice unexpected detours, repeats, abandoned goals, voluntary returns, confusion, delight and what prompted either stopping or one more trip. |
 
+## On the living roads
+
+For [the later campaign](roadmap/living-roads.md), use just one invitation when its feature is playable. These are questions for people. Scripted journeys can only check the mechanics.
+
+| Try saying | Watch for |
+|---|---|
+| “Go wherever you like.” | Leave home with no story selected. What catches their eye? Do they take a detour or prefer the quiet? |
+| “Can you find an old friend?” | Try across a change of shift. Where do they look for a hint? Does the new place make sense? |
+| “Would you like to help?” | Let them notice the problem first. Do they try their own solution, notice the companion or come back later? |
+| “How would you get ready for that red sign?” | Can they compare two preparations, change back, explain a miss, leave or try a different plan? |
+| “Want to visit that place again?” | What do they notice has changed? Who might have caused it? |
+| No assignment this evening | Let them choose activities, favorite people, creatures and routes, time at home, when to stop and whether to come back. |
+
 ## Open questions at the nursery
 
 * Can someone find the other two lessons after visiting just one? Do the paper boat, the polished pans and the root make sense with the sound low?

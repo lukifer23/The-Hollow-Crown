@@ -1,6 +1,6 @@
 # Optional combat and quiet routes
 
-The 1.33–1.86 schedule counts each content release, including Crosswinds and The Second Hammer. The engineering, review and art passes **1.34, 1.43, 1.43a, 1.43b, 1.44b, 1.52, 1.59, 1.62, 1.71, 1.77 and 1.85** are outside the count. If they gain gameplay, count them again. [The rolling check](../../tests/action.py) examines **every** consecutive group of three. The numbered ranges and intermediate releases live in the [active roadmap](../ROADMAP.md). The three short exceptions cover the existing book and board, clock and award accuracy, and regional preparation. The schedule is a commitment. Only the release record can tell us what has passed.
+The 1.33–1.99 schedule counts each content release, including Crosswinds and The Second Hammer. The engineering, review and art passes **1.34, 1.43, 1.43a, 1.43b, 1.44b, 1.52, 1.59, 1.62, 1.63, 1.74, 1.84, 1.90 and 1.98** are outside the count. If they gain gameplay, count them again. [The rolling check](../../tests/action.py) examines **every** consecutive group of three. The numbered ranges and intermediate releases live in the [active roadmap](../ROADMAP.md). The three short exceptions cover the existing book and board, clock and award accuracy, and regional preparation. The schedule is a commitment. Only the release record can tell us what has passed.
 
 An encounter earns a row when it has a readable tell, a positioning or defense decision, an opening to act, a safe recovery, a harder mastery goal and a worthwhile outcome. Time trials, chases and hard flights alone do not count. Match the reward and consequence for players who learn another solution. Equip an ordinary traveler as well as a specialist, retreat mid-fight, change approach and return after a reload. Nobody takes damage while a destination loads.
 
@@ -20,16 +20,21 @@ An encounter earns a row when it has a readable tell, a positioning or defense d
 | 1.57 | Break a furnace guard’s staggered hammer sequence while keeping one regulator cool. | Use the balance gauges to divert the working load. Keep all three restoration choices available. |
 | 1.60 | Defend the regulators on two levels. Read the queen’s armor and choose when to protect a valve and when to strike. | Coordinate the district crews and route pressure. Both endings remain open. |
 | 1.61 | Spar against the emptied armor. A voluntary rematch combines glare, heat and narrow footing without undoing the ending. | Take the untimed rescue and route-planning ordeal. |
-| 1.64 | Under the floor, a clockwork patrol lunges along nail heads. Guard its thrust and counter as the spring recoils. | Trace the mechanism from above and safely wind it down. |
-| 1.67 | Duel a bell-tower sentinel on the beams. Dodge the chain and interrupt the swing between strokes. | Reach the counterweight by reading the rhythm of the ropes. |
-| 1.70 | Keep the mouse door open against a burrowing guard. Protect both hinges and strike when the loose boards lift. | Brace the frame with recovered thimbles, then guide the last family across. |
-| 1.73 | On a voluntary timber expedition, draw a ridge ambush away from a loaded sled. Shield the driver and turn on the flank. | Find and repair the old timber slide. The settlement can always keep building. |
-| 1.76 | At the new harbor, fight a reef guardian between tides. Break its grip on the moorings before the next swell. | Use the tide bells and float a decoy through the outer channel. |
-| 1.79 | Protect the dark field from a shadow cast by the fallen moon. Place a light, guard its edge and counter the second shadow. | Triangulate the shadow with lanterns to lead it clear of the road. |
-| 1.80 | The first light’s guardian lunges between two pools of light. Defend one and counter across the gap. | Reunite the reflections. |
-| 1.81 | The second guardian fights in echoes. Read the true advance in the floor and interrupt its reply. | Return its call in the correct order. |
-| 1.82 | Fight uphill against a guardian that inverts the slope. Find an anchor, then press the advantage as it turns. | Balance the borrowed weights. |
-| 1.83 | A pair trades one shield between them. Feint at one and move to intercept the handoff. | Discover why they are keeping watch and find a relief. |
-| 1.84 | The final guardian combines the earlier signals. Change defense as the light passes from one landmark to another. | Set the lights in their remembered places and let the guardian choose to go home. |
+| 1.64 | Inside the signed cooper’s yard an escaped iron hoop gathers loose spokes. Interrupt its turn against a post, sidestep the rebound and strike the exposed pin. | Follow the wheel tracks or fit a temporary wheel. Walk the road safely even if the yard is busy. |
+| 1.66 | A guard protects a marksman. Move the shield off line, avoid the marked lane and interrupt the handoff to a flanker. | Swing the abandoned gate from outside the patrol to reopen the herd path. |
+| 1.68 | Defend a moving load for the wardens. Catch a heavy blow on one corner, reposition for the feint and counter in the recovery. | Train on the watch walk. Read the ground and divert the load through shelter. |
+| 1.71 | Guard a caravan through two patrols. Break a support cast, draw the charge into a pillar and cover the gap for the last cart. | Trace the old boundary stones and repair a sheltered road, bringing everyone through. |
+| 1.73 | Two route sentinels swap places at a junction. Hold one by the light and counter the other as the old road turns. | Set the survey mirrors to the present skyline, then walk both lines with a witness. |
+| 1.77 | Under the floor, a clockwork patrol lunges along nail heads. Guard its thrust and counter as the spring recoils. | Trace the mechanism from above and safely wind it down. |
+| 1.80 | Duel a bell-tower sentinel on the beams. Dodge the chain and interrupt the swing between strokes. | Reach the counterweight by reading the rhythm of the ropes. |
+| 1.83 | Keep the mouse door open against a burrowing guard. Protect both hinges and strike when the loose boards lift. | Brace the frame with recovered thimbles, then guide the last family across. |
+| 1.86 | On a voluntary timber expedition, draw a ridge ambush away from a loaded sled. Shield the driver and turn on the flank. | Find and repair the old timber slide. The settlement can always keep building. |
+| 1.89 | At the new harbor, fight a reef guardian between tides. Break its grip on the moorings before the next swell. | Use the tide bells and float a decoy through the outer channel. |
+| 1.92 | Protect the dark field from a shadow cast by the fallen moon. Place a light, guard its edge and counter the second shadow. | Triangulate the shadow with lanterns to lead it clear of the road. |
+| 1.93 | The first light’s guardian lunges between two pools of light. Defend one and counter across the gap. | Reunite the reflections. |
+| 1.94 | The second guardian fights in echoes. Read the true advance in the floor and interrupt its reply. | Return its call in the correct order. |
+| 1.95 | Fight uphill against a guardian that inverts the slope. Find an anchor, then press the advantage as it turns. | Balance the borrowed weights. |
+| 1.96 | A pair trades one shield between them. Feint at one and move to intercept the handoff. | Discover why they are keeping watch and find a relief. |
+| 1.97 | The final guardian combines the earlier signals. Change defense as the light passes from one landmark to another. | Set the lights in their remembered places and let the guardian choose to go home. |
 
 The individual later encounters are working designs. Keep their slots, tactical substance and alternatives if a region suggests a better creature. The fair, birthdays, homecoming and other quiet visits can stay quiet. Track a missed fight before moving a release. [Back to the roadmap](../ROADMAP.md)

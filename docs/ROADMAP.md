@@ -59,10 +59,11 @@ This brings one integration check forward from [the Golden Edition](#across-the-
 
 * **1.46–1.53 · The Far Shore.** A Ship with a Kitchen and a case at sea. In 1.47–1.50 visit a jungle of bells, a desert of clocks, a city on stilts with another case and a walking forest. Map an expedition and face an enemy that changes the terrain. Then Threads Together, The Golden Edition’s full review on each available Tekko, and Home by Supper in Brindlewick. [Earlier chapter details](archive/roadmaps/chapters.md#126-to-153)
 * **1.54–1.62 · The Ashen Kingdom.** [The full optional campaign](roadmap/ashen-kingdom.md), including three connected dungeons, the audience, a reliability release before the palace, two endings, ordinary life afterward, voluntary practice and a full review.
-* **1.63–1.70 · Very Small.** A thimble of tea, the cottage at mouse scale, five little towns under the floor, in the grass, at the bakery, inside the bell tower and under the pond. Sasha is a Mountain. Big Again leaves a door open.
-* **1.71 · Safe and Sound, Fourth Time.** Reliability with full interaction coverage.
-* **1.72–1.78 · A Town of Your Own.** Settle and name a valley. Choose, place and paint houses, shops, a school and a harbor. Revisit the art before Its Own Bell and the town’s first festival.
-* **1.79–1.86 · The Moon.** The moon comes down in a field. Five borrowed lights, each with a guardian, a story and a fight that can be resolved by winning the guardian over. The Platinum Edition reviews the whole game on each available handheld. Goodnight, Everybody sends the moon home. [Approved details](archive/roadmaps/ash.md#163-to-186)
+* **1.63–1.75 · The Living Roads of Avarra.** [Thirteen steps and what moved](roadmap/living-roads.md). Measure the cost of a busier road, then follow a missing wheel all the way to the shop. Give the roads their own people, trade, wildlife, danger and history. Leave room for an uneventful walk. Start after the full Ashen Kingdom review.
+* **1.76–1.83 · Very Small.** A thimble of tea, the cottage at mouse scale, five little towns under the floor, in the grass, at the bakery, inside the bell tower and under the pond. Sasha is a Mountain. Big Again leaves a door open.
+* **1.84 · Safe and Sound, Fourth Time.** Reliability with full interaction coverage.
+* **1.85–1.91 · A Town of Your Own.** Settle and name a valley. Choose, place and paint houses, shops, a school and a harbor. Revisit the art before Its Own Bell and the town’s first festival.
+* **1.92–1.99 · The Moon.** The moon comes down in a field. Five borrowed lights, each with a guardian, a story and a fight that can be resolved by winning the guardian over. The Platinum Edition reviews the whole game on each available handheld. Goodnight, Everybody sends the moon home. [Original briefs](archive/roadmaps/ash.md#163-to-186) · [Current numbers](roadmap/living-roads.md#what-moved)
 
 ## Commitments beyond the schedule
 
@@ -70,7 +71,7 @@ Keep checking [the six acts](lore/campaign.md), the Watch, Nightwardens and othe
 
 ## Decisions still open
 
-Settle the queen’s name after a cast review and check each artifact against existing lore. Growing absorbs Verdant. Test warmth and radiance as applications of existing knowledge. Storm, other speculative traditions and [larger-scale experiments](archive/roadmaps/review.md#scale-to-investigate) need a distinct purpose. Any future cooperative experiment must first prove inventory custody and reconnection on a real transport. The game stays offline and single-player.
+Keep [Queen Veska](roadmap/ashen-kingdom.md#the-keeper-of-the-last-fire) and check each artifact against existing lore. Growing absorbs Verdant. Test warmth and radiance as applications of existing knowledge. Storm, other speculative traditions and [larger-scale experiments](archive/roadmaps/review.md#scale-to-investigate) need a distinct purpose. Any future cooperative experiment must first prove inventory custody and reconnection on a real transport. The game stays offline and single-player.
 
 ## Earlier section links
 
