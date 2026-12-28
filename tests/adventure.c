@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
 void fight(int a) {
     bool jumped = false;
     for (int i = 0; i < 650 && g.enemy[a].hp > 0; i++) {
@@ -635,8 +636,48 @@ static void migrate(void) {
     assert(updated.blades == 22 && updated.exploration == 10 && updated.crafting == 6);
     assert(updated.flags == old.flags && updated.gold == 61 && updated.xp == 180);
 }
+static void rejectBank(void) {
+    assert(load(0, &g.p) == SLOT_PROTECTED);
+    init(&g);
+    press(A);
+    assert(g.page == TITLE && !writeSave(0, &g.p));
+}
+
+// Only the ARM migration harness uses this entry point. Keep the interpreter
+// loaded and construct the static world once. Each child starts before
+// storage or any read of a traveler.
+// The parent never gets a bank lock. A reply means the child has exited.
+static int rejectionProbes(void) {
+    world();
+    int request;
+    unsigned count = 0;
+    while ((request = getchar()) != EOF) {
+        if (request != '?')
+            return 2;
+        pid_t child = fork();
+        if (child < 0)
+            return 2;
+        if (!child) {
+            if (!storage("."))
+                _exit(2);
+            rejectBank();
+            _exit(0);
+        }
+        int status;
+        if (waitpid(child, &status, 0) != child || !WIFEXITED(status) || WEXITSTATUS(status))
+            return 1;
+        if (printf("protected %u\n", ++count) < 0 || fflush(stdout))
+            return 2;
+    }
+    return ferror(stdin) || !count;
+}
+
 int main(int argc, char **argv) {
-    if (argc < 3 || chdir(argv[1]) || !storage("."))
+    if (argc < 3 || chdir(argv[1]))
+        return 2;
+    if (argc == 3 && !strcmp(argv[2], "reject-series"))
+        return rejectionProbes();
+    if (!storage("."))
         return 2;
     world();
     if (argc == 4 && !startRecording(argv[3]))
@@ -1320,10 +1361,7 @@ int main(int argc, char **argv) {
         assert(g.p.xp == 9432 && g.p.gold == 958);
         assert(writeSave(0, &g.p) && load(0, &g.p) == SLOT_READY);
     } else if (!strcmp(argv[2], "reject")) {
-        assert(load(0, &g.p) == SLOT_PROTECTED);
-        init(&g);
-        press(A);
-        assert(g.page == TITLE && !writeSave(0, &g.p));
+        rejectBank();
         return 0;
     } else if (!strcmp(argv[2], "signposts"))
         walkingChecks();

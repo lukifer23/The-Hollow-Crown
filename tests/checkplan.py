@@ -445,15 +445,19 @@ fi
 echo "PASS $2 flags=0 coins=0 XP=0"
 """)
         (root / "tests/migration.py").write_text("""import os, sys
-assert sys.argv[1:] == ['bash', 'driver']
+expected = ['--separate'] if os.environ['BAD_CHECK'] == '5' else []
+assert sys.argv[1:] == expected + ['bash', 'driver']
 with open('visits', 'a') as f:
     print('migration', file=f)
 sys.exit(int(os.environ['BAD_MIGRATION']))
 """)
         for fixture, migration in ((0, 0), (1, 0), (0, 1), (1, 1), (2, 0), (3, 0), (4, 0), (5, 0)):
             (root / "visits").write_text("")
+            # A direct run must include direct migration probes even
+            # when the gameplay runner reports a failure.
+            direct = ["--separate"] if fixture == 5 else []
             result = subprocess.run(
-                ["bash", Path("tests/run.sh").resolve(), "bash", "driver"], cwd=root,
+                ["bash", Path("tests/run.sh").resolve(), *direct, "bash", "driver"], cwd=root,
                 env=dict(os.environ, JOBS="1", BAD_CHECK=str(fixture), BAD_MIGRATION=str(migration)),
                 text=True, capture_output=True)
             assert bool(result.returncode) == bool(fixture or migration), result

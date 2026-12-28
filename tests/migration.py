@@ -1,5 +1,6 @@
 """Verify old positions, file layout and future-version safety with a golden v1 record."""
 from pathlib import Path
+from contextlib import contextmanager
 from struct import pack, unpack_from
 from tempfile import TemporaryDirectory
 import re
@@ -70,12 +71,48 @@ def run(directory, task):
     subprocess.run([*sys.argv[1:], directory, task], check=True)
 
 
+# Only the emulator pays a fresh translation cost on each bad bank.
+# Keep native and sanitizer launches independent. --separate also lets a
+# reviewer run the original ARM workload against exactly the same inputs.
+separate = sys.argv[1:2] == ["--separate"]
+if separate:
+    del sys.argv[1]
+shared = not separate and Path(sys.argv[1]).name == "qemu-arm-static" and Path(sys.argv[-1]).name == "arm-test"
+
+
+@contextmanager
+def protected_banks(directory):
+    if not shared:
+        yield lambda folder: run(folder, "reject")
+        return
+    with subprocess.Popen([*sys.argv[1:], directory, "reject-series"],
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE) as reader:
+        count = 0
+
+        def reject(folder):
+            nonlocal count
+            if folder != directory:
+                raise ValueError("Rejection requested on a different bank directory")
+            reader.stdin.write(b"?")
+            reader.stdin.flush()
+            count += 1
+            reply = reader.stdout.readline()
+            if reply != f"protected {count}\n".encode():
+                raise RuntimeError(f"Missing ARM bank rejection {count}, got {reply!r}")
+
+        yield reject
+        reader.stdin.close()
+        if reader.stdout.read() or reader.wait() or not count:
+            raise RuntimeError("Incomplete ARM rejection series")
+        print(f"PASS {count} isolated ARM bank rejections")
+
+
 # A traveler from the archived 1.60 Warmbrick test after breakfast.
 # Replay input and all checkpoints matched the released package.
 breakfast = bytes.fromhex(Path('tests/fixtures/breakfast-160.hex').read_text())
 assert unpack_from('<5I', breakfast) == (0x4e574144, 29, 0, 218, 0)
 assert signed(breakfast[:-4]) == breakfast and len(breakfast) == 304
-with TemporaryDirectory() as directory:
+with TemporaryDirectory() as directory, protected_banks(directory) as reject:
     a, b = (Path(directory) / f'dawn-0-{i}.save' for i in (0, 1))
     a.write_bytes(breakfast)
     run(directory, 'firstWatch')
@@ -107,10 +144,13 @@ with TemporaryDirectory() as directory:
         bad = signed(plain[:-4] + pack('<' + 'I' * len(pairs), *pairs))
         b.write_bytes(bad)
         a.unlink()
-        run(directory, 'reject')
+        reject(directory)
         assert not a.exists() and b.read_bytes() == bad
         a.write_bytes(breakfast)
-        run(directory, 'recoverPlate' if pairs in broken else 'reject')
+        if pairs in broken:
+            run(directory, 'recoverPlate')
+        else:
+            reject(directory)
         assert a.read_bytes() == breakfast and b.read_bytes() == bad
     print("PASS malformed marks, both routes, and forward records with and without a good bank")
 
@@ -120,7 +160,7 @@ with TemporaryDirectory() as directory:
 oath = bytes.fromhex(Path('tests/fixtures/oath-159.hex').read_text())
 assert unpack_from('<5I', oath) == (0x4e574144, 29, 0, 176, 0)
 assert signed(oath[:-4]) == oath
-with TemporaryDirectory() as directory:
+with TemporaryDirectory() as directory, protected_banks(directory) as reject:
     a, b = (Path(directory) / f'dawn-0-{i}.save' for i in (0, 1))
     a.write_bytes(oath)
     run(directory, 'winterTicket')
@@ -148,10 +188,13 @@ with TemporaryDirectory() as directory:
         bad = signed(raw + extra)
         b.write_bytes(bad)
         a.unlink()
-        run(directory, 'reject')
+        reject(directory)
         assert not a.exists() and b.read_bytes() == bad
         a.write_bytes(oath)
-        run(directory, 'recoverOath' if extra in corrupt else 'reject')
+        if extra in corrupt:
+            run(directory, 'recoverOath')
+        else:
+            reject(directory)
         assert a.read_bytes() == oath and b.read_bytes() == bad
     print("PASS damaged palace states and protected future charges in both bank configurations")
 
@@ -175,7 +218,7 @@ with TemporaryDirectory() as directory:
 
 # Impossible audiences, evidence, bell orders, key holders. Protect a
 # traveler from a future reply even if the other bank still makes sense.
-with TemporaryDirectory() as directory:
+with TemporaryDirectory() as directory, protected_banks(directory) as reject:
     a, b = (Path(directory) / f'dawn-0-{i}.save' for i in (0, 1))
     raw = shift[:12] + pack('<I', 2950) + shift[16:-4]
     seen = 7 | (1 << 26)
@@ -187,7 +230,7 @@ with TemporaryDirectory() as directory:
         bad = signed(raw + pack('<II', 0x2000a3, value))
         b.unlink(missing_ok=True)
         a.write_bytes(bad)
-        run(directory, 'reject')
+        reject(directory)
         assert not b.exists() and a.read_bytes() == bad
         b.write_bytes(shift)
         run(directory, 'recoverShift')
@@ -198,7 +241,7 @@ with TemporaryDirectory() as directory:
         bad = signed(raw + extra)
         b.unlink(missing_ok=True)
         a.write_bytes(bad)
-        run(directory, 'reject')
+        reject(directory)
         assert not b.exists() and a.read_bytes() == bad
         b.write_bytes(shift)
         run(directory, 'recoverShift')
@@ -208,10 +251,10 @@ with TemporaryDirectory() as directory:
         future = signed(raw + pack('<II', tag, value))
         a.write_bytes(future)
         b.unlink()
-        run(directory, 'reject')
+        reject(directory)
         assert a.read_bytes() == future and not b.exists()
         b.write_bytes(shift)
-        run(directory, 'reject')
+        reject(directory)
         assert a.read_bytes() == future and b.read_bytes() == shift
     print("PASS relay damage and newer records alone and beside the 1.57 traveler")
 
@@ -236,7 +279,7 @@ with TemporaryDirectory() as directory:
 
 # A live or half-finished machine must never turn up on a cold stair.
 # The pin, crane, cut and shift each have their own prerequisites.
-with TemporaryDirectory() as directory:
+with TemporaryDirectory() as directory, protected_banks(directory) as reject:
     a, b = (Path(directory) / f'dawn-0-{i}.save' for i in (0, 1))
     raw = roll[:12] + pack('<I', 2914) + roll[16:-4]
     relieved = 1 | 4 | 8 | 16
@@ -251,7 +294,7 @@ with TemporaryDirectory() as directory:
         bad = signed(raw + pack('<II', 0x2000a1, value))
         b.unlink(missing_ok=True)
         a.write_bytes(bad)
-        run(directory, 'reject')
+        reject(directory)
         assert not b.exists() and a.read_bytes() == bad
         b.write_bytes(roll)
         run(directory, 'recoverHearing')
@@ -260,10 +303,10 @@ with TemporaryDirectory() as directory:
         future = signed(raw + pack('<II', tag, value))
         a.write_bytes(future)
         b.unlink()
-        run(directory, 'reject')
+        reject(directory)
         assert a.read_bytes() == future and not b.exists()
         b.write_bytes(roll)
-        run(directory, 'reject')
+        reject(directory)
         assert a.read_bytes() == future and b.read_bytes() == roll
     print("PASS works damage and newer records alone and beside the 1.56 traveler")
 
@@ -521,7 +564,7 @@ for area, x, z in ((31, -9.54, -7.52), (41, 6.86, -.74), (44, 7.34, -11.42), (10
         assert signed(new[:-4]) == new
 
 
-with TemporaryDirectory() as directory:
+with TemporaryDirectory() as directory, protected_banks(directory) as reject:
     v1 = Path(directory)/'dawn-0-1.save'
     v2 = Path(directory)/'dawn-0-0.save'
     v1.write_bytes(original)
@@ -1132,7 +1175,7 @@ with TemporaryDirectory() as directory:
               current[:92] + bytes(1024)]
     for payload in cases:
         v1.write_bytes(signed(payload))
-        run(directory, 'reject')
+        reject(directory)
         assert not v2.exists()
         assert v1.read_bytes() == signed(payload)
 
@@ -1151,7 +1194,7 @@ with TemporaryDirectory() as directory:
             damaged = signed(raw)
             v1.unlink(missing_ok=True)
             v2.write_bytes(damaged)
-            run(directory, 'reject')
+            reject(directory)
             assert v2.read_bytes() == damaged and not v1.exists()
             v1.write_bytes(peer)
             run(directory, 'recoverCrossing')
@@ -1172,7 +1215,7 @@ with TemporaryDirectory() as directory:
         damaged = signed(raw + pack('<II', 0x200097, value))
         v1.unlink(missing_ok=True)
         v2.write_bytes(damaged)
-        run(directory, 'reject')
+        reject(directory)
         assert not v1.exists() and v2.read_bytes() == damaged
         v1.write_bytes(farstep)
         run(directory, 'recoverSleeve')
@@ -1189,7 +1232,7 @@ with TemporaryDirectory() as directory:
         damaged = signed(raw + pack('<II', 0x200099, value))
         v1.unlink(missing_ok=True)
         v2.write_bytes(damaged)
-        run(directory, 'reject')
+        reject(directory)
         assert not v1.exists() and v2.read_bytes() == damaged
         v1.write_bytes(sleeve)
         run(directory, 'recoverSupper')
@@ -1207,7 +1250,7 @@ with TemporaryDirectory() as directory:
         damaged = signed(raw + pack('<II', 0x20009b, value))
         v1.unlink(missing_ok=True)
         v2.write_bytes(damaged)
-        run(directory, 'reject')
+        reject(directory)
         assert not v1.exists() and v2.read_bytes() == damaged
         v1.write_bytes(supper)
         run(directory, 'recoverBread')
@@ -1226,7 +1269,7 @@ with TemporaryDirectory() as directory:
         damaged = signed(raw + pack('<II', 0x20009d, value))
         v1.unlink(missing_ok=True)
         v2.write_bytes(damaged)
-        run(directory, 'reject')
+        reject(directory)
         assert not v1.exists() and v2.read_bytes() == damaged
         v1.write_bytes(ashbank)
         run(directory, 'recoverPost')
@@ -1248,7 +1291,7 @@ with TemporaryDirectory() as directory:
         damaged = signed(raw + pack('<II', 0x20009f, value))
         v1.unlink(missing_ok=True)
         v2.write_bytes(damaged)
-        run(directory, 'reject')
+        reject(directory)
         assert not v1.exists() and v2.read_bytes() == damaged
         v1.write_bytes(post)
         run(directory, 'recoverRoll')
@@ -1258,10 +1301,10 @@ with TemporaryDirectory() as directory:
     future = signed(raw + pack('<II', 0x20009f, tested | 1 << 27))
     v1.unlink()
     v2.write_bytes(future)
-    run(directory, 'reject')
+    reject(directory)
     assert not v1.exists() and v2.read_bytes() == future
     v1.write_bytes(post)
-    run(directory, 'reject')
+    reject(directory)
     assert v1.read_bytes() == post and v2.read_bytes() == future
     print("PASS Abbey damage and future records alone and beside the 1.55 traveler")
 
@@ -1274,7 +1317,7 @@ with TemporaryDirectory() as directory:
         damaged = signed(raw + pack('<II', 0x200095, value))
         v1.unlink(missing_ok=True)
         v2.write_bytes(damaged)
-        run(directory, 'reject')
+        reject(directory)
         assert not v1.exists() and v2.read_bytes() == damaged
         v1.write_bytes(trestle)
         run(directory, 'recoverFarstep')
@@ -1558,8 +1601,8 @@ with TemporaryDirectory() as directory:
         v1.write_bytes(original)
         v2.write_bytes(signed(protected))
         try:
-            run(directory, 'reject')
-        except subprocess.CalledProcessError:
+            reject(directory)
+        except (subprocess.CalledProcessError, RuntimeError):
             print("Unexpected admission or status for",protected[-16:].hex(),file=sys.stderr)
             raise
         assert v1.read_bytes() == original
@@ -1815,7 +1858,8 @@ for fields in (
         bank = Path(directory)/"dawn-0-0.save"
         bad = signed(seed[:-4]+pack(f"<{len(fields)}I",*fields))
         bank.write_bytes(bad)
-        run(directory,"reject")
+        # This fixture deliberately uses a fresh folder for every input.
+        run(directory, "reject")
         assert bank.read_bytes()==bad and not (Path(directory)/"dawn-0-1.save").exists()
 
 # A real 0.59 walk, a red flag on clear land and a save at the future kiln.

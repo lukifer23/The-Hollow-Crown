@@ -89,6 +89,10 @@ if (( status == 0 )); then
     echo "PASS $total routes and checks in ${#jobs[@]} jobs"
 fi
 migration_start=$SECONDS
+# A direct diagnostic run includes fresh launches for damaged banks too.
+if (( !shared )); then
+    set -- --separate "$@"
+fi
 python3 tests/migration.py "$@"
 echo "Migration finished in $((SECONDS - migration_start)) seconds"
 exit "$status"
