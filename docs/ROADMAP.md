@@ -2,6 +2,8 @@
 
 [Handoff](HANDOFF.md) · [Released journeys](CHANGELOG.md) · [Earlier plans and moves](archive/roadmaps/README.md) · [Defects](KNOWN_ISSUES.md)
 
+**Now** [Living Roads through 1.75](roadmap/living-roads.md) · **Next** [The Final Forging through 2.0](#the-final-forging) · **Then** [maintenance](#commitments-beyond-the-schedule)
+
 Build for people who want a home, people who want a formidable challenge and people who want both. Keep a serious adventure, a mixed one and a completely silly one in the rotation. Keep consequential peaceful choices and difficult optional combat. Protect discovery without a network, a shared wallet within each traveler, the world clock and the way home.
 
 ## The Dragon Roads now
@@ -68,18 +70,34 @@ This brings one integration check forward from [the Golden Edition](#across-the-
 * **1.46–1.53 · The Far Shore.** A Ship with a Kitchen and a case at sea. In 1.47–1.50 visit a jungle of bells, a desert of clocks, a city on stilts with another case and a walking forest. Map an expedition and face an enemy that changes the terrain. Then Threads Together, The Golden Edition’s full review on each available Tekko, and Home by Supper in Brindlewick. [Earlier chapter details](archive/roadmaps/chapters.md#126-to-153)
 * **1.54–1.62 · The Ashen Kingdom.** [The full optional campaign](roadmap/ashen-kingdom.md), including three connected dungeons, the audience, a reliability release before the palace, two endings, ordinary life afterward, voluntary practice and a full review.
 * **1.63–1.75 · The Living Roads of Avarra.** [Thirteen steps and what moved](roadmap/living-roads.md). Measure the cost of a busier road, then follow a missing wheel all the way to the shop. Give the roads their own people, trade, wildlife, danger and history. Leave room for an uneventful walk. Start after the full Ashen Kingdom review.
-* **1.76–1.83 · Very Small.** A thimble of tea, the cottage at mouse scale, five little towns under the floor, in the grass, at the bakery, inside the bell tower and under the pond. Sasha is a Mountain. Big Again leaves a door open.
-* **1.84 · Safe and Sound, Fourth Time.** Reliability with full interaction coverage.
-* **1.85–1.91 · A Town of Your Own.** Settle and name a valley. Choose, place and paint houses, shops, a school and a harbor. Revisit the art before Its Own Bell and the town’s first festival.
-* **1.92–1.99 · The Moon.** The moon comes down in a field. Five borrowed lights, each with a guardian, a story and a fight that can be resolved by winning the guardian over. The Platinum Edition reviews the whole game on each available handheld. Goodnight, Everybody sends the moon home. [Original briefs](archive/roadmaps/ash.md#163-to-186) · [Current numbers](roadmap/living-roads.md#what-moved)
+
+## The Final Forging
+
+**Living Roads is the final authorized expansion.** Finish all seven priorities, the reliability window and the homecoming through 1.75. Then complete the world already on the handheld. Each addition must address a demonstrated problem in an existing experience. Record who benefits, what it connects, a simpler alternative, measured cost and how to verify it. Resolve visible promises here in Avarra.
+
+[Acceptance register, dependencies and release gates](roadmap/forging.md) · [Optional action](roadmap/action.md) · [What was shelved and why](archive/deferred-expansions/README.md)
+
+| Releases | Result |
+|---|---|
+| 1.76–1.77 | The Adventurer’s Ledger. Census, baseline and prioritized gaps. |
+| 1.78–1.81 | The World Remembers and The Living Kingdom. Follow consequences through work, travel, weather and everyday life. |
+| 1.82–1.84 | The Chronicler’s Review and The Bonds of Avarra. Consistent voices, friends and satisfying conclusions in any valid order. |
+| 1.85–1.87 | The Hero’s Journey. Meaningful builds, magic, dungeons, hard optional encounters and endgame. |
+| 1.88–1.89 | The Craftsman’s Review. A living economy, professions and a reason to come home. |
+| 1.90–1.91 | The Traveler’s Compass. From a first morning to a return months later. |
+| 1.92–1.94 | The Artist’s Final Pass. Places, motion, camera, interface and sound. |
+| 1.95–1.96 | The Engineer’s Review. Predictable performance, storage, maintenance and releases. |
+| 1.97 | The Long Road Home. Connected travelers, interrupted sessions, migration and physical endurance. |
+| 1.98–1.99 | Two candidates. Correct, freeze, qualify the final artifacts and rehearse recovery. |
+| 2.0 | **The Hollow Crown — Definitive Edition.** Publish the verified product and close development. |
 
 ## Commitments beyond the schedule
 
-Keep checking [the six acts](lore/campaign.md), the Watch, Nightwardens and other factions, [the road to King’s Rest](archive/roadmaps/capital.md#the-road-to-kings-rest) and both capital outcomes. Continue [the living kingdom and Age of Dawn](archive/roadmaps/dawn.md), producer contracts, farming, quarry and hidden mine, companion care, legendary wildlife, fishing displays and regional workshops. Test the completed world and Another Dawn in separate slots. Preserve [the full late campaign review](archive/roadmaps/review.md#late-campaign-review--play-the-whole-journey) and all unresolved work in the [earlier refinement pass](archive/roadmaps/foundations.md). The last numbered release is a horizon for the schedule.
+**2.0.x is maintenance only.** Correct confirmed defects, save or compatibility issues, installation trouble, significant regressions, inaccurate documentation and justified corrective polish. A major addition requires new explicit owner authorization. No automatic successor or expansion milestones.
 
 ## Decisions still open
 
-Keep [Queen Veska](roadmap/ashen-kingdom.md#the-keeper-of-the-last-fire) and check each artifact against existing lore. Growing absorbs Verdant. Test warmth and radiance as applications of existing knowledge. Storm, other speculative traditions and [larger-scale experiments](archive/roadmaps/review.md#scale-to-investigate) need a distinct purpose. Any future cooperative experiment must first prove inventory custody and reconnection on a real transport. The game stays offline and single-player.
+Use the [six acts](lore/campaign.md), both capital outcomes and the [Ashen choices](roadmap/ashen-kingdom.md) as evidence when closing an arc. Preserve Another Dawn in separate slots. Keep the world offline and single-player. The register tracks remaining decisions, evidence and limits.
 
 ## Earlier section links
 

@@ -35,6 +35,8 @@ The Hollow Crown runs on the Tekko One and on Linux. The game is C, SDL2 and GLE
 
 When extending a system, read the latest source, its [content instructions](CONTENT.md), the [continuity notes](NARRATIVE.md) and its existing route together. Early records describe the limits at that time.
 
+[The Ledger and engineering review](roadmap/forging.md) use this ownership map. Trace compiled identities and actual consumers across build, launcher, input, simulation, display, sound, storage and shutdown before consolidation. Keep generated inventories off the normal game path.
+
 ## Earlier section links
 
 Old bookmarks land beside the file that holds that section. [Full index](archive/architecture/README.md)

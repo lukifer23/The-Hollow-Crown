@@ -6,6 +6,8 @@
 
 [Second handheld, 1.61 playbacks and installation](archive/releases/1.61.md#handhelds) · [Second handheld, 1.60 playbacks and installation](archive/releases/1.60.md#handhelds) · [1.59 isolated runs](archive/releases/1.59.md#handhelds) · [Installed title on original and third](archive/releases/1.59.md#installed-on-the-original-and-third) · [1.59 on the second](archive/releases/1.59.md#installed-on-the-second) · [Installation and recovery](TEKKO.md#what-each-unit-ran)
 
+[Definitive Edition gates](roadmap/forging.md#release-decisions) require a fresh full run on the final candidate after material corrections, plus installation, upgrade and recovery from the exact package.
+
 ## How to check a release
 
 For changed journeys apply [the Compass](roadmap/whole-road.md#the-travelers-compass). Keep a record of handoffs and missing branches. Distinguish a route that knows the answer from a walk using only displayed clues. Inspect live prompts and motion at Tekko size, including muted play, camera turns and re-entry. Compare changed layouts at every supported width and relevant mode on selected scenes. Keep the full journey run at the factory setting. Check dense saves, late frames, storage tails and input costs against a matched baseline.

@@ -62,15 +62,4 @@ Stress deterministic seeds across regions, shifts, weather, rest, jobs, trade, f
 
 ## What moved
 
-[Original sequence](../archive/roadmaps/ash.md#163-to-186). The later work moves together by thirteen releases so that the Ashen ending and review have room, the roads can use their consequences and the small world still gets its own change of scale.
-
-| Previous | Now | Dependency and evidence to keep |
-|---|---|---|
-| 1.54–1.62 | Unchanged | Ashbank through Practice, reliability before the palace and whole-road review afterward. Check both endings and the morning after. |
-| After 1.62 | 1.63–1.75 | The reviewed kingdom supports the road journeys above. Carry the resulting decisions forward. |
-| 1.63–1.70 | 1.76–1.83 | After the reunion, tea at the cottage. Cross floorboards, grass, night bakery, bell tower and pond in 1.77–1.81. Test Sasha is a Mountain at 1.82 and the open door after Big Again at 1.83. |
-| 1.71 | 1.84 | Safe and Sound, Fourth Time. Full interaction sweep and scale, save and return checks only. |
-| 1.72–1.78 | 1.85–1.91 | Found and name the valley. Place, paint, reload and visit houses, shops, school and harbor at 1.86–1.89. Matched pictures for the 1.90 art pass before Its Own Bell. |
-| 1.79–1.86 | 1.92–1.99 | The Moon follows the first festival. Win or befriend each guardian at 1.93–1.97. Replay the whole game on available units at 1.98, the Platinum Edition, before Goodnight, Everybody. |
-
-Keep [Age of Dawn and the wider campaign](../ROADMAP.md#commitments-beyond-the-schedule). Check [the action schedule](action.md) across every move.
+1.54–1.62 retained the entire Ashen campaign. Living Roads took 1.63–1.75 so a busy road can reflect those choices. Its final review and reunion still precede the [Ledger](forging.md). The former 1.76–1.99 expansions and later proposals are [deferred indefinitely](../archive/deferred-expansions/README.md). Carry the player’s decisions, linked replay and reliability work into the existing world.

@@ -2,9 +2,11 @@
 
 **Released** [1.66 · Teeth in the Tall Grass](archive/releases/1.66.md). Long-Road-1.66.tar.gz. 86 stories, 154 journeys. [Eleven white sails](gallery/tooth.md) · [Returning after a break](guide/starting.md#lost-your-place) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
 
+**Finish line** [Living Roads](roadmap/living-roads.md) remains intact through 1.75. [The Final Forging](roadmap/forging.md) then finishes the existing game for 2.0. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
+
 **Next** [1.67 · The Traveler’s Portrait](roadmap/living-roads.md). See the traveler, the companion and what a preparation changes. Try a different approach to the same challenge, then switch back.
 
-**Next action** start with a close view in the journal. Use existing equipment and skill actions, preserve the spare set and measure the cost with a mature traveler. Compare two preparations at [the gate](guide/wheel.md#the-tooth-gate). Confirm cancellation, slot switching and reload.
+**In development** Start then L2 opens the portrait. Check the companion framing, magic lessons, borrowed roll and handheld timings. Keep the [gate](guide/wheel.md#the-tooth-gate) comparison, cancellation, alternate slots and reload. The published package above remains current until qualification.
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

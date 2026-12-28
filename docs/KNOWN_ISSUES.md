@@ -2,6 +2,8 @@
 
 [Handoff](HANDOFF.md) · [Measurements](PERFORMANCE.md) · [Human questions](PLAYTESTING.md)
 
+[Severity and release decisions](roadmap/forging.md#release-decisions) apply now. Fix destructive or blocking defects immediately. Keep unresolved player reports separate from related automated fixes.
+
 ## Open travel reports
 
 The [unaided return walk](PLAYTESTING.md#finding-the-way) is still open, including the first clues for Reed and Andarna. The fixes below cover specific reproductions. A passing recording cannot identify the original wrong turn.

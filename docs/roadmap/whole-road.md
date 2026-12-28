@@ -15,7 +15,7 @@
 
 For each pass keep concise coverage, reproduced problems, fixes, representative comparisons and open questions in the release evidence. A replay that already knows the answer cannot tell us whether someone understood the clue. Follow the [session cards](../PLAYTESTING.md) when invited. Continue independent checks while awaiting feedback.
 
-**Sequencing.** These broaden the two existing reviews. The palace and ordinary morning shipped together in 1.60, followed by [Practice](../guide/practice.md) in 1.61. The return note, guides, paired routes and checks in 1.62 give the next review its starting point. The resulting paths, persistence tests and measured costs feed [Living Roads](living-roads.md) from 1.63. Reuse the checks through its 1.74 review and later campaigns. Preserve [optional action](action.md) in gameplay releases.
+**Sequencing.** These broaden the two existing reviews. The palace and ordinary morning shipped together in 1.60, followed by [Practice](../guide/practice.md) in 1.61. The return note, guides, paired routes and checks in 1.62 give the next review its starting point. The resulting paths, persistence tests and measured costs feed [Living Roads](living-roads.md) from 1.63. Reuse the checks through its 1.74 review and [final qualification](forging.md). Preserve [optional action](action.md) in gameplay releases.
 
 ## The Traveler’s Compass
 
@@ -39,4 +39,4 @@ This is the player experience standard for the five passes above, starting with 
 
 ### Carry it onward
 
-Apply this to the [palace and Practice](ashen-kingdom.md), then require the tested guarantees before [Living Roads](living-roads.md) increases traffic. Keep them through Very Small, A Town of Your Own, the Moon and later work. For each changed journey, demonstrate the ordinary path, a wrong turn, an interruption and an independent choice. Preserve difficult challenges, satisfying peaceful routes and long quiet walks.
+Apply this to the [palace and Practice](ashen-kingdom.md), then require the tested guarantees before [Living Roads](living-roads.md) increases traffic. Keep them through the 1.75 reunion, the final Compass review and maintenance. For each changed journey, demonstrate the ordinary path, a wrong turn, an interruption and an independent choice. Preserve difficult challenges, satisfying peaceful routes and long quiet walks.
