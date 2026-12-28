@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [The Button Ferry](gallery/button.md) | One small sea, four guests and the weight of a raindrop |
 | [What the Bees Ordered](gallery/orders.md) | Two wrong labels, one address press and a piece of sky glass |
 | [For whoever drove](gallery/watch-walk.md) | A quiet turn, a false swing and a flag in the soup |
 | [Room for a dragon](gallery/portrait.md) | Four friends, a spare sword and an arrow through a shepherd’s guard |

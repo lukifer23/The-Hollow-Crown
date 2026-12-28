@@ -322,6 +322,8 @@ void scene(Game *g) {
     if (g->page == TITLE) {
         coverCamera(g);
     }
+    if (buttonCamera(g))
+        return;
     if (cressTalk(g) || greenCamera(g) || cupCamera(g) || pocketsCamera(g) || workCamera(g) || drillCamera(g) || westCamera(g) || caseScene(g))
         return;
     float facing = g->face;
@@ -424,7 +426,7 @@ void scene(Game *g) {
         portrait = true;
     }
     bool sketch = g->page == PLAY &&
-                  ((g->wild.progress && g->wild.subject >= 0) || g->wild.glass || g->wild.road || g->neighbors.glass || g->stag.glass);
+                  ((g->wild.progress && g->wild.subject >= 0) || g->wild.glass || g->wild.road || neighborInView(g) || g->stag.glass);
     if (g->page == PAPER_FLEET) {
         portrait = true;
         boatCamera(g);
@@ -861,6 +863,8 @@ void scene(Game *g) {
     }
     if ((a == WINDMERE || a == BELLWATER || a == FIELD) && g->page != TITLE && g->page != CREATE)
         parcelScene(g);
+    if (a == FIELD && g->page != TITLE && g->page != CREATE)
+        buttonScene(g);
     if ((a == WINDMERE || a == FIELD) && g->page != TITLE && g->page != CREATE)
         roadside(g);
     if (a == WINDMERE || a == BELLWATER)

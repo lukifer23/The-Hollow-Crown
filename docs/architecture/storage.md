@@ -66,6 +66,12 @@ The [schools](magic.md) use 0x200083 before both clocks. Require actual visits a
 
 ## Adding a journey word
 
+## The Button Ferry
+
+Format 29 adds optional tag `0x2000b9`. Low four bits record who landed. Bits 4–6 count trips. [The first waiting passenger](../../src/game/button.c) always boards, joined by at most one other. After n trips the first n must all have arrived and no more than 2n can have landed. A lead alone works before boarding. An older save starts with no crossings. No dependency on the school window.
+
+Land passengers and add the final XP in the same activity save. Keep spool, passenger choice, animation, weather at launch and practice off disk. [Test the full mask](../../tests/buttonchecks.c), partial rewards at the cap, the old schoolyard, replay and [failure at each write step](../../tests/failures.c).
+
 In [save.c](../../src/platform/save.c), append a plain journey word to `JOURNEY_WORDS` in tag order. The list drives the reader, writer and maximum encoded size together. Keep conditional pairs and variable ranges in the explicit counts above `MAX_DATA`. [checkplan.py](../../tests/checkplan.py) checks those counts against the branches. Verify the resulting maximum and an actual densely filled traveler in the capacity tests. Keep every old wire ID, including gaps reserved for damage fixtures.
 
 ## The pear yard

@@ -155,3 +155,5 @@ pennant
 scull
 beeline
 hinges
+plimsoll
+cloudcup

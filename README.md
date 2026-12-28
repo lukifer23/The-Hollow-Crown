@@ -16,9 +16,11 @@ The bellkeeper has been waiting his whole life for this morning. Ask him what wo
 |---|---|---|
 | ![A dragon and rider following a red kite above the mountains](docs/shots/crosswinds/aRedBow.jpg) | ![A clockwork fox on Bobbin’s workbench](docs/shots/pockets/restOfMe.png) | ![Rattlefin sweeps the boards in the drowned theater](docs/shots/footlights/aFanOfReeds.png) |
 
-Follow **88 stories** and meet **156 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The main stories have peaceful ways through. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
+Follow **89 stories** and meet **156 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The main stories have peaceful ways through. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
 
 ## What's new
+
+**1.70 · When the Woods Are Awake.** A goose has drawn a map. Four mice have packed for the voyage. Their boat has four holes in it. [Find the flag](docs/guide/button.md) · [Meet the passengers](docs/gallery/button.md) · [Release checks](docs/archive/releases/1.70.md)
 
 **1.69 · From Mine to Market.** The bees have taken delivery of several bells. Hettie has enough hinges to hang a forest of doors. Where did their orders go wrong? [Find the crates](docs/guide/orders.md) · [Visit the forge](docs/gallery/orders.md) · [Release checks](docs/archive/releases/1.69.md)
 

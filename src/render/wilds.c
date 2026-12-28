@@ -102,10 +102,18 @@ static void badger(const Stand *q, float t, float act, bool asleep) {
     part(q, (V){.17f, .44f, .05f}, hold, .06f, .045f, 6, 0x5f6472);
     part(q, (V){-.17f, .44f, .05f}, proud > .5f ? (V){-.24f, .3f, .1f} : (V){(hold.x + tip.x) * .5f, .28f, .33f}, .06f, .045f, 6, 0x5f6472);
 }
-static void frog(const Stand *q, float up, float t, int i) {
+static void frog(const Stand *q, Beast b, int i) {
     static const Color green[] = {FROGGY, 0x6d9c45, 0x97c255, 0x5c8c50, 0xb0b84a};
     Color c = green[i % 5];
-    float air = clamp(up * 5, 0, 1), sing = fmaxf(0, sinf(t * 1.7f + i * 2.2f)) * (1 - air);
+    float air = clamp(b.up * 5, 0, 1), sing = b.throat * (1 - air);
+    if (b.splash > .01f) {
+        float u = 1-b.splash;
+        for (int k = 0; k < 5; ++k) {
+            float a = k * (2 * PI / 5), d = .19f + .24f * u;
+            V p = {d * sinf(a), .024f + .208f * sinf(PI*u), d * cosf(a)};
+            part(q, p, (V){p.x,p.y+.05f,p.z}, .025f*b.splash, .014f, 5, 0xb7f7ff);
+        }
+    }
     part(q, (V){0, .1f, -.13f}, (V){0, .14f, .04f}, .09f, .14f, 8, c);
     part(q, (V){0, .14f, .04f}, (V){0, .16f, .15f}, .14f, .08f, 8, c);
     part(q, (V){0, .09f, .06f}, (V){0, .11f, .16f}, .1f + .05f * sing, .06f + .06f * sing, 7, FROGBELLY);
@@ -165,9 +173,9 @@ static void fox(const Stand *q, float phase, float pace, float act, float t) {
         tri(top, back, r, SNOWSHADE);
     }
 }
-static void pig(const Stand *q, float phase, float pace, bool baby, bool sitting, float t) {
+static void pig(const Stand *q, float phase, float pace, bool baby, float sitting, float t) {
     Color c = baby ? PIGLET : BRISTLE;
-    float drop = sitting ? -.1f : 0, sniff = .02f * sinf(t * 7);
+    float drop = -.1f * sitting, sniff = .02f * sinf(t * 7);
     fourLegs(q, .11f, .2f, .2f, .24f, .042f, phase, pace, c, 0x4f3630);
     part(q, (V){0, .36f + drop * 1.4f, -.3f}, (V){0, .4f + drop * .4f, -.02f}, .13f, .2f, 9, c);
     part(q, (V){0, .4f + drop * .4f, -.02f}, (V){0, .4f, .24f}, .2f, .16f, 9, c);
@@ -349,13 +357,13 @@ static void one(int kind, V at, float yaw_, float k, int i, Beast b, float act, 
         badger(&q, t, act, asleep);
         break;
     case PUDDLE_FROG:
-        frog(&q, b.up, t, i);
+        frog(&q, b, i);
         break;
     case MITTEN_FOX:
         fox(&q, b.phase, b.pace, shy > 0 ? 0 : act, t);
         break;
     case TRUFFLE_PIG:
-        pig(&q, b.phase, b.pace, i > 0, i == count - 1 && i && b.pace < .12f, t + i);
+        pig(&q, b.phase, b.pace, i > 0, i == count - 1 && i ? clamp(1 - b.pace * 4, 0, 1) : 0, t + i);
         break;
     case BUTTON_SQUIRREL:
         squirrel(&q, b.pace, act, t, i);
@@ -368,8 +376,12 @@ static void one(int kind, V at, float yaw_, float k, int i, Beast b, float act, 
     case SAND_SEAL:
         seal(&q, t, act, i);
         break;
-    default:
-        pigeon(&q, b.phase, b.pace, shy, i ? act * (.6f + .4f * sinf(t * 3 + i)) : 0, !i && act > .3f, t);
+    default: {
+        // A ripple of bows goes round the audience, one beak at a time.
+        float curtsy = count > 1 ? fmodf(t * .34f + 1.f - (float)(i - 1) / (count - 1), 1) : 0;
+        float bend = i && curtsy < .38f ? sinf(PI * curtsy / .38f) : 0;
+        pigeon(&q, b.phase, b.pace, shy, act * bend, !i && act > .3f, t);
+    }
     }
 }
 void neighborScene(const Game *g) {

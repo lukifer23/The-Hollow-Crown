@@ -399,6 +399,14 @@ void updateCamera(Game *g, bool snap) {
         lift = fmaxf(lift, .83f * close);
         orbit = fmaxf(orbit, .512f * close);
     }
+    // From a standing eye the whole chorus could hide behind a cloak.
+    // Only while actually watching. L still goes right down to the bank.
+    if (!g->opt.steady && g->neighbors.looking && !g->fight.conflict &&
+        haunts[g->neighbors.looking - 1].kind == PUDDLE_FROG) {
+        float interested = g->neighbors.act;
+        lift = fmaxf(lift, clamp((.362f - g->pitch) * 4.52f, 0, 1.53f) * interested);
+        orbit = fmaxf(orbit, .46f * interested);
+    }
     // Frame a large resting creature above the traveler's shoulder.
     if (!g->opt.steady && p->area == SPINE) {
         float x = sites[RIME].x - p->x, z = sites[RIME].z - p->z;

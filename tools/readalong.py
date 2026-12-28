@@ -144,6 +144,12 @@ RESTS = {"keeper": {
     "firstString": 6, "copiedString": 6, "oldAddress": 5, "newAddresses": 4,
     "underTheInk": 4, "supperForSix": 6, "firstOrder": 5, "readThePrice": 4,
     "paidInFull": 6, "keptAside": 5, "awayFromThePress": 5
+}, "cloudcup": {
+    "fullCup": 5
+}, "plimsoll": {
+    "littleNotice": 4, "theSurvey": 5, "tinyChart": 6, "lowSide": 4,
+    "readyToGo": 4, "twoOnShore": 5, "littleHelp": 5, "cupAndRug": 3,
+    "theLongRug": 6, "fivePlates": 5
 }, "duckling": {
     "borrowWood": 5, "extraLid": 5, "thirteen": 5, "pipsPlan": 6, "heavySide": 4,
     "tooHot": 3, "ivisRemedy": 6, "feltCap": 3, "levelLid": 6, "twoTaps": 4,

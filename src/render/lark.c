@@ -159,12 +159,31 @@ void larkWindow(V center, bool key, bool lit, bool complete, bool close) {
     oval(m, -51, 10, 2, 2, .078f, 0xfff7aa);
 }
 
+// A signature small enough to fit beside the key. The four scarf
+// colors run in queue order, the same way round on either crossing.
+static void ferryMarks(Print slate) {
+    oval(slate, 135, 26, 24, 24, .023f, 0xffd262);
+    oval(slate, 135, 26, 20, 20, .029f, 0xd78649);
+    for (int i = 0; i < MICE; ++i) {
+        oval(slate, 135 + (i & 1 ? 7 : -7), 26 + (i & 2 ? -7 : 7), 4, 4, .034f, 0x263747);
+        float u = 122 + (i % 2) * 24;
+        float v = -16 - i * 16;
+        Color chalk = passengers[i].scarf;
+        oval(slate, u, v, 7, 6, .022f, chalk);
+        for (int k = -1; k <= 1; k += 2)
+            oval(slate, u + 5 * k, v + 8, 2.5f, 3, .026f, chalk);
+        oval(slate, u, v + 10, 2.5f, 3.5f, .026f, chalk);
+    }
+}
+
 // The seven pupils sign below their teacher's mark. Their colored
 // fingerprints replace the seven pale tally marks when the eighth light wakes.
 void schoolDrawing(const Save *p) {
     bool done = (p->lark & EIGHTH_LIGHT) != 0;
     bool hasKey = (p->lark & BOTH_TRACES) == BOTH_TRACES;
     Print slate = sheet((V){-5.47f, 2.037f, 2.8f}, 1, WEST_SLATE);
+    if (done && picnicReady(p->picnic))
+        ferryMarks(slate);
     if (hasKey) {
         for (int j = 0; j < 3; j++) {
             float r = 66 + 8 * j;

@@ -30,6 +30,8 @@ void cmd(Cmd c) {
         fprintf(trace, "%.9g %.9g %u %u %.9g %.9g\n", c.x, c.z, c.held, c.hit, c.turn, c.tilt);
     int before = g.p.gold, page = g.page, station = g.shop;
     step(&g, c);
+    if (g.page == PLAY && g.neighbors.glass)
+        assert(neighborInView(&g));
     // Gross flows matter for pricing. A reload at the title screen
     // does not count as receiving all of the traveler's current coins.
     if (trace && page >= PLAY) {

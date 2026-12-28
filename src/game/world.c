@@ -1144,6 +1144,10 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
                 for (int i = CART_HIGH; i <= CART_LOW; ++i)
                     if (i != except && box(x, z, sites[i].x, sites[i].z, .81f, 1.3f, r))
                         return true;
+            // Willowwood lies outside the central fixture list below.
+            if (x < -120 && except != BUTTON_TUB && height <= 1.09f &&
+                box(x, z, TUB_X, TUB_Z, 2.51f, 2.17f, r))
+                return true;
             if (countryObstruction(x, z, r, height, except == CAMERA_RAY))
                 return true;
             if (fabsf(x) > 66 || fabsf(z - 24) > 66)

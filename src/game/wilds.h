@@ -23,4 +23,5 @@ typedef struct {
 typedef struct {
     Point at;
     float yaw, up, pace, phase; // Walking is worked out from the places, a moment apart
+    float throat, splash; // One call, one landing. Drawn, never saved.
 } Beast;

@@ -88,8 +88,9 @@ void reachByGuide(int site) {
     bool tender = site == SALT_TENDER; // After lighting both lamps
     bool boat = site == OSIER_STEPS; // Once the bell's been talked about
     bool chair = site == VISITOR_CHAIR + 3; // Once there's been a last meeting
+    bool ferry = site == BUTTON_TUB;
     bool guest = site == DAY_OUT + 2 || site == SUPPER_GUEST; // Down for the day
-    assert((actorIndex(site) >= 0 || cup || chair || guest || bank || lamp || wing || court || stand || lift || trail || barge || hill || door || two || boat || cord || tender) &&
+    assert((actorIndex(site) >= 0 || cup || chair || guest || bank || lamp || wing || court || stand || lift || trail || barge || hill || door || two || boat || cord || tender || ferry) &&
            sites[site].area == FIELD);
     Game walk={0};
     Save p={.hp=100,.x=0,.z=-27,.flags=HEARD|ARMED|PRINTS|WOOD,.weapon=SWORD,
@@ -152,6 +153,10 @@ void reachByGuide(int site) {
             resume(&walk, after);
             followSpot(&walk, site);
             assert(goal(&walk)->site == site);
+        } else if (ferry) {
+            copyLead(&walk, Q_BUTTON);
+            trackQuest(&walk, Q_BUTTON);
+            assert(goal(&walk)->site == site && valid(&walk.p));
         } else if (cup || door || bank || two) { // From the map, or from the notice on the board
             followSpot(&walk, site);
             assert(goal(&walk)->site == site);
@@ -195,7 +200,12 @@ void reachByGuide(int site) {
         followNeedle(&walk,site,-1);
         assert(nearest(&walk)==site);
         step(&walk,(Cmd){.hit=A,.held=A});
-        if (barge || site == TOLL_STAIR) {
+        if (ferry) {
+            assert(walk.page == BUTTON_PAGE && walk.tub.mode == PLIMSOLLS_MAP && !walk.p.riding);
+            step(&walk, (Cmd){.hit = B});
+            assert(walk.page == PLAY && walk.p.tracked == Q_BUTTON && !walk.p.picnic &&
+                   nearest(&walk) == site && valid(&walk.p));
+        } else if (barge || site == TOLL_STAIR) {
             assert(walk.page == PLAY && walk.p.area == UNDERFAIR && !walk.p.riding &&
                    valid(&walk.p));
             assert(walk.p.amber & SAW_FAIR);

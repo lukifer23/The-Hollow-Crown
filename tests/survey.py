@@ -61,6 +61,17 @@ _rooms = re.findall(r"\[([A-Z_]+)\] = \{\"[^\"]+\", [\d.]+f?, [\d.]+f?, true\}",
 _places = re.findall(r"^ *\[([A-Z_]+)\] = \{\"[^\"]+\", [\w.]+, [\w.]+, (?:true|false)\}", Path("src/game/sites.c").read_text(), re.M)
 _drawn = set(re.findall(r"\bcase ([A-Z_]+):", Path("src/render/plans.c").read_text()))
 _named = Path("src/render/plans.c").read_text()
+# A symbol or a way out does not supply the description at the right.
+# Match complete arms of the room switch. Adjacent case labels can share one.
+_sheet = _named.split("void underMap(", 1)[1].split("    switch (p->area) {", 1)[1]
+_arms = re.split(r"^        break;", _sheet, flags=re.M)
+_described = set()
+for _arm in _arms:
+    _ids = re.findall(r"^    case (\w+):", _arm, re.M)
+    if _ids:
+        assert re.search(r"\bline\s*=(?!=)", _arm), ("Missing map description", _ids)
+        _described.update(_ids)
+assert "DRAGON_HOUSE" in _described
 _lost = [r for r in _rooms if r not in _drawn and r != "VAULT" and f"area == {r}" not in _named]
 assert not _lost and len(_rooms) > 40, _lost
 # And it isn't any good unless the page opens. Everywhere that isn't open country has to be on one

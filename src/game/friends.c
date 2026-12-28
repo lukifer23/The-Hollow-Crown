@@ -355,7 +355,8 @@ static void walkWith(const Game *g, Party *a, int kind, Point origin) {
         }
     }
     bool pointing = b->still > (kind == HARE ? 24 : 44) &&
-                    companionGlance(g, kind + FIND_REED, b->x, b->z, &heading);
+                    (companionGlance(g, kind + FIND_REED, b->x, b->z, &heading) ||
+                     watchNeighbor(g, kind + FIND_REED, b->x, b->z, &heading));
     float speed = b->still > 74 || pointing ? .048f : .196f;
     float turn = clamp(remainderf(heading - b->yaw, 2 * PI), -speed, speed);
     b->yaw = remainderf(b->yaw + turn, 2 * PI);
@@ -400,7 +401,9 @@ void follow(Game *g) {
                          .z = k == HARE ? sites[BURROW].z : -1.11,
                          .yaw = PI};
         } else if (following(p, k) && (outside(p->area) || p->area == HOME || p->area == INN ||
-                                       p->area == SCHOOLROOM || (p->area == SNOW_FAIR && p->braid))) {
+                                       p->area == SCHOOLROOM || (p->area == SNOW_FAIR && p->braid) ||
+                                       // A bellwing can follow the raft over the water. The palace is still indoors.
+                                       (k == BELLWING && p->area == KINGS_REST))) {
             walkWith(g, a, k, origin);
         } else
             b->active = false;

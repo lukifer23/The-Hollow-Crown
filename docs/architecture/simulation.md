@@ -46,6 +46,14 @@ Add another road only after checking shared people, anchor clearance, visibility
 
 The [address press](../../src/game/addresses.c) by the forge takes space in the lane. [Check the residents’ walks](../../tests/livingday.c) against the press and the chairs that appear after the homecoming, including turns at the end of a shift and in rain. The [walking guide](../../src/game/directions.c) invalidates its route when the table appears and checks the bends and shortcuts around it. [Return from an older seat](../../tests/table.c) as well as arriving from the road.
 
+## Watching the neighbors
+
+[The watching rule](../../src/game/wilds.c) uses the current observation, a nearby companion and a clear sight line. Give an action, fight, drawn weapon, walking lights or track priority. Turn a head without moving the feet. Sasha needn’t cross a rock to take notice. Cinder may follow the raft to the streets, with the palace still off limits. The middle pigeon circles near the center, the others keep angular separation. Mother pig brakes before the rest and checks the rear. Test both with and without company in [neighbors.c](../../tests/neighbors.c).
+
+Clear the close view before each subject search and when placing wildlife after travel. Keep the local shyness timers. The lens, roof, traveler and prompts all use `neighborInView`, which checks the one-based index and the area before any lookup. [Compare the street view](../gallery/button.md#back-in-brindlewick).
+
+[Plimsoll’s boat](../../src/game/button.c) runs on the action floor for 148 ticks per crossing. Freeze the weather for that load. Change the visible weight of the cup in rain and use the same signed balance for the tilt, text, sound, help and decision to sail. Keep [the close view](../../src/render/picnic.c) separate from the schoolyard. A landing is the first durable step. B before landing leaves that load at the start. [Save limits](storage.md#the-button-ferry).
+
 ## The Tooth Gate
 
 [The watch](../../src/game/ironwatch.c) uses three existing enemy slots local to the gap. One whistle orders turns. Its receiver needs range, a clear view and room on screen to begin a tell. A missed turn passes on after 132 ticks. During the last 34 ticks of a handoff, a clean hit on the receiver buys 72 ticks of rest. The [shield](../../src/game/ironwatch.c) tests the direction and the actual line to the shooter. Reuse weapon, magic, guard, contact, damage and recovery. Never let recoil push a sentinel through the line.

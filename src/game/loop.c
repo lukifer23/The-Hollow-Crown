@@ -366,6 +366,10 @@ static void menu(Game *g, Cmd c) {
         braidInput(g, c);
         return;
     }
+    if (g->page == BUTTON_PAGE) {
+        buttonInput(g, c);
+        return;
+    }
     if (g->page == PARCEL_PAGE) {
         parcelInput(g, c);
         return;
@@ -1314,7 +1318,8 @@ static void waitItsTurn(Game *g) {
 // These activities have continuous movement or timed guards despite
 // owning their own pages. Live pacing and benchmark labels must agree.
 bool onActionFloor(const Game *g) {
-    return (g->page == HAUL_PAGE && g->haul.mode == HURTLING) ||
+    return (g->page == BUTTON_PAGE && g->tub.mode == CAST_OFF) ||
+           (g->page == HAUL_PAGE && g->haul.mode == HURTLING) ||
            (g->page == PALACE_PAGE && g->palace.mode == GLOVE_FIGHT) ||
            (g->page == FURNACE_PAGE && (g->furnace.mode == RAM_RUN || g->furnace.mode == JIG_HEAT)) ||
            (g->page == GREY_PAGE && g->grey.mode == GREY_RUN) ||
@@ -1342,7 +1347,9 @@ void controllerAway(Game *g) {
     } else if (g->page == ROOT_RUN && g->leaf.state == CARVING) {
         g->leaf.state = FOLDED;
     } else if (onActionFloor(g)) {
-        if (g->page == HAUL_PAGE)
+        if (g->page == BUTTON_PAGE)
+            g->page = PLAY;
+        else if (g->page == HAUL_PAGE)
             g->haul.mode = YARD_REST;
         else if (g->page == PALACE_PAGE)
             g->palace.mode = GLOVE_BREAK;

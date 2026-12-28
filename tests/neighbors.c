@@ -74,6 +74,101 @@ static void watch(int spot, const char *frame, const char *closer) {
     assert(wildNoted(&g.p, h->kind) && wildCount(&g.p) == had + 1 && g.p.xp > xp && research(&g.p, LEAF_BADGER + h->kind) == FIELD_NOTE && valid(&g.p));
     pauseSteps(20);
 }
+static void waitForWeather(bool wind) {
+    strollTo(WEATHER_SEAT);
+    for (int i = 0; i < 20; ++i) {
+        use(WEATHER_SEAT);
+        assert(g.page == PLAY);
+        Weather w = weatherAt(&g.p);
+        if (wind ? w.wind > .8f && w.rain < .1f : w.rain >= .6f)
+            return;
+    }
+    assert(0 && "No change in weather");
+}
+
+// Follow Sasha on a detour. Leave the current task alone all the
+// way through field research, a change of weather and four landings.
+void cloudWalk(void) {
+    assert(g.page == PLAY && g.p.area == FIELD && (g.p.pets & WALKIES));
+    int quest = g.p.tracked;
+    assert(quest == Q_RIVER);
+    waitForWeather(true);
+    const int spot = 5;
+    Point at = haunts[spot].at, by;
+    assert(haunts[spot].kind == PUDDLE_FROG && spotBy(&g, spot, 4.75f, &by));
+    trailTo(by.x, by.z);
+    look(at.x, at.z, .08f);
+    int replies = 0, high = 0, wags = 0, splash = 0;
+    assert(weatherAt(&g.p).rain > .95f);
+    for (int i = 0; i < 480; ++i) {
+        Cmd watch = {.held = i >= 290 ? L : 0};
+        cmd(watch);
+        if (i == 194)
+            mark("bankWide");
+        if (i == 377)
+            markHeld("bankClose", watch);
+        if (i > 290 && !splash && beastAt(&g, spot, 0).splash > .57f) {
+            markHeld("riverDrop", watch);
+            splash = 1;
+        }
+        float yaw;
+        if (watchNeighbor(&g, FIND_DOG, g.pets.dog.x, g.pets.dog.z, &yaw)) {
+            if (++replies == 12)
+                mark("atTheBank");
+            wags += g.pets.dog.happy == 36;
+            if (i > 158 && beastAt(&g, spot, 0).up > .48f && !high) {
+                mark("answerBack");
+                high = 1;
+            }
+        }
+    }
+    assert(high && replies > 120 && splash && wags >= 40 && wags < replies);
+    assert(wildNoted(&g.p, PUDDLE_FROG));
+    pauseSteps(16);
+    waitForWeather(false);
+    mark("weatherTurn");
+    strollTo(BUTTON_TUB);
+    assert(weatherAt(&g.p).rain > .25f && !g.p.picnic);
+    mark("wetFlag");
+    for (int i = 0; i < g.wild.count; ++i) {
+        Animal a = g.wild.animal[i];
+        if (dist(a.at.x - TUB_X, a.at.z - TUB_Z) < 8)
+            assert(!solid(FIELD, a.at.x, a.at.z, kinds[homeOf(&g.wild, i)->kind].radius));
+    }
+    use(BUTTON_TUB);
+    assert(g.page == PLAY && hasLead(&g.p, Q_BUTTON) && g.p.tracked == quest);
+    use(BUTTON_TUB);
+    assert(g.page == BUTTON_PAGE);
+    int xp = g.p.xp;
+    for (int i = 0; i < MICE; ++i) {
+        press(A);
+        assert(g.tub.mode == AT_THE_QUAY && g.tub.pilot == i && g.tub.wet);
+        int load = passengers[i].weight;
+        for (int k = 0; k < load; ++k)
+            press(RIGHT);
+        if (i == TEACAKE) {
+            press(A);
+            assert(g.tub.lean && listToRight(&g.tub) == -1);
+            pauseSteps(27);
+            mark("fullCup");
+            press(RIGHT);
+        }
+        assert(!listToRight(&g.tub));
+        press(A);
+        pauseSteps(69);
+        if (i == TEACAKE)
+            mark("rainBoat");
+        pauseSteps(ALL_ASHORE - g.tub.age);
+        assert(g.tub.mode == AT_FAR_BANK && seatsTaken(g.p.picnic) == i + 1);
+    }
+    assert(g.p.picnic == 0x4f && g.p.xp == xp + 80);
+    press(B);
+    resumeTrip();
+    assert(g.page == PLAY && g.p.picnic == 0x4f && g.p.tracked == quest && (g.p.pets & WALKIES) &&
+           wildNoted(&g.p, PUDDLE_FROG));
+    puts("PASS Sasha, the frogs, a full cup and four trips without changing our story");
+}
+
 void neighborsWalk(void) {
     assert(!wildCount(&g.p));
     watch(29, "crownPigeons", "pigeonBow");
@@ -88,6 +183,23 @@ void neighborsWalk(void) {
     watch(16, "buttonSquirrels", "buttonFound");
     ringFor(MAP_BLACKROOT);
     watch(12, "trufflePigs", "lastPiglet");
+    // Stay for the youngest. Keep time in the field, including the turn.
+    {
+        int wait = 0;
+        while (wait++ < 1020) {
+            Cmd close = {.held = L};
+            cmd(close);
+            float phase = fmodf((g.tick * DT + 12 * 7.3f) * .38f, 2 * PI);
+            if (phase > 1.52f && phase < 1.54f) {
+                markHeld("countingSnouts", close);
+                break;
+            }
+        }
+        assert(wait < 1020 && g.neighbors.glass && g.neighbors.looking == 13);
+        for (int i = 0; i < 106; ++i)
+            cmd((Cmd){.held = L});
+        markHeld("caughtUp", (Cmd){.held = L});
+    }
     ringFor(MAP_VALE);
     travelTo(bellSite(MAP_VALE)); // Round the front of the houses
     travelTo(IVI_FRAMES);
@@ -95,6 +207,7 @@ void neighborsWalk(void) {
     use(IVI_FRAMES);
     pauseSteps(20);
     mark("sixFrames");
+    assert(!g.neighbors.glass && !g.neighbors.looking && !neighborInView(&g));
     // Only two empty ones. The needle goes to each in turn.
     use(IVI_FRAMES);
     assert(g.page == PLAY && wildCount(&g.p) == 6);
@@ -161,7 +274,152 @@ static void refuse(int kind, unsigned note, unsigned frames, const Save *full) {
         fprintf(stderr, "Kind %d with %x and frames %u should not be possible\n", kind, note, frames);
     assert(!validWilds(&p) && !valid(&p));
 }
+static void company(int spot, int pet) {
+    const Haunt *h = haunts + spot;
+    Save p = beside(spot, DAY_TICKS / 4);
+    p.flags |= pet == HARE ? REED : COMPANION;
+    assert(valid(&p) && following(&p, pet));
+    resume(&g, p);
+    int looks = 0, replies = 0;
+    for (int i = 0; i < 500; ++i) {
+        step(&g, (Cmd){0});
+        Buddy *guest = &g.party.pet[pet];
+        float bearing;
+        if (!guest->active || !watchNeighbor(&g, pet + FIND_REED, guest->x, guest->z, &bearing))
+            continue;
+        assert(g.neighbors.looking == spot + 1 && h->area == g.p.area);
+        looks += fabsf(remainderf(guest->yaw - bearing, 2 * PI)) < .14f;
+        Beast with = beastAt(&g, spot, 0);
+        guest->active = false;
+        Beast away = beastAt(&g, spot, 0);
+        guest->active = true;
+        assert(with.at.x == away.at.x && with.at.z == away.at.z);
+        replies += fabsf(remainderf(with.yaw - away.yaw, 2 * PI)) > .07f;
+    }
+    printf("Friend %d at %d, %d looks and %d answers\n", pet, spot, looks, replies);
+    assert(looks && replies && wildNoted(&g.p, h->kind) && valid(&g.p));
+    if (pet == BELLWING) {
+        // The raft doesn't grant a new permission to come along.
+        p.resting |= 1 << BELLWING;
+        assert(valid(&p));
+        resume(&g, p);
+        stand(180, 0);
+        assert(!g.party.pet[BELLWING].active && !following(&g.p, BELLWING));
+        p.resting = 0;
+        p.flags &= ~COMPANION;
+        assert(valid(&p) && watchesTown(&p));
+        resume(&g, p);
+        assert(!g.party.pet[BELLWING].active);
+        p.flags |= COMPANION;
+        p.area = LONG_HALL;
+        p.x = p.z = 0;
+        assert(valid(&p));
+        resume(&g, p);
+        assert(following(&g.p, BELLWING) && !g.party.pet[BELLWING].active);
+    }
+}
+
+static void answerBack(void) {
+    // These court positions used to put two crowns on top of one another.
+    const int stops[] = {1508, 10402, 9222, 8638, 9628};
+    for (int i = 0; i < COUNT(stops); ++i) {
+        int spot = 27 + i;
+        assert(haunts[spot].kind == CROWN_PIGEON);
+        resume(&g, beside(spot, DAY_TICKS / 4));
+        for (int k = 0; k <= 2; ++k) {
+            g.tick = stops[i];
+            g.neighbors.looking = spot + 1;
+            g.neighbors.act = k * .5f;
+            Beast a[HERD];
+            for (int n = 0; n < haunts[spot].count; ++n) {
+                a[n] = beastAt(&g, spot, n);
+                assert(isfinite(a[n].yaw));
+                for (int j = 0; j < n; ++j)
+                    assert(dist(a[n].at.x - a[j].at.x, a[n].at.z - a[j].at.z) > .7f);
+            }
+        }
+    }
+    const int frogs = 3;
+    assert(haunts[frogs].kind == PUDDLE_FROG);
+    Save watcher = beside(frogs, MINUTE_TICKS * (6 * 60 + 50));
+    int wet = 0, answer = 0, drops = 0;
+    for (int tick = 0; tick < 150; tick += 3) {
+        watcher.sunrises = 3;
+        resume(&g, watcher);
+        assert(!weatherAt(&g.p).rain);
+        g.tick = tick;
+        g.neighbors.looking = frogs + 1;
+        g.neighbors.act = 1;
+        Beast plain = beastAt(&g, frogs, 0);
+        assert(!plain.splash);
+        g.p.sunrises = 0;
+        assert(weatherAt(&g.p).rain > .5f);
+        Beast shower = beastAt(&g, frogs, 0);
+        wet += shower.up > plain.up + .04f;
+        drops += shower.splash > .1f;
+        g.p.sunrises = 3;
+        g.p.pets = WALKIES | (MET_PET << SASHA_PET) | (BEST_OF_FRIENDS << (BOND + 3 * SASHA_PET));
+        g.p.flags |= DEED;
+        assert(validPets(&g.p));
+        g.pets.dog.x = g.p.x;
+        g.pets.dog.z = g.p.z;
+        float yaw = 0;
+        g.target = -1;
+        assert(watchNeighbor(&g, FIND_DOG, g.p.x, g.p.z, &yaw));
+        assert(!watchNeighbor(&g, FIND_REED, g.p.x, g.p.z, &yaw));
+        Beast leap = beastAt(&g, frogs, 0);
+        answer += leap.up > plain.up + .04f;
+        g.pets.dog.x += 7;
+        assert(beastAt(&g, frogs, 0).up == plain.up);
+        g.pets.dog.x = g.p.x;
+        g.target = BUTTON_TUB;
+        assert(beastAt(&g, frogs, 0).up == plain.up);
+        g.target = -1;
+        g.next.lights = 3;
+        assert(!watchNeighbor(&g, FIND_DOG, g.p.x, g.p.z, &yaw));
+        assert(beastAt(&g, frogs, 0).up == plain.up);
+    }
+    assert(wet && drops && answer);
+    puts("PASS all five royal courts, shower, landing, Sasha and the lighted path");
+}
+// A close look used to keep the camera after the subject was gone.
+// Exercise the actual release, displacement by another sketch, and
+// the first view in a different place before there is time to walk.
+static void lowerGlass(void) {
+    resume(&g, beside(12, DAY_TICKS / 4));
+    stand(60, L);
+    assert(neighborInView(&g) && g.neighbors.looking == 13);
+    step(&g, (Cmd){0});
+    assert(!g.neighbors.glass && g.neighbors.looking == 13);
+    stand(6, L);
+    assert(neighborInView(&g));
+    g.wild.subject = 0;
+    assert(!studyNeighbors(&g, (Cmd){.held = L}));
+    assert(!g.neighbors.glass && !g.neighbors.looking && !g.neighbors.act);
+    g.wild.subject = -1;
+    stand(6, L);
+    assert(neighborInView(&g));
+    g.p.area = FIELD;
+    assert(!neighborInView(&g));
+    placeWildlife(&g);
+    assert(!g.neighbors.glass && !g.neighbors.looking && !g.neighbors.act);
+    g.neighbors.glass = true;
+    assert(!neighborInView(&g));
+    g.neighbors.looking = HAUNTS + 1;
+    assert(!neighborInView(&g));
+    resume(&g, beside(12, DAY_TICKS / 4));
+    stand(60, L);
+    assert(neighborInView(&g));
+    g.p.x += 16;
+    assert(!studyNeighbors(&g, (Cmd){0}));
+    assert(!g.neighbors.glass && !g.neighbors.looking && !g.neighbors.act);
+    puts("PASS lowering L1, another sketch, a new area and leaving the piglets");
+}
 void neighborsChecks(void) {
+    lowerGlass();
+    answerBack();
+    company(8, HARE);
+    company(29, BELLWING);
     enum { NOON = DAY_TICKS / 4, LATE = DAY_TICKS * 5 / 8 }; // The clock starts at six in the morning
     // Wherever they wander they stay on open floor, and there's always somewhere to watch from.
     int each[WILD_KINDS] = {0}, steps = 0;
@@ -177,10 +435,19 @@ void neighborsChecks(void) {
             }
         resume(&g, beside(s, h->kind == BROOM_BADGER ? LATE : NOON));
         assert(valid(&g.p));
+        Beast group[HERD];
         for (int t = 0; t < 3600; t += 7)
             for (int i = 0; i < h->count; i++) {
                 g.tick = t;
                 Beast b = beastAt(&g, s, i);
+                group[i] = b;
+                if (h->kind == TRUFFLE_PIG && i == 1)
+                    assert(dist(b.at.x-group[0].at.x,b.at.z-group[0].at.z) > .99f);
+                for (int j = 0; j < i; ++j) {
+                    Beast prior = group[j];
+                    float flat = dist(prior.at.x - b.at.x, prior.at.z - b.at.z);
+                    assert(dist(flat, prior.up - b.up) > (h->kind == CROWN_PIGEON ? .70f : .20f));
+                }
                 if (solid(h->area, b.at.x, b.at.z, .1f) || dist(b.at.x - h->at.x, b.at.z - h->at.z) > 3) {
                     fprintf(stderr, "%s %d walks into something at %.1f %.1f\n", folio[LEAF_BADGER + h->kind].name, s, b.at.x, b.at.z);
                     abort();

@@ -2,6 +2,8 @@
 
 **Three hundred years without the sun. This morning it rose.** You have time to find out why. You also have time to follow that sheep.
 
+**How do you get four mice across an ocean?** Look for a flag west of Willowwood School. [Plimsoll has a map](guide/button.md).
+
 **What’s that crate doing here?** Try [What the Bees Ordered](guide/orders.md) in Windmere or Bellwater. Bring Talla a piece of sky glass to earn ten coins once the boxes are sorted.
 
 **What have I learned?** Open [Paper boats](guide/watch-walk.md#paper-boats) on your Mastery page. Try a trick, wear a title or carry supper through Owlhold’s practice yard.

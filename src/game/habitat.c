@@ -78,6 +78,11 @@ void surveyDens(Game *g) {
 }
 
 void placeWildlife(Game *g) {
+    // A waybell can change the view before the next study tick.
+    // Keep the shy timers. Only the focus belongs to the old place.
+    g->neighbors.looking = 0;
+    g->neighbors.glass = false;
+    g->neighbors.act = 0;
     g->wild = (Wildlife){.area = g->p.area, .subject = -1, .cell = -2};
     surveyDens(g);
 }

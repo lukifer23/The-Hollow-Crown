@@ -23,6 +23,9 @@ assert 0 < interval <= 2147483647 and parts > 0
 # The Flying Teapot's handle, the cottage boards and the West Yard door.
 pins = {
     "odyssey": [("allFour", -121, "The Starless Isles"), ("herbsHome", 15, "Hillside cottage")],
+    # The flag from the path, then the rope, button and spray in motion.
+    "plimsoll": [("byTheFlag", 0, "Hearthvale"), ("halfway", 0, "Hearthvale")],
+    "cloudcup": [("riverDrop", 0, "Hearthvale"), ("rainBoat", 0, "Hearthvale")],
     # The camera used to cut the wash in half at the hot stone.
     "treasures": [("hotPan", -2, "Emberfall")],
     "yard": [("outToBrock", -45, "The West Yard")],

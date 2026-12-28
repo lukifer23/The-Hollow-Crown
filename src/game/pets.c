@@ -742,6 +742,20 @@ static void yardTick(Game *g, PetsNow *n) {
     n->dog.mood = was == DOG_NAP || was == TUMMY ? SHAKE_DOG : dusk || was == SHAKE_DOG ? STROLL : was == STROLL ? roll < .5f ? SIT_DOG : LIE : was == LIE ? roll < .5f ? DOG_NAP : STROLL : roll < .5f ? LIE : STROLL;
     n->dog.left = n->dog.mood == SHAKE_DOG ? 70 : between(n, 500, 1300);
 }
+// She may have room to turn her head even on a narrow bank where
+// there is no path to her usual place at heel.
+static void listenAtHeel(Game *g, PetsNow *n, bool room) {
+    float heading = g->p.yaw;
+    if (!companionGlance(g, FIND_DOG, n->dog.x, n->dog.z, &heading)) {
+        if (watchNeighbor(g, FIND_DOG, n->dog.x, n->dog.z, &heading)) {
+            float beat = (g->tick * DT + (g->neighbors.looking - 1) * 7.3f) * .42f;
+            if (beat - floorf(beat) < .4f && n->dog.happy < 36)
+                n->dog.happy = 36;
+        } else if (!room)
+            return;
+    }
+    dogTurn(n, heading, .05f);
+}
 static void walkTick(Game *g, PetsNow *n) {
     // Where you were a moment ago is always somewhere that a dog can go.
     const Save *p = &g->p;
@@ -779,16 +793,16 @@ static void walkTick(Game *g, PetsNow *n) {
         float off = dist(sx - n->dog.x, sz - n->dog.z);
         if (off > .35f || n->dog.pace > .2f)
             off = dogStep(n, sx, sz, clamp(.055f * off, .012f, .17f));
-        if (off < .4f) {
-            float heading = p->yaw;
-            companionGlance(g, FIND_DOG, n->dog.x, n->dog.z, &heading);
-            dogTurn(n, heading, .05f);
-        }
+        if (off < .4f)
+            listenAtHeel(g, n, true);
         return;
     }
     float far = dist(p->x - n->dog.x, p->z - n->dog.z);
-    if (far < (p->braid & WALK_CLOSE ? 1.36f : 1.9f))
+    if (far < (p->braid & WALK_CLOSE ? 1.36f : 1.9f)) {
+        if (g->neighbors.looking)
+            listenAtHeel(g, n, false);
         return;
+    }
     // The nearest crumb behind her nose, and then the one after it.
     int best = n->crumb;
     float near = 1e9f;

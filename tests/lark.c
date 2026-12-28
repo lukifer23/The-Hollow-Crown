@@ -34,6 +34,25 @@ static void recallLesson(const char *clue, const char *secret) {
     assert(!"missing the lesson in Story so far");
 }
 
+// Return to the old slate from the west. The story of the window
+// survives the new signatures and the mouse ferry remains selected.
+void newPupils(void) {
+    assert((g.p.lark & EIGHTH_LIGHT) && picnicReady(g.p.picnic) && g.p.area == FIELD);
+    int prev = g.p.lark;
+    trailTo(-124, 83.56f);
+    look(-124, 89, -.044f);
+    inside();
+    trailTo(-3.85f, 3.46f);
+    assert(nearest(&g) == LARK_SLATE);
+    press(A);
+    assert(g.page == TALK && strstr(g.msg, "counted you") && strstr(g.msg, "geography"));
+    mark("fourSmallSignatures");
+    press(B);
+    strollTo(CLASS_EXIT);
+    use(CLASS_EXIT);
+    assert(g.p.area == FIELD && g.p.lark == prev && g.p.tracked == Q_BUTTON && valid(&g.p));
+}
+
 void larkWalk(void) {
     init(&g);
     press(A);

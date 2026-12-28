@@ -18,6 +18,7 @@ Build each step on the preceding work. The right column is evidence to collect, 
 | 1.68 · The Things We’ve Learned | Old teachers recognize practical mastery. Choose a distinction or none. Learn new ways to guard a moving load or guide it to shelter. | Compare decisions and recovery on the same road with ordinary, specialized and mixed preparations. |
 | 1.69 · From Mine to Market | A late shipment connects the forge, an inn and established suppliers. Find out why the wrong goods arrived. | Follow stock, cash, visible workshop improvements and the commission from either end. Interrupt every purchase. |
 | 1.70 · When the Woods Are Awake | Whimsy. A goose with a map, a procession of mice and a button. Watch animals react to rain, companions and one another. | Inspect motion in quiet and busy places with and without sound. Confirm that wildlife, doors and camera stay safe. |
+| 1.70.5 · A Closer Look | Short polish patch for 1.70. Read signs and Ivi’s display, see why the cup is heavy and find the way back on the map. | Compare walking views, first and repeat visits, mute play, world and local maps, previews, pins and arrivals. Keep the 1.71 patrols next. |
 | 1.71 · A Bad Night on the King’s Road | Search for someone overdue. Defend the last cart against two patrols or open the sheltered way. | Recover every passenger by both routes. Vary magic, equipment, company and the order of discoveries. |
 | 1.72 · The Things We Leave Behind | Remember who arrived and who helped. Return to changed work, friendships and invitations. | Compare assisted, declined, late and unseen events, both Ashen endings and a traveler who stayed home. |
 | 1.73 · The Long Way Home | Fit an old map to real landmarks. Decide who will keep a reopened road and whom it serves. | Vary witnesses and clue order. Test both sides of the junction and prove essential access under each outcome. |
@@ -37,6 +38,8 @@ Build each step on the preceding work. The right column is evidence to collect, 
 [The Things We’ve Learned](../guide/watch-walk.md) in 1.68 brings old practice into Owlhold. The wardens count either crossing. [Try the other way](../gallery/watch-walk.md) after supper, then [visit a teacher](../archive/releases/1.68.md) in the course of a normal day.
 
 [From Mine to Market](../guide/orders.md) in 1.69 opens at either wrong address. Copy both labels, correct the press and visit both recipients. The [working press](../gallery/orders.md) and eight orders reward an earlier visit or investment. Keep the [three stops and return prices](../archive/releases/1.69.md) working as the roads change.
+
+[The Button Ferry](../guide/button.md) in 1.70 remembers every landing. A rain-filled cup changes the crossing. The old school register gains four signatures. Keep Plimsoll’s survey in mind for 1.73. Keep the [watching tests](../archive/releases/1.70.md) with and without a companion.
 
 Use [one clock and one receipt](../architecture/simulation.md#a-delivery-on-the-road). At the stall distinguish waiting from unloading. Only the latter pays. Talla’s hooks let the buckets stay behind as a working instrument. Carry the [return cases](../archive/releases/1.64.md) into the next visit. Weather can reveal the smaller cups without gating the delivery.
 

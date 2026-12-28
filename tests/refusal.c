@@ -319,6 +319,7 @@ void returnToHall(void) {
     assert(hasPage(g.index.missing, Q_WHEEL) && !g.p.wheel && !hasLead(&g.p, Q_WHEEL));
     assert(hasPage(g.index.missing, Q_TEETH) && !g.p.drove && !hasLead(&g.p, Q_TEETH));
     assert(hasPage(g.index.missing, Q_ADDRESS) && !g.p.parcels && !hasLead(&g.p, Q_ADDRESS));
+    assert(hasPage(g.index.missing, Q_BUTTON) && !g.p.picnic && !hasLead(&g.p, Q_BUTTON));
     press(UP);
     assert(g.index.ids[g.index.cursor] == Q_KNOCK && !g.p.knock);
     press(UP);

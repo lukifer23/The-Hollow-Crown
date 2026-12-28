@@ -100,6 +100,20 @@ static float ease(float x) {
     x = clamp(x, 0, 1);
     return x * x * (3 - 2 * x);
 }
+// The youngest stops first. The rest notice the gap, wait together
+// and carry on when it closes. The braking ramps have slope <= 1:
+// nobody ever runs backwards. Keep the first snout clear of Mum.
+static float pigTrack(const Haunt *h, int i, float t, float *turn) {
+    float angle = t * .38f, lap = fmodf(angle, 2 * PI);
+    float wait = ease((lap - 1.24f) / .57f);
+    angle -= .37f * wait * (1 - ease((lap - 2.09f) / 1.22f));
+    if (i == h->count - 1)
+        angle -= .78f * ease(lap / 1.2f) * (1 - ease((lap - 1.25f) / .81f));
+    if (turn)
+        *turn = !i ? 1.57f * ease((lap - .98f) / .56f) * (1 - ease((lap - 1.72f) / .64f)) : 0;
+    return angle - (i ? .76f + (i - 1) * .42f : 0);
+}
+
 // Where one of them would be with nobody about.
 static Point stroll(const Haunt *h, int i, float t, float act, float *up) {
     float a = i * 2 * PI / h->count + h->at.x;
@@ -118,8 +132,7 @@ static Point stroll(const Haunt *h, int i, float t, float act, float *up) {
         return turned(h, r * sinf(w), r * cosf(w));
     }
     case TRUFFLE_PIG: {
-        // The last one stops for a flower, every time, and has to run.
-        float lag = i * .42f * (i ? 1 : 0), late = i == h->count - 1 ? .75f * ease(sinf(t * .45f) * 2) : 0, w = t * .38f - lag - late;
+        float w = pigTrack(h, i, t, NULL);
         return turned(h, 1.75f * sinf(w), 1.35f * cosf(w));
     }
     case BUTTON_SQUIRREL: {
@@ -139,12 +152,66 @@ static Point stroll(const Haunt *h, int i, float t, float act, float *up) {
     }
     case SAND_SEAL:
         return turned(h, 1.25f * (i - (h->count - 1) * .5f), .3f * (i % 2));
-    default: { // Pigeons go somewhere, and then can't think why
-        float w = t * .23f + i * 1.9f, near = 1 - .55f * act;
-        return turned(h, near * (.95f * sinf(w * 1.3f) + .3f * sinf(a)), near * (.8f * cosf(w) + .3f * cosf(a)));
+    default: {
+        // One king on the paving stone. Each courtier has room to bow.
+        // The ring tightens when someone stops to look.
+        float step = t * .29f + .45f * sinf(t * .81f);
+        if (!i)
+            return turned(h, .17f * sinf(step), .12f * cosf(step));
+        float arc = 2 * PI / (h->count - 1);
+        float side = arc * (i - .5f) + .08f * sinf(t + i);
+        float w = step + side, r = 1.19f + .11f * sinf(1.6f * t + i) - .17f * act;
+        return turned(h, r * sinf(w), r * cosf(w));
     }
     }
 }
+// A friend can join in only after the traveler stops to watch. Never
+// steer toward an unseen animal, or move a foot off the proven trail.
+static int audience(int kind) {
+    return kind == PUDDLE_FROG    ? FIND_DOG
+           : kind == MITTEN_FOX   ? FIND_REED
+           : kind == CROWN_PIGEON ? FIND_CINDER
+                                  : OWN_FEET;
+}
+static bool settlingIn(const Game *g) {
+    return g->page == PLAY && !g->moving && g->target < 0 && !g->y && !g->fight.conflict &&
+           !g->attack && !g->dodge && !g->shield && !g->p.riding && !g->braid.ahead &&
+           !g->next.lights && !drawing(g);
+}
+bool watchNeighbor(const Game *g, int who, float x, float z, float *heading) {
+    const Neighbors *n = &g->neighbors;
+    if (!n->looking || n->act < .22f || !settlingIn(g))
+        return false;
+    const Haunt *h = haunts + n->looking - 1;
+    if (h->area != g->p.area || who != audience(h->kind) || dist(x - g->p.x, z - g->p.z) > 3 ||
+        !clear(h->area, x, z, h->at.x, h->at.z))
+        return false;
+    if (heading)
+        *heading = atan2f(h->at.x - x, h->at.z - z);
+    return true;
+}
+static bool visitor(const Game *g, const Haunt *h, Point *at) {
+    int who = audience(h->kind);
+    if (who == FIND_DOG) {
+        if (!(g->p.pets & WALKIES))
+            return false;
+        *at = (Point){g->pets.dog.x, g->pets.dog.z};
+    } else {
+        int i = who - FIND_REED;
+        if ((unsigned)i >= PETS || !following(&g->p, i))
+            return false;
+        const Buddy *b = &g->party.pet[i];
+        if (!b->active)
+            return false;
+        *at = (Point){b->x, b->z};
+    }
+    return watchNeighbor(g, who, at->x, at->z, NULL);
+}
+static float turnsTo(Point at, Point from, float yaw, float act) {
+    float to = atan2f(at.x - from.x, at.z - from.z);
+    return yaw + ease((act - .22f) / .78f) * remainderf(to - yaw, 2 * PI);
+}
+
 Beast beastAt(const Game *g, int spot, int i) {
     const Haunt *h = haunts + spot;
     float t = g->tick * DT + spot * 7.3f, act = g->neighbors.looking == spot + 1 ? g->neighbors.act : 0, shy = ease(g->neighbors.shy[spot]), up, was;
@@ -154,7 +221,41 @@ Beast beastAt(const Game *g, int spot, int i) {
     b.pace = clamp(moved * 10 / 1.1f, 0, 1);
     b.yaw = moved > .004f && h->kind != SAND_SEAL && h->kind != BROOM_BADGER ? atan2f(dx, dz) : h->yaw + (h->kind == SAND_SEAL ? .5f * (i - 1) : .2f * i);
     b.phase = t * 9 + i * 1.7f;
+    if (h->kind == TRUFFLE_PIG) {
+        float turn;
+        float w = pigTrack(h, i, t, &turn);
+        b.yaw = h->yaw + atan2f(1.75f * cosf(w), -1.35f * sinf(w)) + turn;
+        b.phase = w * (i ? 38 : 23);
+    }
+    Point guest;
+    bool company = !i && act > .22f && audience(h->kind) != OWN_FEET && visitor(g, h, &guest);
+    if (h->kind == PUDDLE_FROG) {
+        // Out in a shower one call sets off the next. Throats swell in
+        // turn, higher jumps end in a visible splash. A dog at the bank
+        // gets an answering hop from the first frog, even in dry grass.
+        float beat = t * .42f + i * .37f;
+        float u = beat - floorf(beat), wet = weatherAt(&g->p).rain;
+        float call = clamp((u - .70f) / .29f, 0, 1);
+        float answer = company ? ease((act - .22f) / .78f) : 0;
+        b.up += hop(u) * (.29f * wet + .26f * answer) * (1 - shy);
+        b.splash = wet * clamp(1 - (u - .40f) / .17f, 0, 1) * (u >= .40f) * (1 - shy);
+        b.throat = (1 - wet) * fmaxf(0, sinf(t * 1.7f + i * 2.2f)) + wet * sinf(PI * call);
+        if (answer > 0)
+            b.yaw = turnsTo(guest, b.at, b.yaw, answer * ease((u - .37f) * 8) * ease((1 - u) * 8));
+    }
+    if (h->kind == MITTEN_FOX && company) {
+        float ear = fmodf(t * .3f, 1);
+        b.yaw = turnsTo(guest, b.at, b.yaw, act * ease(ear * 12) * ease((.34f - ear) * 12));
+    }
     if (h->kind == CROWN_PIGEON) { // Up, round and down again
+        if (act > 0) {
+            Point royal = stroll(h, 0, t, act, &was);
+            float x = i ? royal.x : g->p.x, z = i ? royal.z : g->p.z;
+            float look = atan2f(x - b.at.x, z - b.at.z);
+            b.yaw += ease(act) * remainderf(look - b.yaw, 2 * PI);
+            if (company)
+                b.yaw = turnsTo(guest, b.at, b.yaw, act);
+        }
         b.up += 1.7f * shy;
         b.pace = fmaxf(b.pace, shy);
     } else if (shy > 0 && h->kind != BROOM_BADGER) {
@@ -253,6 +354,9 @@ bool studyNeighbors(Game *g, Cmd c) {
     Wildlife *w = &g->wild;
     Save *p = &g->p;
     Neighbors *n = &g->neighbors;
+    // Walking out of range or starting another sketch can return
+    // before we look at L1. The old lens belongs to the old subject.
+    n->glass = false;
     n->looking = 0;
     mindBoots(g, c);
     int spot = watching(g), key = -32 - spot;
@@ -290,6 +394,10 @@ bool studyNeighbors(Game *g, Cmd c) {
         if (storyGuide(g) && !g->notice && !n->glass && !wildNoted(p, k))
             note(g, awake ? manners[k].hello : "Fast asleep   /   Come back when it's dark");
     }
+    // A short answer to the first call, only in a shower. Don't
+    // repeat it every time a frog jumps or compete with a reward.
+    if (k == PUDDLE_FROG && w->still == 78 && !g->sound && weatherAt(p).rain > .25f)
+        g->sound = RIBBIT;
     if (w->still == FLOWER_STUDY && !wildNoted(p, k)) {
         p->wildLife[k] |= ACTION_NOTED;
         p->latestNote = page + 1;

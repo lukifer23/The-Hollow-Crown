@@ -76,7 +76,7 @@ compare("newcomers", "juniper goose gooseCaught lullaby redFlag".split())
 compare("muddyknees", "burdock atHome tuft".split())
 compare("saltdoors", "tangleDoor tangle secondBowl rightShell dryRoom dryCat".split())
 compare("neighbors", ("crownPigeons pigeonBow sandSeals sealWave mouseQueue warmBrick mittenFox foxPounce buttonSquirrels buttonFound "
-                      "trufflePigs lastPiglet sixFrames broomBadger sweptStep leapfrog overTheTop fullFrames").split())
+                      "trufflePigs lastPiglet countingSnouts caughtUp sixFrames broomBadger sweptStep leapfrog overTheTop fullFrames").split())
 compare("onehotsupper", "gullySign goldLineSnow lookout comeIn maAtTheTub theHeap heapGone backwardLookout".split())
 compare("snaffles", "snafflerSwing slingerWhirl grumbleRush grumbleAsleep sockBox wetSheet maSaysSorry".split())
 compare("treedoors", "bakeryDoor upsideBakery echoOffice ropeDoor twillsRopes".split())
@@ -199,6 +199,10 @@ compare("scull", ("atHerSide",))
 compare("beeline", ("crateByRoad", "otherCrate", "glassForThePress", "atThePress", "emptyBench",
                     "straightHome", "lastFitting", "paidPress", "workingBench"))
 compare("hinges", ("crateByRoad", "otherCrate", "atThePress", "straightHome", "lastFitting"))
+compare("cloudcup", ("atTheBank", "answerBack", "bankWide", "bankClose", "riverDrop",
+                     "weatherTurn", "wetFlag", "fullCup", "rainBoat"))
+compare("plimsoll", ("byTheFlag tinyChart lowSide readyToGo halfway twoOnShore littleHelp cupAndRug "
+                      "secondCrossing theLongRug fivePlates picnic").split())
 compare("warmbrick", ("ridgeBeyond whiteGutters breadStory townPipes beforeTheBell smokeTurns lastChimney "
                     "palaceLit aWarmBrick redSide ovenCold frozenFlue theKeeper theCut waxSeal "
                     "brassCollar galleryPipes threeTwos wicksAlight fourWarm denWhistle anEarComesUp "

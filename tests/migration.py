@@ -198,7 +198,16 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
                                           59 | 64 | 2 << 14, 59 | 1 << 13)]
     broken += [(parcel_slip, 1, parcel_slip, 1), (parcel_slip, 1, cart_watch, lesson)]
     future += [(parcel_slip, k) for k in (1 << 22, (1 << 22) | 1, 0xffffffff)]
-    future.append((parcel_slip + 1, 1))
+    ferry = parcel_slip + 1
+    two_ashore = signed(first_label[:-4] + pack('<II', ferry, 0x19))
+    b.write_bytes(two_ashore)
+    run(directory, 'readFerry')
+    assert a.read_bytes() == breakfast and b.read_bytes() == two_ashore
+    broken += [(ferry, k) for k in (0, 1, 0x10, 0x12, 0x17, 0x21, 0x2d, 0x47, 0x5f, 127)]
+    broken += [(ferry, 0x19, ferry, 0x19), (ferry, 0x19, parcel_slip, 1)]
+    future += [(ferry, k) for k in (128, 0x99, 0xffffffff)]
+    future.append((ferry + 1, 1))
+    print("PASS two mice over, the orchard label and the old palace choice")
     print("PASS one label, palace choice intact and no unearned deliveries")
     print("PASS one boat in the older traveler's pack without a new story")
     for pairs in broken + future:

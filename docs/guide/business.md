@@ -4,6 +4,8 @@
 
 **Want to earn your first coins?** Look for a gold crate by the apple trees in Windmere or a blue one by the inn in Bellwater. Fix [the mixed-up orders](orders.md) and you can sell supplies. You can start with an empty purse. Later, press **X** on Money to check your orders.
 
+Take a friend along. In the rain at Greywater, keep an eye on [Sasha and the frogs](button.md#watch-the-neighbors).
+
 <!-- retained text begins -->
 ## Money
 

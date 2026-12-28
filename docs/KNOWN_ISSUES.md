@@ -15,6 +15,14 @@ The [unaided return walk](PLAYTESTING.md#finding-the-way) is still open, includi
 * Arrival can leave the next action unclear, appear to miss completion or immediately direct a return. The reported adventures remain unidentified. In 1.59, [Barley at the mill](../tests/roost.c), [24 visits](../tests/discover.c) and [optional challenges](../src/game/challenges.c) now keep a useful direction indoors. Check both sides, story versus pin, the action, reward and reload. Continue the [whole-road review](roadmap/whole-road.md) against any specific examples.
 * A selectable waybell appeared behind a door. The reported location is unconfirmed. In 1.59 we moved four obstructed bells clear of scenery at Bellbough, the March, the Low Crypt and Osier. The [arrival test](../tests/bellview.c) checks the traveler and two or more walkable views of the bell at every stop. Check the ordinary camera and the reported route again on a handheld.
 
+### Dragon House map
+
+Critical on affected earlier builds. Opening the room map could crash the game. [Reproduced and fixed in 1.70](archive/releases/1.70.md#a-missing-map-description). Until updated, leave the Dragon House before opening the map. No report of save damage.
+
+### Ivi’s frames
+
+Walking away while watching wildlife could leave the camera trained on empty ground after a waybell trip. [Reproduced and fixed during 1.70](gallery/button.md#back-in-brindlewick). The traveler’s coat can still hide pictures, and the first reading says all eight frames are empty even with six filled. Recheck the view and all eight counts plus zero in 1.70.5.
+
 ### At the hot stone
 
 At the forge the new address book could take the prompt while the traveler faced Pip’s duck. Vico’s awning could also hide the duck. [Both approaches](archive/releases/1.69.md#whose-press) now have controller and camera checks.

@@ -46,6 +46,29 @@ static void fadeChecks(void) {
     }
 }
 
+static void ferrySounds(void) {
+    Game g = {.page = BUTTON_PAGE, .p = {.hp = 100}};
+    int16_t samples[8192];
+    unsigned rate[3];
+    for (int i = 0; i < 3; ++i) {
+        mixInit(&a);
+        g.opt.volume = g.opt.effects = 10;
+        g.sound = TONE_LOW + i;
+        mixGame(&a, &g);
+        const Voice *v = a.voices + MUSIC_VOICES;
+        assert(v[0].left && !!v[1].left == (i == 1) && !v[2].left);
+        rate[i] = v[0].rate;
+        mixFrames(&a, samples, COUNT(samples));
+        assert(energy(samples, COUNT(samples)) > 100000 && !a.limited);
+        mixInit(&a);
+        g.opt.volume = 0;
+        mixGame(&a, &g);
+        mixFrames(&a, samples, COUNT(samples));
+        assert(energy(samples, COUNT(samples)) == 0);
+    }
+    assert(rate[0] < rate[1] && rate[1] < rate[2]);
+    puts("PASS two low sides, a level chord and a quiet crossing");
+}
 static void soundChecks(void) {
     Game g = {.opt = {.music = 10, .volume = 10, .effects = 10}, .page = PLAY, .p = {.hp = 100}};
     assert(listenTo(&g).theme == M_FIELDS);
@@ -662,6 +685,7 @@ static unsigned score(int theme, FILE *track) {
 }
 int main(int argc, char **argv) {
     fadeChecks();
+    ferrySounds();
     soundChecks();
     FILE *track = NULL;
     if (argc == 2) {

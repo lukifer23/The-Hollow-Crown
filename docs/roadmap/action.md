@@ -2,6 +2,8 @@
 
 The [release schedule](../ROADMAP.md) counts every gameplay release from 1.33, including lettered steps and refinements. The engineering, census and qualification passes **1.34, 1.43, 1.43a, 1.43b, 1.44b, 1.52, 1.59, 1.62, 1.63, 1.74, 1.76, 1.77, 1.95, 1.96, 1.97, 1.98 and 1.99** are outside the count. Restore any that gain gameplay. The final 2.0 publication ships the verified candidate. [Check](../../tests/action.py) every rolling group of three, including across the 1.75 boundary. Only release records establish what passed.
 
+The 1.70.5 patch corrects the presentation and controls of 1.70. It adds no adventure or gameplay release to this sequence. The two patrols and sheltered approach stay in 1.71.
+
 An encounter earns a row when it has a readable tell, a positioning or defense decision, an opening to act, a safe recovery, a harder mastery goal and a worthwhile outcome. Time trials, chases and hard flights alone do not count. Match the reward and consequence for players who learn another solution. Equip an ordinary traveler as well as a specialist, retreat mid-fight, change approach and return after a reload. Nobody takes damage while a destination loads.
 
 | Release | Optional fight | A way through without fighting |

@@ -65,6 +65,8 @@ For a report, keep the build, broad starting point, first attempt, specific obst
 
 ## On the living roads
 
+Try **“Can you get everyone across?”** at Willowwood School. Leave the number of trips to them. What does the traveler think the marks above each mouse mean? Do they notice a landing? Can they leave and return? On another walk, see what they spot by the river without suggesting a companion.
+
 Try **“Can you find out what came in that box?”** Start within sight of a crate. Watch for the difference between reading a label, fixing the address and fitting the goods. If they try a sale, do they know what they earned and whether they have to buy anything back? Leave clues and the second crate to them.
 
 Try **“Could you bring everybody supper?”** With the yard open, let the traveler choose how. If they return with a stamp, notice whether they recognize which stop is next, where to leave the last bowl and how to change boats or put a title away. Trying the other way is a choice.

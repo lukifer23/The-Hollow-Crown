@@ -282,6 +282,14 @@ void roostWalk(void) {
     pauseSteps(65);
     mark("aHighDoor");
     visit(ROOST_DOOR, "sixBeds");
+    // Read the map from the doorstep before putting down a tray.
+    press(SELECT);
+    press(A);
+    assert(g.page == MAP && g.p.area == DRAGON_HOUSE && !g.row);
+    mark("sixBedMap");
+    press(B);
+    press(B);
+    assert(g.page == PLAY && g.p.area == DRAGON_HOUSE);
     bedTime(0, "noDeliveries");
     resumeTrip();
     visit(ROOST_LAMP, "aLightOutside");

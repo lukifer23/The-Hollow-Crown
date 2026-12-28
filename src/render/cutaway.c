@@ -45,7 +45,7 @@ void beginCutaway(const Game *g) {
         z = b->at.z;
         h = 1;
         close = false;
-    } else if (g->page == PLAY && g->neighbors.glass) {
+    } else if (g->page == PLAY && neighborInView(g)) {
         const Haunt *h_ = haunts + g->neighbors.looking - 1;
         x = h_->at.x;
         z = h_->at.z;

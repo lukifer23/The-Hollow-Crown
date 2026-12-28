@@ -510,6 +510,7 @@ static void (*const checks[])(void) = {
     watchChecks,
     driverChecks,
     parcelChecks,
+    buttonChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -1032,10 +1033,18 @@ int main(int argc, char **argv) {
             assert(samePages(finishedStories(&g.p), firstPages(72)));
         }
         return 0;
+    } else if (!strcmp(argv[2], "readFerry")) {
+        Save p;
+        assert(load(0, &p) == SLOT_READY && valid(&p));
+        assert(p.xp == 890 && p.palace == 0x1bc02eb && !p.convoy);
+        assert(p.parcels == BEE_LABEL && parcelChapter(&p)->task.site == INN_CASE);
+        assert(p.picnic == 0x19 && !completed(&p, Q_BUTTON));
+        assert(buttonChapter(&p)->task.site == BUTTON_TUB && !orderFor(&p, WAGON_TRADE));
+        return 0;
     } else if (!strcmp(argv[2], "readCrate")) {
         Save carrier;
         assert(load(0, &carrier) == SLOT_READY && valid(&carrier));
-        assert(carrier.xp == 890 && carrier.palace == 0x1bc02eb && !carrier.convoy);
+        assert(carrier.xp == 890 && carrier.palace == 0x1bc02eb && !carrier.convoy && !carrier.picnic);
         assert(carrier.parcels == BEE_LABEL && parcelChapter(&carrier)->task.site == INN_CASE);
         assert(!completed(&carrier, Q_ADDRESS) && !orderFor(&carrier, WAGON_TRADE));
         return 0;
@@ -1090,7 +1099,7 @@ int main(int argc, char **argv) {
         assert(g.p.audience == 0x1169639 && g.p.palace == 0x1bc02eb);
         assert(practiceOpen(&g.p) && completed(&g.p, Q_WINTER) && !completed(&g.p, Q_WATCHFIRE));
         assert(!g.p.watchfire && !g.p.whiteTrip && !g.p.lastTrip);
-        assert(!g.p.guideChoice && !g.p.followFriend && !g.p.convoy && !g.p.parcels);
+        assert(!g.p.guideChoice && !g.p.followFriend && !g.p.convoy && !g.p.parcels && !g.p.picnic);
         if (recover)
             return 0;
         assert(writeSave(0, &g.p) && load(0, &g.p) == SLOT_READY);

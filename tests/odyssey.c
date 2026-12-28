@@ -3,10 +3,16 @@
 #include "room.h"
 
 // Len's posting by the bell can be followed from the first morning.
+static bool withButton(StoryPages actual, StoryPages expected) {
+    assert(!hasPage(expected, Q_BUTTON) && !g.p.picnic && !hasLead(&g.p, Q_BUTTON));
+    addPage(&expected, Q_BUTTON);
+    return samePages(actual, expected);
+}
+
 static bool withAddress(StoryPages actual, StoryPages expected) {
     assert(!hasPage(expected, Q_ADDRESS) && !g.p.parcels && !hasLead(&g.p, Q_ADDRESS));
     addPage(&expected, Q_ADDRESS);
-    return samePages(actual, expected);
+    return withButton(actual, expected);
 }
 
 static bool withCup(StoryPages actual, StoryPages expected) {
@@ -1200,7 +1206,7 @@ void odysseyWalk(void) {
            withGate(g.index.missing, onePage(Q_WHEEL)));
     mark("allEightyThree");
     press(SPRINT);
-    assert(g.page == CONTENTS && g.index.leads && g.index.count == sidesOpen(&g.p) + 4 && caseNotice() == 4);
+    assert(g.page == CONTENTS && g.index.leads && g.index.count == sidesOpen(&g.p) + 5 && caseNotice() == 5);
     for (int j = 0; j < g.index.count && g.index.ids[g.index.cursor] != Q_WHEEL; j++)
         press(UP);
     assert(g.index.ids[g.index.cursor] == Q_WHEEL);
@@ -1217,7 +1223,7 @@ void odysseyWalk(void) {
            withGate(g.index.missing, onePage(Q_LID)));
     mark("allEightyFour");
     press(SPRINT);
-    assert(g.page == CONTENTS && g.index.leads && g.index.count == sidesOpen(&g.p) + 4 && caseNotice() == 4);
+    assert(g.page == CONTENTS && g.index.leads && g.index.count == sidesOpen(&g.p) + 5 && caseNotice() == 5);
     for (int j = 0; j < g.index.count && g.index.ids[g.index.cursor] != Q_LID; j++)
         press(UP);
     assert(g.index.ids[g.index.cursor] == Q_LID);
@@ -1235,7 +1241,7 @@ void odysseyWalk(void) {
            withCup(g.index.missing, onePage(Q_TEETH)));
     mark("allEightyFive");
     press(SPRINT);
-    assert(g.page == CONTENTS && g.index.leads && g.index.count == sidesOpen(&g.p) + 3 && caseNotice() == 3);
+    assert(g.page == CONTENTS && g.index.leads && g.index.count == sidesOpen(&g.p) + 4 && caseNotice() == 4);
     for (int j = 0; j < g.index.count && g.index.ids[g.index.cursor] != Q_TEETH; j++)
         press(UP);
     assert(g.index.ids[g.index.cursor] == Q_TEETH);
@@ -1261,11 +1267,11 @@ void odysseyWalk(void) {
     reached(Q_DRIVER);
     assert(g.p.xp == 12252 && g.p.gold == 1026-pitchCost(&g.p)-ribbonCost(&g.p));
     assert(samePages(finishedStories(&g.p), firstPages(Q_ADDRESS)));
-    assert(samePages(pendingStories(&g.p), onePage(Q_ADDRESS)));
+    assert(withButton(pendingStories(&g.p), onePage(Q_ADDRESS)));
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_ADDRESS &&
-           samePages(g.index.missing, onePage(Q_ADDRESS)));
+           withButton(g.index.missing, onePage(Q_ADDRESS)));
     mark("allEightySeven");
     press(B);
     press(B);
@@ -1274,11 +1280,26 @@ void odysseyWalk(void) {
     parcelWalk(true, true);
     reached(Q_ADDRESS);
     assert(g.p.xp == 12372 && g.p.gold == 1026 - pitchCost(&g.p) - ribbonCost(&g.p) + 10 - 6);
+    assert(samePages(finishedStories(&g.p), firstPages(Q_BUTTON)));
+    assert(samePages(pendingStories(&g.p), onePage(Q_BUTTON)));
+    press(SELECT);
+    press(SHOT);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_BUTTON &&
+           samePages(g.index.missing, onePage(Q_BUTTON)));
+    mark("allEightyEight");
+    press(B);
+    press(B);
+    assert(g.page == PLAY);
+    resumeTrip();
+    buttonWalk(true);
+    reached(Q_BUTTON);
+    newPupils();
+    assert(g.p.xp == 12452 && g.p.gold == 1026 - pitchCost(&g.p) - ribbonCost(&g.p) + 10 - 6);
     assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT && !anyPages(g.index.missing));
-    mark("allEightyEight");
+    mark("allEightyNine");
     press(B);
     press(X);
     assert(g.page == PLAY && strstr(g.msg, "All quests complete"));

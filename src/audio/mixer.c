@@ -100,6 +100,15 @@ static void effect(Mixer *m, const Game *g) {
         return;
     }
     if (id >= TONE_LOW && id <= TONE_TOP) {
+        if (g->page == BUTTON_PAGE) {
+            // One end of the plank or the other, then a fifth when
+            // the little blue spool is just where it should be.
+            int key = id == TONE_LOW ? 57 : id == TONE_HIGH ? 66 : 62;
+            cue(m, 1, S_MALLET, key, MIX_HZ / 5, .182f);
+            if (id == TONE_MIDDLE)
+                cue(m, 1, S_HARP, 69, MIX_HZ / 3, .122f);
+            return;
+        }
         const int notesByKey[] = {62, 66, 69, 74};
         if (g->page == CABLE && g->inspected == HUSH_CAVE) {
             // Sound all seven lengths. The three addresses are doubled

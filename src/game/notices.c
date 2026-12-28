@@ -54,6 +54,8 @@ static const Notice notices[] = {
                  "By the lantern loft. Look for a cold cup."},
     [Q_POCKETS] = {"LOST. A little red fox that keeps things in his tummy. Very good at hiding. Come to the Making Shed at the fair.   - Bobbin",
                    "Up the cottage lane. Try the little loom."},
+    [Q_BUTTON] = {"Four passengers, one button. Wanted, a steady hand.   - Plimsoll, Cartographer",
+                  "Look for a goose west of Willowwood School."},
     [Q_ADDRESS] = {"These bells aren't ours. The bees have a very good idea of supper time.   - Windmere Orchard",
                    "Look for a crate by the hives or at Bellwater inn."},
     [Q_DRIVER] = {"I need help on the watch walk. We've got to get supper across without spilling it.   - Dot",

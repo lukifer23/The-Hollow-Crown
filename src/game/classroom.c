@@ -141,6 +141,9 @@ const char *classVisit(Game *g, int site) {
             g->save = 1;
             g->sound = RUSTLE;
         }
+        if ((p->lark & EIGHTH_LIGHT) && picnicReady(p->picnic))
+            return "Seven thumbprints. 'Miss Lark. We counted you every time.' Below a drawing "
+                   "of a button, four little pawprints have signed up for geography.";
         if (p->lark & EIGHTH_LIGHT)
             return "Seven thumbprints, all in different colors. A message in the dust. "
                    "'Miss Lark. We counted you every time.'";

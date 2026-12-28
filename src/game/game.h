@@ -18,6 +18,7 @@
 #include "yard.h"
 #include "convoy.h"
 #include "consignment.h"
+#include "button.h"
 #include "braid.h"
 #include "thirdcup.h"
 #include "curtain.h"
@@ -197,7 +198,7 @@ enum {
     AUDIENCE_PAGE,
     PALACE_PAGE,
     HAUL_PAGE,
-    MY_TRIP, TRIP_CLUE, TRIP_STEP, MY_GUIDE, PORTRAIT_PAGE, ESCORT_PAGE, PARCEL_PAGE
+    MY_TRIP, TRIP_CLUE, TRIP_STEP, MY_GUIDE, PORTRAIT_PAGE, ESCORT_PAGE, PARCEL_PAGE, BUTTON_PAGE
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -290,6 +291,7 @@ enum {
     Q_TEETH = 85,
     Q_DRIVER = 86,
     Q_ADDRESS = 87,
+    Q_BUTTON = 88,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -1448,7 +1450,8 @@ enum {
     DROVE_SIGN, DROVE_OUT, DROVE_LAMP, WATCH_MARK, WIND_REED, HERD_GATE,
     SOUP_CART,
     ORCHARD_CASE, INN_CASE, PRESS_CASE,
-    LAST_SITE = PRESS_CASE,
+    BUTTON_TUB,
+    LAST_SITE = BUTTON_TUB,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1782,6 +1785,7 @@ typedef struct {
     Yard yard;
     Escort escort;
     Consignment parcel;
+    ButtonBoat tub;
     Braid braid;
     GreenWater green;
     Singer fin;
@@ -2675,6 +2679,14 @@ void finderName(const Save *p, int who, char out[48]);
 void scoutTick(Game *g);
 bool finderStep(const Game *g, int who, Point *pt);
 bool yardOpen(const Save *p);
+bool validPicnic(const Save *p);
+const Chapter *buttonChapter(const Save *p);
+const Task *buttonTask(const Save *p, int quest);
+const char *buttonHint(const Save *p, int quest);
+const char *buttonAsk(Game *g, int site);
+void openButton(Game *g);
+void buttonInput(Game *g, Cmd c);
+unsigned buttonLog(const Game *g);
 bool validParcels(const Save *p);
 const Chapter *parcelChapter(const Save *p);
 const Task *parcelTask(const Save *p, int quest);
@@ -3290,6 +3302,7 @@ void feedCaller(Game *g);
 int nextVisit(const Save *p);
 bool visitsAllDone(const Save *p);
 bool validVisits(const Save *p);
+bool watchNeighbor(const Game *g, int who, float x, float z, float *yaw);
 Beast beastAt(const Game *g, int spot, int i);
 bool upAndAbout(const Save *p, int kind);
 bool wildNoted(const Save *p, int kind);
@@ -3303,6 +3316,10 @@ int wildPin(const Game *g);
 const Task *wildTask(const Game *g);
 int nextNeighbor(const Save *p);
 int framesNext(const Save *p);
+static inline bool neighborInView(const Game *g) {
+    int n = g->neighbors.looking;
+    return g->neighbors.glass && n > 0 && n <= HAUNTS && haunts[n - 1].area == g->p.area;
+}
 bool studyNeighbors(Game *g, Cmd c);
 bool framesOpen(const Save *p);
 const char *framesVisit(Game *g);

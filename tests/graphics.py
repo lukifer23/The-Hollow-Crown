@@ -1295,7 +1295,7 @@ red_house = house_views + ("malkaPoints armOfBrass useYourCuff restHere goldenVa
                            "winterGate beetleBoots orchardInWinter allEightyThree "
                            "bucketBill readTheRut aWheelAhead allEightyFour supperBill anotherDuck "
                            "billWest oneKnock placeRemembered underCanvas allEightyFive "
-                           "loudNight allEightySix allEightySeven allEightyEight returningPartner awayFromThePress twoByRight guardDuty catchOar lateCoat nextToCinder lookingBackHome coldHere lightHere "
+                           "loudNight allEightySix allEightySeven allEightyEight allEightyNine fourSmallSignatures returningPartner awayFromThePress twoByRight guardDuty catchOar lateCoat nextToCinder lookingBackHome coldHere lightHere "
                            "lightAndSeed springHere sixFingers takeALook").split()
 walk_views = relay_views + ("queenOnTheWalk circleInThePane keeperOfTheLastFire herBareHand unlitPane "
                             "lightTheLoft boyAtTheSill whoseHouse fromTheAbbey showThePipe countAgain "
@@ -2640,14 +2640,30 @@ least(grown,"patch",(0,120,640,480),lambda r,g,b:80<r<140 and 150<g<205 and 130<
 print("PASS the club's barrow, four beds, a rock, three sets of feet and a hare who stayed to look")
 
 # Eight neighbors, each caught at its favorite trick. Then the Snaffles, before supper and after it.
-wild = capture(("sealWave","warmBrick","foxPounce","buttonFound","lastPiglet","sweptStep","overTheTop","sixFrames","fullFrames"),
+wild = capture(("sealWave","warmBrick","foxPounce","buttonFound","lastPiglet","countingSnouts","caughtUp","pigeonBow","sweptStep","overTheTop","sixFrames","fullFrames"),
                width=low_width, route="build/neighbors.txt", index="build/neighbors-points.txt", verify=True)
 least(wild,"sealWave",(40,180,640,300),lambda r,g,b:r>205 and g>185 and b>160,900) # Three bibs
 least(wild,"warmBrick",(260,320,400,440),lambda r,g,b:r>230 and 175<g<215 and b<120,2600) # Whoever's first gets the warm bit
 least(wild,"foxPounce",(220,130,420,310),lambda r,g,b:r<45 and g<45 and b<60,900) # Two black socks, and no head
 least(wild,"buttonFound",(50,120,480,300),lambda r,g,b:70<r<140 and 35<g<75 and b<60,5000)
 least(wild,"lastPiglet",(340,170,560,320),lambda r,g,b:r<70 and g<45 and b<55 and r>=b-8,8000) # Brown, even under a cloud. The ground is far bluer
-least(wild,"sweptStep",(320,150,460,420),lambda r,g,b:min(r,g,b)>105 and max(r,g,b)-min(r,g,b)<45,3500)
+def watch_badger(im):
+    # The same walk can catch either end of the sweep. Keep the 140 px
+    # window on one animal, clear of the caption. Require the pale cheeks
+    # and dark mask above the coat in that same window.
+    columns = [0] * 640
+    rgb = iter(im.crop((0,150,640,408)).convert("RGB").tobytes())
+    for i, (r,g,b) in enumerate(zip(rgb,rgb,rgb)):
+        if min(r,g,b)>105 and max(r,g,b)-min(r,g,b)<45:
+            columns[i % 640] += 1
+    coat, left = max((sum(columns[x:x+140]),x) for x in range(50,451))
+    face = (left,143,left+140,270)
+    cheeks = pixels_in(im,face,lambda r,g,b:r>137 and g>146 and b>175)
+    mask = pixels_in(im,face,lambda r,g,b:r<25 and g<25 and b<54)
+    assert coat>3500 and cheeks>230 and mask>1300, ("broom badger",left,coat,cheeks,mask)
+
+
+watch_badger(wild["sweptStep"])
 least(wild,"overTheTop",(90,110,600,440),lambda r,g,b:g>r+15 and g>b+30 and g>70,3500)
 def drawn(image): # Ink on the paper in the frames
     return pixels_in(image,(150,170,390,300),lambda r,g,b:r>215 and g>190 and b>105)
@@ -3045,12 +3061,13 @@ print("PASS two flights, the red kite, Furl aboard, mill door, score and secret"
 # On a flight from the cottage the saved room is still the Dragon House.
 # Require actual sky, wings and a visible traveler at both ends. HUD text
 # alone used to pass the scripted flight over an empty navy rectangle.
-roost_names = ("markedInChalk holdThePost blueSlates firstMorning aHighDoor sixBeds parcelPost "
+roost_names = ("markedInChalk holdThePost blueSlates firstMorning aHighDoor sixBeds sixBedMap parcelPost "
                "roomToLand addressedToHim theLittleBell noDeliveries aLightOutside anotherKey "
                "theSchoolBell flyingWithNan sixLittleLights homeWithNan keysInTheMorning").split()
 room = capture(roost_names, width=480, route="build/roost.txt",
                index="build/roost-points.txt", verify=True)
 assert len({im.tobytes() for im in room.values()}) == len(roost_names)
+least(room, "sixBedMap", (341,144,590,245), lambda r,g,b: r > 219 and g > 205 and 166 < b < 236, 950)
 least(room, "aHighDoor", (165,51,451,330), lambda r,g,b: g > 73 and r < 86 and b > 83, 11000)
 least(room, "addressedToHim", (191,68,430,274), lambda r,g,b: r > 164 and g > 105 and b < 72, 4600)
 least(room, "theSchoolBell", (166,60,475,280), lambda r,g,b: r < 57 and b < 78 and g < 52, 4400)
@@ -4269,6 +4286,47 @@ def check_cart(walk, guard, trip):
     print("PASS the driver's bowl, both watches, the ice, Talla and 87 stories")
 
 
+def check_schoolyard(boat, rain, trip, wild):
+    # Walking up to the flag, sliding the spool, crossing and seeing
+    # how far the red rug reaches. Measure the same strips of water.
+    least(boat, "byTheFlag", (401, 117, 463, 172), new_metal, 674)
+    near, far = (226, 277, 396, 328), (220, 165, 397, 210)
+    least(boat, "readyToGo", near, new_metal, 3110)
+    least(boat, "twoOnShore", far, new_metal, 4110)
+    assert pixels_in(boat["halfway"], near, new_metal) < 1010
+    assert pixels_in(boat["twoOnShore"], near, new_metal) < 420
+    for name in ("readyToGo", "littleHelp", "lowSide", "cupAndRug"):
+        least(boat, name, (27, 429, 610, 463), new_metal, 765)
+    rug = (242, 160, 409, 299)
+
+    def rose(r, g, b):
+        return r > 177 and r > g + 66 and g < 125 and b < 139
+
+    assert not pixels_in(boat["tinyChart"], rug, rose)
+    for name in ("theLongRug", "fivePlates"):
+        least(boat, name, rug, rose, 8450)
+    for name in ("fullCup", "rainBoat"):
+        # Two packs on the left, no guest. Teacake brought a cup in a shower.
+        least(rain, name, (227, 24, 288, 63), new_metal, 511)
+        least(rain, name, (342, 20, 618, 70), new_metal, 572)
+    cup = (26, 26, 295, 70)
+    assert rain["fullCup"].crop(cup).tobytes() != boat["readyToGo"].crop(cup).tobytes()
+    # The last striped piglet breaks ranks and runs back to the family.
+    end = (450, 223, 570, 380)
+    def stripe(r, g, b):
+        return r > 1.1*g and g > b*.93 and r > 39 and g > 27
+
+    least(wild, "countingSnouts", end, stripe, 339)
+    assert pixels_in(wild["caughtUp"], end, stripe) < 50
+    least(trip, "allEightyNine", (70, 300, 312, 342), new_metal, 652)
+    least(trip, "fourSmallSignatures", (456, 48, 542, 191), new_metal, 2214)
+    assert trip["allEightyNine"].tobytes() != trip["allEightyEight"].tobytes()
+    prints = trip["fourSmallSignatures"]
+    paws = [prints.getpixel(point) for point in ((479,171), (509,192), (477,212), (506,232))]
+    assert len(set(paws)) == 4 and min(max(rgb) for rgb in paws) > 154, paws
+    print("PASS the flag, packs, two shores, picnic rug, straggler and four pawprints")
+
+
 def check_orders(hive, inn, trip):
     # Same walk to the same face of the bench. Sky glass and the
     # little paid docket appear only after the two signed transactions.
@@ -4376,6 +4434,12 @@ hive = capture(("crateByRoad firstString copiedString otherCrate underTheKnot bo
 supplies = capture(("crateByRoad firstString atThePress straightHome supperForSix lastFitting firstOrder "
                     "paidInFull returnTrip keptAside moneyAndGoods awayFromThePress").split(),
                    route="build/hinges.txt", index="build/hinges-points.txt", width=low_width, verify=True)
+school_boat = capture(("byTheFlag tinyChart lowSide readyToGo halfway twoOnShore littleHelp "
+                       "cupAndRug secondCrossing theLongRug fivePlates picnic").split(),
+                      route="build/plimsoll.txt", index="build/plimsoll-points.txt", width=low_width, verify=True)
+in_rain = capture(("bankWide", "bankClose", "riverDrop", "wetFlag", "fullCup", "rainBoat"),
+                  route="build/cloudcup.txt", index="build/cloudcup-points.txt", width=low_width, verify=True)
+check_schoolyard(school_boat, in_rain, red_rail, wild)
 check_orders(hive, supplies, red_rail)
 check_cart(cart_walk, cart_guard, red_rail)
 check_sitting(new_sitting, red_rail, pets)

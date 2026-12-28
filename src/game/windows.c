@@ -11,6 +11,9 @@ const char *familyGreeting(const Game *g, int site) {
     const Save *p = &g->p;
     Point at = g->folk[actorIndex(site)].at;
     if (site == EDA) {
+        if (beside(at, BLUE_CART) && (p->lark & EIGHTH_LIGHT) && picnicReady(p->picnic))
+            return "The little captain asked me for a round window. I cut the smallest one I "
+                   "could. She wears it over one eye.";
         if (beside(at, BLUE_CART))
             return schoolGlass(p)
                        ? "Follow the blue twine back to the house. We hung a light there for you. "
@@ -47,6 +50,9 @@ const char *familyGreeting(const Game *g, int site) {
     if ((p->lark & EIGHTH_LIGHT) && beside(at, SHAREHOUSE))
         return "She called out our seven names. When we called hers she laughed so hard her "
                "glasses slipped right off. Nell caught them.";
+    if ((p->lark & EIGHTH_LIGHT) && picnicReady(p->picnic) && beside(at, BARGE))
+        return "Saw four pawprints on the school board. I made four oars. Eda says they "
+               "need pencils, so I sharpened the other ends.";
     if ((p->lark & KEEL_PRINT) && beside(at, BARGE))
         return "Teacher said the bird was the postman. Up and down the river, school to home, "
                "even when the water went away.";

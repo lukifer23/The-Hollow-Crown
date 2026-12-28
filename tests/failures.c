@@ -374,7 +374,7 @@ static void retryCrossing(Game *t, const CardIssue expected[], int i, Save befor
                        disk.furnace == after.furnace && disk.audience == after.audience &&
                        disk.palace == after.palace && disk.watchfire == after.watchfire && disk.wheel == after.wheel &&
                        disk.lid == after.lid && disk.drove == after.drove &&
-                       disk.parcels == after.parcels &&
+                       disk.parcels == after.parcels && disk.picnic == after.picnic &&
                        disk.whiteTrip == after.whiteTrip && disk.lastTrip == after.lastTrip &&
                        disk.area == after.area;
         const Save *kept = updated ? &after : &before;
@@ -387,7 +387,7 @@ static void retryCrossing(Game *t, const CardIssue expected[], int i, Save befor
                disk.watchfire == kept->watchfire && disk.whiteTrip == kept->whiteTrip &&
                disk.lastTrip == kept->lastTrip && disk.wheel == kept->wheel &&
                disk.lid == kept->lid && disk.drove == kept->drove &&
-               disk.parcels == kept->parcels && disk.convoy == kept->convoy &&
+               disk.parcels == kept->parcels && disk.picnic == kept->picnic && disk.convoy == kept->convoy &&
                disk.fish == kept->fish && disk.tea == kept->tea && disk.supper == kept->supper &&
                disk.cordial == kept->cordial && disk.herbs == kept->herbs &&
                disk.honey == kept->honey && disk.glass == kept->glass &&
@@ -685,6 +685,48 @@ static void parcelWrites(const CardIssue expected[]) {
     printf("PASS both labels, press, fittings and sixteen payments across %d interrupted writes\n", runs);
 }
 
+// Land four single passengers. An interrupted award can leave either
+// complete state on disk, never a crossing paid twice or a split receipt.
+static void picnicWrites(const CardIssue expected[]) {
+    Game t;
+    init(&t);
+    t.slot = 2;
+    Save before = {.flags = HEARD, .tracked = Q_BELL, .hp = 100, .gold = 19, .xp = 9985,
+                   .x = sites[BUTTON_TUB].x, .z = sites[BUTTON_TUB].z};
+    int attempts = 0;
+    for (int j = 0; j < MICE; ++j) {
+        Save after = {0};
+        assert(valid(&before) && before.xp == 9985);
+        for (int i = FULL; i <= DIRECTORY_SYNC; ++i) {
+            assert(writeSave(2, &before));
+            resume(&t, before);
+            openButton(&t);
+            buttonInput(&t, (Cmd){.hit = A});
+            assert(t.tub.pilot == j && !t.tub.wet);
+            for (int k = 0; k < passengers[j].weight; ++k)
+                buttonInput(&t, (Cmd){.hit = RIGHT});
+            buttonInput(&t, (Cmd){.hit = A});
+            for (int n = 1; n < ALL_ASHORE; ++n) {
+                assert(!t.save && t.p.picnic == before.picnic);
+                buttonInput(&t, (Cmd){0});
+            }
+            after = t.p;
+            assert(t.save && valid(&after) && after.picnic == before.picnic + FIRST_SAIL + (1u << j));
+            assert(after.xp == (j == MICE - 1 ? 10065 : 9985) && after.tracked == Q_BELL);
+            retryCrossing(&t, expected, i, before, after);
+            Save disk;
+            assert(load(2, &disk) == SLOT_READY && disk.picnic == after.picnic);
+            resume(&t, disk);
+            openButton(&t);
+            assert(t.tub.mode == (j + 1 == MICE ? TEA_FOR_FIVE : PLIMSOLLS_MAP));
+            assert(!t.save && t.p.xp == after.xp);
+            ++attempts;
+        }
+        before = after;
+    }
+    printf("PASS four saved landings and one picnic across %d interrupted writes\n", attempts);
+}
+
 static void soupWrites(const CardIssue expected[], Save before) {
     Game t;
     init(&t);
@@ -847,6 +889,7 @@ static void palaceWrites(const CardIssue expected[], Save before, bool watch) {
         bucketWrites(expected);
         gateWrites(expected);
         parcelWrites(expected);
+        picnicWrites(expected);
     }
 }
 

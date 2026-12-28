@@ -36,6 +36,7 @@ int caseNotice(void) {
         !g.p.drove,
         yardOpen(&g.p) && !(g.p.convoy & DRIVER_NOTE),
         !g.p.parcels,
+        !g.p.picnic,
     };
     _Static_assert(COUNT(expected) == QUEST_COUNT-Q_CASE, "Check new invitations on the old notice boards");
     int end = g.index.count;

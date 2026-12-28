@@ -262,7 +262,7 @@ void underMap(Game *g) {
     rect(195 - w, 234 - d, 2 * w - 4, 2 * d - 4, 0x1e3046, 255);
     label(inSkyworks(p->area) || p->area == THORNWILD ? mx(-area.width) + 11 : 46, 79, 0, MUTED, "N");
     static char note[96];
-    const char *line;
+    const char *line = "";
     switch (p->area) {
     case UNDERFAIR:
         rect(mx(-13.66f), my(3.1f), 250, 57, 0x187787, 255);
@@ -1464,6 +1464,7 @@ void underMap(Game *g) {
         source(ROOST_TABLE, I_SPARK, p->roost & ROOST_FED ? MUTED : CREAM);
         source(ROOST_BASIN, I_SPARK, p->roost & ROOST_WASHED ? MUTED : TEAL);
         source(ROOST_LAUNCH, I_UPDRAFT, TEAL);
+        line = "Trays on the left. Brushes on the right. The book is between them.";
         break;
     }
     case REED_LOFT:

@@ -1202,6 +1202,7 @@ const Site sites[SITES] = {
     [HAMMER_TREAD] = {DRILL_YARD, -5.64f, 4.67f, 0xffa174, "The second hammer", ""},
     [ORCHARD_CASE] = {WINDMERE, 11.35f, 22.16f, 0xffc559, "Bee crate  /  Windmere", ""},
     [INN_CASE] = {BELLWATER, 11.48f, 8.91f, 0x85dbfd, "Supper crate  /  Bellwater", ""},
+    [BUTTON_TUB] = {FIELD, TUB_X - .39f, TUB_Z - 2.65f, 0xffcd6b, "The Button Ferry", ""},
     [PRESS_CASE] = {FIELD, 4.47f, -2.68f, 0xffcb58, "Address press  /  Orders", ""},
     [SOUP_CART] = {DRILL_YARD, 6.39f, -4.1f, 0xffcb58, "The soup cart   /   Watch walk", ""},
     [YARD_POST] = {DRILL_YARD, 0, -4.35f, 0xffce56, "Dot's trials   /   Start here", ""},
