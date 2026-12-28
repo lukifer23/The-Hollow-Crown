@@ -449,6 +449,10 @@ static const char *hettie(Game *g) {
         g->save = 1;
         return "Hettie Larch. Forty years I've kept this inn, and my knees have kept count. Go in and look round. Looking's free. Mind the third board.";
     }
+    if ((p->parcels & (TRADE_SENT << INN_TRADE)) && !(p->inn & SAW_INN))
+        return "That trout fed two drivers and a cat who swore he was a driver. Go on in. Looking's free.";
+    if ((p->parcels & GUEST_BELL) && !(p->inn & SAW_INN))
+        return "First time I rang your bells, all the bees came in for supper. Go in and see. Mind the third board.";
     if (!(p->inn & SAW_INN))
         return "Go on in, the door sticks but it's friendly. I'm not selling to anybody who hasn't sat in the chairs.";
     if (!(p->inn & OWN_INN))

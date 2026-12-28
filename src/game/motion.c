@@ -1,4 +1,5 @@
 #include "fieldmagic.h"
+#include "awning.h"
 #include "roster.h"
 #include "hoofbeat.h"
 #include "standing.h"
@@ -135,6 +136,10 @@ void moveTraveler(Game *g, float dx, float dz) {
         if (residentAtSite(g, p->area, n, &at))
             separate(p->x, p->z, &dx, &dz, at.x, at.z, radius + .33f);
     }
+    // When the six chairs arrive, let an older traveler walk out of
+    // their footprint. A fresh approach should slide round the edge.
+    if (p->area == FIELD && (p->table & RANG_HOME))
+        separate(p->x, p->z, &dx, &dz, GREEN_TABLE_X, GREEN_TABLE_Z, radius + GREEN_TABLE_RADIUS);
     if (p->area==WEIGH_HOUSE && (p->thirdCup&MAUD_SAFE))
         separate(p->x,p->z,&dx,&dz,g->maud.at.x,g->maud.at.z,radius+.33f);
     if (p->area == FIELD && riverOpen(p) && p->z > -16 && p->z < 25 && fabsf(p->x) < 13)
@@ -466,10 +471,16 @@ void updateCamera(Game *g, bool snap) {
     float dx = -s + shoulder * c, dz = -c - shoulder * s;
     float target = 0, bottom = baseY - .98f;
     float horizon = -INFINITY;
+    bool market = p->area == FIELD && fabsf(p->x - FRUIT_X) < 11 && fabsf(p->z - FRUIT_Z) < 11;
+    float limit = wanted;
     for (int i = 1; i <= 27; i++) {
         float d = wanted * i / 27;
         float x = p->x + dx * d, z = p->z + dz * d;
         float h = surface(p->area, x, z), y = fmaxf(focus + slope * d, h + .45f);
+        // Start easing in before a corner of Vico's awning crosses
+        // the boom. At contact keep the last clear sample as for a wall.
+        if (market)
+            limit = fminf(limit, target + 3 * fmaxf(awningGap(x, z, y - h), 0));
         if (cameraBlocked(p->area, x, z, y - h) ||
             (p->area == FIELD && y - h < 6.1f && (roostBlock(p, x, z, .27f) || byCounter(p, x, z, .24f, y - h))) ||
             (p->area == DRAGON_HOUSE && y < 1.2f && besideSeat(p, x, z, .18f)) ||
@@ -491,6 +502,9 @@ void updateCamera(Game *g, bool snap) {
         }
         target = d;
     }
+    // Only real contact should force the eye right up to the traveler.
+    if (market)
+        target = fminf(target, fmaxf(1.55f, limit));
     if (!snap && target > view->arm)
         target = fminf(target, view->arm + clamp((target - view->arm) * .115f, .045f, .16f));
     view->arm = target;

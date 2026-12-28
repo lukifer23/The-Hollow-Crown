@@ -51,7 +51,11 @@ bool seatedWell(const Seating *s);
 bool validTable(const Save *p);
 bool tableOpen(const Save *p, int site);
 bool atTable(const Save *p); // Quill and Bettany have come downstairs
-#define GREEN_TABLE_X .8f // Clear of every walk anybody takes
-#define GREEN_TABLE_Z 8.2f
+// West of the bandstand. The small chair faces the table, with
+// its approach in the lane between the two circles.
+#define GREEN_TABLE_X (-3.0f)
+#define GREEN_TABLE_Z 9.16f
+#define GREEN_CHAIR_ANGLE (PI / 3)
+#define GREEN_TABLE_RADIUS 2.35f
 bool companyAt(const Save *p, int area, float x, float z, float r); // Somebody's standing there
 bool tableSolid(int area, float x, float z, float r, float height);

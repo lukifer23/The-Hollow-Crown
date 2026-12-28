@@ -60,6 +60,12 @@ The [schools](magic.md) use 0x200083 before both clocks. Require actual visits a
 
 [The driver’s supper](../../src/game/convoy.h) uses optional tag `0x2000b7` in format 29. Leave b6 unknown. From low to high, store the introduction, bowl and first finish on guard, then four groups of three bits for shelter, guard and their clean runs. Six bits remember lessons, six select up to two qualified boats and three select a title or none. Reject the top two bits. [Require](../../src/game/convoy.c) continuous combined stops, a stamp under each star, the matching first finish and a complete crossing before the cup. Lessons alone leave the story unopened. No gear, temporary boat use, spills, clock or oar phase is stored here. [Older positions](../archive/releases/1.68.md#under-the-cart) can overlap the new axle.
 
+## The address press
+
+[The address press](../../src/game/consignment.h) uses optional tag `0x2000b8` in format 29. Bits 0–1 copy the orchard and inn labels. Bit 2 remembers an inn start. Both labels precede the stamp in bit 3. Hang the bell and fit the shutter in bits 4–5, either order. Bits 6–13 are outward loads and 14–21 their paid returns, indexed by the eight permanent business IDs. [Require](../../src/game/addresses.c) the first label, both fittings before trading, a visit for each shop and a sale for every return. A lead may predate both labels. Reject unknown high bits. The preview, wheel positions, receipt text and current discounts stay off disk. [Exercise all pairs](../../tests/parcelchecks.c) and [interrupt each signature](../../tests/failures.c).
+
+## Adding a journey word
+
 In [save.c](../../src/platform/save.c), append a plain journey word to `JOURNEY_WORDS` in tag order. The list drives the reader, writer and maximum encoded size together. Keep conditional pairs and variable ranges in the explicit counts above `MAX_DATA`. [checkplan.py](../../tests/checkplan.py) checks those counts against the branches. Verify the resulting maximum and an actual densely filled traveler in the capacity tests. Keep every old wire ID, including gaps reserved for damage fixtures.
 
 ## The pear yard

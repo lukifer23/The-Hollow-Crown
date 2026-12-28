@@ -185,6 +185,7 @@
 
 ## [Money, pets and the countryside](business.md)
 
+* [What the Bees Ordered](orders.md) · [Earn your first pay](orders.md#earn-your-first-pay) · [Check from the road](orders.md#check-from-the-road)
 * [Money](business.md#money)
 * [Four New Friends](business.md#four-new-friends)
 * [Whatever the Weather](business.md#whatever-the-weather)

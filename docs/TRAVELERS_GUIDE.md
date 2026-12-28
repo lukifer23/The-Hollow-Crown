@@ -2,6 +2,8 @@
 
 **Three hundred years without the sun. This morning it rose.** You have time to find out why. You also have time to follow that sheep.
 
+**What’s that crate doing here?** Try [What the Bees Ordered](guide/orders.md) in Windmere or Bellwater. Bring Talla a piece of sky glass to earn ten coins once the boxes are sorted.
+
 **What have I learned?** Open [Paper boats](guide/watch-walk.md#paper-boats) on your Mastery page. Try a trick, wear a title or carry supper through Owlhold’s practice yard.
 
 **What am I wearing?** Press **Start → L2** for [The Traveler’s Portrait](guide/hammer.md#the-travelers-portrait). Try your other weapons, revisit a lesson or take a closer look at a friend.

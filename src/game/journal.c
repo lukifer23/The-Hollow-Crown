@@ -53,6 +53,7 @@ const char *questTitle(int i) {
         [Q_WHEEL] = "The Wheel That Went Ahead",
         [Q_TEETH] = "The Tooth Gate",
         [Q_DRIVER] = "The Driver's Supper",
+        [Q_ADDRESS] = "What the Bees Ordered",
         [Q_LID] = "One More Setting",
         [Q_WATCHFIRE] = "The Last Watchfire",
         [Q_WINTER] = "The House of Winter",

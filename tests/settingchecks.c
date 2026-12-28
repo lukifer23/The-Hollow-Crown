@@ -82,6 +82,37 @@ static void faces(Game *t, int id) {
     assert(nearest(t) == id);
 }
 
+static void underTheAwning(Game *t) {
+    // The apron overhangs the counter. Both the path from the inn and
+    // the longer approach from beside the press can reach the duck.
+    assert(!solid(FIELD, 5.5f, -5.32f, .39f));
+    assert(!cameraBlocked(FIELD, 5.5f, -5.32f, 1.3f));
+    assert(cameraBlocked(FIELD, 5.5f, -5.32f, 2.46f));
+    assert(!cameraBlocked(FIELD, 5.5f, -5.32f, 3.92f));
+    Save p = kettle(12, 0, READY_LID);
+    const Point from[] = {{5.544f, -3.377f}, {6.276f, -2.656f}};
+    for (int i = 0; i < COUNT(from); ++i) {
+        p.x = from[i].x;
+        p.z = from[i].z;
+        resume(t, p);
+        faces(t, DUCK_PRESS);
+        faces(t, PRESS_CASE);
+        faces(t, DUCK_PRESS);
+        t->pitch = .21f;
+        updateCamera(t, true);
+        assert(t->view.lift > 0 && t->view.arm > 1.8f);
+        // A hard stop at the awning used to take more than three
+        // metres off the boom in one frame on the way to the other sign.
+        for (int turn = 0; turn < 22; ++turn) {
+            float arm = t->view.arm;
+            t->p.yaw -= .08f;
+            updateCamera(t, false);
+            assert(arm - t->view.arm < .62f);
+            assert(!cameraBlocked(FIELD, t->view.x, t->view.z, t->view.y));
+        }
+    }
+}
+
 static void supperChecks(Game *t) {
     // Before dinner, between arrivals, at both edges, just after,
     // and on either side of midnight and the next world day.
@@ -293,6 +324,7 @@ void settingChecks(void) {
     init(&t);
     bowlWords();
     handles(&t);
+    underTheAwning(&t);
     supperChecks(&t);
     roomForTheWings(&t);
     olderErrands(&t);

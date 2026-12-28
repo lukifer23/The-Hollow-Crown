@@ -65,6 +65,8 @@ For a report, keep the build, broad starting point, first attempt, specific obst
 
 ## On the living roads
 
+Try **“Can you find out what came in that box?”** Start within sight of a crate. Watch for the difference between reading a label, fixing the address and fitting the goods. If they try a sale, do they know what they earned and whether they have to buy anything back? Leave clues and the second crate to them.
+
 Try **“Could you bring everybody supper?”** With the yard open, let the traveler choose how. If they return with a stamp, notice whether they recognize which stop is next, where to leave the last bowl and how to change boats or put a title away. Trying the other way is a choice.
 
 Try **“Can you show me who’s out with you?”** Later ask **“Could you try the bow, then put your sword back on?”** Let the player choose a route. Watch for the Pause shortcut, the difference between trying and wearing, and whether a saved spare still makes sense on return. [Recorded example](gallery/portrait.md). Unaided use remains open.

@@ -499,6 +499,8 @@ void boardChecks(void) {
                 memset(p.heard, 255, sizeof p.heard), p.heard[2] >>= 96 - HEARD_LAST, p.skyful = DREW_US;
             if (k == SIDE_OUTING)
                 p.heard[2] = ((1u << (OUTING + 1)) - 1) << (OUT_BIT - 64), p.skyful = DREW_US;
+            if (k == SIDE_ORDERS)
+                p.parcels = BOTH_LABELS | NEW_PLATE | BOTH_FITTED | TRADE_SENT;
             assert(sideDone(&p, k) && !sideOpen(&p, k));
             switch (k) {
             case SIDE_INN:
@@ -621,6 +623,9 @@ void boardChecks(void) {
                 p.isles = LOOKED_UP * 2 - 1, p.teapot = FIFTH_UP * 2 - 1, p.wave = (SAW_HIGH_TIDE * 2 - 1) | FOUND_SIXTH | SIXTH_UP, p.playtime = (IN_LINE * 2 - 1) | FOUND_SEVENTH | SEVENTH_UP;
                 p.topsy = (SAW_TOPSIDE * 2 - 1) | FOUND_EIGHTH | EIGHTH_UP, p.um = (SAW_CUPBOARD * 2 - 1) | FOUND_NINTH | NINTH_UP, p.skyful = ASKED_SKY | ALL_INVITED | SAW_DARK | HID_WELL | COUNTED_TEN | DREW_US;
                 packUs(&p, (const signed char[US_STARS]){21, 11, 22, 24, 15, 25, 45, 41, 31}, 14);
+                break;
+            case SIDE_ORDERS:
+                p.parcels &= ~TRADE_SENT;
                 break;
             case SIDE_LESSONS:
                 p = beforeCrosswinds();
@@ -861,7 +866,7 @@ void asideChecks(void) {
         assert(sideNotice(k) && sideOpen(&g.p, k) != sideDone(&g.p, k) && (sideDone(&g.p, k) || !done));
         open += sideOpen(&g.p, k), done += sideDone(&g.p, k);
     }
-    assert(open == 4 && open + done == g.index.totals[LIST_ASIDE] && done == SIDE_NOTICES - 6); // The little lights haven't begun, there's nobody to walk with, and nobody's been asked about the sky
+    assert(open == 4 && open + done == g.index.totals[LIST_ASIDE] && done == SIDE_NOTICES - 7); // No labels yet. The little lights haven't begun, there's nobody to walk with, and nobody's been asked about the sky
     int area = sideArea(&g.p, g.index.ids[0] - QUEST_COUNT);
     press(X);
     assert(g.page == PLAY && areaPin(&g) == area);

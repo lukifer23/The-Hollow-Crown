@@ -105,9 +105,12 @@ void topsyWalk(void) {
         if (i == NOT_A_LANTERN)
             pauseSteps(20), mark("sevenLanterns");
         hear(TOP_LANTERN + i, i == NOT_A_LANTERN ? "NOT a lantern" : "It's a lantern");
-        if (i == NOT_A_LANTERN)
-            pauseSteps(24),
+        if (i == NOT_A_LANTERN) {
+            pauseSteps(4);
+            mark("numberEightLeans");
+            pauseSteps(20);
             mark("numberEightWinks");
+        }
         shut();
     }
     strollTo(DANCE_SIGN);

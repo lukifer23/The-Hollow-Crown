@@ -169,6 +169,11 @@ const char *snugVisit(Game *g, int site) {
     case SNUG_GUEST: {
         int k = snugCaller(p);
         g->sound = RUSTLE;
+        if (callerSite(k) == SMITH && (p->parcels & TRADE_SENT) && !g->snug.remark) {
+            ++g->snug.remark;
+            return "I held your glass up to the fire before I fitted it. The sparks looked like little gold ships. "
+                   "I kept it there till my sleeve caught.";
+        }
         return k < 0 ? NULL : callers[k].say[g->snug.remark++ % 3];
     }
     default:

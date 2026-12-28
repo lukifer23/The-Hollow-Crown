@@ -94,6 +94,15 @@ void settingWalk(bool old) {
     if (!old) {
         look(7.43f, -1.52f, .21f);
         mark("workbench");
+        assert(g.target == DUCK_PRESS);
+        // Both presses are in reach. Turn to read the other sign without
+        // opening it, then step closer to the duck, under Vico's awning.
+        look(sites[PRESS_CASE].x, sites[PRESS_CASE].z, .21f);
+        assert(g.target == PRESS_CASE && goal(&g)->site == DUCK_PRESS);
+        go(6.28f, -2.66f);
+        look(sites[DUCK_PRESS].x, sites[DUCK_PRESS].z, .21f);
+        assert(g.target == DUCK_PRESS);
+        mark("duckClose");
     }
     use(DUCK_PRESS);
     assert(g.page == HAUL_PAGE && g.haul.mode == TRY_HANDLE);

@@ -122,6 +122,10 @@ void moneyInput(Game *g, unsigned h) {
         g->sound = UI;
         return;
     }
+    if ((h & X) && completed(&g->p, Q_ADDRESS)) {
+        showOrders(g, -1, g->row);
+        return;
+    }
     if (!(h & A))
         return;
     Business b = business(&g->p, g->row);

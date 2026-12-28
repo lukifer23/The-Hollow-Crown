@@ -7,18 +7,20 @@ There are no unaided play durations here yet. A person can put down the book, sp
 ## What counts as finishing
 
 * The current campaign ends when the [bell at home](../src/game/table.c) rings after the decision about daylight. The table needs the news from Quill and the guests’ evidence. Sharing the dawn and returning the hours are alternatives. The [shorter recording](../tests/adventure.c) goes by Owlhold, the March, Emberfall, Blackroot, the coast and the capital. It includes some detours. It makes the first choice. You can keep playing.
-* [Odyssey](../tests/odyssey.c) uses one traveler, a different answer and many more visits to earlier places. It finishes all 87 story pages in 1.68. The bell divides that single recording into two parts. It also appears in Meeting and several other recordings. Count it once.
+* [Odyssey](../tests/odyssey.c) uses one traveler, a different answer and many more visits to earlier places. It finishes all 88 story pages in 1.69. The bell divides that single recording into two parts. It also appears in Meeting and several other recordings. Count it once.
 * The book leaves room for other goals. Count finding the waybells, catching every fish, the bestiary, recipes and home collections separately. Ask what a player considers a finished home or a successful business. Finishing the stories leaves many of these open.
 * A second way through a trial, case, dive or dragon flight can share almost the whole opening with the first. Time the new part from a known branch. Keep repeat fishing, farming, flights, performances, optional combat practice and house arranging open-ended. [Another Dawn](../src/game/again.c) starts a separate road.
 
-## Scripted examples through 1.68
+## Scripted examples through 1.69
 
 Run `./build.sh trace` and `python3 tools/journey_time.py`. Each pair of controller steps advances 1/30 simulated second. The first home bell marker separates the columns.
 
 | Recording | Frames to the bell | Further frames | Whole recording in simulation seconds |
 |---|---:|---:|---:|
-| Meeting | 57,762 | 113 | 1,929.17 |
-| Odyssey | 201,898 | 174,925 | 12,560.77 |
+| Meeting | 57,775 | 116 | 1,929.70 |
+| Odyssey | 201,817 | 180,222 | 12,734.63 |
+
+[Beeline and Hinges](../tests/parcelwalk.c) cover the same delivery from opposite ends. The orchard, a sale and a purchase take 5,700 frames (190.00 simulated seconds). The inn, a fishing trip and an unpaid return take 5,101 frames (170.03 seconds). Odyssey also makes a delivery. The [film](gallery/orders.md) leaves extra reading time.
 
 [Pennant and Scull](../tests/driverwalk.c) share the approach through Owlhold and the complete quiet walk. The first takes 5,451 frames (181.70 simulated seconds). The second adds 2,486 frames for a spill, change of boats, guard duty and a trip to see Talla. They count as one story.
 

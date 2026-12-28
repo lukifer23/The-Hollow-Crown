@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.69 · From Mine to Market** | [What the Bees Ordered](guide/orders.md) · Fix two mixed-up deliveries. Supply eight customers, see what they make and bring something home. [Pictures](gallery/orders.md) · [Checks](archive/releases/1.69.md) |
 | **1.68 · The Things We’ve Learned** | [The driver’s supper](guide/watch-walk.md) · Learn six tricks, pack two and try them in the west yard at Owlhold. Each stop has a quiet route. [Pictures](gallery/watch-walk.md) · [Checks](archive/releases/1.68.md) |
 | **1.67 · The Traveler’s Portrait** | [Start → L2](guide/hammer.md#the-travelers-portrait) · See who’s walking with you. Compare a weapon before a fight, read a lesson or look inside your spare roll. [Film](gallery/portrait.md) · [Checks](archive/releases/1.67.md) |
 | **1.66 · Teeth in the Tall Grass** | [The Tooth Gate](guide/wheel.md#the-tooth-gate) · Play the wind through four bends or take on three iron shepherds. Choose a pasture for eleven sheep. [Pictures](gallery/tooth.md) · [Checks](archive/releases/1.66.md) |

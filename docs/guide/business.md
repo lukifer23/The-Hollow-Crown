@@ -2,6 +2,8 @@
 
 **Finding Andarna.** Press **Select → Left** for Friends, then **Up / Down** to find Andarna. **A** follows the next story that will open the way. Check her page again when you finish that story. Once the way is clear, **A** points straight to her. Look for a blue flag with a fork in its tail. Say hello by her rock. Andarna teaches where she lives. She doesn’t move into your cottage.
 
+**Want to earn your first coins?** Look for a gold crate by the apple trees in Windmere or a blue one by the inn in Bellwater. Fix [the mixed-up orders](orders.md) and you can sell supplies. You can start with an empty purse. Later, press **X** on Money to check your orders.
+
 <!-- retained text begins -->
 ## Money
 

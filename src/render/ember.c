@@ -378,11 +378,16 @@ void emberTown(void) {
         static const Point at[6] = {{-6.4f, -13.4f}, {6, -13.4f}, {-6.2f, -5.4f}, {6.2f, -5.4f}, {9.2f, 8.4f}, {-12.4f, 8}};
         lampPost(at[i].x, at[i].z, 2.7f);
     }
-    // Washing, because it is a town, and it dries very fast.
-    limb((V){-7.8f, 3.1f, -10}, (V){7.4f, 3.1f, -10.4f}, .02f, .02f, 3, LINEN);
+    // Tie the wash to the gables, above a walking camera. The old
+    // low line hung a towel through the lens beside the hot stone.
+    V left = {-7.8f, 4.9f, -10}, right = {7.4f, 4.9f, -10.4f};
+    limb(left, right, .02f, .02f, 3, LINEN);
     for (int i = 0; i < 9; i++) {
         float x = -6.4f + 1.55f * i;
-        quad((V){x - .3f, 3.08f, -10.2f}, (V){x + .3f, 3.08f, -10.2f}, (V){x + .27f, 2.3f - .1f * (i % 3), -10.16f}, (V){x - .27f, 2.3f - .1f * (i % 3), -10.16f},
+        float slope = (right.z - left.z) / (right.x - left.x);
+        float z = left.z + (x - left.x) * slope, hem = left.y - .8f - .1f * (i % 3);
+        quad((V){x - .3f, left.y - .01f, z - .3f * slope}, (V){x + .3f, left.y - .01f, z + .3f * slope},
+             (V){x + .27f, hem, z + .04f + .27f * slope}, (V){x - .27f, hem, z + .04f - .27f * slope},
              i % 4 == 0 ? 0xc4574a : i % 4 == 1 ? LINEN : i % 4 == 2 ? 0x4f8fa8 : 0xe0a63a);
     }
     skyDoor(EMBER_OUT, false);

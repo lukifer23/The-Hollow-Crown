@@ -36,9 +36,11 @@ Build each step on the preceding work. The right column is evidence to collect, 
 
 [The Things We’ve Learned](../guide/watch-walk.md) in 1.68 brings old practice into Owlhold. The wardens count either crossing. [Try the other way](../gallery/watch-walk.md) after supper, then [visit a teacher](../archive/releases/1.68.md) in the course of a normal day.
 
+[From Mine to Market](../guide/orders.md) in 1.69 opens at either wrong address. Copy both labels, correct the press and visit both recipients. The [working press](../gallery/orders.md) and eight orders reward an earlier visit or investment. Keep the [three stops and return prices](../archive/releases/1.69.md) working as the roads change.
+
 Use [one clock and one receipt](../architecture/simulation.md#a-delivery-on-the-road). At the stall distinguish waiting from unloading. Only the latter pays. Talla’s hooks let the buckets stay behind as a working instrument. Carry the [return cases](../archive/releases/1.64.md) into the next visit. Weather can reveal the smaller cups without gating the delivery.
 
-Later, bells turn up in an orchard and an inn receives hinges. A letter dated tomorrow leads to a missed meeting. Trace sightings to the bad night, then compare an older survey with what the roads serve today. The route remembers *addresses*, not the cause of the long night. Keep the stakes local. A fast public crossing and a sheltered road maintained by neighbors both cost somebody something. Change actual traffic, stalls and greetings. Walk the last letter to its door. Leave the goose some credit.
+A letter dated tomorrow leads to a missed meeting. Trace sightings to the bad night, then compare an older survey with what the roads serve today. The route remembers *addresses*, not the cause of the long night. Keep the stakes local. A fast public crossing and a sheltered road maintained by neighbors both cost somebody something. Change actual traffic, stalls and greetings. Walk the last letter to its door. Leave the goose some credit.
 
 Open decisions include the missing friend, the old survey’s keeper and the final route choices. Check names and foreknowledge against [the campaign](../lore/campaign.md), the riders, the Far Shore and Veska before casting. For each return, record who knows, what changed, what happens without the player and what an ordinary traveler can still do.
 

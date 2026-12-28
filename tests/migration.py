@@ -186,7 +186,20 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
                                          (63 << 15) | (7 << 21), lesson | 1)]
     broken += [(cart_watch, lesson, cart_watch, lesson), (cart_watch, lesson, gate, 1)]
     future += [(cart_watch, v) for v in (1 << 30, lesson | 1 << 31, 0xffffffff)]
-    future.append((cart_watch + 1, 1))
+    # A single rubbing was the next unknown record before the order book.
+    # Preserve the older bank while distinguishing an impossible chain of
+    # receipts from a newer writer's evidence.
+    parcel_slip = cart_watch + 1
+    first_label = signed(plain[:-4] + pack('<II', parcel_slip, 1))
+    b.write_bytes(first_label)
+    run(directory, 'readCrate')
+    assert a.read_bytes() == breakfast and b.read_bytes() == first_label
+    broken += [(parcel_slip, k) for k in (0, 2, 4, 5, 8, 9, 17, 35, 67, 75, 59 | 1 << 14,
+                                          59 | 64 | 2 << 14, 59 | 1 << 13)]
+    broken += [(parcel_slip, 1, parcel_slip, 1), (parcel_slip, 1, cart_watch, lesson)]
+    future += [(parcel_slip, k) for k in (1 << 22, (1 << 22) | 1, 0xffffffff)]
+    future.append((parcel_slip + 1, 1))
+    print("PASS one label, palace choice intact and no unearned deliveries")
     print("PASS one boat in the older traveler's pack without a new story")
     for pairs in broken + future:
         bad = signed(plain[:-4] + pack('<' + 'I' * len(pairs), *pairs))

@@ -98,7 +98,32 @@ static int take(Search *s) {
     return root;
 }
 
-static int route(Search *s, Footmap m, int x, int z, int u, int v, int limit) {
+static float gap(Point a, Point b) {
+    return dist(a.x - b.x, a.z - b.z);
+}
+static float offTrack(Point a, Point b, Point p) {
+    float dx = b.x - a.x, dz = b.z - a.z;
+    float t = clamp(((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz + .0001f), 0, 1);
+    return gap(p, (Point){a.x + t * dx, a.z + t * dz});
+}
+
+// The six chairs appear after the homecoming. A guide made from the
+// permanent streets must take them into account even on a long trip.
+static bool tableOut(const Save *p) {
+    return p->area == FIELD && (p->table & RANG_HOME);
+}
+static bool pastChairs(Point a, Point b) {
+    const Point center = {GREEN_TABLE_X, GREEN_TABLE_Z};
+    const float clearance = GREEN_TABLE_RADIUS + .52f;
+    if ((a.x < center.x - clearance && b.x < center.x - clearance) ||
+        (a.x > center.x + clearance && b.x > center.x + clearance) ||
+        (a.z < center.z - clearance && b.z < center.z - clearance) ||
+        (a.z > center.z + clearance && b.z > center.z + clearance))
+        return true;
+    return offTrack(a, b, center) >= clearance;
+}
+
+static int route(Search *s, Footmap m, int x, int z, int u, int v, int limit, bool chairs) {
     s->count = s->used = 0;
     memset(s->table, 0, sizeof s->table);
     offer(s, nodeFor(s, x, z), 0, 0, estimate(x, z, u, v, 12, 5));
@@ -112,6 +137,8 @@ static int route(Search *s, Footmap m, int x, int z, int u, int v, int limit) {
             if (!(exits & (1u << d)))
                 continue;
             int q = n.x + stepX[d], r = n.z + stepZ[d];
+            if (chairs && !pastChairs(spot(m, n.x, n.z), spot(m, q, r)))
+                continue;
             int child = nodeFor(s, q, r);
             if (!child || s->used > limit)
                 return 0;
@@ -121,9 +148,6 @@ static int route(Search *s, Footmap m, int x, int z, int u, int v, int limit) {
     return 0;
 }
 
-static float gap(Point a, Point b) {
-    return dist(a.x - b.x, a.z - b.z);
-}
 static bool joinPath(const Game *g, Point point, Point other, bool start, int *u, int *v,
                      bool downhill) {
     const Save *p = &g->p;
@@ -137,6 +161,8 @@ static bool joinPath(const Game *g, Point point, Point other, bool start, int *u
                 if ((abs(i) != r && abs(j) != r) || !mask(m, x + i, z + j))
                     continue;
                 Point a = spot(m, x + i, z + j);
+                if (tableOut(p) && !pastChairs(a, a))
+                    continue;
                 float score = gap(a, point) + .22f * (gap(a, other) - gap(point, other));
                 if (score >= best)
                     continue;
@@ -197,11 +223,12 @@ static bool plan(const Game *g, GuidePath *t, Point from, Point to) {
     t->goal = to;
     t->area = p->area;
     t->riding = p->riding != 0;
+    t->tableOut = tableOut(p);
     t->site = goal(g)->site;
     t->pin = g->pin;
     t->planned = g->tick;
     t->explored = t->next = t->count = 0;
-    if (gap(from, to) < 24 && footLine(p->area, from, to, .59f)) {
+    if (gap(from, to) < 24 && (!t->tableOut || pastChairs(from, to)) && footLine(p->area, from, to, .59f)) {
         t->bends[t->count++] = to;
         return true;
     }
@@ -374,11 +401,45 @@ static bool regional(Search *s, Steps *path, int x, int z, int u, int v) {
     return appendTree(path, &end, h.x, h.z, withinSquare(u, v), false);
 }
 
+// Regional roads are precomputed. Splice only the stretch that would
+// cross the table, reusing the local search and its existing workspace.
+static bool aroundGreen(Search *s, Steps *path) {
+    Footmap m = maps[FIELD];
+    int first = -1, last = -1;
+    for (int i = 1; i < path->count; ++i) {
+        Junction a = path->at[i - 1], b = path->at[i];
+        if (!pastChairs(spot(m, a.x, a.z), spot(m, b.x, b.z))) {
+            if (first < 0)
+                first = i - 1;
+            last = i;
+        }
+    }
+    if (first < 0)
+        return true;
+    Junction a = path->at[first], b = path->at[last];
+    int k = route(s, m, a.x, a.z, b.x, b.z, NEARBY, true);
+    if (!k)
+        return false;
+    int n = 0;
+    for (; k; k = s->nodes[k].via)
+        s->heap[n++] = k;
+    int tail = path->count - last - 1;
+    if (first + n + tail > COUNT(path->at))
+        return false;
+    memmove(path->at + first + n, path->at + last + 1, tail * sizeof(Junction));
+    path->count = first + n + tail;
+    while (n > 0) {
+        Node p = s->nodes[s->heap[--n]];
+        path->at[first++] = (Junction){p.x, p.z};
+    }
+    return true;
+}
+
 static bool directions(GuidePath *t, Steps *path, int x, int z, int u, int v) {
     Search s;
     path->count = 0;
     if (t->area != FIELD || estimate(x, z, u, v, 10, 4) < 660) {
-        int at = route(&s, maps[t->area], x, z, u, v, t->area == FIELD ? NEARBY : VISITS);
+        int at = route(&s, maps[t->area], x, z, u, v, t->area == FIELD ? NEARBY : VISITS, t->tableOut);
         t->explored = s.used;
         if (at) {
             int n = 0;
@@ -396,7 +457,7 @@ static bool directions(GuidePath *t, Steps *path, int x, int z, int u, int v) {
     bool found = regional(&s, path, x, z, u, v);
     if (s.used > t->explored)
         t->explored = s.used;
-    return found;
+    return found && (!t->tableOut || aroundGreen(&s, path));
 }
 
 static bool linkLeg(GuidePath *t, Point from, int x, int z, int u, int v) {
@@ -428,7 +489,8 @@ static bool linkLeg(GuidePath *t, Point from, int x, int z, int u, int v) {
             // On a steep face, a cross-slope shortcut can climb faster
             // than either of the certified headings on its perimeter.
             Point a = spot(m, prev.x, prev.z);
-            while (edge > index + 1 && !footLine(FIELD, a, target, .49f)) {
+            while (edge > index + 1 && (!footLine(FIELD, a, target, .49f) ||
+                                        (t->tableOut && !pastChairs(a, target)))) {
                 edge = index + (edge - index) / 2;
                 next = path.at[edge];
                 target = spot(m, next.x, next.z);
@@ -436,6 +498,7 @@ static bool linkLeg(GuidePath *t, Point from, int x, int z, int u, int v) {
         }
         if (t->count >= 2 && t->area == FIELD && t->count >= COUNT(t->bends) / 2 &&
             gap(t->bends[t->count - 2], target) < 36 &&
+            (!t->tableOut || pastChairs(t->bends[t->count - 2], target)) &&
             footLine(FIELD, t->bends[t->count - 2], target, .56f))
             t->bends[t->count - 1] = target;
         else {
@@ -453,11 +516,6 @@ static bool linkLeg(GuidePath *t, Point from, int x, int z, int u, int v) {
 
 void previewTrail(const Game *g, GuidePath *trail, Point to) {
     trail->found = plan(g, trail, (Point){g->p.x, g->p.z}, to);
-}
-static float offTrack(Point a, Point b, Point p) {
-    float dx = b.x - a.x, dz = b.z - a.z;
-    float t = clamp(((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz + .0001f), 0, 1);
-    return gap(p, (Point){a.x + t * dx, a.z + t * dz});
 }
 // The road graph knows stone and wood. A resident can stop in the
 // corridor for a conversation, especially by the foot of the bell.
@@ -611,7 +669,7 @@ bool guideTurn(Game *g, Point *next, float *remaining) {
         *remaining = gap(at, to);
         return true;
     }
-    bool rebuild = t->area != p->area || t->pin != g->pin || t->site != site ||
+    bool rebuild = t->tableOut != tableOut(p) || t->area != p->area || t->pin != g->pin || t->site != site ||
                    (!t->count && !t->planned) || t->riding != (p->riding != 0) ||
                    gap(t->goal, to) > (gap(at, to) > 20 ? 3 : .84f);
     if (!rebuild && gap(t->checked, at) > .37f) {
@@ -636,6 +694,7 @@ bool guideTurn(Game *g, Point *next, float *remaining) {
         return true;
     }
     while (t->next + 1 < t->count && gap(at, t->bends[t->next]) < (windy ? .62f : 1.4f) &&
+           (!t->tableOut || pastChairs(at, t->bends[t->next + 1])) &&
            // A galloping rider can step a fraction beyond a sharp turn.
            // Accept a downhill join instead of pointing back at their feet.
            gradeLine(p->area, at, t->bends[t->next + 1], p->riding ? .54f : .404f,

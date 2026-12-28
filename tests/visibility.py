@@ -87,7 +87,7 @@ compare("readyornot", "gapInTheStars rimesLamp starlessIsle teaCozy nought lastS
 compare("flyingteapot", "notAHouse floatingTea bigTeaLeaf offComesTheCozy itsATeapot insideTheTeapot halfwayRock mizzle rumble sevenInTheFold fiveLegs notHereEither numberFive".split())
 compare("fellup", "whereTo dripEnd dabble tiddle threeGutters waterspout mrsSpout bilge highTide boing somebodyHasHiccups muchBetter numberSix".split())
 compare("playtime", "fiveMoreMinutes dawdle missThimble late onlyThree weAreALine grub mrPockets wheeee longHallway comeInAtOnce justItsVoice numberSeven".split())
-compare("topsy", "holdOnToYourHat topsy goodbye shoesForYourHead helloAtLast theOtherWayUp sevenLanterns numberEightWinks grandBallroom uncleLoft mayIHaveThisOne numberEight".split())
+compare("topsy", "holdOnToYourHat topsy goodbye shoesForYourHead helloAtLast theOtherWayUp sevenLanterns numberEightLeans numberEightWinks grandBallroom uncleLoft mayIHaveThisOne numberEight".split())
 compare("um", "justSayUm um whatsername notTheSame twoTheSame aQuarterOfIt allOfIt biggerInside youreHot youCameForMe underTheRug flops numberNine".split())
 compare("dayout", "pipKnowsYou onAnOuting cloudFallenDown waterInAHole hungProperly bigStoneHoot havingASit hotDinners allGotNames goesInAndOut cameForSupper everybodyHeard".split())
 compare("flyinglessons", "overTheStile auntieBillow offTheTopStep aLovelyTurnip someGlasses mindTheCurtains howBigIsCinder tallerThanTheDoor bigOnTheBell".split())
@@ -191,11 +191,14 @@ compare("pearleaf", ("greenLintel pearLeaf yardGate placeCard gardenPlan pearBel
                     "companyForOne afterThePlates onAnotherNight marnsNews").split())
 
 compare("pail", ())
-compare("duckling", ())
+compare("duckling", ("workbench", "duckClose"))
 compare("whistle", ())
 compare("hurdle", ())
 compare("pennant", ())
 compare("scull", ("atHerSide",))
+compare("beeline", ("crateByRoad", "otherCrate", "glassForThePress", "atThePress", "emptyBench",
+                    "straightHome", "lastFitting", "paidPress", "workingBench"))
+compare("hinges", ("crateByRoad", "otherCrate", "atThePress", "straightHome", "lastFitting"))
 compare("warmbrick", ("ridgeBeyond whiteGutters breadStory townPipes beforeTheBell smokeTurns lastChimney "
                     "palaceLit aWarmBrick redSide ovenCold frozenFlue theKeeper theCut waxSeal "
                     "brassCollar galleryPipes threeTwos wicksAlight fourWarm denWhistle anEarComesUp "

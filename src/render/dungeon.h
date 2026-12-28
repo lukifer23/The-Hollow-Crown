@@ -191,6 +191,8 @@ void mailScene(const Game *g, float time);
 void mailCamera(const Game *g);
 void filePanel(const Game *g);
 void yardPanel(const Game *g);
+void parcelScene(const Game *g);
+void parcelPanel(const Game *g);
 void escortPanel(const Game *g);
 float cartPosition(const Escort *e);
 void escortScene(const Game *g);

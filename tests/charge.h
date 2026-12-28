@@ -16,6 +16,8 @@ void watchChecks(void);
 void driverChecks(void);
 void driverWalk(bool old);
 void scullWalk(void);
+void parcelWalk(bool old, bool inn);
+void parcelChecks(void);
 void oldPortrait(void);
 void portraitChoices(Save p);
 void fittingWalk(void);

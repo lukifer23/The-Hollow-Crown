@@ -23,10 +23,10 @@ int armDamage(const Save *p, int id) {
 int damage(Game *g, int id) {
     return armDamage(&g->p, id);
 }
-static int tableFocus(const Game *g, int nearest, const int places[3]) {
+static int groupFocus(const Game *g, int nearest, const int *places, int count) {
     const Save *p = &g->p;
     float focus = .934f;
-    for (int j = 0; j < 3; ++j) {
+    for (int j = 0; j < count; ++j) {
         int k = places[j];
         Site s = liveSite(g, k);
         float x = s.x - p->x, z = s.z - p->z, d = dist(x, z);
@@ -112,10 +112,14 @@ int nearest(Game *g) {
     // A visit selected in Friends has already won above. At a busy
     // supper table you can also just face the person or the place.
     if (p->area == BELLBOUGH && (id == TANSY || id == MENDER_BENCH || id == EVENING_POT))
-        return tableFocus(g, id, (int[]){TANSY, MENDER_BENCH, EVENING_POT});
+        return groupFocus(g, id, (int[]){TANSY, MENDER_BENCH, EVENING_POT}, 3);
     if (p->area == FIELD && (id == PIP || id == INNKEEPER || id == ONION_BENCH) &&
         lidStands(p, ONION_BENCH))
-        return tableFocus(g, id, (int[]){PIP, INNKEEPER, ONION_BENCH});
+        return groupFocus(g, id, (int[]){PIP, INNKEEPER, ONION_BENCH}, 3);
+    // At the forge, looking at Pip's duck should not open the address
+    // book behind your back. Turning to the other bench works both ways.
+    if ((id == DUCK_PRESS || id == PRESS_CASE) && lidStands(p, DUCK_PRESS))
+        return groupFocus(g, id, (int[]){DUCK_PRESS, PRESS_CASE}, 2);
     return id;
 }
 void enter(Game *g, int area, float x, float z) {
@@ -288,6 +292,7 @@ void interact(Game *g, int i) {
                                : i < BIG_DOOR  ? skyVisit(g, i)
                                : i < STIR_POT  ? petsVisit(g, i)
                                : i == STIR_POT ? (openPot(g), NULL)
+                                               : i >= ORCHARD_CASE ? (openParcel(g, i), NULL)
                                                : i == SOUP_CART ? (openCart(g), NULL)
                                                : i >= DROVE_SIGN ? droveVisit(g, i)
                                                : i >= DUCK_PRESS ? lidVisit(g, i)
@@ -687,6 +692,14 @@ void interact(Game *g, int i) {
             line = road;
         else if (g->folk[TRADER].activity == BRING_ONIONS)
             line = "Ivi asked for a string of onions. Pip needs them for a lesson on tears. I hope it's a short one.";
+        else if (p->fish && completed(p, Q_ADDRESS) && !(p->parcels & (TRADE_SENT << INN_TRADE)))
+            line = "Four coins a trout from me. Hettie will pay seven for the first one. Send it from the press by the forge.";
+        else if ((p->parcels & TRADE_SENT) && !p->fish)
+            line = p->wheel & VICO_RECEIPT
+                 ? "Jemima read the press through your glass from here. How did I ever think the woman needed spectacles?"
+                 : "I can read Talla's new press right across the square. She's put my name on a stack of EMPTY boxes.";
+        else if (completed(p, Q_ADDRESS) && !p->fish)
+            line = "Talla needs sky glass. I sell it for eleven, but it's free if you mine your own on the watchtower road.";
         else if (p->fish)
             line = "Fresh trout! I'll give you four coins for each one. You can also cook them "
                    "with honey inside the inn.";

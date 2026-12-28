@@ -211,7 +211,7 @@ static const struct {
     float face;
     const char *first;
 } chairs[CHAIRS] = {
-    {.3f, "You sit in the sixth chair. The coat's warm from the sun. There's a bun in front of you already. It's nice, being whoever comes next."},
+    {GREEN_CHAIR_ANGLE - PI, "You sit in the sixth chair. The coat's warm from the sun. There's a bun in front of you already. It's nice, being whoever comes next."},
     {0, "An apple crate, with a saddle blanket on it. FOR WHOEVER'S NEXT, says the card. You sit down. It smells of hay, and you can see for miles."},
     {0, "FOR WHOEVER'S NEXT. Orla made it out of a mill wheel. You sit down, and it turns round very slowly, so that you don't miss anything."},
     {0, "Half a small boat, standing on its end, with a cushion in it. FOR WHOEVER'S NEXT. You sit down. It's like being a very comfortable snail."},
@@ -241,7 +241,7 @@ float chairFace(int k) {
 }
 Point chairPlace(int k) {
     if (!k) // Round the green table with the others
-        return (Point){GREEN_TABLE_X + 1.78f * sinf(PI / 3 * 5), GREEN_TABLE_Z + 1.78f * cosf(PI / 3 * 5)};
+        return (Point){GREEN_TABLE_X + 1.78f * sinf(GREEN_CHAIR_ANGLE), GREEN_TABLE_Z + 1.78f * cosf(GREEN_CHAIR_ANGLE)};
     return (Point){sites[VISITOR_CHAIR + k].x, sites[VISITOR_CHAIR + k].z};
 }
 int chairAt(const Save *p, int area, float x, float z, float r) {

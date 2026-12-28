@@ -859,6 +859,8 @@ void scene(Game *g) {
         marchScene(g);
         workScene(g);
     }
+    if ((a == WINDMERE || a == BELLWATER || a == FIELD) && g->page != TITLE && g->page != CREATE)
+        parcelScene(g);
     if ((a == WINDMERE || a == FIELD) && g->page != TITLE && g->page != CREATE)
         roadside(g);
     if (a == WINDMERE || a == BELLWATER)

@@ -519,6 +519,8 @@ static const SideNotice sides[SIDE_NOTICES] = {
                     "Say hello to forty people. The needle finds them."},
     [SIDE_OUTING] = {"A teapot full of people", "They got out, and off they went! One to a town, nine of them. They've come to see where you LIVE. Do go and say hello.   - Hobb",
                      "Find nine visitors from the Isles, one to a town."},
+    [SIDE_ORDERS] = {"A first consignment", "My press can read again! Bring sky glass from the mine or a trout for Hettie. I'll pay on the spot.   - Talla",
+                     "Send a load at the press west of Talla's forge."},
     [SIDE_LESSONS] = {"Flying lessons, free", "Do you know anybody small, with wings? Three lessons. Up, Fetch, and Mind the Curtains. Bring a cushion.   - Auntie Billow",
                       "Over the stile, on the west side of your back yard"}};
 const SideNotice *sideNotice(int k) {
@@ -582,6 +584,8 @@ bool sideDone(const Save *p, int k) {
         return skiesTold(p) >= ENOUGH_HEARD;
     case SIDE_OUTING:
         return supperHad(p);
+    case SIDE_ORDERS:
+        return (p->parcels & (RETURN_BOUGHT - TRADE_SENT)) != 0;
     case SIDE_LESSONS:
         return p->hop & STOOD_TALL;
     case SIDE_BOOK:
@@ -666,6 +670,8 @@ bool sideOpen(const Save *p, int k) {
     case SIDE_HEARD:
     case SIDE_OUTING:
         return skyNamed(p);
+    case SIDE_ORDERS:
+        return completed(p, Q_ADDRESS);
     case SIDE_LESSONS:
         return hillOpen(p);
     case SIDE_LIGHTS:
@@ -743,7 +749,7 @@ int framesNext(const Save *p) {
 int sideArea(const Save *p, int k) {
     static const int areas[SIDE_NOTICES] = {ROADHOUSE, INN_CELLAR, BRIAR, THORNWILD, THORN_COURT, CRYPT, OLD_WORKINGS, UNLIT_ROOMS,
                                             LOOKING_ROOMS, ARMORY, BAD_WINTER, FIELD, CAT_HOTEL, FIELD, FIELD, FIELD, FIELD};
-    if (k == SIDE_LESSONS || k == SIDE_FAIR || k == SIDE_MAKING || k == SIDE_CALLS || k == SIDE_VISITS || k == SIDE_FRIENDS || k == SIDE_SAGE || k == SIDE_MONEY || k == SIDE_POT || k == SIDE_FISH || k == SIDE_SHOW || k == SIDE_SNUG || k == SIDE_SECOND || k == SIDE_THREADS || k == SIDE_YEAR || k == SIDE_BAND || k == SIDE_PARLORS || k == SIDE_WALKS || k == SIDE_TRICKS || k == SIDE_OSIER)
+    if (k == SIDE_ORDERS || k == SIDE_LESSONS || k == SIDE_FAIR || k == SIDE_MAKING || k == SIDE_CALLS || k == SIDE_VISITS || k == SIDE_FRIENDS || k == SIDE_SAGE || k == SIDE_MONEY || k == SIDE_POT || k == SIDE_FISH || k == SIDE_SHOW || k == SIDE_SNUG || k == SIDE_SECOND || k == SIDE_THREADS || k == SIDE_YEAR || k == SIDE_BAND || k == SIDE_PARLORS || k == SIDE_WALKS || k == SIDE_TRICKS || k == SIDE_OSIER)
         return sites[sideSite(p, k)].area;
     if (k == SIDE_NEWS || k == SIDE_CHAIRS || k == SIDE_HEARD || k == SIDE_OUTING ||
         k == SIDE_BOOK || k == SIDE_SPY || (k >= SIDE_BODKIN && k <= SIDE_KEEPING)) {
@@ -787,6 +793,9 @@ int noticeSite(const Save *p, int side, int area) {
     if (call >= 0 && call < FIRST_LAKE && p->area == area &&
         side == (call < FIRST_VISIT ? SIDE_CALLS : call < FIRST_PARLOR ? SIDE_VISITS : SIDE_PARLORS))
         return hostAt(call);
+    // Money can refer us back to this same press after the first sale.
+    if (side == SIDE_ORDERS && completed(p, Q_ADDRESS) && area == sites[PRESS_CASE].area)
+        return PRESS_CASE;
     // A moving subject depends on the hour. The road to a new town
     // remains useful even if the traveler stops for the night.
     if (!sideOpen(p, side) || (side == SIDE_SPY && nextSpied(p) >= 0))
@@ -902,6 +911,8 @@ int sideSite(const Save *p, int k) {
         return nextSky(p) < 0 ? -1 : newsSite(nextSky(p));
     case SIDE_OUTING:
         return nextOut(p);
+    case SIDE_ORDERS:
+        return PRESS_CASE;
     case SIDE_LESSONS:
         return nextHop(p) < 0 ? BILLOW : nextHop(p);
     case SIDE_BOOK:

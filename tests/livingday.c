@@ -230,6 +230,10 @@ void livingDay(void) {
 static void walkItineraries(Game *state) {
     int area = state->p.area;
     int sunrise = state->p.sunrises;
+    // One pass through both possible layouts. The schedules themselves
+    // do not depend on whether the homecoming table has arrived.
+    Save home = state->p;
+    home.table = TABLE_BITS & ~RETURNED_HOURS;
     int walks = 0, steps = 0;
     float length = 0;
     for (int tick = 0; tick < DAY_TICKS; tick++) {
@@ -246,6 +250,10 @@ static void walkItineraries(Game *state) {
             Neighbor *n = &state->folk[i];
             Site live = liveSite(state, id);
             assert(live.x == n->at.x && live.z == n->at.z);
+            if (area == FIELD && companyAt(&home, area, n->at.x, n->at.z, .38f)) {
+                fprintf(stderr, "Occupied seat on itinerary %d at %.2f %.2f, tick %d\n", id, n->at.x, n->at.z, tick);
+                assert(0);
+            }
             if (!(tick % MINUTE_TICKS) && solid(area, n->at.x, n->at.z, .38f)) {
                 fprintf(stderr, "Blocked stop for %d at %.2f %.2f, tick %d\n", id, n->at.x, n->at.z, tick);
                 assert(0);

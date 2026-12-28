@@ -36,13 +36,13 @@ void moneyPanel(const Game *g) {
     Business b = business(p, g->row);
     char text[200];
     if (!b.known && g->row == WAGON_TRADE)
-        snprintf(text, sizeof text, "There's an orange wagon at the south end of Brindlewick, and it's lost a wheel. Help the family it belongs to, and they'll want a partner.");
+        snprintf(text, sizeof text, "Help the family with the broken orange wagon at the south end of Brindlewick.");
     else if (!b.known && g->row == INN_TRADE)
-        snprintf(text, sizeof text, "An old inn by the road at Bellwater. There'll be a board outside it, once the bell has rung.");
+        snprintf(text, sizeof text, "Ring the bell in Brindlewick. Then look for a board outside the inn at Bellwater.");
     else if (!b.known && farState(p, farStopOf(sites[b.site].area)) == PLACE_HIDDEN)
-        snprintf(text, sizeof text, "There's somebody out there who'd like a partner. Keep walking, and one day you'll knock at their door.");
+        snprintf(text, sizeof text, "Somewhere out there a shop needs a partner. Keep an eye out for new towns.");
     else if (!b.known)
-        snprintf(text, sizeof text, "There's a business here that would like a partner. It's in %s, behind a door you haven't knocked at.", b.place);
+        snprintf(text, sizeof text, "A shop in %s needs a partner. Press A to find its door.", b.place);
     else if (b.cost && b.more > 0)
         snprintf(text, sizeof text, "%s. Pay %d coins once, and get %d more every day. You'll have it all back in %d day%s.", b.next, b.cost, b.more, payback(&b),
                  payback(&b) == 1 ? "" : "s");
@@ -52,11 +52,11 @@ void moneyPanel(const Game *g) {
         snprintf(text, sizeof text, "Everything's paid for. The jar stops at %d coins, and then it waits for you.", b.most);
     paragraph(text, 52, 309, 532, CREAM);
     if (g->notice)
-        label(-320, 372, 0, GOLD, "%s", g->msg);
+        label(-320, 386, 0, GOLD, "%s", g->msg);
     else if (owned)
-        label(-320, 372, 0, TEAL, "Altogether   %d a day   /   %d waiting", each, waiting);
+        label(-320, 386, 0, TEAL, "Altogether   %d a day   /   %d waiting", each, waiting);
     else
-        label(-320, 372, 0, TEAL, "Pay once. Coins come in while you're out walking.");
-    label(-320, 399, 0, MUTED, "Go and see them to pay, or to empty your jar.");
-    label(-320, 432, 0, CREAM, "Up / Down      A  Show me the way      B  Back");
+        label(-320, 386, 0, TEAL, "A share earns coins while you're out walking.");
+    label(-320, 411, 0, MUTED, "Visit to buy a share or collect your coins.");
+    label(-320, 437, 0, CREAM, completed(p, Q_ADDRESS) ? "Up / Down    A  Way    X  Orders    B  Back" : "Up / Down      A  Show me the way      B  Back");
 }

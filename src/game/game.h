@@ -17,6 +17,7 @@
 #include "casebook.h"
 #include "yard.h"
 #include "convoy.h"
+#include "consignment.h"
 #include "braid.h"
 #include "thirdcup.h"
 #include "curtain.h"
@@ -196,7 +197,7 @@ enum {
     AUDIENCE_PAGE,
     PALACE_PAGE,
     HAUL_PAGE,
-    MY_TRIP, TRIP_CLUE, TRIP_STEP, MY_GUIDE, PORTRAIT_PAGE, ESCORT_PAGE
+    MY_TRIP, TRIP_CLUE, TRIP_STEP, MY_GUIDE, PORTRAIT_PAGE, ESCORT_PAGE, PARCEL_PAGE
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -288,6 +289,7 @@ enum {
     Q_LID = 84,
     Q_TEETH = 85,
     Q_DRIVER = 86,
+    Q_ADDRESS = 87,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -308,7 +310,7 @@ typedef struct {
     StoryPages chapters;
     uint32_t sides[SIDE_WORDS]; // One bit each
 } BoardNews;
-enum { LIST_SIDES = 53 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_SIDES = 54 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_ASIDE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -1445,7 +1447,8 @@ enum {
     DUCK_PRESS, ONION_BENCH,
     DROVE_SIGN, DROVE_OUT, DROVE_LAMP, WATCH_MARK, WIND_REED, HERD_GATE,
     SOUP_CART,
-    LAST_SITE = SOUP_CART,
+    ORCHARD_CASE, INN_CASE, PRESS_CASE,
+    LAST_SITE = PRESS_CASE,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1702,7 +1705,7 @@ typedef struct {
     // A transient display hint, never used to move the player or recorded in saves.
     Point bends[128], start, goal, checked;
     int count, next, area, site, pin, planned, explored;
-    bool riding, found, byRoad;
+    bool riding, found, byRoad, tableOut;
 } GuidePath;
 enum {
     ATLAS_CLOSED,
@@ -1778,6 +1781,7 @@ typedef struct {
     FileView file;
     Yard yard;
     Escort escort;
+    Consignment parcel;
     Braid braid;
     GreenWater green;
     Singer fin;
@@ -2671,6 +2675,20 @@ void finderName(const Save *p, int who, char out[48]);
 void scoutTick(Game *g);
 bool finderStep(const Game *g, int who, Point *pt);
 bool yardOpen(const Save *p);
+bool validParcels(const Save *p);
+const Chapter *parcelChapter(const Save *p);
+const Task *parcelTask(const Save *p, int quest);
+const char *parcelHint(const Save *p, int quest);
+const char *parcelAsk(Game *g, int site);
+void openParcel(Game *g, int site);
+void parcelInput(Game *g, Cmd c);
+const WorkOrder *orderFor(const Save *p, int row);
+const char *returnRoute(const Save *p, int row);
+int returnPrice(const Save *p, int row);
+const char *orderProblem(const Save *p, int row);
+void showOrders(Game *g, int site, int row);
+void orderInput(Game *g, unsigned h);
+bool correctStamp(const Consignment *c, int row);
 bool validConvoy(const Save *p);
 const Chapter *driverChapter(const Save *p);
 const Task *driverTask(const Save *p, int quest);

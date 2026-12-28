@@ -281,7 +281,10 @@ void haulPanel(const Game *g) {
                   : k & TALLA_ORDER ? "A   Hang buckets     Y   Take the lid     B   Leave"
                                     : "Y   Take the lid      A or B   Leave");
         } else if (k & WATER_MUSIC)
-            words("The rain chain", "I've sent the wagon grease home. A wheel that squeaks a little is much easier to find.", "A   Play the tune       B   Leave");
+            words("The rain chain", (g->p.parcels & TRADE_SENT)
+                    ? "I make buckets at home in Windmere. I can see your glass shine on Talla's press all the way down the hill."
+                    : "I've sent the wagon grease home. A wheel that squeaks a little is much easier to find.",
+                    "A   Play the tune       B   Leave");
         else if (k & TALLA_ORDER)
             words("Talla's hooks", "Three hooks and three buckets. If you hang them in order, the water will run from one note to the next.",
                   "A   Hang the buckets       B   Later");

@@ -366,6 +366,10 @@ static void menu(Game *g, Cmd c) {
         braidInput(g, c);
         return;
     }
+    if (g->page == PARCEL_PAGE) {
+        parcelInput(g, c);
+        return;
+    }
     if (g->page == ESCORT_PAGE) {
         escortStep(g, c);
         return;

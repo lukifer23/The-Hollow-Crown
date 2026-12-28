@@ -68,9 +68,20 @@ static void lanternString(int i, float up) { // They float. From underneath they
 static void lanternAt(V m, int i, float t) {
     float sway = .05f * sinf(t * 1.1f + i * 1.9f);
     int first = nv;
-    limb((V){m.x, m.y - .3f, m.z}, (V){m.x + sway * .5f, m.y, m.z}, .17f, .33f, 10, lampInk[i]);
-    limb((V){m.x + sway * .5f, m.y, m.z}, (V){m.x + sway, m.y + .3f, m.z}, .33f, .17f, 10, shade(lampInk[i], 1.08f));
-    aglow(first);
+    // Build the ribs upright, then lean the paper. A beam lit relative
+    // to its axis exchanged its bright and dark sides at each reversal.
+    Color ink = lampInk[i];
+    taper(m.x, m.y - .3f, m.z, .17f, .33f, .3f, 10, ink);
+    taper(m.x, m.y, m.z, .33f, .17f, .3f, 10, shade(ink, 1.08f));
+    for (int j = first; j < nv; j++) {
+        Vertex *v = verts + j;
+        v->x += sway * (.5f + (v->y - m.y) / .6f);
+        // Most of the light comes from inside, even on the far side.
+        v->r = (v->r + 3 * (ink >> 16)) / 4;
+        v->g = (v->g + 3 * (ink >> 8 & 255)) / 4;
+        v->b = (v->b + 3 * (ink & 255)) / 4;
+        v->a = 0;
+    }
     taper(m.x, m.y - .36f, m.z, .15f, .18f, .07f, 8, TIMBERY);
     taper(m.x + sway, m.y + .28f, m.z, .18f, .12f, .08f, 8, TIMBERY);
 }

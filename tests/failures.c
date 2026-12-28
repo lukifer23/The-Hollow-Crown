@@ -4,6 +4,7 @@
 #include "valvebeat.h"
 #include "savetimes.h"
 #include "conversations.h"
+#include "market.h"
 #include <assert.h>
 #include <errno.h>
 #include <stdlib.h>
@@ -373,6 +374,7 @@ static void retryCrossing(Game *t, const CardIssue expected[], int i, Save befor
                        disk.furnace == after.furnace && disk.audience == after.audience &&
                        disk.palace == after.palace && disk.watchfire == after.watchfire && disk.wheel == after.wheel &&
                        disk.lid == after.lid && disk.drove == after.drove &&
+                       disk.parcels == after.parcels &&
                        disk.whiteTrip == after.whiteTrip && disk.lastTrip == after.lastTrip &&
                        disk.area == after.area;
         const Save *kept = updated ? &after : &before;
@@ -385,6 +387,10 @@ static void retryCrossing(Game *t, const CardIssue expected[], int i, Save befor
                disk.watchfire == kept->watchfire && disk.whiteTrip == kept->whiteTrip &&
                disk.lastTrip == kept->lastTrip && disk.wheel == kept->wheel &&
                disk.lid == kept->lid && disk.drove == kept->drove &&
+               disk.parcels == kept->parcels && disk.convoy == kept->convoy &&
+               disk.fish == kept->fish && disk.tea == kept->tea && disk.supper == kept->supper &&
+               disk.cordial == kept->cordial && disk.herbs == kept->herbs &&
+               disk.honey == kept->honey && disk.glass == kept->glass &&
                disk.clock == kept->clock && disk.sunrises == kept->sunrises && disk.hp == kept->hp &&
                disk.xp == kept->xp && disk.gold == kept->gold &&
                disk.tracked == kept->tracked && disk.passage == kept->passage &&
@@ -606,6 +612,79 @@ static void gateWrites(const CardIssue expected[]) {
     printf("PASS sign, whistle repair and both gates across %d interrupted writes\n", runs);
 }
 
+// One shopper visits each counter, signs and brings the parcel back.
+// Reopen the real banks after each cut, then retry. A receipt cannot
+// get ahead of the goods or the coins, even if the rename succeeded.
+static void parcelWrites(const CardIssue expected[]) {
+    Game t;
+    init(&t);
+    t.slot = 2;
+    Save before = shopper();
+    before.flags |= HEARD; // Orrin has already asked. Preserve this active lead.
+    before.tracked = Q_BELL;
+    before.glass = before.honey = before.herbs = before.supper = 4;
+    before.tea = before.fish = before.cordial = 4;
+    int runs = 0;
+    const int stops[] = {INN_CASE, ORCHARD_CASE, PRESS_CASE, ORCHARD_CASE, INN_CASE};
+    for (int part = 0; part < COUNT(stops) + BUSINESSES * 2; ++part) {
+        bool trade = part >= COUNT(stops);
+        int site = trade ? PRESS_CASE : stops[part];
+        int row = trade ? (part - COUNT(stops)) / 2 : 0;
+        bool buying = trade && ((part - COUNT(stops)) % 2);
+        before.area = sites[site].area;
+        before.x = sites[site].x;
+        before.z = sites[site].z;
+        assert(valid(&before));
+        Save after = {0};
+        for (int i = FULL; i <= DIRECTORY_SYNC; ++i) {
+            assert(writeSave(2, &before));
+            resume(&t, before);
+            openParcel(&t, site);
+            if (part == 2) {
+                assert(t.parcel.mode == PLATE_FIT);
+                const unsigned keys[] = {LEFT, DOWN, RIGHT, DOWN, LEFT};
+                for (int k = 0; k < COUNT(keys); ++k)
+                    parcelInput(&t, (Cmd){.hit = keys[k]});
+            } else if (trade) {
+                for (int k = 0; k < row; ++k)
+                    parcelInput(&t, (Cmd){.hit = DOWN});
+                parcelInput(&t, (Cmd){.hit = A});
+                assert(t.parcel.mode == (buying ? RETURN_CONFIRM : ORDER_CONFIRM));
+            }
+            assert(!t.save && t.p.parcels == before.parcels);
+            parcelInput(&t, (Cmd){.hit = A});
+            after = t.p;
+            assert(t.save && t.parcel.mode == READ_RECEIPT && valid(&after));
+            assert(before.parcels != after.parcels);
+            if (trade) {
+                const WorkOrder *o = orderFor(&before, row);
+                assert(after.parcels == (before.parcels | ((buying ? RETURN_BOUGHT : TRADE_SENT) << row)));
+                assert(after.gold == before.gold + (buying ? -returnPrice(&before, row) : o->pay));
+                assert(stock(&after, o->need) == stock(&before, o->need) - (buying ? 0 : o->units));
+                assert(stock(&after, o->back) == stock(&before, o->back) + buying);
+                assert(after.xp == before.xp);
+            } else {
+                assert(after.xp == before.xp + (part < 2 ? 0 : part == 2 ? 30 : part == 3 ? 25 : 65));
+                assert(after.gold == before.gold);
+            }
+            retryCrossing(&t, expected, i, before, after);
+            ++runs;
+        }
+        before = after;
+    }
+    Save disk;
+    assert(load(2, &disk) == SLOT_READY && disk.parcels == ADDRESS_MASK && disk.xp == 120);
+    assert(completed(&disk, Q_ADDRESS) && disk.tracked == Q_BELL);
+    resume(&t, disk);
+    openParcel(&t, PRESS_CASE);
+    for (int row = 0; row < BUSINESSES; ++row) {
+        parcelInput(&t, (Cmd){.hit = A});
+        assert(t.parcel.mode == ORDER_BOOK && !t.save && t.p.gold == disk.gold);
+        parcelInput(&t, (Cmd){.hit = DOWN});
+    }
+    printf("PASS both labels, press, fittings and sixteen payments across %d interrupted writes\n", runs);
+}
+
 static void soupWrites(const CardIssue expected[], Save before) {
     Game t;
     init(&t);
@@ -767,6 +846,7 @@ static void palaceWrites(const CardIssue expected[], Save before, bool watch) {
         practiceWrites(expected, before);
         bucketWrites(expected);
         gateWrites(expected);
+        parcelWrites(expected);
     }
 }
 

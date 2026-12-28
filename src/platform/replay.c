@@ -159,6 +159,16 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == FIELD && s.xp == 80 && !s.gold && s.flags == (HEARD | ARMED) && s.weapon == SWORD &&
                s.drove == (DROVE_HEARD | DROVE_SILENT | DROVE_OPEN) &&
                p->drove == s.drove && s.tracked == Q_BELL && completed(&s, Q_TEETH) && valid(p);
+    if (!strcmp(name, "beeline") || !strcmp(name, "hinges")) {
+        bool inn = !strcmp(name, "hinges");
+        unsigned bills = BOTH_LABELS | NEW_PLATE | BOTH_FITTED |
+                         (inn ? INN_FIRST | (TRADE_SENT << INN_TRADE) : TRADE_SENT | RETURN_BOUGHT);
+        return s.area == (inn ? WINDMERE : FIELD) && s.xp == 120 && s.xp == p->xp &&
+               s.gold == (inn ? 7 : 2) && s.gold == p->gold &&
+               s.tracked == Q_ADDRESS && s.parcels == p->parcels && s.parcels == bills &&
+               completed(&s, Q_ADDRESS) && !s.partnership && !(s.inn & OWN_INN) &&
+               !s.fish && !s.glass && !s.supper && s.catches == inn && s.tea == 2 + !inn && valid(p);
+    }
     if (!strcmp(name, "scull"))
         return s.area == FIELD && s.xp == 234 && !s.flags && !s.weapon && !s.gold &&
                s.tracked == Q_DRIVER && completed(&s, Q_LIGHT) && completed(&s, Q_DRIVER) &&
@@ -734,7 +744,7 @@ bool verifyRun(const Game *g, const char *name) {
     if (!strcmp(name, "odyssey"))
         // The breakfast sunrise advances the roost and clears today's fetch.
         return !(s.hop & BROUGHT_ONE) && research(&s, LEAF_VESPER) == FIELD_NOTE && research(&s, LEAF_PENNY) == FIELD_NOTE &&
-               s.area == OWLHOLD && s.roost == p->roost && s.roostRoom == p->roostRoom &&
+               s.area == WINDMERE && s.roost == p->roost && s.roostRoom == p->roostRoom &&
                completed(&s, Q_ROOST) && (roostStays(&s) & 3) == 3 &&
                roostGuest(&s) == KIND_PARCEL && s.sunrises == 19 && !roostTray(&s) && completed(&s, Q_PEAK) &&
                s.post == POST_BITS && s.warm == WARM_BITS && s.kinds == KIND_BITS && s.winds == p->winds && s.winds & WINDS_TOLD && s.peak == p->peak && s.peak & PEAK_TOLD &&
@@ -743,7 +753,8 @@ bool verifyRun(const Game *g, const char *name) {
                // Breakfast once. Nub's news and sky are in the totals below.
                // Three stamps and one serving, then the flock, first serving, cart,
                // a lower course, an upper watch and the oath.
-               s.xp == 3 * 30 + 80 + 70 + 55 + 70 + 55 + 90 + 180 +
+               // Address plate, first fitting and the last delivery.
+               s.xp == 30 + 25 + 65 + 3 * 30 + 80 + 70 + 55 + 70 + 55 + 90 + 180 +
                    // Answer, four bells and Malka's key.
                    20 + 60 + 55 +
                    // Model, load and the repair the street will keep.
@@ -759,7 +770,7 @@ bool verifyRun(const Game *g, const char *name) {
                s.watch == WATCH_RECORDS && p->watch == s.watch &&
                !memcmp(s.conversations, p->conversations, sizeof s.conversations) &&
                s.sail == SKY_BITS && s.teaSet == CUP_SUN && s.lamps == LAMPS_KEPT &&
-               metWriter(&s) && s.line == WIRE_ALL && p->line == s.line && s.gold == 44 + 105 + 105 + 115 + 125 + 140 + 80 + 90 + 100 + 60 - FIT_COST + 25 - SPOOL_PRICE + 30 + 20 - 5 - 3 && s.gold == p->gold &&
+               metWriter(&s) && s.line == WIRE_ALL && p->line == s.line && s.gold == 44 + 105 + 105 + 115 + 125 + 140 + 80 + 90 + 100 + 60 - FIT_COST + 25 - SPOOL_PRICE + 30 + 20 - 5 - 3 + 10 - 6 && s.gold == p->gold &&
                s.partnership == RUNS && freightRate(&s, RUNS) == 29 && s.cordial == 1 &&
                s.till == p->till && s.till >= DAY_TICKS && s.dispatch == p->dispatch &&
                s.stitching.sign == SIGN_KETTLE && p->stitching.sign == SIGN_KETTLE &&
@@ -803,8 +814,10 @@ bool verifyRun(const Game *g, const char *name) {
                               SPARE_TOOTH | LAMP_GARDEN | TAVI_SAT | LENS_FOUND | LENS_SET | GARDEN_SHOOT |
                               GARDEN_STORY | GARDEN_PLUM | 11u * CUP_LEVEL) &&
                s.passage == p->passage && completed(&s,Q_VOYAGE) && !(s.passage & (BOW_COMPASS | WATCH_STAR)) &&
-               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 12252 &&
-               s.tracked == Q_DRIVER && s.convoy == p->convoy && completed(&s, Q_DRIVER) &&
+               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 12372 &&
+               s.tracked == Q_ADDRESS && completed(&s, Q_ADDRESS) && s.parcels == p->parcels &&
+               s.parcels == (BOTH_LABELS | INN_FIRST | NEW_PLATE | BOTH_FITTED | TRADE_SENT | RETURN_BOUGHT) &&
+               s.glass == 10 && s.tea == 1 && s.glass == p->glass && s.tea == p->tea && s.convoy == p->convoy && completed(&s, Q_DRIVER) &&
                s.convoy == (DRIVER_NOTE | DRIVER_CUP | FINISHED_ON_GUARD | 7 * RED_ROAD | 7 * RED_SMOOTH |
                             CART_SKILL << BLADES | CART_SKILL << SORCERY) &&
                s.drove == (DROVE_HEARD | DROVE_SILENT | DROVE_OPEN) &&

@@ -88,7 +88,7 @@ bool companyAt(const Save *p, int area, float x, float z, float r) {
     if (chairAt(p, area, x, z, r) >= 0)
         return true;
     if (area == FIELD) // Six chairs and a table, for good
-        return p->table & RANG_HOME && dist(x - GREEN_TABLE_X, z - GREEN_TABLE_Z) < 2.35f + r;
+        return p->table & RANG_HOME && dist(x - GREEN_TABLE_X, z - GREEN_TABLE_Z) < GREEN_TABLE_RADIUS + r;
     if (area == ROUND_ROOM)
         return atTable(p) && dist(fabsf(x) - 7, z + 5) < r + .33f;
     if (!(p->table & ASKED_CHAIRS))

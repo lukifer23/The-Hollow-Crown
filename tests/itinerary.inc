@@ -4,6 +4,8 @@
 LEG(owlhold, start, owlholdWalk(false))
 LEG(pennant, owlhold, driverWalk(false))
 LEG(scull, pennant, scullWalk())
+LEG(beeline, start, parcelWalk(false, false))
+LEG(hinges, start, parcelWalk(false, true))
 LEG(march, owlhold, marchWalk(false))
 LEG(yard, owlhold, yardWalk(true))
 LEG(eightdoors, owlhold, parlorWalk())

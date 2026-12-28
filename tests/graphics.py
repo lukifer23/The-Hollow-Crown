@@ -1295,7 +1295,7 @@ red_house = house_views + ("malkaPoints armOfBrass useYourCuff restHere goldenVa
                            "winterGate beetleBoots orchardInWinter allEightyThree "
                            "bucketBill readTheRut aWheelAhead allEightyFour supperBill anotherDuck "
                            "billWest oneKnock placeRemembered underCanvas allEightyFive "
-                           "loudNight allEightySix allEightySeven twoByRight guardDuty catchOar lateCoat nextToCinder lookingBackHome coldHere lightHere "
+                           "loudNight allEightySix allEightySeven allEightyEight returningPartner awayFromThePress twoByRight guardDuty catchOar lateCoat nextToCinder lookingBackHome coldHere lightHere "
                            "lightAndSeed springHere sixFingers takeALook").split()
 walk_views = relay_views + ("queenOnTheWalk circleInThePane keeperOfTheLastFire herBareHand unlitPane "
                             "lightTheLoft boyAtTheSill whoseHouse fromTheAbbey showThePipe countAgain "
@@ -2918,12 +2918,14 @@ least(bell,"justItsVoice",(100,0,560,290),lambda r,g,b:r>230 and 170<g<225 and b
 least(bell,"justItsVoice",(100,0,560,290),lambda r,g,b:100<r<210 and b>r+20 and g>r,17000) # And all that wind
 least(bell,"numberSeven",(120,0,560,330),lambda r,g,b:r>220 and g>200 and 100<b<205,1200)
 print("PASS six small clouds in a line, a seesaw, and a wind with glasses on")
-over = capture(("holdOnToYourHat","topsy","goodbye","shoesForYourHead","helloAtLast","theOtherWayUp","sevenLanterns","numberEightWinks","grandBallroom","uncleLoft","mayIHaveThisOne","numberEight"), width=high_width, route="build/topsy.txt", index="build/topsy-points.txt", verify=True)
+over = capture(("holdOnToYourHat","topsy","goodbye","shoesForYourHead","helloAtLast","theOtherWayUp","sevenLanterns","numberEightLeans","numberEightWinks","grandBallroom","uncleLoft","mayIHaveThisOne","numberEight"), width=high_width, route="build/topsy.txt", index="build/topsy-points.txt", verify=True)
 least(over,"holdOnToYourHat",(170,130,470,400),lambda r,g,b:r>230 and 170<g<230 and b<130,300) # Topsy, in gold
 least(over,"topsy",(0,0,640,130),lambda r,g,b:90<r<150 and 75<g<130 and 135<b<185,9000) # That's the street. It's on the ceiling
 least(over,"topsy",(0,60,640,290),lambda r,g,b:r>225 and 110<g<185 and 90<b<145,12000) # And that's the evening
 assert ImageChops.difference(over["topsy"].crop((0,60,640,400)),over["theOtherWayUp"].crop((0,60,640,400))).getbbox()
-least(over,"numberEightWinks",(200,60,440,290),lambda r,g,b:r>225 and g>200 and 90<b<190,9000) # A very good lantern
+# A very good lantern stays bright on both sides of a swing.
+for name in ("numberEightLeans", "numberEightWinks"):
+    least(over,name,(200,60,440,290),lambda r,g,b:r>225 and g>200 and 90<b<190,9000)
 least(over,"grandBallroom",(0,220,640,420),lambda r,g,b:r>215 and g>195 and 180<b<235,9000) # Somebody's polished it
 least(over,"mayIHaveThisOne",(100,0,560,290),lambda r,g,b:150<r<235 and 105<g<180 and b<90,9000) # Brass
 print("PASS supper backward, a town on the ceiling, and a Chandelier that can count to three")
@@ -4170,8 +4172,9 @@ def check_supper(plates, book, day):
 
     # Brass over the red press and the sleeve on the bill. A correct
     # prompt alone didn't catch the awning hiding the whole mechanism.
-    least(plates, "workbench", (249, 148, 311, 222), new_metal, 69)
-    least(plates, "workbench", (225, 215, 314, 275), hot, 430)
+    for name in ("workbench", "duckClose"):
+        least(plates, name, (249, 148, 311, 222), new_metal, 69)
+        least(plates, name, (225, 215, 314, 275), hot, 430)
     least(plates, "oneMoreBowl", (260, 172, 310, 242), hot, 60)
     least(plates, "heavySide", (354, 172, 463, 252), new_metal, 970)
     least(plates, "feltCap", (431, 188, 464, 219), felt, 115)
@@ -4195,7 +4198,7 @@ def check_supper(plates, book, day):
     print("PASS market and yard, both duck handles, old breakfast, two knocks and 85 stories")
 
 
-bowls = capture("borrowWood extraLid thirteen pipsPlan workbench heavySide tooHot ivisRemedy feltCap levelLid "
+bowls = capture("borrowWood extraLid thirteen pipsPlan workbench duckClose heavySide tooHot ivisRemedy feltCap levelLid "
                 "oneMoreBowl twoTaps lateBowl otherSock supperYard pipsCup firstHelping".split(),
                 route="build/duckling.txt", index="build/duckling-points.txt", width=480, verify=True)
 def check_flock(spring, ridge, book):
@@ -4266,6 +4269,37 @@ def check_cart(walk, guard, trip):
     print("PASS the driver's bowl, both watches, the ice, Talla and 87 stories")
 
 
+def check_orders(hive, inn, trip):
+    # Same walk to the same face of the bench. Sky glass and the
+    # little paid docket appear only after the two signed transactions.
+    sight = (339, 216, 377, 244)
+    clip = (319, 288, 334, 308)
+    def ticket(r, g, b):
+        return b > 116 and g > 91 and b > r + 58 and b > g + 21
+
+    assert not pixels_in(hive["emptyBench"], sight, crystal)
+    assert not pixels_in(hive["emptyBench"], clip, ticket)
+    least(hive, "workingBench", sight, crystal, 211)
+    least(hive, "workingBench", clip, ticket, 63)
+
+    # Follow the active wheel, the correction, both quotes, the held
+    # return and the older traveler's two independent reductions.
+    first, last = (36, 144, 42, 200), (36, 274, 42, 330)
+    for name, on, off in (("oldAddress", first, last), ("newAddresses", last, first)):
+        least(hive, name, on, new_metal, 242)
+        assert not pixels_in(hive[name], off, new_metal)
+    hint = (45, 371, 595, 405)
+    assert hive["wrongCut"].crop(hint).tobytes() != hive["readTheCuts"].crop(hint).tobytes()
+    for name in ("firstString", "readTheCuts", "firstOrder", "readThePrice", "buyOneParcel", "bothReceipts"):
+        least(hive, name, (26, 431, 610, 459), new_metal, 740)
+    least(inn, "keptAside", (104, 369, 560, 402),
+          lambda r, g, b: r > 222 and 90 < g < 174 and b < 140, 906)
+    least(trip, "returningPartner", (252, 250, 536, 311), crystal, 987)
+    least(trip, "allEightyEight", (70, 300, 312, 342), new_metal, 892)
+    assert trip["allEightySeven"].tobytes() != trip["allEightyEight"].tobytes()
+    print("PASS the three wheels, a held parcel, two discounts, the glass, blue receipt and 88 stories")
+
+
 def check_sitting(new, trip, friends):
     # Check the rendered characters, not just their names. Pair the
     # empty and fitted plates so the painted scenery cannot pass alone.
@@ -4334,6 +4368,15 @@ cart_guard = capture(("soupSpilt oarRest fromTheCoat keepACup firstOar twoWaysBa
                       "nextEnd cartReply secondCourse sixStars findTheForge atHerSide tallaLesson steelAndWool "
                       "woolOnWheels").split(),
                      route="build/scull.txt", index="build/scull-points.txt", width=low_width, verify=True)
+hive = capture(("crateByRoad firstString copiedString otherCrate underTheKnot bothStrings glassForThePress "
+                "atThePress emptyBench oldAddress wrongCut readTheCuts newAddresses underTheInk straightHome "
+                "newFittings hungUp supperForSix lastFitting firstOrder readThePrice paidInFull returnTrip "
+                "buyOneParcel sentHome bothReceipts moneyAndGoods awayFromThePress paidPress workingBench").split(),
+               route="build/beeline.txt", index="build/beeline-points.txt", width=low_width, verify=True)
+supplies = capture(("crateByRoad firstString atThePress straightHome supperForSix lastFitting firstOrder "
+                    "paidInFull returnTrip keptAside moneyAndGoods awayFromThePress").split(),
+                   route="build/hinges.txt", index="build/hinges-points.txt", width=low_width, verify=True)
+check_orders(hive, supplies, red_rail)
 check_cart(cart_walk, cart_guard, red_rail)
 check_sitting(new_sitting, red_rail, pets)
 check_flock(spring_views, ridge_views, red_rail)

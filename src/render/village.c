@@ -1,4 +1,5 @@
 #include "wall.h"
+#include "awning.h"
 
 // Architecture is authored against an outward-facing wall. Flat details are
 // two triangles each. Use solid geometry for the footprint, silhouette and eaves.
@@ -540,16 +541,16 @@ static void belfry(void) {
 
 static void shopCanopy(void) {
     // Vico trades under a striped awning at market cross.
-    Wall w = {6.71f, 0, -6.97f, -1, 0, 1.71f};
+    Wall w = {FRUIT_X, 0, FRUIT_Z, -1, 0, 1.71f};
     for (int i = 0; i < 9; i++) {
-        float u = (i - 4.5f) * .407f;
+        float u = (i - 4.5f) * STRIPE_WIDTH;
         Color c = i % 2 ? 0xffdf92 : 0x297b7a;
-        quad(pt(w, u, 3.14, -.32), pt(w, u + .407f, 3.14, -.32), pt(w, u + .407f, 2.56, 1.27),
-             pt(w, u, 2.56, 1.27), c);
-        quad(pt(w, u, 3.14, -.32), pt(w, u + .407f, 3.14, -.32), pt(w, u + .407f, 2.62, -1.06),
-             pt(w, u, 2.62, -1.06), shade(c, .72f));
-        panelAt(w, u + .2035f, 2.312, .2035, .25, 1.27, shade(c, .84f));
-        tri(pt(w, u, 2.324, 1.27), pt(w, u + .406, 2.324, 1.27), pt(w, u + .2, 2.154, 1.27),
+        quad(pt(w, u, 3.14, -.32), pt(w, u + STRIPE_WIDTH, 3.14, -.32), pt(w, u + STRIPE_WIDTH, 2.56, CLOTH_FRONT),
+             pt(w, u, 2.56, CLOTH_FRONT), c);
+        quad(pt(w, u, 3.14, -.32), pt(w, u + STRIPE_WIDTH, 3.14, -.32), pt(w, u + STRIPE_WIDTH, 2.62, -CLOTH_BACK),
+             pt(w, u, 2.62, -CLOTH_BACK), shade(c, .72f));
+        panelAt(w, u + .2035f, 2.312, .2035, .25, CLOTH_FRONT, shade(c, .84f));
+        tri(pt(w, u, 2.324, CLOTH_FRONT), pt(w, u + .406, 2.324, CLOTH_FRONT), pt(w, u + .2, 2.154, CLOTH_FRONT),
             shade(c, .84f));
     }
     for (int j = -1; j <= 1; j += 2) {

@@ -134,6 +134,16 @@ RESTS = {"keeper": {
     "soupSpilt": 6, "oarRest": 5, "fromTheCoat": 4, "keepACup": 4, "twoWaysBack": 7,
     "secondCourse": 5, "sixStars": 5, "findTheForge": 4, "tallaLesson": 4,
     "steelAndWool": 6, "woolOnWheels": 6
+}, "beeline": {
+    "firstString": 5, "copiedString": 6, "underTheKnot": 5, "bothStrings": 5,
+    "oldAddress": 5, "readTheCuts": 4, "newAddresses": 3, "underTheInk": 6,
+    "newFittings": 5, "hungUp": 4, "supperForSix": 6, "firstOrder": 5,
+    "readThePrice": 5, "paidInFull": 6, "returnTrip": 5, "buyOneParcel": 4,
+    "sentHome": 4, "bothReceipts": 5, "moneyAndGoods": 5, "awayFromThePress": 5
+}, "hinges": {
+    "firstString": 6, "copiedString": 6, "oldAddress": 5, "newAddresses": 4,
+    "underTheInk": 4, "supperForSix": 6, "firstOrder": 5, "readThePrice": 4,
+    "paidInFull": 6, "keptAside": 5, "awayFromThePress": 5
 }, "duckling": {
     "borrowWood": 5, "extraLid": 5, "thirteen": 5, "pipsPlan": 6, "heavySide": 4,
     "tooHot": 3, "ivisRemedy": 6, "feltCap": 3, "levelLid": 6, "twoTaps": 4,

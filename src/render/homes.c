@@ -794,6 +794,18 @@ void sweetPanel(const Game *g) {
     paragraph(text, 62, 316, 510, CREAM);
     if (g->notice)
         label(62, 390, 0, GOLD, "%s", g->msg);
+    else if (!g->household.sure && !g->household.eaten &&
+             (p->parcels & (TRADE_SENT << (FIRST_SHOP + trade)))) {
+        static const char *const thanks[TRADES_OPEN] = {
+            [SWEET_TRADE] = "Your petals gave the mice purple ears.",
+            [BOWL_TRADE] = "The net crew drank your tea at sea.",
+            [BAKERY_TRADE] = "Your honey kept the buns up there.",
+            [TOAST_TRADE] = "To you! We've kept one drop to toast you.",
+            [QUIET_TRADE] = "Shh. The night cooks loved your supper.",
+            [COCOA_TRADE] = "Your glass stopped the chocolate leak."
+        };
+        label(62, 390, 0, TEAL, "%s", thanks[trade]);
+    }
     rect(16, 428, 608, 38, INK, 241);
     label(-320, 435, 0, CREAM, g->household.sure ? "A  Yes, pay     B  No, wait" : g->row < SWEETS ? "A  Buy and eat     B  Back" : g->row == SWEETS ? "A  Pay     B  Back" : "A  Empty it     B  Back");
 }

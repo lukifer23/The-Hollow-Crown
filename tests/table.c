@@ -200,8 +200,8 @@ void meetingWalk(bool share) {
     mark("dong");
     wearReward(DAWN_COAT, "dawnCoatFront", "dawnCoatBack");
     resumeTrip();
-    trailTo(GREEN_TABLE_X + 1.8f, GREEN_TABLE_Z - 4.4f);
-    lookAt(GREEN_TABLE_X + 3, GREEN_TABLE_Z + 2, "chairsOutside");
+    trailTo(GREEN_TABLE_X + 3.66f, GREEN_TABLE_Z - 4.4f);
+    lookAt(GREEN_TABLE_X, GREEN_TABLE_Z + 1, "chairsOutside");
     assert(occupied(&g, FIELD, GREEN_TABLE_X, GREEN_TABLE_Z, .3f) && !occupied(&g, FIELD, GREEN_TABLE_X, GREEN_TABLE_Z - 3, .3f));
     if (homeWords(&g.p, KEEPER) && (g.p.flags & PAID) && (g.p.flags & DEED)) {
         trailTo(.9f, -.7f); // An arm's length from Orrin
@@ -665,7 +665,61 @@ static void ledgers(void) {
     }
     puts("PASS three slips from people who are only being nice");
 }
+// Una's old letter route goes through the middle of the green. The
+// permanent streets cannot tell us whether the chairs are out today.
+static void greenChecks(void) {
+    Save home = caller;
+    home.area = FIELD;
+    home.table = TABLE_BITS & ~RETURNED_HOURS;
+    home.x = GREEN_TABLE_X - 3.8f;
+    home.z = GREEN_TABLE_Z;
+    assert(!solid(FIELD, GREEN_TABLE_X, GREEN_TABLE_Z, GREEN_TABLE_RADIUS));
+    // The route between supper and the spare chair remains walkable.
+    assert(!companyAt(&home, FIELD, -4.38f, 6.32f, .49f));
+    const Site *chair = &sites[VISITOR_CHAIR];
+    assert(!solid(FIELD, chair->x, chair->z, .49f) && !companyAt(&home, FIELD, chair->x, chair->z, .49f));
+    assert(dist(chair->x - chairPlace(0).x, chair->z - chairPlace(0).z) < 1.2f);
+    stand(home);
+    for (int step = 0; step < 35; ++step)
+        moveTraveler(&t, .1f, 0);
+    assert(t.p.x < GREEN_TABLE_X - GREEN_TABLE_RADIUS - .30f);
+    // An older slot can start right in the middle. Walking out must work.
+    t.p.x = GREEN_TABLE_X;
+    for (int step = 0; step < 35; ++step)
+        moveTraveler(&t, -.1f, 0);
+    assert(t.p.x < GREEN_TABLE_X - 3);
+    t.p.table = 0;
+    for (int step = 0; step < 35; ++step)
+        moveTraveler(&t, .1f, 0);
+    assert(fabsf(t.p.x - GREEN_TABLE_X) < .05f);
+    const Point end[][2] = {{{4.5f, -10}, {4, 16}}, {{0, -27}, {8, 63.6f}}, {{-5.75f, 5.75f}, {-.4f, 11.6f}}};
+    for (int length = 0; length < COUNT(end); ++length)
+        for (int back = 0; back < 2; ++back) {
+            Point at = end[length][back];
+            home.x = at.x;
+            home.z = at.z;
+            stand(home);
+            GuidePath trail = {0};
+            previewTrail(&t, &trail, end[length][1 - back]);
+            assert(trail.found && trail.tableOut && trail.count);
+            for (int b = 0; b < trail.count; ++b) {
+                Point next = trail.bends[b];
+                int n = 1 + (int)(dist(next.x - at.x, next.z - at.z) * 10);
+                for (int j = 0; j < n; ++j) {
+                    float x = at.x + (next.x - at.x) * j / n;
+                    float z = at.z + (next.z - at.z) * j / n;
+                    if (companyAt(&t.p, FIELD, x, z, .49f))
+                        fprintf(stderr, "Green route %d direction %d meets the table at %.2f %.2f\n", length, back, x, z);
+                    assert(!companyAt(&t.p, FIELD, x, z, .49f));
+                }
+                at = next;
+            }
+        }
+    puts("PASS across the green before homecoming, around the chairs both ways and out from an older position");
+}
+
 void tableChecks(void) {
+    greenChecks();
     chairs();
     records();
     guidance();

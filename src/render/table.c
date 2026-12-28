@@ -728,7 +728,7 @@ static void setTable(float y, bool near) {
         for (int i = 0; i < 3; i++) // Buns. Bettany sends them by dragon
             taper(GREEN_TABLE_X + .13f * sinf(i * 2.1f), y + .79f, GREEN_TABLE_Z + .13f * cosf(i * 2.1f), .11f, .05f, .1f, 5, 0xd99a52);
     for (int i = 0; i < 6; i++) {
-        float a = PI / 3 * i, s = sinf(a), c = cosf(a), size = i == 5 ? .8f : 1;
+        float a = GREEN_CHAIR_ANGLE + PI / 3 * (i - 5), s = sinf(a), c = cosf(a), size = i == 5 ? .8f : 1;
         Stand q = {{GREEN_TABLE_X + 1.78f * s, y, GREEN_TABLE_Z + 1.78f * c}, -s, -c, size, 1};
         Color dark = shade(wood[i], .74f);
         part(&q, (V){0, .4f, 0}, (V){0, .47f, 0}, .36f, .36f, 6, wood[i]);

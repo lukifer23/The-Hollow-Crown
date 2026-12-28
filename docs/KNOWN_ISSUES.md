@@ -15,6 +15,12 @@ The [unaided return walk](PLAYTESTING.md#finding-the-way) is still open, includi
 * Arrival can leave the next action unclear, appear to miss completion or immediately direct a return. The reported adventures remain unidentified. In 1.59, [Barley at the mill](../tests/roost.c), [24 visits](../tests/discover.c) and [optional challenges](../src/game/challenges.c) now keep a useful direction indoors. Check both sides, story versus pin, the action, reward and reload. Continue the [whole-road review](roadmap/whole-road.md) against any specific examples.
 * A selectable waybell appeared behind a door. The reported location is unconfirmed. In 1.59 we moved four obstructed bells clear of scenery at Bellbough, the March, the Low Crypt and Osier. The [arrival test](../tests/bellview.c) checks the traveler and two or more walkable views of the bell at every stop. Check the ordinary camera and the reported route again on a handheld.
 
+### At the hot stone
+
+At the forge the new address book could take the prompt while the traveler faced Pip’s duck. Vico’s awning could also hide the duck. [Both approaches](archive/releases/1.69.md#whose-press) now have controller and camera checks.
+
+A camera nudge in Emberfall exposed a cut through a towel. A separate issue flipped the lit side of a lantern on Topsy. Both were [reproduced and corrected for 1.69](archive/releases/1.69.md#two-older-views). Keep the same approach and both lantern poses. These observations came from offscreen playback.
+
 ### Close to a door
 
 The [two paths through the big room](gallery/portrait.md#past-the-fish-tank) showed a wider seam flickering beside the rug. The [floor repair](archive/releases/1.67.md#under-the-rug) covers rooms built with the same joinery. Check low walking views of the fish tank, the bookcase and another house on the handheld. The close edges of the nut jar and a distant shelf are still worth watching.

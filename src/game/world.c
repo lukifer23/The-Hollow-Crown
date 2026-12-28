@@ -1,4 +1,5 @@
 #include "fieldmagic.h"
+#include "awning.h"
 const House houses[] = {
     {-9, -10, 3, 3, 4, 0xb74f3c}, {10, -12, 3.6, 3, 3.5, 0x315769}, {-12, 5, 4, 3, 4.8, 0x9c4145},
     {12, 6, 3.3, 3, 3, 0xc76c36}, {-7, 16, 3, 2.8, 3.1, 0x37677a},  {17, 17, 3, 3, 4, 0x90425a},
@@ -820,6 +821,10 @@ static const Fixture fixtures[] = {
     {DRILL_YARD, YARD_BELL, 0, 8.17f, 1.15f, .61f, 2.61f},
     {DRILL_YARD, YARD_BELL, -1.242f, 7.093f, .35f, .356f, .471f},
     {DRILL_YARD, YARD_BELL, 1.242f, 7.093f, .35f, .356f, .471f},
+    {WINDMERE, ORCHARD_CASE, 11.35f, 22.95f, .68f, .46f, 1.19f},
+    {BELLWATER, INN_CASE, 11.48f, 8.12f, .68f, .46f, 1.19f},
+    // Leave both the forge lane at z=1 and the Gannet Farm delivery at (5, 3.5) clear.
+    {FIELD, PRESS_CASE, 4.47f, -1.89f, .67f, .44f, 1.51f},
     {DRILL_YARD, SOUP_CART, 7.66f, -4.1f, .646f, .73f, 1.45f},
     {DRILL_YARD, YARD_CARVING, 8, 1.84f, .54f, 1.23f, 3.4f},
     {WEST_ROOM, WEST_DESK, 0, 5.62f, 1.45f, .64f, 1.1f},
@@ -957,7 +962,7 @@ static const Fixture fixtures[] = {
     {LEDGER, DIADEM, 0, 12.6f, 1.06f, 0, 2.07f},
     {BELLWATER, WEST_CISTERN, -8.04f, 27, .77f, 0, 1.77f},
     {BELLWATER, EAST_CISTERN, 15.38f, 39.7f, .77f, 0, 1.77f},
-    {FIELD, -1, 6.71f, -6.97f, .749f, 1.804f, 2.96f},
+    {FIELD, -1, FRUIT_X, FRUIT_Z, .749f, 1.804f, 2.96f},
     {WINDMERE, HERON_RISE, 0, 62, .86f, 0, 1.08f},
     {FIELD, -1, 7.7, 2.6, 1.5f, .74f, 1.1f},
     {FIELD, CHEST, -15, 48, .74f, .45f, .8f},
@@ -1194,6 +1199,8 @@ bool flightClear(int area,float x,float z,float elevation){
     return !blocked(area,x,z,.32f,elevation,-2);
 }
 bool cameraBlocked(int area, float x, float z, float height) {
+    if (area == FIELD && fabsf(z - FRUIT_Z) < 2.1f && awningGap(x, z, height) < 0)
+        return true;
     // The slates extend up to 56 cm past the plaster. The lens is wide
     // enough to catch the underside as Rowan turns past a corner.
     if (area == FIELD && height > 2.2f && fabsf(x)<33 && fabsf(z)<26) {
