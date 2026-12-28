@@ -163,6 +163,16 @@ phrases = {
     "whitebrick": ("Bb F Gm Dm", "d - f . bb d / a . c f . . / bb . g . d g / a . . . . ."),
     "loftlight": ("Gm Dm Bb Am", "d - . . . . / f - e d . . / d . . f - . / e - - . . ."),
     "emptycoat": ("Bb Gm Am Dm", "bb . d . f . / g . . . . d / a - e . . . / d - - . . ."),
+    # Heard through the table first. Its falling sixth turns into the
+    # little lift on Winnow's last line. Leave the downbeat to the bells.
+    "throughlead": ("Dm Bb F Am", "a - . . c . / d - f . d . / c . . a . f / e - - a . ."),
+    "underfoot": ("Gm Dm Am Dm", ". . d bb . a / f . a d - . / . e . a - g / f - e d - -"),
+    "linenpart": ("C Gm Dm C", ". e . g . e / . d . . bb g / . f . a d . / . e . . . g"),
+    "loftpart": ("F Am Gm Dm", ". . a . . f / . . e a - g / . . d g . d / . d . a - ."),
+    "knuckles": ("Dm C Bb Am", "d . a d . a / e g . e c . / d . f . bb f / a . e c . e"),
+    "secondhand": ("Gm Am Bb Dm", "g d g . d . / a e . a . e / f bb . a f d / . d D . a ."),
+    "hotcup": ("F Dm Bb C", "c - f . g a / d . f a . . / f - d . f . / e . . c - ."),
+    "heel": ("Bb F C F", "f . d bb . f / a - g f . a / . g e c - . / f - - . . ."),
     "sixcoals": ("Am F Dm G", "a . e . c e / a - . f . c / d . f . a . / g - d . b ."),
     "threehomes": ("F G Am Dm", "c . c f . a / b . . g a b / e . a . e . / d - a f e ."),
     "tongsup": ("Dm Am G F", "d . . a . d / e . . . a e / b g . g d . / c . a c f ."),
@@ -558,6 +568,10 @@ pieces = [
     ("LARKLOAF", 93, "lute", "reed", "larkloaf _larkloaf ovenbird larkloaf _ovenbird ovenbird _larkloaf ovenbird"),
     ("INWARD", 77, "harp", "viol", "shutflue _veska shutflue veska _shutflue veska _veska shutflue"),
     ("WAITABELL", 100, "mallet", "harp", "wornkey _wornkey whitebrick _threehomes wornkey _whitebrick _wornkey whitebrick"),
+    ("THROUGHLEAD", 82, "harp", "viol", "throughlead _loftlight underfoot _throughlead _veska throughlead _underfoot underfoot"),
+    ("LINENPART", 97, "lute", "harp", "linenpart _loftpart _linenpart loftpart _threehomes linenpart _linenpart loftpart"),
+    ("KNUCKLES", 144, "mallet", "viol", "knuckles _secondhand knuckles secondhand _tongsdown secondhand _knuckles secondhand"),
+    ("HOTCUP", 102, "harp", "reed", "hotcup _heel _larkloaf hotcup _throughlead _hotcup heel _heel"),
     ("ONEGLOVE", 75, "viol", "harp", "loftlight _veska emptycoat _loftlight veska _loftlight _emptycoat emptycoat"),
     ("MATCHSTICK", 92, "reed", "lute", "sixcoals threehomes _sixcoals _spoon sixcoals _threehomes threehomes _sixcoals"),
     ("SECONDARM", 132, "lute", "reed", "tongsup _tongsdown tongsup tongsdown _sixcoals tongsdown _tongsup tongsdown"),
@@ -607,7 +621,7 @@ def arrange(theme, tempo, strings, lead, steps):
         events.append((round(at*beat), round(duration*beat), instrument, key, round(level*255)))
 
     rush = theme in ("CHASE","BOSS","ECLIPSE")
-    quiet = theme in ("HUSH","NIGHT","WICK","WATCH","SKYWORKS","EXCHANGE","HOLD","MARCH","CHOIR","CRYPT","BRIAR","THORNWILD","COURT","WORKINGS","DEEP","DIM","COAST","LOOKING","CITY","VOICE","ARMORY","ROUND","KING","WINTER","DAWN","PASS","SALT","TIPTOE","TREASURE","PILLOW","STARS","CAVES","ISLES")
+    quiet = theme in ("THROUGHLEAD","LINENPART","HUSH","NIGHT","WICK","WATCH","SKYWORKS","EXCHANGE","HOLD","MARCH","CHOIR","CRYPT","BRIAR","THORNWILD","COURT","WORKINGS","DEEP","DIM","COAST","LOOKING","CITY","VOICE","ARMORY","ROUND","KING","WINTER","DAWN","PASS","SALT","TIPTOE","TREASURE","PILLOW","STARS","CAVES","ISLES")
     dance = theme in ("INN","HEARTH","ORCHARD","POST","PARADE","BRANCHES","FAIR","SNOWDAY","GULLY","COTTAGE","NEIGHBOR","VISITS","SCHOOL","CONCERT","BLOSSOM","BUTTONROW")
     ticking = theme == "CLOCK"
     for line, code in enumerate(bars):

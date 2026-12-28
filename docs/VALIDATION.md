@@ -1,8 +1,8 @@
 # Release evidence
 
-**Latest release** [1.59 · Safe and Sound, in the Ash](archive/releases/1.59.md). Long-Road-1.59.tar.gz, 28,377,691 bytes. SHA-256 `1f62c77d71a174ede3fc5ff8494e3fea7dcf2fde4fb3a58eea3975102835c233`.
+**Latest release** [1.60 · The House of Winter and the First Ordinary Morning](archive/releases/1.60.md). Long-Road-1.60.tar.gz, 28,443,475 bytes. SHA-256 `09753faf0c96168ccf3ca9f6a6bc4d3af5f559d71953ebbfd6640d75c1855506`.
 
-[1.59 full qualification](archive/releases/1.59.md#final-checks) · [The Audience and its targeted reruns](archive/releases/1.58.md#final-checks) · [First Furnace checks and targeted retest](archive/releases/1.57.md#final-checks) · [1.56 release checks](archive/releases/1.56.md#final-checks) · [The two witnesses](archive/releases/1.56.md) · [Release checks and targeted retests](archive/releases/1.55.md#final-checks) · [Last post](archive/releases/1.55.md) · [Ashbank checks](archive/releases/1.54.md#final-checks) · [Both routes through Ashbank](archive/releases/1.54.md#second-handheld) · [1.53 package retry](archive/releases/1.53.md#final-checks) · [Two ways home](archive/releases/1.53.md#the-whole-book) · [The Golden Edition](archive/releases/1.52.md#final-checks) · [The page that moved](archive/releases/1.52.md#finding-the-same-page-twice) · [Seven matched travel tests](archive/releases/1.52.md#cold-and-prepared-arrivals) · [The whole journey](archive/releases/1.52.md#the-whole-journey) · [Earlier failures and retests](archive/releases/1.51.md#what-caught)
+[1.60 full qualification](archive/releases/1.60.md#final-checks) · [1.59 full qualification](archive/releases/1.59.md#final-checks) · [The Audience and its targeted reruns](archive/releases/1.58.md#final-checks) · [First Furnace checks and targeted retest](archive/releases/1.57.md#final-checks) · [1.56 release checks](archive/releases/1.56.md#final-checks) · [The two witnesses](archive/releases/1.56.md) · [Release checks and targeted retests](archive/releases/1.55.md#final-checks) · [Last post](archive/releases/1.55.md) · [Ashbank checks](archive/releases/1.54.md#final-checks) · [Both routes through Ashbank](archive/releases/1.54.md#second-handheld) · [1.53 package retry](archive/releases/1.53.md#final-checks) · [Two ways home](archive/releases/1.53.md#the-whole-book) · [The Golden Edition](archive/releases/1.52.md#final-checks) · [The page that moved](archive/releases/1.52.md#finding-the-same-page-twice) · [Seven matched travel tests](archive/releases/1.52.md#cold-and-prepared-arrivals) · [The whole journey](archive/releases/1.52.md#the-whole-journey) · [Earlier failures and retests](archive/releases/1.51.md#what-caught)
 
 [1.59 isolated runs](archive/releases/1.59.md#handhelds) · [Installed title on original and third](archive/releases/1.59.md#installed-on-the-original-and-third) · [1.59 on the second](archive/releases/1.59.md#installed-on-the-second) · [Installation and recovery](TEKKO.md#what-each-unit-ran)
 
@@ -13,7 +13,7 @@ For changed journeys apply [the Compass](roadmap/whole-road.md#the-travelers-com
 Run these from the repository root. ./build.sh acquires build/.lock on systems with flock. Before writing, inspect held locks and direct make jobs. A file named .lock alone says nothing about ownership. Avoid concurrent generators. Use the [toolchain guide](BUILD.md) and [device procedure](TEKKO.md).
 
 ```sh
-CHECK_SEED=1601 ./build.sh check-release
+CHECK_SEED=1611 ./build.sh check-release
 python3 tests/docs.py
 python3 tests/action.py
 ```

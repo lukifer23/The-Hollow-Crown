@@ -60,10 +60,10 @@ static void hammerWin(Game *t, int weapon) {
     assert(onActionFloor(t));
     int falls = 0, cooled = 0;
     for (int i = 0; i < 1800 && t->furnace.mode == RAM_RUN; ++i) {
-        Triphammer *r = &t->furnace.ram;
+        RailFight *r = &t->furnace.ram;
         if (r->stage == RAM_FALL && r->tick == 1) {
             ++falls;
-            Triphammer snap = *r;
+            RailFight snap = *r;
             controllerAway(t);
             controllerAway(t);
             assert(t->furnace.mode == RAM_PAUSE && !onActionFloor(t));
@@ -234,7 +234,7 @@ static void threeHands(const Game *base) {
         assert(!t.furnace.ram.recover);
         t.p.school = SCHOOL_LESSONS;
         commandFire(&t, key);
-        Triphammer *r = &t.furnace.ram;
+        RailFight *r = &t.furnace.ram;
         assert(r->recover && r->spell == hand);
         if (hand == ICE_HAND)
             assert(!r->heat && r->chill);
@@ -355,7 +355,7 @@ static void runTriphammer(void) {
     int opening = 0;
     bool windup = false, contact = false, cold = false, open = false, doubleBlow = false;
     for (int i = 0; i < 1800 && g.furnace.mode == RAM_RUN; i++) {
-        const Triphammer *r = &g.furnace.ram;
+        const RailFight *r = &g.furnace.ram;
         // Leave the cotter in view before striking. A first-tick hit
         // would hide the entire opening from the presentation check.
         opening = r->stage == RAM_EXPOSED ? opening + 1 : 0;

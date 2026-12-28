@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.60 · The House of Winter and the First Ordinary Morning** | [Climb the palace from below](guide/winter.md). Ring the bells with the crews or guard the valves. Sign either settlement and see who comes to work. [The morning after](gallery/winter.md) · [Checks and saves](archive/releases/1.60.md) |
 | **1.59 · Safe and Sound, in the Ash** | [Follow a visit indoors](guide/starting.md), come back after the concert and land in sight of the waybell. [Five clearer views](gallery/quiet.md) and [recovery checks](archive/releases/1.59.md). |
 | **1.58 · The Audience** | [Meet Veska or return the letter unopened](guide/audience.md). Keep three houses warm through the shutoff. Decide who takes the watch. [Find Reed and Andarna](gallery/audience.md#two-friends) by name. [Checks and saves](archive/releases/1.58.md) |
 | **1.57 · The First Furnace** | [Take ten tons off a wheel](guide/furnace.md) at the table or under the triphammer. Choose a repair and see who comes in for a warm blanket. |

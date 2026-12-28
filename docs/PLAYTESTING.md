@@ -27,6 +27,8 @@ Read only the invitation aloud. Let the player decide what comes next. If they w
 | Under the pears | “Can everybody have supper together?” | See who finds the green door and the bread. Do the lids make sense after the boat turns? Can they recover a cold pot? Who do they think the last seat is for? Ask about the return visit another day. |
 | At six in Ashbank | “Where does the heat go?” | Can they find out after the bell? Watch for a choice of roads, a change of plan after a miss and whether they notice who has bread when they come back. |
 | Down the iron stair | “What happened to those little houses?” | Watch which side they try for the wheel and why. Can they change plans, predict who gets warm and find that change upstairs? |
+| In the palace | “How would you get to that table?” | Can they tell a raised stair from an open one, try a different side at either gear or leave in the middle and get back? |
+| An ordinary morning | “What did you change? What do you want to do now?” | See whether they find their seat, recognize the end, notice the lights and discover a reason to come back. |
 | Two sets of tracks | “How would you get the post through?” | What warns them of the gust with the sound off? Do they notice the second runner, the stairs and the choice on the paper? |
 | A bill in Kiln Yard | “What would you take back to the bench?” | Do they pair notes, spot a change in the window and read the direction of the drop? What do they think each family wants? |
 | Four invitations | “How could Nettle have a day off?” | Can they follow a cord by its marks, spot the pin and the linked pair, come back to a half-finished job, decide where she goes first and find X on a return sign? Does visiting another host feel worth it? |

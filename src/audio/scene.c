@@ -253,6 +253,20 @@ Soundscape listenTo(const Game *g) {
         s.theme = M_ROUNDWEGO;
         s.wind = .2f + .02f * clamp(g->winds.speed, 0, 22) + .08f * fabsf(g->winds.drift);
         s.birds = 0;
+    } else if (inPalace(a)) {
+        bool gears = a == LOWER_GEAR || a == UPPER_GEAR;
+        int mode = g->page == PALACE_PAGE ? g->palace.mode : -1;
+        bool guard = mode == GLOVE_FIGHT || mode == GLOVE_BREAK;
+        s.theme = guard ? M_KNUCKLES : gears ? M_LINENPART : M_THROUGHLEAD;
+        s.birds = s.water = 0;
+        s.wind = a == WINTER_TABLE ? .112f : .028f;
+        s.room = .23f;
+        s.pipes = guard ? .04f : gears ? .18f : .087f;
+        if (mode == CREW_RESULT || (mode >= QUEENS_ACCOUNT && mode <= SIGN_SETTLEMENT)) {
+            // Listen for the first wrong beat. Then let the testimony
+            // at the table stand in the same quiet as the high walk.
+            s.music = s.pipes = 0;
+        }
     } else if (inAudience(a)) {
         bool walk = a == HIGH_WALK;
         s.theme = walk ? M_ONEGLOVE : M_WAITABELL;
@@ -299,6 +313,9 @@ Soundscape listenTo(const Game *g) {
         bool cold = ashDusk(p) && !(p->ashbank & BREAD_RISEN);
         s.theme = running ? M_REDWAX : cold || (a == CINDER_CUT && !(p->ashbank & MAIL_THROUGH))
                                        ? M_INWARD : M_LARKLOAF;
+        if (a == ASHBANK && (p->palace & FAMILY_FIRE) &&
+            (g->page == PALACE_PAGE || breakfastHour(p)))
+            s.theme = M_HOTCUP;
         s.wind = (a == ASHBANK ? .11f : .23f) + ashDraw(p) * .13f;
         s.water = 0;
         s.birds = cold || a == CINDER_CUT ? 0 : .092f;

@@ -12,7 +12,9 @@ bool ashDusk(const Save *p) {
 // Play continues while the draught turns. A late arrival sees the whole
 // effect in place, including the dry pipes and the light in the tower.
 float ashDraw(const Save *p) {
-    if (!ashDusk(p))
+    // The bell still marks the watch. Neither settlement can draw
+    // every fire back to the tower again.
+    if (!ashDusk(p) || (p->palace & FAMILY_FIRE))
         return 0;
     return clamp((p->clock - (ASH_BELL - DAWN_STOVE) * MINUTE_TICKS) / 510.f, 0, 1);
 }
@@ -301,10 +303,19 @@ const char *ashVisit(Game *g, int i) {
                             "for every street in Ashbank.";
     case TOWER_PLATE:
         noteAsh(g, READ_CROWN, 0);
+        if (p->palace & FAMILY_FIRE)
+            return p->palace & STREET_FIRES
+                       ? "The last line of Veska's order has a strip of copper over it. "
+                         "Three street names. Three places to go for a key."
+                       : "Veska's old order. Someone has hung a slate beside it with two hooks "
+                         "for the names on watch. They change at the bell.";
         return "By Queen Veska, Keeper of the Last Fire. Twenty-seven winters since the vents fell "
                "and we joined the hearths. Every pipe returns to me.";
     case SOOT_PIPE:
         noteAsh(g, SOOT_RING, 0);
+        if (p->palace & FAMILY_FIRE)
+            return "A black ring inside the flue, where the frost used to stop. "
+                   "I can lay my palm against any of the pipes now. All warm.";
         return "A ring of soot INSIDE the flue. There's frost on every pipe but one. A little "
                "drain runs hot right out into the snow.";
     case BREAD_OVEN:

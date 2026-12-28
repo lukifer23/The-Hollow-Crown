@@ -1,0 +1,26 @@
+#pragma once
+#include "pilot.h"
+
+void palaceChecks(void);
+void gloveChecks(void);
+void palaceWalk(bool old);
+
+// A quiet answer after the jaws repair. The bakery has the first fire,
+// so the first pull lights the other two houses.
+static inline void keepKey(Save *p) {
+    p->ember |= ENTERED_EMBER;
+    p->ashbank = BREAD_DELIVERED;
+    p->bellows = GREY_DELIVERED;
+    p->debt = HEARING_SETTLED;
+    p->furnace = DAWN_JAWS | MET_MALKA;
+    p->audience = INTO_RELAY | READ_WRIT | TRIED_BRICK | OATH_MADE | SEALED_REPLY * ANSWER_STEP |
+                  0x25a5u * PULL_STEP;
+    assert(validAudience(p) && palaceOpen(p));
+}
+
+static inline void upTheTower(Save *p) {
+    keepKey(p);
+    p->palace = INTO_COURT | FIRES_EVEN | DOWN_PLUMB | FIRST_GEAR | LAST_GEAR |
+                BY_CREWS * LOW_STEP | BY_CREWS * HIGH_STEP | SEEN_TABLE | STREET_FIRES;
+    assert(validPalace(p));
+}

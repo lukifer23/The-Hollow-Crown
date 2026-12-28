@@ -2,13 +2,17 @@
 
 [Code map](../ARCHITECTURE.md) · [Review and future choices](../roadmap/whole-road.md#the-travelers-compass) · [Open reports](../KNOWN_ISSUES.md#open-travel-reports)
 
-## What owns the answer in 1.59
+## What owns the answer in 1.60
 
 1. **The traveler.** [Save](../../src/game/profile.h) owns story facts, jobs, flags, discoveries, bonds and equipment. [Journal](../../src/game/journal.c) derives a chapter’s step with `questStep`. The tracked ID can survive a detour. [Contents](../../src/game/contents.c), [board ideas](../../src/game/whatnext.c), [recaps](../../src/game/recap.c) and [Friends](../../src/game/friends.c) have their own selection and knowledge rules. Looking, learning a name, joining a party and following are different operations.
 2. **The current trip.** [Atlas](../../src/game/atlas.c) changes the active pin. [World map](../../src/game/farmap.c) knows reachable stops and side notices. [Spots](../../src/game/spots.c) handles visits. [Resume](../../src/game/loop.c) reconstructs a saved flag, place, job or area. A saved invitation adds the notice ID so a specific visit can resume inside. Ordinary pins and transient overrides do not all have the same lifetime. Recheck both sides of every cancellation and save.
 3. **The next step.** Journal `goal` applies current errands, performances and boat rules. `destination` and `waypoint` share `locate`, with local crossing adjustments for the latter. [Directions](../../src/game/directions.c) owns bounded paths. [Needle](../../src/render/guidance.c) and walking lights use the route. An arrow toward a bridge and a journal naming a mill can both be right. Trace the whole handoff, including when an event ends.
 4. **The action.** [Sites](../../src/game/sites.c) supplies live positions and availability. [Nearest and interact](../../src/game/story.c) arbitrate visits, facing a guided person and nearby candidates. [Loop](../../src/game/loop.c) chooses a page, computes the target and dispatches input. Check the HUD label against the single resulting action. A site in range proves neither line of sight nor completion.
 5. **How much help.** Shared settings currently combine guide and trail. Aim assistance is separate. The idea book can request lights. Individual puzzles own their hints. The four planned presentation choices and a returning-player view are still open. In particular, `nearest` reads the guide option. Check crowded prompts across settings before changing that policy.
+
+## A door can have two answers
+
+In the [palace](../../src/game/housebook.c) the first trip to the table uses both gears. Taking the chain changes the immediate task to an optional weight. Returning to the court restores the next pipe or stair. The table unlocks a return lift. [Roads](../../src/game/roads.c) keeps a route by the stairs. [Spots](../../src/game/spots.c) names both landings explicitly because neither is the normal first step. The map and A prompt use the same live palace label. After signing, follow the lift down, then the chimney out. Reaching the bakery still leaves a stool and a meal.
 
 ## Extend one route
 

@@ -1,5 +1,5 @@
 // A short, explicit comparison when changing what a replay can share.
-// Link only into the two test binaries. No dependency in the Tekko game.
+// Link only into comparison binaries. No dependency in the Tekko game.
 // Never inspect any store except the empty one created for this playback.
 #ifdef NDEBUG
 #undef NDEBUG
@@ -20,6 +20,12 @@ static FILE *out;
 static char root[80];
 static int proofTicks, saves;
 static void put(const void *bytes, size_t n) {
+#ifdef PILOT_WITNESS
+    if (!out) {
+        out = fopen("steps.proof", "ab");
+        assert(out);
+    }
+#endif
     assert(n && fwrite(bytes, 1, n, out) == n);
 }
 #define FIELD(x) put(&(x), sizeof(x))
@@ -44,6 +50,17 @@ static void banks(void) {
         }
 }
 bool __wrap_storage(const char *dir) {
+#ifdef PILOT_WITNESS
+    // A continuation copies the closed prefix with its two banks before
+    // the next step. Every terminal store gets the full, ordered record.
+    assert(!strcmp(dir, "."));
+    if (out) {
+        assert(!fclose(out));
+        out = NULL;
+    }
+    strcpy(root, ".");
+    return __real_storage(dir);
+#else
     const char stem[] = "/tmp/crown-";
     assert(!*root && !strncmp(dir, stem, sizeof stem - 1) && strlen(dir) == sizeof stem - 1 + 6);
     strcpy(root, dir);
@@ -51,8 +68,15 @@ bool __wrap_storage(const char *dir) {
     assert(ok);
     banks();
     return ok;
+#endif
 }
 void __wrap_finishSave(Game *g) {
+#ifdef PILOT_WITNESS
+    if (!g->save) {
+        __real_finishSave(g);
+        return;
+    }
+#endif
     __real_finishSave(g);
     assert(g->card == CARD_OK);
     FIELD(proofTicks);
@@ -60,6 +84,10 @@ void __wrap_finishSave(Game *g) {
     ++saves;
 }
 void __wrap_step(Game *g, Cmd c) {
+#ifdef PILOT_WITNESS
+    if (!proofTicks)
+        banks();
+#endif
     FIELD(c.x);
     FIELD(c.z);
     FIELD(c.turn);
@@ -99,6 +127,10 @@ void __wrap_step(Game *g, Cmd c) {
     }
 }
 int __wrap_main(int argc, char **argv) {
+#ifdef PILOT_WITNESS
+    assert(argc == 3 && getenv("CROWN_PROOF_STORE") && !strcmp(argv[1], getenv("CROWN_PROOF_STORE")));
+    return __real_main(argc, argv);
+#else
     bool trace = false, bench = false, hidden = false;
     for (int i = 1; i < argc; ++i) {
         assert(strcmp(argv[i], "--seed") && strcmp(argv[i], "--card-test") &&
@@ -114,4 +146,5 @@ int __wrap_main(int argc, char **argv) {
     assert(proofTicks && saves && !fclose(out));
     printf("proof %d ticks %d writes\n", proofTicks, saves);
     return result;
+#endif
 }

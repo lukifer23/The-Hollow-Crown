@@ -190,6 +190,7 @@ enum { HEARING_SETTLED = CASE_BEGUN | (15u * CASE_NOTE) | DEBT_FIRE | DEBT_PEAL 
 enum { DAWN_JAWS = TO_THE_WORKS | THREE_COLD | TWO_WARM | LOAD_DIVERTED |
                    FIRST_JAW | TWIN_JAWS | (NEW_JAWS * WHEEL_STEP) };
 void audienceChecks(void);
+void winterBranches(const Save *sworn);
 void hearVeska(bool old);
 void furnaceChecks(void);
 void worksWalk(bool old);

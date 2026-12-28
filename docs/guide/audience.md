@@ -36,3 +36,5 @@ Feel the brick on the right of the relay room. The first warm house depends on t
 Once you’ve answered the letter and kept all three windows lit, take your result to Malka by the iron stair. Who ought to hold the other key? Read what each choice costs her before you press **A** to confirm. **B** takes you back to the two offers.
 
 Come back to the relay room afterward. Look carefully at the board. Count the keys, then count the names.
+
+The chimney in the First Furnace and the brass cradle in the relay room both go up to [the House of Winter](winter.md).

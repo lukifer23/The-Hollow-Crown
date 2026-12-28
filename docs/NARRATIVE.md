@@ -30,6 +30,8 @@ Cress learned the mill from Whorl, the snail with the spare parts. Her mother’
 
 [The Audience](guide/audience.md). Give Veska time to warm one small bed. She knows the child’s address. The street’s objection is that the Queen has to ask whose house should go cold. Let the sealed letter prove the same thing without an audience. In the palace remember who holds the second key, which repair supplied the first warm brick and who spoke at the hearing. Never invent a meeting.
 
+[The House of Winter](guide/winter.md). The room that would go cold has a name. Let the player see it from the court. Keep the Queen’s old order separate from what the traveler signs. A district can keep its heat and still have to ask a neighbor for a cart. The public hearth can move heat quickly, but two people must keep watch. Each choice changes a working day. Nobody must meet Veska or fight her armor to have a say. End at a stool, with someone who remembers what you had for breakfast.
+
 [The Grey Mile](guide/greymile.md). A rescue animal that follows heat can find somebody under an ash fall. It can also keep a whole post road shut for the sake of a warm kettle. The blank strip proves what the hearth didn’t get. Leave the question of who made the entry open.
 
 [Ashbank](guide/ashbank.md). The tower goes bright one street at a time. The baker will lift the pipe off a neighbour’s house even if it means starting again. Let the first warm oven prove something about the Keeper’s arithmetic. [The local hearths and the five fires](roadmap/ashen-kingdom.md#the-keeper-of-the-last-fire).

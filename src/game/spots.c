@@ -67,6 +67,8 @@ bool siteStands(const Game *g, int i) {
         return skyfulSiteOpen(p, i);
     if (i >= DAY_OUT && i <= SUPPER_GUEST)
         return heardSiteOpen(p, i);
+    if (i >= WEST_FLUE)
+        return !rowing(g) && palaceOpen(p) && (i != BREAD_STOOL || (p->palace & FAMILY_FIRE));
     if (i >= RELAY_STEPS)
         return !rowing(g) && audienceOpen(p) &&
                (i != VESKA || veskaAnswer(p->audience) != SEALED_REPLY || (p->audience & OATH_MADE));
@@ -152,6 +154,10 @@ int wayTo(int site) {
     static short led[SITES]; // Two more than the answer
     if ((unsigned)site >= SITES || site == COTTAGE) // Your own front door is just your own front door
         return -1;
+    // The cable opens from above. The normal route takes the stairs,
+    // so neither landing can be inferred from its first step.
+    if (site == PALACE_LIFT || site == PALACE_DOWN)
+        return site == PALACE_LIFT ? WINTER_TABLE : WINTER_COURT;
     if (site == ROSE_UP)
         return GLASS_ABBEY;
     if (site == ROSE_DOWN)

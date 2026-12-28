@@ -278,6 +278,8 @@ void scene(Game *g) {
         day = fmaxf(day, .5f);
     if (a == SNOW_FAIR) // Always just about lantern time
         day = feastOn(g) && g->fair.page >= 4 ? .3f : clamp(day, .46f, .62f);
+    if (inPalace(a))
+        day = a == PLUMB_CELLAR ? .79f : .92f;
     if (inAudience(a))
         day = a == HIGH_WALK ? .72f : .89f;
     if (inFurnace(a))
@@ -329,6 +331,8 @@ void scene(Game *g) {
         bellFloor(g);
         return;
     }
+    if (g->page == PALACE_PAGE && palaceCamera(g))
+        return;
     if ((inAudience(a) || a == FIRST_FURNACE) && audienceCamera(g))
         return;
     if (inFurnace(a) && furnaceCamera(g))
@@ -955,6 +959,8 @@ void scene(Game *g) {
         cellarScene(g);
     else if (a == EMBERFALL) {
         emberScene(g);
+        if (p.palace & FAMILY_FIRE)
+            firstMorning(g);
         workScene(g);
     } else if (a == LISTENING_MINE) {
         mineScene(g);
@@ -1027,6 +1033,8 @@ void scene(Game *g) {
         cupboardScene(g);
     else if (a == HOP_HILL)
         (roundUp(g) ? weatherRound : hillScene)(g);
+    else if (inPalace(a))
+        palaceLife(g);
     else if (inAudience(a))
         relayLife(g);
     else if (inFurnace(a))

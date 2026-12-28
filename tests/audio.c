@@ -212,7 +212,7 @@ static void soundChecks(void) {
     assert(listenTo(&street).theme == M_REDWAX);
     street.bake.mode = ASH_HOLD;
     assert(listenTo(&street).theme == M_REDWAX);
-    Game loft = {.page = PLAY, .p = {.area = RELAY_ROOM}};
+    Game loft = {.page = PLAY, .opt.music = 8, .p = {.area = RELAY_ROOM}};
     assert(listenTo(&loft).theme == M_WAITABELL && listenTo(&loft).pipes > 0);
     loft.p.area = HIGH_WALK;
     assert(listenTo(&loft).theme == M_ONEGLOVE);
@@ -226,6 +226,28 @@ static void soundChecks(void) {
         assert(listenTo(&loft).music == 0 && listenTo(&loft).pipes == 0);
     }
     assert(tunesWritten(4, 511u));
+    Game house = {.page = PLAY, .opt.music = 8, .p = {.area = WINTER_COURT}};
+    assert(listenTo(&house).theme == M_THROUGHLEAD);
+    house.page = PALACE_PAGE;
+    house.p.area = WINTER_TABLE;
+    house.palace.mode = QUEENS_ACCOUNT;
+    assert(!listenTo(&house).music && !listenTo(&house).pipes);
+    house.p.area = UPPER_GEAR;
+    house.palace.mode = CREW_TABLE;
+    assert(listenTo(&house).theme == M_LINENPART && listenTo(&house).music > 0);
+    house.palace.mode = CREW_RESULT;
+    assert(!listenTo(&house).music && !listenTo(&house).pipes);
+    house.palace.mode = GLOVE_FIGHT;
+    assert(listenTo(&house).theme == M_KNUCKLES);
+    house.palace.mode = GLOVE_BREAK;
+    assert(listenTo(&house).theme == M_KNUCKLES);
+    house.p.area = ASHBANK;
+    house.palace.mode = FIRST_SEAT;
+    for (int i = 0; i < 2; i++) {
+        house.p.palace = i ? STREET_FIRES : WATCHED_FIRE;
+        assert(listenTo(&house).theme == M_HOTCUP);
+    }
+    assert(tunesWritten(4,8191u));
     Game heat = {.page = PLAY, .p = {.area = FIRST_FURNACE}};
     assert(listenTo(&heat).theme == M_MATCHSTICK);
     heat.page = FURNACE_PAGE;

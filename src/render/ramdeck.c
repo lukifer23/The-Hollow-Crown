@@ -14,7 +14,7 @@ static void circle(V c, float r, float w, int gaps, Color col) {
         quad(add(c, p, r), add(c, q, r), add(c, q, r - w), add(c, p, r - w), col);
     }
 }
-static void pit(const Triphammer *r) {
+static void pit(const RailFight *r) {
     box3(0, 13.71f, 0, 14, .213f, 13, 0x2c1c32);
     box3(0, 13.952f, 0, 5.67f, .041f, 4.115f, 0x77525a);
     for (int i = -3; i <= 3; i++) {
@@ -47,7 +47,7 @@ static void pit(const Triphammer *r) {
         }
     }
 }
-static void castArm(const Triphammer *r, int side) {
+static void castArm(const RailFight *r, int side) {
     float q = 1.f - r->tick / (float)r->length;
     bool active = (r->beat % 2 ? 1 : -1) == side;
     float reach = !active                   ? 0
@@ -88,7 +88,7 @@ static void castArm(const Triphammer *r, int side) {
     }
 }
 static void pressure(const Game *g) {
-    const Triphammer *r = &g->furnace.ram;
+    const RailFight *r = &g->furnace.ram;
     V mark = here(r->tx, r->tz);
     mark.y += .103f;
     bool fixed = r->stage == RAM_FALL;
@@ -116,7 +116,7 @@ static void pressure(const Game *g) {
     castArm(r, -1);
 }
 void hammerFloor(const Game *g) {
-    const Triphammer *r = &g->furnace.ram;
+    const RailFight *r = &g->furnace.ram;
     pit(r);
     pressure(g);
     V pos = here(r->x, r->z);

@@ -1,4 +1,5 @@
 #include "pilot.h"
+#include "charge.h"
 
 // A new story beyond the mountain must not add a job to the first bell.
 enum { FIRST_BELL_NOTICES = 19, FIRST_BELL_JOURNAL = 30 };
@@ -247,6 +248,13 @@ void referralChecks(void) {
     assert(leadFirst(&bread, Q_AUDIENCE) == Q_FURNACE);
     bread.furnace = DAWN_JAWS;
     assert(leadFirst(&bread, Q_AUDIENCE) == Q_AUDIENCE);
+    assert(laterFirst(&start, Q_WINTER) == Q_EMBER);
+    assert(leadFirst(&start, Q_WINTER) == Q_KNOCK);
+    assert(leadFirst(&opened, Q_WINTER) == Q_ASHBANK);
+    assert(leadFirst(&bread, Q_WINTER) == Q_AUDIENCE);
+    Save sworn = bread;
+    keepKey(&sworn);
+    assert(leadFirst(&sworn, Q_WINTER) == Q_WINTER);
     bad.leads = onePage(Q_SUPPER);
     assert(!valid(&bad) && leadFirst(&start,Q_SUPPER)==Q_TERN);
     bad.leads = onePage(Q_TRESTLE);

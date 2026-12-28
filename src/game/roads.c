@@ -150,6 +150,9 @@ bool aboardShip(int area) {
     return area == SHIP_DECK || area == GALLEY;
 }
 
+bool inPalace(int a) {
+    return a >= WINTER_COURT && a <= WINTER_TABLE;
+}
 bool inAudience(int a) {
     return a == RELAY_ROOM || a == HIGH_WALK;
 }
@@ -160,6 +163,44 @@ bool inAbbey(int a) {
     return a >= KILN_YARD && a <= SOUNDING_WELL;
 }
 const Task *roadTo(int from, int to) {
+    // Always give a way back that works before the lift is released.
+    // The tracked palace journey can also use the learned shortcut.
+    static const Task chimney = {0, WEST_FLUE, "Up the chimney"};
+    static const Task cradle = {0, BRASS_CRADLE, "Palace cradle"};
+    static const Task flue = {0, FLUE_OUT, "Down to the works"};
+    static const Task sling = {0, CRADLE_OUT, "Down to the relay"};
+    static const Task vault = {0, PLUMB_CHAIN, "Down the chain"};
+    static const Task chain = {0, BACK_CHAIN, "Up the chain"};
+    static const Task stair = {0, COURT_RISE, "First regulator"};
+    static const Task toGlass = {0, LOWER_OUT, "Down to the court"};
+    static const Task higher = {0, LOWER_RISE, "Second regulator"};
+    static const Task lower = {0, UPPER_OUT, "First regulator"};
+    static const Task toCouncil = {0, UPPER_RISE, "The speaking table"};
+    static const Task descent = {0, RING_DESCENT, "Second regulator"};
+    if (from != to) {
+        if (from == PLUMB_CELLAR)
+            return &chain;
+        if (from == WINTER_TABLE)
+            return &descent;
+        if (from == UPPER_GEAR)
+            return to == WINTER_TABLE ? &toCouncil : &lower;
+        if (from == LOWER_GEAR)
+            return to == UPPER_GEAR || to == WINTER_TABLE ? &higher : &toGlass;
+        if (from == WINTER_COURT) {
+            if (to == PLUMB_CELLAR)
+                return &vault;
+            if (inPalace(to))
+                return &stair;
+            return inAudience(to) ? &sling : &flue;
+        }
+        if (inPalace(to)) {
+            if (from == FIRST_FURNACE)
+                return &chimney;
+            if (from == RELAY_ROOM)
+                return &cradle;
+            to = FIRST_FURNACE;
+        }
+    }
     static const Task relay = {0, RELAY_STEPS, "The relay room"};
     static const Task backToFire = {0, RELAY_BACK, "The First Furnace"};
     static const Task toWalk = {0, WALK_LIFT, "The high walk"};

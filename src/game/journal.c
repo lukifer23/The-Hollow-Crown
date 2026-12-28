@@ -49,6 +49,7 @@ const char *questTitle(int i) {
         [Q_KINDS] = "Six Kinds of Dragon",
         [Q_WINDS] = "Wings and Weather",
         [Q_AUDIENCE] = "The Audience",
+        [Q_WINTER] = "The House of Winter",
         [Q_FURNACE] = "The First Furnace",
         [Q_DEBT] = "The debt of bells",
         [Q_BELLOWS] = "The road that breathes",
@@ -106,6 +107,11 @@ static const Task *storyStep(const Game *g, int quest) {
         return roadTo(BRIAR, FIELD);
     if (p->area == THORNWILD)
         return huntTask(p);
+    if ((inPalace(p->area) || inAudience(p->area) || inFurnace(p->area) || inAbbey(p->area) ||
+         p->area == ASHBANK) && quest == Q_WINTER && palaceOpen(p) && !completed(p, quest))
+        return palaceTask(p, quest);
+    if (inPalace(p->area))
+        return roadTo(p->area, FIELD);
     if ((inAudience(p->area) || inFurnace(p->area) || inAbbey(p->area) || p->area == ASHBANK) &&
         quest == Q_AUDIENCE && audienceOpen(p) && !completed(p, quest))
         return audienceTask(p, quest);
@@ -476,6 +482,8 @@ const char *hintFor(const Game *g, int quest) {
     if (p->area == SNOW_FAIR)
         return p->made & FEASTED ? "The fair's staying as long as the snow does. Every game's free, and you can ring for supper whenever you like."
                                  : "Three lanterns to win, and three to make in the shed. Hang all six on the great tree, put five things on the table, and ring for supper.";
+    if (quest == Q_WINTER && palaceOpen(p))
+        return palaceHint(p, quest);
     if (quest == Q_AUDIENCE && audienceOpen(p))
         return audienceHint(p, quest);
     if (quest == Q_FURNACE && furnaceOpen(p))

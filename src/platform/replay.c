@@ -69,7 +69,7 @@ static bool eastWheel(const Save *s, const Save *p, bool old) {
                       CHANNEL_CUT;
     unsigned route = old ? LOAD_STRUCK | TRUE_TEMPER | (OPEN_SEAM * WHEEL_STEP)
                          : LOAD_DIVERTED | (OLD_FLOAT * WHEEL_STEP);
-    return heardBells(s, p, old) && s->tracked == Q_AUDIENCE && p->tracked == s->tracked &&
+    return heardBells(s, p, old) && s->tracked == Q_WINTER && p->tracked == s->tracked &&
            s->furnace == (worked | route) && p->furnace == s->furnace && completed(s, Q_FURNACE);
 }
 
@@ -80,6 +80,15 @@ static bool fourthBell(const Save *s, const Save *p, bool old) {
                         : (SEALED_REPLY * ANSWER_STEP) | (0x1696u * PULL_STEP);
     return eastWheel(s, p, old) && s->audience == (common | path) && p->audience == s->audience &&
            completed(s, Q_AUDIENCE);
+}
+
+static bool ordinaryMorning(const Save *s, const Save *p, bool old) {
+    unsigned shared = INTO_COURT | FIRES_EVEN | FIRST_GEAR | LAST_GEAR | SEEN_TABLE;
+    unsigned path = old ? BY_GLOVE * (LOW_STEP | HIGH_STEP) | WATCHED_FIRE | 2 * PLATE_STEP
+                        : DOWN_PLUMB | PLUMMET | BY_CREWS * (LOW_STEP | HIGH_STEP) |
+                              STREET_FIRES | 3 * PLATE_STEP;
+    return fourthBell(s, p, old) && s->palace == (shared | path) && p->palace == s->palace &&
+           completed(s, Q_WINTER) && completed(p, Q_WINTER);
 }
 
 bool verifyRun(const Game *g, const char *name) {
@@ -256,8 +265,8 @@ bool verifyRun(const Game *g, const char *name) {
         unsigned covered = FOUND_ASHBANK | MET_WINNOW | MET_LINT | SOOT_RING | READ_CROWN | OVEN_COLD |
                            FOUND_CUT | MET_SENNET | FEEDS | WICK_LIT | BASKET_READY | COURAGE_COVER |
                            BREAD_RISEN | BAKER_RING | FIRST_CRUST | STOOD_WATCH;
-        return s.area == FIELD && fourthBell(&s, p, false) &&
-               s.ashbank == covered && p->ashbank == s.ashbank && s.xp == 710 && !s.gold &&
+        return s.area == FIELD && ordinaryMorning(&s, p, false) &&
+               s.ashbank == covered && p->ashbank == s.ashbank && s.xp == 890 && !s.gold &&
                completed(&s, Q_ASHBANK) && !completed(&s,Q_EMBER) && valid(p);
     }
     if (!strcmp(name, "postroads")) // Nine lamps, six letters, and somebody a long way off
@@ -672,15 +681,18 @@ bool verifyRun(const Game *g, const char *name) {
     // dawn in Farstep clears the daily find and brings Sleet to the roost.
     // Cinder finds another present on the way home to supper.
     if (!strcmp(name, "odyssey"))
-        return (s.hop & BROUGHT_ONE) && research(&s, LEAF_VESPER) == FIELD_NOTE && research(&s, LEAF_PENNY) == FIELD_NOTE &&
+        // The breakfast sunrise advances the roost and clears today's fetch.
+        return !(s.hop & BROUGHT_ONE) && research(&s, LEAF_VESPER) == FIELD_NOTE && research(&s, LEAF_PENNY) == FIELD_NOTE &&
                s.area == FIELD && s.roost == p->roost && s.roostRoom == p->roostRoom &&
                completed(&s, Q_ROOST) && (roostStays(&s) & 3) == 3 &&
-               roostGuest(&s) == KIND_SLEET && s.sunrises == 18 && !roostTray(&s) && completed(&s, Q_PEAK) &&
+               roostGuest(&s) == KIND_PARCEL && s.sunrises == 19 && !roostTray(&s) && completed(&s, Q_PEAK) &&
                s.post == POST_BITS && s.warm == WARM_BITS && s.kinds == KIND_BITS && s.winds == p->winds && s.winds & WINDS_TOLD && s.peak == p->peak && s.peak & PEAK_TOLD &&
                s.loft == p->loft && completed(&s, Q_CROSS) && s.loft & GOLD_THREAD && s.shuttleTime &&
                s.gooseTime && s.gooseTime == p->gooseTime && s.shuttleTime == p->shuttleTime && s.hop == p->hop &&
-               // Answer, four bells and Malka's key.
-               s.xp == 20 + 60 + 55 +
+               // Breakfast once. Nub's news and sky are in the totals below.
+               s.xp == 180 +
+                   // Answer, four bells and Malka's key.
+                   20 + 60 + 55 +
                    // Model, load and the repair the street will keep.
                    25 + 35 + 75 +
                    // Release the drop, then cancel the bill at the hearing.
@@ -715,7 +727,7 @@ bool verifyRun(const Game *g, const char *name) {
                (s.riverCase & (CASE_TOR | CASE_SEEN)) == (CASE_TOR | CASE_SEEN) &&
                !(s.riverCase & (CASE_STEP | CASE_SPAR | CASE_CART | CASE_SWEET)) &&
                s.minuteCase == p->minuteCase && completed(&s, Q_MINUTE) && !(s.minuteCase & SIGN_BY_NAME) &&
-               westGuest(&s) == 3 && (s.minuteCase & TOOK_TEA) && fourthBell(&s, p, true) &&
+               westGuest(&s) == 3 && (s.minuteCase & TOOK_TEA) && ordinaryMorning(&s, p, true) &&
                s.ashbank == p->ashbank && completed(&s,Q_ASHBANK) &&
                s.ashbank == (FOUND_ASHBANK | MET_WINNOW | MET_LINT | READ_CROWN | OVEN_COLD |
                              FOUND_CUT | MET_SENNET | BASKET_READY | COURAGE_ROAD | BREAD_RISEN |
@@ -738,7 +750,7 @@ bool verifyRun(const Game *g, const char *name) {
                               SPARE_TOOTH | LAMP_GARDEN | TAVI_SAT | LENS_FOUND | LENS_SET | GARDEN_SHOOT |
                               GARDEN_STORY | GARDEN_PLUM | 11u * CUP_LEVEL) &&
                s.passage == p->passage && completed(&s,Q_VOYAGE) && !(s.passage & (BOW_COMPASS | WATCH_STAR)) &&
-               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 11557 &&
+               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 11742 &&
                (s.tallrain & (TIDE_LESSON | TIDE_KNOT)) == (TIDE_LESSON | FAST_KNOT) &&
                s.tallrain == p->tallrain && completed(&s,Q_TALLRAIN) && !(s.tallrain & CAUGHT_ECHO) &&
                (s.tallrain & (POD_BOUGHT | SHOES_ON | SAW_BEACON | FROST_STONE | VINE_PATH)) ==
@@ -748,7 +760,8 @@ bool verifyRun(const Game *g, const char *name) {
                (s.thursday & BOOT_STAR) && !(s.thursday & (KNOT_WAVED | TEA_STAR)) && midwayFirst(&s) == AT_TWILLS &&
                s.hammer == p->hammer && completed(&s, Q_HAMMER) && (s.hammer & BRAKED_HAMMER) &&
                !(s.hammer & CAUGHT_HAMMER) && !s.spare && !p->spare && (s.hammer & TALLA_READ) &&
-               newsFrom(&s, SMITH) && !hasNews(&s, SMITH) && skiesTold(&s) == 1 &&
+               newsFrom(&s, SMITH) && !hasNews(&s, SMITH) && skiesTold(&s) == 2 &&
+               newsFrom(&s, NUB) && !hasNews(&s,NUB) && (s.ember & MET_NUB) &&
                !memcmp(s.heard, p->heard, sizeof s.heard) &&
                s.school==p->school && completed(&s,Q_SCHOOL) && (s.school&APPLE_TREE) &&
                !(s.school&SHELL_WINS) && cuffHand(s.school)==ICE_HAND &&

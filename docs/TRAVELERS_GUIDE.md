@@ -25,6 +25,7 @@ These pages include solutions and what happens if you take another way. [The jou
 | Beyond the Cinder Cut | [The courier, two brass martens and the Bellows Under the Wood](guide/greymile.md) |
 | Kiln Yard | [The witnesses, the Glass Abbey and the hearing](guide/abbey.md) |
 | The Audience | [The letter, four bells and a second hand](guide/audience.md) |
+| The House of Winter | [A table overhead and breakfast by the oven](guide/winter.md) |
 | The First Furnace | [The stove, the guard and three repairs](guide/furnace.md) |
 | Friends and Deep Places | [The Warden’s Trials](guide/yard.md) · [Finders and the fox](guide/pockets.md) · [The third cup](guide/thirdcup.md) · [Diving at Osier](guide/footlights.md) · [Three Schools of Magic](guide/millrace.md) · [The Second Hammer](guide/hammer.md) · [The Traveling Fair](guide/thursday.md) |
 | Brindlewick and the valley | [Your first morning](guide/morning.md), [home and neighbors](guide/doors.md), [the road out](guide/brindlewick.md#leaving-brindlewick-in-the-long-road) |

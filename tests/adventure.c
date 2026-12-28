@@ -1,4 +1,6 @@
 #include "pilot.h"
+#include "charge.h"
+#include "itinerary.h"
 #include "platform.h"
 #include <stdlib.h>
 #include <unistd.h>
@@ -498,6 +500,8 @@ static void (*const checks[])(void) = {
     abbeyChecks,
     furnaceChecks,
     audienceChecks,
+    palaceChecks,
+    gloveChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -635,6 +639,8 @@ int main(int argc, char **argv) {
     world();
     if (argc == 4 && !startRecording(argv[3]))
         return 2;
+    if (!strncmp(argv[2], "branch-", 7))
+        return argc == 3 ? joinedTrips(argv[2] + 7) : 2;
     if (!strcmp(argv[2], "village"))
         runVillage();
     else if (!strncmp(argv[2], "part", 4) && argv[2][4] >= '0' && argv[2][4] < '0' + PARTS)
@@ -647,6 +653,7 @@ int main(int argc, char **argv) {
             if (checks[i] == topsyChecks || checks[i] == whatNextChecks || checks[i] == consistencyChecks ||
                 checks[i] == boardChecks || checks[i] == waybellChecks)
                 printf("first %d\n", i);
+        listTrips();
     } else if (!strncmp(argv[2], "check", 5))
         runCheck(atoi(argv[2] + 5));
     else if (!strcmp(argv[2], "bounties"))
@@ -683,48 +690,14 @@ int main(int argc, char **argv) {
         tableOpens();
     else if (!strcmp(argv[2], "choir_opens"))
         choirOpens();
-    else if (!strcmp(argv[2], "keeper")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        keeperWalk(true, false);
-    } else if (!strcmp(argv[2], "lowcrypt")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        keeperWalk(true, true);
-        cryptWalk();
-    } else if (!strcmp(argv[2], "briar")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        frostWalk();
-        briarWalk();
-    } else if (!strcmp(argv[2], "thornwild")) {
+    else if (!strcmp(argv[2], "thornwild")) {
         owlholdWalk(false);
         marchWalk(true);
         frostWalk();
         briarWalk();
         thornwildWalk();
-    } else if (!strcmp(argv[2], "dotsbook")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        frostWalk();
-        briarWalk();
-        thornwildWalk();
-        dotsBookWalk();
-    } else if (!strcmp(argv[2], "thorncourt")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        frostWalk();
-        briarWalk();
-        thornwildWalk();
-        thornCourtWalk();
-    } else if (!strcmp(argv[2], "roadhouse")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        frostWalk();
-        briarWalk();
-        thornwildWalk();
-        roadhouseWalk();
-    } else if (!strcmp(argv[2], "warmbrick")) {
+    }
+    else if (!strcmp(argv[2], "warmbrick")) {
         init(&g);
         beginJourney();
         breadWalk(false);
@@ -742,125 +715,10 @@ int main(int argc, char **argv) {
         assert(g.p.xp == 575 && !g.p.gold && !completed(&g.p,Q_EMBER));
         hearVeska(false);
         assert(g.p.xp == 710 && !g.p.gold && !completed(&g.p,Q_EMBER));
-    } else if (!strcmp(argv[2], "emberfall")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        keeperWalk(false, true);
-        frostWalk();
-        emberWalk();
-        workingsWalk();
-    } else if (!strcmp(argv[2], "underdeep")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        keeperWalk(false, true);
-        frostWalk();
-        emberWalk();
-        deepWalk();
-        unlitWalk();
-    } else if (!strcmp(argv[2], "glasscoast")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        keeperWalk(false, true);
-        frostWalk();
-        emberWalk();
-        deepWalk();
-        travelTo(PILLOW_DOOR);
-        use(PILLOW_DOOR);
-        coastWalk();
-        lookingWalk();
-    } else if (!strcmp(argv[2], "millrace") || !strcmp(argv[2], "hammer")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        keeperWalk(false, true);
-        frostWalk();
-        emberWalk();
-        deepWalk();
-        millraceWalk(true);
-        if (!strcmp(argv[2], "hammer"))
-            hammerWalk(true);
-    } else if (!strcmp(argv[2], "footlights")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        keeperWalk(true, false);
-        curtainWalk(true);
-    } else if (!strcmp(argv[2], "trestle") || !strcmp(argv[2], "farstep") || !strcmp(argv[2], "buttonline") || !strcmp(argv[2], "pearleaf")) {
-        ternWalk(false);
-        shipWalk(true);
-        quietFerry();
-        gardenWalk(false);
-        quayWalk(false);
-        if (strcmp(argv[2], "trestle"))
-            farstepWalk(false);
-        if (!strcmp(argv[2], "buttonline") || !strcmp(argv[2], "pearleaf"))
-            sleeveWalk(false);
-        if (!strcmp(argv[2], "pearleaf"))
-            pearWalk(false);
-    } else if (!strcmp(argv[2], "sundrift")) {
-        ternWalk(false);
-        shipWalk(true);
-        quietFerry();
-        gardenWalk(false);
-    } else if (!strcmp(argv[2], "tallrain")) {
-        ternWalk(false);
-        shipWalk(true);
-        tallrainWalk(true);
-    } else if (!strcmp(argv[2], "longtable")) {
-        ternWalk(false);
-        shipWalk(true);
-    } else if (!strcmp(argv[2], "thursday")) {
-        ternWalk(false);
-        thursdayWalk(true);
-    } else if (!strcmp(argv[2], "thirdcup")) {
-        ternWalk(false);
-        thirdWalk(true);
-    } else if (!strcmp(argv[2], "pockets")) {
-        beforeBellWalk();
-        petsWalk();
-        pocketsWalk(true);
-    } else if (!strcmp(argv[2], "yard")) {
-        owlholdWalk(false);
-        yardWalk(true);
-    } else if (!strcmp(argv[2], "kingsrest") || !strcmp(argv[2], "midnight")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        keeperWalk(false, true);
-        frostWalk();
-        emberWalk();
-        deepWalk();
-        travelTo(PILLOW_DOOR);
-        use(PILLOW_DOOR);
-        coastWalk();
-        cityWalk();
-        if (!strcmp(argv[2], "midnight"))
-            westWalk(true);
-        else
-            armoryWalk();
-    } else if (!strcmp(argv[2], "meeting")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        keeperWalk(false, true);
-        frostWalk();
-        emberWalk();
-        deepWalk();
-        travelTo(PILLOW_DOOR);
-        use(PILLOW_DOOR);
-        coastWalk();
-        cityWalk();
-        meetingWalk(true);
-    } else if (!strcmp(argv[2], "anotherdawn")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        keeperWalk(false, true);
-        frostWalk();
-        emberWalk();
-        deepWalk();
-        travelTo(PILLOW_DOOR);
-        use(PILLOW_DOOR);
-        coastWalk();
-        cityWalk();
-        meetingWalk(true);
-        dawnWalk();
-    } else if (!strcmp(argv[2], "newcomers"))
+        palaceWalk(false);
+        assert(g.p.xp == 890 && !g.p.gold && !completed(&g.p,Q_EMBER));
+    }
+    else if (!strcmp(argv[2], "newcomers"))
         housemateWalk();
     else if (!strcmp(argv[2], "muddyknees"))
         tradesWalk();
@@ -870,345 +728,14 @@ int main(int argc, char **argv) {
         saltDoorsWalk();
     else if (!strcmp(argv[2], "treedoors"))
         treeDoorsWalk();
-    else if (!strcmp(argv[2], "fardoors")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        keeperWalk(false, true);
-        frostWalk();
-        farDoorsWalk();
-    } else if (!strcmp(argv[2], "neighbors")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        keeperWalk(false, true);
-        frostWalk();
-        emberWalk();
-        deepWalk();
-        travelTo(PILLOW_DOOR);
-        use(PILLOW_DOOR);
-        coastWalk();
-        cityWalk();
-        neighborsWalk();
-    }
-    else if (!strcmp(argv[2], "weatherbook")) {
-        beforeBellWalk();
-        weatherWalk();
-    } else if (!strcmp(argv[2], "friends")) {
-        beforeBellWalk();
-        petsWalk();
-    } else if (!strcmp(argv[2], "casebook")) {
-        beforeBellWalk();
-        caseWalk(true);
-    } else if (!strcmp(argv[2], "eveningin")) {
-        beforeBellWalk();
-        snugWalk();
-    } else if (!strcmp(argv[2], "potluck")) {
-        beforeBellWalk();
-        potluckWalk();
-    } else if (!strcmp(argv[2], "gonefishing")) {
-        beforeBellWalk();
-        goneFishingWalk();
-    } else if (!strcmp(argv[2], "muddyshow")) {
-        beforeBellWalk();
-        potluckWalk();
-        leaveHouse(SWEET_HOUSE);
-        muddyShowWalk();
-    } else if (!strcmp(argv[2], "sayhello")) {
-        beforeBellWalk();
-        sayHelloWalk();
-    } else if (!strcmp(argv[2], "whatnow")) {
-        beforeBellWalk();
-        whatNowWalk();
-    } else if (!strcmp(argv[2], "whatsnext")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        keeperWalk(false, true);
-        frostWalk();
-        emberWalk();
-        deepWalk();
-        travelTo(PILLOW_DOOR);
-        use(PILLOW_DOOR);
-        coastWalk();
-        cityWalk();
-        meetingWalk(true);
-        whatsNextWalk();
-    } else if (!strcmp(argv[2], "smallcircus")) {
-        beforeBellWalk();
-        petsWalk();
-        smallCircusWalk();
-    } else if (!strcmp(argv[2], "sevenwishes")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        keeperWalk(false, true);
-        osierWalk();
-    } else if (!strcmp(argv[2], "flyinglessons")) {
-        beforeBellWalk();
-        petsWalk();
-        smallCircusWalk();
-        hillWalk();
-    } else if (!strcmp(argv[2], "postroads")) {
-        beforeBellWalk();
-        petsWalk();
-        smallCircusWalk();
-        hillWalk();
-        rouseRime();
-        oldRoadWalk();
-    } else if (!strcmp(argv[2], "wings")) {
-        beforeBellWalk();
-        petsWalk();
-        smallCircusWalk();
-        hillWalk();
-        rouseRime();
-        oldRoadWalk();
-        warmWalk();
-        kindWalk();
-        wingsWalk();
-    } else if (!strcmp(argv[2], "crosswinds")) {
-        beforeBellWalk();
-        petsWalk();
-        smallCircusWalk();
-        hillWalk();
-        rouseRime();
-        oldRoadWalk();
-        warmWalk();
-        kindWalk();
-        wingsWalk();
-        crossWalk();
-    } else if (!strcmp(argv[2], "peak") || !strcmp(argv[2], "roost") || !strcmp(argv[2], "nightpost")) {
-        beforeBellWalk();
-        petsWalk();
-        smallCircusWalk();
-        hillWalk();
-        rouseRime();
-        oldRoadWalk();
-        warmWalk();
-        kindWalk();
-        wingsWalk();
-        peakWalk();
-        if (!strcmp(argv[2], "roost"))
-            roostWalk();
-        if (!strcmp(argv[2], "nightpost"))
-            mailWalk(true);
-    } else if (!strcmp(argv[2], "sixkinds")) {
-        beforeBellWalk();
-        petsWalk();
-        smallCircusWalk();
-        hillWalk();
-        rouseRime();
-        oldRoadWalk();
-        warmWalk();
-        kindWalk();
-    } else if (!strcmp(argv[2], "warmrock")) {
-        beforeBellWalk();
-        petsWalk();
-        smallCircusWalk();
-        hillWalk();
-        rouseRime();
-        oldRoadWalk();
-        warmWalk();
-    } else if (!strcmp(argv[2], "midwinter")) {
-        beforeBellWalk();
-        petsWalk();
-        smallCircusWalk();
-        midwinterWalk();
-    } else if (!strcmp(argv[2], "eightdoors")) {
-        owlholdWalk(false);
-        parlorWalk();
-    } else if (!strcmp(argv[2], "onesong")) {
-        owlholdWalk(false);
-        bandWalk();
-    } else if (!strcmp(argv[2], "fourseasons")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        yearWalk();
-    } else if (!strcmp(argv[2], "loosethreads")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        keeperWalk(false, true);
-        frostWalk();
-        briarWalk();
-        thornwildWalk();
-        emberWalk();
-        deepWalk();
-        travelTo(PILLOW_DOOR);
-        use(PILLOW_DOOR);
-        coastWalk();
-        cityWalk();
-        meetingWalk(true);
-        drawerWalk();
-    } else if (!strcmp(argv[2], "readyornot")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        keeperWalk(false, true);
-        frostWalk();
-        emberWalk();
-        deepWalk();
-        travelTo(PILLOW_DOOR);
-        use(PILLOW_DOOR);
-        coastWalk();
-        cityWalk();
-        meetingWalk(true);
-        readyOrNotWalk();
-    } else if (!strcmp(argv[2], "flyingteapot")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        keeperWalk(false, true);
-        frostWalk();
-        emberWalk();
-        deepWalk();
-        travelTo(PILLOW_DOOR);
-        use(PILLOW_DOOR);
-        coastWalk();
-        cityWalk();
-        meetingWalk(true);
-        readyOrNotWalk();
-        teapotWalk();
-    } else if (!strcmp(argv[2], "fellup")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        keeperWalk(false, true);
-        frostWalk();
-        emberWalk();
-        deepWalk();
-        travelTo(PILLOW_DOOR);
-        use(PILLOW_DOOR);
-        coastWalk();
-        cityWalk();
-        meetingWalk(true);
-        readyOrNotWalk();
-        teapotWalk();
-        seaWalk();
-    } else if (!strcmp(argv[2], "playtime")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        keeperWalk(false, true);
-        frostWalk();
-        emberWalk();
-        deepWalk();
-        travelTo(PILLOW_DOOR);
-        use(PILLOW_DOOR);
-        coastWalk();
-        cityWalk();
-        meetingWalk(true);
-        readyOrNotWalk();
-        teapotWalk();
-        seaWalk();
-        playWalk();
-    } else if (!strcmp(argv[2], "topsy")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        keeperWalk(false, true);
-        frostWalk();
-        emberWalk();
-        deepWalk();
-        travelTo(PILLOW_DOOR);
-        use(PILLOW_DOOR);
-        coastWalk();
-        cityWalk();
-        meetingWalk(true);
-        readyOrNotWalk();
-        teapotWalk();
-        seaWalk();
-        playWalk();
-        topsyWalk();
-    } else if (!strcmp(argv[2], "um")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        keeperWalk(false, true);
-        frostWalk();
-        emberWalk();
-        deepWalk();
-        travelTo(PILLOW_DOOR);
-        use(PILLOW_DOOR);
-        coastWalk();
-        cityWalk();
-        meetingWalk(true);
-        readyOrNotWalk();
-        teapotWalk();
-        seaWalk();
-        playWalk();
-        topsyWalk();
-        umWalk();
-    } else if (!strcmp(argv[2], "hereicome")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        keeperWalk(false, true);
-        frostWalk();
-        emberWalk();
-        deepWalk();
-        travelTo(PILLOW_DOOR);
-        use(PILLOW_DOOR);
-        coastWalk();
-        cityWalk();
-        meetingWalk(true);
-        readyOrNotWalk();
-        teapotWalk();
-        seaWalk();
-        playWalk();
-        topsyWalk();
-        umWalk();
-        skyfulWalk();
-    } else if (!strcmp(argv[2], "dayout")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        keeperWalk(false, true);
-        frostWalk();
-        emberWalk();
-        deepWalk();
-        travelTo(PILLOW_DOOR);
-        use(PILLOW_DOOR);
-        coastWalk();
-        cityWalk();
-        meetingWalk(true);
-        readyOrNotWalk();
-        teapotWalk();
-        seaWalk();
-        playWalk();
-        topsyWalk();
-        umWalk();
-        skyfulWalk();
-        heardWalk();
-    } else if (!strcmp(argv[2], "underarug")) {
-        beforeBellWalk();
-        cellarWalk();
-    } else if (!strcmp(argv[2], "fullhall"))
+    else if (!strcmp(argv[2], "fullhall"))
         fullHallWalk();
-    else if (!strcmp(argv[2], "treasures")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        keeperWalk(false, true);
-        frostWalk();
-        emberWalk();
-        deepWalk();
-        travelTo(PILLOW_DOOR);
-        use(PILLOW_DOOR);
-        coastWalk();
-        cityWalk();
-        treasuresWalk();
-    }
     else if (!strcmp(argv[2], "onehotsupper"))
         supperWalk();
-    else if (!strcmp(argv[2], "snaffles")) {
-        owlholdWalk(false);
-        snafflesWalk();
-    }
-    else if (!strcmp(argv[2], "roomtogrow")) {
-        beforeBellWalk();
-        hillsideWalk();
-    }
     else if (!strcmp(argv[2], "bothjourneys"))
         bothJourneys(true);
     else if (!strcmp(argv[2], "bothreturned"))
         bothJourneys(false);
-    else if (!strcmp(argv[2], "riverjobs")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        keeperWalk(false, true);
-        riverJobsWalk();
-    } else if (!strcmp(argv[2], "footprints")) {
-        owlholdWalk(false);
-        marchWalk(true);
-        roadsideWalk(false);
-    }
     else if (!strcmp(argv[2], "signs_name"))
         signsName();
     else if (!strcmp(argv[2], "board_opens"))
@@ -1217,12 +744,6 @@ int main(int argc, char **argv) {
         leavesWalk();
     else if (!strcmp(argv[2], "tideletter"))
         tideletterWalk();
-    else if (!strcmp(argv[2], "owlhold"))
-        owlholdWalk(false);
-    else if (!strcmp(argv[2], "march")) {
-        owlholdWalk(false);
-        marchWalk(false);
-    }
     else if (!strcmp(argv[2], "knock"))
         knockWalk(false);
     else if (!strcmp(argv[2], "listener"))
@@ -1312,8 +833,6 @@ int main(int argc, char **argv) {
         roomHistory(!strcmp(argv[2], "after_room"));
     else if (!strcmp(argv[2], "decorator"))
         decoratorWalk();
-    else if (!strcmp(argv[2], "tern"))
-        ternWalk(false);
     else if (!strcmp(argv[2], "old_pass"))
         returnPass();
     else if (!strcmp(argv[2], "old_sail"))
@@ -1370,8 +889,6 @@ int main(int argc, char **argv) {
         saltwalk();
     else if (!strcmp(argv[2], "bellcut"))
         bellcutWalk();
-    else if (!strcmp(argv[2], "beforebell"))
-        beforeBellWalk();
     else if (!strcmp(argv[2], "hedges"))
         hedgesWalk();
     else if (!strcmp(argv[2], "pasture"))
@@ -1455,6 +972,27 @@ int main(int argc, char **argv) {
             assert(samePages(finishedStories(&g.p), firstPages(72)));
         }
         return 0;
+    } else if (!strcmp(argv[2], "recoverOath") || !strcmp(argv[2], "winterTicket")) {
+        bool recover = !strcmp(argv[2],"recoverOath");
+        assert(load(0,&g.p)==(recover?SLOT_RECOVERED:SLOT_READY) && valid(&g.p));
+        assert(g.p.xp==710 && !g.p.gold && g.p.ashbank==0x977fff);
+        assert(g.p.bellows==0x17f7ebf && g.p.debt==0x7e275ff && g.p.furnace==0x15b9f9f);
+        assert(g.p.audience==0x1169639 && completed(&g.p,Q_AUDIENCE) && palaceOpen(&g.p));
+        assert(!g.p.palace && g.p.tracked==Q_AUDIENCE && !hasLead(&g.p,Q_WINTER));
+        if(recover)
+            return 0;
+        assert(writeSave(0,&g.p) && load(0,&g.p)==SLOT_READY);
+        resume(&g,g.p);
+        enter(&g,FIRST_FURNACE,-4.45f,-11.81f);
+        assert(malkaOath(&g) && g.audience.mode==KEY_KEPT);
+        audienceInput(&g,(Cmd){.held=X,.hit=X});
+        assert(g.page==PLAY && hasLead(&g.p,Q_WINTER) && g.p.tracked==Q_WINTER);
+        assert(goal(&g)->site==WEST_FLUE && !palaceVisit(&g,WEST_FLUE));
+        assert(g.save && goal(&g)->site==LOFT_PIPE && !completed(&g.p,Q_WINTER));
+        finishSave(&g);
+        assert(g.card==CARD_OK && load(0,&g.p)==SLOT_READY);
+        assert(g.p.palace==INTO_COURT && g.p.area==WINTER_COURT && g.p.tracked==Q_WINTER);
+        assert(g.p.audience==0x1169639 && g.p.xp==710 && !g.p.gold);
     } else if (!strcmp(argv[2], "recoverShift") || !strcmp(argv[2], "wireTicket")) {
         bool recover = !strcmp(argv[2], "recoverShift");
         assert(load(0, &g.p) == (recover ? SLOT_RECOVERED : SLOT_READY) && valid(&g.p));
@@ -1761,7 +1299,7 @@ int main(int argc, char **argv) {
         twoRivers();
     else if (!strcmp(argv[2], "unit"))
         unit();
-    else
+    else if (!directTrip(argv[2]))
         return 2;
     stopRecording();
     // Reuse the just-played state and its real save before packing a
@@ -1773,5 +1311,6 @@ int main(int argc, char **argv) {
             return 1;
         }
     }
-    printf("PASS %s flags=%x coins=%d XP=%d\n", argv[2], g.p.flags, g.p.gold, g.p.xp);
+    reportTrip(argv[2]);
+    return 0;
 }

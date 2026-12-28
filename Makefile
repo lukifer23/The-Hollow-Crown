@@ -202,7 +202,7 @@ build/film: $(filter-out build/native/src/render/gpu.o,$(native_game)) build/sit
 	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $(filter-out %.h,$^) $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=skeleton -o $@
 build/bellview: $(native_game) tests/bellview.c tests/everywhere.h tests/catalogues.h
 	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $(filter-out %.h,$^) $(SDL_LIBS) -lm -Wl,--wrap=frame,--wrap=traveler,--wrap=waybell -o $@
-build/sights: $(native_game) tests/sights.c tests/catalogues.h
+build/sights: $(native_game) tests/sights.c tests/catalogues.h tests/charge.h tests/pilot.h
 	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $(filter-out %.h,$^) $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=drawModel -o $@
 build/jerks: $(native_game) tests/jerks.c
 	$(CC) $(OPT) -no-pie $(WARN) $(SDL_CFLAGS) $^ $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=drawModel -o $@
@@ -302,9 +302,11 @@ test: check-core
 	bash tests/run.sh build/sanitize
 build/arm-test: $(arm_test) tests/journeys.mk
 	$(ARM) $(filter %.o,$^) -lm -o $@
-emulate: tekko trace build/arm-test build/arm-soundcheck
+.PHONY: check-arm-audio
+check-arm-audio: build/arm-soundcheck
 	python3 tools/embedded.py build/arm-soundcheck
 	qemu-arm-static -L "$${ARM_ROOT:-../LumenWild/src/build/courts/runtime}" build/arm-soundcheck
+emulate: tekko trace build/arm-test
 	bash tests/run.sh qemu-arm-static -L "$${ARM_ROOT:-../LumenWild/src/build/courts/runtime}" build/arm-test
 trace: headless
 	bash tools/trace.sh
@@ -325,5 +327,5 @@ tour: desktop trace
 clean:
 	rm -f build/folio.inc build/bestiary.h build/naturalist.h build/bank.h build/score.h
 	rm -rf build/native build/san build/cross
-	rm -f build/review/main.o build/review/main.d build/review/gpu.o build/review/gpu.d build/direct build/observed build/bellview build/fieldprobe build/arm/fieldprobe build/gallery build/arm/gallery build/regions build/arm-regions build/arm-pages build/arm-headroom build/headroom-san build/save-matrix build/save-matrix-san build/arm-save-matrix build/saveprobe build/arm/saveprobe build/backs build/coaster.inc build/bedtime.inc build/signs.inc build/procession.inc build/habitats.inc build/classroll.inc build/footpaths build/footpaths.inc build/fullview build/mash build/battered build/nosy build/film build/weapons build/sitting-gpu.o build/jerks build/twice build/twice.c build/twice-rig.c build/village.png build/routines.inc build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/shelf build/headroom build/pad build/pages build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/tippet.h build/paperlock.inc build/osier.inc build/workshop.h build/survey build/survey.txt build/survey-*.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
+	rm -f build/branch-proof build/arm-branch-proof build/review/main.o build/review/main.d build/review/gpu.o build/review/gpu.d build/direct build/observed build/bellview build/fieldprobe build/arm/fieldprobe build/gallery build/arm/gallery build/regions build/arm-regions build/arm-pages build/arm-headroom build/headroom-san build/save-matrix build/save-matrix-san build/arm-save-matrix build/saveprobe build/arm/saveprobe build/backs build/coaster.inc build/bedtime.inc build/signs.inc build/procession.inc build/habitats.inc build/classroll.inc build/footpaths build/footpaths.inc build/fullview build/mash build/battered build/nosy build/film build/weapons build/sitting-gpu.o build/jerks build/twice build/twice.c build/twice-rig.c build/village.png build/routines.inc build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/shelf build/headroom build/pad build/pages build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/tippet.h build/paperlock.inc build/osier.inc build/workshop.h build/survey build/survey.txt build/survey-*.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
 .PHONY: check-presentation check-battered check-jerks check-mash check-nosy check-flashes check-map check-routes check-visibility endurance music desktop headless tekko debug test emulate package benchmark trace clean capture tour

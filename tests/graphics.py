@@ -1009,18 +1009,29 @@ def relay_budget(frames, upstairs):
     # Sending the order back must never load the high walk. Both routes
     # see the key board change when they return to the same cached room.
     built, hits, time_at_wire = [], {150: 0, 151: 0}, {150: 0, 151: 0}
+    home, cradle = False, []
     peaks = [0] * 4
     for row in frames:
         area = int(row["render_area"])
+        if area == 41 and built:
+            home = True
         if area in hits:
             assert int(row["static_tris"]) and not int(row["gate_pending"])
-            if int(row["room_built"]):
-                built.append(area)
-            hits[area] += int(row["room_hit"])
-            time_at_wire[area] += row["page"] == "119"
+            if home:
+                # The sealed route returns via the cradle. Emberfall
+                # displaced the relay room after the original key visits.
+                assert area == 150 and not upstairs
+                if int(row["room_built"]) or int(row["room_hit"]):
+                    cradle.append((area, int(row["room_hit"])))
+            else:
+                if int(row["room_built"]):
+                    built.append(area)
+                hits[area] += int(row["room_hit"])
+                time_at_wire[area] += row["page"] == "119"
             for i, k in enumerate(("tris", "actor_tris", "calls", "room_bytes")):
                 peaks[i] = max(peaks[i], int(row[k]))
         yield row
+    assert home and cradle == ([] if upstairs else [(150, 0)]), cradle
     assert built == ([150, 151] if upstairs else [150]), built
     assert hits[150] >= (3 if upstairs else 2) and time_at_wire[150] >= 42, (hits, time_at_wire)
     if upstairs:
@@ -1031,9 +1042,47 @@ def relay_budget(frames, upstairs):
     print("PASS relay", built, hits, time_at_wire, peaks)
 
 
+def winter_budget(frames, rail):
+    # The plummet is a detour. Four rooms from the court to the table
+    # must fit together either way, including a ride down and back up.
+    changes, views, peaks = [], [0] * 5, [0] * 4
+    for row in frames:
+        area = int(row["render_area"])
+        if 152 <= area <= 156:
+            assert int(row["static_tris"]) and not int(row["gate_pending"])
+            if int(row["room_built"]) or int(row["room_hit"]):
+                changes.append((area, int(row["room_hit"])))
+            views[area - 152] += row["page"] == "120"
+            for i, k in enumerate(("tris", "actor_tris", "calls", "room_bytes")):
+                peaks[i] = max(peaks[i], int(row[k]))
+        yield row
+    expected = [(152, 0)]
+    if not rail:
+        expected.extend([(153, 0), (152, 1)])
+    expected.append((152, 1))
+    for gear in (154, 155):
+        expected.append((gear, 0))
+        if not rail:
+            expected.append((gear, 1))
+    expected.extend([(156, 0), (152, 1), (156, 1), (156, 1), (152, 1)])
+    if rail:
+        # Back through the works to breakfast, then a separate trip
+        # up with the watch after both landings have been evicted.
+        expected.extend([(156, 0), (152, 0)])
+    assert changes == expected, changes
+    assert views[0] >= 6 and views[4] >= 11, views
+    assert (views[1] == 0 if rail else views[1] >= 5), views
+    assert min(views[2:4]) >= (240 if rail else 75), views
+    assert all(0 < n <= cap for n, cap in zip(peaks, (9400, 5500, 8, 208*1024))), peaks
+    print("PASS palace, gears and return lift", "guard" if rail else "crews", changes, views, peaks)
+
+
 def gallery_trip(frames):
     above = abbey_budget(ash_budget(iter(frames), False), False)
-    list(room_budget(relay_budget(works_budget(above, False), False)))
+    evicted = []
+    relay = relay_budget(works_budget(above, False), False)
+    list(room_budget(winter_budget(relay, False), evicted))
+    assert [a for victim, a in evicted if victim == 150] == [41, 155], evicted
 
 
 def room_journey(frames):
@@ -1050,7 +1099,7 @@ def room_journey(frames):
         assert len(river) == 1 and river[0] in (132,133,134,135), river
         print("PASS Tallrain evicted for", river[0], "and restored once on the return from Farstep")
         above = abbey_budget(ash_budget(supper_budget(sleeve_budget(rows, True)), True), True)
-        yield from relay_budget(works_budget(above, True), True)
+        yield from winter_budget(relay_budget(works_budget(above, True), True), True)
 
     for area,built,hit,drop in room_budget(to_the_tangle(), evicted):
         builds+=built
@@ -1086,6 +1135,17 @@ works_views = ("ironStair stiffSocks firstFurnace aLittleStove furnacePlan chief
 relay_views = ("letterUp watchRoom sealByWire relayMap orderInRed closeTheLetter heldEmber firstShutter "
                "noFires adviceAtOne bellOne bellTwo bellThree bellFour stayedWarm makerOfKeys theSecondHand "
                "keysKept onlyACopy ironAndInk").split()
+house_views = ("insideWinter throughGlass flueMap theFloorAbove aPairEach flueWithFour oneAcross "
+               "oneMore courtInBalance redOrBlue overTheCourt keyUnderWool whatSheDid streetTerms watchTerms "
+               "eitherSide reconsider aFinalChoice afterTheKey backToBread pleaseSit passTheHeel "
+               "ordinaryMorning streetWatch mySeat").split()
+quiet_house = house_views + ("intoTheHouse engineersVault plumbWrong plumbTrue passTheRail crewBench "
+                             "tooManyBells allFourBells loftRings voicesMeet plumbHint fifthHint "
+                             "allFive linenRings singingLinen brickCart").split()
+red_house = house_views + ("malkaPoints armOfBrass useYourCuff restHere goldenValve guardTheWheel "
+                           "brassCatch secondArm armOfGlass turnTheMirror fifthValve highGuard "
+                           "reflectedHand upperCatch gloveOff beforeTheLamps nubOutside nubSky "
+                           "lampsForNub allEightyTwo").split()
 walk_views = relay_views + ("queenOnTheWalk circleInThePane keeperOfTheLastFire herBareHand unlitPane "
                             "lightTheLoft boyAtTheSill whoseHouse fromTheAbbey showThePipe countAgain "
                             "windowSun allEightyOne").split()
@@ -1126,10 +1186,11 @@ case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGol
                 "allSeventyEight",
                 "kilnYard", "floorPlan", "warmLead", "thumbMark", "elevenCharges", "fourNotes", "whatCounts",
                 "fallingUp", "upThePipe", "weighed", "atTheBench", "calledOut", "settledPage", "oneOpenPie",
-                "twoLids", "findTheWing", "lateMinutes", "allSeventyNine") + tuple(hammer_views + walk_views),
+                "twoLids", "findTheWing", "lateMinutes", "allSeventyNine") + tuple(hammer_views + walk_views + red_house),
                width=low_width, route="build/odyssey.txt", index="build/odyssey-points.txt", verify=True,metrics=room_journey)
 pin_driver = {name: case[name] for name in hammer_views}
 high_walk = {name: case[name] for name in walk_views}
+red_rail = {name: case[name] for name in red_house}
 hearing = {name: case[name] for name in (
                 "kilnYard", "floorPlan", "warmLead", "thumbMark", "elevenCharges", "fourNotes", "whatCounts",
                 "fallingUp", "upThePipe", "weighed", "atTheBench", "calledOut", "settledPage", "oneOpenPie",
@@ -3571,7 +3632,7 @@ covered = capture(("ridgeBeyond whiteGutters breadStory townPipes beforeTheBell 
                     "elevenPricks afterTheCount runnersRibbon byThePrice "
                     "kilnYard floorPlan warmLead thumbMark elevenCharges fourNotes whatCounts fallingUp upThePipe "
                     "weighed atTheBench calledOut settledPage oneOpenPie twoLids knottedRope anObjection redOrgan "
-                    "prismWing splitTheWater onHisBoots tenTons sharedWeight").split() + works_views + relay_views + ["stillSealed"],
+                    "prismWing splitTheWater onHisBoots tenTons sharedWeight").split() + works_views + relay_views + quiet_house + ["stillSealed"],
                   route="build/warmbrick.txt", index="build/warmbrick-points.txt", width=480,
                   verify=True, metrics=gallery_trip)
 
@@ -3778,6 +3839,45 @@ for name in ("boyAtTheSill", "windowSun"):
 least(high_walk,"allEightyOne",(72,302,379,339),new_metal,189)
 assert high_walk["allEightyOne"].tobytes() != pin_driver["allEighty"].tobytes()
 print("PASS the unopened order, Veska, the light, three houses, a saved brick, both key boards and 81 stories")
+
+# Same places, different orders. Check the apparatus itself, away from
+# the letterbox text. On the choice table the glove gives way to three
+# brass keys on the cloth, or two lit lamps high above the cloth.
+for room in (covered, red_rail):
+    least(room, "insideWinter", (70, 73, 567, 269), new_metal, 1280)
+    least(room, "overTheCourt", (70, 73, 567, 269), new_metal, 1780)
+    least(room, "flueWithFour", (70, 73, 567, 269), new_metal, 4200)
+    least(room, "keyUnderWool", (131, 152, 381, 242), new_metal, 436)
+    least(room, "ordinaryMorning", (264, 105, 389, 219), new_metal, 736)
+    assert room["reconsider"].tobytes() != room["aFinalChoice"].tobytes()
+    assert room["streetTerms"].tobytes() != room["watchTerms"].tobytes()
+    assert room["pleaseSit"].tobytes() != room["ordinaryMorning"].tobytes()
+cloth = (145, 160, 342, 254)
+least(covered, "afterTheKey", cloth, new_metal, 1372)
+assert pixels_in(red_rail["afterTheKey"], cloth, new_metal) < 1260
+# Both facets of each lantern, independently. Neither is lit for the
+# street settlement. The third key is exclusive to the streets.
+lamp_glass = lambda r, g, b: r > 166 and g > 125 and r - b > 100 and g - b > 52
+for lamp in ((241, 120, 271, 167), (313, 120, 341, 167)):
+    least(red_rail, "afterTheKey", lamp, lamp_glass, 704)
+    assert pixels_in(covered["afterTheKey"], lamp, lamp_glass) < 72
+least(covered, "afterTheKey", (189, 196, 222, 214), new_metal, 106)
+assert pixels_in(red_rail["afterTheKey"], (189, 196, 222, 214), new_metal) < 25
+least(covered, "crewBench", (70, 73, 567, 269), new_metal, 1050)
+least(covered, "loftRings", (70, 73, 567, 269), crystal, 420)
+assert covered["plumbWrong"].tobytes() != covered["plumbTrue"].tobytes()
+# The target ring, then a frost-rimmed opening, then a second hand.
+white_ring = lambda r, g, b: min(r, g, b) > 194
+least(red_rail, "guardTheWheel", (198, 180, 362, 334), white_ring, 750)
+least(red_rail, "highGuard", (127, 190, 276, 344), white_ring, 750)
+least(red_rail, "brassCatch", (93, 72, 386, 318), crystal, 810)
+least(red_rail, "reflectedHand", (330, 67, 537, 160), crystal, 727)
+least(red_rail, "upperCatch", (87, 72, 512, 318), crystal, 3600)
+for name in ("secondArm", "gloveOff"):
+    least(red_rail, name, (180, 130, 477, 232), new_metal, 992)
+least(red_rail, "allEightyTwo", (72, 302, 379, 339), new_metal, 189)
+assert red_rail["allEightyTwo"].tobytes() != high_walk["allEightyOne"].tobytes()
+print("PASS the court, plummet, crew timing, both guards, two settlements, a seat at breakfast and 82 stories")
 
 
 if presentation is not None:

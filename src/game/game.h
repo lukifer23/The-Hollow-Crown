@@ -32,6 +32,7 @@
 #include "abbey.h"
 #include "furnace.h"
 #include "audience.h"
+#include "palace.h"
 #include "whatnext.h"
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 #define PI 3.14159265f
@@ -188,7 +189,8 @@ enum {
     GREY_PAGE,
     ABBEY_PAGE,
     FURNACE_PAGE,
-    AUDIENCE_PAGE
+    AUDIENCE_PAGE,
+    PALACE_PAGE
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -274,6 +276,7 @@ enum {
     Q_DEBT = 78,
     Q_FURNACE = 79,
     Q_AUDIENCE = 80,
+    Q_WINTER = 81,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -531,6 +534,11 @@ enum {
     CROCUS_RUN = 149,
     RELAY_ROOM = 150,
     HIGH_WALK = 151,
+    WINTER_COURT = 152,
+    PLUMB_CELLAR = 153,
+    LOWER_GEAR = 154,
+    UPPER_GEAR = 155,
+    WINTER_TABLE = 156,
     AREAS
 };
 typedef struct {
@@ -1417,7 +1425,11 @@ enum {
     BED_STAIR, DEEP_SEAM, EAST_PETAL, WEST_PETAL, COOL_ROOT,
     RELAY_STEPS, RELAY_BACK, RED_WRIT, STORED_BRICK, WATCH_TEST, WALK_LIFT, TWO_KEYS,
     WALK_RETURN, VESKA, LOFT_LIGHT, STEAM_RULE,
-    LAST_SITE = STEAM_RULE,
+    WEST_FLUE, BRASS_CRADLE, FLUE_OUT, CRADLE_OUT, GLASS_RING, LOFT_PIPE, BREAD_PIPE, LINEN_PIPE,
+    PLUMB_CHAIN, COURT_RISE, PALACE_LIFT, BACK_CHAIN, HANG_WEIGHT,
+    LOWER_OUT, LOWER_CREW, LOWER_RAIL, LOWER_RISE, UPPER_OUT, UPPER_CREW, UPPER_RAIL, UPPER_RISE,
+    RING_DESCENT, SPEAKING_TABLE, PALACE_DOWN, BREAD_STOOL,
+    LAST_SITE = BREAD_STOOL,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1768,6 +1780,7 @@ typedef struct {
     Abbey abbey;
     Furnace furnace;
     Audience audience;
+    Palace palace;
     HedgeFight hedge;
     Tambour drum;
     Casts magic;
@@ -2175,6 +2188,26 @@ const char *audienceHint(const Save *p, int quest);
 const char *audienceAsk(Game *g, int site);
 const char *audienceVisit(Game *g, int site);
 void audienceInput(Game *g, Cmd c);
+bool inPalace(int area);
+bool breakfastHour(const Save *p);
+bool palaceOpen(const Save *p);
+bool validPalace(const Save *p);
+int palaceFire(const Save *p, int room);
+int gearShift(unsigned k, bool upper, int crew);
+int gearVoices(unsigned k, bool upper, int beat);
+int gearBeat(unsigned k, bool upper, int beat);
+int gearNeed(bool upper, int beat);
+const Chapter *palaceChapter(const Save *p);
+const Task *palaceTask(const Save *p, int quest);
+const char *palaceHint(const Save *p, int quest);
+const char *palaceAsk(Game *g, int site);
+const char *palaceVisit(Game *g, int site);
+void palaceInput(Game *g, Cmd c);
+int gloveCatches(const Save *p);
+float valveX(int lane);
+bool overValve(const RailFight *r, int lane);
+bool gloveKnown(const Game *g);
+const char *gloveCue(const Game *g);
 bool malkaOath(Game *g);
 bool inFurnace(int area);
 bool furnaceOpen(const Save *p);
@@ -2196,10 +2229,12 @@ int driftHint(int at);
 bool driftPost(int n);
 bool repairReady(unsigned bits, int n);
 int petalFlow(unsigned bits);
-int ramBeats(const Triphammer *r);
+void moveOnRail(Game *g, RailFight *r, Cmd c, float speed);
+enum RailInput railStroke(Game *g, RailFight *r, Cmd c);
+int ramBeats(const RailFight *r);
 bool ramLoose(const Game *g);
-bool ramCooling(const Triphammer *r);
-float ramGap(const Triphammer *r);
+bool ramCooling(const RailFight *r);
+float railGap(const RailFight *r);
 void hammerStart(Game *g);
 void hammerStep(Game *g, Cmd c);
 void hammerRest(Game *g);

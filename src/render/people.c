@@ -813,6 +813,7 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         }
     }
     if ((g->page == SHIP_PAGE && g->helm.mode == SEA_TABLE) ||
+        (g->page == PALACE_PAGE && g->palace.site == BREAD_STOOL && !guestManners) ||
         (g->page == SUPPER_PAGE && g->meal.mode == AT_SUPPER) || sleeveSupper(g)) {
         // The book is by the bench. Keep the saved position and the
         // walking pose out of supper, including a last stride or a bow.
@@ -875,7 +876,9 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.direction = p.turn = p.turnSpeed = 0;
         p.weapon = p.guard = 0;
         p.laden = true;
-    } else if ((g->page == FURNACE_PAGE && !guestManners &&
+    } else if ((g->page == PALACE_PAGE && !guestManners &&
+                (g->palace.mode == GLOVE_FIGHT || g->palace.mode == GLOVE_BREAK || g->palace.mode == GLOVE_LOST)) ||
+               (g->page == FURNACE_PAGE && !guestManners &&
                 (g->furnace.mode == RAM_RUN || g->furnace.mode == RAM_PAUSE || g->furnace.mode == RAM_LOST)) ||
                (g->page == GREY_PAGE && !guestManners &&
                 (g->grey.mode == GREY_RUN || g->grey.mode == GREY_PAUSE || g->grey.mode == GREY_LOST)) ||
@@ -889,8 +892,8 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         const HedgeFight *w = &g->hedge;
         bool pack = g->page == GREY_PAGE;
         const GreyHold *h = &g->grey.hold;
-        bool hammer = g->page == FURNACE_PAGE;
-        const Triphammer *r = &g->furnace.ram;
+        bool hammer = g->page == FURNACE_PAGE || g->page == PALACE_PAGE;
+        const RailFight *r = g->page == PALACE_PAGE ? &g->palace.rail : &g->furnace.ram;
         bool ridge = g->page == ASH_PAGE || pack || hammer;
         const Turnspit *u = &g->bake.dog;
         const Tambour *d = hammer ? &(Tambour){.pace=r->pace, .stride=r->stride, .heading=r->heading,

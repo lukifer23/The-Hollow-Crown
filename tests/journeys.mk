@@ -1,6 +1,6 @@
 # Adding a journey relinks the three test drivers without invalidating
 # every object built with the compiler settings in tools/compile.mk.
-CHECKS := src/platform/replay.c tests/adventure.c tests/region.c tests/return.c \
+CHECKS := src/platform/replay.c tests/adventure.c tests/itinerary.c tests/region.c tests/return.c \
     tests/movement.c tests/journal.c tests/continuity.c tests/reach.c tests/signposts.c \
     tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c \
     tests/fencing.c tests/feel.c tests/archery.c tests/recital.c tests/roads.c tests/ride.c \
@@ -24,7 +24,7 @@ CHECKS := src/platform/replay.c tests/adventure.c tests/region.c tests/return.c 
     tests/kinds.c tests/winds.c tests/peak.c tests/crosswinds.c tests/roost.c tests/nightpost.c \
     tests/casebook.c tests/minute.c tests/yard.c tests/pockets.c tests/thirdcup.c \
     tests/curtain.c tests/crosscurrent.c tests/hammer.c tests/thursday.c tests/longtable.c \
-    tests/tallrain.c tests/sundrift.c tests/trestle.c tests/farstep.c tests/sleeve.c tests/pear.c tests/ashbank.c tests/bellows.c tests/abbey.c tests/furnace.c tests/audience.c tests/manners.c tests/money.c tests/cooking.c tests/tackle.c tests/show.c \
+    tests/tallrain.c tests/sundrift.c tests/trestle.c tests/farstep.c tests/sleeve.c tests/pear.c tests/ashbank.c tests/bellows.c tests/abbey.c tests/furnace.c tests/audience.c tests/palace.c tests/palacewalk.c tests/glove.c tests/manners.c tests/money.c tests/cooking.c tests/tackle.c tests/show.c \
     tests/news.c tests/everybody.c tests/bustle.c tests/whatnext.c tests/isles.c \
     tests/hillside.c tests/housemate.c tests/trades.c tests/caravan.c tests/merchant.c \
     tests/jobs.c

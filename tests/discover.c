@@ -1,4 +1,5 @@
 #include "everywhere.h"
+#include "charge.h"
 #include "conversations.h"
 #include "pilot.h"
 #include "dragonroads.h"
@@ -152,6 +153,9 @@ int leadsTo(int site) {
             hearingVisit(&p);
         if (site == IRON_STAIR || site == WASH_LINE || inFurnace(p.area) || inAudience(p.area))
             furnaceMapVisit(&p);
+        // Walk each palace connection after its latch has been released.
+        if (site == WEST_FLUE || site == BRASS_CRADLE || inPalace(p.area))
+            upTheTower(&p);
         if (site == PEAR_DOOR || site == PEAR_OUT)
             supperVisitFixture(&p, p.area);
         if (site == STEP_HORN) {
@@ -1092,6 +1096,20 @@ static Save mapVisit(int area) {
         hearingVisit(&p);
     if (inFurnace(area) || inAudience(area))
         furnaceMapVisit(&p);
+    if (inPalace(area)) {
+        keepKey(&p);
+        p.palace = INTO_COURT;
+        if (area == PLUMB_CELLAR)
+            p.palace |= DOWN_PLUMB;
+        if (area == LOWER_GEAR || area == UPPER_GEAR || area == WINTER_TABLE)
+            p.palace |= FIRES_EVEN | FIRST_GEAR;
+        if (area == UPPER_GEAR || area == WINTER_TABLE)
+            p.palace |= BY_CREWS * LOW_STEP | LAST_GEAR;
+        if (area == WINTER_TABLE)
+            p.palace |= BY_CREWS * HIGH_STEP | SEEN_TABLE;
+        p.area = area;
+        assert(validPalace(&p));
+    }
     if (area == PEAR_YARD)
         supperVisitFixture(&p, area);
     if (area == DRILL_YARD)
@@ -1139,6 +1157,22 @@ void spotChecks(void) {
     assert(wayTo(SHIP_STAIR) == GALLEY && wayTo(GALLEY_STAIR) == SHIP_DECK);
     assert(wayTo(SAND_CHART) == SUNDRIFT && wayTo(SAND_PIER) == SHIP_DECK);
     assert(leadsTo(SAND_CHART) == SUNDRIFT);
+    const int winter[][2] = {
+        {WEST_FLUE, WINTER_COURT}, {BRASS_CRADLE, WINTER_COURT},
+        {FLUE_OUT, FIRST_FURNACE}, {CRADLE_OUT, RELAY_ROOM},
+        {PLUMB_CHAIN, PLUMB_CELLAR}, {BACK_CHAIN, WINTER_COURT},
+        {COURT_RISE, LOWER_GEAR}, {LOWER_OUT, WINTER_COURT},
+        {LOWER_RISE, UPPER_GEAR}, {UPPER_OUT, LOWER_GEAR},
+        {UPPER_RISE, WINTER_TABLE}, {RING_DESCENT, UPPER_GEAR},
+        {PALACE_LIFT, WINTER_TABLE}, {PALACE_DOWN, WINTER_COURT}};
+    for (int i = 0; i < COUNT(winter); ++i) {
+        int door = winter[i][0], dest = winter[i][1];
+        if (wayTo(door) != dest || leadsTo(door) != dest) {
+            fprintf(stderr, "%s map %d, through door %d, expected %d\n",
+                    sites[door].name, wayTo(door), leadsTo(door), dest);
+            abort();
+        }
+    }
     const int worksDoors[] = {IRON_STAIR, WORKS_STAIR, STORE_LADDER, LADDER_TOP, BED_ARCH, BED_STAIR,
                               RELAY_STEPS, RELAY_BACK, WALK_LIFT, WALK_RETURN};
     const int worksRooms[] = {FIRST_FURNACE, KILN_YARD, SUNK_STORE, FIRST_FURNACE, CROCUS_RUN, FIRST_FURNACE,

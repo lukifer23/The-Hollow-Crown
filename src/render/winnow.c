@@ -120,6 +120,8 @@ void ashLife(const Game *g) {
     if (g->p.area == ASHBANK) {
         ashWindows(g);
         bakers(g);
+        if (g->p.palace & FAMILY_FIRE)
+            firstMorning(g);
         return;
     }
     valves(g);

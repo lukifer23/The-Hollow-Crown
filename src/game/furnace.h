@@ -1,4 +1,5 @@
 #pragma once
+#include "rail.h"
 
 // One record for the First Furnace. All three repairs can be prepared.
 // Only the east wheel can commit one. The old float is on its hook when
@@ -54,15 +55,7 @@ enum FurnacePage {
 enum { RAM_LIFT, RAM_FALL, RAM_REBOUND, RAM_EXPOSED, RAM_REST };
 enum { DRIFT_HOME = 19, IRON_BANDS = 3, RAM_BOIL = 600 };
 typedef struct {
-    float x, z, dx, dz, heading, stride, pace, tx, tz;
-    int tick, length, stage, beat, lives, broken, heat, cue, fade;
-    int guard, evade, lash, delay, draw, spark, stun, bow;
-    int spell, cast, recover, chill, flare, vine, ward;
-    int helper, age, steam;
-    bool spoiled, parried;
-} Triphammer;
-typedef struct {
     int site, mode, row, age, tick, value, prev;
     bool advice, answer, slow;
-    Triphammer ram;
+    RailFight ram;
 } Furnace;

@@ -346,7 +346,7 @@ void ashWindows(const Game *g) {
     for (int side = -1; side <= 1; side += 2)
         for (int i = -2; i <= 2; i++) {
             Face f = houseFace(side, i);
-            bool spared = bread && side == -1 && i == 1;
+            bool spared = (p->palace & FAMILY_FIRE) || (bread && side == -1 && i == 1);
             float fall = spared ? 0 : clamp(6 * pull - .546f * (i + 2) - .146f * (side + 1), 0, 1);
             if (pull == 0)
                 fall = 0;
@@ -362,7 +362,8 @@ void ashWindows(const Game *g) {
 
     Face face = {0, 22.63f, 0, -1};
     for (int i = 0; i < 10; i++) {
-        float lit = clamp((pull - .27f) * 14.25f - i, 0, 1);
+        float lit = p->palace & WATCHED_FIRE ? (float)(i < 2) :
+                    clamp((pull - .27f) * 14.25f - i, 0, 1);
         Color col = mixed(0x49263a, ASH_FIRE, lit);
         float u = i % 2 ? -.941f : .941f, y = 7.612f + (i / 2) * 1.995f;
         lancet(&face, u, y, .083f, .467f, 1.163f, true, col);

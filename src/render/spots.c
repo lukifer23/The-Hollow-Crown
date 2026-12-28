@@ -5,11 +5,15 @@
 // One named place on a local map, wherever that map was opened from.
 void spotCard(const Game *g, int site, int x, int y, int left, int top) {
     int width = 588 - left;
-    bool danger = strstr(sites[site].name, "Danger");
+    Site s = liveSite(g, site);
+    // Palace doors, gears and the bakery stool acquire new uses.
+    // Keep their local and remote cards in step with the A prompt.
+    const char *title = site >= WEST_FLUE && site <= BREAD_STOOL ? s.name : sites[site].name;
+    bool danger = strstr(title, "Danger");
     icon(x - 15, y - 29, 30, I_PIN, INK);
     icon(x - 13, y - 27, 26, I_PIN, danger ? RUST : GOLD);
     char name[60];
-    snprintf(name, sizeof name, "%s", sites[site].name);
+    snprintf(name, sizeof name, "%s", title);
     char *tail = strstr(name, "   /   "); // The second half is on the line below
     if (tail && (danger || wayTo(site) >= 0))
         *tail = 0;
@@ -17,7 +21,6 @@ void spotCard(const Game *g, int site, int x, int y, int left, int top) {
     if (*spotKind(site))
         next = paragraph(spotKind(site), left, next + 8, width, wayTo(site) >= 0 || danger ? TEAL : CREAM);
     if (!g->far.look) {
-        Site s = liveSite(g, site);
         label(left, next + 14, 0, CREAM, "%.0f m from here", (double)dist(s.x - g->p.x, s.z - g->p.z));
     }
     label(left, 322, 0, MUTED, "%d of %d", g->row, mapRows(g) - 1);

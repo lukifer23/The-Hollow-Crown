@@ -1,4 +1,5 @@
 #include "catalogues.h"
+#include "charge.h"
 #include "rig.h"
 // Stands a camera anywhere in the valley and takes a picture, to see how places look.
 //
@@ -817,6 +818,35 @@ static void atTheFair(char *list) {
 }
 // A width study, never loaded into a player slot. Include the widest
 // possible traveler name and an estimated time after many years of play.
+// Both settlements change the lights. Approach the same two viewing
+// boards from the high walk and use the ordinary conversation camera.
+static void winterWindows(void) {
+    static Game h;
+    static const char *const names[2][2] = {{"streetLoft", "streetTower"},
+                                            {"watchLoft", "watchTower"}};
+    for (int watch = 0; watch < 2; watch++)
+        for (int tower = 0; tower < 2; tower++) {
+            Save p = everywhere;
+            upTheTower(&p);
+            p.audience |= SEEN_WALK;
+            p.area = HIGH_WALK;
+            if (watch)
+                p.palace = (p.palace & ~STREET_FIRES) | WATCHED_FIRE;
+            int board = tower ? STEAM_RULE : LOFT_LIGHT;
+            p.x = sites[board].x;
+            p.z = sites[board].z - 1.3f;
+            p.yaw = 0;
+            checkedView(validAudience(&p) && validPalace(&p));
+            h = (Game){.opt = {.mode = 1, .res = 2, .steady = true}};
+            resume(&h, p);
+            checkedView(nearest(&h) == board);
+            step(&h, (Cmd){.hit = A});
+            checkedView(h.page == TALK && h.dialog == board);
+            __real_frame(&h);
+            picture(names[watch][tower]);
+        }
+}
+
 static void bigNumbers(void) {
     static Game h;
     Save p = everywhere;
@@ -866,6 +896,10 @@ static void bigNumbers(void) {
     picture("clockShelf");
 }
 bool __wrap_frame(Game *g) {
+    if (getenv("WINTER_WINDOWS")) {
+        winterWindows();
+        exit(0);
+    }
     if (getenv("BIG_NUMBERS")) {
         bigNumbers();
         exit(0);

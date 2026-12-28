@@ -3,7 +3,7 @@
 
 // Used by the journey, weapon matrix and interrupted-write tests.
 static inline unsigned catchBeat(const Game *t) {
-    const Triphammer *r = &t->furnace.ram;
+    const RailFight *r = &t->furnace.ram;
     if (r->stage == RAM_FALL && r->tick <= 4)
         return L;
     if (r->stage == RAM_EXPOSED) {

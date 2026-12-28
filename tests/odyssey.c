@@ -1,4 +1,4 @@
-#include "pilot.h"
+#include "charge.h"
 #include "memories.h"
 #include "room.h"
 
@@ -1139,11 +1139,23 @@ void odysseyWalk(void) {
     hearVeska(true);
     reached(Q_AUDIENCE);
     assert(g.p.xp == 11557 && g.p.gold == 1026-pitchCost(&g.p)-ribbonCost(&g.p));
+    assert(samePages(finishedStories(&g.p), firstPages(Q_WINTER)));
+    assert(samePages(pendingStories(&g.p), onePage(Q_WINTER)));
+    press(SELECT);
+    press(SHOT);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_WINTER &&
+           samePages(g.index.missing,onePage(Q_WINTER)));
+    mark("allEightyOne");
+    press(B);
+    press(B);
+    palaceWalk(true);
+    reached(Q_WINTER);
+    assert(g.p.xp == 11742 && g.p.gold == 1026-pitchCost(&g.p)-ribbonCost(&g.p));
     assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT && !anyPages(g.index.missing));
-    mark("allEightyOne");
+    mark("allEightyTwo");
     press(B);
     press(X);
     assert(g.page == PLAY && strstr(g.msg, "All quests complete"));

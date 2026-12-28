@@ -195,6 +195,7 @@ static void answerCase(Game t, int reply, bool keep) {
     assert(t.audience.mode == KEY_KEPT && !!(t.p.audience & ON_THE_STREET) != keep);
     assert(t.p.xp == 135 && completed(&t.p, Q_AUDIENCE));
     tapWire(&t, B);
+    winterBranches(&t.p);
     assert(!furnaceVisit(&t, MALKA) && t.audience.mode == KEY_KEPT);
     tapWire(&t, A);
     useWire(&t, RELAY_STEPS, -RELAY_ROOM);
@@ -255,7 +256,7 @@ void audienceChecks(void) {
         assert(!validAudience(&b));
     }
     assert(routes == 84);
-    printf("PASS %d answers, shifts and oaths, hints from %d states, refusal and return\n", routes,
+    printf("PASS %d answers, shifts and oaths, hints from %d states, both settlements, refusal and return\n", routes,
            states);
 }
 

@@ -214,7 +214,15 @@ void audiencePanel(const Game *g) {
         words("My answer", sayIt(a->pending), "A   Say it     B   Think again");
         break;
     case VESKA_REPLIES:
-        words("Veska", herAnswer(veskaAnswer(k)), "A   Back");
+        words("Veska",
+              p->palace & STREET_FIRES
+                  ? "The third cart was late. I walked down to ask why. They gave me a pair of "
+                    "gloves and put me on the wheel. We arrived in time."
+              : p->palace & WATCHED_FIRE
+                  ? "I had forgotten how hard it is to keep awake with somebody else in the "
+                    "room. I can let my eyes close. I never could before."
+                  : herAnswer(veskaAnswer(k)),
+              "A   Back");
         break;
     case RELAY_BOARD:
         watch(g);
@@ -249,17 +257,40 @@ void audiencePanel(const Game *g) {
         break;
     case KEY_KEPT:
         words("Malka",
-              k & ON_THE_STREET
+              p->palace & STREET_FIRES
+                  ? (k & ON_THE_STREET
+                         ? "Yesterday they gave me back the key. I asked them what they wanted me "
+                           "to do with it. Open the cart shed, they said."
+                         : "I still take my turn on the watch. There are six carts to keep in "
+                           "repair. All those years I thought we only had one.")
+              : p->palace & WATCHED_FIRE
+                  ? (k & ON_THE_STREET
+                         ? "The street has picked a witness. It's the woman who used to read the "
+                           "names for me when the room got dark."
+                         : "I went to sign my name and found another hand there. A girl had come "
+                           "up from the linen room. She had brought two pens.")
+              : k & ON_THE_STREET
                   ? "My first morning on the wheel, she put this key in my pocket. It went "
                     "straight through. This one goes to the street. They can take turns."
                   : "I used to sign here. The little line to the right was for somebody else. For "
                     "twenty-seven winters I've put my thumb over it. No more.",
-              "A   Back");
+              completed(p, Q_WINTER) ? "A   Back" : p->palace & FAMILY_FIRE
+                          ? "X   Follow to breakfast     A   Back"
+                          : "X   Follow to the palace     A   Back");
         break;
     case ORDER_CLOSED:
         words(
             "The order on the wire",
-            veskaAnswer(k) == SEALED_REPLY
+            p->palace & STREET_FIRES
+                ? "A line through the old order. On the back, a list of streets, with a cart "
+                  "beside each name. The little wheels turn on brass pins."
+            : p->palace & WATCHED_FIRE
+                ? "The old order is still here. Sewn over the last line is a strip of linen. "
+                  "Two names. Beneath them a promise to wake the street before turning the keys."
+            : k & OATH_MADE
+                ? "Someone has folded the old order round my strip of paper. Four little holes "
+                  "let the light through. Three roofs and a box."
+            : veskaAnswer(k) == SEALED_REPLY
                 ? "The seal goes back uphill. Sivren's window warms. At the fourth bell the tower "
                   "will take both fires. The Keeper alone holds the shutoff. Can the relay hold?"
                 : "Sivren's little room. One fire. Underneath, where a second name should be, "

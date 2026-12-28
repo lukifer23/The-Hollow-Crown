@@ -81,6 +81,8 @@ const Task *audienceTask(const Save *p, int q) {
     return p->area == dest ? t : roadTo(p->area, dest);
 }
 const char *audienceHint(const Save *p, int q) {
+    if (q == Q_AUDIENCE && palaceOpen(p) && !p->palace)
+        return "See the key board in the relay room. For the palace, ask Malka in the First Furnace. X follows her lead.";
     return q == Q_AUDIENCE && audienceOpen(p) ? audienceChapter(p)->hint : NULL;
 }
 const char *audienceAsk(Game *g, int site) {
@@ -169,6 +171,18 @@ const char *audienceVisit(Game *g, int i) {
         show(g, relayMove(k) == 4 ? RELAY_HELD : RELAY_BOARD);
         break;
     case TWO_KEYS:
+        if (p->palace & STREET_FIRES)
+            return k & ON_THE_STREET
+                       ? "A new tag on the spare key. 'Cart shed.' On the back, in much smaller "
+                         "letters, 'Try lifting the door a little.'"
+                       : "Six neat columns on Malka's watch sheet. Six carts. This morning "
+                         "she's drawn a wheel in the margin.";
+        if (p->palace & WATCHED_FIRE)
+            return k & ON_THE_STREET
+                       ? "They've hung the street key here. The peg beside it is empty until "
+                         "the other steward comes down from the tower."
+                       : "Two lines for every order. Beside the first two names is a spot of "
+                         "flour. Winnow and Malka were here.";
         if (!(k & OATH_MADE))
             return "A key made of black iron. The peg beside it is worn quite smooth. Under it, in "
                    "a child's hand, 'Put the other one back.'";
@@ -187,12 +201,24 @@ const char *audienceVisit(Game *g, int i) {
             show(g, k & LIT_LOFT ? VESKA_ASKS : VESKA_GREETS);
         break;
     case LOFT_LIGHT:
+        if (p->palace & STREET_FIRES)
+            return "New shutters. The paint is still wet. Three small green fingerprints on "
+                   "the sill and a fourth on the end of Sivren's nose.";
+        if (p->palace & WATCHED_FIRE)
+            return "Two lamps are lit across the roofs. Someone in the loft has drawn a pair "
+                   "of eyes on the glass. He's keeping watch too.";
         return (k & LIT_LOFT) || reply == SEALED_REPLY
                    ? "The little room over the bell rope. A boy has breathed on the pane and drawn "
                      "a circle in it. A smaller hand has put rays round it."
                    : "Sivren's room. A thumb has rubbed a round hole in the frost. I can just see "
                      "a bed pushed up against the chimney.";
     case STEAM_RULE:
+        if (p->palace & STREET_FIRES)
+            return "All four tower windows are dark. The old shutoff cable hangs in loops. "
+                   "Each street can close its own line now.";
+        if (p->palace & WATCHED_FIRE)
+            return "Two lights stay on in the tower. One for each steward. It takes both keys "
+                   "to shut off a street.";
         return "When the four windows light in order, the tower takes back both fires. One key "
                "opens every shutter. Only one hand may turn it.";
     }
@@ -283,6 +309,16 @@ void audienceInput(Game *g, Cmd c) {
         runWatch(g, h);
         return;
     }
+    if (a->mode == KEY_KEPT && (h & X) && palaceOpen(&g->p) && !completed(&g->p,Q_WINTER)) {
+        // The reader asked to follow. Simply accepting the oath or
+        // visiting Malka again must leave any other pin alone.
+        int id = copyLead(g, Q_WINTER);
+        trackQuest(g, id);
+        g->save = 1;
+        leave(g);
+        note(g, "Following   /   The House of Winter");
+        return;
+    }
     if (!(h & A))
         return;
     switch (a->mode) {
@@ -322,6 +358,11 @@ void audienceInput(Game *g, Cmd c) {
         break;
     case ANSWER_READ:
         reply(g, a->pending);
+        break;
+    case KEY_KEPT:
+        leave(g);
+        if (!g->p.palace)
+            note(g, "Palace   /   Chimney left of the shift board");
         break;
     case KEY_OFFER:
         a->mode = KEY_CONFIRM;

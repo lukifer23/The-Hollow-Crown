@@ -70,6 +70,47 @@ def run(directory, task):
     subprocess.run([*sys.argv[1:], directory, task], check=True)
 
 
+# The released 1.59 Warmbrick recording, ending at Malka's oath with
+# the invitation still sealed. Synthetic traveler from the archived
+# qualification build. Both controller stream and markers match 1.59.
+oath = bytes.fromhex(Path('tests/fixtures/oath-159.hex').read_text())
+assert unpack_from('<5I', oath) == (0x4e574144, 29, 0, 176, 0)
+assert signed(oath[:-4]) == oath
+with TemporaryDirectory() as directory:
+    a, b = (Path(directory) / f'dawn-0-{i}.save' for i in (0, 1))
+    a.write_bytes(oath)
+    run(directory, 'winterTicket')
+    plain, entered = b.read_bytes(), a.read_bytes()
+    assert plain[:12] == oath[:12] and plain[20:-4] == oath[20:-4]
+    assert signed(plain[:-4]) == plain and signed(entered[:-4]) == entered
+    assert unpack_from('<I', plain, 12)[0] == 177
+    assert unpack_from('<I', entered, 12)[0] == 178
+    tags = [unpack_from('<II', entered, k) for k in range(92, len(entered)-4, 8)]
+    assert tags[-3:] == [(0x2000a1, 0x15b9f9f), (0x2000a3, 0x1169639), (0x2000a7, 1)]
+    print("PASS sealed 1.59 oath, exact resave, Malka's directions and arrival from the works")
+
+    # A charge without its court, a stolen weight, impossible fires,
+    # skipped floors, borrowed scores and signatures without a table.
+    raw = oath[:12] + pack('<I', 177) + oath[16:-4]
+    first = (1 << 18) | 11
+    both = first | (1 << 7) | (1 << 19) | (2 << 9)
+    table = both | 1 << 20
+    invalid = (0, 2, 65, 31, 129, 513, 2049, (1 << 18) | 1,
+               first | (3 << 7), first | (64 << 11), first | (1 << 19),
+               both | 1 << 11, both | 1 << 21, table | 3 << 21, table | 1 << 23)
+    corrupt = [pack('<II', 0x2000a7, v) for v in invalid]
+    corrupt.append(pack('<4I', 0x2000a7, 1, 0x2000a7, 1))
+    for extra in corrupt + [pack('<II', 0x2000a7, 1 | 1 << 25), pack('<II', 0x2000a8, 1)]:
+        bad = signed(raw + extra)
+        b.write_bytes(bad)
+        a.unlink()
+        run(directory, 'reject')
+        assert not a.exists() and b.read_bytes() == bad
+        a.write_bytes(oath)
+        run(directory, 'recoverOath' if extra in corrupt else 'reject')
+        assert a.read_bytes() == oath and b.read_bytes() == bad
+    print("PASS damaged palace states and protected future charges in both bank configurations")
+
 # Synthetic 1.57 Odyssey with all three repairs, the wash on shift and
 # no royal correspondence. Read, resave and follow a copied lead upstairs.
 shift = bytes.fromhex(Path('tests/fixtures/roll-157.hex').read_text())

@@ -1115,6 +1115,8 @@ void underMap(Game *g) {
         source(SOOT_PIPE, I_LEAF, p->ashbank & SOOT_RING ? CREAM : GOLD);
         source(TOWER_PLATE, I_SUN, p->ashbank & READ_CROWN ? CREAM : GOLD);
         source(ASH_WATCH, I_BELL, CREAM);
+        if (p->palace & FAMILY_FIRE)
+            source(BREAD_STOOL, I_TEA, TEAL);
         source(ASH_ROAD, I_BLOOM, GOLD);
         source(KILN_GATE, I_BOOK, debtOpen(p) ? GOLD : MUTED);
         line = debtOpen(p) ? "Cup   Bakery\nBook   Kiln Yard\nFlower   Ridge post" :
@@ -1132,6 +1134,39 @@ void underMap(Game *g) {
         source(ABBEY_STAIR,I_SUN,CREAM);
         line = "Book   Bill\nPin   Hearing\nSun   Glass Abbey";
         break;
+    case WINTER_COURT:
+        source(FLUE_OUT,I_HOME,GOLD);
+        source(CRADLE_OUT,I_UPDRAFT,GOLD);
+        source(GLASS_RING,I_PIN,CREAM);
+        for (int i=0; i<3; i++)
+            source(LOFT_PIPE+i,I_STOVE,palaceFire(p,i)==2?TEAL:GOLD);
+        source(PLUMB_CHAIN,I_MOON,CREAM);
+        source(COURT_RISE,(p->palace&FLUE_STATE)==FIRES_EVEN?I_SUN:I_LOCK,GOLD);
+        source(PALACE_LIFT,p->palace&SEEN_TABLE?I_CROWN:I_LOCK,CREAM);
+        line = "Stove   Flues\nMoon   Vault\nHouse   Works";
+        break;
+    case PLUMB_CELLAR:
+        source(BACK_CHAIN,I_UPDRAFT,GOLD);
+        source(HANG_WEIGHT,I_PIN,p->palace&PLUMMET?TEAL:GOLD);
+        line = "Pin   Plummet\nLift   Chain";
+        break;
+    case LOWER_GEAR:
+    case UPPER_GEAR: {
+        bool high = p->area == UPPER_GEAR;
+        int first = high ? UPPER_OUT : LOWER_OUT;
+        source(first,I_HOME,CREAM);
+        source(first+1,I_PEOPLE,TEAL);
+        source(first+2,I_SHIELD,RUST);
+        source(first+3,palaceMethod(p->palace,high)?I_SUN:I_LOCK,GOLD);
+        line = "People   Crews\nShield   Red rail\nSun   Stair up";
+        break;
+    }
+    case WINTER_TABLE:
+        source(RING_DESCENT,I_HOME,CREAM);
+        source(SPEAKING_TABLE,I_CROWN,GOLD);
+        source(PALACE_DOWN,I_UPDRAFT,TEAL);
+        line = "Crown   Table\nLift   Court";
+        break;
     case HIGH_WALK:
         source(WALK_RETURN,I_HOME,CREAM);
         source(LOFT_LIGHT,I_STOVE,GOLD);
@@ -1147,6 +1182,8 @@ void underMap(Game *g) {
         source(WATCH_TEST,I_BEZEL,TEAL);
         source(TWO_KEYS,I_PIN,CREAM);
         source(WALK_LIFT,I_CROWN,GOLD);
+        if (palaceOpen(p))
+            source(BRASS_CRADLE,I_UPDRAFT,TEAL);
         line = "Book   Letter\nStove   Bricks\nCrown   High walk";
         break;
     case FIRST_FURNACE:
@@ -1162,6 +1199,8 @@ void underMap(Game *g) {
         source(SHIFT_ROTA,I_BOOK,CREAM);
         if (audienceOpen(p))
             source(RELAY_STEPS,I_CROWN,GOLD);
+        if (palaceOpen(p))
+            source(WEST_FLUE,I_UPDRAFT,TEAL);
         line = "Stove   Model\nShield   Triphammer\nSun   East wheel";
         break;
     case SUNK_STORE:
@@ -2124,6 +2163,12 @@ void underMap(Game *g) {
     label(left, 351, 0, CREAM, "%s",
           p->area == UNDERFAIR                  ? "South to the road"
           : p->area == ASHBANK                 ? "To Emberfall"
+          : p->area == WINTER_COURT           ? "To the works"
+          : p->area == WINTER_TABLE           ? "Lift to court"
+          : p->area == UPPER_GEAR             ? "To first gear"
+          : inPalace(p->area)                 ? "To the court"
+          : p->area == HIGH_WALK              ? "To the relay"
+          : p->area == RELAY_ROOM             ? "To the works"
           : p->area == FIRST_FURNACE         ? "To Kiln Yard"
           : inFurnace(p->area)                ? "To the works"
           : p->area == KILN_YARD              ? "To Ashbank"

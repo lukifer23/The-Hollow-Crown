@@ -12,6 +12,10 @@
 
 [The First Furnace](furnace.md) · [The blue table and the red rail](furnace.md#the-weight-on-the-wheel) · [Repairs](furnace.md#what-to-mend) · [The drying room](furnace.md#whose-shift)
 
+[The Audience](audience.md) · [An answer or a sealed letter](audience.md#a-letter-with-a-copy) · [The relay](audience.md#keeping-warm) · [Who keeps the other key](audience.md#two-hands)
+
+[The House of Winter](winter.md) · [The court](winter.md#look-up) · [The gear and the red rail](winter.md#two-ways-to-turn-a-gear) · [The choice and breakfast](winter.md#at-the-table)
+
 ## Friends and deep places
 
 [The Warden’s Trials](yard.md) · [Pockets](pockets.md) · [The third cup](thirdcup.md) · [Under the Green Water](footlights.md) · [Three Schools of Magic](millrace.md) · [The Second Hammer](hammer.md)

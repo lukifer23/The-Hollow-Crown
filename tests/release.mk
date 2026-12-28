@@ -1,10 +1,10 @@
 CHECK_SEED ?= 2
 # One dependency graph and one set of recordings. Queue long jobs first.
-# QEMU gameplay and the ARM capacity matrix only share immutable inputs.
-# Nesting the latter under emulate can leave the long gameplay run queued
-# behind every other ready test, even after its binaries have been built.
+# ARM sound, capacity and gameplay only share immutable inputs. The
+# soundtrack must not hold up the first two controller workers or
+# cancel their evidence on failure.
 release_checks := emulate check-pictures check-flashes package check-faces check-package check-native check-sanitized check-nosy \
-                  check-arm-capacity check-core check-geometry check-map \
+                  check-arm-audio check-arm-capacity check-core check-geometry check-map \
                   check-mash check-battered
 .PHONY: check-release check-pictures check-core check-native check-sanitized
 # Optional inspection of the other handheld graphics settings. The
@@ -20,6 +20,16 @@ build/direct: $(native_game) tests/same.c tests/release.mk
 build/observed: $(native_game) tests/same.c tests/jerks.c tests/release.mk
 	$(CC) $(OPT) -no-pie $(WARN) $(SDL_CFLAGS) $(filter %.o %.c,$^) $(SDL_LIBS) -lm $(witness) -Wl,--wrap=frame,--wrap=scene,--wrap=drawModel -o $@
 .PHONY: check-sharing
+# Differential check for changing how the controller driver shares calls.
+# Explicit only. The full release should never replay both strategies.
+.PHONY: check-branches
+build/branch-proof: $(native_test) tests/same.c tests/release.mk tests/journeys.mk
+	$(CC) $(OPT) $(WARN) -DPILOT_WITNESS $(filter %.o %.c,$^) -lm $(witness) -o $@
+proof_drivers := $(call armobj,tests/pilot.c tests/itinerary.c tests/adventure.c)
+build/arm-branch-proof: $(arm_test) tests/armproof.c tests/same.c tests/release.mk tests/journeys.mk
+	$(ARM) tests/armproof.c $(filter-out $(proof_drivers),$(arm_test)) -lm -o $@
+check-branches: build/branch-proof
+	python3 tests/branches.py build/branch-proof
 check-sharing: build/direct build/observed build/twice build/fullview trace
 	python3 tests/same.py
 # On a rebuild, trace may finish before the last ARM link. Otherwise
@@ -81,5 +91,5 @@ endif
 else
 check-core: check-words check-folio check-faces check-board check-geometry
 # Standalone emulate must keep the same coverage.
-emulate: check-arm-capacity
+emulate: check-arm-audio check-arm-capacity
 endif

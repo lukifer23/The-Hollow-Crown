@@ -193,7 +193,7 @@ const char *debtAsk(Game *g, int i) {
         return "An open pie from the oven mice. There's still an argument over whether it counts. "
                "I've put a lid on it for the boy. There's enough for you, too.";
     }
-    if (i == WINNOW && g->p.hp >= 100 && (k & MOUSE_SUPPER))
+    if (i == WINNOW && g->p.hp >= 100 && (k & MOUSE_SUPPER) && !(g->p.palace & FAMILY_FIRE))
         return "The little one ate all his pie. First the lid. Then he turned it over and had a "
                "second lid. Clever boy.";
     if (i == SENNET)
@@ -256,8 +256,11 @@ const char *abbeyVisit(Game *g, int i) {
                                 : "Kiln Yard  /  Y on the story for notes");
         break;
     case YARD_LANE:
-        enter(g, ASHBANK, 5.46f, 0);
+        enter(g, ASHBANK, 4.12f, 0);
         g->p.yaw = g->face = -PI * .5f;
+        if (!g->pin && g->p.tracked == Q_WINTER && (g->p.palace & FAMILY_FIRE) &&
+            !(g->p.palace & DAWN_PLATE))
+            note(g, "Winnow   /   Stool by the striped awning");
         break;
     case SIVREN:
         if ((k & (BILL_STRUCK | WITNESS)) == (BILL_STRUCK | WITNESS))

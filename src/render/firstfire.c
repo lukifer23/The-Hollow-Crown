@@ -323,8 +323,11 @@ void furnaceLife(const Game *g) {
         furnaceStore(g);
     else if (g->p.area == CROCUS_RUN)
         furnaceGarden(g);
-    else
+    else {
         onShift(g);
+        if (palaceOpen(&g->p))
+            palaceLife(g);
+    }
 }
 
 static void sight(V from, V at) {

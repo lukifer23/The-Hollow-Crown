@@ -58,13 +58,13 @@ static const char *const calls[] = {
     "Step clear or catch with L.",
 };
 static void cue(Game *g, int line, int sound) {
-    Triphammer *r = &g->furnace.ram;
+    RailFight *r = &g->furnace.ram;
     r->cue = line;
     r->fade = 68;
     g->sound = sound;
 }
 const char *hammerCue(const Game *g) {
-    const Triphammer *r = &g->furnace.ram;
+    const RailFight *r = &g->furnace.ram;
     if (r->stage == RAM_EXPOSED && (!r->fade || (r->cue != NO_STRING && r->cue != OUT_REACH)))
         return calls[FREE_PIN];
     if (r->heat >= RAM_BOIL - 131 && !ramCooling(r) && !r->chill &&
@@ -72,29 +72,26 @@ const char *hammerCue(const Game *g) {
         return calls[ROOM_HOT];
     return r->fade ? calls[r->cue] : NULL;
 }
-int ramBeats(const Triphammer *r) {
+int ramBeats(const RailFight *r) {
     return r->broken + 1;
 }
-float ramGap(const Triphammer *r) {
-    return dist(r->x - r->tx, r->z - r->tz);
-}
-bool ramCooling(const Triphammer *r) {
+bool ramCooling(const RailFight *r) {
     return !r->steam && dist(r->x, r->z + 2.35f) < 1.13f;
 }
 bool ramLoose(const Game *g) {
-    const Triphammer *r = &g->furnace.ram;
+    const RailFight *r = &g->furnace.ram;
     if (r->stage == RAM_EXPOSED)
         return true;
     if (r->beat + 1 != ramBeats(r) || r->stage != RAM_FALL)
         return false;
     return r->flare || (g->p.weapon == MAUL && r->tick <= 11);
 }
-static void stage(Triphammer *r, int next, int ticks) {
+static void stage(RailFight *r, int next, int ticks) {
     r->stage = next;
     r->length = r->tick = ticks;
 }
 static void lift(Game *g) {
-    Triphammer *r = &g->furnace.ram;
+    RailFight *r = &g->furnace.ram;
     int delay = !r->beat ? 59 : r->beat == 1 ? 74 : 22;
     r->tx = r->x;
     r->tz = r->z;
@@ -106,11 +103,11 @@ static void lift(Game *g) {
 void hammerStart(Game *g) {
     Furnace *w = &g->furnace;
     w->mode = RAM_RUN;
-    w->ram = (Triphammer){.lives = g->opt.mode ? 3 : 4, .heat = 175, .z = -.77f};
+    w->ram = (RailFight){.lives = g->opt.mode ? 3 : 4, .heat = 175, .z = -.77f};
     lift(g);
 }
 static void spell(Game *g, int hand, bool bound) {
-    Triphammer *r = &g->furnace.ram;
+    RailFight *r = &g->furnace.ram;
     unsigned k = g->p.school;
     if (!handLearned(k, hand)) {
         if (!bound)
@@ -140,102 +137,25 @@ static void spell(Game *g, int hand, bool bound) {
         cue(g, FOUND_VINE, RUSTLE);
     }
 }
-static void countDown(int *i) {
-    if (*i > 0)
-        --*i;
-}
-static void move(Game *g, Cmd c) {
-    Triphammer *r = &g->furnace.ram;
-    countDown(&r->fade);
-    countDown(&r->stun);
-    countDown(&r->spark);
-    countDown(&r->helper);
-    countDown(&r->steam);
-    countDown(&r->evade);
-    countDown(&r->delay);
-    countDown(&r->lash);
-    countDown(&r->bow);
-    countDown(&r->cast);
-    countDown(&r->recover);
-    countDown(&r->chill);
-    countDown(&r->flare);
-    countDown(&r->vine);
-    countDown(&r->ward);
-    r->age = (r->age + 1) % 3600;
-    float x = c.x, z = c.z;
-    if (c.held & (RIGHT | LEFT | UP | DOWN)) {
-        x = !!(c.held & RIGHT) - !!(c.held & LEFT);
-        z = !!(c.held & UP) - !!(c.held & DOWN);
-    }
-    float d = dist(x, z);
-    if (d < .145f)
-        x = z = 0;
-    else if (d > 1) {
-        x /= d;
-        z /= d;
-    }
-    if ((c.hit & B) && !r->stun && !r->delay && !r->cast) {
-        r->evade = 15;
-        r->delay = (int)(34 * dodgeEase(&g->p));
-        r->draw = 0;
-        r->dx = d < .145f ? (r->x > 0 ? -.19f : .19f) : x * .19f;
-        r->dz = z * .19f;
-        g->sound = WHIRL;
-    }
-    if ((c.held & L) && !r->stun && !r->evade && !r->lash && !r->cast) {
-        if (r->guard < 240)
-            ++r->guard;
-        r->draw = 0;
-    } else
-        r->guard = 0;
-    float rate = r->stun ? 0 : r->lash ? .029f : r->draw || r->guard ? .051f : .099f;
-    float a = r->x, b = r->z;
-    r->x = clamp(a + (r->evade ? r->dx : x * rate), -4.96f, 4.96f);
-    r->z = clamp(b + (r->evade ? r->dz : z * rate), -3.4f, 3.39f);
-    r->pace = dist(r->x - a, r->z - b);
-    r->stride = fmodf(r->stride + r->pace, 160);
-    if ((r->lash || r->guard || r->draw) && ramGap(r) > .04f)
-        r->heading = atan2f(r->tx - r->x, r->tz - r->z);
-    else if (r->pace > 0)
-        r->heading = atan2f(r->x - a, r->z - b);
-}
 static void reachPin(Game *g, Cmd c) {
-    Triphammer *r = &g->furnace.ram;
-    const Save *p = &g->p;
-    if (r->stun || r->cast || r->evade || r->guard || r->delay)
+    RailFight *r = &g->furnace.ram;
+    int w = g->p.weapon;
+    switch (railStroke(g, r, c)) {
+    case RAIL_WAIT: return;
+    case RAIL_SHORT:
+        cue(g, NO_STRING, WOOD_LOW);
         return;
-    if (c.hit & (A | Y | R)) {
-        r->draw = 0;
+    case RAIL_CAST:
         spell(g, c.hit & A ? ICE_HAND : c.hit & Y ? BRIGHT_HAND : GREEN_HAND, false);
         return;
+    case RAIL_STRIKE: break;
     }
-    int w = p->weapon;
-    if (w == BOW) {
-        int full = pullTime(bowLimb(p));
-        if (c.held & X) {
-            if (r->draw < 120 && ++r->draw == full)
-                g->sound = WOOD_HIGH;
-            return;
-        }
-        int n = r->draw;
-        r->draw = 0;
-        if (!n)
-            return;
-        if (n < full) {
-            cue(g, NO_STRING, WOOD_LOW);
-            return;
-        }
-        r->bow = 12;
-    } else if (!(c.hit & X))
-        return;
-    r->delay = w ? weaponDelay(p, w) : 24;
-    r->lash = w == MAUL ? 24 : w == BOW ? 11 : 16;
     if (!ramLoose(g)) {
         cue(g, EARLY_BLOW, WOOD_LOW);
         return;
     }
     float reach = w == MAUL ? 2.24f : w == STAFF ? 2.72f : w == SWORD ? 2.04f : 1.54f;
-    if (w != BOW && ramGap(r) > reach) {
+    if (w != BOW && railGap(r) > reach) {
         cue(g, OUT_REACH, WOOD_LOW);
         return;
     }
@@ -250,7 +170,7 @@ static void reachPin(Game *g, Cmd c) {
     cue(g, ONE_PIN, STEEL);
 }
 static void fault(Game *g, bool steam) {
-    Triphammer *r = &g->furnace.ram;
+    RailFight *r = &g->furnace.ram;
     r->spoiled = true;
     r->stun = 17;
     r->draw = r->guard = r->cast = 0;
@@ -262,8 +182,8 @@ static void fault(Game *g, bool steam) {
         g->furnace.mode = RAM_LOST;
 }
 static void fall(Game *g) {
-    Triphammer *r = &g->furnace.ram;
-    bool close = ramGap(r) < 1.4f;
+    RailFight *r = &g->furnace.ram;
+    bool close = railGap(r) < 1.4f;
     r->spark = 16;
     // The plate blows its own fuse if the machine pounds it. Step
     // off before the sights settle or be ready to face a dry spell.
@@ -299,8 +219,8 @@ void hammerStep(Game *g, Cmd c) {
         hammerRest(g);
         return;
     }
-    Triphammer *r = &g->furnace.ram;
-    move(g, c);
+    RailFight *r = &g->furnace.ram;
+    moveOnRail(g, r, c, 1);
     reachPin(g, c);
     if (g->furnace.mode != RAM_RUN)
         return;

@@ -16,7 +16,16 @@ done
 # any recording reload. An early zero exit or another case's output cannot
 # stand in for it. Read the existing log once, without a grep per case.
 runJourneyCase() {
-    local name=$1 log=$2 started=$SECONDS row reports=0
+    local name=$1 log=$2 started=$SECONDS row reports=0 trip
+    local -A expected=()
+    local -a names
+    # A shared opening still owes an independent terminal assertion
+    # for each journey. Extra, duplicate and missing lines are failures.
+    IFS=: read -ra names <<<"$name"
+    for trip in "${names[@]}"; do
+        [[ $trip =~ ^[[:alnum:]]+$ && ! -v expected[$trip] ]] || return 1
+        expected[$trip]=1
+    done
     shift 2
     if ! "$@" >"$log" 2>&1; then
         tail -n 12 "$log"
@@ -29,15 +38,17 @@ runJourneyCase() {
             return 1
         fi
         if [[ $row =~ ^PASS\ ([[:alnum:]]+)\ flags=[0-9a-f]+\ coins=[0-9]+\ XP=[0-9]+$ ]]; then
-            if [[ ${BASH_REMATCH[1]} != "$name" ]]; then
+            trip=${BASH_REMATCH[1]}
+            if [[ ! -v expected[$trip] ]]; then
                 echo "FAIL $name (unexpected result $row)"
                 return 1
             fi
+            unset 'expected[$trip]'
             reports=$((reports + 1))
         fi
         [[ $row == PASS* || $log == *.record ]] && printf '%s\n' "$row"
     done < "$log"
-    if (( reports != 1 )); then
+    if (( reports == 0 || reports != ${#names[@]} )); then
         echo "FAIL $name ($reports completion lines)"
         return 1
     fi

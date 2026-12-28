@@ -3,6 +3,7 @@
 #endif
 #include "room.h"
 #include "pilot.h"
+#include "charge.h"
 #include <assert.h>
 
 // Search connected free ground in 50 cm steps. Proximity alone isn't
@@ -119,6 +120,8 @@ static void floodLayout(int area, float startZ, int chair) {
         g.p.curtain = TOOK_HOOD | REED_SPOOL | LIFELINE | SAW_STAGE;
     if (area == ASHBANK)
         g.p.ashbank = FOUND_ASHBANK;
+    if (inPalace(area))
+        upTheTower(&g.p);
     if (area == CINDER_CUT)
         g.p.ashbank = FOUND_ASHBANK | FOUND_CUT;
     if (inFurnace(area) || inAudience(area)) {
@@ -186,6 +189,16 @@ static void floodLayout(int area, float startZ, int chair) {
         for (int i = RIVER_CASE; i <= SWEET_TRAY; ++i)
             assert(riverSite(&g.p, i));
     }
+    // The three new invitations appear in older rooms. Keep testing
+    // the first visit on this flood. Try the same ground again with
+    // the invitation present, including all the old competing prompts.
+    int late = area == ASHBANK ? BREAD_STOOL : area == FIRST_FURNACE ? WEST_FLUE
+                                                   : area == RELAY_ROOM ? BRASS_CRADLE : -1;
+    Game arrived;
+    if (late >= 0) {
+        arrived = g;
+        upTheTower(&arrived.p);
+    }
     bool reached[SITES] = {0};
     for (int i = JUNIPER; i < SITES; i++) // Not today, but another layout has it
         reached[i] = !companyOpen(&g.p, i) || !clubOpen(&g.p, i) || !gullyOpen(&g.p, i) || !hollowOpen(&g.p, i) ||
@@ -197,6 +210,14 @@ static void floodLayout(int area, float startZ, int chair) {
         g.p.x = x;
         g.p.z = z;
         int site = nearest(&g);
+        if (late >= 0) {
+            assert(site != late);
+            if (!reached[late] && dist(x - sites[late].x, z - sites[late].z) < TALK_RANGE) {
+                arrived.p.x = x;
+                arrived.p.z = z;
+                reached[late] = !occupied(&arrived, area, x, z, .32f) && nearest(&arrived) == late;
+            }
+        }
         if (area == FIELD && !reached[SALT_TENDER] && fabsf(x-sites[SALT_TENDER].x) < TALK_RANGE &&
             fabsf(z-sites[SALT_TENDER].z) < TALK_RANGE) {
             int lamps = g.p.lamps;
@@ -649,6 +670,11 @@ void reachChecks(void) {
     flood(CROCUS_RUN, -8.83f);
     flood(RELAY_ROOM, -10.05f);
     flood(HIGH_WALK, -11);
+    flood(WINTER_COURT, -10.21f);
+    flood(PLUMB_CELLAR, -4.36f);
+    flood(LOWER_GEAR, -7.86f);
+    flood(UPPER_GEAR, -7.86f);
+    flood(WINTER_TABLE, -10.86f);
     flood(UNDERGLASS, -15.7f);
     flood(DARK_BIT, -17.5f);
     floodLayout(GULLY, -15, 1);

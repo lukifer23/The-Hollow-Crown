@@ -6,6 +6,8 @@ build/
 *.bmp
 *.csv
 *.mp4
+# Edited game footage selected for the release galleries.
+!/docs/shots/*/*.mp4
 __pycache__/
 .zed/
 .vscode/

@@ -268,7 +268,7 @@ def test_queue():
         found = {}
         for line in result.stdout.splitlines():
             target, mark, rest = line.partition(":")
-            if mark and target in ("check-release", "check-package", "emulate",
+            if mark and target in ("check-release", "check-package", "emulate", "check-arm-audio",
                                    "package", "check-native", "check-flashes", "check-pictures", "check-words", "check-folio",
                                    "check-faces", "check-board", "check-geometry", "check-core") and "=" not in rest:
                 found[target] = rest.split()
@@ -284,7 +284,8 @@ def test_queue():
     assert queue.count("check-pictures") == 1 and not {"check-jerks", "check-presets"} & set(queue)
     assert group["check-native"] == ["trace"]
     assert set(group["check-pictures"]) == {"desktop", "trace", "build/fullview", "build/jerks"}
-    inputs = {item for target in first + ["check-faces"] for item in group[target]}
+    assert group["check-arm-audio"] == ["build/arm-soundcheck"]
+    inputs = {item for target in first + ["check-faces", "check-arm-audio"] for item in group[target]}
     assert queue[0] == "check-words" and group["check-words"] == []
     assert queue[1] == "check-folio" and set(group["check-folio"]) == {"build/fieldink.bin", "build/width.h"}
     assert queue[2] == "check-board" and group["check-board"] == ["build/flicker"]
@@ -297,9 +298,11 @@ def test_queue():
     for target in ("check-words", "check-folio", "check-faces", "check-board", "check-geometry"):
         assert target in solo["check-core"] and target not in group["check-core"]
         assert queue.count(target) == 1
-    assert group["check-release"].count("check-arm-capacity") == 1
-    assert "check-arm-capacity" not in group["emulate"]
-    assert sorted(group["emulate"] + ["check-arm-capacity"]) == sorted(solo["emulate"])
+    independent = ["check-arm-audio", "check-arm-capacity"]
+    for check in independent:
+        assert queue.count(check) == 1 and check not in group["emulate"]
+    assert "build/arm-soundcheck" not in group["emulate"]
+    assert sorted(group["emulate"] + independent) == sorted(solo["emulate"])
     assert group["check-package"] == ["package"] and solo["check-package"] == []
     print("PASS early language, folio and board, independent geometry, greetings and ARM checks, archive built before inspection")
 
@@ -314,6 +317,60 @@ def test_early_warning():
         assert status == 123 and log.read_bytes() == b"before\nFAIL check74\nafter\n"
         assert "check-native reported FAIL check74" in warning.getvalue()
     print("PASS named fixture failures, complete log and original exit status")
+
+
+def test_branches():
+    """A branch needs one exact result per declared member, including the root."""
+    with tempfile.TemporaryDirectory(prefix="signed branches ") as folder:
+        root = Path(folder)
+        (root / "tools").mkdir()
+        (root / "tests").mkdir()
+        (root / "tools/replays.sh").write_bytes(Path("tools/replays.sh").read_bytes())
+        (root / "tests/routes.txt").write_text("river\nmill\nbaker\nloft\n")
+        (root / "tests/migration.py").write_text("print('checked old saves')\n")
+        (root / "driver").write_text("""set -eu
+echo "$2" >> visits
+if [[ $2 == groups ]]; then
+    echo 1
+    echo branch river river
+    echo branch river mill
+    case "$FAULT" in
+        repeat) echo branch river mill ;;
+        unknown) echo branch river keeper ;;
+        orphan) echo branch baker loft ;;
+    esac
+fi
+if [[ $2 == branch-river ]]; then
+    echo 'PASS river flags=0 coins=2 XP=3'
+    case "$FAULT" in
+        short) exit 0 ;;
+        twice) echo 'PASS river flags=0 coins=2 XP=3' ;;
+        other) echo 'PASS baker flags=0 coins=2 XP=3' ;;
+        child) echo 'FAIL branch at mill' ;;
+    esac
+    echo 'PASS mill flags=a coins=4 XP=6'
+    if [[ $FAULT == late ]]; then exit 13; fi
+    exit 0
+fi
+echo "PASS $2 flags=0 coins=0 XP=0"
+""")
+        for fault in ("", "separate", "short", "twice", "other", "child", "late", "repeat", "unknown", "orphan"):
+            (root / "visits").write_text("")
+            direct = fault == "separate"
+            args = ["--separate"] if direct else []
+            result = subprocess.run(
+                ["bash", Path("tests/run.sh").resolve(), *args, "bash", "driver"], cwd=root,
+                env=dict(os.environ, JOBS="1", FAULT=fault), text=True, capture_output=True)
+            assert bool(result.returncode) == bool(fault and not direct), (fault, result)
+            if fault in ("repeat", "unknown", "orphan"):
+                assert "Invalid branch" in result.stderr or "Unknown parent" in result.stderr
+                continue
+            jobs = ["river", "mill"] if direct else ["branch-river"]
+            assert (root / "visits").read_text().split() == [
+                "start", "finish", "groups", "check0", *jobs, "baker", "loft", "twoRivers", "flagarch"]
+            assert "checked old saves" in result.stdout
+            assert ("PASS 7 routes and checks" in result.stdout) == (not result.returncode)
+    print("PASS separate and joined journeys, every receipt, late failures and invalid trees")
 
 
 def test_independent_failures():
@@ -425,6 +482,7 @@ if __name__ == "__main__":
     test_package_inputs()
     test_queue()
     test_independent_failures()
+    test_branches()
     test_early_warning()
     test_frames()
     test_share()

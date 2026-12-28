@@ -158,7 +158,7 @@ static void signFire(const Game *g) {
                    : "A   Begin     Y   More     B   Leave");
 }
 static void ramWatch(const Game *g) {
-    const Triphammer *r = &g->furnace.ram;
+    const RailFight *r = &g->furnace.ram;
     panel(12, 7, 616, 51);
     label(29, 19, 0, CREAM, "Hearts   %d", r->lives);
     label(-248, 19, 0, GOLD, "Pins   %d / 3", r->broken);

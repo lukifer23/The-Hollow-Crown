@@ -284,7 +284,7 @@ int farStopOf(int area) {
         return farStopOf(callTown(callOf(area)));
     if (hollowOf(area) >= 0) // Drawn on the country that it's in
         return farStopOf(nuisances[hollowOf(area)].land);
-    if (area == ASHBANK || area == CINDER_CUT || greyWalk(area) || inAbbey(area) || inFurnace(area) || inAudience(area))
+    if (area == ASHBANK || area == CINDER_CUT || greyWalk(area) || inAbbey(area) || inFurnace(area) || inAudience(area) || inPalace(area))
         return MAP_EMBER;
     if (area == TEAPOT_ROOM)
         return MAP_ISLES;

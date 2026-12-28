@@ -78,6 +78,22 @@ with tempfile.TemporaryDirectory() as folder:
             assert sum(r > 190 and g > 175 and b > 170 for r, g, b in face) > 1500, k  # Parsnip
     # A long name, level and playtime used to run onto the scenery at the
     # right. No warm landscape colours should enter the cool strip of type.
+    frames(WINTER_WINDOWS="1")
+    # The old integer wall normal dropped both angled components. Two
+    # straight boards still showed teal, but the crossbars fell off and
+    # the boards sat across the glass. Check both hinges and each sill.
+    for ending in ("street", "watch"):
+        street = ending == "street"
+        for x in (176, 349):
+            board = pixels(folder, ending + "Loft", (x - 12, 119, x + 12, 185))
+            teal = sum(b > 110 and g > 100 and b > 1.6*r for r, g, b in board)
+            assert (teal > 1200 if street else teal < 30), (ending, x, teal)
+        for i, y in enumerate((49, 112, 180, 250)):
+            light = pixels(folder, ending + "Tower", (310, y - 9, 330, y + 9))
+            warm_pane = sum(r > 125 and g > 88 and r > 1.6*b for r, g, b in light)
+            lit = not street and i >= 2
+            assert (warm_pane > 280 if lit else warm_pane < 12), (ending, i, warm_pane)
+    print("PASS both shutters and all four tower lights after each settlement")
     frames(BIG_NUMBERS="1")
     for name, box in (("longJourney", (81, 180, 405, 205)), ("longName", (81, 226, 412, 244)),
                       ("longPause", (102, 123, 540, 144))):

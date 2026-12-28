@@ -53,9 +53,20 @@ static void district(void) {
         box3(x, 18.81f, 34.86f, .591f, .33f, .654f, FROST_EDGE);
         limb((V){x, 19, 34.86f}, (V){x, 23.4f, 34.86f}, .916f, .055f, 5, 0x251931);
     }
-    for (int i = 0; i < 4; i++)
-        lancet(&(Face){5.67f, 34.75f, 0, -1}, 0, 6.02f + 2.78f * i, .023f, .638f, 1.01f, true,
-               0x080c1e);
+    // Snow catches on four projecting sills. Count them even when
+    // the shutoff is dark and the only light is from the loft.
+    for (int i = 0; i < 4; i++) {
+        float y = 6.02f + 2.78f * i;
+        lancet(&(Face){5.67f, 34.75f, 0, -1}, 0, y, .023f, .638f, 1.01f, true, 0x080c1e);
+        box3(5.67f, y - .223f, 34.523f, 1.03f, .182f, .26f, 0x504164);
+        box3(5.67f, y - .049f, 34.49f, 1.043f, .061f, .276f, FROST_EDGE);
+        for (int j = -1; j <= 1; j += 2) {
+            float x = 5.67f + j * 3.05f;
+            box3(x, y - .372f, 34.76f, .591f, .38f, .592f, 0x504164);
+            box3(x, y, 34.76f, .603f, .083f, .628f, FROST_EDGE);
+            box3(x, y + .084f, 34.321f, .119f, 2.32f, .103f, 0x5e506a);
+        }
+    }
     // The smaller roof is the only one with a pulley on its gable.
     Face loft = {-4.91f, 17.41f, 0, -1};
     slab(&loft, 0, -1, -1.2f, 2.79f, 5.8f, 1.18f, 0x74414e);
@@ -210,9 +221,32 @@ static void windowOfSivren(const Game *g) {
         ((k & LIT_LOFT) || veskaAnswer(k) == SEALED_REPLY) && t >= LOFT_CATCHES - POINT_TO_LOFT;
     for (int i = 0; i < 4; i++) {
         float y = 6.008f + 2.78f * i;
-        bool open = close ? t < 9 + 4 * i : !lit;
+        bool open = g->p.palace & FAMILY_FIRE ? (i < 2 && (g->p.palace & WATCHED_FIRE))
+                                               : close ? t < 9 + 4 * i : !lit;
         lancet(&(Face){5.67f, 34.65f, 0, -1}, 0, y, .066f, .53f, .914f, true,
                open ? 0xffad5b : 0x313551);
+    }
+    // From the walk the cable tells the story without the caption.
+    // Coiled on the old cleats, or taut beside each of the two locks.
+    bool divided = g->p.palace & STREET_FIRES;
+    for (int j = -1; j <= 1; j += 2) {
+        float x = 5.67f + j * 1.87f;
+        box3(x, 12.19f, 34.39f, .464f, .154f, .384f, UPPER_BRASS);
+        if (!divided) {
+            box3(x, 3.94f, 34.11f, .057f, 12.74f, .055f, 0xb98b67);
+            if (g->p.palace & WATCHED_FIRE) {
+                float y = j < 0 ? 6.25f : 9.03f;
+                box3(x, y, 34.07f, .294f, .71f, .178f, UPPER_BRASS);
+                box3(x, y + .246f, 33.861f, .061f, .239f, .036f, BLUE_ASH);
+            }
+        } else {
+            for (int n = 0; n < 2; n++) {
+                float u = x + n * .115f, y = 10.28f - n * 1.08f;
+                for (int s = -1; s <= 1; s += 2)
+                    box3(u + s * .244f, y, 34.09f - n * .1f, .056f, 12.4f - y, .051f, 0xd39564);
+                box3(u, y, 34.09f - n * .1f, .252f, .091f, .05f, 0xd39564);
+            }
+        }
     }
     Face loft = {-4.91f, 17.41f, 0, -1};
     Color glow = lit ? (t < 30 ? 0xffedb6 : 0xffb550) : SLEEPING;
@@ -220,6 +254,24 @@ static void windowOfSivren(const Game *g) {
         slab(&loft, s * .9f, 2.531f, .267f, .083f, 1.72f, .084f, lit ? 0xdf6b32 : BLUE_ASH);
         for (int j = 0; j < 2; j++)
             plate(&loft, .412f * s, 2.592f + j * .782f, .222f, .341f, .691f, glow);
+    }
+    if (g->p.palace & STREET_FIRES) {
+        // A Face only has four cardinal directions. Turn each whole
+        // panel (including its crossbars) on the outer edge of the jamb.
+        slab(&loft, 0, 2.497f, .294f, .038f, 1.654f, .046f, 0xffefc7);
+        for (int s = -1; s <= 1; s += 2) {
+            float x = loft.x + s * .964f, z = loft.z - .37f;
+            int first = nv;
+            box3(x + s * .364f, 2.552f, z, .37f, 1.61f, .041f, 0x49969a);
+            for (int j = 0; j < 2; j++)
+                box3(x + s * .364f, 2.773f + j * 1.066f, z - .053f, .362f, .083f, .026f, 0x244358);
+            float c = s < 0 ? .96f : .8f, sn = s < 0 ? -.28f : .6f;
+            for (int i = first; i < nv; i++) {
+                float dx = verts[i].x - x, dz = verts[i].z - z;
+                verts[i].x = x + c * dx + sn * dz;
+                verts[i].z = z - sn * dx + c * dz;
+            }
+        }
     }
     if (lit) {
         // A boy at the sill. It matters which house the Keeper means.
@@ -291,6 +343,8 @@ static void relayTells(const Game *g) {
 void relayLife(const Game *g) {
     if (g->p.area == RELAY_ROOM) {
         relayTells(g);
+        if (palaceOpen(&g->p))
+            palaceLife(g);
         return;
     }
     windowOfSivren(g);
@@ -332,7 +386,7 @@ bool audienceCamera(const Game *g) {
             (!view && g->dialog == LOFT_LIGHT)) {
             frameEye((V){-3.741f, 3.601f, 10.439f}, (V){-4.09f, 2.145f, 17.2f});
         } else if (!view && g->dialog == STEAM_RULE) {
-            frameEye((V){5.34f, 3.106f, 11.824f}, (V){5.67f, 7.8f, 35});
+            frameEye((V){5.34f, 5.34f, 18.72f}, (V){5.67f, 7.61f, 35});
         } else {
             // This camera returns before the ordinary portrait pass.
             // Keep her eyes above the last row of answers.

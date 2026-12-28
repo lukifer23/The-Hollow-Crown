@@ -115,6 +115,11 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [OLD_ROAD] = {"The Old Post Road", ROAD_WIDE, ROAD_DEEP, false},
                              [NURSERY] = {"The willow nursery", 13, 16, true},
                              [SHIP_DECK] = {"The Long Table", 6, 14, true},
+                             [WINTER_COURT] = {"The Inverted Court", 14, 16, true},
+                             [PLUMB_CELLAR] = {"The plumb vault", 7, 9, true},
+                             [LOWER_GEAR] = {"The lower regulator", 10, 13, true},
+                             [UPPER_GEAR] = {"The upper regulator", 10, 13, true},
+                             [WINTER_TABLE] = {"The House of Winter", 14, 16, true},
                              [RELAY_ROOM] = {"The relay room", 10, 13, true},
                              [HIGH_WALK] = {"The high walk", 9, 14, true},
                              [FIRST_FURNACE] = {"The First Furnace", 11, 16, true},
@@ -992,6 +997,31 @@ const Site sites[SITES] = {
     [TIDE_BELL] = {TRESTLE, 0, 6.5f, 0xffda6d, "Tide bell  /  Change the tide", ""},
     [BUNTING] = {TRESTLE, -16.5f, 12.1f, 0xfb8088, "Red thread  /  Free scraps", ""},
     [SHIP_NAMES] = {TRESTLE, 0, 18.3f, 0xffdea4, "Boat on the stocks", ""},
+    [WEST_FLUE] = {FIRST_FURNACE, -9.16f, 10.25f, 0xfab16a, "Up the chimney  /  Palace", ""},
+    [BRASS_CRADLE] = {RELAY_ROOM, 5.82f, 6.39f, 0xfab16a, "Cradle  /  Palace", ""},
+    [FLUE_OUT] = {WINTER_COURT, -5.72f, -14.75f, 0xfab16a, "Down to the works", ""},
+    [CRADLE_OUT] = {WINTER_COURT, 5.72f, -14.75f, 0xfab16a, "Down to the relay", ""},
+    [GLASS_RING] = {WINTER_COURT, 0, -6.6f, 0xeac691, "Look up through the glass", ""},
+    [LOFT_PIPE] = {WINTER_COURT, -9.4f, 1.5f, 0x97d8e2, "Send heat  /  Rope loft", ""},
+    [BREAD_PIPE] = {WINTER_COURT, 0, 6.4f, 0xffae65, "Send heat  /  Bakery", ""},
+    [LINEN_PIPE] = {WINTER_COURT, 9.4f, 1.5f, 0xe0aeed, "Send heat  /  Linen room", ""},
+    [PLUMB_CHAIN] = {WINTER_COURT, 11.8f, -8.2f, 0x97d8e2, "Chain to the plumb vault", ""},
+    [COURT_RISE] = {WINTER_COURT, 0, 14.72f, 0xffd381, "Stair to the regulator", ""},
+    [PALACE_LIFT] = {WINTER_COURT, -11.8f, -8.2f, 0xffd381, "Lift to the table", ""},
+    [BACK_CHAIN] = {PLUMB_CELLAR, 0, -7.8f, 0x97d8e2, "Back up the chain", ""},
+    [HANG_WEIGHT] = {PLUMB_CELLAR, 0, 4.3f, 0xffcf80, "The engineer's plummet", ""},
+    [LOWER_OUT] = {LOWER_GEAR, 0, -11.82f, 0xffd381, "Down to the court", ""},
+    [LOWER_CREW] = {LOWER_GEAR, -5.9f, -.9f, 0x9fdcef, "Work with the crews", ""},
+    [LOWER_RAIL] = {LOWER_GEAR, 5.9f, -.9f, 0xff8059, "Red rail  /  Defend valves", ""},
+    [LOWER_RISE] = {LOWER_GEAR, 0, 11.82f, 0xffd381, "Up to the second gear", ""},
+    [UPPER_OUT] = {UPPER_GEAR, 0, -11.82f, 0xffd381, "Down to the first gear", ""},
+    [UPPER_CREW] = {UPPER_GEAR, -5.9f, -.9f, 0x9fdcef, "Work with the crews", ""},
+    [UPPER_RAIL] = {UPPER_GEAR, 5.9f, -.9f, 0xff8059, "Red rail  /  Defend valves", ""},
+    [UPPER_RISE] = {UPPER_GEAR, 0, 11.82f, 0xffd381, "Up to the speaking table", ""},
+    [RING_DESCENT] = {WINTER_TABLE, 0, -14.75f, 0xffd381, "Down to the second gear", ""},
+    [SPEAKING_TABLE] = {WINTER_TABLE, 0, -1.7f, 0xfcce7a, "The speaking table", ""},
+    [PALACE_DOWN] = {WINTER_TABLE, -11.8f, -8.2f, 0xffd381, "Lift to the court", ""},
+    [BREAD_STOOL] = {ASHBANK, -2.26f, -3.48f, 0xffcf7d, "Sit down to breakfast", ""},
     [RELAY_STEPS] = {FIRST_FURNACE, 5.78f, 11.89f, 0xf6ac77, "To the relay room", ""},
     [RELAY_BACK] = {RELAY_ROOM, 0, -11.91f, 0xf8cc8a, "Up to the works", ""},
     [RED_WRIT] = {RELAY_ROOM, -5.77f, -6.82f, 0xff9468, "A letter on a wire", ""},
@@ -2059,6 +2089,26 @@ Site liveSite(const Game *g, int id) {
     static const char *const within[PARLORS] = {"Into the white windmill", "Into the Sock Mill", "Into the Crumb Bakery", "Into the lute maker's", "Into Raincoat Row", "Into the bookbinder's",
                                                 "Into the Three Buckets", "Into the Knock-Knock House"};
     Site s = siteNow(g, id);
+    if (g && id >= WEST_FLUE && id <= BREAD_STOOL) {
+        unsigned k = g->p.palace;
+        if (id == BREAD_STOOL && (k & DAWN_PLATE))
+            s.name = k & STREET_FIRES ? "Ride with the brick cart" : "Ride with the watch";
+        if (id == HANG_WEIGHT && (k & PLUMMET))
+            s.name = "The empty hook";
+        if (id >= LOFT_PIPE && id <= LINEN_PIPE && (k & FLUE_STATE) == FIRES_EVEN)
+            s.name = "Two fires  /  Stair open";
+        if (id == COURT_RISE && (k & FLUE_STATE) != FIRES_EVEN)
+            s.name = "Raised stair  /  Read rule";
+        if (id == PALACE_LIFT && !(k & SEEN_TABLE))
+            s.name = "Lift cable  /  Look up";
+        if (id == SPEAKING_TABLE && (k & FAMILY_FIRE))
+            s.name = "Read the signed terms";
+        if ((id == LOWER_RAIL || id == LOWER_CREW || id == UPPER_RAIL || id == UPPER_CREW) &&
+            palaceMethod(k, s.area == UPPER_GEAR))
+            s.name = "The gear turns";
+        if ((id == LOWER_RISE || id == UPPER_RISE) && !palaceMethod(k, id == UPPER_RISE))
+            s.name = "Shut stair  /  Read rule";
+    }
     if (g && id==BATH_TAP && (g->p.debt&PANE_CLEAR))
         s.name="Let the window freeze";
     if (g && id==ROSE_LOCK && (g->p.debt&ROSE_UNLATCHED))
@@ -2067,7 +2117,7 @@ Site liveSite(const Game *g, int id) {
         s.name="The pack   /   Practice";
     if (g && id==LETTER_LIFT && (g->p.bellows&SHORT_LIFT))
         s.name="Lift to the tuning room";
-    if (g && id==ASH_WATCH && (g->p.ashbank&STOOD_WATCH))
+    if (g && id == ASH_WATCH && ((g->p.ashbank & STOOD_WATCH) || (g->p.palace & FAMILY_FIRE)))
         s.name="The evening bench";
     if (g && id==DOG_GATE && (g->p.ashbank&MAIL_THROUGH))
         s.name="Turnspit   /   Practice";

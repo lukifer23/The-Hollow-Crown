@@ -322,7 +322,7 @@ const char *furnaceVisit(Game *g, int i) {
         note(g, repair ? "The First Furnace" : "The First Furnace   /   Try the little stove");
         break;
     case WORKS_STAIR:
-        enter(g, KILN_YARD, -7.67f, -.39f);
+        enter(g, KILN_YARD, -6.29f, -.39f);
         p->yaw = g->face = PI * .5f;
         break;
     case MALKA:

@@ -277,6 +277,10 @@ static void menu(Game *g, Cmd c) {
         potChoiceInput(g, c.hit);
         return;
     }
+    if (g->page == PALACE_PAGE) {
+        palaceInput(g, c);
+        return;
+    }
     if (g->page == AUDIENCE_PAGE) {
         audienceInput(g, c);
         return;
@@ -899,6 +903,8 @@ static void playTick(Game *g, Cmd c) {
         g->respond--;
     if (g->notice)
         g->notice--;
+    if (g->palace.emberTicks)
+        g->palace.emberTicks--;
     if (g->p.area == BELLWATER && (g->page == PLAY || g->page == REVEAL)) {
         float drive = g->page == REVEAL      ? clamp(1 - g->reveal / 40.f, -1, 1)
                       : g->p.mill & REVERSED ? -1
@@ -1235,7 +1241,8 @@ static void waitItsTurn(Game *g) {
 // These activities have continuous movement or timed guards despite
 // owning their own pages. Live pacing and benchmark labels must agree.
 bool onActionFloor(const Game *g) {
-    return (g->page == FURNACE_PAGE && (g->furnace.mode == RAM_RUN || g->furnace.mode == JIG_HEAT)) ||
+    return (g->page == PALACE_PAGE && g->palace.mode == GLOVE_FIGHT) ||
+           (g->page == FURNACE_PAGE && (g->furnace.mode == RAM_RUN || g->furnace.mode == JIG_HEAT)) ||
            (g->page == GREY_PAGE && g->grey.mode == GREY_RUN) ||
            (g->page == ASH_PAGE && g->bake.mode == ASH_RUN) ||
            (g->page == RAIN_PAGE && g->rain.mode == RAIN_MARCH) ||
@@ -1260,7 +1267,9 @@ void controllerAway(Game *g) {
     } else if (g->page == ROOT_RUN && g->leaf.state == CARVING) {
         g->leaf.state = FOLDED;
     } else if (onActionFloor(g)) {
-        if (g->page == FURNACE_PAGE)
+        if (g->page == PALACE_PAGE)
+            g->palace.mode = GLOVE_BREAK;
+        else if (g->page == FURNACE_PAGE)
             hammerRest(g);
         else if (g->page == GREY_PAGE)
             greyPage(g, GREY_PAUSE);
