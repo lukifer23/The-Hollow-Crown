@@ -2,11 +2,30 @@
 
 ## Who am I looking for?
 
-With the 1.59 build, press **Select → L2** to read the board. Pick an invitation. **A** shows you the map as well as setting the needle. **X** sets it and lets you get straight back to walking.
+Press **Select → L2** to read the board. Pick an invitation. **A** shows you the map as well as setting the needle. **X** sets it and lets you get straight back to walking.
 
 Going visiting? Follow the needle through the door. Inside, look for the person it points to. If someone answers from the window, try the door again after you’ve talked. You can save here and come back tomorrow. Following a different invitation changes the needle. Your story is still in your journal.
 
 ### Lost your place?
+
+Press **Start → R2** for **What was I doing?** It tells you where you are and what you're following. If you took a side road, look for the name of the pin or friend you picked. You can put your feet up here as long as you like.
+
+* **Y** asks for help. Want just the next step? Press **Y** again. On that page, **A** asks for walking lights when there's a trip to follow. **Y** brings back your note.
+* **B** goes back to Pause. Try **Field notes** to look up a button. Use **Left / Right** to turn the page. [How you grow](skills.md#how-you-grow) explains your level and the skill you’re using.
+* **X** on your note opens a handful of ideas. Have a look and come back with **B** if you'd like to keep wandering.
+* **R2** on the note lets you choose a guide. Try **Up / Down**. Press **A** to keep one, **B** to leave it alone. Picking a guide changes the help on your own journey. You get the same rewards and the same fights.
+
+| Guide | What you'll see |
+|---|---|
+| Handheld default | Use the guide in Settings, just as you did before. |
+| Explorer | Wander with the story arrow put away. You can still pick a pin or ask for lights. |
+| Traveler | A needle, a short direction and how far to go. |
+| Pathfinder | Follow the gold lights. Look for turns, doors and people. |
+| Helping Hand | Get those same directions and help with the buttons when you get there. |
+
+With walking lights on, try asking for a step when you're close, then stand still. If the way is clear, Reed may turn his ears toward the place. Without Reed, watch for Cinder banking or Sasha turning at your heel. You can always find the way alone.
+
+### Pick up an old trail
 
 Click either stick. If you’re following an unfinished story, look for it at the top of the first page. Press **R1** for things to do or **R1** again to look for someone you’ve met. Just reading the bell board? **B** takes you back. To put a trip aside, follow the story you want in your journal. You can still visit the other place later.
 

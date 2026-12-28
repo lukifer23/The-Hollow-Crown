@@ -4,6 +4,11 @@
 
 static void openStation(int mark) {
     assert(g.page == PLAY && nearbyPlace(&g) == mark);
+    if (goal(&g)->site == LINE_TARGET && mark == lineLead(&g.p)) {
+        TripNote note;
+        nextFootstep(&g, &note);
+        assert(strstr(note.body, "Press A") && strstr(note.body, "press Y"));
+    }
     press(A);
     assert(g.page == WAYSIDE && g.inspected == mark);
     press(Y);

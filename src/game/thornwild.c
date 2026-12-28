@@ -178,7 +178,7 @@ void wildWon(Game *g, int n) {
             snprintf(line, sizeof line, "%s is settled    +%d XP   /   Tell the book", hunts[hunt].name, p->xp - xp);
     } else {
         gainExperience(p, 4);
-        p->gold = p->gold < 9998 ? p->gold + 2 : 9999;
+        giveCoins(g, 2);
         snprintf(line, sizeof line, "%s settles down", encounters[n].name);
         appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);
     }
@@ -233,7 +233,7 @@ static const char *huntBook(Game *g) {
     for (int i = 0; i < QUARRIES; i++)
         if ((p->wild & (BEAT_QUARRY << i)) && !(p->wild & (PAID_QUARRY << i))) {
             p->wild |= PAID_QUARRY << i;
-            p->gold = p->gold + hunts[i].coins > 9999 ? 9999 : p->gold + hunts[i].coins;
+            giveCoins(g, hunts[i].coins);
             g->save = 1;
             g->sound = TRUE_NOTE;
             return hunts[i].paid;
@@ -248,7 +248,7 @@ static const char *huntBook(Game *g) {
     }
     if ((p->court & SENT_WORD) && !(p->court & PAID_KING)) {
         p->court |= PAID_KING;
-        p->gold = p->gold + 100 > 9999 ? 9999 : p->gold + 100;
+        giveCoins(g, 100);
         g->save = 1;
         g->sound = TRUE_NOTE;
         return "Brock reads it twice. 'You just SAID it?' Then Brock writes your name at the very top. Captain of the "
@@ -340,14 +340,13 @@ const char *wildVisit(Game *g, int site) {
         return "A warden's camp. Three logs, a kettle and a sign that says PLEASE WASH UP. Health, stamina and mana "
                "restored.";
     case OLD_SLED: {
-        Save next = *p;
         if (p->wild & SLED_HOARD)
             return "An old sled in the ferns. The rope is still good. Somebody will be glad of it one day.";
-        if (!changeStock(&next, NECTAR, 1))
-            return "There's something good in here, but your bag is full. It'll keep.";
-        next.wild |= SLED_HOARD;
-        next.gold = next.gold + 35 > 9999 ? 9999 : next.gold + 35;
-        *p = next;
+        const char *wait = packFind(p, 35, NECTAR, 1,
+                                    "There's something good in here, but your bag is full. It'll keep.");
+        if (wait)
+            return wait;
+        p->wild |= SLED_HOARD;
         g->save = 1;
         g->sound = CHIME;
         return "An old sled in the ferns, still packed for a picnic. 35 coins and a bottle of cordial. The sandwiches "

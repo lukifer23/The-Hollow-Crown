@@ -18,10 +18,11 @@
 #include <string.h>
 
 bool __real_frame(Game *g);
+void reviewScene(Game *g);
 void __real_scene(Game *g);
 static V nudge;
 void __wrap_scene(Game *g) {
-    __real_scene(g);
+    reviewScene(g);
     eye = (V){eye.x + nudge.x, eye.y + nudge.y, eye.z + nudge.z};
 }
 typedef struct {
@@ -134,9 +135,9 @@ void __wrap_endLandmark(void) {
 }
 // What's on the shelf isn't drawn a corner at a time any more. While we're
 // asking who drew what, everything's made again from the start.
-bool __real_stillAgain(Still *s, unsigned look);
+bool reviewStill(Still *s, unsigned look);
 bool __wrap_stillAgain(Still *s, unsigned look) {
-    return !listening && __real_stillAgain(s, look);
+    return !listening && reviewStill(s, look);
 }
 void __real_stillKeep(Still *s);
 void __wrap_stillKeep(Still *s) {

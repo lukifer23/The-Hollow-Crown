@@ -7,6 +7,46 @@
 #include <assert.h>
 #include <time.h>
 #include "roads.h"
+#include "rig.h"
+
+// Draw a cape with two mirrored clasps. Check a complete orbit against
+// scalar transforms and tri(), including exact edge views and cloth that
+// must remain visible from either side. Runs on the ARM renderer too.
+static void faceOrder(void) {
+    const JointPoint dots[] = {{-256,-512,128,0}, {128,256,0,0}, {0,128,768,0},
+                               {128,0,256,1}, {-1024,-256,128,1}, {128,128,-768,1}};
+    const Facet cloth[] = {{0,1,2,0,BACK_HIDDEN | 4}, {1,2,4,1,6},
+                           {3,4,5,1,BACK_HIDDEN | 10}, {3,5,4,0,BACK_HIDDEN | 14}};
+    const Model cape = {dots, cloth, COUNT(dots), COUNT(cloth)};
+    const Color colors[] = {0xb02824, 0xd8b94c};
+    const V saved = eye;
+    Rig rig;
+    paintRig(&rig, colors, COUNT(colors));
+    assert(!nv);
+    for (int i = 0; i < 360; i++) {
+        rootJoint(rig.pose, (V){-1, 2, 0}, i * .076f, .7f);
+        rotateJoint(rig.pose + 1, rig.pose, (V){.5f, 0, 0}, .3f, i * .15f, -.2f);
+        rig.pose[1].x = scaleV(rig.pose[1].x, -1);
+        V p[COUNT(dots)];
+        modelVertices(&rig, &cape, p);
+        eye = i < COUNT(dots) ? p[i] : (V){4 * sinf(i * PI / 180), i % 7, 4 * cosf(i * PI / 180)};
+        for (int k = 0; k < COUNT(cloth); k++) {
+            Facet f = cloth[k];
+            V a = p[f.a], b = p[f.b], c = p[f.c];
+            V u = addV(b, scaleV(a, -1)), v = addV(c, scaleV(a, -1));
+            float turn = (u.y*v.z-u.z*v.y)*(eye.x-a.x) + (u.z*v.x-u.x*v.z)*(eye.y-a.y)
+                       + (u.x*v.y-u.y*v.x)*(eye.z-a.z);
+            if (!(f.light & BACK_HIDDEN) || (dots[f.a].joint ? -turn : turn) >= 0)
+                tri(a, b, c, rig.palette[f.paint][f.light & 15]);
+        }
+        int expected = nv;
+        drawModel(&rig, &cape);
+        assert(nv == 2 * expected && !memcmp(verts, verts + expected, sizeof(Vertex) * expected));
+        nv = 0;
+    }
+    eye = saved;
+    puts("PASS cape, 360 poses and reflections in draw order");
+}
 
 // Independent of the SIMD implementation. Each extreme must belong to
 // this range, even for short runs and runs not divisible by four.
@@ -129,6 +169,7 @@ static void waitAtBell(void) {
 void checkPrints(void);
 
 int main(void) {
+    faceOrder();
     world();
     checkPrints();
     waitAtBell();

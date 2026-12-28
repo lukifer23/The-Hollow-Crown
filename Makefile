@@ -179,16 +179,20 @@ build/review/gpu.o build/review/main.o: $(compile_inputs)
 	@mkdir -p $(@D)
 	$(CC) $(WARN) $(OPT) $(CFLAGS) $(SDL_CFLAGS) -DPICTURE_REVIEW -MMD -MP -c "$(filter %.c,$^)" -o "$@"
 -include $(wildcard build/review/*.d)
-build/fullview: $(review_game) build/native/tests/fullview.o
-	$(CC) $(OPT) $^ $(SDL_LIBS) -lm -Wl,--wrap=inFrustum -o $@
+# The reference and camera-shift probes alone can discard unobserved
+# dynamic triangles. Keep the production replay and joint watcher separate.
+build/native/tests/unseen.o: EXTRA = $(SDL_CFLAGS)
+probe_views := -Wl,--wrap=scene,--wrap=stillAgain,--wrap=drawModel
+build/fullview: $(review_game) build/native/tests/fullview.o build/native/tests/unseen.o
+	$(CC) $(OPT) $^ $(SDL_LIBS) -lm -Wl,--wrap=inFrustum $(probe_views) -o $@
 build/twice.c: src/render/land.c
 	sed 's/^void tri(V a, V b, V c, Color col) {/void noteLeaf(V a, V b, V c, Color col);\n&\n    noteLeaf(a, b, c, col);/' $< > $@
 	grep -q noteLeaf $@
 build/twice-rig.c: src/render/rig.c
 	sed 's/^    nv = to - verts;/    void noteModel(int first, int n);\n    noteModel(nv, to - verts - nv);\n&/' $< > $@
 	grep -q noteModel $@
-build/twice: $(filter-out build/native/src/render/land.o build/native/src/render/rig.o,$(review_game)) build/twice.c build/twice-rig.c tests/twice.c
-	$(CC) -O1 -g -no-pie -fno-omit-frame-pointer $(WARN) $(SDL_CFLAGS) $^ $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=endLandmark -Wl,--wrap=treerange -Wl,--wrap=stillAgain -Wl,--wrap=stillKeep -o $@
+build/twice: $(filter-out build/native/src/render/land.o build/native/src/render/rig.o,$(review_game)) build/native/tests/unseen.o build/twice.c build/twice-rig.c tests/twice.c
+	$(CC) -O1 -g -no-pie -fno-omit-frame-pointer $(WARN) $(SDL_CFLAGS) $^ $(SDL_LIBS) -lm $(probe_views) -Wl,--wrap=frame -Wl,--wrap=endLandmark -Wl,--wrap=treerange -Wl,--wrap=stillKeep -o $@
 build/sitting-gpu.c: src/render/gpu.c Makefile
 	sed -e 's/^bool frame(Game \*g) {/extern bool sitting;\n&/' -e 's/^    drawStills();/    if (!sitting)\n    &/' -e 's/^    if (!fitting \&\& !stage \&\& g->page != KEEPSAKES) {/    if (!sitting \&\& !fitting \&\& !stage \&\& g->page != KEEPSAKES) {/' -e 's/^    if (g->page != THURSDAY)/    if (!sitting \&\& g->page != THURSDAY)/' -e 's/^    ClearColor(.09, .085, .16, 1);/    if (sitting) ClearColor(0, 1, 0, 1); else\n&/' -e 's/^    if (nv > opaque) {/    if (nv > opaque \&\& !sitting) {/' -e 's/^    drawHud(g, player);/    if (!sitting)\n&/' $< > $@
 	test `grep -c sitting $@` = 7

@@ -1,3 +1,5 @@
+#include "level.h"
+#include "earnings.h"
 #include "memories.h"
 #include "room.h"
 #include "conversations.h"
@@ -15,7 +17,7 @@ const Weapon *weapon(int id) {
     return NULL;
 }
 int damage(Game *g, int id) {
-    return weapon(id)->damage + (int)clamp(g->p.xp / 50, 0, 8) * 2 + mastery(&g->p, id) +
+    return weapon(id)->damage + experienceBonus(&g->p) + mastery(&g->p, id) +
            weaponBonus(&g->p, id) + troveDamage(&g->p, id) + (g->p.outfit == STORMWEAVE && id == BOW ? 4 : 0);
 }
 int nearest(Game *g) {
@@ -31,7 +33,7 @@ int nearest(Game *g) {
     }
     // The same for whoever the arrow's sending you to, if you've come right up
     // and you're looking at them. They might have stopped beside a rabbit.
-    int sent = g->opt.guide ? goal(g)->site : -1;
+    int sent = showNeedle(g) ? goal(g)->site : -1;
     if (sent >= 0 && actorIndex(sent) >= 0 && couldBeIn(sent, p->area) && siteStands(g, sent)) {
         Site s = liveSite(g, sent);
         float x = s.x - p->x, z = s.z - p->z, d = dist(x, z);
@@ -151,7 +153,7 @@ void enter(Game *g, int area, float x, float z) {
 }
 static void award(Game *g, int flag, int coins, int xp) {
     g->p.flags |= flag;
-    g->p.gold = clamp(g->p.gold + coins, 0, 9999);
+    giveCoins(g, coins);
     gainExperience(&g->p, xp);
     g->save = 1;
     g->sound = BELL;
@@ -209,6 +211,7 @@ void interact(Game *g, int i) {
         dismount(g);
     g->sound = UI;
     sayHello(g, i);
+    g->wild.ivi = IVI_CHAT;
     const char *latest = NULL;
     for (int id = Q_POST; id < QUEST_COUNT && !latest; id++) // The post first. It's waited three hundred years
         latest = laterStory(id)->ask(g, i);
@@ -645,6 +648,7 @@ void interact(Game *g, int i) {
                    "walk like a fawn.";
         else if (p->sketches == 15) {
             p->softStep = 1;
+            g->wild.ivi = IVI_STEPS;
             gainExperience(p, 35);
             g->save = 1;
             line = "All four! Watch the fawn's feet. That's how you move quietly. Hold L1 to slip "
@@ -697,10 +701,10 @@ void interact(Game *g, int i) {
         return;
     case LEAVE:
         enter(g, FIELD, 10, -17);
-        if (p->tracked == Q_BELL && !(p->mill & COUNTED)) {
-            int pin = g->pin; // Wherever you were off to, you still are
+        // An invitation also owns its route through the next save.
+        // Restoring just the pin here used to lose the name at the door.
+        if (p->tracked == Q_BELL && !(p->mill & COUNTED) && !g->pin && !p->followFriend) {
             trackQuest(g, Q_RIVER);
-            g->pin = pin;
             note(g, "A letter from Orla at Bellwater mill");
         }
         return;
@@ -751,8 +755,14 @@ void interact(Game *g, int i) {
         cast(g);
         return;
     case CHEST:
-        p->tea = clamp(p->tea + 2, 0, 99);
-        award(g, FOUND, 12, 10);
+        if (p->flags & FOUND) {
+            line = "Just the note now. 'May the sun never find us.'";
+            break;
+        }
+        line = packFind(p, 12, SUN_TEA, 2, "Your bag is full. Leave room for two teas.");
+        if (line)
+            break;
+        award(g, FOUND, 0, 10);
         line = "Two teas and twelve coins. A note reads 'May the sun never find us.'";
         break;
     case GARDEN:

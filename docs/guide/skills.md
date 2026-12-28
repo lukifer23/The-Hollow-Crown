@@ -2,6 +2,14 @@
 
 **At Talla’s bench** you can now change the [bow limbs](hammer.md#try-a-different-bow). The 24 metres below describe the ash bow. Willow reaches 20 and Horn reaches 29. Every set can ring all three birds from their suns. See [how to remember your choices](hammer.md#remember-a-preparation) in Sunmarks.
 
+## How you grow
+
+Press **Start**, open **Field notes**, then turn to **How you grow**. Try it with your bow ready. You can see what your level adds to an arrow and how much comes from Archery. Before you have a weapon, this page shows Exploration.
+
+You earn a level every 50 XP. At level 9 you have all 16 points of damage from XP. You can still learn from teachers, try a new fitting or earn a [Sunmark](#sunmarks). The same target can feel quite different with a new trick up your sleeve.
+
+During a conversation, look above the speaker for what you received. If your purse fills up, you keep the story reward and as many coins as will fit. Sales and unopened treasure can wait. Spend some coins or use a few supplies, then try again. To check your money press **Select**, go right to **Pack**, then press **L2**.
+
 <!-- retained text begins -->
 ## The Sunstring Trail
 

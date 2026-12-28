@@ -1,3 +1,4 @@
+#include "earnings.h"
 #include "game.h"
 #include <stdio.h>
 #include <string.h>
@@ -128,8 +129,7 @@ const char *windAsk(Game *g, int site) {
         return learn(g, WINDS_ASKED, 25, GUEST_CALL, "It says STUCK! It's never said stuck. The old round went over the top of Hop Hill: 'Weather, daily, except Sundays.' Have you got anybody with wings?");
     }
     if (p->winds & SKY_PICKED && !(p->winds & WINDS_TOLD)) {
-        p->gold = clamp(p->gold + 90, 0, 9999);
-        note(g, "+90 coins   /   Wings and Weather, finished");
+        coinNotice(g, 90, "Wings and Weather, finished");
         return learn(g, WINDS_TOLD, 160, BELL, "A CUPBOARD? Eleven years I've done the weather, and it's a CUPBOARD? No, don't tell the hen. She's always said it was drawers.");
     }
     return NULL;

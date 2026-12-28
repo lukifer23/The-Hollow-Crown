@@ -105,6 +105,27 @@ static void bestInShow(void) {
     tap(B);
     t.p.herbs = 2, t.p.honey = 1;
     int gold = t.p.gold;
+    // The third red earns a whole cup on top of its ribbon. Keep the
+    // jam and both earlier ribbons if the full prize would not fit.
+    Game two = t;
+    for (int room = 0; room <= 30; ++room) {
+        t = two;
+        t.save = 0;
+        t.p.gold = 9999 - room;
+        enterThing(COOKED_IT, STAR_JAM);
+        if (room < 30) {
+            assert(!t.save && t.notice && strstr(t.msg, "purse") && !showCups(&t.p) &&
+                   t.p.gold == 9999 - room && t.p.herbs == 2 && t.p.honey == 1 &&
+                   t.p.xp == two.p.xp && t.p.showbook == two.p.showbook && t.p.show == two.p.show);
+            t.p.gold = 9969;
+            tap(A);
+        }
+        assert(t.save && t.p.gold == 9999 && showCups(&t.p) == 1 &&
+               !t.p.herbs && !t.p.honey && valid(&t.p));
+        tap(A);
+        assert(showCups(&t.p) == 1 && t.p.gold == 9999);
+    }
+    t = two;
     enterThing(COOKED_IT, STAR_JAM);
     assert(showCups(&t.p) == 1 && t.p.gold == gold + 30 && !t.p.herbs && !t.p.honey && strstr(t.msg, "BEST IN SHOW") && valid(&t.p));
     // Nobody goes home without a ribbon

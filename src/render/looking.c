@@ -159,8 +159,7 @@ static void glimmer(const Enemy *e, V pos, float t) {
     }
     for (int i = -1; i <= 1; i++) {
         V a = in(&q, .16f * i - .08f, 1.3f, lean * .4f - .06f), b = in(&q, .16f * i + .08f, 1.3f, lean * .4f - .06f), d = in(&q, .24f * i + sway, .36f + .08f * abs(i), -.26f - .06f * sinf(t * 2.1f + i));
-        tri(a, b, d, i ? dark : c);
-        tri(b, a, d, i ? c : dark);
+        tri(a, b, d, i ? dark : c); // One two-sided shard per coat tail.
     }
     part(&q, (V){0, 1.2f, lean * .4f + .04f}, (V){0, 1.2f, lean * .4f + .1f}, .09f, .01f, 4, 0xffffff);
     for (int k = -1; k <= 1; k += 2)

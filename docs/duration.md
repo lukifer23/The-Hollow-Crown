@@ -11,14 +11,14 @@ There are no unaided play durations here yet. A person can put down the book, sp
 * The book leaves room for other goals. Count finding the waybells, catching every fish, the bestiary, recipes and home collections separately. Ask what a player considers a finished home or a successful business. Finishing the stories leaves many of these open.
 * A second way through a trial, case, dive or dragon flight can share almost the whole opening with the first. Time the new part from a known branch. Keep repeat fishing, farming, flights, performances, optional combat practice and house arranging open-ended. [Another Dawn](../src/game/again.c) starts a separate road.
 
-## Scripted examples through 1.61
+## Scripted examples through 1.62
 
 Run `./build.sh trace` and `python3 tools/journey_time.py`. Each pair of controller steps advances 1/30 simulated second. The first home bell marker separates the columns.
 
 | Recording | Frames to the bell | Further frames | Whole recording in simulation seconds |
 |---|---:|---:|---:|
 | Meeting | 57,779 | 113 | 1,929.73 |
-| Odyssey | 201,766 | 167,051 | 12,293.90 |
+| Odyssey | 201,766 | 169,802 | 12,385.60 |
 
 For example, Millrace shares the road to Joss with other journeys, then spars with Whorl. Odyssey goes to the table instead. Adding the two totals would count the common stretch twice and include two ways to open the same catches.
 
@@ -53,6 +53,8 @@ The [fair](guide/thursday.md) has two town orders, three gold edges and a repeat
 [The House of Winter](guide/winter.md) takes warmbrick to 15,959 frames and Odyssey to 368,817. The first coordinates the crews and takes the brick cart. The second faces the armor and puts two stewards on watch. The visits to the same court, stair and table overlap. Count one breakfast per ending.
 
 [Practice](guide/practice.md) takes warmbrick to 18,809 frames and Odyssey to 371,553. The extra 2,850 and 2,736 simulated frames include two different pairs of trials and different errands. Both return to Malka and the jig. A player can finish with any lower and any upper mark, take as long as they like on the sled or try again for a star. These are scripted examples. No human duration has been measured here.
+
+In 1.62 the same home bell falls at the same frame. Odyssey ends at 371,568. A changed recording adds 15 frames after the bell. The short trip to Reed and the longer detour overlap, too. Neither is extra time to add to a campaign.
 
 ## What to record next
 

@@ -171,7 +171,7 @@ void askProps(Game *g, int asks, float reach) {
 }
 static void prize(Game *g, int coins, int xp) {
     Save *p = &g->p;
-    p->gold = p->gold > 9999 - coins ? 9999 : p->gold + coins;
+    giveCoins(g, coins);
     gainExperience(p, xp);
     g->save = 1;
     g->sound = TRUE_NOTE;
@@ -461,7 +461,7 @@ float weaponReach(const Save *p, int id) {
 }
 void troveMorning(Save *p) {
     if (treasured(p, HALF_TICKET))
-        p->gold = p->gold > 9996 ? 9999 : p->gold + 3;
+        gainCoins(p, 3);
 }
 void troveTick(Game *g) {
     Save *p = &g->p;

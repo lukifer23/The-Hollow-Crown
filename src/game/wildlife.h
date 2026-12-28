@@ -12,6 +12,10 @@ enum {
     KINDS
 };
 enum { IVI_PAGES = BARLEY_GOOSE };
+
+// Which reply is on the screen. A lamp in an old save says nothing
+// about which story brought the traveler to Ivi this morning.
+enum { IVI_CHAT, IVI_LAMP, IVI_PATTERN, IVI_CLOAK, IVI_DRAGONS, IVI_STEPS };
 enum { FLOCK_SIZE = 14, SKETCH_TIME = 54, WILD_TARGET = -12, GOOSE_TARGET = -24 };
 typedef struct {
     const char *name, *habitat, *notes;
@@ -41,6 +45,7 @@ typedef struct {
     int spray, still, glass; // glass is the current flower index plus one.
     int road;                // A creature of the wardens' road under the glass, plus one.
     bool binding;
+    uint8_t ivi;
 } Wildlife;
 extern const AnimalKind kinds[KINDS];
 extern const Habitat habitat[];

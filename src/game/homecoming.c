@@ -1,3 +1,4 @@
+#include "compass.h"
 #include "conversations.h"
 #include "earnings.h"
 #include <stdio.h>
@@ -400,6 +401,9 @@ static const char *teasel(Game *g) {
     return g->p.lake & ALL_HOME ? TURN(after) : TURN(words);
 }
 static const char *rill(Game *g) {
+    if (rillWaiting(&g->p) && g->p.tracked == Q_CURTAIN)
+        return "A ticket! Meet me at the brass hood on the jetty. I'll line up the boats. "
+               "Even the little one with the leak. Rue saved it a place.";
     static const char *const words[] = {"Rill. Boats, mostly. See those windows? That was upstairs. Now it's the front door. Saves ever so much on stairs.",
                                         "Three houses, three signs. Read a sign, and I'll tell you what it costs. I can't do discounts. I can do whistling.",
                                         "Everybody here had a boat, once. Even the cats. I'd like that again. Not so much the cats."};

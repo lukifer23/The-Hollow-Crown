@@ -5,6 +5,7 @@ enum { ROOT_HOUSES = 4, EVERY_DOOR = 15, ROOT_LIGHTS = 5, HIGH_LIGHT = 3 };
 typedef struct {
     int state, door, tick, points, caught, flash, landing;
     bool lit, newLight, newStar;
+    unsigned char coins;
     float lane, speed, lift, vertical, lean, turn;
 } LeafRun;
 typedef struct {

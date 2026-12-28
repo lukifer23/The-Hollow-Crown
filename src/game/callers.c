@@ -144,7 +144,7 @@ bool validCalls(const Save *p) {
 void callReward(Game *g, unsigned *word, unsigned done, int coins, int xp) {
     Save *p = &g->p;
     *word |= done;
-    p->gold = p->gold + coins > 9999 ? 9999 : p->gold + coins;
+    giveCoins(g, coins);
     gainExperience(p, xp);
     g->save = 1;
     g->sound = TRUE_NOTE;

@@ -1,10 +1,10 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.61 · Practice](archive/releases/1.61.md). Long-Road-1.61.tar.gz. 83 stories, 150 journeys. [The two watches](guide/practice.md) · [See the trials](gallery/practice.md) · [Finding Reed and Andarna](gallery/audience.md#two-friends). The original [wrong turns](KNOWN_ISSUES.md#open-travel-reports) still need identification.
+**Released** [1.62 · The Whole Road Again](archive/releases/1.62.md). Long-Road-1.62.tar.gz. 83 stories, 150 journeys. [What was I doing?](guide/starting.md#lost-your-place) · [Reed and Andarna](gallery/compass.md) · [Open travel reports](KNOWN_ISSUES.md#open-travel-reports) still need identification.
 
-**Next** [1.62 · The Whole Road Again](roadmap/whole-road.md). Five passes before Living Roads. Include the palace, Practice and a traveler who walked away before the audience. Keep both settlements and the voluntary trials available.
+**Next** [1.63 · Before the Roads Wake](roadmap/living-roads.md). Engineering before the missing wheel. Measure the world as it stands, bound the cost of choosing encounters on the existing clock and preserve the [Compass](architecture/navigation.md).
 
-**Next action** start Directions with ordinary saves. Inventory the 83 stories and 60 job identities. Follow visible instructions, distract the traveler, come back and compare what the book, map, arrow and button promise with what actually changes. Preserve a manual pin. Check the first wrong step before changing words.
+**Next action** compare matched Hearthvale and March runs, sample current memory on a repeated circuit and check save, wildlife and tune ceilings before adding traffic. Keep scenery independent of active people, goods and rewards. No extra story in this window.
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 from PIL import Image
 import presentation
+import scene_report
 import motion
 import release
 from viewplan import refused
@@ -37,6 +38,27 @@ def test_save_reserve():
     for action in ("PAIR", "WRITE_JOURNEY", "READ_JOURNEY"):
         assert source.count("JOURNEY_WORDS(" + action + ")") == 1
     print("PASS save writer, single fields, arrays and journey words")
+
+
+def test_scene_pairs():
+    report = scene_report
+    row = dict.fromkeys(report.TIMES + report.COUNTS + report.CONTEXT, "1")
+    row.update(frame="0", phase="play", area="0", ms="31", save_ms="0", rss_kib="42000")
+    samples = [[row, dict(row, frame="1", phase="menu"), dict(row, frame="2")] for _ in range(2)]
+    out = io.StringIO()
+    with patch.object(report, "rows", lambda i: iter(samples[i])), contextlib.redirect_stdout(out):
+        report.compare([0, 1], 3, 0)
+        assert "streak 2 0 0 1" in out.getvalue()
+        refused(ValueError, report.compare, [0, 1], 4, 0)
+        refused(ValueError, report.compare, [0, 1], 3, 9)
+        for key in ("minute", "rain", "area", "site_tris", "width", "source_page"):
+            samples[1][1] = dict(samples[0][1], **{key: "3"})
+            refused(ValueError, report.compare, [0, 1], 3, 0)
+        samples[1][1] = dict(samples[0][1], walker_ms="nan")
+        refused(ValueError, report.compare, [0, 1], 3, 0)
+        samples[1].pop()
+        refused(ValueError, report.compare, [0, 1], 3, 0)
+    print("PASS matched scene timings, hidden differences and interrupted traces")
 
 
 def test_frames():
@@ -166,7 +188,7 @@ def test_motion():
 def test_schedule():
     fixed = Counter(["python3 tests/words.py", "bash tools/trace.sh", "bash tools/package.sh", "python3 tests/packaged.py",
                      "bash tests/run.sh build/sanitize",
-                     "build/flicker --board", "build/flicker --geometry", "qemu-arm-static a"])
+                     "build/flicker --board", "build/flicker --geometry", "python3 tests/backfaces.py", "qemu-arm-static a"])
     old = fixed + Counter(["bash tests/run.sh build/adventure", "python3 tests/jerks.py", "python3 tests/graphics.py", "python3 tests/weight.py",
                            "bash tests/replays.sh --visibility", "python3 tests/nosy.py",
                            "python3 tests/battered.py", "python3 tests/battered.py 25"])
@@ -189,8 +211,8 @@ def test_schedule():
         refused(ValueError, release.compare, old + extra, new + extra, 83)
     combined = Counter(["build/flicker"])
     refused(ValueError, release.compare, old + combined, new + combined, 83)
-    for flag in ("--board", "--geometry"):
-        part = Counter(["build/flicker " + flag])
+    for command in ("build/flicker --board", "build/flicker --geometry", "python3 tests/backfaces.py"):
+        part = Counter([command])
         refused(ValueError, release.compare, old - part, new - part, 83)
     for duplicate in ("python3 tests/jerks.py", "build/soundcheck", "build/headroom-san --bounds",
                       "python3 -c 'check()'", "SDL_VIDEODRIVER=offscreen build/crown --proof-book"):
@@ -290,7 +312,7 @@ def test_queue():
     assert queue[1] == "check-folio" and set(group["check-folio"]) == {"build/fieldink.bin", "build/width.h"}
     assert queue[2] == "check-board" and group["check-board"] == ["build/flicker"]
     assert queue.count("check-geometry") == 1 and queue.index("check-geometry") > gate
-    assert group["check-geometry"] == ["build/flicker"]
+    assert group["check-geometry"] == ["build/flicker", "build/backs"]
     assert sorted(queue[3:gate]) == sorted(inputs), (queue[:gate], inputs)
     assert set(group["check-faces"]) == {"desktop", "build/sights", "trace"}
     # Each is still part of a standalone test run but can fail independently
@@ -540,6 +562,7 @@ if __name__ == "__main__":
     test_matrix()
     test_early_warning()
     test_frames()
+    test_scene_pairs()
     test_share()
     test_motion()
     test_schedule()

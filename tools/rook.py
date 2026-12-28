@@ -55,9 +55,9 @@ def vanes():
     m=Mesh("paradeTrain")
     for k in range(9):
         joint=f"VANE{k}"
-        # Light folding ribs fan out like a clock dial. Slightly staggered
-        # depths keep the nested gilt borders separate at rest.
-        z=-.727-.042*abs(k-4)
+        # The iris stands .078 proud. Leave a little light between the
+        # nested borders even when the fan folds up after a strike.
+        z=-.727-.096*abs(k-4)
         top=3.574-.019*(k-4)**2
         m.stem(joint,"BRONZE",(0,1.16,-.637),(0,top-.683,z),.043,.035,4)
         def blade(color,half,a,b,c,d,layer):

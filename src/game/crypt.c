@@ -103,7 +103,7 @@ static void reward(Game *g, const char *name, int xp, int coins) {
     Save *p = &g->p;
     int before = p->xp, gold = p->gold;
     gainExperience(p, xp);
-    p->gold = p->gold + coins > 9999 ? 9999 : p->gold + coins;
+    giveCoins(g, coins);
     char line[72];
     snprintf(line, sizeof line, "%s", name);
     appendEarnings(line, sizeof line, p->xp - before, p->gold - gold);
@@ -168,20 +168,6 @@ void cryptTick(Game *g) {
     }
 }
 
-static const char *hoard(Game *g, unsigned fact, int coins, int item, int count, const char *line,
-                         const char *empty) {
-    Save *p = &g->p, next = *p;
-    if (p->crypt & fact)
-        return empty;
-    if (!changeStock(&next, item, count))
-        return "There's something good in here, but your bag is full. It'll keep.";
-    next.crypt |= fact;
-    next.gold = next.gold + coins > 9999 ? 9999 : next.gold + coins;
-    *p = next;
-    g->save = 1;
-    g->sound = CHIME;
-    return line;
-}
 const char *cryptVisit(Game *g, int site) {
     Save *p = &g->p;
     switch (site) {
@@ -234,12 +220,12 @@ const char *cryptVisit(Game *g, int site) {
         return "Clunk! The side door swings open. There's the lamp, and the stairs. That's a much "
                "shorter way back.";
     case WEST_CHEST:
-        return hoard(g, WEST_HOARD, 18, SKY_GLASS, 2,
+        return takeHoard(g, &g->p.crypt, WEST_HOARD, 18, SKY_GLASS, 2,
                      "18 coins and two pieces of sky glass, wrapped in a sock. The sock says "
                      "'Not treasure' on it. It was very nearly believable.",
                      "Only the sock is left. It still says 'Not treasure'.");
     case EAST_CHEST:
-        return hoard(g, EAST_HOARD, 26, NECTAR, 1,
+        return takeHoard(g, &g->p.crypt, EAST_HOARD, 26, NECTAR, 1,
                      "26 coins and a bottle of cordial, still sealed. The label says 'For whoever "
                      "gets this far. Well done. Drink something.'",
                      "The chest is empty now, apart from a very smug crab made of tin.");

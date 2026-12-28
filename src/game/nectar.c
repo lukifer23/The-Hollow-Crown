@@ -107,7 +107,7 @@ void studyWings(Game *g, Cmd c) {
             p->latestNote = page + 1;
             g->leafStage[page] = PICTURE;
         }
-        if (g->opt.guide && !g->notice && !w->glass)
+        if (storyGuide(g) && !g->notice && !w->glass)
             note(g, k == FAN      ? "Orchard fan!   Hold L1 for a closer look"
                     : k == DARNER ? "Bell darner!   Hold L1 for a closer look"
                                   : "Hush moth!   Hold L1 for a closer look");

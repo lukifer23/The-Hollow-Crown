@@ -1,4 +1,4 @@
-#include "game.h"
+#include "compass.h"
 
 // The old village remains flooded whichever bell they chose. The
 // theater was made to hold a pocket of air below the water line.
@@ -52,9 +52,9 @@ static const Chapter bill[] = {
      "They could have put another row in here but there's just one chair. It faces the exit.",
      "Walk upstage between the pillars. Look at the name on the seat."},
     {1,
-     {0, DIVER_JETTY, "One penny"},
+     {0, DIVER_JETTY, RILL_TICKET_GOAL},
      "The actors' stair is free. Rill has the other end of the line. Take the last ticket back.",
-     "Take the line by the entrance. Give Rill the ticket at the hood on the lake shore."},
+     "Go up the line by the door. At the brass hood on the jetty, press A to show Rill the ticket."},
     {0,
      {0, -1, "A seat facing the door"},
      "At Osier the first seat is for the first one in. The last is for the person who waits to "
@@ -188,7 +188,7 @@ const char *curtainVisit(Game *g, int i) {
     }
     switch (i) {
     case DIVER_JETTY:
-        theaterPage(g, (k & LAST_SEAT) && !(k & GAVE_SHOW) ? STAGE_RILL : HOOD_PAGE);
+        theaterPage(g, rillWaiting(p) ? STAGE_RILL : HOOD_PAGE);
         break;
     case SPOOL_STAND:
         if (!(k & SAW_COUNTER)) {

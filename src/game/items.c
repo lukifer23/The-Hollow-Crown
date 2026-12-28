@@ -1,4 +1,5 @@
 #include "game.h"
+#include "earnings.h"
 #include "conversations.h"
 
 const Item goods[] = {
@@ -69,6 +70,31 @@ bool changeStock(Save *p, int id, int amount) {
     default:
         return false;
     }
+}
+
+const char *packFind(Save *p, int coins, int item, int count, const char *full) {
+    // Check the purse first. changeStock performs its own capacity check
+    // before touching the pack, so no speculative copy of Save is needed.
+    if (!fitsPurse(p, coins))
+        return "Make room in your purse first. Everything will wait here.";
+    if (!changeStock(p, item, count))
+        return full;
+    p->gold += coins;
+    return NULL;
+}
+
+const char *takeHoard(Game *g, unsigned *facts, unsigned bit, int coins, int item, int count,
+                      const char *line, const char *empty) {
+    if (*facts & bit)
+        return empty;
+    const char *wait = packFind(&g->p, coins, item, count,
+                                "There's something good in here, but your bag is full. It'll keep.");
+    if (wait)
+        return wait;
+    *facts |= bit;
+    g->save = 1;
+    g->sound = CHIME;
+    return line;
 }
 
 const Forage forage[] = {{HIVE1, COMB, 1},          {HIVE2, COMB, 2},
@@ -209,7 +235,7 @@ static const char *exchangeOffer(Save *next, const Deal *d, bool sellingToShop) 
     }
     if (next->gold < -d->coins)
         return "Need more coins";
-    if (next->gold > 9999 - d->coins)
+    if (next->gold > MAX_COINS - d->coins)
         return "Purse full";
     next->gold += d->coins;
     for (int i = 0; i < COUNT(d->needs); i++) {

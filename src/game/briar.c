@@ -81,7 +81,7 @@ static void reward(Game *g, const char *name, int xp, int coins) {
     Save *p = &g->p;
     int before = p->xp, gold = p->gold;
     gainExperience(p, xp);
-    p->gold = p->gold + coins > 9999 ? 9999 : p->gold + coins;
+    giveCoins(g, coins);
     char line[72];
     snprintf(line, sizeof line, "%s", name);
     appendEarnings(line, sizeof line, p->xp - before, p->gold - gold);
@@ -265,20 +265,6 @@ void briarTick(Game *g) {
     }
 }
 
-static const char *hoard(Game *g, unsigned fact, int coins, int item, int count, const char *line,
-                         const char *empty) {
-    Save *p = &g->p, next = *p;
-    if (p->briar & fact)
-        return empty;
-    if (!changeStock(&next, item, count))
-        return "There's something good in here, but your bag is full. It'll keep.";
-    next.briar |= fact;
-    next.gold = next.gold + coins > 9999 ? 9999 : next.gold + coins;
-    *p = next;
-    g->save = 1;
-    g->sound = CHIME;
-    return line;
-}
 const char *briarVisit(Game *g, int site) {
     Save *p = &g->p;
     switch (site) {
@@ -322,12 +308,12 @@ const char *briarVisit(Game *g, int site) {
         return "Brock's kettle, still hot. The mug says WORLD'S OKAYEST WARDEN. Health, stamina and "
                "mana restored.";
     case HOLLOW_STUMP:
-        return hoard(g, STUMP_HOARD, 20, SKY_GLASS, 2,
+        return takeHoard(g, &g->p.briar, STUMP_HOARD, 20, SKY_GLASS, 2,
                      "Deep inside the stump. 20 coins and two pieces of sky glass. A very "
                      "small sign says 'Squirrel's. Please ask.' You ask. Nobody minds.",
                      "Only the small sign is left. It has been changed to 'Squirrel's. Thank you.'");
     case LOST_CART:
-        return hoard(g, CART_HOARD, 30, NECTAR, 1,
+        return takeHoard(g, &g->p.briar, CART_HOARD, 30, NECTAR, 1,
                      "A peddler's cart, grown over years ago. 30 coins, a bottle of cordial and a "
                      "list. 'Things to do today. 1. Go round the wood, NOT through it.'",
                      "The cart is empty. Number one on the list has been underlined.");

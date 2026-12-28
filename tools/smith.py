@@ -151,8 +151,10 @@ def inlay(detail=True):
             for material,width,y0,y1,z,depth in (
                     ("SHINE",.046,.184,.283,-.028,-.055),
                     ("GEMSTONE",.03,.197,.261,-.049,-.064)):
-                m.poly("GRIP",material,face(0,y0,z-.008),face(width,.225,z),
-                       face(0,y1,z+.024),face(0,.227,depth),light=13 if side>0 else 9)
+                # Fan from the rim to the raised peak. Starting on the
+                # centerline puts one triangle of each half inside the other.
+                m.poly("GRIP",material,face(width,.225,z),face(0,y1,z+.024),
+                       face(0,.227,depth),face(0,y0,z-.008),light=13 if side>0 else 9)
             if not detail:
                 continue
             # Two facets on the narrow grain between handle and string loop.

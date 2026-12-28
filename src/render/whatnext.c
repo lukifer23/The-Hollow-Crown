@@ -98,7 +98,7 @@ bool ideaFits(const Game *g, Idea it) {
 void wayLightsDrawn(const Game *g) {
     Point at[12];
     int n = wayLights(g, at, COUNT(at)), a = g->p.area;
-    float t = g->poseTime * DT, run = fmodf(t * 7, 17), fade = g->opt.trail ? 1 : clamp(g->next.lights / 90.f, 0, 1);
+    float t = g->poseTime * DT, run = fmodf(t * 7, 17), fade = steadyTrail(g) ? 1 : clamp(g->next.lights / 90.f, 0, 1);
     for (int i = 0; i < n; i++) {
         float bright = clamp(1 - fabsf(run - i) * .55f, 0, 1), r = (.15f + .08f * bright) * fade;
         float y = surface(a, at[i].x, at[i].z) + .42f + .06f * sinf(t * 2.4f + i * 1.3f);

@@ -183,7 +183,7 @@ void regionMap(Game *g) {
             label(391, 284, 0, TEAL, "%.0f m from here", dist(m->x - p->x, m->z - p->z));
     } else {
         Point to;
-        bool routed = (g->opt.guide || guidedTravel(g)) && destination(g, &to);
+        bool routed = (showNeedle(g)) && destination(g, &to);
         bool off = false;
         if (routed) {
             int u = paperX(to.x), v = paperY(to.z);

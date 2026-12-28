@@ -695,7 +695,7 @@ const char *jobProblem(const Game *g, int slot) {
         return j->kind == GATHER ? "Bring the goods in your pack" : "This job isn't done yet";
     if (!atBellBoard(g))
         return "Collect your pay at either job board";
-    return p->gold > 9999 - j->pay ? "Make room in your purse first" : NULL;
+    return p->gold > MAX_COINS - j->pay ? "Make room in your purse first" : NULL;
 }
 
 void followJob(Game *g, int slot) {

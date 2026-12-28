@@ -5,6 +5,8 @@ void showScene(const Game *g);
 #include "manners.h"
 #include "memories.h"
 #include "rig.h"
+#include "sceneclock.h"
+#include "sight.h"
 static float viewSin, viewCos;
 void setSightline(void) {
     viewSin = sinf(yaw);
@@ -569,6 +571,7 @@ void scene(Game *g) {
     }
     if (outside(a) && g->page != TITLE)
         bustleScene(g);
+    SceneMark mark = markScene();
     bool mounted = p.riding && g->page != TITLE;
     // A shelter or cliff behind the lens can fill most of the view with
     // hair even out by the lake. Use the same clearance as the open valley.
@@ -621,7 +624,12 @@ void scene(Game *g) {
         glowPool(a, p.x, p.z, 3.2f + .08f * sinf(t * 1.7f), 130, 0xd8f0c8); // Very slightly shiny
     if (showPlayer && cupLight(&p) && g->page != TITLE)
         glowPool(a, p.x, p.z, 1.9f + .05f * sinf(t * 3), 120, 0x8fd8ff);
-    for (int i = 0; i < SITES; i++) {
+    finishPart(mark, &costs.walker, &costs.walkerTris);
+    mark = markScene();
+    int candidates;
+    const uint16_t *visible = sceneSites(a, p.x, p.z, &candidates);
+    for (int j = 0; j < candidates; j++) {
+        int i = visible[j];
         if ((i >= GILT_KID && i <= HIGH_CALL) || (i >= JUNIPER && i < HOMELY) || (i >= WAYBELL && i <= WAYBELL_LAST) || i == STELLUM || i == CLAUDE || i == SASHA || i == ANDARNA || i == SNUG_FIRE || i == SNUG_CHAIR || i == SNUG_GUEST || (rowing(g) && dist(sites[i].x - p.x, sites[i].z - p.z) < 3.5f) || (rowing(g) && i == ROW_BOAT) || petTalk(g) || sittingTogether(g) || circusOn(g) || homecomingOn(g) || feastOn(g) || g->page == FAIR_GAME || g->page == MAKING_PAGE)
             continue; // You can see them perfectly well
         if ((i >= VISITOR_CHAIR && i < LOFT_OUT) || (i >= LOFT_OUT && g->page == TALK) || (i >= DAY_OUT && i <= SUPPER_GUEST))
@@ -636,10 +644,8 @@ void scene(Game *g) {
             continue;
         if (g->page == TALK && g->dialog == SHOW_JUDGE && i >= SHOW_JUDGE && i <= SHOW_BENCH + 2)
             continue;
-        if (!couldBeIn(i, a))
-            continue;
-        Site b = liveSite(g,i);
-        if (a != b.area || dist(b.x - p.x, b.z - p.z) > 44 || !inView(b.x, b.z, 2.2f))
+        Site b = liveSite(g, i);
+        if (a != b.area || dist(b.x - p.x, b.z - p.z) > SITE_RADIUS || !inView(b.x, b.z, 2.2f))
             continue;
         float x = b.x, z = b.z, y = surface(a, x, z);
         if (i >= SALT_TENDER && i <= BUILDERS) {
@@ -676,14 +682,14 @@ void scene(Game *g) {
             (i >= ROW_ROPES && i <= RED_STEPS) || (i >= DOTS_LOG && i <= LAST_ARMOR) || i == MARCH_DOOR || i == MARCH_OUT ||
             (i >= AMBER_WAGON && i <= TOLL_RULE && i != IRIS_WAIN) ||
             (i >= HALL_DOOR && i <= TINY_BOOTS) || (i >= SKY_STAIRS && i <= COURT_LIFT)) {
-            if (!portrait && g->page == PLAY && g->opt.guide && goal(g)->site == i &&
+            if (!portrait && g->page == PLAY && showNeedle(g) && goal(g)->site == i &&
                 dist(x - p.x, z - p.z) > 3.31f && dist(eye.x - x, eye.z - z) > 2.4f)
                 diamond(x, y + (i <= MESS_EAST ? 2.94f : 1.76f) + .061f * sinf(t * 3), z, b.color);
             continue;
         }
         if (i >= SALT_ROOST && i <= LOFT_BEACON) {
             saltLantern(g, i, (V){x, y, z});
-            if (g->page == PLAY && g->opt.guide && goal(g)->site == i &&
+            if (g->page == PLAY && showNeedle(g) && goal(g)->site == i &&
                 dist(x - p.x, z - p.z) > 3.4f)
                 diamond(x, y + 3.23f, z, 0xffd543);
             continue;
@@ -692,30 +698,30 @@ void scene(Game *g) {
             continue;
         if ((i >= WICK && i <= FOLDING_BENCH) || i == WATCH_EXIT || i == WATCH_DOOR || i == HOURGLASS || i == TIDE_STAIR ||
             i == TIDE_DOOR || (i >= SKATES && i <= WIND_SHELTER)) {
-            if (g->page == PLAY && !g->parade.active && g->opt.guide && goal(g)->site == i &&
+            if (g->page == PLAY && !g->parade.active && showNeedle(g) && goal(g)->site == i &&
                 dist(x - p.x, z - p.z) > 2.7f)
                 diamond(x, y + (i == HOURGLASS ? 2.15f : 1.57f), z, b.color);
             continue;
         }
         if (i >= WEST_DOCK && i <= DIADEM) {
-            if (g->page == PLAY && g->opt.guide && goal(g)->site == i &&
+            if (g->page == PLAY && showNeedle(g) && goal(g)->site == i &&
                 dist(x - p.x, z - p.z) > 2.71f && dist(eye.x - x, eye.z - z) > 3.37f)
                 diamond(x, y + (dock(i) ? 1.17f : i == COUNTER ? 1.86f : 3.75f), z, 0xffda62);
             continue;
         }
         if (i == EAST_CISTERN || i == WEST_CISTERN) {
             cistern(g, i);
-            if (g->opt.guide && goal(g)->site == i)
+            if (showNeedle(g) && goal(g)->site == i)
                 diamond(x, y + 2.42f, z, 0xffc548);
             continue;
         }
         if (i == CHIMES) {
-            if (g->opt.guide && goal(g)->site == i)
+            if (showNeedle(g) && goal(g)->site == i)
                 diamond(x, 1.19f, z - .19f, 0xffce38);
             continue;
         }
         if (i == HERON_RISE) {
-            if (g->opt.guide)
+            if (showNeedle(g))
                 diamond(x, y + 3.92f, z, b.color);
             continue;
         }
@@ -726,13 +732,13 @@ void scene(Game *g) {
                         rowansPost(&p, finerOn(&p, BLANKET_PLACE), finerOn(&p, ANTLER_PLACE)), .81f * fmaxf(0, sinf(t * 1.23f)),
                         footing(a, x, z, 1.982f, 1), (HartSpring){0});
                 stats.actors++;
-                if (g->opt.guide && goal(g)->site == ROWAN)
+                if (showNeedle(g) && goal(g)->site == ROWAN)
                     diamond(x, y + 3.04f, z, 0xffc346);
             }
         } else if (i >= APPLE_RED && i <= APPLE_GREEN) {
             if (!(p.apples & (1 << (i - APPLE_RED)))) {
                 windfall(x, y, z, b.color, t);
-                if (g->opt.guide && goal(g)->site == -10 && nextApple(&p) == i)
+                if (showNeedle(g) && goal(g)->site == -10 && nextApple(&p) == i)
                     diamond(x, y + 1.17f + .104f * sinf(t * 3), z, 0xffde61);
             }
         } else if (actorIndex(i) >= 0) {
@@ -753,7 +759,7 @@ void scene(Game *g) {
             if (d < 24 && showery(g))
                 neighborUmbrella(g, i, (V){x, y, z}, facing, actorHeight(i));
             stats.actors++;
-            if (!portrait && g->opt.guide && goal(g)->site == i)
+            if (!portrait && showNeedle(g) && goal(g)->site == i)
                 diamond(x, y + 2.4 + .14 * sinf(t * 3), z, 0xffce38);
         } else if (i == CHEST) {
             if (!(p.flags & FOUND)) {
@@ -813,7 +819,7 @@ void scene(Game *g) {
             if (g->page != TALK && !threadsTied(&p) && threadsOpen(&p, i))
                 diamond(x, y + 1.7f + .06f * sinf(t * 3), z + (i == DADS_HAT ? -1 : .6f), b.color);
         } else if (i == QUAVER || i == BANDSTAND) {
-            if (!portrait && g->opt.guide && goal(g)->site == i)
+            if (!portrait && showNeedle(g) && goal(g)->site == i)
                 diamond(x, y + (i == QUAVER ? 2 : 1.6f) + .06f * sinf(t * 3), z, b.color);
         } else if (i >= YEAR_WHEEL && i <= YEAR_LAST) { // You can see what each of them is
             if (g->page != TALK && (i == YEAR_WHEEL ? !yearTurns(&p) : i >= YEAR_SPOT && !yearSaw(&p, i - YEAR_SPOT)))
@@ -832,6 +838,7 @@ void scene(Game *g) {
             diamond(x, y + .55 + .17 * sinf(t * 3), z, b.color);
         }
     }
+    finishPart(mark, &costs.sites, &costs.siteTris);
     if (a == SPINE) {
         emberGateGlow(g);
         winterScene(g);
@@ -852,8 +859,11 @@ void scene(Game *g) {
         countryMotion(g);
     if (a == WINDMERE && runningCourse(p.riding) && g->page != TITLE)
         postRoad(g, t);
-    if ((!portrait || sketch) && outside(a) && g->page != TITLE && g->page != CREATE)
+    if ((!portrait || sketch) && outside(a) && g->page != TITLE && g->page != CREATE) {
+        mark = markScene();
         showWildlife(g);
+        finishPart(mark, &costs.wildlife, NULL);
+    }
     if (!portrait && outside(a) && g->page >= PLAY)
         showSignal(g);
     if (a == FIELD) {
@@ -1118,8 +1128,12 @@ void scene(Game *g) {
         cupScene(g);
     if (a == SHED_ROOM || a == SNOW_FAIR)
         drawPockets(g);
-    if (!portrait && g->page > TITLE && !g->line.active && !g->cart.active && (g->page != BRAID_PAGE || g->braid.mode == RACK_PACK))
+    if (!portrait && g->page > TITLE && !g->line.active && !g->cart.active &&
+        (g->page != BRAID_PAGE || g->braid.mode == RACK_PACK)) {
+        mark = markScene();
         partyMembers(g);
+        finishPart(mark, &costs.party, &costs.partyTris);
+    }
     if (!a) {
         amberCart(g);
         if ((p.keeper & LIFT_OPEN) || (p.watch & WATCH_GLASS))

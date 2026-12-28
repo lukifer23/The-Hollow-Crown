@@ -68,6 +68,11 @@ def probe(name, binary, direct):
 
     def report(stdout, count):
         nonlocal skipped
+        meshes, = re.findall(r"^Omitted (\d+) temporary meshes$", stdout, re.M)
+        if direct:
+            assert int(meshes) == 0
+        else:
+            assert int(meshes) > 0
         omissions = re.findall(r"^Omitted (\d+) unobserved draws$", stdout, re.M)
         if direct:
             assert not omissions

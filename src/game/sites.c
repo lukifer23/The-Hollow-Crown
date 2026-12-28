@@ -1,3 +1,5 @@
+#include "sight.h"
+#include "compass.h"
 #include "room.h"
 #include <assert.h>
 const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADIUS, false},
@@ -1891,38 +1893,49 @@ static bool movesAbout(int i) {
            (i >= SPOOR && i <= SPOOR_LAST) || (i >= SMALL_CLOUD && i < SMALL_CLOUD + SMALL_CLOUDS);
 }
 
-// First pass for the A prompt. Retain every mover and a four metre
-// margin around a stationary prompt's full reach. The list holds only
-// IDs, never a position, name, visibility decision or traveler state.
-// Preserve localSites order for ties. A dense crowd just uses the full list.
-const uint16_t *nearbySites(int area, float x, float z, int *count) {
-    static uint16_t ids[96];
-    static int last = -1, n;
-    static float centerX, centerZ;
-    const float step = 4, reach = TALK_RANGE + step + .001f;
-    if (last != area || fabsf(x - centerX) > step || fabsf(z - centerZ) > step) {
-        int total;
+// The interaction and drawing passes have separate windows. Keep all
+// movers and four extra metres on each side, so a short walk can reuse
+// the same IDs. Never cache resolved positions, names or eligibility.
+typedef struct {
+    int area, count;
+    float x, z;
+} SiteWindow;
+
+static const uint16_t *around(SiteWindow *w, uint16_t *ids, int limit, int area,
+                              float x, float z, float radius, int *count) {
+    const float step = 4, reach = radius + step + .001f;
+    if (area != w->area || fabsf(x - w->x) > step || fabsf(z - w->z) > step) {
+        int n = 0, total;
         const uint16_t *all = localSites(area, &total);
-        n = 0;
         for (int k = 0; k < total; ++k) {
             int i = all[k];
             if (!movesAbout(i) && (sites[i].area != area || fabsf(sites[i].x - x) > reach ||
                                    fabsf(sites[i].z - z) > reach))
                 continue;
-            if (n == COUNT(ids)) {
+            if (n == limit) {
                 n = -1;
                 break;
             }
             ids[n++] = i;
         }
-        centerX = x;
-        centerZ = z;
-        last = area;
+        *w = (SiteWindow){area, n, x, z};
     }
-    if (n < 0)
-        return localSites(area, count);
-    *count = n;
+    if (w->count < 0)
+        return localSites(area, count); // Never truncate a crowd.
+    *count = w->count;
     return ids;
+}
+
+const uint16_t *nearbySites(int area, float x, float z, int *count) {
+    static SiteWindow w = {.area = -1};
+    static uint16_t ids[96];
+    return around(&w, ids, COUNT(ids), area, x, z, TALK_RANGE, count);
+}
+
+const uint16_t *sceneSites(int area, float x, float z, int *count) {
+    static SiteWindow w = {.area = -1};
+    static uint16_t ids[192];
+    return around(&w, ids, COUNT(ids), area, x, z, SITE_RADIUS, count);
 }
 // Five along the back, and three in front of them. Everybody can see the stick.
 Point bandStool(int k) {
@@ -2089,6 +2102,8 @@ Site liveSite(const Game *g, int id) {
     static const char *const within[PARLORS] = {"Into the white windmill", "Into the Sock Mill", "Into the Crumb Bakery", "Into the lute maker's", "Into Raincoat Row", "Into the bookbinder's",
                                                 "Into the Three Buckets", "Into the Knock-Knock House"};
     Site s = siteNow(g, id);
+    if (g && id == DIVER_JETTY && rillWaiting(&g->p))
+        s.name = RILL_TICKET_GOAL;
     if (g && id >= WEST_FLUE && id <= BREAD_STOOL) {
         unsigned k = g->p.palace;
         if (id == BREAD_STOOL && (k & DAWN_PLATE))

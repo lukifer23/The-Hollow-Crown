@@ -1,5 +1,8 @@
+#include "level.h"
+#include "handbook.h"
 #include "fieldmagic.h"
 #include "dungeon.h"
+#include "compass.h"
 #include "interface.h"
 #include "memories.h"
 #include "conversations.h"
@@ -196,7 +199,7 @@ static void hudPlay(Game *g) {
         bool crest = g->fight.action.dive.crest;
         rect(14, 105, 156, 32, INK, 221);
         label(21, 108, 0, crest ? TEAL : GOLD, "%s", crest ? "Kestrel   +9" : "Kestrel");
-    } else if (g->opt.guide && canDive(g) && !g->notice) {
+    } else if (storyGuide(g) && canDive(g) && !g->notice) {
         bool ready = g->energy >= DIVE_COST, crest = ready && atCrest(g);
         rect(14, 105, 163, 32, crest ? 0x12615c : INK, 225);
         label(23, 108, 0,
@@ -230,12 +233,12 @@ static void hudPlay(Game *g) {
     }
     if (g->parade.active)
         paradeHUD(g);
-    else if (g->opt.guide && (p.area == HOME || p.area == INN) && areaPin(g) < 0 && !g->arrived) {
+    else if (storyGuide(g) && (p.area == HOME || p.area == INN) && !g->pin && !g->arrived && g->p.guideChoice < GUIDE_PATHFINDER) {
         rect(199, 12, 428, 36, INK, 211);
         label(-413, 18, 0, CREAM, "%s",
               p.area == INN ? "Copper Kettle   /   Cook at the fire"
                             : "R1   Decorate       Loom   Rugs and colors");
-    } else if ((g->opt.guide || guidedTravel(g) || g->arrived) && !combatBanner(g) && !seekingDawn(&p) &&
+    } else if ((showNeedle(g) || g->arrived) && !combatBanner(g) && !seekingDawn(&p) &&
                (g->pin || g->arrived || !outside(p.area) || runningCourse(p.riding) ||
                 !completed(&p, p.tracked))) {
         const Task *q = goal(g);
@@ -251,19 +254,19 @@ static void hudPlay(Game *g) {
         Point pt;
         float d;
         if (guideTurn(g, &pt, &d)) {
-            int mark=nearbyPlace(g);
-            if ((g->target >= 0 && g->target == q->site) ||
-                (q->site == HART_TARGET && !followsLane(&p) && p.garland != WAKING_WOOD &&
-                 mark == garlandMark(&p)) ||
-                (q->site == POT_TARGET && mark == potteryLead(&p)) ||
-                (q->site == LINE_TARGET && mark == lineLead(&p)) ||
-                (q->site == CLASS_TARGET && mark == classLead(&p)) ||
-                (q->site == ROAD_TARGET && mark == roadLead(&p)) ||
-                (q->site == WORKS_TARGET && (mark == SPLIT_MILL || mark == FOUNTAIN_HEAD)))
-                label(-571, 18, 0, TEAL, "Here");
+            bool ready = atPrompt(g, q->site);
+            if (ready || atLandmark(g, q->site))
+                label(-571, 18, 0, TEAL, "%s",
+                      p.guideChoice == GUIDE_HAND && ready && canPrompt(g) ? "Press A" : "Here");
             else {
-                needle(remainderf(atan2f(pt.x-p.x,pt.z-p.z)-p.yaw,2*PI));
-                label(-585,18,0,GOLD,"%.0fm",fmaxf(1,d));
+                float angle = remainderf(atan2f(pt.x - p.x, pt.z - p.z) - p.yaw, 2 * PI);
+                needle(angle);
+                static const char *const turns[] = {"", "Back", "Right", "Left"};
+                int turn = whichTurn(angle);
+                if (p.guideChoice >= GUIDE_PATHFINDER && g->guide.found && turn != WALK_ON)
+                    label(-584, 18, 0, GOLD, "%s", turns[turn]);
+                else
+                    label(-585, 18, 0, GOLD, "%.0fm", fmaxf(1, d));
             }
         }
     }
@@ -379,7 +382,7 @@ static void hudPlay(Game *g) {
     } else if (nearbyPlace(g)>=0) {
         const Waymark *m=waymarks+nearbyPlace(g);
         panel(100,401,440,44);
-        label(-320,411,0,GOLD,"A    %s",m->name);
+        label(-320,411,0,GOLD,"A    %s",arrivedPlace(g) >= 0 ? "Look closer" : m->name);
     } else if (g->y<.3f && !g->gait.gliding && canTradeOutside(&p)) {
         panel(100,401,440,44);
         label(-320,411,0,GOLD,"A    Trade with Tippet");
@@ -394,12 +397,12 @@ static void hudPlay(Game *g) {
     } else if (nearbySign(g) >= 0) {
         panel(86, 401, 468, 44);
         label(-320, 411, 0, GOLD, "A    Road signs   /   %s", signs[nearbySign(g)].name);
-    } else if (g->opt.guide && !g->y && onLily(&p)) {
+    } else if (storyGuide(g) && !g->y && onLily(&p)) {
         panel(79, 401, 482, 44);
         label(-320, 411, 0, GOLD, "%s",
               g->opt.assist ? "Up   Line up      Hold forward and Y"
                             : "Face downhill    Hold forward and Y");
-    } else if (g->opt.guide && !g->y && p.area == FIELD && railBlocks(p.x, p.z, 1.39f, 0) &&
+    } else if (storyGuide(g) && !g->y && p.area == FIELD && railBlocks(p.x, p.z, 1.39f, 0) &&
                !g->notice) {
         panel(72,401,496,44);
         label(-320,411,0,TEAL,"%s",p.riding ? "Ride straight at the rail to jump"
@@ -411,12 +414,12 @@ static void hudPlay(Game *g) {
     } else if (g->fight.ring && g->fight.newBow && !g->notice) {
         rect(84, 428, 472, 36, INK, 225);
         label(-320, 434, 0, TEAL, "Kingfisher   /   Full draws can hit two foes!");
-    } else if (g->opt.guide && onDisk(&p) && !g->notice && !g->fight.ring && !g->attack) {
+    } else if (storyGuide(g) && onDisk(&p) && !g->notice && !g->fight.ring && !g->attack) {
         rect(54, 428, 532, 36, INK, 211);
         const char *help = !p.weapon ? "Find Talla at the forge for a bow"
                            : g->opt.assist && !signalAim(g)
                                ? "Hold L1, tap Up to face the brass bird"
-                               : "Hold L1 + R2    /    Release R2 on blue";
+                               : "Hold L1 + R2   /   Let go of R2 at full draw";
         label(-320, 434, 0, CREAM, "%s", help);
     } else if (p.area == FIELD && g->tick < 420 && !p.flags && !p.tracked && !p.tales) {
         rect(96, 430, 448, 35, INK, 211);
@@ -733,6 +736,14 @@ void hud(Game *g) {
     case TRAVELS:
         travelsPanel(g);
         break;
+    case MY_GUIDE:
+        personalGuide(g);
+        break;
+    case MY_TRIP:
+    case TRIP_CLUE:
+    case TRIP_STEP:
+        tripPanel(g);
+        break;
     case RECAP:
         recapPanel(g);
         break;
@@ -822,27 +833,14 @@ void hud(Game *g) {
         rect(24, 292, 592, 2, GOLD, 245);
         rect(24, 293, 4, 44, GOLD, 240);
         rect(612, 293, 4, 44, GOLD, 240);
+        char receipt[72];
+        if (talkReceipt(g, receipt, sizeof receipt)) {
+            int w = textWidth(receipt, 0);
+            panel(591 - w, 16, w + 28, 41);
+            label(605 - w, 25, 0, CREAM, "%s", receipt);
+        }
         icon(41, 302, 28, I_SUN, GOLD);
-        const char *speaker = g->dialog >= FIRST_GUEST && g->dialog < FIRST_GUEST + INN_GUESTS && innVisitor(&g->p, g->dialog - FIRST_GUEST) >= 0
-                                  ? innFriends[innVisitor(&g->p, g->dialog - FIRST_GUEST)].name
-                                  : liveSite(g, g->dialog).name;
-        if (g->dialog == HIGH_RELAY && (p.knock & HEARD_SEDGE))
-            speaker = "Sedge  /  Drowned March";
-        else if (g->dialog >= ROOST_BED && g->dialog < ROOST_BED + ROOST_GUESTS)
-            speaker = roostName(g->dialog - ROOST_BED);
-        else if (g->dialog == ROOST_DOOR)
-            speaker = "The Dragon House";
-        else if (g->dialog == BED && roostBuilt(&p))
-            speaker = "In the morning";
-        else if (g->dialog >= ROOST_TABLE && g->dialog <= ROOST_BOOK)
-            speaker = (const char *[]){"The breakfast tray", "The warm brush", "The story book"}[g->dialog - ROOST_TABLE];
-        else if (g->dialog == ROOST_GUESTBOOK)
-            speaker = "The guest book";
-        else if (g->dialog == COPY_BELL)
-            speaker = "The glass drum";
-        else if (g->dialog == REED_BELL)
-            speaker = "The reed pipe";
-        label(80, 298, 1, GOLD, "%s", speaker);
+        label(80, 298, 1, GOLD, "%s", talkHeading(g));
         if (canDiscuss(&p, g->dialog))
             label(450, 303, 0, TEAL, "R1   Questions");
         paragraph(g->msg, 40, 344, 560, CREAM);
@@ -863,10 +861,18 @@ void hud(Game *g) {
         else if (g->dialog == WICK && p.secondFire)
             label(280, 444, 0, TEAL, "A  See the city      B  Step away");
         else if (g->dialog == HEALER) {
-            if (p.nightlight) {
-                icon(43, 413, 25, I_CHECK, TEAL);
-                label(76, 414, 0, TEAL, "Tor's Window complete    /    %s",
-                      kinds[lampKind(&p)].name);
+            if (g->wild.ivi != IVI_CHAT) {
+                icon(43, 417, 25, g->wild.ivi == IVI_DRAGONS ? I_BOOK : I_CHECK, TEAL);
+                if (g->wild.ivi == IVI_CLOAK)
+                    label(76, 418, 0, TEAL, "Mosscloak    /    Select then Left twice");
+                else if (g->wild.ivi == IVI_DRAGONS)
+                    label(76, 418, 0, TEAL, "New story    /    Six Kinds of Dragon");
+                else if (g->wild.ivi == IVI_STEPS)
+                    label(76, 418, 0, TEAL, "Four Pages for Ivi    /    Soft step learned");
+                else
+                    label(76, 418, 0, TEAL, "%s    /    %s",
+                          g->wild.ivi == IVI_LAMP ? "Tor's Window complete" : "Tor's lamp",
+                          kinds[lampKind(&p)].name);
             }
             label(274, 444, 0, TEAL, "%s",
                   p.nightlight ? "Y   Change lamp     A   OK" : "Y   Tor's window     A   OK");
@@ -897,12 +903,13 @@ void hud(Game *g) {
         travelerName(&p, who);
         playedTime(&p, time, sizeof time);
         snprintf(journey, sizeof journey, "%s%sLv %d     %s", who, *who ? "     " : "",
-                 1 + p.xp / 50, time);
+                 travelerLevel(&p), time);
         int width = textWidth(journey, 0) + 28;
         if (width < 404)
             width = 404;
         panel(320 - width / 2, 78, width, 360);
-        label(-320, 395, 0, TEAL, "X  Quests   Y  Story   L1  World   R1  Trips");
+        label(-320, 384, 0, GOLD, "R2   What was I doing?");
+        label(-320, 409, 0, TEAL, "X  Quests   Y  Story   L1  World   R1  Trips");
         label(-320, 88, 1, GOLD, "%s", places[p.area].name);
         label(-320, 122, 0, TEAL, "%s", journey);
         const char *items[] = {"Resume",   "What shall I do next?", "Field notes",             "Save now",
@@ -919,7 +926,7 @@ void hud(Game *g) {
         panel(88, 6, 464, 468);
         label(-320, 10, 1, GOLD, "Settings");
         const char *keys[] = {
-            "Difficulty",      "Guidance",      "Aim assist", "Look speed", "Invert vertical",
+            "Difficulty",      "Default guide",      "Aim assist", "Look speed", "Invert vertical",
             "Master volume",   "Music",         "Effects",    "3D width",   "Performance",
             "Stick dead zone", "Steady camera", "Camera view", "Running",
             "Camera turns itself"};
@@ -953,7 +960,9 @@ void hud(Game *g) {
                                                                     : b);
         }
         rect(104, 440, 432, 1, GOLD, 120);
-        label(-320, 445, 0, CREAM, "Left / Right   Change       B   Save and back");
+        label(-320, 445, 0, CREAM, "%s", g->shelf.settings
+              ? "Left / Right   Change       B   Save and back"
+              : "Left / Right  Change   Y  My guide   B  Save and back");
         break;
     }
     case PAD_CHECK: {
@@ -994,25 +1003,25 @@ void hud(Game *g) {
             flightControls();
             break;
         }
-        panel(56, 43, 528, 396);
-        label(-320, 58, 1, GOLD, "Field notes");
-        const char *lines[] = {"Left stick / WASD    Move      L2 / Shift    Run",
-                               "Right stick / Mouse    Look      Up    Recenter",
-                               p.secondFire ? "A / E    Use     Y    Jump    Hold Y to glide"
-                                            : "A / E    Talk or use       Y / Space    Jump",
-                               "X / Click    Attack        B / Q    Dodge",
-                               "L1 / F    Block        R1 / R    Magic",
-                               "R2 / Right click    Bow      Down    Quick item",
-                               "L1 + R2 / F + C    Draw        Let go of R2",
-                               p.sunhart & COURIER ? "Hold Up    Ride       B / Q    Dismount"
-                                                   : "Left / Right    Change weapon",
-                               "Select / Tab    Journal      Start / Esc    Pause",
-                               "B / Q    Back        Enter    Confirm",
-                               "Click a stick / H    What shall I do next?"};
-        for (int i = 0; i < COUNT(lines); i++)
-            label(83, 96 + 27 * i, 0, i == COUNT(lines) - 1 ? GOLD : CREAM, "%s", lines[i]);
-        if (p.sunhart & COURIER)
-            label(83, 395, 0, TEAL, "Left / Right    Change weapon");
+        FieldInk ink;
+        FieldLeaf leaf = fieldLeaf(&p, g->row, &ink);
+        panel(17, 16, 606, 448);
+        icon(40, 38, 32, I_BOOK, GOLD);
+        label(86, 29, 1, GOLD, "%s", leaf.title);
+        label(506, 44, 0, TEAL, "%d  /  %d", g->row + 1, fieldLeaves(&p));
+        rect(40, 85, 558, 2, 0x435370, 255);
+        for (int i = 0; i < NOTE_ROWS; ++i) {
+            FieldLine line = leaf.lines[i];
+            if (!line.name)
+                break;
+            int y = 102 + i * 38;
+            if (!(i & 1))
+                rect(34, y - 5, 572, 34, 0x2d405e, 187);
+            label(45, y, 0, TEAL, "%s", line.name);
+            label(247, y, 0, CREAM, "%s", line.use);
+        }
+        rect(40, 408, 558, 2, 0x435370, 255);
+        label(-320, 423, 0, GOLD, "L1   Back a page      R1   Next page      B   Pause");
         break;
     }
     case CHOICE:

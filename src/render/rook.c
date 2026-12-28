@@ -66,7 +66,7 @@ void rook(const Enemy *e, V pos, float time) {
     float spread = .886f + .047f * breath + .114f * open - .334f * throw - .276f * bow;
     for (int i = 0; i < 9; i++)
         rotateJoint(p + VANE0 + i, p + HULL, (V){0, 1.164f, -.637f}, -.17f - .247f * throw,
-                    .015f * (i - 4), .357f * (i - 4) * spread);
+                    .004f * (i - 4), .357f * (i - 4) * spread);
     for (int i = 0; i < 2; i++) {
         int s = i ? 1 : -1;
         float step = speed * s * sinf(e->walk);

@@ -189,6 +189,11 @@ void sparWalk(void) {
     assert(g.p.badges == GRADUATED && !g.p.bestBout);
     use(HOURGLASS);
     assert(g.bout.running);
+    TripNote note;
+    tripNote(&g, false, &note);
+    assert(!note.free && strstr(note.title, "rematch"));
+    nextFootstep(&g, &note);
+    assert(strstr(note.body, "Sunsteel"));
     mark("timer");
     shoot(SHOT);
     assert(g.bout.marks == AIM_MARK);
@@ -196,6 +201,8 @@ void sparWalk(void) {
     look(0, 1.5f, .176f);
     sunfall(false);
     assert(g.bout.marks == (AIM_MARK | CUT_MARK));
+    nextFootstep(&g, &note);
+    assert(strstr(note.body, "L1") && strstr(note.body, "X"));
     blockWing(true);
     shoot(R);
     assert(!g.bout.running && g.p.bestBout && g.p.hp == 100);

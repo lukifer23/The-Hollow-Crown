@@ -99,7 +99,7 @@ bool companyBlocks(const Save *p, int area, float x, float z, float r) {
 }
 static void reward(Game *g, int coins, int xp) {
     Save *p = &g->p;
-    p->gold = p->gold + coins > 9999 ? 9999 : p->gold + coins;
+    giveCoins(g, coins);
     gainExperience(p, xp);
     g->save = 1;
     g->sound = CHIME;
@@ -443,7 +443,7 @@ static const char *housemate(Game *g) {
     if (!(p->company & GIFT_TODAY)) {
         bool gave = who == 0 ? changeStock(p, SUPPER, 1) : who == 1 ? changeStock(p, SUN_TEA, 1) : true;
         if (who == 2)
-            p->gold = p->gold > 9996 ? 9999 : p->gold + 3;
+            giveCoins(g, 3);
         p->company |= GIFT_TODAY;
         g->save = 1;
         g->sound = CHIME;

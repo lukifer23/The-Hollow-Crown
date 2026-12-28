@@ -1,3 +1,4 @@
+#include "earnings.h"
 #include "game.h"
 
 bool knowsFrost(const Save *p) {
@@ -122,20 +123,6 @@ static const char *stones(Game *g, unsigned bit, const char *closed, const char 
     g->sound = FROST_SOUND;
     return open;
 }
-static const char *found(Game *g, unsigned bit, int coins, int item, int count, const char *line,
-                         const char *empty) {
-    Save *p = &g->p, next = *p;
-    if (p->frost & bit)
-        return empty;
-    if (!changeStock(&next, item, count))
-        return "There's something good in here, but your bag is full. It'll keep.";
-    next.frost |= bit;
-    next.gold = next.gold + coins > 9999 ? 9999 : next.gold + coins;
-    *p = next;
-    g->save = 1;
-    g->sound = CHIME;
-    return line;
-}
 const char *frostVisit(Game *g, int site) {
     Save *p = &g->p;
     switch (site) {
@@ -160,7 +147,7 @@ const char *frostVisit(Game *g, int site) {
                       "You breathe out and say please. Tock, tock, tock! Seven white stones come "
                       "up, one behind the other. There's a little court back there.");
     case COURT_CHEST:
-        return found(g, COURT_FIND, 22, SKY_GLASS, 1,
+        return takeHoard(g, &g->p.frost, COURT_FIND, 22, SKY_GLASS, 1,
                      "A tin box under a bench. 22 coins, some sky glass and a note. 'If you can "
                      "read this, the ferrymen taught you. Sit down. It's quiet here.'",
                      "A bench, an empty tin and the sound of water. It's still quiet here.");
@@ -172,7 +159,7 @@ const char *frostVisit(Game *g, int site) {
                       "Out goes your breath. Tock, tock, tock, tock, tock. Five stones. A frog "
                       "climbs onto the third at once, as if it had been waiting.");
     case ISLET_CHEST:
-        return found(g, ISLET_FIND, 28, NECTAR, 1,
+        return takeHoard(g, &g->p.frost, ISLET_FIND, 28, NECTAR, 1,
                      "A wax jar, tied with ribbon. 28 coins and a bottle of cordial. 'For the "
                      "warden on the late shift. You're doing very well.'",
                      "The jar is empty. The frog has moved in, and has hung up the ribbon.");

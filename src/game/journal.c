@@ -1,3 +1,4 @@
+#include "compass.h"
 #include "memories.h"
 #include "challenges.h"
 static const Task steps[][4] = {{{FAVOR, SHEPHERD, "Bring a bloom to Len"},
@@ -80,6 +81,8 @@ const char *questTitle(int i) {
 
 static const Task tieBoat = {0, ROW_BOAT, "Tie up by the boards"};
 
+static const Task retreat = {0, EXIT, "Climb to daylight"};
+
 static const Task *storyStep(const Game *g, int quest) {
 
     static const Task stones[] = {{0, MOON, "Read the three stones"},
@@ -87,7 +90,6 @@ static const Task *storyStep(const Game *g, int quest) {
                                   {0, SUN, "Find the last light"}};
     static const Task keeper = {0, -7, "Defeat the brass keeper"};
     static const Task hatch = {HATCH, NEST, "Listen to the nest"};
-    static const Task retreat = {0, EXIT, "Climb to daylight"};
     static const Task doors[] = {{0, RETURN, "Leave the inn"}, {0, LEAVE, "Leave your cottage"}};
     static const Task bloom = {0, -3, "Gather a starbloom"};
     const Save *p = &g->p;
@@ -334,9 +336,10 @@ void leadQuest(Game *g, int id) {
 }
 
 int nextQuest(const Save *p, int current) {
-    int n = journalCount(p), row = journalRow(p, current);
+    StoryPages book = bookPages(p);
+    int n = pageCount(book), row = pageRow(book, current);
     for (int i = 1; i <= n; i++) {
-        int id = journalId(p, (row + i) % n);
+        int id = pageAtRow(book, (row + i) % n);
         if (!completed(p, id))
             return id;
     }
@@ -346,11 +349,11 @@ static const Task *errand(const Game *g) {
     static const Task pinned = {0, -4, "Reach the marked place"};
     if (runningCourse(g->p.riding))
         return localTask(g, Q_RIDE);
-    if (workSlot(g) >= 0 && (outside(g->p.area) || g->p.area == OWLHOLD || g->p.area == CHOIR ||
-                             g->p.area == ROADHOUSE || g->p.area == EMBERFALL || g->p.area == LISTENING_MINE ||
-                             g->p.area == UNDERDEEP || g->p.area == PILLOW || g->p.area == GLASS_COAST || g->p.area == TIDE_CAVES || g->p.area == OBSERVATORY ||
-                             aboardShip(g->p.area) || g->p.area == NURSERY || g->p.area == DROWNED_STAGE || g->p.area == WEIGH_HOUSE || g->p.area == DRILL_YARD || g->p.area == WEST_ROOM || g->p.area == KINGS_REST || g->p.area == LONG_HALL || g->p.area == SUN_LOFT || g->p.area == ROUND_ROOM || g->p.area == SUN_STORE || houseOf(g->p.area) >= 0 || callOf(g->p.area) >= 0 || ownRoom(g->p.area) ||
-                             signedDanger(g->p.area)))
+    if (arrivedPlace(g) >= 0)
+        return &pinned;
+    int here = g->p.area;
+    bool network = routed(here) || here == HOME || here == INN;
+    if (workSlot(g) >= 0 && network)
         return workTask(g, workSlot(g));
     // Somebody in one of the old rooms under the vale. Their way down is a
     // story's, not a road, and a visit already knows it.
@@ -367,10 +370,18 @@ static const Task *errand(const Game *g) {
         return spot;
     if (wildPin(g) >= 0)
         return wildTask(g);
-    if (areaPin(g) >= 0 && (routed(g->p.area) || g->p.area == HOME || g->p.area == INN) && g->p.area != areaPin(g))
-        return areaWay(g->p.area, areaPin(g));
-    if (guidedTravel(g) && outside(g->p.area))
-        return g->p.area == FIELD ? &pinned : roadTo(g->p.area, FIELD);
+    // Never borrow a different story's errand on the way out of a room.
+    // The earlier chambers have their own return to the Brindlewick bell,
+    // including the option of leaving the Vault with its puzzle unfinished.
+    if (guidedTravel(g)) {
+        if (!network && here != KITE_SEA)
+            return here == VAULT ? &retreat : questStep(g, Q_BELL);
+        int area = areaPin(g);
+        if (network && area >= 0 && here != area)
+            return areaWay(here, area);
+        if (network && area < 0)
+            return here == FIELD ? &pinned : areaWay(here, FIELD);
+    }
     if (g->p.riding && !g->pin && g->p.area == FIELD &&
         ((g->p.tracked == Q_TOR && !g->p.hillside) ||
          (g->p.tracked == Q_POTS && chapter(&g->p, Q_POTS)->task.site == CRAB_TARGET))) {
@@ -629,6 +640,12 @@ const char *hintFor(const Game *g, int quest) {
     if (p->area == KITE_SEA)
         return quest == Q_SKY ? skyChapter(p)->hint
                               : "Hold Down for one second to take Rime back to the White Spine.";
+    // The high mail route shares this stretch with Three Little Suns.
+    // After even one glide, north may point straight into the bank.
+    if (p->area == SPINE && (quest == Q_RIME || quest == Q_SKY) &&
+        (p->iceStop || p->suns) && winterChapter(p)->task.site == SKATES)
+        return "Go back to the pier on the south bank. Press A to skate again. Y shows a glide "
+               "from where you stopped. X takes you to the start. You keep the suns.";
     if (p->area == SPINE && quest == Q_SKY)
         return p->snow & RANG_GONG ? skyChapter(p)->hint : winterChapter(p)->hint;
     if (p->area == TRAINING && quest != Q_FEN)
@@ -675,7 +692,7 @@ const char *hintFor(const Game *g, int quest) {
     if (quest == Q_WILD && outside(p->area)) {
         if (p->riding && unseenKind(p) < IVI_PAGES)
             return "Ride to the habitat, then press B to dismount. Stand still facing the animal "
-                   "and hold L1 or F to draw.";
+                   "and hold L1 to draw.";
         return pages(p)->hint;
     }
     if (quest == Q_RIDE && p->area == WINDMERE) {
@@ -775,7 +792,7 @@ const char *hintFor(const Game *g, int quest) {
 
 const char *questStory(const Game *g, int quest) {
     const Save *p = &g->p;
-    if (hasPage(activeLeads(p), quest))
+    if (hasLead(p, quest) && hasPage(activeLeads(p), quest))
         return leadText(quest);
     const Chapter *c = chapter(p, quest);
     if (quest == Q_SKY && p->area == SPINE && !(p->snow & RANG_GONG))
@@ -794,11 +811,14 @@ const char *questStory(const Game *g, int quest) {
             return "Reed taught the flood lantern to shine again. The bell sends its warmth to "
                    "anyone nearby.";
         if (p->flags & REED)
-            return "A tiny map inside Reed's collar shows a lamp on the riverbank. It needs two "
-                   "starblooms.";
+            return p->herbs >= 2
+                       ? "You have both starblooms. Reed's map shows a lamp on the bank west of her burrow in Hearthvale."
+                   : p->herbs
+                       ? "Reed's map shows a lamp on the riverbank in Hearthvale. You have one starbloom. The lamp needs two."
+                       : "A tiny map in Reed's collar shows a lamp on the riverbank in Hearthvale. It needs two starblooms.";
         if (p->flags & FAVOR)
-            return "Len's lambs are safe. At the fishing spot, walk west along the bank. Look for "
-                   "long ears and a little brass collar.";
+            return "Len's lambs are safe. In Hearthvale, walk west along the bank from the fishing spot. "
+                   "Look for long ears and a little brass collar.";
         return "Three lambs wandered into the hills at dawn. All came back trembling. The shepherd "
                "needs a starbloom to settle them.";
     }
@@ -950,6 +970,11 @@ static bool locate(const Game *g, Point *to, bool crossing, const Task *task, bo
         if(crossing) guideCrossing(p,to);
         return true;
     }
+    if (id == -4 && arrivedPlace(g) >= 0) {
+        const Waymark *m = waymarks + arrivedPlace(g);
+        *to = (Point){m->x, m->z};
+        return true;
+    }
     if (id == -4 && flagIndex(g) >= 0 && p->area == FIELD) {
         *to = flagPoint(p, flagIndex(g));
         if (crossing)
@@ -1099,8 +1124,38 @@ int mapLandmark(const Save *p, int row) {
             return i;
     return -1;
 }
-// A completed page can show the local map without taking the needle
-// away from a different journey. Keep its place through the world map.
+// The local map belongs to the traveler. The page is just a bookmark,
+// even if the story is unfinished or names a different part of the world.
+static void chapterMap(Game *g) {
+    g->mapChapter = g->row + 1;
+    g->page = MAP;
+    g->desk.mode = ATLAS_CLOSED;
+    g->peopleChart = false;
+    g->chartPan = 0;
+    g->regionChart = g->p.area == FIELD && dist(g->p.x, g->p.z - 25) > 58;
+    g->row = g->p.area == KITE_SEA ? g->flight.goal : 0;
+}
+
+// Only an explicit choice in the book, the notices or the ideas can
+// replace the active pin. pinDirection also records a saved detour ending.
+void followChapter(Game *g, bool map) {
+    int id = g->row;
+    if (completed(&g->p, id))
+        return;
+    bool changed = g->p.tracked != id;
+    trackQuest(g, id);
+    if (changed)
+        g->save = 1;
+    if (map) {
+        chapterMap(g);
+        showJourney(g);
+    } else {
+        g->page = PLAY;
+        note(g, runningCourse(g->p.riding) && id != Q_RIDE
+                    ? "Following after Rowan's run" : "Following this quest");
+    }
+}
+
 void backToChapter(Game *g) {
     g->page = BOOK;
     g->bookTab = QUESTS;
@@ -1176,7 +1231,7 @@ void journalInput(Game *g, Cmd c) {
             }
             return;
         }
-        if (places[g->p.area].underground || g->p.area == TRAINING || g->p.area == SCHOOLROOM) {
+        if (ownMap(g->p.area) || g->p.area == TRAINING) {
             if (h & B) {
                 backToChapter(g);
                 return;
@@ -1184,9 +1239,14 @@ void journalInput(Game *g, Cmd c) {
             int rows = mapRows(g);
             g->row = (g->row + rows + d) % rows;
             if (h & A) {
-                int i = mapSpot(g, g->row);
-                if (i >= 0)
-                    markSpot(g, i);
+                if (!g->row) {
+                    if (g->pin)
+                        pinDirection(g, 0);
+                } else {
+                    int i = mapSpot(g, g->row);
+                    if (i >= 0)
+                        markSpot(g, i);
+                }
                 g->page = PLAY;
             }
             return;
@@ -1294,14 +1354,15 @@ void journalInput(Game *g, Cmd c) {
         handleFriends(g, c);
         return;
     }
-    int n = g->bookTab == QUESTS   ? journalCount(&g->p)
-            : g->bookTab == SKILLS ? SKILL_COUNT + (g->p.club & IN_CLUB ? TRADES : 0)
-                                   : weaponCount(&g->p);
     if (g->bookTab == QUESTS) {
-        int row = journalRow(&g->p, g->row);
-        g->row = journalId(&g->p, row < 0 ? 0 : (row + d + n) % n);
-    } else
+        StoryPages book = bookPages(&g->p);
+        int row = pageRow(book, g->row), n = pageCount(book);
+        g->row = pageAtRow(book, row < 0 ? 0 : (row + d + n) % n);
+    } else {
+        int n = g->bookTab == SKILLS ? SKILL_COUNT + (g->p.club & IN_CLUB ? TRADES : 0)
+                                     : weaponCount(&g->p);
         g->row = (g->row + d + n) % n;
+    }
     if (d)
         g->hint = 0;
     if (g->bookTab == QUESTS) {
@@ -1339,6 +1400,12 @@ void journalInput(Game *g, Cmd c) {
         }
         if (h & Y)
             g->hint = !g->hint;
+        // Reading wins a simultaneous A/X press. The board has its own
+        // explicit "Map + follow" action, so it never needs a chord.
+        if (h & A) {
+            chapterMap(g);
+            return;
+        }
         if ((h & X) && completed(&g->p, g->row)) {
             int next = nextQuest(&g->p, g->row);
             if (next >= 0) {
@@ -1354,31 +1421,8 @@ void journalInput(Game *g, Cmd c) {
             }
             return;
         }
-        // A on a finished page opens the local map. It must not erase a
-        // live destination or reinstate an already-delivered Fox task.
-        if ((h & (X | A)) && !completed(&g->p, g->row)) {
-            bool changed = g->p.tracked != g->row;
-            // Reopening the map on the current page is a read. X is the
-            // explicit request to leave a personal route and follow a quest.
-            if (changed || (h & X)) {
-                trackQuest(g, g->row);
-                if (changed)
-                    g->save = 1;
-            }
-        }
-        if (h & A) {
-            g->mapChapter = g->row + 1;
-            g->page = MAP;
-            g->desk.mode = ATLAS_CLOSED;
-            g->peopleChart=false;
-            g->chartPan=0;
-            g->regionChart=g->p.area==FIELD && dist(g->p.x,g->p.z-25)>58;
-            g->row = g->p.area == KITE_SEA ? g->flight.goal : 0;
-        } else if (h & X) {
-            g->page = PLAY;
-            note(g, runningCourse(g->p.riding) && g->row != Q_RIDE
-                        ? "Following after Rowan's run" : "Following this quest");
-        }
+        if (h & X)
+            followChapter(g, false);
     } else if (g->bookTab == SKILLS && (h & Y) && keepsakes(&g->p)) {
         openKeepsakes(g);
     } else if (g->bookTab == SKILLS && (h & A) && g->row >= SKILL_COUNT) {

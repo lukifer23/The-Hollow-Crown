@@ -12,6 +12,7 @@ int discipline(int id);
 int mastery(const Save *p, int id);
 int teaHealing(const Save *p);
 void gainExperience(Save *p, int xp);
+int gainCoins(Save *p, int amount);
 
 // Socket values are stable even if the journal order changes.
 enum Sunmark {

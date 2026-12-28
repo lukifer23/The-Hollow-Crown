@@ -140,6 +140,21 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
                (lower, 4, lower, 4), (lower, 4, stamps, 2)]
     future = [(stamps, 1 << 14), (lower, 1 << 30), (upper, 1 << 31),
               (stamps + 1, 1), (lower + 1, 1), (upper + 1, 1)]
+    # A zero word must be absent. Reserved choices protect newer records.
+    directions = 0x2000af
+    run(directory, 'shareGuide')
+    mine = b.read_bytes()
+    assert signed(mine[:-4]) == mine and a.read_bytes() == trip
+    assert len(mine) == len(trip) + 8 and unpack_from('<II', mine, len(mine)-12) == (directions, 4)
+    assert unpack_from('<I', mine, 12)[0] == 221
+    print("PASS separate guide choices, unchanged previous bank, eight extra bytes on the sled")
+    broken += [(directions, 0), (directions, 1, directions, 2), (directions, 4, stamps, 1)]
+    future += [(directions, n) for n in (5, 6, 7, 8, 0xffffffff)]
+    future.append((directions + 1, 1))
+    friend = 0x2000b1
+    broken += [(friend, 0), (friend, 1, friend, 3), (friend, 2, directions, 1), (friend, 4)]
+    future += [(friend, n) for n in (5, 6, 255, 256, 0xffffffff)]
+    future.append((friend + 1, 1))
     for pairs in broken + future:
         bad = signed(plain[:-4] + pack('<' + 'I' * len(pairs), *pairs))
         b.write_bytes(bad)

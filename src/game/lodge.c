@@ -309,12 +309,12 @@ static void emptyTill(Game *g) {
         note(g, p->inn & INN_OPENED ? "No whole coins in the till yet" : "Mend any three things to open");
         return;
     }
-    if (p->gold == 9999) {
+    if (p->gold == MAX_COINS) {
         note(g, "Purse full. The till will wait.");
         return;
     }
-    if (n > 9999 - p->gold)
-        n = 9999 - p->gold;
+    if (n > MAX_COINS - p->gold)
+        n = MAX_COINS - p->gold;
     p->innTill -= n * DAY_TICKS;
     p->gold += n;
     char text[64];
@@ -594,14 +594,13 @@ const char *innVisit(Game *g, int site) {
         note(g, innTitle(p));
         return NULL;
     case CELLAR_CASK: {
-        Save next = *p;
         if (p->inn & CELLAR_HOARD)
             return "An empty cask. It smells of apples, all the way to the back.";
-        if (!changeStock(&next, NECTAR, 1))
-            return "There's something good in here, but your bag is full. It'll keep.";
-        next.inn |= CELLAR_HOARD;
-        next.gold = next.gold + 30 > 9999 ? 9999 : next.gold + 30;
-        *p = next;
+        const char *wait = packFind(p, 30, NECTAR, 1,
+                                    "There's something good in here, but your bag is full. It'll keep.");
+        if (wait)
+            return wait;
+        p->inn |= CELLAR_HOARD;
         g->save = 1;
         g->sound = CHIME;
         return "30 coins in a sock and a bottle of cordial. A label says 'For a rainy day. H.' It rained and rained, and Hettie never came down.";
@@ -660,7 +659,7 @@ void cellarWon(Game *g, int n) {
             if (g->fight.shots[i].owner >= 0)
                 g->fight.shots[i].left = 0;
         gainExperience(p, 50);
-        p->gold = p->gold > 9959 ? 9999 : p->gold + 40;
+        giveCoins(g, 40);
         g->sound = DEEP_BELL;
         snprintf(line, sizeof line, "Best pot on the road");
         appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);
@@ -669,7 +668,7 @@ void cellarWon(Game *g, int n) {
         p->inn |= pan ? SAW_SKILLET | BEAT_SKILLET : SAW_POTLING | BEAT_POTLING;
         bookmark(g, pan ? LEAF_SKILLET : LEAF_POTLING);
         gainExperience(p, 3);
-        p->gold = p->gold < 9999 ? p->gold + 1 : 9999;
+        giveCoins(g, 1);
         g->sound = CHIME;
         snprintf(line, sizeof line, "%s goes back on its hook", encounters[n].name);
         appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);

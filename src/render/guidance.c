@@ -1,3 +1,4 @@
+#include "compass.h"
 #include "interface.h"
 
 // Reuse the walking line from the compass. A village inset shows only
@@ -6,8 +7,8 @@ bool mapTrail(Game *g, int (*mx)(float), int (*my)(float), bool local) {
     Point a = {g->p.x, g->p.z}, b;
     float length;
     const GuidePath *t = &g->guide;
-    if ((!g->opt.guide && !guidedTravel(g)) || !guideTurn(g, &b, &length) || !t->found ||
-        (g->target >= 0 && goal(g)->site == g->target))
+    if (!showNeedle(g) || !guideTurn(g, &b, &length) || !t->found ||
+        atPrompt(g, goal(g)->site))
         return false;
     float next = 6;
     for (int k = t->next; k < t->count; k++) {

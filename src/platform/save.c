@@ -130,6 +130,8 @@ static bool knownTailoring(Tailoring t) {
            (unsigned)t.streak < THREAD_DYES && (unsigned)t.sign < CLOAK_SIGNS;
 }
 bool valid(const Save *p) {
+    if (p->guideChoice >= GUIDE_CHOICES || !validFriendTrail(p))
+        return false;
     if (anyPages(withoutPages(p->leads, availableLeads(p))))
         return false;
     if (!knownTailoring(p->stitching) || !knowsSign(p, p->stitching.sign))
@@ -394,6 +396,8 @@ enum {
     WATCH_CHARGE = 0x2000a9, // a8 remains the newer tag for the palace
     WHITE_TRIP = 0x2000ab,
     LAST_TRIP = 0x2000ad,
+    TRAVEL_GUIDE = 0x2000af, // leave ae unknown after the sled records
+    FRIEND_THREAD = 0x2000b1, // b0 is the forward guide fixture
     FINERY_WORN = 0x210001,
     AREA_FOLLOWED = 0x210002,
     SWEET_TILL = 0x210003,
@@ -454,7 +458,9 @@ static uint32_t crc(Buf *b) {
     X(WINTER_CHARGE, palace, PALACE_BITS)                                                      \
     X(WATCH_CHARGE, watchfire, WATCH_RECORD)                                                   \
     X(WHITE_TRIP, whiteTrip, ROUTE_MASK)                                                       \
-    X(LAST_TRIP, lastTrip, ROUTE_MASK)
+    X(LAST_TRIP, lastTrip, ROUTE_MASK)                                                         \
+    X(TRAVEL_GUIDE, guideChoice, 7)                                                            \
+    X(FRIEND_THREAD, followFriend, 0xff)
 #define ONE(n, m) +1
 #define PAIR(id, n, m) +2
 enum {
@@ -502,7 +508,7 @@ _Static_assert(CHAIR_BIT == 75 && OUT_BIT == 75 && SUPPER_BIT == 84,
                "Reserve separate words for more news or outings. Keep historical bits in place.");
 _Static_assert(NEWS_HISTORY + NEWS_WORDS <= FOLK_MET && EVERYBODY_HEARD + HEARD_WORDS <= 0x200048,
                "Do not run into the next set of story tags");
-_Static_assert(LAST_FOLK_MET + 2 * LAST_FOLK < REED_RECORD && SHUTTLE_BEST < DRAGON_STAY && DRAGON_STAY < DRAGON_ROOM && DRAGON_ROOM < NIGHT_DELIVERY && NIGHT_DELIVERY < RIVER_BOOK && RIVER_BOOK < WEST_WINDOW && WEST_WINDOW < WEST_YARD && WEST_YARD < FOX_THREAD && FOX_THREAD < THIRD_CUP && THIRD_CUP < HOUSE_LIGHTS && HOUSE_LIGHTS < LATER_XP && LATER_XP < WATER_SCHOOL && WATER_SCHOOL < TIME_HERE && TIME_HERE < TIME_ACTIVE && TIME_ACTIVE < SECOND_HAMMER && SECOND_HAMMER < SPARE_ROLL && SPARE_ROLL < FAIR_TICKET && FAIR_TICKET < LONG_TABLE && LONG_TABLE < FERRY_CHANNEL && FERRY_CHANNEL < GARDEN_MINUTE && GARDEN_MINUTE < SLIP_ROLL && SLIP_ROLL < SMALL_TRACK && SMALL_TRACK < PILOT_SLEEVE && PILOT_SLEEVE < PEAR_TABLE && PEAR_TABLE < OVEN_POST && OVEN_POST < COURIER_SCREEN && COURIER_SCREEN < KILN_BILL && KILN_BILL < WORKS_RECORD && WORKS_RECORD < ROYAL_ORDER && ROYAL_ORDER < NOTICE_THREAD && NOTICE_THREAD < WINTER_CHARGE && WINTER_CHARGE < WATCH_CHARGE && WATCH_CHARGE < WHITE_TRIP && WHITE_TRIP < LAST_TRIP && LAST_TRIP < FINERY_WORN,
+_Static_assert(LAST_FOLK_MET + 2 * LAST_FOLK < REED_RECORD && SHUTTLE_BEST < DRAGON_STAY && DRAGON_STAY < DRAGON_ROOM && DRAGON_ROOM < NIGHT_DELIVERY && NIGHT_DELIVERY < RIVER_BOOK && RIVER_BOOK < WEST_WINDOW && WEST_WINDOW < WEST_YARD && WEST_YARD < FOX_THREAD && FOX_THREAD < THIRD_CUP && THIRD_CUP < HOUSE_LIGHTS && HOUSE_LIGHTS < LATER_XP && LATER_XP < WATER_SCHOOL && WATER_SCHOOL < TIME_HERE && TIME_HERE < TIME_ACTIVE && TIME_ACTIVE < SECOND_HAMMER && SECOND_HAMMER < SPARE_ROLL && SPARE_ROLL < FAIR_TICKET && FAIR_TICKET < LONG_TABLE && LONG_TABLE < FERRY_CHANNEL && FERRY_CHANNEL < GARDEN_MINUTE && GARDEN_MINUTE < SLIP_ROLL && SLIP_ROLL < SMALL_TRACK && SMALL_TRACK < PILOT_SLEEVE && PILOT_SLEEVE < PEAR_TABLE && PEAR_TABLE < OVEN_POST && OVEN_POST < COURIER_SCREEN && COURIER_SCREEN < KILN_BILL && KILN_BILL < WORKS_RECORD && WORKS_RECORD < ROYAL_ORDER && ROYAL_ORDER < NOTICE_THREAD && NOTICE_THREAD < WINTER_CHARGE && WINTER_CHARGE < WATCH_CHARGE && WATCH_CHARGE < WHITE_TRIP && WHITE_TRIP < LAST_TRIP && LAST_TRIP < TRAVEL_GUIDE && TRAVEL_GUIDE < FRIEND_THREAD && FRIEND_THREAD < FINERY_WORN,
                "Leave room for the 1.34 probe and the two courses");
 _Static_assert(FIRST_FOLK == 4 && MORE_FOLK == 4 && LAST_FOLK == 8,
                "Allocate a fresh pair of people ranges after 512");
@@ -798,6 +804,10 @@ static int decode(Record *r, int slot, Buf *b, int n) {
                 continue;                                                                      \
             }
             if (tag == NOTICE_THREAD && value > SIDE_NOTICES)
+                return -2;
+            if (tag == TRAVEL_GUIDE && value >= GUIDE_CHOICES)
+                return -2;
+            if (tag == FRIEND_THREAD && value > ALL_PETS)
                 return -2;
             JOURNEY_WORDS(READ_JOURNEY)
 #undef READ_JOURNEY

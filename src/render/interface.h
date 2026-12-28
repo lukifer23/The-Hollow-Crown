@@ -114,6 +114,8 @@ void contentsPanel(const Game *g);
 void workPanel(const Game *g);
 void lookMeter(const Game *g);
 void recapPanel(const Game *g);
+void tripPanel(Game *g);
+void personalGuide(const Game *g);
 // Journal prints precede the three loose drawings in tools/chapters.py.
 enum {
     SLEEPING_MAIL = STORY_PRINTS,

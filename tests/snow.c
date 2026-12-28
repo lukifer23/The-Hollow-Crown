@@ -90,8 +90,30 @@ void skatePond(void) {
     assert(g.page == TITLE);
     press(A);
     assert(g.page == PLAY && g.p.area == SPINE);
+    if (g.p.snow & MET_YARA) {
+        int suns = g.p.suns;
+        assert(g.p.iceStop == 50 && iceMove(49, UP, &suns) == 49);
+        for (int page = 0; page < 2; ++page) {
+            Game visitor = g;
+            int quest = page ? Q_SKY : Q_RIME;
+            trackQuest(&visitor, quest);
+            assert(goal(&visitor)->site == SKATES);
+            TripNote note;
+            tripNote(&visitor, false, &note);
+            assert(strstr(note.body, "caught one sun"));
+            tripNote(&visitor, true, &note);
+            assert(!strcmp(note.body, hintFor(&visitor, quest)));
+            assert(!strstr(note.body, "north") && strstr(note.body, "Y"));
+            nextFootstep(&visitor, &note);
+            assert(strstr(note.body, "press A") && strstr(note.body, "Y"));
+        }
+    }
     use(SKATES);
     assert(g.skater.from == 49 && g.p.suns == 1);
+    Game advice = g;
+    step(&advice, (Cmd){.hit = Y});
+    int same = g.p.suns;
+    assert(advice.skater.help && iceMove(49, advice.skater.help, &same) != 49);
     mark("reopen");
     press(X);
     assert(g.p.iceStop == 0 && g.p.suns == 1);

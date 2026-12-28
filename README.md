@@ -20,6 +20,8 @@ Follow **83 stories** and meet **155 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.62 · The Whole Road Again.** Went out to help a friend and spent a week fishing instead? Press **Start → R2** for [What was I doing?](docs/guide/starting.md#lost-your-place) Follow your own pin across a save, pick how much help you'd like and [go looking for Reed](docs/gallery/compass.md).
+
 **1.61 · Practice.** Malka wants a day off. Bring two wooden watchers down from the ridge on a little sled, or catch a blow from an empty suit of armor. [Find the second watch](docs/guide/practice.md) · [See the two trials](docs/gallery/practice.md)
 
 **1.60 · The House of Winter and the First Ordinary Morning.** The table is hanging from the ceiling. The way in is up a chimney. [Call the crews](docs/guide/winter.md) or [step under the Queen’s glove](docs/shots/winter/valves.mp4). Decide who holds the keys. Winnow’s saved you a place for breakfast. [A look inside](docs/gallery/winter.md)

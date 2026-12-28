@@ -2,7 +2,7 @@
 
 [Roadmap](../ROADMAP.md) · [Ashen Kingdom](ashen-kingdom.md) · [Defects](../KNOWN_ISSUES.md) · [Human questions](../PLAYTESTING.md)
 
-Spend **1.62** playing the world that is already here, including the palace and [Practice](../guide/practice.md), before adding traffic to old roads. Treat each pass below as a separate stretch of work with time to fix, replay and look again. Keep 1.59 and 1.62 free of new adventures. A deadline for new content must never close an unresolved progression blocker.
+[What shipped in 1.62](../archive/releases/1.62.md) · [How the compass works](../architecture/navigation.md) · [What still needs a player](../KNOWN_ISSUES.md#open-travel-reports). Keep these five passes together for each whole-world review. Reserve time to fix, replay and look again. Leave new adventures to content releases.
 
 | When | What a player should notice | Evidence before moving on |
 |---|---|---|
@@ -15,7 +15,7 @@ Spend **1.62** playing the world that is already here, including the palace and 
 
 For each pass keep concise coverage, reproduced problems, fixes, representative comparisons and open questions in the release evidence. A replay that already knows the answer cannot tell us whether someone understood the clue. Follow the [session cards](../PLAYTESTING.md) when invited. Continue independent checks while awaiting feedback.
 
-**Sequencing.** These broaden the two existing reviews. The palace and ordinary morning shipped together in 1.60, followed by [Practice](../guide/practice.md) in 1.61. Begin at Directions in 1.62. The resulting paths, persistence tests and measured costs feed [Living Roads](living-roads.md) from 1.63. Reuse the checks through its 1.74 review and later campaigns. Preserve [optional action](action.md) in gameplay releases.
+**Sequencing.** These broaden the two existing reviews. The palace and ordinary morning shipped together in 1.60, followed by [Practice](../guide/practice.md) in 1.61. The return note, guides, paired routes and checks in 1.62 give the next review its starting point. The resulting paths, persistence tests and measured costs feed [Living Roads](living-roads.md) from 1.63. Reuse the checks through its 1.74 review and later campaigns. Preserve [optional action](action.md) in gameplay releases.
 
 ## The Traveler’s Compass
 

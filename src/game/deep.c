@@ -393,19 +393,6 @@ static void arrive(Game *g, int door, int dx, int dz) {
     g->pitch = .05f;
     note(g, places[g->p.area].name);
 }
-static const char *hoard(Game *g, unsigned fact, int coins, int item, int count, const char *line, const char *empty) {
-    Save *p = &g->p, next = *p;
-    if (p->deep & fact)
-        return empty;
-    if (!changeStock(&next, item, count))
-        return "There's something good in here, but your bag is full. It'll keep.";
-    next.deep |= fact;
-    next.gold = next.gold + coins > 9999 ? 9999 : next.gold + coins;
-    *p = next;
-    g->save = 1;
-    g->sound = CHIME;
-    return line;
-}
 static const char *remember(Game *g, unsigned fact, const char *line) {
     if (!(g->p.deep & fact)) {
         g->p.deep |= fact;
@@ -436,7 +423,7 @@ const char *deepVisit(Game *g, int site) {
             return "A dark crystal, as big as a cupboard, with something behind it. It isn't broken. It looks asleep.";
         if (!(k & NICHE_FIND))
             g->fight.glow = GLOW_TICKS;
-        return hoard(g, NICHE_FIND, 20, SKY_GLASS, 1,
+        return takeHoard(g, &g->p.deep, NICHE_FIND, 20, SKY_GLASS, 1,
                      "You cup your hands. The crystal blinks, stretches and moves over! Behind it are 20 coins, some sky glass and half a biscuit.",
                      "The crystal glows a bit when it sees you. The half biscuit has gone. You decide not to ask.");
     case DEEP_UP:
@@ -532,11 +519,11 @@ const char *deepVisit(Game *g, int site) {
         return remember(g, READ_CHALK,
                         "Chalk, in a child's writing. 'The dark in here is not bad. It is lost. If you shout at it, it gets bigger. I tried being nice, but I had to go for tea.'");
     case LANTERN_CHEST:
-        return hoard(g, LANTERN_HOARD, 30, SKY_GLASS, 2,
+        return takeHoard(g, &g->p.deep, LANTERN_HOARD, 30, SKY_GLASS, 2,
                      "A lantern box, and all the lanterns are gone. 30 coins, two bits of sky glass and a note. 'Took the lamps up to the new house. Left the dark.'",
                      "An empty lantern box. It's a little less dark round here than it was.");
     case BLANKET_CHEST:
-        return hoard(g, BLANKET_HOARD, 40, NECTAR, 1,
+        return takeHoard(g, &g->p.deep, BLANKET_HOARD, 40, NECTAR, 1,
                      "Blankets, folded very small. In the last one are 40 coins, a bottle of cordial and a sock somebody must have been looking for since spring.",
                      "Blankets, folded very small. You fold them again. Not as well.");
     case SMALL_DIM:
@@ -684,13 +671,13 @@ void deepWon(Game *g, int n) {
             if (g->fight.shots[i].owner >= 0)
                 g->fight.shots[i].left = 0;
         gainExperience(p, 80);
-        p->gold = p->gold > 9939 ? 9999 : p->gold + 60;
+        giveCoins(g, 60);
         g->sound = DEEP_BELL;
         snprintf(line, sizeof line, "It only wanted a lamp of its own");
         appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);
     } else {
         gainExperience(p, 4);
-        p->gold = p->gold < 9999 ? p->gold + 1 : 9999;
+        giveCoins(g, 1);
         g->sound = CHIME;
         snprintf(line, sizeof line, "%s", kind == DIMLING ? "Dimling drifts off" : "Snuffer's put out");
         appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);

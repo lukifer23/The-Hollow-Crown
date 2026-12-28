@@ -2,6 +2,14 @@
 
 The current disk format is **29**. A player slot has two generations. There are three independent player slots and a fourth pair for settings. Use the [whole data directory](../TEKKO.md#launcher-and-updates) for recovery. On Linux the default comes from SDL_GetPrefPath with Dawnforge and HollowCrown. Keep tests in new disposable folders.
 
+## Directions and friends
+
+Format 29 adds two optional words in 1.62. Each costs eight bytes including its tag. Omit unused words. Preserve gaps 0x2000ae and 0x2000b0 as unknown. Older saves inherit the handheld guide and resume their existing trip.
+
+* `0x2000af` stores the chosen guide, 1 through 4. A new mode outside the supported range needs forward protection. Keep guidance per slot and independent of the shared camera and combat options.
+* `0x2000b1` names a friend by stable pet ID plus one. With an area it identifies a reachable visit. Without an area it explains the earlier chapter being followed. [Validate both forms](../../src/game/friends.c). Never combine this with a competing flag, job, notice or place. A completed visit clears the ID.
+* Keep older packages and their **matching saves** for rollback. An older reader can protect an unfamiliar word without knowing how to play the traveler who wrote it.
+
 ## Time in a slot
 
 From 1.43b, format 29 can store two unsigned tenths-of-a-second values, 0x200085 (foreground) and 0x200086 (recent input). Both default to zero. Never exceed 3,599,999,999 or allow active time to exceed foreground time. The [old ledger and the clock](progression.md#the-clock) have different units and provenance. A reading alone never requests a write.

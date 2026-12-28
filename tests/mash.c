@@ -17,6 +17,7 @@
 #undef NDEBUG
 #endif
 #include "game.h"
+#include "standing.h"
 #include "amber.h"
 #include "opening.h"
 #include <assert.h>
@@ -122,10 +123,21 @@ static bool reached[CELLS];
 static Point cellAt(Point from, int c) {
     return (Point){from.x + (c % WIDE - WIDE / 2) * .5f, from.z + (c / WIDE - WIDE / 2) * .5f};
 }
-static bool standable(Point a) {
+// A search tries many squares in one frozen pose. Once a command runs
+// (even the first frame of a greeting), no resident position can be reused.
+static Point people[RESIDENTS];
+static int here;
+static bool standable(Point a, bool full) {
     if (g.p.area == UNDERFAIR && a.z > -3.6f && (!(g.p.amber & FAIR_SPAN) || g.caravan.lowering))
         return false; // Water, until the bridge is down. See move() in motion.c
-    return !solid(g.p.area, a.x, a.z, .33f) && !boatsStop(&g.p, a.x, a.z, .05f) && !occupied(&g, g.p.area, a.x, a.z, .33f);
+    if (solid(g.p.area, a.x, a.z, .33f) || boatsStop(&g.p, a.x, a.z, .05f))
+        return false;
+    if (full)
+        return !occupied(&g, g.p.area, a.x, a.z, .33f);
+    for (int k = 0; k < here; k++)
+        if (closeTo(a.x, a.z, people[k].x, people[k].z, .33f + .33f))
+            return false;
+    return !otherOccupants(&g, g.p.area, a.x, a.z, .33f);
 }
 // Keep the complete breadth-first search as a reference for every question
 // asked of the quicker search. NOSY_GRID=1 compares both with the same game,
@@ -146,7 +158,7 @@ static void lookAbout(Point from) {
         for (int k = 0; k < 4; k++) {
             int n = c + way[k];
             Point b = cellAt(from, n), mid = {(a.x + b.x) / 2, (a.z + b.z) / 2};
-            if (reached[n] || !standable(b) || !standable(mid) || fabsf(surface(g.p.area, a.x, a.z) - surface(g.p.area, b.x, b.z)) > .3f)
+            if (reached[n] || !standable(b, true) || !standable(mid, true) || fabsf(surface(g.p.area, a.x, a.z) - surface(g.p.area, b.x, b.z)) > .3f)
                 continue;
             reached[n] = true;
             queue[tail++] = n;
@@ -162,6 +174,10 @@ static int frontier[CELLS], pending;
 static void startWalk(Point from) {
     if (compareGrid)
         lookAbout(from);
+    here = 0;
+    for (int k = 0; k < RESIDENTS; k++)
+        if (residentAtSite(&g, g.p.area, k, &people[here]))
+            here++;
     memset(visited, 0, sizeof visited);
     visited[CELLS / 2] = 1;
     pending = 1;
@@ -170,8 +186,6 @@ static void startWalk(Point from) {
 static bool reachable(Point from, int goal) {
     if (visited[goal])
         return true;
-    if (!pending || !standable(cellAt(from, goal)))
-        return false;
     while (pending) {
         int c = frontier[--pending], u = c % WIDE, v = c / WIDE;
         if (!u || !v || u == WIDE - 1 || v == WIDE - 1)
@@ -186,7 +200,7 @@ static bool reachable(Point from, int goal) {
             if (visited[n])
                 continue;
             Point b = cellAt(from, n), mid = {(a.x + b.x) / 2, (a.z + b.z) / 2};
-            if (!standable(b) || !standable(mid) ||
+            if (!standable(b, false) || !standable(mid, false) ||
                 fabsf(surface(g.p.area, a.x, a.z) - surface(g.p.area, b.x, b.z)) > .3f)
                 continue;
             visited[n] = 1;
@@ -198,6 +212,11 @@ static bool reachable(Point from, int goal) {
     return false;
 }
 static bool goUpTo(int i, Point from) {
+    if (!couldBeIn(i, g.p.area)) {
+        if (compareGrid)
+            assert(liveSite(&g, i).area != g.p.area);
+        return false;
+    }
     Site s = liveSite(&g, i);
     if (s.area != g.p.area || fabsf(s.x - from.x) > 40 || fabsf(s.z - from.z) > 40)
         return false;
@@ -209,17 +228,28 @@ static bool goUpTo(int i, Point from) {
                 int cu = u + k, cv = v + j;
                 if ((abs(j) != r && abs(k) != r) || cu < 0 || cv < 0 || cu >= WIDE || cv >= WIDE)
                     continue;
-                bool walk = reachable(from, cv * WIDE + cu);
-                if (compareGrid)
-                    assert(walk == reached[cv * WIDE + cu]);
-                if (!walk)
+                int cell = cv * WIDE + cu;
+                Point at = cellAt(from, cell);
+                if (!visited[cell] && (!pending || !standable(at, false))) {
+                    if (compareGrid)
+                        assert(!reached[cell]);
                     continue;
-                Point at = cellAt(from, cv * WIDE + cu);
-                g.p.x = at.x, g.p.z = at.z, g.p.yaw = atan2f(s.x - at.x, s.z - at.z);
-                if (nearest(&g) == i)
-                    return true;
-                // The remaining search must see the original player.
+                }
+                // A closed door or a nearer speaker can rule out the
+                // interaction without a search across the whole valley.
+                float facing = atan2f(s.x - at.x, s.z - at.z);
+                g.p.x = at.x, g.p.z = at.z, g.p.yaw = facing;
+                bool selected = nearest(&g) == i;
                 g.p.x = x, g.p.z = z, g.p.yaw = yaw;
+                if (!selected)
+                    continue;
+                bool walk = reachable(from, cell);
+                if (compareGrid)
+                    assert(walk == reached[cell]);
+                if (walk) {
+                    g.p.x = at.x, g.p.z = at.z, g.p.yaw = facing;
+                    return true;
+                }
             }
     return false;
 }

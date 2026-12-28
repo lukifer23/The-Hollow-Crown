@@ -195,7 +195,7 @@ const char *workMill(Game *g, int id) {
     if (p->tracked == Q_RIVER)
         trackQuest(g, Q_LEDGER);
     gainExperience(p, 20);
-    p->gold = (int)fminf(p->gold + 12, 9999);
+    giveCoins(g, 12);
     g->sound = TONE_LOW;
     g->save = 1;
     return "Five. Four. Three. Two. You whisper one. The lock opens on twelve bright coins and a "

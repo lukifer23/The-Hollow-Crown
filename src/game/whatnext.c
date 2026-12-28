@@ -240,7 +240,7 @@ static void take(Game *g, Idea it) {
         g->page = BOOK;
         g->bookTab = QUESTS;
         g->hint = g->notice = 0;
-        journalInput(g, (Cmd){.hit = X});
+        followChapter(g, false);
         break;
     case IDEA_SIDE:
         followSide(g, it.id, false);
@@ -348,7 +348,7 @@ int wayLights(const Game *g, Point *at, int most) {
     const GuidePath *t = &g->guide;
     const float gap = 1.25f;
     if (!t->found || t->area != g->p.area || t->pin != g->pin || g->page != PLAY ||
-        !(g->next.lights || (g->opt.guide && g->opt.trail)))
+        !(g->next.lights || steadyTrail(g)))
         return 0;
     Point from = {g->p.x, g->p.z};
     float length = 0;

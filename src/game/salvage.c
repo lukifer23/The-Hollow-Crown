@@ -67,8 +67,8 @@ void openFind(Game *g, int site) {
     Find f = finds[id];
     int was = p->recovered[id];
     int goods = f.count - (was & 15), pay = f.coins - (was >> 4);
-    if (pay > 9999 - p->gold)
-        pay = 9999 - p->gold;
+    if (pay > MAX_COINS - p->gold)
+        pay = MAX_COINS - p->gold;
     // Neither a full pack nor a full purse forfeits the other half.
     // The strap has no inventory slot. Its recovery IS ownership.
     if (f.item) {

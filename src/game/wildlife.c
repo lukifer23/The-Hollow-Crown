@@ -44,25 +44,25 @@ static const Chapter guide[] = {
     {1,
      {0, WILD_TARGET, "Sketch a meadow hare"},
      "Ivi's patients miss the sound of the woods. Draw them a book of animals. Face one from a few "
-     "steps away. Stand still and hold L1 or F.",
-     "Look along the south lane or in the grass north of the bell in Brindlewick. Hold L1 or F to "
+     "steps away. Stand still and hold L1.",
+     "Look along the south lane or in the grass north of the bell in Brindlewick. Hold L1 to "
      "make a sketch."},
     {2,
      {0, WILD_TARGET, "Sketch a cloud lamb"},
      "Ivi lent a lock of fleece for the binding. The book needs a picture of its owner.",
-     "Look behind Len in Brindlewick, just west of the bridge. Hold L1 or F while facing a lamb."},
+     "Look behind Len in Brindlewick, just west of the bridge. Hold L1 while facing a lamb."},
     {4,
      {0, WILD_TARGET, "Sketch a reed fawn"},
      "How can a sunhart walk on dry leaves without making a sound? The children want to see its "
      "feet.",
      "Take the west road to Windmere. Go uphill past the mill and face a fawn from a few steps "
-     "away. Stand still and hold L1 or F."},
+     "away. Stand still and hold L1."},
     {8,
      {0, WILD_TARGET, "Sketch a river kite"},
      "One page left. Ivi has a feather as blue as the river at Bellwater. What could the rest of "
      "the bird look like?",
      "Go east from Brindlewick to Bellwater. Look upstream from the west end of the bridge. Hold "
-     "L1 or F near the blue birds."},
+     "L1 near the blue birds."},
     {16,
      {0, HEALER, "Show the book to Ivi"},
      "Four animals, four pages. Even the tiny river kite stayed still for a moment.",
@@ -71,7 +71,7 @@ static const Chapter guide[] = {
      {0, -1, "Quiet step learned"},
      "Ivi pinned the pages above the beds. Now the children take turns telling stories about the "
      "four animals.",
-     "Hold L1 or F before wild enemies spot you. They'll only notice you at close range. Open "
+     "Hold L1 before wild enemies spot you. They'll only notice you at close range. Open "
      "Skills and press X to read your book."},
 };
 

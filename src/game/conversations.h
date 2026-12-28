@@ -18,6 +18,8 @@ void introduce(Game *g, int site);
 int questionCount(const Game *g);
 Question questionAt(const Game *g, int row);
 const char *speakerName(int site);
+const char *talkHeading(const Game *g);
+bool talkReceipt(const Game *g, char *text, size_t size);
 void askAround(Game *g, int site);
 void converse(Game *g, unsigned hit);
 const char *rememberLadle(const Save *p, int site);

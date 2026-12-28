@@ -7,6 +7,7 @@
 // combines valid high-water marks to exercise tags not seen together in play.
 #include "platform.h"
 #include "earnings.h"
+#include "level.h"
 #include "savebounds.h"
 #include "room.h"
 #include "trove.h"
@@ -15,6 +16,7 @@
 #include <limits.h>
 #include <sys/wait.h>
 #include <stdlib.h>
+#include "compass.h"
 #include "opening.h"
 #include "bankcopy.h"
 
@@ -23,6 +25,10 @@ enum { FIRST_TAG = 16 + 4 * (3 FIELDS(FIELD)) };
 #undef FIELD
 
 void readJournal(Save saved, int n);
+void listenHere(const Game *g);
+void reportTalk(const char *route);
+void checkTrip(const Game *g);
+void checkGrowth(Save p);
 void journalReport(const char *route);
 
 static Game g;
@@ -143,6 +149,8 @@ static void compare(const Save *p, const Save back) {
     CHECK(trunk);
     CHECK(followArea);
     CHECK(followNotice);
+    CHECK(followFriend);
+    CHECK(guideChoice);
     CHECK(homes);
     CHECK(sweetTill);
     CHECK(club);
@@ -282,13 +290,14 @@ static int roundTrip(const Save *p, int slot) {
 
 static void experience(Save p) {
     int cases[] = {0, 1, 49, 50, 399, 400, 9590, 9592, 9998, 9999, 10000, 10001,
-                   65535, 65536, MAX_XP - 1, MAX_XP};
+                   65535, 65536, 99949, 99950, MAX_XP - 1, MAX_XP};
     int bytes = 0;
     for (int i = 0; i < COUNT(cases); i++) {
         int slot = i % TRAVELERS;
         p.xp = cases[i] ? cases[i] - 1 : 0;
         gainExperience(&p, cases[i] ? 1 : 0);
         assert(p.xp == cases[i]);
+        checkGrowth(p);
         int size = roundTrip(&p, slot);
         if (!i)
             bytes = size;
@@ -537,7 +546,119 @@ typedef struct {
 } Trace;
 
 static int saves, stepsRead, first, last;
+// Reuse the same save points and inherited prefix for each branch. Count only
+// actual ledger entries, never the extra high-water profiles built below.
+static int peakPurse, powerSave, fullSkills;
+static void balance(const Save *p) {
+    assert(p->xp >= 0 && p->xp <= MAX_XP && p->gold >= 0 && p->gold <= MAX_COINS);
+    if (p->gold > peakPurse)
+        peakPurse = p->gold;
+    if (!powerSave && travelerLevel(p) >= LAST_POWER_LEVEL)
+        powerSave = saves;
+    int full = 0;
+    for (int i = 0; i < SKILL_COUNT; i++) {
+        assert(training(p, i) >= 0 && training(p, i) <= 100);
+        full += !nextRank(rank(p, i));
+    }
+    if (full > fullSkills)
+        fullSkills = full;
+}
+
+static void reportBalance(const char *route, const Save *p) {
+    if (!getenv("CROWN_BALANCE"))
+        return;
+    int businesses = 0;
+    for (int i = 0; i < BUSINESSES; ++i)
+        businesses += business(p, i).owned;
+    printf("BALANCE %s %d saves, %d XP, level %d, power at save %d, purse %d peak %d, "
+           "earned %d spent %d foes %d businesses %d marks %d full skills %d ranks",
+           route, saves, p->xp, travelerLevel(p), powerSave, p->gold, peakPurse,
+           p->travels[LEDGER_EARNED], p->travels[LEDGER_SPENT], p->travels[LEDGER_FOES],
+           businesses, !!p->sunMark + !!p->moonMark, fullSkills);
+    for (int i = 0; i < SKILL_COUNT; ++i)
+        printf(" %d", rank(p, i));
+    puts("");
+}
 static Save saved;
+
+// A return must explain itself through the interaction we just observed.
+// These are transitions between states, not exceptions for an entire story.
+static bool reasonToReturn(const Game *from, const Game *to, int id, int site) {
+    int door = from->target;
+    if (id == Q_MEETING && door == ROUND_DOOR && site == ROUND_OUT)
+        return !(from->p.table & ENTERED_ROUND) && (to->p.table & ENTERED_ROUND) &&
+               strstr(questStep(to, id)->goal, "guests");
+    if (id == Q_CURTAIN && door == STAGE_OUT && site == DIVER_JETTY)
+        return (to->p.curtain & (LAST_SEAT | GAVE_SHOW)) == LAST_SEAT &&
+               strstr(liveSite(to, site).name, "ticket");
+    if (id == Q_BELLOWS) {
+        bool west = door == VALVE_WEST || door == HATCH_WEST;
+        if (!west && door != VALVE_EAST && door != HATCH_EAST)
+            return false;
+        unsigned gained = (to->p.bellows ^ from->p.bellows) & BOTH_HEARTS;
+        if (gained != (west ? HEART_DOWN : HEART_UP) || !(to->p.bellows & gained))
+            return false;
+        if ((to->p.bellows & BOTH_HEARTS) == BOTH_HEARTS)
+            return site == WOOD_STAIR;
+        return site == (west ? HATCH_EAST : HATCH_WEST) || site == (west ? VALVE_EAST : VALVE_WEST);
+    }
+    return false;
+}
+
+// Which other open pages would have sent the traveler through this
+// same door? Inspect the two real sides before saving moves anybody.
+static int trips, referrals, directed, backtracks;
+static StoryPages referred;
+// Count observed prompts separately from looking up directions on a
+// copy. An A press can lead to a conversation, or even a refusal.
+static int buttons[QUEST_COUNT], doors[QUEST_COUNT], savedNotes[QUEST_COUNT];
+static void inventory(const char *route) {
+    int live = 0, used = 0;
+    bool detail = getenv("CROWN_DIRECTIONS") != NULL;
+    for (int i = 0; i < QUEST_COUNT; i++) {
+        live += savedNotes[i] > 0;
+        used += buttons[i] > 0;
+        if (detail && (savedNotes[i] || buttons[i] || doors[i] || !strcmp(route, "odyssey")))
+            printf("Compass\t%s\t%d\t%s\t%d\t%d\t%d\n", route, i, questTitle(i),
+                   savedNotes[i], buttons[i], doors[i]);
+    }
+    printf("PASS %s %d open stories tracked at a save, %d with A at the indicated target "
+           "without crossing areas\n", route, live, used);
+    if (!strcmp(route, "odyssey"))
+        assert(live >= 80 && used >= 79);
+}
+
+static void handoff(const Game *from, const Game *to) {
+    int a = from->p.area, b = to->p.area, door = from->target;
+    if (a == b || to->page <= CREATE || a == KITE_SEA || b == KITE_SEA ||
+        runningCourse(from->p.riding) || runningCourse(to->p.riding))
+        return;
+    trips++;
+    StoryPages open = withoutPages(bookPages(&from->p), finishedStories(&from->p));
+    for (int id = 0; id < QUEST_COUNT; ++id) {
+        if (!hasPage(open, id))
+            continue;
+        const Task *first = questStep(from, id);
+        if (first->site != door || completed(&to->p, id))
+            continue;
+        addPage(&referred, id);
+        ++doors[id];
+        referrals++;
+        if (from->p.tracked == id && !from->pin)
+            directed++;
+        const Task *then = questStep(to, id);
+        const Gate *gate = then->site >= 0 ? gateAt(then->site) : NULL;
+        if (wayTo(then->site) != a && (!gate || sites[gate->other].area != a))
+            continue;
+        if (!reasonToReturn(from, to, id, then->site)) {
+            fprintf(stderr, "Turn back at tick %d, %s from %s to %s via %s (%d) -> %s (%d)\n",
+                    stepsRead, questTitle(id), places[a].name, places[b].name, first->goal,
+                    door, then->goal, then->site);
+            abort();
+        }
+        backtracks++;
+    }
+}
 
 // Fork only at complete parser boundaries, after processing any save.
 // No buffered input stream or open file offset is shared by two readers.
@@ -546,8 +667,26 @@ static long play(const Trace *trace, long offset, int stop) {
     assert(f && !fseek(f, offset, SEEK_SET));
     Cmd cmd;
     while (stepsRead < stop && readCommand(f, &cmd)) {
+        static Game from;
+        bool use = g.page == PLAY && (cmd.hit & A) && (g.target >= 0 || nearbyPlace(&g) >= 0);
+        if (use)
+            from = g;
+        int was = g.page;
         step(&g, cmd);
         stepsRead++;
+        if (g.page == TALK && (was != TALK || cmd.hit))
+            listenHere(&g);
+        if (use) {
+            if (g.p.area != from.p.area) {
+                if (from.target >= 0)
+                    handoff(&from, &g);
+            }
+            else if ((from.target >= 0 || (g.page == WAYSIDE && g.inspected == nearbyPlace(&from))) &&
+                     !from.pin && !from.arrived && !runningCourse(from.p.riding) &&
+                     !completed(&from.p, from.p.tracked) && atPrompt(&from, goal(&from)->site) &&
+                     canPrompt(&from))
+                ++buttons[from.p.tracked];
+        }
         if (!g.save)
             continue;
         // Capture what should be written before the writer gets a chance to
@@ -556,11 +695,17 @@ static long play(const Trace *trace, long offset, int stop) {
         copy = g;
         copy.save = 0;
         indexBook(&copy, false);
+        if (copy.page == PLAY && !copy.pin && !copy.arrived && copy.p.area != KITE_SEA &&
+            !runningCourse(copy.p.riding) && !completed(&copy.p, copy.p.tracked))
+            ++savedNotes[copy.p.tracked];
+        if (copy.page == PLAY)
+            checkTrip(&copy);
         Save before = safeProfile(&copy);
         finishSave(&g);
         assert(g.card == CARD_OK && load(g.slot, &saved) == SLOT_READY);
         compare(&before, saved);
         last = roundTrip(&saved, saves++ % TRAVELERS);
+        balance(&saved);
         readJournal(saved, saves);
         if (!strcmp(trace->route, "warmbrick"))
             tryRolls(saved, saves % TRAVELERS);
@@ -580,6 +725,13 @@ static long play(const Trace *trace, long offset, int stop) {
 static void finishMatrix(const char *route) {
     assert(saves > TRAVELERS && verifyRun(&g, route));
     journalReport(route);
+    inventory(route);
+    reportTalk(route);
+    reportBalance(route, &saved);
+    printf("PASS %s %d crossings, %d directions across %d stories, %d tracked, %d explained returns\n",
+           route, trips, referrals, pageCount(referred), directed, backtracks);
+    if (!strcmp(route, "odyssey"))
+        assert(trips >= 540 && pageCount(referred) >= 68 && directed >= 290);
     if (!strcmp(route, "warmbrick")) {
         for (int i = 0; i < COUNT(ashStops); i++) {
             assert(ashStops[i]);

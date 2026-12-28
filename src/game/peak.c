@@ -1,3 +1,4 @@
+#include "earnings.h"
 #include "game.h"
 #include <stdio.h>
 #include <string.h>
@@ -85,8 +86,7 @@ const char *peakAsk(Game *g, int site) {
         return learn(g, PEAK_ASKED, 25, GUEST_CALL, "Six days it's sat on that peak, and it's bigger every night. Izzy says it'll come down on us. The old post riders flew up and broke them. Could you?");
     }
     if (p->peak & BOOM_CALM && !(p->peak & PEAK_TOLD)) {
-        p->gold = clamp(p->gold + 100, 0, 9999);
-        note(g, "+100 coins   /   The Grumbling Peak, finished");
+        coinNotice(g, 100, "The Grumbling Peak, finished");
         return learn(g, PEAK_TOLD, 180, BELL, "I watched it from the step. It went out over the sea, and it never touched us. Everybody's come up from the cellar. Sit down. You're shaking. So am I.");
     }
     return NULL;

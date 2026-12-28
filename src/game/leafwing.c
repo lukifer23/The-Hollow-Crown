@@ -56,6 +56,19 @@ Save safeProfile(const Game *g) {
             p.followArea = there + 1;
         }
     }
+    // A whole district is a poor substitute for a friend. Keep only an
+    // actionable destination. A board referral retains its own identity.
+    if (g->pin)
+        p.followFriend = 0;
+    int visit = site >= 0 ? site : !g->pin && g->arrived > 0 ? g->arrived - 1 : -1;
+    if (!p.followNotice && visit >= 0 && spyPin(g) < 0) {
+        for (int pet = 0; pet < ALL_PETS; ++pet)
+            if (visit == petSite(pet) && petFindable(&p, pet)) {
+                p.followArea = sites[visit].area + 1;
+                p.followFriend = pet + 1;
+                break;
+            }
+    }
     p.viaSign = guidedTravel(g) ? g->viaSign : 0;
     // Never resume in the path of a swing whose warning was not saved.
     if (seekingDawn(&p)) {

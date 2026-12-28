@@ -2,6 +2,7 @@
 #include "savebounds.h"
 #include "savetimes.h"
 #include "render.h"
+#include "sceneclock.h"
 #include <unistd.h>
 #include <errno.h>
 #include <stdlib.h>
@@ -150,6 +151,8 @@ int main(int argc, char **argv) {
             hidden = true;
         else if (!strcmp(argv[i], "--proof-book"))
             proof = true;
+        else if (!strcmp(argv[i], "--scene-times"))
+            timeScenes = true;
         else if (!strcmp(argv[i], "--sync-gpu"))
             syncGpu = true;
         else if (!strcmp(argv[i], "--half"))
@@ -166,7 +169,7 @@ int main(int argc, char **argv) {
             return 2;
         shots = true; // An isolated directory, never real travelers or settings.
     }
-    if ((timesPath && (!bench || !trace)) || (syncGpu && !bench) || (pcm && !record) || (verify && !trace) ||
+    if (((timesPath || timeScenes) && (!bench || !trace)) || (syncGpu && !bench) || (pcm && !record) || (verify && !trace) ||
         (trace && !bench && !shots) || (seed && !bench && !shots) || frames < 1)
         return 2;
     FILE *commands = trace ? fopen(trace, "r") : NULL;
@@ -276,9 +279,8 @@ int main(int argc, char **argv) {
     if (timings)
         fputs("frame,tick,page,area,trigger,revision,bytes,durable,total_ms,input_to_swap_ms,"
               "read_ms,encode_ms,create_ms,write_ms,file_sync_ms,close_ms,rename_ms,dir_sync_ms\n",timings);
-    if (out)
-        fprintf(out,
-                "frame,phase,ms,sim,draw,swap,rss_kib,tris,calls,actors,cells,width,save_ms,"
+    if (out) {
+        fputs("frame,phase,ms,sim,draw,swap,rss_kib,tris,calls,actors,cells,width,save_ms,"
                 "area,stream_kib,stream_ms,sync_ms,map_slots,map_hit,map_built,map_evicted,"
                 "map_cpu_ms,upload_ms,upload_bytes,geometry_kib,terrain_tex_kib,"
                 "near_cells,far_cells,cache_cells,cell_built,cell_evicted,cell_pending,cell_bytes,"
@@ -293,14 +295,19 @@ int main(int argc, char **argv) {
                 "plate_ms,insects,wing_framed,nectar_tris,still_bytes,chapter_bytes,chapter_ms,"
                 "source_area,source_page,page,command_to_swap_ms,district,evicted_area,cancelled_area,"
                 "district_corners,district_vertices,district_sorts,props_ms,ground_ms,landmarks_ms,"
-                "sort_ms,weld_ms,paint_ms,district_allocs,spill_bytes,paint_bytes,vertex_bytes\n");
+              "sort_ms,weld_ms,paint_ms,district_allocs,spill_bytes,paint_bytes,vertex_bytes", out);
+        if (timeScenes)
+            fputs(",assembly_ms,sky_ms,terrain_ms,moving_ms,ui_ms,walker_ms,sites_ms,wild_ms,party_ms,"
+                  "walker_tris,site_tris,party_tris", out);
+        fputc('\n', out);
+    }
     stats.census = bench;
     double prev = now(), last = prev, acc = 0;
     bool paused = false, grab = false, ready = false;
     const bool live = !bench && !shots;
 #ifdef PICTURE_REVIEW
     const bool review = hidden && bench && trace && !shots && !record && !card && !pace &&
-                        !timesPath && !syncGpu && !pcm && !getenv("CROWN_ALL_DRAWS") &&
+                        !timeScenes && !timesPath && !syncGpu && !pcm && !getenv("CROWN_ALL_DRAWS") &&
                         (nshots || getenv("LOOK"));
     int omitted = 0;
 #endif
@@ -477,9 +484,11 @@ int main(int argc, char **argv) {
         stats.present = t3 - t2;
         stats.frame = end - last;
         last = end;
-        struct rusage usage;
-        getrusage(RUSAGE_SELF, &usage);
-        stats.rss = usage.ru_maxrss;
+        if (out || g.opt.stats) {
+            struct rusage usage;
+            if (!getrusage(RUSAGE_SELF, &usage))
+                stats.rss = usage.ru_maxrss;
+        }
         if (!i) {
             startLap("frame");
             startLap(NULL);
@@ -493,7 +502,7 @@ int main(int argc, char **argv) {
                 "%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d,%d,%"
                 "d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d,%.4f,%d,%d,%"
                 "d,%d,%d,%d,%.4f,%.4f,%d,%.3f,%d,%d,%d,%d,%d,%d,%.4f,%d,%d,%d,%d,%d,%.4f,"
-                "%d,%d,%d,%.3f,%d,%d,%d,%d,%d,%d,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%d,%d,%d,%d\n",
+                "%d,%d,%d,%.3f,%d,%d,%d,%d,%d,%d,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%d,%d,%d,%d",
                 i,
                 !i                                                                  ? "first"
                 : old != g.page || area != g.p.area                                 ? "transition"
@@ -524,6 +533,14 @@ int main(int argc, char **argv) {
                 w->corners, w->kept, w->sorts, w->propsMs, w->groundMs, w->landmarksMs,
                 w->sortMs, w->weldMs, w->paintMs, w->sortAllocs, w->movedBytes, w->paintBytes,
                 w->vertexBytes);
+            if (timeScenes) {
+                double u = 1000. / SDL_GetPerformanceFrequency();
+                fprintf(out, ",%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%d,%d,%d",
+                        u * costs.assembly, u * costs.sky, u * costs.terrain, u * costs.moving,
+                        u * costs.ui, u * costs.walker, u * costs.sites, u * costs.wildlife,
+                        u * costs.party, costs.walkerTris, costs.siteTris, costs.partyTris);
+            }
+            fputc('\n', out);
         }
         // Report only after swap. No logging on the path to durability.
         for (int j=0; j<saves; ++j)

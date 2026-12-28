@@ -290,7 +290,7 @@ bool studyNeighbors(Game *g, Cmd c) {
             g->leafStage[page] = PICTURE;
             g->save = 1;
         }
-        if (g->opt.guide && !g->notice && !n->glass && !wildNoted(p, k))
+        if (storyGuide(g) && !g->notice && !n->glass && !wildNoted(p, k))
             note(g, awake ? manners[k].hello : "Fast asleep   /   Come back when it's dark");
     }
     if (w->still == FLOWER_STUDY && !wildNoted(p, k)) {
@@ -334,7 +334,7 @@ const char *framesVisit(Game *g) {
         return "Eight frames, all full. Underneath, somebody very small has written HELLO in mud.";
     if (wildCount(p) == WILD_KINDS) {
         p->frames |= FRAMES_FULL;
-        p->gold = p->gold + 120 > 9999 ? 9999 : p->gold + 120;
+        giveCoins(g, 120);
         gainExperience(p, 40);
         g->save = 1;
         g->sound = TRUE_NOTE;

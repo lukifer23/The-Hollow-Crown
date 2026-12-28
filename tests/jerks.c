@@ -29,28 +29,51 @@ typedef struct {
     float worst, x, z, turned, tipped, shifted;
     int when, page, area;
 } Tally;
-static Seen now[FULL], before[FULL];
+static Seen spans[2][FULL], *now = spans[0], *before = spans[1];
 static V pool[2][FULL * 256];
 static int nowCount, beforeCount, used, side, tick, same;
 static Tally tallies[MODELS];
+// Rolling back a camera cut must restore each affected model exactly
+// once, even when a dozen travelers share its boots.
+static Tally priorTallies[MODELS];
+static int changed[MODELS], changedCount;
+static bool dirty[MODELS];
 static bool watching;
 static long looked, matched;
 static const Game *game;
 
 static Tally *entry(const Model *m) {
     unsigned h = (uintptr_t)m / 32 % MODELS;
-    while (tallies[h].model && tallies[h].model != m)
+    unsigned first = h;
+    while (tallies[h].model && tallies[h].model != m) {
         h = (h + 1) % MODELS;
+        if (h == first) {
+            fputs("Too many models in the movement check\n", stderr);
+            abort();
+        }
+    }
+    if (!dirty[h]) {
+        priorTallies[h] = tallies[h];
+        changed[changedCount++] = h;
+        dirty[h] = true;
+    }
     tallies[h].model = m;
     return tallies + h;
 }
+static float squared(V a, V b) {
+    return (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y) + (a.z - b.z) * (a.z - b.z);
+}
 static float far(V a, V b) {
-    return sqrtf((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y) + (a.z - b.z) * (a.z - b.z));
+    return sqrtf(squared(a, b));
 }
 void __wrap_drawModel(const Rig *r, const Model *m) {
     __real_drawModel(r, m);
-    if (!watching || nowCount >= FULL || used + m->count > COUNT(pool[0]) || m->count > SPAN)
+    if (!watching)
         return;
+    if (nowCount >= FULL || used + m->count > COUNT(pool[0]) || m->count > SPAN) {
+        fputs("Movement observation capacity exceeded\n", stderr);
+        abort();
+    }
     Seen *s = now + nowCount++;
     *s = (Seen){.model = m, .points = pool[side] + used};
     used += m->count;
@@ -59,8 +82,15 @@ void __wrap_drawModel(const Rig *r, const Model *m) {
     modelVertices(r, m, s->points);
     for (int i = 0; i < m->count; i++)
         s->middle = addV(s->middle, scaleV(s->points[i], 1.f / m->count));
-    for (int i = 0; i < m->count; i++)
-        s->size = fmaxf(s->size, far(s->points[i], s->middle));
+    // The root of the maximum is the maximum of the roots. Keep
+    // the original distance units and comparisons for all decisions.
+    float radius2 = 0;
+    for (int i = 0; i < m->count; i++) {
+        float d = squared(s->points[i], s->middle);
+        if (d > radius2)
+            radius2 = d;
+    }
+    s->size = sqrtf(radius2);
     Tally *t = entry(m);
     t->looks++, looked++;
     // You're supposed to be quick, and so is anything you're holding
@@ -78,10 +108,13 @@ void __wrap_drawModel(const Rig *r, const Model *m) {
         return;
     best->matched = true, matched++;
     V shift = addV(s->middle, scaleV(best->middle, -1));
-    float most = 0;
-    for (int i = 0; i < m->count; i++)
-        most = fmaxf(most, far(s->points[i], addV(best->points[i], shift)));
-    most /= fmaxf(s->size, .15f);
+    float most2 = 0;
+    for (int i = 0; i < m->count; i++) {
+        float distance2 = squared(s->points[i], addV(best->points[i], shift));
+        if (distance2 > most2)
+            most2 = distance2;
+    }
+    float most = sqrtf(most2) / fmaxf(s->size, .15f);
     if (most > .4f)
         t->jumps++;
     if (most > 1)
@@ -101,20 +134,25 @@ void __wrap_scene(Game *g) {
     static V from;
     same = area == g->p.area && page == g->page && (unsigned)(g->poseTime - clock - 1) < 2 && g->dialog == dialog && dist(g->p.x - from.x, g->p.z - from.z) < 2;
     area = g->p.area, page = g->page, clock = g->poseTime, dialog = g->dialog, from = (V){g->p.x, 0, g->p.z};
-    memcpy(before, now, sizeof before);
+    before = now;
+    now = spans[!side];
     beforeCount = nowCount;
     side = !side, nowCount = used = 0;
     game = g;
-    static Tally kept[MODELS];
     static V camera;
     static float looking;
-    memcpy(kept, tallies, sizeof kept);
+    changedCount = 0;
     watching = true;
     // Everything's measured once the camera has been put down. A cut doesn't count.
     __real_scene(g);
     watching = false;
-    if (far(eye, camera) > 1.5f || fabsf(remainderf(yaw - looking, 2 * PI)) > .5f)
-        memcpy(tallies, kept, sizeof kept);
+    bool cut = far(eye, camera) > 1.5f || fabsf(remainderf(yaw - looking, 2 * PI)) > .5f;
+    for (int i = 0; i < changedCount; i++) {
+        unsigned h = changed[i];
+        if (cut)
+            tallies[h] = priorTallies[h];
+        dirty[h] = false;
+    }
     camera = eye, looking = yaw;
     tick++;
 }

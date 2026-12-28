@@ -2,7 +2,7 @@
 
 [Schedule](../ROADMAP.md) · [Optional fights and peaceful routes](action.md) · [Play invitations](../PLAYTESTING.md#on-the-living-roads) · [What moved](#what-moved)
 
-Approved, unshipped. Finish [The Ashen Kingdom](ashen-kingdom.md) through its whole-road review first. A child setting out from the cottage with no story selected might follow Sasha to an abandoned wheel, recognize its owner in another town a week later, or walk the whole way undisturbed. Keep all three possible.
+Approved. Start with the [1.62 evidence and gaps](../archive/releases/1.62.md) after [The Ashen Kingdom](ashen-kingdom.md). A child setting out from the cottage with no story selected might follow Sasha to an abandoned wheel, recognize its owner in another town a week later, or walk the whole way undisturbed. Keep all three possible.
 
 ## From the cottage and back
 

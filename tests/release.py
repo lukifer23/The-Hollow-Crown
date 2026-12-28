@@ -107,7 +107,7 @@ def compare(standalone, together, seed):
     if expected != together:
         raise ValueError(f"Release commands differ. Missing {expected - together}, extra {together - expected}")
     for command in ("bash tools/trace.sh", "bash tools/package.sh", "python3 tests/packaged.py",
-                    "build/flicker --board", "build/flicker --geometry",
+                    "build/flicker --board", "build/flicker --geometry", "python3 tests/backfaces.py",
                     "bash tests/run.sh --recorded build/adventure", "bash tests/run.sh build/sanitize",
                     "python3 tests/graphics.py --tekko"):
         if together[command] != 1:

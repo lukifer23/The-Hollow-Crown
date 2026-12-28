@@ -30,7 +30,7 @@ In a warm room elsewhere, oven mice are trying to settle the legal definition of
 | [1.59 · Safe and Sound, in the Ash](../archive/releases/1.59.md) · shipped | No new story. Test every approach, recovery from each mechanism, pacing, equipment balance, temporary magic, migration, heat effects and sustained handheld performance. Check travel and quest handoffs at [reported trouble spots](whole-road.md). |
 | [1.60 · The House of Winter and the First Ordinary Morning](../guide/winter.md) · shipped | Two entries, the vault and the lift. Ring the crews’ bells or step into the rail on either floor. Sign either settlement. Find Winnow’s stool, eat together and come back for the new service. [Both evenings](../gallery/winter.md) |
 | [1.61 · Practice](../guide/practice.md) · shipped | The Last Watchfire offers the Hollow Forge and the untimed White Road on both gears. Either upper mark relieves the watch. Stars can improve on a return. Each stamp pays once. [Checks](../archive/releases/1.61.md) |
-| 1.62 · The Whole Road Again | Replay from fresh, old and finished travelers, including a traveler who never crosses the ridge. Vary clues, solutions, endings, equipment and linked replay. Revisit older regions and check who can know what. Complete the [five existing-world reviews](whole-road.md) before Living Roads. |
+| [1.62 · The Whole Road Again](../archive/releases/1.62.md) · shipped | Replay from fresh, old and finished travelers, including a traveler who never crosses the ridge. Vary clues, solutions, endings, equipment and linked replay. Revisit older regions and check who can know what. Complete the [five existing-world reviews](whole-road.md) before Living Roads. |
 
 ## Understanding a choice
 

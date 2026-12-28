@@ -100,7 +100,7 @@ bool homesOpen(const Save *p, int site) {
 }
 static void reward(Game *g, int coins, int xp) {
     Save *p = &g->p;
-    p->gold = p->gold + coins > 9999 ? 9999 : p->gold + coins;
+    giveCoins(g, coins);
     gainExperience(p, xp);
     g->save = 1;
     g->sound = CHIME;
@@ -418,8 +418,8 @@ void sweetInput(Game *g, unsigned h) {
         note(g, tradeShare(p, trade) ? "No whole coins in your jar yet" : "Buy a share, and there'll be a jar for you");
         return;
     }
-    if (coins > 9999 - p->gold)
-        coins = 9999 - p->gold;
+    if (coins > MAX_COINS - p->gold)
+        coins = MAX_COINS - p->gold;
     if (!coins) {
         note(g, "Purse full. The jar will wait.");
         return;

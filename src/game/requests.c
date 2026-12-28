@@ -81,7 +81,7 @@ static const Chapter patrol[] = {
      {0, -1, "Long stride learned"},
      "The knots spell the names of the guards who came home. Fen wears the thread on patrol and taught "
      "you to run with a longer stride.",
-     "Hold L2 or Shift to sprint. Long stride lets you travel farther on the same stamina."},
+     "Hold L2 to sprint. Long stride lets you travel farther on the same stamina."},
 };
 enum { FRUIT_READY = 8 };
 static const Chapter mail[] = {
@@ -107,7 +107,7 @@ static const Chapter mail[] = {
      {0, ROWAN, "Ride the post road"},
      "A bell hangs from each antler. Show Rowan that daylight can be safe. Take him around the old "
      "mail route.",
-     "Use A beside Rowan to mount. Ride between the bright flags. Hold L2 or Shift to gallop. "
+     "Use A beside Rowan to mount. Ride between the bright flags. Hold L2 to gallop. "
      "There's no deadline."},
     {0,
      {0, ROWAN, "Ride the circuit again"},
@@ -464,7 +464,7 @@ const char *villageRequest(Game *g, int site) {
         int quest = site == SAGE || site == PIP ? Q_SCORE : Q_ROAD;
         if (chapter(p, quest)->condition == f->condition) {
             p->tales |= f->condition;
-            p->gold = clamp(p->gold + f->coins, 0, 9999);
+            giveCoins(g, f->coins);
             gainExperience(p, f->xp);
             g->save = 1;
             g->sound = CHIME;

@@ -105,18 +105,21 @@ static void lodgerPanel(const Game *g, int pet) {
     panel(288, 86, 328, 371);
     bool named = known || pet == ANDARNA_PET;
     label(-452, 100, 0, TEAL, "Up / Down    %s", named ? kinds[pet] : "Somebody new");
-    label(-452, 133, 1, GOLD, "%s", named ? names[pet] : "A new friend");
-    if (!known && pet == ANDARNA_PET && !petFindable(p, pet)) {
-        paragraph("She's on the Glass Coast. Finish this story, then look here for the next step.", 307, 185, 290, CREAM);
-        paragraph(questTitle(leadFirst(p, Q_COAST)), 307, 295, 290, GOLD);
+    static const char *const signs[HOUSE_PETS] = {"A blue feather", "A small brush", "A red ball"};
+    label(-452, 133, 1, GOLD, "%s", named ? names[pet] : signs[pet]);
+    if (!known && !petFindable(p, pet)) {
+        paragraph(pet == ANDARNA_PET
+                      ? "She's on the Glass Coast. Finish this story, then look here for the next step."
+                      : "You'll need a cottage first. Check Friends once you've stepped inside.",
+                  307, 185, 290, CREAM);
+        paragraph(questTitle(leadFirst(p, friendStory(pet))), 307, 295, 290, GOLD);
         label(307, 359, 0, TEAL, "A   Follow this story");
         label(307, 406, 0, MUTED, "B   Close");
         return;
     }
     if (!known) {
-        paragraph(pet < HOUSE_PETS && !(p->flags & DEED) ? "A cottage of your own comes first. Then you'll see who moves in!" : clues[pet], 313, 197, 283, CREAM);
-        if (petFindable(p, pet))
-            label(313, 359, 0, TEAL, "A   Show me the way");
+        paragraph(clues[pet], 313, 197, 283, CREAM);
+        label(313, 359, 0, TEAL, "A   Show me the way");
         label(313, 406, 0, MUTED, "B   Close");
         return;
     }

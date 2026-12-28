@@ -262,6 +262,9 @@ void lookingWalk(void) {
     mark("theBlueFlag");
     press(A);
     assert(g.page == PLAY && spotPin(&g) == ANDARNA && goal(&g)->site == ANDARNA);
+    int beforeHello = g.p.xp;
+    resumeTrip();
+    assert(spotPin(&g) == ANDARNA && goal(&g)->site == ANDARNA && g.p.xp == beforeHello);
     approach(ANDARNA, 6, NULL);
     lookAt(sites[ANDARNA].x, sites[ANDARNA].z, "sunnyPerch");
     seek(ANDARNA, "dragonByTheSea");
@@ -269,6 +272,7 @@ void lookingWalk(void) {
     signSays(ANDARNA, "a dragon", "threeThings");
     assert(!g.pin && metPet(&g.p, ANDARNA_PET));
     resumeTrip();
+    assert(spotPin(&g) < 0 && !g.p.followFriend);
     assert(metPet(&g.p, ANDARNA_PET) && !lessonsLearned(&g.p) && valid(&g.p));
     puts("PASS the blue flag, a first hello and a return to the same rock");
 }

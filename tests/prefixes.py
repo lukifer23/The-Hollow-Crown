@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+from unittest.mock import patch
 import battered
 from nosy import common_lines, exercise, schedule, read_results, resolve
 
@@ -79,7 +80,10 @@ def test():
     trace = Path("build/peak.txt").read_bytes().splitlines(keepends=True)
     samples = {key: b"".join(trace[:n]) for key, n in [("short", 440), ("long", 760), ("copy", 760)]}
     samples["different"] = samples["long"] + b"0 0 0 0\n"
-    together, ran, _ = exercise(samples, 2, 2, 48)
+    # Use the existing short comparison to challenge each accelerated
+    # walk against the full grid and fresh occupant queries.
+    with patch.dict(os.environ, NOSY_GRID="1"):
+        together, ran, _ = exercise(samples, 2, 2, 48)
     separate, full, _ = exercise(samples, 2, 2, 48, True)
     assert together == separate and 0 < ran < full
     # Make exactly one child fail, with unread commands buffered at the fork.

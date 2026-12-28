@@ -1,5 +1,6 @@
 #include "pilot.h"
 #include "memories.h"
+#include <stdlib.h>
 
 static const Save fresh = {.hp = 100, .z = -27, .tea = 2};
 
@@ -35,7 +36,7 @@ static void sameWorld(const Save *a, const Save *b) {
     assert(!memcmp(&x, &y, sizeof x));
 }
 // Put a held job at its last step. Earlier steps are walked in the routes.
-static void ready(Game *v, int slot) {
+static void setProgress(Game *v, int slot) {
     int id = heldJob(&v->p, slot);
     const Job *j = jobAt(id);
     if (j->kind == GATHER) {
@@ -44,6 +45,11 @@ static void ready(Game *v, int slot) {
             assert(giveGoods(&v->p, j->item, j->count - now));
     } else
         v->p.jobs[slot] |= (uint32_t)jobGoal(id) << 8;
+    assert(jobReady(&v->p, slot) && validSlips(&v->p));
+}
+
+static void ready(Game *v, int slot) {
+    setProgress(v, slot);
     assert(jobReady(&v->p, slot) && valid(&v->p));
 }
 
@@ -341,6 +347,7 @@ static void gooseKeepsPace(void) {
 
 // Stand at every stop of every slip and let the game itself notice. Calling
 // workStep straight from here once hid twelve slips nobody could finish.
+static void checkSlip(const Game *v, int id);
 static void everyStop(void) {
     int slips = 0, stops = 0;
     uint64_t seen = 0;
@@ -358,6 +365,8 @@ static void everyStop(void) {
             p.z = j->stop[stop].z;
             resume(&v, p);
             v.page = PLAY;
+            pinDirection(&v, WORK_PIN - slot);
+            checkSlip(&v, id);
             for (int i = 0; i < LOOK_TICKS + 2 && jobProgress(&v.p, slot) == stop; i++) {
                 step(&v, (Cmd){0});
                 v.save = 0;
@@ -365,6 +374,7 @@ static void everyStop(void) {
             if (jobProgress(&v.p, slot) != stop + 1)
                 printf("Slip %d, stop %d in area %d\n", id, stop, p.area);
             assert(jobProgress(&v.p, slot) == stop + 1);
+            checkSlip(&v, id);
             p.jobs[slot] = v.p.jobs[slot];
             seen |= 1ull << j->where[stop];
         }
@@ -429,11 +439,49 @@ static void wolves(void) {
 }
 
 // The board reads every slip aloud, whatever it asks for. A gourd isn't in the shops.
+static void checkSlip(const Game *v, int id) {
+    const Job *j = jobAt(id);
+    assert(heldJob(&v->p, j->kind) == id && workSlot(v) == j->kind);
+    for (int clue = 0; clue < 2; clue++) {
+        TripNote slip;
+        tripNote(v, clue, &slip);
+        assert(!strcmp(slip.source, "Work") && !strcmp(slip.title, j->title));
+        assert(*slip.step && !strcmp(slip.step, mapGoal(v)));
+        if (clue && !jobReady(&v->p, j->kind))
+            assert(!strcmp(slip.body, j->ask));
+        if (jobReady(&v->p, j->kind))
+            assert(strstr(slip.body, "pay") || strstr(slip.body, "Pay"));
+    }
+}
+
 static void everySlip(void) {
     for (int id = 1; id < JOB_END; id++) {
         const Job *j = jobAt(id);
         Game v = {.p = fresh};
         char line[80];
+        v.p.jobs[j->kind] = id;
+        pinDirection(&v, WORK_PIN - j->kind);
+        checkSlip(&v, id);
+        int to = workArea(&v, j->kind);
+        // A synthetic routing probe in each connected interior and outdoors.
+        // Air navigation is by perch. The older chambers use their own exits.
+        for (int a = 0; a < AREAS; ++a) {
+            if (a == KITE_SEA || a == to || (!routed(a) && a != INN && a != HOME))
+                continue;
+            v.p.area = a;
+            const Task *first = goal(&v);
+            if (!first || first->site < 0 || liveSite(&v, first->site).area != a ||
+                first->site != workTask(&v, j->kind)->site) {
+                fprintf(stderr, "Can't get to %s from %s via %s\n", j->title,
+                        places[a].name, first ? first->goal : "nothing");
+                abort();
+            }
+        }
+        v.p.area = FIELD;
+        // Only the slip is under test here. A new character hasn't
+        // unlocked the remote boards. The journeys earn those first.
+        setProgress(&v, j->kind);
+        checkSlip(&v, id);
         for (int empty = 0; empty < 2; empty++) {
             v.p.jobs[j->kind] = empty ? 0 : (uint32_t)id;
             *line = 0;

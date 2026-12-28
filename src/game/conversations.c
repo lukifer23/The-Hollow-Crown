@@ -1,6 +1,52 @@
 #include "conversations.h"
 #include "memories.h"
 
+// Some speakers change with a visit. Others are the name of the thing
+// being examined, even when it shares a site with someone else.
+bool talkReceipt(const Game *g, char *text, size_t size) {
+    if (g->page != TALK || g->stories.mode || !size)
+        return false;
+    int xp = g->receipt.xp, coins = g->receipt.coins;
+    if (!xp && !coins && !g->receipt.purseFull)
+        return false;
+    char found[24] = "", paid[24] = "";
+    if (xp)
+        snprintf(found, sizeof found, "+%d XP", xp);
+    if (coins)
+        snprintf(paid, sizeof paid, "+%d coin%s", coins, coins == 1 ? "" : "s");
+    snprintf(text, size, "%s%s%s%s%s", found, xp && coins ? "   " : "", paid,
+             (xp || coins) && g->receipt.purseFull ? "   " : "",
+             g->receipt.purseFull ? "Purse full" : "");
+    return true;
+}
+
+const char *talkHeading(const Game *g) {
+    const Save *p = &g->p;
+    int id = g->dialog;
+    if (id >= FIRST_GUEST && id < FIRST_GUEST + INN_GUESTS) {
+        int guest = innVisitor(p, id - FIRST_GUEST);
+        if (guest >= 0)
+            return innFriends[guest].name;
+    }
+    if (id == HIGH_RELAY && (p->knock & HEARD_SEDGE))
+        return "Sedge  /  Drowned March";
+    if (id >= ROOST_BED && id < ROOST_BED + ROOST_GUESTS)
+        return roostName(id - ROOST_BED);
+    if (id == ROOST_DOOR)
+        return "The Dragon House";
+    if (id == BED && roostBuilt(p))
+        return "In the morning";
+    if (id >= ROOST_TABLE && id <= ROOST_BOOK)
+        return (const char *[]){"The breakfast tray", "The warm brush", "The story book"}[id - ROOST_TABLE];
+    if (id == ROOST_GUESTBOOK)
+        return "The guest book";
+    if (id == COPY_BELL)
+        return "The glass drum";
+    if (id == REED_BELL)
+        return "The reed pipe";
+    return liveSite(g, id).name;
+}
+
 // Evidence is permanent. No topic can depend on the hour, current clothes,
 // position or an item that could disappear after the conversation.
 enum {

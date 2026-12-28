@@ -185,7 +185,7 @@ static const char *pot(Game *g, int k) {
         return grows[k][stage];
     }
     if (k == 3) {
-        if (p->gold < 9999)
+        if (p->gold < MAX_COINS)
             p->gold++;
     } else
         changeStock(p, k == 1 ? COMB : STARBLOOM, 1);

@@ -1,3 +1,4 @@
+#include "compass.h"
 #include "memories.h"
 #include "room.h"
 #include "hoofbeat.h"
@@ -65,6 +66,33 @@ bool petFindable(const Save *p, int pet) {
         return metPet(p, pet) || beenTo(p, MAP_COAST) || (p->deep & SANG_LOW);
     return p->flags & DEED && !(pet == STELLUM_PET && p->pets & ON_SHOULDER) && !(pet == SASHA_PET && p->pets & WALKIES);
 }
+// A friend can be behind a locked door. Remember the invitation while
+// working on the prerequisite, then the particular visit when requested.
+// Only stable pet numbers go on the card, never a position in sites[].
+_Static_assert(STELLUM_PET == 0 && CLAUDE_PET == 1 && SASHA_PET == 2 &&
+               ANDARNA_PET == 3 && ALL_PETS == 4, "keep saved invitations stable");
+int friendStory(int pet) {
+    return pet == ANDARNA_PET ? Q_COAST : Q_BELL;
+}
+bool validFriendTrail(const Save *p) {
+    if (!p->followFriend)
+        return true;
+    if (p->followFriend > ALL_PETS || p->followNotice || p->followFlag || p->followWork ||
+        p->followPlace)
+        return false;
+    int pet = p->followFriend - 1;
+    if (p->followArea)
+        return sites[petSite(pet)].area + 1 == p->followArea && petFindable(p, pet);
+    if (pet != ANDARNA_PET)
+        return p->tracked == Q_BELL;
+    switch (p->tracked) {
+    case Q_KNOCK: case Q_LIGHT: case Q_WATERBELL:
+    case Q_KEEPER: case Q_EMBER: case Q_DEEP:
+        return true;
+    default: return false;
+    }
+}
+
 void handleFriends(Game *g, Cmd c) {
     unsigned h = c.hit;
     if (g->page == NAMING) {
@@ -95,10 +123,13 @@ void handleFriends(Game *g, Cmd c) {
             g->page = PLAY;
             note(g, "The needle knows the way");
             g->sound = RUSTLE;
-        } else if ((h & A) && pet == ANDARNA_PET) {
-            // A closed pass needs the next story on the road, never a pin beyond it.
-            int story = copyLead(g, Q_COAST);
+        } else if ((h & A) && !metPet(p, pet)) {
+            int story = friendStory(pet);
+            if (story != Q_BELL)
+                story = copyLead(g, story);
             trackQuest(g, story);
+            p->followFriend = pet + 1;
+            g->save = 1;
             g->page = PLAY;
             note(g, questTitle(story));
             g->sound = RUSTLE;
@@ -224,6 +255,30 @@ static Point offsetOf(const Game *g, int kind, Point origin) {
     return origin;
 }
 
+// One glance when asked for lights. Reed listens first, a lone Cinder
+// banks before settling, Sasha turns at heel. Never send them through
+// scenery or let a request take the lead away from the fox hunt.
+bool companionGlance(const Game *g, int who, float x, float z, float *yaw) {
+    const Save *p = &g->p;
+    int age = LIGHTS_FOR - g->next.lights;
+    if (age >= 210 || !steadyTrail(g) || g->page != PLAY || g->moving || g->target >= 0 ||
+        g->braid.ahead || g->fight.conflict || g->attack || g->shield || g->dodge ||
+        g->y || g->gait.gliding || g->gait.over || p->riding || drawing(g) || rowing(g) ||
+        (who != FIND_REED && following(p, HARE)) ||
+        (who == FIND_DOG && following(p, BELLWING)))
+        return false;
+    int id = goal(g)->site;
+    if ((unsigned)id >= SITES || !couldBeIn(id, p->area) || !siteStands(g, id))
+        return false;
+    Site s = liveSite(g, id);
+    float gap = dist(p->x - s.x, p->z - s.z);
+    if (s.area != p->area || gap < 2.5f || gap > 8 || dist(x - p->x, z - p->z) > 3 ||
+        !visibleSite(g, p->x, p->z, id) || !visibleSite(g, x, z, id))
+        return false;
+    *yaw = atan2f(s.x - x, s.z - z);
+    return true;
+}
+
 static void walkWith(const Game *g, Party *a, int kind, Point origin) {
     const Save *p=&g->p;
     Buddy *b = a->pet + kind;
@@ -290,10 +345,14 @@ static void walkWith(const Game *g, Party *a, int kind, Point origin) {
             }
         }
     }
-    float speed = b->still > 74 ? .048f : .196f;
+    bool pointing = b->still > (kind == HARE ? 24 : 44) &&
+                    companionGlance(g, kind + FIND_REED, b->x, b->z, &heading);
+    float speed = b->still > 74 || pointing ? .048f : .196f;
     float turn = clamp(remainderf(heading - b->yaw, 2 * PI), -speed, speed);
     b->yaw = remainderf(b->yaw + turn, 2 * PI);
-    b->bank += clamp(-turn * clamp(b->speed * .62f, 0, 2.66f) - b->bank, -.041f, .041f);
+    float lean = pointing && kind == BELLWING ? 2.66f * (1 - b->settled)
+                                               : clamp(b->speed * .62f, 0, 2.66f);
+    b->bank += clamp(-turn * lean - b->bank, -.041f, .041f);
     b->speed = clamp(b->speed + .27f * (moved / DT - b->speed), 0, 10);
     b->phase = kind == HARE ? nextBound(b->phase, moved, REED_SIZE, b->speed)
                             : fmodf(b->phase + moved * 2.411f, 2 * PI);

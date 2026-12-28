@@ -222,7 +222,7 @@ static void settle(Game *g, unsigned how, const char *said) {
     p->wave = (p->wave | SAW_PLUG | how) & ~(unsigned)HAS_SOUP;
     bookmark(g, LEAF_PLUG);
     gainExperience(p, 90);
-    p->gold = p->gold > 9939 ? 9999 : p->gold + 60;
+    giveCoins(g, 60);
     g->save = 1;
     g->sound = TRUE_NOTE;
     char line[80];
@@ -410,14 +410,13 @@ const char *seaVisit(Game *g, int site) {
         return TURN(words);
     }
     case PLUG_CHEST: {
-        Save next = *p;
         if (p->wave & PLUG_HOARD)
             return g->sound = UI, "It's empty, apart from a very small crab. 'Occupied,' says the crab.";
-        if (!changeStock(&next, SKY_GLASS, 2))
-            return g->sound = UI, "There's something shiny in it, but your bag is full. It'll keep.";
-        next.wave |= PLUG_HOARD;
-        next.gold = next.gold > 9954 ? 9999 : next.gold + 45;
-        *p = next;
+        const char *wait = packFind(p, 45, SKY_GLASS, 2,
+                                    "There's something shiny in it, but your bag is full. It'll keep.");
+        if (wait)
+            return g->sound = UI, wait;
+        p->wave |= PLUG_HOARD;
         g->save = 1;
         g->sound = CHIME;
         return "It's everything that anybody ever dropped down a plughole. 45 coins, two bits of sky glass, and eleven odd earrings.";

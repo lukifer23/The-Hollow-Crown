@@ -177,7 +177,30 @@ static bool may(unsigned gully) {
     assert(validGully(&p) == !!valid(&p));
     return valid(&p);
 }
+static void bellFromTheGully(void) {
+    // A personal marker from a sign can survive an excursion or a reload.
+    // The lookout is interesting, but isn't the way to Brindlewick.
+    Save p = visitor;
+    p.followFlag = HOME_BELL + 1;
+    assert(valid(&p));
+    for (int style = 0; style < GUIDE_CHOICES; ++style) {
+        p.guideChoice = style;
+        stand(p);
+        assert(flagIndex(&t) == HOME_BELL && showNeedle(&t));
+        TripNote n;
+        tripNote(&t, false, &n);
+        if (goal(&t)->site != GULLY_OUT)
+            fprintf(stderr, "In the gully, following %s but sent to %s\n", n.title, n.step);
+        assert(goal(&t)->site == GULLY_OUT && !strcmp(n.title, flagName(HOME_BELL)));
+        assert(safeProfile(&t).followFlag == HOME_BELL + 1);
+        t.page = MAP;
+        t.row = 0;
+        journalInput(&t, (Cmd){.hit = A});
+        assert(t.page == PLAY && !t.pin && !safeProfile(&t).followFlag && goal(&t)->site == POCKET);
+    }
+}
 void gullyChecks(void) {
+    bellFromTheGully();
     enum { IN = READ_GULLY | ENTERED_GULLY };
     assert(may(0) && may(READ_GULLY) && may(IN) && may(IN | MET_POCKET | HAD_SUPPER) && may(IN | SAW_MA | BEAT_MA | 5 * GAVE_BACK));
     assert(!may(ENTERED_GULLY) && !may(READ_GULLY | MET_POCKET) && !may(IN | BEAT_MA) && !may(IN | HAD_SUPPER) && !may(IN | GAVE_BACK) &&

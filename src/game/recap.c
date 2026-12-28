@@ -1,3 +1,4 @@
+#include "recap.h"
 #include "memories.h"
 #include "conversations.h"
 
@@ -53,15 +54,11 @@ enum Plate {
 _Static_assert(COAT_PLATE + 1 == TABLE_PLATE, "The last five follow on");
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
 
-// More than 64 of them, and the handheld has nothing wider than that
-typedef struct {
-    uint64_t w[PRINT_WORDS];
-} Prints;
 _Static_assert(STORY_PRINTS <= 64 * PRINT_WORDS, "One bit for every woodcut");
 static void saw(Prints *b, int plate) {
     b->w[plate / 64] |= 1ull << plate % 64;
 }
-static Prints witnessed(const Save *p) {
+Prints witnessed(const Save *p) {
     Prints pages = {{1ull << SUNRISE}};
     if (p->histories)
         saw(&pages, CHIME_PLATE);
@@ -256,7 +253,9 @@ bool printKnown(const Save *p, int plate) {
     return witnessed(p).w[plate / 64] >> plate % 64 & 1;
 }
 int recapCount(const Save *p) {
-    const Prints pages = witnessed(p);
+    return printTotal(witnessed(p));
+}
+int printTotal(Prints pages) {
     int n = 0;
     for (int i = 0; i < PRINT_WORDS; i++)
         n += __builtin_popcountll(pages.w[i]);
@@ -1442,6 +1441,10 @@ static StoryCard oneChairBackwards(const Save *p) {
         "Who waits by the door for you?"};
 }
 StoryCard storyCard(const Save *p, int row) {
+    return readCard(p, witnessed(p), row);
+}
+
+StoryCard readCard(const Save *p, Prints pages, int row) {
     static StoryCard (*const compose[])(const Save *) = {
         sunrise, chimes,      towpath, millRecord, pupils,     band,       flight,    doors,
         post,    meal,        letter,  coast,      shellHouse, shepherd,   lastWatch, almanac,
@@ -1449,7 +1452,6 @@ StoryCard storyCard(const Save *p, int row) {
         nightRoad, bellInWater, nobodyTrod, riverKeeper, deepSleeper, holdStill, crossHedges, oneWord, bootsOnTheStep, bigCopper,
         warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope, sameRoad, gapInTheStars, readyOrNot, notAHouse, fiveLegs, middleHighLow, inCaseSomebodyCame, whoStandsBehindWhom, tryingNotToLaugh, startingWithTheWashingUp, veryGoodLantern, kitesBoatsTrainsAndCake, theOneWhoWentFirst, readyOrNotHereICome, theOnesThatAreUs, slightlyLate, somebodyLitTheirs, warmAsToast, byTheSmile, moreToItThanThat, nobodyKeptStill, allTheWayRound, everythingInItsPlace, aBitOfAMood, oneElephant, aRedBow, threeStops, theBlueSlates, noDeliveries, aTideMark, theLastLine, theOnlyKey, theLittleRiver, brassStar, isel, firstCrossing, bothEnds, aLooseEnd, aSmallShoe, theLongPipe, upOnHisShoulders, aHouseOfAir, oneChairBackwards, threeHands, twoThousand};
     _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
-    const Prints pages = witnessed(p);
     if (p->again && row) { // Second in the book, so the last page is still the latest news
         if (row == 1)
             return sameRoad(p);

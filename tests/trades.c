@@ -336,7 +336,38 @@ static void trailsEnd(void) {
             assert(g.page == TALK && strlen(g.msg) <= 157 && giftsHeld(&g.p, 0) == (twigs <= boots) && !clubOpen(&g.p, SPOOR));
         }
 }
+static void fullPurse(void) {
+    Save p = morning;
+    p.club = member(100, 0, 100);
+    p.barrow = 2 | (3u << 5) | (1u << WALKED);
+    p.spoor = 1;
+    int coins = barrowWorth(&p);
+    assert(coins > 2 && valid(&p));
+    for (int room = 0; room <= coins; ++room) {
+        p.gold = 9999 - room;
+        assert(writeSave(0, &p));
+        Game t = {0};
+        memcpy(&t.p, &p, sizeof p);
+        assert(!clubVisit(&t, BURDOCK) && t.page == MUDDY_KNEES && t.club.row == CART_SELL);
+        clubInput(&t, A);
+        if (room < coins) {
+            assert(!t.save && t.notice && strstr(t.msg, "purse") && !memcmp(&t.p, &p, sizeof p));
+            assert(load(0, &t.p) == SLOT_READY && barrowWorth(&t.p) == coins &&
+                   t.p.gold == 9999 - room);
+            t.p.gold = 9999 - coins;
+            clubInput(&t, A);
+        }
+        assert(t.save && t.p.gold == 9999 && !barrowWorth(&t.p) &&
+               t.p.barrow == (1u << WALKED) && !t.p.spoor);
+        assert(writeSave(0, &t.p) && load(0, &t.p) == SLOT_READY);
+        t.save = 0;
+        clubInput(&t, A);
+        assert(!t.save && t.p.gold == 9999 && !barrowWorth(&t.p));
+    }
+    puts("PASS Burdock keeps the whole barrow until the price fits, then pays once");
+}
 void tradesChecks(void) {
+    fullPurse();
     Save p = morning;
     p.patch = SUNBEAN;
     refuse(p); // Whose garden?

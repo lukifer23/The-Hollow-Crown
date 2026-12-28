@@ -1,3 +1,4 @@
+#include "earnings.h"
 #include "conversations.h"
 
 const ShowPlan showPlan = {-6.4f, -27.4f, 3.2f, 1.95f};
@@ -151,7 +152,10 @@ static void putOn(Game *g, int k) {
         if (before < SHOW_JUDGES && judgesPleased(&next) == SHOW_JUDGES)
             news = "Every judge! Here's a grumpy sprout seed";
     }
-    next.gold = next.gold + coins > 9999 ? 9999 : next.gold + coins;
+    // The cup is part of today's prize. A refusal leaves the entry,
+    // ingredients, judges and earlier ribbons exactly as they were.
+    if (!payInFull(g, &next, coins))
+        return;
     *p = next;
     gainExperience(p, ribbon == RED_RIBBON ? 8 : ribbon == BLUE_RIBBON ? 4 : 2);
     g->show.from = 1;

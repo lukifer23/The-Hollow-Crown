@@ -218,8 +218,12 @@ void leafPanel(const Game *g) {
         const char *result = r->newLight ? (g->p.xp == MAX_XP ? "Window lit    XP full" : "Window lit    +10 XP")
                              : r->lit    ? "Home again"
                                          : "A little more light";
-        label(-320, 73, 0, CREAM, "%d / 5    %s%s", r->points, result,
-              r->newStar ? "    +4 coins" : "");
+        if (r->newStar && r->coins)
+            label(-320, 73, 0, CREAM, "%d / 5    %s    +%d coin%s", r->points, result,
+                  r->coins, r->coins == 1 ? "" : "s");
+        else
+            label(-320, 73, 0, CREAM, "%d / 5    %s%s", r->points, result,
+                  r->newStar ? "    Purse full" : "");
         panel(32, 374, 576, 86);
         label(-320, 383, 0, TEAL, "%s",
               !r->lit ? "Try steering into the gold sparks."
@@ -252,7 +256,7 @@ void leafPanel(const Game *g) {
             label(-525, 50, 0, CREAM, "%d more to light", need);
         else
             label(-525, 50, 0, GOLD, "%d / 5    Lit!", r->points);
-        if (!g->opt.guide)
+        if (!storyGuide(g))
             return;
         int length = rideLength(g->opt.mode);
         int next = 0;

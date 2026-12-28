@@ -13,19 +13,19 @@ static const Chapter trail[] = {
      "Three brass birds used to call lost children out of the fog. Find a sun set into each road. "
      "A blue arrow can wake the voices inside.",
      "Walk west from Brindlewick toward Windmere. Stand in the gold sun. Face the bird near the "
-     "river. Hold L1 and R2. Release R2 on blue."},
+     "river. Hold L1 and R2. Release R2 when the bar fills."},
     {2,
      {0, SIGNAL_TARGET, "Find the orchard sun"},
      "Somebody scratched a name into the windmill vane. It belongs to Fen's little sister. Her "
      "brother used to race her to the mill.",
      "West in Windmere, take the orchard path north to the honey. Look back toward the mill from "
-     "the golden sun. Hold L1 and R2. Release R2 on blue."},
+     "the golden sun. Hold L1 and R2. Release R2 when the bar fills."},
     {4,
      {0, SIGNAL_TARGET, "Find the waterfall sun"},
      "In Bellwater, a brass bird watches over the falls. Fen says his sister rang it every evening "
      "to let him know she was on her way.",
      "East in Bellwater, follow the west bank north. Stand on the gold sun below the falls. Aim "
-     "across the river. Hold L1 and R2. Release R2 on blue."},
+     "across the river. Hold L1 and R2. Release R2 when the bar fills."},
     {0,
      {0, -1, "The three birds sing"},
      "Children stop on the road to listen. Fen knows every voice. Three blue feathers settle on "

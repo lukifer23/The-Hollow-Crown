@@ -249,7 +249,7 @@ static void settle(Game *g, unsigned how, const char *said) {
     p->topsy = (p->topsy | SAW_CHANDELIER | how) & ~(unsigned)HAS_WALTZ;
     bookmark(g, LEAF_CHANDELIER);
     gainExperience(p, 95);
-    p->gold = p->gold > 9934 ? 9999 : p->gold + 65;
+    giveCoins(g, 65);
     g->save = 1;
     g->sound = TRUE_NOTE;
     char line[80];
@@ -393,14 +393,13 @@ const char *topsyVisit(Game *g, int site) {
         return TURN(words);
     }
     case CLOAK_BOX: {
-        Save next = *p;
         if (p->topsy & CLOAKROOM)
             return g->sound = UI, "One ticket. It says 8. You leave it, in case somebody comes back for their hat.";
-        if (!changeStock(&next, SKY_GLASS, 2))
-            return g->sound = UI, "There's something shiny in it, but your bag is full. It'll keep.";
-        next.topsy |= CLOAKROOM;
-        next.gold = next.gold > 9949 ? 9999 : next.gold + 50;
-        *p = next;
+        const char *wait = packFind(p, 50, SKY_GLASS, 2,
+                                    "There's something shiny in it, but your bag is full. It'll keep.");
+        if (wait)
+            return g->sound = UI, wait;
+        p->topsy |= CLOAKROOM;
         g->save = 1;
         g->sound = CHIME;
         return "Everything that fell out of everybody's pockets while they were dancing. 50 coins, two bits of sky glass, and nine hundred buttons.";

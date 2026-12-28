@@ -117,6 +117,7 @@ static void hangLight(Game *g) {
         return;
     bool same = k == lampKind(p);
     p->nightlight = kinds[k].stamp;
+    g->wild.ivi = first ? IVI_LAMP : IVI_PATTERN;
     if (!same)
         g->save = 1;
     g->sound = same ? RUSTLE : CHIME;

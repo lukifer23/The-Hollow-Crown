@@ -190,7 +190,8 @@ enum {
     ABBEY_PAGE,
     FURNACE_PAGE,
     AUDIENCE_PAGE,
-    PALACE_PAGE
+    PALACE_PAGE,
+    MY_TRIP, TRIP_CLUE, TRIP_STEP, MY_GUIDE
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -1816,7 +1817,7 @@ typedef struct {
     int poseTime, tile, hatching, speaking, wake; // poseTime starts again now and then. See enter
     PadState pad;
     int shop, skillUp, skillTimer, bookTab, hint, pin, viaSign;
-    int arrived; // Site plus one until A or stepping away
+    int arrived; // Site + 1 or -(waymark + 1) until inspection or stepping away
     int noticeRoute; // One-based invitation that supplied this pin
     int found, foundTimer, inspected;
     SurveyView survey;
@@ -1916,6 +1917,7 @@ typedef struct {
         bool stall, sure; // At the market, and asked once already
     } box;
     Save p;
+    int guideFrom, guideRow; // A preview belongs to the menu, never to a bank.
     Settings opt;
     Enemy enemy[ENCOUNTERS];
     Fight fight;
@@ -1935,8 +1937,22 @@ typedef struct {
     CardIssue card;
     bool lowPower;
     int battery;
+    // Shown only while the just-opened conversation owns the screen.
+    struct { int xp, coins; bool purseFull; } receipt;
     char msg[160], later[160]; // And one that's waiting for somebody to finish talking
 } Game;
+
+// The original options are the handheld defaults. A traveler can choose
+// their own directions without changing another slot, aim or difficulty.
+enum GuideChoice {
+    USE_HANDHELD, GUIDE_EXPLORER, GUIDE_TRAVELER, GUIDE_PATHFINDER, GUIDE_HAND, GUIDE_CHOICES
+};
+static inline bool storyGuide(const Game *g) {
+    return g->p.guideChoice ? g->p.guideChoice != GUIDE_EXPLORER : g->opt.guide;
+}
+static inline bool steadyTrail(const Game *g) {
+    return g->p.guideChoice ? g->p.guideChoice >= GUIDE_PATHFINDER : g->opt.guide && g->opt.trail;
+}
 void indexBook(Game *g, bool opening);
 void sighting(Game *g, int n, bool sketch);
 void observePatrol(Game *g);
@@ -3635,6 +3651,11 @@ static inline int areaPin(const Game *g) {
 static inline bool guidedTravel(const Game *g) {
     return flagIndex(g) >= 0 || placeIndex(g) >= 0 || workSlot(g) >= 0 || areaPin(g) >= 0;
 }
+static inline bool showNeedle(const Game *g) {
+    // Asking for lights or choosing a pin is an explicit request,
+    // including when the traveler usually walks alone.
+    return storyGuide(g) || g->pin || g->next.lights;
+}
 // The work page and its places in the world. The saved word is in jobs.h.
 bool atBellBoard(const Game *g);
 bool eastward(const Save *p);
@@ -3804,6 +3825,7 @@ const Task *visitGoal(const Save *p, int id);
 int residentRow(const Save *p, int site);
 int hammerBeat(int tick);
 void train(Game *g, int skill, int amount);
+void giveCoins(Game *g, int coins);
 void chart(Game *g);
 const char *forestVisit(Game *g, int site);
 void slideLeaf(Game *g, Cmd c);
@@ -3822,6 +3844,7 @@ void keepsakeInput(Game *g, Cmd c);
 void liftPetal(Game *g);
 void journalInput(Game *g, Cmd c);
 void backToChapter(Game *g);
+void followChapter(Game *g, bool map);
 void walkHart(Game *g, bool entering);
 void tendFlock(Game *g, bool place);
 int callRange(const Game *g);
@@ -3857,6 +3880,17 @@ void browseContents(Game *g, Cmd c);
 int questMetres(const Game *g, int id);
 const char *mapGoal(const Game *g);
 const char *mapAction(const Game *g);
+// Borrow text only while painting this page. Read the live route anew after
+// travel, a pin change, a schedule change or a reload. Nothing is serialized.
+typedef struct {
+    const char *source, *title, *step, *body;
+    char party[112], detail[240];
+    bool free;
+} TripNote;
+void tripNote(const Game *g, bool clue, TripNote *note);
+void nextFootstep(Game *g, TripNote *note);
+void chooseDirections(Game *g, unsigned hit);
+const char *guideName(int row);
 void browseMarks(Game *g, Cmd c);
 float ground(float x, float z);
 float surface(int area, float x, float z);
@@ -3938,6 +3972,8 @@ void nameText(int name, char *buf);
 void handleFriends(Game *g, Cmd c);
 int petSite(int pet);
 bool petFindable(const Save *p, int pet);
+bool validFriendTrail(const Save *p);
+int friendStory(int pet);
 void follow(Game *g);
 void populate(Game *g);
 bool hostile(const Game *g, int n);

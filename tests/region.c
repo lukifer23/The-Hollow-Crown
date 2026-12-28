@@ -1,6 +1,43 @@
 #include "pilot.h"
 #include <stdlib.h>
 
+// Compare with the grid itself. Exercise both diagonals, signed page
+// boundaries, aliasing entries, cameras above boulders and wide probes.
+static void sampleGround(float x, float z) {
+    float u = floorf(x * .5f) * 2, v = floorf(z * .5f) * 2;
+    float a = (x - u) * .5f, b = (z - v) * .5f;
+    float low = terrainVertex(u, v), high = terrainVertex(u + 2, v + 2);
+    float h = a > b ? low * (1 - a) + terrainVertex(u + 2, v) * (a - b) + high * b
+                    : low * (1 - b) + terrainVertex(u, v + 2) * (b - a) + high * a;
+    assert(ground(x, z) == h);
+}
+
+static void sampleGrove(float x, float z, float r, float h, bool camera) {
+    Point a = {-1,-1}, b = {-1,-1};
+    bool hit = groveContact(x, z, r, h, camera, &a), found = false;
+    // Independent 5 by 5 enumeration, including off the sheet.
+    int sx = (int)floorf(x / 4), sz = (int)floorf((z - HEART_Z) / 4);
+    assert(r <= 5);
+    for (int row = sz - 2; !found && row <= sz + 2; row++) {
+        for (int col = sx - 2; col <= sx + 2; col++) {
+            Tree t;
+            int i = (int)floorf(col * .125f), j = (int)floorf(row * .125f);
+            if (!plantedTree(i, j, 8 * (row - 8 * j) + col - 8 * i, &t))
+                continue;
+            bool rock = t.kind == TREE_BOULDER;
+            float reach = r + t.size * (rock ? 1.02f : .3f);
+            float top = t.size * (rock ? 1.3f : t.kind == TREE_CEDAR ? 10.3f : 7.4f);
+            float dx = x - t.x, dz = z - t.z;
+            if ((!camera || rock) && h <= top && dx * dx + dz * dz < reach * reach) {
+                b = (Point){t.x, t.z};
+                found = true;
+                break;
+            }
+        }
+    }
+    assert(hit == found && a.x == b.x && a.z == b.z);
+}
+
 static void joins(void) {
     assert(blockX(-.001f) == -1 && blockX(-32) == -1 && blockX(-32.01f) == -2);
     assert(blockZ(23.99f) == -1 && blockZ(-8) == -1 && blockZ(-8.01f) == -2);
@@ -19,6 +56,13 @@ static void joins(void) {
             }
             assert(p);
             ++pages;
+            float seamX = i * FIELD_CELL, seamZ = HEART_Z + j * FIELD_CELL;
+            sampleGround(seamX - .01f, seamZ);
+            sampleGround(seamX + .4f, seamZ + .2f);
+            sampleGround(seamX + 8.2f, seamZ + .5f);
+            sampleGround(seamX + .4f, seamZ + .4f);
+            sampleGrove(seamX, seamZ - .01f, 2, .1f, false);
+            sampleGrove(seamX - .01f, seamZ, .32f, 0, true);
             for (int k = 0; k < 17; ++k) {
                 if (east) {
                     assert(p->level[17 * k + 16] == east->level[17 * k]);
@@ -38,6 +82,7 @@ static void joins(void) {
                 if (!plantedTree(i, j, k, &t))
                     continue;
                 ++trees;
+                assert(t.size * (t.kind == TREE_BOULDER ? 1.02f : .3f) < 1.61f);
                 assert(!villageBlock(i, j));
                 assert(blockX(t.x) == i && blockZ(t.z) == j);
                 assert((int)floorf(t.x / 4) - i * 8 == k % 8 &&
@@ -45,6 +90,10 @@ static void joins(void) {
                 assert(!onLane(t.x, t.z, .9f));
                 assert(solid(FIELD, t.x, t.z, .1f));
                 assert(groveContact(t.x, t.z, .1f, 0, false, NULL));
+                sampleGrove(t.x, t.z, .49f, 0, false);
+                sampleGrove(t.x, t.z, .32f, 1, true);
+                sampleGrove(t.x, t.z, 2, 15, false);
+                sampleGrove(t.x + 1, t.z - 1, 5, 0, false);
             }
         }
     assert(pages == PAGE_COUNT && inCountry(0, -477, 0) && inCountry(0, -477.01f, 0));

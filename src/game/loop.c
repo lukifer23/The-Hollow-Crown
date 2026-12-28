@@ -1,3 +1,4 @@
+#include "handbook.h"
 #include "fieldmagic.h"
 #include "memories.h"
 #include "room.h"
@@ -59,7 +60,9 @@ void resume(Game *g, Save p) {
     else if (p.followWork > 0)
         g->pin = WORK_PIN - (p.followWork - 1);
     else if (p.followArea > 0) {
-        int site = noticeSite(&p, (int)p.followNotice - 1, p.followArea - 1);
+        int site = p.followFriend ? petSite(p.followFriend - 1)
+                                  : noticeSite(&p, (int)p.followNotice - 1, p.followArea - 1);
+        g->p.followFriend = 0;
         if (site >= 0) {
             g->pin = SITE_PIN - site;
             g->noticeRoute = p.followNotice;
@@ -538,6 +541,37 @@ static void menu(Game *g, Cmd c) {
         nextInput(g, h);
         return;
     }
+    if (g->page == MY_GUIDE) {
+        chooseDirections(g, h);
+        return;
+    }
+    if (g->page == OPTIONS && !g->shelf.settings && (h & Y) && !(h & (B | START))) {
+        chooseDirections(g, h);
+        return;
+    }
+    if (g->page == MY_TRIP || g->page == TRIP_CLUE || g->page == TRIP_STEP) {
+        if (h & (B | START))
+            g->page = PAUSE;
+        else if (h & SHOT)
+            chooseDirections(g, h);
+        else if (h & Y)
+            g->page = g->page == MY_TRIP ? TRIP_CLUE : g->page == TRIP_CLUE ? TRIP_STEP : MY_TRIP;
+        else if (h & X)
+            openNext(g);
+        else if (h & A) {
+            if (g->page == TRIP_STEP && (g->pin || !completed(&g->p, g->p.tracked)))
+                lightTheWay(g);
+            g->page = PLAY;
+        } else
+            return;
+        g->sound = RUSTLE;
+        return;
+    }
+    if (g->page == PAUSE && (h & SHOT) && !(h & (B | START | A | X | Y | L | R | WONDER))) {
+        g->page = MY_TRIP;
+        g->sound = RUSTLE;
+        return;
+    }
     if (g->page == PAUSE && (h & WONDER) && !(h & (B | START))) {
         openNext(g);
         return;
@@ -669,7 +703,7 @@ static void menu(Game *g, Cmd c) {
     }
     if (g->page == TALK && (h & (A | B)) && (circusOn(g) ? circusNext(g) || g->page == PLAY : homecomingOn(g) ? homecomingNext(g) : potScene(g) ? potNext(g) : feastOn(g) ? feastNext(g) : partyNext(g)))
         return;
-    if (g->page == TALK && (h & X) && askForStory(g, g->dialog))
+    if (g->page == TALK && (h & X) && !(h & B) && askForStory(g, g->dialog))
         return;
     if (g->page == SUNMARKS) {
         browseMarks(g, c);
@@ -713,6 +747,17 @@ static void menu(Game *g, Cmd c) {
     }
     if (g->page == BOOK || g->page == MAP) {
         journalInput(g, c);
+        return;
+    }
+    if (g->page == HELP && !(h & B)) {
+        if (g->p.area != KITE_SEA) {
+            int leaf = !!(h & (R | RIGHT)) - !!(h & (L | LEFT));
+            int n = fieldLeaves(&g->p);
+            if (leaf) {
+                g->row = (g->row + n + leaf) % n;
+                g->sound = RUSTLE;
+            }
+        }
         return;
     }
     int n = (g->page == CREATE || g->page == DRESSING) ? lookRows(g)
@@ -1150,7 +1195,7 @@ static void playTick(Game *g, Cmd c) {
     bool descending = g->attack && g->fight.action.form == KESTREL &&
                       forms[KESTREL].duration - g->attack < DIVE_RECOVER;
     g->target = g->gait.gliding || g->gait.over || g->y>2.1f || descending ? -1 : nearest(g);
-    if (g->arrived != g->target + 1)
+    if (g->arrived > 0 && g->arrived != g->target + 1)
         g->arrived = 0;
     // A villager can be standing in front of an animal. The explicit
     // L1 + A conversation takes priority over a passive sketch on L1.
@@ -1298,8 +1343,22 @@ void controllerAway(Game *g) {
 
 void step(Game *g, Cmd c) {
     Moment was = {g->page, g->p.area, g->p.gold, g->p.x, g->p.z};
+    int xp = g->p.xp, speaker = g->dialog;
+    bool full = g->receipt.purseFull;
+    if (full)
+        g->receipt.purseFull = false;
     playTick(g, c);
     waitItsTurn(g);
     pealTick(g);
     keepLedger(g, &was);
+    if (g->page == TALK && (was.page != TALK || speaker != g->dialog ||
+                            g->p.xp != xp || g->p.gold != was.gold)) {
+        g->receipt.xp = g->p.xp > xp ? g->p.xp - xp : 0;
+        g->receipt.coins = g->p.gold > was.gold ? g->p.gold - was.gold : 0;
+    } else if (g->page == TALK && full) {
+        g->receipt.purseFull = true;
+    } else if (g->page != TALK && (was.page == TALK || g->receipt.purseFull)) {
+        g->receipt.xp = g->receipt.coins = 0;
+        g->receipt.purseFull = false;
+    }
 }

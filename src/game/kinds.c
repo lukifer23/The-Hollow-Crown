@@ -1,3 +1,4 @@
+#include "earnings.h"
 #include "game.h"
 #include <stdio.h>
 
@@ -144,6 +145,15 @@ static const char *learn(Game *g, unsigned fact, int xp, int sound, const char *
 const char *kindAsk(Game *g, int site) {
     if (site != HEALER || !kindsOpen(&g->p) || g->p.kinds)
         return NULL;
+    // The new invitation must not intercept a return to Ivi. Keep
+    // it for the next visit, unless the dragon story itself was chosen.
+    const Save *p = &g->p;
+    if (p->tracked != Q_KINDS && goal(g)->site == HEALER &&
+        ((p->tracked == Q_LISTENER && (p->listener & WINTER_WORD) && !(p->listener & MOSS_GIFT)) ||
+         (p->tracked == Q_WILD && p->sketches == 15 && !p->softStep) ||
+         (!p->nightlight && p->hillside && (p->tracked == Q_TOR || visitingSite(g) == HEALER))))
+        return NULL;
+    g->wild.ivi = IVI_DRAGONS;
     note(g, "A new story   /   Six Kinds of Dragon");
     return learn(g, KINDS_ASKED, 25, GUEST_CALL, "I've done everybody in my book, and then I got to six pages that only say DRAGON. There are six KINDS! Would you go and sit very still for me?");
 }
@@ -158,8 +168,7 @@ const char *kindVisit(Game *g, int site) {
             return "There's a seventh page, at the back. There isn't a kind on it. It only says 'Cinder', and under that, 'See also: everybody.'";
         t->flash = PICTURE_TICKS;
         t->stay = true;
-        p->gold = clamp(p->gold + 80, 0, 9999);
-        note(g, "+80 coins   /   Six Kinds of Dragon, finished");
+        coinNotice(g, 80, "Six Kinds of Dragon, finished");
         return learn(g, KINDS_DRAWN, 150, BELL, "'Nobody move!' says Ivi. Rusty sneezes. It's the best page in the whole book. Six dragons, forty buttons, one bun, and a leaf on Nan's nose.");
     }
     const int i = site >= KIND_HOME ? KIND_RUSTY + site - KIND_HOME : site - KIND_SIT;

@@ -314,19 +314,6 @@ static const char *raft(Game *g, bool home) {
     note(g, home ? "Bump   /   The beach" : "Bump   /   The island");
     return NULL;
 }
-static const char *hoard(Game *g, unsigned fact, int coins, int item, int count, const char *line, const char *empty) {
-    Save *p = &g->p, next = *p;
-    if (p->coast & fact)
-        return empty;
-    if (!changeStock(&next, item, count))
-        return "There's something good in here, but your bag is full. It'll keep.";
-    next.coast |= fact;
-    next.gold = next.gold + coins > 9999 ? 9999 : next.gold + coins;
-    *p = next;
-    g->save = 1;
-    g->sound = CHIME;
-    return line;
-}
 static const char *remember(Game *g, unsigned fact, const char *line) {
     if (!(g->p.coast & fact)) {
         g->p.coast |= fact;
@@ -464,11 +451,11 @@ const char *coastVisit(Game *g, int site) {
         g->sound = RUSTLE;
         return "A lamp in a jam jar, and a cushion. The mirrors can't see you here. Health, stamina and mana restored.";
     case SHELL_CHEST:
-        return hoard(g, SHELL_HOARD, 40, SKY_GLASS, 2,
+        return takeHoard(g, &g->p.coast, SHELL_HOARD, 40, SKY_GLASS, 2,
                      "A box covered in shells, by somebody who had a lot of shells. 40 coins, and two bits of sky glass.",
                      "Just the shells now. There are a hundred and six. You counted.");
     case FRAME_CHEST:
-        return hoard(g, FRAME_HOARD, 50, NECTAR, 1,
+        return takeHoard(g, &g->p.coast, FRAME_HOARD, 50, NECTAR, 1,
                      "A picture frame with a cupboard behind it! 50 coins, a bottle of cordial and a list called THINGS I LOOK LIKE. Number one is 'a hat'.",
                      "An empty frame. You stand behind it and make a face. It's a good likeness.");
     case LAST_MIRROR:
@@ -528,13 +515,13 @@ void lookWon(Game *g, int n) {
             if (g->fight.shots[i].owner >= 0)
                 g->fight.shots[i].left = 0;
         gainExperience(p, 90);
-        p->gold = p->gold > 9934 ? 9999 : p->gold + 65;
+        giveCoins(g, 65);
         g->sound = DEEP_BELL;
         snprintf(line, sizeof line, "It does look nice");
         appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);
     } else {
         gainExperience(p, 4);
-        p->gold = p->gold < 9999 ? p->gold + 1 : 9999;
+        giveCoins(g, 1);
         g->sound = CHIME;
         snprintf(line, sizeof line, "%s", kind == BOTTLER ? "Bottler finds a quieter bottle" : "Glimmer blinks out");
         appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);

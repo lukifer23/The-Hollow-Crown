@@ -3,8 +3,7 @@
 #endif
 
 #include "catalogues.h"
-#include "interface.h"
-void bellwingGrown(bool on); // rig.h
+#include "rig.h"
 #include "country.h"
 #include "dungeon.h"
 #include "interface.h"
@@ -31,13 +30,13 @@ typedef struct {
     V n, lo, hi, p[3];
     float d, size;
     int color[3];
-} Facet;
+} SceneFace;
 typedef struct {
     V at;
     float size;
     int a, b;
 } Clash;
-static Facet facets[60000];
+static SceneFace facets[60000];
 static int count;
 static int country = FIELD; // Whose ground it stands on
 static float wide, deep; // How far anybody can be from the middle
@@ -54,10 +53,10 @@ static float dot(V a, V b) {
 static V along(V a, V d, float s) {
     return (V){a.x + d.x * s, a.y + d.y * s, a.z + d.z * s};
 }
-static V blend(const Facet *f, float x, float y, float z) {
+static V blend(const SceneFace *f, float x, float y, float z) {
     return along(along((V){f->p[0].x * x, f->p[0].y * x, f->p[0].z * x}, f->p[1], y), f->p[2], z);
 }
-static bool covers(const Facet *f, V q, float thick) {
+static bool covers(const SceneFace *f, V q, float thick) {
     if (fabsf(dot(f->n, q) - f->d) > thick)
         return false;
     for (int i = 0; i < 3; i++)
@@ -66,13 +65,13 @@ static bool covers(const Facet *f, V q, float thick) {
     return true;
 }
 static int westFirst(const void *a, const void *b) {
-    float x = ((const Facet *)a)->lo.x, y = ((const Facet *)b)->lo.x;
+    float x = ((const SceneFace *)a)->lo.x, y = ((const SceneFace *)b)->lo.x;
     return (x > y) - (x < y);
 }
 static void gather(void) {
     count = 0;
     for (int i = 0; i + 2 < nv; i += 3) {
-        Facet f = {0};
+        SceneFace f = {0};
         for (int k = 0; k < 3; k++)
             f.p[k] = (V){verts[i + k].x, verts[i + k].y, verts[i + k].z};
         V n = cross(minus(f.p[1], f.p[0]), minus(f.p[2], f.p[0]));
@@ -108,7 +107,7 @@ static bool visible(V q, V n, float low) {
             continue;
         bool shut = false;
         for (int i = 0; i < count && !shut; i++) {
-            const Facet *f = facets + i;
+            const SceneFace *f = facets + i;
             float k = dot(f->n, d), s = fabsf(k) < 1e-5f ? 0 : (f->d - dot(f->n, q)) / k;
             shut = s > .004f && s < 1.6f && covers(f, along(q, d, s), .01f);
         }
@@ -137,11 +136,11 @@ static void scan(const char *name, bool outdoors, int show) {
     assert(count || allowed > .1f); // An empty place never flashes, and proves nothing
     for (int i = 0; i < count; i++)
         for (int j = i + 1; j < count && facets[j].lo.x <= facets[i].hi.x + near; j++) {
-            const Facet *a = facets + i, *b = facets + j;
+            const SceneFace *a = facets + i, *b = facets + j;
             if (b->lo.y > a->hi.y + near || a->lo.y > b->hi.y + near || b->lo.z > a->hi.z + near || a->lo.z > b->hi.z + near ||
                 fabsf(dot(a->n, b->n)) < .9995f || abs(a->color[0] - b->color[0]) + abs(a->color[1] - b->color[1]) + abs(a->color[2] - b->color[2]) < 30)
                 continue;
-            const Facet *s = a->size < b->size ? a : b, *o = s == a ? b : a;
+            const SceneFace *s = a->size < b->size ? a : b, *o = s == a ? b : a;
             V in[21];
             int hits = 0, seen = 0, tried = 0;
             for (int u = 1; u < 8; u++)
@@ -150,7 +149,7 @@ static void scan(const char *name, bool outdoors, int show) {
                     if (covers(o, q, near))
                         in[hits++] = q;
                 }
-            if (!hits || s->size * hits / 21 < .004f)
+            if (!hits || s->size * hits / 21 < fminf(.004f, allowed))
                 continue;
             for (int k = 0; k < hits; k += 1 + hits / 6, tried++)
                 seen += visible(in[k], s->n, !outdoors ? 0 : country == FIELD ? ground(in[k].x, in[k].z) : countryGround(country, in[k].x, in[k].z));
@@ -172,7 +171,7 @@ static void scan(const char *name, bool outdoors, int show) {
 }
 // Whatever opening a hiding place adds has to be somewhere that can be seen.
 // The chalk pictures were once a finger's width inside their stones.
-static Facet shut[20000];
+static SceneFace shut[20000];
 static int shutCount;
 static void somethingToSee(const char *name, const Site *s) {
     // From a few steps off, on the side that most people come from
@@ -180,7 +179,7 @@ static void somethingToSee(const char *name, const Site *s) {
     V from = {s->x + 2.6f * sinf(way), y + 1.7f, s->z + 2.6f * cosf(way)};
     int added = 0, seen = 0;
     for (int i = 0; i < count; i++) {
-        const Facet *f = facets + i;
+        const SceneFace *f = facets + i;
         V at = blend(f, .34f, .33f, .33f), d = minus(at, from);
         bool old = f->size < .0004f || fabsf(dot(f->n, d)) < .05f; // Nothing edge on
         for (int k = 0; k < shutCount && !old; k++)
@@ -190,7 +189,7 @@ static void somethingToSee(const char *name, const Site *s) {
         added++;
         bool hidden = false;
         for (int j = 0; j < count && !hidden; j++) {
-            const Facet *o = facets + j;
+            const SceneFace *o = facets + j;
             float k = dot(o->n, d), t = fabsf(k) < 1e-5f ? 0 : (o->d - dot(o->n, from)) / k;
             hidden = t > .01f && t < .996f && covers(o, along(from, d, t), .01f);
         }
@@ -226,6 +225,117 @@ static void noticeWidths(void) {
         assert(notice && notice->action && textWidth(notice->action,0)<=530);
     }
 }
+// A sampled controller frame can miss a face at the edge of the screen,
+// or never pass a particular animal. Inspect those meshes in isolation.
+// Keep the long motion sweeps in poses and the camera-offset tests in twice.
+static void inReach(const char *family, const char *name, int id, int pose) {
+    char line[112];
+    snprintf(line, sizeof line, "%s %d %s pose %d", family, id, name, pose);
+    assert(nv > 90 && !(nv % 3));
+    scan(line, false, 0);
+}
+
+static void movingFaces(void) {
+    static Game crowd;
+    crowd.page = PLAY;
+    crowd.p.hp = 100;
+    wide = deep = 1e9f;
+    allowed = .001f; // An exposed patch as small as 10 cm² at speaking distance.
+    int start = scans;
+    for (int i = 0; i < RESIDENTS; ++i) {
+        int id = actorSite(i);
+        Site s = sites[id];
+        crowd.p.area = s.area;
+        for (int k = 0; k < 4; ++k) {
+            crowd.tick = crowd.poseTime = 53 * k + 11;
+            float facing = k * 1.5f;
+            eye = (V){2 * sinf(facing), 1.5f, 2 * cosf(facing)};
+            crowd.p.x = s.x + eye.x;
+            crowd.p.z = s.z + eye.z;
+            updateNeighbors(&crowd, true);
+            nv = printCount = 0;
+            villager(&crowd, id, (V){0}, crowd.folk[i].facing, 2);
+            inReach("Neighbor", s.name, id, k);
+        }
+    }
+    eye = (V){0, 1.5f, -2.5f};
+    for (int i = 0; i < KINDS; ++i)
+        for (int k = 0; k < 4; ++k) {
+            float t = k * .71f;
+            nv = printCount = 0;
+            wildModel(i, (V){0}, PI + t, t, t, k / 3.f, 1, (Point){0}, 1 - k / 3.f);
+            inReach("Animal", kinds[i].name, i, k);
+        }
+    for (int id = 0; id < SPECIES; ++id)
+        for (int k = 0; k < 4; ++k) {
+            const Species *s = species + id;
+            float t = .3f + k * .67f;
+            Enemy foe = {.state = k == 0 ? CHASE : k == 3 ? RECOVER : WARNING,
+                         .speed = k ? 0 : s->speed, .walk = t, .yaw = PI - t,
+                         .windLength = s->windup, .wind = k == 1 ? s->windup : k == 2 ? 1 : 0,
+                         .wait = k == 3 ? s->rest : 0};
+            nv = printCount = 0;
+            if (id == STAR_HERON) {
+                crowd.p.area = MERIDIAN;
+                crowd.p.keeper = SAW_HERON | k;
+                crowd.poseTime = 33 * k;
+                crowd.enemy[VESPER] = foe;
+                crowd.enemy[VESPER].windLength = 84;
+                crowd.enemy[VESPER].move = k % 3;
+                vesperModel(&crowd);
+            } else
+                opponent(&foe, id, (V){0}, t, (Point){0});
+            inReach("Opponent", "", id, k);
+        }
+    assert(scans - start == 4 * (RESIDENTS + KINDS + SPECIES));
+    printf("Checked %d close views of %d residents, %d field animals and %d opponents\n",
+           scans - start, RESIDENTS, KINDS, SPECIES);
+}
+
+// Named visitors also use the traveler's rig. Exercise every outfit
+// alongside each kind of equipment, both loose and in hand.
+static void travelingFaces(void) {
+    static Game actor;
+    actor.page = PLAY;
+    actor.p.hp = 100;
+    wide = deep = 1e9f;
+    allowed = .001f;
+    eye = (V){0, 1.5f, -3};
+    int start = scans;
+    for (int i = 0; i < noutfits; i++) {
+        actor.p.outfit = outfits[i].id;
+        for (int k = 0; k < COUNT(gear); ++k) {
+            actor.p.weapon = actor.attackId = gear[k].id;
+            actor.p.style = (k + i) % HAIRCUTS;
+            actor.p.coat = (k + 3 * i) % DYES_COAT;
+            actor.p.hair = (k + 2 * i) % DYES_HAIR;
+            actor.p.features = (k + i) % FEATURES;
+            actor.p.skin = (k + i) % SKIN_TONES;
+            int form = k == 0 ? SWEEP_OUT : k == 1 ? DRAW_BOW : k == 2 ? KINDLE : SWING_BELL;
+            actor.fight.action.form = form;
+            for (int moving = 0; moving < 2; ++moving) {
+                actor.attack = moving ? forms[form].duration / 2 : 0;
+                actor.poseTime = i * 11 + 29 * k + 43 * moving;
+                nv = printCount = 0;
+                traveler(&actor, (V){0}, PI - .34f * k);
+                inReach("Outfit", outfits[i].name, i, 2 * k + moving);
+            }
+        }
+    }
+    for (int pet = 0; pet < ALL_PETS; ++pet)
+        for (int k = 0; k < 4; ++k) {
+            actor.respond = k & 1;
+            actor.p.pets = k < 2 ? 0 : 7 * MET_PET;
+            actor.poseTime = k * 37;
+            nv = printCount = 0;
+            petSitting(&actor, pet);
+            inReach("Pet", "", pet, k);
+        }
+    assert(scans - start == 2 * COUNT(gear) * noutfits + 4 * ALL_PETS);
+    printf("Checked %d close views of %d outfits with %d weapons and %d pet portraits\n",
+           scans - start, noutfits, (int)COUNT(gear), ALL_PETS);
+}
+
 int main(int argc, char **argv) {
     static Game g;
     bool one = argc == 3 && !strcmp(argv[1], "show");
@@ -1738,8 +1848,16 @@ int main(int argc, char **argv) {
             }
         }
     }
+    if (MINE(600))
+        movingFaces();
+    if (MINE(601))
+        travelingFaces();
     fflush(stdout);
     assert(!one || scans > 0); // A misspelled or stale probe must not pass.
     assert(!failed);
+    if (one && (only == 600 || only == 601)) {
+        printf("PASS %d close views, largest exposed overlap %.4f square metres\n", scans, worst);
+        return 0;
+    }
     printf("PASS %d places, nothing flashes: %.3f square metres at the most, %.1f in all\n", places_, worst, total);
 }

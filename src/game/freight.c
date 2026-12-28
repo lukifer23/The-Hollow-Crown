@@ -273,7 +273,7 @@ const char *freightProblem(const Game *g, int action) {
     if (delivered(p, row))
         return "This post is already supplied";
     const Request *order = &runs[row].request[action == LOAD_TOOLS];
-    if (p->gold > 9999 - order->price)
+    if (p->gold > MAX_COINS - order->price)
         return "Make room in your purse first";
     if (stock(p, order->cargo.item) < order->cargo.count)
         return "Bring the goods in your pack";
@@ -293,12 +293,12 @@ static void collectShare(Game *g) {
         note(g, "No whole coins to collect yet");
         return;
     }
-    if (p->gold == 9999) {
+    if (p->gold == MAX_COINS) {
         note(g, "Purse full. Your share stays here.");
         return;
     }
-    if (n > 9999 - p->gold)
-        n = 9999 - p->gold;
+    if (n > MAX_COINS - p->gold)
+        n = MAX_COINS - p->gold;
     p->till -= n * DAY_TICKS;
     p->gold += n;
     char text[96];

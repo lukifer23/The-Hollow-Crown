@@ -89,7 +89,7 @@ static void settle(Game *g, const char *how) {
             g->enemy[n].fading = STILL_TICKS;
         }
     gainExperience(p, 80);
-    p->gold = p->gold > 9939 ? 9999 : p->gold + 60;
+    giveCoins(g, 60);
     g->save = 1;
     g->sound = TRUE_NOTE;
     char line[80];
@@ -109,7 +109,7 @@ void gullyWon(Game *g, int n) {
         return;
     }
     gainExperience(p, 5);
-    p->gold = p->gold > 9997 ? 9999 : p->gold + 2;
+    giveCoins(g, 2);
     g->sound = CHIME;
     char line[80];
     snprintf(line, sizeof line, "%s", kind == SNAFFLER ? "Snaffler runs home to Ma" : kind == SLINGER ? "Slinger's out of mud" : "Grumblestone nods off");
@@ -209,7 +209,7 @@ static const char *heap(Game *g) {
     if (n == BORROWED)
         return "There's nothing left but a sign. It says HEAP in chalk, and underneath, SORRY.";
     p->gully += GAVE_BACK;
-    p->gold = p->gold > 9987 ? 9999 : p->gold + 12;
+    giveCoins(g, 12);
     g->save = 1;
     g->sound = n == BORROWED - 1 ? TRUE_NOTE : CHIME;
     return n == 3 && !beenTo(p, MAP_CITY) ? faraway : home[n];
@@ -259,14 +259,13 @@ const char *gullyVisit(Game *g, int site) {
     case MA_STAND:
         return maSays(g);
     case GULLY_CHEST: {
-        Save next = *p;
         if (k & GULLY_HOARD)
             return "Socks. Not one of them matches. You close the lid quietly.";
-        if (!changeStock(&next, SKY_GLASS, 2))
-            return "There's something good under the socks, but your bag is full. It'll keep.";
-        next.gully |= GULLY_HOARD;
-        next.gold = next.gold > 9954 ? 9999 : next.gold + 45;
-        *p = next;
+        const char *wait = packFind(p, 45, SKY_GLASS, 2,
+                                    "There's something good under the socks, but your bag is full. It'll keep.");
+        if (wait)
+            return wait;
+        p->gully |= GULLY_HOARD;
         g->save = 1;
         g->sound = CHIME;
         return "It's all socks. Under the socks there's a jar marked HOLIDAY MONEY. 45 coins and two bits of sky glass. They never did go.";

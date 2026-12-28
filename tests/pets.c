@@ -1,3 +1,4 @@
+#include "compass.h"
 #include "pilot.h"
 #include <stdlib.h>
 #include <string.h>
@@ -370,6 +371,12 @@ static void askingAround(void) {
         } else {
             assert(!t.pin && t.p.tracked == stories[i] && hasLead(&t.p, stories[i]));
             assert(journalRow(&t.p, stories[i]) >= 0 && t.save);
+            Save kept = safeProfile(&t);
+            assert(kept.followFriend == ANDARNA_PET + 1 && !kept.followArea);
+            resume(&t, kept);
+            TripNote note;
+            tripNote(&t, false, &note);
+            assert(strstr(note.source, "Andarna") && !strcmp(note.title, questTitle(stories[i])));
             if (!i)
                 assert(valid(&t.p));
         }
@@ -403,9 +410,12 @@ static void friendPages(void) {
             assert(can || (pet == ANDARNA_PET && !met));
             handleFriends(&t, (Cmd){.hit = A});
             assert(t.page == PLAY && t.p.pets == was);
-            if (can)
+            if (can) {
                 assert(spotPin(&t) == petSite(pet));
-            else
+                Save kept = safeProfile(&t);
+                resume(&t, kept);
+                assert(spotPin(&t) == petSite(pet));
+            } else
                 assert(t.p.tracked == Q_KNOCK && hasLead(&t.p, Q_KNOCK) && !t.pin && t.save);
         }
     Save p = {.flags = DEED, .pets = 7u * MET_PET | 4u << BOND | 4u << (BOND + 6) | ON_SHOULDER | WALKIES};
@@ -464,6 +474,59 @@ static void lessons(void) {
         assert(strlen(line) <= 157 && t.p.gold == 2);
     }
     puts("PASS three lessons from a very small dragon");
+}
+// The last starbloom is picked. Wait at the bend with each possible
+// helper, then all three. Looking at something never counts as using it.
+static void listenAtBend(void) {
+    for (int who = FIND_REED; who <= FIND_DOG; ++who) {
+        t = (Game){0};
+        Save p = owner;
+        p.flags |= COMPANION | FAVOR | REED;
+        p.pets = 7u * MET_PET | 4u << BOND | 4u << (BOND + 3) | 4u << (BOND + 6) | WALKIES;
+        p.resting = who == FIND_REED ? 0 : who == FIND_CINDER ? 1 : 3;
+        p.area = FIELD;
+        p.x = -14;
+        p.z = 17;
+        p.tracked = Q_LAMP;
+        p.picked = 15;
+        p.herbs = 2;
+        p.guideChoice = GUIDE_PATHFINDER;
+        resume(&t, p);
+        steps(48, (Cmd){0});
+        assert(t.page == PLAY && goal(&t)->site == LANTERN && t.target < 0);
+        lightTheWay(&t);
+        steps(110, (Cmd){0});
+        const Buddy *pet = t.party.pet + (who == FIND_REED ? HARE : BELLWING);
+        float x = who == FIND_DOG ? t.pets.dog.x : pet->x;
+        float z = who == FIND_DOG ? t.pets.dog.z : pet->z;
+        float face = who == FIND_DOG ? t.pets.dog.yaw : pet->yaw;
+        float to = atan2f(sites[LANTERN].x - x, sites[LANTERN].z - z);
+        float want = 0;
+        assert(companionGlance(&t, who, x, z, &want) && fabsf(to - want) < .001f);
+        assert(fabsf(remainderf(face - to, 2 * PI)) < (who == FIND_DOG ? .35f : .06f));
+        for (int other = who + 1; other <= FIND_DOG; ++other)
+            assert(!companionGlance(&t, other, x, z, &want));
+        assert(t.target < 0 && t.p.herbs == p.herbs && t.p.x == p.x && t.p.z == p.z);
+        t.braid.ahead = 1;
+        assert(!companionGlance(&t, who, x, z, &want));
+        t.braid.ahead = 0;
+        t.fight.conflict = true;
+        assert(!companionGlance(&t, who, x, z, &want));
+        t.fight.conflict = false;
+        t.p.guideChoice = GUIDE_EXPLORER;
+        assert(!companionGlance(&t, who, x, z, &want));
+        t.p.guideChoice = GUIDE_HAND;
+        assert(companionGlance(&t, who, x, z, &want));
+        t.moving = 1;
+        assert(!companionGlance(&t, who, x, z, &want));
+        t.moving = 0;
+        t.target = HERB3;
+        assert(!companionGlance(&t, who, x, z, &want));
+        t.target = -1;
+        t.p.x += 5;
+        assert(!companionGlance(&t, who, x + 5, z, &want));
+    }
+    puts("PASS Reed listens, Cinder banks and Sasha turns at heel on request");
 }
 static void walks(void) {
     // Through every sort of door she's still there, and never inside a wall.
@@ -543,5 +606,6 @@ void petsChecks(void) {
     friendPages();
     askingAround();
     lessons();
+    listenAtBend();
     walks();
 }

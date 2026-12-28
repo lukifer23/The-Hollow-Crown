@@ -1,6 +1,10 @@
 #include "pilot.h"
+#include "earnings.h"
+#include "conversations.h"
+#include <limits.h>
 #include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static Game t;
@@ -149,7 +153,112 @@ static void page(void) {
     }
     puts("PASS the money page opens from the pack, and points the way to all eight");
 }
+// Exercise each live A handler. These are local transaction fixtures, not
+// starting profiles. The walks supply the prerequisites and actual arrivals.
+static void unopened(void) {
+    static const struct { int site, coins, item, count; } stash[] = {
+        {CHEST, 12, SUN_TEA, 2},
+        {WEST_CHEST, 18, SKY_GLASS, 2}, {EAST_CHEST, 26, NECTAR, 1},
+        {HOLLOW_STUMP, 20, SKY_GLASS, 2}, {LOST_CART, 30, NECTAR, 1},
+        {COURT_CHEST, 22, SKY_GLASS, 1}, {ISLET_CHEST, 28, NECTAR, 1},
+        {CLINKER_CHEST, 25, SKY_GLASS, 2}, {TOOL_CHEST, 35, NECTAR, 1},
+        {DARK_NICHE, 20, SKY_GLASS, 1}, {LANTERN_CHEST, 30, SKY_GLASS, 2},
+        {BLANKET_CHEST, 40, NECTAR, 1}, {SHELL_CHEST, 40, SKY_GLASS, 2},
+        {FRAME_CHEST, 50, NECTAR, 1}, {POLISH_CHEST, 45, SKY_GLASS, 2},
+        {HELMET_CHEST, 55, NECTAR, 1}, {CELLAR_CASK, 30, NECTAR, 1},
+        {OLD_SLED, 35, NECTAR, 1}, {PLUG_CHEST, 45, SKY_GLASS, 2},
+        {LOST_CHEST, 45, SKY_GLASS, 2}, {CLOAK_BOX, 50, SKY_GLASS, 2},
+        {BUTTON_TIN, 55, SKY_GLASS, 2}, {HUSH_JAR, 60, SKY_GLASS, 2},
+        {SLEDGE_CHEST, 60, SKY_GLASS, 3}, {GULLY_CHEST, 45, SKY_GLASS, 2},
+        {HOLLOW_FIND, 25, COMB, 1}, {HOLLOW_FIND + 1, 30, SKY_GLASS, 2},
+        {HOLLOW_FIND + 2, 30, NECTAR, 1}, {HOLLOW_FIND + 3, 35, SKY_GLASS, 2},
+    };
+    for (int i = 0; i < COUNT(stash); ++i) {
+        int id = stash[i].site, item = stash[i].item, count = stash[i].count;
+        int exact = 9999 - stash[i].coins;
+        for (int route = 0; route < 3; ++route) {
+            int gold = route == 0 ? 9999 : route == 1 ? exact + 1 : exact;
+            int held = route == 2 ? 100 - count : 0;
+            t = (Game){.page = PLAY, .p = {.area = sites[id].area, .hp = 100,
+                                           .gold = gold, .deep = KNOWS_GLOW}};
+            assert(changeStock(&t.p, item, held));
+            interact(&t, id);
+            if (t.page != TALK || t.p.gold != gold || stock(&t.p, item) != held || t.p.xp ||
+                !strstr(t.msg, route == 2 ? "bag" : "purse")) {
+                fprintf(stderr, "Partial treasure at %s, %d coins left, %s\n", sites[id].name, t.p.gold, t.msg);
+                abort();
+            }
+            t.p.gold = exact;
+            if (held)
+                assert(changeStock(&t.p, item, -1));
+            int before = stock(&t.p, item);
+            t.page = PLAY;
+            t.save = 0;
+            interact(&t, id);
+            assert(t.save && t.p.gold == 9999 && stock(&t.p, item) == before + count);
+            int xp = t.p.xp;
+            t.p.gold = 0;
+            assert(changeStock(&t.p, item, -count));
+            t.page = PLAY;
+            interact(&t, id);
+            assert(!t.p.gold && t.p.xp == xp && stock(&t.p, item) == before);
+        }
+    }
+    printf("PASS %d finds, full pack, full purse, one short, exact fit and return\n", (int)COUNT(stash));
+}
+static void lastCoin(void) {
+    assert(MAX_COINS == 9999 && MAX_XP == 99999);
+    static const int prices[] = {INT_MIN, -1, 0, 1, 3, 35, 80, 90, 100, 120, 9999, INT_MAX};
+    for (int start = 0; start <= MAX_COINS; ++start)
+        for (int i = 0; i < COUNT(prices); ++i) {
+            int ask = prices[i];
+            int paid = ask < 0 ? 0 : ask > 9999 - start ? 9999 - start : ask;
+            Save p = {.gold = start, .xp = 10001};
+            assert(gainCoins(&p, ask) == paid && p.gold == start + paid && p.xp == 10001);
+            assert(gainCoins(&p, INT_MAX) == 9999 - start - paid && p.gold == 9999);
+        }
+    t = (Game){.page = PLAY, .p = {.gold = 9998}};
+    coinNotice(&t, 100, "A song for everyone");
+    assert(t.p.gold == MAX_COINS && !strcmp(t.msg, "A song for everyone    +1 coin"));
+    coinNotice(&t, 80, "Another song");
+    assert(!strcmp(t.msg, "Another song    Purse full") && t.p.gold == MAX_COINS);
+    puts("PASS every purse from empty to full, split payments and accurate notices");
+}
+
+static void forABloom(void) {
+    for (int room = 0; room <= 11; ++room) {
+        Save p = shopper();
+        p.gold = MAX_COINS - room;
+        p.herbs = 1;
+        p.tracked = Q_LAMP;
+        resume(&t, p);
+        Site len = liveSite(&t, SHEPHERD);
+        t.p.x = len.x;
+        t.p.z = len.z - .95f;
+        t.p.yaw = 0;
+        assert(nearest(&t) == SHEPHERD);
+        tap(A);
+        char text[72];
+        int paid = room < 10 ? room : 10;
+        assert(t.page == TALK && !t.p.herbs && t.p.flags & FAVOR);
+        assert(t.p.gold == p.gold + paid && t.receipt.coins == paid && t.receipt.xp == 20);
+        assert(talkReceipt(&t, text, sizeof text));
+        assert(!!strstr(text, "Purse full") == (room < 10));
+        if (room == 1)
+            assert(!strcmp(text, "+20 XP   +1 coin   Purse full"));
+        if (!room)
+            assert(!strcmp(text, "+20 XP   Purse full"));
+        tap(B);
+        assert(t.page == PLAY && !talkReceipt(&t, text, sizeof text));
+        tap(A);
+        assert(t.page == TALK && !talkReceipt(&t, text, sizeof text));
+        assert(t.p.gold == p.gold + paid && t.p.xp == 20);
+    }
+}
 void moneyChecks(void) {
+    forABloom();
+    lastCoin();
+    unopened();
     eachAlone();
     backPay();
     honest();

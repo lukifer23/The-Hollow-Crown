@@ -1,3 +1,4 @@
+#include "recap.h"
 #include "interface.h"
 
 // Reading the book is independent of the destination. Only X moves the needle.
@@ -279,10 +280,72 @@ void contentsPanel(const Game *g) {
                : "A   Read       Y   Hint       X   Follow       B   Back");
 }
 
+void personalGuide(const Game *g) {
+    static const char *const descriptions[] = {
+        "Use Default guide in Settings. Each traveler can choose their own guide here.",
+        "No story arrows while you wander. Your map, journal and pins still work. Ask for lights when you want them.",
+        "Follow one step at a time with a short message, a needle and the distance to go.",
+        "Follow lights along the ground. See which way to turn and which door or person you're looking for.",
+        "Keep the lights and turns. See what to press at your stop and how to get more help when you're lost."
+    };
+    _Static_assert(COUNT(descriptions) == GUIDE_CHOICES, "describe every choice");
+    panel(23, 12, 594, 456);
+    label(-320, 27, 1, GOLD, "My guide");
+    label(-320, 71, 0, CREAM, "For this traveler only. Same rewards.");
+    for (int i = 0; i < GUIDE_CHOICES; i++) {
+        bool hot = i == g->guideRow, current = (unsigned)i == g->p.guideChoice;
+        int y = 106 + 37 * i;
+        if (hot) {
+            rect(54, y, 532, 34, 0x2e6065, 255);
+            rect(54, y, 4, 34, GOLD, 255);
+            label(69, y + 5, 0, GOLD, ">");
+        }
+        label(95, y + 5, 0, hot ? GOLD : CREAM, "%s", guideName(i));
+        if (!i)
+            label(310, y + 5, 0, TEAL, "%s", !g->opt.guide ? "Off" : g->opt.trail ? "On with lights" : "On");
+        if (current) {
+            icon(477, y + 5, 24, I_CHECK, TEAL);
+            label(510, y + 5, 0, CREAM, "In use");
+        }
+    }
+    rect(54, 304, 532, 100, 0x25374d, 255);
+    paragraph(descriptions[g->guideRow], 71, 316, 496, CREAM);
+    label(-320, 425, 0, CREAM, "Up / Down   Choose     A   Use     B   Cancel");
+}
+
+void tripPanel(Game *g) {
+    TripNote n;
+    if (g->page == TRIP_STEP)
+        nextFootstep(g, &n);
+    else
+        tripNote(g, g->page == TRIP_CLUE, &n);
+    const Save *p = &g->p;
+    panel(16, 12, 608, 456);
+    label(-320, 24, 1, GOLD, "What was I doing?");
+    icon(41, 72, 26, I_COMPASS, GOLD);
+    if (p->area == FIELD)
+        label(81, 73, 0, CREAM, "%s    /    %s", places[p->area].name, valleyName(p->x, p->z));
+    else
+        label(81, 73, 0, CREAM, "%s", places[p->area].name);
+    icon(41, 105, 26, I_PAW, TEAL);
+    label(81, 106, 0, TEAL, "Party    /    %s", *n.party ? n.party : "On my own");
+    rect(40, 145, 560, 2, 0x415365, 255);
+    label(43, 164, 0, GOLD, "%s    /    %s", n.source, n.title);
+    paragraph(n.body, 43, 202, 552, CREAM);
+    rect(39, 345, 562, 61, 0x25374d, 255);
+    rect(39, 345, 4, 61, TEAL, 255);
+    icon(56, 359, 32, n.free ? I_CHECK : I_COMPASS, TEAL);
+    paragraph(n.step, 104, 364, 485, TEAL);
+    label(-320, 427, 0, CREAM, "A  %s   Y  %s   X  Ideas   R2  Guide   B  Pause",
+          g->page == TRIP_STEP && !n.free ? "Go" : "Resume",
+          g->page == MY_TRIP ? "Help" : g->page == TRIP_CLUE ? "Step" : "Notes");
+}
+
 void recapPanel(const Game *g) {
     const Save *p = &g->p;
-    StoryCard card = storyCard(p, g->row);
-    int n = recapCount(p);
+    Prints pages = witnessed(p);
+    StoryCard card = readCard(p, pages, g->row);
+    int n = printTotal(pages);
     rect(0, 0, 640, 480, INK, 157);
     panel(17, 13, 606, 454);
     icon(42, 30, 32, I_BOOK, GOLD);

@@ -300,14 +300,33 @@ void curtainWalk(bool fight) {
         assert(g.page == TALK && strstr(g.msg, "jetty") && !(g.p.curtain & GAVE_SHOW));
         press(B);
     }
+    assert(g.p.tracked == Q_CURTAIN && goal(&g)->site == STAGE_OUT);
     visitHouse(STAGE_OUT, NULL);
     resumeTrip();
-    visitHouse(DIVER_JETTY, NULL);
+    // The brass hood is now the box office. Do not take the player
+    // back into the theater or spend the coin they may not have.
+    assert(g.p.area == OSIER_TOWN && goal(&g)->site == DIVER_JETTY);
+    assert(strstr(mapGoal(&g), "ticket") && !strcmp(liveSite(&g, DIVER_JETTY).name, mapGoal(&g)));
+    assert(strstr(hintFor(&g, Q_CURTAIN), "brass hood"));
+    TripNote here;
+    nextFootstep(&g, &here);
+    assert(strstr(here.body, "jetty") && strstr(here.body, "press B"));
+    Game atBoats = g;
+    assert(strstr(osierVisit(&atBoats, RILL_BUILDER), "jetty"));
+    assert(!memcmp(&atBoats.p, &g.p, sizeof g.p));
+    int atShore = g.p.gold, beforeShow = g.p.xp;
+    visitHouse(DIVER_JETTY, "theTicketOnShore");
+    mode(STAGE_RILL);
+    press(B);
+    assert(g.page == PLAY && g.p.gold == atShore && g.p.xp == beforeShow && goal(&g)->site == DIVER_JETTY);
+    press(A);
     mode(STAGE_RILL);
     mark("aFullHouse");
     press(A);
     mode(STAGE_ENCORE);
     mark("theShowStarts");
+    assert(g.p.gold == atShore + 25 && g.p.xp == beforeShow + 80);
+    assert(!strcmp(liveSite(&g, DIVER_JETTY).name, sites[DIVER_JETTY].name));
     press(A);
     mark("whenTheWaterCame");
     press(A);

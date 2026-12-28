@@ -1,3 +1,4 @@
+#include "compass.h"
 #include "interface.h"
 #include <stdio.h>
 #include <string.h>
@@ -8,7 +9,8 @@ void spotCard(const Game *g, int site, int x, int y, int left, int top) {
     Site s = liveSite(g, site);
     // Palace doors, gears and the bakery stool acquire new uses.
     // Keep their local and remote cards in step with the A prompt.
-    const char *title = site >= WEST_FLUE && site <= BREAD_STOOL ? s.name : sites[site].name;
+    bool ticket = site == DIVER_JETTY && rillWaiting(&g->p);
+    const char *title = ticket || (site >= WEST_FLUE && site <= BREAD_STOOL) ? s.name : sites[site].name;
     bool danger = strstr(title, "Danger");
     icon(x - 15, y - 29, 30, I_PIN, INK);
     icon(x - 13, y - 27, 26, I_PIN, danger ? RUST : GOLD);
@@ -18,8 +20,9 @@ void spotCard(const Game *g, int site, int x, int y, int left, int top) {
     if (tail && (danger || wayTo(site) >= 0))
         *tail = 0;
     int next = paragraph(name, left, top, width, danger ? RUST : GOLD);
-    if (*spotKind(site))
-        next = paragraph(spotKind(site), left, next + 8, width, wayTo(site) >= 0 || danger ? TEAL : CREAM);
+    const char *kind = ticket ? "Rue's show" : spotKind(site);
+    if (*kind)
+        next = paragraph(kind, left, next + 8, width, wayTo(site) >= 0 || danger ? TEAL : CREAM);
     if (!g->far.look) {
         label(left, next + 14, 0, CREAM, "%.0f m from here", (double)dist(s.x - g->p.x, s.z - g->p.z));
     }

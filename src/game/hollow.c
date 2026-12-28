@@ -153,7 +153,7 @@ static void settleIt(Game *g, int n, bool sung) {
     p->second |= (unsigned)(SAW_NUISANCE | SETTLED_IT | (sung ? SANG_IT : 0)) << k;
     bookmark(g, nuisances[k].page);
     gainExperience(p, 45);
-    p->gold = p->gold > 9959 ? 9999 : p->gold + 40;
+    giveCoins(g, 40);
     g->save = 1;
     g->sound = sung ? TRUE_NOTE : DEEP_BELL;
     char line[80];
@@ -311,7 +311,7 @@ static const char *secondBook(Game *g) {
     for (int k = 0; k < HOLLOWS; k++)
         if (settledIt(p, k) && !thanked(p, k)) {
             p->thanks |= (unsigned)THANKED << k;
-            p->gold = p->gold > 9959 ? 9999 : p->gold + 40;
+            giveCoins(g, 40);
             g->save = 1;
             g->sound = TRUE_NOTE;
             return nuisances[k].paid;
@@ -373,17 +373,8 @@ static const char *tucked(Game *g, int k) {
         {30, SKY_GLASS, 2, "The bottom of the pool is all wishes. Somebody has swept 30 coins and two bits of sky glass into a corner, to be tidy.", "The rest are other people's wishes. You leave them where they are."},
         {30, NECTAR, 1, "A picnic basket, frozen shut. Inside there's 30 coins, a bottle of cordial and a card. 'Shut the door, love, there's a draught.'", "It's empty, but the card's still there."},
         {35, SKY_GLASS, 2, "The harpist's stool. The lid lifts up. 35 coins, two bits of sky glass, and the last page of a tune.", "The stool's empty. You try sitting on it. It creaks in tune."}};
-    Save next = g->p;
-    if (g->p.thanks & (unsigned)TUCKED_AWAY << k)
-        return find[k].empty;
-    if (!changeStock(&next, find[k].item, find[k].count))
-        return "There's something good in here, but your bag is full. It'll keep.";
-    next.thanks |= (unsigned)TUCKED_AWAY << k;
-    next.gold = next.gold + find[k].coins > 9999 ? 9999 : next.gold + find[k].coins;
-    g->p = next;
-    g->save = 1;
-    g->sound = CHIME;
-    return find[k].line;
+    return takeHoard(g, &g->p.thanks, (unsigned)TUCKED_AWAY << k, find[k].coins,
+                     find[k].item, find[k].count, find[k].line, find[k].empty);
 }
 const char *hollowVisit(Game *g, int site) {
     Save *p = &g->p;

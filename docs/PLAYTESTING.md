@@ -58,6 +58,8 @@ Try one invitation on a normal walk. Leave room for a more interesting idea.
 | “Can you get out of here?” | Can they recover from a wrong turn or find a landmark with the sound off? |
 | “Can you find where your friend went?” | Watch the return from travel, a dismissal or a change of plans. |
 | “Can you save and come back to this?” | After a break, can they recover a previous interest or change how much help they get? |
+| “Could you show me what you got?” | After a gift from Ivi, can they tell what changed and where to look for it? Leave the lamp and the books alone unless they choose them. |
+| “Can you take a look at another story, then carry on?” | Watch which button they expect to open a map, which should change the needle and what they do after walking past a turn. |
 
 For a report, keep the build, broad starting point, first attempt, specific obstacle, help offered and whether they chose to move on. Separate curiosity from confusion. Track reproduction, related findings, correction, regression, device check and voluntary retest separately in [open reports](KNOWN_ISSUES.md#open-travel-reports). Leave unidentified cases open.
 

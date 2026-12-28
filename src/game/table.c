@@ -672,14 +672,13 @@ const char *tableVisit(Game *g, int site) {
         refresh(g);
         return "A lamp, a blanket and somebody's mittens on a string. The snow never comes this side. Health, stamina and mana restored.";
     case SLEDGE_CHEST: {
-        Save next = *p;
         if (k & SLEDGE_HOARD)
             return "Just the sledge. It has 'MINE' scratched on the bottom, in very old, very small letters.";
-        if (!changeStock(&next, SKY_GLASS, 3))
-            return "There's something good in here, but your bag is full. It'll keep.";
-        next.table |= SLEDGE_HOARD;
-        next.gold = next.gold > 9939 ? 9999 : next.gold + 60;
-        *p = next;
+        const char *wait = packFind(p, 60, SKY_GLASS, 3,
+                                    "There's something good in here, but your bag is full. It'll keep.");
+        if (wait)
+            return wait;
+        p->table |= SLEDGE_HOARD;
         g->save = 1;
         g->sound = CHIME;
         return "A sledge, all snowed in. Tied on the back are 60 coins and three bits of sky glass. Somebody meant to come back for this.";
@@ -831,13 +830,13 @@ void winterWon(Game *g, int n) {
                 g->enemy[i].fading = STILL_TICKS;
             }
         gainExperience(p, 110);
-        p->gold = p->gold > 9924 ? 9999 : p->gold + 75;
+        giveCoins(g, 75);
         g->sound = TRUE_NOTE;
         snprintf(line, sizeof line, "%s", stovesBurning(g) == STOVES ? "It's spring!" : "It was only a winter");
         appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);
     } else {
         gainExperience(p, 4);
-        p->gold = p->gold < 9999 ? p->gold + 1 : 9999;
+        giveCoins(g, 1);
         g->sound = CHIME;
         snprintf(line, sizeof line, "%s", kind == SNOWLING ? "Snowling goes to get warm" : "Flurry blows over");
         appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);

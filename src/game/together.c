@@ -330,7 +330,7 @@ bool circusNext(Game *g) { // True while there's another page
     }
     p->together |= CIRCUS_DONE;
     int beforeXP = p->xp, beforeGold = p->gold;
-    p->gold = p->gold > 9959 ? 9999 : p->gold + 40;
+    giveCoins(g, 40);
     gainExperience(p, 60);
     g->save = 1;
     g->sound = TRUE_NOTE;

@@ -1,3 +1,4 @@
+#include "compass.h"
 #include "formation.h"
 #include "earnings.h"
 
@@ -778,8 +779,11 @@ static void walkTick(Game *g, PetsNow *n) {
         float off = dist(sx - n->dog.x, sz - n->dog.z);
         if (off > .35f || n->dog.pace > .2f)
             off = dogStep(n, sx, sz, clamp(.055f * off, .012f, .17f));
-        if (off < .4f)
-            dogTurn(n, p->yaw, .05f);
+        if (off < .4f) {
+            float heading = p->yaw;
+            companionGlance(g, FIND_DOG, n->dog.x, n->dog.z, &heading);
+            dogTurn(n, heading, .05f);
+        }
         return;
     }
     float far = dist(p->x - n->dog.x, p->z - n->dog.z);

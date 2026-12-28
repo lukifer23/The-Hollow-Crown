@@ -316,7 +316,7 @@ static void settle(Game *g, unsigned how, const char *said) {
     p->skyful = (p->skyful | SAW_SHUSH | how) & ~(unsigned)HAS_WORD;
     bookmark(g, LEAF_SHUSH);
     gainExperience(p, 100);
-    p->gold = p->gold > 9919 ? 9999 : p->gold + 80;
+    giveCoins(g, 80);
     g->save = 1;
     g->sound = TRUE_NOTE;
     char line[80];
@@ -474,14 +474,13 @@ const char *skyfulVisit(Game *g, int site) {
         return TURN(words);
     }
     case HUSH_JAR: {
-        Save next = *p;
         if (p->skyful & JAR_FOUND)
             return g->sound = UI, "It's a jar with a lid on. If you put your ear to it, there's nobody in there trying not to laugh any more.";
-        if (!changeStock(&next, SKY_GLASS, 2))
-            return g->sound = UI, "There's something shiny in it, but your bag is full. It'll keep.";
-        next.skyful |= JAR_FOUND;
-        next.gold = next.gold > 9939 ? 9999 : next.gold + 60;
-        *p = next;
+        const char *wait = packFind(p, 60, SKY_GLASS, 2,
+                                    "There's something shiny in it, but your bag is full. It'll keep.");
+        if (wait)
+            return g->sound = UI, wait;
+        p->skyful |= JAR_FOUND;
         g->save = 1;
         g->sound = CHIME;
         return "It's a jar of things that nobody was supposed to mention. You take the lid off, and they're 60 coins and two bits of sky glass. Everybody can know now.";

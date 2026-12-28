@@ -25,6 +25,7 @@ Select **New journey** and choose a cloak, hairstyle, hair color, skin tone and 
 | What shall I do next? | Click either stick | H |
 | Journal and pause | Select and Start separately | Tab and Escape |
 | [Grand Bestiary](../JOURNEY.md#the-grand-bestiary) | Select, Right twice, X | Tab, Right twice, X |
+| What was I doing? | Start, then R2 | Escape, then C |
 | Story so far | Start, then Y | Escape, then Space |
 | Places in Hearthvale | Select, A, Left | Tab, E, Left |
 | Ring a waybell, pick a place, go | A, D-pad, A | E, arrows, E |
@@ -50,6 +51,8 @@ Press **Start**, **R1**, **X**. Or, on the title screen, point to a traveler, pr
 * **Old log** is the earlier estimate, if you had one. Your new clock starts at zero. Starting Another Dawn starts a new clock too.
 
 ## Finding a story
+
+[Pick up your trail](starting.md#lost-your-place) with **Start → R2**. On the Quests page, **A** opens **My map**. Try reading about a different story and pressing **A**. Your needle still points where you left it. To choose the story you just read about, use **X**. On the bell board, **Follow + map** both chooses a lead and shows the way.
 
 * **Select → R2** opens the list from the Quests tab. On a keyboard press **Tab → C**. The book starts with fifteen stories. As you meet people, find evidence or copy down a lead, you get more pages.
 * **Select → L2** takes you to the notices. On a keyboard use **Tab → Left Shift**. You can read them away from the bell. Open a notice with **A** to follow it on the map or **X** to head straight back outside with the needle set. If the page says **Follow first**, that’s the errand you need to do on the way.

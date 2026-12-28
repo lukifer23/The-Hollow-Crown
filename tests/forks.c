@@ -88,8 +88,26 @@ void forksWalk(void) {
     pauseSteps(10);
     assert(g.page == PLAY && !g.pin && !g.p.xp);
     assert(g.target < 0 && nearbyPlace(&g) == GOLDEN_MILL);
+    assert(goal(&g)->site == -4);
+    TripNote note;
+    tripNote(&g, false, &note);
+    assert(!strcmp(note.source, "Here") && !strcmp(note.title, mapGoal(&g)));
+    assert(!strcmp(note.title, waymarks[GOLDEN_MILL].name));
+    nextFootstep(&g, &note);
+    assert(strstr(note.body, "Press A"));
+    Game other = g;
+    step(&other, (Cmd){.held = A});
+    assert(other.page == PLAY && other.arrived && !other.p.xp);
+    pinDirection(&other, PERSONAL - HOME_BELL);
+    assert(!other.arrived && flagIndex(&other) == HOME_BELL);
+    other = g;
+    other.p.x = other.p.z = 0;
+    reachPlace(&other);
+    assert(!other.arrived && goal(&other)->site != -4 && !other.p.xp);
+    mark("arrivedMill");
     press(A);
     assert(g.page == WAYSIDE && g.p.xp == 3 && seenPlace(&g.p, GOLDEN_MILL));
+    assert(!g.arrived && goal(&g)->site != -4);
     mark("millNotes");
     press(B);
     resumeTrip();
@@ -187,6 +205,15 @@ void postChecks(bool walkAll) {
                            walk.desk.trial.byRoad);
                     assert(id == SIGN_BELL ? flagIndex(&walk) == HOME_BELL
                                            : placeIndex(&walk) == id);
+                    TripNote reading;
+                    tripNote(&walk, false, &reading);
+                    assert(!strcmp(reading.step, mapGoal(&walk)));
+                    if (id >= 0 && !seenPlace(&walk.p, id)) {
+                        if (strcmp(reading.title, destinations[id + 1].name))
+                            fprintf(stderr, "Before discovery, the sign says %s and the trip says %s\n",
+                                    destinations[id + 1].name, reading.title);
+                        assert(!strcmp(reading.title, destinations[id + 1].name));
+                    }
                     Save copy = safeProfile(&walk);
                     assert(valid(&copy) && !copy.xp && !copy.flags && !anyPages(copy.leads));
                     step(&walk, (Cmd){.hit = SPRINT});

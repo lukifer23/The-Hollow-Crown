@@ -118,7 +118,7 @@ static void gather(Game *g, int k) {
 static void deliver(Game *g, int k) {
     Save *p = &g->p;
     p->threads |= (unsigned)THREAD_HOME << k;
-    p->gold = clamp(p->gold + 15, 0, 9999);
+    giveCoins(g, 15);
     gainExperience(p, 12);
     g->save = 1;
     g->sound = CHIME;
@@ -165,7 +165,7 @@ const char *threadsVisit(Game *g, int site) {
         return "It's empty. Mabel still opens it, just to look. 'I've never had an empty drawer,' she says. 'I don't know what to put in it. Isn't that nice?'";
     if (threadsHome(p) == THREADS) {
         p->threads |= THREADS_TIED;
-        p->gold = clamp(p->gold + 80, 0, 9999);
+        giveCoins(g, 80);
         gainExperience(p, 60);
         g->save = 1;
         g->sound = CHIME;

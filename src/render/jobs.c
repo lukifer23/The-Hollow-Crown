@@ -97,7 +97,7 @@ void workScene(const Game *g) {
             parcel(foot);
         else
             stake(foot, t, slot == DELIVER ? 0xe85a46 : 0x32b9ec);
-        if (g->opt.guide && workSlot(g) == slot)
+        if (showNeedle(g) && workSlot(g) == slot)
             goalMarker(foot.x, foot.y + 2.2f + .1f * sinf(t * 3), foot.z, 0xffce38);
     }
     const Labor *w = &g->labor;
@@ -117,7 +117,7 @@ void workScene(const Game *g) {
         else
             valleyAnimal(BARLEY_GOOSE, (V){x, y, z}, w->yaw, t, w->phase, w->pace, 1,
                      footing(area, x, z, w->yaw, 1), 0, 0);
-        if (g->opt.guide && workSlot(g) == ESCORT && !jobReady(p, ESCORT))
+        if (showNeedle(g) && workSlot(g) == ESCORT && !jobReady(p, ESCORT))
             goalMarker(x, y + 2 + .1f * sinf(t * 3), z, 0xffce38);
         ++stats.actors;
     }

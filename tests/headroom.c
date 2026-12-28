@@ -6,6 +6,7 @@
 // This says so long before one runs out, while there's still time to do it well.
 #include "catalogues.h"
 #include "game.h"
+#include "sight.h"
 #include "savebounds.h"
 #include "conversations.h"
 #include "room.h"
@@ -327,13 +328,25 @@ static int checkPrompts(Game *g) {
     int n, all;
     const uint16_t *list = nearbySites(g->p.area, g->p.x, g->p.z, &n);
     const uint16_t *area = localSites(g->p.area, &all);
+    int drawn;
+    const uint16_t *scene = sceneSites(g->p.area, g->p.x, g->p.z, &drawn);
+    assert(drawn >= 0 && drawn <= all);
+    for (int i = 0; i < drawn; ++i) {
+        assert(scene[i] < SITES && couldBeIn(scene[i], g->p.area));
+        assert(!i || scene[i] > scene[i - 1]);
+    }
     assert(n >= 0 && n <= all);
     for (int i = 0; i < n; i++) {
         assert(list[i] < SITES && couldBeIn(list[i], g->p.area));
         assert(!i || list[i] > list[i - 1]);
     }
-    for (int i = 0, j = 0; i < all; ++i) {
+    for (int i = 0, j = 0, k = 0; i < all; ++i) {
         Site s = liveSite(g, area[i]);
+        if (s.area == g->p.area && dist(s.x - g->p.x, s.z - g->p.z) <= SITE_RADIUS) {
+            while (k < drawn && scene[k] < area[i])
+                ++k;
+            assert(k < drawn && scene[k] == area[i]);
+        }
         if (s.area != g->p.area || dist(s.x - g->p.x, s.z - g->p.z) >= TALK_RANGE)
             continue;
         while (j < n && list[j] < area[i])
@@ -393,6 +406,10 @@ static void checkPeopleAndPlaces(void) {
         g.p.x -= 4;
         g.p.z += 4;
         checkPrompts(&g);
+        g.p.x = sites[i].x - SITE_RADIUS - 4;
+        checkPrompts(&g);
+        g.p.x += 4;
+        checkPrompts(&g); // Exactly at the drawing radius on a reused window.
     }
     g.p = (Save){.area = FIELD, .x = 441, .z = -58};
     int inField;

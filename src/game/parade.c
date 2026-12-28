@@ -55,8 +55,7 @@ static void curtain(Game *g, int result) {
         if (show.ribbons == show.initial)
             p->rosettes |= 1 << show.act;
         if (show.first) {
-            show.coins = (int)fminf(a->coins, 9999 - p->gold);
-            p->gold += show.coins;
+            show.coins = gainCoins(p, a->coins);
             gainExperience(p, a->xp);
             show.newShield = mirrorShield(p);
         }

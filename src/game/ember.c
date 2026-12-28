@@ -418,19 +418,6 @@ static void arrive(Game *g, int door, int dx, int dz) {
     g->pitch = .05f;
     note(g, places[g->p.area].name);
 }
-static const char *hoard(Game *g, unsigned fact, int coins, int item, int count, const char *line, const char *empty) {
-    Save *p = &g->p, next = *p;
-    if (p->ember & fact)
-        return empty;
-    if (!changeStock(&next, item, count))
-        return "There's something good in here, but your bag is full. It'll keep.";
-    next.ember |= fact;
-    next.gold = next.gold + coins > 9999 ? 9999 : next.gold + coins;
-    *p = next;
-    g->save = 1;
-    g->sound = CHIME;
-    return line;
-}
 const char *emberVisit(Game *g, int site) {
     Save *p = &g->p;
     unsigned k = p->ember;
@@ -541,11 +528,11 @@ const char *emberVisit(Game *g, int site) {
         g->sound = TONE_LOW;
         return "'Day 1. Dug. Day 2. Dug.' It goes on for four hundred boards. Then, 'Day 109,112. All the people went home. They said stop. I said one more.'";
     case CLINKER_CHEST:
-        return hoard(g, CLINKER_HOARD, 25, SKY_GLASS, 2,
+        return takeHoard(g, &g->p.ember, CLINKER_HOARD, 25, SKY_GLASS, 2,
                      "A lunch box, somebody's best. 25 coins, two bits of sky glass and a note. 'Digging's no good. I'm off to be a baker.'",
                      "The lunch box is empty. You hope the baking went well.");
     case TOOL_CHEST:
-        return hoard(g, TOOL_HOARD, 35, NECTAR, 1,
+        return takeHoard(g, &g->p.ember, TOOL_HOARD, 35, NECTAR, 1,
                      "Everything in its place. 35 coins, a bottle of cordial, and a painted outline where the hammer goes. Somebody gave the outline a smile.",
                      "Everything's in its place, except the hammer. It still has a smile.");
     case COLOSSUS_SEAT:
@@ -610,13 +597,13 @@ void workWon(Game *g, int n) {
             if (g->fight.shots[i].owner >= 0)
                 g->fight.shots[i].left = 0;
         gainExperience(p, 70);
-        p->gold = p->gold > 9949 ? 9999 : p->gold + 50;
+        giveCoins(g, 50);
         g->sound = DEEP_BELL;
         snprintf(line, sizeof line, "It stops digging, and sits down");
         appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);
     } else {
         gainExperience(p, 4);
-        p->gold = p->gold < 9999 ? p->gold + 1 : 9999;
+        giveCoins(g, 1);
         g->sound = CHIME;
         snprintf(line, sizeof line, "%s", kind == CLINKER ? "Clinker goes cold" : "Huffer's out of puff");
         appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);

@@ -130,35 +130,70 @@ float bridgeFloor(float x, float z) {
     return ground(x, z);
 }
 
+static bool touchesRoot(Tree t, float x, float z, float r, float height, bool camera,
+                        Point *center) {
+    bool rock = t.kind == TREE_BOULDER;
+    if (camera && !rock)
+        return false;
+    if (height > (rock ? 1.3f : t.kind == TREE_CEDAR ? 10.3f : 7.4f) * t.size)
+        return false;
+    float d = (rock ? 1.02f : .3f) * t.size + r;
+    float dx = t.x - x, dz = t.z - z;
+    if (dx * dx + dz * dz >= d * d)
+        return false;
+    if (center)
+        *center = (Point){t.x, t.z};
+    return true;
+}
+
+// Roots belong to 4 m squares, eight per page. Include the far side of
+// page seams and preserve south-to-north, west-to-east contact order.
+static bool rootAt(int u, int v, Tree *t) {
+    int i = u >= 0 ? u / 8 : -1 - ((-1 - u) / 8);
+    int j = v >= 0 ? v / 8 : -1 - ((-1 - v) / 8);
+    return plantedTree(i, j, (v - j * 8) * 8 + u - i * 8, t);
+}
+
 bool groveContact(float x, float z, float r, float height, bool camera, Point *center) {
-    // A tree is owned by its root's 4 m square. Check neighbours even
-    // across a page boundary. No dependence on GPU residency or query order.
+    // The camera, guide and feet repeatedly ask about the same squares.
+    // Only cache immutable roots. Keep the exact height and radius tests
+    // live. The widest boulder reaches less than 1.61 m (tests/region.c).
+    if (r <= 2) {
+        static struct {
+            int x, z, count;
+            bool valid;
+            Tree trees[9];
+        } patch[4][4];
+        int u = (int)floorf(x / 4), v = (int)floorf((z - HEART_Z) / 4);
+        int i = (unsigned)u & 3, j = (unsigned)v & 3;
+        Tree *trees = patch[i][j].trees;
+        if (!patch[i][j].valid || patch[i][j].x != u || patch[i][j].z != v) {
+            int n = 0;
+            for (int row = v - 1; row <= v + 1; ++row)
+                for (int col = u - 1; col <= u + 1; ++col)
+                    if (rootAt(col, row, &trees[n]))
+                        n++;
+            patch[i][j].x = u;
+            patch[i][j].z = v;
+            patch[i][j].count = n;
+            patch[i][j].valid = true;
+        }
+        for (int n = 0; n < patch[i][j].count; ++n)
+            if (touchesRoot(trees[n], x, z, r, height, camera, center))
+                return true;
+        return false;
+    }
+    // Wide searches have no fixed cap on the number of candidate roots.
     float reach = r + 1.61f;
     int left = (int)floorf((x - reach) / 4), right = (int)floorf((x + reach) / 4);
     int south = (int)floorf((z - HEART_Z - reach) / 4),
         north = (int)floorf((z - HEART_Z + reach) / 4);
-    for (int v = south; v <= north; v++) {
-        // Divide eight cells to a page, rounding toward minus infinity.
-        int j = v >= 0 ? v / 8 : -1 - ((-1 - v) / 8);
+    for (int v = south; v <= north; v++)
         for (int u = left; u <= right; u++) {
-            int i = u >= 0 ? u / 8 : -1 - ((-1 - u) / 8);
             Tree t;
-            if (!plantedTree(i, j, (v - j * 8) * 8 + u - i * 8, &t))
-                continue;
-            bool rock = t.kind == TREE_BOULDER;
-            if (camera && !rock)
-                continue;
-            if (height > (rock ? 1.3f : t.kind == TREE_CEDAR ? 10.3f : 7.4f) * t.size)
-                continue;
-            float d = (rock ? 1.02f : .3f) * t.size + r;
-            float dx = t.x - x, dz = t.z - z;
-            if (dx * dx + dz * dz < d * d) {
-                if (center)
-                    *center = (Point){t.x, t.z};
+            if (rootAt(u, v, &t) && touchesRoot(t, x, z, r, height, camera, center))
                 return true;
-            }
         }
-    }
     return false;
 }
 

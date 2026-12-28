@@ -1,3 +1,4 @@
+#include "earnings.h"
 #include "game.h"
 
 // Wobble's friend flies a kite every evening so the last riders can find
@@ -91,8 +92,7 @@ const char *crossAsk(Game *g, int site) {
             return "I can see her light. She'll need a hand with the reeds. It takes two paws just to hold the page still.";
         if (!(l & FURL_TOLD)) {
             remember(g, FURL_TOLD, 105);
-            g->p.gold = clamp(g->p.gold + 60, 0, 9999);
-            note(g, "Crosswinds, finished   /   60 coins");
+            coinNotice(g, 60, "Crosswinds, finished");
             return "You heard? The last note went on for ages. That's the one she plays for me. Just a minute. I've forgotten how to let go.";
         }
         if (!(g->winds.hello & 128)) {

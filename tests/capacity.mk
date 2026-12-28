@@ -3,6 +3,7 @@ build/cross/tests/%.o: ARM += -UNDEBUG
 
 # The same boundary and serialization fixtures on host and ARM. Only apply
 # the board timing budget in an optimized native build on the build machine.
+build/native/tests/reader.o build/san/tests/reader.o build/cross/tests/reader.o: build/width.h
 sweep_sources := $(CORE) src/platform/replay.c tests/save_matrix.c tests/reader.c
 build/save-matrix: $(call native,$(sweep_sources))
 	$(CC) $(OPT) $^ -lm -o $@

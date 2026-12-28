@@ -2,6 +2,8 @@
 
 **Three hundred years without the sun. This morning it rose.** You have time to find out why. You also have time to follow that sheep.
 
+**Back after a while?** Try **Start → R2**. [What was I doing?](guide/starting.md#lost-your-place) can remind you of a trip, point out the next step or leave you to wander.
+
 [Start with the buttons](START_HERE.md) · [Full controls](guide/controls.md) · [At a keyboard](guide/letters.md#at-the-keyboard) · [All the routes and solutions](guide/README.md)
 
 ## Still finding your feet

@@ -1,3 +1,4 @@
+#include "earnings.h"
 #include "game.h"
 
 // Low to high: the left hand, and then the right.
@@ -122,10 +123,9 @@ const char *bandVisit(Game *g, int site) {
         Bandstand *b = &g->band;
         if (!(p->band & BAND_PLAYED)) {
             p->band |= BAND_PLAYED;
-            p->gold = clamp(p->gold + 100, 0, 9999);
             gainExperience(p, 120);
             g->save = 1;
-            note(g, "A song for everyone    +100 gold");
+            coinNotice(g, 100, "A song for everyone");
         }
         b->concert = CONCERT_TICKS;
         g->sound = TRUE_NOTE;
@@ -138,7 +138,7 @@ static void learned(Game *g, int k) {
     Save *p = &g->p;
     int had = instrumentsLent(p);
     p->band |= (unsigned)TUNE_KNOWN << k;
-    p->gold = clamp(p->gold + 15, 0, 9999);
+    giveCoins(g, 15);
     gainExperience(p, 15);
     g->save = 1;
     g->band.lesson = g->band.at = 0;

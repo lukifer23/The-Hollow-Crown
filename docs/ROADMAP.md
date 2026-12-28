@@ -6,7 +6,7 @@ Build for people who want a home, people who want a formidable challenge and peo
 
 ## The Dragon Roads now
 
-**Finished through 1.61.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
+**Finished through 1.62.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
 
 * [x] **1.34 · Room to Grow.** [Geometry headroom, limits, save recovery, timing and standalone deployment](archive/releases/1.34.md). [Working references and preserved archives](archive/README.md) checked by [the documentation test](../tests/docs.py). No campaign additions.
 * [x] **1.34a · Crosswinds.** [Guide](guide/crosswinds.md) · [Release evidence](archive/releases/1.34a.md). Follow-up to 1.32 and 1.33 before the cottage. Keep the first race and three rescues. Add a second course teaching different skills, personal times, optional targets, a missed-gate signal and checkpoint retries. Let a traveler read the wind with sound off, choose a sheltered rescue approach, bring someone home and hear about it later. Connect a second cloud cave by a discoverable shortcut with a puzzle, a secret and a reason to return. Make each squall teach something different. Check flight controls, terrain clearance, companion placement and recovery at every entry, failure and reload. Keep the storm a weather event.
@@ -48,11 +48,11 @@ Build for people who want a home, people who want a formidable challenge and peo
 * **1.56 · The Debt of Bells.** Done. [Two witnesses and the Glass Abbey](guide/abbey.md). [Checks](archive/releases/1.56.md).
 * **1.57 · The First Furnace.** Done. [Six coals, two ways through and three shifts](guide/furnace.md). [Checks](archive/releases/1.57.md).
 * **1.58 · The Audience.** Done. [A sealed letter, four bells and Malka’s key](guide/audience.md). [Checks](archive/releases/1.58.md).
-* **[The Traveler’s Compass](roadmap/whole-road.md#the-travelers-compass)** carries seven responsibilities across the five existing reviews in 1.62. Revisit the palace handoffs and how Practice teaches each route and explains rewards. Build adjustable help and a voluntary return summary in the review. Require clear routes before increasing traffic from 1.63 onward.
+* **[The Traveler’s Compass](roadmap/whole-road.md#the-travelers-compass)** carries seven responsibilities across the five reviews. Keep the [return note](guide/starting.md#lost-your-place), selected help, active destination and the button in agreement through every future change of address or routine.
 * **1.59 · Safe and Sound, in the Ash.** Done. [Recovery, directions, bells, camera and performance](archive/releases/1.59.md). [Unidentified returns](KNOWN_ISSUES.md#open-travel-reports) stay open.
 * **1.60 · The House of Winter and the First Ordinary Morning.** Done. [Crews or red rail, two settlements and breakfast](guide/winter.md). [Checks](archive/releases/1.60.md).
 * **1.61 · Practice.** Done. [Sled, empty armor, three artifacts and the courier](guide/practice.md). [Checks](archive/releases/1.61.md).
-* **1.62 · The Whole Road Again.** Next. [Five reviews with the Traveler’s Compass](roadmap/whole-road.md). Start with the steps a player can actually follow, including an ordinary return from a distraction. Preserve both settlements and test returning with either practice route underway.
+* **1.62 · The Whole Road Again.** [Five reviews](archive/releases/1.62.md) and [ongoing obligations](roadmap/whole-road.md). Next comes **1.63 · Before the Roads Wake**, an engineering release before a merchant sets out.
 
 ## After the first crossing
 

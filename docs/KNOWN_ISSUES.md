@@ -9,6 +9,17 @@ The [unaided return walk](PLAYTESTING.md#finding-the-way) is still open, includi
 * Arrival can leave the next action unclear, appear to miss completion or immediately direct a return. The reported adventures remain unidentified. In 1.59, [Barley at the mill](../tests/roost.c), [24 visits](../tests/discover.c) and [optional challenges](../src/game/challenges.c) now keep a useful direction indoors. Check both sides, story versus pin, the action, reward and reload. Continue the [whole-road review](roadmap/whole-road.md) against any specific examples.
 * A selectable waybell appeared behind a door. The reported location is unconfirmed. In 1.59 we moved four obstructed bells clear of scenery at Bellbough, the March, the Low Crypt and Osier. The [arrival test](../tests/bellview.c) checks the traveler and two or more walkable views of the bell at every stop. Check the ordinary camera and the reported route again on a handheld.
 
+### Reproduced during the 1.62 review
+
+These are development corrections. Keep the field reports above open for an independent attempt.
+
+* **Wrong lead after a detour.** Reading a quest map could replace the chosen trip. The cottage door could give Orla priority over an invitation. [Detour](../tests/detour.c) and [early travel](../tests/journal.c) keep the original destination. A job from Snaffle Gully now uses its actual road. Visiting a friend and saving inside keeps that visit until the greeting.
+* **Arrival without an action.** At a named Hearthvale landmark, the needle could resume the old quest over an unrelated A prompt. [Arrival checks](../tests/forks.c) hold the name until inspection or departure. At Osier, the trip back to the jetty now says to show Rill the ticket. The skate lesson checks the actual tile. Captain Clack's rematch stays live while he is testing you.
+* **Two requests for one person.** Ivi could start a dragon lesson instead of hearing the traveler's news. [Test both orders](../tests/kinds.c). Give the cloak, step lesson or lamp its own reply. Keep the lamp available after other visits. Back and Stories pressed together now follow Back.
+* **Losing the purchase price or a find.** A full purse could swallow part of a sale. A chest could move on without giving the traveler everything. [Exercise the exchange](../tests/money.c) at both limits. A conversation award deliberately pays only the coins that fit. Watch whether the changed amount and the [growth page](guide/skills.md#how-you-grow) are understood.
+* **A bird across the lens.** [The approach to Reed](gallery/compass.md#four-places-to-get-your-bearings), the diving hood and the perch by the flag have matched captures. Check other angles during real play. A clear frame alone gives no guarantee about the crossing.
+* **Late saves.** The [second handheld](archive/releases/1.62.md#handhelds) paused at the directory sync on Footlights and file sync on Detour. Keep measuring separately from cold arrival and ordinary play.
+
 ## Confirmed in earlier builds
 
 | Severity and version | Reproduce and observe | Expected and affected code | Status and retest |

@@ -64,6 +64,47 @@ void gainExperience(Save *p, int xp) {
         p->xp += xp > MAX_XP - p->xp ? MAX_XP - p->xp : xp;
 }
 
+int gainCoins(Save *p, int amount) {
+    if (amount <= 0 || p->gold >= MAX_COINS)
+        return 0;
+    int room = MAX_COINS - p->gold;
+    int paid = amount < room ? amount : room;
+    p->gold += paid;
+    return paid;
+}
+
+// Keep a gift from holding up its story. Sales and finds check for room
+// before transferring anything and never enter this path.
+void giveCoins(Game *g, int coins) {
+    int paid = gainCoins(&g->p, coins);
+    if (paid < coins)
+        g->receipt.purseFull = true;
+}
+
+void coinNotice(Game *g, int coins, const char *what) {
+    char text[sizeof g->msg];
+    int paid = gainCoins(&g->p, coins);
+    if (paid)
+        snprintf(text, sizeof text, "%s    +%d coin%s", what, paid, paid == 1 ? "" : "s");
+    else
+        snprintf(text, sizeof text, "%s    Purse full", what);
+    note(g, text);
+}
+
+bool payInFull(Game *g, Save *recipient, int coins) {
+    if (coins <= 0)
+        return false;
+    if (!fitsPurse(recipient, coins)) {
+        char line[64];
+        snprintf(line, sizeof line, "Make room for %d coin%s in your purse",
+                 coins, coins == 1 ? "" : "s");
+        note(g, line);
+        return false;
+    }
+    recipient->gold += coins;
+    return true;
+}
+
 void appendEarnings(char *text, size_t capacity, int xp, int coins) {
     size_t n = strlen(text);
     if (n >= capacity)

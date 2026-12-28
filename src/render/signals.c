@@ -52,6 +52,11 @@ void showSignal(const Game *g) {
     if (!inView(p.x, p.z, 2.62f) || dist(p.x - eye.x, p.z - eye.z) > 41)
         return;
     float y = surface(s->area, p.x, p.z);
+    // On the last bend to Reed the lens used to pass right through a
+    // brass wing. Let the vane rise on its thread as somebody approaches.
+    // The three shooting disks are well beyond this small circle.
+    float near = clamp((10 - dist(g->p.x - p.x, g->p.z - p.z)) * .2f, 0, 1);
+    float rise = near * near * (3 - 2 * near), height = y + 4.25f * rise;
     float turn = atan2f(s->disk.x - p.x, s->disk.z - p.z);
     float age = (REPLY_TICKS - g->fight.ring) * DT;
     float pulse = g->fight.ring ? clamp(age * 3, 0, 1) * clamp((2.8f - age) * 1.55f, 0, 1) : 0;
@@ -66,10 +71,12 @@ void showSignal(const Game *g) {
                            0xfffbdd,
                            lit ? 0x2fc7eb : 0x2678ae};
     paintRig(&bird, paint, COUNT(paint));
-    V at = {p.x, y + 1.36f + .057f * sinf(3 * t) + .776f * pulse, p.z};
+    V at = {p.x, height + 1.36f + .057f * sinf(3 * t) + .776f * pulse, p.z};
     rootJoint(bird.pose + VANE_BODY, at, turn, 1);
     float beat = lit ? .263f + .32f * sinf(t * 4.28f) : -.228f + .053f * sinf(t * 2);
     beat += pulse * .418f * sinf(11.45f * t);
+    if (rise > 0)
+        beat += rise * (.23f + .345f * sinf(9.4f * t) - beat);
     for (int i = 0; i < 2; i++) {
         int side = i ? 1 : -1;
         rotateJoint(bird.pose + PORT + i, bird.pose + VANE_BODY, (V){.499f * side, .16f, 0}, 0,
@@ -80,14 +87,18 @@ void showSignal(const Game *g) {
         bird.pose[VANE_PLATE].pos =
             addV(at, scaleV(bird.pose[VANE_BODY].z, .093f * sinf(33 * age) * pulse));
     drawModel(&bird, &fisher);
-    // A thread of light under the tail holds the vane in place.
-    V top = addV(at, (V){0, -.243f, 0});
-    limb((V){p.x, y + .038f, p.z}, top, .051f, .008f, 4, lit ? 0x58fdfc : 0xffbb4d);
+    // The thread draws up after the tail. Clear its whole span from
+    // the lens, even when the lit bird is behind the traveler.
+    if (rise < 1) {
+        V top = addV(at, (V){0, -.243f, 0});
+        limb((V){p.x, height + .038f, p.z}, top, .051f * (1 - rise),
+             .008f * (1 - rise), 4, lit ? 0x58fdfc : 0xffbb4d);
+    }
     if (lit)
         for (int k = 0; k < 9; k++) {
             float a = t * .966f + 2 * k * PI / 9, u = fmodf(t * .566f + k * .125f, 1);
             float r = .53f + u * .995f;
-            taper(p.x + r * sinf(a), y + .42f + u * 2.38f, p.z + r * cosf(a), .046f, 0, .131f, 4,
+            taper(p.x + r * sinf(a), height + .42f + u * 2.38f, p.z + r * cosf(a), .046f, 0, .131f, 4,
                   k % 2 ? 0xffed97 : 0x96ffff);
         }
     stats.actors++;

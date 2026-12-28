@@ -24,6 +24,11 @@ void lightSignal(const char *aim, const char *launch, const char *answer) {
     const Signal *s = onDisk(&g.p);
     Point p;
     assert(s && waypoint(&g, &p) && p.x == s->vane.x);
+    TripNote note;
+    nextFootstep(&g, &note);
+    assert(strstr(note.body, "L1") && strstr(note.body, "Release R2 when the bar fills"));
+    // Even the nearest edge of the disk is beyond the bird's lift.
+    assert(dist(s->vane.x - s->disk.x, s->vane.z - s->disk.z) > 10 + DISK_RADIUS);
     int xp = g.p.xp, points = g.p.archery, before = g.p.signals;
     hold(58);
     assert(g.fight.action.tension == STRING_POWER && signalAim(&g) == s);

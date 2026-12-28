@@ -77,7 +77,8 @@ void farMapPanel(const Game *g) {
     panel(12, 6, 616, 466);
     label(34, 14, 1, GOLD, "%s", g->far.ring ? "Ring for where?" : "The world");
     char count[40];
-    snprintf(count, sizeof count, "%d places found", farFound(p));
+    int found = farFound(p);
+    snprintf(count, sizeof count, "%d %s found", found, found == 1 ? "place" : "places");
     label(604 - textWidth(count, 0), 20, 0, TEAL, "%s", count);
     paper();
     int states[FAR_STOPS];

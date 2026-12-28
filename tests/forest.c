@@ -90,6 +90,11 @@ static void upTheHill(void) {
     go(0, 48);
     go(0, 53.4f);
     look(0, 64, -.226f);
+    if (g.p.tracked == Q_ROOTS && goal(&g)->site == OLD_TREE) {
+        TripNote note;
+        nextFootstep(&g, &note);
+        assert(strstr(note.body, "press A") && !note.free);
+    }
     mark("lift");
     use(OLD_TREE);
 }

@@ -200,7 +200,7 @@ const char *tellNews(Game *g, int site) {
     g->sound = GUEST_CALL;
     int n = newsHeard(p);
     if (n == ENOUGH_NEWS || n == NEWS_FOLK) {
-        p->gold = clamp(p->gold + 60, 0, 9999);
+        giveCoins(g, 60);
         g->sound = CHIME;
     }
     return newsLine(p, whoIs(site));
@@ -282,7 +282,7 @@ const char *chairVisit(Game *g, int site) {
     gainExperience(p, 10);
     g->save = 1;
     if (chairsTried(p) == CHAIRS) {
-        p->gold = clamp(p->gold + 60, 0, 9999);
+        giveCoins(g, 60);
         g->sound = CHIME;
     }
     return chairs[k].first;

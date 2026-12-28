@@ -1,3 +1,5 @@
+#include "compass.h"
+#include "handbook.h"
 #include "pilot.h"
 
 // Complete Len's story with a very long pause between handing over the
@@ -5,6 +7,20 @@
 static void returnGate(int id, int area, const char *name) {
     assert(g.p.tracked == Q_LAMP);
     seek(id, name);
+    if (id == SOUTH_ARCH) {
+        assert(g.target == SOUTH_ARCH && goal(&g)->site == g.target);
+        press(START);
+        press(SHOT);
+        press(Y);
+        press(Y);
+        assert(g.page == TRIP_STEP);
+        TripNote at;
+        nextFootstep(&g, &at);
+        assert(strstr(at.body, "press A"));
+        mark("hereAtTheArch");
+        press(A);
+        assert(g.page == PLAY && g.next.lights);
+    }
     use(id);
     assert(g.p.area == area && g.p.tracked == Q_LAMP);
 }
@@ -15,6 +31,18 @@ void detourWalk(void) {
     press(A);
     press(SELECT);
     press(DOWN);
+    assert(g.page == BOOK && g.row == Q_LAMP && g.p.tracked == Q_BELL);
+    mark("readAboutReed");
+    press(A);
+    assert(g.page == MAP && g.p.tracked == Q_BELL && goal(&g)->site == KEEPER);
+    mark("keepTheBell");
+    press(START);
+    assert(g.page == FAR_MAP && g.p.tracked == Q_BELL);
+    mark("bellOnTheWorld");
+    press(B);
+    press(B);
+    assert(g.page == BOOK && g.row == Q_LAMP && g.p.tracked == Q_BELL);
+    mark("backToReed");
     press(X);
     assert(g.p.tracked == Q_LAMP);
     go(4, -18);
@@ -59,6 +87,65 @@ void detourWalk(void) {
     use(YARA);
     assert((g.p.snow & MET_YARA) && g.p.tracked == Q_LAMP);
     resumeTrip();
+    press(START);
+    mark("pauseOnThePass");
+    press(SHOT);
+    assert(g.page == MY_TRIP && !g.pin && g.p.tracked == Q_LAMP);
+    TripNote note;
+    tripNote(&g, false, &note);
+    assert(!strcmp(note.title, questTitle(Q_LAMP)) && strstr(note.body, "Len") &&
+           !strcmp(note.step, mapGoal(&g)) && goal(&g)->site == SOUTH_ARCH);
+    mark("aThreadOfWool");
+    press(Y);
+    assert(g.page == TRIP_CLUE);
+    mark("wayDownForReed");
+    press(X);
+    assert(g.page == WHAT_NEXT);
+    press(B);
+    assert(g.page == TRIP_CLUE);
+    press(Y);
+    assert(g.page == TRIP_STEP);
+    mark("wayToTheArch");
+    press(Y);
+    assert(g.page == MY_TRIP);
+    press(SHOT);
+    assert(g.page == MY_GUIDE && !g.guideRow);
+    press(DOWN);
+    mark("explorerPreview");
+    press(A);
+    assert(g.page == MY_TRIP && g.p.guideChoice == GUIDE_EXPLORER);
+    press(A);
+    assert(g.page == PLAY && g.p.tracked == Q_LAMP && !g.pin && !showNeedle(&g));
+    resumeTrip();
+    assert(g.p.guideChoice == GUIDE_EXPLORER && !showNeedle(&g));
+    mark("aloneOnThePass");
+    press(START);
+    press(SHOT);
+    press(SHOT);
+    press(DOWN);
+    press(DOWN);
+    mark("findingThePass");
+    press(A);
+    press(A);
+    assert(g.page == PLAY && g.p.guideChoice == GUIDE_PATHFINDER && steadyTrail(&g));
+    mark("lightsOnThePass");
+    // Turn using only the first bend shown by the compass.
+    Point bend;
+    float left;
+    assert(guideTurn(&g, &bend, &left) && g.guide.found && left > 1);
+    look(bend.x, bend.z, .20f);
+    assert(guideTurn(&g, &bend, &left));
+    Point dots[24];
+    assert(wayLights(&g, dots, COUNT(dots)) > 1);
+    mark("downThePass");
+    press(START);
+    press(SHOT);
+    press(SHOT);
+    press(DOWN);
+    mark("helpingOnThePass");
+    press(A);
+    press(A);
+    assert(g.page == PLAY && g.p.guideChoice == GUIDE_HAND && g.p.tracked == Q_LAMP && !g.pin);
     returnGate(SOUTH_ARCH, WINDMERE, "woolSouth");
     go(-2.8f, 65);
     go(-2.8f, 61);
@@ -104,15 +191,58 @@ void detourWalk(void) {
     use(WICK);
     assert(g.p.wick && g.p.tracked == Q_LAMP);
     resumeTrip();
+    assert(g.p.guideChoice == GUIDE_HAND && steadyTrail(&g));
     returnGate(MOSS_ARCH, BELLWATER, "wickWest");
     returnGate(FALLS_BACK, FIELD, "farmWest");
     seek(BURROW, "aFriendAgain");
     use(BURROW);
     assert(following(&g.p, HARE));
+    press(START);
+    press(SHOT);
+    assert(g.page == MY_TRIP);
+    tripNote(&g, false, &note);
+    assert(!strcmp(note.party, "Reed") && strstr(note.body, "Reed") &&
+           g.p.herbs == 1 && strstr(note.step, "starbloom"));
+    mark("aLittleCollar");
+    press(B);
+    assert(g.page == PAUSE);
+    press(B);
+    assert(g.page == PLAY);
     go(-14, 17);
+    assert(g.target == HERB3 && goal(&g)->site == -3);
+    nextFootstep(&g, &note);
+    assert(strstr(note.body, "press A"));
+    mark("bloomForReed");
     use(HERB3);
+    mark("backToTheLantern");
+    tripNote(&g, false, &note);
+    assert(g.p.herbs == 2 && goal(&g)->site == LANTERN && !strcmp(note.step, mapGoal(&g)));
+    // The lights are an explicit request. Reed can help without being sent away.
+    pauseSteps(45);
+    const Buddy *reed = &g.party.pet[HARE];
+    float facing;
+    assert(!companionGlance(&g, FIND_REED, reed->x, reed->z, &facing));
+    mark("byTheLantern");
+    press(START);
+    press(SHOT);
+    press(Y);
+    press(Y);
+    press(A);
+    pauseSteps(108);
+    assert(g.page == PLAY && g.p.tracked == Q_LAMP && g.p.herbs == 2 && reed->active);
+    assert(companionGlance(&g, FIND_REED, reed->x, reed->z, &facing));
+    assert(fabsf(remainderf(facing - reed->yaw, 2 * PI)) < .06f);
+    mark("reedListens");
+    pauseSteps(107);
+    assert(!companionGlance(&g, FIND_REED, reed->x, reed->z, &facing));
     seek(LANTERN, "lanternAtLast");
-    use(LANTERN);
+    assert(nearest(&g) == LANTERN);
+    press(A);
+    assert(g.page == TALK && g.dialog == LANTERN && g.receipt.coins == 18 && g.receipt.xp == 40);
+    mark("underTheWick");
+    pauseSteps(20);
+    press(A);
+    assert(!g.receipt.coins && !g.receipt.xp);
     assert(completed(&g.p, Q_LAMP) && !g.p.herbs);
     resumeTrip();
     press(SELECT);
@@ -129,4 +259,29 @@ void detourWalk(void) {
     resumeTrip();
     assert(g.p.tracked == Q_BELL && goal(&g)->site == KEEPER && g.p.wick &&
            completed(&g.p, Q_LAMP));
+    press(START);
+    press(DOWN);
+    press(DOWN);
+    press(A);
+    assert(g.page == HELP && !g.row);
+    mark("buttonsOnFoot");
+    press(R);
+    assert(g.row == NOTE_ROUTE);
+    mark("recoverTrail");
+    for (int i = 2; i < fieldLeaves(&g.p); ++i) {
+        press(RIGHT);
+        assert(g.page == HELP && g.row == i);
+        if (i == NOTE_FRIENDS)
+            mark("findAName");
+        if (i == NOTE_GROWTH)
+            mark("howYouGrow");
+    }
+    press(R);
+    assert(!g.row);
+    press(L);
+    assert(g.row == fieldLeaves(&g.p) - 1);
+    press(B);
+    assert(g.page == PAUSE && g.row == 2);
+    press(B);
+    assert(g.page == PLAY && g.p.tracked == Q_BELL && goal(&g)->site == KEEPER);
 }

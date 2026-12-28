@@ -166,7 +166,7 @@ static void landmarksOnPaper(const Game *g, Viewport v, Point focus) {
         if (!g->desk.zoom)
             mapName(v, 16, 159, true, "Ridge", CREAM);
     }
-    if (g->desk.mode == MOVE_CURSOR && (g->opt.guide || guidedTravel(g))) {
+    if (g->desk.mode == MOVE_CURSOR && (showNeedle(g))) {
         Point to;
         if (destination(g, &to)) {
             int x = east(v, to.x), y = north(v, to.z);
@@ -548,7 +548,7 @@ void atlasView(Game *g) {
     bool dots = false;
     if (preview)
         dots = lineOfTravel(v, here, &d->trial, passed);
-    else if ((g->opt.guide || guidedTravel(g)) && g->guide.found && g->guide.pin == g->pin)
+    else if ((showNeedle(g)) && g->guide.found && g->guide.pin == g->pin)
         dots = lineOfTravel(v, here, &g->guide, 0);
     landmarksOnPaper(g, v, q);
     if (tracing)

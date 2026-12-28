@@ -147,6 +147,7 @@ const char *listenRoot(Game *g, int i) {
 }
 const char *tellIvi(Game *g) {
     g->p.listener |= MOSS_GIFT;
+    g->wild.ivi = IVI_CLOAK;
     gainExperience(&g->p, 38);
     earnedOutfit(g, MOSSCLOAK);
     g->save = 1;

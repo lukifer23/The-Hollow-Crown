@@ -10,6 +10,8 @@ For a new prompt, check the hint, target availability and the exact action that 
 
 [onActionFloor](../../src/game/loop.c) keeps timed actions out of the live menu delay. A controller loss and a focus loss can arrive together. A second loss must leave a paused bout alone. Stop a drawn practice shot without releasing it and never answer an order prompt. [Tests](../../tests/hammer.c) also check which pauses stop the [traveler clock](progression.md#the-clock).
 
+[Ground](../../src/game/world.c) reuses four immutable heights per two-metre square, then interpolates at the actual foot or camera position. [Root contacts](../../src/game/region.c) cache up to nine roots in row order around a four-metre square. Both tables use full coordinates to reject aliases. The widest rock or trunk must fit inside 1.61 m. Test clearance, camera and radius on each query. Search the full range for radii over two metres. [Region checks](../../tests/region.c) compare page seams and an independent 25-square scan.
+
 ## Movement and travel
 
 * [world.c](../../src/game/world.c) builds the world and spatial queries. Ground collision, flightClear, cameraBlocked, sight lines, swept shots and recovery have different purposes. A decorative omission in the renderer must never open a passage. [region.c](../../src/game/region.c), [sites.c](../../src/game/sites.c) and each local plan keep places aligned with their owning region. The game thread reuses 16 immutable terrain heights at exact two-metre vertices. Interpolation still uses the actual foot or camera position. [Capacity tests](../../tests/headroom.c) compare against direct samples at signed seams and test movement across stationary prompts.

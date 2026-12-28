@@ -1,12 +1,79 @@
 #ifdef NDEBUG
 #undef NDEBUG
 #endif
-#include "game.h"
+#include "handbook.h"
+#include "level.h"
+#include "compass.h"
+#include "memories.h"
+#include "conversations.h"
+#include "textflow.h"
 #include <assert.h>
 #include <limits.h>
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
+
+static void checkLeaf(const Save *p, int i) {
+    FieldInk ink;
+    FieldLeaf leaf = fieldLeaf(p, i, &ink);
+    assert(lineWidth(leaf.title, 1) < 409 && leaf.lines[0].name);
+    for (int k = 0; k < NOTE_ROWS && leaf.lines[k].name; ++k) {
+        FieldLine row = leaf.lines[k];
+        if (lineWidth(row.name, 0) > 183 || lineWidth(row.use, 0) > 351) {
+            fprintf(stderr, "%s (%d)  %s (%d)\n", row.name, lineWidth(row.name, 0),
+                    row.use, lineWidth(row.use, 0));
+            abort();
+        }
+    }
+}
+
+// Every live layout, plus each combination of stable lessons once.
+static void checkLeaves(const Save *p) {
+    checkLeaf(p, NOTE_GROWTH);
+    static bool checked[128];
+    unsigned key = (!!p->secondFire) | (!!(p->sunhart & COURIER) << 1) |
+                   (!!(p->flags & DEED) << 2) | (knowsFrost(p) << 3) |
+                   (!!(p->deep & KNOWS_GLOW) << 4) | (!!(p->school & BED_LESSON) << 5) |
+                   (!!(p->school & MET_CRESS) << 6);
+    if (checked[key])
+        return;
+    checked[key] = true;
+    for (int i = 0; i < fieldLeaves(p); ++i)
+        if (i != NOTE_GROWTH)
+            checkLeaf(p, i);
+}
+
+void checkGrowth(Save p) {
+    char line[56];
+    int level = 1 + p.xp / 50;
+    assert(travelerLevel(&p) == level);
+    assert(experienceBonus(&p) == (level < 9 ? 2 * (level - 1) : 16));
+    snprintf(line, sizeof line, "Lv %d    %d XP", level, p.xp);
+    assert(lineWidth(line, 0) < 196); // Both Pack and the first journal page.
+    int arms[] = {0, SWORD, BOW, STAFF, MAUL};
+    for (int i = 0; i < COUNT(arms); ++i) {
+        p.weapon = arms[i];
+        p.gold = MAX_COINS;
+        checkLeaf(&p, NOTE_GROWTH);
+        FieldInk ink;
+        FieldLeaf leaf = fieldLeaf(&p, NOTE_GROWTH, &ink);
+        snprintf(line, sizeof line, "Level %d", level);
+        assert(!strcmp(leaf.lines[0].name, line));
+        assert(!!strstr(ink.xp, "next level") == (p.xp < 99950));
+        assert(!!strstr(ink.xp, "limit") == (p.xp >= 99950));
+        assert(strstr(ink.purse, "9999 / 9999 coins"));
+        int points[] = {0, 4, 5, 14, 15, 34, 35, 59, 60, 99, 100};
+        for (int j = 0; j < COUNT(points); ++j) {
+            p.blades = p.archery = p.magic = p.exploration = p.crafting = p.defense = points[j];
+            checkLeaf(&p, NOTE_GROWTH);
+            leaf = fieldLeaf(&p, NOTE_GROWTH, &ink);
+            snprintf(line, sizeof line, "Rank %d.", j / 2);
+            assert(!strncmp(ink.skill, line, strlen(line)));
+            assert(!!strstr(leaf.lines[3].use, "Top rank") == (points[j] == 100));
+            assert(!!strstr(leaf.lines[5].use, "6 ready") == (points[j] >= 5));
+        }
+    }
+}
 
 // Fork a real saved journey at each change of book, board, route or area.
 // Read-only browsing may never replace the traveler's chosen destination.
@@ -14,12 +81,20 @@
 static Game menu, forked;
 static StoryPages suggested, allDone;
 static int visits, follows, lists;
+static StoryPages referredPages, readNotes;
+void listenHere(const Game *g);
+void reportTalk(const char *route);
+void checkTrip(const Game *g);
 
 static void checkNeedle(int id, int page) {
     Point at;
     assert(forked.page == page && forked.p.tracked == id);
     assert(journalRow(&forked.p, id) >= 0 && valid(&forked.p));
     assert(destination(&forked, &at) && isfinite(at.x) && isfinite(at.z));
+    if (!hasPage(referredPages, id)) {
+        checkTrip(&forked);
+        addPage(&referredPages, id);
+    }
 }
 
 // Both routes out of a side notice share the same pin. The world view
@@ -115,21 +190,28 @@ static void chapters(const Save *p, StoryPages book, StoryPages done) {
             browseContents(&forked, (Cmd){.hit = X});
             checkNeedle(id, PLAY);
             ++lists;
-        } else if (id != p->tracked) {
-            // Read each finished page once per landscape. The story the
-            // player follows may be quite different from the one being read.
-            static StoryPages read[AREAS];
-            if (hasPage(read[p->area], id))
-                continue;
-            addPage(&read[p->area], id);
-            forked = menu;
-            forked.index.cursor = k;
-            browseContents(&forked, (Cmd){.hit = A});
-            assert(forked.page == BOOK && forked.row == id);
-            journalInput(&forked, (Cmd){.hit = A});
-            assert(forked.page == MAP && !forked.save && forked.pin == menu.pin);
-            turnBack(id, p->tracked);
         }
+        // Read each open and finished page once per landscape, both
+        // with a pin and without. Neither book nor map asks to follow.
+        static StoryPages read[AREAS][2][2];
+        StoryPages *seen = &read[p->area][!!completed(p, id)][!!menu.pin];
+        if (hasPage(*seen, id))
+            continue;
+        addPage(seen, id);
+        forked = menu;
+        forked.index.cursor = k;
+        browseContents(&forked, (Cmd){.hit = A});
+        assert(forked.page == BOOK && forked.row == id);
+        journalInput(&forked, (Cmd){.hit = A});
+        if (forked.page != MAP || forked.save || forked.p.tracked != p->tracked ||
+            forked.pin != menu.pin || forked.noticeRoute != menu.noticeRoute) {
+            fprintf(stderr, "Reading %s in %s changed %s to %s, pin %d to %d, write %d\n",
+                    questTitle(id), places[p->area].name, questTitle(p->tracked),
+                    questTitle(forked.p.tracked), menu.pin, forked.pin, forked.save);
+            abort();
+        }
+        turnBack(id, p->tracked);
+        assert(forked.noticeRoute == menu.noticeRoute);
     }
     // Empty tabs are skipped, and Here is in walking order.
     forked = menu;
@@ -284,12 +366,166 @@ static void followChanges(const Save *p, const BoardNews *now) {
     }
 }
 
+static int summaries;
+static int rows(const char *text, int width) {
+    int count = 0;
+    while (*text) {
+        text = nextLine(text, lineSpan(text, width));
+        count++;
+    }
+    return count;
+}
+
+// Check each page when it opens or is turned, never at every idle tick.
+// A site can be a speaker, a guest chair or a readable object.
+static int speeches, panels, talkSites;
+static bool speakersSeen[SITES];
+void reportTalk(const char *route) {
+    printf("PASS %s %d dialogue checks at %d sites, %d ordinary panels\n",
+           route, speeches, talkSites, panels);
+    if (!strcmp(route, "odyssey"))
+        assert(speeches >= 1064 && talkSites >= 354 && panels >= 611);
+}
+static void readableLine(const Game *g, const char *text, int size, int width) {
+    if (!*text || lineWidth(text, size) > width) {
+        fprintf(stderr, "At %s, %d pixels for %d available (%s)\n",
+                sites[g->dialog].name, lineWidth(text, size), width, text);
+        abort();
+    }
+}
+static bool sameAnswer(const Game *a, const Game *b) {
+    return a->page == b->page && a->dialog == b->dialog && a->stories.mode == b->stories.mode &&
+           a->stories.question == b->stories.question && a->stories.course == b->stories.course &&
+           a->stories.topic == b->stories.topic && !strcmp(a->msg, b->msg) &&
+           !memcmp(&a->p, &b->p, sizeof a->p);
+}
+void listenHere(const Game *g) {
+    assert((unsigned)g->dialog < SITES);
+    ++speeches;
+    if (!speakersSeen[g->dialog]) {
+        speakersSeen[g->dialog] = true;
+        ++talkSites;
+    }
+    int mode = g->stories.mode;
+    if (!mode) {
+        ++panels;
+        int width = canDiscuss(&g->p, g->dialog) ? 360 :
+                    g->dialog == FOX_PERCH && g->p.skyInk ? 306 : 522;
+        readableLine(g, talkHeading(g), 1, width);
+        char receipt[72];
+        if (talkReceipt(g, receipt, sizeof receipt))
+            readableLine(g, receipt, 0, 550);
+    } else if (mode >= QUESTIONS) {
+        int width = mode == SALT_TEA ? 320 : mode >= TABLE_INVITE ? 292 :
+                    memoryIndex(g->dialog) >= 0 ? 406 : 523;
+        readableLine(g, mode == TABLE_INVITE ? "Copper Kettle" : speakerName(g->dialog), 1, width);
+    }
+    if (mode == QUESTIONS) {
+        int n = questionCount(g);
+        assert(n && (unsigned)g->stories.topic < (unsigned)n);
+        for (int i = 0; i < n; i++)
+            readableLine(g, questionAt(g, i).question, 0, 474);
+    } else if (mode != ASK) {
+        int lines = rows(g->msg, 560);
+        int most = teaChoice(g) || tableChoice(g) ? 1 :
+                   !mode && g->dialog == HEALER && g->wild.ivi ? 3 : 4;
+        if (!lines || lines > most) {
+            fprintf(stderr, "At %s, %d lines for %d available (%s)\n",
+                    sites[g->dialog].name, lines, most, g->msg);
+            abort();
+        }
+    }
+
+    // Reuse the two reader games. Neither copy calls finishSave. Copy
+    // the padding too for a byte comparison within this one executable.
+    // Compare at the same tick. The travel ledger can advance while
+    // standing still on a dialogue page, even with no buttons down.
+    memcpy(&menu, g, sizeof *g);
+    memcpy(&forked, g, sizeof *g);
+    step(&menu, (Cmd){0});
+    step(&forked, (Cmd){.held = A | B | X | Y | R});
+    assert(forked.page == TALK && forked.dialog == g->dialog &&
+           forked.stories.mode == g->stories.mode && !strcmp(forked.msg, g->msg));
+    assert(sameAnswer(&menu, &forked) && menu.save == forked.save);
+    memcpy(&forked, g, sizeof *g);
+    step(&forked, (Cmd){.hit = B, .held = B});
+    static const unsigned button[] = {A, X, Y, R};
+    for (int i = 0; i < COUNT(button); ++i) {
+        unsigned chord = button[i] | B;
+        memcpy(&menu, g, sizeof *g);
+        step(&menu, (Cmd){.hit = chord, .held = chord});
+        if (!sameAnswer(&menu, &forked) || menu.save != forked.save) {
+            fprintf(stderr, "At %s, B with button %u changes the answer to %s\n",
+                    sites[g->dialog].name, button[i], g->msg);
+            abort();
+        }
+    }
+}
+
+// Use existing save checkpoints. Check the live selection even when only
+// an ingredient changed, and the restored one on every journal visit.
+void checkTrip(const Game *g) {
+    checkLeaves(&g->p);
+    ++summaries;
+    if (!g->pin && g->p.area != KITE_SEA && !runningCourse(g->p.riding))
+        addPage(&readNotes, g->p.tracked);
+    for (int clue = 0; clue < 3; ++clue) {
+        TripNote note;
+        if (clue == 2) {
+            // The requested step may build a route. Preserve the live
+            // traveler's guide cache and timing while exercising that path.
+            static Game view;
+            view = *g;
+            nextFootstep(&view, &note);
+        } else
+            tripNote(g, clue, &note);
+        assert(note.title && *note.title && note.step && *note.step && note.body && *note.body);
+        if (timedLesson(g)) {
+            assert(!note.free && strstr(note.title, "rematch"));
+        } else if (!g->pin && !g->arrived && !runningCourse(g->p.riding) && g->p.area != KITE_SEA) {
+            assert(!strcmp(note.title, questTitle(g->p.tracked)));
+            assert(note.free == completed(&g->p, g->p.tracked));
+        }
+        if (g->p.area != KITE_SEA && (!note.free || !outside(g->p.area)))
+            assert(!strcmp(note.step, mapGoal(g)));
+        if (lineWidth(note.source, 0) + lineWidth("    /    ", 0) + lineWidth(note.title, 0) > 554 ||
+            lineWidth(note.party, 0) + lineWidth("Party    /    ", 0) > 519 ||
+            rows(note.body, 552) > 5 || lineWidth(note.step, 0) > 485) {
+            fprintf(stderr, "Return note doesn't fit in %s (%s) [%s] %s - %s / %s\n",
+                    places[g->p.area].name, note.party, note.source, note.title, note.body, note.step);
+            abort();
+        }
+    }
+}
+// Recompute the next open page by reading the public tabs in order.
+// Changes of room alone don't affect the order or which stories are done.
+static void checkOrder(const Save *p, StoryPages visible, StoryPages done) {
+    int first = -1, previous = -1;
+    for (int id = 0; id < QUEST_COUNT; id++) {
+        if (!hasPage(visible, id)) {
+            assert(journalRow(p, id) == -1);
+            continue;
+        }
+        if (!hasPage(done, id) && first < 0)
+            first = id;
+    }
+    for (int id = QUEST_COUNT - 1; id >= 0; id--) {
+        if (!hasPage(visible, id))
+            continue;
+        assert(nextQuest(p, id) == (previous < 0 ? first : previous));
+        if (!hasPage(done, id))
+            previous = id;
+    }
+}
+
 void readJournal(Save saved, int n) {
     static StoryPages pages, complete;
     static BoardNews posted;
     static int area = -1, tracked = -1;
     StoryPages book = bookPages(&saved), done = finishedStories(&saved);
     BoardNews now = boardNews(&saved);
+    if (!samePages(pages, book) || !samePages(complete, done))
+        checkOrder(&saved, book, done);
     if (n % 127 && samePages(pages, book) && samePages(complete, done) && !newsSince(now, posted) &&
         !newsSince(posted, now) && area == saved.area && tracked == saved.tracked) {
         followChanges(&saved, &now);
@@ -303,6 +539,7 @@ void readJournal(Save saved, int n) {
     visits++;
     resume(&menu, saved);
     assert(valid(&menu.p));
+    checkTrip(&menu);
     openContents(&menu);
     chapters(&menu.p, book, done);
     board(&menu.p, book, posted.chapters);
@@ -310,6 +547,11 @@ void readJournal(Save saved, int n) {
 }
 
 void journalReport(const char *route) {
+    assert(!anyPages(withoutPages(referredPages, readNotes)));
+    printf("PASS %s %d different story notes, %d chosen in the journal or on the board\n",
+           route, pageCount(readNotes), pageCount(referredPages));
+    assert(summaries >= visits);
+    printf("PASS %s %d return notes with all three pages at Tekko size\n", route, summaries);
     int n = 0;
     for (int k = 0; k < SIDE_NOTICES; ++k)
         n += chosen[k];
@@ -318,6 +560,8 @@ void journalReport(const char *route) {
     printf("PASS %s book and board %d visits, %d open pages, %d notice selections, %d different "
            "ideas, %d stories finished\n",
            route, visits, lists, follows, pageCount(suggested), pageCount(allDone));
-    if (!strcmp(route, "odyssey"))
+    if (!strcmp(route, "odyssey")) {
         assert(pageCount(allDone) == QUEST_COUNT);
+        assert(pageCount(readNotes) == QUEST_COUNT && pageCount(referredPages) == QUEST_COUNT);
+    }
 }

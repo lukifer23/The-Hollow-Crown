@@ -1724,27 +1724,52 @@ static void shipWrites(const CardIssue expected[]) {
     ferryWrites(expected, before, true);
 }
 
+typedef struct {
+    int site;
+    unsigned notice, friend;
+} Invitation;
+
+static void selectVisit(Game *g, Invitation visit) {
+    if (visit.notice) {
+        followSide(g, visit.notice - 1, false);
+    } else {
+        g->page = BOOK;
+        g->bookTab = FRIENDS;
+        g->row = FIRST_LODGER + visit.friend - 1;
+        handleFriends(g, (Cmd){.hit = A});
+    }
+    assert(spotPin(g) == visit.site);
+}
+static bool sameVisit(const Save *p, Invitation visit) {
+    return p->followNotice == visit.notice && p->followFriend == visit.friend &&
+           p->followArea == sites[visit.site].area + 1;
+}
+
 // Two different invitations can point to the same district. Keep the intended
 // person across a failed change and a retry, even when only the notice differs.
-static void noticeWrites(const CardIssue expected[]) {
+static void switchVisits(const CardIssue expected[], const Invitation visits[3]) {
     Save start = {.hp = 100, .gold = 42, .xp = 10000, .puzzle = 3, .flags = BOSS | HATCH | PAID | DEED};
-    const int sides[] = {SIDE_FISH, SIDE_CLUB, SIDE_MONEY};
-    const int hosts[] = {FATHOM, BURDOCK, DILLY};
     Game t;
     init(&t);
     t.slot = 2;
-    for (int k = 0; k < COUNT(sides); k++) {
-        int next = (k + 1) % COUNT(sides);
+    for (int k = 0; k < 3; k++) {
+        int next = (k + 1) % 3;
+        start.guideChoice = k == 0 ? USE_HANDHELD : k == 1 ? GUIDE_EXPLORER : GUIDE_HAND;
         resume(&t, start);
-        followSide(&t, sides[k], false);
+        selectVisit(&t, visits[k]);
         Save old = safeProfile(&t);
-        assert(valid(&old) && old.followNotice == (unsigned)sides[k] + 1);
+        assert(valid(&old) && sameVisit(&old, visits[k]));
         for (int i = FULL; i <= DIRECTORY_SYNC; i++) {
             assert(writeSave(2, &old));
             resume(&t, old);
-            assert(spotPin(&t) == hosts[k]);
-            followSide(&t, sides[next], false);
-            t.save = 1;
+            assert(spotPin(&t) == visits[k].site);
+            selectVisit(&t, visits[next]);
+            t.page = MY_TRIP;
+            chooseDirections(&t, SHOT);
+            chooseDirections(&t, DOWN);
+            chooseDirections(&t, A);
+            assert(t.page == MY_TRIP && t.save &&
+                   t.p.guideChoice == (old.guideChoice + 1) % GUIDE_CHOICES);
             failure = i;
             finishSave(&t);
             failure = OK;
@@ -1757,19 +1782,34 @@ static void noticeWrites(const CardIssue expected[]) {
                     assert(t.card == CARD_OK);
                 }
                 assert(load(2, &disk) == SLOT_READY);
-                bool changed = disk.followNotice == (unsigned)sides[next] + 1;
+                bool changed = sameVisit(&disk, visits[next]);
                 int slot = changed ? next : k;
                 assert(pass ? changed : (!changed || i == DIRECTORY_SYNC));
-                assert(disk.followNotice == (unsigned)sides[slot] + 1);
-                assert(disk.followArea == sites[hosts[slot]].area + 1 &&
-                       disk.gold == start.gold && disk.xp == start.xp);
+                assert(sameVisit(&disk, visits[slot]));
+                assert(disk.guideChoice == (changed ? t.p.guideChoice : old.guideChoice));
+                assert(disk.gold == start.gold && disk.xp == start.xp && !disk.pets);
                 Game check = {0};
                 resume(&check, disk);
-                assert(spotPin(&check) == hosts[slot] && !check.save);
+                assert(spotPin(&check) == visits[slot].site && !check.save);
+                assert(!check.p.followFriend && !check.p.followNotice);
+                Save repeat = safeProfile(&check);
+                assert(sameVisit(&repeat, visits[slot]));
+                assert(check.p.guideChoice == disk.guideChoice);
             }
         }
     }
-    puts("PASS 21 interrupted changes of invitation and retries, including two in one village");
+}
+
+static void noticeWrites(const CardIssue expected[]) {
+    const Invitation board[] = {
+        {FATHOM, SIDE_FISH + 1, 0}, {BURDOCK, SIDE_CLUB + 1, 0}, {DILLY, SIDE_MONEY + 1, 0}
+    };
+    const Invitation friends[] = {
+        {STELLUM, 0, STELLUM_PET + 1}, {CLAUDE, 0, CLAUDE_PET + 1}, {SASHA, 0, SASHA_PET + 1}
+    };
+    switchVisits(expected, board);
+    switchVisits(expected, friends);
+    puts("PASS 42 interrupted visits with guide changes, same village and same room, and retries");
 }
 
 int main(int argc, char **argv) {

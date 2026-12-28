@@ -195,7 +195,7 @@ void skyScene(const Game *g) {
     stats.actors = 2;
     for (int i = 0; i < PERCHES; i++) {
         bool lit = i == WIND_DOOR || (i == SKY_HEARTH ? p->firstFire : (p->sent & (1 << i)));
-        skyBell(perches + i, t, i, lit, g->opt.guide && f->goal == i);
+        skyBell(perches + i, t, i, lit, storyGuide(g) && f->goal == i);
     }
     SkyPoint mills = perches[TWIN_MILLS].sky;
     for (int s = -1; s <= 1; s += 2)

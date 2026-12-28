@@ -273,19 +273,6 @@ static void arrive(Game *g, int door, int dx, int dz) {
     g->pitch = .05f;
     note(g, places[g->p.area].name);
 }
-static const char *hoard(Game *g, unsigned fact, int coins, int item, int count, const char *line, const char *empty) {
-    Save *p = &g->p, next = *p;
-    if (p->city & fact)
-        return empty;
-    if (!changeStock(&next, item, count))
-        return "There's something good in here, but your bag is full. It'll keep.";
-    next.city |= fact;
-    next.gold = next.gold + coins > 9999 ? 9999 : next.gold + coins;
-    *p = next;
-    g->save = 1;
-    g->sound = CHIME;
-    return line;
-}
 static void refresh(Game *g) {
     g->p.hp = 100;
     g->mana = g->energy = 100;
@@ -396,11 +383,11 @@ const char *cityVisit(Game *g, int site) {
         refresh(g);
         return "A lamp, a stool and a tin of polish. The armor never comes this side. Health, stamina and mana restored.";
     case POLISH_CHEST:
-        return hoard(g, POLISH_HOARD, 45, SKY_GLASS, 2,
+        return takeHoard(g, &g->p.city, POLISH_HOARD, 45, SKY_GLASS, 2,
                      "A box of dusters, and under the dusters, 45 coins and two bits of sky glass. Somebody was saving up.",
                      "Dusters. They're very clean. Nothing here has ever been dusted with them.");
     case HELMET_CHEST:
-        return hoard(g, HELMET_HOARD, 55, NECTAR, 1,
+        return takeHoard(g, &g->p.city, HELMET_HOARD, 55, NECTAR, 1,
                      "A helmet with a lid. Inside, 55 coins, a bottle of cordial and half a biscuit from three hundred years ago. You leave the biscuit.",
                      "Just the biscuit. You both look at each other.");
     case LAST_ARMOR:
@@ -472,13 +459,13 @@ void armorWon(Game *g, int n) {
             if (g->fight.shots[i].owner >= 0)
                 g->fight.shots[i].left = 0;
         gainExperience(p, 100);
-        p->gold = p->gold > 9929 ? 9999 : p->gold + 70;
+        giveCoins(g, 70);
         g->sound = DEEP_BELL;
         snprintf(line, sizeof line, "%s", g->manners >= MANNERS ? "It sits down, too" : "Off duty at last");
         appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);
     } else {
         gainExperience(p, 4);
-        p->gold = p->gold < 9999 ? p->gold + 1 : 9999;
+        giveCoins(g, 1);
         g->sound = CHIME;
         snprintf(line, sizeof line, "%s", kind == TIN_GUARD ? "Tin guard goes off duty" : "Mothlight finds a lamp");
         appendEarnings(line, sizeof line, p->xp - xp, p->gold - gold);

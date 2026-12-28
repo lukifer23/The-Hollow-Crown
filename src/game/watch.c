@@ -1,4 +1,4 @@
-#include "game.h"
+#include "compass.h"
 #include "earnings.h"
 
 static const Chapter watch[] = {
@@ -12,17 +12,17 @@ static const Chapter watch[] = {
      {0, COACH_TARGET, "Block or dodge a wing"},
      "The Captain swings a padded wing. A line of stitches reads 'Try again' on the inside of her "
      "glove.",
-     "Step close. Watch for the gold bar. Hold L1 or F as it fills or use B to dodge as she "
+     "Step close. Watch for the gold bar. Hold L1 as it fills or use B to dodge as she "
      "swings."},
     {AIM_MARK,
      {0, COACH_TARGET, "Bow shot from 5 m away"},
      "The children painted a bull's-eye on the Captain. She keeps polishing the brass around it.",
-     "Stand outside the wide gold circle. Face the Captain and press R2 or C to shoot an arrow."},
+     "Stand outside the wide gold circle. Face the Captain and press R2 to shoot an arrow."},
     {SPARK_MARK,
      {0, COACH_TARGET, "Land a spark spell"},
      "The last test was Pip's idea. The Captain runs on sparks and hasn't had a proper charge for "
      "years.",
-     "Point the camera toward the Captain and press R1 or R. The staff needs mana. Wait for the "
+     "Point the camera toward the Captain and press R1. The staff needs mana. Wait for the "
      "blue bar to refill."},
     {0,
      {0, HOURGLASS, "Try a timed rematch"},
@@ -48,6 +48,12 @@ const Chapter *watchChapter(const Save *p) {
 int nextExercise(const Game *g) {
     return exercise(g->bout.running ? g->bout.marks : g->p.badges)->condition;
 }
+const char *exerciseHint(const Game *g) {
+    if (g->bout.running && nextExercise(g) == GUARD_MARK)
+        return "Tap L1 just as the wing reaches you. Press X as soon as you block.";
+    return exercise(g->bout.running ? g->bout.marks : g->p.badges)->hint;
+}
+
 const Task *watchTask(const Game *g, int quest) {
     static const Task down = {0, WATCH_EXIT, "Take the south stairs"};
     static const Task up = {0, WATCH_DOOR, "Climb to the High Watch"};
@@ -133,9 +139,8 @@ void onLesson(Game *g, int mark) {
     }
     g->sound = BELL;
     if (!b->running) {
-        int gold = (int)fminf(12, 9999 - p->gold);
         int beforeXP = p->xp, beforeGold = p->gold;
-        p->gold += gold;
+        giveCoins(g, 12);
         gainExperience(p, 30);
         earnedOutfit(g, FEATHER_MAIL);
         earningsNote(g, "Feather Guard!", beforeXP, beforeGold);

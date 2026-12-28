@@ -52,6 +52,12 @@ static void followNeedle(Game *walk, int site, int mark) {
 void followSign(Game *walk, int mark) {
     followNeedle(walk, -1, mark);
     assert(!walk->pin && !walk->viaSign);
+    if (mark >= 0) {
+        TripNote note;
+        tripNote(walk, false, &note);
+        assert(goal(walk)->site == -4 && !strcmp(note.source, "Here"));
+        assert(!strcmp(note.title, waymarks[mark].name) && !strcmp(note.step, note.title));
+    }
     assert(mark < 0 ? dist(walk->p.x - sites[CHIMES].x, walk->p.z + 2) < 2.4f
                     : visitedPlace(&walk->p, mark));
 }

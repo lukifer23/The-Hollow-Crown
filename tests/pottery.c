@@ -7,6 +7,9 @@ static void walkToMugs(void) {
     assert(g.p.tracked == Q_POTS && g.page == PLAY && !g.pin);
     seek(POT_TARGET, NULL);
     assert(nearbyPlace(&g) == HALF_HULL);
+    TripNote note;
+    nextFootstep(&g, &note);
+    assert(strstr(note.body, "Press A") && strstr(note.body, "press Y"));
     look(-49, -622, -.08f);
     pauseSteps(38);
     press(A);

@@ -1,3 +1,4 @@
+#include "earnings.h"
 #include "game.h"
 #include "mixer.h"
 #include <stdio.h>
@@ -144,7 +145,7 @@ static const char *wheel(Game *g) {
         }
     if ((p->year / YEAR_HUNG & 7) == 7) {
         p->year |= YEAR_TURNS | (unsigned)AUTUMN << YEAR_NOW;
-        p->gold = clamp(p->gold + 80, 0, 9999);
+        giveCoins(g, 80);
         gainExperience(p, 70);
         g->turning.spin = 1;
         g->save = 1;
@@ -188,7 +189,7 @@ static const char *sight(Game *g, int k) {
     bool first = !yearSaw(p, k);
     if (first) {
         p->year |= (unsigned)YEAR_SAW << k;
-        p->gold = clamp(p->gold + 10, 0, 9999);
+        giveCoins(g, 10);
         gainExperience(p, 10);
         g->save = 1;
         followSpot(g, yearSite(p));
@@ -251,11 +252,10 @@ const char *tellYear(Game *g, int site) {
     }
     if (yearSights(p) == YEAR_SIGHTS && !(p->year & YEAR_BOOK)) {
         p->year |= YEAR_BOOK;
-        p->gold = clamp(p->gold + 60, 0, 9999);
         gainExperience(p, 80);
         g->save = 1;
         g->sound = TRUE_NOTE;
-        note(g, "Izzy's whole year    +60 gold");
+        coinNotice(g, 60, "Izzy's whole year");
         return "Two of everything! That's a whole YEAR! I've drawn a pie round it. Barometer says my next page ought to be about her. Here. Everybody chipped in.";
     }
     if (!(p->year & YEAR_BOOK) && (g->turning.said = !g->turning.said)) { // Turn and turn about with the other page

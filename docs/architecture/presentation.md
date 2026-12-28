@@ -10,6 +10,8 @@ The [Makefile](../../Makefile) compiles original host-generated assets and [asse
 
 [Actors](../../src/render/actors.c), [poses](../../src/render/stance.c), [the rig](../../src/render/rig.c) and [weather](../../src/render/weather.c) work together. Compare hand and foot contact through the whole gesture. Look at the wing fold on landing and clearance on a bank. Never use an almost identical second surface to hide a flicker. Check day, night, rain, the handheld’s 480-wide setting and 640×480 captures.
 
+[Scene candidates](../../src/game/sites.c) use a separate window from button prompts. Rebuild after a change of area or more than four metres of travel on either axis. Retain every mover and keep site order. Fall back to the complete area list on overflow. Check current position, 44 m distance and lens on the actual frame. [Matched runs](../PERFORMANCE.md#reed-and-the-crowded-road) include the discarded approach.
+
 ## What reaches the speakers
 
 [Instruments](../../tools/instruments.py) and [score](../../tools/score.py) generate samples and note lists. [mixer.h](../../src/audio/mixer.h) defines 14 music voices and ten additional voices at 22,050 Hz. [The SDL bridge](../../src/platform/audio.c) protects shared state during callbacks. Keep file access out of the callback. [Sky and tune discovery](../../src/game/skies.c) have their own lifetime IDs.

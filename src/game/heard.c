@@ -132,7 +132,7 @@ const char *tellSky(Game *g, int i) {
     g->sound = GUEST_CALL;
     int n = skiesTold(p);
     if (n == ENOUGH_HEARD || n == HEARD_FOLK) {
-        p->gold = clamp(p->gold + 60, 0, 9999);
+        giveCoins(g, 60);
         g->sound = CHIME;
     }
     return skyLine(p, i);
@@ -215,7 +215,7 @@ const char *heardVisit(Game *g, int site) {
             return naming(p, again[g->tick / 60 % 3]);
         keep(p, SUPPER_BIT);
         gainExperience(p, 30);
-        p->gold = clamp(p->gold + 90, 0, 9999);
+        giveCoins(g, 90);
         g->sound = CHIME;
         g->save = 1;
         return "I came DOWN! Nobody's ever found me here, because nobody was looking. I've brought you what was down the back of my stool. It's 90 coins.";

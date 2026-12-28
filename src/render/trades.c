@@ -380,7 +380,9 @@ static void cartPage(const Game *g) {
         }
     }
     rect(62, 340, 516, 1, GOLD, 145);
-    paragraph(row == CART_SELL   ? "Burdock sells it in the next village. They've got a very long arm, or a very fast barrow."
+    paragraph(row == CART_SELL && barrowWorth(p) > MAX_COINS - p->gold ?
+                  "Spend some coins first. Burdock will keep the whole barrow for you."
+              : row == CART_SELL   ? "Burdock sells it in the next village. They've got a very long arm, or a very fast barrow."
               : row == CART_NOTES ? "Everything the club knows. There's a lot of room left in it."
                                  : makeWords(row - CART_MAKE), 62, 350, 510, TEAL);
     footer(g, row == CART_SELL ? "A  Sell     B  Bye" : row == CART_NOTES ? "A  Read     B  Bye" : "A  Make it     B  Bye");

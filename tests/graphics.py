@@ -233,7 +233,7 @@ assert signal_colors("windstring",(302,226,326,255))[0]>88, "first person vane h
 assert signal_colors("eaststring",(438,240,467,272))[0]>75, "third person vane hidden"
 assert signal_colors("bluebow",(430,229,464,274))[1]>170, "relit vane missing"
 assert signal_colors("bluebow",(4,248,58,290))[1]>125, "kingfisher feathers missing"
-print("PASS 320-wide aim, field signals and Kingfisher after reload")
+print(f"PASS {low_width}-wide aim, field signals and Kingfisher after reload")
 
 from lines import lines
 talk = lines(("pip","una","fen"),(1,38,103),width=low_width)
@@ -514,9 +514,100 @@ assert pixels_in(postmark["postList"],(91,364,415,390),paper)>660
 assert pixels_in(postmark["doneList"],(48,124,82,188),teal)>145
 assert pixels_in(postmark["nearTasks"],(510,120,585,338),teal)>730
 print("PASS guided Fox journey, reply, checks, chosen map pin, return and local quest list")
-arches=capture(("orchardArch","summitArch","bellArch","fallsArch","wickArch","notLost"),
+arches=capture(("orchardArch","summitArch","bellArch","fallsArch","wickArch","notLost",
+                "readAboutReed","keepTheBell","bellOnTheWorld","backToReed",
+                "aThreadOfWool","wayDownForReed","wayToTheArch","hereAtTheArch","aLittleCollar",
+                "explorerPreview","findingThePass","helpingOnThePass",
+                "aloneOnThePass","lightsOnThePass","downThePass","woolSouth",
+                "bloomForReed","backToTheLantern",
+                "byTheLantern","reedListens",
+                "buttonsOnFoot","recoverTrail","findAName","howYouGrow","underTheWick"),
                width=480,route="build/detour.txt",index="build/detour-points.txt",verify=True,
                metrics=lambda rows: check_landscapes(rows,True))
+def check_detour_map(views):
+    # Browsing the hare still points at Orrin. The wrong starbloom
+    # marker is several streets farther south, and never belongs here.
+    def pin(r, g, b):
+        return r < 160 and g > 196 and b > 174
+
+    here = views["keepTheBell"]
+    assert pixels_in(here, (189, 278, 216, 313), pin) > 165
+    assert pixels_in(here, (196, 323, 228, 356), pin) == 0
+    titles = []
+    for page in ("readAboutReed", "backToReed"):
+        # Compare the title strokes without the moving landscape behind them.
+        ink = iter(views[page].crop((51, 143, 387, 181)).tobytes())
+        titles.append({i for i, (r, g, b) in enumerate(zip(ink, ink, ink))
+                       if r > 205 and g > 162 and b < 136})
+        assert pixels_in(views[page], (272, 91, 304, 132), pin) > 90
+    assert len(titles[0]) > 1350 and len(titles[0] ^ titles[1]) < 20
+    print("PASS read about Reed, visit both maps, keep Orrin and return to Reed")
+
+
+def check_trip(views):
+    def teal(r, g, b):
+        return r < 159 and g > 189 and b > 169
+
+    def gold(r, g, b):
+        return r > 221 and g > 156 and b < 128
+
+    def cream(r, g, b):
+        return r > 216 and g > 212 and b > 183
+
+    # The note, clue and step describe the same crossing. Compare strokes
+    # on the solid panel, ignoring the world visible through the paper.
+    body, stops = [], []
+    for page in ("aThreadOfWool", "wayDownForReed", "wayToTheArch", "hereAtTheArch", "aLittleCollar"):
+        view = views[page]
+        assert pixels_in(view, (40, 104, 390, 132), teal) > 520, page
+        assert pixels_in(view, (99, 355, 501, 398), teal) > 530, page
+        stops.append(view.crop((100, 355, 501, 398)).tobytes())
+        ink = iter(view.crop((36, 201, 602, 343)).tobytes())
+        body.append({i for i, rgb in enumerate(zip(ink, ink, ink)) if cream(*rgb)})
+    assert stops[0] == stops[1] == stops[2] == stops[3] != stops[4]
+    assert min(map(len, body)) > 1100
+    assert all(len(a ^ b) > 650 for a, b in zip(body, body[1:]))
+
+    # A preview moves the cursor without moving the tick beside the
+    # current choice. The turn, arch and flower use different cues.
+    for name, cursor, current in (("explorerPreview", 1, 0), ("findingThePass", 3, 1),
+                                  ("helpingOnThePass", 4, 3)):
+        y, tick = 123 + 37 * cursor, 123 + 37 * current
+        assert pixels_in(views[name], (56, y - 14, 85, y + 14), gold) > 30, name
+        assert pixels_in(views[name], (470, tick - 14, 511, tick + 14), teal) > 36, name
+        assert not pixels_in(views[name], (470, y - 14, 511, y + 14), teal)
+    assert pixels_in(views["aloneOnThePass"], (199, 12, 627, 48), lambda r,g,b: b < 94) < 3200
+    assert pixels_in(views["lightsOnThePass"], (550, 15, 618, 46), gold) > 160
+    assert pixels_in(views["downThePass"], (519, 14, 550, 43), teal) > 95
+    for name in ("woolSouth", "bloomForReed"):
+        assert pixels_in(views[name], (526, 15, 618, 42), teal) > 230, name
+        assert pixels_in(views[name], (136, 408, 504, 436), gold) > 420, name
+    # The brass kingfisher once crossed the lens on the final approach.
+    for name in ("bloomForReed", "backToTheLantern"):
+        assert pixels_in(views[name], (45, 81, 597, 344),
+                         lambda r,g,b: r > 192 and 89 < g < 153 and 21 < b < 73) < 5200, name
+    # Reed stays in sight as he turns his ears to the flood lantern.
+    fur = lambda r,g,b: r > 190 and g > 146 and b > 111
+    before, facing = (pixels_in(views[name], (350,305,437,397), fur)
+                      for name in ("byTheLantern","reedListens"))
+    assert before > 820 and facing > before + 380, (before, facing)
+    # The lantern gives both XP and coins. Each amount has its own space.
+    assert pixels_in(views["underTheWick"], (427,19,508,54), cream) > 185
+    assert pixels_in(views["underTheWick"], (511,19,618,54), cream) > 260
+    # Every leaf has two separately readable columns and its own heading.
+    titles = set()
+    for name in ("buttonsOnFoot", "recoverTrail", "findAName", "howYouGrow"):
+        page = views[name]
+        assert pixels_in(page, (35, 98, 230, 400), teal) > 1100, name
+        assert pixels_in(page, (245, 98, 594, 406), cream) > 3300, name
+        assert pixels_in(page, (81, 19, 402, 77), gold) > 365, name
+        titles.add(page.crop((81, 19, 402, 77)).tobytes())
+    assert len(titles) == 4
+    print("PASS returning notes, progressive clues, guidance, prompts and a clear view at Minnow Bend")
+
+
+check_trip(arches)
+check_detour_map(arches)
 for name in ("orchardArch","summitArch","bellArch","fallsArch","wickArch"):
     assert pixels_in(arches[name],(265,51,488,237),lambda r,g,b:r>215 and 146<g and b<151)>150,name
 print("PASS colored arch seals and the long way home to Reed")
@@ -1207,7 +1298,7 @@ chapters = ("dawnCard", "songCard", "roadCard", "waterCard", "classCard",
 case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel",
                 "keelFirst", "lastDrawing", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor",
                 "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo", "launchWire", "allTwentyThree", "allTwentyFour", "allTwentyFive", "nightBorrower", "fiveSuns", "walkHome",
-                "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","allThirty","allThirtyOne","allThirtyTwo","allThirtyThree","allThirtyFour","allThirtyFive","allThirtySix","allThirtySeven","allThirtyEight","allThirtyNine","allForty","insideTheRim","litSky","snailSky","aSeaAbove","nightMail","skyAtHome","sweetDreams","glowFromIris","uphillAndDown","fiveLines","fullCompany","buyCordial","theCompany","fortyThree","mist","oldRecording","heronTailor","tallaAtForge","vicoBox","sixBrakes","torDone","torGift","paperTree","torHouse","littleWing","wetBoots","trough",
+                "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","allThirty","allThirtyOne","allThirtyTwo","allThirtyThree","allThirtyFour","allThirtyFive","allThirtySix","allThirtySeven","allThirtyEight","allThirtyNine","allForty","insideTheRim","litSky","snailSky","aSeaAbove","nightMail","skyAtHome","sweetDreams","glowFromIris","uphillAndDown","fiveLines","fullCompany","buyCordial","theCompany","fortyThree","mist","oldRecording","heronTailor","tallaAtForge","vicoBox","sixBrakes","torDone","torGift","breadCrust","sixBlankPages","paperTree","torHouse","littleWing","wetBoots","trough",
                 "lateFrost","shadowOfTheCatch","iceInTheReeds","twoDrops","aNoseForApples","whereItGoes","safePassage",
                 "letItSink", "lightFromLeft", "passItAlong", "daylightThrough",
                 "aboveTheTeaJars", "theKitchenClock", "theCupboardMarch", "theLastTooth", "allSixtyNine",
@@ -1722,6 +1813,13 @@ for moment in ("fortyThree","mist","oldRecording","heronTailor"):
 assert pixels_in(case["tallaAtForge"],(273,76,448,111),amber)>140
 assert pixels_in(case["torDone"],(37,182,322,223),teal)>300
 assert pixels_in(case["torGift"],(40,340,582,429),cream)>1800
+# Later visits to Ivi must not inherit the same completion strip.
+ivi_strips = []
+for name in ("breadCrust", "sixBlankPages"):
+    box = (43,420,445,439)
+    assert pixels_in(case[name], box, lambda r,g,b: g>182 and b>153 and r<153) > 1090, name
+    ivi_strips.append(case[name].crop(box).tobytes())
+assert ivi_strips[0] != ivi_strips[1]
 for picture in ("paperTree","torHouse"):
     assert pixels_in(case[picture],(220,63,408,236),lambda r,g,b:g>104 and g>r*1.22 and b>70)>480
 print("PASS all 28 stories, Tor's answer, paper leaves in preview and on the west window")
@@ -1781,7 +1879,7 @@ assert pixels_in(notes["trackedLead"], (370,309,403,338), teal) > 40
 assert pixels_in(notes["easternCry"], (354,191,415,222), lambda r,g,b:b>158 and g>145) > 90
 print("PASS four notice labels, two invitations, a copied lead, the needle and the new evidence page")
 
-fork=capture(("underPost","directions","lookAgain","myNotes","farmFork","fortPath","twoRoads"),
+fork=capture(("underPost","directions","lookAgain","myNotes","farmFork","fortPath","twoRoads","arrivedMill"),
              width=480,route="build/signs.txt",index="build/signs-points.txt",verify=True)
 pale=lambda r,g,b:r>215 and g>174 and b>120
 writing=lambda r,g,b:r>200 and g>153 and b<161
@@ -1789,6 +1887,8 @@ assert pixels_in(fork["farmFork"],(416,184,542,215),pale)>440
 assert pixels_in(fork["lookAgain"],(328,101,446,174),pale)>371
 assert pixels_in(fork["myNotes"],(327,101,435,132),writing)>161
 assert pixels_in(fork["directions"],(42,106,425,209),teal)>810
+# While A is offering the inscription, keep Here in place of the distant arrow.
+assert pixels_in(fork["arrivedMill"],(525,15,620,47),teal)>138
 assert pixels_in(fork["fortPath"],(66,128,362,306),teal)>540
 assert pixels_in(fork["twoRoads"],(38,326,529,392),teal)>156
 print("PASS painted mill sign, two walked landmarks, first note and the posted road to Last Watch")
@@ -2278,12 +2378,23 @@ least(coast,"calmMirror",(200,90,400,330),frame,2500)
 print("PASS two tides, one patient gull, six chairs and a mirror who's feeling better")
 
 # Friends can lead to someone you haven't met. Check each change of
-# directions, then the signs in the same controller journeys at 320.
-hare_story = capture(("empty","coastRoadClosed","whoIsReed","oneForLen","sameBank",
+# directions, then the signs in the same controller journeys.
+hare_story = capture(("empty","aFeatherFirst","aBrushFirst","aHouseFirst","onMyWayToAndarna",
+                      "coastRoadClosed","whoIsReed","oneForLen","sameBank",
                       "longEars","collar","reed","named","beacon"),
                      width=low_width, route="build/lamp.txt", index="build/lamp-points.txt", verify=True)
 pet_action = lambda r,g,b:g>180 and b>145 and r<149
 pet_title = lambda r,g,b:r>204 and g>167 and b<155
+# Before the key, these were three indistinguishable rooms.
+least(hare_story, "aFeatherFirst", (131,216,191,317),
+      lambda r,g,b:b>117 and r<79 and b>g+32, 740)
+least(hare_story, "aBrushFirst", (104,257,202,307), pet_title, 851)
+least(hare_story, "aHouseFirst", (69,225,202,339),
+      lambda r,g,b:r>142 and g<79 and b<90, 4073)
+for name in ("aFeatherFirst", "aBrushFirst", "aHouseFirst"):
+    least(hare_story, name, (306,291,585,336), pet_title, 704)
+    least(hare_story, name, (304,358,528,389), pet_action, 308)
+least(hare_story, "onMyWayToAndarna", (37,147,178,196), pet_title, 310)
 for name in ("empty","whoIsReed","oneForLen","sameBank"):
     least(hare_story, name, (67,175,220,333), lambda r,g,b:r>205 and g>157 and b>105 and r>b+27, 4650)
     least(hare_story, name, (401,134,518,165), pet_title, 164)
@@ -2305,6 +2416,9 @@ assert pixels_in(coast["theBlueFlag"], (306,294,493,318), pet_title) < 15
 pennant = lambda r,g,b:b>166 and b>r+107 and b>g+40
 least(coast, "sunnyPerch", (242,138,301,185), pennant, 553)
 least(coast, "dragonByTheSea", (265,103,320,175), pennant, 636)
+# Look over the left shoulder. The flag AND the small golden head below it must show.
+least(coast, "dragonByTheSea", (308,222,378,275),
+      lambda r,g,b:r>166 and r>g+13 and g>b+50, 265)
 least(coast, "dragonByTheSea", (538,18,608,46), pet_action, 90)
 least(coast, "threeThings", (201,75,433,181), lambda r,g,b:r>160 and g>130 and r>b+57, 3900)
 print("PASS Reed's changing directions, tracks and bell, the coast story, Andarna's flag and first hello")
@@ -3222,7 +3336,7 @@ def theatre_budget(rows):
 
 
 reeds = capture(("theLowerTown theDryLip howToBrace brassLine aFanOfReeds aBoardInTheWings "
-                 "theLastToArrive theShowStarts anotherShow").split(),
+                 "theLastToArrive theTicketOnShore aFullHouse theShowStarts anotherShow").split(),
                 route="build/footlights.txt", index="build/footlights-points.txt",
                 width=480, verify=True, metrics=theatre_budget)
 assert len({pic.tobytes() for pic in reeds.values()}) == len(reeds)
@@ -3252,6 +3366,12 @@ least(reeds, "aBoardInTheWings", (20,69,143,165), lambda r,g,b: g>160 and b>132 
 # the panel, then the singer on her own on a return to the ticket rail.
 least(reeds, "theLastToArrive", (296,109,364,174), cheeks, 1080)
 least(reeds, "theLastToArrive", (299,243,372,267), lambda r,g,b: r<75 and r+12<b<102, 680)
+# Returning from the last seat, see the blue glass and its rim over
+# one shoulder. Both the needle and the A label should mention the ticket.
+least(reeds, "theTicketOnShore", (243,204,291,257), lambda r,g,b:r < 64 and 52 < g < 96 and 87 < b < 142, 680)
+least(reeds, "theTicketOnShore", (243,204,291,257), lambda r,g,b:r > 147 and g > 142 and b < 134, 270)
+least(reeds, "theTicketOnShore", (351,15,446,43), lambda r,g,b:r > 219 and g > 213 and b > 178, 232)
+least(reeds, "theTicketOnShore", (189,403,480,441), lambda r,g,b:r > 174 and g > 120 and b < 132, 950)
 least(reeds, "theShowStarts", (123,122,256,269), lambda r,g,b: b>86 and b>r*1.52 and g>56, 8400)
 least(reeds, "theShowStarts", (420,157,516,283), cheeks, 72)
 least(reeds, "anotherShow", (210,102,397,216), brass, 416)

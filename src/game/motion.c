@@ -1,10 +1,6 @@
 #include "fieldmagic.h"
 #include "hoofbeat.h"
-
-static bool closeTo(float x, float z, float a, float b, float radius) {
-    float u = x - a, v = z - b;
-    return u * u + v * v < radius * radius;
-}
+#include "standing.h"
 
 static bool besideSeat(const Save *p, float x, float z, float r) {
     const Point at = roostSeat(p);
@@ -42,13 +38,14 @@ static bool byCounter(const Save *p, float x, float z, float radius, float high)
 }
 bool occupied(const Game *g,int area, float x, float z, float radius) {
     for (int n = 0; n < RESIDENTS; n++) {
-        int site = actorSite(n);
-        if (!couldBeIn(site, area))
-            continue;
-        Site actor = liveSite(g, site);
-        if (actor.area == area && closeTo(x, z, actor.x, actor.z, radius + .33f))
+        Point at;
+        if (residentAtSite(g, area, n, &at) && closeTo(x, z, at.x, at.z, radius + .33f))
             return true;
     }
+    return otherOccupants(g, area, x, z, radius);
+}
+
+bool otherOccupants(const Game *g, int area, float x, float z, float radius) {
     if (g && area==WEIGH_HOUSE && (g->p.thirdCup&MAUD_SAFE) &&
         closeTo(x,z,g->maud.at.x,g->maud.at.z,radius+.33f))
         return true;
@@ -119,12 +116,9 @@ void moveTraveler(Game *g, float dx, float dz) {
         }
     }
     for (int n = 0; n < RESIDENTS; n++) {
-        int site = actorSite(n);
-        if (!couldBeIn(site, p->area))
-            continue;
-        Site actor = liveSite(g, site);
-        if (actor.area == p->area)
-            separate(p->x, p->z, &dx, &dz, actor.x, actor.z, radius + .33f);
+        Point at;
+        if (residentAtSite(g, p->area, n, &at))
+            separate(p->x, p->z, &dx, &dz, at.x, at.z, radius + .33f);
     }
     if (p->area==WEIGH_HOUSE && (p->thirdCup&MAUD_SAFE))
         separate(p->x,p->z,&dx,&dz,g->maud.at.x,g->maud.at.z,radius+.33f);
@@ -356,6 +350,10 @@ void updateCamera(Game *g, bool snap) {
                 close = fmaxf(close, overRim(p, s, c, PAPER_BOAT_X, PAPER_BOAT_Z));
         } else if (p->area == EMBERFALL && schoolSite(p, STEAM_VALVE))
             close = overRim(p, s, c, OLD_VALVE_X, OLD_VALVE_Z);
+        else if (p->area == OSIER_TOWN && !rowing(g))
+            close = overRim(p, s, c, sites[DIVER_JETTY].x, sites[DIVER_JETTY].z);
+        else if (p->area == GLASS_COAST && !rowing(g))
+            close = .59f * overRim(p, s, c, sites[ANDARNA].x, sites[ANDARNA].z);
         lift = fmaxf(lift, .83f * close);
         orbit = fmaxf(orbit, .512f * close);
     }

@@ -25,7 +25,7 @@ void skyHUD(const Game *g) {
     label(125, 19, 0, CREAM, "%d/12", blueFeathers(p));
     if (f->burst)
         rect(12, 51, 187 * f->burst / 105, 5, TEAL, 255);
-    if (g->opt.guide) {
+    if (storyGuide(g)) {
         float dx = to->sky.x - p->x, dz = to->sky.z - p->z;
         float a = remainderf(atan2f(dx, dz) - p->yaw, 2 * PI), d = dist(dx, dz);
         const char *turn = d < 13 ? "" : a < -.18f ? "<<" : a > .18f ? ">>" : "^";
@@ -60,7 +60,7 @@ void skyHUD(const Game *g) {
                                                 : "Deliver";
         panel(101, 421, 438, 44);
         label(-320, 431, 0, GOLD, "A   %s    /    %s", verb, perches[post].name);
-    } else if (g->opt.guide) {
+    } else if (storyGuide(g)) {
         rect(58, 427, 524, 38, INK, 213);
         if (dist(p->x, p->z) > 92)
             label(-320, 433, 0, CREAM, "Edge of the wind    /    Up   Turn back");

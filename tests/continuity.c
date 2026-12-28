@@ -1,3 +1,4 @@
+#include "recap.h"
 #include "pilot.h"
 #include "conversations.h"
 #include <stdlib.h>
@@ -69,14 +70,19 @@ void checkDirections(const Game *here) {
     Game view = *here;
     const Save *p = &view.p;
     int previous = -1;
-    for (int i = 0; i < recapCount(p); ++i) {
-        StoryCard card = storyCard(p, i);
+    // On this copy the traveler doesn't change until tracking begins.
+    // Pair every card with its page without rebuilding both books per row.
+    Prints prints = witnessed(p);
+    int cards = printTotal(prints);
+    StoryPages visible = bookPages(p);
+    for (int i = 0; i < cards; ++i) {
+        StoryCard card = readCard(p, prints, i);
         if (i == 1 && p->again) { // Always second, whatever else has happened
             assert(card.plate == AGAIN_PLATE);
             continue;
         }
         assert(card.plate > previous && card.plate < STORY_PRINTS &&
-               journalRow(p, card.quest) >= 0);
+               hasPage(visible, card.quest));
         assert(*card.title && *card.memory && *card.question);
         assert(*questStep(&view, card.quest)->goal);
         previous = card.plate;
@@ -84,6 +90,7 @@ void checkDirections(const Game *here) {
     view.page = PAUSE;
     openContents(&view);
     const QuestList *list = &view.index;
+    assert(samePages(list->visible, visible));
     assert(list->count == journalCount(p) && list->ids[list->cursor] == p->tracked);
     for (int j = 0; j < list->count; ++j)
         assert(list->ids[j] == journalId(p, j));
@@ -144,7 +151,7 @@ void checkDirections(const Game *here) {
         if (guided)
             assert(isfinite(pt.x) && isfinite(pt.z));
         // The list ignores pins. Its distances must match the actual destination once followed.
-        if (journalRow(p,id) >= 0) {
+        if (hasPage(visible, id)) {
             if (!completed(p, id)) {
                 if (!liveLead(&view, task->site)) {
                     fprintf(stderr, "Missing step in %s, %s at %d XP. %s (%d)\n",

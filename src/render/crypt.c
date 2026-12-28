@@ -361,8 +361,7 @@ static void armor(const Enemy *e, bool captain, V pos, float t) {
     sheet(&q, (V[]){a, b, c, d}, 0x6b4a40);
     V peak = {x, low + 1.55f, z + .02f};
     V p = in(&q, d.x, d.y, d.z), r = in(&q, c.x, c.y, c.z), s = in(&q, peak.x, peak.y, peak.z);
-    tri(p, r, s, 0x6b4a40);
-    tri(s, r, p, 0x4b342e);
+    tri(p, r, s, 0x6b4a40); // The shield is drawn on both sides.
     for (int i = 0; i < 3; i++)
         part(&q, (V){a.x, low + .18f + .42f * i, a.z + .03f}, (V){b.x, low + .18f + .42f * i, b.z + .03f}, .045f, .045f, 4,
              i == 1 ? OLDBRASS : VERDIGRIS);

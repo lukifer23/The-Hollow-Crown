@@ -1017,6 +1017,35 @@ int main(int argc, char **argv) {
             assert(samePages(finishedStories(&g.p), firstPages(72)));
         }
         return 0;
+    } else if (!strcmp(argv[2], "shareGuide")) {
+        Save old, mine, other;
+        assert(load(0, &old) == SLOT_READY && !old.guideChoice && old.whiteTrip == 4);
+        assert(writeSave(1, &old));
+        init(&g);
+        resume(&g, old);
+        press(START);
+        press(SHOT);
+        press(SHOT);
+        assert(g.page == MY_GUIDE && !g.guideRow);
+        press(UP);
+        press(A);
+        assert(g.page == MY_TRIP && g.p.guideChoice == GUIDE_HAND && !g.card);
+        assert(load(0, &mine) == SLOT_READY && mine.guideChoice == GUIDE_HAND);
+        assert(load(1, &other) == SLOT_READY && !other.guideChoice);
+        assert(mine.whiteTrip == old.whiteTrip && mine.xp == old.xp && mine.palace == old.palace);
+        g.slot = 1;
+        resume(&g, other);
+        assert(g.p.guideChoice == USE_HANDHELD && !steadyTrail(&g));
+        press(START);
+        press(SHOT);
+        press(SHOT);
+        press(DOWN);
+        press(A);
+        assert(g.page == MY_TRIP && load(1, &other) == SLOT_READY && other.guideChoice == GUIDE_EXPLORER);
+        assert(load(0, &mine) == SLOT_READY && mine.guideChoice == GUIDE_HAND);
+        g.slot = 0;
+        resume(&g, mine);
+        assert(steadyTrail(&g) && g.p.tracked == Q_WATCHFIRE && goal(&g)->site == LOWER_CREW);
     } else if (!strcmp(argv[2], "recoverPlate") || !strcmp(argv[2], "firstWatch")) {
         bool recover = !strcmp(argv[2], "recoverPlate");
         assert(load(0, &g.p) == (recover ? SLOT_RECOVERED : SLOT_READY) && valid(&g.p));
@@ -1024,6 +1053,7 @@ int main(int argc, char **argv) {
         assert(g.p.audience == 0x1169639 && g.p.palace == 0x1bc02eb);
         assert(practiceOpen(&g.p) && completed(&g.p, Q_WINTER) && !completed(&g.p, Q_WATCHFIRE));
         assert(!g.p.watchfire && !g.p.whiteTrip && !g.p.lastTrip);
+        assert(!g.p.guideChoice && !g.p.followFriend);
         if (recover)
             return 0;
         assert(writeSave(0, &g.p) && load(0, &g.p) == SLOT_READY);

@@ -186,6 +186,24 @@ Counts and order matched for areas, pages, actors, calls, static and moving tria
 
 To reproduce on the same content, run [segment](../tests/segment.c) with the 1.58 Odyssey trace, route odyssey and limit 173750 in an empty temporary directory. Use the resulting synthetic seed and the first 9,586 command lines after the reported byte offset (frame 170422). Restore the same two banks before every run. Build the separate [field probe](../tests/probe.mk) and pass `report.csv 3550 1061 1 --bench game.csv --trace march.txt --frames 4793 --width 480 --seed isolated --save-times saves.csv` with the usual [isolated handheld options](TEKKO.md). Use new output names each time. The probe reserves at most 8,192 rows up front. Current process RSS comes from Linux statm where available, with −1 for unavailable. The ordinary benchmark records peak RSS. The CSV retains only matched frame data and save timings. Blank fields are unsampled or have no save.
 
+## Reed and the crowded road
+
+Three isolated **1.62 development** builds on the second Tekko used the same 1.61 Lamp recording (SHA-256 `2fffbd0fd9867f4ad214f001ce0a40c7c3f4db8974d66411df82c00bee7d3d19`), empty stores, 480-wide world, sound and the same card. Each row covers 817 Hearthvale play frames out of 929. The installed game stayed at 1.61. These builds predate the terrain cache changes. The expanded trip has 944 frames and a different Friends sequence.
+
+| Build and ARM SHA-256 prefix | Site median / p95 ms | Assembly median / p95 ms | Presentations/s | ≥30 ms / longest run | Play p99 / worst ms | [Durable saves](../tools/save_report.py) |
+|---|---|---|---|---|---|---|
+| [Scan](../benchmarks/tekko/1.62-second-lamp-survey-480.csv.gz) `017d9344069c` | 1.891 / 2.818 | 4.425 / 5.685 | 46.96 | 137 / 2 | 36.494 / 37.337 | [17](../benchmarks/tekko/1.62-second-lamp-survey-480-stages.csv.gz) |
+| [Nearby sites](../benchmarks/tekko/1.62-second-lamp-window-480.csv.gz) `feeb903bdcdb` | 1.586 / 2.465 | 4.163 / 5.420 | 47.71 | 123 / 3 | 36.467 / 37.443 | [17](../benchmarks/tekko/1.62-second-lamp-window-480-stages.csv.gz) |
+| [Rejected face shuffle](../benchmarks/tekko/1.62-second-lamp-shuffle-480.csv.gz) `ccef256644fe` | 1.820 / 2.846 | 4.595 / 5.941 | 46.48 | 147 / 4 | 37.054 / 41.528 | [17](../benchmarks/tekko/1.62-second-lamp-shuffle-480-stages.csv.gz) |
+
+The 84 gameplay and geometry columns agreed frame for frame, as did each save event through durability. All 56 sampled host images across the two Lamp trips matched within each trip. Nearby lookup reduced median site time by 0.305 ms in this pair. The longest late streak grew and the slow tail remains. One recording apiece cannot establish a sustained rate. Repeating the first coordinate of each joint and using vector lane shifts cost more time here. Kept the original face calculation.
+
+Add `--scene-times` to a developer `--bench` and `--trace` run. Compare identical inputs, device, bank bytes, width, sound and start before interpreting differences. [scene_report.py](../tools/scene_report.py) checks the entire trace before filtering play. Times are CPU elapsed, including driver waits. Walker, sites, wildlife and party sit inside assembly. The sky column includes opaque actors and retained objects. The moving column covers blending and first-person equipment. Keep [fieldprobe](../tests/fieldprobe.c) for sampled current RSS and narrower subgroups. The ordinary benchmark reports peak RSS.
+
+```sh
+python3 tools/scene_report.py --frames 929 --area 0 benchmarks/tekko/1.62-second-lamp-*-480.csv.gz
+```
+
 ## Measuring a change
 
 1. Hold executable, trace, starting banks, width, sound, supervisor and power conditions constant across units. Then change only the executable on one unit. Check the command count, final rewards, CPU frequency or thermal readings where exposed, filesystem and free space. Record when the device must write the CSV on the same card.

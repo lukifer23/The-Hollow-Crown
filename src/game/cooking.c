@@ -187,7 +187,7 @@ static void eat(Game *g) {
 static void sendIt(Game *g) {
     Save *p = &g->p;
     int who, d = orderToday(p, &who), coins = dishes[d].coins;
-    if (p->gold > 9999 - coins) {
+    if (p->gold > MAX_COINS - coins) {
         note(g, "Make room in your purse first");
         return;
     }

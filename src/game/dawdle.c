@@ -225,7 +225,7 @@ static void settle(Game *g, unsigned how, const char *said) {
     p->playtime = (p->playtime | SAW_HEADWIND | how) & ~(unsigned)HAS_NOTE;
     bookmark(g, LEAF_HEADWIND);
     gainExperience(p, 90);
-    p->gold = p->gold > 9939 ? 9999 : p->gold + 60;
+    giveCoins(g, 60);
     g->save = 1;
     g->sound = TRUE_NOTE;
     char line[80];
@@ -398,14 +398,13 @@ const char *playVisit(Game *g, int site) {
         return TURN(words);
     }
     case LOST_CHEST: {
-        Save next = *p;
         if (p->playtime & BLOWN_BACK)
             return g->sound = UI, "One left mitten. You leave it for Mr. Pockets. It'll make his day.";
-        if (!changeStock(&next, SKY_GLASS, 2))
-            return g->sound = UI, "There's something shiny in it, but your bag is full. It'll keep.";
-        next.playtime |= BLOWN_BACK;
-        next.gold = next.gold > 9954 ? 9999 : next.gold + 45;
-        *p = next;
+        const char *wait = packFind(p, 45, SKY_GLASS, 2,
+                                    "There's something shiny in it, but your bag is full. It'll keep.");
+        if (wait)
+            return g->sound = UI, wait;
+        p->playtime |= BLOWN_BACK;
         g->save = 1;
         g->sound = CHIME;
         return "Things it's blown out of people's hands since the beginning of school. 45 coins, two bits of sky glass, and somebody's sandwich. Still fresh!";

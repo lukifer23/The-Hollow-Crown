@@ -171,7 +171,7 @@ void fishingHud(Game *g) {
 
     if (r->mode == REEL) {
         panel(19, 328, 602, 139);
-        label(-320, 338, 0, CREAM, "Hold A or E   /   Keep the fish in the gold band");
+        label(-320, 338, 0, CREAM, "Hold A   /   Keep the fish in the gold band");
         rect(48, 379, 544, 21, 0x38576e, 255);
         int w = reelWidth(g) * 188;
         int x = 320 + 188 * r->cursor;

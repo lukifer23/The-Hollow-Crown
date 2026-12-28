@@ -230,8 +230,8 @@ void guidePanel(Game *g) {
     label(306, 155, 0, TEAL, "%s", found ? "Sketch complete" : "Where to look");
     paragraph(found ? a->notes : a->habitat, 306, 189, 287, CREAM);
     if (!found)
-        paragraph(g->p.riding ? "B to dismount first. Face it and hold L1 or F to draw."
-                              : "Face it. Stand still and hold L1 or F to draw.",
+        paragraph(g->p.riding ? "B to dismount first. Face it and hold L1 to draw."
+                              : "Face it. Stand still and hold L1 to draw.",
                   306, 292, 287, GOLD);
     if (found && i >= IVI_PAGES)
         label(306, 338, 0, GOLD, "%s",
@@ -355,7 +355,7 @@ void sketchMeter(const Game *g) {
         }
         return;
     }
-    if (g->stag.active && g->opt.guide && !(g->p.listener & WHITE_SKETCH) && !g->wild.progress &&
+    if (g->stag.active && storyGuide(g) && !(g->p.listener & WHITE_SKETCH) && !g->wild.progress &&
         !g->notice && !g->attack && !g->fight.conflict) {
         float dx = g->stag.at.x - g->p.x, dz = g->stag.at.z - g->p.z;
         float d = dist(dx, dz);
@@ -367,7 +367,7 @@ void sketchMeter(const Game *g) {
                   close           ? "Take two steps back"
                   : g->p.riding   ? "Dismount to sketch"
                   : g->stag.alert ? "Wait for his ears to drop"
-                                  : "Stand still and hold L1 / F");
+                                  : "Stand still and hold L1");
             return;
         }
     }
@@ -376,7 +376,7 @@ void sketchMeter(const Game *g) {
     if (n < 0 || !outside(g->p.area))
         return;
     if (!g->wild.progress) {
-        if (!g->opt.guide)
+        if (!storyGuide(g))
             return;
         const Animal *a = &g->wild.animal[n];
         bool close = homeOf(&g->wild, n)->kind >= IVI_PAGES &&
@@ -404,7 +404,7 @@ void sketchMeter(const Game *g) {
     if (g->notice)
         return;
     rect(157, 282, 326, 49, INK, 211);
-    label(-320, 288, 0, CREAM, "Hold L1 / F     %s", k->name);
+    label(-320, 288, 0, CREAM, "Hold L1     %s", k->name);
     rect(177, 317, 286, 6, 0x394954, 245);
     rect(177, 317, 286 * g->wild.progress / SKETCH_TIME, 6, GOLD, 255);
 }

@@ -191,6 +191,15 @@ void friendsChecks(void) {
     friends();
     press(A);
     assert(g.page == PLAY && g.p.tracked == 1);
+    for (int pet = 0; pet < HOUSE_PETS; ++pet) {
+        friends();
+        for (int i = 0; i < FRIEND_PAGES && g.row != FIRST_LODGER + pet; ++i)
+            press(DOWN);
+        assert(g.row == FIRST_LODGER + pet);
+        assert(!g.p.pets);
+        press(A);
+        assert(g.page == PLAY && g.p.tracked == Q_BELL && !g.pin && goal(&g)->site == KEEPER);
+    }
     puts("PASS pet nicknames, treats, rest, movement, magic and bell healing");
 }
 
@@ -200,6 +209,21 @@ void lampWalk(void) {
     press(A);
     friends();
     mark("empty");
+    press(DOWN);
+    press(DOWN);
+    assert(g.row == FIRST_LODGER + STELLUM_PET);
+    mark("aFeatherFirst");
+    press(DOWN);
+    assert(g.row == FIRST_LODGER + CLAUDE_PET);
+    mark("aBrushFirst");
+    press(DOWN);
+    assert(g.row == FIRST_LODGER + SASHA_PET);
+    mark("aHouseFirst");
+    press(A);
+    assert(g.page == PLAY && g.p.followFriend == SASHA_PET + 1 && g.p.tracked == Q_BELL);
+    resumeTrip();
+    assert(g.p.followFriend == SASHA_PET + 1 && goal(&g)->site == KEEPER);
+    friends();
     press(UP);
     press(UP);
     assert(g.bookTab == FRIENDS && g.row == FIRST_LODGER + ANDARNA_PET && !g.p.pets);
@@ -209,11 +233,19 @@ void lampWalk(void) {
     assert(g.page == PLAY && g.p.tracked == Q_KNOCK && !g.pin && hasLead(&g.p, Q_KNOCK));
     resumeTrip();
     assert(!g.p.coast && !g.p.pets && !g.p.xp && g.p.tracked == Q_KNOCK);
+    assert(g.p.followFriend == ANDARNA_PET + 1);
+    press(START);
+    press(SHOT);
+    assert(g.page == MY_TRIP);
+    mark("onMyWayToAndarna");
+    press(B);
+    press(B);
     friends();
     pauseSteps(16);
     mark("whoIsReed");
     press(A);
     assert(g.page == PLAY && g.p.tracked == Q_LAMP && goal(&g)->site == -3);
+    assert(!g.p.followFriend);
     go(4, -18);
     use(HERB1);
     go(0, -6);

@@ -1,3 +1,4 @@
+#include "earnings.h"
 #include "conversations.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -201,7 +202,7 @@ static void earn(Game *g, int trade, int n) {
     g->sound = CHIME;
 }
 static void pay(Game *g, int coins) {
-    g->p.gold = g->p.gold + coins > 9999 ? 9999 : g->p.gold + coins;
+    giveCoins(g, coins);
 }
 static void tell(Game *g, const char *line) {
     g->page = TALK;
@@ -437,10 +438,11 @@ static void cartPress(Game *g, int row) {
             note(g, "Nothing in the barrow yet");
             return;
         }
+        if (!payInFull(g, p, coins))
+            return;
         p->barrow &= ~0u << WALKED;
         p->show &= ~(1023u << MELONS);
         p->spoor = 0;
-        pay(g, coins);
         g->save = 1;
         g->sound = CHIME;
         char line[60];

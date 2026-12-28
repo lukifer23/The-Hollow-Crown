@@ -1,4 +1,4 @@
-#include "game.h"
+#include "compass.h"
 
 _Static_assert(BELL_CUT == 24 && PASS_BOWL - BELL_CUT == 6 && LAUREL_POST - PASS_BOWL == 10 &&
                    FAR_MARKS - LAUREL_POST < 31 && FAR_MARKS % 32 == 0,
@@ -85,8 +85,7 @@ int nearbyPlace(const Game *g) {
 // A stationary worker can overlap the only easy approach to a clue.
 // Offer the same interaction during the greeting, with exactly the same reach.
 int sharedPlace(const Game *g) {
-    if (g->page != TALK || g->stories.mode ||
-        (g->dialog != EDA && g->dialog != JORY && g->dialog != BESS && g->dialog != KIT))
+    if (g->page != TALK || g->stories.mode || !sharesClue(g->dialog))
         return -1;
     return nearbyPlace(g);
 }
@@ -95,6 +94,8 @@ int sharedPlace(const Game *g) {
 // test as pressing A. No XP, names from inscriptions or story evidence.
 void reachPlace(Game *g) {
     int mark = nearbyPlace(g);
+    if (g->arrived < 0 && arrivedPlace(g) != mark)
+        g->arrived = 0;
     if (mark < 0)
         return;
     Save *p = &g->p;
@@ -104,8 +105,7 @@ void reachPlace(Game *g) {
     }
     if (placeIndex(g) == mark) {
         pinDirection(g, 0);
-        if (!g->notice)
-            note(g, seenPlace(p, mark) ? "You have arrived" : "Here! A to look closer");
+        g->arrived = -1 - mark;
     }
 }
 
@@ -129,6 +129,8 @@ void readPlace(Game *g, int id) {
         return;
     lowerBow(g);
     g->page = WAYSIDE;
+    if (g->arrived < 0)
+        g->arrived = 0;
     g->inspected = id;
     g->school.keel = false;
     g->notice = 0;

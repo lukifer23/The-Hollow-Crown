@@ -31,7 +31,52 @@ static void at(int site) {
     if (t.page == TALK)
         readable(t.msg);
 }
+// Ivi already has something to give the traveler. A newly available
+// dragon lesson should wait until the job on the needle has been heard.
+static void returningToIvi(void) {
+    start(0, FIELD);
+    t.p.listener = DRUM_TAPPED | 3 | BAND_READ | ROOT_FOUND | WHITE_SKETCH |
+                   (LAST_STOP << WALK_SHIFT) | WINTER_WORD;
+    t.p.hillside = t.p.nightlight = kinds[KETTLE_CRAB].stamp;
+    trackQuest(&t, Q_LISTENER);
+    assert(valid(&t.p) && kindsOpen(&t.p) && goal(&t)->site == HEALER);
+    int xp = t.p.xp;
+    interact(&t, HEALER);
+    assert(t.page == TALK && t.wild.ivi == IVI_CLOAK && completed(&t.p, Q_LISTENER) && !t.p.kinds &&
+           t.p.xp == xp + 38 && strstr(t.msg, "cloak"));
+    step(&t, (Cmd){.hit = B});
+    interact(&t, HEALER);
+    assert(t.p.kinds == KINDS_ASKED && t.p.xp == xp + 63 && strstr(t.msg, "DRAGON") &&
+           t.wild.ivi == IVI_DRAGONS);
+    step(&t, (Cmd){.hit = B});
+    interact(&t, HEALER);
+    assert(t.p.xp == xp + 63 && t.wild.ivi == IVI_CHAT);
+    for (int i = 0; i < 3; ++i) {
+        start(0, FIELD);
+        t.p.hillside = kinds[KETTLE_CRAB].stamp;
+        t.p.sketches = 15;
+        t.p.softStep = i == 1;
+        trackQuest(&t, i == 0 ? Q_WILD : i == 1 ? Q_TOR : Q_KINDS);
+        assert(valid(&t.p) && goal(&t)->site == HEALER);
+        interact(&t, HEALER);
+        assert(t.page == TALK && (i == 2 ? t.p.kinds == KINDS_ASKED : !t.p.kinds));
+        if (!i)
+            assert(t.p.softStep && t.wild.ivi == IVI_STEPS);
+        if (i == 1) {
+            step(&t, (Cmd){.hit = Y});
+            assert(t.page == FIELD_GUIDE && t.wild.binding);
+            step(&t, (Cmd){.hit = A});
+            assert(t.wild.ivi == IVI_LAMP && completed(&t.p, Q_TOR));
+            int reward = t.p.xp;
+            step(&t, (Cmd){.hit = Y});
+            step(&t, (Cmd){.hit = A});
+            assert(t.wild.ivi == IVI_PATTERN && t.p.xp == reward);
+        }
+    }
+}
+
 static void asking(void) {
+    returningToIvi();
     start(0, FIELD);
     assert(kindsOpen(&t.p) && kindChapter(&t.p)->task.site == HEALER && !kindAsk(&t, SMITH));
     for (int i = KIND_SIT; i <= KIND_END; i++)

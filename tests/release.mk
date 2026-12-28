@@ -54,7 +54,8 @@ check-words:
 # scans so a bad label cannot cancel the rest of check-core.
 check-board: build/flicker
 	build/flicker --board
-check-geometry: build/flicker
+check-geometry: build/flicker build/backs
+	python3 tests/backfaces.py
 	build/flicker --geometry
 # Check the dependency graph with the first small tests. Give the native
 # fixtures a slot right after the short camera checks and package.

@@ -272,7 +272,7 @@ static void settle(Game *g, unsigned how, const char *said) {
     p->um = (p->um | SAW_BUNNY | how) & ~(unsigned)HAS_LABEL;
     bookmark(g, LEAF_BUNNY);
     gainExperience(p, 100);
-    p->gold = p->gold > 9929 ? 9999 : p->gold + 70;
+    giveCoins(g, 70);
     g->save = 1;
     g->sound = TRUE_NOTE;
     char line[80];
@@ -417,14 +417,13 @@ const char *umVisit(Game *g, int site) {
         return TURN(words);
     }
     case BUTTON_TIN: {
-        Save next = *p;
         if (p->um & BUTTONS_FOUND)
             return g->sound = UI, "There's one button left in it. It's the spare. You always leave the spare.";
-        if (!changeStock(&next, SKY_GLASS, 2))
-            return g->sound = UI, "There's something shiny in it, but your bag is full. It'll keep.";
-        next.um |= BUTTONS_FOUND;
-        next.gold = next.gold > 9944 ? 9999 : next.gold + 55;
-        *p = next;
+        const char *wait = packFind(p, 55, SKY_GLASS, 2,
+                                    "There's something shiny in it, but your bag is full. It'll keep.");
+        if (wait)
+            return g->sound = UI, wait;
+        p->um |= BUTTONS_FOUND;
         g->save = 1;
         g->sound = CHIME;
         return "It's the button tin! Every house has one, and this is where it is. 55 coins, two bits of sky glass, and something that might be a tooth.";

@@ -1,3 +1,4 @@
+#include "level.h"
 #include "game.h"
 
 bool onCover(const Game *g) {
@@ -17,7 +18,7 @@ void refreshSlots(Game *g) {
         if (g->slotState[i] > 0 || g->shelf.lost[i])
             openLedger(&p, timesSaved(i));
         g->slotArea[i] = p.area;
-        g->slotLevel[i] = 1 + p.xp / 50;
+        g->slotLevel[i] = travelerLevel(&p);
         g->shelf.traveler[i] = p;
         g->shelf.stories[i] = 0;
         StoryPages done = finishedStories(&p);

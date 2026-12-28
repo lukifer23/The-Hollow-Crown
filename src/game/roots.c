@@ -128,7 +128,7 @@ const char *forestVisit(Game *g, int site) {
             p->secondFire = 1;
             int beforeXP = p->xp;
             gainExperience(p, 40);
-            p->gold = (int)fminf(9999, p->gold + 18);
+            giveCoins(g, 18);
             g->energy = g->mana = 100;
             g->sound = BELL;
             if (!met && p->firstFire)
@@ -232,7 +232,7 @@ static void lightAtDoor(Game *g) {
     if (r->points == ROOT_LIGHTS && !(p->lanterns & bit)) {
         p->lanterns |= bit;
         r->newStar = true;
-        p->gold = (int)fminf(9999, p->gold + 4);
+        r->coins = gainCoins(p, 4);
     }
     if (r->newLight || r->newStar)
         g->save = 1;

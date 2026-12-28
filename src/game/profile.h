@@ -29,6 +29,7 @@ enum { DYES_COAT = 6, DYES_HAIR = 8, SKIN_TONES = 7, HAIRCUTS = 7, FEATURES = 6 
 // The original XP field stops at level 200. Its range remains readable
 // by every reader back to the preview. Surplus XP has its own tag.
 enum { FIRST_XP = 9999, MAX_XP = 99999 };
+enum { MAX_COINS = 9999 };
 // Local tenths of a second, enough for 99,999 hours, 59 minutes and 59.9 seconds.
 // The old LEDGER_SECONDS stays separate, including any estimated time.
 #define TRAVEL_TIME_MAX 3599999999u
@@ -40,7 +41,7 @@ enum { FIRST_XP = 9999, MAX_XP = 99999 };
     F(hp, 100)         \
     F(flags, 65535)    \
     F(weapon, MAUL)      \
-    F(gold, 9999)      \
+    F(gold, MAX_COINS) \
     F(herbs, 99)       \
     F(tea, 99)         \
     F(fish, 99)        \
@@ -237,7 +238,9 @@ typedef struct {
     unsigned again; // Another dawn, and the little lights. See again.h.
     unsigned trunk; // The coats and signs that came along.
     int followArea; // A place on the world map, counted from one
+    unsigned guideChoice; // Zero inherits this handheld's settings. Otherwise see GuideChoice.
     unsigned followNotice; // Optional board entry plus one. Never a site number.
+    unsigned followFriend; // Pet + 1. With an area, a visit. Without, the reason for a quest.
     unsigned homes; // Six houses, six kittens and a sweet shop. See homes.h.
     int sweetTill;  // One coin per DAY_TICKS, like the others
     unsigned club, patch, finds, barrow, spoor; // The Muddy Knees Club. See trades.h.

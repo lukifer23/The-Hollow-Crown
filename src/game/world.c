@@ -73,15 +73,25 @@ static float heightAt(float x, float z) {
 }
 // Match the diagonal used by terrain(), including on sloped ground.
 float ground(float x, float z) {
-    float u = floorf(x * .5f) * 2, v = floorf(z * .5f) * 2;
+    typedef struct {
+        int i, j;
+        bool valid;
+        float sw, se, nw, ne;
+    } Square;
+    static Square recent[4][4];
+    int i = (int)floorf(x * .5f), j = (int)floorf(z * .5f);
+    float u = i * 2.f, v = j * 2.f;
     float a = (x - u) * .5f, b = (z - v) * .5f;
-    float h0 = heightAt(u, v);
     if (a == 0 && b == 0)
-        return h0;
-    float h1 = heightAt(u + 2, v + 2);
+        return heightAt(u, v);
+    Square *s = &recent[(unsigned)i & 3][(unsigned)j & 3];
+    if (!s->valid || i != s->i || j != s->j) {
+        *s = (Square){i, j, true, heightAt(u, v), heightAt(u + 2, v),
+                      heightAt(u, v + 2), heightAt(u + 2, v + 2)};
+    }
     if (a > b)
-        return h0 * (1 - a) + heightAt(u + 2, v) * (a - b) + h1 * b;
-    return h0 * (1 - b) + heightAt(u, v + 2) * (b - a) + h1 * a;
+        return s->sw * (1 - a) + s->se * (a - b) + s->ne * b;
+    return s->sw * (1 - b) + s->nw * (b - a) + s->ne * a;
 }
 // Tallrain. Three banks, two channels. The rapids run across the map, so
 // each riverbed is level. Put the climbs on dry land and keep all six

@@ -1,9 +1,10 @@
 #include "interface.h"
 #include "expression.h"
 #include "gl.h"
+#include "sceneclock.h"
 #include "horizon.h"
 #include <stdlib.h>
-#include "width.h"
+#include "textflow.h"
 #define DECL(n) __typeof__(&gl##n) n;
 API(DECL)
 extern unsigned char valleyPaper[], cloudCover[], sky[], cirrus[], gloam[], cards[], chapters[], sheet[],
@@ -583,34 +584,14 @@ void icon(int x, int y, int size, int id, Color tint) {
            32 / 512.f, tint, 255);
 }
 
-static int advance(unsigned char ch, int size) {
-    return ch >= 32 && ch < 128 ? widths[96 * size + ch - 32] : 0;
-}
 int textWidth(const char *s, int size) {
-    int w = 0;
-    while (*s)
-        w += advance(*s++, size);
-    return w;
+    return lineWidth(s, size);
 }
 int paragraph(const char *s, int x, int y, int width, Color c) {
     while (*s) {
-        int n = 0, w = 0, space = 0;
-        while (s[n] && s[n] != '\n' && n < 240) {
-            w += advance(s[n], 0);
-            if (w > width && n)
-                break;
-            if (s[n] == ' ')
-                space = n;
-            n++;
-        }
-        if (s[n] && s[n] != '\n' && space)
-            n = space;
+        int n = lineSpan(s, width);
         label(x, y, 0, c, "%.*s", n, s);
-        s += n;
-        while (*s == ' ')
-            s++;
-        if (*s == '\n')
-            s++;
+        s = nextLine(s, n);
         y += 25;
     }
     return y;
@@ -1241,7 +1222,11 @@ static Frustum fieldLens(void) {
 static void drawHud(Game *g, Game *player) {
     hud(g->page == FIELD_GUIDE || g->page == KEEPSAKES || onCover(player) ? player : g);
 }
+bool timeScenes;
+SceneCosts costs;
 bool frame(Game *g) {
+    if (timeScenes)
+        costs = (SceneCosts){0};
     if (stats.census)
         stats.district = (DistrictWork){.district = -1, .evicted = -1, .cancelled = -1};
     stats.coverDraws = stats.coverTris = stats.coverFallback = 0;
@@ -1491,6 +1476,13 @@ bool frame(Game *g) {
     flush(atlas, 1);
     if (g->page == FOX_REPLY)
         showLetters();
+    if (timeScenes) {
+        costs.assembly = built - start;
+        costs.sky = skyDone - built;
+        costs.terrain = hillsDone - skyDone;
+        costs.moving = actorsDone - hillsDone;
+        costs.ui = SDL_GetPerformanceCounter() - actorsDone;
+    }
     if (elapsedMs(start) > 45) {
         double unit = 1000. / SDL_GetPerformanceFrequency();
         fprintf(stderr,

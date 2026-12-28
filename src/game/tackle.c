@@ -157,9 +157,7 @@ void landed(Game *g) {
     if (r->fresh) {
         bool legend = r->kind == GOT_AWAY;
         gainExperience(p, legend ? 60 : 10);
-        p->gold += legend ? 40 : 4;
-        if (p->gold > 9999)
-            p->gold = 9999;
+        giveCoins(g, legend ? 40 : 4);
     } else if (r->record)
         train(g, EXPLORING, 3);
     p->catchWait = 240;

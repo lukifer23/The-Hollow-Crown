@@ -1,3 +1,4 @@
+#include "level.h"
 #include "dungeon.h"
 #include "interface.h"
 #include "memories.h"
@@ -476,12 +477,12 @@ static void quests(Game *g) {
             else
                 label(x + 32, 325, 0, lit ? TEAL : MUTED, "%s", windFlowers[i].name);
         }
-        label(56, 366, 0, MUTED, "Y / Space    Read a hint");
+        label(56, 366, 0, MUTED, "Y    Read a hint");
     } else if (g->row == Q_QUILT) {
         icon(54, 330, 29, I_PEOPLE, TEAL);
         label(95, 333, 0, CREAM, "%d of %d voices    /    %d stories", storyCount(heard(p)),
               PATCHES, storyCount(p->nightTales) + storyCount(p->dawnTales));
-        label(56, 366, 0, MUTED, "Y / Space    Read a hint");
+        label(56, 366, 0, MUTED, "Y    Read a hint");
     } else if (g->row == Q_SIGNALS) {
         for (int i = 0; i < SIGNALS; i++) {
             int x = 51 + 177 * i;
@@ -492,15 +493,15 @@ static void quests(Game *g) {
                   : i == 1 ? "Orchard"
                            : "Falls");
         }
-        label(56, 366, 0, MUTED, "Y / Space    Read a hint");
+        label(56, 366, 0, MUTED, "Y    Read a hint");
     } else if (g->row == Q_RIDE && p->bestLap) {
         icon(54, 339, 25, I_CROWN, GOLD);
-        label(89, 340, 0, CREAM, "Best lap    %.2fs     Y / Space    Hint", p->bestLap / 60.f);
+        label(89, 340, 0, CREAM, "Best lap    %.2fs     Y    Hint", p->bestLap / 60.f);
     } else {
         icon(54, 339, 25, I_BOOK, MUTED);
-        label(89, 340, 0, MUTED, "Y / Space    Read a hint");
+        label(89, 340, 0, MUTED, "Y    Read a hint");
     }
-    label(-320, 417, 0, CREAM, !done ? "A   Map        X   Track quest        B   Close"
+    label(-320, 417, 0, CREAM, !done ? "A   My map      X   Track quest      B   Close"
                                    : rumor ? (g->hint==2 ? "A   Map        X   Put away        B   Close"
                                                         : "A   Map        X   Loose page        B   Close")
                                    : nextQuest(p, g->row) >= 0
@@ -513,7 +514,7 @@ static void pack(Game *g) {
     icon(51, 101, 25, I_HEART, RUST);
     label(82, 102, 0, CREAM, "%d / 100", p->hp);
     icon(222, 101, 25, I_CROWN, GOLD);
-    label(253, 102, 0, CREAM, "Lv %d    %d XP", p->xp / 50 + 1, p->xp);
+    label(253, 102, 0, CREAM, "Lv %d    %d XP", travelerLevel(p), p->xp);
     icon(454, 101, 25, I_COIN, GOLD);
     label(486, 102, 0, CREAM, "%d", p->gold);
     rect(49, 139, 542, 1, MUTED, 110);
@@ -1027,7 +1028,7 @@ static void watchMap(const Game *g) {
     paragraph("Fire your bow outside the gold ring.", 384, 288, 215, MUTED);
     if (g->p.bestBout)
         label(384, 373, 0, TEAL, "Best    %.2f s", g->p.bestBout * DT);
-    label(-320, 420, 0, CREAM, "A   Continue        B   Journal");
+    label(-320, 420, 0, CREAM, "%s", g->pin ? mapAction(g) : "A   Continue        B   Journal");
 }
 
 static void localMap(Game *g) {

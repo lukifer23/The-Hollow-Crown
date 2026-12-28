@@ -2267,5 +2267,7 @@ void underMap(Game *g) {
     if (g->far.look)
         label(-320, 418, 0, CREAM, "L / R   Places       A   Take me there       B   World");
     else
-        label(-320, 418, 0, CREAM, "A   Play     Up / Down   Look     B   Journal     START   World");
+        label(-320, 418, 0, CREAM, "%s", g->pin
+            ? "A  Clear pin    Up / Down  Look    B  Journal    START  World"
+            : "A   Play     Up / Down   Look     B   Journal     START   World");
 }

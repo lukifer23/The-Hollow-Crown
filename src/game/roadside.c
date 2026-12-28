@@ -151,7 +151,7 @@ bool studyRoad(Game *g, Cmd c) {
             g->leafStage[page] = PICTURE;
             g->save = 1;
         }
-        if (g->opt.guide && !g->notice && !w->road && !(p->roadLife[k] & ACTION_NOTED))
+        if (storyGuide(g) && !g->notice && !w->road && !(p->roadLife[k] & ACTION_NOTED))
             note(g, hello[k]);
     }
     if (w->still == FLOWER_STUDY && !(p->roadLife[k] & ACTION_NOTED)) {

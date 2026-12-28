@@ -17,6 +17,20 @@ static void chooseQuest(void) {
     tap(&v, START);
     tap(&v, DOWN);
     int paused=v.p.clock, pin=v.pin;
+    int saved = v.save;
+    tap(&v, SHOT);
+    assert(v.page == MY_TRIP && v.row == 1);
+    TripNote n;
+    tripNote(&v, false, &n);
+    assert(strstr(n.title, "Len") && strstr(n.body, questTitle(Q_BELL)) &&
+           !strcmp(n.step, mapGoal(&v)) && !*n.party);
+    step(&v, (Cmd){.held = SHOT | Y, .hit = Y});
+    for (int j = 0; j < 50; j++)
+        step(&v, (Cmd){.held = SHOT | Y});
+    assert(v.page == TRIP_CLUE);
+    tap(&v, B | A | X);
+    assert(v.page == PAUSE && v.row == 1 && v.pin == pin && v.p.clock == paused &&
+           v.save == saved && !v.p.tracked);
     tap(&v, Y);
     assert(v.page == RECAP && v.row == 0 && recapCount(&v.p) == 1);
     assert(!strstr(storyCard(&v.p,0).memory, "Orrin"));
@@ -38,6 +52,24 @@ static void chooseQuest(void) {
     tap(&v, R);
     tap(&v, A);
     assert(v.row==Q_LAMP && !v.hint && v.pin==pin && v.p.clock==paused);
+    // Browse an open lead with a different quest and a person pinned.
+    // Holding A must not clear the pin on the next frame of the map.
+    for (int i = 0; i < 2; i++) {
+        unsigned buttons = i ? A | X : A;
+        int saved = v.save;
+        step(&v, (Cmd){.hit = buttons, .held = buttons});
+        step(&v, (Cmd){.held = buttons});
+        step(&v, (Cmd){0});
+        assert(v.page == MAP && v.pin == pin && v.p.tracked == Q_BELL && v.save == saved);
+        assert(strstr(mapAction(&v), "Clear pin"));
+        tap(&v, START);
+        assert(v.page == FAR_MAP && v.pin == pin);
+        tap(&v, B);
+        assert(v.page == MAP);
+        tap(&v, B);
+        assert(v.page == BOOK && v.row == Q_LAMP && !v.mapChapter && v.p.clock == paused);
+        assert(v.pin == pin && v.p.tracked == Q_BELL && v.save == saved);
+    }
     tap(&v, SHOT);
     tap(&v, X);
     assert(v.page==PLAY && v.p.tracked==Q_LAMP && !v.pin && v.save);
@@ -53,8 +85,117 @@ static void chooseQuest(void) {
     puts("PASS reading, hints, pin and pause restored, explicit follow without a stray attack");
 }
 
+// Row zero is you. In the sky A steers to the selected perch instead.
+static void clearLocalMap(void) {
+    static Game v;
+    int kept = 0;
+    for (int area = 0; area < AREAS; ++area) {
+        if (area == KITE_SEA)
+            continue;
+        v = (Game){.p = {.area = area, .hp = 100, .tracked = Q_LAMP},
+                   .pin = PERSONAL - HOME_BELL, .page = BOOK, .row = Q_BELL};
+        journalInput(&v, (Cmd){.hit = A});
+        assert(v.page == MAP && !v.row && v.pin == PERSONAL - HOME_BELL);
+        journalInput(&v, (Cmd){.hit = A});
+        if (v.pin || v.page != PLAY || v.p.tracked != Q_LAMP || !v.save) {
+            if (!kept)
+                fprintf(stderr, "First local map that kept the pin: %s\n", places[area].name);
+            ++kept;
+        }
+    }
+    if (kept)
+        fprintf(stderr, "%d maps did not release the pin\n", kept);
+    assert(!kept);
+}
+static void directionChoices(void) {
+    Game v = {0};
+    Save plain = {.hp = 100, .x = -2, .z = -2};
+    const int src[] = {MY_TRIP, TRIP_CLUE, TRIP_STEP, OPTIONS};
+    for (int type = 0; type < GUIDE_CHOICES; ++type) {
+        plain.guideChoice = type;
+        resume(&v, plain);
+        v.save = 0;
+        v.row = 1;
+        v.opt.mode = 1;
+        v.opt.assist = 0;
+        v.opt.guide = !type;
+        Settings old = v.opt;
+        v.page = src[type % COUNT(src)];
+        int from = v.page;
+        unsigned enter = from == OPTIONS ? Y : SHOT;
+        assert(storyGuide(&v) == (type != GUIDE_EXPLORER));
+        assert(steadyTrail(&v) == (type >= GUIDE_PATHFINDER));
+        tap(&v, enter);
+        assert(v.page == MY_GUIDE && v.guideRow == type);
+        tap(&v, UP);
+        assert(v.guideRow == (type + GUIDE_CHOICES - 1) % GUIDE_CHOICES);
+        tap(&v, A | B);
+        assert(v.page == from && v.row == 1 && v.p.guideChoice == (unsigned)type && !v.save);
+        tap(&v, enter);
+        tap(&v, A);
+        assert(v.page == from && !v.save);
+        tap(&v, enter);
+        tap(&v, DOWN);
+        tap(&v, A);
+        assert(v.page == from && v.row == 1 && v.save &&
+               v.p.guideChoice == (unsigned)(type + 1) % GUIDE_CHOICES);
+        assert(!memcmp(&old, &v.opt, sizeof old));
+        assert(!v.p.xp && !v.p.gold && !v.pin && v.p.tracked == Q_BELL);
+    }
+    v.p.guideChoice = GUIDE_EXPLORER;
+    assert(!showNeedle(&v));
+    pinDirection(&v, PERSONAL - HOME_BELL);
+    assert(showNeedle(&v));
+    pinDirection(&v, 0);
+    assert(!showNeedle(&v));
+    lightTheWay(&v);
+    assert(showNeedle(&v) && !steadyTrail(&v));
+    v.p.guideChoice = GUIDE_CHOICES;
+    assert(!valid(&v.p));
+    v.page = OPTIONS;
+    v.shelf.settings = true;
+    tap(&v, Y);
+    assert(v.page == OPTIONS);
+    puts("PASS directions belong to one traveler, previews, cancel, manual pins and shared default");
+}
+
+// Reading Orla's letter on the way out must not discharge an invitation
+// to visit someone else. The same host should still own the next save.
+static void outOfTheCottage(void) {
+    Game v = {0};
+    Save morning = {.area = HOME, .z = -2.62f, .hp = 100, .puzzle = 3,
+                    .flags = BOSS | HATCH | PAID | DEED};
+    assert(valid(&morning));
+    resume(&v, morning);
+    step(&v, (Cmd){0});
+    assert(v.target == LEAVE);
+    followSide(&v, SIDE_FISH, false);
+    assert(spotPin(&v) == FATHOM && goal(&v)->site == LEAVE);
+    tap(&v, A);
+    assert(v.p.area == FIELD && v.p.tracked == Q_BELL && v.noticeRoute == SIDE_FISH + 1);
+    Save kept = safeProfile(&v);
+    assert(kept.followNotice == SIDE_FISH + 1 && valid(&kept));
+    resume(&v, kept);
+    assert(spotPin(&v) == FATHOM && goal(&v)->site == FATHOM);
+    resume(&v, morning);
+    tap(&v, A);
+    assert(v.p.area == FIELD && v.p.tracked == Q_RIVER);
+    morning.followFriend = SASHA_PET + 1;
+    assert(valid(&morning));
+    resume(&v, morning);
+    tap(&v, A);
+    TripNote note;
+    tripNote(&v, false, &note);
+    assert(v.p.tracked == Q_BELL && strstr(note.body, "Friends"));
+    trackQuest(&v, Q_RIVER);
+    assert(!v.p.followFriend && !safeProfile(&v).followFriend);
+}
+
 void journalChecks(void) {
+    outOfTheCottage();
     chooseQuest();
+    directionChoices();
+    clearLocalMap();
     Game g = {0};
     Save p = {.hp = 20, .flags = ARMED, .weapon = BOW, .z = -2, .tea = 2, .herbs = 1};
     resume(&g, p);

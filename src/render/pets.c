@@ -32,24 +32,68 @@ void macawPortrait(void) { // Everybody sat very nicely for theirs
 }
 // Sitting for the Friends page, on your own hearth rug.
 void petSitting(const Game *g, int pet) {
-    if (pet != ANDARNA_PET && !metPet(&g->p, pet))
-        return;
+    bool waiting = pet != ANDARNA_PET && !metPet(&g->p, pet);
     float t = g->poseTime * DT, x = -.46f, z = 0, turn = PI - .37f + .19f * sinf(t * 1.7f);
     bool hello = g->respond;
+    if (waiting)
+        pitch += .125f;
     if (pet == STELLUM_PET) {
         taper(x, 0, z, .3f, .24f, .07f, 9, 0x3a6ea8);
         limb((V){x, .05f, z}, (V){x, .62f, z}, .045f, .04f, 6, 0xb98a60);
         limb((V){x - .36f, .64f, z}, (V){x + .36f, .64f, z}, .042f, .042f, 6, 0xb98a60);
         contact(HOME, x, z, .4f, .4f, 120);
+        if (waiting) {
+            // Last thing left on the perch. The vane hangs on a bit of gold thread.
+            V shaft = {x + .14f, .598f, z - .03f};
+            V a = shaft;
+            limb((V){x + .14f, .69f, z}, a, .017f, .012f, 5, 0xffd879);
+            float sway = .046f * sinf(t * 2.1f);
+            for (int k = 0; k < 10; ++k) {
+                float u = (k + 1) * .1f;
+                V b = {shaft.x - .24f * u * u + sway * u, shaft.y - .53f * u, shaft.z};
+                float w = .121f * sinf(PI * u);
+                // At the tip both barbs meet. Draw one dark point there.
+                for (int side = -1; side <= (k == 9 ? -1 : 1); side += 2) {
+                    V tip = {b.x + side * w, b.y + side * w * u, b.z + .01f};
+                    limb(a, tip, .042f, .019f, 5, side < 0 ? 0x21438c : 0x2ba0ec);
+                }
+                V front = {a.x, a.y, a.z - .043f};
+                limb(front, (V){b.x, b.y, b.z - .043f}, .009f, .008f, 4, 0xffdfa5);
+                a = b;
+            }
+            return;
+        }
         macaw(&(Sitter){.at = {x, .69f, z}, .turn = turn, .t = t, .size = 1.25f, .mood = hello ? DANCE : fmodf(t, 16) < 9 ? SIT : fmodf(t, 32) < 16 ? PREEN : STRETCH, .who = ON_THE_PAGE});
     } else if (pet == CLAUDE_PET) {
         // On a cushion. He's not an animal
         contact(HOME, x, z + .1f, .55f, .5f, 144);
         taper(x, .01f, z + .1f, .5f, .56f, .1f, 12, 0xc24f5c);
         taper(x, .11f, z + .1f, .56f, .42f, .07f, 12, 0xe0717a);
+        if (waiting) {
+            // A brush on the empty cushion, bristles up.
+            limb((V){x - .39f, .235f, z - .06f}, (V){x + .18f, .235f, z - .06f},
+                 .044f, .059f, 6, 0xffc372);
+            box3(x + .14f, .19f, z - .06f, .17f, .081f, .118f, 0x85422f);
+            box3(x + .14f, .266f, z - .06f, .177f, .025f, .126f, 0xffac51);
+            for (int i = -2; i <= 2; ++i)
+                for (int j = -1; j <= 1; ++j)
+                    limb((V){x + .14f + i * .063f, .28f, z - .06f + j * .057f},
+                         (V){x + .14f + i * .069f, .411f, z - .06f + j * .062f},
+                         .022f, .031f, 5, 0xffe199);
+            return;
+        }
         flatCat(&(Sitter){.at = {x, .17f, z + .1f}, .turn = turn, .t = t, .size = 1.3f, .mood = hello ? KNEAD : fmodf(t, 24) < 9 ? LOAF : fmodf(t, 24) < 17 ? SIT_CAT : WASH, .who = ON_THE_PAGE});
     } else if (pet == SASHA_PET) {
         contact(HOME, x, z + .35f, .6f, .8f, 144);
+        if (waiting) {
+            // It's a large ball. Someone must have a large mouth.
+            Frame toy = stood((V){x - .19f, .311f, z + .08f}, .28f, 1);
+            bead(&toy, (V){0}, (V){.323f, .317f, .323f}, 13, 0xe33632);
+            taper(x + .22f, 0, z + .39f, .39f, .31f, .228f, 12, 0x276f8c);
+            taper(x + .22f, .228f, z + .39f, .317f, .313f, .036f, 12, 0xffc052);
+            taper(x + .22f, .264f, z + .39f, .25f, .26f, .009f, 12, 0x16364c);
+            return;
+        }
         bigDog(&(Sitter){.at = {x, .02f, z + .35f}, .turn = turn + .5f, .t = t, .size = 1.1f, .mood = hello || fmodf(t, 22) > 12 ? SIT_DOG : LIE, .who = ON_THE_PAGE, .happy = hello ? 90 : 0});
     } else {
         taper(x, 0, z + .2f, .6f, .5f, .42f, 9, 0xc99a6a);

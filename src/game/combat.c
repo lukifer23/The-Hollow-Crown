@@ -166,7 +166,7 @@ void strike(Game *g, int n, int id, int amount) {
     if (e->hp > 0)
         return;
     tally(&g->p, LEDGER_FOES, 1);
-    if (treasured(&g->p, ROYAL_LIST) && g->p.gold < 9999)
+    if (treasured(&g->p, ROYAL_LIST) && g->p.gold < MAX_COINS)
         g->p.gold++;
     e->wind = e->wave = e->drive = 0;
     e->fading = STILL_TICKS;
@@ -262,8 +262,7 @@ void strike(Game *g, int n, int id, int amount) {
     int xp = p->xp;
     gainExperience(p, foe->xp);
     xp = p->xp - xp;
-    int reward = (int)fminf(9999 - p->gold, foe->coins);
-    p->gold += reward;
+    int reward = gainCoins(p, foe->coins);
     char line[72];
     snprintf(line, sizeof line, "%s stilled", foe->name);
     appendEarnings(line, sizeof line, xp, reward);
