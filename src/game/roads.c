@@ -1,4 +1,5 @@
 #include "game.h"
+#include <assert.h>
 
 // Each threshold owns its orientation. The paired end defines the arrival,
 // including facing, so a road can bend while it is out of view.
@@ -26,22 +27,29 @@ static const Gate gates[] = {
     {SOUTH_ARCH, NORTH_ARCH, 0, 1,
      "Go south round either side of Mirror Lake. Press A under the apple arch for Windmere."},
 };
-static const Gate *bySite[SITES];
-static const Gate *first[AREAS][AREAS];
-static Task directions[SITES];
+// One-based gate numbers. The first gate in a region doubles as that
+// region's row and column in the route table. A cottage, back room or
+// distant island with no arch needs no row and shares the zero entry.
+enum { ARCHES = COUNT(gates) };
+_Static_assert(ARCHES <= UINT8_MAX, "widen the arch links");
+static uint8_t bySite[SITES], head[AREAS], nextGate[ARCHES + 1];
+static uint8_t first[ARCHES + 1][ARCHES + 1];
+static Task directions[ARCHES];
 
 const Gate *gateAt(int site) {
-    return (unsigned)site < SITES ? bySite[site] : NULL;
+    int k = (unsigned)site < SITES ? bySite[site] : 0;
+    return k ? &gates[k - 1] : NULL;
 }
 // Outdoor approaches have disjoint 24 m bands. Keep the adjacency list
 // here so the renderer doesn't need a second copy of the paired arches.
 int nearbyDistrict(const Save *p, float radius) {
     float best = radius * radius;
     int target = -1;
-    for (int i = 0; i < COUNT(gates); ++i) {
+    if ((unsigned)p->area >= AREAS)
+        return -1;
+    for (int k = head[p->area]; k; k = nextGate[k]) {
+        int i = k - 1;
         const Site *entry = sites + gates[i].site;
-        if (entry->area != p->area)
-            continue;
         float x = p->x - entry->x, z = p->z - entry->z;
         if (x * x + z * z < best) {
             best = x * x + z * z;
@@ -56,27 +64,28 @@ Point arrival(const Gate *gate) {
     return (Point){s->x + gate->dx * 4, s->z + gate->dz * 4};
 }
 void connectRoads(void) {
-    for (int i = 0; i < COUNT(gates); i++) {
-        const Gate *gate = gates + i;
-        int id = gate->site;
-        bySite[id] = gate;
-        directions[id] = (Task){0, id, sites[id].name};
+    // Insert in reverse to preserve authored order for equidistant gates.
+    memset(head, 0, sizeof head);
+    for (int k = ARCHES; k; --k) {
+        int id = gates[k - 1].site, area = sites[id].area;
+        assert((unsigned)area < AREAS);
+        nextGate[k] = head[area];
+        head[area] = bySite[id] = k;
+        directions[k - 1] = (Task){0, id, sites[id].name};
     }
     memset(first, 0, sizeof first);
-    for (int start = 0; start < AREAS; start++) {
-        if (!outside(start))
+    for (int start = 1; start <= ARCHES; ++start) {
+        if (head[sites[gates[start - 1].site].area] != start)
             continue;
-        int q[AREAS] = {start}, tail = 1;
+        int q[ARCHES] = {start}, tail = 1;
         for (int at = 0; at < tail; at++) {
             int a = q[at];
-            for (int i = 0; i < COUNT(gates); i++) {
-                const Gate *gate = gates + i;
-                if (sites[gate->site].area != a)
-                    continue;
-                int b = sites[gate->other].area;
+            for (int k = a; k; k = nextGate[k]) {
+                int b = head[sites[gates[k - 1].other].area];
+                assert(b); // Every arch has a return.
                 if (b == start || first[start][b])
                     continue;
-                first[start][b] = a == start ? gate : first[start][a];
+                first[start][b] = a == start ? k : first[start][a];
                 q[tail++] = b;
             }
         }
@@ -730,15 +739,15 @@ const Task *roadTo(int from, int to) {
     if (from == BRIAR && to != BRIAR)
         return &leave;
     static const Task explore = {0, -1, "Explore the valley"};
-    const Gate *g = first[from][to];
-    return g ? &directions[g->site] : &explore;
+    int route = first[head[from]][head[to]];
+    return route ? &directions[route - 1] : &explore;
 }
 bool gateBlocked(int area, float x, float z, float r) {
-    for (int i = 0; i < COUNT(gates); i++) {
-        const Gate *g = gates + i;
+    if ((unsigned)area >= AREAS)
+        return false;
+    for (int k = head[area]; k; k = nextGate[k]) {
+        const Gate *g = &gates[k - 1];
         const Site *s = sites + g->site;
-        if (s->area != area)
-            continue;
         float u = fabsf(x - s->x), v = fabsf(z - s->z);
         if ((g->dx ? u : v) < .53f + r && fabsf((g->dx ? v : u) - 2.085f) < .52f + r)
             return true;

@@ -1,4 +1,5 @@
 #include "game.h"
+#include "roster.h"
 #include "earnings.h"
 #include "hoofbeat.h"
 
@@ -277,7 +278,8 @@ static void featherGuard(Game *g) {
     Save *p = &g->p;
     p->hp = p->hp > 92 ? 100 : p->hp + 8;
     g->fight.healing = 38;
-    for (int i = 0; i < ENCOUNTERS; i++) {
+    for (FoeList local = foesIn(g->p.area); local.at != local.end; ++local.at) {
+        int i = *local.at;
         if (i == VESPER || !hostile(g, i))
             continue;
         Enemy *enemy = g->enemy + i;
@@ -419,7 +421,8 @@ static bool hop(Game *g, Missile *b) {
     float best = HOP_REACH;
     if (!b->hops || b->rise > 3) // Up over the trees, there's nothing to hop off
         return false;
-    for (int j = 0; j < ENCOUNTERS; j++) {
+    for (FoeList local = foesIn(g->p.area); local.at != local.end; ++local.at) {
+        int j = *local.at;
         const Enemy *e = g->enemy + j;
         float d = dist(e->x - b->x, e->z - b->z);
         if (d < best && d > .01f && !(b->passed & foe(j)) && j != CAPTAIN && j != VESPER && hostile(g, j) && missileLine(g->p.area, b->x, b->z, e->x, e->z)) {
@@ -530,7 +533,8 @@ static void projectileStep(Game *g, Missile *b, float length) {
         b->left = 0;
         return;
     }
-    for (int j = 0; j < ENCOUNTERS; j++) {
+    for (FoeList local = foesIn(g->p.area); local.at != local.end; ++local.at) {
+        int j = *local.at;
         if ((b->passed & foe(j)) || !hostile(g, j))
             continue;
         Enemy *e = g->enemy + j;
@@ -614,8 +618,10 @@ static bool facing(const Game *g, int n, float range) {
 }
 int foesNear(const Game *g, float range) {
     int n = 0;
-    for (int i = 0; i < ENCOUNTERS; i++)
+    for (FoeList local = foesIn(g->p.area); local.at != local.end; ++local.at) {
+        int i = *local.at;
         n += facing(g, i, range);
+    }
     return n;
 }
 // Step to the next foe clockwise from the present one.
@@ -628,7 +634,8 @@ bool switchFoe(Game *g) {
     if (hostile(g, f->focus))
         from = atan2f(g->enemy[f->focus].x - p->x, g->enemy[f->focus].z - p->z);
     int next = -1;
-    for (int i = 0; i < ENCOUNTERS; i++) {
+    for (FoeList local = foesIn(g->p.area); local.at != local.end; ++local.at) {
+        int i = *local.at;
         if (i == f->focus || !facing(g, i, SIGHT_FOE))
             continue;
         float turn = remainderf(atan2f(g->enemy[i].x - p->x, g->enemy[i].z - p->z) - from, 2 * PI);
@@ -682,6 +689,7 @@ bool combat(Game *g, Cmd c) {
         f->parry = 0;
         f->lapse = g->opt.mode ? LAPSE : 0;
     }
+    // Finish the retreat of a fading enemy even after leaving the region.
     for (int i = 0; i < ENCOUNTERS; i++) {
         Enemy *e = g->enemy + i;
         if (e->fading) {
@@ -704,7 +712,8 @@ bool combat(Game *g, Cmd c) {
         f->brace--;
     projectiles(g);
     float best = 1e4;
-    for (int i = 0; i < ENCOUNTERS; i++) {
+    for (FoeList local = foesIn(g->p.area); local.at != local.end; ++local.at) {
+        int i = *local.at;
         if (!hostile(g, i))
             continue;
         Enemy *e = g->enemy + i;

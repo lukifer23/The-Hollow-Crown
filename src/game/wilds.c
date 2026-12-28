@@ -1,3 +1,4 @@
+#include "roadtime.h"
 #include "game.h"
 
 _Static_assert((int)WILD_KINDS == (int)WILD_PAGES && LEAF_PIGEON - LEAF_BADGER + 1 == (int)WILD_KINDS, "One stable page for each neighbor");
@@ -57,13 +58,9 @@ static const struct {
     [CROWN_PIGEON] = {7, 3.6f, SOFT_COO, "Find the crown pigeons", "Crown pigeons!   Hold L1 for a closer look",
                       "The pigeons in King's Rest never left. They held on to the crumbs, and the manners. Watch who bows."}};
 
-static bool night(const Save *p) {
-    int minute = localMinute(p);
-    return minute >= 1080 || minute < 360;
-}
 // Badgers keep badger hours.
 bool upAndAbout(const Save *p, int kind) {
-    return kind != BROOM_BADGER || night(p);
+    return kind != BROOM_BADGER || roadNight(localMinute(p));
 }
 bool wildNoted(const Save *p, int kind) {
     return p->wildLife[kind] & ACTION_NOTED;
@@ -282,7 +279,7 @@ bool studyNeighbors(Game *g, Cmd c) {
         if (!g->sound)
             g->sound = manners[k].voice;
         if (!p->wildLife[k]) {
-            unsigned v = haunts[spot].district | (night(p) ? DUSK_NOTED : 0);
+            unsigned v = haunts[spot].district | (roadNight(localMinute(p)) ? DUSK_NOTED : 0);
             if (outside(p->area) && weatherAt(p).rain > .25f)
                 v |= RAIN_NOTED;
             p->wildLife[k] = (uint16_t)v;

@@ -1,3 +1,4 @@
+#include "roadtime.h"
 #include "palace_work.h"
 
 bool furnaceOpen(const Save *p) {
@@ -85,18 +86,17 @@ bool validFurnace(const Save *p) {
 
 // The bakery keeps its own hours. This extra heat goes to a drying
 // room in Kiln Yard. Nobody loses access to any part of the story.
+ShiftHours dryingShift(const Save *p) {
+    static const ShiftHours heat[] = {
+        [NEW_JAWS] = {6 * 60, 12 * 60},
+        [OLD_FLOAT] = {18 * 60, 6 * 60},
+        [OPEN_SEAM] = {12 * 60, 18 * 60},
+    };
+    _Static_assert(WHEEL_BITS / WHEEL_STEP + 1 == COUNT(heat), "a shift for each repair");
+    return heat[chosenRepair(p)];
+}
 int tenderHours(const Save *p) {
-    int m = localMinute(p);
-    switch (chosenRepair(p)) {
-    case NEW_JAWS:
-        return m >= 6 * 60 && m < 12 * 60;
-    case OLD_FLOAT:
-        return m >= 18 * 60 || m < 6 * 60;
-    case OPEN_SEAM:
-        return m >= 12 * 60 && m < 18 * 60;
-    default:
-        return 0;
-    }
+    return onShift(localMinute(p), dryingShift(p));
 }
 enum WorkLead {
     DOOR_IRON,

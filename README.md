@@ -20,6 +20,8 @@ Follow **83 stories** and meet **155 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.63 · Before the Roads Wake.** The roads are still quiet. This [engineering release](docs/archive/releases/1.63.md) trims the memory used to find a way between towns and narrows the search for people nearby. Keep your traveler and pick up where you left off.
+
 **1.62 · The Whole Road Again.** Went out to help a friend and spent a week fishing instead? Press **Start → R2** for [What was I doing?](docs/guide/starting.md#lost-your-place) Follow your own pin across a save, pick how much help you'd like and [go looking for Reed](docs/gallery/compass.md).
 
 **1.61 · Practice.** Malka wants a day off. Bring two wooden watchers down from the ridge on a little sled, or catch a blow from an empty suit of armor. [Find the second watch](docs/guide/practice.md) · [See the two trials](docs/gallery/practice.md)

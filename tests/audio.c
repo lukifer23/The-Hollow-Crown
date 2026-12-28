@@ -23,6 +23,29 @@ static double powerAt(const int16_t *line, unsigned n, double hz) {
     }
     return sqrt(re * re + im * im) / n;
 }
+// A one-sample callback always takes one fade step. Compare with real
+// buffers through each independent change, including a long settled tail.
+static void fadeChecks(void) {
+    Soundscape *s = &a.scene;
+    float *changes[] = {&s->volume, &s->music, &s->effects, &s->water,
+                        &s->rain, &s->wind, &s->crossing, &s->room};
+    for (int k = 0; k <= COUNT(changes); k++) {
+        mixInit(&a);
+        a.scene = a.level = levels;
+        if (k < COUNT(changes))
+            *changes[k] = .6f;
+        b = a;
+        int16_t chunk[257], one[257];
+        for (int step = 0; step < 130; step++) {
+            mixFrames(&a, chunk, COUNT(chunk));
+            for (int j = 0; j < COUNT(one); j++)
+                mixFrames(&b, one + j, 1);
+            assert(!memcmp(chunk, one, sizeof chunk));
+            assert(!memcmp(&a.level, &b.level, sizeof a.level));
+        }
+    }
+}
+
 static void soundChecks(void) {
     Game g = {.opt = {.music = 10, .volume = 10, .effects = 10}, .page = PLAY, .p = {.hp = 100}};
     assert(listenTo(&g).theme == M_FIELDS);
@@ -638,6 +661,7 @@ static unsigned score(int theme, FILE *track) {
     return end;
 }
 int main(int argc, char **argv) {
+    fadeChecks();
     soundChecks();
     FILE *track = NULL;
     if (argc == 2) {

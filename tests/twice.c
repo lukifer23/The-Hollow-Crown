@@ -178,6 +178,26 @@ static bool sample(Game *g, unsigned char *source) {
 static bool different(const unsigned char *a, const unsigned char *b) {
     return abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2]) > 36;
 }
+// Most of the panel is unchanged by a subpixel movement. Skip only
+// byte-identical spans. Alpha differences alone still cannot mark RGB.
+// Retain marks from earlier nudges. During the direct-render comparison
+// also compute the full scalar result, including the scene readback.
+enum { SPAN = 8 };
+_Static_assert(!(640 * 480 % SPAN) && !(SAMPLES % SPAN), "whole RGBA spans");
+static void addChanges(unsigned char *marks, const unsigned char *a, const unsigned char *b, int n) {
+    bool check = getenv("CROWN_FLASH_WITNESS") != NULL;
+    for (int i = 0; i < n; i += SPAN) {
+        unsigned char expected[SPAN];
+        if (check)
+            for (int k = 0; k < SPAN; k++)
+                expected[k] = marks[i + k] | different(a + 4 * (i + k), b + 4 * (i + k));
+        if (memcmp(a + 4 * i, b + 4 * i, 4 * SPAN))
+            for (int k = i; k < i + SPAN; ++k)
+                marks[k] |= different(a + 4 * k, b + 4 * k);
+        if (check && memcmp(marks + i, expected, SPAN))
+            abort();
+    }
+}
 // The four contributing texels surround this panel pixel's center.
 // Only exclude a change we can trace to an edge. Keep any unexplained
 // shift (including the HUD), and any patch even two source pixels wide.
@@ -256,19 +276,21 @@ static int look(Game *g, int frameNumber, bool sure) {
         nudge = (V){0};
         source &= captured;
         if (source)
-            for (int i = 0; i < SAMPLES; ++i)
-                moved[i] |= different(original + 4 * i, shifted + 4 * i);
+            addChanges(moved, original, shifted, SAMPLES);
         ReadPixels(0, 0, 640, 480, GL_RGBA, GL_UNSIGNED_BYTE, again);
         witness(again, k + 1);
-        for (int i = 0; i < COUNT(changed); i++)
-            changed[i] |= different(first + 4 * i, again + 4 * i);
+        addChanges(changed, first, again, COUNT(changed));
     }
     sources += source;
     int n = 0, edges = 0;
     float u = 0, v = 0;
     memset(inside, 0, sizeof inside);
-    for (int j = 1; j < 479; j++)
-        for (int i = 1; i < 639; i++) {
+    for (int j = 1; j < 479; j++) {
+        // A solid 3 by 3 patch necessarily contains its center. Search
+        // centers in the same row order so even the centroid is exact.
+        const unsigned char *row = changed + 640 * j, *p = row + 1;
+        while ((p = memchr(p, 1, row + 639 - p))) {
+            int i = (int)(p++ - row);
             bool all = true;
             for (int b = -1; b <= 1 && all; b++)
                 for (int a = -1; a <= 1 && all; a++)
@@ -278,6 +300,7 @@ static int look(Game *g, int frameNumber, bool sure) {
             else if (all)
                 n++, u += i, v += j, inside[640 * j + i] = 1;
         }
+    }
     if (edges && getenv("PICTURES"))
         printf("frame %d, %d edge pixels, %d other\n", frameNumber, edges, n);
     if (n < 12 || !sure)

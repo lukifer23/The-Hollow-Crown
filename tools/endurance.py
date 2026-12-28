@@ -1,4 +1,4 @@
-"""One continuous one-hour controller replay with per-circuit Linux process and cache samples."""
+"""One continuous controller replay with per-circuit Linux process and cache samples."""
 import csv
 import math
 import os
@@ -8,6 +8,27 @@ import subprocess
 import tempfile
 
 from tour import markers
+
+
+def resident_sample(process):
+    """Observe just the benchmark child. The CSV frame may lag behind by one buffer."""
+    try:
+        kib = int((process / "statm").read_text().split()[1]) * os.sysconf("SC_PAGE_SIZE") // 1024
+    except (FileNotFoundError, ProcessLookupError, IndexError):
+        return None
+    if kib <= 0:
+        return None
+    # These are Linux counters, not a measurement of driver or card allocations.
+    # Keep statm usable on older kernels without a breakdown.
+    sample = {"current_kib": kib}
+    try:
+        for line in (process / "status").read_text().splitlines():
+            key, _, size = line.partition(":")
+            if key in ("RssAnon", "RssFile", "RssShmem") and size.endswith(" kB"):
+                sample[key] = int(size.split()[0])
+    except (FileNotFoundError, ProcessLookupError, PermissionError):
+        pass
+    return sample
 
 
 def render(path, route, count):
@@ -27,7 +48,7 @@ def render(path, route, count):
     with subprocess.Popen(args, env=env) as game:
         # Observe only this child. Match to the most recent flushed CSV line.
         # No /proc reads, extra system calls or trace parsing in the frame loop.
-        statm = Path(f"/proc/{game.pid}/statm")
+        process = Path(f"/proc/{game.pid}")
         while True:
             try:
                 game.wait(timeout=.18)
@@ -36,10 +57,7 @@ def render(path, route, count):
                 pass
             if not path.exists() or path.stat().st_size < 8192:
                 continue
-            try:
-                resident = int(statm.read_text().split()[1]) * os.sysconf("SC_PAGE_SIZE") // 1024
-            except (FileNotFoundError, ProcessLookupError, IndexError):
-                continue
+            resident = resident_sample(process)
             if resident:
                 with path.open("rb") as f:
                     f.seek(-1024, 2)
@@ -54,7 +72,14 @@ def summarize(frames, live, lap):
     times = sorted(float(r["ms"]) for r in frames if r["phase"] == "play")
     transitions = sorted(float(r["ms"]) for r in frames if r["phase"] == "transition")
     added, dropped = (sum(int(r[k]) for r in frames) for k in ("cell_built", "cell_evicted"))
-    current = [kib for frame, kib in live if int(frames[0]["frame"]) <= frame <= int(frames[-1]["frame"])]
+    begin, end = int(frames[0]["frame"]), int(frames[-1]["frame"])
+    current = [sample for frame, sample in live if begin <= frame <= end]
+
+    def resident_median(key):
+        values = [sample[key] for sample in current if key in sample]
+        return statistics.median(values) if values else ""
+
+
     def peak(name):
         return max(int(r[name]) for r in frames)
     assert added > 100 and dropped >= 90 and peak("cache_cells") == 36
@@ -71,7 +96,12 @@ def summarize(frames, live, lap):
                 cells_in=added, cells_out=dropped, max_cached=peak("cache_cells"),
                 max_waiting=peak("cell_pending"), terrain_kib=peak("hills_kib"),
                 peak_kib=peak("rss_kib"), samples=len(current),
-                live_median_kib=statistics.median(current) if current else "")
+                live_median_kib=resident_median("current_kib"),
+                anon_median_kib=resident_median("RssAnon"), file_median_kib=resident_median("RssFile"),
+                shmem_median_kib=resident_median("RssShmem"),
+                **{"end_" + k: int(frames[-1][k]) for k in
+                   ("area", "map_slots", "geometry_kib", "terrain_tex_kib", "cache_cells",
+                    "hills_kib", "fields_tex_kib", "cache_rows", "room_slots")})
 
 
 def main():
@@ -97,6 +127,8 @@ def main():
                 summaries.append(summarize(frames, live, len(summaries)+1))
                 frames = []
     assert not frames and len(summaries) == len(stop)
+    assert all(stop[i] < stop[i+1] for i in range(len(stop)-1))
+    assert len({row["end_area"] for row in summaries}) == 1
     assert sum(r["cells_in"] - r["cells_out"] for r in summaries) == 36
     assert all(lap["cells_in"] == lap["cells_out"] for lap in summaries[1:])
     with (root/"laps.csv").open("w") as out:

@@ -1,3 +1,5 @@
+#include "roadtime.h"
+#include "roster.h"
 #include "game.h"
 
 // Who lives along the wardens' road, and the trail that leads to one family.
@@ -12,8 +14,8 @@ const uint16_t roadDistricts[ROAD_KINDS] = {[TOAST_MOTH] = BOUGH_PATHS,
 _Static_assert((int)ROAD_KINDS == (int)ROAD_PAGES &&
                    LEAF_PANEFISH - LEAF_TOAST + 1 == (int)ROAD_KINDS,
                "One stable page for each creature of the road");
-static const int homeland[ROAD_KINDS] = {BELLBOUGH, OWLHOLD, MARCH, MARCH, MARCH,
-                                         CHOIR,     CHOIR};
+const int roadHabitat[ROAD_KINDS] = {BELLBOUGH, OWLHOLD, MARCH, MARCH, MARCH,
+                                    CHOIR,     CHOIR};
 
 // Each animal has to be there to be seen. The facts only ever grow, so a
 // sighting that was honest once stays valid for good.
@@ -85,8 +87,10 @@ int watchingRoad(const Game *g) {
         return -1;
     int match = -1;
     float near = 100;
-    for (int k = 0; k < ROAD_KINDS; k++) {
-        if (p->area != homeland[k] || !roadHome(p, k))
+    unsigned animals = roster(p->area)->animals;
+    while (animals) {
+        int k = takeFirst(&animals);
+        if (!roadHome(p, k))
             continue;
         // The whole school is down out of sight while the bell sounds.
         if (k == HUSHFIN && marchBell(g->tick) > 0)
@@ -142,7 +146,7 @@ bool studyRoad(Game *g, Cmd c) {
         if (!p->roadLife[k]) {
             int minute = localMinute(p);
             unsigned v = roadDistricts[k];
-            if (minute < 360 || minute >= 1080)
+            if (roadNight(minute))
                 v |= DUSK_NOTED;
             if (outside(area) && weatherAt(p).rain > .25f)
                 v |= RAIN_NOTED;
@@ -291,7 +295,7 @@ bool validTracks(const Save *p) {
     for (int i = 0; i < ROAD_KINDS; i++) {
         unsigned v = p->roadLife[i];
         if (v && ((v & 0x8000u) || (v & LOCALE_BITS) != roadDistricts[i] || !roadHome(p, i) ||
-                  (!outside(homeland[i]) && (v & RAIN_NOTED))))
+                  (!outside(roadHabitat[i]) && (v & RAIN_NOTED))))
             return false;
     }
     const int larder[] = {p->hushfins, p->eels, p->soup, p->storedHush, p->storedEels,

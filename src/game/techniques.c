@@ -1,4 +1,5 @@
 #include "game.h"
+#include "roster.h"
 
 // Animation and gameplay share these clocks. Contact and through are the
 // inclusive hit window at 60 Hz. Projectiles release once at contact.
@@ -44,7 +45,8 @@ int assistedTarget(const Game *g, int id) {
     }
     float best = 1e4f;
     int index = -1;
-    for (int i = 0; i < ENCOUNTERS; i++) {
+    for (FoeList local = foesIn(g->p.area); local.at != local.end; ++local.at) {
+        int i = *local.at;
         if (!hostile(g, i))
             continue;
         const Enemy *e = g->enemy + i;
@@ -139,7 +141,8 @@ static void sweep(Game *g, int age) {
                    : a->form == SUNFALL ? .84f
                    : a->form == RIPOSTE ? .67f
                                         : other && id == SWORD ? .46f : .72f; // A point, not an edge
-    for (int i = 0; i < ENCOUNTERS; ++i) {
+    for (FoeList local = foesIn(g->p.area); local.at != local.end; ++local.at) {
+        int i = *local.at;
         if ((a->struck & foe(i)) || !hostile(g, i))
             continue;
         Enemy *e = &g->enemy[i];

@@ -1,4 +1,5 @@
 #include "game.h"
+#include "roster.h"
 
 bool drawing(const Game *g) {
     return g->attack && g->fight.action.form == SUNSTRING &&
@@ -48,7 +49,8 @@ int bowTarget(const Game *g) {
     float x = sinf(p->yaw), z = cosf(p->yaw), best = 1;
     float limit = weapon(BOW)->reach + stringExtra(bowLimb(p));
     int id = -1;
-    for (int i = 0; i < ENCOUNTERS; i++) {
+    for (FoeList local = foesIn(g->p.area); local.at != local.end; ++local.at) {
+        int i = *local.at;
         if (!hostile(g, i))
             continue;
         const Enemy *e = &g->enemy[i];

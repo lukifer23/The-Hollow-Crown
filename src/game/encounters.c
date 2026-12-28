@@ -1,4 +1,5 @@
 #include "game.h"
+#include "roster.h"
 #include "hoofbeat.h"
 
 const Encounter encounters[] = {
@@ -270,7 +271,8 @@ void enemyStep(Game *g, int n, Point goal, float pace, float stop) {
     Point next = {e->x + step * x / d, e->z + step * z / d};
     if (dist(g->p.x - next.x, g->p.z - next.z) < s->radius + .306f)
         return;
-    for (int j = 0; j < ENCOUNTERS; j++) {
+    for (FoeList local = foesIn(g->p.area); local.at != local.end; ++local.at) {
+        int j = *local.at;
         if (j == n || !hostile(g, j))
             continue;
         if (dist(g->enemy[j].x - next.x, g->enemy[j].z - next.z) <
@@ -359,11 +361,13 @@ static void recoil(Game *g, int n) {
     if (!walkableLine(g->p.area, (Point){e->x, e->z}, next, r) ||
         occupied(g,g->p.area, next.x, next.z, r) || dist(g->p.x - next.x, g->p.z - next.z) < r + .32f)
         return;
-    for (int j = 0; j < ENCOUNTERS; j++)
+    for (FoeList local = foesIn(g->p.area); local.at != local.end; ++local.at) {
+        int j = *local.at;
         if (j != n && hostile(g, j) &&
             dist(next.x - g->enemy[j].x, next.z - g->enemy[j].z) <
                 r + species[encounters[j].kind].radius)
             return;
+    }
     e->x = next.x;
     e->z = next.z;
     e->stagger = left;
@@ -381,7 +385,8 @@ bool waitsTurn(const Game *g, int n) {
     int kind = encounters[n].kind, busy = 0;
     if (is(kind, LEADER))
         return false;
-    for (int k = 0; k < ENCOUNTERS; k++) {
+    for (FoeList local = foesIn(g->p.area); local.at != local.end; ++local.at) {
+        int k = *local.at;
         const Enemy *e = g->enemy + k;
         if (k == n || !hostile(g, k))
             continue;

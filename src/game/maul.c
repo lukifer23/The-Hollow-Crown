@@ -1,4 +1,5 @@
 #include "game.h"
+#include "roster.h"
 
 // Both swings start with the same ten ticks over the right shoulder.
 // Once a press has ended it can't be extended by tapping again.
@@ -56,7 +57,8 @@ void toll(Game *g, int age) {
     Point hit = a->bell;
     float radius = tollRadius(age, a->clearNote);
     int amount = damage(g, MAUL) + t->bonus + (a->clearNote ? NOTE_BONUS : 0);
-    for (int i = 0; i < ENCOUNTERS; i++) {
+    for (FoeList local = foesIn(g->p.area); local.at != local.end; ++local.at) {
+        int i = *local.at;
         if ((a->struck & foe(i)) || !hostile(g, i))
             continue;
         Enemy *e = g->enemy + i;

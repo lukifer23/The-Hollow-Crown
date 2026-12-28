@@ -1,4 +1,5 @@
 #include "game.h"
+#include "roster.h"
 
 // Facing at the resident's original work station. A route can change
 // the direction and position for the current activity.
@@ -48,7 +49,11 @@ void updateNeighbors(Game *g, bool place) {
     if (g->p.area==WEIGH_HOUSE)
         maudTick(g,place);
     const Save *p = &g->p;
-    for (int i = 0; i < RESIDENTS; i++) {
+    // Initialize every station at a crossing, even if a visitor has gone
+    // home. Only advance people who could be in this scene afterward.
+    unsigned locals = place ? (1u << RESIDENTS) - 1 : roster(p->area)->neighbors;
+    while (locals) {
+        int i = takeFirst(&locals);
         int id = actorSite(i);
         Neighbor *n = g->folk + i;
         if (place)

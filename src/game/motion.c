@@ -1,4 +1,5 @@
 #include "fieldmagic.h"
+#include "roster.h"
 #include "hoofbeat.h"
 #include "standing.h"
 
@@ -37,7 +38,9 @@ static bool byCounter(const Save *p, float x, float z, float radius, float high)
     return false;
 }
 bool occupied(const Game *g,int area, float x, float z, float radius) {
-    for (int n = 0; n < RESIDENTS; n++) {
+    unsigned locals = roster(area)->neighbors;
+    while (locals) {
+        int n = takeFirst(&locals);
         Point at;
         if (residentAtSite(g, area, n, &at) && closeTo(x, z, at.x, at.z, radius + .33f))
             return true;
@@ -115,7 +118,9 @@ void moveTraveler(Game *g, float dx, float dz) {
             return;
         }
     }
-    for (int n = 0; n < RESIDENTS; n++) {
+    unsigned locals = roster(p->area)->neighbors;
+    while (locals) {
+        int n = takeFirst(&locals);
         Point at;
         if (residentAtSite(g, p->area, n, &at))
             separate(p->x, p->z, &dx, &dz, at.x, at.z, radius + .33f);
@@ -129,9 +134,11 @@ void moveTraveler(Game *g, float dx, float dz) {
             Point c = riverEdge(i, p->x);
             separate(p->x, p->z, &dx, &dz, c.x, c.z, radius + riverside[i].depth);
         }
-    for (int i = DAY_OUT; i <= SUPPER_GUEST && outingOn(p); i++) // Whoever's down for the day
-        if (sites[i].area == p->area && heardSiteOpen(p, i))
-            separate(p->x, p->z, &dx, &dz, sites[i].x, sites[i].z, radius + .33f);
+    unsigned visitors = visitorsHere(p, p->area);
+    while (visitors) {
+        const Site *s = &sites[DAY_OUT + takeFirst(&visitors)];
+        separate(p->x, p->z, &dx, &dz, s->x, s->z, radius + .33f);
+    }
     if (p->area == BELLBOUGH) {
         Point wolf = dumplingAt(g);
         separate(p->x, p->z, &dx, &dz, wolf.x, wolf.z, 1.18f);
@@ -140,7 +147,8 @@ void moveTraveler(Game *g, float dx, float dz) {
         separate(p->x, p->z, &dx, &dz, sites[ROWAN].x, sites[ROWAN].z, 1.11f);
     // During the dive leave enough room for a cut beyond the toes.
     float room = g->attack && g->fight.action.form == KESTREL ? 1.34f : .32f;
-    for (int i = 0; i < ENCOUNTERS; i++) {
+    for (FoeList local = foesIn(p->area); local.at != local.end; ++local.at) {
+        int i = *local.at;
         Enemy *e = g->enemy + i;
         if ((e->hp > 0 || i == VESPER) && encounters[i].area == p->area)
             separate(p->x, p->z, &dx, &dz, e->x, e->z, species[encounters[i].kind].radius + room);
@@ -208,7 +216,8 @@ void moveTraveler(Game *g, float dx, float dz) {
     if (high > g->y + stepRise(dist(x - u, z - v)) ||
         (dryBridge(u, v, 0) && !dryBridge(x, z, 0) && high < -.46f && g->y < .64f))
         return;
-    for (int i = 0; i < ENCOUNTERS; i++) {
+    for (FoeList local = foesIn(FIELD); local.at != local.end; ++local.at) {
+        int i = *local.at;
         const Enemy *e = g->enemy + i;
         if (e->hp > 0 && encounters[i].area == FIELD &&
             closeTo(x, z, e->x, e->z, species[encounters[i].kind].radius + room))

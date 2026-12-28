@@ -106,6 +106,38 @@ void __wrap_step(Game *g, Cmd c) {
     FIELD(g->p.yaw);
     FIELD(g->p.area);
     FIELD(g->p.clock);
+    FIELD(g->p.sunrises);
+    FIELD(g->p.furnace);
+    FIELD(g->p.amber);
+    FIELD(g->p.tracks);
+    if (g->page == PLAY) {
+        Weather weather = weatherAt(&g->p);
+        FIELD(weather.rain);
+        FIELD(weather.snow);
+        FIELD(weather.wind);
+        FIELD(weather.mist);
+        // Compare live shifts and enemy behavior independently of the new
+        // index, including a person or creature outside the camera.
+        for (int i = 0; i < RESIDENTS; ++i) {
+            if (!couldBeIn(actorSite(i), g->p.area))
+                continue;
+            const Neighbor *n = g->folk + i;
+            FIELD(n->at.x);
+            FIELD(n->at.z);
+            FIELD(n->moment);
+            FIELD(n->facing);
+        }
+        for (int i = 0; i < ENCOUNTERS; ++i) {
+            if (encounters[i].area != g->p.area)
+                continue;
+            const Enemy *e = g->enemy + i;
+            FIELD(e->x);
+            FIELD(e->z);
+            FIELD(e->hp);
+            FIELD(e->wind);
+            FIELD(e->state);
+        }
+    }
     FIELD(g->p.tracked);
     FIELD(g->p.xp);
     FIELD(g->p.gold);

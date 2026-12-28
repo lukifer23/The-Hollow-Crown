@@ -250,6 +250,10 @@ int main(int argc, char **argv) {
         fprintf(stderr, "Renderer failed\n");
         return 2;
     }
+#ifndef TEKKO
+    if (catchUp && groupOffscreenFrames())
+        flush = NULL;
+#endif
     if (proof) {
         bool ok = proofBook(&g);
         shutdownGL();
@@ -465,7 +469,8 @@ int main(int argc, char **argv) {
         // KMSDRM waits for the last flip before it submits the end of this one.
         // Send it first, so the GPU can work through that wait. This returns
         // at once and never waits for the picture.
-        flush();
+        if (flush)
+            flush();
         SDL_GL_SwapWindow(w);
         // With no screen to wait for, several test runs at once get so far
         // ahead of the graphics card that the queue fills the computer's memory.

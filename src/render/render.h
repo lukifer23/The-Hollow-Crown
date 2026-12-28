@@ -52,6 +52,9 @@ extern int resolution[4];
 extern Vertex verts[90000];
 extern int nv;
 bool renderer(const Game *start);
+#ifndef TEKKO
+bool groupOffscreenFrames(void);
+#endif
 bool frame(Game *g);
 bool proofBook(Game *g);
 bool proofWork(void);

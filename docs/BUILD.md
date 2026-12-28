@@ -268,6 +268,14 @@ python3 tools/segment.py odyssey sixDays build/storm-check
 3. Match the manifest’s executable hash to the exact isolated package. Verify the seed, trace, length and every checksum on arrival. Supply `--seed` with that temporary directory together with `--trace`, `--frames` and the manifest’s verification name under the usual supervisor. Keep logs and seed in disposable locations away from real profiles. Require a normal exit, full expected frame count and reward verification.
 4. Record which suffix ran. Repeat a full relevant journey for a release, a new entry path or a shared-system change. Timings from a cold restart halfway through a game cannot directly replace full-route timings.
 
+### Compare a stretch of road
+
+Use the same locked build, verified controller recording and synthetic travelers as above. Recheck all hashes before using the results. [segment.c](../tests/segment.c) accepts up to eight `frame:end` windows on one journey. In an empty working folder, supply an absolute recording path, the journey ID and zero-based windows with exclusive ends. It verifies the entire story, takes the last title restart through each requested frame, replays from each `seed-N` and checks progress and both banks at the cut. Its output rows give start frame, frame count and byte offset. Copy exactly twice that many lines at the offset. Recompute windows when a recording changes. These partial replays measure a section only.
+
+* `./build.sh build/roadcost` or `./build.sh build/arm/roadcost` measures CPU time per query. Pass an isolated completed Odyssey folder with its slot zero pair. Compare the same query and check value across builds.
+* `./build.sh build/fieldprobe` and `./build.sh build/arm/fieldprobe` measure drawing. Start with `fieldprobe NAME.csv 0 N 1 --bench NAME.frames.csv --trace PATH --frames N --scene-times --save-times NAME.saves.csv`. Add a seed for a window. Use the usual supervised handheld flags including `--card-test`, or offscreen desktop playback. Keep width 480. Change NAME for every run. Repeat with a final `--omit party`, for example, to omit just companion drawing. Keep gameplay, population, camera and weather identical. Only the diagnostic executable accepts this option.
+* Compare up to 8,192 consecutive frames from zero with `python3 tools/field_report.py --frames N --area AREA FULL_PREFIX OTHER_PREFIX`. Keep all three CSVs per prefix. The first run must draw everything. Compare matched clocks, saves, party and geometry before considering timing. Include the control and instrument overhead in reports. [Worked examples](archive/releases/1.63.md).
+
 ## Timing the save path
 
 ```sh

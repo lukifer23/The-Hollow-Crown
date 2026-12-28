@@ -1,3 +1,4 @@
+#include "roadtime.h"
 #include "conversations.h"
 #include <stdio.h>
 
@@ -46,8 +47,7 @@ void companyMorning(Save *p) {
         p->crop = 1;
 }
 bool gardenHours(const Save *p) {
-    int hour = localMinute(p) / 60;
-    return hour >= 8 && hour < 18;
+    return onShift(localMinute(p), (ShiftHours){8 * 60, 18 * 60});
 }
 static bool doing(const Save *p, int who, int favor) {
     return metNew(p, who) && favorsDone(p, who) == favor;

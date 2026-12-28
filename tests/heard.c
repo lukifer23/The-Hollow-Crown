@@ -1,5 +1,6 @@
 #include "conversations.h"
 #include "pilot.h"
+#include "roster.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -116,6 +117,15 @@ static void nineVisitors(void) {
         for (int j = 0; j < i; j++) // A town each
             assert(sites[DAY_OUT + i].area != sites[DAY_OUT + j].area);
     for (int n = 0; n <= OUTING; n++) {
+        // A cached town must admit the supper guest as soon as the
+        // ninth story has been told. No trip out of the region required.
+        for (int k = 0; k <= OUTING; ++k) {
+            const Site *s = &sites[DAY_OUT + k];
+            bool open = k != OUTING || n == OUTING;
+            assert(!!(visitorsHere(&t.p, s->area) & (1u << k)) == open);
+            assert(heardSiteOpen(&t.p, DAY_OUT + k) == open);
+            assert(outingBlocks(&t.p, s->area, s->x, s->z, .32f) == open);
+        }
         const int site = nextOut(&t.p), k = site - DAY_OUT;
         assert(site >= DAY_OUT && site <= SUPPER_GUEST && (site == SUPPER_GUEST) == (n == OUTING) && sideSite(&t.p, SIDE_OUTING) == site && sideArea(&t.p, SIDE_OUTING) == sites[site].area);
         assert(siteStands(&t, SUPPER_GUEST) == (n == OUTING) && !sideDone(&t.p, SIDE_OUTING));

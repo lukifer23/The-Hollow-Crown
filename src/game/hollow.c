@@ -1,4 +1,5 @@
 #include "game.h"
+#include "roster.h"
 #include "earnings.h"
 
 bool hollowFoe(int n) {
@@ -256,7 +257,8 @@ bool tired(const Game *g, int n) {
 int nearTired(const Game *g) {
     int best = -1;
     float near = LULL_REACH;
-    for (int n = 0; n < ENCOUNTERS; n++) {
+    for (FoeList local = foesIn(g->p.area); local.at != local.end; ++local.at) {
+        int n = *local.at;
         float d = dist(g->enemy[n].x - g->p.x, g->enemy[n].z - g->p.z);
         if (d < near && tired(g, n) && clear(g->p.area, g->p.x, g->p.z, g->enemy[n].x, g->enemy[n].z))
             near = d, best = n;
@@ -275,7 +277,8 @@ void lullSpell(Game *g) {
     int slept = 0;
     g->hollow.song = 90;
     g->sound = CHIME;
-    for (int n = 0; n < ENCOUNTERS; n++) {
+    for (FoeList local = foesIn(g->p.area); local.at != local.end; ++local.at) {
+        int n = *local.at;
         Enemy *e = g->enemy + n;
         if (!tired(g, n) || dist(e->x - p->x, e->z - p->z) > LULL_REACH + species[encounters[n].kind].radius || !clear(p->area, p->x, p->z, e->x, e->z))
             continue;

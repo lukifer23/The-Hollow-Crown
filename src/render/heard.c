@@ -1,4 +1,5 @@
 #include "joinery.h"
+#include "roster.h"
 #include "dungeon.h"
 #include "render.h"
 #include "interface.h"
@@ -74,9 +75,12 @@ void heardScene(const Game *g, float t) {
         if (s->area == p->area && inView(s->x, s->z, 2) && dist(s->x - eye.x, s->z - eye.z) < 38)
             paperStar(p, k, t);
     }
-    for (int k = 0; k < OUTING; k++) {
+    unsigned here = visitorsHere(p, p->area);
+    unsigned guests = here & ((1u << OUTING) - 1);
+    while (guests) {
+        int k = takeFirst(&guests);
         const Site *s = sites + DAY_OUT + k;
-        if (s->area != p->area || dist(s->x - eye.x, s->z - eye.z) > 40 || !inView(s->x, s->z, 1.8f))
+        if (dist(s->x - eye.x, s->z - eye.z) > 40 || !inView(s->x, s->z, 1.8f))
             continue;
         const float y = surface(p->area, s->x, s->z), face = trippers[k].face, bx = s->x + .72f * cosf(face), bz = s->z - .72f * sinf(face);
         figure(g, trippers[k].look, (V){s->x, y, s->z}, face, 6, 241 + k);
@@ -98,7 +102,7 @@ void heardScene(const Game *g, float t) {
         }
     }
     const Site *n = sites + SUPPER_GUEST;
-    if (supperOn(p) && p->area == n->area && dist(n->x - eye.x, n->z - eye.z) < 40 && inView(n->x, n->z, 2))
+    if ((here & (1u << OUTING)) && dist(n->x - eye.x, n->z - eye.z) < 40 && inView(n->x, n->z, 2))
         noughtAt(g, SUPPER_GUEST, t);
 }
 bool heardCamera(const Game *g) { // From wherever there's room to stand

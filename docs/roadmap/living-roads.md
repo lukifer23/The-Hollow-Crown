@@ -2,7 +2,7 @@
 
 [Schedule](../ROADMAP.md) · [Optional fights and peaceful routes](action.md) · [Play invitations](../PLAYTESTING.md#on-the-living-roads) · [What moved](#what-moved)
 
-Approved. Start with the [1.62 evidence and gaps](../archive/releases/1.62.md) after [The Ashen Kingdom](ashen-kingdom.md). A child setting out from the cottage with no story selected might follow Sasha to an abandoned wheel, recognize its owner in another town a week later, or walk the whole way undisturbed. Keep all three possible.
+[1.63 baseline](../archive/releases/1.63.md) established after [The Ashen Kingdom](ashen-kingdom.md). Carry the [1.62 review gaps](../archive/releases/1.62.md) into each release. A child setting out from the cottage with no story selected might follow Sasha to an abandoned wheel, recognize its owner in another town a week later, or walk the whole way undisturbed. Keep all three possible.
 
 ## From the cottage and back
 
@@ -10,7 +10,7 @@ Build each step on the preceding work. The right column is evidence to collect, 
 
 | Release | What changes | How to tell |
 |---|---|---|
-| 1.63 · Before the Roads Wake | Engineering. Measure the finished world, reserve space and establish bounded encounter selection on the existing clock. | Publish matched traces, resource limits, save headroom and replay equivalence before adding population. |
+| 1.63 · Before the Roads Wake | Engineering. [Local searches](../architecture/simulation.md#local-searches), measured limits and the existing clock. The first encounter belongs to 1.64. | Publish matched traces, resource limits, save headroom and replay equivalence before adding population. |
 | 1.64 · The Road Has Company | A runaway wheel, an incoming merchant, a wet-weather find and optional trouble in a signed yard. | Follow one delivery end to end, in both directions, then prove an empty road stays quiet. |
 | 1.65 · Everybody Has Somewhere to Be | Extend Everybody’s Day. Follow the delivery to work, a visit and supper. Let an earlier friend help an apprentice. | Find each required person across weather, shift, travel and story changes, including halfway through a transaction. |
 | 1.66 · Teeth in the Tall Grass | Meet a coordinated patrol and learn to read, redirect or skirt the edge of its territory. | Test each role alone, together, from behind, near cover and at the boundary. Recover from retreat and defeat. |

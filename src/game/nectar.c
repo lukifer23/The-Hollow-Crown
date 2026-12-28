@@ -1,3 +1,4 @@
+#include "roadtime.h"
 #include "game.h"
 
 _Static_assert((int)WING_PAGES == (int)SMALL_KINDS && LEAF_ECHO - LEAF_FAN + 1 == SMALL_KINDS,
@@ -6,7 +7,7 @@ _Static_assert((int)WING_PAGES == (int)SMALL_KINDS && LEAF_ECHO - LEAF_FAN + 1 =
 // Root paths lie in the shadow of the upper canopy. At other flowers
 // the night visitors exchange places with the day visitors at twilight.
 int insectAt(const Bloom *b, int minute) {
-    if (b->host == HUMMING_FERN || minute < 360 || minute >= 1080)
+    if (b->host == HUMMING_FERN || roadNight(minute))
         return HUSH_MOTH;
     return b->host == SILVER_REED ? DARNER : FAN;
 }
@@ -100,7 +101,7 @@ void studyWings(Game *g, Cmd c) {
     if (w->still == 26 && !(p->wings[k] & ACTION_NOTED)) {
         if (!p->wings[k]) {
             p->wings[k] = b->district;
-            if (minute < 360 || minute >= 1080)
+            if (roadNight(minute))
                 p->wings[k] |= DUSK_NOTED;
             if (weatherAt(p).rain > .25f)
                 p->wings[k] |= RAIN_NOTED;

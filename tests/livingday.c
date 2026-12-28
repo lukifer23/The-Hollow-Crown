@@ -1,4 +1,6 @@
 #include "pilot.h"
+#include "roadtime.h"
+#include "roster.h"
 
 // Wait by sending neutral commands. This visits every minute and permits
 // ordinary enemy, wildlife, autosave, greeting and weather updates.
@@ -271,7 +273,102 @@ static void walkItineraries(Game *state) {
     printf("PASS %d resident steps across %.1f m and one sunrise\n", steps, length);
 }
 
+// Compare the index with the full ordered scans. Enter and leave the
+// yard between reads without refreshing the region's geometry.
+static void rosterChecks(void) {
+    int most = 0, visits = 0, wildlife = 0, total = 0;
+    int crowd = 0, all = 0;
+    int callers = 0, creatures = 0;
+    static Game test;
+    for (int changed = 0; changed < 2; ++changed) {
+        resume(&test, (Save){.hp = 100, .z = 1, .amber = changed ? amberHousehold() : 0});
+        for (int a = 0; a < AREAS; ++a) {
+            test.p.area = a;
+            const Roster *r = roster(a);
+            FoeList local = foesIn(a);
+            int enemies = (int)(local.end - local.at);
+            if (crowd < enemies)
+                crowd = enemies;
+            all += enemies;
+            for (int i = 0; i < ENCOUNTERS; ++i)
+                if (encounters[i].area == a) {
+                    assert(local.at != local.end && *local.at == i);
+                    ++local.at;
+                }
+            assert(local.at == local.end);
+            unsigned people = r->neighbors, guests = r->visitors, animals = r->animals;
+            int dayOff = __builtin_popcount(guests), roadside = __builtin_popcount(animals);
+            if (callers < dayOff)
+                callers = dayOff;
+            if (creatures < roadside)
+                creatures = roadside;
+            assert(!visitorsHere(&test.p, a));
+            int n = 0;
+            for (int i = 0; i < RESIDENTS; ++i) {
+                int id = actorSite(i);
+                bool possible = couldBeIn(id, a);
+                if (liveSite(&test, id).area == a)
+                    assert(possible && (people & (1u << i)));
+                if (possible) {
+                    assert(people && takeFirst(&people) == i);
+                    ++n;
+                }
+            }
+            if (n > most)
+                most = n;
+            if (!changed)
+                total += n;
+            for (int i = 0; i <= OUTING; ++i)
+                if (sites[DAY_OUT + i].area == a) {
+                    assert(guests && takeFirst(&guests) == i);
+                    ++visits;
+                }
+            for (int i = 0; i < ROAD_KINDS; ++i)
+                if (roadHabitat[i] == a) {
+                    assert(animals && takeFirst(&animals) == i);
+                    ++wildlife;
+                }
+            assert(!people && !guests && !animals);
+        }
+    }
+    assert(visits == 2 * (OUTING + 1) && wildlife == 2 * ROAD_KINDS);
+    assert(all == 2 * ENCOUNTERS);
+    // Candidate counts, not concurrent fights. Reprofile before packing
+    // more work into a busy scene. Never drop the last actor to fit.
+    assert(most <= 17 && crowd <= 12 && creatures <= 3);
+    printf("PASS busiest area with %d possible visitors, %d roadside species\n", callers, creatures);
+    printf("PASS %d indexed encounters, busiest %d, Hearthvale %d\n", ENCOUNTERS, crowd,
+           (int)(foesIn(FIELD).end - foesIn(FIELD).at));
+    printf("PASS %d rosters, %zu bytes, %d local candidates, busiest %d of %d residents\n",
+           AREAS, AREAS * sizeof(Roster), total, most, RESIDENTS);
+}
+static void clockChecks(void) {
+    Save p = {.hp = 100};
+    for (int tick = 0; tick < DAY_TICKS; ++tick) {
+        p.clock = tick;
+        int m = (360 + tick / 36) % 1440;
+        bool night = m < 360 || m >= 1080;
+        assert(localMinute(&p) == m && roadNight(m) == night && ashDusk(&p) == night);
+        assert(breakfastHour(&p) == (m >= 360 && m < 660));
+        assert(gardenHours(&p) == (m >= 480 && m < 1080));
+        assert(ticksToMinute(&p, 420) == (DAY_TICKS + 2160 - tick) % DAY_TICKS);
+        if (tick % MINUTE_TICKS)
+            continue;
+        assert(!onShift(m, (ShiftHours){0}) && onShift(m, (ShiftHours){0, 1440}));
+        assert(insectAt(&(Bloom){.host = FAN_FLOWER}, m) == (night ? HUSH_MOTH : FAN));
+        assert(insectAt(&(Bloom){.host = SILVER_REED}, m) == (night ? HUSH_MOTH : DARNER));
+        assert(insectAt(&(Bloom){.host = HUMMING_FERN}, m) == HUSH_MOTH);
+    }
+    // A day's rest crosses sunrise once. A corrupt jump changes nothing.
+    passTime(&p, DAY_TICKS);
+    assert(p.clock == DAY_TICKS - 1 && p.sunrises == 1);
+    passTime(&p, DAY_TICKS + 1);
+    passTime(&p, -1);
+    assert(p.clock == DAY_TICKS - 1 && p.sunrises == 1);
+}
 void itineraryChecks(void) {
+    clockChecks();
+    rosterChecks();
     Game sim = {0};
     resume(&sim, (Save){.hp = 100, .z = 1});
     Site stranded = liveSite(&sim, IRIS_WAIN);
@@ -315,4 +412,5 @@ void itineraryChecks(void) {
     passTime(&s, 80);
     assert(!s.harvest && !s.picked && s.crop == 3601 && !s.catchWait && !s.sunrises &&
            s.clock == 70);
+    loomCrossingChecks();
 }

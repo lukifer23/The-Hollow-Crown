@@ -1,4 +1,5 @@
 #include "earnings.h"
+#include "roster.h"
 #include "game.h"
 
 bool knowsFrost(const Save *p) {
@@ -58,7 +59,8 @@ void frostSpell(Game *g) {
     // uses its own immediate cast in loop.c.
     if (tub || (p->school & TUB_LESSON))
         g->magic.ice = 38;
-    for (int n = 0; n < ENCOUNTERS; n++) {
+    for (FoeList local = foesIn(g->p.area); local.at != local.end; ++local.at) {
+        int n = *local.at;
         if (!canChill(g, n))
             continue;
         Enemy *e = g->enemy + n;

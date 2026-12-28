@@ -556,6 +556,17 @@ static void roadsCheck(void) {
         Point p = arrival(gate);
         assert(!solid(area, p.x, p.z, .66f) && !occupied(NULL,area, p.x, p.z, .66f));
         assert(clear(area, p.x, p.z, sites[i].x, sites[i].z));
+        Save arriving = {.area = area, .x = p.x, .z = p.z};
+        assert(nearbyDistrict(&arriving, 3.9f) == -1);
+        assert(nearbyDistrict(&arriving, 4.1f) == sites[gate->other].area);
+        assert(!gateBlocked(area, sites[i].x, sites[i].z, .49f));
+        for (int side = -1; side <= 1; side += 2) {
+            float x = sites[i].x + gate->dz * 2.085f * side;
+            float z = sites[i].z + gate->dx * 2.085f * side;
+            assert(gateBlocked(area, x, z, .32f));
+            assert(!gateBlocked(area, x + gate->dx, z + gate->dz, .32f));
+            assert(gateBlocked(area, x + gate->dx, z + gate->dz, .49f));
+        }
     }
     for (int a = 0; a < AREAS; a++)
         for (int b = 0; b < AREAS; b++) {

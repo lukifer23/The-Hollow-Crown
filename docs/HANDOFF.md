@@ -1,14 +1,14 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.62 · The Whole Road Again](archive/releases/1.62.md). Long-Road-1.62.tar.gz. 83 stories, 150 journeys. [What was I doing?](guide/starting.md#lost-your-place) · [Reed and Andarna](gallery/compass.md) · [Open travel reports](KNOWN_ISSUES.md#open-travel-reports) still need identification.
+**Released** [1.63 · Before the Roads Wake](archive/releases/1.63.md). Long-Road-1.63.tar.gz. 83 stories, 150 journeys. [What was I doing?](guide/starting.md#lost-your-place) · [Reed and Andarna](gallery/compass.md) · [Open reports](KNOWN_ISSUES.md#open-travel-reports) still need identification.
 
-**Next** [1.63 · Before the Roads Wake](roadmap/living-roads.md). Engineering before the missing wheel. Measure the world as it stands, bound the cost of choosing encounters on the existing clock and preserve the [Compass](architecture/navigation.md).
+**Next** [1.64 · The Road Has Company](roadmap/living-roads.md#the-wheel-that-went-ahead). Meet a stranded merchant from either direction, solve the problem on foot or in a signed yard, then follow the goods to a familiar shop.
 
-**Next action** compare matched Hearthvale and March runs, sample current memory on a repeated circuit and check save, wildlife and tune ceilings before adding traffic. Keep scenery independent of active people, goods and rewards. No extra story in this window.
+**Next action** keep the wheel, gate crossing and receiving stall on [one clock](architecture/simulation.md#local-searches). Test early arrival, no companion, fast travel, absence, [pin ownership](architecture/navigation.md), payment failure and reload. Repeat the busy stretches with the delivery. Keep the route free of actors cached with scenery.
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.
-* **Devices** [Second](archive/releases/1.62.md#handhelds) started 1.62 in the normal player folder after four isolated runs. [Original and third](archive/releases/1.59.md#installed-on-the-original-and-third) last started 1.59. [Rollback pairs](TEKKO.md#what-each-unit-ran). Re-identify before use.
+* **Devices** [Second](archive/releases/1.62.md#handhelds) started 1.62 in the normal player folder. [Four isolated 1.63 runs](archive/releases/1.63.md#handhelds) passed. [Original and third](archive/releases/1.59.md#installed-on-the-original-and-third) last started 1.59. [Rollback pairs](TEKKO.md#what-each-unit-ran). Re-identify before use.
 
 [Compass through all five passes](roadmap/whole-road.md#the-travelers-compass) · [Who owns a direction](architecture/navigation.md) · [Five visual comparisons](gallery/quiet.md) · [After the Ashen review](roadmap/living-roads.md) · [Code map](ARCHITECTURE.md) · [Defects](KNOWN_ISSUES.md) · [Story](NARRATIVE.md) · [Players](PLAYTESTING.md) · [Earlier handoffs](archive/handoffs/README.md)
 

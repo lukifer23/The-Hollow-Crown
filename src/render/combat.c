@@ -1,4 +1,5 @@
 #include "interface.h"
+#include "roster.h"
 #include <string.h>
 #include "rig.h"
 #include "thicket.h"
@@ -298,7 +299,8 @@ void foes(Game *g) {
                   forms[SWING_BELL].duration - g->attack);
     if (g->page <= CREATE)
         return;
-    for (int i = 0; i < ENCOUNTERS; i++) {
+    for (FoeList local = foesIn(a); local.at != local.end; ++local.at) {
+        int i = *local.at;
         const Encounter *def = &encounters[i];
         const Enemy *e = &g->enemy[i];
         if (i == VESPER || def->area != a || e->under || (e->hp <= 0 && !e->fading) ||

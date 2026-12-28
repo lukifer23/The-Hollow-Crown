@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include "roster.h"
 #include "trailgrid.h"
 #include "footpaths.inc"
 
@@ -469,7 +470,9 @@ static void passResident(const Game *g, Point at, Point *aim, float *remaining) 
     float r = p->riding ? .49f : .32f, space = r + .33f;
     Point center = {0};
     float near = TALK_RANGE;
-    for (int i = 0; i < RESIDENTS; ++i) {
+    unsigned locals = roster(p->area)->neighbors;
+    while (locals) {
+        int i = takeFirst(&locals);
         int id = actorSite(i);
         if (id == g->guide.site)
             continue;

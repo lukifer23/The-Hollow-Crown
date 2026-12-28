@@ -1,3 +1,4 @@
+#include "roadtime.h"
 #include "game.h"
 
 bool ashOpen(const Save *p) {
@@ -5,8 +6,7 @@ bool ashOpen(const Save *p) {
 }
 
 bool ashDusk(const Save *p) {
-    int m = localMinute(p);
-    return m >= ASH_BELL || m < DAWN_STOVE;
+    return onShift(localMinute(p), (ShiftHours){ASH_BELL, DAWN_STOVE});
 }
 
 // Play continues while the draught turns. A late arrival sees the whole

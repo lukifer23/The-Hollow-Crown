@@ -1,13 +1,11 @@
-// What a small child does: press everything, all the time, for ages.
+// Synthetic pad stress, starting partway through a real recording.
 //
 //   mash FOLDER TRACE SEED MINUTES
 //   mash FOLDER TRACE SEED nosy VISITS
 //
-// Every time the journey saves something, three nosy children set out from there.
-// The nosy one goes up to things instead, in any order at all: whatever can
-// be walked to from here and hasn't been looked at much. Stories expect one
-// order, and children pick another. Then something you've seen has a step
-// missing before it, and the game won't write that down.
+// Nosy probes approach nearby things from saved moments in different
+// orders. An unexpected order can leave a step missing from the story
+// and make the game refuse to write it down.
 //
 // It plays a real journey up to some moment, puts the walkthrough down and
 // starts pressing. Whatever happens, the game has to stay in one piece: there
@@ -21,6 +19,7 @@
 #include "amber.h"
 #include "opening.h"
 #include <assert.h>
+#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -390,7 +389,11 @@ int main(int argc, char **argv) {
         press(c);
     fclose(in);
     // Somebody finds the pad
-    int end = tick_ + atoi(argv[4]) * 3600, pages[256] = {0}, areas = 0;
+    char *rest;
+    long minutes = strtol(argv[4], &rest, 10);
+    if (*rest || minutes < 1 || minutes > (INT_MAX - tick_) / 3600)
+        return 2;
+    int end = tick_ + minutes * 3600, pages[256] = {0}, areas = 0;
     static bool been[AREAS];
     static const unsigned face[] = {A, A, A, A, B, B, X, X, X, Y, Y, L, R, SPRINT, SHOT, UP, DOWN, LEFT, RIGHT, START, SELECT, WONDER};
     float x = 0, z = 0, turn = 0;

@@ -1,4 +1,5 @@
 #include "fieldmagic.h"
+#include "roster.h"
 
 // All durations count live play ticks. Windows on old mechanisms close
 // when we leave. Their rewards, if claimed, live entirely in the save.
@@ -95,7 +96,8 @@ static bool rootTarget(const Game *g, int n, float reach) {
 }
 static int catchRoots(Game *g, float reach, int time) {
     int count = 0;
-    for (int n = 0; n < ENCOUNTERS; n++) {
+    for (FoeList local = foesIn(g->p.area); local.at != local.end; ++local.at) {
+        int n = *local.at;
         Enemy *e = g->enemy + n;
         if (!rootTarget(g, n, reach))
             continue;

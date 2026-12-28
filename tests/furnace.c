@@ -1,4 +1,5 @@
 #include "pilot.h"
+#include "roadtime.h"
 #include "hammerbeat.h"
 #include <string.h>
 
@@ -146,7 +147,7 @@ static void pressJaws(Game *t, bool frost) {
     assert(t->furnace.answer && !(t->p.furnace & FIRST_JAW));
     for (int i = 0; i < 2; i++) {
         if (frost) {
-            t->p.school |= TUB_LESSON;
+            assert(t->p.school & TUB_LESSON);
             commandFire(t, Y);
         }
         for (int j = 0; j < 240; j++) {
@@ -176,7 +177,7 @@ static void bringHeat(Game *t, bool grow) {
     assert(furnaceVisit(t, EAST_PETAL) && furnaceVisit(t, DEEP_SEAM));
     assert(petalFlow(t->p.furnace) == 1);
     if (grow)
-        t->p.school |= BED_LESSON;
+        assert(t->p.school & BED_LESSON);
     tryFire(t, EAST_PETAL, PETAL_DIAL);
     commandFire(t, grow ? X : RIGHT);
     commandFire(t, A);
@@ -223,6 +224,23 @@ static void turnWheel(Game *t, int n) {
         assert(t->p.furnace == done && t->p.xp == 135);
     }
     assert(total == (n == OLD_FLOAT ? 720 : 360));
+}
+// Use the ordinary banks once per repair. Arrive on the last tick of
+// the previous shift and check a dawn that wraps the saved day counter.
+static void nextShift(Save p, int repair) {
+    int minute = repair == OLD_FLOAT ? 1080 : repair == OPEN_SEAM ? 720 : 360;
+    p.clock = ((minute + 1080) % 1440 * MINUTE_TICKS + DAY_TICKS - 1) % DAY_TICKS;
+    p.sunrises = 99999;
+    Save back;
+    assert(valid(&p) && !tenderHours(&p));
+    assert(writeSave(2, &p) && load(2, &back) == SLOT_READY);
+    assert(valid(&back) && back.clock == p.clock && back.sunrises == p.sunrises);
+    ShiftHours shift = dryingShift(&back);
+    assert(shift.start == minute && !tenderHours(&back) && ticksToMinute(&back, minute) == 1);
+    passTime(&back, 1);
+    assert(tenderHours(&back) && localMinute(&back) == minute && !ticksToMinute(&back, minute));
+    assert(back.sunrises == (repair == NEW_JAWS ? 0 : 99999));
+    assert(back.xp == p.xp && back.furnace == p.furnace && valid(&back));
 }
 static void threeHands(const Game *base) {
     for (int hand = 0; hand < HANDS; hand++) {
@@ -309,11 +327,21 @@ void furnaceChecks(void) {
     for (int n = 1; n <= 3; n++)
         for (int order = 0; order < 8; order++) {
             Game t = seed;
-            if (order & 1)
+            if (order & 1) {
                 t.p.debt |= ALL_THE_NAMES;
-            if (order & 2)
+                // A student sent by Cress has already reached Osier and
+                // learned both foundation spells before the forge visit.
+                t.p.ember = EMBER_BITS & ~SEAM_TODAY;
+                t.p.knock = ENTERED_BOUGH | MET_JOSS;
+                t.p.deep = ENTERED_DEEP | MET_NOD | MET_TUCK | HUNG_PANS | KNOWS_GLOW;
+                t.p.frost = FROST_KNOWN;
+                t.p.lake = SAW_OSIER;
+                t.p.school = ENTERED_GLASS | MET_CRESS | TUB_LESSON | BED_LESSON;
+            }
+            if (order & 2) {
+                t.p.flags |= ARMED;
                 hammerWin(&t, SWORD);
-            else
+            } else
                 gauges(&t, order & 1);
             tryFire(&t, TENDER_WHEEL, WHEEL_PICK);
             commandFire(&t, A);
@@ -326,6 +354,8 @@ void furnaceChecks(void) {
             if (n == NEW_JAWS || (order & 4))
                 pressJaws(&t, order & 1);
             turnWheel(&t, n);
+            if (order == 7)
+                nextShift(t.p, n);
         }
     puts("PASS both hearings, two loads and three repairs alone and together, every crane stop and "
          "shift minute");

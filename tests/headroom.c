@@ -6,6 +6,7 @@
 // This says so long before one runs out, while there's still time to do it well.
 #include "catalogues.h"
 #include "game.h"
+#include "roster.h"
 #include "sight.h"
 #include "savebounds.h"
 #include "conversations.h"
@@ -378,6 +379,13 @@ static void checkRelief(void) {
 }
 static void checkPeopleAndPlaces(void) {
     checkRelief();
+    // Space reserved even on a quiet day. Check the busiest outing
+    // separately from the ordinary residents in the itinerary test.
+    size_t memberships = AREAS * sizeof(Roster) + (AREAS + 1 + ENCOUNTERS) * sizeof(uint16_t);
+    printf("Local actor and encounter indices %zu / 2048 bytes\n", memberships);
+    assert(memberships <= 2048);
+    for (int a = 0; a < AREAS; ++a)
+        assert(__builtin_popcount(roster(a)->visitors) <= 2);
     // Enter every area, stay, and retrace the route. Include moving
     // people, before asking liveSite for their actual whereabouts.
     for (int pass = 0; pass < 2; ++pass)

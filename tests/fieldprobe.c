@@ -1,6 +1,9 @@
 // Developer-only. Time the actual calls in the ordinary renderer, including
 // time spent blocked in a driver call. Never force GPU completion here.
 // Usage: fieldprobe report first samples stride --bench file --trace file --frames n ...
+// Append --omit villagers|pets|party|wildlife|march|road for one controlled
+// comparison. Suppress only the named drawing call, including on unsampled
+// frames. The simulation, camera, prompts and presentation stay in place.
 #include "dungeon.h"
 #include "gl.h"
 #include "rig.h"
@@ -17,12 +20,21 @@ typedef struct {
 } Work;
 
 typedef struct {
-    Work traveler, pets, party, wildlife, march, road;
+    Work traveler, pets, party, wildlife, march, road, villagers, outfit;
+    float x, z, yaw, pitch;
+    int tick, pose, day, clock, xp, gold, people;
+    unsigned active;
     Uint64 setup, build, contacts, moving, fixed, country, ui, total;
     int number, immediate, submitted, fixedTris, area, page;
     long current;
 } Sample;
 
+enum Layer { ALL_LAYERS, NO_VILLAGERS, NO_PETS, NO_PARTY, NO_WILDLIFE, NO_MARCH, NO_ROAD };
+static const char *const layer[] = {
+    [ALL_LAYERS] = "all", [NO_VILLAGERS] = "villagers", [NO_PETS] = "pets",
+    [NO_PARTY] = "party", [NO_WILDLIFE] = "wildlife", [NO_MARCH] = "march", [NO_ROAD] = "road"
+};
+static int omit;
 static int first, stride, capacity, nextSample, picture, statm = -1;
 static long pageSize;
 static Sample *rows, *row;
@@ -64,19 +76,41 @@ static Uint64 stamp(void) {
 void fieldTraveler(const Game *g, V feet, float angle) {
     GROUP(traveler, traveler(g, feet, angle));
 }
+void fieldVillager(const Game *g, int id, V feet, float angle, float distance) {
+    if (row)
+        row->people++;
+    if (omit == NO_VILLAGERS)
+        return;
+    GROUP(villagers, villager(g, id, feet, angle, distance));
+}
 void fieldPets(const Game *g, float face, bool riding) {
+    if (omit == NO_PETS)
+        return;
     GROUP(pets, petsAlong(g, face, riding));
 }
-void fieldParty(const Game *g, V feet, float face) {
-    GROUP(party, setAlong(g, feet, face));
+// A complete Snow Fair outfit can bring its own robin. Its draw is
+// separate from the active animal companions counted by scene_times.
+void fieldOutfit(const Game *g, V feet, float face) {
+    GROUP(outfit, setAlong(g, feet, face));
+}
+void fieldParty(Game *g) {
+    if (omit == NO_PARTY)
+        return;
+    GROUP(party, partyMembers(g));
 }
 void fieldWildlife(const Game *g) {
+    if (omit == NO_WILDLIFE)
+        return;
     GROUP(wildlife, showWildlife(g));
 }
 void fieldMarch(const Game *g) {
+    if (omit == NO_MARCH)
+        return;
     GROUP(march, marchScene(g));
 }
 void fieldRoad(const Game *g) {
+    if (omit == NO_ROAD)
+        return;
     GROUP(road, roadLife(g));
 }
 
@@ -129,6 +163,20 @@ bool fieldDraw(Game *g) {
     row->number = i;
     row->area = g->p.area;
     row->page = g->page;
+    row->x = g->p.x;
+    row->z = g->p.z;
+    row->yaw = g->p.yaw;
+    row->pitch = g->pitch;
+    row->tick = g->tick;
+    row->pose = g->poseTime;
+    row->day = g->p.sunrises;
+    row->clock = g->p.clock;
+    row->xp = g->p.xp;
+    row->gold = g->p.gold;
+    _Static_assert(PETS <= 32, "extend the active pet mask");
+    for (int k = 0; k < PETS; ++k)
+        if (g->party.pet[k].active)
+            row->active |= 1u << k;
     // One read per sampled frame. Only the current process on Linux.
     // Keep it outside the timed stages. The normal benchmark still
     // includes that read and the probes in its draw and frame times.
@@ -153,7 +201,8 @@ static bool report(FILE *out, double ms) {
     fputs("frame,area,page,resident_kib,frame_call_ms,setup_ms,scene_ms,contacts_ms,opaque_ms,"
           "fixed_ms,country_ms,hud_ms,scene_vertices,moving_tris,fixed_tris,"
           "traveler_ms,traveler_vertices,pets_ms,pets_vertices,party_ms,party_vertices,"
-          "wildlife_ms,wildlife_vertices,march_ms,march_vertices,road_ms,road_vertices\n",
+          "wildlife_ms,wildlife_vertices,march_ms,march_vertices,road_ms,road_vertices,"
+          "villagers_ms,villagers_vertices,outfit_ms,outfit_vertices,active,people,omit,x,z,yaw,pitch,tick,pose,day,clock,xp,gold\n",
           out);
     for (int i = 0; i < nextSample; i++) {
         const Sample *s = &rows[i];
@@ -161,16 +210,27 @@ static bool report(FILE *out, double ms) {
                 s->area, s->page, s->current, ms * s->total, ms * s->setup, ms * s->build,
                 ms * s->contacts, ms * s->moving, ms * s->fixed, ms * s->country, ms * s->ui,
                 s->immediate, s->submitted, s->fixedTris);
-        const Work groups[] = {s->traveler, s->pets, s->party, s->wildlife, s->march, s->road};
+        const Work groups[] = {s->traveler, s->pets, s->party, s->wildlife, s->march, s->road,
+                               s->villagers, s->outfit};
         for (int j = 0; j < COUNT(groups); j++)
             fprintf(out, ",%.4f,%d", ms * groups[j].ticks, groups[j].vertices);
-        fputc('\n', out);
+        fprintf(out, ",%u,%d,%s,%.9g,%.9g,%.9g,%.9g,%d,%d,%d,%d,%d,%d\n", s->active, s->people, layer[omit],
+                s->x, s->z, s->yaw, s->pitch, s->tick, s->pose, s->day, s->clock, s->xp, s->gold);
     }
     return !ferror(out);
 }
 
 int fieldMain(int argc, char **argv);
 int main(int argc, char **argv) {
+    if (argc >= 13 && !strcmp(argv[argc - 2], "--omit")) {
+        for (int i = 1; i < COUNT(layer); ++i)
+            if (!strcmp(argv[argc - 1], layer[i]))
+                omit = i;
+        if (!omit)
+            return 2;
+        argc -= 2;
+        argv[argc] = NULL;
+    }
     if (argc < 11 || strcmp(argv[5], "--bench") || strcmp(argv[7], "--trace") ||
         strcmp(argv[9], "--frames") || !strcmp(argv[1], argv[6]) || !strcmp(argv[1], argv[8]))
         return 2;

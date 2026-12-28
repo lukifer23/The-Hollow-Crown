@@ -1,4 +1,5 @@
 #include "game.h"
+#include "roster.h"
 
 // Each jump is chosen on the beat, so moving behind cover before it
 // sounds breaks that link. A defeated foe can still pass on the light.
@@ -8,7 +9,8 @@ static int findTarget(const Game *g, Point from, bool first, float angle, Foes v
     float best = 1e5f;
     int choice = -1;
     float s = sinf(angle), c = cosf(angle);
-    for (int i = 0; i < ENCOUNTERS; i++) {
+    for (FoeList local = foesIn(g->p.area); local.at != local.end; ++local.at) {
+        int i = *local.at;
         if (!hostile(g, i) || (visited & (foe(i))))
             continue;
         const Enemy *e = &g->enemy[i];

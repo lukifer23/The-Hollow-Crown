@@ -28,8 +28,8 @@ field_sources := platform/main render/gpu render/actors
 field_platform/main := -Dmain=fieldMain '-Dframe(g)=fieldDraw(g)'
 field_render/gpu := -Dscene=fieldScene -DfinishContacts=fieldContacts -DstaticGeometry=fieldFixed \
                     -DdrawCountry=fieldCountry -Dhud=fieldHud
-field_render/actors := -Dtraveler=fieldTraveler -DpetsAlong=fieldPets -DsetAlong=fieldParty \
-                       -DshowWildlife=fieldWildlife -DmarchScene=fieldMarch -DroadLife=fieldRoad
+field_render/actors := -Dtraveler=fieldTraveler -DpetsAlong=fieldPets -DsetAlong=fieldOutfit -DpartyMembers=fieldParty \
+                       -DshowWildlife=fieldWildlife -DmarchScene=fieldMarch -DroadLife=fieldRoad -Dvillager=fieldVillager
 field_objects = $(filter-out $(addprefix build/$(1)/src/,$(addsuffix .o,$(field_sources))),$(2)) \
                 $(addprefix build/$(1)/field/,$(addsuffix .o,$(field_sources))) build/$(1)/tests/fieldprobe.o
 build/native/field/%.o: src/%.c tests/probe.mk $(compile_inputs)
@@ -46,3 +46,11 @@ build/fieldprobe: $(call field_objects,native,$(native_game))
 build/arm/fieldprobe: $(call field_objects,cross,$(cross_game)) build/api.so
 	@mkdir -p $(@D)
 	$(ARM) -s $^ -lm -o $@
+
+# Query costs on two synthetic travelers. No SDL or real profile path.
+roadcost := $(CORE) tests/roadcost.c
+build/roadcost: $(call native,$(roadcost))
+	$(CC) $(OPT) $(CFLAGS) $(LDFLAGS) $^ -lm -o $@
+build/arm/roadcost: $(call armobj,$(roadcost))
+	@mkdir -p $(@D)
+	$(ARM) $^ -lm -o $@

@@ -352,6 +352,7 @@ void resumeTrip(void);
 void crossingWalk(void);
 void livingDay(void);
 void itineraryChecks(void);
+void loomCrossingChecks(void);
 void visitorChecks(void);
 void larkChecks(void);
 void processionChecks(void);

@@ -1,4 +1,5 @@
 #include "game.h"
+#include "roster.h"
 
 int bowLimb(const Save *p) {
     return holds(p, BOW) ? ASH_BOW : (int)(p->hammer & LIMB_MASK);
@@ -80,7 +81,8 @@ void nimbleShot(Game *g, Missile *b, int id) {
     c->sz = e->z;
     c->shaft = SHAFT_TIME;
     c->shaftDelay = SHAFT_DELAY;
-    for (int i = 0; i < ENCOUNTERS; i++) {
+    for (FoeList local = foesIn(g->p.area); local.at != local.end; ++local.at) {
+        int i = *local.at;
         Enemy *at = g->enemy + i;
         if ((!at->wind && !at->drive) || !canChill(g, i) || is(encounters[i].kind, LEADER) ||
             bigFoe(i) || dist(at->x - c->sx, at->z - c->sz) > 3 ||

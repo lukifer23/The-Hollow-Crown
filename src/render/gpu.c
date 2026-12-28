@@ -79,6 +79,19 @@ static int depthBits;
 // tile's depth out to memory at the end, and reads the old screen back in at
 // the start. Nobody looks at either.
 static void (*forget)(GLenum target, GLsizei count, const GLenum *what);
+#ifndef TEKKO
+// An offscreen NVIDIA replay has no flip to wait for. The driver retains
+// submission records for explicit flushes and depth discards even after
+// glFinish. Use the replay's existing 30-frame fences for both instead.
+static bool deferred;
+bool groupOffscreenFrames(void) {
+    const char *vendor = (const char *)GetString(GL_VENDOR);
+    deferred = vendor && strstr(vendor, "NVIDIA");
+    if (deferred)
+        forget = NULL;
+    return deferred;
+}
+#endif
 static void forgetDepth(void) {
     if (forget)
         forget(GL_FRAMEBUFFER, 1, (GLenum[]){GL_DEPTH_ATTACHMENT});
@@ -107,6 +120,10 @@ static void resize(int w) {
     }
     if (offers && strstr(offers, "GL_EXT_discard_framebuffer"))
         forget = SDL_GL_GetProcAddress("glDiscardFramebufferEXT");
+#ifndef TEKKO
+    if (deferred) // including a change of resolution
+        forget = NULL;
+#endif
     if (depthBits != (fine ? 24 : 16))
         fprintf(stderr, "Depth %d bits\n", depthBits = fine ? 24 : 16);
     width = w;

@@ -1,3 +1,4 @@
+#include "roadtime.h"
 #include "palace_work.h"
 
 // Leave the introduction to Nub, Ondra's fitting, the first pie and
@@ -41,7 +42,7 @@ static void bread(Game *g) {
     // The first breakfast uses the same clock as the inns. Sitting
     // during breakfast never skips forward to the following day.
     if (!breakfastHour(p))
-        passTime(p, (DAY_TICKS - p->clock + MINUTE_TICKS * 60) % DAY_TICKS);
+        passTime(p, ticksToMinute(p, 7 * 60));
     p->hp = 100;
     int old = p->xp;
     markPalace(g, 0, (g->palace.row + 1) * PLATE_STEP, 180);
@@ -51,8 +52,7 @@ static void bread(Game *g) {
 }
 
 bool breakfastHour(const Save *p) {
-    int m = localMinute(p);
-    return m >= 6 * 60 && m < 11 * 60;
+    return onShift(localMinute(p), (ShiftHours){6 * 60, 11 * 60});
 }
 
 static void rideOut(Game *g) {
@@ -64,11 +64,9 @@ static void rideOut(Game *g) {
         enter(g, WINTER_TABLE, -8.18f, -8.2f);
         note(g, "With the watch   /   The speaking table");
     } else {
-        if (!tenderHours(p)) {
-            int repair = chosenRepair(p);
-            int hour = repair == OLD_FLOAT ? 18 : repair == OPEN_SEAM ? 12 : 6;
-            passTime(p, (DAY_TICKS - p->clock + (hour - 6) * 60 * MINUTE_TICKS) % DAY_TICKS);
-        }
+        ShiftHours hours = dryingShift(p);
+        if (!onShift(localMinute(p), hours))
+            passTime(p, ticksToMinute(p, hours.start));
         enter(g, KILN_YARD, 7.24f, -.39f);
         g->face = p->yaw = PI / 2;
         note(g, "With the cart   /   The drying room is warm");

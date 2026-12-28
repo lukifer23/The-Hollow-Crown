@@ -13,12 +13,37 @@ from unittest.mock import patch
 from PIL import Image
 import presentation
 import scene_report
+import field_report
 import motion
 import release
 from viewplan import refused
 import tour
 import visibility
 import weight
+
+
+def test_field_pairs():
+    # Timing is allowed to change. The clock, the rest of the cast, save
+    # boundaries and every frame of play must still be accounted for.
+    base = dict(frame="0", area="0", page="7")
+    stage = dict(base, omit="all", moving_tris="8", clock="2", resident_kib="35000",
+                 **{name + "_vertices": "3" for name in field_report.LAYERS})
+    frame = dict(base, phase="play", party_tris="1", save_ms="3", ms="19", draw="5")
+    save = dict(base, tick="1", durable="1")
+    bare = dict(stage, omit="party", party_vertices="0", moving_tris="7", resident_kib="32000")
+    cut = dict(frame, party_tris="0", draw="4", save_ms="2")
+    ledger = {"full": {"": [stage], ".frames": [frame], ".saves": [save]},
+              "bare": {"": [bare], ".frames": [cut], ".saves": [dict(save)]}}
+    args = (["full", "bare"], 1, 0)
+    with patch.object(field_report, "series", lambda path, kind: iter(ledger[path][kind])), \
+            contextlib.redirect_stdout(io.StringIO()):
+        field_report.compare(*args)
+        for row, replacement in [(bare, dict(clock="3")), (bare, dict(wildlife_vertices="0")),
+                                 (bare, dict(party_vertices="3")), (cut, dict(draw="nan")),
+                                 (cut, dict(save_ms="0")), (ledger["bare"][".saves"][0], dict(durable="0")),
+                                 (ledger["bare"], {".frames": []}), (ledger["bare"], {".saves": []})]:
+            with patch.dict(row, replacement):
+                refused(ValueError, field_report.compare, *args)
 
 
 def test_save_reserve():
@@ -563,6 +588,7 @@ if __name__ == "__main__":
     test_early_warning()
     test_frames()
     test_scene_pairs()
+    test_field_pairs()
     test_share()
     test_motion()
     test_schedule()

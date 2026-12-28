@@ -1,3 +1,4 @@
+#include "roadtime.h"
 #include "game.h"
 #include "hoofbeat.h"
 
@@ -264,7 +265,7 @@ static void wander(Game *g, int n, bool alarm, float d) {
 // the woods darken it hunts in a loop and lands on the very same rail.
 // A call or a sudden movement can also flush it during the day.
 static void hunt(Game *g, const Habitat *h, Animal *a, float d, bool alarm) {
-    bool night = localMinute(&g->p) >= 18 * 60 || localMinute(&g->p) < 6 * 60;
+    bool night = roadNight(localMinute(&g->p));
     if (!a->flee) {
         a->forage += clamp((night ? 0.f : 1.f) - a->forage, -.057f, .018f);
         a->face = remainderf(a->face + .017f * sinf(g->tick * .0417f), 2 * PI);
@@ -319,8 +320,7 @@ void studyWildlife(Game *g, Cmd c) {
         if (h->kind >= IVI_PAGES && d < heard &&
             (response ? w->call == h->kind
                       : ((g->tick + 137 * h->key) % 843 == 0 && !w->chorus &&
-                         (h->kind != LOCKET_OWL || localMinute(p) >= 18 * 60 ||
-                          localMinute(p) < 6 * 60)))) {
+                         (h->kind != LOCKET_OWL || roadNight(localMinute(p)))))) {
             heard = d;
             voice = h->kind;
         }

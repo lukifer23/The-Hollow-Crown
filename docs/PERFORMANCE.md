@@ -4,6 +4,10 @@ Use [the device table](TEKKO.md#what-each-unit-ran) for provenance. These are sc
 
 ## Comparable baselines
 
+[1.63 controlled draws on the second unit](archive/releases/1.63.md#second-tekko-field-comparisons) put the cost of villagers ahead of wildlife and party on Reed’s route. At full detail 136/817 intervals reached 30 ms. With only villager drawing suppressed for diagnosis it was 27/817. In late Hearthvale, skipping party drawing still left 433/3,949. Keep these routes separate for comparison. The restored March window had seven isolated late frames in 714. Check again over the full journey.
+
+[1.62 complete Odyssey](archive/releases/1.62.md#full-journey) on the second unit took 118.01 minutes. The table counts frames with save work. Four carried two requests. All 2,954 completed durably. Of 16,465 late play frames, 15,585 came from Hearthvale. Use the separate [short journeys](archive/releases/1.62.md#handhelds) for Reed, navigation and Osier.
+
 [1.61 on the second unit](archive/releases/1.61.md#handhelds) covers Reed, both sleds, the paper courier and the last 2,746 frames of Odyssey with the armor. All 318 measured saves were durable. Keep the short segment separate from full journeys.
 
 [1.60 on the second unit](archive/releases/1.60.md#handhelds) covers both palace routes and the full Reed trip. Only the last 2,937 frames of Odyssey ran on the handheld. The crews used the full Warmbrick recording. All 271 saves completed. One file sync took 58.81 ms in Cinder Cut.
@@ -14,6 +18,7 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 
 | Build, unit and trace | Play/s | Play p50 / p95 / p99 / max, ms | Peak KiB | Save frames | Save p50 / p95 / max, ms | Over 60 / over 100 |
 |---|---:|---|---:|---:|---|---|
+| [1.62 second, complete Odyssey](../benchmarks/tekko/1.62-second-odyssey-full-480.csv.gz) | 52.4 | 18.14 / 32.60 / 36.39 / 50.42 | 64,496 | [2,950](../benchmarks/tekko/1.62-second-odyssey-full-480-stages.csv.gz) | 12.51 / 14.73 / 40.53 | 0 / 0 |
 | [1.58 original, Reed and Len](../benchmarks/tekko/1.58-original-lamp-full-480.csv.gz) | 45.8 | 18.18 / 36.32 / 37.02 / 37.81 | 46,176 | [16](../benchmarks/tekko/1.58-original-lamp-full-480-stages.csv.gz) | 12.06 / — / 13.97 | 0 / 0 |
 | [1.58 original, Ashbank to the high walk](../benchmarks/tekko/1.58-original-warmbrick-full-480.csv.gz) | 54.5 | 18.14 / 18.32 / 35.10 / 37.72 | 50,320 | [176](../benchmarks/tekko/1.58-original-warmbrick-full-480-stages.csv.gz) | 11.56 / 15.15 / 41.05 | 0 / 0 |
 | [1.61 second, Reed and Len](../benchmarks/tekko/1.61-second-lamp-full-480.csv.gz) | 46.7 | 18.17 / 36.30 / 36.49 / 37.37 | 46,020 | [16](../benchmarks/tekko/1.61-second-lamp-full-480-stages.csv.gz) | 12.24 / — / 14.14 | 0 / 0 |

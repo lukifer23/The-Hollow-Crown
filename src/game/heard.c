@@ -1,4 +1,5 @@
 #include "conversations.h"
+#include "roster.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -194,12 +195,21 @@ int nextOut(const Save *p) { // The nearest one, or whichever you can get to
     }
     return far >= 0 ? far : supperOn(p) && !supperHad(p) ? SUPPER_GUEST : -1;
 }
-bool outingBlocks(const Save *p, int area, float x, float z, float r) {
+unsigned visitorsHere(const Save *p, int area) {
     if (!outingOn(p))
-        return false;
-    for (int i = DAY_OUT; i <= SUPPER_GUEST; i++)
-        if (sites[i].area == area && heardSiteOpen(p, i) && dist(x - sites[i].x, z - sites[i].z) < r + .32f)
+        return 0;
+    unsigned here = roster(area)->visitors;
+    if ((here & (1u << OUTING)) && !supperOn(p))
+        here &= ~(1u << OUTING);
+    return here;
+}
+bool outingBlocks(const Save *p, int area, float x, float z, float r) {
+    unsigned visitors = visitorsHere(p, area);
+    while (visitors) {
+        const Site *s = &sites[DAY_OUT + takeFirst(&visitors)];
+        if (dist(x - s->x, z - s->z) < r + .32f)
             return true;
+    }
     return false;
 }
 bool heardSiteOpen(const Save *p, int site) {

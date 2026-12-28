@@ -646,19 +646,33 @@ static float room(Mixer *m, int channel, float value) {
     t[i] = fabsf(next) < .000001f ? 0 : next;
     return dry + wet * m->level.room;
 }
+static void fade(Soundscape *a, const Soundscape *b) {
+    a->volume = approach(a->volume, b->volume, .006f);
+    a->music = approach(a->music, b->music, .0028f);
+    a->effects = approach(a->effects, b->effects, .006f);
+    a->water = approach(a->water, b->water, .00052f);
+    a->rain = approach(a->rain, b->rain, .00049f);
+    a->wind = approach(a->wind, b->wind, .00052f);
+    a->crossing = approach(a->crossing, b->crossing, .001f);
+    a->room = approach(a->room, b->room, .00074f);
+}
+
 static void blend(Mixer *m, int16_t *out, unsigned count) {
     float buses[2][BLOCK] = {{0}};
     voices(m, count, buses);
     Soundscape *a = &m->level, *b = &m->scene;
+    // Input levels are constant for this block. Use the actual first step
+    // to detect a fixed point (some fades round to rest shy of the target).
+    // Recheck every block, even after silence or a change of scene.
+    Soundscape was = *a;
+    if (count)
+        fade(a, b);
+    bool changing = a->volume != was.volume || a->music != was.music || a->effects != was.effects ||
+                    a->water != was.water || a->rain != was.rain || a->wind != was.wind ||
+                    a->crossing != was.crossing || a->room != was.room;
     for (unsigned j = 0; j < count; j++) {
-        a->volume = approach(a->volume, b->volume, .006f);
-        a->music = approach(a->music, b->music, .0028f);
-        a->effects = approach(a->effects, b->effects, .006f);
-        a->water = approach(a->water, b->water, .00052f);
-        a->rain = approach(a->rain, b->rain, .00049f);
-        a->wind = approach(a->wind, b->wind, .00052f);
-        a->crossing = approach(a->crossing, b->crossing, .001f);
-        a->room = approach(a->room, b->room, .00074f);
+        if (changing && j)
+            fade(a, b);
         float song = room(m, 0, buses[0][j]) * a->music;
         float sounds = room(m, 1, buses[1][j] + ambience(m)) * a->effects;
         m->echo = (m->echo + 1) & (ECHO - 1);
