@@ -37,6 +37,13 @@ check-arm-capacity: build/arm-regions matrix-inputs build/arm-pages build/arm-he
 	qemu-arm-static -L "$${ARM_ROOT:-../LumenWild/src/build/courts/runtime}" -E LD_LIBRARY_PATH="$${TEKKO_SDK:-../LumenWild/src/build/sdlarm}" build/arm-regions
 	python3 tests/save_matrix.py qemu-arm-static -L "$${ARM_ROOT:-../LumenWild/src/build/courts/runtime}" build/arm-save-matrix $(matrix_traces)
 .PHONY: matrix-inputs check-capacity check-arm-capacity
+
+# Differential audits only. Never repeat the direct pass in qualification.
+.PHONY: compare-save-openings compare-arm-save-openings
+compare-save-openings: matrix-inputs build/save-matrix
+	python3 tests/save_matrix.py --compare build/save-matrix $(matrix_traces)
+compare-arm-save-openings: matrix-inputs build/arm-save-matrix
+	python3 tests/save_matrix.py --compare qemu-arm-static -L "$${ARM_ROOT:-../LumenWild/src/build/courts/runtime}" build/arm-save-matrix $(matrix_traces)
 # Compile the renderer into the test so it can check every private index,
 # including those which never face the camera on a recorded journey.
 build/native/tests/regions.o build/san/tests/regions.o build/native/tests/paving.o build/san/tests/paving.o: EXTRA = $(SDL_CFLAGS)

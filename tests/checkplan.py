@@ -319,6 +319,55 @@ def test_early_warning():
     print("PASS named fixture failures, complete log and original exit status")
 
 
+def test_runners():
+    commands = ["bash tests/run.sh --recorded build/adventure", "bash tests/run.sh build/sanitize",
+                "bash tests/run.sh qemu-arm-static -L root build/arm-test",
+                "qemu-arm-static -L root build/arm-headroom --bounds",
+                "qemu-arm-static -L root build/arm-regions", "qemu-arm-static -L root build/arm-pages",
+                "qemu-arm-static -L root build/arm-soundcheck"]
+    for program in ("build/save-matrix", "build/save-matrix-san", "qemu-arm-static -L root build/arm-save-matrix"):
+        commands.append(f"python3 tests/save_matrix.py {program} build/a.txt build/b.txt")
+    plan = Counter(commands)
+    release.check_runners(plan)
+    for bad in ("bash tests/run.sh --separate qemu-arm-static -L root build/arm-test",
+                "qemu-arm-static -L another build/arm-headroom --bounds",
+                "python3 tests/branches.py build/branch-proof"):
+        refused(ValueError, release.check_runners, plan + Counter([bad]))
+    for change in ("", " build/a.txt", " build/b.txt build/b.txt", " build/b.txt build/c.txt"):
+        bad = commands[-1].split(" build/a.txt")[0] + change
+        refused(ValueError, release.check_runners, Counter([*commands[:-1], bad]))
+    print("PASS one ARM run per program, same distinct save routes on three builds")
+
+
+def test_matrix():
+    """A byte prefix can end halfway through a command. Only complete lines count."""
+    import save_matrix as matrix
+    line = b'0 0 0 0 0 0\n'
+    common = line * 1024
+    logs = dict(a=common, b=common + b'0 0 1 0 0 0\n' + line,
+                c=common + b'0 0 1 0 0 0\n' + line * 3,
+                d=common + b'0 0 2 0 0 0\n' + line)
+    plan = matrix.schedule(logs, False)
+    assert list(matrix.batches(plan)) == [list(logs)]
+    assert list(matrix.batches(matrix.schedule(logs, True))) == [[k] for k in logs]
+    for special in ("warmbrick", "odyssey"):
+        assert [special] in list(matrix.batches(matrix.schedule(dict(logs, **{special: common}), False)))
+    names = list(logs)
+    stores = dict(matrix.leaves(Path("."), names, plan))
+    assert len(stores) == len(set(stores.values())) == len(names)
+    report = ("Opening b 1024\nOpening c 1026\nOpening d 1024\n"
+              "PASS a: 1024 ticks,\nPASS b: 1026 ticks,\nPASS c: 1028 ticks,\nPASS d: 1026 ticks,\n")
+    matrix.verify(report, names, plan)
+    for bad in (report.replace("d 1024", "d 1025"), report.replace("a:", "b:"),
+                report.replace("a: 1024", "a: 1022"), report + report, report.split("\n", 1)[1]):
+        try:
+            matrix.verify(bad, names, plan)
+        except ValueError:
+            continue
+        raise AssertionError("Accepted incomplete or different save coverage")
+    print("PASS save openings, branch ownership, length and individual receipts")
+
+
 def test_branches():
     """A branch needs one exact result per declared member, including the root."""
     with tempfile.TemporaryDirectory(prefix="signed branches ") as folder:
@@ -483,6 +532,8 @@ if __name__ == "__main__":
     test_queue()
     test_independent_failures()
     test_branches()
+    test_runners()
+    test_matrix()
     test_early_warning()
     test_frames()
     test_share()

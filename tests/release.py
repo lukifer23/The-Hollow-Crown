@@ -3,6 +3,7 @@ from collections import Counter, deque
 import json
 import os
 from pathlib import Path
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -113,6 +114,45 @@ def compare(standalone, together, seed):
             raise ValueError(f"Expected one {command}")
 
 
+def check_runners(plan):
+    """Catch equivalent extra invocations even if both make plans changed."""
+    programs = Counter()
+    matrices = {}
+    for command in plan.elements():
+        if not any(k in command for k in ("qemu-arm", "tests/run.sh", "tests/branches.py",
+                                           "tests/save_matrix.py", "build/arm-save-matrix")):
+            continue
+        args = shlex.split(command)
+        driver = args[:2] == ["bash", "tests/run.sh"]
+        matrix = args[:2] == ["python3", "tests/save_matrix.py"]
+        if not (driver or matrix or args[0] in ("qemu-arm-static", "qemu-arm")):
+            if args[:2] == ["python3", "tests/branches.py"]:
+                raise ValueError("Compare direct routes separately from the release")
+            continue
+        if "--separate" in args or "--compare" in args:
+            raise ValueError("Independent comparison inside the release")
+        executables = [a for a in args if a.startswith("build/") and not a.endswith(".txt")]
+        if len(executables) != 1:
+            raise ValueError(f"Ambiguous test program in {command}")
+        program, = executables
+        programs[program] += 1
+        arm = args[2 if driver or matrix else 0] == "qemu-arm-static"
+        if arm != program.startswith("build/arm-"):
+            raise ValueError(f"Wrong runner for {program}")
+        if matrix:
+            routes = args[args.index(program) + 1:]
+            if not routes or len(set(routes)) != len(routes):
+                raise ValueError("Empty or duplicated save route")
+            matrices[program] = set(routes)
+    if programs != Counter("build/" + name for name in (
+            "adventure", "sanitize", "arm-test", "arm-soundcheck", "arm-pages",
+            "arm-headroom", "arm-regions", "save-matrix", "save-matrix-san", "arm-save-matrix")):
+        raise ValueError(f"Expected a single pass per test program, got {programs}")
+    if (set(matrices) != {"build/save-matrix", "build/save-matrix-san", "build/arm-save-matrix"}
+            or not all(items == matrices["build/save-matrix"] for items in matrices.values())):
+        raise ValueError("Save matrix routes differ by platform")
+
+
 def run():
     if any(k in os.environ for k in ("CROWN_ALL_DRAWS", "CROWN_FLASH_WITNESS", "LOOK")):
         raise ValueError("Use custom review modes only for standalone checks")
@@ -127,6 +167,7 @@ def run():
                     "check-flashes", "check-nosy", "check-mash", "check-battered", "package", "check-package")
     scheduled = plan("check-release")
     compare(separate, scheduled, seed)
+    check_runners(scheduled)
     required = Counter({cmd: n for cmd, n in scheduled.items() if measured(cmd)})
     print("PASS Tekko release, one trace producer and one normal picture and motion pass", flush=True)
     if sys.argv[1:] == ["--plan"]:

@@ -236,6 +236,12 @@ Music changes with the area, time of day and nearby threats. Settings has master
 
 Use F12 for a desktop BMP. For a paced desktop run use `./build/crown --tekko --width 480` or `--half`. The default game width is 480. Pick 320, 400, 480 or 640 in Settings. For a bounded benchmark try `CPU_LIST=0,1 WIDTHS=480 PACE=--tekko ./build.sh benchmark`. Use `SYNC_GPU=1` for benchmarks that wait for GPU completion after each frame. This reports the wait separately and includes it in draw time. The optional VM_KIB limit constrains virtual address space, which desktop GPU drivers can reserve in large amounts. It is not an RSS limit or a CPU emulator.
 
+### Save checks on common roads
+
+The [save tests](../tests/save_matrix.py) group long identical openings **within each runtime**. The [runner](../tests/save_matrix.c) checks complete command lines again. At each split it copies both live and comparison directories, including earlier banks. Each ending needs its own journal, slot rotation, exact tick count and result. Warmbrick’s equipment tests and Odyssey’s capacity work start separately. A failed branch fails the test.
+
+After changes to playback, state ownership or the comparison itself, run `./build.sh compare-save-openings` and `./build.sh compare-arm-save-openings`. These extra audits compare every eligible branch against direct replay. Check every saved pair, final bank bytes, journal reports and ending. Use `--separate` before the runner in the [matrix command](../tests/capacity.mk) to diagnose one route. Keep differential work outside routine releases. [Plan tests](../tests/checkplan.py) require one invocation per program and matching route sets on native, sanitized and ARM builds.
+
 ## Repeat a late test without replaying the whole game on the handheld
 
 Use a fresh test folder and an idle, positively identified development unit. [Device safety and recovery](TEKKO.md) come first. The installed game and its profiles stay outside this procedure.

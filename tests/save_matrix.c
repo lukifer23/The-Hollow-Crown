@@ -13,6 +13,10 @@
 #include <assert.h>
 #include <sys/stat.h>
 #include <limits.h>
+#include <sys/wait.h>
+#include <stdlib.h>
+#include "opening.h"
+#include "bankcopy.h"
 
 #define FIELD(n, max) + 1
 enum { FIRST_TAG = 16 + 4 * (3 FIELDS(FIELD)) };
@@ -24,6 +28,7 @@ void journalReport(const char *route);
 static Game g;
 static unsigned generations[TRAVELERS];
 static int largest;
+static bool compareBanks;
 static uint32_t word(const unsigned char *p) {
     return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24;
 }
@@ -44,6 +49,14 @@ static int readBank(int slot, unsigned revision, unsigned char *bytes) {
         uint32_t tag = word(bytes + i);
         assert(tag > last);
         last = tag;
+    }
+    // In explicit direct-vs-joined comparisons retain every canonical
+    // bank, including both writes of each round trip. Nothing on release.
+    if (compareBanks) {
+        FILE *report = fopen("mirror/history", "ab");
+        assert(report);
+        assert(fwrite(&n, sizeof n, 1, report) == 1);
+        assert(fwrite(bytes, 1, n, report) == (size_t)n && !fclose(report));
     }
     if (largest < n)
         largest = n;
@@ -516,20 +529,23 @@ static void tryRolls(Save p, int slot) {
     }
 }
 
-int main(int argc, char **argv) {
-    if (argc != 3)
-        return 2;
-    FILE *f = fopen(argv[1], "r");
-    // The caller supplies a fresh temporary working directory. Refuse reuse.
-    assert(f && !mkdir("live", 0700) && !mkdir("mirror", 0700) && storage("live"));
-    world();
-    init(&g);
-    int saves = 0, ticks = 0, first = 0, last = 0;
-    Save p = {0};
+typedef struct {
+    const char *file, *route;
+    int shared; // Whole matching command lines with the previous trace.
+} Trace;
+
+static int saves, stepsRead, first, last;
+static Save saved;
+
+// Fork only at complete parser boundaries, after processing any save.
+// No buffered input stream or open file offset is shared by two readers.
+static long play(const Trace *trace, long offset, int stop) {
+    FILE *f = fopen(trace->file, "r");
+    assert(f && !fseek(f, offset, SEEK_SET));
     Cmd cmd;
-    while (readCommand(f, &cmd)) {
+    while (stepsRead < stop && readCommand(f, &cmd)) {
         step(&g, cmd);
-        ticks++;
+        stepsRead++;
         if (!g.save)
             continue;
         // Capture what should be written before the writer gets a chance to
@@ -540,30 +556,112 @@ int main(int argc, char **argv) {
         indexBook(&copy, false);
         Save before = safeProfile(&copy);
         finishSave(&g);
-        assert(g.card == CARD_OK && load(g.slot, &p) == SLOT_READY);
-        compare(&before, p);
-        last = roundTrip(&p, saves++ % TRAVELERS);
-        readJournal(p, saves);
-        if (!strcmp(argv[2], "warmbrick"))
-            tryRolls(p, saves % TRAVELERS);
+        assert(g.card == CARD_OK && load(g.slot, &saved) == SLOT_READY);
+        compare(&before, saved);
+        last = roundTrip(&saved, saves++ % TRAVELERS);
+        readJournal(saved, saves);
+        if (!strcmp(trace->route, "warmbrick"))
+            tryRolls(saved, saves % TRAVELERS);
         if (saves == 1)
             first = last;
     }
-    assert(feof(f) && !ferror(f) && !fclose(f) && ticks && !(ticks % 2));
-    assert(saves > TRAVELERS && verifyRun(&g, argv[2]));
-    journalReport(argv[2]);
-    if (!strcmp(argv[2], "warmbrick")) {
+    long end = ftell(f);
+    assert(end >= offset && !ferror(f));
+    if (stop == INT_MAX)
+        assert(feof(f) && stepsRead && !(stepsRead % 2));
+    else
+        assert(stepsRead == stop);
+    assert(!fclose(f));
+    return end;
+}
+
+static void finishMatrix(const char *route) {
+    assert(saves > TRAVELERS && verifyRun(&g, route));
+    journalReport(route);
+    if (!strcmp(route, "warmbrick")) {
         for (int i = 0; i < COUNT(ashStops); i++) {
             assert(ashStops[i]);
             printf("PASS %d paired kit reloads, Ashen chapter %d\n", ashStops[i], i + 1);
         }
     }
-    if (!strcmp(argv[2], "odyssey")) {
-        experience(p);
-        measured(p);
-        dense(p);
+    if (!strcmp(route, "odyssey")) {
+        experience(saved);
+        measured(saved);
+        dense(saved);
     }
     printf("PASS %s: %d ticks, %d requests through all slots, bytes first %d last %d max %d\n",
-           argv[2], ticks, saves, first, last, largest);
-    return 0;
+           route, stepsRead, saves, first, last, largest);
+}
+
+// Split at the shortest adjacent opening. This is a prefix of every
+// record on both sides. The child gets the current journal traversal,
+// revisions, three rotating slots and separate copies of both stores.
+static int walk(const Trace *list, int count, long offset) {
+    if (count == 1) {
+        play(list, offset, INT_MAX);
+        finishMatrix(list->route);
+        return 0;
+    }
+    int split = 1;
+    for (int i = 2; i < count; i++)
+        if (list[i].shared < list[split].shared)
+            split = i;
+    int end = list[split].shared;
+    assert(end >= stepsRead);
+    offset = play(list, offset, end);
+    printf("Opening %s %d\n", list[split].route, end);
+    assert(!fflush(NULL));
+    pid_t child = fork();
+    assert(child >= 0);
+    if (!child) {
+        DIR *live = opendir("live"), *mirror = opendir("mirror");
+        char name[32];
+        snprintf(name, sizeof name, "split-%d", count);
+        assert(!mkdir(name, 0700) && !chdir(name));
+        assert(!mkdir("live", 0700) && !mkdir("mirror", 0700));
+        copyStore(live, "live");
+        copyStore(mirror, "mirror");
+        assert(storage("live"));
+        exit(walk(list + split, count - split, offset));
+    }
+    int status;
+    assert(waitpid(child, &status, 0) == child);
+    // Keep gathering independent evidence without hiding a child failure.
+    int result = walk(list, split, offset);
+    return !WIFEXITED(status) || WEXITSTATUS(status) || result;
+}
+
+int main(int argc, char **argv) {
+    if (argc > 1 && !strcmp(argv[1], "--compare")) {
+        compareBanks = true;
+        ++argv;
+        --argc;
+    }
+    Trace list[32];
+    int count = 0;
+    if (argc == 3) {
+        list[count++] = (Trace){argv[1], argv[2], 0};
+    } else {
+        if (argc < 6 || argc % 2 || strcmp(argv[1], "--joined") || (argc - 2) / 2 > COUNT(list))
+            return 2;
+        for (int i = 2; i < argc; i += 2) {
+            // Warmbrick runs extra equipment experiments at each save.
+            // Keep the whole-book, timing and high-water probe separate too.
+            if (argv[i][0] != '/' || !strcmp(argv[i + 1], "warmbrick") ||
+                !strcmp(argv[i + 1], "odyssey"))
+                return 2;
+            int shared = 0;
+            if (count) {
+                FILE *f = fopen(argv[i], "r");
+                assert(f);
+                shared = sameOpening(f, list[count - 1].file);
+                assert(!fclose(f) && shared > 0);
+            }
+            list[count++] = (Trace){argv[i], argv[i + 1], shared};
+        }
+    }
+    assert(!mkdir("live", 0700) && !mkdir("mirror", 0700) && storage("live"));
+    world();
+    init(&g);
+    return walk(list, count, 0);
 }

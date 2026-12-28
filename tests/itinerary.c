@@ -2,9 +2,7 @@
 // game from a catalog of saves, another build or an earlier invocation.
 #include "pilot.h"
 #include "itinerary.h"
-#include <dirent.h>
-#include <errno.h>
-#include <fcntl.h>
+#include "bankcopy.h"
 #include <stdlib.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
@@ -75,31 +73,7 @@ static void takeStore(const char *name) {
     DIR *from = opendir(".");
     assert(from && !chdir("..") && !mkdir(name, 0700) && !chdir(name));
     assert(storage("."));
-    for (;;) {
-        errno = 0;
-        struct dirent *e = readdir(from);
-        if (!e) {
-            assert(!errno);
-            break;
-        }
-        const char *file = e->d_name;
-        if (!strcmp(file, ".") || !strcmp(file, ".."))
-            continue;
-        struct stat st;
-        assert(!fstatat(dirfd(from), file, &st, AT_SYMLINK_NOFOLLOW) && S_ISREG(st.st_mode));
-        int src = openat(dirfd(from), file, O_RDONLY | O_NOFOLLOW);
-        int dst = open(file, O_WRONLY | O_CREAT | O_EXCL, 0600);
-        assert(src >= 0 && dst >= 0);
-        unsigned char block[8192];
-        off_t bytes = 0;
-        ssize_t n;
-        while ((n = read(src, block, sizeof block)) > 0) {
-            assert(write(dst, block, n) == n);
-            bytes += n;
-        }
-        assert(n == 0 && bytes == st.st_size && !close(dst) && !close(src));
-    }
-    assert(!closedir(from));
+    copyStore(from, ".");
 }
 
 // All simulation state, including the pilot clock, globals, random

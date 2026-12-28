@@ -18,6 +18,7 @@
 #endif
 #include "game.h"
 #include "amber.h"
+#include "opening.h"
 #include <assert.h>
 #include <stdlib.h>
 #include <string.h>
@@ -270,23 +271,6 @@ static int nosy(int visits) {
         }
     }
     return kinds;
-}
-// In a joint run another selected journey may own the experiments along
-// an identical opening. We still simulate it here, including every save.
-// Compare complete command lines ourselves before reusing a single branch.
-static int sameOpening(FILE *in, const char *other) {
-    FILE *peer = fopen(other, "r");
-    if (!peer)
-        return -1;
-    int count = 0;
-    char a[144], b[144];
-    while (fgets(a, sizeof a, in) && fgets(b, sizeof b, peer) && strchr(a, '\n') && !strcmp(a, b))
-        count++;
-    if (ferror(in) || ferror(peer))
-        count = -1;
-    rewind(in);
-    fclose(peer);
-    return count;
 }
 static int everyMoment(FILE *in, int visits, int matched, bool report, int lines) {
     int moments = 0, wrong = 0, kinds = 0, last = 0;
