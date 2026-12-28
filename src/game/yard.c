@@ -87,11 +87,13 @@ int yardDelay(int fit) {
 int yardParry(int fit) {
     return fit == QUICK_GRIP ? 7 : fit == HEAVY_GRIP ? 14 : 10;
 }
-int parryWindow(const Game *g) {
-    const Save *p = &g->p;
+int guardWindow(const Save *p, bool gentle) {
     int fit = p->weapon == SWORD ? swordGrip(p) : ORIGINAL_GRIP;
-    return yardParry(fit) + (!g->opt.mode ? 8 : 0) + (p->outfit == FEATHER_MAIL ? 5 : 0)
+    return yardParry(fit) + (gentle ? 8 : 0) + (p->outfit == FEATHER_MAIL ? 5 : 0)
            + (ovenRing(p, p->weapon) ? 6 : 0);
+}
+int parryWindow(const Game *g) {
+    return guardWindow(&g->p, !g->opt.mode);
 }
 const char *yardName(int round) {
     static const char *const names[YARD_ROUNDS] = {"Narrow bridge", "Split road", "Two at once"};

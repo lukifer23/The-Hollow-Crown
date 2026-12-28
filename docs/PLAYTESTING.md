@@ -65,6 +65,8 @@ For a report, keep the build, broad starting point, first attempt, specific obst
 
 ## On the living roads
 
+Try **“Can you show me who’s out with you?”** Later ask **“Could you try the bow, then put your sword back on?”** Let the player choose a route. Watch for the Pause shortcut, the difference between trying and wearing, and whether a saved spare still makes sense on return. [Recorded example](gallery/portrait.md). Unaided use remains open.
+
 Try **“Can you help Len get some sleep?”** at the first bell. Watch for the red sign, whether the player can tell where danger starts and which way they choose. On a separate visit, a willing action player can show how to avoid a shot or escape. After a break, see if either player remembers where the flock went. [Both paths](guide/wheel.md#the-tooth-gate) await an independent walk.
 
 After a delivery, try “Can you help Pip make something?” Notice where the player looks for Pip, what the tilt means to them, how they react to steam and whether they understand the wait. On another visit see if they notice who sits down first. [Places to look](guide/wheel.md#one-more-setting).

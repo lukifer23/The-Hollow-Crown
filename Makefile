@@ -162,6 +162,7 @@ build/bestiary.h: tools/bestiary.py tools/tern.py tools/sculpt.py tools/guardian
 build/native/src/render/beasts.o build/san/src/render/beasts.o build/san/tests/poses.o build/cross/src/render/beasts.o: build/bestiary.h
 build/native/src/render/people.o build/san/src/render/people.o build/cross/src/render/people.o: build/people.h
 build/native/src/render/gpu.o build/san/src/render/gpu.o build/cross/src/render/gpu.o: build/width.h
+build/native/tests/seatproof.o: build/width.h
 include tools/compile.mk
 -include $(wildcard build/*/src/*/*.d build/*/tests/*.d build/*/tools/*.d)
 
@@ -256,7 +257,7 @@ build/pad: $(call native,$(CORE) src/platform/input.c tests/pad.c)
 	$(CC) $(OPT) $^ $(SDL_LIBS) -lm -o $@
 build/poses: $(filter-out build/san/src/platform/main.o,$(san_game)) build/san/tests/poses.o build/san/tests/footwork.o build/san/tests/mesh.o
 	$(CC) $(SAN) $^ $(SDL_LIBS) -lm -o $@
-build/flicker: $(filter-out build/native/src/platform/main.o,$(native_game)) build/native/tests/flicker.o
+build/flicker: $(filter-out build/native/src/platform/main.o,$(native_game)) build/native/tests/flicker.o build/native/tests/seatproof.o
 	$(CC) $(OPT) $^ $(SDL_LIBS) -lm -o $@
 build/soundcheck: $(call native,$(MIX)) build/native/art.o
 	$(CC) $(OPT) $^ -lm -o $@

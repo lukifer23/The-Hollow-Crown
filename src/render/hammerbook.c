@@ -188,7 +188,7 @@ static const char *guardText(const Save *p) {
 }
 // Keep both sets readable at once. Even a roll with all four found
 // weapons has room for the names the traveler knows from the pack.
-static const char *rollText(const Save *p, int row) {
+const char *rollText(const Save *p, int row) {
     switch (row) {
     case 0:
         return p->weapon ? gearName(p, p->weapon) : "-";

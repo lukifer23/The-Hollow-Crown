@@ -250,6 +250,8 @@ On a recording miss, [trace.sh](../tools/trace.sh) gives each synthetic traveler
 
 To retain a few PNGs from the normal 480-wide run, set `CROWN_KEEP_SHOTS="pail/meetJemima odyssey/readTheRut" ./build.sh check-release`. Choose names already sampled by the presentation and visibility checks. See the pictures log for a fresh `build/stills.*` directory. An unknown or unobserved view fails the request. These files are for visual review only. No later check takes them as input.
 
+Keep ARM capacity near the front of the worker queue after package verification. It can overlap independent groups. Check the printed start offsets alongside total wall time. [The plan test](../tests/checkplan.py) protects this order and the independent coverage. A failed save during a button walk fails that walk immediately. Keep the seed, first tick, last good banks and input recording for reproduction.
+
 ### Save checks on common roads
 
 The [save tests](../tests/save_matrix.py) group long identical openings **within each runtime**. The [runner](../tests/save_matrix.c) checks complete command lines again. At each split it copies both live and comparison directories, including earlier banks. Each ending needs its own journal, slot rotation, exact tick count and result. Warmbrick’s equipment tests and Odyssey’s capacity work start separately. A failed branch fails the test.

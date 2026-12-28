@@ -3,9 +3,12 @@ CHECK_SEED ?= 2
 # ARM sound, capacity and gameplay only share immutable inputs. The
 # soundtrack must not hold up the first two controller workers or
 # cancel their evidence on failure.
-release_checks := emulate check-pictures check-flashes package check-faces check-package check-sanitized check-nosy \
-                  check-arm-audio check-arm-capacity check-core check-geometry check-map \
-                  check-mash check-battered
+# Start building the ARM save matrix before the sanitizers claim the
+# remaining slot on a rebuild. Otherwise the last long job may not
+# even start until the two replay workers finish.
+release_checks := emulate check-pictures check-flashes package check-faces check-package \
+                  check-arm-capacity check-battered check-nosy check-arm-audio check-sanitized \
+                  check-mash check-core check-geometry check-map
 .PHONY: check-release check-reading check-pictures check-core check-native check-sanitized
 # Optional inspection of the other handheld graphics settings. The
 # mandatory run below always uses the factory setting on every journey.

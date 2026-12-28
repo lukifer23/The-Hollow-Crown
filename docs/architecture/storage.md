@@ -10,6 +10,8 @@ Format 29 adds two optional words in 1.62. Each costs eight bytes including its 
 * `0x2000b1` names a friend by stable pet ID plus one. With an area it identifies a reachable visit. Without an area it explains the earlier chapter being followed. [Validate both forms](../../src/game/friends.c). Never combine this with a competing flag, job, notice or place. A completed visit clears the ID.
 * Keep older packages and their **matching saves** for rollback. An older reader can protect an unfamiliar word without knowing how to play the traveler who wrote it.
 
+[Saved notices](../../src/game/conversations.c) have two jobs. Active leads supply directions. An answered question may also need its original evidence after the journal retires the lead. Retain Ivi’s copied notice only when the answer still depends on it. A first sign or qualifying sighting makes it redundant. Compare both the book and the evidence after reload in [the matrix](../../tests/save_matrix.c).
+
 ## Time in a slot
 
 From 1.43b, format 29 can store two unsigned tenths-of-a-second values, 0x200085 (foreground) and 0x200086 (recent input). Both default to zero. Never exceed 3,599,999,999 or allow active time to exceed foreground time. The [old ledger and the clock](progression.md#the-clock) have different units and provenance. A reading alone never requests a write.

@@ -80,6 +80,18 @@ void swapArm(Save *p, int weaponId) {
     if (k >= 0 && ownsArm(p, k))
         p->arms ^= (unsigned)ARM_READY << k;
 }
+// The pack and portrait use the same pairs. Never choose the other
+// half of a pair when only the first weapon belongs to this traveler.
+bool equipArm(Save *p, int id, bool other) {
+    if (!p->weapon || !weapon(id) || (id == MAUL && !p->maul))
+        return false;
+    if (other && ownsArm(p, armOf(id)))
+        swapArm(p, id);
+    else if (other || p->weapon == id)
+        return false;
+    p->weapon = id;
+    return true;
+}
 int treasuresFound(const Save *p) {
     return __builtin_popcount(p->oddities & ((1u << ODDITIES) - 1));
 }

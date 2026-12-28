@@ -197,9 +197,11 @@ void socialWalk(void) {
     resumeTrip();
     assert(g.p.breakfast == TABLE_DUCK && !g.p.gold && g.p.xp == 83);
 }
+static void copiedTracks(void);
 static void watchQuestions(void);
 void socialChecks(void) {
     watchQuestions();
+    copiedTracks();
     Save s = {.hp = 100, .area = FIELD, .x = 0, .z = -4, .tracked = Q_SCORE};
     assert(!metBefore(&s, SMITH) && !canDiscuss(&s, WICK) && !canDiscuss(&s, RIME));
     for (int n = 0; n <= 4; n++) {
@@ -233,6 +235,42 @@ static void answer(Game *t, int id, const char *match) {
             return;
         }
     assert(0);
+}
+
+// A copied hoofprint is enough to ask Ivi before meeting any animal.
+// The answer replaces the notice, but dropping the only proof of how
+// the question opened used to make the writer reject its own bytes.
+static void copiedTracks(void) {
+    for (int follow = 0; follow < 2; ++follow) {
+        Game t = {.p = {.hp = 100, .z = -27, .area = FIELD}};
+        Save back;
+        assert(!offered(&t, HEALER, "biggest track"));
+        addPage(&t.p.leads, Q_LISTENER);
+        addPage(&t.p.leads, Q_TOR);
+        t.p.tracked = follow ? Q_LISTENER : Q_LAMP;
+        assert(writeSave(2, &t.p) && load(2, &back) == SLOT_READY);
+        t.p = back;
+        answer(&t, HEALER, "biggest track");
+        assert(listenerKnown(&t.p) && !t.p.listener);
+        assert(samePages(activeLeads(&t.p), onePage(Q_TOR)));
+        Save missing = t.p;
+        missing.leads = onePage(Q_TOR);
+        assert(!valid(&missing) && !writeSave(2, &missing));
+        for (int j = 0; j < 2; ++j) {
+            assert(writeSave(2, &t.p) && load(2, &back) == SLOT_READY);
+            assert(valid(&back) && listenerKnown(&back) && !back.listener);
+            assert(back.tracked == t.p.tracked && samePages(back.leads, t.p.leads));
+            assert(samePages(activeLeads(&back), onePage(Q_TOR)));
+            assert(samePages(bookPages(&back), bookPages(&t.p)));
+            t.p = back;
+        }
+        // The first real sign makes the old invitation unnecessary.
+        t.p.listener = ROOT_FOUND;
+        assert(writeSave(2, &t.p) && load(2, &back) == SLOT_READY);
+        assert(valid(&back) && listenerKnown(&back) && back.listener == ROOT_FOUND);
+        assert(samePages(back.leads, onePage(Q_TOR)));
+    }
+    puts("PASS copied hoofprint, Ivi before a sighting, kept evidence across both banks, then real tracks");
 }
 
 // Try the glass first, or let Una work out how to burn a pie first.

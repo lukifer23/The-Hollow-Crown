@@ -133,8 +133,11 @@ void projectile(const Game *g, float ground, const Missile *b);
 static inline bool outfitView(const Game *g) {
     return g->page == BOOK && g->bookTab == OUTFITS;
 }
+const char *rollText(const Save *p, int row);
+void showPortrait(const Game *g);
+void portraitFriend(const Game *g);
 static inline bool fittingRoom(const Game *g) {
-    return g->page == CREATE || g->page == DRESSING || packView(g) || outfitView(g) || g->page == FINERY_BOX;
+    return g->page == CREATE || g->page == DRESSING || packView(g) || g->page == PORTRAIT_PAGE || outfitView(g) || g->page == FINERY_BOX;
 }
 void surveyCamera(const Game *g);
 void tippet(const Game *g);

@@ -25,6 +25,7 @@ Select **New journey** and choose a cloak, hairstyle, hair color, skin tone and 
 | What shall I do next? | Click either stick | H |
 | Journal and pause | Select and Start separately | Tab and Escape |
 | [Grand Bestiary](../JOURNEY.md#the-grand-bestiary) | Select, Right twice, X | Tab, Right twice, X |
+| [Traveler’s Portrait](hammer.md#the-travelers-portrait) | Start, then L2 | Escape, then Left Shift |
 | What was I doing? | Start, then R2 | Escape, then C |
 | Story so far | Start, then Y | Escape, then Space |
 | Places in Hearthvale | Select, A, Left | Tab, E, Left |

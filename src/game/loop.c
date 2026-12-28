@@ -522,6 +522,14 @@ static void menu(Game *g, Cmd c) {
         turnSky(g, c);
         return;
     }
+    if (g->page == PORTRAIT_PAGE) {
+        portraitInput(g, c);
+        return;
+    }
+    if (g->page == PAUSE && h == SPRINT) {
+        openPortrait(g);
+        return;
+    }
     if (g->page == CART_BOOK) {
         cartInput(g, c);
         return;

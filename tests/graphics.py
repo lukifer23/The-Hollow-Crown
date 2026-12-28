@@ -1295,7 +1295,8 @@ red_house = house_views + ("malkaPoints armOfBrass useYourCuff restHere goldenVa
                            "winterGate beetleBoots orchardInWinter allEightyThree "
                            "bucketBill readTheRut aWheelAhead allEightyFour supperBill anotherDuck "
                            "billWest oneKnock placeRemembered underCanvas allEightyFive "
-                           "loudNight allEightySix").split()
+                           "loudNight allEightySix lateCoat nextToCinder lookingBackHome coldHere lightHere "
+                           "lightAndSeed springHere sixFingers takeALook").split()
 walk_views = relay_views + ("queenOnTheWalk circleInThePane keeperOfTheLastFire herBareHand unlitPane "
                             "lightTheLoft boyAtTheSill whoseHouse fromTheAbbey showThePipe countAgain "
                             "windowSun allEightyOne").split()
@@ -2677,7 +2678,7 @@ def pets_budget(frames): # A lived-in room, a yard with a dog in it, and no dear
         assert len(inside)>300, name
         print(name, "triangles, middle and most:", tris[len(tris)//2], tris[-1])
         assert tris[len(tris)//2]<17000 and tris[-1]<26000, (name,tris[len(tris)//2],tris[-1])
-pets = capture(("stellum","claude","sasha","fetch","walkies"), width=low_width, route="build/friends.txt",
+pets = capture(("stellum","claude","sasha","fetch","walkies","onTheRug","onMyShoulder","twoFaces"), width=low_width, route="build/friends.txt",
                index="build/friends-points.txt", verify=True, metrics=lambda rows: pets_budget(list(rows)))
 least(pets,"stellum",(230,60,420,290),lambda r,g,b:r>165 and 105<g<215 and b<80 and r>g+25,3500) # Gold in front, in the light and in the shade
 least(pets,"stellum",(230,60,420,290),lambda r,g,b:b>150 and b>r+90 and g<170,1500) # Blue behind
@@ -4234,12 +4235,67 @@ def check_flock(spring, ridge, book):
     print("PASS the pipe, the watch, two pastures and 86 stories")
 
 
+def check_sitting(new, trip, friends):
+    # Check the rendered characters, not just their names. Pair the
+    # empty and fitted plates so the painted scenery cannot pass alone.
+    yellow = lambda r,g,b: (r,g,b) == (255,204,105)
+    aqua = lambda r,g,b: (r,g,b) == (129,230,211)
+    letter = lambda r,g,b: (r,g,b) == (255,242,214)
+    blade = lambda r,g,b: r > 216 and g > 245 and b > 244
+    glass = lambda r,g,b: r < 96 and g > 94 and b > 123 and g > r+61
+    amber = lambda r,g,b: r > 182 and 113 < g < 224 and b < 91
+    wool = lambda r,g,b: r > 154 and 126 < g < 245 and b > 88 and 0 < r-b < 95
+    russet = lambda r,g,b: r > 162 and r > g+46 and g > b
+    snow = lambda r,g,b: r > 222 and g > 180 and b > 127
+    face = (55,108,163,198)
+    left = (11,65,105,206)
+    crystal = (17,62,98,148)
+    for name in ("newCoat","twoEmptyHands","oakHandle","bowPlease","keepBoth","staffPlease",
+                 "bowInHand","keepPracticing","readEye","aFirstHand","oneMorning","closerPlease",
+                 "aProfile","noChanging","myOwnCoat","stillMine"):
+        least(new, name, (13,410,625,466), yellow, 250)
+    for name, tab in (("newCoat",0),("staffPlease",1),("readEye",2),("aFirstHand",3),("oneMorning",4)):
+        x = 17 + tab*122
+        least(new, name, (x,47,x+118,50), yellow, 330)
+    least(new, "newCoat", face, russet, 99)
+    least(new, "oakHandle", left, blade, 344)
+    assert pixels_in(new["myOwnCoat"], left, blade) < 40
+    least(new, "stillMine", left, blade, 344)
+    least(new, "staffPlease", crystal, glass, 313)
+    assert pixels_in(new["newCoat"], crystal, glass) < 28
+    least(new, "bowPlease", (148,166,222,323), amber, 502)
+    least(new, "keepBoth", (266,270,611,299), yellow, 300)
+    least(new, "noChanging", (126,409,521,440), yellow, 880)
+    least(new, "shieldTurns", (128,411,555,460), yellow, 390)
+    # The dog rests on the right. The macaw goes on the shoulder.
+    least(friends, "onTheRug", (162,249,234,360), wool, 3500)
+    least(friends, "twoFaces", (33,198,78,281), amber, 347)
+    assert pixels_in(friends["onMyShoulder"], (162,249,234,360), wool) < 1024
+    least(trip, "lateCoat", (138,221,242,361), snow, 3978)
+    least(trip, "nextToCinder", (132,219,247,363), glass, 1240)
+    for name in ("coldHere","lightHere","lightAndSeed","springHere","sixFingers","lookingBackHome"):
+        least(trip, name, (264,72,620,387), aqua, 122)
+        least(trip, name, (264,72,620,387), letter, 132)
+    for name in ("bowPlease","noChanging"):
+        least(new,name,(401,189,492,250),letter,150)
+        least(new,name,(503,189,609,250),yellow,150)
+    least(trip, "takeALook", (18,409,188,437), yellow, 313)
+    least(trip, "takeALook", (402,192,491,255), letter, 185)
+    least(trip, "takeALook", (506,192,595,255), yellow, 151)
+    print("PASS five portrait tabs, two travelers, four companions, preview, change and blocked change")
+
+
 spring_views = capture("pastTheLamp redTimber lensWarning theWatch bentPipe windHowls fourBends airThrough "
                        "bellSounds gateHandle waterForEleven springPath firstLamb elevenSails atTheSpring blackKnees".split(),
                        route="build/whistle.txt", index="build/whistle-points.txt", width=480, verify=True)
 ridge_views = capture("watchRules markedLane stepClear brassPass hookGathers hookGuard pastGold downHurdle "
                       "emptySack aLongView ridgePath ridgeFlock grassAtDusk".split(),
                       route="build/hurdle.txt", index="build/hurdle-points.txt", width=480, verify=True)
+new_sitting = capture(("littlestFrame newCoat twoEmptyHands oakHandle bowPlease keepBoth staffPlease bowInHand "
+                       "keepPracticing readEye aFirstHand oneMorning closerPlease aProfile noChanging tryTheString "
+                       "shieldTurns throughWithSteel myOwnCoat stillMine").split(),
+                      route="build/portrait.txt", index="build/portrait-points.txt", width=low_width, verify=True)
+check_sitting(new_sitting, red_rail, pets)
 check_flock(spring_views, ridge_views, red_rail)
 check_supper(bowls, red_rail, day)
 check_delivery(delivery, red_rail)

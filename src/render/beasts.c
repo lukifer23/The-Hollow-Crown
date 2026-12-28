@@ -191,6 +191,13 @@ void drake(V origin, float angle, float t, float size, float flight, float call,
     drawDrake(origin, angle, t, size, flight, call, false, 0, 0, (Point){0}, false, worn);
 }
 
+// Flat indoor displays use a traveling halt. Sampling the ground below
+// these coordinates would pick up the slope of the last outdoor scene.
+void perchedDrake(V at, float angle, float t, float size, int worn) {
+    at.y -= .204f * size;
+    drawDrake(at, angle, t, size, 0, 0, false, 0, 0, (Point){0}, true, worn);
+}
+
 void trailDrake(const Buddy *b, int area, float height, float t, float size, bool bell, int worn) {
     float settle = b->settled * b->settled * (3 - 2 * b->settled);
     float hover = (bell ? 5.989f : 1.108f) + .109f * sinf(t * 3.92f);

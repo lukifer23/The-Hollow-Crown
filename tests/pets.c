@@ -168,6 +168,22 @@ void petsWalk(void) {
     pauseSteps(180);
     assert(!away && dist(g.pets.dog.x - g.p.x, g.pets.dog.z - g.p.z) < 2.6f);
     mark("walkies");
+    Save coat = g.p;
+    press(START);
+    press(SPRINT);
+    assert(g.page == PORTRAIT_PAGE && sittingCount(&g.p) == 2 &&
+           sittingWith(&g.p, g.portrait.row) == SITTING_DOG);
+    mark("onTheRug");
+    press(DOWN);
+    assert(sittingWith(&g.p, g.portrait.row) == SITTING_BIRD);
+    mark("onMyShoulder");
+    press(A);
+    mark("twoFaces");
+    press(B);
+    press(B);
+    assert(g.page == PAUSE && !memcmp(&g.p, &coat, sizeof coat));
+    press(B);
+    assert(g.page == PLAY);
     fprintf(stderr, "Never more than %.1f metres behind\n", furthest);
     // It's all still so after a save.
     Save kept = safeProfile(&g), back;

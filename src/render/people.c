@@ -835,12 +835,14 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.turn = -.1f;
         p.roll = -.035f;
         p.stride = p.lean = p.lift = 0;
-        if (packView(g)) {
-            p.weapon = gear[g->row].id;
-            p.other = holds(&g->p, p.weapon);
-            p.fisher = g->p.signals == KINGFISHER;
-            p.limb = bowLimb(&g->p);
-            p.firefly = fireflyBow(&g->p);
+        if (packView(g) || g->page == PORTRAIT_PAGE) {
+            Save view;
+            const Save *kit = portraitKit(g, &view);
+            p.weapon = packView(g) ? gear[g->row].id : kit->weapon;
+            p.other = holds(kit, p.weapon);
+            p.fisher = kit->signals == KINGFISHER;
+            p.limb = bowLimb(kit);
+            p.firefly = fireflyBow(kit);
             p.turn = 0;
             p.roll = -.014f;
         }

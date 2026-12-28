@@ -118,6 +118,10 @@ RESTS = {"keeper": {
 }, "whistle": {
     "lensWarning": 7, "windHowls": 6, "fourBends": 5, "airThrough": 6,
     "waterForEleven": 4, "springPath": 4
+}, "portrait": {
+    "littlestFrame": 2, "newCoat": 4, "twoEmptyHands": 4, "oakHandle": 3, "bowPlease": 4,
+    "keepBoth": 3, "staffPlease": 3, "bowInHand": 3, "keepPracticing": 4, "readEye": 4,
+    "aFirstHand": 3, "oneMorning": 3, "closerPlease": 2, "aProfile": 2, "noChanging": 3
 }, "hurdle": {
     "watchRules": 8, "aLongView": 4, "ridgePath": 4
 }, "duckling": {

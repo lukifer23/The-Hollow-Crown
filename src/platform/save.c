@@ -2072,7 +2072,7 @@ static int accessSlot(int slot, Record *val, bool putIt) {
             put(&b, val->p.followFlag);
         }
         // Once the evidence exists it owns the story. Retire the lead on disk.
-        StoryPages leads = activeLeads(&val->p);
+        StoryPages leads = savedLeads(&val->p);
         for (int i = 0; i < STORY_WORDS; i++)
             if (leads.words[i]) {
                 put(&b, LEAD_RECORD + i);

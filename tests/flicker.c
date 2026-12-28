@@ -201,7 +201,9 @@ static void somethingToSee(const char *name, const Site *s) {
 }
 // The same directions appear on one line at x=48 on the board and
 // x=55 in a copied lead. Use the generated font advances in both cases.
+void portraitWidths(void);
 static void noticeWidths(void) {
+    portraitWidths();
     for (int k=0;k<2;++k) {
         const Save p = {.tales = k ? PIPES : 0};
         for (int id=Q_VANISHED; id<QUEST_COUNT; ++id) {

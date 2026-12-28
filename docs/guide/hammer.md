@@ -6,6 +6,18 @@ Talla has put a row of pins on her bench, all bent in the same place. She swears
 
 Talla gives you a sword, bow and staff for free. Speak to her at the forge in Brindlewick, then speak to her again and press **Y**. You can try out her bows straight away. To ask about the pins, earn the knitted owl at [Owlhold](nightwardens.md) first. If you get the owl before the weapons, the notice will take you to Talla first. With both, you can also start at the brass rail on your left in the west yard.
 
+## The Traveler’s Portrait
+
+Press **Start**, then **L2**. Turn with the **right stick**. **L1** and **R1** turn the page. **B** takes you back.
+
+* **Traveler** shows what you’re wearing and who’s out with you. Use **Up/Down** to bring a friend round. Press **A** for a closer look.
+* **Gear** lets you try on weapons. Pick one with **Up/Down**. If you have two of that kind, try **Left/Right**. Read **Now** and **Try** side by side. A long draw can give you more reach than a quick shot. **A** asks if you’d like to switch. Press **B** to cancel or **A** again to equip. You keep both. Find a quiet spot first.
+* **Mastery** shows what to practice. Pick a skill and press **A** to read about its [Sunmark](skills.md).
+* **Magic** can point you to a lesson. Once you know the spell, press **A** for another hint.
+* **Honors** counts some of the things you’ve done. Try **A** on the little fish.
+
+Press **X** for the [spare roll](#remember-a-preparation). If you’ve already packed a spare, **Y** shows how it would look. Press **Y** again to put it away. Watch [a bow and a sword at the Tooth Gate](../gallery/portrait.md) before you decide.
+
 ## Try a different bow
 
 Choose **Fit the bow**. Move left or right and compare the two lines. Press **X** for the practice line. Hold **R2** and let go when the string goes tight. Try an early release. **B** takes you back without spending anything.

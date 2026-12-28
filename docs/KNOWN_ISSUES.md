@@ -4,6 +4,10 @@
 
 [Severity and release decisions](roadmap/forging.md#release-decisions) apply now. Fix destructive or blocking defects immediately. Keep unresolved player reports separate from related automated fixes.
 
+## Save refusal after asking Ivi
+
+High • reproduced in automation, [corrected for 1.67](archive/releases/1.67.md#ivi-and-the-copied-notice). On earlier versions, asking about the biggest track using only a copied notice could prevent a save until another sign supplied the evidence. If a save fails, stay in play, find a track for An Ear to the Ground and confirm a successful save before leaving. Retain both banks. No corresponding player report.
+
 ## Open travel reports
 
 The [unaided return walk](PLAYTESTING.md#finding-the-way) is still open, including the first clues for Reed and Andarna. The fixes below cover specific reproductions. A passing recording cannot identify the original wrong turn.
@@ -12,6 +16,8 @@ The [unaided return walk](PLAYTESTING.md#finding-the-way) is still open, includi
 * A selectable waybell appeared behind a door. The reported location is unconfirmed. In 1.59 we moved four obstructed bells clear of scenery at Bellbough, the March, the Low Crypt and Osier. The [arrival test](../tests/bellview.c) checks the traveler and two or more walkable views of the bell at every stop. Check the ordinary camera and the reported route again on a handheld.
 
 ### Close to a door
+
+The [two paths through the big room](gallery/portrait.md#past-the-fish-tank) showed a wider seam flickering beside the rug. The [floor repair](archive/releases/1.67.md#under-the-rug) covers rooms built with the same joinery. Check low walking views of the fish tank, the bookcase and another house on the handheld. The close edges of the nut jar and a distant shelf are still worth watching.
 
 In the [1.66 walking views](gallery/tooth.md#two-old-doorways) a camera nudge caught the cottage boards flickering and a brace across the traveler’s face in the West Yard. Both isolated routes now pass. Try turning while backing up to the Owlhold exit and walking in with the whole party at home. The automated checks sample particular moving views.
 

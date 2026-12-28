@@ -1,4 +1,4 @@
-#include "dungeon.h"
+#include "boards.h"
 #include "room.h"
 #include "memories.h"
 #include "conversations.h"
@@ -21,13 +21,6 @@ static void lantern(int j, float z) {
     taper(x, 2.73, z, .26, .21, .298, 6, 0xfff29a);
     taper(x, 3.14, z, .33, .087, .235, 6, IRON);
     taper(x, 2.47, z, .143, .279, .147, 6, IRON);
-}
-
-// The old boards passed through a second slab. A camera nudge at
-// ankle height could expose a different side of every join at once.
-// Lay the dark seams edge to edge with the pine, on the walking plane.
-static void floorStrip(float l, float r, float back, float front, Color c) {
-    quad((V){l, 0, back}, (V){r, 0, back}, (V){r, 0, front}, (V){l, 0, front}, c);
 }
 
 static void carpentry(bool home) {

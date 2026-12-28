@@ -1481,11 +1481,9 @@ void journalInput(Game *g, Cmd c) {
         g->notice = 0;
     } else if (g->bookTab == PACK && (h & A) && g->p.weapon) {
         int id = gear[g->row].id;
-        if (g->p.weapon == id && ownsArm(&g->p, armOf(id))) { // Pressed again, it's the other one of the pair
-            swapArm(&g->p, id);
+        bool again = g->p.weapon == id;
+        if (equipArm(&g->p, id, again) && again)
             g->save = 1;
-        }
-        g->p.weapon = id;
         g->sound = STEEL;
     }
 }

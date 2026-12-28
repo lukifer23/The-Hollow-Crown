@@ -26,3 +26,11 @@ The level number keeps moving after its last combat benefit. Existing travelers 
 4. **Expeditions.** Use experience and a relevant accomplishment for optional advanced lessons and recognition. Compare the same threat with ordinary gear and with each [specialization](../roadmap/ashen-kingdom.md#mastery), including a mixed build and a companion. Record distinct actions, timing, costs, retraining and the quiet solution. Never scale a familiar threat to erase progress.
 
 At every extension check an older traveler, a new arrival and an out-of-order completion. Derive credit only from unambiguous saved evidence. A completed quest earns its reward once. Keep unknown newer records protected, both banks on rollback and the original traveler intact on linked replay.
+
+## The portrait
+
+[Pause → L2](../guide/hammer.md#the-travelers-portrait) opens a [temporary view](../../src/game/portrait.c). Its tab, turn, row, close view, spare, alternate and confirmation flags belong to Game. [The frame](../../src/render/sitting.c) and [the five pages](../../src/render/lookingglass.c) use the same traveler. Only walking companions take a seat. The little dragon folds its wings for this pose.
+
+The usual case reads the live Save. For a change, portraitKit borrows a stack copy and applies the workshop roll or a single arm to that copy. Combat and the card share damage, reach and timing rules. An equip request rechecks gearTrouble and the proposed kit on both presses. Only the second **A** calls the [pack switch](../../src/game/trove.c) and asks for a save. **X** uses the existing roll editor. **B** backs out of confirmation, detail or spare before returning to Pause. No portrait record lives on disk.
+
+[Two travelers at the gate](../../tests/sitwalk.c) exercise the real switch and its limits. Check [font bounds](../../tests/seatproof.c), walking friends, an old roll and the whole [late traveler](../../tests/odyssey.c) after changing an outfit, a skill or a rule.

@@ -347,6 +347,10 @@ def test_queue():
     first = queue[gate+1:gate+5]
     assert set(first) == {"emulate", "check-pictures", "check-flashes", "package"}
     assert queue[gate+5:gate+7] == ["check-faces", "check-package"]
+    # A late start for the ARM save matrix can strand a single
+    # emulator at the end of a full rebuild. Keep it near the front.
+    assert queue[gate+7] == "check-arm-capacity"
+    assert queue.index("check-battered") < queue.index("check-sanitized")
     for stage in ("check-reading", "check-native"):
         assert queue.count(stage) == 1 and queue.index(stage) < gate
         assert group[stage] == ["trace"]

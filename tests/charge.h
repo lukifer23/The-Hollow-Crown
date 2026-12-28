@@ -13,6 +13,9 @@ void wheelWalk(bool old);
 void whistleWalk(void);
 void patrolWalk(bool old);
 void watchChecks(void);
+void oldPortrait(void);
+void portraitChoices(Save p);
+void fittingWalk(void);
 void settingWalk(bool old);
 
 // A quiet answer after the jaws repair. The bakery has the first fire,

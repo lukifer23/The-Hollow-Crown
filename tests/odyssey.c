@@ -1239,6 +1239,7 @@ void odysseyWalk(void) {
     press(X);
     assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
     resumeTrip();
+    oldPortrait();
 }
 
 int primedPipe(int side) { // Set so that the water gets through

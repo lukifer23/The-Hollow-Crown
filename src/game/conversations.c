@@ -269,6 +269,20 @@ void introduce(Game *g, int site) {
     }
 }
 
+static bool wingEvidence(const Save *p) {
+    return sketched(p, WIND_FAWN) || p->wings[FAN] || p->wings[DARNER] || p->wings[HUSH_MOTH];
+}
+
+// A conversation may replace a copied lead in the journal but still
+// need it as evidence. Keep Ivi's question readable by earlier releases
+// until tracks or a sighting can explain how we knew to ask.
+StoryPages savedLeads(const Save *p) {
+    StoryPages pages = activeLeads(p);
+    if (hasLead(p, Q_LISTENER) && told(p, TOPIC_IVI_DRUMS) && !p->listener && !wingEvidence(p))
+        addPage(&pages, Q_LISTENER);
+    return pages;
+}
+
 static bool happened(const Save *p, int evidence) {
     switch (evidence) {
     case RAFT_SAILS:
@@ -479,8 +493,7 @@ static bool happened(const Save *p, int evidence) {
     case STAIR_FIRST:
         return p->dispatch & FIRST_WEIGHHOUSE;
     case WATCHED_WINGS:
-        return sketched(p, WIND_FAWN) || p->wings[FAN] || p->wings[DARNER] || p->wings[HUSH_MOTH] ||
-               hasLead(p, Q_LISTENER) || p->listener;
+        return wingEvidence(p) || hasLead(p, Q_LISTENER) || p->listener;
     case STAG_SEEN:
         return p->listener & WHITE_SKETCH;
     case BAKERS_WORD:

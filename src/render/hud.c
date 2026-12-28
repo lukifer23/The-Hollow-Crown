@@ -739,6 +739,9 @@ void hud(Game *g) {
     case TRAVELS:
         travelsPanel(g);
         break;
+    case PORTRAIT_PAGE:
+        showPortrait(g);
+        break;
     case MY_GUIDE:
         personalGuide(g);
         break;
@@ -911,7 +914,7 @@ void hud(Game *g) {
         if (width < 404)
             width = 404;
         panel(320 - width / 2, 78, width, 360);
-        label(-320, 384, 0, GOLD, "R2   What was I doing?");
+        label(-320, 384, 0, GOLD, "L2  Portrait    R2  What was I doing?");
         label(-320, 409, 0, TEAL, "X  Quests   Y  Story   L1  World   R1  Trips");
         label(-320, 88, 1, GOLD, "%s", places[p.area].name);
         label(-320, 122, 0, TEAL, "%s", journey);

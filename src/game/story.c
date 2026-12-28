@@ -16,9 +16,12 @@ const Weapon *weapon(int id) {
             return &gear[i];
     return NULL;
 }
+int armDamage(const Save *p, int id) {
+    return weapon(id)->damage + experienceBonus(p) + mastery(p, id) +
+           weaponBonus(p, id) + troveDamage(p, id) + (p->outfit == STORMWEAVE && id == BOW ? 4 : 0);
+}
 int damage(Game *g, int id) {
-    return weapon(id)->damage + experienceBonus(&g->p) + mastery(&g->p, id) +
-           weaponBonus(&g->p, id) + troveDamage(&g->p, id) + (g->p.outfit == STORMWEAVE && id == BOW ? 4 : 0);
+    return armDamage(&g->p, id);
 }
 static int tableFocus(const Game *g, int nearest, const int places[3]) {
     const Save *p = &g->p;

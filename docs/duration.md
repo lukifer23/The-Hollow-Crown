@@ -7,18 +7,20 @@ There are no unaided play durations here yet. A person can put down the book, sp
 ## What counts as finishing
 
 * The current campaign ends when the [bell at home](../src/game/table.c) rings after the decision about daylight. The table needs the news from Quill and the guests’ evidence. Sharing the dawn and returning the hours are alternatives. The [shorter recording](../tests/adventure.c) goes by Owlhold, the March, Emberfall, Blackroot, the coast and the capital. It includes some detours. It makes the first choice. You can keep playing.
-* [Odyssey](../tests/odyssey.c) uses one traveler, a different answer and many more visits to earlier places. It finishes all 86 story pages in 1.66. The bell divides that single recording into two parts. It also appears in Meeting and several other recordings. Count it once.
+* [Odyssey](../tests/odyssey.c) uses one traveler, a different answer and many more visits to earlier places. It finishes all 86 story pages in 1.67. The bell divides that single recording into two parts. It also appears in Meeting and several other recordings. Count it once.
 * The book leaves room for other goals. Count finding the waybells, catching every fish, the bestiary, recipes and home collections separately. Ask what a player considers a finished home or a successful business. Finishing the stories leaves many of these open.
 * A second way through a trial, case, dive or dragon flight can share almost the whole opening with the first. Time the new part from a known branch. Keep repeat fishing, farming, flights, performances, optional combat practice and house arranging open-ended. [Another Dawn](../src/game/again.c) starts a separate road.
 
-## Scripted examples through 1.66
+## Scripted examples through 1.67
 
 Run `./build.sh trace` and `python3 tools/journey_time.py`. Each pair of controller steps advances 1/30 simulated second. The first home bell marker separates the columns.
 
 | Recording | Frames to the bell | Further frames | Whole recording in simulation seconds |
 |---|---:|---:|---:|
 | Meeting | 57,762 | 113 | 1,929.17 |
-| Odyssey | 201,898 | 172,423 | 12,477.37 |
+| Odyssey | 201,898 | 172,457 | 12,478.50 |
+
+[Portrait](../tests/sitwalk.c) runs for 1,015 frames (33.83 simulated seconds). The [film](gallery/portrait.md) holds the pages open for reading. The walk includes one opponent from Hurdle. Odyssey now spends 34 extra frames looking through the pages and trying a spare. These are fast button presses, well short of the time to read five pages.
 
 [Whistle and Hurdle](../tests/flockwalk.c) both visit the Tooth Gate from a new game. The repair takes 1,043 recorded frames (34.77 simulated seconds). The armed route includes a retreat and takes 1,586 (52.87 seconds). These are alternatives. Odyssey also fights the watch. The [clips](gallery/tooth.md) leave time to read.
 

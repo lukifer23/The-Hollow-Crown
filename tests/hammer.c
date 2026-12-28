@@ -1,4 +1,4 @@
-#include "pilot.h"
+#include "charge.h"
 #include <string.h>
 
 static void page(int mode) {
@@ -554,6 +554,7 @@ static void packs(void) {
     p.trials &= ~(3u * FITTING);
     assert(valid(&p) && layOut(&p, &next) && valid(&next));
     assert(next.spare == tieRoll(&p) && full == tieRoll(&next));
+    portraitChoices(p);
     assert(!fireflyBow(&next) && bowLimb(&next) == ASH_BOW && next.weapon == MAUL && next.maul);
     swapArm(&next, BOW);
     assert(fireflyBow(&next) && bowLimb(&next) == HORN_BOW);

@@ -1,4 +1,4 @@
-#include "dungeon.h"
+#include "boards.h"
 #include "interface.h"
 #include "joinery.h"
 #include "thicket.h"
@@ -21,13 +21,25 @@ enum { CEILING = CEILING_AT };
 // A room with its own exits must not inherit a second threshold below
 // its door. In particular, the walk over the bellows has no south exit.
 void paneledWalls(const Decor *c, float w, float d) {
-    box3(0, -.3f, 0, w, .28f, d, OAKDARK);
+    // The long seams and the staggered ends need the same support.
+    // Looking along the boards in either direction used to expose a
+    // second floor through the whole width of the room at once.
+    const Color seam = shade(OAKDARK, 1.25f);
+    const float gap = .014f; // As in the cottage, including the ends.
     int n = (int)(w * 2.2f);
+    float edge = -w;
     for (int i = 0; i < n; i++) {
-        float x = -w + (2 * i + 1) * w / n, half = w / n - .015f, cut = -d + d * (.5f + .3f * ((i * 5) % 4));
-        for (int k = 0; k < 2; k++)
-            quad((V){x - half, 0, k ? cut + .03f : -d}, (V){x + half, 0, k ? cut + .03f : -d}, (V){x + half, 0, k ? d : cut}, (V){x - half, 0, k ? d : cut},
-                 shade(c->boards, .84f + .055f * ((i * 3 + k * 2) % 5)));
+        float left = -w + 2 * i * w / n + gap * .5f;
+        float right = -w + 2 * (i + 1) * w / n - gap * .5f;
+        float cut = -d + d * (.5f + .3f * ((i * 5) % 4));
+        // Only the seams between boards are exposed. Both outer
+        // edges sit behind the skirting, .09 inside the wall.
+        if (i)
+            floorStrip(edge, left, -d, d, seam);
+        floorStrip(left, right, -d, cut, shade(c->boards, .84f + .055f * (i * 3 % 5)));
+        floorStrip(left, right, cut, cut + gap, seam);
+        floorStrip(left, right, cut + gap, d, shade(c->boards, .84f + .055f * ((i * 3 + 2) % 5)));
+        edge = right;
     }
     box3(0, CEILING - .01f, 0, w, .2f, d, shade(c->trim, .8f));
     for (int i = -2; i <= 2; i++) {

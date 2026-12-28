@@ -40,6 +40,7 @@ bool teaChoice(const Game *g);
 bool knowsTheShoes(const Save *p);
 bool rescuedBirds(const Save *p);
 bool listenerKnown(const Save *p);
+StoryPages savedLeads(const Save *p);
 bool tableKnown(const Save *p);
 bool invitedInside(const Save *p);
 int tableSteps(const Save *p);

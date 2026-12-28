@@ -159,6 +159,14 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == FIELD && s.xp == 80 && !s.gold && s.flags == (HEARD | ARMED) && s.weapon == SWORD &&
                s.drove == (DROVE_HEARD | DROVE_SILENT | DROVE_OPEN) &&
                p->drove == s.drove && s.tracked == Q_BELL && completed(&s, Q_TEETH) && valid(p);
+    if (!strcmp(name, "portrait")) {
+        Save other;
+        return !g->slot && load(1, &other) == SLOT_READY && valid(&other) && !other.weapon &&
+               !other.drove && !other.xp && !other.spare && !other.flags && s.area == FIELD && s.xp == 10 && !s.gold && s.flags == (HEARD | ARMED) &&
+               s.weapon == SWORD && p->weapon == s.weapon && !s.spare && !p->spare &&
+               s.tracked == Q_BELL && s.tracked == p->tracked && !g->pin &&
+               s.drove == DROVE_HEARD && s.drove == p->drove && !completed(&s, Q_TEETH) && valid(p);
+    }
     if (!strcmp(name, "whistle"))
         return s.area == FIELD && s.xp == 70 && !s.gold && !s.flags && !s.weapon &&
                s.drove == (DROVE_HEARD | DROVE_REED | DROVE_PIN | DROVE_OPEN | DROVE_LOWER) &&

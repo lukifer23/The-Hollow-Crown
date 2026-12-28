@@ -903,6 +903,8 @@ int main(int argc, char **argv) {
         wheelWalk(false);
     else if (!strcmp(argv[2], "whistle"))
         whistleWalk();
+    else if (!strcmp(argv[2], "portrait"))
+        fittingWalk();
     else if (!strcmp(argv[2], "hurdle"))
         patrolWalk(false);
     else if (!strcmp(argv[2], "duckling"))

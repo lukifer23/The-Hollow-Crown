@@ -82,12 +82,10 @@ bool validHammer(const Save *p) {
     return !(k & (TALLA_READ | DOT_READ)) || (k & HAMMER_HOME);
 }
 
-const char *rollTrouble(const Game *g) {
+const char *gearTrouble(const Game *g) {
     const Save *p = &g->p;
     if (!(p->flags & ARMED))
         return "Meet Talla at the forge in Brindlewick";
-    if (!rollEarned(p))
-        return "Finish a yard trial, free a wheel or earn 2500 XP";
     if (p->riding || rowing(g) || g->gait.over || g->gait.gliding || g->y > .01f || g->vy)
         return "Stand on firm ground to change gear";
     if (g->fight.conflict || g->attack || g->dodge || g->shield || g->bout.running ||
@@ -99,6 +97,12 @@ const char *rollTrouble(const Game *g) {
     return NULL;
 }
 
+const char *rollTrouble(const Game *g) {
+    const Save *p = &g->p;
+    if ((p->flags & ARMED) && !rollEarned(p))
+        return "Finish a yard trial, free a wheel or earn 2500 XP";
+    return gearTrouble(g);
+}
 bool rememberKit(Game *g, int action) {
     Save *p = &g->p;
     if (g->page != WORKSHOP || g->bench.mode != action || rollTrouble(g))

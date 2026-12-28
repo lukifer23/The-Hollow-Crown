@@ -373,6 +373,10 @@ void scene(Game *g) {
         fittingScene(g);
         return;
     }
+    if (g->page == PORTRAIT_PAGE) {
+        portraitFriend(g);
+        return;
+    }
     if (fittingRoom(g)) {
         if (packView(g)) {
             eye = (V){0, 1.649f, -3.544f};

@@ -1,16 +1,16 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.66 · Teeth in the Tall Grass](archive/releases/1.66.md). Long-Road-1.66.tar.gz. 86 stories, 154 journeys. [Eleven white sails](gallery/tooth.md) · [Returning after a break](guide/starting.md#lost-your-place) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
+**Released** [1.67 · The Traveler’s Portrait](archive/releases/1.67.md). Long-Road-1.67.tar.gz. 86 stories, 155 journeys. [Room for a dragon](gallery/portrait.md) · [Returning after a break](guide/starting.md#lost-your-place) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
 
 **Finish line** [Living Roads](roadmap/living-roads.md) remains intact through 1.75. [The Final Forging](roadmap/forging.md) then finishes the existing game for 2.0. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
-**Next** [1.67 · The Traveler’s Portrait](roadmap/living-roads.md). See the traveler, the companion and what a preparation changes. Try a different approach to the same challenge, then switch back.
+**Next** [1.68 · The Things We’ve Learned](roadmap/living-roads.md). Let old teachers recognize the traveler. Learn to protect a moving load or take it through shelter. Compare ordinary, specialized and mixed preparations.
 
-**In development** Start then L2 opens the portrait. Check the companion framing, magic lessons, borrowed roll and handheld timings. Keep the [gate](guide/wheel.md#the-tooth-gate) comparison, cancellation, alternate slots and reload. The published package above remains current until qualification.
+**Start here** Read [how a traveler grows](architecture/progression.md) and the [watch duty](roadmap/action.md). Count older accomplishments before offering a distinction. Keep a way to decline it. Check quiet and armed routes across failure, interruption and return.
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.
-* **Devices** [Second](archive/releases/1.66.md#handhelds) started 1.66 through the launcher with saves preserved. [Original and third](archive/releases/1.59.md#installed-on-the-original-and-third) last started 1.59. [Rollback pairs](TEKKO.md#what-each-unit-ran). Re-identify before use.
+* **Devices** [Second](archive/releases/1.66.md#handhelds) started 1.66 through the launcher with saves preserved. [1.67 passed isolated tests](archive/releases/1.67.md#handhelds). [Original and third](archive/releases/1.59.md#installed-on-the-original-and-third) last started 1.59. [Rollback pairs](TEKKO.md#what-each-unit-ran). Re-identify before use.
 
 [Compass through all five passes](roadmap/whole-road.md#the-travelers-compass) · [Who owns a direction](architecture/navigation.md) · [Five visual comparisons](gallery/quiet.md) · [After the Ashen review](roadmap/living-roads.md) · [Code map](ARCHITECTURE.md) · [Defects](KNOWN_ISSUES.md) · [Story](NARRATIVE.md) · [Players](PLAYTESTING.md) · [Earlier handoffs](archive/handoffs/README.md)
 

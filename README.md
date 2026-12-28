@@ -20,7 +20,7 @@ Follow **86 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
-**1.66 · Teeth in the Tall Grass.** Len hasn’t slept. The sheep have slept beautifully. Follow a howl west of Reed’s lamp, work out what the three iron shepherds are passing between them or bring the flock through without drawing a blade. [See both routes](docs/gallery/tooth.md) · [Visit the Tooth Gate](docs/guide/wheel.md#the-tooth-gate)
+**1.67 · The Traveler’s Portrait.** Is there room in the frame for a dragon? Press **Start → L2** to bring your friends in for a sitting. Turn the portrait, try a bow, see when to let go and put your sword back on. [A look inside](docs/gallery/portrait.md) · [Five pages](docs/guide/hammer.md#the-travelers-portrait)
 
 **1.62 · The Whole Road Again.** Went out to help a friend and spent a week fishing instead? Press **Start → R2** for [What was I doing?](docs/guide/starting.md#lost-your-place) Follow your own pin across a save, pick how much help you'd like and [go looking for Reed](docs/gallery/compass.md).
 

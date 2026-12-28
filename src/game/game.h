@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "watch.h"
+#include "inlay.h"
 #include "news.h"
 #include "heard.h"
 #include "hophill.h"
@@ -194,7 +195,7 @@ enum {
     AUDIENCE_PAGE,
     PALACE_PAGE,
     HAUL_PAGE,
-    MY_TRIP, TRIP_CLUE, TRIP_STEP, MY_GUIDE
+    MY_TRIP, TRIP_CLUE, TRIP_STEP, MY_GUIDE, PORTRAIT_PAGE
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -1931,6 +1932,7 @@ typedef struct {
     int guideFrom, guideRow; // A preview belongs to the menu, never to a bank.
     Settings opt;
     Watch reedWatch;
+    Portrait portrait;
     Enemy enemy[ENCOUNTERS];
     Fight fight;
     Bout bout;
@@ -2567,6 +2569,15 @@ bool rollEarned(const Save *p);
 unsigned tieRoll(const Save *p);
 bool layOut(const Save *p, Save *next);
 bool rememberKit(Game *g, int action);
+const char *gearTrouble(const Game *g);
+int sittingWith(const Save *p, int row);
+int sittingCount(const Save *p);
+const Save *portraitKit(const Game *g, Save *view);
+void openPortrait(Game *g);
+void foldPortrait(Game *g);
+void portraitInput(Game *g, Cmd c);
+bool equipArm(Save *p, int id, bool other);
+int armDamage(const Save *p, int id);
 const char *rollTrouble(const Game *g);
 int bowLimb(const Save *p);
 const char *limbName(int limb);
@@ -2666,6 +2677,7 @@ void yardInput(Game *g, Cmd c);
 void playBout(Game *g, Cmd c);
 void yardResult(Game *g, bool won);
 int swordGrip(const Save *p);
+int guardWindow(const Save *p, bool gentle);
 int parryWindow(const Game *g);
 bool minuteOpen(const Save *p);
 bool validMinute(const Save *p);

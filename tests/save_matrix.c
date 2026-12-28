@@ -6,6 +6,7 @@
 // No hand-edited files are used for the route. The final case deliberately
 // combines valid high-water marks to exercise tags not seen together in play.
 #include "platform.h"
+#include "conversations.h"
 #include "earnings.h"
 #include "level.h"
 #include "savebounds.h"
@@ -79,7 +80,9 @@ static void compare(const Save *p, const Save back) {
 #undef TAG
 #undef SAME
     assert(back.x == p->x && back.z == p->z && back.yaw == p->yaw);
-    assert(samePages(back.leads, activeLeads(p)));
+    assert(samePages(back.leads, savedLeads(p)));
+    assert(samePages(activeLeads(&back), activeLeads(p)));
+    assert(samePages(bookPages(&back), bookPages(p)));
 #define ARRAY(k) assert(!memcmp(back.k, p->k, sizeof back.k))
     ARRAY(folkMet);
     ARRAY(folkKnown);

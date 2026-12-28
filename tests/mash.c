@@ -60,10 +60,19 @@ static void check(void) {
     if (!valid(&s))
         fail("this can't be saved");
 }
+// A later save can succeed after an invalid snapshot. Catch the first
+// refusal in place, including autosaves made while talking to someone.
+static void saveIfAsked(void) {
+    if (!g.save)
+        return;
+    finishSave(&g);
+    if (g.card != CARD_OK)
+        fail("save refused");
+}
+
 static void press(Cmd c) {
     step(&g, c);
-    if (g.save)
-        finishSave(&g);
+    saveIfAsked();
     if (tick_++ % 30 == 0)
         check();
 }
@@ -317,8 +326,7 @@ static int everyMoment(FILE *in, int visits, int matched, bool report, int lines
     while (readCommand(in, &c)) {
         step(&g, c);
         bool news = g.save == 1;
-        if (g.save)
-            finishSave(&g);
+        saveIfAsked();
         tick_++;
         // Two things close together are one moment
         if (!news || g.page <= CREATE || g.quit || (last && tick_ - last < 90))
@@ -442,9 +450,7 @@ int main(int argc, char **argv) {
         fail("no way out of this page");
     Save s = safeProfile(&g);
     g.save = 1;
-    finishSave(&g);
-    if (g.card != CARD_OK)
-        fail("it wouldn't save");
+    saveIfAsked();
     static Game again;
     init(&again);
     resume(&again, s);

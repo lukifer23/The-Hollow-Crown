@@ -101,6 +101,8 @@ static void changePage(Workshop *b, int mode, int row) {
 }
 static void packUp(Game *g) {
     g->page = g->bench.prev;
+    if (g->page == PORTRAIT_PAGE)
+        foldPortrait(g);
     g->bench = (Workshop){0};
     g->sound = UI;
     g->notice = 0;
