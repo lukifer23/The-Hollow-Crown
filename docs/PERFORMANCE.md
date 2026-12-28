@@ -4,6 +4,8 @@ Use [the device table](TEKKO.md#what-each-unit-ran) for provenance. These are sc
 
 ## Comparable baselines
 
+[1.61 on the second unit](archive/releases/1.61.md#handhelds) covers Reed, both sleds, the paper courier and the last 2,746 frames of Odyssey with the armor. All 318 measured saves were durable. Keep the short segment separate from full journeys.
+
 [1.60 on the second unit](archive/releases/1.60.md#handhelds) covers both palace routes and the full Reed trip. Only the last 2,937 frames of Odyssey ran on the handheld. The crews used the full Warmbrick recording. All 271 saves completed. One file sync took 58.81 ms in Cinder Cut.
 
 [The 1.59 comparisons](archive/releases/1.59.md#handhelds) replay the same inputs on the original before and after. The third handheld and the [return of the second](archive/releases/1.59.md#installed-on-the-second) provide separate evidence. In these runs a dash marks fewer than 20 saves. The table’s final column counts saves. Use the frame traces for late presentations.
@@ -14,6 +16,9 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 |---|---:|---|---:|---:|---|---|
 | [1.58 original, Reed and Len](../benchmarks/tekko/1.58-original-lamp-full-480.csv.gz) | 45.8 | 18.18 / 36.32 / 37.02 / 37.81 | 46,176 | [16](../benchmarks/tekko/1.58-original-lamp-full-480-stages.csv.gz) | 12.06 / — / 13.97 | 0 / 0 |
 | [1.58 original, Ashbank to the high walk](../benchmarks/tekko/1.58-original-warmbrick-full-480.csv.gz) | 54.5 | 18.14 / 18.32 / 35.10 / 37.72 | 50,320 | [176](../benchmarks/tekko/1.58-original-warmbrick-full-480-stages.csv.gz) | 11.56 / 15.15 / 41.05 | 0 / 0 |
+| [1.61 second, Reed and Len](../benchmarks/tekko/1.61-second-lamp-full-480.csv.gz) | 46.7 | 18.17 / 36.30 / 36.49 / 37.37 | 46,020 | [16](../benchmarks/tekko/1.61-second-lamp-full-480-stages.csv.gz) | 12.24 / — / 14.14 | 0 / 0 |
+| [1.61 second, the White Road and paper courier](../benchmarks/tekko/1.61-second-warmbrick-full-480.csv.gz) | 54.6 | 18.14 / 18.28 / 24.40 / 37.39 | 50,308 | [276](../benchmarks/tekko/1.61-second-warmbrick-full-480-stages.csv.gz) | 11.56 / 14.02 / 38.36 | 0 / 0 |
+| [1.61 second, the armor and the watch](../benchmarks/tekko/1.61-second-odyssey-watch-480.csv.gz) | 52.7 | 18.14 / 19.46 / 36.36 / 37.45 | 48,996 | [26](../benchmarks/tekko/1.61-second-odyssey-watch-480-stages.csv.gz) | 12.86 / 15.51 / 15.65 | 0 / 0 |
 | [1.60 second, Reed and Len](../benchmarks/tekko/1.60-second-lamp-full-480.csv.gz) | 46.6 | 18.17 / 36.31 / 37.04 / 39.73 | 45,696 | [16](../benchmarks/tekko/1.60-second-lamp-full-480-stages.csv.gz) | 12.06 / — / 14.86 | 0 / 0 |
 | [1.60 second, the crews and the brick cart](../benchmarks/tekko/1.60-second-warmbrick-full-480.csv.gz) | 54.6 | 18.14 / 18.29 / 26.87 / 37.36 | 50,200 | [218](../benchmarks/tekko/1.60-second-warmbrick-full-480-stages.csv.gz) | 11.54 / 13.25 / 64.06 | 1 / 0 |
 | [1.60 second, the armor and the watch](../benchmarks/tekko/1.60-second-odyssey-palace-480.csv.gz) | 54.5 | 18.14 / 18.34 / 33.15 / 37.03 | 46,956 | [37](../benchmarks/tekko/1.60-second-odyssey-palace-480-stages.csv.gz) | 12.75 / 16.60 / 39.43 | 0 / 0 |
