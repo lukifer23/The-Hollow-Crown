@@ -12,11 +12,13 @@ from fresh import fresh
 fresh("build/sights")
 PAGES = int(re.search(r"FOLK_PAGES = (\d+)", Path("src/game/everybody.h").read_text())[1])
 seen, busy, angles, crossings, ridge, keeper = [], [], [], [], [], []
+cart = []
 for first in range(0, PAGES, 32):
     run = subprocess.run(["build/sights"], env=dict(os.environ, SEEN="1", CHAT=f"{first} {first + 32}", OUT="/nonexistent"),
                          capture_output=True, text=True)
     hidden = [line for line in run.stderr.splitlines() if line.startswith("HIDDEN")]
     assert not hidden and run.returncode == 0, hidden or run.stderr[-400:]
+    cart += re.findall(r"^CART (mill|market) (\d+) approaches around (\d+) sides", run.stderr, re.M)
     keeper += re.findall(r"^KEEPER (\d+) approaches", run.stderr, re.M)
     angles += re.findall(r"^GLASSHOUSE (\d+) approaches", run.stderr, re.M)
     ridge += re.findall(r"^RIDGE (Winnow|Lint|Sennet|Pellen|Neris) (\d+) approaches twice", run.stderr, re.M)
@@ -25,6 +27,9 @@ for first in range(0, PAGES, 32):
     busy += re.findall(r"^QUIET \d+ (.*)", run.stderr, re.M)
 # Some people ask you something first, or only come on their own morning.
 assert len(seen) + len(busy) == PAGES and len(busy) <= 13, busy
+assert sorted(loc for loc, _, _ in cart) == ["market", "mill"] and "Jemima  /  Three wheels" in seen
+assert all(int(n) >= 8 and int(sides) >= 3 for _, n, sides in cart), cart
+print("PASS the bucket maker on the road and at the stall", cart)
 assert sorted(name for name, _ in crossings) == ["Hester", "Netty", "Pinda", "Tavi", "Venn"]
 assert all(int(count) > 0 for _, count in crossings)
 assert "Tavi  /  Clock mender" in seen and "Pinda  /  Map seller" in seen

@@ -141,12 +141,21 @@ def check():
             shutil.copy(Path("tools") / name, root / "tools")
         (root / "tests/routes.txt").write_text("inscribe\n")
         game = root / "build/adventure"
+        scratch = root / "isolated travelers"
+        scratch.mkdir()
         game.write_text("""#!/bin/sh
 set -eu
 echo "$2" >>calls
+case "$1" in
+    "$TMPDIR/"*) ;;
+    *) exit 29 ;;
+esac
 test ! -e interrupt || test "$2" != inscribe
 printf '0 0 0 0\\n0 0 0 0\\n0 0 0 0\\n0 0 0 0\\n' >"$1/$3"
 printf 'high 0 0 0 0 0\\nlater 1 0 0 0 0\\n' >"$1/points.txt"
+if test -e short && test "$2" = ridge; then
+    : >"$1/$3"
+fi
 if test -e repeat && test "$2" = ridge; then
     echo 'high 1 0 0 0 0' >>"$1/points.txt"
 fi
@@ -162,10 +171,12 @@ fi
             before = log.stat().st_size if log.exists() else 0
             command = subprocess.run(
                 ["bash", "tools/trace.sh"], cwd=root, capture_output=True,
-                env=dict(os.environ, JOBS="1", RECORD_AGAIN=str(int(force))),
+                env=dict(os.environ, JOBS="1", RECORD_AGAIN=str(int(force)), TMPDIR=str(scratch)),
             )
             assert bool(command.returncode) == fail, command.stderr
             assert (log.stat().st_size != before) == expect, command.stdout
+            assert not list(scratch.iterdir())
+            assert not list((root / "build").glob("traces.*"))
 
         run(True)
         run(False)
@@ -215,6 +226,15 @@ fi
         run(True)
         run(False)
         assert (root / "build/ridge.txt").is_file()
+        # A producer can report success without writing a route. A late
+        # failure while staging must leave every prior file untouched.
+        good = {p: p.read_bytes() for p in (root / "build").glob("*") if p.is_file()}
+        short = root / "short"
+        short.touch()
+        run(True, force=True, fail=True)
+        assert all(p.read_bytes() == data for p, data in good.items())
+        short.unlink()
+        run(False)
         packing(root)
     print("PASS recording reuse, forced recording, content and recipe changes, duplicate names, interruption and repair")
 

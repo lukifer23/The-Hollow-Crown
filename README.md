@@ -16,11 +16,11 @@ The bellkeeper has been waiting his whole life for this morning. Ask him what wo
 |---|---|---|
 | ![A dragon and rider following a red kite above the mountains](docs/shots/crosswinds/aRedBow.jpg) | ![A clockwork fox on Bobbin’s workbench](docs/shots/pockets/restOfMe.png) | ![Rattlefin sweeps the boards in the drowned theater](docs/shots/footlights/aFanOfReeds.png) |
 
-Follow **83 stories** and meet **155 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The main stories have peaceful ways through. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
+Follow **84 stories** and meet **156 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The main stories have peaceful ways through. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
 
 ## What's new
 
-**1.63 · Before the Roads Wake.** The roads are still quiet. This [engineering release](docs/archive/releases/1.63.md) trims the memory used to find a way between towns and narrows the search for people nearby. Keep your traveler and pick up where you left off.
+**1.64 · The Road Has Company.** Twelve buckets. Three wheels. Jemima swears there were four when she set off. Walk west from Brindlewick and [look for a striped cart](docs/gallery/wheel.md). Follow a groove downhill, make a spare or take on the loose hoop in the cooper’s yard. [How to help](docs/guide/wheel.md)
 
 **1.62 · The Whole Road Again.** Went out to help a friend and spent a week fishing instead? Press **Start → R2** for [What was I doing?](docs/guide/starting.md#lost-your-place) Follow your own pin across a save, pick how much help you'd like and [go looking for Reed](docs/gallery/compass.md).
 

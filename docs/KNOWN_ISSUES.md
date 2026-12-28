@@ -9,6 +9,12 @@ The [unaided return walk](PLAYTESTING.md#finding-the-way) is still open, includi
 * Arrival can leave the next action unclear, appear to miss completion or immediately direct a return. The reported adventures remain unidentified. In 1.59, [Barley at the mill](../tests/roost.c), [24 visits](../tests/discover.c) and [optional challenges](../src/game/challenges.c) now keep a useful direction indoors. Check both sides, story versus pin, the action, reward and reload. Continue the [whole-road review](roadmap/whole-road.md) against any specific examples.
 * A selectable waybell appeared behind a door. The reported location is unconfirmed. In 1.59 we moved four obstructed bells clear of scenery at Bellbough, the March, the Low Crypt and Osier. The [arrival test](../tests/bellview.c) checks the traveler and two or more walkable views of the bell at every stop. Check the ordinary camera and the reported route again on a handheld.
 
+### The road to Windmere and the last star
+
+* A [first walk](gallery/wheel.md) without a cart notice still points east at Windmere’s gate. In this recording the first bell story owns that needle. It gives a direction without saying that Orrin is back in town. In 1.65 make the purpose clear without replacing another trip. Check both roads, Explorer, manual pins, arriving with a copied notice and returning after a detour. This may resemble an unidentified return report. Keep that report open.
+* The loaded cart could hide the traveler at the gate. [The matched walk](gallery/wheel.md#the-gate) now clears the view. Try following alongside it with a large companion and then turning back.
+* A sparkle on the teapot came from overlapping sides of the handle. [The camera test](../tests/flashes.py) keeps that view as the journey grows. These are separate from the waybell report.
+
 ### Reproduced during the 1.62 review
 
 These are development corrections. Keep the field reports above open for an independent attempt.

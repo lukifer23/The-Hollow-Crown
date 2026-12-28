@@ -4,6 +4,7 @@
 #include "fieldmesh.h"
 #include "horizon.h"
 #include <assert.h>
+#include <stdlib.h>
 
 // Every inside edge must have another face going the opposite way.
 // Adjacent distant pages need identical breakpoints. A near page

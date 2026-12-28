@@ -244,6 +244,10 @@ Music changes with the area, time of day and nearby threats. Settings has master
 
 Use F12 for a desktop BMP. For a paced desktop run use `./build/crown --tekko --width 480` or `--half`. The default game width is 480. Pick 320, 400, 480 or 640 in Settings. For a bounded benchmark try `CPU_LIST=0,1 WIDTHS=480 PACE=--tekko ./build.sh benchmark`. Use `SYNC_GPU=1` for benchmarks that wait for GPU completion after each frame. This reports the wait separately and includes it in draw time. The optional VM_KIB limit constrains virtual address space, which desktop GPU drivers can reserve in large amounts. It is not an RSS limit or a CPU emulator.
 
+On a recording miss, [trace.sh](../tools/trace.sh) gives each synthetic traveler a private directory under `TMPDIR` (usually `/tmp`). Save and reload still go through normal storage. Each finished trace and index travels to a staging folder under `build`. Publish by rename with the verified set stamp last. For storage timings use the intended filesystem. A RAM-backed recording run measures controller generation only.
+
+To retain a few PNGs from the normal 480-wide run, set `CROWN_KEEP_SHOTS="pail/meetJemima odyssey/readTheRut" ./build.sh check-release`. Choose names already sampled by the presentation and visibility checks. See the pictures log for a fresh `build/stills.*` directory. An unknown or unobserved view fails the request. These files are for visual review only. No later check takes them as input.
+
 ### Save checks on common roads
 
 The [save tests](../tests/save_matrix.py) group long identical openings **within each runtime**. The [runner](../tests/save_matrix.c) checks complete command lines again. At each split it copies both live and comparison directories, including earlier banks. Each ending needs its own journal, slot rotation, exact tick count and result. Warmbrick’s equipment tests and Odyssey’s capacity work start separately. A failed branch fails the test.
@@ -267,6 +271,8 @@ python3 tools/segment.py odyssey sixDays build/storm-check
 2. [segment.py](../tools/segment.py) locks the build and compares the recording with its packaged copy. [The simulator](../tests/segment.c) starts fresh, finds a real return to the title before the named moment and saves all synthetic generations. It repeats the remaining commands in a clean directory and requires the final banks to match byte for byte. A 480-wide rendered replay then reloads and verifies rewards. An unsuitable cut or stale build must fail. Choose a new output directory for each proof.
 3. Match the manifest’s executable hash to the exact isolated package. Verify the seed, trace, length and every checksum on arrival. Supply `--seed` with that temporary directory together with `--trace`, `--frames` and the manifest’s verification name under the usual supervisor. Keep logs and seed in disposable locations away from real profiles. Require a normal exit, full expected frame count and reward verification.
 4. Record which suffix ran. Repeat a full relevant journey for a release, a new entry path or a shared-system change. Timings from a cold restart halfway through a game cannot directly replace full-route timings.
+
+For several disjoint windows of **one** long recording, give each an inclusive end. For example, `python3 tools/segment.py odyssey bothAreKind build/roads --through sheStays+10 --also greenLintel:yardGate` walks the prefix once. Use a fresh output path. Each part has its own starting banks and input range. Treat a partial stretch as a diagnostic, never as the journey’s final reward check.
 
 ### Compare a stretch of road
 

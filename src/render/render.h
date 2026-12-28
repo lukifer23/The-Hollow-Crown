@@ -1,6 +1,5 @@
 #pragma once
 #include "game.h"
-#include <SDL.h>
 typedef struct {
     float x, y, z;
     unsigned char r, g, b, a;

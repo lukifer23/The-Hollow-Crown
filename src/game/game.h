@@ -18,6 +18,7 @@
 #include "thirdcup.h"
 #include "curtain.h"
 #include "millrace.h"
+#include "haul.h"
 #include "hammer.h"
 #include "thursday.h"
 #include "passage.h"
@@ -191,6 +192,7 @@ enum {
     FURNACE_PAGE,
     AUDIENCE_PAGE,
     PALACE_PAGE,
+    HAUL_PAGE,
     MY_TRIP, TRIP_CLUE, TRIP_STEP, MY_GUIDE
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
@@ -279,6 +281,7 @@ enum {
     Q_AUDIENCE = 80,
     Q_WINTER = 81,
     Q_WATCHFIRE = 82,
+    Q_WHEEL = 83,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -1431,7 +1434,8 @@ enum {
     PLUMB_CHAIN, COURT_RISE, PALACE_LIFT, BACK_CHAIN, HANG_WEIGHT,
     LOWER_OUT, LOWER_CREW, LOWER_RAIL, LOWER_RISE, UPPER_OUT, UPPER_CREW, UPPER_RAIL, UPPER_RISE,
     RING_DESCENT, SPEAKING_TABLE, PALACE_DOWN, BREAD_STOOL,
-    LAST_SITE = BREAD_STOOL,
+    JEMIMA_CART, BENT_RUT, MILL_RIM, HOOP_SIGN, RAIN_CUPS, BUCKET_STALL,
+    LAST_SITE = BUCKET_STALL,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1783,6 +1787,7 @@ typedef struct {
     Furnace furnace;
     Audience audience;
     Palace palace;
+    Haul haul;
     HedgeFight hedge;
     Tambour drum;
     Casts magic;
@@ -2237,6 +2242,24 @@ const char *palaceHint(const Save *p, int quest);
 const char *palaceAsk(Game *g, int site);
 const char *palaceVisit(Game *g, int site);
 void palaceInput(Game *g, Cmd c);
+bool wheelOpen(const Save *p);
+bool validWheel(const Save *p);
+void cartTime(Save *p, int ticks);
+CartPose cartOnRoad(unsigned k);
+CartPose pullingCart(CartPose c, unsigned k);
+bool wheelStands(const Game *g, int site);
+const Chapter *wheelChapter(const Save *p);
+const Task *wheelTask(const Save *p, int quest);
+const char *wheelHint(const Save *p, int quest);
+const char *wheelAsk(Game *g, int site);
+const char *wheelVisit(Game *g, int site);
+void haulInput(Game *g, Cmd c);
+int hubOffset(const Haul *w, int lane);
+bool rimTarget(const Game *g, int hand);
+void stillRim(Game *g, int hand);
+void rollHoop(Game *g);
+bool hoopStep(Game *g, Cmd c);
+const char *hoopCue(const IronHoop *r);
 int gloveCatches(const Save *p);
 float valveX(int lane);
 bool overValve(const RailFight *r, int lane);

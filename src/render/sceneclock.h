@@ -1,5 +1,6 @@
 #pragma once
 #include "render.h"
+#include <SDL_timer.h>
 
 // Opt-in timings for a synthetic recording. The subgroups are part of
 // assembly. Submission times include any driver wait, not GPU execution.

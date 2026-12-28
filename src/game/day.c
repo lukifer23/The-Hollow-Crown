@@ -10,6 +10,8 @@ void passTime(Save *p, int ticks) {
     // One tick for ordinary play or at most a day when resting.
     if (ticks <= 0 || ticks > DAY_TICKS)
         return;
+    if (p->wheel & ON_AXLE)
+        cartTime(p, ticks);
     p->clock += ticks;
     if (p->clock >= DAY_TICKS) {
         p->clock -= DAY_TICKS;

@@ -97,9 +97,24 @@ static void teaCozy(float up, bool whole) {
         return;
     limb((V){x - 1.5f, .8f, z + .2f}, (V){x - 2.25f, 1.5f, z + .35f}, .24f, .15f, 9, 0xf6efe0); // The spout. Smoke comes out of it.
     limb((V){x - 2.22f, 1.46f, z + .34f}, (V){x - 2.36f, 1.62f, z + .36f}, .17f, .2f, 9, 0x7fa9d8);
-    for (int i = 0; i < 7; i++) { // And the handle, which is a good one to swing on
-        float a = -1.1f + i * .37f, b = a + .37f;
-        limb((V){x + 1.45f + .7f * cosf(a), 1.15f + .62f * sinf(a), z + .3f}, (V){x + 1.45f + .7f * cosf(b), 1.15f + .62f * sinf(b), z + .3f}, .1f, .1f, 6, 0xf6efe0);
+    // One curved handle. Separate beams overlapped on both flat sides
+    // at each bend, particularly noticeable on the way to the last star.
+    static const Point section[] = {{.1f, 0}, {.05f, .0866f}, {-.05f, .0866f},
+                                    {-.1f, 0}, {-.05f, -.0866f}, {.05f, -.0866f}};
+    static const Color china[] = {0xfff9ea, 0xe9e1d3, 0xbeb9ad, 0x9b978e, 0xc3bdb1, 0xf6efe0};
+    V edge[2][COUNT(section)];
+    for (int i = 0; i <= 9; i++) { // Both ends tucked into the knitting
+        float a = -1.55f + i * .39f, c = cosf(a), s = sinf(a);
+        V *here = edge[i & 1], *last = edge[!(i & 1)];
+        for (int k = 0; k < COUNT(section); k++) {
+            float r = section[k].x;
+            here[k] = (V){x + 1.45f + (.7f + r) * c, 1.15f + (.62f + r) * s, z + .3f + section[k].z};
+        }
+        if (i)
+            for (int k = 0; k < COUNT(section); k++) {
+                int j = (k + 1) % COUNT(section);
+                quad(last[k], last[j], here[j], here[k], china[k]);
+            }
     }
     Face front = {x, z - 1.62f, 0, -1};
     lancet(&front, 0, 0, .1f, .52f, 1.3f, false, 0x7a5236);

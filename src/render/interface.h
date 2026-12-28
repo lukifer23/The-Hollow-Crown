@@ -76,6 +76,7 @@ bool folkFits(int plate); // Name, place and words, on one page
 bool spyFits(int k);
 void signBoard(const Game *g);
 void waybill(const Game *g);
+void haulPanel(const Game *g);
 void innPanel(const Game *g);
 void sweetPanel(const Game *g);
 void moneyPanel(const Game *g);

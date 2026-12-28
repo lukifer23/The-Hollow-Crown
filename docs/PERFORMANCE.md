@@ -4,6 +4,8 @@ Use [the device table](TEKKO.md#what-each-unit-ran) for provenance. These are sc
 
 ## Comparable baselines
 
+[1.64 delivery](archive/releases/1.64.md#handhelds) on the second unit. Pail had 170 of 908 play intervals at or above 30 ms in Hearthvale and 13 of 720 in Windmere. None were consecutive. The camera, scenery and company change between the two parts. For work on the market, compare the same stall, hour, cargo and view.
+
 [1.63 controlled draws on the second unit](archive/releases/1.63.md#second-tekko-field-comparisons) put the cost of villagers ahead of wildlife and party on Reed’s route. At full detail 136/817 intervals reached 30 ms. With only villager drawing suppressed for diagnosis it was 27/817. In late Hearthvale, skipping party drawing still left 433/3,949. Keep these routes separate for comparison. The restored March window had seven isolated late frames in 714. Check again over the full journey.
 
 [1.62 complete Odyssey](archive/releases/1.62.md#full-journey) on the second unit took 118.01 minutes. The table counts frames with save work. Four carried two requests. All 2,954 completed durably. Of 16,465 late play frames, 15,585 came from Hearthvale. Use the separate [short journeys](archive/releases/1.62.md#handhelds) for Reed, navigation and Osier.

@@ -1,6 +1,7 @@
 #pragma once
 #include "render.h"
 #include "visibility.h"
+#include <SDL.h>
 #define SDL_USE_BUILTIN_OPENGL_DEFINITIONS
 #include <SDL_opengles2.h>
 #include <stddef.h>

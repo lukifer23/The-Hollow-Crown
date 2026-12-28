@@ -371,7 +371,7 @@ static void retryCrossing(Game *t, const CardIssue expected[], int i, Save befor
                        disk.sleeve == after.sleeve && disk.pearYard == after.pearYard && disk.ashbank == after.ashbank &&
                        disk.bellows == after.bellows && disk.debt == after.debt &&
                        disk.furnace == after.furnace && disk.audience == after.audience &&
-                       disk.palace == after.palace && disk.watchfire == after.watchfire &&
+                       disk.palace == after.palace && disk.watchfire == after.watchfire && disk.wheel == after.wheel &&
                        disk.whiteTrip == after.whiteTrip && disk.lastTrip == after.lastTrip &&
                        disk.area == after.area;
         const Save *kept = updated ? &after : &before;
@@ -382,7 +382,7 @@ static void retryCrossing(Game *t, const CardIssue expected[], int i, Save befor
                disk.bellows == kept->bellows && disk.debt == kept->debt && disk.furnace == kept->furnace &&
                disk.audience == kept->audience && disk.palace == kept->palace &&
                disk.watchfire == kept->watchfire && disk.whiteTrip == kept->whiteTrip &&
-               disk.lastTrip == kept->lastTrip &&
+               disk.lastTrip == kept->lastTrip && disk.wheel == kept->wheel &&
                disk.clock == kept->clock && disk.sunrises == kept->sunrises && disk.hp == kept->hp &&
                disk.xp == kept->xp && disk.gold == kept->gold &&
                disk.tracked == kept->tracked && disk.passage == kept->passage &&
@@ -540,6 +540,57 @@ static void practiceWrites(const CardIssue expected[], Save before) {
     assert(before.xp == xp + 110 && (before.watchfire & LOWER_STAMP) == LOWER_STAMP);
     printf("PASS sled, undo, restart, rescue and guard through %d interruptions and retries\n", runs);
 }
+// Each attempt begins with the last good pair. Directory sync can report
+// an error after replacement. The spare, journey and receipt must remain
+// indivisible in either generation.
+static void bucketWrites(const CardIssue expected[]) {
+    Game t;
+    init(&t);
+    t.slot = 2;
+    Save before = {.area = WINDMERE, .hp = 80, .x = 35, .z = 14, .gold = RIM_PRICE,
+                   .wheel = MET_JEMIMA, .xp = 9998, .tracked = Q_WHEEL};
+    int runs = 0;
+    for (int part = 0; part < 4; ++part) {
+        Save after = {0};
+        if (part == 2) {
+            before.area = FIELD;
+            before.x = 1.8f;
+            before.z = -6.7f;
+            passTime(&before, 857);
+        }
+        assert(valid(&before));
+        for (int i = FULL; i <= DIRECTORY_SYNC; ++i) {
+            assert(writeSave(2, &before));
+            resume(&t, before);
+            assert(!wheelVisit(&t, part < 2 ? JEMIMA_CART : BUCKET_STALL));
+            if (!part) {
+                haulInput(&t, (Cmd){.hit = DOWN});
+                haulInput(&t, (Cmd){.hit = DOWN});
+                haulInput(&t, (Cmd){.hit = A});
+                assert(t.haul.mode == BUY_RIM && t.p.gold == RIM_PRICE);
+            }
+            haulInput(&t, (Cmd){.hit = A});
+            after = t.p;
+            assert(t.save && valid(&after) && !after.gold && rimFrom(after.wheel) == SPARE_RIM);
+            assert(after.xp == (part == 3 ? 10068 : 9998));
+            assert((cartAge(after.wheel) == CART_TICKS) == (part >= 2));
+            assert(completed(&after, Q_WHEEL) == (part == 3));
+            retryCrossing(&t, expected, i, before, after);
+            ++runs;
+        }
+        before = after;
+    }
+    Save back;
+    assert(load(2, &back) == SLOT_READY && valid(&back));
+    resume(&t, back);
+    assert(!wheelVisit(&t, BUCKET_STALL));
+    assert(t.haul.mode == AFTER_HAUL && !t.p.gold && t.p.xp == 10068);
+    haulInput(&t, (Cmd){.hit = A});
+    assert(t.p.wheel == before.wheel && t.p.xp == 10068);
+    printf("PASS a spare, a fitting, arrival and payment across %d interrupted writes\n", runs);
+}
+
+
 static void palaceWrites(const CardIssue expected[], Save before, bool watch) {
     int first = firstEmber(&before) == LOFT_COAL ? 0 : firstEmber(&before) == BREAD_COAL ? 1 : 2;
     int pipe = LOFT_PIPE + first;
@@ -598,8 +649,10 @@ static void palaceWrites(const CardIssue expected[], Save before, bool watch) {
         assert(palaceMethod(before.palace, high) == (watch ? BY_GLOVE : BY_CREWS));
     printf("PASS winter %s, signature, breakfast and ride through %d interruptions and retries\n",
            watch ? "valves" : "crews", runs);
-    if (!watch)
+    if (!watch) {
         practiceWrites(expected, before);
+        bucketWrites(expected);
+    }
 }
 
 // Lose a write at each change of hands. Resume in the high walk,

@@ -109,6 +109,16 @@ static void outOfHere(void) {
         if (!playing())
             fail("step back from Rattlefin");
     }
+    if (g.page == HAUL_PAGE && g.haul.mode == HURTLING) {
+        press((Cmd){.hit = START, .held = START});
+        assert(g.page == HAUL_PAGE && g.haul.mode == YARD_REST);
+        press((Cmd){0});
+    }
+    if (g.page == HAUL_PAGE && g.haul.mode == YARD_REST) {
+        press((Cmd){.hit = B, .held = B});
+        if (!playing())
+            fail("step back from the cooper's hoop");
+    }
     static const unsigned keys[] = {B, B, A, B, START};
     for (int i = 0; i < 3600 && !playing(); i++)
         press((Cmd){.hit = i % 24 ? 0 : keys[i / 24 % 5], .held = i % 24 ? 0 : keys[i / 24 % 5]});

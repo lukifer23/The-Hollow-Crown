@@ -2,7 +2,7 @@
 
 A successful replay can supply checks of the image, geometry budget and
 visibility at once. The uncropped reference scene always gets its own
-executable. No screenshots or successful results survive the process.
+executable. Kept pictures are write-only evidence. No check reads them back.
 """
 from pathlib import Path
 import re
@@ -50,6 +50,19 @@ class Presentation:
         self.done = {}
         self.shared = 0
         self.galleries = set()
+
+        self.keep = {}
+
+    def keep_shots(self, selection, directory):
+        # Export only views that this run already inspects. Never request
+        # another frame or accept a previous image as proof.
+        for key in selection.split():
+            if not re.fullmatch(r"[a-z0-9]+/[A-Za-z0-9_]+", key):
+                raise ValueError(f"Invalid gallery view {key}")
+            route, marker = key.split("/")
+            if route not in self.names or route in self.done or marker in self.keep.get(route, {}):
+                raise ValueError(f"Unexpected gallery view {key}")
+            self.keep.setdefault(route, {})[marker] = directory / f"{route}-{marker}.png"
 
     def capture(self, names=(), width=480, binary="build/crown", route="build/adventure.txt",
                 index="build/points.txt", verify=False, metrics=None, save_times=None):
@@ -99,6 +112,11 @@ class Presentation:
             raise ValueError(f"Incomplete replay of {name}")
         if views:
             visibility.compare_full(name, visibility.views[name], {v: images[v] for v in views})
+        for marker, path in self.keep.pop(name, {}).items():
+            if marker not in images:
+                raise ValueError(f"No inspected view {name}/{marker}")
+            with path.open("xb") as output:
+                images[marker].save(output, "PNG")
         self.done[name] = frames
         self.shared += frames * (int(shots is not None) + int(weigh))
         print(f"Presented {name} in {time.monotonic() - started:.2f}s", flush=True)
@@ -113,6 +131,8 @@ class Presentation:
             if self.motion.frames != sum(self.done.values()):
                 raise ValueError("Motion and picture counts differ")
             self.shared += self.motion.frames
+        if self.keep:
+            raise ValueError(f"Unvisited galleries {list(self.keep)}")
         for name in self.names:
             print(f"PASS {name}  {self.done[name]} frames")
         print(f"PASS {sum(self.done.values())} replay frames, {self.shared} repeated frames avoided")

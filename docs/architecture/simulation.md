@@ -28,6 +28,16 @@ For a new prompt, check the hint, target availability and the exact action that 
 
 [region.py](../../tools/region.py) indexes fixed tree bounds with a two-metre margin and a small allowance for rounding. [region.c](../../src/game/region.c) uses the containing cell, including at negative coordinates, and keeps the wider search for larger probes. See the [matched comparison](../archive/releases/1.50.md#time-spent-walking).
 
+## A delivery on the road
+
+[The wheel](../../src/game/wheel.c) is one authored journey. The six sites use the existing local index. A small phase table answers whether to offer a stop. A rain find becomes permanent on the first listen. No periodic world scan, independent scheduler or extra save on a clock edge.
+
+* [The bill](../../src/game/haul.h) is one optional word. Method, milestones and elapsed cart ticks share the record. [Handlers](../../src/game/singing.c) own the purchase, dispatch and receipt. A wheel can arrive before its owner. Only unloading completes the story and grants XP. Keep earlier hand-ins, a concert and a manual pin ahead of incidental dialogue.
+* [World time](../../src/game/day.c) advances a dispatched cart up to 2,400 ticks. Waiting advances only the remaining journey. A closed game adds nothing. [Scenery](../../src/render/roadside.c) samples one pose on one side of the gate. The map and Friends use a stationary meeting point. The moving model has no collider, action priority or saved coordinates.
+* [The hoop](../../src/game/ironhoop.c) owns three lanes and a short-lived practice state. Nothing is hunting the player on the road. Restart a bout at the rail. Keep the recovered wheel even if the player returns for another round.
+
+Add another road only after checking shared people, anchor clearance, visibility both ways, an absent or busy shopkeeper, re-entry, dispatch and arrival either side of a save. Include day rollover and a clock jump. The merchant, her Friends entry and the delivery stay one identity.
+
 ## The different flights
 
 Follow [flight.c](../../src/game/flight.c) for sky steering and its camera. The Dragon Roads add [Hop Hill](../../src/game/hophill.c), [post](../../src/game/postroads.c), [the school](../../src/game/warmrock.c) and [observations](../../src/game/kinds.c). [winds.c](../../src/game/winds.c) and [winds.h](../../src/game/winds.h) define the Weather Round, seven mounts, labels and chooser. [weatherround.c](../../src/game/weatherround.c) owns the actual course, steering, rescue approach and return. [peak.c](../../src/game/peak.c) owns squalls and Dudgeon. Draw what these systems decide in [render/winds.c](../../src/render/winds.c) and [render/peak.c](../../src/render/peak.c).

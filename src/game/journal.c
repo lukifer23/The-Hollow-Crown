@@ -50,6 +50,7 @@ const char *questTitle(int i) {
         [Q_KINDS] = "Six Kinds of Dragon",
         [Q_WINDS] = "Wings and Weather",
         [Q_AUDIENCE] = "The Audience",
+        [Q_WHEEL] = "The Wheel That Went Ahead",
         [Q_WATCHFIRE] = "The Last Watchfire",
         [Q_WINTER] = "The House of Winter",
         [Q_FURNACE] = "The First Furnace",

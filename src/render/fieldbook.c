@@ -46,7 +46,10 @@ static void plateSide(const Save *p, int k, int stage) {
     const char *so = folk ? folkText[stage] : stageText[stage];
     label(-MIDDLE, 67, 0, SEA, "%s", folk && !stage ? "Who could it be?" : folio[k].type);
     fieldPlate(k, MIDDLE - LEAF_WIDTH / 2, 91, stage);
-    label(-MIDDLE, 310, 0, PRESS, "%s", folio[k].home);
+    const char *home = folio[k].home;
+    if (folk && folkSite(p, k - LEAF_FOLK) == BUCKET_STALL)
+        home = cartAge(p->wheel) < CART_TICKS ? "To Brindlewick" : "By Vico's";
+    label(-MIDDLE, 310, 0, PRESS, "%s", home);
     rect(35, 340, 241, 1, RULE, 255);
     int x = MIDDLE - 22 - textWidth(so, 0) / 2;
     icon(x, 351, 24, stage == FIELD_NOTE ? I_CHECK : stage == PICTURE ? (folk ? I_PEOPLE : I_BOOK) : folk ? I_PEOPLE : I_PAW, SEA);
@@ -192,6 +195,10 @@ void fieldBookPanel(const Game *g) {
                        : detail ? (stage == FIELD_NOTE ? q->answer : q->question)
                        : wild ? (illustrated ? kinds[k].notes : kinds[k].habitat)
                               : q->opening;
+    if (folk && !detail && folkSite(p, k - LEAF_FOLK) == BUCKET_STALL)
+        copy = cartAge(p->wheel) < CART_TICKS ?
+               "The cart is on the road. Wait at the striped pitch next to Vico in Brindlewick." :
+               "All four wheels made it. Look for the striped stall next to Vico in Brindlewick.";
     paragraph(copy, TEXT_X, 123, TEXT_WIDTH, INK);
     const char *place = firstPlace(p, k);
     if (place) {

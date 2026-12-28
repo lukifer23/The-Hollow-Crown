@@ -280,6 +280,10 @@ static void menu(Game *g, Cmd c) {
         potChoiceInput(g, c.hit);
         return;
     }
+    if (g->page == HAUL_PAGE) {
+        haulInput(g, c);
+        return;
+    }
     if (g->page == PALACE_PAGE) {
         palaceInput(g, c);
         return;
@@ -1286,7 +1290,8 @@ static void waitItsTurn(Game *g) {
 // These activities have continuous movement or timed guards despite
 // owning their own pages. Live pacing and benchmark labels must agree.
 bool onActionFloor(const Game *g) {
-    return (g->page == PALACE_PAGE && g->palace.mode == GLOVE_FIGHT) ||
+    return (g->page == HAUL_PAGE && g->haul.mode == HURTLING) ||
+           (g->page == PALACE_PAGE && g->palace.mode == GLOVE_FIGHT) ||
            (g->page == FURNACE_PAGE && (g->furnace.mode == RAM_RUN || g->furnace.mode == JIG_HEAT)) ||
            (g->page == GREY_PAGE && g->grey.mode == GREY_RUN) ||
            (g->page == ASH_PAGE && g->bake.mode == ASH_RUN) ||
@@ -1312,7 +1317,9 @@ void controllerAway(Game *g) {
     } else if (g->page == ROOT_RUN && g->leaf.state == CARVING) {
         g->leaf.state = FOLDED;
     } else if (onActionFloor(g)) {
-        if (g->page == PALACE_PAGE)
+        if (g->page == HAUL_PAGE)
+            g->haul.mode = YARD_REST;
+        else if (g->page == PALACE_PAGE)
             g->palace.mode = GLOVE_BREAK;
         else if (g->page == FURNACE_PAGE)
             hammerRest(g);

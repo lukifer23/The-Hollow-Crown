@@ -309,6 +309,14 @@ void returnToHall(void) {
     press(SELECT);
     press(SPRINT);
     assert(g.page == CONTENTS && g.index.leads && !hasPage(g.index.missing, Q_WINGS));
+    // Check every later invitation against this particular older save
+    // before looking back through the original notices in order.
+    int added = caseNotice();
+    for (int i = 0; i < added; ++i) {
+        press(UP);
+        assert(g.index.cursor == g.index.count - 1 - i && g.index.ids[g.index.cursor] >= Q_CASE);
+    }
+    assert(hasPage(g.index.missing, Q_WHEEL) && !g.p.wheel && !hasLead(&g.p, Q_WHEEL));
     press(UP);
     assert(g.index.ids[g.index.cursor] == Q_KNOCK && !g.p.knock);
     press(UP);

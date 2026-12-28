@@ -13,6 +13,8 @@ bool routed(int area) {
 }
 // What stands there today, whether or not anybody is near it.
 bool siteStands(const Game *g, int i) {
+    if (i >= JEMIMA_CART)
+        return !rowing(g) && wheelStands(g, i);
     const Save *p = &g->p;
     if ((i == NIGHT_SHUTTER && !(p->keeper & COURT_SIGNAL)) ||
         (i >= WATER_SIGHT && i <= POST_SIGHT && !(p->printer & BORROWED_GLASS)) ||
@@ -235,6 +237,8 @@ int wayTo(int site) {
 }
 
 static int kindOf(int site) {
+    if (site >= JEMIMA_CART)
+        return site == JEMIMA_CART || site == BUCKET_STALL ? SPOT_PERSON : SPOT_THING;
     if (site >= IRON_STAIR && site <= COOL_ROOT)
         return site == MALKA || site == RUSK_PORTER ? SPOT_PERSON : wayTo(site) >= 0 ? SPOT_WAY : SPOT_THING;
     if (site >= KILN_GATE && site <= ROSE_UP)

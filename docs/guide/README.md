@@ -2,6 +2,10 @@
 
 [Current page](../TRAVELERS_GUIDE.md) · [All records](../archive/README.md)
 
+## The Living Roads of Avarra
+
+[The runaway wheel](wheel.md) · [The cooper’s yard](wheel.md#the-coopers-yard) · [Rain music](wheel.md#a-rainy-day-in-brindlewick)
+
 ## The Ashen Kingdom
 
 [The white arch](ashbank.md) · [Under the roof](ashbank.md#under-the-roof) · [The ridge](ashbank.md#out-on-the-ridge) · [The ring bender](ashbank.md#carry-something-home)

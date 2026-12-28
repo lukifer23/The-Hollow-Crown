@@ -69,7 +69,7 @@ static bool eastWheel(const Save *s, const Save *p, bool old) {
                       CHANNEL_CUT;
     unsigned route = old ? LOAD_STRUCK | TRUE_TEMPER | (OPEN_SEAM * WHEEL_STEP)
                          : LOAD_DIVERTED | (OLD_FLOAT * WHEEL_STEP);
-    return heardBells(s, p, old) && s->tracked == Q_WATCHFIRE && p->tracked == s->tracked &&
+    return heardBells(s, p, old) && s->tracked == (old ? Q_WHEEL : Q_WATCHFIRE) && p->tracked == s->tracked &&
            s->furnace == (worked | route) && p->furnace == s->furnace && completed(s, Q_FURNACE);
 }
 
@@ -155,6 +155,11 @@ bool verifyRun(const Game *g, const char *name) {
                s.tracked == Q_CART && s.xp == 32 && !s.flags && !s.weapon && !s.gold &&
                p->chimes == s.chimes && p->carriage == s.carriage &&
                !memcmp(s.conversations, p->conversations, sizeof s.conversations) && valid(p);
+    if (!strcmp(name, "pail"))
+        return s.area == FIELD && s.xp == 75 && !s.gold && s.flags == ARMED && p->flags == s.flags &&
+               completed(&s, Q_WHEEL) && s.wheel == p->wheel &&
+               s.wheel == (RIM_UNIT * YARD_RIM | MET_JEMIMA | HOOP_QUIET | ON_AXLE |
+                           CART_UNIT * CART_TICKS | GOODS_IN | TALLA_ORDER | WATER_MUSIC) && valid(p);
     if (!strcmp(name, "signs"))
         return s.area == FIELD && !s.flags && s.xp == 3 && seenPlace(&s, GOLDEN_MILL) &&
                s.tracked == Q_BELL && !s.followFlag && !s.followPlace && onSign(&s, WATCH_SEAL) &&
@@ -700,7 +705,7 @@ bool verifyRun(const Game *g, const char *name) {
                s.gooseTime && s.gooseTime == p->gooseTime && s.shuttleTime == p->shuttleTime && s.hop == p->hop &&
                // Breakfast once. Nub's news and sky are in the totals below.
                // One lower course, then one upper watch. Stars and tools pay no XP.
-               s.xp == 55 + 90 + 180 +
+               s.xp == 70 + 55 + 90 + 180 +
                    // Answer, four bells and Malka's key.
                    20 + 60 + 55 +
                    // Model, load and the repair the street will keep.
@@ -760,7 +765,10 @@ bool verifyRun(const Game *g, const char *name) {
                               SPARE_TOOTH | LAMP_GARDEN | TAVI_SAT | LENS_FOUND | LENS_SET | GARDEN_SHOOT |
                               GARDEN_STORY | GARDEN_PLUM | 11u * CUP_LEVEL) &&
                s.passage == p->passage && completed(&s,Q_VOYAGE) && !(s.passage & (BOW_COMPASS | WATCH_STAR)) &&
-               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 11887 &&
+               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 11957 &&
+               s.wheel == p->wheel && completed(&s, Q_WHEEL) &&
+               s.wheel == (MET_JEMIMA | BENT_RUSH | RIM_UNIT * LIFT_RIM | ON_AXLE |
+                           CART_UNIT * CART_TICKS | GOODS_IN) &&
                (s.tallrain & (TIDE_LESSON | TIDE_KNOT)) == (TIDE_LESSON | FAST_KNOT) &&
                s.tallrain == p->tallrain && completed(&s,Q_TALLRAIN) && !(s.tallrain & CAUGHT_ECHO) &&
                (s.tallrain & (POD_BOUGHT | SHOES_ON | SAW_BEACON | FROST_STONE | VINE_PATH)) ==

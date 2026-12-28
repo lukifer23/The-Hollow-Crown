@@ -11,7 +11,7 @@ int questIcon(int id) {
         I_SHIELD, I_BOOK,    I_BOW,  I_PEOPLE, I_LEAF, I_BLOOM, I_COMPASS, I_BOOK,  I_LAMP,
         I_SUN,    I_BLOOM,   I_PAW,  I_PEOPLE, I_LAMP, I_SPARK, I_TEA,     I_PAW,   I_CROWN,
         I_LAMP,   I_COMPASS, I_SUN,  I_SHIELD, I_LAMP, I_PAW,   I_LEAF,    I_SPARK, I_BELL,
-        I_LAMP,   I_BELL,    I_PAW,  I_TEA,    I_HAMMER, I_LAMP, I_COMPASS, I_CROWN, I_SUN, I_SPARK, I_TEA, I_BLOOM, I_BELL, I_FAR, I_BOOK, I_SPARK, I_PAW, I_STOVE, I_BOOK, I_FAR, I_BELL, I_UPDRAFT, I_HOME, I_MOON, I_BOOK, I_HOME, I_SHIELD, I_PAW, I_TEA, I_FISH, I_LEAF, I_HAMMER, I_FISH, I_COMPASS, I_BELL, I_SUN, I_PIN, I_LEAF, I_MEND, I_TEA, I_STOVE, I_PIN, I_BELL, I_STOVE, I_CROWN, I_TEA, I_LAMP};
+        I_LAMP,   I_BELL,    I_PAW,  I_TEA,    I_HAMMER, I_LAMP, I_COMPASS, I_CROWN, I_SUN, I_SPARK, I_TEA, I_BLOOM, I_BELL, I_FAR, I_BOOK, I_SPARK, I_PAW, I_STOVE, I_BOOK, I_FAR, I_BELL, I_UPDRAFT, I_HOME, I_MOON, I_BOOK, I_HOME, I_SHIELD, I_PAW, I_TEA, I_FISH, I_LEAF, I_HAMMER, I_FISH, I_COMPASS, I_BELL, I_SUN, I_PIN, I_LEAF, I_MEND, I_TEA, I_STOVE, I_PIN, I_BELL, I_STOVE, I_CROWN, I_TEA, I_LAMP, I_MEND};
     _Static_assert(COUNT(symbols) == QUEST_COUNT, "One icon per quest");
     return symbols[id];
 }
@@ -26,7 +26,7 @@ const char *questRegion(int id) {
         "Laurel Stair", "Last Watch",      "Pear tree",      "Ox road",     "Sky vault",
         "Noon Cage",    "West Weighhouse", "South wagon",    "Blackroot",   "Sky vault",
         "Bellbough",    "Owlhold",
-        "Drowned March", "Lamp road", "Drowned choir", "Emberfall", "Hushwater", "Glass Coast", "King's Rest", "Everywhere", "Starless Isles", "Halfway Rock", "Drip End", "Dawdle", "Topsy", "Um", "Everybody", "Post roads", "Warm Rock", "Six dragons", "Weather Round", "Grumbling Peak", "Reed Loft", "Dragon House", "Night run", "Brindlewick", "King's Rest", "Owlhold", "The fair", "Saltwake", "Osier", "Osier", "West yard", "Three towns", "Saltwake", "Tallrain", "Sundrift", "Trestle", "Farstep", "Saltwake", "Pear yard", "Ashbank", "Grey Mile", "Kiln Yard", "First Furnace", "High Walk", "Winter Court", "Winter gears"};
+        "Drowned March", "Lamp road", "Drowned choir", "Emberfall", "Hushwater", "Glass Coast", "King's Rest", "Everywhere", "Starless Isles", "Halfway Rock", "Drip End", "Dawdle", "Topsy", "Um", "Everybody", "Post roads", "Warm Rock", "Six dragons", "Weather Round", "Grumbling Peak", "Reed Loft", "Dragon House", "Night run", "Brindlewick", "King's Rest", "Owlhold", "The fair", "Saltwake", "Osier", "Osier", "West yard", "Three towns", "Saltwake", "Tallrain", "Sundrift", "Trestle", "Farstep", "Saltwake", "Pear yard", "Ashbank", "Grey Mile", "Kiln Yard", "First Furnace", "High Walk", "Winter Court", "Winter gears", "Windmere"};
     _Static_assert(COUNT(names) == QUEST_COUNT, "One label per quest");
     return names[id];
 }
@@ -128,6 +128,17 @@ static void quests(Game *g) {
         icon(53, 311, 28, I_BELL, GOLD);
         label(91, 315, 0, GOLD, "Bell board lead      /      Y   Hint");
         label(55, 361, 0, TEAL, "%s", leadAction(p, g->row));
+    } else if (g->row == Q_WHEEL) {
+        unsigned k = p->wheel;
+        milestones((Entry[]){{"Wheel", rimFrom(k) != NO_RIM}, {"Fitted", k & ON_AXLE},
+                             {"Arrived", cartAge(k) == CART_TICKS}, {"Unloaded", k & GOODS_IN}});
+        const char *next = k & WATER_MUSIC ? "Hear the rain chain by Vico's stall" :
+                           k & TALLA_ORDER ? "Take the hooks back to Jemima" :
+                           done ? "Optional   /   Ask Talla at the forge" :
+                           cartAge(k) == CART_TICKS ? "Help Jemima unload at the striped stall" :
+                           k & ON_AXLE ? "Walk with her or wait by Vico" :
+                           rimFrom(k) ? "Take the wheel to Jemima" : "Y   Read a hint";
+        label(55, 366, 0, TEAL, "%s", next);
     } else if (g->row == Q_BELL) {
         int f = p->flags;
         milestones((Entry[]){{"Gear", f & ARMED}, {"Tracks", f & PRINTS},

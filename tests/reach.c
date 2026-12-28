@@ -210,6 +210,19 @@ static void floodLayout(int area, float startZ, int chair) {
         g.p.x = x;
         g.p.z = z;
         int site = nearest(&g);
+        int market = area == FIELD ? BUCKET_STALL : area == WINDMERE ? RAIN_CUPS : -1;
+        if (market >= 0 && !reached[market] && dist(x - sites[market].x, z - sites[market].z) < TALK_RANGE) {
+            unsigned k = g.p.wheel;
+            g.p.wheel = area == FIELD ? MET_JEMIMA | LIFT_RIM * RIM_UNIT | ON_AXLE : RAIN_EAR;
+            if (nearest(&g) == market) {
+                if (area == FIELD) {
+                    g.p.wheel |= GOODS_IN | CART_TICKS * CART_UNIT;
+                    assert(nearest(&g) == market);
+                }
+                reached[market] = true;
+            }
+            g.p.wheel = k;
+        }
         if (late >= 0) {
             assert(site != late);
             if (!reached[late] && dist(x - sites[late].x, z - sites[late].z) < TALK_RANGE) {

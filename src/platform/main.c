@@ -1,4 +1,5 @@
 #include "platform.h"
+#include <SDL.h>
 #include "savebounds.h"
 #include "savetimes.h"
 #include "render.h"

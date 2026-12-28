@@ -855,6 +855,8 @@ void scene(Game *g) {
         marchScene(g);
         workScene(g);
     }
+    if ((a == WINDMERE || a == FIELD) && g->page != TITLE && g->page != CREATE)
+        roadside(g);
     if (a == WINDMERE || a == BELLWATER)
         countryMotion(g);
     if (a == WINDMERE && runningCourse(p.riding) && g->page != TITLE)

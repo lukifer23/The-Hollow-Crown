@@ -11,6 +11,8 @@ static const Later stories[] = {
         "A page with one word on it. 'DRAGON.' And on the back: 'There's more to it than that. Come and see me?   - Ivi'"},
     [Q_WINDS - Q_POST] = {windsOpen, windChapter, windTask, windHint, windAsk, offsetof(Save, winds),
         "A forecast, crossed out, and crossed out again. At the bottom it says, 'STUCK. Come and see me. Bring wings.   - Izzy'"},
+    [Q_WHEEL - Q_POST] = {wheelOpen, wheelChapter, wheelTask, wheelHint, wheelAsk, offsetof(Save, wheel),
+        "A bill for twelve buckets. 'If a wheel arrives before I do, please do not pay it.   - Jemima'"},
     [Q_WATCHFIRE - Q_POST] = {practiceOpen, practiceChapter, practiceTask, practiceHint, practiceAsk, offsetof(Save, watchfire),
         "A little wooden sled. Under it, in Malka's hand, 'I mean to have a day off. Could you teach the next watch?'"},
     [Q_WINTER - Q_POST] = {palaceOpen, palaceChapter, palaceTask, palaceHint, palaceAsk, offsetof(Save, palace),
@@ -119,6 +121,8 @@ int laterFirst(const Save *p, int id) {
     return id == Q_POST ? postFirst(p) : id;
 }
 bool laterBegun(const Save *p, int quest) {
+    if (quest == Q_WHEEL) // Listening to the hedge needn't give away the cart.
+        return p->wheel & (MET_JEMIMA | BENT_RUSH | HEARD_SPIN | RIM_KIND);
     if (quest == Q_WATCHFIRE)
         return p->watchfire || p->whiteTrip;
     if (quest == Q_HAMMER)

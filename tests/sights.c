@@ -526,12 +526,66 @@ static bool seeAshbank(int who) {
     return false;
 }
 // Everybody in the book, saying hello. CHAT="from to" are pages of it.
+// Same Friends portrait at both ends of the road. Exercise actual
+// prompts, including the first frame after the player presses A.
+static void makerSeen(int k) {
+    static Game h;
+    for (int place = 0; place < 2; ++place) {
+        int site = place ? BUCKET_STALL : JEMIMA_CART;
+        const Site *s = sites + site;
+        int ways = 0;
+        unsigned angles = 0;
+        for (int i = 0; i < 32; ++i) {
+            float yaw = (i % 16) * PI / 8, range = i < 16 ? 1.2f : 1.9f;
+            Save p = {.hp = 100, .clock = 12000, .area = s->area, .yaw = yaw,
+                      .x = s->x - sinf(yaw) * range, .z = s->z - cosf(yaw) * range};
+            if (place)
+                p.wheel = MET_JEMIMA | RIM_UNIT * LIFT_RIM | ON_AXLE | CART_TICKS * CART_UNIT;
+            if (solid(s->area, p.x, p.z, .42f))
+                continue;
+            h = (Game){.opt = {.mode = 1, .res = 2, .steady = true}};
+            resume(&h, p);
+            h.page = PLAY;
+            for (int tick = 0; tick < 30; ++tick)
+                step(&h, (Cmd){0});
+            if (h.target != site)
+                continue;
+            step(&h, (Cmd){.held = A, .hit = A});
+            checkedView(h.page == HAUL_PAGE && h.haul.mode == (place ? ON_WAY : CART_STOP) &&
+                        h.lastHello == k + 1 && folkSite(&h.p, k) == site && valid(&h.p));
+            __real_frame(&h);
+            enum { W = 108, H = 178 };
+            static unsigned char data[W * H][4];
+            ReadPixels((place ? 24 : 32) + 70, 480 - (place ? 66 : 95) - 10 - H, W, H, GL_RGBA, GL_UNSIGNED_BYTE, data);
+            int hair = 0, blue = 0;
+            for (int j = 0; j < W * H; ++j) {
+                const unsigned char *v = data[j];
+                if (j >= W * 120 && v[0] > 95 && v[0] > v[1] + 28 && v[2] < 117)
+                    ++hair;
+                if (j < W * 72 && v[2] > v[0] + 30 && v[1] > v[0] + 24)
+                    ++blue;
+            }
+            if (hair < 1350 || blue < 1480)
+                fprintf(stderr, "HIDDEN %d %s from %.2f hair %d blue %d\n", k, s->name, yaw, hair, blue), exit(1);
+            angles |= 1u << ((i % 16) / 4);
+            ways++;
+        }
+        fprintf(stderr, "CART %s %d approaches around %d sides\n", place ? "market" : "mill", ways, __builtin_popcount(angles));
+        checkedView(ways >= 8 && __builtin_popcount(angles) >= 3);
+    }
+    fprintf(stderr, "SEEN %d %s\n", k, sites[JEMIMA_CART].name);
+}
+
 static void helloAll(int from, int to) {
     for (int k = from; k < to && k < FOLK_PAGES; k++) {
         const int who = everybody[k].site;
         if (who < 0)
             continue;
         static Game h;
+        if (who == JEMIMA_CART && getenv("SEEN")) {
+            makerSeen(k);
+            continue;
+        }
         const Save ready = visitorForPortrait(k, who);
         h = (Game){.p = ready};
         const Site live = liveSite(&h, who), *s = &live;
@@ -569,6 +623,7 @@ static void helloAll(int from, int to) {
             said = choice && who == PELLEN ? h.page == GREY_PAGE && h.grey.mode == GREY_INTRO && h.grey.site == who
                    : choice ? h.page == ASH_PAGE && h.bake.mode == ASH_POST && h.bake.site == who
                    : ridge ? h.page == TALK && h.dialog == who
+                   : who == JEMIMA_CART ? h.page == HAUL_PAGE && h.haul.mode == CART_STOP
                    : who == VESKA ? h.page == AUDIENCE_PAGE && h.audience.mode == VESKA_GREETS
                    : who == PINDA ? h.page == RAIN_PAGE && h.rain.mode == RAIN_ASK
                    : who == TAVI ? h.page == SAND_PAGE && h.sand.mode == SAND_INTRO

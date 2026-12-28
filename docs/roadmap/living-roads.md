@@ -26,13 +26,13 @@ Build each step on the preceding work. The right column is evidence to collect, 
 
 ## The wheel that went ahead
 
-Prove one complete route before multiplying it. Put a three-wheeled cart where it can be found from either direction. Tracks lead downhill. A resident remembers a sound, Sasha can pick up a trail and different schools can reveal or arrest the wheel. A crafted or purchased spare works too. Recover the original in the optional cooper’s yard. The through road stays safe.
+[Jemima’s delivery](../guide/wheel.md) in 1.64 goes from Windmere to Vico’s stall in Brindlewick. Players can find it from either end of the road without choosing a story. The reeds, Sasha, Ama, three schools, a packing case, a bought spare and a signed practice yard all lead back to one axle. The road stays safe.
 
-Walk with the merchant or arrive first. Show the delivery at an existing shop, let the smith notice it and offer a later commission. One repair reward, one cart, one merchant. Test leaving before speaking, solving first, declining, returning after fast travel, a conflicting story, a failed save, mid-search and in-transit reloads, arrival in either order, duplicate claims and a return without Sasha or spells.
+Use [one clock and one receipt](../architecture/simulation.md#a-delivery-on-the-road). At the stall distinguish waiting from unloading. Only the latter pays. Talla’s hooks let the buckets stay behind as a working instrument. Carry the [return cases](../archive/releases/1.64.md) into the next visit. Weather can reveal the smaller cups without gating the delivery.
 
 Later, bells turn up in an orchard and an inn receives hinges. A letter dated tomorrow leads to a missed meeting. Trace sightings to the bad night, then compare an older survey with what the roads serve today. The route remembers *addresses*, not the cause of the long night. Keep the stakes local. A fast public crossing and a sheltered road maintained by neighbors both cost somebody something. Change actual traffic, stalls and greetings. Walk the last letter to its door. Leave the goose some credit.
 
-Open decisions include the merchant and destination, the missing friend, the old survey’s keeper and the final route choices. Check names and foreknowledge against [the campaign](../lore/campaign.md), the riders, the Far Shore and Veska before casting. For each return, record who knows, what changed, what happens without the player and what an ordinary traveler can still do.
+Open decisions include the missing friend, the old survey’s keeper and the final route choices. Check names and foreknowledge against [the campaign](../lore/campaign.md), the riders, the Far Shore and Veska before casting. For each return, record who knows, what changed, what happens without the player and what an ordinary traveler can still do.
 
 ## Seven things to prove together
 

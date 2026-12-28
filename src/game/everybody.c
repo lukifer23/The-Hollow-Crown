@@ -18,6 +18,8 @@ bool folkMet(const Save *p, int k) {
     if (bit(p->folkMet, k))
         return true;
     switch (f->site) {
+    case JEMIMA_CART:
+        return p->wheel & MET_JEMIMA;
     case VESKA:
         return p->audience & MET_VESKA;
     case MALKA:
@@ -129,6 +131,8 @@ int folkSite(const Save *p, int k) {
     if ((unsigned)k >= FOLK_PAGES)
         return -1;
     int home = everybody[k].site;
+    if (home == JEMIMA_CART && (p->wheel & ON_AXLE))
+        return BUCKET_STALL;
     int dragon = home == PARCEL ? KIND_PARCEL : home == SCORCH ? KIND_NAN
                  : home >= RUSTY && home <= SLEET ? KIND_RUSTY + home - RUSTY : -1;
     if (dragon >= 0 && kindSiteOpen(p, KIND_SIT + dragon))
@@ -262,6 +266,8 @@ static void greet(Game *g, int k) {
 // changes nothing else. The next save picks it up.
 void sayHello(Game *g, int site) {
     int first = -1;
+    if (site == BUCKET_STALL && cartAge(g->p.wheel) == CART_TICKS)
+        site = JEMIMA_CART;
     site = kindFolk(site); // It's the same dragon, wherever they've got to
     if ((site == GARDEN_MATE || site == INDOOR_MATE || site == WALK_MATE) && partnerOf(&g->p) >= 0)
         site = JUNIPER + partnerOf(&g->p);

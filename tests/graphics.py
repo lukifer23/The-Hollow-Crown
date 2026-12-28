@@ -17,6 +17,10 @@ tekko = sys.argv[1:] == ["--tekko"]
 if tekko or sys.argv[1:] == ["--presentation"]:
     from presentation import Presentation
     presentation = Presentation(joints=tekko)
+    if tekko and os.environ.get("CROWN_KEEP_SHOTS"):
+        folder = Path(tempfile.mkdtemp(prefix="stills.", dir="build"))
+        print("Keeping review pictures in", folder, flush=True)
+        presentation.keep_shots(os.environ["CROWN_KEEP_SHOTS"], folder)
     capture = presentation.capture
 elif sys.argv[1:] and sys.argv[1:] != ["--presets"]:
     raise SystemExit("Usage: graphics.py [--tekko|--presentation|--presets]")
@@ -1287,7 +1291,8 @@ red_house = house_views + ("malkaPoints armOfBrass useYourCuff restHere goldenVa
                            "reflectedHand upperCatch gloveOff beforeTheLamps nubOutside nubSky "
                            "lampsForNub allEightyTwo hollowForge aSafeRetreat emptyHand aSmallSpring "
                            "lanternRail aRingOfLight standFast twoBrightHands thinBoards secondWatch "
-                           "winterGate beetleBoots orchardInWinter allEightyThree").split()
+                           "winterGate beetleBoots orchardInWinter allEightyThree "
+                           "bucketBill readTheRut aWheelAhead allEightyFour").split()
 walk_views = relay_views + ("queenOnTheWalk circleInThePane keeperOfTheLastFire herBareHand unlitPane "
                             "lightTheLoft boyAtTheSill whoseHouse fromTheAbbey showThePipe countAgain "
                             "windowSun allEightyOne").split()
@@ -4098,6 +4103,58 @@ def check_watchfire(covered, red_rail):
     print("PASS the two watches, an extra passenger, a paper courier, the empty armor and 83 stories")
 
 
+def check_delivery(pail, book):
+    def mint(r, g, b):
+        return r < 155 and g > 195 and b > 170
+
+    def warm(r, g, b):
+        return r > 208 and g > 191 and b > 142
+
+    def post(r, g, b):
+        return r > 160 and g < 119 and b < 94 and r - g > 70
+
+    def blue(r, g, b):
+        return b > 74 and g > 65 and b > r + 29 and g > r + 23
+
+    # A stranger's first approach, with no notice. Red yard posts,
+    # then a paper portrait and the same face at both ends of the walk.
+    least(pail, "downTheTrack", (365, 188, 461, 286), blue, 420)
+    least(pail, "downTheTrack", (365, 188, 461, 286), post, 716)
+    for x in (148, 305):
+        least(pail, "yardWarning", (x, 216, x + 37, 280), post, 321)
+    least(pail, "yardWarning", (187, 400, 454, 439), new_metal, 934)
+    face = pail["meetJemima"].crop((32, 95, 280, 311)).tobytes()
+    least(pail, "meetJemima", (97, 203, 207, 302), blue, 1590)
+    for name in ("fitAndFollow", "bucketArrival"):
+        assert pail[name].crop((24, 66, 272, 282)).tobytes() == face, name
+    least(pail, "meetJemima", (324, 233, 590, 261), new_metal, 620)
+    least(pail, "meetJemima", (323, 277, 566, 302), warm, 380)
+    least(pail, "fitAndFollow", (266, 430, 439, 467), mint, 210)
+
+    least(pail, "rivetLock", (271, 140, 374, 169), warm, 197)
+    least(pail, "offThePost", (441, 211, 528, 270), mint, 260)
+    least(pail, "offThePost", (280, 278, 363, 341), new_metal, 739)
+    least(pail, "loosePin", (285, 140, 355, 164), mint, 96)
+    least(pail, "loosePin", (301, 173, 340, 216), mint, 68)
+    # The stall is empty on arrival. The cart appears before payment.
+    crates = (325, 191, 375, 260)
+    least(pail, "bucketArrival", crates, post, 176)
+    assert pixels_in(pail["firstToMarket"], crates, post) < 48
+    least(pail, "bucketPay", (397, 373, 530, 410), new_metal, 195)
+    for y in (165, 223, 282):
+        least(pail, "threePails", (259, y - 18, 301, y + 22), new_metal, 205)
+    least(pail, "singingStall", (213, 407, 442, 439), new_metal, 370)
+    least(book, "readTheRut", (30, 290, 595, 376), warm, 1850)
+    least(book, "aWheelAhead", (281, 193, 367, 285), new_metal, 1090)
+    least(book, "allEightyFour", (72, 302, 379, 339), new_metal, 970)
+    assert book["allEightyFour"].tobytes() != book["allEightyThree"].tobytes()
+    print("PASS Jemima, the three posts, the delivery, a rain chain and 84 stories")
+
+
+delivery = capture("threeWheels downTheTrack meetJemima yardWarning coopersRail rivetLock offThePost loosePin "
+                   "rivetWon fitAndFollow bucketRoad firstToMarket bucketArrival bucketPay smithsHooks threePails singingStall".split(),
+                   route="build/pail.txt", index="build/pail-points.txt", width=480, verify=True)
+check_delivery(delivery, red_rail)
 check_watchfire(covered, red_rail)
 if presentation is not None:
     presentation.finish()

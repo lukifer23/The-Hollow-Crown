@@ -713,7 +713,37 @@ static void ringTo(int from, int to) {
     }
     press(A);
 }
+static void passTheDelivery(void) {
+    // Through two actual waybell screens and a restart while she walks.
+    Save p = everywhere;
+    int field = farStopOf(FIELD), mill = farStopOf(WINDMERE);
+    p.area = WINDMERE;
+    p.x = sites[bellSite(mill)].x;
+    p.z = sites[bellSite(mill)].z;
+    p.tracked = Q_WHEEL;
+    p.wheel = MET_JEMIMA | (LIFT_RIM * RIM_UNIT) | ON_AXLE | (23 * CART_UNIT);
+    assert(valid(&p));
+    resume(&g, p);
+    ringTo(mill, field);
+    assert(g.p.area == FIELD && cartAge(g.p.wheel) < CART_TICKS);
+    assert(goal(&g)->site == BUCKET_STALL && wheelStands(&g, BUCKET_STALL));
+    unsigned travel = g.p.wheel;
+    int now = g.p.clock;
+    resumeTrip();
+    // Continuing releases A for one simulation tick.
+    assert(g.p.clock == (now + 1) % DAY_TICKS && g.p.wheel == travel + CART_UNIT);
+    assert(g.p.tracked == Q_WHEEL && goal(&g)->site == BUCKET_STALL);
+    ringTo(field, mill);
+    assert(g.p.area == WINDMERE && !wheelStands(&g, JEMIMA_CART) && goal(&g)->site == WIND_BACK);
+    passTime(&g.p, CART_TICKS);
+    ringTo(mill, field);
+    assert(cartAge(g.p.wheel) == CART_TICKS && !(g.p.wheel & GOODS_IN));
+    assert(g.p.xp == p.xp && g.p.gold == p.gold && goal(&g)->site == BUCKET_STALL);
+    assert(!completed(&g.p, Q_WHEEL) && valid(&g.p));
+}
+
 void waybellChecks(void) {
+    passTheDelivery();
     assert(WAYBELL_LAST - WAYBELL + 1 == FAR_STOPS && SITES == LAST_SITE + 1);
     for (int i = 0; i < FAR_STOPS; i++) {
         const Site *s = sites + bellSite(i);

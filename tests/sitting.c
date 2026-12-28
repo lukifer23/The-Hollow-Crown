@@ -270,6 +270,7 @@ bool __wrap_frame(Game *g) {
         {"maud", MAUD, .day = 1},
         {"cress", CRESS, .day = 1}, {"pinda", PINDA, .day = 1}, {"tavi", TAVI, .day = 1},
         {"netty", NETTY, .day = 1}, {"venn", VENN, .day = 1}, {"hester", HESTER, .day = 1},
+        {"jemima", JEMIMA_CART, .day = 1},
         {"veska", VESKA, .day = 1},
         {"malka", MALKA, .day = 1}, {"rusk", RUSK_PORTER, .day = 1},
         {"sivren", SIVREN, .day = 1}, {"mince", MINCE, 0, {5.5f, 1.206f, -4.557f}, .83f, .81f, -.43f, 1},

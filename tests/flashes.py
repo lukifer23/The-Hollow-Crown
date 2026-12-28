@@ -28,9 +28,20 @@ for i, name in enumerate(sorted(names)):
     frames = ticks // 2
     with tempfile.TemporaryDirectory() as folder:
         env = dict(os.environ, LOOK=str(interval), SDL_VIDEODRIVER="offscreen", SDL_AUDIODRIVER="dummy")
+        env.pop("CROWN_FLASH_AT", None)
+        if name == "odyssey":
+            # Just before the fourth star rises the teapot handle fills
+            # the foreground. Keep that view even when earlier walks move.
+            points = Path("build/odyssey-points.txt").read_text()
+            end, = re.findall(r"^allFour (\d+) ", points, re.M)
+            handle = int(end) - 121
+            assert 0 < handle < frames - 1
+            env["CROWN_FLASH_AT"] = str(handle)
         run = subprocess.run(["build/twice", "--hidden", "--width", "480", "--bench", folder + "/a.csv", "--trace", str(trace), "--frames", str(frames)],
                              env=env, capture_output=True, text=True)
     assert run.returncode == 0, (name, run.stderr[-600:])
+    if name == "odyssey":
+        assert run.stdout.splitlines().count(f"Also inspected frame {handle}") == 1
     summary, = re.findall(r"^Checked flashes (\d+) frames (\d+) looks (\d+) followups (\d+) sources$", run.stdout, re.M)
     count, inspected, again, measured = map(int, summary)
     assert count == frames and measured <= again <= inspected and inspected + again <= count, (name, summary)

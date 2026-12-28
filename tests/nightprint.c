@@ -302,6 +302,7 @@ void skyFromHome(bool all) {
         addPage(&open, Q_THURSDAY);
         assert(!g.p.passage);
         addPage(&open, Q_VOYAGE);
+        addPage(&open, Q_WHEEL);
         assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_KNOCK &&
                samePages(g.index.missing, open));
         mark("allThirtyFive");

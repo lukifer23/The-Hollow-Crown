@@ -7,6 +7,7 @@
 //
 // LOOK is how many frames to wait between looks. PICTURES is a folder for the
 // worst ones, with the flashing in pink.
+// CROWN_FLASH_AT adds a known trouble spot between the regular samples.
 #include "interface.h"
 #include "country.h"
 #include "dungeon.h"
@@ -329,19 +330,24 @@ static int look(Game *g, int frameNumber, bool sure) {
     return n;
 }
 bool __wrap_frame(Game *g) {
-    static int every, again;
+    static int every, again, extra = -1;
     if (!every) {
         every = getenv("LOOK") ? atoi(getenv("LOOK")) : 30;
         if (every < 1 || atexit(report))
             abort();
         checkFilter();
+        const char *at = getenv("CROWN_FLASH_AT");
+        if (at)
+            extra = atoi(at);
     }
     extern bool intermediate;
-    bool inspect = g->page > CREATE && (again || number % every == 0);
+    bool inspect = g->page > CREATE && (again || number == extra || number % every == 0);
     if (inspect)
         intermediate = false;
     bool drawn = __real_frame(g);
     if (drawn && inspect) {
+        if (number == extra)
+            printf("Also inspected frame %d\n", number);
         // A far tree can change its shape in this very frame, and that's once.
         // Something that flashes is still doing it in the next.
         if (again)

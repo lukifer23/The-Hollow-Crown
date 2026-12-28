@@ -999,6 +999,12 @@ const Site sites[SITES] = {
     [TIDE_BELL] = {TRESTLE, 0, 6.5f, 0xffda6d, "Tide bell  /  Change the tide", ""},
     [BUNTING] = {TRESTLE, -16.5f, 12.1f, 0xfb8088, "Red thread  /  Free scraps", ""},
     [SHIP_NAMES] = {TRESTLE, 0, 18.3f, 0xffdea4, "Boat on the stocks", ""},
+    [JEMIMA_CART] = {WINDMERE, 35, 15, 0xf9c356, "Jemima  /  Three wheels", ""},
+    [BENT_RUT] = {WINDMERE, 28.5f, 12.5f, 0xf8ce82, "Read the split track", ""},
+    [MILL_RIM] = {WINDMERE, 22, 10, 0xe38330, "Lift the wheel", ""},
+    [HOOP_SIGN] = {WINDMERE, 29, 7, 0xd74036, "Danger  /  Cooper's yard", ""},
+    [RAIN_CUPS] = {WINDMERE, 18, 9.6f, 0x6ddfef, "Listen to the rain", ""},
+    [BUCKET_STALL] = {FIELD, 1.8f, -7.8f, 0xf9c356, "Jemima's pitch", ""},
     [WEST_FLUE] = {FIRST_FURNACE, -9.16f, 10.25f, 0xfab16a, "Up the chimney  /  Palace", ""},
     [BRASS_CRADLE] = {RELAY_ROOM, 5.82f, 6.39f, 0xfab16a, "Cradle  /  Palace", ""},
     [FLUE_OUT] = {WINTER_COURT, -5.72f, -14.75f, 0xfab16a, "Down to the works", ""},
@@ -2102,6 +2108,13 @@ Site liveSite(const Game *g, int id) {
     static const char *const within[PARLORS] = {"Into the white windmill", "Into the Sock Mill", "Into the Crumb Bakery", "Into the lute maker's", "Into Raincoat Row", "Into the bookbinder's",
                                                 "Into the Three Buckets", "Into the Knock-Knock House"};
     Site s = siteNow(g, id);
+    if (g && id == JEMIMA_CART && rimFrom(g->p.wheel))
+        s.name = "Fit the wheel";
+    if (g && id == BUCKET_STALL)
+        s.name = cartAge(g->p.wheel) < CART_TICKS ? "Wait for Jemima" :
+                 !(g->p.wheel & GOODS_IN) ? "Help Jemima unload" :
+                 (g->p.wheel & (WATER_MUSIC | TALLA_ORDER)) == TALLA_ORDER ? "Hang the buckets" :
+                 "Jemima  /  Buckets";
     if (g && id == DIVER_JETTY && rillWaiting(&g->p))
         s.name = RILL_TICKET_GOAL;
     if (g && id >= WEST_FLUE && id <= BREAD_STOOL) {

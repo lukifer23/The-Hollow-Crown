@@ -10,7 +10,7 @@ void spotCard(const Game *g, int site, int x, int y, int left, int top) {
     // Palace doors, gears and the bakery stool acquire new uses.
     // Keep their local and remote cards in step with the A prompt.
     bool ticket = site == DIVER_JETTY && rillWaiting(&g->p);
-    const char *title = ticket || (site >= WEST_FLUE && site <= BREAD_STOOL) ? s.name : sites[site].name;
+    const char *title = ticket || site >= WEST_FLUE ? s.name : sites[site].name;
     bool danger = strstr(title, "Danger");
     icon(x - 15, y - 29, 30, I_PIN, INK);
     icon(x - 13, y - 27, 26, I_PIN, danger ? RUST : GOLD);

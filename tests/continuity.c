@@ -530,6 +530,8 @@ static void foxSideTrip(void) {
                 t.p.placesRead |= 1 << SHAREHOUSE;
             if (id == Q_FLEET)
                 t.p.works |= DRIFT_LIFTED | BOTH_SEALS | ROLL_READ | OSIER_FLOW;
+            if (id == Q_WHEEL)
+                t.p.leads = onePage(id); // Copied from the board before seeing the cart
             // The traveler left the tracked story to fly over Blackroot.
             // Set prerequisites above, never the location of the petal.
             assert(t.p.area == BLACKROOT);

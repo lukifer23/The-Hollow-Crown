@@ -31,6 +31,7 @@ int caseNotice(void) {
         (g.p.furnace & WHEEL_BITS) && !g.p.audience,
         (g.p.audience & OATH_MADE) && !g.p.palace,
         (g.p.palace & DAWN_PLATE) && !g.p.watchfire && !g.p.whiteTrip,
+        !(g.p.wheel & (MET_JEMIMA | BENT_RUSH | HEARD_SPIN | RIM_KIND)),
     };
     _Static_assert(COUNT(expected) == QUEST_COUNT-Q_CASE, "Check new invitations on the old notice boards");
     int end = g.index.count;

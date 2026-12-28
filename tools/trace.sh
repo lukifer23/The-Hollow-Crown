@@ -49,27 +49,42 @@ if (( verify )); then
     echo "No complete recording set for this producer. Run make trace first." >&2
     exit 1
 fi
-runJourneyCase start "$d/start.record" build/adventure "$d" start route
-runJourneyCase finish "$d/finish.record" build/adventure "$d" finish route
+# As in tests/run.sh, give the synthetic banks a short-lived directory
+# under TMPDIR. Keep real save calls and reloads. Only the two products
+# of each recording need to cross onto the build filesystem.
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch" "$d"' EXIT
+runJourneyCase start "$scratch/start.record" build/adventure "$scratch" start route
+runJourneyCase finish "$scratch/finish.record" build/adventure "$scratch" finish route
 # Every route has its own folder, so four can be recorded at a time. One that
 # fails stops the script before anything is moved into place.
 record() {
-    mkdir "$d/$1"
-    runJourneyCase "$1" "$d/$1.record" build/adventure "$d/$1" "$1" route
+    mkdir "$scratch/$1"
+    runJourneyCase "$1" "$scratch/$1.record" build/adventure "$scratch/$1" "$1" route
 }
 export -f record runJourneyCase
-export d
+export scratch
 printf '%s\n' "${routes[@]}" | xargs -P "${JOBS:-4}" -I{} bash -euc 'record {}'
 # A duplicate label in the long trip used to survive until the picture
 # tests. Read each index with the consumer before publishing any pair.
-python3 - "$d" "${routes[@]}" <<'CHECK'
+python3 - "$scratch" "$d" "${routes[@]}" <<'CHECK'
 from pathlib import Path
 import sys
 sys.path.insert(0, "tools")
 from tour import markers
-root = Path(sys.argv[1])
-for entry in ["", *sys.argv[2:]]:
-    markers(root / entry / "points.txt")
+source, stage = map(Path, sys.argv[1:3])
+for entry in ["", *sys.argv[3:]]:
+    folder = stage / entry
+    if entry:
+        folder.mkdir()
+    for name in ("route", "points.txt"):
+        data = (source / entry / name).read_bytes()
+        dest = folder / name
+        with dest.open("xb") as out:
+            out.write(data)
+        if not data or dest.read_bytes() != data:
+            raise ValueError(f"Incomplete recording {entry}/{name}")
+    markers(folder / "points.txt")
 CHECK
 mv "$d/route" build/adventure.txt
 mv "$d/points.txt" build/points.txt

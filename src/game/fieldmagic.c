@@ -49,6 +49,8 @@ void fieldMagic(Game *g, int hand) {
     unsigned k = p->school;
     if (!handLearned(k, hand))
         return;
+    if (!c->spark)
+        stillRim(g, hand);
     if (hand == ICE_HAND) {
         c->ice = 38;
         if (canCool(g) && c->vent != VENT_LIT) {
@@ -144,7 +146,7 @@ void castGrowing(Game *g) {
              k & PAN_LESSON ? "The pip wants Glow here first" : "Try Tuck's mirrors in Hushwater");
         return;
     }
-    if (longArm && !apple && !bed) {
+    if (longArm && !apple && !bed && !rimTarget(g, GREEN_HAND)) {
         int n = 0;
         while (n < ENCOUNTERS && !rootTarget(g, n, 6.4f))
             n++;

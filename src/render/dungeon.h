@@ -66,6 +66,7 @@ void bigRoom(void);
 void backYard(void);
 void bigRoomScene(const Game *g);
 void backYardScene(const Game *g);
+void roadside(const Game *g);
 void petsAlong(const Game *g, float face, bool riding); // Straight after you are drawn
 void warmRock(const Game *g);
 bool petCamera(const Game *g);

@@ -14,12 +14,24 @@ from PIL import Image
 import presentation
 import scene_report
 import field_report
+import segment
 import motion
 import release
 from viewplan import refused
 import tour
 import visibility
 import weight
+
+
+def test_stretches():
+    points = "leave 27\ngate 60\nriver 83\nend 107\nhome 114"
+    assert segment.spans(points, "leave", "gate+2", ["river:home"], 115) == {
+        "leave": (27, 63), "river": (83, 115)}
+    for extra in ["river", "river:unknown", "leave:gate", "../bad:gate",
+                  "river:gate", "gate:river+-2", "end:home+1"]:
+        refused(ValueError, segment.spans, points, "leave", "gate", [extra], 115)
+    refused(ValueError, segment.spans, points + "\ngate 61", "leave", "gate", [], 115)
+    refused(ValueError, segment.spans, points, "leave", "gate", ["end:home"] * 8, 115)
 
 
 def test_field_pairs():
@@ -135,11 +147,18 @@ def test_share():
         mock(patch.dict(visibility.views, {"lane": ["roof"]}, clear=True))
         full = mock(patch.object(visibility, "capture", return_value={"roof": frame}))
         suite = presentation.Presentation()
+        directory = Path(mock(tempfile.TemporaryDirectory()))
+        for invalid in ("lane/../bend", "lane/", "other/bend", "lane/roof lane/roof"):
+            refused(ValueError, presentation.Presentation().keep_shots, invalid, directory)
+        suite.keep_shots("lane/bend lane/roof", directory)
         samples, writes = [], []
         args = dict(route=str(path), index="build/lane-points.txt", verify=True)
         result = suite.capture(["bend"], **args, metrics=lambda rows: samples.extend(rows),
                                save_times=lambda _, log: writes.append(log.read_text()))
         suite.finish()
+        for name in ("bend", "roof"):
+            with Image.open(directory / f"lane-{name}.png") as saved:
+                assert saved.tobytes() == frame.tobytes() and saved.size == frame.size
         assert len(checked) == 1 and checked[0].count("--snap") == 2
         assert result.keys() == {"bend"} and suite.done == {"lane": 2} and suite.shared == 4
         assert samples == [{"area": "12"}, {"area": "14"}] and writes == ["durable"]
@@ -588,6 +607,7 @@ if __name__ == "__main__":
     test_early_warning()
     test_frames()
     test_scene_pairs()
+    test_stretches()
     test_field_pairs()
     test_share()
     test_motion()
