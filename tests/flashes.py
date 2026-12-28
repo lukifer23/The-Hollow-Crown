@@ -19,6 +19,12 @@ names = Path("tests/routes.txt").read_text().split() + ["adventure", "visor"]
 failed = looks = confirmations = sources = total = omitted = 0
 interval = int(os.environ.get("LOOK", "60"))
 assert 0 < interval <= 2147483647 and parts > 0
+# Anchor these to the walk, including when a new chapter shifts the grid.
+# The Flying Teapot's handle, the cottage boards and the West Yard door.
+pins = {
+    "odyssey": [("allFour", -121, "The Starless Isles"), ("herbsHome", 15, "Hillside cottage")],
+    "yard": [("outToBrock", -45, "The West Yard")],
+}
 for i, name in enumerate(sorted(names)):
     if i % parts != part % parts:
         continue
@@ -29,19 +35,21 @@ for i, name in enumerate(sorted(names)):
     with tempfile.TemporaryDirectory() as folder:
         env = dict(os.environ, LOOK=str(interval), SDL_VIDEODRIVER="offscreen", SDL_AUDIODRIVER="dummy")
         env.pop("CROWN_FLASH_AT", None)
-        if name == "odyssey":
-            # Just before the fourth star rises the teapot handle fills
-            # the foreground. Keep that view even when earlier walks move.
-            points = Path("build/odyssey-points.txt").read_text()
-            end, = re.findall(r"^allFour (\d+) ", points, re.M)
-            handle = int(end) - 121
-            assert 0 < handle < frames - 1
-            env["CROWN_FLASH_AT"] = str(handle)
+        expected = []
+        if name in pins:
+            points = Path(f"build/{name}-points.txt").read_text()
+            for anchor, offset, room in pins[name]:
+                point, = re.findall(rf"^{anchor} (\d+) ", points, re.M)
+                tick = int(point) + offset
+                assert 0 < tick < frames - 1, (name, anchor)
+                expected.append((tick, room))
+            expected.sort()
+            env["CROWN_FLASH_AT"] = ",".join(str(k) for k, _ in expected)
         run = subprocess.run(["build/twice", "--hidden", "--width", "480", "--bench", folder + "/a.csv", "--trace", str(trace), "--frames", str(frames)],
                              env=env, capture_output=True, text=True)
     assert run.returncode == 0, (name, run.stderr[-600:])
-    if name == "odyssey":
-        assert run.stdout.splitlines().count(f"Also inspected frame {handle}") == 1
+    seen = [(int(k), room) for k, room in re.findall(r"^Also inspected frame (\d+) in (.+)$", run.stdout, re.M)]
+    assert seen == expected, (name, seen, expected)
     summary, = re.findall(r"^Checked flashes (\d+) frames (\d+) looks (\d+) followups (\d+) sources$", run.stdout, re.M)
     count, inspected, again, measured = map(int, summary)
     assert count == frames and measured <= again <= inspected and inspected + again <= count, (name, summary)

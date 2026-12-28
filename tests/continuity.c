@@ -530,6 +530,8 @@ static void foxSideTrip(void) {
                 t.p.placesRead |= 1 << SHAREHOUSE;
             if (id == Q_FLEET)
                 t.p.works |= DRIFT_LIFTED | BOTH_SEALS | ROLL_READ | OSIER_FLOW;
+            if (id == Q_TEETH)
+                t.p.leads = onePage(id); // Len's invitation before the gate
             if (id == Q_WHEEL)
                 t.p.leads = onePage(id); // Copied from the board before seeing the cart
             if (id == Q_LID) {

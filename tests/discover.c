@@ -158,6 +158,8 @@ int leadsTo(int site) {
             upTheTower(&p);
         if (site == PEAR_DOOR || site == PEAR_OUT)
             supperVisitFixture(&p, p.area);
+        if (site == DROVE_SIGN || p.area == TOOTH_GAP)
+            p.drove = DROVE_HEARD; // The first A reads the sign. Whistle walks both presses.
         if (site == STEP_HORN) {
             gardenVisit(&p);
             p.quay = CASE_BEGUN | 63u*CASE_NOTE | QUAY_LINKS | HOUSE_THEORY | RED_THREAD | NAMES_DRY | NAME_PROW;
@@ -251,9 +253,11 @@ void worldMapChecks(void) {
     assert(farStopOf(WEIGH_HOUSE)==MAP_VALE);
     assert(farStopOf(DRILL_YARD) == MAP_OWLHOLD);
     assert(farStopOf(WEST_ROOM) == MAP_CITY);
+    assert(farStopOf(TOOTH_GAP) == MAP_VALE);
+    assert(leadsTo(DROVE_SIGN) == TOOTH_GAP && leadsTo(DROVE_OUT) == FIELD);
     // Every room belongs somewhere.
     for (int a = OWLHOLD; a < AREAS; a++)
-        assert((farStopOf(a) == MAP_VALE) == (houseOf(a) >= 0 || ownRoom(a) || a == SNOW_FAIR || a == SHED_ROOM || a == HOP_HILL || a == SORTING_ROOM || a == OLD_ROAD || a == WARM_ROCK || a == AIRING || a == REED_LOFT || a == DRAGON_HOUSE || a == WEIGH_HOUSE || a == SHIP_DECK || a == GALLEY || a == TALLRAIN || a == SUNDRIFT || a == UNDERGLASS || a == TRESTLE || a == FARSTEP || a == PEAR_YARD || (callOf(a) >= 0 && callTown(callOf(a)) == FIELD)));
+        assert((farStopOf(a) == MAP_VALE) == (houseOf(a) >= 0 || ownRoom(a) || a == SNOW_FAIR || a == SHED_ROOM || a == HOP_HILL || a == SORTING_ROOM || a == OLD_ROAD || a == WARM_ROCK || a == AIRING || a == REED_LOFT || a == DRAGON_HOUSE || a == WEIGH_HOUSE || a == SHIP_DECK || a == GALLEY || a == TALLRAIN || a == SUNDRIFT || a == UNDERGLASS || a == TRESTLE || a == FARSTEP || a == PEAR_YARD || a == TOOTH_GAP || (callOf(a) >= 0 && callTown(callOf(a)) == FIELD)));
     needleWalks();
 
     // Open it from the pause menu, choose King's Rest, and follow.
@@ -1009,6 +1013,17 @@ static void stepsAgree(Save p, int *stories) {
                 assert(at == OSIER_TOWN && star == OSIER_TOWN && t->site == DIVER_JETTY);
                 break;
             }
+            if (quest == Q_TEETH && !(p.drove & DROVE_HEARD)) {
+                // The first A is a conversation in the village. Only
+                // after it can this door be treated as a passage.
+                assert(at == FIELD && star == FIELD && t->site == DROVE_SIGN && step->site == DROVE_SIGN);
+                assert(droveVisit(&g, DROVE_SIGN) && g.p.area == FIELD && g.p.drove == DROVE_HEARD);
+                assert(questStep(&g, quest)->site == DROVE_SIGN);
+                int after = -1;
+                const Task *inside = journeysEnd(&g, quest, &after);
+                assert(inside && inside->site == WIND_REED && after == TOOTH_GAP);
+                break;
+            }
             if (quest == Q_ASHBANK && ashOpen(&p) && !p.ashbank && step->site == WHITE_ARCH) {
                 assert(at == EMBERFALL && star == EMBERFALL && t->site == WHITE_ARCH);
                 assert(wayTo(step->site) == ASHBANK);
@@ -1088,6 +1103,11 @@ static void waysFromEverywhere(Save p, int *asked) {
         }
         g.p.area = area;
         g.page = PLAY;
+        if (area == TOOTH_GAP) {
+            // Crossing the gate requires reading the sign on the village side.
+            g.p.drove |= DROVE_HEARD;
+            assert(validDrove(&g.p));
+        }
         // Nobody's in an old room without having begun the story that opens it.
         // The later ones can be open anywhere.
         for (int quest = outside(area) || area >= OWLHOLD ? 0 : Q_KNOCK; quest < QUEST_COUNT; quest++) {
@@ -1142,6 +1162,8 @@ static Save mapVisit(int area) {
     }
     if (area == PEAR_YARD)
         supperVisitFixture(&p, area);
+    if (area == TOOTH_GAP)
+        p.drove = DROVE_HEARD;
     if (area == DRILL_YARD)
         p.trials = YARD_ENTERED;
     return p;

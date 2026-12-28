@@ -73,10 +73,11 @@ check-sanitized: trace build/sanitize
 	bash tests/run.sh build/sanitize
 
 ifneq ($(filter check-release,$(MAKECMDGOALS)),)
-# A failed native survey is cheap to repair before committing the long
-# playback jobs. .WAIT alone orders them but -k could still launch them.
-# Preserve every independent check and never promote a partial run.
-emulate check-pictures check-flashes check-sanitized check-nosy check-battered check-mash: | check-native check-reading
+# A single overlong notice changes the game and its recordings when
+# repaired. Get every early result before tying up the long replays.
+# .WAIT orders them but -k alone still runs after a failed prerequisite.
+release_screen := check-words check-folio check-board check-native check-reading
+emulate check-pictures check-flashes check-sanitized check-nosy check-battered check-mash: | $(release_screen)
 # Standalone check-package still inspects an existing archive.
 check-package: package
 # Let make own the pool. Bound the few scripts which have pools of their

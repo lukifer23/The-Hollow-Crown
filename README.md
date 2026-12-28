@@ -16,11 +16,11 @@ The bellkeeper has been waiting his whole life for this morning. Ask him what wo
 |---|---|---|
 | ![A dragon and rider following a red kite above the mountains](docs/shots/crosswinds/aRedBow.jpg) | ![A clockwork fox on Bobbin’s workbench](docs/shots/pockets/restOfMe.png) | ![Rattlefin sweeps the boards in the drowned theater](docs/shots/footlights/aFanOfReeds.png) |
 
-Follow **85 stories** and meet **156 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The main stories have peaceful ways through. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
+Follow **86 stories** and meet **156 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The main stories have peaceful ways through. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
 
 ## What's new
 
-**1.65 · Everybody Has Somewhere to Be.** Who keeps the cook’s soup hot? Pip has a plan. Jemima has thirteen lids for twelve buckets. Spend [a day in Brindlewick](docs/gallery/setting.md), try a little engineering with a brass duck and come back to the Copper Kettle at supper. [How to help](docs/guide/wheel.md#one-more-setting)
+**1.66 · Teeth in the Tall Grass.** Len hasn’t slept. The sheep have slept beautifully. Follow a howl west of Reed’s lamp, work out what the three iron shepherds are passing between them or bring the flock through without drawing a blade. [See both routes](docs/gallery/tooth.md) · [Visit the Tooth Gate](docs/guide/wheel.md#the-tooth-gate)
 
 **1.62 · The Whole Road Again.** Went out to help a friend and spent a week fishing instead? Press **Start → R2** for [What was I doing?](docs/guide/starting.md#lost-your-place) Follow your own pin across a save, pick how much help you'd like and [go looking for Reed](docs/gallery/compass.md).
 

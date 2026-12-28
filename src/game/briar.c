@@ -46,6 +46,8 @@ bool heavyBlow(const Game *g, int n) {
 
 // Nothing comes over the gold line to you, so nothing of yours goes over to them.
 bool behindLine(const Game *g, int n) {
+    if (watchFoe(n))
+        return !inDanger(&g->p);
     float z;
     return (briarFoe(n) || wildFoe(n) || courtFoe(n) || cellarFoe(n) || workFoe(n) || deepFoe(n) || lookFoe(n) || armorFoe(n) || winterFoe(n) || gullyFoe(n) || hollowFoe(n) || seaFoe(n) || hallFoe(n) || ballFoe(n) || dustFoe(n) || hushFoe(n)) && lineAt(g->p.area, &z) && g->p.z < z;
 }

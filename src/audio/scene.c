@@ -438,6 +438,10 @@ Soundscape listenTo(const Game *g) {
         s.water = .34f + .12f * clamp((p->z + 12) / 20, 0, 1);
         s.birds = .4f;
         s.wind = .05f;
+    } else if (a == TOOTH_GAP) {
+        s.theme = p->drove & (DROVE_PIN | DROVE_SILENT) ? M_GULLY : M_TIPTOE;
+        s.wind = .42f;
+        s.fire = .36f * nearSound(p, 4.28f, -15.1f, 5);
     } else if (a == GULLY) {
         // A tune for tiptoeing to. Once everybody's friends it's only a tune.
         s.theme = gullySettled(p) ? M_GULLY : M_TIPTOE;

@@ -76,7 +76,7 @@ static void screenWall(Frustum *f, int axis, float delta, float reach, float off
                      top * inv, delta < 0 ? -axis : axis};
 }
 
-static bool screened(const Frustum *f, const Bounds *b) {
+static bool screenedByWalls(const Frustum *f, const Bounds *b) {
     float x = b->lo.x - f->eye.x, X = b->hi.x - f->eye.x;
     float z = b->lo.z - f->eye.z, Z = b->hi.z - f->eye.z;
     float y = b->lo.y - f->eye.y, Y = b->hi.y - f->eye.y;
@@ -172,7 +172,7 @@ bool inFrustum(const Frustum *f, const Bounds *b) {
         if (n.x * x + n.y * y + n.z * z + f->side[i].offset < 0)
             return false;
     }
-    if (f->walls && screened(f, b)) {
+    if (f->walls && screenedByWalls(f, b)) {
         stats.wallCuts++;
         return false;
     }

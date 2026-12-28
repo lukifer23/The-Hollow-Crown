@@ -51,6 +51,7 @@ const char *questTitle(int i) {
         [Q_WINDS] = "Wings and Weather",
         [Q_AUDIENCE] = "The Audience",
         [Q_WHEEL] = "The Wheel That Went Ahead",
+        [Q_TEETH] = "The Tooth Gate",
         [Q_LID] = "One More Setting",
         [Q_WATCHFIRE] = "The Last Watchfire",
         [Q_WINTER] = "The House of Winter",
@@ -95,6 +96,12 @@ static const Task *storyStep(const Game *g, int quest) {
     static const Task doors[] = {{0, RETURN, "Leave the inn"}, {0, LEAVE, "Leave your cottage"}};
     static const Task bloom = {0, -3, "Gather a starbloom"};
     const Save *p = &g->p;
+    // Off the lane, keep other stories on the way back to town. Only an
+    // unfinished local errand may lead to a pipe or a gate in the pasture.
+    if (p->area == TOOTH_GAP) {
+        const Task *local = droveTask(p, quest);
+        return local ? local : roadTo(TOOTH_GAP, FIELD);
+    }
     if (quest >= Q_POST)
         quest = laterFirst(p, quest);
     // A finished chapter can still describe a repeat visit. Its old
@@ -454,6 +461,9 @@ const Task *goal(const Game *g) {
 }
 const char *hintFor(const Game *g, int quest) {
     const Save *p = &g->p;
+    if (p->area == TOOTH_GAP)
+        return droveTask(p, quest) ? droveHint(p, quest) :
+            "Take the arch with the bell behind the lamp. Press A to return to Brindlewick.";
     if (quest == Q_RIDE && runningCourse(p->riding))
         return !g->timed && (p->sunhart & COURIER)
                    ? "Carry on from the next gold gate. This ride won't change your best time. "

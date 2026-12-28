@@ -7,7 +7,7 @@
 //
 // LOOK is how many frames to wait between looks. PICTURES is a folder for the
 // worst ones, with the flashing in pink.
-// CROWN_FLASH_AT adds a known trouble spot between the regular samples.
+// CROWN_FLASH_AT adds known trouble spots (ascending comma-separated frames).
 #include "interface.h"
 #include "country.h"
 #include "dungeon.h"
@@ -15,6 +15,7 @@
 #include "gl.h"
 #include <SDL.h>
 #include <execinfo.h>
+#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -330,24 +331,34 @@ static int look(Game *g, int frameNumber, bool sure) {
     return n;
 }
 bool __wrap_frame(Game *g) {
-    static int every, again, extra = -1;
+    static int every, again, extra[16], count, next;
     if (!every) {
         every = getenv("LOOK") ? atoi(getenv("LOOK")) : 30;
         if (every < 1 || atexit(report))
             abort();
         checkFilter();
         const char *at = getenv("CROWN_FLASH_AT");
-        if (at)
-            extra = atoi(at);
+        while (at) {
+            char *end;
+            long k = strtol(at, &end, 10);
+            if (*at < '0' || *at > '9' || k >= INT_MAX || count == COUNT(extra) ||
+                (count && k <= extra[count - 1]) || (*end && *end != ','))
+                abort();
+            extra[count++] = (int)k;
+            at = *end ? end + 1 : NULL;
+        }
     }
     extern bool intermediate;
-    bool inspect = g->page > CREATE && (again || number == extra || number % every == 0);
+    bool pin = next < count && number == extra[next];
+    bool inspect = g->page > CREATE && (again || pin || number % every == 0);
     if (inspect)
         intermediate = false;
     bool drawn = __real_frame(g);
     if (drawn && inspect) {
-        if (number == extra)
-            printf("Also inspected frame %d\n", number);
+        if (pin) {
+            printf("Also inspected frame %d in %s\n", number, places[g->p.area].name);
+            next++;
+        }
         // A far tree can change its shape in this very frame, and that's once.
         // Something that flashes is still doing it in the next.
         if (again)

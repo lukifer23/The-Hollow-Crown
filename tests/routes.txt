@@ -148,3 +148,5 @@ pearleaf
 warmbrick
 pail
 duckling
+whistle
+hurdle

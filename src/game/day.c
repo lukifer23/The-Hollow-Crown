@@ -98,6 +98,9 @@ static void elsewhere(const Save *p, float since, Weather *w) {
         w->fog = d % 3 == 1 ? .5f * spell(since, 6, 7.5f, 9.5f, 11.5f) : 0;
         w->wind = .15f;
         break;
+    case TOOTH_GAP:
+        w->wind = .56f;
+        break;
     case GULLY:
         w->wind = d % 2 ? .75f * spell(since, 8, 10, 18, 21) : .2f;
         break;

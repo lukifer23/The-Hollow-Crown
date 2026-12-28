@@ -3,6 +3,14 @@
 #include "hoofbeat.h"
 #include "standing.h"
 
+// Two low hurdles lift from the central posts. The broad path between
+// them stays open in every state, including during a retreat.
+static bool byHurdle(const Save *p, float x, float z, float r) {
+    if (fabsf(z + 10.35f) > r + .07f || fabsf(x) < 1.88f - r || fabsf(x) > 4.15f + r)
+        return false;
+    return !(p->drove & DROVE_OPEN) || (x > 0) != !!(p->drove & DROVE_LOWER);
+}
+
 static bool besideSeat(const Save *p, float x, float z, float r) {
     const Point at = roostSeat(p);
     return fabsf(x - at.x) < .86f + r && fabsf(z - at.z) < .43f + r;
@@ -51,6 +59,8 @@ bool occupied(const Game *g,int area, float x, float z, float radius) {
 bool otherOccupants(const Game *g, int area, float x, float z, float radius) {
     if (g && area==WEIGH_HOUSE && (g->p.thirdCup&MAUD_SAFE) &&
         closeTo(x,z,g->maud.at.x,g->maud.at.z,radius+.33f))
+        return true;
+    if (g && area == TOOTH_GAP && byHurdle(&g->p, x, z, radius))
         return true;
     if (g && area == DRAGON_HOUSE && besideSeat(&g->p, x, z, radius))
         return true;
@@ -184,10 +194,11 @@ void moveTraveler(Game *g, float dx, float dz) {
     if (p->area == UNDERFAIR && (!(p->amber & FAIR_SPAN) || g->caravan.lowering) &&
         p->z + dz > -3.6f && dz > 0)
         dz = 0;
-    // These two obstructions move with the household. Apply an axis at
+    // The postwork, seat and hurdles can move. Apply an axis at
     // a time so you can slide past, and always allow a step out.
-    if ((p->area == FIELD && (p->roost & ROOST_POSTS)) || p->area == DRAGON_HOUSE) {
-        bool (*blocked)(const Save *, float, float, float) = p->area == FIELD ? roostBlock : besideSeat;
+    if ((p->area == FIELD && (p->roost & ROOST_POSTS)) || p->area == DRAGON_HOUSE || p->area == TOOTH_GAP) {
+        bool (*blocked)(const Save *, float, float, float) =
+            p->area == FIELD ? roostBlock : p->area == TOOTH_GAP ? byHurdle : besideSeat;
         if (!blocked(p, u, v, radius)) {
             if (blocked(p, u + dx, v, radius))
                 dx = 0;
@@ -247,12 +258,15 @@ float targetHeight(int kind) {
         [PAPER_DART] = .5f,  [HEADWIND] = 1.8f,
         [CANDLEWICK] = .45f,       [CHANDELIER] = 1.8f,
         [DUST_FLUFF] = .45f, [DUST_BUNNY] = 1.8f,
-        [PSST] = .45f, [SHUSH] = 1.8f};
+        [PSST] = .45f, [SHUSH] = 1.8f,
+        [WATTLE] = 1.17f, [SOWER] = 1.32f, [BILLHOOK] = .89f};
     _Static_assert(COUNT(center) == SPECIES, "body centers");
     return center[kind];
 }
 
 int frameOpponent(const Game *g) {
+    if (g->p.area == TOOTH_GAP && !inDanger(&g->p))
+        return -1;
     int id = g->fight.focus;
     if (hostile(g, id))
         return id;
@@ -363,6 +377,8 @@ void updateCamera(Game *g, bool snap) {
             close = overRim(p, s, c, sites[DIVER_JETTY].x, sites[DIVER_JETTY].z);
         else if (p->area == GLASS_COAST && !rowing(g))
             close = .59f * overRim(p, s, c, sites[ANDARNA].x, sites[ANDARNA].z);
+        else if (p->area == TOOTH_GAP && !(p->drove & (DROVE_SILENT | DROVE_PIN)))
+            close = overRim(p, s, c, sites[WIND_REED].x, -10.86f);
         else if (p->area == FIELD && p->lid && !rowing(g)) {
             // The handle sits below a traveler's chin. Follow the same
             // small arc at either end of its trip, even between prompts.

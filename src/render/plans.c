@@ -1740,6 +1740,19 @@ void underMap(Game *g) {
                 line = what[order[i]];
         break;
     }
+    case TOOTH_GAP:
+        for (int i = -1; i <= 1; i += 2)
+            rect(mx(i * DROVE_STONE_X - .8f), my(DROVE_STONE_Z + 1.21f),
+                 mx(.8f) - mx(-.8f), my(-1.21f) - my(1.21f), MUTED, 255);
+        rect(mx(-14), my(DROVE_LINE) - 1, mx(14) - mx(-14), 3, GOLD, 255);
+        source(DROVE_LAMP, I_LAMP, GOLD);
+        source(WIND_REED, I_HAMMER, TEAL);
+        source(WATCH_MARK, I_BOOK, GOLD);
+        source(HERD_GATE, I_FAR, CREAM);
+        line = p->drove & DROVE_OPEN ? (p->drove & DROVE_LOWER ? "Down to the spring" : "Up to the ridge") :
+               p->drove & (DROVE_PIN | DROVE_SILENT) ? "All quiet. Swing the striped gate." :
+               "Safe pipe on the left. Danger past gold.";
+        break;
     case GULLY:
         for (int i = 0; i < gullyWallCount; i++) {
             const CryptWall *w = gullyWalls + i;
@@ -2187,6 +2200,7 @@ void underMap(Game *g) {
           : p->area == CRYPT                    ? "Up to the choir"
           : p->area == BRIAR                    ? "Back to Blackroot"
           : p->area == THORNWILD                ? "Back to Briar Edge"
+          : p->area == TOOTH_GAP                ? "Out to Brindlewick"
           : p->area == GULLY                    ? "Out to the Spine"
           : p->area == OSIER_TOWN               ? "Back to the landing"
           : p->area == SNOW_FAIR                ? "Down the lane"

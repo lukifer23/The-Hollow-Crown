@@ -26,7 +26,8 @@ enum {
     CART_STOP, TRACK_STOP, MILL_STOP, BUY_RIM, SAW_RIM, DOG_STOP, FOUND_RIM,
     YARD_STOP, HURTLING, YARD_REST, HOOP_RESULT, SEND_CART, ON_WAY, CART_PAY, AFTER_HAUL, DRAW_ORDER, RING_PAILS,
     THREE_CUPS,
-    TAKE_COVER, TRY_HANDLE, LEVEL_DUCK, SET_PLACES, KNOCK_FOR_MARN, HOT_TOGETHER, MORE_SOUP
+    TAKE_COVER, TRY_HANDLE, LEVEL_DUCK, SET_PLACES, KNOCK_FOR_MARN, HOT_TOGETHER, MORE_SOUP,
+    BEND_PIPE, TAKE_FLOCK, CHECK_FLOCK
 };
 // The same cart page hosts the little press and the evening meal.
 // No saved cursor, schedule, puzzle scratch work or actor coordinates.
@@ -43,7 +44,7 @@ typedef struct {
     float z;
 } IronHoop;
 typedef struct {
-    int mode, row, age, score, turn[3], xp;
+    int mode, row, age, score, turn[4], xp;
     IronHoop iron;
 } Haul;
 typedef struct {

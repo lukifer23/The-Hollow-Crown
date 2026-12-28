@@ -10,6 +10,9 @@ void practiceWalk(bool old);
 void wheelChecks(void);
 void settingChecks(void);
 void wheelWalk(bool old);
+void whistleWalk(void);
+void patrolWalk(bool old);
+void watchChecks(void);
 void settingWalk(bool old);
 
 // A quiet answer after the jaws repair. The bakery has the first fire,

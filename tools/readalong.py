@@ -115,6 +115,11 @@ RESTS = {"keeper": {
     "gateGlass": 6, "noBolt": 5, "fiveCups": 6, "eastWall": 5, "eastPaper": 3,
     "cartWay": 5, "goldShed": 5, "stoneRoads": 5, "farBank": 5, "latch": 6,
     "brake": 5, "unaPie": 5, "bessGrind": 5, "coldCup": 5, "shadowGlass": 5
+}, "whistle": {
+    "lensWarning": 7, "windHowls": 6, "fourBends": 5, "airThrough": 6,
+    "waterForEleven": 4, "springPath": 4
+}, "hurdle": {
+    "watchRules": 8, "aLongView": 4, "ridgePath": 4
 }, "duckling": {
     "borrowWood": 5, "extraLid": 5, "thirteen": 5, "pipsPlan": 6, "heavySide": 4,
     "tooHot": 3, "ivisRemedy": 6, "feltCap": 3, "levelLid": 6, "twoTaps": 4,

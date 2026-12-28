@@ -167,6 +167,10 @@ void haulPanel(const Game *g) {
     const Haul *w = &g->haul;
     unsigned k = g->p.wheel;
     const char *back = "A   Close";
+    if (w->mode >= BEND_PIPE) {
+        gatePanel(g);
+        return;
+    }
     if (w->mode >= TAKE_COVER) {
         settingPanel(g);
         return;

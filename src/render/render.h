@@ -81,6 +81,8 @@ void seaBody(const Enemy *e, int kind, V pos, float t); // See sea.c
 void hallBody(const Enemy *e, int kind, V pos, float t); // See dawdle.c
 void ballBody(const Enemy *e, int kind, V pos, float t); // See topsy.c
 void dustBody(const Enemy *e, int kind, V pos, float t); // See um.c
+void ironBody(const Enemy *e, int kind, V pos, float t);
+void flockSheep(V at, float yaw, float t, float phase);
 void hushBody(const Enemy *e, int kind, V pos, float t); // See skyful.c
 bool skyfulCamera(const Game *g);
 bool heardCamera(const Game *g);

@@ -538,6 +538,15 @@ static const Fixture fixtures[] = {
     {POST_LOFT, -1, 6.8f, -.5f, 3.85f, 1.23f, 5.6f},
     {POST_LOFT, -1, 6.8f, 7.5f, 3.85f, 1.23f, 5.6f},
     {OWLHOLD, SECOND_BOOK, -6.2f, -11.6f, .42f, .36f, .9f},
+    {FIELD, -1, DROVE_GATE_X - .64f, DROVE_GATE_Z - 1.43f, .21f, 0, 2.49f},
+    {FIELD, -1, DROVE_GATE_X - .64f, DROVE_GATE_Z + 1.43f, .16f, 0, 2.49f},
+    {TOOTH_GAP, -1, -1.88f, -10.35f, .155f, 0, 1.87f},
+    {TOOTH_GAP, -1, 1.88f, -10.35f, .155f, 0, 1.87f},
+    {TOOTH_GAP, DROVE_LAMP, 4.28f, -15.1f, .4f, .4f, 2},
+    {TOOTH_GAP, WIND_REED, -5.2f, -10.86f, .71f, .33f, 1.5f},
+    {TOOTH_GAP, WATCH_MARK, 6.6f, -10.6f, .41f, .18f, 1.7f},
+    {TOOTH_GAP, -1, -DROVE_STONE_X, DROVE_STONE_Z, .8f, 1.21f, 2.35f},
+    {TOOTH_GAP, -1, DROVE_STONE_X, DROVE_STONE_Z, .8f, 1.21f, 2.35f},
     {CROOKED_FIELD, HOLLOW_LAMP, 3.8f, -15.2f, .4f, .4f, 2},
     {DRIPPING_POOL, HOLLOW_LAMP + 1, 3.8f, -15.2f, .4f, .4f, 2},
     {DRAUGHTY_CORRIE, HOLLOW_LAMP + 2, 3.8f, -15.2f, .4f, .4f, 2},
@@ -1205,6 +1214,10 @@ bool cameraBlocked(int area, float x, float z, float height) {
     // The lower edge of the view can skim the top of the counter before the eye does.
     if (area == LEDGER && height < 1.92f && dist(x, z - .29f) < 1.24f)
         return true;
+    // The West Yard braces and knob stand proud of the back wall. Stop
+    // the lens just inside the room without closing off the threshold.
+    if (area == DRILL_YARD && height < 4.34f && z < -8.04f && fabsf(x) < 1.84f)
+        return true;
     // The board over the hunt book. It hangs well above anybody's feet, and just at the height of the lens.
     if (area == OWLHOLD && height > 1.31f && height < 2.95f && box(x, z, sites[HUNT_BOOK].x, sites[HUNT_BOOK].z - 1.65f, 1.58f, .08f, .25f))
         return true;
@@ -1243,6 +1256,10 @@ bool sweptShot(int area,Point a,float y, Point b,float endY) {
     return true;
 }
 bool visibleSite(const Game *g,float x, float z, int site) {
+    // The gate handles are on the near side. Neither an A prompt nor
+    // the needle should stop the traveler inside the patrol's reach.
+    if (site >= DROVE_OUT && site <= HERD_GATE && z > DROVE_LINE)
+        return false;
     Site s=liveSite(g,site);
     return sightline(s.area, x, z, s.x, s.z, site);
 }

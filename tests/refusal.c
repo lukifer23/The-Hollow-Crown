@@ -317,6 +317,7 @@ void returnToHall(void) {
         assert(g.index.cursor == g.index.count - 1 - i && g.index.ids[g.index.cursor] >= Q_CASE);
     }
     assert(hasPage(g.index.missing, Q_WHEEL) && !g.p.wheel && !hasLead(&g.p, Q_WHEEL));
+    assert(hasPage(g.index.missing, Q_TEETH) && !g.p.drove && !hasLead(&g.p, Q_TEETH));
     press(UP);
     assert(g.index.ids[g.index.cursor] == Q_KNOCK && !g.p.knock);
     press(UP);

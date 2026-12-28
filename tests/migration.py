@@ -161,7 +161,18 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
     broken += [(cart, 0), (cart, 256), (bowl, 0), (bowl, 1),
                (cart, arrived, bowl, 1, bowl, 3)]
     broken += [(cart, arrived, bowl, n) for n in (4, 8, 16, 32, 64, 3 | 8 | 16)]
-    future += [(bowl, n) for n in (128, 255, 0xffffffff)] + [(bowl + 1, 1)]
+    future += [(bowl, n) for n in (128, 255, 0xffffffff)]
+    gate = 0x2000b5
+    # The prior forward probe, (gate, 1), is now Len's valid warning.
+    # A single heard bit must survive a load with the old bank intact.
+    heard = signed(plain[:-4] + pack('<II', gate, 1))
+    a.write_bytes(breakfast)
+    b.write_bytes(heard)
+    run(directory, 'readGateNote')
+    assert a.read_bytes() == breakfast and b.read_bytes() == heard
+    broken += [(gate, n) for n in (0, 2, 5, 8, 15, 17, 19, 33, 39, 63)]
+    broken += [(gate, 1, gate, 3), (gate, 1, bowl, 1)]
+    future += [(gate, n) for n in (64, 65, 255, 0xffffffff)] + [(gate + 1, 1)]
     for pairs in broken + future:
         bad = signed(plain[:-4] + pack('<' + 'I' * len(pairs), *pairs))
         b.write_bytes(bad)

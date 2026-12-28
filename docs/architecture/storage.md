@@ -54,6 +54,8 @@ The [schools](magic.md) use 0x200083 before both clocks. Require actual visits a
 
 [The duck](../../src/game/setting.c) follows in optional tag `0x2000b4`. Bits 0–6 hold Pip’s design, spare lid, felt, successful lift, east-facing bill, first supper and two taps. Every nonzero state needs Jemima’s unloaded cart. An east-facing bill needs felt and a finished handle. Two taps needs a meal. Validate the notice even before work starts. Existing travelers with the delivery can take up the new lead. The [press](../../src/game/lidwork.c) forgets failed lifts and never spends supplies. The meal, knock, clock and actual XP award save together.
 
+[The Tooth Gate](../../src/game/drove.c) uses optional tag `0x2000b5`. Bit 0 records the warning. Require it inside the gap. Bit 1 means someone found the split. Bits 2 and 3 are exclusive ways to quiet the watch. Repair requires the split. Bit 4 swings the gate once and needs a quiet watch. Bit 5 selects the spring and needs an open gate. Commit the choice and XP together. Rebuild the sheep from that choice. A borrowed lead alone permits tracking before a visit. Older travelers start outside with no new history.
+
 In [save.c](../../src/platform/save.c), append a plain journey word to `JOURNEY_WORDS` in tag order. The list drives the reader, writer and maximum encoded size together. Keep conditional pairs and variable ranges in the explicit counts above `MAX_DATA`. [checkplan.py](../../tests/checkplan.py) checks those counts against the branches. Verify the resulting maximum and an actual densely filled traveler in the capacity tests. Keep every old wire ID, including gaps reserved for damage fixtures.
 
 ## The pear yard

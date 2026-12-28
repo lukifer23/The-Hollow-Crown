@@ -44,6 +44,12 @@ Add another road only after checking shared people, anchor clearance, visibility
 
 [One More Setting](../../src/game/setting.c) opens after unloading, independently of Talla’s bucket hooks. Either Pip or the lid can come first. Respect the earlier pipes and Ivi’s request. [The press](../../src/game/lidwork.c) uses the midpoint between the solder and bill. The player can turn the duck away from steam or ask Ivi for felt. Confirm the knock to wait. A concert or running course takes priority. Later suppers remember the knock and the mark on the old ladle. [Walk both forecasts](../../tests/livingday.c) and [test late departures, overnight waits and full purses](../../tests/settingchecks.c).
 
+## The Tooth Gate
+
+[The watch](../../src/game/ironwatch.c) uses three existing enemy slots local to the gap. One whistle orders turns. Its receiver needs range, a clear view and room on screen to begin a tell. A missed turn passes on after 132 ticks. During the last 34 ticks of a handoff, a clean hit on the receiver buys 72 ticks of rest. The [shield](../../src/game/ironwatch.c) tests the direction and the actual line to the shooter. Reuse weapon, magic, guard, contact, damage and recovery. Never let recoil push a sentinel through the line.
+
+Gold stops attacks both ways. Retreat clears the warning. Reopening a live encounter starts behind gold. [Save only the result](storage.md) of the watch or repair. The [gate](../../src/game/drove.c) borrows the cart controls for four elbows and a two-step confirmation. [Eleven sheep](../../src/render/toothgate.c) move on a short local clock. Ringing again calls them back without paying again. The [patrol tests](../../tests/watchchecks.c) exercise every surviving subset and both turn timings.
+
 ## The different flights
 
 Follow [flight.c](../../src/game/flight.c) for sky steering and its camera. The Dragon Roads add [Hop Hill](../../src/game/hophill.c), [post](../../src/game/postroads.c), [the school](../../src/game/warmrock.c) and [observations](../../src/game/kinds.c). [winds.c](../../src/game/winds.c) and [winds.h](../../src/game/winds.h) define the Weather Round, seven mounts, labels and chooser. [weatherround.c](../../src/game/weatherround.c) owns the actual course, steering, rescue approach and return. [peak.c](../../src/game/peak.c) owns squalls and Dudgeon. Draw what these systems decide in [render/winds.c](../../src/render/winds.c) and [render/peak.c](../../src/render/peak.c).

@@ -73,6 +73,14 @@ void resume(Game *g, Save p) {
     g->viaSign = p.viaSign;
     g->p.viaSign = g->p.followPlace = g->p.followFlag = g->p.followWork = g->p.followArea = 0;
     indexBook(g, true);
+    // The watch reforms on reload. An autosave made on an empty
+    // patch of grass could otherwise put a traveler under its hammer.
+    if (p.area == TOOTH_GAP && !(p.drove & (DROVE_SILENT | DROVE_PIN)) && inDanger(&p)) {
+        g->p.x = 0;
+        g->p.z = DROVE_REFUGE;
+        g->face = g->p.yaw = 0;
+        note(g, "Back behind gold   /   The watch is ready");
+    }
     populate(g);
     if (p.area == KITE_SEA)
         skyResume(g);

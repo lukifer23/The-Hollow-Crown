@@ -23,17 +23,30 @@ static void lantern(int j, float z) {
     taper(x, 2.47, z, .143, .279, .147, 6, IRON);
 }
 
+// The old boards passed through a second slab. A camera nudge at
+// ankle height could expose a different side of every join at once.
+// Lay the dark seams edge to edge with the pine, on the walking plane.
+static void floorStrip(float l, float r, float back, float front, Color c) {
+    quad((V){l, 0, back}, (V){r, 0, back}, (V){r, 0, front}, (V){l, 0, front}, c);
+}
+
 static void carpentry(bool home) {
-    box3(0, -.4, 0, 5, .39, 5, 0x55363b);
+    const Color seam = shade(0x55363b, 1.25f);
+    float back = -5;
     for (int k = 0; k < 23; ++k) {
-        float z = -5 + (k + .5f) * 10 / 23;
-        float start = -5;
+        float front = -5 + (k + 1) * 10.f / 23;
+        float edge = front - .014f;
+        float left = -5;
         for (int m = 0; m < 4; ++m) {
             float end = m == 3 ? 5 : -3.52f + m * 2.67f + ((k * 7 + m * 3) % 5) * .365f;
-            box3((start + end) * .5f, -.055, z, (end - start) * .5f - .008, .055, .209,
-                 shade(0xa85837, .76f + .045f * ((k * 19 + m * 23) % 7)));
-            start = end;
+            float right = end - .007f;
+            Color wood = shade(0xa85837, .76f + .045f * ((k * 19 + m * 23) % 7));
+            floorStrip(left, right, back, edge, shade(wood, 1.25f));
+            left = m == 3 ? 5 : end + .007f;
+            floorStrip(right, left, back, edge, seam);
         }
+        floorStrip(-5, 5, edge, front, seam);
+        back = front;
     }
     box3(0, 5.7, 0, 5, .2, 5, 0x54313a);
     for (int j = -1; j <= 1; j += 2) {

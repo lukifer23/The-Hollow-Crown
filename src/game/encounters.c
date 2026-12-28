@@ -147,6 +147,9 @@ const Encounter encounters[] = {
     [HUSH_FOES] = {"Psst", PSST, DARK_BIT, 3.6f, 8, 14, 0, 0, 0, 0},
     [HUSH_FOES + 1] = {"Psst", PSST, DARK_BIT, -9, 13, 14, 0, 0, 0, 0},
     [HUSH_FOES + 2] = {"Psst", PSST, DARK_BIT, 9, 16, 14, 0, 0, 0, 0},
+    [WATTLE_FOE] = {"Wattle", WATTLE, TOOTH_GAP, 0, -.7f, 88, 0, 0, 0, 0},
+    [SOWER_FOE] = {"Sower", SOWER, TOOTH_GAP, 0, 2.3f, 54, 0, 0, 0, 0},
+    [HOOK_FOE] = {"Hook", BILLHOOK, TOOTH_GAP, 4.1f, 3.3f, 68, 0, 0, 0, 0},
     [SHUSH_FOE] = {"The Shush", SHUSH, DARK_BIT, 0, 12.4f, 350, 0, 0, 0, 0},
 };
 const Species species[] = {
@@ -204,6 +207,9 @@ const Species species[] = {
     [DUST_FLUFF] = {2.1f, 6, 9, .5f, 1.5f, 48, 80, 4, 0},
     [DUST_BUNNY] = {1.9f, 11, 15, 1.2f, 3.5f, 64, 92, 12, MASSIVE},
     [PSST] = {2.1f, 6, 9, .5f, 1.5f, 48, 80, 4, 0},
+    [WATTLE] = {2.86f, 16, 34, .69f, 2.86f, 60, 76, 16, TALL},
+    [SOWER] = {3.14f, 16, 34, .48f, 15, 73, 60, 12, TALL},
+    [BILLHOOK] = {5.24f, 16, 34, .46f, 2.51f, 43, 67, 13, 0},
     [SHUSH] = {1.8f, 11, 15, 1.2f, 3.5f, 64, 92, 12, MASSIVE},
     [OLD_CORD] = {.1f, 1, 1, .5f, 1, 40, 40, 0, 0},
 };
@@ -237,6 +243,7 @@ void populate(Game *g) {
     wakeBall(g);
     wakeDust(g);
     wakeHush(g);
+    wakeWatch(g);
 }
 bool hostile(const Game *g, int n) {
     return (unsigned)n < ENCOUNTERS && g->enemy[n].hp > 0 && !g->enemy[n].under && encounters[n].area == g->p.area &&
@@ -358,6 +365,10 @@ static void recoil(Game *g, int n) {
     float r = species[encounters[n].kind].radius;
     Point next = {e->x + portion * e->shove.x, e->z + portion * e->shove.z};
     e->stagger = 0;
+    // A shove is movement too. In particular a strike from behind
+    // must not leave an iron shepherd in the flock's refuge.
+    if (watchFoe(n) && next.z < DROVE_LINE + r)
+        return;
     if (!walkableLine(g->p.area, (Point){e->x, e->z}, next, r) ||
         occupied(g,g->p.area, next.x, next.z, r) || dist(g->p.x - next.x, g->p.z - next.z) < r + .32f)
         return;
@@ -419,6 +430,10 @@ void advanceEnemy(Game *g, int n) {
     }
     if (g->enemy[n].stagger)
         recoil(g, n);
+    if (watchFoe(n)) {
+        advanceWatch(g, n);
+        return;
+    }
     if (n >= BOLT && n <= ROOK) {
         paradeEnemy(g, n);
         return;

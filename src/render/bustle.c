@@ -5,6 +5,7 @@
 #include "thicket.h"
 #include "expression.h"
 #include "pelt.h"
+#include "dungeon.h"
 #include "rig.h"
 #include "manners.h"
 
@@ -101,19 +102,42 @@ static void hayCart(V at, float yaw, float t, float gone) {
     }
     donkey(beside(at, yaw, 0, 0, 2.15f), yaw, t, gone * 4.2f, far);
 }
-static void sheep(V at, float yaw, float t, float phase) {
+// A small body for the traveling flock. Bend the knees on the rising
+// half of each diagonal step. A single ewe keeps the stolen geranium.
+void droveSheep(V at, float yaw, float t, float phase, bool grazing, int id) {
     Stand q = standing(at, yaw, 1);
-    fourLegs(&q, .15f, -.25f, .25f, .4f, .05f, .12f, phase, 0x4a3b46);
+    if (id < 0)
+        fourLegs(&q, .15f, -.25f, .25f, .4f, .05f, .12f, phase, 0x4a3b46);
+    else {
+        for (int i = 0; i < 4; ++i) {
+            float x = i & 1 ? .15f : -.15f, z = i & 2 ? .25f : -.25f;
+            float f = phase + (i == 0 || i == 3 ? 0 : PI);
+            float lift = grazing ? 0 : .118f * fmaxf(0, cosf(f));
+            float step = .147f * sinf(f);
+            V knee = {x, .194f + lift * .7f, z + step * .52f + (i & 2 ? .041f : -.041f)};
+            part(&q, (V){x, .42f, z}, knee, .069f, .053f, 5, 0x56404b);
+            part(&q, knee, (V){x, .025f + lift, z + step}, .052f, .047f, 5, 0x3b3043);
+        }
+        float swish = .065f * sinf(t * 6);
+        part(&q, (V){0, .69f, -.354f}, (V){swish, .53f, -.49f}, .083f, .06f, 5, FLEECE);
+    }
     part(&q, (V){0, .56f, -.42f}, (V){0, .58f, 0}, .24f, .36f, 8, FLEECE);
     part(&q, (V){0, .58f, 0}, (V){0, .6f, .4f}, .36f, .24f, 8, shade(FLEECE, .95f));
     float chew = .012f * sinf(t * 7);
-    part(&q, (V){0, .74f, .36f}, (V){0, .66f + chew, .68f}, .15f, .1f, 7, 0x4a3b46);
-    part(&q, (V){0, .84f, .28f}, (V){0, .92f, .44f}, .16f, .1f, 6, FLEECE);
+    float low = grazing && id != 0 ? clamp((sinf(t * 1.13f) + .16f) * 2, 0, 1) : 0;
+    float lift = .28f * low;
+    part(&q, (V){0, .74f - lift, .36f}, (V){0, .66f + chew - .51f * low, .68f}, .15f, .1f, 7, 0x4a3b46);
+    part(&q, (V){0, .84f - lift, .28f}, (V){0, .92f - .41f * low, .44f}, .16f, .1f, 6, FLEECE);
     for (int k = -1; k <= 1; k += 2) {
-        part(&q, (V){.12f * k, .8f, .42f}, (V){.27f * k, .74f, .4f}, .05f, .02f, 4, 0x5d4c58);
-        part(&q, (V){.105f * k, .77f, .53f}, (V){.12f * k, .77f, .54f}, .024f, .024f, 4, 0xfff6e0);
+        part(&q, (V){.12f * k, .8f - lift, .42f}, (V){.27f * k, .74f - lift, .4f}, .05f, .02f, 4, 0x5d4c58);
+        float y = .77f - .39f * low;
+        part(&q, (V){.105f * k, y, .53f}, (V){.12f * k, y, .54f}, .024f, .024f, 4, 0xfff6e0);
     }
-    part(&q, (V){.02f, .52f, .6f}, (V){.2f, .44f, .72f}, .03f, .05f, 4, 0xf08aa8); // Somebody's geranium
+    if (id <= 0)
+        part(&q, (V){.02f, .52f, .6f}, (V){.2f, .44f, .72f}, .03f, .05f, 4, 0xf08aa8);
+}
+void flockSheep(V at, float yaw, float t, float phase) {
+    droveSheep(at, yaw, t, phase, false, -1);
 }
 static void snail(V at, float yaw, float t, int who) {
     static const Color shells[3] = {0xf0803a, 0x7fa8f0, 0x9ad08a};
@@ -284,7 +308,7 @@ void bustleScene(const Game *g) {
             break;
         case SHEEP_OUT:
             contact(o->area, at.x, at.z, .4f, .5f, 130);
-            sheep(at, yaw, t, gone * 6);
+            flockSheep(at, yaw, t, gone * 6);
             if (follower(g, k, 4, &at, &w))
                 walker(g, who[0], at, w.yaw, w.gone, o->pace, 213);
             break;

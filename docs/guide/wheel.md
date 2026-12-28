@@ -50,3 +50,27 @@ Take the lid and Pip’s design to the press just south of Talla’s anvil. Lift
 Find the cloth beside the Copper Kettle. Press **A**, then choose a quiet knock or two taps for company. **A** calls Marn. If you’re early, the game will ask about waiting. If you’ve missed supper, waiting takes you to the next evening. **B** lets you change your mind.
 
 The first meal earns up to 55 XP. Come back between **6.42 and 7.35 pm** for another helping. Look under the awning on a wet evening. And if you helped choose [the mark on Marn’s ladle](brindlewick.md#a-seat-by-the-blue-jug), take a good look at it beside the new handle.
+
+## The Tooth Gate
+
+Len says something has been crying wolf all night. Walk west past **Reed’s lamp** in Brindlewick. Press **A** at the red sign to read it. Press **A** again to go through. You can go straight there on your first morning.
+
+The gold line runs between two striped posts. Stay on this side if you’d like to help the flock in peace. On the left is a bent pipe. On the right are a lamp where you can rest and a sign about the watch. The way back to Brindlewick is behind you.
+
+### Listen to the pipe
+
+Press **A** to listen, then **A** again to try a repair. Reed can lend you a paw if she’s with you. Use the **D-pad** to pick a bend and **A** to turn it. Start at the feather and follow the little puffs of air. **Y** shows a hint. **B** lets you leave. You can always have another go.
+
+### Or face the watch
+
+Cross the gold line to challenge the iron shepherds. One whistle passes from one to the next. Watch for the brass ring.
+
+* **Sower** draws a lane. Step out of it before the shot. A stone between you and Sower works too.
+* **Hook** runs round to the side. Press **A** to change targets. Strike with **X** as Hook catches the whistle, or wait for the swing and guard with **L1**.
+* **Wattle** carries a hurdle big enough to shelter a friend. Go round it, hit hard with the maul or wait for Wattle to swing.
+
+Step back behind gold to catch your breath. The watch won’t follow. You can still try the pipe. Once the watch is quiet it will stay quiet, even if you head home first.
+
+### Which way?
+
+Press **A** at the striped gate. Choose the ridge or the spring with **Up/Down**. Press **A** to check, then **A** to swing the gate or **B** to leave it for later. Both paths earn up to 70 XP. The sheep will remember which way to go. Come back and ring the gate to see them again.

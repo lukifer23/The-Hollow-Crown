@@ -135,6 +135,8 @@ void strike(Game *g, int n, int id, int amount) {
         return;
     if (hollowFoe(n) && !(amount = hollowBlow(g, n, amount)))
         return;
+    if (watchFoe(n) && !(amount = watchBlow(g, n, id, amount)))
+        return;
     amount = lands(g, n, amount);
     f->amount = amount;
     f->lastTarget = n;
@@ -223,6 +225,10 @@ void strike(Game *g, int n, int id, int amount) {
     }
     if (winterFoe(n)) {
         winterWon(g, n);
+        return;
+    }
+    if (watchFoe(n)) {
+        watchWon(g, n);
         return;
     }
     if (gullyFoe(n)) {
@@ -711,6 +717,8 @@ bool combat(Game *g, Cmd c) {
     else if (!g->shield && f->brace)
         f->brace--;
     projectiles(g);
+    if (p->area == TOOTH_GAP)
+        watchTick(g);
     float best = 1e4;
     for (FoeList local = foesIn(g->p.area); local.at != local.end; ++local.at) {
         int i = *local.at;

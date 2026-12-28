@@ -276,7 +276,7 @@ void scene(Game *g) {
               ? 1
               : clamp(.62 + .68 * sinf(p.clock * 2 * PI / 51840 + .54), 0, 1);
     if (a==FIELD && g->page>CREATE) day=weatherAt(&p).sun;
-    if (a == BRIAR || a == THORNWILD || a == GULLY || hollowOf(a) >= 0) // Brock's lamps keep it a clear dusk. Every warning has to be easy to see.
+    if (a == BRIAR || a == THORNWILD || a == GULLY || a == TOOTH_GAP || hollowOf(a) >= 0) // Brock's lamps keep it a clear dusk. Every warning has to be easy to see.
         day = fmaxf(day, .5f);
     if (a == SNOW_FAIR) // Always just about lantern time
         day = feastOn(g) && g->fair.page >= 4 ? .3f : clamp(day, .46f, .62f);
@@ -900,6 +900,7 @@ void scene(Game *g) {
         neighborScene(g);
         glassTrail(g);
         gullyGate(g);
+        droveArch(g);
         hollowTrail(g);
         lullNotes(g);
         homewardLamp(g);
@@ -1015,6 +1016,8 @@ void scene(Game *g) {
         storeScene(g);
     else if (a == BAD_WINTER)
         badWinterScene(g);
+    else if (a == TOOTH_GAP)
+        droveScene(g);
     else if (a == GULLY)
         gullyScene(g);
     else if (a == OSIER_TOWN)

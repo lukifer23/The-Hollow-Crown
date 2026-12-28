@@ -854,6 +854,10 @@ void cameraUniforms(GLuint id, int a) {
         hazeOver(id, .62f * f, .78f * f, .84f * f, 66);
         return;
     }
+    if (a == TOOTH_GAP) {
+        hazeOver(id, .89f, .67f, .45f, 57);
+        return;
+    }
     if (a == GULLY) {
         hazeOver(id, .6f * f, .69f * f, .82f * f, 62);
         return;

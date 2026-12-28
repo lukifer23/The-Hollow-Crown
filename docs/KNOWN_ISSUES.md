@@ -9,6 +9,10 @@ The [unaided return walk](PLAYTESTING.md#finding-the-way) is still open, includi
 * Arrival can leave the next action unclear, appear to miss completion or immediately direct a return. The reported adventures remain unidentified. In 1.59, [Barley at the mill](../tests/roost.c), [24 visits](../tests/discover.c) and [optional challenges](../src/game/challenges.c) now keep a useful direction indoors. Check both sides, story versus pin, the action, reward and reload. Continue the [whole-road review](roadmap/whole-road.md) against any specific examples.
 * A selectable waybell appeared behind a door. The reported location is unconfirmed. In 1.59 we moved four obstructed bells clear of scenery at Bellbough, the March, the Low Crypt and Osier. The [arrival test](../tests/bellview.c) checks the traveler and two or more walkable views of the bell at every stop. Check the ordinary camera and the reported route again on a handheld.
 
+### Close to a door
+
+In the [1.66 walking views](gallery/tooth.md#two-old-doorways) a camera nudge caught the cottage boards flickering and a brace across the traveler’s face in the West Yard. Both isolated routes now pass. Try turning while backing up to the Owlhold exit and walking in with the whole party at home. The automated checks sample particular moving views.
+
 ### The road to Windmere and the last star
 
 * On the [first walk west](gallery/setting.md#the-road-west), the bell story can still point east. The needle now identifies Orrin. Verify that a player can explain the turn and take a detour without losing the original lead. The unidentified turn-back reports remain open.
@@ -30,6 +34,7 @@ These are development corrections. Keep the field reports above open for an inde
 
 | Severity and version | Reproduce and observe | Expected and affected code | Status and retest |
 |---|---|---|---|
+| Medium · 1.66 candidates | Take a detour into the Tooth Gate before returning to Orrin. Approach the latch after quieting the watch. | A lead outside the field could point at village coordinates. The gate marker could send the traveler into danger. | [Use the exit](../src/game/journal.c) for outside work and the near side for the handle. Keep the [two walks](../tests/flockwalk.c) and ask about the turn after a break. The wider arrival reports remain open. |
 | Medium · 1.64 | Walk west to Windmere or east to the falls before talking to Orrin. | A return arrow gave a direction without saying why. | [Both gates](../tests/wheelchecks.c) now name Orrin only on his errand. Covers the four guidance settings, manual overrides, clearing and meeting Orrin. Independent retest open. |
 | Medium · 1.65 candidates | Follow the sheepfold errand in the morning or come to the bell after supper. | Marn left during the request and Pip could block the approach. | Moved market time and changed the route to the loom. Kept [both days](../tests/livingday.c), the older journeys and [held visits](../tests/settingchecks.c). |
 | Medium · 1.61 candidates | Read the longer notice, carry a letter or watch the upper spar. | Keep both choices legible, point to the next stove and separate the planks on the rail. | [Corrected and replayed](archive/releases/1.61.md#things-that-went-wrong). [Unaided retest](PLAYTESTING.md) open. |

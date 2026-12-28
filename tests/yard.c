@@ -458,7 +458,26 @@ static void yardDirections(void) {
     markSpot(&a,DOT);
     assert(goal(&a)->site==DRILL_OUT);
 }
+// Turn back into the room with Rowan backed against the exit. The
+// prompt must still work while the lens clears the boards and handle.
+static void threshold(void) {
+    Game a = {0};
+    a.page = PLAY;
+    a.p.area = DRILL_YARD;
+    a.p.z = -7.62f;
+    for (int i = -2; i <= 2; ++i) {
+        a.p.x = .25f * i;
+        assert(!solid(DRILL_YARD, a.p.x, a.p.z, .35f));
+        for (int j = -12; j < 12; ++j) {
+            a.p.yaw = j * PI / 12;
+            updateCamera(&a, true);
+            if (a.view.x > -1.7f && a.view.x < 1.7f && a.view.y < 4.2f)
+                assert(a.view.z >= -8.04f);
+        }
+    }
+}
 void yardChecks(void) {
+    threshold();
     yardDirections();
     yardWords();
     assert(solid(DRILL_YARD,-1.242f,7.09f,.32f) && solid(DRILL_YARD,1.242f,7.09f,.32f));

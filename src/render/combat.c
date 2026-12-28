@@ -29,6 +29,28 @@ static void warning(int area, const Enemy *e, int kind, int mode) {
         return;
     float near = species[kind].radius, r = species[kind].reach;
     Color c = e->wind < 13 ? 0xff4c27 : e->toy ? 0xff623f : 0xff9154;
+    if (kind == SOWER) {
+        V side = {LANE_HALF_WIDTH * cosf(e->aim), 0, -LANE_HALF_WIDTH * sinf(e->aim)};
+        V prev = at(area, e, e->aim, near, .052f);
+        for (int j = 1; j <= 21; j++) {
+            V next = at(area, e, e->aim, near + (r + WATCH_MARGIN - near) * j / 21, .055f);
+            if (next.z < DROVE_LINE || !clear(area, prev.x, prev.z, next.x, next.z))
+                break;
+            for (int sign = -1; sign <= 1; sign += 2) {
+                V a = {prev.x + sign * side.x, prev.y, prev.z + sign * side.z};
+                V b = {next.x + sign * side.x, next.y, next.z + sign * side.z};
+                limb(a, b, .037f, .037f, 4, j & 1 ? c : CREAM);
+                if (!(j % 3))
+                    limb(a, next, .04f, .012f, 4, GOLD);
+            }
+            prev = next;
+        }
+        return;
+    }
+    if (kind == WATTLE || kind == BILLHOOK) {
+        dangerArc(area, e, r + WATCH_MARGIN, kind == WATTLE ? 1.39f : 1.07f, c, .077f);
+        return;
+    }
     if (e->pulse) {
         float ring = ringReach(kind);
         dangerArc(area, e, ring, PI, c, .073f);
@@ -537,6 +559,12 @@ void danger(const Game *g) {
         return;
     }
     const char *message = e->stun                                          ? "Stunned!"
+                          : id == SOWER_FOE && e->wind                     ? "Step out of the lane!"
+                          : id == WATTLE_FOE && e->wind                    ? "Hammer!   L1 Guard"
+                          : id == HOOK_FOE && e->wind                      ? "Hook!   L1 Guard"
+                          : watchFoe(id) && g->reedWatch.breath && g->reedWatch.breath <= PASS_TICKS &&
+                            id == g->reedWatch.next                        ? "Break the pass!"
+                          : watchFoe(id) && screened(g, id)                 ? "Go round the shield"
                           : e->pulse && (e->wave || e->wind)               ? def->kind == GLOAMCAP ? "Jump the puff!" : def->kind == BIG_CAP ? "Jump!   Then again!" : def->kind == HARP ? "Jump the notes!" : "Jump the wave!"
                           : (e->drive || e->wind) && heavyBlow(g, id) && !e->move ? "Heavy!   Step back!"
                           : e->drive || (e->wind && e->move == CLOCK_RUSH) ? "Dodge the rush!"
@@ -617,6 +645,13 @@ void danger(const Game *g) {
         // In the dark rooms the light matters more than anything else.
         if ((g->p.deep & KNOWS_GLOW) && g->p.weapon && !g->fight.glow && deepFoe(id) && !e->pulse)
             does = g->shield ? "Y   Glow" : "L1 + Y   Glow";
+        // A chosen foe keeps its health strip. An attack by the other
+        // two still gets an explicit warning, even with sound turned off.
+        if (watchFoe(id) && g->reedWatch.calling && id != g->reedWatch.next) {
+            int sender = g->reedWatch.next;
+            does = sender == SOWER_FOE ? "Sower!   Sidestep" :
+                   sender == WATTLE_FOE ? "Hammer!   L1 Guard" : "Hook!   L1 Guard";
+        }
         if (does) {
             rect(211, top + 52, 218, 28, INK, 210);
             label(-320, top + 55, 0, does[4] == 'S' ? TEAL : strstr(does, "song") ? g->mana < lullCost(&g->p) ? MUTED : 0xffd9f0 : strstr(does, "Glow") ? g->mana < GLOW_COST ? MUTED : 0xffe6a0 : g->mana < frostCost(&g->p) ? MUTED : 0xbdf3ff, "%s", does);

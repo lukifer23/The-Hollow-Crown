@@ -13,6 +13,8 @@ bool routed(int area) {
 }
 // What stands there today, whether or not anybody is near it.
 bool siteStands(const Game *g, int i) {
+    if (i >= DROVE_SIGN)
+        return i < SITES && !rowing(g);
     if (i >= DUCK_PRESS)
         return !rowing(g) && lidStands(&g->p, i);
     if (i >= JEMIMA_CART)
@@ -155,6 +157,8 @@ static int firstDoor(int from, int to) {
 // The next area through a door. Of everywhere that door is on the way to, it's
 // the one that nowhere else has to go back through.
 int wayTo(int site) {
+    if (site == DROVE_SIGN || site == DROVE_OUT)
+        return site == DROVE_SIGN ? TOOTH_GAP : FIELD;
     static short led[SITES]; // Two more than the answer
     if ((unsigned)site >= SITES || site == COTTAGE) // Your own front door is just your own front door
         return -1;

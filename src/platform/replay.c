@@ -155,6 +155,14 @@ bool verifyRun(const Game *g, const char *name) {
                s.tracked == Q_CART && s.xp == 32 && !s.flags && !s.weapon && !s.gold &&
                p->chimes == s.chimes && p->carriage == s.carriage &&
                !memcmp(s.conversations, p->conversations, sizeof s.conversations) && valid(p);
+    if (!strcmp(name, "hurdle"))
+        return s.area == FIELD && s.xp == 80 && !s.gold && s.flags == (HEARD | ARMED) && s.weapon == SWORD &&
+               s.drove == (DROVE_HEARD | DROVE_SILENT | DROVE_OPEN) &&
+               p->drove == s.drove && s.tracked == Q_BELL && completed(&s, Q_TEETH) && valid(p);
+    if (!strcmp(name, "whistle"))
+        return s.area == FIELD && s.xp == 70 && !s.gold && !s.flags && !s.weapon &&
+               s.drove == (DROVE_HEARD | DROVE_REED | DROVE_PIN | DROVE_OPEN | DROVE_LOWER) &&
+               p->drove == s.drove && s.tracked == Q_TEETH && completed(&s, Q_TEETH) && valid(p);
     if (!strcmp(name, "duckling"))
         return s.area == FIELD && s.xp == 125 && !s.gold && !s.flags && !s.weapon &&
                s.wheel == (MET_JEMIMA | RIM_UNIT * CRATE_RIM | ON_AXLE | GOODS_IN | CART_UNIT * CART_TICKS) &&
@@ -711,8 +719,8 @@ bool verifyRun(const Game *g, const char *name) {
                s.loft == p->loft && completed(&s, Q_CROSS) && s.loft & GOLD_THREAD && s.shuttleTime &&
                s.gooseTime && s.gooseTime == p->gooseTime && s.shuttleTime == p->shuttleTime && s.hop == p->hop &&
                // Breakfast once. Nub's news and sky are in the totals below.
-               // First serving, cart delivery, a lower course, an upper watch and the oath.
-               s.xp == 55 + 70 + 55 + 90 + 180 +
+               // Flock, first serving, cart delivery, a lower course, an upper watch and the oath.
+               s.xp == 70 + 55 + 70 + 55 + 90 + 180 +
                    // Answer, four bells and Malka's key.
                    20 + 60 + 55 +
                    // Model, load and the repair the street will keep.
@@ -772,8 +780,10 @@ bool verifyRun(const Game *g, const char *name) {
                               SPARE_TOOTH | LAMP_GARDEN | TAVI_SAT | LENS_FOUND | LENS_SET | GARDEN_SHOOT |
                               GARDEN_STORY | GARDEN_PLUM | 11u * CUP_LEVEL) &&
                s.passage == p->passage && completed(&s,Q_VOYAGE) && !(s.passage & (BOW_COMPASS | WATCH_STAR)) &&
-               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 12012 &&
-               s.tracked == Q_LID && s.lid == (PIP_DESIGN | EXTRA_LID | LID_LEVEL | MARN_FED) &&
+               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 12082 &&
+               s.tracked == Q_TEETH && s.drove == (DROVE_HEARD | DROVE_SILENT | DROVE_OPEN) &&
+               s.drove == p->drove && completed(&s, Q_TEETH) &&
+               s.lid == (PIP_DESIGN | EXTRA_LID | LID_LEVEL | MARN_FED) &&
                s.lid == p->lid && completed(&s, Q_LID) &&
                s.wheel == p->wheel && completed(&s, Q_WHEEL) &&
                s.wheel == (MET_JEMIMA | BENT_RUSH | RIM_UNIT * LIFT_RIM | ON_AXLE |

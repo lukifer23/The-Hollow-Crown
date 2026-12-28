@@ -372,7 +372,7 @@ static void retryCrossing(Game *t, const CardIssue expected[], int i, Save befor
                        disk.bellows == after.bellows && disk.debt == after.debt &&
                        disk.furnace == after.furnace && disk.audience == after.audience &&
                        disk.palace == after.palace && disk.watchfire == after.watchfire && disk.wheel == after.wheel &&
-                       disk.lid == after.lid &&
+                       disk.lid == after.lid && disk.drove == after.drove &&
                        disk.whiteTrip == after.whiteTrip && disk.lastTrip == after.lastTrip &&
                        disk.area == after.area;
         const Save *kept = updated ? &after : &before;
@@ -384,7 +384,7 @@ static void retryCrossing(Game *t, const CardIssue expected[], int i, Save befor
                disk.audience == kept->audience && disk.palace == kept->palace &&
                disk.watchfire == kept->watchfire && disk.whiteTrip == kept->whiteTrip &&
                disk.lastTrip == kept->lastTrip && disk.wheel == kept->wheel &&
-               disk.lid == kept->lid &&
+               disk.lid == kept->lid && disk.drove == kept->drove &&
                disk.clock == kept->clock && disk.sunrises == kept->sunrises && disk.hp == kept->hp &&
                disk.xp == kept->xp && disk.gold == kept->gold &&
                disk.tracked == kept->tracked && disk.passage == kept->passage &&
@@ -545,6 +545,67 @@ static void practiceWrites(const CardIssue expected[], Save before) {
 // Each attempt begins with the last good pair. Directory sync can report
 // an error after replacement. The spare, journey and receipt must remain
 // indivisible in either generation.
+// Two banks around each lasting change. A failed directory sync can
+// expose either side, never the sheep without the choices or payment.
+static void gateWrites(const CardIssue expected[]) {
+    Game t;
+    init(&t);
+    t.slot = 2;
+    int runs = 0;
+    for (int stage = 0; stage < 5; ++stage) {
+        int site = stage == 0 ? DROVE_SIGN : stage < 3 ? WIND_REED : HERD_GATE;
+        Save before = {.area = sites[site].area, .x = sites[site].x, .z = sites[site].z,
+                       .hp = 93, .tracked = Q_BELL, .xp = 9998, .gold = 27};
+        if (stage)
+            before.drove = DROVE_HEARD;
+        if (stage >= 2)
+            before.drove |= DROVE_REED;
+        if (stage >= 3)
+            before.drove |= stage == 3 ? DROVE_PIN : DROVE_SILENT;
+        assert(valid(&before));
+        for (int i = FULL; i <= DIRECTORY_SYNC; ++i) {
+            assert(writeSave(2, &before));
+            resume(&t, before);
+            if (stage < 2) {
+                assert(droveVisit(&t, site));
+            } else if (stage == 2) {
+                assert(!droveVisit(&t, site));
+                gateInput(&t, DOWN);
+                for (int j = 0; j < 3; ++j)
+                    gateInput(&t, A);
+                gateInput(&t, UP);
+                gateInput(&t, A);
+                gateInput(&t, RIGHT);
+                gateInput(&t, A);
+                assert(!t.save && !completed(&t.p, Q_TEETH));
+                gateInput(&t, A);
+                assert(t.p.drove & DROVE_PIN);
+            } else {
+                assert(!droveVisit(&t, site));
+                gateInput(&t, stage == 3 ? DOWN : UP);
+                gateInput(&t, A);
+                assert(!t.save && t.p.drove == before.drove);
+                gateInput(&t, A);
+                assert(!!(t.p.drove & DROVE_LOWER) == (stage == 3));
+            }
+            Save after = t.p;
+            assert(t.save && valid(&after) && after.drove != before.drove);
+            assert(after.xp == (stage < 3 ? 9998 : 10068) && after.gold == before.gold);
+            retryCrossing(&t, expected, i, before, after);
+            Save disk;
+            assert(load(2, &disk) == SLOT_READY && disk.drove == after.drove);
+            resume(&t, disk);
+            assert(completed(&disk, Q_TEETH) == (stage >= 3));
+            if (stage >= 3) {
+                assert(!droveVisit(&t, HERD_GATE) && t.reedWatch.sheep < 0);
+                assert(!t.save && t.p.drove == after.drove && t.p.xp == 10068);
+            }
+            ++runs;
+        }
+    }
+    printf("PASS sign, whistle repair and both gates across %d interrupted writes\n", runs);
+}
+
 static void soupWrites(const CardIssue expected[], Save before) {
     Game t;
     init(&t);
@@ -705,6 +766,7 @@ static void palaceWrites(const CardIssue expected[], Save before, bool watch) {
     if (!watch) {
         practiceWrites(expected, before);
         bucketWrites(expected);
+        gateWrites(expected);
     }
 }
 

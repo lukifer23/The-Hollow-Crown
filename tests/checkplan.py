@@ -350,15 +350,17 @@ def test_queue():
     for stage in ("check-reading", "check-native"):
         assert queue.count(stage) == 1 and queue.index(stage) < gate
         assert group[stage] == ["trace"]
-    # All expensive consumers wait for the *same* native result, even
+    screen = ["check-words", "check-folio", "check-board", "check-native", "check-reading"]
+    # All expensive consumers wait for the *same* early results, even
     # when make keeps going after an error. Direct checks stay independent.
     consumers = ("emulate", "check-pictures", "check-flashes", "check-sanitized",
                  "check-nosy", "check-battered", "check-mash")
     for item in consumers:
-        assert group[item][-3:] == ["|", "check-native", "check-reading"]
-        for stage in ("check-reading", "check-native"):
-            assert group[item].count(stage) == 1 and stage not in solo[item]
-        group[item] = group[item][:-3]
+        boundary = group[item].index("|")
+        assert group[item][boundary + 1:] == screen
+        for stage in screen:
+            assert group[item].count(stage) == queue.count(stage) == 1 and stage not in solo[item]
+        group[item] = group[item][:boundary]
     assert queue.count("check-package") == 1
     assert queue.count("check-pictures") == 1 and not {"check-jerks", "check-presets"} & set(queue)
     assert set(group["check-pictures"]) == {"desktop", "trace", "build/fullview", "build/jerks"}
@@ -383,7 +385,7 @@ def test_queue():
     assert sorted(group["emulate"] + independent) == sorted(solo["emulate"])
     assert group["check-package"] == ["package"] and solo["check-package"] == []
     # Exercise -k too. Give the real release graph a logging shell
-    # instead of the game, SDK or archive. A red native group should
+    # instead of the game, SDK or archive. Any failed early check should
     # leave no expensive replay running and no green release.
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
@@ -401,12 +403,16 @@ sys.exit(21 if target == os.getenv("REJECT") else 0)
 """)
         env = {k: v for k, v in os.environ.items()
                if k not in ("MAKEFLAGS", "MAKEFILES", "MFLAGS", "CROWN_EVIDENCE")}
-        for reject in ("check-native", "check-reading", ""):
+        for reject in screen + [""]:
             result = subprocess.run(["make", "-ks", "check-release"], cwd=folder,
                                     env=dict(env, REJECT=reject), capture_output=True, text=True)
             assert bool(result.returncode) == bool(reject), result
             counts = Counter(row.split()[0] for row in result.stdout.splitlines())
-            assert counts["check-reading"] == counts["check-native"] == counts["trace"] == counts["check-faces"] == 1, result
+            # Folio runs two distinct commands, unless its first one failed.
+            expected = dict.fromkeys(screen + ["trace", "check-faces"], 1)
+            if reject != "check-folio":
+                expected["check-folio"] = 2
+            assert all(counts[name] == expected[name] for name in expected), counts
             assert "check-native 3" in result.stdout.splitlines()
             assert all(counts[name] == int(not reject) for name in consumers), counts
     print("PASS early language, folio, board, reading and native matrix, independent geometry, greetings and ARM checks, archive built before inspection")

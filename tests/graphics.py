@@ -1294,7 +1294,8 @@ red_house = house_views + ("malkaPoints armOfBrass useYourCuff restHere goldenVa
                            "lanternRail aRingOfLight standFast twoBrightHands thinBoards secondWatch "
                            "winterGate beetleBoots orchardInWinter allEightyThree "
                            "bucketBill readTheRut aWheelAhead allEightyFour supperBill anotherDuck "
-                           "billWest oneKnock placeRemembered underCanvas allEightyFive").split()
+                           "billWest oneKnock placeRemembered underCanvas allEightyFive "
+                           "loudNight allEightySix").split()
 walk_views = relay_views + ("queenOnTheWalk circleInThePane keeperOfTheLastFire herBareHand unlitPane "
                             "lightTheLoft boyAtTheSill whoseHouse fromTheAbbey showThePipe countAgain "
                             "windowSun allEightyOne").split()
@@ -4196,6 +4197,50 @@ def check_supper(plates, book, day):
 bowls = capture("borrowWood extraLid thirteen pipsPlan workbench heavySide tooHot ivisRemedy feltCap levelLid "
                 "oneMoreBowl twoTaps lateBowl otherSock supperYard pipsCup firstHelping".split(),
                 route="build/duckling.txt", index="build/duckling-points.txt", width=480, verify=True)
+def check_flock(spring, ridge, book):
+    def fleece(r, g, b):
+        return min(r, g, b) > 181 and abs(r - b) < 48
+
+    def wind(r, g, b):
+        return g > 195 and b > 163 and r + 44 < g
+
+    # A readable pipe mouth, continuous air and a physical bell. The
+    # second elbow isn't lit before turning the first.
+    least(spring, "bentPipe", (288, 162, 329, 246), new_metal, 286)
+    assert pixels_in(spring["fourBends"], (230, 120, 316, 207), wind) == 0
+    least(spring, "airThrough", (230, 120, 316, 207), wind, 830)
+    least(spring, "airThrough", (462, 202, 534, 275), new_metal, 3110)
+    least(spring, "firstLamb", (184, 115, 454, 143), new_metal, 460)
+    least(spring, "firstLamb", (16, 315, 245, 349), wind, 300)
+    # Separate the arrow in the lane, the whistle mid-flight, the
+    # raised hook and its arc from the banners, text and combat HUD.
+    least(ridge, "markedLane", (304, 338, 334, 424), fleece, 102)
+    least(ridge, "brassPass", (330, 176, 389, 225), new_metal, 315)
+    least(ridge, "hookGathers", (314, 199, 358, 259),
+          lambda r, g, b: b > r + 12 and g > r + 10, 223)
+    least(ridge, "hookGathers", (81, 282, 165, 457),
+          lambda r, g, b: r > 230 and g < 177 and b < 112, 1010)
+    least(ridge, "hookGuard", (182, 434, 451, 459), new_metal, 578)
+    least(ridge, "emptySack", (144, 430, 498, 461), new_metal, 692)
+    for route, choice, y, confirm, flock, x in (
+            (spring, "waterForEleven", 249, "springPath", "atTheSpring", 414),
+            (ridge, "aLongView", 198, "ridgePath", "grassAtDusk", 55)):
+        least(route, choice, (59, y, 272, y + 24), new_metal, 322)
+        assert route[choice].crop((123, 320, 525, 351)).tobytes() != \
+            route[confirm].crop((123, 320, 525, 351)).tobytes()
+        least(route, flock, (x, 188, x + 137, 289), fleece, 802)
+    least(book, "allEightySix", (72, 302, 379, 339), new_metal, 644)
+    assert book["allEightySix"].tobytes() != book["allEightyFive"].tobytes()
+    print("PASS the pipe, the watch, two pastures and 86 stories")
+
+
+spring_views = capture("pastTheLamp redTimber lensWarning theWatch bentPipe windHowls fourBends airThrough "
+                       "bellSounds gateHandle waterForEleven springPath firstLamb elevenSails atTheSpring blackKnees".split(),
+                       route="build/whistle.txt", index="build/whistle-points.txt", width=480, verify=True)
+ridge_views = capture("watchRules markedLane stepClear brassPass hookGathers hookGuard pastGold downHurdle "
+                      "emptySack aLongView ridgePath ridgeFlock grassAtDusk".split(),
+                      route="build/hurdle.txt", index="build/hurdle-points.txt", width=480, verify=True)
+check_flock(spring_views, ridge_views, red_rail)
 check_supper(bowls, red_rail, day)
 check_delivery(delivery, red_rail)
 check_watchfire(covered, red_rail)

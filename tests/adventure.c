@@ -507,6 +507,7 @@ static void (*const checks[])(void) = {
     practiceChecks,
     wheelChecks,
     settingChecks,
+    watchChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -900,6 +901,10 @@ int main(int argc, char **argv) {
         barleyWalk(false);
     else if (!strcmp(argv[2], "pail"))
         wheelWalk(false);
+    else if (!strcmp(argv[2], "whistle"))
+        whistleWalk();
+    else if (!strcmp(argv[2], "hurdle"))
+        patrolWalk(false);
     else if (!strcmp(argv[2], "duckling"))
         settingWalk(false);
     else if (!strcmp(argv[2], "signs"))
@@ -1022,6 +1027,12 @@ int main(int argc, char **argv) {
             assert(g.p.xp == 10287 && g.p.gold == 1021 && g.p.sundrift == 0xaeddff);
             assert(samePages(finishedStories(&g.p), firstPages(72)));
         }
+        return 0;
+    } else if (!strcmp(argv[2], "readGateNote")) {
+        Save warning;
+        assert(load(0, &warning) == SLOT_READY && warning.drove == DROVE_HEARD);
+        assert(warning.xp == 890 && warning.palace == 0x1bc02eb && !warning.whiteTrip &&
+               !warning.guideChoice && valid(&warning) && !completed(&warning, Q_TEETH));
         return 0;
     } else if (!strcmp(argv[2], "shareGuide")) {
         Save old, mine, other;

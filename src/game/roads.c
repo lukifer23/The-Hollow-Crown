@@ -172,6 +172,15 @@ bool inAbbey(int a) {
     return a >= KILN_YARD && a <= SOUNDING_WELL;
 }
 const Task *roadTo(int from, int to) {
+    static const Task toothGate = {0, DROVE_SIGN, "Red gate west of Reed's lamp"};
+    static const Task pasture = {0, DROVE_OUT, "Out to Brindlewick"};
+    if (from == TOOTH_GAP && to != TOOTH_GAP)
+        return &pasture;
+    if (to == TOOTH_GAP && from != TOOTH_GAP) {
+        if (from == FIELD)
+            return &toothGate;
+        to = FIELD;
+    }
     // Always give a way back that works before the lift is released.
     // The tracked palace journey can also use the learned shortcut.
     static const Task chimney = {0, WEST_FLUE, "Up the chimney"};

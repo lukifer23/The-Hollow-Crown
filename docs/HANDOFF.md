@@ -1,14 +1,14 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.65 · Everybody Has Somewhere to Be](archive/releases/1.65.md). Long-Road-1.65.tar.gz. 85 stories, 152 journeys. [Pip’s day in pictures](gallery/setting.md) · [Returning after a break](guide/starting.md#lost-your-place) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
+**Released** [1.66 · Teeth in the Tall Grass](archive/releases/1.66.md). Long-Road-1.66.tar.gz. 86 stories, 154 journeys. [Eleven white sails](gallery/tooth.md) · [Returning after a break](guide/starting.md#lost-your-place) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
 
-**Next** [1.66 · Teeth in the Tall Grass](roadmap/living-roads.md). A guard, a marksman and a flanker share one watch. Keep the lane safe, signal the handoff, leave room to retreat and open a route for a herd without fighting.
+**Next** [1.67 · The Traveler’s Portrait](roadmap/living-roads.md). See the traveler, the companion and what a preparation changes. Try a different approach to the same challenge, then switch back.
 
-**Next action** use the [action brief](roadmap/action.md) to stage the gate on existing terrain. Check the view and the clues from outside first. Reuse guard, weapon, magic and companion behavior where the player expects it. Verify reach through [the native survey](../tests/reach.c) and preserve [the market walk](archive/releases/1.65.md#handhelds).
+**Next action** start with a close view in the journal. Use existing equipment and skill actions, preserve the spare set and measure the cost with a mature traveler. Compare two preparations at [the gate](guide/wheel.md#the-tooth-gate). Confirm cancellation, slot switching and reload.
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.
-* **Devices** [Second](archive/releases/1.65.md#handhelds) started 1.65 through the launcher with saves preserved. [Original and third](archive/releases/1.59.md#installed-on-the-original-and-third) last started 1.59. [Rollback pairs](TEKKO.md#what-each-unit-ran). Re-identify before use.
+* **Devices** [Second](archive/releases/1.65.md#handhelds) started 1.65 through the launcher with saves preserved. [1.66 passed isolated tests](archive/releases/1.66.md#handhelds). [Original and third](archive/releases/1.59.md#installed-on-the-original-and-third) last started 1.59. [Rollback pairs](TEKKO.md#what-each-unit-ran). Re-identify before use.
 
 [Compass through all five passes](roadmap/whole-road.md#the-travelers-compass) · [Who owns a direction](architecture/navigation.md) · [Five visual comparisons](gallery/quiet.md) · [After the Ashen review](roadmap/living-roads.md) · [Code map](ARCHITECTURE.md) · [Defects](KNOWN_ISSUES.md) · [Story](NARRATIVE.md) · [Players](PLAYTESTING.md) · [Earlier handoffs](archive/handoffs/README.md)
 

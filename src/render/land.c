@@ -453,6 +453,8 @@ void room(int a) {
         sunStore();
     else if (a == BAD_WINTER)
         badWinterRoom();
+    else if (a == TOOTH_GAP)
+        droveRoom();
     else if (a == GULLY)
         gullyRoom();
     else if (a == OSIER_TOWN)

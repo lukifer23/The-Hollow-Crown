@@ -4,6 +4,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include "watch.h"
 #include "news.h"
 #include "heard.h"
 #include "hophill.h"
@@ -283,6 +284,7 @@ enum {
     Q_WATCHFIRE = 82,
     Q_WHEEL = 83,
     Q_LID = 84,
+    Q_TEETH = 85,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -545,6 +547,7 @@ enum {
     LOWER_GEAR = 154,
     UPPER_GEAR = 155,
     WINTER_TABLE = 156,
+    TOOTH_GAP = 157, // Behind the striped gate. See watch.h.
     AREAS
 };
 typedef struct {
@@ -1437,7 +1440,8 @@ enum {
     RING_DESCENT, SPEAKING_TABLE, PALACE_DOWN, BREAD_STOOL,
     JEMIMA_CART, BENT_RUT, MILL_RIM, HOOP_SIGN, RAIN_CUPS, BUCKET_STALL,
     DUCK_PRESS, ONION_BENCH,
-    LAST_SITE = ONION_BENCH,
+    DROVE_SIGN, DROVE_OUT, DROVE_LAMP, WATCH_MARK, WIND_REED, HERD_GATE,
+    LAST_SITE = HERD_GATE,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1926,6 +1930,7 @@ typedef struct {
     Save p;
     int guideFrom, guideRow; // A preview belongs to the menu, never to a bank.
     Settings opt;
+    Watch reedWatch;
     Enemy enemy[ENCOUNTERS];
     Fight fight;
     Bout bout;
@@ -2244,6 +2249,22 @@ const char *palaceHint(const Save *p, int quest);
 const char *palaceAsk(Game *g, int site);
 const char *palaceVisit(Game *g, int site);
 void palaceInput(Game *g, Cmd c);
+bool droveOpen(const Save *p);
+bool validDrove(const Save *p);
+const Chapter *droveChapter(const Save *p);
+const Task *droveTask(const Save *p, int quest);
+const char *droveHint(const Save *p, int quest);
+const char *droveAsk(Game *g, int site);
+const char *droveVisit(Game *g, int site);
+int breathPath(const Haul *w);
+void gateInput(Game *g, unsigned h);
+void wakeWatch(Game *g);
+void watchTick(Game *g);
+void advanceWatch(Game *g, int n);
+bool watchShield(const Game *g);
+bool screened(const Game *g, int n);
+int watchBlow(Game *g, int n, int id, int amount);
+void watchWon(Game *g, int n);
 bool lidOpen(const Save *p);
 bool validLid(const Save *p);
 const Chapter *lidChapter(const Save *p);

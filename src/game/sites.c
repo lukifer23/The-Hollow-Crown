@@ -84,6 +84,7 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [PAINT_ROOM] = {"Dab's Studio", 6, 5, true},
                              [TOY_ROOM] = {"The Toy Mender", 6, 5, true},
                              [COCOA_ROOM] = {"The Chocolate Tap", 6, 5, true},
+                             [TOOTH_GAP] = {"The Tooth Gate", 14, 18, false},
                              [GULLY] = {"Snaffle Gully", 20, 24, false},
                              [CROOKED_FIELD] = {"The Crooked Field", HOLLOW_WIDE, HOLLOW_DEEP, false},
                              [DRIPPING_POOL] = {"The Dripping Pool", HOLLOW_WIDE, HOLLOW_DEEP, false},
@@ -1005,6 +1006,12 @@ const Site sites[SITES] = {
     [HOOP_SIGN] = {WINDMERE, 29, 7, 0xd74036, "Danger  /  Cooper's yard", ""},
     [RAIN_CUPS] = {WINDMERE, 18, 9.6f, 0x6ddfef, "Listen to the rain", ""},
     [BUCKET_STALL] = {FIELD, 1.8f, -7.8f, 0xf9c356, "Jemima's pitch", ""},
+    [DROVE_SIGN] = {FIELD, DROVE_GATE_X, DROVE_GATE_Z, 0xe96344, "The Tooth Gate   /   Danger", ""},
+    [DROVE_OUT] = {TOOTH_GAP, 0, -17.35f, 0xffd66e, "Out to Brindlewick", ""},
+    [DROVE_LAMP] = {TOOTH_GAP, 3.5f, -14.4f, 0xffdc58, "Rest by the lamp", ""},
+    [WATCH_MARK] = {TOOTH_GAP, 6.6f, -11.5f, 0xe96a54, "How to face the watch", ""},
+    [WIND_REED] = {TOOTH_GAP, -5.2f, -11.8f, 0x91efe4, "Listen to the wind", ""},
+    [HERD_GATE] = {TOOTH_GAP, 0, -11.5f, 0xffd77a, "The striped gate", ""},
     [DUCK_PRESS] = {FIELD, 7.43f, -1.52f, 0xffc354, "Fit the duck handle", ""},
     [ONION_BENCH] = {FIELD, -4.44f, 4.23f, 0xf7b751, "A seat for Marn", ""},
     [WEST_FLUE] = {FIRST_FURNACE, -9.16f, 10.25f, 0xfab16a, "Up the chimney  /  Palace", ""},
@@ -2122,6 +2129,13 @@ Site liveSite(const Game *g, int id) {
     static const char *const within[PARLORS] = {"Into the white windmill", "Into the Sock Mill", "Into the Crumb Bakery", "Into the lute maker's", "Into Raincoat Row", "Into the bookbinder's",
                                                 "Into the Three Buckets", "Into the Knock-Knock House"};
     Site s = siteNow(g, id);
+    if (g && id == DROVE_SIGN && (g->p.drove & DROVE_HEARD))
+        s.name = g->p.drove & (DROVE_PIN | DROVE_SILENT) ? "The Tooth Gate" : "Go in   /   Danger past gold";
+    if (g && id == HERD_GATE && (g->p.drove & (DROVE_PIN | DROVE_SILENT)))
+        s.name = !(g->p.drove & DROVE_OPEN) ? "Swing the gate" :
+                 g->reedWatch.sheep ? "The flock is passing" : "Call the flock";
+    if (g && id == WIND_REED && (g->p.drove & DROVE_REED) && !(g->p.drove & (DROVE_PIN | DROVE_SILENT)))
+        s.name = "Turn the pipes";
     if (g && id == ONION_BENCH && (g->p.lid & MARN_FED))
         s.name = supperTime(&g->p) ? "Share Marn's supper" : "Read the supper slate";
     if (g && id == JEMIMA_CART && rimFrom(g->p.wheel))
@@ -2204,5 +2218,5 @@ Site liveSite(const Game *g, int id) {
     return s;
 }
 bool openAir(int area) {
-    return area == KILN_YARD || area == GREY_MILE || area == ASHBANK || area == CINDER_CUT || area == PEAR_YARD || area == FARSTEP || area == TRESTLE || area == SUNDRIFT || area == TALLRAIN || area == SHIP_DECK || area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == OSIER_TOWN || area == SNOW_FAIR || area == HOP_HILL || area == OLD_ROAD || area == WARM_ROCK || area == BACK_YARD || area == HIGH_TIDE || hollowOf(area) >= 0;
+    return area == KILN_YARD || area == GREY_MILE || area == ASHBANK || area == CINDER_CUT || area == PEAR_YARD || area == FARSTEP || area == TRESTLE || area == SUNDRIFT || area == TALLRAIN || area == SHIP_DECK || area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == TOOTH_GAP || area == OSIER_TOWN || area == SNOW_FAIR || area == HOP_HILL || area == OLD_ROAD || area == WARM_ROCK || area == BACK_YARD || area == HIGH_TIDE || hollowOf(area) >= 0;
 }

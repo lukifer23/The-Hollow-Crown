@@ -28,7 +28,9 @@ Build each step on the preceding work. The right column is evidence to collect, 
 
 [Jemima’s delivery](../guide/wheel.md) in 1.64 goes from Windmere to Vico’s stall in Brindlewick. Players can find it from either end of the road without choosing a story. The reeds, Sasha, Ama, three schools, a packing case, a bought spare and a signed practice yard all lead back to one axle. The road stays safe.
 
-[One More Setting](../guide/wheel.md#one-more-setting) in 1.65 puts the spare lid to work for Marn. Pip’s round connects Talla and Ivi. Follow Vico’s onions, read with the apprentice and eat outside the Copper Kettle, in the yard or under canvas. Keep [both forecasts, held visits and the dawn errand](../archive/releases/1.65.md) in the schedule checks. Walk the old road after each patrol change in 1.66.
+[One More Setting](../guide/wheel.md#one-more-setting) in 1.65 puts the spare lid to work for Marn. Pip’s round connects Talla and Ivi. Follow Vico’s onions, read with the apprentice and eat outside the Copper Kettle, in the yard or under canvas. Keep [both forecasts, held visits and the dawn errand](../archive/releases/1.65.md) in the schedule checks.
+
+[The Tooth Gate](../guide/wheel.md#the-tooth-gate) in 1.66 keeps the road safe. The [iron watch](../architecture/simulation.md#the-tooth-gate) shares a whistle beyond a signed boundary. Keep [both ways through](../archive/releases/1.66.md), the market walk and all surviving groups as examples for 1.71. Compare preparations in the same field before adding another patrol.
 
 Use [one clock and one receipt](../architecture/simulation.md#a-delivery-on-the-road). At the stall distinguish waiting from unloading. Only the latter pays. Talla’s hooks let the buckets stay behind as a working instrument. Carry the [return cases](../archive/releases/1.64.md) into the next visit. Weather can reveal the smaller cups without gating the delivery.
 

@@ -65,6 +65,8 @@ For a report, keep the build, broad starting point, first attempt, specific obst
 
 ## On the living roads
 
+Try **“Can you help Len get some sleep?”** at the first bell. Watch for the red sign, whether the player can tell where danger starts and which way they choose. On a separate visit, a willing action player can show how to avoid a shot or escape. After a break, see if either player remembers where the flock went. [Both paths](guide/wheel.md#the-tooth-gate) await an independent walk.
+
 After a delivery, try “Can you help Pip make something?” Notice where the player looks for Pip, what the tilt means to them, how they react to steam and whether they understand the wait. On another visit see if they notice who sits down first. [Places to look](guide/wheel.md#one-more-setting).
 
 Try a [walk out of Brindlewick](guide/wheel.md) without mentioning the cart. If the player chooses to help, watch for the first solution they try. Can they tell when the wheel is fitted, where the cart is going and when the job is done? Ask about the buckets on a later visit. Passing by is a choice. Leave it there.

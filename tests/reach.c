@@ -664,6 +664,7 @@ void reachChecks(void) {
     flood(BACK_YARD, -7);
     flood(SNUG, -3);
     flood(GULLY, -15);
+    flood(TOOTH_GAP, -13);
     flood(OSIER_TOWN, -20);
     flood(SNOW_FAIR, -18.6f);
     flood(SHED_ROOM, -3);

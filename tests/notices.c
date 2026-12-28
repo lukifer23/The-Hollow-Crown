@@ -2,7 +2,7 @@
 #include "charge.h"
 
 // A new story beyond the mountain must not add a job to the first bell.
-enum { FIRST_BELL_NOTICES = 20, FIRST_BELL_JOURNAL = 31 };
+enum { FIRST_BELL_NOTICES = 21, FIRST_BELL_JOURNAL = 32 };
 
 void noticesWalk(void) {
     init(&g);
@@ -53,6 +53,8 @@ void noticesWalk(void) {
     press(B);
     assert(g.page == PLAY && !anyPages(g.p.leads) && g.p.tracked == Q_BELL);
     use(NOTICEBOARD);
+    press(UP);
+    assert(g.index.ids[g.index.cursor] == Q_TEETH && leadFirst(&g.p, Q_TEETH) == Q_TEETH);
     press(UP);
     assert(g.index.ids[g.index.cursor] == Q_WHEEL && leadFirst(&g.p, Q_WHEEL) == Q_WHEEL);
     press(UP);
@@ -171,7 +173,7 @@ void referralChecks(void) {
     static const int first[] = {
         Q_VANISHED, Q_WORKS, Q_FLEET, Q_WINDOW, Q_GARLAND, Q_SHEEP, Q_TABLE, Q_CABLE,
         Q_TERN, Q_POTS, Q_WINGS, Q_SHADOW, Q_TOR, Q_CART, Q_ORBITS, Q_VESPER, Q_AMBER,
-        Q_LISTENER, Q_KNOCK, Q_WHEEL,
+        Q_LISTENER, Q_KNOCK, Q_WHEEL, Q_TEETH,
     };
     _Static_assert(COUNT(first) == FIRST_BELL_NOTICES, "Specify every notice on the first board");
     for (int row = 0; row < COUNT(first); ++row) {
@@ -295,6 +297,10 @@ void referralChecks(void) {
     assert(!valid(&bad) && leadFirst(&start, Q_TEAPOT) == Q_KNOCK);
     bad.leads = availableLeads(&bad);
     assert(valid(&bad) && journalCount(&bad) == FIRST_BELL_JOURNAL);
+    int tooth = journalRow(&bad, Q_TEETH);
+    assert(tooth >= 0 && journalId(&bad, tooth) == Q_TEETH);
+    bad.leads = withoutPages(bad.leads, onePage(Q_TEETH));
+    assert(valid(&bad) && journalCount(&bad) == FIRST_BELL_JOURNAL - 1 && journalRow(&bad, Q_TEETH) < 0);
     puts("PASS every undiscovered lead, prerequisites, first destination, map pin and evidence "
          "boundaries");
 }
