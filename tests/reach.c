@@ -210,6 +210,24 @@ static void floodLayout(int area, float startZ, int chair) {
         g.p.x = x;
         g.p.z = z;
         int site = nearest(&g);
+        // Both places use ground reached by an ordinary walk. They
+        // become selectable at different stages after the delivery.
+        if (area == FIELD) {
+            for (int i = DUCK_PRESS; i <= ONION_BENCH; ++i) {
+                if (reached[i] || dist(x - sites[i].x, z - sites[i].z) >= TALK_RANGE)
+                    continue;
+                unsigned cart = g.p.wheel, lid = g.p.lid;
+                g.p.wheel = MET_JEMIMA | RIM_UNIT * CRATE_RIM | ON_AXLE | GOODS_IN | CART_UNIT * CART_TICKS;
+                g.p.lid = PIP_DESIGN | EXTRA_LID | (i == ONION_BENCH ? LID_LEVEL : 0);
+                reached[i] = !occupied(&g, area, x, z, .32f) && nearest(&g) == i;
+                if (i == ONION_BENCH && reached[i]) {
+                    g.p.lid |= MARN_FED;
+                    assert(nearest(&g) == i);
+                }
+                g.p.wheel = cart;
+                g.p.lid = lid;
+            }
+        }
         int market = area == FIELD ? BUCKET_STALL : area == WINDMERE ? RAIN_CUPS : -1;
         if (market >= 0 && !reached[market] && dist(x - sites[market].x, z - sites[market].z) < TALK_RANGE) {
             unsigned k = g.p.wheel;

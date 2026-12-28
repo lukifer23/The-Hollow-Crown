@@ -1,5 +1,16 @@
 [Current page](../TRAVELERS_GUIDE.md) · [Contents](README.md) · [Previous](bellwater.md) · [Next](morning.md)
 
+## Supper visits in 1.65
+
+Some friends have new routines since Ivi wrote the guide below. In Hearthvale, open **Select → A → Y**, choose a name and press **A** to follow them.
+
+* Marn cooks at the Copper Kettle. Try Vico’s stall early in the morning or the supper table in the evening. You can still ask Marn to wait for dawn. Press **A**, then **Y**. **B** leaves the time alone.
+* Len counts the flock by Reed, then checks the pasture west of town. Bring a blue flower. Mark Len to talk even if Reed stands closer.
+* Watch Pip carry a job to the forge, try a brass bird south of town and read with Ivi. Ask about [supper](wheel.md#one-more-setting) when Jemima’s delivery is in. Vico visits Ivi too. You can shop there if you catch up with Vico.
+* Fen checks both ends of the bridge and climbs the watch stairs.
+
+[See the new visiting hours](wheel.md#one-more-setting).
+
 <!-- retained text begins -->
 ## Ivi's field guide
 

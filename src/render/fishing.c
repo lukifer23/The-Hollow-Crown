@@ -199,7 +199,7 @@ void fishingHud(Game *g) {
                                 ? "Pollard makes Bell Soup from one of each."
                             : r->record ? "A new record! What would Pollard make of it?"
                                         : "Ask Pollard what goes in the pot."
-              : r->record ? "A new record! Vico buys trout at the market."
+              : r->record ? "A new record! Vico buys trout. Try People."
                         : "Try cooking with honey at the inn.");
         label(-320, 420, 0, TEAL, "Packed and saved       A   Return");
     } else if (r->mode == SLIPPED) {

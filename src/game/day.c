@@ -115,6 +115,16 @@ static void elsewhere(const Save *p, float since, Weather *w) {
 // A slow band of cloud crosses the valley from the sea, arriving at
 // Bellwater before town. At the same time snow reaches the high pass.
 // No RNG state or real-world timestamps enter the forecast.
+static float weatherFront(const Save *p) {
+    static const float peak[5] = {13.25f, 16.8f, 9.68f, 0, 19.05f};
+    return peak[p->sunrises % COUNT(peak)];
+}
+// Set the table once for the evening. Walking the player out of the rain
+// cannot move the meal back into the yard.
+bool supperShower(const Save *p) {
+    float storm = weatherFront(p);
+    return storm > 17.5f && storm < 20.5f;
+}
 Weather weatherAt(const Save *p) {
     float hour = p->clock / (float)(MINUTE_TICKS * 60) + 6;
     if (hour >= 24)
@@ -127,8 +137,7 @@ Weather weatherAt(const Save *p) {
         return w;
     }
     w.mist = ease((hour - 4.3f) / .82f) * ease((7.02f - hour) / 1.84f);
-    static const float peak[5] = {13.25f, 16.8f, 9.68f, 0, 19.05f};
-    float front = peak[p->sunrises % COUNT(peak)];
+    float front = weatherFront(p);
     float zone = p->area == WINDMERE ? -1.15f : p->area == BELLWATER ? 1.15f : 0;
     float t = hour + p->x * .0037f + zone - front;
     float wet = front ? ease((1.02f - fabsf(t)) / .635f) : 0;

@@ -4,7 +4,7 @@
 
 ## The Living Roads of Avarra
 
-[The runaway wheel](wheel.md) · [The cooper’s yard](wheel.md#the-coopers-yard) · [Rain music](wheel.md#a-rainy-day-in-brindlewick)
+[The runaway wheel](wheel.md) · [The cooper’s yard](wheel.md#the-coopers-yard) · [Rain music](wheel.md#a-rainy-day-in-brindlewick) · [One More Setting](wheel.md#one-more-setting)
 
 ## The Ashen Kingdom
 

@@ -363,6 +363,18 @@ void updateCamera(Game *g, bool snap) {
             close = overRim(p, s, c, sites[DIVER_JETTY].x, sites[DIVER_JETTY].z);
         else if (p->area == GLASS_COAST && !rowing(g))
             close = .59f * overRim(p, s, c, sites[ANDARNA].x, sites[ANDARNA].z);
+        else if (p->area == FIELD && p->lid && !rowing(g)) {
+            // The handle sits below a traveler's chin. Follow the same
+            // small arc at either end of its trip, even between prompts.
+            int fixture = p->lid & LID_LEVEL ? ONION_BENCH : DUCK_PRESS;
+            if (lidStands(p, fixture)) {
+                // More height than orbit here. A full swing puts the
+                // fruit awning between the lens and the forge.
+                float near = overRim(p, s, c, sites[fixture].x, sites[fixture].z);
+                lift = fmaxf(lift, .91f * near);
+                close = (fixture == DUCK_PRESS ? .33f : .54f) * near;
+            }
+        }
         lift = fmaxf(lift, .83f * close);
         orbit = fmaxf(orbit, .512f * close);
     }

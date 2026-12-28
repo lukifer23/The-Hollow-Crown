@@ -1,0 +1,304 @@
+#include "charge.h"
+#include "conversations.h"
+#include <string.h>
+
+enum { ARRIVED = MET_JEMIMA | RIM_UNIT * CRATE_RIM | ON_AXLE | GOODS_IN | CART_UNIT * CART_TICKS,
+       READY_LID = EXTRA_LID | PIP_DESIGN, SET_LID = READY_LID | LID_LEVEL };
+
+static Save kettle(int minute, int dawn, unsigned lid) {
+    return (Save){.hp = 80, .x = -4.38f, .z = 6.31f, .wheel = ARRIVED, .lid = lid,
+                  .tracked = lid ? Q_LID : Q_WHEEL, .clock = minute * MINUTE_TICKS, .sunrises = dawn};
+}
+
+// Enumerate reachable words independently of the reader's implication checks.
+static void bowlWords(void) {
+    bool seen[256] = {true};
+    seen[PIP_DESIGN] = seen[EXTRA_LID] = seen[PIP_DESIGN | IVI_FELT] = true;
+    for (int option = 0; option < 3; ++option) {
+        int k = SET_LID | (option ? IVI_FELT : 0) | (option == 2 ? BILL_EAST : 0);
+        seen[k & ~(LID_LEVEL | BILL_EAST)] = seen[k] = seen[k | MARN_FED] = seen[k | MARN_FED | TAP_TWICE] = true;
+    }
+    Save p = kettle(0, 0, 0);
+    assert(valid(&p) && hasPage(pendingStories(&p), Q_LID));
+    for (int k = 0; k < COUNT(seen); ++k) {
+        p.lid = k;
+        assert(validLid(&p) == seen[k] && valid(&p) == seen[k]);
+        Save older = p;
+        older.tracked = Q_BELL;
+        older.wheel = 0;
+        assert(validLid(&older) == !k && !lidTask(&older, Q_LID));
+        if (!seen[k])
+            continue;
+        const Task *task = lidTask(&p, Q_LID);
+        int expected = !(k & PIP_DESIGN) ? PIP : !(k & EXTRA_LID) ? BUCKET_STALL :
+                       !(k & LID_LEVEL) ? DUCK_PRESS : ONION_BENCH;
+        assert(!!(k & MARN_FED) == completed(&p, Q_LID));
+        if (completed(&p, Q_LID))
+            assert(!task && !hasPage(pendingStories(&p), Q_LID));
+        else
+            assert(task && task->site == expected);
+        assert(lidStands(&p, DUCK_PRESS) == (expected == DUCK_PRESS));
+        assert(lidStands(&p, ONION_BENCH) == (expected == ONION_BENCH));
+    }
+    p = kettle(0, 0, 0);
+    p.tracked = Q_LID;
+    assert(!validLid(&p));
+    p.leads = onePage(Q_LID);
+    assert(validLid(&p) && valid(&p));
+}
+
+static void handles(Game *t) {
+    for (int felt = 0; felt < 2; ++felt)
+        for (int bill = 0; bill < 2; ++bill)
+            for (int hole = 0; hole < 5; ++hole) {
+                Save before = kettle(0, 0, READY_LID | (felt ? IVI_FELT : 0));
+                resume(t, before);
+                followSpot(t, DUCK_PRESS);
+                t->save = 0; // Pinning can request its own guide write.
+                assert(!lidVisit(t, DUCK_PRESS) && t->haul.mode == TRY_HANDLE);
+                if (!bill)
+                    lidInput(t, DOWN);
+                while (t->haul.row != hole)
+                    lidInput(t, t->haul.row < hole ? RIGHT : LEFT);
+                lidInput(t, Y);
+                assert(t->haul.score == 3 && !t->save);
+                lidInput(t, A);
+                assert(t->p.xp == before.xp && t->p.clock == before.clock);
+                if ((!bill && hole == 2) || (bill && felt && hole == 3)) {
+                    assert(t->haul.mode == LEVEL_DUCK && t->save &&
+                           t->p.lid == (before.lid | LID_LEVEL | (bill ? BILL_EAST : 0)));
+                    assert(spotPin(t) == ONION_BENCH && valid(&t->p));
+                } else {
+                    assert(!t->save && t->p.lid == before.lid && spotPin(t) == DUCK_PRESS);
+                    lidInput(t, B);
+                    assert(t->page == PLAY && !t->save);
+                }
+            }
+}
+
+static void faces(Game *t, int id) {
+    Site s = liveSite(t, id);
+    t->p.yaw = atan2f(s.x - t->p.x, s.z - t->p.z);
+    assert(nearest(t) == id);
+}
+
+static void supperChecks(Game *t) {
+    // Before dinner, between arrivals, at both edges, just after,
+    // and on either side of midnight and the next world day.
+    const int times[] = {0, 746, 759, 761, 762, 770, 814, 815, 1079, 1080, 1439};
+    for (int dawn = 0; dawn < 5; ++dawn)
+        for (int j = 0; j < COUNT(times); ++j) {
+            int m = times[j];
+            bool live = m >= 762 && m < 815;
+            Save before = kettle(m, dawn, SET_LID);
+            before.xp = j % 2 ? MAX_XP : MAX_XP - 1;
+            before.gold = MAX_COINS;
+            resume(t, before);
+            assert(supperTime(&t->p) == live && supperShower(&t->p) == (dawn == 4));
+            t->band.concert = 1;
+            assert(lidVisit(t, ONION_BENCH) && !t->save && t->page == PLAY);
+            t->band.concert = 0;
+            assert(!lidVisit(t, ONION_BENCH));
+            lidInput(t, A);
+            lidInput(t, B);
+            lidInput(t, B);
+            assert(t->page == PLAY && !t->save && t->p.clock == before.clock && before.lid == t->p.lid);
+            assert(!lidVisit(t, ONION_BENCH));
+            lidInput(t, A);
+            if (j & 1)
+                lidInput(t, UP);
+            lidInput(t, A);
+            assert(supperTime(&t->p) && t->p.clock == (live ? m : 770) * MINUTE_TICKS);
+            assert(t->p.sunrises == dawn + (m >= 815) && t->save && valid(&t->p));
+            assert(t->p.gold == MAX_COINS && t->p.xp == MAX_XP && t->haul.xp == MAX_XP - before.xp);
+            assert(t->haul.mode == HOT_TOGETHER && completed(&t->p, Q_LID));
+            assert(t->folk[PIP].sheltered == supperShower(&t->p));
+            assert(t->folk[INNKEEPER].sheltered == supperShower(&t->p));
+            assert(t->folk[PIP].activity == KETTLE_BREAK && t->folk[INNKEEPER].activity == KETTLE_BREAK);
+            // One same-day and one overnight reload for each forecast.
+            // All time boundaries still go through the resume path.
+            Save back = t->p;
+            if (m == 762 || m == 815) {
+                assert(writeSave(0, &t->p));
+                assert(load(0, &back) == SLOT_READY && back.lid == t->p.lid && back.clock == t->p.clock);
+            }
+            resume(t, back);
+            assert(!lidVisit(t, ONION_BENCH) && t->haul.mode == MORE_SOUP);
+            lidInput(t, A);
+            lidInput(t, A);
+            lidInput(t, A);
+            assert(t->page == PLAY && t->p.xp == back.xp && !t->save);
+            t->p.z = supperShower(&back) ? 5.64f : 6.35f;
+            faces(t, PIP);
+            faces(t, INNKEEPER);
+            faces(t, ONION_BENCH);
+            updateCamera(t, true);
+            assert(t->view.lift > 0 && t->view.orbit > 0);
+            t->opt.steady = 1;
+            updateCamera(t, true);
+            assert(!t->view.lift && !t->view.orbit);
+            t->opt.steady = 0;
+        }
+}
+
+static void roomForTheWings(Game *t) {
+    for (int wet = 0; wet < 2; ++wet) {
+        Save p = kettle(770, wet ? 4 : 0, SET_LID | MARN_FED);
+        p.flags = COMPANION | REED | HATCH | BOSS;
+        p.puzzle = 3;
+        p.yaw = PI;
+        assert(valid(&p));
+        resume(t, p);
+        faces(t, ONION_BENCH);
+        const Buddy *wing = t->party.pet + BELLWING;
+        for (int i = 0; i < 90; ++i) {
+            follow(t);
+            assert(wing->active && t->party.pet[HARE].active);
+        }
+        assert(wing->settled == 1 && dist(wing->x - p.x, wing->z - p.z) > 1.92f);
+        assert(!occupied(t, FIELD, wing->x, wing->z, .215f));
+        assert(nearest(t) == ONION_BENCH);
+        t->moving = 1;
+        for (int i = 0; i < 16; i++)
+            follow(t);
+        assert(!wing->settled);
+        t->moving = 0;
+    }
+}
+
+static void olderErrands(Game *t) {
+    Save p = kettle(0, 0, EXTRA_LID);
+    p.histories = 3;
+    p.tales = SCORE;
+    resume(t, p);
+    interact(t, PIP);
+    assert(t->page == TALK && (t->p.tales & PIPES) && t->p.lid == EXTRA_LID);
+    t->page = PLAY;
+    interact(t, PIP);
+    assert(t->p.lid == READY_LID);
+    p = kettle(0, 0, PIP_DESIGN);
+    p.sketches = 15;
+    resume(t, p);
+    interact(t, HEALER);
+    assert(t->p.softStep && t->p.hp == 100 && !(t->p.lid & IVI_FELT));
+    t->page = PLAY;
+    t->p.hp = 41;
+    interact(t, HEALER);
+    assert((t->p.lid & IVI_FELT) && t->p.hp == 100);
+    t->page = PLAY;
+    interact(t, BUCKET_STALL);
+    assert(t->haul.mode == AFTER_HAUL);
+    liftLid(t);
+    assert(t->p.lid == (READY_LID | IVI_FELT));
+    Save withLid = t->p;
+    resume(t, withLid);
+    liftLid(t);
+    assert(!t->save && t->page == PLAY && t->p.lid == withLid.lid);
+}
+
+static void missedRest(Game *t) {
+    // In the first full-day recording Pip paused by a traveler after
+    // the forge, missed the whole stop at the loom and also replayed
+    // that break. Take the first step of the correct road instead.
+    Save p = kettle(5 * 60 + 26, 0, 0);
+    resume(t, p);
+    Neighbor *pip = t->folk + PIP;
+    assert(onDuty(t, PIP));
+    Point here = pip->at;
+    t->p.clock = (6 * 60 + 4) * MINUTE_TICKS;
+    updateNeighbors(t, false);
+    assert(pip->moment == (5 * 60 + 30) * MINUTE_TICKS && !pip->moving);
+    assert(dist(here.x - pip->at.x, here.z - pip->at.z) < .033f);
+    ++t->p.clock;
+    updateNeighbors(t, false);
+    float step = dist(here.x - pip->at.x, here.z - pip->at.z);
+    assert(step > 0 && step < .033f && pip->moving);
+    pinDirection(t, nlandmarks + 1 + PIP);
+    assert(visitingSite(t) == PIP && goal(t)->site == PIP);
+    Site where = liveSite(t, PIP);
+    assert(where.x == pip->at.x && where.z == pip->at.z);
+    assert(!strcmp(stationName(t, PIP), "On the move"));
+}
+
+static void dawnErrand(Game *t) {
+    Save p = kettle(2 * 60, 0, 0);
+    p.tracked = Q_LAMP;
+    p.picked = 15;
+    resume(t, p);
+    assert(needsDawn(&t->p) && !onDuty(t, INNKEEPER));
+    assert(goal(t)->site == INNKEEPER && strstr(hintFor(t, Q_LAMP), "Press Y"));
+    assert(strstr(stationName(t, INNKEEPER), "market"));
+    Site cook = liveSite(t, INNKEEPER);
+    t->p.x = cook.x;
+    t->p.z = cook.z + 1.2f;
+    assert(nearest(t) == INNKEEPER);
+    step(t, (Cmd){.hit = A});
+    assert(t->page == TALK && t->dialog == INNKEEPER && strstr(t->msg, "dawn"));
+    step(t, (Cmd){.hit = Y});
+    assert(t->page == PLAY && t->p.sunrises == 1 && !t->p.picked);
+    assert(onDuty(t, INNKEEPER) && goal(t)->site != INNKEEPER && !needsDawn(&t->p));
+}
+
+static void marketBreak(Game *t) {
+    // Start one tick before Vico sets off for Ivi. Hold a conversation
+    // and then a transaction on the same approach. Only walking away
+    // releases him. He still takes payment on the other side of town.
+    Save p = kettle(8 * 60 + 43, 0, 0);
+    p.x = 4.91f;
+    p.z = -6.43f;
+    p.gold = 18;
+    p.clock--;
+    resume(t, p);
+    step(t, (Cmd){.hit = A});
+    assert(t->page == TALK && t->dialog == TRADER);
+    int now = t->p.clock;
+    for (int menu = 0; menu < 2; ++menu) {
+        for (int j = 0; j < 94; ++j)
+            step(t, (Cmd){0});
+        assert(t->p.clock == now && onDuty(t, TRADER));
+        assert(liveSite(t, TRADER).x == sites[TRADER].x);
+        step(t, (Cmd){.hit = A});
+        assert(t->page == SHOP);
+    }
+    assert(t->p.tea == 1 && t->p.gold == 9);
+    step(t, (Cmd){.hit = B});
+    assert(t->page == PLAY);
+    t->p.x = 0;
+    t->p.z = 12;
+    while (t->p.clock < (9 * 60 + 16) * MINUTE_TICKS) {
+        passTime(&t->p, 1);
+        updateNeighbors(t, false);
+    }
+    assert(t->folk[TRADER].activity == BRING_ONIONS && !t->folk[TRADER].moving);
+    assert(strstr(stationName(t, TRADER), "Ivi"));
+    Site where = liveSite(t, TRADER);
+    assert(dist(where.x - sites[TRADER].x, where.z - sites[TRADER].z) > 12);
+    assert(writeSave(1, &t->p) && load(1, &p) == SLOT_READY);
+    p.x = where.x + 1.3f;
+    p.z = where.z;
+    resume(t, p);
+    assert(!onDuty(t, TRADER) && nearest(t) == TRADER);
+    step(t, (Cmd){.hit = A});
+    assert(t->page == TALK && t->dialog == TRADER && strstr(t->msg, "onions"));
+    step(t, (Cmd){.hit = A});
+    assert(t->page == SHOP);
+    step(t, (Cmd){.hit = A});
+    assert(!t->p.gold && t->p.tea == 2 && t->p.wheel == p.wheel);
+    step(t, (Cmd){.hit = A});
+    assert(!t->p.gold && t->p.tea == 2 && valid(&t->p));
+}
+
+void settingChecks(void) {
+    Game t;
+    init(&t);
+    bowlWords();
+    handles(&t);
+    supperChecks(&t);
+    roomForTheWings(&t);
+    olderErrands(&t);
+    missedRest(&t);
+    dawnErrand(&t);
+    marketBreak(&t);
+    puts("PASS late apprentice, merchant on shift, a shop held open, crossing and exact payment");
+    puts("PASS every lid word, all twenty lifts, old errands, the band, rain, full purse and both knocks");
+}

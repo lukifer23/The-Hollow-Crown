@@ -19,7 +19,7 @@ static const Chapter song[] = {
      {0, PIP, "Take the song to Pip"},
      "The marks are notes. The dragons sing to the sleeping mountain. Each hatchling learns the "
      "tune and takes the name Cinder.",
-     "Pip in the orange coat works south of the inn. Look for the empty hooks at the bell."},
+     "Find Pip in People. Look for goggles. Look for the empty hooks at the bell."},
     {TUNE_LEARNED,
      {0, CHIMES, "Play the listening bell"},
      "Pip fitted brass chimes to the bell. A tune that survived in snatches and humming "

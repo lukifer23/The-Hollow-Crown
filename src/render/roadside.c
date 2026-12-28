@@ -122,6 +122,105 @@ static void cart(const Game *g, CartPose pos, bool close, bool stopped) {
         pail(carriage(&a, 0, .78f, -.61f), .22f, SPOKE, true);
 }
 
+// A gold duck pressed in two halves. At supper her bill points the
+// way the traveler put it, down to Ivi's pink sock on the end.
+static void brassDuck(float x, float y, float z, int dir, bool sock, bool close) {
+    float a = x + dir * .118f;
+    taper(x, y, z, .103f, .176f, .085f, 6, 0xde8230);
+    taper(x, y + .085f, z, .176f, .083f, .062f, 6, SPOKE);
+    taper(a, y + .12f, z, .079f, .094f, .103f, 6, HANDLED);
+    taper(a, y + .223f, z, .094f, .052f, .058f, 6, SPOKE);
+    box3(a + .108f * dir, y + .157f, z, .065f, sock ? .067f : .039f, .051f,
+         sock ? 0xf784a1 : WAX);
+    if (!close)
+        return;
+    for (int i = -1; i <= 1; i += 2)
+        box3(a + .034f * dir, y + .214f, z + i * .079f, .018f, .027f, .01f, RIM);
+    linkBeam((V){x - .105f * dir, y + .073f, z}, (V){x - .22f * dir, y + .175f, z},
+             .061f, .006f, 4, HANDLED);
+    if (sock)
+        box3(a + .082f * dir, y + .15f, z, .012f, .081f, .057f, ROPE);
+}
+
+static void lidPress(const Game *g, float x, float z, bool close) {
+    box3(x, 0, z, .53f, .69f, .28f, WAX);
+    box3(x, .69f, z, .68f, .13f, .38f, STAVE);
+    for (int i = -1; i <= 1; i += 2) {
+        box3(x + i * .57f, .82f, z, .054f, 1.27f, .055f, RIM);
+        box3(x + i * .57f, 1.92f, z, .086f, .136f, .079f, HANDLED);
+    }
+    box3(x, 1.96f, z, .72f, .1f, .066f, STAVE);
+    float y = 1.14f + sinf(g->poseTime * DT * 2.18f) * .045f;
+    box3(x - .19f, y, z, .017f, 1.98f - y, .022f, ROPE);
+    taper(x, y, z, .465f, .383f, .091f, 8, WAX);
+    taper(x, y + .091f, z, .383f, .173f, .063f, 8, SPOKE);
+    brassDuck(x + .082f, y + .154f, z, 1, g->p.lid & IVI_FELT, close);
+    if (close)
+        for (int i = -2; i <= 2; ++i)
+            box3(x + i * .18f, .846f, z + .263f, .042f, .043f, .041f, i == -1 ? MAIL_BLUE : SPOKE);
+}
+
+static void settingCloth(const Game *g, float x, float z, bool close) {
+    const Save *p = &g->p;
+    bool served = p->lid & MARN_FED;
+    bool meal = served && supperTime(p);
+    bool rain = supperShower(p);
+    if (rain && !blocksView(g, (V){x, 2.49f, z}, 1.54f)) {
+        for (int i = -1; i <= 1; i += 2)
+            box3(x + i * 1.51f, 0, z - .87f, .038f, 2.53f, .038f, STAVE);
+        for (int i = -3; i <= 3; ++i) {
+            Color c = i & 1 ? WAX : ROPE;
+            box3(x + i * .45f, 2.44f, z - .39f, .225f, .094f, .97f, c);
+            box3(x + i * .45f, 2.29f, z + .55f, .217f, .16f, .03f, c);
+        }
+    }
+    // A folding board. When the yard is empty the slate stays on its
+    // trestles, so those arriving at the wrong hour can read it too.
+    for (int i = -1; i <= 1; i += 2)
+        box3(x + i * .45f, 0, z, .061f, .69f, .277f, STAVE);
+    box3(x, .69f, z, .693f, .09f, .367f, STAVE);
+    box3(x, .78f, z, .54f, .034f, .397f, ROPE);
+    for (int i = -1; i <= 1; i += 2) {
+        box3(x, .51f, z + i * .382f, .54f, .278f, .015f, ROPE);
+        box3(x, .537f, z + i * .383f, .544f, .067f, .016f, WAX);
+    }
+    taper(x, .814f, z, .189f, .262f, .31f, 7, MAIL_BLUE);
+    taper(x, 1.124f, z, .308f, .159f, .104f, 7, WAX);
+    brassDuck(x, 1.228f, z, p->lid & BILL_EAST ? 1 : -1, p->lid & IVI_FELT, close);
+    if (served && !meal) {
+        box3(x - .463f, .78f, z, .199f, .483f, .072f, RIM);
+        if (close)
+            for (int j = 0; j < 3; ++j)
+                box3(x - .466f, .94f + j * .104f, z - .071f, .126f - .013f * j, .014f, .011f, ROPE);
+    }
+    if (!close)
+        return;
+    for (int i = served && !meal ? 1 : -1; i <= 1; i += 2) {
+        float a = x + i * .461f;
+        taper(a, .814f, z, .089f, .157f, .122f, 6, ROPE);
+        taper(a, .936f, z, .131f, .131f, .012f, 6, meal ? HANDLED : STAVE);
+        if (meal)
+            for (int j = 0; j < 3; ++j) {
+                float h = fmodf(g->poseTime * (.68f * DT) + .34f * j + .21f * i + 1, 1);
+                taper(a + .039f * sinf(5 * h), .97f + .39f * h, z, .026f * (1 - h), 0, .062f, 4, ROPE);
+            }
+    }
+}
+
+static void supperYard(const Game *g) {
+    int id = g->p.lid & LID_LEVEL ? ONION_BENCH : DUCK_PRESS;
+    float x = sites[id].x, z = sites[id].z;
+    if (!lidStands(&g->p, id) || !inView(x, z, 1.84f) ||
+        blocksView(g, (V){x, id == ONION_BENCH ? 1.26f : 1.97f, z}, .67f))
+        return;
+    bool close = dist(x - eye.x, z - eye.z) < 13;
+    contact(FIELD, x, z, .63f, .44f, 142);
+    if (id == DUCK_PRESS)
+        lidPress(g, x, z, close);
+    else
+        settingCloth(g, x, z, close);
+}
+
 static void stall(const Game *g, bool close) {
     unsigned k = g->p.wheel;
     const Site *s = &sites[BUCKET_STALL];
@@ -137,6 +236,13 @@ static void stall(const Game *g, bool close) {
     box3(x, 0, z + .66f, .85f, .62f, .21f, MAIL_BLUE);
     if (k & GOODS_IN) {
         float t = g->poseTime * DT;
+        if (!(g->p.lid & EXTRA_LID)) {
+            // The spare copper lid hangs from the west upright.
+            box3(x - 1.11f, 1.68f, z, .015f, .59f, .021f, ROPE);
+            linkBeam((V){x - 1.11f, 1.65f, z}, (V){x - 1.11f, 1.65f, z + .072f},
+                     .28f, .193f, 9, WAX);
+            box3(x - 1.11f, 1.604f, z + .075f, .047f, .087f, .028f, SPOKE);
+        }
         bool bells = k & WATER_MUSIC;
         for (int i = 0; i < 3; ++i) {
             float top = bells ? 1.42f - i * .18f + .04f * sinf(t * 3 + i) : .716f;
@@ -217,6 +323,8 @@ void roadside(const Game *g) {
         for (int i = MILL_RIM; i <= RAIN_CUPS; ++i)
             pageMark(g, i, t);
     } else if (p->area == FIELD && !still) {
+        if (k & GOODS_IN)
+            supperYard(g);
         if (inView(1.8f, -7.8f, 2.3f) &&
             !blocksView(g, (V){1.8f, 2.46f, -8.49f}, 1.21f))
             stall(g, dist(p->x - 1.8f, p->z + 7.8f) < 11);

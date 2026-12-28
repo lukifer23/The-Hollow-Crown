@@ -6,7 +6,7 @@ Build for people who want a home, people who want a formidable challenge and peo
 
 ## The Dragon Roads now
 
-**Finished through 1.64.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
+**Finished through 1.65.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
 
 * [x] **1.34 · Room to Grow.** [Geometry headroom, limits, save recovery, timing and standalone deployment](archive/releases/1.34.md). [Working references and preserved archives](archive/README.md) checked by [the documentation test](../tests/docs.py). No campaign additions.
 * [x] **1.34a · Crosswinds.** [Guide](guide/crosswinds.md) · [Release evidence](archive/releases/1.34a.md). Follow-up to 1.32 and 1.33 before the cottage. Keep the first race and three rescues. Add a second course teaching different skills, personal times, optional targets, a missed-gate signal and checkpoint retries. Let a traveler read the wind with sound off, choose a sheltered rescue approach, bring someone home and hear about it later. Connect a second cloud cave by a discoverable shortcut with a puzzle, a secret and a reason to return. Make each squall teach something different. Check flight controls, terrain clearance, companion placement and recovery at every entry, failure and reload. Keep the storm a weather event.
@@ -53,7 +53,7 @@ Build for people who want a home, people who want a formidable challenge and peo
 * **1.60 · The House of Winter and the First Ordinary Morning.** Done. [Crews or red rail, two settlements and breakfast](guide/winter.md). [Checks](archive/releases/1.60.md).
 * **1.61 · Practice.** Done. [Sled, empty armor, three artifacts and the courier](guide/practice.md). [Checks](archive/releases/1.61.md).
 * **1.62 · The Whole Road Again.** [Five reviews](archive/releases/1.62.md) and [ongoing obligations](roadmap/whole-road.md).
-* **1.64 · The Road Has Company.** The [first delivery](gallery/wheel.md) runs on the [1.63 foundations](archive/releases/1.63.md). Next is [1.65 · Everybody Has Somewhere to Be](roadmap/living-roads.md). Follow the buckets through a day of work, a visit and supper. A familiar face can help an apprentice.
+* **1.65 · Everybody Has Somewhere to Be.** [One More Setting](gallery/setting.md) follows [Jemima’s cart](gallery/wheel.md) home. Next is [1.66 · Teeth in the Tall Grass](roadmap/action.md). Read a patrol’s signals, slip between three defenders or open the herd path from outside the gate.
 
 ## After the first crossing
 

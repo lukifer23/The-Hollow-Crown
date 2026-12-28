@@ -38,6 +38,12 @@ For a new prompt, check the hint, target availability and the exact action that 
 
 Add another road only after checking shared people, anchor clearance, visibility both ways, an absent or busy shopkeeper, re-entry, dispatch and arrival either side of a save. Include day rollover and a clock jump. The merchant, her Friends entry and the delivery stay one identity.
 
+## A working day in Brindlewick
+
+[Stops](../../content/brindlewick.json) name places for the People map, shared visits and a dry or sheltered supper. [The compiler](../../tools/routines.py) emits ordered segments for [routines.c](../../src/game/routines.c). Choose once for that day using [the forecast at 19.05](../../src/game/day.c). A passing shower cannot shift a seated guest. A held conversation or sale keeps its speaker. A delayed walker skips missed waits, walks each leg and joins tomorrow’s plan at home. Reloads reconstruct from the world clock and leave space for the traveler. No new people or position saves.
+
+[One More Setting](../../src/game/setting.c) opens after unloading, independently of Talla’s bucket hooks. Either Pip or the lid can come first. Respect the earlier pipes and Ivi’s request. [The press](../../src/game/lidwork.c) uses the midpoint between the solder and bill. The player can turn the duck away from steam or ask Ivi for felt. Confirm the knock to wait. A concert or running course takes priority. Later suppers remember the knock and the mark on the old ladle. [Walk both forecasts](../../tests/livingday.c) and [test late departures, overnight waits and full purses](../../tests/settingchecks.c).
+
 ## The different flights
 
 Follow [flight.c](../../src/game/flight.c) for sky steering and its camera. The Dragon Roads add [Hop Hill](../../src/game/hophill.c), [post](../../src/game/postroads.c), [the school](../../src/game/warmrock.c) and [observations](../../src/game/kinds.c). [winds.c](../../src/game/winds.c) and [winds.h](../../src/game/winds.h) define the Weather Round, seven mounts, labels and chooser. [weatherround.c](../../src/game/weatherround.c) owns the actual course, steering, rescue approach and return. [peak.c](../../src/game/peak.c) owns squalls and Dudgeon. Draw what these systems decide in [render/winds.c](../../src/render/winds.c) and [render/peak.c](../../src/render/peak.c).

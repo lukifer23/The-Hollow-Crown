@@ -8,6 +8,8 @@ typedef struct {
 static const Notice notices[] = {
     [Q_STARS] = {"There's a bit of the night with NO STARS IN IT. Rime keeps staring at it. She's packed a lunch. Could somebody come up?   - Yara",
                  "On the White Spine, ask Yara about the gap in the stars."},
+    [Q_LID] = {"Wanted. A new job for a very small duck. Must be able to sit still in steam.   - Pip",
+               "Ask Pip in Brindlewick about the extra lid."},
     [Q_WHEEL] = {"Wanted. One wheel, fond of going downhill. Answers to nothing.   - Jemima",
                  "Go west to Windmere. Find the striped cart near the gate."},
     [Q_WATCHFIRE] = {"Wanted. Someone to get two very small people home. Both made of pine.   - Malka",
@@ -63,7 +65,7 @@ static const Notice notices[] = {
     [Q_CROSS] = {"IF YOU SEE A MOUSE ON A KITE, she's not doing it on purpose. I'm holding the string but I could do with some help.   - Wobble",
                  "Ask Wobble on Hop Hill. Bring a friend for the flight."},
     [Q_PEAK] = {"THE STORM ON THE NORTHERN PEAK ISN'T MOVING, and it's growing. Bring in anything loose. I need a rider, and soon.   - Marn",
-                "Ask Marn at the inn. Danger above. Retreat any time."},
+                "Find Marn in People. Danger above. Retreat any time."},
     [Q_WINDS] = {"IT SAYS STUCK. It has never said that before. I need somebody with wings, or somebody who knows somebody with wings.   - Izzy Barr",
                 "Ask Izzy, by the weather station, northwest of the village."},
     [Q_KINDS] = {"WANTED: somebody who can sit VERY still. I have six empty pages, and they all say DRAGON. Bring a pencil.   - Ivi",

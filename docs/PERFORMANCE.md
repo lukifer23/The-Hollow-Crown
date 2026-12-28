@@ -4,6 +4,8 @@ Use [the device table](TEKKO.md#what-each-unit-ran) for provenance. These are sc
 
 ## Comparable baselines
 
+[1.65 Pail](archive/releases/1.65.md#handhelds) on the same second unit as [1.64](archive/releases/1.64.md#handhelds). Compare the first 1,563 presentations (3,126 input ticks through Talla). All 15 marks, area, play phase, page, clock, rain and static triangle counts agreed. Actor counts differed on 69 presentations and moving triangles on 493. In Hearthvale 154 → 152 of 790 play intervals reached 30 ms (46.10 → 46.25 presentations/s), in Windmere 13 → 11 of 720. Treat this as a repeat of the problem. Each build had one run. The longer 1.65 tail includes the visit and 51 late intervals in 213 Hearthvale play frames. Comparing whole runs would hide that change in workload.
+
 [1.64 delivery](archive/releases/1.64.md#handhelds) on the second unit. Pail had 170 of 908 play intervals at or above 30 ms in Hearthvale and 13 of 720 in Windmere. None were consecutive. The camera, scenery and company change between the two parts. For work on the market, compare the same stall, hour, cargo and view.
 
 [1.63 controlled draws on the second unit](archive/releases/1.63.md#second-tekko-field-comparisons) put the cost of villagers ahead of wildlife and party on Reed’s route. At full detail 136/817 intervals reached 30 ms. With only villager drawing suppressed for diagnosis it was 27/817. In late Hearthvale, skipping party drawing still left 433/3,949. Keep these routes separate for comparison. The restored March window had seven isolated late frames in 714. Check again over the full journey.

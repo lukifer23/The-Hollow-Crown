@@ -5,8 +5,7 @@
 
 const int nsigns = COUNT(signs);
 
-int closestSign(float x, float z, float radius) {
-    int page = pageIndex(blockX(x), blockZ(z));
+static int signOnPage(float x, float z, float radius, int page) {
     if (page < 0)
         return -1;
     int best = -1;
@@ -20,6 +19,10 @@ int closestSign(float x, float z, float radius) {
         }
     }
     return best;
+}
+
+int closestSign(float x, float z, float radius) {
+    return signOnPage(x, z, radius, pageIndex(blockX(x), blockZ(z)));
 }
 
 const int nWorks = COUNT(watchWorks);
@@ -164,7 +167,7 @@ bool groveContact(float x, float z, float r, float height, bool camera, Point *c
             bool valid;
             Tree trees[9];
         } patch[4][4];
-        int u = (int)floorf(x / 4), v = (int)floorf((z - HEART_Z) / 4);
+        int u = fieldFloor(x / 4), v = fieldFloor((z - HEART_Z) / 4);
         int i = (unsigned)u & 3, j = (unsigned)v & 3;
         Tree *trees = patch[i][j].trees;
         if (!patch[i][j].valid || patch[i][j].x != u || patch[i][j].z != v) {
@@ -233,7 +236,9 @@ static bool watchObstruction(float x, float z, float r, float height) {
 bool countryObstruction(float x, float z, float r, float height, bool camera) {
     if (!inCountry(x, z, r))
         return true;
-    if (height < 3.68f && closestSign(x, z, r + .16f) >= 0)
+    // The post and the nearby buildings use the same page, even at an edge.
+    int page = pageIndex(blockX(x), blockZ(z));
+    if (height < 3.68f && signOnPage(x, z, r + .16f, page) >= 0)
         return true;
     if (x > 397 && z > -74 && z < 6 && watchObstruction(x, z, r, height))
         return true;
@@ -264,7 +269,8 @@ bool countryObstruction(float x, float z, float r, float height, bool camera) {
         return true;
     // The table includes two metres beyond each object's footprint
     // on every side. Wider queries still consider every landmark.
-    int page = r <= 2 ? pageIndex(blockX(x), blockZ(z)) : -1;
+    if (r > 2)
+        page = -1;
     int first = page < 0 ? 0 : markStart[page];
     int limit = page < 0 ? NMARKS : markStart[page + 1];
     for (int i = first; i < limit; i++) {

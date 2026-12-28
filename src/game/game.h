@@ -282,6 +282,7 @@ enum {
     Q_WINTER = 81,
     Q_WATCHFIRE = 82,
     Q_WHEEL = 83,
+    Q_LID = 84,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -1435,7 +1436,8 @@ enum {
     LOWER_OUT, LOWER_CREW, LOWER_RAIL, LOWER_RISE, UPPER_OUT, UPPER_CREW, UPPER_RAIL, UPPER_RISE,
     RING_DESCENT, SPEAKING_TABLE, PALACE_DOWN, BREAD_STOOL,
     JEMIMA_CART, BENT_RUT, MILL_RIM, HOOP_SIGN, RAIN_CUPS, BUCKET_STALL,
-    LAST_SITE = BUCKET_STALL,
+    DUCK_PRESS, ONION_BENCH,
+    LAST_SITE = ONION_BENCH,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1685,7 +1687,7 @@ typedef struct {
     int moment;
     float speed, walk, stride, heading;
     const char *station;
-    bool away, moving;
+    bool away, moving, sheltered;
     int activity;
 } Neighbor;
 typedef struct {
@@ -2242,6 +2244,19 @@ const char *palaceHint(const Save *p, int quest);
 const char *palaceAsk(Game *g, int site);
 const char *palaceVisit(Game *g, int site);
 void palaceInput(Game *g, Cmd c);
+bool lidOpen(const Save *p);
+bool validLid(const Save *p);
+const Chapter *lidChapter(const Save *p);
+const Task *lidTask(const Save *p, int quest);
+const char *lidHint(const Save *p, int quest);
+const char *lidAsk(Game *g, int site);
+const char *lidVisit(Game *g, int site);
+bool lidStands(const Save *p, int site);
+bool supperTime(const Save *p);
+int lidTilt(const Haul *w);
+bool lidCool(const Haul *w, unsigned k);
+void lidInput(Game *g, unsigned hit);
+void liftLid(Game *g);
 bool wheelOpen(const Save *p);
 bool validWheel(const Save *p);
 void cartTime(Save *p, int ticks);
@@ -3823,6 +3838,7 @@ typedef struct {
     float bow; // A rainbow. It comes out on the far side of a shower and stays about an hour.
 } Weather;
 Weather weatherAt(const Save *p);
+bool supperShower(const Save *p);
 int dayInMind(int sunrise);
 int localMinute(const Save *p);
 void passTime(Save *p, int ticks);

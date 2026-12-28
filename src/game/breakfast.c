@@ -12,7 +12,7 @@ const Chapter *tableChapter(const Save *p) {
         2,
         {0, INNKEEPER, "Ask about the ladle"},
         "Pip made a chime out of Marn's soup ladle without asking. What happened to the handle?",
-        "Talk to Marn outside the Copper Kettle. Press R1 for Questions. Let Pip do the "
+        "Find Marn in People. Talk with A. Press R1 for Questions. Let Pip do the "
         "explaining."};
     static const Chapter smith = {3,
                                   {0, SMITH, "Ask Talla to help"},
@@ -24,7 +24,7 @@ const Chapter *tableChapter(const Save *p) {
         4,
         {0, INNKEEPER, "Take the bowl to Marn"},
         "Talla has made a new bowl for the ladle. Pip still has to finish that apology.",
-        "At the Copper Kettle, speak with Marn outside. Press R1 and offer the new bowl."};
+        "Find Marn in People. Speak with A. Press R1 and offer the new bowl."};
     static const Chapter jug = {5,
                                 {0, DOOR, "Breakfast at the inn"},
                                 "Marn has set four places for breakfast. Talla will bring Pip. "

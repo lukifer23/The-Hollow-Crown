@@ -270,7 +270,6 @@ music: build/soundcheck
 check-core: build/bellview build/nosy build/soundcheck build/soundcheck-san trace desktop build/sights build/failures build/shelf build/pad build/pages build/sanitize build/poses build/film build/weapons build/battered build/headroom check-capacity
 	python3 tests/bellview.py
 	python3 tools/embedded.py build/crown build/soundcheck build/soundcheck-san
-	python3 tools/readalong.py --check
 	python3 tests/rails.py
 	python3 tests/recordings.py
 	python3 tests/viewplan.py

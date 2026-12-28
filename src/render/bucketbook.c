@@ -167,6 +167,10 @@ void haulPanel(const Game *g) {
     const Haul *w = &g->haul;
     unsigned k = g->p.wheel;
     const char *back = "A   Close";
+    if (w->mode >= TAKE_COVER) {
+        settingPanel(g);
+        return;
+    }
     switch (w->mode) {
     case CART_STOP:
         heading("Jemima  /  Bucket maker");
@@ -264,7 +268,15 @@ void haulPanel(const Game *g) {
         break;
     }
     case AFTER_HAUL:
-        if (k & WATER_MUSIC)
+        if (!(g->p.lid & EXTRA_LID)) {
+            words("Jemima  /  A spare lid",
+                  k & TALLA_ORDER
+                      ? "Twelve buckets and thirteen lids. Pip's put a drawing on the spare one. I'd know that duck anywhere."
+                      : "Talla has hooks for a rain chain. And here's a spare lid. Pip drew a little duck on it.",
+                  k & WATER_MUSIC ? "A   Play the tune     Y   Take the lid     B   Leave"
+                  : k & TALLA_ORDER ? "A   Hang buckets     Y   Take the lid     B   Leave"
+                                    : "Y   Take the lid      A or B   Leave");
+        } else if (k & WATER_MUSIC)
             words("The rain chain", "I've sent the wagon grease home. A wheel that squeaks a little is much easier to find.", "A   Play the tune       B   Leave");
         else if (k & TALLA_ORDER)
             words("Talla's hooks", "Three hooks and three buckets. If you hang them in order, the water will run from one note to the next.",

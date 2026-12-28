@@ -1,6 +1,7 @@
 #pragma once
 #define TERN_REST 1.93f
-enum { NORMAL_WORK, SERVE_TEA, TURN_KITE, RAKE_SALT, SIFT_SALT, TRIM_WICK };
+enum { NORMAL_WORK, SERVE_TEA, TURN_KITE, RAKE_SALT, SIFT_SALT, TRIM_WICK,
+       BRING_ONIONS, OPEN_BOOK, KETTLE_BREAK };
 enum { CUP_SUN = 1, CUP_STARS = 2 };
 // Permanent changes describe lights along the path. The individual flap,
 // direction of travel and position of the bird are local to this visit.

@@ -152,6 +152,7 @@ static void compare(const Save *p, const Save back) {
     CHECK(followFriend);
     CHECK(guideChoice);
     CHECK(wheel);
+    CHECK(lid);
     CHECK(homes);
     CHECK(sweetTill);
     CHECK(club);

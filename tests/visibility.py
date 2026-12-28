@@ -191,6 +191,7 @@ compare("pearleaf", ("greenLintel pearLeaf yardGate placeCard gardenPlan pearBel
                     "companyForOne afterThePlates onAnotherNight marnsNews").split())
 
 compare("pail", ())
+compare("duckling", ())
 compare("warmbrick", ("ridgeBeyond whiteGutters breadStory townPipes beforeTheBell smokeTurns lastChimney "
                     "palaceLit aWarmBrick redSide ovenCold frozenFlue theKeeper theCut waxSeal "
                     "brassCollar galleryPipes threeTwos wicksAlight fourWarm denWhistle anEarComesUp "

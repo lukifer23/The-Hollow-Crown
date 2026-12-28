@@ -1189,11 +1189,28 @@ void odysseyWalk(void) {
     wheelWalk(true);
     reached(Q_WHEEL);
     assert(g.p.xp == 11957 && g.p.gold == 1026-pitchCost(&g.p)-ribbonCost(&g.p));
+    assert(samePages(finishedStories(&g.p), firstPages(Q_LID)));
+    press(SELECT);
+    press(SHOT);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_LID &&
+           samePages(g.index.missing, onePage(Q_LID)));
+    mark("allEightyFour");
+    press(SPRINT);
+    assert(g.page == CONTENTS && g.index.leads && g.index.count == sidesOpen(&g.p) + 1);
+    for (int j = 0; j < g.index.count && g.index.ids[g.index.cursor] != Q_LID; j++)
+        press(UP);
+    assert(g.index.ids[g.index.cursor] == Q_LID);
+    mark("supperBill");
+    press(X);
+    assert(g.page == PLAY && g.p.tracked == Q_LID && hasLead(&g.p, Q_LID) && !g.pin);
+    settingWalk(true);
+    reached(Q_LID);
+    assert(g.p.xp == 12012 && g.p.gold == 1026-pitchCost(&g.p)-ribbonCost(&g.p));
     assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT && !anyPages(g.index.missing));
-    mark("allEightyFour");
+    mark("allEightyFive");
     press(B);
     press(X);
     assert(g.page == PLAY && strstr(g.msg, "All quests complete"));

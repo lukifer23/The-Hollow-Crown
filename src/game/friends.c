@@ -224,6 +224,13 @@ static bool pathFree(int area, Point a, Point b) {
             return false;
     return true;
 }
+// At the Kettle, make room for the two people passing the soup.
+// Use the usual tests for walls, crowds and the other followers.
+static bool atSupper(const Save *p) {
+    return p->area == FIELD && (p->lid & LID_LEVEL) && !p->riding &&
+           dist(p->x - sites[ONION_BENCH].x, p->z - sites[ONION_BENCH].z) < 3.45f;
+}
+
 static Point offsetOf(const Game *g, int kind, Point origin) {
     const Save *p=&g->p;
     float s = sinf(p->yaw), c = cosf(p->yaw);
@@ -234,9 +241,11 @@ static Point offsetOf(const Game *g, int kind, Point origin) {
     float ahead = kind == HARE && walkingWithYou(p) ? .96f :
                   kind == BELLWING && p->pets & WALKIES ? (cinderGrown(p) ? 1.48f : 1.09f) : .574f;
     static const float offset[] = {1, .74f, -.94f, .43f, -.42f, 0, 1.36f, -1.36f};
-    for (int j = 0; j < COUNT(offset); j++) {
-        float forward=j==5 ? ahead+.66f : j>=6 ? .04f : ahead;
-        Point pt = {origin.x + c*w*offset[j] + forward*s, origin.z - s*w*offset[j] + forward*c};
+    bool guest = kind == BELLWING && atSupper(p);
+    for (int j = guest ? -2 : 0; j < COUNT(offset); j++) {
+        float forward = j < 0 ? -.23f : j == 5 ? ahead + .66f : j >= 6 ? .04f : ahead;
+        float side = j < 0 ? (j == -2 ? -2.1f : 2.1f) : w * offset[j];
+        Point pt = {origin.x + c*side + forward*s, origin.z - s*side + forward*c};
         if (!pathFree(p->area, origin, pt) || occupied(g,p->area,pt.x,pt.z,.215f))
             continue;
         // The mirrored fallback used to put both pets on a single spot
@@ -317,7 +326,7 @@ static void walkWith(const Game *g, Party *a, int kind, Point origin) {
     // A pause to read a sign is shorter than a rest. Let a bellwing
     // settle over the last half second, then spring up on the first step.
     if (kind == BELLWING)
-        b->settled = clamp(b->settled + (b->still > 135 ? 1 / 43.f : -1 / 15.f), 0, 1);
+        b->settled = clamp(b->settled + (b->still > (atSupper(p) ? 9 : 135) ? 1 / 43.f : -1 / 15.f), 0, 1);
     else {
         bool listen = b->still > 66 && b->still < 172;
         b->settled = clamp(b->settled + (listen ? 1 / 29.f : -1 / 13.f), 0, 1);

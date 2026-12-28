@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.65 · Everybody Has Somewhere to Be** | [One More Setting](guide/wheel.md#one-more-setting) · Follow the onions from market, balance Pip’s duck and save a place for the cook. [Pictures](gallery/setting.md) · [Checks](archive/releases/1.65.md) |
 | **1.64 · The Road Has Company** | [The Wheel That Went Ahead](guide/wheel.md). Help a bucket maker, hear the delivery arrive and build a rain chain for the market. [Pictures and motion](gallery/wheel.md) · [Checks](archive/releases/1.64.md) |
 | **1.63 · Before the Roads Wake** | [Engineering](archive/releases/1.63.md). Smaller routes between regions, local searches for people and creatures, shared shift boundaries, lighter audio fades and tools to repeat a busy stretch of road. |
 | **1.62 · The Whole Road Again** | [Pick up a thread](guide/starting.md#lost-your-place), follow a friend and choose how much help to take. Keep your pin while reading another story. See what a level does, keep a sale or a chest for later, and get a clear next step on the ice or at the jetty. [Five reviews](archive/releases/1.62.md) |

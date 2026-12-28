@@ -36,7 +36,7 @@ bool validPeak(const Save *p) {
 // clang-format off
 static const Chapter ask = {1, {0, INNKEEPER, "The storm that won't move"},
     "It's been over the northern peak for six days, and it's bigger every morning. The wind's had tiles off the mill. Marn's looking for somebody with wings.",
-    "Marn's at the inn, by the square in Hearthvale."};
+    "Find Marn on the People map in Brindlewick. Look for a tall cook's hat."};
 static const Chapter up = {1, {0, WIND_BOARD, "Fly to the Grumbling Peak"},
     "If nobody breaks it, it'll come down on Hearthvale. The post riders used to fly up and do it. Their storm post is still on Hop Hill, with everything they knew.",
     "Ring the bell on Hop Hill, and choose the Grumbling Peak. It's dangerous up there. If your dragon's had enough, you'll both come home."};
@@ -48,7 +48,7 @@ static const Chapter big = {1, {0, WIND_BOARD, "Face Dudgeon"},
     "Breathe into the pale place when it opens. When it closes, get well above it, or below. Or hold steady beside it, and count the thunder."};
 static const Chapter tell = {1, {0, INNKEEPER, "Tell Marn it's over"},
     "The storm's let go of the mountain. What's left of it is going out to sea, and there's a light on in every window in Hearthvale.",
-    "Marn's at the inn, by the square in Hearthvale."};
+    "Find Marn on the People map in Brindlewick. Look for a tall cook's hat."};
 static const Chapter over = {0, {0, -1, "Your name's on the storm post"},
     "Dudgeon broke over the sea. Every roof in Hearthvale's still on, and there's a new name on the riders' post, three hundred years below the last.",
     "The post's on the west side of Hop Hill. Flannel has the last of the storm strapped in a hatbox, in the Airing Cupboard."};

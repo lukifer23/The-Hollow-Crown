@@ -3,10 +3,10 @@ CHECK_SEED ?= 2
 # ARM sound, capacity and gameplay only share immutable inputs. The
 # soundtrack must not hold up the first two controller workers or
 # cancel their evidence on failure.
-release_checks := emulate check-pictures check-flashes package check-faces check-package check-native check-sanitized check-nosy \
+release_checks := emulate check-pictures check-flashes package check-faces check-package check-sanitized check-nosy \
                   check-arm-audio check-arm-capacity check-core check-geometry check-map \
                   check-mash check-battered
-.PHONY: check-release check-pictures check-core check-native check-sanitized
+.PHONY: check-release check-reading check-pictures check-core check-native check-sanitized
 # Optional inspection of the other handheld graphics settings. The
 # mandatory run below always uses the factory setting on every journey.
 .PHONY: check-presets
@@ -41,7 +41,7 @@ check-sharing: build/direct build/observed build/twice build/fullview trace
 # and retain opportunistic scheduling. Each check owns its dependencies
 # either way, so -k can still report independent failures.
 .PHONY: .WAIT
-release_inputs := check-words check-folio check-board trace tekko build/arm-test build/arm-soundcheck desktop build/fullview build/jerks build/twice build/sights
+release_inputs := check-words check-folio check-board trace check-reading check-native tekko build/arm-test build/arm-soundcheck desktop build/fullview build/jerks build/twice build/sights
 check-release: $(release_inputs) .WAIT $(release_checks)
 # Check print width as soon as the illustrated pages exist. Give camera
 # checks their own result so a bad greeting cannot skip the word review.
@@ -57,8 +57,7 @@ check-board: build/flicker
 check-geometry: build/flicker build/backs
 	python3 tests/backfaces.py
 	build/flicker --geometry
-# Check the dependency graph with the first small tests. Give the native
-# fixtures a slot right after the short camera checks and package.
+# Check the dependency graph with the first small tests.
 check-folio: build/fieldink.bin build/width.h
 	python3 tests/checkplan.py
 	python3 tests/folio.py
@@ -66,18 +65,28 @@ check-faces: desktop build/sights trace
 	python3 tests/faces.py
 check-pictures: desktop build/fullview build/jerks trace
 	python3 tests/graphics.py --tekko
+check-reading: trace
+	python3 tools/readalong.py --check
 check-native: trace
 	bash tests/run.sh --recorded build/adventure
 check-sanitized: trace build/sanitize
 	bash tests/run.sh build/sanitize
 
 ifneq ($(filter check-release,$(MAKECMDGOALS)),)
+# A failed native survey is cheap to repair before committing the long
+# playback jobs. .WAIT alone orders them but -k could still launch them.
+# Preserve every independent check and never promote a partial run.
+emulate check-pictures check-flashes check-sanitized check-nosy check-battered check-mash: | check-native check-reading
 # Standalone check-package still inspects an existing archive.
 check-package: package
 # Let make own the pool. Bound the few scripts which have pools of their
 # own. QEMU has a long tail of independent jobs, each with its own slot.
-check-native check-sanitized check-core check-mash check-battered: private export JOBS := 1
-emulate: private export JOBS := 2
+check-core check-mash check-battered: private export JOBS := 1
+# Trace has finished. The two multi-worker replays can't start yet.
+check-native: private export JOBS := 3
+# At most six gameplay workers across four make slots, even on a
+# rebuild where two controllers are still busy as sanitizers start.
+emulate check-sanitized: private export JOBS := 2
 check-nosy: private NOSY_ARGS := 20 1 $(CHECK_SEED)
 # Seed 1 still runs eight trials at each save. Share only the clean replay.
 check-battered: private BATTERED_SEED := $(CHECK_SEED)
@@ -85,12 +94,12 @@ check-battered: private BATTERED_DEFAULT := --with-default
 # Capturing each recipe separately keeps failures attributable and leaves
 # the normal, uninstrumented shell in charge of all prerequisites.
 ifneq ($(CROWN_EVIDENCE),)
-timed_checks := $(release_checks) check-continue check-capacity trace check-words check-folio check-board
+timed_checks := $(release_checks) check-native check-reading check-continue check-capacity trace check-words check-folio check-board
 $(timed_checks): private SHELL := python3
 $(timed_checks): private .SHELLFLAGS = tests/release.py $(CROWN_EVIDENCE) $@ -c
 endif
 else
-check-core: check-words check-folio check-faces check-board check-geometry
+check-core: check-reading check-words check-folio check-faces check-board check-geometry
 # Standalone emulate must keep the same coverage.
 emulate: check-arm-audio check-arm-capacity
 endif

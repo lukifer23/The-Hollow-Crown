@@ -506,6 +506,7 @@ static void (*const checks[])(void) = {
     whiteChecks,
     practiceChecks,
     wheelChecks,
+    settingChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -899,6 +900,8 @@ int main(int argc, char **argv) {
         barleyWalk(false);
     else if (!strcmp(argv[2], "pail"))
         wheelWalk(false);
+    else if (!strcmp(argv[2], "duckling"))
+        settingWalk(false);
     else if (!strcmp(argv[2], "signs"))
         forksWalk();
     else if (!strcmp(argv[2], "notices"))

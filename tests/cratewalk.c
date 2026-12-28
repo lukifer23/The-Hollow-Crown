@@ -1,4 +1,5 @@
 #include "charge.h"
+#include <string.h>
 
 // Walk onto a new road without selecting a story. On the long journey
 // read the actual needle instead. Both must be offered the same deal.
@@ -128,6 +129,8 @@ void wheelWalk(bool old) {
         look(35, 15, .13f);
         mark("threeWheels");
         look(32, 13.5f, .12f);
+        assert(g.p.tracked == Q_BELL && !g.pin && goal(&g)->site == WIND_BACK &&
+               strstr(goal(&g)->goal, "For Orrin"));
         mark("downTheTrack");
         callAt(JEMIMA_CART, CART_STOP, false);
         mark("meetJemima");

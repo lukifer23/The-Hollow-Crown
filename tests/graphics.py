@@ -451,7 +451,8 @@ assert pixels_in(rider["lowDive"],(231,114,418,367),blueSteel)>120
 assert rider["readyToDrop"].tobytes()!=rider["backFromDive"].tobytes()
 print("PASS mounted crossing, shot, folded dive and safe reload")
 
-day=capture(("float","bite","reel","supperWalk","nightStreet","tomorrow"),
+day=capture(("float","bite","reel","supperWalk","nightStreet","tomorrow",
+             "buyingOnions","morningForge","vicosRound","study"),
             route="build/livingday.txt",index="build/livingday-points.txt",verify=True)
 # The spray and the copper float stay clear of the storm, the banner
 # remains legible, and warm windows and faces stand out from a dark sky.
@@ -1292,7 +1293,8 @@ red_house = house_views + ("malkaPoints armOfBrass useYourCuff restHere goldenVa
                            "lampsForNub allEightyTwo hollowForge aSafeRetreat emptyHand aSmallSpring "
                            "lanternRail aRingOfLight standFast twoBrightHands thinBoards secondWatch "
                            "winterGate beetleBoots orchardInWinter allEightyThree "
-                           "bucketBill readTheRut aWheelAhead allEightyFour").split()
+                           "bucketBill readTheRut aWheelAhead allEightyFour supperBill anotherDuck "
+                           "billWest oneKnock placeRemembered underCanvas allEightyFive").split()
 walk_views = relay_views + ("queenOnTheWalk circleInThePane keeperOfTheLastFire herBareHand unlitPane "
                             "lightTheLoft boyAtTheSill whoseHouse fromTheAbbey showThePipe countAgain "
                             "windowSun allEightyOne").split()
@@ -4154,6 +4156,47 @@ def check_delivery(pail, book):
 delivery = capture("threeWheels downTheTrack meetJemima yardWarning coopersRail rivetLock offThePost loosePin "
                    "rivetWon fitAndFollow bucketRoad firstToMarket bucketArrival bucketPay smithsHooks threePails singingStall".split(),
                    route="build/pail.txt", index="build/pail-points.txt", width=480, verify=True)
+def check_supper(plates, book, day):
+    def felt(r, g, b):
+        return r > 186 and b > 127 and r > g + 40 and b > g + 12
+
+    def hot(r, g, b):
+        return r > 166 and g < 113 and r > 2 * b
+
+    def ink(r, g, b):
+        return r > 196 and g > 183 and b > 143
+
+    # Brass over the red press and the sleeve on the bill. A correct
+    # prompt alone didn't catch the awning hiding the whole mechanism.
+    least(plates, "workbench", (249, 148, 311, 222), new_metal, 69)
+    least(plates, "workbench", (225, 215, 314, 275), hot, 430)
+    least(plates, "oneMoreBowl", (260, 172, 310, 242), hot, 60)
+    least(plates, "heavySide", (354, 172, 463, 252), new_metal, 970)
+    least(plates, "feltCap", (431, 188, 464, 219), felt, 115)
+    # The duck and purple umbrella were hidden by a wing with the
+    # whole company at supper, despite a correct call on the A button.
+    least(book, "underCanvas", (172, 132, 262, 189),
+          lambda r, g, b: r > 66 and b > r + 8 and r > g + 10, 600)
+    least(book, "billWest", (176, 166, 287, 234), new_metal, 970)
+    for name in ("lateBowl", "otherSock"):
+        least(plates, name, (26, 304, 605, 385), ink, 990)
+        for x in (38, 360):
+            least(plates, name, (x, 70, x + 233, 279), ink, 11745)
+    least(plates, "lateBowl", (147, 388, 509, 417), new_metal, 309)
+    for name in ("pipsCup", "firstHelping", "supperYard"):
+        least(plates, name, (105, 405, 390, 439), new_metal, 164)
+    least(day, "study", (252, 211, 314, 287), ink, 60)
+    assert day["study"].tobytes() != day["vicosRound"].tobytes()
+    assert book["oneKnock"].tobytes() != book["placeRemembered"].tobytes()
+    least(book, "allEightyFive", (72, 302, 379, 339), new_metal, 644)
+    assert book["allEightyFive"].tobytes() != book["allEightyFour"].tobytes()
+    print("PASS market and yard, both duck handles, old breakfast, two knocks and 85 stories")
+
+
+bowls = capture("borrowWood extraLid thirteen pipsPlan workbench heavySide tooHot ivisRemedy feltCap levelLid "
+                "oneMoreBowl twoTaps lateBowl otherSock supperYard pipsCup firstHelping".split(),
+                route="build/duckling.txt", index="build/duckling-points.txt", width=480, verify=True)
+check_supper(bowls, red_rail, day)
 check_delivery(delivery, red_rail)
 check_watchfire(covered, red_rail)
 if presentation is not None:

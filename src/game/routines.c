@@ -108,6 +108,14 @@ void routine(Game *g, int id, Neighbor *n, bool place, float direction) {
         return;
     const Save *p = &g->p;
     int now = p->clock;
+    if (id == INNKEEPER || id == PIP) {
+        // A late walker finishes yesterday's route even through a sunrise.
+        // The compiled alternatives have an identical working day.
+        if (place || !n->station || n->moment < 12 * 60 * MINUTE_TICKS)
+            n->sheltered = supperShower(p);
+        if (n->sheltered)
+            plan = porch[id];
+    }
     const Stop *stop = findStop(plan, now);
     Point pt = pointAt(stop, now);
     if (place && range(p, pt) < (p->riding ? .82f * .82f : .65f * .65f)) {
@@ -122,6 +130,12 @@ void routine(Game *g, int id, Neighbor *n, bool place, float direction) {
         const Stop *last = findStop(plan, n->moment);
         if (last != stop || last->moving) {
             int next = (n->moment + 1) % DAY_TICKS;
+            // If a visitor held us through the *whole* next rest, it
+            // cannot catch up by matching 'stop'. Drop just that wait.
+            // The first point of the next walk is the same place. At
+            // daybreak both plans start and finish at the home station.
+            if (!last->moving)
+                next = last + 1 < stops + plan.start + plan.count ? last[1].tick : 0;
             // Hold the whole interaction radius while the player turns.
             if (g->y < 1.92f && range(p, n->at) < TALK_RANGE * TALK_RANGE &&
                 (last->moving || findStop(plan, next)->moving) && visibleSite(g, p->x, p->z, id))

@@ -155,6 +155,13 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
     broken += [(friend, 0), (friend, 1, friend, 3), (friend, 2, directions, 1), (friend, 4)]
     future += [(friend, n) for n in (5, 6, 255, 256, 0xffffffff)]
     future.append((friend + 1, 1))
+    # The spare lid is only legitimate after Jemima has actually unloaded.
+    cart, bowl = 0x2000b3, 0x2000b4
+    arrived = (2400 << 16) | 128 | 256 | (1 << 3) | 1
+    broken += [(cart, 0), (cart, 256), (bowl, 0), (bowl, 1),
+               (cart, arrived, bowl, 1, bowl, 3)]
+    broken += [(cart, arrived, bowl, n) for n in (4, 8, 16, 32, 64, 3 | 8 | 16)]
+    future += [(bowl, n) for n in (128, 255, 0xffffffff)] + [(bowl + 1, 1)]
     for pairs in broken + future:
         bad = signed(plain[:-4] + pack('<' + 'I' * len(pairs), *pairs))
         b.write_bytes(bad)

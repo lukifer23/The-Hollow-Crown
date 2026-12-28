@@ -43,6 +43,10 @@ void occupation(const Game *g, Pose *p) {
     p->beat = hammerBeat(g->tick);
     p->swing = .5f + .5f * sinf(p->elapsed * 1.783f);
     p->nod = .131f * p->welcome;
+    // Vico takes a string of onions to the pear tree. Marn brings
+    // another back to the Kettle. Keep its loop in hand on the road.
+    if (n->activity == BRING_ONIONS)
+        p->activity = BRING_ONIONS;
     if (n->moving || n->stride>0 || (id==SMITH && !onDuty(g,id))) {
         p->offDuty = true;
         p->phase=n->walk;
@@ -53,6 +57,21 @@ void occupation(const Game *g, Pose *p) {
         p->nod+=n->moving ? 0 : p->work*(.073f+.092f*p->swing);
         return;
     }
+    if (n->activity == KETTLE_BREAK && (g->p.lid & MARN_FED) && supperTime(&g->p)) {
+        p->activity = SERVE_TEA;
+        float t = p->elapsed * (id == PIP ? 1.37f : .94f);
+        p->swing = ease(.28f + .8f * sinf(t));
+        p->nod += p->work * (.27f - .37f * p->swing);
+        p->look += .105f * p->work * sinf(.52f * t);
+        return;
+    }
+    if (p->activity == BRING_ONIONS) {
+        p->swing = ease(.5f + .66f * sinf(p->elapsed * 1.54f));
+        p->nod += p->work * (.19f + .1f * p->swing);
+        return;
+    }
+    if (n->activity == OPEN_BOOK)
+        p->activity = OPEN_BOOK;
     if (id == SAGE || id == NIM || id == HEALER || id == PIP) {
         p->nod += .294f * p->work;
         p->look = (1 - p->work) * p->look + .115f * p->work * sinf(1.722f * p->elapsed);
@@ -183,7 +202,10 @@ bool workHand(Joint *j, const Pose *p, int k) {
                : (V){.064f, 1.304f - .101f * v, .093f + .072f * v};
     } else if (id == KIT) {
         to = (V){s * .225f, .88f + .116f * v * focus, .427f + s * .04f * (v - .5f)};
-    } else if (id == SAGE || id == NIM) {
+    } else if (p->activity == BRING_ONIONS) {
+        to = k ? (V){.267f, .83f + .19f * focus, .316f}
+               : (V){-.212f, 1.02f + .21f * v, .369f};
+    } else if (id == SAGE || id == NIM || p->activity == OPEN_BOOK) {
         to = (V){s * .207f, .874f + focus * (.207f + .021f * v), .391f};
     } else if (id == INNKEEPER) {
         to = (V){s * .256f, .907f + .041f * v + .116f * p->welcome, .379f};
@@ -263,6 +285,19 @@ static void hammer(const Rig *r, const Pose *p, bool fine) {
 }
 
 void toolsInHand(const Rig *r, const Pose *p, bool fine) {
+    if (p->activity == BRING_ONIONS) {
+        V a = grip(r, 0);
+        float drift = p->offDuty ? .046f * sinf(p->phase) : 0;
+        V knot = {a.x + drift, a.y - .162f, a.z - .73f * drift};
+        limb(a, knot, .021f, .032f, 4, 0x3c7332);
+        for (int i = 0; i < 3; ++i) {
+            V bulb = {knot.x + .076f * (i - 1), knot.y - .081f * i, knot.z + (i == 1 ? .061f : -.047f)};
+            limb(knot, bulb, .016f, .03f, 3, 0x86aa29);
+            taper(bulb.x, bulb.y - .078f, bulb.z, .048f, .099f, .074f, 5, 0xc8692e);
+            taper(bulb.x, bulb.y - .004f, bulb.z, .099f, .028f, .109f, 5, 0xffcd67);
+        }
+        return;
+    }
     if (p->offDuty)
         return;
     int id = p->role;
@@ -423,7 +458,8 @@ void toolsInHand(const Rig *r, const Pose *p, bool fine) {
             limb(knot, addV(knot, scaleV(up, .041f)), .043f, .037f, 5, 0xffca51);
         return;
     }
-    const Model *model = id == PIP                        ? &toyBird
+    const Model *model = p->activity == OPEN_BOOK        ? &almanac
+                         : id == PIP                        ? &toyBird
                          : id == TRADER                   ? &roadCoin
                          : id == AMA                      ? &rosyApple
                          : id == ORLA                     ? &wheelKey
@@ -444,11 +480,11 @@ void toolsInHand(const Rig *r, const Pose *p, bool fine) {
     V left = grip(r, 0), right = grip(r, 1);
     Joint *obj = prop.pose;
     float bend = 0;
-    if (id == SAGE || id == NIM)
+    if (model == &almanac)
         bend = -.346f - .437f * p->work;
     if (id == GUARD)
         bend = .963f * (1 - p->work * p->swing);
-    if (id == PIP)
+    if (model == &toyBird)
         bend = .19f * p->breath;
     if (id == STRANGER)
         pigment(&prop, GLASS, 0xffcc4d);
@@ -459,7 +495,7 @@ void toolsInHand(const Rig *r, const Pose *p, bool fine) {
     obj->pos = id == GUARD                            ? right
                : id == INNKEEPER || model == &almanac ? between(left, right, .5f)
                                                       : left;
-    if (id == PIP) {
+    if (model == &toyBird) {
         float lift = .614f * sinf(p->elapsed * 8.431f);
         rotateJoint(obj + PINION_A, obj, (V){-.043f, .319f, 0}, 0, 0, -lift);
         rotateJoint(obj + PINION_B, obj, (V){.043f, .319f, 0}, 0, 0, lift);

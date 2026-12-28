@@ -79,7 +79,7 @@ float ground(float x, float z) {
         float sw, se, nw, ne;
     } Square;
     static Square recent[4][4];
-    int i = (int)floorf(x * .5f), j = (int)floorf(z * .5f);
+    int i = fieldFloor(x * .5f), j = fieldFloor(z * .5f);
     float u = i * 2.f, v = j * 2.f;
     float a = (x - u) * .5f, b = (z - v) * .5f;
     if (a == 0 && b == 0)

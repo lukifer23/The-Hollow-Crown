@@ -21,7 +21,7 @@ These pages include solutions and what happens if you take another way. [The jou
 
 | Around here | Try |
 |---|---|
-| The Living Roads | [A three-wheeled cart](guide/wheel.md) · [The cooper’s yard](guide/wheel.md#the-coopers-yard) · [The singing stall](guide/wheel.md#a-rainy-day-in-brindlewick) |
+| The Living Roads | [A three-wheeled cart](guide/wheel.md) · [The cooper’s yard](guide/wheel.md#the-coopers-yard) · [The singing stall](guide/wheel.md#a-rainy-day-in-brindlewick) · [Pip’s brass duck](guide/wheel.md#one-more-setting) |
 | Whodunits | [The river in a box](guide/casebook.md) · [The west window](guide/midnight.md) |
 | The Far Shore | [The ship, the wheel and North by Soup](guide/longtable.md) · [Tallrain, knots and the last ferry](guide/tallrain.md) · [The desert clocks and the two gardens](guide/sundrift.md) · [A case in Trestle](guide/trestle.md) · [The walking forest](guide/farstep.md) · [Four letters for Nettle](guide/threads.md) · [Home by Supper](guide/supper.md) |
 | The Ashen Kingdom | [The baker, the ridge post and the copper ring](guide/ashbank.md) |

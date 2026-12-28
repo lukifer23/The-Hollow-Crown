@@ -8,7 +8,9 @@ void practiceChecks(void);
 void palaceWalk(bool old);
 void practiceWalk(bool old);
 void wheelChecks(void);
+void settingChecks(void);
 void wheelWalk(bool old);
+void settingWalk(bool old);
 
 // A quiet answer after the jaws repair. The bakery has the first fire,
 // so the first pull lights the other two houses.

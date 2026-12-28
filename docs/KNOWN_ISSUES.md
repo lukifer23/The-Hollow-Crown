@@ -11,7 +11,7 @@ The [unaided return walk](PLAYTESTING.md#finding-the-way) is still open, includi
 
 ### The road to Windmere and the last star
 
-* A [first walk](gallery/wheel.md) without a cart notice still points east at Windmere’s gate. In this recording the first bell story owns that needle. It gives a direction without saying that Orrin is back in town. In 1.65 make the purpose clear without replacing another trip. Check both roads, Explorer, manual pins, arriving with a copied notice and returning after a detour. This may resemble an unidentified return report. Keep that report open.
+* On the [first walk west](gallery/setting.md#the-road-west), the bell story can still point east. The needle now identifies Orrin. Verify that a player can explain the turn and take a detour without losing the original lead. The unidentified turn-back reports remain open.
 * The loaded cart could hide the traveler at the gate. [The matched walk](gallery/wheel.md#the-gate) now clears the view. Try following alongside it with a large companion and then turning back.
 * A sparkle on the teapot came from overlapping sides of the handle. [The camera test](../tests/flashes.py) keeps that view as the journey grows. These are separate from the waybell report.
 
@@ -30,6 +30,8 @@ These are development corrections. Keep the field reports above open for an inde
 
 | Severity and version | Reproduce and observe | Expected and affected code | Status and retest |
 |---|---|---|---|
+| Medium · 1.64 | Walk west to Windmere or east to the falls before talking to Orrin. | A return arrow gave a direction without saying why. | [Both gates](../tests/wheelchecks.c) now name Orrin only on his errand. Covers the four guidance settings, manual overrides, clearing and meeting Orrin. Independent retest open. |
+| Medium · 1.65 candidates | Follow the sheepfold errand in the morning or come to the bell after supper. | Marn left during the request and Pip could block the approach. | Moved market time and changed the route to the loom. Kept [both days](../tests/livingday.c), the older journeys and [held visits](../tests/settingchecks.c). |
 | Medium · 1.61 candidates | Read the longer notice, carry a letter or watch the upper spar. | Keep both choices legible, point to the next stove and separate the planks on the rail. | [Corrected and replayed](archive/releases/1.61.md#things-that-went-wrong). [Unaided retest](PLAYTESTING.md) open. |
 | Medium · 1.60 candidates | Follow the lift between the court and the table, then inspect the tower from outside. | The lift was absent from the map. The shutters were edge-on and some signs still implied one hand controlled all the heat. | [Both directions](../tests/discover.c), active markers, [two sets of windows](gallery/winter.md) and replies tied to the signed agreement. Recheck the route home without an escort. |
 | Medium · 1.59 candidates | Follow Uncle Loft’s first lead, look at the little stove, Hall doors, Drover’s notch, the six dragons or the names on the oars. | An early path was unavailable. At 480 wide, detail disappeared, overlapped or changed with tiny movements. | [Restored lead](archive/releases/1.59.md#what-the-checks-found) and [matched pictures](gallery/quiet.md). |

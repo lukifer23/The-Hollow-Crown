@@ -5,6 +5,8 @@ set -euo pipefail
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
 source tools/replays.sh
+workers=${JOBS:-4}
+[[ $workers =~ ^[1-9][0-9]*$ ]] || { echo "Invalid worker count" >&2; exit 2; }
 status=0
 recorded=0
 shared=1
@@ -74,6 +76,18 @@ fi
 jobs+=(twoRivers flagarch)
 one() {
     local name=$1
+    if [[ $name == @migration ]]; then
+        shift
+        # A direct diagnostic run includes fresh processes for damaged
+        # banks too. Don't let exit 255 cancel another xargs work item.
+        if (( !shared )); then
+            set -- --separate "$@"
+        fi
+        local started=$SECONDS
+        python3 tests/migration.py "$@" >"$dir/banks.log" 2>&1 || return 1
+        echo "Migration finished in $((SECONDS - started)) seconds" >"$dir/migrated"
+        return
+    fi
     if [[ $name == *:* ]]; then
         name=branch-${name%%:*}
     fi
@@ -81,18 +95,26 @@ one() {
     runJourneyCase "$1" "$dir/$name.log" "${@:2}" "$dir/$name" "$name"
 }
 export -f one runJourneyCase
-export dir
-# Migrations use their own banks. A broken gameplay fixture must stay red
-# without discarding this independent part of a long run.
-printf '%s\n' "${jobs[@]}" | xargs -P "${JOBS:-4}" -I{} bash -c 'one "$@"' _ {} "$@" || status=$?
+export dir shared
+# Independent banks share the worker limit. Avoid a long, single-core
+# tail on ARM and sanitizers. Single-worker diagnostics retain their
+# established order. Count only routes and numbered checks below.
+expected=${#jobs[@]}
+if (( workers > 1 )); then
+    jobs=(@migration "${jobs[@]}")
+else
+    jobs+=(@migration)
+fi
+printf '%s\n' "${jobs[@]}" | xargs -P "$workers" -I{} bash -c 'one "$@"' _ {} "$@" || status=$?
+if [[ -s "$dir/banks.log" ]]; then
+    cat "$dir/banks.log"
+fi
+if [[ ! -s "$dir/migrated" ]]; then
+    echo "FAIL migration missing or incomplete"
+    exit 1
+fi
+cat "$dir/migrated"
 if (( status == 0 )); then
-    echo "PASS $total routes and checks in ${#jobs[@]} jobs"
+    echo "PASS $total routes and checks in $expected jobs"
 fi
-migration_start=$SECONDS
-# A direct diagnostic run includes fresh launches for damaged banks too.
-if (( !shared )); then
-    set -- --separate "$@"
-fi
-python3 tests/migration.py "$@"
-echo "Migration finished in $((SECONDS - migration_start)) seconds"
 exit "$status"

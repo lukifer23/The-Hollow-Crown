@@ -15,6 +15,9 @@ def trips(data, site):
 
 
 for invalid in (
+    lambda d: next(w for w in d["days"] if w["site"] == "PIP")["shelter"][0].__setitem__(0,"07:00"),
+    lambda d: next(w for w in d["days"] if w["site"] == "PIP")["shelter"][0].__setitem__(1,"yard"),
+    lambda d: next(w for w in d["days"] if w["site"] == "INNKEEPER")["shelter"][1].__setitem__(1,"porch"),
     lambda d: trips(d,"KIT")[3].__setitem__(0,"12:29"),
     lambda d: trips(d,"TANSY")[3].__setitem__(0,"11:52"),
     lambda d: trips(d,"JOSS")[3].__setitem__(0,"10:25"),
@@ -45,4 +48,4 @@ except ValueError:
     pass
 else:
     raise AssertionError("Duplicate keys were accepted")
-print("PASS Village, coast and Bellbough itineraries and 15 rejected inputs")
+print("PASS Village, coast and Bellbough itineraries and 18 rejected inputs")

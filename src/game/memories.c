@@ -212,7 +212,7 @@ const Chapter *quiltChapter(const Save *p) {
                                   {0, PIP, "Ask Pip for a story"},
                                   "Pip is saving scraps for a quilt. Each patch holds a story from "
                                   "before the sun came up or from that very first morning.",
-                                  "Look south of the bell. Stand near Pip, hold L1 and tap A. Or "
+                                  "Find Pip in People. Stand close, hold L1 and tap A. Or "
                                   "speak with A and press X for stories."};
     static const Chapter more[] = {
 #define VISIT(site, name)                                                                          \

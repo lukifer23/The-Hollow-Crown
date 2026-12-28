@@ -359,7 +359,7 @@ const Chapter *towpathChapter(const Save *p) {
                                   {0, TRADER, "Invite Vico to the road"},
                                   "A line of lamps leads out of town. There's room for carts on "
                                   "the old towpath. Vico could take a market out there.",
-                                  "Talk to Vico at the purple stall in Brindlewick. Follow the "
+                                  "Find Vico in Brindlewick on the People map. Follow the "
                                   "lights west from the Toll House."};
     static const Chapter home = {0,
                                  {0, -1, "The carts run again"},

@@ -67,6 +67,10 @@ void livingDay(void) {
     go(0, 11);
     go(0, -4);
     go(-.24f, -8.6f);
+    look(4.32f, -6.27f, .15f);
+    until(8, 8);
+    assert(!onDuty(&g, INNKEEPER) && g.folk[INNKEEPER].activity == BRING_ONIONS);
+    mark("buyingOnions");
     look(-2.8f, -5.47f, .09f);
     until(8, 36);
     assert(g.folk[PIP].moving);
@@ -161,9 +165,18 @@ void livingDay(void) {
     go(-6, -2.3f);
     go(0, -3);
     go(0, 12);
-    look(-5.7f, 9.3f, .105f);
+    go(-2.23f, 8.89f);
+    viewSwitch();
+    look(-6.22f, 8.57f, .144f);
+    until(15, 18);
+    assert(!onDuty(&g, TRADER) && g.folk[TRADER].activity == BRING_ONIONS);
+    mark("vicosRound");
+    look(-5.83f, 9.48f, .13f);
     until(16, 27);
+    assert(g.folk[PIP].activity == OPEN_BOOK && onDuty(&g, TRADER));
     mark("study");
+    viewSwitch();
+    go(0, 12);
     go(0, -3.68f);
     go(.77f, -7.18f);
     look(.8f, -2.88f, .044f);
@@ -216,6 +229,7 @@ void livingDay(void) {
 // The observer remains near the centre, above the path to avoid greeting.
 static void walkItineraries(Game *state) {
     int area = state->p.area;
+    int sunrise = state->p.sunrises;
     int walks = 0, steps = 0;
     float length = 0;
     for (int tick = 0; tick < DAY_TICKS; tick++) {
@@ -232,8 +246,10 @@ static void walkItineraries(Game *state) {
             Neighbor *n = &state->folk[i];
             Site live = liveSite(state, id);
             assert(live.x == n->at.x && live.z == n->at.z);
-            if (!(tick % MINUTE_TICKS))
-                assert(!solid(area, n->at.x, n->at.z, .38f));
+            if (!(tick % MINUTE_TICKS) && solid(area, n->at.x, n->at.z, .38f)) {
+                fprintf(stderr, "Blocked stop for %d at %.2f %.2f, tick %d\n", id, n->at.x, n->at.z, tick);
+                assert(0);
+            }
             float d = dist(n->at.x - old[i].x, n->at.z - old[i].z);
             if (!d)
                 continue;
@@ -264,9 +280,10 @@ static void walkItineraries(Game *state) {
         assert(walks == ((1 << actorIndex(TANSY)) | (1 << actorIndex(JOSS))));
     } else
         assert(walks == ((1 << PIP) | (1 << SHEPHERD) | (1 << GUARD) | (1 << SMITH) |
+                         (1 << INNKEEPER) | (1 << TRADER) |
                          (1 << actorIndex(EDA)) | (1 << actorIndex(JORY)) |
                          (1 << actorIndex(BESS)) | (1 << actorIndex(KIT))));
-    assert(!state->p.clock && state->p.sunrises == 1);
+    assert(!state->p.clock && state->p.sunrises == sunrise + 1);
     if (area == FIELD)
         for (int i = 0; i <= STRANGER; i++)
             assert(onDuty(state, i));
@@ -367,6 +384,12 @@ static void clockChecks(void) {
     assert(p.clock == DAY_TICKS - 1 && p.sunrises == 1);
 }
 void itineraryChecks(void) {
+    for (int i = 0; i < RESIDENTS; i++)
+        assert(actorIndex(actorSite(i)) == i);
+    for (int id = -1; id <= SITES; id++) {
+        int n = actorIndex(id);
+        assert(n == -1 || ((unsigned)n < RESIDENTS && actorSite(n) == id));
+    }
     clockChecks();
     rosterChecks();
     Game sim = {0};
@@ -386,6 +409,9 @@ void itineraryChecks(void) {
     resume(&forest, (Save){.hp = 100, .z = 16, .area = BELLBOUGH, .knock = ENTERED_BOUGH});
     assert(stationName(&forest, TANSY) && stationName(&forest, JOSS));
     walkItineraries(&forest);
+    walkItineraries(&sim);
+    resume(&sim, (Save){.hp = 100, .z = 1, .amber = amberHousehold(), .sunrises = 4});
+    assert(supperShower(&sim.p));
     walkItineraries(&sim);
 
     // Stay directly in Fen's path for a full crossing, release and watch

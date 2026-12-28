@@ -51,6 +51,7 @@ const char *questTitle(int i) {
         [Q_WINDS] = "Wings and Weather",
         [Q_AUDIENCE] = "The Audience",
         [Q_WHEEL] = "The Wheel That Went Ahead",
+        [Q_LID] = "One More Setting",
         [Q_WATCHFIRE] = "The Last Watchfire",
         [Q_WINTER] = "The House of Winter",
         [Q_FURNACE] = "The First Furnace",
@@ -309,7 +310,19 @@ static const Task *performing(const Game *g, const Task *next) {
 }
 
 const Task *questStep(const Game *g, int quest) {
-    return performing(g, storyStep(g, quest));
+    const Task *next = performing(g, storyStep(g, quest));
+    // A new traveler can leave town without ever speaking to Orrin.
+    // Name whose errand this is, so the arch doesn't read as a turn-back
+    // order. A pin, delivery or visit can still use the same road.
+    if (quest == Q_BELL && !(g->p.flags & HEARD) && next) {
+        static const Task east = {0, WIND_BACK, "For Orrin, east to Brindlewick"};
+        static const Task west = {0, FALLS_BACK, "For Orrin, west to Brindlewick"};
+        if (next->site == WIND_BACK)
+            return &east;
+        if (next->site == FALLS_BACK)
+            return &west;
+    }
+    return next;
 }
 
 void trackQuest(Game *g, int id) {
@@ -630,6 +643,10 @@ const char *hintFor(const Game *g, int quest) {
     if(p->area==FIELD) {
         int id = q->site;
         if(!onDuty(g,id)) {
+            if (id == INNKEEPER && quest == Q_LAMP)
+                return "Follow Marn's arrow. Talk with A. Press Y to wait for sunrise for free.";
+            if (id == PIP && quest == Q_SCORE)
+                return "Follow Pip on the People map. Give Pip the notes with A. Try the hooks at the bell.";
             if (quest == Q_QUILT)
                 return canWeave(p) ? "Follow Pip's arrow or use the People page. Hold L1 and tap A, then pick the third line to sew the coat."
                                    : "Follow the moving arrow or use the People page. Hold L1 and tap A to ask for a story.";
@@ -752,7 +769,7 @@ const char *hintFor(const Game *g, int quest) {
         if (p->flags & BEACON)
             return "The lamp feeds warmth to the bell. You can recover in Brindlewick for free.";
         if (q->site == INNKEEPER)
-            return "All four flowers have gone. Talk to Marn outside the inn. Press Y to wait until sunrise for free.";
+            return "All four flowers have gone. Find Marn in People. Press Y to wait until sunrise for free.";
         if (q->site == -3)
             return "The arrow leads to an unpicked blue flower. Look for the light in the grass and press A.";
         if (!(p->flags & FAVOR))

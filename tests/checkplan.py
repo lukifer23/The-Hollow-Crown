@@ -335,7 +335,8 @@ def test_queue():
         for line in result.stdout.splitlines():
             target, mark, rest = line.partition(":")
             if mark and target in ("check-release", "check-package", "emulate", "check-arm-audio",
-                                   "package", "check-native", "check-flashes", "check-pictures", "check-words", "check-folio",
+                                   "check-sanitized", "check-nosy", "check-battered", "check-mash",
+                                   "package", "check-native", "check-reading", "check-flashes", "check-pictures", "check-words", "check-folio",
                                    "check-faces", "check-board", "check-geometry", "check-core") and "=" not in rest:
                 found[target] = rest.split()
         return found
@@ -345,10 +346,21 @@ def test_queue():
     gate = queue.index(".WAIT")
     first = queue[gate+1:gate+5]
     assert set(first) == {"emulate", "check-pictures", "check-flashes", "package"}
-    assert queue[gate+5:gate+8] == ["check-faces", "check-package", "check-native"]
+    assert queue[gate+5:gate+7] == ["check-faces", "check-package"]
+    for stage in ("check-reading", "check-native"):
+        assert queue.count(stage) == 1 and queue.index(stage) < gate
+        assert group[stage] == ["trace"]
+    # All expensive consumers wait for the *same* native result, even
+    # when make keeps going after an error. Direct checks stay independent.
+    consumers = ("emulate", "check-pictures", "check-flashes", "check-sanitized",
+                 "check-nosy", "check-battered", "check-mash")
+    for item in consumers:
+        assert group[item][-3:] == ["|", "check-native", "check-reading"]
+        for stage in ("check-reading", "check-native"):
+            assert group[item].count(stage) == 1 and stage not in solo[item]
+        group[item] = group[item][:-3]
     assert queue.count("check-package") == 1
     assert queue.count("check-pictures") == 1 and not {"check-jerks", "check-presets"} & set(queue)
-    assert group["check-native"] == ["trace"]
     assert set(group["check-pictures"]) == {"desktop", "trace", "build/fullview", "build/jerks"}
     assert group["check-arm-audio"] == ["build/arm-soundcheck"]
     inputs = {item for target in first + ["check-faces", "check-arm-audio"] for item in group[target]}
@@ -357,11 +369,11 @@ def test_queue():
     assert queue[2] == "check-board" and group["check-board"] == ["build/flicker"]
     assert queue.count("check-geometry") == 1 and queue.index("check-geometry") > gate
     assert group["check-geometry"] == ["build/flicker", "build/backs"]
-    assert sorted(queue[3:gate]) == sorted(inputs), (queue[:gate], inputs)
+    assert sorted(queue[3:gate]) == sorted(inputs | {"check-native", "check-reading"}), (queue[:gate], inputs)
     assert set(group["check-faces"]) == {"desktop", "build/sights", "trace"}
     # Each is still part of a standalone test run but can fail independently
     # of the core suite in a release.
-    for target in ("check-words", "check-folio", "check-faces", "check-board", "check-geometry"):
+    for target in ("check-reading", "check-words", "check-folio", "check-faces", "check-board", "check-geometry"):
         assert target in solo["check-core"] and target not in group["check-core"]
         assert queue.count(target) == 1
     independent = ["check-arm-audio", "check-arm-capacity"]
@@ -370,7 +382,34 @@ def test_queue():
     assert "build/arm-soundcheck" not in group["emulate"]
     assert sorted(group["emulate"] + independent) == sorted(solo["emulate"])
     assert group["check-package"] == ["package"] and solo["check-package"] == []
-    print("PASS early language, folio and board, independent geometry, greetings and ARM checks, archive built before inspection")
+    # Exercise -k too. Give the real release graph a logging shell
+    # instead of the game, SDK or archive. A red native group should
+    # leave no expensive replay running and no green release.
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        (folder / "release.mk").write_bytes(Path("tests/release.mk").read_bytes())
+        (folder / "Makefile").write_text("""SHELL := python3
+.SHELLFLAGS = fake.py $@ -c
+include release.mk
+.DEFAULT: ; @:
+trace emulate check-flashes check-nosy check-battered check-mash check-package package: ; @:
+""")
+        (folder / "fake.py").write_text("""import os, sys
+target = sys.argv[1]
+print(target, os.getenv("JOBS", "-"))
+sys.exit(21 if target == os.getenv("REJECT") else 0)
+""")
+        env = {k: v for k, v in os.environ.items()
+               if k not in ("MAKEFLAGS", "MAKEFILES", "MFLAGS", "CROWN_EVIDENCE")}
+        for reject in ("check-native", "check-reading", ""):
+            result = subprocess.run(["make", "-ks", "check-release"], cwd=folder,
+                                    env=dict(env, REJECT=reject), capture_output=True, text=True)
+            assert bool(result.returncode) == bool(reject), result
+            counts = Counter(row.split()[0] for row in result.stdout.splitlines())
+            assert counts["check-reading"] == counts["check-native"] == counts["trace"] == counts["check-faces"] == 1, result
+            assert "check-native 3" in result.stdout.splitlines()
+            assert all(counts[name] == int(not reject) for name in consumers), counts
+    print("PASS early language, folio, board, reading and native matrix, independent geometry, greetings and ARM checks, archive built before inspection")
 
 
 def test_early_warning():
@@ -532,6 +571,27 @@ sys.exit(int(os.environ['BAD_MIGRATION']))
             assert (root / "visits").read_text().split() == [
                 "start", "finish", "groups", "check1", "check0", "downriver",
                 "twoRivers", "flagarch", "migration"]
+        # Same fixtures, including independent joint failures, when
+        # migration is allowed to overlap. Every visit exactly once.
+        for fixture, migration in ((0, 0), (0, 1), (1, 0), (5, 1)):
+            (root / "visits").write_text("")
+            direct = ["--separate"] if fixture == 5 else []
+            result = subprocess.run(
+                ["bash", Path("tests/run.sh").resolve(), *direct, "bash", "driver"], cwd=root,
+                env=dict(os.environ, JOBS="2", BAD_CHECK=str(fixture), BAD_MIGRATION=str(migration)),
+                text=True, capture_output=True)
+            assert bool(result.returncode) == bool(fixture or migration), result
+            assert ("FAIL check0" in result.stdout) == bool(fixture)
+            assert ("FAIL migration" in result.stdout) == bool(migration)
+            assert ("routes and checks in" in result.stdout) == (not fixture and not migration)
+            assert ("Migration finished in " in result.stdout) == (not migration)
+            assert sorted((root / "visits").read_text().split()) == sorted([
+                "start", "finish", "groups", "check1", "check0", "downriver",
+                "twoRivers", "flagarch", "migration"])
+        # xargs treats zero as unlimited parallelism.
+        bad = subprocess.run(["bash", Path("tests/run.sh").resolve(), "bash", "driver"], cwd=root,
+                             env=dict(os.environ, JOBS="0"), text=True, capture_output=True)
+        assert bad.returncode == 2 and "Invalid worker count" in bad.stderr
         # Native recordings can replace only their own route producers.
         # A stale binary or roster, a different runner and a repeated
         # high-priority fixture must all fail closed.

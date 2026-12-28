@@ -25,7 +25,14 @@ static inline int cartAge(unsigned k) { return (int)(k / CART_UNIT); }
 enum {
     CART_STOP, TRACK_STOP, MILL_STOP, BUY_RIM, SAW_RIM, DOG_STOP, FOUND_RIM,
     YARD_STOP, HURTLING, YARD_REST, HOOP_RESULT, SEND_CART, ON_WAY, CART_PAY, AFTER_HAUL, DRAW_ORDER, RING_PAILS,
-    THREE_CUPS
+    THREE_CUPS,
+    TAKE_COVER, TRY_HANDLE, LEVEL_DUCK, SET_PLACES, KNOCK_FOR_MARN, HOT_TOGETHER, MORE_SOUP
+};
+// The same cart page hosts the little press and the evening meal.
+// No saved cursor, schedule, puzzle scratch work or actor coordinates.
+enum {
+    PIP_DESIGN = 1, EXTRA_LID = 2, IVI_FELT = 4, LID_LEVEL = 8,
+    BILL_EAST = 16, MARN_FED = 32, TAP_TWICE = 64, LID_RECORD = 127
 };
 enum { IRON_GATHER, IRON_AIM, IRON_RUN, IRON_RETURN, IRON_OPEN, IRON_SHORT };
 typedef struct {

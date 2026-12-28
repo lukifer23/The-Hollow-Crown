@@ -69,7 +69,7 @@ static bool eastWheel(const Save *s, const Save *p, bool old) {
                       CHANNEL_CUT;
     unsigned route = old ? LOAD_STRUCK | TRUE_TEMPER | (OPEN_SEAM * WHEEL_STEP)
                          : LOAD_DIVERTED | (OLD_FLOAT * WHEEL_STEP);
-    return heardBells(s, p, old) && s->tracked == (old ? Q_WHEEL : Q_WATCHFIRE) && p->tracked == s->tracked &&
+    return heardBells(s, p, old) && p->tracked == s->tracked &&
            s->furnace == (worked | route) && p->furnace == s->furnace && completed(s, Q_FURNACE);
 }
 
@@ -155,6 +155,13 @@ bool verifyRun(const Game *g, const char *name) {
                s.tracked == Q_CART && s.xp == 32 && !s.flags && !s.weapon && !s.gold &&
                p->chimes == s.chimes && p->carriage == s.carriage &&
                !memcmp(s.conversations, p->conversations, sizeof s.conversations) && valid(p);
+    if (!strcmp(name, "duckling"))
+        return s.area == FIELD && s.xp == 125 && !s.gold && !s.flags && !s.weapon &&
+               s.wheel == (MET_JEMIMA | RIM_UNIT * CRATE_RIM | ON_AXLE | GOODS_IN | CART_UNIT * CART_TICKS) &&
+               s.lid == (PIP_DESIGN | EXTRA_LID | IVI_FELT | LID_LEVEL | BILL_EAST | MARN_FED | TAP_TWICE) &&
+               s.tracked == Q_LID && s.wheel == p->wheel && s.lid == p->lid && supperTime(&s) &&
+               metBefore(&s, PIP) && metBefore(&s, HEALER) && metBefore(&s, INNKEEPER) &&
+               completed(&s, Q_LID) && completed(&s, Q_WHEEL) && valid(p);
     if (!strcmp(name, "pail"))
         return s.area == FIELD && s.xp == 75 && !s.gold && s.flags == ARMED && p->flags == s.flags &&
                completed(&s, Q_WHEEL) && s.wheel == p->wheel &&
@@ -279,7 +286,7 @@ bool verifyRun(const Game *g, const char *name) {
         unsigned covered = FOUND_ASHBANK | MET_WINNOW | MET_LINT | SOOT_RING | READ_CROWN | OVEN_COLD |
                            FOUND_CUT | MET_SENNET | FEEDS | WICK_LIT | BASKET_READY | COURAGE_COVER |
                            BREAD_RISEN | BAKER_RING | FIRST_CRUST | STOOD_WATCH;
-        return s.area == FIELD && lastWatch(&s, p, false) &&
+        return s.area == FIELD && s.tracked == Q_WATCHFIRE && lastWatch(&s, p, false) &&
                s.ashbank == covered && p->ashbank == s.ashbank && s.xp == 1035 && !s.gold &&
                completed(&s, Q_ASHBANK) && !completed(&s,Q_EMBER) && valid(p);
     }
@@ -704,8 +711,8 @@ bool verifyRun(const Game *g, const char *name) {
                s.loft == p->loft && completed(&s, Q_CROSS) && s.loft & GOLD_THREAD && s.shuttleTime &&
                s.gooseTime && s.gooseTime == p->gooseTime && s.shuttleTime == p->shuttleTime && s.hop == p->hop &&
                // Breakfast once. Nub's news and sky are in the totals below.
-               // One lower course, then one upper watch. Stars and tools pay no XP.
-               s.xp == 70 + 55 + 90 + 180 +
+               // First serving, cart delivery, a lower course, an upper watch and the oath.
+               s.xp == 55 + 70 + 55 + 90 + 180 +
                    // Answer, four bells and Malka's key.
                    20 + 60 + 55 +
                    // Model, load and the repair the street will keep.
@@ -765,7 +772,9 @@ bool verifyRun(const Game *g, const char *name) {
                               SPARE_TOOTH | LAMP_GARDEN | TAVI_SAT | LENS_FOUND | LENS_SET | GARDEN_SHOOT |
                               GARDEN_STORY | GARDEN_PLUM | 11u * CUP_LEVEL) &&
                s.passage == p->passage && completed(&s,Q_VOYAGE) && !(s.passage & (BOW_COMPASS | WATCH_STAR)) &&
-               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 11957 &&
+               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 12012 &&
+               s.tracked == Q_LID && s.lid == (PIP_DESIGN | EXTRA_LID | LID_LEVEL | MARN_FED) &&
+               s.lid == p->lid && completed(&s, Q_LID) &&
                s.wheel == p->wheel && completed(&s, Q_WHEEL) &&
                s.wheel == (MET_JEMIMA | BENT_RUSH | RIM_UNIT * LIFT_RIM | ON_AXLE |
                            CART_UNIT * CART_TICKS | GOODS_IN) &&

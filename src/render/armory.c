@@ -264,7 +264,7 @@ void fittingPanel(const Game *g) {
     rect(281, 293, 320, 1, GOLD, 145);
     if (lid) {
         label(284, 300, 0, TEAL, "Hats, ribbons and blankets");
-        paragraph("Vico sells these at his market. Press Y while you're looking at his things. You can try them all on first.", 284, 333, 321, CREAM);
+        paragraph("Find Vico on the People map. Press Y while you're looking at his things. You can try them all on first.", 284, 333, 321, CREAM);
         rect(16, 428, 608, 38, INK, 241);
         label(-320, 435, 0, CREAM, "A  Open     X  %s     Y  Turn     B  Close", g->closeUp ? "Full view" : "Zoom");
         return;

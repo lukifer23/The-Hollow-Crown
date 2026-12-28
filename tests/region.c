@@ -39,6 +39,20 @@ static void sampleGrove(float x, float z, float r, float h, bool camera) {
 }
 
 static void joins(void) {
+    // Cover the two sides of the terrain, root and relief cells, including
+    // exact negative edges, signed zero and the drop below the valley.
+    for (int m = -1024; m <= 1024; m += 2) {
+        float edges[] = {nextafterf(m, -INFINITY), m, nextafterf(m, INFINITY), m + .27f};
+        for (int n = 0; n < COUNT(edges); n++) {
+            float x = edges[n], z = x - HEART_Z;
+            assert(blockX(x) == (int)floorf(x / FIELD_CELL));
+            assert(blockZ(x) == (int)floorf(z / FIELD_CELL));
+            assert(fieldFloor(x / 4) == (int)floorf(x / 4));
+            assert(fieldFloor(z / 4) == (int)floorf(z / 4));
+            assert(fieldFloor(x * .5f) == (int)floorf(x * .5f));
+        }
+    }
+    assert(fieldFloor(-0.f) == 0);
     assert(blockX(-.001f) == -1 && blockX(-32) == -1 && blockX(-32.01f) == -2);
     assert(blockZ(23.99f) == -1 && blockZ(-8) == -1 && blockZ(-8.01f) == -2);
     assert(reliefAt(COUNTRY_SIDE, 0) && !reliefAt(EAST_END, 0) && !reliefAt(-COUNTRY_SIDE - 1, 2));

@@ -200,6 +200,10 @@ void haulInput(Game *g, Cmd c) {
     Save *p = &g->p;
     unsigned h = c.hit;
     w->age = (w->age + 1) % 360000;
+    if (w->mode >= TAKE_COVER) {
+        lidInput(g, h);
+        return;
+    }
     switch (w->mode) {
     case CART_STOP:
         offer(g, h);
@@ -312,6 +316,8 @@ void haulInput(Game *g, Cmd c) {
     case AFTER_HAUL:
         if (h & B)
             setDown(g);
+        else if ((h & Y) && !(p->lid & EXTRA_LID))
+            liftLid(g);
         else if (h & A) {
             if (p->wheel & TALLA_ORDER)
                 turnPage(g, p->wheel & WATER_MUSIC ? RING_PAILS : DRAW_ORDER);

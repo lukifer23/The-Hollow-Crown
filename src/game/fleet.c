@@ -62,7 +62,7 @@ const Chapter *fleetChapter(const Save *p) {
         {0, INNKEEPER, "Wait for dawn with Marn"},
         "The nearby gathering spots need a night to recover. The boats take one sky glass and one "
         "honeycomb in your pack.",
-        "Talk to Marn outside the inn. Press Y to wait for free. Or buy supplies at Vico's stall."};
+        "Follow Marn in People. Press Y to wait for free. Or buy supplies from Vico."};
     static const Chapter fold = {
         1,
         {0, FOLDING_BENCH, "Fold boats by the bridge"},
@@ -152,7 +152,7 @@ const char *launchVisit(Game *g) {
                "has a book with that name on it.";
     if (!afloat(p) && (!p->glass || !p->honey))
         return waitForWax(p) ? "Bring one sky glass and one honeycomb. Marn can wake you at dawn "
-                               "for a fresh start, or try Vico's stall."
+                               "for a fresh start. Find Marn or Vico in People."
                : !p->glass ? "Look across the north bridge for blue rocks. Bring one sky glass and "
                              "one honeycomb in your pack."
                            : "Now you need wax. Try the hive east of the village. Bring one "

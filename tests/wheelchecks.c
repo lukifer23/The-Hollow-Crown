@@ -1,5 +1,6 @@
 #include "charge.h"
 #include "country.h"
+#include <string.h>
 
 static void key(Game *g, unsigned hit) {
     haulInput(g, (Cmd){.hit = hit, .held = hit});
@@ -248,8 +249,29 @@ static void yardRecovery(Game *g) {
     }
 }
 
+static void eitherRoad(Game *g) {
+    for (int choice = GUIDE_EXPLORER; choice < GUIDE_CHOICES; choice++) {
+        for (int i = 0; i < 2; i++) {
+            int gate = i ? FALLS_BACK : WIND_BACK;
+            fresh(g, gate);
+            g->p.guideChoice = choice;
+            const Task *back = goal(g);
+            assert(back->site == gate && strstr(back->goal, i ? "west" : "east"));
+            assert(strstr(back->goal, "Orrin") && questStep(g, Q_BELL) == back);
+            assert(showNeedle(g) == (choice != GUIDE_EXPLORER));
+            followSpot(g, SMITH);
+            assert(showNeedle(g) && goal(g)->site == gate && !strstr(goal(g)->goal, "Orrin"));
+            pinDirection(g, 0);
+            assert(goal(g) == back);
+            g->p.flags |= HEARD;
+            assert(goal(g)->site == gate && !strstr(goal(g)->goal, "Orrin"));
+        }
+    }
+}
+
 void wheelChecks(void) {
     static Game g;
+    eitherRoad(&g);
     roadSurface();
     stripe(&g);
     threeBoards(&g);

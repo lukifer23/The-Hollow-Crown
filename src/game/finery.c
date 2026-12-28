@@ -173,7 +173,7 @@ void fineryInput(Game *g, Cmd c) {
         return;
     }
     if (!g->box.stall) {
-        note(g, "Vico sells these from his market");
+        note(g, "Vico sells these. Find him in People.");
         return;
     }
     Save next = g->p;

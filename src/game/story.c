@@ -20,6 +20,23 @@ int damage(Game *g, int id) {
     return weapon(id)->damage + experienceBonus(&g->p) + mastery(&g->p, id) +
            weaponBonus(&g->p, id) + troveDamage(&g->p, id) + (g->p.outfit == STORMWEAVE && id == BOW ? 4 : 0);
 }
+static int tableFocus(const Game *g, int nearest, const int places[3]) {
+    const Save *p = &g->p;
+    float focus = .934f;
+    for (int j = 0; j < 3; ++j) {
+        int k = places[j];
+        Site s = liveSite(g, k);
+        float x = s.x - p->x, z = s.z - p->z, d = dist(x, z);
+        if (d >= TALK_RANGE || s.area != p->area)
+            continue;
+        float dot = x * sinf(p->yaw) + z * cosf(p->yaw);
+        if (dot > d * focus && siteStands(g, k) && visibleSite(g, p->x, p->z, k)) {
+            focus = dot / d;
+            nearest = k;
+        }
+    }
+    return nearest;
+}
 int nearest(Game *g) {
     const Save *p = &g->p;
     float best = TALK_RANGE;
@@ -89,23 +106,13 @@ int nearest(Game *g) {
         if (d < 1.7f && x * sinf(p->yaw) + z * cosf(p->yaw) > .8f * d)
             id = WALK_MATE;
     }
-    // The line mender uses the book and eats at the pot. When both
-    // prompts are in reach, look straight at one of them to choose it.
-    // A specific album visit has already won above.
-    if (p->area == BELLBOUGH && (id == TANSY || id == MENDER_BENCH || id == EVENING_POT)) {
-        const int nearby[] = {TANSY, MENDER_BENCH, EVENING_POT};
-        float focus = .934f;
-        for (int j = 0; j < COUNT(nearby); j++) {
-            int k = nearby[j];
-            Site s = liveSite(g, k);
-            float x = s.x - p->x, z = s.z - p->z, d = dist(x, z);
-            float dot = x * sinf(p->yaw) + z * cosf(p->yaw);
-            if (d < TALK_RANGE && dot > d * focus && visibleSite(g, p->x, p->z, k)) {
-                focus = dot / d;
-                id = k;
-            }
-        }
-    }
+    // A visit selected in Friends has already won above. At a busy
+    // supper table you can also just face the person or the place.
+    if (p->area == BELLBOUGH && (id == TANSY || id == MENDER_BENCH || id == EVENING_POT))
+        return tableFocus(g, id, (int[]){TANSY, MENDER_BENCH, EVENING_POT});
+    if (p->area == FIELD && (id == PIP || id == INNKEEPER || id == ONION_BENCH) &&
+        lidStands(p, ONION_BENCH))
+        return tableFocus(g, id, (int[]){PIP, INNKEEPER, ONION_BENCH});
     return id;
 }
 void enter(Game *g, int area, float x, float z) {
@@ -278,6 +285,7 @@ void interact(Game *g, int i) {
                                : i < BIG_DOOR  ? skyVisit(g, i)
                                : i < STIR_POT  ? petsVisit(g, i)
                                : i == STIR_POT ? (openPot(g), NULL)
+                                               : i >= DUCK_PRESS ? lidVisit(g, i)
                                                : i >= JEMIMA_CART ? wheelVisit(g, i)
                                                : i >= WEST_FLUE ? palaceVisit(g, i)
                                                : i >= RELAY_STEPS ? audienceVisit(g, i)
@@ -551,6 +559,13 @@ void interact(Game *g, int i) {
             line = rememberLadle(p, i);
         else if (homeWords(p, i))
             line = homeWords(p, i);
+        else if (g->folk[INNKEEPER].activity == BRING_ONIONS && !(p->fold & WOOL_GIFT))
+            line = "One for the onion soup, one for the gravy, and these three for crying over the price.";
+        else if ((p->lid & MARN_FED) && supperTime(p))
+            line = p->lid & TAP_TWICE ? "Two knocks and the street comes out. There's always room on the end."
+                                       : "Pip does the knock now. Only once. It means the next bowl is mine.";
+        else if (lidOpen(p) && !(p->lid & PIP_DESIGN))
+            line = "I should get back to the stove. Pip asked why my bowl's always cold. Last I saw, there was a duck on the drawing board.";
         else if ((p->inn & INN_OPENED) && (p->sunrises & 1))
             line = "Hettie's place is open again? And it's YOURS? Then listen. Warm the plates. "
                    "Never run out of jam. And sit down now and then. I forgot that one.";
@@ -665,6 +680,8 @@ void interact(Game *g, int i) {
         const char *road = owed ? cartThanks(g) : lostRoadDialogue(g, i);
         if (road)
             line = road;
+        else if (g->folk[TRADER].activity == BRING_ONIONS)
+            line = "Ivi asked for a string of onions. Pip needs them for a lesson on tears. I hope it's a short one.";
         else if (p->fish)
             line = "Fresh trout! I'll give you four coins for each one. You can also cook them "
                    "with honey inside the inn.";

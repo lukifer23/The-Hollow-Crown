@@ -532,6 +532,10 @@ static void foxSideTrip(void) {
                 t.p.works |= DRIFT_LIFTED | BOTH_SEALS | ROLL_READ | OSIER_FLOW;
             if (id == Q_WHEEL)
                 t.p.leads = onePage(id); // Copied from the board before seeing the cart
+            if (id == Q_LID) {
+                t.p.wheel = MET_JEMIMA | RIM_UNIT * CRATE_RIM | ON_AXLE | GOODS_IN | CART_UNIT * CART_TICKS;
+                t.p.leads = onePage(id); // Pip's note, before meeting the apprentice
+            }
             // The traveler left the tracked story to fly over Blackroot.
             // Set prerequisites above, never the location of the petal.
             assert(t.p.area == BLACKROOT);

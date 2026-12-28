@@ -372,6 +372,7 @@ static void retryCrossing(Game *t, const CardIssue expected[], int i, Save befor
                        disk.bellows == after.bellows && disk.debt == after.debt &&
                        disk.furnace == after.furnace && disk.audience == after.audience &&
                        disk.palace == after.palace && disk.watchfire == after.watchfire && disk.wheel == after.wheel &&
+                       disk.lid == after.lid &&
                        disk.whiteTrip == after.whiteTrip && disk.lastTrip == after.lastTrip &&
                        disk.area == after.area;
         const Save *kept = updated ? &after : &before;
@@ -383,6 +384,7 @@ static void retryCrossing(Game *t, const CardIssue expected[], int i, Save befor
                disk.audience == kept->audience && disk.palace == kept->palace &&
                disk.watchfire == kept->watchfire && disk.whiteTrip == kept->whiteTrip &&
                disk.lastTrip == kept->lastTrip && disk.wheel == kept->wheel &&
+               disk.lid == kept->lid &&
                disk.clock == kept->clock && disk.sunrises == kept->sunrises && disk.hp == kept->hp &&
                disk.xp == kept->xp && disk.gold == kept->gold &&
                disk.tracked == kept->tracked && disk.passage == kept->passage &&
@@ -543,6 +545,56 @@ static void practiceWrites(const CardIssue expected[], Save before) {
 // Each attempt begins with the last good pair. Directory sync can report
 // an error after replacement. The spare, journey and receipt must remain
 // indivisible in either generation.
+static void soupWrites(const CardIssue expected[], Save before) {
+    Game t;
+    init(&t);
+    t.slot = 2;
+    // A real 1.64 delivery has no supper record. Set the last place
+    // after closing so the final knock has to cross a sunrise too.
+    assert(!before.lid && lidOpen(&before));
+    before.clock = 18 * 60 * MINUTE_TICKS;
+    int runs = 0, xp = before.xp;
+    for (int part = 0; part < 4; ++part) {
+        Save after = {0};
+        int site = part == 0 ? BUCKET_STALL : part == 1 ? PIP :
+                   part == 2 ? DUCK_PRESS : ONION_BENCH;
+        before.x = sites[site].x;
+        before.z = sites[site].z;
+        assert(valid(&before));
+        for (int i = FULL; i <= DIRECTORY_SYNC; ++i) {
+            assert(writeSave(2, &before));
+            resume(&t, before);
+            if (!part) {
+                assert(!wheelVisit(&t, site) && t.haul.mode == AFTER_HAUL);
+                haulInput(&t, (Cmd){.hit = Y});
+            } else if (part == 1) {
+                sayHello(&t, PIP);
+                assert(lidAsk(&t, PIP));
+            } else {
+                assert(!lidVisit(&t, site));
+                lidInput(&t, part == 2 ? UP : A);
+                lidInput(&t, part == 2 ? RIGHT : DOWN);
+                assert(!t.save && t.p.lid == before.lid && t.p.clock == before.clock);
+                lidInput(&t, A);
+            }
+            after = t.p;
+            assert(t.save && valid(&after) && after.lid != before.lid);
+            assert(after.xp == xp + (part == 3 ? 55 : 0) && after.sunrises == before.sunrises + (part == 3));
+            retryCrossing(&t, expected, i, before, after);
+            ++runs;
+        }
+        before = after;
+    }
+    Save saved;
+    assert(load(2, &saved) == SLOT_READY && completed(&saved, Q_LID) && supperTime(&saved));
+    resume(&t, saved);
+    assert(!lidVisit(&t, ONION_BENCH) && t.haul.mode == MORE_SOUP);
+    for (int j = 0; j < 3; ++j)
+        lidInput(&t, A);
+    assert(t.page == PLAY && !t.save && t.p.xp == xp + 55 && t.p.sunrises == saved.sunrises);
+    printf("PASS lid, pattern, press, meal and overnight reward across %d interrupted writes\n", runs);
+}
+
 static void bucketWrites(const CardIssue expected[]) {
     Game t;
     init(&t);
@@ -588,6 +640,7 @@ static void bucketWrites(const CardIssue expected[]) {
     haulInput(&t, (Cmd){.hit = A});
     assert(t.p.wheel == before.wheel && t.p.xp == 10068);
     printf("PASS a spare, a fitting, arrival and payment across %d interrupted writes\n", runs);
+    soupWrites(expected, back);
 }
 
 

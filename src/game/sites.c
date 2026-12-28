@@ -1005,6 +1005,8 @@ const Site sites[SITES] = {
     [HOOP_SIGN] = {WINDMERE, 29, 7, 0xd74036, "Danger  /  Cooper's yard", ""},
     [RAIN_CUPS] = {WINDMERE, 18, 9.6f, 0x6ddfef, "Listen to the rain", ""},
     [BUCKET_STALL] = {FIELD, 1.8f, -7.8f, 0xf9c356, "Jemima's pitch", ""},
+    [DUCK_PRESS] = {FIELD, 7.43f, -1.52f, 0xffc354, "Fit the duck handle", ""},
+    [ONION_BENCH] = {FIELD, -4.44f, 4.23f, 0xf7b751, "A seat for Marn", ""},
     [WEST_FLUE] = {FIRST_FURNACE, -9.16f, 10.25f, 0xfab16a, "Up the chimney  /  Palace", ""},
     [BRASS_CRADLE] = {RELAY_ROOM, 5.82f, 6.39f, 0xfab16a, "Cradle  /  Palace", ""},
     [FLUE_OUT] = {WINTER_COURT, -5.72f, -14.75f, 0xfab16a, "Down to the works", ""},
@@ -1818,7 +1820,13 @@ int actorSite(int index) {
     return townsfolk[index];
 }
 int actorIndex(int site) {
-    for (int i = 0; i < RESIDENTS; i++)
+    // The bell village opens the site table in actor order. Most other
+    // sites are far past the last resident. Keep the gap cheap as well.
+    if ((unsigned)site <= STRANGER)
+        return site;
+    if (site < AMA || site > POLLARD)
+        return -1;
+    for (int i = TRACK; i < RESIDENTS; i++)
         if (site == townsfolk[i])
             return i;
     return -1;
@@ -1955,7 +1963,7 @@ bool onStage(const Game *g, int id) {
 static Point dailyPosition(const Game *g, int id) {
     if (onStage(g, id))
         return bandStool(id == KEEPER ? 0 : id == INNKEEPER ? 1 : id == SMITH ? 2 : 3);
-    int k = id <= STRANGER ? id : actorIndex(id);
+    int k = actorIndex(id);
     assert(k >= 0);
     return g->folk[k].station ? g->folk[k].at : (Point){sites[id].x, sites[id].z};
 }
@@ -2104,10 +2112,18 @@ bool parlorOpen(const Save *p, int k) {
 bool sawParlor(const Save *p, int k) {
     return p->parlors >> k & 1;
 }
+bool supperTime(const Save *p) {
+    // Measured from 06.00. The last diner arrives before 18.42.
+    return p->clock >= (12 * 60 + 42) * MINUTE_TICKS &&
+           p->clock < (13 * 60 + 35) * MINUTE_TICKS;
+}
+
 Site liveSite(const Game *g, int id) {
     static const char *const within[PARLORS] = {"Into the white windmill", "Into the Sock Mill", "Into the Crumb Bakery", "Into the lute maker's", "Into Raincoat Row", "Into the bookbinder's",
                                                 "Into the Three Buckets", "Into the Knock-Knock House"};
     Site s = siteNow(g, id);
+    if (g && id == ONION_BENCH && (g->p.lid & MARN_FED))
+        s.name = supperTime(&g->p) ? "Share Marn's supper" : "Read the supper slate";
     if (g && id == JEMIMA_CART && rimFrom(g->p.wheel))
         s.name = "Fit the wheel";
     if (g && id == BUCKET_STALL)

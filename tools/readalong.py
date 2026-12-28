@@ -115,6 +115,10 @@ RESTS = {"keeper": {
     "gateGlass": 6, "noBolt": 5, "fiveCups": 6, "eastWall": 5, "eastPaper": 3,
     "cartWay": 5, "goldShed": 5, "stoneRoads": 5, "farBank": 5, "latch": 6,
     "brake": 5, "unaPie": 5, "bessGrind": 5, "coldCup": 5, "shadowGlass": 5
+}, "duckling": {
+    "borrowWood": 5, "extraLid": 5, "thirteen": 5, "pipsPlan": 6, "heavySide": 4,
+    "tooHot": 3, "ivisRemedy": 6, "feltCap": 3, "levelLid": 6, "twoTaps": 4,
+    "lateBowl": 5, "otherSock": 6
 }, "pail": {
     "meetJemima": 6, "coopersRail": 7, "rivetWon": 5, "fitAndFollow": 4, "firstToMarket": 4,
     "bucketArrival": 5, "bucketPay": 6, "smithsHooks": 6, "threePails": 5

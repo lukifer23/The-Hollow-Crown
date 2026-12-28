@@ -228,11 +228,17 @@ bool groveContact(float x, float z, float radius, float height, bool camera, Poi
 bool onLane(float x, float z, float margin);
 int districtAt(float x, float z);
 
+// Field coordinates and their grid indices fit comfortably in int.
+static inline int fieldFloor(float v) {
+    int i = (int)v;
+    return i - (v < i);
+}
+
 static inline int blockX(float x) {
-    return (int)floorf(x / FIELD_CELL);
+    return fieldFloor(x / FIELD_CELL);
 }
 static inline int blockZ(float z) {
-    return (int)floorf((z - HEART_Z) / FIELD_CELL);
+    return fieldFloor((z - HEART_Z) / FIELD_CELL);
 }
 static inline bool villageBlock(int i, int j) {
     return i >= -2 && i < 2 && j >= -2 && j < 2;

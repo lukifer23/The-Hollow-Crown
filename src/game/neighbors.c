@@ -85,6 +85,19 @@ void updateNeighbors(Game *g, bool place) {
             n->nearby = false;
         float look = clamp((8.68f - d) * .31f, 0, 1);
         float body = clamp((3.72f - d) * .865f, 0, 1);
+        // Look at the person who actually arrived, even if they're
+        // running late. A traveler who comes up to talk still takes
+        // precedence. These two visitors are placed before Ivi.
+        if (id == HEALER && d > 3.7f) {
+            const Neighbor *guest = g->folk[PIP].activity == OPEN_BOOK ? g->folk + PIP :
+                g->folk[TRADER].activity == BRING_ONIONS ? g->folk + TRADER : NULL;
+            if (guest && !guest->moving && dist(guest->at.x - n->at.x, guest->at.z - n->at.z) < 2.75f) {
+                home = atan2f(guest->at.x - n->at.x, guest->at.z - n->at.z);
+                look = 0;
+            }
+        }
+        if (id == TRADER && !n->moving && n->activity == BRING_ONIONS && d > 3.7f)
+            look = 0;
         float goal = d < .001f ? n->facing : look > 0 ? atan2f(x, z) : home;
         float turn = body > .316f ? goal : home;
         float k = place ? 1 : clamp(n->attention + .49f, .49f, 1);
