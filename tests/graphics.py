@@ -1,6 +1,6 @@
 """Verify the real scripted route using named moments across timing changes."""
 import csv
-from itertools import chain, islice
+from itertools import chain, groupby, islice
 import os
 from pathlib import Path
 import re
@@ -1043,6 +1043,49 @@ def relay_budget(frames, upstairs):
 
 
 def winter_budget(frames, rail):
+    # Finish the original court, table and breakfast checks before
+    # counting a second journey on a changed watch. Do not reset the
+    # outer room LRU across the boundary.
+    trip, key = ("odyssey", "allEightyTwo") if rail else ("warmbrick", "woodenPeople")
+    start = markers(f"build/{trip}-points.txt")[key]
+    seen = []
+    for later, rows in groupby(frames, lambda row: int(row["frame"]) >= start):
+        seen.append(later)
+        yield from (practice_budget if later else palace_budget)(rows, rail)
+    assert seen == [False, True], (trip, key, seen)
+
+
+def practice_budget(frames, rail):
+    # Both complete walks still hold the furnace from breakfast.
+    # The bell detour fills slot four with the foundry. The lift must
+    # reuse the lower gear, then only the sled route rebuilds the jig room.
+    changes, views, peaks = [], [0] * 4, [0] * 4
+    for row in frames:
+        area = int(row["render_area"])
+        if area == 147 or 152 <= area <= 156:
+            assert int(row["static_tris"]) and not int(row["gate_pending"])
+            if int(row["room_built"]) or int(row["room_hit"]):
+                changes.append((area, int(row["room_hit"])))
+            if area in (147, 153, 154, 155):
+                views[0 if area == 147 else area - 152] += row["page"] == "120"
+            for i, k in enumerate(("tris", "actor_tris", "calls", "room_bytes")):
+                if area == 147:
+                    assert int(row[k]) <= (10200, 4150, 8, 224*1024)[i], (k, row[k])
+                else:
+                    peaks[i] = max(peaks[i], int(row[k]))
+        yield row
+    expected = [(147, 1), (152, 0), (154, 0), (154, 1)]
+    if not rail:
+        expected.extend([(154, 1), (152, 1), (153, 0), (154, 1)])
+    expected.extend([(155, 0), (155, 1), (154, 1), (152, 1), (147, int(rail))])
+    assert changes == expected, (changes, expected)
+    assert views[0] >= 6 and (views[1] == 0 if rail else views[1] >= 30), views
+    assert min(views[2:]) >= (340 if rail else 30), views
+    assert all(0 < n <= cap for n, cap in zip(peaks, (9400, 5500, 8, 208*1024))), peaks
+    print("PASS Practice, jig and return", "guard" if rail else "sled", changes, views, peaks)
+
+
+def palace_budget(frames, rail):
     # The plummet is a detour. Four rooms from the court to the table
     # must fit together either way, including a ride down and back up.
     changes, views, peaks = [], [0] * 5, [0] * 4
@@ -1141,11 +1184,19 @@ house_views = ("insideWinter throughGlass flueMap theFloorAbove aPairEach flueWi
                "ordinaryMorning streetWatch mySeat").split()
 quiet_house = house_views + ("intoTheHouse engineersVault plumbWrong plumbTrue passTheRail crewBench "
                              "tooManyBells allFourBells loftRings voicesMeet plumbHint fifthHint "
-                             "allFive linenRings singingLinen brickCart").split()
+                             "allFive linenRings singingLinen brickCart "
+                             "woodenPeople dayOff aLittleSled fourTrials noClock oneSmallHint "
+                             "twoWatchers firstStep keepMySled whereILeftIt oneWatcher littleHat "
+                             "aRoadInMyPocket silentFoundry oldClappers aCarriedNote bellLip "
+                             "needleKit aSilverLine lastDrift twoHome twoStars threeStops bentIron "
+                             "pitchOfTheBell gransCoat paperRunner aboveTheAsh sixPairs receiptDue "
+                             "twelveSocks").split()
 red_house = house_views + ("malkaPoints armOfBrass useYourCuff restHere goldenValve guardTheWheel "
                            "brassCatch secondArm armOfGlass turnTheMirror fifthValve highGuard "
                            "reflectedHand upperCatch gloveOff beforeTheLamps nubOutside nubSky "
-                           "lampsForNub allEightyTwo").split()
+                           "lampsForNub allEightyTwo hollowForge aSafeRetreat emptyHand aSmallSpring "
+                           "lanternRail aRingOfLight standFast twoBrightHands thinBoards secondWatch "
+                           "winterGate beetleBoots orchardInWinter allEightyThree").split()
 walk_views = relay_views + ("queenOnTheWalk circleInThePane keeperOfTheLastFire herBareHand unlitPane "
                             "lightTheLoft boyAtTheSill whoseHouse fromTheAbbey showThePipe countAgain "
                             "windowSun allEightyOne").split()
@@ -3879,6 +3930,54 @@ least(red_rail, "allEightyTwo", (72, 302, 379, 339), new_metal, 189)
 assert red_rail["allEightyTwo"].tobytes() != high_walk["allEightyOne"].tobytes()
 print("PASS the court, plummet, crew timing, both guards, two settlements, a seat at breakfast and 82 stories")
 
+def check_watchfire(covered, red_rail):
+    # The sled keeps both passengers, the wren, the selected road and
+    # the cost legible. Stamps must show up against their own row.
+    # Keep warm lettering and brass separate from the white strokes.
+    def watch_ink(r, g, b):
+        return r > 183 and b > 143 and g > 180
 
+    def paper_ink(r, g, b):
+        return min(r, g, b) > 205
+
+    thread_ink = lambda r, g, b: g > 175 and b > 135 and g > r * 1.27
+    least(covered, "woodenPeople", (49, 330, 595, 358), watch_ink, 1350)
+    # A longer instruction also has plenty of ink, even when the last
+    # words spill past the edge. Check both ends and the clear margin.
+    least(covered, "woodenPeople", (49, 330, 152, 358), paper_ink, 300)
+    least(covered, "woodenPeople", (447, 330, 519, 358), paper_ink, 135)
+    spill = pixels_in(covered["woodenPeople"], (600, 330, 640, 358), paper_ink)
+    assert spill == 0, ("sled instruction outside margin", spill)
+    least(covered, "firstStep", (28, 168, 102, 261), new_metal, 913)
+    least(covered, "littleHat", (560, 198, 612, 246), new_metal, 180)
+    least(covered, "lastDrift", (474, 294, 603, 327), new_metal, 224)
+    least(covered, "twoHome", (447, 83, 596, 122), thread_ink, 189)
+    for y in (196, 282):
+        least(covered, "twoStars", (547, y - 10, 600, y + 38), new_metal, 220)
+        assert pixels_in(covered["fourTrials"], (547, y - 10, 600, y + 38), new_metal) < 15
+    least(covered, "aCarriedNote", (337, 136, 461, 269), thread_ink, 495)
+    least(covered, "bentIron", (195, 307, 560, 363), thread_ink, 431)
+    # No conflicting "Back to the post" during a crossing. Check the
+    # compass against the transient task in watchwalk.c, and its ink here.
+    least(covered, "paperRunner", (206, 17, 427, 48), watch_ink, 627)
+    least(covered, "aboveTheAsh", (332, 58, 624, 96), thread_ink, 890)
+    least(covered, "receiptDue", (205, 17, 421, 48), watch_ink, 318)
+    for a,b in (("noClock","oneSmallHint"), ("needleKit","aSilverLine"),
+                ("oneWatcher","whereILeftIt"), ("twoHome","twoStars"), ("threeStops","bentIron")):
+        assert covered[a].crop((20, 76, 611, 418)).tobytes() != covered[b].crop((20, 76, 611, 418)).tobytes()
+    # The real glove has a solid ring. Two linked outer plates and the
+    # lowered middle plate must be distinguishable without sound.
+    least(red_rail, "standFast", (277, 252, 364, 337), watch_ink, 1000)
+    least(red_rail, "thinBoards", (157, 176, 271, 267), watch_ink, 719)
+    for x in (201, 435):
+        least(red_rail, "twoBrightHands", (x - 37, 65, x + 44, 180), crystal, 356)
+    least(red_rail, "aRingOfLight", (30, 75, 597, 193), thread_ink, 3200)
+    least(red_rail, "secondWatch", (442, 81, 585, 125), thread_ink, 185)
+    least(red_rail, "allEightyThree", (72, 302, 379, 339), new_metal, 644)
+    assert red_rail["allEightyThree"].tobytes() != red_rail["allEightyTwo"].tobytes()
+    print("PASS the two watches, an extra passenger, a paper courier, the empty armor and 83 stories")
+
+
+check_watchfire(covered, red_rail)
 if presentation is not None:
     presentation.finish()

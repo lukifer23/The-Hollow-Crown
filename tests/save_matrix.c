@@ -474,11 +474,12 @@ static void dense(Save p) {
 // traveler with both rolls full. Swap bow/light for sword/ice, reload from
 // the mirror store and switch back. A pipe setting or a banked brick is permanent.
 // A pause, an unconfirmed choice and a moment of shelter are not.
-static int ashStops[Q_WINTER - Q_ASHBANK + 1];
+static int ashStops[Q_WATCHFIRE - Q_ASHBANK + 1];
 static void tryRolls(Save p, int slot) {
     if (!p.ashbank)
         return;
-    int part = p.palace ? Q_WINTER : p.audience ? Q_AUDIENCE : p.furnace ? Q_FURNACE : p.debt ? Q_DEBT
+    int part = p.watchfire || p.whiteTrip ? Q_WATCHFIRE
+               : p.palace ? Q_WINTER : p.audience ? Q_AUDIENCE : p.furnace ? Q_FURNACE : p.debt ? Q_DEBT
                           : p.bellows ? Q_BELLOWS : Q_ASHBANK;
     ++ashStops[part - Q_ASHBANK];
     static Game t;
@@ -518,7 +519,8 @@ static void tryRolls(Save p, int slot) {
         assert(!t.palace.rail.guard && !t.palace.opening && !t.palace.emberTicks);
         assert(t.fight.hand.id == gear->weapon && questStep(&t, part)->site == step);
         assert(t.p.ashbank == p.ashbank && t.p.bellows == p.bellows && t.p.debt == p.debt &&
-               t.p.furnace == p.furnace && t.p.audience == p.audience && t.p.palace == p.palace);
+               t.p.furnace == p.furnace && t.p.audience == p.audience && t.p.palace == p.palace &&
+               t.p.watchfire == p.watchfire && t.p.whiteTrip == p.whiteTrip && t.p.lastTrip == p.lastTrip);
         if (!i) {
             assert(layOut(&t.p, &sword));
             compare(&p, sword);

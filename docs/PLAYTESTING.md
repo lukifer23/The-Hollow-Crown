@@ -28,6 +28,7 @@ Read only the invitation aloud. Let the player decide what comes next. If they w
 | At six in Ashbank | “Where does the heat go?” | Can they find out after the bell? Watch for a choice of roads, a change of plan after a miss and whether they notice who has bread when they come back. |
 | Down the iron stair | “What happened to those little houses?” | Watch which side they try for the wheel and why. Can they change plans, predict who gets warm and find that change upstairs? |
 | In the palace | “How would you get to that table?” | Can they tell a raised stair from an open one, try a different side at either gear or leave in the middle and get back? |
+| After breakfast | “Can Malka go home?” | Can the player find Malka, spot both ways to help, compare costs, ask for one small hint and resume a sled? Can they spot the real glove and retreat with sound off? Where can they use the reward? |
 | An ordinary morning | “What did you change? What do you want to do now?” | See whether they find their seat, recognize the end, notice the lights and discover a reason to come back. |
 | Two sets of tracks | “How would you get the post through?” | What warns them of the gust with the sound off? Do they notice the second runner, the stairs and the choice on the paper? |
 | A bill in Kiln Yard | “What would you take back to the bench?” | Do they pair notes, spot a change in the window and read the direction of the drop? What do they think each family wants? |

@@ -1,5 +1,6 @@
 #include "conversations.h"
 #include "pilot.h"
+#include "charge.h"
 #include "room.h"
 #include <stdlib.h>
 #include <string.h>
@@ -226,7 +227,17 @@ static Game t;
 static void packing(void) {
     for (int share = 0; share < 2; share++)
         for (int keep = 0; keep < SOUVENIRS; keep++) {
-            Save old = done(share), was = old, now = dawnAgain(&old, keep), disk;
+            Save old = done(share);
+            if (keep == 2) {
+                upTheTower(&old);
+                old.palace |= PLATE_STEP | PLUMMET;
+                old.watchfire = ROAD_CLEAR | GUARD_CLEAR | WINTER_FRAME | BELL_KEPT | LETTER_LANDED;
+                old.whiteTrip = 4;
+                old.lastTrip = 4 | THREAD_MODE;
+                assert(valid(&old));
+            }
+            Save was = old, now = dawnAgain(&old, keep), disk;
+            assert(!now.palace && !now.watchfire && !now.whiteTrip && !now.lastTrip);
             assert(!memcmp(&old, &was, sizeof old) && valid(&now));
             assert(souvenirOf(&now) == keep && journeysBefore(&now) == 1 && !lightsFound(&now) && !nextLight(&now));
             assert(!!(now.again & LAST_SHARED) == share && !!(now.again & LAST_RETURNED) == !share);

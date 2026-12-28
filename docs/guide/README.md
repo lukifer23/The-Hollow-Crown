@@ -16,6 +16,8 @@
 
 [The House of Winter](winter.md) · [The court](winter.md#look-up) · [The gear and the red rail](winter.md#two-ways-to-turn-a-gear) · [The choice and breakfast](winter.md#at-the-table)
 
+[The Last Watchfire](practice.md) · [Two sled courses](practice.md#the-white-road) · [Empty armor](practice.md#the-hollow-forge) · [The tools](practice.md#what-comes-home)
+
 ## Friends and deep places
 
 [The Warden’s Trials](yard.md) · [Pockets](pockets.md) · [The third cup](thirdcup.md) · [Under the Green Water](footlights.md) · [Three Schools of Magic](millrace.md) · [The Second Hammer](hammer.md)

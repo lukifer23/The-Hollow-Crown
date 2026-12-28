@@ -595,6 +595,30 @@ static void littleHand(V stem, float t) {
         }
     }
 }
+static void appleBower(float x, float y, float z, float t) {
+    V roof={x,y+1.79f,z};
+    for(int s=-1;s<=1;s+=2) {
+        V foot={x+s*.79f,y-.071f,z+.08f};
+        V bend={x+s*.886f,y+1.02f,z+.12f};
+        V top={x+s*.623f,y+1.618f,z};
+        linkBeam(foot,bend,.086f,.064f,6,0x98583b);
+        linkBeam(bend,top,.067f,.062f,6,0x9e5a46);
+        linkBeam(top,roof,.068f,.042f,6,0x9c6649);
+        taper(bend.x,bend.y-.11f,bend.z,.103f,.103f,.132f,7,0xffc25c);
+        for (int i=0;i<4;i++) {
+            float a=i*.735f+.29f;
+            V f={x+s*(.16f+.147f*i),y+1.774f-.042f*i,z};
+            V leaf={f.x+.104f*s, f.y+.11f*sinf(t*1.82f+a), z-.421f-.069f*sinf(a)};
+            linkBeam(f,leaf,.092f,.114f,5,i%2?0x97c653:0x62854e);
+            if (i%2==1) {
+                linkBeam(leaf, add(leaf,(V){0,1,0},-.184f),.019f,.026f,5,0x6f5735);
+                taper(leaf.x,leaf.y-.296f,leaf.z,.066f,.117f,.131f,7,0xd84232);
+                taper(leaf.x,leaf.y-.165f,leaf.z,.113f,.056f,.048f,7,0xff7350);
+            }
+        }
+    }
+}
+
 static void apple(const Game *g, float t) {
     float x = sites[APPLE_PIP].x, z = sites[APPLE_PIP].z, h = surface(WINDMERE, x, z);
     bool sprouted = g->p.school & APPLE_TREE;
@@ -608,6 +632,8 @@ static void apple(const Game *g, float t) {
     if (sprouted || g->magic.beacon)
         glowPool(WINDMERE, x, z, 1.08f, 169, WAX);
     if (sprouted) {
+        if (g->p.watchfire & APPLE_SHELTER)
+            appleBower(x,h,z,t);
         // The leaf they lit with Glow keeps a pale underside after dark.
         int first = nv;
         cutting((V){x, h + .04f, z}, 1.169f * clamp(1 - g->magic.sap / 54.f, .05f, 1), .48f,

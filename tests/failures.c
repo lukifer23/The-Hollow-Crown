@@ -371,7 +371,8 @@ static void retryCrossing(Game *t, const CardIssue expected[], int i, Save befor
                        disk.sleeve == after.sleeve && disk.pearYard == after.pearYard && disk.ashbank == after.ashbank &&
                        disk.bellows == after.bellows && disk.debt == after.debt &&
                        disk.furnace == after.furnace && disk.audience == after.audience &&
-                       disk.palace == after.palace &&
+                       disk.palace == after.palace && disk.watchfire == after.watchfire &&
+                       disk.whiteTrip == after.whiteTrip && disk.lastTrip == after.lastTrip &&
                        disk.area == after.area;
         const Save *kept = updated ? &after : &before;
         assert(pass ? kept == &after : (kept == &before || i == DIRECTORY_SYNC));
@@ -380,6 +381,8 @@ static void retryCrossing(Game *t, const CardIssue expected[], int i, Save befor
                disk.pearYard == kept->pearYard && disk.ashbank == kept->ashbank &&
                disk.bellows == kept->bellows && disk.debt == kept->debt && disk.furnace == kept->furnace &&
                disk.audience == kept->audience && disk.palace == kept->palace &&
+               disk.watchfire == kept->watchfire && disk.whiteTrip == kept->whiteTrip &&
+               disk.lastTrip == kept->lastTrip &&
                disk.clock == kept->clock && disk.sunrises == kept->sunrises && disk.hp == kept->hp &&
                disk.xp == kept->xp && disk.gold == kept->gold &&
                disk.tracked == kept->tracked && disk.passage == kept->passage &&
@@ -469,6 +472,74 @@ static void houseChange(Game *t, int site, int action, bool watch) {
         break;
     }
 }
+// Begin at a real breakfast. Rotate both banks at a pickup, undo,
+// reset and final delivery. Exercise the other path with its own
+// controller fight. Recovery must keep a whole receipt or a whole tape.
+static void practiceWrites(const CardIssue expected[], Save before) {
+    Game t;
+    init(&t);
+    t.slot = 2;
+    resume(&t, before);
+    enter(&t, LOWER_GEAR, -4.47f, -3.10f);
+    trackQuest(&t, Q_WATCHFIRE);
+    before = t.p;
+    int xp = before.xp, runs = 0;
+    const char *orders = "UUXU!UURRRDURDDDF";
+    for (int n = 0; orders[n]; ++n) {
+        int next = orders[n];
+        bool spar = next == 'F', home = !spar && orders[n+1] == 'F';
+        Save after = {0};
+        for (int i = FULL; i <= DIRECTORY_SYNC; i++) {
+            assert(writeSave(2, &before));
+            resume(&t, before);
+            if (spar) {
+                assert(!palaceVisit(&t, LOWER_RAIL));
+                houseKey(&t, A);
+                unsigned last = A;
+                for (int frame = 0; frame < 2200 && onActionFloor(&t); frame++) {
+                    unsigned held = meetGlove(&t);
+                    palaceInput(&t, (Cmd){.hit = held & ~last, .held = held});
+                    last = held;
+                }
+            } else {
+                assert(!palaceVisit(&t, LOWER_CREW));
+                houseKey(&t, A);
+                if (next == 'X')
+                    houseKey(&t, X);
+                else {
+                    houseKey(&t, next == '!' ? L : next == 'U' ? UP : next == 'R' ? RIGHT : DOWN);
+                    houseKey(&t, A);
+                }
+            }
+            after = t.p;
+            assert(t.save && valid(&after) && after.palace == before.palace);
+            if (spar || home) {
+                assert(t.palace.mode == WATCH_RESULT && !after.whiteTrip);
+                assert(after.watchfire & (spar ? FORGE_CLEAR : ROAD_CLEAR));
+                assert(after.xp == before.xp + 55);
+            } else {
+                assert(t.palace.mode == WHITE_RUN && !after.watchfire && after.xp == xp);
+                assert(after.whiteTrip != before.whiteTrip);
+            }
+            retryCrossing(&t, expected, i, before, after);
+            runs++;
+            Save back;
+            assert(load(2, &back) == SLOT_READY && valid(&back));
+            resume(&t, back);
+            assert(t.page == PLAY && !t.save && !t.palace.lesson.bell);
+            if (after.whiteTrip) {
+                assert(!palaceVisit(&t, LOWER_CREW));
+                houseKey(&t, A);
+                assert(t.palace.mode == WHITE_RUN && t.palace.lesson.sled.moves);
+                houseKey(&t, B);
+                assert(!t.save && t.p.whiteTrip == after.whiteTrip);
+            }
+        }
+        before = after;
+    }
+    assert(before.xp == xp + 110 && (before.watchfire & LOWER_STAMP) == LOWER_STAMP);
+    printf("PASS sled, undo, restart, rescue and guard through %d interruptions and retries\n", runs);
+}
 static void palaceWrites(const CardIssue expected[], Save before, bool watch) {
     int first = firstEmber(&before) == LOFT_COAL ? 0 : firstEmber(&before) == BREAD_COAL ? 1 : 2;
     int pipe = LOFT_PIPE + first;
@@ -527,6 +598,8 @@ static void palaceWrites(const CardIssue expected[], Save before, bool watch) {
         assert(palaceMethod(before.palace, high) == (watch ? BY_GLOVE : BY_CREWS));
     printf("PASS winter %s, signature, breakfast and ride through %d interruptions and retries\n",
            watch ? "valves" : "crews", runs);
+    if (!watch)
+        practiceWrites(expected, before);
 }
 
 // Lose a write at each change of hands. Resume in the high walk,

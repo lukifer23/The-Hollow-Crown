@@ -200,18 +200,56 @@ bool inShelter(float x, float z) {
     return x < -3.45f || fabsf(z) >= 13.15f || (x > 5.66f && fabsf(z - 7.35f) < 1.65f);
 }
 
+// The old night fire and the kettle are visible from one another.
+// The letter flies between their actual interaction points. Follow the
+// same straight path for shelter in the open part of the Mile.
+bool alongThread(const Game *g, float atX, float atZ) {
+    if (g->p.area != GREY_MILE || !g->grey.thread)
+        return false;
+    const Site *a = sites + BRAZIER, *b = sites + GHOST_KETTLE;
+    float dx = b->x - a->x, dz = b->z - a->z, x = atX - a->x, z = atZ - a->z;
+    float u = clamp((dx * x + dz * z) / (dx * dx + dz * dz), 0, 1);
+    return dist(x - u * dx, z - u * dz) <= 1.18f;
+}
+
+static const char *stitch(Game *g, int site) {
+    WoodPost *w = &g->grey;
+    if (w->thread && site != w->spool) {
+        w->thread = 0;
+        g->sound = TRUE_NOTE;
+        if (!(g->p.watchfire & LETTER_LANDED)) {
+            g->p.watchfire |= LETTER_LANDED;
+            g->save = 1;
+            return "The letter unfolds. 'Six pairs of boots. Twelve dry socks, please.' "
+                   "A very small postmark walks off the page. Pellen will want to hear about this.";
+        }
+        return "The little paper runner tucks its wings in. This letter smells of toast.";
+    }
+    w->spool = site;
+    w->thread = NEEDLE_SPAN;
+    g->sound = CHIME;
+    return site == BRAZIER
+        ? "A letter grows wings. Follow the silver thread across the road to the kettle. "
+          "Press A there. The line keeps off ash for two gusts."
+        : "A folded letter takes flight. Follow the silver thread to the night fire across "
+          "the road. Press A there. Two gusts before the line fades.";
+}
+
 void greyStep(Game *g) {
     WoodPost *w = &g->grey;
     Save *p = &g->p;
     if (p->area == GREY_MILE) {
         w->wind = (w->wind + 1) % 684;
+        if (w->thread && !--w->thread)
+            note(g, "Thread faded   /   Try again at either fire");
         if (w->grace > 0)
             --w->grace;
         if (w->wind == 1 || w->wind == 32 || w->wind == 63)
             g->sound = WOOD_LOW;
         if (w->wind == 90)
             g->sound = RUSTLE;
-        if (!w->grace && !inShelter(p->x, p->z) && fabsf(p->z - frontLine(g)) < .72f) {
+        if (!w->grace && !inShelter(p->x, p->z) && fabsf(p->z - frontLine(g)) < .72f &&
+            !alongThread(g, p->x, p->z)) {
             w->cleanRun = false;
             w->grace = 168;
             for (int i = 0; i < 7; ++i)
@@ -337,6 +375,7 @@ const char *greyVisit(Game *g, int i) {
         note(g, "Three clacks   /   Ash comes down the road");
         break;
     case MILE_OUT:
+        w->thread = 0;
         downRoad(g, CINDER_CUT, -2.29f, 10.24f);
         break;
     case PELLEN:
@@ -354,6 +393,15 @@ const char *greyVisit(Game *g, int i) {
                 g->sound = TRUE_NOTE;
                 break;
             }
+            if ((p->watchfire & LETTER_LANDED) && !(p->watchfire & SOCKS_SENT)) {
+                p->watchfire |= SOCKS_SENT;
+                g->save = 1;
+                return "Six pairs of socks. I'll take them up myself. I see the postmark's coming "
+                       "along too. Rather a long walk on such little feet.";
+            }
+            if ((p->watchfire & NEEDLE_KEPT) && !(p->watchfire & LETTER_LANDED))
+                return "My gran sewed that silver Needle into her little wooden coat. "
+                       "Try it at the night fire. She could send a letter right through the ash.";
             return k & LEFT_LETTER ? "The bag comes back full of crumbs. The day's count goes up "
                                      "at Winnow's before the first batch comes out."
                                    : "An extra mile for me. A shorter one for the people with cold "
@@ -387,6 +435,8 @@ const char *greyVisit(Game *g, int i) {
                                  "the night fire.";
     }
     case BRAZIER:
+        if (p->watchfire & NEEDLE_KEPT)
+            return stitch(g, i);
         if (k & PASS_FREE)
             return "Enough here for the night watch. There are six pairs of boots drying round it, "
                    "all different sizes.";
@@ -401,6 +451,8 @@ const char *greyVisit(Game *g, int i) {
         greyPage(g, GREY_FIRE);
         break;
     case GHOST_KETTLE:
+        if (p->watchfire & NEEDLE_KEPT)
+            return stitch(g, i);
         if (k & PASS_FREE)
             return k & MISLED_PACK ? "Two tails around a kettle. Every time the whistle blows, "
                                      "both of them wag."
@@ -420,6 +472,7 @@ const char *greyVisit(Game *g, int i) {
         if (!(k & PASS_FREE))
             return "Two sets of brass teeth on the catch. Get them clear of the night fire first. "
                    "Ask Pellen near the foot of the road.";
+        w->thread = 0;
         postMark(g, SEEN_BELLOWS, 0);
         enter(g, BELLOWS_HALL, 0, -8.62f);
         note(g, "Bellows Under the Wood   /   Stairs at the back");

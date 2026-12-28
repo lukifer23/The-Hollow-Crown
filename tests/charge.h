@@ -3,7 +3,10 @@
 
 void palaceChecks(void);
 void gloveChecks(void);
+void whiteChecks(void);
+void practiceChecks(void);
 void palaceWalk(bool old);
+void practiceWalk(bool old);
 
 // A quiet answer after the jaws repair. The bakery has the first fire,
 // so the first pull lights the other two houses.

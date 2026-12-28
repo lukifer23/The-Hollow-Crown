@@ -40,7 +40,7 @@ static void weatherFront(const Game *g, float t) {
     // Omit the lee, both shelters and the roped yard.
     for (int i = 0; i < 33; i++) {
         float x = -3.26f + i * .433f;
-        if (inShelter(x, front) || (x > 1.73f && front > -8.68f && front < -.99f))
+        if (inShelter(x, front) || alongThread(g, x, front) || (x > 1.73f && front > -8.68f && front < -.99f))
             continue;
         float a = i * 4.067f + t * 5;
         float high = .236f + .098f * sinf(a), tail = .85f + .276f * cosf(a);
@@ -87,6 +87,49 @@ static void bag(float x, float y, float z, bool ribbon) {
                  (V){x + .215f + s * .119f, y + .715f, z - .178f}, .04f, .081f, 5, SILVER_BARK);
     }
 }
+// A letter folded into a courier. The black seam and repeated chevrons
+// still show which way to walk with the little bird out of the frame.
+static void paperWing(V a, V b, V c, Color paper) {
+    tri(a, b, c, paper);
+    tri(a, c, b, paper);
+}
+
+static void silverPost(const Game *g, float t) {
+    int from = g->grey.spool, to = from == BRAZIER ? GHOST_KETTLE : BRAZIER;
+    V a = {sites[from].x, .035f, sites[from].z};
+    V b = {sites[to].x, .035f, sites[to].z};
+    V u = unit((V){b.x - a.x, 0, b.z - a.z}), v = {u.z, 0, -u.x};
+    for (int i = 0; i < 2; i++) {
+        V edge = add(i ? b : a, u, i ? -.8f : .8f);
+        V tail = add(edge, u, i ? -8.96f : 8.96f);
+        for (int side = -1; side <= 1; side += 2)
+            linkBeam(add(edge, v, side * .057f), add(tail, v, side * .057f), .04f, .04f, 4, PEAT);
+        edge.y = tail.y = .064f;
+        linkBeam(edge, tail, .053f, .053f, 4, 0xe5faff);
+    }
+    for (int i = 1; i <= 8; i++) {
+        V nose = between3(a, b, i / 9.f);
+        nose.y = .106f;
+        V heel = add(nose, u, -.39f);
+        for (int side = -1; side <= 1; side += 2)
+            linkBeam(nose, add(heel, v, side * .27f), .069f, .055f, 4, COPPER_JAW);
+    }
+    float progress = clamp((NEEDLE_SPAN - g->grey.thread) / 206.f, 0, 1);
+    V c = between3(a, b, .056f + progress * .888f);
+    c.y = 1.72f + .165f * sinf(t * 5) + .31f * sinf(progress * PI);
+    V nose = add(c, u, .6f), fold = add(c, u, -.57f), belly = add(c, (V){0,-1,0}, .20f);
+    for (int s = -1; s <= 1; s += 2) {
+        V elbow = add(c, v, s * .35f), wing = add(fold, v, s * .86f);
+        elbow.y += .07f;
+        wing.y += .57f * sinf(t * 12);
+        paperWing(nose, fold, elbow, 0xffdfa4);
+        paperWing(nose, elbow, wing, 0xfffbe9);
+        paperWing(nose, belly, elbow, POST_RED);
+        paperWing(fold, belly, elbow, FLAX);
+    }
+    limb(c, add(c, (V){0,1,0}, .069f), .142f, .104f, 7, POST_RED);
+}
+
 static void mileLife(const Game *g, float t) {
     unsigned k = g->p.bellows;
     bool talking = (g->page == TALK && g->dialog == PELLEN) ||
@@ -99,6 +142,8 @@ static void mileLife(const Game *g, float t) {
     linkBeam((V){1.318f, 1.087f, -14.151f}, (V){1.574f, 1.104f, -14.163f}, .062f, .062f, 6, FLAX);
     bag(.409f, 0, -14.231f, k & DRY_SATCHEL);
     weatherFront(g, t);
+    if (g->grey.thread)
+        silverPost(g, t);
     screenCloth(-10.16f, k & SOUTH_SCREEN, 1, t);
     screenCloth(5.84f, k & NORTH_SCREEN, 2, t);
     if (!(k & DEAD_FIRE) || (k & PASS_FREE))

@@ -141,7 +141,7 @@ bool valid(const Save *p) {
         return false;
     if ((unsigned)p->area >= AREAS || !validConversations(p) || !validCable(p) || !validTern(p) ||
         !validWind(p) || !validWatch(p) || !validSky(p) || !validKeeper(p) || !validPrinter(p) ||
-        !validGully(p) || !validSecond(p) || !validThreads(p) || !validYear(p) || !validBand(p) || !validParlors(p) || !validTogether(p) || !validOsier(p) || !validSnowfair(p) || !validTeapot(p) || !validSea(p) || !validPlaytime(p) || !validTopsy(p) || !validUm(p) || !validSkyful(p) || !validNews(p) || !validHeard(p) || !validHop(p) || !validPost(p) || !validWarm(p) || !validKinds(p) || !validWinds(p) || !validPeak(p) || !validCross(p) || !validRoost(p) || !validNight(p) || !validCasebook(p) || !validMinute(p) || !validYard(p) || !validBraid(p) || !validCup(p) || !validCurtain(p) || !validSchool(p) || !validHammer(p) || !validThursday(p) || !validVoyage(p) || !validRain(p) || !validSands(p) || !validQuay(p) || !validFarstep(p) || !validSleeve(p) || !validSupper(p) || !validAshbank(p) || !validBellows(p) || !validDebt(p) || !validFurnace(p) || !validAudience(p) || !validPalace(p) || !validFolk(p) || !validTrove(p) || !validSkies(p) || !validPets(p) || !validSnug(p) || !validPot(p) || !validFish(p) || !validShow(p) || !validIsles(p) || !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validChoir(p) || !validCrypt(p) || !validFrost(p) || !validBriar(p) || !validWild(p) || !validCourt(p) || !validInn(p) || !validEmber(p) || !validDeep(p) || !validCoast(p) || !validCity(p) || !validTable(p) || !validAgain(p) || !validHomes(p) || !validCottage(p) || !validCompany(p) || !validClub(p) || p->bells & ~FIRST_BELLS || p->moreBells & ~MORE_BELLS || !validCalls(p) || !validFarCalls(p) || !validWilds(p) || !validFinery(p) || (unsigned)p->followArea > AREAS ||
+        !validGully(p) || !validSecond(p) || !validThreads(p) || !validYear(p) || !validBand(p) || !validParlors(p) || !validTogether(p) || !validOsier(p) || !validSnowfair(p) || !validTeapot(p) || !validSea(p) || !validPlaytime(p) || !validTopsy(p) || !validUm(p) || !validSkyful(p) || !validNews(p) || !validHeard(p) || !validHop(p) || !validPost(p) || !validWarm(p) || !validKinds(p) || !validWinds(p) || !validPeak(p) || !validCross(p) || !validRoost(p) || !validNight(p) || !validCasebook(p) || !validMinute(p) || !validYard(p) || !validBraid(p) || !validCup(p) || !validCurtain(p) || !validSchool(p) || !validHammer(p) || !validThursday(p) || !validVoyage(p) || !validRain(p) || !validSands(p) || !validQuay(p) || !validFarstep(p) || !validSleeve(p) || !validSupper(p) || !validAshbank(p) || !validBellows(p) || !validDebt(p) || !validFurnace(p) || !validAudience(p) || !validPalace(p) || !validPractice(p) || !validFolk(p) || !validTrove(p) || !validSkies(p) || !validPets(p) || !validSnug(p) || !validPot(p) || !validFish(p) || !validShow(p) || !validIsles(p) || !validFinds(p) || !validKnock(p) || !validHold(p) || !validMarch(p) || !validTracks(p) || !validChoir(p) || !validCrypt(p) || !validFrost(p) || !validBriar(p) || !validWild(p) || !validCourt(p) || !validInn(p) || !validEmber(p) || !validDeep(p) || !validCoast(p) || !validCity(p) || !validTable(p) || !validAgain(p) || !validHomes(p) || !validCottage(p) || !validCompany(p) || !validClub(p) || p->bells & ~FIRST_BELLS || p->moreBells & ~MORE_BELLS || !validCalls(p) || !validFarCalls(p) || !validWilds(p) || !validFinery(p) || (unsigned)p->followArea > AREAS ||
         (p->followArea && (p->followFlag || p->followPlace || p->followWork)) ||
         p->followNotice > SIDE_NOTICES || (p->followNotice && !p->followArea) || !validJobs(p) || !validName(p))
         return false;
@@ -391,6 +391,9 @@ enum {
     ROYAL_ORDER = 0x2000a3, // a2 remains the newer tag for the works
     NOTICE_THREAD = 0x2000a5, // a4 remains the newer tag for Audience
     WINTER_CHARGE = 0x2000a7, // a6 remains the newer tag for notices
+    WATCH_CHARGE = 0x2000a9, // a8 remains the newer tag for the palace
+    WHITE_TRIP = 0x2000ab,
+    LAST_TRIP = 0x2000ad,
     FINERY_WORN = 0x210001,
     AREA_FOLLOWED = 0x210002,
     SWEET_TILL = 0x210003,
@@ -448,7 +451,10 @@ static uint32_t crc(Buf *b) {
     X(WORKS_RECORD, furnace, FURNACE_BITS)                                                     \
     X(ROYAL_ORDER, audience, AUDIENCE_BITS)                                                    \
     X(NOTICE_THREAD, followNotice, 0xff)                                                        \
-    X(WINTER_CHARGE, palace, PALACE_BITS)
+    X(WINTER_CHARGE, palace, PALACE_BITS)                                                      \
+    X(WATCH_CHARGE, watchfire, WATCH_RECORD)                                                   \
+    X(WHITE_TRIP, whiteTrip, ROUTE_MASK)                                                       \
+    X(LAST_TRIP, lastTrip, ROUTE_MASK)
 #define ONE(n, m) +1
 #define PAIR(id, n, m) +2
 enum {
@@ -484,7 +490,8 @@ static unsigned roomTag(int id) {
         return 0x60015;
     if (id == PENNY_LAMP)
         return 0x60017;
-    return 0x60019 + (id - NIGHT_GLASS);
+    // Keep the old 0x60027 unknown-piece fixture protected, too.
+    return 0x60019 + (id - NIGHT_GLASS) + (id >= CRACKED_BELL);
 }
 _Static_assert(FIELD_PAGES % 2 == 0 && HABITATS + FIELD_PAGES / 2 <= BOOKMARK,
                "Allocate sighting pairs");
@@ -495,7 +502,7 @@ _Static_assert(CHAIR_BIT == 75 && OUT_BIT == 75 && SUPPER_BIT == 84,
                "Reserve separate words for more news or outings. Keep historical bits in place.");
 _Static_assert(NEWS_HISTORY + NEWS_WORDS <= FOLK_MET && EVERYBODY_HEARD + HEARD_WORDS <= 0x200048,
                "Do not run into the next set of story tags");
-_Static_assert(LAST_FOLK_MET + 2 * LAST_FOLK < REED_RECORD && SHUTTLE_BEST < DRAGON_STAY && DRAGON_STAY < DRAGON_ROOM && DRAGON_ROOM < NIGHT_DELIVERY && NIGHT_DELIVERY < RIVER_BOOK && RIVER_BOOK < WEST_WINDOW && WEST_WINDOW < WEST_YARD && WEST_YARD < FOX_THREAD && FOX_THREAD < THIRD_CUP && THIRD_CUP < HOUSE_LIGHTS && HOUSE_LIGHTS < LATER_XP && LATER_XP < WATER_SCHOOL && WATER_SCHOOL < TIME_HERE && TIME_HERE < TIME_ACTIVE && TIME_ACTIVE < SECOND_HAMMER && SECOND_HAMMER < SPARE_ROLL && SPARE_ROLL < FAIR_TICKET && FAIR_TICKET < LONG_TABLE && LONG_TABLE < FERRY_CHANNEL && FERRY_CHANNEL < GARDEN_MINUTE && GARDEN_MINUTE < SLIP_ROLL && SLIP_ROLL < SMALL_TRACK && SMALL_TRACK < PILOT_SLEEVE && PILOT_SLEEVE < PEAR_TABLE && PEAR_TABLE < OVEN_POST && OVEN_POST < COURIER_SCREEN && COURIER_SCREEN < KILN_BILL && KILN_BILL < WORKS_RECORD && WORKS_RECORD < ROYAL_ORDER && ROYAL_ORDER < NOTICE_THREAD && NOTICE_THREAD < WINTER_CHARGE && WINTER_CHARGE < FINERY_WORN,
+_Static_assert(LAST_FOLK_MET + 2 * LAST_FOLK < REED_RECORD && SHUTTLE_BEST < DRAGON_STAY && DRAGON_STAY < DRAGON_ROOM && DRAGON_ROOM < NIGHT_DELIVERY && NIGHT_DELIVERY < RIVER_BOOK && RIVER_BOOK < WEST_WINDOW && WEST_WINDOW < WEST_YARD && WEST_YARD < FOX_THREAD && FOX_THREAD < THIRD_CUP && THIRD_CUP < HOUSE_LIGHTS && HOUSE_LIGHTS < LATER_XP && LATER_XP < WATER_SCHOOL && WATER_SCHOOL < TIME_HERE && TIME_HERE < TIME_ACTIVE && TIME_ACTIVE < SECOND_HAMMER && SECOND_HAMMER < SPARE_ROLL && SPARE_ROLL < FAIR_TICKET && FAIR_TICKET < LONG_TABLE && LONG_TABLE < FERRY_CHANNEL && FERRY_CHANNEL < GARDEN_MINUTE && GARDEN_MINUTE < SLIP_ROLL && SLIP_ROLL < SMALL_TRACK && SMALL_TRACK < PILOT_SLEEVE && PILOT_SLEEVE < PEAR_TABLE && PEAR_TABLE < OVEN_POST && OVEN_POST < COURIER_SCREEN && COURIER_SCREEN < KILN_BILL && KILN_BILL < WORKS_RECORD && WORKS_RECORD < ROYAL_ORDER && ROYAL_ORDER < NOTICE_THREAD && NOTICE_THREAD < WINTER_CHARGE && WINTER_CHARGE < WATCH_CHARGE && WATCH_CHARGE < WHITE_TRIP && WHITE_TRIP < LAST_TRIP && LAST_TRIP < FINERY_WORN,
                "Leave room for the 1.34 probe and the two courses");
 _Static_assert(FIRST_FOLK == 4 && MORE_FOLK == 4 && LAST_FOLK == 8,
                "Allocate a fresh pair of people ranges after 512");
@@ -503,7 +510,7 @@ _Static_assert(NEAR_WORDS == 2 && FAR_MARKS == 64 && FAR_WORDS == 2,
                "Allocate a new map range after 128");
 _Static_assert(FIRST_TUNES == 3 && LATER_TUNES <= 5, "Add a new tune range after 256");
 _Static_assert(LEAD_RECORD + STORY_WORDS <= VISITED_BASE, "Reserve additional lead tags");
-_Static_assert(0x60019 + FURNITURE_IDS - NIGHT_GLASS <= BEDTIME_RECORD,
+_Static_assert(0x60019 + FURNITURE_IDS - NIGHT_GLASS + 1 <= BEDTIME_RECORD,
                "Reserve a new tag range before this one is full");
 _Static_assert((MAX_DATA + 5) * 4 <= BANK_BYTES && (MAX_PREF + 5) * 4 <= BANK_BYTES &&
                    sizeof(float) == 4,

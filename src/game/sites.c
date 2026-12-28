@@ -2106,11 +2106,26 @@ Site liveSite(const Game *g, int id) {
         if ((id == LOWER_RAIL || id == LOWER_CREW || id == UPPER_RAIL || id == UPPER_CREW) &&
             palaceMethod(k, s.area == UPPER_GEAR))
             s.name = "The gear turns";
+        if (k & DAWN_PLATE) {
+            if (id == LOWER_RAIL || id == UPPER_RAIL)
+                s.name = "Red rail  /  Empty armor";
+            if (id == LOWER_CREW || id == UPPER_CREW)
+                s.name = "Blue bench  /  Sled";
+            if ((id == UPPER_CREW || id == UPPER_RAIL) && !(g->p.watchfire & LOWER_STAMP))
+                s.name = "Practice downstairs first";
+            if (id == HANG_WEIGHT && (k & PLUMMET) && (g->p.watchfire & LOWER_STAMP))
+                s.name = "The silent foundry";
+        }
         if ((id == LOWER_RISE || id == UPPER_RISE) && !palaceMethod(k, id == UPPER_RISE))
             s.name = "Shut stair  /  Read rule";
     }
     if (g && id==BATH_TAP && (g->p.debt&PANE_CLEAR))
         s.name="Let the window freeze";
+    if (g && (id == BRAZIER || id == GHOST_KETTLE) && (g->p.watchfire & NEEDLE_KEPT))
+        s.name = g->grey.thread && id != g->grey.spool ? "Catch the flying letter"
+                 : id == BRAZIER ? "Night fire  /  Use Needle" : "Kettle  /  Use Needle";
+    if (g && id == FIRE_JIG && (g->p.watchfire & UPPER_STAMP))
+        s.name = "The orchard frame";
     if (g && id==ROSE_LOCK && (g->p.debt&ROSE_UNLATCHED))
         s.name="The open rose";
     if (g && id==MARTEN_GATE && (g->p.bellows&PASS_FREE))
@@ -2126,7 +2141,8 @@ Site liveSite(const Game *g, int id) {
         s.z=g->maud.at.z;
     }
     if (g && id==APPLE_PIP && (g->p.school&APPLE_TREE))
-        s.name="An apple tree";
+        s.name = g->p.watchfire & APPLE_SHELTER ? "Rest under the apple tree"
+               : g->p.watchfire & WINTER_FRAME ? "Shelter the apple tree" : "An apple tree";
     if (g && id==WILLOW_BANK && (g->p.school&WILLOW_ROOTS))
         s.name="A bank of young willows";
     if (g && id==STEAM_VALVE && (g->p.school&VALVE_GLASS))

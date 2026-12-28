@@ -33,7 +33,9 @@ static void bender(const Game *g) {
           fitted ? "A shorter catch on blade and maul."
                  : "Slower to swing again. Blade and maul only.");
     label(36, 334, 0, CREAM, "Spare copper from Sennet. Free to change.");
-    label(36, 367, 0, MUTED, "Keeps your fittings and your magic.");
+    label(36, 367, 0, MUTED, "%s", p->watchfire & FORGE_CLEAR
+        ? "Spring   /   Perfect L gives longer to reply."
+        : "Keeps your fittings and your magic.");
     handrail(confirm ? "A   Yes             B   Leave it"
                      : "A   Try for size             B   Leave it");
 }

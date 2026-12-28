@@ -65,8 +65,12 @@ typedef struct {
 typedef struct {
     int mode, site, age, row;
     int wind, grace, pressure;
+    // A fresh thread lasts two sweeps of ash. Neither end owns an item.
+    int thread, spool;
     bool cleanRun;
     unsigned preview;
     bool advice;
     GreyHold hold;
 } WoodPost;
+
+enum { NEEDLE_SPAN = 2 * 684 };

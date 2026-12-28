@@ -118,6 +118,10 @@ const char *palaceVisit(Game *g, int i) {
         land(g, WINTER_COURT, 8.18f, -8.2f, 0, "The Inverted Court");
         break;
     case HANG_WEIGHT:
+        if ((k & PLUMMET) && (p->watchfire & LOWER_STAMP)) {
+            palaceShow(g,i,BELL_FOUNDRY);
+            break;
+        }
         if (k & PLUMMET)
             return "The empty hook turns gently. The plummet hangs on my belt. At each regulator "
                    "it will point to the next bell or warn me where the glove will strike.";
@@ -128,7 +132,8 @@ const char *palaceVisit(Game *g, int i) {
             return "Look at the three tall pipes. Stand by one with three or four fires. Send "
                    "one to a room with only one. Two in each will lower the stair.";
         land(g, LOWER_GEAR, 0, -7.86f, FIRST_GEAR,
-             palaceMethod(k, false) ? "The lower regulator"
+             practiceOpen(p) ? "Practice   /   Sled left   /   Armor right"
+             : palaceMethod(k, false) ? "The lower regulator"
                                     : "Crews on the left   /   Red rail on the right");
         break;
     case LOWER_OUT:
@@ -140,6 +145,18 @@ const char *palaceVisit(Game *g, int i) {
     case UPPER_RAIL: {
         bool high = p->area == UPPER_GEAR;
         int route = palaceMethod(k, high);
+        if (route && practiceOpen(p)) {
+            if (high && !(p->watchfire & LOWER_STAMP))
+                return "Up here we work in the dark. Take the stair down one floor. Try either "
+                       "the little sled or the empty armor there first.";
+            if (!p->watchfire && !p->whiteTrip)
+                leadQuest(g, Q_WATCHFIRE);
+            if (i == LOWER_CREW || i == UPPER_CREW)
+                startRescue(g,i);
+            else
+                palaceShow(g,i,SIGNED_RAIL);
+            break;
+        }
         if (route)
             return route == BY_CREWS
                        ? "The crews have the beat. You can feel it in the floor. The stair is open."
@@ -153,7 +170,8 @@ const char *palaceVisit(Game *g, int i) {
             return "The gear is stuck. Work with the crews at the blue bench. Or try to defend "
                    "the valves at the red rail.";
         land(g, UPPER_GEAR, 0, -7.86f, LAST_GEAR,
-             palaceMethod(k, true) ? "The upper regulator"
+             p->watchfire & LOWER_STAMP ? "The last watch   /   Sled left   /   Armor right"
+             : palaceMethod(k, true) ? "The upper regulator"
                                    : "A longer turn   /   Choose either side");
         break;
     case UPPER_OUT:
@@ -269,6 +287,13 @@ void palaceInput(Game *g, Cmd c) {
     Palace *w = &g->palace;
     if (w->age < 180)
         w->age++;
+    if ((w->mode == WHITE_RULES || w->mode == SIGNED_RAIL) && practiceOpen(&g->p) &&
+        !w->advice && (c.hit & X) && !(c.hit & B)) {
+        w->row = w->mode;
+        w->mode = WATCH_MARKS;
+        g->sound = RUSTLE;
+        return;
+    }
     if (w->mode <= TAKE_PLUMB)
         byThePipe(g, c.hit);
     else if (w->mode == CREW_TABLE || w->mode == CREW_RESULT)
@@ -278,6 +303,8 @@ void palaceInput(Game *g, Cmd c) {
     else if (w->mode == GEAR_TURNS) {
         if (c.hit & (A | B))
             palaceLeave(g);
-    } else
+    } else if (w->mode >= WHITE_RULES)
+        practiceInput(g, c.hit);
+    else
         lastFire(g, c.hit);
 }

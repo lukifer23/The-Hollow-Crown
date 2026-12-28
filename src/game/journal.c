@@ -49,6 +49,7 @@ const char *questTitle(int i) {
         [Q_KINDS] = "Six Kinds of Dragon",
         [Q_WINDS] = "Wings and Weather",
         [Q_AUDIENCE] = "The Audience",
+        [Q_WATCHFIRE] = "The Last Watchfire",
         [Q_WINTER] = "The House of Winter",
         [Q_FURNACE] = "The First Furnace",
         [Q_DEBT] = "The debt of bells",
@@ -107,6 +108,21 @@ static const Task *storyStep(const Game *g, int quest) {
         return roadTo(BRIAR, FIELD);
     if (p->area == THORNWILD)
         return huntTask(p);
+    // A local errand starts at either fire. Its thread unwinds on
+    // departure. The letter, once caught, survives the walk to Pellen.
+    if (quest == Q_WATCHFIRE && p->area == GREY_MILE) {
+        static const Task post[] = {{0, GHOST_KETTLE, "Catch it at the kettle"},
+                                    {0, BRAZIER, "Catch it at the fire"},
+                                    {0, PELLEN, "Tell Pellen"}};
+        if (g->grey.thread)
+            return post + (g->grey.spool == GHOST_KETTLE);
+        if ((p->watchfire & LETTER_LANDED) && !(p->watchfire & SOCKS_SENT))
+            return post + 2;
+    }
+    if (quest == Q_WATCHFIRE && practiceOpen(p) && !completed(p, quest) &&
+        (inPalace(p->area) || inAudience(p->area) || inFurnace(p->area) || inAbbey(p->area) ||
+         p->area == ASHBANK))
+        return practiceTask(p, quest);
     if ((inPalace(p->area) || inAudience(p->area) || inFurnace(p->area) || inAbbey(p->area) ||
          p->area == ASHBANK) && quest == Q_WINTER && palaceOpen(p) && !completed(p, quest))
         return palaceTask(p, quest);
@@ -428,6 +444,12 @@ const char *hintFor(const Game *g, int quest) {
         return last ? last->hint : "This story is complete. Explore freely or pick another quest.";
     }
     const Task *q = questStep(g, quest);
+    if (quest == Q_WATCHFIRE && p->area == GREY_MILE) {
+        if (q->site == PELLEN)
+            return "Tell Pellen about the letter. She's at the foot of the road, by the postbag.";
+        if (g->grey.thread)
+            return "Follow the silver line to the other end. Press A there to catch the letter.";
+    }
     if (q->site == BANDSTAND && g->band.concert)
         return "They're playing on the bandstand. Close the book. After the last note the needle will find them again.";
     const Gate *gate = gateAt(q->site);
@@ -482,6 +504,8 @@ const char *hintFor(const Game *g, int quest) {
     if (p->area == SNOW_FAIR)
         return p->made & FEASTED ? "The fair's staying as long as the snow does. Every game's free, and you can ring for supper whenever you like."
                                  : "Three lanterns to win, and three to make in the shed. Hang all six on the great tree, put five things on the table, and ring for supper.";
+    if (quest == Q_WATCHFIRE && practiceOpen(p))
+        return practiceHint(p, quest);
     if (quest == Q_WINTER && palaceOpen(p))
         return palaceHint(p, quest);
     if (quest == Q_AUDIENCE && audienceOpen(p))

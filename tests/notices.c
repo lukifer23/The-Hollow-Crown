@@ -255,6 +255,18 @@ void referralChecks(void) {
     Save sworn = bread;
     keepKey(&sworn);
     assert(leadFirst(&sworn, Q_WINTER) == Q_WINTER);
+    assert(laterFirst(&start, Q_WATCHFIRE) == Q_EMBER);
+    assert(leadFirst(&start, Q_WATCHFIRE) == Q_KNOCK);
+    assert(leadFirst(&opened, Q_WATCHFIRE) == Q_ASHBANK);
+    assert(leadFirst(&bread, Q_WATCHFIRE) == Q_AUDIENCE);
+    assert(leadFirst(&sworn, Q_WATCHFIRE) == Q_WINTER);
+    Save taught = sworn;
+    upTheTower(&taught);
+    assert(leadFirst(&taught, Q_WATCHFIRE) == Q_WINTER);
+    taught.palace |= PLATE_STEP;
+    assert(leadFirst(&taught, Q_WATCHFIRE) == Q_WATCHFIRE);
+    bad.leads = onePage(Q_WATCHFIRE);
+    assert(!valid(&bad));
     bad.leads = onePage(Q_SUPPER);
     assert(!valid(&bad) && leadFirst(&start,Q_SUPPER)==Q_TERN);
     bad.leads = onePage(Q_TRESTLE);

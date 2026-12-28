@@ -1,10 +1,10 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.60 · The House of Winter and the First Ordinary Morning](archive/releases/1.60.md). Long-Road-1.60.tar.gz. 82 stories, 150 journeys. [Inside the palace](guide/winter.md) · [What changed](gallery/winter.md) · [Finding Reed and Andarna](gallery/audience.md#two-friends). The original [wrong turns](KNOWN_ISSUES.md#open-travel-reports) still need identification.
+**Released** [1.61 · Practice](archive/releases/1.61.md). Long-Road-1.61.tar.gz. 83 stories, 150 journeys. [The two watches](guide/practice.md) · [See the trials](gallery/practice.md) · [Finding Reed and Andarna](gallery/audience.md#two-friends). The original [wrong turns](KNOWN_ISSUES.md#open-travel-reports) still need identification.
 
-**Next** [1.61 · Practice](roadmap/ashen-kingdom.md#mastery). Offer a voluntary rematch and a difficult untimed rescue after breakfast. Preserve both settlements, services, equipment and the quiet ending.
+**Next** [1.62 · The Whole Road Again](roadmap/whole-road.md). Five passes before Living Roads. Include the palace, Practice and a traveler who walked away before the audience. Keep both settlements and the voluntary trials available.
 
-**Next action** find a teacher and a way out before the first blow. Test preparation, recovery, sound-off warnings and a traveler without special gear. Give the rescue a real decision and each path a useful first reward. Verify claims and retries across reloads. Then [review the whole road](roadmap/whole-road.md).
+**Next action** start Directions with ordinary saves. Inventory the 83 stories and 60 job identities. Follow visible instructions, distract the traveler, come back and compare what the book, map, arrow and button promise with what actually changes. Preserve a manual pin. Check the first wrong step before changing words.
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

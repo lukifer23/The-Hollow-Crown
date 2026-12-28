@@ -36,7 +36,10 @@ enum Furniture {
     BERRY_ROCKER = 31, // Made by hand. See snowfair.h
     HIVE_LAMP = 32,
     WING_SCREEN = 33,
-    FURNITURE_IDS = 34
+    CRACKED_BELL = 34,
+    LIGHT_NEEDLE = 35,
+    ORCHARD_MODEL = 36,
+    FURNITURE_IDS = 37
 };
 enum {
     SILL_FIRST = 1,

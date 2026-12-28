@@ -1,5 +1,6 @@
 #pragma once
 #include "rail.h"
+#include "watchfire.h"
 
 // The House of Winter. One word of permanent state. The line starts at
 // the repaired wheel. Count the extra fires ABOVE one in the other two
@@ -56,7 +57,15 @@ enum {
     FIRST_SEAT,
     PASS_BREAD,
     AFTER_BREAD,
-    DAY_SERVICE
+    DAY_SERVICE,
+    WHITE_RULES,
+    WHITE_RUN,
+    WHITE_ERASE,
+    WHITE_HELP,
+    WATCH_RESULT,
+    WATCH_MARKS,
+    BELL_FOUNDRY,
+    FRAME_BENCH
 };
 
 typedef struct {
@@ -65,4 +74,5 @@ typedef struct {
     RailFight rail;
     int target, root, last, opening, shaft;
     bool mirror;
+    RailLesson lesson;
 } Palace;

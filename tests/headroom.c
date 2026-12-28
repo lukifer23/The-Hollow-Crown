@@ -500,7 +500,7 @@ int main(int argc, char **argv) {
         {"jobs", JOB_END - 1, 255, 30},
         {"side notices", LIST_SIDES, 32 * SIDE_WORDS, 20},
         {"waybells", FAR_STOPS, 64, 10},
-        {"furniture tags", FURNITURE_IDS - 1, 58, 10},
+        {"furniture tags", FURNITURE_IDS - 1, 57, 10},
         {"wearable IDs", FINERY_COUNT, WORN_MASK - 1, 10},
         {"stories", QUEST_COUNT, storyRoom(), 20},
         {"people with a page", FOLK_PAGES, 32 * FOLK_WORDS, 45},

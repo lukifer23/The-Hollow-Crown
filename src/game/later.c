@@ -11,6 +11,8 @@ static const Later stories[] = {
         "A page with one word on it. 'DRAGON.' And on the back: 'There's more to it than that. Come and see me?   - Ivi'"},
     [Q_WINDS - Q_POST] = {windsOpen, windChapter, windTask, windHint, windAsk, offsetof(Save, winds),
         "A forecast, crossed out, and crossed out again. At the bottom it says, 'STUCK. Come and see me. Bring wings.   - Izzy'"},
+    [Q_WATCHFIRE - Q_POST] = {practiceOpen, practiceChapter, practiceTask, practiceHint, practiceAsk, offsetof(Save, watchfire),
+        "A little wooden sled. Under it, in Malka's hand, 'I mean to have a day off. Could you teach the next watch?'"},
     [Q_WINTER - Q_POST] = {palaceOpen, palaceChapter, palaceTask, palaceHint, palaceAsk, offsetof(Save, palace),
         "A nail on the shift board holds a bit of brass. 'In case of fire, go UP the chimney.   - The first engineer'"},
     [Q_AUDIENCE - Q_POST] = {audienceOpen, audienceChapter, audienceTask, audienceHint, audienceAsk, offsetof(Save, audience),
@@ -82,6 +84,7 @@ int laterFirst(const Save *p, int id) {
                 return Q_BELL; // Orrin may still have the cottage key.
             id = Q_PEAK;
             break;
+        case Q_WATCHFIRE: id = Q_WINTER; break;
         case Q_WINTER: id = Q_AUDIENCE; break;
         case Q_AUDIENCE: id = Q_FURNACE; break;
         case Q_FURNACE: id = Q_DEBT; break;
@@ -116,6 +119,8 @@ int laterFirst(const Save *p, int id) {
     return id == Q_POST ? postFirst(p) : id;
 }
 bool laterBegun(const Save *p, int quest) {
+    if (quest == Q_WATCHFIRE)
+        return p->watchfire || p->whiteTrip;
     if (quest == Q_HAMMER)
         return p->hammer & (TALLA_SENT | HEARD_HAMMER);
     return *(const unsigned *)((const char *)p + laterStory(quest)->bits) != 0;

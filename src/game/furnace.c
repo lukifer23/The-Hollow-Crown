@@ -1,4 +1,4 @@
-#include "game.h"
+#include "palace_work.h"
 
 bool furnaceOpen(const Save *p) {
     return (p->debt & BILL_STRUCK) != 0;
@@ -346,6 +346,10 @@ const char *furnaceVisit(Game *g, int i) {
         showFire(g, i, i == HAMMER_RAIL ? RAM_SIGN : DIVIDE_TRY);
         break;
     case FIRE_JIG:
+        if (repair && (p->watchfire & UPPER_STAMP)) {
+            palaceShow(g, i, FRAME_BENCH);
+            break;
+        }
         if (repair)
             return repair == NEW_JAWS
                        ? "Two bright marks on the anvil. The smith has drawn a face between them."

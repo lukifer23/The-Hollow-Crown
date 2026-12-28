@@ -277,6 +277,7 @@ enum {
     Q_FURNACE = 79,
     Q_AUDIENCE = 80,
     Q_WINTER = 81,
+    Q_WATCHFIRE = 82,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -2190,6 +2191,23 @@ const char *audienceVisit(Game *g, int site);
 void audienceInput(Game *g, Cmd c);
 bool inPalace(int area);
 bool breakfastHour(const Save *p);
+bool practiceOpen(const Save *p);
+bool validPractice(const Save *p);
+const Chapter *practiceChapter(const Save *p);
+const Task *practiceTask(const Save *p, int quest);
+const char *practiceHint(const Save *p, int quest);
+const char *practiceAsk(Game *g, int site);
+const WhiteMap *whiteChart(bool high);
+char sledPost(const WhiteMap *m, int spot);
+bool needleCrossing(const WhiteMap *m, const Sleigh *s, int dir);
+int framePart(int part, int turn, int col);
+int sledCharge(const WhiteMap *m, const Sleigh *s, int dir);
+int sledStep(const WhiteMap *m, Sleigh *s, int dir);
+bool readTrip(bool high, unsigned tape, Sleigh *s);
+const char *sledCall(const Game *g);
+const char *trialTitle(bool high, bool red);
+bool overGrate(const Game *g, int lane);
+float railDepth(const Game *g, int lane);
 bool palaceOpen(const Save *p);
 bool validPalace(const Save *p);
 int palaceFire(const Save *p, int room);
@@ -2266,6 +2284,7 @@ const char *greyVisit(Game *g, int site);
 void greyInput(Game *g, Cmd c);
 void greyPage(Game *g, int mode);
 void greyStep(Game *g);
+bool alongThread(const Game *g, float x, float z);
 bool greyWalk(int area);
 bool inShelter(float x, float z);
 float frontLine(const Game *g);

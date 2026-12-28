@@ -69,7 +69,7 @@ static bool eastWheel(const Save *s, const Save *p, bool old) {
                       CHANNEL_CUT;
     unsigned route = old ? LOAD_STRUCK | TRUE_TEMPER | (OPEN_SEAM * WHEEL_STEP)
                          : LOAD_DIVERTED | (OLD_FLOAT * WHEEL_STEP);
-    return heardBells(s, p, old) && s->tracked == Q_WINTER && p->tracked == s->tracked &&
+    return heardBells(s, p, old) && s->tracked == Q_WATCHFIRE && p->tracked == s->tracked &&
            s->furnace == (worked | route) && p->furnace == s->furnace && completed(s, Q_FURNACE);
 }
 
@@ -89,6 +89,15 @@ static bool ordinaryMorning(const Save *s, const Save *p, bool old) {
                               STREET_FIRES | 3 * PLATE_STEP;
     return fourthBell(s, p, old) && s->palace == (shared | path) && p->palace == s->palace &&
            completed(s, Q_WINTER) && completed(p, Q_WINTER);
+}
+
+static bool lastWatch(const Save *s, const Save *p, bool old) {
+    unsigned stamps = old ? FORGE_CLEAR | GUARD_CLEAR : ROAD_CLEAR | SLED_CLEAR;
+    unsigned tools = old ? APPLE_SHELTER : BELL_KEPT | RESCUE_FIRST | LETTER_LANDED | SOCKS_SENT;
+    unsigned expected = stamps | (stamps << 4) | WINTER_FRAME | tools;
+    return ordinaryMorning(s,p,old) && completed(s,Q_WATCHFIRE) && completed(p,Q_WATCHFIRE) &&
+           s->watchfire == expected && p->watchfire == s->watchfire && !s->whiteTrip &&
+           !s->lastTrip && !p->whiteTrip && !p->lastTrip && p->xp == s->xp;
 }
 
 bool verifyRun(const Game *g, const char *name) {
@@ -265,8 +274,8 @@ bool verifyRun(const Game *g, const char *name) {
         unsigned covered = FOUND_ASHBANK | MET_WINNOW | MET_LINT | SOOT_RING | READ_CROWN | OVEN_COLD |
                            FOUND_CUT | MET_SENNET | FEEDS | WICK_LIT | BASKET_READY | COURAGE_COVER |
                            BREAD_RISEN | BAKER_RING | FIRST_CRUST | STOOD_WATCH;
-        return s.area == FIELD && ordinaryMorning(&s, p, false) &&
-               s.ashbank == covered && p->ashbank == s.ashbank && s.xp == 890 && !s.gold &&
+        return s.area == FIELD && lastWatch(&s, p, false) &&
+               s.ashbank == covered && p->ashbank == s.ashbank && s.xp == 1035 && !s.gold &&
                completed(&s, Q_ASHBANK) && !completed(&s,Q_EMBER) && valid(p);
     }
     if (!strcmp(name, "postroads")) // Nine lamps, six letters, and somebody a long way off
@@ -690,7 +699,8 @@ bool verifyRun(const Game *g, const char *name) {
                s.loft == p->loft && completed(&s, Q_CROSS) && s.loft & GOLD_THREAD && s.shuttleTime &&
                s.gooseTime && s.gooseTime == p->gooseTime && s.shuttleTime == p->shuttleTime && s.hop == p->hop &&
                // Breakfast once. Nub's news and sky are in the totals below.
-               s.xp == 180 +
+               // One lower course, then one upper watch. Stars and tools pay no XP.
+               s.xp == 55 + 90 + 180 +
                    // Answer, four bells and Malka's key.
                    20 + 60 + 55 +
                    // Model, load and the repair the street will keep.
@@ -727,7 +737,7 @@ bool verifyRun(const Game *g, const char *name) {
                (s.riverCase & (CASE_TOR | CASE_SEEN)) == (CASE_TOR | CASE_SEEN) &&
                !(s.riverCase & (CASE_STEP | CASE_SPAR | CASE_CART | CASE_SWEET)) &&
                s.minuteCase == p->minuteCase && completed(&s, Q_MINUTE) && !(s.minuteCase & SIGN_BY_NAME) &&
-               westGuest(&s) == 3 && (s.minuteCase & TOOK_TEA) && ordinaryMorning(&s, p, true) &&
+               westGuest(&s) == 3 && (s.minuteCase & TOOK_TEA) && lastWatch(&s, p, true) &&
                s.ashbank == p->ashbank && completed(&s,Q_ASHBANK) &&
                s.ashbank == (FOUND_ASHBANK | MET_WINNOW | MET_LINT | READ_CROWN | OVEN_COLD |
                              FOUND_CUT | MET_SENNET | BASKET_READY | COURAGE_ROAD | BREAD_RISEN |
@@ -750,7 +760,7 @@ bool verifyRun(const Game *g, const char *name) {
                               SPARE_TOOTH | LAMP_GARDEN | TAVI_SAT | LENS_FOUND | LENS_SET | GARDEN_SHOOT |
                               GARDEN_STORY | GARDEN_PLUM | 11u * CUP_LEVEL) &&
                s.passage == p->passage && completed(&s,Q_VOYAGE) && !(s.passage & (BOW_COMPASS | WATCH_STAR)) &&
-               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 11742 &&
+               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 11887 &&
                (s.tallrain & (TIDE_LESSON | TIDE_KNOT)) == (TIDE_LESSON | FAST_KNOT) &&
                s.tallrain == p->tallrain && completed(&s,Q_TALLRAIN) && !(s.tallrain & CAUGHT_ECHO) &&
                (s.tallrain & (POD_BOUGHT | SHOES_ON | SAW_BEACON | FROST_STONE | VINE_PATH)) ==

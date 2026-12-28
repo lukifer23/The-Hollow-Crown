@@ -1151,11 +1151,23 @@ void odysseyWalk(void) {
     palaceWalk(true);
     reached(Q_WINTER);
     assert(g.p.xp == 11742 && g.p.gold == 1026-pitchCost(&g.p)-ribbonCost(&g.p));
+    assert(samePages(finishedStories(&g.p), firstPages(Q_WATCHFIRE)));
+    assert(samePages(pendingStories(&g.p), onePage(Q_WATCHFIRE)));
+    press(SELECT);
+    press(SHOT);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_WATCHFIRE &&
+           samePages(g.index.missing,onePage(Q_WATCHFIRE)));
+    mark("allEightyTwo");
+    press(B);
+    press(B);
+    practiceWalk(true);
+    reached(Q_WATCHFIRE);
+    assert(g.p.xp == 11887 && g.p.gold == 1026-pitchCost(&g.p)-ribbonCost(&g.p));
     assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT && !anyPages(g.index.missing));
-    mark("allEightyTwo");
+    mark("allEightyThree");
     press(B);
     press(X);
     assert(g.page == PLAY && strstr(g.msg, "All quests complete"));

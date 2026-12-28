@@ -217,7 +217,10 @@ void palacePanel(const Game *g) {
         break;
     }
     default:
-        morningPanel(g);
+        if (w->mode >= WHITE_RULES)
+            practicePanel(g);
+        else
+            morningPanel(g);
         break;
     }
 }

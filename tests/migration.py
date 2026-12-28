@@ -70,6 +70,50 @@ def run(directory, task):
     subprocess.run([*sys.argv[1:], directory, task], check=True)
 
 
+# A traveler from the archived 1.60 Warmbrick test after breakfast.
+# Replay input and all checkpoints matched the released package.
+breakfast = bytes.fromhex(Path('tests/fixtures/breakfast-160.hex').read_text())
+assert unpack_from('<5I', breakfast) == (0x4e574144, 29, 0, 218, 0)
+assert signed(breakfast[:-4]) == breakfast and len(breakfast) == 304
+with TemporaryDirectory() as directory:
+    a, b = (Path(directory) / f'dawn-0-{i}.save' for i in (0, 1))
+    a.write_bytes(breakfast)
+    run(directory, 'firstWatch')
+    plain, trip = b.read_bytes(), a.read_bytes()
+    assert plain[:12] == breakfast[:12] and plain[20:-4] == breakfast[20:-4]
+    assert signed(plain[:-4]) == plain and signed(trip[:-4]) == trip
+    assert unpack_from('<I', plain, 12)[0] == 219 and unpack_from('<I', trip, 12)[0] == 220
+    assert unpack_from('<4I', trip, len(trip)-20) == (0x2000a7, 0x1bc02eb, 0x2000ab, 4)
+    print("PASS 1.60 breakfast, identical payload, take the sled out and resume at the stove")
+
+    # Keep a completed crossing out of the undo history. A trip may
+    # resume after another clear, but it cannot borrow an unearned tool.
+    def trip_word(letters):
+        word = 1
+        for c in letters:
+            word = 4 * word + 'ULRD'.index(c)
+        return word
+
+    stamps, lower, upper = 0x2000a9, 0x2000ab, 0x2000ad
+    broken = [(stamps, x) for x in (0, 4, 8, 16, 256, 512, 1024, 2048, 4096, 8192, 9, 0x45 | 1024)]
+    broken += [(lower, x) for x in (0, 1, 3, 5, 7, 8, 1 << 29, (1 << 29) | 4,
+                                    trip_word('UURRRDRDD'), trip_word('UURRRDURDDD'))]
+    broken += [(upper, 4), (stamps, 1, upper, trip_word('UURRURRDDDL')),
+               (stamps, 1, upper, (1 << 29) | 4), (stamps, 1, stamps, 1),
+               (lower, 4, lower, 4), (lower, 4, stamps, 2)]
+    future = [(stamps, 1 << 14), (lower, 1 << 30), (upper, 1 << 31),
+              (stamps + 1, 1), (lower + 1, 1), (upper + 1, 1)]
+    for pairs in broken + future:
+        bad = signed(plain[:-4] + pack('<' + 'I' * len(pairs), *pairs))
+        b.write_bytes(bad)
+        a.unlink()
+        run(directory, 'reject')
+        assert not a.exists() and b.read_bytes() == bad
+        a.write_bytes(breakfast)
+        run(directory, 'recoverPlate' if pairs in broken else 'reject')
+        assert a.read_bytes() == breakfast and b.read_bytes() == bad
+    print("PASS malformed marks, both routes, and forward records with and without a good bank")
+
 # The released 1.59 Warmbrick recording, ending at Malka's oath with
 # the invitation still sealed. Synthetic traveler from the archived
 # qualification build. Both controller stream and markers match 1.59.
@@ -1325,7 +1369,8 @@ with TemporaryDirectory() as directory:
                       current[:92]+pack('<II',0xc0100,1<<24),
                       current[:92]+pack('<II',0xc0103,1),
                       current[:92]+pack('<II',0xd0001,61), # next job after the club's three
-                      current[:92]+pack('<II',0x60027,255), # next piece after the moth-wing screen
+                      current[:92]+pack('<II',0x60027,255), # reserved after the moth-wing screen
+                      current[:92]+pack('<II',0x6002b,255), # next piece after the orchard
                       current[:92]+pack('<II',0xd0005,13 | 1<<27), # reserved board bit
                       current[:92]+pack('<II',0xd0006,1), # sixth slot
                       current[:92]+pack('<II',0xb0101,1<<16), # unsupported cache in a known group

@@ -32,6 +32,8 @@ Cress learned the mill from Whorl, the snail with the spare parts. Her mother’
 
 [The House of Winter](guide/winter.md). The room that would go cold has a name. Let the player see it from the court. Keep the Queen’s old order separate from what the traveler signs. A district can keep its heat and still have to ask a neighbor for a cart. The public hearth can move heat quickly, but two people must keep watch. Each choice changes a working day. Nobody must meet Veska or fight her armor to have a say. End at a stool, with someone who remembers what you had for breakfast.
 
+[The Last Watchfire](guide/practice.md). Being allowed to go home means somebody else has to know the way. Malka makes a little copy of herself. Let her sleep. Give the second watch the same weight whether they learn from the iron hands or the wooden sled. Leave the breakfast settlement alone. Pellen’s family, the bell founder and the old orchard explain why the tools matter after the trial.
+
 [The Grey Mile](guide/greymile.md). A rescue animal that follows heat can find somebody under an ash fall. It can also keep a whole post road shut for the sake of a warm kettle. The blank strip proves what the hearth didn’t get. Leave the question of who made the entry open.
 
 [Ashbank](guide/ashbank.md). The tower goes bright one street at a time. The baker will lift the pipe off a neighbour’s house even if it means starting again. Let the first warm oven prove something about the Keeper’s arithmetic. [The local hearths and the five fires](roadmap/ashen-kingdom.md#the-keeper-of-the-last-fire).

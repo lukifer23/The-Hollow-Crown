@@ -89,6 +89,11 @@ const char *audienceAsk(Game *g, int site) {
     const Save *p = &g->p;
     if (site != SIVREN || !(p->audience & OATH_MADE) || !(p->debt & (CASE_NOTE << KEEPER_LEAF)))
         return NULL;
+    // Sivren already answers here before the normal Kiln Yard visit.
+    // Keep both oath replies when the traveler isn't showing him the bell.
+    if (p->tracked == Q_WATCHFIRE && (p->watchfire & BELL_KEPT))
+        return "The Last Bell. I know the little catch in its voice. My father said the "
+               "founder left a crack in it so the sound could get out.";
     return p->audience & ON_THE_STREET
                ? "There is a little hook inside the bell cupboard. Three floors up. I've put a "
                  "step under it so the short ones can reach the key."

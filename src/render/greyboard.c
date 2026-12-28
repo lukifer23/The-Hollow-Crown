@@ -21,10 +21,11 @@ void greyHUD(const Game *g) {
     const Save *p = &g->p;
     if (p->area == GREY_MILE) {
         int wind = g->grey.wind;
-        bool safe = inShelter(p->x, p->z);
+        bool thread = alongThread(g, p->x, p->z);
+        bool safe = thread || inShelter(p->x, p->z);
         float away = frontLine(g) - p->z;
         bool coming = wind < 90 || (away > -.73f && away < 15.f);
-        if (!coming && !(p->bellows & BOX_OPEN && g->grey.cleanRun))
+        if (!coming && !g->grey.thread && !(p->bellows & BOX_OPEN && g->grey.cleanRun))
             return;
         rect(337, 59, 290, 36, INK, 225);
         if (coming) {
@@ -33,9 +34,14 @@ void greyHUD(const Game *g) {
                 rect(352 + i * 14, 88 - height, 9, height, wind >= 1 + i * 31 ? GOLD : MUTED, 255);
             }
             label(-508, 65, 0, safe ? TEAL : GOLD, "%s",
-                  safe        ? "In shelter"
+                  thread      ? "On the thread"
+                  : safe      ? "In shelter"
                   : wind < 90 ? "Three knocks"
                               : "Ash coming");
+        } else if (g->grey.thread) {
+            label(-482, 63, 0, thread ? TEAL : GOLD, "%s",
+                  g->grey.spool == BRAZIER ? "To the kettle" : "To the night fire");
+            rect(342, 90, 280 * g->grey.thread / NEEDLE_SPAN, 4, TEAL, 255);
         } else
             label(-482, 65, 0, TEAL, "Clean bag");
     } else if (p->area == BELLOWS_HALL || p->area == BIRCH_LOFT) {

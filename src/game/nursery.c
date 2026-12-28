@@ -236,6 +236,22 @@ static const char *outsideSchool(Game *g, int site) {
         return "Under the prints a message from Tuck shines through. 'A pip fallen east of the "
                "road in Windmere. Give it a little Glow before you grow it.'";
     case APPLE_PIP:
+        if ((k & APPLE_TREE) && (p->watchfire & WINTER_FRAME)) {
+            if (!(p->watchfire & APPLE_SHELTER)) {
+                p->watchfire |= APPLE_SHELTER;
+                g->save = 1;
+                g->sound = RUSTLE;
+                return "The iron branches open over the sapling. One leaf is the shape of "
+                       "a small round hand. I can rest here whenever I like.";
+            }
+            if (p->hp < 100) {
+                p->hp = 100;
+                g->save = 1;
+                g->sound = CHIME;
+                return "The wind passes over my head. I feel well again.";
+            }
+            return "An apple shelter. A beetle has moved in. Beside the door, two little boots.";
+        }
         if (k & APPLE_TREE)
             return "One leaf is just the shape of a small round hand. Under it there's room for "
                    "half a beetle.";
@@ -281,6 +297,9 @@ const char *schoolVisit(Game *g, int site) {
             return "That wheel ran on moonlight for three hundred years. Sun makes it go "
                    "backwards! See the little bed? Let me show you Growing.";
         }
+        if ((k & WATER_RIGHT) && (p->watchfire & APPLE_SHELTER))
+            return "I know that gate. Malka's mother used to tie her apron to it. Every spring "
+                   "it set out across the valley, full of apple flowers.";
         if (k & WATER_RIGHT)
             return k & APPLE_TREE ? "Did you start an apple tree? You'll have to come and tell me "
                                     "if it has my nose. They sometimes do."

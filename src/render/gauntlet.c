@@ -61,31 +61,33 @@ static void valveDisc(const Game *g, int lane) {
     bool target = real && show && !reset;
     bool ghost = !reset && ((!show && real) || (other && !r->flare));
     bool drop = target && r->stage == DROP_GLOVE;
-    V c = {x, 14.03f, -.82f};
+    bool raised = practiceOpen(&g->p) && g->p.area == UPPER_GEAR;
+    float radius = raised ? 1.06f : 1.28f;
+    V c = {x, 14.03f, railDepth(g, lane)};
     Color light = reset && real ? BURNT_EDGE
                   : target      ? (drop ? WHITE_GLASS : WARM_PANE)
                   : ghost       ? COLD_PANE
                                 : INLAY;
-    winterHoop(c, 1.38f, 1.377f, 20, 0, reset && real ? 0x621927 : HALL_DARK);
+    winterHoop(c, radius + .1f, radius + .097f, 20, 0, reset && real ? 0x621927 : HALL_DARK);
     c.y += .018f;
-    winterHoop(c, 1.28f, target ? .179f : .093f, 24, ghost ? 2 : 0, light);
+    winterHoop(c, radius, target ? .179f : .093f, 24, ghost ? 2 : 0, light);
     winterHoop(c, .55f, .153f, 12, 0, light);
     for (int i = 0; i < 4; i++) {
         float a = i * PI * .5f + .785f;
         V u = {sinf(a), 0, cosf(a)};
-        linkBeam(add(c, u, .533f), add(c, u, 1.111f), .054f, .08f, 4, light);
+        linkBeam(add(c, u, .533f), add(c, u, radius - .169f), .054f, .08f, 4, light);
         if (target) {
             float n = drop ? .055f : .155f + .081f * sinf(r->age * .138f);
-            V f = add(c, u, 1.298f + n);
+            V f = add(c, u, radius + .018f + n);
             V left = {u.z, 0, -u.x};
-            V h = add(c, u, 1.103f + n);
+            V h = add(c, u, radius - .177f + n);
             h.y += .071f;
             quad(add(f, left, .212f), h, add(f, left, -.212f), add(f, u, -.044f), WHITE_GLASS);
         }
     }
     if (drop) {
         c.y += .051f;
-        winterHoop(c, .23f + .925f * r->tick / r->length, .103f, 24, 0, FAIR_COAL);
+        winterHoop(c, .23f + (radius - .355f) * r->tick / r->length, .103f, 24, 0, FAIR_COAL);
     }
     if (r->vine && w->root == lane) {
         c.y += .115f;
@@ -121,6 +123,8 @@ static void reach(const Game *g, bool reflection) {
     float hand = turn ? x + side * 2.49f * z : x;
     V palm = {hand, 15.811f - 1.285f * z + .069f * sinf(r->age * .137f) * (1 - z),
               3.52f - slide * 2.14f - z * 2.145f};
+    if (practiceOpen(&g->p) && g->p.area == UPPER_GEAR)
+        palm.z += z * (railDepth(g, w->target) + .82f);
     V bolt = {side * 4.778f, 14.344f, 3.511f};
     V elbow = {(bolt.x + hand) * .5f, 16.1f + .581f * slide, 3.013f - .916f * z};
     Color trim = r->chill ? FROTH : split && (!known || reflection) ? COLD_PANE : GILT_WIRE;
@@ -155,6 +159,26 @@ void gloveFloor(const Game *g) {
     const Palace *w = &g->palace;
     const RailFight *r = &w->rail;
     grate(g->p.area == UPPER_GEAR);
+    if (practiceOpen(&g->p) && g->p.area == UPPER_GEAR) {
+        // Thin diagonal planks join the three solid plates. Ice is
+        // speckled with crossbars, also readable with the sound off.
+        // The planks share a height. Leave a narrow seam even between
+        // the brightest two or the depth buffer picks a different face.
+        const float span = valveX(2), step = .093f, plank = span * step * .46f;
+        for (int s = -1; s <= 1; s += 2) {
+            for (int j = 0; j <= 5; j++) {
+                float f = .268f + j * step;
+                float z = railDepth(g, 1) * (1 - f) + railDepth(g, 0) * f;
+                float x = span * s * f;
+                box3(x, 14.017f, z, plank, .009f, .36f,
+                     r->chill ? FROTH
+                     : j % 2  ? BRONZE_CAST
+                              : HONEYED);
+                if (r->chill)
+                    box3(x, 14.031f, z, plank * .83f, .007f, .042f, WHITE_GLASS);
+            }
+        }
+    }
     for (int i = 0; i < 3; i++)
         valveDisc(g, i);
     if (w->mirror && !r->flare)
@@ -169,6 +193,8 @@ void gloveFloor(const Game *g) {
                    r->steam   ? FAIR_COAL
                    : r->guard ? HONEYED
                               : FROTH);
+    if (w->lesson.bell)
+        winterHoop(add(pos, (V){0, 1, 0}, .091f), .874f, .057f, 12, 3, HONEYED);
     if (r->spark) {
         float u = 1 - r->spark / 18.f;
         for (int i = 0; i < 9; i++) {

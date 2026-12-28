@@ -731,6 +731,8 @@ static void furnished(void) {
     g.p.coast = COAST_BITS;
     g.p.city = CITY_BITS;
     g.p.table = TABLE_BITS & ~RETURNED_HOURS;
+    g.p.flags |= DEED;
+    g.p.watchfire = BELL_KEPT | SLED_CLEAR | WINTER_FRAME;
     eye = (V){0, 1, -30}; // Outside, looking north, with every place in view
     int seen = 0, bare = furnish(&g, 0, 0);
     for (int id = 1; id < FURNITURE_IDS; id++)

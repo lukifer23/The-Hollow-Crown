@@ -34,6 +34,9 @@ static const Furnishing catalogue[FURNITURE_IDS] = {
     [BERRY_ROCKER] = {.name = "Berry rocking chair", .source = "Make it in the shed at the Midwinter Fair.", .nook = true},
     [HIVE_LAMP] = {.name = "Beehive lamp", .source = "Make it in the shed at the Midwinter Fair."},
     [WING_SCREEN] = {.name = "Moth-wing screen", .source = "Make it in the shed at the Midwinter Fair.", .nook = true},
+    [CRACKED_BELL] = {.name = "The Last Bell", .source = "Hear two notes in the palace vault."},
+    [LIGHT_NEEDLE] = {.name = "Lamplighter's Needle", .source = "Bring both figures home on a practice sled."},
+    [ORCHARD_MODEL] = {.name = "The Orchard in Winter", .source = "Work the old gate in the First Furnace."},
     [SOUVENIR] = {.name = "Something from last time",
                   .source = "Bring one thing along on another dawn."},
     [BARLEY_BOX] = {.name = "Barley music box",
@@ -117,6 +120,12 @@ bool knownDesign(const Save *p, int id) {
         return p->teaSet;
     case FOX_FRAME:
         return p->skyInk;
+    case CRACKED_BELL:
+        return p->watchfire & BELL_KEPT;
+    case LIGHT_NEEDLE:
+        return p->watchfire & NEEDLE_KEPT;
+    case ORCHARD_MODEL:
+        return p->watchfire & WINTER_FRAME;
     case NIGHT_GLASS:
         return p->printer & SKY_MODEL;
     case CHOIR_GLASS:

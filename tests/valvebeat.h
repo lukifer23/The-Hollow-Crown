@@ -12,6 +12,10 @@ static inline unsigned meetGlove(const Game *t) {
     if (gloveKnown(t)) {
         float gap = valveX(w->target) - r->x;
         move = gap > .08f ? RIGHT : gap < -.08f ? LEFT : 0;
+        if (practiceOpen(&t->p) && t->p.area == UPPER_GEAR && !w->opening) {
+            float dz = railDepth(t, w->target) - r->z;
+            move |= dz > .08f ? UP : dz < -.08f ? DOWN : 0;
+        }
     }
     if (!w->opening)
         return move;

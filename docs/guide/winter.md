@@ -40,4 +40,6 @@ Take the lift on the left down to the court. Go down the chimney to the works an
 
 Come back to your stool for a ride. The brick cart goes to the drying room on the [shift you set](furnace.md#whose-shift). The watch goes up to the speaking table. Look down from the high walk, too. Count the windows. Ask Malka about her work.
 
+For another day, Malka has [a little wooden sled and a big favor to ask](practice.md).
+
 </details>

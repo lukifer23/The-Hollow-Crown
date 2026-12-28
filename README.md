@@ -16,9 +16,11 @@ The bellkeeper has been waiting his whole life for this morning. Ask him what wo
 |---|---|---|
 | ![A dragon and rider following a red kite above the mountains](docs/shots/crosswinds/aRedBow.jpg) | ![A clockwork fox on Bobbin’s workbench](docs/shots/pockets/restOfMe.png) | ![Rattlefin sweeps the boards in the drowned theater](docs/shots/footlights/aFanOfReeds.png) |
 
-Follow **82 stories** and meet **155 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The main stories have peaceful ways through. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
+Follow **83 stories** and meet **155 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The main stories have peaceful ways through. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
 
 ## What's new
+
+**1.61 · Practice.** Malka wants a day off. Bring two wooden watchers down from the ridge on a little sled, or catch a blow from an empty suit of armor. [Find the second watch](docs/guide/practice.md) · [See the two trials](docs/gallery/practice.md)
 
 **1.60 · The House of Winter and the First Ordinary Morning.** The table is hanging from the ceiling. The way in is up a chimney. [Call the crews](docs/guide/winter.md) or [step under the Queen’s glove](docs/shots/winter/valves.mp4). Decide who holds the keys. Winnow’s saved you a place for breakfast. [A look inside](docs/gallery/winter.md)
 

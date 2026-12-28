@@ -502,6 +502,8 @@ static void (*const checks[])(void) = {
     audienceChecks,
     palaceChecks,
     gloveChecks,
+    whiteChecks,
+    practiceChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -717,6 +719,8 @@ int main(int argc, char **argv) {
         assert(g.p.xp == 710 && !g.p.gold && !completed(&g.p,Q_EMBER));
         palaceWalk(false);
         assert(g.p.xp == 890 && !g.p.gold && !completed(&g.p,Q_EMBER));
+        practiceWalk(false);
+        assert(g.p.xp == 1035 && !g.p.gold && !completed(&g.p,Q_EMBER));
     }
     else if (!strcmp(argv[2], "newcomers"))
         housemateWalk();
@@ -972,6 +976,34 @@ int main(int argc, char **argv) {
             assert(samePages(finishedStories(&g.p), firstPages(72)));
         }
         return 0;
+    } else if (!strcmp(argv[2], "recoverPlate") || !strcmp(argv[2], "firstWatch")) {
+        bool recover = !strcmp(argv[2], "recoverPlate");
+        assert(load(0, &g.p) == (recover ? SLOT_RECOVERED : SLOT_READY) && valid(&g.p));
+        assert(g.p.xp == 890 && !g.p.gold && g.p.ashbank == 0x977fff);
+        assert(g.p.audience == 0x1169639 && g.p.palace == 0x1bc02eb);
+        assert(practiceOpen(&g.p) && completed(&g.p, Q_WINTER) && !completed(&g.p, Q_WATCHFIRE));
+        assert(!g.p.watchfire && !g.p.whiteTrip && !g.p.lastTrip);
+        if (recover)
+            return 0;
+        assert(writeSave(0, &g.p) && load(0, &g.p) == SLOT_READY);
+        resume(&g, g.p);
+        enter(&g, LOWER_GEAR, -4.47f, -3.10f);
+        trackQuest(&g, Q_WATCHFIRE);
+        assert(goal(&g)->site == LOWER_CREW && !palaceVisit(&g, LOWER_CREW));
+        assert(g.palace.mode == WHITE_RULES);
+        palaceInput(&g, (Cmd){.hit = A});
+        palaceInput(&g, (Cmd){.hit = UP});
+        palaceInput(&g, (Cmd){.hit = A});
+        assert(g.palace.mode == WHITE_RUN && g.save && g.p.whiteTrip == 4);
+        finishSave(&g);
+        assert(g.card == CARD_OK && load(0, &g.p) == SLOT_READY);
+        resume(&g, g.p);
+        assert(g.page == PLAY && g.p.palace == 0x1bc02eb && !g.p.watchfire && !g.p.lastTrip);
+        assert(g.p.whiteTrip == 4 && g.p.tracked == Q_WATCHFIRE && goal(&g)->site == LOWER_CREW);
+        assert(!palaceVisit(&g, LOWER_CREW));
+        palaceInput(&g, (Cmd){.hit = A});
+        assert(g.palace.lesson.sled.moves == 1 && g.palace.lesson.sled.coal == 16);
+        assert(g.p.xp == 890 && !g.p.gold);
     } else if (!strcmp(argv[2], "recoverOath") || !strcmp(argv[2], "winterTicket")) {
         bool recover = !strcmp(argv[2],"recoverOath");
         assert(load(0,&g.p)==(recover?SLOT_RECOVERED:SLOT_READY) && valid(&g.p));

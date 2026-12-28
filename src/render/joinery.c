@@ -818,13 +818,54 @@ static void greenPane(float t) {
     limb((V){-.07f, .4f, -.02f}, (V){-.03f, .42f, -.02f}, .03f, .024f, 6, 0xf2fff8);
     taper(.14f, .05f, -.05f, .03f, .02f, .03f, 5, 0xff8f6a);
 }
+// Shelf versions of the three working tools. They draw in the same
+// little frame as the other gifts, so turning or stowing one never
+// changes the ability to use it in the field.
+static void ridgeGift(int id, float t) {
+    taper(0, 0, 0, .275f, .261f, .067f, 8, SHADE);
+    taper(0, .066f, 0, .265f, .245f, .025f, 8, BEECH);
+    if (id == CRACKED_BELL) {
+        taper(0,.092f,0,.226f,.191f,.075f,12,MAIZE);
+        taper(0,.167f,0,.191f,.112f,.252f,12,COPPER);
+        taper(0,.419f,0,.11f,.059f,.064f,10,MAIZE);
+        limb((V){-.044f,.458f,0},(V){0,.556f,0},.026f,.022f,5,COPPER);
+        limb((V){.044f,.458f,0},(V){0,.556f,0},.026f,.022f,5,COPPER);
+        limb((V){-.045f,.09f,-.226f},(V){.04f,.241f,-.17f},.018f,.013f,4,SHADE);
+        limb((V){.04f,.241f,-.17f},(V){-.015f,.314f,-.157f},.013f,.005f,4,SHADE);
+    } else if (id == LIGHT_NEEDLE) {
+        V a = {-.186f,.083f,0}, b = {.098f,.484f,0}, c = {.172f,.594f,0};
+        limb(a,b,.017f,.036f,6,0xebfafd);
+        for(int s=-1;s<=1;s+=2) {
+            V wing = {.135f + .05f*s,.54f-.034f*s,0};
+            limb(b,wing,.019f,.015f,5,0x9fcde1);
+            limb(wing,c,.015f,.018f,5,0xf8fffc);
+        }
+        for(int i=0;i<7;i++) {
+            float y=.525f-i*.062f;
+            float d=.054f*sinf(t*1.2f+i*.88f);
+            limb((V){.14f+d,y,-.039f},(V){.14f+.054f*sinf(t*1.2f+(i+1)*.88f),y-.062f,-.039f},.014f,.014f,4,MAIZE);
+        }
+    } else {
+        for(int s=-1;s<=1;s+=2) {
+            V foot={.187f*s,.08f,0}, knee={s*.218f,.338f,0}, fork={s*.123f,.49f,0};
+            limb(foot,knee,.038f,.028f,6,COPPER);
+            limb(knee,fork,.03f,.026f,6,MAIZE);
+            limb(fork,(V){0,.54f,0},.028f,.021f,6,COPPER);
+            limb(knee,(V){.093f*s,.34f,0},.022f,.055f,5,0x99c959);
+            taper(.11f*s,.216f,0,.035f,.054f,.104f,7,0xe95a44);
+        }
+        taper(0,.502f,0,.036f,.011f,.112f,5,0xecf292);
+    }
+}
+
 static void smallPiece(const Save *p, int id, float t) {
     // These gifts record a decision. An unopened parcel keeps the
     // choice private until breakfast, a letter or the visit to Saltwake.
     if ((id == NIGHT_GLASS || id == PENNY_LAMP || id == BARLEY_BOX || id == TOR_TREE ||
          id == SHEPHERD_TOY || id == POT_LAMP || id == FOX_FRAME || id == LOFT_CUPS ||
          id == BRASS_WORK || id == SALT_LIGHT || id == OTTER_PRINT ||
-         id == CHOIR_GLASS || id == GREEN_PANE || id == LIT_WINDOW || id == COAT_HOOK || id == SOUVENIR) &&
+         id == CHOIR_GLASS || id == GREEN_PANE || id == LIT_WINDOW || id == COAT_HOOK || id == SOUVENIR ||
+         id == CRACKED_BELL || id == LIGHT_NEEDLE || id == ORCHARD_MODEL) &&
         !knownDesign(p, id)) {
         box3(0, 0, 0, .244f, .267f, .163f, PLUM);
         box3(0, .245f, 0, .261f, .077f, .184f, IRIS_INK);
@@ -840,6 +881,11 @@ static void smallPiece(const Save *p, int id, float t) {
         return;
     }
     switch (id) {
+    case CRACKED_BELL:
+    case LIGHT_NEEDLE:
+    case ORCHARD_MODEL:
+        ridgeGift(id, t);
+        break;
     case OCHRE_JUG:
         taper(0, 0, 0, .125f, .208f, .217f, 8, COPPER);
         taper(0, .208f, 0, .208f, .086f, .145f, 8, 0xe68931);

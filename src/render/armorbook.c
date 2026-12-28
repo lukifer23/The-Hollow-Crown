@@ -23,11 +23,15 @@ static void warning(const Game *g) {
         label(-320, 396, 0, CREAM, "%s",
               w->mirror ? "Two hands   /   Watch the reflection" : "The hand draws back");
     else {
+        bool thin = g->p.area == UPPER_GEAR && practiceOpen(&g->p);
+        bool off = thin && !r->chill && !overGrate(g, 0) && !overGrate(g, 1) && !overGrate(g, 2);
         bool planted = r->vine && w->root == to;
-        const char *action = w->mirror && r->flare      ? "Glow will turn the blow"
+        const char *action = off && !(planted && (g->p.watchfire & WINTER_FRAME))
+                                 ? (to == 1 ? "Down to the ring" : "Up to the ring")
+                             : w->mirror && r->flare    ? "Glow will turn the blow"
                              : planted                  ? "Roots will take the blow"
-                             : drop && overValve(r, to) ? (r->guard ? "Hold L" : "L   Guard now!")
-                             : overValve(r, to)         ? "Watch the hand"
+                             : drop && overGrate(g, to) ? (r->guard ? "Hold L" : "L   Guard now!")
+                             : overGrate(g, to)         ? "Watch the hand"
                                                         : "Move into the ring";
         label(-320, 396, 0, drop ? GOLD : CREAM, "%s valve   /   %s", side[to], action);
     }
@@ -37,7 +41,9 @@ static void warning(const Game *g) {
               r->draw >= pullTime(bowLimb(&g->p)) ? "Let go of X!" : "Keep drawing...");
     else if (w->opening && !r->lash && !r->delay && !r->cast)
         label(-320, 433, 0, TEAL, "%s catch open   /   %s", side[w->last],
-              g->p.weapon == BOW ? "Hold X to draw" : "X   Strike");
+              g->p.weapon == BOW ? "Hold X to draw"
+              : w->lesson.bell   ? "X   Strike or ring"
+                                 : "X   Strike");
     else if (call && (!w->opening || r->lash))
         label(-320, 433, 0, GOLD, "%s", call);
     else if (r->recover)
@@ -47,11 +53,44 @@ static void warning(const Game *g) {
         label(-320, 433, 0, TEAL, "L   Guard     B   Roll     Start   Pause");
 }
 
+static void practiceSign(const Game *g) {
+    const Palace *w = &g->palace;
+    bool high = g->p.area == UPPER_GEAR;
+    bool lost = w->mode == GLOVE_LOST, pause = w->mode == GLOVE_BREAK;
+    bool won = g->p.watchfire & (high ? GUARD_CLEAR : FORGE_CLEAR);
+    palaceHead(lost ? "The chain held" : pause ? "Rest at the rail" : trialTitle(high, true));
+    panel(14, 69, 612, 349);
+    label(34, 87, 0, GOLD, "%s",
+          lost    ? "The crew caught you. Nothing lost."
+          : pause ? "Retreat ends only this attempt."
+                  : "Red rail   /   Optional sparring");
+    paragraph(
+        high ? "The outer rings are up. The middle is down. Stay on a ring when the hand falls. "
+               "Two hands? Trust the one with a ring."
+             : "Nobody inside. The crew wind the armor with a key. Stand on the marked valve. "
+               "Lift your guard as the ring closes. Release it to cool off.",
+        34, 129, 568, CREAM);
+    label(34, 266, 0, TEAL, "L   Catch the blow     B   Roll     Start   Rest");
+    label(34, 302, 0, CREAM, "%s",
+          g->p.weapon == BOW ? "Draw with X. Let go at the full draw."
+                             : "X   Strike the catch before it shuts.");
+    label(34, 343, 0, GOLD, "%s",
+          won    ? "Star   /   Finish without losing a try."
+          : high ? "First win   /   Work the orchard gate."
+                 : "First win   /   Spring for the copper ring.");
+    label(34, 379, 0, MUTED, "Or take the sled at the blue bench.");
+    palaceKeys(pause  ? "A   Resume     Y   Help     B   Retreat"
+               : lost ? "A   Retry     Y   Help     B   Leave"
+                      : "A  Begin      X  Marks      Y  Help      B  Leave");
+}
+
 static void rules(const Game *g) {
     const Palace *w = &g->palace;
     bool lost = w->mode == GLOVE_LOST, pause = w->mode == GLOVE_BREAK;
     bool high = g->p.area == UPPER_GEAR;
-    palaceHead(lost    ? "The safety chain held"
+    bool practice = practiceOpen(&g->p);
+    palaceHead(practice ? trialTitle(high, true)
+               : lost    ? "The safety chain held"
                : pause ? "Rest at the rail"
                : high  ? "The Queen's other hand"
                        : "Armor of the Last Fire");
@@ -92,14 +131,17 @@ static void rules(const Game *g) {
                                  : "Get close to the catch before you strike.");
         label(34, 369, 0, CREAM, "B   Roll     Start   Pause and retreat");
     }
-    palaceKeys(pause  ? "A   Resume     Y   Help     B   Retreat"
-               : lost ? "A   Retry     Y   Help     B   Leave"
-                      : "A   Begin     Y   Help     B   Leave");
+    palaceKeys(practice ? "B   Back"
+               : pause  ? "A   Resume     Y   Help     B   Retreat"
+               : lost   ? "A   Retry     Y   Help     B   Leave"
+                        : "A   Begin     Y   Help     B   Leave");
 }
 
 void armorPanel(const Game *g) {
     if (g->palace.mode == GLOVE_FIGHT)
         warning(g);
+    else if (practiceOpen(&g->p) && !g->palace.advice)
+        practiceSign(g);
     else
         rules(g);
 }

@@ -254,6 +254,8 @@ typedef struct {
     unsigned passage; // The Long Table and its compass case
     unsigned tallrain; // A new course for the ferry
     unsigned audience; // The Audience, four pulls, one reply and Malka’s oath.
+    unsigned watchfire; // Practice rewards and the first watch.
+    unsigned whiteTrip, lastTrip; // Directions already taken on each rescue board.
     unsigned palace; // The House of Winter, settlement and the first ordinary morning.
     unsigned furnace; // First Furnace, loaded pipes and the east wheel.
     unsigned debt; // Glass Abbey, casebook and hearing.

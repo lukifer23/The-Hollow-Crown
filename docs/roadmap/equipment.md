@@ -11,7 +11,7 @@
 | 1.44 · shipped | [Learn the three hands](../guide/millrace.md). Bind one learned effect at a time. Preview cost, trigger, range, duration and recovery. Remove or replace a binding at will. | Start with one complete response to a guard. Test timing, a miss, a second trigger, an older region and a failed commit. No self-triggering effects. Keep the underlying grip and the lesson when removing the binding. |
 | 1.44a · shipped | [Talla’s bench](../guide/hammer.md) offers a practice line, Willow and Horn for the ash bow, a Glow socket and a spare roll. Carry an earned choice back to the yard or an earlier fight. | Check first contact, reach and draw time, signal lanes, all four cellar weapons, cancel, pay, remove, swap, reload and interrupted orders. Try all seven [approaches to the floor](../architecture/workshop.md#at-the-rail) at each difficulty. |
 | 1.46–1.50 | Use regional materials, a merchant, a teacher and a dungeon discovery to build distinct expedition loadouts. Let a familiar business provide a shortcut. | Supply a non-owner’s route and a repeatable clue to each rare ingredient. Compare ordinary, specialized and restored gear on the same encounter. |
-| 1.54–1.61 | Take a practical modification home from the ridge. Let deliberate defense, movement, reflected light and prepared tools change the same late challenge. Reserve one artifact each for exploration, peaceful mastery and craftsmanship. | Verify the [four approaches](ashen-kingdom.md#mastery) and ordinary equipment with the same stakes. Check older saves and linked replay. |
+| 1.54–1.61 · shipped | [A copper ring](../guide/ashbank.md) and a return spring reward a late guard. Try four preparations at the same empty rail. [The tools below](#what-survived-the-ridge) also work away from the armor. | [Practice evidence](../archive/releases/1.61.md). Recheck older saves, ordinary gear, four approaches, home display and linked replay as techniques grow. |
 
 Crafting supplies tools and components. Smithing changes physical behavior. Enchanting binds a magical response. Cosmetics stay independently selectable where possible. Consumables have an explicit count and effect. Never dismantle a unique keepsake, roll random junk, charge for a cancelled preview or award both a refund and a retained material. Compare buy, sell, craft, undo and repeat paths for money or item creation. Reconcile a failed save through the game’s existing transaction and recovery rules.
 
@@ -37,12 +37,12 @@ For each, demonstrate discovery, safe practice, a separate field use, a peaceful
 
 Preserve lessons across travel, then start temporary effects afresh. Never strand a player, helper or mount when an effect ends. Test expiration, pause, reload, recall after a failed save, both solutions in mixed order and return after ordinary progress. A different input sequence should be useful to a different build. Record the shared challenge with the same equipment apart from the intended change.
 
-## Artifacts to test against existing lore and names
+## What survived the ridge
 
-Each needs a rumor, a maker, an origin, a recognizable silhouette, a memorable acquisition, a limit, permanent ownership, a use outside combat, a later reaction and a possible display at home. Use working titles until a cast and item audit.
+[Practice](../guide/practice.md#what-comes-home) gives each artifact permanent ownership and a cottage display. Keep the story of the maker, a recognizable shape, a practical limit, a peaceful use and a later reaction for future artifacts.
 
-* **The Last Bell** stores one impact. Its cracked bronze lip can send that impact to a remote latch. Follow a founder’s ledger to a silent foundry. Let a bellkeeper recognize its pitch.
-* **The Lamplighter’s Needle** draws a short-lived guiding line between two visible beacons. Recover the long silver shuttle by guiding a lost crew to safety. A courier later follows the line.
-* **The Orchard in Winter** grows one shelter at a failed seed bed. Build its branching frame from the old orchard’s story and recovered parts. Let a gardener revisit the sheltered tree.
+* **The Last Bell** carries a clapper’s note to a latch. A good guard can fill it for one distant catch. It also wakes the foundry lift. Sivren knows its pitch.
+* **The Lamplighter’s Needle** comes home with a rescued crew. It saves coal once on a loaded trip and draws a temporary thread across the Grey Mile. A paper courier can follow it to Pellen’s post.
+* **The Orchard in Winter** uses the branches of the old gate. Join them at the furnace. Roots hold between the upper rings. Shelter Cress’s apple tree in Windmere and rest there. The tree takes the place of the proposed new seed bed so an existing garden matters again.
 
 [Campaign sequence](../ROADMAP.md) · [Combat schedule](action.md)

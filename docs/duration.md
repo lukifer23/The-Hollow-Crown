@@ -7,11 +7,11 @@ There are no unaided play durations here yet. A person can put down the book, sp
 ## What counts as finishing
 
 * The current campaign ends when the [bell at home](../src/game/table.c) rings after the decision about daylight. The table needs the news from Quill and the guests’ evidence. Sharing the dawn and returning the hours are alternatives. The [shorter recording](../tests/adventure.c) goes by Owlhold, the March, Emberfall, Blackroot, the coast and the capital. It includes some detours. It makes the first choice. You can keep playing.
-* [Odyssey](../tests/odyssey.c) uses one traveler, a different answer and many more visits to earlier places. It finishes all 82 story pages in 1.60. The bell divides that single recording into two parts. It also appears in Meeting and several other recordings. Count it once.
+* [Odyssey](../tests/odyssey.c) uses one traveler, a different answer and many more visits to earlier places. It finishes all 83 story pages in 1.61. The bell divides that single recording into two parts. It also appears in Meeting and several other recordings. Count it once.
 * The book leaves room for other goals. Count finding the waybells, catching every fish, the bestiary, recipes and home collections separately. Ask what a player considers a finished home or a successful business. Finishing the stories leaves many of these open.
 * A second way through a trial, case, dive or dragon flight can share almost the whole opening with the first. Time the new part from a known branch. Keep repeat fishing, farming, flights, performances, optional combat practice and house arranging open-ended. [Another Dawn](../src/game/again.c) starts a separate road.
 
-## Scripted examples through 1.60
+## Scripted examples through 1.61
 
 Run `./build.sh trace` and `python3 tools/journey_time.py`. Each pair of controller steps advances 1/30 simulated second. The first home bell marker separates the columns.
 
@@ -51,6 +51,8 @@ The [fair](guide/thursday.md) has two town orders, three gold edges and a repeat
 [The Audience](guide/audience.md) adds 1,727 frames to warmbrick (13,566 total, letter returned sealed) and 2,254 to Odyssey (366,051 total, Abbey evidence). The latter’s isolated run starts nine frames before the old ending. The film’s 297 frames are a subset too. The traveler may test the relay before or after answering. Neither script measures a reader’s pace.
 
 [The House of Winter](guide/winter.md) takes warmbrick to 15,959 frames and Odyssey to 368,817. The first coordinates the crews and takes the brick cart. The second faces the armor and puts two stewards on watch. The visits to the same court, stair and table overlap. Count one breakfast per ending.
+
+[Practice](guide/practice.md) takes warmbrick to 18,809 frames and Odyssey to 371,553. The extra 2,850 and 2,736 simulated frames include two different pairs of trials and different errands. Both return to Malka and the jig. A player can finish with any lower and any upper mark, take as long as they like on the sled or try again for a star. These are scripted examples. No human duration has been measured here.
 
 ## What to record next
 

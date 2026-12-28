@@ -335,7 +335,11 @@ void hurt(Game *g, int n, bool wave) {
         impact(g, g->p.x, g->p.z, 1.06, 0x8ffff6, 2);
         g->invul = 28;
         g->fight.parry = 0;
-        g->fight.action.counter = 50;
+        bool spring = (g->p.watchfire & FORGE_CLEAR) && ovenRing(&g->p,g->p.weapon) &&
+                      g->p.area != TRAINING;
+        if (spring)
+            g->cool = 0;
+        g->fight.action.counter = spring ? 72 : 50;
         if ((g->p.court & SENT_WORD) && n != CAPTAIN && g->p.hp < 100) {
             g->p.hp = g->p.hp > 100 - ROSE_HEALTH ? 100 : g->p.hp + ROSE_HEALTH;
             impact(g, g->p.x, g->p.z, 1.3f, 0xff9fc0, 2);
@@ -353,7 +357,7 @@ void hurt(Game *g, int n, bool wave) {
             featherGuard(g);
             note(g, "Heron light!   X   Counter");
         } else
-            note(g, strap ? "Kite strap   /   X   Counter" : "Perfect guard!   X   Counter");
+            note(g, spring ? "Return spring   /   X   Counter" : strap ? "Kite strap   /   X   Counter" : "Perfect guard!   X   Counter");
         if (n == CAPTAIN && !g->bout.running)
             onLesson(g, GUARD_MARK);
         guardMagic(g,n);
