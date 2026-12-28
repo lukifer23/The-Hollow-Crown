@@ -125,7 +125,12 @@ const char *yardVisit(Game *g, int site) {
             p->trials = YARD_ENTERED;
             leadQuest(g, Q_TRIALS);
         }
-        go(g, DRILL_YARD, 0, -6.79f, 0);
+        // Clear the knob behind the traveler. On a cart visit come
+        // down the right of the mat with the little flag in view.
+        if (!g->pin && p->tracked == Q_DRIVER && driverChapter(p)->task.site == SOUP_CART)
+            go(g, DRILL_YARD, 2.47f, -5.75f, .96f);
+        else
+            go(g, DRILL_YARD, 0, -5.38f, 0);
         if (first)
             openYard(g, YARD_WELCOME);
         return NULL;
@@ -133,7 +138,12 @@ const char *yardVisit(Game *g, int site) {
     if (p->area != DRILL_YARD)
         return NULL;
     switch (site) {
-    case DRILL_OUT: go(g, OWLHOLD, -7.79f, 7.12f, PI/2); break;
+    case DRILL_OUT:
+        if (!g->pin && p->tracked == Q_DRIVER && nextBowl(p->convoy))
+            go(g, OWLHOLD, -5.88f, 4.66f, -2.886f);
+        else
+            go(g, OWLHOLD, -6.01f, 7.12f, PI/2);
+        break;
     case YARD_POST: openYard(g, YARD_BOARD); break;
     case YARD_FORGE: openYard(g, YARD_BENCH); break;
     case YARD_CARVING: openYard(g, YARD_LOG); break;

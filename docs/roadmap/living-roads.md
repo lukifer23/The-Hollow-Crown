@@ -34,6 +34,8 @@ Build each step on the preceding work. The right column is evidence to collect, 
 
 [The Traveler’s Portrait](../guide/hammer.md#the-travelers-portrait) in 1.67 compares a sword and a bow in [that same field](../gallery/portrait.md). [Shared rules](../architecture/progression.md#the-portrait) keep a spare roll, a proposed weapon and the real kit distinct. Carry the six skill pages and Honors into 1.68. Check new distinctions against old accomplishments. Preserve the option to wear none.
 
+[The Things We’ve Learned](../guide/watch-walk.md) in 1.68 brings old practice into Owlhold. The wardens count either crossing. [Try the other way](../gallery/watch-walk.md) after supper, then [visit a teacher](../archive/releases/1.68.md) in the course of a normal day.
+
 Use [one clock and one receipt](../architecture/simulation.md#a-delivery-on-the-road). At the stall distinguish waiting from unloading. Only the latter pays. Talla’s hooks let the buckets stay behind as a working instrument. Carry the [return cases](../archive/releases/1.64.md) into the next visit. Weather can reveal the smaller cups without gating the delivery.
 
 Later, bells turn up in an orchard and an inn receives hinges. A letter dated tomorrow leads to a missed meeting. Trace sightings to the bad night, then compare an older survey with what the roads serve today. The route remembers *addresses*, not the cause of the long night. Keep the stakes local. A fast public crossing and a sheltered road maintained by neighbors both cost somebody something. Change actual traffic, stalls and greetings. Walk the last letter to its door. Leave the goose some credit.

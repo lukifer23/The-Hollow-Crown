@@ -16,9 +16,11 @@ The bellkeeper has been waiting his whole life for this morning. Ask him what wo
 |---|---|---|
 | ![A dragon and rider following a red kite above the mountains](docs/shots/crosswinds/aRedBow.jpg) | ![A clockwork fox on Bobbin’s workbench](docs/shots/pockets/restOfMe.png) | ![Rattlefin sweeps the boards in the drowned theater](docs/shots/footlights/aFanOfReeds.png) |
 
-Follow **86 stories** and meet **156 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The main stories have peaceful ways through. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
+Follow **87 stories** and meet **156 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The main stories have peaceful ways through. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
 
 ## What's new
+
+**1.68 · The Things We’ve Learned.** There’s an extra bowl to get home. Steer Dot’s soup cart under cover or guard it against the wardens’ padded oar. What could a smith teach you about a snagged scarf? [Learn a trick](docs/guide/watch-walk.md) · [See the cart](docs/gallery/watch-walk.md) · [Release checks](docs/archive/releases/1.68.md)
 
 **1.67 · The Traveler’s Portrait.** Is there room in the frame for a dragon? Press **Start → L2** to bring your friends in for a sitting. Turn the portrait, try a bow, see when to let go and put your sword back on. [A look inside](docs/gallery/portrait.md) · [Five pages](docs/guide/hammer.md#the-travelers-portrait)
 

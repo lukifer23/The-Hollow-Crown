@@ -70,6 +70,15 @@
           "ask": "Did you hear the bell, that morning?",
           "reply": "I heard it from UNDER THE BED. I thought I'd broken something! Then I thought, no, that's a proper Dong. That's somebody happy.",
           "again": "Marn sat down. For breakfast! I burned the toast and Marn ATE it. I've framed a crust."
+        },
+        {
+          "slot": 8,
+          "key": "PIP_PIN",
+          "when": "SHOW_CRAFT",
+          "after": [],
+          "ask": "How do we keep a pin in a wheel?",
+          "reply": "You know your way round a hammer. Turn the pin over first. That's what Talla does. Spread the little end and it'll stay in.",
+          "again": "I tried it on my barrow. No rattle. Marn turned round and walked right into it. I'm thinking of fitting a little bell."
         }
       ]
     },
@@ -468,6 +477,15 @@
           "ask": "What did you make of the big day?",
           "reply": "I came out to look at the sky and left the tongs in the fire. First pair I've ever lost. I hung them by the door. Good tongs. Good day.",
           "again": "Ondra's stool is in a palace now. I've told everybody I taught her that joint. She says she taught me. We're both very proud."
+        },
+        {
+          "slot": 8,
+          "key": "TALLA_SCARF",
+          "when": "SHOW_BLADES",
+          "after": [],
+          "ask": "How do you cut a scarf off a wheel?",
+          "reply": "You'd put the steel against the rim. I can see you sizing it up already. The trick is to draw, nice and slow. My brother liked that scarf.",
+          "again": "Did I say it was my brother wearing it? It was the wheel. All the way round the square. You could hear the knitting coming undone."
         }
       ]
     },
@@ -667,6 +685,15 @@
           "ask": "There's a town under the mine.",
           "reply": "Under it? I've had a page headed 'Rumors of Pans' for six years! Do they have books? Do they have quiet books? Can I be very, very quiet?",
           "again": "I've been practicing. Orrin said, 'What?' three times. It's going well."
+        },
+        {
+          "slot": 9,
+          "key": "UNA_SASH",
+          "when": "SHOW_SORCERY",
+          "after": [],
+          "ask": "How much frost stops a leak?",
+          "reply": "With your touch? One breath on the drip. Leave the rest of the window clear, so you can still open it.",
+          "again": "The first time I did it I froze the window shut. My notes are still inside. That is why this lesson only takes a minute."
         }
       ]
     },
@@ -759,6 +786,15 @@
           "ask": "Do the sheep know what happened?",
           "reply": "They all looked up at the bell, at once. Then they all looked at me, as if I'd done it. I said no. I said I knew who had, though.",
           "again": "I saw the whole thing, before breakfast. For once, so did everybody else. I'm not used to it."
+        },
+        {
+          "slot": 10,
+          "key": "LEN_HURDLE",
+          "when": "SHOW_EXPLORING",
+          "after": [],
+          "ask": "The tracks stop at a fence. Now what?",
+          "reply": "You've a good eye. Look past the gap. A hare will jump the fence to save going round. There's a gate the width of a cart just past it.",
+          "again": "A lamb once followed. Now every time I count them I look both sides of the fence. You're learning to do it without thinking."
         }
       ]
     },
@@ -991,6 +1027,15 @@
           "ask": "The old school has water again.",
           "reply": "Try looking down at the landing. Trout line up facing the flow. Seven little needles on a water compass.",
           "again": "I wonder if the schoolchildren knew that trick with the fish. I hope they got to spend whole days in the river."
+        },
+        {
+          "slot": 4,
+          "key": "ORLA_WEIGHT",
+          "when": "SHOW_DEFENSE",
+          "after": [],
+          "ask": "Can I hold up a sluice with a post?",
+          "reply": "You've got the stance. Put the prop right under the beam. Then get out from under it. My gate has a short temper and it's made of oak.",
+          "again": "Hear that? The mill's carrying the weight now. A good guard knows when to walk away and have a bun."
         }
       ]
     },
@@ -1059,6 +1104,15 @@
           "ask": "Did you know about the warm crack?",
           "reply": "So THAT'S where my washing dries so fast! I hung a scarf by that rock all winter. I thought it was just a very nice rock.",
           "again": "It is a very nice rock. It's got a town in it. That's a bonus."
+        },
+        {
+          "slot": 5,
+          "key": "YARA_NOTE",
+          "when": "SHOW_ARCHERY",
+          "after": [],
+          "ask": "Can I ring a bell with an arrow?",
+          "reply": "Aye. You know where to aim. Use a button for the point. Strike the lip just as the bell turns. Leave my rope where it is.",
+          "again": "I braid a blue thread into a good bowstring. Each time you take aim it lies the same way against your cheek. There's your first mark."
         }
       ]
     },

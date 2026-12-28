@@ -194,6 +194,8 @@ compare("pail", ())
 compare("duckling", ())
 compare("whistle", ())
 compare("hurdle", ())
+compare("pennant", ())
+compare("scull", ("atHerSide",))
 compare("warmbrick", ("ridgeBeyond whiteGutters breadStory townPipes beforeTheBell smokeTurns lastChimney "
                     "palaceLit aWarmBrick redSide ovenCold frozenFlue theKeeper theCut waxSeal "
                     "brassCollar galleryPipes threeTwos wicksAlight fourWarm denWhistle anEarComesUp "

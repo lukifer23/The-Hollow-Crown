@@ -124,6 +124,16 @@ RESTS = {"keeper": {
     "aFirstHand": 3, "oneMorning": 3, "closerPlease": 2, "aProfile": 2, "noChanging": 3
 }, "hurdle": {
     "watchRules": 8, "aLongView": 4, "ridgePath": 4
+}, "pennant": {
+    "oneBowlShort": 5, "extraBowl": 9, "sixSpokes": 5, "looseThread": 5,
+    "knifeHint": 4, "aPaperBoat": 5, "wornOrNot": 5, "whichJourney": 5, "quiltLesson": 8,
+    "aDryCrossing": 4, "aCutSnare": 3, "firstStamp": 5, "threeWheels": 4,
+    "forWhoeverDrove": 6
+}, "scull": {
+    "extraBowl": 8, "sixSpokes": 5, "quiltLesson": 8, "firstStamp": 4, "forWhoeverDrove": 6,
+    "soupSpilt": 6, "oarRest": 5, "fromTheCoat": 4, "keepACup": 4, "twoWaysBack": 7,
+    "secondCourse": 5, "sixStars": 5, "findTheForge": 4, "tallaLesson": 4,
+    "steelAndWool": 6, "woolOnWheels": 6
 }, "duckling": {
     "borrowWood": 5, "extraLid": 5, "thirteen": 5, "pipsPlan": 6, "heavySide": 4,
     "tooHot": 3, "ivisRemedy": 6, "feltCap": 3, "levelLid": 6, "twoTaps": 4,

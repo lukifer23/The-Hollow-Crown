@@ -16,6 +16,7 @@
 #include "roost.h"
 #include "casebook.h"
 #include "yard.h"
+#include "convoy.h"
 #include "braid.h"
 #include "thirdcup.h"
 #include "curtain.h"
@@ -195,7 +196,7 @@ enum {
     AUDIENCE_PAGE,
     PALACE_PAGE,
     HAUL_PAGE,
-    MY_TRIP, TRIP_CLUE, TRIP_STEP, MY_GUIDE, PORTRAIT_PAGE
+    MY_TRIP, TRIP_CLUE, TRIP_STEP, MY_GUIDE, PORTRAIT_PAGE, ESCORT_PAGE
 };
 enum { QUESTS, PACK, SKILLS, OUTFITS, FRIENDS, BOOK_TABS };
 enum { HARE, BELLWING, PETS };
@@ -286,6 +287,7 @@ enum {
     Q_WHEEL = 83,
     Q_LID = 84,
     Q_TEETH = 85,
+    Q_DRIVER = 86,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -1442,7 +1444,8 @@ enum {
     JEMIMA_CART, BENT_RUT, MILL_RIM, HOOP_SIGN, RAIN_CUPS, BUCKET_STALL,
     DUCK_PRESS, ONION_BENCH,
     DROVE_SIGN, DROVE_OUT, DROVE_LAMP, WATCH_MARK, WIND_REED, HERD_GATE,
-    LAST_SITE = HERD_GATE,
+    SOUP_CART,
+    LAST_SITE = SOUP_CART,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1774,6 +1777,7 @@ typedef struct {
     OarBout oars;
     FileView file;
     Yard yard;
+    Escort escort;
     Braid braid;
     GreenWater green;
     Singer fin;
@@ -2667,6 +2671,35 @@ void finderName(const Save *p, int who, char out[48]);
 void scoutTick(Game *g);
 bool finderStep(const Game *g, int who, Point *pt);
 bool yardOpen(const Save *p);
+bool validConvoy(const Save *p);
+const Chapter *driverChapter(const Save *p);
+const Task *driverTask(const Save *p, int quest);
+const char *driverHint(const Save *p, int quest);
+const char *driverAsk(Game *g, int site);
+const char *driverSupper(Game *g);
+void openCart(Game *g);
+void openNotebook(Game *g, int skill);
+void escortStep(Game *g, Cmd c);
+void loadSupper(Game *g);
+void steerCart(Game *g, Cmd c);
+void underCover(Game *g, unsigned hit);
+bool showSweep(const Game *g);
+void lessonInput(Game *g, unsigned hit);
+bool cartReady(const Save *p, int skill);
+int cartGuard(const Game *g);
+int cartStride(const Save *p);
+int cartHand(const Game *g);
+bool boatWindow(const Game *g, int skill);
+bool riderTaught(const Save *p, int skill);
+const char *learnFrom(const Save *p, int skill);
+void landSupper(Game *g, bool won);
+void cartNote(Game *g, int message);
+
+int watchSkill(const Save *p, int n);
+int watchTrust(const Save *p);
+int distinction(const Save *p);
+const char *watchTitle(const Save *p, int title);
+bool trainedFor(const Save *p, int skill);
 bool validYard(const Save *p);
 const Chapter *yardChapter(const Save *p);
 const Task *yardTask(const Save *p, int quest);

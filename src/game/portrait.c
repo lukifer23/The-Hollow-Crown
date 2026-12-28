@@ -136,6 +136,10 @@ void portraitInput(Game *g, Cmd c) {
             takeArm(g);
         return;
     }
+    if (h == SPRINT && q->tab == PORTRAIT_SKILLS && !q->spare) {
+        openNotebook(g, q->row);
+        return;
+    }
     int tab = !!(h & R) - !!(h & L), d = !!(h & DOWN) - !!(h & UP);
     if (tab) {
         resetView(g, (q->tab + PORTRAIT_TABS + tab) % PORTRAIT_TABS, q->spare);

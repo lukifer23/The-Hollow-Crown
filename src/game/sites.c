@@ -1200,6 +1200,7 @@ const Site sites[SITES] = {
     [TIN_BUN] = {FIELD, -14.6f, -3.6f, 0xffad53, "The traveling fair  /  Brindlewick", ""},
     [TIN_ECHO] = {BELLBOUGH, -4.f, 17.f, 0xffad53, "The traveling fair  /  Bellbough", ""},
     [HAMMER_TREAD] = {DRILL_YARD, -5.64f, 4.67f, 0xffa174, "The second hammer", ""},
+    [SOUP_CART] = {DRILL_YARD, 6.39f, -4.1f, 0xffcb58, "The soup cart   /   Watch walk", ""},
     [YARD_POST] = {DRILL_YARD, 0, -4.35f, 0xffce56, "Dot's trials   /   Start here", ""},
     [YARD_FORGE] = {DRILL_YARD, -6.27f, -.86f, 0x94ddfa, "Fit a guard to Sunsteel", ""},
     [YARD_BELL] = {DRILL_YARD, 0, 6.72f, 0xffbf68, "The two-handled bell", ""},
@@ -2129,6 +2130,8 @@ Site liveSite(const Game *g, int id) {
     static const char *const within[PARLORS] = {"Into the white windmill", "Into the Sock Mill", "Into the Crumb Bakery", "Into the lute maker's", "Into Raincoat Row", "Into the bookbinder's",
                                                 "Into the Three Buckets", "Into the Knock-Knock House"};
     Site s = siteNow(g, id);
+    if (g && id == HOLD_STOVE && nextBowl(g->p.convoy))
+        s.name = "Set out the spare bowl";
     if (g && id == DROVE_SIGN && (g->p.drove & DROVE_HEARD))
         s.name = g->p.drove & (DROVE_PIN | DROVE_SILENT) ? "The Tooth Gate" : "Go in   /   Danger past gold";
     if (g && id == HERD_GATE && (g->p.drove & (DROVE_PIN | DROVE_SILENT)))

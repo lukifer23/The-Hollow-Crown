@@ -366,6 +366,10 @@ static void menu(Game *g, Cmd c) {
         braidInput(g, c);
         return;
     }
+    if (g->page == ESCORT_PAGE) {
+        escortStep(g, c);
+        return;
+    }
     if (g->page == YARD_PAGE) {
         yardInput(g, c);
         return;
@@ -1320,6 +1324,7 @@ bool onActionFloor(const Game *g) {
            (g->page == WORKSHOP &&
             (g->bench.mode == FLOOR_FIGHT || g->bench.mode == FLOOR_ROUTE)) ||
            (g->page == MILL_PAGE && g->mill.mode == MILL_DUEL) ||
+           (g->page == ESCORT_PAGE && g->escort.mode == CART_WALK) ||
            (g->page == YARD_PAGE && g->yard.mode == YARD_FLOOR);
 }
 
@@ -1349,6 +1354,8 @@ void controllerAway(Game *g) {
             passageInput(g, (Cmd){.hit = START});
         else if (g->page == THURSDAY)
             midwayInput(g, (Cmd){.hit = START});
+        else if (g->page == ESCORT_PAGE)
+            g->escort.mode = CART_REST;
         else if (g->page == YARD_PAGE)
             g->yard.mode = YARD_PAUSE;
         else if (g->page == MILL_PAGE)

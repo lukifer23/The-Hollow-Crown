@@ -49,7 +49,8 @@ static void myCoat(const Game *g, const Save *p) {
     char name[NAME_LETTERS + 1];
     travelerName(p, name);
     label(269, 77, 1, GOLD, "%s", *name ? name : "My traveler");
-    label(269, 118, 0, TEAL, "%s", *rankName(p) ? rankName(p) : "Traveler of Avarra");
+    label(269, 118, 0, TEAL, "%s", distinction(p) ? watchTitle(p, distinction(p)) :
+          *rankName(p) ? rankName(p) : "Traveler of Avarra");
     seam(151);
     label(269, 165, 0, CREAM, "Level %d", travelerLevel(p));
     label(455, 165, 0, CREAM, "%d XP", p->xp);
@@ -253,7 +254,8 @@ void showPortrait(const Game *g) {
         break;
     case PORTRAIT_SKILLS:
         trainingCard(q, p);
-        action = q->detail ? "A   Back to practice" : "Up / Down   Skill    A   Sunmark";
+        action = q->spare ? "Y   Return to your lessons" :
+                 q->detail ? "A  Back     L2  Lessons" : "Up / Down   A  Mark   L2  Lessons";
         break;
     case PORTRAIT_MAGIC:
         magicCard(q, p);

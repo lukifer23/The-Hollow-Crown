@@ -52,6 +52,7 @@ const char *questTitle(int i) {
         [Q_AUDIENCE] = "The Audience",
         [Q_WHEEL] = "The Wheel That Went Ahead",
         [Q_TEETH] = "The Tooth Gate",
+        [Q_DRIVER] = "The Driver's Supper",
         [Q_LID] = "One More Setting",
         [Q_WATCHFIRE] = "The Last Watchfire",
         [Q_WINTER] = "The House of Winter",
@@ -220,6 +221,8 @@ static const Task *storyStep(const Game *g, int quest) {
     if (p->area == DRILL_YARD) {
         if (quest == Q_HAMMER && !completed(p, quest))
             return hammerTask(p, quest);
+        if (quest == Q_DRIVER && !completed(p, quest))
+            return driverTask(p, quest);
         if (quest == Q_TRIALS && !completed(p, quest))
             return yardTask(p, quest);
         return roadTo(DRILL_YARD, OWLHOLD);

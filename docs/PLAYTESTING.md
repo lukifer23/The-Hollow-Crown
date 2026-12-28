@@ -65,6 +65,8 @@ For a report, keep the build, broad starting point, first attempt, specific obst
 
 ## On the living roads
 
+Try **“Could you bring everybody supper?”** With the yard open, let the traveler choose how. If they return with a stamp, notice whether they recognize which stop is next, where to leave the last bowl and how to change boats or put a title away. Trying the other way is a choice.
+
 Try **“Can you show me who’s out with you?”** Later ask **“Could you try the bow, then put your sword back on?”** Let the player choose a route. Watch for the Pause shortcut, the difference between trying and wearing, and whether a saved spare still makes sense on return. [Recorded example](gallery/portrait.md). Unaided use remains open.
 
 Try **“Can you help Len get some sleep?”** at the first bell. Watch for the red sign, whether the player can tell where danger starts and which way they choose. On a separate visit, a willing action player can show how to avoid a shot or escape. After a break, see if either player remembers where the flock went. [Both paths](guide/wheel.md#the-tooth-gate) await an independent walk.

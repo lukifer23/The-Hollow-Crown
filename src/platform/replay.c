@@ -159,6 +159,20 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == FIELD && s.xp == 80 && !s.gold && s.flags == (HEARD | ARMED) && s.weapon == SWORD &&
                s.drove == (DROVE_HEARD | DROVE_SILENT | DROVE_OPEN) &&
                p->drove == s.drove && s.tracked == Q_BELL && completed(&s, Q_TEETH) && valid(p);
+    if (!strcmp(name, "scull"))
+        return s.area == FIELD && s.xp == 234 && !s.flags && !s.weapon && !s.gold &&
+               s.tracked == Q_DRIVER && completed(&s, Q_LIGHT) && completed(&s, Q_DRIVER) &&
+               s.trials == YARD_ENTERED && s.convoy == p->convoy &&
+               s.convoy == (DRIVER_NOTE | DRIVER_CUP | 7 * (BLUE_ROAD | RED_ROAD | BLUE_SMOOTH | RED_SMOOTH) |
+                            5 * (PAPER_TRY | CART_SKILL) | DRIVER_TITLE * WORN_TITLE) &&
+               metBefore(&s, SMITH) && !memcmp(s.conversations, p->conversations, sizeof s.conversations) &&
+               valid(p);
+    if (!strcmp(name, "pennant"))
+        return s.area == OWLHOLD && s.xp == 234 && !s.weapon && !s.flags && !s.gold &&
+               s.tracked == Q_DRIVER && completed(&s, Q_LIGHT) && completed(&s, Q_DRIVER) &&
+               s.trials == YARD_ENTERED && s.convoy == p->convoy &&
+               s.convoy == (DRIVER_NOTE | DRIVER_CUP | 7 * BLUE_ROAD | 7 * BLUE_SMOOTH |
+                            PAPER_TRY | CART_SKILL | WORN_TITLE) && valid(p);
     if (!strcmp(name, "portrait")) {
         Save other;
         return !g->slot && load(1, &other) == SLOT_READY && valid(&other) && !other.weapon &&
@@ -720,15 +734,16 @@ bool verifyRun(const Game *g, const char *name) {
     if (!strcmp(name, "odyssey"))
         // The breakfast sunrise advances the roost and clears today's fetch.
         return !(s.hop & BROUGHT_ONE) && research(&s, LEAF_VESPER) == FIELD_NOTE && research(&s, LEAF_PENNY) == FIELD_NOTE &&
-               s.area == FIELD && s.roost == p->roost && s.roostRoom == p->roostRoom &&
+               s.area == OWLHOLD && s.roost == p->roost && s.roostRoom == p->roostRoom &&
                completed(&s, Q_ROOST) && (roostStays(&s) & 3) == 3 &&
                roostGuest(&s) == KIND_PARCEL && s.sunrises == 19 && !roostTray(&s) && completed(&s, Q_PEAK) &&
                s.post == POST_BITS && s.warm == WARM_BITS && s.kinds == KIND_BITS && s.winds == p->winds && s.winds & WINDS_TOLD && s.peak == p->peak && s.peak & PEAK_TOLD &&
                s.loft == p->loft && completed(&s, Q_CROSS) && s.loft & GOLD_THREAD && s.shuttleTime &&
                s.gooseTime && s.gooseTime == p->gooseTime && s.shuttleTime == p->shuttleTime && s.hop == p->hop &&
                // Breakfast once. Nub's news and sky are in the totals below.
-               // Flock, first serving, cart delivery, a lower course, an upper watch and the oath.
-               s.xp == 70 + 55 + 70 + 55 + 90 + 180 +
+               // Three stamps and one serving, then the flock, first serving, cart,
+               // a lower course, an upper watch and the oath.
+               s.xp == 3 * 30 + 80 + 70 + 55 + 70 + 55 + 90 + 180 +
                    // Answer, four bells and Malka's key.
                    20 + 60 + 55 +
                    // Model, load and the repair the street will keep.
@@ -788,8 +803,11 @@ bool verifyRun(const Game *g, const char *name) {
                               SPARE_TOOTH | LAMP_GARDEN | TAVI_SAT | LENS_FOUND | LENS_SET | GARDEN_SHOOT |
                               GARDEN_STORY | GARDEN_PLUM | 11u * CUP_LEVEL) &&
                s.passage == p->passage && completed(&s,Q_VOYAGE) && !(s.passage & (BOW_COMPASS | WATCH_STAR)) &&
-               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 12082 &&
-               s.tracked == Q_TEETH && s.drove == (DROVE_HEARD | DROVE_SILENT | DROVE_OPEN) &&
+               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 12252 &&
+               s.tracked == Q_DRIVER && s.convoy == p->convoy && completed(&s, Q_DRIVER) &&
+               s.convoy == (DRIVER_NOTE | DRIVER_CUP | FINISHED_ON_GUARD | 7 * RED_ROAD | 7 * RED_SMOOTH |
+                            CART_SKILL << BLADES | CART_SKILL << SORCERY) &&
+               s.drove == (DROVE_HEARD | DROVE_SILENT | DROVE_OPEN) &&
                s.drove == p->drove && completed(&s, Q_TEETH) &&
                s.lid == (PIP_DESIGN | EXTRA_LID | LID_LEVEL | MARN_FED) &&
                s.lid == p->lid && completed(&s, Q_LID) &&

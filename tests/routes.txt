@@ -151,3 +151,5 @@ duckling
 whistle
 hurdle
 portrait
+pennant
+scull

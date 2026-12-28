@@ -44,7 +44,10 @@ check-sharing: build/direct build/observed build/twice build/fullview trace
 # and retain opportunistic scheduling. Each check owns its dependencies
 # either way, so -k can still report independent failures.
 .PHONY: .WAIT
-release_inputs := check-words check-folio check-board trace check-reading check-native tekko build/arm-test build/arm-soundcheck desktop build/fullview build/jerks build/twice build/sights
+# A queued group with an unlinked regions test can be overtaken even
+# when it is first in line. Prelink the four ARM capacity executables
+# alongside arm-test. matrix-inputs points back to the same trace.
+release_inputs := check-words check-folio check-board trace check-reading check-native tekko build/arm-test build/arm-soundcheck $(arm_capacity_inputs) desktop build/fullview build/jerks build/twice build/sights
 check-release: $(release_inputs) .WAIT $(release_checks)
 # Check print width as soon as the illustrated pages exist. Give camera
 # checks their own result so a bad greeting cannot skip the word review.

@@ -303,7 +303,6 @@ void owlholdWalk(bool returning) {
         go(-5.6f, -4.2f);
         go(-7.3f, -1.5f);
         look(-8.3f, -1.5f, .05f);
-        g.p.hp = 71;
         press(A);
         assert(g.page == TALK && g.p.hp == 100);
         mark("potatoSoup");
@@ -626,6 +625,12 @@ void owlholdChecks(void) {
     assert(holdVisit(&t, BROCK) && completed(&t.p, Q_LIGHT) && t.p.xp == 64);
     t.save = 0;
     assert(holdVisit(&t, BROCK) && t.p.xp == 64 && !t.save && holdVisit(&t, DOT) && t.save);
+    // A recorded walk must use only its actual controls. Exercise
+    // recovery from an injury separately, through the same stove.
+    t.p.hp = 71;
+    t.energy = 53;
+    t.mana = 31;
+    assert(holdVisit(&t, HOLD_STOVE) && t.p.hp == 100 && t.energy == 100 && t.mana == 100);
     assert(!holdVisit(&t, HOLD_OUT) && t.p.area == BELLBOUGH && visitingSite(&t) == BROCK);
     assert(visitGoal(&t.p, BROCK)->site == HOLD_DOOR && visitGoal(&t.p, DOT)->site == HOLD_DOOR);
     t.p.area = OWLHOLD;

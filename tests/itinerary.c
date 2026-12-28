@@ -1,6 +1,6 @@
 // Sharing belongs to the test driver. Never resume a similar-looking
 // game from a catalog of saves, another build or an earlier invocation.
-#include "pilot.h"
+#include "charge.h"
 #include "itinerary.h"
 #include "bankcopy.h"
 #include <stdlib.h>

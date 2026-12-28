@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [For whoever drove](gallery/watch-walk.md) | A quiet turn, a false swing and a flag in the soup |
 | [Room for a dragon](gallery/portrait.md) | Four friends, a spare sword and an arrow through a shepherd’s guard |
 | [What was I doing?](gallery/compass.md) | A detour to find Reed, a farm, a ticket and a choice of guides |
 | [A window above the ropes](gallery/audience.md) | Finding two friends, Veska’s question and the high walk in motion |

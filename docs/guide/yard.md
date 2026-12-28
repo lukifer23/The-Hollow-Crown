@@ -6,6 +6,8 @@ Look for Dot’s notice after earning the knitted owl. Go through the door on th
 
 ![The new notice on the board](../shots/yard/dotNeedsAHand.png)
 
+See the flag in the pot on your right? Dot also needs a hand with [the driver’s supper](watch-walk.md). Either trip can come first.
+
 ## Bring a lamp across
 
 At the gold mark, pick the first crossing. **A** gives you a bridge and **X** gives you a padded sword. On the next crossing you can choose again. You can even go back for the other stamp.

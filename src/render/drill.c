@@ -318,7 +318,7 @@ static void onTheFloor(const Game *g, int who,V pos,float face) {
     ++stats.actors;
     if (g->yard.mode==YARD_RETURN)
         contact(DRILL_YARD,pos.x,pos.z,.289f,.238f,115);
-    else if (g->yard.bout)
+    else if (g->yard.bout || g->page == ESCORT_PAGE)
         contact(DRILL_YARD,pos.x,pos.z,.46f,.38f,150);
     else
         floorDiamond(pos.x,pos.y+.071f,pos.z,.393f,.312f,NIGHT_BEAM);
@@ -336,12 +336,22 @@ static void onTheFloor(const Game *g, int who,V pos,float face) {
     if(own)
         actor.p.stitching=p->stitching;
     actor.yard=g->yard;
+    if (g->page == ESCORT_PAGE) {
+        const Escort *e = &g->escort;
+        actor.yard = (Yard){.mode=YARD_FLOOR, .bout=true, .blocking=e->guard || e->propped,
+                            .swing=e->swing, .stun=e->sting, .stride=e->moving ? .84f : .0f,
+                            .pace=e->age*.44f, .fit=swordGrip(p), .time=g->poseTime};
+    }
     actor.yard.actor=who;
     actor.opt=g->opt;
-    actor.poseTime=g->yard.time;
+    actor.poseTime=actor.yard.time;
     actor.tick=g->tick;
     traveler(&actor,pos,face);
 }
+void escortPerson(const Game *g, V pos, float face) {
+    onTheFloor(g, 2, pos, face);
+}
+
 static void mat(const Game *g) {
     const Yard *y=&g->yard;
     const YardRival *r=y->rival+y->active;
@@ -361,6 +371,7 @@ static void mat(const Game *g) {
 }
 void drillHall(const Game *g) {
     ++stats.actors;
+    supperCart(7.66f, -4.1f, 0, 1);
     visitor(g,DOT,(V){-1.574f,.02f,-4.631f},.64f,3.11f,false);
     handles(0,false);
     bench(g,g->p.trials/FITTING & 3);
@@ -368,6 +379,22 @@ void drillHall(const Game *g) {
         hammerRail(g);
 }
 bool drillCamera(const Game *g) {
+    if (g->page == ESCORT_PAGE && g->p.area == DRILL_YARD && !g->escort.portrait) {
+        if (g->escort.mode >= CART_WALK && g->escort.mode <= CART_RESULT) {
+            if (g->escort.armed) {
+                float z = cartPosition(&g->escort);
+                frameYard((V){0,8.59f,z-5.97f},(V){0,.46f,z-.68f});
+            } else
+                frameYard((V){0,9.46f,-4.42f},(V){0,.26f,-.81f});
+            escortScene(g);
+        } else {
+            frameYard((V){4.35f,2.717f,-6.02f},(V){7.6f,1.1f,-4.01f});
+            supperCart(7.66f, -4.1f, 0, 1);
+        }
+        handles(0,false);
+        bench(g, swordGrip(&g->p));
+        return true;
+    }
     if (g->page!=YARD_PAGE || g->p.area!=DRILL_YARD)
         return false;
     const Yard *y=&g->yard;

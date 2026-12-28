@@ -183,6 +183,7 @@ static void compare(const Save *p, const Save back) {
     CHECK(riverCase);
     CHECK(minuteCase);
     CHECK(trials);
+    CHECK(convoy);
     CHECK(braid);
     CHECK(thirdCup);
     CHECK(curtain);

@@ -10,6 +10,7 @@
 typedef struct { int x, y, w, h; char text[128]; } Piece;
 static Piece ink[72];
 static int used, layouts;
+static Piece holder;
 static void inside(int x, int y, int w, int h) {
     assert(x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= 640 && y + h <= 480);
 }
@@ -17,6 +18,13 @@ static void place(int x, int y, int w, int h, const char *text) {
     inside(x, y, w, h);
     int l = y < 60 || y > 405 ? 14 : x < 250 ? 10 : 258;
     int r = y < 60 || y > 405 ? 626 : x < 250 ? 250 : 622;
+    if (holder.w) {
+        l = holder.x + 4;
+        r = holder.x + holder.w - 4;
+        if (y < holder.y || y + h > holder.y + holder.h)
+            fprintf(stderr,"Vertical spill at %d for %s within %d..%d\n",y,text,holder.y,holder.y+holder.h);
+        assert(y >= holder.y && y + h <= holder.y + holder.h);
+    }
     if (x < l || x + w > r)
         fprintf(stderr, "At %d,%d width %d outside %d..%d: %s\n", x, y, w, l, r, text);
     assert(x >= l && x + w <= r);
@@ -58,7 +66,7 @@ static void stamp(int x, int y, int w, int id, Color color) {
     (void)color;
     place(x, y, w, w, "symbol");
 }
-#define rect(x,y,w,h,c,a) inside(x,y,w,h)
+#define rect(x,y,w,h,c,a) ((void)(c), (void)(a), inside(x,y,w,h))
 #define panel inside
 #define label fitWords
 #define icon stamp
@@ -66,6 +74,15 @@ static void stamp(int x, int y, int w, int id, Color color) {
 #define showPortrait readPortrait
 #include "../src/render/lookingglass.c"
 #undef showPortrait
+#undef panel
+static void paperPanel(int x, int y, int w, int h) {
+    inside(x,y,w,h);
+    holder = (Piece){.x=x, .y=y, .w=w, .h=h};
+}
+#define panel paperPanel
+#define escortPanel readEscort
+#include "../src/render/boats.c"
+#undef escortPanel
 #undef paragraph
 #undef icon
 #undef label
@@ -91,6 +108,57 @@ static void readBoth(Game *g, int tab, int n) {
                 layouts++;
             }
         }
+}
+static void atCart(Game *g) {
+    used = 0;
+    readEscort(g);
+    holder = (Piece){0};
+    assert(used > 0);
+    ++layouts;
+}
+
+static void cartWidths(void) {
+    Game g = {.page = ESCORT_PAGE};
+    Escort *e = &g.escort;
+    for (int i = 0; i < SKILL_COUNT; ++i) {
+        e->skill = i;
+        e->mode = CART_LEAVES;
+        atCart(&g);
+        g.p.convoy = (PAPER_TRY | CART_SKILL) << i;
+        atCart(&g);
+        for (int n = 0; n < 2; ++n) {
+            e->exercise = n;
+            e->mode = CART_LESSON;
+            e->message = CART_RETRY;
+            atCart(&g);
+        }
+        e->message = 0;
+        e->mode = CART_LEARNED;
+        atCart(&g);
+        e->mode = CART_NAMES;
+        e->title = i + 1;
+        atCart(&g);
+    }
+    for (int n = 0; n < 4; ++n) {
+        g.p.convoy = DRIVER_NOTE | (BLUE_ROAD | RED_ROAD | RED_SMOOTH) * ((1 << n) - 1);
+        for (int mode = CART_WELCOME; mode <= CART_RESULT; ++mode)
+            for (int j = 0; j < 3; ++j) {
+                *e = (Escort){.leg = n % WATCH_LEGS, .mode = mode, .choice = j, .armed = j == 1,
+                             .length = 40, .connects = 4, .hurts = n, .first = true, .won = j != 2};
+                if (mode != CART_WALK)
+                    atCart(&g);
+                else if (e->armed)
+                    for (int phase = APPROACH_CART; phase <= SALUTE_STEP; ++phase) {
+                        e->phase = phase;
+                        atCart(&g);
+                    }
+                else
+                    for (int r = 0; r < watchTurns(e->leg); ++r) {
+                        e->turn = r;
+                        atCart(&g);
+                    }
+            }
+    }
 }
 void portraitWidths(void) {
     Game g = {.page=PORTRAIT_PAGE};
@@ -143,5 +211,6 @@ void portraitWidths(void) {
     readBoth(&g, PORTRAIT_SKILLS, SKILL_COUNT);
     readBoth(&g, PORTRAIT_ROAD, 5);
     readBoth(&g, PORTRAIT_SELF, sittingCount(p));
+    cartWidths();
     printf("PASS portrait pages, two sizes of text, %d layouts\n", layouts);
 }

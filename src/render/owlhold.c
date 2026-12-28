@@ -641,6 +641,21 @@ static void lastSock(const Game *g) {
 }
 void holdScene(const Game *g) {
     const Save *p = &g->p;
+    if (p->convoy & DRIVER_CUP) {
+        // A little side shelf at the end of the rug, in sight of
+        // arrivals from the yard. Keep the bowl over the hearthstone.
+        box3(-8.496f, .932f, .573f, .311f, .104f, .278f, OAKEN);
+        limb((V){-8.535f, .42f, .53f}, (V){-8.31f, .931f, .65f}, .061f, .052f, 5, OAKEN);
+        taper(-8.349f, 1.038f, .659f, .117f, .177f, .189f, 10, 0x238e9c);
+        taper(-8.349f, 1.226f, .659f, .177f, .182f, .041f, 10, PALE);
+        taper(-8.349f, 1.267f, .659f, .154f, .154f, .012f, 10, 0xffc453);
+        limb((V){-8.351f, 1.273f, .674f}, (V){-8.456f, 2.06f, .668f}, .021f, .019f, 5, OAKEN);
+        // The tip looks along the shelf, broadside to the approach.
+        V top = {-8.456f, 2.06f, .668f}, bottom = {-8.413f, 1.75f, .668f};
+        V tip = {-8.829f, 1.94f, .965f}, hem = {-8.568f, 1.876f, .779f};
+        tri(top, bottom, hem, LAMPLIGHT);
+        tri(top, hem, tip, 0xff672c);
+    }
     if (yardOpen(p))
         drillDoor();
     lastSock(g);

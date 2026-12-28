@@ -2,6 +2,8 @@
 
 **Three hundred years without the sun. This morning it rose.** You have time to find out why. You also have time to follow that sheep.
 
+**What have I learned?** Open [Paper boats](guide/watch-walk.md#paper-boats) on your Mastery page. Try a trick, wear a title or carry supper through Owlhold’s practice yard.
+
 **What am I wearing?** Press **Start → L2** for [The Traveler’s Portrait](guide/hammer.md#the-travelers-portrait). Try your other weapons, revisit a lesson or take a closer look at a friend.
 
 **Back after a while?** Try **Start → R2**. [What was I doing?](guide/starting.md#lost-your-place) can remind you of a trip, point out the next step or leave you to wander.

@@ -12,7 +12,7 @@ Press **Start**, then **L2**. Turn with the **right stick**. **L1** and **R1** t
 
 * **Traveler** shows what you’re wearing and who’s out with you. Use **Up/Down** to bring a friend round. Press **A** for a closer look.
 * **Gear** lets you try on weapons. Pick one with **Up/Down**. If you have two of that kind, try **Left/Right**. Read **Now** and **Try** side by side. A long draw can give you more reach than a quick shot. **A** asks if you’d like to switch. Press **B** to cancel or **A** again to equip. You keep both. Find a quiet spot first.
-* **Mastery** shows what to practice. Pick a skill and press **A** to read about its [Sunmark](skills.md).
+* **Mastery** shows what to practice. Pick a skill and press **A** to read about its [Sunmark](skills.md). Press **L2** to try a [paper boat](watch-walk.md#paper-boats) or wear a title.
 * **Magic** can point you to a lesson. Once you know the spell, press **A** for another hint.
 * **Honors** counts some of the things you’ve done. Try **A** on the little fish.
 

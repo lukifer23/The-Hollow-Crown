@@ -288,6 +288,7 @@ void interact(Game *g, int i) {
                                : i < BIG_DOOR  ? skyVisit(g, i)
                                : i < STIR_POT  ? petsVisit(g, i)
                                : i == STIR_POT ? (openPot(g), NULL)
+                                               : i == SOUP_CART ? (openCart(g), NULL)
                                                : i >= DROVE_SIGN ? droveVisit(g, i)
                                                : i >= DUCK_PRESS ? lidVisit(g, i)
                                                : i >= JEMIMA_CART ? wheelVisit(g, i)

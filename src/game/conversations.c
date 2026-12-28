@@ -50,6 +50,12 @@ const char *talkHeading(const Game *g) {
 // Evidence is permanent. No topic can depend on the hour, current clothes,
 // position or an item that could disappear after the conversation.
 enum {
+    SHOW_BLADES,
+    SHOW_ARCHERY,
+    SHOW_SORCERY,
+    SHOW_DEFENSE,
+    SHOW_EXPLORING,
+    SHOW_CRAFT,
     MADE_PIPES,
     ANYTIME,
     SAW_SLEDGE,
@@ -285,6 +291,12 @@ StoryPages savedLeads(const Save *p) {
 
 static bool happened(const Save *p, int evidence) {
     switch (evidence) {
+    case SHOW_BLADES: return trainedFor(p, BLADES);
+    case SHOW_ARCHERY: return trainedFor(p, ARCHERY);
+    case SHOW_SORCERY: return trainedFor(p, SORCERY);
+    case SHOW_DEFENSE: return trainedFor(p, DEFENSE);
+    case SHOW_EXPLORING: return trainedFor(p, EXPLORING);
+    case SHOW_CRAFT: return trainedFor(p, CRAFT);
     case RAFT_SAILS:
         return p->coast & TOLD_MARRAM;
     case LID_OFF:

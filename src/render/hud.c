@@ -646,6 +646,9 @@ void hud(Game *g) {
     case GREEN_PAGE:
         greenPanel(g);
         break;
+    case ESCORT_PAGE:
+        escortPanel(g);
+        break;
     case YARD_PAGE:
         yardPanel(g);
         break;

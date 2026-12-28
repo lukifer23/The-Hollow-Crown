@@ -11,6 +11,8 @@ static const Later stories[] = {
         "A page with one word on it. 'DRAGON.' And on the back: 'There's more to it than that. Come and see me?   - Ivi'"},
     [Q_WINDS - Q_POST] = {windsOpen, windChapter, windTask, windHint, windAsk, offsetof(Save, winds),
         "A forecast, crossed out, and crossed out again. At the bottom it says, 'STUCK. Come and see me. Bring wings.   - Izzy'"},
+    [Q_DRIVER - Q_POST] = {yardOpen, driverChapter, driverTask, driverHint, driverAsk, offsetof(Save, convoy),
+        "There's a small wet flag in the envelope. 'Will you come and help with supper? Wear your thickest socks.   - Dot'"},
     [Q_TEETH - Q_POST] = {droveOpen, droveChapter, droveTask, droveHint, droveAsk, offsetof(Save, drove),
         "A blade of grass folded into a whistle. 'Please listen. Is that a wolf?   - Len'"},
     [Q_LID - Q_POST] = {lidOpen, lidChapter, lidTask, lidHint, lidAsk, offsetof(Save, lid),
@@ -115,6 +117,7 @@ int laterFirst(const Save *p, int id) {
         case Q_CURTAIN: return Q_KEEPER;
         case Q_THIRD: return Q_TERN;
         case Q_POCKETS: return Q_BELL;
+        case Q_DRIVER:
         case Q_TRIALS: return Q_LIGHT;
         case Q_MINUTE: return Q_CITY;
         case Q_CASE: return Q_BELL;
@@ -126,6 +129,8 @@ int laterFirst(const Save *p, int id) {
     return id == Q_POST ? postFirst(p) : id;
 }
 bool laterBegun(const Save *p, int quest) {
+    if (quest == Q_DRIVER) // A paper lesson need not start the supper walk.
+        return p->convoy & DRIVER_NOTE;
     if (quest == Q_WHEEL) // Listening to the hedge needn't give away the cart.
         return p->wheel & (MET_JEMIMA | BENT_RUSH | HEARD_SPIN | RIM_KIND);
     if (quest == Q_WATCHFIRE)

@@ -2,6 +2,8 @@
 // underscore are junctions, not packaged journeys. Keep separate calls
 // when even one argument differs. The order also bounds recursion.
 LEG(owlhold, start, owlholdWalk(false))
+LEG(pennant, owlhold, driverWalk(false))
+LEG(scull, pennant, scullWalk())
 LEG(march, owlhold, marchWalk(false))
 LEG(yard, owlhold, yardWalk(true))
 LEG(eightdoors, owlhold, parlorWalk())

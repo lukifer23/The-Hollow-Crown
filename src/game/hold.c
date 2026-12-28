@@ -336,8 +336,7 @@ const char *holdVisit(Game *g, int site) {
         p->hp = 100;
         g->mana = g->energy = 100;
         g->sound = RUSTLE;
-        line = "Potato soup under a big stone owl. Dot has stuck a flag in yours. Health, stamina "
-               "and mana restored.";
+        line = driverSupper(g);
         break;
     case ROAD_LAMP:
         if (p->hold & ROAD_OPEN) {

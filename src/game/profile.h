@@ -277,6 +277,7 @@ typedef struct {
     unsigned curtain; // The theater under Osier
     unsigned braid; // Pockets, the finder’s loop and how the party walks
     unsigned trials; // Owlhold crossings, bouts and the interchangeable fitting
+    unsigned convoy; // Supper walk, lessons and chosen distinction. See convoy.h.
     unsigned minuteCase; // The clock key, lamp, cloth and tea at the west window
     unsigned riverCase; // Clues, comparisons and what became of the little river
     unsigned night; // Six replies and the last entry in the riders' log

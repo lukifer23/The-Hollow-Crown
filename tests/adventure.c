@@ -508,6 +508,7 @@ static void (*const checks[])(void) = {
     wheelChecks,
     settingChecks,
     watchChecks,
+    driverChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -1030,6 +1031,15 @@ int main(int argc, char **argv) {
             assert(samePages(finishedStories(&g.p), firstPages(72)));
         }
         return 0;
+    } else if (!strcmp(argv[2], "readBoat")) {
+        Save passenger;
+        assert(load(0, &passenger) == SLOT_READY && valid(&passenger));
+        assert(passenger.xp == 890 && passenger.palace == 0x1bc02eb && !passenger.whiteTrip &&
+               passenger.convoy == (PAPER_TRY | CART_SKILL | WORN_TITLE) &&
+               !laterBegun(&passenger, Q_DRIVER) && !yardOpen(&passenger));
+        assert(riderTaught(&passenger, BLADES) && watchSkill(&passenger, 0) == BLADES &&
+               watchSkill(&passenger, 1) < 0 && distinction(&passenger) == BLADES + 1);
+        return 0;
     } else if (!strcmp(argv[2], "readGateNote")) {
         Save warning;
         assert(load(0, &warning) == SLOT_READY && warning.drove == DROVE_HEARD);
@@ -1072,7 +1082,7 @@ int main(int argc, char **argv) {
         assert(g.p.audience == 0x1169639 && g.p.palace == 0x1bc02eb);
         assert(practiceOpen(&g.p) && completed(&g.p, Q_WINTER) && !completed(&g.p, Q_WATCHFIRE));
         assert(!g.p.watchfire && !g.p.whiteTrip && !g.p.lastTrip);
-        assert(!g.p.guideChoice && !g.p.followFriend);
+        assert(!g.p.guideChoice && !g.p.followFriend && !g.p.convoy);
         if (recover)
             return 0;
         assert(writeSave(0, &g.p) && load(0, &g.p) == SLOT_READY);

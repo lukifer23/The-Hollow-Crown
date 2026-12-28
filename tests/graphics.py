@@ -1295,7 +1295,7 @@ red_house = house_views + ("malkaPoints armOfBrass useYourCuff restHere goldenVa
                            "winterGate beetleBoots orchardInWinter allEightyThree "
                            "bucketBill readTheRut aWheelAhead allEightyFour supperBill anotherDuck "
                            "billWest oneKnock placeRemembered underCanvas allEightyFive "
-                           "loudNight allEightySix lateCoat nextToCinder lookingBackHome coldHere lightHere "
+                           "loudNight allEightySix allEightySeven twoByRight guardDuty catchOar lateCoat nextToCinder lookingBackHome coldHere lightHere "
                            "lightAndSeed springHere sixFingers takeALook").split()
 walk_views = relay_views + ("queenOnTheWalk circleInThePane keeperOfTheLastFire herBareHand unlitPane "
                             "lightTheLoft boyAtTheSill whoseHouse fromTheAbbey showThePipe countAgain "
@@ -4235,6 +4235,37 @@ def check_flock(spring, ridge, book):
     print("PASS the pipe, the watch, two pastures and 86 stories")
 
 
+def check_cart(walk, guard, trip):
+    def pennant(r, g, b):
+        return r > 213 and 65 < g < 157 and b < 72
+
+    flag = (330, 159, 451, 315)
+    assert pixels_in(walk["lastPersonIn"], flag, pennant) < 30
+    least(walk, "byTheStove", flag, pennant, 320)
+    for name in ("aDryCrossing", "aCutSnare", "aPaperBoat"):
+        least(walk, name, (37, 420, 593, 466), new_metal, 1570)
+
+    # A feint and a heavy blow point to different posts. The frozen
+    # oar itself changes too, even when the tip is no longer on screen.
+    head = (165, 190, 273, 234)
+    least(guard, "coldTurn", head, crystal, 540)
+    assert pixels_in(guard["catchOar"], head, crystal) < 130
+    for marked, other, x in (("coldTurn", "catchOar", 287), ("catchOar", "coldTurn", 194)):
+        arrow = (x, 286, x + 65, 318)
+        least(guard, marked, arrow, new_metal, 237)
+        assert pixels_in(guard[other], arrow, new_metal) < 105
+    stars = (78, 210, 356, 250)
+    least(guard, "sixStars", stars, new_metal, 119)
+    assert pixels_in(guard["twoWaysBack"], stars, new_metal) < 35
+    for line in ("steelAndWool", "woolOnWheels"):
+        least(guard, line, (11, 413, 612, 473), crystal, 531)
+    assert guard["steelAndWool"].crop((36, 335, 608, 416)).tobytes() != \
+        guard["woolOnWheels"].crop((36, 335, 608, 416)).tobytes()
+    least(trip, "allEightySeven", (72, 302, 379, 339), new_metal, 764)
+    assert trip["allEightySeven"].tobytes() != trip["allEightySix"].tobytes()
+    print("PASS the driver's bowl, both watches, the ice, Talla and 87 stories")
+
+
 def check_sitting(new, trip, friends):
     # Check the rendered characters, not just their names. Pair the
     # empty and fitted plates so the painted scenery cannot pass alone.
@@ -4295,6 +4326,15 @@ new_sitting = capture(("littlestFrame newCoat twoEmptyHands oakHandle bowPlease 
                        "keepPracticing readEye aFirstHand oneMorning closerPlease aProfile noChanging tryTheString "
                        "shieldTurns throughWithSteel myOwnCoat stillMine").split(),
                       route="build/portrait.txt", index="build/portrait-points.txt", width=low_width, verify=True)
+cart_walk = capture(("oneBowlShort owlThreshold onTwoWheels extraBowl sixSpokes looseThread knifeHint aPaperBoat "
+                     "wornOrNot whichJourney quiltLesson aDryCrossing aCutSnare yardBend soupHalfway firstStamp "
+                     "threeWheels towardSoup lastPersonIn forWhoeverDrove byTheStove").split(),
+                    route="build/pennant.txt", index="build/pennant-points.txt", width=low_width, verify=True)
+cart_guard = capture(("soupSpilt oarRest fromTheCoat keepACup firstOar twoWaysBack coldTurn catchOar noTurnYet "
+                      "nextEnd cartReply secondCourse sixStars findTheForge atHerSide tallaLesson steelAndWool "
+                      "woolOnWheels").split(),
+                     route="build/scull.txt", index="build/scull-points.txt", width=low_width, verify=True)
+check_cart(cart_walk, cart_guard, red_rail)
 check_sitting(new_sitting, red_rail, pets)
 check_flock(spring_views, ridge_views, red_rail)
 check_supper(bowls, red_rail, day)

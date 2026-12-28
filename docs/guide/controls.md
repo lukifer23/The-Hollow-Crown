@@ -25,6 +25,7 @@ Select **New journey** and choose a cloak, hairstyle, hair color, skin tone and 
 | What shall I do next? | Click either stick | H |
 | Journal and pause | Select and Start separately | Tab and Escape |
 | [Grand Bestiary](../JOURNEY.md#the-grand-bestiary) | Select, Right twice, X | Tab, Right twice, X |
+| [Paper boats and titles](watch-walk.md#paper-boats) | On Mastery, L2. Try with A. Pack with X. Titles with Y. | On Mastery, Left Shift. E to try, X to pack, Space for titles. |
 | [Traveler’s Portrait](hammer.md#the-travelers-portrait) | Start, then L2 | Escape, then Left Shift |
 | What was I doing? | Start, then R2 | Escape, then C |
 | Story so far | Start, then Y | Escape, then Space |

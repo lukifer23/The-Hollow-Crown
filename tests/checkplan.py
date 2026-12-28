@@ -334,7 +334,7 @@ def test_queue():
         found = {}
         for line in result.stdout.splitlines():
             target, mark, rest = line.partition(":")
-            if mark and target in ("check-release", "check-package", "emulate", "check-arm-audio",
+            if mark and target in ("check-release", "check-package", "check-arm-capacity", "matrix-inputs", "emulate", "check-arm-audio",
                                    "check-sanitized", "check-nosy", "check-battered", "check-mash",
                                    "package", "check-native", "check-reading", "check-flashes", "check-pictures", "check-words", "check-folio",
                                    "check-faces", "check-board", "check-geometry", "check-core") and "=" not in rest:
@@ -350,6 +350,12 @@ def test_queue():
     # A late start for the ARM save matrix can strand a single
     # emulator at the end of a full rebuild. Keep it near the front.
     assert queue[gate+7] == "check-arm-capacity"
+    critical = ["build/arm-regions", "matrix-inputs", "build/arm-pages",
+                "build/arm-headroom", "build/arm-save-matrix"]
+    assert group["check-arm-capacity"] == solo["check-arm-capacity"] == critical
+    assert group["matrix-inputs"] == solo["matrix-inputs"] == ["trace"]
+    for edge in critical:
+        assert queue.count(edge) == 1 and queue.index(edge) < gate
     assert queue.index("check-battered") < queue.index("check-sanitized")
     for stage in ("check-reading", "check-native"):
         assert queue.count(stage) == 1 and queue.index(stage) < gate
@@ -369,7 +375,7 @@ def test_queue():
     assert queue.count("check-pictures") == 1 and not {"check-jerks", "check-presets"} & set(queue)
     assert set(group["check-pictures"]) == {"desktop", "trace", "build/fullview", "build/jerks"}
     assert group["check-arm-audio"] == ["build/arm-soundcheck"]
-    inputs = {item for target in first + ["check-faces", "check-arm-audio"] for item in group[target]}
+    inputs = {item for target in first + ["check-faces", "check-arm-audio", "check-arm-capacity"] for item in group[target]}
     assert queue[0] == "check-words" and group["check-words"] == []
     assert queue[1] == "check-folio" and set(group["check-folio"]) == {"build/fieldink.bin", "build/width.h"}
     assert queue[2] == "check-board" and group["check-board"] == ["build/flicker"]

@@ -112,7 +112,7 @@ echo "$6 ${10} $2" > "$LOG"
         run(wrong, 2)
     routes = ("adventure", "visor", "peak", "crosswinds", "roost", "nightpost", "casebook",
               "midnight", "yard", "pockets", "thirdcup", "footlights", "millrace", "hammer",
-              "thursday", "longtable", "tallrain", "sundrift", "trestle", "farstep", "buttonline", "pearleaf", "warmbrick", "pail", "duckling", "whistle", "hurdle")
+              "thursday", "longtable", "tallrain", "sundrift", "trestle", "farstep", "buttonline", "pearleaf", "warmbrick", "pail", "duckling", "whistle", "hurdle", "portrait", "pennant", "scull")
     for route in routes:
         name = "verify" if route == "adventure" else route
         command = run(name, via="launch.sh")

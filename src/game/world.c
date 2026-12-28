@@ -820,6 +820,7 @@ static const Fixture fixtures[] = {
     {DRILL_YARD, YARD_BELL, 0, 8.17f, 1.15f, .61f, 2.61f},
     {DRILL_YARD, YARD_BELL, -1.242f, 7.093f, .35f, .356f, .471f},
     {DRILL_YARD, YARD_BELL, 1.242f, 7.093f, .35f, .356f, .471f},
+    {DRILL_YARD, SOUP_CART, 7.66f, -4.1f, .646f, .73f, 1.45f},
     {DRILL_YARD, YARD_CARVING, 8, 1.84f, .54f, 1.23f, 3.4f},
     {WEST_ROOM, WEST_DESK, 0, 5.62f, 1.45f, .64f, 1.1f},
     {WEST_ROOM, WEST_BED, -5.21f, 2.84f, .92f, 1.9f, .9f},

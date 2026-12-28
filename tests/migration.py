@@ -173,6 +173,21 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
     broken += [(gate, n) for n in (0, 2, 5, 8, 15, 17, 19, 33, 39, 63)]
     broken += [(gate, 1, gate, 3), (gate, 1, bowl, 1)]
     future += [(gate, n) for n in (64, 65, 255, 0xffffffff)] + [(gate + 1, 1)]
+    # A folded boat and title alone must survive a restart. They must
+    # neither open the fort nor discover the cart. A reserved bit owns
+    # both banks until a reader that knows it is available.
+    cart_watch = 0x2000b7
+    lesson = (1 << 15) | (1 << 21) | (1 << 27)
+    aboard = signed(plain[:-4] + pack('<II', cart_watch, lesson))
+    b.write_bytes(aboard)
+    run(directory, 'readBoat')
+    assert a.read_bytes() == breakfast and b.read_bytes() == aboard
+    broken += [(cart_watch, v) for v in (0, 1, 2, 4, 8, 64, 512, 4096, 7 << 27,
+                                         (63 << 15) | (7 << 21), lesson | 1)]
+    broken += [(cart_watch, lesson, cart_watch, lesson), (cart_watch, lesson, gate, 1)]
+    future += [(cart_watch, v) for v in (1 << 30, lesson | 1 << 31, 0xffffffff)]
+    future.append((cart_watch + 1, 1))
+    print("PASS one boat in the older traveler's pack without a new story")
     for pairs in broken + future:
         bad = signed(plain[:-4] + pack('<' + 'I' * len(pairs), *pairs))
         b.write_bytes(bad)

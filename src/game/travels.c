@@ -107,6 +107,7 @@ void visitFrame(Game *g, double ms, bool ready) {
         (g->page == MILL_PAGE && g->mill.mode == MILL_HOLD) ||
         (g->page == GREEN_PAGE && g->green.mode == STAGE_STOP) ||
         (g->page == ROOT_RUN && g->leaf.state == FOLDED) ||
+        (g->page == ESCORT_PAGE && g->escort.mode == CART_REST) ||
         (g->page == YARD_PAGE && g->yard.mode == YARD_PAUSE) ||
         (g->page == RAIN_PAGE && g->rain.mode == RAIN_STOP) ||
         (g->page == SHIP_PAGE && g->helm.mode == SEA_STOP) ||
