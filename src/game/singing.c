@@ -200,6 +200,10 @@ void haulInput(Game *g, Cmd c) {
     Save *p = &g->p;
     unsigned h = c.hit;
     w->age = (w->age + 1) % 360000;
+    if (w->mode >= GOOSE_PICKUP) {
+        letterInput(g, h);
+        return;
+    }
     if (w->mode >= TURN_ENTRY) {
         harePostInput(g, h);
         return;

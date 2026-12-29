@@ -173,7 +173,11 @@ static void signFor(Game *t, bool east, bool corin, bool firstBell, bool coach) 
     assert(t->p.tracked == Q_BELL && goal(t)->site == TURN_HOME);
     for (int quest = 0; quest < QUEST_COUNT; ++quest) {
         int gate = questStep(t, quest)->site;
-        assert((gate == TURN_HOME || gate == TURN_FALLS) && t->p.area == HARES_TURN);
+        assert(t->p.area == HARES_TURN);
+        if (quest == Q_POSTSCRIPT)
+            assert(gate == GOOSE_TABLE);
+        else
+            assert(gate == TURN_HOME || gate == TURN_FALLS);
     }
     assert(strstr(lightVoice(&t->p, 1), coach ? "glass" : "supper"));
     assert(strstr(lightVoice(&t->p, 0), coach ? "coach" : "roof"));
@@ -275,5 +279,6 @@ void postRoadChecks(void) {
     leaveTheContest(&g);
     for (int i = 0; i < 16; ++i)
         signFor(&g, i & 1, i & 2, i & 4, i & 8);
+    lastPostChecks(&g);
     puts("PASS all survey words, 27 skies, 16 journeys, both gates and both stalls");
 }

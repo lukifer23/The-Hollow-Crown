@@ -11,7 +11,7 @@ static void triangle(int x, int y, int w, int h, Color color) {
     inkFace((Point){x - w, y + h}, (Point){x, y}, (Point){x + w, y + h}, color, 255);
 }
 
-static void punched(int x, int y, int tin, int step, Color light) {
+void tinPrint(int x, int y, int tin, int step, Color light) {
     for (int r = 0; r < 11; ++r)
         for (int c = 0; c < 11; ++c)
             if (punches[tin][r][c] == '#')
@@ -27,7 +27,7 @@ static void glass(int x, int y, int tin, bool east, bool lit) {
     rect(x - 58, y - 51, 116, 106, GOLD, 255);
     rect(x - 52, y - 48, 104, 98, DARK_TIN, 255);
     if (tin)
-        punched(x, y, tin, 7, lit ? CREAM : GOLD);
+        tinPrint(x, y, tin, 7, lit ? CREAM : GOLD);
     else
         icon(x - 21, y - 21, 42, I_LAMP, MUTED);
     for (int i = -1; i <= 1; i += 2) {
@@ -239,7 +239,7 @@ static void nightRide(const Game *g, int east) {
     rect(x - 74, y - 63, 4, 67, GOLD, 255);
     rect(x - 91, y - 59, 38, 38, INK, 255);
     triangle(x - 72, y - 73, 22, 15, COPPER_RIM);
-    punched(x - 72, y - 40, tin, 3, GLINT);
+    tinPrint(x - 72, y - 40, tin, 3, GLINT);
     label(-320, 371, 0, CREAM, "Look for the %s.", cutoutName(tin));
     lightKeys("A or B   Skip the ride");
 }

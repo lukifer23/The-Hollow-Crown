@@ -55,6 +55,8 @@ void fieldPlate(int id, int x, int y, int stage);
 void fieldBookPanel(const Game *g);
 void rufusPanel(const Game *g);
 void turnPanel(const Game *g);
+void breakfastPost(const Game *g);
+void tinPrint(int x, int y, int tin, int step, Color light);
 void slatePanel(const Game *g);
 void gatePanel(const Game *g);
 void settingPanel(const Game *g);

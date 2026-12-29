@@ -81,7 +81,15 @@ static V appleAt(Tree b, float y, int k) {
     float h = b.size, w = b.x * .581f + b.z * .41f + 2 * PI * i / 3, t = w - .67f + .76f * j;
     return (V){b.x + cosf(w) * 1.13f * h + .99f * h * cosf(t), y + h * (2.42f + .128f * i + .24f * cosf(j * 2.44f)), b.z + sinf(w) * 1.13f * h + .99f * h * sinf(t)};
 }
-void canopy(Tree b, float y) {
+// The inn's corner cedar used to grow through the eaves and hide
+// the hanging letter box sign along the road. Raise the skirt above
+// the bracket, keeping the trunk, collision and high branches intact.
+// Both meshes use this same cut when the district is built.
+static int firstBough(Tree b, int area) {
+    const Site *box = sites + ROADHOUSE_BOX;
+    return area == box->area && dist(b.x - box->x, b.z - box->z) < 2.33f * b.size ? 2 : 0;
+}
+void canopy(Tree b, float y, int area) {
     float x = b.x, z = b.z, h = b.size;
     bool birch = b.kind == TREE_BIRCH, apple = b.kind == TREE_APPLE_TREE;
     Color bark = birch ? 0xe3ccb0 : 0x633c3c;
@@ -96,7 +104,7 @@ void canopy(Tree b, float y) {
     }
     if (b.kind == TREE_CEDAR) {
         taper(x, y - .71f, z, .33f * h, .102f * h, 6.93f * h, 6, 0x4e3d4c);
-        for (int j = 0; j < 5; j++) {
+        for (int j = firstBough(b, area); j < 5; j++) {
             float k = 1 - j * .132f;
             taper(x, y + h * (1.59f + j * 1.27f), z, k * 2.33f * h, 0, h * 3.49f, 7,
                   shade(0x1e5d62, 1.f + .16f * j));
@@ -157,7 +165,7 @@ void farTree(Tree b, float y, int area) {
     }
     if (b.kind == TREE_CEDAR) {
         taper(x, y - .71f, z, .33f * h, 0, 6.93f * h, 3, 0x4e3d4c);
-        for (int j = 0; j < 5; j++)
+        for (int j = firstBough(b, area); j < 5; j++)
             taper(x, y + h * (1.59f + j * 1.27f), z, (1 - j * .132f) * 2.33f * h, 0, h * 3.49f, 5, shade(0x1e5d62, 1.f + .16f * j));
         return;
     }

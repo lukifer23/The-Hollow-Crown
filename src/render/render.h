@@ -265,7 +265,7 @@ extern Meadow meadow;
 void harvest(int x, int z);
 enum { FAR_APPLES = 9 * 3 * 3, NEAR_APPLES = 9 * 26 * 3 }; // Corners, at the start of an apple tree
 void farApples(Tree b, float y);
-void canopy(Tree b, float y);
+void canopy(Tree b, float y, int area);
 // A broad-leaved crown: r is its reach, h its height from the lowest leaf.
 void foliage(float x, float y, float z, float r, float h, int n, Color c);
 void house(int index);

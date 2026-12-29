@@ -1027,6 +1027,9 @@ const Site sites[SITES] = {
     [TURN_BELL] = {HARES_TURN, TURN_FOOT_X, -4.65f, 0xffd05a, "The bell stone", ""},
     [TURN_CHALLENGE] = {HARES_TURN, 3.5f, -3.85f, 0xff9378, "Wake the sentinels", ""},
     [TURN_BARROW] = {HARES_TURN, 6, -11.45f, 0x78e2de, "The handcart", ""},
+    [GOOSE_TABLE] = {HARES_TURN, BREAKFAST_X, BREAKFAST_Z, 0xffffad, "The goose's picnic", ""},
+    [KETTLE_BOX] = {FIELD, -14.67f, 1.32f, 0xff9b6d, "Marn's letter box", ""},
+    [ROADHOUSE_BOX] = {BELLWATER, 21.07f, 7.19f, 0x92deec, "Hettie's letter box", ""},
     [KETTLE_LIGHT] = {FIELD, -9.36f, -3.28f, 0xffd45c, "Marn's night lamp", ""},
     [BELLWATER_LIGHT] = {BELLWATER, 17.77f, 11.36f, 0x9aeafc, "Hettie's night lamp", ""},
     [SLATE_RACK] = {TOLL_CUT, -5.5f, -18.4f, 0xffcd73, "Shelter shutters", ""},
@@ -2180,6 +2183,20 @@ Site liveSite(const Game *g, int id) {
     Site s = siteNow(g, id);
     if (g && id == HOLD_STOVE && nextBowl(g->p.convoy))
         s.name = "Set out the spare bowl";
+    if (g && id >= GOOSE_TABLE && id <= ROADHOUSE_BOX) {
+        unsigned k = g->p.postscript;
+        if (id == GOOSE_TABLE) {
+            if (k & SHARED_MORNING)
+                s.name = "Read the two menus";
+            else if ((k & BOTH_DELIVERED) == BOTH_DELIVERED)
+                s.name = "Meet for breakfast";
+            else if (k & GOOSE_BAG)
+                s.name = "Check both labels";
+        } else if (k & SHARED_MORNING)
+            s.name = k & HOT_PLATE ? "A note on the menu" : "Your place at breakfast";
+        else if (k & (id == ROADHOUSE_BOX ? CUSHION_DELIVERED : KNOCKER_DELIVERED))
+            s.name = "Read the reply";
+    }
     if (g && id >= TURN_WAYSIDE && id <= TURN_BARROW) {
         const char *name = turnName(&g->p, id);
         if (name)

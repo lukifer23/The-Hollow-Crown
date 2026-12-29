@@ -20,6 +20,7 @@ void passTime(Save *p, int ticks) {
             p->roadLamps |= LAMP_DAWN;
         if (p->lateCart && cartsHome(p->lateCart) < NIGHT_CARTS)
             p->lateCart |= AVIS_DAWN;
+        p->postscript &= ~HOT_PLATE;
         p->picked = p->harvest = 0;
         innMorning(p);
         emberMorning(p);

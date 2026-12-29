@@ -164,3 +164,6 @@ nightride
 dinah
 turnglass
 turnbell
+knocker
+cushion
+innkeys

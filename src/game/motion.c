@@ -58,12 +58,20 @@ bool occupied(const Game *g,int area, float x, float z, float radius) {
     return otherOccupants(g, area, x, z, radius);
 }
 
+// At head height the tin is wider than the pole. With Rufus on
+// the stool there is no walking space between the two. Use one
+// rounded footprint for route queries and for sliding along its edge.
+#define LAMP_DEPTH .34f
+static float lampFoot(const Save *p, int east, const Site *lamp, float x) {
+    float end = lightDriver(p, east) >= 0 ? RUFUS_SEAT : .39f;
+    return clamp(x, lamp->x - .39f, lamp->x + end);
+}
+
 bool otherOccupants(const Game *g, int area, float x, float z, float radius) {
     if (g && (area == FIELD || area == BELLWATER) && lightOpen(&g->p)) {
         int east = area == BELLWATER;
         const Site *s = sites + (east ? BELLWATER_LIGHT : KETTLE_LIGHT);
-        if (closeTo(x, z, s->x, s->z, radius + .19f) ||
-            (lightDriver(&g->p, east) >= 0 && closeTo(x, z, s->x + RUFUS_SEAT, s->z, radius + .32f)))
+        if (closeTo(x, z, lampFoot(&g->p, east, s, x), s->z, radius + LAMP_DEPTH))
             return true;
     }
     if (g && area==WEIGH_HOUSE && (g->p.thirdCup&MAUD_SAFE) &&
@@ -144,15 +152,17 @@ void moveTraveler(Game *g, float dx, float dz) {
         if (residentAtSite(g, p->area, n, &at))
             separate(p->x, p->z, &dx, &dz, at.x, at.z, radius + .33f);
     }
-    // When the six chairs arrive, let an older traveler walk out of
-    // their footprint. A fresh approach should slide round the edge.
     if ((p->area == FIELD || p->area == BELLWATER) && lightOpen(p)) {
         int east = p->area == BELLWATER;
         const Site *s = sites + (east ? BELLWATER_LIGHT : KETTLE_LIGHT);
-        separate(p->x, p->z, &dx, &dz, s->x, s->z, radius + .19f);
-        if (lightDriver(p, east) >= 0)
-            separate(p->x, p->z, &dx, &dz, s->x + RUFUS_SEAT, s->z, radius + .32f);
+        float at = lampFoot(p, east, s, p->x);
+        // Along the straight edge, only the step across it matters.
+        // Keep an older save in the gap free to walk back out.
+        float along = 0;
+        separate(p->x, p->z, at == p->x ? &along : &dx, &dz, at, s->z, radius + LAMP_DEPTH);
     }
+    // When the six chairs arrive, let an older traveler walk out of
+    // their footprint. A fresh approach should slide round the edge.
     if (p->area == FIELD && (p->table & RANG_HOME))
         separate(p->x, p->z, &dx, &dz, GREEN_TABLE_X, GREEN_TABLE_Z, radius + GREEN_TABLE_RADIUS);
     if (p->area==WEIGH_HOUSE && (p->thirdCup&MAUD_SAFE))

@@ -292,6 +292,7 @@ void interact(Game *g, int i) {
                                : i < BIG_DOOR  ? skyVisit(g, i)
                                : i < STIR_POT  ? petsVisit(g, i)
                                : i == STIR_POT ? (openPot(g), NULL)
+                                               : i >= GOOSE_TABLE ? letterVisit(g, i)
                                                : i >= TURN_WAYSIDE ? turnVisit(g, i)
                                                : i >= KETTLE_LIGHT ? lightVisit(g, i)
                                                : i >= THREE_BOWLS ? slateVisit(g, i)
@@ -575,11 +576,15 @@ void interact(Game *g, int i) {
             line = homeWords(p, i);
         else if (g->folk[INNKEEPER].activity == BRING_ONIONS && !(p->fold & WOOL_GIFT))
             line = "One for the onion soup, one for the gravy, and these three for crying over the price.";
+        else if ((p->postscript & SHARED_MORNING) && !betweenBreakfasts(p))
+            line = "There were three spoons on my table this morning. I know I set out two. Do you suppose she brings her own?";
         else if ((p->lid & MARN_FED) && supperTime(p))
             line = p->lid & TAP_TWICE ? "Two knocks and the street comes out. There's always room on the end."
                                        : "Pip does the knock now. Only once. It means the next bowl is mine.";
         else if (lidOpen(p) && !(p->lid & PIP_DESIGN))
             line = "I should get back to the stove. Pip asked why my bowl's always cold. Last I saw, there was a duck on the drawing board.";
+        else if ((p->postscript & SHARED_MORNING) && (p->inn & INN_OPENED) && (p->sunrises & 1))
+            line = "Hettie asked me to check you're sitting down to eat, now you've got the inn. I told her she could come over and ask you herself.";
         else if ((p->inn & INN_OPENED) && (p->sunrises & 1))
             line = "Hettie's place is open again? And it's YOURS? Then listen. Warm the plates. "
                    "Never run out of jam. And sit down now and then. I forgot that one.";

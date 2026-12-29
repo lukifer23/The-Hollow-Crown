@@ -375,7 +375,7 @@ static void retryCrossing(Game *t, const CardIssue expected[], int i, Save befor
                        disk.palace == after.palace && disk.watchfire == after.watchfire && disk.wheel == after.wheel &&
                        disk.lid == after.lid && disk.drove == after.drove &&
                        disk.parcels == after.parcels && disk.picnic == after.picnic && disk.lateCart == after.lateCart &&
-                       disk.roadLamps == after.roadLamps && disk.turn == after.turn &&
+                       disk.roadLamps == after.roadLamps && disk.turn == after.turn && disk.postscript == after.postscript &&
                        disk.gold == after.gold && disk.clock == after.clock &&
                        disk.whiteTrip == after.whiteTrip && disk.lastTrip == after.lastTrip &&
                        disk.area == after.area;
@@ -390,7 +390,7 @@ static void retryCrossing(Game *t, const CardIssue expected[], int i, Save befor
                disk.lastTrip == kept->lastTrip && disk.wheel == kept->wheel &&
                disk.lid == kept->lid && disk.drove == kept->drove &&
                disk.parcels == kept->parcels && disk.picnic == kept->picnic && disk.lateCart == kept->lateCart && disk.convoy == kept->convoy &&
-               disk.roadLamps == kept->roadLamps && disk.turn == kept->turn &&
+               disk.roadLamps == kept->roadLamps && disk.turn == kept->turn && disk.postscript == kept->postscript &&
                disk.fish == kept->fish && disk.tea == kept->tea && disk.supper == kept->supper &&
                disk.cordial == kept->cordial && disk.herbs == kept->herbs &&
                disk.honey == kept->honey && disk.glass == kept->glass &&
@@ -768,6 +768,56 @@ static void surveyWrites(const CardIssue expected[]) {
     printf("PASS both surveys, final strikes, signatures, trades and coach across %d interrupted writes\n", n);
 }
 
+// Take both routes. The menu that crosses the night can save before
+// the reader reaches the end of breakfast. That save owes no XP yet.
+static void breakfastWrites(const CardIssue expected[]) {
+    Game t;
+    init(&t);
+    t.slot = 2;
+    int n = 0;
+    for (int east = 0; east <= 1; ++east) {
+        Save before = {.hp = 46, .gold = 38, .xp = 173, .flags = HEARD, .tracked = east ? Q_BELL : Q_POSTSCRIPT,
+                       .clock = DAY_TICKS - 444, .sunrises = 5, .leads = onePage(Q_POSTSCRIPT),
+                       .lateCart = AVIS_SIGN | AVIS_HERE | AVIS_HOME | AVIS_NOTE | 42 * AVIS_CART,
+                       .roadLamps = NIGHT_RUN | LAMP_AGREED | TIN_CUP * AT_KETTLE | TIN_MITT * AT_BELLWATER,
+                       .turn = TURN_HERE | WITH_OLWEN | SAW_GLASS | SET_GLASS | READ_ENDS | PAIR_PRINT |
+                               (east ? TURN_EAST | MAIL_COACH : DRY_WALK)};
+        int first = east ? ROADHOUSE_BOX : KETTLE_BOX;
+        int second = east ? KETTLE_BOX : ROADHOUSE_BOX;
+        int stops[] = {GOOSE_TABLE, first, second, GOOSE_TABLE, GOOSE_TABLE, first};
+        const unsigned record[] = {1, east ? 9 : 5, 13, 13, 29, 61};
+        for (int j = 0; j < COUNT(stops); ++j) {
+            int site = stops[j];
+            before.area = sites[site].area;
+            before.x = sites[site].x;
+            before.z = sites[site].z + (site == GOOSE_TABLE ? 1.2f : 0);
+            assert(valid(&before));
+            Save after = before;
+            for (int i = FULL; i <= DIRECTORY_SYNC; ++i) {
+                assert(writeSave(2, &before));
+                resume(&t, before);
+                assert(!letterVisit(&t, site) && t.page == HAUL_PAGE);
+                if ((j == 0 || j == 5) ? east : site == ROADHOUSE_BOX)
+                    letterInput(&t, DOWN);
+                letterInput(&t, A);
+                if (j == 4)
+                    for (int row = 1; row < MENU_PAGES; ++row)
+                        letterInput(&t, A);
+                after = t.p;
+                assert(t.save && valid(&after) && after.tracked == before.tracked && after.gold == 38);
+                assert(after.postscript == (record[j] | (east ? EAST_FIRST : 0)));
+                assert(after.sunrises == (j >= 3 ? 6 : 5) && after.clock == (j >= 3 ? 0 : DAY_TICKS - 444));
+                assert(completed(&after, Q_POSTSCRIPT) == (j >= 4));
+                assert(after.xp == (j >= 4 ? 263 : 173) && after.hp == (j < 5 ? 46 : east ? 61 : 91));
+                retryCrossing(&t, expected, i, before, after);
+                ++n;
+            }
+            before = after;
+        }
+    }
+    printf("PASS both addresses, wait, last page and hot plate across %d interrupted writes\n", n);
+}
+
 // Break every write at the two inns. The retry must keep one coherent
 // picture, driver, position, clock and award. Never charge for a retry.
 static void lampWrites(const CardIssue expected[]) {
@@ -1080,6 +1130,7 @@ static void palaceWrites(const CardIssue expected[], Save before, bool watch) {
         slateWrites(expected);
         lampWrites(expected);
         surveyWrites(expected);
+        breakfastWrites(expected);
     }
 }
 

@@ -121,6 +121,9 @@ bool faceToFace(const Game *g) {
     return false;
 }
 bool portraitCamera(const Game *g) {
+    if (g->page == HAUL_PAGE && g->haul.mode == GOOSE_GUESTS)
+        return from((V){BREAKFAST_X, 2.14f, BREAKFAST_Z + 4.26f},
+                    (V){BREAKFAST_X, .268f, BREAKFAST_Z});
     if (roostCamera(g) || partyCamera(g))
         return true;
     if (g->page == CART_BOOK) {

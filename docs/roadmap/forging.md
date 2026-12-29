@@ -2,7 +2,7 @@
 
 [Active order](../ROADMAP.md#the-final-forging) · [Living Roads](living-roads.md) · [Deferred concepts](../archive/deferred-expansions/README.md) · [Open defects](../KNOWN_ISSUES.md)
 
-**Approved. Awaiting the 1.75 reunion.** Finish the existing world. A new traveler should find a friend or a challenge unaided. A veteran should be able to return to a changed place, test an old skill in a new way and come home. A quiet walk can be a complete evening. Keep the wren’s hat, the teapot, the weight of Veska’s choices and the breakfast afterward.
+**Active after [the reunion](../archive/releases/1.75.md).** Finish the existing world. A new traveler should find a friend or a challenge unaided. A veteran should be able to return to a changed place, test an old skill in a new way and come home. A quiet walk can be a complete evening. Keep the wren’s hat, the teapot, the weight of Veska’s choices and the breakfast afterward.
 
 ## Acceptance register
 

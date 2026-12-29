@@ -155,7 +155,7 @@ static void youngTree(Tree t) {
         limb(a, b, 1.41f * h, .71f * h, 6, 0x777181);
         taper(b.x, b.y - .044f, b.z, .7f * h, 0, .26f * h, 6, 0x91a064);
     } else if (t.kind == TREE_FERN || t.kind == TREE_FAN) {
-        canopy(t, y);
+        canopy(t, y, FIELD);
     } else if (t.kind < 2 || t.kind == TREE_CEDAR) {
         hillPine(t, y);
     } else {

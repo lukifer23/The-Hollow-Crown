@@ -110,6 +110,6 @@ def check_probes(name):
 
 
 if __name__ == "__main__":
-    for route in sys.argv[1:] or ("inscribe", "weave", "warmbrick", "pail", "duckling", "whistle", "hurdle", "portrait", "friends", "pennant", "scull", "beeline", "hinges", "plimsoll", "cloudcup", "shutters", "gatewatch", "lampglass", "nightride", "dinah", "turnglass", "turnbell"):
+    for route in sys.argv[1:] or ("inscribe", "weave", "warmbrick", "pail", "duckling", "whistle", "hurdle", "portrait", "friends", "pennant", "scull", "beeline", "hinges", "plimsoll", "cloudcup", "shutters", "gatewatch", "lampglass", "nightride", "dinah", "turnglass", "turnbell", "knocker", "cushion", "innkeys"):
         check(route)
         check_probes(route)

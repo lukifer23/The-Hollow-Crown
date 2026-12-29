@@ -1295,7 +1295,7 @@ red_house = house_views + ("malkaPoints armOfBrass useYourCuff restHere goldenVa
                            "winterGate beetleBoots orchardInWinter allEightyThree "
                            "bucketBill readTheRut aWheelAhead allEightyFour supperBill anotherDuck "
                            "billWest oneKnock placeRemembered underCanvas allEightyFive "
-                           "loudNight allEightySix allEightySeven allEightyEight allEightyNine allNinety allNinetyOne allNinetyTwo olwensDoor breakfastTin fourSmallSignatures returningPartner awayFromThePress twoByRight guardDuty catchOar lateCoat nextToCinder lookingBackHome coldHere lightHere "
+                           "loudNight allEightySix allEightySeven allEightyEight allEightyNine allNinety allNinetyOne allNinetyTwo allNinetyThree goodCups olwensDoor breakfastTin fourSmallSignatures returningPartner awayFromThePress twoByRight guardDuty catchOar lateCoat nextToCinder lookingBackHome coldHere lightHere "
                            "lightAndSeed springHere sixFingers takeALook").split()
 walk_views = relay_views + ("queenOnTheWalk circleInThePane keeperOfTheLastFire herBareHand unlitPane "
                             "lightTheLoft boyAtTheSill whoseHouse fromTheAbbey showThePipe countAgain "
@@ -4314,6 +4314,80 @@ def tin_light(r, g, b):
     return r > 244 and 214 <= g <= 245 and 139 < b < 205
 
 
+def check_letters(west, east, owner, trip):
+    def ink(r, g, b):
+        return b > 93 and b > r + 43 and g > r + 24
+
+    def blue_box(r, g, b):
+        return r < 32 and b > r + 60 and g > r + 20
+
+    def stamp(r, g, b):
+        return r > 123 and r > g + 46 and b < g + 18
+
+    def plum(r, g, b):
+        return b > 85 and b > g + 42 and g < 100 and r > g + 15
+
+    def cap(r, g, b):
+        return r > 219 and g > 202 and b > 170
+
+    def help_text(r, g, b):
+        return g > 180 and b > 160 and r < g - 33
+
+    def try_again(r, g, b):
+        return r > 225 and g < 173 and b < 142
+
+    # The lamp by the door is not the letter box. Check the tin
+    # above the slot, both along the road and beside the sale board.
+    least(west, "blueApproach", (324, 156, 358, 199), tin_light, 208)
+    least(west, "blueArrival", (221, 55, 288, 148), tin_light, 1840)
+    least(west, "redApproach", (310, 87, 376, 166), tin_light, 710)
+    least(west, "redArrival", (284, 97, 350, 175), tin_light, 818)
+    # Also see the box itself below the hanging sign. A traveler's
+    # cloak or Hettie's sale board used to cover it on the walk in.
+    least(west, "redApproach", (337, 263, 367, 301), tin_light, 126)
+    least(west, "blueArrival", (351, 279, 384, 305), blue_box, 502)
+    for name in ("redArrival", "blueArrival"):
+        least(west, name, (223, 407, 437, 437), new_metal, 550)
+    for route, writer, answer in ((west, stamp, ink), (east, ink, stamp)):
+        least(route, "lostMail", (166, 170, 450, 318), ink, 880)
+        least(route, "underOneGoose", (52, 148, 315, 195), new_metal, 2190)
+        least(route, "wrongAddress", (51, 326, 598, 389), try_again, 1250)
+        least(route, "deliverHint", (51, 326, 598, 389), help_text, 1120)
+        # The signature and whole letter must survive the sit, reload and reread.
+        for first, again, pen in (("menuInvite", "tomorrowAgain", writer), ("acceptance", "withHelp", answer)):
+            least(route, first, (398, 258, 514, 305), pen, 349)
+            paper = (53, 79, 586, 316)
+            assert route[first].crop(paper).tobytes() == route[again].crop(paper).tobytes(), (first, again)
+        least(route, "tomorrowAgain", (51, 328, 591, 403), help_text, 2200)
+        least(route, "withHelp", (51, 328, 591, 403), help_text, 3320)
+        # Hettie's sleeves, Marn's cap, a moving goose between them.
+        least(route, "roomForTwo", (145, 70, 245, 217), plum, 1040)
+        least(route, "roomForTwo", (394, 65, 494, 129), cap, 920)
+        goose = (285, 92, 346, 146)
+        assert route["roomForTwo"].crop(goose).tobytes() != route["toTheTop"].crop(goose).tobytes()
+        least(route, "placeKept", (196, 385, 298, 413), help_text, 188)
+        least(route, "twoMenus", (45, 158, 592, 226), new_metal, 2900)
+        least(route, "afterDawn", (51, 320, 535, 385), white_line, 1180)
+    # Compare only the stamped design. A different landscape behind
+    # transparent paper cannot establish that a different tin was used.
+    source = Path("src/render/stencils.h").read_text()
+    for view, pair in ((west, ("CRESCENT", "MITT")), (east, ("MITT", "CRESCENT")),
+                       (owner, ("CRESCENT", "CUP")), (trip, ("PAIR", "DUCK"))):
+        for x, tin in zip((216, 424), pair):
+            expected = re.findall(r'"([.#]{11})"', source.split(f"[TIN_{tin}] = {{", 1)[1].split("}", 1)[0])
+            printed = ["".join("#" if ink(*view["goodCups"].getpixel((x + i * 3, 225 + j * 3))) else "."
+                               for i in range(-5, 6)) for j in range(-5, 6)]
+            assert len(expected) == 11 and printed == expected, ("goodCups", tin, printed)
+    # Both versions fit on two lines. Only the owner's message about
+    # the keys reaches these last words on each line.
+    for end, minimum in (((514, 89, 560, 115), 59), ((404, 115, 550, 142), 28)):
+        least(owner, "goodCups", end, white_line, minimum)
+        for route in (west, east, trip):
+            assert not pixels_in(route["goodCups"], end, white_line), "goodCups"
+    least(trip, "allNinetyThree", (83, 306, 304, 338), new_metal, 775)
+    assert trip["allNinetyThree"].tobytes() != trip["allNinetyTwo"].tobytes()
+
+
 def check_survey(walk, ride, trip):
     def enamel(r, g, b):
         return r > 225 and g > 220 and b > 166 and r > b + 20
@@ -4600,6 +4674,16 @@ ride_post = capture(("postByWater eastApproach theClapper eastPlan coachDriver t
                      "eastOpened rideWithPost corinByDay windowDelivery glassOnWheels "
                      "turningSpokes").split(),
                     route="build/turnbell.txt", index="build/turnbell-points.txt", width=low_width, verify=True)
+last_letters = ("webbedFoot lostMail blueCloth underOneGoose kettleBox wrongAddress deliverHint menuInvite "
+                "lastWindow acceptance backWithBoth goodCups roomForTwo importantQuestions toTheTop placeKept "
+                "tomorrowAgain withHelp postAtDawn twoMenus hotToast afterDawn").split()
+first_west = capture(last_letters + "byHeart redApproach redArrival blueApproach blueArrival".split(),
+                     route="build/knocker.txt", index="build/knocker-points.txt", width=low_width, verify=True)
+first_east = capture(last_letters + ["twoKnees"],
+                     route="build/cushion.txt", index="build/cushion-points.txt", width=low_width, verify=True)
+inn_owner = capture("openHouse lastWindow blueArrival rightCushion goodCups roomForTwo".split(),
+                    route="build/innkeys.txt", index="build/innkeys-points.txt", width=low_width, verify=True)
+check_letters(first_west, first_east, inn_owner, red_rail)
 check_survey(walk_post, ride_post, red_rail)
 check_lamps(west_lamp, east_lamp, visiting, red_rail)
 check_slate(under_roof, toll_guard, red_rail)

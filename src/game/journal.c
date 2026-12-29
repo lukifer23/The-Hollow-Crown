@@ -55,6 +55,7 @@ const char *questTitle(int i) {
         [Q_DRIVER] = "The Driver's Supper",
         [Q_ADDRESS] = "What the Bees Ordered",
         [Q_TURN] = "The Long Way Home",
+        [Q_POSTSCRIPT] = "All Roads Lead Somewhere",
         [Q_RUFUS] = "A Light for Rufus",
         [Q_LAST_CART] = "The Last Cart",
         [Q_BUTTON] = "The Button Ferry",
@@ -94,7 +95,7 @@ static const Task retreat = {0, EXIT, "Climb to daylight"};
 
 static const Task *throughTurn(const Game *g, int quest) {
     const Save *p = &g->p;
-    const Task *local = turnTask(p, quest);
+    const Task *local = quest == Q_POSTSCRIPT ? letterTask(p, quest) : turnTask(p, quest);
     if (local)
         return local;
     // One exit until signed. Afterwards, a different active story
@@ -502,6 +503,8 @@ const Task *goal(const Game *g) {
 }
 const char *hintFor(const Game *g, int quest) {
     const Save *p = &g->p;
+    if (p->area == HARES_TURN && quest == Q_POSTSCRIPT && letterTask(p, quest))
+        return letterHint(p, quest);
     if (p->area == HARES_TURN)
         return turnTask(p, quest) ? turnHint(p, quest) :
                throughTurn(g, quest)->site == TURN_FALLS ? "At the east gate, press A for Bellwater." :

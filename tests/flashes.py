@@ -41,6 +41,15 @@ pins = {
     "turnbell": [("postByWater", 0, "Bellwater Falls"), ("heldByLight", 0, "Hares' Turn"),
                  ("hareSpring", 0, "Hares' Turn"), ("changingPlaces", 0, "Hares' Turn"),
                  ("glassOnWheels", 0, "Hares' Turn")],
+    # Both new landmarks, looking up the road, at the slot and back in daylight.
+    "knocker": [("lostMail", 0, "Hares' Turn"), ("redArrival", 0, "Hearthvale"),
+                ("blueApproach", 0, "Bellwater Falls"), ("blueArrival", 0, "Bellwater Falls"),
+                ("postAtDawn", 0, "Hearthvale")],
+    "cushion": [("blueCloth", 0, "Hares' Turn"), ("lastWindow", 0, "Bellwater Falls"),
+                # Turn past the lamp and Rufus after the last delivery.
+                # The old gap put the lens inside the tin on the next frame.
+                ("kettleBox", 0, "Hearthvale"), ("kettleBox", 78, "Hearthvale")],
+    "innkeys": [("blueArrival", 0, "Bellwater Falls"), ("backWithBoth", 0, "Hares' Turn")],
     # The flag from the path, then the rope, button and spray in motion.
     "plimsoll": [("byTheFlag", 0, "Hearthvale"), ("halfway", 0, "Hearthvale")],
     "cloudcup": [("riverDrop", 0, "Hearthvale"), ("rainBoat", 0, "Hearthvale")],

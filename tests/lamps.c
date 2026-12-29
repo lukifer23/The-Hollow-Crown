@@ -199,6 +199,32 @@ static void whoGotHome(Game *t) {
     assert(strstr(innVisit(t, FIRST_GUEST), "spring"));
 }
 
+// A walk from Marn's letter box used to slip between the pole and
+// Rufus. At shoulder height the camera went right through the tin.
+static void besideTheTin(Game *t, const Site *s) {
+    for (int side = -1; side <= 1; side += 2) {
+        // A traveler saved inside that old gap can still step out on
+        // either side. Returning to the post slides along the broad edge.
+        t->p.x = s->x + .51f;
+        t->p.z = s->z + side * .024f;
+        assert(occupied(t, t->p.area, t->p.x, t->p.z, .32f));
+        for (int k = 0; k < 15; ++k)
+            moveTraveler(t, 0, side * .06f);
+        assert(!occupied(t, t->p.area, t->p.x, t->p.z, .32f));
+        for (int k = 0; k < 10; ++k)
+            moveTraveler(t, .034f, -side * .06f);
+        assert(t->p.x > s->x + .83f && (t->p.z - s->z) * side > .64f);
+        assert(nearest(t) == s - sites);
+        for (int i = 0; i < 360; i += 5) {
+            t->p.yaw = PI * i / 180;
+            updateCamera(t, true);
+            float x = t->view.x - s->x, z = t->view.z - s->z;
+            assert(fabsf(x) > .71f || fabsf(z) > .25f);
+            assert(dist(x - RUFUS_SEAT, z) > .44f);
+        }
+    }
+}
+
 static void turnRoundTheLamp(Game *t) {
     for (int side = 0; side < 2; ++side) {
         const Site *s = sites + (side ? BELLWATER_LIGHT : KETTLE_LIGHT);
@@ -225,6 +251,7 @@ static void turnRoundTheLamp(Game *t) {
                     assert(dist(x - s->x - RUFUS_SEAT, z - s->z) > .6f);
                 }
             }
+            besideTheTin(t, s);
         }
     }
 }

@@ -123,6 +123,13 @@ static void wander(int site) {
             fprintf(stderr, "Site %d in %d didn't lead anywhere. %s\n", t->site, from, g.msg);
         assert(g.p.area != from && g.page == PLAY);
     }
+    if (site == HILL_SEAT) {
+        // The first eight lights are unmarked. For the hill, pin the
+        // spot ourselves and follow the walking lights out of town.
+        assert(sideSite(&g.p, SIDE_LIGHTS) == site);
+        hikeTo((int)sites[site].x, (int)sites[site].z);
+        return;
+    }
     trailTo(sites[site].x, sites[site].z);
 }
 static void remember(int i, const char *word, const char *frame) {
@@ -196,15 +203,25 @@ void beginJourney(void) {
     press(DOWN);
     assert(g.row == 1);
     chooseAnother(PAPER_BOAT, false);
+    assert(!g.p.postscript && !g.p.turn && !g.p.roadLamps && !lettersOpen(&g.p));
 }
 void bothJourneys(bool share) {
     Save p = done(share);
     p.stitching = (Tailoring){0}; // The walk counts its way round the mirror from here.
     p.outfit = WAYFARER;
+    // Finish the other road in the first slot. Nobody in the new
+    // one has yet met a goose, signed a survey or had a free breakfast.
+    postVisitFixture(&p, false, true);
+    p.turn = (p.turn & ~DRY_WALK) | MAIL_COACH;
+    p.postscript = GOOSE_BAG | BOTH_DELIVERED | EAST_FIRST | SHARED_MORNING | HOT_PLATE;
+    assert(valid(&p) && completed(&p, Q_POSTSCRIPT));
     assert(writeSave(1, &p));
     second = true;
     odysseyWalk();
     firstUntouched();
+    assert(g.slot != firstJourney && (kept0.turn & MAIL_COACH) && (g.p.turn & DRY_WALK));
+    assert(g.p.postscript == (GOOSE_BAG | BOTH_DELIVERED | SHARED_MORNING));
+    assert(completed(&g.p, Q_POSTSCRIPT) && completed(&kept0, Q_POSTSCRIPT));
     static const char *const words[LIGHTS] = {"learning them", "quiet bit", "says hello first", "its own song", "where it hurts", "knew the tune", "Ask who it's for", "two good answers"};
     for (int i = 0; i < LIGHTS; i++) {
         assert(!againOpen(&g.p, HILL_SEAT) && !canWear(&g.p, STORY_COAT));
@@ -234,10 +251,13 @@ static void packing(void) {
                 old.watchfire = ROAD_CLEAR | GUARD_CLEAR | WINTER_FRAME | BELL_KEPT | LETTER_LANDED;
                 old.whiteTrip = 4;
                 old.lastTrip = 4 | THREAD_MODE;
+                postVisitFixture(&old, share, true);
+                old.postscript = GOOSE_BAG | BOTH_DELIVERED | (share ? EAST_FIRST : 0);
                 assert(valid(&old));
             }
             Save was = old, now = dawnAgain(&old, keep), disk;
             assert(!now.palace && !now.watchfire && !now.whiteTrip && !now.lastTrip);
+            assert(!now.postscript && !now.turn && !now.roadLamps);
             assert(!memcmp(&old, &was, sizeof old) && valid(&now));
             assert(souvenirOf(&now) == keep && journeysBefore(&now) == 1 && !lightsFound(&now) && !nextLight(&now));
             assert(!!(now.again & LAST_SHARED) == share && !!(now.again & LAST_RETURNED) == !share);

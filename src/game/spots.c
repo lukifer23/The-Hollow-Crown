@@ -13,6 +13,8 @@ bool routed(int area) {
 }
 // What stands there today, whether or not anybody is near it.
 bool siteStands(const Game *g, int i) {
+    if (i >= GOOSE_TABLE && i <= ROADHOUSE_BOX)
+        return lettersOpen(&g->p) && !rowing(g);
     if (i >= TURN_WAYSIDE && i <= TURN_BARROW)
         return turnStops(&g->p, i) && !rowing(g);
     if (i == KETTLE_LIGHT || i == BELLWATER_LIGHT)

@@ -54,6 +54,8 @@ static const Notice notices[] = {
                  "By the lantern loft. Look for a cold cup."},
     [Q_POCKETS] = {"LOST. A little red fox that keeps things in his tummy. Very good at hiding. Come to the Making Shed at the fair.   - Bobbin",
                    "Up the cottage lane. Try the little loom."},
+    [Q_POSTSCRIPT] = {"Two parcels have gone backwards and forwards for years. Now the goose has them.   - Rufus",
+                      "Look west of the surveyors at Hares' Turn."},
     [Q_TURN] = {"Will somebody come and measure this road? It gets longer in the rain.   - Olwen",
                 "Try the post east of the three bowls."},
     [Q_RUFUS] = {"Two lamps want different faces. They both look like soup to me.   - Rufus",

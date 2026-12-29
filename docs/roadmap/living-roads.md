@@ -45,13 +45,13 @@ Build each step on the preceding work. The right column is evidence to collect, 
 
 Use [one clock and one receipt](../architecture/simulation.md#a-delivery-on-the-road). At the stall distinguish waiting from unloading. Only the latter pays. Talla’s hooks let the buckets stay behind as a working instrument. Carry the [return cases](../archive/releases/1.64.md) into the next visit. Weather can reveal the smaller cups without gating the delivery.
 
-In 1.73 [the old map](../guide/survey.md) turns up in Rufus’s coat. Corin or Olwen can witness the survey. One choice brings a daylight coach and a glass cart. The other shelters walkers and serves supper. Both keep the night cart, both exits and the ordinary roads. [Record and access](../architecture/storage.md#hares-turn). Follow both deliveries in 1.75.
+In 1.73 [the old map](../guide/survey.md) turns up in Rufus’s coat. Corin or Olwen can witness the survey. One choice brings a daylight coach and a glass cart. The other shelters walkers and serves supper. Both keep the night cart, both exits and the ordinary roads. [Record and access](../architecture/storage.md#hares-turn). In [1.75](../guide/breakfast.md) the goose has claimed the last parcels. Two innkeepers finally get a morning off. Look under the same signs for a place to eat. [Delivery order and the next dawn](../architecture/storage.md#breakfast-at-the-turn).
 
 In 1.72 [the night cart](../guide/lamps.md) connects the inns after supper. The drivers remember their own crossings. Old work can inspire a sign. An open inn can welcome Dinah on its existing rota. Neither the inn nor the Ash is required. [How the lamps survive a reload](../architecture/storage.md#a-light-for-rufus).
 
 [The Last Cart](../guide/slate.md) in 1.71 brings Dinah, Rufus and Avis back to Marn’s table. Help each one either way. The [crossing record](../architecture/storage.md#the-last-cart) keeps each method, even if someone asked the drivers to wait and returned after dawn.
 
-Avis’s note dated tomorrow and Marn’s three bowls led back to the night of the lost carts. The road remembers *addresses*. Keep the cause of the long night a mystery. In 1.75 walk the last letter to its door. Leave the goose some credit.
+Avis’s note dated tomorrow and Marn’s three bowls led back to the night of the lost carts. The road remembers *addresses*. Keep the cause of the long night a mystery. Turn over [the menus](../gallery/breakfast.md) to find out who gets the credit.
 
 Choose the two correspondents from the people already here. Check names and foreknowledge against [the campaign](../lore/campaign.md), the riders, the Far Shore and Veska. For each return, record who knows, what changed, what happens without the player and what an ordinary traveler can still do. Follow a coach or a covered walk to its stalls and greetings. Respect either witness and the unsigned road.
 

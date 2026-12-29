@@ -25,3 +25,5 @@ Read both offers. Press **B** to reconsider before signing. **Your signature set
 * **Covered walk**. Take the sheltered path any time. Bring a river trout and four coins to the handcart for a trout supper.
 
 Walk back through later. See who’s using the road, and who got the first letter.
+
+Once you’ve signed, look for [a goose and two parcels](breakfast.md) just west of the table.

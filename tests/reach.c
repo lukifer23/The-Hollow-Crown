@@ -24,6 +24,26 @@ static int fieldWalks(int *ids) {
     return count;
 }
 static bool newOnes[SITES];
+// Keep the first visit and the survey itself in the ordinary flood.
+// After either settlement a traveler must be able to stand on the same
+// connected ground and use the letter box or meet the goose, even with
+// every older prompt still competing for A.
+static bool breakfastAt(Game *g, int at, float x, float z) {
+    g->p.x = x;
+    g->p.z = z;
+    unsigned turn = g->p.turn;
+    bool ok = true;
+    for (int coach = 0; coach < 2; ++coach) {
+        g->p.turn = TURN_HERE | READ_ENDS | PAIR_PRINT |
+                    (coach ? WITH_CORIN | SAW_GLASS | SET_GLASS | MAIL_COACH :
+                             TURN_EAST | WITH_OLWEN | WOUND_HARES | STOPPED_HARES | DRY_WALK);
+        assert(validTurn(&g->p) && lettersOpen(&g->p));
+        ok &= !occupied(g, g->p.area, x, z, .32f) && nearest(g) == at;
+    }
+    g->p.turn = turn;
+    return ok;
+}
+
 static void floodLayout(int area, float startZ, int chair) {
     int centerZ = outside(area) ? 25 : 0;
     int head = 0, tail = 0;
@@ -197,6 +217,11 @@ static void floodLayout(int area, float startZ, int chair) {
                area == RELAY_ROOM ? BRASS_CRADLE : -1;
     int post = area == FIELD ? TURN_WAYSIDE : area == BELLWATER ? TURN_RIVERSIDE :
                area == HARES_TURN ? TURN_BARROW : -1;
+    // Try both sides of the closest competing prompt. One lucky point
+    // on the half-metre grid isn't enough for either interaction.
+    const int nearby[] = {area == FIELD ? KETTLE_BOX : area == BELLWATER ? ROADHOUSE_BOX : GOOSE_TABLE,
+                          area == FIELD ? DOOR : area == BELLWATER ? SALE_BOARD : TURN_TABLE};
+    int stands[] = {0, 0};
     if (area == HARES_TURN) {
         g.p.lateCart = AVIS_NOTE | AVIS_SIGN | AVIS_HERE | AVIS_HOME | 42 * AVIS_CART;
         g.p.roadLamps = LAMP_AGREED | NIGHT_RUN | AT_KETTLE * TIN_MITT | AT_BELLWATER * TIN_CUP;
@@ -261,6 +286,12 @@ static void floodLayout(int area, float startZ, int chair) {
         }
         if (post >= 0) {
             assert(site != post);
+            assert(site != nearby[0]);
+            for (int i = 0; i < COUNT(nearby); ++i) {
+                int at = nearby[i];
+                if (stands[i] < 3 && dist(x - sites[at].x, z - sites[at].z) < TALK_RANGE)
+                    stands[i] += breakfastAt(&signedRoad, at, x, z);
+            }
             if (!reached[post] && dist(x - sites[post].x, z - sites[post].z) < TALK_RANGE) {
                 signedRoad.p.x = x;
                 signedRoad.p.z = z;
@@ -569,6 +600,14 @@ static void floodLayout(int area, float startZ, int chair) {
             seen[next] = true;
             queue[tail++] = next;
         }
+    }
+    if (post >= 0) {
+        for (int i = 0; i < COUNT(nearby); ++i) {
+            if (stands[i] < 3)
+                fprintf(stderr, "Only %d positions for %s on the open road\n", stands[i], sites[nearby[i]].name);
+            assert(stands[i] >= 3);
+        }
+        reached[nearby[0]] = true;
     }
     for (int i = SWAN_FEATHER; area == OSIER_TOWN && i < SUNK_ROOF + SUNK_ROOFS; i++) // By boat. The rowing's in homecoming.c
         for (int k = 0; k < 16; k++)

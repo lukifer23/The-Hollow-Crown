@@ -8,6 +8,7 @@
 #include "cutroad.h"
 #include "roadlight.h"
 #include "hareturn.h"
+#include "postscript.h"
 #include "inlay.h"
 #include "news.h"
 #include "heard.h"
@@ -298,6 +299,7 @@ enum {
     Q_LAST_CART = 89,
     Q_RUFUS = 90,
     Q_TURN = 91,
+    Q_POSTSCRIPT = 92,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -1464,7 +1466,8 @@ enum {
     KETTLE_LIGHT, BELLWATER_LIGHT,
     TURN_WAYSIDE, TURN_RIVERSIDE, TURN_HOME, TURN_FALLS, TURN_TABLE, TURN_GLASS,
     TURN_GOOSE, TURN_BELL, TURN_CHALLENGE, TURN_BARROW,
-    LAST_SITE = TURN_BARROW,
+    GOOSE_TABLE, KETTLE_BOX, ROADHOUSE_BOX,
+    LAST_SITE = ROADHOUSE_BOX,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -2290,6 +2293,15 @@ const char *turnHint(const Save *p, int quest);
 const char *turnAsk(Game *g, int site);
 const char *turnVisit(Game *g, int site);
 void harePostInput(Game *g, unsigned hit);
+bool lettersOpen(const Save *p);
+bool betweenBreakfasts(const Save *p);
+bool validLetters(const Save *p);
+const Chapter *letterChapter(const Save *p);
+const Task *letterTask(const Save *p, int quest);
+const char *letterHint(const Save *p, int quest);
+const char *letterAsk(Game *g, int site);
+const char *letterVisit(Game *g, int site);
+void letterInput(Game *g, unsigned hit);
 void windHares(Game *g);
 void walkTheLine(Game *g, bool place);
 void haresTick(Game *g);

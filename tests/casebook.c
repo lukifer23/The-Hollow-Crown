@@ -40,6 +40,7 @@ int caseNotice(void) {
         !g.p.lateCart,
         (g.p.lateCart & AVIS_HOME) && !g.p.roadLamps,
         (g.p.roadLamps & NIGHT_RUN) && !g.p.turn,
+        (g.p.turn & PUBLIC_WAY) && !g.p.postscript,
     };
     _Static_assert(COUNT(expected) == QUEST_COUNT-Q_CASE, "Check new invitations on the old notice boards");
     int end = g.index.count;

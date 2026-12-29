@@ -461,6 +461,12 @@ static const char *hettie(Game *g) {
     if (first) {
         p->inn |= MET_HETTIE;
         g->save = 1;
+        // The picnic doesn't count as an inspection or an offer.
+        // It can be the first time the traveler actually meets her.
+        if (p->postscript & SHARED_MORNING)
+            return "Larch. I never did tell you my other name at breakfast. Come in and look round. Looking's free. Mind the third board.";
+        if (p->tracked == Q_POSTSCRIPT && (p->postscript & GOOSE_BAG) && !(p->postscript & CUSHION_DELIVERED))
+            return "Hettie Larch. Go in and look round. Looking's free. Post for me? See the blue box and the sign, just past my sale board?";
         return "Hettie Larch. Forty years I've kept this inn, and my knees have kept count. Go in and look round. Looking's free. Mind the third board.";
     }
     if ((p->parcels & (TRADE_SENT << INN_TRADE)) && !(p->inn & SAW_INN))

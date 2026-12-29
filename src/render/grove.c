@@ -52,7 +52,7 @@ void middleTree(Tree t, bool village) {
         return;
     }
     if (t.kind >= TREE_SNOW) {
-        canopy(t, y);
+        canopy(t, y, FIELD);
         return;
     }
     bool birch = t.kind == TREE_BIRCH;

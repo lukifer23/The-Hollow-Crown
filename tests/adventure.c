@@ -1073,6 +1073,41 @@ int main(int argc, char **argv) {
         for (int i = 0; i < ngoods; ++i)
             assert(stock(&back, goods[i].id) == stock(&s, goods[i].id));
         return 0;
+    } else if (!strcmp(argv[2], "fromPicnic")) {
+        Save s, back;
+        assert(load(0, &s) == SLOT_READY && valid(&s) && s.area == HARES_TURN);
+        assert(!s.postscript && lettersOpen(&s) && !completed(&s, Q_POSTSCRIPT));
+        init(&g);
+        resume(&g, s);
+        bool east = s.turn & MAIL_COACH;
+        strollTo(GOOSE_TABLE);
+        use(GOOSE_TABLE);
+        assert(g.haul.mode == GOOSE_PICKUP);
+        if (east)
+            press(RIGHT);
+        press(A);
+        assert(g.page == PLAY && g.p.postscript == (east ? 3u : 1u));
+        int gate = east ? TURN_FALLS : TURN_HOME;
+        int box = east ? ROADHOUSE_BOX : KETTLE_BOX;
+        strollTo(gate);
+        use(gate);
+        strollTo(box);
+        use(box);
+        assert(g.haul.mode == GOOSE_SORT);
+        if (east)
+            press(RIGHT);
+        press(A);
+        assert(g.haul.mode == GOOSE_REPLY);
+        press(B);
+        assert(load(0, &back) == SLOT_READY && valid(&back) && back.postscript == (east ? 11u : 5u));
+        // The completed survey makes room for a deliberate pickup.
+        // An ongoing bell story stays active all the way to the box.
+        assert(back.tracked == (east ? Q_BELL : Q_POSTSCRIPT));
+        assert(back.gold == s.gold && back.xp == s.xp && back.roadLamps == s.roadLamps);
+        assert(back.turn == s.turn && back.lateCart == s.lateCart && completed(&back, Q_TURN));
+        resume(&g, back);
+        assert(questStep(&g, Q_POSTSCRIPT)->site == (east ? TURN_RIVERSIDE : TURN_WAYSIDE));
+        return 0;
     } else if (!strcmp(argv[2], "fromLamps")) {
         Save s;
         assert(load(0, &s) == SLOT_READY && valid(&s) && s.xp == 230 && !s.gold && !s.turn);

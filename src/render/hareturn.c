@@ -1,4 +1,5 @@
 #include "dungeon.h"
+#include "animal.h"
 #include "pelt.h"
 #include "roadtime.h"
 
@@ -357,6 +358,103 @@ static void marketShelf(const Game *g) {
     }
 }
 
+static void blueCloth(float x, float z) {
+    box3(x, .007f, z, 1.62f, .014f, .89f, 0x376fc4);
+    for (int side = -1; side <= 1; side += 2) {
+        for (int j = 0; j < 2; j++) {
+            Color c = j ? LAST_SNOW : CROSS_GOLD;
+            box3(x, .022f, z + side * (.816f - .077f * j), 1.58f, .007f, .021f, c);
+            box3(x + side * (1.546f - .077f * j), .022f, z, .021f, .007f, .699f, c);
+        }
+        for (int i = -6; i <= 6; ++i)
+            box3(x + side * 1.667f, .008f, z + .131f * i, .05f, .011f, .032f, LAST_SNOW);
+    }
+}
+
+static void teaAndToast(float x, float z, float t) {
+    taper(x, .18f, z, .26f, .351f, .534f, 7, POST_BEAM);
+    taper(x, .712f, z, .783f, .783f, .121f, 14, OLD_POST);
+    taper(x, .837f, z, .75f, .72f, .027f, 14, CROSS_GOLD);
+    for (int i = -1; i <= 1; i += 2) {
+        // Two different cups. One full right to the top.
+        float u = x + .38f * i, v = z + .213f;
+        Color c = i < 0 ? RED_POST : POST_TEAL;
+        taper(u, .868f, v, .154f, .186f, .036f, 9, LAST_SNOW);
+        taper(u, .906f, v, .083f, .13f, .184f, 9, c);
+        taper(u, 1.092f, v, .129f, .127f, .02f, 9, LAST_SNOW);
+        taper(u, 1.114f, v, .114f, .113f, .008f, 9, 0xa0492c);
+        limb((V){u + i * .1f, 1.064f, v}, (V){u + i * .183f, 1.02f, v}, .025f, .022f, 5, c);
+        limb((V){u + i * .183f, 1.02f, v}, (V){u + i * .094f, .954f, v}, .024f, .023f, 5, c);
+        for (int n = 0; n < 3; ++n) {
+            float h = fmodf(t + n * .471f + 1 + i, 1.41f);
+            float r = .026f * (1.41f - h);
+            taper(u + .061f * sinf(h * 5 + i), 1.128f + h * .228f, v, r, r * .87f, .061f, 5, LAST_SNOW);
+        }
+    }
+    box3(x, .886f, z - .247f, .251f, .039f, .224f, LAST_SNOW);
+    for (int i = 0; i < 3; ++i)
+        box3(x + .043f*(i%2), .932f + .061f*i, z - .262f, .162f, .058f, .138f, i == 1 ? OLD_POST : 0xd68746);
+    box3(x, 1.117f, z - .28f, .052f, .027f, .047f, 0xffed7b);
+}
+
+// Keep visits legible without adding a permanent obstacle in an old
+// traveler's path. The two innkeepers only sit for the actual exchange
+// or when rereading the menus, never while free to travel to the inns.
+static void breakfastScene(const Game *g) {
+    float x = BREAKFAST_X, z = BREAKFAST_Z, t = g->poseTime * DT;
+    if (!inView(x, z, 2.94f))
+        return;
+    blueCloth(x, z);
+    for (int i = 0; i < 22; ++i) {
+        float u = x - 3.28f + .343f * i, v = z - 2.117f - .319f * (i * 7 % 4);
+        float h = .42f + .11f * (i * 11 % 6), sway = .07f * sinf(t * 2 + u);
+        if (i % 4 == 2 || !inView(u, v, 1.31f))
+            continue;
+        taper(u, -.03f, v, .291f, .041f, h * .78f, 5, i % 2 ? 0x568458 : 0x649259);
+        for (int j = -1; j <= 1; j += 2) {
+            float a = u + j * .121f + sway, b = h * (.78f + .13f * j);
+            limb((V){u, .01f, v}, (V){a, b, v}, .034f, .022f, 3, 0x7a964c);
+            taper(a, b, v, .046f, .107f, .102f, 6, j > 0 ? LAST_SNOW : i%3 ? CROSS_GOLD : 0xf59e70);
+        }
+    }
+    bool sitting = g->page == HAUL_PAGE && g->haul.mode == GOOSE_GUESTS;
+    if (sitting) {
+        for (int i = -1; i <= 1; i += 2) {
+            taper(x + 1.21f * i, .04f, z - .26f, .292f, .23f, .477f, 7, POST_BEAM);
+            taper(x + 1.21f * i, .516f, z - .26f, .39f, .393f, .121f, 8, i > 0 ? POST_TEAL : OLD_POST);
+        }
+        visitor(g, INNKEEPER, (V){x - 1.21f, .024f, z - .26f}, .977f, 0, true);
+        Guest hettie = hettieLook;
+        hettie.outfit |= SITTING_DOWN;
+        figure(g, hettie, (V){x + 1.21f, .024f, z - .26f}, -.977f, 0, 3);
+        teaAndToast(x, z, t);
+    } else if (!(g->p.postscript & GOOSE_BAG)) {
+        for (int i = -1; i <= 1; i += 2) {
+            float u = x + .763f * i, v = z - .203f;
+            Color ribbon = i < 0 ? RED_POST : POST_TEAL;
+            box3(u, .033f, v, .318f, .369f, .295f, 0xe2ab62);
+            box3(u, .028f, v, .057f, .392f, .306f, ribbon);
+            box3(u, .026f, v, .331f, .387f, .052f, ribbon);
+            box3(u - .159f, .415f, v, .072f, .022f, .154f, LAST_SNOW);
+        }
+    } else {
+        for (int i = -1; i <= 1; i += 2) {
+            float u = x + .7f * i;
+            box3(u, .031f, z, .231f, .053f, .364f, LAST_SNOW);
+            for (int j = 0; j < 4; ++j)
+                box3(u, .086f, z + .118f * j - .195f, j ? .19f : .117f, .009f, .019f, j ? POST_BEAM : RED_POST);
+            if (g->p.postscript & SHARED_MORNING)
+                taper(u, .107f, z - .121f, .086f, .152f, .199f, 8, i > 0 ? RED_POST : POST_TEAL);
+        }
+    }
+    float u = x + (sitting ? -.094f : 1.392f), v = z + (sitting ? -.98f : .394f);
+    if (sitting || (dist(g->p.x - u, g->p.z - v) > .61f && dist(eye.x - u, eye.z - v) > .87f)) {
+        float turn = sitting ? .2f : atan2f(g->p.x - u, g->p.z - v);
+        valleyAnimal(BARLEY_GOOSE, (V){u, sitting ? .404f : .23f, v}, turn + .26f * sinf(t * 1.4f),
+                     t, 0, 0, 1, (Point){0}, 0, .33f + .31f * sinf(t * 1.85f));
+    }
+}
+
 void turnScene(const Game *g) {
     const Save *p = &g->p;
     const HareWatch *t = &g->hares;
@@ -382,6 +480,7 @@ void turnScene(const Game *g) {
     if (p->turn & PUBLIC_WAY) {
         if (p->turn & DRY_WALK)
             awnings(g);
+        breakfastScene(g);
         marketShelf(g);
         cartTraffic(g);
     }

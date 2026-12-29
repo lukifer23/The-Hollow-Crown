@@ -66,6 +66,12 @@ The [schools](magic.md) use 0x200083 before both clocks. Require actual visits a
 
 ## Adding a journey word
 
+## Breakfast at the turn
+
+[The back of the menu](../../src/game/postscript.h) is the six-bit word at 0x2000bd in format 29. Zero omits it. A signed road opens the story. Bit 0 means both parcels taken, bit 1 the chosen direction until the first delivery, then the actual first writer. Bits 2 and 3 mark Marn’s knocker and Hettie’s cushion. Require both for bit 4, the last page and the one XP award. Only then may either kitchen set bit 5. [Dawn](../../src/game/day.c) clears just that serving. A visit, hint, wrong guess or full traveler turning down a meal spends nothing.
+
+[Check all words](../../tests/letterchecks.c) against the signature, first writer and delivery order. [Recover](../../tests/failures.c) the last complete step after interruption. [Derive the addresses](../../src/game/postscript.c) from the two inns even if the traveler holds the keys. Neither package needs a bag slot. Dialogue cursors and guesses stay local to the visit.
+
 ## Hares’ Turn
 
 [The survey](../../src/game/hareturn.h) uses tag 0x2000bc after entering the post road. Bits 0–1 mark entry and which gate, 2–3 the witness, 4–7 the two independent methods, 8–11 the stamps and sightings, 12–13 the permanent choice. Require a first night ride. Either method allows a witness to stamp each stone, in either order. Both stamps are required before signing. [Construct reachable records](../../tests/postchecks.c) and compare all 16,384 patterns. Rebuild traffic and the stall from the choice. Keep the signature, reward and new service together through write failure.

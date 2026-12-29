@@ -245,7 +245,15 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
                (0, 2, 3 | 12, 1 | 32, 1 | 128, 1 | 4 | 256, signed_map ^ 1024,
                 (signed_map ^ 256) | 4096, signed_map | 4096 | 8192)]
     future += [(night, home, lamps, lit, chart, word) for word in (16384, 16385, 0xffffffff)]
-    future.append((chart + 1, 1))
+    # An unsigned road cannot have parcels. The first accepted
+    # invitation fixes the author. Breakfast and a helping come last.
+    menu = chart + 1
+    desk = (night, home, lamps, lit, chart, signed_map | 8192)
+    broken += [(menu, 1), (night, home, lamps, lit, chart, signed_map, menu, 1),
+               (*desk, menu, 1, menu, 3)]
+    broken += [(*desk, menu, word) for word in (0, 2, 4, 7, 9, 17, 21, 33, 45)]
+    future += [(*desk, menu, word) for word in (64, 65, 0xffffffff)]
+    future.append((menu + 1, 1))
     print("PASS the dinner letter and the first guarded cart alongside an older ferry")
     print("PASS two mice over, the orchard label and the old palace choice")
     print("PASS one label, palace choice intact and no unearned deliveries")
@@ -285,6 +293,19 @@ for name, serial, area, plan in (('turnglass', 47, 8, 0x2f35), ('turnbell', 61, 
         for bank, expected in ((plain, plan), (walked, plan | (2 if area else 0))):
             tags = dict(unpack_from('<II', bank, k) for k in range(92, len(bank)-4, 8))
             assert tags[0x2000bc] == expected
+            assert 0x2000bd not in tags
+        run(directory, 'fromPicnic')
+        # The night coach and the covered walk start at opposite
+        # ends. Take the nearest parcel and get the first invitation.
+        banks = sorted((a.read_bytes(), b.read_bytes()), key=lambda data: unpack_from('<I', data, 12)[0])
+        outcomes = []
+        for bank in banks:
+            assert signed(bank[:-4]) == bank
+            tags = dict(unpack_from('<II', bank, k) for k in range(92, len(bank)-4, 8))
+            outcomes.append(tags[0x2000bd])
+        assert outcomes[-1] == (5 if area else 11)
+        assert outcomes[0] in ((1, 5) if area else (3, 11))
+print("PASS both 1.73 keepers through the first menu and reload")
 print("PASS 1.73 both signatures, exact resave, decline, walk back in, keep the tracked story")
 
 # b52ab978. The two synthetic banks of lampglass matched on a

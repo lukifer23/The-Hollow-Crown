@@ -209,6 +209,13 @@ compare("turnglass", ("postBySupper", "westApproach", "thePointer", "gooseLine",
                       "postOnTheMove", "aLetterAhead"))
 compare("turnbell", ("postByWater", "eastApproach", "theClapper", "heldByLight", "hareSpring", "oneChance",
                      "changingPlaces", "windowDelivery", "glassOnWheels", "turningSpokes"))
+compare("knocker", ("webbedFoot", "lostMail", "blueCloth", "redApproach", "redArrival", "kettleBox",
+                    "blueApproach", "blueArrival", "lastWindow", "backWithBoth", "roomForTwo",
+                    "importantQuestions", "toTheTop", "placeKept", "postAtDawn", "underOneGoose",
+                    "menuInvite", "acceptance", "tomorrowAgain", "withHelp", "goodCups", "twoMenus"))
+compare("cushion", ("webbedFoot", "lostMail", "lastWindow", "kettleBox", "roomForTwo", "toTheTop", "postAtDawn",
+                   "menuInvite", "acceptance", "twoKnees", "wrongAddress", "deliverHint", "afterDawn"))
+compare("innkeys", ("openHouse", "lastWindow", "blueArrival", "rightCushion", "goodCups", "roomForTwo"))
 compare("dinah", ("aThirdClick", "openHouse", "dinahsSeat"))
 compare("cloudcup", ("atTheBank", "answerBack", "bankWide", "bankClose", "riverDrop",
                      "weatherTurn", "wetFlag", "fullCup", "rainBoat"))

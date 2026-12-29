@@ -307,7 +307,7 @@ void terrain(int area, int X, int Z, bool middle) {
         if (b.kind > TREE_BOULDER) {
             if (b.kind == TREE_APPLE_TREE)
                 farApples(b, y);
-            canopy(b, y);
+            canopy(b, y, area);
             plantRange(i, begin, full);
             continue;
         }

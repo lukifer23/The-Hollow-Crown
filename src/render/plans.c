@@ -1781,8 +1781,10 @@ void underMap(Game *g) {
         source(TURN_GLASS, k & SET_GLASS ? I_CHECK : I_SPARK, TEAL);
         source(TURN_CHALLENGE, k & STOPPED_HARES ? I_CHECK : I_SHIELD, k & STOPPED_HARES ? TEAL : RUST);
         source(TURN_TABLE, I_BOOK, CREAM);
-        if (k & PUBLIC_WAY)
+        if (k & PUBLIC_WAY) {
             source(TURN_BARROW, k & DRY_WALK ? I_HEART : I_SPARK, TEAL);
+            source(GOOSE_TABLE, p->postscript & SHARED_MORNING ? I_CHECK : I_PAW, TEAL);
+        }
         source(TURN_GOOSE, k & GOOSE_PRINT ? I_CHECK : I_BOOK, GOLD);
         source(TURN_BELL, k & POST_BELL_PRINT ? I_CHECK : I_BOOK, GOLD);
         line = k & MAIL_COACH ? "Both gates open. Coach by day. Glass at the cart." :

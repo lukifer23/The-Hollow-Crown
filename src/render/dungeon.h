@@ -81,6 +81,7 @@ typedef struct {
     int hair, skin, style, coat, features, outfit;
 } Guest;
 extern const Guest nightDrivers[NIGHT_CARTS];
+extern const Guest hettieLook;
 extern float guestHeight;
 extern V shoulderNow, handsNow[2];
 struct Manners;

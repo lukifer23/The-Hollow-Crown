@@ -592,7 +592,11 @@ void scene(Game *g) {
     // A shelter or cliff behind the lens can fill most of the view with
     // hair even out by the lake. Use the same clearance as the open valley.
     bool backcountry = outside(a) && (a != FIELD || dist(p.x, p.z - 24) > 58);
-    float room = mounted ? 1.88f : backcountry ? 1.97f : 1.15f;
+    // The lamp can also press the lens into the cloak as we round
+    // the Kettle. Give the view the same clearance as at Bellwater.
+    const Site *lamp = sites + KETTLE_LIGHT;
+    bool byLamp = a == FIELD && lightOpen(&p) && dist(eye.x - lamp->x, eye.z - lamp->z) < 3;
+    float room = mounted ? 1.88f : backcountry || byLamp ? 1.97f : 1.15f;
     if (g->page == TITLE)
         coverCompany(g);
     if (chairSat(g) >= 0 || (g->page == TALK && g->dialog == SNUG_CHAIR)) // Whatever that town's own camera thinks
@@ -697,6 +701,8 @@ void scene(Game *g) {
             continue;
         // Devices and doors already have models. Keep the paper, seals and
         // floor markings visible without a floating diamond in a close view.
+        if (i >= GOOSE_TABLE && i <= ROADHOUSE_BOX)
+            continue; // Blue cloth or a letter box matched to the night lamp.
         if (i >= TURN_WAYSIDE && i <= TURN_BARROW)
             continue; // The hare posts, cut stones and desk carry their own signs.
         if (i == KETTLE_LIGHT || i == BELLWATER_LIGHT)

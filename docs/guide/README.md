@@ -185,6 +185,7 @@
 
 ## [Money, pets and the countryside](business.md)
 
+* [All Roads Lead Somewhere](breakfast.md) · [Carry the post](breakfast.md#carry-the-post) · [Make time for breakfast](breakfast.md#make-time-for-breakfast)
 * [The Long Way Home](survey.md) · [Find the road](survey.md#find-the-road) · [Walk the map](survey.md#walk-the-map)
 * [A Light for Rufus](lamps.md) · [Find the note](lamps.md#find-the-note) · [Ride up front](lamps.md#sit-up-front)
 * [The Last Cart](slate.md) · [Stay safe](slate.md#stay-behind-the-gold-line) · [Stand guard](slate.md#stand-guard-if-you-like)

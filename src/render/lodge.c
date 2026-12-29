@@ -28,6 +28,7 @@ enum {
     IRONPOT = 0x4b4f63,
     REDCOPPER = 0xc87644
 };
+const Guest hettieLook = {4, 0, 4, 2, 4, 0};
 static const float HX = 17.5f, HZ = 3.5f; // The middle of the house
 static float yard(void) {
     return countryGround(BELLWATER, 16.9f, 7) + .12f;
@@ -288,7 +289,9 @@ void innYard(const Game *g) {
         aglow(first);
     }
     if (!own) {
-        float bx = 19.6f, bz = 7.4f, by = countryGround(BELLWATER, bx, bz);
+        // Stand the board by its own post, close to the wall. From the
+        // night lamp you can see past it to the box under the last window.
+        float bx = sites[SALE_BOARD].x, bz = 6.92f, by = countryGround(BELLWATER, bx, bz);
         for (int k = -1; k <= 1; k += 2)
             limb((V){bx + .38f * k, by - .3f, bz}, (V){bx + .38f * k, by + 1.6f, bz}, .06f, .05f, 5, BEAM);
         box3(bx, by + .8f, bz, .56f, .8f, .05f, CLOTH);
@@ -317,7 +320,7 @@ void innYard(const Game *g) {
             taper(x, gy, z, .17f + .02f * (i % 3), .07f, .24f, 6, row ? 0x8fce78 : 0xd8e07a);
     }
     if (g->page > TITLE)
-        figure(g, (Guest){4, 0, 4, 2, 4, 0}, (V){14.4f, countryGround(BELLWATER, 14.4f, 7.8f), 7.8f}, .2f, 5, 3);
+        figure(g, hettieLook, (V){14.4f, countryGround(BELLWATER, 14.4f, 7.8f), 7.8f}, .2f, 5, 3);
 }
 
 // Inside. Half width 11, half depth 9.

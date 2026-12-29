@@ -66,6 +66,8 @@ For a report, keep the build, broad starting point, first attempt, specific obst
 
 ## On the living roads
 
+On either signed road try **“Can you get the post through?”** Let them pick the first inn and take a detour. Watch what they make of the hanging sign, the cart lamp and the box underneath. Can they find their place again after a break, tell who’s invited whom, and discover what changed at the inns? Leave the date on the menus for them to spot.
+
 **“Can you find someone you know in the market?”** Let them choose the turn and the route home. If a figure pops in, disappears or stutters, the landmark and direction of the turn help us check it again.
 
 After the first night ride, try **“Can you find the old road?”** See which landmark they recognize. Can they leave with a different job still pinned, return, and tell when their witness has reached the stone? Ask what they think each offer would change before signing. Let them choose.

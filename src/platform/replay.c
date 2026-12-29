@@ -159,6 +159,26 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == FIELD && s.xp == 80 && !s.gold && s.flags == (HEARD | ARMED) && s.weapon == SWORD &&
                s.drove == (DROVE_HEARD | DROVE_SILENT | DROVE_OPEN) &&
                p->drove == s.drove && s.tracked == Q_BELL && completed(&s, Q_TEETH) && valid(p);
+    if (!strcmp(name, "knocker") || !strcmp(name, "cushion") || !strcmp(name, "innkeys")) {
+        bool owner = !strcmp(name, "innkeys");
+        bool west = owner || !strcmp(name, "knocker");
+        unsigned survey = TURN_HERE | READ_ENDS | PAIR_PRINT |
+                          (west ? WITH_OLWEN | SAW_GLASS | SET_GLASS | DRY_WALK :
+                                  WITH_CORIN | WOUND_HARES | STOPPED_HARES | MAIL_COACH);
+        unsigned post = GOOSE_BAG | BOTH_DELIVERED | SHARED_MORNING | HOT_PLATE | (west ? 0 : EAST_FIRST);
+        const Site *box = sites + ROADHOUSE_BOX;
+        return s.turn == survey && p->turn == survey && s.area == BELLWATER &&
+               dist(s.x - box->x, s.z - box->z) < TALK_RANGE &&
+               s.xp == (owner ? 878 : west ? 400 : 440) && p->xp == s.xp &&
+               s.gold == (owner ? 189 : 0) && s.flags == (owner ? ARMED : west ? 0 : HEARD | ARMED) &&
+               s.inn == p->inn && s.innTill == p->innTill && s.innLarder == p->innLarder &&
+               (owner ? (s.inn & INN_OPENED) && mendedCount(&s) == REPAIRS && windowSign(s.roadLamps, 1) == TIN_CUP :
+                        !(s.inn & OWN_INN)) &&
+               s.tracked == (west ? Q_POSTSCRIPT : Q_BELL) && p->tracked == s.tracked &&
+               s.lateCart == p->lateCart && s.roadLamps == p->roadLamps && s.postscript == post && p->postscript == post &&
+               completed(&s, Q_LAST_CART) && completed(&s, Q_RUFUS) && completed(&s, Q_TURN) &&
+               completed(&s, Q_POSTSCRIPT) && valid(p);
+    }
     if (!strcmp(name, "turnglass") || !strcmp(name, "turnbell")) {
         bool walk = !strcmp(name, "turnglass");
         unsigned k = TURN_HERE | READ_ENDS | PAIR_PRINT |
@@ -806,7 +826,7 @@ bool verifyRun(const Game *g, const char *name) {
         return !(s.hop & BROUGHT_ONE) && research(&s, LEAF_VESPER) == FIELD_NOTE && research(&s, LEAF_PENNY) == FIELD_NOTE &&
                s.area == FIELD && s.roost == p->roost && s.roostRoom == p->roostRoom &&
                completed(&s, Q_ROOST) && (roostStays(&s) & 3) == 3 &&
-               roostGuest(&s) == KIND_NAN && s.sunrises == 20 && !roostTray(&s) && completed(&s, Q_PEAK) &&
+               roostGuest(&s) == KIND_BLUEBELL && s.sunrises == 21 && !roostTray(&s) && completed(&s, Q_PEAK) &&
                s.post == POST_BITS && s.warm == WARM_BITS && s.kinds == KIND_BITS && s.winds == p->winds && s.winds & WINDS_TOLD && s.peak == p->peak && s.peak & PEAK_TOLD &&
                s.loft == p->loft && completed(&s, Q_CROSS) && s.loft & GOLD_THREAD && s.shuttleTime &&
                s.gooseTime && s.gooseTime == p->gooseTime && s.shuttleTime == p->shuttleTime && s.hop == p->hop &&
@@ -826,8 +846,8 @@ bool verifyRun(const Game *g, const char *name) {
                    // Two couriers, the martens, both lifts and the return.
                    2 * 5 + 65 + 2 * 15 + 60 + 140 + 2956 + 280 + 320 + 320 + 340 + 375 + 480 + 445 + 660 + 525 + 469 + 335 + 405 + 305 + 215 + 390 + 100 + 110 + 170 + 20 + 90 + 5 + 105 + 5 + 155 + 180 + 75 + 25 + 5 + 65 + 20 + 85 + 3 * 10 + 85 + 120 + 45 + 60 + 20 + 3 * 10 + 80 + 45 +
                    3 * 25 + 55 + 25 + 5 + 4 * 5 + 15 + 25 + 60 +
-                   // Fit the mirrors, stamp both lines and sign for the covered walk.
-                   80 + 3 * skiesTold(&s) + 2 * newsHeard(&s) + (s.march & WALKED_ROUND ? 24 : 0) && !memcmp(s.news, p->news, sizeof s.news) && s.amber == p->amber &&
+                   // Sign for the covered walk, deliver both menus and stay for tea.
+                   80 + 90 + 3 * skiesTold(&s) + 2 * newsHeard(&s) + (s.march & WALKED_ROUND ? 24 : 0) && !memcmp(s.news, p->news, sizeof s.news) && s.amber == p->amber &&
                panGoods(s.amber, 0) == 18 && panGoods(s.amber, 1) == 37 &&
                (s.keeper & SOUND_HORN) && s.keeper == p->keeper && s.carriage == CART_OPEN &&
                s.chimes == CART_SONG && placedAt(&s, BARLEY_BOX) == SILL_FIRST + 1 &&
@@ -878,8 +898,10 @@ bool verifyRun(const Game *g, const char *name) {
                               SPARE_TOOTH | LAMP_GARDEN | TAVI_SAT | LENS_FOUND | LENS_SET | GARDEN_SHOOT |
                               GARDEN_STORY | GARDEN_PLUM | 11u * CUP_LEVEL) &&
                s.passage == p->passage && completed(&s,Q_VOYAGE) && !(s.passage & (BOW_COMPASS | WATCH_STAR)) &&
-               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 12762 &&
-               s.tracked == Q_TURN && completed(&s, Q_TURN) && s.turn == p->turn &&
+               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 12852 &&
+               s.tracked == Q_POSTSCRIPT && completed(&s, Q_POSTSCRIPT) && s.postscript == p->postscript &&
+               s.postscript == (GOOSE_BAG | BOTH_DELIVERED | SHARED_MORNING) &&
+               completed(&s, Q_TURN) && s.turn == p->turn &&
                s.turn == (TURN_HERE | TURN_EAST | WITH_OLWEN | SAW_GLASS | SET_GLASS | READ_ENDS | PAIR_PRINT | DRY_WALK) &&
                completed(&s, Q_RUFUS) && s.roadLamps == p->roadLamps &&
                (s.roadLamps & ~LAMP_DAWN) == (NIGHT_RUN | LAMP_AGREED | TIN_DUCK * AT_BELLWATER |

@@ -2,13 +2,13 @@
 
 [Handoff](HANDOFF.md) · [Released journeys](CHANGELOG.md) · [Earlier plans and moves](archive/roadmaps/README.md) · [Defects](KNOWN_ISSUES.md)
 
-**Now** [Living Roads through 1.75](roadmap/living-roads.md) · **Next** [The Final Forging through 2.0](#the-final-forging) · **Then** [maintenance](#commitments-beyond-the-schedule)
+**Now** [The Final Forging through 2.0](#the-final-forging) · **First** [1.76 · The Adventurer’s Ledger](roadmap/forging.md) · **Then** [maintenance](#commitments-beyond-the-schedule)
 
 Build for people who want a home, people who want a formidable challenge and people who want both. Keep a serious adventure, a mixed one and a completely silly one in the rotation. Keep consequential peaceful choices and difficult optional combat. Protect discovery without a network, a shared wallet within each traveler, the world clock and the way home.
 
 ## The Dragon Roads now
 
-**Finished through 1.74.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
+**Finished through 1.75.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
 
 * [x] **1.34 · Room to Grow.** [Geometry headroom, limits, save recovery, timing and standalone deployment](archive/releases/1.34.md). [Working references and preserved archives](archive/README.md) checked by [the documentation test](../tests/docs.py). No campaign additions.
 * [x] **1.34a · Crosswinds.** [Guide](guide/crosswinds.md) · [Release evidence](archive/releases/1.34a.md). Follow-up to 1.32 and 1.33 before the cottage. Keep the first race and three rescues. Add a second course teaching different skills, personal times, optional targets, a missed-gate signal and checkpoint retries. Let a traveler read the wind with sound off, choose a sheltered rescue approach, bring someone home and hear about it later. Connect a second cloud cave by a discoverable shortcut with a puzzle, a secret and a reason to return. Make each squall teach something different. Check flight controls, terrain clearance, companion placement and recovery at every entry, failure and reload. Keep the storm a weather event.
@@ -62,7 +62,8 @@ Build for people who want a home, people who want a formidable challenge and peo
 * **1.71 · A Bad Night on the King’s Road.** [Three carts and two ways through](gallery/slate.md).
 * **1.72 · The Things We Leave Behind.** [Rufus’s night cart and Dinah’s visit](gallery/lamps.md).
 * **1.73 · The Long Way Home.** [Choose who keeps the old road](gallery/survey.md).
-* **1.74 · A Quiet Morning Somewhere Else.** [First coach and a busy market](archive/releases/1.74.md). Next is [1.75 · All Roads Lead Somewhere](roadmap/living-roads.md).
+* **1.74 · A Quiet Morning Somewhere Else.** [First coach and a busy market](archive/releases/1.74.md).
+* **1.75 · All Roads Lead Somewhere.** [Carry the last letters](gallery/breakfast.md). The [Adventurer’s Ledger](roadmap/forging.md#acceptance-register) opens next.
 
 ## After the first crossing
 
@@ -80,7 +81,7 @@ This brings one integration check forward from [the whole-game review](#across-t
 
 ## The Final Forging
 
-**Living Roads is the final authorized expansion.** Finish all seven priorities, the reliability window and the homecoming through 1.75. Then complete the world already on the handheld. Each addition must address a demonstrated problem in an existing experience. Record who benefits, what it connects, a simpler alternative, measured cost and how to verify it. Resolve visible promises here in Avarra.
+**Living Roads is the final authorized expansion.** The [reliability review](archive/releases/1.74.md) and [homecoming](archive/releases/1.75.md) lead into a review of the world already on the handheld. Carry all seven priorities forward. Each addition must address a demonstrated problem in an existing experience. Record who benefits, what it connects, a simpler alternative, measured cost and how to verify it. Resolve visible promises here in Avarra.
 
 [Acceptance register, dependencies and release gates](roadmap/forging.md) · [Optional action](roadmap/action.md) · [What was shelved and why](archive/deferred-expansions/README.md)
 

@@ -105,10 +105,87 @@ static void redWool(float x, float z, bool done, float t) {
     taper(x - .421f, y + 1.344f, u, .189f, .2f, .095f, 8, PORRIDGE);
 }
 
+static void windowPrint(int tin, float x, float topEdge, float side, float cell, Color glow) {
+    if (!tin)
+        return;
+    for (int i = 0; i < 11; i++)
+        for (int j = 0; j < 11;) {
+            int start = j++;
+            if (punches[tin][i][start] != '#')
+                continue;
+            while (j < 11 && punches[tin][i][j] == '#')
+                ++j;
+            // Flat light, flush edges. The recessed tin should not
+            // throw a shadow between adjacent rows of one picture.
+            float left = x + cell * start - 5.5f * cell, right = x + cell * j - 5.5f * cell;
+            float top = topEdge - cell * i, bottom = topEdge - cell * (i + 1);
+            quad((V){left, bottom, side}, (V){right, bottom, side},
+                 (V){right, top, side}, (V){left, top, side}, glow);
+        }
+}
+
+// Put the slot on the wall under the shutters. The board in Bellwater
+// comes down when Hettie sells. This landmark and its tag stay put.
+static void letterBox(const Game *g) {
+    const Save *p = &g->p;
+    bool east = p->area == BELLWATER;
+    const Site *s = sites + (east ? ROADHOUSE_BOX : KETTLE_BOX);
+    float x = s->x, z = east ? 6.635f : 1.85f, sign = east ? 1 : -1;
+    float d = dist(x - p->x, z - p->z);
+    if (d > 40 || !inView(x, z, 3.36f))
+        return;
+    float y = surface(p->area, x, s->z), face = z + sign * .212f;
+    Color enamel = east ? 0x237abc : 0xbf362e;
+    box3(x, y + .171f, z, .413f, .827f, .196f, enamel);
+    box3(x, y + .946f, z, .454f, .119f, .23f, BUTTER);
+    box3(x, y + .765f, face, .263f, .098f, .013f, OLD_INK);
+    // The sale board, flower boxes and a traveler's shoulders can all
+    // hide a low slot. Hang its matching tin out over the same point.
+    box3(x, y + .256f, face, .246f, .454f, .014f, OLD_INK);
+    // In Bellwater the eaves stick out over the sale board.
+    // Extend the bracket so the tag is visible along the street.
+    float top = s->z + (east ? .73f : 0);
+    float lintel = y + (east ? .252f : .494f);
+    box3(x, lintel + 2.665f, (z + top) * .5f, .062f, .081f, fabsf(top - z) * .5f + .22f, OAK_BEAM);
+    box3(x, lintel + 2.43f, top, .048f, .249f, .052f, BUTTER);
+    int panel = nv;
+    box3(x, lintel + 1.623f, top, .465f, .911f, .075f, enamel);
+    box3(x, lintel + 1.701f, top, .352f, .755f, .084f, OLD_INK);
+    for (int i = 0; i < 2; ++i)
+        box3(x, lintel + 1.61f + .871f * i, top, .499f, .061f, .113f, BUTTER);
+    if (d < 22) {
+        int start = nv;
+        int tin = windowSign(p->roadLamps, east);
+        float front = .848f * (eye.z - top) - .53f * (eye.x - x);
+        windowPrint(tin, x, lintel + 2.412f, top + (front > 0 ? .094f : -.094f), .061f, PORRIDGE);
+        aglow(start);
+    }
+    // Turn the hanging sign into the approach along the inn wall.
+    // The box itself stays flush below the window.
+    for (int i = panel; i < nv; ++i) {
+        float u = verts[i].x - x, v = verts[i].z - top;
+        verts[i].x = x + .848f * u - .53f * v;
+        verts[i].z = top + .53f * u + .848f * v;
+    }
+    if (d < 22) {
+        int start = nv;
+        windowPrint(windowSign(p->roadLamps, east), x, y + .682f, face + sign * .034f, .036f, PORRIDGE);
+        aglow(start);
+    }
+    if (p->postscript & (east ? CUSHION_DELIVERED : KNOCKER_DELIVERED)) {
+        // Folded cream paper in the slot. Even after the morning,
+        // the first page comes back with breakfast.
+        box3(x, y + .704f, face + sign * .055f, .169f, .115f, .061f, PORRIDGE);
+        box3(x, y + .728f, face + sign * .125f, .031f, .062f, .011f, RED_WOOL);
+    }
+}
+
 // Square lantern with matching tin on both faces. When close enough
 // to read, build a single strip per continuous run of light.
 static void nightPost(const Game *g) {
     const Save *p = &g->p;
+    if ((p->area == FIELD || p->area == BELLWATER) && lettersOpen(p))
+        letterBox(g);
     if ((p->area != FIELD && p->area != BELLWATER) || !lightOpen(p))
         return;
     int east = p->area == BELLWATER;
@@ -137,22 +214,7 @@ static void nightPost(const Game *g) {
     taper(x, y + 2.728f, z, .117f, .014f, .213f, 6, BUTTER);
     if (d < 26 && tin) {
         int first = nv;
-        for (int i = 0; i < 11; i++)
-            for (int j = 0; j < 11;) {
-                int start = j++;
-                if (punches[tin][i][start] != '#')
-                    continue;
-                while (j < 11 && punches[tin][i][j] == '#')
-                    ++j;
-                // Flat light, flush edges. The recessed tin should not
-                // throw a shadow between adjacent rows of one picture.
-                float left = x + .078f * start - .429f, right = x + .078f * j - .429f;
-                float top = y + 2.246f - .078f * i, bottom = y + 2.246f - .078f * (i + 1);
-                Color glow = lit ? PORRIDGE : BUTTER;
-                float side = z + (eye.z >= z ? .161f : -.161f);
-                quad((V){left, bottom, side}, (V){right, bottom, side},
-                     (V){right, top, side}, (V){left, top, side}, glow);
-            }
+        windowPrint(tin, x, y + 2.246f, z + (eye.z >= z ? .161f : -.161f), .078f, lit ? PORRIDGE : BUTTER);
         if (lit)
             aglow(first);
     } else if (!tin) {
