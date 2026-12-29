@@ -1,4 +1,5 @@
 #include "animal.h"
+#include "warmview.h"
 #include "callroom.h"
 #include "dungeon.h"
 #include "expression.h"
@@ -240,8 +241,8 @@ static void bather(const Game *g, int i, float t) {
     drake((V){warmDragons[i].x + shiver, -.82f + up + .025f * sinf(t * 1.3f + i), warmDragons[i].z}, batherFacing(i), t * .8f + 3 * i, 1.24f, 0, off ? .5f + .5f * sinf(t * 5) : 0, -1);
 }
 static void alongEdge(int i, float t) { // Along the edge, looking out
-    static const float along[POST_DRAGONS] = {6.4f, -1.2f, 1.6f, -3.9f, 4.2f, -6.4f};
-    drake((V){along[i], 0, 20.6f - .035f * along[i] * along[i]}, .05f * sinf(t * .5f + i) - .04f * along[i], t * .9f + 2 * i, 1.14f + .05f * (i % 3), 0, 0, -1);
+    Point ledge = warmLedge(i);
+    drake((V){ledge.x, 0, ledge.z}, .05f * sinf(t * .5f + i) - .04f * ledge.x, t * .9f + 2 * i, 1.14f + .05f * (i % 3), 0, 0, -1);
 }
 static void pupil(const Game *g, int i, float t) {
     const WarmTrip *w = &g->warm;

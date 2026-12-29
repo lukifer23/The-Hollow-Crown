@@ -1,5 +1,6 @@
 #include "fieldmagic.h"
 #include "awning.h"
+#include "warmview.h"
 #include "roster.h"
 #include "hoofbeat.h"
 #include "standing.h"
@@ -264,13 +265,13 @@ float targetHeight(int kind) {
         [CANDLEWICK] = .45f,       [CHANDELIER] = 1.8f,
         [DUST_FLUFF] = .45f, [DUST_BUNNY] = 1.8f,
         [PSST] = .45f, [SHUSH] = 1.8f,
-        [WATTLE] = 1.17f, [SOWER] = 1.32f, [BILLHOOK] = .89f};
+        [WATTLE] = 1.17f, [SOWER] = 1.32f, [BILLHOOK] = .89f, [TOLL_RAM] = .98f, [TOLL_BELL] = 1.34f};
     _Static_assert(COUNT(center) == SPECIES, "body centers");
     return center[kind];
 }
 
 int frameOpponent(const Game *g) {
-    if (g->p.area == TOOTH_GAP && !inDanger(&g->p))
+    if ((g->p.area == TOOTH_GAP || g->p.area == TOLL_CUT) && !inDanger(&g->p))
         return -1;
     int id = g->fight.focus;
     if (hostile(g, id))
@@ -489,6 +490,8 @@ void updateCamera(Game *g, bool snap) {
     s = sinf(oblique);
     c = cosf(oblique);
     float dx = -s + shoulder * c, dz = -c - shoulder * s;
+    if (p->area == WARM_ROCK)
+        wanted = warmArm(g, dx, dz, wanted);
     float target = 0, bottom = baseY - .98f;
     float horizon = -INFINITY;
     bool market = p->area == FIELD && fabsf(p->x - FRUIT_X) < 11 && fabsf(p->z - FRUIT_Z) < 11;

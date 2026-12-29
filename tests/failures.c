@@ -374,7 +374,7 @@ static void retryCrossing(Game *t, const CardIssue expected[], int i, Save befor
                        disk.furnace == after.furnace && disk.audience == after.audience &&
                        disk.palace == after.palace && disk.watchfire == after.watchfire && disk.wheel == after.wheel &&
                        disk.lid == after.lid && disk.drove == after.drove &&
-                       disk.parcels == after.parcels && disk.picnic == after.picnic &&
+                       disk.parcels == after.parcels && disk.picnic == after.picnic && disk.lateCart == after.lateCart &&
                        disk.whiteTrip == after.whiteTrip && disk.lastTrip == after.lastTrip &&
                        disk.area == after.area;
         const Save *kept = updated ? &after : &before;
@@ -387,7 +387,7 @@ static void retryCrossing(Game *t, const CardIssue expected[], int i, Save befor
                disk.watchfire == kept->watchfire && disk.whiteTrip == kept->whiteTrip &&
                disk.lastTrip == kept->lastTrip && disk.wheel == kept->wheel &&
                disk.lid == kept->lid && disk.drove == kept->drove &&
-               disk.parcels == kept->parcels && disk.picnic == kept->picnic && disk.convoy == kept->convoy &&
+               disk.parcels == kept->parcels && disk.picnic == kept->picnic && disk.lateCart == kept->lateCart && disk.convoy == kept->convoy &&
                disk.fish == kept->fish && disk.tea == kept->tea && disk.supper == kept->supper &&
                disk.cordial == kept->cordial && disk.herbs == kept->herbs &&
                disk.honey == kept->honey && disk.glass == kept->glass &&
@@ -685,6 +685,57 @@ static void parcelWrites(const CardIssue expected[]) {
     printf("PASS both labels, press, fittings and sixteen payments across %d interrupted writes\n", runs);
 }
 
+// The first cart can be sheltered, the second guarded, and the third
+// either. Each is its own durable decision, including the final meeting.
+static void slateWrites(const CardIssue expected[]) {
+    Game t;
+    init(&t);
+    t.slot = 2;
+    int interrupted = 0;
+    for (unsigned choices = 0; choices < 8; ++choices) {
+        Save before = {.hp = 93, .gold = 102, .xp = 1260, .tracked = Q_BELL, .flags = HEARD,
+                       .area = TOLL_CUT, .z = SLATE_REFUGE,
+                       .lateCart = AVIS_SIGN | AVIS_HERE | AVIS_RUBBINGS};
+        for (int j = 0; j <= NIGHT_CARTS; j++) {
+            int method = choices & (1u << j) ? VIA_GUARD : VIA_SHELTER;
+            if (j == NIGHT_CARTS) {
+                before.area = FIELD;
+                before.x = AVIS_CAMP_X;
+                before.z = AVIS_CAMP_Z;
+            }
+            assert(valid(&before) && before.xp == 1260 + 35 * j);
+            Save after = {0};
+            for (int i = FULL; i <= DIRECTORY_SYNC; ++i) {
+                assert(writeSave(2, &before));
+                resume(&t, before);
+                if (j == NIGHT_CARTS) {
+                    assert(slateVisit(&t, THREE_BOWLS));
+                    assert((t.p.lateCart & (AVIS_HOME | AVIS_NOTE)) == (AVIS_HOME | AVIS_NOTE));
+                } else {
+                    passSlateCart(&t, method);
+                    assert(cartsHome(t.p.lateCart) == j + 1 && passengerRoute(t.p.lateCart, j) == method);
+                    passSlateCart(&t, method); // still overhead
+                }
+                after = t.p;
+                assert(t.save && valid(&after) && after.tracked == Q_BELL && after.gold == before.gold);
+                assert(after.xp == before.xp + (j == NIGHT_CARTS ? 65 : 35));
+                retryCrossing(&t, expected, i, before, after);
+                Save disk;
+                assert(load(2, &disk) == SLOT_READY && disk.lateCart == after.lateCart && disk.xp == after.xp);
+                resume(&t, disk);
+                assert(!t.patrol.wheels && !t.patrol.engaged && !t.patrol.regroup);
+                if (j == NIGHT_CARTS) {
+                    assert(completed(&t.p, Q_LAST_CART) && slateVisit(&t, THREE_BOWLS));
+                    assert(!t.save && t.p.lateCart == after.lateCart && t.p.xp == 1430);
+                }
+                ++interrupted;
+            }
+            before = after;
+        }
+    }
+    printf("PASS three carts and supper, eight ways, %d interrupted writes\n", interrupted);
+}
+
 // Land four single passengers. An interrupted award can leave either
 // complete state on disk, never a crossing paid twice or a split receipt.
 static void picnicWrites(const CardIssue expected[]) {
@@ -890,6 +941,7 @@ static void palaceWrites(const CardIssue expected[], Save before, bool watch) {
         gateWrites(expected);
         parcelWrites(expected);
         picnicWrites(expected);
+        slateWrites(expected);
     }
 }
 

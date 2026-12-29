@@ -131,7 +131,7 @@ void watchTick(Game *g) {
     } else if (++w->offer >= APPROACH)
         dropSignal(g, w->next, PASS_TICKS + 1);
 }
-static bool visibleTurn(const Game *g, const Enemy *e) {
+bool seeWindup(const Game *g, const Enemy *e) {
     // Only start where the traveler can see the full warning. Use the
     // ordinary ground view. No geometry submission or render-time state.
     float x = e->x - g->p.x, z = e->z - g->p.z;
@@ -158,7 +158,7 @@ static Point watchPost(const Game *g, int n, float d) {
         float side = e->attacks & 1 ? -1 : 1;
         if (d < 6 || e->wait)
             return (Point){p.x + 4 * side, p.z + (p.z > 9 ? -6 : 6)};
-        if (d < 13 && visibleTurn(g, e))
+        if (d < 13 && seeWindup(g, e))
             return (Point){e->x, e->z};
     }
     if (n == HOOK_FOE && (w->next != n || w->breath || d > 5)) {
@@ -212,7 +212,7 @@ void advanceWatch(Game *g, int n) {
     e->wait -= e->wait > 0;
     e->state = e->wait ? RECOVER : CHASE;
     float facing = atan2f(x, z);
-    if (w->next == n && !w->breath && !w->calling && !e->wait && d < s->reach && visibleTurn(g, e) &&
+    if (w->next == n && !w->breath && !w->calling && !e->wait && d < s->reach && seeWindup(g, e) &&
         clear(TOOTH_GAP, e->x, e->z, g->p.x, g->p.z)) {
         w->calling = true;
         e->windLength = e->wind = s->windup + (g->opt.mode == 0 ? 22 : 0);

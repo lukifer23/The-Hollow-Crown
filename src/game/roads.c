@@ -172,6 +172,15 @@ bool inAbbey(int a) {
     return a >= KILN_YARD && a <= SOUNDING_WELL;
 }
 const Task *roadTo(int from, int to) {
+    static const Task slate = {0, SLATE_ARCH, "Red arch on the King's Road"};
+    static const Task backToVale = {0, SLATE_EXIT, "Out to Brindlewick"};
+    if (from == TOLL_CUT && to != TOLL_CUT)
+        return &backToVale;
+    if (to == TOLL_CUT && from != TOLL_CUT) {
+        if (from == FIELD)
+            return &slate;
+        to = FIELD;
+    }
     static const Task toothGate = {0, DROVE_SIGN, "Red gate west of Reed's lamp"};
     static const Task pasture = {0, DROVE_OUT, "Out to Brindlewick"};
     if (from == TOOTH_GAP && to != TOOTH_GAP)

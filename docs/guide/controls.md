@@ -25,6 +25,7 @@ Select **New journey** and choose a cloak, hairstyle, hair color, skin tone and 
 | What shall I do next? | Click either stick | H |
 | Journal and pause | Select and Start separately | Tab and Escape |
 | [Grand Bestiary](../JOURNEY.md#the-grand-bestiary) | Select, Right twice, X | Tab, Right twice, X |
+| [The Last Cart](slate.md) | Up / Down pick a beam. Left / Right slide. Y hints. A tries. B leaves. Hold L1 on a shield. | Arrows move the beams. Space hints. E tries. Q leaves. Hold F on a shield. |
 | [The Button Ferry](button.md) | A to board or sail. Up / Down invite. Left / Right balance. Y helps. B leaves. | E to board or sail. Arrows to invite and balance. Space helps. Q leaves. |
 | [Check orders](orders.md#check-from-the-road) | Select → Pack → L2, then X after both fittings. A pins a destination. | Tab → Pack → Left Shift, then X. E pins a destination. |
 | [Paper boats and titles](watch-walk.md#paper-boats) | On Mastery, L2. Try with A. Pack with X. Titles with Y. | On Mastery, Left Shift. E to try, X to pack, Space for titles. |

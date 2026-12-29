@@ -54,6 +54,7 @@ const char *questTitle(int i) {
         [Q_TEETH] = "The Tooth Gate",
         [Q_DRIVER] = "The Driver's Supper",
         [Q_ADDRESS] = "What the Bees Ordered",
+        [Q_LAST_CART] = "The Last Cart",
         [Q_BUTTON] = "The Button Ferry",
         [Q_LID] = "One More Setting",
         [Q_WATCHFIRE] = "The Last Watchfire",
@@ -101,6 +102,10 @@ static const Task *storyStep(const Game *g, int quest) {
     const Save *p = &g->p;
     // Off the lane, keep other stories on the way back to town. Only an
     // unfinished local errand may lead to a pipe or a gate in the pasture.
+    if (p->area == TOLL_CUT) {
+        const Task *here = slateTask(p, quest);
+        return here ? here : roadTo(TOLL_CUT, FIELD);
+    }
     if (p->area == TOOTH_GAP) {
         const Task *local = droveTask(p, quest);
         return local ? local : roadTo(TOOTH_GAP, FIELD);
@@ -466,6 +471,9 @@ const Task *goal(const Game *g) {
 }
 const char *hintFor(const Game *g, int quest) {
     const Save *p = &g->p;
+    if (p->area == TOLL_CUT)
+        return slateTask(p, quest) ? slateHint(p, quest) :
+            "Behind the gold line, press A under the arch for Brindlewick.";
     if (p->area == TOOTH_GAP)
         return droveTask(p, quest) ? droveHint(p, quest) :
             "Take the arch with the bell behind the lamp. Press A to return to Brindlewick.";

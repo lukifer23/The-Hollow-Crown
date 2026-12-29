@@ -511,6 +511,7 @@ static void (*const checks[])(void) = {
     driverChecks,
     parcelChecks,
     buttonChecks,
+    slateChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -1033,13 +1034,17 @@ int main(int argc, char **argv) {
             assert(samePages(finishedStories(&g.p), firstPages(72)));
         }
         return 0;
-    } else if (!strcmp(argv[2], "readFerry")) {
+    } else if (!strcmp(argv[2], "readFerry") || !strcmp(argv[2], "readLetter") || !strcmp(argv[2], "readCut")) {
         Save p;
         assert(load(0, &p) == SLOT_READY && valid(&p));
         assert(p.xp == 890 && p.palace == 0x1bc02eb && !p.convoy);
         assert(p.parcels == BEE_LABEL && parcelChapter(&p)->task.site == INN_CASE);
         assert(p.picnic == 0x19 && !completed(&p, Q_BUTTON));
         assert(buttonChapter(&p)->task.site == BUTTON_TUB && !orderFor(&p, WAGON_TRADE));
+        unsigned trip = !strcmp(argv[2], "readCut") ? AVIS_SIGN | AVIS_HERE | AVIS_STONE | (AVIS_CART * VIA_GUARD)
+                      : !strcmp(argv[2], "readLetter") ? AVIS_NOTE : 0;
+        assert(p.lateCart == trip && !completed(&p, Q_LAST_CART));
+        assert(slateChapter(&p)->task.site == (!trip ? THREE_BOWLS : trip == AVIS_NOTE ? SCARLET_MITT : MIDDLE_MARKER));
         return 0;
     } else if (!strcmp(argv[2], "readCrate")) {
         Save carrier;
@@ -1099,7 +1104,7 @@ int main(int argc, char **argv) {
         assert(g.p.audience == 0x1169639 && g.p.palace == 0x1bc02eb);
         assert(practiceOpen(&g.p) && completed(&g.p, Q_WINTER) && !completed(&g.p, Q_WATCHFIRE));
         assert(!g.p.watchfire && !g.p.whiteTrip && !g.p.lastTrip);
-        assert(!g.p.guideChoice && !g.p.followFriend && !g.p.convoy && !g.p.parcels && !g.p.picnic);
+        assert(!g.p.guideChoice && !g.p.followFriend && !g.p.convoy && !g.p.parcels && !g.p.picnic && !g.p.lateCart);
         if (recover)
             return 0;
         assert(writeSave(0, &g.p) && load(0, &g.p) == SLOT_READY);

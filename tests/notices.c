@@ -2,7 +2,7 @@
 #include "charge.h"
 
 // A new story beyond the mountain must not add a job to the first bell.
-enum { FIRST_BELL_NOTICES = 23, FIRST_BELL_JOURNAL = 34 };
+enum { FIRST_BELL_NOTICES = 24, FIRST_BELL_JOURNAL = 35 };
 
 void noticesWalk(void) {
     init(&g);
@@ -31,7 +31,7 @@ void noticesWalk(void) {
     mark("boatFirst");
     press(B);
     assert(g.page == PLAY && !anyPages(g.p.leads) && g.p.tracked == Q_BELL);
-    // Twenty-three notices, four of which point back to a prerequisite.
+    // Twenty-four notices, four of which point back to a prerequisite.
     // Try every invitation before settling on the trip to the hall.
     press(WONDER);
     assert(g.page == WHAT_NEXT && g.next.list[0].kind == IDEA_STORY);
@@ -53,6 +53,8 @@ void noticesWalk(void) {
     press(B);
     assert(g.page == PLAY && !anyPages(g.p.leads) && g.p.tracked == Q_BELL);
     use(NOTICEBOARD);
+    press(UP);
+    assert(g.index.ids[g.index.cursor] == Q_LAST_CART && leadFirst(&g.p, Q_LAST_CART) == Q_LAST_CART);
     press(UP);
     assert(g.index.ids[g.index.cursor] == Q_BUTTON && leadFirst(&g.p, Q_BUTTON) == Q_BUTTON);
     press(UP);
@@ -177,7 +179,7 @@ void referralChecks(void) {
     static const int first[] = {
         Q_VANISHED, Q_WORKS, Q_FLEET, Q_WINDOW, Q_GARLAND, Q_SHEEP, Q_TABLE, Q_CABLE,
         Q_TERN, Q_POTS, Q_WINGS, Q_SHADOW, Q_TOR, Q_CART, Q_ORBITS, Q_VESPER, Q_AMBER,
-        Q_LISTENER, Q_KNOCK, Q_WHEEL, Q_TEETH, Q_ADDRESS, Q_BUTTON,
+        Q_LISTENER, Q_KNOCK, Q_WHEEL, Q_TEETH, Q_ADDRESS, Q_BUTTON, Q_LAST_CART,
     };
     _Static_assert(COUNT(first) == FIRST_BELL_NOTICES, "Specify every notice on the first board");
     for (int row = 0; row < COUNT(first); ++row) {
@@ -301,6 +303,8 @@ void referralChecks(void) {
     assert(!valid(&bad) && leadFirst(&start, Q_TEAPOT) == Q_KNOCK);
     bad.leads = availableLeads(&bad);
     assert(valid(&bad) && journalCount(&bad) == FIRST_BELL_JOURNAL);
+    int last = journalRow(&bad, Q_LAST_CART);
+    assert(last >= 0 && journalId(&bad, last) == Q_LAST_CART);
     int ferry = journalRow(&bad, Q_BUTTON);
     assert(ferry >= 0 && journalId(&bad, ferry) == Q_BUTTON);
     int address = journalRow(&bad, Q_ADDRESS);

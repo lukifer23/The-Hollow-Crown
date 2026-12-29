@@ -94,7 +94,7 @@ compare("flyinglessons", "overTheStile auntieBillow offTheTopStep aLovelyTurnip 
 compare("wings", "itSaysStuck practicingOnTheHill mindTheLeaves onTopOfAllTheCloud nobodyToldTheGeese twoHedgehogsAndAPicnic rightOverTheTop notLooking somebodyLittleCrying fourLabels mindTheDrawers veryPoliteAboutIt onlyABitOfRain halfARainbow allTheSameHeight wouldYouLikeASandwich snowInWhateverMonthItIs itWasACupboard".split())
 compare("peak", "sixDays theStormPost overTheRound fiveSqualls holdSteady tilesGoingRound hail darkestJustBefore dudgeon itsClosing fromTheFlash howManyBeats rightOverhead itLetsGo neverTouchedUs threeHundredYearsBelow whatWasLeft".split())
 compare("sixkinds", "sixBlankPages somebodysAtTheFerry countsTheLetters withoutLooking itsOctober theNicestThing veryLongTowel aGardenOfFrost twiceTheSize everybodyKeepStill nobodyKeptStill seeAlsoEverybody".split())
-compare("warmrock", "myBestHandwriting mindThePaving warmAsToast tailPlease threeAahs ting whatWouldItLike againAgain onlyForAMinute everybodyCopies aVerySmallClass readItAgain allInARow itsUs".split())
+compare("warmrock", "myBestHandwriting mindThePaving warmAsToast tailPlease threeAahs ting whatWouldItLike againAgain onlyForAMinute afterUp everybodyCopies aVerySmallClass readItAgain allInARow itsUs".split())
 compare("postroads", "whoAreTheLampsFor thereIsAKettle theFastOnes waxAndStamp notMuchOfIt aCrinkle asFarAsTheLight aBiggerBasket theyAllFit somebodyLitTheirs".split())
 compare("hereicome", "somethingLoud everybodyCame theDarkBit justEyes shhh doYouKnowWhatElse sayItWithUs hereICome everythingThereIs joinThemUp whatsItCalled theOnesThatAreUs".split())
 compare("crosswinds", "bothFeetOffTheGround theTailOfTheKite bestSoFar threadTheNeedle acrossTheWind ourFirstTime aRedBow catchTheString holdOnTight theQuietWay redSails insideTheCloud theKiteKeeper readingMusic theWayHome oneMoreNote laundryChute letGo sunOnAString".split())
@@ -199,6 +199,9 @@ compare("scull", ("atHerSide",))
 compare("beeline", ("crateByRoad", "otherCrate", "glassForThePress", "atThePress", "emptyBench",
                     "straightHome", "lastFitting", "paidPress", "workingBench"))
 compare("hinges", ("crateByRoad", "otherCrate", "atThePress", "straightHome", "lastFitting"))
+compare("shutters", ("coldSupper", "byTheThumb", "scarletArch", "goldThread", "threeNotches",
+                     "byTheWall", "woodenRack", "highLight", "threeChairs", "hotOne"))
+compare("gatewatch", ("brassRing", "splitPlate", "twiceRound", "firstSafe", "westLight", "lampBetween"))
 compare("cloudcup", ("atTheBank", "answerBack", "bankWide", "bankClose", "riverDrop",
                      "weatherTurn", "wetFlag", "fullCup", "rainBoat"))
 compare("plimsoll", ("byTheFlag tinyChart lowSide readyToGo halfway twoOnShore littleHelp cupAndRug "

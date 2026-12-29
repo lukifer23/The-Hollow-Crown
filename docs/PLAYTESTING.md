@@ -66,6 +66,8 @@ For a report, keep the build, broad starting point, first attempt, specific obst
 
 ## On the living roads
 
+Try **“Can you find out who missed supper?”** in Brindlewick. If someone sets out, see what they make of the line under the arch. Can they tell how to get one cart through, leave and come back? If they go past gold, do they see both warnings and know how to retreat? Where do they expect to find everyone afterwards?
+
 Try **“Can you get everyone across?”** at Willowwood School. Leave the number of trips to them. What does the traveler think the marks above each mouse mean? Do they notice a landing? Can they leave and return? On another walk, see what they spot by the river without suggesting a companion.
 
 Try **“Can you find out what came in that box?”** Start within sight of a crate. Watch for the difference between reading a label, fixing the address and fitting the goods. If they try a sale, do they know what they earned and whether they have to buy anything back? Leave clues and the second crate to them.

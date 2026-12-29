@@ -75,6 +75,12 @@ void resume(Game *g, Save p) {
     indexBook(g, true);
     // The watch reforms on reload. An autosave made on an empty
     // patch of grass could otherwise put a traveler under its hammer.
+    if (p.area == TOLL_CUT && cartsHome(p.lateCart) < NIGHT_CARTS && inDanger(&p)) {
+        g->p.x = 0;
+        g->p.z = SLATE_REFUGE;
+        g->face = g->p.yaw = 0;
+        note(g, "Back behind gold   /   The carts are safe");
+    }
     if (p.area == TOOTH_GAP && !(p.drove & (DROVE_SILENT | DROVE_PIN)) && inDanger(&p)) {
         g->p.x = 0;
         g->p.z = DROVE_REFUGE;

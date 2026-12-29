@@ -22,7 +22,13 @@ assert 0 < interval <= 2147483647 and parts > 0
 # Anchor these to the walk, including when a new chapter shifts the grid.
 # The Flying Teapot's handle, the cottage boards and the West Yard door.
 pins = {
-    "odyssey": [("allFour", -121, "The Starless Isles"), ("herbsHome", 15, "Hillside cottage")],
+    "odyssey": [("allFour", -121, "The Starless Isles"), ("herbsHome", 15, "Hillside cottage"),
+                ("afterUp", -4, "Warm Rock"), ("afterUp", 0, "Warm Rock")],
+    "warmrock": [("afterUp", 0, "Warm Rock")],
+    # Both sides of the gold line, the bell's charge, cover and a moving cart.
+    "shutters": [("coldSupper", 0, "Hearthvale"), ("highLight", 0, "The Slate Cut"),
+                 ("threeChairs", 0, "Hearthvale")],
+    "gatewatch": [("brassRing", 0, "The Slate Cut"), ("guardHere", 0, "The Slate Cut")],
     # The flag from the path, then the rope, button and spray in motion.
     "plimsoll": [("byTheFlag", 0, "Hearthvale"), ("halfway", 0, "Hearthvale")],
     "cloudcup": [("riverDrop", 0, "Hearthvale"), ("rainBoat", 0, "Hearthvale")],

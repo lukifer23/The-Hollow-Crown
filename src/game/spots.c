@@ -159,6 +159,8 @@ static int firstDoor(int from, int to) {
 // The next area through a door. Of everywhere that door is on the way to, it's
 // the one that nowhere else has to go back through.
 int wayTo(int site) {
+    if (site == SLATE_ARCH || site == SLATE_EXIT)
+        return site == SLATE_ARCH ? TOLL_CUT : FIELD;
     if (site == DROVE_SIGN || site == DROVE_OUT)
         return site == DROVE_SIGN ? TOOTH_GAP : FIELD;
     static short led[SITES]; // Two more than the answer

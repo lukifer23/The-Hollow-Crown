@@ -66,6 +66,12 @@ The [schools](magic.md) use 0x200083 before both clocks. Require actual visits a
 
 ## Adding a journey word
 
+## The Last Cart
+
+Format 29 adds optional tag `0x2000ba`. [The night cart record](../../src/game/cutroad.h) keeps the letter, mitten, warning, request to wait, entry, passing dawn and supper in bits 0–6. Bits 7–9 are the stones. From bit 10 each of the three drivers has two bits in order. Zero waits, one takes shelter and two stand for a guarded crossing.
+
+[Check](../../src/game/slate.c) each occupied slot and the order. Require the warning for entry and all three stones for a sheltered crossing. Supper needs the letter and three safe drivers. Departure and credit share a save. A later visit derives the welcome from the same record. The clock counts dawn only while someone still needs help. A traveler can know about supper before leaving home. Older saves need no new record until the first clue.
+
 ## The Button Ferry
 
 Format 29 adds optional tag `0x2000b9`. Low four bits record who landed. Bits 4–6 count trips. [The first waiting passenger](../../src/game/button.c) always boards, joined by at most one other. After n trips the first n must all have arrived and no more than 2n can have landed. A lead alone works before boarding. An older save starts with no crossings. No dependency on the school window.

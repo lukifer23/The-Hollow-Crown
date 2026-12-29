@@ -211,6 +211,10 @@ void world(void) {
     for (int i = 0; i < woods->count; ++i) {
         Tree t = woods->trees[i];
         bool yard = box(t.x, t.z, -8.54f, -22.45f, 4.42f, 3.63f, 0);
+        // Keep sight of the low supper table and its bench from both roads.
+        // Preserve the sequence of the older woods outside this little clearing.
+        if (box(t.x, t.z, AVIS_CAMP_X + 1.48f, AVIS_CAMP_Z, 3.25f, 3.32f, 0))
+            continue;
         if (!yard && !onTrail(FIELD, t.x, t.z, 1.6f) && !onLane(t.x, t.z, 1.6f))
             woods->trees[kept++] = t;
     }
@@ -539,6 +543,19 @@ static const Fixture fixtures[] = {
     {POST_LOFT, -1, 6.8f, -.5f, 3.85f, 1.23f, 5.6f},
     {POST_LOFT, -1, 6.8f, 7.5f, 3.85f, 1.23f, 5.6f},
     {OWLHOLD, SECOND_BOOK, -6.2f, -11.6f, .42f, .36f, .9f},
+    {FIELD, THREE_BOWLS, AVIS_CAMP_X + 1.04f, AVIS_CAMP_Z, .43f, .92f, .89f},
+    {FIELD, -1, AVIS_CAMP_X + 2.02f, AVIS_CAMP_Z, .31f, 1.12f, .53f},
+    {FIELD, SCARLET_MITT, AVIS_MITT_X + .66f, AVIS_MITT_Z, .117f, 0, 1.14f},
+    {FIELD, -1, AVIS_GATE_X + .86f, AVIS_GATE_Z - 1.57f, .23f, 0, 3.1f},
+    {FIELD, -1, AVIS_GATE_X + .86f, AVIS_GATE_Z + 1.57f, .23f, 0, 3.1f},
+    {TOLL_CUT, SLATE_LAMP, 4.22f, -17.86f, .39f, 0, 2.25f},
+    {TOLL_CUT, SLATE_TIP, 3.5f, -11.63f, .62f, .11f, 1.73f},
+    {TOLL_CUT, FIRST_MARKER, -4, -11.83f, .44f, .32f, 1.48f},
+    {TOLL_CUT, MIDDLE_MARKER, -12, -11.83f, .44f, .32f, 1.48f},
+    {TOLL_CUT, LAST_MARKER, -12, -19.24f, .44f, .32f, 1.48f},
+    {TOLL_CUT, SLATE_RACK, -5.5f, -19.38f, 1.1f, .36f, 1.82f},
+    {TOLL_CUT, -1, -SLATE_POST_X, SLATE_POST_Z, SLATE_RADIUS, 0, 3.5f},
+    {TOLL_CUT, -1, SLATE_POST_X, SLATE_POST_Z, SLATE_RADIUS, 0, 3.5f},
     {FIELD, -1, DROVE_GATE_X - .64f, DROVE_GATE_Z - 1.43f, .21f, 0, 2.49f},
     {FIELD, -1, DROVE_GATE_X - .64f, DROVE_GATE_Z + 1.43f, .16f, 0, 2.49f},
     {TOOTH_GAP, -1, -1.88f, -10.35f, .155f, 0, 1.87f},
@@ -1270,6 +1287,8 @@ bool sweptShot(int area,Point a,float y, Point b,float endY) {
 bool visibleSite(const Game *g,float x, float z, int site) {
     // The gate handles are on the near side. Neither an A prompt nor
     // the needle should stop the traveler inside the patrol's reach.
+    if (site >= SLATE_EXIT && site <= SLATE_RACK && z > SLATE_LINE)
+        return false;
     if (site >= DROVE_OUT && site <= HERD_GATE && z > DROVE_LINE)
         return false;
     Site s=liveSite(g,site);

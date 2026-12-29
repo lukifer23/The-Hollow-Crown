@@ -84,6 +84,7 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [PAINT_ROOM] = {"Dab's Studio", 6, 5, true},
                              [TOY_ROOM] = {"The Toy Mender", 6, 5, true},
                              [COCOA_ROOM] = {"The Chocolate Tap", 6, 5, true},
+                             [TOLL_CUT] = {"The Slate Cut", 16, 21, false},
                              [TOOTH_GAP] = {"The Tooth Gate", 14, 18, false},
                              [GULLY] = {"Snaffle Gully", 20, 24, false},
                              [CROOKED_FIELD] = {"The Crooked Field", HOLLOW_WIDE, HOLLOW_DEEP, false},
@@ -1006,6 +1007,16 @@ const Site sites[SITES] = {
     [HOOP_SIGN] = {WINDMERE, 29, 7, 0xd74036, "Danger  /  Cooper's yard", ""},
     [RAIN_CUPS] = {WINDMERE, 18, 9.6f, 0x6ddfef, "Listen to the rain", ""},
     [BUCKET_STALL] = {FIELD, 1.8f, -7.8f, 0xf9c356, "Jemima's pitch", ""},
+    [THREE_BOWLS] = {FIELD, AVIS_CAMP_X, AVIS_CAMP_Z, 0xffd775, "Read the letter by the bowls", ""},
+    [SCARLET_MITT] = {FIELD, AVIS_MITT_X, AVIS_MITT_Z, 0xed7865, "Check the red mitten", ""},
+    [SLATE_ARCH] = {FIELD, AVIS_GATE_X, AVIS_GATE_Z, 0xff7961, "The Slate Cut   /   Danger", ""},
+    [SLATE_EXIT] = {TOLL_CUT, 0, -20.12f, 0xffdf79, "Out to Brindlewick", ""},
+    [SLATE_LAMP] = {TOLL_CUT, 3.4f, -17.8f, 0xffd876, "Warm up by the lamp", ""},
+    [SLATE_TIP] = {TOLL_CUT, 3.5f, -12.4f, 0xff886c, "Guard the carts", ""},
+    [FIRST_MARKER] = {TOLL_CUT, -4, -12.7f, 0x9ff3e4, "Boundary stone   /   I", ""},
+    [MIDDLE_MARKER] = {TOLL_CUT, -12, -12.7f, 0x9ff3e4, "Boundary stone   /   II", ""},
+    [LAST_MARKER] = {TOLL_CUT, -12, -18.4f, 0x9ff3e4, "Boundary stone   /   III", ""},
+    [SLATE_RACK] = {TOLL_CUT, -5.5f, -18.4f, 0xffcd73, "Shelter shutters", ""},
     [DROVE_SIGN] = {FIELD, DROVE_GATE_X, DROVE_GATE_Z, 0xe96344, "The Tooth Gate   /   Danger", ""},
     [DROVE_OUT] = {TOOTH_GAP, 0, -17.35f, 0xffd66e, "Out to Brindlewick", ""},
     [DROVE_LAMP] = {TOOTH_GAP, 3.5f, -14.4f, 0xffdc58, "Rest by the lamp", ""},
@@ -2136,6 +2147,20 @@ Site liveSite(const Game *g, int id) {
     Site s = siteNow(g, id);
     if (g && id == HOLD_STOVE && nextBowl(g->p.convoy))
         s.name = "Set out the spare bowl";
+    if (g && id >= THREE_BOWLS && id <= SLATE_RACK) {
+        unsigned k = g->p.lateCart;
+        int n = cartsHome(k);
+        if (id == THREE_BOWLS && n > 0)
+            s.name = k & AVIS_HOME ? "Sit with Avis" : n == NIGHT_CARTS ? "Welcome Avis home" : "Count the lights";
+        if (id == SCARLET_MITT && n)
+            s.name = "Read Dinah's flag";
+        if (id == SLATE_ARCH && (k & AVIS_SIGN))
+            s.name = n == NIGHT_CARTS ? "Into the Slate Cut" : "Go in   /   Danger past gold";
+        if (id == SLATE_TIP && n == NIGHT_CARTS)
+            s.name = "Three chalk marks";
+        if (id == SLATE_RACK && n < NIGHT_CARTS && (k & AVIS_RUBBINGS) == AVIS_RUBBINGS)
+            s.name = n == 0 ? "Shutter for Dinah" : n == 1 ? "Shutter for Rufus" : "Shutter for Avis";
+    }
     if (g && id == DROVE_SIGN && (g->p.drove & DROVE_HEARD))
         s.name = g->p.drove & (DROVE_PIN | DROVE_SILENT) ? "The Tooth Gate" : "Go in   /   Danger past gold";
     if (g && id == HERD_GATE && (g->p.drove & (DROVE_PIN | DROVE_SILENT)))
@@ -2225,5 +2250,5 @@ Site liveSite(const Game *g, int id) {
     return s;
 }
 bool openAir(int area) {
-    return area == KILN_YARD || area == GREY_MILE || area == ASHBANK || area == CINDER_CUT || area == PEAR_YARD || area == FARSTEP || area == TRESTLE || area == SUNDRIFT || area == TALLRAIN || area == SHIP_DECK || area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == TOOTH_GAP || area == OSIER_TOWN || area == SNOW_FAIR || area == HOP_HILL || area == OLD_ROAD || area == WARM_ROCK || area == BACK_YARD || area == HIGH_TIDE || hollowOf(area) >= 0;
+    return area == KILN_YARD || area == GREY_MILE || area == ASHBANK || area == CINDER_CUT || area == PEAR_YARD || area == FARSTEP || area == TRESTLE || area == SUNDRIFT || area == TALLRAIN || area == SHIP_DECK || area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == TOOTH_GAP || area == TOLL_CUT || area == OSIER_TOWN || area == SNOW_FAIR || area == HOP_HILL || area == OLD_ROAD || area == WARM_ROCK || area == BACK_YARD || area == HIGH_TIDE || hollowOf(area) >= 0;
 }

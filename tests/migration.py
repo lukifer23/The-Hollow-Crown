@@ -206,7 +206,22 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
     broken += [(ferry, k) for k in (0, 1, 0x10, 0x12, 0x17, 0x21, 0x2d, 0x47, 0x5f, 127)]
     broken += [(ferry, 0x19, ferry, 0x19), (ferry, 0x19, parcel_slip, 1)]
     future += [(ferry, k) for k in (128, 0x99, 0xffffffff)]
-    future.append((ferry + 1, 1))
+    # One new optional word. Preserve a partial ferry, an old palace
+    # decision and an unrelated unfinished delivery in the same traveler.
+    night = ferry + 1
+    first_cart = 4 | 16 | 128 | (2 << 10)
+    for marks in (1, first_cart):
+        dinner = signed(two_ashore[:-4] + pack('<II', night, marks))
+        b.write_bytes(dinner)
+        run(directory, 'readLetter' if marks == 1 else 'readCut')
+        assert a.read_bytes() == breakfast and b.read_bytes() == dinner
+    # No sign, skipped cart, two ways at once, no rubbings, false supper.
+    broken += [(night, k) for k in (0, 8, 16, 32, 64, 128, 129, 17, 20 | (1 << 12),
+                                      20 | (3 << 10), 20 | (1 << 10), first_cart | 64, 0xa854)]
+    broken += [(night, 1, night, 4), (night, first_cart, ferry, 0x19)]
+    future += [(night, k) for k in (1 << 16, first_cart | (1 << 16), 0xffffffff)]
+    future.append((night + 1, 1))
+    print("PASS the dinner letter and the first guarded cart alongside an older ferry")
     print("PASS two mice over, the orchard label and the old palace choice")
     print("PASS one label, palace choice intact and no unearned deliveries")
     print("PASS one boat in the older traveler's pack without a new story")

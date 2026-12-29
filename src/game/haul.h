@@ -27,7 +27,8 @@ enum {
     YARD_STOP, HURTLING, YARD_REST, HOOP_RESULT, SEND_CART, ON_WAY, CART_PAY, AFTER_HAUL, DRAW_ORDER, RING_PAILS,
     THREE_CUPS,
     TAKE_COVER, TRY_HANDLE, LEVEL_DUCK, SET_PLACES, KNOCK_FOR_MARN, HOT_TOGETHER, MORE_SOUP,
-    BEND_PIPE, TAKE_FLOCK, CHECK_FLOCK
+    BEND_PIPE, TAKE_FLOCK, CHECK_FLOCK,
+    CHOOSE_SLATE, SHELTER_PINS
 };
 // The same cart page hosts the little press and the evening meal.
 // No saved cursor, schedule, puzzle scratch work or actor coordinates.

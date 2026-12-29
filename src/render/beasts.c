@@ -475,6 +475,10 @@ void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
         winterBody(e, kind, pos, t);
         return;
     }
+    if (kind == TOLL_RAM || kind == TOLL_BELL) {
+        tollBody(e, kind, pos, t);
+        return;
+    }
     if (kind >= WATTLE && kind <= BILLHOOK) {
         ironBody(e, kind, pos, t);
         return;

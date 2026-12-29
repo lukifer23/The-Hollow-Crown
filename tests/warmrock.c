@@ -1,5 +1,6 @@
 #include "conversations.h"
 #include "dragonroads.h"
+#include "warmview.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -183,7 +184,55 @@ static void keeping(void) {
         assert(!validWarm(&back));
     }
 }
+// Just after "Up", standing with Nan behind us used to put the
+// walking camera inside her wing. Turn all the way past each adult.
+static void betweenLessons(void) {
+    start(settled, WARM_ROCK);
+    for (int i = 0; i < POST_DRAGONS; ++i) {
+        WarmSpot a = warmDragons[i];
+        t.p.x = a.x;
+        t.p.z = a.z - 2.65f;
+        for (int steady = 0; steady < 2; ++steady) {
+            t.opt.steady = steady;
+            float last = 0;
+            for (int k = 0; k < 360; ++k) {
+                t.p.yaw = k * (PI / 180);
+                float arm = warmArm(&t, -sinf(t.p.yaw), -cosf(t.p.yaw), 4.45f);
+                if (k)
+                    assert(fabsf(arm - last) < .65f);
+                last = arm;
+                updateCamera(&t, true);
+                assert(isfinite(t.view.arm) && t.view.arm > 0 && t.view.arm <= 4.46f);
+                for (int step = 1; step <= 8; ++step) {
+                    float x = t.p.x + (t.view.x - t.p.x) * step / 8;
+                    float z = t.p.z + (t.view.z - t.p.z) * step / 8;
+                    assert(dist(x - a.x, z - a.z) > a.r + .35f);
+                }
+            }
+        }
+    }
+    WarmSpot nan = warmDragons[KIND_NAN];
+    t.p.x = nan.x;
+    t.p.z = nan.z - 2.5f;
+    t.p.yaw = PI;
+    updateCamera(&t, true);
+    assert(t.view.arm < 1 && t.view.z < nan.z - 1.7f);
+    t.opt.firstPerson = true;
+    updateCamera(&t, true);
+    assert(t.view.x == t.p.x && t.view.z == t.p.z);
+    t.opt.firstPerson = false;
+    t.p.warm |= READ_REPLY;
+    updateCamera(&t, true);
+    assert(t.view.arm > 4);
+    t.p.warm = settled;
+    t.p.kinds = KINDS_ASKED;
+    assert(kindPlace(&t.p, KIND_NAN) != WARM_ROCK);
+    updateCamera(&t, true);
+    assert(t.view.arm > 4);
+}
+
 void warmChecks(void) {
+    betweenLessons();
     gettingThere();
     baths();
     eggs();
@@ -269,7 +318,10 @@ void warmWalk(void) {
             } else
                 press(moves[classMoves[k][g.warm.move]]);
         assert(warmTaught(&g.p) == k + 1);
-        pauseSteps(30);
+        pauseSteps(15);
+        if (!k)
+            mark("afterUp");
+        pauseSteps(15);
     }
     say(LITTLE_ONES, "aVerySmallClass");
     say(PARCEL, "readItAgain");

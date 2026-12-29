@@ -43,12 +43,17 @@ enum Icon {
     I_LOCK
 };
 static inline bool combatBanner(const Game *g) {
+    // Covering the last passenger has no targetable foe. Keep the
+    // active defence legible even if the saved quest points outside.
+    if (g->p.area == TOLL_CUT && (g->patrol.engaged || g->patrol.regroup))
+        return true;
     return g->p.area != TRAINING && g->fight.conflict && frameOpponent(g) >= 0;
 }
 
 enum { LEAF_WIDTH = 248, LEAF_HEIGHT = 216 };
 void fieldPlate(int id, int x, int y, int stage);
 void fieldBookPanel(const Game *g);
+void slatePanel(const Game *g);
 void gatePanel(const Game *g);
 void settingPanel(const Game *g);
 // UI coordinates, with z down the screen. Batched with the text atlas.

@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [A Bad Night on the King’s Road](gallery/slate.md) | The trail of red wool, the shelter and the two patrols. |
 | [A Closer Look](gallery/paper.md) | One pin, two maps and a flight of stairs. Plus eight little portraits and a cup full of rain. |
 | [The Button Ferry](gallery/button.md) | One small sea, four guests and the weight of a raindrop |
 | [What the Bees Ordered](gallery/orders.md) | Two wrong labels, one address press and a piece of sky glass |

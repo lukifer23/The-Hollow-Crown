@@ -259,6 +259,7 @@ typedef struct {
 
 static MapExit mapExit(int area) {
     switch (area) {
+    case TOLL_CUT:     return (MapExit){SLATE_EXIT, "South arch"};
     case DROWNED_STAGE: return (MapExit){STAGE_OUT, "South line"};
     case GALLEY:       return (MapExit){GALLEY_STAIR, "West stairs"};
     case TRESTLE:      return (MapExit){PILE_PIER, "South pier"};
@@ -1771,6 +1772,21 @@ void underMap(Game *g) {
                 line = what[order[i]];
         break;
     }
+    case TOLL_CUT:
+        for (int side = -1; side <= 1; side += 2)
+            rect(mx(side * SLATE_POST_X) - 7, my(SLATE_POST_Z) - 7, 14, 14, MUTED, 255);
+        rect(mx(-16), my(SLATE_LINE) - 1, mx(16) - mx(-16), 3, GOLD, 255);
+        source(SLATE_LAMP, I_LAMP, GOLD);
+        if (cartsHome(p->lateCart) == NIGHT_CARTS)
+            source(SLATE_TIP, I_CHECK, TEAL);
+        else
+            source(SLATE_TIP, I_SHIELD, RUST);
+        source(SLATE_RACK, I_HAMMER, CREAM);
+        for (int i = 0; i < 3; ++i)
+            source(FIRST_MARKER + i, p->lateCart & (AVIS_STONE << i) ? I_CHECK : I_BOOK, TEAL);
+        line = cartsHome(p->lateCart) == NIGHT_CARTS ? "All safe. Look for three bowls on the road home." :
+               "Stones on the left. Hammer for shelter. Danger past gold.";
+        break;
     case TOOTH_GAP:
         for (int i = -1; i <= 1; i += 2)
             rect(mx(i * DROVE_STONE_X - .8f), my(DROVE_STONE_Z + 1.21f),

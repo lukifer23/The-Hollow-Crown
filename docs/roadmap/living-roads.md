@@ -45,6 +45,8 @@ Build each step on the preceding work. The right column is evidence to collect, 
 
 Use [one clock and one receipt](../architecture/simulation.md#a-delivery-on-the-road). At the stall distinguish waiting from unloading. Only the latter pays. Talla’s hooks let the buckets stay behind as a working instrument. Carry the [return cases](../archive/releases/1.64.md) into the next visit. Weather can reveal the smaller cups without gating the delivery.
 
+[The Last Cart](../guide/slate.md) in 1.71 brings Dinah, Rufus and Avis back to Marn’s table. Help each one either way. The [crossing record](../architecture/storage.md#the-last-cart) keeps each method, even if someone asked the drivers to wait and returned after dawn.
+
 A letter dated tomorrow leads to a missed meeting. Trace sightings to the bad night, then compare an older survey with what the roads serve today. The route remembers *addresses*, not the cause of the long night. Keep the stakes local. A fast public crossing and a sheltered road maintained by neighbors both cost somebody something. Change actual traffic, stalls and greetings. Walk the last letter to its door. Leave the goose some credit.
 
 Open decisions include the missing friend, the old survey’s keeper and the final route choices. Check names and foreknowledge against [the campaign](../lore/campaign.md), the riders, the Far Shore and Veska before casting. For each return, record who knows, what changed, what happens without the player and what an ordinary traveler can still do.

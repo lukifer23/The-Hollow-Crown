@@ -1,4 +1,4 @@
-#include "game.h"
+#include "warmview.h"
 #include <math.h>
 #include <stdio.h>
 
@@ -50,6 +50,39 @@ bool validWarm(const Save *p) {
 }
 bool warmAway(const Save *p) { // Up at the edge, in a row
     return p->warm & READ_REPLY && !(p->warm & LAMPS_SEEN);
+}
+Point warmLedge(int i) {
+    static const float along[POST_DRAGONS] = {6.4f, -1.2f, 1.6f, -3.9f, 4.2f, -6.4f};
+    return (Point){along[i], 20.6f - .035f * along[i] * along[i]};
+}
+
+// An adult's folded wings are taller than the traveler. The walking
+// camera used to cut right through Nan when a lesson ended. Trace the
+// shoulder line against the six possible adults, including the bathers.
+// Let the boom out gradually as a wing passes the side of the lens.
+float warmArm(const Game *g, float dx, float dz, float wanted) {
+    const Save *p = &g->p;
+    bool away = warmAway(p) || g->warm.look;
+    for (int i = 0; i < POST_DRAGONS; ++i) {
+        if (i && kindPlace(p, i) != WARM_ROCK)
+            continue;
+        WarmSpot s = warmDragons[i];
+        if (away && (i || g->warm.look) && !(i == KIND_BLUEBELL && p->kinds)) {
+            Point ledge = warmLedge(i);
+            s.x = ledge.x;
+            s.z = ledge.z;
+        }
+        float x = s.x - p->x, z = s.z - p->z;
+        float toward = x * dx + z * dz;
+        if (toward <= 0)
+            continue;
+        // Keep the eye on our side of a plane tangent to the folded
+        // wings. Grazing the circle directly snaps the view on a turn.
+        float d = dist(x, z);
+        float clearance = fminf(s.r + .53f, .8f * d);
+        wanted = fminf(wanted, d * (d - clearance) / toward);
+    }
+    return wanted;
 }
 bool warmBlocks(const Game *g, int area, float x, float z, float r) { // They're only in the way when they're there
     if (area != WARM_ROCK)

@@ -1295,7 +1295,7 @@ red_house = house_views + ("malkaPoints armOfBrass useYourCuff restHere goldenVa
                            "winterGate beetleBoots orchardInWinter allEightyThree "
                            "bucketBill readTheRut aWheelAhead allEightyFour supperBill anotherDuck "
                            "billWest oneKnock placeRemembered underCanvas allEightyFive "
-                           "loudNight allEightySix allEightySeven allEightyEight allEightyNine fourSmallSignatures returningPartner awayFromThePress twoByRight guardDuty catchOar lateCoat nextToCinder lookingBackHome coldHere lightHere "
+                           "loudNight allEightySix allEightySeven allEightyEight allEightyNine allNinety fourSmallSignatures returningPartner awayFromThePress twoByRight guardDuty catchOar lateCoat nextToCinder lookingBackHome coldHere lightHere "
                            "lightAndSeed springHere sixFingers takeALook").split()
 walk_views = relay_views + ("queenOnTheWalk circleInThePane keeperOfTheLastFire herBareHand unlitPane "
                             "lightTheLoft boyAtTheSill whoseHouse fromTheAbbey showThePipe countAgain "
@@ -3010,7 +3010,7 @@ least(late,"theyAllFit",(150,60,500,280),lambda r,g,b:r>190 and 130<g<210 and b<
 least(late,"somebodyLitTheirs",(400,240,640,330),lambda r,g,b:r>190 and g>130 and b<140,20) # A long way off
 assert len({late[k].tobytes() for k in late}) == 10
 print("PASS one snail, nine lamps and somebody a long way off")
-warm = capture(("myBestHandwriting","mindThePaving","warmAsToast","tailPlease","threeAahs","ting","whatWouldItLike","againAgain","onlyForAMinute","everybodyCopies","aVerySmallClass","readItAgain","allInARow","itsUs"), width=high_width, route="build/warmrock.txt", index="build/warmrock-points.txt", verify=True)
+warm = capture(("myBestHandwriting","mindThePaving","warmAsToast","tailPlease","threeAahs","ting","whatWouldItLike","againAgain","onlyForAMinute","afterUp","everybodyCopies","aVerySmallClass","readItAgain","allInARow","itsUs"), width=high_width, route="build/warmrock.txt", index="build/warmrock-points.txt", verify=True)
 brassy = lambda r,g,b:r>170 and 110<g<215 and b<110 and r>b+80
 least(warm,"readItAgain",(200,60,460,290),brassy,4000) # Parcel, all of them, with a head on
 least(warm,"tailPlease",(200,60,520,290),lambda r,g,b:r<100 and g<95 and 45<b<120 and abs(r-g)<25,3000) # Nan's as black as coal
@@ -3018,7 +3018,9 @@ least(warm,"aVerySmallClass",(200,40,460,290),lambda r,g,b:r>190 and g>160 and b
 least(warm,"aVerySmallClass",(0,40,260,300),lambda r,g,b:b>140 and r>100 and g<r and b>g+30,900) # Doze isn't
 assert ImageChops.difference(warm["ting"], warm["againAgain"]).crop((200, 100, 460, 290)).getbbox()
 least(warm,"itsUs",(180,100,460,280),lambda r,g,b:r>190 and g>130 and b<150,120) # Nine of them, a long way off
-assert len({warm[k].tobytes() for k in warm}) == 14
+# Between lessons the pools should be visible past Nan's folded wings.
+least(warm,"afterUp",(268,171,543,338),lambda r,g,b:b>110 and g>100 and b>r+25 and g>r+15,2800)
+assert len({warm[k].tobytes() for k in warm}) == 15
 print("PASS six dragons, three small ones and somewhere to be home")
 kinds = capture(("sixBlankPages","somebodysAtTheFerry","countsTheLetters","withoutLooking","itsOctober","theNicestThing","veryLongTowel","aGardenOfFrost","twiceTheSize","everybodyKeepStill","nobodyKeptStill","seeAlsoEverybody"), width=high_width, route="build/sixkinds.txt", index="build/sixkinds-points.txt", verify=True)
 brass = lambda r,g,b:r>60 and g>.65*r and b<.55*r
@@ -4302,6 +4304,30 @@ def check_cart(walk, guard, trip):
     print("PASS the driver's bowl, both watches, the ice, Talla and 87 stories")
 
 
+def check_slate(roof, guard, trip):
+    # Use the actual footprints of the hanging lamp, wool and red arch.
+    least(roof, "coldSupper", (157, 133, 200, 180), new_metal, 110)
+    least(roof, "byTheThumb", (342, 210, 392, 254), rose_floor, 232)
+    least(roof, "scarletArch", (157, 62, 415, 348), rose_floor, 5000)
+    least(roof, "cutMap", (68, 304, 317, 318), new_metal, 700)
+    least(roof, "quietCut", (83, 315, 247, 390), crystal, 300)
+    least(roof, "oneHint", (188, 311, 456, 354), new_metal, 840)
+    least(roof, "allThreePins", (555, 128, 604, 305), crystal, 240)
+    least(roof, "highLight", (297, 258, 425, 349), crystal, 2900)
+    least(roof, "threeChairs", (391, 181, 477, 280), white_line, 81)
+    least(guard, "brassRing", (369, 135, 561, 274), new_metal, 1540)
+    for view in ("brassRing", "twiceRound"):
+        least(guard, view, (228, 65, 424, 95), crystal, 680)
+    least(guard, "firstSafe", (201, 12, 623, 51), new_metal, 1200)
+    # During cover this space used to direct defenders out of the cut.
+    least(guard, "guardHere", (214, 15, 455, 54), crystal, 1830)
+    for view in ("westLight", "farShield"):
+        least(guard, view, (66, 268, 526, 450), crystal, 7100)
+    least(trip, "allNinety", (70, 300, 216, 342), new_metal, 485)
+    assert trip["allNinety"].tobytes() != trip["allEightyNine"].tobytes()
+    print("PASS two patrols, the gold line, a sheltered passage and all 90 stories")
+
+
 def check_schoolyard(boat, rain, trip, wild):
     # Walking up to the flag, sliding the spool, crossing and seeing
     # how far the red rug reaches. Measure the same strips of water.
@@ -4457,6 +4483,12 @@ school_boat = capture(("byTheFlag tinyChart lowSide readyToGo halfway twoOnShore
                       route="build/plimsoll.txt", index="build/plimsoll-points.txt", width=low_width, verify=True)
 in_rain = capture(("bankWide", "bankClose", "riverDrop", "wetFlag", "fullCup", "rainBoat"),
                   route="build/cloudcup.txt", index="build/cloudcup-points.txt", width=low_width, verify=True)
+under_roof = capture(("coldSupper byTheThumb scarletArch goldThread cutMap threeNotches byTheWall woodenRack "
+                      "oneHint allThreePins highLight quietCut threeChairs hotOne").split(),
+                     route="build/shutters.txt", index="build/shutters-points.txt", width=low_width, verify=True)
+toll_guard = capture(("brassRing splitPlate firstSafe twiceRound guardHere westLight farShield lampBetween").split(),
+                     route="build/gatewatch.txt", index="build/gatewatch-points.txt", width=low_width, verify=True)
+check_slate(under_roof, toll_guard, red_rail)
 check_schoolyard(school_boat, in_rain, red_rail, wild)
 check_orders(hive, supplies, red_rail)
 check_cart(cart_walk, cart_guard, red_rail)

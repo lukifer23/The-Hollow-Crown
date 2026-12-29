@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "watch.h"
+#include "cutroad.h"
 #include "inlay.h"
 #include "news.h"
 #include "heard.h"
@@ -292,6 +293,7 @@ enum {
     Q_DRIVER = 86,
     Q_ADDRESS = 87,
     Q_BUTTON = 88,
+    Q_LAST_CART = 89,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -555,6 +557,7 @@ enum {
     UPPER_GEAR = 155,
     WINTER_TABLE = 156,
     TOOTH_GAP = 157, // Behind the striped gate. See watch.h.
+    TOLL_CUT = 158, // The sheltered side stays behind the gold line.
     AREAS
 };
 typedef struct {
@@ -1451,7 +1454,9 @@ enum {
     SOUP_CART,
     ORCHARD_CASE, INN_CASE, PRESS_CASE,
     BUTTON_TUB,
-    LAST_SITE = BUTTON_TUB,
+    THREE_BOWLS, SCARLET_MITT, SLATE_ARCH, SLATE_EXIT, SLATE_LAMP, SLATE_TIP,
+    FIRST_MARKER, MIDDLE_MARKER, LAST_MARKER, SLATE_RACK,
+    LAST_SITE = SLATE_RACK,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1944,6 +1949,7 @@ typedef struct {
     int guideFrom, guideRow; // A preview belongs to the menu, never to a bank.
     Settings opt;
     Watch reedWatch;
+    Patrol patrol;
     Portrait portrait;
     Enemy enemy[ENCOUNTERS];
     Fight fight;
@@ -2263,6 +2269,26 @@ const char *palaceHint(const Save *p, int quest);
 const char *palaceAsk(Game *g, int site);
 const char *palaceVisit(Game *g, int site);
 void palaceInput(Game *g, Cmd c);
+bool validCrossing(const Save *p);
+const Chapter *slateChapter(const Save *p);
+const Task *slateTask(const Save *p, int quest);
+const char *slateHint(const Save *p, int quest);
+const char *slateAsk(Game *g, int site);
+const char *slateVisit(Game *g, int site);
+void slateInput(Game *g, unsigned h);
+int shelterPins(int leg, int row);
+int shelterHoles(int leg, int row, int offset);
+int easyTurn(const Haul *w, int leg, int row);
+int openPins(const Haul *w, int leg);
+void passSlateCart(Game *g, int way);
+void wakePatrol(Game *g);
+void patrolTick(Game *g);
+void advancePatrol(Game *g, int n);
+bool seeWindup(const Game *g, const Enemy *e);
+int slateBlow(Game *g, int n, int weaponId, int amount);
+void slateWon(Game *g, int n);
+float coverHere(int beat);
+bool coverReady(const Game *g);
 bool droveOpen(const Save *p);
 bool validDrove(const Save *p);
 const Chapter *droveChapter(const Save *p);

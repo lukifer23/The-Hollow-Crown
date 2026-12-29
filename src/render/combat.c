@@ -47,6 +47,30 @@ static void warning(int area, const Enemy *e, int kind, int mode) {
         }
         return;
     }
+    if (kind == TOLL_RAM) {
+        // Two chalk lines stop at the same stones as the charge.
+        float x = e->x, z = e->z, sx = sinf(e->aim), sz = cosf(e->aim);
+        for (int i = 0; i < CHARGE_TICKS; ++i) {
+            float u = x + SLATE_CHARGE * sx, v = z + SLATE_CHARGE * sz;
+            if (v < SLATE_LINE + near || solid(TOLL_CUT, u, v, near))
+                break;
+            if (i % 5) {
+                for (int sign = -1; sign <= 1; sign += 2) {
+                    float r = sign * (near + .49f), a = r * sz, b = -r * sx;
+                    quad((V){x + a, .07f, z + b}, (V){u + a, .07f, v + b},
+                         (V){u + a + .094f * sz, .07f, v + b - .094f * sx},
+                         (V){x + a + .094f * sz, .07f, z + b - .094f * sx}, c);
+                }
+            }
+            x = u;
+            z = v;
+        }
+        return;
+    }
+    if (kind == TOLL_BELL) {
+        dangerArc(area, e, e->move ? .86f : r, PI, c, .068f);
+        return;
+    }
     if (kind == WATTLE || kind == BILLHOOK) {
         dangerArc(area, e, r + WATCH_MARGIN, kind == WATTLE ? 1.39f : 1.07f, c, .077f);
         return;
@@ -546,6 +570,22 @@ void reticle(const Game *g, int weaponId) {
 }
 
 void danger(const Game *g) {
+    if (g->p.area == TOLL_CUT && g->patrol.regroup) {
+        rect(199, 12, 428, 36, INK, 211);
+        label(-413, 18, 0, GOLD, "Next cart   /   Step back behind gold");
+        return;
+    }
+    if (g->p.area == TOLL_CUT && g->patrol.engaged && cartsHome(g->p.lateCart) == 2) {
+        const Patrol *t = &g->patrol;
+        int n = t->covered;
+        rect(199, 12, 298, 47, INK, 227);
+        label(-348, 15, 0, coverReady(g) ? TEAL : GOLD, "%s   /   Hold L1    %d of 3",
+              n == 2 ? "East" : n == 1 ? "West" : "Middle", n);
+        int beat = STONE_BEAT + (g->opt.mode == 0 ? 30 : 0) + (n == 2 ? 46 : 0);
+        rect(213, 46, 270, 6, 0x405269, 255);
+        rect(213, 46, (int)(270 * (1 - clamp(t->stones / (float)beat, 0, 1))), 6, TEAL, 255);
+        return;
+    }
     int id = frameOpponent(g);
     if (id < 0 || id == VESPER)
         return;
@@ -599,6 +639,18 @@ void danger(const Game *g) {
                           : e->wind
                               ? (def->kind == LANTERN_MOTH || def->kind == WISP ? "Move sideways!" : "Dodge or guard!")
                               : def->name;
+    if (id == BELL_FOE && e->wind)
+        message = e->move ? "Bell!   Strike now" : "Ring!   Jump";
+    if (id == RAM_FOE) {
+        if (e->wind)
+            message = cartsHome(g->p.lateCart) == 1 && e->wind > SLATE_WIND ? "First stamp" : "Charge!   Step out";
+        else if (e->drive)
+            message = "Rush!   L1 Guard";
+        else if (g->patrol.cracked)
+            message = "Cracked plate!";
+        else if (g->patrol.wall)
+            message = "Armour up";
+    }
     int top = combatBanner(g) || g->parade.active ? 12 : 57;
     rect(211, top, 218, 46, INK, 222);
     label(-320, top + 2, 0, e->wind ? GOLD : CREAM, "%s", message);
@@ -651,6 +703,15 @@ void danger(const Game *g) {
             int sender = g->reedWatch.next;
             does = sender == SOWER_FOE ? "Sower!   Sidestep" :
                    sender == WATTLE_FOE ? "Hammer!   L1 Guard" : "Hook!   L1 Guard";
+        }
+        if (slateFoe(id)) {
+            const Enemy *ram = &g->enemy[RAM_FOE];
+            if (id != RAM_FOE && ram->hp && (ram->wind || ram->drive))
+                does = "Ram!   Step aside";
+            else if (id != BELL_FOE && g->patrol.ringing)
+                does = "Hit the bell!";
+            else if (g->patrol.wall)
+                does = "Lure into stone";
         }
         if (does) {
             rect(211, top + 52, 218, 28, INK, 210);

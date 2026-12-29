@@ -159,6 +159,21 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == FIELD && s.xp == 80 && !s.gold && s.flags == (HEARD | ARMED) && s.weapon == SWORD &&
                s.drove == (DROVE_HEARD | DROVE_SILENT | DROVE_OPEN) &&
                p->drove == s.drove && s.tracked == Q_BELL && completed(&s, Q_TEETH) && valid(p);
+    if (!strcmp(name, "shutters")) {
+        unsigned trip = AVIS_NOTE | AVIS_WOOL | AVIS_SIGN | AVIS_WAIT | AVIS_HERE | AVIS_HOME |
+                        AVIS_RUBBINGS | AVIS_CART * (1 + 4 + 16);
+        return s.area == FIELD && s.xp == 170 && !s.gold && !s.flags && s.tracked == Q_LAST_CART &&
+               (s.lateCart & ~AVIS_DAWN) == trip && s.lateCart == p->lateCart &&
+               completed(&s, Q_LAST_CART) && s.hp == 100 && valid(p) &&
+               dist(s.x - sites[THREE_BOWLS].x, s.z - sites[THREE_BOWLS].z) < TALK_RANGE;
+    }
+    if (!strcmp(name, "gatewatch")) {
+        unsigned trip = AVIS_SIGN | AVIS_HERE | AVIS_HOME | AVIS_CART * 2 * (1 + 4 + 16);
+        return s.area == FIELD && s.xp == 180 && !s.gold && s.flags == (HEARD | ARMED) &&
+               s.tracked == Q_BELL && s.weapon == SWORD && completed(&s, Q_LAST_CART) &&
+               (s.lateCart & ~(AVIS_NOTE | AVIS_DAWN)) == trip && s.lateCart == p->lateCart &&
+               dist(s.x - sites[THREE_BOWLS].x, s.z - sites[THREE_BOWLS].z) < TALK_RANGE;
+    }
     if (!strcmp(name, "cloudcup"))
         return s.area == FIELD && s.xp == 388 && s.gold == 61 && s.tracked == p->tracked &&
                s.tracked == Q_RIVER && s.pets == p->pets && (s.pets & WALKIES) &&
@@ -766,7 +781,9 @@ bool verifyRun(const Game *g, const char *name) {
                // Three stamps and one serving, then the flock, first serving, cart,
                // a lower course, an upper watch and the oath.
                // Address plate, first fitting and the last delivery.
-               s.xp == 80 + 30 + 25 + 65 + 3 * 30 + 80 + 70 + 55 + 70 + 55 + 90 + 180 +
+               // Three cart crossings and the table at the end of the road.
+               s.xp == 3 * 35 + 65 +
+                   80 + 30 + 25 + 65 + 3 * 30 + 80 + 70 + 55 + 70 + 55 + 90 + 180 +
                    // Answer, four bells and Malka's key.
                    20 + 60 + 55 +
                    // Model, load and the repair the street will keep.
@@ -826,8 +843,11 @@ bool verifyRun(const Game *g, const char *name) {
                               SPARE_TOOTH | LAMP_GARDEN | TAVI_SAT | LENS_FOUND | LENS_SET | GARDEN_SHOOT |
                               GARDEN_STORY | GARDEN_PLUM | 11u * CUP_LEVEL) &&
                s.passage == p->passage && completed(&s,Q_VOYAGE) && !(s.passage & (BOW_COMPASS | WATCH_STAR)) &&
-               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 12452 &&
-               s.tracked == Q_BUTTON && completed(&s, Q_BUTTON) && s.picnic == p->picnic &&
+               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 12622 &&
+               s.tracked == Q_LAST_CART && completed(&s, Q_LAST_CART) && s.lateCart == p->lateCart &&
+               (s.lateCart & ~AVIS_DAWN) == (AVIS_NOTE | AVIS_WOOL | AVIS_SIGN | AVIS_WAIT | AVIS_HERE |
+                                               AVIS_HOME | AVIS_RUBBINGS | AVIS_CART * (1 + 4 + 16)) &&
+               completed(&s, Q_BUTTON) && s.picnic == p->picnic &&
                s.picnic == (MICE_OVER | 2 * FIRST_SAIL) && completed(&s, Q_ADDRESS) && s.parcels == p->parcels &&
                s.parcels == (BOTH_LABELS | INN_FIRST | NEW_PLATE | BOTH_FITTED | TRADE_SENT | RETURN_BOUGHT) &&
                s.glass == 10 && s.tea == 1 && s.glass == p->glass && s.tea == p->tea && s.convoy == p->convoy && completed(&s, Q_DRIVER) &&

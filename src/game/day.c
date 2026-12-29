@@ -16,6 +16,8 @@ void passTime(Save *p, int ticks) {
     if (p->clock >= DAY_TICKS) {
         p->clock -= DAY_TICKS;
         p->sunrises = (p->sunrises + 1) % 100000;
+        if (p->lateCart && cartsHome(p->lateCart) < NIGHT_CARTS)
+            p->lateCart |= AVIS_DAWN;
         p->picked = p->harvest = 0;
         innMorning(p);
         emberMorning(p);
@@ -98,6 +100,7 @@ static void elsewhere(const Save *p, float since, Weather *w) {
         w->fog = d % 3 == 1 ? .5f * spell(since, 6, 7.5f, 9.5f, 11.5f) : 0;
         w->wind = .15f;
         break;
+    case TOLL_CUT:
     case TOOTH_GAP:
         w->wind = .56f;
         break;

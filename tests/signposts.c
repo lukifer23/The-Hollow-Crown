@@ -89,8 +89,9 @@ void reachByGuide(int site) {
     bool boat = site == OSIER_STEPS; // Once the bell's been talked about
     bool chair = site == VISITOR_CHAIR + 3; // Once there's been a last meeting
     bool ferry = site == BUTTON_TUB;
+    bool cart = site >= THREE_BOWLS && site <= SLATE_ARCH;
     bool guest = site == DAY_OUT + 2 || site == SUPPER_GUEST; // Down for the day
-    assert((actorIndex(site) >= 0 || cup || chair || guest || bank || lamp || wing || court || stand || lift || trail || barge || hill || door || two || boat || cord || tender || ferry) &&
+    assert((actorIndex(site) >= 0 || cup || chair || guest || bank || lamp || wing || court || stand || lift || trail || barge || hill || door || two || boat || cord || tender || ferry || cart) &&
            sites[site].area == FIELD);
     Game walk={0};
     Save p={.hp=100,.x=0,.z=-27,.flags=HEARD|ARMED|PRINTS|WOOD,.weapon=SWORD,
@@ -153,6 +154,14 @@ void reachByGuide(int site) {
             resume(&walk, after);
             followSpot(&walk, site);
             assert(goal(&walk)->site == site);
+        } else if (cart) {
+            copyLead(&walk, Q_LAST_CART);
+            if (site >= SCARLET_MITT)
+                walk.p.lateCart |= AVIS_NOTE;
+            if (site == SLATE_ARCH)
+                walk.p.lateCart |= AVIS_WOOL;
+            trackQuest(&walk, Q_LAST_CART);
+            assert(goal(&walk)->site == site && valid(&walk.p));
         } else if (ferry) {
             copyLead(&walk, Q_BUTTON);
             trackQuest(&walk, Q_BUTTON);
@@ -200,7 +209,13 @@ void reachByGuide(int site) {
         followNeedle(&walk,site,-1);
         assert(nearest(&walk)==site);
         step(&walk,(Cmd){.hit=A,.held=A});
-        if (ferry) {
+        if (cart) {
+            assert(walk.page == TALK && walk.dialog == site && walk.p.tracked == Q_LAST_CART);
+            assert(walk.p.lateCart == (unsigned)(2 << (site - THREE_BOWLS)) - 1 && valid(&walk.p));
+            step(&walk, (Cmd){0});
+            step(&walk, (Cmd){.hit = B});
+            assert(walk.page == PLAY && walk.p.area == FIELD);
+        } else if (ferry) {
             assert(walk.page == BUTTON_PAGE && walk.tub.mode == PLIMSOLLS_MAP && !walk.p.riding);
             step(&walk, (Cmd){.hit = B});
             assert(walk.page == PLAY && walk.p.tracked == Q_BUTTON && !walk.p.picnic &&

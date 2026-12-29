@@ -280,6 +280,7 @@ typedef struct {
     unsigned convoy; // Supper walk, lessons and chosen distinction. See convoy.h.
     unsigned parcels; // Two crossed loads, work orders and their return trips.
     unsigned picnic; // Landed mice and crossings. See button.h.
+    unsigned lateCart; // Avis, the boundary stones and each passenger. See cutroad.h.
     unsigned minuteCase; // The clock key, lamp, cloth and tea at the west window
     unsigned riverCase; // Clues, comparisons and what became of the little river
     unsigned night; // Six replies and the last entry in the riders' log

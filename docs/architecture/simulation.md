@@ -46,6 +46,10 @@ Add another road only after checking shared people, anchor clearance, visibility
 
 The [address press](../../src/game/addresses.c) by the forge takes space in the lane. [Check the residents’ walks](../../tests/livingday.c) against the press and the chairs that appear after the homecoming, including turns at the end of a shift and in rain. The [walking guide](../../src/game/directions.c) invalidates its route when the table appears and checks the bends and shortcuts around it. [Return from an older seat](../../tests/table.c) as well as arriving from the road.
 
+## Holding the line
+
+In the Slate Cut [two slots](../../src/game/tollgate.c) cover either patrol. Behind gold, clear both threats before they can hurt the traveler. Crossing back wakes the current patrol. The last fallback uses the same strip of ground for three shield positions. [The rack](../../src/game/slate.c) has three rows of five holes. Its masks drive the pins, latch and requested hint. The two approaches meet at one crossing check. While the wheels turn, ignore a second crossing. Restore only completed crossings, never a half-finished fight, a half-set shutter or a cart in motion.
+
 ## Watching the neighbors
 
 [The watching rule](../../src/game/wilds.c) uses the current observation, a nearby companion and a clear sight line. Give an action, fight, drawn weapon, walking lights or track priority. Turn a head without moving the feet. Sasha needn’t cross a rock to take notice. Cinder may follow the raft to the streets, with the palace still off limits. The middle pigeon circles near the center, the others keep angular separation. Mother pig brakes before the rest and checks the rear. Test both with and without company in [neighbors.c](../../tests/neighbors.c).

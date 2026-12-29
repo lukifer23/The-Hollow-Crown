@@ -22,6 +22,8 @@ static void freshLook(void) {
     strollTo(NOTICEBOARD);
     use(NOTICEBOARD);
     press(UP);
+    assert(g.index.ids[g.index.cursor] == Q_LAST_CART);
+    press(UP);
     assert(g.index.ids[g.index.cursor] == Q_BUTTON);
     mark("littleNotice");
     press(A);

@@ -147,6 +147,8 @@ const Encounter encounters[] = {
     [HUSH_FOES] = {"Psst", PSST, DARK_BIT, 3.6f, 8, 14, 0, 0, 0, 0},
     [HUSH_FOES + 1] = {"Psst", PSST, DARK_BIT, -9, 13, 14, 0, 0, 0, 0},
     [HUSH_FOES + 2] = {"Psst", PSST, DARK_BIT, 9, 16, 14, 0, 0, 0, 0},
+    [RAM_FOE] = {"Gate ram", TOLL_RAM, TOLL_CUT, -SLATE_POST_X, 6.85f, 82, 0, 0, 0, 0},
+    [BELL_FOE] = {"Toll bell", TOLL_BELL, TOLL_CUT, 1.95f, -3.15f, 48, 0, 0, 0, 0},
     [WATTLE_FOE] = {"Wattle", WATTLE, TOOTH_GAP, 0, -.7f, 88, 0, 0, 0, 0},
     [SOWER_FOE] = {"Sower", SOWER, TOOTH_GAP, 0, 2.3f, 54, 0, 0, 0, 0},
     [HOOK_FOE] = {"Hook", BILLHOOK, TOOTH_GAP, 4.1f, 3.3f, 68, 0, 0, 0, 0},
@@ -207,6 +209,8 @@ const Species species[] = {
     [DUST_FLUFF] = {2.1f, 6, 9, .5f, 1.5f, 48, 80, 4, 0},
     [DUST_BUNNY] = {1.9f, 11, 15, 1.2f, 3.5f, 64, 92, 12, MASSIVE},
     [PSST] = {2.1f, 6, 9, .5f, 1.5f, 48, 80, 4, 0},
+    [TOLL_RAM] = {3.4f, 18, 44, .74f, 15, SLATE_WIND, 98, 22, ROOTED | TALL},
+    [TOLL_BELL] = {2.1f, 16, 44, .49f, 12, 102, 96, 10, TALL},
     [WATTLE] = {2.86f, 16, 34, .69f, 2.86f, 60, 76, 16, TALL},
     [SOWER] = {3.14f, 16, 34, .48f, 15, 73, 60, 12, TALL},
     [BILLHOOK] = {5.24f, 16, 34, .46f, 2.51f, 43, 67, 13, 0},
@@ -244,6 +248,7 @@ void populate(Game *g) {
     wakeDust(g);
     wakeHush(g);
     wakeWatch(g);
+    wakePatrol(g);
 }
 bool hostile(const Game *g, int n) {
     return (unsigned)n < ENCOUNTERS && g->enemy[n].hp > 0 && !g->enemy[n].under && encounters[n].area == g->p.area &&
@@ -367,6 +372,8 @@ static void recoil(Game *g, int n) {
     e->stagger = 0;
     // A shove is movement too. In particular a strike from behind
     // must not leave an iron shepherd in the flock's refuge.
+    if (slateFoe(n) && next.z < SLATE_LINE + r)
+        return;
     if (watchFoe(n) && next.z < DROVE_LINE + r)
         return;
     if (!walkableLine(g->p.area, (Point){e->x, e->z}, next, r) ||
@@ -430,6 +437,10 @@ void advanceEnemy(Game *g, int n) {
     }
     if (g->enemy[n].stagger)
         recoil(g, n);
+    if (slateFoe(n)) {
+        advancePatrol(g, n);
+        return;
+    }
     if (watchFoe(n)) {
         advanceWatch(g, n);
         return;
