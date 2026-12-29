@@ -95,6 +95,13 @@ int nearest(Game *g) {
         }
         if (i == STORY_CHAIR && (d > 1.71f || g->dodge || g->attack || g->y > 0))
             continue;
+        // At market a moving villager or the press may still be in
+        // range but entirely behind the first-person camera. Keep the
+        // generous reach up close and the explicit Friends visit above.
+        if (g->opt.firstPerson && d > 1.55f && p->area == FIELD &&
+            (actorIndex(i) >= 0 || i == PRESS_CASE || i == DUCK_PRESS || i == BUCKET_STALL) &&
+            (s.x - p->x) * sinf(p->yaw) + (s.z - p->z) * cosf(p->yaw) < 0)
+            continue;
         if (i == BLUE_JUG && d > 1.32f)
             continue;
         if (i == WALK_MATE) // Anything else that you've walked up to comes first
@@ -116,6 +123,10 @@ int nearest(Game *g) {
     if (p->area == FIELD && (id == PIP || id == INNKEEPER || id == ONION_BENCH) &&
         lidStands(p, ONION_BENCH))
         return groupFocus(g, id, (int[]){PIP, INNKEEPER, ONION_BENCH}, 3);
+    // At the two striped stalls, let the traveler turn and talk to
+    // either seller without first stepping away from the other one.
+    if ((id == TRADER || id == BUCKET_STALL) && wheelStands(g, BUCKET_STALL))
+        return groupFocus(g, id, (int[]){TRADER, BUCKET_STALL}, 2);
     // At the forge, looking at Pip's duck should not open the address
     // book behind your back. Turning to the other bench works both ways.
     if ((id == DUCK_PRESS || id == PRESS_CASE) && lidStands(p, DUCK_PRESS))
@@ -691,6 +702,9 @@ void interact(Game *g, int i) {
         } else if (p->sketches || p->tracked == Q_WILD)
             line = "The children here can't go out yet. Draw them four animals? Face "
                    "one and hold L1 still for a moment.";
+        else if ((p->wheel & GOODS_IN) && g->folk[TRADER].activity == BRING_ONIONS &&
+                 !g->folk[TRADER].moving)
+            line = "His onions, my honey cordial. Jemima made us a pail with a little lip. See? Even the last drop goes in the bottle.";
         g->sound = CHIME;
         break;
     case TRADER: {
@@ -700,7 +714,9 @@ void interact(Game *g, int i) {
         if (road)
             line = road;
         else if (g->folk[TRADER].activity == BRING_ONIONS)
-            line = "Ivi asked for a string of onions. Pip needs them for a lesson on tears. I hope it's a short one.";
+            line = (p->wheel & GOODS_IN)
+                ? "I bring Ivi onions. She fills Jemima's pail with honey cordial. I asked for a taste. She made me wash my hands twice."
+                : "Ivi asked for a string of onions. Pip needs them for a lesson on tears. I hope it's a short one.";
         else if (p->fish && completed(p, Q_ADDRESS) && !(p->parcels & (TRADE_SENT << INN_TRADE)))
             line = "Four coins a trout from me. Hettie will pay seven for the first one. Send it from the press by the forge.";
         else if ((p->parcels & TRADE_SENT) && !p->fish)

@@ -4,6 +4,8 @@ Use [the device table](TEKKO.md#what-each-unit-ran) for provenance. These are sc
 
 ## Comparable baselines
 
+[1.78 on the second Tekko](archive/releases/1.78.md#handhelds). All 5,496 play intervals over 30 ms on the working day occurred outdoors in Hearthvale (25,183 play intervals there, 759 indoors). At most two in a row. The pail and yard averaged 52.63 presentations/s, the working day 45.45. The two routes cover different work. Profile the busy street with the same camera and population. Across the four runs no play interval reached 60 ms. The slowest durable write took 38.99 ms. Keep the older long tails in scope.
+
 [1.77 on the second Tekko](archive/releases/1.77.md#handhelds). In the same 817 play intervals on the trip to Reed, 1.73 recorded 135 over 30 ms, 1.74 had 106 and 1.77 had 111. All three packaged inputs match byte for byte. At 48.42 presentations/s, the 1.77 run included two consecutive late frames. Keep busy Hearthvale in the performance review. A single visit per build leaves run-to-run variation open.
 
 [1.74 over two hours](archive/releases/1.74.md#the-full-odyssey) kept full population and sound. Seven transitions and one ordinary play interval exceeded 60 ms. The long play interval included 119.49 ms in directory sync. See separate request and frame counts below.

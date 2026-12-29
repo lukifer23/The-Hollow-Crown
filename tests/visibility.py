@@ -194,6 +194,7 @@ compare("pearleaf", ("greenLintel pearLeaf yardGate placeCard gardenPlan pearBel
                     "lidRising threeCooks stillHot theLastPlace ourWatch homeBySupper roundTheTable "
                     "companyForOne afterThePlates onAnotherNight marnsNews").split())
 
+compare("livingday", ("vicosRound",))
 compare("pail", ())
 compare("duckling", ("workbench", "duckClose"))
 compare("whistle", ())

@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.78 · The World Remembers** | [A pail for Ivi](gallery/cordial.md) · See the afternoon delivery, buy a bottle and brace the rack or turn the hoop. Turn between sellers at the two stalls. [Checks](archive/releases/1.78.md) |
 | **1.77 · The Adventurer’s Ledger** | [Find Wick from either end of the road](gallery/windows.md), visit three old friends, hear each speaker’s first line, return to the same shop row and see a steady thaw. [Story records](architecture/chapters.md) · [Checks](archive/releases/1.77.md) |
 | **1.76 · The Adventurer’s Ledger** | Keep the whole harvest, see what’s missing at the cart and check the sunroom pots. [Pictures](gallery/harvest.md) · [Survey](architecture/ledger.md) · [Checks](archive/releases/1.76.md) |
 | **1.75 · All Roads Lead Somewhere** | [Breakfast at Hares’ Turn](guide/breakfast.md) · Carry two parcels in either order. Come back to the inns hungry. [Pictures](gallery/breakfast.md) · [Checks](archive/releases/1.75.md) |

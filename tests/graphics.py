@@ -4248,6 +4248,57 @@ def check_delivery(pail, book):
     for y in (165, 223, 282):
         least(pail, "threePails", (259, y - 18, 301, y + 22), new_metal, 205)
     least(pail, "singingStall", (213, 407, 442, 439), new_metal, 370)
+    # From the same approach the shelf should gain three striped
+    # bottles. The press behind us must no longer occupy the A prompt.
+    def stripe(r, g, b):
+        return b > 52 and b > r * 2 and b >= g and g - r > 31
+
+    def label(r, g, b):
+        return r > 170 and g > 120 and b < 131
+
+    for x in (259, 296, 332):
+        rect = (x, 237, x + 33, 262)
+        assert pixels_in(pail["justFruit"], rect, stripe) < 20
+        least(pail, "threeBottles", rect, stripe, 126)
+    for mark in ("justFruit", "threeBottles"):
+        assert pixels_in(pail[mark], (147, 412, 428, 432), new_metal) < 85, mark
+    least(pail, "turnToJemima", (204, 409, 447, 441), label, 530)
+    least(pail, "turnToVico", (82, 409, 383, 441), label, 650)
+    least(pail, "aPailForIvi", (249, 258, 279, 282), stripe, 172)
+    for mark in ("theSmallPail", "aLittleLip", "twoCleanHands", "whereItWent"):
+        least(pail, mark, (28, 292, 611, 442), cream, 1170)
+    least(pail, "ivisBottle", (50, 241, 580, 279), stripe, 11200)
+    for mark in ("enoughForOne", "bottled"):
+        least(pail, mark, (50, 364, 550, 400), label, 612)
+    # Read each gap from the approach as well as from the axle board.
+    # The lane faces north from below the post. Its horizontal axis is
+    # reversed from world X. Mirroring either view must fail here.
+    def dark_pail(r, g, b):
+        return b > 47 and b > 2 * r and b > g + 12
+
+    def side(r, g, b):
+        return b > 106 and b - g > 13 and g > 2 * r
+
+    for row, gap in enumerate((1, 0, 2)):
+        for col in range(3):
+            x, y = (195, 220, 246)[col], (162, 214, 263)[row]
+            field = pixels_in(pail["postAndPails"], (x-10, y-8, x+10, y+8), dark_pail)
+            x, y = 155 + col * 165, 155 + row * 72
+            board = pixels_in(pail["aQuietAxle"], (x-58, y-12, x+58, y+16), side)
+            if gap == col:
+                assert field < 35 and board < 90, (row, col, field, board)
+            else:
+                assert field > 180 and board > 1100, (row, col, field, board)
+    least(pail, "loadLocked", (430, 74, 544, 102), label, 310)
+
+    def spoke(r, g, b):
+        return r >= 198 and g >= 118 and b < 145
+
+    least(pail, "crossBounce", (430, 221, 486, 291), spoke, 760)
+    least(pail, "turnedAside", (289, 164, 354, 233), spoke, 850)
+    least(pail, "tuckedUnder", (34, 297, 593, 356), cream, 2100)
+    print("PASS the rack from both sides, a changing lane, a parry and the receipt")
+    print("PASS three bottles, both sellers, Ivi's pail and the price before and after")
     least(book, "readTheRut", (30, 290, 595, 376), warm, 1850)
     least(book, "aWheelAhead", (281, 193, 367, 285), new_metal, 1090)
     least(book, "allEightyFour", (72, 302, 379, 339), new_metal, 970)
@@ -4256,7 +4307,10 @@ def check_delivery(pail, book):
 
 
 delivery = capture("threeWheels downTheTrack meetJemima yardWarning coopersRail rivetLock offThePost loosePin "
-                   "rivetWon fitAndFollow bucketRoad firstToMarket bucketArrival bucketPay smithsHooks threePails singingStall".split(),
+                   "rivetWon fitAndFollow bucketRoad firstToMarket bucketArrival bucketPay smithsHooks threePails singingStall "
+                   "justFruit theSmallPail enoughForOne aPailForIvi aLittleLip twoCleanHands ivisBottle bottled whereItWent "
+                   "threeBottles turnToJemima turnToVico postAndPails anotherLoad aQuietAxle theLastGap "
+                   "loadLocked crossBounce turnedAside aFairSwap tuckedUnder".split(),
                    route="build/pail.txt", index="build/pail-points.txt", width=480, verify=True)
 def check_supper(plates, book, day):
     def felt(r, g, b):

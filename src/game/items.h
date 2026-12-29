@@ -45,6 +45,8 @@ static inline int listTop(int row) {
     return row < LIST_ROWS ? 0 : row - LIST_ROWS + 1;
 }
 extern const Stall stalls[SHOP_COUNT];
+extern const Deal rackTrade;
+bool tradeAtRack(Save *p);
 extern const Forage forage[];
 extern const int nforage;
 const Item *item(int id);

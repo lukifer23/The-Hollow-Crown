@@ -107,6 +107,198 @@ static void hooks(void) {
     mark("singingStall");
 }
 
+static void shelf(const char *name) {
+    go(3.78f, -4.86f);
+    viewSwitch();
+    look(6.08f, -6.29f, .106f);
+    assert(g.opt.firstPerson && g.target < 0 && nearest(&g) < 0);
+    mark(name);
+    viewSwitch();
+}
+
+static void cordialWalk(void) {
+    // The pails carry more than rain. Sell two pieces of sky glass,
+    // walk over to the pear tree and buy the first bottle from Vico.
+    assert(!g.p.gold && !g.p.glass && !g.p.cordial && !(g.p.wheel & VICO_RECEIPT));
+    int xp = g.p.xp;
+    unsigned wheel = g.p.wheel | VICO_RECEIPT;
+    strollTo(GLASS1);
+    use(GLASS1);
+    strollTo(GLASS2);
+    use(GLASS2);
+    assert(g.p.glass == 2 && !g.p.gold);
+    catchUp(TRADER);
+    press(A);
+    assert(g.page == TALK && strstr(g.msg, "honey cordial") && g.p.wheel == wheel);
+    mark("theSmallPail");
+    press(A);
+    assert(g.page == SHOP && g.shop == BUY && stallRows(&g.p, BUY) == 5);
+    press(UP);
+    press(A);
+    assert(g.notice && !g.p.cordial && !g.p.gold && g.row == 4);
+    mark("enoughForOne");
+    press(RIGHT);
+    for (int i = 0; i < 3; ++i)
+        press(DOWN);
+    press(A);
+    press(A);
+    assert(g.shop == SELL && !g.p.glass && g.p.gold == 12);
+    press(B);
+    resumeTrip();
+    assert(g.p.gold == 12 && g.p.xp == xp && g.p.wheel == wheel);
+
+    go(0, -3);
+    go(0, 12);
+    go(-2.23f, 8.89f);
+    viewSwitch();
+    look(-6.22f, 8.57f, .144f);
+    waitUntil(15, 18);
+    assert(!onDuty(&g, TRADER) && g.folk[TRADER].activity == BRING_ONIONS);
+    mark("aPailForIvi");
+    viewSwitch();
+    catchUp(HEALER);
+    press(A);
+    assert(g.page == TALK && strstr(g.msg, "my honey cordial"));
+    mark("aLittleLip");
+    press(B);
+    catchUp(TRADER);
+    press(A);
+    assert(g.page == TALK && strstr(g.msg, "wash my hands"));
+    mark("twoCleanHands");
+    press(A);
+    assert(g.page == SHOP && stallRows(&g.p, BUY) == 5);
+    press(UP);
+    mark("ivisBottle");
+    press(A);
+    assert(g.page == SHOP && g.row == 4 && !g.p.gold && g.p.cordial == 1);
+    mark("bottled");
+    press(B);
+    resumeTrip();
+    assert(g.p.gold == 0 && g.p.cordial == 1 && g.p.wheel == wheel && g.p.xp == xp);
+    go(0, 12);
+    waitUntil(16, 27);
+    assert(onDuty(&g, TRADER));
+    go(0, -3);
+    shelf("threeBottles");
+    go(3.3f, -6.96f);
+    viewSwitch();
+    look(sites[BUCKET_STALL].x, sites[BUCKET_STALL].z, .165f);
+    assert(g.target == BUCKET_STALL);
+    mark("turnToJemima");
+    look(sites[TRADER].x, sites[TRADER].z, .133f);
+    assert(g.target == TRADER);
+    mark("turnToVico");
+    use(TRADER);
+    assert(g.page == SHOP && g.shop == BUY && stallRows(&g.p, BUY) == 5);
+    press(B);
+    look(sites[BUCKET_STALL].x, sites[BUCKET_STALL].z, .165f);
+    press(A);
+    assert(g.page == HAUL_PAGE && g.haul.mode == AFTER_HAUL);
+    mark("whereItWent");
+    press(B);
+    viewSwitch();
+    resumeTrip();
+    assert(g.p.cordial == 1 && g.p.wheel == wheel && g.p.xp == xp && !g.p.gold);
+    puts("PASS both glass sales, the pear tree, one bottle and the return to Jemima");
+}
+
+static void returnToYard(void) {
+    const unsigned wheel = g.p.wheel;
+    const int xp = g.p.xp;
+    assert(!g.p.honey && g.p.cordial == 1);
+    strollTo(HIVE2);
+    use(HIVE2);
+    go(0, 12);
+    go(-47, 12);
+    use(WEST_ROAD);
+    assert(g.p.area == WINDMERE && g.p.honey == 1);
+    strollTo(HONEY_ORCHARD);
+    use(HONEY_ORCHARD);
+    assert(g.p.honey == 2);
+    strollTo(HOOP_SIGN);
+    go(29, 10.6f);
+    viewSwitch();
+    look(29, 7, .095f);
+    mark("postAndPails");
+    viewSwitch();
+    callAt(HOOP_SIGN, RACK_OFFER, false);
+    mark("anotherLoad");
+    press(A);
+    waitPose(IRON_AIM);
+    press(START);
+    assert(g.haul.mode == YARD_REST);
+    press(B);
+    resumeTrip();
+    assert(g.p.honey == 2 && g.p.wheel == wheel);
+    callAt(HOOP_SIGN, RACK_OFFER, false);
+    press(X);
+    press(A); // The center lane is blocked by a barrel.
+    assert(g.haul.mode == RACK_BRACE && !g.haul.score);
+    mark("aQuietAxle");
+    press(RIGHT);
+    press(A);
+    press(LEFT);
+    press(LEFT);
+    press(A);
+    assert(g.haul.score == 2);
+    mark("theLastGap");
+    press(RIGHT);
+    press(A);
+    assert(g.haul.mode == RACK_TRADE && g.p.honey == 2);
+    press(B); // No charge for just helping.
+    assert(g.page == PLAY && g.p.honey == 2 && g.p.cordial == 1);
+    callAt(HOOP_SIGN, RACK_OFFER, false);
+    press(A);
+    IronHoop *r = &g.haul.iron;
+    int hearts = r->hearts;
+    for (int i = 0; i < 3; ++i) {
+        waitPose(IRON_GATHER);
+        int post = r->post;
+        int bounce = post == 1 ? 2 : 1;
+        lane(post);
+        waitPose(IRON_AIM);
+        if (!i)
+            mark("loadLocked");
+        lane(bounce);
+        waitPose(IRON_RETURN);
+        if (i == 1) { // Slip past the second bounce, then step to its new lane.
+            lane(2);
+        } else {
+            while (r->tick < 14)
+                cmd((Cmd){0});
+            if (!i)
+                mark("crossBounce");
+            cmd((Cmd){.hit = L, .held = L});
+            for (int t = 0; t < 7; ++t)
+                cmd((Cmd){.held = L});
+            assert(r->braced && r->aimed == bounce);
+        }
+        waitPose(IRON_OPEN);
+        assert(r->aimed == (i == 1 ? bounce : post));
+        if (!i)
+            mark("turnedAside");
+        lane(r->aimed);
+        assert(r->hearts == hearts);
+        press(X);
+    }
+    assert(g.haul.mode == RACK_TRADE && g.p.honey == 2 && g.p.cordial == 1);
+    mark("aFairSwap");
+    press(A);
+    assert(g.haul.mode == RACK_RECEIPT && !g.p.honey && g.p.cordial == 2);
+    mark("tuckedUnder");
+    press(A);
+    resumeTrip();
+    assert(!g.p.honey && g.p.cordial == 2 && g.p.wheel == wheel && g.p.xp == xp && !g.p.gold);
+    callAt(HOOP_SIGN, RACK_OFFER, false);
+    press(B);
+    assert(g.page == PLAY);
+    strollTo(WIND_BACK);
+    use(WIND_BACK);
+    assert(g.p.area == FIELD);
+    resumeTrip();
+    puts("PASS another load, three braces, two parries and a sidestep, one swap");
+}
+
 void wheelWalk(bool old) {
     if (!old) {
         init(&g);
@@ -196,8 +388,16 @@ void wheelWalk(bool old) {
     assert(g.haul.mode == ON_WAY && cartAge(g.p.wheel) == CART_TICKS && g.p.xp == xp);
     assert(g.lastHello > 0 && everybody[g.lastHello - 1].site == JEMIMA_CART);
     assert(folkMet(&g.p, g.lastHello - 1) && folkSite(&g.p, g.lastHello - 1) == BUCKET_STALL);
-    if (!old)
+    if (!old) {
         mark("bucketArrival");
+        // Jemima is here. Leave the stack on the cart for a while.
+        press(B);
+        assert(g.page == PLAY && !completed(&g.p, Q_WHEEL));
+        resumeTrip();
+        assert(stallRows(&g.p, BUY) == 4 && g.p.xp == xp);
+        shelf("justFruit");
+        callAt(BUCKET_STALL, ON_WAY, false);
+    }
     press(A);
     assert(g.haul.mode == CART_PAY && g.haul.xp == 70 && completed(&g.p, Q_WHEEL));
     if (!old)
@@ -215,5 +415,10 @@ void wheelWalk(bool old) {
     assert(g.page == PLAY && g.p.xp == xp + 70 && g.p.gold == gold);
     assert(completed(&g.p, Q_WHEEL) && valid(&g.p));
     resumeTrip();
+    assert(stallRows(&g.p, BUY) == 5);
+    if (!old) {
+        cordialWalk();
+        returnToYard();
+    }
     printf("PASS The Wheel That Went Ahead, %x, %d XP, %d coins\n", g.p.wheel, g.p.xp, g.p.gold);
 }

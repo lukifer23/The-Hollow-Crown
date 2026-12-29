@@ -277,9 +277,11 @@ bool verifyRun(const Game *g, const char *name) {
                completed(&s, Q_LID) && completed(&s, Q_WHEEL) && valid(p);
     if (!strcmp(name, "pail"))
         return s.area == FIELD && s.xp == 75 && !s.gold && s.flags == ARMED && p->flags == s.flags &&
-               completed(&s, Q_WHEEL) && s.wheel == p->wheel &&
+               completed(&s, Q_WHEEL) && s.wheel == p->wheel && !s.glass &&
+               s.cordial == 2 && p->cordial == 2 && !s.honey && !p->honey &&
                s.wheel == (RIM_UNIT * YARD_RIM | MET_JEMIMA | HOOP_QUIET | ON_AXLE |
-                           CART_UNIT * CART_TICKS | GOODS_IN | TALLA_ORDER | WATER_MUSIC) && valid(p);
+                           CART_UNIT * CART_TICKS | GOODS_IN | TALLA_ORDER | WATER_MUSIC |
+                           VICO_RECEIPT) && valid(p);
     if (!strcmp(name, "signs"))
         return s.area == FIELD && !s.flags && s.xp == 3 && seenPlace(&s, GOLDEN_MILL) &&
                s.tracked == Q_BELL && !s.followFlag && !s.followPlace && onSign(&s, WATCH_SEAL) &&

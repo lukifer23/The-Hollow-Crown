@@ -189,6 +189,14 @@ void osierChecks(void) {
     cart.placesRead = 29;
     cart.towpath = TOWPATH_LIT | ROAD_PASS;
     assert(courierAt(&cart, &last));
+    // Tippet uses the same shop actions but has no supply from the pear tree.
+    Save outside = cart;
+    outside.x = last.position.x;
+    outside.z = last.position.z;
+    outside.gold = 12;
+    outside.wheel = MET_JEMIMA | RIM_UNIT * CRATE_RIM | ON_AXLE | GOODS_IN | CART_UNIT * CART_TICKS;
+    assert(canTradeOutside(&outside) && stallRows(&outside, BUY) == 4 &&
+           tradeProblem(&outside, BUY, 4) && !tradeProblem(&outside, BUY, 3));
     for (int t = 1; t <= DAY_TICKS; t++) {
         cart.clock = t % DAY_TICKS;
         assert(courierAt(&cart, &now));

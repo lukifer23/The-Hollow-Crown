@@ -77,9 +77,9 @@ def links(book):
         if gate != -1:
             require(gate in valid["sites"] and book["sites"][gate]["gate_to"] == site["id"],
                     "Unpaired road", site)
-    for section in ("deals", "repairs", "forage", "furniture"):
+    for section in ("deals", "repairs", "forage", "furniture", "yard_trade"):
         for r in book[section]:
-            for key in ("item", "item1", "item2"):
+            for key in ("item", "item1", "item2", "need"):
                 item = int(r.get(key, 0))
                 require(not item or item in valid["pack"], "Unknown goods", section, r)
             weapon = int(r.get("improve", 0))
@@ -309,10 +309,16 @@ def supply(book):
     separate from the observed inventory deltas in holdings."""
     links = {k: {int(r["id"]): defaultdict(list) for r in book[k]}
              for k in ("pack", "crops", "spoor", "weapons")}
+    for row in book.get("yard_trade", ()):
+        site, item, need, count = (int(row[k]) for k in ("site", "item", "need", "count"))
+        links["pack"][item]["after_rack"].append([site, need, count])
+        links["pack"][need]["for_rack"].append([site, item, count])
     for row in book["deals"]:
         pair = [int(row["stall"]), int(row["row"])]
         if int(row["item"]):
             links["pack"][int(row["item"])][row["verb"].lower()].append(pair)
+            if int(row.get("unloaded", 0)):
+                links["pack"][int(row["item"])]["after_unloading"].append(pair)
         if int(row["improve"]):
             links["weapons"][int(row["improve"])]["upgrade"].append(pair)
         for j in ("1", "2"):

@@ -33,6 +33,9 @@ static float smithLift(int t) {
 }
 void occupation(const Game *g, Pose *p) {
     int id = p->role;
+    p->coolPail = id == TRADER && (g->p.wheel & GOODS_IN) && g->folk[TRADER].activity == BRING_ONIONS;
+    if (p->coolPail)
+        p->activity = BRING_ONIONS;
     if (g->page == TALK && g->dialog == id)
         return;
     const Neighbor *n = g->folk + actorIndex(id);
@@ -286,6 +289,8 @@ static void hammer(const Rig *r, const Pose *p, bool fine) {
 
 void toolsInHand(const Rig *r, const Pose *p, bool fine) {
     if (p->activity == BRING_ONIONS) {
+        if (p->coolPail)
+            cordialPail(grip(r, 1), fine);
         V a = grip(r, 0);
         float drift = p->offDuty ? .046f * sinf(p->phase) : 0;
         V knot = {a.x + drift, a.y - .162f, a.z - .73f * drift};

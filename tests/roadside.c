@@ -390,6 +390,30 @@ static void larder(void) {
     assert(!valid(&p));
     p.marchBest[0] = waters[QUAY_WATER].low;
     assert(valid(&p) && bagRows(&p) == ngoods && stallRows(&p, SELL) == stalls[SELL].count);
+    // Sell the last marsh fish with trout still in row zero. The journal
+    // remembers the catch, so a second press must stay on the empty row.
+    Save customer = p;
+    customer.area = FIELD;
+    customer.x = 5;
+    customer.z = -8;
+    customer.fish = 1;
+    customer.wheel = MET_JEMIMA | RIM_UNIT * CRATE_RIM | ON_AXLE | GOODS_IN | CART_UNIT * CART_TICKS;
+    assert(valid(&customer));
+    resume(&t, customer);
+    openShop(&t, SELL);
+    step(&t, (Cmd){.hit = UP});
+    step(&t, (Cmd){.hit = UP});
+    assert(stalls[SELL].deals[t.row].item == HUSHFIN_FISH);
+    int selling = t.row;
+    step(&t, (Cmd){.hit = A});
+    assert(t.p.gold == 5 && !t.p.hushfins && t.p.marchCatch[0] == 1);
+    step(&t, (Cmd){0});
+    t.save = 0;
+    step(&t, (Cmd){.hit = A});
+    assert(t.row == selling && t.p.gold == 5 && t.p.fish == 1 && !t.save && valid(&t.p));
+    step(&t, (Cmd){.hit = LEFT});
+    assert(t.shop == BUY && stallRows(&t.p, BUY) == 5);
+    puts("PASS last hushfin, empty row, one sale and trout still in pack");
     p.marchBest[0] = waters[QUAY_WATER].high + 1;
     assert(!valid(&p));
     p.marchBest[0] = waters[QUAY_WATER].high;

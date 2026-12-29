@@ -22,9 +22,10 @@ static void gather(IronHoop *r) {
     r->aimed = r->lane;
     phase(r, IRON_GATHER, r->pins * 12 + 52);
 }
-void rollHoop(Game *g) {
+void rollHoop(Game *g, bool rack) {
     g->haul = (Haul){.mode = HURTLING};
     IronHoop *r = &g->haul.iron;
+    r->rack = rack;
     r->lane = 1;
     r->hearts = g->opt.mode ? 3 : 5;
     r->pins = 3;
@@ -46,6 +47,16 @@ const char *hoopCue(const IronHoop *r) {
         "Pin out! X to strike",
         "Clean block! The pin stays out"
     };
+    if (r->rack) {
+        if (r->phase == IRON_AIM)
+            return "Step off LOCKED. Watch BOUNCE";
+        if (r->phase == IRON_RETURN && !r->braced && !r->hurt)
+            return "Dodge the bounce or tap L1 as it hits";
+        if (r->phase == IRON_OPEN && r->braced && r->show && r->message == RING_BRACE)
+            return "Turned aside! X by the rack";
+        if (!r->show && r->phase == IRON_GATHER)
+            return "Lure it to the rack. Watch the arrow";
+    }
     if (r->show)
         return words[r->message];
     switch (r->phase) {
@@ -179,10 +190,16 @@ bool hoopStep(Game *g, Cmd c) {
         }
         break;
     case IRON_RETURN:
+        // At the rack, swing across a lane before crossing the traveler.
+        // A well timed brace throws it back and holds the pin for longer.
+        if (r->rack && r->tick == 16)
+            r->aimed = rackLane(r);
         r->z = 1 - t * .54f;
         if (r->tick == 20)
             brush(g, true);
         if (r->tick == r->span) {
+            if (r->rack && r->braced)
+                r->aimed = r->post;
             phase(r, IRON_OPEN, (g->opt.mode ? 47 : 72) + 6 * r->pins + (r->braced ? 18 : 0));
             g->sound = CHIME;
         }

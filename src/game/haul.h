@@ -25,7 +25,7 @@ static inline int cartAge(unsigned k) { return (int)(k / CART_UNIT); }
 enum {
     CART_STOP, TRACK_STOP, MILL_STOP, BUY_RIM, SAW_RIM, DOG_STOP, FOUND_RIM,
     YARD_STOP, HURTLING, YARD_REST, HOOP_RESULT, SEND_CART, ON_WAY, CART_PAY, AFTER_HAUL, DRAW_ORDER, RING_PAILS,
-    THREE_CUPS,
+    THREE_CUPS, RACK_OFFER, RACK_BRACE, RACK_TRADE, RACK_RECEIPT,
     TAKE_COVER, TRY_HANDLE, LEVEL_DUCK, SET_PLACES, KNOCK_FOR_MARN, HOT_TOGETHER, MORE_SOUP,
     BEND_PIPE, TAKE_FLOCK, CHECK_FLOCK,
     CHOOSE_SLATE, SHELTER_PINS,
@@ -44,9 +44,19 @@ typedef struct {
     // The hoop aims down one of three lanes. The lit post stops its run.
     int phase, tick, span, post, lane, aimed, command, cooldown, guard, swing;
     int step, from, hearts, pins, hurt, message, show, round;
-    bool braced;
+    bool braced, rack;
     float z;
 } IronHoop;
+// From the lowest shelf, leave a clear path for the axle.
+static inline int rackGap(int shelf) {
+    static const int gap[] = {2, 0, 1};
+    return gap[shelf];
+}
+// The middle rack tips in alternate directions. Both the preview
+// and the actual path use this lane from the start of the round.
+static inline int rackLane(const IronHoop *r) {
+    return r->post == 1 ? (r->round == 1 ? 2 : 0) : 1;
+}
 typedef struct {
     int mode, row, age, score, turn[4], xp;
     IronHoop iron;

@@ -351,6 +351,7 @@ void longWalk(void);
 void enduranceWalk(void);
 void recordLap(int index);
 void pauseSteps(int n);
+void waitUntil(int hour, int minute);
 void stroll(float x,float z,unsigned held);
 void inspectMark(int id,const char *frame);
 void ridgeWalk(void);

@@ -1,4 +1,5 @@
 #include "dungeon.h"
+#include "awning.h"
 
 // Jemima sells nesting buckets. A ribbon on the last handle unrolls
 // a little way behind her. The empty striped canopy marks her pitch.
@@ -32,6 +33,40 @@ static void pail(V foot, float r, Color hue, bool near) {
     V high = {foot.x, y + 1.04f * r, foot.z};
     linkBeam(a, high, .021f, .02f, 3, ROPE);
     linkBeam(b, high, .021f, .02f, 3, ROPE);
+}
+
+// The fourth bucket goes up the road with Vico. The handle follows
+// the hand, but gravity keeps the two little bottles upright.
+void cordialPail(V grip, bool fine) {
+    const float r = .162f;
+    V foot = {grip.x, grip.y - 2.54f * r, grip.z};
+    pail(foot, r, MAIL_BLUE, true);
+    taper(foot.x, foot.y + .089f, foot.z, .139f, .148f, .043f, 7, ROPE);
+    if (!fine)
+        return;
+    for (int i = -1; i <= 1; i += 2) {
+        float x = foot.x + .065f * i;
+        taper(x, foot.y + .282f, foot.z, .057f, .027f, .048f, 5, i < 0 ? HANDLED : WAX);
+        taper(x, foot.y + .33f, foot.z, .027f, .031f, .043f, 5, ROPE);
+    }
+}
+
+// The stopper and the two stripes match the pail at the pear tree.
+static void cordialRack(const Game *g) {
+    const float x = FRUIT_X - .624f, z = FRUIT_Z + .73f;
+    if (!inView(x, z, .84f) || blocksView(g, (V){x, 1.29f, z}, .48f))
+        return;
+    box3(x, .968f, z, .131f, .128f, .537f, STAVE);
+    box3(x, 1.045f, z, .14f, .046f, .559f, SPOKE);
+    for (int i = -1; i <= 1; ++i) {
+        float a = z + .343f * i, h = !i ? .356f : .282f;
+        taper(x, 1.096f, a, .113f, .125f, h, 6, HANDLED);
+        taper(x, 1.096f + h, a, .125f, .051f, .059f, 6, SPOKE);
+        taper(x, 1.155f + h, a, .05f, .046f, .088f, 6, WAX);
+        taper(x, 1.243f + h, a, .058f, .069f, .047f, 6, ROPE);
+        taper(x, 1.15f, a, .123f, .127f, .125f, 6, MAIL_BLUE);
+        taper(x, 1.174f, a, .129f, .131f, .032f, 6, ROPE);
+    }
 }
 
 static void roundel(const Axle *a, V hub, float phase, bool close, Color paint) {
@@ -276,6 +311,24 @@ static void pageMark(const Game *g, int id, float t) {
         Axle iron = {.s = 1};
         roundel(&iron, (V){east, height + 1.19f, south + .15f},
                 (g->p.wheel & HOOP_QUIET) ? 0 : t * 2, dist(x - g->p.x, z - g->p.z) < 12, STAVE);
+        if (g->p.wheel & GOODS_IN) {
+            // Stack the blue pails on the free post. Leave the gate,
+            // the danger board and the spinning hoop in plain view.
+            // From the lane, screen right is decreasing world x.
+            float rx = x + 1.07f, rz = z - .28f;
+            float base = surface(s->area, rx, rz);
+            for (int i = -1; i <= 1; i += 2)
+                box3(rx + i * .46f, base, rz, .046f, 1.69f, .054f, STAVE);
+            bool close = dist(x - g->p.x, z - g->p.z) < 10;
+            for (int j = 0; j < 3; ++j) {
+                float y0 = base + .19f + j * .54f;
+                box3(rx, y0, rz, .51f, .06f, .17f, SPOKE);
+                for (int i = 0; i < 3; ++i) {
+                    if (i != rackGap(j))
+                        pail((V){rx - (i - 1) * .283f, y0 + .06f, rz}, .137f, MAIL_BLUE, close);
+                }
+            }
+        }
     } else if (id == MILL_RIM) {
         for (int j = 0; j < 7; j++) {
             float u = x + .38f * sinf(2.6f * j), h = .5f + .27f * cosf(3.1f * j);
@@ -323,8 +376,10 @@ void roadside(const Game *g) {
         for (int i = MILL_RIM; i <= RAIN_CUPS; ++i)
             pageMark(g, i, t);
     } else if (p->area == FIELD && !still) {
-        if (k & GOODS_IN)
+        if (k & GOODS_IN) {
             supperYard(g);
+            cordialRack(g);
+        }
         if (inView(1.8f, -7.8f, 2.3f) &&
             !blocksView(g, (V){1.8f, 2.46f, -8.49f}, 1.21f))
             stall(g, dist(p->x - 1.8f, p->z + 7.8f) < 11);

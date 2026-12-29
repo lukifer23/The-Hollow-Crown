@@ -142,14 +142,14 @@ const Chapter *wheelChapter(const Save *p) {
          "All four wheels made it. Jemima is waiting for me at Vico's.",
          "Press A at the striped stall by Vico in Brindlewick. Help unload the buckets."},
         {0, {0, -1, "Safe delivery"},
-         "Vico counted the buckets. Jemima counted the wheels twice. Talla wants a word.",
+         "Vico can carry honey cordial to market now. Jemima counted the wheels twice. Talla wants a word.",
          "Optional. Ask Talla at the forge in Brindlewick about an order for the stall."},
         {0, {0, -1, "Talla's order"},
          "Talla has bent three hooks. She wants to hear rain run down them in three notes.",
          "At Jemima's stall by Vico, hang the buckets from low note to high note."},
         {0, {0, -1, "A song for rain"},
          "There is a little tune in Brindlewick now, every time the buckets fill.",
-         "A at the striped stall plays it again. Listen in the rain in Windmere too."}
+         "A at the stall plays it again. In Windmere, listen in the rain or help at the cooper's yard."}
     };
     unsigned k = p->wheel;
     if (k & GOODS_IN)
@@ -202,8 +202,8 @@ const char *wheelAsk(Game *g, int site) {
         p->wheel |= VICO_RECEIPT;
         g->save = 1;
         if (p->carriage == CART_OPEN)
-            return "That wheel rolled all the way down the hill by itself? My little red cart needed two rails and you on the brake!";
-        return "Twelve buckets, nested one inside another. I thought she'd brought me ONE. Talla has an idea for three of them.";
+            return "Jemima's wheel ran off by itself? I wish you'd shown it the brake on my red cart. Try Ivi's honey cordial. It's under Buy.";
+        return "Twelve buckets! I thought she'd brought me ONE. Talla wants three. I keep Ivi's honey cordial in the little one. Look under Buy.";
     }
     if (site == SMITH && (p->flags & ARMED) && !(k & TALLA_ORDER) && !g->band.concert) {
         p->wheel |= TALLA_ORDER;

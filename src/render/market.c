@@ -116,15 +116,16 @@ static void station(const Game *g) {
         }
         label(cooking ? 436 : 460, 82, 0, MUTED, "%s", cooking ? "You have" : "Costs");
     }
-    const Deal *sel = s->deals + g->row;
     enum { DEALS = 6 };
-    int rows = stallRows(p, g->shop), first = g->row < DEALS ? 0 : g->row - DEALS + 1;
+    int rows = stallRows(p, g->shop), row = (unsigned)g->row < (unsigned)rows ? g->row : 0;
+    const Deal *sel = s->deals + row;
+    int first = row < DEALS ? 0 : row - DEALS + 1;
     slider(577, 119, 284, first, rows, DEALS);
     for (int i = first; i < rows && i < first + DEALS; i++) {
         const Deal *d = s->deals + i;
         bool compact = merchant || s->count > 3;
         int y = 116 + (i - first) * (compact ? 33 : 44);
-        if (g->row == i)
+        if (row == i)
             rect(45, y, 550, compact ? 31 : 39, SELECTED, 255);
         int v = y + (compact ? 3 : 7);
         if (d->make) {
@@ -161,10 +162,13 @@ static void station(const Game *g) {
                                  "Sky glass tips add 6 damage. Fire arrows faster.",
                                  "Save 5 mana per cast. Add 4 spell damage."};
         paragraph(changes[discipline(sel->improve)], 56, 316, 525, CREAM);
+    } else if (g->shop == BUY && sel->item == NECTAR) {
+        label(56, 316, 0, CREAM, "From Ivi in Jemima's pail. Fills mana.");
+        label(56, 341, 0, CREAM, "Restores 30 stamina. Or brew it at the inn.");
     } else
         description(g, sel->item);
     if (!g->notice) {
-        const char *issue = tradeProblem(p, g->shop, g->row);
+        const char *issue = tradeProblem(p, g->shop, row);
         if (issue)
             label(56, 374, 0, RUST, "%s", issue);
         else if (sel->item) { // And what you'd have afterwards, before you say yes

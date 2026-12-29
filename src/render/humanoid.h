@@ -69,7 +69,7 @@ typedef struct {
     const Joint *saddle;
     bool released, clearNote;
     Dive dive;
-    bool surfing, handrail, reading, offDuty, laden, leading;
+    bool surfing, handrail, reading, offDuty, laden, leading, coolPail;
     int activity;
     bool other; // The second of a pair. See trove.h
     int limb;

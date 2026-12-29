@@ -63,11 +63,71 @@ static void wheelMark(int x, int y, int r, float phase, int spokes, bool open) {
     }
 }
 
+// The batten leans toward the clear lane on the other side of the load.
+static void rack(int x, int y, int direction) {
+    for (int j = 0; j < 2; ++j) {
+        if (!direction) {
+            int cx = x + (2 * j - 1) * 28;
+            for (int i = 0; i < 10; ++i) {
+                int wide = 23 - i / 2;
+                rect(cx - wide, y - 10 + i * 3, wide * 2, 3, 0x286d86, 255);
+                for (int sign = -1; sign <= 1; sign += 2)
+                    rect(cx + sign * i * 2 - 2, y - 22 + i, 5, 4, CREAM, 255);
+            }
+            rect(cx - 24, y - 11, 48, 4, INK, 255);
+            rect(cx - 22, y + 6, 44, 5, TEAL, 255);
+            continue;
+        }
+        int cx = x + (2 * j - 1) * 26;
+        rect(cx - 21, y - 10, 42, 32, 0x985230, 255);
+        rect(cx - 20, y - 9, 40, 4, GOLD, 255);
+        rect(cx - 20, y + 14, 40, 4, 0x592e30, 255);
+        rect(cx - 13, y - 10, 6, 31, 0xe4ab60, 255);
+        rect(cx + 7, y - 10, 6, 31, 0xe4ab60, 255);
+    }
+    rect(x - 57, y + 21, 114, 6, 0xd28c45, 255);
+    if (direction) {
+        rect(x - 44, y - 2, 88, 31, INK, 255);
+        label(-x, y + 2, 0, CREAM, "%s", direction < 0 ? "< RACK" : "RACK >");
+    }
+}
+
+static void braceRack(const Haul *w) {
+    heading("Ivi's load   /   The side gate");
+    panel(14, 69, 612, 348);
+    label(-320, 88, 0, TEAL, "%s", w->turn[0] ? "Pails in the way! Slide to the gap." :
+          w->score ? "Slide the axle to the next gap." : "Start at the bottom. Slide to the gap.");
+    for (int i = 0; i < 3; ++i) {
+        int y = 299 - 72 * i;
+        bool next = i == w->score;
+        for (int j = 0; j < 3; ++j) {
+            int x = 155 + j * 165;
+            rect(x - 78, y - 25, 156, 61, next ? SELECTED : 0x283249, 255);
+            if (j != rackGap(i))
+                rack(x, y, 0);
+            else if (i < w->score) {
+                rect(x - 57, y + 21, 114, 6, GOLD, 255);
+                icon(x - 16, y - 13, 32, I_CHECK, TEAL);
+            } else if (next)
+                label(-x, y - 6, 0, CREAM, "Gap");
+            if (next && w->row == j) {
+                rect(x - 68, y + 23, 136, 6, CREAM, 255);
+                for (int k = -1; k <= 1; k += 2) {
+                    rect(x + k * 65 - 5, y - 15, 10, 47, GOLD, 255);
+                    rect(x + k * 65 - 7, y + 24, 14, 9, INK, 255);
+                }
+            }
+        }
+    }
+    label(-320, 363, 0, GOLD, "Axle   /   %d of 3 braced", w->score);
+    keys("Left / Right   Slide     A   Brace     B   Back");
+}
+
 static void yard(const Game *g) {
     const IronHoop *r = &g->haul.iron;
     bool caught = r->phase == IRON_OPEN, lock = r->phase == IRON_AIM;
     panel(12, 9, 616, 409);
-    label(32, 23, 1, GOLD, "The loose hoop");
+    label(32, 23, 1, GOLD, "%s", r->rack ? "The high rack" : "The loose hoop");
     for (int i = 0; i < r->hearts; ++i)
         icon(300 + 29 * i, 25, 26, I_HEART, RUST);
     label(484, 27, 0, CREAM, "Pins   %d / 3", 3 - r->pins);
@@ -81,7 +141,11 @@ static void yard(const Game *g) {
                     rect(x - 2, y, 4, 12, caught ? TEAL : lock ? CREAM : MUTED, 202);
         }
         rect(x - 60, 310, 120, 15, post ? 0xb56732 : 0x384455, 255);
-        if (post) {
+        if (r->rack && r->phase != IRON_SHORT && !caught && rackLane(r) == j)
+            label(-x, 73, 0, GOLD, "BOUNCE");
+        if (post && r->rack)
+            rack(x, 295, rackLane(r) - j);
+        else if (post) {
             rect(x - 46, 285, 92, 40, 0x804321, 255);
             rect(x - 49, 282, 98, 5, GOLD, 255);
             label(-x, 293, 0, CREAM, "POST");
@@ -101,6 +165,12 @@ static void yard(const Game *g) {
         int n = r->phase == IRON_GATHER ? 1 + r->tick * 4 / r->span : 5;
         int y = 104 + (int)(r->z * 204);
         int hx = 155 + 165 * r->aimed;
+        if (r->rack && r->phase == IRON_RETURN) {
+            int t = r->tick < 16 ? r->tick : 16;
+            if (r->braced)
+                t = 16 * (r->span - r->tick) / (r->span - 20);
+            hx = 155 + 165 * r->post + (rackLane(r) - r->post) * 165 * t / 16;
+        }
         wheelMark(hx, y, 26, caught ? 0 : g->haul.age * .081f, n, caught);
         if (lock)
             label(-hx, 145, 0, CREAM, "LOCKED");
@@ -247,6 +317,30 @@ void haulPanel(const Game *g) {
               "A   Fit the wheel    X   Fit and follow    B   Later");
         maker(g, 24, 66);
         break;
+    case RACK_OFFER:
+        words("Danger  /  The high rack",
+              "A load for Ivi. Lure the hoop to the rack. Dodge the bounce to the next lane. Hit the pin with X. Or brace the load in peace.",
+              "A   Fight    X   Brace    Y   Old drill    B   Leave");
+        break;
+    case RACK_BRACE:
+        braceRack(w);
+        break;
+    case RACK_TRADE:
+        words("A load for Ivi", stock(&g->p, NECTAR) >= 99 ?
+              "Off to Ivi! The bottle in the side pocket is for you, but your bag is full of cordial. Come help again." :
+              stock(&g->p, COMB) < 2 ?
+              "Off to Ivi! Next time bring two honeycombs to trade for a bottle of cordial. Try the orchard or Vico." :
+              "Off to Ivi! A note on the side pocket says, 'Leave two honeycombs and take a bottle of my cordial. It's a fair swap.'",
+              stock(&g->p, COMB) >= 2 && stock(&g->p, NECTAR) < 99 ?
+                  "A   Trade 2 honeycombs for 1 cordial     B   Leave" : "B   Leave");
+        break;
+    case RACK_RECEIPT: {
+        char line[160];
+        snprintf(line, sizeof line, "Two honeycombs tucked under the strap. One bottle added. You now have %d. Each fills mana and restores 30 stamina.",
+                 stock(&g->p, NECTAR));
+        words("Honey cordial  /  Bag", line, back);
+        break;
+    }
     case YARD_STOP:
         words("Danger  /  The loose hoop",
               "Stand in the lane with the raised post. When the hoop locks, step aside. Let it bounce back. Hit the loose pin three times.",
@@ -256,12 +350,14 @@ void haulPanel(const Game *g) {
         yard(g);
         break;
     case YARD_REST:
-        words("Behind the rail", "Let the hoop follow you to the POST. Cross a lane when it locks. Step back after the rebound, then press X at the pin.",
+        words("Behind the rail", w->iron.rack ?
+              "Lure it to the rack. Dodge the run and the bounce. Or tap L1 as it comes back to send it to the rack. X at the loose pin." :
+              "Let the hoop follow you to the POST. Cross a lane when it locks. Step back after the rebound, then press X at the pin.",
               "Start   Return       B   Leave the yard");
         break;
     case HOOP_RESULT:
         if (!w->iron.hearts)
-            words("Back at the rail", "Take three fresh hearts. Try again or leave through the gate. The road is safe.",
+            words("Back at the rail", "Try again with fresh hearts or leave through the gate. The road is safe.",
                   "A   Try again       B   Leave the yard");
         else
             words("The last pin", w->score ? "The hoop stops. A good wheel rolls up to your boots. Take it back to the striped cart."
@@ -277,7 +373,7 @@ void haulPanel(const Game *g) {
         break;
     case CART_PAY: {
         char text[150];
-        snprintf(text, sizeof text, "All twelve delivered. Talla wants to try something with three of them. Ask her at the forge.   %s",
+        snprintf(text, sizeof text, "All twelve delivered! Vico can sell honey cordial now. Ask Talla at the forge about three buckets. %s",
                  w->xp ? "" : "Full experience.");
         heading("Safe delivery");
         panel(14, 286, 612, 135);
@@ -291,7 +387,7 @@ void haulPanel(const Game *g) {
         if (!(g->p.lid & EXTRA_LID)) {
             words("Jemima  /  A spare lid",
                   k & TALLA_ORDER
-                      ? "Twelve buckets and thirteen lids. Pip's put a drawing on the spare one. I'd know that duck anywhere."
+                      ? "Vico takes one for cordial. Twelve buckets, thirteen lids. Pip drew on the spare one. I'd know that duck anywhere."
                       : "Talla has hooks for a rain chain. And here's a spare lid. Pip drew a little duck on it.",
                   k & WATER_MUSIC ? "A   Play the tune     Y   Take the lid     B   Leave"
                   : k & TALLA_ORDER ? "A   Hang buckets     Y   Take the lid     B   Leave"
@@ -299,7 +395,7 @@ void haulPanel(const Game *g) {
         } else if (k & WATER_MUSIC)
             words("The rain chain", (g->p.parcels & TRADE_SENT)
                     ? "I make buckets at home in Windmere. I can see your glass shine on Talla's press all the way down the hill."
-                    : "I've sent the wagon grease home. A wheel that squeaks a little is much easier to find.",
+                    : "Vico's got my little pail. Not a drop of Ivi's cordial on the road. I've sent the wagon grease home. I miss the squeak.",
                     "A   Play the tune       B   Leave");
         else if (k & TALLA_ORDER)
             words("Talla's hooks", "Three hooks and three buckets. If you hang them in order, the water will run from one note to the next.",

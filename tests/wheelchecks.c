@@ -115,7 +115,9 @@ static void threeBoards(Game *g) {
     g->p.carriage = CART_DELIVERED;
     assert(!wheelAsk(g, TRADER) && !(g->p.wheel & VICO_RECEIPT));
     assert(cartThanks(g) && g->p.carriage == CART_OPEN);
-    assert(wheelAsk(g, TRADER) && !wheelAsk(g, TRADER));
+    const char *delivery = wheelAsk(g, TRADER);
+    assert(delivery && strstr(delivery, "red cart") && strstr(delivery, "honey cordial"));
+    assert(!wheelAsk(g, TRADER) && stallRows(&g->p, BUY) == 5);
     assert(!wheelAsk(g, SMITH) && !(g->p.wheel & TALLA_ORDER));
     g->p.flags |= ARMED;
     g->band.concert = 1;
@@ -249,6 +251,92 @@ static void yardRecovery(Game *g) {
     }
 }
 
+static void anotherLoad(Game *g) {
+    fresh(g, HOOP_SIGN);
+    g->p.wheel = MET_JEMIMA | LIFT_RIM * RIM_UNIT | ON_AXLE | CART_TICKS * CART_UNIT;
+    wheelVisit(g, HOOP_SIGN);
+    assert(g->haul.mode == YARD_STOP);
+    key(g, X);
+    assert(g->haul.mode == YARD_STOP);
+    key(g, B);
+    g->p.honey = 2;
+    assert(!tradeAtRack(&g->p) && g->p.honey == 2 && !g->p.cordial);
+    g->p.wheel |= GOODS_IN;
+    unsigned delivery = g->p.wheel;
+    assert(validWheel(&g->p));
+    for (int skill = 0; skill < 2; skill++) {
+        g->opt.mode = skill;
+        wheelVisit(g, HOOP_SIGN);
+        assert(g->haul.mode == RACK_OFFER);
+        key(g, Y);
+        assert(g->haul.mode == YARD_STOP);
+        key(g, A);
+        assert(onActionFloor(g) && !g->haul.iron.rack);
+        key(g, START);
+        key(g, B);
+        wheelVisit(g, HOOP_SIGN);
+        key(g, A);
+        assert(onActionFloor(g) && g->haul.iron.rack);
+        for (int i = 0; i < 1900 && onActionFloor(g); ++i)
+            key(g, 0);
+        assert(g->haul.mode == HOOP_RESULT && !g->haul.iron.hearts && g->p.hp == 80);
+        key(g, A);
+        assert(onActionFloor(g) && g->haul.iron.rack && g->haul.iron.pins == 3);
+        controllerAway(g);
+        key(g, B);
+        assert(g->page == PLAY && g->p.wheel == delivery && !g->save);
+    }
+    // Leave at each shelf. Then complete the work and check the bag
+    // both when the offer opens and again when the player accepts.
+    for (int i = 0; i < 6; ++i) {
+        g->save = 0;
+        g->p.honey = i == 0 ? 1 : 2;
+        g->p.cordial = i == 1 ? 99 : 98;
+        wheelVisit(g, HOOP_SIGN);
+        for (int j = 0; j < 3; j++) {
+            key(g, X);
+            assert(g->haul.mode == RACK_BRACE && !g->haul.score);
+            for (int t = 0; t < j; ++t) {
+                key(g, t ? LEFT : RIGHT);
+                if (t)
+                    key(g, LEFT);
+                key(g, A);
+                assert(g->haul.score == t + 1);
+            }
+            key(g, B);
+            assert(g->haul.mode == RACK_OFFER && !g->save);
+        }
+        key(g, X);
+        for (int j = 0; j < 3; ++j) {
+            key(g, A);
+            assert(g->haul.mode == RACK_BRACE && g->haul.score == j && g->haul.turn[0]);
+            key(g, j == 1 ? LEFT : RIGHT);
+            if (j == 1)
+                key(g, LEFT);
+            key(g, A);
+        }
+        assert(g->haul.mode == RACK_TRADE && !g->save);
+        if (i == 2)
+            g->p.cordial = 99;
+        if (i == 3)
+            g->p.honey = 0;
+        Save before = g->p;
+        key(g, i == 4 ? B : A);
+        if (i == 5) {
+            assert(g->save && g->haul.mode == RACK_RECEIPT);
+            key(g, A);
+            before.cordial++;
+            before.honey -= 2;
+        } else if (i != 4) {
+            assert(!g->save && g->haul.mode == RACK_TRADE);
+            key(g, B);
+        }
+        assert(g->page == PLAY && g->p.honey == before.honey && g->p.cordial == before.cordial);
+        assert(g->p.wheel == delivery && !g->p.gold && !g->p.xp && (g->save != 0) == (i == 5));
+    }
+    puts("PASS high rack, both failures, old drill, three exits, full bag and last place");
+}
+
 static void eitherRoad(Game *g) {
     for (int choice = GUIDE_EXPLORER; choice < GUIDE_CHOICES; choice++) {
         for (int i = 0; i < 2; i++) {
@@ -278,6 +366,7 @@ void wheelChecks(void) {
     spare(&g);
     shortcuts(&g);
     yardRecovery(&g);
+    anotherLoad(&g);
     unsigned invalid[] = {0x80000000u, 1u << 15, RIMS * RIM_UNIT, ON_AXLE, CART_UNIT, GOODS_IN,
                           RIM_UNIT * DOG_RIM, RIM_UNIT * YARD_RIM, HOOP_QUIET, TALLA_ORDER, WATER_MUSIC,
                           ON_AXLE | MET_JEMIMA | RIM_UNIT | CART_UNIT * (CART_TICKS + 1)};

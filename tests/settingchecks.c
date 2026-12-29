@@ -79,6 +79,9 @@ static void handles(Game *t) {
 static void faces(Game *t, int id) {
     Site s = liveSite(t, id);
     t->p.yaw = atan2f(s.x - t->p.x, s.z - t->p.z);
+    if (nearest(t) != id)
+        fprintf(stderr,"at %.3f %.3f yaw %.3f facing %d got %d press %d trader %d buckets %d\n",
+                t->p.x, t->p.z, t->p.yaw, id, nearest(t), PRESS_CASE, TRADER, BUCKET_STALL);
     assert(nearest(t) == id);
 }
 
@@ -290,6 +293,111 @@ static void dawnErrand(Game *t) {
     assert(onDuty(t, INNKEEPER) && goal(t)->site != INNKEEPER && !needsDawn(&t->p));
 }
 
+// Vico pays Ivi for the finished bottle. A traveler can always make
+// their own for less at the inn, and cannot make money selling it back.
+static void cordialChecks(Game *t) {
+    const Deal *buy = stalls[BUY].deals;
+    const Deal *brew = stalls[KITCHEN].deals + 1;
+    assert(stalls[BUY].count == 5 && buy[4].item == NECTAR && buy[4].coins == -12);
+    assert(brew->item == NECTAR && brew->needs[0].item == STARBLOOM &&
+           brew->needs[0].count == 1 && brew->needs[1].item == COMB && brew->needs[1].count == 1);
+    assert(buy[1].item == STARBLOOM && buy[2].item == COMB && buy[1].coins + buy[2].coins == -8);
+    assert(stalls[SELL].deals[4].item == NECTAR && stalls[SELL].deals[4].coins == 5);
+
+    Save p = kettle(0, 0, 0);
+    p.gold = 12;
+    unsigned waiting[] = {0, MET_JEMIMA, ARRIVED & ~GOODS_IN};
+    for (int i = 0; i < COUNT(waiting); i++) {
+        p.wheel = waiting[i];
+        p.tracked = i ? Q_WHEEL : Q_BELL;
+        assert(valid(&p) && stallRows(&p, BUY) == 4 && tradeProblem(&p, BUY, 4));
+        resume(t, p);
+        openShop(t, BUY);
+        t->row = 4;
+        t->save = 0;
+        step(t, (Cmd){.hit = A});
+        assert(t->row == 0 && !t->save && t->p.gold == 12 && !t->p.tea && !t->p.cordial);
+    }
+
+    p.wheel = ARRIVED;
+    assert(valid(&p) && stallRows(&p, BUY) == 5 && !tradeProblem(&p, BUY, 4));
+    for (int i = 0; i < 3; ++i) {
+        Save before = p;
+        if (i == 0)
+            before.gold--;
+        if (i == 1)
+            before.cordial = 99;
+        resume(t, before);
+        openShop(t, BUY);
+        step(t, (Cmd){.hit = UP});
+        assert(t->row == 4);
+        if (i == 2) {
+            step(t, (Cmd){.hit = B});
+            assert(t->page == PLAY);
+        } else {
+            assert(tradeProblem(&before, BUY, 4));
+            t->save = 0;
+            step(t, (Cmd){.hit = A});
+            assert(t->notice && !t->save);
+        }
+        assert(t->p.gold == before.gold && t->p.cordial == before.cordial && t->p.wheel == ARRIVED);
+    }
+
+    resume(t, p);
+    openShop(t, BUY);
+    step(t, (Cmd){.hit = UP});
+    step(t, (Cmd){.hit = A});
+    assert(t->save && t->row == 4 && valid(&t->p));
+    Save after;
+    assert(writeSave(1, &t->p) && load(1, &after) == SLOT_READY);
+    assert(after.cordial == 1 && !after.gold && after.wheel == ARRIVED && after.xp == p.xp);
+    assert(stallRows(&after, BUY) == 5 && tradeProblem(&after, BUY, 4));
+    assert(!tradeProblem(&after, SELL, 4));
+    puts("PASS Jemima's delivery, one cordial, shortage, full pack and a changed stall");
+}
+
+static void atTheCounter(Game *t) {
+    // In the walk up to the fruit stand the shelves fill the view.
+    // The address press is still within reach but behind the player.
+    Save p = kettle(45, 0, 0);
+    p.x = 3.63f;
+    p.z = -4.82f;
+    p.yaw = atan2f(6.08f - p.x, -6.29f - p.z);
+    resume(t, p);
+    int view = t->opt.firstPerson;
+    t->opt.firstPerson = 1;
+    assert(nearest(t) != PRESS_CASE);
+    faces(t, PRESS_CASE);
+    t->opt.firstPerson = 0;
+    t->p.yaw = p.yaw;
+    assert(nearest(t) == PRESS_CASE);
+    t->opt.firstPerson = 1;
+    t->p.x = 4.4f;
+    t->p.z = -3.6f;
+    assert(nearest(t) == PRESS_CASE);
+
+    // Between two stalls, the one in front can be a little farther.
+    t->p.x = 3.3f;
+    t->p.z = -6.96f;
+    for (int first = 0; first < 2; ++first) {
+        t->opt.firstPerson = first;
+        faces(t, TRADER);
+        faces(t, BUCKET_STALL);
+    }
+    // Marn passes the press while going to market. Reconstruct the
+    // same visit with her directly behind the traveler, then turn.
+    p.clock = 3793;
+    p.x = 3.708f;
+    p.z = -4.919f;
+    p.yaw = atan2f(6.08f - p.x, -6.29f - p.z);
+    resume(t, p);
+    t->opt.firstPerson = 1;
+    assert(!onDuty(t, INNKEEPER) && nearest(t) < 0);
+    faces(t, INNKEEPER);
+    t->opt.firstPerson = view;
+    puts("PASS turning from the press to the market and between the two stalls");
+}
+
 static void marketBreak(Game *t) {
     // Start one tick before Vico sets off for Ivi. Hold a conversation
     // and then a transaction on the same approach. Only walking away
@@ -330,7 +438,8 @@ static void marketBreak(Game *t) {
     resume(t, p);
     assert(!onDuty(t, TRADER) && nearest(t) == TRADER);
     step(t, (Cmd){.hit = A});
-    assert(t->page == TALK && t->dialog == TRADER && strstr(t->msg, "onions"));
+    assert(t->page == TALK && t->dialog == TRADER && strstr(t->msg, "onions") &&
+           strstr(t->msg, "cordial"));
     step(t, (Cmd){.hit = A});
     assert(t->page == SHOP);
     step(t, (Cmd){.hit = A});
@@ -351,6 +460,8 @@ void settingChecks(void) {
     olderErrands(&t);
     missedRest(&t);
     dawnErrand(&t);
+    cordialChecks(&t);
+    atTheCounter(&t);
     marketBreak(&t);
     puts("PASS late apprentice, merchant on shift, a shop held open, crossing and exact payment");
     puts("PASS every lid word, all twenty lifts, old errands, the band, rain, full purse and both knocks");

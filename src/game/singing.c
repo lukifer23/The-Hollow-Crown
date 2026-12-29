@@ -78,7 +78,7 @@ const char *wheelVisit(Game *g, int site) {
     } else if (site == RAIN_CUPS)
         turnPage(g, THREE_CUPS);
     else if (site == HOOP_SIGN)
-        turnPage(g, YARD_STOP);
+        turnPage(g, p->wheel & GOODS_IN ? RACK_OFFER : YARD_STOP);
     else if (p->wheel & GOODS_IN)
         turnPage(g, AFTER_HAUL);
     else
@@ -293,17 +293,67 @@ void haulInput(Game *g, Cmd c) {
             sendCart(g);
         }
         break;
+    case RACK_OFFER:
+        if (h & B)
+            setDown(g);
+        else if (h & Y)
+            turnPage(g, YARD_STOP);
+        else if (h & X) {
+            turnPage(g, RACK_BRACE);
+            g->haul.row = 1;
+        } else if (h & A)
+            rollHoop(g, true);
+        break;
+    case RACK_BRACE:
+        if (h & B)
+            turnPage(g, RACK_OFFER);
+        else if (h & (LEFT | RIGHT)) {
+            if ((h & LEFT) && w->row > 0)
+                --w->row;
+            else if ((h & RIGHT) && w->row < 2)
+                ++w->row;
+            w->turn[0] = 0;
+            g->sound = UI;
+        } else if (h & A) {
+            if (w->row != rackGap(w->score)) {
+                w->turn[0] = 1;
+                g->sound = RUSTLE;
+            } else if (++w->score == 3) {
+                turnPage(g, RACK_TRADE);
+                g->sound = TRUE_NOTE;
+            } else
+                g->sound = TONGS;
+        }
+        break;
+    case RACK_TRADE:
+        if (h & B)
+            setDown(g);
+        else if ((h & A) && tradeAtRack(p)) {
+            g->save = 1;
+            turnPage(g, RACK_RECEIPT);
+            g->sound = CHIME;
+        }
+        break;
+    case RACK_RECEIPT:
+        if (h & (A | B))
+            setDown(g);
+        break;
     case YARD_STOP:
         if (h & B)
             setDown(g);
         else if (h & A)
-            rollHoop(g);
+            rollHoop(g, false);
         break;
     case HURTLING:
         if (h & START)
             w->mode = YARD_REST;
         else if (hoopStep(g, c)) {
             if (w->iron.pins == 0) {
+                if (w->iron.rack) {
+                    turnPage(g, RACK_TRADE);
+                    g->sound = TRUE_NOTE;
+                    break;
+                }
                 mark(g, HOOP_QUIET);
                 w->score = takeWheel(g, YARD_RIM);
                 g->sound = TRUE_NOTE;
@@ -322,7 +372,7 @@ void haulInput(Game *g, Cmd c) {
             setDown(g);
         else if (h & A) {
             if (w->iron.hearts == 0)
-                rollHoop(g);
+                rollHoop(g, w->iron.rack);
             else
                 setDown(g);
         }

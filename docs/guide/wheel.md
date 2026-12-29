@@ -29,6 +29,22 @@ Ask Talla at the forge about the buckets. If you just met her, speak again after
 
 In Windmere, listen under the hedge in the rain. Once you've played the little cups, you can play them on a dry day too.
 
+## Where did that pail go?
+
+Meet Jemima in Brindlewick and **help unload**. You can leave beforehand. The cart waits and the fruit stand stays the same. Afterward look for the tray with three bottles. Turn toward Vico for trade or Jemima for buckets. Bring Vico 12 coins for **Honey cordial**. It fills mana and gives back 30 stamina. You can still brew it at the inn from a honeycomb and a starbloom without helping the cart.
+
+On Vico’s afternoon walk, try the pear tree. Ask Ivi why Jemima made her a pail with a lip. If somebody needs to talk to you about another errand, listen and try again. You can trade with Vico away from his stall.
+
+### The high rack
+
+Back in Windmere, look for blue pails beside the **cooper’s yard** sign. Bring two honeycombs if you’d like to trade for a bottle. Vico sells combs and the orchard has one. Press **A** at the sign to look. Choose your job.
+
+* **X** for the side gate. Slide the axle left or right to the gap on the lowest shelf. Press **A** to brace it. Work up the stack. The openings match the view from the road.
+* **A** for a fight with a loose hoop. Stand by the rack until **LOCKED** appears. Step away. The arrow tells you which lane the hoop will bounce into. Avoid that lane or tap **L1** as it reaches you to send it back. Move to the loose pin and hit **X**. Do it three times. **Start** rests. From there **B** leaves. You can switch to bracing on your next visit.
+* **Y** for the original practice drill. It still uses the raised post.
+
+Bracing and fighting both send the load to Ivi. You decide whether to swap. **B** leaves your bag alone. A full stack of bottles or too little honey costs nothing. Clear another load to trade again. Jemima pays for her delivery just once. [Pictures of both routes](../gallery/cordial.md)
+
 ## One More Setting
 
 Marn feeds the village. By the time the cook sits down, the soup is cold.

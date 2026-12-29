@@ -34,6 +34,28 @@ static void readable(const char *line) {
     for (const char *c = line; *c; c++)
         assert(*c >= ' ' && *c <= '~');
 }
+static void afterTheCart(Save p) {
+    // Independent of either ending or any reward from the capital.
+    p.area = FIELD;
+    p.x = 2.24f;
+    p.z = -6.95f;
+    p.gold = 12;
+    p.cordial = 8;
+    assert(valid(&p) && journeyDone(&p) && !p.wheel && stallRows(&p, BUY) == 4);
+    p.wheel = MET_JEMIMA | RIM_UNIT * CRATE_RIM | ON_AXLE | GOODS_IN | CART_UNIT * CART_TICKS;
+    assert(valid(&p) && stallRows(&p, BUY) == 5);
+    t = (Game){0};
+    resume(&t, p);
+    openShop(&t, BUY);
+    tap(UP);
+    assert(t.page == SHOP && t.row == 4);
+    tap(A);
+    assert(t.p.cordial == 9 && t.p.gold == 0 && t.p.xp == p.xp && t.p.table == p.table);
+    assert(completed(&t.p, Q_WHEEL) && journeyDone(&t.p) && valid(&t.p));
+    tap(B);
+    assert(t.page == PLAY);
+}
+
 static void everybodyHasNews(void) {
     int told = 0;
     for (int ending = 0; ending < 2; ending++) {
@@ -45,6 +67,7 @@ static void everybodyHasNews(void) {
         if (ending)
             p.table ^= SHARED_DAWN | RETURNED_HOURS;
         assert(valid(&p));
+        afterTheCart(p);
         for (int i = 0; i < NEWS_FOLK; i++) {
             int site = newsSite(i);
             const char *line = newsLine(&p, i);

@@ -35,6 +35,16 @@ def regressions(report):
     assert report["supply"]["crops"][2]["club_work"] == [[0, 2]]
     assert [58, 3] in report["supply"]["crops"][2]["jobs"]
     assert report["supply"]["pack"][5]["club_work"] == [[1, 3]]
+    bottle, = [r for r in report["tables"]["deals"] if int(r["unloaded"])]
+    assert (bottle["name"], bottle["verb"], int(bottle["item"]), int(bottle["coins"])) == (
+        "Vico's market", "Buy", 6, -12)
+    supply = report["supply"]["pack"][6]
+    assert supply["after_unloading"] == supply["buy"] == [[int(bottle["stall"]), 4]]
+    cart, = report["tables"]["yard_trade"]
+    site = int(cart["site"])
+    assert "Cooper" in report["tables"]["sites"][site]["name"]
+    assert supply["after_rack"] == [[site, 4, 2]]
+    assert report["supply"]["pack"][4]["for_rack"] == [[site, 6, 2]]
     assert all(v["from"] and v["toward"] for v in report["areas"])
     assert report["areas"][ledger.SEA]["sites"] == []
     for k in ("skills", "pack", "trails", "oddities"):

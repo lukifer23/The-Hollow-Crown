@@ -27,6 +27,9 @@ int bagRows(const Save *p) {
 }
 int stallRows(const Save *p, int shop) {
     int n = stalls[shop].count;
+    // The last row depends on Jemima's delivery. Tippet has a separate supply.
+    if (shop == BUY && (!(p->wheel & GOODS_IN) || p->area != FIELD || canTradeOutside(p)))
+        return n - 1;
     return shop == SELL && bagRows(p) == VALLEY_GOODS ? n - 2 : n;
 }
 const Item *item(int id) {
@@ -193,7 +196,8 @@ int weaponDelay(const Save *p, int id) {
 static const Deal buying[] = {{.item = SUN_TEA, .coins = -9},
                               {.item = STARBLOOM, .coins = -3},
                               {.item = COMB, .coins = -5},
-                              {.item = SKY_GLASS, .coins = -11}};
+                              {.item = SKY_GLASS, .coins = -11},
+                              {.item = NECTAR, .coins = -12}};
 static const Deal selling[] = {{.item = TROUT, .coins = 4},  {.item = SUPPER, .coins = 8},
                                {.item = COMB, .coins = 2},   {.item = SKY_GLASS, .coins = 6},
                                {.item = NECTAR, .coins = 5}, {.item = SUN_TEA, .coins = 4},
@@ -248,8 +252,19 @@ static const char *exchangeOffer(Save *next, const Deal *d, bool sellingToShop) 
     return NULL;
 }
 
+// One offer per load. Even bought from Vico, the two combs cost
+// more than he pays for the bottle. No money or quest flag changes.
+const Deal rackTrade = {.item = NECTAR, .needs = {{COMB, 2}}};
+bool tradeAtRack(Save *p) {
+    Save next = *p;
+    if (!(p->wheel & GOODS_IN) || exchangeOffer(&next, &rackTrade, false))
+        return false;
+    *p = next;
+    return true;
+}
+
 static const char *exchange(Save *next, int shop, int row) {
-    if ((unsigned)shop >= SHOP_COUNT || (unsigned)row >= (unsigned)stalls[shop].count)
+    if ((unsigned)shop >= SHOP_COUNT || (unsigned)row >= (unsigned)stallRows(next, shop))
         return "Unknown offer";
     return exchangeOffer(next, stalls[shop].deals + row, shop == SELL);
 }
@@ -309,6 +324,10 @@ void trading(Game *g, Cmd c) {
     const Stall *station = stalls + g->shop;
     int d = !!(h & DOWN) - !!(h & UP);
     int rows = stallRows(&g->p, g->shop);
+    if ((unsigned)g->row >= (unsigned)rows) {
+        g->row = 0; // A vanished listing must never buy the first thing instead.
+        return;
+    }
     g->row = (g->row + rows + d) % rows;
     if (d)
         g->notice = 0;

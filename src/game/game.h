@@ -2393,7 +2393,7 @@ void haulInput(Game *g, Cmd c);
 int hubOffset(const Haul *w, int lane);
 bool rimTarget(const Game *g, int hand);
 void stillRim(Game *g, int hand);
-void rollHoop(Game *g);
+void rollHoop(Game *g, bool rack);
 bool hoopStep(Game *g, Cmd c);
 const char *hoopCue(const IronHoop *r);
 int gloveCatches(const Save *p);

@@ -4,7 +4,7 @@
 
 // Wait by sending neutral commands. This visits every minute and permits
 // ordinary enemy, wildlife, autosave, greeting and weather updates.
-static void until(int hour, int minute) {
+void waitUntil(int hour, int minute) {
     int target = ((hour + 18) % 24 * 60 + minute) * MINUTE_TICKS;
     if (target < g.p.clock)
         target += DAY_TICKS;
@@ -46,16 +46,16 @@ void livingDay(void) {
     go(-1, 16);
     look(5.15f, 22, .06f);
     mark("morning");
-    until(6, 59);
+    waitUntil(6, 59);
     assert(g.folk[GUARD].moving);
     mark("patrol");
-    until(7, 34);
+    waitUntil(7, 34);
     go(-.22f, 19.35f);
     look(-6, 21, .099f);
-    until(7, 42);
+    waitUntil(7, 42);
     assert(g.folk[SHEPHERD].moving);
     mark("toFold");
-    until(7, 52);
+    waitUntil(7, 52);
     directions(SHEPHERD, "counting");
     go(-5, 20.62f);
     go(-8.9f, 21.03f);
@@ -68,34 +68,34 @@ void livingDay(void) {
     go(0, -4);
     go(-.24f, -8.6f);
     look(4.32f, -6.27f, .15f);
-    until(8, 8);
+    waitUntil(8, 8);
     assert(!onDuty(&g, INNKEEPER) && g.folk[INNKEEPER].activity == BRING_ONIONS);
     mark("buyingOnions");
     look(-2.8f, -5.47f, .09f);
-    until(8, 36);
+    waitUntil(8, 36);
     assert(g.folk[PIP].moving);
     mark("bellWalk");
-    until(9, 12);
+    waitUntil(9, 12);
     go(0, -3);
     go(0, 14);
     go(-1, 21);
     look(.94f, 27, .035f);
-    until(9, 33);
+    waitUntil(9, 33);
     assert(g.folk[GUARD].moving && g.folk[GUARD].at.z > 26);
     mark("bridgePatrol");
-    until(9, 57);
+    waitUntil(9, 57);
     assert(g.folk[GUARD].at.z > 33);
     go(0, 12);
     go(-.4f, 4); // Round the bandstand
     go(4.84f, 2.91f);
     look(7, 1, .144f);
-    until(10, 32);
+    waitUntil(10, 32);
     mark("morningForge");
-    until(10, 47);
+    waitUntil(10, 47);
     assert(!onDuty(&g, SMITH));
     go(1, -3.61f);
     look(4.2f, -7.5f, .079f);
-    until(11, 7);
+    waitUntil(11, 7);
     assert(goal(&g)->site == SMITH);
     Point pt;
     assert(waypoint(&g, &pt) && pt.z < -7);
@@ -123,7 +123,7 @@ void livingDay(void) {
     go(0, -6);
     go(-4, -4);
     look(-8, 0, .015f);
-    until(11, 45);
+    waitUntil(11, 45);
     directions(PIP, "southLane");
     go(0, -7);
     go(0, -27);
@@ -131,7 +131,7 @@ void livingDay(void) {
     go(8, -42);
     go(11, -39);
     look(17, -45, .117f);
-    until(12, 16);
+    waitUntil(12, 16);
     mark("fieldStudy");
     Site post = liveSite(&g, PIP);
     go(post.x - 1.36f, post.z + .47f);
@@ -141,7 +141,7 @@ void livingDay(void) {
     go(0, -36);
     go(0, -22);
     look(0, -8, .024f);
-    until(13, 10);
+    waitUntil(13, 10);
     assert(weatherAt(&g.p).rain > .89f);
     mark("noon");
     go(0, -8);
@@ -159,7 +159,7 @@ void livingDay(void) {
     use(DOOR);
     assert(g.p.area == INN);
     assert(weatherAt(&g.p).rain == 0);
-    until(14, 18);
+    waitUntil(14, 18);
     go(0, -3.6f);
     use(RETURN);
     go(-6, -2.3f);
@@ -168,11 +168,11 @@ void livingDay(void) {
     go(-2.23f, 8.89f);
     viewSwitch();
     look(-6.22f, 8.57f, .144f);
-    until(15, 18);
+    waitUntil(15, 18);
     assert(!onDuty(&g, TRADER) && g.folk[TRADER].activity == BRING_ONIONS);
     mark("vicosRound");
     look(-5.83f, 9.48f, .13f);
-    until(16, 27);
+    waitUntil(16, 27);
     assert(g.folk[PIP].activity == OPEN_BOOK && onDuty(&g, TRADER));
     mark("study");
     viewSwitch();
@@ -180,12 +180,12 @@ void livingDay(void) {
     go(0, -3.68f);
     go(.77f, -7.18f);
     look(.8f, -2.88f, .044f);
-    until(18, 18);
+    waitUntil(18, 18);
     assert(g.folk[SMITH].moving);
     mark("supperWalk");
     go(-3.53f, -5.65f);
     look(-7, -1, .026f);
-    until(19, 15);
+    waitUntil(19, 15);
     mark("dusk");
     directions(SMITH, "supperTime");
     go(-5.93f, -2.32f);
@@ -195,23 +195,23 @@ void livingDay(void) {
     go(0, -5);
     go(0, -14.3f);
     look(0, 0, -.145f);
-    until(20, 55);
+    waitUntil(20, 55);
     assert(onDuty(&g, SMITH));
     assert(weatherAt(&g.p).sun == 0);
     mark("nightStreet");
-    until(22, 45);
+    waitUntil(22, 45);
     press(START);
     press(UP);
     press(A);
     assert(g.page == TITLE);
     press(A);
     assert(g.page == PLAY && g.p.sunrises == 0 && localMinute(&g.p) == 22 * 60 + 45);
-    until(2, 30);
+    waitUntil(2, 30);
     mark("midnight");
-    until(5, 32);
+    waitUntil(5, 32);
     assert(weatherAt(&g.p).mist > .58f);
     mark("firstLight");
-    until(6, 2);
+    waitUntil(6, 2);
     assert(g.p.sunrises == 1 && !g.p.picked && onDuty(&g, PIP));
     mark("tomorrow");
     press(START);
