@@ -60,6 +60,7 @@ void postRider(const Game *g, const Joint *saddle);
 void skyRider(const Game *g, const Joint *saddle);
 void windDragon(const Game *g);
 void villager(const Game *g, int id, V feet, float angle, float distance);
+void passingVillager(const Game *g, int id, V feet, float angle, float distance, bool draw);
 void visitor(const Game *g, int id, V feet, float home, float reach, bool seated);
 Point footing(int area, float x, float z, float yaw, float size);
 typedef struct {

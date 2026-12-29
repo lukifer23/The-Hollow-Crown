@@ -2,6 +2,7 @@
 #undef NDEBUG
 #endif
 #include "humanoid.h"
+#include "visibility.h"
 #include "manners.h"
 #include "memories.h"
 #include "expression.h"
@@ -796,6 +797,16 @@ static void carriedSword(int cut) {
     assert(low > .06f && fastest < .5f);
 }
 
+static void workingPose(int id, float range) {
+    Bounds b = workingBounds(id, (V){0}, range);
+    for (int i = 0; i < nv + printCount; ++i) {
+        V p = i < nv ? (V){verts[i].x, verts[i].y, verts[i].z} : prints[i - nv].point;
+        assert(p.x >= b.lo.x && p.x <= b.hi.x);
+        assert(p.y >= b.lo.y && p.y <= b.hi.y);
+        assert(p.z >= b.lo.z && p.z <= b.hi.z);
+    }
+}
+
 int main(void) {
     furnished();
     meshChecks();
@@ -842,7 +853,17 @@ int main(void) {
                 nv = printCount = 0;
                 villager(&crowd, id, (V){0}, now.facing, range);
                 bounds();
+                workingPose(id, range);
                 samples++;
+                if (!(step % 15)) {
+                    nv = printCount = 0;
+                    villager(&crowd, id, (V){0}, now.facing, 15.5f);
+                    bounds();
+                    workingPose(id, 15.5f);
+                    nv = printCount = 0;
+                    passingVillager(&crowd, id, (V){0}, now.facing, range, false);
+                    assert(!nv && !printCount);
+                }
             }
         }
     }

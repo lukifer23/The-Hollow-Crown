@@ -12,6 +12,8 @@ The [Makefile](../../Makefile) compiles original host-generated assets and [asse
 
 [Scene candidates](../../src/game/sites.c) use a separate window from button prompts. Rebuild after a change of area or more than four metres of travel on either axis. Retain every mover and keep site order. Fall back to the complete area list on overflow. Check current position, 44 m distance and lens on the actual frame. [Matched runs](../PERFORMANCE.md#reed-and-the-crowded-road) include the discarded approach.
 
+When a villager leaves the ordinary Hearthvale walking view, [keep the pose](../../src/render/people.c) current through the skeleton step. Skip the body only when its conservative bounds clear the unshifted lens. Contact, weather and markers are separate. Recheck [tool reach](../../tests/poses.c) after changing outfits or work. The later opaque pass checks blocks of 64 triangles at 6,000 triangles or more. The [full-view reference](../../tests/fullview.c) bypasses both tests. Pail’s market turn catches lost pose history. [Matched trials](../archive/releases/1.74.md#turning-into-the-market).
+
 ## What reaches the speakers
 
 [Instruments](../../tools/instruments.py) and [score](../../tools/score.py) generate samples and note lists. [mixer.h](../../src/audio/mixer.h) defines 14 music voices and ten additional voices at 22,050 Hz. [The SDL bridge](../../src/platform/audio.c) protects shared state during callbacks. Keep file access out of the callback. [Sky and tune discovery](../../src/game/skies.c) have their own lifetime IDs.

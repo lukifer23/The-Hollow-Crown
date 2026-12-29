@@ -6,6 +6,7 @@ void showScene(const Game *g);
 #include "memories.h"
 #include "rig.h"
 #include "sceneclock.h"
+#include "visibility.h"
 #include "sight.h"
 static float viewSin, viewCos;
 void setSightline(void) {
@@ -642,6 +643,13 @@ void scene(Game *g) {
     finishPart(mark, &costs.walker, &costs.walkerTris);
     mark = markScene();
     int candidates;
+    // A site can be in the wide approach cone while the entire resident
+    // is off screen. Keep their simulation, shadow, sign and umbrella.
+    // Restrict this tighter test to the ordinary unshifted walking view.
+    bool street = a == FIELD && g->page == PLAY && !portrait;
+    Frustum streetView;
+    if (street)
+        streetView = openLens(yaw, pitch, lensScale, eye);
     const uint16_t *visible = sceneSites(a, p.x, p.z, &candidates);
     for (int j = 0; j < candidates; j++) {
         int i = visible[j];
@@ -783,7 +791,13 @@ void scene(Game *g) {
                 facing = (i == BESS ? 1 : -1) * (g->dialog == i ? .67f : 1.09f);
             contact(a, x, z, .54f, .43f, 167);
             y += bandHop(g, i, x, z, &facing);
-            villager(g, i, (V){x, y, z}, facing, d);
+            V feet = {x, y, z};
+            bool draw = true;
+            if (street) {
+                Bounds person = workingBounds(i, feet, d);
+                draw = inFrustum(&streetView, &person);
+            }
+            passingVillager(g, i, feet, facing, d, draw);
             if (d < 24 && showery(g))
                 neighborUmbrella(g, i, (V){x, y, z}, facing, actorHeight(i));
             stats.actors++;

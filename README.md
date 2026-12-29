@@ -20,6 +20,8 @@ Follow **92 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.74 · A Quiet Morning Somewhere Else.** Smoother walks through Hearthvale with the same busy market. [The turn by the stalls](docs/archive/releases/1.74.md#turning-into-the-market) · [Release checks](docs/archive/releases/1.74.md#qualification)
+
 **1.73 · The Long Way Home.** Follow a map found in a coat. Read the sky or outwit a pair of brass hares. Decide who keeps the old post road. [Find Hares’ Turn](docs/guide/survey.md) · [Pictures](docs/gallery/survey.md) · [Checks](docs/archive/releases/1.73.md)
 
 **1.72 · The Things We Leave Behind.** A night driver wants two windows he can tell apart. Give him a picture to steer by, ride up front and see who comes to visit. [A Light for Rufus](docs/guide/lamps.md) · [The two lamps](docs/gallery/lamps.md) · [Checks](docs/archive/releases/1.72.md)

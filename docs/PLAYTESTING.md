@@ -66,6 +66,8 @@ For a report, keep the build, broad starting point, first attempt, specific obst
 
 ## On the living roads
 
+**“Can you find someone you know in the market?”** Let them choose the turn and the route home. If a figure pops in, disappears or stutters, the landmark and direction of the turn help us check it again.
+
 After the first night ride, try **“Can you find the old road?”** See which landmark they recognize. Can they leave with a different job still pinned, return, and tell when their witness has reached the stone? Ask what they think each offer would change before signing. Let them choose.
 
 After supper, try **“Can you get a lift?”** See which lamp they spot first. What do they think Rufus needs? After a wrong guess, can they find a reminder and tell whether they’ll wait for dusk? If the traveler owns the inn, see whether they notice who is visiting and why.

@@ -202,6 +202,7 @@ compare("hinges", ("crateByRoad", "otherCrate", "atThePress", "straightHome", "l
 compare("shutters", ("coldSupper", "byTheThumb", "scarletArch", "goldThread", "threeNotches",
                      "byTheWall", "woodenRack", "highLight", "threeChairs", "hotOne"))
 compare("gatewatch", ("brassRing", "splitPlate", "twiceRound", "firstSafe", "westLight", "lampBetween"))
+compare("lamp", ("onMyWayToAndarna", "whoIsReed", "longEars", "sameBank", "named"))
 compare("lampglass", ("byMarn", "hettiesTurn", "twoAddresses", "boxSeat", "glowHome", "holdingLight", "aThirdClick"))
 compare("nightride", ("workShield", "oldHouse", "lateBench", "changedMind"))
 compare("turnglass", ("postBySupper", "westApproach", "thePointer", "gooseLine", "lastBellPrint", "coveredWay",
@@ -259,6 +260,27 @@ def compare_full(route, names, visible):
     print(f"PASS {route} matches full geometry in {len(visible)} frames")
 
 
+def review_views(keys):
+    # A recorded marker need not be rendered. This preflight offers the
+    # subset guaranteed by the full-geometry comparison. Other galleries
+    # can inspect additional frames of their own.
+    if len(keys) != len(set(keys)):
+        raise ValueError("Repeated review view")
+    chosen, result = {}, {}
+    for key in keys:
+        route, _, mark = key.partition("/")
+        if route not in views or not mark:
+            raise ValueError(f"Unknown comparison {key}")
+        if route not in chosen:
+            index = "points" if route == "adventure" else f"{route}-points"
+            points = markers(f"build/{index}.txt")
+            chosen[route] = {name: points[name] for name in (views[route] or points)}
+        if mark not in chosen[route]:
+            raise ValueError(f"Outside the geometry comparison: {key}")
+        result[key] = chosen[route][mark]
+    return result
+
+
 def plan(folder, roster):
     # The main replay draws the optimized views. Only fullview still
     # needs its own run. Keep the files for one journey at a time.
@@ -275,6 +297,12 @@ def plan(folder, roster):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--review"]:
+        if not sys.argv[2:]:
+            raise SystemExit("Usage: visibility.py --review route/marker ...")
+        for key, frame in review_views(sys.argv[2:]).items():
+            print(key, frame)
+        sys.exit(0)
     fresh("build/crown", "build/fullview")
     if sys.argv[1:2] == ["--plan"]:
         plan(Path(sys.argv[2]), sys.argv[3:])

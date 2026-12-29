@@ -76,12 +76,12 @@ static Uint64 stamp(void) {
 void fieldTraveler(const Game *g, V feet, float angle) {
     GROUP(traveler, traveler(g, feet, angle));
 }
-void fieldVillager(const Game *g, int id, V feet, float angle, float distance) {
+void fieldVillager(const Game *g, int id, V feet, float angle, float distance, bool draw) {
     if (row)
         row->people++;
     if (omit == NO_VILLAGERS)
         return;
-    GROUP(villagers, villager(g, id, feet, angle, distance));
+    GROUP(villagers, passingVillager(g, id, feet, angle, distance, draw));
 }
 void fieldPets(const Game *g, float face, bool riding) {
     if (omit == NO_PETS)

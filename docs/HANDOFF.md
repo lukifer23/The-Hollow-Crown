@@ -1,12 +1,12 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.73 · The Long Way Home](archive/releases/1.73.md). Long-Road-1.73.tar.gz. 92 stories, 168 journeys. [Hares’ Turn](guide/survey.md) · [Pictures](gallery/survey.md) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
+**Released** [1.74 · A Quiet Morning Somewhere Else](archive/releases/1.74.md). Long-Road-1.74.tar.gz. 92 stories, 168 journeys. [124 minutes on the second Tekko](archive/releases/1.74.md#the-full-odyssey) · [Market comparison](archive/releases/1.74.md#turning-into-the-market) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
 
 **Finish line** [Living Roads](roadmap/living-roads.md) remains intact through 1.75. [The Final Forging](roadmap/forging.md) then finishes the existing game for 2.0. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
-**Next** [1.74 · A Quiet Morning Somewhere Else](roadmap/living-roads.md). Reliability across the whole world. Hold the last parcels for 1.75.
+**Next** [1.75 · All Roads Lead Somewhere](roadmap/living-roads.md). The last parcels, two old correspondents and one ordinary morning. Keep the reason for the long night a mystery.
 
-**Start here** Repeat the physical baseline and long circuit. Compare the busy Hearthvale approaches with the same travelers and view. Stress overlapping obligations, late saves, memory, balance and returns to older stories. Keep fresh and migrated travelers in the final run.
+**Start here** Walk both signed roads. Follow the addresses through both inns and back, with and without another story selected. Check old travelers, postgame, linked replay across slots, a changed inn and the next dawn. Keep the goose some credit. Start the [Ledger](roadmap/forging.md) after the finale.
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

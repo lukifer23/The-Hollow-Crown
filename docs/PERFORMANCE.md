@@ -4,6 +4,10 @@ Use [the device table](TEKKO.md#what-each-unit-ran) for provenance. These are sc
 
 ## Comparable baselines
 
+[1.74 over two hours](archive/releases/1.74.md#the-full-odyssey) kept full population and sound. Seven transitions and one ordinary play interval exceeded 60 ms. The long play interval included 119.49 ms in directory sync. See separate request and frame counts below.
+
+[1.74 under matched conditions](archive/releases/1.74.md#same-input-on-the-second-tekko). Keep the poses current when somebody walks off screen. Skip invisible body geometry and filter smaller groups of remaining triangles. With the same people present, late intervals on the two Reed and Len runs went from 134 each to 110 and 104. Market Pail went from 197 to 172. [Five same-unit route repeats](archive/releases/1.74.md#repeating-a-route) separate Hearthvale from the costs still visible in the March.
+
 [1.73 on both units](archive/releases/1.73.md#handhelds). Across the two new journeys, 1,062 of 1,078 play intervals over 30 ms were in Hearthvale. Three of those 1,078 intervals included saves. On the second unit use [Reed and Len](../benchmarks/tekko/1.73-second-lamp-full-480.csv.gz) as the next baseline, with all villagers present. Play averaged 47.15 Hz, with 135 of 817 intervals over 30 ms. [Practice](archive/releases/1.73.md#handhelds) repeated 1.72 at 54.63 Hz. The [third unit’s March](archive/releases/1.73.md#third-tekko) averaged 54.49 Hz. Keep cold approaches, changes to the crowd and the tails of individual saves visible.
 
 [1.72 Practice](archive/releases/1.72.md#handhelds) on the second unit repeated [1.71](archive/releases/1.71.md#handhelds) with identical input, 18,809 matching frame contexts and 276 matching save triggers. Play averaged 54.61 Hz against 54.65. P99 rose from 20.09 to 27.63 ms. The longest save took 48.89 ms including 43.49 in file sync. On the two shorter cart trips 492 of 494 late play intervals (>30 ms) were in Hearthvale. Keep the populated approaches and the longer sync tails in the 1.74 review.
@@ -30,6 +34,7 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 
 | Build, unit and trace | Play/s | Play p50 / p95 / p99 / max, ms | Peak KiB | Save frames | Save p50 / p95 / max, ms | Over 60 / over 100 |
 |---|---:|---|---:|---:|---|---|
+| [1.74 second, complete Odyssey](../benchmarks/tekko/1.74-second-odyssey-full-480.csv.gz) | 52.2 | 18.14 / 35.40 / 36.39 / 145.58 | 64,216 | [3,097](../benchmarks/tekko/1.74-second-odyssey-full-480-stages.csv.gz) | 12.56 / 15.08 / 128.97 | 1 / 1 |
 | [1.62 second, complete Odyssey](../benchmarks/tekko/1.62-second-odyssey-full-480.csv.gz) | 52.4 | 18.14 / 32.60 / 36.39 / 50.42 | 64,496 | [2,950](../benchmarks/tekko/1.62-second-odyssey-full-480-stages.csv.gz) | 12.51 / 14.73 / 40.53 | 0 / 0 |
 | [1.58 original, Reed and Len](../benchmarks/tekko/1.58-original-lamp-full-480.csv.gz) | 45.8 | 18.18 / 36.32 / 37.02 / 37.81 | 46,176 | [16](../benchmarks/tekko/1.58-original-lamp-full-480-stages.csv.gz) | 12.06 / — / 13.97 | 0 / 0 |
 | [1.58 original, Ashbank to the high walk](../benchmarks/tekko/1.58-original-warmbrick-full-480.csv.gz) | 54.5 | 18.14 / 18.32 / 35.10 / 37.72 | 50,320 | [176](../benchmarks/tekko/1.58-original-warmbrick-full-480-stages.csv.gz) | 11.56 / 15.15 / 41.05 | 0 / 0 |

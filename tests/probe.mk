@@ -29,7 +29,7 @@ field_platform/main := -Dmain=fieldMain '-Dframe(g)=fieldDraw(g)'
 field_render/gpu := -Dscene=fieldScene -DfinishContacts=fieldContacts -DstaticGeometry=fieldFixed \
                     -DdrawCountry=fieldCountry -Dhud=fieldHud
 field_render/actors := -Dtraveler=fieldTraveler -DpetsAlong=fieldPets -DsetAlong=fieldOutfit -DpartyMembers=fieldParty \
-                       -DshowWildlife=fieldWildlife -DmarchScene=fieldMarch -DroadLife=fieldRoad -Dvillager=fieldVillager
+                       -DshowWildlife=fieldWildlife -DmarchScene=fieldMarch -DroadLife=fieldRoad -DpassingVillager=fieldVillager
 field_objects = $(filter-out $(addprefix build/$(1)/src/,$(addsuffix .o,$(field_sources))),$(2)) \
                 $(addprefix build/$(1)/field/,$(addsuffix .o,$(field_sources))) build/$(1)/tests/fieldprobe.o
 build/native/field/%.o: src/%.c tests/probe.mk $(compile_inputs)

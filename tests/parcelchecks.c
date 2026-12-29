@@ -311,6 +311,70 @@ static void oldGround(void) {
     puts("PASS the forge lane and older resting places at both crates and the press");
 }
 
+// The first coach waits for dawn. The order at the press, the garden,
+// the cart in Brindlewick and the story underneath a pin have separate
+// owners. None of them gets to rewind the others on a change of region.
+static void marketAtDawn(int wait) {
+    const int row = FIRST_SHOP + SWEET_TRADE;
+    Save p = shopper();
+    postVisitFixture(&p, true, true);
+    p.turn = (p.turn & ~DRY_WALK) | MAIL_COACH;
+    p.area = BELLWATER;
+    p.x = RIVERSIDE_X + 1.6f;
+    p.z = RIVERSIDE_Z;
+    p.flags |= HEARD;
+    p.tracked = Q_BELL;
+    p.clock = DAY_TICKS - wait;
+    p.sunrises = 99999;
+    p.wheel = MET_JEMIMA | LIFT_RIM * RIM_UNIT | ON_AXLE | (CART_TICKS - 181) * CART_UNIT;
+    p.crop = 3601 - 181;
+    p.catchWait = 181;
+    p.parcels = BOTH_LOADS | (TRADE_SENT << row);
+    const WorkOrder *o = orderFor(&p, row);
+    p.gold = o->price - 1;
+    assert(changeStock(&p, o->back, 99));
+    assert(valid(&p) && !returnRoute(&p, row) && orderProblem(&p, row));
+
+    resume(&desk, p);
+    showOrders(&desk, -1, row);
+    key(A);
+    Save waiting = safeProfile(&desk);
+    assert(waiting.followNotice == SIDE_ORDERS + 1 && valid(&waiting));
+    resume(&desk, waiting);
+    assert(nearest(&desk) == TURN_RIVERSIDE && !turnVisit(&desk, TURN_RIVERSIDE));
+    haulInput(&desk, (Cmd){.hit = DOWN});
+    haulInput(&desk, (Cmd){.hit = A});
+    assert(desk.page == PLAY && desk.p.area == FIELD && nearest(&desk) == TURN_WAYSIDE);
+    Save arrived = safeProfile(&desk);
+    assert(valid(&arrived) && !arrived.sunrises && arrived.clock == 5 * MINUTE_TICKS);
+    assert(arrived.turn == p.turn && arrived.roadLamps == p.roadLamps && arrived.lateCart == p.lateCart);
+    assert(arrived.followNotice == waiting.followNotice && arrived.tracked == Q_BELL);
+    assert(arrived.parcels == p.parcels && arrived.gold == p.gold);
+    assert(cartAge(arrived.wheel) == CART_TICKS && !(arrived.wheel & GOODS_IN));
+    assert(arrived.crop == 3601 && !arrived.catchWait && returnRoute(&arrived, row));
+    // Ordinary ticks must agree with waiting out the night and crossing
+    // the valley, even one tick either side of the morning boundary.
+    for (int i = 0; i < wait + 5 * MINUTE_TICKS; ++i)
+        passTime(&p, 1);
+    assert(arrived.wheel == p.wheel && arrived.clock == p.clock && arrived.sunrises == p.sunrises);
+    assert(arrived.crop == p.crop && arrived.catchWait == p.catchWait);
+
+    resume(&desk, arrived);
+    assert(goal(&desk)->site == PRESS_CASE);
+    showOrders(&desk, PRESS_CASE, row);
+    key(A);
+    assert(!desk.save && desk.parcel.mode == ORDER_BOOK && desk.p.gold == p.gold);
+    assert(changeStock(&desk.p, o->back, -1));
+    key(A);
+    assert(desk.parcel.mode == RETURN_CONFIRM && desk.parcel.focus == p.gold);
+    key(A);
+    assert(desk.save && !desk.p.gold && stock(&desk.p, o->back) == 99);
+    Save paid = safeProfile(&desk);
+    assert(valid(&paid) && paid.tracked == Q_BELL && paid.parcels == (p.parcels | (RETURN_BOUGHT << row)));
+    resume(&desk, paid);
+    assert(!desk.save && desk.p.parcels == paid.parcels && desk.p.wheel == arrived.wheel);
+}
+
 void parcelChecks(void) {
     init(&desk);
     oldGround();
@@ -319,6 +383,10 @@ void parcelChecks(void) {
     for (int row = 0; row < BUSINESSES; ++row)
         counter(row);
     rates();
+    marketAtDawn(1);
+    marketAtDawn(8 * MINUTE_TICKS + 7);
+    marketAtDawn(12 * 60 * MINUTE_TICKS);
+    puts("PASS dawn coach, wheel, garden, full pack, press pin and last coins through reload");
     localKnowledge();
     puts("PASS eight orders, full purse, full pack, previews, holds, cancellations and retries");
 }

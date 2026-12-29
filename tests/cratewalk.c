@@ -184,6 +184,9 @@ void wheelWalk(bool old) {
         go(-18, 12);
         go(0, 12);
         go(0, -4);
+        // Catch the first face turning back into view. Dropping pose history
+        // outside the frame changes the greeting before the stall opens.
+        mark("marketTurn");
     }
     callAt(BUCKET_STALL, ON_WAY, old);
     assert(cartAge(g.p.wheel) < CART_TICKS);

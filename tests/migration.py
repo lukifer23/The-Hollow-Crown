@@ -267,6 +267,26 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
         assert a.read_bytes() == breakfast and b.read_bytes() == bad
     print("PASS malformed marks, both routes, and forward records with and without a good bank")
 
+# a4563a27. Both banks reproduced from the qualified controller journeys.
+# Take the later record at each gate. One traveler never followed this story.
+for name, serial, area, plan in (('turnglass', 47, 8, 0x2f35), ('turnbell', 61, 0, 0x1fc9)):
+    seed = bytes.fromhex(Path(f'tests/fixtures/{name}-173.hex').read_text())
+    assert unpack_from('<5I', seed) == (0x4e574144, 29, 0, serial, area)
+    assert signed(seed[:-4]) == seed
+    with TemporaryDirectory() as directory:
+        a, b = (Path(directory) / f'dawn-0-{n}.save' for n in range(2))
+        b.write_bytes(seed)
+        run(directory, 'fromSurvey')
+        plain, walked = a.read_bytes(), b.read_bytes()
+        assert plain[:12] == seed[:12] and plain[20:-4] == seed[20:-4]
+        assert signed(plain[:-4]) == plain and signed(walked[:-4]) == walked
+        assert unpack_from('<I', plain, 12)[0] == serial + 1
+        assert unpack_from('<II', walked, 12) == (serial + 2, 159)
+        for bank, expected in ((plain, plan), (walked, plan | (2 if area else 0))):
+            tags = dict(unpack_from('<II', bank, k) for k in range(92, len(bank)-4, 8))
+            assert tags[0x2000bc] == expected
+print("PASS 1.73 both signatures, exact resave, decline, walk back in, keep the tracked story")
+
 # b52ab978. The two synthetic banks of lampglass matched on a
 # fresh run of the qualified build. Start with the newer one.
 lantern = bytes.fromhex(Path('tests/fixtures/lampglass-172.hex').read_text())

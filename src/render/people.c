@@ -1,4 +1,5 @@
 #include "humanoid.h"
+#include "visibility.h"
 #include "memories.h"
 #include "expression.h"
 #include "conversations.h"
@@ -305,14 +306,13 @@ Look residentLook(int id) {
                   residents[index].skin, residents[index].scarf};
 }
 enum { AT_WORK, VISITING, SEATED_GUEST };
-static void neighborly(const Game *g, int id, V feet, float angle, float distance, int visit, const Manners *m) {
+static void neighborly(const Game *g, int id, V feet, float angle, float distance, int visit, const Manners *m, bool draw) {
     if (distance > 33)
         return;
     int index = actorIndex(id);
     const Look look = residentLook(id);
     const Look *a = &look;
     Rig r;
-    dyes(&r, a, sites[id].color, NULL);
     float t = g->poseTime * DT + id * 3.75f;
     Pose p = {.role = id,
               .elapsed = t,
@@ -387,6 +387,12 @@ static void neighborly(const Game *g, int id, V feet, float angle, float distanc
         drillPose(g, &p, 3);
     guestTalking = visit && m->talking;
     skeleton(&r, a, feet, angle, p);
+    // Keep pose and hand history advancing at the edge of the frame.
+    if (!draw) {
+        guestTalking = false;
+        return;
+    }
+    dyes(&r, a, sites[id].color, NULL);
     static const int eyeStyle[RESIDENTS] = {3, 1, 5, 4, 3, 2, 3, 1, 5, 4, 0,
                                             2, 3, 1, 5, 3, 2, 5, 0, 4, 1, 3, 5, 2, 3, 0};
     if (distance <= 10.f)
@@ -407,11 +413,21 @@ static void neighborly(const Game *g, int id, V feet, float angle, float distanc
         toolsInHand(&r, &p, distance < 9.3f);
 }
 
-void villager(const Game *g, int id, V feet, float angle, float distance) {
+// Only for ordinary FIELD residents. Include the full reach of a hammer
+// or a kite at tool distance. Contact, markers and umbrellas draw separately.
+Bounds workingBounds(int id, V feet, float distance) {
+    float w = distance < 15.5f && (id == SMITH || id == KIT || id == BESS) ? 2.5f : 1.36f;
+    return (Bounds){{feet.x - w, feet.y - .48f, feet.z - w},
+                    {feet.x + w, feet.y + 3.60f, feet.z + w}};
+}
+void passingVillager(const Game *g, int id, V feet, float angle, float distance, bool draw) {
     Manners m = mannersOf(g, id, feet, angle, false, false);
     m.habit = AT_EASE; // They've plenty to do
     m.talking = false;
-    neighborly(g, id, feet, angle, distance, AT_WORK, &m);
+    neighborly(g, id, feet, angle, distance, AT_WORK, &m, draw);
+}
+void villager(const Game *g, int id, V feet, float angle, float distance) {
+    passingVillager(g, id, feet, angle, distance, true);
 }
 // Somebody from home, a long way from it. Still themselves, hat and all.
 void visitor(const Game *g, int id, V feet, float home, float reach, bool seated) {
@@ -421,7 +437,7 @@ void visitor(const Game *g, int id, V feet, float home, float reach, bool seated
     float face = d < reach ? atan2f(g->p.x - feet.x, g->p.z - feet.z) : home + .18f * sinf(g->poseTime * DT * .31f + id);
     contact(g->p.area, feet.x, feet.z, .5f, .42f, 150);
     Manners m = mannersOf(g, 400 + id, feet, face, reach > 0, d < reach);
-    neighborly(g, id, feet, m.face, d, seated ? SEATED_GUEST : VISITING, &m);
+    neighborly(g, id, feet, m.face, d, seated ? SEATED_GUEST : VISITING, &m, true);
     stats.actors++;
 }
 

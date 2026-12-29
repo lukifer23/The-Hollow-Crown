@@ -1434,7 +1434,7 @@ bool frame(Game *g) {
     cameraUniforms(worldP, stage ? TRAINING : a);
     VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), verts);
     VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), &verts[0].r);
-    if (a == FIELD && !lensShift && !stage && opaque >= 7600 * 3)
+    if (a == FIELD && !lensShift && !stage && opaque >= 6000 * 3)
         crowd(opaque);
     else
         batch(0, opaque);

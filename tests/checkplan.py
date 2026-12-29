@@ -145,6 +145,12 @@ def test_share():
         mock(patch.object(weight, "routes", [path]))
         limit = mock(patch.object(weight, "overweight", return_value=False))
         mock(patch.dict(visibility.views, {"lane": ["roof"]}, clear=True))
+        with patch.object(visibility, "markers", return_value=points):
+            assert visibility.review_views(["lane/roof"]) == {"lane/roof": points["roof"]}
+            for bad in (["lane/bend"], ["wrong/roof"], ["lane/roof", "lane/roof"], ["lane"]):
+                refused(ValueError, visibility.review_views, bad)
+            with patch.dict(visibility.views, {"lane": ()}):
+                assert visibility.review_views(["lane/bend"]) == {"lane/bend": points["bend"]}
         full = mock(patch.object(visibility, "capture", return_value={"roof": frame}))
         suite = presentation.Presentation()
         directory = Path(mock(tempfile.TemporaryDirectory()))

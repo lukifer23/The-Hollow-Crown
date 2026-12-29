@@ -1044,6 +1044,35 @@ int main(int argc, char **argv) {
         assert(lightKnown(&s, TIN_LOAF) && !lightKnown(&s, TIN_PAIR));
         assert(windowSign(s.roadLamps, 0) == TIN_LOAF && lightChapter(&s)->task.site == BELLWATER_LIGHT);
         return 0;
+    } else if (!strcmp(argv[2], "fromSurvey")) {
+        Save s, back;
+        assert(load(0, &s) == SLOT_READY && valid(&s) && completed(&s, Q_TURN));
+        bool coach = s.turn & MAIL_COACH;
+        assert(s.area == (coach ? FIELD : BELLWATER));
+        assert(s.tracked == (coach ? Q_BELL : Q_TURN));
+        assert(s.xp == (coach ? 350 : 310) && !s.gold && completed(&s, Q_RUFUS));
+        assert(s.turn & (coach ? WITH_CORIN : WITH_OLWEN));
+        assert(writeSave(0, &s));
+        // Start at the actual saved position. Decline, then return on foot
+        // without changing the lead, moving the witness or earning another stamp.
+        resume(&g, s);
+        step(&g, (Cmd){0});
+        assert(nearest(&g) == (coach ? TURN_WAYSIDE : TURN_RIVERSIDE));
+        for (int n = 0; n < 2; n++) {
+            step(&g, (Cmd){.hit = A});
+            assert(g.page == HAUL_PAGE && g.haul.mode == TURN_ENTRY && !g.haul.row);
+            step(&g, (Cmd){.hit = n ? A : B});
+            assert(g.page == PLAY && g.p.area == (n ? HARES_TURN : s.area));
+            assert(g.p.tracked == s.tracked && g.p.xp == s.xp && g.p.gold == s.gold);
+        }
+        assert(g.save && writeSave(0, &g.p));
+        assert(load(0, &back) == SLOT_READY && valid(&back) && completed(&back, Q_TURN));
+        assert(back.area == HARES_TURN && back.turn == (s.turn | (coach ? 0 : TURN_EAST)));
+        assert(back.roadLamps == s.roadLamps && back.lateCart == s.lateCart);
+        assert(back.xp == s.xp && back.gold == s.gold && back.tracked == s.tracked);
+        for (int i = 0; i < ngoods; ++i)
+            assert(stock(&back, goods[i].id) == stock(&s, goods[i].id));
+        return 0;
     } else if (!strcmp(argv[2], "fromLamps")) {
         Save s;
         assert(load(0, &s) == SLOT_READY && valid(&s) && s.xp == 230 && !s.gold && !s.turn);
