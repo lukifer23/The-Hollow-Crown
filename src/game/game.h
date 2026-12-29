@@ -2362,6 +2362,7 @@ void wakeWatch(Game *g);
 void watchTick(Game *g);
 void advanceWatch(Game *g, int n);
 bool watchShield(const Game *g);
+int hookBend(const Game *g);
 bool screened(const Game *g, int n);
 int watchBlow(Game *g, int n, int id, int amount);
 void watchWon(Game *g, int n);

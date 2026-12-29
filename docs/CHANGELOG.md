@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.81 · The Living Kingdom** | [The barley is listening](gallery/barley.md) · Follow Reed to a broken pipe, draw a walking shield aside or watch a fox land on its nose. [Checks](archive/releases/1.81.md) |
 | **1.80 · The Living Kingdom** | [Who’s at the door?](gallery/doorstep.md) · Local invitations and clear landings in 24 rooms. Listen to the mills and sit in a familiar chair. [Checks](archive/releases/1.80.md) |
 | **1.79 · The World Remembers** | [A little heat for home](gallery/hearth.md) · Two rides from Emberfall. A different fire and a visitor with news at home. [Checks](archive/releases/1.79.md) |
 | **1.78 · The World Remembers** | [A pail for Ivi](gallery/cordial.md) · See the afternoon delivery, buy a bottle and brace the rack or turn the hoop. Turn between sellers at the two stalls. [Checks](archive/releases/1.78.md) |

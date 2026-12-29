@@ -20,6 +20,8 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.81 · The Living Kingdom.** Take Reed out past her lamp. A little further on, the sheep are afraid to go through a gate. There’s a way to settle that without drawing your sword. If you do draw it, mind what you step in. [The barley is listening](docs/gallery/barley.md)
+
 **1.80 · The Living Kingdom.** Follow a snore to a windmill, a sock to a waterwheel or the smell of chowder to the boats. Stop for a visit on the way. [Who’s at the door?](docs/gallery/doorstep.md)
 
 **1.79 · The World Remembers.** A little heat for home. Take a footbath in Emberfall after [breakfast](docs/guide/winter.md#at-the-table). See who left something by the spring. Then check the mantel in [the Snug](docs/guide/discovery.md#back-at-the-hearth). [Pictures with spoilers](docs/gallery/hearth.md) · [Release notes](docs/archive/releases/1.79.md)

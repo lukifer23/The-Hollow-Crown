@@ -788,6 +788,7 @@ bool verifyRun(const Game *g, const char *name) {
     if (!strcmp(name, "detour"))
         return s.area == FIELD && completed(&s, Q_LAMP) && following(&s, HARE) &&
                s.tracked == Q_BELL && s.gold == 28 && s.xp == 70 && (s.snow & MET_YARA) && (s.sunhart & MET_AMA) &&
+               s.drove == (DROVE_HEARD | DROVE_REED) &&
                (s.mill & MET_ORLA) && s.wick && !s.secondFire && !s.herbs;
     if (!strcmp(name, "kettle"))
         return s.area == FIELD && s.hillside == 8 && s.nightlight == 8 && s.xp == 56 &&

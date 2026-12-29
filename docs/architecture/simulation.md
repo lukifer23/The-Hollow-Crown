@@ -46,6 +46,12 @@ Add another road only after checking shared people, anchor clearance, visibility
 
 The [address press](../../src/game/addresses.c) by the forge takes space in the lane. [Check the residents’ walks](../../tests/livingday.c) against the press and the chairs that appear after the homecoming, including turns at the end of a shift and in rain. The [walking guide](../../src/game/directions.c) invalidates its route when the table appears and checks the bends and shortcuts around it. [Return from an older seat](../../tests/table.c) as well as arriving from the road.
 
+## Two sides of Tooth Gate
+
+* [Reed](../../src/game/friends.c) follows on the near bank. A short look requires a visible pipe, a quiet moment and story guidance. Leave an explicit pin, another interaction, a found crack and combat alone. The lamp still owns the journey. [Detour](../../tests/detour.c) checks the first listen, Continue and return with both starblooms.
+* [The watch](../../src/game/ironwatch.c) hears a fresh step in either patch of barley when Wattle is free to move off. One signed counter lasts 146 ticks. Holding still won’t renew it. The shield follows its bearer. Test collisions with a shoulder against each side, the feint, the handoff, retreat and reset in [Watch](../../tests/watchchecks.c) and [Hurdle](../../tests/flockwalk.c). No extra work outside this field or extra save record.
+* [Mitten foxes](../../src/game/wilds.c) listen, leap on one cycle in four even without a watcher and hold still on landing. The same clock places the paws and drives the [pose](../../src/render/wilds.c). [Neighbors](../../tests/neighbors.c) checks five dens with and without a closer look.
+
 ## Visiting after work
 
 Use the [1.80 Ledger](../../benchmarks/desktop/1.80-ledger.json.gz) to join rooms through the door sites and crossings. Saltwake and Brindlewick have separate lives on one sheet. A roster entry, a conversation and a passing figure can refer to the same resident. These checks establish behavior at particular places and times.

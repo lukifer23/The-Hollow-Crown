@@ -713,13 +713,12 @@ static bool advance(int area) {
     return true;
 }
 
-// Two west arches share their approach with a waybell. A traveler
-// stepping off the bell into town shouldn't evict the district just left.
-// Start early on a line toward the arch. Beyond the bell keep preparing
-// even if a tree or a passerby forces the traveler to turn aside.
-static bool westRoad(const Game *g, int gate, int bell) {
+// Two west arches share their approach with a waybell, a third with
+// the Tooth Gate. Start early on a line toward the arch. Beyond the
+// junction prepare even if a passerby forces the traveler to turn aside.
+static bool westRoad(const Game *g, int gate, float junction) {
     const Save *p = &g->p;
-    if (p->x < sites[bellSite(bell)].x || p->riding)
+    if (p->x < junction || p->riding)
         return true;
     if (!g->moving)
         return false;
@@ -731,10 +730,12 @@ static bool westRoad(const Game *g, int gate, int bell) {
 static bool approaching(const Game *g, int to) {
     if (progress.slot && progress.area == to)
         return true;
+    if (g->p.area == FIELD && to == WINDMERE)
+        return westRoad(g, WEST_ROAD, sites[DROVE_SIGN].x - 2);
     if (g->p.area == BELLBOUGH && to == BLACKROOT)
-        return westRoad(g, BOUGH_GATE, MAP_BELLBOUGH);
+        return westRoad(g, BOUGH_GATE, sites[bellSite(MAP_BELLBOUGH)].x);
     if (g->p.area == BLACKROOT && to == BELLWATER)
-        return westRoad(g, MOSS_ARCH, MAP_BLACKROOT);
+        return westRoad(g, MOSS_ARCH, sites[bellSite(MAP_BLACKROOT)].x);
     return true;
 }
 

@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [The barley is listening](gallery/barley.md) | Reed at the pipe, the shield at the wrong end of the field and two leaps in the snow. |
 | [Who’s at the door?](gallery/doorstep.md) | Two bowls, three pairs of socks and a sack on a rope. Includes earlier views and two small discoveries. |
 | [A little heat for home](gallery/hearth.md) | A sock, a lamp, a second ride and a story beside the fire. Winter ending spoilers. |
 | [A pail with a little lip](gallery/cordial.md) | A change at the fruit stand and two ways to clear a load back in Windmere. |

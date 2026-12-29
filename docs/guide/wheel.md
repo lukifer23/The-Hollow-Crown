@@ -73,6 +73,8 @@ Len says something has been crying wolf all night. Walk west past **Reed’s lam
 
 The gold line runs between two striped posts. Stay on this side if you’d like to help the flock in peace. On the left is a bent pipe. On the right are a lamp where you can rest and a sign about the watch. The way back to Brindlewick is behind you.
 
+**Here with Reed?** Stand still near the woven fence. If she can see the pipe she’ll turn for a moment to listen. Leave your map pin clear and try Traveler or more help. You can find the pipe on your own, too. Look for the two cloth ties. [See the way in](../gallery/barley.md#two-sounds).
+
 ### Listen to the pipe
 
 Press **A** to listen, then **A** again to try a repair. Reed can lend you a paw if she’s with you. Use the **D-pad** to pick a bend and **A** to turn it. Start at the feather and follow the little puffs of air. **Y** shows a hint. **B** lets you leave. You can always have another go.
@@ -84,6 +86,8 @@ Cross the gold line to challenge the iron shepherds. One whistle passes from one
 * **Sower** draws a lane. Step out of it before the shot. A stone between you and Sower works too.
 * **Hook** runs round to the side. Press **A** to change targets. Strike with **X** as Hook catches the whistle, or wait for the swing and guard with **L1**.
 * **Wattle** carries a hurdle big enough to shelter a friend. Go round it, hit hard with the maul or wait for Wattle to swing.
+
+**Try a feint.** Watch for Sower to draw a line. Run through one of the two patches of barley, then slip back out. If Wattle’s free to listen, the shield will follow the noise. Can you catch Sower in the open? Give the barley a moment to settle before you try again.
 
 Step back behind gold to catch your breath. The watch won’t follow. You can still try the pipe. Once the watch is quiet it will stay quiet, even if you head home first.
 

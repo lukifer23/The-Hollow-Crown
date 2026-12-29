@@ -165,6 +165,81 @@ static void onLine(Game *t) {
     assert(inDanger(&t->p) && t->reedWatch.alerted && t->reedWatch.next == SOWER_FOE);
 }
 
+// Reed may notice the pipe without taking the lead or joining the
+// fight. An explicit pin, independent play and a solved clue take priority.
+static void nearBank(Game *t) {
+    Save p = besideGold;
+    p.flags |= REED;
+    p.tracked = Q_LAMP;
+    p.x = -2.3f;
+    p.z = -12.75f;
+    for (int mode = 0; mode < 5; ++mode) {
+        p.guideChoice = mode == 1 ? GUIDE_EXPLORER : GUIDE_TRAVELER;
+        p.drove = mode == 3 ? PIPE_HEARD : DROVE_HEARD;
+        p.resting = mode == 4 ? 1 << HARE : 0;
+        assert(valid(&p));
+        resume(t, p);
+        if (mode == 2)
+            pinDirection(t, DROVE_OUT + 1);
+        for (int i = 0; i < 149; i++)
+            follow(t);
+        const Buddy *b = t->party.pet + HARE;
+        assert(b->active == (mode != 4));
+        if (b->active) {
+            float turn = atan2f(sites[WIND_REED].x - b->x, sites[WIND_REED].z - b->z);
+            assert((fabsf(remainderf(b->yaw - turn, 2 * PI)) < .06f) == (mode == 0));
+            Point here = {b->x, b->z};
+            assert(here.z < -11.5f);
+            t->p.z = -5;
+            for (int j = 0; j < 120; ++j)
+                follow(t);
+            assert(b->active && b->x == here.x && b->z == here.z && !b->speed);
+        }
+        assert(t->p.drove == p.drove && t->p.tracked == Q_LAMP && t->p.gold == p.gold);
+    }
+    for (int side = 0; side < 2; ++side) {
+        Save p = besideGold;
+        p.area = FIELD;
+        p.x = p.z = 0;
+        p.flags |= REED;
+        p.drove = side ? PIPE_MENDED : WON_WATCH;
+        resume(t, p);
+        assert(strstr(liveSite(t, DROVE_SIGN).name, "Swing"));
+        p.drove |= DROVE_OPEN | (side ? DROVE_LOWER : 0);
+        assert(valid(&p));
+        resume(t, p);
+        assert(strstr(liveSite(t, DROVE_SIGN).name, side ? "spring" : "ridge"));
+        const char *speech = droveAsk(t, SHEPHERD);
+        assert(speech && strstr(speech, side ? "reflection" : "tail"));
+        t->p.tracked = Q_LAMP;
+        assert(!droveAsk(t, SHEPHERD));
+    }
+    puts("PASS Reed at the pipes, independent play, pin, return, waiting and a closed gate");
+}
+
+// Re-entering from the opposite row put the two guards on crossing
+// lines. Both used to step into each other and stop for the whole pass.
+static void shoulderToShoulder(Game *t) {
+    for (int side = -1; side <= 1; side += 2) {
+        onLine(t);
+        Enemy *w = t->enemy + WATTLE_FOE, *h = t->enemy + HOOK_FOE;
+        w->x = side * .59f;
+        w->z = -.53f;
+        h->x = side * 1.69f;
+        h->z = -.18f;
+        t->reedWatch.turn = side > 0;
+        t->reedWatch.rustle = side * 120;
+        t->enemy[SOWER_FOE].wind = PASS_REST;
+        float gap = species[WATTLE].radius + species[BILLHOOK].radius;
+        for (int i = 0; i < PASS_REST; i++) {
+            advanceWatch(t, WATTLE_FOE);
+            advanceWatch(t, HOOK_FOE);
+            assert(dist(w->x - h->x, w->z - h->z) >= gap);
+        }
+        assert(w->x * side > 1.4f && h->x * side < -1.2f && !screened(t, SOWER_FOE));
+    }
+}
+
 static void shieldTests(Game *t) {
     onLine(t);
     assert(watchShield(t) && screened(t, SOWER_FOE) && screened(t, WATTLE_FOE));
@@ -188,6 +263,55 @@ static void shieldTests(Game *t) {
     hp = t->enemy[HOOK_FOE].hp;
     strike(t, HOOK_FOE, BOW, 100);
     assert(t->enemy[HOOK_FOE].hp == hp && !canChill(t, HOOK_FOE));
+}
+
+static void feint(Game *t) {
+    for (int side = -1; side <= 1; side += 2) {
+        onLine(t);
+        Watch *w = &t->reedWatch;
+        w->turn = side < 0;
+        assert(hookBend(t) == 0 && !w->rustle);
+        t->enemy[SOWER_FOE].wind = 15;
+        assert(hookBend(t) == side);
+        t->enemy[HOOK_FOE].stun = 7;
+        assert(!hookBend(t));
+        t->enemy[HOOK_FOE].stun = t->enemy[SOWER_FOE].wind = 0;
+        t->p.z = BARLEY_Z;
+        t->moving = true;
+        t->p.x = side * (BARLEY_X + BARLEY_RADIUS + .02f);
+        watchTick(t);
+        assert(!w->rustle);
+        t->p.x = side * BARLEY_X;
+        watchTick(t);
+        assert(w->rustle == side * RUSTLE_TICKS && t->sound == RUSTLE);
+        // Slip back into the lane. The shield has to move before a
+        // straight shot works, and Wattle can't be in two places.
+        t->p.x = 0, t->p.z = -7;
+        assert(screened(t, SOWER_FOE));
+        for (int i = 0; i < 57; i++) {
+            watchTick(t);
+            advanceWatch(t, WATTLE_FOE);
+        }
+        assert(watchShield(t) && side * t->enemy[WATTLE_FOE].x > 1.5f && !screened(t, SOWER_FOE));
+        int hp = t->enemy[SOWER_FOE].hp;
+        strike(t, SOWER_FOE, BOW, 31);
+        assert(t->enemy[SOWER_FOE].hp < hp && t->enemy[SOWER_FOE].stun && w->next == HOOK_FOE);
+        t->p.x = side * BARLEY_X, t->p.z = BARLEY_Z;
+        for (int k = 0; k < RUSTLE_TICKS * 2; k++)
+            watchTick(t);
+        assert(!w->rustle && w->trodden);
+        t->p.z = DROVE_LINE;
+        watchTick(t);
+        assert(!w->alerted && !w->trodden);
+        onLine(t);
+        t->p.x = side * BARLEY_X, t->p.z = BARLEY_Z, t->moving = true;
+        watchTick(t);
+        assert(w->rustle);
+        t->p.z = DROVE_REFUGE;
+        watchTick(t);
+        assert(!w->rustle && !hookBend(t) && !w->trodden);
+    }
+    puts("PASS barley both ways, a moving shield, a clear shot, one rustle and a quiet retreat");
 }
 
 static void spells(Game *t) {
@@ -372,6 +496,9 @@ void watchChecks(void) {
     pipeChecks(&t);
     settling(&t);
     shieldTests(&t);
+    feint(&t);
+    shoulderToShoulder(&t);
+    nearBank(&t);
     spells(&t);
     turns(&t);
     arrows(&t);

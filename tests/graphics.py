@@ -328,6 +328,7 @@ assert pixels_in(glide["roseThread"],(301,355,493,381),lambda r,g,b:r>202 and g<
 print(f"PASS petal, mantle, lily, two postcards, same saved reply and different wing dyes at {low_width}")
 
 def check_landscapes(frames, detour=False):
+    rooms=returns=0
     evictions=cancelled=0
     loads=hits=pieces=0
     for row in frames:
@@ -337,7 +338,20 @@ def check_landscapes(frames, detour=False):
         assert 0 < int(row["terrain_tex_kib"]) <= 4096
         assert 0 < int(row["geometry_kib"]) <= 15000
         assert not int(row["gate_fallback"])
-        assert 0 <= int(row["upload_bytes"]) <= 128 * 1024
+        # Reed visits the Tooth Gap, then continues inside it. Room
+        # geometry has its own budget. No landscape work may hide there.
+        if detour and row["render_area"] == "157":
+            assert not any(int(row[k]) for k in ("map_built", "map_hit", "map_evicted",
+                                                 "gate_pieces", "gate_pending", "gate_cancel", "room_evicted"))
+            if int(row["room_built"]):
+                assert row["phase"] == "transition" and 0 < int(row["room_bytes"]) <= 544 * 1024
+                rooms += 1
+            else:
+                assert not int(row["room_bytes"])
+            assert int(row["upload_bytes"]) == int(row["room_bytes"])
+            returns += int(row["room_hit"])
+        else:
+            assert 0 <= int(row["upload_bytes"]) <= 128 * 1024
         assert 0 <= int(row["gate_pieces"]) <= 6
         assert 0 <= int(row["gate_pending"]) <= 129
         evictions+=int(row['map_evicted'])
@@ -351,6 +365,8 @@ def check_landscapes(frames, detour=False):
             assert int(row["upload_bytes"]) > 0
     if detour:
         assert loads==4 and hits>=8 and evictions==2 and cancelled==2, (loads,hits,evictions,cancelled)
+        assert rooms == returns == 1, (rooms, returns)
+        assert not int(row["gate_pending"])
         assert 4*129<pieces<6*129
         print("PASS four roads out and back with two reversals, bounded scenery and no cold entry")
         return
@@ -535,7 +551,7 @@ arches=capture(("orchardArch","summitArch","bellArch","fallsArch","wickArch","no
                 "explorerPreview","findingThePass","helpingOnThePass",
                 "aloneOnThePass","lightsOnThePass","downThePass","woolSouth",
                 "bloomForReed","backToTheLantern",
-                "byTheLantern","reedListens",
+                "byTheLantern","reedListens","longEars","onePaw","stillForLen",
                 "buttonsOnFoot","recoverTrail","findAName","howYouGrow","underTheWick"),
                width=480,route="build/detour.txt",index="build/detour-points.txt",verify=True,
                metrics=lambda rows: check_landscapes(rows,True))
@@ -2678,11 +2694,26 @@ least(grown,"patch",(0,120,640,480),lambda r,g,b:80<r<140 and 150<g<205 and 130<
 print("PASS the club's barrow, four beds, a rock, three sets of feet and a hare who stayed to look")
 
 # Eight neighbors, each caught at its favorite trick. Then the Snaffles, before supper and after it.
-wild = capture(("sealWave","warmBrick","foxPounce","buttonFound","lastPiglet","countingSnouts","caughtUp","pigeonBow","sweptStep","overTheTop","sixFrames","fullFrames","iviNote","iviThanks"),
+wild = capture(("sealWave","warmBrick","foxCrouch","foxLeap","foxLands","foxPounce","buttonFound","lastPiglet","countingSnouts","caughtUp","pigeonBow","sweptStep","overTheTop","sixFrames","fullFrames","iviNote","iviThanks"),
                width=low_width, route="build/neighbors.txt", index="build/neighbors-points.txt", verify=True)
 least(wild,"sealWave",(40,180,640,300),lambda r,g,b:r>205 and g>185 and b>160,900) # Three bibs
 least(wild,"warmBrick",(260,320,400,440),lambda r,g,b:r>230 and 175<g<215 and b<120,2600) # Whoever's first gets the warm bit
 least(wild,"foxPounce",(220,130,420,310),lambda r,g,b:r<45 and g<45 and b<60,900) # Two black socks, and no head
+
+def fox_feet(views):
+    def mitten(r, g, b):
+        return r < 45 and g < 45 and b < 60
+
+    least(views, "foxCrouch", (210, 243, 326, 285), mitten, 440)
+    least(views, "foxLeap", (202, 164, 378, 214), mitten, 2110)
+    assert not pixels_in(views["foxLeap"], (202, 239, 384, 298), mitten)
+    # Back paws separate again when the nose goes under.
+    least(views, "foxPounce", (249, 231, 279, 294), mitten, 510)
+    least(views, "foxPounce", (282, 231, 307, 294), mitten, 480)
+    print("PASS a crouch, paws off the snow and two separate mittens after landing")
+
+
+fox_feet(wild)
 least(wild,"buttonFound",(50,120,480,300),lambda r,g,b:70<r<140 and 35<g<75 and b<60,5000)
 least(wild,"lastPiglet",(340,170,560,320),lambda r,g,b:r<70 and g<45 and b<55 and r>=b-8,8000) # Brown, even under a cloud. The ground is far bluer
 def watch_badger(im):
@@ -4421,6 +4452,29 @@ def check_supper(plates, book, day):
 bowls = capture("borrowWood extraLid thirteen pipsPlan workbench duckClose heavySide tooHot ivisRemedy feltCap levelLid "
                 "oneMoreBowl twoTaps lateBowl otherSock supperYard pipsCup firstHelping".split(),
                 route="build/duckling.txt", index="build/duckling-points.txt", width=480, verify=True)
+def quiet_trip(spring, ridge, trip):
+    def light(r, g, b):
+        return min(r, g, b) > 190 and abs(r-b) < 52
+
+    # Wattle follows the rustle on the right. Hook takes the opposite
+    # flank. See the open lane all the way through to the green archer.
+    least(ridge, "loudBarley", (166, 428, 475, 456), new_metal, 935)
+    least(ridge, "splitWatch", (49, 215, 127, 310), new_metal, 1800)
+    least(ridge, "splitWatch", (361, 175, 428, 284), lambda r,g,b:r>143 and g<85 and r>b*2, 690)
+    least(ridge, "splitWatch", (260, 126, 333, 209), lambda r,g,b:g>r+40 and b>r+25, 160)
+    least(ridge, "dropTheRing", (131, 427, 509, 462), new_metal, 1000)
+    # The loose end, Reed on the safe bank, the original warning and
+    # both halves of the two symbols. The left leaf keeps its stripes.
+    least(spring, "theWatch", (113, 219, 181, 253), lambda r,g,b:g>173 and b>149 and r+55<g, 252)
+    least(trip, "longEars", (331, 272, 403, 374), lambda r,g,b:r>209 and g>151 and b<160 and r>b+53, 930)
+    least(spring, "redTimber", (129, 154, 167, 231), light, 430)
+    for y in (171, 196):
+        least(spring, "twoRipples", (117, y, 180, y+21), light, 455)
+    least(ridge, "peakSign", (118, 167, 182, 221), light, 450)
+    least(ridge, "peakSign", (138, 188, 164, 218), new_metal, 150)
+    print("PASS the two rows, open lane, missed catch, Reed and both homeward signs")
+
+
 def check_flock(spring, ridge, book):
     def fleece(r, g, b):
         return min(r, g, b) > 181 and abs(r - b) < 48
@@ -4440,10 +4494,11 @@ def check_flock(spring, ridge, book):
     # raised hook and its arc from the banners, text and combat HUD.
     least(ridge, "markedLane", (304, 338, 334, 424), fleece, 102)
     least(ridge, "brassPass", (330, 176, 389, 225), new_metal, 315)
-    least(ridge, "hookGathers", (314, 199, 358, 259),
-          lambda r, g, b: b > r + 12 and g > r + 10, 223)
-    least(ridge, "hookGathers", (81, 282, 165, 457),
-          lambda r, g, b: r > 230 and g < 177 and b < 112, 1010)
+    # The turn through barley now finishes on the other side of the lane.
+    least(ridge, "hookGathers", (380, 196, 424, 256),
+          lambda r, g, b: b > r + 12 and g > r + 10, 435)
+    for arc in ((170, 282, 254, 457), (212, 380, 351, 460)):
+        least(ridge, "hookGathers", arc, lambda r, g, b: r > 230 and g < 177 and b < 112, 1210)
     least(ridge, "hookGuard", (182, 434, 451, 459), new_metal, 578)
     least(ridge, "emptySack", (144, 430, 498, 461), new_metal, 692)
     for route, choice, y, confirm, flock, x in (
@@ -4804,10 +4859,10 @@ def check_sitting(new, trip, friends):
 
 
 spring_views = capture("pastTheLamp redTimber lensWarning theWatch bentPipe windHowls fourBends airThrough "
-                       "bellSounds gateHandle waterForEleven springPath firstLamb elevenSails atTheSpring blackKnees".split(),
+                       "bellSounds gateHandle waterForEleven springPath firstLamb elevenSails atTheSpring blackKnees twoRipples".split(),
                        route="build/whistle.txt", index="build/whistle-points.txt", width=480, verify=True)
-ridge_views = capture("watchRules markedLane stepClear brassPass hookGathers hookGuard pastGold downHurdle "
-                      "emptySack aLongView ridgePath ridgeFlock grassAtDusk".split(),
+ridge_views = capture("watchRules markedLane stepClear brassPass hookGathers hookGuard pastGold loudBarley leaveTheRow splitWatch dropTheRing downHurdle "
+                      "emptySack aLongView ridgePath ridgeFlock grassAtDusk peakSign".split(),
                       route="build/hurdle.txt", index="build/hurdle-points.txt", width=480, verify=True)
 new_sitting = capture(("littlestFrame newCoat twoEmptyHands oakHandle bowPlease keepBoth staffPlease bowInHand "
                        "keepPracticing readEye aFirstHand oneMorning closerPlease aProfile noChanging tryTheString "
@@ -4875,6 +4930,7 @@ check_orders(hive, supplies, red_rail)
 check_cart(cart_walk, cart_guard, red_rail)
 check_sitting(new_sitting, red_rail, pets)
 check_flock(spring_views, ridge_views, red_rail)
+quiet_trip(spring_views, ridge_views, arches)
 check_supper(bowls, red_rail, day)
 check_delivery(delivery, red_rail)
 check_watchfire(covered, red_rail)

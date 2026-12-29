@@ -96,7 +96,45 @@ void whistleWalk(void) {
     assert(g.p.area == FIELD && g.p.xp == 70 && valid(&g.p));
     look(DROVE_GATE_X, DROVE_GATE_Z, .18f);
     mark("blackKnees");
+    strollTo(DROVE_SIGN);
+    look(DROVE_GATE_X, DROVE_GATE_Z, .13f);
+    assert(nearest(&g) == DROVE_SIGN && strstr(liveSite(&g, DROVE_SIGN).name, "spring"));
+    mark("twoRipples");
     printf("PASS eleven sheep, no fight, one whistle, %d XP\n", g.p.xp);
+}
+
+// The sword from the first town can interrupt the handoff from the
+// other side. Let the watch regroup, then take the original fight too.
+static void barleyFeint(void) {
+    const Watch *w = &g.reedWatch;
+    int side = w->turn ? 1 : -1;
+    int hp = g.p.hp, hook = g.enemy[HOOK_FOE].hp;
+    go(0, -7.6f);
+    assert(screened(&g, SOWER_FOE));
+    go(side * BARLEY_X, BARLEY_Z);
+    assert(side * w->rustle > 0 && w->next == SOWER_FOE && w->breath);
+    mark("loudBarley");
+    watchFor(w->breath + 13);
+    assert(g.enemy[SOWER_FOE].wind && hookBend(&g) == -side);
+    go(0, -6.5f);
+    assert(!screened(&g, SOWER_FOE) && hookBend(&g) == -side);
+    mark("leaveTheRow");
+    watchFor(g.enemy[SOWER_FOE].wind + 3);
+    assert(w->next == HOOK_FOE && w->breath && w->breath <= PASS_TICKS);
+    assert(g.enemy[WATTLE_FOE].x * side > 2 && g.enemy[HOOK_FOE].x * side < -2);
+    mark("splitWatch");
+    go(-side * 1.2f, -6.08f);
+    watchFor(5);
+    press(X);
+    watchFor(8);
+    assert(g.p.hp == hp && g.enemy[HOOK_FOE].hp < hook && g.enemy[HOOK_FOE].stun);
+    assert(w->previous == HOOK_FOE && w->next == WATTLE_FOE && w->breath > PASS_TICKS);
+    mark("dropTheRing");
+    watchFor(10);
+    go(0, -11.72f);
+    assert(!inDanger(&g.p) && !w->alerted && !w->rustle && !w->calling);
+    watchFor(85);
+    puts("PASS the feint, open lane, lost catch and safe retreat with a village sword");
 }
 
 // One ordinary sword or the traveler from the palace. Walk into the
@@ -169,6 +207,8 @@ void patrolWalk(bool old) {
     watchFor(85);
     look(0, 1, .2f);
     mark("pastGold");
+    if (!old)
+        barleyFeint();
     go(0, -5.95f);
     winAgainst(WATTLE_FOE, NULL, "downHurdle");
     if (hostile(&g, HOOK_FOE))
@@ -202,5 +242,11 @@ void patrolWalk(bool old) {
     travelTo(DROVE_OUT);
     use(DROVE_OUT);
     assert(g.p.area == FIELD && valid(&g.p) && g.p.drove == (DROVE_HEARD | DROVE_SILENT | DROVE_OPEN));
+    if (!old) {
+        strollTo(DROVE_SIGN);
+        look(DROVE_GATE_X, DROVE_GATE_Z, .13f);
+        assert(nearest(&g) == DROVE_SIGN && strstr(liveSite(&g, DROVE_SIGN).name, "ridge"));
+        mark("peakSign");
+    }
     printf("PASS the iron watch, the ridge, XP %d to %d, HP %d\n", xp, g.p.xp, g.p.hp);
 }

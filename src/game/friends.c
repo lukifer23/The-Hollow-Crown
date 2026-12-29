@@ -288,12 +288,41 @@ bool companionGlance(const Game *g, int who, float x, float z, float *yaw) {
     return true;
 }
 
+// A howling pipe, on the safe bank. Reed has long ears and enough
+// sense to stop listening once we've found the crack. No change of goal.
+static bool hearPipe(const Game *g, const Buddy *b, float *heading) {
+    const Save *p = &g->p;
+    if (p->area != TOOTH_GAP || p->drove & (DROVE_REED | DROVE_PIN | DROVE_SILENT) ||
+        g->page != PLAY || g->moving || !storyGuide(g) || g->pin ||
+        (g->target >= 0 && g->target != HERD_GATE) ||
+        inDanger(p) || g->fight.conflict || g->attack || g->shield || g->dodge ||
+        g->y || b->still > 205 || dist(b->x - p->x, b->z - p->z) > 3)
+        return false;
+    const Site *pipe = &sites[WIND_REED];
+    if (dist(pipe->x - b->x, pipe->z - b->z) > 8 ||
+        !visibleSite(g, b->x, b->z, WIND_REED))
+        return false;
+    *heading = atan2f(pipe->x - b->x, pipe->z - b->z);
+    return true;
+}
+
 static void walkWith(const Game *g, Party *a, int kind, Point origin) {
     const Save *p=&g->p;
     Buddy *b = a->pet + kind;
+    // Reed comes to hear the whistle, then waits behind the hurdle
+    // while the traveler goes through. Keep clear of the flock's run.
+    if (p->area == TOOTH_GAP) {
+        if (origin.z > -10.6f && b->active) {
+            b->speed = 0;
+            return;
+        }
+        origin.z = fminf(origin.z, -12.2f);
+    }
     Point pt;
     if (!finderStep(g, kind + FIND_REED, &pt) || !pathFree(p->area, origin, pt))
         pt = offsetOf(g, kind, origin);
+    if (p->area == TOOTH_GAP)
+        pt.z = fminf(pt.z, -11.52f);
     if (!b->active || b->stuck >= 120 || dist(origin.x - b->x, origin.z - b->z) > 10.7f) {
         *b = (Buddy){.active = true, .x = pt.x, .z = pt.z, .yaw = p->yaw};
         return;
@@ -356,7 +385,8 @@ static void walkWith(const Game *g, Party *a, int kind, Point origin) {
     }
     bool pointing = b->still > (kind == HARE ? 24 : 44) &&
                     (companionGlance(g, kind + FIND_REED, b->x, b->z, &heading) ||
-                     watchNeighbor(g, kind + FIND_REED, b->x, b->z, &heading));
+                     watchNeighbor(g, kind + FIND_REED, b->x, b->z, &heading) ||
+                     (kind == HARE && hearPipe(g, b, &heading)));
     float speed = b->still > 74 || pointing ? .048f : .196f;
     float turn = clamp(remainderf(heading - b->yaw, 2 * PI), -speed, speed);
     b->yaw = remainderf(b->yaw + turn, 2 * PI);
@@ -401,6 +431,7 @@ void follow(Game *g) {
                          .z = k == HARE ? sites[BURROW].z : -1.11,
                          .yaw = PI};
         } else if (following(p, k) && (outside(p->area) || p->area == HOME || p->area == INN ||
+                                       (k == HARE && p->area == TOOTH_GAP) ||
                                        p->area == SCHOOLROOM || (p->area == SNOW_FAIR && p->braid) ||
                                        // A bellwing can follow the raft over the water. The palace is still indoors.
                                        (k == BELLWING && p->area == KINGS_REST))) {

@@ -235,6 +235,34 @@ void detourWalk(void) {
     mark("reedListens");
     pauseSteps(107);
     assert(!companionGlance(&g, FIND_REED, reed->x, reed->z, &facing));
+    // Detour a second time with the lamp still selected. Stop with
+    // Reed on the safe bank and leave the whistle puzzle unfinished.
+    go(-19, 12);
+    strollTo(DROVE_SIGN);
+    use(DROVE_SIGN);
+    assert(g.p.tracked == Q_LAMP && g.p.drove == DROVE_HEARD);
+    use(DROVE_SIGN);
+    assert(g.p.area == TOOTH_GAP && !inDanger(&g.p) && g.p.tracked == Q_LAMP);
+    go(-2.3f, -12.75f);
+    look(-4, -9.5f, .15f);
+    pauseSteps(128);
+    assert(reed->active && !inDanger(&g.p));
+    facing = atan2f(sites[WIND_REED].x - reed->x, sites[WIND_REED].z - reed->z);
+    assert(fabsf(remainderf(facing - reed->yaw, 2 * PI)) < .06f);
+    mark("longEars");
+    go(-5.2f, -11.85f);
+    assert(nearest(&g) == WIND_REED);
+    press(A);
+    assert(g.page == TALK && g.dialog == WIND_REED && g.p.drove == (DROVE_HEARD | DROVE_REED));
+    mark("onePaw");
+    press(B);
+    resumeTrip();
+    assert(!inDanger(&g.p) && g.p.area == TOOTH_GAP && g.p.tracked == Q_LAMP && following(&g.p, HARE));
+    assert(g.p.drove == (DROVE_HEARD | DROVE_REED) && g.p.herbs == 2);
+    mark("stillForLen");
+    seek(DROVE_OUT, NULL);
+    use(DROVE_OUT);
+    assert(g.p.area == FIELD && goal(&g)->site == LANTERN);
     seek(LANTERN, "lanternAtLast");
     assert(nearest(&g) == LANTERN);
     press(A);

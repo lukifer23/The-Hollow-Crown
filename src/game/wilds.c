@@ -114,6 +114,26 @@ static float pigTrack(const Haunt *h, int i, float t, float *turn) {
     return angle - (i ? .76f + (i - 1) * .42f : 0);
 }
 
+// White Spine. One of every four listening spells ends in a pounce
+// even on an empty road. The fox hunts closer while being watched.
+// Ease the forefeet to a stop before the dive. A buried nose must not
+// slide round the circle or suddenly point back along the trail.
+static float snowTrail(float t, float attention, Beast *pose) {
+    float cycle = t * .3f, beat = cycle - floorf(cycle);
+    float hunt = fmodf(cycle, 4) < 1 ? 1 : ease(attention * 2);
+    float jump = clamp((beat - .34f) / .16f, 0, 1);
+    if (pose) {
+        pose->crouch = hunt * ease((beat - .23f) / .08f) * ease((.37f - beat) / .06f);
+        pose->up = .59f * hunt * 4 * jump * (1 - jump);
+        pose->dive = hunt * ease((beat - .41f) / .09f) * ease((.89f - beat) / .12f);
+        pose->splash = hunt * ease((beat - .49f) / .015f) * ease((.63f - beat) / .125f);
+    }
+    // Two smooth ramps, with equal position and velocity at the seam.
+    float hold = ease((beat - .4f) / .10f) * ease((1 - beat) / .23f);
+    float clock = t + hunt * hold * (.50f - beat) / .3f;
+    return clock * .5f + .8f * sinf(clock * .31f);
+}
+
 // Where one of them would be with nobody about.
 static Point stroll(const Haunt *h, int i, float t, float act, float *up) {
     float a = i * 2 * PI / h->count + h->at.x;
@@ -128,7 +148,7 @@ static Point stroll(const Haunt *h, int i, float t, float act, float *up) {
         return turned(h, r * sinf(a + turn * .7f), r * cosf(a + turn * .7f));
     }
     case MITTEN_FOX: {
-        float r = 1.3f * (1 - .7f * act), w = t * .5f + .8f * sinf(t * .31f);
+        float r = 1.3f * (1 - .7f * ease(act * 1.25f)), w = snowTrail(t, act, NULL);
         return turned(h, r * sinf(w), r * cosf(w));
     }
     case TRUFFLE_PIG: {
@@ -227,7 +247,7 @@ Beast beastAt(const Game *g, int spot, int i) {
         b.yaw = h->yaw + atan2f(1.75f * cosf(w), -1.35f * sinf(w)) + turn;
         b.phase = w * (i ? 38 : 23);
     }
-    Point guest;
+    Point guest = {0};
     bool company = !i && act > .22f && audience(h->kind) != OWN_FEET && visitor(g, h, &guest);
     if (h->kind == PUDDLE_FROG) {
         // Out in a shower one call sets off the next. Throats swell in
@@ -243,9 +263,15 @@ Beast beastAt(const Game *g, int spot, int i) {
         if (answer > 0)
             b.yaw = turnsTo(guest, b.at, b.yaw, answer * ease((u - .37f) * 8) * ease((1 - u) * 8));
     }
-    if (h->kind == MITTEN_FOX && company) {
+    if (h->kind == MITTEN_FOX) {
         float ear = fmodf(t * .3f, 1);
-        b.yaw = turnsTo(guest, b.at, b.yaw, act * ease(ear * 12) * ease((.34f - ear) * 12));
+        b.yaw = h->yaw + PI * .5f + snowTrail(t, act, &b);
+        if (company)
+            b.yaw = turnsTo(guest, b.at, b.yaw, act * ease(ear * 12) * ease((.34f - ear) * 12));
+        b.dive *= 1 - shy;
+        b.up *= 1 - shy;
+        b.splash *= 1 - shy;
+        b.crouch *= 1 - shy;
     }
     if (h->kind == CROWN_PIGEON) { // Up, round and down again
         if (act > 0) {
@@ -273,8 +299,10 @@ Point wildLead(const Game *g, int kind) {
     Point best = {p->x, p->z};
     float near = 1e9f;
     for (int h = 0; h < HAUNTS; h++) {
+        if (haunts[h].kind != kind || haunts[h].area != p->area)
+            continue;
         float d = dist(p->x - haunts[h].at.x, p->z - haunts[h].at.z);
-        if (haunts[h].kind == kind && haunts[h].area == p->area && d < near) {
+        if (d < near) {
             near = d;
             best = haunts[h].at;
         }

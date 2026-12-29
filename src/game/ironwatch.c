@@ -89,6 +89,43 @@ void watchWon(Game *g, int n) {
     note(g, "All quiet   /   Swing the striped gate");
 }
 
+// Hook changes sides after a turn. In the open stretch near the
+// gate the grass folds before the whistle passes. The same answer
+// chooses the flank and which patch moves. Neither needs a timer.
+int hookBend(const Game *g) {
+    const Watch *w = &g->reedWatch;
+    const Enemy *hook = &g->enemy[HOOK_FOE];
+    if (!w->alerted || !inDanger(&g->p) || g->p.z > -3 || fabsf(g->p.x) > 5 ||
+        !hostile(g, HOOK_FOE) || hook->stun || hook->chill || hook->wait || hook->wind)
+        return 0;
+    if ((w->next == SOWER_FOE && g->enemy[SOWER_FOE].wind) ||
+        (w->next == HOOK_FOE && w->breath))
+        return w->turn ? -1 : 1;
+    return 0;
+}
+
+static const char watchWarning[] = "One whistle   /   Watch who has it";
+
+// The hurdle follows the last place the traveler made a noise. Wattle
+// still has to walk there and the shield still works from the front.
+static void rustle(Game *g) {
+    Watch *w = &g->reedWatch;
+    if (!hostile(g, WATTLE_FOE) || !hostile(g, SOWER_FOE)) {
+        w->rustle = 0;
+        return;
+    }
+    w->rustle += (w->rustle < 0) - (w->rustle > 0);
+    float dx = fabsf(g->p.x) - BARLEY_X, dz = g->p.z - BARLEY_Z;
+    bool here = dx * dx + dz * dz <= BARLEY_RADIUS * BARLEY_RADIUS;
+    if (here && !w->trodden && !w->rustle && g->moving && w->next != WATTLE_FOE) {
+        w->rustle = g->p.x < 0 ? -RUSTLE_TICKS : RUSTLE_TICKS;
+        g->sound = RUSTLE;
+        if (!g->notice || !strcmp(g->msg, watchWarning))
+            note(g, "Wattle heard you   /   Slip away");
+    }
+    w->trodden = here;
+}
+
 void watchTick(Game *g) {
     Watch *w = &g->reedWatch;
     // The first walk runs from one to zero in remaining ticks.
@@ -103,6 +140,8 @@ void watchTick(Game *g) {
         w->previous = -1;
         w->calling = false;
         w->offer = w->breath = 0;
+        w->trodden = false;
+        w->rustle = 0;
         return;
     }
     // The watch owns the combat banner from the warning onwards,
@@ -113,8 +152,9 @@ void watchTick(Game *g) {
         w->next = hostile(g, SOWER_FOE) ? SOWER_FOE : WATTLE_FOE;
         w->breath = PASS_REST;
         g->sound = TONE_HIGH;
-        note(g, "One whistle   /   Watch who has it");
+        note(g, watchWarning);
     }
+    rustle(g);
     if (w->calling) {
         // Includes external interrupts (Glow, roots, a shatter or parry).
         if (!g->enemy[w->next].wind || g->enemy[w->next].stun)
@@ -145,6 +185,8 @@ static Point watchPost(const Game *g, int n, float d) {
     const Watch *w = &g->reedWatch;
     Point p = {g->p.x, g->p.z};
     if (n == WATTLE_FOE && hostile(g, SOWER_FOE) && w->next != n) {
+        if (w->rustle)
+            return (Point){w->rustle < 0 ? -BARLEY_X : BARLEY_X, BARLEY_Z};
         const Enemy *s = g->enemy + SOWER_FOE;
         float x = p.x - s->x, z = p.z - s->z;
         float t = fminf(.65f, 2.32f / fmaxf(.1f, dist(x, z)));
@@ -161,6 +203,11 @@ static Point watchPost(const Game *g, int n, float d) {
         if (d < 13 && seeWindup(g, e))
             return (Point){e->x, e->z};
     }
+    if (n == HOOK_FOE && w->next == SOWER_FOE) {
+        int side = hookBend(g);
+        if (side)
+            return (Point){side * BARLEY_X, BARLEY_Z};
+    }
     if (n == HOOK_FOE && (w->next != n || w->breath || d > 5)) {
         float side = w->turn ? -1 : 1;
         p.x += side * fminf(4.15f, d * .46f);
@@ -168,6 +215,31 @@ static Point watchPost(const Game *g, int n, float d) {
     }
     return p;
 }
+// The two runners can meet shoulder to shoulder on the way to opposite
+// rows. A tangent step round the other guard keeps both routes open.
+// Use the normal collision test for that step too, including the traveler.
+static void changePlaces(Game *g, int n, Point post, const Species *s) {
+    Enemy *e = g->enemy + n;
+    enemyStep(g, n, post, s->speed, .34f);
+    float dx = post.x - e->x, dz = post.z - e->z;
+    if (e->speed || dx * dx + dz * dz <= .34f * .34f)
+        return;
+    for (int i = WATTLE_FOE; i < WATCH_END; i++) {
+        if (i == n || !hostile(g, i))
+            continue;
+        float x = e->x - g->enemy[i].x, z = e->z - g->enemy[i].z;
+        float near = s->radius + species[encounters[i].kind].radius + s->speed * DT;
+        if (x * x + z * z > near * near || x * dx + z * dz >= 0)
+            continue;
+        float side = x * dz >= z * dx ? .2f : -.2f;
+        Point step = {e->x - z * side, e->z + x * side};
+        if (step.z >= DROVE_LINE + s->radius &&
+            walkableLine(TOOTH_GAP, (Point){e->x, e->z}, step, s->radius))
+            enemyStep(g, n, step, s->speed, 0);
+        break;
+    }
+}
+
 void advanceWatch(Game *g, int n) {
     Watch *w = &g->reedWatch;
     Enemy *e = g->enemy + n;
@@ -227,7 +299,7 @@ void advanceWatch(Game *g, int n) {
         Point post = watchPost(g, n, d);
         post.x = clamp(post.x, -12, 12);
         post.z = clamp(post.z, DROVE_LINE + .93f, 15);
-        enemyStep(g, n, post, s->speed, .34f);
+        changePlaces(g, n, post, s);
         e->z = fmaxf(e->z, DROVE_LINE + s->radius);
     }
     e->yaw = yaw + clamp(remainderf(facing - yaw, 2 * PI), -.074f, .074f);

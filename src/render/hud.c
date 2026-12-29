@@ -263,11 +263,19 @@ static void hudPlay(Game *g) {
         int visit = visitingSite(g);
         const char *where = visit >= 0 && q->site == visit ? stationName(g, visit) : NULL;
         char visitLine[80];
-        if (where)
+        const char *direction = q->site == -4 ? mapGoal(g) : q->goal;
+        if (where) {
             snprintf(visitLine, sizeof visitLine, "%s  /  %s", q->goal, where);
-        label(210, 18, 0, CREAM, "%s",
-              where && textWidth(visitLine, 0) <= 303 ? visitLine
-              : q->site == -4 ? mapGoal(g) : q->goal);
+            if (textWidth(visitLine, 0) <= 303)
+                direction = visitLine;
+        } else if (p.area == TOOTH_GAP && q->site == DROVE_OUT && p.tracked != Q_TEETH &&
+                   g->target != DROVE_OUT && !g->pin && !g->arrived && !completed(&p, p.tracked)) {
+            // The watch is a detour. Explain why this arrow points
+            // straight out while the striped gate is right here.
+            snprintf(visitLine, sizeof visitLine, "Exit for %s", questTitle(p.tracked));
+            direction = textWidth(visitLine, 0) <= 303 ? visitLine : "Exit for your quest";
+        }
+        label(210, 18, 0, CREAM, "%s", direction);
         Point pt;
         float d;
         if (guideTurn(g, &pt, &d)) {

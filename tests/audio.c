@@ -529,6 +529,24 @@ static void soundChecks(void) {
     g.p.area = LEDGER;
     assert(listenTo(&g).theme == M_CLOCK);
     Game mill = g;
+    mill.page = PLAY;
+    mill.p = (Save){.area = TOOTH_GAP, .drove = DROVE_HEARD, .x = -3.04f, .z = -11.76f};
+    Soundscape lee = listenTo(&mill);
+    mill.p.x *= -1;
+    // Hold the weather fixed. The same gust passes both leaves.
+    Soundscape exposed = listenTo(&mill);
+    assert(fabsf(exposed.wind - lee.wind - .29f) < .001f && !exposed.pipes);
+    mill.p.x = sites[WIND_REED].x;
+    assert(listenTo(&mill).pipes > lee.pipes && !listenTo(&mill).drips);
+    mill.p.drove |= DROVE_REED | DROVE_PIN;
+    assert(!listenTo(&mill).pipes && listenTo(&mill).drips > .6f);
+    mill.p.drove |= DROVE_OPEN;
+    mill.p.x = -3.04f;
+    assert(listenTo(&mill).wind == exposed.wind);
+    mill.p.drove |= DROVE_LOWER;
+    assert(listenTo(&mill).wind == lee.wind);
+    puts("PASS woven shelter, pipe, bell and both open lanes");
+    mill = g;
     mill.p=(Save){.area=PUMP_HALL,.z=-4};
     float idle=listenTo(&mill).mill;
     mill.p.works=UNDER_MILL|DRIFT_LIFTED|RAIN_RUNNING;

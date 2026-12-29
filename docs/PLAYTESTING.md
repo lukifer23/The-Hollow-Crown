@@ -64,6 +64,10 @@ Try one invitation on a normal walk. Leave room for a more interesting idea.
 
 For a report, keep the build, broad starting point, first attempt, specific obstacle, help offered and whether they chose to move on. Separate curiosity from confusion. Track reproduction, related findings, correction, regression, device check and voluntary retest separately in [open reports](KNOWN_ISSUES.md#open-travel-reports). Leave unidentified cases open.
 
+## By the fence
+
+Ask **“What do you think she’s listening to?”** with Reed on the safe side of Tooth Gate. Try a quiet walk with the sound off another time. Can someone who wants a fight see when it’s safe to cross back? On the White Spine, **“What’s that fox up to?”** Leave time to watch. The traveler may prefer to go fishing.
+
 ## Just visiting
 
 Try **“Could you find someone who makes lunch?”** or **“What’s different at the mill?”** Let the traveler choose the town. On a later walk, **“Can you get back to the first person?”** Note whether the name, sign, entrance, button and return are clear without help. Listen for a deliberate change of plan.

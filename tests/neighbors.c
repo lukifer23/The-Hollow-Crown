@@ -63,6 +63,14 @@ static void watch(int spot, const char *frame, const char *closer) {
     assert(!wildNoted(&g.p, h->kind));
     for (int i = 0; i < 400 && !wildNoted(&g.p, h->kind); i++) {
         cmd((Cmd){.held = g.wild.still > 40 ? L : 0});
+        if (h->kind == MITTEN_FOX) {
+            if (g.wild.still == 54)
+                markHeld("foxCrouch", (Cmd){.held = L});
+            if (g.wild.still == 74)
+                markHeld("foxLeap", (Cmd){.held = L});
+            if (g.wild.still == 92)
+                markHeld("foxLands", (Cmd){.held = L});
+        }
         if (g.wild.still >= 34 && frame)
             markHeld(frame, (Cmd){0}), frame = NULL;
         if (g.wild.still >= 104 && closer)
@@ -415,7 +423,52 @@ static void lowerGlass(void) {
     assert(!g.neighbors.glass && !g.neighbors.looking && !g.neighbors.act);
     puts("PASS lowering L1, another sketch, a new area and leaving the piglets");
 }
+// Cross the clock seam as well as the landing at all five dens. A
+// passerby can see a pounce without ever opening the book or raising L1.
+static void mittens(void) {
+    for (int s = 0; s < HAUNTS; ++s) {
+        if (haunts[s].kind != MITTEN_FOX)
+            continue;
+        resume(&g, beside(s, DAY_TICKS / 4));
+        for (int watched = 0; watched < 2; ++watched) {
+            g.neighbors = (Neighbors){.looking = watched ? s + 1 : 0, .act = watched};
+            Beast last = {0};
+            int tucked = 0, flying = 0, snow = 0, nose = 0;
+            for (int tick = 0; tick < 800; ++tick) {
+                g.tick = tick;
+                Beast b = beastAt(&g, s, 0);
+                tucked += b.crouch > .9f;
+                flying += b.up > .53f;
+                snow += b.splash > .45f;
+                nose += b.dive > .99f;
+                assert(b.dive >= 0 && b.dive <= 1 && b.up >= 0 && b.up < .60f);
+                if (tick) {
+                    float step = dist(b.at.x - last.at.x, b.at.z - last.at.z);
+                    assert(step < .085f && fabsf(b.up - last.up) < .08f);
+                    assert(fabsf(remainderf(b.yaw - last.yaw, 2 * PI)) < .09f);
+                    assert(fabsf(b.dive - last.dive) < .09f);
+                    if (b.dive == 1 && last.dive == 1)
+                        assert(step < .0001f);
+                }
+                last = b;
+            }
+            assert(tucked >= 5 && flying >= 8 && snow >= 8 && nose >= 50);
+            if (!watched)
+                assert(nose < 65);
+            else
+                assert(nose > 200);
+            g.neighbors.shy[s] = 1;
+            for (int t = 0; t < 200; ++t) {
+                g.tick = t;
+                Beast b = beastAt(&g, s, 0);
+                assert(!b.dive && !b.splash && !b.up && !b.crouch);
+            }
+        }
+    }
+    puts("PASS a quiet hunt on the Spine, four closer looks and no sliding in the snow");
+}
 void neighborsChecks(void) {
+    mittens();
     lowerGlass();
     answerBack();
     company(8, HARE);

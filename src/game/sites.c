@@ -2231,7 +2231,9 @@ Site liveSite(const Game *g, int id) {
             s.name = n == 0 ? "Shutter for Dinah" : n == 1 ? "Shutter for Rufus" : "Shutter for Avis";
     }
     if (g && id == DROVE_SIGN && (g->p.drove & DROVE_HEARD))
-        s.name = g->p.drove & (DROVE_PIN | DROVE_SILENT) ? "The Tooth Gate" : "Go in   /   Danger past gold";
+        s.name = g->p.drove & DROVE_OPEN ? (g->p.drove & DROVE_LOWER ? "Tooth Gate   /   To the spring" : "Tooth Gate   /   To the ridge")
+                 : g->p.drove & (DROVE_PIN | DROVE_SILENT) ? "Go in   /   Swing the gate"
+                                                            : "Go in   /   Danger past gold";
     if (g && id == HERD_GATE && (g->p.drove & (DROVE_PIN | DROVE_SILENT)))
         s.name = !(g->p.drove & DROVE_OPEN) ? "Swing the gate" :
                  g->reedWatch.sheep ? "The flock is passing" : "Call the flock";

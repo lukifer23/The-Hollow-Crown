@@ -450,7 +450,19 @@ Soundscape listenTo(const Game *g) {
         s.fire = .38f * nearSound(p, 4.22f, -17.86f, 5);
     } else if (a == TOOTH_GAP) {
         s.theme = p->drove & (DROVE_PIN | DROVE_SILENT) ? M_GULLY : M_TIPTOE;
-        s.wind = .42f;
+        // Wind falls behind the woven leaf. At its far end the split
+        // pipe sings. Turning the air through the elbows rings the bell.
+        float lee = nearSound(p, -3.04f, -11.76f, 2.6f);
+        if ((p->drove & (DROVE_OPEN | DROVE_LOWER)) == DROVE_OPEN)
+            lee = 0;
+        s.wind = .42f - .29f * lee;
+        if (g->page == PLAY && !inDanger(p)) {
+            float pipe = nearSound(p, sites[WIND_REED].x, sites[WIND_REED].z, 5);
+            if (p->drove & DROVE_PIN)
+                s.drips = .66f * pipe;
+            else
+                s.pipes = .48f * pipe;
+        }
         s.fire = .36f * nearSound(p, 4.28f, -15.1f, 5);
     } else if (a == GULLY) {
         // A tune for tiptoeing to. Once everybody's friends it's only a tune.

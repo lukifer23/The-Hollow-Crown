@@ -6,6 +6,8 @@
 
 Take a friend along. In the rain at Greywater, keep an eye on [Sasha and the frogs](button.md#watch-the-neighbors).
 
+**Mitten foxes on the White Spine** stop to listen. Look for two black feet sticking up. [See the pounce](../gallery/barley.md#on-the-white-spine).
+
 <!-- retained text begins -->
 ## Money
 

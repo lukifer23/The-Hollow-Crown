@@ -128,37 +128,62 @@ static void frog(const Stand *q, Beast b, int i) {
         part(q, (V){.08f * k, .25f, .13f}, (V){.082f * k, .252f, .148f}, .02f, .016f, 5, SOOTBLACK);
     }
 }
-static void fox(const Stand *q, float phase, float pace, float act, float t) {
-    // Listen, up, and in head first. Then all that shows is the tail.
-    float beat = act > .15f ? fmodf(t * .3f, 1) : 0, leap = beat > .34f && beat < .5f ? sinf((beat - .34f) * PI / .16f) : 0, in_ = beat > .46f && beat < .8f ? 1 : 0;
-    Stand b = *q;
-    b.o.y += .55f * leap;
-    float nose = in_ ? -.5f : .35f * leap, rump = in_ ? .22f : 0;
-    float ear = .02f * sinf(t * 9) * (act > .15f);
-    V hips = {0, .36f + rump, -.24f}, chest = {0, .38f + nose * .5f, .18f};
-    part(&b, hips, chest, .125f, .15f, 9, SNOWFUR);
-    part(&b, (V){0, hips.y + .01f, hips.z - .08f}, hips, .07f, .13f, 9, SNOWFUR);
-    if (in_)
-        taper(in(&b, 0, 0, .3f).x, b.o.y - .02f, in(&b, 0, 0, .3f).z, .3f, .22f, .09f, 9, 0xffffff);
-    float high = .32f;
-    for (int i = 0; i < 4; i++) {
-        float k = i % 2 ? 1 : -1, swing = sinf(phase + (i == 0 || i == 3 ? 0 : PI)) * pace, z = i < 2 ? .17f : -.24f, air = clamp(leap * 2, 0, 1);
-        V top = {.08f * k, high + (i < 2 ? nose * .4f : rump), z}, knee = {.085f * k, .19f + (i < 2 ? 0 : rump * .7f), z + .06f * swing + (i < 2 ? .1f : -.12f) * air}, toe = {.085f * k, .02f, z + .15f * swing + (i < 2 ? .2f : -.26f) * air};
-        if (in_ && i < 2)
-            continue;
-        part(&b, top, knee, .05f, .038f, 5, SNOWFUR);
-        part(&b, knee, toe, .042f, .046f, 6, SOOTBLACK); // Four mittens
-    }
-    V t1 = {.06f * sinf(t * 2), .46f + rump * 1.3f, -.46f}, t2 = {.12f * sinf(t * 2), .52f + rump * 1.8f, -.72f};
-    V mid = {(t1.x + t2.x) * .5f, (t1.y + t2.y) * .5f + .02f, (t1.z + t2.z) * .5f};
-    part(&b, hips, t1, .05f, .1f, 8, SNOWSHADE);
-    part(&b, t1, mid, .1f, .12f, 8, SNOWFUR);
-    part(&b, mid, t2, .12f, .025f, 8, SNOWFUR);
-    if (in_)
+static void powder(const Stand *q, Beast b) {
+    V hole = in(q, 0, 0, .34f);
+    // Keep the drift on the ground. Loose snow fans out from the two
+    // front paws, then drops back long before the fox looks up again.
+    float y = q->o.y - b.up;
+    float r = (b.dive - .55f) * .645f;
+    taper(hole.x, y - .025f, hole.z, r, r * .7f, .115f * b.dive, 9, 0xffffff);
+    if (b.splash <= 0)
         return;
-    Stand head = b;
-    head.o = in(&b, 0, .53f + .5f * nose, .29f);
-    part(&b, chest, (V){0, .52f + .5f * nose, .26f}, .12f, .09f, 7, SNOWFUR);
+    for (int j = 0; j < 6; j++) {
+        float arc = b.splash * (1 - b.splash);
+        float side = (j & 1 ? 1 : -1) * (.11f + (1 - b.splash) * (.35f + .041f * j));
+        V v = in(q, side, 0, .36f + (j - 2) * .12f * (1 - b.splash));
+        float size = .033f + .009f * (j % 3);
+        taper(v.x, y - size + (.11f + .4f * arc) * b.splash + arc * (.91f + .13f * j),
+              v.z, size, .007f, size * 1.7f, 4, SNOWFUR);
+    }
+}
+static void fox(const Stand *q, Beast b, float act, float t) {
+    float air = b.up / .59f, dive = b.dive, crouch = b.crouch;
+    float haunch = .2f * dive - .11f * crouch;
+    float bow = .12f * air - .29f * dive - .15f * crouch;
+    float ear = .024f * sinf(t * 9) * act;
+    V hips = {0, .36f + haunch, -.24f + .145f * dive};
+    V chest = {0, .38f + bow, .18f + .044f * dive};
+    part(q, hips, chest, .125f, .15f, 9, SNOWFUR);
+    V rump = {0, hips.y + .013f, hips.z - .085f};
+    part(q, rump, hips, .07f, .13f, 9, SNOWFUR);
+    if (dive > .55f)
+        powder(q, b);
+    for (int i = 0; i < 4; i++) {
+        bool fore = i < 2;
+        float k = i % 2 ? 1 : -1;
+        float swing = sinf(b.phase + (i == 0 || i == 3 ? 0 : PI)) * b.pace;
+        float z = fore ? chest.z : hips.z;
+        V top = {.08f * k, (fore ? chest.y : hips.y) - .04f, z};
+        V knee = {.085f * k, .19f + (fore ? bow : haunch) * .65f,
+                  z + .06f * swing + (fore ? .1f : -.12f) * (air + crouch) - (fore ? 0 : (.06f + k * .048f) * dive)};
+        V toe = {.085f * k, .02f - (fore ? .24f * dive : 0),
+                 z + .15f * swing + (fore ? .2f : -.26f) * air - (fore ? 0 : (.13f + k * .094f) * dive)};
+        part(q, top, knee, .05f, .038f, 5, SNOWFUR);
+        part(q, knee, toe, .042f, .046f, 6, SOOTBLACK); // Four mittens
+    }
+    float wave = sinf(t * 2) + dive * .37f * sinf(t * 13);
+    V t1 = {.06f * wave, .46f + haunch * 1.3f, hips.z - .22f};
+    V t2 = {.12f * wave, .52f + haunch * 1.8f, hips.z - .48f};
+    V mid = {(t1.x + t2.x) * .5f, (t1.y + t2.y) * .5f + .02f, (t1.z + t2.z) * .5f};
+    part(q, hips, t1, .05f, .1f, 8, SNOWSHADE);
+    part(q, t1, mid, .1f, .12f, 8, SNOWFUR);
+    part(q, mid, t2, .12f, .025f, 8, SNOWFUR);
+    if (dive >= .995f)
+        return; // Both ears below the surface.
+    Stand head = *q;
+    float y = .53f + .17f * air - .91f * dive - .18f * crouch;
+    head.o = in(q, 0, y, .29f);
+    part(q, chest, (V){0, y, .26f}, .12f, .09f, 7, SNOWFUR);
     part(&head, (V){0, .02f, -.05f}, (V){0, .02f, .08f}, .11f, .105f, 8, SNOWFUR);
     part(&head, (V){0, 0, .08f}, (V){0, -.03f, .23f}, .08f, .03f, 7, SNOWFUR);
     part(&head, (V){0, -.028f, .22f}, (V){0, -.028f, .25f}, .026f, .02f, 5, SOOTBLACK);
@@ -360,7 +385,7 @@ static void one(int kind, V at, float yaw_, float k, int i, Beast b, float act, 
         frog(&q, b, i);
         break;
     case MITTEN_FOX:
-        fox(&q, b.phase, b.pace, shy > 0 ? 0 : act, t);
+        fox(&q, b, shy > 0 ? 0 : act, t);
         break;
     case TRUFFLE_PIG:
         pig(&q, b.phase, b.pace, i > 0, i == count - 1 && i ? clamp(1 - b.pace * 4, 0, 1) : 0, t + i);
@@ -388,8 +413,10 @@ void neighborScene(const Game *g) {
     int area = g->p.area;
     for (int s = 0; s < HAUNTS; s++) {
         const Haunt *h = haunts + s;
+        if (h->area != area)
+            continue;
         float d = dist(eye.x - h->at.x, eye.z - h->at.z);
-        if (h->area != area || d > 27 || !inView(h->at.x, h->at.z, 2.6f))
+        if (d > 27 || !inView(h->at.x, h->at.z, 2.6f))
             continue;
         float t = g->tick * DT + s * 7.3f, shy = g->neighbors.shy[s], act = g->neighbors.looking == s + 1 ? g->neighbors.act : 0;
         bool asleep = !upAndAbout(&g->p, h->kind);

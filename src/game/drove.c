@@ -95,7 +95,7 @@ const char *droveVisit(Game *g, int site) {
             suggestQuest(g, Q_TEETH);
             g->save = 1;
             g->sound = TONE_LOW;
-            return "DANGER beyond the gold line. Three iron shepherds. No need to fight. Try the bent pipe on the near bank. Press A here again to go in.   - Len";
+            return "DANGER beyond the gold line. Three iron shepherds. For a safe way, follow the woven fence left to the pipes. Press A here again to enter.   - Len";
         }
         if (g->timed || runningCourse(p->riding))
             return "Finish the ride first. The sheep can wait.";
@@ -121,7 +121,7 @@ const char *droveVisit(Game *g, int site) {
     case WATCH_MARK:
         return k & (DROVE_SILENT | DROVE_PIN)
                    ? "Inside the hurdle, a row of tiny marks. One for each lamb brought home."
-                   : "Go round Wattle's shield. Step off Sower's line. When the brass ring passes to Hook, hit Hook before the swing. Get back behind gold to rest.";
+                   : "Dodge Sower's line. Rustle the barley to draw Wattle out. It bends where Hook turns. Hit Hook as the ring flies. Rest behind gold.";
     case WIND_REED:
         if (k & (DROVE_PIN | DROVE_SILENT))
             return k & DROVE_PIN ? "There. The wind is ringing the little bell." : "A split in the whistle. The wind howls through it like a hungry wolf.";

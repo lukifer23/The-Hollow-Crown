@@ -124,6 +124,37 @@ void droveRoom(void) {
     taper(11.4f, -.08f, 10.5f, 2.7f, 2.64f, .105f, 14, 0x5695a6);
 }
 
+// A red warning until the watch is quiet. The brass bar says the
+// striped gate still needs opening. Then leave a picture of the path
+// that Len's flock took. All three can be read without their colors.
+static void gateSign(float x, float y, float z, unsigned state) {
+    bool quiet = state & (DROVE_SILENT | DROVE_PIN);
+    bool water = state & DROVE_LOWER;
+    Color board = !quiet ? MARK : !(state & DROVE_OPEN) ? SAP : water ? 0x235883 : REED_GREEN;
+    box3(x, y, z, .183f, .88f, .39f, board);
+    float face = x + .205f;
+    if (!quiet) {
+        box3(x + .19f, y + .37f, z, .025f, .377f, .061f, LINEN);
+        box3(x + .202f, y + .17f, z, .026f, .121f, .059f, LINEN);
+    } else if (!(state & DROVE_OPEN)) {
+        for (int i = -1; i <= 1; ++i)
+            box3(face, y + .17f, z + .20f * i, .026f, .53f, .06f, i ? LINEN : MARK);
+        box3(face + .022f, y + .35f, z, .021f, .14f, .34f, BRASS_BELL);
+    } else if (water) {
+        for (int i = 0; i < 2; i++) {
+            float a = y + .25f + .26f * i;
+            for (int k = -2; k < 2; k++)
+                limb((V){face, a + (k % 2 ? .10f : 0), z + k * .15f},
+                     (V){face, a + (k % 2 ? 0 : .10f), z + (k + 1) * .15f}, .057f, .057f, 4, LINEN);
+        }
+    } else {
+        for (int i = -1; i <= 1; i += 2)
+            limb((V){face, y + .21f, z + .30f * i}, (V){face, y + .69f, z},
+                 .061f, .06f, 5, LINEN);
+        box3(face, y + .245f, z, .04f, .12f, .084f, WHEAT);
+    }
+}
+
 void droveArch(const Game *g) {
     if (g->p.area != FIELD || dist(eye.x - DROVE_GATE_X, eye.z - DROVE_GATE_Z) > 48 ||
         !inView(DROVE_GATE_X, DROVE_GATE_Z, 4))
@@ -138,14 +169,13 @@ void droveArch(const Game *g) {
         part(&q, (V){a, 2.39f, 0}, (V){0, 2.95f, 0}, .15f, .12f, 6, MARK);
     }
     bell(x, y + 2.51f, z);
-    box3(x, y + 1.41f, z - 1.45f, .183f, .88f, .39f, MARK);
-    box3(x + .19f, y + 1.78f, z - 1.45f, .025f, .377f, .061f, LINEN);
-    box3(x + .202f, y + 1.58f, z - 1.45f, .026f, .121f, .059f, LINEN);
+    gateSign(x, y + 1.41f, z - 1.45f, g->p.drove);
     if (g->p.drove & DROVE_OPEN) {
         ++stats.actors;
         contact(FIELD, x - 1.48f, z + .77f, .44f, .51f, 132);
-        flockSheep((V){x - 1.48f, surface(FIELD, x - 1.48f, z + .77f), z + .77f}, 1.14f,
-                   g->poseTime * DT, .02f);
+        float t = g->poseTime * DT;
+        droveSheep((V){x - 1.48f, surface(FIELD, x - 1.48f, z + .77f), z + .77f}, 1.14f,
+                   t, .04f * sinf(t), true, 1);
     }
 }
 
@@ -202,6 +232,21 @@ static void liftArm(float side, float angle) {
         float dx = side * s * .395f, dy = side * c * .395f;
         limb((V){a - dx, b + dy, -10.35f}, (V){a + dx, b - dy, -10.35f},
              .061f, .056f, 5, i & 1 ? LINEN : MARK);
+    }
+    if (side < 0) {
+        // Willow woven into the left leaf. Both selvages turn with the
+        // hinge. The pale knots trail off toward the mouth of the pipe.
+        for (int j = 0; j < 5; j++) {
+            float h = .14f * (j - 2);
+            V start = {x - side * s * h, .88f + c * side * h, -10.32f};
+            for (int i = 1; i <= 8; i++) {
+                float length = .282f * i;
+                V end = {x - side * s * h + c * length, .88f + c * side * h + s * length,
+                         (i + j) & 1 ? -10.426f : -10.274f};
+                limb(start, end, .054f, .052f, 3, j & 1 ? WHEAT : DARK_WHEAT);
+                start = end;
+            }
+        }
     }
 }
 
@@ -265,6 +310,48 @@ static void bringFlock(const Game *g, float side, int left, float t) {
     }
 }
 
+// A low rustle rolls through the ears when someone runs through.
+// Before Hook catches the whistle a taller wave bends in from that side.
+// Root positions never move, including in a paused or repeated draw.
+static void sheaves(const Game *g, float t) {
+    int bend = hookBend(g);
+    for (int side = -1; side <= 1; side += 2) {
+        float x = side * BARLEY_X;
+        if (!inView(x, BARLEY_Z, 2))
+            continue;
+        int left = side * g->reedWatch.rustle;
+        float step = left > 0 ? clamp((left - RUSTLE_TICKS + 51) / 45.f, 0, 1) : 0;
+        for (int i = 0; i < 18; i++) {
+            float a = 2.4f * i, r = .19f + .053f * i;
+            float dx = r * cosf(a), dz = r * sinf(a);
+            float wind = sinf(4 * t - dz + x);
+            float wave = bend == side ? .75f + .25f * sinf(t * 13 + side * dx * 2.5f) : 0;
+            float sway = .09f * wind - side * wave * .63f + step * dx * .57f;
+            float h = (.54f + .11f * sinf(19 * i + x)) * (1 - .54f * step);
+            V root = {x + dx, 0, BARLEY_Z + dz};
+            V stem = {root.x + sway * .36f, h, root.z + .07f * wind};
+            V ear = {root.x + sway, h + .21f - .11f * wave, stem.z + .04f};
+            tri((V){root.x - .05f, 0, root.z}, (V){root.x + .05f, 0, root.z}, stem, 0x838c3a);
+            tri((V){root.x, 0, root.z - .06f}, (V){root.x, 0, root.z + .06f}, stem, 0xb9a441);
+            limb(stem, ear, .048f, .023f, 3, wave ? 0xfff4bb : i % 3 ? 0xf4be59 : 0xd3892d);
+        }
+    }
+}
+
+// Tied to the hinge. The wind catches the two loose ends a beat apart.
+static void willowKnots(float t) {
+    for (int i = 0; i < 2; i++) {
+        V knot = {-1.94f, 1.31f - .26f * i, -10.54f};
+        for (int j = 0; j < 6; j++) {
+            float wave = sinf(t * 4 - .91f * j + 1.37f * i);
+            V tip = {knot.x - .193f, knot.y + wave * .045f, knot.z - .02f + .02f * wave};
+            float h = .078f - j * .009f;
+            quad((V){knot.x, knot.y - h, knot.z}, (V){knot.x, knot.y + h, knot.z},
+                 (V){tip.x, tip.y + h - .009f, tip.z}, (V){tip.x, tip.y - h + .009f, tip.z}, i ? LINEN : 0x60ddd4);
+            knot = tip;
+        }
+    }
+}
 void droveScene(const Game *g) {
     float t = g->poseTime * DT;
     unsigned k = g->p.drove;
@@ -290,6 +377,7 @@ void droveScene(const Game *g) {
             }
         }
     whistle(g, t);
+    sheaves(g, t);
     for (int i = 0; i < 14; ++i) {
         float x = i & 1 ? 9 : -9, z = -8 + i * 1.57f;
         if (inView(x, z, 1.1f)) {
@@ -302,6 +390,8 @@ void droveScene(const Game *g) {
         }
     }
     float angle = open ? 1.52f * clamp((FLOCK_TICKS - left) / 42.f, 0, 1) : 0;
+    if (inView(-2.54f, -10.56f, 1.8f))
+        willowKnots(t);
     liftArm(-side, 0);
     liftArm(side, angle);
     if (open)
