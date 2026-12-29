@@ -375,7 +375,8 @@ static void retryCrossing(Game *t, const CardIssue expected[], int i, Save befor
                        disk.palace == after.palace && disk.watchfire == after.watchfire && disk.wheel == after.wheel &&
                        disk.lid == after.lid && disk.drove == after.drove &&
                        disk.parcels == after.parcels && disk.picnic == after.picnic && disk.lateCart == after.lateCart &&
-                       disk.roadLamps == after.roadLamps &&
+                       disk.roadLamps == after.roadLamps && disk.turn == after.turn &&
+                       disk.gold == after.gold && disk.clock == after.clock &&
                        disk.whiteTrip == after.whiteTrip && disk.lastTrip == after.lastTrip &&
                        disk.area == after.area;
         const Save *kept = updated ? &after : &before;
@@ -389,7 +390,7 @@ static void retryCrossing(Game *t, const CardIssue expected[], int i, Save befor
                disk.lastTrip == kept->lastTrip && disk.wheel == kept->wheel &&
                disk.lid == kept->lid && disk.drove == kept->drove &&
                disk.parcels == kept->parcels && disk.picnic == kept->picnic && disk.lateCart == kept->lateCart && disk.convoy == kept->convoy &&
-               disk.roadLamps == kept->roadLamps &&
+               disk.roadLamps == kept->roadLamps && disk.turn == kept->turn &&
                disk.fish == kept->fish && disk.tea == kept->tea && disk.supper == kept->supper &&
                disk.cordial == kept->cordial && disk.herbs == kept->herbs &&
                disk.honey == kept->honey && disk.glass == kept->glass &&
@@ -685,6 +686,86 @@ static void parcelWrites(const CardIssue expected[]) {
         parcelInput(&t, (Cmd){.hit = DOWN});
     }
     printf("PASS both labels, press, fittings and sixteen payments across %d interrupted writes\n", runs);
+}
+
+// One survey per route. Interrupt the real action at each boundary,
+// including a trade where the map word does not change and the first
+// ride at dawn. Decode both before retry and after it.
+static void surveyWrites(const CardIssue expected[]) {
+    Game t;
+    init(&t);
+    t.slot = 2;
+    int n = 0;
+    for (int coach = 0; coach <= 1; ++coach) {
+        Save before = {.hp = 98, .gold = 38, .xp = 173, .flags = HEARD, .tracked = Q_BELL, .fish = 1,
+                       .lateCart = AVIS_SIGN | AVIS_HERE | AVIS_HOME | AVIS_NOTE | 42 * AVIS_CART,
+                       .roadLamps = NIGHT_RUN | LAMP_AGREED | TIN_CUP * AT_KETTLE | TIN_MITT * AT_BELLWATER};
+        if (coach) {
+            before.flags |= ARMED;
+            before.weapon = SWORD;
+        }
+        int steps[] = {TURN_WAYSIDE, TURN_TABLE, coach ? TURN_CHALLENGE : TURN_GLASS,
+                       coach ? -1 : TURN_GLASS, TURN_GOOSE, TURN_BELL, TURN_TABLE, TURN_BARROW, TURN_WAYSIDE};
+        for (int j = 0; j < 8 + coach; ++j) {
+            int site = steps[j];
+            if (site >= 0) {
+                before.area = sites[site].area;
+                before.x = sites[site].x;
+                before.z = sites[site].z;
+                if (site == TURN_WAYSIDE)
+                    before.x -= 1.6f;
+                else if (j == 4 || j == 5)
+                    before.z = TURN_ROAD_Z;
+                else
+                    before.z += site == TURN_GLASS || site == TURN_CHALLENGE ? -1.2f : 1.4f;
+            }
+            assert(valid(&before));
+            Save after = before;
+            for (int i = FULL; i <= DIRECTORY_SYNC; ++i) {
+                assert(writeSave(2, &before));
+                resume(&t, before);
+                if (site < 0) {
+                    assert(hostile(&t, SWIFT_FOE) && hostile(&t, SURE_FOE));
+                    t.enemy[SWIFT_FOE].hp = t.enemy[SURE_FOE].hp = 0;
+                    postHareWon(&t);
+                    assert(t.p.turn & STOPPED_HARES);
+                } else {
+                    assert(nearest(&t) == site);
+                    const char *say = turnVisit(&t, site);
+                    if (j == 4 || j == 5)
+                        assert(say && turnSigned(t.p.turn) == (j == 5));
+                    else {
+                        assert(!say && t.page == HAUL_PAGE);
+                        if (j == 3) {
+                            harePostInput(&t, LEFT);
+                            harePostInput(&t, UP);
+                            harePostInput(&t, RIGHT);
+                        }
+                        if ((j == 1 && coach) || (j == 6 && !coach) || j == 8)
+                            harePostInput(&t, DOWN);
+                        harePostInput(&t, A);
+                        if (j == 6) {
+                            assert(!t.save && t.haul.mode == TURN_SEAL);
+                            harePostInput(&t, A);
+                        }
+                    }
+                }
+                after = t.p;
+                assert(t.save && valid(&after) && after.tracked == Q_BELL);
+                assert(after.xp == 173 + (coach && j >= 3 ? 30 : 0) + (j >= 6 ? 80 : 0));
+                assert(after.gold == 38 - (j >= 7 ? coach ? 8 : 4 : 0));
+                assert(after.fish == (coach || j < 7) && after.supper == (!coach && j >= 7));
+                assert(after.glass == (coach && j >= 7) && completed(&after, Q_TURN) == (j >= 6));
+                retryCrossing(&t, expected, i, before, after);
+                Save disk;
+                assert(load(2, &disk) == SLOT_READY && disk.x == after.x && disk.z == after.z);
+                assert(disk.area == (j == 8 ? BELLWATER : HARES_TURN) && disk.turn == after.turn);
+                ++n;
+            }
+            before = after;
+        }
+    }
+    printf("PASS both surveys, final strikes, signatures, trades and coach across %d interrupted writes\n", n);
 }
 
 // Break every write at the two inns. The retry must keep one coherent
@@ -998,6 +1079,7 @@ static void palaceWrites(const CardIssue expected[], Save before, bool watch) {
         picnicWrites(expected);
         slateWrites(expected);
         lampWrites(expected);
+        surveyWrites(expected);
     }
 }
 

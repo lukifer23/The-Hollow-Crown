@@ -46,6 +46,8 @@ static void crossFair(Game *g, Neighbor *n, bool place) {
 
 void updateNeighbors(Game *g, bool place) {
     bustle(g, place);
+    if (g->p.area == HARES_TURN)
+        walkTheLine(g, place);
     if (g->p.area==WEIGH_HOUSE)
         maudTick(g,place);
     const Save *p = &g->p;

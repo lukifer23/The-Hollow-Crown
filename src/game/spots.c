@@ -13,6 +13,8 @@ bool routed(int area) {
 }
 // What stands there today, whether or not anybody is near it.
 bool siteStands(const Game *g, int i) {
+    if (i >= TURN_WAYSIDE && i <= TURN_BARROW)
+        return turnStops(&g->p, i) && !rowing(g);
     if (i == KETTLE_LIGHT || i == BELLWATER_LIGHT)
         return lightOpen(&g->p) && !rowing(g);
     if (i == SOUP_CART)
@@ -161,6 +163,10 @@ static int firstDoor(int from, int to) {
 // The next area through a door. Of everywhere that door is on the way to, it's
 // the one that nowhere else has to go back through.
 int wayTo(int site) {
+    if (site == TURN_WAYSIDE || site == TURN_RIVERSIDE)
+        return HARES_TURN;
+    if (site == TURN_HOME || site == TURN_FALLS)
+        return site == TURN_HOME ? FIELD : BELLWATER;
     if (site == SLATE_ARCH || site == SLATE_EXIT)
         return site == SLATE_ARCH ? TOLL_CUT : FIELD;
     if (site == DROVE_SIGN || site == DROVE_OUT)

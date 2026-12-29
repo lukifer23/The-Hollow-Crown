@@ -513,6 +513,7 @@ static void (*const checks[])(void) = {
     buttonChecks,
     slateChecks,
     lampChecks,
+    postRoadChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -1042,6 +1043,28 @@ int main(int argc, char **argv) {
         assert(s.lateCart == 0xa855 && completed(&s, Q_LAST_CART) && !completed(&s, Q_RUFUS));
         assert(lightKnown(&s, TIN_LOAF) && !lightKnown(&s, TIN_PAIR));
         assert(windowSign(s.roadLamps, 0) == TIN_LOAF && lightChapter(&s)->task.site == BELLWATER_LIGHT);
+        return 0;
+    } else if (!strcmp(argv[2], "fromLamps")) {
+        Save s;
+        assert(load(0, &s) == SLOT_READY && valid(&s) && s.xp == 230 && !s.gold && !s.turn);
+        assert(s.tracked == Q_RUFUS && completed(&s, Q_RUFUS) && completed(&s, Q_LAST_CART));
+        assert(turnOpen(&s) && !completed(&s, Q_TURN) && turnTask(&s, Q_TURN)->site == TURN_WAYSIDE);
+        assert(writeSave(0, &s));
+        resume(&g, s);
+        // Start one step from the milestone. The full controller journey
+        // also walks here from the camp and tries both gates.
+        enter(&g, FIELD, WAYSIDE_X - 1.6f, WAYSIDE_Z);
+        step(&g, (Cmd){0});
+        assert(nearest(&g) == TURN_WAYSIDE);
+        step(&g, (Cmd){.hit = A});
+        assert(g.page == HAUL_PAGE && g.haul.mode == TURN_ENTRY);
+        step(&g, (Cmd){.hit = A});
+        assert(g.page == PLAY && g.save && g.p.turn == TURN_HERE && g.p.area == HARES_TURN);
+        assert(writeSave(0, &g.p));
+        Save back;
+        assert(load(0, &back) == SLOT_READY && valid(&back) && back.lateCart == s.lateCart &&
+               back.roadLamps == s.roadLamps && back.turn == TURN_HERE && back.tracked == Q_TURN &&
+               back.xp == s.xp && !completed(&back, Q_TURN) && turnChapter(&back)->task.site == TURN_TABLE);
         return 0;
     } else if (!strcmp(argv[2], "fromSupper")) {
         Save s;

@@ -338,6 +338,7 @@ void parlorWalk(void) {
     assert(g.p.parlors & SOCKS_PAIRED);
     says(PARLOR_AGAIN + 1, "Slosh", NULL);
     outAgain(1);
+    mark("sockBank");
     // Nobody's in at Blackroot until there's a light in the window. Four rides on a leaf.
     toBlackroot();
     strollTo(OLD_TREE);

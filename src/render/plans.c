@@ -1772,6 +1772,27 @@ void underMap(Game *g) {
                 line = what[order[i]];
         break;
     }
+    case HARES_TURN: {
+        unsigned k = p->turn;
+        rect(mx(-TURN_GATE_X), my(TURN_ROAD_Z) - 4, mx(TURN_GATE_X) - mx(-TURN_GATE_X), 9, MUTED, 255);
+        for (int side = -1; side <= 1; side += 2)
+            icon(mx(side * LANTERN_X) - 10, my(LANTERN_Z) - 10, 20, I_LAMP, GOLD);
+        rect(mx(-17), my(HARE_LINE) - 1, mx(17) - mx(-17), 3, GOLD, 255);
+        source(TURN_GLASS, k & SET_GLASS ? I_CHECK : I_SPARK, TEAL);
+        source(TURN_CHALLENGE, k & STOPPED_HARES ? I_CHECK : I_SHIELD, k & STOPPED_HARES ? TEAL : RUST);
+        source(TURN_TABLE, I_BOOK, CREAM);
+        if (k & PUBLIC_WAY)
+            source(TURN_BARROW, k & DRY_WALK ? I_HEART : I_SPARK, TEAL);
+        source(TURN_GOOSE, k & GOOSE_PRINT ? I_CHECK : I_BOOK, GOLD);
+        source(TURN_BELL, k & POST_BELL_PRINT ? I_CHECK : I_BOOK, GOLD);
+        line = k & MAIL_COACH ? "Both gates open. Coach by day. Glass at the cart." :
+               k & DRY_WALK ? "Both gates open. Bring trout to the supper pot." :
+               turnSigned(k) ? "Take both prints to the table at the south end." :
+               turnSurveyed(k) ? "West to the goose. East to the bell. Press A." :
+               k & TURN_WITNESS ? "Mirrors on the left. Optional fight past gold." :
+                                  "Ask at the table to the south. Stay this side of gold.";
+        break;
+    }
     case TOLL_CUT:
         for (int side = -1; side <= 1; side += 2)
             rect(mx(side * SLATE_POST_X) - 7, my(SLATE_POST_Z) - 7, 14, 14, MUTED, 255);
@@ -2162,7 +2183,21 @@ void underMap(Game *g) {
                        : "Look for a spark on this plan. Use the brass tube there.";
     }
     MapExit way = mapExit(p->area);
-    if (p->area == TIDE_GLASS || p->area == EMBER_RISE) {
+    if (p->area == HARES_TURN) {
+        int gate = postRoadBack(p)->site;
+        if ((p->turn & PUBLIC_WAY) && !g->far.look) {
+            int next = goal(g)->site;
+            if (next == TURN_HOME || next == TURN_FALLS)
+                gate = next;
+        }
+        way = (MapExit){gate, gate == TURN_FALLS ? "East gate" : "West gate"};
+        for (int i = TURN_HOME; i <= TURN_FALLS; ++i) {
+            bool open = i == way.site || (p->turn & PUBLIC_WAY);
+            rect(mx(sites[i].x) - 4, my(TURN_ROAD_Z) - 13, 8, 26, open ? TEAL : RUST, 255);
+            if (!open)
+                rect(mx(sites[i].x) - 9, my(TURN_ROAD_Z) - 3, 18, 6, CREAM, 255);
+        }
+    } else if (p->area == TIDE_GLASS || p->area == EMBER_RISE) {
         int d = p->area == TIDE_GLASS ? TIDE_OUT : RISE_OUT;
         rect(mx(sites[d].x) - 5, my(sites[d].z) - 14, 10, 28, TEAL, 255);
     } else if (p->area == BIG_ROOM) { // One each side

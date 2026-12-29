@@ -453,6 +453,8 @@ void room(int a) {
         sunStore();
     else if (a == BAD_WINTER)
         badWinterRoom();
+    else if (a == HARES_TURN)
+        postHills();
     else if (a == TOLL_CUT)
         slateRoom();
     else if (a == TOOTH_GAP)

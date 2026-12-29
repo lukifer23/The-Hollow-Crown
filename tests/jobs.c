@@ -469,6 +469,25 @@ static void everySlip(void) {
             if (a == KITE_SEA || a == to || (!routed(a) && a != INN && a != HOME))
                 continue;
             v.p.area = a;
+            if (a == HARES_TURN) {
+                // No shortcut across an unsigned road, from either side.
+                Save beforePost = v.p;
+                for (int east = 0; east < 2; ++east) {
+                    postVisitFixture(&v.p, east, false);
+                    int gate = east ? TURN_FALLS : TURN_HOME;
+                    assert(goal(&v)->site == gate && workTask(&v, j->kind)->site == gate);
+                }
+                postVisitFixture(&v.p, true, true);
+                int gate = roadTo(HARES_TURN, to)->site;
+                if (goal(&v)->site != gate || workTask(&v, j->kind)->site != gate) {
+                    fprintf(stderr, "Open road to %s (%s) should use %s. Needle %s. Slip %s.\n",
+                            j->title, places[to].name, sites[gate].name, goal(&v)->goal, workTask(&v, j->kind)->goal);
+                    abort();
+                }
+                assert(liveSite(&v, gate).area == a);
+                v.p = beforePost;
+                continue;
+            }
             const Task *first = goal(&v);
             if (!first || first->site < 0 || liveSite(&v, first->site).area != a ||
                 first->site != workTask(&v, j->kind)->site) {

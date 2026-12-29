@@ -438,6 +438,12 @@ Soundscape listenTo(const Game *g) {
         s.water = .34f + .12f * clamp((p->z + 12) / 20, 0, 1);
         s.birds = .4f;
         s.wind = .05f;
+    } else if (a == HARES_TURN) {
+        s.theme = inDanger(p) ? M_TIPTOE : M_GULLY;
+        s.wind = .27f;
+        s.birds = .15f;
+        if (p->turn & DRY_WALK)
+            s.fire = .34f * nearSound(p, 6, -11.45f, 5);
     } else if (a == TOLL_CUT) {
         s.theme = cartsHome(p->lateCart) == NIGHT_CARTS ? M_GULLY : M_TIPTOE;
         s.wind = .54f;

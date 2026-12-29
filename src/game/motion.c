@@ -279,13 +279,13 @@ float targetHeight(int kind) {
         [CANDLEWICK] = .45f,       [CHANDELIER] = 1.8f,
         [DUST_FLUFF] = .45f, [DUST_BUNNY] = 1.8f,
         [PSST] = .45f, [SHUSH] = 1.8f,
-        [WATTLE] = 1.17f, [SOWER] = 1.32f, [BILLHOOK] = .89f, [TOLL_RAM] = .98f, [TOLL_BELL] = 1.34f};
+        [WATTLE] = 1.17f, [SOWER] = 1.32f, [BILLHOOK] = .89f, [TOLL_RAM] = .98f, [TOLL_BELL] = 1.34f, [BRASS_HARE] = .96f};
     _Static_assert(COUNT(center) == SPECIES, "body centers");
     return center[kind];
 }
 
 int frameOpponent(const Game *g) {
-    if ((g->p.area == TOOTH_GAP || g->p.area == TOLL_CUT) && !inDanger(&g->p))
+    if ((g->p.area == TOOTH_GAP || g->p.area == TOLL_CUT || g->p.area == HARES_TURN) && !inDanger(&g->p))
         return -1;
     int id = g->fight.focus;
     if (hostile(g, id))

@@ -1295,7 +1295,7 @@ red_house = house_views + ("malkaPoints armOfBrass useYourCuff restHere goldenVa
                            "winterGate beetleBoots orchardInWinter allEightyThree "
                            "bucketBill readTheRut aWheelAhead allEightyFour supperBill anotherDuck "
                            "billWest oneKnock placeRemembered underCanvas allEightyFive "
-                           "loudNight allEightySix allEightySeven allEightyEight allEightyNine allNinety allNinetyOne breakfastTin fourSmallSignatures returningPartner awayFromThePress twoByRight guardDuty catchOar lateCoat nextToCinder lookingBackHome coldHere lightHere "
+                           "loudNight allEightySix allEightySeven allEightyEight allEightyNine allNinety allNinetyOne allNinetyTwo olwensDoor breakfastTin fourSmallSignatures returningPartner awayFromThePress twoByRight guardDuty catchOar lateCoat nextToCinder lookingBackHome coldHere lightHere "
                            "lightAndSeed springHere sixFingers takeALook").split()
 walk_views = relay_views + ("queenOnTheWalk circleInThePane keeperOfTheLastFire herBareHand unlitPane "
                             "lightTheLoft boyAtTheSill whoseHouse fromTheAbbey showThePipe countAgain "
@@ -2860,7 +2860,9 @@ least(band,"quaver",(160,60,420,290),lambda r,g,b:r>110 and b>140 and g<110 and 
 least(band,"concert",(140,20,520,240),roof,900)
 assert ImageChops.difference(band["emptyChairs"].crop((180,150,440,280)),band["concert"].crop((180,150,440,280))).getbbox()
 print("PASS a bandstand, eight colored notes and one concert")
-parlor = capture(("whiteWindmill","mouseScale","sockMill","sockPairs","tinyBites","lutesHum","greenFrog","ownBook","nipShows","bucketSwap","knockHouse"), width=high_width, route="build/eightdoors.txt", index="build/eightdoors-points.txt", verify=True)
+parlor = capture(("whiteWindmill","mouseScale","sockMill","sockPairs","sockBank","tinyBites","lutesHum","greenFrog","ownBook","nipShows","bucketSwap","knockHouse"), width=high_width, route="build/eightdoors.txt", index="build/eightdoors-points.txt", verify=True)
+# The blue door used to blank the entire bank after stepping outside.
+least(parlor, "sockBank", (28,332,527,390), lambda r,g,b: g-r > 15 and g > b, 14000)
 bucket, brass = lambda r,g,b:r>170 and g<110 and b<90 and r-g>90, lambda r,g,b:r>170 and g>120 and b<110
 least(parlor,"nipShows",(0,150,640,330),bucket,5500) # Three buckets, and one of them's in the air
 least(parlor,"bucketSwap",(0,150,640,330),bucket,5500)
@@ -4312,6 +4314,65 @@ def tin_light(r, g, b):
     return r > 244 and 214 <= g <= 245 and 139 < b < 205
 
 
+def check_survey(walk, ride, trip):
+    def enamel(r, g, b):
+        return r > 225 and g > 220 and b > 166 and r > b + 20
+
+    def shut(r, g, b):
+        return r > 220 and 89 < g < 181 and b < 118
+
+    def mint(r, g, b):
+        return g > 181 and b > 158 and r < g - 42
+
+    def blue_wheel(r, g, b):
+        return b > 78 and g > 63 and b > r + 42 and g > r + 32
+
+    def blue_coat(r, g, b):
+        return b > 73 and b > r * 1.6 and b > g + 17
+
+    def hare_red(r, g, b):
+        return r > 63 and r > 1.82 * g and b > g + 6
+
+    # Raised ears on both approaches. The barred end of each map
+    # must become a usable gate, even with the story pin elsewhere.
+    least(walk, "postBySupper", (247, 48, 315, 102), enamel, 820)
+    least(ride, "postByWater", (247, 60, 315, 114), enamel, 830)
+    least(walk, "westPlan", (337, 272, 348, 303), shut, 118)
+    least(ride, "eastPlan", (39, 272, 49, 303), shut, 118)
+    least(walk, "westOpened", (332, 266, 352, 306), mint, 146)
+    least(ride, "eastOpened", (34, 266, 55, 303), mint, 108)
+    # Crank focus, a requested hint, and safe controls before committing.
+    least(walk, "mapInACoat", (44, 80, 186, 176), white_line, 900)
+    least(walk, "theSkyToday", (46, 174, 217, 265), new_metal, 3100)
+    least(walk, "turnItLeft", (170, 358, 476, 394), white_line, 535)
+    least(walk, "trueToSky", (426, 174, 596, 266), new_metal, 3600)
+    least(walk, "leaveThemAsleep", (150, 210, 577, 268), white_line, 1820)
+    least(walk, "readTheTerms", (94, 350, 543, 395), shut, 1200)
+    least(ride, "coachTerms", (94, 350, 543, 395), shut, 1200)
+    least(ride, "twoRunners", (139, 210, 594, 267), white_line, 2000)
+    # Lit anchor, warning, opening and subsequent call to hold again.
+    # Both runners stay visible as they change places.
+    least(ride, "heldByLight", (421, 156, 574, 353), mint, 1220)
+    least(ride, "hareSpring", (251, 12, 392, 38), new_metal, 340)
+    least(ride, "oneChance", (155, 426, 480, 455), new_metal, 607)
+    least(ride, "changingPlaces", (133, 423, 490, 453), new_metal, 1040)
+    least(ride, "changingPlaces", (462, 142, 535, 245), blue_wheel, 312)
+    least(ride, "changingPlaces", (286, 148, 341, 242), hare_red, 557)
+    # Corin's load moves across the open road. Olwen's sleeve passes
+    # the pot in the other direction under the new roof.
+    least(ride, "glassOnWheels", (90, 205, 192, 240), blue_wheel, 2860)
+    least(ride, "turningSpokes", (163, 206, 259, 242), blue_wheel, 2980)
+    least(walk, "coveredWay", (59, 102, 596, 162), blue_wheel, 14600)
+    least(walk, "postOnTheMove", (154, 219, 219, 278), blue_coat, 680)
+    least(walk, "aLetterAhead", (75, 214, 125, 276), blue_coat, 504)
+    # The older traveler gets a different signature and a new last page.
+    least(trip, "allNinetyTwo", (83, 306, 304, 338), new_metal, 775)
+    least(trip, "olwensDoor", (118, 359, 565, 391), new_metal, 1100)
+    assert trip["allNinetyTwo"].tobytes() != trip["allNinetyOne"].tobytes()
+    assert trip["olwensDoor"].crop((50, 352, 588, 391)).tobytes() != walk["olwensDoor"].crop((50, 352, 588, 391)).tobytes()
+    print("PASS both gates, mirror controls, two mechanical hares, signed traffic and the 92nd story")
+
+
 def check_lamps(west, east, guests, trip):
     # Both saved signs show up on the actual roadside, with a clear
     # driver, traveler and doorway after stepping off or reloading.
@@ -4334,7 +4395,7 @@ def check_lamps(west, east, guests, trip):
     least(trip, "breakfastTin", (273, 149, 363, 242), white_line, 2420)
     least(trip, "allNinetyOne", (83, 306, 253, 338), new_metal, 548)
     assert trip["allNinetyOne"].tobytes() != trip["allNinety"].tobytes()
-    print("PASS both lamps, the night cart, Dinah at the inn and all 91 stories")
+    print("PASS both lamps, the night cart, Dinah at the inn and the 91st story")
 
 
 def check_slate(roof, guard, trip):
@@ -4528,6 +4589,18 @@ east_lamp = capture("canWait keptYourTin workShield oldHouse lateBench changedMi
                     route="build/nightride.txt", index="build/nightride-points.txt", width=low_width, verify=True)
 visiting = capture("aThirdClick openHouse dinahsSeat".split(),
                    route="build/dinah.txt", index="build/dinah-points.txt", width=low_width, verify=True)
+walk_post = capture(("postBySupper mapInACoat westApproach thePointer westPlan postOnFoot "
+                     "theSkyToday turnItLeft trueToSky gooseLine lastBellPrint twoWaysHome "
+                     "readTheTerms olwensDoor coveredWay supplied westOpened weatherproof "
+                     "postOnTheMove leaveThemAsleep aLetterAhead").split(),
+                    route="build/turnglass.txt", index="build/turnglass-points.txt", width=low_width, verify=True)
+ride_post = capture(("postByWater eastApproach theClapper eastPlan coachDriver twoRunners "
+                     "heldByLight hareSpring oneChance changingPlaces brassAtRest clapperLine "
+                     "lastGoosePrint fastEnough coachTerms corinsLetter newRoad glassPrice "
+                     "eastOpened rideWithPost corinByDay windowDelivery glassOnWheels "
+                     "turningSpokes").split(),
+                    route="build/turnbell.txt", index="build/turnbell-points.txt", width=low_width, verify=True)
+check_survey(walk_post, ride_post, red_rail)
 check_lamps(west_lamp, east_lamp, visiting, red_rail)
 check_slate(under_roof, toll_guard, red_rail)
 check_schoolyard(school_boat, in_rain, red_rail, wild)

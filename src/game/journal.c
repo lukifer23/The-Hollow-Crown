@@ -54,6 +54,7 @@ const char *questTitle(int i) {
         [Q_TEETH] = "The Tooth Gate",
         [Q_DRIVER] = "The Driver's Supper",
         [Q_ADDRESS] = "What the Bees Ordered",
+        [Q_TURN] = "The Long Way Home",
         [Q_RUFUS] = "A Light for Rufus",
         [Q_LAST_CART] = "The Last Cart",
         [Q_BUTTON] = "The Button Ferry",
@@ -91,6 +92,19 @@ static const Task tieBoat = {0, ROW_BOAT, "Tie up by the boards"};
 
 static const Task retreat = {0, EXIT, "Climb to daylight"};
 
+static const Task *throughTurn(const Game *g, int quest) {
+    const Save *p = &g->p;
+    const Task *local = turnTask(p, quest);
+    if (local)
+        return local;
+    // One exit until signed. Afterwards, a different active story
+    // takes the gate on its way. Leave the selected story alone.
+    int area;
+    if ((p->turn & PUBLIC_WAY) && quest != Q_TURN && journeysEnd(g, quest, &area) && area != HARES_TURN)
+        return roadTo(HARES_TURN, area);
+    return postRoadBack(p);
+}
+
 static const Task *storyStep(const Game *g, int quest) {
 
     static const Task stones[] = {{0, MOON, "Read the three stones"},
@@ -103,6 +117,8 @@ static const Task *storyStep(const Game *g, int quest) {
     const Save *p = &g->p;
     // Off the lane, keep other stories on the way back to town. Only an
     // unfinished local errand may lead to a pipe or a gate in the pasture.
+    if (p->area == HARES_TURN)
+        return throughTurn(g, quest);
     if (p->area == TOLL_CUT) {
         const Task *here = slateTask(p, quest);
         return here ? here : roadTo(TOLL_CUT, FIELD);
@@ -377,6 +393,20 @@ int nextQuest(const Save *p, int current) {
     }
     return -1;
 }
+// Work slips, visitors and world pins can request the far gate.
+// Until the map is signed, leave by the gate we came through.
+static const Task *openGate(const Save *p, const Task *task) {
+    if (p->area == HARES_TURN && !(p->turn & PUBLIC_WAY) &&
+        (task->site == TURN_HOME || task->site == TURN_FALLS))
+        return postRoadBack(p);
+    return task;
+}
+
+const Task *workTask(const Game *g, int slot) {
+    const Task *way = wardensWay(g->p.area, workArea(g, slot));
+    return way ? openGate(&g->p, way) : jobTask(g, slot);
+}
+
 static const Task *errand(const Game *g) {
     static const Task pinned = {0, -4, "Reach the marked place"};
     if (runningCourse(g->p.riding))
@@ -465,13 +495,17 @@ static const Task *errand(const Game *g) {
     return questStep(g, g->p.tracked);
 }
 const Task *goal(const Game *g) {
-    const Task *task = performing(g, errand(g));
+    const Task *task = openGate(&g->p, performing(g, errand(g)));
     if (rowing(g) && !lakeWithin(g, task->site))
         return &tieBoat;
     return overWater(&g->p, task);
 }
 const char *hintFor(const Game *g, int quest) {
     const Save *p = &g->p;
+    if (p->area == HARES_TURN)
+        return turnTask(p, quest) ? turnHint(p, quest) :
+               throughTurn(g, quest)->site == TURN_FALLS ? "At the east gate, press A for Bellwater." :
+                                                           "At the west gate, press A for Brindlewick.";
     if (p->area == TOLL_CUT)
         return slateTask(p, quest) ? slateHint(p, quest) :
             "Behind the gold line, press A under the arch for Brindlewick.";

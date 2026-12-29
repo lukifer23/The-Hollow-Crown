@@ -135,6 +135,8 @@ void strike(Game *g, int n, int id, int amount) {
         return;
     if (hollowFoe(n) && !(amount = hollowBlow(g, n, amount)))
         return;
+    if (hareFoe(n) && !(amount = postHareBlow(g, n, amount)))
+        return;
     if (slateFoe(n) && !(amount = slateBlow(g, n, id, amount)))
         return;
     if (watchFoe(n) && !(amount = watchBlow(g, n, id, amount)))
@@ -227,6 +229,10 @@ void strike(Game *g, int n, int id, int amount) {
     }
     if (winterFoe(n)) {
         winterWon(g, n);
+        return;
+    }
+    if (hareFoe(n)) {
+        postHareWon(g);
         return;
     }
     if (slateFoe(n)) {
@@ -723,6 +729,8 @@ bool combat(Game *g, Cmd c) {
     else if (!g->shield && f->brace)
         f->brace--;
     projectiles(g);
+    if (p->area == HARES_TURN)
+        haresTick(g);
     if (p->area == TOLL_CUT)
         patrolTick(g);
     if (p->area == TOOTH_GAP)
@@ -771,7 +779,7 @@ bool combat(Game *g, Cmd c) {
         populate(g);
         g->mana = g->energy = 100;
         updateCamera(g, true);
-        note(g, "Safe by the lamp. Nothing lost.");
+        note(g, p->area == HARES_TURN ? "Safe by the table. Map kept." : "Safe by the lamp. Nothing lost.");
         return false;
     }
     p->area = FIELD;

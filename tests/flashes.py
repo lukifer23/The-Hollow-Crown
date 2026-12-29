@@ -33,6 +33,14 @@ pins = {
     "lampglass": [("byMarn", 0, "Hearthvale"), ("hettiesTurn", 0, "Bellwater Falls"),
                   ("holdingLight", 0, "Hearthvale")],
     "nightride": [("lateBench", 0, "Bellwater Falls")],
+    # Mill door in front of the wall, just after the paired socks.
+    "eightdoors": [("sockBank", -7, "Bellwater Falls")],
+    # Check a moving witness and coach as well as both runners and the warning.
+    "turnglass": [("postBySupper", 0, "Hearthvale"), ("gooseLine", 0, "Hares' Turn"),
+                  ("postOnTheMove", 0, "Hares' Turn")],
+    "turnbell": [("postByWater", 0, "Bellwater Falls"), ("heldByLight", 0, "Hares' Turn"),
+                 ("hareSpring", 0, "Hares' Turn"), ("changingPlaces", 0, "Hares' Turn"),
+                 ("glassOnWheels", 0, "Hares' Turn")],
     # The flag from the path, then the rope, button and spray in motion.
     "plimsoll": [("byTheFlag", 0, "Hearthvale"), ("halfway", 0, "Hearthvale")],
     "cloudcup": [("riverDrop", 0, "Hearthvale"), ("rainBoat", 0, "Hearthvale")],

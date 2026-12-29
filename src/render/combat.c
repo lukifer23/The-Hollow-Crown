@@ -1,4 +1,5 @@
 #include "interface.h"
+#include "dungeon.h"
 #include "roster.h"
 #include <string.h>
 #include "rig.h"
@@ -45,6 +46,23 @@ static void warning(int area, const Enemy *e, int kind, int mode) {
             }
             prev = next;
         }
+        return;
+    }
+    if (kind == BRASS_HARE) {
+        // A landing mark and two broken lines. The leap is committed.
+        float l = dist(e->last.x - e->x, e->last.z - e->z);
+        float dx = sinf(e->aim), dz = cosf(e->aim);
+        for (int side = -1; side <= 1; side += 2) {
+            for (float s = near; s < l; s += .93f) {
+                float x = e->x + s * dx + side * .97f * dz;
+                float z = e->z + s * dz - side * .97f * dx;
+                float k = fminf(.73f, l - s);
+                quad((V){x, .086f, z}, (V){x + .11f * dz, .086f, z - .11f * dx},
+                     (V){x + .11f * dz + k * dx, .086f, z - .11f * dx + k * dz},
+                     (V){x + k * dx, .086f, z + k * dz}, c);
+            }
+        }
+        dais(e->last.x, .089f, e->last.z, 1.08f, .16f, 18, c);
         return;
     }
     if (kind == TOLL_RAM) {
@@ -639,6 +657,16 @@ void danger(const Game *g) {
                           : e->wind
                               ? (def->kind == LANTERN_MOTH || def->kind == WISP ? "Move sideways!" : "Dodge or guard!")
                               : def->name;
+    if (hareFoe(id)) {
+        const HareWatch *t = &g->hares;
+        message = t->phase == HARE_CROSS ? "Hares turning" :
+                  t->phase == HARE_AIM ? "Spring!   L1" :
+                  t->phase == HARE_DASH ? "Guard now!" :
+                  hareVulnerable(g, t->runner) ?
+                      (t->runner == SWIFT_FOE ? "Hit Swift" : "Hit Sure") :
+                  t->anchor || !hostile(g, SWIFT_FOE) || !hostile(g, SURE_FOE) ? "Face the hare" :
+                  t->hold ? "Hold on!" : "L1 on a light";
+    }
     if (id == BELL_FOE && e->wind)
         message = e->move ? "Bell!   Strike now" : "Ring!   Jump";
     if (id == RAM_FOE) {

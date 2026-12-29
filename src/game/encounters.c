@@ -147,6 +147,8 @@ const Encounter encounters[] = {
     [HUSH_FOES] = {"Psst", PSST, DARK_BIT, 3.6f, 8, 14, 0, 0, 0, 0},
     [HUSH_FOES + 1] = {"Psst", PSST, DARK_BIT, -9, 13, 14, 0, 0, 0, 0},
     [HUSH_FOES + 2] = {"Psst", PSST, DARK_BIT, 9, 16, 14, 0, 0, 0, 0},
+    [SWIFT_FOE] = {"Swift", BRASS_HARE, HARES_TURN, -LANTERN_X, POST_HILL, 46, 0, 0, 0, 0},
+    [SURE_FOE] = {"Sure", BRASS_HARE, HARES_TURN, LANTERN_X, POST_HILL, 54, 0, 0, 0, 0},
     [RAM_FOE] = {"Gate ram", TOLL_RAM, TOLL_CUT, -SLATE_POST_X, 6.85f, 82, 0, 0, 0, 0},
     [BELL_FOE] = {"Toll bell", TOLL_BELL, TOLL_CUT, 1.95f, -3.15f, 48, 0, 0, 0, 0},
     [WATTLE_FOE] = {"Wattle", WATTLE, TOOTH_GAP, 0, -.7f, 88, 0, 0, 0, 0},
@@ -209,6 +211,7 @@ const Species species[] = {
     [DUST_FLUFF] = {2.1f, 6, 9, .5f, 1.5f, 48, 80, 4, 0},
     [DUST_BUNNY] = {1.9f, 11, 15, 1.2f, 3.5f, 64, 92, 12, MASSIVE},
     [PSST] = {2.1f, 6, 9, .5f, 1.5f, 48, 80, 4, 0},
+    [BRASS_HARE] = {5.6f, 20, 46, .52f, 13, 69, HARE_BREATH, 17, TALL | ROOTED},
     [TOLL_RAM] = {3.4f, 18, 44, .74f, 15, SLATE_WIND, 98, 22, ROOTED | TALL},
     [TOLL_BELL] = {2.1f, 16, 44, .49f, 12, 102, 96, 10, TALL},
     [WATTLE] = {2.86f, 16, 34, .69f, 2.86f, 60, 76, 16, TALL},
@@ -249,6 +252,7 @@ void populate(Game *g) {
     wakeHush(g);
     wakeWatch(g);
     wakePatrol(g);
+    windHares(g);
 }
 bool hostile(const Game *g, int n) {
     return (unsigned)n < ENCOUNTERS && g->enemy[n].hp > 0 && !g->enemy[n].under && encounters[n].area == g->p.area &&
@@ -372,6 +376,8 @@ static void recoil(Game *g, int n) {
     e->stagger = 0;
     // A shove is movement too. In particular a strike from behind
     // must not leave an iron shepherd in the flock's refuge.
+    if (hareFoe(n) && next.z < HARE_LINE + r)
+        return;
     if (slateFoe(n) && next.z < SLATE_LINE + r)
         return;
     if (watchFoe(n) && next.z < DROVE_LINE + r)
@@ -435,6 +441,8 @@ void advanceEnemy(Game *g, int n) {
         cord->chill -= cord->chill > 0;
         return;
     }
+    if (hareFoe(n))
+        return; // haresTick moves the pair together
     if (g->enemy[n].stagger)
         recoil(g, n);
     if (slateFoe(n)) {

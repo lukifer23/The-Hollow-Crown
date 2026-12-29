@@ -131,6 +131,10 @@ const char *lightAtTable(const Save *p) {
     unsigned k = p->lateCart, r = p->roadLamps;
     if (dinahVisiting(p))
         return "Avis pats the empty place. 'Dinah's at the inn in Bellwater. Hettie sent a note. Needs her for something small and round.'";
+    if (p->turn & DRY_WALK)
+        return "Avis sets a place for Corin. 'He cooks all night under that roof. Somebody ought to cook for him.'";
+    if (p->turn & MAIL_COACH)
+        return "Avis turns a glass over in her hands. 'Olwen made it out of a cracked window. It still lets the light in.'";
     if (r & NIGHT_RUN)
         return passengerRoute(k, 2) == VIA_GUARD
             ? "Avis has marked out a ring of white stones. 'Just like yours. Even in fog he can see where to pull in. Stay for supper?'"
@@ -165,6 +169,12 @@ const char *lightVoice(const Save *p, int east) {
     }
     if (!(r & NIGHT_RUN) && (r & LAMP_DAWN))
         return "The first bird's been and gone. I've kept your place on the box. We'll try again at dark.";
+    if (p->turn & MAIL_COACH)
+        return east ? "Corin brings the glass by day. I take the empty crates back. They rattle like a coach full of bones."
+                    : "That day coach is quick. I still take the slow ones. They tell the best stories.";
+    if (p->turn & DRY_WALK)
+        return east ? "Smell that? Corin's supper. I stop under the roof for a bowl on the way home."
+                    : "Olwen sewed this patch. Same stuff as the roof at Hares' Turn. I'm dry on one shoulder.";
     if (r & NIGHT_RUN)
         return east ? "Two for the mill and a basket that makes a little mewing noise. Coming?"
                     : "The last passenger went to sleep. Took her right to her own door. Mind the blanket.";

@@ -171,7 +171,65 @@ bool inFurnace(int a) {
 bool inAbbey(int a) {
     return a >= KILN_YARD && a <= SOUNDING_WELL;
 }
+const Task *wardensWay(int from, int to) {
+    static const Task west = {0, MARCH_OUT, "Back to Owlhold"};
+    static const Task east = {0, MARCH_DOOR, "Through the east doors"};
+    static const Task south = {0, HOLD_OUT, "Back to Bellbough"};
+    static const Task fort = {0, HOLD_DOOR, "East to Owlhold"};
+    static const Task down = {0, CHOIR_STEPS, "Down the red steps"};
+    static const Task up = {0, CHOIR_OUT, "Back up the red steps"};
+    static const Task stairs = {0, CRYPT_OUT, "Back up to the choir"};
+    if (from == to)
+        return NULL;
+    if (from == CRYPT)
+        return &stairs;
+    if (from == CHOIR)
+        return &up;
+    if (from == MARCH)
+        return to == CHOIR ? &down : &west;
+    // A map pin in the practice yard uses the west door. The east
+    // doors lead to the March, and the south door back to Bellbough.
+    if (from == OWLHOLD && to == DRILL_YARD)
+        return roadTo(from, to);
+    if (from == OWLHOLD)
+        return to == MARCH || to == CHOIR ? &east : &south;
+    if (to != MARCH && to != OWLHOLD && to != CHOIR)
+        return roadTo(from, to);
+    return from == BELLBOUGH ? &fort : roadTo(from, BELLBOUGH);
+}
+
+// The one route finder, with the choir's own stairs put in at both ends.
+const Task *areaWay(int from, int to) {
+    static const Task crypt = {0, CRYPT_DOOR, "The red sign in the choir"};
+    static const Task steps = {0, CHOIR_STEPS, "Down the red steps"};
+    if (to == CRYPT && from != CRYPT) {
+        if (from == CHOIR)
+            return &crypt;
+        if (from == MARCH)
+            return &steps;
+        to = CHOIR;
+    }
+    return wardensWay(from, to);
+}
+
 const Task *roadTo(int from, int to) {
+    static const Task postEntry[] = {{0, TURN_WAYSIDE, "Old post by the bowls"},
+                                {0, TURN_RIVERSIDE, "Post west of the bridge"}};
+    // The old road parallels the east road. Use the existing first
+    // step including the rooms behind Bellwater and the choir stairs.
+    // Compare from the village so neither lookup re-enters this road.
+    if (from == HARES_TURN && to != HARES_TURN) {
+        static const Task turnGate[] = {{0, TURN_HOME, "West to Brindlewick"},
+                                       {0, TURN_FALLS, "East to Bellwater"}};
+        const Task *firstStep = to == FIELD ? NULL : areaWay(FIELD, to);
+        return turnGate + (firstStep && firstStep->site == EAST_ROAD);
+    }
+    if (to == HARES_TURN && from != HARES_TURN) {
+        if (from == FIELD || from == BELLWATER)
+            return postEntry + (from == BELLWATER);
+        const Task *firstStep = areaWay(FIELD, from);
+        return areaWay(from, firstStep && firstStep->site == EAST_ROAD ? BELLWATER : FIELD);
+    }
     static const Task slate = {0, SLATE_ARCH, "Red arch on the King's Road"};
     static const Task backToVale = {0, SLATE_EXIT, "Out to Brindlewick"};
     if (from == TOLL_CUT && to != TOLL_CUT)

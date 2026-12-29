@@ -309,19 +309,6 @@ int farFound(const Save *p) {
         n += beenTo(p, i);
     return n;
 }
-// The one route finder, with the choir's own stairs put in at both ends.
-const Task *areaWay(int from, int to) {
-    static const Task crypt = {0, CRYPT_DOOR, "The red sign in the choir"};
-    static const Task steps = {0, CHOIR_STEPS, "Down the red steps"};
-    if (to == CRYPT && from != CRYPT) {
-        if (from == CHOIR)
-            return &crypt;
-        if (from == MARCH)
-            return &steps;
-        to = CHOIR;
-    }
-    return wardensWay(from, to);
-}
 void followArea(Game *g, int area) {
     pinDirection(g, AREA_PIN - area);
 }

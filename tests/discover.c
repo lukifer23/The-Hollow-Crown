@@ -158,6 +158,8 @@ int leadsTo(int site) {
             upTheTower(&p);
         if (site == PEAR_DOOR || site == PEAR_OUT)
             supperVisitFixture(&p, p.area);
+        if (site == TURN_WAYSIDE || site == TURN_RIVERSIDE || p.area == HARES_TURN)
+            postVisitFixture(&p, site == TURN_RIVERSIDE, true);
         if (site == DROVE_SIGN || p.area == TOOTH_GAP)
             p.drove = DROVE_HEARD; // The first A reads the sign. Whistle walks both presses.
         if (site == STEP_HORN) {
@@ -337,7 +339,7 @@ void worldMapChecks(void) {
     assert(leadsTo(DROVE_SIGN) == TOOTH_GAP && leadsTo(DROVE_OUT) == FIELD);
     // Every room belongs somewhere.
     for (int a = OWLHOLD; a < AREAS; a++)
-        assert((farStopOf(a) == MAP_VALE) == (houseOf(a) >= 0 || ownRoom(a) || a == SNOW_FAIR || a == SHED_ROOM || a == HOP_HILL || a == SORTING_ROOM || a == OLD_ROAD || a == WARM_ROCK || a == AIRING || a == REED_LOFT || a == DRAGON_HOUSE || a == WEIGH_HOUSE || a == SHIP_DECK || a == GALLEY || a == TALLRAIN || a == SUNDRIFT || a == UNDERGLASS || a == TRESTLE || a == FARSTEP || a == PEAR_YARD || a == TOOTH_GAP || a == TOLL_CUT || (callOf(a) >= 0 && callTown(callOf(a)) == FIELD)));
+        assert((farStopOf(a) == MAP_VALE) == (houseOf(a) >= 0 || ownRoom(a) || a == SNOW_FAIR || a == SHED_ROOM || a == HOP_HILL || a == SORTING_ROOM || a == OLD_ROAD || a == WARM_ROCK || a == AIRING || a == REED_LOFT || a == DRAGON_HOUSE || a == WEIGH_HOUSE || a == SHIP_DECK || a == GALLEY || a == TALLRAIN || a == SUNDRIFT || a == UNDERGLASS || a == TRESTLE || a == FARSTEP || a == PEAR_YARD || a == TOOTH_GAP || a == TOLL_CUT || a == HARES_TURN || (callOf(a) >= 0 && callTown(callOf(a)) == FIELD)));
     needleWalks();
 
     // Open it from the pause menu, choose King's Rest, and follow.
@@ -1247,6 +1249,8 @@ static Save mapVisit(int area) {
     }
     if (area == PEAR_YARD)
         supperVisitFixture(&p, area);
+    if (area == HARES_TURN || area == FIELD || area == BELLWATER)
+        postVisitFixture(&p, false, true);
     if (area == TOOTH_GAP)
         p.drove = DROVE_HEARD;
     if (area == DRILL_YARD)

@@ -167,6 +167,10 @@ void haulPanel(const Game *g) {
     const Haul *w = &g->haul;
     unsigned k = g->p.wheel;
     const char *back = "A   Close";
+    if (w->mode >= TURN_ENTRY) {
+        turnPanel(g);
+        return;
+    }
     if (w->mode >= LIGHT_OFFER) {
         rufusPanel(g);
         return;

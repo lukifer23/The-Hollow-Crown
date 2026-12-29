@@ -32,3 +32,5 @@ The first ride earns **60 XP**. Both inns keep the lamps. You can take the cart 
 ## One spare chair
 
 Go back to the bowls. Listen to Avis. If your inn in Bellwater is open, Dinah can come over on the cart. She takes a turn with your other friends. When Hettie saves her a seat, step inside and ask what she’s made.
+
+After your first ride, find [the map Rufus had in his coat](survey.md).

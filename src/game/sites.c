@@ -85,6 +85,7 @@ const Place places[AREAS] = {[FIELD] = {"Hearthvale", HEARTH_RADIUS, HEARTH_RADI
                              [TOY_ROOM] = {"The Toy Mender", 6, 5, true},
                              [COCOA_ROOM] = {"The Chocolate Tap", 6, 5, true},
                              [TOLL_CUT] = {"The Slate Cut", 16, 21, false},
+                             [HARES_TURN] = {"Hares' Turn", 18, 17, false},
                              [TOOTH_GAP] = {"The Tooth Gate", 14, 18, false},
                              [GULLY] = {"Snaffle Gully", 20, 24, false},
                              [CROOKED_FIELD] = {"The Crooked Field", HOLLOW_WIDE, HOLLOW_DEEP, false},
@@ -1016,6 +1017,16 @@ const Site sites[SITES] = {
     [FIRST_MARKER] = {TOLL_CUT, -4, -12.7f, 0x9ff3e4, "Boundary stone   /   I", ""},
     [MIDDLE_MARKER] = {TOLL_CUT, -12, -12.7f, 0x9ff3e4, "Boundary stone   /   II", ""},
     [LAST_MARKER] = {TOLL_CUT, -12, -18.4f, 0x9ff3e4, "Boundary stone   /   III", ""},
+    [TURN_WAYSIDE] = {FIELD, WAYSIDE_X, WAYSIDE_Z, 0xffdd96, "Hares' Turn", ""},
+    [TURN_RIVERSIDE] = {BELLWATER, RIVERSIDE_X, RIVERSIDE_Z, 0xffdd96, "Hares' Turn", ""},
+    [TURN_HOME] = {HARES_TURN, -TURN_GATE_X, TURN_ROAD_Z, 0xffdd96, "West to Brindlewick", ""},
+    [TURN_FALLS] = {HARES_TURN, TURN_GATE_X, TURN_ROAD_Z, 0xffdd96, "East to Bellwater", ""},
+    [TURN_TABLE] = {HARES_TURN, 0, HARE_TABLE_Z, 0xffd05a, "Ask for a witness", ""},
+    [TURN_GLASS] = {HARES_TURN, -3.5f, -3.85f, 0x78e2de, "Set the survey mirrors", ""},
+    [TURN_GOOSE] = {HARES_TURN, -TURN_FOOT_X, -4.65f, 0xffd05a, "The goose stone", ""},
+    [TURN_BELL] = {HARES_TURN, TURN_FOOT_X, -4.65f, 0xffd05a, "The bell stone", ""},
+    [TURN_CHALLENGE] = {HARES_TURN, 3.5f, -3.85f, 0xff9378, "Wake the sentinels", ""},
+    [TURN_BARROW] = {HARES_TURN, 6, -11.45f, 0x78e2de, "The handcart", ""},
     [KETTLE_LIGHT] = {FIELD, -9.36f, -3.28f, 0xffd45c, "Marn's night lamp", ""},
     [BELLWATER_LIGHT] = {BELLWATER, 17.77f, 11.36f, 0x9aeafc, "Hettie's night lamp", ""},
     [SLATE_RACK] = {TOLL_CUT, -5.5f, -18.4f, 0xffcd73, "Shelter shutters", ""},
@@ -2143,12 +2154,37 @@ bool supperTime(const Save *p) {
            p->clock < (13 * 60 + 35) * MINUTE_TICKS;
 }
 
+static const char *turnName(const Save *p, int site) {
+    unsigned k = p->turn;
+    switch (site) {
+    case TURN_WAYSIDE:
+    case TURN_RIVERSIDE:
+        return k & MAIL_COACH ? "Hares' Turn   /   Mail coach" :
+               k & DRY_WALK ? "The covered walk" : "The old post road";
+    case TURN_TABLE:
+        return k & MAIL_COACH ? "The coach ledger" : k & DRY_WALK ? "The footpath book" :
+               turnSigned(k) ? "Choose a keeper" : k & TURN_WITNESS ? "Read the old map" : NULL;
+    case TURN_BARROW:
+        return k & MAIL_COACH ? "Buy sky glass" : "Cook a trout";
+    case TURN_CHALLENGE:
+        return k & STOPPED_HARES ? "Two quiet hares" : NULL;
+    case TURN_GLASS:
+        return k & SET_GLASS ? "See the skyline" : NULL;
+    default: return NULL;
+    }
+}
+
 Site liveSite(const Game *g, int id) {
     static const char *const within[PARLORS] = {"Into the white windmill", "Into the Sock Mill", "Into the Crumb Bakery", "Into the lute maker's", "Into Raincoat Row", "Into the bookbinder's",
                                                 "Into the Three Buckets", "Into the Knock-Knock House"};
     Site s = siteNow(g, id);
     if (g && id == HOLD_STOVE && nextBowl(g->p.convoy))
         s.name = "Set out the spare bowl";
+    if (g && id >= TURN_WAYSIDE && id <= TURN_BARROW) {
+        const char *name = turnName(&g->p, id);
+        if (name)
+            s.name = name;
+    }
     if (g && (id == KETTLE_LIGHT || id == BELLWATER_LIGHT)) {
         unsigned k = g->p.roadLamps;
         s.name = bothSigns(k) ? (k & NIGHT_RUN ? "The night cart" : "Try the night cart")
@@ -2258,5 +2294,5 @@ Site liveSite(const Game *g, int id) {
     return s;
 }
 bool openAir(int area) {
-    return area == KILN_YARD || area == GREY_MILE || area == ASHBANK || area == CINDER_CUT || area == PEAR_YARD || area == FARSTEP || area == TRESTLE || area == SUNDRIFT || area == TALLRAIN || area == SHIP_DECK || area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == TOOTH_GAP || area == TOLL_CUT || area == OSIER_TOWN || area == SNOW_FAIR || area == HOP_HILL || area == OLD_ROAD || area == WARM_ROCK || area == BACK_YARD || area == HIGH_TIDE || hollowOf(area) >= 0;
+    return area == KILN_YARD || area == GREY_MILE || area == ASHBANK || area == CINDER_CUT || area == PEAR_YARD || area == FARSTEP || area == TRESTLE || area == SUNDRIFT || area == TALLRAIN || area == SHIP_DECK || area == TRAINING || area == BRIAR || area == THORNWILD || area == GLASS_COAST || area == KINGS_REST || area == GULLY || area == TOOTH_GAP || area == TOLL_CUT || area == HARES_TURN || area == OSIER_TOWN || area == SNOW_FAIR || area == HOP_HILL || area == OLD_ROAD || area == WARM_ROCK || area == BACK_YARD || area == HIGH_TIDE || hollowOf(area) >= 0;
 }

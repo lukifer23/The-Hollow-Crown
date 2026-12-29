@@ -204,6 +204,10 @@ compare("shutters", ("coldSupper", "byTheThumb", "scarletArch", "goldThread", "t
 compare("gatewatch", ("brassRing", "splitPlate", "twiceRound", "firstSafe", "westLight", "lampBetween"))
 compare("lampglass", ("byMarn", "hettiesTurn", "twoAddresses", "boxSeat", "glowHome", "holdingLight", "aThirdClick"))
 compare("nightride", ("workShield", "oldHouse", "lateBench", "changedMind"))
+compare("turnglass", ("postBySupper", "westApproach", "thePointer", "gooseLine", "lastBellPrint", "coveredWay",
+                      "postOnTheMove", "aLetterAhead"))
+compare("turnbell", ("postByWater", "eastApproach", "theClapper", "heldByLight", "hareSpring", "oneChance",
+                     "changingPlaces", "windowDelivery", "glassOnWheels", "turningSpokes"))
 compare("dinah", ("aThirdClick", "openHouse", "dinahsSeat"))
 compare("cloudcup", ("atTheBank", "answerBack", "bankWide", "bankClose", "riverDrop",
                      "weatherTurn", "wetFlag", "fullCup", "rainBoat"))

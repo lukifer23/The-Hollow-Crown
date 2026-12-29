@@ -162,3 +162,5 @@ gatewatch
 lampglass
 nightride
 dinah
+turnglass
+turnbell

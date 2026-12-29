@@ -7,6 +7,7 @@
 #include "watch.h"
 #include "cutroad.h"
 #include "roadlight.h"
+#include "hareturn.h"
 #include "inlay.h"
 #include "news.h"
 #include "heard.h"
@@ -296,6 +297,7 @@ enum {
     Q_BUTTON = 88,
     Q_LAST_CART = 89,
     Q_RUFUS = 90,
+    Q_TURN = 91,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -560,6 +562,7 @@ enum {
     WINTER_TABLE = 156,
     TOOTH_GAP = 157, // Behind the striped gate. See watch.h.
     TOLL_CUT = 158, // The sheltered side stays behind the gold line.
+    HARES_TURN = 159, // The post road, with an optional practice ground to the north.
     AREAS
 };
 typedef struct {
@@ -1459,7 +1462,9 @@ enum {
     THREE_BOWLS, SCARLET_MITT, SLATE_ARCH, SLATE_EXIT, SLATE_LAMP, SLATE_TIP,
     FIRST_MARKER, MIDDLE_MARKER, LAST_MARKER, SLATE_RACK,
     KETTLE_LIGHT, BELLWATER_LIGHT,
-    LAST_SITE = BELLWATER_LIGHT,
+    TURN_WAYSIDE, TURN_RIVERSIDE, TURN_HOME, TURN_FALLS, TURN_TABLE, TURN_GLASS,
+    TURN_GOOSE, TURN_BELL, TURN_CHALLENGE, TURN_BARROW,
+    LAST_SITE = TURN_BARROW,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1953,6 +1958,9 @@ typedef struct {
     Settings opt;
     Watch reedWatch;
     Patrol patrol;
+    HareWatch hares;
+    MapWalker surveyors[2];
+    StreetTraffic traffic;
     Portrait portrait;
     Enemy enemy[ENCOUNTERS];
     Fight fight;
@@ -2274,6 +2282,27 @@ const char *palaceAsk(Game *g, int site);
 const char *palaceVisit(Game *g, int site);
 void palaceInput(Game *g, Cmd c);
 bool validCrossing(const Save *p);
+bool turnOpen(const Save *p);
+bool validTurn(const Save *p);
+const Chapter *turnChapter(const Save *p);
+const Task *turnTask(const Save *p, int quest);
+const char *turnHint(const Save *p, int quest);
+const char *turnAsk(Game *g, int site);
+const char *turnVisit(Game *g, int site);
+void harePostInput(Game *g, unsigned hit);
+void windHares(Game *g);
+void walkTheLine(Game *g, bool place);
+void haresTick(Game *g);
+int postHareBlow(Game *g, int n, int amount);
+void postHareWon(Game *g);
+int lightHeld(const Game *g);
+bool hareVulnerable(const Game *g, int n);
+void turnDisk(Haul *w, int which, int step);
+int turnMoves(const Haul *w, int which);
+int trueSky(int which);
+const char *turnHelper(const Save *p);
+bool turnStops(const Save *p, int site);
+const Task *postRoadBack(const Save *p);
 bool lightOpen(const Save *p);
 bool validLights(const Save *p);
 const Chapter *lightChapter(const Save *p);

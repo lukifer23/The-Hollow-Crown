@@ -276,7 +276,7 @@ void scene(Game *g) {
               ? 1
               : clamp(.62 + .68 * sinf(p.clock * 2 * PI / 51840 + .54), 0, 1);
     if (a==FIELD && g->page>CREATE) day=weatherAt(&p).sun;
-    if (a == BRIAR || a == THORNWILD || a == GULLY || a == TOLL_CUT || a == TOOTH_GAP || hollowOf(a) >= 0) // Brock's lamps keep it a clear dusk. Every warning has to be easy to see.
+    if (a == BRIAR || a == THORNWILD || a == GULLY || a == TOLL_CUT || a == HARES_TURN || a == TOOTH_GAP || hollowOf(a) >= 0) // Brock's lamps keep it a clear dusk. Every warning has to be easy to see.
         day = fmaxf(day, .5f);
     if (a == SNOW_FAIR) // Always just about lantern time
         day = feastOn(g) && g->fair.page >= 4 ? .3f : clamp(day, .46f, .62f);
@@ -689,6 +689,8 @@ void scene(Game *g) {
             continue;
         // Devices and doors already have models. Keep the paper, seals and
         // floor markings visible without a floating diamond in a close view.
+        if (i >= TURN_WAYSIDE && i <= TURN_BARROW)
+            continue; // The hare posts, cut stones and desk carry their own signs.
         if (i == KETTLE_LIGHT || i == BELLWATER_LIGHT)
             continue; // A tall lamp with the chosen silhouette occupies this space.
         if (i >= THREE_BOWLS && i <= SLATE_RACK) {
@@ -932,6 +934,7 @@ void scene(Game *g) {
         gullyGate(g);
         droveArch(g);
         slateRoad(g);
+        turnRoad(g);
         hollowTrail(g);
         lullNotes(g);
         homewardLamp(g);
@@ -1048,6 +1051,8 @@ void scene(Game *g) {
         storeScene(g);
     else if (a == BAD_WINTER)
         badWinterScene(g);
+    else if (a == HARES_TURN)
+        turnScene(g);
     else if (a == TOLL_CUT)
         slateScene(g);
     else if (a == TOOTH_GAP)

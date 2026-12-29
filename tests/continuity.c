@@ -532,8 +532,10 @@ static void foxSideTrip(void) {
                 t.p.works |= DRIFT_LIFTED | BOTH_SEALS | ROLL_READ | OSIER_FLOW;
             if (id == Q_TEETH || id == Q_ADDRESS || id == Q_BUTTON || id == Q_LAST_CART)
                 t.p.leads = onePage(id); // Invitation before visiting the first site
-            if (id == Q_RUFUS) {
+            if (id == Q_RUFUS || id == Q_TURN) {
                 t.p.lateCart = AVIS_NOTE | AVIS_SIGN | AVIS_HERE | AVIS_HOME | (42 * AVIS_CART);
+                if (id == Q_TURN)
+                    t.p.roadLamps = LAMP_AGREED | NIGHT_RUN | AT_KETTLE * TIN_CUP | AT_BELLWATER * TIN_MITT;
                 t.p.leads = onePage(id);
             }
             if (id == Q_WHEEL)

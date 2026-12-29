@@ -281,6 +281,7 @@ typedef struct {
     unsigned parcels; // Two crossed loads, work orders and their return trips.
     unsigned picnic; // Landed mice and crossings. See button.h.
     unsigned roadLamps; // Rufus and the two inn signs. See roadlight.h.
+    unsigned turn; // Who witnessed the survey and who now keeps the road.
     unsigned lateCart; // Avis, the boundary stones and each passenger. See cutroad.h.
     unsigned minuteCase; // The clock key, lamp, cloth and tea at the west window
     unsigned riverCase; // Clues, comparisons and what became of the little river

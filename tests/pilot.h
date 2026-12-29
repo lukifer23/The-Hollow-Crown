@@ -367,6 +367,7 @@ void followLane(const char *name, int from, int to);
 void watchWalk(void);
 void noticesWalk(void);
 void forksWalk(void);
+void postVisitFixture(Save *p, bool east, bool open);
 void postChecks(bool walkAll);
 void followSign(Game *walk, int mark);
 void referralChecks(void);

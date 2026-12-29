@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.73 · The Long Way Home** | [Hares’ Turn](guide/survey.md) · Take a witness to both gates. Give a letter a way home. [Pictures](gallery/survey.md) · [Checks](archive/releases/1.73.md) |
 | **1.72 · The Things We Leave Behind** | [A Light for Rufus](guide/lamps.md) · Hang your own signs, take the night cart and save a chair for a friend. [Pictures](gallery/lamps.md) · [Checks](archive/releases/1.72.md) |
 | **1.71 · A Bad Night on the King’s Road** | [The Last Cart](guide/slate.md) · Trace the stones, guard the carts or do a little of both. Go back to supper. [Pictures](gallery/slate.md) · [Checks](archive/releases/1.71.md) |
 | **1.70.5 · A Closer Look** | [Keep your pin](gallery/paper.md) · Follow a friend through town, spot the right stairs, see Ivi’s complete display and balance a wet cup without sound. [Checks](archive/releases/1.70.5.md) |

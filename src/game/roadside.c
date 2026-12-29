@@ -393,32 +393,6 @@ const Chapter *trackChapter(const Save *p) {
 }
 
 // Between the March and the rest of the world there is one way through.
-const Task *wardensWay(int from, int to) {
-    static const Task west = {0, MARCH_OUT, "Back to Owlhold"};
-    static const Task east = {0, MARCH_DOOR, "Through the east doors"};
-    static const Task south = {0, HOLD_OUT, "Back to Bellbough"};
-    static const Task fort = {0, HOLD_DOOR, "East to Owlhold"};
-    static const Task down = {0, CHOIR_STEPS, "Down the red steps"};
-    static const Task up = {0, CHOIR_OUT, "Back up the red steps"};
-    static const Task stairs = {0, CRYPT_OUT, "Back up to the choir"};
-    if (from == to)
-        return NULL;
-    if (from == CRYPT)
-        return &stairs;
-    if (from == CHOIR)
-        return &up;
-    if (from == MARCH)
-        return to == CHOIR ? &down : &west;
-    // A map pin in the practice yard uses the west door. The east
-    // doors lead to the March, and the south door back to Bellbough.
-    if (from == OWLHOLD && to == DRILL_YARD)
-        return roadTo(from, to);
-    if (from == OWLHOLD)
-        return to == MARCH || to == CHOIR ? &east : &south;
-    if (to != MARCH && to != OWLHOLD && to != CHOIR)
-        return roadTo(from, to);
-    return from == BELLBOUGH ? &fort : roadTo(from, BELLBOUGH);
-}
 const Task *trackTask(const Save *p, int quest) {
     static const Task row = {0, ROW_ROPES, "Set the mooring row to cross"};
     const Task *next = &trackChapter(p)->task;

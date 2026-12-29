@@ -113,6 +113,26 @@ static void underTheAwning(Game *t) {
     }
 }
 
+static void onTheMillStep(Game *t) {
+    const Site *door = sites + PADDLE_HOUSE;
+    Save p = {.hp = 100, .area = BELLWATER, .x = door->x, .z = door->z - 1.1f, .yaw = PI};
+    assert(!solid(p.area, p.x, p.z, .39f));
+    assert(cameraBlocked(p.area, 9, 23.12f, 1.9f));
+    assert(cameraBlocked(p.area, 9, 22.24f, 3.4f));
+    assert(!cameraBlocked(p.area, 9, 22.24f, 1.6f));
+    resume(t, p);
+    assert(nearest(t) == PADDLE_HOUSE);
+    for (int steady = 0; steady < 2; ++steady) {
+        t->opt.steady = steady;
+        for (int i = -6; i <= 6; ++i) {
+            t->p.yaw = PI + .085f * i;
+            updateCamera(t, true);
+            assert(t->view.arm > .60f && t->view.z < 22.81f);
+        }
+    }
+    t->opt.steady = false;
+}
+
 static void supperChecks(Game *t) {
     // Before dinner, between arrivals, at both edges, just after,
     // and on either side of midnight and the next world day.
@@ -325,6 +345,7 @@ void settingChecks(void) {
     bowlWords();
     handles(&t);
     underTheAwning(&t);
+    onTheMillStep(&t);
     supperChecks(&t);
     roomForTheWings(&t);
     olderErrands(&t);

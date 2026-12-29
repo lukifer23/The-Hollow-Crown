@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [The Long Way Home](gallery/survey.md) | A lost map, two brass hares and a letter for Olwen. |
 | [The Things We Leave Behind](gallery/lamps.md) | Two lamps, a night ride and a visitor in Bellwater. |
 | [A Bad Night on the King’s Road](gallery/slate.md) | The trail of red wool, the shelter and the two patrols. |
 | [A Closer Look](gallery/paper.md) | One pin, two maps and a flight of stairs. Plus eight little portraits and a cup full of rain. |

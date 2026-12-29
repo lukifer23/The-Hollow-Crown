@@ -66,6 +66,12 @@ The [schools](magic.md) use 0x200083 before both clocks. Require actual visits a
 
 ## Adding a journey word
 
+## Hares’ Turn
+
+[The survey](../../src/game/hareturn.h) uses tag 0x2000bc after entering the post road. Bits 0–1 mark entry and which gate, 2–3 the witness, 4–7 the two independent methods, 8–11 the stamps and sightings, 12–13 the permanent choice. Require a first night ride. Either method allows a witness to stamp each stone, in either order. Both stamps are required before signing. [Construct reachable records](../../tests/postchecks.c) and compare all 16,384 patterns. Rebuild traffic and the stall from the choice. Keep the signature, reward and new service together through write failure.
+
+[The 1.72 ride](../../tests/fixtures/lampglass-172.hex) has no survey. Resave it exactly and walk up to the west post. Existing saves keep their banks, preferences, progress and ordinary routes.
+
 ## A Light for Rufus
 
 [Two windows](../../src/game/roadlight.h) occupy tag 0x2000bb only after a decision. Bits 0–2 remember declining, accepting and an intervening dawn. Keep a refusal even after acceptance. Bits 3–5 and 6–8 carry distinct, known pictures at the Kettle and Bellwater. The last two bits mark the first ride and the driver’s east stop. [Validate](../../src/game/roadlight.c) these against supper, the finished lids, market delivery and actual breakfast. Changing a sign keeps the fare paid in full. Commit the crossing, time and first award together before the ride plays.

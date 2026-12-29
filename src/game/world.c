@@ -548,6 +548,19 @@ static const Fixture fixtures[] = {
     {FIELD, SCARLET_MITT, AVIS_MITT_X + .66f, AVIS_MITT_Z, .117f, 0, 1.14f},
     {FIELD, -1, AVIS_GATE_X + .86f, AVIS_GATE_Z - 1.57f, .23f, 0, 3.1f},
     {FIELD, -1, AVIS_GATE_X + .86f, AVIS_GATE_Z + 1.57f, .23f, 0, 3.1f},
+    // An old mileage post stays put even when its new sign isn't out.
+    {FIELD, TURN_WAYSIDE, WAYSIDE_X, WAYSIDE_Z, .2f, 0, 2.4f},
+    {BELLWATER, TURN_RIVERSIDE, RIVERSIDE_X, RIVERSIDE_Z, .2f, 0, 2.4f},
+    {HARES_TURN, TURN_HOME, -TURN_GATE_X, TURN_ROAD_Z + 1.67f, .24f, 0, 3.3f},
+    {HARES_TURN, TURN_HOME, -TURN_GATE_X, TURN_ROAD_Z - 1.67f, .24f, 0, 3.3f},
+    {HARES_TURN, TURN_FALLS, TURN_GATE_X, TURN_ROAD_Z + 1.67f, .24f, 0, 3.3f},
+    {HARES_TURN, TURN_FALLS, TURN_GATE_X, TURN_ROAD_Z - 1.67f, .24f, 0, 3.3f},
+    {HARES_TURN, TURN_GOOSE, -TURN_FOOT_X, -3.93f, .52f, .38f, 3.55f},
+    {HARES_TURN, TURN_BELL, TURN_FOOT_X, -3.93f, .52f, .38f, 3.55f},
+    {HARES_TURN, TURN_TABLE, 0, -12.27f, 1.43f, .54f, 1.07f},
+    {HARES_TURN, TURN_GLASS, -3.5f, -3.28f, .94f, .36f, 1.58f},
+    {HARES_TURN, TURN_CHALLENGE, 3.5f, -3.28f, .48f, .34f, 1.72f},
+    {HARES_TURN, TURN_BARROW, 6, -12.26f, 1.07f, .51f, 1.1f},
     {TOLL_CUT, SLATE_LAMP, 4.22f, -17.86f, .39f, 0, 2.25f},
     {TOLL_CUT, SLATE_TIP, 3.5f, -11.63f, .62f, .11f, 1.73f},
     {TOLL_CUT, FIRST_MARKER, -4, -11.83f, .44f, .32f, 1.48f},
@@ -1247,6 +1260,15 @@ bool cameraBlocked(int area, float x, float z, float height) {
     // the lens just inside the room without closing off the threshold.
     if (area == DRILL_YARD && height < 4.34f && z < -8.04f && fabsf(x) < 1.84f)
         return true;
+    // The mill's blue door stands half a metre beyond the masonry.
+    // Keep the lens in front of the door and below its projecting slate
+    // without shrinking the step or interfering with the action there.
+    if (area == BELLWATER && fabsf(x - 9) < 1.74f) {
+        if (height < 3.61f && box(x, z, 9, 23.35f, 1.08f, .30f, .25f))
+            return true;
+        if (height > 3.08f && height < 3.85f && fabsf(z - 22.91f) < 1.28f)
+            return true;
+    }
     // The board over the hunt book. It hangs well above anybody's feet, and just at the height of the lens.
     if (area == OWLHOLD && height > 1.31f && height < 2.95f && box(x, z, sites[HUNT_BOOK].x, sites[HUNT_BOOK].z - 1.65f, 1.58f, .08f, .25f))
         return true;
@@ -1287,6 +1309,8 @@ bool sweptShot(int area,Point a,float y, Point b,float endY) {
 bool visibleSite(const Game *g,float x, float z, int site) {
     // The gate handles are on the near side. Neither an A prompt nor
     // the needle should stop the traveler inside the patrol's reach.
+    if (site >= TURN_HOME && site <= TURN_BARROW && z > HARE_LINE)
+        return false;
     if (site >= SLATE_EXIT && site <= SLATE_RACK && z > SLATE_LINE)
         return false;
     if (site >= DROVE_OUT && site <= HERD_GATE && z > DROVE_LINE)

@@ -46,6 +46,12 @@ Add another road only after checking shared people, anchor clearance, visibility
 
 The [address press](../../src/game/addresses.c) by the forge takes space in the lane. [Check the residents’ walks](../../tests/livingday.c) against the press and the chairs that appear after the homecoming, including turns at the end of a shift and in rain. The [walking guide](../../src/game/directions.c) invalidates its route when the table appears and checks the bends and shortcuts around it. [Return from an older seat](../../tests/table.c) as well as arriving from the road.
 
+## The post road
+
+[Both gates](../../src/game/roads.c) use the same first step as the world map, including the choir stairs. Until signing, [the needle and work slips](../../src/game/journal.c) redirect an exit to the entry gate. Neither choice retires an older road. Discovering a post leaves the previous story selected unless the traveler asks to follow the survey.
+
+[The witness](../../src/game/hareturn.c) walks with the player. Check the actual distance at the stone. A mirror turn moves a pair of disks. The hint solves one move from the current state. [Swift and Sure](../../src/game/postguard.c) share two lights. The first successful counter sends the pair across, even for a fast weapon. A survivor can be guarded alone. Preserve the safe side of the line, the sleeping pair and the option to return with a different approach.
+
 ## Two lamps on the same road
 
 [The driver](../../src/game/roadlight.c) waits at supper, then by the first sign, then at the latest arrival. At either lamp call the other inn. Daytime travel advances to dusk, then every trip advances the existing clock by half an hour. A wrong answer, opening the menu and stepping away advance no trip. The [cut tin](../../src/render/stencils.h) uses the same picture on the bench, cart and street. Keep the posts clear of the ordinary doors.

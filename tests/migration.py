@@ -235,7 +235,17 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
     broken += [(night, home, lamps, word) for word in
                (0, 4, 9, 24, 2+8+64, 2+8+512, 2+8+1024, 2+32, 2+40, 2+48+384, 2+56)]
     future += [(night, home, lamps, word) for word in (2048, 2050, 0xffffffff)]
-    future.append((lamps + 1, 1))
+    chart = lamps + 1
+    lit = 2 + 8 + 2*64 + 512
+    broken += [(chart, 1), (night, home, lamps, 2, chart, 1), (night, home, lamps, lit, chart, 1, chart, 1)]
+    # No entry, two witnesses, unearned results, a missing stone or
+    # signature, both keepers. A new format must not be overwritten.
+    signed_map = 1 | 4 | 16 | 32 | 256 | 512 | 1024 | 2048
+    broken += [(night, home, lamps, lit, chart, word) for word in
+               (0, 2, 3 | 12, 1 | 32, 1 | 128, 1 | 4 | 256, signed_map ^ 1024,
+                (signed_map ^ 256) | 4096, signed_map | 4096 | 8192)]
+    future += [(night, home, lamps, lit, chart, word) for word in (16384, 16385, 0xffffffff)]
+    future.append((chart + 1, 1))
     print("PASS the dinner letter and the first guarded cart alongside an older ferry")
     print("PASS two mice over, the orchard label and the old palace choice")
     print("PASS one label, palace choice intact and no unearned deliveries")
@@ -256,6 +266,23 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
             reject(directory)
         assert a.read_bytes() == breakfast and b.read_bytes() == bad
     print("PASS malformed marks, both routes, and forward records with and without a good bank")
+
+# b52ab978. The two synthetic banks of lampglass matched on a
+# fresh run of the qualified build. Start with the newer one.
+lantern = bytes.fromhex(Path('tests/fixtures/lampglass-172.hex').read_text())
+assert unpack_from('<5I', lantern) == (0x4e574144, 29, 0, 31, 0)
+assert signed(lantern[:-4]) == lantern
+with TemporaryDirectory() as directory:
+    a, b = (Path(directory) / f'dawn-0-{n}.save' for n in range(2))
+    b.write_bytes(lantern)
+    run(directory, 'fromLamps')
+    plain, walked = a.read_bytes(), b.read_bytes()
+    assert plain[:12] == lantern[:12] and plain[20:-4] == lantern[20:-4]
+    assert signed(plain[:-4]) == plain and signed(walked[:-4]) == walked
+    assert unpack_from('<I', plain, 12)[0] == 32 and unpack_from('<I', walked, 12)[0] == 33
+    tags = dict(unpack_from('<II', walked, k) for k in range(92, len(walked)-4, 8))
+    assert tags[0x2000bc] == 1 and tags[0x2000bb] & 512 and tags[0x2000ba] & 64
+    print("PASS 1.72 lamps, exact resave, west post and directions to the surveyors")
 
 # 1a54f566. Both synthetic banks after 'shutters' reproduced exactly
 # with the released native test executable. Start at the newer one.

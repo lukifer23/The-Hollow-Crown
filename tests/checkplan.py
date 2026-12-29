@@ -440,6 +440,20 @@ def test_early_warning():
     print("PASS named fixture failures, complete log and original exit status")
 
 
+def test_motion_warning():
+    with tempfile.TemporaryDirectory() as folder:
+        warning = io.StringIO()
+        # The reporter can read the marker while the remaining routes run.
+        command = "echo FAIL eightdoors; echo '546 pixels at 447 310, frame 8401'; echo done; exit 1"
+        with contextlib.redirect_stderr(warning):
+            assert release.recipe(folder, "check-flashes", "-c", command) == 1
+        assert "check-flashes reported FAIL eightdoors" in warning.getvalue()
+        assert Path(folder, "check-flashes.log").read_text().splitlines() == [
+            "FAIL eightdoors", "546 pixels at 447 310, frame 8401", "done"]
+        receipt, = Path(folder, "check-flashes.jsonl").read_text().splitlines()
+        assert json.loads(receipt)[:2] == [command, 1]
+
+
 def test_runners():
     commands = ["bash tests/run.sh --recorded build/adventure", "bash tests/run.sh build/sanitize",
                 "bash tests/run.sh qemu-arm-static -L root build/arm-test",
@@ -681,6 +695,7 @@ if __name__ == "__main__":
     test_runners()
     test_matrix()
     test_early_warning()
+    test_motion_warning()
     test_frames()
     test_scene_pairs()
     test_stretches()

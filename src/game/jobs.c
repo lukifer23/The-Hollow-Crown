@@ -847,10 +847,6 @@ int workArea(const Game *g, int slot) {
         return j->item == STAIR_EEL ? MARCH : FIELD;
     return j->where[j->kind == DELIVER || j->kind == LOOKOUT ? jobProgress(p, slot) : 0];
 }
-const Task *workTask(const Game *g, int slot) {
-    const Task *way = wardensWay(g->p.area, workArea(g, slot));
-    return way ? way : jobTask(g, slot);
-}
 bool jobPoint(const Game *g, int slot, Point *to) {
     const Save *p = &g->p;
     int id = heldJob(p, slot);

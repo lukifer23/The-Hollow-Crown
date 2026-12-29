@@ -195,6 +195,13 @@ static void floodLayout(int area, float startZ, int chair) {
     int late = area == FIELD ? KETTLE_LIGHT : area == BELLWATER ? BELLWATER_LIGHT :
                area == ASHBANK ? BREAD_STOOL : area == FIRST_FURNACE ? WEST_FLUE :
                area == RELAY_ROOM ? BRASS_CRADLE : -1;
+    int post = area == FIELD ? TURN_WAYSIDE : area == BELLWATER ? TURN_RIVERSIDE :
+               area == HARES_TURN ? TURN_BARROW : -1;
+    if (area == HARES_TURN) {
+        g.p.lateCart = AVIS_NOTE | AVIS_SIGN | AVIS_HERE | AVIS_HOME | 42 * AVIS_CART;
+        g.p.roadLamps = LAMP_AGREED | NIGHT_RUN | AT_KETTLE * TIN_MITT | AT_BELLWATER * TIN_CUP;
+        g.p.turn = TURN_HERE;
+    }
     Game arrived;
     if (late >= 0) {
         arrived = g;
@@ -202,6 +209,13 @@ static void floodLayout(int area, float startZ, int chair) {
             arrived.p.lateCart = AVIS_NOTE | AVIS_SIGN | AVIS_HERE | AVIS_HOME | 42 * AVIS_CART;
         else
             upTheTower(&arrived.p);
+    }
+    Game signedRoad;
+    if (post >= 0) {
+        signedRoad = late >= 0 ? arrived : g;
+        signedRoad.p.roadLamps = LAMP_AGREED | NIGHT_RUN | AT_KETTLE * TIN_MITT | AT_BELLWATER * TIN_CUP;
+        if (area == HARES_TURN)
+            signedRoad.p.turn |= WITH_CORIN | SAW_GLASS | SET_GLASS | READ_ENDS | PAIR_PRINT | MAIL_COACH;
     }
     bool reached[SITES] = {0};
     for (int i = JUNIPER; i < SITES; i++) // Not today, but another layout has it
@@ -244,6 +258,14 @@ static void floodLayout(int area, float startZ, int chair) {
                 reached[market] = true;
             }
             g.p.wheel = k;
+        }
+        if (post >= 0) {
+            assert(site != post);
+            if (!reached[post] && dist(x - sites[post].x, z - sites[post].z) < TALK_RANGE) {
+                signedRoad.p.x = x;
+                signedRoad.p.z = z;
+                reached[post] = !occupied(&signedRoad, area, x, z, .32f) && nearest(&signedRoad) == post;
+            }
         }
         if (late >= 0) {
             assert(site != late);
@@ -670,6 +692,7 @@ void reachChecks(void) {
     flood(GULLY, -15);
     flood(TOOTH_GAP, -13);
     flood(TOLL_CUT, SLATE_REFUGE);
+    flood(HARES_TURN, HARE_HOME);
     flood(OSIER_TOWN, -20);
     flood(SNOW_FAIR, -18.6f);
     flood(SHED_ROOM, -3);

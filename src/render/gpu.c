@@ -854,6 +854,10 @@ void cameraUniforms(GLuint id, int a) {
         hazeOver(id, .62f * f, .78f * f, .84f * f, 66);
         return;
     }
+    if (a == HARES_TURN) {
+        hazeOver(id, .71f * f, .72f * f, .79f * f, 74);
+        return;
+    }
     if (a == TOLL_CUT) {
         hazeOver(id, .29f, .35f, .51f, 56);
         return;

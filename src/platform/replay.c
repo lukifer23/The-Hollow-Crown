@@ -159,6 +159,19 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == FIELD && s.xp == 80 && !s.gold && s.flags == (HEARD | ARMED) && s.weapon == SWORD &&
                s.drove == (DROVE_HEARD | DROVE_SILENT | DROVE_OPEN) &&
                p->drove == s.drove && s.tracked == Q_BELL && completed(&s, Q_TEETH) && valid(p);
+    if (!strcmp(name, "turnglass") || !strcmp(name, "turnbell")) {
+        bool walk = !strcmp(name, "turnglass");
+        unsigned k = TURN_HERE | READ_ENDS | PAIR_PRINT |
+                     (walk ? WITH_OLWEN | SAW_GLASS | SET_GLASS | DRY_WALK :
+                             WITH_CORIN | WOUND_HARES | STOPPED_HARES | MAIL_COACH);
+        const Site *at = sites + (walk ? TURN_RIVERSIDE : TURN_WAYSIDE);
+        return s.turn == k && p->turn == k && s.area == at->area &&
+               dist(s.x - at->x, s.z - at->z) < TALK_RANGE &&
+               s.xp == (walk ? 310 : 350) && !s.gold && s.flags == (walk ? 0 : HEARD | ARMED) &&
+               s.tracked == (walk ? Q_TURN : Q_BELL) && p->tracked == s.tracked &&
+               s.lateCart == p->lateCart && s.roadLamps == p->roadLamps &&
+               completed(&s, Q_LAST_CART) && completed(&s, Q_RUFUS) && completed(&s, Q_TURN) && valid(p);
+    }
     if (!strcmp(name, "lampglass") || !strcmp(name, "nightride")) {
         bool west = !strcmp(name, "lampglass");
         unsigned trip = AVIS_SIGN | AVIS_NOTE | AVIS_HERE | AVIS_HOME |
@@ -812,7 +825,9 @@ bool verifyRun(const Game *g, const char *name) {
                    45 + 90 +
                    // Two couriers, the martens, both lifts and the return.
                    2 * 5 + 65 + 2 * 15 + 60 + 140 + 2956 + 280 + 320 + 320 + 340 + 375 + 480 + 445 + 660 + 525 + 469 + 335 + 405 + 305 + 215 + 390 + 100 + 110 + 170 + 20 + 90 + 5 + 105 + 5 + 155 + 180 + 75 + 25 + 5 + 65 + 20 + 85 + 3 * 10 + 85 + 120 + 45 + 60 + 20 + 3 * 10 + 80 + 45 +
-                   3 * 25 + 55 + 25 + 5 + 4 * 5 + 15 + 25 + 60 + 3 * skiesTold(&s) + 2 * newsHeard(&s) + (s.march & WALKED_ROUND ? 24 : 0) && !memcmp(s.news, p->news, sizeof s.news) && s.amber == p->amber &&
+                   3 * 25 + 55 + 25 + 5 + 4 * 5 + 15 + 25 + 60 +
+                   // Fit the mirrors, stamp both lines and sign for the covered walk.
+                   80 + 3 * skiesTold(&s) + 2 * newsHeard(&s) + (s.march & WALKED_ROUND ? 24 : 0) && !memcmp(s.news, p->news, sizeof s.news) && s.amber == p->amber &&
                panGoods(s.amber, 0) == 18 && panGoods(s.amber, 1) == 37 &&
                (s.keeper & SOUND_HORN) && s.keeper == p->keeper && s.carriage == CART_OPEN &&
                s.chimes == CART_SONG && placedAt(&s, BARLEY_BOX) == SILL_FIRST + 1 &&
@@ -863,8 +878,10 @@ bool verifyRun(const Game *g, const char *name) {
                               SPARE_TOOTH | LAMP_GARDEN | TAVI_SAT | LENS_FOUND | LENS_SET | GARDEN_SHOOT |
                               GARDEN_STORY | GARDEN_PLUM | 11u * CUP_LEVEL) &&
                s.passage == p->passage && completed(&s,Q_VOYAGE) && !(s.passage & (BOW_COMPASS | WATCH_STAR)) &&
-               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 12682 &&
-               s.tracked == Q_RUFUS && completed(&s, Q_RUFUS) && s.roadLamps == p->roadLamps &&
+               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 12762 &&
+               s.tracked == Q_TURN && completed(&s, Q_TURN) && s.turn == p->turn &&
+               s.turn == (TURN_HERE | TURN_EAST | WITH_OLWEN | SAW_GLASS | SET_GLASS | READ_ENDS | PAIR_PRINT | DRY_WALK) &&
+               completed(&s, Q_RUFUS) && s.roadLamps == p->roadLamps &&
                (s.roadLamps & ~LAMP_DAWN) == (NIGHT_RUN | LAMP_AGREED | TIN_DUCK * AT_BELLWATER |
                     (s.palace & STREET_FIRES ? TIN_LOAF : TIN_PAIR) * AT_KETTLE) &&
                completed(&s, Q_LAST_CART) && s.lateCart == p->lateCart &&

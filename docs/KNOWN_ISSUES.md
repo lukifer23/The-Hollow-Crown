@@ -21,7 +21,7 @@ Critical on affected earlier builds. Opening the room map could crash the game. 
 
 ### Ivi’s frames
 
-Walking away while watching wildlife could leave the camera trained on empty ground after a waybell trip. [Reproduced and fixed during 1.70](gallery/button.md#back-in-brindlewick). The traveler’s coat can still hide pictures, and the first reading says all eight frames are empty even with six filled. Recheck the view and all eight counts plus zero in 1.70.5.
+[Leaving a watch](gallery/button.md#back-in-brindlewick) no longer holds the camera on empty ground after a waybell trip. In [1.70.5](archive/releases/1.70.5.md) the coat cleared the portraits and Ivi began counting frames on the first visit. [Check zero through eight](../tests/neighbors.c), a full purse, payment on the first visit and no second payment on return. The recorded views and reward checks leave unaided understanding open.
 
 ### At the hot stone
 
