@@ -247,7 +247,322 @@ static void forABloom(void) {
         assert(t.p.gold == p.gold + paid && t.p.xp == 20);
     }
 }
+
+// Try every possible bundle of repairs instead of reusing the book's
+// cheapest-first choice. One short for each item outside the ready set.
+static void estimateChecks(void) {
+    int quotes = 0, ways = 0;
+    for (int i = 0; i < REPAIRS; ++i)
+        for (int j = 0; j < i; ++j)
+            assert(repairs[i].goods.item != repairs[j].goods.item);
+    const int combinations = 1 << REPAIRS;
+    for (int made = -1; made < combinations; ++made) {
+        int done = made < 0 ? 0 : made, n = __builtin_popcount((unsigned)done);
+        int jobs = n < OPENING ? OPENING - n : n < REPAIRS;
+        for (int goods = 0; goods < combinations; ++goods) {
+            Save p = shopper();
+            p.inn = READ_SALE | MET_HETTIE | SAW_INN | (made >= 0 ? OWN_INN : 0) |
+                    (unsigned)done * MENDED | (n >= OPENING ? INN_OPENED : 0);
+            for (int k = 0; k < REPAIRS; ++k) {
+                int have = repairs[k].goods.count - !(goods & (1 << k));
+                if (have)
+                    assert(changeStock(&p, repairs[k].goods.item, have));
+            }
+            assert(valid(&p));
+            Business b = business(&p, INN_TRADE);
+            for (int pack = 0; pack <= 1; ++pack) {
+                InnPlan plan = innPlan(&p, pack);
+                int best = INT_MAX, including = INT_MAX;
+                for (int mask = 0; mask < combinations; ++mask) {
+                    if ((done & mask) || __builtin_popcount((unsigned)mask) != jobs)
+                        continue;
+                    int total = made < 0 ? INN_PRICE : 0;
+                    for (int k = 0; k < REPAIRS; ++k)
+                        if ((mask & (1 << k)) && !(pack && (goods & (1 << k))))
+                            total += repairs[k].coins;
+                    if (total < best)
+                        best = total;
+                    if (plan.first >= 0 && (mask & (1 << plan.first)) && total < including)
+                        including = total;
+                }
+                assert(jobs == plan.jobs && best == plan.coins && plan.coins <= b.cost);
+                assert(jobs ? including == best : plan.first == -1);
+                assert(pack || (plan.coins == b.cost && plan.more == b.more));
+                assert(plan.more == (jobs ? (n < OPENING ? 6 : 2) : 0));
+                ++quotes;
+            }
+            if (n == REPAIRS)
+                continue;
+            InnPlan plan = innPlan(&p, true);
+            p.gold = plan.coins;
+            resume(&t, p);
+            openMoney(&t);
+            tap(DOWN);
+            tap(Y);
+            assert(t.page == MONEY && t.money.details && !t.pin);
+            tap(B);
+            assert(t.page == MONEY && !t.money.details && t.row == INN_TRADE && !t.pin);
+            tap(Y);
+            if (n >= OPENING) {
+                assert(t.money.repair == -1);
+                tap(X);
+            }
+            if (made >= 0) {
+                int seen = 0;
+                for (int step = 0; step < REPAIRS - n; ++step) {
+                    assert(t.money.repair >= 0 && t.money.repair < REPAIRS);
+                    int bit = 1 << t.money.repair;
+                    assert(!((done | seen) & bit) && !t.pin && t.page == MONEY);
+                    seen |= bit;
+                    tap(DOWN);
+                }
+                assert((seen | done) == combinations - 1 && t.money.repair == plan.first);
+            }
+            tap(A);
+            int target = made < 0 ? SALE_BOARD : repairs[plan.first].site;
+            assert(t.page == PLAY && spotPin(&t) == target);
+            Save pin = safeProfile(&t);
+            assert(valid(&pin));
+            if (made >= 0) {
+                assert(pin.followArea == sites[target].area + 1 && pin.followRepair == (unsigned)plan.first + 1);
+                resume(&t, pin);
+                assert(spotPin(&t) == target && safeProfile(&t).followRepair == pin.followRepair);
+                Save bad = pin;
+                bad.followArea = 0;
+                assert(!valid(&bad));
+                bad = pin;
+                bad.followRepair = REPAIRS + 1;
+                assert(!valid(&bad));
+                bad = pin;
+                bad.followNotice = 1;
+                assert(!valid(&bad));
+                bad = pin;
+                bad.inn |= (unsigned)MENDED << plan.first;
+                if (mendedCount(&bad) >= OPENING)
+                    bad.inn |= INN_OPENED;
+                assert(!valid(&bad));
+                bad.followRepair = 0;
+                assert(valid(&bad));
+            } else
+                assert(!pin.followRepair);
+            assert(t.p.gold == p.gold && t.p.inn == p.inn && t.p.tracked == p.tracked);
+            for (int k = 0; k < REPAIRS; ++k)
+                assert(stock(&t.p, repairs[k].goods.item) == stock(&p, repairs[k].goods.item));
+            ++ways;
+        }
+    }
+    assert(quotes == 2 * combinations * (combinations + 1) && ways == combinations * combinations);
+    printf("PASS %d inn estimates and %d pins for the sale board or a repair\n", quotes, ways);
+}
+
+// Three collection desks, eight businesses. A day fraction is real
+// income. Keep it even if only the very last coin will fit.
+static int *balance(Save *p, int k) {
+    return k == WAGON_TRADE ? &p->till : k == INN_TRADE ? &p->innTill : tradeTill(p, k - FIRST_SHOP);
+}
+static void openJar(int k) {
+    if (k == WAGON_TRADE)
+        openFreight(&t);
+    else if (k == INN_TRADE)
+        interact(&t, INN_DESK);
+    else {
+        openCounter(&t, k - FIRST_SHOP);
+        tap(UP);
+        assert(t.row == SWEET_ROWS - 1);
+    }
+    assert(t.page == (k == WAGON_TRADE ? WAYBILL : k == INN_TRADE ? INN_BOOK : SWEET_COUNTER));
+}
+static void purseAndJars(void) {
+    Save p = shopper();
+    p.inn = READ_SALE | MET_HETTIE | SAW_INN | OWN_INN | MENDED * 7 | INN_OPENED;
+    p.amber = amberHousehold();
+    p.partnership = 1;
+    for (int i = 0; i < TRADES_OPEN; i++)
+        buyShare(&p, i);
+    p.pot |= BOOKS_RIGHT;
+    assert(valid(&p));
+    int attempts = 0;
+    for (int k = 0; k < BUSINESSES; k++) {
+        Business b = business(&p, k);
+        assert(b.owned && b.rate && b.most >= 3);
+        int jar[] = {0, DAY_TICKS - 1, DAY_TICKS, 3 * DAY_TICKS + 17, b.most * DAY_TICKS};
+        int room[] = {0, 1, 2, b.most, MAX_COINS};
+        for (int i = 0; i < COUNT(jar); i++)
+            for (int j = 0; j < COUNT(room); j++) {
+                Save start = p;
+                start.gold = MAX_COINS - room[j];
+                *balance(&start, k) = jar[i];
+                assert(valid(&start));
+                resume(&t, start);
+                Business quote = business(&t.p, k);
+                int take = jar[i] / DAY_TICKS;
+                if (take > room[j])
+                    take = room[j];
+                assert(quote.waiting == jar[i] / DAY_TICKS && canCollect(&start, quote.waiting) == take);
+                openJar(k);
+                assert(t.p.gold == start.gold && *balance(&t.p, k) == jar[i]);
+                tap(A);
+                int keep = jar[i] - take * DAY_TICKS;
+                assert(t.p.gold == start.gold + take && *balance(&t.p, k) == keep);
+                Save back = safeProfile(&t);
+                assert(valid(&back));
+                resume(&t, back);
+                openJar(k);
+                tap(A);
+                assert(t.p.gold == start.gold + take && *balance(&t.p, k) == keep);
+                for (int other = 0; other < BUSINESSES; other++)
+                    assert(other == k || !*balance(&t.p, other));
+                ++attempts;
+            }
+    }
+    printf("PASS %d purse limits and fractional balances across all eight desks, no second claim\n", attempts);
+}
+
+// A visit from the pack is only a look, even with coins waiting.
+void readAccount(int k, const char *picture) {
+    int gold = g.p.gold, pin = g.pin, tracked = g.p.tracked;
+    assert(g.page == PLAY);
+    press(SELECT);
+    for (int i = 0; i < 16 && g.bookTab != PACK; ++i)
+        press(R);
+    assert(g.page == BOOK && g.bookTab == PACK);
+    press(SPRINT);
+    for (int i = 0; i < k; ++i)
+        press(DOWN);
+    assert(g.page == MONEY && g.row == k && !g.money.details && business(&g.p, k).known);
+    int held = *balance(&g.p, k);
+    press(Y);
+    assert(g.page == MONEY && g.row == k && g.money.details);
+    mark(picture);
+    press(B);
+    assert(g.page == MONEY && g.row == k && !g.money.details && *balance(&g.p, k) == held);
+    press(SELECT);
+    assert(g.page == PLAY && g.p.gold == gold && g.pin == pin && g.p.tracked == tracked);
+}
+
+// First catch and club dues both arrive without a chance to make
+// room. Having spent a few coins, return to each keeper separately.
+static void collectLater(void) {
+    Save p = shopper();
+    p.gold = MAX_COINS - 1;
+    p.tackle = MET_FATHOM;
+    resume(&t, p);
+    t.rod.kind = OLD_FISH;
+    t.rod.size = fishes[OLD_FISH].low;
+    landed(&t);
+    assert(t.p.gold == MAX_COINS && t.rod.fresh);
+    assert(clubVisit(&t, BURDOCK) && t.p.club & IN_CLUB);
+    Save back = safeProfile(&t);
+    assert(valid(&back));
+    assert(back.fishPay == 3 && back.clubPay == 5);
+    Save bad = back;
+    bad.fishPay = 5;
+    assert(!valid(&bad));
+    bad = back;
+    bad.clubPay = 6;
+    assert(!valid(&bad));
+    back.gold -= 10;
+    resume(&t, back);
+    int start = t.p.gold;
+    tackleVisit(&t, FATHOM);
+    int fish = t.p.gold - start;
+    clubVisit(&t, BURDOCK);
+    int club = t.p.gold - start - fish;
+    assert(fish == 3 && club == 5 && !t.p.fishPay && !t.p.clubPay);
+    resume(&t, safeProfile(&t));
+    tackleVisit(&t, FATHOM);
+    clubVisit(&t, BURDOCK);
+    assert(t.p.gold == start + 8);
+    puts("PASS Fathom and Burdock return the missing three and five coins once");
+}
+
+// Compare each offer with the actual confirmation and the rate afterward.
+// The household starts with introductions only, then acquires every share.
+static void offers(void) {
+    Save p = shopper();
+    p.amber = amberHousehold();
+    p.pot |= BOOKS_RIGHT;
+    int costs = 0, offers = 0, daily = 0, first = 0, firstRate = 0;
+    for (int k = 0; k < BUSINESSES; k++) {
+        if (k == INN_TRADE)
+            continue; // The keys and all five payments use a different confirmation.
+        Business b = business(&p, k);
+        assert(!b.owned && b.known);
+        first += b.cost;
+        firstRate += b.more;
+        for (int level = 0; level < b.all; level++) {
+            assert(b.cost && b.steps == level && b.rate + b.more > b.rate);
+            for (int shortBy = 1; shortBy >= 0; shortBy--) {
+                p.gold = b.cost - shortBy;
+                resume(&t, p);
+                if (k == WAGON_TRADE) {
+                    openFreight(&t);
+                    tap(X);
+                    tap(RIGHT);
+                    tap(B);
+                    tap(X);
+                    tap(RIGHT);
+                } else {
+                    openCounter(&t, k - FIRST_SHOP);
+                    tap(UP);
+                    tap(UP);
+                    assert(t.row == SWEETS);
+                    tap(A);
+                    if (!shortBy) {
+                        assert(t.household.sure);
+                        tap(B);
+                        assert(!t.household.sure);
+                        tap(A);
+                    }
+                }
+                assert(t.p.gold == p.gold && business(&t.p, k).steps == level);
+                tap(A);
+                Business changed = business(&t.p, k);
+                if (shortBy) {
+                    assert(t.notice && t.p.gold == p.gold && changed.steps == level && changed.rate == b.rate);
+                } else {
+                    assert(!t.p.gold && changed.steps == level + 1 && changed.rate == b.rate + b.more);
+                    assert(payback(&b) * b.more >= b.cost && (payback(&b) - 1) * b.more < b.cost);
+                    daily += b.more;
+                    costs += b.cost;
+                    ++offers;
+                    p = safeProfile(&t);
+                    assert(valid(&p));
+                    resume(&t, p);
+                    b = business(&t.p, k);
+                    assert(b.steps == level + 1 && b.rate == changed.rate);
+                }
+            }
+        }
+        assert(!b.cost && !b.more && !b.next);
+    }
+    assert(offers == TRADES_OPEN * SHOP_PARTS + RUNS && coinsEachDay(&p) == daily);
+    // One travel day of customers. No bonus from a reload followed by a
+    // long idle. Having a full purse leaves all the takings in place.
+    p.gold = MAX_COINS;
+    resume(&t, p);
+    for (int i = 0; i < DAY_TICKS; ++i)
+        serveCustomers(&t, true);
+    Save day = safeProfile(&t);
+    assert(valid(&day));
+    resume(&t, day);
+    for (int i = 0; i < 1201; ++i)
+        serveCustomers(&t, false);
+    for (int k = 0; k < BUSINESSES; k++) {
+        Business b = business(&t.p, k);
+        assert(*balance(&t.p, k) == b.rate * DAY_TICKS && b.waiting == b.rate);
+    }
+    assert(t.p.gold == MAX_COINS);
+    printf("PASS %d shares and wagon runs through refusal, cancel, exact price, reload and a travel day. "
+           "First stakes %d for %d a day, all %d for %d before meals or cargo\n",
+           offers, first, firstRate, costs, daily);
+}
+
 void moneyChecks(void) {
+    offers();
+    collectLater();
+    purseAndJars();
+    estimateChecks();
     forABloom();
     lastCoin();
     unopened();

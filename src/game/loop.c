@@ -60,8 +60,9 @@ void resume(Game *g, Save p) {
     else if (p.followWork > 0)
         g->pin = WORK_PIN - (p.followWork - 1);
     else if (p.followArea > 0) {
-        int site = p.followFriend ? petSite(p.followFriend - 1)
-                                  : noticeSite(&p, (int)p.followNotice - 1, p.followArea - 1);
+        int site = p.followRepair && p.followRepair <= REPAIRS ? repairs[p.followRepair - 1].site
+                   : p.followFriend ? petSite(p.followFriend - 1)
+                                    : noticeSite(&p, (int)p.followNotice - 1, p.followArea - 1);
         g->p.followFriend = 0;
         if (site >= 0) {
             g->pin = SITE_PIN - site;
@@ -70,6 +71,7 @@ void resume(Game *g, Save p) {
             g->pin = AREA_PIN - (p.followArea - 1);
     }
     g->p.followNotice = 0;
+    g->p.followRepair = 0;
     g->viaSign = p.viaSign;
     g->p.viaSign = g->p.followPlace = g->p.followFlag = g->p.followWork = g->p.followArea = 0;
     indexBook(g, true);

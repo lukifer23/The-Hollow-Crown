@@ -297,8 +297,7 @@ static void collectShare(Game *g) {
         note(g, "Purse full. Your share stays here.");
         return;
     }
-    if (n > MAX_COINS - p->gold)
-        n = MAX_COINS - p->gold;
+    n = canCollect(p, n);
     p->till -= n * DAY_TICKS;
     p->gold += n;
     char text[96];

@@ -2,6 +2,12 @@
 
 The current disk format is **29**. A player slot has two generations. There are three independent player slots and a fourth pair for settings. Use the [whole data directory](../TEKKO.md#launcher-and-updates) for recovery. On Linux the default comes from SDL_GetPrefPath with Dawnforge and HollowCrown. Keep tests in new disposable folders.
 
+## Jobs and unpaid prizes
+
+[Format 29](../../src/platform/save.c) still omits zero. Tag 0x2000bf pairs a one-based repair with its area, only while owned and unfinished. Keep 0x2000be and 0x2000c0 for unknown fields. Two seven-bit remainders at 0x2000c1 and 0x2000c2 are bounded by the first catches actually recorded and by membership or presidency. Fathom can hold up to 104 coins and Burdock 65. They start empty on older saves. No second record of past awards.
+
+[First awards](../../src/game/progress.c) fill the purse and put just the excess aside. Collect only what fits, leaving the difference with its keeper. Save the award or collection along with the corresponding state change. [Failure cases](../../tests/failures.c) · [Changed records and older banks](../../tests/migration.py). Keep the old executable with the bank pair from before upgrading. An earlier reader cannot spend a new record.
+
 ## Directions and friends
 
 Format 29 adds two optional words in 1.62. Each costs eight bytes including its tag. Omit unused words. Preserve gaps 0x2000ae and 0x2000b0 as unknown. Older saves inherit the handheld guide and resume their existing trip.

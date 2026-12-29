@@ -10,3 +10,9 @@ typedef struct {
     int site;                        // Who to see about it
     bool known, owned;
 } Business;
+
+// A quote for the repairs still needed to open, or one more improvement.
+// Coins include buying the building if the traveler does not own it.
+typedef struct {
+    int first, jobs, coins, more;
+} InnPlan;

@@ -95,6 +95,44 @@ static void everybodyFishes(void) {
     }
     printf("PASS seventeen new fish, each caught where and when the book says, in %d casts at the most\n", before);
 }
+// Take all prize fish with a full purse. A second visit can improve
+// the length but cannot pay for the same book entry twice.
+static void allSetAside(void) {
+    t = (Game){.p = angler()};
+    t.p.gold = MAX_COINS;
+    for (int i = 0; i < OLD_FISH; i++)
+        met(&t.p, i);
+    // The two old March fish also require a real crossing and market.
+    t.p.knock = ENTERED_BOUGH;
+    t.p.hold = HOLD_BITS;
+    t.p.march = MARCH_BITS;
+    t.p.marchSites = MARCH_SIGHTS;
+    assert(valid(&t.p));
+    for (int k = OLD_FISH; k < FISH_KINDS; k++) {
+        t.rod.kind = k;
+        t.rod.size = fishes[k].low;
+        landed(&t);
+        assert(t.rod.fresh);
+        unsigned due = t.p.fishPay;
+        t.rod.size = fishes[k].high;
+        landed(&t);
+        assert(!t.rod.fresh && due == t.p.fishPay && valid(&t.p));
+    }
+    assert(t.p.fishPay == 104 && fishKnown(&t.p) == FISH_KINDS);
+    Save kept = t.p, back;
+    assert(writeSave(2, &kept) && load(2, &back) == SLOT_READY && back.fishPay == 104);
+    resume(&t, back);
+    assert(tackleVisit(&t, FATHOM) && (t.p.tackle & OWNS_FLOAT));
+    assert(tackleVisit(&t, FATHOM) && (t.p.tackle & OWNS_GOLD_ROD));
+    assert(tackleVisit(&t, FATHOM) && t.p.fishPay == 104);
+    for (int paid = 1; paid <= 104; paid++) {
+        --t.p.gold;
+        assert(tackleVisit(&t, FATHOM) && t.p.gold == MAX_COINS && t.p.fishPay == 104u - paid);
+    }
+    t.p.gold = 0;
+    assert(tackleVisit(&t, FATHOM) && !t.p.gold && valid(&t.p));
+    puts("PASS 17 first catches through the last fish, float and rod in reach and 104 coins claimed one at a time");
+}
 static void beforeFathom(void) {
     t = (Game){.p = angler(), .opt = {.mode = 1}};
     t.p.tackle = 0;
@@ -166,6 +204,7 @@ static void prizes(void) {
     puts("PASS a book with twenty pages, a patient float and a golden rod");
 }
 void tackleChecks(void) {
+    allSetAside();
     beforeFathom();
     everybodyFishes();
     prizes();

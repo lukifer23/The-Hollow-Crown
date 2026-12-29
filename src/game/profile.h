@@ -241,6 +241,7 @@ typedef struct {
     unsigned guideChoice; // Zero inherits this handheld's settings. Otherwise see GuideChoice.
     unsigned followNotice; // Optional board entry plus one. Never a site number.
     unsigned followFriend; // Pet + 1. With an area, a visit. Without, the reason for a quest.
+    unsigned followRepair; // Unfinished inn repair + 1, paired with its area.
     unsigned homes; // Six houses, six kittens and a sweet shop. See homes.h.
     int sweetTill;  // One coin per DAY_TICKS, like the others
     unsigned club, patch, finds, barrow, spoor; // The Muddy Knees Club. See trades.h.
@@ -321,6 +322,7 @@ typedef struct {
     unsigned pot;                  // The copper pot, and whether the shops' books are right. See money.h.
     unsigned show, showbook;       // Ribbons, judges, cups and two new plants. See show.h.
     unsigned isles;                // A gap in the stars. See isles.h.
+    unsigned fishPay, clubPay;     // Only uncollected parts of first catches and the two club awards.
     unsigned tackle, shoal[5];     // Whether you've met Fathom, and the longest of each new fish. See tackle.h.
     int boxTune;                   // On the musical box, counted from one
     unsigned arms, oddities, keeping; // Everything in the cellar under the rug. See trove.h.

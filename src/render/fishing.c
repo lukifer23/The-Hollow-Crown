@@ -1,4 +1,5 @@
 #include "interface.h"
+#include "earnings.h"
 #include "shoal.h"
 
 static void ringWave(float x, float z, float radius, Color color) {
@@ -190,7 +191,13 @@ void fishingHud(Game *g) {
         label(-320, 328, 1, GOLD, "%s     %d cm", f->name, r->size);
         label(-320, 368, 0, CREAM, "%s", f->landed);
         label(-320, 396, 0, r->fresh ? GOLD : MUTED, "%s", r->fresh ? "A new one! It's gone to live in your tank." : r->record ? "The longest yet! Back it goes." : "You've met. Back it goes.");
-        label(-320, 428, 0, TEAL, r->fresh ? "%d of %d in the book       A   Return" : "A   Return", fishKnown(&g->p), FISH_KINDS);
+        if (g->p.fishPay)
+            label(-320, 428, 0, TEAL, "Fathom holds %u coin%s    /    A  Return", g->p.fishPay, g->p.fishPay == 1 ? "" : "s");
+        else if (r->fresh)
+            label(-320, 428, 0, TEAL, "%d of %d in the book    /    +%d coins    /    A  Return",
+                  fishKnown(&g->p), FISH_KINDS, fishPrize(r->kind));
+        else
+            label(-320, 428, 0, TEAL, "A  Return");
     } else if (r->mode == LANDED) {
         panel(46, 315, 548, 149);
         label(-320, 332, 1, GOLD, "%s     %d cm", river ? "River trout" : bank->name, r->size);

@@ -107,6 +107,7 @@ void skiesChecks(void);
 void petsWalk(void);
 void petsChecks(void);
 void moneyChecks(void);
+void readAccount(int k, const char *picture);
 void cookingChecks(void);
 void potluckWalk(void);
 void tackleChecks(void);

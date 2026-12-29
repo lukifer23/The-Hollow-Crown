@@ -254,6 +254,17 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
     broken += [(*desk, menu, word) for word in (0, 2, 4, 7, 9, 17, 21, 33, 45)]
     future += [(*desk, menu, word) for word in (64, 65, 0xffffffff)]
     future.append((menu + 1, 1))
+    # Repair numbers are one-based. None of these older travelers owns
+    # the inn or has a paired area. Keep the last good bank intact.
+    job = menu + 2
+    broken += [(job, n) for n in range(8)] + [(job, 1, job, 2)]
+    future += [(job, n) for n in (8, 9, 0xffffffff)] + [(job + 1, 1)]
+    fish_pay, club_pay = job + 2, job + 3
+    for keeper in (fish_pay, club_pay):
+        broken += [(keeper, n) for n in (0, 1, 65, 105, 127)]
+        broken.append((keeper, 1, keeper, 2))
+        future += [(keeper, n) for n in (128, 129, 0xffffffff)]
+    future.append((club_pay + 1, 1))
     print("PASS the dinner letter and the first guarded cart alongside an older ferry")
     print("PASS two mice over, the orchard label and the old palace choice")
     print("PASS one label, palace choice intact and no unearned deliveries")

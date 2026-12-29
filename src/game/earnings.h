@@ -15,6 +15,11 @@ const char *takeHoard(Game *g, unsigned *facts, unsigned bit, int coins, int ite
 // The recipient may be a tentative Save. A refusal only changes the notice.
 bool payInFull(Game *g, Save *recipient, int coins);
 
+// A one-time profession prize. Only the keeper who owes it may pay the rest.
+int fishPrize(int kind);
+void setAside(Game *g, unsigned *held, int coins);
+int collectPrize(Game *g, unsigned *held);
+
 // Non-blocking rewards. A full purse never holds up a story.
 void coinNotice(Game *g, int coins, const char *what);
 // Amounts actually received. A full purse contributes no coins.

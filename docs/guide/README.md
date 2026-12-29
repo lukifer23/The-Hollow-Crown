@@ -193,7 +193,7 @@
 * [The Last Cart](slate.md) · [Stay safe](slate.md#stay-behind-the-gold-line) · [Stand guard](slate.md#stand-guard-if-you-like)
 * [The Button Ferry](button.md) · [Find the flag](button.md#find-the-flag) · [Watch the neighbors](button.md#watch-the-neighbors)
 * [What the Bees Ordered](orders.md) · [Earn your first pay](orders.md#earn-your-first-pay) · [Check from the road](orders.md#check-from-the-road)
-* [Money](business.md#money)
+* [Money](money.md)
 * [Four New Friends](business.md#four-new-friends)
 * [Whatever the Weather](business.md#whatever-the-weather)
 * [Wild Neighbors](business.md#wild-neighbors)

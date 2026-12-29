@@ -28,6 +28,7 @@ enum {
     INN_SHELF = 1 << 28, // Three bits
     INN_BITS = 0x7fffffff
 };
+// Append only. The selected job travels as one plus its repair number.
 enum { MEND_HEARTH, MEND_KITCHEN, MEND_ROOMS, MEND_STABLE, MEND_GARDEN, REPAIRS };
 enum { SIGNBOARDS = 8, HOUSE_PAINTS = 4, SHELF_THINGS = 8 };
 enum {

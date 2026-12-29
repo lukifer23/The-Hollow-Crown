@@ -642,6 +642,16 @@ void tradesChecks(void) {
     // Everything there is to know
     int gold = g.p.gold;
     g.p.finds = (1u << KNOCKED) - 1;
+    Game full = {.p = g.p};
+    full.p.gold = MAX_COINS;
+    full.p.clubPay = 5; // Still owed from the first meeting.
+    assert(valid(&full.p) && clubVisit(&full, BURDOCK) && (full.p.club & PRESIDENT));
+    assert(valid(&full.p) && full.p.clubPay == 65 && full.p.gold == MAX_COINS);
+    assert(!clubVisit(&full, BURDOCK) && full.page == MUDDY_KNEES);
+    full.p.gold -= 65;
+    assert(clubVisit(&full, BURDOCK) && !full.p.clubPay && full.p.gold == MAX_COINS);
+    full.p.gold = 2;
+    assert(!clubVisit(&full, BURDOCK) && full.p.gold == 2 && valid(&full.p));
     hear("YOU are", NULL);
     assert(g.p.club & PRESIDENT && g.p.gold == gold + 60);
     press(A);

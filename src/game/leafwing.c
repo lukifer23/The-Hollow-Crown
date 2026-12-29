@@ -69,6 +69,17 @@ Save safeProfile(const Game *g) {
                 break;
             }
     }
+    // More than one job leads through the same door. Remember the
+    // unfinished one even if we stop beside it to read the price.
+    p.followRepair = 0;
+    if (visit >= 0 && (p.inn & OWN_INN) && !p.followNotice && !p.followFriend && spyPin(g) < 0) {
+        for (int i = 0; i < REPAIRS; i++)
+            if (visit == repairs[i].site && !mended(&p, i)) {
+                p.followArea = sites[visit].area + 1;
+                p.followRepair = i + 1;
+                break;
+            }
+    }
     p.viaSign = guidedTravel(g) ? g->viaSign : 0;
     // Never resume in the path of a swing whose warning was not saved.
     if (seekingDawn(&p)) {

@@ -12,6 +12,12 @@
 
 A manual request for lights can draw one companion's attention to a nearby, unobstructed step. [Reed or Cinder](../../src/game/friends.c) take precedence over [Sasha](../../src/game/pets.c). Use live sightlines during a pause on foot. No path search, extra saved state, automatic movement or dependence on a rendered frame.
 
+## A repair inside an area
+
+[Money](../../src/game/money.c) starts with a pure quote. The five recipes use distinct goods. Copy the traveler once per estimate, charge for keys if needed and pick the cheapest unpaid jobs until the door can open. Goods count only in the pack estimate. Once open, compare a single next job. Preview and selection do not change a pin. Only A calls followSpot.
+
+A plain area cannot distinguish the beds from the hearth. [Saving](../../src/game/leafwing.c) pairs an unfinished job with its area even on arrival. [Continue](../../src/game/loop.c) restores the site and clears the transient save fields. [Mending](../../src/game/lodge.c) releases that target. Test a cold restart outside, standing on the job, a failed write and arriving for a different reason. [Checks](../../tests/money.c)
+
 ## A pin across sheets
 
 [The world map](../../src/game/farmap.c) uses one derived stop for focus, badge and confirmation. A person’s present visit, a field-book search and a job each have their own owner. Re-evaluate at open. Preserve a precise destination if the player confirms the same badge. Browsing another town can still change it explicitly. A waybell trip is a separate action. [The controller checks](../../tests/discover.c) cover a changed wildlife lead and returning through a preview. No new save field.

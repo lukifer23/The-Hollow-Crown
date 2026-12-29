@@ -115,14 +115,24 @@ const char *fishWhen(const Save *p, int kind, char *line, int size) {
         snprintf(line, size, "%s%s", now[fishes[kind].when], days == 1 ? ". Try tomorrow" : bitesNow(p, kind) && fishes[kind].when != ANY_TIME ? ". That's now!" : "");
     return line;
 }
+int fishPrize(int kind) {
+    return kind == GOT_AWAY ? 40 : kind >= OLD_FISH && kind < FISH_KINDS ? 4 : 0;
+}
+_Static_assert(4 * (NEW_FISH - 1) + 40 <= 127, "First catches must fit the keeper's purse");
+
 bool validFish(const Save *p) {
     if (p->tackle & ~(unsigned)FATHOM_BITS || (p->tackle && !(p->tackle & MET_FATHOM)))
         return false;
+    unsigned earned = 0;
     for (int k = OLD_FISH; k < FISH_KINDS; k++) {
         int best = fishBest(p, k);
+        if (best)
+            earned += fishPrize(k);
         if (best && (best < fishes[k].low || best > fishes[k].high || !(p->tackle & MET_FATHOM)))
             return false;
     }
+    if (p->fishPay > earned)
+        return false;
     for (int i = 0; i < FISH_WORDS; i++)
         if (p->shoal[i] >> (i == NEW_FISH / 4 ? NEW_FISH % 4 * 7 : 28))
             return false;
@@ -157,7 +167,7 @@ void landed(Game *g) {
     if (r->fresh) {
         bool legend = r->kind == GOT_AWAY;
         gainExperience(p, legend ? 60 : 10);
-        giveCoins(g, legend ? 40 : 4);
+        setAside(g, &p->fishPay, fishPrize(r->kind));
     } else if (r->record)
         train(g, EXPLORING, 3);
     p->catchWait = 240;
@@ -229,6 +239,17 @@ static const char *fathom(Game *g) {
         g->sound = TRUE_NOTE;
         earningsNote(g, "The golden rod", beforeXP, beforeGold);
         return "All twenty. Even THAT one! I've told people about it for forty years, and nobody believed me. Here's my golden rod. I'm going to sit down.";
+    }
+    // A full purse never gets in the way of the float, rod or next clue.
+    if (p->fishPay) {
+        int paid = collectPrize(g, &p->fishPay);
+        if (paid) {
+            if (p->fishPay)
+                snprintf(line, sizeof line, "There's %d from the fish book. Another %u in my tin. Come back when you've room.", paid, p->fishPay);
+            else
+                snprintf(line, sizeof line, "Found a coin in my worm tin once. Now I keep two tins. Here's the last of your fishing money. %d coin%s.", paid, paid == 1 ? "" : "s");
+            return line;
+        }
     }
     if (n == FISH_KINDS)
         return "I went to see your tank. I sat in front of it all afternoon and didn't catch a thing. Best day's fishing I've ever had.";

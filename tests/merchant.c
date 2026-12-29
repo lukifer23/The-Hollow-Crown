@@ -214,6 +214,7 @@ void merchantWalk(void) {
     newLine(2, "awning");
     press(B);
     resumeTrip();
+    readAccount(WAGON_TRADE, "secondTeam");
     go(-6.22f, -25.18f);
     look(-10, -19, .09f);
     pauseSteps(161);

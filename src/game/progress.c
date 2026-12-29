@@ -81,6 +81,22 @@ void giveCoins(Game *g, int coins) {
         g->receipt.purseFull = true;
 }
 
+// The unlock and the purse share one saved state. No second payout
+// for leaving and returning, even if only part of the prize fits.
+void setAside(Game *g, unsigned *held, int coins) {
+    *held += coins - gainCoins(&g->p, coins);
+    g->save = 1;
+}
+int collectPrize(Game *g, unsigned *held) {
+    int paid = gainCoins(&g->p, *held);
+    if (paid) {
+        *held -= paid;
+        g->save = 1;
+        g->sound = CHIME;
+    }
+    return paid;
+}
+
 void coinNotice(Game *g, int coins, const char *what) {
     char text[sizeof g->msg];
     int paid = gainCoins(&g->p, coins);

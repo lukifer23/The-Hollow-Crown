@@ -64,6 +64,10 @@ Try one invitation on a normal walk. Leave room for a more interesting idea.
 
 For a report, keep the build, broad starting point, first attempt, specific obstacle, help offered and whether they chose to move on. Separate curiosity from confusion. Track reproduction, related findings, correction, regression, device check and voluntary retest separately in [open reports](KNOWN_ISSUES.md#open-travel-reports). Leave unidentified cases open.
 
+## Before buying the inn
+
+“Can you find out what it would take to open this place?” Let them decide whether to spend anything. Do they distinguish the keys from opening, notice a use for something in the pack and find their chosen job again after a break? Separately, after a full purse, see if they can find where their coins went. Unaided answers still open.
+
 ## A sound in the dark
 
 “Can you find a use for something you brought back?” After breakfast see which piece they remember and where they go to look. For someone who likes the Unlit Rooms, see how they tell when the light will run out. [Pictures for afterward](gallery/note.md). The player can stop at breakfast or walk past the mine. No unaided result yet.

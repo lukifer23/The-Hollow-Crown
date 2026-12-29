@@ -128,6 +128,8 @@ int nextCurio(const Save *p, int vein) {
     return -1;
 }
 bool validClub(const Save *p) {
+    if (p->clubPay > (p->club & PRESIDENT ? 65u : p->club & IN_CLUB ? 5u : 0u))
+        return false;
     if (p->club & ~(unsigned)CLUB_BITS || p->patch & ~(unsigned)PATCH_BITS || p->finds & ~(unsigned)FINDS_BITS ||
         p->barrow & ~(unsigned)BARROW_BITS || p->spoor & ~(unsigned)SPOOR_BITS)
         return false;
@@ -338,18 +340,31 @@ static const char *burdock(Game *g) {
     Save *p = &g->p;
     if (!(p->club & IN_CLUB)) {
         p->club |= IN_CLUB;
-        pay(g, 5);
-        g->save = 1;
+        setAside(g, &p->clubPay, 5);
         g->sound = BELL;
+        if (p->clubPay)
+            return "Welcome to the Muddy Knees Club! We grow things, knock on rocks and follow feet. I pay YOU to join. Come back for the rest when you have room.";
         return "A visitor! This is the Muddy Knees Club. We grow things, knock on rocks and follow feet. You're in! It costs 5 coins to join. No, I pay YOU. I need members.";
     }
     if (knowsAll(p) && !(p->club & PRESIDENT)) {
         p->club |= PRESIDENT;
-        pay(g, 60);
+        setAside(g, &p->clubPay, 60);
         gainExperience(p, 120);
-        g->save = 1;
         g->sound = BELL;
+        if (p->clubPay)
+            return "Every secret, every stone and every foot! YOU are president now. I voted. Your purse is full. I'll keep the rest of the club money here for you.";
         return "Every secret, every stone and every foot! I'm not president any more. YOU are. I voted. It was very close. Here's the club money. All 60 coins!";
+    }
+    if (p->clubPay) {
+        int paid = collectPrize(g, &p->clubPay);
+        if (paid) {
+            static char line[144];
+            if (p->clubPay)
+                snprintf(line, sizeof line, "You can fit %d. I'll mind the other %u till you come back. It's a very good pocket.", paid, p->clubPay);
+            else
+                snprintf(line, sizeof line, "Your club money! All %d. I brushed the mud off. The coins are shiny again.", paid);
+            return line;
+        }
     }
     openClub(g, CLUB_CART, 0);
     return NULL;

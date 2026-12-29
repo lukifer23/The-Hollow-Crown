@@ -109,6 +109,65 @@ static void timedWrites(void) {
 // Exercise both halves of a real purchase and the two permanent rewards.
 // Failure to sync the directory may leave the new pair visible. In that
 // case the previous traveler and the complete new one are both safe.
+// The book and the purse must always describe the same catch. First
+// record both awards, then take the two purses in installments.
+static void prizeWrites(const CardIssue expected[]) {
+    static Game t;
+    Save first = shopper();
+    first.gold = MAX_COINS - 1;
+    first.tackle = MET_FATHOM;
+    for (int op = 0; op < 5; op++) {
+        Save after = {0};
+        if (op > 1)
+            first.gold -= op == 2 ? 2 : 3;
+        for (int i = FULL; i <= DIRECTORY_SYNC; i++) {
+            assert(valid(&first) && writeSave(2, &first));
+            init(&t);
+            t.slot = 2;
+            resume(&t, first);
+            if (!op) {
+                t.rod.kind = OLD_FISH;
+                t.rod.size = fishes[OLD_FISH].low;
+                landed(&t);
+                assert(t.p.fishPay == 3 && t.p.gold == MAX_COINS);
+            } else if (op == 1) {
+                assert(clubVisit(&t, BURDOCK) && t.p.clubPay == 5);
+            } else if (op == 2) {
+                assert(tackleVisit(&t, FATHOM) && t.p.fishPay == 1 && t.p.clubPay == 5);
+            } else if (op == 3) {
+                assert(clubVisit(&t, BURDOCK) && t.p.clubPay == 2 && t.p.fishPay == 1);
+            } else {
+                assert(tackleVisit(&t, FATHOM) && t.p.clubPay == 2 && !t.p.fishPay);
+                assert(clubVisit(&t, BURDOCK) && !t.p.clubPay && t.p.gold == MAX_COINS);
+            }
+            assert(t.save == 1 && valid(&t.p));
+            after = safeProfile(&t);
+            failure = i;
+            finishSave(&t);
+            assert(!t.saved && t.card == (i == DIRECTORY_SYNC ? CARD_IO : expected[i]));
+            failure = OK;
+            for (int retry = 0; retry <= 1; retry++) {
+                if (retry) {
+                    t.save = 3;
+                    finishSave(&t);
+                    assert(t.card == CARD_OK);
+                }
+                Save disk;
+                assert(load(2, &disk) == SLOT_READY);
+                bool newer = disk.clubPay == after.clubPay && disk.fishPay == after.fishPay;
+                if (retry || i != DIRECTORY_SYNC)
+                    assert(newer == (retry != 0));
+                const Save *want = newer ? &after : &first;
+                assert(disk.gold == want->gold && disk.xp == want->xp && disk.club == want->club &&
+                       disk.fishPay == want->fishPay && disk.clubPay == want->clubPay &&
+                       fishBest(&disk, OLD_FISH) == fishBest(want, OLD_FISH));
+            }
+        }
+        first = after;
+    }
+    puts("PASS first catch, joining and three prize collections through 35 failed writes and retries");
+}
+
 static void schoolWrites(const CardIssue expected[]) {
     static Game t;
     Save first = {.hp = 100,
@@ -3101,6 +3160,12 @@ int main(int argc, char **argv) {
         assert(load(2, &disk) > 0);
         Save before = disk;
         work.p.inn |= innLine[stage];
+        if (stage == 1)
+            followSpot(&work, MEND_STABLE_SITE);
+        if (stage == 2) {
+            assert(before.followRepair == MEND_STABLE + 1 && !safeProfile(&work).followRepair);
+            work.pin = 0;
+        }
         work.p.gold -= stage == 1 ? INN_PRICE : stage > 1 ? 12 : 0;
         if (stage == COUNT(innLine) - 2) {
             work.p.innTill = 40 * DAY_TICKS + 17;
@@ -3117,12 +3182,14 @@ int main(int argc, char **argv) {
             assert(work.page == PAUSE && work.card == expected[i] && !work.saved);
             failure = OK;
             assert(load(2, &disk) > 0 && disk.inn == before.inn && disk.innTill == before.innTill &&
-                   disk.innLarder == before.innLarder && disk.gold == before.gold);
+                   disk.innLarder == before.innLarder && disk.gold == before.gold &&
+                   disk.followArea == before.followArea && disk.followRepair == before.followRepair);
         }
         work.save = 3;
         finishSave(&work);
         assert(!work.card && load(2, &disk) > 0 && disk.inn == work.p.inn && disk.innTill == work.p.innTill &&
-               disk.innLarder == work.p.innLarder && disk.gold == work.p.gold);
+               disk.innLarder == work.p.innLarder && disk.gold == work.p.gold &&
+               disk.followRepair == (stage == 1 ? MEND_STABLE + 1 : 0));
     }
     assert(mendedCount(&work.p) == REPAIRS && work.p.innTill == 17);
     puts("PASS a key, five repairs, a till and a copper under six interrupted writes each");
@@ -3139,6 +3206,7 @@ int main(int argc, char **argv) {
     puts("PASS read-only and full start, remount on write, directory sync, protected and rejected "
          "data, late retry");
     noticeWrites(expected);
+    prizeWrites(expected);
     schoolWrites(expected);
     forgeWrites(expected);
     fairWrites(expected);

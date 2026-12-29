@@ -20,6 +20,8 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.88 · The Craftsman’s Review.** How much does an inn cost if you already have the glass for the hearth? Check [the price of a room](docs/gallery/purse.md) before you set out. Find a job again after supper and collect a prize even if your purse was full. [Checks](docs/archive/releases/1.88.md)
+
 **1.87 · The Hero’s Journey.** Take a keepsake off the shelf, turn it over and try an old spell in the dark. [A note through the dark](docs/gallery/note.md)
 
 **1.86 · The Hero’s Journey.** Whorl will give you two chances to catch him on the turn. Prefer a quiet afternoon? Sail a paper boat up the same current. [The turning shell](docs/gallery/whorl.md)

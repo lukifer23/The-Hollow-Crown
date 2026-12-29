@@ -2411,7 +2411,8 @@ def inn_budget(frames):
         assert all(int(r['tris']) < 40000 for r in inside)
         assert sum(int(r['upload_bytes'])>0 for r in inside) <= 2
 inn = capture(("forSale","dustyRoom","areYouSure","ledger","firstGuest","fullHouse","cellarLine","lidThrow","copperLid","ourInn","innOnMap",
-               "frostNotes","briarNotes","woodNotes","innMemory","innNotes","potNotes"),
+               "frostNotes","briarNotes","woodNotes","innMemory","innNotes","potNotes",
+               "justTheKeys","packedRepairs","whichJob","workOutside","sixPerDay","lateGarden"),
                 width=low_width, route="build/roadhouse.txt", index="build/roadhouse-points.txt", verify=True,
                 metrics=inn_budget)
 # This innkeeper finished the three hunts but never spoke to the king.
@@ -2902,7 +2903,7 @@ least(pets,"claude",(295,60,395,185),lambda r,g,b:r>150 and 80<g<190 and b<160 a
 least(pets,"sasha",(180,20,500,290),lambda r,g,b:110<r<235 and r>g+8 and g>b+15 and g>85,12000) # A lot of dog
 print("PASS a macaw in gold and blue, one very flat cat and a dog the size of a sofa")
 
-dinner = capture(("copperRange","blorp","starJam","cookbook","moneyPage"), width=low_width, route="build/potluck.txt",
+dinner = capture(("copperRange","blorp","starJam","cookbook","moneyPage","saveForSweets"), width=low_width, route="build/potluck.txt",
                  index="build/potluck-points.txt", verify=True)
 least(dinner,"copperRange",(180,230,340,330),lambda r,g,b:r<110 and 70<g<150 and 90<b<175,800) # A blue range
 least(dinner,"starJam",(340,180,580,330),lambda r,g,b:r>170 and 70<g<170 and b<110,9000) # A copper pot
@@ -2914,6 +2915,38 @@ print("PASS a copper pot, a good jam, a bad one, and a page about money")
 
 angling = capture(("fathom","wheelPerch","fishTank","fishBook"), width=low_width, route="build/gonefishing.txt",
                   index="build/gonefishing-points.txt", verify=True)
+caravan_accounts = capture(("secondTeam",), width=low_width, route="build/merchant.txt",
+                           index="build/merchant-points.txt", verify=True)
+
+def accounts(inn, wagon, table, rod):
+    # A working estimate at both stages of ownership. Check the selection,
+    # totals, alternatives and actions separately from the panel itself.
+    credit = lambda r, g, b: r < 168 and g > 175 and b > 153 and g > r + 35
+    coins = lambda r, g, b: r > 192 and g > 149 and b < 140
+    letters = lambda r, g, b: r > 199 and g > 188 and b > 176
+    chosen = lambda r, g, b: 40 < r < 75 and 83 < g < 121 and 84 < b < 124
+    least(inn, "justTheKeys", (350, 107, 535, 134), chosen, 2320)
+    least(inn, "packedRepairs", (448, 357, 500, 390), credit, 112)
+    least(inn, "packedRepairs", (164, 357, 214, 390), letters, 111)
+    for view, y in (("whichJob", 164), ("workOutside", 280), ("lateGarden", 280)):
+        least(inn, view, (39, y-3, 596, y+24), chosen, 10500)
+        least(inn, view, (41, y-2, 56, y+24), coins, 12)
+        least(inn, view, (326, 431, 448, 465), letters, 152)
+    for y in (164, 193, 251):
+        least(inn, "lateGarden", (252, y, 347, y+24), credit, 214)
+    least(inn, "lateGarden", (58, 356, 426, 384), letters, 919)
+    least(inn, "sixPerDay", (119, 429, 243, 463), letters, 241)
+    least(inn, "sixPerDay", (390, 120, 495, 153), credit, 222)
+    least(wagon, "secondTeam", (390, 120, 495, 153), credit, 222)
+    least(wagon, "secondTeam", (49, 339, 172, 364), credit, 301)
+    least(wagon, "secondTeam", (50, 187, 257, 218), letters, 322)
+    least(table, "saveForSweets", (200, 165, 567, 187), letters, 848)
+    least(table, "saveForSweets", (50, 339, 172, 364), credit, 301)
+    least(table, "saveForSweets", (50, 134, 183, 159), coins, 364)
+    least(rod, "wheelPerch", (320, 425, 405, 453), credit, 241)
+
+accounts(inn, caravan_accounts, dinner, angling)
+print("PASS inn quotes, work after opening, jar, caravan, first share and fish prize")
 least(angling,"wheelPerch",(260,120,410,220),lambda r,g,b:r>150 and 50<g<120 and b<90,1200) # Red fins, held up
 least(angling,"wheelPerch",(260,120,410,220),lambda r,g,b:80<r<215 and 55<g<160 and b<95 and r>b+45,1800) # On a striped brown fish
 least(angling,"fishTank",(210,170,470,300),lambda r,g,b:r<110 and 80<g<200 and b>130,6000) # Water, indoors, on purpose
@@ -2932,7 +2965,20 @@ for name in ("aNewJudge", "lastOfSix"):
 least(show,"muddyShow",(60,60,470,200),lambda r,g,b:r>180 and 60<g<110 and b<105,3000) # Red stripes
 least(show,"muddyShow",(60,60,470,200),lambda r,g,b:r>225 and g>210 and 170<b<235,3000) # And cream ones
 least(show,"theJudge",(190,140,300,210),lambda r,g,b:r>200 and 120<g<220 and b<90,900) # A beak, close up
-least(show,"theJudge",(307,125,341,163),lambda r,g,b:r<80 and g<70 and b<90,340) # Eye turned toward us
+# Mrs Puddle turns while talking. Find the centre of her pupil in this
+# small part of her face, then check both the eye and the reflection in it.
+def judge_eye(frame):
+    ink = lambda r,g,b: r<80 and g<70 and b<90
+    dark = [(x,y) for y in range(128,177) for x in range(305,364)
+            if ink(*frame.getpixel((x,y)))]
+    assert dark, "Mrs Puddle is out of view"
+    x, y = (sum(axis)//len(dark) for axis in zip(*dark))
+    assert 318 <= x <= 347 and 144 <= y <= 163, ("Mrs Puddle turned away", x, y)
+    pupil = pixels_in(frame, (x-13,y-14,x+14,y+13), ink)
+    light = pixels_in(frame, (x-6,y-11,x+8,y+1), lambda r,g,b: min(r,g,b)>220)
+    assert pupil > 440 and light > 24, ("Mrs Puddle's eye", x, y, pupil, light)
+
+judge_eye(show["theJudge"])
 least(show,"redRibbon",(60,95,220,320),lambda r,g,b:r>190 and g<90 and b<110,5000) # First
 assert ImageChops.difference(show["showTable"].crop((60,80,600,310)),show["redRibbon"].crop((60,80,600,310))).getbbox()
 print("PASS a striped tent, and a very big red ribbon")

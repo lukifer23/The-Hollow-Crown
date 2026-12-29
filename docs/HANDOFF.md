@@ -1,12 +1,12 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.87 · The Hero’s Journey](archive/releases/1.87.md). Long-Road-1.87.tar.gz. 93 stories, 171 packaged journeys. [A note through the dark](gallery/note.md) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
+**Released** [1.88 · The Craftsman’s Review](archive/releases/1.88.md). Long-Road-1.88.tar.gz. 93 stories, 171 packaged journeys. [The price of a room](gallery/purse.md) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
 
 **Finish line** [Living Roads](roadmap/living-roads.md) ends at the breakfast table. [The Final Forging](roadmap/forging.md) finishes the existing game for 2.0. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
-**Next** [1.88 · The Craftsman’s Review](roadmap/forging.md#acceptance-register). Can you tell what a working inn will cost before you spend a coin?
+**Next** [1.89 · The Craftsman’s Review](roadmap/forging.md#acceptance-register). What can you make with the things you brought home?
 
-**Start here** Compare the [inn and other businesses](guide/business.md) with what a player can actually collect, supply and sell. Follow fish, crops and wild finds into meals or trade. Check cap, interrupted payments and the same service after a reload.
+**Start here** Check the [workshop](architecture/workshop.md), the kitchen and the pantry. Follow a material from the field into a meal or an upgrade. Check reversal, costs, full storage and each home after a move and an interrupted save.
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

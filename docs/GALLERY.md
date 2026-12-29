@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [The price of a room](gallery/purse.md) | The keys, the hearth, the garden and a fish that can only turn left. |
 | [A note through the dark](gallery/note.md) | Four keepsakes, a Bell that lends a hand in the dark and a new morning. |
 | [The turning shell](gallery/whorl.md) | A fleet of paper, two chances to cool Whorl and a warning from the hedge. |
 | [The weight of a blow](gallery/fieldcraft.md) | From a first sword to a counter at the foundry and a spare roll with two very different marks. |

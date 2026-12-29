@@ -89,6 +89,54 @@ static void margins(void) {
     assert(g.page == PLAY && !g.storyNotes && g.pin == pin && g.p.tracked == tracked);
 }
 
+// Read the same estimate on the way in and after the keys change
+// hands. A preview cannot spend a single coin or change the needle.
+static void readEstimate(const char *view) {
+    int gold = g.p.gold, pin = g.pin, tracked = g.p.tracked;
+    press(SELECT);
+    for (int i = 0; i < 16 && g.bookTab != PACK; ++i)
+        press(R);
+    assert(g.page == BOOK && g.bookTab == PACK);
+    press(SPRINT);
+    press(DOWN);
+    assert(g.page == MONEY && g.row == INN_TRADE && !g.money.details);
+    if (!(g.p.inn & OWN_INN))
+        mark("justTheKeys");
+    press(Y);
+    assert(g.money.details && g.row == INN_TRADE && g.page == MONEY);
+    mark(view);
+    if (g.p.inn & INN_OPENED) {
+        assert(g.money.repair == -1);
+        press(X);
+        assert(g.money.repair == MEND_GARDEN);
+        mark("lateGarden");
+        press(UP);
+        assert(g.money.repair == MEND_ROOMS);
+        press(B);
+        assert(g.money.details && g.money.repair == -1 && g.page == MONEY);
+    }
+    if ((g.p.inn & OWN_INN) && !(g.p.inn & INN_OPENED)) {
+        assert(g.money.repair == MEND_HEARTH);
+        press(UP);
+        assert(g.money.repair == MEND_GARDEN);
+        mark("workOutside");
+        press(UP);
+        assert(g.money.repair == MEND_STABLE);
+        press(A);
+        assert(g.page == PLAY && spotPin(&g) == MEND_STABLE_SITE);
+        assert(goal(&g)->site == INN_DOOR && g.p.gold == gold && g.p.tracked == tracked);
+        assert(safeProfile(&g).followRepair == MEND_STABLE + 1);
+        resumeTrip();
+        assert(spotPin(&g) == MEND_STABLE_SITE && goal(&g)->site == INN_DOOR);
+        return;
+    }
+    press(B);
+    assert(g.page == MONEY && g.row == INN_TRADE && !g.money.details);
+    press(B);
+    press(B);
+    assert(g.page == PLAY && g.p.gold == gold && g.pin == pin && g.p.tracked == tracked);
+}
+
 void roadhouseWalk(void) {
     assert(g.p.gold >= INN_PRICE + 60 && !g.p.inn);
     visitReader(ORLA, NULL); // Across the road from the mill.
@@ -106,6 +154,7 @@ void roadhouseWalk(void) {
     assert(g.page == PLAY);
     travelTo(HETTIE);
     say(HETTIE, "Looking's free", "hettie");
+    readEstimate("packedRepairs");
     travelTo(INN_DOOR);
     use(INN_DOOR);
     assert(g.p.area == ROADHOUSE && g.p.gold == gold);
@@ -134,13 +183,16 @@ void roadhouseWalk(void) {
     assert(g.page == PLAY && !innOpen(&g.p, SALE_BOARD));
     resumeTrip();
     // Any order at all. This one starts with the pony.
+    readEstimate("whichJob");
     mendAt(MEND_STABLE, false, NULL);
+    assert(!safeProfile(&g).followRepair);
     lookAt(10.8f, -2.4f, "biscuit");
     signSays(MEND_STABLE_SITE, ".", NULL);
     mendAt(MEND_HEARTH, false, "mendHearth");
     assert(!innGuests(&g.p) && !innRate(&g.p));
     mendAt(MEND_KITCHEN, false, NULL);
     assert((g.p.inn & INN_OPENED) && innGuests(&g.p) == 3 && innRate(&g.p) == 6);
+    readEstimate("sixPerDay");
     signSays(MEND_KITCHEN_SITE, stock(&g.p, SUN_TEA) ? "lonely" : "your name on it", NULL);
     travelTo(BRAM);
     say(BRAM, "soup in a pie", "bram");

@@ -261,7 +261,81 @@ static void records(void) {
     assert(t.page == SHOP);
     puts("PASS the cookbook is kept, and there's a pot in every kitchen");
 }
+// A new club member has seed money but an empty barrow. Exercise the
+// real garden, reel and pot at their stations, with no ingredients added.
+static void firstSupper(void) {
+    const Dish *meal = dishes + BEANS_ON_TROUT;
+    int tries = 0;
+    for (int wet = 0; wet <= 1; wet++) {
+        Save start = {.hp = 100, .z = -5, .club = IN_CLUB, .gold = crops[SUNBEAN].seed};
+        // Choose two mornings with the same order. Use the actual weather
+        // at the time of casting. Nothing in the rain guarantees a catch.
+        for (; start.sunrises < 600; start.sunrises++) {
+            if (orderToday(&start, NULL) != BEANS_ON_TROUT)
+                continue;
+            for (int h = 0; h < 20; ++h) {
+                start.clock = h * DAY_TICKS / 24;
+                if ((weatherAt(&start).rain > .1f) == wet)
+                    goto ready;
+            }
+        }
+        assert(0 && "missing a bean supper in one weather");
+    ready:
+        assert(start.sunrises && valid(&start));
+        int morning = start.sunrises, clock = start.clock;
+        start.sunrises--;
+        start.clock = 0;
+        resume(&t, start);
+        assert(!clubVisit(&t, PLOT) && t.page == MUDDY_KNEES);
+        tap(A);
+        assert(!t.p.gold && t.page == PLAY && !bedReady(&t.p, 0));
+        assert(!clubVisit(&t, PLOT));
+        passTime(&t.p, DAY_TICKS);
+        assert(t.p.sunrises == morning && bedReady(&t.p, 0));
+        assert(clubVisit(&t, PLOT) && cropsHeld(&t.p, SUNBEAN) == 2);
+        t.p.x = -6;
+        t.p.z = 23;
+        t.p.clock = clock;
+        assert(valid(&t.p) && (weatherAt(&t.p).rain > .1f) == wet);
+        castAt(&t, RIVER);
+        for (int i = 0; i < 350 && t.rod.mode != BITE; i++)
+            step(&t, (Cmd){0});
+        assert(t.rod.mode == BITE);
+        step(&t, (Cmd){.hit = A, .held = A});
+        for (int k = 0; k < 560 && t.rod.mode == REEL; k++)
+            step(&t, (Cmd){.held = A, .x = clamp(8 * (t.rod.trout - t.rod.cursor), -1, 1)});
+        assert(t.rod.mode == LANDED && t.p.fish == 1 && t.p.catches == 1);
+        tap(B);
+        Save harvest = safeProfile(&t);
+        assert(valid(&harvest) && orderToday(&harvest, NULL) == BEANS_ON_TROUT);
+        for (int path = 0; path < 3; path++) {
+            Save p = harvest;
+            if (path == 2)
+                p.gold = MAX_COINS - meal->coins + 1;
+            resume(&t, p);
+            openPot(&t);
+            put(meal->needs);
+            tap(Y);
+            assert(t.stew.came == A_DISH && t.stew.which == BEANS_ON_TROUT && t.p.fish == 1);
+            tap(path ? X : A);
+            if (path == 2) {
+                assert(t.p.gold == p.gold && t.p.fish == 1 && cropsHeld(&t.p, SUNBEAN) == 2);
+                assert(!ordersSent(&t.p) && t.stew.came == A_DISH);
+                --t.p.gold;
+                tap(X);
+            }
+            assert(t.p.gold == (path == 2 ? MAX_COINS : path ? meal->coins : 0));
+            assert(!t.p.fish && cropsHeld(&t.p, SUNBEAN) == 1 && valid(&t.p));
+            resume(&t, safeProfile(&t));
+            assert(ordersSent(&t.p) == !!path && fedOn(&t.p, BEANS_ON_TROUT) == !path);
+            ++tries;
+        }
+    }
+    printf("PASS %d seed to supper branches through rain and dry weather, first trout, order, purse and meal\n", tries);
+}
+
 void cookingChecks(void) {
+    firstSupper();
     combinations();
     cookEach();
     hungryPeople();
@@ -359,6 +433,7 @@ void potluckWalk(void) {
     press(A);
     assert(g.notice && !shopShare(&g.p)); // Not quite, yet. It'll keep.
     press(B);
+    readAccount(FIRST_SHOP, "saveForSweets");
     fprintf(stderr, "Day %d, %d coins, %d blooms, %d honeycomb\n", g.p.sunrises, g.p.gold, g.p.herbs, g.p.honey);
     puts("PASS one mess, one dinner sent out, one eaten, and a good look at the money");
 }

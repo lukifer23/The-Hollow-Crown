@@ -418,8 +418,7 @@ void sweetInput(Game *g, unsigned h) {
         note(g, tradeShare(p, trade) ? "No whole coins in your jar yet" : "Buy a share, and there'll be a jar for you");
         return;
     }
-    if (coins > MAX_COINS - p->gold)
-        coins = MAX_COINS - p->gold;
+    coins = canCollect(p, coins);
     if (!coins) {
         note(g, "Purse full. The jar will wait.");
         return;
@@ -427,7 +426,10 @@ void sweetInput(Game *g, unsigned h) {
     *till -= coins * DAY_TICKS;
     p->gold += coins;
     char line[64];
-    snprintf(line, sizeof line, "%d coin%s from your jar", coins, coins == 1 ? "" : "s");
+    if (*till >= DAY_TICKS)
+        snprintf(line, sizeof line, "Took %d   /   %d in the jar", coins, *till / DAY_TICKS);
+    else
+        snprintf(line, sizeof line, "%d coin%s from your jar", coins, coins == 1 ? "" : "s");
     note(g, line);
     g->save = 1;
     g->sound = CHIME;

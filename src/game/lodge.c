@@ -327,12 +327,14 @@ static void emptyTill(Game *g) {
         note(g, "Purse full. The till will wait.");
         return;
     }
-    if (n > MAX_COINS - p->gold)
-        n = MAX_COINS - p->gold;
+    n = canCollect(p, n);
     p->innTill -= n * DAY_TICKS;
     p->gold += n;
     char text[64];
-    snprintf(text, sizeof text, "%d coins from the till", n);
+    if (p->innTill >= DAY_TICKS)
+        snprintf(text, sizeof text, "Took %d   /   %d in the till", n, p->innTill / DAY_TICKS);
+    else
+        snprintf(text, sizeof text, "%d coin%s from the till", n, n == 1 ? "" : "s");
     note(g, text);
     g->save = 1;
     g->sound = CHIME;

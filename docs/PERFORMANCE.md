@@ -4,6 +4,8 @@ Use [the device table](TEKKO.md#what-each-unit-ran) for provenance. These are sc
 
 ## Comparable baselines
 
+[1.88 on the second Tekko](archive/releases/1.88.md#handhelds). Four journeys, 60,679 frames and 512 durable saves. Of 2,079 gameplay intervals over 30 ms, 1,972 were in the Field. One 67.26 ms transition included 57.05 ms of file sync in the Drowned March. No gameplay interval crossed 60 ms.
+
 [1.87 on the second Tekko](archive/releases/1.87.md#handhelds). Warmbrick frame 10,064 took 190.80 ms on the load table. Directory sync took 179.12 ms of the 186.69 ms write. The same revision at that point took 11.54 ms on 1.79. Compare the checkpoint across cards. Hearthvale contributed 1,157 of 1,470 late play intervals.
 
 [1.86 on the second Tekko](archive/releases/1.86.md#handhelds). The same Briar controls gave 144 then 157 gameplay intervals above 30 ms out of 19,970 on 1.85 and 1.86. The camera and visible actors changed. Across four routes the only interval over 60 ms was a Bellbough transition. Compare map construction there separately from sync and keep Hearthvale in the timing set.

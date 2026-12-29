@@ -43,35 +43,63 @@ static Business wagon(const Save *p) {
     }
     return b;
 }
-static Business inn(const Save *p) {
-    bool own = p->inn & OWN_INN;
-    Business b = {.name = own ? innTitle(p) : "An inn for sale", .place = "Bellwater", .steps = own + mendedCount(p), .all = 1 + REPAIRS,
-                  .rate = innRate(p), .waiting = p->innTill / DAY_TICKS, .most = innTillLimit(p),
-                  .site = own ? INN_DESK : SALE_BOARD, .known = completed(p, Q_BELL) || p->inn, .owned = own};
-    // Nobody stays until three things are mended, so before that they're all one price.
+// All five jobs take different goods. Nothing leaves the pack in a quote.
+// Any three open the door. Prefer a repair we can cover, then the cheapest
+// remaining bill. Once open, compare just the next repair.
+InnPlan innPlan(const Save *p, bool pack) {
     Save after = *p;
-    if (!own) {
-        b.next = "The inn, and three repairs";
-        b.cost = INN_PRICE;
+    InnPlan plan = {.first = -1};
+    if (!(p->inn & OWN_INN)) {
+        plan.coins = INN_PRICE;
         after.inn |= OWN_INN;
     }
-    for (int i = 0; i < REPAIRS && (!(after.inn & INN_OPENED) || after.inn == p->inn); i++) {
-        int cheap = -1;
-        for (int k = 0; k < REPAIRS; k++)
-            if (!mended(&after, k) && (cheap < 0 || repairs[k].coins < repairs[cheap].coins))
-                cheap = k;
-        if (cheap < 0)
+    do {
+        int next = -1, least = 0;
+        for (int k = 0; k < REPAIRS; k++) {
+            if (mended(&after, k))
+                continue;
+            const Repair *r = repairs + k;
+            int price = pack && stock(p, r->goods.item) >= r->goods.count ? 0 : r->coins;
+            if (next < 0 || price < least) {
+                next = k;
+                least = price;
+            }
+        }
+        if (next < 0)
             break;
-        b.cost += repairs[cheap].coins;
-        after.inn |= (unsigned)MENDED << cheap;
-        if (own)
-            b.next = b.next ? "The repairs, up to three" : repairs[cheap].job;
+        if (!plan.jobs)
+            plan.first = next;
+        plan.jobs++;
+        plan.coins += least;
+        after.inn |= (unsigned)MENDED << next;
         if (mendedCount(&after) >= OPENING)
             after.inn |= INN_OPENED;
-    }
-    b.more = innRate(&after) - b.rate;
+    } while (!(after.inn & INN_OPENED));
+    plan.more = innRate(&after) - innRate(p);
+    return plan;
+}
+
+static Business inn(const Save *p) {
+    bool own = p->inn & OWN_INN;
+    InnPlan plan = innPlan(p, false);
+    Business b = {.name = own ? innTitle(p) : "An inn for sale", .place = "Bellwater", .steps = own + mendedCount(p), .all = 1 + REPAIRS,
+                  .rate = innRate(p), .waiting = p->innTill / DAY_TICKS, .most = innTillLimit(p),
+                  .site = own ? INN_DESK : SALE_BOARD, .known = completed(p, Q_BELL) || p->inn, .owned = own,
+                  .cost = plan.coins, .more = plan.more};
+    if (!own)
+        b.next = "The inn, and three repairs";
+    else if (plan.jobs > 1)
+        b.next = "The repairs, up to three";
+    else if (plan.first >= 0)
+        b.next = repairs[plan.first].job;
     return b;
 }
+
+int canCollect(const Save *p, int waiting) {
+    int room = MAX_COINS - p->gold;
+    return waiting < room ? waiting : room;
+}
+
 Business business(const Save *p, int k) {
     if (k == WAGON_TRADE)
         return wagon(p);
@@ -104,12 +132,23 @@ int payback(const Business *b) {
 void openMoney(Game *g) {
     g->money.from = g->page;
     g->money.row = g->row;
+    g->money.repair = -1;
+    g->money.details = false;
     g->page = MONEY;
     g->row = 0;
     g->notice = 0;
     g->sound = RUSTLE;
 }
 void moneyInput(Game *g, unsigned h) {
+    if (g->money.details && (h & (B | Y)) && !(h & (SELECT | START))) {
+        if (g->row == INN_TRADE && (g->p.inn & INN_OPENED) && g->money.repair >= 0)
+            g->money.repair = -1;
+        else
+            g->money.details = false;
+        g->notice = 0;
+        g->sound = RUSTLE;
+        return;
+    }
     if (h & (B | START | SELECT)) {
         g->page = h & SELECT ? PLAY : g->money.from;
         g->row = h & SELECT ? 0 : g->money.row;
@@ -117,18 +156,49 @@ void moneyInput(Game *g, unsigned h) {
         return;
     }
     if (h & (UP | DOWN)) {
-        g->row = (g->row + (h & UP ? BUSINESSES - 1 : 1)) % BUSINESSES;
+        int d = h & UP ? -1 : 1;
+        if (g->money.details) {
+            if (g->money.repair < 0)
+                return;
+            // Never move a pin until A. Skip jobs already done.
+            int i = g->money.repair;
+            do {
+                i = (i + d + REPAIRS) % REPAIRS;
+            } while (mended(&g->p, i) && i != g->money.repair);
+            g->money.repair = i;
+        } else
+            g->row = (g->row + d + BUSINESSES) % BUSINESSES;
         g->notice = 0;
         g->sound = UI;
         return;
     }
-    if ((h & X) && completed(&g->p, Q_ADDRESS)) {
+    if ((h & Y) && business(&g->p, g->row).known) {
+        g->money.details = true;
+        g->money.repair = g->row == INN_TRADE && (g->p.inn & OWN_INN) && !(g->p.inn & INN_OPENED)
+                              ? innPlan(&g->p, true).first : -1;
+        g->notice = 0;
+        g->sound = RUSTLE;
+        return;
+    }
+    if (g->money.details && (h & X) && g->row == INN_TRADE &&
+        g->money.repair < 0 && (g->p.inn & INN_OPENED)) {
+        g->money.repair = innPlan(&g->p, true).first;
+        if (g->money.repair >= 0)
+            g->sound = RUSTLE;
+        return;
+    }
+    if (!g->money.details && (h & X) && completed(&g->p, Q_ADDRESS)) {
         showOrders(g, -1, g->row);
         return;
     }
     if (!(h & A))
         return;
     Business b = business(&g->p, g->row);
+    if (g->money.details && g->row == INN_TRADE && b.owned) {
+        int repair = g->money.repair;
+        if ((unsigned)repair < REPAIRS && !mended(&g->p, repair))
+            b.site = repairs[repair].site;
+    }
     int area = sites[b.site].area;
     if (b.known)
         followSpot(g, b.site);

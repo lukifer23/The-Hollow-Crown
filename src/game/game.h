@@ -1935,6 +1935,8 @@ typedef struct {
     } jog; // See easyHands
     struct {
         int from, row;
+        bool details;
+        signed char repair; // A particular job, or -1 on the account page
     } money;
     CookingPot stew;
     ShowTent show;
@@ -3295,6 +3297,8 @@ const char *handOver(Game *g, int site);
 void mindShop(Game *g);
 void openCounter(Game *g, int trade);
 // Money, all on one page
+InnPlan innPlan(const Save *p, bool pack);
+int canCollect(const Save *p, int waiting);
 Business business(const Save *p, int k);
 bool inBusiness(const Save *p);
 int coinsEachDay(const Save *p);

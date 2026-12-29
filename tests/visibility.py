@@ -61,7 +61,11 @@ compare("briar", ("rainTub frozenTub skatingBoat sevenRings sevenStones onTheIce
                   "thornCharge slowPuff oldHedge bigArms fromTheLeft sitsDown inRoses").split())
 compare("thorncourt", ("wildCamp thistle rattleRun twoPuffs longRake courtThreshold thornCourt firstCord kingRuns kingWaiting beforeWord kingFlowers afterWord roseArch").split())
 compare("roadhouse", ("forSale hettie dustyRoom biscuit bram firstGuest fullHouse cellarLine lidThrow goesQuiet copperLid ourInn "
-                      "frostNotes briarNotes woodNotes innMemory innNotes potNotes").split())
+                      "frostNotes briarNotes woodNotes innMemory innNotes potNotes justTheKeys packedRepairs "
+                      "whichJob workOutside sixPerDay lateGarden").split())
+compare("merchant", "ironTyres secondTeam ourStall".split())
+compare("potluck", "copperRange moneyPage saveForSweets".split())
+compare("gonefishing", "fathom wheelPerch fishTank fishBook".split())
 compare("riverjobs", "goodEvening foundSpoon spoonFollows spoonHome".split())
 compare("emberfall", ("warmDoor emberfall forgeLit standingBridge skySeam levelBridge breathingWall tooth workLine clinkerRoll hufferPuff "
                       "colossus bigSitDown outByTheLamp backToSit").split())
