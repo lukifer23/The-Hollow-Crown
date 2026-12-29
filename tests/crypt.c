@@ -140,6 +140,11 @@ void cryptWalk(void) {
     go(0, 18.9f);
     readSite(CLASP_STAND, "Tide clasp", "tideClasp");
     assert((g.p.crypt & TIDE_CLASP) && guardCost(&g.p) <= 6);
+    Save fitted = g.p;
+    readSite(CLASP_STAND, "I am always here.", "alwaysHere");
+    assert(g.p.crypt == fitted.crypt && g.p.xp == fitted.xp && g.p.gold == fitted.gold);
+    fitted.crypt &= ~TIDE_CLASP;
+    assert(guardCost(&g.p) == (guardCost(&fitted) + 1) / 2);
     go(-8.6f, 18.8f);
     readSite(TIDE_BOOK, "forty quiet winters", "tideBook");
     go(-9.4f, 9.2f);
@@ -356,7 +361,34 @@ static void bigFights(void) {
     }
     puts("PASS twelve big foes, three lengths of fight and a shield that wants timing");
 }
+// A river record can be read before asking either shore. Returning
+// the bell and leaving her under the March are both legitimate.
+static void tideWords(void) {
+    static Game t;
+    const int choices[] = {0, BELL_HOME, BELL_STAYS};
+    for (int i = 0; i < COUNT(choices); i++) {
+        Save p = byTheLamp;
+        if (i)
+            p.choir = (BELL_HOME - 1) | choices[i];
+        assert(valid(&p));
+        resume(&t, p);
+        const char *line = cryptVisit(&t, TIDE_BOOK);
+        assert(strstr(line, "nine streets") && strlen(line) < sizeof t.msg);
+        assert(!!strstr(line, "Home in Osier") == (i == 1));
+        assert(!!strstr(line, "She sings here") == (i == 2));
+        assert(!!strstr(line, "The deep sleeps.") == !!i);
+        assert(!!strstr(line, "clean page") == !i);
+        assert(t.p.choir == p.choir && t.p.crypt == (p.crypt | READ_TIDES));
+        t.p.crypt = CRYPT_BITS;
+        assert(valid(&t.p));
+        line = cryptVisit(&t, CLASP_STAND);
+        assert(strstr(line, "Why I Should Be Warden") && strlen(line) < sizeof t.msg);
+        assert(strstr(line, "warm click.") && t.p.crypt == CRYPT_BITS && t.p.xp == p.xp);
+    }
+}
+
 void cryptChecks(void) {
+    tideWords();
     bigFights();
     records();
     shields();

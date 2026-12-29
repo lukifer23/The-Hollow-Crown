@@ -130,6 +130,38 @@ def stories():
     assert info["no_witnessed_exit"] == [1, 2]
 
 
+def spoken_pages(report):
+    data = report["readings"]
+    walks = data["walks"]
+    text = data["text"]
+
+    def at(route, site):
+        return [text[number][1] for tick, area, here, mode, number in walks[route] if here == site]
+    # Bridge, Joss, the clasp. Verify lines shown, in order, including
+    # the ordinary revisit after earning the reward.
+    first, back = at("ride", 10)
+    assert "Rowan came this way" in first and "keeper" not in first
+    assert "keeper's chain" in back
+    assert "up and down." in at("tideletter", 249)[0]
+    assert "Thursdays" in at("keeper", 249)[-1]
+    clasp, list_again = at("lowcrypt", 309)
+    assert "rounded up." in clasp and "always here." in list_again and list_again.endswith("warm click.")
+    print("PASS", sum(map(len, walks.values())), "readings on", sum(map(bool, walks.values())),
+          "routes,", len(text), "distinct headings and lines")
+
+    sample = "ride\t5\t0\t10\t0\tGlass tracks\tSomething in the glass.\n"
+    def trial(*rows):
+        return ledger.Readings(iter((ledger.Readings.columns, *rows)), ["ride"], report["tables"])
+    rejects("Reading out of order", trial, sample, sample)
+    rejects("Unknown reading", trial, sample.replace("ride", "return"))
+    rejects("Reading after the walk", trial(sample).report)
+    rejects("Wrong speaker", trial(sample).match, "ride", 5, 0, 0, 2, 3, 11)
+    rejects("No open page", trial(sample).match, "ride", 6, 0, 0, 2, 2, -1)
+    again = trial(sample)
+    again.match("ride", 6, 0, 0, 3, 2, -1)
+    assert again.report()["text"][0][0] == "Glass tracks"
+
+
 def bad_inputs(report):
     rejects("repeated identity", ledger.tables, "#areas\tid\n0\n0\n")
     # Missing the single stairs route, blank samples or a truncated walk.
@@ -162,6 +194,7 @@ if __name__ == "__main__":
     if not __debug__ or len(sys.argv) not in (1, 3):
         raise SystemExit("Expected assertions and both the inland and coastal tables from the native run")
     result = ledger.record(*map(Path, sys.argv[1:]))
+    spoken_pages(result)
     regressions(result)
     bad_inputs(result)
     stories()

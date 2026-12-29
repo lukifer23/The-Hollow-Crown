@@ -56,6 +56,14 @@ Cress learned the mill from Whorl, the snail with the spare parts. Her mother’
 
 Dot has spent so many years on the west practice floor that part of her boot came back to Talla with a bent spring. In [The Second Hammer](guide/hammer.md), the return knock belongs to the mechanism. Both repairs give Dot an ordinary day off. Talla fixes her heel. Ask Dot where she took her book.
 
+## Who knows about the chain?
+
+* Rowan runs **west** to Windmere from the watchtower, over the bridge through Brindlewick. A trail of blue glass is enough to follow. The traveler can recognize the chip after feeding him. The drag mark belongs to something else. It takes recognizing the brass keeper’s chain under the tower and seeing the tracks to put the two together. The traveler can know all this before meeting Orrin. Ama knows a practical use for an old link. She can’t settle the mystery of the bell.
+* At the other lamp, a rabbit who’s resting can have left prints. Only the one who’s here now can tap the latch. Keep the name the traveler gave her.
+* Joss has a boat and a point of view. Either bell decision earns the same coat. His next story about Thursdays depends on where the bell is. The stand and the book in the crypt have their own readers. Preserve both endings and the possibility that nobody has settled it yet.
+
+[Read the same walk in order](architecture/chapters.md#what-did-they-hear) · [Pictures with spoilers](gallery/link.md)
+
 ## Before writing the next letter
 
 1. Follow [the people who lived through it](lore/campaign.md) and [the letters and the wire](lore/letters.md). Read the post route and storm's [continuity notes](lore/post.md), then play the corresponding [Dragon Roads chapters](guide/dragon-roads.md).

@@ -212,9 +212,12 @@ const char *cryptVisit(Game *g, int site) {
         g->sound = RUSTLE;
         if (p->choir & BELL_HOME)
             return "'Bell at Osier, forty quiet winters. Bell gone to the palace, and the deep turned "
-                   "over. We lost nine streets. She's home now. It still sleeps.'";
+                   "over. We lost nine streets.' New ink. 'Home in Osier. The deep sleeps.'";
+        if (p->choir & BELL_STAYS)
+            return "'Bell at Osier, forty quiet winters. Bell gone to the palace, and the deep turned "
+                   "over. We lost nine streets.' New ink. 'She sings here. The deep sleeps.'";
         return "'Bell at Osier, forty quiet winters. Bell gone to the palace, and the deep turned "
-               "over. We lost nine streets.' The last line is new. 'She's here now. It sleeps.'";
+               "over. We lost nine streets.' The pen lies across a clean page.";
     case SIDE_BOLT:
         if (p->crypt & DREW_BOLT)
             return "The bolt is drawn. The lamp by the stairs is just the other side.";
@@ -235,13 +238,13 @@ const char *cryptVisit(Game *g, int site) {
                      "The chest is empty now, apart from a very smug crab made of tin.");
     case CLASP_STAND:
         if (p->crypt & TIDE_CLASP)
-            return "Undertow's helmet, tidy on its stand. Under it is a list. 'Why I Should Be Warden.' It has one thing on it. The tide "
-                   "clasp on your sleeve gives a small warm click.";
+            return "A list under Undertow's helmet. 'Why I Should Be Warden.' One entry. "
+                   "'I am always here.' The clasp on your sleeve gives a small warm click.";
         p->crypt |= TIDE_CLASP;
         g->save = 1;
         g->sound = TRUE_NOTE;
         return "A silver clasp in the shape of a wave. It snaps onto your sleeve. Tide clasp! "
-               "Holding your guard costs half as much stamina, everywhere.";
+               "Each block with L1 costs half the usual stamina, rounded up.";
     default:
         return NULL;
     }

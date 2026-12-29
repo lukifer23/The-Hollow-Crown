@@ -1,5 +1,8 @@
 #include "pilot.h"
 #include "compass.h"
+#include "conversations.h"
+#include "memories.h"
+#include <ctype.h>
 #include <string.h>
 #include <stdlib.h>
 Game g;
@@ -12,6 +15,37 @@ static bool rewarded;
 // Ledger observations for synthetic controller recordings only. Count a
 // prompt as an attempt, not proof of a conversation or a quest completion.
 static FILE *visits;
+
+// Index the dialogue seen on this same walk, including a question
+// answered in place. Repeated ticks of an open page are one reading.
+// No code or data from this file goes into the playable game.
+static FILE *spoken;
+static int previousMode, previousSpeaker;
+static char previousLine[sizeof g.msg];
+static void readAloud(void) {
+    int mode = g.stories.mode;
+    if (g.page != TALK || mode == QUESTIONS || mode == ASK) {
+        previousMode = -1;
+        return;
+    }
+    if (mode == previousMode && g.dialog == previousSpeaker && !strcmp(g.msg, previousLine))
+        return;
+    previousMode = mode;
+    previousSpeaker = g.dialog;
+    // Dynamic lines can run out of room even with short source
+    // fragments. At the limit an unfinished word needs inspection.
+    if (strlen(g.msg) == sizeof g.msg - 1 && isalnum((unsigned char)g.msg[sizeof g.msg - 2])) {
+        fprintf(stderr, "Speech fills the buffer at tick %d, site %d: %s\n", tick, g.dialog, g.msg);
+        assert(0);
+    }
+    strcpy(previousLine, g.msg);
+    const char *name = !mode ? talkHeading(&g)
+                       : mode < QUESTIONS ? memories[g.stories.reader].name
+                       : mode == TABLE_INVITE ? "Copper Kettle" : speakerName(g.dialog);
+    assert(*name && *g.msg && !strpbrk(name, "\t\r\n") && !strpbrk(g.msg, "\t\r\n"));
+    fprintf(spoken, "%d\t%d\t%d\t%d\t%s\t%s\n", tick, g.p.area, g.dialog, mode, name, g.msg);
+}
+
 // Changes between observed controls/checkpoints, and an independent exact
 // comparison when the driver chooses Continue. Never compare different slots.
 static Save observed;
@@ -227,6 +261,7 @@ void cmd(Cmd c) {
     step(&g, c);
     if (visits) {
         observe(start, c, false);
+        readAloud();
         pickedByPlayer = NULL;
     }
     if (g.page == PLAY && g.neighbors.glass)
@@ -323,8 +358,10 @@ bool startRecording(const char *filename) {
     assert(!ferror(trace));
     if (getenv("CROWN_VISITS")) {
         visits = fopen("visits.tsv", "a");
-        if (!visits)
+        spoken = fopen("spoken.tsv", "a");
+        if (!visits || !spoken)
             return false;
+        previousMode = -1;
         observed = g.p;
         last = tick; // The second half of Adventure appends after a reboot.
     }
@@ -340,6 +377,8 @@ void stopRecording(void) {
                 observe(position(), (Cmd){0}, true);
             assert(!ferror(visits) && !fclose(visits));
             visits = NULL;
+            assert(!ferror(spoken) && !fclose(spoken));
+            spoken = NULL;
         }
         assert(!fclose(trace) && !fclose(points));
         printf("Trade  in %d  out %d  peak %d  sold %d  bought %d  forge %d\n", receipts, expenses,

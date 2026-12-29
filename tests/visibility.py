@@ -45,15 +45,16 @@ compare("signs", "firstFork underPost pastFork farmWalk farmFork southHome".spli
 compare("barley", "redFlag theCart stopPawl redBrake crook redSwitch inTheHem lastBrake sailsAhead brightBarley".split())
 compare("knock", ("mistWood commonTree fourDoors mending glassBank reedBank chimeCut openHorn "
                   "treeFromCut highExchange silkDoor twoSignals").split())
-compare("tideletter", "keel menders eastRim rainBook floodSteps elevenSteps mendingBook lastBowl barley".split())
+compare("ride", ("chippedHoof", "twoCuts"))
+compare("tideletter", "littleBoats basketBoat keel menders eastRim rainBook floodSteps elevenSteps mendingBook lastBowl barley".split())
 compare("owlhold", "oneLamp dumpling owlFace longHall darkWindow fourPotatoes bothEyes".split())
 compare("march", ("eastDoors marchFirst boatsLow boatStair nineteenCups quietYokes elevenRed upTheStreet "
                   "greatBell oakRunners lampOne cupGlow").split())
 compare("footprints", ("smallOwl prints toastMoth curtsey birdLens slipway holt otterLens quayFloat fishLens "
                        "stepFloat").split())
 compare("wardens", "socks lampThere dryDock foundKevin kevinHome eastWolves".split())
-compare("keeper", ("choirFirst firstRaft riverWarden smallCup softBop breathing smallProudBell").split())
-compare("lowcrypt", ("lowDoor safeLamp sentinelSwing wispSpark lastHall anchorSwing stoodDown").split())
+compare("keeper", ("choirFirst firstRaft riverWarden smallCup softBop breathing spareCoat thursdayAgain smallProudBell").split())
+compare("lowcrypt", ("lowDoor safeLamp sentinelSwing wispSpark lastHall anchorSwing stoodDown tideClasp alwaysHere tideBook").split())
 compare("briar", ("rainTub frozenTub skatingBoat sevenRings sevenStones onTheIce redSign lampPost frogStone rakeSwing "
                   "thornCharge slowPuff oldHedge bigArms sitsDown inRoses").split())
 compare("thorncourt", ("wildCamp thistle rattleRun twoPuffs longRake thornCourt firstCord kingRuns roseArch").split())

@@ -1,5 +1,7 @@
 [Current page](../TRAVELERS_GUIDE.md) · [Contents](README.md) · [Next](watch.md)
 
+**A short walk from the village.** There’s a blue trail on the far side of the north bridge. Look with **A**. Have a look again if you’ve made a friend at the orchard. The west road leads there. [A little more help](weapons.md#a-shadow-for-rowan)
+
 ## Who am I looking for?
 
 Press **Select → L2** to read the board. Pick an invitation. **A** shows you the map as well as setting the needle. **X** sets it and lets you get straight back to walking.

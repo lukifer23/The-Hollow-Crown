@@ -684,7 +684,9 @@ bool verifyRun(const Game *g, const char *name) {
                s.bestLap == p->bestLap && dist(s.x - 80, s.z + 63.7f) < .3f;
     if (!strcmp(name, "ride"))
         return s.area == BELLWATER && completed(&s, Q_RIDE) && s.outfit == POST_RIDER &&
-               !s.riding && !p->riding && s.bestLap && s.bestLap == p->bestLap && s.xp == 55;
+               !s.riding && !p->riding && s.bestLap && s.bestLap == p->bestLap &&
+               s.flags == (ARMED | PRINTS | WOOD | OPEN | BOSS | HATCH | COMPANION) &&
+               rowansChain(&s) && rowansChain(p) && s.seals == BOTH_KEYS && s.gold == 26 && s.xp == 190;
     if (!strcmp(name, "listener"))
         return s.area == FIELD && completed(&s, Q_LISTENER) && !s.weapon && !s.flags && !s.gold &&
                s.listener == p->listener && stagBend(&s) == LAST_STOP && s.xp == 38 &&

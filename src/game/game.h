@@ -4276,6 +4276,7 @@ typedef struct {
     float x, z, face;
 } Stride;
 int wayHome(int area, Stride at[STRIDES]);
+bool rowansChain(const Save *p);
 const char *countHours(Game *g, int id);
 void crossingStep(Game *g, Cmd c);
 void startSkating(Game *g);

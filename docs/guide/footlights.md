@@ -6,6 +6,8 @@ Take the purple boat to Osier. Listen at the nets. On the left bank there’s a 
 
 ![Rill’s hood on the bank](../shots/footlights/aHelmetByTheLake.png)
 
+**After the choir.** Go back to Joss on the hill west of Bellbough’s Common Tree. Joss keeps a spare coat and a story for the trip home. Try talking again after you’ve changed. [The conversation](../gallery/link.md#a-spare-coat) gives away an ending.
+
 ## Swimming back to a shop
 
 Use the stick to swim, L1 to rise and R1 to sink. Y changes your destination. The first depth on the sign belongs to the place, the second one to you. Get close at the right depth and press A. To come home, press B and confirm with A. Everything you found comes up with you.

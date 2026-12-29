@@ -22,13 +22,35 @@ static void tracksHome(void) {
         const char *says;
     } when[] = {{HEARD, 0, "watchtower"},        {HEARD | PRINTS, 0, "west road"},
                 {HEARD | PRINTS | PAID, 0, "west road"}, {HEARD | PRINTS, MET_AMA, "lunch"},
-                {HEARD | PRINTS, MET_AMA | FED_ROWAN, "Rowan came this way"}};
+                {HEARD | PRINTS, MET_AMA | FED_ROWAN, "Rowan came this way"},
+                {OPEN | BOSS, MET_AMA, "watchtower"},
+                {OPEN | BOSS | PRINTS, MET_AMA, "lunch"},
+                {OPEN | BOSS | PRINTS, MET_AMA | FED_ROWAN, "keeper's chain"},
+                {OPEN | BOSS | HATCH, MET_AMA | FED_ROWAN, "keeper's chain"}};
     static Game h;
     for (int i = 0; i < (int)COUNT(when); i++) {
         h = (Game){.page = PLAY, .p = {.hp = 100, .area = FIELD, .z = 33, .flags = when[i].flags, .sunhart = when[i].sunhart, .apples = 7}};
         interact(&h, TRACK);
+        bool connected = (when[i].flags & BOSS) && (when[i].sunhart & FED_ROWAN);
+        assert(!!strstr(h.msg, "keeper's chain") == connected && rowansChain(&h.p) == connected);
+        int xp = h.p.xp;
+        assert(xp == ((when[i].flags & PRINTS) ? 0 : 10));
         assert(strstr(h.msg, when[i].says) && h.p.flags & PRINTS);
         assert(!strcmp(liveSite(&h, TRACK).name, sites[TRACK].name) == !(when[i].sunhart & FED_ROWAN));
+        h.page = PLAY;
+        interact(&h, TRACK);
+        assert(h.p.xp == xp && !!strstr(h.msg, "keeper's chain") == connected);
+        if (when[i].sunhart & FED_ROWAN) {
+            h.p.sunhart |= COURIER;
+            h.page = PLAY;
+            interact(&h, AMA);
+            assert(strstr(h.msg, "Hold Up") && !!strstr(h.msg, "apple corer") == connected);
+            assert(!!strstr(questStory(&h, Q_RIDE), "keeper's chain") == connected);
+            if (when[i].flags & HATCH)
+                assert(strstr(storyCard(&h.p, 0).question, "bellkeeper"));
+            else
+                assert(!!strstr(storyCard(&h.p, 0).question, "keeper's chain") == connected);
+        }
     }
     static Stride at[2][STRIDES], none[STRIDES];
     int n = wayHome(FIELD, at[0]), m = wayHome(WINDMERE, at[1]);
@@ -46,6 +68,55 @@ static void tracksHome(void) {
     assert(dist(at[1][m - 1].x - sites[ROWAN].x, at[1][m - 1].z - sites[ROWAN].z) < 5);
     printf("PASS %d glass strides from the watchtower to Rowan\n", n + m);
 }
+// Bring the courier back over the bridge before asking Orrin about
+// the bell. The broken link makes sense only on the second visit.
+static void twoCuts(void) {
+    press(B);
+    go(0, 20);
+    go(0, 27);
+    go(0, 33);
+    look(7.4f, 60, .06f);
+    int before = g.p.xp;
+    assert(!(g.p.flags & (HEARD | PRINTS | BOSS)) && nearest(&g) == TRACK);
+    press(A);
+    assert(g.page == TALK && strstr(g.msg, "Rowan came this way") && !strstr(g.msg, "keeper"));
+    mark("chippedHoof");
+    press(B);
+    assert(g.p.xp == before + 10 && !rowansChain(&g.p) && strstr(questStory(&g, Q_RIDE), "How did"));
+    assert(strstr(storyCard(&g.p, 0).question, "whose was the chain"));
+    loadAgain();
+    assert((g.p.flags & PRINTS) && !(g.p.flags & HEARD) && !rowansChain(&g.p));
+    go(0, 27);
+    go(0, 4);
+    go(6, 0);
+    use(SMITH);
+    go(0, 4);
+    go(0, 27);
+    go(0, 33);
+    go(2, 40);
+    fight(ROAD_HOUND);
+    bellNest();
+    go(7, 56);
+    go(4, 47);
+    go(2, 40);
+    go(0, 33);
+    int earned = g.p.xp;
+    assert(!(g.p.flags & HEARD) && rowansChain(&g.p) && nearest(&g) == TRACK);
+    press(A);
+    assert(g.page == TALK && strstr(g.msg, "keeper's chain"));
+    mark("twoCuts");
+    press(B);
+    loadAgain();
+    assert(earned == g.p.xp && rowansChain(&g.p) && strstr(questStory(&g, Q_RIDE), "keeper's chain"));
+    assert(strstr(storyCard(&g.p, 0).question, "bellkeeper"));
+    go(0, 27);
+    go(0, 12);
+    for (int i = 0; i < 30; i++)
+        cmd((Cmd){.hit = i ? 0 : UP, .held = UP});
+    assert(g.p.riding == 1);
+    printf("PASS three clues in two orders, still due at the bell, XP %d, coins %d, flags %x\n",
+           g.p.xp, g.p.gold, g.p.flags);
+}
 void rideWalk(void) {
     tracksHome();
     init(&g);
@@ -53,6 +124,7 @@ void rideWalk(void) {
     press(RIGHT);
     press(A);
     learnPostRoad();
+    twoCuts();
     go(46, 12);
     finishRide();
 }

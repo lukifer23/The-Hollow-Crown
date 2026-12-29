@@ -153,6 +153,10 @@ esac
 test ! -e interrupt || test "$2" != inscribe
 if test -e brief && test "$2" = ridge; then n=3; else n=4; fi
 printf '%d\\t%d\\t0\\t0\\t2\\t2\\t0\\t-1\\t-1\\t-1\\t0\\t0\\t0\\t0\\t0\\t-1\\t\\t\\n' "$n" "$n" >"$1/visits.tsv"
+printf '2\\t0\\t0\\t0\\tOrrin\\tThe bell is ringing.\\n' >"$1/spoken.tsv"
+if test -e late && test "$2" = ridge; then
+    printf '7\\t0\\t0\\t0\\tOrrin\\tLate!\\n' >>"$1/spoken.tsv"
+fi
 printf '0 0 0 0\\n0 0 0 0\\n0 0 0 0\\n0 0 0 0\\n' >"$1/$3"
 printf 'high 0 0 0 0 0\\nlater 1 0 0 0 0\\n' >"$1/points.txt"
 if test -e short && test "$2" = ridge; then
@@ -189,7 +193,7 @@ fi
         run(False)
         run(True, force=True)
         run(False)
-        for name in ("inscribe.txt", "visor-points.txt", "points.txt", "visits.tsv", ".recordings.sha256"):
+        for name in ("inscribe.txt", "visor-points.txt", "points.txt", "visits.tsv", "spoken.tsv", ".recordings.sha256"):
             f = root / "build" / name
             original = f.read_bytes()
             f.write_bytes(original + b"x")
@@ -220,6 +224,11 @@ fi
         run(True, fail=True)
         assert not (root / "build/ridge.txt").exists()
         repeat.unlink()
+        late = root / "late"
+        late.touch()
+        run(True, fail=True)
+        assert not (root / "build/ridge.txt").exists()
+        late.unlink()
         silent = root / "silent"
         silent.touch()
         run(True, fail=True)

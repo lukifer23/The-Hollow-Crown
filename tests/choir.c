@@ -304,6 +304,8 @@ void keeperWalk(bool home, bool returning) {
     }
     visitReader(JOSS, NULL);
     greetReader(JOSS, "spareCoat");
+    assert(strstr(g.msg, "spare coat.") && !!strstr(g.msg, "way home?") == home);
+    assert(!!strstr(g.msg, "bell stayed") == !home);
     assert(completed(&g.p, Q_KEEPER) && g.p.xp == xp + 90 && g.p.gold == gold);
     hangUp();
     wearReward(FERRY_COAT, "coatFront", "coatBack");
@@ -324,6 +326,14 @@ void keeperWalk(bool home, bool returning) {
     assert(samePages(finishedStories(&g.p), joinPages(before, onePage(Q_KEEPER))));
     resumeTrip();
     assert(valid(&g.p) && g.p.outfit == FERRY_COAT);
+    if (!returning) {
+        int after = g.p.xp;
+        assert(g.p.choir & TOLD_JOSS);
+        greetReader(JOSS, "thursdayAgain");
+        assert(strstr(g.msg, "Thursdays") && !!strstr(g.msg, "hums") == home);
+        hangUp();
+        assert(g.p.xp == after && g.p.gold == gold && completed(&g.p, Q_KEEPER));
+    }
     puts(home ? "PASS three water doors, five bells, one wall of words and Osier's bell is home"
               : "PASS the River Warden after every other story, and the bell stays to sing");
 }
@@ -483,7 +493,11 @@ static void consequences(void) {
         assert(!completed(&t.p, Q_KEEPER) && !canWear(&t.p, FERRY_COAT));
         int xp = t.p.xp;
         assert(ferryWord(&t) && completed(&t.p, Q_KEEPER) && canWear(&t.p, FERRY_COAT) && t.p.xp == xp + 90);
-        assert(ferryWord(&t) && t.p.xp == xp + 90 && valid(&t.p));
+        resume(&t, t.p);
+        const char *next = ferryWord(&t);
+        assert(next && t.p.xp == xp + 90 && valid(&t.p) && strlen(next) < sizeof t.msg);
+        assert(strstr(next, "Thursdays") && !!strstr(next, "hums") == home);
+        assert(!!strstr(next, "hands") == !home && t.p.choir & TOLD_JOSS);
     }
     puts("PASS two endings, both final, both worth the same");
 }

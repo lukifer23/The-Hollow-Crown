@@ -404,11 +404,18 @@ const char *ferryWord(Game *g) {
         p->choir |= TOLD_JOSS;
         earnedOutfit(g, FERRY_COAT);
         return learn(g, TOLD_JOSS, TRUE_NOTE,
-                     "My boat's been to the choir! My gran got married down there. Nobody "
-                     "believed me about the giant. Take my spare coat.");
+                     p->choir & BELL_HOME
+                         ? "My gran got married down there. And you saw my giant! Carried the bell all "
+                           "the way home? I'll row down and keep them company. Take my spare coat."
+                         : "My gran got married down there. And you saw my giant! The bell stayed in the "
+                           "choir? I'd like to get married there too. Take my spare coat.");
     }
     if (p->choir & TOLD_JOSS)
-        return "I ferry on Thursdays now. The Warden holds the rope for me. They've never once let go.";
+        return p->choir & BELL_HOME
+                   ? "I ferry on Thursdays now. The Warden holds the rope and hums the tune of "
+                     "Osier's bell. I hum too. It helps with the rowing."
+                   : "I ferry on Thursdays now. The Warden holds the rope. You can feel the bell "
+                     "sing right up it, all the way into your hands.";
     return "Boat's at the bottom of the red steps. Mind the third one. It wobbles. I meant to fix "
            "that.";
 }

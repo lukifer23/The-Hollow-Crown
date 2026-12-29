@@ -1621,8 +1621,8 @@ const Site sites[SITES] = {
                   "A crown is a circle. A lock is a circle too. Which do you think they left under "
                   "the capital?"},
     [TRACK] = {FIELD, 0, 33, 0x68faff, "Glass tracks",
-               "Warm hoofprints under blue glass, and the scrape of a brass chain. One end of the "
-               "trail is at the watchtower."},
+               "Warm hoofprints under blue glass. A chip out of one toe. A brass link with two little cuts "
+               "in it. The trail runs from the watchtower over the bridge."},
     [TOWER] = {FIELD, 8, 63.6f, 0xffdf84, "Descend the watchtower", ""},
     [CHEST] = {FIELD, -15, 48, 0xffb632, "Open river chest", ""},
     [DOOR] = {FIELD, -12, .8f, 0xffcf62, "Enter the Copper Kettle", ""},

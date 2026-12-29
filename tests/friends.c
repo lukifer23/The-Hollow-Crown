@@ -88,7 +88,33 @@ static void shellSong(void) {
     puts("PASS empty shell after rest and reload, nickname, chart and both verses at the nest");
 }
 
+static void liftTheLatch(void) {
+    for (int resting = 0; resting <= 1; resting++)
+        for (int named = 0; named <= 1; named++)
+            for (int herbs = 0; herbs <= 2; herbs++) {
+                Save p = {.flags = FAVOR | REED, .tracked = Q_LAMP, .x = -20, .z = 19, .hp = 100,
+                          .resting = resting, .rabbitName = named ? 321272406 : 0, .herbs = herbs};
+                assert(valid(&p));
+                resume(&g, p);
+                interact(&g, LANTERN);
+                assert(g.page == TALK && g.dialog == LANTERN && g.p.resting == resting && g.p.rabbitName == p.rabbitName);
+                if (herbs < 2) {
+                    assert(!(g.p.flags & BEACON) && g.p.herbs == herbs && !g.p.xp);
+                    assert(strstr(g.msg, herbs ? "One more starbloom" : "two starblooms"));
+                    assert(!!strstr(g.msg, "your thumb") == resting);
+                    assert(!!strstr(g.msg, "Reed lifts") == (!resting && !named));
+                    assert(!!strstr(g.msg, "Zzzzzz lifts") == (!resting && named));
+                } else {
+                    assert(g.p.flags & BEACON && !g.p.herbs && g.p.xp == 40 && g.p.gold == 18);
+                    resume(&g, safeProfile(&g));
+                    interact(&g, LANTERN);
+                    assert(strstr(g.msg, "shines again") && g.p.xp == 40 && g.p.gold == 18);
+                }
+            }
+}
+
 void friendsChecks(void) {
+    liftTheLatch();
     shellSong();
     char text[7];
     nameText(321272406, text);

@@ -657,6 +657,7 @@ sys.exit(int(os.environ['BAD_MIGRATION']))
         traces = ["build/" + name + ".txt" for name in
                   ("adventure", "points", "downriver", "downriver-points", "visor", "visor-points")]
         traces.insert(2, "build/visits.tsv")
+        traces.insert(3, "build/spoken.tsv")
         for name in traces:
             (root / name).write_text("one fixture\n")
         (root / "tests/migration.py").write_text("""import sys
@@ -685,7 +686,8 @@ with open('visits','a') as f:
         stamp.write_bytes(b"".join(good.splitlines(keepends=True)[:2]))
         assert not recorded()
         stamp.write_bytes(good)
-        for name in ("tools/visor.py", "build/downriver.txt", "build/visor-points.txt", "build/visits.tsv"):
+        for name in ("tools/visor.py", "build/downriver.txt", "build/visor-points.txt",
+                     "build/visits.tsv", "build/spoken.tsv"):
             path = root / name
             original = path.read_bytes()
             path.write_bytes(b"changed")

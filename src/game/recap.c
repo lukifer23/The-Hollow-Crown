@@ -278,8 +278,8 @@ static StoryCard sunrise(const Save *p) {
                         : !(f & DEED) ? "Orrin left me a key. Which house has a blue roof?"
                                       : "I have my own front door now. What else woke up?";
     } else if (f & OPEN) {
-        page.memory = f & BOSS ? "Below the tower, I stopped a brass giant. The chain fell from "
-                                 "its hand and a small voice called from the nest."
+        page.memory = f & BOSS ? "Below the tower, I stopped a brass giant. Two little cuts in each link "
+                                 "of its chain. I heard a small voice from the nest."
                                : "I found a hall under the watchtower. Water and light wind an old "
                                  "clock. Something stirs beyond it.";
         page.question = "What does the sound under the tower have to do with the bell?";
@@ -293,6 +293,8 @@ static StoryCard sunrise(const Save *p) {
                       "bell rang. Something crossed the bridge.";
         page.question = "How does an empty bell make a sound?";
     }
+    if (rowansChain(p) && (!(f & HATCH) || (f & DEED)))
+        page.question = "Two cuts in the link by the bridge. So Rowan ran home trailing the keeper's chain!";
     return page;
 }
 

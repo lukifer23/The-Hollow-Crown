@@ -1,16 +1,16 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.81 · The Living Kingdom](archive/releases/1.81.md). Long-Road-1.81.tar.gz. 93 stories, 171 packaged journeys. [The barley is listening](gallery/barley.md) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
+**Released** [1.82 · The Chronicler’s Review](archive/releases/1.82.md). Long-Road-1.82.tar.gz. 93 stories, 171 packaged journeys. [Two cuts in the brass](gallery/link.md) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
 
 **Finish line** [Living Roads](roadmap/living-roads.md) ends at the breakfast table. [The Final Forging](roadmap/forging.md) finishes the existing game for 2.0. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
-**Next** [1.82 · The Chronicler’s Review](roadmap/forging.md#acceptance-register). Read the words in the order the traveler heard them.
+**Next** [1.83 · The Chronicler’s Review](roadmap/forging.md#acceptance-register). How does it end, and what does the traveler remember?
 
-**Start here** Check the [lore](NARRATIVE.md) against the words people actually say, including replies and repeat visits. Revisit Joss before and after the crypt, Reed’s lamp with her resting and the prints at the bridge in either order. Separate what each speaker has learned from what the traveler has discovered.
+**Start here** Reopen the [Last Meeting](lore/ending.md) after Continue. Preserve the choice, the empty chair and the mystery of the bow. Give 38 adventures a page of their own. Check three more on a full traveler. The river, Rime and Nell can lose their place when later chapters open. Follow the inn’s page too.
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.
-* **Devices** [Second](archive/releases/1.81.md#installed-on-the-second) started 1.81 through the launcher with saves preserved. [Third and original](TEKKO.md#what-each-unit-ran) last started 1.75 and 1.68 respectively. Keep matching rollback pairs. Re-identify before use.
+* **Devices** [Second](archive/releases/1.81.md#installed-on-the-second) started 1.81 through the launcher with saves preserved. [Third and original](TEKKO.md#what-each-unit-ran) last started 1.81 and 1.68 respectively. Keep matching rollback pairs. Re-identify before use.
 
 [Compass through all five passes](roadmap/whole-road.md#the-travelers-compass) · [Who owns a direction](architecture/navigation.md) · [Five visual comparisons](gallery/quiet.md) · [After the Ashen review](roadmap/living-roads.md) · [Code map](ARCHITECTURE.md) · [Defects](KNOWN_ISSUES.md) · [Story](NARRATIVE.md) · [Players](PLAYTESTING.md) · [Earlier handoffs](archive/handoffs/README.md)
 

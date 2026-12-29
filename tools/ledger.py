@@ -166,7 +166,50 @@ def changed(items, pending, code, route, tick, area, page, sites):
         pending[key, i] = b
 
 
-def journeys(lines, book, expected):
+class Readings:
+    """Match a line to the actual page and room in that recording.
+
+    A reply can replace the text in place, between two changes of page.
+    Only a fresh entry into TALK also carries the speaker in visits.tsv.
+    """
+    columns = "route\ttick\tarea\tsite\tmode\theading\tline\n"
+
+    def __init__(self, stream, routes, book):
+        require(next(stream, "") == self.columns, "Wrong readings header")
+        self.by_route = {name: [] for name in routes}
+        self.checked = Counter()
+        self.pages = {}
+        for row in stream:
+            route, t, a, s, m, title, line = row.rstrip("\n").split("\t")
+            tick, area, site, mode = map(int, (t, a, s, m))
+            require(route in self.by_route and 0 <= area < len(book["areas"]) and
+                    0 <= site < len(book["sites"]) and mode in (0, 2, 3, 5, 6, 7, 8)
+                    and title.strip() and line.strip(), "Unknown reading", route, tick, site)
+            trip = self.by_route[route]
+            require(tick > (trip[-1][0] if trip else 0), "Reading out of order", route, tick)
+            number = self.pages.setdefault((title, line), len(self.pages))
+            trip.append((tick, area, site, mode, number))
+
+    def match(self, route, end, before, after, page, into, speaker):
+        entries = self.by_route[route]
+        i = self.checked[route]
+        while i < len(entries) and entries[i][0] <= end:
+            t, area, site, _, _ = entries[i]
+            if t == end:
+                require(into == TALK and area == after and (page == TALK or site == speaker),
+                        "Wrong speaker or place", route, t)
+            else:
+                require(page == TALK and area == before, "No open page", route, t)
+            i += 1
+        self.checked[route] = i
+
+    def report(self):
+        for route, entries in self.by_route.items():
+            require(self.checked[route] == len(entries), "Reading after the walk", route)
+        return dict(text=list(self.pages), walks=self.by_route)
+
+
+def journeys(lines, book, expected, readings=None):
     rooms, sites = book["areas"], book["sites"]
     counts = [Counter() for _ in rooms]
     travel = [set() for _ in rooms]
@@ -185,6 +228,8 @@ def journeys(lines, book, expected):
         t = total[route]
         require(span > 0 and t["ticks"] + span == end, "Missing span", route, end)
         require(-1 <= a < len(rooms) and -1 <= b < len(rooms), "Unknown room", route, end)
+        if readings:
+            readings.match(route, end, a, b, page, into, speaker)
         require(walk >= 0 and ride >= 0 and walk + ride <= .5 * span + .0002,
                 "Impossible travel", route, end)
         require(hit in (0, 1) and save in (0, 1) and (page == PLAY if hit else target == used == -1),
@@ -389,11 +434,13 @@ def presentation(book, runs):
     return dict(pages=pages, effects=names("UI = 1", "BAND_NOTE", "effects"), music=cues)
 
 
-def assemble(source, walk, spans, routes):
+def assemble(source, walk, spans, routes, spoken):
     book = tables(source)
     links(book)
     walking = grid(walk, len(book["areas"]), len(book["sites"]))
-    evidence = journeys(spans, book, routes)
+    readings = Readings(spoken, routes, book)
+    evidence = journeys(spans, book, routes, readings)
+    evidence["readings"] = readings.report()
     atlas = landscape(book, evidence, walking)
     return dict(tables=book, **walking, **evidence, **atlas, supply=supply(book),
                 presentation=presentation(book, evidence["journeys"]))
@@ -408,8 +455,8 @@ def record(*walkfiles):
             walk = subprocess.check_output([BUILD / "adventure", tmp, "ledger-grid"], text=True)
     else:
         walk = "".join(f.read_text() for f in walkfiles)
-    with (BUILD / "visits.tsv").open() as spans:
-        return assemble(source, walk, spans, routes)
+    with (BUILD / "visits.tsv").open() as spans, (BUILD / "spoken.tsv").open() as spoken:
+        return assemble(source, walk, spans, routes, spoken)
 
 
 def write(path, result):

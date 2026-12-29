@@ -279,8 +279,8 @@ const char *boughVisit(Game *g, int site) {
                : p->knock & MET_JOSS
                    ? "Northwest of here are the old ferry steps. Used to be you could reach the "
                      "March by walking down them. Now the steps go straight into a tree."
-                   : "Name's Joss. I make little boats till there's water enough for a big one. "
-                     "Know what I miss? Walking home over the boats, with the whole street going up and down.";
+                   : "Name's Joss. I make little boats till there's water for a big one. "
+                     "Know what I miss? Walking home over the boats. The whole street went up and down.";
         p->knock |= MET_JOSS;
         break;
     case EVENING_POT:

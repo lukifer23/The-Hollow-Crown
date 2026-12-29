@@ -856,8 +856,7 @@ const char *hintFor(const Game *g, int quest) {
             return "Look for a blue flower near the inn. Len waits west of the north bridge.";
         if (!(p->flags & REED))
             return "Walk west from the fishing spot. Look for the rabbit with the brass collar.";
-        return "Bring two blue flowers. Follow the south bank west past Reed until you see the "
-               "lamp.";
+        return "Bring two starblooms. Follow the south bank west from the burrow to the lamp.";
     }
     switch (q->flag) {
     case HEARD:
@@ -898,6 +897,12 @@ const char *questStory(const Game *g, int quest) {
     if (quest == Q_SKY && p->firstFire && p->secondFire)
         return "The dragon post and the oldest tree kept two pieces of the sun safe for three hundred years. When the "
                "snowflake touched the leaf, both began to sing.";
+    if (quest == Q_RIDE && (p->sunhart & COURIER) && (p->flags & PRINTS))
+        return rowansChain(p)
+            ? "Rowan is carrying letters again. The link in his hoofprint came from the keeper's chain. "
+              "Two cuts, just like the ones under the tower."
+            : "Rowan is carrying letters again. His tracks cross the bridge in Brindlewick. "
+              "How did a broken link get into one of them?";
     if (quest == Q_PETALS && p->skyInk)
         return foxAnswer(p->skyInk);
     if (quest == Q_PETALS && p->area == BLACKROOT && !p->secondFire)
@@ -964,7 +969,7 @@ const char *questStory(const Game *g, int quest) {
         return "Two locks guard the northern door. Water comes from the west. Light comes from the "
                "east.";
     if (p->area == VAULT && (p->flags & BOSS))
-        return "The keeper has let go of the chain. The sound coming from the nest is the same note as the bell.";
+        return "The keeper has let go. Two little cuts in each link of the chain. The nest is singing the same note as the bell.";
     if (p->area == VAULT && p->puzzle == 3)
         return "Three notes woke the keeper. The whole floor rings when it puts its foot down.";
     if (p->area == VAULT && p->puzzle == 2)
@@ -985,8 +990,9 @@ const char *questStory(const Game *g, int quest) {
     if (p->flags & WOOD && !(p->flags & PRINTS))
         return "The hound is gone. A glittering trail still crosses the road at the far end of the village bridge.";
     if (p->flags & PRINTS)
-        return "Warm hoofprints run beneath blue glass. A brass chain scraped the ground all the "
-               "way to the old tower.";
+        return (p->sunhart & FED_ROWAN)
+                   ? "Rowan ran from the watchtower. He left a broken link in the glass by the bridge."
+                   : "Warm hoofprints lead from the watchtower across the bridge. A brass link is caught in the glass.";
     if (p->flags & HEARD)
         return "Orrin buried the clapper himself. What rang the bell? Someone saw blue lights on "
                "the far side of the river.";

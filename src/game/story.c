@@ -659,9 +659,16 @@ void interact(Game *g, int i) {
         else if (!(p->flags & REED))
             line =
                 "A print like a rabbit's paw seals the glass. Find its owner along this riverbank.";
-        else if (p->herbs < 2)
-            line = "Reed lifts the latch. Two starblooms could kindle this old lamp.";
-        else {
+        else if (p->herbs < 2) {
+            char pet[7];
+            nameText(p->rabbitName, pet);
+            const char *need = p->herbs ? "One more starbloom will light it." : "Bring two starblooms to light it.";
+            if (following(p, HARE))
+                snprintf(echo, sizeof echo, "%s lifts the latch. %s", *pet ? pet : "Reed", need);
+            else
+                snprintf(echo, sizeof echo, "The latch lifts under your thumb. A paw print in the dust! %s", need);
+            line = echo;
+        } else {
             p->herbs -= 2;
             award(g, BEACON, 18, 40);
             line = "The bell sings back across the valley. Its light heals you now. Len left 18 "
@@ -730,22 +737,27 @@ void interact(Game *g, int i) {
                    "with honey inside the inn.";
         break;
     }
-    case TRACK:
-        if (!(p->flags & PRINTS))
+    case TRACK: {
+        bool first = !(p->flags & PRINTS);
+        if (first)
             award(g, PRINTS, 0, 10);
-        else if (p->sunhart & MET_AMA)
-            line = "Long strides, two toes, all the way down the west road. Ama's Rowan ran home that morning! "
-                   "He might let you look at his feet if you bring him lunch.";
-        else {
-            if (p->flags & PAID) // The tower comes first
+        if (rowansChain(p))
+            line = "Two cuts in the brass. Just like the keeper's chain! And the chip in the toe. "
+                   "Rowan came this way with one end still round his foot.";
+        else if (p->sunhart & FED_ROWAN)
+            line = "That bite out of one toe! Rowan came this way, running from his shadow. "
+                   "A broken link lies in the glass. Two little cuts in the brass.";
+        else if (!first && (p->sunhart & MET_AMA))
+            line = "One toe with a chip out of it. Ama's sunhart might let you look at his feet "
+                   "if you bring him lunch.";
+        else if (!first) {
+            if (p->flags & PAID)
                 suggestQuest(g, Q_RIDE);
-            line = "The prints go over the bridge, through the village and away down the west road. Somebody was "
-                   "in a hurry to get home. They light up when you walk beside them.";
+            line = "The prints go over the bridge, through the village and away down the west road. "
+                   "Somebody was in a hurry to get home. Walk beside them. They light up.";
         }
-        if (p->sunhart & FED_ROWAN) // Ama said he ran all the way home that morning
-            line = "Glass, and hoofprints. You know those feet! Rowan came this way that first morning, running from "
-                   "his own shadow, with a brass chain round one foot.";
         break;
+    }
     case TOWER:
         p->flags |= OPEN;
         enter(g, HUSH, 0, -10.75f);
@@ -901,9 +913,9 @@ void interact(Game *g, int i) {
             snprintf(echo, sizeof echo, words, *pet ? pet : "Cinder");
             line = echo;
         } else if (!(p->flags & BOSS))
-            line = p->puzzle == 3 ? "The brass keeper holds the end of the chain. Wait for a gap between its blows."
+            line = p->puzzle == 3 ? "The brass keeper holds a chain. Two cuts in each link. Wait for a gap between its blows."
                  : !p->weapon ? "A brass chain runs to a sleeping giant. A red thread catches on its hand. Talla at the forge will know what to do."
-                              : "Brass chains bind the shell. Three stones bear the signs of the sky.";
+                              : "Brass chains bind the shell. Two little cuts in every link. Three stones bear the signs of the sky.";
         else {
             g->page = CHOICE;
             g->dialog = NEST;

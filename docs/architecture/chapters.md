@@ -15,6 +15,14 @@ Across 170 controller recordings, 28,779 checkpoints cover all 93 stories visibl
 
 Twenty stories show multiple final descriptions. The 114 terminal rows describe wording, destinations and conditions. Choices can converge. For example the [two recorded repairs](../../tests/furnace.c) leave the flower and late shifts. The third, new jaws, has its own [1.56 migration](../../tests/migration.py) outside those counts. Check the actual hearing, oath, repair, service and settlement fields before writing a later reaction. Follow each earlier decision through [the campaign](../lore/campaign.md). Keep both settlements possible.
 
+## What did they hear?
+
+Open the [1.82 Ledger](../../benchmarks/desktop/1.82-ledger.json.gz) at `readings`. Each row in `walks[route]` gives input tick, area, site, dialogue mode and an index into `text`, which holds the heading and the words. Preserve order. A new answer can appear under the same heading. Shared openings account for many repeats. Use the tick with the matching recording for the surrounding scene. Indices are local to this export.
+
+* [The pilot](../../tests/pilot.c) reads an open talk page once, then again on change. It skips the two question pickers and records the answer. It flags a full 159-byte line ending in a letter or number for review. The [word check](../../tests/words.py) also catches overlong literal dialogue before a walk can miss it. Shorter assembled strings, signs in other panels and branches nobody took still need editorial attention.
+* [Recording](../../tests/recordings.py) ties the extra file to its run. [The export](../../tools/ledger.py) and [its independent check](../../tests/ledgercheck.py) compare walks and readings. 8,144 readings on 158 routes gave 1,541 distinct pairs. These are automated journeys with synthetic names. Nothing records ordinary play.
+* Seven bodies appeared under different headings. Checked the two dawns, the doors in the Last Watch, the two bells repeating the same testimony, either outside reed on the instrument, Nan in either place, a wrong stone with the moon lit and both places Rufus leaves a note. The shared words have a reason in each case. Three readings used all 159 bytes. The Warden’s request, the order cut into the root and the Briar King’s answer all have their endings. Recheck each time the words change.
+
 ## What the clock measures
 
 Each row starts its own recording. Divide `journeys[name]` ticks by 60. Play and dialogue are subsets measured by screen mode. The last column counts A presses from play including unsuccessful attempts. Routes include travel, fixed pauses, menus and some shared openings. They run with prior knowledge, very short dialogue holds and deliberately unusual actions. Never add the rows.

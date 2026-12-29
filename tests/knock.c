@@ -249,6 +249,7 @@ void tideletterWalk(void) {
            g.p.knock == ENTERED_BOUGH && !hasLead(&g.p, Q_KNOCK) && g.p.tracked == Q_BELL &&
            journalRow(&g.p, Q_KNOCK) >= 0);
     greetReader(JOSS, "littleBoats");
+    assert(strstr(g.msg, "up and down."));
     twoStories(JOSS, "basketBoat", "secondBoat");
     resumeTrip();
     assert(metBefore(&g.p, JOSS) && !metBefore(&g.p, TANSY));

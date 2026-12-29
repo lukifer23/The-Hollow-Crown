@@ -143,6 +143,9 @@ const char *orchard(Game *g, int site) {
         return NULL;
     }
     if (site == AMA) {
+        if ((p->sunhart & COURIER) && rowansChain(p))
+            return "Two little cuts? I pulled a link like that off his foot. Makes a lovely apple corer. "
+                   "Hold Up in open country and he'll find you.";
         if (p->sunhart & COURIER)
             return "He ran the post again! Listen for the bells on his antlers. Hold Up in open "
                    "country and he'll find you.";
@@ -168,11 +171,18 @@ const char *orchard(Game *g, int site) {
         gainExperience(p, 10);
         g->save = 1;
         g->sound = CHIME;
-        return "Crunch, crunch, crunch. Rowan kneels. Press A beside him to ride through eight "
+        return "Crunch, crunch, crunch. Rowan kneels. One hoof has a chip like a bite out of an "
+               "apple. Press A beside him to ride through eight "
                "gold gates. B gets you down.";
     }
     saddle(g, true);
     return NULL;
+}
+
+// Three pieces, in any order. Seeing the orchard or opening the
+// tower alone doesn't identify the runner or the owner of the chain.
+bool rowansChain(const Save *p) {
+    return (p->sunhart & FED_ROWAN) && (p->flags & (PRINTS | BOSS)) == (PRINTS | BOSS);
 }
 
 // From the tower, over the bridge and out by the west road. Then through

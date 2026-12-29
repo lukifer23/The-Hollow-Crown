@@ -21,7 +21,7 @@ source tools/replays.sh
 # the file list ourselves, never follow paths read from a cache file.
 stamp=build/.recordings.sha256
 recipe=(build/adventure tests/routes.txt tools/{trace.sh,replays.sh,visor.py,views.py,tour.py})
-files=(build/adventure.txt build/points.txt build/visits.tsv)
+files=(build/adventure.txt build/points.txt build/visits.tsv build/spoken.tsv)
 for name in "${routes[@]}" visor; do
     files+=("build/$name.txt" "build/$name-points.txt")
 done
@@ -41,7 +41,7 @@ if command -v sha256sum >/dev/null; then
     recipe_hash >"$d/recipe"
     if [[ ($verify == 1 || ${RECORD_AGAIN:-0} == 0) && -f "$stamp" && ! -L "$stamp" ]] &&
        outputs >"$d/outputs" && cat "$d/recipe" "$d/outputs" | cmp -s - "$stamp"; then
-        echo "Verified all ${#files[@]} recordings, indices and visit log against their generator"
+        echo "Verified all ${#files[@]} inputs, indices, visits and dialogue files against their generator"
         exit 0
     fi
 fi
@@ -75,6 +75,7 @@ sys.path.insert(0, "tools")
 from tour import markers
 source, stage = map(Path, sys.argv[1:3])
 visits = []
+spoken = [b"route\ttick\tarea\tsite\tmode\theading\tline\n"]
 for entry in ["", *sys.argv[3:]]:
     folder = stage / entry
     if entry:
@@ -101,11 +102,23 @@ for entry in ["", *sys.argv[3:]]:
         last = end
     if not last or last != data_ticks:
         raise ValueError(f"Incomplete visits for {label}")
+    last = 0
+    for row in (source / entry / "spoken.tsv").read_bytes().splitlines():
+        fields = row.split(b"\t")
+        if len(fields) != 6 or not all(fields) or not all(f.isdigit() for f in fields[:4]):
+            raise ValueError(f"Invalid dialogue for {label} at {last}")
+        tick = int(fields[0])
+        if not last < tick <= data_ticks:
+            raise ValueError(f"Dialogue out of order for {label} at {tick}")
+        spoken.append(label.encode("ascii") + b"\t" + row + b"\n")
+        last = tick
+(stage / "spoken.tsv").write_bytes(b"".join(spoken))
 (stage / "visits.tsv").write_bytes(b"".join(visits))
 CHECK
 mv "$d/route" build/adventure.txt
 mv "$d/points.txt" build/points.txt
 mv "$d/visits.tsv" build/visits.tsv
+mv "$d/spoken.tsv" build/spoken.tsv
 for name in "${routes[@]}"; do
     mv "$d/$name/route" "build/$name.txt"
     mv "$d/$name/points.txt" "build/$name-points.txt"
