@@ -65,35 +65,57 @@ void inspectMark(int id, const char *frame) {
 static void walk(float x, float z) {
     stroll(x, z, 0);
 }
-// The same patch of road is part of Pip's walk home from South Lane.
-// Talking distance stops the apprentice, even if we keep walking into Pip.
-// Don't change the destination, move a resident or relax a collision.
-static bool crossLoomRoad(void) {
-    if (tryStroll(0, -27, 0))
+// Talking distance stops a walker, even if we keep walking into them.
+// Accept only actual contact with the expected resident, give them room,
+// wait for the crossing and still reach the original mark at full precision.
+static bool crossRoad(int id, float x, float z) {
+    if (tryStroll(x, z, 0))
         return false;
-    int i = actorIndex(PIP);
-    Site pip = liveSite(&g, PIP);
-    assert(i >= 0 && pip.area == FIELD && g.p.area == FIELD && !g.p.riding);
-    assert(!g.folk[i].moving && dist(pip.x, pip.z + 27) < .65f);
-    assert(dist(g.p.x - pip.x, g.p.z - pip.z) >= .649f);
-    int start = g.folk[i].moment;
-    walk(g.p.x < pip.x ? -3.5f : 3.5f, g.p.z);
-    for (int tick = 0; tick < 240 && g.folk[i].at.z < -23.6f; tick++)
+    int i = actorIndex(id);
+    Site here = liveSite(&g, id);
+    assert(i >= 0 && here.area == FIELD && g.p.area == FIELD && !g.p.riding);
+    const Neighbor *n = &g.folk[i];
+    // On South Lane we can meet head-on several steps before the mark.
+    float dx = here.x - g.p.x, dz = here.z - g.p.z;
+    assert(!n->moving && dx * (x - g.p.x) + dz * (z - g.p.z) > 0);
+    assert(dist(dx, dz) >= .649f && dist(dx, dz) <= .651f);
+    int start = n->moment;
+    // Stay on this side of the walker. The market stalls are close by.
+    float side = dx > 0 ? -1 : 1;
+    walk(x + side * (z == -6 ? 2.85f : 3.5f), g.p.z);
+    assert(dist(g.p.x - here.x, g.p.z - here.z) > TALK_RANGE);
+    int tick;
+    for (tick = 0; tick < 240; tick++) {
+        // Talla stops just outside the inn. Pip continues along the lane.
+        if (n->moment != start && (id == SMITH ? !n->moving && dist(n->at.x - x, n->at.z - z) > 1
+                                               : fabsf(n->at.z - z) >= 3.4f))
+            break;
         pauseSteps(1);
-    assert(g.folk[i].moment != start && g.folk[i].at.z >= -23.6f);
-    walk(0, -27);
-    assert(dist(g.p.x, g.p.z + 27) < .14f);
+    }
+    assert(tick < 240);
+    walk(x, z);
+    assert(dist(g.p.x - x, g.p.z - z) < .14f);
     return true;
 }
 
 void loomCrossingChecks(void) {
-    // Reproduce the moving stop seen on lap 21 of the long replay.
+    // Reproduce the South Lane, forge and supper stops from the 72-lap replays.
     resume(&g, (Save){.hp = 100, .z = -24.3f, .yaw = PI, .sunrises = 7, .clock = 19320});
-    Site pip = liveSite(&g, PIP);
-    assert(pip.area == FIELD && dist(pip.x, pip.z + 27) < .65f);
-    assert(crossLoomRoad());
+    assert(crossRoad(PIP, 0, -27));
     assert(g.p.hp == 100 && g.page == PLAY);
-    puts("PASS leave room for Pip and return to the same mark");
+    resume(&g, (Save){.hp = 100, .z = -8.1f, .sunrises = 11, .clock = 11408});
+    assert(crossRoad(PIP, 0, -6));
+    assert(g.p.hp == 100 && g.page == PLAY);
+    resume(&g, (Save){.hp = 100, .x = -5, .z = -5.5f, .sunrises = 11, .clock = 30259});
+    assert(crossRoad(PIP, -4, -4));
+    assert(g.p.hp == 100 && g.page == PLAY);
+    resume(&g, (Save){.hp = 100, .z = -30.8f, .yaw = PI, .sunrises = 13, .clock = 19084});
+    assert(crossRoad(PIP, 0, -36));
+    assert(g.p.hp == 100 && g.page == PLAY);
+    resume(&g, (Save){.hp = 100, .x = -4.95f, .z = -3, .sunrises = 16, .clock = 26978});
+    assert(crossRoad(SMITH, -6, -2.3f));
+    assert(g.p.hp == 100 && g.page == PLAY);
+    puts("PASS leave room for Pip and Talla and return to all five marks");
 }
 static void panorama(float x, float z, float pitch, const char *frame) {
     look(x, z, pitch);
@@ -116,8 +138,8 @@ static void valleyCircuit(void) {
     changes = 0;
     walk(0, -18);
     panorama(48, 177, -.114f, "skyline");
-    crossLoomRoad();
-    walk(0, -36);
+    crossRoad(PIP, 0, -27);
+    crossRoad(PIP, 0, -36);
     walk(8, -42);
     panorama(80, -58, .054f, "toGannet");
     walk(21, -48);
@@ -228,9 +250,9 @@ static void valleyCircuit(void) {
     walk(-58, -43);
     walk(-38, -51);
     walk(-18, -45);
-    walk(0, -36);
+    crossRoad(PIP, 0, -36);
     panorama(0, 1, .113f, "homeward");
-    crossLoomRoad();
+    crossRoad(PIP, 0, -27);
     assert(walked > 860 && changes >= 30 && __builtin_popcount((unsigned)g.p.placesRead) == 7);
     assert(g.p.xp == 21 && g.p.exploration >= 21);
     press(START);
@@ -269,8 +291,8 @@ void enduranceWalk(void) {
         valleyCircuit();
         total += walked;
         crossed += changes;
-        walk(0, -6);
-        walk(-4, -4);
+        crossRoad(PIP, 0, -6);
+        crossRoad(PIP, -4, -4);
         walk(-7, -1);
         walk(-11, .45f);
         use(DOOR);
@@ -282,9 +304,9 @@ void enduranceWalk(void) {
         go(0, -3.6f);
         use(RETURN);
         assert(g.p.area == FIELD);
-        walk(-6, -2.3f);
-        walk(0, -6);
-        if (crossLoomRoad())
+        crossRoad(SMITH, -6, -2.3f);
+        crossRoad(PIP, 0, -6);
+        if (crossRoad(PIP, 0, -27))
             printf("Pip crossed on lap %d\n", lap);
         resumeTrip();
         assert(g.p.xp == 21 && g.p.hp == 100);
