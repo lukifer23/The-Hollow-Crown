@@ -4,6 +4,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import ledger
+from storygraph import Stories, measures
 
 
 def regressions(report):
@@ -40,6 +41,30 @@ def regressions(report):
         assert all(report["holdings"][k].values()), k
 
 
+    pages = {int(i) for row in report["journeys"].values() for i in row["pages"]}
+    assert pages == set(range(len(report["presentation"]["pages"])))
+    records = report["chapters"]["records"]
+    assert len(records) == len(report["tables"]["stories"])
+    for i, x in enumerate(records):
+        assert x.get("visible") and x.get("tracked") and x.get("finished_on"), i
+        assert not (x["indirect"] or x["retired"] or x["no_witnessed_exit"]), i
+    # Learning the bell first changes Wick's last errand. Both paths pay once.
+    wick = records[13]
+    last = [edge for edge in wick["changes"] if edge[1] in wick["ends"]]
+    assert len(last) == 2 and len(wick["ends"]) == 1
+    assert {x[3] for x in last} == {"forest", "eightdoors"}
+    assert {wick["stages"][x[0]][2] for x in last} == {"Tell Wick about the bell", "Find the lamplighter"}
+    assert all(x[7:] == [102, 102, 40, 18] for x in last)
+    known = report["holdings"]["people"]
+    for i, person in enumerate(report["tables"]["people"]):
+        assert known[i]["gained"] and report["prompts"][int(person["site"])]["used"], i
+        if person["role"] == "Show judge":
+            assert known[i]["held_at_continue"][0] == "muddyshow"
+    addresses = report["holdings"]["addresses"]
+    for i in (124, 125, 128, 129, 130, 155):
+        assert len(addresses[i]["sites"]) >= 2 and addresses[i]["held_at_continue"], i
+
+
 def rejects(fragment, fn, *args):
     try:
         fn(*args)
@@ -48,6 +73,51 @@ def rejects(fragment, fn, *args):
             return
         raise
     raise AssertionError("Unnoticed " + fragment)
+
+
+def stories():
+    # One detour, one legitimate return, a simultaneous finish and an
+    # unseen way out. Neither the return nor the gap proves a softlock.
+    route = "windows"
+    book = {"stories": [0, 1], "sites": [0, 1]}
+    start = "+0\x1f0/1/1/0/0/First\x1f1/0/2/-1/0/Second"
+    def enter(graph, page, tick=1, load=False):
+        graph.visit(route, tick, -1 if tick == 1 or load else 0, 0, 0, 0, -1, -1, load, page)
+
+    for page, why in (("", "Missing story snapshot"),
+                      (start.split("\x1f1")[0], "Partial story"),
+                      (start.replace("+0", "+2"), "Unknown tracked"),
+                      (start.replace("1/0/2/", "0/0/2/"), "Invalid story entry"),
+                      (start.replace("1/0/2/", "-1/0/2/"), "Invalid story entry"),
+                      (start.replace("/-1/", "/2/"), "Invalid story entry"),
+                      (start.replace("/-1/", "/-2048/"), "Invalid story entry")):
+        rejects(why, enter, Stories(book), page)
+    for redirect, field in (("0/1/1/0/1", "indirect"), ("0/1/0/0/0", "retired")):
+        broken = Stories(book)
+        enter(broken, start)
+        enter(broken, "=0\x1f" + redirect + "/Diversion", 2)
+        close = "=1\x1f1/1/0/0/1/Done"
+        if field == "indirect":
+            close += "\x1f0/1/0/-1/0/Home"
+        enter(broken, close, 3)
+        assert broken.report([route])["records"][1][field] == [[0, route, 2, 0, 0]]
+    graph = Stories(book)
+    enter(graph, start)
+    rejects("Stale story delta", enter, graph, "=0\x1f0/1/1/0/0/First", 2)
+    rejects("Changed story on Continue", enter, graph, "=0\x1f0/1/3/1/0/Outside", 2, True)
+    enter(graph, "=0", 2, True)
+    enter(graph, "=0\x1f0/1/3/1/0/Outside", 3)
+    enter(graph, "=1\x1f0/1/1/0/0/First", 4)
+    enter(graph, "=1\x1f0/1/0/-1/0/Home\x1f1/1/0/0/1/Done", 5)
+    a, b = graph.report([route])["records"]
+    assert a["same_step"] == [1] and b["same_step"] == [0]
+    assert b["redirects"] == [[0, route, 1, 0, 0]] and not b["retired"]
+    assert not a["always_earlier"] and not b["sometimes_earlier"]
+    assert a["returns"] == [[0, 1], [1, 0]] and a["forks"] == [0]
+    assert not a["no_witnessed_exit"] and b["discovered"] == [route, 5, 0]
+    rejects("Story undone", enter, graph, "=1\x1f1/1/1/0/1/Again", 6)
+    info = measures([(0,), (1,), (2,), (1,)], [(1, 2), (2, 1), (3, 0)])
+    assert info["no_witnessed_exit"] == [1, 2]
 
 
 def bad_inputs(report):
@@ -72,8 +142,10 @@ def bad_inputs(report):
                             (row.replace("4\t0\t0", "4\t0\t65535"), "Unknown room"),
                             (row[:-3] + "0\t", "Invalid action"),
                             (row + "R", "Unexpected Continue"),
+                            (row + "addresses/0/0/99999", "Unknown address"),
+                            (row.replace("-1\t0\t0\t0\t0\t0\t-1", "-1\t0\t0\t1\t0\t0\t-1"), "Missing story checkpoint"),
                             (row + "pack/0/0/1", "Unknown change")):
-        rejects(message, ledger.journeys, [change], source, ["test"])
+        rejects(message, ledger.journeys, [change + "\t"], source, ["test"])
 
 
 if __name__ == "__main__":
@@ -82,6 +154,7 @@ if __name__ == "__main__":
     result = ledger.record(*map(Path, sys.argv[1:]))
     regressions(result)
     bad_inputs(result)
+    stories()
     ledger.write(ledger.BUILD / "ledger.json.gz", result)
     print("PASS Ledger,", len(result["visits"]), "areas with visits and departures,",
           len(result["crossings"]), "directed links,",

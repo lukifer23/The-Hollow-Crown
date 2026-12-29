@@ -1,8 +1,7 @@
 #include "conversations.h"
 #include "earnings.h"
 #include "game.h"
-
-#define TURN(words) words[g->um.again++ % COUNT(words)]
+#include "remarks.h"
 
 bool umOpen(const Save *p) { // Eight stars, and an arrow with nothing on it
     return p->topsy & EIGHTH_UP;
@@ -169,10 +168,10 @@ static const char *whatsername(Game *g) {
     if (!(k & MET_WHATSERNAME))
         return learn(g, MET_WHATSERNAME, GUEST_CALL, "Hello, er... you. I'm Whatsername. I made a list of everything here, and now I can't read it. Would you turn over the cards? I think they're US.");
     if (umBack(&g->p))
-        return TURN(after);
+        return REMARK(g->um.line.found, after);
     if (!(k & ALL_BACK))
         return "Two the same, and you get a bit of us back. If they're different, they turn over again. Try and remember! Somebody ought to.";
-    return TURN(left);
+    return REMARK(g->um.line.lost, left);
 }
 static const char *doohickey(Game *g) {
     static const char *const gray[] = {"I'm Doohickey. I mend things. This is a... it goes on the... you turn it, and then it's MENDED. I think.", "I've mended this four times. I'd forgotten that it wasn't broken."};
@@ -184,13 +183,13 @@ static const char *doohickey(Game *g) {
         return "Stand by the sign in the cupboard, and read it out nice and loud. I'd want somebody to, if it was mine.";
     if (k & SAW_BUNNY && !bunnySettled(p))
         return learn(g, HAS_LABEL, CHIME, "A big dusty thing with EARS? Hold on. I've had this in my drawer for years. It's a label. It came off somebody. It says FLOPS. You'd better have it.");
-    return umBack(p) ? TURN(color) : TURN(gray);
+    return umBack(p) ? REMARK(g->um.line.whistle, color) : REMARK(g->um.line.mending, gray);
 }
 static const char *soAndSo(Game *g) {
     static const char *const gray[] = {"Haven't we met? We have! No. Was it you with the hat? Or was it the hat? I'm Mr. So-and-So. It'll come to me.", "I came out here to do something. I've been out here since Thursday. It was a different Thursday."};
-    static const char *const color[] = {"It WAS you with the hat! You're wearing it now. I hadn't met you yet. No wonder I couldn't place you.", "I remember why I came outside! It was to look at the kites. Well. There they are. Good."};
+    static const char *const color[] = {"I remember the hat! It was MY hat. I took it off to say hello, and forgot to say hello. Hello!", "I remember why I came outside! It was to look at the kites. Well. There they are. Good."};
     g->sound = UI;
-    return umBack(&g->p) ? TURN(color) : TURN(gray);
+    return umBack(&g->p) ? REMARK(g->um.line.hat, color) : REMARK(g->um.line.thursday, gray);
 }
 
 // ---- Eight cards. They never cheat, and they never move
@@ -414,7 +413,7 @@ const char *umVisit(Game *g, int site) {
     case BUNNY_FRIEND: {
         static const char *const words[] = {"'I was somebody's favorite,' says Flops. 'I think I still am. I think they just grew up and didn't know where I'd got to.'", "Flops leans on you. You've got dust all down one side now. It doesn't matter a bit."};
         g->sound = CHIME;
-        return TURN(words);
+        return REMARK(g->um.line.flops, words);
     }
     case BUTTON_TIN: {
         if (p->um & BUTTONS_FOUND)

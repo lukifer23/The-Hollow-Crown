@@ -27,7 +27,11 @@ typedef struct {
     int landed; // The peg that the last hoop went on, or -1
     float hoops[HOOPS][2];
     int page, turning; // The feast
-    int again, warm, bite;
+    int warm, bite;
+    struct {
+        unsigned char tree, nutmeg, supper, bobbin, finished, quoits, bodge, parsnip, fire, castle, sledges;
+        unsigned char booth[FAIR_GAMES];
+    } line;
 } Snowfair;
 typedef struct {
     float x, z;

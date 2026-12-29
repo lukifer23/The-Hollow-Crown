@@ -20,6 +20,8 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.77 · The Adventurer’s Ledger.** Light the four windows before you meet the lamplighter. Find him again from either end of Blackroot. Go back to see how the dragons are settling in, and see whether they still remember you. [Four lights and a striped tail](docs/gallery/windows.md) · [Following a story](docs/architecture/chapters.md) · [Checks](docs/archive/releases/1.77.md)
+
 **1.76 · The Adventurer’s Ledger.** You can leave a ripe crop in the ground if the barrow’s nearly full. Burdock knows how many gourds you still need. There’s a telescope upstairs and a little blue drop to spare you a second trip with the watering can. [A morning in the garden](docs/gallery/harvest.md) · [How the survey works](docs/architecture/ledger.md) · [Checks](docs/archive/releases/1.76.md)
 
 **1.75 · All Roads Lead Somewhere.** Two parcels. Two innkeepers who’ve been writing to each other for forty years. And a goose with serious plans for the post. [Carry the last letters](docs/guide/breakfast.md) · [Pictures](docs/gallery/breakfast.md) · [Checks](docs/archive/releases/1.75.md)

@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [Four lights and a striped tail](gallery/windows.md) | Find Wick, speak to a dragon in the steam and try on a bow. |
 | [What shall we grow?](gallery/harvest.md) | Ready to pick, ready to sell, ready for a visit upstairs. |
 | [All Roads Lead Somewhere](gallery/breakfast.md) | A goose on a nest, two missing parcels and the good cups. |
 | [The Long Way Home](gallery/survey.md) | A lost map, two brass hares and a letter for Olwen. |

@@ -41,7 +41,10 @@ typedef struct {
     int turning[UM_CARDS]; // On its way over, or back
     int bloom[UM_KINDS];  // The color coming in
     unsigned seen, opened; // Cards you've looked at, and boxes
-    unsigned again, paid;
+    unsigned paid;
+    struct {
+        unsigned char lost, found, mending, whistle, thursday, hat, flops;
+    } line;
     int under, dizzy, out, dives, pops; // The rug, and one more
     int rising;            // Number nine
 } UmTrip;

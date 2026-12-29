@@ -1,4 +1,5 @@
 #include "pilot.h"
+#include "conversations.h"
 #include "room.h"
 #include <stdlib.h>
 #include <string.h>
@@ -360,6 +361,20 @@ void parlorWalk(void) {
     says(MOONCAKE + her, "silver dust", "tinyBites");
     says(PARLOR_AGAIN + 2, "ready for anything", NULL);
     outAgain(2);
+    // The bakery is farther west than the very person we're looking
+    // for. Reading the other page must leave the previous task alone.
+    int followed = g.p.tracked;
+    assert(g.p.area == BLACKROOT && g.p.x < sites[WICK].x && !g.p.wick);
+    press(SELECT);
+    for (int i = 0; i < QUEST_COUNT && g.row != Q_ROOTS; i++)
+        press(DOWN);
+    assert(g.page == BOOK && g.row == Q_ROOTS);
+    press(Y);
+    assert(g.hint && questStep(&g, Q_ROOTS)->site == WICK);
+    assert(strstr(hintFor(&g, Q_ROOTS), "wide road east"));
+    mark("fromTheBakery");
+    press(B);
+    assert(g.page == PLAY && g.p.tracked == followed);
     toDoor(3, NULL);
     mark("luteMaker");
     says(FRET, "HIGH", NULL);
@@ -399,6 +414,51 @@ void parlorWalk(void) {
     press(A);
     says(PARLOR_AGAIN + 5, "Once there was a very small dragon who went under the sea", "ownBook");
     outAgain(5);
+    // The first four lamps were lit before Wick's introduction. The
+    // bakery and bindery are deliberate distractions. Come back through
+    // the journal after a save and find him by the west road.
+    assert(g.p.area == BLACKROOT && !g.p.wick && !g.p.secondFire);
+    resumeTrip();
+    assert(!strcmp(chapter(&g.p, Q_ROOTS)->task.goal, "Find the lamplighter"));
+    assert(questStep(&g, Q_ROOTS)->site == WICK);
+    press(SELECT);
+    for (int i = 0; i < QUEST_COUNT && g.row != Q_ROOTS; i++)
+        press(DOWN);
+    assert(g.row == Q_ROOTS);
+    mark("theFourthWindow");
+    assert(g.p.x > sites[WICK].x && strstr(hintFor(&g, Q_ROOTS), "road west"));
+    press(Y);
+    assert(g.hint && g.p.tracked == followed);
+    mark("fromTheBindery");
+    press(Y);
+    press(X);
+    assert(g.page == PLAY && goal(&g)->site == WICK);
+    strollTo(WICK);
+    assert(nearest(&g) == WICK);
+    mark("tailByTheRoad");
+    assert(strstr(hintFor(&g, Q_ROOTS), "press A"));
+    int xp = g.p.xp, coins = g.p.gold;
+    press(A);
+    assert(g.page == TALK && g.dialog == WICK && strstr(g.msg, "I'm Wick") &&
+           strstr(g.msg, "Leafwing") && strstr(g.msg, "Hold Y"));
+    char paid[64];
+    assert(talkReceipt(&g, paid, sizeof paid) && !strcmp(paid, "+40 XP   +18 coins"));
+    pauseSteps(18);
+    mark("helloWick");
+    press(A);
+    assert(g.page == ROOT_RUN && g.leaf.state == MAP_OF_MARCH);
+    pauseSteps(125);
+    mark("theHiddenCity");
+    press(B);
+    assert(g.page == PLAY && completed(&g.p, Q_ROOTS));
+    resumeTrip();
+    assert(g.p.wick && g.p.secondFire && g.p.xp == xp + 40 && g.p.gold == coins + 18);
+    strollTo(WICK);
+    press(A);
+    assert(g.page == TALK && g.dialog == WICK && !talkReceipt(&g, paid, sizeof paid));
+    press(B); // Decline a second look at the city.
+    assert(g.page == PLAY && g.p.xp == xp + 40 && g.p.gold == coins + 18);
+    puts("PASS doors before Wick, book after four lights, Leafwing and one reward on return");
     toDoor(6, "bucketDoor");
     mark("threeBuckets");
     says(BOSUN_PLUM, "Nip", NULL);

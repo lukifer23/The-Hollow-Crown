@@ -951,7 +951,7 @@ void odysseyWalk(void) {
     assert(g.page == BOOK && g.hint == 2 && strstr(loosePage(&g.p), "nothing on it"));
     press(B);
     assert(g.page == PLAY);
-    umWalk();
+    umWalk(false);
     reached(Q_UM);
     assert(samePages(finishedStories(&g.p), firstPages(Q_SKYFUL)));
     press(SELECT);
@@ -1165,7 +1165,7 @@ void odysseyWalk(void) {
     mark("allSeventyNine");
     press(B);
     press(B);
-    worksWalk(true);
+    worksWalk(OPEN_SEAM);
     reached(Q_FURNACE);
     assert(g.p.xp == 11422 && g.p.gold == 1026-pitchCost(&g.p)-ribbonCost(&g.p));
     assert(samePages(finishedStories(&g.p), firstPages(Q_AUDIENCE)));

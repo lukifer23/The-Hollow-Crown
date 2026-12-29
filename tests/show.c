@@ -202,6 +202,36 @@ static void northward(void) {
     for (int i = 0; i < 300 && fabsf(remainderf(g.p.yaw, 2 * PI)) > .06f; i++)
         cmd((Cmd){.turn = remainderf(g.p.yaw, 2 * PI) > 0 ? -1 : 1});
 }
+// The same box on six different mornings. Come back on the seventh
+// to find the original judge again with the ingredients still in the bag.
+static void judgeWeek(void) {
+    const int start = judgeToday(&g.p), coins = g.p.gold;
+    int met = 1 << start;
+    for (int day = 1; day <= SHOW_JUDGES; day++) {
+        waitForMorning();
+        strollTo(SHOW_JUDGE);
+        int who = judgeToday(&g.p);
+        assert((met >> who & 1) == (day == SHOW_JUDGES));
+        assert(!strcmp(liveSite(&g, SHOW_JUDGE).name, judges[who].name));
+        press(A);
+        assert(g.page == TALK && g.dialog == SHOW_JUDGE && !strcmp(g.msg, judges[who].hint));
+        assert(g.lastHello && everybody[g.lastHello - 1].judge == who);
+        assert(folkMet(&g.p, g.lastHello - 1));
+        met |= 1 << who;
+        pauseSteps(20);
+        if (day == 1)
+            mark("aNewJudge");
+        if (day == SHOW_JUDGES - 1)
+            mark("lastOfSix");
+        press(A);
+        assert(g.page == PLAY && dishReady(&g.p, STAR_JAM) && g.p.gold == coins && !redRibbons(&g.p));
+    }
+    assert(met == (1 << SHOW_JUDGES) - 1 && judgeToday(&g.p) == start);
+    resumeTrip();
+    for (int i = 0; i < FOLK_PAGES; i++)
+        if (everybody[i].site == SHOW_JUDGE)
+            assert(folkMet(&g.p, i));
+}
 // From the cottage: buy what jam needs, take it to the goose, and win.
 void muddyShowWalk(void) {
     assert(g.p.area == FIELD && knowsDish(&g.p, STAR_JAM));
@@ -210,6 +240,31 @@ void muddyShowWalk(void) {
     for (int i = 0; i < 4 && g.page != SHOP; i++)
         press(A);
     assert(g.page == SHOP);
+    assert(g.shop == BUY);
+    press(RIGHT);
+    press(DOWN);
+    assert(g.shop == SELL && g.row == 1);
+    int purse = g.p.gold;
+    press(Y);
+    assert(g.page == FINERY_BOX && g.row == RED_BOW);
+    press(X);
+    press(A);
+    assert(g.box.sure);
+    mark("thinkingItOver");
+    press(B);
+    assert(!g.box.sure && g.page == FINERY_BOX);
+    press(B);
+    assert(g.page == SHOP && g.shop == SELL && g.row == 1 && g.p.gold == purse && !ownsFinery(&g.p, RED_BOW));
+    mark("backToSell");
+    press(LEFT);
+    assert(g.shop == BUY && !g.row);
+    press(DOWN);
+    press(Y);
+    press(A);
+    press(A);
+    press(B);
+    assert(g.page == SHOP && g.shop == BUY && g.row == 1 && g.p.gold == purse - 20 && finerOn(&g.p, HAT_PLACE) == RED_BOW);
+    press(UP);
     press(DOWN), press(A), press(A);
     press(DOWN), press(A);
     press(B);
@@ -230,6 +285,18 @@ void muddyShowWalk(void) {
     pauseSteps(40);
     mark("theJudge");
     press(A);
+    judgeWeek();
+    press(START);
+    press(UP);
+    press(UP);
+    assert(g.page == PAUSE && g.row == 5);
+    press(A);
+    assert(g.page == PAD_CHECK);
+    mark("whichButton");
+    press(B);
+    assert(g.page == PAUSE && g.row == 5);
+    press(B);
+    assert(g.page == PLAY);
     strollTo(SHOW_BENCH + COOKED_IT);
     look(sites[SHOW_BENCH + COOKED_IT].x, sites[SHOW_BENCH + COOKED_IT].z + 1, .1f);
     press(A);

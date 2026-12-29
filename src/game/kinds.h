@@ -24,6 +24,7 @@ extern const KindNote kindNotes[KIND_COUNT][KIND_NOTES];
 // None of this is saved, except by finishing it.
 typedef struct {
     int who, wrong, wrote; // Who you're sitting with, and what's just happened
-    int hello, again, flash;
+    int hello, flash;
+    unsigned char again[KIND_COUNT];
     bool stay;                    // Nobody's gone home yet
 } KindTrip;

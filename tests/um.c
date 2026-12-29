@@ -79,7 +79,7 @@ static void turnThemAll(bool pictures) { // Just go where the needle says. It's 
     assert(ownsFinery(&g.p, PROPELLER_CAP));
 }
 // From Nought to the ninth star, by way of a very small name
-void umWalk(void) {
+void umWalk(bool neighbor) {
     assert(completed(&g.p, Q_TOPSY) && !g.p.um && g.p.area == STARLESS && valid(&g.p) && !completed(&g.p, Q_UM));
     go(-.9f, 3.4f);
     look(sites[NOUGHT].x, sites[NOUGHT].z, .06f);
@@ -106,6 +106,15 @@ void umWalk(void) {
     hear(WHATSERNAME, "I'm Whatsername");
     mark("whatsername");
     shut();
+    if (neighbor) {
+        strollTo(DOOHICKEY);
+        hear(DOOHICKEY, "I'm Doohickey");
+        shut();
+        strollTo(SOANDSO);
+        hear(SOANDSO, "Mr. So-and-So");
+        mark("differentThursday");
+        shut();
+    }
     turnThemAll(true);
     pauseSteps(BLOOM_TICKS);
     strollTo(WHATSERNAME);
@@ -154,6 +163,12 @@ void umWalk(void) {
     strollTo(CUPBOARD_OUT);
     use(CUPBOARD_OUT);
     assert(g.p.area == UM);
+    if (neighbor) {
+        strollTo(SOANDSO);
+        hear(SOANDSO, "hat");
+        mark("hatAfterAll");
+        shut();
+    }
     strollTo(UM_POT);
     press(A);
     flyTo(STARLESS, NULL);

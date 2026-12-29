@@ -197,12 +197,28 @@ void midwinterWalk(void) {
     strollTo(PARSNIP);
     says(PARSNIP, NULL);
     shut();
+    strollTo(QUOITS);
+    says(QUOITS, "that's the game");
+    mark("meetQuoits");
+    shut();
+    strollTo(BODGE);
+    says(BODGE, "I'm Bodge");
+    mark("meetBodge");
+    shut();
+    strollTo(QUOITS);
+    says(QUOITS, "Left and right");
+    mark("aimHere");
+    shut();
     strollTo(HOOP_STALL);
     press(A);
     pauseSteps(30);
     mark("fiveHoops");
     playHoops(4);
     assert(hasLantern(&g.p, STAR_LANTERN) && fairBest(&g.p, HOOP_GAME) == 4);
+    shut();
+    strollTo(BODGE);
+    says(BODGE, "You don't have to be strong");
+    mark("mindYourThumb");
     shut();
     strollTo(BELL_POLE);
     press(A);
@@ -266,6 +282,19 @@ void midwinterWalk(void) {
     puts("PASS three games, six lanterns, one coat and a very long supper");
 }
 void snowfairChecks(void) {
+    // The quick way round the stalls, then the long way. Everybody gets
+    // their introduction and advice, even if somebody else spoke in between.
+    for (int i = 0; i < 2; ++i) {
+        static Game talk;
+        talk = (Game){.p = upTheLane(SAW_SNOWFAIR)};
+        int first = i ? QUOITS : BODGE;
+        int other = i ? BODGE : QUOITS;
+        assert(strstr(snowfairVisit(&talk, first), i ? "that's the game" : "I'm Bodge"));
+        snowfairVisit(&talk, PARSNIP);
+        assert(strstr(snowfairVisit(&talk, other), i ? "I'm Bodge" : "that's the game"));
+        assert(strstr(snowfairVisit(&talk, first), i ? "Left and right" : "on time"));
+        assert(strstr(snowfairVisit(&talk, other), i ? "on time" : "Left and right"));
+    }
     // A damaged Warm Rock record changed area 120 to 104 and left the
     // feast table usable. Two dishes later the traveler couldn't save.
     Save lost = upTheLane(SAW_SNOWFAIR);

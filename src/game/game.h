@@ -1905,6 +1905,7 @@ typedef struct {
     bool dawnSure;             // Asked once. It asks twice.
     int dawnTurn, bellSwing;   // The light, and then the bell
     unsigned stovesLit;
+    float winterCold; // Transient size of the storm and its keeper
     Trove trove;
     Skies skies;
     PetsNow pets;

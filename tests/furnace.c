@@ -502,7 +502,9 @@ static void makeBothJaws(bool old) {
     press(B);
 }
 
-void worksWalk(bool old) {
+void worksWalk(enum Repair shift) {
+    assert(shift >= NEW_JAWS && shift <= OPEN_SEAM);
+    bool old = shift == OPEN_SEAM;
     assert(g.page == PLAY && g.p.area == FIELD && completed(&g.p, Q_DEBT) && !g.p.furnace);
     unsigned debt = g.p.debt;
     int xp = g.p.xp, coins = g.p.gold;
@@ -584,13 +586,12 @@ void worksWalk(bool old) {
     assert(g.furnace.mode == WHEEL_CONFIRM);
     press(B);
     assert(!chosenRepair(&g.p) && g.furnace.mode == WHEEL_PICK);
-    press(RIGHT);
-    if (old)
+    for (int i = NEW_JAWS; i < (int)shift; i++)
         press(RIGHT);
     press(A);
     mark("oneShift");
     press(A);
-    assert(chosenRepair(&g.p) == (old ? OPEN_SEAM : OLD_FLOAT) && completed(&g.p, Q_FURNACE));
+    assert(chosenRepair(&g.p) == (int)shift && completed(&g.p, Q_FURNACE));
     mark("firstShift");
     press(A);
     resumeTrip();
@@ -602,10 +603,10 @@ void worksWalk(bool old) {
     look(9, -.39f, .07f);
     mark("pegsOfIron");
     strollTo(WASH_LINE);
-    signSays(WASH_LINE, old ? "linen" : "blanket", "atTheWash");
+    signSays(WASH_LINE, shift == NEW_JAWS ? "hot towel" : old ? "linen" : "blanket", "atTheWash");
     touchFire(YARD_LANE, -ASHBANK);
     strollTo(LINT);
-    signSays(LINT, old ? "sheet" : "blankets", "outOfTheOven");
+    signSays(LINT, shift == NEW_JAWS ? "socks" : old ? "sheet" : "blankets", "outOfTheOven");
     touchFire(ASH_OUT, -EMBERFALL);
     ringFor(MAP_VALE);
     resumeTrip();

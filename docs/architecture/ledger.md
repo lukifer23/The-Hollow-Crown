@@ -1,5 +1,7 @@
 # The Adventurer’s Ledger
 
+See [the second survey](chapters.md) for changes to story stages, branches, timing, remaining gaps and who follows them.
+
 ## Reading the map
 
 A house can have a door, a room, a bell and a story. Counting all four as destinations makes it impossible to see which one a traveler can’t find. Use the [1.76 survey](../../benchmarks/desktop/1.76-ledger.json.gz) as a baseline. With the build environment set, `make ledger` produces a fresh `build/ledger.json.gz`. Compare by table and ID. The program on the handheld never loads this file.

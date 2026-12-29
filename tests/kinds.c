@@ -278,3 +278,43 @@ void kindWalk(void) {
     assert(valid(&kept) && writeSave(g.slot, &kept) && load(g.slot, &back) == SLOT_READY && back.kinds == g.p.kinds);
     puts("PASS six kinds of dragon, eighteen notes and one enormous sneeze");
 }
+
+void twoHomes(void) {
+    assert(g.p.area == HOP_HILL && completed(&g.p, Q_KINDS));
+    assert(!(g.p.sunrises & 1));
+    travelTo(OFFICE_DOOR);
+    press(A);
+    strollTo(ROAD_DOOR);
+    press(A);
+    pauseSteps(20);
+    travelTo(WARM_RIDE);
+    press(A);
+    pauseSteps(30);
+    assert(kindPlace(&g.p, KIND_RUSTY) == WARM_ROCK);
+    const int xp = g.p.xp, gold = g.p.gold;
+    static const char *const hello[] = {"rake Ama", "Hettie", "Yara"};
+    static const char *const names[] = {"rustyHome", "fizzHome", "sleetHome"};
+    for (int i = 0; i < KIND_HOMES; ++i) {
+        int site = KIND_HOME + i;
+        assert(kindSiteOpen(&g.p, site) && !kindSiteOpen(&g.p, KIND_SIT + KIND_RUSTY + i));
+        travelTo(site);
+        assert(nearest(&g) == site);
+        press(A);
+        assert(g.page == TALK && g.dialog == site);
+        assert(strstr(g.msg, hello[i]));
+        mark(names[i]);
+        if (i == 0) {
+            pauseSteps(62);
+            mark("steamOnTheLeft");
+            pauseSteps(112);
+            mark("steamOnTheRight");
+        }
+        shut();
+    }
+    travelTo(KIND_HOME); // Rusty still has a question after visiting Fizz and Sleet.
+    press(A);
+    assert(g.page == TALK && g.dialog == KIND_HOME && strstr(g.msg, "sneeze"));
+    shut();
+    assert(g.p.xp == xp && g.p.gold == gold && g.p.kinds == KIND_BITS);
+    puts("PASS three friends at their other address, one portrait reward");
+}

@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.77 · The Adventurer’s Ledger** | [Find Wick from either end of the road](gallery/windows.md), visit three old friends, hear each speaker’s first line, return to the same shop row and see a steady thaw. [Story records](architecture/chapters.md) · [Checks](archive/releases/1.77.md) |
 | **1.76 · The Adventurer’s Ledger** | Keep the whole harvest, see what’s missing at the cart and check the sunroom pots. [Pictures](gallery/harvest.md) · [Survey](architecture/ledger.md) · [Checks](archive/releases/1.76.md) |
 | **1.75 · All Roads Lead Somewhere** | [Breakfast at Hares’ Turn](guide/breakfast.md) · Carry two parcels in either order. Come back to the inns hungry. [Pictures](gallery/breakfast.md) · [Checks](archive/releases/1.75.md) |
 | **1.74 · A Quiet Morning Somewhere Else** | [Hearthvale market](archive/releases/1.74.md#turning-into-the-market) · Smoother walks past the stalls, with everyone still at work. [First morning coach, old saves and checks](archive/releases/1.74.md) |

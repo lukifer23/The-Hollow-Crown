@@ -766,7 +766,7 @@ int main(int argc, char **argv) {
         assert(g.p.xp == 305 && !g.p.gold && !completed(&g.p,Q_EMBER));
         hearingWalk(false);
         assert(g.p.xp == 440 && !g.p.gold && !completed(&g.p,Q_EMBER));
-        worksWalk(false);
+        worksWalk(OLD_FLOAT);
         assert(g.p.xp == 575 && !g.p.gold && !completed(&g.p,Q_EMBER));
         hearVeska(false);
         assert(g.p.xp == 710 && !g.p.gold && !completed(&g.p,Q_EMBER));
@@ -1290,6 +1290,22 @@ int main(int argc, char **argv) {
         finishSave(&g);
         assert(g.card == CARD_OK && load(0, &g.p) == SLOT_READY && valid(&g.p));
         assert(g.p.area == RELAY_ROOM && g.p.tracked == Q_AUDIENCE && g.p.audience == INTO_RELAY);
+    } else if (!strcmp(argv[2], "earlyShift")) {
+        Save s, back;
+        assert(load(0, &s) == SLOT_READY && valid(&s) && s.area == FIELD);
+        assert(samePages(finishedStories(&s), firstPages(Q_FURNACE)));
+        init(&g);
+        resume(&g, s);
+        // Follow the third repair on an actual earlier hearing save. Use
+        // controls throughout, including cancel, the morning shift and home.
+        worksWalk(NEW_JAWS);
+        assert(load(0, &back) == SLOT_READY && valid(&back));
+        assert(back.xp == s.xp + 135 && back.gold == s.gold && back.area == FIELD);
+        assert(chosenRepair(&back) == NEW_JAWS && back.debt == s.debt && back.bellows == s.bellows);
+        assert(samePages(finishedStories(&back), firstPages(Q_AUDIENCE)));
+        assert(!strcmp(chapter(&back, Q_FURNACE)->task.goal, "The early shift"));
+        puts("PASS 1.56 hearing through the morning shift, hot towel, socks and home");
+        return 0;
     } else if (!strcmp(argv[2], "recoverHearing") || !strcmp(argv[2], "ironTicket")) {
         bool recover = !strcmp(argv[2], "recoverHearing");
         assert(load(0, &g.p) == (recover ? SLOT_RECOVERED : SLOT_READY) && valid(&g.p));

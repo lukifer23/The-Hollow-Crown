@@ -41,8 +41,8 @@ const Chapter *forestChapter(const Save *p) {
          "A spark in a window. A road lighting up beneath the leaves. How far do the roots run?",
          "Take the lift up the Oldest Tree in the north. Ride a leaf down to the next house. Jump to reach the high sparks."},
         {4, {0, WICK, "Find the lamplighter"},
-         "At the fourth window a bell rang out over the roots. A ladder fell over on the west road.",
-         "Go west along the glowing roots. The lamplighter with the tall tail has some explaining to do."},
+         "When the fourth window lit up, a bell rang over the roots. Somewhere a ladder fell over.",
+         "Look for a striped tail on the road by Crumb Bakery. The lamplighter has some explaining to do."},
     };
     if (!p->wick && p->windows && !p->secondFire)
         return &alone[p->windows == EVERY_DOOR];

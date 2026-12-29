@@ -22,6 +22,8 @@ assert 0 < interval <= 2147483647 and parts > 0
 # Anchor these to the walk, including when a new chapter shifts the grid.
 # The Flying Teapot's handle, the cottage boards and the West Yard door.
 pins = {
+    # The same stove on the way in, as the storm shrinks and as we walk away.
+    "um": [("badWinter", n, "The Bad Winter") for n in (-15, 15, 45)],
     "odyssey": [("allFour", -121, "The Starless Isles"), ("herbsHome", 15, "Hillside cottage"),
                 ("afterUp", -4, "Warm Rock"), ("afterUp", 0, "Warm Rock")],
     "warmrock": [("afterUp", 0, "Warm Rock")],
@@ -97,6 +99,9 @@ for i, name in enumerate(sorted(names)):
     confirmations += again
     sources += measured
     total += count
+    moved = re.findall(r"^0 moving by itself, .*", run.stdout, re.M)
+    if moved:
+        raise AssertionError(f"{name} changed while standing still: {moved[:4]}")
     found = re.findall(r"^\d+ pixels.*\n(?:  .*\n)*", run.stdout, re.M)
     found = [f for f in found if int(f.split()[0]) >= BIG and "only paint" not in f]
     if found:

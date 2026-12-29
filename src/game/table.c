@@ -784,6 +784,7 @@ bool winterFoe(int n) {
 }
 void wakeWinter(Game *g) {
     g->stovesLit = 0;
+    g->winterCold = (g->p.table & BEAT_WINTER) ? 0 : 1;
     for (int n = WINTER_FOES; n < WINTER_END; n++) {
         const Encounter *e = encounters + n;
         bool gone = g->p.area != BAD_WINTER || (n == WINTER_FOE && (g->p.table & BEAT_WINTER));
@@ -858,6 +859,10 @@ void tableTick(Game *g) {
         --g->bellSwing;
     if (g->page != PLAY || p->area != BAD_WINTER)
         return;
+    // Ease the thaw on the clock, even if a frame is skipped or drawn twice.
+    // Two steps keep 96% of the old difference at the original cadence.
+    float cold = (p->table & BEAT_WINTER) ? 0 : 1 - stovesBurning(g) / (float)STOVES;
+    g->winterCold += (cold - g->winterCold) * .0202041f;
     for (int n = WINTER_FOES; n < WINTER_END; n++) {
         const Enemy *e = g->enemy + n;
         int kind = encounters[n].kind;

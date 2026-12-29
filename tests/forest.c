@@ -1,4 +1,5 @@
 #include "pilot.h"
+#include <string.h>
 static void idle(int n) {
     while (n-- > 0)
         cmd((Cmd){0});
@@ -268,6 +269,24 @@ void forestChecks(void) {
     Game keeper = {.p = {.area = BLACKROOT, .x = -25, .z = 15, .hp = 50, .windows = EVERY_DOOR},
                    .page = PLAY};
     assert(valid(&keeper.p) && !keeper.p.wick && !keeper.p.secondFire);
+    for (int met = 0; met <= 1; ++met)
+        for (int lit = 0; lit <= 1; ++lit) {
+            Game visit = keeper;
+            visit.p.wick = met;
+            visit.p.windows = lit ? EVERY_DOOR : 0;
+            if (met && !lit)
+                continue; // Wick has sent us to the tree.
+            for (int k = 0; k < 2; ++k) {
+                int quest = k ? Q_PETALS : Q_ROOTS;
+                assert(questStep(&visit, quest)->site == WICK);
+                visit.p.x = sites[BAKER].x;
+                assert(strstr(hintFor(&visit, quest), "wide road east"));
+                visit.p.x = sites[BINDERY].x;
+                assert(strstr(hintFor(&visit, quest), "road west"));
+                visit.p.x = sites[WICK].x;
+                assert(strstr(hintFor(&visit, quest), "press A"));
+            }
+        }
     interact(&keeper, WICK);
     assert(keeper.p.secondFire && keeper.p.wick && valid(&keeper.p) && keeper.p.xp == 40);
     interact(&keeper, WICK);

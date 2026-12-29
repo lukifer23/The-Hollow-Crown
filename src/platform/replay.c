@@ -385,8 +385,13 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == SWEET_SHOP && s.pot == p->pot && knowsDish(&s, STAR_JAM) && mealToday(&s) == STAR_JAM && ordersSent(&s) == 1 && s.gold == p->gold && valid(p);
     if (!strcmp(name, "gonefishing")) // One fish that nobody's going to eat
         return s.area == BIG_ROOM && s.tackle == MET_FATHOM && !memcmp(s.shoal, p->shoal, sizeof s.shoal) && s.shoal[(WHEEL_PERCH - OLD_FISH) / 4] | s.shoal[0] && s.gold == p->gold && valid(p);
-    if (!strcmp(name, "muddyshow")) // One red ribbon, and a packet of seeds
-        return s.area == FIELD && s.show == p->show && s.showbook == p->showbook && redRibbons(&s) == 1 && onTable(&s, COOKED_IT) == STAR_JAM && seedsWon(&s, CLOUD_MELON) && s.gold == p->gold && valid(p);
+    if (!strcmp(name, "muddyshow")) { // Six morning visitors, one red ribbon and a packet of seeds
+        for (int i = 0; i < FOLK_PAGES; i++)
+            if (everybody[i].site == SHOW_JUDGE && (!folkMet(&s, i) || !folkMet(p, i)))
+                return false;
+        return s.area == FIELD && s.show == p->show && s.showbook == p->showbook && redRibbons(&s) == 1 && onTable(&s, COOKED_IT) == STAR_JAM && finerOn(&s, HAT_PLACE) == RED_BOW && finerOn(p, HAT_PLACE) == RED_BOW &&
+               seedsWon(&s, CLOUD_MELON) && s.gold == p->gold && valid(p);
+    }
     if (!strcmp(name, "readyornot")) // Four new stars, and nobody still hiding on this one
         return s.area == FIELD && s.isles == p->isles && completed(&s, Q_STARS) && s.outfit == STAR_CAPE && s.gold == p->gold && valid(p);
     if (!strcmp(name, "underarug")) // One boot, a few small things, and a visitor already
@@ -524,6 +529,7 @@ bool verifyRun(const Game *g, const char *name) {
                completed(&s, Q_ROOST) && completed(&s, Q_PEAK) && (roostStays(&s) & 3) == 3 &&
                roostBed(&s, 0) == STRAW_BED && roostBed(&s, 1) == STONE_BED &&
                roostGuest(&s) == KIND_BLUEBELL && !roostTray(&s) &&
+               s.company == p->company && favorsDone(&s, JUNIPER_TOO) == FAVORS && partnerOf(&s) < 0 &&
                s.gold == p->gold && s.xp == p->xp && valid(&s);
     if (!strcmp(name, "crosswinds"))
         return s.area == FIELD && s.loft == p->loft && completed(&s, Q_CROSS) && s.loft & GOLD_THREAD &&
@@ -534,7 +540,7 @@ bool verifyRun(const Game *g, const char *name) {
     if (!strcmp(name, "wings")) // Four labels, back where they go, and a drawer to choose from
         return s.winds == p->winds && (s.winds & (EVERY_LABEL | EVERY_HOOK | WINDS_TOLD)) == (EVERY_LABEL | EVERY_HOOK | WINDS_TOLD) && completed(&s, Q_WINDS) && s.gold == p->gold && s.xp == p->xp && valid(p);
     if (!strcmp(name, "sixkinds")) // Six pages, and nobody kept still
-        return s.kinds == p->kinds && s.kinds == KIND_BITS && completed(&s, Q_KINDS) && s.gold == p->gold && s.xp == p->xp && valid(p);
+        return s.area == WARM_ROCK && p->area == WARM_ROCK && s.kinds == p->kinds && s.kinds == KIND_BITS && completed(&s, Q_KINDS) && s.gold == p->gold && s.xp == p->xp && valid(p);
     if (!strcmp(name, "warmrock")) // Nine little lamps, from the other end
         return s.area == WARM_ROCK && s.warm == p->warm && s.warm == WARM_BITS && completed(&s, Q_WARM) && s.gold == p->gold && s.xp == p->xp && valid(p);
     if (!strcmp(name, "um")) // Nine stars, one cap, and somebody's got their name back
@@ -552,7 +558,8 @@ bool verifyRun(const Game *g, const char *name) {
     if (!strcmp(name, "smallcircus")) // Nine tricks, and forty coins in a hat
         return s.area == BACK_YARD && s.together == p->together && s.together & CIRCUS_DONE && tricksKnown(&s) == ALL_TRICKS && s.gold == p->gold && s.xp == p->xp && valid(p);
     if (!strcmp(name, "eightdoors")) // A mouse, a moth, a crab, and a dragon who went under the sea
-        return callOf(s.area) < 0 && s.area == FIELD && s.parlors == p->parlors && parlorsAllDone(&s) && ownBook(&s) == 13 && s.windows == 15 && s.gold == p->gold && s.xp == p->xp && valid(p);
+        return callOf(s.area) < 0 && s.area == FIELD && s.parlors == p->parlors && parlorsAllDone(&s) && ownBook(&s) == 13 && s.windows == 15 &&
+               s.wick && s.secondFire && completed(&s, Q_ROOTS) && s.gold == p->gold && s.xp == p->xp && valid(p);
     if (!strcmp(name, "onesong")) // Eight tunes, and one concert
         return s.band == p->band && s.band & BAND_PLAYED && tunesKnown(&s) == TUNE_KINDS && s.gold == p->gold && s.xp == p->xp && valid(p);
     if (!strcmp(name, "fourseasons")) // Izzy's page is full, and it's summer again

@@ -1,5 +1,6 @@
 #include "earnings.h"
 #include "game.h"
+#include "remarks.h"
 #include <stdio.h>
 
 // Six kinds of dragon, and three things about each. There isn't a wrong
@@ -172,8 +173,19 @@ const char *kindVisit(Game *g, int site) {
         return learn(g, KINDS_DRAWN, 150, BELL, "'Nobody move!' says Ivi. Rusty sneezes. It's the best page in the whole book. Six dragons, forty buttons, one bun, and a leaf on Nan's nose.");
     }
     const int i = site >= KIND_HOME ? KIND_RUSTY + site - KIND_HOME : site - KIND_SIT;
-    if (kindNoted(p, i) == 7)
-        return talk[i].again[t->again++ % 2];
+    if (kindNoted(p, i) == 7) {
+        if (site >= KIND_HOME) {
+            static const char *const home[KIND_HOMES][2] = {
+                {"I've lost the rake Ama gave me. It's under one of the piles of leaves. There are forty.",
+                 "I could sneeze the leaves off the rake, but then there'd be more leaves."},
+                {"Hettie said I could keep the towel till I was dry. I do like that towel.",
+                 "I nearly got dry this morning. That was close."},
+                {"Yara tied a little knot for the way home. Here. You can feel it with your eyes shut.",
+                 "One knot for every mile. I put two at this end. I like it here."}};
+            return REMARK(t->again[i], home[site - KIND_HOME]);
+        }
+        return REMARK(t->again[i], talk[i].again);
+    }
     if (!(t->hello & 1 << i) && !kindNoted(p, i)) {
         t->hello |= 1 << i;
         g->sound = GUEST_CALL;

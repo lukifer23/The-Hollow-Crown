@@ -1,4 +1,5 @@
 #include "game.h"
+#include "remarks.h"
 #include "earnings.h"
 #include <math.h>
 #include <stdio.h>
@@ -6,7 +7,6 @@
 
 // Up the lane behind the house there's a bit of hill that's always had snow on
 // it. A fair stops there every midwinter, and this year nobody's told it to go.
-#define TURN(words) words[g->fair.again++ % COUNT(words)]
 
 const char *const lanternNames[TREE_LANTERNS] = {"star", "moon", "snowman", "fish", "owl", "dragon"};
 const BenchJob benchJobs[BENCH_JOBS] = {
@@ -275,7 +275,7 @@ static void gameOver(Game *g) {
     leaveStall(g);
     if (score < enough[k]) {
         g->sound = UI;
-        sayAt(g, site, again[k][g->fair.again++ % 3]);
+        sayAt(g, site, REMARK(g->fair.line.booth[k], again[k]));
     } else if (hasLantern(p, k)) {
         g->sound = CHIME;
         sayAt(g, site, more[k]);
@@ -382,7 +382,7 @@ static const char *greatTree(Game *g) {
         }
     g->sound = CHIME;
     if (lanternsUp(p) == TREE_LANTERNS)
-        return TURN(after);
+        return REMARK(g->fair.line.tree, after);
     return "A very big tree with six empty hooks. There's a label. \"THREE TO WIN, AND THREE TO MAKE.\" The games are by the fire, and the shed's past the pole.";
 }
 static int somethingToEat(const Save *p) { // Whatever you've got the most of
@@ -466,7 +466,7 @@ static const char *nutmeg(Game *g) {
     static const char *const after[] = {"What a night! I've still got gravy on my hat. Ring for supper any time you like. We'll do it all again.",
                                         "We'll stay a bit longer, I think. It's still snowing. That's the rule. I made the rule."};
     g->sound = CHIME;
-    return g->p.made & FEASTED ? TURN(after) : TURN(words);
+    return g->p.made & FEASTED ? REMARK(g->fair.line.supper, after) : REMARK(g->fair.line.nutmeg, words);
 }
 static const char *bobbin(Game *g) {
     static const char *const words[] = {"Mind the pins! I'm Bobbin. If you can think of it, we can make it. If you can't think of it, we'll start with a hat.",
@@ -474,21 +474,21 @@ static const char *bobbin(Game *g) {
                                         "I don't do straight. Anybody can do straight. Do it with your own hands, and I'll be proud of it, whatever shape it is."};
     static const char *const after[] = {"TWELVE things! I haven't made twelve things, and it's my shed.", "People stop me and say \"who made that?\" and I say \"THEY did.\" I point and everything."};
     g->sound = CHIME;
-    return madeCount(&g->p) == HAND_MADE ? TURN(after) : TURN(words);
+    return madeCount(&g->p) == HAND_MADE ? REMARK(g->fair.line.finished, after) : REMARK(g->fair.line.bobbin, words);
 }
 static const char *quoits(Game *g) {
     static const char *const words[] = {"Quoits! That's me, and that's the game, and I've never found out which came first.",
                                         "Left and right to aim. The arrow goes in and out by itself. Press A when it's on a peg. That's all I know, and I've been here forty years.",
                                         "The goat's not a peg. People think she's a peg."};
     g->sound = CHIME;
-    return TURN(words);
+    return REMARK(g->fair.line.quoits, words);
 }
 static const char *bodge(Game *g) {
     static const char *const words[] = {"I'm Bodge. I built this myself! You hit the pad, the puck goes up, and the bell goes DING. In that order, mostly.",
                                         "You don't have to be strong. You have to be on time. When the marker's right at the top, hit it. My gran does it with a spoon.",
                                         "That's a bandage, yes. It's a very big hammer, and I've got a very average thumb."};
     g->sound = CHIME;
-    return TURN(words);
+    return REMARK(g->fair.line.bodge, words);
 }
 static const char *parsnip(Game *g) {
     static const char *const words[] = {"\"Meh,\" says Parsnip. That's not her opinion. It's just the noise. She's got a scarf on, and she's eaten half of it.",
@@ -496,7 +496,7 @@ static const char *parsnip(Game *g) {
                                         "You scratch Parsnip between the horns. One back leg goes all by itself. She'd like you to know that she isn't enjoying it."};
     g->fair.bite = 120;
     g->sound = CHIME;
-    return TURN(words);
+    return REMARK(g->fair.line.parsnip, words);
 }
 static const char *fairFire(Game *g) {
     static const char *const words[] = {"You hold out your hands. First they're cold, then they tingle, and then they're toast. Somebody's put potatoes round the edge.",
@@ -505,7 +505,7 @@ static const char *fairFire(Game *g) {
     g->sound = RUSTLE;
     if (g->p.hp < 100)
         g->p.hp = 100;
-    return TURN(words);
+    return REMARK(g->fair.line.fire, words);
 }
 const char *snowfairVisit(Game *g, int site) {
     static const char *const castle[] = {"It's a snow castle, up to your chin. There's a very small flag, and a sign. \"KNOK FIRST.\"", "You knock. A bit falls off. You put it back. Nobody saw."};
@@ -560,10 +560,10 @@ const char *snowfairVisit(Game *g, int site) {
         return NULL;
     case SNOW_CASTLE:
         g->sound = RUSTLE;
-        return TURN(castle);
+        return REMARK(g->fair.line.castle, castle);
     case SLEDGES:
         g->sound = RUSTLE;
-        return TURN(sledges);
+        return REMARK(g->fair.line.sledges, sledges);
     }
     return NULL;
 }

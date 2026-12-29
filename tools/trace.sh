@@ -95,7 +95,7 @@ for entry in ["", *sys.argv[3:]]:
     for row in rows:
         fields = row.split(b"\t")
         end, span = map(int, fields[:2])
-        if len(fields) != 17 or span <= 0 or end != last + span:
+        if len(fields) != 18 or span <= 0 or end != last + span:
             raise ValueError(f"Invalid visits for {label} at {last}")
         visits.append(label.encode("ascii") + b"\t" + row + b"\n")
         last = end

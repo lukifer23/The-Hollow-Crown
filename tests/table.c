@@ -539,6 +539,15 @@ static void cold(void) {
     strike(&t, WINTER_FOE, SWORD, 20);
     assert(big->hp == hp - 20);
     t.stovesLit = 3;
+    assert(t.winterCold == 1);
+    tableTick(&t);
+    tableTick(&t);
+    assert(t.winterCold > .979f && t.winterCold < .981f);
+    float cold = t.winterCold;
+    t.page = PAUSE;
+    tableTick(&t);
+    assert(t.winterCold == cold);
+    t.page = PLAY;
     strike(&t, WINTER_FOE, SWORD, 20);
     assert(big->hp == hp - 50);
     // Four stoves, any order, no blows.

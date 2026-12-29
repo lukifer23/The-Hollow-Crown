@@ -430,7 +430,6 @@ void storeScene(const Game *g) {
 }
 
 // The winter. It's a room full of one bad week, a very long time ago.
-static float coldLeft = 1; // Shared with the shape of it
 void badWinterRoom(void) {
     float w = places[BAD_WINTER].width, d = places[BAD_WINTER].depth;
     box3(0, -.4f, 0, w, .37f, d, SNOWDEEP);
@@ -511,8 +510,6 @@ void badWinterRoom(void) {
 void badWinterScene(const Game *g) {
     float t = g->poseTime * DT;
     bool spring = g->p.table & BEAT_WINTER;
-    float want = spring ? 0 : 1 - stovesBurning(g) / 4.f;
-    coldLeft += (want - coldLeft) * .04f;
     int first = nv;
     taper(5.8f, .5f, -16.2f, .15f, .19f, .34f, 8, 0xffe6a0);
     aglow(first);
@@ -535,7 +532,7 @@ void badWinterScene(const Game *g) {
             }
         }
     }
-    int flakes = (int)(46 * coldLeft); // Going sideways, mostly
+    int flakes = (int)(46 * g->winterCold); // Going sideways, mostly
     first = nv;
     for (int i = 0; i < flakes; i++) {
         float v = fmodf(speck(i) + t * (.16f + .1f * speck(i + 60)), 1);
@@ -603,7 +600,7 @@ static void flurry(const Enemy *e, V pos, float t) { // A small bit of weather w
         for (int k = -1; k <= 1; k += 2)
             part(&q, (V){.14f * k, 1.12f, .5f}, (V){.14f * k, 1.24f + .05f * w, .52f}, .05f, .045f, 5, 0x2f4a7a);
 }
-static void badWinter(const Enemy *e, V pos, float t) {
+static void badWinter(const Enemy *e, V pos, float t, float coldLeft) {
     float gone = fadingOut(e), w = windUp(e), step = sinf(e->walk), size = (.62f + .38f * coldLeft) * (1 - .8f * gone);
     bool rest = e->stun || e->state == RECOVER, cast = e->wind && e->move == BLOTS;
     Stand q = {{pos.x + (e->stun ? .04f * sinf(t * 26) : 0), pos.y + .05f * fabsf(step), pos.z}, sinf(e->yaw), cosf(e->yaw), size, 1};
@@ -672,7 +669,7 @@ static void badWinter(const Enemy *e, V pos, float t) {
         for (int i = -1; i <= 1; i++)
             part(&q, (V){.5f * i, 3.1f + .2f * w, .5f}, (V){.5f * i, 3.4f + .2f * w, .5f}, .24f * w, .22f * w, 8, 0xdff2ff);
 }
-void winterBody(const Enemy *e, int kind, V pos, float t) {
+void winterBody(const Enemy *e, int kind, V pos, float t, float coldLeft) {
     if (e->fading == 1)
         return;
     if (kind == SNOWLING)
@@ -680,7 +677,7 @@ void winterBody(const Enemy *e, int kind, V pos, float t) {
     else if (kind == FLURRY)
         flurry(e, pos, t);
     else
-        badWinter(e, pos, t);
+        badWinter(e, pos, t, coldLeft);
 }
 
 // The square, with company. Everybody waits by whatever they liked best.

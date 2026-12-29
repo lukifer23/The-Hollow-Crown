@@ -97,6 +97,8 @@ const char *buyFinery(Save *p, int id) {
 }
 
 void openFinery(Game *g, bool stall) {
+    if (stall)
+        g->oldRow = g->row;
     g->page = FINERY_BOX;
     g->box.stall = stall;
     g->box.sure = false;
@@ -116,9 +118,11 @@ void fineryInput(Game *g, Cmd c) {
         g->notice = 0;
         g->spin = 0;
         g->closeUp = false;
-        if (g->box.stall)
-            openShop(g, BUY);
-        else {
+        if (g->box.stall) {
+            // The box changes neither the trading side nor its stock list.
+            openShop(g, g->shop);
+            g->row = g->oldRow;
+        } else {
             g->page = BOOK;
             g->bookTab = OUTFITS;
             g->row = noutfits; // Back on the lid of the box

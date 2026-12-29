@@ -367,7 +367,10 @@ bool kindCamera(const Game *g) {
     const float far = bath ? 4.3f : g->page == WATCH_PAGE ? 5.4f : 4.9f;
     for (int n = 0; n < 12; n++) {
         const float a = viewing + (n % 2 ? -1 : 1) * (.3f + .26f * (n / 2)), x = x0 - far * sinf(a), z = z0 - far * cosf(a);
-        bool shut = surface(g->p.area, x, z) > ground + .8f || (g->p.area == WARM_ROCK && dist(x - g->hill.x, z - g->hill.z) < 2.6f); // Or somebody's wing
+        // During a bath portrait the walking companions stay out of
+        // frame. Don't swing the camera round as Cinder catches up.
+        bool shut = surface(g->p.area, x, z) > ground + .8f ||
+                    (!bath && g->p.area == WARM_ROCK && dist(x - g->hill.x, z - g->hill.z) < 2.6f);
         for (int k = 0; k < 8 && !shut; k++) {
             const float u = x + k * .085f * (x0 - x), v = z + k * .085f * (z0 - z);
             // Boots cannot enter a pool. A line of sight clears the rim.

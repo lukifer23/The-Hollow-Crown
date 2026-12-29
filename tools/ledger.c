@@ -3,6 +3,7 @@
 #include "barrow.h"
 #include "roster.h"
 #include "room.h"
+#include "mixer.h"
 #include <assert.h>
 #include <stdlib.h>
 
@@ -286,11 +287,22 @@ static void markets(void) {
     }
 }
 
+static void presentation(void) {
+    // The names in the field book and the program's own numeric order.
+    puts("#themes\tid\tkey\tname");
+#define MUSIC_ROW(key, title) printf("%d\tM_" #key "\t%s\n", M_##key, label(tuneNames[M_##key]));
+    TUNES(MUSIC_ROW)
+#undef MUSIC_ROW
+    puts("#format\tid\tpages\teffects\tthemes\tsamples_per_second");
+    printf("0\t%d\t%d\t%d\t%d\n", BUTTON_PAGE + 1, BAND_NOTE, THEMES, MIX_HZ);
+}
+
 int main(void) {
     world();
     geography();
     life();
     activities();
     markets();
+    presentation();
     return fflush(stdout) || ferror(stdout);
 }

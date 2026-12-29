@@ -112,7 +112,7 @@ static void tend(int i) {
 }
 // A new traveler has no cottage bed. The seat by Barometer lets a gardener
 // stay out overnight and return for a real harvest without owning property.
-static void sitOut(void) {
+void waitForMorning(void) {
     int day = g.p.sunrises;
     for (int i = 0; i < 8 && day == g.p.sunrises; i++) {
         strollTo(WEATHER_SEAT);
@@ -126,13 +126,13 @@ static void harvest(bool sell) {
     resumeTrip();
     assert(g.p.gold == (sell ? 6 : 14) && bedCrop(bedAt(g.p.patch, 0)) == SUNBEAN &&
            bedCrop(bedAt(g.p.patch, 1)) == GOURD && !g.p.spoor && nextCurio(&g.p, 0) < 0);
-    sitOut();
+    waitForMorning();
     assert(bedReady(&g.p, 0));
     if (!bedReady(&g.p, 1)) {
         strollTo(PLOT + 1);
         use(PLOT + 1);
         assert(g.page == PLAY && (bedAt(g.p.patch, 1) & WET));
-        sitOut();
+        waitForMorning();
     }
     assert(bedReady(&g.p, 0) && bedReady(&g.p, 1));
     resumeTrip();
@@ -260,10 +260,10 @@ void tradesWalk(void) {
     harvest(false);
     plantAndWater(1, GOURD);
     int day = g.p.sunrises;
-    sitOut();
+    waitForMorning();
     assert(bedAt(g.p.patch, 1) & WET);
     if (!bedReady(&g.p, 1))
-        sitOut();
+        waitForMorning();
     resumeTrip();
     assert(g.p.sunrises > day && bedReady(&g.p, 1) && (bedAt(g.p.patch, 1) & WET));
     assert(madeIt(&g.p, COMPOST) && !barrowWorth(&g.p) && g.p.gold == 13 && g.p.xp == 16);

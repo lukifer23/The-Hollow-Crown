@@ -43,42 +43,65 @@ static void hum(const int *notes, int n) {
         press(A);
     }
 }
-void housemateWalk(void) {
-    init(&g);
-    press(A);
-    press(A);
-    assert(g.p.area == FIELD && !g.p.gold && !g.p.company);
+static void juniperFavors(bool pictures) {
+    int start = g.p.gold;
     // Three pies and a sock
     face(7, 10.9f, JUNIPER);
-    hear(JUNIPER, "pies", "juniper");
+    hear(JUNIPER, "pies", pictures ? "juniper" : NULL);
     hear(JUNIPER, "sock", NULL);
     face(8.4f, 11.2f, PIE_PLATE);
-    hear(PIE_PLATE, "no sock", "threePies");
+    hear(PIE_PLATE, "no sock", pictures ? "threePies" : NULL);
     face(11, 11.2f, PIE_PLATE + 2);
     hear(PIE_PLATE + 2, "FOUND IT", NULL);
-    assert(favorsDone(&g.p, JUNIPER_TOO) == 1 && g.p.gold == 6);
+    assert(favorsDone(&g.p, JUNIPER_TOO) == 1 && g.p.gold == start + 6);
     face(7, 10.9f, JUNIPER);
-    hear(JUNIPER, "honey", NULL);
-    trailTo(13, 13.4f);
-    use(HIVE2);
-    assert(g.p.honey == 1);
-    face(7, 10.9f, JUNIPER);
+    if (!g.p.honey) {
+        hear(JUNIPER, "honey", NULL);
+        trailTo(13, 13.4f);
+        use(HIVE2);
+        assert(g.p.honey == 1);
+        face(7, 10.9f, JUNIPER);
+    }
+    int honey = g.p.honey;
     hear(JUNIPER, "GOOSE", NULL);
-    assert(!g.p.honey && favorsDone(&g.p, JUNIPER_TOO) == 2);
+    assert(g.p.honey == honey - 1 && favorsDone(&g.p, JUNIPER_TOO) == 2);
     for (int i = 0; i < GOOSE_HOPS; i++) {
         face(gooseStops[i].x, gooseStops[i].z - 1.2f, PIN_GOOSE);
-        if (i == 1) {
+        if (pictures && i == 1) {
             pauseSteps(16);
             mark("goose");
         }
         if (i == GOOSE_HOPS - 1)
-            hear(PIN_GOOSE, "rolling pin", "gooseCaught");
+            hear(PIN_GOOSE, "rolling pin", pictures ? "gooseCaught" : NULL);
         else {
             press(A);
             assert(g.page == PLAY && g.company.hop == i + 1);
         }
     }
-    assert(favorsDone(&g.p, JUNIPER_TOO) == FAVORS && g.p.gold == 18);
+    assert(favorsDone(&g.p, JUNIPER_TOO) == FAVORS && g.p.gold == start + 18);
+}
+
+void inviteJuniper(void) {
+    assert(built(&g.p, WORK_LOFT) && partnerOf(&g.p) < 0);
+    juniperFavors(false);
+    face(7, 10.9f, JUNIPER);
+    int coins = g.p.gold, xp = g.p.xp;
+    press(A);
+    assert(g.page == BIG_QUESTION);
+    press(DOWN);
+    mark("notJustYet");
+    press(B);
+    assert(g.page == PLAY && partnerOf(&g.p) < 0);
+    resumeTrip();
+    assert(partnerOf(&g.p) < 0 && favorsDone(&g.p, JUNIPER_TOO) == FAVORS && g.p.gold == coins && g.p.xp == xp);
+}
+
+void housemateWalk(void) {
+    init(&g);
+    press(A);
+    press(A);
+    assert(g.p.area == FIELD && !g.p.gold && !g.p.company);
+    juniperFavors(true);
     // A lullaby, a trout and an audience
     face(-13.6f, 11.2f, PERRIN);
     hear(PERRIN, "PARP", "perrin");

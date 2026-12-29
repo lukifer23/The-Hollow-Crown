@@ -283,10 +283,19 @@ static void egg(const Game *g, int k, float t) {
         box3(n->x - .6f, .52f, n->z, .18f, .02f, .24f, PAPERY);
     }
 }
-static void warmSteam(float x, float y, float z, float t, int seed) {
+static void warmSteam(float x, float y, float z, float t, int seed, bool portrait) {
     for (int i = 0; i < 4; i++) {
         const float u = fmodf(t * .22f + i * .25f + .13f * seed, 1), a = i * 2.4f + seed;
-        ball((V){x + 1.1f * sinf(a) + .3f * u, y + 1.7f * u, z + 1.1f * cosf(a)}, .06f + .55f * u * (1 - u), 0xfff1e6);
+        V at = {x + 1.1f * sinf(a) + .3f * u, y + 1.7f * u, z + 1.1f * cosf(a)};
+        if (portrait) {
+            // The close camera can come round either side of the pool.
+            // Keep the steam rising past the wings, clear of both eyes.
+            float side = (i & 1 ? 1 : -1) * (1.13f + .35f * u + .45f * (i / 2));
+            float depth = i < 2 ? -.35f : .5f;
+            at.x = x + side * cosf(yaw) + depth * sinf(yaw);
+            at.z = z - side * sinf(yaw) + depth * cosf(yaw);
+        }
+        ball(at, .06f + .55f * u * (1 - u), 0xfff1e6);
     }
 }
 static void lookOut(const Game *g, float t) { // Nine of ours, a long way off
@@ -343,7 +352,7 @@ void warmScene(const Game *g) {
         egg(g, k, t);
     for (int k = 0; k < WARM_POOLS; k++) {
         const WarmSpot *w = warmPools + k;
-        warmSteam(w->x, .4f, w->z, t, k);
+        warmSteam(w->x, .4f, w->z, t, k, g->page == TALK && g->dialog == KIND_HOME + k);
         taper(w->x + w->r + .42f, 0, w->z, .07f, .06f, .72f, 6, 0xb07a2c); // The tap
         limb((V){w->x + w->r + .42f, .68f, w->z}, (V){w->x + w->r - .05f, .62f, w->z}, .055f, .05f, 6, 0xf0b84a);
         const float a = g->warm.tap[k] * 2 * PI / 3 + (p->warm & POOLS_RIGHT ? 1 : 0);
@@ -354,8 +363,12 @@ void warmScene(const Game *g) {
         lookOut(g, t);
     for (int i = 0; i < 3; i++) // Where it's warmest
         glowPool(WARM_ROCK, -3.4f + 3.4f * i, -4 + 5.5f * (i % 2), 4.2f, 46, 0xffb070);
-    hillCinder(g, t);
-    stats.actors++;
+    // Same close-up rule as the traveler. Cinder still follows in the
+    // world, but her wing needn't pass between the lens and the speaker.
+    if (g->page != TALK || g->dialog < KIND_HOME || g->dialog >= KIND_PICTURE) {
+        hillCinder(g, t);
+        stats.actors++;
+    }
 }
 // They've come to fetch it themselves, and they're being very careful of the paving
 void warmFerry(const Game *g) {

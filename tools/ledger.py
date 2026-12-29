@@ -8,11 +8,14 @@ from collections import Counter, defaultdict
 import gzip
 import json
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 
+from storygraph import Stories
+
 BUILD = Path("build")
-PLAY = 2
+PLAY, TALK = 2, 3
 # The Kite Sea is open water. The Glass Coast has four grids of its own.
 SEA, COAST = 12, 47
 MOVES = {(223, 29), (224, 0), (259, 31)}  # Iris and Penny, Dot
@@ -137,14 +140,14 @@ def account(book):
     result = {}
     for key in ("pack", "skills", "crops", "dishes", "investments", "finery", "trails",
                 "oddities", "furniture", "tasted", "jobs", "hands", "pets", "bond", "tricks",
-                "curios", "spoor", "club_work", "businesses", "companions", "trust", "flyers"):
-        source = {"tasted": "dishes", "bond": "pets", "trust": "companions"}.get(key, key)
+                "curios", "spoor", "club_work", "businesses", "companions", "trust", "flyers", "people", "addresses"):
+        source = {"tasted": "dishes", "bond": "pets", "trust": "companions", "addresses": "people"}.get(key, key)
         field = "trade" if key == "investments" else "id"
         result[key] = {int(r[field]): Counter() for r in book[source]}
     return result
 
 
-def changed(items, pending, code, route, tick, area, page):
+def changed(items, pending, code, route, tick, area, page, sites):
     # These are checkpoint deltas, not proof of the reason for a change.
     for part in code.split():
         key, who, old, fresh = part.split("/")
@@ -154,7 +157,11 @@ def changed(items, pending, code, route, tick, area, page):
         verb = "gained" if not a else "lost" if not b else "changed"
         out[verb] += 1
         out.setdefault(verb + "_at", [route, tick, area, page, a, b])
-        if key != "furniture":  # Placement and rotation are packed into one word.
+        if key == "addresses":
+            require(max(a, b) < len(sites), "Unknown address", part)
+            out.setdefault("sites", {}).setdefault(str(a), [route, tick])
+            out["sites"].setdefault(str(b), [route, tick])
+        elif key != "furniture":  # Placement and rotation are packed into one word.
             out["up" if a < b else "down"] += abs(b - a)
         pending[key, i] = b
 
@@ -167,10 +174,11 @@ def journeys(lines, book, expected):
     examples = {}
     edges = Counter()
     total = defaultdict(Counter)
+    stories = Stories(book)
     items, pending, previous = account(book), {}, None
     for num, line in enumerate(lines, 1):
         route, *fields = line.split("\t")
-        require(len(fields) == 17 and route in expected, "Malformed visit", num)
+        require(len(fields) == 18 and route in expected, "Malformed visit", num)
         end, span, a, b, page, into, hit, target, speaker, sign, xp, gold, save = map(int, fields[:13])
         walk, ride = map(float, fields[13:15])
         used = int(fields[15])
@@ -200,8 +208,14 @@ def journeys(lines, book, expected):
             pending.clear()  # New character or an ordinary unchecked reload.
         elif code:
             require(a >= 0 and b >= 0, "Change at title", route, end)
-            changed(items, pending, code, route, end, a, page)
-        t.update(ticks=span, save_flags=save, actions=hit, xp=xp, coins=gold)
+            changed(items, pending, code, route, end, a, page, sites)
+        require(not save or b < 0 or fields[17].strip(), "Missing story checkpoint", route, end)
+        stories.visit(route, end, a, b, xp, gold, used, speaker, code == "R", fields[17].rstrip("\n"))
+        t.update(ticks=span, save_flags=save, actions=hit, xp=xp, coins=gold,
+                 foot=walk, riding=ride, play=span if page == PLAY else 0,
+                 dialogue=span if page == TALK else 0, meetings=int(speaker >= 0),
+                 moves=int(a >= 0 and b >= 0 and a != b))
+        t.setdefault("pages", Counter())[str(page)] += span
         if a >= 0:
             c = counts[a]
             c.update(ticks=span, save_flags=save, actions=hit, walk=walk, ride=ride)
@@ -223,6 +237,9 @@ def journeys(lines, book, expected):
                 events[site][key] += 1
                 examples.setdefault((site, key), [route, end])
     require(set(total) == set(expected), "Missing journeys", set(expected) - set(total))
+    for t in total.values():
+        for column in ("foot", "riding"):
+            t[column] = round(t[column], 3)
     for i, row in enumerate(counts):
         require(row["play"] and row["departures"] and (row["entries"] or i == 0),
                 "No ordinary visit or exit", i, rooms[i]["name"])
@@ -233,7 +250,8 @@ def journeys(lines, book, expected):
         for kind in list(row):
             row[kind + "_at"] = examples[i, kind]
     crossings = [[a, b, n, *examples[a, b]] for (a, b), n in sorted(edges.items())]
-    return dict(visits=counts, prompts=events, journeys=total, crossings=crossings, holdings=items)
+    return dict(visits=counts, prompts=events, journeys=total, crossings=crossings, holdings=items,
+                chapters=stories.report(expected))
 
 
 def landscape(book, evidence, walking):
@@ -329,13 +347,50 @@ def supply(book):
     return links
 
 
+def presentation(book, runs):
+    # No assumptions about how long a person spends on a page. Values are
+    # simulation ticks spent on the named screen at the *start* of a step.
+    header = re.sub(r"//[^\n]*", "", Path("src/game/game.h").read_text())
+    limits = book["format"][0]
+
+    def names(first, last, size):
+        blocks = re.findall(r"enum\s*\{([^{}]+)\}", header)
+        body, = [b for b in blocks if b.strip().startswith(first)]
+        entries = [v.strip() for v in body.strip().rstrip(",").split(",")]
+        require(entries[0] == first and entries[-1] == last and len(entries) == int(limits[size]),
+                "Check the compiled range", size)
+        entries[0] = first.split()[0]
+        require(all(v.isidentifier() for v in entries) and len(set(entries)) == len(entries),
+                "Check the presentation identities", size)
+        return entries
+
+    pages = names("TITLE", "BUTTON_PAGE", "pages")
+    require(pages[PLAY] == "PLAY" and pages[TALK] == "TALK", "Changed play or dialogue mode")
+    for route, run in runs.items():
+        require(all(0 <= int(i) < len(pages) for i in run["pages"]) and
+                sum(run["pages"].values()) == run["ticks"], "Unknown page", route)
+    # The score has designated indices, independent of the order of the notes.
+    score = (BUILD / "score.h").read_text()
+    cues = {}
+    offset = 0
+    for key, start, length, samples in re.findall(r"^\[(M_\w+)\]=\{(\d+),(\d+),(\d+)\},$", score, re.M):
+        require(int(start) == offset and int(length) > 0 and int(samples) > 0 and key not in cues,
+                "Incomplete or repeated music", key)
+        cues[key] = [int(length), int(samples)]
+        offset += int(length)
+    require(len(cues) == len(book["themes"]) == int(limits["themes"]) and
+            set(cues) == {v["key"] for v in book["themes"]}, "Unmatched score")
+    return dict(pages=pages, effects=names("UI = 1", "BAND_NOTE", "effects"), music=cues)
+
+
 def assemble(source, walk, spans, routes):
     book = tables(source)
     links(book)
     walking = grid(walk, len(book["areas"]), len(book["sites"]))
     evidence = journeys(spans, book, routes)
     atlas = landscape(book, evidence, walking)
-    return dict(tables=book, **walking, **evidence, **atlas, supply=supply(book))
+    return dict(tables=book, **walking, **evidence, **atlas, supply=supply(book),
+                presentation=presentation(book, evidence["journeys"]))
 
 
 def record(*walkfiles):

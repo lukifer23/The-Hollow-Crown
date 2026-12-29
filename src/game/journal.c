@@ -106,6 +106,13 @@ static const Task *throughTurn(const Game *g, int quest) {
     return postRoadBack(p);
 }
 
+const Task *valleyStep(const Save *p, int quest) {
+    const Task *t = quest ? steps[0] : arc;
+    while (t->flag && (p->flags & t->flag))
+        t++;
+    return t;
+}
+
 static const Task *storyStep(const Game *g, int quest) {
 
     static const Task stones[] = {{0, MOON, "Read the three stones"},
@@ -311,9 +318,7 @@ static const Task *storyStep(const Game *g, int quest) {
             return &stones[p->puzzle];
         return p->flags & BOSS ? &hatch : &keeper;
     }
-    const Task *t = quest ? steps[0] : arc;
-    while (t->flag && (p->flags & t->flag))
-        t++;
+    const Task *t = valleyStep(p, quest);
     if (t->flag == BOSS && cradleOpen(p) && p->puzzle < 3) {
         static const Task hall = {BOSS, TOWER, "Wind the old clock"};
         return &hall;
@@ -754,8 +759,22 @@ const char *hintFor(const Game *g, int quest) {
                    "Face the petal and hold Y as you move forward.";
         return petalChapter(p)->hint;
     }
-    if ((quest == Q_ROOTS || quest == Q_PETALS) && p->area == BLACKROOT)
+    if ((quest == Q_ROOTS || quest == Q_PETALS) && p->area == BLACKROOT) {
+        // The bakery is west of Wick, the bindery east. Either door can
+        // be the last stop, even for someone who has lit all four lamps.
+        if (q->site == WICK) {
+            const Site *s = &sites[WICK];
+            if (p->x < s->x - 2)
+                return "Take the wide road east, away from the Bellwater gate. "
+                       "Stop at the tall striped tail.";
+            if (p->x > s->x + 2)
+                return "Follow the wide road west toward Crumb Bakery. "
+                       "Stop at the tall striped tail.";
+            return "Look for the striped tail on the wide road by Crumb Bakery. "
+                   "Stand beside the lamplighter and press A.";
+        }
         return forestChapter(p)->hint;
+    }
     if (quest == Q_SIGNALS && outside(p->area))
         return signalChapter(p)->hint;
     if (quest == Q_RIME && p->area == SPINE)

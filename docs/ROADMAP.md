@@ -2,13 +2,13 @@
 
 [Handoff](HANDOFF.md) · [Released journeys](CHANGELOG.md) · [Earlier plans and moves](archive/roadmaps/README.md) · [Defects](KNOWN_ISSUES.md)
 
-**Now** [The Final Forging through 2.0](#the-final-forging) · **Next** [1.77 · The Adventurer’s Ledger](roadmap/forging.md#acceptance-register) · **Then** [maintenance](#commitments-beyond-the-schedule)
+**Now** [The Final Forging through 2.0](#the-final-forging) · **Next** [1.78 · The World Remembers](roadmap/forging.md#acceptance-register) · **Then** [maintenance](#commitments-beyond-the-schedule)
 
 Build for people who want a home, people who want a formidable challenge and people who want both. Keep a serious adventure, a mixed one and a completely silly one in the rotation. Keep consequential peaceful choices and difficult optional combat. Protect discovery without a network, a shared wallet within each traveler, the world clock and the way home.
 
 ## The Dragon Roads now
 
-**Finished through 1.76.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
+**Finished through 1.77.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
 
 * [x] **1.34 · Room to Grow.** [Geometry headroom, limits, save recovery, timing and standalone deployment](archive/releases/1.34.md). [Working references and preserved archives](archive/README.md) checked by [the documentation test](../tests/docs.py). No campaign additions.
 * [x] **1.34a · Crosswinds.** [Guide](guide/crosswinds.md) · [Release evidence](archive/releases/1.34a.md). Follow-up to 1.32 and 1.33 before the cottage. Keep the first race and three rescues. Add a second course teaching different skills, personal times, optional targets, a missed-gate signal and checkpoint retries. Let a traveler read the wind with sound off, choose a sheltered rescue approach, bring someone home and hear about it later. Connect a second cloud cave by a discoverable shortcut with a puzzle, a secret and a reason to return. Make each squall teach something different. Check flight controls, terrain clearance, companion placement and recovery at every entry, failure and reload. Keep the storm a weather event.
@@ -88,7 +88,7 @@ This brings one integration check forward from [the whole-game review](#across-t
 | Releases | Result |
 |---|---|
 | 1.76 | The Adventurer’s Ledger. [Places, people and possessions](architecture/ledger.md) · [Garden repairs](archive/releases/1.76.md). |
-| 1.77 | The Adventurer’s Ledger. Story dependencies, technical baseline, duration and prioritized gaps. |
+| 1.77 | The Adventurer’s Ledger. [Story records, costs, timing and repair priorities](architecture/chapters.md) · [Two roads to Wick](archive/releases/1.77.md). |
 | 1.78–1.81 | The World Remembers and The Living Kingdom. Follow consequences through work, travel, weather and everyday life. |
 | 1.82–1.84 | The Chronicler’s Review and The Bonds of Avarra. Consistent voices, friends and satisfying conclusions in any valid order. |
 | 1.85–1.87 | The Hero’s Journey. Meaningful builds, magic, dungeons, hard optional encounters and endgame. |

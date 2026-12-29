@@ -66,13 +66,23 @@ void homesWalk(void) {
     leaveHouse(SWEET_HOUSE);
     // One thing at a time, from Lost Property to three pockets.
     enterHouse(LOST_HOUSE, "lostProperty");
+    go(4.3f, -1.8f);
+    go(4.3f, 2);
+    at(1.5f, 2, MABEL, "I'm Mabel", "lostAndFound");
+    go(4.3f, 2);
+    go(4.3f, -1.8f);
     at(4.8f, -2.6f, KITTEN + LOST_HOUSE, "FOUND TUESDAY", NULL);
     at(0, -2, LOST_THING + 1, "HALT", "tinWhistle");
     assert(carrying(&g.p) == 1);
     at(2.4f, -2, LOST_THING + 2, "One thing at a time", NULL);
+    go(4.3f, -1.8f);
+    go(4.3f, 2);
+    at(1.5f, 2, MABEL, "road telling people to halt", "stillLooking");
+    go(4.3f, 2);
+    go(4.3f, -1.8f);
+    assert(carrying(&g.p) == 1 && !g.p.gold);
     leaveHouse(LOST_HOUSE);
-    trailTo(sites[GUARD].x, sites[GUARD].z - 1.8f);
-    look(sites[GUARD].x, sites[GUARD].z, .1f);
+    catchUp(GUARD);
     hear(GUARD, "My whistle", "whistleBack");
     assert(carrying(&g.p) < 0 && g.p.gold == 12);
     trailTo(-1.2f, 20); // Round Len, who is standing in the way
@@ -100,6 +110,7 @@ void homesWalk(void) {
     trailTo(-1, -5);
     // Three clocks with three opinions
     enterHouse(CLOCK_HOUSE, "clockHouse");
+    at(0, -.6f, COBB, "round one goes BACK", "askCobb");
     at(-3.6f, -2.6f, KITTEN + CLOCK_HOUSE, "three o'clock", NULL);
     static const int turns[CLOCKS] = {2, 3, 3};
     for (int k = 0; k < CLOCKS; k++) {
@@ -117,6 +128,8 @@ void homesWalk(void) {
     sayGoodbye();
     go(0, 2);
     go(0, -1.6f);
+    at(0, -.6f, COBB, "same thing", "cobbsChair");
+    assert(g.p.gold == 42);
     leaveHouse(CLOCK_HOUSE);
     // Five kittens, and the one that was never lost
     enterHouse(CAT_HOUSE, "sleepyPaw");

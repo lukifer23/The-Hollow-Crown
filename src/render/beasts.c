@@ -472,7 +472,7 @@ void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
         return;
     }
     if (kind >= SNOWLING && kind <= BAD_WINTER_FOE) {
-        winterBody(e, kind, pos, t);
+        winterBody(e, kind, pos, t, 1); // Full-sized in the book
         return;
     }
     if (kind == BRASS_HARE) {

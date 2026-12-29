@@ -74,7 +74,7 @@ void glowRound(const Game *g);
 void wayLightsDrawn(const Game *g);
 void mirrorBody(const Enemy *e, int kind, V pos, float t);
 void armorBody(const Enemy *e, int kind, V pos, float t);
-void winterBody(const Enemy *e, int kind, V pos, float t);
+void winterBody(const Enemy *e, int kind, V pos, float t, float coldLeft);
 void gullyBody(const Enemy *e, int kind, V pos, float t);
 void hollowBody(const Enemy *e, int kind, V pos, float t);
 void seaBody(const Enemy *e, int kind, V pos, float t); // See sea.c

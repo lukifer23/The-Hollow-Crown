@@ -152,7 +152,7 @@ case "$1" in
 esac
 test ! -e interrupt || test "$2" != inscribe
 if test -e brief && test "$2" = ridge; then n=3; else n=4; fi
-printf '%d\\t%d\\t0\\t0\\t2\\t2\\t0\\t-1\\t-1\\t-1\\t0\\t0\\t0\\t0\\t0\\t-1\\t\\n' "$n" "$n" >"$1/visits.tsv"
+printf '%d\\t%d\\t0\\t0\\t2\\t2\\t0\\t-1\\t-1\\t-1\\t0\\t0\\t0\\t0\\t0\\t-1\\t\\t\\n' "$n" "$n" >"$1/visits.tsv"
 printf '0 0 0 0\\n0 0 0 0\\n0 0 0 0\\n0 0 0 0\\n' >"$1/$3"
 printf 'high 0 0 0 0 0\\nlater 1 0 0 0 0\\n' >"$1/points.txt"
 if test -e short && test "$2" = ridge; then

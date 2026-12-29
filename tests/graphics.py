@@ -50,6 +50,16 @@ views=capture(("oneRecord","otherRecord","listen","echoes","evening","morning"),
               route="build/score.txt", index="build/score-points.txt", verify=True)
 # The translucent paper shows the stream underneath. Compare foreground
 # strokes while the record list changes to directions for the other wing.
+def distinct_views(images, minimum):
+    """Keep every older sample and check new views without a second exact count."""
+    assert len(images) >= minimum, (minimum, list(images))
+    seen = {}
+    for name, im in images.items():
+        pixels = im.tobytes()
+        assert pixels not in seen, (name, seen.get(pixels))
+        seen[pixels] = name
+
+
 def changed_ink(rect):
     a,b = (views[name].crop(rect).convert("L").tobytes() for name in ("oneRecord","otherRecord"))
     assert sum(v > 150 for v in a) > 750 and sum(v > 150 for v in b) > 750
@@ -2527,9 +2537,11 @@ def homes_budget(frames):
         # 14,000 while they were bare. Furnished, the fullest holds 55 FPS on a Tekko at 17,700.
         assert all(int(r['tris']) < 20000 for r in inside), (area,max(int(r['tris']) for r in inside))
         assert sum(int(r['upload_bytes'])>0 for r in inside) <= 4, area
-homes = capture(("sugarMouse","lostProperty","torHimself","gooseShadow","hareShadow","stagShadow","tallasKitchen","allTogether"),
+homes = capture(("sugarMouse","lostProperty","lostAndFound","stillLooking","askCobb","cobbsChair","torHimself","gooseShadow","hareShadow","stagShadow","tallasKitchen","allTogether"),
                 width=low_width, route="build/opendoors.txt", index="build/opendoors-points.txt", verify=True,
                 metrics=homes_budget)
+for name in ("lostAndFound", "stillLooking", "askCobb", "cobbsChair"):
+    least(homes, name, (41,344,600,433), cream, 1220)
 shade = lambda r,g,b:60<r<100 and 95<g<135 and 115<b<155
 for name in ("gooseShadow","hareShadow","stagShadow"):
     least(homes,name,(180,40,420,270),shade,4500)
@@ -2746,8 +2758,15 @@ least(angling,"fishTank",(210,170,470,300),lambda r,g,b:r<110 and 80<g<200 and b
 least(angling,"fishBook",(380,140,640,300),lambda r,g,b:r>150 and 50<g<120 and b<90,4000) # The same perch, much bigger
 print("PASS one striped perch, on the line, in the tank and in the book")
 
-show = capture(("muddyShow","theJudge","showTable","redRibbon","onTheTable"), width=low_width, route="build/muddyshow.txt",
+show = capture(("thinkingItOver","backToSell","whichButton","muddyShow","theJudge","aNewJudge","lastOfSix","showTable","redRibbon","onTheTable"), width=low_width, route="build/muddyshow.txt",
                index="build/muddyshow-points.txt", verify=True)
+least(show, "thinkingItOver", (99,434,231,460), cream, 310)
+least(show, "thinkingItOver", (444,434,546,460), cream, 235)
+least(show, "backToSell", (198,78,313,108), amber, 100)
+least(show, "backToSell", (45,149,595,180), lambda r,g,b:r<72 and 88<g<120 and 88<b<120, 13800)
+least(show, "whichButton", (133,366,505,393), amber, 780)
+for name in ("aNewJudge", "lastOfSix"):
+    least(show, name, (41,344,600,433), cream, 1220)
 least(show,"muddyShow",(60,60,470,200),lambda r,g,b:r>180 and 60<g<110 and b<105,3000) # Red stripes
 least(show,"muddyShow",(60,60,470,200),lambda r,g,b:r>225 and g>210 and 170<b<235,3000) # And cream ones
 least(show,"theJudge",(190,140,300,210),lambda r,g,b:r>200 and 120<g<220 and b<90,900) # A beak, close up
@@ -2869,7 +2888,18 @@ least(band,"quaver",(160,60,420,290),lambda r,g,b:r>110 and b>140 and g<110 and 
 least(band,"concert",(140,20,520,240),roof,900)
 assert ImageChops.difference(band["emptyChairs"].crop((180,150,440,280)),band["concert"].crop((180,150,440,280))).getbbox()
 print("PASS a bandstand, eight colored notes and one concert")
-parlor = capture(("whiteWindmill","mouseScale","sockMill","sockPairs","sockBank","tinyBites","lutesHum","greenFrog","ownBook","nipShows","bucketSwap","knockHouse"), width=high_width, route="build/eightdoors.txt", index="build/eightdoors-points.txt", verify=True)
+parlor = capture(("whiteWindmill","mouseScale","sockMill","sockPairs","sockBank","tinyBites","lutesHum","greenFrog","ownBook","nipShows","bucketSwap","knockHouse",
+                  "theFourthWindow","fromTheBakery","fromTheBindery","tailByTheRoad","helloWick","theHiddenCity"), width=high_width, route="build/eightdoors.txt", index="build/eightdoors-points.txt", verify=True)
+# All four lamps before ever speaking to Wick. Read the requested
+# directions on either side of him, approach, claim and look down.
+least(parlor,"theFourthWindow",(47,311,581,350),teal,800)
+for name in ("fromTheBakery","fromTheBindery"):
+    least(parlor,name,(55,316,588,370),amber,2450)
+assert ImageChops.difference(*(parlor[name].crop((55,316,588,370))
+                               for name in ("fromTheBakery","fromTheBindery"))).getbbox()
+least(parlor,"tailByTheRoad",(130,406,514,439),amber,610)
+least(parlor,"helloWick",(424,18,618,54),cream,450)  # First meeting, receipt
+least(parlor,"theHiddenCity",(140,120,512,348),amber,2600)
 # The blue door used to blank the entire bank after stepping outside.
 least(parlor, "sockBank", (28,332,527,390), lambda r,g,b: g-r > 15 and g > b, 14000)
 bucket, brass = lambda r,g,b:r>170 and g<110 and b<90 and r-g>90, lambda r,g,b:r>170 and g>120 and b<110
@@ -2909,7 +2939,9 @@ assert ImageChops.difference(osier["theOldRoll"].crop((180,60,460,290)),osier["s
 colors = {k:sum(1 for r,g,b in zip(*[iter(osier["eightLanterns"].crop((180,60,480,290)).tobytes())]*3) if max(r,g,b)>205) for k in (0,)}
 assert colors[0]>250, "nobody lit the lanterns"
 print("PASS a lake, a pink boat, a kitchen under the floor and everybody home")
-fair = capture(("snowThroughTheGate","upTheLane","fiveHoops","tinSnowmen","sixLanterns","lampsUpTheLane","parsnipEatsTheTablecloth","theGreatTree","madeByHand","newCoatNewFriend"), width=high_width, route="build/midwinter.txt", index="build/midwinter-points.txt", verify=True)
+fair = capture(("snowThroughTheGate","upTheLane","meetQuoits","meetBodge","aimHere","mindYourThumb","fiveHoops","tinSnowmen","sixLanterns","lampsUpTheLane","parsnipEatsTheTablecloth","theGreatTree","madeByHand","newCoatNewFriend"), width=high_width, route="build/midwinter.txt", index="build/midwinter-points.txt", verify=True)
+for name in ("meetQuoits", "meetBodge", "aimHere", "mindYourThumb"):
+    least(fair, name, (41,344,600,433), cream, 1220)
 snow = lambda r,g,b:b>140 and b>=g>=r and g>115
 least(fair,"upTheLane",(0,200,640,440),snow,40000)
 least(fair,"snowThroughTheGate",(220,140,420,380),lambda r,g,b:min(r,g,b)>190,500) # It's come under the gate
@@ -2975,7 +3007,9 @@ print("PASS supper backward, a town on the ceiling, and a Chandelier that can co
 def colorful(picture, box): # How much of it isn't gray
     pixels = list(picture.crop(box).getdata())
     return sum(max(p) - min(p) > 40 for p in pixels) / len(pixels)
-tongue = capture(("justSayUm","um","whatsername","notTheSame","twoTheSame","aQuarterOfIt","allOfIt","biggerInside","youreHot","youCameForMe","underTheRug","flops","numberNine"), width=high_width, route="build/um.txt", index="build/um-points.txt", verify=True)
+tongue = capture(("justSayUm","um","whatsername","differentThursday","hatAfterAll","notTheSame","twoTheSame","aQuarterOfIt","allOfIt","biggerInside","youreHot","youCameForMe","underTheRug","flops","numberNine"), width=high_width, route="build/um.txt", index="build/um-points.txt", verify=True)
+for name in ("differentThursday", "hatAfterAll"):
+    least(tongue, name, (41,344,600,433), cream, 1220)
 gray, some, all_of_it = (colorful(tongue[n], (0, 130, 640, 290)) for n in ("whatsername", "twoTheSame", "allOfIt"))
 assert gray < .12 < .2 < some < .6 < all_of_it, (gray, some, all_of_it) # It comes back a bit at a time
 least(tongue,"um",(0,150,640,420),lambda r,g,b:55<r<110 and 70<g<125 and 130<b<200,5000) # They're all face down, whichever side you're on
@@ -2998,7 +3032,7 @@ least(outing,"cameForSupper",(200,20,440,200),lambda r,g,b:b>r+30 and b>70 and r
 least(outing,"cameForSupper",(300,40,640,200),lambda r,g,b:r>120 and g<95 and b<95 and r>g+45,900) # And a scarf that won't hang down
 least(outing,"hotDinners",(180,20,460,280),lambda r,g,b:r>150 and 50<g<150 and b<90 and r>g+50,6000) # Grub, near a volcano
 least(outing,"cloudFallenDown",(0,150,300,290),lambda r,g,b:b>110 and abs(r-g)<30 and b>r+15 and r>60,6000) # Rumble, being a snowman
-assert len({outing[k].tobytes() for k in outing}) == 12
+distinct_views(outing, 12)
 print("PASS nine visitors, one opinion and somebody for supper")
 lessons = capture(("overTheStile","auntieBillow","offTheTopStep","aLovelyTurnip","someGlasses","mindTheCurtains","howBigIsCinder","tallerThanTheDoor","bigOnTheBell"), width=high_width, route="build/flyinglessons.txt", index="build/flyinglessons-points.txt", verify=True)
 teal = lambda r,g,b:r<90 and g>110 and b>110 and abs(g-b)<50
@@ -3009,7 +3043,7 @@ least(lessons,"mindTheCurtains",(60,120,300,300),lambda r,g,b:r>200 and 110<g<19
 little, big = (sum(map(lambda p:teal(*p), lessons[k].crop((200,40,460,290)).getdata())) for k in ("howBigIsCinder","tallerThanTheDoor"))
 assert big > 1.6*max(little,1), (little,big) # Taller than the door
 least(lessons,"auntieBillow",(180,20,480,290),lambda r,g,b:r>150 and g<110 and b<90,4000)
-assert len({lessons[k].tobytes() for k in lessons}) == 9
+distinct_views(lessons, 9)
 print("PASS three lessons, one turnip and somebody big")
 late = capture(("whoAreTheLampsFor","thereIsAKettle","theFastOnes","waxAndStamp","notMuchOfIt","aCrinkle","asFarAsTheLight","aBiggerBasket","theyAllFit","somebodyLitTheirs"), width=high_width, route="build/postroads.txt", index="build/postroads-points.txt", verify=True)
 least(late,"theFastOnes",(230,60,480,240),lambda r,g,b:r>190 and 120<g<190 and b<150 and r>b+60,1500) # A shell, close to
@@ -3019,7 +3053,7 @@ assert ImageChops.difference(late["notMuchOfIt"], late["asFarAsTheLight"]).crop(
 least(late,"asFarAsTheLight",(150,250,640,470),lambda r,g,b:r>140 and g>130 and b>150 and b>=r-6 and abs(r-g)<30,20000)
 least(late,"theyAllFit",(150,60,500,280),lambda r,g,b:r>190 and 130<g<210 and b<110,300) # Six roads, all to one place
 least(late,"somebodyLitTheirs",(400,240,640,330),lambda r,g,b:r>190 and g>130 and b<140,20) # A long way off
-assert len({late[k].tobytes() for k in late}) == 10
+distinct_views(late, 10)
 print("PASS one snail, nine lamps and somebody a long way off")
 warm = capture(("myBestHandwriting","mindThePaving","warmAsToast","tailPlease","threeAahs","ting","whatWouldItLike","againAgain","onlyForAMinute","afterUp","everybodyCopies","aVerySmallClass","readItAgain","allInARow","itsUs"), width=high_width, route="build/warmrock.txt", index="build/warmrock-points.txt", verify=True)
 brassy = lambda r,g,b:r>170 and 110<g<215 and b<110 and r>b+80
@@ -3031,9 +3065,18 @@ assert ImageChops.difference(warm["ting"], warm["againAgain"]).crop((200, 100, 4
 least(warm,"itsUs",(180,100,460,280),lambda r,g,b:r>190 and g>130 and b<150,120) # Nine of them, a long way off
 # Between lessons the pools should be visible past Nan's folded wings.
 least(warm,"afterUp",(268,171,543,338),lambda r,g,b:b>110 and g>100 and b>r+25 and g>r+15,2800)
-assert len({warm[k].tobytes() for k in warm}) == 15
+distinct_views(warm, 15)
 print("PASS six dragons, three small ones and somewhere to be home")
-kinds = capture(("sixBlankPages","somebodysAtTheFerry","countsTheLetters","withoutLooking","itsOctober","theNicestThing","veryLongTowel","aGardenOfFrost","twiceTheSize","everybodyKeepStill","nobodyKeptStill","seeAlsoEverybody"), width=high_width, route="build/sixkinds.txt", index="build/sixkinds-points.txt", verify=True)
+kinds = capture(("sixBlankPages","somebodysAtTheFerry","countsTheLetters","withoutLooking","itsOctober","theNicestThing","veryLongTowel","aGardenOfFrost","twiceTheSize","everybodyKeepStill","nobodyKeptStill","seeAlsoEverybody","rustyHome","steamOnTheLeft","steamOnTheRight","fizzHome","sleetHome"), width=high_width, route="build/sixkinds.txt", index="build/sixkinds-points.txt", verify=True)
+for name in ("rustyHome", "steamOnTheLeft", "steamOnTheRight", "fizzHome", "sleetHome"):
+    least(kinds, name, (41,344,600,433), cream, 1220)
+# A puff once covered an eye. Waiting let Cinder catch up and flipped
+# the entire close-up. Check the pupils as well as the moving steam.
+for name in ("rustyHome", "steamOnTheLeft", "steamOnTheRight", "fizzHome", "sleetHome"):
+    eyes = (315,112,417,159)
+    least(kinds, name, eyes, lambda r,g,b: r<80 and g<75 and b<95, 460)
+    if name not in ("fizzHome", "sleetHome"):
+        assert pixels_in(kinds[name], eyes, lambda r,g,b: r>200 and min(g,b)>177) < 420, name
 brass = lambda r,g,b:r>60 and g>.65*r and b<.55*r
 rusty = lambda r,g,b:r>60 and g<.55*r and b<.62*r
 least(kinds,"countsTheLetters",(170,40,560,310),brass,7000) # Parcel, after dark, and very much there
@@ -3048,7 +3091,7 @@ least(kinds,"everybodyKeepStill",(0,60,640,280),lambda r,g,b:r>140 and g<90 and 
 # The cape can also be red. Look for Rusty above and to the right
 # of the easel, between Nan and Sleet, clear of Fizz's near wing.
 least(kinds,"everybodyKeepStill",(320,132,393,223),lambda r,g,b:r>78 and r>1.65*g and b<.68*r,475)
-assert len({kinds[k].tobytes() for k in kinds}) == 12
+distinct_views(kinds, 17)
 print("PASS six kinds of dragon, and nobody kept still")
 wings = capture(("itSaysStuck","practicingOnTheHill","mindTheLeaves","onTopOfAllTheCloud","nobodyToldTheGeese","twoHedgehogsAndAPicnic","rightOverTheTop","notLooking","somebodyLittleCrying","fourLabels","mindTheDrawers","veryPoliteAboutIt","onlyABitOfRain","halfARainbow","allTheSameHeight","wouldYouLikeASandwich","snowInWhateverMonthItIs","itWasACupboard"), width=high_width, route="build/wings.txt", index="build/wings-points.txt", verify=True)
 least(wings,"nobodyToldTheGeese",(0,60,640,420),lambda r,g,b:g>140 and g>r+12 and g>b+6,1200) # Green, for the ones you've been through
@@ -3057,10 +3100,10 @@ least(wings,"mindTheDrawers",(160,10,500,240),lambda r,g,b:min(r,g,b)>205,14000)
 least(wings,"halfARainbow",(100,20,420,240),lambda r,g,b:r>190 and g<120 and b<110,500)
 least(wings,"halfARainbow",(100,20,420,240),lambda r,g,b:b>190 and r<120 and 130<g<190,300)
 least(wings,"wouldYouLikeASandwich",(60,40,560,240),lambda r,g,b:r>140 and g<90 and b<90,2500) # A tartan blanket
-assert len({wings[k].tobytes() for k in wings}) == 18
+distinct_views(wings, 18)
 print("PASS on top of all the cloud, and down again with a goose")
 peak = capture(("sixDays","theStormPost","overTheRound","fiveSqualls","holdSteady","tilesGoingRound","hail","darkestJustBefore","dudgeon","itsClosing","fromTheFlash","howManyBeats","rightOverhead","itLetsGo","neverTouchedUs","threeHundredYearsBelow","whatWasLeft"), width=high_width, route="build/peak.txt", index="build/peak-points.txt", verify=True)
-assert len({peak[k].tobytes() for k in peak}) == 17
+distinct_views(peak, 17)
 least(peak,"darkestJustBefore",(0,60,640,420),lambda r,g,b:r<110 and g<110 and b<140,90000) # It's dark up there
 least(peak,"itLetsGo",(0,60,640,420),lambda r,g,b:r>150 and r>b+15,60000) # And then it isn't
 least(peak,"howManyBeats",(150,60,490,330),lambda r,g,b:b>190 and r>150,2500) # Five of them, all lit
@@ -3093,10 +3136,12 @@ print("PASS two flights, the red kite, Furl aboard, mill door, score and secret"
 roost_names = ("markedInChalk holdThePost blueSlates firstMorning aHighDoor sixBeds sixBedMap parcelPost "
                "roomToLand addressedToHim theLittleBell noDeliveries aLightOutside anotherKey "
                "theSchoolBell flyingWithNan sixLittleLights homeWithNan keysInTheMorning "
-               "upByTheLoom nearTheStars roundTheCorner firstWater alreadyWatered").split()
+               "upByTheLoom nearTheStars roundTheCorner firstWater alreadyWatered notJustYet").split()
 room = capture(roost_names, width=480, route="build/roost.txt",
                index="build/roost-points.txt", verify=True)
 assert len({im.tobytes() for im in room.values()}) == len(roost_names)
+least(room, "notJustYet", (92,268,426,300), amber, 760)
+least(room, "notJustYet", (324,433,422,460), cream, 220)
 # The brass tube clears the traveler's head. A drop appears on the first label and survives reload.
 least(room, "nearTheStars", (304,188,332,209), lambda r,g,b: r>186 and g>119 and b<100, 365)
 for marker in ("firstWater", "alreadyWatered"):

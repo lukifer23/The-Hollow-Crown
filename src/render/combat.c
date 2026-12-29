@@ -394,6 +394,8 @@ void foes(Game *g) {
             chillMark(e, species[def->kind].radius, (V){x, surface(a, x, z), z});
         if (deepFoe(i))
             dimBody(e, def->kind, (V){x, surface(a, x, z), z}, g->poseTime * DT, inLight(g, e->x, e->z));
+        else if (winterFoe(i))
+            winterBody(e, def->kind, (V){x, surface(a, x, z), z}, g->poseTime * DT, g->winterCold);
         else
             opponent(e, def->kind, (V){x, surface(a, x, z), z}, g->poseTime * DT, grade);
         stats.actors++;

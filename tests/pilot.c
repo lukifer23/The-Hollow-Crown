@@ -1,4 +1,6 @@
 #include "pilot.h"
+#include "compass.h"
+#include <string.h>
 #include <stdlib.h>
 Game g;
 int *pickedByPlayer;
@@ -37,6 +39,10 @@ static void belongings(FILE *stream, const Save *a, const Save *b) {
         assert(a->sunMark == b->sunMark && a->moonMark == b->moonMark);
         assert(!memcmp(a->jobs, b->jobs, sizeof a->jobs));
         assert(a->hammer == b->hammer && a->spare == b->spare);
+    }
+    for (int i = 0; i < FOLK_PAGES; i++) {
+        difference(stream, "people", i, folkMet(a, i), folkMet(b, i));
+        difference(stream, "addresses", i, folkSite(a, i), folkSite(b, i));
     }
     for (int i = 0; i < ngoods; i++) {
         int id = goods[i].id;
@@ -112,6 +118,45 @@ static Position position(void) {
     return (Position){g.page >= PLAY ? g.p.area : -1, g.page, g.target, g.p.xp, g.p.gold,
                       g.p.x, g.p.z, g.p.riding || g.gait.gliding};
 }
+// Distinguish a durable story stage from having it pinned, walking
+// through its nearest door, or earning coins on the same step. Each new
+// recording starts with a full snapshot, then just the changed entries.
+// Keep this in the host's synthetic stream, outside every player's save.
+static void storyPages(FILE *out, bool beginning) {
+    _Static_assert(SPY_TARGET == -28, "See FIRST_DIRECTION in storygraph.py");
+    static char prior[QUEST_COUNT][256];
+    const Save *p = &g.p;
+    StoryPages visible = bookPages(p);
+    StoryPages pending = pendingStories(p), leads = activeLeads(p);
+    // A verified pause and Continue resumes that exact ledger. A new
+    // slot, boot or unverified load gets a fresh page for every story.
+    fprintf(out, "%c%d", beginning && !continuing ? '+' : '=', p->tracked);
+    for (int q = 0; q < QUEST_COUNT; q++) {
+        const Chapter *part = chapter(p, q);
+        assert(part || q == Q_BELL || q == Q_LAMP);
+        const Task *task = part ? &part->task : valleyStep(p, q);
+        int condition = part ? part->condition : task->flag;
+        assert((!condition) == completed(p, q));
+        assert(task->site >= SPY_TARGET && task->site < SITES);
+        const char *line = task->goal ? task->goal : "";
+        assert(!strpbrk(line, "\t\n\r\x1f"));
+        char key[sizeof prior[0]];
+        // Probe the board without pinning or revealing a story. A page
+        // copied from a notice can be both in the book and pending.
+        int boards = hasPage(visible, q) | (hasPage(pending, q) << 1) | (hasPage(leads, q) << 2);
+        int first = leadFirst(p, q);
+        assert((unsigned)first < QUEST_COUNT);
+        int n = snprintf(key, sizeof key, "%d/%d/%d/%d/%s", boards,
+                         condition, task->site, first, line);
+        assert(n > 0 && n < (int)sizeof key);
+        if (beginning && continuing)
+            assert(!strcmp(key, prior[q]));
+        if ((beginning && !continuing) || strcmp(key, prior[q])) {
+            fprintf(out, "\x1f%d/%s", q, key);
+            memcpy(prior[q], key, n + 1);
+        }
+    }
+}
 static void observe(Position start, Cmd c, bool close) {
     Position end = position();
     if (start.page == PLAY && end.page == PLAY && start.area == end.area) {
@@ -140,6 +185,9 @@ static void observe(Position start, Cmd c, bool close) {
             belongings(visits, &observed, &g.p);
         else if (continuing && start.page == TITLE && end.page == PLAY)
             fputs("R", visits);
+        fputc('\t', visits);
+        if (end.area >= 0 && (g.save || close || start.area < 0))
+            storyPages(visits, start.area < 0);
         fputc('\n', visits);
         observed = g.p;
         footTravel = rideTravel = 0;

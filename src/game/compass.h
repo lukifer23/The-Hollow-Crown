@@ -1,6 +1,10 @@
 #pragma once
 #include "game.h"
 
+// The two original story lists use flags instead of Chapter records.
+// The actual next stop can still be a local door or a missing ingredient.
+const Task *valleyStep(const Save *p, int quest);
+
 bool companionGlance(const Game *g, int who, float x, float z, float *yaw);
 
 const char *exerciseHint(const Game *g);

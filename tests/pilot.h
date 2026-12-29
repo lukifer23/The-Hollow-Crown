@@ -197,7 +197,7 @@ void audienceChecks(void);
 void winterBranches(const Save *sworn);
 void hearVeska(bool old);
 void furnaceChecks(void);
-void worksWalk(bool old);
+void worksWalk(enum Repair shift);
 void abbeyChecks(void);
 void hearingWalk(bool old);
 void breadWalk(bool old);
@@ -218,12 +218,13 @@ void wingsChecks(void); // See winds.c
 void wingsWalk(void);
 void kindChecks(void); // See kinds.c
 void kindWalk(void);
+void twoHomes(void);
 void warmChecks(void); // See warmrock.c
 void mannersChecks(void); // See manners.c
 void warmWalk(void);
 void rouseRime(void);
 void backWithRime(void); // From Nought's. See isles.c
-void umWalk(void);
+void umWalk(bool neighbor);
 bool liveOne(int site);
 void togetherChecks(void);
 void smallCircusWalk(void);
@@ -242,10 +243,12 @@ void visitsChecks(void);
 void knockEntry(void);
 void hillsideWalk(void);
 void cottageRooms(void);
+void inviteJuniper(void);
 void hillsideChecks(void);
 void housemateWalk(void);
 void housemateChecks(void);
 void tradesWalk(void);
+void waitForMorning(void);
 void tradesChecks(void);
 void browseTo(unsigned key, int site); // On the open map, one row at a time
 void lateWorkChecks(void);

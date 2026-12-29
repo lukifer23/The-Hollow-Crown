@@ -84,7 +84,9 @@ def probe(name, binary, direct):
             frames, looks, again, sources = map(int, result)
             panels = re.findall(r"^Panel \d+ [0-4] [0-9a-f]{16}$", stdout, re.M)
             assert frames == count and looks and sources <= again <= looks
-            assert len(panels) == (looks + again) * 5
+            moved = re.findall(r"^0 moving by itself, .*", stdout, re.M)
+            assert not moved, (name, direct, moved[:4])
+            assert len(panels) == (looks + again) * 5, (name, direct, len(panels), result)
             reports.append((result, panels))
 
     with patch.dict(os.environ, LOOK="60", CROWN_FLASH_WITNESS="1"):

@@ -453,6 +453,12 @@ roll = bytes.fromhex(Path('tests/fixtures/roll-156.hex').read_text())
 assert unpack_from('<5I', roll) == (0x4e574144, 29, 0, 2913, 0)
 assert signed(roll[:-4]) == roll
 with TemporaryDirectory() as directory:
+    (Path(directory) / "dawn-0-1.save").write_bytes(roll)
+    run(directory, "earlyShift")
+    for i in range(2):
+        latest = (Path(directory) / f"dawn-0-{i}.save").read_bytes()
+        assert signed(latest[:-4]) == latest and unpack_from("<I", latest, 12)[0] > 2913
+with TemporaryDirectory() as directory:
     a, b = (Path(directory) / f'dawn-0-{i}.save' for i in (0, 1))
     b.write_bytes(roll)
     run(directory, 'ironTicket')
