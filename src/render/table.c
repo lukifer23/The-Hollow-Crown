@@ -875,5 +875,10 @@ void finalePanel(const Game *g) {
     paragraph(card.memory, 323, 112, 278, CREAM);
     for (int i = 0; i < FINALE_PAGES; i++)
         rect(320 - 12 * FINALE_PAGES + 24 * i + 7, 380, 10, 10, i <= row ? GOLD : 0x3a4a60, 255);
+    if (g->endingFrom) {
+        label(-320, 424, 0, CREAM, row == FINALE_PAGES - 1 ? "A   Story so far      B   Back" :
+              row ? "A   Next      B   Back      X   Story so far" : "A   Next      B   Story so far");
+        return;
+    }
     label(-320, 424, 0, CREAM, row == FINALE_PAGES - 1 ? "A   Good morning" : row ? "A   And then?      B   Back" : "A   And then?");
 }

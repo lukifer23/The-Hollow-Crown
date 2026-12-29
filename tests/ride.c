@@ -109,6 +109,18 @@ static void twoCuts(void) {
     loadAgain();
     assert(earned == g.p.xp && rowansChain(&g.p) && strstr(questStory(&g, Q_RIDE), "keeper's chain"));
     assert(strstr(storyCard(&g.p, 0).question, "bellkeeper"));
+    int pin = g.pin, tracked = g.p.tracked;
+    press(START);
+    press(Y);
+    press(RIGHT);
+    StoryCard card = storyCard(&g.p, g.row);
+    assert(g.page == RECAP && card.quest == Q_RIDE && strstr(card.question, "two cuts"));
+    mark("hoovesInInk");
+    press(A);
+    assert(g.page == BOOK && g.bookTab == QUESTS && g.row == Q_RIDE && !g.hint);
+    mark("hoovesJournal");
+    press(B);
+    assert(g.page == PLAY && g.pin == pin && g.p.tracked == tracked && g.p.xp == earned);
     go(0, 27);
     go(0, 12);
     for (int i = 0; i < 30; i++)

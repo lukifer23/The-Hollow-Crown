@@ -81,11 +81,27 @@ void checkDirections(const Game *here) {
             assert(card.plate == AGAIN_PLATE);
             continue;
         }
-        assert(card.plate > previous && card.plate < STORY_PRINTS &&
-               hasPage(visible, card.quest));
+        // The original sheet keeps its IDs. First light, fifteen additions,
+        // the old order, then the Far Shore through Living Roads.
+        int rank = card.plate;
+        assert(rank >= 0 && rank < STORY_PRINTS);
+        if (rank >= 27 && rank <= 31) {
+            assert(card.quest == -1);
+            StoryCard note = activityNotes(p, rank);
+            assert(note.plate == rank && note.quest == -1 && *note.title && *note.memory && *note.question);
+        } else {
+            assert((unsigned)card.quest < QUEST_COUNT && hasPage(visible, card.quest));
+            assert(*questStep(&view, card.quest)->goal);
+        }
+        if (rank >= 94 && rank < 109)
+            rank -= 93;
+        else if (rank && rank < 94)
+            rank += 15;
+        assert(rank > previous);
+        if (card.plate >= 94)
+            assert(completed(p, card.quest));
         assert(*card.title && *card.memory && *card.question);
-        assert(*questStep(&view, card.quest)->goal);
-        previous = card.plate;
+        previous = rank;
     }
     view.page = PAUSE;
     openContents(&view);

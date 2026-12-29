@@ -422,12 +422,15 @@ static const char *andarna(Game *g) {
         return "\"The second thing is BRAVE. When I'm frightened I puff up my beard and make myself big. You haven't got one. Jump, then! Three times!\"";
     case 2:
         if (p->gold < 1) {
-            p->gold++;
+            giveCoins(g, 1);
             g->save = 1;
             return "\"The third thing is KIND. Give me something. Oh! You haven't got anything. Here's a coin. Now ask me again.\"";
         }
-        p->gold++;
+        bool full = p->gold == MAX_COINS;
+        giveCoins(g, 1);
         learned(g);
+        if (full)
+            return "\"The third thing is KIND.\" You give her a coin. She slips it back. \"No room for mine! I'll keep it for the next one with an empty purse.\"";
         return "\"The third thing is KIND.\" You give her a coin. She gives you two back. \"See? Now we've both got more. That's all there is. You know everything.\"";
     }
     p->pets |= (unsigned)CUDDLED << ANDARNA_PET;

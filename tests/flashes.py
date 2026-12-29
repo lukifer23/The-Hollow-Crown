@@ -25,6 +25,8 @@ pins = {
     # The same stove on the way in, as the storm shrinks and as we walk away.
     "um": [("badWinter", n, "The Bad Winter") for n in (-15, 15, 45)],
     "odyssey": [("allFour", -121, "The Starless Isles"), ("herbsHome", 15, "Hillside cottage"),
+                # Both sides of the lamp at the Three Buckets in Saltwake.
+                ("jamPrint", -260, "Hearthvale"),
                 ("afterUp", -4, "Warm Rock"), ("afterUp", 0, "Warm Rock")],
     "warmrock": [("afterUp", 0, "Warm Rock")],
     # Both sides of the gold line, the bell's charge, cover and a moving cart.

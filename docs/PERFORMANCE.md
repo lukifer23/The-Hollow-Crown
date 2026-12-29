@@ -4,6 +4,8 @@ Use [the device table](TEKKO.md#what-each-unit-ran) for provenance. These are sc
 
 ## Comparable baselines
 
+[1.83 on the second Tekko](archive/releases/1.83.md#handhelds). On Ride, 231 of 1,396 play intervals in Hearthvale exceeded 30 ms. A single 203 ms transition included 187 ms of file sync. See the per-write trace before comparing it to the earlier directory waits.
+
 [1.79 on the second Tekko](archive/releases/1.79.md#handhelds). On Evening In, 418 of 1,725 Hearthvale play intervals exceeded 30 ms. None of the 300 in the Snug did. On Warm Brick, 119 of the 141 late play intervals were in Hearthvale. Peak transition 59.36 ms across the two recordings. All 344 saves finished, the slowest in 41.22 ms. These different routes still point to a busy outdoor scene. Keep the matched villager comparison and longer storage samples.
 
 [1.78 on the second Tekko](archive/releases/1.78.md#handhelds). All 5,496 play intervals over 30 ms on the working day occurred outdoors in Hearthvale (25,183 play intervals there, 759 indoors). At most two in a row. The pail and yard averaged 52.63 presentations/s, the working day 45.45. The two routes cover different work. Profile the busy street with the same camera and population. Across the four runs no play interval reached 60 ms. The slowest durable write took 38.99 ms. Keep the older long tails in scope.

@@ -166,6 +166,9 @@ typedef struct {
 } TideHouse;
 extern const TideHouse tideHouses[];
 extern const int nTideHouses;
+static inline int tideFront(const TideHouse *h) {
+    return h->x > 57 ? -1 : 1;
+}
 extern const Track lanes[];
 extern const int nlanes, nCrossings, nRiver;
 extern const Waymark waymarks[NMARKS];

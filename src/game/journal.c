@@ -280,8 +280,10 @@ static const Task *storyStep(const Game *g, int quest) {
         return gullyTask(p);
     if (hollowOf(p->area) >= 0)
         return hollowTask(p);
+    // The hunts led here. The order can be read without crossing
+    // the gold line. A deliberate challenge still follows the opponent.
     if (p->area == THORN_COURT)
-        return p->court & SAW_KING ? kingDirection(g) : courtTask(p);
+        return p->court & (READ_KEEP_ORDER | SAW_KING) ? kingDirection(g) : courtTask(p);
     if (p->area == ROADHOUSE || p->area == INN_CELLAR)
         return innTask(p);
     // The cottage is also a route. Follow the story through the big room
@@ -574,10 +576,20 @@ const char *hintFor(const Game *g, int quest) {
                : !(p->inn & INN_OPENED) ? "Mend any three things and the inn opens. Coins will do, or something from your pack."
                                         : "The ledger on the desk has the till, the larder, the work and the paint. It never "
                                           "runs into debt, and it never minds if you're away.";
-    if (p->area == THORN_COURT)
-        return p->court & BEAT_KING ? "He's listening. Go up to the throne and talk to him."
+    if (p->area == THORN_COURT) {
+        if (p->court & SENT_WORD)
+            return p->court & PAID_KING ? "He's asleep under the roses. The way back to the Thornwild is by the lamp."
+                                        : "The king is asleep. Leave by the lamp. Write the last page in the hunt book at Owlhold.";
+        if (!(p->court & SAW_KING)) {
+            if (!(p->court & READ_KEEP_ORDER) && areaPin(g) != THORN_COURT)
+                return "Stay on the safe side of the gold line. Press A by the root west of the door. "
+                       "The lamp is to the east.";
+            return "Danger past the gold line. Cut the three cords to fight the king, or leave by the lamp.";
+        }
+        return p->court & BEAT_KING ? "He's listening. Press A by the throne to talk to him."
                                     : "Three old cords hold him up. Cut one and he wobbles. The lamp by the way in is "
                                       "safe, and going home is allowed.";
+    }
     if (hollowOf(p->area) >= 0) {
         static const char *const how[HOLLOWS] = {
             "It can't turn corners. Stand in front of some hay and step aside. Don't stand where it's just been, because things come up.",
@@ -639,9 +651,17 @@ const char *hintFor(const Game *g, int quest) {
                : gullySettled(p) ? "The heap is behind Ma's tub. Send each thing back to whoever it belongs to."
                                  : "Nothing crosses the gold line. Pocket is by the lamp, and would love a hot supper. "
                                    "If you'd rather not go in, that's fine too.";
-    if (p->area == THORNWILD)
+    if (p->area == THORNWILD) {
+        if (huntsPaid(p) == QUARRIES) {
+            if (p->court & SENT_WORD)
+                return p->court & PAID_KING ? "The camp is safe. Head south past the lamp to leave the wood." :
+                        "Head south past the lamp. Write the last page in the hunt book at Owlhold.";
+            return p->court & BEAT_KING ? "Go north to the crowned door. The king is waiting at the throne." :
+                    "The crowned door is at the north end. Danger on the way. The camp to the south is safe.";
+        }
         return "The camp is at the south end, and nothing crosses the gold line. The hunt book at Owlhold says what "
                "to look for. Read three signs and then look around.";
+    }
     for (int id = QUEST_COUNT - 1; id >= Q_POST; id--) {
         const Later *l = laterStory(id);
         if (l->task(p, quest) && l->hint(p, quest))

@@ -239,11 +239,16 @@ void twoRivers(void) {
                                : stage == 1 ? (i ? "flower" : "Trout")
                                             : (i ? "seeds" : "landing");
             assert(strstr(t.msg, word) && !strstr(t.msg, i ? "Trout" : "Gannet"));
-            StoryCard card = storyCard(&p, 2);
+            // Nell's fleet now has its own memory before the towpath.
+            // Both settlements must keep the separate waterworks record.
+            StoryCard boats = storyCard(&p, 1);
+            assert(boats.quest == Q_FLEET && boats.plate == 105 && strstr(boats.memory, "Veil"));
+            assert(storyCard(&p, 2).quest == Q_VANISHED);
+            StoryCard card = storyCard(&p, 3);
             assert(card.quest == Q_WORKS && !!strstr(card.memory, "Gannet") == i);
             assert(!strstr(card.question, "sledge"));
             t.p.cutRead |= 1 << (BELL_RUNNER - BELL_CUT);
-            assert(strstr(storyCard(&t.p, 2).question, "sledge"));
+            assert(strstr(storyCard(&t.p, 3).question, "sledge"));
             interact(&t, PIP);
             assert(strstr(t.msg, "green dust"));
             if (!stage)

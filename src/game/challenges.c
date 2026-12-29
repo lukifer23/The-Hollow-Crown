@@ -44,7 +44,7 @@ const Task *kingDirection(const Game *g) {
 }
 
 bool huntBookDue(const Save *p) {
-    if (!(p->wild & READ_HUNTS))
+    if (!(p->wild & READ_HUNTS) || ((p->court & SENT_WORD) && !(p->court & PAID_KING)))
         return true;
     for (int k = 0; k < QUARRIES; k++)
         if ((p->wild & (BEAT_QUARRY << k)) && !(p->wild & (PAID_QUARRY << k)))

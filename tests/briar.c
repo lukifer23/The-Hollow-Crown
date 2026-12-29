@@ -1,6 +1,7 @@
 #include "conversations.h"
 #include "challenges.h"
 #include "pilot.h"
+#include "recap.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -522,6 +523,30 @@ void thornwildWalk(void) {
     puts("PASS a hunt book, nine signs, three quarries, three keepsakes and a Thorn Warden");
 }
 
+// Putting down a crown, hearing the word and paying the Captain are
+// separate steps. The traveler can put the book down between any two.
+static void kingInBook(bool flowers) {
+    const char *hint = hintFor(&g, g.p.tracked);
+    assert(goal(&g)->site == (flowers ? COURT_OUT : THORN_THRONE));
+    assert(strstr(hint, flowers ? "hunt book" : "throne"));
+    if (flowers)
+        assert(!strstr(hint, "throne"));
+    press(START);
+    press(Y);
+    press(LEFT);
+    StoryCard card = storyCard(&g.p, g.row);
+    assert(g.page == RECAP && card.plate == THORN_PLATE && card.quest < 0);
+    assert(!strcmp(card.title, flowers ? "One word" : "A listening king"));
+    mark(flowers ? "kingFlowers" : "kingWaiting");
+    press(A);
+    assert(g.storyNotes && g.page == RECAP);
+    assert(strstr(activityNotes(&g.p, card.plate).question, flowers ? "Owlhold" : "throne"));
+    mark(flowers ? "afterWord" : "beforeWord");
+    press(B);
+    press(START);
+    assert(g.page == PLAY && !g.storyNotes);
+}
+
 void thornCourtWalk(void) {
     journeyTo(HUNT_BOOK);
     throughBriar(true);
@@ -537,8 +562,13 @@ void thornCourtWalk(void) {
     }
     use(THORN_DOOR);
     assert(g.p.area == THORN_COURT && g.p.court == ENTERED_COURT);
+    assert(goal(&g)->site == KEEP_ORDER && sites[KEEP_ORDER].z < COURT_LINE);
+    assert(strstr(hintFor(&g, g.p.tracked), "root west") && !inDanger(&g.p));
+    mark("courtThreshold");
     journeyTo(KEEP_ORDER);
     readSite(KEEP_ORDER, "UNTIL I SEND WORD", "keepOrder");
+    assert(goal(&g)->site == FOE_TARGET - KING_FOE && !inDanger(&g.p));
+    assert(strstr(hintFor(&g, g.p.tracked), "Danger past"));
     journeyTo(COURT_LAMP);
     readSite(COURT_LAMP, "That's allowed", NULL);
     walkTo(0, -13.6f);
@@ -557,12 +587,17 @@ void thornCourtWalk(void) {
     assert((g.p.court & BEAT_KING) && goal(&g)->site == THORN_THRONE);
     resumeTrip();
     assert(!hostile(&g, KING_FOE) && !cordsLeft(&g));
+    kingInBook(false);
     journeyTo(THORN_THRONE);
     readSite(THORN_THRONE, "Then you say it. 'Word.'", "sentWord");
+    resumeTrip();
+    kingInBook(true);
+    assert(huntBookDue(&g.p));
     readSite(THORN_THRONE, "snoring", "roseArch");
     journeyTo(COURT_OUT);
     use(COURT_OUT);
     assert(g.p.area == THORNWILD);
+    assert(goal(&g)->site == WILD_OUT && strstr(hintFor(&g, g.p.tracked), "Owlhold"));
     for (int again = 0; again < 4 && nearest(&g) != WILD_OUT; again++) {
         journeyTo(WILD_OUT);
         for (int k = WILD_FOES; k < QUARRY_FOES; k++)
@@ -583,6 +618,12 @@ void thornCourtWalk(void) {
     readSite(HUNT_BOOK, "You just SAID it?", "captain");
     assert(wardenRank(&g.p) == WARDEN_CAPTAIN && g.p.court == COURT_BITS);
     resumeTrip();
+    assert(!huntBookDue(&g.p));
+    assert(strstr(activityNotes(&g.p, THORN_PLATE).question, "Captain"));
+    Game back = g;
+    back.p.area = THORN_COURT;
+    assert(strstr(hintFor(&back, back.p.tracked), "by the lamp"));
+    assert(!strstr(hintFor(&back, back.p.tracked), "hunt book"));
     puts("PASS an old order, three cords, a tired king, one word and a Warden Captain");
 }
 // A finished 0.79 traveler, straight out of that release, walks on from the hedge.

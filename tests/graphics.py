@@ -1347,7 +1347,13 @@ hammer_views = works_views + ("underTenTons letItFall catchOne aLoosePin secondF
 chapters = ("dawnCard", "songCard", "roadCard", "waterCard", "classCard",
             "goldCard", "flightCard", "cityCard", "foxCard", "mealPrint", "letterPrint", "coastPrint",
             "housePrint", "goldenPrint", "guestPrint", "heronCut","pennyCut","stagCut","pressCut","returnCut")
-case = capture(chapters + ("pauseBook", "storyTypes", "greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel",
+returns = ("lampBook threadBook postBook fawnBook faceBook kingfisherBook patchBook ringBook "
+           "woolBook fifthVoiceBook mittensBook sevenBoatsBook torBook cartBook pennyBook "
+           "heelBook audienceBook bowBook longTripBook minuteBook oarBook stepBook buttonSleeveBook "
+           "supperBook warmBook countBook hearingBook hoursBook keyBook settlementBook watchBook "
+           "axleBook duckBook flockBook flagBook pressBook crossingBook avisBook nightCartBook "
+           "twoDoorsBook breakfastBook").split()
+case = capture(chapters + tuple(returns) + ("pauseBook", "storyTypes", "greenLetter", "lightInGold", "engraving", "sevenNames", "rubbing", "underWheel",
                 "keelFirst", "lastDrawing", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor",
                 "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo", "launchWire", "allTwentyThree", "allTwentyFour", "allTwentyFive", "nightBorrower", "fiveSuns", "walkHome",
                 "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","allThirty","allThirtyOne","allThirtyTwo","allThirtyThree","allThirtyFour","allThirtyFive","allThirtySix","allThirtySeven","allThirtyEight","allThirtyNine","allForty","insideTheRim","litSky","snailSky","aSeaAbove","nightMail","skyAtHome","sweetDreams","glowFromIris","uphillAndDown","fiveLines","fullCompany","buyCordial","theCompany","fortyThree","mist","oldRecording","heronTailor","tallaAtForge","vicoBox","sixBrakes","torDone","torGift","breadCrust","sixBlankPages","paperTree","torHouse","littleWing","wetBoots","trough",
@@ -1446,6 +1452,20 @@ for name, i in zip(chapters, (*range(15), *range(17,22)), strict=True):
     delta = ImageChops.difference(plate,case[name].crop((47,95,215,287)))
     assert max(ImageStat.Stat(delta).mean) < 2.1, name
     assert pixels_in(case[name],(53,309,591,362),teal) > 550, name
+# Same continuous Odyssey replay. Each finished story has its own
+# picture and type. A valid texture on the wrong leaf is still a failure.
+camp_lamp = story_prints+3  # immediately after the three loose drawings
+assert len(set(print_at(i).tobytes() for i in range(camp_lamp+1))) == camp_lamp+1
+for name, i in zip(returns, range(94,135), strict=True):
+    im = case[name]
+    delta = ImageChops.difference(print_at(i), im.crop((47,95,215,287)))
+    assert max(ImageStat.Stat(delta).mean) < 2.1, name
+    assert pixels_in(im,(223,26,427,60),teal) > 230, name
+    assert pixels_in(im,(244,135,597,302),cream) > 2600, name
+    assert pixels_in(im,(53,309,591,362),teal) > 800, name
+    assert pixels_in(im,(80,377,595,410),amber) > 380, name
+    assert pixels_in(im,(50,424,596,453),cream) > 1750, name
+print("PASS 41 returns, illustrations, section, story, afterthought, journal link and controls")
 assert pixels_in(case["pauseBook"],(379,395,490,425),teal)>180
 assert pixels_in(postmark["mailHome"],(251,443,383,470),teal)<8
 assert pixels_in(case["storyTypes"],(48,397,207,420),amber)>285
@@ -2296,9 +2316,15 @@ def thorn_budget(frames):
         assert len(inside) > enough, (area,len(inside))
         assert all(int(r['tris']) < 40000 for r in inside)
         assert sum(int(r['upload_bytes'])>0 for r in inside) <= 2
-thorn = capture(("wildMap","thistle","rattleRun","twoPuffs","longRake","threeTicks","thornCourt","kingRuns","crownDown","roseArch"),
+thorn = capture(("wildMap","thistle","rattleRun","twoPuffs","longRake","threeTicks","thornCourt","kingRuns","crownDown","kingWaiting","beforeWord","kingFlowers","afterWord","roseArch"),
                 width=low_width, route="build/thorncourt.txt", index="build/thorncourt-points.txt", verify=True,
                 metrics=thorn_budget)
+# The same page and notes change together. No sleeping king before the word.
+for name, index in (("kingWaiting",camp_lamp), ("beforeWord",camp_lamp),
+                    ("kingFlowers",29), ("afterWord",29)):
+    painted = thorn[name].crop((47,95,215,287))
+    assert max(ImageStat.Stat(ImageChops.difference(painted,print_at(index))).mean) < 2.1, name
+assert min(ImageStat.Stat(ImageChops.difference(print_at(29), print_at(camp_lamp))).mean) > 12
 least(thorn,"thistle",(200,40,380,290),lambda r,g,b:b>r+20 and b>g+50,2500)
 least(thorn,"thistle",(260,50,380,130),lambda r,g,b:r>170 and g>130 and b<140,800)
 least(thorn,"rattleRun",(80,90,240,300),lambda r,g,b:r>g+18 and r>b+25 and r<150,7000)
@@ -2326,9 +2352,19 @@ def inn_budget(frames):
         assert len(inside) > enough, (area,len(inside))
         assert all(int(r['tris']) < 40000 for r in inside)
         assert sum(int(r['upload_bytes'])>0 for r in inside) <= 2
-inn = capture(("forSale","dustyRoom","areYouSure","ledger","firstGuest","fullHouse","cellarLine","lidThrow","copperLid","ourInn","innOnMap"),
+inn = capture(("forSale","dustyRoom","areYouSure","ledger","firstGuest","fullHouse","cellarLine","lidThrow","copperLid","ourInn","innOnMap",
+               "frostNotes","briarNotes","woodNotes","innMemory","innNotes","potNotes"),
                 width=low_width, route="build/roadhouse.txt", index="build/roadhouse-points.txt", verify=True,
                 metrics=inn_budget)
+# This innkeeper finished the three hunts but never spoke to the king.
+for i, name in ((27,"frostNotes"), (28,"briarNotes"), (camp_lamp,"woodNotes"),
+                (30,"innNotes"), (31,"potNotes")):
+    delta = ImageChops.difference(print_at(i), inn[name].crop((47,95,215,287)))
+    assert max(ImageStat.Stat(delta).mean) < 2.1, name
+    least(inn,name,(480,26,568,56),amber,300)
+    least(inn,name,(53,309,591,362),teal,1000)
+assert inn["innNotes"].crop((47,95,215,287)).tobytes() == inn["innMemory"].crop((47,95,215,287)).tobytes()
+assert pixels_in(inn["innMemory"],(480,26,568,56),amber)<5
 shutter = lambda r,g,b:b>r+60 and b>g+25 and b>110
 least(inn,"ourInn",(160,60,460,320),shutter,2500)
 assert pixels_in(inn["forSale"],(240,60,560,300),shutter)<300
@@ -2518,8 +2554,17 @@ def meeting_budget(frames):
         assert all(int(r['tris']) < 40000 for r in inside), (area,max(int(r['tris']) for r in inside))
         assert sum(int(r['upload_bytes'])>0 for r in inside) <= 6, area
 meeting = capture(("winterSign","flurry","badWinter","snowdrops","rimeOnTheQuay","sedgeInTown","yaraInTown","muddledTable","everybodyFits",
-                   "hollowKing","itsWarm","sunStore","afterTheWheel","daylightInTheSquare","finaleDawn","dawnCoatBack","chairsOutside"),
+                   "hollowKing","itsWarm","sunStore","afterTheWheel","daylightInTheSquare","finaleDawn","finaleMeanwhile","dawnCoatBack","chairsOutside",
+                   "homeBookmark","homeHours","homeMeanwhile"),
                   width=low_width, route="build/meeting.txt", index="build/meeting-points.txt", verify=True, metrics=meeting_budget)
+# The choice and its inscription are identical on the return trip.
+# The footer must change to offer a way back to the bookmarked memory.
+for once, again in (("finaleDawn", "homeHours"), ("finaleMeanwhile", "homeMeanwhile")):
+    delta = ImageChops.difference(meeting[once], meeting[again])
+    assert not delta.crop((43,49,299,341)).getbbox()
+    # The translucent panel still shows the street moving underneath it.
+    assert max(hi for lo, hi in delta.crop((320,61,603,345)).getextrema()) <= 6
+    assert ImageStat.Stat(delta.crop((55,423,592,451))).mean[0] > 15
 least(meeting,"winterSign",(60,120,240,290),lambda r,g,b:r<170 and b>r+15 and g>r,11000)
 least(meeting,"flurry",(200,100,330,240),lambda r,g,b:r<230 and b>240 and g>200,900)
 least(meeting,"badWinter",(260,170,350,290),lambda r,g,b:r>200 and g>200 and b>200,2100)

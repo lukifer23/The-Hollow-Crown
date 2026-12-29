@@ -344,6 +344,29 @@ static float overRim(const Save *p, float s, float c, float x, float z) {
     return clamp((facing - .57f) * 3, 0, 1) * clamp((4.6f - d) * .42f, 0, 1);
 }
 
+// When walking along Saltwake's shopfronts, let the lens drift across
+// the cloak towards the street. Pulling the boom straight in here
+// can hide the whole traveler behind a lamp, a sign or the canvas.
+static float streetShoulder(const Save *p, float s, float c, float arm, float shoulder) {
+    if (fabsf(c) < .7f)
+        return shoulder;
+    for (int k = 0; k < nTideHouses; ++k) {
+        const TideHouse *t = tideHouses + k;
+        float side = fabsf(p->z - t->z);
+        if (side > arm + 4)
+            continue;
+        float front = tideFront(t);
+        float out = (p->x - t->x) * front - t->w;
+        if (out <= 0 || out > arm + 2)
+            continue;
+        float eye = out + (shoulder * c - s) * arm * front;
+        float shift = clamp((1.53f - eye) / (arm * fabsf(c)), 0, .28f);
+        float blend = clamp((arm + 4 - side) * .5f, 0, 1) * clamp((fabsf(c) - .7f) * 6, 0, 1);
+        shoulder += copysignf(shift * blend * fminf(1, out * 2), c * front);
+    }
+    return shoulder;
+}
+
 void updateCamera(Game *g, bool snap) {
     const Save *p = &g->p;
     Camera *view = &g->view;
@@ -513,6 +536,10 @@ void updateCamera(Game *g, bool snap) {
     float oblique = p->yaw - view->orbit;
     s = sinf(oblique);
     c = cosf(oblique);
+    if (p->area == FIELD && p->x > 23 && p->x < 85 && p->z < -545 && p->z > -630 && g->y < 3) {
+        float street = streetShoulder(p, s, c, wanted, shoulder);
+        shoulder += (street - shoulder) * (1 - aim) * clamp(3 - g->y, 0, 1);
+    }
     float dx = -s + shoulder * c, dz = -c - shoulder * s;
     if (p->area == WARM_ROCK)
         wanted = warmArm(g, dx, dz, wanted);

@@ -1,5 +1,14 @@
 [Current page](../TRAVELERS_GUIDE.md) · [Contents](README.md) · [Previous](discovery.md) · [Next](bellwater.md)
 
+## A place in the book
+
+Press **Start**, then **Y**. Read as long as you like. The world waits.
+
+* Turn a page with **Left**, **Right** or a shoulder button. When the book has more than one part, use **Y** to skip to the next one. The last part takes you back to the beginning.
+* On a **Byways** page marked **A Notes**, turn the picture over with **A**. The back tells you where to go or how to use what you earned. Use **A** or **B** to turn it back. You keep your place and the direction you chose.
+* On a page marked **A Journal**, press **A** for that story. Read a hint with **Y**, look at the map with **A** or make an unfinished task your destination with **X**. Reading preserves the pin you already placed.
+* After the bell rings at the end of the story, press **X** on any picture to read your ending again. **A** turns a page and **B** goes back. **X** takes you straight to the picture you left. You keep your choice, and you can carry on playing.
+
 <!-- retained text begins -->
 ## My flags
 

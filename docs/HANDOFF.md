@@ -1,12 +1,12 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.82 · The Chronicler’s Review](archive/releases/1.82.md). Long-Road-1.82.tar.gz. 93 stories, 171 packaged journeys. [Two cuts in the brass](gallery/link.md) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
+**Released** [1.83 · The Chronicler’s Review](archive/releases/1.83.md). Long-Road-1.83.tar.gz. 93 stories, 171 packaged journeys. [A place in the book](gallery/binding.md) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
 
 **Finish line** [Living Roads](roadmap/living-roads.md) ends at the breakfast table. [The Final Forging](roadmap/forging.md) finishes the existing game for 2.0. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
-**Next** [1.83 · The Chronicler’s Review](roadmap/forging.md#acceptance-register). How does it end, and what does the traveler remember?
+**Next** [1.84 · The Bonds of Avarra](roadmap/forging.md#acceptance-register). Who’s here? Who went home? What do they remember?
 
-**Start here** Reopen the [Last Meeting](lore/ending.md) after Continue. Preserve the choice, the empty chair and the mystery of the bow. Give 38 adventures a page of their own. Check three more on a full traveler. The river, Rime and Nell can lose their place when later chapters open. Follow the inn’s page too.
+**Start here** Follow the first clues to Reed and Andarna without a pin. Check the Friends page against the actual meeting place, including beds, people on the move and companions waiting outside. Follow each friend through training, help, departure and reunion. Inspect the walk, the camera and Continue with and without company.
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

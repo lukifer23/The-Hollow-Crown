@@ -170,7 +170,32 @@ static void edgeOfMark(void) {
     assert(neighbors > 0);
     printf("PASS %d approaches to landmarks including %d across a page edge\n", hits, neighbors);
 }
+// Pass the Three Buckets along the street in both directions. The
+// lamp at (39.06, -577.02) used to fill the lens on the way to Bess.
+static void saltStep(void) {
+    Game t = {0};
+    for (int way = -1; way <= 1; way += 2) {
+        Save p = {.hp = 100, .area = FIELD, .yaw = way < 0 ? 3.0111f : .3605f, .x = 40.1f, .z = -578};
+        resume(&t, p);
+        t.pitch = .115f;
+        float nearestLamp = 10, closest = 10, jump = 0;
+        for (int step = -51; step <= 51; ++step) {
+            t.p.z = p.z + way * step * .1f;
+            float old = t.view.arm;
+            updateCamera(&t, step == -51);
+            nearestLamp = fminf(nearestLamp, dist(t.view.x - 39.06f, t.view.z + 577.02f));
+            if (step >= 27)
+                closest = fminf(closest, t.view.arm);
+            if (step > -51)
+                jump = fmaxf(jump, old - t.view.arm);
+        }
+        printf("Three Buckets %d, lamp %.3f, arm %.3f, step %.3f\n", way, nearestLamp, closest, jump);
+        assert(nearestLamp > 1 && closest > 2.3f && jump < .62f);
+    }
+}
+
 void regionalChecks(void) {
+    saltStep();
     edgeOfMark();
     joins();
     roads();

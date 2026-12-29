@@ -1983,6 +1983,8 @@ typedef struct {
     VisitClock visit;
     CardIssue card;
     bool lowPower;
+    bool storyNotes;  // The back of an optional memory. No change of objective.
+    short endingFrom; // One-based Story so far row. Zero for the actual homecoming.
     int battery;
     // Shown only while the just-opened conversation owns the screen.
     struct { int xp, coins; bool purseFull; } receipt;
@@ -4081,11 +4083,12 @@ const char *pinkWool(Game *g);
 void garlandInput(Game *g);
 const char *garlandVisit(Game *g,int site);
 typedef struct {
+    // Optional activities have no quest. Their own notes take the place of a journal link.
     int plate, quest;
     const char *title, *memory, *question;
 } StoryCard;
-enum { PRINT_WORDS = 4, STORY_PRINTS = 94 };
-// The last five woodcuts. The closing pages use them as well.
+enum { PRINT_WORDS = 4, STORY_PRINTS = 135 };
+// Stable woodcut IDs shared with the closing pages, jigsaws and story book.
 enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE, TEN_PLATE, US_PLATE, LATE_PLATE, LAMP_PLATE, TOAST_PLATE, SMILE_PLATE, KINDS_PLATE, STILL_PLATE, ROUND_PLATE, DRAWER_PLATE, PEAK_PLATE, COUNT_PLATE, KITE_PLATE, REED_PLATE, SLATE_PLATE, KEY_PLATE, FERRY_GLASS_PLATE, SIGNED_PLATE, ONLY_KEY_PLATE, LITTLE_RIVER_PLATE, STAR_BOW_PLATE, PORTER_PLATE, YARD_PLATE, TWO_HANDLES_PLATE, BRAID_PLATE, POCKETS_PLATE, PIPE_PLATE, NOTCH_PLATE, HELMET_PLATE, LAST_SEAT_PLATE, THREE_HANDS_PLATE, CUTTINGS_PLATE };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);

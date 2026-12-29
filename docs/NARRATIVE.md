@@ -2,6 +2,8 @@
 
 **Spoilers for writers.** Players can start with [the first morning](START_HERE.md). Writers can find [all the original notes here](lore/README.md). Some of the earliest notes describe a shorter preview. Check current outcomes against the game before writing reactions.
 
+[Remembering a journey](architecture/chapters.md#keeping-a-place) · [The last meeting](lore/ending.md#the-last-meeting) · [The king who waited](lore/ending.md#the-nightwardens-and-the-briar-king)
+
 ## What stays true
 
 Avarra has one sun. Glass holds its light, water carries heat, roots remember consent and bells carry requests. People agreed to lend daylight across seasons. The emperor made that bargain compulsory. The empty chair, the movement beneath the mountain and the dragon post all matter to how the long night began. Read [the first account](lore/mystery.md#behind-the-curtain) before adding a clue.

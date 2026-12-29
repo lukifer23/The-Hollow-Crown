@@ -27,6 +27,7 @@ enum { FIRST_TAG = 16 + 4 * (3 FIELDS(FIELD)) };
 
 void readJournal(Save saved, int n);
 void listenHere(const Game *g);
+void readMemory(const Game *g);
 void reportTalk(const char *route);
 void checkTrip(const Game *g);
 void checkGrowth(Save p);
@@ -684,6 +685,8 @@ static long play(const Trace *trace, long offset, int stop) {
         stepsRead++;
         if (g.page == TALK && (was != TALK || cmd.hit))
             listenHere(&g);
+        if ((g.page == RECAP || g.page == FINALE) && (was != g.page || cmd.hit))
+            readMemory(&g);
         if (use) {
             if (g.p.area != from.p.area) {
                 if (from.target >= 0)

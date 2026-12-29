@@ -346,27 +346,49 @@ void recapPanel(const Game *g) {
     const Save *p = &g->p;
     Prints pages = witnessed(p);
     StoryCard card = readCard(p, pages, g->row);
+    const char *memoryTitle = card.title;
+    if (g->storyNotes)
+        card = activityNotes(p, card.plate);
     int n = printTotal(pages);
     rect(0, 0, 640, 480, INK, 157);
     panel(17, 13, 606, 454);
     icon(42, 30, 32, I_BOOK, GOLD);
     label(85, 33, 0, GOLD, "Story so far");
-    label(-519, 33, 0, MUTED, n > 1 ? "<    %d of %d    >" : "%d of %d", g->row + 1, n);
+    bool parts = severalParts(pages);
+    if (parts)
+        label(-331, 33, 0, TEAL, "%s", storyPart(card.plate));
+    if (g->storyNotes)
+        label(-519, 33, 0, GOLD, "My notes");
+    else
+        label(-519, 33, 0, MUTED, n > 1 ? "<    %d of %d    >" : "%d of %d", g->row + 1, n);
     rect(42, 72, 555, 1, GOLD, 90);
     rect(44, 92, 174, 198, GOLD, 192);
     rect(45, 93, 172, 196, INK, 255);
-    drawChapter(47, 95, card.plate);
+    int scene = card.plate == THORN_PLATE && !(p->court & SENT_WORD) ? THORN_LAMP_PRINT : card.plate;
+    drawChapter(47, 95, scene);
     label(242, 91, 1, CREAM, "%s", card.title);
     paragraph(card.memory, 243, 135, 354, CREAM);
     rect(41, 306, 557, 61, 0x25374d, 255);
     rect(41, 306, 3, 61, TEAL, 255);
     paragraph(card.question, 58, 312, 529, TEAL);
-    bool done = completed(p, card.quest);
-    icon(47, 378, 27, done ? I_CHECK : I_COMPASS, done ? TEAL : GOLD);
-    label(86, 380, 0, GOLD, "%s", done ? questTitle(card.quest) : questStep(g, card.quest)->goal);
+    if (card.quest < 0) {
+        icon(47, 378, 27, I_BOOK, GOLD);
+        if (g->storyNotes) {
+            label(86, 380, 0, GOLD, "Optional    /    %s", memoryTitle);
+            label(-320, 424, 0, CREAM, "A or B    Back to the picture");
+            return;
+        }
+        label(86, 380, 0, GOLD, "%s", activityNotes(p, card.plate).title);
+    } else {
+        bool done = completed(p, card.quest);
+        icon(47, 378, 27, done ? I_CHECK : I_COMPASS, done ? TEAL : GOLD);
+        label(86, 380, 0, GOLD, "%s", done ? questTitle(card.quest) : questStep(g, card.quest)->goal);
+    }
     label(-320, 424, 0, CREAM,
-          n > 1 ? "Left / Right   Turn     A   Journal     B   Back"
-                : "A   Journal          B   Back");
+          p->table & RANG_HOME ? "Left/Right Turn   Y Part   A %s   X Ending   B Back" :
+          parts ? "Left/Right  Turn    Y  Next part    A  %s    B  Back" :
+          n > 1 ? "Left / Right   Turn     A   %s     B   Back"
+                : "A   %s          B   Back", card.quest < 0 ? "Notes" : "Journal");
 }
 
 // Even a currently locked notice needs a full page. Leave a gap either

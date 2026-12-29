@@ -627,6 +627,7 @@ static void menu(Game *g, Cmd c) {
     if (g->page == PAUSE && (h & Y) && !(h & (B | START))) {
         g->oldRow = g->row;
         g->row = 0;
+        g->storyNotes = false;
         g->page = RECAP;
         g->sound = RUSTLE;
         return;

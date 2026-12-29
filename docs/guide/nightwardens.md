@@ -1,5 +1,20 @@
 [Current page](../TRAVELERS_GUIDE.md) · [Contents](README.md) · [Previous](watch.md) · [Next](frontier.md)
 
+## The way back to the throne
+
+You can leave the Thorn Court before you are ready. The arch remembers the hunts you have finished.
+
+The court opens for a **Thorn Warden**, at the north end of the wood. Press **A** by the root to the left as you come in. You can read the old order without crossing the gold line. On the right there's a lamp, a flask and a note that says going home is allowed. It is.
+
+When the Briar King puts his crown down, stop. Walk up to the throne and press **A**. If you take a break here, the cords stay down. Open **Start**, then **Y** and find **A listening king** in **Byways**. Press **A** for the way back.
+
+<details>
+<summary>What happens then</summary>
+
+He was told to guard until somebody sent word. Nobody ever did, so you do. He laughs until he flowers. You get the **rose crown**. A perfect guard now heals you a little. Go back to Owlhold and press **A** at **Brock's hunt book** by the big doors. Writing that last page makes you Warden Captain and earns you 100 coins.
+
+</details>
+
 <!-- retained text begins -->
 ## Say Please to the Water
 

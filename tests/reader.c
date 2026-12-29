@@ -5,6 +5,7 @@
 #include "level.h"
 #include "compass.h"
 #include "memories.h"
+#include "recap.h"
 #include "conversations.h"
 #include "textflow.h"
 #include <assert.h>
@@ -84,6 +85,7 @@ static int visits, follows, lists;
 static StoryPages referredPages, readNotes;
 void listenHere(const Game *g);
 void reportTalk(const char *route);
+void readMemory(const Game *g);
 void checkTrip(const Game *g);
 
 static void checkNeedle(int id, int page) {
@@ -380,6 +382,97 @@ static int rows(const char *text, int width) {
         count++;
     }
     return count;
+}
+
+// This is a layout proof, independent of which choices can coexist.
+// Restrict the print set to the one under test. The ordinary pages still
+// use discovery and completion from witnessed().
+static bool fitsMemory(StoryCard card) {
+    int title = lineWidth(card.title, 1);
+    int lines = 135 + 25 * rows(card.memory, 354);
+    int end = 312 + 25 * rows(card.question, 529);
+    if (title <= 355 && lines <= 306 && end <= 367)
+        return true;
+    fprintf(stderr, "Picture %d (%s) title %d, memory to %d, afterthought to %d\n",
+            card.plate, card.title, title, lines, end);
+    return false;
+}
+
+static bool proofMemories(void) {
+    bool ok = true;
+    for (int i = 0; i < 5; ++i) {
+        Save p = {0};
+        if (i) {
+            p.flags = PRINTS | BOSS;
+            p.sunhart = FED_ROWAN;
+            p.briar = BEAT_OLD_HEDGE | (i > 1 ? BRAMBLE_STEP : 0);
+            p.wild = READ_HUNTS | (i == 1 ? BEAT_QUARRY : i > 1 ? (7 * PAID_QUARRY) : 0);
+            p.court = i >= 3 ? BEAT_KING | (i == 4 ? SENT_WORD : 0) : 0;
+            p.inn = OWN_INN | (i > 1 ? INN_OPENED | BEAT_COPPER : 0) | (i > 2 ? 31 * MENDED : 0);
+            p.passage = BOW_COMPASS;
+            p.tallrain = CAUGHT_ECHO;
+            p.sundrift = SUN_GARDEN;
+            p.quay = NAME_OARS;
+            p.farstep = HORN_TRAIL;
+            p.pearYard = LATE_TRAY;
+            p.ashbank = COURAGE_COVER;
+            p.bellows = LEFT_LETTER;
+            p.debt = ALL_THE_NAMES;
+            p.furnace = (i == 1 ? OLD_FLOAT : OPEN_SEAM) * WHEEL_STEP;
+            p.audience = ON_THE_STREET | SEALED_REPLY * ANSWER_STEP;
+            p.palace = STREET_FIRES;
+            p.watchfire = RESCUE_FIRST;
+            p.wheel = i == 1 ? WATER_MUSIC : TALLA_ORDER;
+            p.drove = DROVE_LOWER;
+            p.turn = DRY_WALK;
+        }
+        for (int plate = 27; plate <= 31; ++plate)
+            ok &= fitsMemory(activityNotes(&p, plate));
+        for (int plate = 28; plate <= 29; ++plate) {
+            Prints single = {{0}};
+            single.w[0] = 1ull << plate;
+            ok &= fitsMemory(readCard(&p, single, 0));
+        }
+        if (i == 4) {
+            p.court |= PAID_KING;
+            ok &= fitsMemory(activityNotes(&p, 29));
+            p.wild = READ_HUNTS;
+            p.court = 0;
+            ok &= fitsMemory(activityNotes(&p, 29));
+        }
+        if (i > 2)
+            continue;
+        for (int plate = 94; plate < STORY_PRINTS; ++plate) {
+            Prints single = {{0}};
+            single.w[plate / 64] = 1ull << (plate % 64);
+            StoryCard card = readCard(&p, single, 0);
+            ok &= card.plate == plate && fitsMemory(card);
+        }
+    }
+    return ok;
+}
+
+void readMemory(const Game *g) {
+    static bool checked;
+    if (!checked) {
+        assert(proofMemories());
+        checked = true;
+    }
+    if (g->page == FINALE) {
+        StoryCard ending = finaleCard(&g->p, g->row);
+        assert(lineWidth(ending.title, 1) <= 278 && rows(ending.memory, 278) <= 10);
+        return;
+    }
+    StoryCard card = storyCard(&g->p, g->row);
+    if (g->storyNotes) {
+        assert(card.quest == -1);
+        card = activityNotes(&g->p, card.plate);
+    }
+    assert(fitsMemory(card));
+    if (card.quest >= 0) {
+        const char *name = completed(&g->p, card.quest) ? questTitle(card.quest) : questStep(g, card.quest)->goal;
+        assert(lineWidth(name, 0) <= 511);
+    }
 }
 
 // Check each page when it opens or is turned, never at every idle tick.

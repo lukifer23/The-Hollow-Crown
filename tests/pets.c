@@ -449,14 +449,11 @@ static void lessons(void) {
     }
     // Andarna. Still, brave, kind, and then something wise every day.
     t = (Game){0};
-    Save p = owner;
-    p.area = GLASS_COAST;
+    Save p = {.hp = 100, .area = GLASS_COAST, .flags = ARMED, .weapon = SWORD,
+              .ember = EMBER_BITS & ~SEAM_TODAY, .deep = DEEP_BITS};
     p.x = sites[ANDARNA].x, p.z = sites[ANDARNA].z - 1.6f;
-    p.coast = COAST_BITS & ~SEA_OUT;
-    p.flags |= FOUND;
-    p.gold = 0;
-    if (!valid(&p))
-        p.coast = 0;
+    p.coast = ENTERED_COAST;
+    assert(valid(&p));
     resume(&t, p);
     steps(2, (Cmd){0});
     int xp = t.p.xp;
@@ -478,6 +475,28 @@ static void lessons(void) {
         steps(90, (Cmd){0});
     }
     assert(lessonsLearned(&t.p) == 2);
+    // Finish by talking at the rock. Even the very last coin must
+    // leave a playable bank, the lesson learned, and no second gift.
+    assert(valid(&t.p));
+    for (int room = 0; room <= 1; ++room) {
+        Game visit = t;
+        visit.p.gold = MAX_COINS - room;
+        visit.save = 0;
+        assert(nearest(&visit) == ANDARNA && valid(&visit.p));
+        step(&visit, (Cmd){.hit = A, .held = A});
+        assert(visit.page == TALK && visit.dialog == ANDARNA && visit.save);
+        assert(visit.receipt.coins == room && visit.receipt.purseFull == !room);
+        assert(visit.p.gold == MAX_COINS && visit.p.xp == t.p.xp + 60);
+        Save kept = safeProfile(&visit), back;
+        assert(valid(&kept) && writeSave(2, &kept) && load(2, &back) == SLOT_READY);
+        assert(sideDone(&back, SIDE_SAGE) && lessonsLearned(&back) == ALL_LESSONS);
+        assert(back.gold == MAX_COINS && back.xp == kept.xp);
+        resume(&visit, back);
+        assert(nearest(&visit) == ANDARNA);
+        step(&visit, (Cmd){.hit = A, .held = A});
+        assert(visit.page == TALK && visit.dialog == ANDARNA && visit.p.gold == back.gold);
+        assert(visit.p.xp == back.xp && !visit.receipt.purseFull && valid(&visit.p));
+    }
     assert(strstr(petsVisit(&t, ANDARNA), "Here's a coin") && t.p.gold == 1 && lessonsLearned(&t.p) == 2);
     assert(strstr(petsVisit(&t, ANDARNA), "KIND") && t.p.gold == 2 && lessonsLearned(&t.p) == ALL_LESSONS);
     assert(t.p.xp >= xp + 90 && sideDone(&t.p, SIDE_SAGE) && validPets(&t.p));

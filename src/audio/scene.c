@@ -740,14 +740,14 @@ Soundscape listenTo(const Game *g) {
         s.music *= onPlank(g) ? .76f : .61f;
         s.birds *= .28f;
     }
-    if (g->page == FINALE)
+    if (g->page == FINALE && !g->endingFrom)
         s.theme = M_DAWN;
     if (g->page == PLAYBILL || g->parade.active)
         s.theme = M_PARADE;
     if (g->page == CARILLON || g->page == PAPER_FLEET)
         s.music = 0;
     if (g->page == TALK || g->page == AIRMAIL || g->page == BOOK || g->page == MOVES ||
-        g->page == PAUSE || g->page == TRAVELS || g->page == CONTENTS || g->page == RECAP)
+        g->page == PAUSE || g->page == TRAVELS || g->page == CONTENTS || g->page == RECAP || g->endingFrom)
         s.music *= .65f;
     if (g->page == SLEEVE_PAGE)
         s.theme = M_TWOENDS;

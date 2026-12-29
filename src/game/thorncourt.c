@@ -25,11 +25,9 @@ bool courtOpen(const Save *p, int site) {
 }
 const Task *courtTask(const Save *p) {
     static const Task word = {0, THORN_THRONE, "Go and talk to him"};
-    static const Task cords = {0, THORN_THRONE, "Cut his three cords"};
-    return p->court & SENT_WORD   ? roadTo(THORN_COURT, FIELD)
-           : p->court & BEAT_KING ? &word
-           : p->court & SAW_KING  ? &cords
-                                  : roadTo(THORN_COURT, FIELD);
+    static const Task root = {0, KEEP_ORDER, "Read the root by the door"};
+    return p->court & SENT_WORD ? roadTo(THORN_COURT, FIELD)
+           : p->court & BEAT_KING ? &word : &root;
 }
 int cordsLeft(const Game *g) {
     int n = 0;

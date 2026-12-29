@@ -22,7 +22,7 @@ build/bank.bin build/bank.h &: tools/instruments.py
 build/score.h: tools/score.py
 	python3 tools/score.py
 build/native/src/audio/mixer.o build/san/src/audio/mixer.o build/cross/src/audio/mixer.o: build/bank.h build/score.h
-build/chapters.bin: tools/chapters.py
+build/chapters.bin: tools/chapters.py tools/afterword.py
 	@mkdir -p build
 	python3 tools/chapters.py
 build/postcards.bin: tools/postcards.py

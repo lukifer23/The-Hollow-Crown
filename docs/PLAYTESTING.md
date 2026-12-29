@@ -64,6 +64,10 @@ Try one invitation on a normal walk. Leave room for a more interesting idea.
 
 For a report, keep the build, broad starting point, first attempt, specific obstacle, help offered and whether they chose to move on. Separate curiosity from confusion. Track reproduction, related findings, correction, regression, device check and voluntary retest separately in [open reports](KNOWN_ISSUES.md#open-travel-reports). Leave unidentified cases open.
 
+## A place in the book
+
+**“Can you find a story you remember?”** Try it after Continue. See what the traveler flips over or opens, and whether they can get back to what they were doing. After the last bell, can they tell what they chose? At the Thorn Court, try **“What’s left to do here?”** before and after the king sits down. Don’t suggest crossing the line.
+
 ## On the bridge
 
 **“What do you think came this way?”** Try it with someone coming back from the orchard. Let them walk, check the book or leave. If they stop again later, what seems familiar? In Osier, try **“What happened to the bell?”** Keep the choice private. A different opinion about where it ought to stay is fine.

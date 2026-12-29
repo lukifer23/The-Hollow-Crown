@@ -103,7 +103,7 @@ static void tideHome(const TideHouse *t, bool small) {
     }
     box3(x, y - .51f, z, w + .05f, 1.26f, d + .05f, SLATE);
     box3(x, y + eave - .34f, z, w + .13f, .25f, d + .13f, TEAK);
-    int front = x > 57 ? -1 : 1;
+    int front = tideFront(t);
     for (int s = -1; s <= 1; s += 2) {
         for (int a = -1; a <= 1; a += 2) {
             box3(x + s * (w - .08f), y - .28f, z + a * (d - .08f), .18f, eave + .2f, .18f, TEAK);

@@ -20,6 +20,8 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.83 · The Chronicler’s Review.** Remember the first day you met Rowan? Open **Start → Y Story so far**. There’s [a place in the book](docs/gallery/binding.md) for every adventure. If you’ve rung the last bell, you can sit at the table again.
+
 **1.82 · The Chronicler’s Review.** Meet a sunhart in an orchard. Take a look at the tracks by the village bridge. Take another look after you’ve been under the tower. There are [two cuts in the brass](docs/gallery/link.md).
 
 **1.81 · The Living Kingdom.** Take Reed out past her lamp. A little further on, the sheep are afraid to go through a gate. There’s a way to settle that without drawing your sword. If you do draw it, mind what you step in. [The barley is listening](docs/gallery/barley.md)

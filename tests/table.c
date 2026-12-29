@@ -54,6 +54,41 @@ static void sayYes(int site, const char *word, unsigned fact, const char *frame)
     hears(site, word, frame);
     assert((g.p.table & fact) == fact);
 }
+static void readItAgain(void) {
+    press(START);
+    press(Y);
+    press(LEFT);
+    assert(g.page == RECAP && g.row > 0);
+    mark("homeBookmark");
+    int row = g.row, pin = g.pin;
+    int ticks = g.travels.ticks;
+    Save before;
+    memcpy(&before, &g.p, sizeof before);
+    press(X);
+    assert(g.page == FINALE && !g.row && g.endingFrom == row + 1);
+    press(A);
+    mark("homeHours");
+    press(B);
+    press(B);
+    assert(g.page == RECAP && g.row == row && !g.endingFrom);
+    press(X);
+    for (int i = 0; i < FINALE_PAGES; i++) {
+        assert(g.page == FINALE && g.row == i);
+        if (i == 3)
+            mark("homeMeanwhile");
+        press(A);
+    }
+    assert(g.page == RECAP && !g.endingFrom && g.row == row && g.pin == pin);
+    // Like other books the panels count toward simulated time at the
+    // desk. Eleven presses from an aligned mark, two ticks per press.
+    int elapsed = ticks + 2 * (5 + FINALE_PAGES);
+    assert(g.travels.ticks == elapsed % 60);
+    before.travels[LEDGER_SECONDS] += elapsed / 60;
+    assert(!memcmp(&g.p, &before, sizeof before));
+    press(B);
+    press(B);
+    assert(g.page == PLAY);
+}
 void meetingWalk(bool share) {
     int xp = g.p.xp, gold = g.p.gold;
     takeLead();
@@ -198,8 +233,17 @@ void meetingWalk(bool share) {
     }
     assert(g.page == PLAY);
     mark("dong");
+    readItAgain();
     wearReward(DAWN_COAT, "dawnCoatFront", "dawnCoatBack");
     resumeTrip();
+    press(START);
+    press(Y);
+    press(X);
+    assert(g.page == FINALE && !g.row && g.endingFrom);
+    press(X);
+    assert(g.page == RECAP && !g.endingFrom);
+    press(START);
+    assert(g.page == PLAY);
     trailTo(GREEN_TABLE_X + 3.66f, GREEN_TABLE_Z - 4.4f);
     lookAt(GREEN_TABLE_X, GREEN_TABLE_Z + 1, "chairsOutside");
     assert(occupied(&g, FIELD, GREEN_TABLE_X, GREEN_TABLE_Z, .3f) && !occupied(&g, FIELD, GREEN_TABLE_X, GREEN_TABLE_Z - 3, .3f));
@@ -621,6 +665,60 @@ static void newsTravels(void) {
     puts("PASS eight friends hear the news after the bell, and a full card can't shut the last page");
 }
 
+static void rereading(void) {
+    for (int dawn = 0; dawn < 2; dawn++) {
+        Game v = {0};
+        resume(&v, caller);
+        v.p.table = TABLE_SET | KING_UP | (dawn ? SHARED_DAWN : RETURNED_HOURS);
+        v.page = RECAP;
+        v.oldRow = 2;
+        turnStory(&v, X);
+        assert(v.page == RECAP && !v.endingFrom); // Even a settled vote isn't the bell
+        v.p.table |= RANG_HOME;
+        v.card = CARD_IO;
+        v.p.drakeName = 1;
+        v.p.flags |= HATCH;
+        v.p.flags &= ~COMPANION;
+        assert(strstr(finaleCard(&v.p, 3).memory, "A answers from the belfry"));
+        v.p.flags |= COMPANION;
+        assert(!strstr(finaleCard(&v.p, 3).memory, "belfry"));
+        unsigned court = v.p.court, inn = v.p.inn;
+        v.p.court = BEAT_KING;
+        v.p.inn = OWN_INN;
+        const char *waiting = finaleCard(&v.p, 3).memory;
+        assert(strstr(waiting, "listening") && !strstr(waiting, "roses") && !strstr(waiting, innTitle(&v.p)));
+        v.p.court |= SENT_WORD;
+        for (unsigned i = 0; i < SIGNBOARDS; i++) {
+            v.p.inn = OWN_INN | INN_OPENED | (i * INN_NAME);
+            const char *awake = finaleCard(&v.p, 3).memory;
+            assert(strstr(awake, "roses") && !strstr(awake, "listening") && strstr(awake, signboards[i]));
+        }
+        v.p.court = court;
+        v.p.inn = inn;
+        Save before = v.p;
+        int last = recapCount(&v.p) - 1;
+        v.row = last;
+        for (int j = 0; j < 4; ++j) {
+            turnStory(&v, X);
+            assert(v.page == FINALE && !v.row && v.endingFrom == last + 1);
+            assert(!strcmp(finaleCard(&v.p, 1).title, dawn ? "The Shared Dawn" : "The Returned Hours"));
+            if (!j)
+                for (int i = 0; i < FINALE_PAGES; i++)
+                    finaleInput(&v, A);
+            else {
+                finaleInput(&v, RIGHT);
+                finaleInput(&v, j == 1 ? X : j == 2 ? SELECT : START);
+            }
+            assert(v.page == (j < 2 ? RECAP : PLAY) && v.row == (j < 2 ? last : v.oldRow));
+            assert(!v.endingFrom && !v.save && v.card == CARD_IO && !v.bellSwing);
+            assert(!memcmp(&v.p, &before, sizeof before));
+            v.row = last;
+            v.page = RECAP;
+        }
+    }
+    puts("PASS both endings reread without a second reward, bell, write or lost bookmark");
+}
+
 // Nobody goes on asking a question the traveler has already answered.
 static void oldNews(void) {
     static const char *const answered[] = {"Who was the sixth hook for?", "Who will carry letter forty-two?", "Who sat down in it?",
@@ -735,6 +833,7 @@ void tableChecks(void) {
     kindness();
     cold();
     newsTravels();
+    rereading();
     oldNews();
     ledgers();
 }

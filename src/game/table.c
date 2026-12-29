@@ -652,6 +652,7 @@ const char *tableVisit(Game *g, int site) {
         leadQuest(g, Q_MEETING);
         g->save = 1;
         g->sound = DEEP_BELL;
+        g->endingFrom = 0;
         g->page = FINALE;
         g->row = 0;
         g->notice = 0;
@@ -723,10 +724,22 @@ StoryCard finaleCard(const Save *p, int i) {
         // Only the things that really happened to this traveler.
         const char *did[4];
         int n = 0;
-        if (p->court & BEAT_KING)
+        char name[8], response[52], step[56];
+        if (p->flags & HATCH) {
+            nameText(petName(p, BELLWING), name);
+            snprintf(response, sizeof response, "%s %s", *name ? name : "Cinder",
+                     watchesTown(p) ? "answers from the belfry." :
+                     cinderGrown(p) ? "sings a note lower than the bell." : "tries to sing the low note.");
+            did[n++] = response;
+        }
+        if (p->court & SENT_WORD)
             did[n++] = "The Briar King grows roses.";
-        if (n < 4 && (p->inn & INN_OPENED))
-            did[n++] = "Your inn is full on Fridays.";
+        else if (p->court & BEAT_KING)
+            did[n++] = "The Briar King is listening.";
+        if (p->inn & INN_OPENED) {
+            snprintf(step, sizeof step, "Boots line the step at %s.", innTitle(p));
+            did[n++] = step;
+        }
         if (n < 4 && (p->deep & BEAT_BIG_DIM))
             did[n++] = "The Big Dim sleeps with its lamp on.";
         if (n < 4 && (p->coast & BEAT_LOOKING))
@@ -735,10 +748,6 @@ StoryCard finaleCard(const Save *p, int i) {
             did[n++] = "The Empty Armor has taken up gardening.";
         if (n < 4 && (p->table & BEAT_WINTER))
             did[n++] = "There are snowdrops in the palace.";
-        if (n < 4 && (p->flags & COMPANION))
-            did[n++] = "Your little dragon has learned a new song.";
-        else if (n < 4 && (p->flags & HATCH))
-            did[n++] = "Cinder sings back to the bell.";
         if (n < 4)
             did[n++] = "Orrin has stopped wearing his boots indoors.";
         if (n < 4)
@@ -758,16 +767,30 @@ StoryCard finaleCard(const Save *p, int i) {
     }
     return card;
 }
+// Reading never calls the bell, pays the reward or retries a save.
+static void closeEnding(Game *g, unsigned h) {
+    g->page = h & (START | SELECT) ? PLAY : RECAP;
+    g->row = g->page == PLAY ? g->oldRow : g->endingFrom - 1;
+    g->endingFrom = 0;
+    g->sound = RUSTLE;
+}
 void finaleInput(Game *g, unsigned h) {
-    if (h & (B | LEFT | L)) {
+    if (g->endingFrom && (h & (START | SELECT | X))) {
+        closeEnding(g, h);
+    } else if (h & (B | LEFT | L)) {
         if (g->row) {
             g->row--;
             g->sound = RUSTLE;
-        }
+        } else if (g->endingFrom)
+            closeEnding(g, h);
     } else if (h & (A | RIGHT | R)) {
         g->sound = RUSTLE;
         if (++g->row < FINALE_PAGES)
             return;
+        if (g->endingFrom) {
+            closeEnding(g, h);
+            return;
+        }
         g->row = 0;
         g->page = PLAY;
         g->bellSwing = SWING_TICKS;

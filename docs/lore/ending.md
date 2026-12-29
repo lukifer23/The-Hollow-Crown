@@ -1,5 +1,11 @@
 [Current page](../NARRATIVE.md) · [Contents](README.md) · [Previous](march.md) · [Next](home.md)
 
+## Two stories you can come back to
+
+The bell seals the traveler's vote. Reading the ending later keeps that vote. “Meanwhile” can change as life goes on. It uses the dragon’s name and where they live, the sign over the open inn and how far the traveler got in the Thorn Court. Leave out people they never met.
+
+The king can be listening for as long as a traveler likes. The fight ends when he puts his crown down. The conversation is a separate act of kindness. Save the flowers and the healing guard for the word. Brock’s fourth page pays for the telling at the hunt book.
+
 <!-- retained text begins -->
 ## The Last Meeting
 

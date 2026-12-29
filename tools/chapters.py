@@ -2796,11 +2796,16 @@ def main():
     pages[88:88] = [(through_the_floor, PINE, INDIGO), (the_highest_mark, INDIGO, SEA)]
     pages[90:90] = [(give_me_line, PINE, INDIGO), (one_seat_backwards, INDIGO, WINE)]
     pages[92:92] = [(three_hands, INDIGO, SEA), (two_thousand, PINE, WINE)]
-    assert len(pages)==97
+    # The next three are the loose clue drawings. Keep their seeds and
+    # every old story print unchanged, including the jigsaw subjects.
+    from afterword import AFTERWORD, thorn_lamp
+    pages[94:94] = AFTERWORD
+    pages.append((thorn_lamp, INDIGO, SEA))
+    assert len(pages) == 139
     # As many rows as it takes. The game counts the same way.
     art = Image.new("RGB", (W*8, H*((len(pages)+7)//8)), INK)
     for i, (carve, top, bottom) in enumerate(pages):
-        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<50 else i-38 if i<52 else i+60 if i<82 else i-68 if i<84 else i+58 if i<86 else i+74 if i<90 else i+86 if i<92 else i+91 if i<94 else i-78, top, bottom)
+        page = Print(i if i<12 else i+3 if i<27 else i+15 if i<50 else i-38 if i<52 else i+60 if i<82 else i-68 if i<84 else i+58 if i<86 else i+74 if i<90 else i+86 if i<92 else i+91 if i<94 else i+106 if i<135 else i-119, top, bottom)
         carve(page)
         art.paste(page.finish(), (i%8*W, i//8*H))
     target = Path("build")

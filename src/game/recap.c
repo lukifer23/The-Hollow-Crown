@@ -1,6 +1,7 @@
 #include "recap.h"
 #include "memories.h"
 #include "conversations.h"
+#include "challenges.h"
 
 // The book files memories by subject. Nothing infers the order in which
 // two independent stories happened, or adds a new save flag for reading.
@@ -34,8 +35,7 @@ enum Plate {
     SLEEPER_PLATE,
     FROST_PLATE,
     BRIAR_PLATE,
-    THORN_PLATE,
-    INN_PLATE,
+    INN_PLATE = THORN_PLATE + 1,
     COPPER_PLATE,
     EMBER_PLATE,
     SPLINTER_PLATE,
@@ -49,16 +49,255 @@ enum Plate {
     WINDOW_PLATE,
     VOICE_PLATE,
     COAT_PLATE,
-    PLATES = CUTTINGS_PLATE + 1
+    FIRST_RETURN = CUTTINGS_PLATE + 1,
+    EARLY_RETURNS = 15,
+    LATER_RETURNS = FIRST_RETURN + EARLY_RETURNS,
+    PLATES = LATER_RETURNS + (QUEST_COUNT - Q_HAMMER)
 };
+_Static_assert(BRIAR_PLATE + 1 == THORN_PLATE, "The Thornwild follows Old Hedge");
 _Static_assert(COAT_PLATE + 1 == TABLE_PLATE, "The last five follow on");
 _Static_assert((int)PLATES == STORY_PRINTS, "Every memory has its own woodcut");
 
 _Static_assert(STORY_PRINTS <= 64 * PRINT_WORDS, "One bit for every woodcut");
+// Completion is owned by the journal. The sketch stays the same across
+// choices. Its inscription follows this traveler's route home.
+static const struct {
+    int quest;
+    const char *title, *memory, *question;
+} returns[] = {
+    {Q_LAMP, "A second wick",
+     "I lit the lamp. The bell rang back. There was money under the wick. I think Len must have very good tongs.",
+     "When I'm hurt, I can rest by the bell."},
+    {Q_ROAD, "Guard duty",
+     "I thought a patrol kept count of the people who went out. Fen showed me the knots. They counted the ones who came home.",
+     "Knee bent, lean forward. I can go farther now."},
+    {Q_RIDE, "Eight gates",
+     "The first time the sun came out, a shadow chased Rowan all the way home. We went round the post road together. It had to run behind.",
+     "He knows my whistle now."},
+    {Q_WILD, "Between the beds",
+     "Ivi put up my four pages. Each time the children tell the stories, a different animal gets to be the hero.",
+     "I learned to tread softly by watching the fawn."},
+    {Q_FEN, "Gold leaf",
+     "I won a feather from the Captain. It's gold. I held it up to see myself in it. My face was there before I looked.",
+     "I can turn the hourglass and try again."},
+    {Q_SIGNALS, "Kingfisher",
+     "I stood beside Fen. Three birds sang. Fen knew their voices. I knew them by the little blue feathers that settled on my bow.",
+     "If I stand here long enough, will they sing again?"},
+    {Q_QUILT, "Inside pocket",
+     "Pip stitched a pocket into the lining. I could put a whole story in there and go about all day without anybody knowing.",
+     "There's still room for another patch."},
+    {Q_GARLAND, "Wedding flowers",
+     "Two people planted seeds on their wedding day. The seeds waited for the sun. I like to think of all those years still in the flowers.",
+     "Mallow takes a ring to every stop."},
+    {Q_SHEEP, "Pink, after all",
+     "I took the wool to Len. Now even someone who missed the sheep can see what color they were. Rowan wears the evidence.",
+     "Three bells. I shall hear the blanket coming."},
+    {Q_RIVER, "Five voices",
+     "I turned the wheel backwards. The river climbed. Five, four, three, two. I whispered one. The lock opened.",
+     "I know where the stair goes down."},
+    {Q_RIME, "Warm mittens",
+     "Three little suns slipped under the ice. I caught them. The dragon woke up. My mittens smelled of bread for days.",
+     "When I hear the gong I look up."},
+    {Q_FLEET, "Seven sails",
+     "We sent seven little boats down the river. Veil showed me how to string them on a thread. A whole river for my cottage.",
+     "If I blow very gently, the boats move."},
+    {Q_TOR, "A new window",
+     "We gave Tor a paper lamp. Dark used to come in through the window. Now an animal looks out.",
+     "I can see it above Ivi's door by the pear tree."},
+    {Q_CART, "The barley stop",
+     "Vico got his blanket back. Now the drivers stop at the barley so the little ones can watch the sails. I hope they wake the tall ones too.",
+     "Gran's music box came home with me."},
+    {Q_BASKET, "Counting feet",
+     "One, two, three, four, five, six. All tucked in and Penny went to sleep. I had no idea a beetle could hum.",
+     "Iris made me a lamp to take home."},
+    {Q_HAMMER, "Paid in heels",
+     "We found a bit of Dot's boot in the works. Talla gave her a new heel and the day off. For once I heard just one hammer.",
+     "I can feel the spring give a little, then push back."},
+    {Q_THURSDAY, "The audience",
+     "Knot watched the whole fair. He has a job now. He's the audience. I suppose if he ever has a day off I'll have to go.",
+     "Where will the fair turn up next?"},
+    {Q_VOYAGE, "Beyond the bow",
+     "We sailed until I couldn't see home. I had a place at the long table. I put the brick in the lift. And we came back.",
+     "The night watch is still there if I want it."},
+    {Q_TALLRAIN, "Nine minutes",
+     "It takes nine minutes longer to get home. We wrapped three bell tongues in cloth. On the sheet beside the first boat, a little orange sun.",
+     "Pinda's mum brought the last ferry in."},
+    {Q_SUNDRIFT, "One minute",
+     "The lamp keepers knelt to see the first flowers. People kept coming down from the market, wiping their hands on their aprons.",
+     "I can hear the water under the glass."},
+    {Q_TRESTLE, "A long name",
+     "I tried to say the whole name of the boat without taking a breath. I couldn't. I haven't heard a sailor miss out a single bit.",
+     "Names travel farther on water."},
+    {Q_FARSTEP, "Wait for me",
+     "Small feet in bigger footprints. I stood very still and watched a whole wood go for a walk.",
+     "How long before my footprints fill with leaves?"},
+    {Q_SLEEVE, "The far end",
+     "Nettle left a sleeve at every landing. I used to look along the rope to see who was coming. Now it could be anybody.",
+     "A glass button can keep a little light."},
+    {Q_SUPPER, "Under the pears",
+     "We pulled out one more chair. Whoever comes off watch can have supper under the pears. There's always somebody waiting.",
+     "I stayed to see who stayed."},
+    {Q_ASHBANK, "Waste heat",
+     "A pipe used to put all its warmth into the snow. We brought Turnspit home. Winnow put the warmth into bread.",
+     "Two little handprints in the flour on the door."},
+    {Q_BELLOWS, "The count",
+     "Pellen takes the strip from door to door. A longer round, but nobody with cold hands has to go out to hear the count.",
+     "I found a stool by every door."},
+    {Q_DEBT, "One line",
+     "The clerk put one line through the sum. Sivren lifted his son. I heard the pen go down. The boy slept through the whole thing.",
+     "Nobody owes Glass Abbey another night."},
+    {Q_FURNACE, "The east wheel",
+     "I set the new jaws. At six in the morning the arms start to turn. On my way back a sleeve waved at me from the line.",
+     "In Kiln Yard the drying room is warm until noon."},
+    {Q_AUDIENCE, "The second hand",
+     "Malka kept the key. At the tower there has to be somebody with her to see every turn. I remember the weight of that promise.",
+     "The hands that turn a key matter as much as the key."},
+    {Q_WINTER, "Six o'clock",
+     "A second lamp went up beside the first. It takes two stewards now to shut off a street. I waited for the windows to go dark. They didn't.",
+     "One hearth, a watch all night. Then breakfast."},
+    {Q_WATCHFIRE, "Off watch",
+     "The armor rang. Somebody else took the rail. The part I keep thinking about is Malka going home to bed.",
+     "It was my turn. Then it was somebody else's."},
+    {Q_WHEEL, "The runaway",
+     "A wheel got to market before the cart. Now Vico can bring the honey cordial through. I saw Jemima count the wheels twice.",
+     "I wonder how many times she counts them now."},
+    {Q_LID, "A little duck",
+     "We set another bowl on the table. The lid has a duck for a handle. Marn gets a hot supper now. In fact, Marn gets the first helping.",
+     "Who used to keep supper hot for the cook?"},
+    {Q_TEETH, "White sails",
+     "The flock went up to the ridge. I could only see the tops of the sheep. A little fleet sailing across a green sea.",
+     "I know where the path goes above the barley."},
+    {Q_DRIVER, "The flagged bowl",
+     "Dot put a flag in the last bowl. The person who drove still has to see to the horses. I might be the last one in some night.",
+     "Even if I'm late, there's a hot supper."},
+    {Q_ADDRESS, "An order for bees",
+     "Shutters for the bees. Bells for Hettie. The press takes orders again. I never thought of bees as customers before.",
+     "I wonder who signs for a hive."},
+    {Q_BUTTON, "A very small sea",
+     "The goose had a chart of the ocean and no idea how to cross it. The mice brought a picnic. All four made it.",
+     "Plimsoll marked the spot with a little cross."},
+    {Q_LAST_CART, "The last one in",
+     "Three carts came out of the cut. There was a note under Avis's bowl. The woman who always comes last was served first.",
+     "Marn knew which supper to keep hot."},
+    {Q_RUFUS, "Beside the driver",
+     "I used to look for the light of the night cart. Now there's room for me up on the box beside Rufus.",
+     "Two inns, one road. I can ride it either way."},
+    {Q_TURN, "The last mile",
+     "We signed for the coach. Corin looked at all the doors along the road. Olwen still puts a blanket in the box.",
+     "Both gates are open. The coach carries the mail."},
+    {Q_POSTSCRIPT, "Two breakfasts",
+     "Two innkeepers sat down to breakfast together. Neither had to do the washing up. I think that took nearly all the roads in Avarra.",
+     "Somebody kept a place for me."},
+};
+_Static_assert(FIRST_RETURN + COUNT(returns) == PLATES, "One print for each return");
+
+static StoryCard homeward(const Save *p, int plate) {
+    int i = plate - FIRST_RETURN;
+    StoryCard page = {plate, returns[i].quest, returns[i].title, returns[i].memory, returns[i].question};
+    switch (page.quest) {
+    case Q_RIDE:
+        if (rowansChain(p))
+            page.question = "The chip in his hoof. The two cuts in the link. Now I know.";
+        break;
+    case Q_VOYAGE:
+        if (p->passage & BOW_COMPASS)
+            page.memory = "I lost sight of home. From the bow, Nip read north. Two whistles for right. I caught myself whistling at corners on dry land.";
+        break;
+    case Q_TALLRAIN:
+        if (p->tallrain & CAUGHT_ECHO)
+            page.memory = "I caught the keeper's echo. He set the bells to the new course. It's nine minutes longer. Nine minutes to wait for someone I love.";
+        break;
+    case Q_SUNDRIFT:
+        if (p->sundrift & SUN_GARDEN) {
+            page.memory = "In the market everybody stopped for a minute. We watched the first flowers open. Nobody tried to sell them.";
+            page.question = "A thread of water runs up to the awning.";
+        }
+        break;
+    case Q_TRESTLE:
+        if (p->quay & NAME_OARS)
+            page.memory = "The rowers read their oars before casting off. With every stroke a name goes under water. Up again, shining.";
+        break;
+    case Q_FARSTEP:
+        if (p->farstep & HORN_TRAIL) {
+            page.memory = "A small voice in a stone. The first time the horn called, the great trees stopped and waited. I'd have waited too.";
+            page.question = "How far does a little tree have to walk?";
+        }
+        break;
+    case Q_SUPPER:
+        if (p->pearYard & LATE_TRAY) {
+            page.title = "Four for supper";
+            page.memory = "We send the last tray out to the person on watch. Four people went with it. There must have been a very good story.";
+            page.question = "How many does it take to carry a tray?";
+        }
+        break;
+    case Q_ASHBANK:
+        if (p->ashbank & COURAGE_COVER)
+            page.memory = "I held the ridge. Sennet brought the post through. A pipe nobody wanted gives Winnow the heat to bake two loaves.";
+        break;
+    case Q_BELLOWS:
+        if (p->bellows & LEFT_LETTER) {
+            page.memory = "We left the strip up at the bakery. The runners kept their round. Every evening somebody copies the count.";
+            page.question = "How much flour can a piece of paper hold?";
+        }
+        break;
+    case Q_DEBT:
+        if (p->debt & ALL_THE_NAMES) {
+            page.title = "Here";
+            page.memory = "One line through each name. A boy in a wool coat read out his own. He stayed to the end. So did I.";
+        }
+        break;
+    case Q_FURNACE:
+        if (chosenRepair(p) == OLD_FLOAT) {
+            page.memory = "We put the old float back to work. All night it rocks in its tank. All night there are blankets drying.";
+            page.question = "Kiln Yard is warm from six at night to six in the morning.";
+        } else if (chosenRepair(p) == OPEN_SEAM) {
+            page.memory = "We cut a channel to the hot rock. I was expecting steam. I wasn't expecting crocuses.";
+            page.question = "In Kiln Yard the drying room is warm from noon to six.";
+        }
+        break;
+    case Q_AUDIENCE:
+        if (p->audience & ON_THE_STREET)
+            page.memory = "Malka gave her key to the street. The people above the pipes will take turns on watch. I remember the weight of that promise.";
+        if ((p->audience & ANSWER_VESKA) == SEALED_REPLY * ANSWER_STEP)
+            page.question = "I sent back the invitation. The seal was still whole.";
+        break;
+    case Q_WINTER:
+        if (p->palace & STREET_FIRES) {
+            page.memory = "I counted windows at six. One, two, three. They stayed bright. A cart rattled under the rope loft. Each street keeps its own fire.";
+            page.question = "We promised each other hot bricks in a cold week.";
+        }
+        break;
+    case Q_WATCHFIRE:
+        if (p->watchfire & RESCUE_FIRST)
+            page.memory = "We brought them both in by lamplight. Malka taught the new watch. At last I saw her boots standing empty beside the fire.";
+        break;
+    case Q_WHEEL:
+        if (p->wheel & WATER_MUSIC)
+            page.question = "Now when it rains, the buckets play three notes.";
+        else if (p->wheel & TALLA_ORDER)
+            page.question = "Talla's three hooks are ready for the stall.";
+        break;
+    case Q_TEETH:
+        if (p->drove & DROVE_LOWER) {
+            page.title = "White stones";
+            page.memory = "I looked down at the white stones by the spring. One got up on little black knees. The flock had reached the water.";
+            page.question = "I know the way down to the spring now.";
+        }
+        break;
+    case Q_TURN:
+        if (p->turn & DRY_WALK) {
+            page.memory = "We signed for the covered walk. The neighbors look after the roof. A road goes all the way to a door, as Olwen says.";
+            page.question = "Both gates are open. Corin brings the supper pot.";
+        }
+        break;
+    }
+    return page;
+}
+
 static void saw(Prints *b, int plate) {
     b->w[plate / 64] |= 1ull << plate % 64;
 }
-Prints witnessed(const Save *p) {
+static Prints oldPrints(const Save *p) {
     Prints pages = {{1ull << SUNRISE}};
     if (p->histories)
         saw(&pages, CHIME_PLATE);
@@ -248,9 +487,20 @@ Prints witnessed(const Save *p) {
         saw(&pages, CUTTINGS_PLATE);
     return pages;
 }
+Prints witnessed(const Save *p) {
+    Prints pages = oldPrints(p);
+    for (int i = 0; i < COUNT(returns); i++)
+        if (completed(p, returns[i].quest))
+            saw(&pages, FIRST_RETURN + i);
+    return pages;
+}
 
 bool printKnown(const Save *p, int plate) {
-    return witnessed(p).w[plate / 64] >> plate % 64 & 1;
+    if ((unsigned)plate >= PLATES)
+        return false;
+    // Jigsaws use the original prints. No need to resolve the later returns.
+    Prints pages = plate < FIRST_RETURN ? oldPrints(p) : witnessed(p);
+    return pages.w[plate / 64] >> plate % 64 & 1;
 }
 int recapCount(const Save *p) {
     return printTotal(witnessed(p));
@@ -856,9 +1106,81 @@ static StoryCard deepSleeper(const Save *p) {
     return card;
 }
 
+// Some memories are of things the traveler found for themselves. A link
+// to a nearby story could tell them to leave the very place they needed.
+StoryCard activityNotes(const Save *p, int plate) {
+    StoryCard note = {.plate = plate, .quest = -1};
+    switch (plate) {
+    case FROST_PLATE:
+        note.title = "Frost on a walk";
+        note.memory = "Find pale rings in a row on the water. Stand by the first and press A. "
+                      "The little white stones will wait for the walk home.";
+        note.question = "In a fight, hold L1 and tap A to slow a foe.";
+        break;
+    case BRIAR_PLATE:
+        note.title = "Briar Edge";
+        note.memory = "Look for the red sign in the northwest of Blackroot. Beyond it lies danger. "
+                      "Brock keeps a safe lamp on this side of the gold line.";
+        note.question = p->briar & BRAMBLE_STEP ? "Bramble step snags a foe when I dodge up close." :
+                        p->briar & BEAT_OLD_HEDGE ? "Go to the roses on Old Hedge and press A." :
+                        "Take a look at Brock's log by the lamp.";
+        break;
+    case THORN_PLATE:
+        note.title = "The Thornwild";
+        if (p->court & SENT_WORD) {
+            note.memory = "The Briar King sleeps. I wear his rose crown. A guard just as a blow "
+                          "lands gives me a little health back.";
+            note.question = p->court & PAID_KING ? "Brock wrote my name at the top. Captain!" :
+                            "Write the last page in the hunt book at Owlhold.";
+        } else if (p->court & BEAT_KING) {
+            note.memory = "The cords are down for good. I can go back through the crowned door "
+                          "at the north end of the Thornwild.";
+            note.question = "The king is waiting. Press A by the throne.";
+        } else if (p->area == THORN_COURT) {
+            note.memory = "On this side of the gold line I'm safe. I can rest by the lamp or go back "
+                          "through the door. Fighting is up to me.";
+            note.question = p->court & (READ_KEEP_ORDER | SAW_KING) ?
+                            "Past the line, three cords hold up the king." :
+                            "Press A by the root west of the door.";
+        } else if (huntsPaid(p) == QUARRIES) {
+            note.memory = "The crowned door at the north end of the Thornwild opens for me. "
+                          "It's dangerous in there. I can leave by the lamp.";
+            note.question = "Go past Old Hedge's roses to reach the wood.";
+        } else {
+            note.memory = "Go past Old Hedge's roses to reach the camp. Beyond the gold line "
+                          "there's danger. Follow three signs for each hunt.";
+            note.question = !(p->wild & READ_HUNTS) ? "Read the hunt book at Owlhold to begin a trail." :
+                            huntBookDue(p) ? "Go back to the hunt book at Owlhold for my pay." :
+                            "Write up each hunt in the book at Owlhold.";
+        }
+        break;
+    case INN_PLATE:
+        note.title = innTitle(p);
+        note.memory = "My inn is on the east bank at Bellwater Falls. Press A at the desk, "
+                      "then turn the pages with L1 and R1.";
+        note.question = mendedCount(p) == REPAIRS ? "On Looks I can change the sign and the shelf." :
+                        p->inn & INN_OPENED ? "Work lists the things still to mend." :
+                        "Look on Work. Mend any three things to open.";
+        break;
+    case COPPER_PLATE:
+        note.title = "The cellar hatch";
+        if (p->inn & BEAT_COPPER) {
+            note.memory = "The Big Copper's back on duty. I can put the lid up on the shelf. "
+                          "Go to the inn desk at Bellwater Falls and press A.";
+            note.question = "Turn to Looks with L1 or R1 and pick the lid.";
+        } else {
+            note.memory = "The hatch is by the back wall of my inn at Bellwater Falls. "
+                          "Downstairs I'm safe behind the gold line. The inn can run without the cellar.";
+            note.question = "Mind the lid. It comes back.";
+        }
+        break;
+    }
+    return note;
+}
+
 static StoryCard holdStill(const Save *p) {
     unsigned k = p->frost;
-    StoryCard card = {FROST_PLATE, Q_KNOCK, "Say please to the water",
+    StoryCard card = {FROST_PLATE, -1, "Say please to the water",
                       "Joss put my hand on a tub of rain and told me to breathe out. The water "
                       "held still. A paper boat stopped in the middle, looking pleased.",
                       "What else might hold still, if I asked it nicely?"};
@@ -871,19 +1193,21 @@ static StoryCard holdStill(const Save *p) {
 }
 static StoryCard crossHedges(const Save *p) {
     unsigned k = p->briar;
-    StoryCard card = {BRIAR_PLATE, Q_LIGHT, "The hedges that woke up cross",
+    StoryCard card = {BRIAR_PLATE, -1, "The hedges that woke up cross",
                       "Past the red sign in Blackroot a garden has got up and started walking. "
                       "Brock lights a lamp there. Everything behind the gold line is safe.",
                       "What would make a hedge so angry?"};
     if (k & BEAT_OLD_HEDGE) {
         card.memory = "Old Hedge sat down at last and came out in roses. He wasn't wicked, only "
                       "worn out. One of his thorns had been cut into a little crown.";
-        card.question = "Who has been telling the hedges what to do?";
+        card.question = p->court & SENT_WORD ? "There's a bud where the little crown used to be." :
+                        p->court & SAW_KING ? "I found another crown, deep in the wood." :
+                        "Who has been telling the hedges what to do?";
     }
     return card;
 }
 static StoryCard oneWord(const Save *p) {
-    StoryCard card = {THORN_PLATE, Q_LIGHT, "Three pages in the hunt book",
+    StoryCard card = {THORN_PLATE, -1, "Three pages in the hunt book",
                       "Past Old Hedge's roses the wood goes on. Three things in there want settling, and none of them "
                       "is an animal. A small camp keeps the kettle on, just in case.",
                       "Who else has their eye on that hunt book?"};
@@ -893,6 +1217,11 @@ static StoryCard oneWord(const Save *p) {
                       "laughed until he flowered, and now he's asleep.";
         card.question = p->city & SAW_THRONE ? "It was the same tired voice as the pipe. Who else was still waiting for word?"
                                              : "Whose voice was it, down in the roots?";
+    } else if (p->court & BEAT_KING) {
+        card.title = "A listening king";
+        card.memory = "I cut the cords. The Briar King laid his crown down. All the wood went quiet. "
+                      "Even the leaves are listening.";
+        card.question = "What shall I say to him?";
     } else if (huntsPaid(p) == QUARRIES) {
         card.memory = "Spoons, a cold lamp and a very tall hat hang on the board at Owlhold. I'm a Thorn Warden now. "
                       "There's a door at the north end with a crown on it.";
@@ -902,7 +1231,7 @@ static StoryCard oneWord(const Save *p) {
 }
 
 static StoryCard bootsOnTheStep(const Save *p) {
-    StoryCard card = {INN_PLATE, Q_RIVER, "An inn with my name on the key",
+    StoryCard card = {INN_PLATE, -1, "My name on the key",
                       "Hettie Larch kept the inn at Bellwater for forty years. She wanted somebody who sits in the "
                       "chairs. She gave me the key, and one pony.",
                       "What shall I mend first?"};
@@ -918,7 +1247,7 @@ static StoryCard bootsOnTheStep(const Save *p) {
     return card;
 }
 static StoryCard bigCopper(const Save *p) {
-    StoryCard card = {COPPER_PLATE, Q_RIVER, "Something in the cellar",
+    StoryCard card = {COPPER_PLATE, -1, "Something in the cellar",
                       "The pots under the inn have gone funny. The biggest one throws its lid. The inn does very well "
                       "without anybody going down there.",
                       "What does a cross pot want?"};
@@ -1446,6 +1775,58 @@ StoryCard storyCard(const Save *p, int row) {
     return readCard(p, witnessed(p), row);
 }
 
+// New prints append to the sheet. In the book put the fifteen village and
+// road stories after first light and the linked traveler's second dawn.
+static int atLeaf(int i) {
+    if (!i || i >= LATER_RETURNS)
+        return i;
+    if (i == 1)
+        return AGAIN_PLATE;
+    if (i < 2 + EARLY_RETURNS)
+        return FIRST_RETURN + i - 2;
+    int old = i - EARLY_RETURNS - 1;
+    return old < AGAIN_PLATE ? old : old + 1;
+}
+static bool onPage(Prints pages, int plate) {
+    return pages.w[plate / 64] >> plate % 64 & 1;
+}
+static int part(int plate) {
+    if (plate >= LATER_RETURNS)
+        return plate < LATER_RETURNS + Q_ASHBANK - Q_HAMMER ? 6 :
+               plate < LATER_RETURNS + Q_WHEEL - Q_HAMMER ? 7 : 8;
+    if (plate == SUNRISE || plate == AGAIN_PLATE || plate >= FIRST_RETURN)
+        return 0;
+    if (plate >= FROST_PLATE && plate <= COPPER_PLATE)
+        return 9;
+    return plate < SKY_PRINT ? 1 : plate < FROST_PLATE ? 2 : plate < GAP_PLATE ? 3 :
+           plate < KINDS_PLATE ? 4 : 5;
+}
+const char *storyPart(int plate) {
+    static const char *const names[] = {"First light", "Old roads", "The March", "The crown",
+                                        "The sky", "Dragon roads", "Far shore", "The ash", "Living roads", "Byways"};
+    return names[part(plate)];
+}
+bool severalParts(Prints pages) {
+    for (int i = 1; i < PLATES; i++)
+        if (onPage(pages, i) && part(i))
+            return true;
+    return false;
+}
+static int nextPart(Prints pages, int row) {
+    int current = -1;
+    for (int i = 0, n = 0; i < PLATES; i++) {
+        int plate = atLeaf(i);
+        if (!onPage(pages, plate))
+            continue;
+        if (n == row)
+            current = part(plate);
+        else if (current >= 0 && current != part(plate))
+            return n;
+        n++;
+    }
+    return 0;
+}
+
 StoryCard readCard(const Save *p, Prints pages, int row) {
     static StoryCard (*const compose[])(const Save *) = {
         sunrise, chimes,      towpath, millRecord, pupils,     band,       flight,    doors,
@@ -1453,29 +1834,54 @@ StoryCard readCard(const Save *p, Prints pages, int row) {
         cradle,  heronMemory, sixFeet, whiteStag,  nurserySky, secondKnock,
         nightRoad, bellInWater, nobodyTrod, riverKeeper, deepSleeper, holdStill, crossHedges, oneWord, bootsOnTheStep, bigCopper,
         warmWalls, whatTheCupHeard, stillDigging, townOfWhispers, theLowSong, afraidOfTheDark, theSeaGivesBack, theSmallChair, niceToLookAt, oneLitWindow, theSameCough, behindTheCurtain, fiveChairs, heGotUp, sharedDawn, returnedHours, untiedRope, sameRoad, gapInTheStars, readyOrNot, notAHouse, fiveLegs, middleHighLow, inCaseSomebodyCame, whoStandsBehindWhom, tryingNotToLaugh, startingWithTheWashingUp, veryGoodLantern, kitesBoatsTrainsAndCake, theOneWhoWentFirst, readyOrNotHereICome, theOnesThatAreUs, slightlyLate, somebodyLitTheirs, warmAsToast, byTheSmile, moreToItThanThat, nobodyKeptStill, allTheWayRound, everythingInItsPlace, aBitOfAMood, oneElephant, aRedBow, threeStops, theBlueSlates, noDeliveries, aTideMark, theLastLine, theOnlyKey, theLittleRiver, brassStar, isel, firstCrossing, bothEnds, aLooseEnd, aSmallShoe, theLongPipe, upOnHisShoulders, aHouseOfAir, oneChairBackwards, threeHands, twoThousand};
-    _Static_assert(COUNT(compose) == PLATES, "One story per illustration");
-    if (p->again && row) { // Second in the book, so the last page is still the latest news
-        if (row == 1)
-            return sameRoad(p);
-        row--;
+    _Static_assert(COUNT(compose) == FIRST_RETURN, "One story per illustration");
+    for (int i = 0; i < PLATES; ++i) {
+        int plate = atLeaf(i);
+        if (onPage(pages, plate) && row-- == 0)
+            return plate < FIRST_RETURN ? compose[plate](p) : homeward(p, plate);
     }
-    for (int i = 0; i < PLATES; ++i)
-        if (i != AGAIN_PLATE && (pages.w[i / 64] >> i % 64 & 1) && row-- == 0)
-            return compose[i](p);
     return sunrise(p);
 }
 
 void turnStory(Game *g, unsigned h) {
+    if (g->storyNotes) {
+        if (h & (START | SELECT))
+            g->storyNotes = false;
+        else {
+            if (h & (A | B)) {
+                g->storyNotes = false;
+                g->sound = RUSTLE;
+            }
+            return;
+        }
+    }
     if (h & (B | START | SELECT)) {
         g->row = g->oldRow;
         g->page = h & (START | SELECT) ? PLAY : PAUSE;
+    } else if (h == Y) {
+        Prints pages = witnessed(&g->p);
+        if (severalParts(pages)) {
+            g->row = nextPart(pages, g->row);
+            g->sound = RUSTLE;
+        }
+    } else if (h == X && (g->p.table & RANG_HOME)) {
+        g->endingFrom = g->row + 1;
+        g->page = FINALE;
+        g->row = 0;
+        g->sound = RUSTLE;
     } else if (h & (LEFT | RIGHT | L | R | UP | DOWN)) {
         int n = recapCount(&g->p);
         g->row = (g->row + n + (h & (L | LEFT | UP) ? -1 : 1)) % n;
         if (n > 1)
             g->sound = RUSTLE;
     } else if (h & A) {
-        g->row = storyCard(&g->p, g->row).quest;
+        int quest = storyCard(&g->p, g->row).quest;
+        if (quest < 0) {
+            g->storyNotes = true;
+            g->sound = RUSTLE;
+            return;
+        }
+        g->row = quest;
         g->page = BOOK;
         g->bookTab = QUESTS;
         g->hint = g->notice = 0;

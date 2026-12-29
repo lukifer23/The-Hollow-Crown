@@ -128,11 +128,12 @@ void lookMeter(const Game *g);
 void recapPanel(const Game *g);
 void tripPanel(Game *g);
 void personalGuide(const Game *g);
-// Journal prints precede the three loose drawings in tools/chapters.py.
+// Journal prints, three loose drawings and a view of the wood before the word.
 enum {
     SLEEPING_MAIL = STORY_PRINTS,
     TREE_PATTERN,
     WHEEL_PATTERN,
+    THORN_LAMP_PRINT,
     PRINT_COUNT,
     PRINT_COLS = 8,
     PRINT_ROWS = (PRINT_COUNT + PRINT_COLS - 1) / PRINT_COLS,

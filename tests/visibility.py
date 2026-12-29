@@ -45,7 +45,7 @@ compare("signs", "firstFork underPost pastFork farmWalk farmFork southHome".spli
 compare("barley", "redFlag theCart stopPawl redBrake crook redSwitch inTheHem lastBrake sailsAhead brightBarley".split())
 compare("knock", ("mistWood commonTree fourDoors mending glassBank reedBank chimeCut openHorn "
                   "treeFromCut highExchange silkDoor twoSignals").split())
-compare("ride", ("chippedHoof", "twoCuts"))
+compare("ride", ("chippedHoof", "twoCuts", "hoovesInInk", "hoovesJournal"))
 compare("tideletter", "littleBoats basketBoat keel menders eastRim rainBook floodSteps elevenSteps mendingBook lastBowl barley".split())
 compare("owlhold", "oneLamp dumpling owlFace longHall darkWindow fourPotatoes bothEyes".split())
 compare("march", ("eastDoors marchFirst boatsLow boatStair nineteenCups quietYokes elevenRed upTheStreet "
@@ -57,8 +57,9 @@ compare("keeper", ("choirFirst firstRaft riverWarden smallCup softBop breathing 
 compare("lowcrypt", ("lowDoor safeLamp sentinelSwing wispSpark lastHall anchorSwing stoodDown tideClasp alwaysHere tideBook").split())
 compare("briar", ("rainTub frozenTub skatingBoat sevenRings sevenStones onTheIce redSign lampPost frogStone rakeSwing "
                   "thornCharge slowPuff oldHedge bigArms sitsDown inRoses").split())
-compare("thorncourt", ("wildCamp thistle rattleRun twoPuffs longRake thornCourt firstCord kingRuns roseArch").split())
-compare("roadhouse", ("forSale hettie dustyRoom biscuit bram firstGuest fullHouse cellarLine lidThrow goesQuiet copperLid ourInn").split())
+compare("thorncourt", ("wildCamp thistle rattleRun twoPuffs longRake courtThreshold thornCourt firstCord kingRuns kingWaiting beforeWord kingFlowers afterWord roseArch").split())
+compare("roadhouse", ("forSale hettie dustyRoom biscuit bram firstGuest fullHouse cellarLine lidThrow goesQuiet copperLid ourInn "
+                      "frostNotes briarNotes woodNotes innMemory innNotes potNotes").split())
 compare("riverjobs", "goodEvening foundSpoon spoonFollows spoonHome".split())
 compare("emberfall", ("warmDoor emberfall forgeLit standingBridge skySeam levelBridge breathingWall tooth workLine clinkerRoll hufferPuff "
                       "colossus bigSitDown outByTheLamp backToSit").split())
@@ -69,7 +70,8 @@ compare("glasscoast", ("glassCoast patientGull tideTurning lowTide caveMouth tid
 compare("kingsrest", ("kingsRestQuay quayCat posy warmPipe cityClock palaceDoor palaceHall palaceClerk theVoice sunLoft bigRing sunComesIn curtainDown "
                       "emptyThrone stripeOfSun armoryLine tinGuard mothlight emptyArmor standingStill offDuty").split())
 compare("meeting", ("doorByTheCurtain roundRoom winterLine snowling flurry badWinter snowdrops rimeOnTheQuay sedgeInTown yaraInTown marramInTown nodInTown "
-                    "ondraInTown muddledTable hollowKing itsWarm sunStore daylightInTheSquare untiedRope chairsOutside").split())
+                    "ondraInTown muddledTable hollowKing itsWarm sunStore daylightInTheSquare untiedRope chairsOutside "
+                    "finaleDawn finaleMeanwhile homeBookmark homeHours homeMeanwhile").split())
 compare("anotherdawn", "littleLight rememberThis windmereLight".split())
 compare("midwinter", "meetQuoits meetBodge aimHere mindYourThumb".split())
 compare("eightdoors", ("fromTheBakery theFourthWindow fromTheBindery tailByTheRoad helloWick theHiddenCity "

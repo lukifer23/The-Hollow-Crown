@@ -23,6 +23,15 @@ Open the [1.82 Ledger](../../benchmarks/desktop/1.82-ledger.json.gz) at `reading
 * [Recording](../../tests/recordings.py) ties the extra file to its run. [The export](../../tools/ledger.py) and [its independent check](../../tests/ledgercheck.py) compare walks and readings. 8,144 readings on 158 routes gave 1,541 distinct pairs. These are automated journeys with synthetic names. Nothing records ordinary play.
 * Seven bodies appeared under different headings. Checked the two dawns, the doors in the Last Watch, the two bells repeating the same testimony, either outside reed on the instrument, Nan in either place, a wrong stone with the moon lit and both places Rufus leaves a note. The shared words have a reason in each case. Three readings used all 159 bytes. The Warden’s request, the order cut into the root and the Briar King’s answer all have their endings. Recheck each time the words change.
 
+## Keeping a place
+
+[Story so far](../guide/brindlewick.md#story-so-far) derives a book from the traveler's current progress. The order is by subject. [The page list](../../src/game/recap.c) separates permanent artwork numbers from reading order. A branch can change the words on an existing leaf. The Thornwild shows the camp light until the king hears the word. Opening a picture must never discover an unearned outcome.
+
+* [Read the book on the long journey](../../tests/odyssey.c). The 41 added leaves cover 38 stories without a page plus three that lost their entry as other chapters accumulated. Check all 93 stories against the actual journal target, including late returns. Five optional pages use their own notes. Keep the bookmark, pin and chosen story on a preview.
+* [Ring the bell once](../../tests/table.c). Both votes use the same six panels for the original ending and a later reading. Only the original event can award anything or advance the world. The reader owns a temporary return row. Rebuild the “Meanwhile” panel from facts the traveler can see today.
+* [Keep three steps separate](../../tests/briar.c). Test yielding, speaking and payment on opposite sides of Continue. Include [the court crossing](../../tests/capacity.mk) in the save matrix. Check the lantern and roses on both sides of the page against the [actual atlas](../../tests/graphics.py).
+* The additional row storage brings the embedded resources to 39,690,044 bytes. [The texture cache](capacity.md) keeps four pictures. No extra save record, simulated history or permanent discovery flag is needed.
+
 ## What the clock measures
 
 Each row starts its own recording. Divide `journeys[name]` ticks by 60. Play and dialogue are subsets measured by screen mode. The last column counts A presses from play including unsuccessful attempts. Routes include travel, fixed pauses, menus and some shared openings. They run with prior knowledge, very short dialogue holds and deliberately unusual actions. Never add the rows.

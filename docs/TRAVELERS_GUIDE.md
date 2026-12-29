@@ -2,6 +2,8 @@
 
 **Three hundred years without the sun. This morning it rose.** You have time to find out why. You also have time to follow that sheep.
 
+**Can I read my ending again?** Press **Start**, then **Y**. Look for [Byways and the last bell](guide/brindlewick.md#a-place-in-the-book). If you left the king waiting, try [the way back to the throne](guide/nightwardens.md#the-way-back-to-the-throne).
+
 **Can I leave these here?** Yes. A ripe plant waits while you make space. [Join the club](guide/doors.md#room-for-a-harvest) · [See the garden](gallery/harvest.md)
 
 **I know the town. Which door?** [Keep a pin on the person](guide/starting.md#is-my-pin-still-there). In a room, look for the little line under the way out.

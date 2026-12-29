@@ -1,5 +1,6 @@
 #include "conversations.h"
 #include "pilot.h"
+#include "recap.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -47,6 +48,45 @@ static void mendAt(int repair, bool barter, const char *frame) {
     choose(A);
     assert(g.page == PLAY && mended(&g.p, repair) && g.p.gold == gold - (barter ? 0 : r->coins) &&
            stock(&g.p, r->goods.item) == had - (barter ? r->goods.count : 0));
+}
+
+// This walk arrives by the hunt book and leaves with all five activities.
+static void margins(void) {
+    static const char *const frames[] = {"frostNotes", "briarNotes", "woodNotes", "innNotes", "potNotes"};
+    static const char *const words[] = {"rings", "Blackroot", "door", "desk", "lid"};
+    int n = recapCount(&g.p), next = 0, tracked = g.p.tracked, pin = g.pin;
+    press(START);
+    press(Y);
+    for (int i = 0; i < n; ++i) {
+        assert(g.page == RECAP && g.row == i && !g.storyNotes);
+        StoryCard card = storyCard(&g.p, i);
+        if (card.quest < 0) {
+            assert(next < COUNT(frames) && card.plate == 27 + next);
+            if (card.plate == 30)
+                mark("innMemory");
+            press(A);
+            assert(g.page == RECAP && g.storyNotes && g.row == i);
+            StoryCard note = activityNotes(&g.p, card.plate);
+            assert(strstr(note.memory, words[next]));
+            if (card.plate == 30)
+                assert(!strcmp(innTitle(&g.p), note.title));
+            mark(frames[next]);
+            press(RIGHT);
+            assert(g.page == RECAP && g.storyNotes && g.row == i);
+            press(next % 2 ? A : B);
+            assert(g.page == RECAP && !g.storyNotes && g.row == i);
+            next++;
+        }
+        press(RIGHT);
+    }
+    assert(next == COUNT(frames) && !g.row);
+    for (int part = 0; part < 3 && strcmp(storyPart(storyCard(&g.p, g.row).plate), "Byways"); part++)
+        press(Y);
+    assert(storyCard(&g.p, g.row).plate == 27);
+    press(A);
+    assert(g.storyNotes);
+    press(START);
+    assert(g.page == PLAY && !g.storyNotes && g.pin == pin && g.p.tracked == tracked);
 }
 
 void roadhouseWalk(void) {
@@ -200,6 +240,7 @@ void roadhouseWalk(void) {
         press(B);
     resumeTrip();
     assert(valid(&g.p) && g.p.court == 0);
+    margins();
     puts("PASS a sale board, a free look, five repairs, a cook, a fiddle, three friends and a copper lid");
 }
 

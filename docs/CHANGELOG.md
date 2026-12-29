@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.83 · The Chronicler’s Review** | [A place in the book](gallery/binding.md) · Read your ending again, turn an inn sign over and find the first clue inside the Thorn Court. Fixed a coin that wouldn’t fit and a lamp in the camera. [Checks](archive/releases/1.83.md) |
 | **1.82 · The Chronicler’s Review** | [Two cuts in the brass](gallery/link.md) · Meet Rowan first, find Reed’s prints, hear Joss finish his story and come back on Thursday. [Checks](archive/releases/1.82.md) |
 | **1.81 · The Living Kingdom** | [The barley is listening](gallery/barley.md) · Follow Reed to a broken pipe, draw a walking shield aside or watch a fox land on its nose. [Checks](archive/releases/1.81.md) |
 | **1.80 · The Living Kingdom** | [Who’s at the door?](gallery/doorstep.md) · Local invitations and clear landings in 24 rooms. Listen to the mills and sit in a familiar chair. [Checks](archive/releases/1.80.md) |

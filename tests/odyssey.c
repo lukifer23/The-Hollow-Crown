@@ -374,7 +374,12 @@ static void everyPage(void) {
     static const char *const marks[] = {"dawnCard",   "songCard",  "roadCard",
                                         "waterCard",  "classCard", "goldCard",
                                         "flightCard", "cityCard",  "foxCard"};
-    assert(recapCount(&g.p) == COUNT(marks) + secondJourney()); // "I know this road"
+    static const int first[] = {Q_LAMP, Q_ROAD, Q_RIDE, Q_WILD, Q_FEN, Q_SIGNALS, Q_QUILT, Q_GARLAND, Q_SHEEP,
+                                Q_RIVER, Q_RIME, Q_FLEET};
+    static const char *const extra[] = {"secondWick", "familyThread", "eightGates", "fourPages", "goldLeaf",
+                                        "blueFeathers", "aPocket", "weddingTree", "pinkWool",
+                                        "aFifthVoice", "threeSuns", "boatsOnThread"};
+    assert(recapCount(&g.p) == COUNT(marks) + COUNT(first) + secondJourney());
     int pin = g.pin, selected = g.p.tracked;
     press(START);
     mark("pauseBook");
@@ -386,6 +391,14 @@ static void everyPage(void) {
             assert(storyCard(&g.p, g.row).plate == AGAIN_PLATE);
             press(RIGHT);
         }
+        if (i == 1) {
+            for (int j = 0; j < COUNT(first); ++j) {
+                StoryCard leaf = storyCard(&g.p, g.row);
+                assert(leaf.plate == 94 + j && leaf.quest == first[j] && completed(&g.p, leaf.quest));
+                mark(extra[j]);
+                press(RIGHT);
+            }
+        }
         StoryCard card = storyCard(&g.p, g.row);
         assert(g.page == RECAP && card.plate == i && completed(&g.p, card.quest));
         mark(marks[i]);
@@ -396,7 +409,7 @@ static void everyPage(void) {
     assert(g.page == PAUSE && g.row == 1);
     press(Y);
     press(L);
-    assert(g.row == COUNT(marks) - 1 + secondJourney() && strstr(storyCard(&g.p, g.row).memory, "green"));
+    assert(g.row == COUNT(marks) + COUNT(first) - 1 + secondJourney() && strstr(storyCard(&g.p, g.row).memory, "green"));
     press(A);
     assert(g.page == BOOK && g.row == Q_PETALS && g.bookTab == QUESTS && g.p.clock == time);
     press(SHOT);
@@ -405,6 +418,99 @@ static void everyPage(void) {
     press(B);
     assert(g.page == PLAY && g.pin == pin && g.p.tracked == selected);
 }
+// A full traveler opens every page and follows the last one back into
+// the journal. No new progress, pin or write just for turning the page.
+static void completeBook(void) {
+    static const int due[] = {
+        Q_LAMP, Q_ROAD, Q_RIDE, Q_WILD, Q_FEN, Q_SIGNALS,
+        Q_QUILT, Q_GARLAND, Q_SHEEP, Q_RIVER, Q_RIME, Q_FLEET,
+        Q_TOR, Q_CART, Q_BASKET,
+        Q_HAMMER, Q_THURSDAY, Q_VOYAGE, Q_TALLRAIN, Q_SUNDRIFT, Q_TRESTLE,
+        Q_FARSTEP, Q_SLEEVE, Q_SUPPER, Q_ASHBANK, Q_BELLOWS, Q_DEBT,
+        Q_FURNACE, Q_AUDIENCE, Q_WINTER, Q_WATCHFIRE, Q_WHEEL, Q_LID,
+        Q_TEETH, Q_DRIVER, Q_ADDRESS, Q_BUTTON, Q_LAST_CART, Q_RUFUS,
+        Q_TURN, Q_POSTSCRIPT};
+    static const char *const illustrations[] = {
+        "lampBook", "threadBook", "postBook", "fawnBook", "faceBook",
+        "kingfisherBook", "patchBook", "ringBook", "woolBook", "fifthVoiceBook",
+        "mittensBook", "sevenBoatsBook", "torBook",
+        "cartBook", "pennyBook", "heelBook", "audienceBook", "bowBook",
+        "longTripBook", "minuteBook", "oarBook", "stepBook", "buttonSleeveBook",
+        "supperBook", "warmBook", "countBook", "hearingBook", "hoursBook",
+        "keyBook", "settlementBook", "watchBook", "axleBook", "duckBook",
+        "flockBook", "flagBook", "pressBook", "crossingBook", "avisBook",
+        "nightCartBook", "twoDoorsBook", "breakfastBook"};
+    _Static_assert(COUNT(due) == COUNT(illustrations), "One picture per page");
+    press(START);
+    press(Y);
+    assert(g.page == RECAP && !g.row);
+    mark("theWholeBook");
+    int ticks = g.travels.ticks;
+    Save before;
+    memcpy(&before, &g.p, sizeof before);
+    int pin = g.pin, n = recapCount(&g.p);
+    StoryPages read = {0};
+    bool seen[STORY_PRINTS] = {0};
+    for (int i = 0; i < n; i++) {
+        assert(g.row == i && g.page == RECAP);
+        StoryCard leaf = storyCard(&g.p, i);
+        assert((unsigned)leaf.plate < STORY_PRINTS && !seen[leaf.plate]);
+        seen[leaf.plate] = true;
+        Game link = g;
+        turnStory(&link, A);
+        assert(!link.save && link.pin == pin && !memcmp(&link.p, &g.p, sizeof g.p));
+        if (leaf.quest < 0) {
+            assert(leaf.plate >= 27 && leaf.plate <= 31 && link.storyNotes && link.page == RECAP && link.row == i);
+            turnStory(&link, B);
+            assert(!link.storyNotes && link.page == RECAP && link.row == i);
+        } else {
+            assert(link.page == BOOK && link.bookTab == QUESTS && link.row == leaf.quest && !link.hint);
+            addPage(&read, leaf.quest);
+        }
+        if (leaf.plate >= 94) {
+            assert(leaf.quest == due[leaf.plate - 94] && completed(&g.p, leaf.quest));
+            mark(illustrations[leaf.plate - 94]);
+        }
+        press(RIGHT);
+    }
+    for (int i = 0; i < QUEST_COUNT; ++i) {
+        if (!hasPage(read, i))
+            fprintf(stderr, "Missing memory for %s\n", questTitle(i));
+    }
+    assert(samePages(read, firstPages(QUEST_COUNT)));
+    for (int i = 94; i < STORY_PRINTS; i++)
+        assert(seen[i]);
+    // Frost can put a traveler on the byways even without the inn or the
+    // Briar King's woods. The optional section is otherwise skipped.
+    static const int section[] = {1, 15, 27, 32, 50, KINDS_PLATE, 109, 118, 125, 0};
+    int turns = 0;
+    bool correct = true;
+    for (int i = 0; i < COUNT(section); i++) {
+        if (section[i] == 27 && !(g.p.frost & FROST_KNOWN))
+            continue;
+        ++turns;
+        press(Y);
+        assert(g.page == RECAP);
+        StoryCard card = storyCard(&g.p, g.row);
+        if (card.plate != section[i]) {
+            fprintf(stderr, "Part %d opened %d %s, expected %d\n", i, card.plate, card.title, section[i]);
+            correct = false;
+        }
+    }
+    assert(correct);
+    int elapsed = ticks + 2 * (n + turns);
+    assert(g.travels.ticks == elapsed % 60);
+    before.travels[LEDGER_SECONDS] += elapsed / 60;
+    assert(!g.row && pin == g.pin && !memcmp(&before, &g.p, sizeof before));
+    press(LEFT);
+    press(A);
+    before.travels[LEDGER_SECONDS] += (elapsed % 60 + 4) / 60;
+    assert(g.page == BOOK && g.row == Q_POSTSCRIPT && !memcmp(&before, &g.p, sizeof before));
+    press(B);
+    assert(g.page == PLAY);
+    puts("PASS all 93 stories in the book, 41 returns, section turns and a bookmark by the last breakfast");
+}
+
 void odysseyWalk(void) {
     postmarkWalk();
     reached(Q_PETALS);
@@ -1389,6 +1495,7 @@ void odysseyWalk(void) {
     assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
     resumeTrip();
     assert(verifyRun(&g, "beforeHome"));
+    completeBook();
     lampsAtHome();
 }
 
