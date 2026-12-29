@@ -84,6 +84,8 @@ void drillPose(const Game *g, Pose *p, int who) {
     float spent=r->mode==CATCH_BREATH || r->mode==PINNED_STEP ? clamp((r->length-r->age)*.092f,0,1) : 0;
     float cock=up ? clamp(r->age/15.f,0,1) : 0;
     float feint=up && !stag && !r->second && (r->run&1) ? curve((r->age-3)/19.f) : 0;
+    if (up && !stag && y->protect)
+        feint=curve((r->age-19)/23.f);
     float push=rush ? clamp((r->age+1)/4.f,0,1) : waiting && !y->traded ? .28f+.23f*sinf(t*.155f) : 0;
     float block=stag ? clamp(.26f+cock*.54f+.8f*push-spent,0,1) : .29f*waiting;
     p->speed=rush?6.9f:2;

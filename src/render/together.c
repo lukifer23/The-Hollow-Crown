@@ -245,6 +245,9 @@ static void bothSitting(const Game *g) {
     figure(g, you, left, twoFace(k) + .22f, 0, 81);
     figure(g, mate, right, twoFace(k) - .3f, 0, 83);
 }
+static bool takingHats(const Game *g) {
+    return g->page == TALK && g->dialog == WALK_HATS && walkingWithYou(&g->p) && g->together.area == g->p.area;
+}
 void togetherScene(const Game *g) {
     const Save *p = &g->p;
     float t = g->poseTime * DT;
@@ -270,18 +273,38 @@ void togetherScene(const Game *g) {
         return;
     const Together *n = &g->together;
     V at = {n->x, surface(p->area, n->x, n->z), n->z};
-    if (g->page == TALK && g->dialog == WALK_MATE)
+    if (takingHats(g))
+        figure(g, mateLooks[partnerOf(p)], at, yaw + PI - .16f, 6, 83);
+    else if (g->page == TALK && g->dialog == WALK_MATE)
         figure(g, mateLooks[partnerOf(p)], at, n->yaw, 6, 83);
     else if (g->page != TALK || dist(n->x - eye.x, n->z - eye.z) > 1.1f)
         keepingUp(g, mateLooks[partnerOf(p)], at, n->yaw, n->gone, n->pace, 83);
 }
 bool togetherCamera(const Game *g) {
+    if (takingHats(g)) {
+        // The first step can put a friend right behind you. Turn round
+        // to hear the invitation, without changing anyone's position.
+        const Together *n = &g->together;
+        float toward = atan2f(n->x - g->p.x, n->z - g->p.z);
+        for (int i = 0; i < 4; ++i) {
+            float turn = toward + (i % 2 ? 1 : -1) * (i < 2 ? .7f : 1.9f);
+            float x = n->x - 2.5f * sinf(turn), z = n->z - 2.5f * cosf(turn);
+            if (cameraBlocked(g->p.area, x, z, 1.6f))
+                continue;
+            eye = (V){x, surface(g->p.area, n->x, n->z) + 1.62f, z};
+            yaw = turn;
+            pitch = .16f;
+            return true;
+        }
+    }
     if (sittingTogether(g)) {
         int k = g->dialog - TWO_PLACE;
         const Site *s = sites + g->dialog;
         // Over their shoulders. It's the view that they've come for.
         V at = off2((V){s->x, seat(k, 0).y, s->z}, twoFace(k), 0, 0, 1.4f);
-        eye = off2((V){s->x, seat(k, 0).y, s->z}, twoFace(k), 1.5f, 1.75f, -2.5f);
+        // On the first bank a tall fir stands square in the view from
+        // the right. Look past the other shoulder to see the bend.
+        eye = off2((V){s->x, seat(k, 0).y, s->z}, twoFace(k), k ? 1.5f : -1.7f, k ? 1.75f : 2.24f, -2.5f);
         eye.y = fmaxf(eye.y, surface(s->area, eye.x, eye.z) + .7f); // Not in a snowdrift
         yaw = atan2f(at.x - eye.x, at.z - eye.z);
         pitch = .26f + .2f * fmaxf(0, eye.y - seat(k, 0).y - 1.75f);

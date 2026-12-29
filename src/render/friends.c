@@ -1,6 +1,7 @@
 #include "interface.h"
 #include "animal.h"
 #include "room.h"
+#include "friends.h"
 
 bool visiting(const Game *g) {
     return g->page == KEEPSAKES || g->page == FIELD_GUIDE || g->page == NAMING ||
@@ -87,6 +88,30 @@ static void namePanel(Game *g) {
     label(-320, 380, 0, CREAM, "A   Add     X   Erase     Y   Keep     B   Back");
 }
 
+static const char *cue(unsigned key) {
+    return key == UP ? "Up" : key == LEFT ? "Left" : key == RIGHT ? "Right" : "Down";
+}
+
+static void notesPanel(const Game *g) {
+    FriendNote n = friendNote(&g->p, g->row);
+    int k = trickOnPage(g), next = nextOnPage(g);
+    rect(304, 175, 297, 1, GOLD, 125);
+    if (k >= 0) {
+        const Trick *t = petTricks + k;
+        label(-452, 185, 0, TEAL, "%s", t->name);
+        label(-452, 220, 0, GOLD, "%s   %s   %s", cue(t->signal[0]), cue(t->signal[1]), cue(t->signal[2]));
+        paragraph(t->done, 306, 260, 294, CREAM);
+    } else {
+        label(-452, 185, 0, TEAL, "%s", n.title);
+        int y = paragraph(n.memory, 306, 223, 294, CREAM);
+        paragraph(n.next, 306, y + 13, 294, GOLD);
+    }
+    rect(304, 397, 297, 1, GOLD, 125);
+    label(307, 411, 0, MUTED, "B   Back");
+    if (next >= 0)
+        label(422, 411, 0, CREAM, "%s", k < 0 ? "X   Show a trick" : k == next ? "X   Again" : "X   Next trick");
+}
+
 static void lodgerPanel(const Game *g, int pet) {
     static const char *const names[ALL_PETS] = {"Stellum", "Claude", "Sasha", "Andarna"};
     static const char *const kinds[ALL_PETS] = {"Macaw", "Cat", "Dog", "Dragon"};
@@ -100,8 +125,6 @@ static void lodgerPanel(const Game *g, int pet) {
                                                 "Knows three things worth knowing."};
     const Save *p = &g->p;
     bool known = metPet(p, pet);
-    panel(24, 403, 257, 51);
-    label(40, 416, 0, CREAM, "Up / Down    Pets & quilt");
     panel(288, 86, 328, 371);
     bool named = known || pet == ANDARNA_PET;
     label(-452, 100, 0, TEAL, "Up / Down    %s", named ? kinds[pet] : "Somebody new");
@@ -123,17 +146,23 @@ static void lodgerPanel(const Game *g, int pet) {
         label(313, 406, 0, MUTED, "B   Close");
         return;
     }
+    if (g->hint) {
+        notesPanel(g);
+        return;
+    }
     int most = pet == ANDARNA_PET ? ALL_LESSONS : BEST_OF_FRIENDS, have = pet == ANDARNA_PET ? lessonsLearned(p) : petBond(p, pet);
     for (int i = 0; i < most; i++)
         icon(452 - 41 * most / 2 + 41 * i + 4, 174, 33, pet == ANDARNA_PET ? I_SUN : I_HEART, i < have ? pet == ANDARNA_PET ? GOLD : RUST : 0x475772);
     paragraph(about[pet], 306, 212, 294, CREAM);
     bool along = (pet == STELLUM_PET && p->pets & ON_SHOULDER) || (pet == SASHA_PET && p->pets & WALKIES);
-    label(-451, 268, 0, TEAL, "%s", along ? "Traveling together" : pet == ANDARNA_PET ? "On the Glass Coast" : have == most ? "Best friends" : pet == SASHA_PET ? "In the back yard" : "In the big room");
+    bool mounted = pet == STELLUM_PET && along && p->riding;
+    label(-451, 268, 0, TEAL, "%s", mounted ? "Back when you get off" : along ? "Traveling together" :
+          pet == ANDARNA_PET ? "On the Glass Coast" : pet == SASHA_PET ? "In the back yard" : "In the big room");
     rect(304, 301, 297, 1, GOLD, 125);
     if (petFindable(p, pet))
         label(309, 314, 0, CREAM, "A   Show me the way");
     else
-        label(309, 314, 0, MUTED, pet == STELLUM_PET ? "On your shoulder" : "Right beside you");
+        label(309, 314, 0, MUTED, mounted ? "Riding Rowan" : pet == STELLUM_PET ? "On your shoulder" : "Right beside you");
     label(309, 346, 0, CREAM, "X   Say hello");
     label(309, 413, 0, MUTED, "B   Close");
 }
@@ -148,13 +177,15 @@ void friendPanel(Game *g) {
         quiltPreview(g);
         return;
     }
+    bool notes = friendKnown(&g->p, k);
+    panel(24, 403, 257, 51);
+    const char *caption = notes ? (g->hint ? "Start  Back" : "Start  Notes") : "Up / Down";
+    label(-152, 416, 0, CREAM, "%s%s", caption, g->p.braid ? "   L2 Finders" : notes ? "" : "    Pets & quilt");
     if (k >= FIRST_LODGER) {
         lodgerPanel(g, k - FIRST_LODGER);
         return;
     }
     Save *p = &g->p;
-    panel(24, 403, 257, 51);
-    label(40, 416, 0, CREAM, "Up / Down    Pets & quilt");
     bool known = adopted(p, k);
     bool guard = k == BELLWING && watchesTown(p);
     int treat = k == HARE ? STARBLOOM : TROUT;
@@ -167,37 +198,36 @@ void friendPanel(Game *g) {
     if (!known) {
         const char *clue = k == BELLWING ? "A tiny voice in the darkness. Where did the bell's echo go?"
                          : p->flags & FAVOR ? "From the fishing spot, walk west on the same bank. Look for a little bell with rabbit ears."
-                         : p->herbs ? "Take a starbloom to Len in Hearthvale. Look for a green hat by the bridge."
-                         : p->picked == 15 ? "Wait for dawn with Marn at the inn. Pick a blue starbloom for Len by the bridge."
+                         : p->herbs ? lenWithBloom(g)
+                         : p->picked == 15 ? "Wait for dawn with Marn at the inn. Pick a blue starbloom for Len, the shepherd."
                          : "Pick a blue starbloom in Hearthvale. Give it to Len, the shepherd, to hear about Reed.";
         paragraph(clue, 307, 187, 290, CREAM);
         label(307, 359, 0, TEAL, "A   Follow the story");
         label(313, 406, 0, MUTED, "B   Close");
         return;
     }
+    if (g->hint) {
+        notesPanel(g);
+        return;
+    }
     for (int i = 0; i < 5; i++)
         icon(352 + 41 * i, 174, 33, I_HEART, i < hearts ? RUST : 0x475772);
-    bool sleeping = p->area == HOME && placedAt(p, k == HARE ? HARE_BASKET : WING_NEST);
-    const char *skill = k == HARE ? "Helps you catch your breath."
-                        : guard   ? "Restores health near the bell."
-                                  : "Speeds up mana recovery.";
-    paragraph(hearts ? skill : "Give a treat to earn a heart.", 306, 212, 294, CREAM);
-    if (g->notice)
-        label(-451, 268, 0, GOLD, "%s", g->msg);
-    else
-        label(-451, 268, 0, TEAL, "%s",
-              guard             ? "Keeping the village warm"
-              : sleeping        ? (following(p, k) ? "Coming along outside" : "Resting at home")
-              : following(p, k) ? "Traveling together"
-                                : "Resting in Hearthvale");
+    const char *first = beforeTreat(p, k);
+    bool home = p->flags & DEED;
+    paragraph(friendDetail(p, k), 306, 212, 294, CREAM);
+    label(-451, 268, 0, g->notice ? GOLD : TEAL, "%s", g->notice ? g->msg : friendWhere(p, k));
     rect(304, 301, 297, 1, GOLD, 125);
     if (guard)
         label(309, 314, 0, MUTED, "Guards the bell");
     else
         label(309, 314, 0, CREAM, "A   %s",
-              following(p, k) ? (sleeping ? "Stay home" : "Rest in town") : "Come with me");
-    if (hearts >= 5)
+              !following(p, k) ? "Come with me" : home ? "Rest at home" : k == HARE ? "Rest at the burrow" : "Rest by the bell");
+    if (first)
+        label(309, 346, 0, MUTED, "%s", first);
+    else if (hearts >= 5)
         label(309, 346, 0, CREAM, "X   Play");
+    else if (!stock(p, treat))
+        label(309, 346, 0, CREAM, "X   Where to find %s", k == HARE ? "blooms" : "trout");
     else
         label(309, 346, 0, CREAM, "X   Give %s    %d", item(treat)->name, stock(p, treat));
     label(309, 378, 0, CREAM, "Y   Choose a nickname");

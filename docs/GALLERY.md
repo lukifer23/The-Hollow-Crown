@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [Both ends of the lamp](gallery/bonds.md) | A whistle, nine tricks in motion, one very long pie and the Hare’s feint. |
 | [A place in the book](gallery/binding.md) | A walk past the Three Buckets, notes on the back of a picture and an old promise kept. |
 | [Two cuts in the brass](gallery/link.md) | Two boats on a hill, a chip in a hoof and the beginning of a list. |
 | [The barley is listening](gallery/barley.md) | Reed at the pipe, the shield at the wrong end of the field and two leaps in the snow. |

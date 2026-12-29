@@ -1,4 +1,5 @@
 #include "roadtime.h"
+#include "earnings.h"
 #include "conversations.h"
 #include <stdio.h>
 
@@ -52,6 +53,25 @@ bool gardenHours(const Save *p) {
 static bool doing(const Save *p, int who, int favor) {
     return metNew(p, who) && favorsDone(p, who) == favor;
 }
+// Identity comes from the original meeting. The three later positions
+// belong to one person. A walk takes precedence over garden hours.
+int mateSite(const Save *p, int site) {
+    if (!livesWithYou(p) || (site != GARDEN_MATE && site != INDOOR_MATE && site != WALK_MATE &&
+                             site != JUNIPER + partnerOf(p)))
+        return site;
+    if (outWalking(p))
+        return WALK_MATE;
+    return gardenHours(p) ? GARDEN_MATE : INDOOR_MATE;
+}
+
+int mateArea(const Save *p, int site) {
+    if ((unsigned)site >= SITES)
+        return -1;
+    if (site == WALK_MATE && goodForTwo(p->area) && (p->area != SNOW_FAIR || p->braid))
+        return p->area;
+    return sites[site].area;
+}
+
 bool companyOpen(const Save *p, int site) {
     if (site == WALK_MATE)
         return walkingWithYou(p);
@@ -69,10 +89,8 @@ bool companyOpen(const Save *p, int site) {
         return doing(p, PERRIN_TOO, 0);
     if (site == GREEN_ARCH)
         return partnerOf(p) >= 0;
-    if (site == GARDEN_MATE)
-        return livesWithYou(p) && gardenHours(p) && !outWalking(p);
-    if (site == INDOOR_MATE)
-        return livesWithYou(p) && !gardenHours(p) && !outWalking(p);
+    if (site == GARDEN_MATE || site == INDOOR_MATE)
+        return livesWithYou(p) && mateSite(p, site) == site;
     return true;
 }
 bool companyBlocks(const Save *p, int area, float x, float z, float r) {
@@ -427,12 +445,45 @@ static const char *arch(Game *g) {
     g->sound = BELL;
     return sceneLine(p, 0);
 }
+// Things people can remember without having heard every story in the
+// world. Each one follows a conversation or a walk they took part in.
+static const char *homeAgain(const Save *p, int who) {
+    if (who == JUNIPER_TOO) {
+        if (satAt(p, 0))
+            return "Dilly lent me a very long tin for that river pie. We got as far as the bend. I think the ducks are going to say yes.";
+        if (p->thursday & JUNIPER_CHEER)
+            return "The tablecloth came back from the wash. It's got a little webbed footprint on it. I'm leaving that bit.";
+        if (p->pets & WALKIES)
+            return "Sasha and I have an agreement. I cut the pies. She gets the bits that fall off. I use a very blunt knife.";
+    } else if (who == HOLLIS_TOO) {
+        if (threadHome(p, THE_HUNDREDTH))
+            return "A hundred! You got it there! I've made Nim a map for his day off. It goes round a little pond and comes back to the same bench.";
+        if (satAt(p, 1))
+            return "I drew the view from the mill. See that little cross? That's us, looking back at the way we came.";
+        if (knowsTrick(p, CLAUDE_PET * TRICKS_EACH))
+            return "I've had to draw the kitchen again. That loaf on the windowsill got up and walked away. Morning, Claude.";
+    } else {
+        if (satAt(p, 0))
+            return "Two ducks and a frog. I've written it down now. When you do the frog, you have to wait for the ducks to go quiet.";
+        if (knowsTrick(p, SASHA_PET * TRICKS_EACH + 2))
+            return "I played a note. Sasha sang it back. Len heard us over the bridge and now the sheep are asking for another one.";
+        if (p->pets & ON_SHOULDER)
+            return "Stellum knows the first two notes of my song. Trouble is, he knows them while I'm asleep.";
+    }
+    return NULL;
+}
+
 static const char *housemate(Game *g) {
     Save *p = &g->p;
     int who = partnerOf(p);
-    static const char *const today[NEWCOMERS] = {"There you are! I've been round the garden, and what's ripe is in the pantry. I made you a pie, too. It's got a lid AND a floor. Here, take it with you.",
-                                                 "I did the garden! I found it first time. What's ripe is in the pantry. And I found this on the way back. It's tea. I think. I drew it.",
-                                                 "I did the garden. I played to the seedlings. They leaned in! What's ripe is in the pantry. And I found 3 coins in the horn. They're yours."};
+    static const char *const today[NEWCOMERS] = {
+        "There you are! I ate my trout supper in the garden. I've put yours in a pie. It's got a lid AND a floor. Here, take it with you.",
+        "I found this on the way back from the garden. Sun tea. I drew the sun on the lid so I'd know which end was up.",
+        "I played to the garden. The seedlings leaned in! I found three coins in the horn. They're yours."};
+    static const char *const later[NEWCOMERS] = {
+        "No room for a trout supper? I'll keep it warm. Come back today when you've made room for one.",
+        "That's a full bag of sun tea. Make room for a cup and ask again today. I'll draw you a map of where I've put it.",
+        "You need room for three coins. I'll keep them in the horn for you today. I must remember not to blow."};
     static const char *const chat[NEWCOMERS][4] = {
         {"I've named the oven. It's called Gerald. Gerald runs hot.", "I put your socks away. In a drawer. Not in a pie. I'd like that written down.",
          "How was it out there? Did you eat? What did you eat? Was it round?", "I'm inventing a pie you can wear. It's going well. It's going down my back."},
@@ -441,16 +492,28 @@ static const char *housemate(Game *g) {
         {"The frog has the loft. I said it was all right. He's paid up until spring.", "I've written a tune about you. It's got a sword noise in it. That's a spoon.",
          "I've been practicing quietly. Nobody's complained since the window broke.", "It's nice, isn't it? When it's quiet, and you know it isn't going to stay that way."}};
     if (!(p->company & GIFT_TODAY)) {
-        bool gave = who == 0 ? changeStock(p, SUPPER, 1) : who == 1 ? changeStock(p, SUN_TEA, 1) : true;
-        if (who == 2)
-            giveCoins(g, 3);
-        p->company |= GIFT_TODAY;
-        g->save = 1;
-        g->sound = CHIME;
-        return gave ? today[who] : "I did the garden! I had something for you, too, but look at that bag. There isn't room for a crumb. I'll have it. Mmf.";
+        bool fits = who == PERRIN_TOO ? fitsPurse(p, 3) : changeStock(p, who == JUNIPER_TOO ? SUPPER : SUN_TEA, 1);
+        if (fits) {
+            if (who == PERRIN_TOO)
+                giveCoins(g, 3);
+            p->company |= GIFT_TODAY;
+            g->save = 1;
+            g->sound = CHIME;
+            return today[who];
+        }
+        // A full bag mustn't eat the gift or silence the rest of the conversation.
+        if (!(g->company.chat & 1)) {
+            g->company.chat++;
+            g->sound = UI;
+            return later[who];
+        }
     }
     g->sound = UI;
-    return chat[who][(p->sunrises + g->company.chat++) % COUNT(chat[who])];
+    const char *memory = homeAgain(p, who);
+    unsigned turn = g->company.chat++;
+    if (memory && turn % (COUNT(chat[who]) + 1) == 0)
+        return memory;
+    return chat[who][(p->sunrises + turn) % COUNT(chat[who])];
 }
 const char *companyVisit(Game *g, int site) {
     if (site >= JUNIPER && site < JUNIPER + NEWCOMERS) {

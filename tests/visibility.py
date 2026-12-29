@@ -66,7 +66,7 @@ compare("emberfall", ("warmDoor emberfall forgeLit standingBridge skySeam levelB
 compare("underdeep", ("knittedLid hushwater darkLake firstGlow blueLake thePillow newGap unlitLine dimlingHop wakerAwake snufferPuff "
                       "bigDim smallDim").split())
 compare("glasscoast", ("glassCoast patientGull tideTurning lowTide caveMouth tideCaves doorRaft starDoor observatory turnedMirror sixChairs "
-                       "lookLine bottlerSkid glimmer tallMirror calmMirror").split())
+                       "lookLine bottlerSkid glimmer tallMirror calmMirror learnStill learnBrave learnKind returnCoin wiseRock").split())
 compare("kingsrest", ("kingsRestQuay quayCat posy warmPipe cityClock palaceDoor palaceHall palaceClerk theVoice sunLoft bigRing sunComesIn curtainDown "
                       "emptyThrone stripeOfSun armoryLine tinGuard mothlight emptyArmor standingStill offDuty").split())
 compare("meeting", ("doorByTheCurtain roundRoom winterLine snowling flurry badWinter snowdrops rimeOnTheQuay sedgeInTown yaraInTown marramInTown nodInTown "
@@ -107,8 +107,8 @@ compare("warmrock", "myBestHandwriting mindThePaving warmAsToast tailPlease thre
 compare("postroads", "whoAreTheLampsFor thereIsAKettle theFastOnes waxAndStamp notMuchOfIt aCrinkle asFarAsTheLight aBiggerBasket theyAllFit somebodyLitTheirs".split())
 compare("hereicome", "somethingLoud everybodyCame theDarkBit justEyes shhh doYouKnowWhatElse sayItWithUs hereICome everythingThereIs joinThemUp whatsItCalled theOnesThatAreUs".split())
 compare("crosswinds", "bothFeetOffTheGround theTailOfTheKite bestSoFar threadTheNeedle acrossTheWind ourFirstTime aRedBow catchTheString holdOnTight theQuietWay redSails insideTheCloud theKiteKeeper readingMusic theWayHome oneMoreNote laundryChute letGo sunOnAString".split())
-compare("smallcircus", "trickTin highPaw bigHoop theHoop afterTheShow".split())
-compare("roost", "markedInChalk holdThePost blueSlates firstMorning aHighDoor sixBeds parcelPost roomToLand addressedToHim theLittleBell noDeliveries aLightOutside anotherKey theSchoolBell flyingWithNan sixLittleLights homeWithNan keysInTheMorning upByTheLoom nearTheStars roundTheCorner firstWater alreadyWatered notJustYet".split())
+compare("smallcircus", "trickTin highPaw bigHoop theHoop afterTheShow bookBow hungByToes waggle bookLoaf aLongBlink highFive offerPaw tummy aVeryLoudDog yardStory".split())
+compare("roost", "markedInChalk holdThePost blueSlates firstMorning aHighDoor sixBeds parcelPost roomToLand addressedToHim theLittleBell noDeliveries aLightOutside anotherKey theSchoolBell flyingWithNan sixLittleLights homeWithNan keysInTheMorning upByTheLoom nearTheStars roundTheCorner firstWater alreadyWatered notJustYet oneMorePie oneForDilly frontRow wheelsForTor twoDoorKeys twoHats threeOutWalking longTin bothHatsBack homeForPie riverPie".split())
 
 compare("nightpost", "sixReplies theOtherWay nightInstructions overTheFerry togetherOnTheStep snaplock underTheWing theBrassGuard oneTicket underTheHandle theHoods signalInTheDark aSmallHand throughTheStairs aFalseDive inTheirHands downToTheWater inTheMorning lastLine everyWindow byReturn aCopyForJoss theOtherSide".split())
 compare("casebook", "backInBrindlewick blueAwning washingInk wetFootprints sugarMold oneOnAStick aWetPocket practiceLine chalkStep highGuard falseTap secondStroke inkStaysDry chairsForThree noAccusations missingTooth roomForTor travellingRiver lookingOver bothBridges".split())
@@ -120,7 +120,7 @@ compare("yard", ("onTheWestSide dotNeedsAHand followTheOwl theLittleYard halfALa
                  "stopTheDrill firstCarving theRail chooseACrossing littleLesson antlersUp hornsDown stopTheStag practiceBlade "
                  "oneDone oneStamp splitLesson bigEars firstCut catchTheHare quickTouch twoDone twoStamps bothLesson twoGuards "
                  "twoCharges lastWatch overToDot takeMyPlace backToBack lastDone theBigBell takeTheWeight bothRopes howToCross "
-                 "moonBoards sunBoards lookingBack namesInWood outToBrock").split())
+                 "moonBoards sunBoards lookingBack namesInWood outToBrock keepTheLight carryTheFlame steadyHands oneMoreStep dotWasHere cleanBoots theFarShield aFalseCut callOfGuard wickStillLit handsAroundIt").split())
 
 compare("pockets", ("findMyTail threeLooseStrands notYetWool lookingForPockets findersTogether sashaKnows aLooseEnd "
                     "whatItCosts firstCross middleThread lastKnot bitsOfStuffing aSquarePrint beyondTheCastle "
@@ -214,7 +214,7 @@ compare("hinges", ("crateByRoad", "otherCrate", "atThePress", "straightHome", "l
 compare("shutters", ("coldSupper", "byTheThumb", "scarletArch", "goldThread", "threeNotches",
                      "byTheWall", "woodenRack", "highLight", "threeChairs", "hotOne"))
 compare("gatewatch", ("brassRing", "splitPlate", "twiceRound", "firstSafe", "westLight", "lampBetween"))
-compare("lamp", ("onMyWayToAndarna", "whoIsReed", "longEars", "sameBank", "named"))
+compare("lamp", ("onMyWayToAndarna", "whoIsReed", "longEars", "sameBank", "named", "oneForLen", "reedNotes", "backAtBurrow"))
 compare("lampglass", ("byMarn", "hettiesTurn", "twoAddresses", "boxSeat", "glowHome", "holdingLight", "aThirdClick"))
 compare("nightride", ("workShield", "oldHouse", "lateBench", "changedMind"))
 compare("turnglass", ("postBySupper", "westApproach", "thePointer", "gooseLine", "lastBellPrint", "coveredWay",

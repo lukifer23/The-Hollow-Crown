@@ -17,6 +17,8 @@ bool folkMet(const Save *p, int k) {
     const FolkPage *f = everybody + k;
     if (bit(p->folkMet, k))
         return true;
+    if ((unsigned)(f->site - JUNIPER) < NEWCOMERS && metNew(p, f->site - JUNIPER))
+        return true;
     switch (f->site) {
     case JEMIMA_CART:
         return p->wheel & MET_JEMIMA;
@@ -106,7 +108,10 @@ bool folkMet(const Save *p, int k) {
 bool folkKnown(const Save *p, int k) {
     if ((unsigned)k >= FOLK_PAGES)
         return false;
-    return bit(p->folkKnown, k) || (folkMet(p, k) && storiesAsked(p, everybody[k].site));
+    int site = everybody[k].site;
+    if ((unsigned)(site - JUNIPER) < NEWCOMERS && favorsDone(p, site - JUNIPER) == FAVORS)
+        return true;
+    return bit(p->folkKnown, k) || (folkMet(p, k) && storiesAsked(p, site));
 }
 bool folkTalker(int k) {
     if ((unsigned)k >= FOLK_PAGES)
@@ -137,7 +142,7 @@ int folkSite(const Save *p, int k) {
                  : home >= RUSTY && home <= SLEET ? KIND_RUSTY + home - RUSTY : -1;
     if (dragon >= 0 && kindSiteOpen(p, KIND_SIT + dragon))
         return KIND_SIT + dragon;
-    return home;
+    return mateSite(p, home);
 }
 // Somebody new, for the needle: here first, then the next door along.
 int nextFolk(const Save *p) {

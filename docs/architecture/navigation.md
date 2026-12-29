@@ -18,6 +18,26 @@ A manual request for lights can draw one companion's attention to a nearby, unob
 
 For an unusual interior, [mapExit](../../src/render/plans.c) names the actual site. Its map position anchors the exit mark and the text describes that route. Compare the ordinary walking transition against both. [The rendering checks](../../tests/faces.py) check that six corrected marks appear at the exits.
 
+## A friend in three places
+
+Keep the identity that made the introduction. Resolve the location when asked.
+
+* [mateSite and mateArea](../../src/game/housemate.c) handle the original stall, the kitchen garden, indoors and a walk. The walk wins over the clock. A moving address can leave Brindlewick, so use its current area. [Lost things](../../tests/threads.c), a [page about a person](../../tests/everybody.c), [the fair](../../tests/thursday.c), [two conversations after the ending](../../tests/news.c) and the world map must agree. Preserve the original character’s one-time claims.
+* [friendPlace](../../src/game/friends.c) distinguishes home, bed, waiting outside, traveling, guarding the bell and resting before the deed. The [portrait](../../src/render/friends.c) is drawn in a furnished room. Only that picture borrows the room. Restore the traveler before drawing labels. In Notes use the invitation, hearts, daily actions, lessons and tricks the traveler actually has. Up, Down or Back clears the pose. Reading can add time to the journey log. It must never teach, pay, move or write.
+* Notes and navigation are separate. Friends can request a story, an introduction or a reunion. [Finders](../../tests/pockets.c) can choose a helper for that walk, including nobody. Asking for a light may get a local response. No hidden clue is required to understand the ordinary instruction.
+
+| Friend | Follow from a new traveler and revisit | Tests and limits |
+|---|---|---|
+| Reed | Len at work, a flower, the lantern, collar, nickname, treat, call or rest. Check the same rabbit by the pipes or in a basket. | [Lamp](../../tests/friends.c) · [First clues and attention](../../tests/pets.c) · [Pipes](../../tests/watchchecks.c) |
+| Cinder | The egg and both answers at the bell. Hear the little voice again. Check the belfry, the nest, waiting and travel, including a grown bellwing. | [Verses, rest, mana and healing](../../tests/friends.c) · [Hear a request for light](../../tests/pets.c) |
+| Sasha | Yard, bowl, lead, a search, a walk in company, the return to the gate. Leave the dog at home for the other run. | [Paws and calls](../../tests/pets.c) · [Gusts and catches](../../tests/thursday.c) · [Friends and frogs](../../tests/neighbors.c) |
+| Claude and Stellum | Find sun or hearth and the brush, then the perch and nut jar. Check shoulder, dismount, home and the three tins. Claude stays home. | [Day and night](../../tests/pets.c) · [Nine poses and no second payment](../../tests/together.c) |
+| Andarna | Follow the first open road to a blue flag. Return to the rock between lessons, with an empty or full purse and after Continue. | [Glass Coast](../../tests/coast.c) · [Coins and practice](../../tests/pets.c) |
+| Pockets and walking companions | Keep each dye, ask for a guide or go alone, try a housemate on a walk, then change the job or reload. | [Finder groups](../../tests/pockets.c) · [Six places for two](../../tests/together.c) |
+| Rowan and Rime | Revisit the first ride and flight. Check landing, a busy approach, time at the roost and the last letters. | [On the ground](../../tests/hedges.c) · [Kite and cloud](../../tests/crosswinds.c) · [Night escort](../../tests/nightpost.c) |
+
+Check wearable pieces in the [wardrobe](../../src/game/finery.c), on the actual model and after [reload](../../tests/save_matrix.c). Use the [film](../gallery/bonds.md) for motion and [the open questions](../PLAYTESTING.md#two-hats) for unaided discovery. A scripted route can include a direction its author already knows. A sound event or ALSA open does not establish what a person heard.
+
 ## Check a detour
 
 * The [controller walk](../../tests/detour.c) reads about Reed while still following Orrin. It follows the needle over a pass, asks for help, retrieves an old interest and brings two flowers to the lantern. The [field notes](../../src/game/handbook.c) keep commands available in Pause.

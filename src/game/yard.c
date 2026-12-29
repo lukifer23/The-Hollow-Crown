@@ -20,7 +20,7 @@ static const Chapter trialPages[] = {
      "Go past the practice floor, to the big bell. Take one handle."},
     {0, {0, -1, "Both ends home"},
      "Dot and I rang the bell for two. Nobody has to take the whole weight alone.",
-     "Go back for a different route. Talla left a fitting for Sunsteel by the west wall."}
+     "Try the last crossing with the lamp lit. Press Y at the lesson. Find Talla's fitting on the west wall."}
 };
 bool yardOpen(const Save *p) {
     return (p->hold & OWL_BADGE) != 0;
@@ -218,7 +218,7 @@ void yardResult(Game *g, bool won) {
 static void beginTrial(Game *g) {
     Yard *y = &g->yard;
     *y = (Yard){.mode = YARD_FLOOR, .round = y->round, .bout = y->bout, .fit = y->fit,
-                .sample = y->sample, .tile = {1,3}, .stick = true};
+                .sample = y->sample, .tile = {1,3}, .stick = true, .lit = y->lit};
     if (y->bout)
         startBout(y);
     g->sound = TONE_MIDDLE;
@@ -226,6 +226,7 @@ static void beginTrial(Game *g) {
 static void choose(Game *g, bool bout) {
     g->yard.mode = YARD_BRIEF;
     g->yard.bout = bout;
+    g->yard.lit = false;
     g->yard.time = 0;
     g->sound = FOOT;
 }
@@ -261,6 +262,14 @@ int yardStep(int round, int a, int b, int step) {
         return -SAY_SUN;
     return next;
 }
+// Changing hands without moving a boot doesn't shift the weight.
+// Dot can brace the pole for a third step. Both paths work unassisted.
+static int sameEnd(const Yard *y) {
+    return y->active ? -y->load : y->load;
+}
+bool needsHand(const Yard *y) {
+    return y->lit && sameEnd(y) == 2 && !y->brace;
+}
 static void crossBridge(Game *g, Cmd c) {
     Yard *y = &g->yard;
     if (c.hit & X) {
@@ -279,6 +288,13 @@ static void crossBridge(Game *g, Cmd c) {
         g->sound = y->active ? TONE_HIGH : TONE_LOW;
         return;
     }
+    if ((c.hit & A) && needsHand(y)) {
+        y->brace = y->helped = true;
+        y->message = SAY_BRACE;
+        y->timeout = 115;
+        g->sound = TONE_MIDDLE;
+        return;
+    }
     int step = c.hit & LEFT ? -1 : c.hit & RIGHT ? 1 : c.hit & UP ? 5 : c.hit & DOWN ? -5 : 0;
     if (fabsf(c.x) < .37f && fabsf(c.z) < .37f)
         y->stick = false;
@@ -295,6 +311,17 @@ static void crossBridge(Game *g, Cmd c) {
         y->timeout = 144;
         g->sound = WEIGHT;
         return;
+    }
+    if (y->lit) {
+        if (sameEnd(y) >= 3 || needsHand(y)) {
+            y->message = SAY_WEIGHT;
+            y->timeout = 144;
+            g->sound = WEIGHT;
+            return;
+        }
+        int load = sameEnd(y) > 0 ? sameEnd(y) + 1 : 1;
+        y->load = y->active ? -load : load;
+        y->brace = false;
     }
     if (y->turns < 9999)
         ++y->turns;
@@ -386,6 +413,10 @@ void yardInput(Game *g, Cmd c) {
     case YARD_BRIEF:
         if (h & A)
             beginTrial(g);
+        else if ((h & Y) && y->round == 2 && !y->sample) {
+            y->lit = !y->lit;
+            g->sound = y->lit ? TONE_HIGH : TONE_LOW;
+        }
         break;
     case YARD_RESULT:
         if (h & X)

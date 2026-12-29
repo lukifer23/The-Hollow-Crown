@@ -4,6 +4,8 @@ Use [the device table](TEKKO.md#what-each-unit-ran) for provenance. These are sc
 
 ## Comparable baselines
 
+[1.84 on the second Tekko](archive/releases/1.84.md#handhelds). Lamp on 1.77 and 1.84 had the same 817 play inputs in Hearthvale, 111 and 110 frames over 30 ms and different geometry. Across five routes 2,541 of the 2,871 late play intervals were in Hearthvale. The four stalls above 60 ms were transitions. Keep map construction separate from durable writes in the next comparison.
+
 [1.83 on the second Tekko](archive/releases/1.83.md#handhelds). On Ride, 231 of 1,396 play intervals in Hearthvale exceeded 30 ms. A single 203 ms transition included 187 ms of file sync. See the per-write trace before comparing it to the earlier directory waits.
 
 [1.79 on the second Tekko](archive/releases/1.79.md#handhelds). On Evening In, 418 of 1,725 Hearthvale play intervals exceeded 30 ms. None of the 300 in the Snug did. On Warm Brick, 119 of the 141 late play intervals were in Hearthvale. Peak transition 59.36 ms across the two recordings. All 344 saves finished, the slowest in 41.22 ms. These different routes still point to a busy outdoor scene. Keep the matched villager comparison and longer storage samples.

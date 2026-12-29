@@ -1,7 +1,9 @@
 #include "compass.h"
 #include "memories.h"
 #include "room.h"
+#include "friends.h"
 #include "hoofbeat.h"
+#include <string.h>
 
 bool adopted(const Save *p, int kind) {
     return (p->flags & (kind == HARE ? REED : HATCH)) != 0;
@@ -11,6 +13,74 @@ bool watchesTown(const Save *p) {
 }
 bool following(const Save *p, int kind) {
     return adopted(p, kind) && !(p->resting & (1 << kind)) && (kind != BELLWING || !watchesTown(p));
+}
+FriendPlace friendPlace(const Save *p, int k) {
+    if (!adopted(p, k))
+        return NOT_INTRODUCED;
+    if (k == BELLWING && watchesTown(p))
+        return GUARDING_BELL;
+    if (p->area == HOME && placedAt(p, k == HARE ? HARE_BASKET : WING_NEST))
+        return PET_IN_BED;
+    if (!following(p, k)) {
+        if (p->flags & DEED)
+            return PET_AT_HOME;
+        return k == HARE ? PET_AT_BURROW : PET_AT_BELL;
+    }
+    // Reed fits through the Gap. A bellwing can keep up with a raft.
+    if (outside(p->area) || p->area == HOME || p->area == INN ||
+        (k == HARE && p->area == TOOTH_GAP) || p->area == SCHOOLROOM ||
+        (p->area == SNOW_FAIR && p->braid) || (k == BELLWING && p->area == KINGS_REST))
+        return PET_WITH_YOU;
+    return PET_WAITING;
+}
+
+const char *friendWhere(const Save *p, int k) {
+    switch (friendPlace(p, k)) {
+    case GUARDING_BELL: return "Guarding the bell";
+    case PET_IN_BED:    return k == HARE ? "In the basket" : "In the nest";
+    case PET_AT_HOME:   return "At the cottage";
+    case PET_AT_BURROW: return "Back at the burrow";
+    case PET_AT_BELL:   return "By the village bell";
+    case PET_WITH_YOU:  return "Traveling together";
+    case PET_WAITING:   return "Waiting outside";
+    default:            return "";
+    }
+}
+
+const char *friendDetail(const Save *p, int k) {
+    bool reed = k == HARE;
+    switch (friendPlace(p, k)) {
+    case GUARDING_BELL: return "Restores health near the bell.";
+    case PET_IN_BED:    return following(p, k) ? "Coming with you when you go out." : "Staying here when you go out.";
+    case PET_AT_BURROW: return "One ear out, listening for you.";
+    case PET_AT_BELL:   return "Keeping an eye on the bell rope.";
+    case PET_AT_HOME:   return reed ? "All four paws tucked in." : "Resting those wings at home.";
+    default:
+        if (!bond(p, k))
+            return "Give a treat to earn a heart.";
+        return reed ? "Helps you catch your breath." : "Speeds up mana recovery.";
+    }
+}
+
+// Keep the same reach as before, including a packed treat for somebody
+// following the traveler through a place they cannot enter themselves.
+const char *beforeTreat(const Save *p, int k) {
+    if (k == BELLWING && watchesTown(p))
+        return p->area == FIELD && dist(p->x + 3, p->z - 1) <= 20 ? NULL : "Visit the village bell";
+    return following(p, k) || p->area == HOME ? NULL : "Call your friend first";
+}
+
+const char *lenWithBloom(const Game *g) {
+    const char *where = g->p.area == FIELD ? stationName(g, SHEPHERD) : NULL;
+    if (where && !strcmp(where, "The west pasture"))
+        return "Take a starbloom to Len in the west pasture. Look for a green hat.";
+    if (where && !strcmp(where, "At the riverbank"))
+        return "Take a starbloom to Len on the riverbank, west of the bridge.";
+    if (where && !strcmp(where, "At the sheepfold"))
+        return "Take a starbloom to Len at the sheepfold, west of the bridge.";
+    if (where && !strcmp(where, "Counting the flock"))
+        return "Len is counting sheep west of the bridge. Bring a starbloom.";
+    return "Take a starbloom to Len in Hearthvale. Follow the needle to the green hat.";
 }
 int bond(const Save *p, int kind) {
     return kind == HARE ? p->rabbitBond : p->drakeBond;
@@ -93,13 +163,133 @@ bool validFriendTrail(const Save *p) {
     }
 }
 
+bool friendKnown(const Save *p, int row) {
+    if ((unsigned)row < PETS)
+        return adopted(p, row);
+    return row >= FIRST_LODGER && row < FRIEND_PAGES && metPet(p, row - FIRST_LODGER);
+}
+
+// The back of a portrait is a page in a book. No changes to the
+// animal at home, the trick tin, the player's target or their save.
+// hint 1 is the first reading, 2..4 remember the last trick shown.
+int trickOnPage(const Game *g) {
+    int pet = g->row - FIRST_LODGER;
+    if (g->page != BOOK || g->bookTab != FRIENDS || (unsigned)pet >= HOUSE_PETS ||
+        g->hint < 2 || g->hint >= 2 + TRICKS_EACH)
+        return -1;
+    int k = pet * TRICKS_EACH + g->hint - 2;
+    return knowsTrick(&g->p, k) ? k : -1;
+}
+int nextOnPage(const Game *g) {
+    int pet = g->row - FIRST_LODGER;
+    if ((unsigned)pet >= HOUSE_PETS)
+        return -1;
+    int last = trickOnPage(g);
+    for (int i = 1; i <= TRICKS_EACH; i++) {
+        int k = pet * TRICKS_EACH + (last + i) % TRICKS_EACH;
+        if (knowsTrick(&g->p, k))
+            return k;
+    }
+    return -1;
+}
+
+static FriendNote travelingNote(const Save *p, int k) {
+    bool reed = k == HARE;
+    FriendPlace place = friendPlace(p, k);
+    const char *title = friendWhere(p, k);
+    if (place == GUARDING_BELL)
+        return (FriendNote){title, "The little bellwing chose the belfry. Brindlewick is warmer for it.",
+                           "Visit the bell to heal and fill your mana. Bring a river trout."};
+    const char *memory = reed ? "The bell on that brass collar fits in the hollow of a hand."
+                       : cinderGrown(p) ? "The voice is still the same. The wings take up a whole road."
+                                        : "Once, that song came from inside an egg in the Vault.";
+    const char *next;
+    if (!following(p, k))
+        next = place == PET_IN_BED ? "Press A on the portrait to travel together again outside."
+                                   : "Press A on the portrait to call your friend back to you.";
+    else if (place == PET_IN_BED)
+        next = "Let sleeping friends lie. Go outside together when you leave.";
+    else if (place == PET_WAITING)
+        next = "Go outside to meet again. Your hearts still help while you are apart.";
+    else if (bond(p, k) < 5)
+        next = reed ? "Offer a starbloom with X on the portrait. Hearts help you catch your breath."
+                    : "Offer a river trout with X on the portrait. Hearts help your mana return.";
+    else
+        next = reed ? "Catch your breath faster together. Try X on the portrait for a leap."
+                    : "Recover mana faster together. Try X on the portrait for a song.";
+    return (FriendNote){title, memory, next};
+}
+
+FriendNote friendNote(const Save *p, int row) {
+    if (!friendKnown(p, row))
+        return (FriendNote){0};
+    if (row < PETS)
+        return travelingNote(p, row);
+    int pet = row - FIRST_LODGER;
+    if (pet == ANDARNA_PET) {
+        switch (lessonsLearned(p)) {
+        case 0:
+            return (FriendNote){"Still", "A tiny dragon on a sunny rock. She has been still since breakfast.",
+                               "Stand beside her rock. Let go of the controls for five seconds."};
+        case 1:
+            return (FriendNote){"Brave", "You learned to be still. Now she wants you to puff up your beard.",
+                               "No beard? Press Y to jump three times beside her rock."};
+        case 2:
+            return (FriendNote){"Kind", "Still, then brave. One last lesson on the Glass Coast.",
+                               "Talk to her with a coin. If your purse is empty, ask her for one."};
+        default:
+            return (FriendNote){"Still, brave, kind", "You learned all three things. A very small beard is very proud.",
+                               "Visit her on the Glass Coast for a few words of wisdom."};
+        }
+    }
+    static const char *const hello[] = {
+        "Say hello up in the tree. Offer a nut from the jar by the window.",
+        "Say hello in the big room. Take the brush to that lovely flat face.",
+        "Say hello in the yard. Fill the bowl by the back door."};
+    static const char *const gift[] = {
+        "You said hello. Try the nut jar by the window.",
+        "You said hello. Try the brush in the big room.",
+        "You said hello. Try filling the bowl in the yard."};
+    static const char *const call[] = {
+        "A foot takes the nut. Nobody offers to clean up the crumbs.",
+        "A brushful of fluff. You could almost make another cat.",
+        "She polishes the empty bowl all the way across the yard."};
+    if (petBond(p, pet) < BEST_OF_FRIENDS) {
+        bool spoke = p->pets & ((unsigned)CUDDLED << pet);
+        bool treated = p->pets & ((unsigned)TREATED << pet);
+        const char *next = spoke && treated ? "Two hearts today. Come back after dawn for more."
+                         : treated ? "One more heart today. Go over and say hello with A."
+                                   : "One heart for each, once a day. Four make best friends.";
+        return (FriendNote){"Today at home", treated ? call[pet] : spoke ? gift[pet] : hello[pet], next};
+    }
+    if (pet == STELLUM_PET)
+        return (FriendNote){"Best friends", p->pets & ON_SHOULDER
+                               ? "Press A at Step up in the big room to leave him on his perch."
+                               : "Press A at Step up in the big room. Mind the claws on your shoulder.",
+                           "His trick tin is by the perch. He thinks he is teaching you."};
+    if (pet == CLAUDE_PET)
+        return (FriendNote){"Best friends", "He follows the sun by day and the fire by night. Both are warm.",
+                           "Find his trick tin in the big room. He may agree to be a loaf."};
+    return (FriendNote){"Best friends", p->pets & WALKIES
+                           ? "Press A at the lead by the yard door to let her off at home."
+                           : "Press A at the lead by the yard door to take her for a walk.",
+                       "Her trick tin is in the yard. It smells of paws and biscuits."};
+}
+
 void handleFriends(Game *g, Cmd c) {
     unsigned h = c.hit;
     if (g->page == NAMING) {
         editName(g, h);
         return;
     }
+    if (h & START && friendKnown(&g->p, g->row)) {
+        g->hint = !g->hint;
+        g->sound = RUSTLE;
+        g->notice = g->respond = 0;
+        return;
+    }
     if (h & (UP | DOWN)) {
+        g->hint = 0;
         static const int order[FRIEND_PAGES] = {HARE, BELLWING, FIRST_LODGER, FIRST_LODGER + 1, FIRST_LODGER + 2, FIRST_LODGER + 3, PETS};
         int at = 0;
         while (at < FRIEND_PAGES - 1 && order[at] != g->row)
@@ -111,6 +301,15 @@ void handleFriends(Game *g, Cmd c) {
     }
     Save *p = &g->p;
     int k = g->row;
+    if (g->hint) {
+        int trick = nextOnPage(g);
+        if (trick >= 0 && (h & X)) {
+            g->hint = 2 + trick % TRICKS_EACH;
+            g->respond = 180;
+            g->sound = k == FIRST_LODGER + STELLUM_PET ? SQUAWK : k == FIRST_LODGER + CLAUDE_PET ? PURR : WOOF;
+        }
+        return;
+    }
     if (k == PETS) {
         if (h & A)
             openAlbum(g);
@@ -160,13 +359,16 @@ void handleFriends(Game *g, Cmd c) {
     bool guard = k == BELLWING && watchesTown(p);
     if (h & A) {
         if (guard) {
-            note(g, "Cinder guards Brindlewick");
+            note(g, "The bell needs a guard");
             return;
         }
         p->resting ^= 1 << k;
         g->save = 1;
         g->sound = BELL;
-        note(g, following(p, k) ? "Ready to explore" : "Resting in Hearthvale");
+        if (friendPlace(p, k) == PET_IN_BED)
+            note(g, following(p, k) ? "Coming along outside" : "Staying home");
+        else
+            note(g, friendWhere(p, k));
         return;
     }
     if (h & SHOT && k == BELLWING && p->hop & STOOD_TALL) { // Big or little, whenever they like
@@ -176,12 +378,9 @@ void handleFriends(Game *g, Cmd c) {
         return;
     }
     if (h & X) {
-        if (guard && (p->area != FIELD || dist(p->x + 3, p->z - 1) > 20)) {
-            note(g, "Visit the bell to give a treat");
-            return;
-        }
-        if (!guard && !following(p, k) && p->area != HOME) {
-            note(g, "Call your friend first");
+        const char *first = beforeTreat(p, k);
+        if (first) {
+            note(g, first);
             return;
         }
         int *level = k == HARE ? &p->rabbitBond : &p->drakeBond;
@@ -196,7 +395,8 @@ void handleFriends(Game *g, Cmd c) {
             g->save = 1;
             note(g, "A favorite treat!  +1 heart");
         } else
-            note(g, k == HARE ? "Find a blue starbloom" : "Catch a river trout");
+            note(g, k == BELLWING ? "Fish in Brindlewick" :
+                    p->picked == 15 ? "Wait till dawn with Marn" : "Blue blooms in Hearthvale");
     }
 }
 
@@ -408,33 +608,28 @@ void follow(Game *g) {
     remember(a, origin);
     for (int k = 0; k < PETS; k++) {
         Buddy *b = &a->pet[k];
-        bool resting = adopted(p, k) && !following(p, k);
-        if (k == BELLWING && watchesTown(p)) {
+        FriendPlace place = friendPlace(p, k);
+        if (place == GUARDING_BELL) {
             *b = (Buddy){.active = p->area == FIELD,
                          .x = -3,
                          .z = -1.11,
                          .yaw = PI + .5f * sinf(g->tick * .015f)};
-        } else if (adopted(p, k) && p->area == HOME &&
-                   placedAt(p, k == HARE ? HARE_BASKET : WING_NEST)) {
+        } else if (place == PET_IN_BED) {
             // The stationary pet belongs to the furniture. Its follower
             // resumes on walkable ground outside unless asked to stay.
             *b = (Buddy){0};
-        } else if (resting && p->area == HOME) {
+        } else if (place == PET_AT_HOME && p->area == HOME) {
             *b = (Buddy){.active = true,
                          .settled = 1,
                          .x = k == HARE ? -2.66f : 2.88f,
                          .z = -1.42f,
                          .yaw = PI - .271f};
-        } else if (resting && p->area == FIELD && !(p->flags & DEED)) {
+        } else if ((place == PET_AT_BURROW || place == PET_AT_BELL) && p->area == FIELD) {
             *b = (Buddy){.active = true,
                          .x = k == HARE ? sites[BURROW].x : -3,
                          .z = k == HARE ? sites[BURROW].z : -1.11,
                          .yaw = PI};
-        } else if (following(p, k) && (outside(p->area) || p->area == HOME || p->area == INN ||
-                                       (k == HARE && p->area == TOOTH_GAP) ||
-                                       p->area == SCHOOLROOM || (p->area == SNOW_FAIR && p->braid) ||
-                                       // A bellwing can follow the raft over the water. The palace is still indoors.
-                                       (k == BELLWING && p->area == KINGS_REST))) {
+        } else if (place == PET_WITH_YOU) {
             walkWith(g, a, k, origin);
         } else
             b->active = false;

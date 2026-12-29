@@ -16,7 +16,8 @@ enum { GRID_CELLS = 25, YARD_ROUNDS = 3 };
 enum {
     SAY_NONE, SAY_OFF, SAY_MOON, SAY_SUN, SAY_TOGETHER, SAY_STAND, SAY_LATE,
     SAY_BLOCK, SAY_PARRY, SAY_SPENT, SAY_DODGE, SAY_HIT, SAY_OTHER, SAY_SWAP,
-    SAY_DEFLECT, SAY_CLOSER, SAY_WAIT, SAY_TURN, SAY_SHORT
+    SAY_DEFLECT, SAY_CLOSER, SAY_WAIT, SAY_TURN, SAY_SHORT,
+    SAY_WEIGHT, SAY_BRACE, SAY_LIGHT, SAY_EARLY, SAY_LOST, SAY_BRIGHT
 };
 
 typedef struct {
@@ -34,6 +35,10 @@ typedef struct {
     float x, z, face, dx, dz, dotX, dotZ, stride, pace;
     int guard, lapse, dash, tired, swing, cool, stun, safe, lives, partners, buffer;
     bool blocking, traded;
+    // Dot's lit crossing is a choice at the rail. Only the original
+    // trial stamps travel home. No extra credit for carrying a flame.
+    bool lit, protect, brace, helped;
+    int load; // Steps on the same handle. Positive for you, negative for Dot.
     YardRival rival[SPARRING_PARTS];
 } Yard;
 
@@ -48,3 +53,7 @@ char yardTile(int round, int cell);
 int yardStep(int round, int a, int b, int step);
 int yardGoal(int a, int b);
 void startBout(Yard *y);
+float lampSide(const Yard *y);
+bool coversLamp(const Yard *y);
+bool catchTheWick(const Yard *y);
+bool needsHand(const Yard *y);

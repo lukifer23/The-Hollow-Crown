@@ -262,6 +262,28 @@ void frontRow(const Game *g, float x, float z, float yaw) {
                 limb(hub, p, .018f, .018f, 3, CREAMY);
         }
     }
+    // Both wheels share the axle. The blanket rests across the
+    // footboard. Tor keeps the three party ribbons away from the rim.
+    limb((V){x-.45f*c,y+.46f,z+.45f*s},(V){x+.45f*c,y+.46f,z-.45f*s},.045f,.045f,6,TIMBER);
+    for (int k=-1;k<=1;k+=2)
+        limb((V){x+.28f*c*k,y+.45f,z-.28f*s*k},
+             (V){x+.28f*c*k+.48f*s,y+.19f,z-.28f*s*k+.48f*c},.03f,.03f,5,TIMBER);
+    limb((V){x-.31f*c+.48f*s,y+.19f,z+.31f*s+.48f*c},
+         (V){x+.31f*c+.48f*s,y+.19f,z-.31f*s+.48f*c},.084f,.084f,6,PALETIMBER);
+    if (celebrating(g)) {
+        float t=g->poseTime*DT;
+        for (int k=0;k<3;++k) {
+            float dx=k==2?.33f:-.32f;
+            V a={x+dx*c-.31f*s,y+1.17f-.095f*(k==1),z-dx*s-.31f*c};
+            for (int i=0;i<4;++i) {
+                V b={a.x-.175f,a.y+.046f*sinf(t*4-i+k)-.055f,a.z+.043f*cosf(t*3-i+k)};
+                linkBeam(a,b,.033f,.03f,4,bunting[k]);
+                a=b;
+            }
+        }
+        V mouth={x+.127f*s,y+1.126f,z+.127f*c};
+        limb(mouth,(V){x+.28f*s,y+1.093f,z+.28f*c},.025f,.055f,5,BRASSWORK);
+    }
     V low = {x - .3f * s, y + .44f, z - .3f * c};
     limb((V){low.x - .3f * c, low.y, low.z + .3f * s}, (V){low.x - .32f * c, low.y + .72f, low.z + .32f * s}, .04f, .04f, 5, TIMBER);
     limb((V){low.x + .3f * c, low.y, low.z - .3f * s}, (V){low.x + .32f * c, low.y + .72f, low.z - .32f * s}, .04f, .04f, 5, TIMBER);
@@ -364,9 +386,9 @@ bool partyCamera(const Game *g) {
     int k = g->company.scene;
     float y = ground(ARCH_X, ARCH_Z);
     if (k == 2) { // Tor, from the arch
-        eye = (V){-21.6f, y + 1.5f, 10.7f};
+        eye = (V){-20.3f, y + 1.55f, 11.2f};
         yaw = atan2f(-22.5f - eye.x, 8.2f - eye.z);
-        pitch = .3f;
+        pitch = .21f;
     } else if (k == 3 || k == 4) {
         eye = (V){ARCH_X + .3f, y + 1.75f, 8.75f};
         yaw = -.09f;

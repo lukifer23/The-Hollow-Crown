@@ -531,7 +531,9 @@ bool verifyRun(const Game *g, const char *name) {
                completed(&s, Q_ROOST) && completed(&s, Q_PEAK) && (roostStays(&s) & 3) == 3 &&
                roostBed(&s, 0) == STRAW_BED && roostBed(&s, 1) == STONE_BED &&
                roostGuest(&s) == KIND_BLUEBELL && !roostTray(&s) &&
-               s.company == p->company && favorsDone(&s, JUNIPER_TOO) == FAVORS && partnerOf(&s) < 0 &&
+               s.company == p->company && favorsDone(&s, JUNIPER_TOO) == FAVORS && partnerOf(&s) == JUNIPER_TOO &&
+               livesWithYou(&s) && !(s.company & MARRIED) && s.together == p->together && !outWalking(&s) &&
+               satAt(&s, 0) && placesSat(&s) == 1 && s.gold == 29 && s.xp == 3663 &&
                s.gold == p->gold && s.xp == p->xp && valid(&s);
     if (!strcmp(name, "crosswinds"))
         return s.area == FIELD && s.loft == p->loft && completed(&s, Q_CROSS) && s.loft & GOLD_THREAD &&
@@ -609,7 +611,8 @@ bool verifyRun(const Game *g, const char *name) {
                (s.coast | SEA_OUT) == COAST_BITS && completed(&s, Q_COAST) && canWear(&s, BEACH_COAT) && s.outfit == BEACH_COAT &&
                stock(&s, SKY_GLASS) == stock(p, SKY_GLASS) && research(&s, LEAF_LOOKING) == FIELD_NOTE &&
                research(&s, LEAF_GULL) == FIELD_NOTE && s.deep == p->deep && valid(p) &&
-               metPet(&s, ANDARNA_PET) && !lessonsLearned(&s) && s.pets == p->pets;
+               metPet(&s, ANDARNA_PET) && lessonsLearned(&s) == ALL_LESSONS && sideDone(&s, SIDE_SAGE) &&
+               s.gold == 190 && s.xp == 759 && s.pets == p->pets;
     if (!strcmp(name, "emberfall")) // From a cold forge to a warm stone in the pocket
         return s.area == OLD_WORKINGS && s.weapon == SWORD && s.gold == p->gold && s.xp == p->xp && s.ember == p->ember &&
                s.ember == EMBER_BITS && completed(&s, Q_EMBER) && canWear(&s, SMITH_APRON) && s.outfit == SMITH_APRON &&

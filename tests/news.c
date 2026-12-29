@@ -254,7 +254,47 @@ static void twelveChairs(void) {
         assert(!siteStands(&t, VISITOR_CHAIR + k) && chairAt(&early, sites[VISITOR_CHAIR + k].area, chairPlace(k).x, chairPlace(k).z, .3f) < 0);
     printf("PASS %d chairs in %d towns, and one more for the cottage\n", CHAIRS, CHAIRS);
 }
+static void newsForTwo(void) {
+    for (int who=0; who<NEWCOMERS; ++who)
+        for (int place=0; place<3; ++place) {
+            Save p=sharedHousehold(who);
+            memset(p.news,0,sizeof p.news);
+            int last=-1;
+            for (int i=0; i<NEWS_FOLK; ++i)
+                if (newsSite(i)==JUNIPER+who)
+                    last=i;
+                else
+                    p.news[i/32]|=1u<<(i%32);
+            assert(last>=0 && journeyDone(&p) && skyNamed(&p));
+            for (int i=0; i<HEARD_FOLK; ++i)
+                if (i!=last)
+                    p.heard[i/32]|=1u<<(i%32);
+            p.heard[last/32]&=~(1u<<(last%32));
+            p.gold=0;
+            int xp=p.xp;
+            p.clock=(place ? 13 : 4)*60*MINUTE_TICKS;
+            int site=place==0 ? GARDEN_MATE : place==1 ? INDOOR_MATE : WALK_MATE;
+            if (place==2) {
+                p.area=WINDMERE;
+                p.together|=ALONG;
+            }
+            assert(nextNews(&p)==last && sideSite(&p,SIDE_NEWS)==site);
+            t=(Game){.p=p};
+            assert(!tellNews(&t,JUNIPER+who));
+            const char *line=tellNews(&t,site);
+            assert(line && !strcmp(line,newsLine(&p,last)) && t.save && newsHeard(&t.p)==NEWS_FOLK);
+            assert(nextNews(&t.p)==-1 && t.p.gold==60 && t.p.xp==xp+2);
+            // They also have a *different* story about your constellation.
+            assert(nextSky(&t.p)==last && sideSite(&t.p,SIDE_HEARD)==site);
+            line=tellNews(&t,site);
+            assert(line && !strcmp(line,skyLine(&t.p,last)) && skiesTold(&t.p)==HEARD_FOLK);
+            assert(nextSky(&t.p)==-1 && !tellNews(&t,site));
+            assert(t.p.gold==120 && t.p.xp==xp+5);
+        }
+    puts("PASS the last piece of news follows all three friends home and on to Windmere");
+}
 void newsChecks(void) {
+    newsForTwo();
     everybodyHasNews();
     theNeedleFindsThem();
     twelveChairs();

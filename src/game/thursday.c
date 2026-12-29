@@ -148,7 +148,7 @@ const char *thursdayAsk(Game *g, int site) {
                    "The boots came home at six. I've given them the evening off. I can hear them "
                    "going round upstairs."}};
     for (int i = 0; i < COUNT(cheers); ++i)
-        if (site == cheers[i].site && (g->p.thursday & cheers[i].earned) &&
+        if (site == mateSite(&g->p, cheers[i].site) && (g->p.thursday & cheers[i].earned) &&
             !(g->p.thursday & cheers[i].said)) {
             g->p.thursday |= cheers[i].said;
             g->save = 1;

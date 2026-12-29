@@ -230,8 +230,8 @@ static void challenge(const Yard *y) {
     const YardRival *r=y->rival+y->active;
     if (r->mode!=LIFT_SHIELD && r->mode!=YARD_RUSH)
         return;
-    int lock=y->active==STAG_MASK?29:r->second?14:19;
-    float length=y->active==STAG_MASK?6.48f:3.41f;
+    int lock=y->protect?12:y->active==STAG_MASK?29:r->second?14:19;
+    float length=y->protect?2.98f:y->active==STAG_MASK?6.48f:3.41f;
     bool set=r->mode==YARD_RUSH || r->length-r->age<=lock;
     for(float i=.9f;i<length;i+=.46f)
         streak(r,i,set?.173f:.094f,set?.278f:.181f,set?LAMPLIGHT:SNOW_DROP);
@@ -352,10 +352,40 @@ void escortPerson(const Game *g, V pos, float face) {
     onTheFloor(g, 2, pos, face);
 }
 
+static void yardLight(V p, int age) {
+    float t = .04f*sinf(age*.19f);
+    taper(p.x,p.y,p.z,.26f,.29f,.07f,8,NIGHT_BEAM);
+    taper(p.x,p.y+.07f,p.z,.22f,.25f,.27f,8,LAMPLIGHT);
+    taper(p.x,p.y+.34f,p.z,.29f,.17f,.08f,8,0xfd8029);
+    taper(p.x,p.y+.42f,p.z,.165f,.01f,.29f+t,6,SNOW_DROP);
+}
+static void carryLight(const Yard *y, V a, V b) {
+    // A separate handle on each side. Interpolate the light along
+    // with both feet. It's safe to switch walkers in either order.
+    a.y+=.94f;
+    b.y+=.94f;
+    float tilt = y->brace ? 0 : .09f*y->load;
+    a.y-=tilt;
+    b.y+=tilt;
+    V middle = {(a.x+b.x)*.5f, (a.y+b.y)*.5f, (a.z+b.z)*.5f};
+    limb(a, middle, .052f, .052f, 5, MOON_BLUE);
+    limb(middle, b, .052f, .052f, 5, LAMPLIGHT);
+    limb(middle, (V){middle.x,middle.y-.25f,middle.z}, .025f, .025f, 4, NIGHT_BEAM);
+    middle.y-=.77f;
+    yardLight(middle, y->time);
+}
 static void mat(const Game *g) {
     const Yard *y=&g->yard;
     const YardRival *r=y->rival+y->active;
     challenge(y);
+    if (y->lit) {
+        // The two lamps stay put after the guard. Only the side that
+        // Dot needs help with gets a ring.
+        for (int sign=-1; sign<=1; sign+=2)
+            yardLight((V){sign*1.7f,.11f,-1.38f},y->time+7*sign);
+        if (y->traded || y->protect)
+            chalk(y,3,lampSide(y),0,1.12f,catchTheWick(y) ? SNOW_DROP : LAMPLIGHT);
+    }
     chalk(y,2,y->x,y->z,.617f,MOON_BLUE);
     chalk(y,y->active,r->x,r->z,.646f,r->mode==PINNED_STEP || r->mode==CATCH_BREATH?MOON_BLUE:LAMPLIGHT);
     for(int i=0;i<SPARRING_PARTS;i++) {
@@ -406,11 +436,14 @@ bool drillCamera(const Game *g) {
     } else if (floor) {
         frameYard((V){0,9.936f,-4.914f},(V){0,.424f,-.151f});
         paths(y);
+        V feet[2];
         for(int k=0;k<2;k++) {
             float look;
-            V p=piece(y,k,&look);
-            onTheFloor(g,k+2,p,look);
+            feet[k]=piece(y,k,&look);
+            onTheFloor(g,k+2,feet[k],look);
         }
+        if (y->lit)
+            carryLight(y, feet[0], feet[1]);
     } else if (y->mode==YARD_BENCH || y->mode==YARD_BUY)
         frameYard((V){-6.401f,2.713f,-.46f},(V){-7.402f,1.008f,-.485f});
     else if (y->mode==YARD_RETURN) {

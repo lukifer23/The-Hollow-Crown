@@ -1,4 +1,5 @@
 #include "pilot.h"
+#include "friends.h"
 
 static void friends(void) {
     press(SELECT);
@@ -316,6 +317,27 @@ void lampWalk(void) {
     press(Y);
     assert(g.p.rabbitName != 0);
     mark("named");
+    Save reading = g.p;
+    int elapsed = g.travels.ticks + 8;
+    press(START);
+    assert(g.page == BOOK && g.hint == 1 && g.row == HARE);
+    mark("reedNotes");
+    press(X);
+    press(A);
+    press(B);
+    reading.travels[LEDGER_SECONDS] += elapsed / 60;
+    assert(g.travels.ticks == elapsed % 60);
+    assert(g.page == BOOK && !g.hint && !memcmp(&reading, &g.p, sizeof reading));
+    // Ask a friend to rest before we own a home. Call them back
+    // without spending a bloom needed for the lamp.
+    press(A);
+    assert(friendPlace(&g.p, HARE) == PET_AT_BURROW && beforeTreat(&g.p, HARE));
+    pauseSteps(12);
+    mark("backAtBurrow");
+    press(X);
+    assert(g.p.herbs == reading.herbs && g.p.rabbitBond == reading.rabbitBond);
+    press(A);
+    assert(following(&g.p, HARE) && g.p.tracked == reading.tracked);
     press(B);
     go(-3.6, 21);
     go(0, 20);

@@ -84,9 +84,6 @@ static bool ready(const Save *p, int site) {
         return isAbout(p, site);
     }
 }
-static int whereabouts(const Save *p, int site) { // Hollis might be at yours
-    return site == HOLLIS && !isAbout(p, site) ? INDOOR_MATE : site;
-}
 // Something in your bag first. Then the nearest thing that can go all the way.
 int nextThread(const Save *p) {
     int best = -1;
@@ -95,10 +92,13 @@ int nextThread(const Save *p) {
         if (threadHome(p, k))
             continue;
         bool got = threadGot(p, k);
-        const Site *s = sites + (got ? lostThings[k].to : lostThings[k].from);
+        int site = mateSite(p, got ? lostThings[k].to : lostThings[k].from);
+        const Site *s = sites + site;
         if (!ready(p, lostThings[k].to) || (!got && !ready(p, lostThings[k].from)))
             continue;
-        float d = (got ? 0 : 20000) + (s->area == p->area ? dist(s->x - p->x, s->z - p->z) : 10000 + k);
+        float d = mateArea(p, site) == p->area ? (site == WALK_MATE ? 0 : dist(s->x - p->x, s->z - p->z)) : 10000 + k;
+        if (!got)
+            d += 20000;
         if (d < near)
             near = d, best = k;
     }
@@ -106,7 +106,7 @@ int nextThread(const Save *p) {
 }
 int threadSite(const Save *p) {
     int k = p->threads & DRAWER_OPEN && threadsHome(p) < THREADS ? nextThread(p) : -1;
-    return k < 0 ? BOTTOM_DRAWER : whereabouts(p, threadGot(p, k) ? lostThings[k].to : lostThings[k].from);
+    return k < 0 ? BOTTOM_DRAWER : mateSite(p, threadGot(p, k) ? lostThings[k].to : lostThings[k].from);
 }
 static void gather(Game *g, int k) {
     g->p.threads |= (unsigned)THREAD_GOT << k;
@@ -177,8 +177,12 @@ const char *threadsVisit(Game *g, int site) {
             continue;
         g->drawer = k + 1;
         int at = threadGot(p, k) ? lostThings[k].to : lostThings[k].from;
-        if (ready(p, at))
-            followSpot(g, whereabouts(p, at));
+        if (ready(p, at)) {
+            int site = mateSite(p, at);
+            followSpot(g, site);
+            if (at == HOLLIS && site == threadSite(p))
+                g->noticeRoute = SIDE_THREADS + 1;
+        }
         return lostThings[k].label;
     }
     return NULL;

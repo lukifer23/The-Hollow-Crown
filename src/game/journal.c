@@ -1,6 +1,7 @@
 #include "compass.h"
 #include "memories.h"
 #include "challenges.h"
+#include "friends.h"
 static const Task steps[][4] = {{{FAVOR, SHEPHERD, "Bring a bloom to Len"},
                                  {REED, BURROW, "Reed, west of the fishing spot"},
                                  {BEACON, LANTERN, "Relight the flood lantern"},
@@ -873,7 +874,7 @@ const char *hintFor(const Game *g, int quest) {
         if (q->site == -3)
             return "The arrow leads to an unpicked blue flower. Look for the light in the grass and press A.";
         if (!(p->flags & FAVOR))
-            return "Look for a blue flower near the inn. Len waits west of the north bridge.";
+            return lenWithBloom(g);
         if (!(p->flags & REED))
             return "Walk west from the fishing spot. Look for the rabbit with the brass collar.";
         return "Bring two starblooms. Follow the south bank west from the burrow to the lamp.";
@@ -1030,6 +1031,10 @@ static bool locate(const Game *g, Point *to, bool crossing, const Task *task, bo
         return true;
     }
     int id = task->site;
+    if (id == WALK_MATE && p->riding) {
+        *to = (Point){p->x, p->z};
+        return true;
+    }
     if (id == JOB_TARGET) {
         if (p->area != workArea(g, workSlot(g)) || !jobPoint(g, workSlot(g), to))
             return false;
@@ -1308,7 +1313,13 @@ void journalInput(Game *g, Cmd c) {
         millPage(g, MILL_NOTES);
         return;
     }
+    if (g->page == BOOK && g->bookTab == FRIENDS && g->hint && (h & B)) {
+        g->hint = g->respond = 0;
+        g->sound = RUSTLE;
+        return;
+    }
     if (g->page == BOOK && g->bookTab == FRIENDS && g->p.braid && (h & SPRINT) && !(h & B)) {
+        g->hint = g->respond = 0;
         openFinders(g);
         return;
     }
@@ -1452,6 +1463,7 @@ void journalInput(Game *g, Cmd c) {
     int tab = !!(h & (RIGHT | R)) - !!(h & (LEFT | L));
     if (tab) {
         g->bookTab = (g->bookTab + BOOK_TABS + tab) % BOOK_TABS;
+        g->respond = 0;
         g->hint = 0;
         if (g->bookTab == OUTFITS) {
             g->row = g->outfitTimer ? g->newOutfit : outfitRow(g->p.outfit);

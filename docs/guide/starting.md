@@ -25,7 +25,7 @@ Press **Start → R2** for **What was I doing?** It tells you where you are and 
 | Pathfinder | Follow the gold lights. Look for turns, doors and people. |
 | Helping Hand | Get those same directions and help with the buttons when you get there. |
 
-With walking lights on, try asking for a step when you're close, then stand still. If the way is clear, Reed may turn his ears toward the place. Without Reed, watch for Cinder banking or Sasha turning at your heel. You can always find the way alone.
+With walking lights on, try asking for a step when you're close, then stand still. If the way is clear, Reed may turn her ears toward the place. Without Reed, watch for Cinder banking or Sasha turning at your heel. You can always find the way alone.
 
 ### Pick up an old trail
 

@@ -94,6 +94,82 @@ void inviteJuniper(void) {
     assert(g.page == PLAY && partnerOf(&g.p) < 0);
     resumeTrip();
     assert(partnerOf(&g.p) < 0 && favorsDone(&g.p, JUNIPER_TOO) == FAVORS && g.p.gold == coins && g.p.xp == xp);
+
+    // A traveler can decline, put down the game and come back much
+    // later. Keep the refusal checkpoint before deciding to ask again.
+    assert(coins == 29 && xp == 3593);
+    face(7, 10.9f, JUNIPER);
+    press(A);
+    assert(g.page == BIG_QUESTION);
+    press(DOWN);
+    press(A);
+    assert(g.page == TALK && partnerOf(&g.p) == JUNIPER_TOO && !(g.p.company & MARRIED));
+    mark("oneMorePie");
+    bye();
+    strollTo(HOUSE_DOOR + SWEET_HOUSE);
+    press(A);
+    assert(g.p.area == SWEET_SHOP);
+    face(0, -.3f, DILLY);
+    hear(DILLY, "Five layers", "oneForDilly");
+    leaveHouse(SWEET_HOUSE);
+    strollTo(HOUSE_DOOR + TOR_HOUSE);
+    press(A);
+    assert(g.p.area == TOR_ROOM);
+    face(.4f, .3f, TOR_SITE);
+    hear(TOR_SITE, "OUTSIDE", "frontRow");
+    leaveHouse(TOR_HOUSE);
+    for (int site = HERB1; site <= HERB3; ++site) {
+        strollTo(site);
+        use(site);
+    }
+    assert(g.p.herbs >= 3);
+    trailTo(0, 10);
+    face(ARCH_X, 9.9f, GREEN_ARCH);
+    press(A);
+    for (int i = 0; i < 6; i++) {
+        assert(g.page == TALK && g.dialog == GREEN_ARCH && !livesWithYou(&g.p));
+        pauseSteps(34);
+        if (i == 1)
+            mark("wheelsForTor");
+        if (i == 3)
+            mark("twoDoorKeys");
+        press(A);
+    }
+    assert(g.page == PLAY && g.p.xp == xp + 60 && livesWithYou(&g.p));
+    resumeTrip();
+    assert(livesWithYou(&g.p) && !companyOpen(&g.p, JUNIPER));
+    strollTo(WALK_HATS);
+    hear(WALK_HATS, "sandwiches", "twoHats");
+    assert(walkingWithYou(&g.p));
+    trailTo(10, -21);
+    trailTo(3, -21);
+    pauseSteps(40);
+    mark("threeOutWalking");
+    strollTo(TWO_PLACE);
+    press(A);
+    assert(g.page == TALK && satAt(&g.p, 0));
+    pauseSteps(45);
+    mark("longTin");
+    press(A);
+    pauseSteps(60);
+    resumeTrip();
+    assert(walkingWithYou(&g.p) && satAt(&g.p, 0));
+    strollTo(WALK_HATS);
+    press(A);
+    pauseSteps(10);
+    assert(g.page == PLAY && !outWalking(&g.p));
+    mark("bothHatsBack");
+    resumeTrip();
+    assert(!outWalking(&g.p) && livesWithYou(&g.p) && satAt(&g.p, 0));
+    assert(g.p.gold == coins && g.p.xp == xp + 70 && gardenHours(&g.p));
+    readAbout(JUNIPER);
+    mark("homeForPie");
+    press(A);
+    assert(g.page == PLAY && spotPin(&g) == GARDEN_MATE);
+    strollTo(GARDEN_MATE);
+    hear(GARDEN_MATE, "Dilly", "riverPie");
+    resumeTrip();
+    assert(g.p.gold == coins && g.p.xp == xp + 70 && placesSat(&g.p) == 1 && valid(&g.p));
 }
 
 void housemateWalk(void) {
@@ -309,7 +385,47 @@ static void moveIn(int who, bool wed) {
     companyMorning(&g.p);
     assert(g.p.storedHerbs == 99 && g.p.crop == 3601 && valid(&g.p));
 }
+static void keepTheGift(void) {
+    for (int who = 0; who < NEWCOMERS; ++who) {
+        for (int room = 0; room <= 2; ++room) {
+            Save p = sharedHousehold(who);
+            p.clock = 4 * 60 * MINUTE_TICKS;
+            p.gold = MAX_COINS - room;
+            p.supper = p.tea = 99;
+            assert(valid(&p) && companyOpen(&p, GARDEN_MATE));
+            resume(&g, p);
+            Save before = g.p;
+            const char *line = companyVisit(&g, GARDEN_MATE);
+            assert(line && strstr(line, "today") && strlen(line) <= 157);
+            assert(!memcmp(&before, &g.p, sizeof before));
+            assert(companyVisit(&g, GARDEN_MATE) != line && !memcmp(&before, &g.p, sizeof before));
+            Save back;
+            assert(writeSave(2, &g.p) && load(2, &back) == SLOT_READY);
+            back.clock = 13 * 60 * MINUTE_TICKS;
+            back.area = HOME;
+            back.x = 0;
+            back.z = -2;
+            back.gold = MAX_COINS - 3;
+            if (who == JUNIPER_TOO)
+                back.supper--;
+            if (who == HOLLIS_TOO)
+                back.tea--;
+            assert(valid(&back) && companyOpen(&back, INDOOR_MATE));
+            resume(&g, back);
+            line = companyVisit(&g, INDOOR_MATE);
+            assert(line && strstr(line, "garden") && strlen(line) <= 157 && g.save && (g.p.company & GIFT_TODAY));
+            assert(g.p.supper == 99 && g.p.tea == 99 && g.p.gold == back.gold + 3 * (who == PERRIN_TOO));
+            assert(valid(&g.p) && writeSave(2, &g.p) && load(2, &back) == SLOT_READY);
+            resume(&g, back);
+            before = g.p;
+            assert(companyVisit(&g, INDOOR_MATE) != line && !memcmp(&before, &g.p, sizeof before));
+        }
+    }
+    puts("PASS three daily gifts held until the whole gift fits, then one delivery through reload");
+}
+
 void housemateChecks(void) {
+    keepTheGift();
     // Nobody left to introduce. The invitation still owes a favor or a party.
     Save new = settled;
     new.company = 7;

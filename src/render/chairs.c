@@ -331,13 +331,15 @@ void chairScene(const Game *g, bool portrait) {
     static uint32_t asked;
     if (area != p->area || (uint32_t)(g->tick - asked) > 15) {
         area = p->area, asked = g->tick, count = 0;
-        for (int i = 0; i < NEWS_FOLK; i++)
-            if (couldBeIn(newsSite(i), area) && siteStands(g, newsSite(i)))
+        for (int i = 0; i < NEWS_FOLK; i++) {
+            int site = mateSite(p, newsSite(i));
+            if (couldBeIn(site, area) && siteStands(g, site))
                 here[count++] = i;
+        }
     }
     for (int n = 0; n < count; n++) {
-        int i = here[n], site = newsSite(i);
-        if (!hasNews(p, site))
+        int i = here[n], site = mateSite(p, newsSite(i));
+        if (!hasNews(p, newsSite(i)) || (site != newsSite(i) && !siteStands(g, site)))
             continue;
         Site s = liveSite(g, site);
         float away = dist(s.x - eye.x, s.z - eye.z);

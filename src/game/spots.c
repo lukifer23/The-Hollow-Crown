@@ -326,7 +326,10 @@ const char *spotKind(int site) {
 
 int spotArea(const Game *g) {
     int spy = spyPin(g);
-    return spy >= 0 ? outings[spy].area : liveSite(g, spotPin(g)).area;
+    if (spy >= 0)
+        return outings[spy].area;
+    int site = spotPin(g);
+    return site == WALK_MATE ? mateArea(&g->p, site) : liveSite(g, site).area;
 }
 void followSpot(Game *g, int site) {
     pinDirection(g, SITE_PIN - site);
@@ -348,6 +351,10 @@ const Task *spotTask(const Game *g) {
     if (site < 0)
         return NULL;
     Site here = liveSite(g, site);
+    if (site == WALK_MATE && g->p.riding) {
+        there = (Task){0, site, "B   Dismount to talk"};
+        return &there;
+    }
     if (here.area != g->p.area)
         return NULL;
     if (changeBoat(g, site)) {
@@ -362,6 +369,8 @@ void reachSpot(Game *g) {
         return; // bustle knows when we've seen it
     int site = spotPin(g);
     if (site < 0 || liveSite(g, site).area != g->p.area)
+        return;
+    if (site == WALK_MATE && g->p.riding)
         return;
     // Keep her name over the rock until the first hello. A finished
     // coast story otherwise points back through the gap as she comes into reach.

@@ -60,6 +60,18 @@ static void lesson(const Yard *y) {
         "Two bridges each. Stand on a mark for Dot. Once she's on the bridge you can step off. Look for a way around."};
     panel(23,24,594,384);
     label(46,44,1,GOLD,"%s",y->sample?"Try the fitting":yardName(y->round));
+    if (y->lit) {
+        label(46,96,0,TEAL,"%s",y->bout ? "Guard the wick   /   Three tries" : "Carry the flame   /   No clock");
+        paragraph(y->bout ?
+                  "After a touch, step into the lamp ring. Y frees the next mask. Stay in the ring. Wait for Dot to call Guard!" :
+                  "You're holding one end each. Take up to two steps. Then move the other walker or ask Dot to brace for one more.",
+                  46,144,543,CREAM);
+        label(46,277,0,TEAL,"%s",y->bout ? "The Hare pretends to go early." : "Put one walker on each white diamond.");
+        label(46,313,0,CREAM,"%s",y->bout ? "L   Guard on the call     X   Counter" : "Y   Swap    A   Brace    X   Restart");
+        label(46,350,0,CREAM,"Same stamp either way.");
+        controls("A   Begin lit       Y   Put it out       B   List");
+        return;
+    }
     label(46,96,0,TEAL,"%s",y->bout?"Padded blades   /   Three misses end the bout":"Put one walker on each white diamond.");
     paragraph(y->bout?bouts[y->round]:bridges[y->round],46,144,543,CREAM);
     if (y->bout) {
@@ -71,7 +83,9 @@ static void lesson(const Yard *y) {
         label(46,314,0,CREAM,"One press moves one square.");
         label(46,350,0,CREAM,"Y   Switch walkers          X   Start over");
     }
-    controls(y->sample?"A   Practise free      B   Back to bench":"A   Begin          B   Back to the list");
+    controls(y->sample?"A   Practise free      B   Back to bench":
+             y->round==2?"A   Begin         Y   Light the lamp         B   List":
+                         "A   Begin          B   Back to the list");
 }
 static void gripPanel(const Game *g) {
     const Save *p=&g->p;
@@ -103,6 +117,15 @@ static void gripPanel(const Game *g) {
         controls(worn==fit || !(p->flags & ARMED)?"<  >   Choose     X   Try it     B   Leave":"<  >   Choose     X   Try     A   Fit     B   Leave");
 }
 static const char *maskCall(const Yard *y, const YardRival *r) {
+    if (y->lit && y->traded && !coversLamp(y))
+        return lampSide(y)>0 ? "Right lamp" : "Left lamp";
+    if (y->protect) {
+        if (!coversLamp(y))
+            return "Back to ring!";
+        if (catchTheWick(y))
+            return y->guard ? "Covered!" : "L   Guard!";
+        return y->active==HARE_MASK && r->mode==LIFT_SHIELD && r->age>=21 ? "Wait for Dot" : "Wait";
+    }
     if (y->traded)
         return "Y   Swap with Dot";
     switch (r->mode) {
@@ -137,24 +160,46 @@ static void matPanel(const Yard *y) {
         panel(12,69,137,37);
         label(24,74,0,TEAL,"%s   %d / 2",y->active==STAG_MASK?"Hare":"Stag",y->rival[y->active^1].hits);
     }
+    if (y->lit && y->traded) {
+        controls(coversLamp(y) ? "Y   Ready, Dot!    Stay in the ring" : "Stand in the ring by the lamp.");
+        return;
+    }
+    if (y->protect) {
+        controls(y->timeout && (y->message==SAY_EARLY || y->message==SAY_LOST) ? yardMessage(y->message) :
+                 !coversLamp(y) ? "Step back inside the ring." :
+                 catchTheWick(y) ? "L   Guard now!   Then step close and press X" :
+                 y->blocking ? "Let go of L and wait for the call." : "Keep the light safe. Wait for Guard!");
+        return;
+    }
     controls(y->traded?"Y   Give this one to Dot":y->timeout?yardMessage(y->message):
              "L   Guard    B   Dodge    X   Strike    Select   Rest");
 }
 static void bridgePanel(const Yard *y) {
     panel(12,10,616,44);
     label(28,20,0,TEAL,"%s",y->active?"Dot":"You");
-    label(-320,20,0,CREAM,"%s",yardName(y->round));
+    if (y->lit) {
+        int held = y->active ? -y->load : y->load;
+        label(-320,20,0,CREAM,"%s",y->brace ? "One more step" : held<=0 ? "Two steps left" :
+              held==1 ? "One step left" : "Take the weight");
+    } else
+        label(-320,20,0,CREAM,"%s",yardName(y->round));
     label(470,20,0,GOLD,"%d %s",y->turns,y->turns==1?"step":"steps");
-    controls(y->timeout?yardMessage(y->message):"Move    Y   Switch    X   Restart    B   Rest");
+    controls(needsHand(y) && (!y->timeout || y->message==SAY_WEIGHT) ? "Y   Move the other end    A   Ask Dot to brace" :
+             y->timeout?yardMessage(y->message):"Move    Y   Switch    X   Restart    B   Rest");
 }
 static void resultPanel(const Yard *y) {
     panel(18,262,604,148);
     label(40,277,1,GOLD,"%s",!y->won?"A breather":y->sample?"A trial fitting":!y->bout?
           "Both across":y->lives==3?"A clean bout":"A good bout");
     const char *line=!y->won?
+        y->protect?"Stay by the lamp. Let go of L. When Dot calls Guard, hold L. Touch the mask with X.":
         y->active==STAG_MASK?"Walk across his line after the marks fill in. Follow him to the wall and strike.":
                             "When she twitches her blade, wait for the second swing. Or tap L as the first cut lands.":
         y->sample?"Nothing spent or stamped. Try another grip or bring Sunsteel here.":
+        y->lit && !y->newMark ? y->bout ?
+            "'Still alight!' Dot cups her hands around the flame. 'I knew you had my side.' Same stamp." :
+            y->helped ? "'We almost wore that lamp as a hat.' Dot blows it out. Same stamp." :
+                        "'Not a drop of wax on my boots!' Dot holds up a foot for you to see. Same stamp." :
         !y->newMark?"You already have this stamp. The board remembers both ways.":
         y->round==2?"'Now we can ring the bell. You go first.' Look for two ropes on the north wall.":
         y->round==0?"Dot marks your first line. 'Go on then. A little further this time.'":

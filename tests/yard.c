@@ -73,6 +73,91 @@ static void spar(int n) {
     assert(y->won && y->lives == 3 && lift && block && touch);
     assert(n != 2 || (call && change && y->partners == 3));
 }
+// A return visit after both sets of stamps. Use the same controls
+// that the rail, Dot's call and the two handles show the traveler.
+static void lightAtTheRail(bool fight) {
+    showAt(YARD_POST, NULL);
+    press(DOWN);
+    press(DOWN);
+    press(fight ? X : A);
+    assert(g.yard.mode == YARD_BRIEF && g.yard.round == 2 && !g.yard.lit);
+    press(Y);
+    assert(g.yard.lit && g.yard.bout == fight);
+    mark(fight ? "keepTheLight" : "carryTheFlame");
+    press(A);
+    assert(g.yard.mode == YARD_FLOOR && g.yard.lit);
+}
+static const char solo[] = "YRYUUYLYLYUYRYULYLYLUYRRYUYRYLYUUYR";
+static const char together[] = "YRYUUALYLUYRRYURYRUAUYLYLLALYUYRYU";
+static unsigned walkKey(char k) {
+    return k == 'Y' ? Y : k == 'A' ? A : k == 'U' ? UP : k == 'D' ? DOWN : k == 'R' ? RIGHT : LEFT;
+}
+static void takeTheOtherEnd(void) {
+    lightAtTheRail(false);
+    unsigned trials = g.p.trials;
+    int before = g.p.xp;
+    for (int pair=0; pair<2; ++pair) {
+        if (pair)
+            press(X);
+        assert(!g.yard.turns && !g.yard.load && !g.yard.helped);
+        for (const char *step=pair?together:solo; *step; ++step) {
+            int turns = g.yard.turns;
+            if (*step=='A')
+                assert(needsHand(&g.yard));
+            press(walkKey(*step));
+            assert(g.yard.turns==turns+(*step!='A' && *step!='Y'));
+            pauseSteps(11);
+            if (!pair && turns==4 && g.yard.turns==5)
+                mark("steadyHands");
+            if (pair && turns==3 && *step=='A')
+                mark("oneMoreStep");
+        }
+        assert(g.yard.mode==YARD_RESULT && g.yard.won && !g.yard.newMark && g.yard.helped==pair);
+        mark(pair ? "dotWasHere" : "cleanBoots");
+        assert(g.p.trials==trials && g.p.xp==before);
+    }
+    press(A);
+    assert(g.page==PLAY);
+}
+static Cmd coverMove(const Yard *y) {
+    if (y->traded) {
+        float dx=lampSide(y)-y->x, dz=-y->z, d=dist(dx,dz);
+        return d < .22f ? (Cmd){.held=Y, .hit=Y} : (Cmd){.x=dx/d, .z=dz/d};
+    }
+    if (y->protect)
+        return catchTheWick(y) ? (Cmd){.held=L, .hit=y->blocking?0:L} : (Cmd){0};
+    return readMove(y, yardParry(y->fit));
+}
+static void keepTheWick(void) {
+    int before = g.p.xp;
+    unsigned trials = g.p.trials;
+    lightAtTheRail(true);
+    Yard *y=&g.yard;
+    bool on=false, wait=false, guard=false, caught=false;
+    for (int i=0; i<3200 && y->mode==YARD_FLOOR; ++i) {
+        const YardRival *r=&y->rival[y->active];
+        if (!on && y->traded) {
+            pauseSteps(15);
+            mark("theFarShield");
+            on=true;
+        } else if (!wait && y->protect && y->active==HARE_MASK && r->mode==LIFT_SHIELD && r->age>30) {
+            mark("aFalseCut");
+            wait=true;
+        } else if (!guard && catchTheWick(y)) {
+            mark("callOfGuard");
+            guard=true;
+        } else if (!caught && y->message==SAY_BRIGHT && r->mode==PINNED_STEP) {
+            mark("wickStillLit");
+            caught=true;
+        }
+        cmd(coverMove(y));
+    }
+    assert(on && wait && guard && caught && y->won && y->lives==3 && y->partners==3);
+    assert(y->mode==YARD_RESULT && !y->newMark && g.p.xp==before && g.p.trials==trials);
+    mark("handsAroundIt");
+    press(A);
+    assert(g.page==PLAY);
+}
 void yardWalk(bool fight) {
     assert(yardOpen(&g.p) && !g.p.trials);
     if (g.p.area == BELLBOUGH) {
@@ -220,6 +305,11 @@ void yardWalk(bool fight) {
         }
         resumeTrip();
         assert((g.p.trials & 7*BRIDGE_MARK)==7*BRIDGE_MARK && g.p.xp==xp+170);
+        takeTheOtherEnd();
+        keepTheWick();
+        resumeTrip();
+        assert(g.p.xp == xp+170 && valid(&g.p));
+        puts("PASS both lit crossings, Dot's late counter, another visit with the same two sets of stamps");
     }
     showAt(YARD_CARVING,NULL);
     mark("namesInWood");
@@ -476,7 +566,95 @@ static void threshold(void) {
         }
     }
 }
+static void lastTrial(Game *a, bool fight) {
+    a->p=(Save){.hp=100,.area=DRILL_YARD,.z=-6.79f,.knock=ENTERED_BOUGH,.hold=HOLD_BITS,
+                .trials=YARD_ENTERED | 3*BRIDGE_MARK};
+    yardVisit(a,YARD_POST);
+    assert(a->yard.round==2 && a->yard.mode==YARD_BOARD && !a->yard.lit);
+    yardInput(a,(Cmd){.hit=fight?X:A});
+    yardInput(a,(Cmd){.hit=Y});
+    yardInput(a,(Cmd){.held=Y});
+    assert(a->yard.lit);
+    yardInput(a,(Cmd){.hit=A});
+    assert(a->yard.mode==YARD_FLOOR);
+}
+static void testLight(void) {
+    Game a={0};
+    Yard *y=&a.yard;
+    lastTrial(&a,false);
+    for (const char *s="YRYUU"; *s; ++s) {
+        yardInput(&a,(Cmd){.hit=walkKey(*s)});
+        for (int i=0;i<11;i++)
+            yardInput(&a,(Cmd){0});
+    }
+    assert(needsHand(y) && y->turns==3);
+    yardInput(&a,(Cmd){.hit=Y});
+    yardInput(&a,(Cmd){.hit=Y});
+    yardInput(&a,(Cmd){.hit=LEFT});
+    assert(needsHand(y) && y->turns==3 && y->message==SAY_WEIGHT && !y->stepping);
+    yardInput(&a,(Cmd){.hit=A});
+    yardInput(&a,(Cmd){.hit=LEFT});
+    assert(y->helped && !y->brace && y->turns==4 && y->load==3);
+    for (int i=0;i<11;i++)
+        yardInput(&a,(Cmd){0});
+    yardInput(&a,(Cmd){.hit=A});
+    yardInput(&a,(Cmd){.hit=RIGHT});
+    assert(y->message==SAY_WEIGHT && !y->stepping && y->turns==4);
+    yardInput(&a,(Cmd){.hit=X});
+    assert(y->lit && !y->helped && !y->turns && !y->load);
+    for (const char *s=solo; *s; ++s) {
+        yardInput(&a,(Cmd){.hit=walkKey(*s)});
+        for (int i=0;i<11;i++)
+            yardInput(&a,(Cmd){0});
+    }
+    assert(y->mode==YARD_RESULT && y->won && y->newMark && a.p.xp==30 && validYard(&a.p));
+    yardInput(&a,(Cmd){.hit=B});
+    assert(y->mode==YARD_BOARD && !y->lit && y->round==2);
+
+    for (int fit=0; fit<FITTINGS; ++fit)
+        for (int hard=0; hard<2; ++hard) {
+            lastTrial(&a,true);
+            a.opt.mode=hard;
+            y->fit=fit;
+            unsigned start=a.p.trials;
+            for (int i=0; i<1000 && !y->traded; ++i)
+                yardInput(&a,coverMove(y));
+            assert(y->traded && !coversLamp(y));
+            yardInput(&a,(Cmd){.hit=Y});
+            assert(!y->protect && !y->partners && y->message==SAY_LIGHT);
+            for (int i=0; i<250 && !y->protect; ++i)
+                yardInput(&a,coverMove(y));
+            assert(y->protect && coversLamp(y) && y->partners==1);
+            yardInput(&a,(Cmd){.hit=SELECT});
+            int tick=y->time, age=y->rival[HARE_MASK].age;
+            for (int i=0;i<180;i++)
+                yardInput(&a,(Cmd){.held=L});
+            assert(y->mode==YARD_PAUSE && y->time==tick && y->rival[HARE_MASK].age==age);
+            yardInput(&a,(Cmd){.hit=A});
+            for (int i=0;i<220 && y->message!=SAY_EARLY;i++)
+                yardInput(&a,(Cmd){.held=L,.hit=i?0:L});
+            assert(y->message==SAY_EARLY && y->lives==3 && y->protect);
+            for (int i=0;i<750 && y->mode==YARD_FLOOR;i++)
+                yardInput(&a,(Cmd){.x=-1});
+            assert(y->mode==YARD_RESULT && !y->won && !y->lives && a.p.trials==start && !a.p.xp && a.p.hp==100);
+            for (int pass=0;pass<2;pass++) {
+                yardInput(&a,(Cmd){.hit=X});
+                assert(y->lit && !y->protect && y->lives==3 && !y->partners);
+                int signals=0;
+                for (int i=0;i<3100 && y->mode==YARD_FLOOR;i++) {
+                    Cmd c=coverMove(y);
+                    if (y->protect && (c.hit & L))
+                        signals++;
+                    yardInput(&a,c);
+                }
+                assert(y->won && y->lives==3 && y->partners==3 && signals==3 && y->newMark==!pass);
+                assert(a.p.xp==30 && (a.p.trials & (CLEAN_MARK<<2)) && validYard(&a.p));
+            }
+        }
+    puts("PASS two handles without a helper, one extra step, six guard setups, early block, loss, pause and retry");
+}
 void yardChecks(void) {
+    testLight();
     threshold();
     yardDirections();
     yardWords();

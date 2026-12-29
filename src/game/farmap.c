@@ -786,11 +786,11 @@ int sideArea(const Save *p, int k) {
     static const int areas[SIDE_NOTICES] = {ROADHOUSE, INN_CELLAR, BRIAR, THORNWILD, THORN_COURT, CRYPT, OLD_WORKINGS, UNLIT_ROOMS,
                                             LOOKING_ROOMS, ARMORY, BAD_WINTER, FIELD, CAT_HOTEL, FIELD, FIELD, FIELD, FIELD};
     if (k == SIDE_ORDERS || k == SIDE_LESSONS || k == SIDE_FAIR || k == SIDE_MAKING || k == SIDE_CALLS || k == SIDE_VISITS || k == SIDE_FRIENDS || k == SIDE_SAGE || k == SIDE_MONEY || k == SIDE_POT || k == SIDE_FISH || k == SIDE_SHOW || k == SIDE_SNUG || k == SIDE_SECOND || k == SIDE_THREADS || k == SIDE_YEAR || k == SIDE_BAND || k == SIDE_PARLORS || k == SIDE_WALKS || k == SIDE_TRICKS || k == SIDE_OSIER)
-        return sites[sideSite(p, k)].area;
+        return mateArea(p, sideSite(p, k));
     if (k == SIDE_NEWS || k == SIDE_CHAIRS || k == SIDE_HEARD || k == SIDE_OUTING ||
         k == SIDE_BOOK || k == SIDE_SPY || (k >= SIDE_BODKIN && k <= SIDE_KEEPING)) {
         int site = sideSite(p, k);
-        return site < 0 ? FIELD : sites[site].area;
+        return site < 0 ? FIELD : mateArea(p, site);
     }
     if (k == SIDE_FRAMES) {
         int kind = framesNext(p);
@@ -835,7 +835,10 @@ int noticeSite(const Save *p, int side, int area) {
     if (!sideOpen(p, side) || (side == SIDE_SPY && nextSpied(p) >= 0))
         return -1;
     int site = sideSite(p, side);
-    return site >= 0 && sites[site].area == area ? site : -1;
+    // Before 1.84 a label for Hollis could still say indoors at noon.
+    if (side == SIDE_THREADS && site == GARDEN_MATE && area == HOME)
+        return site;
+    return site >= 0 && mateArea(p, site) == area ? site : -1;
 }
 
 // Where to stand, for the ones that begin at a thing or a person.
@@ -940,9 +943,10 @@ int sideSite(const Save *p, int k) {
     case SIDE_SHOW:
         return SHOW_JUDGE;
     case SIDE_NEWS:
-        return nextNews(p) < 0 ? -1 : newsSite(nextNews(p));
-    case SIDE_HEARD:
-        return nextSky(p) < 0 ? -1 : newsSite(nextSky(p));
+    case SIDE_HEARD: {
+        int n = k == SIDE_NEWS ? nextNews(p) : nextSky(p);
+        return n < 0 ? -1 : mateSite(p, newsSite(n));
+    }
     case SIDE_OUTING:
         return nextOut(p);
     case SIDE_ORDERS:

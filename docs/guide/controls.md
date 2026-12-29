@@ -34,6 +34,7 @@ Select **New journey** and choose a cloak, hairstyle, hair color, skin tone and 
 | [Paper boats and titles](watch-walk.md#paper-boats) | On Mastery, L2. Try with A. Pack with X. Titles with Y. | On Mastery, Left Shift. E to try, X to pack, Space for titles. |
 | [Traveler’s Portrait](hammer.md#the-travelers-portrait) | Start, then L2 | Escape, then Left Shift |
 | What was I doing? | Start, then R2 | Escape, then C |
+| [A friend’s notes](friends-at-home.md) | Select → Left → Up or Down → Start. X for a learned trick. | Tab → Left → Up or Down → Escape. X for a learned trick. |
 | Story so far | Start, then Y | Escape, then Space |
 | Places in Hearthvale | Select, A, Left | Tab, E, Left |
 | Ring a waybell, pick a place, go | A, D-pad, A | E, arrows, E |

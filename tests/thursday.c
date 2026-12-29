@@ -583,6 +583,18 @@ static void ribbons(void) {
     }
 }
 void thursdayChecks(void) {
+    for (int place=0; place<3; ++place) {
+        Game q={.p=sharedHousehold(JUNIPER_TOO)};
+        q.p.clock=(place ? 13 : 4)*60*MINUTE_TICKS;
+        if (place==2)
+            q.p.together|=ALONG;
+        int site=place==0 ? GARDEN_MATE : place==1 ? INDOOR_MATE : WALK_MATE;
+        q.p.thursday=TEA_STAMP;
+        assert(!thursdayAsk(&q,JUNIPER));
+        const char *thanks=thursdayAsk(&q,site);
+        assert(thanks && strstr(thanks,"tablecloth") && (q.p.thursday & JUNIPER_CHEER) && q.save);
+        assert(!thursdayAsk(&q,site));
+    }
     allSettings();
     allSlides();
     sockChecks();

@@ -172,7 +172,7 @@ int ideaArea(const Game *g, Idea it) {
     case IDEA_ERRAND:
         return sites[errandSite(g, it.id)].area;
     default:
-        return sites[folkSite(&g->p, it.id)].area;
+        return mateArea(&g->p, folkSite(&g->p, it.id));
     }
 }
 const char *ideaTitle(const Game *g, Idea it) {

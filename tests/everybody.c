@@ -41,7 +41,7 @@ static Save stranger(void) { // Been everywhere, and somehow never said hello to
     p.tackle = p.show = p.pets = 0, p.isles &= ~MET_NOUGHT;
     p.band = 0;
     p.parlors = 0;
-    p.together = 0;
+    p.company = p.together = 0; // Neither newcomer introductions nor walks survive this fixture
     p.skies &= ~(MET_IZZY | 15u << SNOWMEN), p.gully &= ~MET_POCKET, p.arms &= ~MET_VELVET;
     memset(p.shoal, 0, sizeof p.shoal);
     return p;
@@ -376,7 +376,40 @@ static void findingFriends(void) {
     assert(rounds == 10);
     printf("PASS five dragons on both days, four labels and the storm post\n");
 }
+// Earlier travelers can have completed all three favors before the
+// Book of Everybody existed. An empty page bit must not send them back
+// to the old doorstep. The person and their number stay the same.
+static void samePerson(void) {
+    int found=0;
+    for (int k=0; k<FOLK_PAGES; ++k) {
+        int who=everybody[k].site-JUNIPER;
+        if ((unsigned)who>=NEWCOMERS)
+            continue;
+        ++found;
+        for (int place=0; place<3; ++place) {
+            Save p=sharedHousehold(who);
+            memset(p.folkMet,0,sizeof p.folkMet);
+            memset(p.folkKnown,0,sizeof p.folkKnown);
+            memset(p.news,0,sizeof p.news);
+            p.clock=(place ? 13 : 4)*60*MINUTE_TICKS;
+            int site=place==0 ? GARDEN_MATE : place==1 ? INDOOR_MATE : WALK_MATE;
+            int area=place==0 ? FIELD : place==1 ? HOME : WINDMERE;
+            if (place==2) {
+                p.area=WINDMERE;
+                p.together|=ALONG;
+            }
+            assert(folkMet(&p,k) && folkKnown(&p,k) && folkSite(&p,k)==site && folkAbout(&p,k));
+            t=(Game){.p=p,.page=FIELD_GUIDE,.row=LEAF_FOLK+k,.folioView=LEAF_PAGE};
+            guideInput(&t,(Cmd){.hit=A});
+            assert(t.page==PLAY && spotPin(&t)==site && ideaArea(&t,(Idea){.kind=IDEA_PERSON,.id=k})==area);
+            assert(!companyOpen(&t.p,JUNIPER+who) && companyOpen(&t.p,site));
+        }
+    }
+    assert(found==NEWCOMERS);
+    puts("PASS three early friendships, three current addresses, the same three pages");
+}
 void everybodyChecks(void) {
+    samePerson();
     aPageEach();
     findingFriends();
     snowBackHome();
@@ -389,6 +422,25 @@ static void openTheBook(void) {
     assert(g.page == FIELD_GUIDE);
     press(Y);
     assert(g.folioView == LEAF_SECTIONS);
+}
+void readAbout(int site) {
+    int k = 0;
+    while (k < FOLK_PAGES && everybody[k].site != site)
+        ++k;
+    assert(k < FOLK_PAGES && folkKnown(&g.p, k));
+    int page = LEAF_FOLK + k;
+    openTheBook();
+    for (int i = 0; i < 36 && folio[g.row].group != folio[page].group; i++)
+        press(g.row < LEAF_FOLK ? RIGHT : UP);
+    assert(folio[g.row].group == folio[page].group);
+    press(A);
+    assert(g.folioView == LEAF_INDEX);
+    for (int i = 0; i < FOLK_PAGES && g.row != page; i++)
+        press(DOWN);
+    assert(g.row == page);
+    press(A);
+    pauseSteps(4);
+    assert(g.folioView == LEAF_PAGE);
 }
 static void helloTo(int site, int k) {
     strollTo(site);
@@ -430,14 +482,8 @@ void sayHelloWalk(void) {
     for (int i = 0; i < 6 && g.page != PLAY; i++)
         press(B);
     assert(g.page == PLAY && folkKnown(&g.p, una));
-    openTheBook();
-    while (folio[g.row].group != BELL_FOLK)
-        press(g.row < LEAF_FOLK ? RIGHT : UP);
-    press(A);
-    while (g.row != LEAF_FOLK + una)
-        press(DOWN);
-    press(A);
-    pauseSteps(4);
+    readAbout(SAGE);
+    assert(g.row == LEAF_FOLK + una);
     mark("unasPage");
     press(SHOT);
     assert(g.folioView == LEAF_DETAIL);

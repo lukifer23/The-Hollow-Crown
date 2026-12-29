@@ -47,8 +47,17 @@ static void plateSide(const Save *p, int k, int stage) {
     label(-MIDDLE, 67, 0, SEA, "%s", folk && !stage ? "Who could it be?" : folio[k].type);
     fieldPlate(k, MIDDLE - LEAF_WIDTH / 2, 91, stage);
     const char *home = folio[k].home;
-    if (folk && folkSite(p, k - LEAF_FOLK) == BUCKET_STALL)
-        home = cartAge(p->wheel) < CART_TICKS ? "To Brindlewick" : "By Vico's";
+    if (folk) {
+        int site = folkSite(p, k - LEAF_FOLK);
+        if (site == BUCKET_STALL)
+            home = cartAge(p->wheel) < CART_TICKS ? "To Brindlewick" : "By Vico's";
+        else if (site == GARDEN_MATE)
+            home = "The kitchen garden";
+        else if (site == INDOOR_MATE)
+            home = "In your cottage";
+        else if (site == WALK_MATE)
+            home = p->riding ? "B to dismount" : walkingWithYou(p) ? "Walking with you" : "Waiting outside";
+    }
     label(-MIDDLE, 310, 0, PRESS, "%s", home);
     rect(35, 340, 241, 1, RULE, 255);
     int x = MIDDLE - 22 - textWidth(so, 0) / 2;
@@ -199,6 +208,15 @@ void fieldBookPanel(const Game *g) {
         copy = cartAge(p->wheel) < CART_TICKS ?
                "The cart is on the road. Wait at the striped pitch next to Vico in Brindlewick." :
                "All four wheels made it. Look for the striped stall next to Vico in Brindlewick.";
+    if (folk && !detail && livesWithYou(p) && everybody[k - LEAF_FOLK].site == JUNIPER + partnerOf(p)) {
+        if (outWalking(p))
+            copy = p->riding ? "Get down from Rowan to talk. Your friend will catch up with you on foot."
+                   : walkingWithYou(p) ? "Stop and turn around to talk. Hang both hats by the cottage door when you get home."
+                                       : "Your friend will catch up when you're back on the road. Both hats go on the hook at home.";
+        else
+            copy = gardenHours(p) ? "Look by the kitchen garden until six. Ask about a walk at the two hats by the door."
+                                  : "Inside the cottage until eight in the morning. Ask about a walk at the two hats by the door.";
+    }
     paragraph(copy, TEXT_X, 123, TEXT_WIDTH, INK);
     const char *place = firstPlace(p, k);
     if (place) {

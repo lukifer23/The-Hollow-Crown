@@ -6,6 +6,8 @@
 #include "compass.h"
 #include "memories.h"
 #include "recap.h"
+#include "friends.h"
+#include "room.h"
 #include "conversations.h"
 #include "textflow.h"
 #include <assert.h>
@@ -384,6 +386,58 @@ static int rows(const char *text, int width) {
     return count;
 }
 
+// Six short lines fit between the heading and the rule at y=397.
+// Count with the same face, spacing and line breaks as the portrait.
+static void readFriend(const Save *p, int row) {
+    FriendNote note = friendNote(p, row);
+    assert(note.title && note.memory && note.next && *note.title && *note.memory && *note.next);
+    int bottom = 223 + 25 * (rows(note.memory, 294) + rows(note.next, 294)) + 13;
+    if (lineWidth(note.title, 0) > 294 || bottom > 397) {
+        fprintf(stderr, "Friends row %d reaches %d: %s / %s / %s\n", row, bottom, note.title, note.memory, note.next);
+        abort();
+    }
+    if (row < PETS) {
+        assert(rows(friendDetail(p, row), 294) <= 2);
+        if (beforeTreat(p, row))
+            assert(lineWidth(beforeTreat(p, row), 0) <= 292);
+    }
+}
+
+static void readPortraits(void) {
+    assert(lineWidth("Start  Notes   L2 Finders", 0) <= 246 && lineWidth("Start  Back   L2 Finders", 0) <= 246);
+    assert(lineWidth("X   Show a trick", 0) <= 177 && lineWidth("X   Next trick", 0) <= 177);
+    assert(lineWidth("X   Where to find blooms", 0) <= 292 && lineWidth("X   Where to find trout", 0) <= 292);
+    for (int i = 0; i < ALL_TRICKS; ++i) {
+        assert(lineWidth(petTricks[i].name, 0) <= 294);
+        assert(rows(petTricks[i].done, 294) <= 5);
+    }
+    for (int pet = 0; pet < HOUSE_PETS; ++pet) {
+        for (int day = 0; day < 4; ++day) {
+            Save s = {.pets = (MET_PET | (day & 1 ? CUDDLED : 0) | (day & 2 ? TREATED : 0)) << pet};
+            readFriend(&s, FIRST_LODGER + pet);
+            s.pets |= (unsigned)BEST_OF_FRIENDS << (BOND + 3 * pet);
+            readFriend(&s, FIRST_LODGER + pet);
+            s.pets |= pet == SASHA_PET ? WALKIES : pet == STELLUM_PET ? ON_SHOULDER : 0;
+            readFriend(&s, FIRST_LODGER + pet);
+        }
+    }
+    for (int lesson = 0; lesson <= ALL_LESSONS; ++lesson) {
+        Save s = {.pets = (MET_PET << ANDARNA_PET) | (lesson << LESSONS)};
+        readFriend(&s, FIRST_LODGER + ANDARNA_PET);
+    }
+    for (int i = 0; i < 128; ++i) {
+        Save s = {.flags = REED | HATCH | (i & 1 ? COMPANION : 0) | (i & 2 ? DEED : 0),
+                  .resting = i & 4 ? 3 : 0, .hop = i & 8 ? GROWN_UP : 0, .area = i & 16 ? HOME : i & 32 ? VAULT : FIELD,
+                  .rabbitBond = i & 64 ? 5 : 1, .drakeBond = i & 64 ? 5 : 1};
+        if (s.area == HOME) {
+            s.room.item[HARE_BASKET] = 1;
+            s.room.item[WING_NEST] = 2;
+        }
+        readFriend(&s, HARE);
+        readFriend(&s, BELLWING);
+    }
+}
+
 // This is a layout proof, independent of which choices can coexist.
 // Restrict the print set to the one under test. The ordinary pages still
 // use discovery and completion from witnessed().
@@ -456,6 +510,7 @@ void readMemory(const Game *g) {
     static bool checked;
     if (!checked) {
         assert(proofMemories());
+        readPortraits();
         checked = true;
     }
     if (g->page == FINALE) {

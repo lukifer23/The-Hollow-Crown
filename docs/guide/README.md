@@ -2,6 +2,8 @@
 
 [Current page](../TRAVELERS_GUIDE.md) · [All records](../archive/README.md)
 
+[Find a friend](friends-at-home.md) · [Turn a portrait over](friends-at-home.md#on-the-back-of-a-portrait) · [Light the lamp with Dot](yard.md#light-the-lamp)
+
 ## The Living Roads of Avarra
 
 [The runaway wheel](wheel.md) · [The cooper’s yard](wheel.md#the-coopers-yard) · [Rain music](wheel.md#a-rainy-day-in-brindlewick) · [One More Setting](wheel.md#one-more-setting)

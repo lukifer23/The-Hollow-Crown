@@ -1,5 +1,6 @@
 #include "conversations.h"
 #include "pilot.h"
+#include "friends.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -275,6 +276,36 @@ void lookingWalk(void) {
     assert(spotPin(&g) < 0 && !g.p.followFriend);
     assert(metPet(&g.p, ANDARNA_PET) && !lessonsLearned(&g.p) && valid(&g.p));
     puts("PASS the blue flag, a first hello and a return to the same rock");
+    const char *const picture[4] = {"learnStill", "learnBrave", "learnKind", "wiseRock"};
+    int coins = g.p.gold;
+    for (int n = 0; n <= ALL_LESSONS; n++) {
+        assert(lessonsLearned(&g.p) == n);
+        press(SELECT);
+        press(LEFT);
+        for (int i = 0; i < FRIEND_PAGES && g.row != FIRST_LODGER + ANDARNA_PET; i++)
+            press(UP);
+        press(START);
+        assert(g.page == BOOK && g.hint == 1 && g.row == FIRST_LODGER + ANDARNA_PET);
+        mark(picture[n]);
+        press(B);
+        press(B);
+        assert(g.page == PLAY && nearest(&g) == ANDARNA);
+        if (!n)
+            pauseSteps(316);
+        else if (n == 1)
+            for (int jump = 0; jump < 3; jump++) {
+                press(Y);
+                pauseSteps(80);
+            }
+        else if (n == 2) {
+            if (!coins)
+                signSays(ANDARNA, "a coin", NULL);
+            signSays(ANDARNA, "KIND", "returnCoin");
+            resumeTrip();
+        }
+    }
+    assert(sideDone(&g.p, SIDE_SAGE) && g.p.gold == (coins ? coins + 1 : 2));
+    puts("PASS the three lessons beside Andarna and the last page after Continue");
 }
 void coastOpens(void) {
     init(&g);

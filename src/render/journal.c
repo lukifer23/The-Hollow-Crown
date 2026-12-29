@@ -1123,10 +1123,6 @@ void drawJournal(Game *g) {
     label(580, 45, 0, GOLD, ">");
     if (g->bookTab == FRIENDS) {
         friendPanel(g);
-        if (g->p.braid) {
-            panel(24, 403, 257, 51);
-            label(40, 416, 0, CREAM, "Up / Down    L2  Finders");
-        }
         return;
     }
     rect(49, 407, 542, 1, GOLD, 110);

@@ -85,7 +85,86 @@ static void roomToLook(void) {
             }
     assert(looks > 300);
 }
+// The lost number is still with Hollis after moving in. Follow the
+// label through a change of shift without visiting the empty room.
+static void findHollis(void) {
+    Save p = ready();
+    p.company = sharedHousehold(HOLLIS_TOO).company;
+    p.threads = (THREAD_BITS & ~THREADS_TIED) & ~((THREAD_GOT | THREAD_HOME) << THE_HUNDREDTH);
+    p.clock = 4 * 60 * MINUTE_TICKS;
+    assert(valid(&p) && !isAbout(&p, HOLLIS) && gardenHours(&p));
+    t = (Game){0};
+    resume(&t, p);
+    assert(nextThread(&t.p) == THE_HUNDREDTH);
+    interact(&t, BOTTOM_DRAWER);
+    int site = threadSite(&t.p);
+    assert(site == GARDEN_MATE && spotPin(&t) == site && siteStands(&t, site));
+    assert(!siteStands(&t, HOLLIS) && !siteStands(&t, INDOOR_MATE));
+    t.page = PLAY;
+    Save keep = safeProfile(&t), back;
+    assert(keep.followNotice == SIDE_THREADS + 1 && keep.followArea == FIELD + 1);
+    assert(valid(&keep) && writeSave(2, &keep) && load(2, &back) == SLOT_READY);
+    resume(&t, back);
+    assert(spotPin(&t) == GARDEN_MATE);
+    // Older labels could have the right invitation and the wrong room.
+    keep.followArea = HOME + 1;
+    assert(valid(&keep));
+    resume(&t, keep);
+    assert(spotPin(&t) == GARDEN_MATE);
+    for (int hour = 0; hour < 24; ++hour) {
+        t.p.clock = ((hour + 18) % 24) * 60 * MINUTE_TICKS;
+        bool garden = hour >= 8 && hour < 18;
+        int want = garden ? GARDEN_MATE : INDOOR_MATE;
+        assert(spotPin(&t) == want && siteStands(&t, want));
+        assert(sideSite(&t.p, SIDE_THREADS) == want && sideArea(&t.p, SIDE_THREADS) == (garden ? FIELD : HOME));
+        assert(noticeSite(&t.p, SIDE_THREADS, areaPin(&t)) == want);
+        assert(!strcmp(liveSite(&t, want).name, "Hollis"));
+    }
+    // One conversation in either place, even if the drawer picked the
+    // other. The next instruction is to take the number to Nim.
+    for (int day = 0; day < 2; ++day) {
+        p.clock = (day ? 4 : 13) * 60 * MINUTE_TICKS;
+        int here = day ? GARDEN_MATE : INDOOR_MATE;
+        t.p = p;
+        goTo(here);
+        followSide(&t, SIDE_THREADS, false);
+        assert(spotPin(&t) == here && goal(&t)->site == here);
+        until(here, lostThings[THE_HUNDREDTH].got);
+        assert(threadCarried(&t.p, THE_HUNDREDTH) && spotPin(&t) == NIM);
+        assert(!tellThread(&t, here) && valid(&t.p));
+    }
+    // The same person can be a long way from both addresses.
+    p.together = ALONG;
+    p.area = WINDMERE;
+    p.x = sites[TWO_PLACE + 1].x;
+    p.z = sites[TWO_PLACE + 1].z - 1.4f;
+    assert(valid(&p));
+    resume(&t, p);
+    step(&t, (Cmd){0});
+    followSide(&t, SIDE_THREADS, false);
+    assert(sideArea(&t.p, SIDE_THREADS) == WINDMERE && areaPin(&t) == WINDMERE);
+    assert(spotPin(&t) == WALK_MATE && goal(&t)->site == WALK_MATE && siteStands(&t, WALK_MATE));
+    keep = safeProfile(&t);
+    assert(keep.followArea == WINDMERE + 1 && keep.followNotice == SIDE_THREADS + 1);
+    assert(valid(&keep) && writeSave(2, &keep) && load(2, &back) == SLOT_READY);
+    resume(&t, back);
+    assert(spotPin(&t) == WALK_MATE && areaPin(&t) == WINDMERE);
+    t.p.riding = 1;
+    reachSpot(&t);
+    Point to;
+    assert(!walkingWithYou(&t.p) && spotPin(&t) == WALK_MATE && strstr(goal(&t)->goal, "Dismount"));
+    assert(destination(&t, &to) && to.x == t.p.x && to.z == t.p.z);
+    t.p.riding = 0;
+    step(&t, (Cmd){0});
+    assert(walkingWithYou(&t.p) && t.together.area == WINDMERE);
+    assert(standBy(WALK_MATE));
+    until(WALK_MATE, lostThings[THE_HUNDREDTH].got);
+    assert(spotPin(&t) == NIM && threadCarried(&t.p, THE_HUNDREDTH) && valid(&t.p));
+    puts("PASS Hollis in the garden, indoors, on a walk and back from two saves");
+}
+
 void drawerChecks(void) {
+    findHollis();
     roomToLook();
     assert(may(0) && may(DRAWER_OPEN) && may(DRAWER_OPEN | THREAD_GOT) && may(DRAWER_OPEN | THREAD_GOT | THREAD_HOME) && may(THREAD_BITS) && may(THREAD_BITS & ~(unsigned)THREADS_TIED));
     assert(!may(THREAD_GOT) && !may(DRAWER_OPEN | THREAD_HOME) && !may(DRAWER_OPEN | THREADS_TIED) && !may(THREAD_BITS + 1u) && !may(THREAD_BITS & ~(unsigned)(THREAD_HOME << 3)));

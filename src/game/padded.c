@@ -22,7 +22,13 @@ static const char *const calls[] = {
     [SAY_CLOSER] = "One step closer.",
     [SAY_WAIT] = "Wait for the horns to drop.",
     [SAY_TURN] = "A false start. Watch the blade.",
-    [SAY_SHORT] = "Bring six coins and one sky glass."
+    [SAY_SHORT] = "Bring six coins and one sky glass.",
+    [SAY_WEIGHT] = "Y   Move the other end first.",
+    [SAY_BRACE] = "I've got it. One more step!",
+    [SAY_LIGHT] = "Stand in the lamp ring first.",
+    [SAY_EARLY] = "Too soon! Let go. Wait for the call.",
+    [SAY_LOST] = "A light out. Dot strikes a new match.",
+    [SAY_BRIGHT] = "Still alight! X   Touch the mask."
 };
 const char *yardMessage(int id) {
     return (unsigned)id < COUNT(calls) ? calls[id] : "";
@@ -123,12 +129,27 @@ void startBout(Yard *y) {
         pose(r, i == y->active ? FOLLOW_STEP : y->round == 2 ? GUARD_SWAP : BENCHED, 74);
     }
 }
+// The ring is on the side Dot is about to leave. It stays there
+// through the handoff. The rival aims at the ring, never at a moving
+// player, so giving ground no longer works while guarding the wick.
+float lampSide(const Yard *y) {
+    return (y->active ^ y->traded) == HARE_MASK ? 1.7f : -1.7f;
+}
+bool coversLamp(const Yard *y) {
+    return dist(y->x-lampSide(y), y->z) <= 1.12f;
+}
+bool catchTheWick(const Yard *y) {
+    const YardRival *r = y->rival + y->active;
+    return y->protect && (r->mode == YARD_RUSH ||
+           (r->mode == LIFT_SHIELD && r->length-r->age <= 12));
+}
 static void tradePlaces(Game *g) {
     Yard *y = &g->yard;
     YardRival *r = y->rival + y->active;
     pose(r, r->hits == 2 ? BENCHED : GUARD_SWAP, 0);
     y->active ^= 1;
     y->traded = false;
+    y->protect = y->lit;
     ++y->partners;
     r = y->rival + y->active;
     pose(r, FOLLOW_STEP, 65);
@@ -206,6 +227,58 @@ static void clash(Game *g, YardRival *r) {
     if (!--y->lives)
         yardResult(g,false);
 }
+static void lampRush(Game *g, YardRival *r) {
+    Yard *y = &g->yard;
+    float x = lampSide(y);
+    bool late = y->active == HARE_MASK;
+    if (r->mode == FOLLOW_STEP) {
+        // Always start outside the circle, including on a rematch at
+        // the rope. A held guard won't catch a cut on the next turn.
+        float post = late ? 3.72f : -3.72f;
+        closeIn(&r->x, &r->z, post, 2.08f, .105f);
+        r->face = atan2f(x-r->x, -r->z);
+        if (r->age >= 35 && dist(r->x-post, r->z-2.08f) < .03f) {
+            r->aimX = sinf(r->face);
+            r->aimZ = cosf(r->face);
+            r->second = false;
+            pose(r, LIFT_SHIELD, (late ? 84 : 54) + (g->opt.mode ? 0 : 14));
+            g->sound = late ? LOOSE : WEIGHT;
+        }
+    } else if (r->mode == LIFT_SHIELD) {
+        if (late && r->age == 30)
+            g->sound = TONE_LOW;
+        if (r->length-r->age == 12)
+            g->sound = TONE_TOP;
+        if (r->age >= r->length) {
+            pose(r, YARD_RUSH, 10);
+            g->sound = SWEEP;
+        }
+    } else if (r->mode == YARD_RUSH) {
+        r->x += .16f*r->aimX;
+        r->z += .16f*r->aimZ;
+        if (r->age < r->length)
+            return;
+        if (coversLamp(y) && y->guard) {
+            y->protect = false;
+            y->guard = 0;
+            y->lapse = 10;
+            pose(r, PINNED_STEP, 88);
+            tell(y, SAY_BRIGHT, 68);
+            g->sound = STEEL;
+            return;
+        }
+        pose(r, FOLLOW_STEP, 35);
+        if (coversLamp(y) && y->blocking) {
+            tell(y, SAY_EARLY, 58);
+            g->sound = WEIGHT;
+        } else {
+            tell(y, SAY_LOST, 60);
+            g->sound = HURT;
+            if (!--y->lives)
+                yardResult(g, false);
+        }
+    }
+}
 static void opponent(Game *g, YardRival *r) {
     Yard *y = &g->yard;
     bool stag = y->active == STAG_MASK;
@@ -214,6 +287,10 @@ static void opponent(Game *g, YardRival *r) {
     if (r->mode == GUARD_SWAP || r->mode == BENCHED)
         return;
     ++r->age;
+    if (y->protect) {
+        lampRush(g, r);
+        return;
+    }
     float d = dist(y->x-r->x,y->z-r->z);
     if (r->mode == FOLLOW_STEP) {
         aim(y,r);
@@ -332,8 +409,14 @@ static void feet(Yard *y, Cmd c, YardRival *r) {
 }
 void playBout(Game *g, Cmd c) {
     Yard *y = &g->yard;
-    if (y->traded && (c.hit & Y))
-        tradePlaces(g);
+    if (y->traded && (c.hit & Y)) {
+        if (!y->lit || coversLamp(y))
+            tradePlaces(g);
+        else {
+            tell(y, SAY_LIGHT, 64);
+            g->sound = WEIGHT;
+        }
+    }
     YardRival *r = y->rival + y->active;
     if (y->safe) --y->safe;
     if (y->stun) --y->stun;
@@ -348,7 +431,8 @@ void playBout(Game *g, Cmd c) {
     feet(y,c,r);
     y->blocking = (c.held & L) && !y->stun && !y->dash && !y->swing && !y->traded;
     if (y->blocking && (c.hit & L) && !y->lapse)
-        y->guard = yardParry(y->fit) + (!g->opt.mode ? 8 : 0) + (g->p.outfit == FEATHER_MAIL ? 5 : 0);
+        y->guard = yardParry(y->fit) + (!g->opt.mode ? 8 : 0) + (g->p.outfit == FEATHER_MAIL ? 5 : 0) +
+                   (y->protect ? 20 : 0);
     if (!y->blocking && y->guard) {
         y->guard = 0;
         y->lapse = g->opt.mode ? LAPSE : 0;

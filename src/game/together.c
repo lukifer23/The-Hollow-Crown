@@ -110,7 +110,9 @@ static const char *hats(Game *g) {
         behind(g);
         return off[who];
     }
-    note(g, "Both hats are back on the hook");
+    static const char *const home[NEWCOMERS] = {
+        "Two hats. Half a sandwich.", "Hollis found the hook first try!", "Perrin hangs the little horn up too."};
+    note(g, placesSat(p) ? home[who] : "Both hats are back on the hook");
     return NULL;
 }
 static const char *const spoken[TWO_PLACES][NEWCOMERS] = {

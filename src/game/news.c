@@ -164,13 +164,15 @@ static int nextTelling(const Save *p, bool sky) {
     int best = -1;
     float nearest = 0;
     for (int i = 0; journeyDone(p) && i < NEWS_FOLK; i++) {
-        const Site *s = sites + news[i].site;
-        if ((sky ? !hasSky(p, i) : heard(p, i)) || !isAbout(p, news[i].site) || (s->area != p->area && !beenTo(p, farStopOf(s->area))))
+        if (sky ? !hasSky(p, i) : heard(p, i))
             continue;
-        // Here first, then through a door, then somewhere else altogether
-        float far = s->area == p->area                              ? dist(s->x - p->x, s->z - p->z)
-                    : farStopOf(s->area) == farStopOf(p->area) ? 3000 + i
-                                                                    : 6000 + i;
+        int site = mateSite(p, news[i].site);
+        int area = mateArea(p, site);
+        if (!isAbout(p, site) || (area != p->area && !beenTo(p, farStopOf(area))))
+            continue;
+        // Here first, then through a door, then somewhere else altogether.
+        float far = area == p->area ? (site == WALK_MATE ? 0 : dist(sites[site].x - p->x, sites[site].z - p->z))
+                    : farStopOf(area) == farStopOf(p->area) ? 3000 + i : 6000 + i;
         if (best < 0 || far < nearest)
             best = i, nearest = far;
     }

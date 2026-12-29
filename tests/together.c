@@ -1,5 +1,6 @@
 #include "conversations.h"
 #include "pilot.h"
+#include "friends.h"
 #include "room.h"
 #include <stdlib.h>
 #include <string.h>
@@ -181,6 +182,45 @@ static void bigNight(bool film, bool first) {
     }
     assert(g.page == PLAY && !circusOn(&g) && g.p.together & CIRCUS_DONE && valid(&g.p) && sideDone(&g.p, SIDE_TRICKS));
     assert(g.p.gold == coins + 40 * first && g.p.xp == xp + 60 * first);
+}
+
+void showAtHome(void) {
+    const char *const print[ALL_TRICKS] = {"bookBow", "hungByToes", "waggle", "bookLoaf", "aLongBlink",
+                                            "highFive", "offerPaw", "tummy", "aVeryLoudDog"};
+    press(SELECT);
+    press(LEFT);
+    for (int i = 0; i < FRIEND_PAGES && g.row != FIRST_LODGER; i++)
+        press(DOWN);
+    Save original = g.p;
+    int ticks = g.travels.ticks;
+    for (int pet = 0; pet < HOUSE_PETS; pet++) {
+        assert(g.page == BOOK && g.bookTab == FRIENDS && g.row == FIRST_LODGER + pet);
+        press(START);
+        assert(g.hint == 1 && nextOnPage(&g) == pet * TRICKS_EACH);
+        if (pet == SASHA_PET)
+            mark("yardStory");
+        for (int i = 0; i < TRICKS_EACH; i++) {
+            press(X);
+            pauseSteps(26);
+            int k = trickOnPage(&g);
+            assert(k == pet * TRICKS_EACH + i && g.respond);
+            mark(print[k]);
+        }
+        press(X);
+        assert(trickOnPage(&g) == pet * TRICKS_EACH);
+        press(B);
+        assert(g.page == BOOK && !g.hint && !g.respond);
+        press(DOWN);
+    }
+    // The journey ledger also counts reading time. Two ticks per
+    // press and 26 more to see each trick. Nothing else can change.
+    int elapsed = ticks + HOUSE_PETS * (8 + TRICKS_EACH * 28);
+    original.travels[LEDGER_SECONDS] += elapsed / 60;
+    assert(g.travels.ticks == elapsed % 60);
+    assert(!memcmp(&original, &g.p, sizeof original));
+    press(B);
+    assert(g.page == PLAY);
+    puts("PASS turn over three portraits and recall nine tricks without another lesson or reward");
 }
 
 void smallCircusWalk(void) { // Straight after petsWalk, with two of them out for the day

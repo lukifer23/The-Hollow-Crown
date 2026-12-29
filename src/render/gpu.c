@@ -1249,7 +1249,9 @@ static Frustum fieldLens(void) {
     return f;
 }
 static void drawHud(Game *g, Game *player) {
-    hud(g->page == FIELD_GUIDE || g->page == KEEPSAKES || onCover(player) ? player : g);
+    // Every visiting portrait borrows HOME for the set only. A treat,
+    // a waiting friend and a shepherd on the move all need the real area.
+    hud(visiting(player) || onCover(player) ? player : g);
 }
 bool timeScenes;
 SceneCosts costs;

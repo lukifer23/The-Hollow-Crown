@@ -64,6 +64,10 @@ Try one invitation on a normal walk. Leave room for a more interesting idea.
 
 For a report, keep the build, broad starting point, first attempt, specific obstacle, help offered and whether they chose to move on. Separate curiosity from confusion. Track reproduction, related findings, correction, regression, device check and voluntary retest separately in [open reports](KNOWN_ISSUES.md#open-travel-reports). Leave unidentified cases open.
 
+## Two hats
+
+Pick one. **“Can you find a friend?”** Leave the book closed. Try a new traveler with no pin. On a later visit, try **“Can you get them to do that again?”** after a trick or a lesson. With a housemate, try **“Where would you take this lost number?”** See if a walk or a change of hour matters. In the yard try **“When is it your turn?”** Leave room for the player to put the light out. Notice if they find a quiet crossing or wait for the right swing. Keep an unidentified wrong turn open even after a similar one is fixed.
+
 ## A place in the book
 
 **“Can you find a story you remember?”** Try it after Continue. See what the traveler flips over or opens, and whether they can get back to what they were doing. After the last bell, can they tell what they chose? At the Thorn Court, try **“What’s left to do here?”** before and after the king sits down. Don’t suggest crossing the line.

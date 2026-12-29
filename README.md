@@ -20,6 +20,8 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.84 · The Bonds of Avarra.** [Turn over a portrait](docs/guide/friends-at-home.md), take Juniper down to the river or help Dot keep a lamp alight. [Watch Sasha roll over](docs/gallery/bonds.md) · [Visit Owlhold](docs/guide/yard.md#light-the-lamp)
+
 **1.83 · The Chronicler’s Review.** Remember the first day you met Rowan? Open **Start → Y Story so far**. There’s [a place in the book](docs/gallery/binding.md) for every adventure. If you’ve rung the last bell, you can sit at the table again.
 
 **1.82 · The Chronicler’s Review.** Meet a sunhart in an orchard. Take a look at the tracks by the village bridge. Take another look after you’ve been under the tower. There are [two cuts in the brass](docs/gallery/link.md).

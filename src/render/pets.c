@@ -2,6 +2,7 @@
 #include "dungeon.h"
 #include "rig.h"
 #include "joinery.h"
+#include "friends.h"
 
 // Which way you are, from where they're sitting. Nobody looks over their own
 // shoulder for you, and nobody stares.
@@ -35,6 +36,8 @@ void petSitting(const Game *g, int pet) {
     bool waiting = pet != ANDARNA_PET && !metPet(&g->p, pet);
     float t = g->poseTime * DT, x = -.46f, z = 0, turn = PI - .37f + .19f * sinf(t * 1.7f);
     bool hello = g->respond;
+    int trick = hello ? trickOnPage(g) : -1;
+    int act = trick >= 0 ? petTricks[trick].mood : -1;
     if (waiting)
         pitch += .125f;
     if (pet == STELLUM_PET) {
@@ -63,7 +66,7 @@ void petSitting(const Game *g, int pet) {
             }
             return;
         }
-        macaw(&(Sitter){.at = {x, .69f, z}, .turn = turn, .t = t, .size = 1.25f, .mood = hello ? DANCE : fmodf(t, 16) < 9 ? SIT : fmodf(t, 32) < 16 ? PREEN : STRETCH, .who = ON_THE_PAGE});
+        macaw(&(Sitter){.at = {x, .69f, z}, .turn = turn, .t = t, .size = 1.25f, .mood = act >= 0 ? act : hello ? DANCE : fmodf(t, 16) < 9 ? SIT : fmodf(t, 32) < 16 ? PREEN : STRETCH, .who = ON_THE_PAGE});
     } else if (pet == CLAUDE_PET) {
         // On a cushion. He's not an animal
         contact(HOME, x, z + .1f, .55f, .5f, 144);
@@ -82,7 +85,7 @@ void petSitting(const Game *g, int pet) {
                          .022f, .031f, 5, 0xffe199);
             return;
         }
-        flatCat(&(Sitter){.at = {x, .17f, z + .1f}, .turn = turn, .t = t, .size = 1.3f, .mood = hello ? KNEAD : fmodf(t, 24) < 9 ? LOAF : fmodf(t, 24) < 17 ? SIT_CAT : WASH, .who = ON_THE_PAGE});
+        flatCat(&(Sitter){.at = {x, .17f, z + .1f}, .turn = turn, .t = t, .size = 1.3f, .mood = act >= 0 ? act : hello ? KNEAD : fmodf(t, 24) < 9 ? LOAF : fmodf(t, 24) < 17 ? SIT_CAT : WASH, .who = ON_THE_PAGE});
     } else if (pet == SASHA_PET) {
         contact(HOME, x, z + .35f, .6f, .8f, 144);
         if (waiting) {
@@ -94,7 +97,7 @@ void petSitting(const Game *g, int pet) {
             taper(x + .22f, .264f, z + .39f, .25f, .26f, .009f, 12, 0x16364c);
             return;
         }
-        bigDog(&(Sitter){.at = {x, .02f, z + .35f}, .turn = turn + .5f, .t = t, .size = 1.1f, .mood = hello || fmodf(t, 22) > 12 ? SIT_DOG : LIE, .who = ON_THE_PAGE, .happy = hello ? 90 : 0});
+        bigDog(&(Sitter){.at = {x, .02f, z + .35f}, .turn = turn + .5f, .t = t, .size = 1.1f, .mood = act >= 0 ? act : hello || fmodf(t, 22) > 12 ? SIT_DOG : LIE, .who = ON_THE_PAGE, .happy = hello ? 90 : 0});
     } else {
         taper(x, 0, z + .2f, .6f, .5f, .42f, 9, 0xc99a6a);
         taper(x, .41f, z + .2f, .49f, .42f, .05f, 9, 0xf4d29a);

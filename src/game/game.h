@@ -3690,6 +3690,8 @@ bool validCompany(const Save *p);
 void companyMorning(Save *p);
 bool gardenHours(const Save *p);
 bool companyOpen(const Save *p, int site);
+int mateSite(const Save *p, int site);
+int mateArea(const Save *p, int site);
 Point gooseAt(const Game *g);
 bool companyBlocks(const Save *p, int area, float x, float z, float r);
 void questionInput(Game *g, unsigned hit);
@@ -3869,7 +3871,11 @@ static inline int spotPin(const Game *g) {
     if (spy >= 0)
         return spied[spy].near;
     int k = SITE_PIN - g->pin;
-    return (unsigned)k < SITES ? k : -1;
+    if ((unsigned)k >= SITES)
+        return -1;
+    // A pin on a person follows their shift. A pin on the front door
+    // or on the walk itself stays where the traveler put it.
+    return g->p.company & MOVED_IN ? mateSite(&g->p, k) : k;
 }
 static inline int areaPin(const Game *g) {
     int k = AREA_PIN - g->pin;

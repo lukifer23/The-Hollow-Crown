@@ -2443,7 +2443,8 @@ def coast_budget(frames):
         assert sum(int(r['upload_bytes'])>0 for r in inside) <= 6, area
 coast = capture(("glassCoast","marram","patientGull","lowTide","doorRaft","kingsRest","observatory","turnedMirror","sixChairs","beachCoatBack",
                  "lookSign","lookLine","bottlerSkid","mirrorProud","calmMirror",
-                 "theBlueFlag","sunnyPerch","dragonByTheSea","threeThings"),
+                 "theBlueFlag","sunnyPerch","dragonByTheSea","threeThings",
+                 "learnStill","learnBrave","learnKind","returnCoin","wiseRock"),
                 width=low_width, route="build/glasscoast.txt", index="build/glasscoast-points.txt", verify=True,
                 metrics=coast_budget)
 sea = lambda r,g,b:b>r+35 and g>r+20 and b>90
@@ -2470,7 +2471,7 @@ print("PASS two tides, one patient gull, six chairs and a mirror who's feeling b
 # directions, then the signs in the same controller journeys.
 hare_story = capture(("empty","aFeatherFirst","aBrushFirst","aHouseFirst","onMyWayToAndarna",
                       "coastRoadClosed","whoIsReed","oneForLen","sameBank",
-                      "longEars","collar","reed","named","beacon"),
+                      "longEars","collar","reed","named","beacon","reedNotes","backAtBurrow"),
                      width=low_width, route="build/lamp.txt", index="build/lamp-points.txt", verify=True)
 pet_action = lambda r,g,b:g>180 and b>145 and r<149
 pet_title = lambda r,g,b:r>204 and g>167 and b<155
@@ -3044,8 +3045,32 @@ def flour_height(name):
 assert flour_height("flourLift") - flour_height("afterTheMouse") > 27
 print("PASS twenty visiting labels, three invitations and arrivals, Tumble's sign and pairs and Barley's working flour hoist")
 print("PASS eight rooms, a frog in green and a crab under a bucket")
-circus = capture(("trickTin","notQuite","takeABow","upsideDown","beALoaf","highPaw","bigHoop","giveAPaw","rollOver","everybodysHere","stellumFirst","aLoaf","sashaNext","theHoop","theNoise","afterTheShow"), width=high_width, route="build/smallcircus.txt", index="build/smallcircus-points.txt", verify=True)
+circus = capture(("trickTin","notQuite","takeABow","upsideDown","beALoaf","highPaw","bigHoop","giveAPaw","rollOver","everybodysHere","stellumFirst","aLoaf","sashaNext","theHoop","theNoise","afterTheShow",
+                  "bookBow","hungByToes","waggle","bookLoaf","aLongBlink","highFive","offerPaw","tummy","aVeryLoudDog","yardStory"), width=high_width, route="build/smallcircus.txt", index="build/smallcircus-points.txt", verify=True)
 blue, gold, cream = lambda r,g,b:b>140 and b-r>80, lambda r,g,b:r>190 and 130<g<215 and b<90, lambda r,g,b:min(r,g,b)>205
+
+def check_notes(friends, coast, circus):
+    # The animal sits in a preview cottage. Only allow a treat when
+    # the real traveler could give it. This one is outside, alone.
+    row = (307,345,595,372)
+    least(friends, "backAtBurrow", row, lambda r,g,b: r>158 and b>r+22 and g>r+8, 345)
+    assert pixels_in(friends["backAtBurrow"], row, lambda r,g,b:r>218 and g>206 and b<r-23) == 0
+    for views,names in ((friends, ("reedNotes",)), (coast, ("learnStill","learnBrave","learnKind","wiseRock")), (circus, ("yardStory",))):
+        for name in names:
+            least(views, name, (305,181,600,211), pet_action, 119)
+            least(views, name, (305,276,600,392), pet_title, 950)
+    for three in (("bookBow","hungByToes","waggle"), ("bookLoaf","aLongBlink","highFive"), ("offerPaw","tummy","aVeryLoudDog")):
+        for index,name in enumerate(three):
+            least(circus, name, (305,181,600,211), pet_action, 176)
+            least(circus, name, (305,216,600,249), pet_title, 300)
+            # A different pose, even without the changed instructions.
+            for earlier in three[:index]:
+                delta = ImageChops.difference(circus[earlier], circus[name])
+                assert pixels_in(delta, (26,167,282,400), lambda r,g,b:max(r,g,b)>36) > 1900, (earlier,name)
+
+
+check_notes(hare_story, coast, circus)
+
 least(circus,"takeABow",(264,80,640,290),blue,5000) # A macaw, right down to the toes
 least(circus,"upsideDown",(264,80,640,290),blue,5400)
 assert ImageChops.difference(circus["takeABow"].crop((330,80,560,290)),circus["upsideDown"].crop((330,80,560,290))).getbbox()
@@ -3265,12 +3290,27 @@ print("PASS two flights, the red kite, Furl aboard, mill door, score and secret"
 roost_names = ("markedInChalk holdThePost blueSlates firstMorning aHighDoor sixBeds sixBedMap parcelPost "
                "roomToLand addressedToHim theLittleBell noDeliveries aLightOutside anotherKey "
                "theSchoolBell flyingWithNan sixLittleLights homeWithNan keysInTheMorning "
-               "upByTheLoom nearTheStars roundTheCorner firstWater alreadyWatered notJustYet").split()
+               "upByTheLoom nearTheStars roundTheCorner firstWater alreadyWatered notJustYet "
+               "oneMorePie oneForDilly frontRow wheelsForTor twoDoorKeys twoHats threeOutWalking "
+               "longTin bothHatsBack homeForPie riverPie").split()
 room = capture(roost_names, width=480, route="build/roost.txt",
                index="build/roost-points.txt", verify=True)
 assert len({im.tobytes() for im in room.values()}) == len(roost_names)
 least(room, "notJustYet", (92,268,426,300), amber, 760)
 least(room, "notJustYet", (324,433,422,460), cream, 220)
+
+
+def home_after_the_walk(views):
+    # Tor's hair and both eyes must remain below the top of the shot.
+    least(views, "wheelsForTor", (280,85,354,148), lambda r,g,b:r>190 and g>125 and b<r-30, 1130)
+    # Juniper turns to offer her sandwiches. Keep the river bend in view.
+    least(views, "twoHats", (303,115,377,220), lambda r,g,b:r>96 and r>1.28*g and g>b, 4700)
+    least(views, "longTin", (414,136,591,172), lambda r,g,b:r<130 and b>175 and g>154, 3260)
+    least(views, "homeForPie", (319,120,604,200), lambda r,g,b:r<68 and g<78 and b<95, 2300)
+    least(views, "riverPie", (31,337,611,392), lambda r,g,b:min(r,g,b)>205, 2740)
+
+
+home_after_the_walk(room)
 # The brass tube clears the traveler's head. A drop appears on the first label and survives reload.
 least(room, "nearTheStars", (304,188,332,209), lambda r,g,b: r>186 and g>119 and b<100, 365)
 for marker in ("firstWater", "alreadyWatered"):
@@ -3443,10 +3483,40 @@ def save_events(frames, requests):
 
 
 yard_names = ("dotNeedsAHand halfALamp reedPreview bellPreview antlersUp firstCut twoGuards lastWatch "
-              "takeTheWeight bothRopes moonBoards sunBoards lookingBack namesInWood").split()
+              "takeTheWeight bothRopes moonBoards sunBoards lookingBack namesInWood "
+              "keepTheLight carryTheFlame steadyHands oneMoreStep dotWasHere cleanBoots "
+              "theFarShield aFalseCut callOfGuard wickStillLit handsAroundIt").split()
 yard = capture(yard_names, route="build/yard.txt", index="build/yard-points.txt",
                width=480, verify=True, metrics=yard_budget, save_times=save_events)
 assert len({pic.tobytes() for pic in yard.values()}) == len(yard)
+
+
+def lit_wicks(views):
+    fire = lambda r,g,b:r>190 and g>125 and b<r-30
+    # Both lamps stay on the mat before, during and after the guard.
+    for k in ("theFarShield", "aFalseCut", "callOfGuard", "wickStillLit"):
+        for x in (249,389):
+            least(views, k, (x-12,250,x+12,284), fire, 76)
+    least(views, "callOfGuard", (261,18,389,43), fire, 238)
+    # Keep the L button separate from the word, not the preceding wait cue.
+    assert pixels_in(views["callOfGuard"], (286,20,300,42), fire) < 12
+    # The printed line has warm edges and a brighter core. Check both
+    # here so a palette used by another journey cannot change the test.
+    edges = lambda r,g,b:r>183 and b>143 and g>180
+    core = lambda r,g,b:min(r,g,b)>205
+    least(views, "oneMoreStep", (24,430,606,462), edges, 712)
+    # "I've got it. One more step!" starts and ends inside these bands.
+    # A longer instruction in the same panel must not stand in for it.
+    cue = views["oneMoreStep"]
+    bands = (175,200,222,255,300,339,385,422,452,588)
+    counts = [pixels_in(cue, (a,431,b,459), core) for a,b in zip(bands,bands[1:])]
+    assert counts[0] + counts[-1] < 6 and all(n > floor for n,floor in
+        zip(counts[1:-1], (48,90,105,94,117,81,50), strict=True)), counts
+    for k in ("keepTheLight", "carryTheFlame"):
+        least(views, k, (40,140,590,226), core, 2720)
+
+
+lit_wicks(yard)
 
 
 def copper(r, g, b):
