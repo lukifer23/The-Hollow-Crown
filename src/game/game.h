@@ -3823,6 +3823,8 @@ const char *spotKind(int site);
 const Task *journeysEnd(const Game *g, int quest, int *area);
 int nextStory(const Save *p, unsigned turn);
 void reachArea(Game *g);
+int pinnedStop(const Game *g);
+const char *pinTitle(const Game *g);
 void openFarMap(Game *g);
 void farMapInput(Game *g, unsigned hit);
 #include "waybell.h"

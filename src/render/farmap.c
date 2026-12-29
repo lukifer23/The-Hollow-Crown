@@ -72,10 +72,11 @@ static void paper(void) {
 }
 void farMapPanel(const Game *g) {
     const Save *p = &g->p;
-    int here = farStopOf(p->area), to = areaPin(g) < 0 ? -1 : farStopOf(areaPin(g));
+    int here = farStopOf(p->area), to = pinnedStop(g);
     rect(0, 0, 640, 480, INK, 190);
     panel(12, 6, 616, 466);
     label(34, 14, 1, GOLD, "%s", g->far.ring ? "Ring for where?" : "The world");
+    label(-320, 20, 0, CREAM, "L1 / R1   Places");
     char count[40];
     int found = farFound(p);
     snprintf(count, sizeof count, "%d %s found", found, found == 1 ? "place" : "places");
@@ -93,8 +94,10 @@ void farMapPanel(const Game *g) {
             continue;
         bool hot = g->far.at == i;
         int r = s->danger ? 11 : 14;
-        if (hot)
+        if (hot) {
+            rect(s->x - r - 5, s->y - r - 5, 2 * r + 10, 2 * r + 10, INK, 255);
             rect(s->x - r - 4, s->y - r - 4, 2 * r + 8, 2 * r + 8, 0xffffff, 255);
+        }
         rect(s->x - r - 1, s->y - r - 1, 2 * r + 2, 2 * r + 2, hot ? 0xd23c4e : 0x5b3826, 255);
         rect(s->x - r + 1, s->y - r + 1, 2 * r - 2, 2 * r - 2, state == PLACE_NEW ? 0xf7e3a4 : s->danger ? 0x8e3b45 : 0x24505c, 255);
         if (state == PLACE_NEW)
@@ -108,49 +111,89 @@ void farMapPanel(const Game *g) {
     const Task *deed = quest >= 0 ? journeysEnd(g, quest, &story) : NULL;
     int star = deed ? farStopOf(story) : -1;
     if (star >= 0 && states[star] != PLACE_HIDDEN) {
-        int sx = farStops[star].x - 21, sy = farStops[star].y - 21 + (int)(2.5f * sinf(g->poseTime * DT * 2.4f));
+        // Attach the star to this badge. The western islands are too close
+        // together to leave it floating between the island and the gully.
+        int sx = farStops[star].x - 13, sy = farStops[star].y - 15;
+        if (!g->opt.steady)
+            sy += (int)(1.7f * sinf(g->poseTime * DT * 2.4f));
         for (int k = 0; k < 2; k++) { // Eight points, red round gold
-            int r = k ? 9 : 12;
+            int r = k ? 7 : 9;
             Color c = k ? 0xffcf4a : 0xb0362f;
             inkFace((Point){sx - r, sy}, (Point){sx, sy - r - 3}, (Point){sx + r, sy}, c, 255);
             inkFace((Point){sx - r, sy}, (Point){sx + r, sy}, (Point){sx, sy + r + 3}, c, 255);
             rect(sx - r * 2 / 3, sy - r * 2 / 3, r * 4 / 3 + 1, r * 4 / 3 + 1, c, 255);
         }
-        rect(sx - 2, sy - 6, 4, 7, 0xb0362f, 255);
-        rect(sx - 2, sy + 3, 4, 4, 0xb0362f, 255);
+        rect(sx - 1, sy - 5, 3, 6, 0xb0362f, 255);
+        rect(sx - 1, sy + 3, 3, 3, 0xb0362f, 255);
     }
-    if (to >= 0)
-        icon(farStops[to].x - 13, farStops[to].y - 40, 26, I_PIN, 0xd23c4e);
+    if (to >= 0 && states[to] != PLACE_HIDDEN) {
+        int x = farStops[to].x + 8, y = farStops[to].y;
+        icon(x - 12, y - 33, 24, I_PIN, INK);
+        icon(x - 10, y - 31, 20, I_PIN, 0xf95449);
+    }
     // A small flag for you, that waves about a bit.
-    float t = g->poseTime * DT;
-    int x = farStops[here].x + 10, y = farStops[here].y - 14 + (int)(2 * sinf(t * 3));
+    float t = g->opt.steady ? 0 : g->poseTime * DT;
+    int x = farStops[here].x + 12, y = farStops[here].y + (here == to ? 14 : -12) + (int)(2 * sinf(t * 3));
     rect(x, y - 16, 2, 20, INK, 255);
     inkFace((Point){x + 2, y - 16}, (Point){x + 18, y - 11}, (Point){x + 2, y - 5}, 0xff5a4e, 255);
 
     const FarStop *s = farStops + g->far.at;
     int state = states[g->far.at];
-    label(34, 341, 1, GOLD, "%s", g->far.at == MAP_INN && (p->inn & OWN_INN) ? innTitle(p) : g->far.at == MAP_INN ? "The old inn" : places[s->area].name);
-    const char *tag = g->far.at == star ? "Your story goes on here" : g->far.at == here ? (g->far.ring ? bellName(here) : "You are here") : state == PLACE_NEW ? "Somewhere new!" : g->far.ring ? bellName(g->far.at) : s->danger ? "Only if you want to" : "";
-    label(604 - textWidth(tag, 0), 347, 0, g->far.at == star ? GOLD : state == PLACE_NEW ? RUST : TEAL, "%s", tag);
-    int next = paragraph(g->far.ring && g->far.at == here ? bellWords(p, here) : state == PLACE_NEW ? s->news : g->far.at == MAP_INN && !(p->inn & OWN_INN) ? "An old inn with a very good kettle. The price is on the board outside." : s->words, 34, 377, 570, CREAM);
-    bool said = star == g->far.at && next < 408;
-    if (said) {
-        icon(34, 402, 22, I_SPARK, GOLD);
-        label(62, 402, 0, GOLD, "%s", quest == p->tracked ? deed->goal : questTitle(quest));
-    }
-    for (int k = 0; k < SIDE_NOTICES && !said; k++) // One notice from there, if it leaves a line for it
-        if (state == PLACE_BEEN && next < 408 && sideOpen(p, k) && farStopOf(sideArea(p, k)) == g->far.at) {
-            label(34, 402, 0, GOLD, "On the board:   %s", sideNotice(k)->title);
-            break;
-        }
+    int at = g->far.at;
+    bool hereNow = at == here, pinned = at == to, ring = g->far.ring;
+    bool newPlace = state == PLACE_NEW, visit = !ring && !newPlace;
+    bool current = at == star && quest == p->tracked && !completed(p, quest);
+    bool offer = at == star && !current;
+    const char *title = at != MAP_INN ? places[s->area].name
+                        : p->inn & OWN_INN ? innTitle(p) : "The old inn";
+    const char *tag = s->danger ? "Optional danger"
+                      : hereNow && pinned ? "Here with your pin"
+                      : hereNow ? "You are here"
+                      : pinned ? "Your pin"
+                      : current ? "Your story"
+                      : offer ? "A story to try"
+                      : newPlace ? "Somewhere new!"
+                      : ring ? bellName(at) : "";
+    label(34, 341, 1, GOLD, "%s", title);
+    label(604 - textWidth(tag, 0), 347, 0, s->danger ? RUST : pinned ? GOLD : TEAL, "%s", tag);
+
+    // Two lines, with a single owner for each. Replies from the bell have
+    // priority over the inscription, even if the latter fills both lines.
     if (g->notice)
-        label(-320, 402, 0, GOLD, "%s", g->msg);
-    bool room = p->area != s->area; // Upstairs from the bell, or round the back
-    label(-320, 437, 0, CREAM, "%s", g->far.ring ? (g->far.at == here ? "D-pad   Choose somewhere        B   Let go of the rope" : state == PLACE_BEEN ? "D-pad   Move        A   Ring!        B   Let go of the rope" : "D-pad   Move        A   Walk there        B   Let go of the rope")
-                                       : g->far.at == here && room ? "D-pad   Move        X   Look closer        B   Back"
-                                       : g->far.at == here ? "D-pad   Move     A   Find the waybell     X   Look closer     B   Back"
-                                       : state == PLACE_BEEN ? "D-pad   Move     A   Take me there     X   Look closer     B   Back"
-                                                             : "D-pad   Move        A   Take me there        B   Back");
+        paragraph(g->msg, 34, 377, 570, GOLD);
+    else {
+        const char *words = ring && hereNow ? bellWords(p, here)
+                            : newPlace ? s->news
+                            : at == MAP_INN && !(p->inn & OWN_INN)
+                                ? "An old inn with a very good kettle. The price is on the board outside."
+                                : s->words;
+        int next = paragraph(words, 34, 377, 570, CREAM);
+        if (next < 408) {
+            if (pinned) {
+                icon(34, 402, 22, I_PIN, GOLD);
+                const char *name = pinTitle(g);
+                label(62, 402, 0, GOLD, "%s", textWidth(name, 0) <= 542 ? name : "Your map pin");
+            } else if (at == star) {
+                icon(34, 402, 22, I_SPARK, GOLD);
+                const char *name = current ? deed->goal : questTitle(quest);
+                label(62, 402, 0, GOLD, "%s", textWidth(name, 0) <= 542 ? name : questTitle(quest));
+            } else if (!newPlace) {
+                for (int k = 0; k < SIDE_NOTICES; k++)
+                    if (sideOpen(p, k) && farStopOf(sideArea(p, k)) == at) {
+                        label(34, 402, 0, GOLD, "On the board:   %s", sideNotice(k)->title);
+                        break;
+                    }
+            }
+        }
+    }
+    const char *action = ring && hereNow ? ""
+                         : ring && !newPlace ? "A  Ring!      "
+                         : pinned ? "A  Follow pin      "
+                         : ring ? "A  Walk there      "
+                         : hereNow ? (p->area == s->area ? "A  Find bell      " : "")
+                         : "A  Pin area      ";
+    label(-320, 437, 0, CREAM, "D-pad  Move      %s%sB  %s", action,
+          visit ? "X  Closer      " : "", ring ? "Let go" : "Back");
 }
 
 // Two lines under the map for each place, three on the paper for each notice.

@@ -50,7 +50,7 @@ These are development corrections. Keep the field reports above open for an inde
 * **Two requests for one person.** Ivi could start a dragon lesson instead of hearing the traveler's news. [Test both orders](../tests/kinds.c). Give the cloak, step lesson or lamp its own reply. Keep the lamp available after other visits. Back and Stories pressed together now follow Back.
 * **Losing the purchase price or a find.** A full purse could swallow part of a sale. A chest could move on without giving the traveler everything. [Exercise the exchange](../tests/money.c) at both limits. A conversation award deliberately pays only the coins that fit. Watch whether the changed amount and the [growth page](guide/skills.md#how-you-grow) are understood.
 * **A bird across the lens.** [The approach to Reed](gallery/compass.md#four-places-to-get-your-bearings), the diving hood and the perch by the flag have matched captures. Check other angles during real play. A clear frame alone gives no guarantee about the crossing.
-* **Late saves.** The [second handheld](archive/releases/1.62.md#handhelds) paused at the directory sync on Footlights and file sync on Detour. Keep measuring separately from cold arrival and ordinary play.
+* **Late saves.** The [second handheld](archive/releases/1.62.md#handhelds) paused at the directory sync on Footlights and file sync on Detour. The [Bellwater save](archive/releases/1.70.5.md#handhelds) took 136 ms, including 131 ms of file sync. Keep measuring separately from cold arrival and ordinary play.
 
 ## Confirmed in earlier builds
 

@@ -431,6 +431,15 @@ void scene(Game *g) {
         portrait = true;
         boatCamera(g);
     }
+    bool readingFrames = g->page == TALK && g->dialog == IVI_FRAMES && a == FIELD;
+    if (readingFrames) {
+        // Read the actual eight pictures above the text, even on horseback.
+        const Site *s = sites + IVI_FRAMES;
+        portrait = true;
+        eye = (V){s->x, ground(s->x, s->z + 1.1f) + 1.26f, s->z - 1.62f};
+        yaw = 0;
+        pitch = .174f;
+    }
     if (g->page == TALK && g->dialog == LARK_SLATE && a == SCHOOLROOM) {
         portrait = true;
         eye = (V){-2.08f, 1.99f, 2.8f};
@@ -640,7 +649,7 @@ void scene(Game *g) {
             continue; // You can see them perfectly well
         if ((i >= VISITOR_CHAIR && i < LOFT_OUT) || (i >= LOFT_OUT && g->page == TALK) || (i >= DAY_OUT && i <= SUPPER_GUEST))
             continue;
-        if (g->page == TALK && i == g->dialog && (a == ROUND_ROOM || i == RIME_QUAY)) // Not in front of his face
+        if (g->page == TALK && i == g->dialog && (a == ROUND_ROOM || i == RIME_QUAY || readingFrames)) // Not in front of his face
             continue;
         if (i >= NOUGHT && i <= RUNAWAY + 2) // They do their own glowing
             continue;
@@ -919,8 +928,9 @@ void scene(Game *g) {
         fathomsPitch(g);
         fishingStools(g);
         troveOutdoors(g);
-        ivisFrames(g);
     }
+    if (g->page >= PLAY && (!portrait || sketch || readingFrames))
+        ivisFrames(g);
     if (g->page >= PLAY && (!portrait || sketch || (g->page == TALK && g->dialog >= YEAR_WHEEL && g->dialog <= YEAR_LAST)))
         seasonsScene(g);
     if (g->page >= PLAY && a == FIELD)

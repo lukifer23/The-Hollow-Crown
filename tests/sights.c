@@ -902,6 +902,100 @@ static void winterWindows(void) {
         }
 }
 
+// Press the actual buttons for opening and comparing maps. The full shelf
+// is for occasional art review, the smaller set for recurring coverage.
+static void paperMaps(bool all) {
+    static Game h;
+    h = (Game){.opt = {.mode = 1, .res = 2, .steady = true}};
+    Save p = everywhere;
+    p.bells = FIRST_BELLS;
+    p.moreBells = MORE_BELLS;
+    resume(&h, p);
+    h.page = MAP;
+    h.row = 0;
+    __real_frame(&h);
+    picture("valley");
+    journalInput(&h, (Cmd){.hit = X});
+    checkedView(h.regionChart);
+    __real_frame(&h);
+    picture("region");
+    journalInput(&h, (Cmd){.hit = Y});
+    checkedView(h.peopleChart);
+    __real_frame(&h);
+    picture("town");
+    journalInput(&h, (Cmd){.hit = START});
+    checkedView(h.page == FAR_MAP);
+    __real_frame(&h);
+    picture("world");
+    farMapInput(&h, R);
+    farMapInput(&h, X);
+    checkedView(h.far.look && h.page == MAP);
+    __real_frame(&h);
+    picture("preview");
+    lookInput(&h, DOWN);
+    __real_frame(&h);
+    picture("previewSpot");
+    lookInput(&h, B);
+    farMapInput(&h, B);
+    checkedView(h.page == MAP && !h.far.look);
+    __real_frame(&h);
+    picture("backToTown");
+    openFarMap(&h);
+    h.far.ring = true;
+    farMapInput(&h, A);
+    __real_frame(&h);
+    picture("here");
+    farMapInput(&h, R);
+    __real_frame(&h);
+    picture("there");
+    farMapInput(&h, B);
+    followSpot(&h, BETTANY);
+    openFarMap(&h);
+    checkedView(h.far.at == MAP_CITY && pinnedStop(&h) == MAP_CITY);
+    __real_frame(&h);
+    picture("mapBaker");
+    farMapInput(&h, X);
+    __real_frame(&h);
+    picture("atRest");
+    lookInput(&h, B);
+    farMapInput(&h, B);
+    pinDirection(&h, 0);
+    openFarMap(&h);
+    h.far.at = MAP_GULLY;
+    __real_frame(&h);
+    picture("mapWarning");
+    char name[64];
+    for (int i = 0; i < FAR_STOPS && all; i++) {
+        h.far.at = i;
+        h.notice = 0;
+        h.far.ring = false;
+        __real_frame(&h);
+        snprintf(name, sizeof name, "world%02d", i);
+        picture(name);
+    }
+    Save first = {.hp = 100, .z = -27, .tea = 2};
+    h = (Game){.opt = {.mode = 1, .res = 2, .steady = true}};
+    resume(&h, first);
+    openFarMap(&h);
+    __real_frame(&h);
+    picture("firstMorning");
+    for (int i = 0; i < AREAS; i++) {
+        if (!all && i != BIRCH_LOFT && i != GALLEY && i != WINTER_TABLE &&
+            i != TRESTLE && i != FARSTEP && i != DROWNED_STAGE)
+            continue;
+        h = (Game){.opt = {.mode = 1, .res = 2, .steady = true}};
+        p.area = i;
+        p.x = p.z = 0;
+        resume(&h, p);
+        h.page = MAP;
+        h.row = 0;
+        checkedView(h.p.area == i);
+        __real_frame(&h);
+        snprintf(name, sizeof name, "area%03d", i);
+        picture(name);
+    }
+}
+
 static void bigNumbers(void) {
     static Game h;
     Save p = everywhere;
@@ -951,12 +1045,17 @@ static void bigNumbers(void) {
     picture("clockShelf");
 }
 bool __wrap_frame(Game *g) {
+    if (getenv("MAP_BOOK")) {
+        paperMaps(*getenv("MAP_BOOK") != 0);
+        exit(0);
+    }
     if (getenv("WINTER_WINDOWS")) {
         winterWindows();
         exit(0);
     }
     if (getenv("BIG_NUMBERS")) {
         bigNumbers();
+        paperMaps(false);
         exit(0);
     }
     if (getenv("SEA")) {

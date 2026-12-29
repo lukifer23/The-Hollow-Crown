@@ -101,7 +101,7 @@ bool rideBell(Game *g, int stop) {
     if (!bellReady(p, stop) || stop == farStopOf(p->area))
         return false;
     const Site *s = sites + bellSite(stop);
-    int pin = guidedTravel(g) || visitingSite(g) >= 0 ? g->pin : 0;
+    int pin = guidedTravel(g) || visitingSite(g) >= 0 || wildPin(g) >= 0 ? g->pin : 0;
     if (p->riding)
         dismount(g);
     // A step in front of it, looking at wherever this is.

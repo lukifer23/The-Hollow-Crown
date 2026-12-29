@@ -414,6 +414,18 @@ void updateCamera(Game *g, bool snap) {
         float facing = clamp((x * s + z * c) / fmaxf(1, d), 0, 1);
         lift = fmaxf(lift, 1.56f * clamp((17 - d) * .097f, 0, 1) * facing);
     }
+    // Ease over one shoulder when facing the pictures outside Ivi's house.
+    if (p->area == FIELD && g->opt.assist && !g->opt.steady && !g->fight.conflict &&
+        fabsf(p->z - sites[IVI_FRAMES].z) < 5 && framesOpen(p)) {
+        const Site *e = sites + IVI_FRAMES;
+        float x = e->x - p->x, z = e->z + 1.1f - p->z;
+        float d = dist(x, z), face = (x * s + z * c) / fmaxf(.5f, d);
+        float near = clamp((4.7f - d) * .4f, 0, 1) * clamp((face - .72f) * 5, 0, 1);
+        if (z > .25f) {
+            orbit = fmaxf(orbit, .82f * near);
+            rise = fmaxf(rise, .37f * near);
+        }
+    }
     // See the back row over Ivi's easel when looking along the path.
     // Use the usual boom easing. Turning away gives the camera back.
     if (p->area == HOP_HILL && !g->opt.steady && kindRowUp(g)) {

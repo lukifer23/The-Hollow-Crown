@@ -62,7 +62,8 @@ static void weighingIn(const Game *g) {
         return;
     }
     const char *cue = lean == 0 ? "Level!" : lean > 0 ? "Right side low" : "Left side low";
-    label(-320, 370, 0, GOLD, "%s", cue);
+    bool cup = b->wet && (b->pilot == TEACAKE || b->guest == TEACAKE);
+    label(-320, 370, 0, GOLD, "%s%s", cue, cup ? "    /    Rain adds one pack to the cup" : "");
     if (lean && (b->hint || b->lean || g->p.guideChoice == GUIDE_HAND)) {
         int steps = lean > 0 ? lean : -lean;
         label(-320, 401, 0, CREAM, "Press %s   /   %d %s", lean > 0 ? "Left" : "Right", steps,

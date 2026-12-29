@@ -1208,7 +1208,6 @@ void journalInput(Game *g, Cmd c) {
         return;
     }
     if ((h & START) && (g->page == MAP || (g->page == BOOK && g->bookTab == QUESTS))) {
-        g->desk.mode = ATLAS_CLOSED;
         openFarMap(g);
         return;
     }

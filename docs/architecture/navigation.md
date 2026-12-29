@@ -12,6 +12,12 @@
 
 A manual request for lights can draw one companion's attention to a nearby, unobstructed step. [Reed or Cinder](../../src/game/friends.c) take precedence over [Sasha](../../src/game/pets.c). Use live sightlines during a pause on foot. No path search, extra saved state, automatic movement or dependence on a rendered frame.
 
+## A pin across sheets
+
+[The world map](../../src/game/farmap.c) uses one derived stop for focus, badge and confirmation. A person’s present visit, a field-book search and a job each have their own owner. Re-evaluate at open. Preserve a precise destination if the player confirms the same badge. Browsing another town can still change it explicitly. A waybell trip is a separate action. [The controller checks](../../tests/discover.c) cover a changed wildlife lead and returning through a preview. No new save field.
+
+For an unusual interior, [mapExit](../../src/render/plans.c) names the actual site. Its map position anchors the exit mark and the text describes that route. Compare the ordinary walking transition against both. [The rendering checks](../../tests/faces.py) check that six corrected marks appear at the exits.
+
 ## Check a detour
 
 * The [controller walk](../../tests/detour.c) reads about Reed while still following Orrin. It follows the needle over a pass, asks for help, retrieves an old interest and brings two flowers to the lantern. The [field notes](../../src/game/handbook.c) keep commands available in Pause.

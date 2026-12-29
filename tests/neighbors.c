@@ -501,7 +501,7 @@ void neighborsChecks(void) {
             assert(g.neighbors.shy[12] < .05f);
         }
     }
-    // The frames: once to read, a hint each time after, and paid once.
+    // The frames: read once, a clue on the next visit and only one gift.
     Save p = {.hp = 100, .z = -27, .gold = 9950};
     assert(!sideOpen(&p, SIDE_FRAMES));
     p.flags = ARMED | BOSS | HATCH | PAID | DEED, p.puzzle = 3, p.weapon = SWORD;
@@ -539,6 +539,41 @@ void neighborsChecks(void) {
     assert(g.p.gold == 9999 && wildFriend(&g.p) && sideDone(&g.p, SIDE_FRAMES) && valid(&g.p));
     g.p.gold = 10;
     assert(strstr(framesVisit(&g), "HELLO") && g.p.gold == 10);
+    Save complete = g.p;
+    for (int n = 0; n <= WILD_KINDS; n++) {
+        Save trial = complete;
+        trial.frames = 0;
+        for (int k = n; k < WILD_KINDS; k++)
+            trial.wildLife[k] = 0;
+        for (int space = 0; space <= 120; space++) {
+            if (n < WILD_KINDS && space)
+                break;
+            trial.gold = 9999 - space;
+            assert(valid(&trial));
+            resume(&g, trial);
+            int xp = g.p.xp;
+            const char *line = framesVisit(&g);
+            char expected[32];
+            if (n < WILD_KINDS) {
+                snprintf(expected, sizeof expected, "%d of 8", n);
+                assert(strstr(line, n ? expected : "Eight empty") && strstr(line, "clue"));
+                assert(g.p.frames == READ_FRAMES && g.p.xp == xp && !g.pin);
+                int next = nextNeighbor(&g.p);
+                assert(next >= 0 && !strcmp(framesVisit(&g), wildHint(next)));
+                assert(wildPin(&g) == next);
+            } else {
+                snprintf(expected, sizeof expected, "%d coin%s.", space, space == 1 ? "" : "s");
+                assert(strstr(line, space ? expected : "purse is full"));
+                assert(g.p.frames == FRAMES_BITS && g.p.gold == 9999 && g.p.xp == xp + 40);
+                assert(g.receipt.purseFull == (space < 120));
+                assert(sideDone(&g.p, SIDE_FRAMES) && !g.pin && g.save);
+                assert(strstr(framesVisit(&g), "HELLO") && g.p.xp == xp + 40);
+            }
+            assert(valid(&g.p));
+        }
+    }
+    resume(&g, complete);
+    puts("PASS Ivi at all nine counts and every purse remainder");
     // It all comes back from the card, and things that can't have happened don't.
     Save full = g.p, back;
     assert(writeSave(0, &full) && load(0, &back) == SLOT_READY && !memcmp(back.wildLife, full.wildLife, sizeof full.wildLife) && back.frames == full.frames);

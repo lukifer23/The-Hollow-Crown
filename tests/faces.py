@@ -100,6 +100,27 @@ with tempfile.TemporaryDirectory() as folder:
             assert (warm_pane > 280 if lit else warm_pane < 12), (ending, i, warm_pane)
     print("PASS both shutters and all four tower lights after each settlement")
     frames(BIG_NUMBERS="1")
+    # One application, including a tour through the real controls. A closer
+    # look must not replace the people list, or bring that list into the preview.
+    def sheet(name):
+        with Image.open(Path(folder) / (name + ".bmp")) as im:
+            assert im.size == (640, 480)
+            return im.convert("RGB").tobytes()
+    assert sheet("town") == sheet("backToTown")
+    assert len({sheet(n) for n in ("valley", "region", "town", "world", "preview", "previewSpot")}) == 6
+    pin = (544, 51, 574, 79)
+    def pin_red(name):
+        return sum(r > 200 and g < 119 and b < 130 for r,g,b in pixels(folder, name, pin))
+    assert pin_red("mapBaker") > 100 and pin_red("firstMorning") == 0
+    assert sum(r > 188 and g > 135 and b < 159 for r,g,b in pixels(folder, "mapBaker", (58, 400, 229, 426))) > 400
+    assert sum(r > 170 and g < 201 and b < 160 for r,g,b in pixels(folder, "mapWarning", (448, 339, 606, 373))) > 560
+    # Where the line, pier and stairs actually are. In particular there
+    # isn't a door in the middle of the south wall of the upper walk.
+    for room, x, y in ((127,180,363), (130,142,252), (134,180,399),
+                       (135,180,400), (141,121,134), (156,180,397)):
+        under = pixels(folder, f"area{room:03}", (x-1, y-1, x+27, y+6))
+        assert sum(g > 218 and b > 193 and r < 170 for r,g,b in under) >= 120, room
+    print("PASS local and world maps, baker pin, optional danger and six marked ways out")
     for name, box in (("longJourney", (81, 180, 405, 205)), ("longName", (81, 226, 412, 244)),
                       ("longPause", (102, 123, 540, 144))):
         strip = pixels(folder, name, box)

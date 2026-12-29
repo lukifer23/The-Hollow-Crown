@@ -224,9 +224,89 @@ static void needleWalks(void) {
         }
     printf("PASS %d trips by needle, %d doors at most\n", trips, longest);
 }
+// World and closer views are bookmarks. Even the map of the current
+// town can be opened from a different sheet, row, or unfinished flag.
+static void returnToPaper(void) {
+    resume(&g, everywhere);
+    followSpot(&g, BETTANY);
+    int pin = g.pin, story = g.p.tracked;
+    g.page = MAP;
+    g.row = 0;
+    press(X);
+    press(R);
+    assert(g.regionChart && g.chartPan);
+    int sheet = g.chartPan;
+    for (int view = 0; view < 3; view++) {
+        if (view == 1) {
+            press(Y);
+            press(DOWN);
+            assert(g.peopleChart && g.row > 0);
+        } else if (view == 2) {
+            press(B);
+            press(SHOT);
+            assert(g.desk.mode == MOVE_CURSOR);
+        }
+        int mode = g.desk.mode, row = g.row;
+        Point cursor = g.desk.cursor;
+        press(START);
+        assert(g.page == FAR_MAP && g.far.at == MAP_CITY);
+        press(X);
+        assert(g.page == MAP && g.far.look == KINGS_REST + 1);
+        press(DOWN);
+        press(L);
+        press(R);
+        press(B);
+        assert(g.page == FAR_MAP);
+        press(B);
+        assert(g.page == MAP && !g.far.look && g.row == row && g.p.area == FIELD);
+        assert(g.regionChart && g.peopleChart == (view == 1) && (view || g.chartPan == sheet));
+        assert(g.desk.mode == mode && g.desk.cursor.x == cursor.x && g.desk.cursor.z == cursor.z);
+        assert(g.pin == pin && g.p.tracked == story);
+    }
+    press(START);
+    press(A);
+    assert(g.page == PLAY && g.pin == pin && spotPin(&g) == BETTANY && !g.desk.mode);
+    // Confirming the same town in a preview must also keep the actual person.
+    press(START);
+    press(L);
+    press(X);
+    press(A);
+    assert(g.page == PLAY && g.pin == pin && g.p.tracked == story);
+    resume(&g, everywhere);
+    ringWaybell(&g, WAYBELL);
+    press(A);
+    assert(g.page == FAR_MAP && g.notice && strstr(g.msg, "already"));
+    press(R);
+    assert(g.far.at == MAP_WINDMERE && !g.notice);
+    press(L);
+    press(A);
+    press(RIGHT);
+    assert(g.far.at != MAP_VALE && !g.notice);
+    press(B);
+    assert(g.page == PLAY && !g.notice);
+    assert(!g.far.ring);
+    // The frogs also live at the falls. Keep the request through a real
+    // journey even though its nearest bank changes on arrival.
+    pinDirection(&g, WILD_PIN - PUDDLE_FROG);
+    assert(pinnedStop(&g) == MAP_VALE);
+    ringWaybell(&g, WAYBELL);
+    press(R);
+    press(R);
+    assert(g.far.at == MAP_BELLWATER);
+    press(A);
+    assert(g.page == PLAY && g.p.area == BELLWATER && wildPin(&g) == PUDDLE_FROG);
+    assert(pinnedStop(&g) == MAP_BELLWATER && wildTask(&g)->site == NEIGHBOR_TARGET);
+    openFarMap(&g);
+    assert(g.far.at == MAP_BELLWATER);
+    press(A);
+    assert(g.page == PLAY && wildPin(&g) == PUDDLE_FROG && valid(&g.p));
+    puts("PASS preview and back to region, people and flags, precise pins and bell notices");
+}
+
 void worldMapChecks(void) {
     Save fresh = {.hp = 100, .z = -27, .tea = 2};
     assert(valid(&everywhere));
+    returnToPaper();
     // A first morning: home, and the two roads out of it. Nothing is given away.
     for (int i = 0; i < FAR_STOPS; i++)
         assert(farState(&fresh, i) == (i == MAP_VALE ? PLACE_BEEN : i == MAP_WINDMERE || i == MAP_BELLWATER ? PLACE_NEW : PLACE_HIDDEN));

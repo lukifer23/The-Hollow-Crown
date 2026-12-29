@@ -427,8 +427,8 @@ void lookCloser(Game *g, int area) {
     g->page = MAP;
     g->row = 0;
     g->notice = 0;
-    g->desk.mode = ATLAS_CLOSED;
-    g->regionChart = g->peopleChart = false;
+    // This page temporarily covers the local sheet, people or atlas.
+    // Keep the original position, zoom, list and unplaced flag until A.
     g->sound = RUSTLE;
 }
 static int spotThere(Game *g, int row) {
@@ -440,6 +440,8 @@ void lookInput(Game *g, unsigned h) {
     if (h & (B | START | SELECT)) {
         g->far.look = 0;
         g->page = h & SELECT ? PLAY : FAR_MAP;
+        if (g->page == PLAY)
+            g->desk.mode = ATLAS_CLOSED;
         g->sound = RUSTLE;
         return;
     }
@@ -460,8 +462,11 @@ void lookInput(Game *g, unsigned h) {
         return;
     g->far.look = 0;
     g->page = PLAY;
+    g->desk.mode = ATLAS_CLOSED;
     if (site >= 0)
         markSpot(g, site);
+    else if (pinnedStop(g) == g->far.at)
+        note(g, "Following your pin");
     else if (farStopOf(home) == g->far.at)
         note(g, "You're already here");
     else {

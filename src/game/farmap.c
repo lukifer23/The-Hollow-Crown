@@ -337,16 +337,38 @@ void reachArea(Game *g) {
     note(g, line);
 }
 
+// Keep the cursor, badge and A action on the same destination. Resolve locally
+// again when reopening the map, since people and wildlife can move.
+int pinnedStop(const Game *g) {
+    if (!g->pin)
+        return -1;
+    int kind = wildPin(g);
+    if (kind >= 0)
+        return farStopOf(wildSearchArea(kind, g->p.area));
+    int area = areaPin(g);
+    if (area >= 0)
+        return farStopOf(area);
+    int slot = workSlot(g);
+    if (slot >= 0)
+        return farStopOf(workArea(g, slot));
+    if (flagIndex(g) >= 0 || placeIndex(g) >= 0)
+        return MAP_VALE;
+    int visit = visitingSite(g);
+    if (visit >= 0)
+        return farStopOf(liveSite(g, visit).area);
+    if (g->pin > 0 && g->pin <= nlandmarks)
+        return farStopOf(sites[landmarks[g->pin - 1].site].area);
+    return -1;
+}
 void openFarMap(Game *g) {
     g->far.from = g->page;
     g->far.row = g->row;
     g->far.look = 0;
     g->far.ring = false;
     g->far.at = farStopOf(g->p.area);
-    int neighbor = wildPin(g);
-    int to = neighbor >= 0 ? wildSearchArea(neighbor, g->p.area) : areaPin(g);
-    if (to >= 0)
-        g->far.at = farStopOf(to);
+    int to = pinnedStop(g);
+    if (to >= 0 && farState(&g->p, to) != PLACE_HIDDEN)
+        g->far.at = to;
     g->page = FAR_MAP;
     g->notice = 0;
     g->sound = RUSTLE;
@@ -355,6 +377,10 @@ void farMapInput(Game *g, unsigned h) {
     if (h & (B | START | SELECT)) {
         g->page = h & SELECT ? PLAY : g->far.from;
         g->row = g->far.row;
+        g->far.ring = false;
+        if (g->page != MAP)
+            g->desk.mode = ATLAS_CLOSED;
+        g->notice = 0;
         return;
     }
     int dx = !!(h & RIGHT) - !!(h & LEFT), dy = !!(h & DOWN) - !!(h & UP);
@@ -377,6 +403,7 @@ void farMapInput(Game *g, unsigned h) {
             }
         }
         if (found >= 0) {
+            g->notice = 0;
             g->far.at = found;
             g->sound = RUSTLE;
         }
@@ -386,6 +413,7 @@ void farMapInput(Game *g, unsigned h) {
         do
             g->far.at = (g->far.at + (h & L ? FAR_STOPS - 1 : 1)) % FAR_STOPS;
         while (state[g->far.at] == PLACE_HIDDEN);
+        g->notice = 0;
         g->sound = RUSTLE;
         return;
     }
@@ -395,11 +423,22 @@ void farMapInput(Game *g, unsigned h) {
     }
     if (!(h & A))
         return;
+    if (g->far.at == pinnedStop(g) && (!g->far.ring || !beenTo(&g->p, g->far.at))) {
+        // The map may have opened on a notice, a job, or a person behind
+        // several doors. Never shorten that journey to the town boundary.
+        g->page = PLAY;
+        g->desk.mode = ATLAS_CLOSED;
+        g->sound = CHIME;
+        note(g, "Following your pin");
+        return;
+    }
     if (g->far.at == farStopOf(g->p.area)) {
         if (g->far.ring || g->p.area != farStops[g->far.at].area) {
-            note(g, "You're already here");
+            note(g, g->far.ring ? "You're already here. Try L1 or R1 for another bell."
+                                 : "You're already here. Press X to look closer.");
             return;
         }
+        g->desk.mode = ATLAS_CLOSED;
         followSpot(g, bellSite(g->far.at));
         g->page = PLAY;
         g->sound = CHIME;
@@ -408,6 +447,7 @@ void farMapInput(Game *g, unsigned h) {
     }
     if (g->far.ring && rideBell(g, g->far.at))
         return;
+    g->desk.mode = ATLAS_CLOSED;
     followArea(g, farStops[g->far.at].area);
     g->page = PLAY;
     g->sound = CHIME;

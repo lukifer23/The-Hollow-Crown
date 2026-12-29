@@ -11,7 +11,7 @@ const Passenger passengers[MICE] = {
 
 static const Chapter crossing[] = {
     {1,
-     {0, BUTTON_TUB, "Find the goose at school"},
+     {0, BUTTON_TUB, "Find the goose west of school"},
      "A goose has drawn a map of a very small sea. Look west of Willowwood School for a flag.",
      "Walk round the left side of the school from the blue doors. Press A by the big brass "
      "button."},

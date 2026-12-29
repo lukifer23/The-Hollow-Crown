@@ -2,6 +2,8 @@
 
 **Three hundred years without the sun. This morning it rose.** You have time to find out why. You also have time to follow that sheep.
 
+**I know the town. Which door?** [Keep a pin on the person](guide/starting.md#is-my-pin-still-there). In a room, look for the little line under the way out.
+
 **How do you get four mice across an ocean?** Look for a flag west of Willowwood School. [Plimsoll has a map](guide/button.md).
 
 **What’s that crate doing here?** Try [What the Bees Ordered](guide/orders.md) in Windmere or Bellwater. Bring Talla a piece of sky glass to earn ten coins once the boxes are sorted.

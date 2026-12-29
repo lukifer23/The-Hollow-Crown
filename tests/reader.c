@@ -156,15 +156,21 @@ static void sideTrip(int row, int side) {
 // Reading a map shouldn't request another write or replace the needle.
 static void turnBack(int page, int id) {
     int pin = forked.pin, saved = forked.save;
+    int mode = forked.desk.mode, zoom = forked.desk.zoom, row = forked.row;
+    Point goal = forked.desk.proposed;
+    assert(mode == ATLAS_CLOSED || mode == JOURNEY_MAP);
     journalInput(&forked, (Cmd){.hit = START});
     assert(forked.page == FAR_MAP);
     farMapInput(&forked, B);
     assert(forked.page == MAP && forked.p.tracked == id && forked.pin == pin);
-    if (forked.desk.mode == JOURNEY_MAP) {
-        journalInput(&forked, (Cmd){.hit = B});
-        assert(forked.page == MAP && forked.desk.mode == ATLAS_CLOSED);
-    }
+    // START used to discard JOURNEY_MAP, leaving the old conditional
+    // for a third B unreachable. Both restored views say B for Journal.
+    assert(forked.desk.mode == mode && forked.row == row && forked.save == saved);
+    if (mode == JOURNEY_MAP)
+        assert(forked.desk.zoom == zoom && forked.desk.proposed.x == goal.x &&
+               forked.desk.proposed.z == goal.z);
     journalInput(&forked, (Cmd){.hit = B});
+    assert(forked.desk.mode == ATLAS_CLOSED && !forked.mapChapter);
     if (forked.page != BOOK || forked.row != page || forked.bookTab != QUESTS) {
         fprintf(stderr, "Map from %s at %s reopened %d (tracking %s)\n", questTitle(page),
                 places[forked.p.area].name, forked.row, questTitle(id));

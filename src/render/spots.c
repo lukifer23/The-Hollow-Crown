@@ -28,7 +28,7 @@ void spotCard(const Game *g, int site, int x, int y, int left, int top) {
     }
     label(left, 322, 0, MUTED, "%d of %d", g->row, mapRows(g) - 1);
     label(left, 351, 0, TEAL, "Up / Down   Look");
-    label(-320, 418, 0, CREAM, "%s", g->far.look ? "L / R   Places       A   Take me there       B   World" : "A   Take me there       B   Journal       START   World");
+    label(-320, 418, 0, CREAM, "%s", g->far.look ? "L1 / R1   Places       A   Pin this spot       B   World" : "A   Take me there       B   Journal       START   World");
 }
 // The local map of somewhere else. Everything on it is the same, except that
 // the traveler isn't.

@@ -1030,7 +1030,8 @@ static void valleyMap(Game *g) {
     if (p->area == FIELD && !look)
         label(383, 370, 0, GOLD, "Left / Right   Places");
     label(-320, 420, 0, CREAM, "%s",
-          look ? "L / R   Places       A   Take me there       B   World"
+          look ? (selected >= 0 ? "L1 / R1   Places       A   Pin this spot       B   World"
+                                : "L1 / R1   Places       A   Choose area       B   World")
           : selected >= 0 ? "A  Mark this place      B  Journal      START  World"
                         : mapAction(g));
 }
@@ -1081,6 +1082,8 @@ static void localMap(Game *g) {
         watchMap(g);
     else if (ownMap(g->p.area))
         underMap(g);
+    else if (g->far.look)
+        valleyMap(g);
     else if (g->p.area == FIELD && g->desk.mode)
         atlasView(g);
     else if (g->p.area==FIELD && g->peopleChart)

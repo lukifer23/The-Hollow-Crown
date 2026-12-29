@@ -250,6 +250,36 @@ static void riverMap(const Save *p) {
     source(TALLY, I_BOOK, CREAM);
 }
 
+// A line, landing or stair can be well away from the middle of the
+// south wall. Use the very same site for its mark and its instructions.
+typedef struct {
+    int site;
+    const char *where;
+} MapExit;
+
+static MapExit mapExit(int area) {
+    switch (area) {
+    case DROWNED_STAGE: return (MapExit){STAGE_OUT, "South line"};
+    case GALLEY:       return (MapExit){GALLEY_STAIR, "West stairs"};
+    case TRESTLE:      return (MapExit){PILE_PIER, "South pier"};
+    case FARSTEP:      return (MapExit){STEP_LAND, "South landing"};
+    case TALLRAIN:     return (MapExit){RAIN_JETTY, "South jetty"};
+    case SUNDRIFT:     return (MapExit){SAND_PIER, "South pier"};
+    case SHIP_DECK:    return (MapExit){SHIP_STERN, "Stern"};
+    case UNDERGLASS:   return (MapExit){WELL_LADDER, "South ladder"};
+    case STARLESS:     return (MapExit){ISLE_FLIGHT, "South end"};
+    case SORTING_ROOM: return (MapExit){OFFICE_OUT, "South door"};
+    case OLD_ROAD:     return (MapExit){ROAD_BACK, "South end"};
+    case BIRCH_LOFT:   return (MapExit){WOOD_DOWN, "Northwest stairs"};
+    case REED_VAULT:   return (MapExit){REED_UP, "South stairs"};
+    case CHOIR_LOFT:   return (MapExit){LOFT_RETURN, "Southwest stairs"};
+    case WINTER_COURT: return (MapExit){FLUE_OUT, "Southwest flue"};
+    case PLUMB_CELLAR: return (MapExit){BACK_CHAIN, "South chain"};
+    case WINTER_TABLE: return (MapExit){RING_DESCENT, "South stairs"};
+    default:           return (MapExit){-1, NULL};
+    }
+}
+
 void underMap(Game *g) {
     const Save *p = &g->p;
     Place area = places[p->area];
@@ -2115,6 +2145,7 @@ void underMap(Game *g) {
                        ? "Picture printed here. Both side rooms have a post chute."
                        : "Look for a spark on this plan. Use the brass tube there.";
     }
+    MapExit way = mapExit(p->area);
     if (p->area == TIDE_GLASS || p->area == EMBER_RISE) {
         int d = p->area == TIDE_GLASS ? TIDE_OUT : RISE_OUT;
         rect(mx(sites[d].x) - 5, my(sites[d].z) - 14, 10, 28, TEAL, 255);
@@ -2127,7 +2158,11 @@ void underMap(Game *g) {
         rect(189 - w, 218, 10, 28, TEAL, 255);
     else if (p->area == SHIELD_FORGE)
         rect(179, 227 - d, 28, 10, TEAL, 255);
-    else
+    else if (way.site >= 0) {
+        const Site *out = &sites[way.site];
+        int below = my(out->z) + 12;
+        rect(mx(out->x) - 13, below < 400 ? below : 400, 26, 5, TEAL, 255);
+    } else
         rect(179, 227 + d, 28, 10, TEAL, 255);
     if ((inSkyworks(p->area) || inCitadel(p->area)) && g->shade.set) {
         int sx = mx(g->shade.foot.x), sy = my(g->shade.foot.z);
@@ -2166,19 +2201,19 @@ void underMap(Game *g) {
     paragraph(line, left, 143, 588 - left, CREAM);
     label(left, 290, 0, MUTED, "%s", g->far.look ? "" : "White   You");
     label(left, 322, 0, TEAL, "%s",
-          p->area == UNDERFAIR      ? "West to the barge"
+          way.where ? way.where
+          : p->area == UNDERFAIR    ? "West to the barge"
           : p->area == POST_LOFT    ? "North ladder"
           : p->area == TIDE_GLASS   ? "East door"
           : p->area == EMBER_RISE   ? "West door"
           : p->area == GREAT_HALL   ? "West door"
           : p->area == SHIELD_FORGE ? "North door"
            : p->area == BIG_ROOM     ? "West door"
-                                   : p->area == STARLESS || p->area == HALFWAY || p->area == DRIP_END || p->area == HIGH_TIDE || p->area == DAWDLE || p->area == TOPSY || p->area == TOPSIDE || p->area == UM || p->area == BACK_CUPBOARD || p->area == DARK_BIT ? "South end" : "South door");
+                                   : p->area == HALFWAY || p->area == DRIP_END || p->area == HIGH_TIDE || p->area == DAWDLE || p->area == TOPSY || p->area == TOPSIDE || p->area == UM || p->area == BACK_CUPBOARD || p->area == DARK_BIT ? "South end" : "South door");
     label(left, 351, 0, CREAM, "%s",
-          p->area == UNDERFAIR                  ? "South to the road"
+          way.site >= 0 ? sites[way.site].name
+          : p->area == UNDERFAIR                ? "South to the road"
           : p->area == ASHBANK                 ? "To Emberfall"
-          : p->area == WINTER_COURT           ? "To the works"
-          : p->area == WINTER_TABLE           ? "Lift to court"
           : p->area == UPPER_GEAR             ? "To first gear"
           : inPalace(p->area)                 ? "To the court"
           : p->area == HIGH_WALK              ? "To the relay"
@@ -2187,12 +2222,9 @@ void underMap(Game *g) {
           : inFurnace(p->area)                ? "To the works"
           : p->area == KILN_YARD              ? "To Ashbank"
           : p->area == GLASS_ABBEY            ? "To Kiln Yard"
-          : p->area == CHOIR_LOFT             ? "To the window"
           : p->area == SOUNDING_WELL          ? "To the prism"
           : p->area == GREY_MILE               ? "To Sennet"
           : p->area == BELLOWS_HALL            ? "Out to the road"
-          : p->area == BIRCH_LOFT              ? "Down to Neris"
-          : p->area == REED_VAULT              ? "Up to the weights"
           : p->area == CINDER_CUT              ? "Down to the bakery"
           : p->area == PEAR_YARD                ? "To the Copper Kettle"
           : p->area == NIGHT_ROOM               ? "To the well"
@@ -2206,14 +2238,7 @@ void underMap(Game *g) {
           : p->area == OSIER_TOWN               ? "Back to the landing"
           : p->area == SNOW_FAIR                ? "Down the lane"
           : p->area == HOP_HILL                 ? "Over the stile"
-          : p->area == SORTING_ROOM             ? "Under the old tower"
-          : p->area == OLD_ROAD                 ? "The round door"
           : p->area == WARM_ROCK                ? "The old post road"
-          : p->area == GALLEY                  ? "Back on deck"
-          : p->area == SUNDRIFT                ? "Back to the ship"
-          : p->area == UNDERGLASS              ? "Up the ladder"
-          : p->area == TALLRAIN                 ? "Back to the ship"
-          : p->area == SHIP_DECK                ? "Back to Saltwake"
           : p->area == NURSERY                 ? "Back to Osier"
           : p->area == WEIGH_HOUSE              ? "Out to Saltwake"
           : p->area == DRILL_YARD               ? "Out to Owlhold"
@@ -2223,7 +2248,6 @@ void underMap(Game *g) {
           : p->area == AIRING                   ? "Down to Hop Hill"
           : p->area == SHED_ROOM                ? "Out to the fair"
           : hollowOf(p->area) >= 0              ? places[nuisances[hollowOf(p->area)].land].name
-          : p->area == STARLESS                 ? "Fly home with Rime"
           : p->area == HALFWAY                  ? "The teapot home"
           : p->area == DRIP_END                 ? "The teapot home"
           : p->area == HIGH_TIDE                ? "Down the waterspout"
@@ -2274,13 +2298,14 @@ void underMap(Game *g) {
           : inWorks(p->area)                    ? "To Pump Gallery"
           : p->area == LEDGER                   ? "Back to Bellwater"
           : p->area == VAULT || p->area == HUSH ? "Up to Hearthvale"
-                                                : "Back to the well");
+          : p->area == RILL || p->area == ARCHIVE ? "Back to the well"
+                                                : "Way out");
     if ((inSkyworks(p->area) || inCitadel(p->area)) && g->shade.set) {
         icon(left, 384, 20, I_MOON, TEAL);
         label(left + 28, 381, 0, TEAL, "Your shadow");
     }
     if (g->far.look)
-        label(-320, 418, 0, CREAM, "L / R   Places       A   Take me there       B   World");
+        label(-320, 418, 0, CREAM, "L1 / R1   Places       A   Choose area       B   World");
     else
         label(-320, 418, 0, CREAM, "%s", g->pin
             ? "A  Clear pin    Up / Down  Look    B  Journal    START  World"

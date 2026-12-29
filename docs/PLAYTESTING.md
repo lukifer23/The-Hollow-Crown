@@ -18,6 +18,7 @@ Read only the invitation aloud. Let the player decide what comes next. If they w
 | A letter | “What did the Queen ask for? Can you help downstairs?” | Do they find the choice to send the letter back? Can they explain a cooling brick, undo a pull and tell who holds the key later? |
 | Art and conversation | “Go to the show. Tell me about the judge.” | Can you see the face from either approach? Can you tell the speaker from a bystander? Is it easy to see the next doorway in the dark street? |
 | Fresh explorer, 15–25 minutes | “Find something you want to do. Then see if you can find your way home.” | First goal and time to choose it. What attracted attention? Which signs helped? Where did the player stop or get turned around? |
+| Find that person again | “Can you show me where they live on the big map? Can you get there?” | Was the same person still the goal afterward? Did a direction, door or button cause trouble? |
 | A second look | “Can you show me where an old story happened? What were you doing before I asked?” | Watch how the reader returns from the maps and finds the next task. Leave the choice of story to them. |
 | The notice board | “Find a different idea. Can you still find your first one?” | What do New, Book and First suggest? Does the player spot the pin or accidentally replace it? |
 | Returning traveler, after a break | “What were you doing? Where would you like to go next?” | What comes back unaided? Can they resume from the journal, map or suggestion page? What is still missing? |

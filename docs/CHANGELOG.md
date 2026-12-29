@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.70.5 · A Closer Look** | [Keep your pin](gallery/paper.md) · Follow a friend through town, spot the right stairs, see Ivi’s complete display and balance a wet cup without sound. [Checks](archive/releases/1.70.5.md) |
 | **1.70 · When the Woods Are Awake** | [The Button Ferry](guide/button.md) · Cross the school trough, watch a family of pigs and see what Sasha makes of the frogs. [Pictures](gallery/button.md) · [Checks](archive/releases/1.70.md) |
 | **1.69 · From Mine to Market** | [What the Bees Ordered](guide/orders.md) · Fix two mixed-up deliveries. Supply eight customers, see what they make and bring something home. [Pictures](gallery/orders.md) · [Checks](archive/releases/1.69.md) |
 | **1.68 · The Things We’ve Learned** | [The driver’s supper](guide/watch-walk.md) · Learn six tricks, pack two and try them in the west yard at Owlhold. Each stop has a quiet route. [Pictures](gallery/watch-walk.md) · [Checks](archive/releases/1.68.md) |

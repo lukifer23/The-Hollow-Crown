@@ -78,6 +78,8 @@ void use(int i) {
     }
     press(A);
     if (g.page == TALK) {
+        if (i == IVI_FRAMES && (wildFriend(&g.p) || (wildCount(&g.p) == 6 && wildPin(&g) < 0)))
+            mark(wildFriend(&g.p) ? "iviThanks" : "iviNote");
         if (i == KEEPER) {
             mark(g.p.flags & PAID ? rewarded ? "afterword" : "reward" : "orrin");
             rewarded |= (g.p.flags & PAID) != 0;

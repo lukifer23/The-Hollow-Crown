@@ -39,6 +39,8 @@ Build each step on the preceding work. The right column is evidence to collect, 
 
 [From Mine to Market](../guide/orders.md) in 1.69 opens at either wrong address. Copy both labels, correct the press and visit both recipients. The [working press](../gallery/orders.md) and eight orders reward an earlier visit or investment. Keep the [three stops and return prices](../archive/releases/1.69.md) working as the roads change.
 
+[A Closer Look](../gallery/paper.md) is a correction to 1.70. Add every new exit to the local map. Compare the actual doorway, its caption and the guidance on arrival. Check what happens to a precise pin when looking back from the world map.
+
 [The Button Ferry](../guide/button.md) in 1.70 remembers every landing. A rain-filled cup changes the crossing. The old school register gains four signatures. Keep Plimsoll’s survey in mind for 1.73. Keep the [watching tests](../archive/releases/1.70.md) with and without a companion.
 
 Use [one clock and one receipt](../architecture/simulation.md#a-delivery-on-the-road). At the stall distinguish waiting from unloading. Only the latter pays. Talla’s hooks let the buckets stay behind as a working instrument. Carry the [return cases](../archive/releases/1.64.md) into the next visit. Weather can reveal the smaller cups without gating the delivery.

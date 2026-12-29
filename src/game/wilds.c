@@ -411,7 +411,7 @@ bool studyNeighbors(Game *g, Cmd c) {
             g->sound = CHIME;
         char line[80];
         if (wildCount(p) == WILD_KINDS)
-            snprintf(line, sizeof line, "That's all eight!   Show Ivi's empty frames");
+            snprintf(line, sizeof line, "All eight!   Visit Ivi's frames in Brindlewick");
         else
             snprintf(line, sizeof line, "%s!   %d of %d   /   Skills / X / Up", folio[page].name, wildCount(p), WILD_KINDS);
         note(g, line);
@@ -430,20 +430,31 @@ const char *framesVisit(Game *g) {
     static char page[200];
     Save *p = &g->p;
     g->sound = RUSTLE;
-    if (!(p->frames & READ_FRAMES)) {
-        p->frames |= READ_FRAMES;
-        g->save = 1;
-        return "Eight empty frames. 'Eight neighbors nobody has ever looked at properly. Stand still and they'll come out. - Ivi'";
-    }
     if (wildFriend(p))
         return "Eight frames, all full. Underneath, somebody very small has written HELLO in mud.";
-    if (wildCount(p) == WILD_KINDS) {
-        p->frames |= FRAMES_FULL;
+    int count = wildCount(p);
+    if (count == WILD_KINDS) {
+        // A traveler can finish the whole set before finding the display.
+        p->frames |= READ_FRAMES | FRAMES_FULL;
+        int before = p->gold;
         giveCoins(g, 120);
+        int paid = p->gold - before;
         gainExperience(p, 40);
         g->save = 1;
         g->sound = TRUE_NOTE;
-        return "All eight! Ivi gives you 120 coins, and a word to say to animals. It's 'hello'. They won't run from your boots now.";
+        char gift[52] = "Your purse is full.";
+        if (paid)
+            snprintf(gift, sizeof gift, "Ivi gives you %d coin%s.", paid, paid == 1 ? "" : "s");
+        snprintf(page, sizeof page, "All eight! %s Ivi's magic word is 'hello'. Animals won't run from your boots now.", gift);
+        return page;
+    }
+    if (!(p->frames & READ_FRAMES)) {
+        p->frames |= READ_FRAMES;
+        g->save = 1;
+        if (!count)
+            return "Eight empty frames. 'Stand still and they'll come out. Read this again for a clue. - Ivi'";
+        snprintf(page, sizeof page, "%d of 8 frames filled. 'Look who's moved in! Read this again for your next clue. - Ivi'", count);
+        return page;
     }
     int k = nextNeighbor(p);
     pinDirection(g, WILD_PIN - k);

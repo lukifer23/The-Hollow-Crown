@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [A Closer Look](gallery/paper.md) | One pin, two maps and a flight of stairs. Plus eight little portraits and a cup full of rain. |
 | [The Button Ferry](gallery/button.md) | One small sea, four guests and the weight of a raindrop |
 | [What the Bees Ordered](gallery/orders.md) | Two wrong labels, one address press and a piece of sky glass |
 | [For whoever drove](gallery/watch-walk.md) | A quiet turn, a false swing and a flag in the soup |

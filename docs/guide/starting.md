@@ -29,6 +29,10 @@ With walking lights on, try asking for a step when you're close, then stand stil
 
 Click either stick. If you’re following an unfinished story, look for it at the top of the first page. Press **R1** for things to do or **R1** again to look for someone you’ve met. Just reading the bell board? **B** takes you back. To put a trip aside, follow the story you want in your journal. You can still visit the other place later.
 
+### Is my pin still there?
+
+Press **Start → L1**. Look for the pin above a town and the name below the map. **A** on **Follow pin** keeps the same destination. **X** lets you look around town. **B** returns to the world. **A** on **Pin this spot** picks a new destination. [See both maps](../gallery/paper.md).
+
 <!-- retained text begins -->
 # A traveler's guide to Avarra
 

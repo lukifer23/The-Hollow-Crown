@@ -2640,7 +2640,7 @@ least(grown,"patch",(0,120,640,480),lambda r,g,b:80<r<140 and 150<g<205 and 130<
 print("PASS the club's barrow, four beds, a rock, three sets of feet and a hare who stayed to look")
 
 # Eight neighbors, each caught at its favorite trick. Then the Snaffles, before supper and after it.
-wild = capture(("sealWave","warmBrick","foxPounce","buttonFound","lastPiglet","countingSnouts","caughtUp","pigeonBow","sweptStep","overTheTop","sixFrames","fullFrames"),
+wild = capture(("sealWave","warmBrick","foxPounce","buttonFound","lastPiglet","countingSnouts","caughtUp","pigeonBow","sweptStep","overTheTop","sixFrames","fullFrames","iviNote","iviThanks"),
                width=low_width, route="build/neighbors.txt", index="build/neighbors-points.txt", verify=True)
 least(wild,"sealWave",(40,180,640,300),lambda r,g,b:r>205 and g>185 and b>160,900) # Three bibs
 least(wild,"warmBrick",(260,320,400,440),lambda r,g,b:r>230 and 175<g<215 and b<120,2600) # Whoever's first gets the warm bit
@@ -2669,6 +2669,22 @@ def drawn(image): # Ink on the paper in the frames
     return pixels_in(image,(150,170,390,300),lambda r,g,b:r>215 and g>190 and b>105)
 assert drawn(wild["sixFrames"])>1200 and drawn(wild["fullFrames"])>1200
 assert ImageChops.difference(wild["sixFrames"].crop((150,190,390,300)),wild["fullFrames"].crop((150,190,390,300))).getbbox()
+# Window light can also be pale. Look for the actual paper in the rack,
+# and all eight frames above the writing when standing at the board.
+def paper_ink(r, g, b):
+    return 130 < b < 190 and min(r, g) > 102 and b > r + 5
+for view in ("sixFrames", "fullFrames"):
+    least(wild, view, (285, 236, 389, 340), paper_ink, 1900)
+for view in ("iviNote", "iviThanks"):
+    for x in (173, 251, 328, 406):
+        for y in (84, 184):
+            least(wild, view, (x, y, x + 61, y + 74), paper_ink, 1500)
+    for y in (76, 180, 261):
+        least(wild, view, (174, y, 470, y + 5), lambda r,g,b:r > 72 and g > 55 and min(r,g) > 1.2*b, 970)
+# The two unanswered frames finally fill with a badger and a frog.
+for x in (173, 251):
+    box = (x, 84, x + 61, 158)
+    assert pixels_in(wild["iviNote"], box, paper_ink) - pixels_in(wild["iviThanks"], box, paper_ink) > 620
 supper = capture(("gullySign","lookout","comeIn","maAtTheTub","theHeap","heapGone"), width=low_width, route="build/onehotsupper.txt",
                  index="build/onehotsupper-points.txt", verify=True)
 least(supper,"gullySign",(220,130,360,190),lambda r,g,b:r>180 and g<85 and b<75,3500) # You can't say it wasn't signed
@@ -4309,6 +4325,8 @@ def check_schoolyard(boat, rain, trip, wild):
         # Two packs on the left, no guest. Teacake brought a cup in a shower.
         least(rain, name, (227, 24, 288, 63), new_metal, 511)
         least(rain, name, (342, 20, 618, 70), new_metal, 572)
+    # Teacake's extra pack is explained in words as well as pictures.
+    least(rain, "fullCup", (309, 370, 550, 394), new_metal, 765)
     cup = (26, 26, 295, 70)
     assert rain["fullCup"].crop(cup).tobytes() != boat["readyToGo"].crop(cup).tobytes()
     # The last striped piglet breaks ranks and runs back to the family.

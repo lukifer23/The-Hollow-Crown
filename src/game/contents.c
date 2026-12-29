@@ -48,7 +48,10 @@ static void myCompany(const Save *p, TripNote *note) {
     }
 }
 
-static const char *pinTitle(const Game *g) {
+const char *pinTitle(const Game *g) {
+    int slot = workSlot(g);
+    if (slot >= 0 && heldJob(&g->p, slot))
+        return jobAt(heldJob(&g->p, slot))->title;
     int k = flagIndex(g);
     if (k >= 0)
         return flagName(k);

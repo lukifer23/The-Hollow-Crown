@@ -20,6 +20,8 @@ Follow **89 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.70.5 · A Closer Look.** Looking for a baker in the capital? Now you can unfold the world map, check the town and keep your pin on the baker. [Maps, stairs and Ivi’s frames](docs/gallery/paper.md) · [Release checks](docs/archive/releases/1.70.5.md)
+
 **1.70 · When the Woods Are Awake.** A goose has drawn a map. Four mice have packed for the voyage. Their boat has four holes in it. [Find the flag](docs/guide/button.md) · [Meet the passengers](docs/gallery/button.md) · [Release checks](docs/archive/releases/1.70.md)
 
 **1.69 · From Mine to Market.** The bees have taken delivery of several bells. Hettie has enough hinges to hang a forest of doors. Where did their orders go wrong? [Find the crates](docs/guide/orders.md) · [Visit the forge](docs/gallery/orders.md) · [Release checks](docs/archive/releases/1.69.md)
