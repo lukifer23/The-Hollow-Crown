@@ -223,6 +223,14 @@ check-flashes: build/twice trace
 	python3 tests/flashes.py
 check-presentation: desktop build/fullview trace
 	bash tests/replays.sh --visibility
+# Optional whole-book review. Leave production and release replays unchanged.
+menu_calls := label paragraph rect icon atlasWindow fieldPlate drawChapter drawChapterAt logo jigsawSheet cordStrip inkFace
+build/native/tests/menureview.o: build/width.h
+build/menureview: $(filter-out build/native/src/platform/main.o,$(native_game)) build/native/tests/menureview.o
+	$(CC) $(OPT) $^ $(SDL_LIBS) -lm $(foreach fn,$(menu_calls),-Wl,--wrap=$(fn)) -o $@
+.PHONY: check-menus
+check-menus: build/menureview trace
+	python3 tests/menureview.py
 check-visibility: desktop build/fullview trace
 	python3 tests/visibility.py
 debug: build/debug

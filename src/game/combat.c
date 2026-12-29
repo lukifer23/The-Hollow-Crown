@@ -464,8 +464,11 @@ void hurt(Game *g, int n, bool wave) {
     if (g->parade.active) {
         if (!g->shield && g->parade.ribbons > 0)
             --g->parade.ribbons;
-    } else
+    } else if (loss > 0) {
+        g->fight.beforeHit = g->p.hp;
+        g->fight.hitTicks = 48;
         g->p.hp -= loss;
+    }
     if (deepFoe(n))
         snuffed(g, n);
     g->invul = 48;

@@ -66,6 +66,10 @@ Try one invitation on a normal walk. Leave room for a more interesting idea.
 
 For a report, keep the build, broad starting point, first attempt, specific obstacle, help offered and whether they chose to move on. Separate curiosity from confusion. Track reproduction, related findings, correction, regression, device check and voluntary retest separately in [open reports](KNOWN_ISSUES.md#open-travel-reports). Leave unidentified cases open.
 
+## A walk to the bell
+
+“Where do you want to go first?” Give the traveler time to choose. Let them show you a useful button, a person they can find again or something they earned. If they get hit, can they tell how much it hurt with the sound off? Do they find a way to recover or get past the danger? Try “Can you show me where you were going?” when they come back. Leave questions they didn’t encounter open.
+
 ## One bloom short
 
 “Can you make supper with something you left at home?” Let them choose the dish. Where do they look for a missing ingredient? If they change their mind, can they tell what’s still in the pot and what’s gone back? Leave the erase and recovery screens to synthetic tests.

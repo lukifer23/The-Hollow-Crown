@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include "barrow.h"
 #include "dungeon.h"
 #include "interface.h"
@@ -279,6 +280,29 @@ static void prints(const Game *g, int k) {
     tri((V){b.x + .55f + wave, y + .85f, b.z + .3f}, (V){b.x + .53f + wave, y + .6f, b.z + .3f}, (V){b.x + .12f + 2 * wave, y + .7f, b.z + .28f}, 0xffcf5e);
     tri((V){b.x + .53f + wave, y + .6f, b.z + .3f}, (V){b.x + .55f + wave, y + .85f, b.z + .3f}, (V){b.x + .12f + 2 * wave, y + .7f, b.z + .28f}, 0xffcf5e);
 }
+static const char seedRank[] = "Reach gardening rank %d to plant it.";
+static const char *showSeed(int k) {
+    return k == CLOUD_MELON ? "Win a red ribbon at the Muddy Show."
+                            : "Please all the judges at the Muddy Show.";
+}
+
+bool proofSeeds(void) {
+    bool ok = true;
+    for (int k = 1; k <= CROPS; ++k) {
+        char rank[80];
+        snprintf(rank, sizeof rank, seedRank, crops[k].rank);
+        const char *lines[] = {rank, showSeed(k), crops[k].name, crops[k].hint, crops[k].secret};
+        for (int i = 0; i < COUNT(lines); ++i)
+            if (textWidth(lines[i], 0) > 490) {
+                fprintf(stderr, "Gardening row %d needs another line for %s\n", k, lines[i]);
+                ok = false;
+            }
+    }
+    if (ok)
+        printf("PASS %d gardening rows with locked, unknown and known seeds\n", CROPS);
+    return ok;
+}
+
 void clubScene(const Game *g) {
     float t = g->poseTime * DT;
     int area = g->p.area;
@@ -476,7 +500,12 @@ static void bookPage(const Game *g) {
             bool known = knowsLike(p, k);
             icon(48, y + 4, 26, known ? I_CHECK : I_LEAF, known ? GOLD : MUTED);
             label(90, y, 0, CREAM, "%s", crops[k].name);
-            paragraph(!seedsWon(p, k) ? "Somebody at the Muddy Show has the seeds." : !cropOpen(p, k) ? "A page with a flower pot drawn on it. Practice some more." : known ? crops[k].secret : crops[k].hint, 90, y + 21, 490, known ? TEAL : MUTED);
+            if (!seedsWon(p, k))
+                label(90, y + 21, 0, MUTED, "%s", showSeed(k));
+            else if (!cropOpen(p, k))
+                label(90, y + 21, 0, MUTED, seedRank, crops[k].rank);
+            else
+                label(90, y + 21, 0, known ? TEAL : MUTED, "%s", known ? crops[k].secret : crops[k].hint);
         }
     else if (page == KNOCKING) {
         int n = 0;

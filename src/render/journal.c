@@ -636,7 +636,7 @@ static void skills(Game *g) {
         practice = "Kite strap   /   Perfect guard restores 24 stamina.";
     else if (g->row == BLADES)
         practice = rank(p, BLADES) >= 2 ? "Sunwheel   /   Sunsteel + L1 and X"
-                                        : "Rank 2   /   Land cuts or finish a rematch.";
+                                        : "Land sword hits. Rank 2 unlocks Sunwheel.";
     else if (g->row == SORCERY && rank(p, SORCERY) >= 2)
         practice = "Starweave   /   Staff + L1 and X links nearby foes.";
     else if (g->row == ARCHERY && rank(p, ARCHERY) >= 2)

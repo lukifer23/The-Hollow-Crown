@@ -23,11 +23,14 @@ def test_plan():
         tmp = Path(folder)
         routes = Path("tests/routes.txt").read_text().split()
         refused(ValueError, visibility.plan, tmp, [])
-        visibility.plan(tmp, routes)
+        # As in replays.sh, the opening and the derived visor recording
+        # bracket the named routes. The opening has its own marker file.
+        refused(ValueError, visibility.plan, tmp, routes)
+        visibility.plan(tmp, ["adventure", *routes, "visor"])
         assert {p.stem for p in tmp.glob("*.views")} == visibility.views.keys()
         total = saved = 0
         for route, selected in visibility.views.items():
-            points = visibility.markers(f"build/{route}-points.txt")
+            points = visibility.markers(visibility.paths(route)[1])
             names = selected or list(points)
             args = (tmp / f"{route}.views").read_text().splitlines()
             assert len(args) == 3 * len(names)

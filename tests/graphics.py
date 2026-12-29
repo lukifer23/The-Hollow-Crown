@@ -29,7 +29,9 @@ else:
 
 low_width, high_width = (320, 640) if "--presets" in sys.argv else (480, 480)
 
-views=capture(("bridge","tower","guardian","nest","home"), verify=True)
+views=capture(("bridge","tower","guardian","nest","home","brassHit","downTheHill","indoorsAgain",
+               "hound","windup","equipment"),
+              verify=True)
 for name, im in views.items():
     assert im.size==(640,480)
     if name in ("bridge","tower","guardian"):
@@ -45,6 +47,39 @@ for name, im in views.items():
         left=iter(im.crop((315,300,347,369)).tobytes())
         assert sum(r>110 and r>g*1.32 and b<g for r,g,b in zip(left,left,left))>1050, 'bridge missing'
 print('PASS rendered bell investigation, bridge, guardian, choice and homecoming')
+# The Keeper takes 21 health. A protected traveler at 79 used to see
+# the same red border on the path outside and in the cottage.
+def wound_picture(image, wounded):
+    def count(box, color):
+        rgb = iter(image.crop(box).tobytes())
+        return sum(color(r, g, b) for r, g, b in zip(rgb, rgb, rgb))
+
+    for y in (0, 474):
+        red = count((0, y, 640, y + 6),
+                    lambda r, g, b: r >= 173 and 45 <= g < 132 and 35 <= b < 107 and r > 1.5 * g)
+        assert red >= 3600 if wounded else red < 600, ("damage border", y, red, wounded)
+    bar = count((43, 20, 172, 30), lambda r, g, b: r > 236 and g < 130 and b < 105)
+    assert 990 <= bar <= 1050, ("health after blow", bar)
+    tail = count((146, 22, 172, 28), lambda r, g, b: r > 220 and g > 218 and b > 185)
+    assert tail >= 145 if wounded else tail == 0, ("trail of lost health", tail)
+
+wound_picture(views["brassHit"], True)
+for place in ("downTheHill", "indoorsAgain"):
+    wound_picture(views[place], False)
+print("PASS the Keeper hits once, no damage flash on the road or indoors")
+
+# The hound appears before the player has to take a hit. Each button group
+# has its own space. The wave names Y and Starweave names the staff.
+def lit_letters(name, box):
+    rgb = iter(views[name].crop(box).tobytes())
+    return sum(g > 172 and (r > 202 or b > 155) for r, g, b in zip(rgb, rgb, rgb))
+
+for left, right in ((146, 236), (263, 367), (399, 495)):
+    assert lit_letters("hound", (left, 433, right, 455)) > 300, "first defense"
+assert lit_letters("windup", (234, 14, 250, 34)) > 30, "wave button"
+assert lit_letters("windup", (570, 349, 607, 370)) > 60, "staff controls"
+assert lit_letters("equipment", (285, 398, 375, 417)) == 0, "counter clipped by trim"
+print("PASS first defense, wave, staff controls and two-line sword advice")
 
 views=capture(("oneRecord","otherRecord","listen","echoes","evening","morning"),
               route="build/score.txt", index="build/score-points.txt", verify=True)

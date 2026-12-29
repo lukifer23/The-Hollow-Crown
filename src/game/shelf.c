@@ -212,6 +212,10 @@ void shelfInput(Game *g, Cmd c) {
     }
     int h = c.hit;
     g->row = (g->row + !!(h & DOWN) - !!(h & UP) + SHELF_ROWS) % SHELF_ROWS;
+    // Move the highlight first. A stick repeat must never turn Continue
+    // into Quit, or open a different traveler's card under a button press.
+    if (h & (UP | DOWN | B))
+        return;
     if ((h & X) && g->row < TRAVELERS) {
         if (g->slotState[g->row] > 0)
             open(g, SHELF_ERASE);

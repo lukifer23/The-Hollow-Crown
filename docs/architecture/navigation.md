@@ -12,6 +12,12 @@
 
 A manual request for lights can draw one companion's attention to a nearby, unobstructed step. [Reed or Cinder](../../src/game/friends.c) take precedence over [Sasha](../../src/game/pets.c). Use live sightlines during a pause on foot. No path search, extra saved state, automatic movement or dependence on a rendered frame.
 
+## First steps and first hit
+
+[Prompts](../../src/render/hud.c) give way to actual business. Show the two sticks, then pause and journal on an uncommitted first walk. A close threat has its own controls. Keep the weapon in an earned technique’s instruction. A move and a confirmation together in the [title](../../src/game/shelf.c) or [pause lists](../../src/game/loop.c) should leave the new row visible for a fresh press.
+
+[Combat](../../src/game/combat.c) remembers HP before a positive loss for 48 ticks. The brief rim uses the start of that window and respects Steady camera. The bar works without sound or the rim. Never infer damage from the travel or recovery grace timer. The two bytes fit the existing in-memory layout and expire in play. No new save state.
+
 ## Asking for an ingredient
 
 [Read the selected requirement](../../src/game/items.c) in place. Only an explicit A on a missing good with a live source may set the site pin. Keep the chosen story, end the transaction and make no payment. Prefer available stored supplies. School and cottage consult one stock. Check the catch, the two crossings, each flower and each Field forage site with siteStands before offering a pin. Vico is a fallback for the three valley materials. A successful pin follows ordinary doorway and save rules.

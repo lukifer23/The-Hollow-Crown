@@ -123,6 +123,8 @@ int questIcon(int id);
 void whatNextPanel(const Game *g);
 bool ideaFits(const Game *g, Idea it);
 bool proofNotices(const Save *p);
+bool proofArmory(void);
+bool proofSeeds(void);
 const char *questRegion(int id);
 void contentsPanel(const Game *g);
 void workPanel(const Game *g);

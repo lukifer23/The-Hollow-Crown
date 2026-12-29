@@ -10,6 +10,7 @@ import time
 
 from fresh import fresh
 import visibility
+from visibility import paths
 from motion import Motion
 import weight
 import tour
@@ -35,11 +36,6 @@ def count_frames(path, frames):
         complete = stream.read(1) == b"\n"
     if frames <= 0 or not complete or lines != frames + 1:
         raise ValueError(f"Expected {frames} presentations, got {lines - 1}")
-
-
-def paths(name):
-    index = "points" if name == "adventure" else name + "-points"
-    return f"build/{name}.txt", f"build/{index}.txt"
 
 
 class Presentation:

@@ -272,10 +272,11 @@ void contentsPanel(const Game *g) {
     icon(49, 362, 26, done ? questIcon(pick) : I_COMPASS, done ? GOLD : TEAL);
     label(87, 363, 0, done ? GOLD : TEAL, "%s",
           done ? outcome(&g->p, pick) : questStep(g, pick)->goal);
-    label(-551, 363, 0, MUTED, "%d / %d", q->cursor + 1, q->count);
+    // Keep the whole outcome line free. The counter belongs with the controls.
+    label(-551, 398, 0, MUTED, "%d / %d", q->cursor + 1, q->count);
     label(50, 398, 0, GOLD, "%s",
           hasPage(activeLeads(&g->p), pick) ? "Copied lead" : storyKind(pick));
-    label(233, 398, 0, MUTED, "Left / Right   Filter      Up / Down   Pick");
+    label(233, 398, 0, MUTED, "< >   Filter    Up / Down   Pick");
     label(-320, 430, 0, CREAM, "%s",
           done ? "A   Read        Y   Hint        B   Back"
                : "A   Read       Y   Hint       X   Follow       B   Back");

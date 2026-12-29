@@ -782,16 +782,19 @@ static void defenseSchool(Save lesson) {
         t.shield = 1;
         hurt(&t, ROAD_HOUND, false);
         assert(!t.magic.cooldown && t.p.hp == 100 && t.energy == 100);
+        assert(!t.fight.hitTicks);
         t.invul = 0; // The first 90 steps after loading are safe.
         t.shield = t.dodge = 1;
         hurt(&t, ROAD_HOUND, false);
         assert(!t.magic.cooldown && t.p.hp == 100);
+        assert(!t.fight.hitTicks);
         t.dodge = 0;
         t.shield = 1;
         t.energy = 0;
         t.fight.parry = 0;
         hurt(&t, ROAD_HOUND, false);
         assert(!t.magic.cooldown && !t.shield);
+        assert(t.p.hp < 100 && t.fight.hitTicks == 48 && t.fight.beforeHit == 100);
         t.invul = t.fight.broken = 0;
         t.energy = 100;
         t.shield = 1;

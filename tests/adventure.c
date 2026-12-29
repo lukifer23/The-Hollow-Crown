@@ -144,8 +144,10 @@ static void finish(void) {
     press(A);
     assert(g.page == PLAY && g.p.flags & WOOD);
     assert(g.p.coat == 1 && g.p.hair == 4 && g.p.skin == 1 && g.p.style == 0);
+    markProtection("brassHit", VAULT, true);
     bellNest();
     mark("hill");
+    markProtection("downTheHill", FIELD, false);
     press(SELECT);
     press(LEFT);
     assert(g.bookTab == FRIENDS && g.row == BELLWING);
@@ -182,6 +184,7 @@ static void finish(void) {
     use(COTTAGE);
     mark("home");
     assert(g.p.area == HOME);
+    markProtection("indoorsAgain", HOME, false);
     go(1.53, 1.68);
     use(STORE);
     assert(g.page == PANTRY);

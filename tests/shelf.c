@@ -657,6 +657,20 @@ int main(int argc, char **argv) {
     assert(!lostTraveler(0, &who) && !g.slotState[0] && !g.shelf.lost[0] && !g.shelf.mode);
     puts("PASS a new journey, a failed first save and a long goodbye");
 
+    init(&g);
+    assert(!g.row);
+    press(A | UP);
+    assert(g.row == TRAVELERS + 1 && !g.quit && g.page == TITLE);
+    press(A | B);
+    assert(!g.quit && g.page == TITLE);
+    press(A | DOWN);
+    assert(g.page == TITLE && !g.row && !g.quit);
+    step(&g, (Cmd){.held = A, .hit = DOWN | A});
+    assert(g.page == TITLE && g.row == 1 && !g.shelf.mode);
+    step(&g, (Cmd){.held = A});
+    assert(g.page == TITLE && g.row == 1 && !g.shelf.mode);
+    puts("PASS a turn moves the cursor without opening, continuing or leaving");
+
     // Settings from the title come back to the title, saved.
     init(&g);
     press(UP);
@@ -664,6 +678,10 @@ int main(int argc, char **argv) {
     press(UP);
     press(A);
     assert(g.page == OPTIONS && onCover(&g) && !underway(&g) && !g.row);
+    Settings beforeTurn = g.opt;
+    press(A | DOWN);
+    assert(g.row == 1 && !memcmp(&beforeTurn, &g.opt, sizeof g.opt));
+    press(UP);
     int mode = g.opt.mode;
     press(RIGHT);
     press(B);
@@ -678,6 +696,26 @@ int main(int argc, char **argv) {
     readOnly = 0;
     press(A);
     assert(g.page == PLAY && g.p.gold == 12 && underway(&g));
+    press(START);
+    assert(g.page == PAUSE && !g.row && !g.save);
+    press(A | UP);
+    assert(g.page == PAUSE && g.row == 6 && !g.save);
+    press(B);
+    assert(g.page == PLAY);
+    Game nest = g;
+    nest.page = CHOICE;
+    nest.hatching = nest.row = 0;
+    nest.p.flags &= ~(HATCH | COMPANION);
+    int xp = nest.p.xp;
+    step(&nest, (Cmd){.hit = A | DOWN, .held = A});
+    step(&nest, (Cmd){.held = A});
+    assert(nest.row == 1 && nest.page == CHOICE && !(nest.p.flags & HATCH));
+    assert(!nest.save && nest.p.xp == xp);
+    step(&nest, (Cmd){0});
+    step(&nest, (Cmd){.hit = A, .held = A});
+    assert(nest.page == PLAY && (nest.p.flags & HATCH) && !(nest.p.flags & COMPANION));
+    assert(nest.save && nest.p.xp == xp + 25);
+    puts("PASS the pause menu and Cinder both wait for a new press");
     init(&g);
     press(UP);
     press(A);

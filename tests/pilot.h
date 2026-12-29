@@ -282,6 +282,7 @@ void cmd(Cmd input);
 void press(int button);
 void fight(int a);
 void mark(const char *name);
+void markProtection(const char *name, int area, bool wounded);
 void wearReward(int id,const char *front,const char *back);
 void markHeld(const char *name, Cmd c);
 void go(float x, float z);

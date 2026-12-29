@@ -96,6 +96,7 @@ int groundTexture(GLuint tex, const unsigned char *data, int width, bool grey);
 int paintRows(GLuint tex, const unsigned char *data, int width, int offset, int budget);
 bool initCountry(void);
 bool prepareCountry(const Game *g);
+void resetCountryDistance(void);
 void selectCountryPages(const Frustum *f);
 void drawCountry(GLuint meadow, GLuint world, const Frustum *f);
 void freeCountry(void);

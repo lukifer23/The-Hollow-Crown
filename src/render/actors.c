@@ -487,9 +487,7 @@ void scene(Game *g) {
     }
     if (g->page == LOCK_PILOT) {
         portrait = true;
-        yaw=0;
-        pitch=1.336f;
-        eye=(V){0,18.43f,-4.29f};
+        pilotView();
     }
     if (g->page == SURVEY_GLASS) {
         portrait = true;

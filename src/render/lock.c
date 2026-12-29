@@ -94,6 +94,12 @@ void lockWaters(const Game *g, float t) {
 
 // Native text and icons follow the projected centre of the physical water
 // surface. Keep the readable level number even when colour is unavailable.
+// The number labels and the water must share a projection, including in fit checks.
+void pilotView(void) {
+    yaw = 0;
+    pitch = 1.336f;
+    eye = (V){0, 18.43f, -4.29f};
+}
 static Point labelAt(const Game *g, int i) {
     Point p = basinCenter(i);
     float dy = poolY(g, i) - eye.y, dz = p.z - eye.z;

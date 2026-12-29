@@ -16,6 +16,10 @@ def compare(route, names):
     views[route] = names
 
 
+compare("adventure", ("title cloak mantle arrival lane orrin talla equipment hound brassHit downTheHill "
+                      "indoorsAgain windup vaulting nest home guardian").split())
+compare("homestead", "pumpPlan launchBoat badDepth shipHint".split())
+compare("spar", "guard lesson parried counter wheel".split())
 compare("portrait", "twoEmptyHands beforeTheForge oakHandle firstBalance braced onGlass inThePool stayInReach firstBowHit bowPlease".split())
 compare("market", "whereItGrows wildComb onTheHive anotherBottle".split())
 compare("foundry", "beforeCasting theMaulNow takeTheWeight myTurn replySpent guardRemembered".split())
@@ -264,8 +268,14 @@ compare("warmbrick", ("ridgeBeyond whiteGutters breadStory townPipes beforeTheBe
                     "dayOff paperRunner aboveTheAsh receiptDue pitchOfTheBell twelveSocks "
                     "aRoadInMyPocket bellLip silverEye cheaperLine foundersCrack carryANote").split())
 
+def paths(name):
+    index = "points" if name == "adventure" else name + "-points"
+    return f"build/{name}.txt", f"build/{index}.txt"
+
+
 def check(route, names, folder=None):
-    args = dict(route=f"build/{route}.txt", index=f"build/{route}-points.txt")
+    path, index = paths(route)
+    args = dict(route=path, index=index)
     if folder is None:
         visible = capture(names, **args)
     else:
@@ -278,7 +288,8 @@ def check(route, names, folder=None):
 
 
 def compare_full(route, names, visible):
-    args = dict(route=f"build/{route}.txt", index=f"build/{route}-points.txt")
+    path, index = paths(route)
+    args = dict(route=path, index=index)
     reference = capture(names, binary="build/fullview", **args)
     if not visible or visible.keys() != reference.keys():
         raise ValueError(f"Missing frame in {route}")
@@ -300,8 +311,7 @@ def review_views(keys):
         if route not in views or not mark:
             raise ValueError(f"Unknown comparison {key}")
         if route not in chosen:
-            index = "points" if route == "adventure" else f"{route}-points"
-            points = markers(f"build/{index}.txt")
+            points = markers(paths(route)[1])
             chosen[route] = {name: points[name] for name in (views[route] or points)}
         if mark not in chosen[route]:
             raise ValueError(f"Outside the geometry comparison: {key}")
@@ -315,7 +325,7 @@ def plan(folder, roster):
     if views.keys() - set(roster):
         raise ValueError(f"Missing replay for {views.keys() - set(roster)}")
     for route, names in views.items():
-        points = markers(f"build/{route}-points.txt")
+        points = markers(paths(route)[1])
         if not (0 < len(names or points) <= 512):
             raise ValueError(f"Snapshot limit for {route}")
         with (folder / f"{route}.views").open("x") as output:

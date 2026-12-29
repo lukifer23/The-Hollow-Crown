@@ -309,6 +309,17 @@ void markHeld(const char *name, Cmd c) {
 void mark(const char *name) {
     markHeld(name, (Cmd){0});
 }
+// Sample the same moment in a blow and in doorway protection, without
+// inserting commands or assuming how long the walk to a door takes.
+static const char *protection;
+static int expectedArea;
+static bool expectWound;
+void markProtection(const char *name, int area, bool wounded) {
+    assert(!protection);
+    protection = name;
+    expectedArea = area;
+    expectWound = wounded;
+}
 void cmd(Cmd c) {
     tick++;
     if (trace)
@@ -326,6 +337,14 @@ void cmd(Cmd c) {
         observe(start, c, false);
         readAloud();
         pickedByPlayer = NULL;
+    }
+    if (protection && !(tick & 1) && g.page == PLAY && g.p.area == expectedArea &&
+        g.invul >= 43 && g.invul <= 44 && g.p.hp < 100) {
+        assert(!!g.fight.hitTicks == expectWound);
+        if (expectWound)
+            assert(g.fight.beforeHit > g.p.hp);
+        mark(protection);
+        protection = NULL;
     }
     if (g.page == PLAY && g.neighbors.glass)
         assert(neighborInView(&g));

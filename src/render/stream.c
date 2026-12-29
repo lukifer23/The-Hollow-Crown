@@ -515,6 +515,13 @@ static void closeTrees(const Patch *p, const Frustum *f, float s, float c) {
     batch(start, p->count - start);
 }
 
+// Startup visits distant districts to warm the renderer. Their artificial
+// viewpoints must not set the detail band for the first real camera.
+void resetCountryDistance(void) {
+    for (int i = 0; i < PAGE_COUNT; ++i)
+        hills[i].away = 0;
+}
+
 // The same 36 slots span all sheets. Decide all edge splits before
 // culling, even for the opposite bank of a seam just outside the view.
 void selectCountryPages(const Frustum *f) {

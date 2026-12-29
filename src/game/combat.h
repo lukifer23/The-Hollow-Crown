@@ -279,10 +279,12 @@ typedef struct {
     Foes iceReady; // The latest Frost fan. One landing between all its targets.
     bool lampGuard, rootGuard; // One use per deliberate cast, never a cuff charge
     unsigned char glide; // First landing after rolling through a chilled foe
+    unsigned char hitTicks; // How long the health bar remembers a real wound
     int impactTime, amount, lastTarget, lastForm, hurtTime;
     int chosen; // The foe picked with A, plus one. Zero follows the nearest.
     bool askFrost, askLull; // L1 and A, already checked against the lesson.
     bool askGlow;  // L1 and Y, the same.
+    unsigned char beforeHit;
     int glow;      // Ticks of light left. It goes where you go.
     int lapse;  // Ticks before the shield can catch a blow again. It still blocks.
     int broken; // Ticks until the shield arm recovers from a broken guard.

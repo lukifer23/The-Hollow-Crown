@@ -678,7 +678,7 @@ void danger(const Game *g) {
                           : watchFoe(id) && g->reedWatch.breath && g->reedWatch.breath <= PASS_TICKS &&
                             id == g->reedWatch.next                        ? "Break the pass!"
                           : watchFoe(id) && screened(g, id)                 ? "Go round the shield"
-                          : e->pulse && (e->wave || e->wind)               ? def->kind == GLOAMCAP ? "Jump the puff!" : def->kind == BIG_CAP ? "Jump!   Then again!" : def->kind == HARP ? "Jump the notes!" : "Jump the wave!"
+                          : e->pulse && (e->wave || e->wind)               ? def->kind == GLOAMCAP ? "Jump the puff!" : def->kind == BIG_CAP ? "Jump!   Then again!" : def->kind == HARP ? "Jump the notes!" : "Y   Jump the wave!"
                           : (e->drive || e->wind) && heavyBlow(g, id) && !e->move ? "Heavy!   Step back!"
                           : e->drive || (e->wind && e->move == CLOCK_RUSH) ? "Dodge the rush!"
                           : e->wind && e->move == KING_TOSS                ? "Stand in a gap!"

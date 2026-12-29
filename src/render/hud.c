@@ -151,6 +151,10 @@ static void hudPlay(Game *g) {
     icon(16, 53, 19, I_SPARK, 0x67e2fa);
     for (int j = 0; j < 3; j++)
         rect(42, 20 + 18 * j, 131, 10, 0x435168, 220);
+    // Leave a short, pale tail behind the bar. The loss remains visible
+    // with the sound off and the steady camera on.
+    if (g->fight.hitTicks && g->fight.beforeHit > p.hp)
+        rect(42, 22, g->fight.beforeHit * 1.31, 6, CREAM, 244);
     rect(42, 20, p.hp * 1.31, 10, 0xf47563, 255);
     rect(42, 38, g->energy * 1.31, 10, g->fight.broken ? RUST : 0xb8e478, 255);
     if (!p.riding && p.weapon == MAUL)
@@ -367,9 +371,9 @@ static void hudPlay(Game *g) {
             if (learned) {
                 icon(x + 7, y + 31, 26, I_RUSH + g->skillUp, TEAL);
                 if (weave)
-                    label(x + 40, y + 32, 0, TEAL, "Starweave   L1 + X");
+                    label(x + 40, y + 32, 0, TEAL, "Starweave   Staff  L1 + X");
                 else if (wheel)
-                    label(x + 40, y + 32, 0, TEAL, "Sunwheel   L1 + X");
+                    label(x + 40, y + 32, 0, TEAL, "Sunwheel   Sword  L1 + X");
                 else
                     label(x + 40, y + 32, 0, TEAL, "%s   /   Skills", marks[g->skillUp].name);
             }
@@ -465,6 +469,11 @@ static void hudPlay(Game *g) {
     } else if (g->fight.ring && g->fight.newBow && !g->notice) {
         rect(84, 428, 472, 36, INK, 225);
         label(-320, 434, 0, TEAL, "Kingfisher   /   Full draws can hit two foes!");
+    } else if (p.area == FIELD && !(p.flags & WOOD) && p.weapon && !p.riding &&
+               storyGuide(g) && !g->notice && frameOpponent(g) == ROAD_HOUND &&
+               !g->fight.action.counter && !drawing(g) && !g->fight.broken) {
+        rect(118, 428, 404, 36, INK, 220);
+        label(-320, 434, 0, CREAM, "X   Attack       L1   Guard       B   Dodge");
     } else if (storyGuide(g) && onDisk(&p) && !g->notice && !g->fight.ring && !g->attack) {
         rect(54, 428, 532, 36, INK, 211);
         const char *help = !p.weapon ? "Find Talla at the forge for a bow"
@@ -472,11 +481,14 @@ static void hudPlay(Game *g) {
                                ? "Hold L1, tap Up to face the brass bird"
                                : "Hold L1 + R2   /   Let go of R2 at full draw";
         label(-320, 434, 0, CREAM, "%s", help);
-    } else if (p.area == FIELD && g->tick < 420 && !p.flags && !p.tracked && !p.tales) {
-        rect(96, 430, 448, 35, INK, 211);
-        label(-320, 436, 0, CREAM, "Start   Field notes         Select   Journal + map");
+    } else if (p.area == FIELD && !p.flags && !p.tracked && !p.tales &&
+               p.travels[LEDGER_WALKED] < 48 && g->tick < 840) {
+        rect(92, 430, 456, 35, INK, 211);
+        label(-320, 436, 0, CREAM, "%s", p.travels[LEDGER_WALKED] < 8
+                                            ? "Left stick   Walk       Right stick   Look"
+                                            : "Start   Pause       Select   Journal + map");
     }
-    if (g->invul > 32 && g->invul < 49 && p.hp < 100) {
+    if (g->fight.hitTicks > 32 && !g->opt.steady) {
         rect(0, 0, 640, 6, 0xe85a46, 200);
         rect(0, 474, 640, 6, 0xe85a46, 200);
     }
@@ -1016,6 +1028,7 @@ void hud(Game *g) {
             label(364, 49 + 26 * i, 0, TEAL, "%s",
                   !i        ? modes[s.mode]
                   : i == 1 && s.guide && s.trail ? "On, with lights"
+                  : i == 11 && s.steady ? "On, no hit flash"
                   : i == 13 ? running[s.running]
                   : i == 12 ? (s.firstPerson ? "First person" : "Third person")
                   : i == 1 || i == 2 || i == 4 || i == 9 || i == 11 || i == 14 ? vals[i] ? "On" : "Off"

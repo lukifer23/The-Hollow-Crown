@@ -814,6 +814,12 @@ static void menu(Game *g, Cmd c) {
                                                          : 1;
     int d = !!(h & DOWN) - !!(h & UP), lr = !!(h & RIGHT) - !!(h & LEFT);
     g->row = (g->row + d + n) % n;
+    // A repeated stick input can move a menu under a new button press.
+    // Keep the movement and require a new confirmation on this row.
+    if (n > 1 && (h & (UP | DOWN))) {
+        h &= ~A;
+        lr = 0;
+    }
     if (h & B) {
         if (g->page == DRESSING) {
             dress(g, false);
@@ -1155,6 +1161,8 @@ static void playTick(Game *g, Cmd c) {
     }
     if (g->invul)
         g->invul--;
+    if (g->fight.hitTicks)
+        --g->fight.hitTicks;
     if (p->area == KITE_SEA) {
         skyStep(g, c);
         return;

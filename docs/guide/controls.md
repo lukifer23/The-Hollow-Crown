@@ -76,7 +76,9 @@ Press **Start**, **R1**, **X**. Or, on the title screen, point to a traveler, pr
 
 ## Your first morning
 
-A few steps up the road, a man in a blue hat is standing underneath a bell. Ask Orrin what woke him. Before you head across the bridge, ask him a different question with **X**. What was it like to spend your whole life waiting for this morning?
+**[A walk to the bell](../gallery/firstwalk.md)** · Use the left stick to walk, the right to look around. When the first hints fade, **Start** still pauses and **Select** opens your journal. In the title and pause lists, move the highlight first, then press **A**.
+
+A few steps up the road, a man in a blue hat is standing underneath a bell. Ask Orrin what woke him. Try **R1** for questions or **X** for stories before you head across the bridge. What was it like to spend your whole life waiting for this morning?
 
 | Walk up from the valley | Meet the bellkeeper |
 |---|---|
@@ -99,6 +101,8 @@ A few steps up the road, a man in a blue hat is standing underneath a bell. Ask 
 ## A warning at the edge
 
 Look for a little gold **!** with a point on it. A foe outside your view is getting ready to attack or already on the move. A low flag can mean trouble behind you. A flag on the right means look right. There may be more than one foe on that side. Keep watching the ground and listen to the rhythm of the fight. [Look at two close calls](../gallery/whorl.md#beyond-the-nursery).
+
+When a blow costs you health, a pale line on the heart bar shows how much you lost. Turn on **Steady camera** to keep the line without the flash. At the ford try **B** to dodge. When the keeper sends a wave along the ground, jump with **Y**.
 
 ## A sword, a bow and a spark
 

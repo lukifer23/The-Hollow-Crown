@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include "level.h"
 #include "interface.h"
 #include "rig.h"
@@ -114,7 +115,7 @@ void demonstration(const Game *g) {
     stats.actors = 1;
 }
 
-void lessonPanel(const Game *g) {
+static const char *lessonPrompt(int f) {
     static const char *const prompt[] = {
         "Equip Sunsteel. Press X to sweep across your path.",
         "Press X again as the first swing ends, or hold X.",
@@ -130,11 +131,37 @@ void lessonPanel(const Game *g) {
         "Blades 2. Hold L1 and tap X with Sunsteel to turn.",
         "Magic 2. Staff in hand, hold L1 and tap X to link foes.",
         "Sunsteel. Jump and tap X at the top for extra power.",
-        "Joss's lesson. Hold L1 and tap A to slow a foe. Then hit hard.",
-        "Tuck's lesson. Hold L1 and tap Y to make light. Shadows turn solid in it.",
-        "Dot's song. Tire a foe out, then hold L1 and tap A to sing it to sleep.",
+        "Joss's Frost. Hold L1 and tap A to slow a foe. Strike!",
+        "Tuck's Glow. Hold L1 and tap Y. Shadows turn solid.",
+        "Dot's song. Tire a foe, then hold L1 and tap A for sleep.",
         "Hold L1 to guard. Watch your stamina."};
     _Static_assert(COUNT(prompt) == FORMS + 1, "each move has a prompt");
+    return prompt[f];
+}
+
+bool proofArmory(void) {
+    bool ok = true;
+    for (int i = 0; i <= FORMS; ++i) {
+        int width = textWidth(lessonPrompt(i), 0);
+        if (width > 574) {
+            fprintf(stderr, "Move %d needs %d pixels in a 574 pixel panel\n", i, width);
+            ok = false;
+        }
+    }
+    for (int i = 0; i < noutfits; ++i) {
+        const Outfit *o = outfits + i;
+        if (textWidth(o->source, 0) > 321 || textWidth(o->name, 0) > 190 ||
+            proofParagraph(o->benefit, 284, 333, 321, CREAM) > 408) {
+            fprintf(stderr, "Check the name, source and three lines for %s\n", o->name);
+            ok = false;
+        }
+    }
+    if (ok)
+        printf("PASS %d move instructions and %d outfit cards\n", FORMS + 1, noutfits);
+    return ok;
+}
+
+void lessonPanel(const Game *g) {
     int f = g->lesson.form;
     const char *name = f == FORMS ? mirrorShield(&g->p) ? "Mirror shield" : "Guard" : forms[f].name;
     panel(16, 14, 608, 53);
@@ -142,7 +169,7 @@ void lessonPanel(const Game *g) {
     label(-325, 23, 1, GOLD, "%s", name);
     label(460, 28, 0, TEAL, "L1 / R1   Turn");
     panel(16, 389, 608, 77);
-    label(-320, 398, 0, CREAM, "%s", prompt[f]);
+    label(-320, 398, 0, CREAM, "%s", lessonPrompt(f));
     label(-320, 430, 0, GOLD, "A   Replay         Y   %s         B   Back",
           g->lesson.slow ? "Normal speed" : "Slow motion");
     if (f < FORMS) {
@@ -205,7 +232,7 @@ void armory(Game *g) {
     const char *tips[] = {
         rank(p, BLADES) >= 2 ? "L1 + X spins for 32 stamina. Cut through sparks."
         : mirrorShield(p)    ? "Mirror shield returns shots on a perfect guard."
-                             : "Hold X for three strikes. Guard just before a hit to counter.",
+                             : "Hold X for three hits. L1 before a blow, then X to counter.",
         rank(p, ARCHERY) >= 2 ? "Hold L1 + R2. A full draw can hit two in a line."
                               : "R2 fires. Hold L1 + R2 for a stronger shot. Release R2.",
         mana, "Hold X for a 24 stamina slam. Release on blue for a clear note."};

@@ -180,6 +180,7 @@ static bool primeField(const Game *start) {
     mark = SDL_GetPerformanceCounter();
     if (!primeSurfaces(soilP))
         return false;
+    resetCountryDistance();
     double district = elapsedMs(mark);
     BindBuffer(GL_ARRAY_BUFFER, 0);
     Disable(GL_DEPTH_TEST);
@@ -1664,6 +1665,8 @@ bool proofBook(Game *g) {
     ok &= proofWork() && proofMap();
     ok &= proofTracks();
     ok &= proofNotices(&g->p);
+    ok &= proofArmory();
+    ok &= proofSeeds();
     for (int i = 0; i < PRINT_COUNT; i++) {
         rect(0, 0, 640, 480, INK, 255);
         stats.chapterBytes = 0;

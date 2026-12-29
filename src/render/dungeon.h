@@ -404,6 +404,7 @@ bool instrumentView(const Game *g);
 void runningWorks(const Game *g, float t);
 void lockWaters(const Game *g,float t);
 void irrigation(const Game *g,float t);
+void pilotView(void);
 void pilotPanel(const Game *g);
 void chooseRiver(Game *g);
 void markCargo(void);
