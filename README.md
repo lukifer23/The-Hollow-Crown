@@ -20,6 +20,8 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.85 · The Hero’s Journey.** How much of that hit came from the sword? [Look inside your kit](docs/guide/fieldcraft.md) and turn a heavy block, a close roll, a patch of light or a garden bed to your advantage. [The weight of a blow](docs/gallery/fieldcraft.md)
+
 **1.84 · The Bonds of Avarra.** [Turn over a portrait](docs/guide/friends-at-home.md), take Juniper down to the river or help Dot keep a lamp alight. [Watch Sasha roll over](docs/gallery/bonds.md) · [Visit Owlhold](docs/guide/yard.md#light-the-lamp)
 
 **1.83 · The Chronicler’s Review.** Remember the first day you met Rowan? Open **Start → Y Story so far**. There’s [a place in the book](docs/gallery/binding.md) for every adventure. If you’ve rung the last bell, you can sit at the table again.

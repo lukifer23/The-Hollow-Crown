@@ -1,3 +1,4 @@
+#include "fieldcraft.h"
 #include "level.h"
 #include "interface.h"
 
@@ -121,6 +122,68 @@ static void tools(const Game *g, const Save *p) {
         label(269, 363, 0, TEAL, "Left / Right   %s", pairName(p, id));
 }
 
+static void hitBreakdown(const Save *p) {
+    int id = p->weapon, level = travelerLevel(p);
+    label(269, 79, 1, GOLD, "%s", id ? gearName(p, id) : "First steps");
+    if (p->xp == MAX_XP)
+        label(269, 121, 0, TEAL, "%d XP   /   Full", MAX_XP);
+    else if (level == 1 + MAX_XP / XP_PER_LEVEL)
+        label(269, 121, 0, TEAL, "Last level   /   %d XP left", MAX_XP - p->xp);
+    else
+        label(269, 121, 0, TEAL, "%d XP to level %d", XP_PER_LEVEL - p->xp % XP_PER_LEVEL, level + 1);
+    seam(153);
+    if (!id) {
+        label(269, 167, 0, CREAM, "Level %d", level);
+        label(269, 198, 0, GOLD, "From XP    +%d to each hit", experienceBonus(p));
+        paragraph("You grow by helping people, too. Visit Talla in Brindlewick to pick up your first kit.",
+                  269, 245, 341, CREAM);
+        return;
+    }
+    int skill = discipline(id);
+    label(269, 163, 0, CREAM, "Weapon");
+    label(536, 163, 0, CREAM, "%d", weapon(id)->damage);
+    label(269, 193, 0, CREAM, "Level %d", level);
+    label(536, 193, 0, TEAL, "+%d", experienceBonus(p));
+    label(269, 223, 0, CREAM, "%s   /   Rank %d", disciplines[skill].name, rank(p, skill));
+    label(536, 223, 0, TEAL, "+%d", mastery(p, id));
+    label(269, 253, 0, CREAM, "Other gear");
+    label(536, 253, 0, TEAL, "%+d", kitBonus(p, id));
+    seam(285);
+    label(269, 294, 0, GOLD, "Base hit");
+    label(536, 294, 0, GOLD, "%d", armDamage(p, id));
+    int goal = nextRank(rank(p, skill));
+    label(269, 332, 0, MUTED, "Last XP hit bonus at level %d.", LAST_POWER_LEVEL);
+    if (goal)
+        label(269, 360, 0, CREAM, "%s   %d / %d to next rank", disciplines[skill].name, training(p, skill), goal);
+    else
+        label(269, 360, 0, CREAM, "%s at top rank.", disciplines[skill].name);
+}
+
+static void tryStyle(const Save *p, int style) {
+    const FieldStyle *lesson = fieldStyles + style;
+    int skill = lesson->skill;
+    const Inscription *mark = marks + skill;
+    const char *gear = styleGear(p, style);
+    bool worn = bears(p, mark->id);
+    int r = rank(p, skill);
+    label(269, 79, 1, GOLD, "%s", lesson->name);
+    label(269, 121, 0, TEAL, "%s   /   Rank %d", disciplines[skill].name, r);
+    seam(153);
+    // The first missing step in each column. Never pretend an unlocked
+    // mark is on the traveler, or apply a fitting while looking at it.
+    if (r < FIELD_RANK)
+        label(269, 164, 0, CREAM, "Reach rank %d    %d / %d", FIELD_RANK, training(p, skill), nextRank(FIELD_RANK - 1));
+    else
+        label(269, 164, 0, TEAL, "Rank %d reached", FIELD_RANK);
+    if (worn)
+        label(269, 193, 0, TEAL, "Wearing   %s", mark->name);
+    else
+        label(269, 193, 0, CREAM, "Select / Skills / %s", mark->name);
+    label(269, 222, 0, gear ? CREAM : TEAL, "%s", gear ? gear : worn && r >= FIELD_RANK ? "Ready to use" : "Kit ready");
+    seam(254);
+    paragraph(lesson->lesson, 269, 266, 341, CREAM);
+}
+
 static void trainingCard(const Portrait *q, const Save *p) {
     const int k = q->row;
     const Discipline *d = &disciplines[k];
@@ -240,6 +303,16 @@ void showPortrait(const Game *g) {
         action = q->detail ? "A   Step back" : "A   Look closer";
         break;
     case PORTRAIT_GEAR:
+        if (q->study) {
+            if (q->study == 1)
+                hitBreakdown(p);
+            else
+                tryStyle(p, q->study - 2);
+            label(29, 414, 0, TEAL, "%s", q->spare ? "Spare roll" : p == &g->p ? "In hand" : "Trying on");
+            label(265, 414, 0, GOLD, "Hit and styles    %d / %d", q->study, FIELD_STYLES + 1);
+            label(-320, 441, 0, MUTED, "Up / Down   Read      Right stick   Turn      B   Back");
+            return;
+        }
         tools(g, p);
         if (q->confirm)
             action = "A   Equip     B   Cancel";
@@ -273,7 +346,9 @@ void showPortrait(const Game *g) {
             if (q->spare)
                 rect(17, 410, 3, 26, GOLD, 255);
         }
-        label(-320, 441, 0, MUTED, "L1 / R1  Page    Right stick  Turn    X  Spare roll    B  Back");
+        label(-320, 441, 0, MUTED, "%s", q->tab == PORTRAIT_GEAR ?
+              "L1 / R1  Page    L2  Hit and styles    X  Spare roll    B  Back" :
+              "L1 / R1  Page    Right stick  Turn    X  Spare roll    B  Back");
     }
     label(g->p.spare && !q->confirm ? -405 : -320, q->confirm ? 426 : 414, 0, GOLD, "%s", action);
 }

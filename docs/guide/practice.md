@@ -8,6 +8,8 @@ After breakfast, open **Select → L2** and find **The Last Watchfire** among th
 
 Start at the **bench with the sled** or the **rail with the empty armor**. Press **X** there to see your marks, **Y** for help or **A** to start. Finish either lesson and both lessons upstairs open. Finish either upstairs to give Malka her day off. Mix and match as you please. You can come back for the others any time. Your choice at the palace stands.
 
+Out on the road you can [use a style of your own](fieldcraft.md). There’s no need to finish either course first.
+
 ## The White Road
 
 Bring both little watchers to the fire. Take as long as you like. You have **14 moves**.

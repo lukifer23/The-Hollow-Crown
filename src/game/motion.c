@@ -1,3 +1,4 @@
+#include "fieldcraft.h"
 #include "fieldmagic.h"
 #include "awning.h"
 #include "warmview.h"
@@ -724,6 +725,8 @@ void travel(Game *g, Cmd c) {
     if (keepsake(p, RATTLEBRIAR))
         rollCost *= 2 / 3.f;
     rollCost *= dodgeEase(p) * (fedOn(p, HUSH_PIE) ? .67f : 1);
+    if (g->fight.glide && styleReady(p, GLASS_WALKER) && !p->riding)
+        rollCost = 0;
     // A press during a quick cut waits for the edge to pass, however early it
     // came. The long techniques only remember a late one.
     if (m->queueDodge && !(g->attack && forms[g->fight.action.form].duration <= 30))
@@ -759,6 +762,7 @@ void travel(Game *g, Cmd c) {
     if (m->queueDodge && g->energy >= rollCost && !g->dodge && !g->attack && !p->riding && !g->y) {
         m->queueDodge = 0;
         g->energy -= rollCost;
+        g->fight.glide = 0;
         g->sound = RUSTLE;
         g->dodge = EVADE_TICKS;
         m->landing = 0;
@@ -873,7 +877,7 @@ void travel(Game *g, Cmd c) {
         if (!g->dodge && !g->y) {
             g->walk = 0;
             if (p->weapon == SWORD && bears(p, SLIP_EDGE))
-                g->fight.action.slip = 19;
+                g->fight.action.slip = LANDING_REPLY;
             if (!g->sound)
                 g->sound = FOOT;
         }

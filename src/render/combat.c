@@ -514,6 +514,8 @@ static void foeMarker(const Game *g) {
         (!g->fight.chosen && foesNear(g, SIGHT_FOE) < 2))
         return;
     const Enemy *e = g->enemy + id;
+    if (!g->fight.chosen && !clear(g->p.area, g->p.x, g->p.z, e->x, e->z))
+        return;
     float dx = e->x - eye.x, dz = e->z - eye.z;
     float d = dx * sinf(yaw) + dz * cosf(yaw), across = dx * cosf(yaw) - dz * sinf(yaw);
     float h = surface(g->p.area, e->x, e->z) + targetHeight(encounters[id].kind) * 1.62f - eye.y;

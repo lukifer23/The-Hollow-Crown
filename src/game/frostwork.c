@@ -1,3 +1,4 @@
+#include "fieldcraft.h"
 #include "earnings.h"
 #include "roster.h"
 #include "game.h"
@@ -47,6 +48,7 @@ bool askFrost(Game *g, Cmd c) {
 void frostSpell(Game *g) {
     Save *p = &g->p;
     float s = sinf(g->face), c = cosf(g->face);
+    Foes touched = 0;
     int found = 0, cost = frostCost(p);
     if (g->mana < cost)
         return;
@@ -69,6 +71,7 @@ void frostSpell(Game *g) {
         if (d > FROST_REACH + r || x * s + z * c < d * ((p->school & TUB_LESSON) && !(p->school & LONG_FROST) ? .61f : .86f) - r ||
             !clear(p->area, p->x, p->z, e->x, e->z))
             continue;
+        touched |= foe(n);
         e->chill = CHILL + (p->school & LONG_FROST ? 90 : 0) + 15 * rank(p, SORCERY) + (g->opt.mode ? 0 : 90) + (p->table & LAST_ICICLE ? 60 : 0) + (treasured(p, STAYED_WAVE) ? 60 : 0);
         e->flash = 6;
         e->last = (Point){p->x, p->z};
@@ -76,6 +79,8 @@ void frostSpell(Game *g) {
         impact(g, e->x, e->z, .5f, 0xd6f6ff, 3);
         found++;
     }
+    if (found)
+        g->fight.iceReady = styleReady(p, GLASS_WALKER) ? touched : 0;
     if (pool || tub || found)
         g->mana -= cost;
     if (!found) {
@@ -88,7 +93,8 @@ void frostSpell(Game *g) {
     g->fight.conflict = 180;
     train(g, SORCERY, 2);
     if (!g->notice)
-        note(g, "Slowed!   /   Now something heavy");
+        note(g, g->fight.iceReady ? "Slowed!   B   Roll through its blow" :
+                                       "Slowed!   /   Now something heavy");
 }
 bool heavyHit(const Game *g, int weaponId) {
     int form = g->fight.action.form;
@@ -101,6 +107,7 @@ int shatter(Game *g, int n, int weaponId, int amount) {
     if (!e->chill || behindLine(g, n) || !heavyHit(g, weaponId))
         return amount;
     e->chill = 0;
+    g->fight.iceReady &= ~foe(n);
     if (staggered(g, n, SHATTER))
         e->drive = 0;
     impact(g, e->x, e->z, targetHeight(encounters[n].kind), 0xd6f6ff, 3);

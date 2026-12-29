@@ -1,4 +1,6 @@
 #include "pilot.h"
+#include "fieldcraft.h"
+#include "level.h"
 #include "compass.h"
 #include "conversations.h"
 #include "memories.h"
@@ -9,6 +11,9 @@ Game g;
 int *pickedByPlayer;
 static FILE *trace, *points;
 static int tick, lap;
+int routeTicks(void) {
+    return tick;
+}
 static int receipts, expenses, peakCoins, sales, purchases, forged;
 static bool rewarded;
 
@@ -65,6 +70,18 @@ static int lesson(const Save *p, int hand) {
     return hand == ICE_HAND ? knowsFrost(p)
          : hand == BRIGHT_HAND ? !!(p->deep & KNOWS_GLOW)
                                : !!(p->school & BED_LESSON);
+}
+// Synthetic routes only. Keep the actual loadout at the same checkpoints
+// as the ledger, plus XP events between saves. No extra replay or save.
+static void strength(FILE *stream, const Save *p) {
+    int id = p->weapon, ready = 0;
+    for (int k = 0; k < FIELD_STYLES; k++)
+        if (styleReady(p, k))
+            ready |= 1 << k;
+    fprintf(stream, "%d/%d/%d/%d/%d/%d/%d/%d", p->xp, travelerLevel(p), experienceBonus(p), id,
+            id ? mastery(p, id) : 0, id ? kitBonus(p, id) : 0, id ? armDamage(p, id) : 0, ready);
+    for (int k = 0; k < SKILL_COUNT; ++k)
+        fprintf(stream, "/%d", training(p, k));
 }
 static void belongings(FILE *stream, const Save *a, const Save *b) {
     if (!stream) {
@@ -222,6 +239,9 @@ static void observe(Position start, Cmd c, bool close) {
         fputc('\t', visits);
         if (end.area >= 0 && (g.save || close || start.area < 0))
             storyPages(visits, start.area < 0);
+        fputc('\t', visits);
+        if (end.area >= 0 && (g.save || close || start.area < 0 || xp))
+            strength(visits, &g.p);
         fputc('\n', visits);
         observed = g.p;
         footTravel = rideTravel = 0;

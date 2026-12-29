@@ -171,6 +171,11 @@ def bad_inputs(report):
     rejects("outside the foot grid", ledger.grid, text.replace("Grid\t3\t0\t1\n", ""), 48, 2)
     rejects("Bad prompt", ledger.grid, text + "Stand\t0\t0\t2\t1\n", 48, 2)
     source = report["tables"]
+    sword = {11: 19}
+    line = "400/9/16/11/6/4/45/2/35/0/0/0/0/0"
+    assert ledger.strength(line, sword)[6] == 45
+    for wrong, reason in (("16", "Wrong level"), ("45", "Wrong base hit"), ("35", "Premature style")):
+        rejects(reason, ledger.strength, line.replace(wrong, "0"), sword)
     altered = dict(source, deals=[dict(source["deals"][0], item="99999")])
     rejects("Unknown goods", ledger.links, altered)
     bad_plan = dict(source["club_work"][0], input2="9999")
@@ -187,7 +192,7 @@ def bad_inputs(report):
                             (row + "addresses/0/0/99999", "Unknown address"),
                             (row.replace("-1\t0\t0\t0\t0\t0\t-1", "-1\t0\t0\t1\t0\t0\t-1"), "Missing story checkpoint"),
                             (row + "pack/0/0/1", "Unknown change")):
-        rejects(message, ledger.journeys, [change + "\t"], source, ["test"])
+        rejects(message, ledger.journeys, [change + "\t\t"], source, ["test"])
 
 
 if __name__ == "__main__":

@@ -233,6 +233,37 @@ static void courierChecks(void) {
     puts("PASS Rime shares pivots through hover, swift, climb, turn and blink");
 }
 
+// A visitor can wave while sitting. Len's right hand still owns the
+// crook. An open hand needs a fresh transform even on the very first frame.
+static void firesideHands(void) {
+    for (int who = 0; who < SNUG_CALLERS; ++who) {
+        int id = callerSite(who);
+        Look look = residentLook(id);
+        for (int chair = 0; chair < 2; ++chair)
+            for (int i = 0; i <= 48; ++i) {
+                float w = 1 - fabsf(i - 24.f) / 24;
+                Pose p = {.role = id, .elapsed = 8 + i * DT, .habit = WAVING,
+                          .habitWeight = w, .habitAge = i * DT, .atTable = chair,
+                          .seated = chair, .lift = chair ? .713f / look.height - .806f : 0};
+                Rig rig;
+                rig.pose[SIGNING].pos = (V){NAN, NAN, NAN};
+                skeleton(&rig, &look, (V){-1.8f, 0, 2}, 2.6f, p);
+                int hand = helloHand(&p);
+                if (id == SHEPHERD)
+                    assert(gap(rig.pose[CROOK].pos, grip(&rig, 1)) < .0002f);
+                if (w <= .25f)
+                    assert(hand == -1);
+                else {
+                    assert(hand == 0 || hand == 1);
+                    V palm = transform(rig.pose + SIGNING, (V){0, .051f, 0});
+                    assert(gap(palm, grip(&rig, hand)) < .0002f);
+                    assert(hand == (id != SHEPHERD));
+                }
+            }
+    }
+    puts("PASS six visitors wave standing and seated, one hand stays on the crook");
+}
+
 static void greetings(void) {
     float tipError = 0, reach = 0;
     int touched = 0, count = 0, most = 0;
@@ -807,7 +838,35 @@ static void workingPose(int id, float range) {
     }
 }
 
+static void snowOnTheRoof(void) {
+    for (int roof = -1; roof < ROOF_COLORS; ++roof) {
+        Save p = {.area = FIELD, .flags = DEED};
+        if (roof >= 0)
+            p.cottage = (WALL_COLOR - 1) | roof * ROOF_COLOR;
+        nv = 0;
+        cottageOutside(&p);
+        int size = nv;
+        assert(size > 30 && size % 3 == 0 && 2 * size + 15 < COUNT(verts));
+        snowCaps(0);
+        int white = 0;
+        for (int j = 0; j < size; ++j)
+            white += verts[j].a == 254;
+        assert(white && white < size);
+        for (int i = 0; i < 5; ++i) {
+            int first = nv = size + 3 * i;
+            cottageOutside(&p);
+            assert(nv - first == size);
+            snowCaps(first);
+            for (int j = 0; j < size; ++j)
+                assert(verts[j].a == verts[first + j].a);
+        }
+    }
+    nv = 0;
+    puts("PASS same snow on every roof after all five triangle offsets");
+}
+
 int main(void) {
+    snowOnTheRoof();
     furnished();
     meshChecks();
     packingChecks();
@@ -821,6 +880,7 @@ int main(void) {
     nv = 0;
     footworkChecks();
     antlersAtRest();
+    firesideHands();
     greetings();
     mealPoses();
     flightBounds();

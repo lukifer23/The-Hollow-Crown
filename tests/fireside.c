@@ -218,6 +218,7 @@ void lampsAtHome(void) {
     press(A);
     press(B);
     assert(g.page == PLAY && g.p.outfit == coat);
+    twoOldMarks();
     findCottage("lateHome");
     for (int morning = 0; morning <= 1; morning++) {
         strollTo(BIG_DOOR);

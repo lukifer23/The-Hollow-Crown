@@ -320,6 +320,7 @@ static void postRoad(void) {
 }
 
 void practiceChecks(void) {
+    fieldcraftChecks();
     everyRail();
     preparations();
     issueMarks();

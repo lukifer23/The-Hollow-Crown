@@ -152,7 +152,7 @@ case "$1" in
 esac
 test ! -e interrupt || test "$2" != inscribe
 if test -e brief && test "$2" = ridge; then n=3; else n=4; fi
-printf '%d\\t%d\\t0\\t0\\t2\\t2\\t0\\t-1\\t-1\\t-1\\t0\\t0\\t0\\t0\\t0\\t-1\\t\\t\\n' "$n" "$n" >"$1/visits.tsv"
+printf '%d\\t%d\\t0\\t0\\t2\\t2\\t0\\t-1\\t-1\\t-1\\t0\\t0\\t0\\t0\\t0\\t-1\\t\\t\\t\\n' "$n" "$n" >"$1/visits.tsv"
 printf '2\\t0\\t0\\t0\\tOrrin\\tThe bell is ringing.\\n' >"$1/spoken.tsv"
 if test -e late && test "$2" = ridge; then
     printf '7\\t0\\t0\\t0\\tOrrin\\tLate!\\n' >>"$1/spoken.tsv"

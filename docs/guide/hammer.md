@@ -16,6 +16,8 @@ Press **Start**, then **L2**. Turn with the **right stick**. **L1** and **R1** t
 * **Magic** can point you to a lesson. Once you know the spell, press **A** for another hint.
 * **Honors** counts some of the things you’ve done. Try **A** on the little fish.
 
+On **Gear**, press **L2** to [see what gives a weapon its strength](fieldcraft.md) and how to put your practice to work. Try it with a weapon you’re thinking about wearing.
+
 Press **X** for the [spare roll](#remember-a-preparation). If you’ve already packed a spare, **Y** shows how it would look. Press **Y** again to put it away. Watch [a bow and a sword at the Tooth Gate](../gallery/portrait.md) before you decide.
 
 ## Try a different bow

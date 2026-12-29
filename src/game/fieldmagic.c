@@ -1,3 +1,4 @@
+#include "fieldcraft.h"
 #include "fieldmagic.h"
 #include "roster.h"
 
@@ -26,8 +27,10 @@ void tickMagic(Game *g) {
         --c->ice;
     if (c->shelter)
         --c->shelter;
-    if (c->beacon)
-        --c->beacon;
+    if (c->beacon && !--c->beacon)
+        g->fight.lampGuard = false;
+    if (!c->roots || !c->shelter)
+        g->fight.rootGuard = false;
     if (c->vent > 0 && --c->vent == 60 && !(g->p.school & VALVE_GLASS))
         note(g, "One second left   /   A   Reach in");
 }
@@ -60,6 +63,7 @@ void fieldMagic(Game *g, int hand) {
         }
     } else if (hand == BRIGHT_HAND) {
         c->bx = p->x;
+        g->fight.lampGuard = false; // A new pool cannot inherit a reflection.
         c->bz = p->z;
         c->beacon = k & BRIEF_GLOW ? 150 : 540;
         if (catchLight(g))
@@ -147,10 +151,10 @@ void castGrowing(Game *g) {
         return;
     }
     if (longArm && !apple && !bed && !rimTarget(g, GREEN_HAND)) {
-        int n = 0;
-        while (n < ENCOUNTERS && !rootTarget(g, n, 6.4f))
-            n++;
-        if (n == ENCOUNTERS) {
+        FoeList local = foesIn(p->area);
+        while (local.at != local.end && !rootTarget(g, *local.at, 6.4f))
+            ++local.at;
+        if (local.at == local.end) {
             note(g, "Nothing in reach   /   Move closer");
             return;
         }
@@ -163,12 +167,14 @@ void castGrowing(Game *g) {
     c->x = p->x;
     c->z = p->z;
     c->roots = ROOT_TIME;
+    g->fight.rootGuard = styleReady(p, GREENWRIGHT);
     if (!longArm)
         c->shelter = WARD_TIME;
     g->sound = RUSTLE;
     if (catchRoots(g, longArm ? 6.4f : 3.4f, longArm ? 87 : 48))
         g->fight.conflict = 180;
-    note(g, longArm ? "Reach   /   Roots out to six paces" : "Shelter   /   Half the next blow");
+    note(g, longArm ? "Reach   /   Roots out to six paces" :
+            g->fight.rootGuard ? "Stay in the roots   /   One safe hit" : "Shelter   /   Half the next blow");
     fieldMagic(g, GREEN_HAND);
 }
 // Only real contacts charge a setting. Do not let drills, dodges,
@@ -184,8 +190,11 @@ void guardMagic(Game *g, int n) {
     c->spark = 43;
     if (hand == ICE_HAND) {
         Enemy *e = g->enemy + n;
-        if (e->chill < 150)
+        if (e->chill < 150) {
+            // A new chill from the cuff can't revive a spent Frost fan.
+            g->fight.iceReady &= ~foe(n);
             e->chill = 150;
+        }
         fieldMagic(g, hand);
     } else if (hand == BRIGHT_HAND) {
         if (g->fight.glow < 180)

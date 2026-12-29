@@ -2,6 +2,8 @@
 
 **At Talla’s bench** you can now change the [bow limbs](hammer.md#try-a-different-bow). The 24 metres below describe the ash bow. Willow reaches 20 and Horn reaches 29. Every set can ring all three birds from their suns. See [how to remember your choices](hammer.md#remember-a-preparation) in Sunmarks.
 
+Once you’ve practiced a skill a little, try on a Sunmark. By rank three you can take [four ways to meet a blow](fieldcraft.md#four-ways-to-meet-a-blow) out into the world.
+
 ## How you grow
 
 Press **Start**, open **Field notes**, then turn to **How you grow**. Try it with your bow ready. You can see what your level adds to an arrow and how much comes from Archery. Before you have a weapon, this page shows Exploration.

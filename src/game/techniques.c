@@ -1,3 +1,4 @@
+#include "fieldcraft.h"
 #include "game.h"
 #include "roster.h"
 
@@ -307,6 +308,7 @@ static void begin(Game *g, int id, int form) {
     a->pullTicks = 0;
     a->released = a->clearNote = false;
     a->queued = a->counter = a->buffer = a->slip = 0;
+    g->fight.glide = 0;
     g->attackId = id;
     g->attack = forms[form].duration;
     g->cool = weaponDelay(&g->p, id);
@@ -367,6 +369,12 @@ void attackStep(Game *g, Cmd c) {
         a->poised = false;
     if (a->counter)
         --a->counter;
+    if (g->fight.glide) {
+        if (g->y || p->riding || !styleReady(p, GLASS_WALKER))
+            g->fight.glide = 0;
+        else
+            --g->fight.glide;
+    }
     if (a->slip)
         --a->slip;
     if (g->dodge || g->y || p->weapon != SWORD || !bears(p, SLIP_EDGE))

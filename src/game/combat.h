@@ -276,6 +276,9 @@ typedef struct {
     int brace, ward, healing, ring;
     bool lowerTrigger, newBow;
     bool farShot, reflected;
+    Foes iceReady; // The latest Frost fan. One landing between all its targets.
+    bool lampGuard, rootGuard; // One use per deliberate cast, never a cuff charge
+    unsigned char glide; // First landing after rolling through a chilled foe
     int impactTime, amount, lastTarget, lastForm, hurtTime;
     int chosen; // The foe picked with A, plus one. Zero follows the nearest.
     bool askFrost, askLull; // L1 and A, already checked against the lesson.

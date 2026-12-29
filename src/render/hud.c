@@ -1,4 +1,5 @@
 #include "level.h"
+#include "fieldcraft.h"
 #include "handbook.h"
 #include "fieldmagic.h"
 #include "dungeon.h"
@@ -177,7 +178,24 @@ static void hudPlay(Game *g) {
         label(15, 81, 0, INK, "%s%s", equipment, plus);
         label(14, 80, 0, CREAM, "%s%s", equipment, plus);
     }
-    if (drawing(g)) {
+    // Name the contact in the notice strip. Offer the buttons only
+    // during their live openings, in the same space as the guard.
+    if (g->fight.action.counter > 1 && p.weapon && !p.riding && !g->dodge && !g->attack) {
+        bool roll = g->fight.glide && !g->y && styleReady(&p, GLASS_WALKER);
+        rect(15, 101, 139, roll ? 51 : 30, INK, 243);
+        label(23, 104, 0, GOLD, "X   Counter");
+        if (roll)
+            label(23, 126, 0, TEAL, "B   Free roll");
+    } else if (g->fight.glide && !g->dodge && !g->y && !p.riding && styleReady(&p, GLASS_WALKER)) {
+        bool cut = g->fight.action.slip > 1 && !g->shield && !g->cool;
+        rect(15, 101, 139, cut ? 51 : 30, INK, 243);
+        label(23, 104, 0, GOLD, "B   Free roll");
+        if (cut)
+            label(23, 126, 0, TEAL, "X   Slipcut");
+    } else if (g->shield) {
+        rect(15, 101, 103, 30, INK, 243);
+        label(23, 104, 0, GOLD, "Guarding");
+    } else if (drawing(g)) {
         int n = g->fight.action.tension;
         rect(14, 103, 163, 54, INK, 226);
         const char *action = n < STRING_POWER         ? "Draw  R2"
@@ -222,7 +240,7 @@ static void hudPlay(Game *g) {
               crest   ? "X   Kestrel +"
               : ready ? "X   Kestrel"
                       : "18 stamina");
-    } else if (!p.riding && !g->shield && g->fight.action.slip) {
+    } else if (!p.riding && g->fight.action.slip > 1 && !g->cool) {
         rect(14, 105, 126, 32, INK, 225);
         label(23, 108, 0, TEAL, "X   Slipcut");
     } else if (p.weapon == SWORD && !p.riding && !g->shield &&
@@ -237,11 +255,18 @@ static void hudPlay(Game *g) {
                      255);
             }
     }
-    if (!p.riding && !g->parade.active && (g->magic.shelter || g->magic.cooldown || g->magic.roots)) {
-        int wait = g->magic.shelter ? g->magic.shelter : g->magic.cooldown ? g->magic.cooldown : g->magic.roots;
-        const char *effect = g->magic.shelter ? "Shelter" : g->magic.cooldown ? "Guard rests" : "Roots rest";
-        rect(13, 152, 161, 30, INK, 215);
-        label(20, 155, 0, g->magic.shelter ? TEAL : CREAM, "%s   %d s", effect, (wait + 59) / 60);
+    if (!p.riding && !g->parade.active) {
+        const Casts *c = &g->magic;
+        bool mirror = keepLight(g) && (!c->shelter || g->shield);
+        int wait = mirror ? (g->fight.glow < c->beacon ? g->fight.glow : c->beacon) :
+                   c->shelter ? c->shelter : c->cooldown ? c->cooldown : c->roots;
+        if (wait) {
+            const char *effect = mirror ? "L1  Mirror" : keepRoots(g) ? "Stop 1 hit" :
+                                 c->shelter ? "Half hit" : c->cooldown ? "Guard rests" : "Roots rest";
+            int y = drawing(g) && fireflyBow(&p) ? 193 : 154;
+            rect(13, y, 165, 30, INK, 215);
+            label(20, y + 3, 0, mirror || c->shelter ? TEAL : CREAM, "%s   %d s", effect, (wait + 59) / 60);
+        }
     }
     int host = callingOn(g);
     if (g->parade.active)
@@ -450,10 +475,6 @@ static void hudPlay(Game *g) {
     } else if (p.area == FIELD && g->tick < 420 && !p.flags && !p.tracked && !p.tales) {
         rect(96, 430, 448, 35, INK, 211);
         label(-320, 436, 0, CREAM, "Start   Field notes         Select   Journal + map");
-    }
-    if (g->shield) {
-        rect(15, 101, 103, 30, INK, 243);
-        label(23, 104, 0, GOLD, "Guarding");
     }
     if (g->invul > 32 && g->invul < 49 && p.hp < 100) {
         rect(0, 0, 640, 6, 0xe85a46, 200);

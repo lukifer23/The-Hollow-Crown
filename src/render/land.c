@@ -30,8 +30,10 @@ void snowCaps(int first) {
         float bx = v[2].x - v[0].x, by = v[2].y - v[0].y, bz = v[2].z - v[0].z;
         float x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx;
         float n = x * x + y * y + z * z;
-        // A steep fir keeps some of its green.
-        if (y * y < .96f * n && (y * y > .16f * n || (y * y > .05f * n && i / 3 % 5 & 1)))
+        // A steep fir keeps some of its green. Count from this mesh:
+        // the cottage can follow any number of moving triangles when
+        // its buffer is first kept, even on a snowy day in the village.
+        if (y * y < .96f * n && (y * y > .16f * n || (y * y > .05f * n && ((i - first) / 3 % 5 & 1))))
             v[0].a = v[1].a = v[2].a = 254;
     }
 }

@@ -100,6 +100,21 @@ static void readBoth(Game *g, int tab, int n) {
             readPortrait(g);
             assert(used >= 14);
             layouts++;
+            if (tab == PORTRAIT_GEAR) {
+                Portrait chosen = g->portrait;
+                g->portrait.confirm = false;
+                for (int spare = 0; spare <= !!g->p.spare; ++spare) {
+                    g->portrait.spare = spare;
+                    for (int page = 1; page <= FIELD_STYLES + 1; ++page) {
+                        g->portrait.study = page;
+                        used = 0;
+                        readPortrait(g);
+                        assert(used >= 14);
+                        layouts++;
+                    }
+                }
+                g->portrait = chosen;
+            }
             if (g->p.spare && !g->portrait.confirm) {
                 g->portrait.spare = true;
                 used = 0;

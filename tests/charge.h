@@ -5,6 +5,7 @@ void palaceChecks(void);
 void gloveChecks(void);
 void whiteChecks(void);
 void practiceChecks(void);
+void fieldcraftChecks(void);
 void palaceWalk(bool old);
 void practiceWalk(bool old);
 void wheelChecks(void);

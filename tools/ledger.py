@@ -209,6 +209,27 @@ class Readings:
         return dict(text=list(self.pages), walks=self.by_route)
 
 
+def strength(sample, weapons):
+    """Recompute the gear card from the compiled weapon table and recorded training."""
+    row = list(map(int, sample.split("/")))
+    require(len(row) == 14, "Wrong number of training fields")
+    xp, level, power, weapon, skill, kit, hit, ready, *practice = row
+    require(0 <= xp <= 99999 and level == 1 + xp // 50 and power == 2 * min(level - 1, 8),
+            "Wrong level or bonus", row)
+    require(0 <= ready < 16 and all(0 <= t <= 100 for t in practice), "Invalid mastery", row)
+    ranks = [sum(t >= goal for goal in (5, 15, 35, 60, 100)) for t in practice]
+    for k, discipline in enumerate((3, 0, 2, 5)):
+        require(not ready & (1 << k) or ranks[discipline] >= 3, "Premature style", row)
+    if weapon:
+        require(weapon in weapons and weapon in (11, 22, 33, 44), "Unknown weapon", row)
+        armed = {11: 0, 22: 1, 33: 2, 44: 5}[weapon]
+        require(skill == 2 * ranks[armed] and hit == weapons[weapon] + power + skill + kit,
+                "Wrong base hit", row)
+    else:
+        require(not (skill or kit or hit), "Unarmed hit", row)
+    return row
+
+
 def journeys(lines, book, expected, readings=None):
     rooms, sites = book["areas"], book["sites"]
     counts = [Counter() for _ in rooms]
@@ -218,10 +239,12 @@ def journeys(lines, book, expected, readings=None):
     edges = Counter()
     total = defaultdict(Counter)
     stories = Stories(book)
+    growth = defaultdict(list)
+    weapons = {int(r["id"]): int(r["damage"]) for r in book["weapons"]}
     items, pending, previous = account(book), {}, None
     for num, line in enumerate(lines, 1):
         route, *fields = line.split("\t")
-        require(len(fields) == 18 and route in expected, "Malformed visit", num)
+        require(len(fields) == 19 and route in expected, "Malformed visit", num)
         end, span, a, b, page, into, hit, target, speaker, sign, xp, gold, save = map(int, fields[:13])
         walk, ride = map(float, fields[13:15])
         used = int(fields[15])
@@ -255,6 +278,12 @@ def journeys(lines, book, expected, readings=None):
             require(a >= 0 and b >= 0, "Change at title", route, end)
             changed(items, pending, code, route, end, a, page, sites)
         require(not save or b < 0 or fields[17].strip(), "Missing story checkpoint", route, end)
+        sample = fields[18].strip()
+        require(sample or b < 0 or not (xp or save or a < 0), "Missing strength", route, end)
+        if sample:
+            require(b >= 0, "Strength at title", route, end)
+            card = strength(sample, weapons)
+            growth[route].append([end, b, int(code == "R"), *card])
         stories.visit(route, end, a, b, xp, gold, used, speaker, code == "R", fields[17].rstrip("\n"))
         t.update(ticks=span, save_flags=save, actions=hit, xp=xp, coins=gold,
                  foot=walk, riding=ride, play=span if page == PLAY else 0,
@@ -296,7 +325,7 @@ def journeys(lines, book, expected, readings=None):
             row[kind + "_at"] = examples[i, kind]
     crossings = [[a, b, n, *examples[a, b]] for (a, b), n in sorted(edges.items())]
     return dict(visits=counts, prompts=events, journeys=total, crossings=crossings, holdings=items,
-                chapters=stories.report(expected))
+                chapters=stories.report(expected), growth=growth)
 
 
 def landscape(book, evidence, walking):

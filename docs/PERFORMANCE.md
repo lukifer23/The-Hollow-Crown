@@ -4,6 +4,8 @@ Use [the device table](TEKKO.md#what-each-unit-ran) for provenance. These are sc
 
 ## Comparable baselines
 
+[1.85 on the second Tekko](archive/releases/1.85.md#handhelds). Recheck Foundry frame 709 across cards. A page save coincided with a 136.86 ms transition. Directory sync used 109.67 of the 126.03 ms write. Preserve the checkpoint, measure it separately from gameplay and compare with the other recorded storage tails. Briar’s two consecutive late frames and Hearthvale’s 641 intervals over 30 ms on these routes still need separate treatment.
+
 [1.84 on the second Tekko](archive/releases/1.84.md#handhelds). Lamp on 1.77 and 1.84 had the same 817 play inputs in Hearthvale, 111 and 110 frames over 30 ms and different geometry. Across five routes 2,541 of the 2,871 late play intervals were in Hearthvale. The four stalls above 60 ms were transitions. Keep map construction separate from durable writes in the next comparison.
 
 [1.83 on the second Tekko](archive/releases/1.83.md#handhelds). On Ride, 231 of 1,396 play intervals in Hearthvale exceeded 30 ms. A single 203 ms transition included 187 ms of file sync. See the per-write trace before comparing it to the earlier directory waits.

@@ -1,3 +1,4 @@
+#include "fieldcraft.h"
 #include "game.h"
 
 // Who came on this walk? Friends in their own homes, on watch in the
@@ -119,7 +120,9 @@ void portraitInput(Game *g, Cmd c) {
         return;
     g->sound = UI;
     if (h & (B | START | SELECT)) {
-        if ((h & B) && q->confirm)
+        if ((h & B) && q->study)
+            q->study = 0;
+        else if ((h & B) && q->confirm)
             q->confirm = false;
         else if ((h & B) && q->detail)
             q->detail = false;
@@ -135,6 +138,20 @@ void portraitInput(Game *g, Cmd c) {
         if (h == A)
             takeArm(g);
         return;
+    }
+    if (q->tab == PORTRAIT_GEAR) {
+        if (h == SPRINT) {
+            q->study = !q->study;
+            return;
+        }
+        if (q->study) {
+            // A never puts on the weapon under the inset. Cancel returns
+            // to the same trial fitting, including a spare roll.
+            int n = FIELD_STYLES + 1;
+            int step = !!(h & (DOWN | RIGHT)) - !!(h & (UP | LEFT));
+            q->study = 1 + (q->study - 1 + n + step) % n;
+            return;
+        }
     }
     if (h == SPRINT && q->tab == PORTRAIT_SKILLS && !q->spare) {
         openNotebook(g, q->row);

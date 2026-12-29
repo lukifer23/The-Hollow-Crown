@@ -1,3 +1,4 @@
+#include "fieldcraft.h"
 #include "fieldmagic.h"
 #include "dungeon.h"
 #include "joinery.h"
@@ -722,7 +723,16 @@ void handLights(const Game *g) {
     if (c->beacon) {
         float height = surface(a, c->bx, c->bz);
         V b = {c->bx, height + .421f + .076f * sinf(2.87f * t), c->bz};
-        glowPool(a, b.x, b.z, 2.243f, 126, 0xffdb91);
+        glowPool(a, b.x, b.z, LIGHT_POOL, 126, 0xffdb91);
+        if (g->fight.lampGuard && g->fight.glow && styleReady(&g->p, LANTERN_KEEPER)) {
+            // Eight little facets mark the edge of the armed reflection.
+            for (int j = 0; j < 8; j++) {
+                float u = j * PI / 4;
+                float x = b.x + LIGHT_POOL * sinf(u), z = b.z + LIGHT_POOL * cosf(u);
+                if (!solid(a, x, z, .08f))
+                    dais(x, surface(a, x, z) + .081f, z, .116f, .046f, 4, 0xfff4a1);
+            }
+        }
         rune(RUNE_SUN, (V){b.x, height + .092f, b.z}, .479f, false, WAX);
         sparkle(b, t, .275f, 0xfffbae);
     }
@@ -738,13 +748,17 @@ void handLights(const Game *g) {
     }
     if (c->roots) {
         float scale = clamp(fminf(ROOT_TIME - c->roots, c->roots) * .047f, .017f, 1);
-        float radius = g->p.school & ROOT_REACH ? 1.865f : 1.019f;
+        bool shelter = g->fight.rootGuard && styleReady(&g->p, GREENWRIGHT);
+        float radius = g->p.school & ROOT_REACH ? 1.865f : ROOT_CIRCLE;
         for (int j = 0; j < 9; j++) {
             float u = j * 2 * PI / 9;
             float x = c->x + sinf(u) * radius, z = c->z + cosf(u) * radius;
-            if (!solid(a, x, z, .08f))
-                cutting((V){x, surface(a, x, z), z}, scale * (.59f + .158f * sinf(u * 3)), sinf(u),
-                        cosf(u * 3 + t));
+            if (!solid(a, x, z, .08f)) {
+                float height = surface(a, x, z);
+                cutting((V){x, height, z}, scale * (.59f + .158f * sinf(u * 3)), sinf(u), cosf(u * 3 + t));
+                if (shelter)
+                    dais(x, height + .089f, z, .127f, .037f, 5, 0xfff7c1);
+            }
         }
     }
     if (c->shelter)

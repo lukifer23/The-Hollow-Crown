@@ -7,6 +7,7 @@
 
 // Real fixed-step commands only. These helpers do not edit the player.
 extern Game g;
+int routeTicks(void);
 // The host observer may record dispatch only inside one recorded step.
 // Direct fixture calls (e.g. trying every doorway) have no current step.
 extern int *pickedByPlayer;
@@ -358,6 +359,7 @@ void pauseSteps(int n);
 void waitUntil(int hour, int minute);
 void stroll(float x,float z,unsigned held);
 void inspectMark(int id,const char *frame);
+void twoOldMarks(void);
 void ridgeWalk(void);
 void toSmith(void);
 void climbEast(unsigned held);

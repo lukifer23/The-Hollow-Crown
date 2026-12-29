@@ -16,9 +16,11 @@ const Weapon *weapon(int id) {
             return &gear[i];
     return NULL;
 }
+int kitBonus(const Save *p, int id) {
+    return weaponBonus(p, id) + troveDamage(p, id) + (p->outfit == STORMWEAVE && id == BOW ? 4 : 0);
+}
 int armDamage(const Save *p, int id) {
-    return weapon(id)->damage + experienceBonus(p) + mastery(p, id) +
-           weaponBonus(p, id) + troveDamage(p, id) + (p->outfit == STORMWEAVE && id == BOW ? 4 : 0);
+    return weapon(id)->damage + experienceBonus(p) + mastery(p, id) + kitBonus(p, id);
 }
 int damage(Game *g, int id) {
     return armDamage(&g->p, id);

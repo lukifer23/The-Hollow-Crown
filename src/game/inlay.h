@@ -7,5 +7,6 @@ enum { SITTING_ALONE, SITTING_DOG, SITTING_HARE, SITTING_DRAKE, SITTING_BIRD, SI
 typedef struct {
     int tab, row;
     bool other, spare, detail, confirm;
+    unsigned char study; // Gear, L2. Zero closes the inset. Never an equip request.
     float turn;
 } Portrait;

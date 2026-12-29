@@ -16,6 +16,8 @@ def compare(route, names):
     views[route] = names
 
 
+compare("portrait", "twoEmptyHands beforeTheForge oakHandle firstBalance braced onGlass inThePool stayInReach firstBowHit bowPlease".split())
+compare("foundry", "theMaulNow takeTheWeight myTurn replySpent guardRemembered".split())
 compare("longroad", ())
 compare("crossing", "fastCross hartJump spur readyToDrop falling lowDive backFromDive".split())
 compare("ridge", "ledge lookDown overTower overBridge overRoofs southward landfall".split())

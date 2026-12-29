@@ -1,4 +1,5 @@
 #include "pilot.h"
+#include "roster.h"
 
 // How a fight feels, measured in ticks. Each number here is a promise.
 static Game hall(int mode, int weaponId) {
@@ -111,6 +112,104 @@ static void choosing(void) {
     assert(!switchFoe(&u) && !u.fight.chosen);
     puts("PASS four foes chosen in turn, a choice that holds and lets go by itself");
 }
+// An arrow already in flight must respect the refuge, including at
+// exact equality. A target picked with A cannot remain behind a pillar.
+static void lastStep(void) {
+    Game u = hall(1, SWORD);
+    int n = CRYPT_FOES + 3;
+    int damage[3] = {0};
+    for (int side = -1; side <= 1; ++side) {
+        u = hall(1, SWORD);
+        u.p.z = CRYPT_LINE + side * .2f;
+        place(&u, n, 0, 4);
+        u.enemy[n].stun = 120;
+        u.fight.shots[0] = (Missile){.owner = n, .weapon = STAFF, .damage = 17,
+                                    .x = u.p.x, .z = u.p.z + .62f, .dz = -1, .left = 3};
+        int hp = u.p.hp;
+        assert(combat(&u, (Cmd){0}));
+        damage[side + 1] = hp - u.p.hp;
+    }
+    u = hall(1, SWORD);
+    u.p.x = -7.1f;
+    u.p.z = -8.46f;
+    place(&u, n, 0, -3.08f);
+    u.enemy[n].stun = 100;
+    assert(!clear(CRYPT, u.p.x, u.p.z, u.enemy[n].x, u.enemy[n].z));
+    u.fight.chosen = n + 1;
+    assert(combat(&u, (Cmd){0}));
+    int hidden = u.fight.chosen;
+    u = hall(1, SWORD);
+    for (int k = 0; k < 4; k++)
+        place(&u, CRYPT_FOES + k, 0, 1.5f + k * 1.4f);
+    int seen = 0;
+    u.fight.focus = CRYPT_FOES + 3;
+    for (int i = 0; i < 4; ++i) {
+        assert(switchFoe(&u));
+        seen |= 1 << (u.fight.focus - CRYPT_FOES);
+    }
+    printf("Crypt shot on both sides and on the line %d %d %d, hidden lock %d, targets %x\n",
+           damage[0], damage[1], damage[2], hidden, seen);
+    fflush(stdout);
+    assert(!damage[0] && !damage[1] && damage[2] > 0 && !hidden && seen == 15);
+    puts("PASS last shot, exact refuge, cover and four foes in a row");
+}
+// Artificial near-contact shots exercise the boundary, including regions
+// whose current opponents don't use missiles. No travel or reward setup.
+static void everyRefuge(void) {
+    int doors = 0, hosts = 0;
+    bool kind[SPECIES] = {0};
+    Game t;
+    for (int area = 0; area < AREAS; ++area) {
+        float edge;
+        if (!lineAt(area, &edge))
+            continue;
+        assert(refugeAt(area) < edge && !solid(area, 0, refugeAt(area), .3f));
+        int first = -1;
+        for (FoeList here = foesIn(area); here.at != here.end; ++here.at) {
+            int n = *here.at;
+            assert(lairFoe(n));
+            if (first < 0)
+                first = n;
+            ++hosts;
+            for (int side = -1; side <= 1; ++side) {
+                t = (Game){.page = PLAY, .p = {.hp = 100, .area = area, .z = edge + side * .1f}};
+                if (area == HARES_TURN)
+                    t.p.turn = WOUND_HARES;
+                assert(inDanger(&t.p) == (side == 1) && behindLine(&t, n) == (side != 1));
+                if (side == 1)
+                    continue;
+                place(&t, n, 0, 1.8f);
+                assert(!foesNear(&t, SIGHT_FOE));
+                t.shield = true;
+                t.fight.parry = 10;
+                hurt(&t, n, true);
+                assert(t.p.hp == 100 && t.p.defense == 0 && !t.fight.action.counter);
+            }
+        }
+        assert(first >= 0);
+        for (int mode = 0; mode < 3; ++mode) {
+            t = (Game){.page = PLAY, .p = {.hp = 100, .area = area, .z = edge}, .opt.mode = mode};
+            t.fight.shots[0] = (Missile){.owner = first, .weapon = STAFF, .damage = 18,
+                                        .z = edge + .60f, .dz = -1, .left = 3};
+            t.fight.chosen = first + 1;
+            assert(combat(&t, (Cmd){0}) && !t.fight.chosen && t.fight.focus == -1);
+            assert(t.p.hp == 100 && !t.fight.shots[0].left && t.p.defense == 0);
+        }
+        ++doors;
+    }
+    for (int i = 0; i < ENCOUNTERS; ++i) {
+        const Encounter *e = encounters + i;
+        assert(signedDanger(e->area) == lairFoe(i));
+        assert(e->name && *e->name && (unsigned)e->kind < SPECIES && e->hp > 0);
+        kind[e->kind] = true;
+    }
+    for (int i = 0; i < SPECIES; ++i) {
+        const Species *s = species + i;
+        assert(kind[i] && s->windup > 0 && s->rest > 0 && s->radius > 0 && s->reach > 0);
+    }
+    printf("PASS %d refuges, %d local opponents, boundary shots in three modes, %d families\n",
+           doors, hosts, SPECIES);
+}
 static void brokenGuard(void) {
     Game u = hall(1, SWORD);
     place(&u, CRYPT_FOES, 0, 1.6f);
@@ -170,6 +269,8 @@ static void leftOn(void) {
     puts("PASS the clock that everything sways by starts again at a door");
 }
 void feelChecks(void) {
+    lastStep();
+    everyRefuge();
     leftOn();
     presses();
     manners();

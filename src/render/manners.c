@@ -302,11 +302,16 @@ void softenHands(Joint *j, const Pose *p) {
     }
     m->handed = m->seen;
 }
+// Len keeps his right hand on the crook even in a chair. Pose the
+// same palm that body() opens and softenHands() carries along.
+static int wavingHand(const Pose *p) {
+    return p->role != SHEPHERD && !p->weapon && !p->guard;
+}
 int helloHand(const Pose *p) {
     if (p->talking)
         return -1;
     if (p->habit == WAVING)
-        return p->habitWeight > .25f ? !p->weapon && !p->guard : -1;
+        return p->habitWeight > .25f ? wavingHand(p) : -1;
     if (p->role < 0 || p->offDuty || p->activity || p->welcome < .25f)
         return -1;
     switch (p->role) { // Everybody else has their hands full
@@ -344,7 +349,7 @@ void mannerHand(Joint *j, const Pose *p, int k) {
     float wrist = 0;
     switch (p->habit) {
     case WAVING:
-        if (!lead)
+        if (k != wavingHand(p))
             return;
         to = (V){s * (.5f + .13f * sinf(t * 11)), 1.56f, .2f};
         wrist = s * .2f;

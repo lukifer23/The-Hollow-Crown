@@ -1,12 +1,12 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.84 · The Bonds of Avarra](archive/releases/1.84.md). Long-Road-1.84.tar.gz. 93 stories, 171 packaged journeys. [Both ends of the lamp](gallery/bonds.md) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
+**Released** [1.85 · The Hero’s Journey](archive/releases/1.85.md). Long-Road-1.85.tar.gz. 93 stories, 171 packaged journeys. [The weight of a blow](gallery/fieldcraft.md) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
 
 **Finish line** [Living Roads](roadmap/living-roads.md) ends at the breakfast table. [The Final Forging](roadmap/forging.md) finishes the existing game for 2.0. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
-**Next** [1.85 · The Hero’s Journey](roadmap/forging.md#acceptance-register). What changed on reaching a new rank? How does that change a fight?
+**Next** [1.86 · The Hero’s Journey](roadmap/forging.md#acceptance-register). When is it safe to step in? Can you tell which side to take before the next rush?
 
-**Start here** Compare [training and experience](architecture/progression.md) from first kit to the last levels. Include legacy, peaceful and single-discipline travelers. Take the four [Practice](guide/practice.md) builds, a mixed pack and ordinary gear onto the same road, through one dungeon and up to one boss. Compare choices, timings and rewards through Continue.
+**Start here** Read [Whorl’s turn](roadmap/action.md) at the millrace. Check both the broken wheel and a live bout. Carry warning, timing, guard, targets, camera, loss of control and recovery through the enemy and dungeon review. Walk in, leave and return. Keep the other ways through each story.
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

@@ -64,6 +64,10 @@ Try one invitation on a normal walk. Leave room for a more interesting idea.
 
 For a report, keep the build, broad starting point, first attempt, specific obstacle, help offered and whether they chose to move on. Separate curiosity from confusion. Track reproduction, related findings, correction, regression, device check and voluntary retest separately in [open reports](KNOWN_ISSUES.md#open-travel-reports). Leave unidentified cases open.
 
+## Before the blow
+
+“Can you show me what makes your favorite weapon hit so hard?” Or, with an experienced traveler, “Could you get ready to meet the next blow a different way?” Watch for a distinction between looking at a weapon, wearing it and using the opening. Leave room for an ordinary parry or a walk home. [Check the controls afterward](guide/fieldcraft.md). Unaided use remains open.
+
 ## Two hats
 
 Pick one. **“Can you find a friend?”** Leave the book closed. Try a new traveler with no pin. On a later visit, try **“Can you get them to do that again?”** after a trick or a lesson. With a housemate, try **“Where would you take this lost number?”** See if a walk or a change of hour matters. In the yard try **“When is it your turn?”** Leave room for the player to put the light out. Notice if they find a quiet crossing or wait for the right swing. Keep an unidentified wrong turn open even after a similar one is fixed.

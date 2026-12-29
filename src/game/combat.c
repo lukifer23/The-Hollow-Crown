@@ -1,3 +1,4 @@
+#include "fieldcraft.h"
 #include "game.h"
 #include "roster.h"
 #include "earnings.h"
@@ -94,6 +95,11 @@ void strike(Game *g, int n, int id, int amount) {
     f->impactTime = 33;
     f->farShot = false;
     f->reflected = false;
+    if (cryptFoe(n) && behindLine(g, n)) {
+        if (!g->notice)
+            note(g, "The brass line works both ways");
+        return;
+    }
     if (n == ROOK && !e->stun && !e->wait)
         amount = (amount + 1) / 2;
     if (keepsake(&g->p, LONG_TOM) && heavyHit(g, id))
@@ -314,7 +320,12 @@ int guardCost(const Save *p) {
     int cost = 12 - rank(p, DEFENSE) - (p->city & SPARE_STRAP ? 2 : 0);
     return p->crypt & TIDE_CLASP ? (cost + 1) / 2 : cost;
 }
+static bool turnInLight(const Game *g, int n) {
+    return g->shield && !g->fight.parry && keepLight(g) && fieldContact(g, n);
+}
 void hurt(Game *g, int n, bool wave) {
+    if (behindLine(g, n))
+        return;
     if (decoy(n)) // It goes right through you, and looks just as surprised.
         return;
     if ((g->invul && n != CAPTAIN) || g->p.hp <= 0)
@@ -335,6 +346,13 @@ void hurt(Game *g, int n, bool wave) {
             impact(g, near->x, near->z, .4f, 0x9bbf5a, 3);
             note(g, "Snagged!   /   Bramble step");
         }
+        if (g->dodge && (g->fight.iceReady & foe(n)) && near->chill && fieldContact(g, n) &&
+            styleReady(&g->p, GLASS_WALKER)) {
+            g->fight.iceReady = 0;
+            g->fight.glide = g->dodge + LANDING_REPLY;
+            impact(g, g->p.x, g->p.z, .33f, 0xb8faff, 3);
+            note(g, "A step on glass!");
+        }
         if (n != CAPTAIN)
             train(g, DEFENSE, 5);
         else if (!g->bout.running)
@@ -344,7 +362,10 @@ void hurt(Game *g, int n, bool wave) {
     Enemy *e = g->enemy + n;
     const Species *s = species + encounters[n].kind;
     int loss = s->damage * (g->opt.mode + 1) / 2;
-    if (g->shield && g->fight.parry) {
+    bool mirror = turnInLight(g, n);
+    if (g->shield && (g->fight.parry || mirror)) {
+        if (mirror)
+            g->fight.lampGuard = false;
         e->stun = g->p.coast & HAND_MIRROR ? 84 : 60; // They like to see how that looked.
         e->wind = 0;
         e->state = RECOVER;
@@ -372,11 +393,11 @@ void hurt(Game *g, int n, bool wave) {
             g->mana = fminf(100, g->mana + 20);
             g->fight.ward = 42;
         }
-        if (g->p.outfit == SUN_HERON && g->p.area != TRAINING) {
+        bool heron = g->p.outfit == SUN_HERON && g->p.area != TRAINING;
+        if (heron)
             featherGuard(g);
-            note(g, "Heron light!   X   Counter");
-        } else
-            note(g, spring ? "Return spring   /   X   Counter" : strap ? "Kite strap   /   X   Counter" : "Perfect guard!   X   Counter");
+        note(g, mirror ? "Lantern Keeper turned the blow!" : heron ? "Heron light!" :
+                spring ? "Return spring" : strap ? "Kite strap" : "Perfect guard!");
         if (n == CAPTAIN && !g->bout.running)
             onLesson(g, GUARD_MARK);
         guardMagic(g,n);
@@ -399,12 +420,29 @@ void hurt(Game *g, int n, bool wave) {
             impact(g, g->p.x, g->p.z, 1.2f, 0xff8a5c, 3);
             note(g, "Guard broken!   B   Step away");
         }
+        // An early block costs health and stamina. It never stuns,
+        // restores mana or fires the return spring like a perfect guard.
+        if (g->shield && g->fight.brace == BRACE_TICKS && g->fight.action.counter < BRACE_REPLY &&
+            styleReady(&g->p, HEARTH_GUARD) && fieldContact(g, n)) {
+            g->fight.action.counter = BRACE_REPLY;
+            note(g, "Hearthguard held!");
+        }
         guardMagic(g,n);
     } else {
+        if (keepRoots(g) && fieldContact(g, n)) {
+            g->fight.rootGuard = false;
+            g->magic.shelter = 0;
+            g->invul = 48;
+            g->sound = RUSTLE;
+            impact(g, g->p.x, g->p.z, .77f, 0xbbfb85, 3);
+            note(g, "The roots held!");
+            return;
+        }
         if (g->magic.shelter && n != CAPTAIN && n != VESPER && !g->parade.active) {
             loss = (loss + 1) / 2;
             g->magic.shelter = 0;
             impact(g, g->p.x, g->p.z, .76f, 0xbbfb85, 2);
+            g->fight.rootGuard = false;
             note(g, "Roots took half the blow");
         }
         float dx = g->p.x - e->x, dz = g->p.z - e->z;
@@ -507,6 +545,13 @@ static void projectileStep(Game *g, Missile *b, float length) {
     b->z = z;
     b->left -= length;
     if (b->owner >= 0) {
+        // Returning over the line must beat an arrow already in flight.
+        // Resolve the boundary before any hit, deflection or training.
+        float line;
+        if (lairFoe(b->owner) && (!inDanger(p) || (lineAt(p->area, &line) && z <= line))) {
+            b->left = 0;
+            return;
+        }
         if (clipSpark(g, x, z)) {
             impact(g, x, z, 1.23f + b->rise, 0xffea7e, 2);
             g->sound = CHIME;
@@ -523,8 +568,9 @@ static void projectileStep(Game *g, Missile *b, float length) {
             return;
         if (dist(x - p->x, z - p->z) < .571f && clear(p->area, x, z, p->x, p->z)) {
             int owner = b->owner;
-            bool mirror = g->shield && g->fight.parry && !g->invul && !g->dodge &&
-                          mirrorShield(p) && hostile(g, owner);
+            bool mirror = !g->invul && !g->dodge && p->hp > 0 &&
+                          ((g->shield && g->fight.parry && mirrorShield(p) && hostile(g, owner)) ||
+                           turnInLight(g, owner));
             hurt(g, owner, false);
             b->left = 0;
             if (mirror) {
@@ -630,7 +676,8 @@ static void wolfRun(Game *g, Enemy *e) {
 // Awake, in the open and close enough to matter.
 static bool facing(const Game *g, int n, float range) {
     const Enemy *e = g->enemy + n;
-    return hostile(g, n) && n != VESPER && dist(e->x - g->p.x, e->z - g->p.z) < range &&
+    return hostile(g, n) && n != VESPER && !behindLine(g, n) &&
+           dist(e->x - g->p.x, e->z - g->p.z) < range &&
            (e->memory > 0 || e->wind || e->wait || e->stun) &&
            clear(g->p.area, g->p.x, g->p.z, e->x, e->z);
 }
@@ -648,19 +695,28 @@ bool switchFoe(Game *g) {
     if (g->parade.active || foesNear(g, SIGHT_FOE) < 2)
         return false;
     const Save *p = &g->p;
-    float from = p->yaw, best = 9;
-    if (hostile(g, f->focus))
-        from = atan2f(g->enemy[f->focus].x - p->x, g->enemy[f->focus].z - p->z);
+    float from = p->yaw, best = 9, nearest = 0, previous = -1;
+    if (hostile(g, f->focus) && facing(g, f->focus, SIGHT_FOE)) {
+        float dx = g->enemy[f->focus].x - p->x, dz = g->enemy[f->focus].z - p->z;
+        from = atan2f(dx, dz);
+        previous = dx * dx + dz * dz;
+    }
     int next = -1;
     for (FoeList local = foesIn(g->p.area); local.at != local.end; ++local.at) {
         int i = *local.at;
         if (i == f->focus || !facing(g, i, SIGHT_FOE))
             continue;
-        float turn = remainderf(atan2f(g->enemy[i].x - p->x, g->enemy[i].z - p->z) - from, 2 * PI);
-        if (turn <= 0)
+        float dx = g->enemy[i].x - p->x, dz = g->enemy[i].z - p->z;
+        float turn = remainderf(atan2f(dx, dz) - from, 2 * PI);
+        // In a corridor several opponents can occupy the same bearing.
+        // Visit them near to far, with stable IDs breaking exact ties.
+        float r = dx * dx + dz * dz;
+        bool passed = r < previous || (r == previous && i < f->focus);
+        if (turn < 0 || (turn == 0 && passed))
             turn += 2 * PI;
-        if (turn < best) {
+        if (turn < best || (turn == best && (r < nearest || (r == nearest && i < next)))) {
             best = turn;
+            nearest = r;
             next = i;
         }
     }
@@ -735,6 +791,7 @@ bool combat(Game *g, Cmd c) {
         patrolTick(g);
     if (p->area == TOOTH_GAP)
         watchTick(g);
+    bool refuge = signedDanger(p->area) && !inDanger(p);
     float best = 1e4;
     for (FoeList local = foesIn(g->p.area); local.at != local.end; ++local.at) {
         int i = *local.at;
@@ -744,7 +801,7 @@ bool combat(Game *g, Cmd c) {
         advanceEnemy(g, i);
         float d = dist(e->x - p->x, e->z - p->z);
         float weight = d - (e->wind ? 20 : 0) - (e->flash ? 3 : 0);
-        if ((d < 13 || (d < 30 && e->memory > 0)) && weight < best &&
+        if (!refuge && (d < 13 || (d < 30 && e->memory > 0)) && weight < best &&
             (p->area!=FIELD || g->y < 5)) {
             best = weight;
             f->focus = i;
@@ -753,7 +810,7 @@ bool combat(Game *g, Cmd c) {
     // A foe chosen with A stays chosen until it's beaten or out of sight.
     int chosen = f->chosen - 1;
     if (hostile(g, chosen) && (p->area != FIELD || g->y < 5) &&
-        dist(g->enemy[chosen].x - p->x, g->enemy[chosen].z - p->z) < SIGHT_FOE)
+        facing(g, chosen, SIGHT_FOE))
         f->focus = chosen;
     else
         f->chosen = 0;

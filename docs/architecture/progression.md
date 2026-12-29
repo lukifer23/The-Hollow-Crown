@@ -35,6 +35,28 @@ The usual case reads the live Save. For a change, portraitKit borrows a stack co
 
 [Two travelers at the gate](../../tests/sitwalk.c) exercise the real switch and its limits. Check [font bounds](../../tests/seatproof.c), walking friends, an old roll and the whole [late traveler](../../tests/odyssey.c) after changing an outfit, a skill or a rule.
 
+## What changed at rank three
+
+The [1.85 Ledger](../../benchmarks/desktop/1.85-ledger.json.gz) records 28,957 snapshots on 170 input routes including 4,052 checked loads. The separate Visor camera track has its own picture checks. In `growth` each row gives the last input number, area, Continue flag, XP, level, bonus from level, weapon ID, bonus from rank, other gear, base hit, ready styles as bits, then practice in Blades, Archery, Magic, Defense, Exploration and Crafting. [Recalculate](../../tools/ledger.py) levels, caps, rank requirements and hits against compiled weapon values. [Drive actual blows](../../tests/fieldcraft.c) separately.
+
+Read the last recorded sample per route. Each starts at zero XP. Compare the routes separately. Portrait and Another Dawn can change travelers. A command count includes reading, movement, travel and deliberate waits in an automated run. It cannot tell us how long a player will spend here.
+
+| Route | Input | XP | Level | From XP | Blades | Archery | Magic | Defense | Exploration | Crafting |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| market | 1,596 | 20 | 1 | +0 | 0 | 0 | 0 | 0 | 28 | 5 |
+| merchant | 30,012 | 87 | 2 | +2 | 0 | 0 | 0 | 0 | 76 | 5 |
+| gonefishing | 10,860 | 190 | 4 | +6 | 0 | 0 | 26 | 5 | 70 | 0 |
+| homestead | 21,472 | 339 | 7 | +12 | 0 | 0 | 22 | 5 | 91 | 8 |
+| fardoors | 107,358 | 806 | 17 | +16 | 0 | 0 | 0 | 0 | 100 | 0 |
+| hunt | 2,832 | 129 | 3 | +4 | 8 | 24 | 0 | 11 | 30 | 0 |
+| foundry | 4,942 | 128 | 3 | +4 | 2 | 0 | 0 | 40 | 45 | 17 |
+| briar | 44,744 | 238 | 5 | +8 | 100 | 0 | 10 | 38 | 80 | 0 |
+| odyssey | 784,084 | 12,852 | 258 | +16 | 39 | 42 | 89 | 34 | 100 | 75 |
+
+The visits to the three far towns reach the level bonus ceiling by input 78,729 without a single point in Blades. On Briar the traveler reaches full Blades well before level 9. Odyssey first shows the full +16 at input 22,249 with 420 XP, no blade practice and full Exploration. That sword’s 35 becomes 41 by the end through practice. More XP alone cannot make it hit harder. Keep the cap. Show where the points came from, what to practice and what the kit lets you do.
+
+Only Foundry and Odyssey show a matching mark and kit at rank three at a recorded checkpoint. Even the last Odyssey save has 34 Defense, one point short of the new brace. Preserve the ordinary timed guard. The fully prepared comparisons include controlled setups. The records cannot tell us how often people will try these styles unaided.
+
 ## The watch walk
 
 [Paper boats](../../src/game/lessons.c) check permanent practice first. Rank three qualifies, as does rank two at level nine or above. A clean bout, both ends over the last bridge, a hammer repair or all three magical hands also qualify in the corresponding discipline. Each traveler can instead solve a pair of short examples for the same use. A teacher’s first answer and familiar answer depend on what the traveler has learned. Selecting a skill or a title never spends practice. Every skill fits in either of two places on the cart. Empty is legal.

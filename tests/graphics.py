@@ -191,7 +191,8 @@ print(f"PASS parade at {low_width}, clock and tail above the traveler, prize and
 # The two-handed blow has to read on the low setting. Follow its colour
 # into the release cue, then check the animal stays clear of the traveler's
 # head as the wave reaches it. The same bottom row should hold the reward.
-forge=capture(("near","nearLift","hunt","bowed","stilled","fireflies"),
+forge=capture(("near","nearLift","hunt","bowed","stilled","fireflies","theMaulNow",
+               "takeTheWeight","myTurn","replySpent","guardRemembered"),
               width=low_width,route="build/foundry.txt",index="build/foundry-points.txt",verify=True)
 def samples(frame, box, accept):
     rgb=iter(forge[frame].crop(box).tobytes())
@@ -1339,7 +1340,8 @@ red_house = house_views + ("malkaPoints armOfBrass useYourCuff restHere goldenVa
                            "bucketBill readTheRut aWheelAhead allEightyFour supperBill anotherDuck "
                            "billWest oneKnock placeRemembered underCanvas allEightyFive "
                            "loudNight allEightySix allEightySeven allEightyEight allEightyNine allNinety allNinetyOne allNinetyTwo allNinetyThree goodCups olwensDoor breakfastTin fourSmallSignatures returningPartner awayFromThePress twoByRight guardDuty catchOar lateCoat nextToCinder lookingBackHome coldHere lightHere "
-                           "lightAndSeed springHere sixFingers takeALook").split()
+                           "lightAndSeed springHere sixFingers takeALook lateBalance lateCraft "
+                           "twoOldMarks rootLesson lightLesson glassPetals rootsAndGlass").split()
 walk_views = relay_views + ("queenOnTheWalk circleInThePane keeperOfTheLastFire herBareHand unlitPane "
                             "lightTheLoft boyAtTheSill whoseHouse fromTheAbbey showThePipe countAgain "
                             "windowSun allEightyOne").split()
@@ -4923,6 +4925,37 @@ def check_orders(hive, inn, trip):
     print("PASS the three wheels, a held parcel, two discounts, the glass, blue receipt and 88 stories")
 
 
+def check_styles(new, trip, smith):
+    # The compiled table checks the sums. Here we want the actual ink
+    # for each amount, cost, action, preparation and timed response.
+    gold = lambda r,g,b: (r,g,b) == (255,204,105)
+    aqua = lambda r,g,b: (r,g,b) == (129,230,211)
+    cream = lambda r,g,b: (r,g,b) == (255,242,214)
+    least(new, "beforeTheForge", (268,244,619,328), cream, 938)
+    for book, name in ((new,"firstBalance"),(new,"firstBowHit"),(smith,"theMaulNow"),(trip,"lateBalance")):
+        least(book, name, (265,115,619,150), aqua, 300)
+        least(book, name, (529,294,600,323), gold, 55)
+        least(book, name, (270,328,604,390), cream, 420)
+        least(book, name, (23,410,242,438), aqua, 170)
+    for name in ("braced","onGlass","inThePool","stayInReach"):
+        least(new, name, (269,192,620,219), cream, 420)
+        least(new, name, (269,220,620,249), cream, 310)
+        least(new, name, (269,267,618,391), cream, 1510)
+    for book, name in ((smith,"takeTheWeight"),(trip,"lightLesson"),(trip,"rootLesson")):
+        least(book, name, (269,192,620,219), aqua, 417)
+        least(book, name, (269,221,620,248), aqua, 297)
+        least(book, name, (269,267,618,391), cream, 1510)
+    least(trip, "lateCraft", (269,192,620,219), cream, 550)
+    least(trip, "lateCraft", (269,221,620,248), aqua, 189)
+    for name in ("glassPetals","rootsAndGlass"):
+        least(trip, name, (13,154,178,184), aqua, 222)
+    least(trip, "rootsAndGlass", (163,110,461,146), gold, 552)
+    least(smith, "myTurn", (23,104,38,127), gold, 26)
+    least(smith, "myTurn", (15,101,144,131), gold, 192)
+    assert pixels_in(smith["replySpent"], (15,101,144,131), gold) < 24
+    print("PASS first kit, preview, growth, four styles, two spells and the live counter prompt")
+
+
 def check_sitting(new, trip, friends):
     # Check the rendered characters, not just their names. Pair the
     # empty and fitted plates so the painted scenery cannot pass alone.
@@ -4979,7 +5012,8 @@ spring_views = capture("pastTheLamp redTimber lensWarning theWatch bentPipe wind
 ridge_views = capture("watchRules markedLane stepClear brassPass hookGathers hookGuard pastGold loudBarley leaveTheRow splitWatch dropTheRing downHurdle "
                       "emptySack aLongView ridgePath ridgeFlock grassAtDusk peakSign".split(),
                       route="build/hurdle.txt", index="build/hurdle-points.txt", width=480, verify=True)
-new_sitting = capture(("littlestFrame newCoat twoEmptyHands oakHandle bowPlease keepBoth staffPlease bowInHand "
+new_sitting = capture(("littlestFrame newCoat twoEmptyHands beforeTheForge oakHandle firstBalance "
+                       "braced onGlass inThePool stayInReach firstBowHit bowPlease keepBoth staffPlease bowInHand "
                        "keepPracticing readEye aFirstHand oneMorning closerPlease aProfile noChanging tryTheString "
                        "shieldTurns throughWithSteel myOwnCoat stillMine").split(),
                       route="build/portrait.txt", index="build/portrait-points.txt", width=low_width, verify=True)
@@ -5044,6 +5078,7 @@ check_schoolyard(school_boat, in_rain, red_rail, wild)
 check_orders(hive, supplies, red_rail)
 check_cart(cart_walk, cart_guard, red_rail)
 check_sitting(new_sitting, red_rail, pets)
+check_styles(new_sitting, red_rail, forge)
 check_flock(spring_views, ridge_views, red_rail)
 quiet_trip(spring_views, ridge_views, arches)
 check_supper(bowls, red_rail, day)

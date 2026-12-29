@@ -1,5 +1,6 @@
 #include "game.h"
 #include "earnings.h"
+#include "fieldcraft.h"
 #include "palace_work.h"
 
 bool validEmber(const Save *p) {
@@ -638,7 +639,15 @@ void huff(Game *g, int n) {
         return;
     if (!e->hitWave) {
         e->hitWave = 1;
+        bool planted = !g->shield && keepRoots(g);
         hurt(g, n, false);
+        // The shove and the damage are one gust. Only spending the
+        // planted guard arrests it. Ordinary shelter still lets it push.
+        if (planted && !g->fight.rootGuard) {
+            e->drive = 0;
+            e->wait = species[encounters[n].kind].rest;
+            return;
+        }
         if (e->stun) { // Met with a perfect guard
             e->drive = 0;
             return;

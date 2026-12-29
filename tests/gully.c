@@ -315,15 +315,23 @@ void gullyChecks(void) {
     assert(gullyDone(&t.p) && t.p.gold == 180 && valid(&t.p));
     Save back, kept = t.p;
     assert(writeSave(g.slot, &kept) && load(g.slot, &back) == SLOT_READY && back.gully == kept.gully && back.area == GULLY);
-    // Starch. The same knock, before and after.
-    int loss[2];
+    // Starch. The same knock, before and after. Both travelers start
+    // behind the gold line. Set both beside the same awake Grumblestone.
+    int loss[2], stone = GULLY_FOES + 6;
     for (int k = 0; k < 2; k++) {
         stand(k ? kept : p);
         t.opt.mode = 1;
         t.invul = 0;
-        hurt(&t, GULLY_FOES + 6, false);
+        assert(t.p.hp == 100 && !inDanger(&t.p) && hostile(&t, stone));
+        hurt(&t, stone, false);
+        assert(t.p.hp == 100 && !t.invul);
+        t.p.x = t.enemy[stone].x;
+        t.p.z = t.enemy[stone].z - 1.2f;
+        assert(inDanger(&t.p) && !solid(GULLY, t.p.x, t.p.z, .3f));
+        hurt(&t, stone, false);
         loss[k] = 100 - t.p.hp;
     }
-    assert(loss[1] < loss[0] && loss[1] > loss[0] / 2);
+    assert(loss[0] == 13 && loss[1] == 12);
+    puts("PASS the refuge stops both knocks, Starch takes one off thirteen in the gully");
     puts("PASS a gold line, three wet sheets, a paid-up sock box and both ways to say sorry");
 }

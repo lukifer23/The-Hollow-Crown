@@ -1,4 +1,5 @@
 #include "pilot.h"
+#include "fieldcraft.h"
 
 static void rest(int n) {
     while (n-- > 0)
@@ -168,6 +169,53 @@ static void inTheWoods(void) {
     reopen();
     assert(g.p.sunMark == HEARTHFIRE && g.p.moonMark == BELL_WARD && g.p.tea == 4 && g.p.gold == 8);
     mark("road");
+}
+
+// Two old marks together, after the last letter. Test a quiet
+// demonstration at home; the opening in a fight has its own checks.
+void twoOldMarks(void) {
+    assert(g.p.area == FIELD && g.p.weapon == SWORD && !g.p.riding);
+    int gold = g.p.gold, xp = g.p.xp;
+    pair(CRAFT, SORCERY, "twoOldMarks");
+    assert(styleReady(&g.p, GREENWRIGHT));
+    press(START);
+    press(SPRINT);
+    press(R);
+    press(DOWN);
+    press(DOWN);
+    press(A);
+    press(A);
+    assert(g.p.weapon == STAFF && styleReady(&g.p, LANTERN_KEEPER));
+    press(SPRINT);
+    press(LEFT);
+    mark("rootLesson");
+    press(LEFT);
+    mark("lightLesson");
+    press(B);
+    press(B);
+    press(B);
+    assert(g.page == PLAY);
+    cmd((Cmd){.held = L | Y, .hit = Y});
+    rest(55);
+    assert(keepLight(&g));
+    mark("glassPetals");
+    cmd((Cmd){.held = L | WONDER, .hit = WONDER});
+    rest(32);
+    assert(keepRoots(&g) && keepLight(&g));
+    mark("rootsAndGlass");
+    press(START);
+    press(SPRINT);
+    press(R);
+    press(UP);
+    press(UP);
+    press(A);
+    press(A);
+    press(B);
+    press(B);
+    assert(g.page == PLAY && g.p.weapon == SWORD && !keepLight(&g));
+    resumeTrip();
+    assert(styleReady(&g.p, GREENWRIGHT) && !keepLight(&g) && !keepRoots(&g));
+    assert(g.p.xp == xp && g.p.gold == gold);
 }
 
 void inscribeWalk(void) {

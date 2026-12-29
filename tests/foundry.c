@@ -1,4 +1,6 @@
 #include "pilot.h"
+#include "platform.h"
+#include "fieldcraft.h"
 
 static void waitTicks(int n) {
     while (n-- > 0)
@@ -128,6 +130,58 @@ static void heavy(bool visor) {
     assert(!g.attack && g.fight.action.clearNote);
     waitTicks(28);
 }
+// From the first maul, no supplied ranks, spell lessons or spare fittings.
+// Work up to a steady brace on the next road and read the page as it changes.
+static void takeTheWeight(void) {
+    go(0, 33);
+    go(-6, 34);
+    go(-11.5f, 39);
+    look(-15, 49, .26f);
+    go(-12.4f, 44.7f);
+    Enemy *e = g.enemy + CACHE_STONE;
+    const Cmd hold = {.held = L};
+    for (int tick = 0; tick < 2000 && rank(&g.p, DEFENSE) < FIELD_RANK; tick++)
+        cmd((Cmd){.held = L, .hit = tick ? 0 : L});
+    assert(g.page == PLAY && rank(&g.p, DEFENSE) == FIELD_RANK && !g.fight.action.counter);
+    press(SELECT);
+    press(RIGHT);
+    press(RIGHT);
+    assert(g.bookTab == SKILLS);
+    for (int i = 0; i < DEFENSE; i++)
+        press(DOWN);
+    press(A);
+    assert(g.page == SUNMARKS && g.row == DEFENSE && !g.markSlot);
+    press(A);
+    press(B);
+    press(B);
+    assert(g.page == PLAY && styleReady(&g.p, HEARTH_GUARD));
+    press(START);
+    press(SPRINT);
+    press(R);
+    press(SPRINT);
+    mark("theMaulNow");
+    press(RIGHT);
+    mark("takeTheWeight");
+    press(B);
+    press(B);
+    press(B);
+    int hp = g.p.hp;
+    for (int tick = 0; tick < 360 && !g.fight.action.counter; tick++)
+        cmd((Cmd){.held = L, .hit = tick ? 0 : L});
+    assert(g.fight.action.counter == BRACE_REPLY && g.p.hp < hp && !e->stun);
+    markHeld("myTurn", hold);
+    cmd((Cmd){.hit = X, .held = X});
+    assert(g.fight.action.form == RIPOSTE && g.attack);
+    markHeld("replySpent", (Cmd){.held = X});
+    for (int tick = 0; tick < 200 && e->hp; tick++)
+        cmd((Cmd){.held = X});
+    assert((g.p.cleared & 1) && g.p.gold == 16 && g.p.xp == 128);
+    waitTicks(88);
+    resumeTrip();
+    assert(styleReady(&g.p, HEARTH_GUARD));
+    mark("guardRemembered");
+}
+
 void foundryWalk(void) {
     smithing();
     go(4, 3.6f);
@@ -187,4 +241,6 @@ void foundryWalk(void) {
     press(A);
     assert(g.p.flags & WOOD && g.p.maul && g.p.weapon == MAUL);
     mark("again");
+    assert(verifyRun(&g, "beforeGuard"));
+    takeTheWeight();
 }

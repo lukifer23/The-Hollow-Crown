@@ -1,4 +1,5 @@
 #include "charge.h"
+#include "fieldcraft.h"
 
 static void page(int tab) {
     assert(g.page == PORTRAIT_PAGE && g.portrait.tab == tab);
@@ -34,6 +35,12 @@ void fittingWalk(void) {
     page(PORTRAIT_GEAR);
     assert(!g.portrait.confirm && !g.p.weapon);
     mark("twoEmptyHands");
+    press(SPRINT);
+    assert(g.portrait.study == 1);
+    mark("beforeTheForge");
+    press(B);
+    page(PORTRAIT_GEAR);
+    assert(!g.portrait.study && !g.p.weapon);
     leave();
     go(0, -9);
     go(0, -2);
@@ -45,13 +52,43 @@ void fittingWalk(void) {
     press(R);
     page(PORTRAIT_GEAR);
     mark("oakHandle");
+    press(SPRINT);
+    mark("firstBalance");
+    press(RIGHT);
+    mark("braced");
+    press(DOWN);
+    mark("onGlass");
+    press(DOWN);
+    mark("inThePool");
+    press(DOWN);
+    mark("stayInReach");
+    assert(g.portrait.study == 5);
+    press(RIGHT);
+    assert(g.portrait.study == 1);
+    press(LEFT);
+    assert(g.portrait.study == 5);
+    press(SPRINT);
+    assert(!g.portrait.study);
     press(DOWN);
     cmd((Cmd){.turn = -.61f});
     mark("bowPlease");
+    int trial = g.portrait.row;
+    press(SPRINT);
+    mark("firstBowHit");
+    press(A);
+    press(X);
+    press(Y);
+    press(R);
+    page(PORTRAIT_GEAR);
+    assert(!g.portrait.confirm && g.portrait.study == 1 && g.portrait.row == trial);
+    press(B);
+    assert(!g.portrait.study && g.portrait.row == trial);
     assert(g.p.weapon == SWORD);
     press(A);
     assert(g.portrait.confirm);
     mark("keepBoth");
+    press(SPRINT);
+    assert(g.portrait.confirm && !g.portrait.study);
     press(B);
     page(PORTRAIT_GEAR);
     assert(!g.portrait.confirm && g.p.weapon == SWORD);
@@ -187,6 +224,7 @@ void fittingWalk(void) {
 // travel target, spell, discovery, pin or ownership follows a preview.
 void oldPortrait(void) {
     sit();
+    int started = routeTicks(), carried = g.travels.ticks;
     Save before = g.p;
     assert(g.p.xp == 12082 && !g.p.spare && (g.p.school & SCHOOL_LESSONS) == SCHOOL_LESSONS);
     mark("lateCoat");
@@ -232,6 +270,16 @@ void oldPortrait(void) {
     assert(g.portrait.spare && !g.portrait.other && portraitKit(&g, &peek) == &peek &&
            peek.weapon == SWORD && g.p.weapon == BOW);
     mark("takeALook");
+    press(SPRINT);
+    assert(g.portrait.study && g.portrait.spare);
+    mark("lateBalance");
+    press(LEFT);
+    mark("lateCraft");
+    press(A);
+    press(Y);
+    press(B);
+    assert(g.portrait.spare && !g.portrait.study && g.p.weapon == BOW &&
+           g.p.spare == tieRoll(&before));
     press(B);
     assert(!g.portrait.spare && g.p.weapon == BOW);
     press(X);
@@ -247,6 +295,12 @@ void oldPortrait(void) {
     assert(!g.p.spare);
     press(B);
     page(PORTRAIT_GEAR);
+    // Reading another page can add a second on a scripted
+    // trip. Predict that independently from submitted commands, and still
+    // check every byte including the travel ledger.
+    int ticks = carried + routeTicks() - started;
+    assert(!g.visit.measuring && !before.here && g.travels.ticks == ticks % 60);
+    before.travels[LEDGER_SECONDS] += ticks / 60;
     assert(!memcmp(&before, &g.p, sizeof before));
     leave();
     resumeTrip();
@@ -275,6 +329,14 @@ void portraitChoices(Save p) {
                 portraitInput(&a, (Cmd){.hit = LEFT});
             Save preview;
             const Save *next = portraitKit(&a, &preview);
+            portraitInput(&a, (Cmd){.hit = SPRINT});
+            for (int z = 1; z <= FIELD_STYLES + 1; ++z) {
+                assert(a.portrait.study == z && !a.portrait.confirm);
+                portraitInput(&a, yes);
+                portraitInput(&a, (Cmd){.hit = DOWN});
+            }
+            portraitInput(&a, no);
+            assert(!a.portrait.study && !a.portrait.confirm && !memcmp(&a.p, &first, sizeof first));
             assert(next->weapon == gear[j].id);
             assert(holds(next, next->weapon) == (holds(&first, next->weapon) != other));
             portraitInput(&a, yes);

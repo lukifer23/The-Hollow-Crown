@@ -1,3 +1,4 @@
+#include "fieldcraft.h"
 #include "fieldmagic.h"
 #include "roster.h"
 #include "earnings.h"
@@ -612,6 +613,7 @@ void glowSpell(Game *g) {
     askProps(g, ASKS_GLOW, GLOW_REACH);
     if (p->school & PAN_LESSON) {
         fieldMagic(g, BRIGHT_HAND);
+        g->fight.lampGuard = styleReady(p, LANTERN_KEEPER);
         if (p->school & BRIEF_GLOW)
             g->fight.glow /= 2;
         else
@@ -623,17 +625,21 @@ void glowSpell(Game *g) {
         if (!canChill(g, n) || is(encounters[n].kind, LEADER) || dist(e->x - p->x, e->z - p->z) > GLOW_REACH ||
             !clear(p->area, p->x, p->z, e->x, e->z))
             continue;
-        e->stun = DAZZLE + (p->school & BRIEF_GLOW ? 42 : 0);
+        int dazzle = DAZZLE + (p->school & BRIEF_GLOW ? 42 : 0);
+        if (e->stun < dazzle)
+            e->stun = dazzle;
         e->wind = e->drive = 0;
         e->state = RECOVER;
         e->flash = 6;
         dazzled++;
     }
-    if (!dazzled)
-        return;
-    g->fight.conflict = 180;
-    train(g, SORCERY, 2);
-    if (!g->notice)
+    if (dazzled) {
+        g->fight.conflict = 180;
+        train(g, SORCERY, 2);
+    }
+    if (!g->notice && g->fight.conflict && g->fight.lampGuard)
+        note(g, "L1 in the light   /   Turn one blow");
+    else if (dazzled && !g->notice)
         note(g, "Dazzled!   /   Now's your chance");
 }
 int deepBlow(Game *g, int n, int amount) {
@@ -704,6 +710,7 @@ void snuffed(Game *g, int n) {
     if (encounters[n].kind != SNUFFER || !g->fight.glow || g->shield)
         return;
     g->fight.glow = 0;
+    g->fight.lampGuard = false;
     note(g, "Pff!   /   Your light went out");
 }
 // Twice in a fight it hides. There are three of it, and light shows which is real.
@@ -728,6 +735,7 @@ static void hideAndSeek(Game *g) {
         }
     }
     g->fight.glow = 0;
+    g->fight.lampGuard = false;
     memset(g->waker, 0, sizeof g->waker);
     // The second time, two small ones come to see what the fuss is about.
     for (k = CURIOUS_FOES; e->toy == 2 && k < DEEP_END; k++) {
@@ -741,8 +749,8 @@ void deepTick(Game *g) {
     Save *p = &g->p;
     if (g->page != PLAY)
         return;
-    if (g->fight.glow)
-        --g->fight.glow;
+    if (g->fight.glow && !--g->fight.glow)
+        g->fight.lampGuard = false;
     if (p->area != UNLIT_ROOMS)
         return;
     for (int i = 0; i < WAKERS; i++) {

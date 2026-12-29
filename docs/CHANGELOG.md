@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.85 · The Hero’s Journey** | [The weight of a blow](gallery/fieldcraft.md) · Read a weapon’s strength and take four [rank three styles](guide/fieldcraft.md) into the world. Len waves with his free hand. [Checks](archive/releases/1.85.md) |
 | **1.84 · The Bonds of Avarra** | [Both ends of the lamp](gallery/bonds.md) · Find a friend, remember a trick and take Dot’s last crossing by lamplight. Fixed a lost number, a missing supper and a view of the back of a hat. [Checks](archive/releases/1.84.md) |
 | **1.83 · The Chronicler’s Review** | [A place in the book](gallery/binding.md) · Read your ending again, turn an inn sign over and find the first clue inside the Thorn Court. Fixed a coin that wouldn’t fit and a lamp in the camera. [Checks](archive/releases/1.83.md) |
 | **1.82 · The Chronicler’s Review** | [Two cuts in the brass](gallery/link.md) · Meet Rowan first, find Reed’s prints, hear Joss finish his story and come back on Thursday. [Checks](archive/releases/1.82.md) |

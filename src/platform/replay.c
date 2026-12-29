@@ -717,11 +717,16 @@ bool verifyRun(const Game *g, const char *name) {
                s.badges == GRADUATED && mirrorShield(&s) && p->boltTime == s.boltTime &&
                p->kiteTime == s.kiteTime && p->rookTime == s.rookTime && !g->parade.active &&
                hostile(g, CAPTAIN);
-    if (!strcmp(name, "foundry"))
+    if (!strcmp(name, "foundry") || !strcmp(name, "beforeGuard")) {
+        bool early = !strcmp(name, "beforeGuard");
         return s.area == FIELD && s.maul && p->maul && p->weapon == MAUL && s.weapon == MAUL &&
                (s.flags & (WOOD | REED | BEACON | ARMED)) == (WOOD | REED | BEACON | ARMED) &&
-               !s.glass && !s.honey && s.gold == 9 && s.xp == 110 && p->crafting == s.crafting &&
-               s.crafting >= 11;
+               !s.glass && !s.honey && p->crafting == s.crafting && s.crafting >= 11 &&
+               (early ? s.gold == 9 && s.xp == 110 :
+                s.gold == 16 && s.xp == 128 && (s.cleared & 1) && p->cleared == s.cleared &&
+                s.defense >= 35 && p->defense == s.defense && s.sunMark == BELL_WARD &&
+                p->sunMark == s.sunMark);
+    }
     if (!strcmp(name, "kite"))
         return s.area == SPINE && !s.altitude && s.firstFire && s.sent == ALL_SENT &&
                s.feathers == ALL_PLUMES && p->firstFire && p->feathers == s.feathers &&

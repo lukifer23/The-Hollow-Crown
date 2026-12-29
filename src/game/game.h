@@ -2678,6 +2678,7 @@ void openPortrait(Game *g);
 void foldPortrait(Game *g);
 void portraitInput(Game *g, Cmd c);
 bool equipArm(Save *p, int id, bool other);
+int kitBonus(const Save *p, int id);
 int armDamage(const Save *p, int id);
 const char *rollTrouble(const Game *g);
 int bowLimb(const Save *p);
