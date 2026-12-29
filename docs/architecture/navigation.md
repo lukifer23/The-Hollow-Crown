@@ -12,6 +12,12 @@
 
 A manual request for lights can draw one companion's attention to a nearby, unobstructed step. [Reed or Cinder](../../src/game/friends.c) take precedence over [Sasha](../../src/game/pets.c). Use live sightlines during a pause on foot. No path search, extra saved state, automatic movement or dependence on a rendered frame.
 
+## One step on request
+
+[What was I doing?](../../src/game/whatnext.c) and [the input handler](../../src/game/loop.c) share the request for a walk. A finished story can still have a way out of the house. A guide choice alone must never offer a trail the player cannot start. The first light and the distance check share [lightsAlong](../../src/game/whatnext.h). Keep the local prompt visible on the last step. Check a return with the same settings after reload.
+
+[The cottage turn](../../src/game/motion.c) rotates the assisted view on the approach from the garden. Hold the view through pin clearance. Respect free look, Steady camera and the turn away from the door. [Tests](../../tests/journal.c) cover both approaches. [Money](../../src/game/money.c) leaves the current pin alone with a full purse. The two collection directions depend on the actual outstanding amounts.
+
 ## First steps and first hit
 
 [Prompts](../../src/render/hud.c) give way to actual business. Show the two sticks, then pause and journal on an uncommitted first walk. A close threat has its own controls. Keep the weapon in an earned technique’s instruction. A move and a confirmation together in the [title](../../src/game/shelf.c) or [pause lists](../../src/game/loop.c) should leave the new row visible for a fresh press.

@@ -182,12 +182,12 @@ void moneyPanel(const Game *g) {
     else
         label(-320, 386, 0, TEAL, "A share earns coins while you're out walking.");
     if (p->fishPay || p->clubPay) {
-        char owed[80];
-        if (p->fishPay && p->clubPay)
-            snprintf(owed, sizeof owed, "Fathom %u   /   Burdock %u", p->fishPay, p->clubPay);
-        else
-            snprintf(owed, sizeof owed, "%s %u", p->fishPay ? "Fathom" : "Burdock", p->fishPay + p->clubPay);
-        label(-320, 411, 0, GOLD, "%sAsk for pay    /    %s", b.known ? "Y  Details    /    " : "", owed);
+        char fish[24] = "", club[24] = "";
+        if (p->fishPay)
+            snprintf(fish, sizeof fish, "   L1 Fathom %u", p->fishPay);
+        if (p->clubPay)
+            snprintf(club, sizeof club, "   R1 Burdock %u", p->clubPay);
+        label(-320, 411, 0, GOLD, "%sFind pay%s%s", b.known ? "Y Details    /    " : "", fish, club);
     } else
         label(-320, 411, 0, MUTED, b.known ? "Y  Details     /     Pay and collect in person" :
                                              "Visit to buy a share or collect your coins.");

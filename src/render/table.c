@@ -864,8 +864,12 @@ void dawnPanel(const Game *g) {
     label(-320, 384, 0, GOLD, "A   Turn the wheel      B   Go back");
 }
 void finalePanel(const Game *g) {
-    int row = g->row < FINALE_PAGES ? g->row : FINALE_PAGES - 1;
-    StoryCard card = finaleCard(&g->p, row);
+    int count, row = g->row;
+    StoryCard card = finaleCard(&g->p, row, &count);
+    if (row >= FINALE_PAGES && (!g->endingFrom || row >= FINALE_PAGES + count)) {
+        row = FINALE_PAGES - 1;
+        card = finaleCard(&g->p, row, NULL);
+    }
     rect(0, 0, 640, 480, INK, 178);
     panel(17, 13, 606, 454);
     rect(40, 46, 262, 298, GOLD, 192);
@@ -873,9 +877,20 @@ void finalePanel(const Game *g) {
     drawChapterAt(43, 49, 256, 292, card.plate);
     label(322, 62, 1, GOLD, "%s", card.title);
     paragraph(card.memory, 323, 112, 278, CREAM);
+    if (row >= FINALE_PAGES) {
+        int n = row - FINALE_PAGES + 1;
+        label(-320, 374, 0, GOLD, "More news    %d of %d", n, count);
+        label(-320, 424, 0, CREAM, n == count ? "Left   Back     A   Meanwhile     X   Story so far"
+                                              : "Left/Right   Turn     B   Meanwhile     X   Story so far");
+        return;
+    }
     for (int i = 0; i < FINALE_PAGES; i++)
         rect(320 - 12 * FINALE_PAGES + 24 * i + 7, 380, 10, 10, i <= row ? GOLD : 0x3a4a60, 255);
     if (g->endingFrom) {
+        if (row == MEANWHILE && count) {
+            label(-320, 424, 0, CREAM, "A   Next    B   Back    Y   More news    X   Story so far");
+            return;
+        }
         label(-320, 424, 0, CREAM, row == FINALE_PAGES - 1 ? "A   Story so far      B   Back" :
               row ? "A   Next      B   Back      X   Story so far" : "A   Next      B   Story so far");
         return;

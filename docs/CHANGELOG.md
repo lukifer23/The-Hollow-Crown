@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.91 · The Traveler’s Compass** | [A way back in](gallery/wayback.md) · Find the door, read the six lessons, find both prize keepers and look for more news after the ending. [Checks and measurements](archive/releases/1.91.md) |
 | **1.90 · The Traveler’s Compass** | [A walk to the bell](gallery/firstwalk.md) · Find the map, guard a blow and see what it cost. Steady camera turns off the hit flash. A press that moves the cursor in the title or pause list won’t confirm the new row. [Checks](archive/releases/1.90.md) |
 | **1.89 · The Craftsman’s Review** | [One bloom short](gallery/cupboard.md) · Mix from the pantry, find a missing ingredient and see what a fitting will leave in your purse. Keep a gift when the bag is full. Moving the cursor cancels a long press on the traveler screen. |
 | **1.88 · The Craftsman’s Review** | [The price of a room](gallery/purse.md) · Compare eight businesses, find the unfinished repairs and go back for the last coin. [Checks](archive/releases/1.88.md) |

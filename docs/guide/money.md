@@ -12,4 +12,4 @@ Open **Select → Pack** and press **L2**. The wagon, the inn and six shops shar
 
 **Come back for your coins.** You earn as you travel. A day takes about 14 minutes of walking. Sleep or time away costs you nothing. A full jar stops earning until you collect. Check the account to see what fits in your purse. The rest waits there for you.
 
-**Fish and club prizes** can wait too. Money shows what Fathom or Burdock is keeping for you. Spend a few coins and speak to them again.
+**Fish and club prizes** can wait too. From Pack, press **L2** for Money. If you see an amount beside Fathom or Burdock, make room in your purse first. Press **L1** to find Fathom or **R1** to find Burdock. Go and ask for your coins. If only one coin fits, they’ll look after the rest.

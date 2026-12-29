@@ -66,6 +66,12 @@ Try one invitation on a normal walk. Leave room for a more interesting idea.
 
 For a report, keep the build, broad starting point, first attempt, specific obstacle, help offered and whether they chose to move on. Separate curiosity from confusion. Track reproduction, related findings, correction, regression, device check and voluntary retest separately in [open reports](KNOWN_ISSUES.md#open-travel-reports). Leave unidentified cases open.
 
+## A way back in
+
+Try one invitation on a traveler the player chooses. “Can you find your way outside?” “Can you show me something you’ve learned to do?” “Who’s holding the rest of your prize?” After the ending, “What’s happened since you were away?” Let them put it down or go elsewhere.
+
+Did they look in Skills or Gear, find the person, try the move, notice a held balance, keep the pin they wanted or find more news on their own? Keep first discovery separate from success after a hint. [Reference pictures](gallery/wayback.md) include spoilers. No independent result is recorded here.
+
 ## A walk to the bell
 
 “Where do you want to go first?” Give the traveler time to choose. Let them show you a useful button, a person they can find again or something they earned. If they get hit, can they tell how much it hurt with the sound off? Do they find a way to recover or get past the danger? Try “Can you show me where you were going?” when they come back. Leave questions they didn’t encounter open.

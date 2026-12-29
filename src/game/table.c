@@ -701,7 +701,10 @@ int finaleCount(const Save *p) {
     (void)p;
     return FINALE_PAGES;
 }
-StoryCard finaleCard(const Save *p, int i) {
+// Collect the text and any further news in one pass over earned outcomes.
+StoryCard finaleCard(const Save *p, int i, int *extra) {
+    if (extra)
+        *extra = 0;
     static char line[220];
     bool one = shares(p);
     StoryCard card = {.plate = ROPE_PLATE, .quest = Q_MEETING, .title = "Dong!",
@@ -720,42 +723,10 @@ StoryCard finaleCard(const Save *p, int i) {
                            one ? "Five neighbors carry five chairs up a very long hill, and argue until teatime. Then they do the sums again, and go home friends."
                                : "Five neighbors carry five chairs up a very long hill. There's nothing left to share out. They come for the buns.",
                            NULL};
-    else if (i == 3) {
-        // Only the things that really happened to this traveler.
-        const char *did[4];
-        int n = 0;
-        char name[8], response[52], step[56];
-        if (p->flags & HATCH) {
-            nameText(petName(p, BELLWING), name);
-            snprintf(response, sizeof response, "%s %s", *name ? name : "Cinder",
-                     watchesTown(p) ? "answers from the belfry." :
-                     cinderGrown(p) ? "sings a note lower than the bell." : "tries to sing the low note.");
-            did[n++] = response;
-        }
-        if (p->court & SENT_WORD)
-            did[n++] = "The Briar King grows roses.";
-        else if (p->court & BEAT_KING)
-            did[n++] = "The Briar King is listening.";
-        if (p->inn & INN_OPENED) {
-            snprintf(step, sizeof step, "Boots line the step at %s.", innTitle(p));
-            did[n++] = step;
-        }
-        if (n < 4 && (p->deep & BEAT_BIG_DIM))
-            did[n++] = "The Big Dim sleeps with its lamp on.";
-        if (n < 4 && (p->coast & BEAT_LOOKING))
-            did[n++] = "The Tall Mirror tells everybody they look nice.";
-        if (n < 4 && (p->city & BEAT_ARMOR))
-            did[n++] = "The Empty Armor has taken up gardening.";
-        if (n < 4 && (p->table & BEAT_WINTER))
-            did[n++] = "There are snowdrops in the palace.";
-        if (n < 4)
-            did[n++] = "Orrin has stopped wearing his boots indoors.";
-        if (n < 4)
-            did[n++] = "Marn sat down for breakfast.";
-        line[0] = 0;
-        for (int j = 0; j < n; j++)
-            snprintf(line + strlen(line), sizeof line - strlen(line), "%s%s", j ? " " : "", did[j]);
-        card = (StoryCard){UP_PLATE, Q_MEETING, "Meanwhile", line, NULL};
+    else if (i == MEANWHILE || i >= FINALE_PAGES) {
+        int count = homeNews(p, i == MEANWHILE ? 0 : i - FINALE_PAGES + 1, &card);
+        if (extra)
+            *extra = count;
     } else if (i == 4)
         card = (StoryCard){EMPTY_CHAIR_CUT, Q_MEETING, "And the sixth chair",
                            "It's empty. It always will be. It's for whoever lives here next year, and that's a very good reason to leave things nice.", NULL};
@@ -777,6 +748,20 @@ static void closeEnding(Game *g, unsigned h) {
 void finaleInput(Game *g, unsigned h) {
     if (g->endingFrom && (h & (START | SELECT | X))) {
         closeEnding(g, h);
+    } else if (g->endingFrom && g->row >= FINALE_PAGES) {
+        if (h & (B | Y))
+            g->row = MEANWHILE;
+        else if (h & (LEFT | L))
+            g->row = g->row == FINALE_PAGES ? MEANWHILE : g->row - 1;
+        else if (h & (A | RIGHT | R)) {
+            int after = FINALE_PAGES + homeNews(&g->p, 0, NULL);
+            g->row = g->row + 1 >= after ? MEANWHILE : g->row + 1;
+        } else
+            return;
+        g->sound = RUSTLE;
+    } else if (g->endingFrom && g->row == MEANWHILE && h == Y && homeNews(&g->p, 0, NULL)) {
+        g->row = FINALE_PAGES;
+        g->sound = RUSTLE;
     } else if (h & (B | LEFT | L)) {
         if (g->row) {
             g->row--;

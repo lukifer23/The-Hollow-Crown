@@ -191,6 +191,93 @@ static const struct {
 };
 _Static_assert(FIRST_RETURN + COUNT(returns) == PLATES, "One print for each return");
 
+// The bell always gets six pages. In the book, Y at Meanwhile opens
+// the rest of this traveler's news. Index zero is the original page.
+// Rebuild from today's save, including the names and the inn sign.
+int homeNews(const Save *p, int index, StoryCard *card) {
+    if (!(p->table & RANG_HOME) && (index || !card))
+        return 0;
+    static char line[220];
+    const char *did[4];
+    int n = 0;
+    char name[8], response[52], step[56];
+    if (p->flags & HATCH) {
+        nameText(petName(p, BELLWING), name);
+        snprintf(response, sizeof response, "%s %s", *name ? name : "Cinder",
+                 watchesTown(p) ? "answers from the belfry." :
+                 cinderGrown(p) ? "sings a note lower than the bell." : "tries to sing the low note.");
+        did[n++] = response;
+    }
+    if (p->court & SENT_WORD)
+        did[n++] = "The Briar King grows roses.";
+    else if (p->court & BEAT_KING)
+        did[n++] = "The Briar King is listening.";
+    if (p->inn & INN_OPENED) {
+        snprintf(step, sizeof step, "Boots line the step at %s.", innTitle(p));
+        did[n++] = step;
+    }
+    // At least one place remains on the first page. The same rule
+    // chooses the four headlines and every note that didn't fit.
+    const struct {
+        bool earned;
+        int plate;
+        const char *title, *headline, *detail;
+    } local[] = {
+        {p->deep & BEAT_BIG_DIM, DIM_PLATE, "Lights out", "The Big Dim sleeps with its lamp on.",
+         "The Big Dim sleeps with its lamp on. Sometimes a little fish sleeps in the light."},
+        {p->coast & BEAT_LOOKING, MIRROR_PLATE, "On reflection", "The Tall Mirror tells everybody they look nice.",
+         "The Tall Mirror tells everybody they look nice. A gull has been back eleven times."},
+        {p->city & BEAT_ARMOR, COAT_PLATE, "Gauntlets", "The Empty Armor has taken up gardening.",
+         "The Empty Armor has taken up gardening. Every evening it tips the earth out of its boots."},
+        {p->table & BEAT_WINTER, TABLE_PLATE, "Under the snow", "There are snowdrops in the palace.",
+         "There are snowdrops in the palace. The first one came up between two paving stones."}
+    };
+    int count = 0;
+    for (int i = 0; i < COUNT(local); i++) {
+        if (!local[i].earned)
+            continue;
+        if (n < 4)
+            did[n++] = local[i].headline;
+        else {
+            count++;
+            if (count == index && card)
+                *card = (StoryCard){local[i].plate, Q_MEETING, local[i].title, local[i].detail, NULL};
+        }
+    }
+    if (index == 0 && card) {
+        if (n < 4)
+            did[n++] = "Orrin has stopped wearing his boots indoors.";
+        if (n < 4)
+            did[n++] = "Marn sat down for breakfast.";
+        line[0] = 0;
+        for (int j = 0; j < n; j++)
+            snprintf(line + strlen(line), sizeof line - strlen(line), "%s%s", j ? " " : "", did[j]);
+        *card = (StoryCard){UP_PLATE, Q_MEETING, "Meanwhile", line, NULL};
+    }
+    if (!(p->table & RANG_HOME))
+        return 0;
+
+    static const struct {
+        int quest;
+        const char *title, *message;
+    } letters[] = {
+        {Q_WHEEL, "Four", "Jemima counts the wheels before she sets out. Four. At the first bend she leans out and counts again."},
+        {Q_LID, "First helping", "The duck on the lid faces Marn's chair. Turn it round at supper and somebody always turns it back."},
+        {Q_BUTTON, "To scale", "Plimsoll has drawn the picnic on her chart. The crumbs took all afternoon."},
+        {Q_WATCHFIRE, "Off duty", "Malka slept through the change of watch. There was a time when nobody could have let her."},
+        {Q_POSTSCRIPT, "Another morning", "Two innkeepers have found a rare thing. A table where they can sit until the tea goes cold."}
+    };
+    for (int i = 0; i < COUNT(letters); i++) {
+        int q = letters[i].quest;
+        if (!completed(p, q))
+            continue;
+        count++;
+        if (count == index && card)
+            *card = (StoryCard){LATER_RETURNS + q - Q_HAMMER, q, letters[i].title, letters[i].message, NULL};
+    }
+    return count;
+}
+
 static StoryCard homeward(const Save *p, int plate) {
     int i = plate - FIRST_RETURN;
     StoryCard page = {plate, returns[i].quest, returns[i].title, returns[i].memory, returns[i].question};

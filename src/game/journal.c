@@ -1564,6 +1564,7 @@ void journalInput(Game *g, Cmd c) {
         openClubBook(g, g->row - SKILL_COUNT);
     } else if (g->bookTab == SKILLS && (h & A)) {
         g->page = SUNMARKS;
+        g->markLesson = false;
         g->notice = 0;
         g->markSlot = g->p.moonMark == marks[g->row].id ||
                       (g->p.sunMark && !g->p.moonMark && g->p.sunMark != marks[g->row].id);

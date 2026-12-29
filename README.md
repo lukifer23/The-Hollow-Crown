@@ -20,6 +20,8 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.91 · The Traveler’s Compass.** Find [a way back in](docs/gallery/wayback.md). Try a fighting lesson, follow the lights out of your cottage or collect a prize that didn't fit in your purse. After the bell, open the book again. Plimsoll has been out with her chart.
+
 **1.90 · The Traveler’s Compass.** Take [a walk to the bell](docs/gallery/firstwalk.md). On the other side of the bridge a stone hound is waiting. Get ready for your first fight, go looking for a rabbit or see what Burdock keeps on the high shelf.
 
 **1.89 · The Craftsman’s Review.** The first jar of jam has gone to a customer. For a second jar you need one more flower. You’ve got one at home. [Cook from the pantry](docs/guide/ingredients.md) or [follow the bees](docs/gallery/cupboard.md) for honey to take on the road.

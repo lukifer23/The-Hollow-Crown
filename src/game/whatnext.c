@@ -346,7 +346,6 @@ void easyHands(Game *g, Cmd *c) {
 enum { LIGHT_LEFT = 1 };
 int wayLights(const Game *g, Point *at, int most) {
     const GuidePath *t = &g->guide;
-    const float gap = 1.25f;
     if (!t->found || t->area != g->p.area || t->pin != g->pin || g->page != PLAY ||
         !(g->next.lights || steadyTrail(g)))
         return 0;
@@ -356,13 +355,13 @@ int wayLights(const Game *g, Point *at, int most) {
         length += dist(t->bends[k].x - from.x, t->bends[k].z - from.z);
         from = t->bends[k];
     }
-    int which = (int)((length - 1.5f) / gap), n = 0;
-    float along = length - which * gap, past = 0;
+    int which = lightsAlong(length), n = 0;
+    float along = length - which * LIGHT_GAP, past = 0;
     from = (Point){g->p.x, g->p.z};
     for (int k = t->next; k < t->count && n < most; k++) {
         Point to = t->bends[k];
         float d = dist(to.x - from.x, to.z - from.z);
-        for (; along <= past + d && which >= 1 && n < most; along += gap, which--) {
+        for (; along <= past + d && which >= 1 && n < most; along += LIGHT_GAP, which--) {
             float u = (along - past) / fmaxf(d, .01f), side = (which & LIGHT_LEFT ? .85f : -.85f) / fmaxf(d, .01f);
             Point mid = {from.x + (to.x - from.x) * u, from.z + (to.z - from.z) * u};
             Point off = {mid.x + (to.z - from.z) * side, mid.z - (to.x - from.x) * side};

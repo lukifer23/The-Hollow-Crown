@@ -1,4 +1,5 @@
 #include "interface.h"
+#include "fieldcraft.h"
 
 Color gemTint(int mark) {
     static const Color light[] = {[BLADES] = 0xff6659,    [ARCHERY] = 0xffad28,
@@ -28,6 +29,78 @@ static void socketRow(const Game *g, int slot) {
     label(435, y + 7, 0, CREAM, "%s", disciplines[skill].name);
 }
 
+// Read at the sockets, using what is actually in hand. A preview of a
+// spare roll stays in Gear. A matching kit still needs a well timed move.
+static const char *fieldTip(const Save *p, int k, bool fits) {
+    switch (k) {
+    case BLADES:
+        if (!knowsFrost(p))
+            return "Ask Joss in Bellbough about the rain tub.";
+        if (!fits)
+            return !p->weapon ? "Ask Talla in Brindlewick for a sword." :
+                   "Try a Reed grip in the yard at Owlhold.";
+        return "One chance per cast. Some foes never chill.";
+    case ARCHERY:
+        return p->weapon ? "Hold L1 and R2. Aim. Let go of R2 to shoot."
+                         : "Ask Talla at the Brindlewick forge for a bow.";
+    case SORCERY:
+        if (!(p->deep & KNOWS_GLOW) || !(p->school & PAN_LESSON))
+            return "Find Tuck in Hushwater.";
+        if (!p->weapon)
+            return "Talla has a staff at the Brindlewick forge.";
+        return "Try it against a shot. Stay near your light.";
+    case DEFENSE:
+        return fits ? "Watch for Counter. Save stamina for the hit."
+                     : "For a maul, see Talla in Brindlewick.";
+    case EXPLORING:
+        return "Start on flat ground. Leave room to land.";
+    case CRAFT:
+        return !(p->school & BED_LESSON) ? "Look for Cress at the Osier nursery."
+             : p->school & ROOT_REACH ? "Trade Reach for Shelter at the table."
+             : "Let the roots rest before you cast again.";
+    default:
+        return "";
+    }
+}
+
+static void fieldLesson(const Save *p, int k) {
+    int style = fieldStyleFor(k), r = rank(p, k);
+    const Inscription *m = marks + k;
+    const FieldStyle *art = style < 0 ? NULL : fieldStyles + style;
+    int target = art ? FIELD_RANK : 1;
+    const char *missing = art ? styleGear(p, style) :
+                          k == ARCHERY && !p->weapon ? "You need a bow." : NULL;
+    icon(51, 35, 38, I_RUSH + k, gemTint(m->id));
+    label(102, 37, 1, GOLD, "%s", art ? art->name : m->name);
+    label(386, 44, 0, TEAL, "%s   Rank %d", disciplines[k].name, r);
+    rect(49, 85, 542, 1, GOLD, 110);
+    if (r < target)
+        label(54, 98, 0, GOLD, "For rank %d    %d / %d", target, training(p, k), nextRank(target - 1));
+    else
+        label(54, 98, 0, TEAL, "Rank %d reached", target);
+    label(54, 126, 0, CREAM, "%s", disciplines[k].practice);
+    bool worn = bears(p, m->id);
+    label(54, 165, 0, worn ? TEAL : GOLD, "%s   /   %s", m->name,
+          worn ? "Wearing" : r ? "B, pick a slot, then A to wear" : "Wear from rank 1");
+    if (missing)
+        label(54, 194, 0, GOLD, "%s", missing);
+    else
+        label(54, 194, 0, TEAL, "%s", (art ? styleReady(p, style) : worn) ?
+              "All set for the field" : k == EXPLORING ? "No special gear needed" : "Gear fits");
+    label(54, 222, 0, CREAM, "%s", fieldTip(p, k, !missing));
+    rect(49, 264, 542, 1, GOLD, 110);
+    if (style == HEARTH_GUARD)
+        label(54, 277, 0, GOLD, "On the road    /    %d stamina to block a light hit", guardCost(p));
+    else if (art)
+        label(54, 277, 0, GOLD, "On the road    /    %d mana", style == GLASS_WALKER ?
+              frostCost(p) : style == LANTERN_KEEPER ? GLOW_COST : ROOT_COST);
+    else
+        label(54, 277, 0, GOLD, "%s", m->tip);
+    paragraph(art ? art->lesson : m->action, 54, 310, 532, CREAM);
+    rect(49, 410, 542, 1, GOLD, 110);
+    label(-320, 420, 0, CREAM, "Left / Right   Lessons       B   Sunmarks");
+}
+
 void marksPanel(const Game *g) {
     const Save *p = &g->p;
     int k = g->row;
@@ -36,6 +109,10 @@ void marksPanel(const Game *g) {
     int level = rank(p, k);
     _Static_assert(I_STOVE - I_RUSH + 1 == SKILL_COUNT, "one inscription per skill");
     panel(25, 19, 590, 443);
+    if (g->markLesson) {
+        fieldLesson(p, k);
+        return;
+    }
     label(49, 35, 1, GOLD, "Sunmarks");
     label(291, 42, 0, CREAM, "Wear two. Switch for free.");
     label(50, 98, 0, GOLD, "<");
@@ -70,7 +147,7 @@ void marksPanel(const Game *g) {
     else
         paragraph(m->tip, 54, 360, 532, MUTED);
     rect(49, 410, 542, 1, GOLD, 110);
-    label(-320, 420, 0, CREAM, "Up / Down   Slot    A   %s    X   Roll    B   Back",
+    label(-320, 420, 0, CREAM, "Up/Down  Slot   A  %s   X  Roll   Y  Lessons   B  Back",
           level ? verb : "Check");
 }
 

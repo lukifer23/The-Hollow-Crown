@@ -179,7 +179,7 @@ static void tryStyle(const Save *p, int style) {
         label(269, 193, 0, TEAL, "Wearing   %s", mark->name);
     else
         label(269, 193, 0, CREAM, "Select / Skills / %s", mark->name);
-    label(269, 222, 0, gear ? CREAM : TEAL, "%s", gear ? gear : worn && r >= FIELD_RANK ? "Ready to use" : "Kit ready");
+    label(269, 222, 0, gear ? CREAM : TEAL, "%s", gear ? gear : styleReady(p, style) ? "Ready to use" : "Kit ready");
     seam(254);
     paragraph(lesson->lesson, 269, 266, 341, CREAM);
 }

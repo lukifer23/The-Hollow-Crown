@@ -6,7 +6,7 @@
 
 ## A full page at the ending
 
-[III.d](roadmap/forging.md#mastery-meaning-prosperity-and-durability). The first four eligible observations can leave later achievements invisible in Meanwhile. The flags survive. Check a full page against the book, with both votes and a returning traveler. Preserve the short ending and never reveal the other branch.
+[III.d](roadmap/forging.md#mastery-meaning-prosperity-and-durability). [1.91](archive/releases/1.91.md#after-the-meeting) keeps the first page short and lets the player reread earned overflow in the book. Both votes and a full traveler checked. Can a returning player find it unaided?
 
 ## Save refusal after asking Ivi
 
@@ -14,7 +14,7 @@ High • reproduced in automation, [corrected for 1.67](archive/releases/1.67.md
 
 ## Small screen review
 
-Medium • reproduced in the first hour of the long recording. Follow the pin home around frame 68,376. On one turn past the kitchen garden the camera can hide the traveler and the front door. A later approach works. Check both shoulders, the ordinary view, Steady camera and clearing the pin. This may complicate arrival. The [earlier reports](#open-travel-reports) still need their own reproductions.
+Medium • reproduced in 1.90 at frame 68,376 of the long walk. The garden could hide the player and cottage door. [1.91](archive/releases/1.91.md#the-way-out) keeps the assisted approach clear on the measured turn. Try other heights and turns, including manual and Steady camera, in play. Keep the [earlier reports](#open-travel-reports) open.
 
 ## Open travel reports
 

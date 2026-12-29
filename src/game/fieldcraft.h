@@ -13,6 +13,7 @@ typedef struct {
     const char *lesson;
 } FieldStyle;
 extern const FieldStyle fieldStyles[FIELD_STYLES];
+int fieldStyleFor(int skill);
 const char *styleGear(const Save *p, int style);
 bool styleReady(const Save *p, int style);
 bool fieldContact(const Game *g, int foe);

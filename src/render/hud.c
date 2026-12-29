@@ -361,7 +361,8 @@ static void hudPlay(Game *g) {
         int x = duel && !g->bout.running ? 338 : 14;
         bool wheel = up && g->skillUp == BLADES && rank(&p, BLADES) == 2;
         bool weave = up && g->skillUp == SORCERY && rank(&p, SORCERY) == 2;
-        bool learned = up && (rank(&p, g->skillUp) == 1 || wheel || weave);
+        int style = up && rank(&p, g->skillUp) == FIELD_RANK ? fieldStyleFor(g->skillUp) : -1;
+        bool learned = up && (rank(&p, g->skillUp) == 1 || wheel || weave || style >= 0);
         int y = learned ? 315 : 341;
         rect(x, y, 288, 377 - y, INK, 218);
         icon(x + 7, y + 5, 26, up ? g->skillUp : I_PIN, up ? GOLD : TEAL);
@@ -372,6 +373,8 @@ static void hudPlay(Game *g) {
                 icon(x + 7, y + 31, 26, I_RUSH + g->skillUp, TEAL);
                 if (weave)
                     label(x + 40, y + 32, 0, TEAL, "Starweave   Staff  L1 + X");
+                else if (style >= 0)
+                    label(x + 40, y + 32, 0, TEAL, "%s  /  Skills", fieldStyles[style].name);
                 else if (wheel)
                     label(x + 40, y + 32, 0, TEAL, "Sunwheel   Sword  L1 + X");
                 else

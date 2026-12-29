@@ -605,7 +605,7 @@ static void menu(Game *g, Cmd c) {
         else if (h & X)
             openNext(g);
         else if (h & A) {
-            if (g->page == TRIP_STEP && (g->pin || !completed(&g->p, g->p.tracked)))
+            if (g->page == TRIP_STEP && guideRequestedStep(g))
                 lightTheWay(g);
             g->page = PLAY;
         } else

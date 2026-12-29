@@ -1,14 +1,14 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.90 · The Traveler’s Compass](archive/releases/1.90.md). Long-Road-1.90.tar.gz. 93 stories, 171 packaged journeys. [A walk to the bell](gallery/firstwalk.md) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
+**Released** [1.91 · The Traveler’s Compass](archive/releases/1.91.md). Long-Road-1.91.tar.gz. 93 stories, 171 packaged journeys. [A way back in](gallery/wayback.md) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
 
 **Finish line** [Living Roads](roadmap/living-roads.md) ends at the breakfast table. [The Final Forging](roadmap/forging.md) finishes the existing game for 2.0. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
-**Across the remaining passes** [Open obligations and owners](roadmap/forging.md#mastery-meaning-prosperity-and-durability). Compare the same saves on available units. Recheck award capacity and the four-line ending as the Compass review continues.
+**Across the remaining passes** [Open obligations and owners](roadmap/forging.md#mastery-meaning-prosperity-and-durability). Carry forward the five Compass passes, both votes, the new pay directions and the matched save comparisons.
 
-**Next** [1.91 · The Traveler’s Compass](roadmap/forging.md#acceptance-register). Repeat the [five passes](roadmap/whole-road.md) on the finished roads. Preserve the player’s choices through interruptions, afternoon errands and a long absence.
+**Next** [1.92 · The Artist’s Final Pass](roadmap/forging.md#acceptance-register) with long-term progression. Compare presentation on old and new roads. Make advanced practice visible and useful without increasing the +16 XP damage ceiling.
 
-**Start here** Follow the pinned [cottage](KNOWN_ISSUES.md#small-screen-review) past the garden. Verify turning, height, arrival and the right door. Try the four-line ending with more than four earned observations. Carry forward [unaided questions](PLAYTESTING.md#a-walk-to-the-bell) and the unvisited menu states. Follow the [current obligations](roadmap/forging.md#mastery-meaning-prosperity-and-durability) for style discovery and reward capacity.
+**Start here** Compare each skill, both sockets and a returning veteran against [actual practice](architecture/progression.md). Check the introduction to each technique and earned use with ordinary gear. Keep [unanswered questions](PLAYTESTING.md#a-way-back-in) and the [intermittent sync stall](archive/releases/1.90.md#matching-the-writes) visible.
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

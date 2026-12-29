@@ -99,8 +99,12 @@ int collectPrize(Game *g, unsigned *held) {
 
 void coinNotice(Game *g, int coins, const char *what) {
     char text[sizeof g->msg];
-    int paid = gainCoins(&g->p, coins);
-    if (paid)
+    int before = g->p.gold;
+    giveCoins(g, coins);
+    int paid = g->p.gold - before;
+    if (paid && paid < coins)
+        snprintf(text, sizeof text, "%s   +%d/%d  Purse full", what, paid, coins);
+    else if (paid)
         snprintf(text, sizeof text, "%s    +%d coin%s", what, paid, paid == 1 ? "" : "s");
     else
         snprintf(text, sizeof text, "%s    Purse full", what);

@@ -98,6 +98,10 @@ A few steps up the road, a man in a blue hat is standing underneath a bell. Ask 
 
 **Give yourself a way back.** Press **Start → Y** for the story so far. Press **Start → X** to browse the quest list. Look under **Here** for nearby things to do and under **Side** for side adventures. Press **X** on a story to follow it. Want to explore on your own? Turn off Guidance in Settings. You can still open the map and [mark a place to come back to](../JOURNEY.md#the-way-home).
 
+**Back after a break?** Try **Start → R2**. Press **Y** twice for one step, then **A** to go. [Find the door](../gallery/wayback.md#where-is-the-door) or [ask for a lesson](skills.md#your-next-lesson).
+
+**After the Last Meeting**, you can read the ending again. Use **Start → Y** for Story so far, then **X** to reread it. On **Meanwhile**, try **Y More news** when it appears. Turn with **Left / Right**. **B** takes you back to Meanwhile. **X** takes you back to your place in the book. Other adventures can bring more news.
+
 ## A warning at the edge
 
 Look for a little gold **!** with a point on it. A foe outside your view is getting ready to attack or already on the move. A low flag can mean trouble behind you. A flag on the right means look right. There may be more than one foe on that side. Keep watching the ground and listen to the rhythm of the fight. [Look at two close calls](../gallery/whorl.md#beyond-the-nursery).

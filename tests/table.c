@@ -539,7 +539,7 @@ static void kindness(void) {
             tableVisit(&w, TOWN_ROPE);
             assert(w.page == FINALE && w.p.xp == xp + 150);
             for (int i = 0; i < FINALE_PAGES; i++) {
-                StoryCard c = finaleCard(&w.p, i);
+                StoryCard c = finaleCard(&w.p, i, NULL);
                 assert(c.title && c.memory && strlen(c.memory) > 40 && strlen(c.memory) < 200 && c.plate >= 0 && c.plate < STORY_PRINTS);
                 finaleInput(&w, A);
             }
@@ -665,6 +665,63 @@ static void newsTravels(void) {
     puts("PASS eight friends hear the news after the bell, and a full card can't shut the last page");
 }
 
+static void allHeadlines(const Game *game) {
+    Game v = *game;
+    v.p.inn = OWN_INN | INN_OPENED;
+    v.p.court = SENT_WORD;
+    // Dragon, king and inn leave room for exactly one more headline.
+    static const char *const words[] = {"Big Dim", "Tall Mirror", "Empty Armor", "snowdrops"};
+    for (int mask = 0; mask < 16; mask++) {
+        v.p.deep = mask & 1 ? BEAT_BIG_DIM : 0;
+        v.p.coast = mask & 2 ? BEAT_LOOKING : 0;
+        v.p.city = mask & 4 ? BEAT_ARMOR : 0;
+        v.p.table = (v.p.table & ~BEAT_WINTER) | (mask & 8 ? BEAT_WINTER : 0);
+        int extras;
+        const char *lead = finaleCard(&v.p, MEANWHILE, &extras).memory;
+        int n = 0;
+        for (int i = 0; i < 4; i++) {
+            bool earned = (mask & (1 << i)) != 0;
+            assert(!!strstr(lead, words[i]) == (earned && !n));
+            if (!earned)
+                continue;
+            ++n;
+            if (n > 1) {
+                StoryCard a = finaleCard(&v.p, FINALE_PAGES + n - 2, NULL);
+                assert(a.plate > 0 && strstr(a.memory, words[i]));
+            }
+        }
+        int pages = n ? n - 1 : 0;
+        assert(extras == pages && homeNews(&v.p, 0, NULL) == pages);
+        v.page = FINALE;
+        v.row = MEANWHILE;
+        v.endingFrom = 0;
+        finaleInput(&v, Y);
+        assert(v.row == MEANWHILE);
+        v.endingFrom = 1;
+        finaleInput(&v, Y);
+        assert(v.row == (pages ? FINALE_PAGES : MEANWHILE));
+    }
+    Save before = v.p;
+    for (int k = 0; k < 3; k++) {
+        v.page = FINALE;
+        v.endingFrom = 2;
+        v.row = MEANWHILE;
+        finaleInput(&v, Y);
+        finaleInput(&v, R);
+        assert(v.row == FINALE_PAGES + 1);
+        finaleInput(&v, B | A);
+        assert(v.row == MEANWHILE);
+        finaleInput(&v, Y);
+        finaleInput(&v, L);
+        assert(v.row == MEANWHILE);
+        finaleInput(&v, Y);
+        finaleInput(&v, k == 0 ? X : k == 1 ? START : SELECT);
+        assert(v.page == (k ? PLAY : RECAP) && v.row == (k ? v.oldRow : 1));
+        assert(!v.endingFrom && !v.save && v.card == CARD_IO && !v.bellSwing);
+        assert(!memcmp(&v.p, &before, sizeof before));
+    }
+}
+
 static void rereading(void) {
     for (int dawn = 0; dawn < 2; dawn++) {
         Game v = {0};
@@ -674,23 +731,25 @@ static void rereading(void) {
         v.oldRow = 2;
         turnStory(&v, X);
         assert(v.page == RECAP && !v.endingFrom); // Even a settled vote isn't the bell
+        assert(!homeNews(&v.p, 0, NULL));
         v.p.table |= RANG_HOME;
         v.card = CARD_IO;
         v.p.drakeName = 1;
         v.p.flags |= HATCH;
         v.p.flags &= ~COMPANION;
-        assert(strstr(finaleCard(&v.p, 3).memory, "A answers from the belfry"));
+        assert(strstr(finaleCard(&v.p, 3, NULL).memory, "A answers from the belfry"));
         v.p.flags |= COMPANION;
-        assert(!strstr(finaleCard(&v.p, 3).memory, "belfry"));
+        assert(!strstr(finaleCard(&v.p, 3, NULL).memory, "belfry"));
+        allHeadlines(&v);
         unsigned court = v.p.court, inn = v.p.inn;
         v.p.court = BEAT_KING;
         v.p.inn = OWN_INN;
-        const char *waiting = finaleCard(&v.p, 3).memory;
+        const char *waiting = finaleCard(&v.p, 3, NULL).memory;
         assert(strstr(waiting, "listening") && !strstr(waiting, "roses") && !strstr(waiting, innTitle(&v.p)));
         v.p.court |= SENT_WORD;
         for (unsigned i = 0; i < SIGNBOARDS; i++) {
             v.p.inn = OWN_INN | INN_OPENED | (i * INN_NAME);
-            const char *awake = finaleCard(&v.p, 3).memory;
+            const char *awake = finaleCard(&v.p, 3, NULL).memory;
             assert(strstr(awake, "roses") && !strstr(awake, "listening") && strstr(awake, signboards[i]));
         }
         v.p.court = court;
@@ -701,7 +760,7 @@ static void rereading(void) {
         for (int j = 0; j < 4; ++j) {
             turnStory(&v, X);
             assert(v.page == FINALE && !v.row && v.endingFrom == last + 1);
-            assert(!strcmp(finaleCard(&v.p, 1).title, dawn ? "The Shared Dawn" : "The Returned Hours"));
+            assert(!strcmp(finaleCard(&v.p, 1, NULL).title, dawn ? "The Shared Dawn" : "The Returned Hours"));
             if (!j)
                 for (int i = 0; i < FINALE_PAGES; i++)
                     finaleInput(&v, A);

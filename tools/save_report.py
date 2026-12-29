@@ -27,7 +27,7 @@ def report(name, values):
           f" {sum(a > 60 for a in x):6} {sum(a > 100 for a in x):6}")
 
 
-def analyze(frames, requests):
+def analyze(frames, requests, *, on_request=None, on_frame=None, quiet=False):
     totals, stages = defaultdict(list), defaultdict(list)
     by_frame, triggers = defaultdict(float), Counter()
     sizes, same, prev = [], 0, -1
@@ -62,6 +62,8 @@ def analyze(frames, requests):
             sizes.append(int(event["bytes"]))
             triggers[event["trigger"]] += 1
             by_frame[frame] += amount
+            if on_request:
+                on_request(event)
         if not sizes:
             raise ValueError("No requests")
     rss, consecutive, missed, longest = 0, 0, 0, (0, 0, "", 0)
@@ -75,6 +77,8 @@ def analyze(frames, requests):
             amount = by_frame.pop(i, 0)
             if bool(save) != bool(amount) or amount - save > .002 or (packaged and save - amount > .002):
                 raise ValueError(f"Unmatched frame {i}, reported {save} vs probed {amount}")
+        if on_frame:
+            on_frame(row)
         totals["all"].append(ms)
         totals[phase].append(ms)
         if save:
@@ -87,6 +91,8 @@ def analyze(frames, requests):
         missed = max(missed, consecutive)
     if not totals or by_frame:
         raise ValueError("Missing frame data")
+    if quiet:
+        return
     print("Milliseconds                n   median      p95      p99      max    >60   >100")
     for key, values in totals.items():
         report(key, values)

@@ -14,6 +14,7 @@ from unittest.mock import patch
 from PIL import Image
 import presentation
 import scene_report
+import save_compare
 import field_report
 import segment
 import motion
@@ -76,6 +77,33 @@ def test_save_reserve():
     for action in ("PAIR", "WRITE_JOURNEY", "READ_JOURNEY"):
         assert source.count("JOURNEY_WORDS(" + action + ")") == 1
     print("PASS save writer, single fields, arrays and journey words")
+
+
+def test_saving_ticks():
+    stats = save_compare.distribution([30, 50, 60, 100, 150, 200, 201])
+    assert stats["over"] == (6, 5, 4, 3, 2, 1) and stats["p90"] is None
+    stats = save_compare.distribution(range(1, 1001))
+    assert (stats["median"], stats["p90"], stats["p95"], stats["p99"], stats["p999"]) == (
+        500.5, 900, 950, 990, 999)
+    with tempfile.TemporaryDirectory() as d:
+        frames, saves = Path(d, "frames.csv"), Path(d, "saves.csv")
+
+        def session(name, phase="transition", revision=2, duration=54, durable=1, area=0):
+            frames.write_text("frame,phase,ms,save_ms,area,width,rss_kib,stream_ms,map_cpu_ms,upload_ms,stream_kib\n"
+                              f"0,{phase},{duration},40,{area},480,52000,0,0,0,0\n")
+            saves.write_text(",".join(save_compare.EVENT + [k + "_ms" for k in save_compare.STAGES]) +
+                             "\n0,0,2,0,page,1,104,1,15,48,1,1,1,1,3,1,1,2\n"
+                             f"0,1,2,0,page,{revision},128,{durable},25,31,1,1,1,1,9,1,1,2\n")
+            return save_compare.Session(name, frames, saves)
+
+        a, b = session("a"), session("b", duration=55)
+        save_compare.match([a, b])
+        assert a.times["total"] == [15, 25] and a.times["saving frame"] == [54]
+        assert len(list(a.outliers())) == 2
+        refused(ValueError, session, "failed", "transition", 2, 54, 0)
+        for changed in (session("copy"), session("c", revision=3, duration=56),
+                        session("d", phase="menu", duration=57), session("e", area=9, duration=58)):
+            refused(ValueError, save_compare.match, [a, changed])
 
 
 def test_scene_pairs():
@@ -739,6 +767,7 @@ if __name__ == "__main__":
     test_motion_warning()
     test_frames()
     test_scene_pairs()
+    test_saving_ticks()
     test_stretches()
     test_field_pairs()
     test_share()

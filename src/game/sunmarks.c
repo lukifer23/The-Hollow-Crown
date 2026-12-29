@@ -35,12 +35,18 @@ bool validMarks(const Save *p) {
 void browseMarks(Game *g, Cmd c) {
     Save *p = &g->p;
     unsigned h = c.hit;
-    if (h & (B | SELECT | START)) {
-        g->page = h & B ? BOOK : PLAY;
+    if ((g->markLesson && (h & B)) || ((h & Y) && !(h & (B | SELECT | START)))) {
+        g->markLesson = !g->markLesson;
         g->notice = 0;
         return;
     }
-    if (h & X) {
+    if (h & (B | SELECT | START)) {
+        g->page = h & B ? BOOK : PLAY;
+        g->markLesson = false;
+        g->notice = 0;
+        return;
+    }
+    if (!g->markLesson && (h & X)) {
         visitBench(g, BENCH_ROLL);
         return;
     }
@@ -54,6 +60,8 @@ void browseMarks(Game *g, Cmd c) {
         g->notice = 0;
         return;
     }
+    if (g->markLesson)
+        return; // Looking through the lessons never replaces a mark.
     if (h & (UP | DOWN)) {
         g->markSlot ^= 1;
         g->notice = 0;

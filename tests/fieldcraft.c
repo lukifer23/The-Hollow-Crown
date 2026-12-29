@@ -128,6 +128,22 @@ static void roadAndCrypt(int n) {
            encounters[n].name, damage, spent);
 }
 
+static void pairedStyles(void) {
+    Game t;
+    meeting(&t, ROAD_HOUND);
+    fitted(&t, HEARTH_GUARD);
+    Save *p = &t.p;
+    p->moonMark = POCKET_STOVE;
+    p->crafting = nextRank(FIELD_RANK - 1);
+    p->school = BED_LESSON;
+    assert(validMarks(p) && styleReady(p, HEARTH_GUARD) && styleReady(p, GREENWRIGHT));
+    p->school |= ROOT_REACH;
+    assert(!styleReady(p, GREENWRIGHT) && styleReady(p, HEARTH_GUARD));
+    p->school &= ~ROOT_REACH;
+    p->weapon = STAFF;
+    assert(styleReady(p, GREENWRIGHT) && !styleReady(p, HEARTH_GUARD));
+}
+
 static void beforeAndAfter(void) {
     Game t;
     assert(!styleReady(&(Save){0}, -1) && !styleReady(&(Save){0}, FIELD_STYLES));
@@ -345,6 +361,7 @@ static void holdAgainstWind(int n) {
     assert(push[0] > 1 && !push[1] && push[2] == push[0]);
 }
 void fieldcraftChecks(void) {
+    pairedStyles();
     roadAndCrypt(ROAD_HOUND);
     roadAndCrypt(CRYPT_FOES);
     roadAndCrypt(UNDERTOW);

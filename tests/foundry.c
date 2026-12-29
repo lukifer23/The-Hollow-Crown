@@ -156,7 +156,28 @@ static void takeTheWeight(void) {
         press(DOWN);
     press(A);
     assert(g.page == SUNMARKS && g.row == DEFENSE && !g.markSlot);
+    mark("stillInTheBox");
+    press(Y);
+    assert(g.markLesson && !styleReady(&g.p, HEARTH_GUARD));
+    mark("missingWard");
+    // Read every other lesson without putting anything on. The imp
+    // still has its blow in hand when we get back.
+    static const char *const names[SKILL_COUNT] = {
+        [EXPLORING] = "overTheHedge", [CRAFT] = "atTheNursery", [BLADES] = "askJoss",
+        [ARCHERY] = "looseTheString", [SORCERY] = "pansToPolish",
+    };
+    for (int i = 1; i <= SKILL_COUNT; i++) {
+        press(RIGHT);
+        assert(g.markLesson && g.row == (DEFENSE + i) % SKILL_COUNT && !g.p.sunMark && !g.p.moonMark);
+        if (g.row != DEFENSE)
+            mark(names[g.row]);
+    }
+    press(B);
     press(A);
+    press(Y);
+    assert(g.markLesson && styleReady(&g.p, HEARTH_GUARD));
+    mark("oneEarlyBlock");
+    press(Y);
     press(B);
     press(B);
     assert(g.page == PLAY && styleReady(&g.p, HEARTH_GUARD));

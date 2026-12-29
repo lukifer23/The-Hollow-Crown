@@ -336,10 +336,11 @@ void tripPanel(Game *g) {
     paragraph(n.body, 43, 202, 552, CREAM);
     rect(39, 345, 562, 61, 0x25374d, 255);
     rect(39, 345, 4, 61, TEAL, 255);
-    icon(56, 359, 32, n.free ? I_CHECK : I_COMPASS, TEAL);
+    bool go = g->page == TRIP_STEP && guideRequestedStep(g);
+    icon(56, 359, 32, n.free && !go ? I_CHECK : I_COMPASS, TEAL);
     paragraph(n.step, 104, 364, 485, TEAL);
     label(-320, 427, 0, CREAM, "A  %s   Y  %s   X  Ideas   R2  Guide   B  Pause",
-          g->page == TRIP_STEP && !n.free ? "Go" : "Resume",
+          go ? "Go" : "Resume",
           g->page == MY_TRIP ? "Help" : g->page == TRIP_CLUE ? "Step" : "Notes");
 }
 

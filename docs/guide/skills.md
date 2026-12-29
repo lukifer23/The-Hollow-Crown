@@ -4,6 +4,12 @@
 
 Once you’ve practiced a skill a little, try on a Sunmark. By rank three you can take [four ways to meet a blow](fieldcraft.md#four-ways-to-meet-a-blow) out into the world.
 
+## Your next lesson
+
+On **Skills**, choose a skill and press **A** for Sunmarks. Press **Y** for Lessons. Turn with **Left / Right**. Look at your rank, your mark and what you’re wearing. The lesson tells you who can help or what to try. **B** goes back to your two slots. Pick one with **Up / Down** and press **A** to change it.
+
+Try [an early block](../gallery/wayback.md#a-move-worth-learning) once you’re ready for Hearthguard. Hold **L1** before the blow lands. You’ll take a little damage. Watch for **X Counter** if your guard holds. That’s your chance to bring out the sword.
+
 ## How you grow
 
 Press **Start**, open **Field notes**, then turn to **How you grow**. Try it with your bow ready. You can see what your level adds to an arrow and how much comes from Archery. Before you have a weapon, this page shows Exploration.

@@ -368,6 +368,28 @@ static float streetShoulder(const Save *p, float s, float c, float arm, float sh
     return shoulder;
 }
 
+// A marked front door can be just around the corner. Look along the
+// doorstep as the walker turns, before the wall takes the entire boom.
+// The traveler still walks and aims along their own heading.
+static float porchTurn(const Game *g, float s, float c) {
+    const Save *p = &g->p;
+    if (p->area != FIELD || g->fight.conflict || p->riding || g->y > .1f || drawing(g) || c > .1f)
+        return 0;
+    bool home = g->pin > 0 && g->pin <= nlandmarks && landmarks[g->pin - 1].site == COTTAGE;
+    // The pin clears just before the doorstep. Keep the shot if the
+    // traveler stops to read the prompt, until they turn away.
+    if (!home && (g->pin || g->target != COTTAGE || !g->view.orbit))
+        return 0;
+    float across = sites[COTTAGE].x - p->x, along = sites[COTTAGE].z - p->z;
+    float side = fabsf(across);
+    if (side < .4f || side > 6.5f || along < -4 || along > 2 || across * s + along * c < 0)
+        return 0;
+    float sign = copysignf(1, across);
+    float turn = clamp(atan2f(-c, sign * s) + .42f, 0, 1.22f);
+    float near = clamp(6.5f - side, 0, 1) * clamp(4 + along, 0, 1) * clamp(2 - along, 0, 1);
+    return sign * turn * near * clamp((sign * s + .04f) * 7, 0, 1);
+}
+
 void updateCamera(Game *g, bool snap) {
     const Save *p = &g->p;
     Camera *view = &g->view;
@@ -499,12 +521,16 @@ void updateCamera(Game *g, bool snap) {
         rise = fmaxf(rise, facing * (.72f + .89f * clamp(1 - range / 11, 0, 1)));
         lift *= .23f;
     }
+    float porch = g->opt.assist && !g->opt.steady && !orbit ? porchTurn(g, s, c) : 0;
+    orbit += porch;
     lift *= 1 - aim;
     orbit = orbit * (1 - aim) + .382f * aim;
     rise = rise * (1 - aim) + .126f * aim;
     view->lift = snap ? lift : view->lift + clamp(lift - view->lift, -.024f, .036f);
     view->pitch = clamp(g->pitch + view->lift * .221f + view->bias * aim, -.49f, .86f);
-    view->orbit = snap ? orbit : view->orbit + clamp((orbit - view->orbit) * .129f, -.014f, .022f);
+    float swing = clamp((orbit - view->orbit) * .129f, porch ? -.029f : -.014f,
+                        porch ? .029f : .022f);
+    view->orbit = snap ? orbit : view->orbit + swing;
     if (fabsf(view->orbit - orbit) < .0001f)
         view->orbit = orbit;
     view->rise = snap ? rise : view->rise + clamp(rise - view->rise, -.026f, .034f);

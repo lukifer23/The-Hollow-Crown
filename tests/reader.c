@@ -2,6 +2,8 @@
 #undef NDEBUG
 #endif
 #include "handbook.h"
+#include "earnings.h"
+#include "fieldcraft.h"
 #include "level.h"
 #include "compass.h"
 #include "memories.h"
@@ -403,6 +405,28 @@ static void readFriend(const Save *p, int row) {
     }
 }
 
+static void readNotices(void) {
+    // These appear over play, outside the menu overlap check. Leave
+    // eight pixels on each side of the single-line notice.
+    static const char *const jobs[] = {"The Grumbling Peak, finished", "Six Kinds of Dragon, finished",
+        "Wings and Weather, finished", "Crosswinds, finished", "A song for everyone", "Izzy's whole year"};
+    Game t = {.page = PLAY};
+    for (int i = 0; i < COUNT(jobs); ++i)
+        for (int space = 0; space <= 100; ++space) {
+            t.p.gold = MAX_COINS - space;
+            t.receipt.purseFull = false;
+            coinNotice(&t, 100, jobs[i]);
+            assert(t.p.gold == MAX_COINS && t.receipt.purseFull == (space < 100));
+            assert((strstr(t.msg, "Purse full") != NULL) == (space < 100));
+            assert(lineWidth(t.msg, 0) <= 500);
+        }
+    for (int i = 0; i < FIELD_STYLES; ++i) {
+        char text[60];
+        snprintf(text, sizeof text, "%s  /  Skills", fieldStyles[i].name);
+        assert(lineWidth(text, 0) <= 241);
+    }
+}
+
 static void readPortraits(void) {
     assert(lineWidth("Start  Notes   L2 Finders", 0) <= 246 && lineWidth("Start  Back   L2 Finders", 0) <= 246);
     assert(lineWidth("X   Show a trick", 0) <= 177 && lineWidth("X   Next trick", 0) <= 177);
@@ -510,11 +534,12 @@ void readMemory(const Game *g) {
     static bool checked;
     if (!checked) {
         assert(proofMemories());
+        readNotices();
         readPortraits();
         checked = true;
     }
     if (g->page == FINALE) {
-        StoryCard ending = finaleCard(&g->p, g->row);
+        StoryCard ending = finaleCard(&g->p, g->row, NULL);
         assert(lineWidth(ending.title, 1) <= 278 && rows(ending.memory, 278) <= 10);
         return;
     }
@@ -616,9 +641,47 @@ void listenHere(const Game *g) {
     }
 }
 
+// Compare choices on the same earned traveler and the same guide path.
+// Use the viewer copy. No simulated step or preference can reach the save.
+static int litSteps;
+static void readDirections(Game *v, bool promised) {
+    Point end, next;
+    int site = goal(v)->site;
+    bool there = destination(v, &end), crossing = waypoint(v, &next);
+    int tracked = v->p.tracked, pin = v->pin;
+    for (int option = 0; option < GUIDE_CHOICES + 2; ++option) {
+        v->p.guideChoice = option < GUIDE_CHOICES ? option : USE_HANDHELD;
+        v->opt.guide = option >= GUIDE_CHOICES;
+        v->opt.trail = option == GUIDE_CHOICES + 1;
+        bool on = option >= GUIDE_TRAVELER;
+        bool lights = option == GUIDE_PATHFINDER || option == GUIDE_HAND || v->opt.trail;
+        assert(steadyTrail(v) == lights && showNeedle(v) == (on || pin || v->next.lights));
+        Point a, b;
+        assert(goal(v)->site == site);
+        assert(destination(v, &a) == there && (!there || (a.x == end.x && a.z == end.z)));
+        assert(waypoint(v, &b) == crossing && (!crossing || (b.x == next.x && b.z == next.z)));
+    }
+    assert(v->pin == pin && v->p.tracked == tracked);
+    if (!promised)
+        return;
+    v->p.guideChoice = GUIDE_EXPLORER;
+    v->next.lights = 0;
+    v->page = TRIP_STEP;
+    step(v, (Cmd){.hit = A, .held = A});
+    Point dots[24];
+    if (v->page != PLAY || !v->next.lights || !showNeedle(v) || !wayLights(v, dots, COUNT(dots))) {
+        fprintf(stderr, "Missing promised lights in %s for %s at %.2f %.2f, site %d pin %d page %d\n",
+                places[v->p.area].name, questTitle(tracked), v->p.x, v->p.z, site, pin, v->page);
+        abort();
+    }
+    ++litSteps;
+    assert(v->pin == pin && v->p.tracked == tracked && v->p.guideChoice == GUIDE_EXPLORER);
+}
+
 // Use existing save checkpoints. Check the live selection even when only
 // an ingredient changed, and the restored one on every journal visit.
 void checkTrip(const Game *g) {
+    static Game view;
     checkLeaves(&g->p);
     ++summaries;
     if (!g->pin && g->p.area != KITE_SEA && !runningCourse(g->p.riding))
@@ -628,7 +691,6 @@ void checkTrip(const Game *g) {
         if (clue == 2) {
             // The requested step may build a route. Preserve the live
             // traveler's guide cache and timing while exercising that path.
-            static Game view;
             view = *g;
             nextFootstep(&view, &note);
         } else
@@ -649,6 +711,8 @@ void checkTrip(const Game *g) {
                     places[g->p.area].name, note.party, note.source, note.title, note.body, note.step);
             abort();
         }
+        if (clue == 2)
+            readDirections(&view, strstr(note.body, "and follow the lights.") != NULL);
     }
 }
 // Recompute the next open page by reading the public tabs in order.
@@ -705,6 +769,7 @@ void journalReport(const char *route) {
     printf("PASS %s %d different story notes, %d chosen in the journal or on the board\n",
            route, pageCount(readNotes), pageCount(referredPages));
     assert(summaries >= visits);
+    printf("PASS %s %d requested trails after checking all guides and three defaults\n", route, litSteps);
     printf("PASS %s %d return notes with all three pages at Tekko size\n", route, summaries);
     int n = 0;
     for (int k = 0; k < SIDE_NOTICES; ++k)

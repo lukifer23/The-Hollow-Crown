@@ -199,6 +199,14 @@ void chooseDirections(Game *g, unsigned hit) {
     g->sound = RUSTLE;
 }
 
+// A finished story has no further trail outside. Inside a cottage,
+// tower or dungeon the traveler can still ask for the way out.
+bool guideRequestedStep(const Game *g) {
+    Point to;
+    return g->pin || !completed(&g->p, g->p.tracked) ||
+           (!outside(g->p.area) && destination(g, &to));
+}
+
 // Ask for the next bend, not the bearing through the wall. Never turn a
 // sketch, moving target or failed route into an instruction to press A.
 void nextFootstep(Game *g, TripNote *note) {
@@ -255,7 +263,7 @@ void nextFootstep(Game *g, TripNote *note) {
     float length;
     if (!guideTurn(g, &aim, &length) || !g->guide.found)
         return;
-    if (length < TALK_RANGE) {
+    if (length < TALK_RANGE || !lightsAlong(length)) {
         note->body = id < 0 ? note->body :
             "You're close. Walk a little nearer. Check the name beside A before you press it.";
         return;
@@ -263,6 +271,15 @@ void nextFootstep(Game *g, TripNote *note) {
     float angle = remainderf(atan2f(aim.x - p->x, aim.z - p->z) - p->yaw, 2 * PI);
     static const char *const turns[] = {"Go straight ahead", "Turn around", "Turn right", "Turn left"};
     const char *turn = turns[whichTurn(angle)];
+    if (note->free && (unsigned)id < SITES) {
+        Site stop = liveSite(g, id);
+        if (stop.area == p->area) {
+            snprintf(note->detail, sizeof note->detail, "%s and follow the lights. Watch for '%s'.",
+                     turn, stop.name);
+            note->body = note->detail;
+            return;
+        }
+    }
     const char *end = id < 0 ? "Watch for the next clue." :
                       wayTo(id) >= 0 ? "Check the name of the exit before you press A." :
                       actorIndex(id) >= 0 ? "Look for their name beside A." :

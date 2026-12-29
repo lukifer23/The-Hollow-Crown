@@ -211,7 +211,8 @@ static void lastCoin(void) {
         }
     t = (Game){.page = PLAY, .p = {.gold = 9998}};
     coinNotice(&t, 100, "A song for everyone");
-    assert(t.p.gold == MAX_COINS && !strcmp(t.msg, "A song for everyone    +1 coin"));
+    assert(t.p.gold == MAX_COINS && !strcmp(t.msg, "A song for everyone   +1/100  Purse full"));
+    assert(t.receipt.purseFull);
     coinNotice(&t, 80, "Another song");
     assert(!strcmp(t.msg, "Another song    Purse full") && t.p.gold == MAX_COINS);
     puts("PASS every purse from empty to full, split payments and accurate notices");
@@ -440,6 +441,38 @@ void readAccount(int k, const char *picture) {
     assert(g.page == PLAY && g.p.gold == gold && g.pin == pin && g.p.tracked == tracked);
 }
 
+static void directionsForPay(Save back) {
+    for (int i = 0; i < 2; ++i) {
+        int person = i ? BURDOCK : FATHOM;
+        unsigned key = i ? R : L;
+        Save p = back;
+        p.tracked = Q_BELL;
+        resume(&t, p);
+        followSpot(&t, HEALER);
+        int pin = t.pin;
+        openMoney(&t);
+        tap(key);
+        assert(t.page == MONEY && t.pin == pin && strstr(t.msg, "Purse full"));
+        --t.p.gold;
+        tap(L | R);
+        assert(t.page == MONEY && t.pin == pin);
+        tap(key);
+        assert(t.page == PLAY && spotPin(&t) == person && siteStands(&t, person));
+        assert(t.p.tracked == Q_BELL && t.p.fishPay == 3 && t.p.clubPay == 5);
+        assert(t.p.gold == MAX_COINS - 1 && goal(&t)->site == person);
+        Save saved = safeProfile(&t);
+        assert(valid(&saved));
+        resume(&t, saved);
+        assert(t.p.tracked == Q_BELL && t.p.gold == MAX_COINS - 1);
+        assert(t.p.fishPay == 3 && t.p.clubPay == 5);
+        if (i)
+            assert(clubVisit(&t, person) && t.p.clubPay == 4 && t.p.fishPay == 3);
+        else
+            assert(tackleVisit(&t, person) && t.p.fishPay == 2 && t.p.clubPay == 5);
+        assert(t.p.gold == MAX_COINS && valid(&t.p));
+    }
+}
+
 // First catch and club dues both arrive without a chance to make
 // room. Having spent a few coins, return to each keeper separately.
 static void collectLater(void) {
@@ -455,6 +488,7 @@ static void collectLater(void) {
     Save back = safeProfile(&t);
     assert(valid(&back));
     assert(back.fishPay == 3 && back.clubPay == 5);
+    directionsForPay(back);
     Save bad = back;
     bad.fishPay = 5;
     assert(!valid(&bad));
@@ -473,6 +507,11 @@ static void collectLater(void) {
     tackleVisit(&t, FATHOM);
     clubVisit(&t, BURDOCK);
     assert(t.p.gold == start + 8);
+    openMoney(&t);
+    int pin = t.pin;
+    tap(R);
+    tap(L);
+    assert(t.page == MONEY && t.pin == pin);
     puts("PASS Fathom and Burdock return the missing three and five coins once");
 }
 

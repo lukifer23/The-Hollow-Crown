@@ -4,12 +4,19 @@ const FieldStyle fieldStyles[] = {
     [HEARTH_GUARD] = {"Hearthguard", DEFENSE,
         "Hold L1 early. You take some damage. If your guard holds, X counters with your sword."},
     [GLASS_WALKER] = {"Glasswalker", BLADES,
-        "L1 + A to chill a foe. Roll through its blow. As you land, X cuts or B rolls free."},
+        "L1 + A to chill a foe. Roll with B through its blow. As you land, X cuts or B rolls free."},
     [LANTERN_KEEPER] = {"Lantern Keeper", SORCERY,
         "L1 + Y for Glow. Hold L1 in the light. Turn one early block into a perfect guard."},
     [GREENWRIGHT] = {"Greenwright", CRAFT,
         "Hold L1 and click a stick. Let go of L1. Stay inside the roots to stop one blow."},
 };
+
+int fieldStyleFor(int skill) {
+    for (int i = 0; i < FIELD_STYLES; i++)
+        if (fieldStyles[i].skill == skill)
+            return i;
+    return -1;
+}
 
 // Return a single next step. Re-evaluate when the player changes hands,
 // fitting, coat, school or mark. Nothing here belongs in a save.

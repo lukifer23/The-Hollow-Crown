@@ -1849,6 +1849,7 @@ typedef struct {
     Camera view;
     bool tired, closeUp, campKitchen, trims, atCloset;
     unsigned char shopNeeds; // One-based material on the recipe card, zero at the counter.
+    bool markLesson;
     int markSlot;
     struct {
         int form, time;
@@ -2171,7 +2172,7 @@ int armorBlow(Game *g, int n, int id, int amount);
 void armorWon(Game *g, int n);
 void emptyMood(Game *g, int n, float d);
 void cityTick(Game *g);
-enum { DAWN_TICKS = 180, SWING_TICKS = 240, FINALE_PAGES = 6 };
+enum { DAWN_TICKS = 180, SWING_TICKS = 240, MEANWHILE = 3, FINALE_PAGES = 6 };
 const Chapter *meetingChapter(const Save *p);
 const Task *tableTask(const Save *p, int quest); // NULL when it's somebody else's business
 const char *tableHint(const Game *g, int quest);
@@ -4114,7 +4115,8 @@ enum { PRINT_WORDS = 4, STORY_PRINTS = 135 };
 enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE, TEN_PLATE, US_PLATE, LATE_PLATE, LAMP_PLATE, TOAST_PLATE, SMILE_PLATE, KINDS_PLATE, STILL_PLATE, ROUND_PLATE, DRAWER_PLATE, PEAK_PLATE, COUNT_PLATE, KITE_PLATE, REED_PLATE, SLATE_PLATE, KEY_PLATE, FERRY_GLASS_PLATE, SIGNED_PLATE, ONLY_KEY_PLATE, LITTLE_RIVER_PLATE, STAR_BOW_PLATE, PORTER_PLATE, YARD_PLATE, TWO_HANDLES_PLATE, BRAID_PLATE, POCKETS_PLATE, PIPE_PLATE, NOTCH_PLATE, HELMET_PLATE, LAST_SEAT_PLATE, THREE_HANDS_PLATE, CUTTINGS_PLATE };
 int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
-StoryCard finaleCard(const Save *p, int page);
+int homeNews(const Save *p, int index, StoryCard *card);
+StoryCard finaleCard(const Save *p, int page, int *extra);
 void turnStory(Game *g, unsigned hit);
 // The first shelf is visible from the opening. Later pages can be pursued
 // as leads, without giving a character knowledge of their evidence.
@@ -4142,6 +4144,7 @@ typedef struct {
 } TripNote;
 void tripNote(const Game *g, bool clue, TripNote *note);
 void nextFootstep(Game *g, TripNote *note);
+bool guideRequestedStep(const Game *g);
 void chooseDirections(Game *g, unsigned hit);
 const char *guideName(int row);
 void browseMarks(Game *g, Cmd c);

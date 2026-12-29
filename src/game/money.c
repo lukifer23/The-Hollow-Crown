@@ -191,6 +191,23 @@ void moneyInput(Game *g, unsigned h) {
         showOrders(g, -1, g->row);
         return;
     }
+    // First catches and club prizes can outlive their story. Use an
+    // ordinary site pin. Don't claim anything or disturb an existing
+    // direction when there's no room or no balance. Require a single key.
+    if (!g->money.details && (h == L || h == R)) {
+        if (!(h == L ? g->p.fishPay : g->p.clubPay))
+            return;
+        if (g->p.gold == MAX_COINS) {
+            note(g, "Purse full. Spend a few coins first.");
+            return;
+        }
+        followSpot(g, h == L ? FATHOM : BURDOCK);
+        g->page = PLAY;
+        g->row = 0;
+        g->sound = CHIME;
+        note(g, h == L ? "Ask Fathom for your fishing money" : "Ask Burdock for your club money");
+        return;
+    }
     if (!(h & A))
         return;
     Business b = business(&g->p, g->row);

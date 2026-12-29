@@ -511,6 +511,56 @@ static void completeBook(void) {
     puts("PASS all 93 stories in the book, 41 returns, section turns and a bookmark by the last breakfast");
 }
 
+// Read from a full book, including on the linked journey. Only the
+// ordinary travel ledger counts time spent reading. No story clock moves.
+static void afterBreakfast(void) {
+    assert(g.page == PLAY);
+    press(START);
+    press(Y);
+    press(LEFT);
+    assert(g.page == RECAP && g.row == recapCount(&g.p) - 1);
+    int pin = g.pin, bookmark = g.row, ticks = g.travels.ticks;
+    Save before = g.p;
+    press(X);
+    for (int i = 0; i < MEANWHILE; ++i)
+        press(A);
+    assert(g.page == FINALE && g.row == MEANWHILE && g.endingFrom == bookmark + 1);
+    mark("todaysNews");
+    press(Y);
+    int n = homeNews(&g.p, 0, NULL);
+    assert(n >= 5 && n <= 8);
+    static const int stories[] = {Q_WHEEL, Q_LID, Q_BUTTON, Q_WATCHFIRE, Q_POSTSCRIPT};
+    static const char *const stamps[] = {"theCount", "theDuck", "theSurvey", "theNightOff", "theColdTea"};
+    for (int i = 0; i < n; ++i) {
+        assert(g.page == FINALE && g.row == FINALE_PAGES + i);
+        StoryCard c = finaleCard(&g.p, g.row, NULL);
+        int item = i + COUNT(stories) - n;
+        if (item >= 0) {
+            assert(c.quest == stories[item] && completed(&g.p, c.quest));
+            mark(stamps[item]);
+        } else
+            assert(c.quest == Q_MEETING);
+        if (i == 1) {
+            press(LEFT);
+            assert(g.row == FINALE_PAGES);
+            press(RIGHT);
+            assert(g.row == FINALE_PAGES + 1);
+        }
+        press(A);
+    }
+    assert(g.row == MEANWHILE);
+    press(X);
+    assert(g.page == RECAP && !g.endingFrom && g.row == bookmark && pin == g.pin);
+    int elapsed = ticks + 2 * (1 + MEANWHILE + 1 + n + 2 + 1);
+    assert(g.travels.ticks == elapsed % 60);
+    before.travels[LEDGER_SECONDS] += elapsed / 60;
+    assert(!memcmp(&g.p, &before, sizeof before));
+    press(B);
+    press(B);
+    assert(g.page == PLAY);
+    puts("PASS more news after all 93 stories, only earned pages and the same bookmark");
+}
+
 void odysseyWalk(void) {
     postmarkWalk();
     reached(Q_PETALS);
@@ -1498,6 +1548,7 @@ void odysseyWalk(void) {
     completeBook();
     distantBell();
     lampsAtHome();
+    afterBreakfast();
 }
 
 int primedPipe(int side) { // Set so that the water gets through

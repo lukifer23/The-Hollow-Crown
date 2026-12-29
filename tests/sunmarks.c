@@ -1,4 +1,5 @@
 #include "pilot.h"
+#include "fieldcraft.h"
 
 static void key(Game *r, unsigned h) {
     step(r, (Cmd){.hit = h, .held = h});
@@ -13,6 +14,51 @@ static void inspect(Game *r, int skill) {
         key(r, DOWN);
     key(r, A);
     assert(r->page == SUNMARKS && r->row == skill);
+}
+
+static void readLessons(void) {
+    Game g = {0};
+    resume(&g, (Save){.hp = 100, .z = -27});
+    for (int k = 0; k < SKILL_COUNT; k++) {
+        int style = fieldStyleFor(k);
+        if (k == ARCHERY || k == EXPLORING)
+            assert(style == -1);
+        else
+            assert(style >= 0 && style < FIELD_STYLES && fieldStyles[style].skill == k);
+        train(&g, k, nextRank(FIELD_RANK - 1) - 1);
+    }
+    g.p.sunMark = SLIP_EDGE;
+    g.p.moonMark = BELL_WARD;
+    assert(g.save); // Ranking up requested a checkpoint before opening the book.
+    finishSave(&g);
+    assert(!g.save);
+    inspect(&g, DEFENSE);
+    assert(!g.markLesson && g.markSlot);
+    key(&g, Y);
+    for (int i = 0; i < SKILL_COUNT; i++) {
+        assert(g.page == SUNMARKS && g.markLesson && g.row == (i + DEFENSE) % SKILL_COUNT);
+        int slot = g.markSlot;
+        key(&g, DOWN);
+        key(&g, X);
+        key(&g, A);
+        assert(g.markSlot == slot && g.p.sunMark == SLIP_EDGE && g.p.moonMark == BELL_WARD);
+        assert(!g.save);
+        key(&g, RIGHT);
+    }
+    key(&g, B | A);
+    assert(g.page == SUNMARKS && !g.markLesson && g.row == DEFENSE && g.markSlot);
+    assert(g.p.moonMark == BELL_WARD && !styleReady(&g.p, HEARTH_GUARD));
+    key(&g, Y);
+    key(&g, SELECT);
+    assert(g.page == PLAY && !g.markLesson);
+    inspect(&g, BLADES);
+    assert(!g.markLesson && !g.markSlot);
+    key(&g, Y);
+    key(&g, LEFT);
+    key(&g, Y);
+    assert(g.page == SUNMARKS && !g.markLesson && g.row == CRAFT);
+    key(&g, B);
+    assert(g.page == BOOK && g.row == CRAFT);
 }
 
 static void socketChecks(void) {
@@ -215,6 +261,7 @@ static void battle(void) {
     assert(!r.fight.ward);
 }
 void markChecks(void) {
+    readLessons();
     healing();
     battle();
     puts("PASS Hearthfire, Bell Ward, Amber Eye distance, buffered Slipcut and cover");

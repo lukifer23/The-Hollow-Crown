@@ -137,6 +137,44 @@ static void calibration(void) {
     count = errors = 0;
 }
 
+// A traveler can read ahead. Check the lessons that are one button
+// away with the very same gear, rank and magic at this stop. Count only
+// actual controller ticks below.
+static void neighboringLessons(const Game *g) {
+    Game look = *g;
+    look.markLesson = true;
+    for (int k = 0; k < SKILL_COUNT; ++k) {
+        look.row = menuRow = k;
+        count = 0;
+        marksPanel(&look);
+        assert(count);
+        for (int i = 0; i < count; ++i) {
+            Box *b = boxes + i;
+            if (b->x < 40 || b->right > 600 || b->y < 28 || b->end > 450)
+                problem("outside lesson", b, NULL);
+        }
+    }
+}
+
+static void waitingCoins(const Game *g) {
+    Game look = *g;
+    look.p.fishPay = 104;
+    look.p.clubPay = 65;
+    look.p.gold = MAX_COINS;
+    count = 0;
+    moneyPanel(&look);
+    bool both = false;
+    for (int i = 0; i < count; ++i) {
+        Box *b = boxes + i;
+        if (strstr(b->text, "L1 Fathom 104") && strstr(b->text, "R1 Burdock 65")) {
+            if (b->x < 40 || b->right > 600)
+                problem("outside accounts", b, NULL);
+            both = true;
+        }
+    }
+    assert(both);
+}
+
 int main(int argc, char **argv) {
     assert(argc == 4);
     FILE *fp = fopen(argv[1], "r");
@@ -157,7 +195,11 @@ int main(int argc, char **argv) {
         assert(page >= 0 && page <= BUTTON_PAGE);
         if (page == PLAY)
             continue;
+        if (page == SUNMARKS && !g.markLesson)
+            neighboringLessons(&g);
         menuRow = g.row;
+        if (page == MONEY && !g.money.details)
+            waitingCoins(&g);
         count = 0;
         if (page == LOCK_PILOT)
             pilotView();

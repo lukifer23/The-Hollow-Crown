@@ -159,6 +159,112 @@ static void directionChoices(void) {
     puts("PASS directions belong to one traveler, previews, cancel, manual pins and shared default");
 }
 
+// Trace the narrow turn between the kitchen garden and the front wall.
+// Steering, aiming and the option to look away belong to the traveler.
+static void toTheDoor(void) {
+    int pin = 0;
+    for (int i = 0; i < nlandmarks; ++i)
+        if (landmarks[i].site == COTTAGE)
+            pin = i + 1;
+    assert(pin);
+    const Site *door = sites + COTTAGE;
+    for (int sign = -1; sign <= 1; sign += 2) {
+        Game u = {.opt = {.assist = 1}, .target = GARDEN, .pin = pin, .pitch = .2f};
+        u.p = (Save){.area = FIELD, .hp = 100};
+        for (int tick = 0; tick <= 82; ++tick) {
+            // Come down the side, round the corner, walk along the step.
+            float corner = clamp((tick - 20) / 24.f, 0, 1);
+            float step = clamp((tick - 48) / 34.f, 0, 1);
+            float across = 5.3f - .008f * tick - .7f * corner - 3.02f * step;
+            u.p.x = door->x - sign * across;
+            u.p.z = door->z + 3.9f - fminf(3.31f, .069f * tick) - .86f * step;
+            u.p.yaw = sign * (3.033f - .33f * corner - .324f * clamp((tick - 48) / 14.f, 0, 1));
+            if (across <= 2.1f)
+                u.target = COTTAGE;
+            if (across < 1.3f)
+                u.pin = 0;
+            float last = u.view.orbit, yaw = u.p.yaw;
+            updateCamera(&u, !tick);
+            assert(u.p.yaw == yaw && u.pitch == .2f);
+            if (tick)
+                assert(fabsf(u.view.orbit - last) <= .0291f);
+            assert(u.view.arm > 3.9f);
+        }
+        for (int t = 0; t < 120; t++)
+            updateCamera(&u, false);
+        assert(!u.pin && sign * u.view.orbit > .9f && u.view.arm > 3.9f);
+        u.p.yaw = -u.p.yaw;
+        for (int t = 0; t < 135; t++)
+            updateCamera(&u, false);
+        assert(!u.view.orbit);
+        u.p.yaw = -u.p.yaw;
+        u.pin = pin;
+        updateCamera(&u, true);
+        assert(sign * u.view.orbit > .9f);
+        u.opt.steady = 1;
+        updateCamera(&u, true);
+        assert(!u.view.orbit);
+        u.opt.firstPerson = 1;
+        u.opt.steady = 0;
+        updateCamera(&u, true);
+        assert(!u.view.orbit && !u.view.arm);
+        u.opt.firstPerson = 0;
+        u.opt.assist = 0;
+        updateCamera(&u, true);
+        assert(!u.view.orbit);
+        u.opt.assist = 1;
+        u.pin = 0;
+        updateCamera(&u, true);
+        assert(!u.view.orbit);
+    }
+    puts("PASS both turns at the cottage, reading at the door, looking away and manual camera");
+}
+
+// Request directions after finishing the bell. Looking and canceling
+// must not put lights back on an Explorer's road. Asking explicitly should.
+static void askForExit(void) {
+    assert(!lightsAlong(2.70f) && lightsAlong(2.75f) == 1);
+    for (int guide = 0; guide < GUIDE_CHOICES; ++guide) {
+        Save home = {.hp = 100, .puzzle = 3, .flags = BOSS | HATCH | PAID | DEED,
+                     .area = HOME, .z = 2.6f, .guideChoice = guide};
+        Game u = {0};
+        assert(valid(&home));
+        resume(&u, home);
+        tap(&u, START);
+        tap(&u, SHOT);
+        tap(&u, Y);
+        tap(&u, Y);
+        TripNote step;
+        nextFootstep(&u, &step);
+        assert(u.page == TRIP_STEP && step.free && !u.pin && !u.next.lights);
+        assert(strstr(step.body, "follow the lights") && strstr(step.body, sites[LEAVE].name));
+        tap(&u, B);
+        assert(u.page == PAUSE && !u.next.lights);
+        tap(&u, SHOT);
+        tap(&u, Y);
+        tap(&u, Y);
+        tap(&u, A);
+        Point dots[24], bend;
+        float length;
+        assert(u.page == PLAY && u.next.lights && showNeedle(&u));
+        assert(goal(&u)->site == LEAVE && guideTurn(&u, &bend, &length));
+        assert(wayLights(&u, dots, COUNT(dots)) > 0);
+        assert(!u.pin && u.p.guideChoice == (unsigned)guide);
+        assert(u.p.tracked == Q_BELL && completed(&u.p, Q_BELL));
+        Save kept = safeProfile(&u);
+        resume(&u, kept);
+        assert(!u.next.lights && u.p.guideChoice == (unsigned)guide);
+        u.p.area = FIELD;
+        u.p.z = -24;
+        u.page = TRIP_STEP;
+        nextFootstep(&u, &step);
+        assert(step.free && !strstr(step.body, "follow the lights"));
+        tap(&u, A);
+        assert(u.page == PLAY && !u.next.lights && !u.pin && completed(&u.p, Q_BELL));
+    }
+    puts("PASS the last step out after a finished story, all guides, cancel, return and no new trail");
+}
+
 // Reading Orla's letter on the way out must not discharge an invitation
 // to visit someone else. The same host should still own the next save.
 static void outOfTheCottage(void) {
@@ -193,6 +299,8 @@ static void outOfTheCottage(void) {
 
 void journalChecks(void) {
     outOfTheCottage();
+    toTheDoor();
+    askForExit();
     chooseQuest();
     directionChoices();
     clearLocalMap();
