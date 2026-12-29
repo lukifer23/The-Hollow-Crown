@@ -82,20 +82,26 @@ static bool fourthBell(const Save *s, const Save *p, bool old) {
            completed(s, Q_AUDIENCE);
 }
 
-static bool ordinaryMorning(const Save *s, const Save *p, bool old) {
+static bool ordinaryMorning(const Save *s, const Save *p, bool old, bool returned) {
     unsigned shared = INTO_COURT | FIRES_EVEN | FIRST_GEAR | LAST_GEAR | SEEN_TABLE;
     unsigned path = old ? BY_GLOVE * (LOW_STEP | HIGH_STEP) | WATCHED_FIRE | 2 * PLATE_STEP
                         : DOWN_PLUMB | PLUMMET | BY_CREWS * (LOW_STEP | HIGH_STEP) |
                               STREET_FIRES | 3 * PLATE_STEP;
+    if (returned)
+        path |= DOWN_PLUMB | PLUMMET;
     return fourthBell(s, p, old) && s->palace == (shared | path) && p->palace == s->palace &&
            completed(s, Q_WINTER) && completed(p, Q_WINTER);
 }
 
-static bool lastWatch(const Save *s, const Save *p, bool old) {
+static bool lastWatch(const Save *s, const Save *p, bool old, bool returned) {
     unsigned stamps = old ? FORGE_CLEAR | GUARD_CLEAR : ROAD_CLEAR | SLED_CLEAR;
     unsigned tools = old ? APPLE_SHELTER : BELL_KEPT | RESCUE_FIRST | LETTER_LANDED | SOCKS_SENT;
+    // The old traveler put off the vault until after the final letter.
+    // Keep both exact checkpoints, including what was left behind.
+    if (returned)
+        tools |= BELL_KEPT;
     unsigned expected = stamps | (stamps << 4) | WINTER_FRAME | tools;
-    return ordinaryMorning(s,p,old) && completed(s,Q_WATCHFIRE) && completed(p,Q_WATCHFIRE) &&
+    return ordinaryMorning(s, p, old, returned) && completed(s,Q_WATCHFIRE) && completed(p,Q_WATCHFIRE) &&
            s->watchfire == expected && p->watchfire == s->watchfire && !s->whiteTrip &&
            !s->lastTrip && !p->whiteTrip && !p->lastTrip && p->xp == s->xp;
 }
@@ -416,7 +422,7 @@ bool verifyRun(const Game *g, const char *name) {
         unsigned covered = FOUND_ASHBANK | MET_WINNOW | MET_LINT | SOOT_RING | READ_CROWN | OVEN_COLD |
                            FOUND_CUT | MET_SENNET | FEEDS | WICK_LIT | BASKET_READY | COURAGE_COVER |
                            BREAD_RISEN | BAKER_RING | FIRST_CRUST | STOOD_WATCH;
-        return s.area == FIELD && s.tracked == Q_WATCHFIRE && lastWatch(&s, p, false) &&
+        return s.area == FIELD && s.tracked == Q_WATCHFIRE && lastWatch(&s, p, false, false) &&
                s.ashbank == covered && p->ashbank == s.ashbank && s.xp == 1035 && !s.gold &&
                completed(&s, Q_ASHBANK) && !completed(&s,Q_EMBER) && valid(p);
     }
@@ -594,7 +600,8 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == FIELD && s.gold == 21 && !s.flags && s.homes == p->homes && shopShare(&s) == 1 && houseCat(&s) == 0 &&
                (s.homes & CATS_HOME) && (s.homes & CLOCKS_DONE) && (s.homes & SHADES_DONE) && (s.homes & TOAST_DONE) && valid(p);
     if (!strcmp(name, "anotherdawn")) // The end of one journey, and then the first morning of the next
-        return s.area == WINDMERE && !s.gold && !s.table && !s.city && s.again == p->again && s.trunk == p->trunk && canWear(&s, DAWN_COAT) &&
+        return s.area == WINDMERE && !s.gold && !s.table && !s.city &&
+               s.guideChoice == GUIDE_PATHFINDER && s.guideChoice == p->guideChoice && s.again == p->again && s.trunk == p->trunk && canWear(&s, DAWN_COAT) &&
                s.again == (SECOND_DAWN | LAST_SHARED | LITTLE_CHAIR << KEEPSAKE_SHIFT | 1 << JOURNEY_SHIFT | FOUND_LIGHT | FOUND_LIGHT << 1) && valid(p);
     if (!strcmp(name, "meeting")) // From nine sharp pencils to a rope with no bow in it
         return s.area == FIELD && s.weapon == SWORD && s.gold == p->gold && s.xp == p->xp && s.table == p->table &&
@@ -904,7 +911,9 @@ bool verifyRun(const Game *g, const char *name) {
                (s.riverCase & (CASE_TOR | CASE_SEEN)) == (CASE_TOR | CASE_SEEN) &&
                !(s.riverCase & (CASE_STEP | CASE_SPAR | CASE_CART | CASE_SWEET)) &&
                s.minuteCase == p->minuteCase && completed(&s, Q_MINUTE) && !(s.minuteCase & SIGN_BY_NAME) &&
-               westGuest(&s) == 3 && (s.minuteCase & TOOK_TEA) && lastWatch(&s, p, true) &&
+               westGuest(&s) == 3 && (s.minuteCase & TOOK_TEA) && lastWatch(&s, p, true, home) &&
+               (s.deep & (READ_UNLIT | ENTERED_UNLIT | BEAT_BIG_DIM)) ==
+                   (home ? READ_UNLIT | ENTERED_UNLIT : 0) &&
                s.ashbank == p->ashbank && completed(&s,Q_ASHBANK) &&
                s.ashbank == (FOUND_ASHBANK | MET_WINNOW | MET_LINT | READ_CROWN | OVEN_COLD |
                              FOUND_CUT | MET_SENNET | BASKET_READY | COURAGE_ROAD | BREAD_RISEN |

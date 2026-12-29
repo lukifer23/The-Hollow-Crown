@@ -1268,6 +1268,35 @@ def gallery_trip(frames):
     assert [a for victim, a in evicted if victim == 150] == [41, 155], evicted
 
 
+def vault_budget(rows):
+    # Only the lift and vault detour after all 93 stories. Keep the
+    # original route's counts independent and the same four cache slots.
+    changes, depths, peaks = [], [0] * 3, [0] * 4
+    for row in rows:
+        area = int(row["render_area"])
+        if area in (41, 42, 44, 46, 137, 143, 147, 152, 153, 154):
+            if row["phase"] != "menu":
+                assert int(row["static_tris"]) and not int(row["gate_pending"])
+            if int(row["room_built"]) or int(row["room_hit"]):
+                changes.append((area, int(row["room_hit"])))
+            if area in (153, 44, 46):
+                depths[(153, 44, 46).index(area)] += row["page"] == ("120" if area == 153 else "2")
+            if area in (152, 153, 154):
+                for i, k in enumerate(("tris", "actor_tris", "calls", "room_bytes")):
+                    assert int(row[k]) <= (9400, 5500, 8, 208*1024)[i], (area, k, row[k])
+            elif area in (41, 42, 44, 46):
+                for i, k in enumerate(("tris", "actor_tris", "calls", "room_bytes")):
+                    peaks[i] = max(peaks[i], int(row[k]))
+        yield row
+    assert changes == [
+        (41, 0), (137, 0), (143, 0), (147, 0), (152, 0), (154, 0), (152, 1),
+        (153, 0), (154, 1), (154, 1), (152, 1), (147, 1), (143, 0), (137, 0),
+        (41, 0), (42, 0), (44, 0), (46, 0), (44, 1), (42, 1), (41, 1)], changes
+    assert all(n >= target for n, target in zip(depths, (30, 350, 145))), depths
+    assert all(0 < n <= cap for n, cap in zip(peaks, (25000, 8600, 12, 660*1024))), peaks
+    print("PASS foundry by lift, bell in Hushwater and all three rooms reused", depths, peaks)
+
+
 def room_journey(frames):
     builds=hits=drops=0
     evicted = []
@@ -1281,8 +1310,16 @@ def room_journey(frames):
         river = [area for victim, area in evicted if victim == 131]
         assert len(river) == 1 and river[0] in (132,133,134,135), river
         print("PASS Tallrain evicted for", river[0], "and restored once on the return from Farstep")
-        above = abbey_budget(ash_budget(supper_budget(sleeve_budget(rows, True)), True), True)
-        yield from winter_budget(relay_budget(works_budget(above, True), True), True)
+        return_trip = markers("build/odyssey-points.txt")["oneMoreVisit"]
+        seen = []
+        for late, part in groupby(rows, lambda row: int(row["frame"]) >= return_trip):
+            seen.append(late)
+            if late:
+                yield from vault_budget(part)
+            else:
+                above = abbey_budget(ash_budget(supper_budget(sleeve_budget(part, True)), True), True)
+                yield from winter_budget(relay_budget(works_budget(above, True), True), True)
+        assert seen == [False, True]
 
     for area,built,hit,drop in room_budget(to_the_tangle(), evicted):
         builds+=built
@@ -1330,13 +1367,15 @@ quiet_house = house_views + ("intoTheHouse engineersVault plumbWrong plumbTrue p
                              "aRoadInMyPocket silentFoundry oldClappers aCarriedNote bellLip "
                              "needleKit aSilverLine lastDrift twoHome twoStars threeStops bentIron "
                              "pitchOfTheBell gransCoat paperRunner aboveTheAsh sixPairs receiptDue "
-                             "twelveSocks").split()
+                             "twelveSocks silverEye cheaperLine foundersCrack carryANote tryAPip").split()
 red_house = house_views + ("malkaPoints armOfBrass useYourCuff restHere goldenValve guardTheWheel "
                            "brassCatch secondArm armOfGlass turnTheMirror fifthValve highGuard "
                            "reflectedHand upperCatch gloveOff beforeTheLamps nubOutside nubSky "
                            "lampsForNub watchAtRest thirdLamp mantelLamp aLongWick afterTheWatch allEightyTwo hollowForge aSafeRetreat emptyHand aSmallSpring "
                            "lanternRail aRingOfLight standFast twoBrightHands thinBoards secondWatch "
                            "winterGate beetleBoots orchardInWinter allEightyThree "
+                           "fourTurns fasterAnswer appleBranches restInTheShade soundTravels "
+                           "firstFireAgain pastTheLastPage unlitFromHere lightFromHere crystalLesson "
                            "bucketBill readTheRut aWheelAhead allEightyFour supperBill anotherDuck "
                            "billWest oneKnock placeRemembered underCanvas allEightyFive "
                            "loudNight allEightySix allEightySeven allEightyEight allEightyNine allNinety allNinetyOne allNinetyTwo allNinetyThree goodCups olwensDoor breakfastTin fourSmallSignatures returningPartner awayFromThePress twoByRight guardDuty catchOar lateCoat nextToCinder lookingBackHome coldHere lightHere "
@@ -2434,7 +2473,8 @@ def deep_budget(frames):
         assert all(int(r['tris']) < 40000 for r in inside)
         assert sum(int(r['upload_bytes'])>0 for r in inside) <= 6, area
 deep = capture(("knittedLid","hushwater","quietPans","darkLake","firstGlow","lakePatch","blueLake","letterRack","thePillow","lowSong",
-                "goldEye","newGap","letterFortyTwo","smallSign","unlitLine","dimlingHop","snufferPuff","bigDim","smallDim","darkNiche"),
+                "goldEye","newGap","letterFortyTwo","smallSign","unlitLine","dimlingHop","snufferPuff","bigDim","smallDim","darkNiche",
+                "wholeRim","lastGlimmer","stillLit","oneSpark","darkAtLast"),
                width=low_width, route="build/underdeep.txt", index="build/underdeep-points.txt", verify=True,
                metrics=deep_budget)
 aqua = lambda r,g,b:g>150 and b>140 and g>r+35
@@ -2450,6 +2490,15 @@ least(deep,"bigDim",(150,60,440,320),lambda r,g,b:b>140 and b>g+40 and r>80,9000
 least(deep,"smallSign",(185,220,250,280),lambda r,g,b:r>120 and r>g+55 and r>b+55,500)
 least(deep,"smallDim",(300,150,640,330),lambda r,g,b:b>120 and b>g+40,700)
 least(deep,"letterRack",(230,150,470,300),lambda r,g,b:r>215 and g>200 and b>170,3000)
+# Same crystal from two sides of the former blink cycle and the last
+# active beat. A dark crystal while enemies are still vulnerable is a
+# false warning even if each individual frame repeats perfectly.
+lit_crystal = lambda r,g,b: g > 170 and b > 155 and g > r + 20
+near_stones = (209, 192, 359, 327)
+for name in ("wholeRim", "lastGlimmer", "stillLit", "oneSpark"):
+    least(deep, name, near_stones, lit_crystal, 1700)
+assert pixels_in(deep["darkAtLast"], near_stones, lit_crystal) < 70
+print("PASS Unlit Rooms, light through the last beat and darkness at rest")
 print("PASS quiet pans, a blue lake, one gold eye and a shadow the size of a cushion")
 
 # A beach made of old window, the sea in both of its places, and one small chair.
@@ -4471,6 +4520,29 @@ def check_watchfire(covered, red_rail):
     least(red_rail, "secondWatch", (442, 81, 585, 125), thread_ink, 185)
     least(red_rail, "allEightyThree", (72, 302, 379, 339), new_metal, 644)
     assert red_rail["allEightyThree"].tobytes() != red_rail["allEightyTwo"].tobytes()
+    # The vault left alone until all stories are finished. The clue
+    # changes when the warning is read. From outside the normal radius
+    # both the crystal and its pool need to become visible.
+    far_stones = (373, 151, 423, 238)
+    assert pixels_in(red_rail["unlitFromHere"], far_stones, lit_crystal) < 40
+    least(red_rail, "lightFromHere", far_stones, lit_crystal, 165)
+    metal = lambda r,g,b: r > 200 and g > 112 and g > b + 39
+    apple = lambda r,g,b: r > 167 and g < 106 and b < 103
+    tray = (48, 112, 252, 302)
+    least(covered, "silverEye", tray, lit_crystal, 370)
+    least(covered, "foundersCrack", tray, metal, 5900)
+    least(red_rail, "fourTurns", tray, metal, 5220)
+    least(red_rail, "appleBranches", tray, apple, 1060)
+    for views, pairs in ((covered, (("silverEye", "cheaperLine"), ("foundersCrack", "carryANote"))),
+                         (red_rail, (("fourTurns", "fasterAnswer"), ("appleBranches", "restInTheShade"),
+                                     ("soundTravels", "crystalLesson")))):
+        for a, b in pairs:
+            words = (307, 188, 594, 347)
+            assert views[a].crop(words).tobytes() != views[b].crop(words).tobytes()
+            for name in (a, b):
+                least(views, name, words, watch_ink, 1480)
+                least(views, name, (302, 359, 577, 397), lit_crystal, 340)
+    print("PASS four Watchfire tools, notes, and a distant crystal lit on the return")
     print("PASS the two watches, an extra passenger, a paper courier, the empty armor and 83 stories")
 
 

@@ -4,6 +4,8 @@ Use [the device table](TEKKO.md#what-each-unit-ran) for provenance. These are sc
 
 ## Comparable baselines
 
+[1.87 on the second Tekko](archive/releases/1.87.md#handhelds). Warmbrick frame 10,064 took 190.80 ms on the load table. Directory sync took 179.12 ms of the 186.69 ms write. The same revision at that point took 11.54 ms on 1.79. Compare the checkpoint across cards. Hearthvale contributed 1,157 of 1,470 late play intervals.
+
 [1.86 on the second Tekko](archive/releases/1.86.md#handhelds). The same Briar controls gave 144 then 157 gameplay intervals above 30 ms out of 19,970 on 1.85 and 1.86. The camera and visible actors changed. Across four routes the only interval over 60 ms was a Bellbough transition. Compare map construction there separately from sync and keep Hearthvale in the timing set.
 
 [1.85 on the second Tekko](archive/releases/1.85.md#handhelds). Recheck Foundry frame 709 across cards. A page save coincided with a 136.86 ms transition. Directory sync used 109.67 of the 126.03 ms write. Preserve the checkpoint, measure it separately from gameplay and compare with the other recorded storage tails. Briar’s two consecutive late frames and Hearthvale’s 641 intervals over 30 ms on these routes still need separate treatment.

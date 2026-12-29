@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [A note through the dark](gallery/note.md) | Four keepsakes, a Bell that lends a hand in the dark and a new morning. |
 | [The turning shell](gallery/whorl.md) | A fleet of paper, two chances to cool Whorl and a warning from the hedge. |
 | [The weight of a blow](gallery/fieldcraft.md) | From a first sword to a counter at the foundry and a spare roll with two very different marks. |
 | [Both ends of the lamp](gallery/bonds.md) | A whistle, nine tricks in motion, one very long pie and the Hare’s feint. |

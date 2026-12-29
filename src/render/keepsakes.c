@@ -193,6 +193,110 @@ static void caseLining(void) {
         }
     }
 }
+// Like the small versions on a shelf at home. Here the traveler can
+// turn the case over and see the work on the other side.
+static void needle(Face f, float t) {
+    V eyelet = pt(f, .29f, .47f, 0), tip = pt(f, .52f, .8f, 0);
+    limb(eyelet, pt(f, -.59f, -.57f, 0), .059f, .004f, 8, 0xb0dced);
+    for (int i = -1; i <= 1; i += 2) {
+        V wing = pt(f, .405f + i * .107f, .635f - i * .074f, 0);
+        limb(eyelet, wing, .041f, .032f, 6, 0xbce6ff);
+        limb(wing, tip, .032f, .04f, 6, 0xe4ffff);
+    }
+    // The thread goes through the eye, with a short end behind.
+    V last = pt(f, .39f, .63f, 0);
+    V loose = pt(f, .35f, .45f, -.24f);
+    limb(last, loose, .026f, .025f, 5, BRASS);
+    limb(loose, pt(f, .57f, .08f, -.31f), .025f, .011f, 5, HONEY);
+    for (int i = 0; i <= 28; i++) {
+        float a = i * .23f;
+        V next = pt(f, .39f - i * .026f + .267f * sinf(a),
+                    .62f - .032f * i - .094f * sinf(a * .56f),
+                    .19f + .17f * sinf(1.7f * t + a) * (i / 28.f));
+        limb(last, next, .024f, .024f, 5, i % 11 == 5 ? PEARL : HONEY);
+        last = next;
+    }
+    diamond(facing(last, .076f, 0), 0, 0, .69f, 1, PEARL);
+}
+
+static void spring(Face f) {
+    V last = pt(f, .46f, -.47f, 0);
+    limb(pt(f, -.11f, -.47f, 0), last, .071f, .056f, 6, TOFFEE);
+    // Wound from one length of copper with a silver mark at each turn.
+    // Share each cross-section between neighbors. Capped rods leave
+    // hairline gaps when the spring turns edge on.
+    V rings[2][8];
+    for (int i = 0; i <= 64; i++) {
+        float a = (i % 16) * PI / 8, x = cosf(a), d = sinf(a), y = -.47f + 1.045f * i / 64;
+        last = pt(f, .46f * x, y, .46f * d);
+        V *near = rings[i % 2], *far = rings[1 - i % 2];
+        for (int j = 0; j < 8; j++) {
+            float r = .46f + .056f * cosf(j * PI / 4);
+            near[j] = pt(f, r * x, y + .056f * sinf(j * PI / 4), r * d);
+        }
+        if (!i)
+            continue;
+        for (int j = 0; j < 8; j++) {
+            int k = (j + 1) % 8;
+            Color color = shade(i % 16 == 3 ? 0xeaffff : 0xff9146,
+                                .93f + .32f * sinf((j + .5f) * PI / 4) + .07f * d);
+            tri(far[j], near[j], near[k], color);
+            tri(far[j], near[k], far[k], color);
+        }
+    }
+    V bend = pt(f, .16f, .75f, 0);
+    limb(last, bend, .056f, .053f, 7, BRASS);
+    limb(bend, pt(f, -.15f, .62f, 0), .053f, .074f, 7, 0xd0f8ff);
+}
+
+static void lastBell(Face f) {
+    V shoulder = pt(f, 0, .42f, 0), skirt = pt(f, 0, -.28f, 0);
+    limb(skirt, shoulder, .46f, .28f, 16, 0xe88242);
+    limb(shoulder, pt(f, 0, .55f, 0), .28f, .14f, 16, BRASS);
+    limb(pt(f, 0, -.43f, 0), skirt, .61f, .46f, 16, HONEY);
+    limb(pt(f, 0, -.5f, 0), pt(f, 0, -.43f, 0), .63f, .61f, 16, BRASS);
+    limb(pt(f, 0, -.62f, 0), pt(f, 0, -.5f, 0), .077f, .149f, 8, HONEY);
+    for (int i = -1; i <= 1; i += 2) {
+        V grip = pt(f, i * .13f, .71f, 0);
+        limb(pt(f, i * .08f, .52f, 0), grip, .051f, .042f, 6, TOFFEE);
+        limb(grip, pt(f, 0, .84f, 0), .042f, .052f, 6, BRASS);
+    }
+    V lip = pt(f, -.14f, -.51f, .632f), chip = pt(f, -.131f, -.43f, .606f),
+      hook = pt(f, .049f, -.28f, .473f), kink = pt(f, -.075f, -.14f, .437f);
+    limb(lip, chip, .047f, .042f, 5, VELVET);
+    limb(chip, hook, .042f, .029f, 5, VELVET);
+    limb(hook, kink, .033f, .028f, 5, VELVET);
+    limb(kink, pt(f, .094f, .073f, .373f), .028f, .008f, 5, VELVET);
+    float turn = atan2f(f.sn, f.cs);
+    for (int i = 0; i < 10; i++) {
+        float angle = i * PI / 5;
+        V jewel = pt(f, .318f * sinf(angle), .26f, .318f * cosf(angle));
+        diamond(facing(jewel, .094f, angle + turn), 0, .21f, .8f, 1, HONEY);
+    }
+}
+
+static void orchardGate(Face f) {
+    V crown = pt(f, 0, .68f, 0);
+    limb(pt(f, -.51f, -.49f, 0), pt(f, .51f, -.49f, 0), .064f, .064f, 7, BRASS);
+    for (int i = -1; i <= 1; i += 2) {
+        V heel = pt(f, i * .48f, -.53f, 0), knee = pt(f, i * .57f, .12f, 0),
+          elbow = pt(f, i * .34f, .53f, 0), shoot = pt(f, i * .257f, .14f, .07f);
+        limb(heel, knee, .094f, .067f, 7, 0xf2853f);
+        limb(knee, elbow, .075f, .055f, 7, HONEY);
+        limb(elbow, crown, .069f, .048f, 7, 0xf2853f);
+        limb(knee, shoot, .051f, .032f, 6, BRASS);
+        limb(shoot, pt(f, i * .111f, .36f, .04f), .077f, .009f, 6, 0xc1f657);
+        limb(elbow, pt(f, i * .61f, .68f, 0), .078f, .006f, 6, JADE);
+        V stem = pt(f, i * .257f, -.051f, .071f), middle = pt(f, i * .257f, -.134f, .071f);
+        limb(shoot, stem, .028f, .024f, 5, HONEY);
+        limb(middle, stem, .153f, .1f, 9, 0xff6b4c);
+        limb(middle, pt(f, i * .257f, -.288f, .071f), .153f, .069f, 9, 0xe8433b);
+        diamond(facing(pt(f, i * .257f - .053f, -.128f, .211f), .046f, 0),
+                0, 0, .75f, 1, PEARL);
+    }
+    limb(crown, pt(f, 0, .87f, 0), .081f, .01f, 6, HONEY);
+}
+
 void keepsakePortrait(const Game *g) {
     float t = g->poseTime * DT;
     eye = (V){1.006f, 1.725f, -3.502f};
@@ -214,8 +318,16 @@ void keepsakePortrait(const Game *g) {
             leaf(face);
         else if (g->row == SNOW_SEAL)
             flake(face);
-        else
+        else if (g->row == FOX_SEAL)
             letter(face, g->p.skyInk);
+        else if (g->row == SILVER_THREAD)
+            needle(face, t);
+        else if (g->row == RETURN_COIL)
+            spring(face);
+        else if (g->row == VAULT_NOTE)
+            lastBell(face);
+        else
+            orchardGate(face);
         lit(first);
     }
     stats.actors++;
@@ -223,17 +335,31 @@ void keepsakePortrait(const Game *g) {
 
 void keepsakePanel(const Game *g) {
     static const char *names[KEEPS] = {"The hollow crown", "Rime's snowflake", "Wick's leaf",
-                                       "Fox's reply"};
-    static const int icons[KEEPS] = {I_CROWN, I_SPARK, I_LEAF, I_BOOK};
+                                       "Fox's reply", "Lamplighter's Needle", "Return spring",
+                                       "The Last Bell", "Orchard in Winter"};
+    static const int icons[KEEPS] = {I_CROWN, I_SPARK, I_LEAF, I_BOOK,
+                                     I_LAMP, I_HAMMER, I_BELL, I_BLOOM};
     const Save *p = &g->p;
     int k = g->row;
+    int n = 0, selected = 0;
+    int tray[KEEPS];
+    for (int i = 0; i < KEEPS; i++)
+        if (kept(p, i)) {
+            if (i == k)
+                selected = n;
+            tray[n++] = i;
+        }
     panel(24, 24, 592, 63);
     icon(42, 38, 36, I_BEZEL, TEAL);
     label(89, 36, 1, GOLD, "Keepsakes");
+    if (n > 4)
+        label(290, 43, 0, CREAM, "%d / %d", selected + 1, n);
     label(410, 43, 0, CREAM, "L1 / R1   Turn");
     panel(284, 96, 332, 363);
     label(-450, 110, 1, GOLD, "%s", names[k]);
-    if (k == GOLD_BAND && !g->hint)
+    if (k >= SILVER_THREAD)
+        label(306, 156, 0, TEAL, "%s", g->hint ? "How to use it" : "The Last Watchfire");
+    else if (k == GOLD_BAND && !g->hint)
         label(306, 156, 0, TEAL, "%d of 5 windows lit", p->firstFire + p->secondFire);
     else {
         const char *line = k == GOLD_BAND   ? "The ferryman's mark"
@@ -251,20 +377,24 @@ void keepsakePanel(const Game *g) {
         icon(302, 358, 25, I_LEAF, dye);
         label(335, 358, 0, dye, "%s", color == 1 ? "Pink wings" : "Green wings");
         label(306, 385, 0, CREAM, "Y   Change wing color");
-    } else
+    } else if (k >= SILVER_THREAD)
+        label(306, 365, 0, TEAL, "%s", g->hint ? "Y   Turn the note over" : "Y   How to use it");
+    else
         label(306, 365, 0, TEAL, "%s", questTitle(id));
     label(306, 412, 0, CREAM,
           completed(p, id) ? "A   Read story     B   Back" : "A   Read hint     B   Back");
-    int n = keepsakes(p);
     if (n < 2)
         return;
     panel(23, 394, 244, 65);
     label(33, 411, 0, GOLD, "<");
     label(238, 411, 0, GOLD, ">");
-    int x = 123 - (n - 1) * 23;
-    for (int i = 0; i < KEEPS; i++) {
-        if (!kept(p, i))
-            continue;
+    // Only earned objects take up a slot. Slide at the ends of the
+    // original four-place tray and keep the current object in sight.
+    int shown = n > 4 ? 4 : n;
+    int first = selected < shown ? 0 : selected - shown + 1;
+    int x = 123 - (shown - 1) * 23;
+    for (int j = first; j < first + shown; j++) {
+        int i = tray[j];
         if (i == k)
             rect(x + 1, 403, 40, 41, SELECTED, 255);
         icon(x + 5, 408, 31, icons[i], i == k ? GOLD : MUTED);

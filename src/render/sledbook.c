@@ -243,8 +243,8 @@ static void whiteRules(const Game *g) {
     label(78, 306, 0, CREAM, "Extra star   /   Bring the wren too.");
     const char *line = resume ? "A   Carry on from the last post."
                        : p->watchfire & NEEDLE_KEPT
-                           ? (thread ? "Thread ready   /   R puts the Needle away."
-                                     : "R   Take the Needle for one deep drift.")
+                           ? (thread ? "Thread ready   /   R1 puts the Needle away."
+                                     : "R1   Take the Needle for a cheaper crossing.")
                            : "First rescue   /   Lamplighter's Needle";
     label(35, 363, 0, GOLD, "%s", line);
     palaceKeys(resume ? "A  Resume      X  Marks      Y  Help      B  Leave"
@@ -268,7 +268,7 @@ static void whiteHelp(const Game *g) {
                   "more coal per step. The numbers do the sums. The wren weighs nothing.",
             36, 94, 565, CREAM);
         paragraph(g->p.watchfire & NEEDLE_KEPT
-                      ? "Take the Needle with R before a trip. Your first double line with riders "
+                      ? "Take the Needle with R1 before a trip. Your first double line with riders "
                         "costs as little as a plain road."
                       : "A stove gives up to seven. Passengers board when you reach them. X undoes "
                         "a step. B keeps your place.",
@@ -347,11 +347,13 @@ static void watchResult(const Game *g) {
                         : "One of the figures has a long silver needle in its sleeve. The other "
                           "has a little length of road.");
         paragraph(story, 37, 140, 565, CREAM);
+        if (!high || !red)
+            label(37, 239, 0, CREAM, "See your tools   /   Select, Skills, Y");
         label(37, 281, 0, TEAL, "%s",
               red ? (high                        ? "Malka can go home now."
                      : g->p.ashbank & BAKER_RING ? "Return spring   /   Faster reply on a parry."
                                                  : "Return spring   /   Fit the bakery ring.")
-                  : "Needle   /   R before the next sled trip.");
+                  : "Needle   /   R1 before the next sled trip.");
         label(37, 326, 0, GOLD, "%s",
               g->p.watchfire & APPLE_SHELTER  ? "There's a place to rest in Windmere."
               : g->p.watchfire & WINTER_FRAME ? "Take the frame to Windmere's pip."

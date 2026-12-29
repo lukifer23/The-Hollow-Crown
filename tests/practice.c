@@ -1,6 +1,7 @@
 #include "charge.h"
 #include "valvebeat.h"
 #include "room.h"
+#include <string.h>
 
 static void pushKey(Game *t, unsigned k) {
     palaceInput(t, (Cmd){.held = k, .hit = k});
@@ -319,7 +320,74 @@ static void postRoad(void) {
     assert(t.p.xp == 890 && t.p.gold == 61);
 }
 
+// Exercise the tray itself across gaps in either half, including the
+// full case. These are display inputs. The two walks earn their own
+// tools through the book, with and without the early keepsakes.
+static void toolsAndNotes(void) {
+    Game t;
+    for (unsigned mask = 0; mask < (1u << KEEPS); mask++) {
+        afterBreakfast(&t, false, SWORD, false);
+        t.p.ledger = mask & (1u << GOLD_BAND) ? KEYSTONE : 0;
+        t.p.firstFire = !!(mask & (1u << SNOW_SEAL));
+        t.p.secondFire = !!(mask & (1u << LEAF_SEAL));
+        t.p.skyInk = !!(mask & (1u << FOX_SEAL));
+        t.p.palace |= PLUMMET;
+        if (mask & (1u << SILVER_THREAD))
+            t.p.watchfire |= ROAD_CLEAR;
+        if (mask & (1u << RETURN_COIL))
+            t.p.watchfire |= FORGE_CLEAR;
+        if (mask & (1u << VAULT_NOTE))
+            t.p.watchfire |= BELL_KEPT;
+        if (mask & (1u << ORCHARD_GATE))
+            t.p.watchfire |= GUARD_CLEAR | WINTER_FRAME;
+        if (!validPractice(&t.p))
+            continue;
+        t.pin = SITE_PIN - PELLEN;
+        t.p.tracked = Q_BELL;
+        t.page = BOOK;
+        t.bookTab = SKILLS;
+        Save before = t.p;
+        openKeepsakes(&t);
+        if (!mask) {
+            assert(t.page == BOOK && !keepsakes(&t.p));
+            continue;
+        }
+        int first = t.row;
+        for (int d = 0; d < 2; d++) {
+            unsigned seen = 0;
+            for (int i = 0; i < keepsakes(&t.p); i++) {
+                assert(t.page == KEEPSAKES && t.row >= 0 && t.row < KEEPS);
+                unsigned bit = 1u << t.row;
+                assert((mask & bit) && !(seen & bit) && !t.hint);
+                seen |= bit;
+                if (t.row >= SILVER_THREAD) {
+                    const char *story = keepsakeStory(&t);
+                    keepsakeInput(&t, (Cmd){.hit = Y});
+                    assert(t.hint && *story && *keepsakeStory(&t) &&
+                           strcmp(story, keepsakeStory(&t)));
+                    keepsakeInput(&t, (Cmd){.hit = Y});
+                    assert(!t.hint && !strcmp(story, keepsakeStory(&t)));
+                    keepsakeInput(&t, (Cmd){.hit = A});
+                    assert(t.page == BOOK && t.row == Q_WATCHFIRE && t.bookTab == QUESTS &&
+                           t.hint == !completed(&t.p, Q_WATCHFIRE));
+                    t.bookTab = SKILLS;
+                    openKeepsakes(&t);
+                    for (int j = 0; j < i; j++)
+                        keepsakeInput(&t, (Cmd){.hit = d ? LEFT : RIGHT});
+                }
+                keepsakeInput(&t, (Cmd){.hit = d ? LEFT : RIGHT});
+            }
+            assert(t.row == first && seen == mask);
+        }
+        keepsakeInput(&t, (Cmd){.hit = B});
+        assert(t.page == BOOK && !t.hint && !t.spin && !t.save && t.pin == SITE_PIN - PELLEN);
+        assert(!memcmp(&before, &t.p, sizeof before));
+    }
+    puts("PASS full and sparse cases both ways, reversible notes, current tracking and map pin");
+}
+
 void practiceChecks(void) {
+    toolsAndNotes();
     fieldcraftChecks();
     everyRail();
     preparations();

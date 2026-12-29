@@ -1496,6 +1496,7 @@ void odysseyWalk(void) {
     resumeTrip();
     assert(verifyRun(&g, "beforeHome"));
     completeBook();
+    distantBell();
     lampsAtHome();
 }
 

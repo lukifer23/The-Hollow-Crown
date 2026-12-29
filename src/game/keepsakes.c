@@ -12,6 +12,14 @@ bool kept(const Save *p, int kind) {
         return p->secondFire;
     case FOX_SEAL:
         return p->skyInk;
+    case SILVER_THREAD:
+        return p->watchfire & NEEDLE_KEPT;
+    case RETURN_COIL:
+        return p->watchfire & FORGE_CLEAR;
+    case VAULT_NOTE:
+        return p->watchfire & BELL_KEPT;
+    case ORCHARD_GATE:
+        return p->watchfire & WINTER_FRAME;
     }
     return false;
 }
@@ -50,6 +58,8 @@ void openKeepsakes(Game *g) {
 
 int keepsakeLead(const Game *g) {
     const Save *p = &g->p;
+    if (g->row >= SILVER_THREAD)
+        return Q_WATCHFIRE;
     if (g->row == FOX_SEAL)
         return Q_PETALS;
     if (g->row == GOLD_BAND && g->hint) {
@@ -71,8 +81,78 @@ int keepsakeLead(const Game *g) {
     return g->row == SNOW_SEAL ? Q_SKY : Q_ROOTS;
 }
 
+// A memory on one side and a practical note on the other. These can
+// only be read after earning the tool. Keep display and use independent.
+static const char *watchGift(const Game *g) {
+    const Save *p = &g->p;
+    switch (g->row) {
+    case SILVER_THREAD:
+        if (!g->hint)
+            return p->watchfire & SOCKS_SENT
+                ? "Pellen's gran sewed it into a wooden coat. This little Needle has sent "
+                  "a letter through the ash and six pairs of socks up the road."
+                : p->watchfire & LETTER_LANDED
+                    ? "A little postmark followed the thread. Take the news to Pellen on "
+                      "the Grey Mile."
+                    : "A silver stitch in a wooden coat. Show the Needle to Pellen on the "
+                      "Grey Mile or try it at the night fire.";
+        return "Press R1 before a new sled trip. With a rider aboard, your first double "
+               "line costs as little as a plain road.";
+    case RETURN_COIL:
+        if (!g->hint)
+            return "It fell out of the empty cuff at the lower rail. Hold the ends together. "
+                   "Let one go. Mind your nose.";
+        if (!(p->ashbank & BAKER_RING))
+            return "Fit the copper ring on the bender by Lint in Ashbank. You can take it "
+                   "off there for free.";
+        if (!ovenRing(p, p->weapon))
+            return "Your ring is on. Take the sword or maul to use the spring. Try a "
+                   "well-timed guard.";
+        return "Catch a blow with L1 just as it lands. The spring lets you answer with X "
+               "sooner and keeps the opening longer.";
+    case VAULT_NOTE:
+        if (!g->hint)
+            return "They say the founder left that crack so the sound could get out. "
+                   "At the palace foundry, press A to wake the lift.";
+        if (p->deep & KNOWS_GLOW) {
+            if (!(p->deep & READ_UNLIT))
+                return "Look for the red sign in northeast Hushwater. Beyond it lies danger. "
+                       "Try Glow on a distant crystal.";
+            return "Past the gold line, aim at a dim crystal. Cast Glow with L1 + Y. "
+                   "The bell wakes it. Bright dots count down.";
+        }
+        return "At a practice rail, catch a blow just in time with L1. Without a bow you "
+               "can hit one distant catch.";
+    case ORCHARD_GATE:
+        if (!g->hint)
+            return "Malka's mother cut these branches from the orchard gates. In the First "
+                   "Furnace you put the pieces back together.";
+        if (p->watchfire & APPLE_SHELTER)
+            return "Your tree in Windmere is a place to rest. Up at the high rail, the "
+                   "frame helps roots hold between rings.";
+        if (p->school & APPLE_TREE)
+            return "Stand by your apple tree in Windmere. Press A to weave a shelter. "
+                   "The frame still works on the upper rail.";
+        if (!(p->school & BED_LESSON))
+            return "Find Cress in Osier. Learn Growing at her garden bed. Then look for "
+                   "an apple pip in Windmere.";
+        if (!(p->school & FOUND_PIP))
+            return "Look for the apple pip in Windmere. Press A to tuck it under a stone. "
+                   "It needs a little light.";
+        if (!(p->school & PAN_LESSON))
+            return "Visit Tuck at the mirrors in Hushwater. His trick with Glow can help "
+                   "your apple pip sprout.";
+        return "Beside the pip in Windmere, hold L1. Press Y for Glow, then click a stick "
+               "for Growing.";
+    default:
+        return "";
+    }
+}
+
 const char *keepsakeStory(const Game *g) {
     const Save *p = &g->p;
+    if (g->row >= SILVER_THREAD)
+        return watchGift(g);
     if (g->row == FOX_SEAL)
         return foxAnswer(p->skyInk);
     if (g->row == LEAF_SEAL) {
@@ -117,6 +197,11 @@ void keepsakeInput(Game *g, Cmd c) {
         g->page = BOOK;
         g->spin = 0;
         g->hint = !completed(&g->p, g->row);
+        g->sound = RUSTLE;
+        return;
+    }
+    if ((c.hit & Y) && g->row >= SILVER_THREAD) {
+        g->hint = !g->hint;
         g->sound = RUSTLE;
         return;
     }

@@ -64,6 +64,10 @@ Try one invitation on a normal walk. Leave room for a more interesting idea.
 
 For a report, keep the build, broad starting point, first attempt, specific obstacle, help offered and whether they chose to move on. Separate curiosity from confusion. Track reproduction, related findings, correction, regression, device check and voluntary retest separately in [open reports](KNOWN_ISSUES.md#open-travel-reports). Leave unidentified cases open.
 
+## A sound in the dark
+
+“Can you find a use for something you brought back?” After breakfast see which piece they remember and where they go to look. For someone who likes the Unlit Rooms, see how they tell when the light will run out. [Pictures for afterward](gallery/note.md). The player can stop at breakfast or walk past the mine. No unaided result yet.
+
 ## A little paper boat
 
 “Can you get that boat up to the flag?” Notice what they think happens on the very next button press. Do they look at the boat, the arrows or the words? Is a bump easy to undo? For someone who already enjoys a bout, “Can you catch him when he turns?” See if they notice the second opening or the room to step back. At the hedge, see what they make of a flag at the edge. [Look together afterward](gallery/whorl.md). Unaided play remains open.

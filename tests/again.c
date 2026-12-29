@@ -77,6 +77,7 @@ static void chooseAnother(int souvenir, bool frames) {
         mark("sameFace");
     press(A);
     assert(g.page == PLAY && g.p.again && valid(&g.p) && g.p.xp == 0 && !g.p.table);
+    assert(g.p.guideChoice == kept0.guideChoice);
 }
 static void firstUntouched(void) {
     Save now;
@@ -140,10 +141,18 @@ static void remember(int i, const char *word, const char *frame) {
 }
 void dawnWalk(void) {
     press(START);
+    press(SHOT);
+    press(SHOT);
+    assert(g.page == MY_GUIDE && !g.guideRow);
+    press(UP);
+    press(A);
+    assert(g.page == MY_TRIP && g.p.guideChoice == GUIDE_HAND);
+    press(B);
     press(UP);
     press(A);
     assert(g.page == TITLE);
     chooseAnother(LITTLE_CHAIR, true);
+    assert(kept0.guideChoice == GUIDE_HAND && g.p.guideChoice == GUIDE_HAND);
     assert(broughtCoat(&g.p, DAWN_COAT) && g.p.outfit == DAWN_COAT && souvenirOf(&g.p) == LITTLE_CHAIR);
     const Site *l = sites + DAWN_LIGHT;
     trailTo(l->x - .8f, l->z - 3.4f);
@@ -152,6 +161,18 @@ void dawnWalk(void) {
     mark("littleLight");
     remember(0, "learning them", "rememberThis");
     resumeTrip();
+    assert(g.p.guideChoice == GUIDE_HAND);
+    // Change only the new journey. The original still has Helping Hand.
+    press(START);
+    press(SHOT);
+    press(SHOT);
+    assert(g.page == MY_GUIDE && g.guideRow == GUIDE_HAND);
+    press(UP);
+    press(A);
+    press(B);
+    press(B);
+    assert(g.page == PLAY && g.p.guideChoice == GUIDE_PATHFINDER);
+    firstUntouched();
     Site pip = liveSite(&g, PIP);
     trailTo(pip.x + .4f, pip.z - 1.5f);
     greetReader(PIP, NULL);
@@ -170,6 +191,7 @@ void dawnWalk(void) {
     assert(g.page == PLAY);
     remember(1, "quiet bit", "windmereLight");
     resumeTrip();
+    assert(g.p.guideChoice == GUIDE_PATHFINDER);
     // And the first journey is exactly where it was left.
     firstUntouched();
     assert(g.p.again == (SECOND_DAWN | LAST_SHARED | LITTLE_CHAIR << KEEPSAKE_SHIFT | 1 << JOURNEY_SHIFT | FOUND_LIGHT | FOUND_LIGHT << 1));
@@ -236,6 +258,10 @@ void bothJourneys(bool share) {
     assert(g.p.xp == xp + 100);
     resumeTrip();
     firstUntouched();
+    assert((g.p.watchfire & BELL_KEPT) && (g.p.palace & PLUMMET));
+    assert((g.p.deep & (READ_UNLIT | ENTERED_UNLIT | BEAT_BIG_DIM)) ==
+           (READ_UNLIT | ENTERED_UNLIT));
+    assert((g.p.again & SAT_DOWN) && g.p.xp == xp + 100 && canWear(&g.p, STORY_COAT));
     assert(journeyDone(&g.p) && !(g.p.again & (share ? LAST_RETURNED : LAST_SHARED)));
     printf("PASS two whole journeys, one after %s, and the first slot byte for byte the same\n", share ? "sharing" : "giving back");
 }
@@ -245,6 +271,7 @@ static void packing(void) {
     for (int share = 0; share < 2; share++)
         for (int keep = 0; keep < SOUVENIRS; keep++) {
             Save old = done(share);
+            old.guideChoice = (share * SOUVENIRS + keep) % GUIDE_CHOICES;
             if (keep == 2) {
                 upTheTower(&old);
                 old.palace |= PLATE_STEP | PLUMMET;
@@ -256,6 +283,7 @@ static void packing(void) {
                 assert(valid(&old));
             }
             Save was = old, now = dawnAgain(&old, keep), disk;
+            assert(now.guideChoice == old.guideChoice);
             assert(!now.palace && !now.watchfire && !now.whiteTrip && !now.lastTrip);
             assert(!now.postscript && !now.turn && !now.roadLamps);
             assert(!memcmp(&old, &was, sizeof old) && valid(&now));
@@ -267,6 +295,7 @@ static void packing(void) {
             plain.stitching = (Tailoring){0};
             memset(plain.name, 0, sizeof plain.name);
             plain.again = plain.trunk = 0;
+            plain.guideChoice = USE_HANDHELD;
             assert(!memcmp(&plain, &(Save){.z = -27, .hp = 100, .tea = 2}, sizeof plain));
             assert(now.coat == 3 && now.hair == 2 && now.skin == 4 && now.style == 2 && now.features == 1 && now.stitching.sign == SIGN_WING);
             for (int i = 0; i < noutfits; i++)

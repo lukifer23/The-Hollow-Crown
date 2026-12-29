@@ -4073,7 +4073,11 @@ const char *foxAnswer(int ink);
 int wingInk(const Save *p);
 void turnWing(Game *g);
 const char *firstLightStory(const Save *p);
-enum { GOLD_BAND, SNOW_SEAL, LEAF_SEAL, FOX_SEAL, KEEPS };
+// Case positions belong to the book. Only the original deeds are saved.
+enum {
+    GOLD_BAND, SNOW_SEAL, LEAF_SEAL, FOX_SEAL,
+    SILVER_THREAD, RETURN_COIL, VAULT_NOTE, ORCHARD_GATE, KEEPS
+};
 bool kept(const Save *p, int kind);
 int keepsakes(const Save *p);
 int keepsakeLead(const Game *g);

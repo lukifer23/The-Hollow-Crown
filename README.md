@@ -20,6 +20,8 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.87 · The Hero’s Journey.** Take a keepsake off the shelf, turn it over and try an old spell in the dark. [A note through the dark](docs/gallery/note.md)
+
 **1.86 · The Hero’s Journey.** Whorl will give you two chances to catch him on the turn. Prefer a quiet afternoon? Sail a paper boat up the same current. [The turning shell](docs/gallery/whorl.md)
 
 **1.85 · The Hero’s Journey.** How much of that hit came from the sword? [Look inside your kit](docs/guide/fieldcraft.md) and turn a heavy block, a close roll, a patch of light or a garden bed to your advantage. [The weight of a blow](docs/gallery/fieldcraft.md)

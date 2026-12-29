@@ -53,6 +53,9 @@ Save dawnAgain(const Save *p, int souvenir) {
     q.style = p->style;
     q.features = p->features;
     q.stitching = p->stitching;
+    // Bring the reading preference, never the old destination. Zero
+    // keeps following this handheld and each slot can change separately.
+    q.guideChoice = p->guideChoice;
     q.outfit = p->outfit;
     q.finery = p->finery; // They were saved up for
     q.dressed = p->dressed;

@@ -1,5 +1,7 @@
 [Current page](../TRAVELERS_GUIDE.md) · [Contents](README.md) · [Previous](frontier.md) · [Next](caravan.md)
 
+**[Another Dawn](#another-dawn)** · [See the current list of what comes along](../shots/note/whatComesAlong.png). Your new traveler starts with the same choice of guide. Change it whenever you like. The first traveler keeps their own choice.
+
 <!-- retained text begins -->
 ## The Last Meeting
 

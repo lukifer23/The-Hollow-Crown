@@ -224,7 +224,7 @@ static void dawnPage(const Game *g) {
     int coats = coatsPacked(p), y = 66;
     label(34, y, 0, TEAL, "Comes along");
     snprintf(line, sizeof line, "%d %s, tricks and all", coats, coats == 1 ? "coat" : "coats");
-    const char *const along[] = {"Your name, face and colors", line, "One thing to keep"};
+    const char *const along[] = {"Your name, face and colors", line, "Guide setting and one gift"};
     for (int i = 0; i < COUNT(along); i++) {
         icon(36, y + 25 + 24 * i, 18, I_CHECK, TEAL);
         label(62, y + 23 + 24 * i, 0, CREAM, "%s", along[i]);

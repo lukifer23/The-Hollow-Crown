@@ -126,6 +126,19 @@ static void sledTrip(bool high) {
 static void foundry(void) {
     visitPost(LOWER_OUT, -WINTER_COURT, false);
     visitPost(PLUMB_CHAIN, -PLUMB_CELLAR, false);
+    if (!(g.p.palace & PLUMMET)) {
+        visitPost(HANG_WEIGHT, TAKE_PLUMB, false);
+        press(Y);
+        mark("firstFireAgain");
+        for (int i = 0; i < 3; i++) {
+            press(A);
+            if (g.page == PLAY)
+                break;
+            assert(g.palace.result);
+            press(RIGHT);
+        }
+        assert(g.page == PLAY && (g.p.palace & PLUMMET));
+    }
     visitPost(HANG_WEIGHT, BELL_FOUNDRY, false);
     mark("silentFoundry");
     press(Y);
@@ -153,6 +166,78 @@ static void foundry(void) {
     mark("bellLip");
     press(A);
     assert(g.page == PLAY && g.p.area == LOWER_GEAR);
+}
+
+static void bellNote(bool read) {
+    int chosen = g.p.tracked;
+    press(SELECT);
+    press(RIGHT);
+    press(RIGHT);
+    press(Y);
+    assert(g.page == KEEPSAKES && keepsakes(&g.p) == 7);
+    press(LEFT);
+    press(LEFT);
+    assert(g.row == VAULT_NOTE && !g.hint);
+    press(Y);
+    assert(g.hint && strstr(keepsakeStory(&g), "Glow"));
+    assert(strstr(keepsakeStory(&g), read ? "L1 + Y" : "red sign"));
+    mark(read ? "crystalLesson" : "soundTravels");
+    press(B);
+    press(B);
+    assert(g.page == PLAY && g.p.tracked == chosen);
+}
+
+// After the final story this traveler has Tuck's spell, both rail
+// marks and no plummet. Go back for both tools left in the vault.
+// Return to Hearthvale without claiming a single chest or fighting for it.
+void distantBell(void) {
+    assert(g.p.area == FIELD && (g.p.deep & KNOWS_GLOW) && !(g.p.deep & READ_UNLIT) &&
+           !(g.p.palace & PLUMMET) && !(g.p.watchfire & BELL_KEPT));
+    mark("oneMoreVisit");
+    unsigned terms = g.p.palace, before = g.p.watchfire;
+    int chosen = g.p.tracked, gold = g.p.gold, xp = g.p.xp;
+    ringFor(MAP_EMBER);
+    visitPost(WHITE_ARCH, -ASHBANK, false);
+    visitPost(KILN_GATE, -KILN_YARD, false);
+    visitPost(IRON_STAIR, -FIRST_FURNACE, false);
+    visitPost(WEST_FLUE, -WINTER_COURT, false);
+    visitPost(COURT_RISE, -LOWER_GEAR, false);
+    foundry();
+    resumeTrip();
+    assert(g.p.watchfire == (before | BELL_KEPT));
+    bellNote(false);
+    visitPost(LOWER_OUT, -WINTER_COURT, false);
+    visitPost(FLUE_OUT, -FIRST_FURNACE, false);
+    visitPost(WORKS_STAIR, -KILN_YARD, false);
+    visitPost(YARD_LANE, -ASHBANK, false);
+    visitPost(ASH_OUT, -EMBERFALL, false);
+    travelTo(UNLIT_GATE);
+    signSays(UNLIT_GATE, "never need to go in", "pastTheLastPage");
+    press(A);
+    assert(g.p.area == UNLIT_ROOMS && !inDanger(&g.p));
+    bellNote(true);
+    trailTo(0, -5.5f);
+    look(9.4f, -2, .08f);
+    assert(inDanger(&g.p) && !g.waker[1] && !inLight(&g, 9.4f, -2));
+    mark("unlitFromHere");
+    cmd((Cmd){.held = L, .hit = L});
+    cmd((Cmd){.held = L | Y, .hit = Y});
+    pauseSteps(24);
+    assert(g.fight.glow && g.waker[1] > 0 && inLight(&g, 9.4f, -2) &&
+           dist(g.p.x - 9.4f, g.p.z + 2) > GLOW_REACH);
+    assert(g.notice && strstr(g.msg, "Crystal lit") && strstr(g.msg, "dazzled"));
+    mark("lightFromHere");
+    travelTo(UNLIT_OUT);
+    use(UNLIT_OUT);
+    assert(g.p.area == UNDERDEEP && !inLight(&g, 9.4f, -2));
+    travelTo(MINE_UP);
+    use(MINE_UP);
+    ringFor(MAP_VALE);
+    resumeTrip();
+    assert(g.p.area == FIELD && g.p.tracked == chosen && g.p.xp == xp && g.p.gold == gold &&
+           g.p.palace == (terms | DOWN_PLUMB | PLUMMET) && g.p.watchfire == (before | BELL_KEPT));
+    mark("homeFromTheVault");
+    puts("PASS the Last Bell, from the palace to the Unlit Rooms and back home after all 93 stories");
 }
 
 static void emptySuit(bool high) {
@@ -296,6 +381,48 @@ static void frameWalk(bool old) {
     resumeTrip();
 }
 
+// Both visits start outdoors on the walk back. Use the same bag as
+// a new traveler. No gifts are put in it by the test.
+static void toolsInTheCase(bool old) {
+    int pin = g.pin, xp = g.p.xp;
+    unsigned goods = g.p.watchfire;
+    press(SELECT);
+    press(RIGHT);
+    press(RIGHT);
+    assert(g.page == BOOK && g.bookTab == SKILLS);
+    press(Y);
+    assert(g.page == KEEPSAKES);
+    int seen = 0, begin = g.row;
+    do {
+        assert(kept(&g.p, g.row) && !g.hint && g.spin == 0);
+        int k = g.row;
+        if (k >= SILVER_THREAD) {
+            assert(keepsakeLead(&g) == Q_WATCHFIRE);
+            const char *story = keepsakeStory(&g);
+            if (k != ORCHARD_GATE || old)
+                mark(k == SILVER_THREAD ? "silverEye" : k == RETURN_COIL ? "fourTurns"
+                     : k == VAULT_NOTE ? "foundersCrack" : "appleBranches");
+            press(Y);
+            assert(g.page == KEEPSAKES && g.hint && g.row == k && keepsakeStory(&g) != story);
+            for (int i = 0; i < 22; i++)
+                cmd((Cmd){.held = R});
+            assert(g.spin > .7f);
+            mark(k == SILVER_THREAD ? "cheaperLine" : k == RETURN_COIL ? "fasterAnswer"
+                 : k == VAULT_NOTE ? "carryANote" : old ? "restInTheShade" : "tryAPip");
+        }
+        press(RIGHT);
+        assert(++seen <= KEEPS);
+    } while (g.row != begin);
+    assert(seen == keepsakes(&g.p));
+    press(LEFT);
+    assert(g.row == ORCHARD_GATE && !g.hint && g.spin == 0);
+    press(A);
+    assert(g.page == BOOK && g.bookTab == QUESTS && g.row == Q_WATCHFIRE && !g.hint);
+    press(B);
+    assert(g.page == PLAY && g.p.tracked == Q_WATCHFIRE && g.pin == pin &&
+           g.p.xp == xp && g.p.watchfire == goods && valid(&g.p));
+}
+
 void practiceWalk(bool old) {
     assert(g.p.area == FIELD && g.page == PLAY && completed(&g.p, Q_WINTER));
     Save before = g.p;
@@ -324,5 +451,6 @@ void practiceWalk(bool old) {
     assert(g.p.school == before.school && g.p.furnace == before.furnace);
     assert(g.p.area == FIELD && g.p.gold == before.gold && g.p.xp == before.xp + 145);
     assert(g.p.tracked == Q_WATCHFIRE);
+    toolsInTheCase(old);
     printf("Practice %x, gold %d XP %d\n", g.p.watchfire, g.p.gold, g.p.xp);
 }

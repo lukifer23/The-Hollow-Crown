@@ -570,7 +570,9 @@ void unlitScene(const Game *g) {
     for (int i = 0; i < WAKERS; i++) {
         float x = wakers[i].x, z = wakers[i].z;
         int left = g->waker[i];
-        bool on = left > 0 && (left > 80 || (g->poseTime / 8) % 2);
+        // The whole pool stays useful through the last beat. Count
+        // down the rim instead of flashing the floor on and off.
+        bool on = left > 0;
         if (!inView(x, z, WAKER_REACH + 1))
             continue;
         first = nv;
@@ -583,11 +585,14 @@ void unlitScene(const Game *g) {
         if (left >= 0) // Asleep ones still have a glimmer. That's how you find them.
             aglow(first);
         if (on) {
-            glowPool(UNLIT_ROOMS, x, z, WAKER_REACH, 170, 0x9ff0e8);
+            int rim = (22 * left + AWAKE_TICKS - 1) / AWAKE_TICKS;
+            int light = left >= 80 ? 170 : 58 + 112 * left / 80;
+            glowPool(UNLIT_ROOMS, x, z, WAKER_REACH, light, 0x9ff0e8);
             first = nv;
             for (int j = 0; j < 22; j++) {
                 float a = j * PI / 11, r = WAKER_REACH * .96f;
-                taper(x + r * sinf(a), .03f, z + r * cosf(a), .035f, .005f, .16f, 4, 0xbdf6ee);
+                taper(x + r * sinf(a), .03f, z + r * cosf(a), j < rim ? .056f : .035f,
+                      .005f, j < rim ? .24f : .064f, 4, j < rim ? 0xbdf6ee : 0x598499);
             }
             aglow(first);
         } else if (!left)

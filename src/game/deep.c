@@ -142,10 +142,14 @@ const Task *deepTask(const Save *p, int quest) {
 }
 const char *deepHint(const Game *g, int quest) {
     const Save *p = &g->p;
-    if (p->area == UNLIT_ROOMS)
+    if (p->area == UNLIT_ROOMS) {
+        if ((p->watchfire & BELL_KEPT) && (p->deep & KNOWS_GLOW) && inDanger(p) && !g->fight.glow)
+            return "Face a dim crystal. Use Glow (L1 + Y) to wake it with the Last Bell. "
+                   "Shadows are solid in light. Leave to the south.";
         return p->deep & BEAT_BIG_DIM
                    ? "It has its own lamp now. The way out is at the south end."
                    : "Shadows are only solid in the light. Use Glow, or walk up to a crystal and stay close to it. Going home is allowed.";
+    }
     int site = deepTask(p, quest)->site;
     return site == DEEP_UP       ? "The way up is at the south end of Hushwater, behind Nod."
            : site == PILLOW_OUT  ? "The curtain is at the south end of the Pillow."
@@ -605,6 +609,38 @@ bool askGlow(Game *g, Cmd *c) {
     g->fight.askGlow = true;
     return true;
 }
+// Ring one glimmering crystal in the camera's direction. The weapon
+// can turn to follow a dimling as the spell winds up. Keep the aim the
+// player chose. The last step belongs to the crystal's own base.
+static bool carryLight(Game *g) {
+    const Save *p = &g->p;
+    if (p->area != UNLIT_ROOMS || !(p->watchfire & BELL_KEPT) || !inDanger(p))
+        return false;
+    float x = sinf(p->yaw), z = cosf(p->yaw), best = 0;
+    int lit = -1;
+    for (int i = 0; i < WAKERS; i++) {
+        if (g->waker[i]) // No topping up and no waking it during a nap.
+            continue;
+        float dx = wakers[i].x - p->x, dz = wakers[i].z - p->z, d = dist(dx, dz);
+        if (d < 2.1f || d > 12)
+            continue;
+        float aim = (dx * x + dz * z) / d;
+        if (aim < .91f || aim <= best)
+            continue;
+        float edge = 1 - .65f / d;
+        if (missileLine(p->area, p->x, p->z, p->x + dx * edge, p->z + dz * edge)) {
+            lit = i;
+            best = aim;
+        }
+    }
+    if (lit < 0)
+        return false;
+    g->waker[lit] = AWAKE_TICKS;
+    g->sound = CHIME;
+    impact(g, wakers[lit].x, wakers[lit].z, 1.33f, 0xffdd8b, 2);
+    return true;
+}
+
 void glowSpell(Game *g) {
     const Save *p = &g->p;
     int dazzled = 0;
@@ -637,10 +673,13 @@ void glowSpell(Game *g) {
         g->fight.conflict = 180;
         train(g, SORCERY, 2);
     }
+    bool carried = carryLight(g);
     if (!g->notice && g->fight.conflict && g->fight.lampGuard)
         note(g, "L1 in the light   /   Turn one blow");
     else if (dazzled && !g->notice)
-        note(g, "Dazzled!   /   Now's your chance");
+        note(g, carried ? "Crystal lit!   /   Foes dazzled" : "Dazzled!   /   Now's your chance");
+    else if (carried && !g->notice)
+        note(g, "The Last Bell wakes a crystal");
 }
 int deepBlow(Game *g, int n, int amount) {
     const Enemy *e = g->enemy + n;

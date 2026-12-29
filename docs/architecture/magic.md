@@ -2,6 +2,12 @@
 
 [Code map](../ARCHITECTURE.md) · [How to play](../guide/millrace.md) · [Progression](progression.md) · [Costs and ownership](../roadmap/equipment.md)
 
+## A second use for the Bell
+
+[Watchfire](../../src/game/keepsakes.c) supplies four earned identities. Reuse the saved rescue, lower bout, Bell and frame facts. Build both sides of each note on demand. Y changes the page in hand. Opening a story leaves the saved track and map pin alone. The same awards still work while on display.
+
+[carryLight](../../src/game/deep.c) runs on a paid Glow only. Require the Bell and a position inside the dangerous part of the Unlit Rooms. From 2.1 through 12 paces, pick the best camera dot of at least 0.91 among clear dormant crystals. A line stops just short of the solid base. Ignore a charging or resting crystal. The ordinary contact and bow routes still work without a Bell. [Rendering](../../src/render/deep.c) reads the same signed timer as damage. Let the ring shrink and the light dim without blinking the whole pool off. [Contact, cost and cover tests](../../tests/deep.c) · [Held and moving views](../gallery/note.md)
+
 ## Knowing, doing and keeping
 
 [Joss](../../src/game/frostwork.c) teaches Frost at the existing tub. [Tuck](../../src/game/deep.c) teaches Glow. Use the existing flags even on a traveler who learned years ago. The notice needs access to Osier and Glow. [Cress](../../src/game/nursery.c) opens three independent practical lessons. Growing starts at her bed. Keep the original ice crossings, oddities, enemies, teachers and controls available before a visit.

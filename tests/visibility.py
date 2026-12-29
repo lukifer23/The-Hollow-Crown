@@ -66,7 +66,7 @@ compare("riverjobs", "goodEvening foundSpoon spoonFollows spoonHome".split())
 compare("emberfall", ("warmDoor emberfall forgeLit standingBridge skySeam levelBridge breathingWall tooth workLine clinkerRoll hufferPuff "
                       "colossus bigSitDown outByTheLamp backToSit").split())
 compare("underdeep", ("knittedLid hushwater darkLake firstGlow blueLake thePillow newGap unlitLine dimlingHop wakerAwake snufferPuff "
-                      "bigDim smallDim").split())
+                      "bigDim smallDim wholeRim lastGlimmer stillLit oneSpark darkAtLast").split())
 compare("glasscoast", ("glassCoast patientGull tideTurning lowTide caveMouth tideCaves doorRaft starDoor observatory turnedMirror sixChairs "
                        "lookLine bottlerSkid glimmer tallMirror calmMirror learnStill learnBrave learnKind returnCoin wiseRock").split())
 compare("kingsrest", ("kingsRestQuay quayCat posy warmPipe cityClock palaceDoor palaceHall palaceClerk theVoice sunLoft bigRing sunComesIn curtainDown "
@@ -74,7 +74,7 @@ compare("kingsrest", ("kingsRestQuay quayCat posy warmPipe cityClock palaceDoor 
 compare("meeting", ("doorByTheCurtain roundRoom winterLine snowling flurry badWinter snowdrops rimeOnTheQuay sedgeInTown yaraInTown marramInTown nodInTown "
                     "ondraInTown muddledTable hollowKing itsWarm sunStore daylightInTheSquare untiedRope chairsOutside "
                     "finaleDawn finaleMeanwhile homeBookmark homeHours homeMeanwhile").split())
-compare("anotherdawn", "littleLight rememberThis windmereLight".split())
+compare("anotherdawn", "whatComesAlong setOff littleLight rememberThis windmereLight".split())
 compare("midwinter", "meetQuoits meetBodge aimHere mindYourThumb".split())
 compare("eightdoors", ("fromTheBakery theFourthWindow fromTheBindery tailByTheRoad helloWick theHiddenCity "
                        "whiteWindmill sockMill crumbBakery luteMaker raincoatRow bookbinder threeBuckets knockHouse "
@@ -256,7 +256,8 @@ compare("warmbrick", ("ridgeBeyond whiteGutters breadStory townPipes beforeTheBe
                     "intoTheHouse insideWinter theFloorAbove engineersVault flueWithFour "
                     "courtInBalance redOrBlue crewBench singingLinen overTheCourt "
                     "keyUnderWool afterTheKey backToBread ordinaryMorning streetWatch brickCart warmSock lastBrick "
-                    "dayOff paperRunner aboveTheAsh receiptDue pitchOfTheBell twelveSocks").split())
+                    "dayOff paperRunner aboveTheAsh receiptDue pitchOfTheBell twelveSocks "
+                    "aRoadInMyPocket bellLip silverEye cheaperLine foundersCrack carryANote").split())
 
 def check(route, names, folder=None):
     args = dict(route=f"build/{route}.txt", index=f"build/{route}-points.txt")

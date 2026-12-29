@@ -8,6 +8,7 @@ void practiceChecks(void);
 void fieldcraftChecks(void);
 void palaceWalk(bool old);
 void practiceWalk(bool old);
+void distantBell(void);
 void wheelChecks(void);
 void settingChecks(void);
 void wheelWalk(bool old);

@@ -31,6 +31,7 @@ static void farLatches(const Game *g) {
         paragraph("A crack across the lip, like a road on a map. Guard at the last moment to "
                   "keep one blow. X rings a distant catch at the rail.",
                   35, 252, 565, CREAM);
+        label(35, 365, 0, TEAL, "See the bell   /   Select, Skills, Y");
         palaceKeys(w->result == 3 && w->age <= 24
                        ? "The lift answers..."
                        : "A   Lift to lower gear     Y   Ledger     B   Leave");
@@ -94,6 +95,7 @@ static void branchFrame(const Game *g) {
         const char *home = g->p.watchfire & APPLE_SHELTER ? "Rest by the apple tree in Windmere."
                            : g->p.school & APPLE_TREE     ? "A   Shelter the tree in Windmere."
                                                           : "Cress knows where to plant a pip.";
+        label(-320, 277, 0, CREAM, "See the frame   /   Select, Skills, Y");
         label(-320, 336, 0, TEAL, "%s", home);
         palaceKeys("Y   Malka's note      A   Leave");
         return;

@@ -31,10 +31,14 @@ Each lower lesson gives **55 XP** the first time. Each upper lesson gives **90 X
 
 | What you did | What to try |
 | --- | --- |
-| Brought both watchers home | Press **R** before the first move of a trip to take the **Lamplighter’s Needle**. Your first double line with people aboard costs as little as an ordinary road. |
+| Brought both watchers home | Press **R1** before the first move of a trip to take the **Lamplighter’s Needle**. Your first double line with people aboard costs as little as an ordinary road. |
 | Beat the lower armor | Fit the [bakery’s copper ring](ashbank.md) to a blade or maul. The **return spring** lets you strike sooner after a well-timed guard. |
 | Finished either lower lesson | Go below the palace court. Pick up the plummet if you left it. Read the foundry ledger with **Y**. Carry a note from a clapper to a latch with **A**. **X** empties your hand. The **Last Bell** can wake the lift. At a rail, time a guard well and you can hit a distant catch once without a bow. |
 | Finished either upper lesson | Find the jig in the First Furnace. **Y** opens Malka’s note. Choose a branch with **Up / Down**, turn with **Left / Right** and join with **A** when all three marks meet. **The Orchard in Winter** helps roots hold between the upper rings. Take the frame to the apple tree in Windmere and press **A** to make a resting place. Cress can help you grow the tree. |
+
+**Select → Skills → Y** opens your keepsakes. Turn one with **L1 / R1**. On a Watchfire piece, **Y** flips the memory over. The note on the back changes as you try things. **A** reads the story. Your pin stays put.
+
+**Another use for the Last Bell** · Bring it to the Unlit Rooms once you know Glow. Beyond the gold line, look straight at a dim crystal a few steps away. With a weapon ready, hold **L1** and press **Y**. Light the ground under a dimling to soften its hide. Watch the sparks round the rim. When the last one goes, move to another crystal or wait for this one to wake up. [See the spell in action](../gallery/note.md#one-spark).
 
 At the cottage you can put your treasures on display and still use them.
 

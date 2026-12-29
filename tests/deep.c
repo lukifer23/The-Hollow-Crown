@@ -1,5 +1,6 @@
 #include "conversations.h"
 #include "pilot.h"
+#include "charge.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -225,6 +226,24 @@ void unlitWalk(void) {
     lookAt(-2.6f, 18.6f, "smallDim");
     hears(SMALL_DIM, "half as long again", NULL);
     assert(g.p.deep & SPARE_LIGHT);
+    // Stay beside a crystal on the way out. Check both halves of the
+    // old blink cycle, then the actual expiry and its first dozing beat.
+    trailTo(-3.6f, -11.6f);
+    look(-3.6f, -9, .08f);
+    assert(g.waker[0] > 90);
+    mark("wholeRim");
+    pauseSteps(g.waker[0] - 67);
+    assert(inLight(&g, -3.6f, -10));
+    mark("lastGlimmer");
+    pauseSteps(8);
+    assert(inLight(&g, -3.6f, -10));
+    mark("stillLit");
+    pauseSteps(g.waker[0] - 3);
+    assert(g.waker[0] == 3 && inLight(&g, -3.6f, -10));
+    mark("oneSpark");
+    pauseSteps(4);
+    assert(g.waker[0] < 0 && !inLight(&g, -3.6f, -10));
+    mark("darkAtLast");
     travelTo(DEEP_LID);
     trailTo(0, -7);
     trailTo(0, 0);
@@ -517,6 +536,90 @@ static void lights(void) {
     assert(!t.fight.glow && !t.fight.askGlow);
     puts("PASS a round of light that knows when it's wanted");
 }
+static void onlyCrystal(int which) {
+    for (int i = 0; i < WAKERS; i++)
+        assert((t.waker[i] > 0) == (i == which));
+}
+
+static void bellLight(void) {
+    Save p = sleepy;
+    upTheTower(&p);
+    p.palace |= PLATE_STEP | PLUMMET;
+    p.watchfire = FORGE_CLEAR;
+    p.area = UNLIT_ROOMS;
+    p.deep |= READ_UNLIT | ENTERED_UNLIT | MET_NOD | MET_TUCK | HUNG_PANS | KNOWS_GLOW;
+    p.x = p.z = p.yaw = 0;
+    Cmd cast = {.held = L | Y, .hit = L | Y};
+    for (int with = 0; with < 2; with++) {
+        if (with)
+            p.watchfire |= BELL_KEPT;
+        assert(valid(&p));
+        stand(p);
+        assert(!inLight(&t, 1, 7.4f));
+        t.mana = 100;
+        step(&t, cast);
+        assert(t.attack && !t.fight.glow && t.mana < 85 && t.mana >= 84);
+        onlyCrystal(-1);
+        for (int i = 0; i < 40 && !t.fight.glow; i++)
+            step(&t, (Cmd){0});
+        assert(t.fight.glow && inLight(&t, 0, 0));
+        onlyCrystal(with ? 3 : -1);
+        assert(inLight(&t, 1, 7.4f) == with);
+        // At the same distance a dimling can be hit by a bow for
+        // full damage only on the lit floor. The Bell adds no damage.
+        Enemy *dim = t.enemy + DEEP_FOES;
+        *dim = (Enemy){.hp = 40, .x = 1, .z = 7.4f};
+        t.opt.mode = 0;
+        strike(&t, DEEP_FOES, BOW, 10);
+        assert(dim->hp == (with ? 25 : 36));
+    }
+    // A second note cannot extend the timer, cut a nap short or
+    // keep a crystal on across a departure.
+    t.waker[3] = 17;
+    glowSpell(&t);
+    assert(t.waker[3] == 17);
+    for (int i = 0; i < 17; i++) {
+        assert(inLight(&t, 1, 7.4f));
+        deepTick(&t);
+    }
+    assert(t.waker[3] == -DOZE_TICKS && !inLight(&t, 1, 7.4f));
+    glowSpell(&t);
+    onlyCrystal(-1);
+    for (int i = 0; i < DOZE_TICKS; i++)
+        deepTick(&t);
+    glowSpell(&t);
+    onlyCrystal(3);
+    stand(p);
+    onlyCrystal(-1);
+    t.mana = 0;
+    step(&t, cast);
+    assert(!t.attack && !t.fight.glow);
+    onlyCrystal(-1);
+
+    // Facing away, under cover, beyond reach and on the safe side.
+    const Point at[] = {{0, 0}, {9.4f, -10}, {0, -5}, {-3.6f, UNLIT_LINE}};
+    for (int i = 0; i < COUNT(at); i++) {
+        p.x = at[i].x;
+        p.z = at[i].z;
+        p.yaw = i ? 0 : PI * .75f;
+        stand(p);
+        glowSpell(&t);
+        assert(t.fight.glow);
+        onlyCrystal(-1);
+    }
+    // Same crystal, same direction, just past the wall.
+    p.x = 9.4f;
+    p.z = -5;
+    stand(p);
+    glowSpell(&t);
+    onlyCrystal(1);
+    p.area = UNDERDEEP;
+    stand(p);
+    glowSpell(&t);
+    onlyCrystal(-1);
+    puts("PASS Last Bell sends Glow to one crystal, past no walls or safe lines");
+}
+
 static void unlit(void) {
     Save p = sleepy;
     p.deep = ENTERED_DEEP | READ_UNLIT | ENTERED_UNLIT;
@@ -680,6 +783,7 @@ void deepChecks(void) {
     records();
     guidance();
     lights();
+    bellLight();
     unlit();
     ledgers();
 }
