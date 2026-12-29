@@ -1,9 +1,11 @@
 #include "dungeon.h"
 #include "pelt.h"
+#include "stencils.h"
+#include "roadtime.h"
 
 // Three coats to recognise on the far road and at Marn's supper table.
 // No simulation or saved position for a passenger in between.
-static const Guest drivers[NIGHT_CARTS] = {
+const Guest nightDrivers[NIGHT_CARTS] = {
     {5, 2, 5, 1, 3, SMITH_APRON | SITTING_DOWN},
     {7, 1, 2, 5, 1, WARDEN_SASH | SITTING_DOWN},
     {1, 3, 6, 2, 2, LAMP_CAPE | SITTING_DOWN}
@@ -27,6 +29,7 @@ static void soup(const Game *g, float x, float z, float t) {
     unsigned k = g->p.lateCart;
     int home = cartsHome(k);
     float y = surface(FIELD, x, z);
+    bool east = dinahVisiting(&g->p);
     // The apron of the table is just wide enough for three bowls.
     box3(x, y + .72f, z, .436f, .127f, .934f, OAK_BEAM);
     box3(x + .98f, y + .397f, z, .276f, .098f, 1.12f, OAK_BEAM);
@@ -54,10 +57,21 @@ static void soup(const Game *g, float x, float z, float t) {
         taper(x, y + .993f, u, .196f, .206f, .025f, 8, i < home ? 0xe89739 : 0x9d6952);
         limb((V){x, y + 1.03f, u}, (V){x - .307f, y + 1.096f, u + .136f}, .034f, .023f, 5, BUTTER);
         porchLight(x + .321f, y + .847f, u, .112f, i < home);
-        if (i < home) {
+        if (!i && !east && (g->p.roadLamps & LAMP_AGREED)) {
+            // Dinah has started a fresh sheet. The row of holes catches
+            // the lamplight under her spoon. The offcuts curl over the edge.
+            float a = x - .255f;
+            box3(a, y + .858f, u, .153f, .019f, .255f, 0x8ba8b1);
+            for (int j = 0; j < 4; ++j)
+                taper(a + .042f * sinf(j), y + .881f, u + .09f * j - .14f,
+                      .026f, .026f, .011f, 5, OLD_INK);
+            limb((V){a - .104f, y + .884f, u}, (V){x - .49f, y + .878f, u - .112f}, .046f, .036f, 4, BUTTER);
+            limb((V){x - .49f, y + .878f, u - .112f}, (V){x - .54f, y + .781f, u - .12f}, .036f, .035f, 4, BUTTER);
+        }
+        if (i < home && !(!i && east) && !(i == 1 && (windowSign(g->p.roadLamps, 0) || windowSign(g->p.roadLamps, 1)))) {
             float s = z + (i - 1) * .806f;
             if (dist(x - eye.x, s - eye.z) < 28)
-                figure(g, drivers[i], (V){x + .98f, y + .036f, s}, -PI / 2, 0, 7061 + i);
+                figure(g, nightDrivers[i], (V){x + .98f, y + .036f, s}, -PI / 2, 0, 7061 + i);
             if (i == 2)
                 for (int j = 0; j < 3; j++) {
                     float a = fmodf(t * .66f + .33f * j, 1);
@@ -91,7 +105,82 @@ static void redWool(float x, float z, bool done, float t) {
     taper(x - .421f, y + 1.344f, u, .189f, .2f, .095f, 8, PORRIDGE);
 }
 
+// Square lantern with matching tin on both faces. When close enough
+// to read, build a single strip per continuous run of light.
+static void nightPost(const Game *g) {
+    const Save *p = &g->p;
+    if ((p->area != FIELD && p->area != BELLWATER) || !lightOpen(p))
+        return;
+    int east = p->area == BELLWATER;
+    const Site *site = sites + (east ? BELLWATER_LIGHT : KETTLE_LIGHT);
+    float x = site->x, z = site->z, d = dist(eye.x - x, eye.z - z);
+    if (d > 43 || !inView(x, z, 3.5f))
+        return;
+    float y = surface(p->area, x, z);
+    int tin = windowSign(p->roadLamps, east);
+    bool lit = roadNight(localMinute(p));
+    Color enamel = east ? 0x2c7c8d : 0xad5031;
+    taper(x, y - .14f, z, .231f, .139f, .447f, 8, NIGHT_BLUE);
+    box3(x, y + .27f, z, .094f, 1.16f, .094f, OAK_BEAM);
+    for (int i = 0; i < 3; ++i)
+        box3(x, y + .72f + .125f * i, z, .102f, .065f, .102f, i == 1 ? BUTTER : enamel);
+    box3(x, y + 1.335f, z, .56f, .97f, .153f, OLD_INK);
+    for (int i = -1; i <= 1; i += 2) {
+        box3(x + .504f * i, y + 1.289f, z, .047f, 1.029f, .206f, BUTTER);
+        box3(x, y + 1.769f + i * .54f, z, .611f, .12f, .243f, enamel);
+        int mark = nv;
+        box3(x + .563f * i, y + 1.407f, z, .021f, .816f, .093f, PORRIDGE);
+        if (lit)
+            aglow(mark);
+    }
+    taper(x, y + 2.417f, z, .659f, .159f, .338f, 4, enamel);
+    taper(x, y + 2.728f, z, .117f, .014f, .213f, 6, BUTTER);
+    if (d < 26 && tin) {
+        int first = nv;
+        for (int i = 0; i < 11; i++)
+            for (int j = 0; j < 11;) {
+                int start = j++;
+                if (punches[tin][i][start] != '#')
+                    continue;
+                while (j < 11 && punches[tin][i][j] == '#')
+                    ++j;
+                // Flat light, flush edges. The recessed tin should not
+                // throw a shadow between adjacent rows of one picture.
+                float left = x + .078f * start - .429f, right = x + .078f * j - .429f;
+                float top = y + 2.246f - .078f * i, bottom = y + 2.246f - .078f * (i + 1);
+                Color glow = lit ? PORRIDGE : BUTTER;
+                float side = z + (eye.z >= z ? .161f : -.161f);
+                quad((V){left, bottom, side}, (V){right, bottom, side},
+                     (V){right, top, side}, (V){left, top, side}, glow);
+            }
+        if (lit)
+            aglow(first);
+    } else if (!tin) {
+        box3(x, y + 1.533f, z, .314f, .563f, .166f, PORRIDGE);
+        for (int i = 0; i < 3; ++i)
+            box3(x, y + 1.842f + .074f * i, z, .192f, .023f, .175f, OLD_INK);
+        box3(x, y + 1.618f, z, .072f, .139f, .18f, RED_WOOL);
+        // Tie the letter on with the same wool the drivers followed.
+        // From Hettie's road the player sees the thin edge of the tin.
+        // The two tails hang beyond it, clear of the glass on both sides.
+        box3(x, y + 2.176f, z, .595f, .104f, .228f, RED_WOOL);
+        box3(x, y + 2.121f, z, .081f, .203f, .236f, BUTTER);
+        for (int i = -1; i <= 1; i += 2) {
+            box3(x + i * .637f, y + 1.778f, z, .068f, .51f, .216f, RED_WOOL);
+            box3(x + i * .637f, y + 1.844f, z, .073f, .061f, .221f, BUTTER);
+        }
+    }
+    if (lightDriver(p, east) >= 0 && d < 28) {
+        float a = x + RUFUS_SEAT, b = surface(p->area, a, z);
+        box3(a, b, z, .303f, .459f, .273f, OAK_BEAM);
+        box3(a, b + .36f, z, .336f, .135f, .302f, enamel);
+        figure(g, nightDrivers[1], (V){a, b, z}, -2.28f, 0, 7062);
+        porchLight(a + .337f, b, z - .371f, .174f, lit);
+    }
+}
+
 void slateRoad(const Game *g) {
+    nightPost(g);
     if (g->p.area != FIELD)
         return;
     float t = g->poseTime * DT;
@@ -254,7 +343,7 @@ static void wagon(const Game *g, int i, float x) {
     porchLight(x - 1.03f, bed + 1.881f, z + .53f, i == 2 ? .326f : .218f, true);
     if (i == 1)
         porchLight(x - 1.03f, bed + 1.881f, z - .53f, .218f, true);
-    figure(g, drivers[i], (V){x + .649f, bed + .115f, z}, PI / 2, 0, 7061 + i);
+    figure(g, nightDrivers[i], (V){x + .649f, bed + .115f, z}, PI / 2, 0, 7061 + i);
 }
 
 static void cover(const Game *g) {

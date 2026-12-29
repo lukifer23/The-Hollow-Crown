@@ -375,6 +375,7 @@ static void retryCrossing(Game *t, const CardIssue expected[], int i, Save befor
                        disk.palace == after.palace && disk.watchfire == after.watchfire && disk.wheel == after.wheel &&
                        disk.lid == after.lid && disk.drove == after.drove &&
                        disk.parcels == after.parcels && disk.picnic == after.picnic && disk.lateCart == after.lateCart &&
+                       disk.roadLamps == after.roadLamps &&
                        disk.whiteTrip == after.whiteTrip && disk.lastTrip == after.lastTrip &&
                        disk.area == after.area;
         const Save *kept = updated ? &after : &before;
@@ -388,6 +389,7 @@ static void retryCrossing(Game *t, const CardIssue expected[], int i, Save befor
                disk.lastTrip == kept->lastTrip && disk.wheel == kept->wheel &&
                disk.lid == kept->lid && disk.drove == kept->drove &&
                disk.parcels == kept->parcels && disk.picnic == kept->picnic && disk.lateCart == kept->lateCart && disk.convoy == kept->convoy &&
+               disk.roadLamps == kept->roadLamps &&
                disk.fish == kept->fish && disk.tea == kept->tea && disk.supper == kept->supper &&
                disk.cordial == kept->cordial && disk.herbs == kept->herbs &&
                disk.honey == kept->honey && disk.glass == kept->glass &&
@@ -685,6 +687,59 @@ static void parcelWrites(const CardIssue expected[]) {
     printf("PASS both labels, press, fittings and sixteen payments across %d interrupted writes\n", runs);
 }
 
+// Break every write at the two inns. The retry must keep one coherent
+// picture, driver, position, clock and award. Never charge for a retry.
+static void lampWrites(const CardIssue expected[]) {
+    Game t;
+    init(&t);
+    t.slot = 2;
+    int n = 0;
+    for (int first = 0; first < 2; first++) {
+        Save before = {.hp = 98, .gold = 38, .xp = 173, .flags = HEARD, .tracked = Q_BELL,
+                       .lateCart = AVIS_SIGN | AVIS_HERE | AVIS_HOME | AVIS_NOTE | 42 * AVIS_CART};
+        for (int stage = 0; stage < 7; stage++) {
+            int east = stage == 3 || stage == 4 ? !first : first;
+            int id = east ? BELLWATER_LIGHT : KETTLE_LIGHT;
+            if (!stage || stage == 3) {
+                before.area = sites[id].area;
+                before.x = sites[id].x;
+                before.z = sites[id].z + (east ? 1.5f : -1.5f);
+            }
+            assert(before.area == sites[id].area && valid(&before));
+            Save after = before;
+            for (int i = FULL; i <= DIRECTORY_SYNC; ++i) {
+                assert(writeSave(2, &before));
+                resume(&t, before);
+                assert(nearest(&t) == id && !lightVisit(&t, id));
+                if (!stage) // refuse
+                    lightInput(&t, DOWN);
+                if (stage == 4 || stage == 6) { // call and ride
+                    lightInput(&t, A);
+                    if (stage == 4)
+                        lightInput(&t, LEFT); // moon to cup
+                } else if (stage == 5) {
+                    lightInput(&t, Y); // free change
+                    lightInput(&t, LEFT);
+                }
+                lightInput(&t, A);
+                assert(t.save && valid(&t.p) && t.p.roadLamps != before.roadLamps);
+                assert(t.p.gold == 38 && t.p.xp == 173 + (stage >= 4 ? 60 : 0));
+                after = t.p;
+                retryCrossing(&t, expected, i, before, after);
+                Save disk;
+                assert(load(2, &disk) == SLOT_READY && disk.roadLamps == after.roadLamps);
+                assert(disk.x == after.x && disk.z == after.z && disk.lateCart == before.lateCart &&
+                       disk.tracked == Q_BELL && completed(&disk, Q_RUFUS) == (stage >= 4));
+                resume(&t, disk);
+                assert(t.page == PLAY && nearest(&t) == (disk.area == FIELD ? KETTLE_LIGHT : BELLWATER_LIGHT));
+                ++n;
+            }
+            before = after;
+        }
+    }
+    printf("PASS night cart, refusal, two signs, both fares and a change across %d interrupted writes\n", n);
+}
+
 // The first cart can be sheltered, the second guarded, and the third
 // either. Each is its own durable decision, including the final meeting.
 static void slateWrites(const CardIssue expected[]) {
@@ -942,6 +997,7 @@ static void palaceWrites(const CardIssue expected[], Save before, bool watch) {
         parcelWrites(expected);
         picnicWrites(expected);
         slateWrites(expected);
+        lampWrites(expected);
     }
 }
 

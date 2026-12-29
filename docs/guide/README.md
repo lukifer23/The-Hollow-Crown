@@ -185,6 +185,7 @@
 
 ## [Money, pets and the countryside](business.md)
 
+* [A Light for Rufus](lamps.md) · [Find the note](lamps.md#find-the-note) · [Ride up front](lamps.md#sit-up-front)
 * [The Last Cart](slate.md) · [Stay safe](slate.md#stay-behind-the-gold-line) · [Stand guard](slate.md#stand-guard-if-you-like)
 * [The Button Ferry](button.md) · [Find the flag](button.md#find-the-flag) · [Watch the neighbors](button.md#watch-the-neighbors)
 * [What the Bees Ordered](orders.md) · [Earn your first pay](orders.md#earn-your-first-pay) · [Check from the road](orders.md#check-from-the-road)

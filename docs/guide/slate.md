@@ -28,3 +28,5 @@ Read the red sign before crossing the gold line. The lamp restores health, mana 
 ## One more place
 
 The drivers who got through will wait by the bowls. You can leave partway and come back for the others. Once all three are safe, leave by the arch, walk **north** and press **A** at the bowls. Someone saved you a seat.
+
+After supper, look for [a note from the night driver](lamps.md).

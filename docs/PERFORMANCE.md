@@ -4,6 +4,8 @@ Use [the device table](TEKKO.md#what-each-unit-ran) for provenance. These are sc
 
 ## Comparable baselines
 
+[1.72 Practice](archive/releases/1.72.md#handhelds) on the second unit repeated [1.71](archive/releases/1.71.md#handhelds) with identical input, 18,809 matching frame contexts and 276 matching save triggers. Play averaged 54.61 Hz against 54.65. P99 rose from 20.09 to 27.63 ms. The longest save took 48.89 ms including 43.49 in file sync. On the two shorter cart trips 492 of 494 late play intervals (>30 ms) were in Hearthvale. Keep the populated approaches and the longer sync tails in the 1.74 review.
+
 [1.70.5 in the rain](archive/releases/1.70.5.md#handhelds). On the second Tekko the same Button Ferry recording as 1.70 averaged 50.47 Hz in play against 50.50. All 10,221 frame contexts and 100 save triggers matched. The separate wildlife trip has [one slow file sync](../benchmarks/tekko/1.70.5-second-neighbors-full-480-stages.csv.gz) and [two slow arrivals](../benchmarks/tekko/1.70.5-second-neighbors-full-480.csv.gz). Keep them separate in the long circuit.
 
 [1.69 · Overnight in Hearthvale](archive/releases/1.69.md#handhelds). On the second Tekko, frames 18,448–26,313 inclusive on [livingday](../benchmarks/tekko/1.69-second-livingday-full-480.csv.gz) have no stick or button input. Of 7,866 play intervals, 2,626 exceeded 30 ms. Median simulation, draw and swap times were 1.18, 13.83 and 5.42 ms with no measured streaming. Compare the same street, camera, hour, villagers and light before attributing the missed frames to a particular draw. Keep the earlier experiments below.

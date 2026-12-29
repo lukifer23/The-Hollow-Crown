@@ -53,6 +53,7 @@ static inline bool combatBanner(const Game *g) {
 enum { LEAF_WIDTH = 248, LEAF_HEIGHT = 216 };
 void fieldPlate(int id, int x, int y, int stage);
 void fieldBookPanel(const Game *g);
+void rufusPanel(const Game *g);
 void slatePanel(const Game *g);
 void gatePanel(const Game *g);
 void settingPanel(const Game *g);

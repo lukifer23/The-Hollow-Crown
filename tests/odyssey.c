@@ -1320,11 +1320,29 @@ void odysseyWalk(void) {
     shelterWalk(true);
     reached(Q_LAST_CART);
     assert(g.p.xp == 12622 && g.p.gold == 1026 - pitchCost(&g.p) - ribbonCost(&g.p) + 10 - 6);
+    assert(samePages(finishedStories(&g.p), firstPages(Q_RUFUS)));
+    assert(samePages(pendingStories(&g.p), onePage(Q_RUFUS)));
+    press(SELECT);
+    press(SHOT);
+    assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == Q_RUFUS &&
+           samePages(g.index.missing, onePage(Q_RUFUS)));
+    mark("allNinety");
+    press(SPRINT);
+    assert(g.page == CONTENTS && g.index.leads && caseNotice() == 1 &&
+           g.index.count == sidesOpen(&g.p) + 1 && g.p.tracked == Q_LAST_CART);
+    press(UP);
+    assert(g.index.ids[g.index.cursor] == Q_RUFUS);
+    press(X);
+    assert(g.page == PLAY && g.p.tracked == Q_RUFUS);
+    resumeTrip();
+    lampsWalk(true);
+    reached(Q_RUFUS);
+    assert(g.p.xp == 12682 && g.p.gold == 1026 - pitchCost(&g.p) - ribbonCost(&g.p) + 10 - 6);
     assert(samePages(finishedStories(&g.p), firstPages(QUEST_COUNT)));
     press(SELECT);
     press(SHOT);
     assert(g.page == CONTENTS && g.index.totals[LIST_DONE] == QUEST_COUNT && !anyPages(g.index.missing));
-    mark("allNinety");
+    mark("allNinetyOne");
     press(B);
     press(X);
     assert(g.page == PLAY && strstr(g.msg, "All quests complete"));

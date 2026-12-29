@@ -220,7 +220,22 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
                                       20 | (3 << 10), 20 | (1 << 10), first_cart | 64, 0xa854)]
     broken += [(night, 1, night, 4), (night, first_cart, ferry, 0x19)]
     future += [(night, k) for k in (1 << 16, first_cart | (1 << 16), 0xffffffff)]
-    future.append((night + 1, 1))
+    lamps = night + 1
+    home = 0xa855
+    # The old breakfast already earned the loaf. It can go up at
+    # either inn, but never both, and the other settlement stays private.
+    loaf = signed(two_ashore[:-4] + pack('<4I', night, home, lamps, 2+48))
+    b.write_bytes(loaf)
+    run(directory, 'readBread')
+    assert a.read_bytes() == breakfast and b.read_bytes() == loaf
+    # Even a real picture needs a crossing, acceptance and provenance.
+    # A partial sign, identical addresses and a journey without a pair
+    # never stand in for a fare. An unknown future bit protects both banks.
+    broken += [(lamps, 2), (night, first_cart, lamps, 1), (night, home, lamps, 1, lamps, 1)]
+    broken += [(night, home, lamps, word) for word in
+               (0, 4, 9, 24, 2+8+64, 2+8+512, 2+8+1024, 2+32, 2+40, 2+48+384, 2+56)]
+    future += [(night, home, lamps, word) for word in (2048, 2050, 0xffffffff)]
+    future.append((lamps + 1, 1))
     print("PASS the dinner letter and the first guarded cart alongside an older ferry")
     print("PASS two mice over, the orchard label and the old palace choice")
     print("PASS one label, palace choice intact and no unearned deliveries")
@@ -229,7 +244,10 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
         bad = signed(plain[:-4] + pack('<' + 'I' * len(pairs), *pairs))
         b.write_bytes(bad)
         a.unlink()
-        reject(directory)
+        try:
+            reject(directory)
+        except Exception as exc:
+            raise AssertionError(f"unexpectedly accepted bank with extra words {tuple(hex(x) for x in pairs)}") from exc
         assert not a.exists() and b.read_bytes() == bad
         a.write_bytes(breakfast)
         if pairs in broken:
@@ -238,6 +256,23 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
             reject(directory)
         assert a.read_bytes() == breakfast and b.read_bytes() == bad
     print("PASS malformed marks, both routes, and forward records with and without a good bank")
+
+# 1a54f566. Both synthetic banks after 'shutters' reproduced exactly
+# with the released native test executable. Start at the newer one.
+shutters = bytes.fromhex(Path('tests/fixtures/shutters-171.hex').read_text())
+assert unpack_from('<5I', shutters) == (0x4e574144, 29, 0, 20, 0)
+assert signed(shutters[:-4]) == shutters
+with TemporaryDirectory() as directory:
+    a, b = (Path(directory) / f'dawn-0-{i}.save' for i in (0, 1))
+    a.write_bytes(shutters)
+    run(directory, 'fromSupper')
+    plain, fitted = b.read_bytes(), a.read_bytes()
+    assert plain[:12] == shutters[:12] and plain[20:-4] == shutters[20:-4]
+    assert signed(plain[:-4]) == plain and signed(fitted[:-4]) == fitted
+    assert unpack_from('<I', plain, 12)[0] == 21 and unpack_from('<I', fitted, 12)[0] == 22
+    tags = dict(unpack_from('<II', fitted, k) for k in range(92, len(fitted)-4, 8))
+    assert tags[0x2000bb] == 10 and tags[0x2000ba] & 64
+    print("PASS 1.71 supper, exact resave, first lamp and directions to the second")
 
 # The released 1.59 Warmbrick recording, ending at Malka's oath with
 # the invitation still sealed. Synthetic traveler from the archived

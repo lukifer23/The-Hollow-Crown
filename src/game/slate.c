@@ -145,13 +145,8 @@ static void slatePage(Game *g, int mode) {
 static const char *supperByTheRoad(Game *g) {
     Save *p = &g->p;
     unsigned k = p->lateCart;
-    if (k & AVIS_HOME) {
-        if (k & AVIS_WAIT)
-            return "Avis tips the bench up with her boot. 'You told us to wait where it was dry. Wasn't the silliest thing I ever did. Sit down.'";
-        if (passengerRoute(k, 2) == VIA_GUARD)
-            return "Avis puts her lamp between your boots. 'I lost sight of the gate. Saw you standing in that circle, though. Aimed for you.'";
-        return "Avis tucks the rug in round your knees. 'Such a little noise when that last pin fell. Good thing I was listening.'";
-    }
+    if (k & AVIS_HOME)
+        return lightAtTable(p);
     int n = cartsHome(k);
     if (n == NIGHT_CARTS) {
         int xp = p->xp;

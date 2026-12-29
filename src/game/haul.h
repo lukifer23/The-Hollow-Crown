@@ -28,7 +28,8 @@ enum {
     THREE_CUPS,
     TAKE_COVER, TRY_HANDLE, LEVEL_DUCK, SET_PLACES, KNOCK_FOR_MARN, HOT_TOGETHER, MORE_SOUP,
     BEND_PIPE, TAKE_FLOCK, CHECK_FLOCK,
-    CHOOSE_SLATE, SHELTER_PINS
+    CHOOSE_SLATE, SHELTER_PINS,
+    LIGHT_OFFER, LIGHT_CUT, LIGHT_BENCH, LIGHT_CALL, LIGHT_CART, LIGHT_WELCOME
 };
 // The same cart page hosts the little press and the evening meal.
 // No saved cursor, schedule, puzzle scratch work or actor coordinates.

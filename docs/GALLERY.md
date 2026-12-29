@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [The Things We Leave Behind](gallery/lamps.md) | Two lamps, a night ride and a visitor in Bellwater. |
 | [A Bad Night on the King’s Road](gallery/slate.md) | The trail of red wool, the shelter and the two patrols. |
 | [A Closer Look](gallery/paper.md) | One pin, two maps and a flight of stairs. Plus eight little portraits and a cup full of rain. |
 | [The Button Ferry](gallery/button.md) | One small sea, four guests and the weight of a raindrop |

@@ -16,6 +16,8 @@ void passTime(Save *p, int ticks) {
     if (p->clock >= DAY_TICKS) {
         p->clock -= DAY_TICKS;
         p->sunrises = (p->sunrises + 1) % 100000;
+        if (p->roadLamps && !(p->roadLamps & NIGHT_RUN))
+            p->roadLamps |= LAMP_DAWN;
         if (p->lateCart && cartsHome(p->lateCart) < NIGHT_CARTS)
             p->lateCart |= AVIS_DAWN;
         p->picked = p->harvest = 0;

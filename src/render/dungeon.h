@@ -80,6 +80,7 @@ void cellarScene(const Game *g);
 typedef struct {
     int hair, skin, style, coat, features, outfit;
 } Guest;
+extern const Guest nightDrivers[NIGHT_CARTS];
 extern float guestHeight;
 extern V shoulderNow, handsNow[2];
 struct Manners;

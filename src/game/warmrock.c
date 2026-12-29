@@ -72,15 +72,7 @@ float warmArm(const Game *g, float dx, float dz, float wanted) {
             s.x = ledge.x;
             s.z = ledge.z;
         }
-        float x = s.x - p->x, z = s.z - p->z;
-        float toward = x * dx + z * dz;
-        if (toward <= 0)
-            continue;
-        // Keep the eye on our side of a plane tangent to the folded
-        // wings. Grazing the circle directly snaps the view on a turn.
-        float d = dist(x, z);
-        float clearance = fminf(s.r + .53f, .8f * d);
-        wanted = fminf(wanted, d * (d - clearance) / toward);
+        wanted = tangentArm(s.x - p->x, s.z - p->z, s.r + .53f, dx, dz, wanted);
     }
     return wanted;
 }

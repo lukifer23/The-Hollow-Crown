@@ -66,6 +66,12 @@ The [schools](magic.md) use 0x200083 before both clocks. Require actual visits a
 
 ## Adding a journey word
 
+## A Light for Rufus
+
+[Two windows](../../src/game/roadlight.h) occupy tag 0x2000bb only after a decision. Bits 0–2 remember declining, accepting and an intervening dawn. Keep a refusal even after acceptance. Bits 3–5 and 6–8 carry distinct, known pictures at the Kettle and Bellwater. The last two bits mark the first ride and the driver’s east stop. [Validate](../../src/game/roadlight.c) these against supper, the finished lids, market delivery and actual breakfast. Changing a sign keeps the fare paid in full. Commit the crossing, time and first award together before the ride plays.
+
+[The 1.71 supper](../../tests/fixtures/shutters-171.hex) has no lamp word. Resave unchanged before accepting at one end and following the other. Keep the older plate checks. A loaf can also be a legitimate consequence of the first ordinary morning.
+
 ## The Last Cart
 
 Format 29 adds optional tag `0x2000ba`. [The night cart record](../../src/game/cutroad.h) keeps the letter, mitten, warning, request to wait, entry, passing dawn and supper in bits 0–6. Bits 7–9 are the stones. From bit 10 each of the three drivers has two bits in order. Zero waits, one takes shelter and two stand for a guarded crossing.

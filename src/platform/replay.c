@@ -159,6 +159,19 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == FIELD && s.xp == 80 && !s.gold && s.flags == (HEARD | ARMED) && s.weapon == SWORD &&
                s.drove == (DROVE_HEARD | DROVE_SILENT | DROVE_OPEN) &&
                p->drove == s.drove && s.tracked == Q_BELL && completed(&s, Q_TEETH) && valid(p);
+    if (!strcmp(name, "lampglass") || !strcmp(name, "nightride")) {
+        bool west = !strcmp(name, "lampglass");
+        unsigned trip = AVIS_SIGN | AVIS_NOTE | AVIS_HERE | AVIS_HOME |
+            (west ? AVIS_WOOL | AVIS_WAIT | AVIS_RUBBINGS | 21 * AVIS_CART : 42 * AVIS_CART);
+        unsigned tin = NIGHT_RUN | LAMP_AGREED | (west ? TIN_CRESCENT * AT_KETTLE + TIN_MITT * AT_BELLWATER :
+                       LAMP_PASSED + TIN_MITT * AT_KETTLE + TIN_CRESCENT * AT_BELLWATER);
+        const Site *at = sites + (west ? THREE_BOWLS : KETTLE_LIGHT);
+        return s.area == FIELD && s.xp == (west ? 230 : 240) && !s.gold &&
+               s.flags == (west ? 0 : HEARD | ARMED) && s.tracked == (west ? Q_RUFUS : Q_BELL) &&
+               s.lateCart == p->lateCart && s.roadLamps == p->roadLamps && (s.lateCart & ~AVIS_DAWN) == trip &&
+               (s.roadLamps & ~LAMP_DAWN) == tin && completed(&s, Q_LAST_CART) && completed(&s, Q_RUFUS) &&
+               dist(s.x - at->x, s.z - at->z) < TALK_RANGE && valid(p);
+    }
     if (!strcmp(name, "shutters")) {
         unsigned trip = AVIS_NOTE | AVIS_WOOL | AVIS_SIGN | AVIS_WAIT | AVIS_HERE | AVIS_HOME |
                         AVIS_RUBBINGS | AVIS_CART * (1 + 4 + 16);
@@ -295,6 +308,13 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == OWLHOLD && s.weapon == SWORD && s.gold == p->gold && s.xp == p->xp &&
                s.gold == 415 && s.wild == WILD_BITS && s.wild == p->wild && s.court == COURT_BITS &&
                s.court == p->court && wardenRank(&s) == WARDEN_CAPTAIN && s.briar == BRIAR_BITS && valid(p);
+    if (!strcmp(name, "dinah"))
+        return s.area == ROADHOUSE && dinahVisiting(&s) && innVisitor(&s, 2) == INN_DINAH &&
+               s.flags == ARMED && s.xp == 708 && s.gold == 189 && s.tracked == Q_RUFUS &&
+               s.inn == p->inn && mendedCount(&s) == REPAIRS &&
+               s.innTill == p->innTill && s.innLarder == p->innLarder && s.xp == p->xp && s.gold == p->gold &&
+               s.roadLamps == p->roadLamps && (s.roadLamps & RUFUS_EAST) && s.lateCart == p->lateCart &&
+               completed(&s, Q_LAST_CART) && completed(&s, Q_RUFUS) && valid(p);
     if (!strcmp(name, "roadhouse")) // An inn, from the sale board to the copper lid
         return s.area == BELLWATER && s.weapon == SWORD && s.gold == p->gold && s.xp == p->xp && s.inn == p->inn &&
                s.innTill == p->innTill && s.innLarder == p->innLarder && mendedCount(&s) == REPAIRS &&
@@ -773,7 +793,7 @@ bool verifyRun(const Game *g, const char *name) {
         return !(s.hop & BROUGHT_ONE) && research(&s, LEAF_VESPER) == FIELD_NOTE && research(&s, LEAF_PENNY) == FIELD_NOTE &&
                s.area == FIELD && s.roost == p->roost && s.roostRoom == p->roostRoom &&
                completed(&s, Q_ROOST) && (roostStays(&s) & 3) == 3 &&
-               roostGuest(&s) == KIND_PARCEL && s.sunrises == 19 && !roostTray(&s) && completed(&s, Q_PEAK) &&
+               roostGuest(&s) == KIND_NAN && s.sunrises == 20 && !roostTray(&s) && completed(&s, Q_PEAK) &&
                s.post == POST_BITS && s.warm == WARM_BITS && s.kinds == KIND_BITS && s.winds == p->winds && s.winds & WINDS_TOLD && s.peak == p->peak && s.peak & PEAK_TOLD &&
                s.loft == p->loft && completed(&s, Q_CROSS) && s.loft & GOLD_THREAD && s.shuttleTime &&
                s.gooseTime && s.gooseTime == p->gooseTime && s.shuttleTime == p->shuttleTime && s.hop == p->hop &&
@@ -782,7 +802,7 @@ bool verifyRun(const Game *g, const char *name) {
                // a lower course, an upper watch and the oath.
                // Address plate, first fitting and the last delivery.
                // Three cart crossings and the table at the end of the road.
-               s.xp == 3 * 35 + 65 +
+               s.xp == 60 + 3 * 35 + 65 +
                    80 + 30 + 25 + 65 + 3 * 30 + 80 + 70 + 55 + 70 + 55 + 90 + 180 +
                    // Answer, four bells and Malka's key.
                    20 + 60 + 55 +
@@ -843,8 +863,11 @@ bool verifyRun(const Game *g, const char *name) {
                               SPARE_TOOTH | LAMP_GARDEN | TAVI_SAT | LENS_FOUND | LENS_SET | GARDEN_SHOOT |
                               GARDEN_STORY | GARDEN_PLUM | 11u * CUP_LEVEL) &&
                s.passage == p->passage && completed(&s,Q_VOYAGE) && !(s.passage & (BOW_COMPASS | WATCH_STAR)) &&
-               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 12622 &&
-               s.tracked == Q_LAST_CART && completed(&s, Q_LAST_CART) && s.lateCart == p->lateCart &&
+               (s.passage & WATCH_LINKS) == (SUPPER_BELL | IRON_DRAW) && shipSupper(&s) == 2 && (s.passage & (SAILOR_STORY << 2)) && s.xp == 12682 &&
+               s.tracked == Q_RUFUS && completed(&s, Q_RUFUS) && s.roadLamps == p->roadLamps &&
+               (s.roadLamps & ~LAMP_DAWN) == (NIGHT_RUN | LAMP_AGREED | TIN_DUCK * AT_BELLWATER |
+                    (s.palace & STREET_FIRES ? TIN_LOAF : TIN_PAIR) * AT_KETTLE) &&
+               completed(&s, Q_LAST_CART) && s.lateCart == p->lateCart &&
                (s.lateCart & ~AVIS_DAWN) == (AVIS_NOTE | AVIS_WOOL | AVIS_SIGN | AVIS_WAIT | AVIS_HERE |
                                                AVIS_HOME | AVIS_RUBBINGS | AVIS_CART * (1 + 4 + 16)) &&
                completed(&s, Q_BUTTON) && s.picnic == p->picnic &&

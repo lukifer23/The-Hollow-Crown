@@ -54,6 +54,7 @@ const char *questTitle(int i) {
         [Q_TEETH] = "The Tooth Gate",
         [Q_DRIVER] = "The Driver's Supper",
         [Q_ADDRESS] = "What the Bees Ordered",
+        [Q_RUFUS] = "A Light for Rufus",
         [Q_LAST_CART] = "The Last Cart",
         [Q_BUTTON] = "The Button Ferry",
         [Q_LID] = "One More Setting",

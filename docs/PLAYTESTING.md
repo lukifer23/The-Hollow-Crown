@@ -66,6 +66,8 @@ For a report, keep the build, broad starting point, first attempt, specific obst
 
 ## On the living roads
 
+After supper, try **“Can you get a lift?”** See which lamp they spot first. What do they think Rufus needs? After a wrong guess, can they find a reminder and tell whether they’ll wait for dusk? If the traveler owns the inn, see whether they notice who is visiting and why.
+
 Try **“Can you find out who missed supper?”** in Brindlewick. If someone sets out, see what they make of the line under the arch. Can they tell how to get one cart through, leave and come back? If they go past gold, do they see both warnings and know how to retreat? Where do they expect to find everyone afterwards?
 
 Try **“Can you get everyone across?”** at Willowwood School. Leave the number of trips to them. What does the traveler think the marks above each mouse mean? Do they notice a landing? Can they leave and return? On another walk, see what they spot by the river without suggesting a companion.

@@ -189,15 +189,19 @@ static void floodLayout(int area, float startZ, int chair) {
         for (int i = RIVER_CASE; i <= SWEET_TRAY; ++i)
             assert(riverSite(&g.p, i));
     }
-    // The three new invitations appear in older rooms. Keep testing
+    // Invitations appear in older rooms and on familiar roads. Keep testing
     // the first visit on this flood. Try the same ground again with
     // the invitation present, including all the old competing prompts.
-    int late = area == ASHBANK ? BREAD_STOOL : area == FIRST_FURNACE ? WEST_FLUE
-                                                   : area == RELAY_ROOM ? BRASS_CRADLE : -1;
+    int late = area == FIELD ? KETTLE_LIGHT : area == BELLWATER ? BELLWATER_LIGHT :
+               area == ASHBANK ? BREAD_STOOL : area == FIRST_FURNACE ? WEST_FLUE :
+               area == RELAY_ROOM ? BRASS_CRADLE : -1;
     Game arrived;
     if (late >= 0) {
         arrived = g;
-        upTheTower(&arrived.p);
+        if (area == FIELD || area == BELLWATER)
+            arrived.p.lateCart = AVIS_NOTE | AVIS_SIGN | AVIS_HERE | AVIS_HOME | 42 * AVIS_CART;
+        else
+            upTheTower(&arrived.p);
     }
     bool reached[SITES] = {0};
     for (int i = JUNIPER; i < SITES; i++) // Not today, but another layout has it

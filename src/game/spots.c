@@ -13,6 +13,8 @@ bool routed(int area) {
 }
 // What stands there today, whether or not anybody is near it.
 bool siteStands(const Game *g, int i) {
+    if (i == KETTLE_LIGHT || i == BELLWATER_LIGHT)
+        return lightOpen(&g->p) && !rowing(g);
     if (i == SOUP_CART)
         return yardOpen(&g->p);
     if (i >= DROVE_SIGN)

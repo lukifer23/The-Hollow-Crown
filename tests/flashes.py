@@ -29,6 +29,10 @@ pins = {
     "shutters": [("coldSupper", 0, "Hearthvale"), ("highLight", 0, "The Slate Cut"),
                  ("threeChairs", 0, "Hearthvale")],
     "gatewatch": [("brassRing", 0, "The Slate Cut"), ("guardHere", 0, "The Slate Cut")],
+    # The two lamp posts, including the driver after the first run.
+    "lampglass": [("byMarn", 0, "Hearthvale"), ("hettiesTurn", 0, "Bellwater Falls"),
+                  ("holdingLight", 0, "Hearthvale")],
+    "nightride": [("lateBench", 0, "Bellwater Falls")],
     # The flag from the path, then the rope, button and spray in motion.
     "plimsoll": [("byTheFlag", 0, "Hearthvale"), ("halfway", 0, "Hearthvale")],
     "cloudcup": [("riverDrop", 0, "Hearthvale"), ("rainBoat", 0, "Hearthvale")],

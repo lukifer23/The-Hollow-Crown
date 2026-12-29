@@ -174,7 +174,9 @@ const InnFriend innFriends[INN_FRIENDS] = {
     {"Dot", "I checked all your lamps. One was sleepy. I had a word with it.", "I'm allowed to stay up till the second biscuit. Brock said."},
     {"The River Warden", "Dry land. Goodness. It doesn't rock you to sleep at all, does it?", "I brought my own cup. It's small. It's the right size."},
     {"Thistle", "I got here before you. I just want that written down.", "I had two suppers. I'm not sorry. The second one was research."},
-    {"Yara", "It's so warm! I've taken off two of my coats. There are three more.", "Down here your snow just falls in the river. What a way to travel."}};
+    {"Yara", "It's so warm! I've taken off two of my coats. There are three more.", "Down here your snow just falls in the river. What a way to travel."},
+    [INN_DINAH] = {"Dinah", "I cut the tin and kept the holes. Look. Six brass moons for Hettie's good coat.",
+                   "Hettie gave me the window seat. She says my hammer keeps time better than the kitchen clock."}};
 static bool befriended(const Save *p, int who) {
     switch (who) {
     case 0:
@@ -187,8 +189,10 @@ static bool befriended(const Save *p, int who) {
         return p->choir & MET_WARDEN;
     case 4:
         return p->wild & MET_THISTLE;
-    default:
+    case 5:
         return p->snow & MET_YARA;
+    default:
+        return who == INN_DINAH && (p->roadLamps & NIGHT_RUN);
     }
 }
 int innVisitor(const Save *p, int chair) {
@@ -200,6 +204,16 @@ int innVisitor(const Save *p, int chair) {
             known[n++] = i;
     return chair < n ? known[(p->sunrises + chair) % n] : -1;
 }
+// The same three chairs decide whether Dinah can still be seen by
+// the bowls. No extra payments, saved guest or running travel clock.
+bool dinahVisiting(const Save *p) {
+    if ((p->roadLamps & NIGHT_RUN) && (p->inn & INN_OPENED))
+        for (int i = 0; i < INN_GUESTS; ++i)
+            if (innVisitor(p, i) == INN_DINAH)
+                return true;
+    return false;
+}
+
 
 const Task *innTask(const Save *p) {
     static const Task board = {0, SALE_BOARD, "Read the board outside"};
@@ -459,6 +473,8 @@ static const char *hettie(Game *g) {
         return "A man offered me twice as much last week. He wanted to know how many people would fit. You looked at the fireplace. It's 120 to you.";
     if (!(p->inn & INN_OPENED))
         return "I'm retired. I'm only sitting here to see what you do with it. Three things mended and folk will start coming, you watch.";
+    if (dinahVisiting(p))
+        return "Dinah came up on the night cart. Hear that tapping? She's inside, cutting me a set of buttons.";
     if (p->inn & BEAT_COPPER)
         return "So the big copper's back in the kitchen! I shut the hatch on that pot nine years ago and never told a soul.";
     if (mendedCount(p) == REPAIRS)
@@ -617,7 +633,13 @@ const char *innVisit(Game *g, int site) {
         if (who < 0)
             return NULL;
         g->sound = CHIME;
-        return (p->sunrises / INN_FRIENDS + p->clock / (DAY_TICKS / 2)) & 1 ? innFriends[who].later : innFriends[who].hello;
+        if (who == INN_DINAH && ((p->clock / (DAY_TICKS / 2)) & 1))
+            return passengerRoute(p->lateCart, 0) == VIA_SHELTER
+                ? "You slid that beam so quietly for me. Hettie hates a slam too. I've put a little brass spring on her door."
+                : "Hettie asked me where I got the tin. 'Off a shield,' I said. 'Remind me to make you a much better one.'";
+        // Keep the original six friends' greetings on their old days.
+        int cycle = who == INN_DINAH ? INN_FRIENDS : INN_DINAH;
+        return (p->sunrises / cycle + p->clock / (DAY_TICKS / 2)) & 1 ? innFriends[who].later : innFriends[who].hello;
     }
     return NULL;
 }

@@ -292,6 +292,7 @@ void interact(Game *g, int i) {
                                : i < BIG_DOOR  ? skyVisit(g, i)
                                : i < STIR_POT  ? petsVisit(g, i)
                                : i == STIR_POT ? (openPot(g), NULL)
+                                               : i >= KETTLE_LIGHT ? lightVisit(g, i)
                                                : i >= THREE_BOWLS ? slateVisit(g, i)
                                                : i == BUTTON_TUB ? (openButton(g), NULL)
                                                : i >= ORCHARD_CASE && i <= PRESS_CASE ? (openParcel(g, i), NULL)

@@ -689,6 +689,8 @@ void scene(Game *g) {
             continue;
         // Devices and doors already have models. Keep the paper, seals and
         // floor markings visible without a floating diamond in a close view.
+        if (i == KETTLE_LIGHT || i == BELLWATER_LIGHT)
+            continue; // A tall lamp with the chosen silhouette occupies this space.
         if (i >= THREE_BOWLS && i <= SLATE_RACK) {
             // The wool and the wax seal are smaller than their own markers.
             if (dist(p.x - x, p.z - z) > 3.4f) {

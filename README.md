@@ -16,9 +16,11 @@ The bellkeeper has been waiting his whole life for this morning. Ask him what wo
 |---|---|---|
 | ![A dragon and rider following a red kite above the mountains](docs/shots/crosswinds/aRedBow.jpg) | ![A clockwork fox on Bobbin’s workbench](docs/shots/pockets/restOfMe.png) | ![Rattlefin sweeps the boards in the drowned theater](docs/shots/footlights/aFanOfReeds.png) |
 
-Follow **90 stories** and meet **156 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The main stories have peaceful ways through. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
+Follow **91 stories** and meet **156 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The main stories have peaceful ways through. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
 
 ## What's new
+
+**1.72 · The Things We Leave Behind.** A night driver wants two windows he can tell apart. Give him a picture to steer by, ride up front and see who comes to visit. [A Light for Rufus](docs/guide/lamps.md) · [The two lamps](docs/gallery/lamps.md) · [Checks](docs/archive/releases/1.72.md)
 
 **1.71 · A Bad Night on the King’s Road.** Three bowls by the road. Three dinners gone cold. There’s a letter under a spoon, and it’s dated tomorrow. [Find the drivers](docs/guide/slate.md) · [Two ways through the cut](docs/gallery/slate.md) · [Checks](docs/archive/releases/1.71.md)
 

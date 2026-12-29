@@ -59,6 +59,13 @@ bool occupied(const Game *g,int area, float x, float z, float radius) {
 }
 
 bool otherOccupants(const Game *g, int area, float x, float z, float radius) {
+    if (g && (area == FIELD || area == BELLWATER) && lightOpen(&g->p)) {
+        int east = area == BELLWATER;
+        const Site *s = sites + (east ? BELLWATER_LIGHT : KETTLE_LIGHT);
+        if (closeTo(x, z, s->x, s->z, radius + .19f) ||
+            (lightDriver(&g->p, east) >= 0 && closeTo(x, z, s->x + RUFUS_SEAT, s->z, radius + .32f)))
+            return true;
+    }
     if (g && area==WEIGH_HOUSE && (g->p.thirdCup&MAUD_SAFE) &&
         closeTo(x,z,g->maud.at.x,g->maud.at.z,radius+.33f))
         return true;
@@ -139,6 +146,13 @@ void moveTraveler(Game *g, float dx, float dz) {
     }
     // When the six chairs arrive, let an older traveler walk out of
     // their footprint. A fresh approach should slide round the edge.
+    if ((p->area == FIELD || p->area == BELLWATER) && lightOpen(p)) {
+        int east = p->area == BELLWATER;
+        const Site *s = sites + (east ? BELLWATER_LIGHT : KETTLE_LIGHT);
+        separate(p->x, p->z, &dx, &dz, s->x, s->z, radius + .19f);
+        if (lightDriver(p, east) >= 0)
+            separate(p->x, p->z, &dx, &dz, s->x + RUFUS_SEAT, s->z, radius + .32f);
+    }
     if (p->area == FIELD && (p->table & RANG_HOME))
         separate(p->x, p->z, &dx, &dz, GREEN_TABLE_X, GREEN_TABLE_Z, radius + GREEN_TABLE_RADIUS);
     if (p->area==WEIGH_HOUSE && (p->thirdCup&MAUD_SAFE))
@@ -492,6 +506,16 @@ void updateCamera(Game *g, bool snap) {
     float dx = -s + shoulder * c, dz = -c - shoulder * s;
     if (p->area == WARM_ROCK)
         wanted = warmArm(g, dx, dz, wanted);
+    if ((p->area == FIELD || p->area == BELLWATER) && lightOpen(p)) {
+        int east = p->area == BELLWATER;
+        const Site *lamp = sites + (east ? BELLWATER_LIGHT : KETTLE_LIGHT);
+        float x = lamp->x - p->x, z = lamp->z - p->z;
+        if (fabsf(x) < 10 && fabsf(z) < 10 && g->y < 3.2f) {
+            wanted = tangentArm(x, z, .84f, dx, dz, wanted);
+            if (lightDriver(p, east) >= 0)
+                wanted = tangentArm(x + RUFUS_SEAT, z, .61f, dx, dz, wanted);
+        }
+    }
     float target = 0, bottom = baseY - .98f;
     float horizon = -INFINITY;
     bool market = p->area == FIELD && fabsf(p->x - FRUIT_X) < 11 && fabsf(p->z - FRUIT_Z) < 11;

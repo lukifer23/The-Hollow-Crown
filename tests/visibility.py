@@ -202,6 +202,9 @@ compare("hinges", ("crateByRoad", "otherCrate", "atThePress", "straightHome", "l
 compare("shutters", ("coldSupper", "byTheThumb", "scarletArch", "goldThread", "threeNotches",
                      "byTheWall", "woodenRack", "highLight", "threeChairs", "hotOne"))
 compare("gatewatch", ("brassRing", "splitPlate", "twiceRound", "firstSafe", "westLight", "lampBetween"))
+compare("lampglass", ("byMarn", "hettiesTurn", "twoAddresses", "boxSeat", "glowHome", "holdingLight", "aThirdClick"))
+compare("nightride", ("workShield", "oldHouse", "lateBench", "changedMind"))
+compare("dinah", ("aThirdClick", "openHouse", "dinahsSeat"))
 compare("cloudcup", ("atTheBank", "answerBack", "bankWide", "bankClose", "riverDrop",
                      "weatherTurn", "wetFlag", "fullCup", "rainBoat"))
 compare("plimsoll", ("byTheFlag tinyChart lowSide readyToGo halfway twoOnShore littleHelp cupAndRug "

@@ -60,7 +60,7 @@ typedef struct {
     int tab, review, repair;
     bool agree, barter, fromDesk;
 } Lodge;
-enum { INN_FRIENDS = 6 };
+enum { INN_DINAH = 6, INN_FRIENDS };
 typedef struct {
     const char *name, *hello, *later;
 } InnFriend;

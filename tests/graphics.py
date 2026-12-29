@@ -1295,7 +1295,7 @@ red_house = house_views + ("malkaPoints armOfBrass useYourCuff restHere goldenVa
                            "winterGate beetleBoots orchardInWinter allEightyThree "
                            "bucketBill readTheRut aWheelAhead allEightyFour supperBill anotherDuck "
                            "billWest oneKnock placeRemembered underCanvas allEightyFive "
-                           "loudNight allEightySix allEightySeven allEightyEight allEightyNine allNinety fourSmallSignatures returningPartner awayFromThePress twoByRight guardDuty catchOar lateCoat nextToCinder lookingBackHome coldHere lightHere "
+                           "loudNight allEightySix allEightySeven allEightyEight allEightyNine allNinety allNinetyOne breakfastTin fourSmallSignatures returningPartner awayFromThePress twoByRight guardDuty catchOar lateCoat nextToCinder lookingBackHome coldHere lightHere "
                            "lightAndSeed springHere sixFingers takeALook").split()
 walk_views = relay_views + ("queenOnTheWalk circleInThePane keeperOfTheLastFire herBareHand unlitPane "
                             "lightTheLoft boyAtTheSill whoseHouse fromTheAbbey showThePipe countAgain "
@@ -4304,6 +4304,39 @@ def check_cart(walk, guard, trip):
     print("PASS the driver's bowl, both watches, the ice, Talla and 87 stories")
 
 
+def garnet(r, g, b):
+    return r > 108 and r > 2*g and r > b + 50 and b < 100
+
+
+def tin_light(r, g, b):
+    return r > 244 and 214 <= g <= 245 and 139 < b < 205
+
+
+def check_lamps(west, east, guests, trip):
+    # Both saved signs show up on the actual roadside, with a clear
+    # driver, traveler and doorway after stepping off or reloading.
+    least(west, "byMarn", (224, 143, 334, 166), rose_floor, 860)
+    least(west, "hettiesTurn", (256, 157, 307, 189), garnet, 153)
+    least(west, "holdingLight", (251, 78, 374, 208), tin_light, 4400)
+    least(west, "holdingLight", (140, 170, 181, 249), new_metal, 430)
+    least(west, "glowHome", (181, 262, 330, 397), garnet, 7240)
+    least(west, "glowHome", (350, 155, 455, 205), tin_light, 2160)
+    least(east, "lateBench", (172, 180, 244, 249), tin_light, 1230)
+    least(west, "oneMoon", (279, 148, 365, 239), white_line, 2100)
+    least(west, "wrongLamp", (105, 300, 521, 332), new_metal, 1030)
+    least(west, "boxSeat", (163, 274, 220, 346), new_metal, 894)
+    least(west, "boxSeat", (89, 214, 131, 261), tin_light, 306)
+    least(west, "boxSeat", (475, 100, 549, 178), tin_light, 1000)
+    least(east, "oldHouse", (182, 333, 435, 368), new_metal, 562)
+    least(guests, "aThirdClick", (39, 337, 603, 397), white_line, 2600)
+    least(guests, "openHouse", (46, 246, 587, 307), white_line, 2450)
+    least(guests, "dinahsSeat", (78, 292, 154, 337), new_metal, 403)
+    least(trip, "breakfastTin", (273, 149, 363, 242), white_line, 2420)
+    least(trip, "allNinetyOne", (83, 306, 253, 338), new_metal, 548)
+    assert trip["allNinetyOne"].tobytes() != trip["allNinety"].tobytes()
+    print("PASS both lamps, the night cart, Dinah at the inn and all 91 stories")
+
+
 def check_slate(roof, guard, trip):
     # Use the actual footprints of the hanging lamp, wool and red arch.
     least(roof, "coldSupper", (157, 133, 200, 180), new_metal, 110)
@@ -4325,7 +4358,7 @@ def check_slate(roof, guard, trip):
         least(guard, view, (66, 268, 526, 450), crystal, 7100)
     least(trip, "allNinety", (70, 300, 216, 342), new_metal, 485)
     assert trip["allNinety"].tobytes() != trip["allEightyNine"].tobytes()
-    print("PASS two patrols, the gold line, a sheltered passage and all 90 stories")
+    print("PASS two patrols, the gold line and a sheltered passage through story 90")
 
 
 def check_schoolyard(boat, rain, trip, wild):
@@ -4488,6 +4521,14 @@ under_roof = capture(("coldSupper byTheThumb scarletArch goldThread cutMap three
                      route="build/shutters.txt", index="build/shutters-points.txt", width=low_width, verify=True)
 toll_guard = capture(("brassRing splitPlate firstSafe twiceRound guardHere westLight farShield lampBetween").split(),
                      route="build/gatewatch.txt", index="build/gatewatch-points.txt", width=low_width, verify=True)
+west_lamp = capture(("byMarn pleaseDrive oneMoon oneToGo hettiesTurn twoAddresses wrongLamp tellMeAgain "
+                     "atSundown boxSeat byTheSleeve glowHome holdingLight aThirdClick").split(),
+                    route="build/lampglass.txt", index="build/lampglass-points.txt", width=low_width, verify=True)
+east_lamp = capture("canWait keptYourTin workShield oldHouse lateBench changedMind".split(),
+                    route="build/nightride.txt", index="build/nightride-points.txt", width=low_width, verify=True)
+visiting = capture("aThirdClick openHouse dinahsSeat".split(),
+                   route="build/dinah.txt", index="build/dinah-points.txt", width=low_width, verify=True)
+check_lamps(west_lamp, east_lamp, visiting, red_rail)
 check_slate(under_roof, toll_guard, red_rail)
 check_schoolyard(school_boat, in_rain, red_rail, wild)
 check_orders(hive, supplies, red_rail)

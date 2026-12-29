@@ -665,7 +665,9 @@ void innScene(const Game *g) {
         int who = innVisitor(p, i);
         if (who >= 0) {
             const Site *s = sites + FIRST_GUEST + i;
-            figure(g, looks[who], (V){s->x, 0, s->z}, homes[i], 3, 11 + who);
+            Guest coat = who == INN_DINAH ? nightDrivers[0] : looks[who];
+            coat.outfit &= ~SITTING_DOWN;
+            figure(g, coat, (V){s->x, 0, s->z}, homes[i], 3, who == INN_DINAH ? 7061 : 11 + who);
         }
     }
 }

@@ -46,6 +46,12 @@ Add another road only after checking shared people, anchor clearance, visibility
 
 The [address press](../../src/game/addresses.c) by the forge takes space in the lane. [Check the residents’ walks](../../tests/livingday.c) against the press and the chairs that appear after the homecoming, including turns at the end of a shift and in rain. The [walking guide](../../src/game/directions.c) invalidates its route when the table appears and checks the bends and shortcuts around it. [Return from an older seat](../../tests/table.c) as well as arriving from the road.
 
+## Two lamps on the same road
+
+[The driver](../../src/game/roadlight.c) waits at supper, then by the first sign, then at the latest arrival. At either lamp call the other inn. Daytime travel advances to dusk, then every trip advances the existing clock by half an hour. A wrong answer, opening the menu and stepping away advance no trip. The [cut tin](../../src/render/stencils.h) uses the same picture on the bench, cart and street. Keep the posts clear of the ordinary doors.
+
+[Guest selection](../../src/game/lodge.c) gives Dinah the same three chairs as earlier friends once the inn is open and Rufus is driving. Ask that same rotation before drawing her by the bowls. The visit creates no wages or sales. Keep the first meeting, keys, repairs and dawn help available.
+
 ## Holding the line
 
 In the Slate Cut [two slots](../../src/game/tollgate.c) cover either patrol. Behind gold, clear both threats before they can hurt the traveler. Crossing back wakes the current patrol. The last fallback uses the same strip of ground for three shield positions. [The rack](../../src/game/slate.c) has three rows of five holes. Its masks drive the pins, latch and requested hint. The two approaches meet at one crossing check. While the wheels turn, ignore a second crossing. Restore only completed crossings, never a half-finished fight, a half-set shutter or a cart in motion.

@@ -54,6 +54,8 @@ static const Notice notices[] = {
                  "By the lantern loft. Look for a cold cup."},
     [Q_POCKETS] = {"LOST. A little red fox that keeps things in his tummy. Very good at hiding. Come to the Making Shed at the fair.   - Bobbin",
                    "Up the cottage lane. Try the little loom."},
+    [Q_RUFUS] = {"Two lamps want different faces. They both look like soup to me.   - Rufus",
+                   "The lamp tied with wool, south of the Copper Kettle."},
     [Q_LAST_CART] = {"Three dinners gone cold. Avis will wait for the very last soul. I'd like someone to wait for her.   - Marn",
                      "Read the letter by three bowls, south of Brindlewick."},
     [Q_BUTTON] = {"Four passengers, one button. Wanted, a steady hand.   - Plimsoll, Cartographer",

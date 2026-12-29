@@ -512,6 +512,7 @@ static void (*const checks[])(void) = {
     parcelChecks,
     buttonChecks,
     slateChecks,
+    lampChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -1034,6 +1035,38 @@ int main(int argc, char **argv) {
             assert(samePages(finishedStories(&g.p), firstPages(72)));
         }
         return 0;
+    } else if (!strcmp(argv[2], "readBread")) {
+        Save s;
+        assert(load(0, &s) == SLOT_READY && valid(&s));
+        assert(s.palace == 0x1bc02eb && s.parcels == BEE_LABEL && s.picnic == 0x19);
+        assert(s.lateCart == 0xa855 && completed(&s, Q_LAST_CART) && !completed(&s, Q_RUFUS));
+        assert(lightKnown(&s, TIN_LOAF) && !lightKnown(&s, TIN_PAIR));
+        assert(windowSign(s.roadLamps, 0) == TIN_LOAF && lightChapter(&s)->task.site == BELLWATER_LIGHT);
+        return 0;
+    } else if (!strcmp(argv[2], "fromSupper")) {
+        Save s;
+        assert(load(0, &s) == SLOT_READY && valid(&s) && s.xp == 170 && !s.gold);
+        assert(!s.roadLamps && s.tracked == Q_LAST_CART && completed(&s, Q_LAST_CART));
+        assert(lightOpen(&s) && !completed(&s, Q_RUFUS) && lightTask(&s, Q_RUFUS)->site == KETTLE_LIGHT);
+        assert(writeSave(0, &s));
+        resume(&g, s);
+        assert(slateVisit(&g, THREE_BOWLS) && g.p.xp == 170);
+        // Place the returning traveler within reach, then use the ordinary
+        // prompt, selection, sign and save. The complete walk runs separately.
+        enter(&g, FIELD, sites[KETTLE_LIGHT].x, sites[KETTLE_LIGHT].z - 1.55f);
+        step(&g, (Cmd){0});
+        assert(nearest(&g) == KETTLE_LIGHT);
+        step(&g, (Cmd){.hit = A});
+        assert(g.page == HAUL_PAGE && g.haul.mode == LIGHT_OFFER);
+        step(&g, (Cmd){.hit = A});
+        step(&g, (Cmd){.hit = A});
+        assert(g.haul.mode == LIGHT_BENCH && g.save && g.p.roadLamps == LAMP_AGREED + TIN_CUP * AT_KETTLE);
+        assert(writeSave(0, &g.p));
+        Save back;
+        assert(load(0, &back) == SLOT_READY && valid(&back) && back.lateCart == s.lateCart && back.xp == s.xp &&
+               back.roadLamps == g.p.roadLamps && back.tracked == Q_RUFUS && completed(&back, Q_LAST_CART) &&
+               !completed(&back, Q_RUFUS) && lightChapter(&back)->task.site == BELLWATER_LIGHT);
+        return 0;
     } else if (!strcmp(argv[2], "readFerry") || !strcmp(argv[2], "readLetter") || !strcmp(argv[2], "readCut")) {
         Save p;
         assert(load(0, &p) == SLOT_READY && valid(&p));
@@ -1104,7 +1137,7 @@ int main(int argc, char **argv) {
         assert(g.p.audience == 0x1169639 && g.p.palace == 0x1bc02eb);
         assert(practiceOpen(&g.p) && completed(&g.p, Q_WINTER) && !completed(&g.p, Q_WATCHFIRE));
         assert(!g.p.watchfire && !g.p.whiteTrip && !g.p.lastTrip);
-        assert(!g.p.guideChoice && !g.p.followFriend && !g.p.convoy && !g.p.parcels && !g.p.picnic && !g.p.lateCart);
+        assert(!g.p.guideChoice && !g.p.followFriend && !g.p.convoy && !g.p.parcels && !g.p.picnic && !g.p.lateCart && !g.p.roadLamps);
         if (recover)
             return 0;
         assert(writeSave(0, &g.p) && load(0, &g.p) == SLOT_READY);

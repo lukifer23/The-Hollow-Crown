@@ -6,6 +6,7 @@
 #include <string.h>
 #include "watch.h"
 #include "cutroad.h"
+#include "roadlight.h"
 #include "inlay.h"
 #include "news.h"
 #include "heard.h"
@@ -294,6 +295,7 @@ enum {
     Q_ADDRESS = 87,
     Q_BUTTON = 88,
     Q_LAST_CART = 89,
+    Q_RUFUS = 90,
     QUEST_COUNT
 };
 #include "storypages.h"
@@ -1456,7 +1458,8 @@ enum {
     BUTTON_TUB,
     THREE_BOWLS, SCARLET_MITT, SLATE_ARCH, SLATE_EXIT, SLATE_LAMP, SLATE_TIP,
     FIRST_MARKER, MIDDLE_MARKER, LAST_MARKER, SLATE_RACK,
-    LAST_SITE = SLATE_RACK,
+    KETTLE_LIGHT, BELLWATER_LIGHT,
+    LAST_SITE = BELLWATER_LIGHT,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -2076,6 +2079,7 @@ void welcomeGuests(Game *g);
 void innMorning(Save *p);
 bool innOpen(const Save *p, int site);
 int innVisitor(const Save *p, int chair);
+bool dinahVisiting(const Save *p);
 const Task *innTask(const Save *p);
 const char *innProblem(const Game *g, int action);
 int innRows(int tab);
@@ -2270,6 +2274,20 @@ const char *palaceAsk(Game *g, int site);
 const char *palaceVisit(Game *g, int site);
 void palaceInput(Game *g, Cmd c);
 bool validCrossing(const Save *p);
+bool lightOpen(const Save *p);
+bool validLights(const Save *p);
+const Chapter *lightChapter(const Save *p);
+const Task *lightTask(const Save *p, int quest);
+const char *lightHint(const Save *p, int quest);
+const char *lightAsk(Game *g, int site);
+const char *lightVisit(Game *g, int site);
+const char *lightAtTable(const Save *p);
+void lightInput(Game *g, unsigned h);
+bool lightKnown(const Save *p, int shape);
+const char *cutoutName(int shape);
+const char *cutoutMaker(int shape);
+const char *lightVoice(const Save *p, int east);
+int lightDriver(const Save *p, int east);
 const Chapter *slateChapter(const Save *p);
 const Task *slateTask(const Save *p, int quest);
 const char *slateHint(const Save *p, int quest);

@@ -8,7 +8,7 @@ Build for people who want a home, people who want a formidable challenge and peo
 
 ## The Dragon Roads now
 
-**Finished through 1.71.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
+**Finished through 1.72.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
 
 * [x] **1.34 · Room to Grow.** [Geometry headroom, limits, save recovery, timing and standalone deployment](archive/releases/1.34.md). [Working references and preserved archives](archive/README.md) checked by [the documentation test](../tests/docs.py). No campaign additions.
 * [x] **1.34a · Crosswinds.** [Guide](guide/crosswinds.md) · [Release evidence](archive/releases/1.34a.md). Follow-up to 1.32 and 1.33 before the cottage. Keep the first race and three rescues. Add a second course teaching different skills, personal times, optional targets, a missed-gate signal and checkpoint retries. Let a traveler read the wind with sound off, choose a sheltered rescue approach, bring someone home and hear about it later. Connect a second cloud cave by a discoverable shortcut with a puzzle, a secret and a reason to return. Make each squall teach something different. Check flight controls, terrain clearance, companion placement and recovery at every entry, failure and reload. Keep the storm a weather event.
@@ -59,7 +59,8 @@ Build for people who want a home, people who want a formidable challenge and peo
 * **1.69 · From Mine to Market.** Two villages [open the wrong crates](gallery/orders.md) and a smith takes [new orders](guide/orders.md).
 * **1.70 · When the Woods Are Awake.** [Bring four mice to tea](guide/button.md) and [stop by Greywater in the rain](gallery/button.md).
 * **1.70.5 · A Closer Look.** [Maps, signs and wet cargo](gallery/paper.md).
-* **1.71 · A Bad Night on the King’s Road.** [Three carts and two ways through](gallery/slate.md). Next is [1.72 · The Things We Leave Behind](roadmap/living-roads.md).
+* **1.71 · A Bad Night on the King’s Road.** [Three carts and two ways through](gallery/slate.md).
+* **1.72 · The Things We Leave Behind.** [Rufus’s night cart and Dinah’s visit](gallery/lamps.md). Next is [1.73 · The Long Way Home](roadmap/living-roads.md).
 
 ## After the first crossing
 

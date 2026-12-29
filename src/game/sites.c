@@ -1016,6 +1016,8 @@ const Site sites[SITES] = {
     [FIRST_MARKER] = {TOLL_CUT, -4, -12.7f, 0x9ff3e4, "Boundary stone   /   I", ""},
     [MIDDLE_MARKER] = {TOLL_CUT, -12, -12.7f, 0x9ff3e4, "Boundary stone   /   II", ""},
     [LAST_MARKER] = {TOLL_CUT, -12, -18.4f, 0x9ff3e4, "Boundary stone   /   III", ""},
+    [KETTLE_LIGHT] = {FIELD, -9.36f, -3.28f, 0xffd45c, "Marn's night lamp", ""},
+    [BELLWATER_LIGHT] = {BELLWATER, 17.77f, 11.36f, 0x9aeafc, "Hettie's night lamp", ""},
     [SLATE_RACK] = {TOLL_CUT, -5.5f, -18.4f, 0xffcd73, "Shelter shutters", ""},
     [DROVE_SIGN] = {FIELD, DROVE_GATE_X, DROVE_GATE_Z, 0xe96344, "The Tooth Gate   /   Danger", ""},
     [DROVE_OUT] = {TOOTH_GAP, 0, -17.35f, 0xffd66e, "Out to Brindlewick", ""},
@@ -2147,6 +2149,12 @@ Site liveSite(const Game *g, int id) {
     Site s = siteNow(g, id);
     if (g && id == HOLD_STOVE && nextBowl(g->p.convoy))
         s.name = "Set out the spare bowl";
+    if (g && (id == KETTLE_LIGHT || id == BELLWATER_LIGHT)) {
+        unsigned k = g->p.roadLamps;
+        s.name = bothSigns(k) ? (k & NIGHT_RUN ? "The night cart" : "Try the night cart")
+                 : windowSign(k, id == BELLWATER_LIGHT) ? "Check the sign"
+                 : k & LAMP_AGREED ? "Hang a sign" : "A note from Rufus";
+    }
     if (g && id >= THREE_BOWLS && id <= SLATE_RACK) {
         unsigned k = g->p.lateCart;
         int n = cartsHome(k);

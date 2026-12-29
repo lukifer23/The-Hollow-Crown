@@ -1,16 +1,16 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.71 · A Bad Night on the King’s Road](archive/releases/1.71.md). Long-Road-1.71.tar.gz. 90 stories, 163 journeys. [The Last Cart](guide/slate.md) · [Pictures](gallery/slate.md) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
+**Released** [1.72 · The Things We Leave Behind](archive/releases/1.72.md). Long-Road-1.72.tar.gz. 91 stories, 166 journeys. [A Light for Rufus](guide/lamps.md) · [Pictures](gallery/lamps.md) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
 
 **Finish line** [Living Roads](roadmap/living-roads.md) remains intact through 1.75. [The Final Forging](roadmap/forging.md) then finishes the existing game for 2.0. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
-**Next** [1.72 · The Things We Leave Behind](roadmap/living-roads.md). Return to changed work, friendships and invitations.
+**Next** [1.73 · The Long Way Home](roadmap/living-roads.md). Fit the old map to real landmarks and choose who keeps the reopened road.
 
-**Start here** Compare who actually got home, who helped and who waited. Check each crossing, a traveler who stayed home, both settlements in the Ash and a traveler who never went there. Carry forward the survey for 1.73.
+**Start here** Follow the survey. Check both approaches, witness and clue order, the optional fight and peaceful route, and who gets through after each settlement. Keep ordinary travel open. Reserve 1.74 for reliability.
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.
-* **Devices** [Second](archive/releases/1.71.md#handhelds) started 1.71 through the launcher with saves preserved. [Original and third](TEKKO.md#what-each-unit-ran) last started 1.68. Keep matching rollback pairs. Re-identify before use.
+* **Devices** [Second](archive/releases/1.71.md#handhelds) started 1.71 through the launcher with saves preserved. [1.72 passed isolated tests](archive/releases/1.72.md#handhelds). [Original and third](TEKKO.md#what-each-unit-ran) last started 1.68. Keep matching rollback pairs. Re-identify before use.
 
 [Compass through all five passes](roadmap/whole-road.md#the-travelers-compass) · [Who owns a direction](architecture/navigation.md) · [Five visual comparisons](gallery/quiet.md) · [After the Ashen review](roadmap/living-roads.md) · [Code map](ARCHITECTURE.md) · [Defects](KNOWN_ISSUES.md) · [Story](NARRATIVE.md) · [Players](PLAYTESTING.md) · [Earlier handoffs](archive/handoffs/README.md)
 
