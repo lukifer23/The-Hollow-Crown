@@ -20,6 +20,8 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.79 · The World Remembers.** A little heat for home. Take a footbath in Emberfall after [breakfast](docs/guide/winter.md#at-the-table). See who left something by the spring. Then check the mantel in [the Snug](docs/guide/discovery.md#back-at-the-hearth). [Pictures with spoilers](docs/gallery/hearth.md) · [Release notes](docs/archive/releases/1.79.md)
+
 **1.78 · The World Remembers.** Deliver twelve buckets. See what Vico does with one, then take the road back. There’s a new load at the [cooper’s yard](docs/guide/wheel.md#the-high-rack). You can keep your sword sheathed. [Inside the market](docs/gallery/cordial.md) · [Release notes](docs/archive/releases/1.78.md)
 
 **1.77 · The Adventurer’s Ledger.** Light the four windows before you meet the lamplighter. Find him again from either end of Blackroot. Go back to see how the dragons are settling in, and see whether they still remember you. [Four lights and a striped tail](docs/gallery/windows.md) · [Following a story](docs/architecture/chapters.md) · [Checks](docs/archive/releases/1.77.md)

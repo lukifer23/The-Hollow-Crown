@@ -5,7 +5,7 @@
 // the big room. There's a fire to lay, a table to sit at, and somebody usually
 // drops by once it's warm. Nothing in here can go wrong, and nobody keeps score
 // against you.
-enum { SNUG_WIDE = 6, SNUG_DEEP = 5 };
+enum { SNUG_WIDE = 6, SNUG_DEEP = 5, SNUG_CALLERS = 6 };
 enum { // p->snug
     FIRE_LIT = 1, // Until the next sunrise
     LIT_ONCE = 2,
@@ -58,7 +58,10 @@ typedef struct {
     bool finished;
 } TableTop;
 typedef struct {
-    int laid;   // Logs, then kindling, then it's lit
-    int remark, seat;
     int from, row; // The book of colors
+    // These are short conversations in this session. A visit cannot
+    // move the fire from sparks to toast, or skip another guest's line.
+    unsigned char laid, toast, seat, remark[SNUG_CALLERS];
+    bool glass;
+    unsigned char recognized;
 } Snug;

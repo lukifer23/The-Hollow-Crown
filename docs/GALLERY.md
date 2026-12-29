@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [A little heat for home](gallery/hearth.md) | A sock, a lamp, a second ride and a story beside the fire. Winter ending spoilers. |
 | [A pail with a little lip](gallery/cordial.md) | A change at the fruit stand and two ways to clear a load back in Windmere. |
 | [Four lights and a striped tail](gallery/windows.md) | Find Wick, speak to a dragon in the steam and try on a bow. |
 | [What shall we grow?](gallery/harvest.md) | Ready to pick, ready to sell, ready for a visit upstairs. |

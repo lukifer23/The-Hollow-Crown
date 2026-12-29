@@ -3229,7 +3229,6 @@ int snugColor(const Save *p, int k); // One of the five things in the book of co
 int sparkColor(const Save *p);
 int picturesHung(const Save *p);
 bool pictureHung(const Save *p, int k);
-enum { SNUG_CALLERS = 6 };
 int snugCaller(const Save *p); // Who's come to sit by the fire, or -1
 int callerSite(int k);
 const char *snugVisit(Game *g, int site);

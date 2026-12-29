@@ -20,9 +20,16 @@ bool talkReceipt(const Game *g, char *text, size_t size) {
     return true;
 }
 
+const char *snugName(const Save *p) {
+    int id = p->area == SNUG ? callerSite(snugCaller(p)) : -1;
+    return sites[id < 0 ? SNUG_GUEST : id].name;
+}
+
 const char *talkHeading(const Game *g) {
     const Save *p = &g->p;
     int id = g->dialog;
+    if (id == SNUG_GUEST)
+        return snugName(p);
     if (id >= FIRST_GUEST && id < FIRST_GUEST + INN_GUESTS) {
         int guest = innVisitor(p, id - FIRST_GUEST);
         if (guest >= 0)

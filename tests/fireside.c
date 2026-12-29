@@ -1,4 +1,5 @@
 #include "pilot.h"
+#include "conversations.h"
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
@@ -199,6 +200,72 @@ void snugWalk(void) {
     puts("PASS a fire, a jigsaw, a hand of pairs and a cat beaten at apples");
 }
 
+// Ordinary controls, after all the adventures. Change out of road
+// clothes, light a first fire, sleep, use the souvenir, then Continue.
+void lampsAtHome(void) {
+    int xp = g.p.xp, gold = g.p.gold;
+    unsigned terms = g.p.palace;
+    assert(g.p.area == FIELD && (terms & WATCHED_FIRE) && (terms & DAWN_PLATE));
+    assert(!(g.p.snug & LIT_ONCE));
+    assert(g.p.outfit == STAR_CAPE && g.p.sunrises == 21);
+    int coat = WAYFARER;
+    press(SELECT);
+    press(LEFT);
+    press(LEFT);
+    assert(g.page == BOOK && g.bookTab == OUTFITS && canWear(&g.p, coat));
+    for (int i = 0; g.row != outfitRow(coat) && i <= noutfits; i++)
+        press(DOWN);
+    press(A);
+    press(B);
+    assert(g.page == PLAY && g.p.outfit == coat);
+    findCottage("lateHome");
+    for (int morning = 0; morning <= 1; morning++) {
+        strollTo(BIG_DOOR);
+        use(BIG_DOOR);
+        strollTo(SNUG_DOOR);
+        use(SNUG_DOOR);
+        assert(g.p.area == SNUG && snugCaller(&g.p) < 0);
+        go(0, .1f);
+        look(0, 4, .08f);
+        pauseSteps(22);
+        if (!morning)
+            mark("mantelLamp");
+        strollTo(SNUG_FIRE);
+        if (morning)
+            says(SNUG_FIRE, "watch lamp", "aLongWick");
+        else {
+            says(SNUG_FIRE, "Three logs", NULL);
+            says(SNUG_FIRE, "blow on it", NULL);
+        }
+        says(SNUG_FIRE, "up it goes", NULL);
+        assert(g.p.snug & FIRE_LIT);
+        if (morning)
+            break;
+        strollTo(SNUG_OUT);
+        use(SNUG_OUT);
+        go(0, .3f);
+        go(-5.6f, -4.2f);
+        use(BIG_OUT);
+        strollTo(BED);
+        use(BED);
+        for (int i = 0; i < 400 && g.page != PLAY; i++)
+            cmd((Cmd){.hit = i % 40 == 39 ? A : 0});
+        assert(g.page == PLAY && g.p.area == HOME && !(g.p.snug & FIRE_LIT));
+    }
+    resumeTrip();
+    assert(g.p.area == SNUG && (g.p.snug & FIRE_LIT) && g.p.outfit == coat);
+    assert(g.p.sunrises == 22 && roostGuest(&g.p) == KIND_RUSTY);
+    strollTo(SNUG_GUEST);
+    int k = snugCaller(&g.p);
+    if (callerSite(k) == SMITH && (g.p.parcels & TRADE_SENT))
+        says(SNUG_GUEST, "gold ships", NULL);
+    says(SNUG_GUEST, "", "afterTheWatch");
+    assert(k >= 0 && g.snug.recognized == (1u << k));
+    says(SNUG_GUEST, "", NULL);
+    assert(g.snug.remark[k] == 1 && g.p.palace == terms && g.p.xp == xp && g.p.gold == gold);
+    puts("PASS after the last letter, a change of coat, a night at home and the watch lamp");
+}
+
 static Game t;
 static void everyWord(void) {
     t = (Game){.p = beenEverywhere()};
@@ -360,7 +427,74 @@ static void outOfTheWay(void) {
             }
     assert(moved > 200);
 }
+// A caller, a fire and the next caller each have their own place.
+static void firstWords(void) {
+    t = (Game){.p = beenEverywhere()};
+    t.p.area = SNUG;
+    t.p.x = t.p.z = 0;
+    t.p.snug = SAW_SNUG | FIRE_LIT | LIT_ONCE;
+    t.p.sunrises = 0;
+    assert(callerSite(snugCaller(&t.p)) == KEEPER);
+    const char *first = snugVisit(&t, SNUG_GUEST);
+    const char *color = snugVisit(&t, SNUG_FIRE);
+    const char *second = snugVisit(&t, SNUG_GUEST);
+    t.p.sunrises = 2;
+    t.p.parcels |= TRADE_SENT;
+    assert(callerSite(snugCaller(&t.p)) == SMITH);
+    const char *glass = snugVisit(&t, SNUG_GUEST);
+    const char *toast = snugVisit(&t, SNUG_FIRE);
+    const char *brick = snugVisit(&t, SNUG_GUEST);
+    assert(strstr(first, "chimney") && strstr(color, "FWOOF") && strstr(second, "gran"));
+    assert(strstr(glass, "gold ships") && strstr(toast, "toast") && strstr(brick, "one brick"));
+    t.p.sunrises = 1;
+    assert(strstr(snugVisit(&t, SNUG_GUEST), "I look after"));
+    t.p.sunrises = 0;
+    assert(strstr(snugVisit(&t, SNUG_GUEST), "bell does"));
+    puts("PASS sparks, toast and three callers keep their own turns");
+}
+
+static void carriedHome(void) {
+    for (int lamp = 0; lamp < 2; lamp++) {
+        t = (Game){.p = beenEverywhere()};
+        t.p.area = SNUG;
+        t.p.x = t.p.z = 0;
+        t.p.palace = PLATE_STEP | (lamp ? WATCHED_FIRE : STREET_FIRES);
+        t.p.snug = SAW_SNUG;
+        int xp = t.p.xp, gold = t.p.gold;
+        assert(strstr(snugVisit(&t, SNUG_FIRE), "Three logs"));
+        assert(strstr(snugVisit(&t, SNUG_FIRE), "dry twigs"));
+        assert(strstr(snugVisit(&t, SNUG_FIRE), "up it goes"));
+        snugMorning(&t.p);
+        const char *kindling = snugVisit(&t, SNUG_FIRE);
+        assert(strstr(kindling, lamp ? "watch lamp" : "brick from Ashbank"));
+        assert(t.snug.laid == 2 && snugCaller(&t.p) < 0);
+        assert(strstr(snugVisit(&t, SNUG_FIRE), "up it goes"));
+        t.p.parcels |= TRADE_SENT;
+        for (int day = 0; day < SNUG_CALLERS; day++) {
+            t.p.sunrises = day;
+            assert(snugCaller(&t.p) == day);
+            Site who = liveSite(&t, SNUG_GUEST);
+            t.dialog = SNUG_GUEST;
+            assert(!strcmp(talkHeading(&t), sites[callerSite(day)].name));
+            assert(who.area == SNUG && who.x == sites[SNUG_GUEST].x && who.z == sites[SNUG_GUEST].z);
+            if (callerSite(day) == SMITH)
+                assert(strstr(snugVisit(&t, SNUG_GUEST), "gold ships"));
+            const char *road = snugVisit(&t, SNUG_GUEST);
+            assert(road && *road && strlen(road) <= 157 && !t.snug.remark[day]);
+            assert(t.snug.recognized == (1u << (day + 1)) - 1);
+            for (int i = 0; i < 4; i++) {
+                const char *own = snugVisit(&t, SNUG_GUEST);
+                assert(own && strcmp(road, own) && t.snug.remark[day] == (i + 1) % 3);
+            }
+        }
+        assert(t.p.xp == xp && t.p.gold == gold);
+    }
+    puts("PASS both parcels, first lighting and rekindling, six neighbors, glass and twelve memories");
+}
+
 void firesideChecks(void) {
+    firstWords();
+    carriedHome();
     everyWord();
     anyColor();
     everyPicture();

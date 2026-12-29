@@ -1153,11 +1153,13 @@ def winter_budget(frames, rail):
     # counting a second journey on a changed watch. Do not reset the
     # outer room LRU across the boundary.
     trip, key = ("odyssey", "allEightyTwo") if rail else ("warmbrick", "woodenPeople")
-    start = markers(f"build/{trip}-points.txt")[key]
+    marks = markers(f"build/{trip}-points.txt")
+    start = marks[key]
+    spring = marks["thirdLamp" if rail else "lastBrick"]
     seen = []
     for later, rows in groupby(frames, lambda row: int(row["frame"]) >= start):
         seen.append(later)
-        yield from (practice_budget if later else palace_budget)(rows, rail)
+        yield from (practice_budget(rows, rail) if later else palace_budget(rows, rail, spring))
     assert seen == [False, True], (trip, key, seen)
 
 
@@ -1191,12 +1193,18 @@ def practice_budget(frames, rail):
     print("PASS Practice, jig and return", "guard" if rail else "sled", changes, views, peaks)
 
 
-def palace_budget(frames, rail):
+def palace_budget(frames, rail, spring):
     # The plummet is a detour. Four rooms from the court to the table
     # must fit together either way, including a ride down and back up.
     changes, views, peaks = [], [0] * 5, [0] * 4
+    ride = []
     for row in frames:
         area = int(row["render_area"])
+        # From the second invitation at the spring through the first
+        # return to Emberfall. The traveler quits and continues on arrival.
+        if int(row["frame"]) >= spring and (not ride or ride[-1][0] != 41):
+            if int(row["room_built"]) or int(row["room_hit"]):
+                ride.append((area, int(row["room_hit"])))
         if 152 <= area <= 156:
             assert int(row["static_tris"]) and not int(row["gate_pending"])
             if int(row["room_built"]) or int(row["room_hit"]):
@@ -1218,11 +1226,20 @@ def palace_budget(frames, rail):
         # Back through the works to breakfast, then a separate trip
         # up with the watch after both landings have been evicted.
         expected.extend([(156, 0), (152, 0)])
+        # The watch climbs farther than the cache can hold. Only
+        # Continue at the speaking table should reuse a room.
+        expected.extend([(156, 0), (156, 1), (152, 0)])
+        assert ride == [(156, 0), (156, 1), (152, 0), (147, 0),
+                        (143, 0), (137, 0), (41, 0)], ride
+    else:
+        # The short cart loop, including Continue, fits in four rooms.
+        assert ride == [(143, 1), (143, 1), (137, 1), (41, 1)], ride
     assert changes == expected, changes
     assert views[0] >= 6 and views[4] >= 11, views
     assert (views[1] == 0 if rail else views[1] >= 5), views
     assert min(views[2:4]) >= (240 if rail else 75), views
     assert all(0 < n <= cap for n, cap in zip(peaks, (9400, 5500, 8, 208*1024))), peaks
+    print("PASS spring ride and Continue", ride)
     print("PASS palace, gears and return lift", "guard" if rail else "crews", changes, views, peaks)
 
 
@@ -1290,7 +1307,7 @@ house_views = ("insideWinter throughGlass flueMap theFloorAbove aPairEach flueWi
                "ordinaryMorning streetWatch mySeat").split()
 quiet_house = house_views + ("intoTheHouse engineersVault plumbWrong plumbTrue passTheRail crewBench "
                              "tooManyBells allFourBells loftRings voicesMeet plumbHint fifthHint "
-                             "allFive linenRings singingLinen brickCart "
+                             "allFive linenRings singingLinen brickCart warmSock lastBrick "
                              "woodenPeople dayOff aLittleSled fourTrials noClock oneSmallHint "
                              "twoWatchers firstStep keepMySled whereILeftIt oneWatcher littleHat "
                              "aRoadInMyPocket silentFoundry oldClappers aCarriedNote bellLip "
@@ -1300,7 +1317,7 @@ quiet_house = house_views + ("intoTheHouse engineersVault plumbWrong plumbTrue p
 red_house = house_views + ("malkaPoints armOfBrass useYourCuff restHere goldenValve guardTheWheel "
                            "brassCatch secondArm armOfGlass turnTheMirror fifthValve highGuard "
                            "reflectedHand upperCatch gloveOff beforeTheLamps nubOutside nubSky "
-                           "lampsForNub allEightyTwo hollowForge aSafeRetreat emptyHand aSmallSpring "
+                           "lampsForNub watchAtRest thirdLamp mantelLamp aLongWick afterTheWatch allEightyTwo hollowForge aSafeRetreat emptyHand aSmallSpring "
                            "lanternRail aRingOfLight standFast twoBrightHands thinBoards secondWatch "
                            "winterGate beetleBoots orchardInWinter allEightyThree "
                            "bucketBill readTheRut aWheelAhead allEightyFour supperBill anotherDuck "
@@ -2811,7 +2828,7 @@ for q in bright: # Close enough to be one star
 assert sum(len(h)>3 for h in heaps)>=4, [len(h) for h in heaps]
 print("PASS a gap in the stars, and who was in it")
 
-evening = capture(("theSnug","feetUp","jigsaw","allHome","pairs","fourInARow","bookOfColors","smokeFromTheTower"), width=low_width, route="build/eveningin.txt",
+evening = capture(("theSnug","somebodysRound","feetUp","jigsaw","allHome","pairs","fourInARow","bookOfColors","smokeFromTheTower"), width=low_width, route="build/eveningin.txt",
                   index="build/eveningin-points.txt", verify=True)
 least(evening,"theSnug",(60,90,560,420),lambda r,g,b:r<70 and 95<g<150 and 95<b<160,8000) # Two armchairs
 least(evening,"theSnug",(290,200,350,280),lambda r,g,b:r>225 and 110<g<200 and b<100,120) # A fire in
@@ -4132,6 +4149,21 @@ for room in (covered, red_rail):
     assert room["reconsider"].tobytes() != room["aFinalChoice"].tobytes()
     assert room["streetTerms"].tobytes() != room["watchTerms"].tobytes()
     assert room["pleaseSit"].tobytes() != room["ordinaryMorning"].tobytes()
+# The sign, wide hat, seat and smaller visitor need room above the dialogue.
+# Keep the same lantern visible back home on the other side of the clock.
+def spring_light(r, g, b):
+    return 167 < r and 150 < g and r > b + 56 and g > b + 46
+
+least(covered, "warmSock", (174, 230, 228, 274), lambda r,g,b: r<130 and g>181 and b>183, 135)
+least(red_rail, "watchAtRest", (314, 229, 377, 296), spring_light, 490)
+least(red_rail, "mantelLamp", (322, 163, 341, 191), spring_light, 48)
+least(red_rail, "aLongWick", (321, 144, 354, 181), spring_light, 80)
+least(evening, "somebodysRound", (260, 121, 364, 189), lambda r,g,b: r>201 and g>196 and b>172, 2260)
+least(red_rail, "afterTheWatch", (246, 69, 399, 181), lambda r,g,b: b>g and g>111 and r<67, 870)
+for views, name in ((covered, "lastBrick"), (red_rail, "thirdLamp")):
+    least(views, name, (173, 432, 467, 462), lambda r,g,b: r<170 and g>200 and b>187, 420)
+print("PASS hot brick, watch lamp, both rides, Pip and Orrin at the fire")
+
 cloth = (145, 160, 342, 254)
 least(covered, "afterTheKey", cloth, new_metal, 1372)
 assert pixels_in(red_rail["afterTheKey"], cloth, new_metal) < 1260

@@ -431,6 +431,19 @@ void emberScene(const Game *g) {
         box3(6.6f, .3f + (.16f + .14f * puff) * 5, 11.8f, .8f, .1f, .64f, PLANK);
         limb((V){6.6f, .5f + (.16f + .14f * puff) * 5, 11.8f}, (V){5.5f, 1.1f + .8f * puff, 10.9f}, .06f, .06f, 6, TIMBER);
     }
+    if ((p->palace & DAWN_PLATE) && inView(-8.23f, 2.60f, 2)) {
+        // On the existing stone ring, out of the footpath.
+        box3(-8.23f, .18f, 2.60f, .12f, .55f, .12f, TIMBER);
+        box3(-8.23f, .73f, 2.60f, .39f, .08f, .39f, PLANK);
+        winterParcel(p, -8.23f, .81f, 2.60f, 1.7f);
+        if (p->palace & STREET_FIRES) {
+            box3(-8.31f, 1.18f, 2.53f, .081f, .044f, .167f, 0x73cfd1);
+            box3(-8.31f, .94f, 2.355f, .081f, .26f, .045f, 0x73cfd1);
+            box3(-8.31f, 1.04f, 2.35f, .085f, .037f, .05f, LINEN);
+            box3(-8.37f, .92f, 2.34f, .13f, .079f, .061f, 0x73cfd1);
+            box3(-8.50f, .92f, 2.34f, .031f, .079f, .061f, LINEN);
+        }
+    }
     if (inView(SPRING_X, SPRING_Z, 4)) {
         for (int i = 0; i < 26; i++) {
             float a = i * 2.4f, r = .56f * sqrtf(i) + .05f, x = SPRING_X + r * sinf(a), z = SPRING_Z + r * cosf(a), k = .2f + .1f * sinf(t * 2 + i);

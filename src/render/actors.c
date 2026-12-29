@@ -599,7 +599,7 @@ void scene(Game *g) {
     float room = mounted ? 1.88f : backcountry || byLamp ? 1.97f : 1.15f;
     if (g->page == TITLE)
         coverCompany(g);
-    if (chairSat(g) >= 0 || (g->page == TALK && g->dialog == SNUG_CHAIR)) // Whatever that town's own camera thinks
+    if (chairSat(g) >= 0 || (g->page == TALK && (g->dialog == SNUG_CHAIR || g->dialog == SNUG_GUEST))) // Whatever that town's own camera thinks
         portrait = portraitCamera(g);
     heartToHeart = (portrait && heartToHeart) || g->page == WATCH_PAGE;
     bool showPlayer = (g->page != BRAID_PAGE || g->braid.mode == RACK_PACK) && g->page != CASE_PAGE && !portrait && !rowing(g) && g->page != FAIR_GAME && g->page != MAKING_PAGE && g->page != POT_FLIGHT && g->page != ROUND_PAGE && g->page != COUNT_PAGE && g->page != LABEL_PAGE && !potScene(g) && (g->page != TITLE || coverTraveler(g)) && (g->cart.active || g->line.active || g->page == SKATING ||

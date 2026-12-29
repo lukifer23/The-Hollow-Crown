@@ -68,6 +68,19 @@ static void everybodyHasNews(void) {
             p.table ^= SHARED_DAWN | RETURNED_HOURS;
         assert(valid(&p));
         afterTheCart(p);
+        for (int lamp = 0; lamp < 2; lamp++) {
+            Game seat = {.p = p};
+            seat.p.area = EMBERFALL;
+            seat.p.palace = PLATE_STEP | (lamp ? WATCHED_FIRE : STREET_FIRES);
+            assert(strstr(chairVisit(&seat, VISITOR_CHAIR + 8), "FOR WHOEVER"));
+            int xp = seat.p.xp, gold = seat.p.gold;
+            seat.save = 0;
+            const char *line = chairVisit(&seat, VISITOR_CHAIR + 8);
+            readable(line);
+            assert(strstr(line, lamp ? "watch lamp" : "cart"));
+            assert(strstr(line, (p.table & SHARED_DAWN) ? "dragon" : lamp ? "knitting" : "jumper"));
+            assert(strstr(line, "restored") && !seat.save && seat.p.xp == xp && seat.p.gold == gold);
+        }
         for (int i = 0; i < NEWS_FOLK; i++) {
             int site = newsSite(i);
             const char *line = newsLine(&p, i);

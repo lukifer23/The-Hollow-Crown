@@ -101,6 +101,15 @@ void lastFire(Game *g, unsigned h) {
         }
         return;
     }
+    // Closing the old footbath with A must never board a cart, advance
+    // the clock or leave Emberfall. The Ashbank stool keeps its own keys.
+    if (w->mode == DAY_SERVICE && w->site == HOT_SPRING) {
+        if (h & A)
+            palaceLeave(g);
+        else if (h & X)
+            rideOut(g);
+        return;
+    }
     int n = w->mode == HEAR_BOTH ? 2 : w->mode == PASS_BREAD ? 3 : 0;
     int step = !!(h & (DOWN | RIGHT)) - !!(h & (UP | LEFT));
     if (n && step) {

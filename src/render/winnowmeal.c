@@ -172,6 +172,20 @@ void morningPanel(const Game *g) {
     case DAY_SERVICE: {
         static const char *const orders[] = {"One heel, cut thick.", "One dog-shaped corner.",
                                              "One pie with two lids."};
+        if (w->site == HOT_SPRING) {
+            palaceHead(local ? "The last brick" : "The third lamp");
+            panel(14, 218, 612, 198);
+            label(35, 232, 0, GOLD, "Feet in. Health, stamina and mana restored.");
+            paragraph(local ? "Nub has left a brick by the spring. A wet sock is drying on it."
+                            : "Two lamps went to Ashbank. Nub left the third here so the watch "
+                              "could find the spring.",
+                      35, 269, 566, CREAM);
+            paragraph(local ? cartHour(p) : "Ride with the watch to the speaking table.",
+                      35, 359, 566, CREAM);
+            palaceKeys(local && !tenderHours(p) ? "X   Wait and ride     A or B   Stay"
+                                                : "X   Ride along     A or B   Stay");
+            break;
+        }
         palaceHead("A seat of my own");
         panel(14, 262, 612, 154);
         int dish = (p->palace & DAWN_PLATE) / PLATE_STEP;

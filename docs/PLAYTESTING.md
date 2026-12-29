@@ -64,6 +64,10 @@ Try one invitation on a normal walk. Leave room for a more interesting idea.
 
 For a report, keep the build, broad starting point, first attempt, specific obstacle, help offered and whether they chose to move on. Separate curiosity from confusion. Track reproduction, related findings, correction, regression, device check and voluntary retest separately in [open reports](KNOWN_ISSUES.md#open-travel-reports). Leave unidentified cases open.
 
+## After breakfast
+
+Try **“Could you show me what’s changed since you helped Winnow?”** On another visit, **“How would you get back to work from here?”** Notice whether the traveler spots the spring, understands waiting, chooses to stay or ride, and notices anything at home. Can they find the guest? [Both versions](gallery/hearth.md) · Unaided observations open.
+
 ## A day at the market
 
 After unloading, try **“Can you see where one of the buckets went?”** Another time, **“Can you help at the yard without a fight?”** Watch for looking around, choosing a stall, recognizing a warning and deciding whether to spend anything. Asking what the player noticed can be enough. [What the game shows](gallery/cordial.md) · Unaided retest open.

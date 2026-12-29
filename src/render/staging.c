@@ -272,6 +272,11 @@ bool portraitCamera(const Game *g) {
         pitch = .56f;
         return true;
     }
+    if (g->page == TALK && g->dialog == SNUG_GUEST && snugCaller(&g->p) >= 0) {
+        const Site *s = sites + SNUG_GUEST;
+        float h = callerSite(snugCaller(&g->p)) == PIP ? .81f : .97f;
+        return from((V){s->x + 1.32f, 1.43f, s->z + 1.83f}, (V){s->x, h, s->z});
+    }
     if (g->page == TALK && g->dialog == SNUG_CHAIR) { // Over the rug, with the fire in it
         eye = (V){-1.5f, 1.55f, .1f};
         yaw = atan2f(1.55f - eye.x, 2.3f - eye.z);

@@ -1,5 +1,6 @@
 #include "game.h"
 #include "earnings.h"
+#include "palace_work.h"
 
 bool validEmber(const Save *p) {
     static const unsigned after[][2] = {
@@ -453,6 +454,10 @@ const char *emberVisit(Game *g, int site) {
         p->hp = 100;
         g->mana = g->energy = 100;
         g->sound = RUSTLE;
+        if (p->palace & DAWN_PLATE) {
+            palaceShow(g, site, DAY_SERVICE);
+            return NULL;
+        }
         return "Feet in. Oh, that's lovely. A sign says 'NO DIVING. It is up to your knees.' Health, stamina and mana restored.";
     case FIVE_HOOKS:
         if (!(k & READ_HOOKS)) {

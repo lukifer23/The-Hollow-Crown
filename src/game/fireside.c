@@ -60,6 +60,36 @@ static const struct {
     {TANSY, {"I mended a rope this morning, and then I mended the rope I'd mended it with. Budge up, my feet are frozen.",
              "Up in Bellbough we dry our socks on the bell line. Everybody's socks. On Mondays it rings a bit softer.",
              "I dropped a teacup out of a tree once. Somebody caught it, said thank you, and walked off. It was my best one!"}}};
+// News can come home without a personal audience or a visit to the
+// capital. The callers can see what's on the mantel, not who held the key.
+static const char *fromTheRoad(const Save *p, int guest) {
+    if (!(p->palace & DAWN_PLATE))
+        return NULL;
+    bool brick = p->palace & STREET_FIRES;
+    switch (guest) {
+    case KEEPER:
+        return brick ? "The cart woke me up. I pulled the bell rope out of habit. There was a whole street of us out there to help unload one brick."
+                     : "I could see that little lamp all the way from the bell. I put mine in the window. Did you see it?";
+    case INNKEEPER:
+        return brick ? "I've got one of those in the kitchen. I wrap it in a towel and put it in a cold bed before a guest arrives. Once I forgot the towel."
+                     : "The watch came in and sat two to a bench. It took me an hour to work out why. They'd saved a place for their lamps.";
+    case SMITH:
+        return brick ? "Feel underneath. Three marks. That's how the yard knows whose fire it's going to. I wonder who made yours."
+                     : "Nub taught me that hinge. See how the lid opens away from your hand? I used to have a thumb like a baked apple.";
+    case SHEPHERD:
+        return brick ? "A lamb on the cart this morning! Fast asleep between two warm bricks. We had words. Well, I did."
+                     : "A light in each window up the lane. A light in my field, too. I went to see. It was my old ewe, looking back at me.";
+    case PIP:
+        return brick ? "There's a brick like yours in my bed. I called it Bun. You have to put the blanket over it or it gets cold."
+                     : "I can make a rabbit on the wall with your lamp. I can do a dragon too. It's a rabbit with a thumb.";
+    case TANSY:
+        return brick ? "I've knotted a sling for that brick. Go on, try it. You can carry it in one hand and have a bun in the other."
+                     : "Lamp cord. Bell rope. All the same knot. Mind you, I'd like to see someone pull the bell with a lamp cord.";
+    default:
+        return NULL;
+    }
+}
+
 int snugCaller(const Save *p) { // Somebody else each day, and only if it's warm
     if (!(p->snug & FIRE_LIT))
         return -1;
@@ -100,6 +130,13 @@ static const char *tendFire(Game *g) {
     Snug *s = &g->snug;
     if (!(p->snug & FIRE_LIT)) {
         if (s->laid == 0) {
+            if ((p->snug & LIT_ONCE) && (p->palace & DAWN_PLATE)) {
+                s->laid = 2;
+                g->sound = CRUNCH;
+                return p->palace & STREET_FIRES
+                    ? "The brick from Ashbank has kept the bark dry. The first spark glows. Press A at the fire to blow."
+                    : "Your little watch lamp has a long wick. One touch to the bark and the logs begin to smoke. Press A at the fire to blow.";
+            }
             s->laid = 1;
             g->sound = WOOD_LOW;
             return "Three logs, one across the other two, so that the air can get in. It looks like a very small house. Now something to start it off.";
@@ -117,7 +154,8 @@ static const char *tendFire(Game *g) {
         return "Hoooo... and up it goes! The room turns gold. It'll burn until morning, and people will see the smoke. Health, stamina and mana restored.";
     }
     g->sound = RUSTLE;
-    if (s->remark++ % 2 == 0) {
+    s->toast = (s->toast + 1) % (2 * COUNT(toast));
+    if (s->toast % 2) {
         int next = (sparkColor(p) + 1) % SPARK_COLORS;
         p->snug = (p->snug & ~(3u * SPARKS)) | (unsigned)next * SPARKS;
         g->save = 1;
@@ -125,7 +163,7 @@ static const char *tendFire(Game *g) {
         return next ? colors[next] : "You blow on it, and the colors float off up the chimney. Plain gold again. It's hard to beat.";
     }
     warm(g);
-    return toast[s->remark / 2 % COUNT(toast)];
+    return toast[s->toast / 2];
 }
 static const char *sitDown(Game *g) {
     Save *p = &g->p;
@@ -136,7 +174,9 @@ static const char *sitDown(Game *g) {
     static const char *const cozy[] = {"The fire pops. The clock ticks. There's nowhere that you have to be. Health, stamina and mana restored.",
                                        "Claude's on the rug already. He was next door. He must have RUN. He'd like you to forget that. Health, stamina and mana restored.",
                                        "You put your feet up and shut one eye. It isn't sleeping if you only shut one. Health, stamina and mana restored."};
-    return cozy[g->snug.seat++ % COUNT(cozy)];
+    int seat = g->snug.seat;
+    g->snug.seat = (seat + 1) % COUNT(cozy);
+    return cozy[seat];
 }
 const char *snugVisit(Game *g, int site) {
     Save *p = &g->p;
@@ -169,12 +209,23 @@ const char *snugVisit(Game *g, int site) {
     case SNUG_GUEST: {
         int k = snugCaller(p);
         g->sound = RUSTLE;
-        if (callerSite(k) == SMITH && (p->parcels & TRADE_SENT) && !g->snug.remark) {
-            ++g->snug.remark;
+        if (k < 0)
+            return NULL;
+        if (callerSite(k) == SMITH && (p->parcels & TRADE_SENT) && !g->snug.glass) {
+            g->snug.glass = true;
             return "I held your glass up to the fire before I fitted it. The sparks looked like little gold ships. "
                    "I kept it there till my sleeve caught.";
         }
-        return k < 0 ? NULL : callers[k].say[g->snug.remark++ % 3];
+        if (!(g->snug.recognized & (1u << k))) {
+            const char *line = fromTheRoad(p, callerSite(k));
+            if (line) {
+                g->snug.recognized |= 1u << k;
+                return line;
+            }
+        }
+        int which = g->snug.remark[k];
+        g->snug.remark[k] = (which + 1) % COUNT(callers[k].say);
+        return callers[k].say[which];
     }
     default:
         return NULL;

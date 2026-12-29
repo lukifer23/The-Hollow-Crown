@@ -1,4 +1,5 @@
 #include "charge.h"
+#include "roadtime.h"
 
 static void atHouse(Game *t, int site, int mode) {
     assert(t->page == PLAY && t->p.area == sites[site].area);
@@ -81,6 +82,43 @@ static void placeCrews(Game *t) {
     pointsTo(t, high ? UPPER_RISE : LOWER_RISE);
 }
 
+static void springPost(const Save *p, bool common) {
+    Game bath = {.page = PLAY, .p = *p};
+    bath.p.area = EMBERFALL;
+    bath.p.hp = 23;
+    bath.mana = bath.energy = 0;
+    const char *line = emberVisit(&bath, HOT_SPRING);
+    assert(bath.p.hp == 100 && bath.mana == 100 && bath.energy == 100);
+    if (!(p->palace & DAWN_PLATE)) {
+        assert(line && strstr(line, "NO DIVING") && bath.page == PLAY);
+        assert(!strcmp(liveSite(&bath, HOT_SPRING).name, sites[HOT_SPRING].name));
+        return;
+    }
+    assert(!line && bath.page == PALACE_PAGE && bath.palace.mode == DAY_SERVICE);
+    assert(strstr(liveSite(&bath, HOT_SPRING).name, common ? "Watch" : "Brick cart"));
+    unsigned exits[] = {B, A, B | X, A | X};
+    for (int i = 0; i < COUNT(exits); i++) {
+        Game stay = bath;
+        tap(&stay, exits[i]);
+        assert(stay.page == PLAY && stay.p.area == EMBERFALL && !stay.save);
+        assert(!memcmp(&stay.p, &bath.p, sizeof *p));
+    }
+    for (int hour = 0; hour < 24; hour++) {
+        Game ride = bath;
+        ride.p.clock = hour * 60 * MINUTE_TICKS;
+        Save expected = ride.p;
+        if (!common && !tenderHours(&expected))
+            passTime(&expected, ticksToMinute(&expected, dryingShift(&expected).start));
+        tap(&ride, X);
+        assert(ride.page == PLAY && ride.p.area == (common ? WINTER_TABLE : KILN_YARD));
+        assert(ride.p.clock == expected.clock && ride.p.sunrises == expected.sunrises);
+        assert(!occupied(&ride, ride.p.area, ride.p.x, ride.p.z, .32f));
+        assert(ride.p.palace == p->palace && ride.p.xp == p->xp && ride.p.gold == p->gold);
+        assert(ride.p.audience == p->audience && ride.p.ashbank == p->ashbank);
+        assert(common || tenderHours(&ride.p));
+    }
+}
+
 static void sitDown(Game *t, bool common, int food) {
     Save *p = &t->p;
     pointsTo(t, SPEAKING_TABLE);
@@ -147,6 +185,7 @@ static void sitDown(Game *t, bool common, int food) {
     tap(t, B);
     tap(t, B);
     assert(t->page == PLAY && !(p->palace & DAWN_PLATE));
+    springPost(p, common);
     int xp = p->xp;
     atHouse(t, BREAD_STOOL, FIRST_SEAT);
     tap(t, A);
@@ -160,6 +199,7 @@ static void sitDown(Game *t, bool common, int food) {
     assert(t->palace.result == p->xp - xp && !palaceTask(p, Q_WINTER));
     tap(t, B);
     unsigned settled = p->palace;
+    springPost(p, common);
     xp = p->xp;
     atHouse(t, BREAD_STOOL, DAY_SERVICE);
     tap(t, B);

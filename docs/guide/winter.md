@@ -40,6 +40,10 @@ Take the lift on the left down to the court. Go down the chimney to the works an
 
 Come back to your stool for a ride. The brick cart goes to the drying room on the [shift you set](furnace.md#whose-shift). The watch goes up to the speaking table. Look down from the high walk, too. Count the windows. Ask Malka about her work.
 
+You can also catch a ride **from the hot spring in Emberfall** after breakfast. Look for a sock on a warm brick or a little lamp. Press **A** for a footbath. Your health, stamina and mana refill right away. **A** or **B** lets you stay. **X** takes you with the watch or the cart. If the cart’s shift hasn’t started, **Wait and ride** passes the time for you.
+
+Try the iron chair again after settling the capital. At home, look on the mantel in [the Snug](discovery.md#an-evening-in). [Pictures of both roads home](../gallery/hearth.md)
+
 For another day, Malka has [a little wooden sled and a big favor to ask](practice.md).
 
 </details>

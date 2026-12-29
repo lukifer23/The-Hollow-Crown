@@ -1,4 +1,5 @@
 #include "charge.h"
+#include "platform.h"
 #include "memories.h"
 #include "room.h"
 
@@ -1383,6 +1384,8 @@ void odysseyWalk(void) {
     press(X);
     assert(g.page == PLAY && strstr(g.msg, "All quests complete"));
     resumeTrip();
+    assert(verifyRun(&g, "beforeHome"));
+    lampsAtHome();
 }
 
 int primedPipe(int side) { // Set so that the water gets through

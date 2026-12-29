@@ -833,12 +833,18 @@ bool verifyRun(const Game *g, const char *name) {
     // (5 XP) after the net (25) and before the parade (65). The next
     // dawn in Farstep clears the daily find and brings Sleet to the roost.
     // Cinder finds another present on the way home to supper.
-    if (!strcmp(name, "odyssey"))
-        // The breakfast sunrise advances the roost and clears today's fetch.
+    if (!strcmp(name, "odyssey") || !strcmp(name, "beforeHome")) {
+        // Keep the day-21 check at the last letter. Require another
+        // overnight change, not either endpoint, for the complete replay.
+        bool home = !strcmp(name, "odyssey");
+        if (home && (s.snug != p->snug || !(s.snug & FIRE_LIT) || !(s.snug & LIT_ONCE) ||
+                     !(s.palace & WATCHED_FIRE) || !(s.palace & DAWN_PLATE)))
+            return false;
         return !(s.hop & BROUGHT_ONE) && research(&s, LEAF_VESPER) == FIELD_NOTE && research(&s, LEAF_PENNY) == FIELD_NOTE &&
-               s.area == FIELD && s.roost == p->roost && s.roostRoom == p->roostRoom &&
+               s.area == (home ? SNUG : FIELD) && s.roost == p->roost && s.roostRoom == p->roostRoom &&
                completed(&s, Q_ROOST) && (roostStays(&s) & 3) == 3 &&
-               roostGuest(&s) == KIND_BLUEBELL && s.sunrises == 21 && !roostTray(&s) && completed(&s, Q_PEAK) &&
+               roostGuest(&s) == (home ? KIND_RUSTY : KIND_BLUEBELL) &&
+               s.sunrises == (home ? 22 : 21) && !roostTray(&s) && completed(&s, Q_PEAK) &&
                s.post == POST_BITS && s.warm == WARM_BITS && s.kinds == KIND_BITS && s.winds == p->winds && s.winds & WINDS_TOLD && s.peak == p->peak && s.peak & PEAK_TOLD &&
                s.loft == p->loft && completed(&s, Q_CROSS) && s.loft & GOLD_THREAD && s.shuttleTime &&
                s.gooseTime && s.gooseTime == p->gooseTime && s.shuttleTime == p->shuttleTime && s.hop == p->hop &&
@@ -960,7 +966,8 @@ bool verifyRun(const Game *g, const char *name) {
                s.marchSites == p->marchSites && s.hold == p->hold && (s.hold & OWL_BADGE) &&
                !(s.hold & SENT_GOODNIGHT) && s.knock == p->knock && (s.knock & RETURN_WIRE) &&
                !(s.knock & SENT_SUPPER) && !memcmp(s.valves, p->valves, sizeof s.valves) &&
-               s.listener == p->listener && s.outfit == STAR_CAPE && p->outfit == s.outfit && s.printer == p->printer &&
+               s.listener == p->listener && s.outfit == (home ? WAYFARER : STAR_CAPE) &&
+               p->outfit == s.outfit && s.printer == p->printer &&
                favoriteSlide(&s) == 3 && picturesMade(&s) == 2 &&
                placedAt(&s, NIGHT_GLASS) == LEFT_LEDGE && displayTurn(&s, NIGHT_GLASS) &&
                research(&s, LEAF_LISTENER) == FIELD_NOTE &&
@@ -972,6 +979,7 @@ bool verifyRun(const Game *g, const char *name) {
                samePages(finishedStories(p), finishedStories(&s)) && (s.ledger & KEYSTONE) &&
                s.firstFire && s.secondFire && s.woven && s.softStep && s.signals == KINGFISHER &&
                (s.fleet & SHARED_LIGHT) && (s.works & GANNET_FLOW);
+    }
     if (!strcmp(name, "pasture"))
         return s.area==FIELD && s.xp==38 && !s.gold && !s.flags && completed(&s,Q_SHEEP) &&
                s.tracked==Q_SHEEP && inFold(&s)==ALL_EWES && (s.fold&WOOL_GIFT) &&

@@ -116,6 +116,7 @@ void everybodyChecks(void);
 void bustleChecks(void);
 void firesideChecks(void);
 void snugWalk(void);
+void lampsAtHome(void);
 void dotsBookWalk(void);
 void hollowChecks(void);
 void drawerChecks(void);

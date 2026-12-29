@@ -276,6 +276,16 @@ const char *chairVisit(Game *g, int site) {
     p->hp = 100;
     g->mana = g->energy = 100;
     g->sound = WOOD_LOW;
+    // Keep the first seat, its inscription and its reward. On a return
+    // both winter settlements can leave something on this particular chair.
+    if (chairTried(p, k) && sites[site].area == EMBERFALL && (p->palace & DAWN_PLATE)) {
+        bool shared = p->table & SHARED_DAWN;
+        if (p->palace & STREET_FIRES)
+            return shared ? "Three names on the cart. A baker, a glass worker and a dragon. Three fresh bricks under the seat. Health, stamina and mana restored."
+                          : "The cart has brought a jumper for whoever sits here. It's knitted round the arms of the chair. Health, stamina and mana restored.";
+        return shared ? "The road crew left a shovel here. By the watch lamp you see a print in the handle. A dragon's thumb. Health, stamina and mana restored."
+                      : "A knitting bag hangs by the watch lamp. Two rows in the dark wool, two in the light. Health, stamina and mana restored.";
+    }
     if (chairTried(p, k))
         return again[(p->sunrises + k) % COUNT(again)];
     hear(p, CHAIR_BIT + k);

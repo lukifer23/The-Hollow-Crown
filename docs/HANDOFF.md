@@ -1,12 +1,12 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.78 · The World Remembers](archive/releases/1.78.md). Long-Road-1.78.tar.gz. 93 stories, 171 packaged journeys. [Market and high rack](gallery/cordial.md) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
+**Released** [1.79 · The World Remembers](archive/releases/1.79.md). Long-Road-1.79.tar.gz. 93 stories, 171 packaged journeys. [Emberfall and the Snug](gallery/hearth.md) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
 
 **Finish line** [Living Roads](roadmap/living-roads.md) ends at the breakfast table. [The Final Forging](roadmap/forging.md) finishes the existing game for 2.0. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
-**Next** [1.79 · The World Remembers](roadmap/forging.md#acceptance-register). Carry consequences from the capital and Ashbank back to familiar places.
+**Next** [1.80 · The Living Kingdom](roadmap/forging.md#acceptance-register). Regional work, voices, activity, buildings and sound.
 
-**Start here** Follow [breakfast](guide/winter.md), both watches and the brick cart. Compare the hearing, letter, wheel, oaths, housing, courses and artifacts with both capital endings and an untouched ridge. Protect introductions, trade and stories already in progress.
+**Start here** Compare the [settlements](architecture/ledger.md) by day, night, storm, festival and absence. Check who travels, returns, sells, talks and gives directions. Keep essential speakers available and preserve the signed challenge at Tooth Gate for 1.81.
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

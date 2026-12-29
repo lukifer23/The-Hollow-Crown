@@ -226,6 +226,7 @@ compare("cloudcup", ("atTheBank", "answerBack", "bankWide", "bankClose", "riverD
                      "weatherTurn", "wetFlag", "fullCup", "rainBoat"))
 compare("plimsoll", ("byTheFlag tinyChart lowSide readyToGo halfway twoOnShore littleHelp cupAndRug "
                       "secondCrossing theLongRug fivePlates picnic").split())
+compare("eveningin", ("theSnug", "somebodysRound", "feetUp"))
 compare("warmbrick", ("ridgeBeyond whiteGutters breadStory townPipes beforeTheBell smokeTurns lastChimney "
                     "palaceLit aWarmBrick redSide ovenCold frozenFlue theKeeper theCut waxSeal "
                     "brassCollar galleryPipes threeTwos wicksAlight fourWarm denWhistle anEarComesUp "
@@ -245,7 +246,7 @@ compare("warmbrick", ("ridgeBeyond whiteGutters breadStory townPipes beforeTheBe
                     "shiftAfterShift pegsOfIron atTheWash outOfTheOven "
                     "intoTheHouse insideWinter theFloorAbove engineersVault flueWithFour "
                     "courtInBalance redOrBlue crewBench singingLinen overTheCourt "
-                    "keyUnderWool afterTheKey backToBread ordinaryMorning streetWatch brickCart "
+                    "keyUnderWool afterTheKey backToBread ordinaryMorning streetWatch brickCart warmSock lastBrick "
                     "dayOff paperRunner aboveTheAsh receiptDue pitchOfTheBell twelveSocks").split())
 
 def check(route, names, folder=None):

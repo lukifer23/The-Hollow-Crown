@@ -2291,6 +2291,8 @@ Site liveSite(const Game *g, int id) {
         s.name="The pack   /   Practice";
     if (g && id==LETTER_LIFT && (g->p.bellows&SHORT_LIFT))
         s.name="Lift to the tuning room";
+    if (g && id == HOT_SPRING && (g->p.palace & DAWN_PLATE))
+        s.name = g->p.palace & STREET_FIRES ? "Hot spring / Brick cart" : "Hot spring / Watch";
     if (g && id == ASH_WATCH && ((g->p.ashbank & STOOD_WATCH) || (g->p.palace & FAMILY_FIRE)))
         s.name="The evening bench";
     if (g && id==DOG_GATE && (g->p.ashbank&MAIL_THROUGH))

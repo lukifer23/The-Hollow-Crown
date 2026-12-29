@@ -1,5 +1,11 @@
 [Current page](../TRAVELERS_GUIDE.md) · [Contents](README.md) · [Previous](mountain.md) · [Next](brindlewick.md)
 
+## Back at the hearth
+
+[An Evening In](#an-evening-in) · [The two rides](winter.md#at-the-table)
+
+After [breakfast in Ashbank](winter.md#at-the-table), something from the road helps keep the kindling dry or lights it for you. Light the fire as usual the first time. On later mornings press **A** at the grate to lay the fire and **A** at it again to blow. Ask a visitor about the mantel. Some guests have more than one thing to say.
+
 <!-- retained text begins -->
 ## A Pocketful of Sky
 

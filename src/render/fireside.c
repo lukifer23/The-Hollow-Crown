@@ -263,6 +263,29 @@ static void seated(const Game *g, float x, float z, float face) {
     you.poseTime = g->poseTime;
     traveler(&you, (V){x, 0, z}, face);
 }
+// Draw after the room cache. Two travelers can have the same paper,
+// furniture and puzzles and still have signed quite different terms.
+void winterParcel(const Save *p, float x, float y, float z, float s) {
+    if (p->palace & STREET_FIRES) {
+        box3(x, y, z, .208f*s, .043f*s, .136f*s, INKY);
+        box3(x, y+.043f*s, z, .18f*s, .146f*s, .113f*s, 0xcd5032);
+        int first = nv;
+        box3(x, y+.189f*s, z, .165f*s, .018f*s, .1f*s, 0xff992d);
+        aglow(first);
+        for (int side = -1; side <= 1; side += 2)
+            box3(x+.11f*side*s, y+.04f*s, z, .016f*s, .177f*s, .122f*s, 0xffcc80);
+    } else {
+        taper(x, y, z, .16f*s, .125f*s, .065f*s, 8, 0x486283);
+        int first = nv;
+        taper(x, y+.065f*s, z, .1f*s, .129f*s, .235f*s, 8, 0xffed96);
+        aglow(first);
+        for (int side = -1; side <= 1; side += 2)
+            box3(x+.113f*side*s, y+.055f*s, z, .019f*s, .25f*s, .018f*s, INKY);
+        taper(x, y+.3f*s, z, .185f*s, .058f*s, .115f*s, 8, 0x486283);
+        ball((V){x, y+.437f*s, z}, .047f*s, 0xffbf67);
+    }
+}
+
 void snugScene(const Game *g) {
     const Save *p = &g->p;
     float t = g->poseTime * DT;
@@ -309,6 +332,8 @@ void snugScene(const Game *g) {
             box3(5.35f, i < 4 ? .1f + .1f * i : 1.05f + .11f * (i - 4), 3.7f + .06f * (i % 3 - 1), .25f, .045f, .52f - .05f * (i % 3), shade(cloths[(i * 5 + 1) % 6], i % 2 ? .9f : 1.08f));
         stillKeep(&still);
     }
+    if (p->palace & DAWN_PLATE)
+        winterParcel(p, .74f, 2.11f, 4.30f, 1.08f);
     Face east = inside(EAST_WALL, W, D), west = inside(WEST_WALL, W, D);
     hangPictures(&west, p, 0);
     hangPictures(&east, p, JIGSAWS / 2);

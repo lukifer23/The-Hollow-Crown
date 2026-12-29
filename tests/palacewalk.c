@@ -263,6 +263,24 @@ static void breakfast(bool old) {
         press(A);
         signSays(NUB, "third", "lampsForNub");
     }
+    strollTo(HOT_SPRING);
+    mark(old ? "watchAtRest" : "warmSock");
+    next(HOT_SPRING, DAY_SERVICE, false);
+    mark(old ? "thirdLamp" : "lastBrick");
+    press(A);
+    assert(g.page == PLAY && g.p.area == EMBERFALL);
+    next(HOT_SPRING, DAY_SERVICE, false);
+    press(X);
+    assert(g.page == PLAY && g.p.area == (old ? WINTER_TABLE : KILN_YARD));
+    resumeTrip();
+    if (old) {
+        next(PALACE_DOWN, -WINTER_COURT, false);
+        next(FLUE_OUT, -FIRST_FURNACE, false);
+        next(WORKS_STAIR, -KILN_YARD, false);
+    } else
+        assert(tenderHours(&g.p));
+    next(YARD_LANE, -ASHBANK, false);
+    next(ASH_OUT, -EMBERFALL, false);
     ringFor(MAP_VALE);
     resumeTrip();
     assert(g.p.xp == xp + (old ? 185 : 180));
