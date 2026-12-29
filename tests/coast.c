@@ -397,12 +397,18 @@ static void paddling(void) {
     printf("PASS %d paddles, two shells, five blowholes and dry socks\n", tries);
 }
 // Everything on the beach can be walked up to, with the sea out and with it in.
-static void shoreline(void) {
+void shoreline(FILE *grid) {
+    if (!grid && getenv("CROWN_WALK_TABLE")) {
+        grid = fopen("shore.tsv", "wx");
+        assert(grid);
+    }
     enum { W = 88, D = 96 };
     static bool seen[W * D];
     static int queue[W * D];
     for (int way = 0; way < 4; way++) {
         bool out = way & 1, isle = way & 2, found[SITES] = {0};
+        int positions[SITES] = {0};
+        int linkedLight = 0;
         Save p = paddler;
         p.coast = COAST_BITS & ~(out ? 0u : (unsigned)SEA_OUT);
         stand(p);
@@ -415,8 +421,20 @@ static void shoreline(void) {
             t.p.x = (q % W - W / 2) * .5f;
             t.p.z = (q / W - D / 2) * .5f;
             int site = nearest(&t);
-            if (site >= 0)
+            if (site >= 0) {
                 found[site] = true;
+                if (grid)
+                    positions[site]++;
+            }
+            // The ordinary walk stays unchanged. Recheck only the patch of beach
+            // near the memory on a linked dawn, before the light has been read.
+            int light = DAWN_LIGHT + 6;
+            if (dist(t.p.x - sites[light].x, t.p.z - sites[light].z) < 2) {
+                unsigned was = t.p.again;
+                t.p.again = SECOND_DAWN;
+                linkedLight += nearest(&t) == light;
+                t.p.again = was;
+            }
             for (int i = 0; i < 4; i++) {
                 int n = q + step4[i];
                 if (n < 0 || n >= W * D || seen[n] || abs(n % W - q % W) > 1)
@@ -428,12 +446,23 @@ static void shoreline(void) {
                 queue[tail++] = n;
             }
         }
+        assert(isle || linkedLight >= 3);
+        if (grid) {
+            fprintf(grid, "Grid\t%d\t%d\t%d\n", GLASS_COAST, way, tail);
+            for (int i = 0; i < SITES; i++)
+                if (positions[i])
+                    fprintf(grid, "Stand\t%d\t%d\t%d\t%d\n", GLASS_COAST, way, i, positions[i]);
+            if (linkedLight)
+                fprintf(grid, "Alternate\t%d\t%d\t%d\n", GLASS_COAST, way, DAWN_LIGHT + 6);
+        }
         for (int i = COAST_OUT; i <= LONG_VIEW; i++)
             if (coastOpen(&t.p, i) && (sites[i].z > CHANNEL_Z) == isle && !found[i]) {
                 fprintf(stderr, "%s cannot be reached, sea %s, %s\n", sites[i].name, out ? "out" : "in", isle ? "island" : "beach");
                 abort();
             }
     }
+    if (grid && grid != stdout)
+        assert(!ferror(grid) && !fclose(grid));
     puts("PASS fifteen places on one beach, with wet feet and without");
 }
 static void mirrors(void) {
@@ -776,7 +805,7 @@ static void ledgers(void) {
 void coastChecks(void) {
     dryFeet();
     paddling();
-    shoreline();
+    shoreline(NULL);
     mirrors();
     records();
     guidance();

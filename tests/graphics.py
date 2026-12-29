@@ -2307,7 +2307,8 @@ def ember_budget(frames):
         assert all(int(r['tris']) < 40000 for r in inside)
         assert sum(int(r['upload_bytes'])>0 for r in inside) <= 6
 ember = capture(("warmDoor","emberfall","bellows","forgeLit","standingBridge","twoCarts","levelBridge","breathingWall",
-                 "slowPull","tooth","extraStool","nubsSign","workLine","clinkerRoll","clinkerCold","colossus","bigSitDown"),
+                 "slowPull","tooth","extraStool","nubsSign","workLine","clinkerRoll","clinkerCold","colossus","bigSitDown",
+                 "outByTheLamp","backToSit"),
                 width=low_width, route="build/emberfall.txt", index="build/emberfall-points.txt", verify=True,
                 metrics=ember_budget)
 fire = lambda r,g,b:r>150 and 80<g<150 and b<80 and r>g+45
@@ -2623,7 +2624,8 @@ least(days,"piecart",(0,150,640,300),lambda r,g,b:r>190 and 130<g<190 and b<120,
 print("PASS three newcomers, a goose with a rolling pin, a cake and somebody else in the garden")
 
 # The Muddy Knees Club: a barrow, a rock with something in it, and a hare who stayed to look.
-club = capture(("burdock","seeds","knock","fork","atHome","tuft","cart","clubBook"), width=high_width, route="build/muddyknees.txt",
+club = capture(("burdock","seeds","knock","fork","atHome","tuft","cart","clubBook",
+                "beansOnTheVine","twoSunbeans","sellOrCompost","soldTogether","compost","lockedSeeds","missingCompost"), width=high_width, route="build/muddyknees.txt",
                index="build/muddyknees-points.txt", verify=True)
 grown = {"patch":moved("patch",made="099")}
 fluff = lambda r,g,b:r>215 and g>175 and b>130
@@ -2633,6 +2635,13 @@ least(club,"fork",(30,50,570,200),lambda r,g,b:r>225 and g>220 and 190<b<225,300
 least(club,"fork",(30,220,570,360),lambda r,g,b:r<110 and g<80 and b<70,9000)
 for name in ("atHome","tuft"): # She stays until you've finished reading
     least(club,name,(340,230,420,300),fluff,400)
+# Spare the two crops if the traveler wants compost. The cost lights up
+# while both are still in the barrow and loses its highlight after sale.
+def ready_for_compost(r,g,b):
+    return r < 151 and g > 199 and b > 183
+least(club, "sellOrCompost", (380,206,551,228), ready_for_compost, 500)
+assert pixels_in(club["soldTogether"], (380,206,551,228), ready_for_compost) < 24
+least(club, "twoSunbeans", (82,300,242,330), lambda r,g,b: r>234 and 174<=g<=220 and b<131, 570)
 least(club,"cart",(40,130,560,160),lambda r,g,b:r>240 and 180<g<215 and b<110,240) # Two ranks
 least(grown,"patch",(0,120,640,384),lambda r,g,b:r>200 and 110<g<190 and b<90,2200)
 least(grown,"patch",(0,120,640,384),lambda r,g,b:b>185 and g>170 and 110<r<190,400)
@@ -3083,10 +3092,17 @@ print("PASS two flights, the red kite, Furl aboard, mill door, score and secret"
 # alone used to pass the scripted flight over an empty navy rectangle.
 roost_names = ("markedInChalk holdThePost blueSlates firstMorning aHighDoor sixBeds sixBedMap parcelPost "
                "roomToLand addressedToHim theLittleBell noDeliveries aLightOutside anotherKey "
-               "theSchoolBell flyingWithNan sixLittleLights homeWithNan keysInTheMorning").split()
+               "theSchoolBell flyingWithNan sixLittleLights homeWithNan keysInTheMorning "
+               "upByTheLoom nearTheStars roundTheCorner firstWater alreadyWatered").split()
 room = capture(roost_names, width=480, route="build/roost.txt",
                index="build/roost-points.txt", verify=True)
 assert len({im.tobytes() for im in room.values()}) == len(roost_names)
+# The brass tube clears the traveler's head. A drop appears on the first label and survives reload.
+least(room, "nearTheStars", (304,188,332,209), lambda r,g,b: r>186 and g>119 and b<100, 365)
+for marker in ("firstWater", "alreadyWatered"):
+    least(room, marker, (323,210,344,244), lambda r,g,b: r>231 and g>198 and 130<b<170, 170)
+    beads = pixels_in(room[marker], (323,210,344,244), lambda r,g,b: r<120 and g>185 and b>213)
+    assert (beads > 24 if marker == "alreadyWatered" else beads == 0), (marker, beads)
 least(room, "sixBedMap", (341,144,590,245), lambda r,g,b: r > 219 and g > 205 and 166 < b < 236, 950)
 least(room, "aHighDoor", (165,51,451,330), lambda r,g,b: g > 73 and r < 86 and b > 83, 11000)
 least(room, "addressedToHim", (191,68,430,274), lambda r,g,b: r > 164 and g > 105 and b < 72, 4600)

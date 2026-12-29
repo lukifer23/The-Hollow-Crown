@@ -31,6 +31,12 @@ else
         runJourneyCase finish "$dir/finish.log" "$@" "$dir" finish || status=1
     fi
 fi
+# Only the host adventure writes the optional grid. The same fixture
+# supplies the samples for the Ledger and checks the walkable ground.
+unset CROWN_WALK_TABLE
+if [[ ${CROWN_LEDGER:-0} == 1 && $# == 1 && $1 == build/adventure ]]; then
+    export CROWN_WALK_TABLE=1
+fi
 jobs=()
 # Run the short numbered fixtures early. A broken group query cannot
 # turn into a successful run of zero assertions.
@@ -115,6 +121,9 @@ if [[ ! -s "$dir/migrated" ]]; then
 fi
 cat "$dir/migrated"
 if (( status == 0 )); then
+    if [[ -n ${CROWN_WALK_TABLE:-} ]]; then
+        python3 tests/ledgercheck.py "$dir"/check*/reach.tsv "$dir"/check*/shore.tsv
+    fi
     echo "PASS $total routes and checks in $expected jobs"
 fi
 exit "$status"

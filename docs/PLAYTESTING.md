@@ -64,6 +64,10 @@ Try one invitation on a normal walk. Leave room for a more interesting idea.
 
 For a report, keep the build, broad starting point, first attempt, specific obstacle, help offered and whether they chose to move on. Separate curiosity from confusion. Track reproduction, related findings, correction, regression, device check and voluntary retest separately in [open reports](KNOWN_ISSUES.md#open-travel-reports). Leave unidentified cases open.
 
+## Back to the garden
+
+Try **“Can you grow something and find a use for it?”** Watch for the difference between a plant that needs water and one ready to pick. Can the traveler explain the club’s price before selling? In a cottage with the additions, try **“Which pot has had a drink?”** Check the view from the door as well as the label up close. [What the recordings show](gallery/harvest.md).
+
 ## On the living roads
 
 On either signed road try **“Can you get the post through?”** Let them pick the first inn and take a detour. Watch what they make of the hanging sign, the cart lamp and the box underneath. Can they find their place again after a break, tell who’s invited whom, and discover what changed at the inns? Leave the date on the menus for them to spot.

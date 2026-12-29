@@ -1,5 +1,7 @@
 # Stories, places and possessions
 
+Find the stable IDs, sites, movement samples, supply chains and observed inventory changes in [the Ledger](ledger.md). Use a local export when changing a definition.
+
 ## Keep one identity through every view
 
 Start with [game.h](../../src/game/game.h), [profile.h](../../src/game/profile.h) and [storypages.h](../../src/game/storypages.h). Choose an unused permanent ID after the last one. Keep older IDs stable when the display order changes. Story leads, a bookmark, a visible row, a story picture and a side notice are different things. Review all [storage fields](storage.md) before adding a bit.

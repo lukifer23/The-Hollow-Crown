@@ -21,7 +21,7 @@ source tools/replays.sh
 # the file list ourselves, never follow paths read from a cache file.
 stamp=build/.recordings.sha256
 recipe=(build/adventure tests/routes.txt tools/{trace.sh,replays.sh,visor.py,views.py,tour.py})
-files=(build/adventure.txt build/points.txt)
+files=(build/adventure.txt build/points.txt build/visits.tsv)
 for name in "${routes[@]}" visor; do
     files+=("build/$name.txt" "build/$name-points.txt")
 done
@@ -41,7 +41,7 @@ if command -v sha256sum >/dev/null; then
     recipe_hash >"$d/recipe"
     if [[ ($verify == 1 || ${RECORD_AGAIN:-0} == 0) && -f "$stamp" && ! -L "$stamp" ]] &&
        outputs >"$d/outputs" && cat "$d/recipe" "$d/outputs" | cmp -s - "$stamp"; then
-        echo "Verified all ${#files[@]} recordings and indices against their generator"
+        echo "Verified all ${#files[@]} recordings, indices and visit log against their generator"
         exit 0
     fi
 fi
@@ -50,8 +50,9 @@ if (( verify )); then
     exit 1
 fi
 # As in tests/run.sh, give the synthetic banks a short-lived directory
-# under TMPDIR. Keep real save calls and reloads. Only the two products
-# of each recording need to cross onto the build filesystem.
+# under TMPDIR. Keep real save calls and reloads. Bring back inputs,
+# markers and a compact account of actual travel, never the save files.
+export CROWN_VISITS=1
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch" "$d"' EXIT
 runJourneyCase start "$scratch/start.record" build/adventure "$scratch" start route
@@ -73,21 +74,38 @@ import sys
 sys.path.insert(0, "tools")
 from tour import markers
 source, stage = map(Path, sys.argv[1:3])
+visits = []
 for entry in ["", *sys.argv[3:]]:
     folder = stage / entry
     if entry:
         folder.mkdir()
     for name in ("route", "points.txt"):
         data = (source / entry / name).read_bytes()
+        if name == "route":
+            data_ticks = data.count(b"\n")
         dest = folder / name
         with dest.open("xb") as out:
             out.write(data)
         if not data or dest.read_bytes() != data:
             raise ValueError(f"Incomplete recording {entry}/{name}")
     markers(folder / "points.txt")
+    label = entry or "adventure"
+    rows = (source / entry / "visits.tsv").read_bytes().splitlines()
+    last = 0
+    for row in rows:
+        fields = row.split(b"\t")
+        end, span = map(int, fields[:2])
+        if len(fields) != 17 or span <= 0 or end != last + span:
+            raise ValueError(f"Invalid visits for {label} at {last}")
+        visits.append(label.encode("ascii") + b"\t" + row + b"\n")
+        last = end
+    if not last or last != data_ticks:
+        raise ValueError(f"Incomplete visits for {label}")
+(stage / "visits.tsv").write_bytes(b"".join(visits))
 CHECK
 mv "$d/route" build/adventure.txt
 mv "$d/points.txt" build/points.txt
+mv "$d/visits.tsv" build/visits.tsv
 for name in "${routes[@]}"; do
     mv "$d/$name/route" "build/$name.txt"
     mv "$d/$name/points.txt" "build/$name-points.txt"

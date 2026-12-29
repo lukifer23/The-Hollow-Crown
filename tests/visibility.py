@@ -60,7 +60,7 @@ compare("thorncourt", ("wildCamp thistle rattleRun twoPuffs longRake thornCourt 
 compare("roadhouse", ("forSale hettie dustyRoom biscuit bram firstGuest fullHouse cellarLine lidThrow goesQuiet copperLid ourInn").split())
 compare("riverjobs", "goodEvening foundSpoon spoonFollows spoonHome".split())
 compare("emberfall", ("warmDoor emberfall forgeLit standingBridge skySeam levelBridge breathingWall tooth workLine clinkerRoll hufferPuff "
-                      "colossus bigSitDown").split())
+                      "colossus bigSitDown outByTheLamp backToSit").split())
 compare("underdeep", ("knittedLid hushwater darkLake firstGlow blueLake thePillow newGap unlitLine dimlingHop wakerAwake snufferPuff "
                       "bigDim smallDim").split())
 compare("glasscoast", ("glassCoast patientGull tideTurning lowTide caveMouth tideCaves doorRaft starDoor observatory turnedMirror sixChairs "
@@ -73,7 +73,7 @@ compare("anotherdawn", "littleLight rememberThis windmereLight".split())
 compare("opendoors", "sugarMouse lostProperty torsRoom tallasKitchen clockHouse sleepyPaw allSix whistleBack".split())
 compare("roomtogrow", "newPaint windowBoxes".split())
 compare("newcomers", "juniper goose gooseCaught lullaby redFlag".split())
-compare("muddyknees", "burdock atHome tuft".split())
+compare("muddyknees", "burdock atHome tuft beansOnTheVine twoSunbeans sellOrCompost soldTogether compost lockedSeeds missingCompost".split())
 compare("saltdoors", "tangleDoor tangle secondBowl rightShell dryRoom dryCat".split())
 compare("neighbors", ("crownPigeons pigeonBow sandSeals sealWave mouseQueue warmBrick mittenFox foxPounce buttonSquirrels buttonFound "
                       "trufflePigs lastPiglet countingSnouts caughtUp sixFrames broomBadger sweptStep leapfrog overTheTop fullFrames").split())
@@ -98,7 +98,8 @@ compare("warmrock", "myBestHandwriting mindThePaving warmAsToast tailPlease thre
 compare("postroads", "whoAreTheLampsFor thereIsAKettle theFastOnes waxAndStamp notMuchOfIt aCrinkle asFarAsTheLight aBiggerBasket theyAllFit somebodyLitTheirs".split())
 compare("hereicome", "somethingLoud everybodyCame theDarkBit justEyes shhh doYouKnowWhatElse sayItWithUs hereICome everythingThereIs joinThemUp whatsItCalled theOnesThatAreUs".split())
 compare("crosswinds", "bothFeetOffTheGround theTailOfTheKite bestSoFar threadTheNeedle acrossTheWind ourFirstTime aRedBow catchTheString holdOnTight theQuietWay redSails insideTheCloud theKiteKeeper readingMusic theWayHome oneMoreNote laundryChute letGo sunOnAString".split())
-compare("roost", "markedInChalk holdThePost blueSlates firstMorning aHighDoor sixBeds parcelPost roomToLand addressedToHim theLittleBell noDeliveries aLightOutside anotherKey theSchoolBell flyingWithNan sixLittleLights homeWithNan keysInTheMorning".split())
+compare("smallcircus", "trickTin highPaw bigHoop theHoop afterTheShow".split())
+compare("roost", "markedInChalk holdThePost blueSlates firstMorning aHighDoor sixBeds parcelPost roomToLand addressedToHim theLittleBell noDeliveries aLightOutside anotherKey theSchoolBell flyingWithNan sixLittleLights homeWithNan keysInTheMorning upByTheLoom nearTheStars roundTheCorner firstWater alreadyWatered".split())
 
 compare("nightpost", "sixReplies theOtherWay nightInstructions overTheFerry togetherOnTheStep snaplock underTheWing theBrassGuard oneTicket underTheHandle theHoods signalInTheDark aSmallHand throughTheStairs aFalseDive inTheirHands downToTheWater inTheMorning lastLine everyWindow byReturn aCopyForJoss theOtherSide".split())
 compare("casebook", "backInBrindlewick blueAwning washingInk wetFootprints sugarMold oneOnAStick aWetPocket practiceLine chalkStep highGuard falseTap secondStroke inkStaysDry chairsForThree noAccusations missingTooth roomForTor travellingRiver lookingOver bothBridges".split())

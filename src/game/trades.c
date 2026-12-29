@@ -1,3 +1,4 @@
+#include "barrow.h"
 #include "earnings.h"
 #include "conversations.h"
 #include <stdio.h>
@@ -82,19 +83,20 @@ static void learnLike(Save *p, int crop) {
 int giftsHeld(const Save *p, int trail) {
     return p->spoor >> 5 * trail & 31;
 }
-static void addCrop(Save *p, int crop, int n) {
+bool changeCrop(Save *p, int crop, int n) {
+    if (crop < 1 || crop > CROPS)
+        return false;
     int have = cropsHeld(p, crop);
-    n = have + n > MOST ? MOST - have : n;
+    if (n < -have || n > MOST - have)
+        return false;
     if (crop > BARROW_CROPS)
         p->show += (unsigned)n << (MELONS + 5 * (crop - CLOUD_MELON));
     else
         p->barrow += (unsigned)n << 5 * (crop - 1);
+    return true;
 }
 bool useCrop(Save *p, int crop) {
-    if (!cropsHeld(p, crop))
-        return false;
-    addCrop(p, crop, -1);
-    return true;
+    return changeCrop(p, crop, -1);
 }
 static void addGift(Save *p, int trail) {
     if (giftsHeld(p, trail) < MOST)
@@ -362,18 +364,21 @@ static const char *tendBed(Game *g, int i) {
         return NULL;
     }
     if (bedReady(p, i)) {
-        if (cropsHeld(p, crop) == MOST)
-            return "Your half of the wheelbarrow's full of these. Sell a few to Burdock first.";
         bool happy = bed & HAPPY, news = happy && !knowsLike(p, crop);
         int n = 1 + tradeRank(p, GROWING) / 2 + happy;
+        if (!changeCrop(p, crop, n)) {
+            snprintf(line, sizeof line,
+                     "The barrow's too full for %d %s. Leave them here for now. Make room or sell to Burdock, then come back.",
+                     n, n == 1 ? crops[crop].name : crops[crop].some);
+            return line;
+        }
         setBed(p, i, 0);
-        addCrop(p, crop, n);
         if (happy)
             learnLike(p, crop);
         earn(g, GROWING, 3 + crops[crop].nights);
         g->sound = CHIME;
         if (news)
-            snprintf(line, sizeof line, "%d %s! %s And it's HAPPY. That's its secret. It's in the club book.", n, n == 1 ? crops[crop].name : crops[crop].some, crops[crop].pick);
+            snprintf(line, sizeof line, "%d %s! %s A HAPPY crop! Look in the club book for its secret.", n, n == 1 ? crops[crop].name : crops[crop].some, crops[crop].pick);
         else
             snprintf(line, sizeof line, "%d %s! %s", n, n == 1 ? crops[crop].name : crops[crop].some, crops[crop].pick);
         return line;
@@ -404,11 +409,16 @@ const char *clubVisit(Game *g, int site) {
     if (site >= PLOT && site < PLOT + PLOTS)
         return tendBed(g, site - PLOT);
     if (site >= SEAM_ROCK && site < SEAM_ROCK + ROCKS_HERE) {
+        if (stock(&g->p, SKY_GLASS) == 99 && !fitsPurse(&g->p, 2) &&
+            nextCurio(&g->p, site - SEAM_ROCK) < 0)
+            return "Your pack is full of sky glass. Use a piece or leave room for two coins. The rock can wait.";
         openRock(g, site - SEAM_ROCK);
         return NULL;
     }
     if (site >= SPOOR && site < SPOOR + SPOORS) {
         int k = site - SPOOR + 1;
+        if (giftsHeld(&g->p, k - 1) == MOST)
+            return "There's no room for another gift from this animal. Make room or sell to Burdock first. The trail will wait.";
         if (g->club.trail != k) {
             giveUp(g);
             g->club.seen = 0;
@@ -428,6 +438,66 @@ const char *clubVisit(Game *g, int site) {
         return NULL;
     }
     return "Mud. Good mud, too.";
+}
+
+const ClubPlan clubPlans[MAKES] = {
+    [COMPOST] = {CLUB_CROP, {{SUNBEAN, 2, "bean"}, {GOURD, 2, "gourd"}}},
+    [LONG_HAMMER] = {CLUB_STOCK, {{SKY_GLASS, 3, "sky glass"}}},
+    [SOFT_BOOTS] = {CLUB_GIFT, {{0, 2, "tuft"}, {1, 1, "feather"}}}
+};
+int partsHeld(const Save *p, int make, int part) {
+    const ClubPlan *plan = &clubPlans[make];
+    int id = plan->part[part].id;
+    return plan->source == CLUB_CROP ? cropsHeld(p, id)
+         : plan->source == CLUB_STOCK ? stock(p, id) : giftsHeld(p, id);
+}
+bool canMake(const Save *p, int k) {
+    if (madeIt(p, k))
+        return false;
+    const ClubPlan *plan = &clubPlans[k];
+    for (int i = 0; i < 2; i++)
+        if (plan->part[i].count && partsHeld(p, k, i) < plan->part[i].count)
+            return false;
+    return true;
+}
+// NULL asks for the full recipe. With a traveler, count just what is missing.
+void clubCost(const Save *have, int k, char *line, int size) {
+    int used = 0;
+    const ClubPlan *plan = &clubPlans[k];
+    line[0] = 0;
+    for (int i = 0; i < 2; i++) {
+        ClubPart part = plan->part[i];
+        if (!part.count)
+            continue;
+        int n = part.count - (have ? partsHeld(have, k, i) : 0);
+        if (n > 0 && used < size)
+            used += snprintf(line + used, size - used, "%s%d %s%s", used ? ", " : "", n,
+                             part.label, n == 1 || plan->source == CLUB_STOCK ? "" : "s");
+    }
+}
+void clubKeys(const Save *p, int mode, int row, char *line, int size) {
+    const char *action;
+    if (mode == CLUB_SEEDS) {
+        int seed = row + 1;
+        action = !cropOpen(p, seed) ? "B  Back" : p->gold < crops[seed].seed ?
+            "Not enough coins     B  Back" : "A  Plant     B  Not now";
+    } else if (row == CART_SELL) {
+        int value = barrowWorth(p);
+        action = !value ? "Empty barrow     B  Bye" : !fitsPurse(p, value) ?
+            "Purse too full     B  Bye" : "A  Sell     B  Bye";
+    } else if (row == CART_NOTES)
+        action = "A  Read     B  Bye";
+    else {
+        int k = row - CART_MAKE;
+        if (!madeIt(p, k) && !canMake(p, k)) {
+            char need[40];
+            clubCost(p, k, need, sizeof need);
+            snprintf(line, size, "Need %s     B  Bye", need);
+            return;
+        }
+        action = madeIt(p, k) ? "B  Bye" : "A  Make it     B  Bye";
+    }
+    snprintf(line, size, "%s", action);
 }
 
 static void cartPress(Game *g, int row) {
@@ -463,24 +533,22 @@ static void cartPress(Game *g, int row) {
         note(g, "Not enough bits yet");
         return;
     }
-    if (k == COMPOST) {
-        addCrop(p, SUNBEAN, -2);
-        addCrop(p, GOURD, -2);
-    } else if (k == LONG_HAMMER)
-        changeStock(p, SKY_GLASS, -3);
-    else {
-        p->spoor -= 2u;
-        p->spoor -= 1u << 5;
+    const ClubPlan *plan = &clubPlans[k];
+    for (int i = 0; i < 2; i++) {
+        ClubPart part = plan->part[i];
+        if (!part.count)
+            continue;
+        if (plan->source == CLUB_CROP)
+            changeCrop(p, part.id, -part.count);
+        else if (plan->source == CLUB_STOCK)
+            changeStock(p, part.id, -part.count);
+        else
+            p->spoor -= (unsigned)part.count << (5 * part.id);
     }
     p->club |= 1u << (CLUB_MADE + k);
     g->save = 1;
     g->sound = BELL;
     note(g, makes[k].name);
-}
-bool canMake(const Save *p, int k) {
-    return !madeIt(p, k) && (k == COMPOST  ? cropsHeld(p, SUNBEAN) >= 2 && cropsHeld(p, GOURD) >= 2
-                             : k == LONG_HAMMER ? stock(p, SKY_GLASS) >= 3
-                                           : giftsHeld(p, 0) >= 2 && giftsHeld(p, 1) >= 1);
 }
 static void sow(Game *g, int crop) {
     Save *p = &g->p;

@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [What shall we grow?](gallery/harvest.md) | Ready to pick, ready to sell, ready for a visit upstairs. |
 | [All Roads Lead Somewhere](gallery/breakfast.md) | A goose on a nest, two missing parcels and the good cups. |
 | [The Long Way Home](gallery/survey.md) | A lost map, two brass hares and a letter for Olwen. |
 | [The Things We Leave Behind](gallery/lamps.md) | Two lamps, a night ride and a visitor in Bellwater. |

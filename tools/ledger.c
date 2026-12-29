@@ -1,0 +1,296 @@
+// Development only. Print the compiled identities in the order the game uses.
+// Nothing here inspects a player's files or goes into the handheld program.
+#include "barrow.h"
+#include "roster.h"
+#include "room.h"
+#include <assert.h>
+#include <stdlib.h>
+
+static const char *label(const char *s) {
+    if (!s)
+        return "";
+    assert(!strpbrk(s, "\t\r\n"));
+    return s;
+}
+
+static void geography(void) {
+    puts("#areas\tid\tname\tlandscape\tlocal_map\tunderground\topen_air\twidth\tdepth");
+    for (int i = 0; i < AREAS; i++) {
+        Place p = places[i];
+        printf("%d\t%s\t%d\t%d\t%d\t%d\t%.3f\t%.3f\n", i, label(p.name), surveyIndex(i),
+               ownMap(i), p.underground, openAir(i) || outside(i), p.width, p.depth);
+    }
+    puts("#sites\tid\tarea\tx\tz\tname\tactor\tgate_to\tintroduction");
+    for (int i = 0; i < SITES; i++) {
+        Site s = sites[i];
+        const Gate *road = gateAt(i);
+        printf("%d\t%d\t%.3f\t%.3f\t%s\t%d\t%d\t%d\n", i, s.area, s.x, s.z,
+               label(s.name), actorIndex(i), road ? road->other : -1, !!(s.line && *s.line));
+    }
+    puts("#bells\tid\tname\tsite\tmap_area\tfrom\tdanger");
+    for (int i = 0; i < FAR_STOPS; i++) {
+        FarStop f = farStops[i];
+        printf("%d\t%s\t%d\t%d\t%d\t%d\n", i, label(bellName(i)), bellSite(i), f.area, f.from,
+               f.danger);
+    }
+    puts("#landmarks\tid\tsite\tname\tflag");
+    for (int i = 0; i < nlandmarks; i++)
+        printf("%d\t%d\t%s\t%u\n", i, landmarks[i].site, label(landmarks[i].name), landmarks[i].flag);
+    puts("#fishing\tid\tsite\tarea\tx\tz");
+    for (int i = 0; i < SPOTS; i++) {
+        FishingSpot f = fishingSpots[i];
+        printf("%d\t%d\t%d\t%.3f\t%.3f\n", i, f.site, f.area, f.x, f.z);
+    }
+    puts("#forage\tid\tsite\titem\tbit");
+    for (int i = 0; i < nforage; i++)
+        printf("%d\t%d\t%d\t%d\n", i, forage[i].site, forage[i].item, forage[i].bit);
+}
+
+static void life(void) {
+    puts("#people\tid\tsite\tname\trole\tplace\tjudge\tpet");
+    for (int i = 0; i < FOLK_PAGES; i++) {
+        FolkPage person = everybody[i];
+        Plate p = folio[LEAF_FOLK + i];
+        printf("%d\t%d\t%s\t%s\t%s\t%d\t%d\n", i, person.site, label(p.name), label(p.type),
+               label(p.home), person.judge, person.pet);
+    }
+    puts("#pets\tid\tname\tsite\ttricks");
+    for (int i = 0; i < ALL_PETS; i++)
+        printf("%d\t%s\t%d\t%d\n", i, label(sites[petSite(i)].name), petSite(i),
+               i < HOUSE_PETS ? TRICKS_EACH : 0);
+    puts("#companions\tid\tname\tsite\tflag");
+    _Static_assert(PETS == 2, "Include new companion introductions");
+    for (int i = 0; i < PETS; i++)
+        printf("%d\t%s\t%d\t%u\n", i, label(folio[KINDS + i].name),
+               i == HARE ? BURROW : NEST, i == HARE ? REED : HATCH);
+    puts("#flyers\tid\tname\tinvitation\tfast\tturn\tclimb\tkind");
+    for (int i = 0; i < WIND_FLYERS; i++) {
+        Flyer f = flyers[i];
+        printf("%d\t%s\t%s\t%.3f\t%.4f\t%.3f\t%s\n", i, label(f.name), label(f.how),
+               f.fast, f.turn, f.climb, i < KIND_COUNT ? label(kindNames[i]) : "");
+    }
+    puts("#local_lists\tid\tpeople\tguests\tanimals");
+    for (int i = 0; i < AREAS; i++) {
+        const Roster *local = roster(i);
+        printf("%d\t%u\t%u\t%u\n", i, local->neighbors, local->visitors, local->animals);
+    }
+    puts("#tricks\tid\tname\tpet\tmood");
+    for (int i = 0; i < ALL_TRICKS; i++)
+        printf("%d\t%s\t%d\t%d\n", i, label(petTricks[i].name), i / TRICKS_EACH, petTricks[i].mood);
+    puts("#fieldbook\tid\tdivision\tname\tkind\tplace");
+    for (int i = 0; i < PLATE_COUNT; i++) {
+        Plate p = folio[i];
+        printf("%d\t%d\t%s\t%s\t%s\n", i, p.group,
+               label(i < KINDS ? kinds[i].name : p.name), label(p.type), label(p.home));
+    }
+    puts("#animals\tid\tname\tarea\twhere\tspeed\tshy");
+    for (int i = 0; i < KINDS; i++) {
+        AnimalKind a = kinds[i];
+        printf("%d\t%s\t%d\t%s\t%.2f\t%.2f\n", i, label(a.name), a.area, label(a.habitat),
+               a.speed, a.shy);
+    }
+    puts("#dens\tid\tanimal\tarea\tx\tz\tkey\tdistrict");
+    for (int i = 0; i < denCount; i++) {
+        Habitat h = habitat[i];
+        printf("%d\t%d\t%d\t%.3f\t%.3f\t%d\t%d\n", i, h.kind, h.area, h.den.x, h.den.z, h.key,
+               h.district);
+    }
+    puts("#fish\tid\tname\twater\twhen\tlow\thigh\thint");
+    for (int i = 0; i < FISH_KINDS; i++) {
+        Fish f = fishes[i];
+        printf("%d\t%s\t%d\t%d\t%d\t%d\t%s\n", i, label(f.name), f.water, f.when, f.low, f.high,
+               label(f.hint));
+    }
+    puts("#encounters\tid\tname\tarea\tx\tz\tkind\thp\txp\tcoins\ttraits\twindup\trest\tdamage");
+    for (int i = 0; i < ENCOUNTERS; i++) {
+        Encounter e = encounters[i];
+        assert((unsigned)e.kind < SPECIES);
+        Species s = species[e.kind];
+        printf("%d\t%s\t%d\t%.3f\t%.3f\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\n", i, label(e.name),
+               e.area, e.x, e.z, e.kind, e.hp, e.xp, e.coins, s.traits, s.windup, s.rest, s.damage);
+    }
+}
+
+static void activities(void) {
+    puts("#stories\tid\tname");
+    for (int i = 0; i < QUEST_COUNT; i++)
+        printf("%d\t%s\n", i, label(questTitle(i)));
+    puts("#jobs\tid\tname\tkind\tclient\tpay\titem\tquantity\trequest");
+    for (int i = 1; i < JOB_END; i++) {
+        const Job *j = jobAt(i);
+        assert(j);
+        printf("%d\t%s\t%d\t%s\t%d\t%d\t%d\t%s\n", i, label(j->title), j->kind,
+               label(j->client), j->pay, j->item, j->count, label(j->ask));
+    }
+    puts("#job_stops\tjob\trow\tarea\tx\tz\tdone");
+    for (int i = 1; i < JOB_END; i++) {
+        const Job *j = jobAt(i);
+        if (j->kind != DELIVER && j->kind != LOOKOUT)
+            continue;
+        assert(j->count > 0 && j->count <= JOB_STOPS);
+        for (int k = 0; k < j->count; k++)
+            printf("%d\t%d\t%d\t%.3f\t%.3f\t%s\n", i, k, j->where[k], j->stop[k].x,
+                   j->stop[k].z, label(j->done[k]));
+    }
+    puts("#skills\tid\tname\tpractice\teffect\tmark\tuse");
+    for (int i = 0; i < SKILL_COUNT; i++)
+        printf("%d\t%s\t%s\t%s\t%s\t%s\n", i, label(disciplines[i].name),
+               label(disciplines[i].practice), label(disciplines[i].effect),
+               label(marks[i].name), label(marks[i].action));
+    puts("#inscriptions\tid\tname\tsocket\ttip");
+    for (int i = 0; i < SKILL_COUNT; i++) {
+        assert(markSkill(marks[i].id) == i);
+        printf("%d\t%s\t%d\t%s\n", i, label(marks[i].name), marks[i].id, label(marks[i].tip));
+    }
+    puts("#hands\tid\tname");
+    for (int i = 0; i < HANDS; i++)
+        printf("%d\t%s\n", i, label(handName(i)));
+    puts("#grips\tid\tname\tbase_ticks\tparry\tunlock_coins");
+    for (int i = 0; i < FITTINGS; i++)
+        printf("%d\t%s\t%d\t%d\t%d\n", i, label(gripName(i)), yardDelay(i), yardParry(i),
+               i == ORIGINAL_GRIP ? 0 : FIT_COST);
+    puts("#limbs\tid\tname\tpull_ticks\tbonus\tunlock_coins");
+    for (int i = 0; i < LIMBS; i++)
+        printf("%d\t%s\t%d\t%d\t%d\n", i, label(limbName(i)), pullTime(i), stringExtra(i),
+               i == ASH_BOW ? 0 : LIMB_COST);
+    puts("#courses\tid\tname");
+    for (int i = 0; i < 3; i++)
+        printf("%d\t%s\n", i, label(trialTitle(i == 2, i == 1)));
+    puts("#weapons\tid\tname\tdamage\treach\trelease");
+    for (int i = 0; i < COUNT(gear); i++)
+        printf("%d\t%s\t%d\t%.3f\t%.3f\n", gear[i].id, label(gear[i].name), gear[i].damage,
+               gear[i].reach, gear[i].release);
+    puts("#techniques\tid\tname\tduration\tcontact\tthrough\tbonus");
+    for (int i = 0; i < FORMS; i++) {
+        Technique f = forms[i];
+        printf("%d\t%s\t%d\t%d\t%d\t%d\n", i, label(f.name), f.duration, f.contact, f.through,
+               f.bonus);
+    }
+    puts("#trails\tid\tname\tuse\tfirst_site");
+    for (int i = 0; i < ARMS; i++)
+        printf("%d\t%s\t%s\t%d\n", i, label(armTrails[i].name), label(armTrails[i].trick),
+               armTrails[i].steps[0]);
+    puts("#oddities\tid\tname\tclue");
+    for (int i = 0; i < ODDITIES; i++)
+        printf("%d\t%s\t%s\n", i, label(oddities[i].name), label(oddities[i].closed));
+    puts("#finery\tid\tname\tplace\tprice\tdescription");
+    for (int i = 0; i < FINERY_COUNT; i++) {
+        Finery f = finery[i];
+        printf("%d\t%s\t%d\t%d\t%s\n", i, label(f.name), f.place, f.price, label(f.words));
+    }
+}
+
+static void markets(void) {
+    puts("#crops\tid\tname\tnights\tseed\tprice\trank\thint\tpick");
+    for (int i = 1; i <= CROPS; i++) {
+        Crop c = crops[i];
+        printf("%d\t%s\t%d\t%d\t%d\t%d\t%s\t%s\n", i, label(c.name), c.nights, c.seed, c.price,
+               c.rank, label(c.hint), label(c.pick));
+    }
+    puts("#curios\tid\tname\tuse");
+    for (int i = 0; i < CURIOS; i++)
+        printf("%d\t%s\t%s\n", i, label(curios[i].name), label(curios[i].words));
+    puts("#spoor\tid\tname\tgift\tfound\tkind\tprice\trank");
+    for (int i = 0; i < SPOORS; i++) {
+        Spoor s = spoorBook[i];
+        printf("%d\t%s\t%s\t%s\t%d\t%d\t%d\n", i, label(s.name), label(s.gift), label(s.found),
+               s.kind, s.price, s.rank);
+    }
+    puts("#pack\tid\tname\thealth\tenergy\tmana\tdescription");
+    for (int i = 0; i < ngoods; i++) {
+        Item v = goods[i];
+        assert(item(v.id) == goods + i);
+        printf("%d\t%s\t%d\t%d\t%d\t%s\n", v.id, label(v.name), v.health, v.energy, v.mana,
+               label(v.detail));
+    }
+    puts("#deals\tstall\trow\tname\tverb\titem\tcoins\timprove\tmake\titem1\tn1\titem2\tn2");
+    for (int i = 0; i < SHOP_COUNT; i++) {
+        Stall s = stalls[i];
+        for (int j = 0; j < s.count; j++) {
+            Deal a = s.deals[j];
+            printf("%d\t%d\t%s\t%s\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\n", i, j, label(s.title),
+                   label(s.verb), a.item, a.coins, a.improve, a.make, a.needs[0].item,
+                   a.needs[0].count, a.needs[1].item, a.needs[1].count);
+        }
+    }
+    // Resolve each ingredient by what the actual inventory accepts, not the spelling.
+    puts("#larder\tid\tname\tsource\tinput");
+    for (int i = 1; i <= LARDER; i++) {
+        int found = 0;
+        for (int j = 0; j < ngoods + CROPS; j++) {
+            Save p = {0};
+            int item = j < ngoods ? goods[j].id : CROP_GOODS + j - ngoods + 1;
+            assert(giveGoods(&p, item, 1));
+            if (!larderHas(&p, i))
+                continue;
+            bool grown = j >= ngoods;
+            printf("%d\t%s\t%s\t%d\n", i, label(larderName(i)), grown ? "crops" : "pack",
+                   grown ? item - CROP_GOODS : item);
+            found++;
+        }
+        assert(found == 1);
+    }
+    puts("#dishes\tid\tname\tfirst\tsecond\tthird\tprice\teffect\thint");
+    for (int i = 1; i <= DISHES; i++) {
+        Dish q = dishes[i];
+        printf("%d\t%s\t%d\t%d\t%d\t%d\t%s\t%s\n", i, label(q.name), q.needs[0], q.needs[1],
+               q.needs[2], q.coins, label(q.does), label(q.hint));
+    }
+    puts("#furniture\tid\tname\tsource\titem1\tn1\titem2\tn2");
+    for (int i = 1; i < FURNITURE_IDS; i++) {
+        const Furnishing *p = pieceInfo(i);
+        assert(p);
+        printf("%d\t%s\t%s\t%d\t%d\t%d\t%d\n", i, label(p->name), label(p->source),
+               p->material[0].item, p->material[0].count, p->material[1].item, p->material[1].count);
+    }
+    puts("#businesses\tid\tname\tplace\tsite\tstages\tfirst\tcost\tmore");
+    const Save unowned = {0};
+    for (int i = 0; i < BUSINESSES; i++) {
+        Business b = business(&unowned, i);
+        assert(!b.owned && !b.steps);
+        printf("%d\t%s\t%s\t%d\t%d\t%s\t%d\t%d\n", i, label(b.name), label(b.place), b.site,
+               b.all, label(b.next), b.cost, b.more);
+    }
+    puts("#club_work\tid\tname\tuse\tsource\tinput1\tn1\tinput2\tn2");
+    for (int i = 0; i < MAKES; i++) {
+        const ClubPlan *plan = &clubPlans[i];
+        printf("%d\t%s\t%s\t%s\t%d\t%d\t%d\t%d\n", i, label(makeName(i)), label(makeWords(i)),
+               plan->source == CLUB_CROP ? "crops" : plan->source == CLUB_STOCK ? "pack" : "spoor",
+               plan->part[0].id, plan->part[0].count, plan->part[1].id, plan->part[1].count);
+    }
+    puts("#investments\ttrade\trow\tshop\tkeeper\tname\tprice\trate\tuse");
+    for (int i = 0; i < TRADES_OPEN; i++)
+        for (int j = 0; j < SHOP_PARTS; j++) {
+            const Counter *c = counters + i;
+            ShopPart a = c->parts[j];
+            printf("%d\t%d\t%s\t%s\t%s\t%d\t%d\t%s\n", i, j, label(c->title), label(c->keeper),
+                   label(a.name), a.price, a.rate, label(a.words));
+        }
+    puts("#specialties\ttrade\trow\tname\tprice\tdescription");
+    for (int i = 0; i < TRADES_OPEN; i++)
+        for (int j = 0; j < SWEETS; j++) {
+            Sweet a = counters[i].goods[j];
+            printf("%d\t%d\t%s\t%d\t%s\n", i, j, label(a.name), a.price, label(a.words));
+        }
+    puts("#repairs\tid\tsite\tname\tcoins\titem\tquantity\tresult");
+    for (int i = 0; i < REPAIRS; i++) {
+        Repair r = repairs[i];
+        printf("%d\t%d\t%s\t%d\t%d\t%d\t%s\n", i, r.site, label(r.name), r.coins, r.goods.item,
+               r.goods.count, label(r.after));
+    }
+    puts("#contracts\tid\tproject\troad\tcost\trate\tdestination\tminutes");
+    for (int i = 0; i < RUNS; i++) {
+        Contract r = runs[i];
+        printf("%d\t%s\t%s\t%d\t%d\t%d\t%d\n", i, label(r.project), label(r.road), r.cost, r.rate,
+               r.destination, r.minutes);
+    }
+}
+
+int main(void) {
+    world();
+    geography();
+    life();
+    activities();
+    markets();
+    return fflush(stdout) || ferror(stdout);
+}

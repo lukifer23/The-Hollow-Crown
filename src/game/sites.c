@@ -2089,9 +2089,14 @@ static Site siteNow(const Game *g, int id) {
     if (g && id >= PLOT && id < PLOT + PLOTS) {
         static const char *const wet[CROPS + 1] = {"An empty bed", "Water the sunbeans", "Water the gourds", "Water the moon cabbages", "Shy carrots", "Water the marrows", "Water the cloud melons", "Water the grumpy sprouts"};
         static const char *const ripe[CROPS + 1] = {"", "Pick the sunbeans", "Pick the gourds", "Pick the moon cabbages", "Pick the shy carrots", "Pick the marrows", "Untie the cloud melons", "Pick the grumpy sprouts"};
+        // The footpath generator links this file without the gardening simulation.
         static const char nights[CROPS + 1] = {0, 1, 2, 2, 3, 3, 2, 1};
         int bed = bedAt(g->p.patch, id - PLOT), crop = bedCrop(bed);
-        s.name = crop && bedNights(bed) >= nights[crop] ? ripe[crop] : crop && bed & WET ? "A nice wet bed" : wet[crop];
+        // Picking already cleared the bed. Keep the result until the traveler puts it away.
+        s.name = !crop && g->page == TALK && g->dialog == id ? "Your harvest"
+                 : crop && bedNights(bed) >= nights[crop] ? ripe[crop]
+                 : crop && bed & WET ? "A nice wet bed"
+                                     : wet[crop];
     }
     if (g && id >= SPOOR && id <= SPOOR_LAST && g->club.trail == id - SPOOR + 1) {
         Point at = clues[id - SPOOR][g->club.clue % CLUES];
@@ -2181,6 +2186,9 @@ Site liveSite(const Game *g, int id) {
     static const char *const within[PARLORS] = {"Into the white windmill", "Into the Sock Mill", "Into the Crumb Bakery", "Into the lute maker's", "Into Raincoat Row", "Into the bookbinder's",
                                                 "Into the Three Buckets", "Into the Knock-Knock House"};
     Site s = siteNow(g, id);
+    if (g && id >= SUN_POT && id < SUN_POT + POTS &&
+        (g->p.cottage & (unsigned)TENDED << (id - SUN_POT)))
+        s.name = "Check pot  /  Watered today";
     if (g && id == HOLD_STOVE && nextBowl(g->p.convoy))
         s.name = "Set out the spare bowl";
     if (g && id >= GOOSE_TABLE && id <= ROADHOUSE_BOX) {

@@ -1,3 +1,4 @@
+#include "barrow.h"
 #include "game.h"
 #include "hoofbeat.h"
 #include "tackle.h"
@@ -488,16 +489,14 @@ bool clubJob(int id) {
     return id >= FUNNY_GOURDS && id < JOB_END;
 }
 int jobGoods(const Save *p, int good) {
-    return good > CROP_GOODS ? cropsHeld(p, good - CROP_GOODS) : stock(p, good);
+    if (good > CROP_GOODS)
+        return good - CROP_GOODS <= CROPS ? cropsHeld(p, good - CROP_GOODS) : 0;
+    return stock(p, good);
 }
 bool giveGoods(Save *p, int good, int amount) {
     if (good <= CROP_GOODS)
         return changeStock(p, good, amount);
-    int now = cropsHeld(p, good - CROP_GOODS) + amount;
-    if (now < 0 || now > 31)
-        return false;
-    p->barrow += (uint32_t)amount << 5 * (good - CROP_GOODS - 1);
-    return true;
+    return changeCrop(p, good - CROP_GOODS, amount);
 }
 bool jobOpen(const Save *p, int id) {
     if (innJob(id))

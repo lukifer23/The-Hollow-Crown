@@ -241,12 +241,22 @@ static void loftRoom(void) {
     }
     bars((V){-1, 2.55f, 4.82f}, (V){1, 2.55f, 4.82f}, .035f, OAK);
     bars((V){0, 1.55f, 4.82f}, (V){0, 3.55f, 4.82f}, .035f, OAK);
-    // The telescope
+    // Aim across the round window. The brass tube and its finder should
+    // still be visible over a shoulder on the approach from the hatch.
+    V axle = {0, 1.44f, 3.9f};
     for (int i = 0; i < 3; i++)
-        limb((V){0, 1.12f, 3.9f}, (V){.42f * sinf(i * 2.09f + .5f), 0, 3.9f + .36f * cosf(i * 2.09f + .5f)}, .035f, .03f, 5, OAK);
-    limb((V){0, 1.16f, 3.42f}, (V){0, 1.5f, 4.2f}, .08f, .13f, 9, 0xe2ae4c);
-    limb((V){0, 1.5f, 4.2f}, (V){0, 1.53f, 4.28f}, .16f, .16f, 9, COPPERY);
-    limb((V){0, 1.12f, 3.32f}, (V){0, 1.16f, 3.42f}, .05f, .06f, 8, DARKWOOD);
+        limb((V){0, 1.26f, 3.9f}, (V){.42f * sinf(i * 2.09f + .5f), 0,
+                                     3.9f + .36f * cosf(i * 2.09f + .5f)}, .043f, .035f, 5, OAK);
+    taper(0, 1.2f, 3.9f, .16f, .095f, .23f, 7, DARKWOOD);
+    V eye = {-.44f, 1.12f, 3.5f}, lens = {.66f, 1.92f, 4.5f};
+    limb(eye, axle, .08f, .11f, 8, COPPERY);
+    limb((V){-.55f, 1.04f, 3.4f}, eye, .066f, .07f, 8, DARKWOOD);
+    limb(axle, lens, .13f, .18f, 10, 0xffc455);
+    limb(axle, (V){.11f, 1.52f, 4}, .16f, .17f, 8, 0x704549);
+    limb(lens, (V){.77f, 2, 4.6f}, .22f, .22f, 10, 0x774238);
+    limb((V){.77f, 2, 4.6f}, (V){.8f, 2.02f, 4.627f}, .2f, .2f, 10, 0x65c8cb);
+    bars((V){.16f, 1.6f, 4}, (V){.06f, 1.8f, 4}, .035f, DARKWOOD);
+    limb((V){-.05f, 1.72f, 3.9f}, (V){.28f, 1.96f, 4.2f}, .045f, .058f, 6, 0xd58034);
     // The hatch, the ladder's ears and a rail to stop you falling down it
     box3(0, .005f, -4.3f, .72f, .02f, .5f, 0x241a22);
     for (int k = -1; k <= 1; k += 2) {
@@ -354,6 +364,21 @@ static void hooks(const Save *p, float t) {
 }
 
 // Glass on three sides, and somebody's hedge on the other side of it.
+static const Point stand[POTS] = {{-4.1f, .2f}, {-1.2f, 3.6f}, {1.2f, 3.6f}, {4.1f, .2f}};
+// One to four cuts in each plant label, in prompt order.
+// A bead of water stays on the label until the next morning.
+static V potLabel(int i, bool draw) {
+    Face f = {stand[i].x, stand[i].z, (i == 0) - (i == 3), i == 1 || i == 2 ? -1 : 0};
+    float side = i < 2 ? 1 : -1, u = .7f * side;
+    if (draw) {
+        bars(upon(&f, .28f * side, .8f, 0), upon(&f, u, 1.29f, 0), .035f, OAK);
+        slab(&f, u, 1.16f, 0, .25f, .32f, .04f, DARKWOOD);
+        facing(&f, u, 1.19f, .045f, .22f, .26f, 0xffde97);
+        for (int j = 0; j <= i; j++)
+            facing(&f, u + .09f * (j - .5f * i), 1.235f, .055f, .024f, .17f, DARKWOOD);
+    }
+    return upon(&f, u, 1.48f, 0);
+}
 static void sunRoom(void) {
     const float w = 5, d = 5, sill = .9f, top = 3.4f;
     box3(0, -.3f, 0, w, .28f, d, 0x70606a);
@@ -400,13 +425,13 @@ static void sunRoom(void) {
     tri((V){-w, 3.4f, d}, (V){w, 3.4f, d}, (V){0, 4.7f, d}, 0xd8f2f4);
     Face south = inside(SOUTH_WALL, w, d);
     doorway(&south, 0, .8f, 2.1f, WHITEWASH, 0x4d9a8c, COPPERY);
-    static const Point stand[POTS] = {{-4.1f, .2f}, {-1.2f, 3.6f}, {1.2f, 3.6f}, {4.1f, .2f}};
     static const Color glaze[POTS] = {0xc4574a, 0x4d86a8, 0xe2ae4c, 0x7a5a94};
     for (int i = 0; i < POTS; i++) {
         taper(stand[i].x, 0, stand[i].z, .3f, .36f, .3f, 9, PALEWOOD);
         taper(stand[i].x, .3f, stand[i].z, .3f, .46f, .5f, 10, glaze[i]);
         taper(stand[i].x, .76f, stand[i].z, .5f, .5f, .08f, 10, shade(glaze[i], 1.16f));
         taper(stand[i].x, .84f, stand[i].z, .42f, .4f, .015f, 10, 0x4a3430);
+        potLabel(i, true);
     }
     for (int k = -1; k <= 1; k++) { // Hanging baskets, high up, over by the glass
         float x = 2.7f * k, z = 4.35f, y = k ? 3.2f : 3.5f;
@@ -492,7 +517,6 @@ void annexRoom(int area) {
         sunRoom();
 }
 void annexScene(const Game *g) {
-    static const Point stand[POTS] = {{-4.1f, .2f}, {-1.2f, 3.6f}, {1.2f, 3.6f}, {4.1f, .2f}};
     const Save *p = &g->p;
     float t = g->poseTime * DT;
     if (p->area == COTTAGE_LOFT) {
@@ -511,9 +535,13 @@ void annexScene(const Game *g) {
     }
     for (int i = 0; i < POTS; i++) {
         sprout(i, potStage(p, i), stand[i], t, g);
-        if (p->cottage & (unsigned)TENDED << i) // Still wet
+        if (p->cottage & (unsigned)TENDED << i) {
+            V drop = potLabel(i, false);
+            taper(drop.x, drop.y, drop.z, .055f, .115f, .1f, 7, 0x2968a2);
+            taper(drop.x, drop.y + .1f, drop.z, .115f, .008f, .18f, 7, 0x59cde3);
             for (int k = 0; k < 3; k++)
                 taper(stand[i].x + .24f * sinf(k * 2.1f + i), .855f, stand[i].z + .24f * cosf(k * 2.1f + i), .05f, .02f, .02f, 5, 0xa9dcf0);
+        }
     }
     glowPool(SUNROOM, 0, 1, 3.4f, 90, 0xfff0b8);
     for (int i = 0; i < 2; i++) { // Butterflies, as soon as there's something to sit on

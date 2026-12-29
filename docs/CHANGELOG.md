@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.76 · The Adventurer’s Ledger** | Keep the whole harvest, see what’s missing at the cart and check the sunroom pots. [Pictures](gallery/harvest.md) · [Survey](architecture/ledger.md) · [Checks](archive/releases/1.76.md) |
 | **1.75 · All Roads Lead Somewhere** | [Breakfast at Hares’ Turn](guide/breakfast.md) · Carry two parcels in either order. Come back to the inns hungry. [Pictures](gallery/breakfast.md) · [Checks](archive/releases/1.75.md) |
 | **1.74 · A Quiet Morning Somewhere Else** | [Hearthvale market](archive/releases/1.74.md#turning-into-the-market) · Smoother walks past the stalls, with everyone still at work. [First morning coach, old saves and checks](archive/releases/1.74.md) |
 | **1.73 · The Long Way Home** | [Hares’ Turn](guide/survey.md) · Take a witness to both gates. Give a letter a way home. [Pictures](gallery/survey.md) · [Checks](archive/releases/1.73.md) |

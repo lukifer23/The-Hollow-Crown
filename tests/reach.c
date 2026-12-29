@@ -5,6 +5,8 @@
 #include "pilot.h"
 #include "charge.h"
 #include <assert.h>
+#include <stdlib.h>
+#include <string.h>
 
 // Search connected free ground in 50 cm steps. Proximity alone isn't
 // enough. A real player must be able to select each site from there.
@@ -23,6 +25,9 @@ static int fieldWalks(int *ids) {
             ids[count++] = i;
     return count;
 }
+// Used by the host Ledger only. Count direct prompts separately from
+// conditional layout assertions, rowing tests and long guided walks.
+static FILE *describeGrid;
 static bool newOnes[SITES];
 // Keep the first visit and the survey itself in the ordinary flood.
 // After either settlement a traveler must be able to stand on the same
@@ -242,10 +247,14 @@ static void floodLayout(int area, float startZ, int chair) {
         if (area == HARES_TURN)
             signedRoad.p.turn |= WITH_CORIN | SAW_GLASS | SET_GLASS | READ_ENDS | PAIR_PRINT | MAIL_COACH;
     }
+    int direct[SITES] = {0};
     bool reached[SITES] = {0};
+    bool excluded[SITES] = {0};
     for (int i = JUNIPER; i < SITES; i++) // Not today, but another layout has it
         reached[i] = !companyOpen(&g.p, i) || !clubOpen(&g.p, i) || !gullyOpen(&g.p, i) || !hollowOpen(&g.p, i) ||
                      (i >= RIVER_CASE && i <= SWEET_TRAY && !riverSite(&g.p, i));
+    if (describeGrid)
+        memcpy(excluded, reached, sizeof reached);
     static const int dir[] = {-1, 1, -WIDTH, WIDTH};
     while (head < tail) {
         int q = queue[head++];
@@ -253,6 +262,10 @@ static void floodLayout(int area, float startZ, int chair) {
         g.p.x = x;
         g.p.z = z;
         int site = nearest(&g);
+        if (describeGrid && site >= 0) {
+            assert(site < SITES);
+            direct[site]++;
+        }
         // Both places use ground reached by an ordinary walk. They
         // become selectable at different stages after the delivery.
         if (area == FIELD) {
@@ -612,6 +625,14 @@ static void floodLayout(int area, float startZ, int chair) {
     for (int i = SWAN_FEATHER; area == OSIER_TOWN && i < SUNK_ROOF + SUNK_ROOFS; i++) // By boat. The rowing's in homecoming.c
         for (int k = 0; k < 16; k++)
             reached[i] |= boatClear(sites[i].x + 1.2f * sinf(k * PI / 8), sites[i].z + 1.2f * cosf(k * PI / 8));
+    if (describeGrid) {
+        fprintf(describeGrid, "Grid\t%d\t%d\t%d\n", area, chair, tail);
+        for (int i = 0; i < SITES; i++)
+            if (direct[i])
+                fprintf(describeGrid, "Stand\t%d\t%d\t%d\t%d\n", area, chair, i, direct[i]);
+            else if (reached[i] && !excluded[i] && sites[i].area == area)
+                fprintf(describeGrid, "Alternate\t%d\t%d\t%d\n", area, chair, i);
+    }
     for (int i = JUNIPER; i < SITES; i++)
         newOnes[i] |= companyOpen(&g.p, i) && clubOpen(&g.p, i) && gullyOpen(&g.p, i) && hollowOpen(&g.p, i) && sites[i].area == area &&
                       (i < RIVER_CASE || i > SWEET_TRAY || riverSite(&g.p, i));
@@ -680,14 +701,21 @@ static void roadsCheck(void) {
         }
 }
 void reachChecks(void) {
+    if (!describeGrid && getenv("CROWN_WALK_TABLE")) {
+        describeGrid = fopen("reach.tsv", "wx");
+        assert(describeGrid);
+    }
     outlyingCount = 0;
     roadsCheck();
     flood(FIELD, -27);
     int ids[SITES];
     int count = fieldWalks(ids);
     assert(count == outlyingCount && count > 8);
-    for (int i = 0; i < count; ++i)
+    for (int i = 0; i < count; ++i) {
         assert(ids[i] == outlying[i]);
+        if (describeGrid)
+            fprintf(describeGrid, "Outer\t%d\n", ids[i]);
+    }
     floodLayout(FIELD, -27, -1);
     floodLayout(FIELD, -27, -2);
     floodLayout(FIELD, -27, -3);
@@ -794,6 +822,9 @@ void reachChecks(void) {
     flood(VAULT, -10);
     flood(TRAINING, -5);
     flood(HOME, -2);
+    flood(SCHOOLROOM, -3.84f);
+    flood(COTTAGE_LOFT, -1.9f);
+    flood(SUNROOM, -1.9f);
     for (int house = 0; house < HOUSEHOLDS; house++)
         flood(SWEET_SHOP + house, -2);
     for (int call = 0; call < ANY_CALL; call++)
@@ -883,8 +914,21 @@ void reachChecks(void) {
     for (int i = 0; i < 60; i++)
         step(&g, (Cmd){.z = 1});
     assert(!occupied(&g,FIELD, g.p.x, g.p.z, .31f) && nearest(&g) == KEEPER && g.p.z < -2.6f);
+    if (describeGrid) {
+        fprintf(describeGrid, "End\t%d\t%d\n", AREAS, SITES);
+        assert(!ferror(describeGrid));
+        if (describeGrid != stdout)
+            assert(!fclose(describeGrid));
+        describeGrid = NULL;
+    }
     printf("PASS connected routes to %d interaction sites, collision and camera\n", SITES);
 }
+void ledgerGrid(void) {
+    describeGrid = stdout;
+    reachChecks();
+    shoreline(stdout);
+}
+
 static void walkOutlying(int eighth) {
     int ids[SITES];
     int count = fieldWalks(ids);

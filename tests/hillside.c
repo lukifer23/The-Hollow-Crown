@@ -53,6 +53,80 @@ static void buy(int work) {
     press(A);
     assert(g.p.gold == gold - cottageWorks[work].price); // Only once
 }
+// Use the money from the actual journey home with Nan. Keep Bluebell's
+// room upstairs at the roost while building two rooms at the cottage.
+void cottageRooms(void) {
+    int gold = g.p.gold;
+    unsigned rooms = g.p.roostRoom;
+    int cost = cottageWorks[WORK_LOFT].price + cottageWorks[WORK_SUNROOM].price;
+    assert(g.page == PLAY && g.p.area == FIELD && (g.p.flags & DEED) && gold >= cost);
+    assert(!built(&g.p, WORK_LOFT) && !built(&g.p, WORK_SUNROOM));
+    strollTo(COTTAGE);
+    use(COTTAGE);
+    assert(g.p.area == HOME);
+    readPlans();
+    buy(WORK_LOFT);
+    buy(WORK_SUNROOM);
+    press(B);
+    assert(g.p.gold == gold - cost && siteStands(&g, ATTIC_LADDER));
+    go(0, -1.5f);
+    face(1.75f, 2.3f, ATTIC_LADDER);
+    mark("upByTheLoom");
+    press(A);
+    assert(g.p.area == COTTAGE_LOFT);
+    resumeTrip();
+    assert(g.p.area == COTTAGE_LOFT && built(&g.p, WORK_LOFT));
+    face(0, 2.4f, ATTIC_GLASS);
+    mark("nearTheStars");
+    press(A);
+    assert(g.page == TALK && g.dialog == ATTIC_GLASS);
+    sayGoodbye();
+    face(-1.2f, .7f, ATTIC_BED);
+    press(A);
+    assert(g.page == PLAY && g.vy > 0);
+    pauseSteps(90);
+    assert(g.y == 0 && !g.vy);
+    face(-3, -2.2f, ATTIC_WEB);
+    hear(ATTIC_WEB, "PRIVATE");
+    go(0, -1.5f);
+    face(0, -2.6f, ATTIC_DOWN);
+    press(A);
+    assert(g.p.area == HOME);
+    go(0, -2.4f);
+    use(LEAVE);
+    assert(g.p.area == FIELD);
+    trailTo(10, -19.5f);
+    trailTo(14.45f, -15);
+    glance(14.45f, -13, .1f);
+    assert(nearest(&g) == SUN_DOOR);
+    mark("roundTheCorner");
+    press(A);
+    assert(g.p.area == SUNROOM);
+    go(0, .2f);
+    face(-2.9f, .2f, SUN_POT);
+    assert(!strcmp(liveSite(&g, SUN_POT).name, "Water the first pot"));
+    mark("firstWater");
+    press(A);
+    assert(g.page == TALK && potStage(&g.p, 0) == 1);
+    sayGoodbye();
+    resumeTrip();
+    assert(g.p.area == SUNROOM && potStage(&g.p, 0) == 1);
+    face(-2.9f, .2f, SUN_POT);
+    unsigned state = g.p.cottage;
+    assert(!strcmp(liveSite(&g, SUN_POT).name, "Check pot  /  Watered today"));
+    mark("alreadyWatered");
+    hear(SUN_POT, "tomorrow");
+    assert(g.p.cottage == state);
+    go(0, -2.2f);
+    face(0, -3, SUN_OUT);
+    press(A);
+    assert(g.p.area == FIELD && !cottageBlocks(&g.p, g.p.x, g.p.z, .3f));
+    resumeTrip();
+    assert(g.p.cottage == state && g.p.roostRoom == rooms && g.p.gold == gold - cost);
+    assert(roostGuest(&g.p) == KIND_BLUEBELL && completed(&g.p, Q_ROOST));
+    puts("PASS two rooms paid for once, loft and sunroom reloads, one watering, Bluebell still here");
+}
+
 void hillsideWalk(void) {
     assert(g.p.area == HOME && (g.p.flags & DEED) && g.p.gold == 61 && !g.p.cottage);
     readPlans();
@@ -213,10 +287,12 @@ void hillsideChecks(void) {
         for (int k = 0; k < POTS; k++) {
             go(0, .2f);
             face(beside[k][0], beside[k][1], SUN_POT + k);
+            assert(!strcmp(liveSite(&g, SUN_POT + k).name, sites[SUN_POT + k].name));
             press(A);
             assert(g.page == TALK && strlen(g.msg) <= 157 && potStage(&g.p, k) == (day < 3 ? day + 1 : 3) && valid(&g.p));
             sayGoodbye();
             unsigned before = g.p.cottage;
+            assert(strstr(liveSite(&g, SUN_POT + k).name, "Watered today"));
             hear(SUN_POT + k, "tomorrow");
             assert(g.p.cottage == before);
         }

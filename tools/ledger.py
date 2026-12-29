@@ -1,0 +1,366 @@
+"""Build the Adventurer's Ledger from this build, in fresh synthetic storage.
+
+Identity comes from the linked game. Observations come from recorded inputs
+and the existing reach test. Count attempts and visits independently of the
+stronger per-story assertions. Shared openings count in each route.
+"""
+from collections import Counter, defaultdict
+import gzip
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+
+BUILD = Path("build")
+PLAY = 2
+# The Kite Sea is open water. The Glass Coast has four grids of its own.
+SEA, COAST = 12, 47
+MOVES = {(223, 29), (224, 0), (259, 31)}  # Iris and Penny, Dot
+GROUPS = {"deals": "stall", "job_stops": "job", "investments": "trade",
+          "specialties": "trade"}
+ONE_BASED = {"jobs", "pack", "larder", "dishes", "furniture", "crops"}
+
+
+def require(ok, *problem):
+    if not ok:
+        raise ValueError(" ".join(map(str, problem)))
+
+
+def tables(text):
+    result = {}
+    columns = ()
+    for raw in text.splitlines():
+        key, *values = raw.split("\t")
+        if key.startswith("#"):
+            name = key[1:]
+            require(name.isidentifier() and name not in result and len(set(values)) == len(values),
+                    "Invalid or repeated section", name)
+            rows = result[name] = []
+            columns = values
+        else:
+            require(len(columns) == len(values) + 1, "Malformed compiled record", raw)
+            rows.append(dict(zip(columns, [key, *values])))
+    for section, rows in result.items():
+        require(rows, "Empty section", section)
+        if section in GROUPS:
+            used = defaultdict(list)
+            for row in rows:
+                used[int(row[GROUPS[section]])].append(int(row["row"]))
+            for group, seq in used.items():
+                require(seq == list(range(len(seq))), "Bad row sequence", section, group)
+        else:
+            first = int(section in ONE_BASED)
+            expected = [11, 22, 33, 44] if section == "weapons" else range(first, len(rows) + first)
+            ids = [int(row["id"]) for row in rows]
+            require(sorted(ids) == list(expected), "Missing or repeated identity", section)
+            if not first and section != "weapons":
+                require(ids == sorted(ids), "Index changed", section)
+        for row in rows:
+            require(row.get("name", ".").strip(), "Missing name", section, row)
+    return result
+
+
+def links(book):
+    """Check the references before attaching observations or costs."""
+    valid = {k: {int(r["id"]) for r in rows} for k, rows in book.items() if "id" in rows[0]}
+    for section, rows in book.items():
+        for r in rows:
+            for key, target in (("area", "areas"), ("map_area", "areas"), ("site", "sites"),
+                                ("job", "jobs"), ("animal", "animals"), ("first_site", "sites")):
+                if key in r:
+                    require(int(r[key]) in valid[target], section, "bad", key, r)
+    for site in book["sites"]:
+        gate = int(site["gate_to"])
+        if gate != -1:
+            require(gate in valid["sites"] and book["sites"][gate]["gate_to"] == site["id"],
+                    "Unpaired road", site)
+    for section in ("deals", "repairs", "forage", "furniture"):
+        for r in book[section]:
+            for key in ("item", "item1", "item2"):
+                item = int(r.get(key, 0))
+                require(not item or item in valid["pack"], "Unknown goods", section, r)
+            weapon = int(r.get("improve", 0))
+            require(not weapon or weapon in valid["weapons"], "Unknown improvement", r)
+    for r in book["club_work"]:
+        source = r["source"]
+        require(source in ("crops", "pack", "spoor"), "Unknown club material", r)
+        for q in ("1", "2"):
+            if q == "1" or int(r["n" + q]):
+                require(int(r["n" + q]) > 0 and int(r["input" + q]) in valid[source],
+                        "Unknown club ingredient", r)
+    for r in book["larder"]:
+        require(r["source"] in ("pack", "crops") and int(r["input"]) in valid[r["source"]],
+                "Unknown larder item", r)
+    for r in book["dishes"]:
+        for key in ("first", "second", "third"):
+            require(not int(r[key]) or int(r[key]) in valid["larder"], "Unknown ingredient", r)
+    stops = Counter(r["job"] for r in book["job_stops"])
+    for r in book["jobs"]:
+        kind, item = int(r["kind"]), int(r["item"])
+        if kind == 0:
+            require(item in valid["pack"] or item - 100 in valid["crops"], "Unknown delivery", r)
+        require(stops[r["id"]] == (int(r["quantity"]) if kind in (1, 2) else 0),
+                "Unaccounted job stop", r)
+
+
+def grid(text, count, size):
+    layouts, direct = {}, []
+    other, outer = [], []
+    for line in text.splitlines():
+        if line.startswith("Grid\t"):
+            a, variant, samples = map(int, line.split()[1:])
+            require(0 <= a < count and samples > 0 and (a, variant) not in layouts, "Invalid grid", line)
+            layouts[a, variant] = samples
+        elif line.startswith("Stand\t"):
+            a, variant, site, n = map(int, line.split()[1:])
+            require(0 < n <= layouts.get((a, variant), 0) and 0 <= site < size, "Bad prompt", line)
+            direct.append([a, variant, site, n])
+        elif line.startswith("Alternate\t"):
+            a, variant, site = map(int, line.split()[1:])
+            require((a, variant) in layouts and 0 <= site < size, "Bad alternative", line)
+            other.append([a, variant, site])
+        elif line.startswith("Outer\t"):
+            site = int(line.split()[1])
+            require(0 <= site < size and site not in outer, "Bad outer site", line)
+            outer.append(site)
+    missing = set(range(count)) - {a for a, _ in layouts}
+    require(missing == {SEA}, "Check areas outside the foot grid", sorted(missing))
+    require(text.splitlines().count(f"End\t{count}\t{size}") == 1, "Incomplete walking test")
+    require({v for a, v in layouts if a == COAST} == set(range(4)), "Missing tide")
+    require(outer and other, "Incomplete alternative approaches")
+    return dict(layouts=[[a, v, n] for (a, v), n in sorted(layouts.items())], stands=direct,
+                alternate=other, outer=outer)
+
+
+def account(book):
+    # Immutable indices. A dish can be learned and tasted on different visits.
+    result = {}
+    for key in ("pack", "skills", "crops", "dishes", "investments", "finery", "trails",
+                "oddities", "furniture", "tasted", "jobs", "hands", "pets", "bond", "tricks",
+                "curios", "spoor", "club_work", "businesses", "companions", "trust", "flyers"):
+        source = {"tasted": "dishes", "bond": "pets", "trust": "companions"}.get(key, key)
+        field = "trade" if key == "investments" else "id"
+        result[key] = {int(r[field]): Counter() for r in book[source]}
+    return result
+
+
+def changed(items, pending, code, route, tick, area, page):
+    # These are checkpoint deltas, not proof of the reason for a change.
+    for part in code.split():
+        key, who, old, fresh = part.split("/")
+        i, a, b = map(int, (who, old, fresh))
+        require(i in items.get(key, {}) and a != b and min(a, b) >= 0, "Unknown change", part)
+        out = items[key][i]
+        verb = "gained" if not a else "lost" if not b else "changed"
+        out[verb] += 1
+        out.setdefault(verb + "_at", [route, tick, area, page, a, b])
+        if key != "furniture":  # Placement and rotation are packed into one word.
+            out["up" if a < b else "down"] += abs(b - a)
+        pending[key, i] = b
+
+
+def journeys(lines, book, expected):
+    rooms, sites = book["areas"], book["sites"]
+    counts = [Counter() for _ in rooms]
+    travel = [set() for _ in rooms]
+    events = [Counter() for _ in sites]
+    examples = {}
+    edges = Counter()
+    total = defaultdict(Counter)
+    items, pending, previous = account(book), {}, None
+    for num, line in enumerate(lines, 1):
+        route, *fields = line.split("\t")
+        require(len(fields) == 17 and route in expected, "Malformed visit", num)
+        end, span, a, b, page, into, hit, target, speaker, sign, xp, gold, save = map(int, fields[:13])
+        walk, ride = map(float, fields[13:15])
+        used = int(fields[15])
+        t = total[route]
+        require(span > 0 and t["ticks"] + span == end, "Missing span", route, end)
+        require(-1 <= a < len(rooms) and -1 <= b < len(rooms), "Unknown room", route, end)
+        require(walk >= 0 and ride >= 0 and walk + ride <= .5 * span + .0002,
+                "Impossible travel", route, end)
+        require(hit in (0, 1) and save in (0, 1) and (page == PLAY if hit else target == used == -1),
+                "Invalid action", route, end)
+        if hit and target != used:
+            t["other_action"] += 1
+        if previous != route:
+            pending.clear()
+            previous = route
+        code = fields[16].strip()
+        if code == "R":
+            require(a == -1 and b >= 0 and into == PLAY, "Unexpected Continue", route, end)
+            t["checked_loads"] += 1
+            for (key, i), value in pending.items():
+                out = items[key][i]
+                out["checked_again"] += 1
+                if value:
+                    out.setdefault("held_at_continue", [route, end, b, value])
+            pending.clear()
+        elif a == -1 and b >= 0:
+            pending.clear()  # New character or an ordinary unchecked reload.
+        elif code:
+            require(a >= 0 and b >= 0, "Change at title", route, end)
+            changed(items, pending, code, route, end, a, page)
+        t.update(ticks=span, save_flags=save, actions=hit, xp=xp, coins=gold)
+        if a >= 0:
+            c = counts[a]
+            c.update(ticks=span, save_flags=save, actions=hit, walk=walk, ride=ride)
+            if page == PLAY:
+                travel[a].add(route)
+                c["play"] += span
+            if a != b and b >= 0:
+                key = (a, b)
+                edges[key] += 1
+                examples.setdefault(key, [route, end, used, page, into])
+                counts[b]["entries"] += 1
+                c["departures"] += 1
+        for key, site in (("pressed", target), ("used", used), ("talk", speaker), ("wayside", sign)):
+            require(-1 <= site < len(sites), "Unknown site", route, end, site)
+            if site >= 0:
+                if key in ("pressed", "used"):
+                    require(int(sites[site]["area"]) == a or (site, a) in MOVES,
+                            "Check moving prompt", route, end, site, a)
+                events[site][key] += 1
+                examples.setdefault((site, key), [route, end])
+    require(set(total) == set(expected), "Missing journeys", set(expected) - set(total))
+    for i, row in enumerate(counts):
+        require(row["play"] and row["departures"] and (row["entries"] or i == 0),
+                "No ordinary visit or exit", i, rooms[i]["name"])
+        for k in ("walk", "ride"):
+            row[k] = round(row[k], 3)
+        row["routes"] = sorted(travel[i])
+    for i, row in enumerate(events):
+        for kind in list(row):
+            row[kind + "_at"] = examples[i, kind]
+    crossings = [[a, b, n, *examples[a, b]] for (a, b), n in sorted(edges.items())]
+    return dict(visits=counts, prompts=events, journeys=total, crossings=crossings, holdings=items)
+
+
+def landscape(book, evidence, walking):
+    """One row per game area. Never sum alternate grids of the same place."""
+    areas, sites = book["areas"], book["sites"]
+    details = [defaultdict(list) for _ in areas]
+    for key in ("sites", "dens", "encounters", "fishing"):
+        for entry in book[key]:
+            details[int(entry["area"])][key].append(int(entry["id"]))
+    for key in ("landmarks", "people", "forage", "businesses", "bells"):
+        for entry in book[key]:
+            area = int(sites[int(entry["site"])]["area"])
+            details[area][key].append(int(entry["id"]))
+    for a, b, *_ in evidence["crossings"]:
+        details[a]["toward"].append(b)
+        details[b]["from"].append(a)
+    for a, variant, samples in walking["layouts"]:
+        details[a]["layouts"].append([variant, samples])
+    for a, variant, site, n in walking["stands"]:
+        details[a]["selectable"].append(site)
+    for i, row in enumerate(details):
+        row["selectable"] = sorted(set(row["selectable"]))
+        row["dispatched"] = [k for k in row["sites"] if evidence["prompts"][k].get("used")]
+        row["intro_sites"] = [k for k in row["sites"] if sites[k]["introduction"] == "1"]
+        require(row["from"] and row["toward"], "Missing connected doorway", i)
+    # Crossings are actual consecutive rooms. Counts include all entrances,
+    # including bells and one-way shortcuts. A reverse route may be indirect.
+    for direction in ("from", "toward"):
+        reached, todo = {0}, [0]
+        while todo:
+            for neighbor in details[todo.pop()][direction]:
+                if neighbor not in reached:
+                    reached.add(neighbor)
+                    todo.append(neighbor)
+        require(len(reached) == len(areas), "Disconnected journey graph", direction,
+                sorted(set(range(len(areas))) - reached))
+    classes = ["dispatch" if prompt.get("used") else "" for prompt in evidence["prompts"]]
+    for _, _, site, _ in walking["stands"]:
+        classes[site] = classes[site] or "grid"
+    for _, _, site in walking["alternate"]:
+        classes[site] = classes[site] or "conditional"
+    for site in walking["outer"]:
+        classes[site] = classes[site] or "outlying"
+    # This is a following person, never a fixed point in the garden. Keep
+    # the interactive walkRound fixture separate from the recorded routes.
+    for i, evidence_type in enumerate(classes):
+        if not evidence_type and i == 992 and sites[i]["name"] == "Your housemate":
+            classes[i] = "see tests/together.c walkRound"
+    require(all(classes), "No approach identified", [i for i, name in enumerate(classes) if not name])
+    return dict(areas=details, access=classes)
+
+
+def supply(book):
+    """Reverse references by stable item and table IDs. A design link is
+    separate from the observed inventory deltas in holdings."""
+    links = {k: {int(r["id"]): defaultdict(list) for r in book[k]}
+             for k in ("pack", "crops", "spoor", "weapons")}
+    for row in book["deals"]:
+        pair = [int(row["stall"]), int(row["row"])]
+        if int(row["item"]):
+            links["pack"][int(row["item"])][row["verb"].lower()].append(pair)
+        if int(row["improve"]):
+            links["weapons"][int(row["improve"])]["upgrade"].append(pair)
+        for j in ("1", "2"):
+            if int(row["item" + j]):
+                links["pack"][int(row["item" + j])]["material"].append([*pair, int(row["n" + j])])
+    for row in book["forage"]:
+        links["pack"][int(row["item"])]["gather"].append(int(row["site"]))
+    for row in book["jobs"]:
+        if int(row["kind"]) == 0:
+            item = int(row["item"])
+            group, i = ("pack", item) if item < 100 else ("crops", item - 100)
+            links[group][i]["jobs"].append([int(row["id"]), int(row["quantity"])])
+    for row in book["club_work"]:
+        for j in ("1", "2"):
+            if int(row["n" + j]):
+                entry = links[row["source"]][int(row["input" + j])]
+                entry["club_work"].append([int(row["id"]), int(row["n" + j])])
+    for row in book["furniture"]:
+        for j in ("1", "2"):
+            if int(row["item" + j]):
+                entry = links["pack"][int(row["item" + j])]
+                entry["furniture"].append([int(row["id"]), int(row["n" + j])])
+    for row in book["repairs"]:
+        if int(row["item"]):
+            links["pack"][int(row["item"])]["repairs"].append(int(row["id"]))
+    for row in book["dishes"]:
+        for key in ("first", "second", "third"):
+            if int(row[key]):
+                r = book["larder"][int(row[key]) - 1]
+                require(r["id"] == row[key], "Unordered ingredient", r)
+                links[r["source"]][int(r["input"])]["dishes"].append(int(row["id"]))
+    return links
+
+
+def assemble(source, walk, spans, routes):
+    book = tables(source)
+    links(book)
+    walking = grid(walk, len(book["areas"]), len(book["sites"]))
+    evidence = journeys(spans, book, routes)
+    atlas = landscape(book, evidence, walking)
+    return dict(tables=book, **walking, **evidence, **atlas, supply=supply(book))
+
+
+def record(*walkfiles):
+    subprocess.run(["bash", "tools/trace.sh", "--verify"], check=True)
+    routes = ["adventure", *Path("tests/routes.txt").read_text().split()]
+    source = subprocess.check_output([BUILD / "ledger"], text=True)
+    if not walkfiles:
+        with tempfile.TemporaryDirectory() as tmp:
+            walk = subprocess.check_output([BUILD / "adventure", tmp, "ledger-grid"], text=True)
+    else:
+        walk = "".join(f.read_text() for f in walkfiles)
+    with (BUILD / "visits.tsv").open() as spans:
+        return assemble(source, walk, spans, routes)
+
+
+def write(path, result):
+    data = (json.dumps(result, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n").encode()
+    path = Path(path)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
+        f.write(gzip.compress(data, mtime=0))
+    Path(f.name).replace(path)
+
+
+if __name__ == "__main__":
+    report = record()
+    write(BUILD / "ledger.json.gz", report)
+    print("Ledger:", len(report["visits"]), "areas with ordinary play and departures,",
+          len(report["crossings"]), "directed links,", len(report["journeys"]), "controller journeys")

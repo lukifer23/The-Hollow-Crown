@@ -9,8 +9,7 @@ void resumeTrip(void) {
     if (g.page != TITLE)
         fprintf(stderr, "Not at the title: page %d row %d card %d save %d area %d\n", g.page, g.row, g.card, g.save, g.p.area);
     assert(g.page == TITLE);
-    press(A);
-    assert(g.page == PLAY && g.p.area == expected.area && valid(&g.p));
+    continueTrip(&expected);
     assert(g.p.x == expected.x && g.p.z == expected.z && g.p.riding == expected.riding);
     assert(safeProfile(&g).followPlace == expected.followPlace && g.viaSign == expected.viaSign);
     assert(!memcmp(g.p.roads, expected.roads, sizeof(g.p.roads)));

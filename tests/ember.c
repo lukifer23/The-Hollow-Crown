@@ -217,6 +217,27 @@ void workingsWalk(void) {
     hears(COLOSSUS_SEAT, "for your pocket", NULL);
     assert(g.p.ember & WARM_STONE);
     puts("PASS a red sign, a gold line, five hot nuisances and one very large sit down");
+    // Keep the warm stone through the climb out, a restart and a second
+    // visit. The Colossus remembers the first visit and only gives it once.
+    int paid = g.p.gold, xp = g.p.xp;
+    unsigned history = g.p.ember;
+    trailTo(0, 9);
+    trailTo(0, -9);
+    trailTo(0, -17);
+    travelTo(WORKINGS_OUT);
+    mark("outByTheLamp");
+    use(WORKINGS_OUT);
+    assert(g.p.area == EMBERFALL && g.p.ember == history);
+    resumeTrip();
+    assert(g.p.area == EMBERFALL && g.p.ember == history);
+    travelTo(WORKINGS_GATE);
+    use(WORKINGS_GATE);
+    assert(g.p.area == OLD_WORKINGS && !g.enemy[COLOSSUS_FOE].hp);
+    trailTo(0, -9);
+    trailTo(0, 9);
+    hears(COLOSSUS_SEAT, "warm as a loaf", "backToSit");
+    resumeTrip();
+    assert(g.p.ember == history && g.p.xp == xp && g.p.gold == paid);
 }
 void emberOpens(void) {
     init(&g);

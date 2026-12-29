@@ -329,10 +329,10 @@ def test_package_inputs():
 def test_queue():
     # Identical make commands can still produce a much longer critical
     # path. Inspect the evaluated graph, without building any prerequisites.
-    def edges(goal):
+    def edges(goal, cwd=None):
         env = {k: v for k, v in os.environ.items()
                if k not in ("MAKEFLAGS", "MAKEFILES", "MFLAGS", "CROWN_EVIDENCE")}
-        result = subprocess.run(["make", "--no-print-directory", "-qp", goal],
+        result = subprocess.run(["make", "--no-print-directory", "-qp", goal], cwd=cwd,
                                 env=dict(env, LC_ALL="C"), text=True, capture_output=True)
         # Query mode returns 1 for an out-of-date target.
         assert result.returncode in (0, 1), result.stderr
@@ -365,7 +365,7 @@ def test_queue():
     assert queue.index("check-battered") < queue.index("check-sanitized")
     for stage in ("check-reading", "check-native"):
         assert queue.count(stage) == 1 and queue.index(stage) < gate
-        assert group[stage] == ["trace"]
+        assert group[stage] == (["trace", "build/ledger"] if stage == "check-native" else ["trace"])
     screen = ["check-words", "check-folio", "check-board", "check-native", "check-reading"]
     # All expensive consumers wait for the *same* early results, even
     # when make keeps going after an error. Direct checks stay independent.
@@ -381,7 +381,10 @@ def test_queue():
     assert queue.count("check-pictures") == 1 and not {"check-jerks", "check-presets"} & set(queue)
     assert set(group["check-pictures"]) == {"desktop", "trace", "build/fullview", "build/jerks"}
     assert group["check-arm-audio"] == ["build/arm-soundcheck"]
+    assert group["check-battered"] == solo["check-battered"] == ["build/battered", "trace"]
     inputs = {item for target in first + ["check-faces", "check-arm-audio", "check-arm-capacity"] for item in group[target]}
+    if Path("build/san/tests/battered.o").is_file():
+        inputs.add("build/battered")
     assert queue[0] == "check-words" and group["check-words"] == []
     assert queue[1] == "check-folio" and set(group["check-folio"]) == {"build/fieldink.bin", "build/width.h"}
     assert queue[2] == "check-board" and group["check-board"] == ["build/flicker"]
@@ -408,6 +411,7 @@ def test_queue():
         (folder / "release.mk").write_bytes(Path("tests/release.mk").read_bytes())
         (folder / "Makefile").write_text("""SHELL := python3
 .SHELLFLAGS = fake.py $@ -c
+.DEFAULT_GOAL := tekko
 include release.mk
 .DEFAULT: ; @:
 trace emulate check-flashes check-nosy check-battered check-mash check-package package: ; @:
@@ -419,6 +423,16 @@ sys.exit(21 if target == os.getenv("REJECT") else 0)
 """)
         env = {k: v for k, v in os.environ.items()
                if k not in ("MAKEFLAGS", "MAKEFILES", "MFLAGS", "CROWN_EVIDENCE")}
+        # A cold checkout does not wait for the entire sanitizer build.
+        # After a source change the object may exist but its link is stale.
+        cold = edges("check-release", folder)["check-release"]
+        cached = folder / "build/san/tests/battered.o"
+        cached.parent.mkdir(parents=True)
+        cached.touch()
+        warm = edges("check-release", folder)["check-release"]
+        assert "build/battered" not in cold
+        split = cold.index(".WAIT")
+        assert warm == cold[:split] + ["build/battered"] + cold[split:]
         for reject in screen + [""]:
             result = subprocess.run(["make", "-ks", "check-release"], cwd=folder,
                                     env=dict(env, REJECT=reject), capture_output=True, text=True)
@@ -641,6 +655,7 @@ sys.exit(int(os.environ['BAD_MIGRATION']))
             (root / name).write_bytes(Path(name).read_bytes())
         traces = ["build/" + name + ".txt" for name in
                   ("adventure", "points", "downriver", "downriver-points", "visor", "visor-points")]
+        traces.insert(2, "build/visits.tsv")
         for name in traces:
             (root / name).write_text("one fixture\n")
         (root / "tests/migration.py").write_text("""import sys
@@ -669,7 +684,7 @@ with open('visits','a') as f:
         stamp.write_bytes(b"".join(good.splitlines(keepends=True)[:2]))
         assert not recorded()
         stamp.write_bytes(good)
-        for name in ("tools/visor.py", "build/downriver.txt", "build/visor-points.txt"):
+        for name in ("tools/visor.py", "build/downriver.txt", "build/visor-points.txt", "build/visits.tsv"):
             path = root / name
             original = path.read_bytes()
             path.write_bytes(b"changed")

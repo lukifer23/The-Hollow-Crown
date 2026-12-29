@@ -48,6 +48,13 @@ check-sharing: build/direct build/observed build/twice build/fullview trace
 # when it is first in line. Prelink the four ARM capacity executables
 # alongside arm-test. matrix-inputs points back to the same trace.
 release_inputs := check-words check-folio check-board trace check-reading check-native tekko build/arm-test build/arm-soundcheck $(arm_capacity_inputs) desktop build/fullview build/jerks build/twice build/sights
+# With a warm sanitizer build, finish the damaged-save link here too.
+# Otherwise short jobs can repeatedly overtake its prerequisite and leave
+# the single save worker running alone at the end. Keep cold compilation
+# behind the barrier. The test still depends on both the program and trace.
+ifneq ($(wildcard build/san/tests/battered.o),)
+release_inputs += build/battered
+endif
 check-release: $(release_inputs) .WAIT $(release_checks)
 # Check print width as soon as the illustrated pages exist. Give camera
 # checks their own result so a bad greeting cannot skip the word review.
@@ -73,7 +80,8 @@ check-pictures: desktop build/fullview build/jerks trace
 	python3 tests/graphics.py --tekko
 check-reading: trace
 	python3 tools/readalong.py --check
-check-native: trace
+check-native: private export CROWN_LEDGER := 1
+check-native: trace build/ledger
 	bash tests/run.sh --recorded build/adventure
 check-sanitized: trace build/sanitize
 	bash tests/run.sh build/sanitize

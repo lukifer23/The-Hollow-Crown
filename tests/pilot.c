@@ -1,10 +1,151 @@
 #include "pilot.h"
 #include <stdlib.h>
 Game g;
+int *pickedByPlayer;
 static FILE *trace, *points;
 static int tick, lap;
 static int receipts, expenses, peakCoins, sales, purchases, forged;
 static bool rewarded;
+
+// Ledger observations for synthetic controller recordings only. Count a
+// prompt as an attempt, not proof of a conversation or a quest completion.
+static FILE *visits;
+// Changes between observed controls/checkpoints, and an independent exact
+// comparison when the driver chooses Continue. Never compare different slots.
+static Save observed;
+static bool continuing;
+static void difference(FILE *stream, const char *group, int id, int a, int b) {
+    if (a == b)
+        return;
+    if (stream) {
+        fprintf(stream, " %s/%d/%d/%d", group, id, a, b);
+        return;
+    }
+    fprintf(stderr, "Changed on Continue: %s %d, %d to %d\n", group, id, a, b);
+    assert(a == b);
+}
+static int lesson(const Save *p, int hand) {
+    _Static_assert(HANDS == 3, "Account for every field lesson");
+    return hand == ICE_HAND ? knowsFrost(p)
+         : hand == BRIGHT_HAND ? !!(p->deep & KNOWS_GLOW)
+                               : !!(p->school & BED_LESSON);
+}
+static void belongings(FILE *stream, const Save *a, const Save *b) {
+    if (!stream) {
+        assert(a->xp == b->xp && a->gold == b->gold);
+        assert(a->upgrades == b->upgrades && a->dressed == b->dressed);
+        assert(a->sunMark == b->sunMark && a->moonMark == b->moonMark);
+        assert(!memcmp(a->jobs, b->jobs, sizeof a->jobs));
+        assert(a->hammer == b->hammer && a->spare == b->spare);
+    }
+    for (int i = 0; i < ngoods; i++) {
+        int id = goods[i].id;
+        difference(stream, "pack", id, stock(a, id), stock(b, id));
+    }
+    for (int i = 0; i < SKILL_COUNT; i++)
+        difference(stream, "skills", i, training(a, i), training(b, i));
+    for (int i = 1; i <= CROPS; i++)
+        difference(stream, "crops", i, cropsHeld(a, i), cropsHeld(b, i));
+    for (int i = 1; i <= DISHES; i++) {
+        difference(stream, "dishes", i, knowsDish(a, i), knowsDish(b, i));
+        // Rainbow stew grants every benefit, but it is still only one meal.
+        difference(stream, "tasted", i, mealToday(a) == i, mealToday(b) == i);
+    }
+    for (int i = 0; i < HANDS; i++)
+        difference(stream, "hands", i, lesson(a, i), lesson(b, i));
+    for (int i = 0; i < PETS; i++) {
+        difference(stream, "companions", i, adopted(a, i), adopted(b, i));
+        difference(stream, "trust", i, bond(a, i), bond(b, i));
+        if (!stream)
+            assert(petName(a, i) == petName(b, i) && following(a, i) == following(b, i));
+    }
+    for (int i = 0; i < WIND_FLYERS; i++)
+        difference(stream, "flyers", i, flyerAsks(a, i), flyerAsks(b, i));
+    for (int i = 0; i < ALL_PETS; i++) {
+        difference(stream, "pets", i, metPet(a, i), metPet(b, i));
+        difference(stream, "bond", i, petBond(a, i), petBond(b, i));
+    }
+    for (int i = 0; i < ALL_TRICKS; i++)
+        difference(stream, "tricks", i, knowsTrick(a, i), knowsTrick(b, i));
+    for (int i = 0; i < CURIOS; i++)
+        difference(stream, "curios", i, (a->finds >> i) & 1, (b->finds >> i) & 1);
+    for (int i = 0; i < SPOORS; i++)
+        difference(stream, "spoor", i, (a->finds >> (KNOWS_FEET + i)) & 1,
+                   (b->finds >> (KNOWS_FEET + i)) & 1);
+    for (int i = 0; i < MAKES; i++)
+        difference(stream, "club_work", i, madeIt(a, i), madeIt(b, i));
+    for (int i = 0; i < BUSINESSES; i++)
+        difference(stream, "businesses", i, business(a, i).steps, business(b, i).steps);
+    for (int i = 0; i < JOB_SLOTS; i++) {
+        int old = heldJob(a, i), now = heldJob(b, i);
+        if (old == now)
+            continue;
+        assert((!old || !now) && stream);
+        difference(stream, "jobs", old ? old : now, !!old, !!now);
+    }
+    for (int i = 0; i < TRADES_OPEN; i++)
+        difference(stream, "investments", i, tradeShare(a, i), tradeShare(b, i));
+    for (int i = 0; i < FINERY_COUNT; i++)
+        difference(stream, "finery", i, ownsFinery(a, i), ownsFinery(b, i));
+    for (int i = 0; i < ARMS; i++)
+        difference(stream, "trails", i, armStep(a, i), armStep(b, i));
+    for (int i = 0; i < ODDITIES; i++)
+        difference(stream, "oddities", i, (a->oddities >> i) & 1, (b->oddities >> i) & 1);
+    for (int i = 1; i < FURNITURE_IDS; i++)
+        difference(stream, "furniture", i, a->room.item[i], b->room.item[i]);
+}
+void continueTrip(const Save *expected) {
+    continuing = true;
+    press(A);
+    continuing = false;
+    assert(g.page == PLAY && g.p.area == expected->area && valid(&g.p));
+    belongings(NULL, expected, &g.p);
+}
+static int last;
+static double footTravel, rideTravel;
+typedef struct {
+    int area, page, target, xp, gold;
+    float x, z;
+    bool mounted;
+} Position;
+static Position position(void) {
+    return (Position){g.page >= PLAY ? g.p.area : -1, g.page, g.target, g.p.xp, g.p.gold,
+                      g.p.x, g.p.z, g.p.riding || g.gait.gliding};
+}
+static void observe(Position start, Cmd c, bool close) {
+    Position end = position();
+    if (start.page == PLAY && end.page == PLAY && start.area == end.area) {
+        double d = hypot(end.x - start.x, end.z - start.z);
+        // Don't turn a local warp into a walk across the whole region.
+        if (d <= .5) {
+            if (start.mounted)
+                rideTravel += d;
+            else
+                footTravel += d;
+        }
+    }
+    bool attempt = start.page == PLAY && (c.hit & A);
+    bool active = start.area >= 0 && end.area >= 0;
+    int xp = active ? end.xp - start.xp : 0;
+    int coins = active ? end.gold - start.gold : 0;
+    if (attempt || start.area != end.area || start.page != end.page || g.save || xp || coins ||
+        close) {
+        int who = end.page == TALK && start.page != TALK ? g.dialog : -1;
+        int mark = end.page == WAYSIDE && start.page != WAYSIDE ? g.inspected : -1;
+        fprintf(visits, "%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%.4f\t%.4f\t%d\t",
+                tick, tick - last, start.area, end.area, start.page, end.page, attempt,
+                attempt ? start.target : -1, who, mark, xp, coins, !!g.save, footTravel, rideTravel,
+                attempt && pickedByPlayer ? *pickedByPlayer : -1);
+        if (active)
+            belongings(visits, &observed, &g.p);
+        else if (continuing && start.page == TITLE && end.page == PLAY)
+            fputs("R", visits);
+        fputc('\n', visits);
+        observed = g.p;
+        footTravel = rideTravel = 0;
+        last = tick;
+    }
+}
 
 void recordLap(int index) {
     lap = index;
@@ -29,7 +170,17 @@ void cmd(Cmd c) {
     if (trace)
         fprintf(trace, "%.9g %.9g %u %u %.9g %.9g\n", c.x, c.z, c.held, c.hit, c.turn, c.tilt);
     int before = g.p.gold, page = g.page, station = g.shop;
+    Position start = {0};
+    int site = -1;
+    if (visits) {
+        start = position();
+        pickedByPlayer = &site;
+    }
     step(&g, c);
+    if (visits) {
+        observe(start, c, false);
+        pickedByPlayer = NULL;
+    }
     if (g.page == PLAY && g.neighbors.glass)
         assert(neighborInView(&g));
     // Gross flows matter for pricing. A reload at the title screen
@@ -122,6 +273,13 @@ bool startRecording(const char *filename) {
     while ((c = fgetc(trace)) != EOF)
         tick += c == '\n';
     assert(!ferror(trace));
+    if (getenv("CROWN_VISITS")) {
+        visits = fopen("visits.tsv", "a");
+        if (!visits)
+            return false;
+        observed = g.p;
+        last = tick; // The second half of Adventure appends after a reboot.
+    }
 
     return true;
 }
@@ -129,6 +287,12 @@ void stopRecording(void) {
     if (trace) {
         if (tick & 1)
             cmd((Cmd){0});
+        if (visits) {
+            if (last != tick)
+                observe(position(), (Cmd){0}, true);
+            assert(!ferror(visits) && !fclose(visits));
+            visits = NULL;
+        }
         assert(!fclose(trace) && !fclose(points));
         printf("Trade  in %d  out %d  peak %d  sold %d  bought %d  forge %d\n", receipts, expenses,
                peakCoins, sales, purchases, forged);

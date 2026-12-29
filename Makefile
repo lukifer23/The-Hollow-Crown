@@ -236,8 +236,14 @@ build/arm/crown: $(cross_game) build/api.so
 build/api.so: tools/abi.sh $(compile_inputs)
 	bash tools/abi.sh
 headless: build/adventure
-build/adventure: $(native_test) tests/journeys.mk
-	$(CC) $(OPT) $(CFLAGS) $(LDFLAGS) $(filter %.o,$^) -lm -o $@
+# Host-only census. Use the same linked world as the journey generator.
+.PHONY: ledger
+ledger: trace build/ledger
+	python3 tests/ledgercheck.py
+build/ledger: $(call native,$(CORE) tools/ledger.c)
+	$(CC) $(OPT) $(CFLAGS) $(LDFLAGS) $^ -lm -o $@
+build/adventure: $(native_test) $(call native,tests/observe.c) tests/journeys.mk
+	$(CC) $(OPT) $(CFLAGS) $(LDFLAGS) $(filter %.o,$^) -lm -Wl,--wrap=interact,--wrap=askForStory -o $@
 build/sanitize: $(san_test) tests/journeys.mk
 	$(CC) $(SAN) $(filter %.o,$^) -lm -o $@
 build/mash: $(call debugobj,$(CORE) tests/mash.c)
@@ -299,7 +305,8 @@ endif
 	build/pages
 	SDL_VIDEODRIVER=offscreen build/crown --hidden --proof-book
 
-test: check-core
+test: private export CROWN_LEDGER := 1
+test: check-core build/ledger
 	python3 tests/graphics.py
 	python3 tests/weight.py
 	bash tests/run.sh build/adventure

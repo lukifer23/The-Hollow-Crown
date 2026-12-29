@@ -1,12 +1,12 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.75 · All Roads Lead Somewhere](archive/releases/1.75.md). Long-Road-1.75.tar.gz. 93 stories, 171 journeys. [Delivery in either order](guide/breakfast.md) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
+**Released** [1.76 · The Adventurer’s Ledger](archive/releases/1.76.md). Long-Road-1.76.tar.gz. 93 stories, 171 packaged journeys. [Keep a harvest](guide/doors.md#room-for-a-harvest) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
 
 **Finish line** [Living Roads](roadmap/living-roads.md) ends at the breakfast table. [The Final Forging](roadmap/forging.md) finishes the existing game for 2.0. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
-**Next** [1.76 · The Adventurer’s Ledger](roadmap/forging.md#acceptance-register). Identify places, people, creatures and things a traveler can use. Keep compiled entries, visits and working interactions distinct.
+**Next** [1.77 · The Adventurer’s Ledger](roadmap/forging.md#acceptance-register). Follow the story graph and finish the baseline, playtime assessment and repair priorities. Then take one real consequence through the world in II.a.
 
-**Start here** Match the site list to [reachability](../tests/reach.c) and actual arrivals. Follow an ordinary traveler and an innkeeper through the same door. Trace goods, services and earned skills through a reload. Keep evidence of missing links for the [gap review](roadmap/forging.md#ledger-evidence).
+**Start here** Compare the [first survey](architecture/ledger.md) with each story step. Check Wick after lighting the windows first, three furnace shifts and hand-offs after completing other work. Keep completion separate from prompted actions. Measure the technical and presentation costs and assign the remaining gaps.
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

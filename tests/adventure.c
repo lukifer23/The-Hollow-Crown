@@ -350,6 +350,7 @@ static void more(void) {
 void journalChecks(void);
 void twoRivers(void);
 void reachChecks(void);
+void ledgerGrid(void);
 void outlying0(void);
 void outlying1(void);
 void outlying2(void);
@@ -697,6 +698,8 @@ int main(int argc, char **argv) {
         runVillage();
     else if (!strncmp(argv[2], "part", 4) && argv[2][4] >= '0' && argv[2][4] < '0' + PARTS)
         runPart(argv[2][4] - '0');
+    else if (!strcmp(argv[2], "ledger-grid") && argc == 3)
+        ledgerGrid();
     else if (!strcmp(argv[2], "groups")) {
         // Keep fixture numbers stable for focused reruns. Fail early on
         // broken journal directions before the long navigation sweeps.

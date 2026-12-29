@@ -7,6 +7,9 @@
 
 // Real fixed-step commands only. These helpers do not edit the player.
 extern Game g;
+// The host observer may record dispatch only inside one recorded step.
+// Direct fixture calls (e.g. trying every doorway) have no current step.
+extern int *pickedByPlayer;
 void consistencyChecks(void);
 void greetReader(int id, const char *name);
 void shareFind(int who, const char *detail, const char *frame);
@@ -64,6 +67,7 @@ void coastWalk(void);
 void lookingWalk(void);
 void coastOpens(void);
 void coastChecks(void);
+void shoreline(FILE *grid);
 void meetingWalk(bool share);
 void winterWalk(void);
 void tableOpens(void);
@@ -237,6 +241,7 @@ void starsWalk(void); // From Yara to the front gate
 void visitsChecks(void);
 void knockEntry(void);
 void hillsideWalk(void);
+void cottageRooms(void);
 void hillsideChecks(void);
 void housemateWalk(void);
 void housemateChecks(void);
@@ -349,6 +354,7 @@ void ridgeWalk(void);
 void toSmith(void);
 void climbEast(unsigned held);
 void resumeTrip(void);
+void continueTrip(const Save *expected);
 void crossingWalk(void);
 void livingDay(void);
 void itineraryChecks(void);

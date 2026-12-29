@@ -1,5 +1,13 @@
 [Current page](../TRAVELERS_GUIDE.md) · [Contents](README.md) · [Previous](business.md) · [Next](letters.md)
 
+### Room for a harvest
+
+**“The barrow’s too full.”** You can carry 31 of each crop. If you have room for one bean and two are ready, both wait on the plant. Use some at the club, cook a dish that uses them or sell the load. Then come back and press **A** at the bed. You learn a happy plant’s secret when you pick it.
+
+**Keep the beans?** Look at **Good compost** first. The bottom line tells you what you still need. Selling empties the barrow, including ingredients you might have wanted. [See the two choices](../gallery/harvest.md#two-ways-to-use-the-same-beds).
+
+[Start a garden](#muddy-knees)
+
 <!-- retained text begins -->
 ## Nobody Ever Knocks
 

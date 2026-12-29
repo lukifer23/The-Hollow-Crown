@@ -1,3 +1,4 @@
+#include "barrow.h"
 #include "dungeon.h"
 #include "interface.h"
 #include "masonry.h"
@@ -353,6 +354,11 @@ static void footer(const Game *g, const char *keys) {
     rect(16, 428, 608, 38, INK, 241);
     label(-320, 435, 0, CREAM, "%s", keys);
 }
+static void clubFooter(const Game *g) {
+    char keys[64];
+    clubKeys(&g->p, g->club.mode, g->club.row, keys, sizeof keys);
+    footer(g, keys);
+}
 static void cartPage(const Game *g) {
     const Save *p = &g->p;
     int row = g->club.row;
@@ -363,7 +369,6 @@ static void cartPage(const Game *g) {
         for (int i = 0; i < 5; i++)
             rect(62 + 180 * k + 27 * i, 140, 23, 8, i < tradeRank(p, k) ? GOLD : 0x49556a, 255);
     }
-    static const char *const cost[MAKES] = {"2 beans, 2 gourds", "3 sky glass", "2 tufts, 1 feather"};
     for (int i = 0; i < CART_ROWS; i++) {
         int y = 164 + 33 * i, make = i - CART_MAKE;
         if (row == i)
@@ -376,16 +381,25 @@ static void cartPage(const Game *g) {
             label(98, y + 7, 0, row == i ? GOLD : CREAM, "Read the club book");
         else {
             label(98, y + 7, 0, row == i ? GOLD : CREAM, "%s", makeName(make));
-            label(380, y + 7, 0, madeIt(p, make) || canMake(p, make) ? TEAL : MUTED, "%s", madeIt(p, make) ? "Made" : cost[make]);
+            char cost[40];
+            clubCost(NULL, make, cost, sizeof cost);
+            bool made = madeIt(p, make);
+            label(380, y + 7, 0, made || canMake(p, make) ? TEAL : row == i ? CREAM : MUTED, "%s", made ? "Made" : cost);
         }
     }
     rect(62, 340, 516, 1, GOLD, 145);
     paragraph(row == CART_SELL && barrowWorth(p) > MAX_COINS - p->gold ?
                   "Spend some coins first. Burdock will keep the whole barrow for you."
+              : row == CART_SELL && canMake(p, COMPOST) && canMake(p, SOFT_BOOTS) ?
+                  "Sell everything, or make Good compost and Soft boots first."
+              : row == CART_SELL && canMake(p, COMPOST) ?
+                  "Sell everything, or use the beans and gourds for Good compost first."
+              : row == CART_SELL && canMake(p, SOFT_BOOTS) ?
+                  "Sell everything, or use the tufts and feather for Soft boots first."
               : row == CART_SELL   ? "Burdock sells it in the next village. They've got a very long arm, or a very fast barrow."
               : row == CART_NOTES ? "Everything the club knows. There's a lot of room left in it."
                                  : makeWords(row - CART_MAKE), 62, 350, 510, TEAL);
-    footer(g, row == CART_SELL ? "A  Sell     B  Bye" : row == CART_NOTES ? "A  Read     B  Bye" : "A  Make it     B  Bye");
+    clubFooter(g);
 }
 static void seedPage(const Game *g) {
     const Save *p = &g->p;
@@ -397,19 +411,19 @@ static void seedPage(const Game *g) {
         bool open = cropOpen(p, i);
         if (row == i)
             rect(54, y, 532, 28, SELECTED, 255);
-        icon(64, y + 4, 20, open ? I_LEAF : I_LOCK, open ? 0x8fce78 : MUTED);
-        label(98, y + 5, 0, open ? row == i ? GOLD : CREAM : MUTED, open && inSeason(p, i) ? "%s   (in season)" : "%s", crops[i].name);
+        icon(64, y + 4, 20, open ? I_LEAF : I_LOCK, open ? 0x8fce78 : row == i ? CREAM : MUTED);
+        label(98, y + 5, 0, row == i ? (open ? GOLD : CREAM) : open ? CREAM : MUTED, open && inSeason(p, i) ? "%s   (in season)" : "%s", crops[i].name);
         if (open)
             label(322, y + 5, 0, TEAL, "%d %s   seeds %d   sells %d", crops[i].nights, crops[i].nights == 1 ? "night" : "nights", crops[i].seed, crops[i].price);
         else
-            label(322, y + 5, 0, MUTED, seedsWon(p, i) ? "Gardening rank %d" : "Won at the Muddy Show", crops[i].rank);
+            label(322, y + 5, 0, row == i ? CREAM : MUTED, seedsWon(p, i) ? "Gardening rank %d" : "Won at the Muddy Show", crops[i].rank);
     }
     rect(62, 316, 516, 1, GOLD, 145);
     paragraph(!seedsWon(p, row) ? row == CLOUD_MELON ? "Win a red ribbon in the tent by the south gate, and somebody will give you a packet." : "Win a red ribbon from every one of the six judges. They're very proud of these."
               : !cropOpen(p, row) ? "Burdock's keeping these on a high shelf until you've had some practice."
               : knowsLike(p, row) ? crops[row].secret : crops[row].hint, 62, 328, 510, TEAL);
     label(62, 380, 0, CREAM, "Your purse   %d", p->gold);
-    footer(g, "A  Plant     B  Not now");
+    clubFooter(g);
 }
 static void rockPage(const Game *g) {
     const Club *c = &g->club;

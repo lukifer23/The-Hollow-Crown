@@ -20,6 +20,8 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.76 · The Adventurer’s Ledger.** You can leave a ripe crop in the ground if the barrow’s nearly full. Burdock knows how many gourds you still need. There’s a telescope upstairs and a little blue drop to spare you a second trip with the watering can. [A morning in the garden](docs/gallery/harvest.md) · [How the survey works](docs/architecture/ledger.md) · [Checks](docs/archive/releases/1.76.md)
+
 **1.75 · All Roads Lead Somewhere.** Two parcels. Two innkeepers who’ve been writing to each other for forty years. And a goose with serious plans for the post. [Carry the last letters](docs/guide/breakfast.md) · [Pictures](docs/gallery/breakfast.md) · [Checks](docs/archive/releases/1.75.md)
 
 **1.74 · A Quiet Morning Somewhere Else.** Smoother walks through Hearthvale with the same busy market. [The turn by the stalls](docs/archive/releases/1.74.md#turning-into-the-market) · [Release checks](docs/archive/releases/1.74.md#qualification)
