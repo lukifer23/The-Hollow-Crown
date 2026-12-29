@@ -4,6 +4,8 @@
 
 **Finish line** [Living Roads](roadmap/living-roads.md) ends at the breakfast table. [The Final Forging](roadmap/forging.md) finishes the existing game for 2.0. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
+**Across the remaining passes** [Open obligations and owners](roadmap/forging.md#mastery-meaning-prosperity-and-durability). Compare the same saves on available units. Recheck award capacity and the four-line ending as the Compass review continues.
+
 **Next** [1.89 · The Craftsman’s Review](roadmap/forging.md#acceptance-register). What can you make with the things you brought home?
 
 **Start here** Check the [workshop](architecture/workshop.md), the kitchen and the pantry. Follow a material from the field into a meal or an upgrade. Check reversal, costs, full storage and each home after a move and an interrupted save.

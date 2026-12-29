@@ -85,6 +85,8 @@ This brings one integration check forward from [the whole-game review](#across-t
 
 [Acceptance register, dependencies and release gates](roadmap/forging.md) · [Optional action](roadmap/action.md) · [What was shelved and why](archive/deferred-expansions/README.md)
 
+[Mastery, meaning, prosperity and durability](roadmap/forging.md#mastery-meaning-prosperity-and-durability) extends these reviews. Measure save stalls now. Revisit personal history, awards and teachers with the Compass. Work through later growth, earned combat comparisons, equipment, trades and long-term wealth alongside the three art passes. Keep separate checkpoints for their gameplay and presentation evidence. Carry both into endurance and candidate review.
+
 | Releases | Result |
 |---|---|
 | 1.76 | The Adventurer’s Ledger. [Places, people and possessions](architecture/ledger.md) · [Garden repairs](archive/releases/1.76.md). |

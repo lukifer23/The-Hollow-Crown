@@ -4,6 +4,10 @@
 
 [Severity and release decisions](roadmap/forging.md#release-decisions) apply now. Fix destructive or blocking defects immediately. Keep unresolved player reports separate from related automated fixes.
 
+## A full page at the ending
+
+[III.d](roadmap/forging.md#mastery-meaning-prosperity-and-durability). The first four eligible observations can leave later achievements invisible in Meanwhile. The flags survive. Check a full page against the book, with both votes and a returning traveler. Preserve the short ending and never reveal the other branch.
+
 ## Save refusal after asking Ivi
 
 High • reproduced in automation, [corrected for 1.67](archive/releases/1.67.md#ivi-and-the-copied-notice). On earlier versions, asking about the biggest track using only a copied notice could prevent a save until another sign supplied the evidence. If a save fails, stay in play, find a track for An Ear to the Ground and confirm a successful save before leaving. Retain both banks. No corresponding player report.

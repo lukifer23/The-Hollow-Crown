@@ -4,6 +4,8 @@ These are optional at-home trials. Pick one when somebody wants to play. They ma
 
 **Keep it private.** No account, recording or telemetry. Use a spare traveler and leave existing slots alone. Keep raw notes offline. Never put a child’s name, age, voice, photograph, profile or identifiable details in the repository. Share only an anonymous design finding if the family wants to.
 
+**Choose one invitation.** “Can you show me something you learned to do?” “What would you like to spend your coins on?” “Can you show me something that changed after your adventure?” Watch where they look first and whether they can get back to what they were doing. Leave the answer open.
+
 **Open retest.** The family reported trouble finding both Reed and Andarna. We don’t yet know which step was hard. In 1.58 check whether the names, changing directions and landmarks help without prompting. Record the first obstacle before offering a hint.
 
 **At the other end.** If a player arrives and hesitates, give them time. “What did you expect to happen here?” is enough. If they want help, help. A useful anonymous note is the story or errand, place, last action, exact direction or prompt if remembered, what changed and whether leaving brought it back. No need to recreate a frustrating moment.
