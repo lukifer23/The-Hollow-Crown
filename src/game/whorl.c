@@ -34,7 +34,7 @@ static void circle(Game *g) {
     Whorl *w = &g->shell;
     w->hand = raceHand((w->round + w->hits) % 3);
     w->kind = (w->turn & 1) ? -1 : 1;
-    w->blocked = w->parried = w->spent = w->success = false;
+    w->returning = w->parried = w->spent = w->success = false;
     w->ax = w->sx;
     w->az = w->sz;
     w->tx = w->kind * -2.16f;
@@ -121,11 +121,19 @@ static void stride(Game *g, Cmd c) {
     w->feet = fmodf(w->feet + dist(dx, dz) * 1.9f, 2 * PI);
     w->spin = dist(dx, dz) * 850;
 }
-// Glow reads the dry side of his shell. The second repair is on the
-// turn after a dash. The last is underneath him before the spring.
+// Glow reads the dry side. The first two currents at the broken wheel
+// give the exposed sides for Frost. At a wall he leans back into play.
+// A missed turn gives exactly one new wind-up and one last turn.
+bool whirlSide(const Whorl *w) {
+    if (w->hand == BRIGHT_HAND)
+        return w->state == WHORL_TELL;
+    return w->hand == ICE_HAND &&
+           (w->state == WHORL_TURN || (w->returning && w->state == WHORL_TELL));
+}
 bool whorlReady(const Whorl *w) {
     if (w->hand == ICE_HAND)
-        return w->state == WHORL_TURN;
+        return w->state == WHORL_TURN ||
+               (w->returning && w->state == WHORL_TELL && w->age >= w->duration / 3);
     return w->state == WHORL_TELL && w->age >= w->duration / (w->hand == GREEN_HAND ? 2 : 3);
 }
 static void expose(Game *g, bool guard) {
@@ -140,23 +148,76 @@ static void expose(Game *g, bool guard) {
     pointOut(w, guard ? WHIRL_RUNE : WHIRL_NONE, 18);
     g->sound = w->hand == ICE_HAND ? FROST_SOUND : w->hand == GREEN_HAND ? RUSTLE : MAGIC;
 }
+// Input and the two lines under the clock share the same limits.
+// The spell animation holds both hands even after the shell opens.
+static bool busy(const Whorl *w) {
+    return w->dodge || w->spell || w->delay || w->recoil;
+}
+static bool wrongBank(const Whorl *w) {
+    return whirlSide(w) && w->kind * (w->x - w->sx) < .74f;
+}
+int whorlObstacle(const Game *g) {
+    const Whorl *w = &g->shell;
+    if (busy(w))
+        return WHIRL_WAIT;
+    float d = dist(w->x - w->sx, w->z - w->sz);
+    if (w->state == WHORL_OPEN)
+        return d > finReach(g->p.weapon) ? WHIRL_FAR : WHIRL_NONE;
+    if (!whorlReady(w))
+        return WHIRL_EARLY;
+    if (wrongBank(w))
+        return WHIRL_EDGE;
+    unsigned k = g->p.school;
+    float reach = w->hand == ICE_HAND ? (k & LONG_FROST ? 5.3f : 6.6f)
+                  : w->hand == GREEN_HAND ? (k & ROOT_REACH ? 6.8f : 4.8f)
+                                          : 6.18f;
+    return d > reach ? WHIRL_FAR : WHIRL_NONE;
+}
+const char *whorlCue(const Game *g) {
+    const Whorl *w = &g->shell;
+    if (w->state == WHORL_REST) {
+        if (w->hits > w->round)
+            return "Free!";
+        if (!w->success)
+            return "Look for the next mark";
+        return dist(w->x - w->sx, w->z - w->sz) < WHORL_SPACE ? "Back out past the chalk"
+                                                               : "Stay out for more time";
+    }
+    if (w->state == WHORL_CHARGE)
+        return w->hand == GREEN_HAND ? "Leap! Step clear or guard" :
+               w->returning ? "Second rush! Step clear" : "Step aside or guard!";
+    if (w->state == WHORL_TURN && w->hand != ICE_HAND)
+        return "Wait for the next turn";
+    int stop = whorlObstacle(g);
+    if (stop == WHIRL_WAIT && (w->state == WHORL_OPEN || whorlReady(w)))
+        return w->spell ? "Let the spell settle" : "Recover your footing";
+    if (wrongBank(w))
+        return w->kind > 0 ? "Go right of the shell" : "Go left of the shell";
+    if (stop == WHIRL_FAR)
+        return w->state == WHORL_OPEN ? "Inside the ring!" : "Get closer to the shell";
+    if (w->state == WHORL_OPEN)
+        return "X   Free a tooth!";
+    if (w->hand == ICE_HAND) {
+        if (w->returning && w->state == WHORL_TELL)
+            return stop ? "He turns back. Watch!" : "A   Stop the next rush!";
+        return stop ? "Dodge, then cast Frost" : "A   Ice on the turn!";
+    }
+    if (w->hand == GREEN_HAND)
+        return stop ? "Growing before he leaps" : "R1   Hold him!";
+    return stop ? "Glow on the dry side" : "Y   Shine now!";
+}
+
 static void teach(Game *g, int hand) {
     Whorl *w = &g->shell;
-    unsigned k = g->p.school;
-    if (w->dodge || w->spell || w->delay || w->recoil) {
+    int warning = whorlObstacle(g);
+    if (warning == WHIRL_WAIT) {
         pointOut(w, WHIRL_WAIT, 14);
         return;
     }
-    float d = dist(w->x - w->sx, w->z - w->sz);
-    int warning = hand != w->hand ? WHIRL_WRONG : !whorlReady(w) ? WHIRL_EARLY : WHIRL_NONE;
-    if (!warning) {
-        if (hand == BRIGHT_HAND && w->kind * (w->x - w->sx) < .74f)
-            warning = WHIRL_EDGE;
-        if (d > (hand == ICE_HAND     ? (k & LONG_FROST ? 5.3f : 6.6f)
-                 : hand == GREEN_HAND ? (k & ROOT_REACH ? 6.8f : 4.8f)
-                                      : 6.18f))
-            warning = WHIRL_FAR;
-    }
+    if (hand != w->hand)
+        warning = WHIRL_WRONG;
+    else if (w->state == WHORL_OPEN)
+        warning = WHIRL_LATE;
     if (!warning)
         expose(g, false);
     else {
@@ -167,7 +228,8 @@ static void teach(Game *g, int hand) {
 }
 static void strikeTooth(Game *g) {
     Whorl *w = &g->shell;
-    if (w->delay || w->recoil || w->dodge || w->spell) {
+    int warning = whorlObstacle(g);
+    if (warning == WHIRL_WAIT) {
         pointOut(w, WHIRL_WAIT, 14);
         return;
     }
@@ -185,7 +247,7 @@ static void strikeTooth(Game *g) {
         g->sound = STEEL;
         return;
     }
-    if (dist(w->x - w->sx, w->z - w->sz) > finReach(id)) {
+    if (warning == WHIRL_FAR) {
         pointOut(w, WHIRL_FAR, 20);
         g->sound = WHIRL;
         return;
@@ -230,6 +292,9 @@ static void between(Whorl *w, float t) {
     w->sx = w->ax + (w->tx - w->ax) * t;
     w->sz = w->az + (w->tz - w->az) * t;
 }
+static int frostBank(float x, bool returning) {
+    return x < -3.8f ? 1 : x > 3.8f ? -1 : millCurrent(returning);
+}
 static void throwLine(Game *g) {
     Whorl *w = &g->shell;
     w->ax = w->sx;
@@ -240,7 +305,9 @@ static void throwLine(Game *g) {
                                          : dist(w->x - w->ax, w->z - w->az);
     w->tx = clamp(w->ax + run * sinf(w->heading), -5.68f, 5.68f);
     w->tz = clamp(w->az + run * cosf(w->heading), -4.32f, 4.32f);
-    state(w, WHORL_TELL, 86 - 9 * w->round + (g->opt.mode ? 0 : 32));
+    if (w->hand == ICE_HAND)
+        w->kind = frostBank(w->returning ? w->sx : w->tx, w->returning);
+    state(w, WHORL_TELL, 86 - 9 * w->round + (g->opt.mode ? 0 : 32) + (w->room ? 24 : 0));
     pointOut(w, WHIRL_NONE, 0);
     g->sound = WOOD_HIGH;
 }
@@ -289,13 +356,23 @@ void whorlStep(Game *g, Cmd c) {
         g->sound = WHIRL;
         break;
     case WHORL_CHARGE:
+        if (w->hand == ICE_HAND && w->returning)
+            w->kind = frostBank(w->sx, true);
         state(w, WHORL_TURN,
               (w->hand == ICE_HAND ? 56 : 26) + (w->parried ? 25 : 0) + (g->opt.mode ? 0 : 24));
         if (w->hand == ICE_HAND)
             g->sound = CHIME;
         break;
-    case WHORL_OPEN:
     case WHORL_TURN:
+        if (w->hand == ICE_HAND && !w->returning) {
+            w->returning = true;
+            w->parried = w->spent = w->room = false;
+            throwLine(g);
+            break;
+        }
+        // Fall through.
+    case WHORL_OPEN:
+        w->success = false;
         pointOut(w, WHIRL_MISS, 30);
         state(w, WHORL_REST, 37);
         break;
@@ -312,7 +389,8 @@ void whorlStep(Game *g, Cmd c) {
                 g->sound = TRUE_NOTE;
             }
         } else {
-            w->turn++;
+            w->room = w->success && dist(w->x - w->sx, w->z - w->sz) >= WHORL_SPACE;
+            w->turn ^= 1;
             circle(g);
         }
         break;

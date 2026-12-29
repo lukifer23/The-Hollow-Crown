@@ -210,6 +210,134 @@ static void everyRefuge(void) {
     printf("PASS %d refuges, %d local opponents, boundary shots in three modes, %d families\n",
            doors, hosts, SPECIES);
 }
+// Run the shared attack clock in isolation at the authored spawn.
+// Family scripts still cover group handoffs, arena contests and shadows.
+static void firstCall(void) {
+    static Game t;
+    int count = 0, fastest = 999, slowest = 0;
+    bool seen[SPECIES] = {0};
+    for (int n = 0; n < ENCOUNTERS; ++n) {
+        const Encounter *place = encounters + n;
+        if (n == VESPER || n == CAPTAIN || (n >= BOLT && n <= ROOK) ||
+            hareFoe(n) || slateFoe(n) || watchFoe(n) || seen[place->kind])
+            continue;
+        seen[place->kind] = true;
+        int at[3] = {0};
+        for (int mode = 0; mode < 3; ++mode) {
+            t = (Game){.page = PLAY, .p = {.area = place->area, .hp = 100, .puzzle = 3,
+                                          .flags = ARMED, .weapon = SWORD}, .opt.mode = mode};
+            Enemy *e = t.enemy + n;
+            *e = (Enemy){.x = place->x, .z = place->z, .hp = place->hp, .memory = 168,
+                         .state = CHASE};
+            bool open = false;
+            for (int i = 0; i < 16 && !open; ++i) {
+                float angle = i * PI / 8;
+                t.p.x = e->x + 1.45f * sinf(angle);
+                t.p.z = e->z + 1.45f * cosf(angle);
+                open = !solid(t.p.area, t.p.x, t.p.z, .3f) && !behindLine(&t, n) &&
+                       clear(t.p.area, t.p.x, t.p.z, e->x, e->z);
+            }
+            if (!open)
+                fprintf(stderr, "No trial position at %d %s\n", n, place->name);
+            assert(open && hostile(&t, n));
+            advanceEnemy(&t, n);
+            if (place->kind == OLD_CORD) {
+                assert(!e->wind && !e->attacks && t.p.hp == 100);
+                continue;
+            }
+            // A 1.45 unit gap is just outside a Splot's striking range.
+            for (int i = 0; i < 30 && !e->wind; ++i) {
+                assert(!e->attacks && t.p.hp == 100);
+                ++t.tick;
+                advanceEnemy(&t, n);
+            }
+            if (!e->wind)
+                fprintf(stderr, "Missing call from %d %s, mode %d, state %d\n", n, place->name, mode, e->state);
+            assert(e->state == WARNING && e->wind && e->wind == e->windLength);
+            at[mode] = e->wind;
+            for (int left = e->wind; left > 0; --left) {
+                assert(e->wind == left && t.p.hp == 100 && !e->attacks &&
+                       !e->wave && !e->drive && !t.fight.shots[0].left);
+                advanceEnemy(&t, n);
+            }
+            assert(e->state == RECOVER && e->attacks == 1 && !e->wind &&
+                   (e->wait || e->drive || e->wave));
+        }
+        if (place->kind == OLD_CORD)
+            continue;
+        assert(at[1] == at[2] && at[0] == at[1] + 12);
+        if (at[1] < fastest)
+            fastest = at[1];
+        if (at[1] > slowest)
+            slowest = at[1];
+        ++count;
+    }
+    printf("PASS first warning to release, %d families at %d through %d ticks, twelve more on Story\n",
+           count, fastest, slowest);
+}
+// Pause one tick before a strike, with a shot still in flight. These
+// are synthetic clocks on the ordinary play page, not enemy AI traces.
+static void missingPad(void) {
+    static Game t;
+    bool tried[SPECIES] = {0};
+    for (int n = 0; n < ENCOUNTERS; ++n) {
+        int kind = encounters[n].kind;
+        if (tried[kind])
+            continue;
+        tried[kind] = true;
+        t = (Game){.page = PLAY, .p = {.area = encounters[n].area, .hp = 36, .flags = ARMED,
+                                       .weapon = SWORD, .gold = 85, .xp = 202, .tea = 8}};
+        t.enemy[n] = (Enemy){.hp = 10, .wind = 1, .z = 1, .memory = 44};
+        t.fight.shots[0] = (Missile){.owner = n, .weapon = STAFF, .damage = 12,
+                                    .z = .62f, .dz = -1, .left = 3};
+        t.fight.focus = n;
+        controllerAway(&t);
+        for (int tick = 0; tick < 18; ++tick)
+            step(&t, (Cmd){0});
+        assert(t.page == PAUSE && t.row == 0);
+        step(&t, (Cmd){.hit = A});
+        assert(t.page == PLAY && t.enemy[n].wind == 1 && t.enemy[n].memory == 44 &&
+               t.fight.shots[0].left == 3 && t.fight.shots[0].z == .62f &&
+               t.p.area == encounters[n].area && t.p.hp == 36 && t.p.gold == 85 &&
+               t.p.xp == 202 && t.p.tea == 8);
+    }
+    printf("PASS controller away and back before impact, %d kinds, projectile clock held\n", SPECIES);
+}
+
+// Exercise the real defeat branch, including the refill and repopulation,
+// then stay put longer than the return grace period.
+static void safeAgain(void) {
+    static Game t;
+    int doors = 0;
+    for (int area = 0; area < AREAS; ++area) {
+        float line;
+        if (!lineAt(area, &line))
+            continue;
+        ++doors;
+        for (int mode = 0; mode < 3; ++mode) {
+            t = (Game){.page = PLAY, .p = {.area = area, .z = line + .2f, .flags = ARMED,
+                                           .weapon = SWORD, .gold = 85, .xp = 202, .tea = 8},
+                       .opt.mode = mode};
+            if (area == HARES_TURN)
+                t.p.turn = WOUND_HARES;
+            assert(inDanger(&t.p));
+            assert(!combat(&t, (Cmd){0}));
+            assert(t.page == PLAY && t.p.area == area && t.p.z == refugeAt(area) &&
+                   t.p.x == 0 && !inDanger(&t.p) && t.p.hp == 100 && t.mana == 100 &&
+                   t.energy == 100 && t.invul && t.fight.focus == -1 && !t.fight.chosen);
+            int grace = t.invul;
+            for (int i = 0; i < grace + 30; ++i)
+                step(&t, (Cmd){0});
+            if (t.page != PLAY || t.p.area != area || t.invul || inDanger(&t.p) || t.p.hp < 100)
+                fprintf(stderr, "Refuge %d, got area %d, page %d, hp %d, grace %d at %.2f %.2f\n",
+                        area, t.p.area, t.page, t.p.hp, t.invul, t.p.x, t.p.z);
+            assert(t.page == PLAY && t.p.area == area && !t.invul && !inDanger(&t.p) &&
+                   t.p.hp == 100 && t.p.gold == 85 && t.p.xp == 202 && t.p.tea == 8 &&
+                   t.p.weapon == SWORD && !t.fight.chosen && !t.fight.shots[0].left);
+        }
+    }
+    printf("PASS defeat to safety through grace and beyond, %d refuges in three modes\n", doors);
+}
 static void brokenGuard(void) {
     Game u = hall(1, SWORD);
     place(&u, CRYPT_FOES, 0, 1.6f);
@@ -255,6 +383,38 @@ static void framing(void) {
     puts("PASS the camera eases back for a group and stays put for one");
 }
 // Left on all night, and then through a door
+static void againstTheHedge(void) {
+    Game u = {.page = PLAY, .p = {.area = BRIAR, .x = 3.6f, .z = 9.4f, .yaw = .42f},
+              .pitch = .02f, .opt.assist = 1, .fight.focus = OLD_HEDGE_FOE};
+    place(&u, OLD_HEDGE_FOE, .5f, 2);
+    updateCamera(&u, true);
+    assert(u.view.widen == 0);
+    u.fight.conflict = 90;
+    for (int i = 0; i < 64; ++i) {
+        float last = u.view.widen;
+        updateCamera(&u, false);
+        assert(fabsf(u.view.widen - last) < .0241f);
+    }
+    assert(u.view.arm < 2 && u.view.widen > .7f);
+    u.fight.conflict = 0;
+    for (int i = 0; i < 80; ++i) {
+        float last = u.view.widen;
+        updateCamera(&u, false);
+        assert(last >= u.view.widen && last - u.view.widen < .0141f);
+    }
+    assert(u.view.widen == 0 && u.p.yaw == .42f && u.pitch == .02f);
+    u.fight.conflict = 90;
+    u.opt.steady = 1;
+    updateCamera(&u, true);
+    assert(u.view.widen == 0);
+    u.opt.steady = 0;
+    updateCamera(&u, true);
+    assert(u.view.widen > .7f);
+    u.opt.firstPerson = 1;
+    updateCamera(&u, true);
+    assert(u.view.widen == 0);
+    puts("PASS a wider view against the hedge without steering, steady and first person unchanged");
+}
 static void leftOn(void) {
     Game u = hall(1, SWORD);
     u.poseTime = POSE_HOUR - 1;
@@ -271,6 +431,10 @@ static void leftOn(void) {
 void feelChecks(void) {
     lastStep();
     everyRefuge();
+    firstCall();
+    missingPad();
+    safeAgain();
+    againstTheHedge();
     leftOn();
     presses();
     manners();

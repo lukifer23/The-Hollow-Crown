@@ -533,9 +533,76 @@ static void foeMarker(const Game *g) {
     for (int i = 0; i < 5; i++)
         rect(x - 6 + i, y + 2 * i, 13 - 2 * i, 2, tint, 255);
 }
+// The same lens and safe margins as the first-person aiming brackets.
+// An attack coming from behind the camera belongs below the player.
+// Keep it there across a small change in bearing through dead astern.
+static int aimWindow(const Game *g, int id, int *px, int *py) {
+    const Enemy *e = &g->enemy[id];
+    float dx = e->x - eye.x, dz = e->z - eye.z;
+    float d = dx * sinf(yaw) + dz * cosf(yaw), across = dx * cosf(yaw) - dz * sinf(yaw);
+    float h = surface(g->p.area, e->x, e->z) + targetHeight(encounters[id].kind) - eye.y;
+    float z = d * cosf(pitch) - h * sinf(pitch), up = h * cosf(pitch) + d * sinf(pitch);
+    float k = 435.2f * lensScale / fmaxf(.28f, z);
+    int x = 320 + (int)(k * across), y = 240 - (int)(k * up);
+    *px = x;
+    *py = y;
+    if (z < .28f && fabsf(across) <= .5f * fabsf(d))
+        return RISK_BELOW;
+    if (z < .28f || x < 20 || x > 620)
+        return across < 0 ? RISK_LEFT : RISK_RIGHT;
+    return y < 115 ? RISK_ABOVE : y > 393 ? RISK_BELOW : 0;
+}
+
+// The enemy with the next blow need not be the one we are aiming at.
+// Leave feints looking like attacks. Do not identify illusions for free.
+int threatEdges(const Game *g) {
+    int edges = 0;
+    const Save *p = &g->p;
+    for (FoeList local = foesIn(p->area); local.at != local.end; ++local.at) {
+        int n = *local.at;
+        const Enemy *e = g->enemy + n;
+        if (!(e->wind || e->wave || e->drive) || n == VESPER || !hostile(g, n) ||
+            behindLine(g, n) || dist(e->x - p->x, e->z - p->z) > 32)
+            continue;
+        int x, y;
+        int edge = aimWindow(g, n, &x, &y);
+        if (edge && !(edges & edge) && clear(p->area, p->x, p->z, e->x, e->z))
+            edges |= edge;
+    }
+    return edges;
+}
+
+// A pointed pennant, never a specific instruction to block. Some of
+// these attacks need a jump or a sidestep. One per edge, even in a group.
+static void pennant(int x, int y, int dx, int dy) {
+    rect(x - 13, y - 14, 27, 29, INK, 235);
+    for (int i = 0; i < 5; ++i) {
+        int r = 10 - 2 * i;
+        int u = x + (12 + 2 * i) * dx, v = y + (12 + 2 * i) * dy;
+        rect(u - (dy ? r + 2 : 1), v - (dx ? r + 2 : 1), dy ? 5 + 2 * r : 4, dx ? 5 + 2 * r : 4, INK, 235);
+    }
+    rect(x - 11, y - 12, 23, 25, GOLD, 255);
+    for (int i = 0; i < 4; ++i) {
+        int r = 8 - 2 * i;
+        int u = x + (12 + 2 * i) * dx, v = y + (12 + 2 * i) * dy;
+        rect(u - (dy ? r : 1), v - (dx ? r : 1), dy ? 1 + 2 * r : 3, dx ? 1 + 2 * r : 3, GOLD, 255);
+    }
+    rect(x - 2, y - 9, 5, 11, INK, 255);
+    rect(x - 2, y + 5, 5, 5, INK, 255);
+}
+
 void reticle(const Game *g, int weaponId) {
     if (g->wild.progress || g->p.riding)
         return;
+    int edges = threatEdges(g);
+    if (edges & RISK_LEFT)
+        pennant(29, 240, -1, 0);
+    if (edges & RISK_RIGHT)
+        pennant(611, 240, 1, 0);
+    if (edges & RISK_ABOVE)
+        pennant(320, 165, 0, -1);
+    if (edges & RISK_BELOW)
+        pennant(320, 370, 0, 1);
     if (drawing(g)) {
         bowSight(g);
         return;
@@ -554,25 +621,8 @@ void reticle(const Game *g, int weaponId) {
         pip(320, 240, CREAM);
         return;
     }
-    const Enemy *e = &g->enemy[id];
-    float dx = e->x - eye.x, dz = e->z - eye.z;
-    float d = dx * sinf(yaw) + dz * cosf(yaw), across = dx * cosf(yaw) - dz * sinf(yaw);
-    float h = surface(g->p.area, e->x, e->z) + targetHeight(encounters[id].kind) - eye.y;
-    float z = d * cosf(pitch) - h * sinf(pitch), up = h * cosf(pitch) + d * sinf(pitch);
-    float k = 435.2f * lensScale / fmaxf(.28f, z);
-    int x = 320 + (int)(k * across), y = 240 - (int)(k * up);
-    if (z < .28f || x < 20 || x > 620 || y < 115 || y > 393) {
-        // A visible warning when the opponent winds up beyond the lens.
-        if (e->wind || e->wave) {
-            if (z < .28f || x < 20 || x > 620) {
-                x = across < 0 ? 22 : 618;
-                y = 240;
-            } else {
-                x = clamp(x, 40, 600);
-                y = clamp(y, 123, 390);
-            }
-            icon(x - 17, y - 17, 34, I_SHIELD, RUST);
-        }
+    int x, y;
+    if (aimWindow(g, id, &x, &y)) {
         pip(320, 240, CREAM);
         return;
     }
@@ -582,7 +632,8 @@ void reticle(const Game *g, int weaponId) {
     }
     // Leave the center clear at low resolutions. Gold brackets indicate
     // a target close enough to turn toward but just out of reach.
-    bool near = dist(dx, dz) <= weapon(weaponId)->reach;
+    const Enemy *e = g->enemy + id;
+    bool near = dist(e->x - eye.x, e->z - eye.z) <= weapon(weaponId)->reach;
     int offset = near ? 9 : 15;
     for (int i = -1; i <= 1; i += 2) {
         int left = x + i * offset;

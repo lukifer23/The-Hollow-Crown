@@ -116,6 +116,8 @@ void skyMap(const Game *g);
 void mailPanel(const Game *g);
 void skyHUD(const Game *g);
 void flightControls(void);
+enum { RISK_LEFT = 1, RISK_RIGHT = 2, RISK_ABOVE = 4, RISK_BELOW = 8 };
+int threatEdges(const Game *g);
 void reticle(const Game *g, int weaponId);
 int questIcon(int id);
 void whatNextPanel(const Game *g);

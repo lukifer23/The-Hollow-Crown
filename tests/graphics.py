@@ -1359,7 +1359,7 @@ case = capture(chapters + tuple(returns) + ("pauseBook", "storyTypes", "greenLet
                 "keelFirst", "lastDrawing", "wholeBook", "allNineteen", "fullCircle", "allTwenty", "weddingDoor",
                 "allTwentyOne", "threeOnFoot", "freshBlanket", "personal", "littleDoor", "twoMarks", "allTwentyTwo", "launchWire", "allTwentyThree", "allTwentyFour", "allTwentyFive", "nightBorrower", "fiveSuns", "walkHome",
                 "allCabinets","study","letterHome","paperEnding","allTwentySix","allTwentySeven","allTwentyEight","allTwentyNine","allThirty","allThirtyOne","allThirtyTwo","allThirtyThree","allThirtyFour","allThirtyFive","allThirtySix","allThirtySeven","allThirtyEight","allThirtyNine","allForty","insideTheRim","litSky","snailSky","aSeaAbove","nightMail","skyAtHome","sweetDreams","glowFromIris","uphillAndDown","fiveLines","fullCompany","buyCordial","theCompany","fortyThree","mist","oldRecording","heronTailor","tallaAtForge","vicoBox","sixBrakes","torDone","torGift","breadCrust","sixBlankPages","paperTree","torHouse","littleWing","wetBoots","trough",
-                "lateFrost","shadowOfTheCatch","iceInTheReeds","twoDrops","aNoseForApples","whereItGoes","safePassage",
+                "lateFrost","shadowOfTheCatch","acrossTheFlow","iceInTheReeds","theWaterTurns","twoDrops","aNoseForApples","whereItGoes","safePassage",
                 "letItSink", "lightFromLeft", "passItAlong", "daylightThrough",
                 "aboveTheTeaJars", "theKitchenClock", "theCupboardMarch", "theLastTooth", "allSixtyNine",
                 "whereNorthLives", "fourPlacesSet", "allSeventy",
@@ -1431,7 +1431,7 @@ late_quay = {name: case[name] for name in ("aDryRoll", "aNameToEachOar", "throwA
 late_garden = {name: case[name] for name in ("onTheLip", "aSecondFlower", "offUnderGlass", "allSeventyTwo")}
 late_river = {name: case[name] for name in ("shiningSix", "aFigHasStairs", "wrongClapper", "allSeventyOne")}
 music_box = {name: case[name] for name in ("aboveTheTeaJars", "theKitchenClock", "theCupboardMarch", "theLastTooth", "allSixtyNine")}
-nursery_pages = {name: case[name] for name in ("lateFrost", "shadowOfTheCatch", "iceInTheReeds", "twoDrops", "aNoseForApples", "whereItGoes", "safePassage")}
+nursery_pages = {name: case[name] for name in ("lateFrost", "shadowOfTheCatch", "acrossTheFlow", "iceInTheReeds", "theWaterTurns", "twoDrops", "aNoseForApples", "whereItGoes", "safePassage")}
 brake = {name: case[name] for name in ("letItSink", "lightFromLeft", "passItAlong", "daylightThrough")}
 # The actual atlas, in reading order. Detect a cropped print, swapped page
 # or a black texture on the GLES2 path at reduced world resolution.
@@ -2294,12 +2294,29 @@ def briar_budget(frames):
     assert len(inside) > 2500
     assert all(int(r['tris']) < 40000 for r in inside)
     assert sum(int(r['upload_bytes'])>0 for r in inside) <= 2
+def warning_flag(view, name, x, side):
+    def cloth(r, g, b):
+        return r > 225 and 178 < g < 225 and 78 < b < 130
+
+    def ink(r, g, b):
+        return r < 38 and g < 45 and b < 70
+
+    # The point, the field and both strokes. A flat yellow patch fails.
+    tip = x + side * 15
+    least(view, name, (tip - 2, 236, tip + 3, 245), cloth, 31)
+    least(view, name, (x - 11, 228, x + 12, 253), cloth, 440)
+    least(view, name, (x - 2, 231, x + 3, 242), ink, 45)
+    least(view, name, (x - 2, 245, x + 3, 250), ink, 19)
+    least(view, name, (x - 2, 242, x + 3, 245), cloth, 9)
+
+
 briar = capture(("frozenTub","sevenStones","onTheIce","redSign","lampPost","frogStone","rakeSwing","slowPuff",
-                 "bigArms","inRoses","briarMap"),
+                 "bigArms","fromTheLeft","inRoses","briarMap"),
                 width=low_width, route="build/briar.txt", index="build/briar-points.txt", verify=True,
                 metrics=briar_budget)
 ice = lambda r,g,b: b>150 and b>r+14 and g>120
 leaves = lambda r,g,b: g>r+14 and g>b
+warning_flag(briar, "fromTheLeft", 29, -1)
 least(briar,"redSign",(150,100,360,190),lambda r,g,b:r>100 and r>g+45 and r>b+45,1500)
 least(briar,"sevenStones",(0,300,260,480),ice,2500)
 least(briar,"onTheIce",(90,200,400,480),ice,9000)
@@ -3717,9 +3734,9 @@ def school_crossings(rows, returns):
 # At 480 wide look below the captions. The glass roof used to fill
 # the screen while the controller could still finish all three bouts.
 school = capture(("theGreenArch glassInTheMorning cressCounts theFirstBed feedTheShoot "
-                  "jossAgain theSkater aBoatInTheTub aYardOfIce redValve frostOnCopper sunInTheIce bendTheLight printsInFlour "
+                  "jossAgain theSkater aBoatInTheTub watchTheWater hitThePiles aYardOfIce redValve frostOnCopper sunInTheIce bendTheLight printsInFlour "
                   "aBrownPip leafLikeAHand threeHands aMasterInPearl wakesForLettuce shineFromTheSide "
-                  "whenTheShellTurns beforeTheSpring cuttingsTake littleLunch").split(),
+                  "whenTheShellTurns firstCurrent catchTheReturn aLongerTurn beforeTheSpring cuttingsTake littleLunch").split(),
                  route="build/millrace.txt", index="build/millrace-points.txt",
                  width=480, verify=True, metrics=lambda frames: list(room_budget(with_nursery(school_crossings(frames, 1), 2000))))
 assert len({pic.tobytes() for pic in school.values()}) == len(school)
@@ -3758,6 +3775,40 @@ least(school, "shineFromTheSide", (201,103,328,217), amber_glass, 650)
 least(school, "whenTheShellTurns", (180,265,352,401), ice_shard, 1390)
 least(school, "beforeTheSpring", (218,109,383,235), sap, 475)
 least(school, "cuttingsTake", (145,104,594,307), sap, 1590)
+# Follow the two turns, including the instant when Frost can still
+# interrupt the return. The brighter chevrons must switch sides.
+def current_pictures(school, water):
+    def wax(r, g, b):
+        return r >= 246 and 212 <= g <= 229 and 118 <= b <= 139
+    left, right = (212,277,278,323), (329,274,395,322)
+    for name, open_side, closed in (("firstCurrent", left, right), ("catchTheReturn", right, left)):
+        least(school, name, open_side, wax, 385)
+        assert pixels_in(school[name], closed, wax) < 110, name
+        least(school, name, (221,19,603,43), lambda r,g,b: r<165 and g>208 and b>235, 305)
+    least(school, "catchTheReturn", (136,82,314,265),
+          lambda r,g,b: r>240 and 110<g<127 and 50<b<70, 150)
+    least(school, "aLongerTurn", (174,84,355,240), wax, 140)
+    cream = lambda r,g,b: r>241 and g>228 and 198<b<226
+    rust = lambda r,g,b: r>241 and 138<g<166 and 94<b<123
+    hint = lambda r,g,b: r>243 and 191<g<218 and 96<b<119
+    flow = lambda r,g,b: 113<r<142 and g>216 and 194<b<224
+    # Ice and drift each meet posts on different rows. Undo changes
+    # the row. A hint changes only the explanation under the controls.
+    for album, name, y, blocked, line in (
+            (school, "watchTheWater", 322, False, flow),
+            (school, "hitThePiles", 322, False, rust),
+            (water, "acrossTheFlow", 229, False, flow),
+            (water, "iceInTheReeds", 229, False, hint),
+            (water, "theWaterTurns", 192, True, flow)):
+        for x in (30,339):
+            least(album, name, (x,y-10,x+5,y+10), cream, 83)
+        least(album, name, (363,243,603,277), rust if blocked else cream, 235)
+        least(album, name, (363,277,603,304), cream if blocked else rust, 235)
+        least(album, name, (363,344,602,400), line, 380)
+    for album, x, y in ((school, "watchTheWater", "hitThePiles"), (water, "acrossTheFlow", "iceInTheReeds")):
+        assert album[x].crop((30,92,346,399)).tobytes() == album[y].crop((30,92,346,399)).tobytes()
+current_pictures(school, nursery_pages)
+print("PASS opposite shoulders, the second lane, breathing room and a new current after the turn")
 print("PASS nursery light, lessons, field signs, the beetle and three clear sparring windows")
 
 # The peaceful answers are on the connected journey, along with the
@@ -4841,6 +4892,7 @@ def check_slate(roof, guard, trip):
     least(guard, "brassRing", (369, 135, 561, 274), new_metal, 1540)
     for view in ("brassRing", "twiceRound"):
         least(guard, view, (228, 65, 424, 95), crystal, 680)
+    warning_flag(guard, "twiceRound", 611, 1)
     least(guard, "firstSafe", (201, 12, 623, 51), new_metal, 1200)
     # During cover this space used to direct defenders out of the cut.
     least(guard, "guardHere", (214, 15, 455, 54), crystal, 1830)

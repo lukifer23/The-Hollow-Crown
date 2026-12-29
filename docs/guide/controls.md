@@ -92,6 +92,10 @@ A few steps up the road, a man in a blue hat is standing underneath a bell. Ask 
 
 **Give yourself a way back.** Press **Start → Y** for the story so far. Press **Start → X** to browse the quest list. Look under **Here** for nearby things to do and under **Side** for side adventures. Press **X** on a story to follow it. Want to explore on your own? Turn off Guidance in Settings. You can still open the map and [mark a place to come back to](../JOURNEY.md#the-way-home).
 
+## A warning at the edge
+
+Look for a little gold **!** with a point on it. A foe outside your view is getting ready to attack or already on the move. A low flag can mean trouble behind you. A flag on the right means look right. There may be more than one foe on that side. Keep watching the ground and listen to the rhythm of the fight. [Look at two close calls](../gallery/whorl.md#beyond-the-nursery).
+
 ## A sword, a bow and a spark
 
 Tap **Left** or **Right** to unfold a different weapon. Try these on the road or take a lesson from [Captain Clack](skills.md#fens-rooftop-lesson). For a closer look, press **Select → Right → X** to open the move guide. **Y** slows down the action.

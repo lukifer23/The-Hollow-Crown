@@ -20,6 +20,21 @@
 #include <string.h>
 
 bool __real_frame(Game *g);
+// The terrain streamer may finish a new ridge on each call. Run it
+// exactly once per real frame. The stability draw and the four tiny
+// camera shifts must see the same resident rows as the original view.
+// Also inspect subsequent live frames until the last upload arrives.
+static bool requestedCountry, repeatView;
+bool __real_prepareCountry(const Game *g);
+bool __wrap_prepareCountry(const Game *g) {
+    if (repeatView) {
+        if (!requestedCountry)
+            abort();
+        return true;
+    }
+    requestedCountry = true;
+    return __real_prepareCountry(g);
+}
 void reviewScene(Game *g);
 void __real_scene(Game *g);
 static V nudge;
@@ -255,7 +270,7 @@ static unsigned char first[640 * 480 * 4], again[640 * 480 * 4], changed[640 * 4
 static int look(Game *g, int frameNumber, bool sure) {
     static const V hair[] = {{.0002f, 0, .0001f}, {-.0002f, .0001f, .0002f}, {.0001f, -.0002f, -.0003f}, {-.0003f, .0001f, -.0001f}};
     memset(changed, 0, sizeof changed);
-    // Let anything that's still arriving arrive first
+    // Allow the usual pose and room caches to settle on this terrain.
     for (int k = 0; k < 3; k++)
         if (!sample(g, sure && k == 2 ? original : NULL))
             abort();
@@ -350,13 +365,23 @@ bool __wrap_frame(Game *g) {
     }
     extern bool intermediate;
     bool pin = next < count && number == extra[next];
-    bool inspect = g->page > CREATE && (again || pin || number % every == 0);
+    static bool arriving;
+    bool inspect = g->page > CREATE && (again || arriving || pin || number % every == 0);
     if (inspect)
         intermediate = false;
+    requestedCountry = false;
     bool drawn = __real_frame(g);
+    bool pending = requestedCountry &&
+                   (stats.waitingRows || stats.waitingCells || stats.inkPending);
+    if (arriving && drawn && inspect && requestedCountry && !pending)
+        printf("Terrain settled at %d\n", number);
+    arriving = drawn && inspect && pending;
     if (drawn && inspect) {
         if (pin) {
             printf("Also inspected frame %d in %s\n", number, places[g->p.area].name);
+            if (requestedCountry)
+                printf("Terrain at %d rows %d cells %d paint %d\n", number,
+                       stats.waitingRows, stats.waitingCells, stats.inkPending);
             next++;
         }
         // A far tree can change its shape in this very frame, and that's once.
@@ -365,7 +390,9 @@ bool __wrap_frame(Game *g) {
             ++followups;
         else
             ++looks;
+        repeatView = true;
         again = look(g, number, again) && !again;
+        repeatView = false;
     }
     number++;
     return drawn;

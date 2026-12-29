@@ -58,7 +58,7 @@ compare("wardens", "socks lampThere dryDock foundKevin kevinHome eastWolves".spl
 compare("keeper", ("choirFirst firstRaft riverWarden smallCup softBop breathing spareCoat thursdayAgain smallProudBell").split())
 compare("lowcrypt", ("lowDoor safeLamp sentinelSwing wispSpark lastHall anchorSwing stoodDown tideClasp alwaysHere tideBook").split())
 compare("briar", ("rainTub frozenTub skatingBoat sevenRings sevenStones onTheIce redSign lampPost frogStone rakeSwing "
-                  "thornCharge slowPuff oldHedge bigArms sitsDown inRoses").split())
+                  "thornCharge slowPuff oldHedge bigArms fromTheLeft sitsDown inRoses").split())
 compare("thorncourt", ("wildCamp thistle rattleRun twoPuffs longRake courtThreshold thornCourt firstCord kingRuns kingWaiting beforeWord kingFlowers afterWord roseArch").split())
 compare("roadhouse", ("forSale hettie dustyRoom biscuit bram firstGuest fullHouse cellarLine lidThrow goesQuiet copperLid ourInn "
                       "frostNotes briarNotes woodNotes innMemory innNotes potNotes").split())
@@ -144,10 +144,10 @@ compare("footlights", ("aHelmetByTheLake theGlassHood aClearChannel theLowerTown
                        "theChainFalls houseLightsUp facingTheDoor keepOneEmpty theLastToArrive aFullHouse "
                        "theShowStarts whenTheWaterCame theCurtainCall rueCountsTwice anotherShow").split())
 
-compare("millrace", ("theGreenArch glassInTheMorning cressCounts theFirstBed jossAgain theSkater aBoatInTheTub jossBoat redValve frostOnCopper sunInTheIce "
+compare("millrace", ("theGreenArch glassInTheMorning cressCounts theFirstBed jossAgain theSkater aBoatInTheTub watchTheWater hitThePiles aYardOfIce jossBoat redValve frostOnCopper sunInTheIce "
                      "polishedPans printsInFlour tucksClue theLastPip aBrownPip lightOnASeed appleSapling "
                      "leafLikeAHand aMasterInPearl wakesForLettuce shineFromTheSide whenTheShellTurns "
-                     "beforeTheSpring cuttingsTake twoThousandHoles theBankAtDusk littleLunch").split())
+                     "firstCurrent catchTheReturn aLongerTurn beforeTheSpring looseLettuce feedTheShoot cuttingsTake twoThousandHoles theBankAtDusk littleLunch").split())
 
 
 compare("hammer", ("twoHammers aGentlerPull twentySteps pairOfShoes longAndSlow glassOnTheString "
@@ -221,7 +221,7 @@ compare("lampglass", ("byMarn", "hettiesTurn", "twoAddresses", "boxSeat", "glowH
 compare("nightride", ("workShield", "oldHouse", "lateBench", "changedMind"))
 compare("turnglass", ("postBySupper", "westApproach", "thePointer", "gooseLine", "lastBellPrint", "coveredWay",
                       "postOnTheMove", "aLetterAhead"))
-compare("turnbell", ("postByWater", "eastApproach", "theClapper", "heldByLight", "hareSpring", "oneChance",
+compare("turnbell", ("brassRing", "twiceRound", "firstSafe", "postByWater", "eastApproach", "theClapper", "heldByLight", "hareSpring", "oneChance",
                      "changingPlaces", "windowDelivery", "glassOnWheels", "turningSpokes"))
 compare("knocker", ("webbedFoot", "lostMail", "blueCloth", "redApproach", "redArrival", "kettleBox",
                     "blueApproach", "blueArrival", "lastWindow", "backWithBoth", "roomForTwo",

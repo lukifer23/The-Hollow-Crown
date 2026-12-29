@@ -237,6 +237,7 @@ static Cmd duel(int n, bool frost) {
 static void beat(int n, bool frost, const char *warning, const char *won) {
     unsigned facts = g.p.briar, wild = g.p.wild;
     int least = 100;
+    bool flanked = false;
     for (int i = 0; i < 9000 && g.enemy[n].hp > 0; i++) {
         const Enemy *e = g.enemy + n;
         Cmd c = duel(n, frost);
@@ -248,6 +249,12 @@ static void beat(int n, bool frost, const char *warning, const char *won) {
         if (warning && e->wind == 20 && !e->under) {
             markHeld(warning, c);
             warning = NULL;
+            continue;
+        }
+        if (!flanked && n == OLD_HEDGE_FOE && e->wind && g.enemy[HEDGE_CAPS + 1].wind &&
+            frameOpponent(&g) == n) {
+            flanked = true;
+            markHeld("fromTheLeft", c);
             continue;
         }
         cmd(c);

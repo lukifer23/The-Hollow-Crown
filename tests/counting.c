@@ -71,10 +71,8 @@ void restoreHours(void) {
     assert(goal(&g)->site == GLASS_DOCK && strstr(hintFor(&g, Q_LEDGER), "central square"));
     go(9, 0);
     sail(GLASS_DOCK, NULL);
-    press(START);
-    press(UP);
-    press(A);
-    press(A);
+    // Keep the same four presses and compare the traveler on Continue.
+    resumeTrip();
     assert(g.p.area == LEDGER && weight(&g.p, 1) == 3);
     go(1.98f, -1.36f);
     go(-1.94f, -1.36f);

@@ -13,10 +13,10 @@ Once you can go up to Osier and Tuck has taught you Glow, look for **Water runni
 Try the three lessons in any order. Leave one halfway through and the others will still be here. **Y** gives one hint, **R1** sets a lesson back to the beginning and **B** lets you go. You can stop to think as long as you like.
 
 * **Growing.** Cress has a little cloud behind the seed bed. Help a shoot reach it. Use **A** to grow straight or **Left** and **Right** to grow at a slant. A root has to touch the drops of water. **Up** takes a step back.
-* **Frost.** Find Joss in Bellbough. If the boat in the rain tub is still going round, speak to him and try the tub first. If you already know Frost, try **L1 + A** at the tub for one lap on the ice. Then take a boat down the channel just east of it. **A** gives you one straight step on ice. **X** lets the current carry you sideways. Look for the gap after the reeds. **Up** undoes a step.
+* **Frost.** Find Joss in Bellbough. If the boat in the rain tub is still going round, speak to him and try the tub first. If you already know Frost, try **L1 + A** at the tub for one lap on the ice. Then take a boat down the channel just east of it. **A** gives you one straight step on ice. **X** lets the current carry you sideways. Follow the row between the gold brackets. The words beside each button warn of a post or a bank. **Up** undoes a step.
 * **Glow.** In Hushwater, south of Tuck, there’s a stand of polished pans. Follow the beam from its source. **Left** and **Right** pick a pan. **A** tips it the other way. Watch where the light goes next.
 
-![A paper boat and the current ahead](../shots/millrace/aYardOfIce.png)
+![A paper boat and the current ahead](../shots/whorl/aYardOfIce.png)
 
 In **Skills**, press **L2** to read about all three hands. After a lesson try **X** to change how it works. You can always change it back at the lesson or the nursery bench. You keep both tricks. Only one of each pair works at a time.
 
@@ -24,7 +24,7 @@ In **Skills**, press **L2** to read about all three hands. After a lesson try **
 
 When you know all three hands, try the table or wake Whorl. You can change your mind at every catch. Each one you free stays free. Both ways earn the same reward.
 
-At the **table**, find the hidden catch by bending the beam. Carry ice to the hot catch. Last of all, grow a tooth to replace the missing one. Look for both drops of water on the way. If you arrive in the wrong channel, try stepping back a little way.
+At the **table**, find the hidden catch by bending the beam. Carry ice to the hot catch. Last of all, grow a tooth to replace the missing one. Look for both drops of water on the way. If you arrive in the wrong channel, try stepping back a little way. [Look at the same column on two different rows](../gallery/whorl.md#the-hot-catch).
 
 ![Light in the channels of the mill](../shots/millrace/shadowOfTheCatch.png)
 
@@ -33,12 +33,14 @@ On **Whorl’s floor**, keep moving. Use **B** to dodge and **L1** to guard. Let
 | Watch the shell | On the practice floor |
 |---|---|
 | A mark on the dry side | Move to that side and shine **Y** when the mark opens. |
-| A hot turn | Step out of the rush. Cool him with **A** as he turns. |
+| A hot turn | Dodge the rush. Get to the side with the arrows and press **A** to cool him. |
 | A spring winding up | Get close. Use **R1** just before the leap. |
 
-When the ring opens, get within reach and press **X** to free a tooth. Later rounds need more than one. Look again after every strike. A matching binding lets a good guard open the ring too.
+Miss the turn? Look for a [second chance](../gallery/whorl.md#on-the-practice-floor). Watch the arrows again. You can stop his next rush before it starts or step clear and cool him as he turns again.
 
-![Whorl with his spring wound up](../shots/millrace/beforeTheSpring.png)
+When the ring opens, get within reach and press **X** to free a tooth. Later rounds need more than one. When you free a tooth and there’s another to go, step outside the chalk. Stay there until he starts again and you’ll have a little longer to get ready. A matching binding lets a good guard open the ring too.
+
+![Whorl shows his left side on the turn](../shots/whorl/whenTheShellTurns.png)
 
 Once the water runs right, try Growing on the bank under the wheel. Go back to Cress. There’s a story about one tree she’d like to tell you. Come back another day to play any round again or float one more cutting out to the lake.
 

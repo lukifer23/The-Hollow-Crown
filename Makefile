@@ -193,7 +193,7 @@ build/twice-rig.c: src/render/rig.c
 	sed 's/^    nv = to - verts;/    void noteModel(int first, int n);\n    noteModel(nv, to - verts - nv);\n&/' $< > $@
 	grep -q noteModel $@
 build/twice: $(filter-out build/native/src/render/land.o build/native/src/render/rig.o,$(review_game)) build/native/tests/unseen.o build/twice.c build/twice-rig.c tests/twice.c
-	$(CC) -O1 -g -no-pie -fno-omit-frame-pointer $(WARN) $(SDL_CFLAGS) $^ $(SDL_LIBS) -lm $(probe_views) -Wl,--wrap=frame -Wl,--wrap=endLandmark -Wl,--wrap=treerange -Wl,--wrap=stillKeep -o $@
+	$(CC) -O1 -g -no-pie -fno-omit-frame-pointer $(WARN) $(SDL_CFLAGS) $^ $(SDL_LIBS) -lm $(probe_views) -Wl,--wrap=frame -Wl,--wrap=endLandmark -Wl,--wrap=treerange -Wl,--wrap=stillKeep,--wrap=prepareCountry -o $@
 build/sitting-gpu.c: src/render/gpu.c Makefile
 	sed -e 's/^bool frame(Game \*g) {/extern bool sitting;\n&/' -e 's/^    drawStills();/    if (!sitting)\n    &/' -e 's/^    if (!fitting \&\& !stage \&\& g->page != KEEPSAKES) {/    if (!sitting \&\& !fitting \&\& !stage \&\& g->page != KEEPSAKES) {/' -e 's/^    if (g->page != THURSDAY)/    if (!sitting \&\& g->page != THURSDAY)/' -e 's/^    ClearColor(.09, .085, .16, 1);/    if (sitting) ClearColor(0, 1, 0, 1); else\n&/' -e 's/^    if (nv > opaque) {/    if (nv > opaque \&\& !sitting) {/' -e 's/^    drawHud(g, player);/    if (!sitting)\n&/' $< > $@
 	test `grep -c sitting $@` = 7

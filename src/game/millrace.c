@@ -13,10 +13,13 @@ int runLength(const Millrace *m) {
 int rillFlag(const Millrace *m) {
     return m->hand == ICE_HAND ? (m->race ? 3 : 1) : (m->race ? 1 : 3);
 }
+int millCurrent(int row) {
+    static const int large[WATER_ROWS] = {-1, 1, 1, -1, 1, -1, 1};
+    return large[row];
+}
 int flowAt(const Millrace *m, int row) {
     static const int small[] = {1, -1, 1, -1};
-    static const int large[] = {-1, 1, 1, -1, 1, -1, 1};
-    return m->race ? large[row] : small[row];
+    return m->race ? millCurrent(row) : small[row];
 }
 // One bit per channel, west to east. The boat can coast with a side
 // current or freeze it for one length. The willow bends toward light.
@@ -72,9 +75,24 @@ void millStart(Millrace *m) {
     m->at = m->record[0] = 2;
     m->mirrors = m->race ? 11 : 5;
 }
-static bool freeRun(const Millrace *m, int row, int at) {
-    return (unsigned)at < 5 && !(stakesAt(m, row) & (1 << at)) &&
-           (poolAt(m, row) < 0 || poolAt(m, row) == at);
+// The key legend and a single move see only the next row. Looking
+// farther down the course is reserved for an explicit hint.
+int rillAim(const Millrace *m, int row, int at, int button) {
+    if ((unsigned)row >= (unsigned)runLength(m))
+        return at;
+    if (m->hand == ICE_HAND)
+        return at + ((button & X) ? flowAt(m, row) : 0);
+    return at + ((button & LEFT) ? -1 : (button & RIGHT) ? 1 : 0);
+}
+int rillBlock(const Millrace *m, int row, int lane) {
+    if ((unsigned)row >= (unsigned)runLength(m))
+        return RILL_END;
+    if ((unsigned)lane >= 5)
+        return RILL_BANK;
+    if (stakesAt(m, row) & (1 << lane))
+        return RILL_POST;
+    int drop = poolAt(m, row);
+    return drop >= 0 && drop != lane ? RILL_DRY : RILL_OPEN;
 }
 // Bounded lookahead from this square. A hint can recommend backing up
 // without undoing any part of a successful crossing on its own.
@@ -84,9 +102,10 @@ static int course(const Millrace *m, int row, int at) {
     const int frost[] = {A, X}, leaf[] = {LEFT, A, RIGHT};
     bool ice = m->hand == ICE_HAND;
     for (int j = 0; j < (ice ? 2 : 3); j++) {
-        int x = at + (ice ? (j ? flowAt(m, row) : 0) : j - 1);
-        if (freeRun(m, row, x) && course(m, row + 1, x))
-            return ice ? frost[j] : leaf[j];
+        int button = ice ? frost[j] : leaf[j];
+        int x = rillAim(m, row, at, button);
+        if (!rillBlock(m, row, x) && course(m, row + 1, x))
+            return button;
     }
     return 0;
 }
@@ -147,39 +166,26 @@ void millTry(Millrace *m, int h) {
             m->at = m->record[--m->step];
         return;
     }
-    if (m->step >= runLength(m)) {
-        m->message = 3;
+    if (m->step < runLength(m) && !(h & (m->hand == ICE_HAND ? (A | X) : (LEFT | A | RIGHT))))
         return;
-    }
-    int x = m->at;
-    if (m->hand == ICE_HAND) {
-        if (h & X)
-            x += flowAt(m, m->step);
-        else if (!(h & A))
-            return;
-    } else if (h & LEFT)
-        --x;
-    else if (h & RIGHT)
-        ++x;
-    else if (!(h & A))
+    int x = rillAim(m, m->step, m->at, h);
+    m->message = rillBlock(m, m->step, x);
+    if (m->message)
         return;
-    if (!freeRun(m, m->step, x)) {
-        m->message = poolAt(m, m->step) >= 0 ? 2 : 1;
-        return;
-    }
     m->move[m->step] = h;
     m->record[++m->step] = m->at = x;
     if (m->step == runLength(m)) {
         m->done = x == rillFlag(m);
         if (!m->done)
-            m->message = 3;
+            m->message = RILL_END;
     }
 }
 const char *millGuide(const Millrace *m) {
     if (m->message)
-        return m->message == 1   ? "Blocked. Try another way."
-               : m->message == 2 ? "Dry roots! Take the drop."
-                                 : "Missed the flag. Up to undo.";
+        return m->message == RILL_BANK ? "At the bank. Try again."
+               : m->message == RILL_POST ? "A post blocks that way."
+               : m->message == RILL_DRY  ? "Dry roots! Take the drop."
+                                         : "Missed the flag. Up to undo.";
     if (m->hint == UP)
         return "Up   Back one space";
     if (m->hand == BRIGHT_HAND)
@@ -191,7 +197,9 @@ const char *millGuide(const Millrace *m) {
                : m->hint == LEFT  ? "Left   Lean left"
                : m->hint == RIGHT ? "Right   Lean right"
                                   : "Catch every drop. Reach the flag.";
-    return m->hint == X   ? "X   Let it drift"
-           : m->hint == A ? "A   Freeze the current"
-                          : "A   Straight on ice     X   Drift";
+    if (m->hint)
+        return m->hint == X ? "X   Let it drift" : "A   Freeze the current";
+    if (m->step >= runLength(m))
+        return "Up   Back one space";
+    return flowAt(m, m->step) < 0 ? "The next row flows left." : "The next row flows right.";
 }

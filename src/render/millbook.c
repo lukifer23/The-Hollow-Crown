@@ -125,8 +125,11 @@ static void fiveChannels(const Millrace *m) {
             } else if (cold)
                 arrow(x, y, flowAt(m, j), j == step ? CREAM : 0x83b7d0);
         }
-        if (j == step)
-            arrow(32, y, 1, GOLD);
+        if (j == step) {
+            // Bracket this row. An arrow here can point against the water.
+            rect(30, y - 10, 5, 20, CREAM, 255);
+            rect(339, y - 10, 5, 20, CREAM, 255);
+        }
     }
     for (int j = 0; j < step; j++) {
         int from = x0 + wide * m->record[j], to = x0 + wide * m->record[j + 1], y = y0 - j * high;
@@ -151,11 +154,23 @@ static void fiveChannels(const Millrace *m) {
     inkFace((Point){flag + 2, top - 4}, (Point){flag + 2, top + 15}, (Point){flag + 23, top + 6},
             RUST, 255);
     label(366, 94, 0, GOLD, "%s  %d / %d", cold ? "Boat" : "Root", step, n);
-    paragraph(cold ? "The next arrows push the boat. Miss the posts and reach the flag."
+    paragraph(cold ? "Follow the arrows or go straight on ice. Reach the flag."
                    : "Bend around the posts. A drop must be caught in its own row.",
               366, 129, 231, CREAM);
-    label(366, 249, 0, CREAM, "%s", cold ? "A    Freeze" : "A    Straight");
-    label(366, 279, 0, CREAM, "%s", cold ? "X    Drift" : "Left / Right    Bend");
+    if (step == n) {
+        label(366, 264, 0, GOLD, "Try another channel.");
+    } else if (cold) {
+        int drift = rillAim(m, step, m->at, X);
+        int block = rillBlock(m, step, drift);
+        bool post = rillBlock(m, step, m->at) == RILL_POST;
+        label(366, 249, 0, post ? RUST : CREAM, "A    %s", post ? "Ice hits posts" : "Ice ahead");
+        const char *ride = drift < m->at ? "Drift left" : "Drift right";
+        label(366, 279, 0, block ? RUST : CREAM, "X    %s",
+              block == RILL_POST ? "Drift hits posts" : block == RILL_BANK ? "Drift hits bank" : ride);
+    } else {
+        label(366, 249, 0, CREAM, "A    Straight");
+        label(366, 279, 0, CREAM, "Left / Right    Bend");
+    }
     label(366, 309, 0, CREAM, "Up    Undo");
 }
 static void waterTable(const Millrace *m) {
@@ -291,44 +306,29 @@ static void wayPage(const Game *g) {
 }
 static void chamber(const Game *g) {
     const Whorl *w = &g->shell;
-    const char *button = w->hand == ICE_HAND     ? "A   Frost"
-                         : w->hand == GREEN_HAND ? "R1   Growing"
-                                                 : "Y   Glow";
     bool open = w->state == WHORL_OPEN;
-    bool live = whorlReady(w);
-    float d = dist(w->x - w->sx, w->z - w->sz);
-    const char *urge;
-    if (open)
-        urge = d > finReach(g->p.weapon) ? "Inside the ring!" : "X   Free a tooth!";
-    else if (w->state == WHORL_REST)
-        urge = w->hits > w->round ? "Free!" : "Look for the next mark";
-    else if (w->state == WHORL_CHARGE)
-        urge = w->hand == GREEN_HAND ? "Jump!   Get clear" : "Step aside or guard!";
-    else if (w->state == WHORL_TURN && w->hand != ICE_HAND)
-        urge = "Wait for the next turn";
-    else if (w->hand == ICE_HAND)
-        urge = live ? "A   Ice on the turn!" : "Dodge, then cast Frost";
-    else if (w->hand == GREEN_HAND)
-        urge = live ? "R1   Hold him!" : "Growing before he leaps";
-    else if (w->kind * (w->x - w->sx) < .74f)
-        urge = w->kind > 0 ? "Go right of the shell" : "Go left of the shell";
-    else
-        urge = live ? "Y   Shine now!" : "Glow on the dry side";
+    bool live = whorlObstacle(g) == WHIRL_NONE;
+    const char *urge = whorlCue(g);
+    const char *note = w->room && !w->success ? "Clear water. More time this turn."
+                     : w->returning && w->state == WHORL_TELL ? "The current turns back!"
+                     : w->state == WHORL_TURN && w->hand == ICE_HAND && !w->returning ? "Cool him or he'll rush back."
+                     : open ? "Tooth exposed"
+                     : w->hand == ICE_HAND ? "Frost on the marked side"
+                     : w->hand == GREEN_HAND ? "Growing before the leap"
+                                               : "Glow on the dry side";
     panel(9, 7, 622, 65);
     label(25, 17, 0, CREAM, "Teeth  %d / %d", w->hits, w->round + 1);
     for (int j = 0; j < (g->opt.mode ? 3 : 5); j++)
         mark(40 + 29 * j, 55, I_BELL, j < w->life ? GOLD : SELECTED);
-    label(220, 19, 0, open || live ? paint[w->hand] : CREAM, "%s", urge);
+    label(220, 19, 0, live ? paint[w->hand] : CREAM, "%s", urge);
     rect(218, 51, 385, 7, SELECTED, 255);
     if (w->duration > 0)
         rect(218, 51, 385 * (w->duration - w->age) / w->duration, 7,
-             open || live ? paint[w->hand] : RUST, 255);
+             live ? paint[w->hand] : RUST, 255);
     panel(9, 401, 622, 72);
     mark(34, 420, open ? I_HAMMER : emblem[w->hand], paint[w->hand]);
     label(56, 408, 0, w->message ? GOLD : CREAM, "%s",
-          w->message ? whorlMessage(w)
-          : open     ? "X   Strike"
-                     : button);
+          w->message ? whorlMessage(w) : note);
     int hand = cuffHand(g->p.school);
     rect(483, 414, 109, 9, 0x412e3d, 255);
     if (w->energy)
@@ -409,8 +409,8 @@ void millPanel(const Game *g) {
         card(catches[m->practice ? m->practice - 1 : runsOpen(k)],
              h == BRIGHT_HAND ? "Shine Y from the marked side as I wind up. Run inside the new "
                                 "ring. X knocks a tooth loose. Or use the table and let me sleep."
-             : h == ICE_HAND ? "First the rush. Dodge or guard, then A to cool my shell on the "
-                               "turn. X when you see the ring. Watch for a different mark next."
+             : h == ICE_HAND ? "Dodge or guard. Follow the arrows to my open side. Press A to "
+                               "cool me there. Miss it and I rush back. X inside the new ring."
                              : "Come close. Catch me with R1 just before I jump. X to free a "
                                "tooth. Watch my shell for the next two marks.",
              m->practice ? "Left / Right   Pick     A   Spar     B   Leave"
@@ -422,8 +422,8 @@ void millPanel(const Game *g) {
     case MILL_HOLD:
         heading("Whorl waits");
         panel(22, 238, 596, 178);
-        paragraph("Y from the marked side. A after a rush. R1 before a jump. When the ring opens, "
-                  "get inside and press X. Each catch stays fixed if you go.",
+        paragraph("Y on the dry side. A on the arrows after a rush or as he turns back. R1 before "
+                  "a leap. X inside the ring. Back out past the chalk to buy more time.",
                   40, 257, 554, CREAM);
         keys("A   Carry on      X   Leave the floor");
         break;

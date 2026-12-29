@@ -20,6 +20,35 @@ All 160 area IDs appear in ordinary play with a departure. The combined graph re
 * All 37 occasions when a displayed target and dispatch differed had L1 held. Thirty were at the rain tub, six at the valve and one beside the old cart. In each case no site got the command. [Field magic and combat](../../src/game/loop.c) can take priority. No recorded A selected a *different* site. The catalogue cannot establish whether the player meant to cast.
 * The 156 people rows have 148 distinct home sites. Six judges share site 845. The home site alone cannot identify the speaker, prove attendance or place a visitor on shift. The 181 wildlife placements, eight animal definitions, seven flyers, four pets and two other companions have different scopes. Cinder appears in more than one. Likewise the 152 encounter entries cover 61 kinds. Compare timing and traits before treating variants as distinct opponents.
 
+## A way out and another blow
+
+Open the [1.86 Ledger](../../benchmarks/desktop/1.86-ledger.json.gz) with gzip and JSON. See the [release review](../archive/releases/1.86.md) for the tests of timing and the [pictures](../gallery/whorl.md) for the two warnings that led us back to the camera.
+
+### Passages
+
+For each area look under `visits[area]["passages"]`. A witness gives the journey, previous area, tick in, tick out and following area. With `out_and_back` the previous and following areas are the same. With `through` they're different. A room may offer both. `revisit` gives the journey, departure and return ticks. A suffix `_continued` counts only across a verified Continue in the same room. The [reader](../../tools/ledger.py) breaks the chain for an unverified load, another traveler or another recording.
+
+* 129 areas have an example of entry through exit without a load. Another 31 have one across a checked Continue. This includes [the Counting House](../../tests/counting.c), where River goes in at tick 3,855 and out at 5,220, both by area 8. The original journey pressed the right buttons but didn't check what came back. Now it compares the traveler at the far side of that save.
+* 103 areas have a separate example of departure and return. A route can finish at home without showing a second visit to every bedroom. Neither the underground flag nor the number of exits counts dungeons. An encounter area can be an open field.
+* Follow `crossings` for individual transitions and `access` for actions. Seeing a way out in one state says nothing by itself about a locked shortcut in another.
+
+### Warnings
+
+Read `pressure[journey]` alongside `tables.encounters`. Each row gives the encounter ID, first tick, warning ticks, final beats, ticks with another or no framed opponent, shield ticks and dodge ticks in a recorded interval. These are [observations before input](../../tests/pilot.c) in Play with a hostile warning outside the refuge. A long warning may span several intervals. Two attackers can both count the same tick. Framing here is the game's choice of opponent. Test the lens separately to find out what's actually in view.
+
+* Of 170 input journeys, 79 have warnings. Across repeated openings there are 69,064 opponent ticks, 1,572 away from the framed opponent. On Briar, the Gloamcap at ID 42 has 60 of 144 ticks away from focus in the interval beginning at 41,114. On Turnbell the ram has 19 of 19 at 1,830. Look at those frames before assuming a player saw a blow coming.
+* This samples 102 of 152 placements and 48 of 61 families. It misses the Old cord, the Spout, Wattle and ten kinds from High Tide through the Dark Bit. The cord doesn't attack. Compare the [Spout](../../tests/hollow.c), [Tooth Gate](../../tests/watchchecks.c) and [Plug](../../tests/sea.c) checks for other resolutions. The [first attack test](../../tests/feel.c) can set up an opponent directly. None of those fixtures establishes a continuous win against every placement.
+
+### Places to try
+
+| Journey | Watch for | Check again on the other side |
+|---|---|---|
+| Adventure, Foundry, Vesper | Cradle Hall, the High Watch and the Noon Cage use different rules for a lone opponent, a group and a shadow. | Leave the Watch, try the [Vault](../guide/mountain.md#the-vault-beneath-the-watch) and take the earlier road home. |
+| Low Crypt, Briar, Thorncourt | The line at the refuge, the edge of the hedge, the cords at court. | Retreat with a shot in flight. Change target. Check both resolutions and the return through the thorns. |
+| Emberfall, Underdeep, Glasscoast, Kingsrest, Meeting | Heat, light, reflections, armor and winter change how close you want to stand. | Re-enter after a mechanism, find the shortcut and check what's still open. Compare the two preparations in the [forge](../guide/practice.md). |
+| River, Millrace, Hammer | A checked Continue indoors, a water puzzle and three rounds on the practice floor. | Stop mid-round. Take the table instead. A freed tooth and the final reward can each count only once. |
+| Odyssey, Turnbell | An older traveler with multiple ways through. A ram charging from outside the frame. | Try the safe road. Preserve flight, the Ashen settlements and the choice to stop after breakfast. |
+
 ## Following a possession
 
 `supply` links sources and uses. Sky glass (pack 5) has four gathering points and a market price. It competes between Shale’s spectacles (job 40), workshop improvements, two pieces of furniture, a repair and a club project. Gourds (crop 2) go into compost, dishes 4 and 10 and request 58. The choice to sell matters even when no story is selected. Use the [equipment reference](../roadmap/equipment.md) alongside skills, hands, grips, limbs, techniques, inscriptions and the four named weapon finds. Damage alone ignores range, release, charge, guard and recovery.

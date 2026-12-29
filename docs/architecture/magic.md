@@ -16,6 +16,10 @@
 
 The lessons give up to 15 XP each. Each of three catches gives up to 20 XP through either approach. Cress gives up to 75 XP and 30 coins once. Full purses and XP caps still allow the story to finish. Rehearsals grant nothing. Use [later.c](../../src/game/later.c) for the next task, [the book](../../src/game/journal.c) for exits and Skills, and [the two prints](../../src/game/recap.c) for the recap.
 
+## Two turns at the wheel
+
+The [table](../../src/game/millrace.c) uses one calculation of lane and obstruction for movement, hints and the button labels. Row zero is the first one above the boat. Read that same row on both banks. The [floor](../../src/game/whorl.c) takes the first two currents at the broken wheel as Whorl’s two exposed sides. Near a wall he turns inward. A miss can add one return charge. A successful strike followed by space at the end of the rest adds 24 ticks to the next warning. The prompt tests the same reach, side, recovery and opening as the cast. All of this lives only for the bout. [Try both ways](../../tests/crosscurrent.c).
+
 ## On the road
 
 [loop.c](../../src/game/loop.c) gives the ground gesture priority over a general suggestion once Growing is learned. Keep the existing flight, boat, diving, talk and combat priorities. Frost and Glow still use L1 with A and Y. The safe town uses cupped hands at a valve or in Hushwater. [techniques.c](../../src/game/techniques.c) owns combat windup and contact. Spell costs use ordinary regenerating mana. Lessons, repairs and sparring are free.

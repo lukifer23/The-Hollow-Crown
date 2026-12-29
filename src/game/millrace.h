@@ -83,8 +83,12 @@ typedef struct {
     bool lit;
 } Beam;
 int runLength(const Millrace *m);
+int millCurrent(int row);
 int flowAt(const Millrace *m, int row);
 int stakesAt(const Millrace *m, int row);
+enum { RILL_OPEN, RILL_POST, RILL_DRY, RILL_END, RILL_BANK };
+int rillAim(const Millrace *m, int row, int at, int button);
+int rillBlock(const Millrace *m, int row, int lane);
 int poolAt(const Millrace *m, int row);
 int rillFlag(const Millrace *m);
 int mirrorCell(const Millrace *m, int i);
@@ -115,9 +119,12 @@ enum {
 };
 typedef struct {
     int round, age, state, duration, clock, turn, life, energy, guard, hurt, blink, dodge, spell,
-        delay, rune, hits, swing, recoil, kind, brace, message, left, hand, spin, grip, spark;
-    float x, z, sx, sz, tx, tz, ax, az, dx, dz, fx, fz, yaw, heading, feet;
-    bool success, parried, blocked, spent, repeat, hit;
+        delay, rune, hits, swing, recoil, kind, message, left, hand, spin, grip, spark;
+    float x, z, sx, sz, tx, tz, ax, az, dx, dz, yaw, heading, feet;
+    bool success, parried, returning, spent, repeat, room;
 } Whorl;
+// The chalk line marks the water he needs to make his next turn.
+#define WHORL_SPACE 3.34f
+bool whirlSide(const Whorl *w);
 bool whorlReady(const Whorl *w);
 const char *whorlMessage(const Whorl *w);

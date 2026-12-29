@@ -1,5 +1,6 @@
 #include "pilot.h"
 #include "fieldcraft.h"
+#include "roster.h"
 #include "level.h"
 #include "compass.h"
 #include "conversations.h"
@@ -20,6 +21,45 @@ static bool rewarded;
 // Ledger observations for synthetic controller recordings only. Count a
 // prompt as an attempt, not proof of a conversation or a quest completion.
 static FILE *visits;
+
+// An imminent blow can come from someone other than the selected foe.
+// Count ticks of warning, independently of whether a hit ever lands.
+// Only the local roster of a synthetic recording is observed.
+typedef struct {
+    int first, ticks, lastBeat, unframed, guarding, dodging;
+} Threat;
+static Threat threats[ENCOUNTERS];
+static int sources[ENCOUNTERS], sourceCount;
+static void observeThreats(void) {
+    if (g.page != PLAY)
+        return;
+    for (FoeList local = foesIn(g.p.area); local.at != local.end; ++local.at) {
+        int n = *local.at;
+        const Enemy *e = &g.enemy[n];
+        if (!e->wind || !hostile(&g, n) || behindLine(&g, n))
+            continue;
+        Threat *t = threats + n;
+        if (!t->ticks) {
+            sources[sourceCount++] = n;
+            t->first = tick;
+        }
+        ++t->ticks;
+        t->lastBeat += e->wind == 1;
+        t->unframed += n != frameOpponent(&g);
+        t->guarding += !!g.shield;
+        t->dodging += !!g.dodge;
+    }
+}
+static void writeThreats(void) {
+    for (int i = 0; i < sourceCount; ++i) {
+        int n = sources[i];
+        Threat *t = threats + n;
+        fprintf(visits, "%s%d/%d/%d/%d/%d/%d/%d", i ? " " : "", n, t->first, t->ticks,
+                t->lastBeat, t->unframed, t->guarding, t->dodging);
+        *t = (Threat){0};
+    }
+    sourceCount = 0;
+}
 
 // Index the dialogue seen on this same walk, including a question
 // answered in place. Repeated ticks of an open page are one reading.
@@ -242,6 +282,8 @@ static void observe(Position start, Cmd c, bool close) {
         fputc('\t', visits);
         if (end.area >= 0 && (g.save || close || start.area < 0 || xp))
             strength(visits, &g.p);
+        fputc('\t', visits);
+        writeThreats();
         fputc('\n', visits);
         observed = g.p;
         footTravel = rideTravel = 0;
@@ -276,6 +318,7 @@ void cmd(Cmd c) {
     int site = -1;
     if (visits) {
         start = position();
+        observeThreats();
         pickedByPlayer = &site;
     }
     step(&g, c);
@@ -396,6 +439,7 @@ void stopRecording(void) {
             if (last != tick)
                 observe(position(), (Cmd){0}, true);
             assert(!ferror(visits) && !fclose(visits));
+            assert(!sourceCount);
             visits = NULL;
             assert(!ferror(spoken) && !fclose(spoken));
             spoken = NULL;

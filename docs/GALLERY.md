@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [The turning shell](gallery/whorl.md) | A fleet of paper, two chances to cool Whorl and a warning from the hedge. |
 | [The weight of a blow](gallery/fieldcraft.md) | From a first sword to a counter at the foundry and a spare roll with two very different marks. |
 | [Both ends of the lamp](gallery/bonds.md) | A whistle, nine tricks in motion, one very long pie and the Hare’s feint. |
 | [A place in the book](gallery/binding.md) | A walk past the Three Buckets, notes on the back of a picture and an old promise kept. |

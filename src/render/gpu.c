@@ -1299,6 +1299,8 @@ bool frame(Game *g) {
         lensScale = g->leaf.state == MAP_OF_MARCH ? .986f : .825f;
     if (g->page == PLAY && !g->opt.steady)
         lensScale += g->view.aim * (g->opt.firstPerson ? .218f : .143f);
+    if (g->page == PLAY && !g->opt.firstPerson && !g->opt.steady)
+        lensScale -= .32f * g->view.widen;
     // A portrait can borrow the cottage set. Its actions still depend on the real location.
     Game *player=g;
     Game preview;

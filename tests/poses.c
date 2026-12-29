@@ -2,6 +2,8 @@
 #undef NDEBUG
 #endif
 #include "humanoid.h"
+#include "interface.h"
+#include "roster.h"
 #include "visibility.h"
 #include "manners.h"
 #include "memories.h"
@@ -865,7 +867,59 @@ static void snowOnTheRoof(void) {
     puts("PASS same snow on every roof after all five triangle offsets");
 }
 
+static void aroundTheLens(void) {
+    V from = eye;
+    float turn = yaw, slope = pitch, zoom = lensScale;
+    Game g = {.page = PLAY, .p.area = TRAINING, .fight.focus = BOLT};
+    yaw = pitch = 0;
+    lensScale = 1;
+    eye = (V){0, 1.25f, 0};
+    g.enemy[BOLT] = (Enemy){.hp = 10, .wind = 12, .z = 4};
+    assert(!threatEdges(&g));
+    g.enemy[PEAL] = (Enemy){.hp = 10, .x = -3, .z = 1, .drive = 4};
+    assert(threatEdges(&g) == RISK_LEFT);
+    g.enemy[CHIME_KITE] = (Enemy){.hp = 10, .x = 3, .z = 1, .wave = 8};
+    assert(threatEdges(&g) == (RISK_LEFT | RISK_RIGHT));
+    g.enemy[BOLT].z = -3;
+    g.enemy[BOLT].x = -.1f;
+    assert(threatEdges(&g) == (RISK_LEFT | RISK_RIGHT | RISK_BELOW));
+    g.enemy[BOLT].x = .1f;
+    g.enemy[PEAL].under = 1;
+    g.enemy[CHIME_KITE].hp = 0;
+    assert(threatEdges(&g) == RISK_BELOW);
+    g.enemy[BOLT].z = 4;
+    pitch = .6f;
+    assert(threatEdges(&g) == RISK_ABOVE);
+    pitch = 0;
+    g.enemy[BOLT].x = 2;
+    assert(!threatEdges(&g));
+    lensScale = 1.6f;
+    assert(threatEdges(&g) == RISK_RIGHT);
+    g.enemy[BOLT].wind = 0;
+    assert(!threatEdges(&g));
+
+    // Same crypt pillar and attacker as lastStep in tests/feel.c.
+    int id = CRYPT_FOES + 3;
+    g.p = (Save){.area = CRYPT, .x = -7.1f, .z = -8.46f};
+    g.enemy[id] = (Enemy){.x = g.p.x, .z = g.p.z - 3.08f, .hp = 1, .wind = 25};
+    eye = (V){g.p.x, 1, g.p.z};
+    assert(!clear(CRYPT, g.p.x, g.p.z, g.enemy[id].x, g.enemy[id].z) && !threatEdges(&g));
+    g.p.x = g.enemy[id].x = eye.x = 0;
+    g.p.z = eye.z = CRYPT_LINE;
+    g.enemy[id].z = g.p.z + 3;
+    yaw = PI;
+    assert(!threatEdges(&g));
+    g.p.z += .1f;
+    assert(threatEdges(&g) == RISK_BELOW);
+    eye = from;
+    yaw = turn;
+    pitch = slope;
+    lensScale = zoom;
+    puts("PASS threats around the lens, group focus, zoom, cover, refuge, retreat and return");
+}
+
 int main(void) {
+    aroundTheLens();
     snowOnTheRoof();
     furnished();
     meshChecks();

@@ -84,8 +84,14 @@ static void lesson(int h, bool other) {
     press(A);
     modeIs(MILL_PUZZLE);
     if (h != BRIGHT_HAND) {
+        if (h == ICE_HAND)
+            mark("watchTheWater");
         press(h == ICE_HAND ? X : A);
         assert(!g.mill.step && g.mill.message);
+        if (h == ICE_HAND) {
+            assert(g.mill.message == RILL_POST && !g.mill.hint);
+            mark("hitThePiles");
+        }
         press(Y);
         assert(g.mill.hint == path[h][0]);
         press(path[h][0]);
@@ -250,11 +256,25 @@ static void mend(int round) {
     for (int j = 0; j < (round ? 7 : 9); j++) {
         modeIs(MILL_PUZZLE);
         if (j == 3) {
+            if (round == 1) {
+                assert(g.mill.at == 3 && g.mill.step == 3 && !g.mill.hint);
+                mark("acrossTheFlow");
+                press(X);
+                assert(g.mill.message == RILL_POST && g.mill.at == 3 && g.mill.step == 3);
+                press(UP);
+                assert(g.mill.at == 2 && g.mill.step == 2 && !g.mill.message);
+                press(X);
+                assert(!g.mill.message && g.mill.at == 3 && g.mill.step == 3);
+            }
             press(Y);
             assert(g.mill.hint);
             mark(plate[round]);
         }
         press(move[round][j]);
+        if (round == 1 && j == 3) {
+            assert(g.mill.at == 3 && g.mill.step == 4 && !g.mill.hint);
+            mark("theWaterTurns");
+        }
     }
     modeIs(MILL_MENDED);
     press(A);
@@ -281,12 +301,12 @@ static void duel(int round, bool repeat) {
         turnTo(WHORL, NULL);
         press(A);
     }
-    bool saw = false;
+    bool saw = false, turned = false, space = false, cut = false;
     for (int i = 0; i < 2600 && g.mill.mode == MILL_DUEL; i++) {
         Cmd c = {0};
         float dx = w->sx - w->x, dz = w->sz - w->z, d = dist(dx, dz);
         float want = w->kind * 2.38f;
-        bool edge = w->hand == BRIGHT_HAND;
+        bool edge = w->hand == BRIGHT_HAND || whirlSide(w);
         if (w->state == WHORL_OPEN) {
             if (d < finReach(g.p.weapon) - .11f) {
                 if (!w->spell && !w->delay && !w->swing)
@@ -300,10 +320,20 @@ static void duel(int round, bool repeat) {
             c.held = L;
         } else if (w->state == WHORL_CIRCLE || w->state == WHORL_TELL || w->state == WHORL_TURN) {
             c.x = clamp(dx + (edge ? want : 0), -1, 1);
-            c.z = clamp(dz - 2.31f, -1, 1);
-            if (whorlReady(w) && !w->delay && !w->guard && d <= 4.37f &&
+            c.z = clamp(dz + (w->sz < 0 ? 2.31f : -2.31f), -1, 1);
+            bool follow = repeat && w->hand == ICE_HAND && !w->returning;
+            if (follow && w->state == WHORL_TURN && !turned) {
+                turned = true;
+                mark("firstCurrent");
+            }
+            if (!follow && whorlReady(w) && !whorlObstacle(&g) && !w->guard && d <= 4.37f &&
                 (!edge || -dx * w->kind > .82f)) {
-                c.hit = edge ? Y : w->hand == ICE_HAND ? A : R;
+                c.hit = w->hand == BRIGHT_HAND ? Y : w->hand == ICE_HAND ? A : R;
+                if (repeat && w->hand == ICE_HAND && w->returning && w->state == WHORL_TELL) {
+                    assert(turned && !cut);
+                    mark("catchTheReturn");
+                    cut = true;
+                }
                 if (!saw && !repeat) {
                     const char *const marks[] = {"shineFromTheSide", "whenTheShellTurns",
                                                  "beforeTheSpring"};
@@ -311,10 +341,20 @@ static void duel(int round, bool repeat) {
                     saw = true;
                 }
             }
+        } else if (w->state == WHORL_REST && w->success && w->hits <= w->round && d > .1f) {
+            if (d < WHORL_SPACE + .4f) {
+                c.x = -dx / d;
+                c.z = -dz / d;
+            } else if (repeat && !space) {
+                space = true;
+                mark("aLongerTurn");
+            }
         }
         c.held |= c.hit;
         cmd(c);
     }
+    if (repeat)
+        assert(space && turned && cut);
     if (g.mill.mode != (repeat ? MILL_PRACTICE : MILL_MENDED))
         fprintf(stderr,
                 "Whorl stopped at %d, round %d, hit %d, state %d, turn %d, hand %d, life %d, %s\n",
@@ -503,6 +543,49 @@ static int withHints(Millrace m) {
     }
     return n;
 }
+// Try every next step, including dead ends and channels reached by
+// neither of our recorded routes. A clear landing need not be a solution.
+static void readRow(const Millrace *start) {
+    int n = runLength(start);
+    bool ice = start->hand == ICE_HAND;
+    const int taps[] = {A, X, LEFT, RIGHT};
+    for (int j = 0; j <= n; j++)
+        for (int i = 0; i < 5; i++)
+            for (int k = 0; k < COUNT(taps); k++) {
+                int button = taps[k];
+                if (button != A && ice != (button == X))
+                    continue;
+                Millrace x = *start;
+                x.step = j;
+                x.at = x.record[j] = i;
+                int d = j == n || button == A ? 0
+                        : button == X ? flowAt(&x, j)
+                        : button == LEFT ? -1 : 1;
+                int land = i + d;
+                assert(rillAim(&x, j, i, button) == land);
+                int block = j == n ? RILL_END
+                            : (unsigned)land >= 5 ? RILL_BANK
+                            : stakesAt(&x, j) & (1 << land) ? RILL_POST
+                            : poolAt(&x, j) >= 0 && poolAt(&x, j) != land ? RILL_DRY
+                                                                           : RILL_OPEN;
+                assert(rillBlock(&x, j, land) == block);
+                if (ice && button == X && j != n)
+                    assert(strstr(millGuide(&x), d < 0 ? "left" : "right"));
+                millTry(&x, button);
+                assert(!x.hint && millGuide(&x)[0]);
+                if (block) {
+                    assert(x.step == j && x.at == i && x.message == block && !x.done);
+                    continue;
+                }
+                assert(x.step == j + 1 && x.at == land);
+                assert(x.done == (j + 1 == n && land == rillFlag(&x)));
+                assert(x.message == (j + 1 == n && !x.done ? RILL_END : RILL_OPEN));
+                if (!x.done) {
+                    millTry(&x, UP);
+                    assert(!x.message && x.step == j && x.at == i);
+                }
+            }
+}
 static void waterCourses(void) {
     visited = 0;
     for (int race = 0; race < 2; race++)
@@ -511,6 +594,7 @@ static void waterCourses(void) {
             millStart(&m);
             if (h != BRIGHT_HAND) {
                 assert(withHints(m) > 0);
+                readRow(&m);
                 continue;
             }
             int solved = 0;
@@ -527,6 +611,7 @@ static void waterCourses(void) {
                 }
             assert(solved >= mirrorCount(&m));
         }
+    puts("PASS both banks, posts, drops, every next row, missed flags and undo");
     printf("PASS hints recover from %u positions across six water tables\n", visited);
 }
 static void schoolBank(Game *t) {
@@ -636,7 +721,8 @@ static void recoverWhorl(Game *t) {
             w->state = WHORL_TURN;
             w->sx = 0;
             w->sz = 0;
-            w->z = -2.48f;
+            w->z = -2.31f;
+            w->x = .94f * w->kind;
             w->duration = 52;
             whorlStep(t, (Cmd){.hit = Y});
             assert(!w->success && w->message == WHIRL_WRONG);
@@ -861,7 +947,105 @@ static void shoulderView(void) {
     updateCamera(&t, true);
     assert(!t.view.orbit && t.view.x == t.p.x && t.view.z == t.p.z);
 }
+// Rehearse a missed turn as well as a clean one. Use the actual update
+// and the instruction on the floor. Never spend a real spell or a bell
+// that belonged to another round.
+static void secondRush(void) {
+    static Game t;
+    for (int mode = 0; mode < 3; ++mode) {
+        for (int bank = -1; bank <= 1; ++bank) {
+            for (int way = 0; way < 4; ++way) {
+                t = (Game){.page = MILL_PAGE, .opt.mode = mode, .mana = 26, .energy = 70,
+                           .p = {.hp = 58, .school = SCHOOL_LESSONS | OPEN_RUN, .weapon = SWORD}};
+                whorlBegin(&t);
+                Whorl *w = &t.shell;
+                assert(w->round == 1 && !w->repeat && w->hand == ICE_HAND);
+                // The teacher just finished his first dash at the center or either rail.
+                w->state = WHORL_CHARGE;
+                w->age = 23;
+                w->duration = 24;
+                w->sx = w->tx = w->ax = bank * 5.6f;
+                w->sz = w->tz = w->az = 0;
+                w->kind = bank ? -bank : millCurrent(0);
+                w->x = w->sx;
+                w->z = -2.13f;
+                whorlStep(&t, (Cmd){0});
+                assert(w->state == WHORL_TURN && !w->returning && whorlObstacle(&t) == WHIRL_EDGE);
+                assert(strstr(whorlCue(&t), w->kind < 0 ? "left" : "right"));
+                whorlStep(&t, (Cmd){.hit = A});
+                assert(w->message == WHIRL_EDGE && w->state == WHORL_TURN);
+                w->x += w->kind * 1.12f;
+                while (w->delay)
+                    whorlStep(&t, (Cmd){0});
+                assert(!whorlObstacle(&t) && strstr(whorlCue(&t), "A   Ice"));
+                if (way) {
+                    while (w->state == WHORL_TURN)
+                        whorlStep(&t, (Cmd){0});
+                    assert(w->returning && w->state == WHORL_TELL);
+                    assert(w->kind == (bank ? -bank : millCurrent(1)));
+                    w->x = w->sx + w->kind * 1.12f;
+                    assert(whorlObstacle(&t) == WHIRL_EARLY);
+                    int ticks = w->duration / 3;
+                    for (int i = 0; i < ticks; ++i)
+                        whorlStep(&t, (Cmd){0});
+                    assert(!whorlObstacle(&t) && strstr(whorlCue(&t), "Stop"));
+                    millInput(&t, (Cmd){.hit = START});
+                    Whorl still = *w;
+                    for (int j = 0; j < 60; ++j)
+                        millInput(&t, (Cmd){.held = A});
+                    assert(!memcmp(w, &still, sizeof still) && t.mill.mode == MILL_HOLD);
+                    millInput(&t, (Cmd){.hit = A});
+                }
+                if (way >= 2) {
+                    if (way == 3)
+                        t.p.school |= HAS_CUFF | CUFF_RUNE;
+                    while (w->state == WHORL_TELL)
+                        whorlStep(&t, (Cmd){0});
+                    assert(w->state == WHORL_CHARGE);
+                    w->x = w->sx;
+                    w->z = w->sz;
+                    while (w->state == WHORL_CHARGE)
+                        whorlStep(&t, (Cmd){.held = L});
+                    if (way == 2) {
+                        assert(w->state == WHORL_TURN && w->spent && w->parried);
+                        while (w->state == WHORL_TURN)
+                            whorlStep(&t, (Cmd){0});
+                        assert(w->state == WHORL_REST && !w->success && !w->hits);
+                        continue; // There is no third rush.
+                    }
+                    assert(w->rune && w->message == WHIRL_RUNE);
+                } else {
+                    whorlStep(&t, (Cmd){.hit = A});
+                }
+                assert(w->state == WHORL_OPEN && whorlObstacle(&t) == WHIRL_WAIT);
+                assert(!strstr(whorlCue(&t), "X "));
+                whorlStep(&t, (Cmd){.hit = X});
+                assert(!w->hits && w->message == WHIRL_WAIT);
+                while (w->spell)
+                    whorlStep(&t, (Cmd){0});
+                w->x = w->sx;
+                w->z = w->sz < 0 ? 4 : -4;
+                assert(whorlObstacle(&t) == WHIRL_FAR && !strstr(whorlCue(&t), "X "));
+                w->z = w->sz + (w->sz < 0 ? 2.1f : -2.1f);
+                assert(!whorlObstacle(&t) && strstr(whorlCue(&t), "X "));
+                whorlStep(&t, (Cmd){.hit = X});
+                assert(w->hits == 1 && w->state == WHORL_REST);
+                if (way)
+                    w->z = w->sz < 0 ? 4 : -4;
+                while (w->state == WHORL_REST || w->state == WHORL_CIRCLE)
+                    whorlStep(&t, (Cmd){0});
+                assert(!w->returning && w->room == !!way && w->state == WHORL_TELL);
+                assert(w->duration == 77 + (mode ? 0 : 32) + (way ? 24 : 0));
+                assert(w->life == (mode ? 3 : 5) && !t.save && t.p.hp == 58);
+                assert(t.energy == 70 && t.mana == 26 && t.p.xp == 0);
+            }
+        }
+    }
+    puts("PASS two rushes, three banks and three modes, room to turn and a bound guard");
+}
+
 void millraceChecks(void) {
+    secondRush();
     shoulderView();
     waterCourses();
     // The four new work surfaces occupy old standing positions.

@@ -1636,7 +1636,7 @@ typedef struct {
     float axes[6];
 } PadState;
 typedef struct {
-    float x, y, z, arm, lift, pitch, orbit, rise, bias, aim, crowd;
+    float x, y, z, arm, lift, pitch, orbit, rise, bias, aim, crowd, widen;
 } Camera;
 enum FishingMode { CASTING, WAITING, BITE, REEL, LANDED, SLIPPED };
 typedef struct {
@@ -2714,6 +2714,8 @@ void millPage(Game *g, int mode);
 void millClose(Game *g);
 void spillway(Game *g, bool duel);
 void whorlBegin(Game *g);
+int whorlObstacle(const Game *g);
+const char *whorlCue(const Game *g);
 void whorlStep(Game *g, Cmd c);
 void castGrowing(Game *g);
 void tickMagic(Game *g);

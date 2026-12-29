@@ -593,6 +593,12 @@ void updateCamera(Game *g, bool snap) {
     if (!snap && target > view->arm)
         target = fminf(target, view->arm + clamp((target - view->arm) * .115f, .045f, .16f));
     view->arm = target;
+    // A wall can take most of the boom in one tick. Changing the lens
+    // just as abruptly makes the hedge appear to lunge at the player.
+    float wide = 0;
+    if (target < 3.76f && lift > 0 && id >= 0 && !g->opt.steady && signedDanger(p->area))
+        wide = clamp((3.76f - target) / 2.48f, 0, 1) * clamp(view->lift, 0, 1) * (1 - aim);
+    view->widen = snap || g->opt.steady ? wide : view->widen + clamp(wide - view->widen, -.014f, .024f);
     view->x = p->x + dx * target;
     view->z = p->z + dz * target;
     bottom = fmaxf(bottom, surface(p->area, view->x, view->z) + .45f);

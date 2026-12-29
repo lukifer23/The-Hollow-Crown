@@ -1,12 +1,12 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.85 · The Hero’s Journey](archive/releases/1.85.md). Long-Road-1.85.tar.gz. 93 stories, 171 packaged journeys. [The weight of a blow](gallery/fieldcraft.md) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
+**Released** [1.86 · The Hero’s Journey](archive/releases/1.86.md). Long-Road-1.86.tar.gz. 93 stories, 171 packaged journeys. [The turning shell](gallery/whorl.md) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
 
 **Finish line** [Living Roads](roadmap/living-roads.md) ends at the breakfast table. [The Final Forging](roadmap/forging.md) finishes the existing game for 2.0. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
-**Next** [1.86 · The Hero’s Journey](roadmap/forging.md#acceptance-register). When is it safe to step in? Can you tell which side to take before the next rush?
+**Next** [1.87 · The Hero’s Journey](roadmap/forging.md#acceptance-register). What’s worth bringing home from a late adventure?
 
-**Start here** Read [Whorl’s turn](roadmap/action.md) at the millrace. Check both the broken wheel and a live bout. Carry warning, timing, guard, targets, camera, loss of control and recovery through the enemy and dungeon review. Walk in, leave and return. Keep the other ways through each story.
+**Start here** Follow the [three hands](architecture/magic.md) into an older place. Compare a late reward on and off, teach where to find it and check what happens when the spell runs out. Revisit both mastery courses, rematches, collections and linked replay. Keep the option to stop at the ending.
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

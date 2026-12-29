@@ -171,6 +171,42 @@ def bad_inputs(report):
     rejects("outside the foot grid", ledger.grid, text.replace("Grid\t3\t0\t1\n", ""), 48, 2)
     rejects("Bad prompt", ledger.grid, text + "Stand\t0\t0\t2\t1\n", 48, 2)
     source = report["tables"]
+    # Two edges found in different saves must never pass for a round trip.
+    log = ledger.Passages()
+    log.observe("way", 2, 4, 5, False)
+    log.observe("way", 5, -1, 5, True)
+    log.observe("way", 8, 5, 4, False)
+    log.observe("way", 9, 4, 9, False)
+    assert log.examples[5] == {"out_and_back_continued": ["way", 4, 2, 8, 4]}
+    assert log.examples[4] == {"revisit_continued": ["way", 2, 8], "through": ["way", 5, 8, 9, 9]}
+    for route, room, loaded in (("way", 1, True), ("way", 9, False), ("home", 9, True)):
+        here = ledger.Passages()
+        here.observe("way", 2, 4, 9, False)
+        here.observe(route, 3, -1, room, loaded)
+        here.observe(route, 4, room, 4, False)
+        assert not here.examples
+    for room, visit in zip(report["tables"]["areas"], report["visits"]):
+        assert any(not k.startswith("revisit") for k in visit["passages"]), room["name"]
+    assert report["visits"][9]["passages"]["out_and_back_continued"][1::3] == [8, 8]
+    assert report["pressure"].keys() == report["journeys"].keys()
+    ram = [row for row in report["pressure"]["turnbell"]
+           if source["encounters"][row[0]]["name"] == "Gate ram"]
+    assert any(row[4] for row in ram) and any(row[3] and row[5] for row in ram)
+    # Two enemies can be signalling on the same pre-input tick.
+    roster = [{"area": "1"}, {"area": "1"}, {"area": "2"}]
+    def signals(row, page=ledger.PLAY):
+        return ledger.warnings(row, roster, 1, 60, 12, page)
+    swing = "0/49/8/1/6/2/0"
+    rush = "1/52/9/0/0/0/1"
+    assert signals(swing + " " + rush) == [[0, 49, 8, 1, 6, 2, 0], [1, 52, 9, 0, 0, 0, 1]]
+    rejects("Wrong warning source", signals, swing + " " + swing)
+    rejects("Wrong warning source", signals, "2" + swing[1:])
+    rejects("Wrong warning source", signals, swing, -1)
+    rejects("Invalid warning span", signals, swing.replace("49", "48"))
+    rejects("Invalid warning span", signals, rush.replace("52", "53"))
+    rejects("Invalid warning span", signals, rush.replace("/9/", "/0/"))
+    rejects("Invalid warning span", signals, swing.replace("/6/", "/9/"))
+    rejects("Invalid warning", signals, swing[:-1])
     sword = {11: 19}
     line = "400/9/16/11/6/4/45/2/35/0/0/0/0/0"
     assert ledger.strength(line, sword)[6] == 45
@@ -192,7 +228,7 @@ def bad_inputs(report):
                             (row + "addresses/0/0/99999", "Unknown address"),
                             (row.replace("-1\t0\t0\t0\t0\t0\t-1", "-1\t0\t0\t1\t0\t0\t-1"), "Missing story checkpoint"),
                             (row + "pack/0/0/1", "Unknown change")):
-        rejects(message, ledger.journeys, [change + "\t\t"], source, ["test"])
+        rejects(message, ledger.journeys, [change + "\t\t\t"], source, ["test"])
 
 
 if __name__ == "__main__":

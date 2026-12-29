@@ -230,6 +230,60 @@ def strength(sample, weapons):
     return row
 
 
+def warnings(row, roster, area, end, span, page):
+    """Count pre-input ticks. Several opponents can wind up on the same tick."""
+    seen = set()
+    result = []
+    for word in row.split():
+        fields = word.split("/")
+        require(len(fields) == 7 and all(v.isdecimal() for v in fields), "Invalid warning", word)
+        n, first, ticks, *counts = map(int, fields)
+        require(page == PLAY and 0 <= n < len(roster) and n not in seen
+                and int(roster[n]["area"]) == area, "Wrong warning source", word)
+        require(end - span < first <= end and 0 < ticks <= end - first + 1
+                and all(0 <= v <= ticks for v in counts), "Invalid warning span", word)
+        seen.add(n)
+        result.append([n, first, ticks, *counts])
+    return result
+
+
+class Passages:
+    """Keep a witness to entry and exit in a single recording.
+
+    A reload in the same room is useful evidence in its own right.
+    Never bridge separate routes, a new character or a relocated save.
+    """
+    def __init__(self):
+        self.route = self.room = self.arrival = None
+        self.returns = {}
+        self.loads = 0
+        self.examples = defaultdict(dict)
+
+    def observe(self, route, end, a, b, loaded):
+        if (route != self.route or b < 0 or
+                (b if loaded else a) != self.room or (a < 0 and not loaded)):
+            self.returns.clear()
+            self.arrival = None
+            self.loads = 0
+        self.route, self.room = route, b
+        if loaded:
+            self.loads += 1
+        if a < 0 or b < 0 or a == b:
+            return
+        if self.arrival:
+            origin, first, loads = self.arrival
+            name = "out_and_back" if origin == b else "through"
+            if self.loads != loads:
+                name += "_continued"
+            self.examples[a].setdefault(name, [route, origin, first, end, b])
+        if b in self.returns:
+            first, loads = self.returns[b]
+            name = "revisit" if self.loads == loads else "revisit_continued"
+            self.examples[b].setdefault(name, [route, first, end])
+        self.returns[a] = end, self.loads
+        self.arrival = a, end, self.loads
+
+
 def journeys(lines, book, expected, readings=None):
     rooms, sites = book["areas"], book["sites"]
     counts = [Counter() for _ in rooms]
@@ -239,12 +293,13 @@ def journeys(lines, book, expected, readings=None):
     edges = Counter()
     total = defaultdict(Counter)
     stories = Stories(book)
-    growth = defaultdict(list)
+    growth, pressure = defaultdict(list), defaultdict(list)
+    passages = Passages()
     weapons = {int(r["id"]): int(r["damage"]) for r in book["weapons"]}
     items, pending, previous = account(book), {}, None
     for num, line in enumerate(lines, 1):
         route, *fields = line.split("\t")
-        require(len(fields) == 19 and route in expected, "Malformed visit", num)
+        require(len(fields) == 20 and route in expected, "Malformed visit", num)
         end, span, a, b, page, into, hit, target, speaker, sign, xp, gold, save = map(int, fields[:13])
         walk, ride = map(float, fields[13:15])
         used = int(fields[15])
@@ -279,6 +334,8 @@ def journeys(lines, book, expected, readings=None):
             changed(items, pending, code, route, end, a, page, sites)
         require(not save or b < 0 or fields[17].strip(), "Missing story checkpoint", route, end)
         sample = fields[18].strip()
+        pressure[route].extend(warnings(fields[19], book["encounters"], a, end, span, page))
+        passages.observe(route, end, a, b, code == "R")
         require(sample or b < 0 or not (xp or save or a < 0), "Missing strength", route, end)
         if sample:
             require(b >= 0, "Strength at title", route, end)
@@ -320,12 +377,13 @@ def journeys(lines, book, expected, readings=None):
         for k in ("walk", "ride"):
             row[k] = round(row[k], 3)
         row["routes"] = sorted(travel[i])
+        row["passages"] = passages.examples[i]
     for i, row in enumerate(events):
         for kind in list(row):
             row[kind + "_at"] = examples[i, kind]
     crossings = [[a, b, n, *examples[a, b]] for (a, b), n in sorted(edges.items())]
     return dict(visits=counts, prompts=events, journeys=total, crossings=crossings, holdings=items,
-                chapters=stories.report(expected), growth=growth)
+                chapters=stories.report(expected), growth=growth, pressure=pressure)
 
 
 def landscape(book, evidence, walking):

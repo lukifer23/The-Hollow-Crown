@@ -257,12 +257,16 @@ static void sparring(const Game *g) {
         chalk(add(center, p, 5.41f), add(center, p, 5.899f), .087f, WAX);
     }
     whistle(w);
-    if (w->hand == BRIGHT_HAND && w->state == WHORL_TELL) {
+    if (w->state == WHORL_REST && w->success && w->hits <= w->round)
+        dais(w->sx, .12f, w->sz, WHORL_SPACE, .103f, 40, WAX);
+    if (whirlSide(w)) {
         // The star and chevrons point to the dry side, regardless of hue.
         for (int j = 0; j < 3; j++) {
-            V c = {w->sx + w->kind * (1.073f + j * .631f), .119f, w->sz - 1.464f};
+            // Point into the visible floor on either leg of the rush.
+            float z = w->sz < 0 ? w->sz + 1.46f : w->sz - 1.46f;
+            V c = {w->sx + w->kind * (1.32f + j * .76f), .162f, z};
             for (int s = -1; s <= 1; s += 2)
-                chalk(c, (V){c.x - w->kind * .35f, c.y, c.z + s * .35f}, .084f, WAX);
+                chalk(c, (V){c.x - w->kind * .46f, c.y, c.z + s * .46f}, .148f, WAX);
         }
     }
     bool open = w->state == WHORL_OPEN;

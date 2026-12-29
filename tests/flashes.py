@@ -27,6 +27,8 @@ pins = {
     "odyssey": [("allFour", -121, "The Starless Isles"), ("herbsHome", 15, "Hillside cottage"),
                 # Both sides of the lamp at the Three Buckets in Saltwake.
                 ("jamPrint", -260, "Hearthvale"),
+                # Arrive at Old Marmalade with the skyline still loading.
+                ("aSecondKnock", -34, "Hearthvale"), ("aSecondKnock", -30, "Hearthvale"),
                 ("afterUp", -4, "Warm Rock"), ("afterUp", 0, "Warm Rock")],
     "warmrock": [("afterUp", 0, "Warm Rock")],
     # Both sides of the gold line, the bell's charge, cover and a moving cart.
@@ -88,6 +90,17 @@ for i, name in enumerate(sorted(names)):
     assert run.returncode == 0, (name, run.stderr[-600:])
     seen = [(int(k), room) for k, room in re.findall(r"^Also inspected frame (\d+) in (.+)$", run.stdout, re.M)]
     assert seen == expected, (name, seen, expected)
+    if name == "odyssey":
+        # Exercise a genuine cold return and the settled horizon. These
+        # draws must never turn into one warm picture repeated five times.
+        anchor, = re.findall(r"^aSecondKnock (\d+) ", points, re.M)
+        arrival = int(anchor) - 34
+        terrain = {int(t): (int(r), int(c), int(p)) for t, r, c, p in re.findall(
+            r"^Terrain at (\d+) rows (\d+) cells (\d+) paint (\d+)$", run.stdout, re.M)}
+        assert terrain[arrival][0] > 0 and terrain[arrival + 4] == (0, 0, 0), terrain
+        assert any(arrival < int(t) <= arrival + 4 for t in re.findall(
+            r"^Terrain settled at (\d+)$", run.stdout, re.M)), "missing upload follow-through"
+        print(f"Old Marmalade {arrival} rows/cells/paint {terrain[arrival]} to {terrain[arrival + 4]}")
     summary, = re.findall(r"^Checked flashes (\d+) frames (\d+) looks (\d+) followups (\d+) sources$", run.stdout, re.M)
     count, inspected, again, measured = map(int, summary)
     assert count == frames and measured <= again <= inspected and inspected + again <= count, (name, summary)
