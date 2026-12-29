@@ -140,6 +140,7 @@ void parcelWalk(bool old, bool inn) {
         }
     }
     assert(g.page == PLAY && g.p.area == FIELD && !g.p.parcels && !hasLead(&g.p, Q_ADDRESS));
+    const int glass = g.p.glass;
     int xp = g.p.xp, gold = g.p.gold, first = inn ? INN_CASE : ORCHARD_CASE;
     int other = inn ? ORCHARD_CASE : INN_CASE;
     strollTo(inn ? EAST_ROAD : WEST_ROAD);
@@ -192,7 +193,7 @@ void parcelWalk(bool old, bool inn) {
     mark("lastFitting");
     assert(sideOpen(&g.p, SIDE_ORDERS) && !sideDone(&g.p, SIDE_ORDERS));
     if (old) {
-        assert(g.p.glass == 11 && !g.p.tea);
+        assert(g.p.glass == glass && glass > 0 && !g.p.tea);
         assert(g.p.partnership && completed(&g.p, Q_TRESTLE));
         assert(returnPrice(&g.p, WAGON_TRADE) == 6);
     }

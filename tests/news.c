@@ -146,6 +146,48 @@ static void theNeedleFindsThem(void) {
     assert(n >= NEWS_FOLK - 1); // One of them might live with you, and isn't lost
     printf("PASS the needle finds %d of them, one after another\n", n);
 }
+static void aTownAtRest(Save p) {
+    static Game stop;
+    p.parlors = p.palace = 0;
+    for (int k = 0; k < CHAIRS; ++k) {
+        int site = VISITOR_CHAIR + k;
+        stop = (Game){.p = p};
+        stop.p.area = sites[site].area;
+        stop.p.x = sites[site].x, stop.p.z = sites[site].z;
+        const char *morning = NULL, *night = NULL, *shower = NULL;
+        for (int day = 0; day < 16; ++day)
+            for (int hour = 6; hour <= 24; ++hour) {
+                stop.p.clock = (hour - 6) * 60 * MINUTE_TICKS;
+                stop.p.sunrises = day;
+                stop.p.hp = stop.energy = stop.mana = 17;
+                Weather w = weatherAt(&stop.p);
+                const char *line = chairVisit(&stop, site);
+                assert(strstr(line, "restored") && stop.p.hp == 100 && stop.energy == 100 && stop.mana == 100);
+                assert(!stop.save && stop.p.xp == p.xp && stop.p.gold == p.gold);
+                const char **text = (w.rain > .25f || (k == 4 && w.snow > .25f) || (k == 10 && w.fog > .25f)) ? &shower :
+                                    w.sun > .3f ? &morning : &night;
+                if (!*text) {
+                    *text = line;
+                    readable(line);
+                } else
+                    assert(!strcmp(*text, line));
+            }
+        assert(morning && night && strcmp(morning, night));
+        if (k <= 5 || k >= 10) {
+            if (!shower)
+                fprintf(stderr, "No weather on seat %d\n", k);
+            assert(shower && strcmp(shower, morning) && strcmp(shower, night));
+        }
+        if (k == 1 || k == 2) {
+            stop.p.parlors = k == 1 ? SAW_PARLOR | MOUSE_WOKEN : (2 * SAW_PARLOR) | SOCKS_PAIRED;
+            const char *heard = chairVisit(&stop, site);
+            assert(strstr(heard, k == 1 ? "Nobody in it snores" : "Three pairs"));
+            readable(heard);
+        }
+    }
+    puts("PASS twelve towns by day and night, eight changes in weather, two working mills and no second reward");
+}
+
 static void twelveChairs(void) {
     Save p = beenEverywhere();
     p.news[2] &= TEST_WORD(NEWS_FOLK, 2);
@@ -183,6 +225,7 @@ static void twelveChairs(void) {
         t.page = PLAY;
     }
     assert(nextChair(&t.p) < 0 && sideDone(&t.p, SIDE_CHAIRS) && knownDesign(&t.p, VISITORS_CHAIR));
+    aTownAtRest(t.p);
     // And one more at home, for whoever comes by
     t.p.area = HOME, t.p.x = 0, t.p.z = 2.455f;
     resume(&t, t.p);
@@ -238,6 +281,15 @@ static void sitIn(int k) {
     assert(chairSat(&g) == k);
     pauseSteps(60);
     mark(chairMarks[k]);
+    for (int i = 0; i < 4 && g.page != PLAY; i++)
+        press(A);
+    int xp = g.p.xp, coins = g.p.gold;
+    press(A);
+    assert(chairSat(&g) == k && strstr(g.msg, "restored") && g.p.xp == xp && g.p.gold == coins);
+    if (k == 1 || k == 2 || k == 3 || k == 11) {
+        pauseSteps(30);
+        mark(k == 1 ? "seatOrchard" : k == 2 ? "seatMill" : k == 3 ? "seatHarbor" : "seatPear");
+    }
     for (int i = 0; i < 4 && g.page != PLAY; i++)
         press(A);
 }

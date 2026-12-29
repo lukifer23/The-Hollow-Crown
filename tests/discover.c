@@ -516,6 +516,11 @@ void visitNotice(Save p, int side, int call) {
         interact(&t, door);
     }
     assert(t.p.area == callArea(call));
+    assert(visitHost(call) == host && !occupied(&t, t.p.area, t.p.x, t.p.z, .32f));
+    int first = nearest(&t);
+    if (first >= 0 && first != host)
+        fprintf(stderr, "First button at %s is %s, expected %s\n", places[t.p.area].name, sites[first].name, sites[host].name);
+    assert(first < 0 || first == host);
     reachArea(&t);
     reachSpot(&t);
     if (goal(&t)->site != host)
@@ -538,7 +543,65 @@ void visitNotice(Save p, int side, int call) {
     pinDirection(&t, 0);
     assert(!t.arrived && !safeProfile(&t).followNotice && !safeProfile(&t).followArea);
 }
+// These families used to be tested only after completing every earlier
+// invitation in table order. Try each front door first instead.
+static void neighborsFirst(void) {
+    Save visitor = everywhere;
+    visitor.calls = visitor.visits = visitor.parlors = 0;
+    visitor.windows = 15;
+    for (int i = 0; i < FIRST_LAKE; ++i) {
+        int side = i < FIRST_VISIT ? SIDE_CALLS : i < FIRST_PARLOR ? SIDE_VISITS : SIDE_PARLORS;
+        const Site *door = &sites[callDoor(i)];
+        Save here = visitor;
+        here.area = door->area;
+        here.x = door->x;
+        here.z = door->z;
+        int room = sideArea(&here, side);
+        if (room != callArea(i))
+            fprintf(stderr, "First visit beside %s in %s points to %s instead of %s\n",
+                    door->name, places[here.area].name, places[room].name, places[callArea(i)].name);
+        assert(room == callArea(i));
+        int host = sideSite(&here, side);
+        const char *words = noticeAction(&here, side);
+        const char *split = strstr(sites[host].name, "  /");
+        assert(split && split > sites[host].name);
+        size_t len = split - sites[host].name;
+        const char *town = door->area == FIELD ? "Saltwake" : door->area == BELLWATER ? "Bellwater" : places[door->area].name;
+        assert(len < 24);
+        char name[24];
+        memcpy(name, sites[host].name, len);
+        name[len] = 0;
+        assert(strstr(words, name) && !strncmp(words, town, strlen(town)) && words[strlen(town)] == '.');
+        // Another door can be closer after a detour. Keep the one
+        // actually chosen before saving, even away from this town.
+        assert(noticeSite(&visitor, side, room) == host);
+        assert(noticeSite(&visitor, side == SIDE_VISITS ? SIDE_CALLS : SIDE_VISITS, room) < 0);
+        visitNotice(here, side, i);
+        static Game detour;
+        resume(&detour, here);
+        followSide(&detour, side, false);
+        int other = i == TANGLE || i == FIRST_VISIT || i == FIRST_PARLOR ? i + 1 : i - 1;
+        const Site *alt = sites + callDoor(other);
+        enter(&detour, alt->area, alt->x, alt->z);
+        assert(sideArea(&detour.p, side) == callArea(other));
+        Save away = safeProfile(&detour), back;
+        assert(away.followArea == room + 1 && away.followNotice == (unsigned)side + 1);
+        assert(valid(&away) && writeSave(0, &away) && load(0, &back) == SLOT_READY);
+        resume(&detour, back);
+        assert(!detour.save && detour.p.area == alt->area && detour.p.tracked == here.tracked);
+        assert(spotPin(&detour) == host && safeProfile(&detour).followArea == room + 1);
+    }
+    // Don't restore an obsolete visit from outside the building.
+    visitor.windows = 0;
+    visitor.calls = 1u << SECOND_BOWL;
+    visitor.parlors = SAW_PARLOR | MOUSE_WOKEN;
+    assert(!visitAvailable(&visitor, CRUMB_BAKERY) && noticeSite(&visitor, SIDE_PARLORS, CRUMB_ROOM) < 0);
+    assert(!visitAvailable(&visitor, SECOND_BOWL) && noticeSite(&visitor, SIDE_CALLS, CHOWDER_HOUSE) < 0);
+    assert(!visitAvailable(&visitor, WIND_MILL) && noticeSite(&visitor, SIDE_PARLORS, MILL_ROOM) < 0);
+    puts("PASS 24 first visits, the nearest open door and the same host after a detour");
+}
 void boardChecks(void) {
+    neighborsFirst();
     // The next chapter is always the first thing on the board.
     static const int chapters[] = {Q_KEEPER, Q_EMBER, Q_DEEP, Q_COAST, Q_CITY, Q_MEETING};
     for (int i = 0; i < COUNT(chapters); i++) {

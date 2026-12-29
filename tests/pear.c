@@ -272,10 +272,24 @@ void pearWalk(bool old) {
     assert(supperOpen(&g.p) && !g.p.pearYard && !completed(&g.p, Q_SUPPER));
     assert(supperTask(&g.p, Q_SUPPER)->site == DOOR);
     assert(!(g.p.hop & BROUGHT_ONE));
+    const Save beforeWalk = g.p;
     callOn(DOOR);
     // Cinder still has time to go looking before we reach the inn on the long walk.
     assert(!!(g.p.hop & BROUGHT_ONE) == old);
-    if (old) xp += 5;
+    // The find depends on the time of day when she reaches the trail.
+    int found = NO_ITEM;
+    for (int id = SUN_TEA; id <= BELL_SOUP; id++) {
+        int extra = stock(&g.p, id) - stock(&beforeWalk, id);
+        if (!extra)
+            continue;
+        assert(extra == 1 && !found && (id == STARBLOOM || id == TROUT || id == COMB || id == SKY_GLASS));
+        found = id;
+    }
+    assert(!!found == old);
+    if (old) {
+        xp += 5;
+        printf("PASS Cinder fetched one %s on the way to the inn\n", item(found)->name);
+    }
     assert(g.p.xp == xp);
     assert(g.p.area == INN);
     look(sites[PEAR_DOOR].x, sites[PEAR_DOOR].z, .1f);

@@ -286,8 +286,11 @@ bool portraitCamera(const Game *g) {
     if (chairSat(g) >= 0) { // In front of whoever's sitting down, and a bit to one side
         Point c = chairPlace(chairSat(g));
         float face = chairFace(chairSat(g));
+        // Look into Saltwake's half boat between the gunwales. A
+        // diagonal view puts the near rail across the traveler's face.
+        float corner = chairSat(g) == 3 ? .09f : .72f;
         for (int k = 0; k < 6; k++) {
-            float a = face + (k & 1 ? -1 : 1) * (.72f + .25f * (k / 2)), x = c.x + 3.7f * sinf(a), z = c.z + 3.7f * cosf(a);
+            float a = face + (k & 1 ? -1 : 1) * (corner + .25f * (k / 2)), x = c.x + 3.7f * sinf(a), z = c.z + 3.7f * cosf(a);
             // Nobody's back in the way, if that can be helped
             if (cameraBlocked(g->p.area, x, z, 1.5f) || (k < 5 && (occupied(g, g->p.area, x, z, .7f) || occupied(g, g->p.area, (x + c.x) / 2, (z + c.z) / 2, .5f))))
                 continue;

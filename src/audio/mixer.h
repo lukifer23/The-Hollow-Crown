@@ -22,7 +22,7 @@ typedef struct {
     unsigned echo, steps, tack, breath, signalNote, stolen[2], peakVoices, limited;
     int playing, patience;
     bool hoof;
-    int axle;
+    int axle, millTooth;
 } Mixer;
 
 Soundscape listenTo(const Game *g);

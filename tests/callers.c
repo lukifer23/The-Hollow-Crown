@@ -23,6 +23,24 @@ static void at(float x, float z, int site, const char *word, const char *frame) 
     look(sites[site].x, sites[site].z, .1f);
     hear(site, word, frame);
 }
+void chooseVisit(int side, int call, const char *host, const char *frame) {
+    int before = g.p.tracked, id = QUEST_COUNT + side;
+    press(SELECT);
+    press(SPRINT);
+    assert(g.page == CONTENTS && g.index.leads);
+    for (int i = 0; i < g.index.count && g.index.ids[g.index.cursor] != id; ++i)
+        press(UP);
+    if (g.index.ids[g.index.cursor] != id)
+        fprintf(stderr, "No notice for %s in %s at %.2f, %.2f. Bell %d\n", host, places[g.p.area].name,
+                g.p.x, g.p.z, completed(&g.p, Q_BELL));
+    assert(g.index.ids[g.index.cursor] == id && strstr(noticeAction(&g.p, side), host));
+    mark(frame);
+    press(X);
+    if (g.page == BOOK)
+        press(B);
+    assert(g.page == PLAY && g.p.tracked == before && goal(&g)->site == callDoor(call));
+}
+
 static void comeIn(int call, const char *outside, const char *inside) {
     const Site *s = sites + CALL_DOOR + call;
     float a = callFacing(call);
@@ -66,6 +84,12 @@ void saltDoorsWalk(void) {
     resumeTrip();
     followLane("lamp_steps", 6, 9);
     int gold = g.p.gold;
+    // Choose Brim first, then get distracted on the way to lunch.
+    const Site *brim = &sites[CALL_DOOR + SECOND_BOWL];
+    trailTo(brim->x - 2.5f, brim->z);
+    assert(!g.p.calls);
+    chooseVisit(SIDE_CALLS, SECOND_BOWL, "Brim", "findBrim");
+    assert(spotPin(&g) == BRIM);
     // Pull whichever's on top
     comeIn(TANGLE, "tangleDoor", "tangle");
     at(2.4f, .1f, NETTLE, "Three ropes", "nettle");
@@ -77,8 +101,11 @@ void saltDoorsWalk(void) {
     assert((g.p.calls & KNOT_DONE) && g.p.gold == gold + 20);
     at(-2.9f, .8f, CALL_AGAIN + TANGLE, "Over, under", NULL);
     leaveBy(TANGLE);
+    assert(spotPin(&g) == BRIM && goal(&g)->site == CALL_DOOR + SECOND_BOWL);
+    mark("backForLunch");
     // Nobody ever stops at one
     comeIn(SECOND_BOWL, "bowlDoor", "secondBowl");
+    assert(goal(&g)->site == BRIM);
     counter(0, 0, BRIM, "chowder");
     press(A);
     assert(g.p.gold == gold + 18);

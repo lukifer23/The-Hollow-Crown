@@ -1118,7 +1118,9 @@ void odysseyWalk(void) {
     mark("allSeventyFive");
     press(B);
     press(B);
+    assert(g.p.glass == 10 && !g.p.tea);
     pearWalk(true);
+    const int carriedGlass = g.p.glass;
     reached(Q_SUPPER);
     assert((g.p.hop & BROUGHT_ONE) && g.p.xp == 10847 && g.p.gold == 1026-pitchCost(&g.p)-ribbonCost(&g.p));
     assert(samePages(finishedStories(&g.p), firstPages(Q_ASHBANK)));
@@ -1284,7 +1286,9 @@ void odysseyWalk(void) {
     press(B);
     assert(g.page == PLAY);
     resumeTrip();
+    assert(g.p.glass == carriedGlass && !g.p.tea);
     parcelWalk(true, true);
+    assert(g.p.glass == carriedGlass - 1 && g.p.tea == 1);
     reached(Q_ADDRESS);
     assert(g.p.xp == 12372 && g.p.gold == 1026 - pitchCost(&g.p) - ribbonCost(&g.p) + 10 - 6);
     assert(samePages(finishedStories(&g.p), firstPages(Q_BUTTON)));

@@ -6,6 +6,18 @@
 #include "interface.h"
 #include "memories.h"
 #include "conversations.h"
+// On a spontaneous visit the unrelated story needle usually points
+// straight back out. Use the existing arrival interval to name the host.
+// A chosen direction, a local objective and the exit itself still win.
+static int callingOn(const Game *g) {
+    if (!g->notice || g->pin || g->arrived || !storyGuide(g))
+        return -1;
+    int room = g->p.area, call = callOf(room), host = visitHost(call);
+    if (host < 0 || g->target == callOut(call) || strcmp(g->msg, places[room].name))
+        return -1;
+    return goal(g)->site == callOut(call) ? host : -1;
+}
+
 void panel(int x, int y, int w, int h) {
     rect(x + 3, y + 4, w, h, 0x0a1023, 110);
     rect(x, y, w, h, INK, 230);
@@ -231,6 +243,7 @@ static void hudPlay(Game *g) {
         rect(13, 152, 161, 30, INK, 215);
         label(20, 155, 0, g->magic.shelter ? TEAL : CREAM, "%s   %d s", effect, (wait + 59) / 60);
     }
+    int host = callingOn(g);
     if (g->parade.active)
         paradeHUD(g);
     else if (storyGuide(g) && (p.area == HOME || p.area == INN) && !g->pin && !g->arrived && g->p.guideChoice < GUIDE_PATHFINDER) {
@@ -238,6 +251,10 @@ static void hudPlay(Game *g) {
         label(-413, 18, 0, CREAM, "%s",
               p.area == INN ? "Copper Kettle   /   Cook at the fire"
                             : "R1   Decorate       Loom   Rugs and colors");
+    } else if (host >= 0) {
+        rect(199, 12, 428, 36, INK, 211);
+        label(210, 18, 0, TEAL, "Visiting");
+        label(305, 18, 0, CREAM, "%s", sites[host].name);
     } else if ((showNeedle(g) || g->arrived) && !combatBanner(g) && !seekingDawn(&p) &&
                (g->pin || g->arrived || !outside(p.area) || runningCourse(p.riding) ||
                 !completed(&p, p.tracked))) {
@@ -1081,6 +1098,12 @@ void hud(Game *g) {
              (p.area == FIELD && (p.keeper & LIFT_OPEN) && p.x > 383) || g->fight.conflict ||
              drawing(g) || (g->attack && g->fight.action.form == GREAT_TOLL)))
             y = g->target < 0 ? 426 : g->saved ? 330 : 355;
+        // Coming straight from the house next door, the town name
+        // can still be up. Leave the painted sign above the door clear.
+        if (g->page == PLAY && y == 110 && g->target >= 0 &&
+            ((g->target >= CALL_DOOR && g->target < CALL_OUT) ||
+             (g->target >= VISIT_DOOR && g->target < VISIT_OUT) || parlorAt(g->target) >= 0))
+            y = 274;
         if (g->page == PLAY && p.area == KITE_SEA)
             y = 345;
         if (g->page == PLAY && y >= 280 && y < 377 && (g->skillTimer || g->storyTimer || g->outfitTimer || g->foundTimer))

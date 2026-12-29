@@ -81,16 +81,18 @@ static void chairKind(const Stand *q, int k, bool tried) {
         part(q, (V){-.36f, 1.0f, -.41f}, (V){.36f, 1.0f, -.41f}, .045f, .045f, 5, 0x8a6a4a);
         break;
     case 3: { // Half a boat, on its end
-        static const float wide[] = {.42f, .46f, .42f, .28f, .04f};
+        static const float wide[] = {.42f, .46f, .48f, .44f, .16f};
         for (int i = 0; i < 4; i++) {
-            float y = .02f + .42f * i, t = y + .42f;
+            float y = .02f + .46f * i, t = y + .46f;
+            float front = .16f - fmaxf(0, y - .64f) * .38f;
+            float lip = .16f - fmaxf(0, t - .64f) * .38f;
             for (int j = -1; j <= 1; j += 2) {
-                V a = in(q, wide[i] * j, y, .16f), b = in(q, wide[i + 1] * j, t, .16f), c = in(q, .1f * j, t, -.44f + .08f * i), d = in(q, .1f * j, y, -.44f + .08f * i);
+                V a = in(q, wide[i] * j, y, front), b = in(q, wide[i + 1] * j, t, lip), c = in(q, .1f * j, t, -.46f), d = in(q, .1f * j, y, -.46f);
                 Color c0 = i % 2 ? 0x3f8f8c : 0xe8dcc0;
                 board(q, a, b, c, d, c0, shade(c0, .72f));
-                part(q, (V){wide[i] * j, y, .16f}, (V){wide[i + 1] * j, t, .16f}, .035f, .035f, 4, 0xb9774a);
+                part(q, (V){wide[i] * j, y, front}, (V){wide[i + 1] * j, t, lip}, .035f, .035f, 4, 0xb9774a);
             }
-            V a = in(q, -.1f, y, -.44f + .08f * i), b = in(q, .1f, y, -.44f + .08f * i), c = in(q, .1f, t, -.44f + .08f * i), d = in(q, -.1f, t, -.44f + .08f * i);
+            V a = in(q, -.1f, y, -.46f), b = in(q, .1f, y, -.46f), c = in(q, .1f, t, -.46f), d = in(q, -.1f, t, -.46f);
             board(q, a, b, c, d, shade(0xe8dcc0, .8f), shade(0xe8dcc0, .6f));
         }
         plank(q, 0, SEAT - .1f, -.06f, .38f, .03f, .26f, 0xb9774a);

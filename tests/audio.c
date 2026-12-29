@@ -2,6 +2,7 @@
 #undef NDEBUG
 #endif
 #include "mixer.h"
+#include "sails.h"
 #include <assert.h>
 #include <stdlib.h>
 #include <time.h>
@@ -68,6 +69,48 @@ static void ferrySounds(void) {
     }
     assert(rate[0] < rate[1] && rate[1] < rate[2]);
     puts("PASS two low sides, a level chord and a quiet crossing");
+}
+static void twoMills(void) {
+    Game g = {.opt = {.volume = 10, .effects = 10}, .page = PLAY,
+              .p = {.hp = 100, .area = WINDMERE, .x = -16, .z = 16}};
+    int16_t samples[4096];
+    assert(!listenTo(&g).mill && !listenTo(&g).water);
+    int last = 0;
+    for (int tooth = 2; tooth <= 9; ++tooth) {
+        int t = last;
+        while (t < last + 480 && windTooth(t) < tooth)
+            ++t;
+        assert(windTooth(t) == tooth && t > last + 60);
+        assert(fabsf(sackLift(t) - (float[]){.5f, 1, .5f, 0}[(tooth - 2) % 4]) < .02f);
+        last = t;
+        for (int mode = 0; mode < 6; mode++) {
+            mixInit(&a);
+            g.p.parlors = mode == 0 ? 0 : MOUSE_WOKEN;
+            g.p.x = mode == 2 ? 20 : -16;
+            g.page = mode == 3 ? TALK : PLAY;
+            g.p.area = mode == 4 ? MILL_ROOM : WINDMERE;
+            g.opt.effects = mode == 5 ? 0 : 10;
+            g.poseTime = t - 1;
+            mixGame(&a, &g);
+            Voice *v = a.voices + MUSIC_VOICES;
+            assert(!v[0].left);
+            g.page = PLAY;
+            g.poseTime++;
+            mixGame(&a, &g);
+            mixGame(&a, &g);
+            bool click = mode != 2 && mode != 3;
+            assert(!!v[0].left == click && !v[2].left);
+            assert(!!v[1].left == (click && mode && !(tooth & 3)));
+            // Isolate the strike from wind and rain in the same mix.
+            a.scene.wind = a.scene.rain = a.scene.water = 0;
+            mixFrames(&a, samples, COUNT(samples));
+            double e = energy(samples, COUNT(samples));
+            assert((click && mode != 5 ? e > 10000 : e == 0) && !a.limited);
+        }
+    }
+    g.p.area = DRUM_ROOM;
+    assert(listenTo(&g).mill > .25f && listenTo(&g).water > .2f);
+    puts("PASS the dry windmill, eight strokes, lift phase, distance, pause, mute and the water mill");
 }
 static void soundChecks(void) {
     Game g = {.opt = {.music = 10, .volume = 10, .effects = 10}, .page = PLAY, .p = {.hp = 100}};
@@ -686,6 +729,7 @@ static unsigned score(int theme, FILE *track) {
 int main(int argc, char **argv) {
     fadeChecks();
     ferrySounds();
+    twoMills();
     soundChecks();
     FILE *track = NULL;
     if (argc == 2) {

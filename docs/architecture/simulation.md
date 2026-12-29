@@ -46,6 +46,21 @@ Add another road only after checking shared people, anchor clearance, visibility
 
 The [address press](../../src/game/addresses.c) by the forge takes space in the lane. [Check the residents’ walks](../../tests/livingday.c) against the press and the chairs that appear after the homecoming, including turns at the end of a shift and in rain. The [walking guide](../../src/game/directions.c) invalidates its route when the table appears and checks the bends and shortcuts around it. [Return from an older seat](../../tests/table.c) as well as arriving from the road.
 
+## Visiting after work
+
+Use the [1.80 Ledger](../../benchmarks/desktop/1.80-ledger.json.gz) to join rooms through the door sites and crossings. Saltwake and Brindlewick have separate lives on one sheet. A roster entry, a conversation and a passing figure can refer to the same resident. These checks establish behavior at particular places and times.
+
+| Where to look | What changes | How to check it |
+|---|---|---|
+| Brindlewick, the inn and the green | Weather chooses a seat. The concert temporarily owns speakers. Talking holds the walker or seller through a change of plan. | [Walk a day and return](../../tests/livingday.c), [hear the band](../../tests/band.c) and check Orrin after the music. |
+| Windmere and Bellwater Falls | A sleeping mouse gives way to a flour hoist. Three single socks become pairs. The windmill’s sails, rope, bag and pawl use [one phase](../../src/game/sails.h). | [Visit both mills](../../tests/parlor.c) and [check the mix](../../tests/audio.c). Follow Barley separately for the Dragon House. |
+| Saltwake, Bellbough, Blackroot and Owlhold | A kitchen, a knot, the echo keeper, a dark shop, a lamp and a book all compete with earlier errands. | [Carry the lunch pin](../../tests/callers.c) and [light the lamps first](../../tests/parlor.c). Check shutters, counters, paid work and a stranger’s welcome. |
+| White Spine, the March and the coast | A sledge, a boat seat, a misty shore. A quiet return can suggest fishing. | [Repeat visits](../../tests/news.c) sample sixteen days from morning to midnight. [Weather and catches](../../tests/market.c) compare fishing before and after rain. |
+| Emberfall, Hushwater and King’s Rest | A sound can come from the furnace district, a kitchen or a newt. Distant invitations wait for the town. The iron chair remembers the capital. | [Nine doors](../../tests/visits.c), [local reminders](../../tests/news.c) and [the return ride](../gallery/hearth.md). |
+| Fair, Osier, the post road, Hares’ Turn, Farstep and Ashbank | These visits have their own event clocks, departures, bell times and decisions. A notice supplies directions. The shift, hearing or delivery owns the resident. | Carry forward the [fair](../../tests/snowfair.c), [Osier](../guide/visitors.md), [post road](#the-post-road), [deliveries](../guide/wheel.md) and [breakfast](../guide/winter.md#at-the-table) routes. |
+
+The [chair](../../src/game/news.c) first records an inscription. A later sit restores health, stamina and mana, reads the local weather and work and leaves the earlier reward alone. Sixteen days of samples do not cover every weather seed or every visitor. Special travel, the high roosts and the islands retain their own hosts. Assess the stretches between settlements separately.
+
 ## The post road
 
 [Both gates](../../src/game/roads.c) use the same first step as the world map, including the choir stairs. Until signing, [the needle and work slips](../../src/game/journal.c) redirect an exit to the entry gate. Neither choice retires an older road. Discovering a post leaves the previous story selected unless the traveler asks to follow the survey.

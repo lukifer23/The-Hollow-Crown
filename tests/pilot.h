@@ -83,6 +83,7 @@ void asideChecks(void);
 void spotChecks(void);
 void homesWalk(void);
 void homesChecks(void);
+void chooseVisit(int side, int call, const char *host, const char *frame);
 void saltDoorsWalk(void);
 void treeDoorsWalk(void);
 void callersChecks(void);

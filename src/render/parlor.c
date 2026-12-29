@@ -1,4 +1,5 @@
 #include "callroom.h"
+#include "millfront.h"
 
 // Eight rooms behind eight doors that had been there all along. The mills are
 // all wood and wheels, and the shops in the trees still have the tree in them.
@@ -734,9 +735,9 @@ static void picture(const Wall *w, int call, float u, float y, float d) {
         limb(P(0, 0), off(w, u, y, d + .03f), .05f, .04f, 7, 0xe85a42);
         break;
     case SOCK_MILL:
-        limb(P(-.08f, .2f), P(-.08f, -.08f), .1f, .1f, 7, 0x59b6a6);
-        limb(P(-.08f, -.08f), P(.14f, -.15f), .1f, .08f, 7, 0x59b6a6);
-        limb(P(-.17f, .16f), P(.01f, .16f), .04f, .04f, 5, 0xffd23e);
+        limb(P(-.08f, .2f), P(-.08f, -.08f), .1f, .1f, 7, 0xea6145);
+        limb(P(-.08f, -.08f), P(.14f, -.15f), .1f, .08f, 7, 0xea6145);
+        limb(P(-.08f, .16f), P(-.08f, .22f), .12f, .12f, 7, 0xffefae);
         break;
     case CRUMB_BAKERY: // One bite gone
         limb(off(w, u, y, d - .01f), off(w, u, y, d), .3f, .3f, 14, 0xf0bc66);
@@ -779,7 +780,9 @@ void parlorFront(int call) {
         float r = 1 - .3f * k, h = .05f + .012f * k, m = .75f;
         quad(off(&w, -.62f * r, h, m - .36f * r), off(&w, .62f * r, h, m - .36f * r), off(&w, .62f * r, h, m + .36f * r), off(&w, -.62f * r, h, m + .36f * r), k ? c->trim : c->panel);
     }
-    float side = site->area == FIELD ? 1.3f : site->area == BLACKROOT ? 2.3f : -2.1f, high = 1.95f, d = .5f;
+    float side = site->area == FIELD ? 1.3f : site->area == BLACKROOT ? 2.3f : -2.1f;
+    // Put the sock in front of the window box, clear of the step.
+    float high = 1.95f, d = call == SOCK_MILL ? 1.44f : .5f;
     limb(off(&w, side, -.4f, d - .06f), off(&w, side, high + .5f, d - .06f), .06f, .05f, 6, OAK);
     ball(off(&w, side, high + .55f, d - .06f), .08f, BRASSY);
     panel4(&w, side, high - .4f, d, .56f, .76f, HONEYPINE);
@@ -787,6 +790,44 @@ void parlorFront(int call) {
     quad(off(&w, side + .56f, high - .4f, d - .012f), off(&w, side - .56f, high - .4f, d - .012f), off(&w, side - .56f, high + .36f, d - .012f), off(&w, side + .56f, high + .36f, d - .012f), OAK);
     picture(&w, call, side, high - .02f, d + .04f);
 }
+// At the orchard the high gallery actually feeds the mill. The hitch
+// and the sack move as one. Before Barley locates the mouse, keep the
+// load at rest. There is no separate simulation behind a closed door.
+void flourHoist(const Game *g, float h) {
+    if (!inView(-18.5f, 15.8f, 4))
+        return;
+    float lift = g->p.parlors & MOUSE_WOKEN ? sackLift(g->poseTime) : 0;
+    V peg = {-18.55f, h + 4.55f, 15.74f};
+    limb((V){peg.x, peg.y, 17.59f}, peg, .081f, .081f, 5, OAK);
+    limb((V){peg.x + .31f, h + 3.81f, 18.1f}, (V){peg.x, peg.y, 16.27f}, .056f, .055f, 4, OAK);
+    V load = {peg.x + .11f * sinf(g->poseTime * DT * 1.3f), h + 1.28f + 1.96f * lift, peg.z};
+    V knot = {load.x, load.y + .76f, load.z};
+    limb(peg, knot, .025f, .025f, 4, 0xf4e6c6);
+    sackAt(load, sackColor[0], 1);
+}
+
+// A pair of each color comes out with the washing after Tumble's game.
+// Pegs stay on the line under the porch even in a downpour.
+void washingLine(const Game *g) {
+    if (!inView(9, 22, 4))
+        return;
+    bool pairs = g->p.parlors & SOCKS_PAIRED;
+    float time = g->poseTime * DT;
+    V start = {7.64f, 3.29f, 21.97f}, end = {10.36f, 3.29f, 21.97f};
+    for (int k = 0; k < 2; ++k) {
+        V a = k ? end : start;
+        limb(a, (V){a.x, 3.44f, a.z}, .044f, .044f, 4, 0x725053);
+    }
+    limb(start, end, .023f, .023f, 4, 0xf4e6c6);
+    for (int i = 0; i < 6; i++) {
+        if ((i & 1) && !pairs)
+            continue;
+        float x = 7.77f + i * .455f;
+        float swing = .054f * sinf(time * 2.17f + .9f * i);
+        sock((V){x, 3.25f, start.z}, .69f, i / 2, swing);
+    }
+}
+
 void parlorRoom(int call) {
     static void (*const furnish[PARLORS])(void) = {millRoom, drumRoom, crumbRoom, luteRoom, coatRoom, bindingRoom, bucketRoom, knockRoom};
     int k = call - FIRST_PARLOR;

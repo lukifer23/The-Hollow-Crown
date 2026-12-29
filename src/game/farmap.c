@@ -1,4 +1,4 @@
-#include "game.h"
+#include "conversations.h"
 #include "challenges.h"
 #include <stdlib.h>
 
@@ -476,10 +476,10 @@ static const SideNotice sides[SIDE_NOTICES] = {
                    "Find the wheelbarrow east of the south road."},
     [SIDE_BELLS] = {"Who's humming?", "There's a bell by the market and it HUMS. I rang it and I was in Windmere. I had to walk home. I'd only got one shoe on.   - Pip",
                     "Ring the waybell near the notice board."},
-    [SIDE_CALLS] = {"Do come in", "NEW. Seven doors that open! Four are down in Saltwake and three are in our big tree. Wipe your feet, except at Ebb's.   - Tansy",
+    [SIDE_CALLS] = {"Do come in", "Seven doors and five puzzles. Four doors in Saltwake. Three in our big tree. Wipe your feet, except at Ebb's.   - Tansy",
                     "Knock at the doors in Saltwake and Bellbough."},
-    [SIDE_VISITS] = {"Nobody ever knocks", "Nine people are sitting at home with the kettle on. Three are here in Emberfall, and the rest are further along.   - Pop",
-                     "Knock in Emberfall first, then further along."},
+    [SIDE_VISITS] = {"Nobody ever knocks", "Nine kettles on and seven games to try. Three houses in Emberfall and six further along. Do knock!   - Pop",
+                     "Knock at the doors under the picture signs."},
     [SIDE_FRAMES] = {"Eight empty frames", "Eight neighbors live in eight places and NOBODY has drawn them. Stand still and they'll come out. Frames by my house. - Ivi",
                      "Look at the frames beside Ivi's house."},
     [SIDE_GULLY] = {"Who took my sock?", "One sock, one rolling pin, one tea cozy. ALL GONE. There are small muddy feet going up the mountain.   - Yara",
@@ -530,8 +530,8 @@ static const SideNotice sides[SIDE_NOTICES] = {
                    "Set the year going, and try two things in every season."},
     [SIDE_BAND] = {"Wanted: a band", "I have a stick, a bandstand and eight chairs. All I need is a band. No, you don't have to be good.   - Quaver",
                    "Find Quaver, by the bandstand on the green"},
-    [SIDE_PARLORS] = {"The door was open", "Eight places have had a door all this time, and nobody's tried the handle! I've lost a mouse in mine.   - Barley, windmill",
-                      "Read the door, then go in. The first is the mill."},
+    [SIDE_PARLORS] = {"The door was open", "Eight doors. Eight games. Knock again if the door stays shut. Some of us have very noisy jobs!",
+                      "Read the door, then go in. Try all eight games."},
     [SIDE_WALKS] = {"Room for two", "I know six lovely places to sit, and there's room for two in every one. Fetch your hats! Both of them.   - Rowan",
                     "Get the hats from the porch, and sit in all six"},
     [SIDE_TRICKS] = {"Nine tricks needed", "We're putting on a Very Small Circus, and we haven't got any acts. Do you know a bird? A cat? A dog?   - Tor",
@@ -707,8 +707,14 @@ bool sideOpen(const Save *p, int k) {
         return farFound(p) > 1;
     case SIDE_VISITS: // Whichever of the three towns anybody has got to
         return beenTo(p, farStopOf(callTown(nextVisit(p))));
-    case SIDE_CALLS: // Saltwake is a walk from the first morning
-        return (completed(p, Q_BELL) || p->calls) && (nextCall(p) < SALT_CALLS || beenTo(p, MAP_BELLBOUGH));
+    case SIDE_CALLS: { // You can walk to Saltwake on the first morning.
+        int call = nextCall(p);
+        if (call >= SALT_CALLS)
+            return beenTo(p, MAP_BELLBOUGH);
+        const Site *door = &sites[callDoor(call)];
+        return completed(p, Q_BELL) || p->calls || visitedPlace(p, TIDE_COURT) ||
+               (p->area == FIELD && dist(p->x - door->x, p->z - door->z) < 24);
+    }
     case SIDE_FRAMES:
         return framesOpen(p);
     case SIDE_GULLY:
@@ -728,7 +734,10 @@ bool sideOpen(const Save *p, int k) {
     case SIDE_BAND:
         return completed(p, Q_BELL) || p->band;
     case SIDE_PARLORS:
-        return (completed(p, Q_BELL) || p->parlors) && nextParlor(p) >= 0;
+        // A walker can reach either mill before the first bell story.
+        // Neither keeper needs that story to open the door.
+        return (completed(p, Q_BELL) || p->parlors || beenTo(p, MAP_WINDMERE) ||
+                beenTo(p, MAP_BELLWATER)) && nextParlor(p) >= 0;
     case SIDE_WALKS:
         return livesWithYou(p);
     case SIDE_TRICKS:
@@ -804,12 +813,6 @@ int sideArea(const Save *p, int k) {
         return sites[sideSite(p, k)].area;
     return areas[k];
 }
-static int hostAt(int call) {
-    static const int hosts[FIRST_PARLOR] = {NETTLE, BRIM, WINKLE, EBB, MADDER, HARK, TWILL,
-                                             POP, PURL, SUDS, NIBBLE, LULL, MUMBLE, DAB, RATCHET, FUDGE};
-    return call < FIRST_PARLOR ? hosts[call] : BARLEY_KEEPER + call - FIRST_PARLOR;
-}
-
 // A notice identifies the invitation, not an index into the scenery. Only
 // reconstruct a step that still belongs in the saved destination. Some
 // visits count on entry, before we've so much as greeted the host.
@@ -817,9 +820,13 @@ int noticeSite(const Save *p, int side, int area) {
     if ((unsigned)side >= SIDE_NOTICES || (unsigned)area >= AREAS)
         return -1;
     int call = callOf(area);
-    if (call >= 0 && call < FIRST_LAKE && p->area == area &&
-        side == (call < FIRST_VISIT ? SIDE_CALLS : call < FIRST_PARLOR ? SIDE_VISITS : SIDE_PARLORS))
-        return hostAt(call);
+    if (call >= 0 && call < FIRST_LAKE &&
+        side == (call < FIRST_VISIT ? SIDE_CALLS : call < FIRST_PARLOR ? SIDE_VISITS : SIDE_PARLORS)) {
+        // A closer door may now be on offer. Restore the actual referral.
+        if (p->area == area || (sideOpen(p, side) && visitAvailable(p, call)))
+            return visitHost(call);
+        return -1;
+    }
     // Money can refer us back to this same press after the first sale.
     if (side == SIDE_ORDERS && completed(p, Q_ADDRESS) && area == sites[PRESS_CASE].area)
         return PRESS_CASE;
@@ -914,7 +921,7 @@ int sideSite(const Save *p, int k) {
         return bandSite(p);
     case SIDE_PARLORS: {
         int next = nextParlor(p);
-        return next >= 0 ? hostAt(FIRST_PARLOR + next) : WHITE_MILL;
+        return next >= 0 ? visitHost(FIRST_PARLOR + next) : WHITE_MILL;
     }
     case SIDE_WALKS:
         return !outWalking(p) || nextTwo(p) < 0 ? WALK_HATS : TWO_PLACE + nextTwo(p);
@@ -968,9 +975,9 @@ int sideSite(const Save *p, int k) {
     // Mark the host. areaWay knows which door leads to them and the
     // marker will still be there after that door has closed behind us.
     case SIDE_CALLS:
-        return hostAt(nextCall(p));
+        return visitHost(nextCall(p));
     case SIDE_VISITS:
-        return hostAt(nextVisit(p));
+        return visitHost(nextVisit(p));
     case SIDE_BELLS:
         return WAYBELL + MAP_VALE;
     default:
@@ -979,6 +986,34 @@ int sideSite(const Save *p, int k) {
 }
 // Keep the actual paper in the sender's words. The short caption belongs
 // to the traveler and can change as the work progresses.
+// The letter describes the whole invitation. Its last line belongs to
+// this door. Name the town too, especially for the two mills.
+static const char *const doorWork[FIRST_LAKE] = {
+    [TANGLE] = "Saltwake. Ask Nettle about the knot.",
+    [SECOND_BOWL] = "Saltwake. Visit Brim under two bowls.",
+    [RIGHT_SHELL] = "Saltwake. Help Winkle house three crabs.",
+    [DRY_ROOM] = "Saltwake. Find Ebb under the umbrella.",
+    [UPSIDE_BAKERY] = "Bellbough. Visit Madder at the bun sign.",
+    [ECHO_OFFICE] = "Bellbough. Ask Hark about echoes.",
+    [TWILLS_ROPES] = "Bellbough. Try Twill's four bells.",
+    [TOAST_WORKS] = "Emberfall. Make toast with Pop.",
+    [CHIMNEY_HATS] = "Emberfall. Help Purl follow the wool.",
+    [BUBBLE_HOUSE] = "Emberfall. Find Suds at the bubble sign.",
+    [QUIET_KITCHEN] = "Hushwater. See Nibble in the kitchen.",
+    [NEWT_NURSERY] = "Hushwater. Help Lull tuck in the newts.",
+    [BOOK_HOUSE] = "Hushwater. Help Mumble sort the books.",
+    [PAINT_HOUSE] = "King's Rest. Pose for Dab.",
+    [TOY_HOUSE] = "King's Rest. Ask Ratchet about the toys.",
+    [COCOA_HOUSE] = "King's Rest. See Fudge at the hot tap.",
+    [WIND_MILL] = "Windmere. Ask Barley about the mouse.",
+    [SOCK_MILL] = "Bellwater. Help Tumble pair the socks.",
+    [CRUMB_BAKERY] = "Blackroot. Help Crumb check the pies.",
+    [LUTE_SHOP] = "Blackroot. Ask Fret about the lost peg.",
+    [COAT_SHOP] = "Blackroot. Help Galosh dye three coats.",
+    [BOOK_BINDER] = "Blackroot. Make a book with Vellum.",
+    [THREE_BUCKETS] = "Saltwake. Ask Bosun Plum about Nip.",
+    [KNOCK_HOUSE] = "Saltwake. Visit Titter for a joke."};
+
 const char *noticeAction(const Save *p, int side) {
     switch (side) {
     case SIDE_INN:
@@ -991,11 +1026,11 @@ const char *noticeAction(const Save *p, int side) {
             return p->inn & READ_SALE ? "Buy at the board outside for 120 coins." : sides[side].action;
         }
     case SIDE_CALLS:
-        return "Visit seven homes. Help with five puzzles.";
     case SIDE_VISITS:
-        return "Visit nine homes. Try all seven games.";
-    case SIDE_PARLORS:
-        return "Knock again to enter. Play in all eight rooms.";
+    case SIDE_PARLORS: {
+        int call = callOf(sideArea(p, side));
+        return (unsigned)call < FIRST_LAKE && visitAvailable(p, call) ? doorWork[call] : sides[side].action;
+    }
     case SIDE_MAKING:
         return "Make all twelve things at Bobbin's bench.";
     case SIDE_NEWCOMERS: {

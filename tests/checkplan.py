@@ -1,5 +1,6 @@
 """Small failure cases for the shared presentation and the release schedule."""
 from collections import Counter
+import ast
 import contextlib
 import io
 import json
@@ -707,7 +708,24 @@ with open('visits','a') as f:
     print("PASS full producer and recording identity, named completions, fixture order and independent migration failures")
 
 
+def test_picture_names():
+    # The gallery is a single script. A later still or local palette at
+    # module scope used to hide a function needed by a different journey.
+    path = Path(__file__).with_name("graphics.py")
+    helpers = {}
+    for stmt in ast.parse(path.read_text(), str(path)).body:
+        if isinstance(stmt, ast.FunctionDef):
+            helpers[stmt.name] = stmt.lineno
+        elif isinstance(stmt, ast.Assign):
+            for target in stmt.targets:
+                for name in ast.walk(target):
+                    if (isinstance(name, ast.Name) and isinstance(name.ctx, ast.Store)
+                            and name.id in helpers):
+                        raise AssertionError(f"{path.name}:{name.lineno} hides {name.id} from line {helpers[name.id]}")
+
+
 if __name__ == "__main__":
+    test_picture_names()
     test_save_reserve()
     test_package_inputs()
     test_queue()

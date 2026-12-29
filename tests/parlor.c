@@ -258,14 +258,35 @@ static void toTown(int stop) {
 static void toBlackroot(void) {
     toTown(MAP_BLACKROOT);
 }
+static void lookBackAtMill(int k) {
+    const Site *door = sites + parlorDoor(k);
+    go(door->x, door->z - 4.8f);
+    look(door->x, door->z, .18f);
+    pauseSteps(50);
+    mark(k ? "sixSocks" : "afterTheMouse");
+    if (!k) {
+        pauseSteps(144);
+        mark("flourLift");
+    }
+}
 static void toDoor(int k, const char *outside) {
     int door = parlorDoor(k);
     toTown(farStopOf(sites[door].area));
+    if (k <= 1) {
+        chooseVisit(SIDE_PARLORS, FIRST_PARLOR + k, k ? "Tumble" : "Barley", k ? "findTumble" : "findBarley");
+        // Follow the actual notice. The long-distance branch of strollTo
+        // would otherwise place its own destination at the door.
+        assert(spotPin(&g) == BARLEY_KEEPER + k);
+        approach(door, 11, NULL);
+        assert(spotPin(&g) == BARLEY_KEEPER + k);
+    }
     const Site *s = sites + door;
     float a = callFacing(FIRST_PARLOR + k);
     strollTo(door);
     look(s->x - sinf(a), s->z - cosf(a), .02f);
     pauseSteps(20);
+    if (k <= 1)
+        assert(spotPin(&g) == BARLEY_KEEPER + k && goal(&g)->site == door);
     if (outside)
         mark(outside);
     press(A);
@@ -308,6 +329,7 @@ static void outAgain(int k) {
 void parlorWalk(void) {
     toDoor(0, "millDoor");
     mark("whiteWindmill");
+    assert(goal(&g)->site == BARLEY_KEEPER && g.target == BARLEY_KEEPER);
     says(BARLEY_KEEPER, "SNORES", "barley");
     int her = g.call.jar, other = her ? 0 : 1;
     says(SACK + other, NULL, NULL);
@@ -321,8 +343,10 @@ void parlorWalk(void) {
     press(B);
     says(PARLOR_AGAIN, "horse", NULL);
     outAgain(0);
+    lookBackAtMill(0);
     toDoor(1, "sockDoor");
     mark("sockMill");
+    assert(goal(&g)->site == TUMBLE && g.target == TUMBLE);
     says(TUMBLE, "TWO drums", NULL);
     for (int a = 0; a < DRUMS; a++)
         for (int b = a + 1; b < DRUMS; b++)
@@ -340,6 +364,8 @@ void parlorWalk(void) {
     says(PARLOR_AGAIN + 1, "Slosh", NULL);
     outAgain(1);
     mark("sockBank");
+    lookBackAtMill(1);
+    puts("PASS the notice for both millers, two marked entrances and what changed outside");
     // Nobody's in at Blackroot until there's a light in the window. Four rides on a leaf.
     toBlackroot();
     strollTo(OLD_TREE);

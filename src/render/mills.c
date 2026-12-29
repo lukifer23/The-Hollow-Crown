@@ -1,6 +1,7 @@
 #include "wall.h"
 #include "rig.h"
 #include "dungeon.h"
+#include "millfront.h"
 
 enum { SLATE_ROOF = 0x2d5361, WALNUT = 0x54323b, OAK_PLANK = 0xb86b38, LINEN = 0xffda91 };
 static V up(V p, float h) {
@@ -60,9 +61,9 @@ static V blade(float h, float a, float dist, float across) {
     return (V){-10.47f, h + 9.5f + dist * sinf(a) + across * cosf(a),
                21 + dist * cosf(a) - across * sinf(a)};
 }
-static void sails(float t, float h) {
+static void sails(float turn, float h) {
     for (int i = 0; i < 4; ++i) {
-        float a = t * .342f + PI * .5f * i;
+        float a = turn + PI * .5f * i;
         limb(blade(h, a, 0, 0), blade(h, a, 8.43f, 0), .194f, .11f, 5, WALNUT);
         limb(blade(h, a, 2, 1.16f), blade(h, a, 8.33f, 1.58f), .09f, .077f, 4, 0x714040);
         for (int k = 0; k < 6; ++k) {
@@ -205,8 +206,11 @@ void countryBuildings(int area) {
 void countryMotion(const Game *g) {
     float t = g->poseTime * DT;
     if (g->p.area == WINDMERE) {
-        if (inView(-16, 21, 13))
-            sails(t, countryGround(WINDMERE, -16, 21));
+        if (inView(-16, 21, 13)) {
+            float h = countryGround(WINDMERE, -16, 21);
+            sails(sailTurn(g->poseTime), h);
+            flourHoist(g, h);
+        }
         for (int i = 0; i < 38; ++i) {
             float a = i * 2.4f, r = 3 + .193f * i;
             float x = -10 + cosf(a) * r, z = -10 + sinf(a) * r * .61f;
@@ -217,6 +221,7 @@ void countryMotion(const Game *g) {
     } else {
         if (inView(4, 28, 6))
             paddles(g->paddle);
+        washingLine(g);
         watercourse(g);
         innYard(g);
     }

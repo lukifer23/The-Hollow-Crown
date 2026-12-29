@@ -930,7 +930,10 @@ bool verifyRun(const Game *g, const char *name) {
                completed(&s, Q_BUTTON) && s.picnic == p->picnic &&
                s.picnic == (MICE_OVER | 2 * FIRST_SAIL) && completed(&s, Q_ADDRESS) && s.parcels == p->parcels &&
                s.parcels == (BOTH_LABELS | INN_FIRST | NEW_PLATE | BOTH_FITTED | TRADE_SENT | RETURN_BOUGHT) &&
-               s.glass == 10 && s.tea == 1 && s.glass == p->glass && s.tea == p->tea && s.convoy == p->convoy && completed(&s, Q_DRIVER) &&
+               // This route brings home a Starbloom. One of ten sky glass goes to Talla.
+               s.herbs == 4 && s.glass == 9 && s.honey == 1 && !s.fish && s.tea == 1 &&
+               s.herbs == p->herbs && s.glass == p->glass && s.honey == p->honey && s.fish == p->fish &&
+               s.tea == p->tea && s.convoy == p->convoy && completed(&s, Q_DRIVER) &&
                s.convoy == (DRIVER_NOTE | DRIVER_CUP | FINISHED_ON_GUARD | 7 * RED_ROAD | 7 * RED_SMOOTH |
                             CART_SKILL << BLADES | CART_SKILL << SORCERY) &&
                s.drove == (DROVE_HEARD | DROVE_SILENT | DROVE_OPEN) &&

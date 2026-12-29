@@ -71,21 +71,24 @@ compare("meeting", ("doorByTheCurtain roundRoom winterLine snowling flurry badWi
                     "ondraInTown muddledTable hollowKing itsWarm sunStore daylightInTheSquare untiedRope chairsOutside").split())
 compare("anotherdawn", "littleLight rememberThis windmereLight".split())
 compare("midwinter", "meetQuoits meetBodge aimHere mindYourThumb".split())
-compare("eightdoors", "fromTheBakery theFourthWindow fromTheBindery tailByTheRoad helloWick theHiddenCity".split())
+compare("eightdoors", ("fromTheBakery theFourthWindow fromTheBindery tailByTheRoad helloWick theHiddenCity "
+                       "whiteWindmill sockMill crumbBakery luteMaker raincoatRow bookbinder threeBuckets knockHouse "
+                       "findBarley findTumble millDoor afterTheMouse flourLift sockDoor sixSocks").split())
 compare("muddyshow", "thinkingItOver backToSell whichButton aNewJudge lastOfSix".split())
 compare("opendoors", "sugarMouse lostProperty torsRoom tallasKitchen clockHouse sleepyPaw allSix whistleBack lostAndFound stillLooking askCobb cobbsChair".split())
 compare("roomtogrow", "newPaint windowBoxes".split())
 compare("newcomers", "juniper goose gooseCaught lullaby redFlag".split())
 compare("muddyknees", "burdock atHome tuft beansOnTheVine twoSunbeans sellOrCompost soldTogether compost lockedSeeds missingCompost".split())
-compare("saltdoors", "tangleDoor tangle secondBowl rightShell dryRoom dryCat".split())
+compare("saltdoors", "tangleDoor tangle secondBowl rightShell dryRoom dryCat findBrim backForLunch bowlDoor chowder".split())
 compare("neighbors", ("crownPigeons pigeonBow sandSeals sealWave mouseQueue warmBrick mittenFox foxPounce buttonSquirrels buttonFound "
                       "trufflePigs lastPiglet countingSnouts caughtUp sixFrames broomBadger sweptStep leapfrog overTheTop fullFrames").split())
 compare("onehotsupper", "gullySign goldLineSnow lookout comeIn maAtTheTub theHeap heapGone backwardLookout".split())
 compare("snaffles", "snafflerSwing slingerWhirl grumbleRush grumbleAsleep sockBox wetSheet maSaysSorry".split())
 compare("treedoors", "bakeryDoor upsideBakery echoOffice ropeDoor twillsRopes".split())
 compare("fardoors", ("toastDoor toastWorks purl bubbleHouse bubbles quietDoor midnightKitchen newtNursery oneEye moonBooks paintDoor portrait "
-                     "toyMender cocoaDoor chocolateTap").split())
-compare("whatsnext", ("card1 card2 card4 card6 card8 card11 chairWheel chairBarrel chairDrift newsSoFar").split())
+                     "toyMender cocoaDoor chocolateTap chimneyHats whisperLibrary dabsStudio").split())
+compare("whatsnext", ("card1 card2 card4 card6 card8 card11 chairWheel chairBarrel chairDrift newsSoFar "
+                      "seatOrchard seatMill seatHarbor seatPear card3 chairBoat").split())
 compare("readyornot", "gapInTheStars rimesLamp starlessIsle teaCozy nought lastStar atchoo upHigh gotYou allFour fourNewStars".split())
 compare("flyingteapot", "notAHouse floatingTea bigTeaLeaf offComesTheCozy itsATeapot insideTheTeapot halfwayRock mizzle rumble sevenInTheFold fiveLegs notHereEither numberFive".split())
 compare("fellup", "whereTo dripEnd dabble tiddle threeGutters waterspout mrsSpout bilge highTide boing somebodyHasHiccups muchBetter numberSix".split())

@@ -196,9 +196,9 @@ forge=capture(("near","nearLift","hunt","bowed","stilled","fireflies"),
 def samples(frame, box, accept):
     rgb=iter(forge[frame].crop(box).tobytes())
     return sum(accept(r,g,b) for r,g,b in zip(rgb,rgb,rgb))
-def blue(frame):
+def lift_blue(frame):
     return samples(frame,(408,100,621,241),lambda r,g,b: g>153 and b>r*1.47 and b>192)
-assert blue("nearLift") > blue("near")+1400, "missing blue release cue"
+assert lift_blue("nearLift") > lift_blue("near")+1400, "missing blue release cue"
 for frame in ("hunt","bowed"):
     assert samples(frame,(221,115,305,220),lambda r,g,b: b>r*1.18 and b>g*1.12 and b>42)>2300,frame
 assert samples("bowed",(66,241,420,368),lambda r,g,b: g>202 and b>203 and r<151)>1210
@@ -296,9 +296,9 @@ for name,bounds,fn,minimum in (
         ("tide",(280,116,359,189),lambda r,g,b:r>151 and r>b*1.42 and g>98,739)):
     n=pixels_in(forest[name],bounds,fn)
     assert n>minimum,(name,n,minimum)
-def amber(name):
+def wick_amber(name):
     return pixels_in(forest[name],(458,105,600,251),lambda r,g,b:r>226 and g>198 and b<195)
-assert amber("crumb")>amber("dark")+1100
+assert wick_amber("crumb")>wick_amber("dark")+1100
 print(f"PASS Wick's scarf and flame, high spark, leaf, lit house and miniature bell at {low_width}")
 
 glide=capture(("bank","free","nearFree","treeLily","rose","green","reply","postcard","foxStitch","foxComplete","nextJourney",
@@ -2582,7 +2582,7 @@ def calls_budget(first, last):
             assert all(int(r['tris']) < 20000 for r in inside), (area,max(int(r['tris']) for r in inside))
             assert sum(int(r['upload_bytes'])>0 for r in inside) <= 4, area
     return check
-salt = capture(("tangleDoor","tangle","greenRope","crabInAKnot","secondBowl","rightShell","dryRoom","dryCat"),
+salt = capture(("findBrim","backForLunch","bowlDoor","chowder","tangleDoor","tangle","greenRope","crabInAKnot","secondBowl","rightShell","dryRoom","dryCat"),
                width=low_width, route="build/saltdoors.txt", index="build/saltdoors-points.txt", verify=True, metrics=calls_budget(66,70))
 tree = capture(("bakeryDoor","upsideBakery","echoDoor","echoOffice","ropeDoor","twillsRopes","supper"),
                width=low_width, route="build/treedoors.txt", index="build/treedoors-points.txt", verify=True, metrics=calls_budget(70,73))
@@ -2599,16 +2599,16 @@ least(tree,"twillsRopes",room,lambda r,g,b:g>r+15 and r>b+15 and g>190,30000)
 far = capture(("toastDoor","toastWorks","goldToast","hatDoor","chimneyHats","bubbleDoor","bubbleHouse","bubbles","quietDoor","midnightKitchen","newtDoor","newtNursery",
                "bookDoor","whisperLibrary","moonBooks","paintDoor","dabsStudio","holdStill","portrait","toyDoor","toyMender","cocoaDoor","chocolateTap"),
               width=low_width, route="build/fardoors.txt", index="build/fardoors-points.txt", verify=True, metrics=calls_budget(73,82))
-def near(R,G,B): # A color of paint, a bit lighter or darker
+def paint_near(R,G,B): # A color of paint, a bit lighter or darker
     return lambda r,g,b:abs(r-R)<9 and abs(g-G)<9 and abs(b-B)<9
 for name, paint in dict(toastWorks=(252,215,154),midnightKitchen=(216,196,228),toyMender=(240,216,144),chocolateTap=(230,190,160),
                         moonBooks=(192,196,238),holdStill=(253,241,216)).items():
-    least(far,name,room,near(*paint),25000)
-least(far,"goldToast",room,near(173,146,104),25000)
+    least(far,name,room,paint_near(*paint),25000)
+least(far,"goldToast",room,paint_near(173,146,104),25000)
 pears = lambda r,g,b:abs(r-200)<14 and abs(g-208)<14 and 75<b<105
 least(far,"holdStill",(400,60,560,260),pears,300)
 assert pixels_in(far["portrait"],(200,60,460,230),pears)<60 # Somebody's hung in front of them
-least(far,"portrait",(230,60,380,230),near(255,200,138),1500)
+least(far,"portrait",(230,60,380,230),paint_near(255,200,138),1500)
 print("PASS sixteen doors with a picture by each, one crab in a knot, one dry cat, one gold slice and a portrait where the pears were")
 
 # A cottage before and after. The drawing on the plans changes with it.
@@ -2792,13 +2792,16 @@ least(show,"redRibbon",(60,95,220,320),lambda r,g,b:r>190 and g<90 and b<110,500
 assert ImageChops.difference(show["showTable"].crop((60,80,600,310)),show["redRibbon"].crop((60,80,600,310))).getbbox()
 print("PASS a striped tent, and a very big red ribbon")
 
-chairs = capture(("card6","chairStump","chairWheel","chairYellow","newsSoFar"), width=low_width, route="build/whatsnext.txt",
+chairs = capture(("seatOrchard","seatMill","seatHarbor","seatPear","card3","chairBoat","card6","chairStump","chairWheel","chairYellow","newsSoFar"), width=low_width, route="build/whatsnext.txt",
                  index="build/whatsnext-points.txt", verify=True)
 least(chairs,"card6",(315,215,375,275),lambda r,g,b:r>235 and g>220 and b>180,60) # An owl, in chalk
 least(chairs,"card6",(90,105,145,155),lambda r,g,b:r>235 and g>220 and b>180,600) # And Dot, with something to say
 least(chairs,"chairYellow",(200,60,470,290),lambda r,g,b:r>225 and 170<g<225 and b<90,300) # Exactly the right size
 least(chairs,"newsSoFar",(160,395,480,425),lambda r,g,b:r<150 and g>200 and b>180,300) # How many so far
 assert ImageChops.difference(chairs["chairStump"].crop((100,40,540,280)),chairs["chairWheel"].crop((100,40,540,280))).getbbox()
+# The rail used to run across the face on the way down to the boats.
+for eye in (300,322):
+    least(chairs,"seatHarbor",(eye,68,eye+18,85),lambda r,g,b:r<104 and b>110 and g>90 and b>r*1.4,7)
 print("PASS twelve spare chairs, and somebody sitting in them")
 
 people = capture(("allSections","somebodysHere","somebodyNew","unasPage","betweenFriends"), width=low_width, route="build/sayhello.txt",
@@ -2905,7 +2908,8 @@ least(band,"quaver",(160,60,420,290),lambda r,g,b:r>110 and b>140 and g<110 and 
 least(band,"concert",(140,20,520,240),roof,900)
 assert ImageChops.difference(band["emptyChairs"].crop((180,150,440,280)),band["concert"].crop((180,150,440,280))).getbbox()
 print("PASS a bandstand, eight colored notes and one concert")
-parlor = capture(("whiteWindmill","mouseScale","sockMill","sockPairs","sockBank","tinyBites","lutesHum","greenFrog","ownBook","nipShows","bucketSwap","knockHouse",
+parlor = capture(("findBarley","findTumble","millDoor","afterTheMouse","flourLift","sockDoor","sixSocks",
+                  "crumbBakery","luteMaker","raincoatRow","bookbinder","threeBuckets","whiteWindmill","mouseScale","sockMill","sockPairs","sockBank","tinyBites","lutesHum","greenFrog","ownBook","nipShows","bucketSwap","knockHouse",
                   "theFourthWindow","fromTheBakery","fromTheBindery","tailByTheRoad","helloWick","theHiddenCity"), width=high_width, route="build/eightdoors.txt", index="build/eightdoors-points.txt", verify=True)
 # All four lamps before ever speaking to Wick. Read the requested
 # directions on either side of him, approach, claim and look down.
@@ -2931,6 +2935,38 @@ least(parlor,"whiteWindmill",(0,120,640,290),brass,5500) # A hundred jars
 least(parlor,"sockPairs",(0,120,640,290),brass,7500) # Six round doors
 least(parlor,"lutesHum",(0,120,640,290),brass,3400)
 least(parlor,"knockHouse",(0,150,640,330),bucket,14000) # One red door
+# Twenty unpinned calls identify the host on entry. The fourth pinned
+# stop is a detour to Nettle with Brim still on the map.
+for rooms, names in (
+        (salt, "rightShell dryRoom"), (tree, "upsideBakery echoOffice twillsRopes"),
+        (far, "toastWorks chimneyHats bubbleHouse midnightKitchen newtNursery whisperLibrary dabsStudio toyMender chocolateTap"),
+        (parlor, "crumbBakery luteMaker raincoatRow bookbinder threeBuckets knockHouse")):
+    for name in names.split():
+        least(rooms,name,(209,19,281,42),teal,240) # Visiting
+for rooms, notice, arrival in ((salt,"findBrim","secondBowl"), (parlor,"findBarley","whiteWindmill"),
+                               (parlor,"findTumble","sockMill")):
+    least(rooms,notice,(46,330,594,358),cream,950)
+    least(rooms,arrival,(154,407,496,438),amber,450)
+# Both bowls must be visible even on the fast walk from Nettle's.
+least(salt,"bowlDoor",(261,117,318,140),paint_near(255,197,94),110)
+least(salt,"bowlDoor",(261,139,318,158),paint_near(159,208,216),110)
+least(salt,"bowlDoor",(232,276,409,310),amber,200) # Keep the town name too
+wool = (lambda r,g,b:r>85 and r>1.8*g and r>2*b, lambda r,g,b:g>79 and g>r*1.53 and g>b*1.26,
+        lambda r,g,b:b>104 and b>2*r and b>1.7*g)
+least(parlor,"sockDoor",(449,170,495,222),wool[0],340) # Sign on the approach
+for j in range(3):
+    least(parlor,"sockDoor",(165+90*j,80,224+90*j,132),wool[j],210)
+for j in range(6):
+    least(parlor,"sixSocks",(216+25*j,120,240+25*j,155),wool[j//2],48)
+# One bag of flour must travel on the hoist, beyond the grain of the rope.
+def flour_height(name):
+    image = parlor[name]
+    ys = [y for x in range(148,181) for y in range(103,245)
+          if (lambda r,g,b:r>211 and g>189 and 130<b<197 and r-b>54)(*image.getpixel((x,y)))]
+    assert len(ys)>90, (name,len(ys))
+    return sum(ys)/len(ys)
+assert flour_height("flourLift") - flour_height("afterTheMouse") > 27
+print("PASS twenty visiting labels, three invitations and arrivals, Tumble's sign and pairs and Barley's working flour hoist")
 print("PASS eight rooms, a frog in green and a crab under a bucket")
 circus = capture(("trickTin","notQuite","takeABow","upsideDown","beALoaf","highPaw","bigHoop","giveAPaw","rollOver","everybodysHere","stellumFirst","aLoaf","sashaNext","theHoop","theNoise","afterTheShow"), width=high_width, route="build/smallcircus.txt", index="build/smallcircus-points.txt", verify=True)
 blue, gold, cream = lambda r,g,b:b>140 and b-r>80, lambda r,g,b:r>190 and 130<g<215 and b<90, lambda r,g,b:min(r,g,b)>205

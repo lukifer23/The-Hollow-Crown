@@ -30,6 +30,14 @@ For an unusual interior, [mapExit](../../src/render/plans.c) names the actual si
 
 In the [palace](../../src/game/housebook.c) the first trip to the table uses both gears. Taking the chain changes the immediate task to an optional weight. Returning to the court restores the next pipe or stair. The table unlocks a return lift. [Roads](../../src/game/roads.c) keeps a route by the stairs. [Spots](../../src/game/spots.c) names both landings explicitly because neither is the normal first step. The map and A prompt use the same live palace label. After signing, follow the lift down, then the chimney out. Reaching the bakery still leaves a stool and a meal.
 
+## Visiting a neighbor
+
+[One bounded choice](../../src/game/callers.c) per invitation. Check an unfinished visit in the current room, then the closest eligible door within 24 game units, then the original order across reached towns. Check at most seven, nine or eight doors. Saltwake shares Hearthvale’s map. The bell, a local approach, a visit or discovering Tide Court can introduce the first group. Blackroot’s shutters and later towns still test their own facts.
+
+[The board](../../src/game/farmap.c) derives the words and host from that answer. A notice pin already owns a room. Restore its host, even after a nearer door appears. A finished or closed room outside the visit must stop owning guidance. A visit fulfilled by entry still needs to point across the room. Hand the host to the normal door resolver and preserve the tracked story. No saved coordinate or new flag.
+
+[Visiting](../../src/render/hud.c) names the host only during a spontaneous arrival with guidance when the current task would point immediately outside. A local objective, a deliberate pin, the exit action or an urgent message takes priority. The town name drops below a sign when the player is in reach of a visiting door. [Tests](../../tests/discover.c) cover all 24 choices beside the door, first approach, inside, after saving at another door and after reload. [Runtime examples](../gallery/doorstep.md)
+
 ## Extend one route
 
 Derive the immediate action and any known obstruction from the same stage, prerequisites and live availability as the actual action. Reuse the journal path for each view. Check location, floor, transport, current speaker, movement, inventory, time and changes to story or pin before reusing an answer. Keep work local and bounded. Never promote a cached position, hint string or visible row to a saved fact. See [storage](storage.md) and [capacity](capacity.md) before allocating any new preference or history.

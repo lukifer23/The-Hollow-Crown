@@ -83,16 +83,80 @@ bool sawCall(const Save *p, int call) {
 int callsSeen(const Save *p) {
     return __builtin_popcount(p->calls & ((SAW_CALL << CALLS) - 1));
 }
-// The first one with anything left to do. Bellbough's come last, and the board waits until it can be reached.
-int nextCall(const Save *p) {
+int visitHost(int call) {
+    static const int hosts[FIRST_PARLOR] = {NETTLE, BRIM, WINKLE, EBB, MADDER, HARK, TWILL,
+                                             POP, PURL, SUDS, NIBBLE, LULL, MUMBLE, DAB, RATCHET, FUDGE};
+    if ((unsigned)call >= FIRST_LAKE)
+        return -1;
+    return call < FIRST_PARLOR ? hosts[call] : BARLEY_KEEPER + call - FIRST_PARLOR;
+}
+
+static bool stillToDo(const Save *p, int call) {
     static const unsigned done[CALLS] = {KNOT_DONE, 0, CRABS_DONE, TIDE_DONE, 0, ECHOES_DONE, TUNE_DONE};
+    if (call < FIRST_VISIT)
+        return !sawCall(p, call) || (done[call] & ~p->calls);
+    if (call < FIRST_PARLOR)
+        return farVisitDue(p, call);
+    int k = call - FIRST_PARLOR;
+    return parlorOpen(p, k) && !parlorDone(p, k);
+}
+
+static bool reachedTown(const Save *p, int call) {
+    int town = callTown(call);
+    return town == FIELD || beenTo(p, farStopOf(town));
+}
+
+bool visitAvailable(const Save *p, int call) {
+    return (unsigned)call < FIRST_LAKE && stillToDo(p, call) && reachedTown(p, call);
+}
+
+// Pick a new invitation only on request. Honor the room the traveler
+// entered, then the nearest open door within the local approach. Saltwake
+// shares an area with Brindlewick, several minutes' walk away. Beyond this
+// block keep the original order among the towns the traveler has reached.
+static int suggestedVisit(const Save *p, int begin, int end) {
     int here = callOf(p->area);
-    if ((unsigned)here < CALLS && (done[here] & ~p->calls))
+    if (here >= begin && here < end && visitAvailable(p, here))
         return here;
-    for (int i = 0; i < CALLS; i++)
-        if (!sawCall(p, i) || (done[i] && !(p->calls & done[i])))
+    int first = -1, nearby = -1;
+    float best = 24 * 24;
+    for (int i = begin; i < end; ++i) {
+        const Site *s = sites + callDoor(i);
+        if (s->area != p->area && first >= 0)
+            continue;
+        if (!visitAvailable(p, i))
+            continue;
+        if (first < 0)
+            first = i;
+        if (s->area == p->area) {
+            float dx = s->x - p->x, dz = s->z - p->z;
+            float range = dx * dx + dz * dz;
+            if (range < best) {
+                best = range;
+                nearby = i;
+            }
+        }
+    }
+    return nearby >= 0 ? nearby : first;
+}
+
+int nextCall(const Save *p) {
+    int call = suggestedVisit(p, 0, FIRST_VISIT);
+    return call < 0 ? SALT_CALLS : call;
+}
+int nextVisit(const Save *p) {
+    int call = suggestedVisit(p, FIRST_VISIT, FIRST_PARLOR);
+    if (call >= 0)
+        return call;
+    // The board hides this card until the next town is known.
+    for (int i = FIRST_VISIT; i < FIRST_PARLOR; ++i)
+        if (farVisitDue(p, i))
             return i;
-    return 0;
+    return FIRST_VISIT;
+}
+int nextParlor(const Save *p) {
+    int call = suggestedVisit(p, FIRST_PARLOR, FIRST_LAKE);
+    return call < 0 ? -1 : call - FIRST_PARLOR;
 }
 bool callsAllDone(const Save *p) {
     enum { DONE = KNOT_DONE | CRABS_DONE | TIDE_DONE | ECHOES_DONE | TUNE_DONE };
@@ -169,8 +233,34 @@ void goInside(Game *g, int call) {
     else
         g->p.visits |= 1u << (call - FIRST_VISIT);
     g->page = PLAY;
-    enter(g, callArea(call), 0, -2.2f);
-    g->p.yaw = g->face = 0;
+    // Step clear of the exit and leave a sight line to the host. The
+    // counters face the door. At a side bench, turn with the room.
+    float x = 0, z = -2.2f, turn = 0;
+    int host = visitHost(call);
+    if (host >= 0) {
+        const Site *at = &sites[host];
+        x = fabsf(at->x) < 1 ? -1.19f : copysignf(1.46f, at->x);
+        z = -1.30f;
+        // The traveler's head is left of center. Look a little past
+        // a host on the left. Leave floor space before the first toy.
+        if (at->x > 1)
+            turn = .40f;
+        else if (at->x < -1)
+            turn = -.08f;
+        switch (call) {
+        case CHIMNEY_HATS: x = -.62f; break;
+        case NEWT_NURSERY:
+        case TOY_HOUSE: x = .62f; break;
+        case CRUMB_BAKERY:
+        case THREE_BUCKETS: z = -1.45f; break;
+        case BOOK_BINDER: x = 2.24f; z = -1.97f; turn = -.14f; break;
+        case PAINT_HOUSE:
+        case COAT_SHOP: turn = -.46f; break;
+        case SOCK_MILL: x = -1.86f; z = -.83f; turn = -.48f; break;
+        }
+    }
+    enter(g, callArea(call), x, z);
+    g->p.yaw = g->face = turn;
     g->pitch = .05f;
     g->pin = pin;
     g->save |= first;

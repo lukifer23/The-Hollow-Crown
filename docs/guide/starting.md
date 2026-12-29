@@ -33,6 +33,14 @@ Click either stick. If you’re following an unfinished story, look for it at th
 
 Press **Start → L1**. Look for the pin above a town and the name below the map. **A** on **Follow pin** keeps the same destination. **X** lets you look around town. **B** returns to the world. **A** on **Pin this spot** picks a new destination. [See both maps](../gallery/paper.md).
 
+### Visiting a neighbor
+
+On the quest page press **Select → L2** and look for **Do come in**, **Nobody ever knocks** or **The door was open**. Each notice suggests one visit. Look under the letter for the town and a name. Walk closer to another house and check again if you fancy a different visit.
+
+Press **X** to follow or **A** for the map as well. Stop to help someone else along the way if you like. The pin remembers your first choice. **Visiting** means you’ve stepped in for a look. Walk up to the host and read the **A** prompt. Some doors take two knocks.
+
+Try a familiar chair again. It’s a good place to pick up a local clue. [See two mills and a bowl of chowder](../gallery/doorstep.md)
+
 <!-- retained text begins -->
 # A traveler's guide to Avarra
 

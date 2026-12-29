@@ -126,6 +126,25 @@ static void lessonTwo(void) {
     Save q = t.p;
     t = (Game){.p = beforeCrosswinds(), .opt = {.mode = 1}};
     t.p.post = t.p.warm = t.p.kinds = t.p.winds = t.p.peak = 0, t.p.hop = q.hop, t.p.flags |= COMPANION, t.p.resting = 0, t.p.area = FIELD, t.p.riding = 0;
+    // Check each find, including a full pocket and a later successful try.
+    const Save startWalk = t.p;
+    const int finds[] = {STARBLOOM, COMB, TROUT, STARBLOOM, SKY_GLASS};
+    for (int i = 0; i < COUNT(finds); i++) {
+        int id = finds[i];
+        t.p = startWalk;
+        t.p.clock = 97 * ((i + 5 - t.p.xp % 5) % 5);
+        t.page = PLAY, t.moving = 1;
+        assert(changeStock(&t.p, id, 99 - stock(&t.p, id)));
+        t.hill.stroll = 60 * 70 - 1;
+        hillTick(&t);
+        assert(t.p.xp == startWalk.xp && !(t.p.hop & BROUGHT_ONE) && stock(&t.p, id) == 99);
+        assert(changeStock(&t.p, id, -1));
+        t.hill.stroll = 60 * 70 - 1;
+        hillTick(&t);
+        assert(t.p.xp == startWalk.xp + 5 && (t.p.hop & BROUGHT_ONE) && stock(&t.p, id) == 99);
+        assert(valid(&t.p));
+    }
+    t.p = startWalk;
     int gifts = 0, had = 0;
     for (int day = 0; day < 2; day++) {
         for (int i = 0; i < 60 * 200; i++) {

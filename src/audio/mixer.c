@@ -1,4 +1,5 @@
 #include "mixer.h"
+#include "sails.h"
 
 // Samples are immutable and linked once, including one zero guard per clip.
 // The host and target both use little-endian signed PCM.
@@ -518,6 +519,25 @@ static void effect(Mixer *m, const Game *g) {
 static bool country(int theme) {
     return theme == M_FIELDS || theme == M_WILD || theme == M_SALT || theme == M_RAIN || theme == M_SNOWDAY || theme == M_NIGHT || theme == M_ORCHARD || theme == M_FALLS || theme == M_PASS;
 }
+// A dry pawl on the windmill. Bellwater already has a wet wheel.
+// Remember only the last tooth heard nearby. Entering, leaving and
+// pausing must not play all the missed beats.
+static void windmillSound(Mixer *m, const Game *g) {
+    float gain = 0;
+    if (g->page == PLAY && g->p.area == WINDMERE) {
+        float x = g->p.x + 16, z = g->p.z - 21;
+        gain = .089f * clamp(1 - (x * x + z * z) / 324, 0, 1);
+    } else if (g->page == PLAY && g->p.area == MILL_ROOM)
+        gain = .054f;
+    int tooth = gain > .004f ? windTooth(g->poseTime) : 0;
+    if (m->millTooth && tooth == m->millTooth + 1 && !g->sound) {
+        fx(m, S_WOOD, tooth & 1 ? 52 : 59, gain);
+        if ((g->p.parlors & MOUSE_WOKEN) && !(tooth & 3))
+            fx(m, S_SHAKER, 57, gain * .53f);
+    }
+    m->millTooth = tooth;
+}
+
 void mixGame(Mixer *m, const Game *g) {
     int before = m->playing;
     m->scene = listenTo(g);
@@ -536,6 +556,7 @@ void mixGame(Mixer *m, const Game *g) {
             fx(m,S_BELL,foot?78:81,.049f*bridle);
     }
     m->hoof=foot;
+    windmillSound(m, g);
     if (g->page == PLAY && g->cart.active) {
         int revolution = (int)(g->cart.distance / (2 * PI * .381f));
         if (m->axle != revolution && g->cart.speed > .01f) {

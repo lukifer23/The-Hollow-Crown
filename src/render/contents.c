@@ -1,3 +1,4 @@
+#include "conversations.h"
 #include "recap.h"
 #include "interface.h"
 
@@ -372,6 +373,22 @@ void recapPanel(const Game *g) {
 // side of the word in the middle, and three lines for the letter.
 bool proofNotices(const Save *p) {
     bool ok = true;
+    Save visitor = *p;
+    visitor.calls = visitor.visits = visitor.parlors = 0;
+    visitor.windows = 15;
+    for (int i = 0; i < FIRST_LAKE; ++i) {
+        const Site *door = &sites[callDoor(i)];
+        visitor.area = door->area;
+        visitor.x = door->x;
+        visitor.z = door->z;
+        int side = i < FIRST_VISIT ? SIDE_CALLS : i < FIRST_PARLOR ? SIDE_VISITS : SIDE_PARLORS;
+        const char *line = noticeAction(&visitor, side);
+        if (sideArea(&visitor, side) != callArea(i) || textWidth(line, 0) > 546 ||
+            textWidth(sites[visitHost(i)].name, 0) > 310) {
+            fprintf(stderr, "Check the direction for %s (%d)\n", line, textWidth(line, 0));
+            ok = false;
+        }
+    }
     for (int id = 0; id < QUEST_COUNT + SIDE_NOTICES; ++id) {
         int k = id - QUEST_COUNT;
         const SideNotice *side = sideNotice(k);

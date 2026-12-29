@@ -6,15 +6,8 @@
 // sixtieth of a second. None of them can be lost, and none of them is a race.
 static const unsigned finish[FAR_CALLS] = {TOAST_GOLDEN, WOOL_WOUND, BUBBLES_DONE, 0, NEWTS_TUCKED, BOOKS_SORTED, PORTRAIT_DONE, TOYS_MET, 0};
 
-// The first one with anything left to do.
-int nextVisit(const Save *p) {
-    int here = callOf(p->area) - FIRST_VISIT;
-    if ((unsigned)here < FAR_CALLS && (finish[here] & ~p->visits))
-        return FIRST_VISIT + here;
-    for (int i = 0; i < FAR_CALLS; i++)
-        if (!sawCall(p, FIRST_VISIT + i) || (finish[i] & ~p->visits))
-            return FIRST_VISIT + i;
-    return FIRST_VISIT;
+bool farVisitDue(const Save *p, int call) {
+    return !sawCall(p, call) || (finish[call - FIRST_VISIT] & ~p->visits);
 }
 bool visitsAllDone(const Save *p) {
     enum { SHARES = TOAST_SHARE * 3 | QUIET_SHARE * 3 | COCOA_SHARE * 3 };

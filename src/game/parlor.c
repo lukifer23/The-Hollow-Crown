@@ -16,19 +16,6 @@ bool parlorsAllDone(const Save *p) {
             return false;
     return true;
 }
-static bool parlorNear(const Save *p, int k) {
-    return parlorOpen(p, k) && (sites[parlorDoor(k)].area == FIELD || beenTo(p, farStopOf(sites[parlorDoor(k)].area)));
-}
-// The first one anybody can get to that has something left to do. -1 is a wait.
-int nextParlor(const Save *p) {
-    int here = callOf(p->area) - FIRST_PARLOR;
-    if ((unsigned)here < PARLORS && !parlorDone(p, here) && parlorNear(p, here))
-        return here;
-    for (int k = 0; k < PARLORS; k++)
-        if (!parlorDone(p, k) && parlorNear(p, k))
-            return k;
-    return -1;
-}
 bool validParlors(const Save *p) {
     unsigned k = p->parlors;
     int book = k / STORY_SHELF, here = callOf(p->area) < EVERY_CALL ? callOf(p->area) - FIRST_PARLOR : -1;
@@ -243,7 +230,7 @@ static const char *bigLute(Game *g) {
 }
 static void lutesTick(Game *g) {
     static const int hum[] = {TONE_LOW, TONE_LOW, TONE_MIDDLE, TONE_HIGH, TONE_TOP};
-    static const char *const says[] = {"Cold", "Cool", "Warm", "Hot!", ""};
+    static const char *const says[] = {"Lost peg   /   Cold", "Lost peg   /   Cool", "Lost peg   /   Warm", "Lost peg   /   Hot!", ""};
     Call *c = &g->call;
     if (!c->jar)
         return;
@@ -260,11 +247,15 @@ static void lutesTick(Game *g) {
         speakUp(g, FRET, "Tink! There it is, under your foot! In it goes, and every lute in the room plays the same warm chord. You get 20 coins, and goose bumps.");
         return;
     }
+    int previous = c->clock ? c->played : near;
     if (near != c->played || !c->clock) {
         c->played = near;
         c->clock = 1;
         g->sound = hum[near];
-        note(g, says[near]);
+        // Let the doorway announce itself before the first tuning note.
+        // Always show a change of distance, even with sound switched off.
+        if (!g->notice || strcmp(g->msg, places[LUTE_ROOM].name) || near != previous)
+            note(g, says[near]);
     } else if (++c->clock > 100 - 20 * near)
         c->clock = 0;
 }

@@ -267,10 +267,58 @@ int nextChair(const Save *p) {
     }
     return far;
 }
+// The first inscription is permanent. On a return, listen to this
+// particular street. These are observations, never another daily reward.
+static const char *streetSounds(const Save *p, int k) {
+    static const char *const daylight[CHAIRS] = {
+        "Three buns and six cups on the green. Bettany knows just how many times a bun will break. Health, stamina and mana restored.",
+        "The apple crate smells of hay. From the white mill, a long, soft snore. Best ask Barley. Health, stamina and mana restored.",
+        "Round you go. A waterfall, a mill, a washing line. How can there be so many odd socks? Health, stamina and mana restored.",
+        "Two bowls on a sign. You can smell Brim's chowder all the way down to the boats. Health, stamina and mana restored.",
+        "The sledge has a note from Yara. 'Mind the hole in the ice. Unless you've brought a rod.' Health, stamina and mana restored.",
+        "Somewhere in the branches a bell rings. Three more answer. Twill must be testing the ropes. Health, stamina and mana restored.",
+        "A drop of soup plops off the ladle. The chalk owl on the barrel looks briefly disappointed. Health, stamina and mana restored.",
+        "Tar, rope and fresh shavings. Someone's mended the little ferry seat with a very big nail. Health, stamina and mana restored.",
+        "A tap of iron. A second tap. The third one is you, tapping your boots on the brick. Health, stamina and mana restored.",
+        "A ripple on the little lake. They say the fish here can hear a pin drop. Try a quiet cast. Health, stamina and mana restored.",
+        "A bright spot jumps from the green glass to your hand. Out past the fishing spot, a ripple. Health, stamina and mana restored.",
+        "A small warm thumbprint of chocolate on the yellow paint. You can smell Fudge's shop from here. Health, stamina and mana restored."};
+    static const char *const evening[CHAIRS] = {
+        "You sit down for a bit. Nobody wants anything. It's lovely. Health, stamina and mana restored.",
+        "Apple pips knock about in a corner of the crate. Like a very small set of hooves. Health, stamina and mana restored.",
+        "Close your eyes. Follow the sound of the water. You know just when the wheel will come round. Health, stamina and mana restored.",
+        "A rope taps against the mast of a boat. You tap back. The two of you keep very good time. Health, stamina and mana restored.",
+        "You count your toes through the knitting. Warm, all ten. The tiny sledge has earned its rest. Health, stamina and mana restored.",
+        "A branch settles against the stump. The whole town creaks a little, the way a house does. Health, stamina and mana restored.",
+        "The owl on the barrel is on duty. For once in your life you can shut both eyes. Health, stamina and mana restored.",
+        "Water laps under the boards. The ferry seat sways. For a moment you could swear you were moving. Health, stamina and mana restored.",
+        "The iron chair is warm long after the working day. You find a little boot print in the ash. Health, stamina and mana restored.",
+        "A soft snore from somewhere under a cushion. You move over, just in case. Health, stamina and mana restored.",
+        "The green glass has gone dark. You can hear pebbles rolling out and back with the water. Health, stamina and mana restored.",
+        "Posy's yellow chair has a little moon on it. Someone's taken one bite out of the pear. Health, stamina and mana restored."};
+    Weather w = weatherAt(p);
+    if (k == 1 && (p->parlors & MOUSE_WOKEN))
+        return "The sack goes up. The sack comes down. Nobody in it snores. Health, stamina and mana restored.";
+    if (k == 2 && (p->parlors & SOCKS_PAIRED))
+        return "The wheel turns you past Tumble's washing. Three pairs and not a single spare. Health, stamina and mana restored.";
+    if (k == 4 && w.snow > .25f)
+        return "You shake the snow off the seat. A little more falls on your nose. Yara hasn't knitted a cover for that. Health, stamina and mana restored.";
+    if (k == 10 && w.fog > .25f)
+        return "The sea has vanished. Your ears say it's still there. The green glass is wet with mist. Health, stamina and mana restored.";
+    if (w.rain > .25f) {
+        switch (k) {
+        case 0: return "Drops ring in six cups on the green. One plays a rather flat note. Health, stamina and mana restored.";
+        case 1: return "Rain drums on the apples. You tuck the blanket under your chin. It smells of wet pony. Health, stamina and mana restored.";
+        case 2: return "The river's in a hurry. The wheel gives you a slow turn all the same. Health, stamina and mana restored.";
+        case 3: return "Snug in your half of a boat, you listen to the rain on the hull. Health, stamina and mana restored.";
+        case 5: return "The leaves make a fine roof. One fat drop finds the gap, and then your ear. Health, stamina and mana restored.";
+        case 11: return "Rain on the yellow paint. All those years they waited for the sound. You sit and listen. Health, stamina and mana restored.";
+        }
+    }
+    return w.sun > .3f ? daylight[k] : evening[k];
+}
+
 const char *chairVisit(Game *g, int site) {
-    static const char *const again[] = {"You sit down for a bit. Nobody wants anything. It's lovely. Health, stamina and mana restored.",
-                                        "You sit down. Somebody going past says hello, as if you'd always been there. Health, stamina and mana restored.",
-                                        "You sit down and count your toes. All there. Health, stamina and mana restored."};
     Save *p = &g->p;
     int k = site - VISITOR_CHAIR;
     p->hp = 100;
@@ -287,7 +335,7 @@ const char *chairVisit(Game *g, int site) {
                       : "A knitting bag hangs by the watch lamp. Two rows in the dark wool, two in the light. Health, stamina and mana restored.";
     }
     if (chairTried(p, k))
-        return again[(p->sunrises + k) % COUNT(again)];
+        return streetSounds(p, k);
     hear(p, CHAIR_BIT + k);
     gainExperience(p, 10);
     g->save = 1;

@@ -1,12 +1,12 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.79 · The World Remembers](archive/releases/1.79.md). Long-Road-1.79.tar.gz. 93 stories, 171 packaged journeys. [Emberfall and the Snug](gallery/hearth.md) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
+**Released** [1.80 · The Living Kingdom](archive/releases/1.80.md). Long-Road-1.80.tar.gz. 93 stories, 171 packaged journeys. [Who’s at the door?](gallery/doorstep.md) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
 
 **Finish line** [Living Roads](roadmap/living-roads.md) ends at the breakfast table. [The Final Forging](roadmap/forging.md) finishes the existing game for 2.0. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
-**Next** [1.80 · The Living Kingdom](roadmap/forging.md#acceptance-register). Regional work, voices, activity, buildings and sound.
+**Next** [1.81 · The Living Kingdom](roadmap/forging.md#acceptance-register). A walk without a quest.
 
-**Start here** Compare the [settlements](architecture/ledger.md) by day, night, storm, festival and absence. Check who travels, returns, sells, talks and gives directions. Keep essential speakers available and preserve the signed challenge at Tooth Gate for 1.81.
+**Start here** Walk both ways to [Tooth Gate](guide/wheel.md#the-tooth-gate) with and without a companion. Check cover, Hook’s turn, Wattle’s response, the handoff and the quiet way home. Compare wildlife, shelter and long empty stretches outside the village.
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

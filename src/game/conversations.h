@@ -4,6 +4,11 @@
 uint32_t contactMask(unsigned id);
 bool validConversations(const Save *p);
 
+// Unfinished invitations on the local noticeboard.
+int visitHost(int call);
+bool farVisitDue(const Save *p, int call);
+bool visitAvailable(const Save *p, int call);
+
 // IDs live in the book. The UI holds only a transient row while the game is paused.
 enum { TABLE_DUCK = 1, TABLE_DOOR = 2 };
 typedef struct {
