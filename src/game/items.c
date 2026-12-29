@@ -135,7 +135,14 @@ void consume(Game *g, int id) {
     if (!it || !edible(id))
         return;
     if (!stock(p, id)) {
-        note(g, "None packed. Try the inn kitchen.");
+        if (inPantry(p, id)) {
+            char hint[70];
+            const char *where = recipeSource(g, id) == CLASS_PANTRY ? "at school" : "in your pantry";
+            snprintf(hint, sizeof hint, "%s %s   x %d", it->name, where, inPantry(p, id));
+            note(g, hint);
+        } else
+            note(g, id == BELL_SOUP ? "Bell soup? See Pollard in the Drowned March." :
+                                      "None packed. Try the inn kitchen.");
         return;
     }
     int health = id == SUN_TEA ? teaHealing(p) : it->health;
@@ -151,17 +158,12 @@ void consume(Game *g, int id) {
     }
     if (!changeStock(p, id, -1))
         return;
-    char message[90];
-    if (quilt && h == p->hp)
-        snprintf(message, sizeof message, "Sun tea    /    Stamina and mana full");
-    else if (quilt)
-        snprintf(message, sizeof message, "Sun tea   +%d health   Stamina and mana full",
-                 h - p->hp);
-    else if (id == NECTAR)
-        snprintf(message, sizeof message, "Honey cordial   Mana replenished");
-    else
-        snprintf(message, sizeof message, "%s   +%d health%s", it->name, h - p->hp,
-                 it->energy ? "   Stamina full" : "");
+    char message[90], healing[24] = "";
+    if (h > p->hp)
+        snprintf(healing, sizeof healing, "  +%d health", h - p->hp);
+    const char *rest = energy <= g->energy ? "" : energy >= 100 ? "  Stamina full" : "  +30 stamina";
+    const char *spell = mana <= g->mana ? "" : mana >= 100 ? "  Mana full" : "  +50 mana";
+    snprintf(message, sizeof message, "%s%s%s%s", it->name, healing, rest, spell);
     note(g, message);
     p->hp = h;
     g->energy = energy;
@@ -285,7 +287,70 @@ const char *tradeProblem(const Save *p, int shop, int row) {
     Save copy = *p;
     return exchange(&copy, shop, row);
 }
+bool showIngredients(const Save *p, const Deal *d) {
+    return d->needs[0].count && !improved(p, d->improve) && !(d->make && p->maul);
+}
+
+// The counter cannot spend pantry goods. Offer to fetch a stored item
+// before marking an unpicked supply, or Vico if our valley is picked clean.
+int recipeSource(const Game *g, int id) {
+    const Save *p = &g->p;
+    if (inPantry(p, id)) {
+        if ((p->lark & EIGHTH_LIGHT) && (!(p->flags & DEED) || p->area == SCHOOLROOM) &&
+            siteStands(g, CLASS_PANTRY))
+            return CLASS_PANTRY;
+        if ((p->flags & DEED) && siteStands(g, STORE))
+            return STORE;
+    }
+    if (id == TROUT || id == HUSHFIN_FISH || id == STAIR_EEL) {
+        int water = id == TROUT ? FISH : id == HUSHFIN_FISH ? QUAY_LINE : STEP_LINE;
+        return siteStands(g, water) ? water : -1;
+    }
+    if (id == STARBLOOM) {
+        for (int i = HERB1; i <= HERB4; i++)
+            if (siteStands(g, i))
+                return i;
+    } else if (id == COMB || id == SKY_GLASS) {
+        for (int i = 0; i < nforage; i++)
+            if (forage[i].item == id && sites[forage[i].site].area == FIELD && siteStands(g, forage[i].site))
+                return forage[i].site;
+    } else
+        return -1;
+    return siteStands(g, TRADER) ? TRADER : -1;
+}
+static void readRecipe(Game *g, unsigned h) {
+    const Stall *s = stalls + g->shop;
+    if ((h & (B | X | START | SELECT)) || (unsigned)g->row >= (unsigned)s->count) {
+        g->shopNeeds = 0;
+        g->notice = 0;
+        return;
+    }
+    const Deal *d = s->deals + g->row;
+    if (h & (UP | DOWN)) {
+        if (d->needs[1].count) {
+            g->shopNeeds = 3 - g->shopNeeds;
+            g->sound = UI;
+        }
+        return;
+    }
+    if (!(h & A))
+        return;
+    Cost c = d->needs[g->shopNeeds - 1];
+    int target = recipeSource(g, c.item);
+    if (target < 0 || stock(&g->p, c.item) >= c.count)
+        return;
+    followSpot(g, target);
+    g->page = PLAY;
+    g->shopNeeds = 0;
+    g->row = 0;
+    g->campKitchen = false;
+    g->sound = CHIME;
+    note(g, target == STORE ? "Pick it up from the pantry." :
+            target == CLASS_PANTRY ? "Use the parcel cupboard at Willowwood School." :
+            target == TRADER ? "Find Vico at the market." : "Follow the needle for supplies.");
+}
 void openShop(Game *g, int shop) {
+    g->shopNeeds = 0;
     g->page = SHOP;
     g->campKitchen = false;
     g->shop = shop;
@@ -294,6 +359,21 @@ void openShop(Game *g, int shop) {
 }
 void trading(Game *g, Cmd c) {
     int h = c.hit;
+    if (g->shopNeeds) {
+        readRecipe(g, h);
+        return;
+    }
+    if ((h & X) && !(h & (B | START | SELECT)) && (unsigned)g->shop < SHOP_COUNT &&
+        g->shop != BUY && g->shop != SELL && (unsigned)g->row < (unsigned)stalls[g->shop].count) {
+        const Deal *d = stalls[g->shop].deals + g->row;
+        if (showIngredients(&g->p, d)) {
+            // A combined press must never buy or pin anything.
+            g->shopNeeds = d->needs[1].count && stock(&g->p, d->needs[0].item) >= d->needs[0].count ? 2 : 1;
+            g->notice = 0;
+            g->sound = RUSTLE;
+        }
+        return;
+    }
     if (h & B) {
         g->page = g->campKitchen ? SUPPLIES : PLAY;
         g->row = g->campKitchen ? g->oldRow : 0;

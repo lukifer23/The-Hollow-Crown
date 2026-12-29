@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.89 · The Craftsman’s Review** | [One bloom short](gallery/cupboard.md) · Mix from the pantry, find a missing ingredient and see what a fitting will leave in your purse. Keep a gift when the bag is full. Moving the cursor cancels a long press on the traveler screen. |
 | **1.88 · The Craftsman’s Review** | [The price of a room](gallery/purse.md) · Compare eight businesses, find the unfinished repairs and go back for the last coin. [Checks](archive/releases/1.88.md) |
 | **1.87 · The Hero’s Journey** | [A note through the dark](gallery/note.md) · Turn over a Watchfire memory, ring a crystal at a distance and keep your guide on Another Dawn. [Checks](archive/releases/1.87.md) |
 | **1.86 · The Hero’s Journey** | [The turning shell](gallery/whorl.md) · Read the current at the millrace. Stop a second rush. Spot an attack from the edge of the screen. [Checks](archive/releases/1.86.md) |

@@ -62,6 +62,11 @@ static void smithing(void) {
     press(UP);
     assert(g.page == SHOP && g.row == 3);
     mark("ingredients");
+    press(X);
+    assert(g.shopNeeds && g.p.glass == 2 && g.p.honey);
+    mark("beforeCasting");
+    press(B);
+    assert(g.page == SHOP && !g.p.maul && g.row == 3);
     waitTicks(37);
     press(A);
     assert(g.p.maul && g.p.weapon == MAUL && !g.p.glass && !g.p.honey);

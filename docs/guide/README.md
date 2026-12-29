@@ -182,6 +182,7 @@
 
 * [The Muddy Show](pastimes.md#the-muddy-show)
 * [Gone Fishing](pastimes.md#gone-fishing)
+* [Cooking from the pantry and finding materials](ingredients.md)
 * [Something in the Pot](pastimes.md#something-in-the-pot)
 * [The Book of Everybody](pastimes.md#the-book-of-everybody)
 

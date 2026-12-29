@@ -283,8 +283,8 @@ bool trackSiteOpen(const Save *p, int site) {
         return p->tracks & READ_STAIR;
     if (site == DOTS_LOG)
         return p->hold & OWL_BADGE;
-    if (site == QUAY_LINE)
-        return p->march & ROW_SET;
+    if (site == QUAY_LINE || site == STEP_LINE)
+        return waterReached(p, site == QUAY_LINE ? QUAY_WATER : STEP_WATER);
     return true;
 }
 

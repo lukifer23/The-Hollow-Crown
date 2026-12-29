@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [One bloom short](gallery/cupboard.md) | A second jar, a wild hive, three uses for sky glass and the goose in charge. |
 | [The price of a room](gallery/purse.md) | The keys, the hearth, the garden and a fish that can only turn left. |
 | [A note through the dark](gallery/note.md) | Four keepsakes, a Bell that lends a hand in the dark and a new morning. |
 | [The turning shell](gallery/whorl.md) | A fleet of paper, two chances to cool Whorl and a warning from the hedge. |

@@ -167,7 +167,9 @@ static void question(const Game *g) {
     for (int i = 0; i < n; i++) {
         int y = (erase ? 262 : 258) + i * (erase ? 42 : 40);
         bool last = i == n - 1;
-        choice(CARD_X + 14, y, w, g->row == i, words[!erase][i]);
+        bool release = last && g->row == i && !s->armed;
+        choice(CARD_X + 14, y, w, g->row == i,
+               release ? "Let go of A first" : words[!erase][i]);
         if (last && s->hold) {
             rect(CARD_X + 14, y + 26, w, 4, 0x536075, 255);
             rect(CARD_X + 14, y + 26, w * s->hold / ERASE_TICKS, 4, RUST, 255);
@@ -212,7 +214,8 @@ static void dawnPage(const Game *g) {
         else
             y = paragraph("You can change how you look first.", 34, y + 14, 360, MUTED);
         choice(34, 316, 360, !g->row, "Not yet");
-        choice(34, 358, 360, g->row, "Hold A to set off");
+        choice(34, 358, 360, g->row,
+               g->row && !s->armed ? "Let go of A first" : "Hold A to set off");
         if (s->hold) {
             rect(34, 384, 360, 4, 0x536075, 255);
             rect(34, 384, 360 * s->hold / ERASE_TICKS, 4, GOLD, 255);

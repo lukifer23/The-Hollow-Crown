@@ -154,8 +154,8 @@ static void ordering(const Game *g) {
               reach + stringExtra(limb));
         label(50, 265, 0, CREAM, "%s", limbWords(limb));
     } else {
-        paragraph(remove ? "Take the light off your arrows. You keep the glass and all the magic "
-                           "you've learned."
+        paragraph(remove ? "Take the light off your arrows. The glass stays in the socket. "
+                           "Switch Glow back on here for free."
                          : "Full shot from five steps away. Leave light and stop nearby small "
                            "attackers mid-swing. Six seconds to recharge.",
                   50, 193, 533, CREAM);
@@ -165,12 +165,24 @@ static void ordering(const Game *g) {
           purchased ? "Free to change"
           : glass   ? "Costs one glass once"
                     : "One glass and 8 coins once");
-    const char *tip = b->until && b->note == WORK_DONE ? "Fitted. Try it in the west yard."
-                      : trouble                        ? trouble
-                      : b->mode == BENCH_PAY           ? "Ready to make this change?"
-                      : purchased                      ? "Try it. Change it back any time."
-                                                       : "One payment. Keep the parts.";
-    label(-320, 355, 0, trouble && b->note != WORK_DONE ? RUST : TEAL, "%s", tip);
+    bool fitted = b->until && b->note == WORK_DONE;
+    bool missing = !purchased && !stock(p, SKY_GLASS) && (p->flags & ARMED) &&
+                   (glass ? (p->school & PAN_LESSON) != 0 : limb != old);
+    if (fitted)
+        label(-320, 355, 0, TEAL, "Fitted. Try it in the west yard.");
+    else if (missing)
+        label(-320, 355, 0, RUST, "%s",
+              !inPantry(p, SKY_GLASS) ? "Mine sky glass or buy it from Vico."
+              : recipeSource(g, SKY_GLASS) == CLASS_PANTRY ? "Fetch sky glass from Willowwood School."
+                                                          : "Fetch sky glass from your pantry.");
+    else if (trouble)
+        label(-320, 355, 0, RUST, "%s", trouble);
+    else if (!purchased && b->mode == BENCH_PAY)
+        label(-320, 355, 0, TEAL, "Afterwards    %d sky glass    %d coins",
+              stock(p, SKY_GLASS) - 1, p->gold - (glass ? 0 : LIMB_COST));
+    else
+        label(-320, 355, 0, TEAL, "%s", purchased ? "Try it. Change it back any time."
+                                                 : "One payment. Keep the parts.");
     keys(b->mode == BENCH_PAY ? "A    Confirm       B    Cancel"
                               : "Left / Right    X   Try    A   Review    B   Back");
 }

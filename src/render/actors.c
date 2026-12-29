@@ -838,7 +838,11 @@ void scene(Game *g) {
                 taper(x, y + 1.12f, z, .42, 0, .317f, 7, 0x794729);
                 if (!(p.harvest & f->bit)) {
                     sparkle((V){x, y + .68f, z}, t, .64f, 0xffbd50);
-                    diamond(x, y + 1.39f + .089f * sinf(t * 3), z, 0xffea92);
+                    // When following a hive, keep its glint above the traveler's head.
+                    float top = 1.39f;
+                    if (spotPin(g) == i || (!g->pin && g->arrived == i + 1 && g->target == i))
+                        top += 1.02f * clamp(3.3f - dist(p.x - x, p.z - z), 0, 1);
+                    diamond(x, y + top + .089f * sinf(t * 3), z, 0xffea92);
                 }
             } else {
                 taper(x, y - .11, z, .63, .36, .42, 7, 0x5f5769);

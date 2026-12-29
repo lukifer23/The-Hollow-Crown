@@ -273,15 +273,21 @@ static void bindPage(const Game *g) {
     label(48, 100, 0, CREAM, "Now    /    %s", handName(was));
     paragraph(was < 0 ? "No magic in this guard." : bindingWords(k, was), 48, 135, 539, MUTED);
     label(48, 209, 0, GOLD, "Proposed    /    %s", handName(h));
-    paragraph(h < 0 ? "Take off the binding. Keep the glass for later." : bindingWords(k, h), 48, 245, 536,
+    paragraph(h < 0 ? "Clear the magic. The glass stays in your guard." : bindingWords(k, h), 48, 245, 536,
               CREAM);
     bool free = k & HAS_CUFF;
     bool can = free || stock(&g->p, SKY_GLASS) > 0;
-    paragraph(
-        free  ? "Free. This replaces the old binding. Change it here any time."
-        : can ? "Spend one sky glass. The setting stays yours. Change the binding here for free."
-              : "Need one sky glass. Try Frost on the pipe in Emberfall. Then reach in with A.",
-        48, 327, 540, !can ? RUST : TEAL);
+    if (can && !free) {
+        label(48, 327, 0, TEAL, "Sky glass in pack    %d now    %d after",
+              stock(&g->p, SKY_GLASS), stock(&g->p, SKY_GLASS) - 1);
+        label(48, 357, 0, TEAL, "Change or clear the magic here for free.");
+    } else {
+        paragraph(free ? "Free. Change the binding here any time."
+                  : recipeSource(g, SKY_GLASS) == CLASS_PANTRY ? "Bring one sky glass from the cupboard in Willowwood School."
+                  : inPantry(&g->p, SKY_GLASS) ? "You have sky glass in your pantry. Bring one piece."
+                  : "Need one sky glass. Try Frost on the pipe in Emberfall. Then reach in with A.",
+                  48, 327, 540, !can ? RUST : TEAL);
+    }
     keys(!can   ? "B   Back"
          : free ? "A   Change binding      B   Cancel"
                 : "A   Spend one sky glass      B   Cancel");

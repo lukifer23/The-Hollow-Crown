@@ -12,6 +12,10 @@
 
 A manual request for lights can draw one companion's attention to a nearby, unobstructed step. [Reed or Cinder](../../src/game/friends.c) take precedence over [Sasha](../../src/game/pets.c). Use live sightlines during a pause on foot. No path search, extra saved state, automatic movement or dependence on a rendered frame.
 
+## Asking for an ingredient
+
+[Read the selected requirement](../../src/game/items.c) in place. Only an explicit A on a missing good with a live source may set the site pin. Keep the chosen story, end the transaction and make no payment. Prefer available stored supplies. School and cottage consult one stock. Check the catch, the two crossings, each flower and each Field forage site with siteStands before offering a pin. Vico is a fallback for the three valley materials. A successful pin follows ordinary doorway and save rules.
+
 ## A repair inside an area
 
 [Money](../../src/game/money.c) starts with a pure quote. The five recipes use distinct goods. Copy the traveler once per estimate, charge for keys if needed and pick the cheapest unpaid jobs until the door can open. Goods count only in the pack estimate. Once open, compare a single next job. Preview and selection do not change a pin. Only A calls followSpot.

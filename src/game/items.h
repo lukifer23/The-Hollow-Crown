@@ -41,6 +41,8 @@ extern const int ngoods;
 enum { VALLEY_GOODS = 7, LIST_ROWS = 7 };
 int bagRows(const Save *p);
 int stallRows(const Save *p, int shop);
+bool showIngredients(const Save *p, const Deal *d);
+int recipeSource(const Game *g, int id);
 static inline int listTop(int row) {
     return row < LIST_ROWS ? 0 : row - LIST_ROWS + 1;
 }

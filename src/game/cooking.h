@@ -24,6 +24,7 @@ enum { STILL_RAW, A_DISH, AN_OLD_FRIEND, SLUDGE }; // An old friend is tea, cord
 typedef struct {
     int from, row, page; // Where to go back to, and whether it's the pot or the book
     int in[IN_THE_POT], count;
+    unsigned pantry; // Bit per spoonful. No charge until the dish is eaten, sent or packed.
     int came, which; // What it turned into
     int stirred;     // Ticks since. Only for looking at.
 } CookingPot;

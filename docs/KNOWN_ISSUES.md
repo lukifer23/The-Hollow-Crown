@@ -12,6 +12,10 @@
 
 High • reproduced in automation, [corrected for 1.67](archive/releases/1.67.md#ivi-and-the-copied-notice). On earlier versions, asking about the biggest track using only a copied notice could prevent a save until another sign supplied the evidence. If a save fails, stay in play, find a track for An Ear to the Ground and confirm a successful save before leaving. Retain both banks. No corresponding player report.
 
+## Small screen review
+
+Medium • reproduced in 640 × 480 desktop captures. On the Moves page the Glow instruction loses both ends. Three coat directions run past the mirror. The Nightwarden outcome meets the page number in the quest list. In the gardening book, advice runs over the following crops. Check the corrected layout and all other lessons, ranks and long outcomes during 1.90.
+
 ## Open travel reports
 
 The [unaided return walk](PLAYTESTING.md#finding-the-way) is still open, including the first clues for Reed and Andarna. The fixes below cover specific reproductions. A passing recording cannot identify the original wrong turn.
@@ -115,6 +119,8 @@ These are development corrections. Keep the field reports above open for an inde
 | Medium · 1.44b | Full Odyssey on the original, dialogue frame 93,896. | A save took 206 ms, including 197 ms in directory sync. Preserve durable order and investigate pauses over 100 ms. | [One of 2,374](archive/releases/1.44b.md#the-whole-road). Compare the same card and input before changing the writer. |
 | Medium · 1.44b | Cross the Drowned March on Odyssey around frame 174,300. | [33 in a row](archive/releases/1.44b.md#the-whole-road) on the original, [21 on the second](archive/releases/1.52.md#the-whole-journey). | [Ground print fix](PERFORMANCE.md#the-march-crossing) reduced the matched 21 to one on the second. Verify on the original when available. |
 | Medium · 1.44–1.44b | Confirm Windmere after Emberfall on Millrace or Osier on Odyssey. | Four [1.44 arrivals](archive/releases/1.44.md#arriving-in-windmere) exceeded 110 ms on the original. Keep a complete first frame and shorten the delay. | [1.44b](archive/releases/1.44b.md#where-time-went) kept Windmere ready twice on Millrace, 31.47 and 32.7 ms. The short Odyssey took 116.4 ms. The [full journey](archive/releases/1.44b.md#the-whole-road) kept Windmere ready, 28.895 ms. Check cold packing costs. |
+| Critical · confirmed in 1.88 | Pressing A and a direction together on a removal screen and keeping A down could permanently remove a set-aside traveler. | [Require release and a fresh press](archive/releases/1.89.md#before-leaving-home). Reproduced with disposable travelers. On older editions, avoid X on the traveler list until you update. |
+| Medium · 1.89 | A full bag could waste a sunroom gift. A stale cast could bypass the check for an open crossing if given an obsolete target. | [Leave the gift and check both banks of the river](archive/releases/1.89.md#home-and-away). Ordinary terrain normally kept the landing out of reach. |
 | High · 1.88 | A full purse lost part of a first fish or club award. Continue could forget the exact inn repair. | [Keep the outstanding coins and the chosen job](archive/releases/1.88.md). Older saves have no record of lost amounts. [Independent use open](PLAYTESTING.md#before-buying-the-inn). |
 | Medium · 1.87 | Bright ground blinked out under a still vulnerable dimling. Another Dawn forgot the traveler’s choice of guide. | [Changed the last sparks and inherited the guide](archive/releases/1.87.md). Checked through expiry and a change of guide in the second slot. Unaided recognition in motion remains open. |
 | High · 1.86 | Lose track of a second attacker when pressed against the hedge. | [Widened the view and marked threats](gallery/whorl.md#beyond-the-nursery). Camera tests, a timed approach and four edges checked. Bodies can still overlap. Unaided use and readability during a turn remain open. |

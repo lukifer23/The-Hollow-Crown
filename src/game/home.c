@@ -19,6 +19,18 @@ int inPantry(const Save *p, int id) {
         return 0;
     }
 }
+// A spoonful in the big room never has to make a detour through a full pack.
+bool spendFromShelf(Save *p, int id) {
+    if (!homePot(p) || inPantry(p, id) <= 0)
+        return false;
+    switch (id) {
+#define SPEND(i, field) case i: p->field--; return true;
+        PANTRY_ITEMS(SPEND)
+#undef SPEND
+    default:
+        return false;
+    }
+}
 int transferStock(Save *p, int id, bool take, bool stack) {
     int packed = stock(p, id), home = inPantry(p, id);
     int available = take ? home : packed, space = 99 - (take ? packed : home);

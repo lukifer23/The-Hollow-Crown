@@ -17,7 +17,8 @@ def compare(route, names):
 
 
 compare("portrait", "twoEmptyHands beforeTheForge oakHandle firstBalance braced onGlass inThePool stayInReach firstBowHit bowPlease".split())
-compare("foundry", "theMaulNow takeTheWeight myTurn replySpent guardRemembered".split())
+compare("market", "whereItGrows wildComb onTheHive anotherBottle".split())
+compare("foundry", "beforeCasting theMaulNow takeTheWeight myTurn replySpent guardRemembered".split())
 compare("longroad", ())
 compare("crossing", "fastCross hartJump spur readyToDrop falling lowDive backFromDive".split())
 compare("ridge", "ledge lookDown overTower overBridge overRoofs southward landfall".split())
@@ -53,7 +54,7 @@ compare("owlhold", "oneLamp dumpling owlFace longHall darkWindow fourPotatoes bo
 compare("march", ("eastDoors marchFirst boatsLow boatStair nineteenCups quietYokes elevenRed upTheStreet "
                   "greatBell oakRunners lampOne cupGlow").split())
 compare("footprints", ("smallOwl prints toastMoth curtsey birdLens slipway holt otterLens quayFloat fishLens "
-                       "stepFloat").split())
+                       "stepFloat redStepFish").split())
 compare("wardens", "socks lampThere dryDock foundKevin kevinHome eastWolves".split())
 compare("keeper", ("choirFirst firstRaft riverWarden smallCup softBop breathing spareCoat thursdayAgain smallProudBell").split())
 compare("lowcrypt", ("lowDoor safeLamp sentinelSwing wispSpark lastHall anchorSwing stoodDown tideClasp alwaysHere tideBook").split())
@@ -64,7 +65,7 @@ compare("roadhouse", ("forSale hettie dustyRoom biscuit bram firstGuest fullHous
                       "frostNotes briarNotes woodNotes innMemory innNotes potNotes justTheKeys packedRepairs "
                       "whichJob workOutside sixPerDay lateGarden").split())
 compare("merchant", "ironTyres secondTeam ourStall".split())
-compare("potluck", "copperRange moneyPage saveForSweets".split())
+compare("potluck", "copperRange moneyPage saveForSweets saveOneBloom cookbook oneBloomShort oneFromHome".split())
 compare("gonefishing", "fathom wheelPerch fishTank fishBook".split())
 compare("riverjobs", "goodEvening foundSpoon spoonFollows spoonHome".split())
 compare("emberfall", ("warmDoor emberfall forgeLit standingBridge skySeam levelBridge breathingWall tooth workLine clinkerRoll hufferPuff "
@@ -83,7 +84,7 @@ compare("midwinter", "meetQuoits meetBodge aimHere mindYourThumb".split())
 compare("eightdoors", ("fromTheBakery theFourthWindow fromTheBindery tailByTheRoad helloWick theHiddenCity "
                        "whiteWindmill sockMill crumbBakery luteMaker raincoatRow bookbinder threeBuckets knockHouse "
                        "findBarley findTumble millDoor afterTheMouse flourLift sockDoor sixSocks").split())
-compare("muddyshow", "thinkingItOver backToSell whichButton aNewJudge lastOfSix".split())
+compare("muddyshow", "thinkingItOver backToSell whichButton theFlap theJudge aNewJudge lastOfSix".split())
 compare("opendoors", "sugarMouse lostProperty torsRoom tallasKitchen clockHouse sleepyPaw allSix whistleBack lostAndFound stillLooking askCobb cobbsChair".split())
 compare("roomtogrow", "newPaint windowBoxes".split())
 compare("newcomers", "juniper goose gooseCaught lullaby redFlag".split())
@@ -150,7 +151,7 @@ compare("footlights", ("aHelmetByTheLake theGlassHood aClearChannel theLowerTown
 
 compare("millrace", ("theGreenArch glassInTheMorning cressCounts theFirstBed jossAgain theSkater aBoatInTheTub watchTheWater hitThePiles aYardOfIce jossBoat redValve frostOnCopper sunInTheIce "
                      "polishedPans printsInFlour tucksClue theLastPip aBrownPip lightOnASeed appleSapling "
-                     "leafLikeAHand aMasterInPearl wakesForLettuce shineFromTheSide whenTheShellTurns "
+                     "leafLikeAHand thePriceOfGlass aMasterInPearl wakesForLettuce shineFromTheSide whenTheShellTurns "
                      "firstCurrent catchTheReturn aLongerTurn beforeTheSpring looseLettuce feedTheShoot cuttingsTake twoThousandHoles theBankAtDusk littleLunch").split())
 
 

@@ -354,6 +354,11 @@ void interact(Game *g, int i) {
             return;
     }
     if (i == QUAY_LINE || i == STEP_LINE) {
+        if (!trackSiteOpen(p, i)) {
+            note(g, i == QUAY_LINE ? "Set the row boats before fishing here."
+                                   : "Set the market boats before fishing here.");
+            return;
+        }
         castAt(g, i == QUAY_LINE ? QUAY_WATER : STEP_WATER);
         return;
     }
@@ -802,7 +807,8 @@ void interact(Game *g, int i) {
         p->catchWait = 0;
         if (p->crop)
             p->crop = 3601;
-        line = "Fresh light fills the valley. The starblooms have opened.";
+        line = p->crop ? "Fresh light fills the valley. The starblooms have opened."
+                       : "Fresh light fills the valley. There's a sparrow in the gutter, having a bath.";
         if (tuckedIn && roostGuest(p) != guest) {
             snprintf(echo, sizeof echo, "%s %s is at the door.", roostGoodMorning(guest), roostName(roostGuest(p)));
             line = echo;
@@ -855,7 +861,10 @@ void interact(Game *g, int i) {
             g->save = 1;
             line = "Three fresh starblooms!";
         } else
-            line = p->crop ? "Still growing, or your bag is full." : "Plant one starbloom here.";
+            line = p->crop == 3601 ? "All three are ready. Make room for three starblooms in your pack."
+                   : p->crop ? "Still growing. Come back in a minute, or sleep in the cottage."
+                   : p->storedHerbs ? "Bring one starbloom from your pantry and plant it here."
+                                    : "Plant one starbloom here.";
         break;
     case HERB1:
     case HERB2:

@@ -66,6 +66,10 @@ Try one invitation on a normal walk. Leave room for a more interesting idea.
 
 For a report, keep the build, broad starting point, first attempt, specific obstacle, help offered and whether they chose to move on. Separate curiosity from confusion. Track reproduction, related findings, correction, regression, device check and voluntary retest separately in [open reports](KNOWN_ISSUES.md#open-travel-reports). Leave unidentified cases open.
 
+## One bloom short
+
+“Can you make supper with something you left at home?” Let them choose the dish. Where do they look for a missing ingredient? If they change their mind, can they tell what’s still in the pot and what’s gone back? Leave the erase and recovery screens to synthetic tests.
+
 ## Before buying the inn
 
 “Can you find out what it would take to open this place?” Let them decide whether to spend anything. Do they distinguish the keys from opening, notice a use for something in the pack and find their chosen job again after a break? Separately, after a full purse, see if they can find where their coins went. Unaided answers still open.

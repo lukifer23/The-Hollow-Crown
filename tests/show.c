@@ -283,6 +283,8 @@ void muddyShowWalk(void) {
     press(A);
     assert(g.page == TALK && judges[judgeToday(&g.p)].likes == IS_SHINY);
     pauseSteps(40);
+    mark("theFlap");
+    pauseSteps(32);
     mark("theJudge");
     press(A);
     judgeWeek();

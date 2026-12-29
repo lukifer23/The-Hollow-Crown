@@ -196,7 +196,119 @@ static void refuse(unsigned bits, int area, bool deed) {
         fprintf(stderr, "%x in %d should not be possible\n", bits, area);
     assert(!validCottage(&p));
 }
+static void harvestAgain(void) {
+    static Game t;
+    Save p = settled, disk;
+    p.x = sites[GARDEN].x;
+    p.z = sites[GARDEN].z;
+    p.storedHerbs = 1;
+    resume(&t, p);
+    interact(&t, GARDEN);
+    assert(!t.p.crop && t.p.storedHerbs == 1 && strstr(t.msg, "pantry"));
+    p.herbs = 1;
+    resume(&t, p);
+    interact(&t, GARDEN);
+    assert(t.p.crop == 1 && !t.p.herbs && t.save && strstr(t.msg, "Planted"));
+    p = t.p;
+    resume(&t, p);
+    interact(&t, GARDEN);
+    assert(strstr(t.msg, "Still growing"));
+    p.area = HOME;
+    p.x = p.z = 0;
+    for (int planted = 0; planted <= 1; planted++) {
+        p.crop = planted;
+        assert(valid(&p));
+        resume(&t, p);
+        interact(&t, BED);
+        assert(t.p.crop == planted * 3601 && !!strstr(t.msg, "starblooms") == planted);
+    }
+    p = t.p;
+    p.area = FIELD;
+    p.x = sites[GARDEN].x;
+    p.z = sites[GARDEN].z;
+    for (int n = 99; n >= 96; --n) {
+        p.herbs = n;
+        resume(&t, p);
+        t.save = 0;
+        interact(&t, GARDEN);
+        if (n > 96)
+            assert(!t.save && t.p.crop == 3601 && t.p.herbs == n && strstr(t.msg, "Make room"));
+        else
+            assert(t.save && !t.p.crop && t.p.herbs == 99 && strstr(t.msg, "Three fresh"));
+        assert(writeSave(2, &t.p) && load(2, &disk) == SLOT_READY);
+        assert(disk.herbs == t.p.herbs && disk.crop == t.p.crop && disk.storedHerbs == 1);
+    }
+    puts("PASS empty and planted mornings, full harvest held and all three flowers together");
+}
+
+// Isolate the display from campaign dependencies. Only the ten
+// completion facts should select a hook. Never serialize these masks.
+static void loftHooks(void) {
+    static Game t;
+    const char *words[] = {"cog", "anchor", "twig", "thorn", "Copper",
+                           "rivet", "bead", "mirror", "strap", "icicle"};
+    assert(COUNT(words) == KEEPSAKES_UP);
+    for (int mask = 0; mask < (1 << KEEPSAKES_UP); mask++) {
+        t.drawing = (Drawing){0};
+        t.p = (Save){.area = COTTAGE_LOFT, .cottage = 1u << WORK_LOFT,
+                     .flags = mask & 1 ? BOSS : 0, .crypt = mask & 2 ? BEAT_UNDERTOW : 0,
+                     .briar = mask & 4 ? BEAT_OLD_HEDGE : 0, .court = mask & 8 ? BEAT_KING : 0,
+                     .inn = mask & 16 ? BEAT_COPPER : 0, .ember = mask & 32 ? BEAT_COLOSSUS : 0,
+                     .deep = mask & 64 ? BEAT_BIG_DIM : 0, .coast = mask & 128 ? BEAT_LOOKING : 0,
+                     .city = mask & 256 ? BEAT_ARMOR : 0, .table = mask & 512 ? BEAT_WINTER : 0};
+        assert(!onLoftShelf(&t.p, -1) && !onLoftShelf(&t.p, KEEPSAKES_UP));
+        if (!mask)
+            assert(strstr(cottageVisit(&t, ATTIC_SHELF), "nothing"));
+        for (int lap = 0; lap < 2; ++lap)
+            for (int k = 0; k < KEEPSAKES_UP; k++) {
+                bool earned = mask & (1 << k);
+                assert(onLoftShelf(&t.p, k) == earned);
+                if (earned) {
+                    const char *line = cottageVisit(&t, ATTIC_SHELF);
+                    assert(t.drawing.shown == k + 1 && strstr(line, words[k]) && strlen(line) <= 157);
+                }
+            }
+        assert(!t.save);
+    }
+    puts("PASS ten loft keepsakes, 1024 display combinations, two turns and no missing hooks");
+}
+
+static void fullPots(void) {
+    static Game t;
+    for (int k = 0; k < POTS; k++) {
+        Save p = settled, back;
+        p.area = SUNROOM;
+        p.z = -1.9f;
+        p.cottage = (1u << WORK_SUNROOM) | ((3u * POT_STAGE) << (2 * k));
+        p.herbs = p.honey = p.storedHerbs = p.storedHoney = 99;
+        p.gold = MAX_COINS;
+        unsigned bit = (unsigned)TENDED << k;
+        assert(valid(&p));
+        t = (Game){0};
+        resume(&t, p);
+        t.save = 0;
+        const char *first = cottageVisit(&t, SUN_POT + k);
+        assert(!(t.p.cottage & bit) && !t.save && strstr(first, "room"));
+        assert(writeSave(2, &t.p) && load(2, &back) == SLOT_READY && back.cottage == p.cottage);
+        if (k == 3)
+            back.gold--;
+        else
+            assert(changeStock(&back, k == 1 ? COMB : STARBLOOM, -1));
+        resume(&t, back);
+        assert(cottageVisit(&t, SUN_POT + k) && t.save && (t.p.cottage & bit));
+        assert(t.p.herbs == 99 && t.p.honey == 99 && t.p.gold == MAX_COINS);
+        assert(writeSave(2, &t.p) && load(2, &back) == SLOT_READY && (back.cottage & bit));
+        resume(&t, back);
+        assert(strstr(cottageVisit(&t, SUN_POT + k), "tomorrow"));
+        passTime(&t.p, DAY_TICKS);
+        assert(!(t.p.cottage & bit) && potStage(&t.p, k) == 3);
+    }
+    puts("PASS four mature plants, full pack and purse, retry, reload and a new morning");
+}
 void hillsideChecks(void) {
+    harvestAgain();
+    loftHooks();
+    fullPots();
     enum { ALL = (1 << COTTAGE_WORKS) - 1 };
     refuse(1, FIELD, false); // Somebody else's house
     refuse(COTTAGE_BITS + 1, FIELD, true);

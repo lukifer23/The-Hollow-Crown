@@ -87,6 +87,72 @@ static void recipe(const Save *p, const Deal *deal) {
         x += 263;
     }
 }
+static const char *foundNear(int id) {
+    switch (id) {
+    case STARBLOOM:
+        return "Look for blue flowers by the cottage or near the inn. Vico sells them too.";
+    case COMB:
+        return "Look for the wild hives in Hearthvale. Vico also sells honeycomb.";
+    case SKY_GLASS:
+        return "Mine the blue seams on the watchtower road. Vico sells sky glass too.";
+    case TROUT:
+        return "Cast a line in the river at Brindlewick. Wait for the splash, then press A.";
+    case HUSHFIN_FISH:
+        return "Cast a line off the cup house quay in the March.";
+    case STAIR_EEL:
+        return "Fish by the red steps in the March once the market boats are in place.";
+    }
+    return "";
+}
+static void materials(const Game *g) {
+    const Save *p = &g->p;
+    const Deal *d = stalls[g->shop].deals + g->row;
+    int pick = g->shopNeeds - 1;
+    Cost want = d->needs[pick];
+    int shortBy = want.count - stock(p, want.item);
+    int target = shortBy > 0 ? recipeSource(g, want.item) : -1;
+    label(52, 35, 1, GOLD, "%s", d->item ? item(d->item)->name : weapon(d->make ? d->make : d->improve)->name);
+    rect(49, 74, 540, 1, MUTED, 130);
+    label(54, 93, 0, MUTED, "Bring");
+    label(306, 93, 0, MUTED, "Need");
+    label(404, 93, 0, MUTED, "Pack");
+    label(500, 93, 0, MUTED, "%s", target == CLASS_PANTRY ||
+          ((p->lark & EIGHTH_LIGHT) && !(p->flags & DEED)) ? "School" : "Pantry");
+    for (int i = 0; i < COUNT(d->needs); i++) {
+        Cost c = d->needs[i];
+        if (!c.count)
+            continue;
+        int y = 129 + i * 39, n = stock(p, c.item);
+        if (i == pick) {
+            rect(43, y - 7, 553, 35, SELECTED, 255);
+            label(50, y, 0, GOLD, ">");
+        }
+        icon(69, y - 2, 25, goodsIcon(c.item), goodsTint(c.item));
+        label(103, y, 0, CREAM, "%s", item(c.item)->name);
+        label(322, y, 0, CREAM, "%d", c.count);
+        label(420, y, 0, n >= c.count ? TEAL : GOLD, "%d", n);
+        label(520, y, 0, CREAM, "%d", inPantry(p, c.item));
+    }
+    rect(49, 207, 540, 1, MUTED, 130);
+    if (shortBy > 0)
+        label(53, 228, 0, GOLD, "Bring %d more %s.", shortBy, item(want.item)->name);
+    else
+        label(53, 228, 0, TEAL, "You have enough in your pack.");
+    paragraph(target == CLASS_PANTRY ? "Fetch it from the parcel cupboard at Willowwood School."
+              : target == STORE ? "Fetch it from your cottage pantry. Only things in your pack can go in here."
+              : foundNear(want.item), 53, 263, 530, CREAM);
+    if (d->improve)
+        label(53, 346, 0, TEAL, "Permanent upgrade    /    %d coins too", -d->coins);
+    else if (d->make)
+        label(53, 346, 0, TEAL, "Keep the maul. Swap weapons at will.");
+    else
+        label(53, 346, 0, MUTED, "You'll find it in your pack.");
+    const char *find = target == STORE ? "A  Pin pantry" :
+                       target == CLASS_PANTRY ? "A  Pin school" : target == TRADER ? "A  Pin Vico" :
+                       target < 0 ? "" : "A  Pin source";
+    rect(49, 406, 542, 1, GOLD, 110);
+    label(-320, 418, 0, CREAM, "%s    %s    B  Back", d->needs[1].count ? "Up / Down" : "", find);
+}
 static void station(const Game *g) {
     const Save *p = &g->p;
     const Stall *s = stalls + g->shop;
@@ -178,14 +244,16 @@ static void station(const Game *g) {
             else
                 label(56, 374, 0, TEAL, "Cook one, and you'll have %d.", n);
         } else if (sel->improve)
-            label(56, 374, 0, TEAL, "Say yes, and you'll have %d coins left.", p->gold + sel->coins);
+            label(56, 374, 0, TEAL, "Permanent upgrade. Leaves %d coins.", p->gold + sel->coins);
     }
     if (merchant) {
         label(-320, 418, 0, CREAM, "A   %s one        Y   Pretty things        B   Leave", s->verb);
         return;
     }
     if (g->shop == KITCHEN)
-        label(-320, 418, 0, CREAM, "A   Cook one       Y   The big pot       B   %s", g->campKitchen ? "Supplies" : "Leave");
+        label(-320, 418, 0, CREAM, "A  Cook    X  Supplies    Y  Pot    B  %s", g->campKitchen ? "Pack" : "Leave");
+    else if (showIngredients(p, sel))
+        label(-320, 418, 0, CREAM, "A  %s     X  Supplies     B  Leave", sel->make ? "Make" : s->verb);
     else
         label(-320, 418, 0, CREAM, "A   %s one      Up / Down   Browse       B   Leave", sel->make ? "Make" : s->verb);
 }
@@ -194,6 +262,8 @@ void drawShop(Game *g) {
     panel(25, 19, 590, 443);
     if (g->page == SUPPLIES)
         bag(g);
+    else if (g->shopNeeds)
+        materials(g);
     else
         station(g);
     if (g->notice)

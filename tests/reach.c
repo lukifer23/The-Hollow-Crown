@@ -197,8 +197,14 @@ static void floodLayout(int area, float startZ, int chair) {
         g.p.room.item[BOOK_STAND] = chair == BAY_LAST ? BAY_FIRST : BAY_LAST;
     g.p.court = COURT_BITS;
     g.p.choir = CHOIR_BITS & ~(BELL_CHOSEN | TOLD_JOSS);
-    if (area == MARCH)
+    if (area == MARCH) {
+        // Both landings must be walkable and selectable in the survey.
+        // A geometry flood by itself can cross a boat still out of place.
         g.p.march |= ENTERED_MARCH | ROW_SET;
+        assert(siteStands(&g, QUAY_LINE) && !siteStands(&g, STEP_LINE));
+        g.p.march |= ANSWERED_BLUE | MET_POLLARD | MARKET_SET;
+        assert(siteStands(&g, QUAY_LINE) && siteStands(&g, STEP_LINE));
+    }
     g.p.isles = LOOKED_UP * 2 - 1;
     g.p.teapot = MET_MIZZLE * 2 - 1;
     g.p.wave = area >= DAWDLE ? (SAW_HIGH_TIDE * 2 - 1) | FOUND_SIXTH | SIXTH_UP : SAW_HIGH_TIDE * 2 - 1;

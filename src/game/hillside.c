@@ -1,4 +1,5 @@
 #include "game.h"
+#include "earnings.h"
 
 // Talla draws the plans, and does the nails. She does it while you're looking
 // the other way, because she can't stand being watched with a hammer.
@@ -58,8 +59,10 @@ static bool hooked(const Save *p, int k) {
         return p->coast & BEAT_LOOKING;
     case 8:
         return p->city & BEAT_ARMOR;
-    default:
+    case 9:
         return p->table & BEAT_WINTER;
+    default:
+        return false;
     }
 }
 bool onLoftShelf(const Save *p, int k) {
@@ -175,6 +178,17 @@ static const char *pot(Game *g, int k) {
         g->sound = UI;
         return "It's had its water. Come and see it tomorrow. Plants don't like being stared at either.";
     }
+    // Do not spend the morning's gift if it cannot come with us.
+    if (potStage(p, k) == 3) {
+        if (k == 3) {
+            if (!fitsPurse(p, 1))
+                return "The bird has a coin for you. Make room in your purse first. It'll sit on it for now.";
+            p->gold++;
+        } else if (!changeStock(p, k == 1 ? COMB : STARBLOOM, 1)) {
+            return k == 1 ? "Honeycomb! Make room for one in your pack. The fern will hang on to it."
+                          : "Make room for one starbloom in your pack. It'll keep on growing here.";
+        }
+    }
     int stage = potStage(p, k);
     g->save = 1;
     g->sound = CHIME;
@@ -184,11 +198,6 @@ static const char *pot(Game *g, int k) {
         gainExperience(p, 4);
         return grows[k][stage];
     }
-    if (k == 3) {
-        if (p->gold < MAX_COINS)
-            p->gold++;
-    } else
-        changeStock(p, k == 1 ? COMB : STARBLOOM, 1);
     return daily[k];
 }
 const char *cottageVisit(Game *g, int site) {

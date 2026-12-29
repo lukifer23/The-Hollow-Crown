@@ -2,13 +2,13 @@
 
 [Handoff](HANDOFF.md) · [Released journeys](CHANGELOG.md) · [Earlier plans and moves](archive/roadmaps/README.md) · [Defects](KNOWN_ISSUES.md)
 
-**Now** [The Final Forging through 2.0](#the-final-forging) · **Next** [1.89 · The Craftsman’s Review](roadmap/forging.md#acceptance-register) · **Then** [maintenance](#commitments-beyond-the-schedule)
+**Now** [The Final Forging through 2.0](#the-final-forging) · **Next** [1.90 · The Traveler’s Compass](roadmap/forging.md#acceptance-register) · **Then** [maintenance](#commitments-beyond-the-schedule)
 
 Build for people who want a home, people who want a formidable challenge and people who want both. Keep a serious adventure, a mixed one and a completely silly one in the rotation. Keep consequential peaceful choices and difficult optional combat. Protect discovery without a network, a shared wallet within each traveler, the world clock and the way home.
 
 ## The Dragon Roads now
 
-**Finished through 1.88.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
+**Finished through 1.89.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
 
 * [x] **1.34 · Room to Grow.** [Geometry headroom, limits, save recovery, timing and standalone deployment](archive/releases/1.34.md). [Working references and preserved archives](archive/README.md) checked by [the documentation test](../tests/docs.py). No campaign additions.
 * [x] **1.34a · Crosswinds.** [Guide](guide/crosswinds.md) · [Release evidence](archive/releases/1.34a.md). Follow-up to 1.32 and 1.33 before the cottage. Keep the first race and three rescues. Add a second course teaching different skills, personal times, optional targets, a missed-gate signal and checkpoint retries. Let a traveler read the wind with sound off, choose a sheltered rescue approach, bring someone home and hear about it later. Connect a second cloud cave by a discoverable shortcut with a puzzle, a secret and a reason to return. Make each squall teach something different. Check flight controls, terrain clearance, companion placement and recovery at every entry, failure and reload. Keep the storm a weather event.
@@ -102,7 +102,7 @@ This brings one integration check forward from [the whole-game review](#across-t
 | 1.86 | The Hero’s Journey. [The turning shell](archive/releases/1.86.md) |
 | 1.87 | The Hero’s Journey. [A note through the dark](archive/releases/1.87.md) |
 | 1.88 | The Craftsman’s Review. [The price of a room](archive/releases/1.88.md) |
-| 1.89 | The Craftsman’s Review. A workshop, a kitchen and a reason to come home. |
+| 1.89 | The Craftsman’s Review. [One bloom short](archive/releases/1.89.md) |
 | 1.90–1.91 | The Traveler’s Compass. From a first morning to a return months later. |
 | 1.92–1.94 | The Artist’s Final Pass. Places, motion, camera, interface and sound. |
 | 1.95–1.96 | The Engineer’s Review. Predictable performance, storage, maintenance and releases. |

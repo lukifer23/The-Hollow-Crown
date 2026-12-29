@@ -150,7 +150,7 @@ bool siteStands(const Game *g, int i) {
         return false;
     if (i >= CHOIR_STEPS && i <= OAR_RACK && !choirOpen(p, i))
         return false;
-    if (i >= DOTS_LOG && i <= QUAY_LINE && !trackSiteOpen(p, i))
+    if (i >= DOTS_LOG && i <= STEP_LINE && !trackSiteOpen(p, i))
         return false;
     const Forage *f = sourceAt(i);
     return !(f && (p->harvest & f->bit));

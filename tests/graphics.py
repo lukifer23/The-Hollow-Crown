@@ -192,7 +192,7 @@ print(f"PASS parade at {low_width}, clock and tail above the traveler, prize and
 # into the release cue, then check the animal stays clear of the traveler's
 # head as the wave reaches it. The same bottom row should hold the reward.
 forge=capture(("near","nearLift","hunt","bowed","stilled","fireflies","theMaulNow",
-               "takeTheWeight","myTurn","replySpent","guardRemembered"),
+               "takeTheWeight","myTurn","replySpent","guardRemembered","beforeCasting"),
               width=low_width,route="build/foundry.txt",index="build/foundry-points.txt",verify=True)
 def samples(frame, box, accept):
     rgb=iter(forge[frame].crop(box).tobytes())
@@ -2236,7 +2236,7 @@ print("PASS title page, a traveler with their hours, twelve ledger lines and a s
 # animal has to be in the glass when the glass says it is there.
 road = capture(("lampNotice","owlLens","whoStood","whichWay","mothLens","stillWet","birdOnTop",
                 "birdLens","wayHome","lowLamp","otterLens","firstHushfin","fishLens","firstEel",
-                "pollardsPot","sashFront","sashBack","ottersCut"), width=low_width,
+                "pollardsPot","redStepFish","sashFront","sashBack","ottersCut"), width=low_width,
                route="build/footprints.txt", index="build/footprints-points.txt", verify=True,
                metrics=march_budget)
 gold = lambda r,g,b: r>220 and 170<g<235 and b<140
@@ -2903,7 +2903,8 @@ least(pets,"claude",(295,60,395,185),lambda r,g,b:r>150 and 80<g<190 and b<160 a
 least(pets,"sasha",(180,20,500,290),lambda r,g,b:110<r<235 and r>g+8 and g>b+15 and g>85,12000) # A lot of dog
 print("PASS a macaw in gold and blue, one very flat cat and a dog the size of a sofa")
 
-dinner = capture(("copperRange","blorp","starJam","cookbook","moneyPage","saveForSweets"), width=low_width, route="build/potluck.txt",
+dinner = capture(("copperRange","blorp","starJam","cookbook","moneyPage","saveForSweets",
+                  "saveOneBloom","oneBloomShort","oneFromHome"), width=low_width, route="build/potluck.txt",
                  index="build/potluck-points.txt", verify=True)
 least(dinner,"copperRange",(180,230,340,330),lambda r,g,b:r<110 and 70<g<150 and 90<b<175,800) # A blue range
 least(dinner,"starJam",(340,180,580,330),lambda r,g,b:r>170 and 70<g<170 and b<110,9000) # A copper pot
@@ -2953,7 +2954,7 @@ least(angling,"fishTank",(210,170,470,300),lambda r,g,b:r<110 and 80<g<200 and b
 least(angling,"fishBook",(380,140,640,300),lambda r,g,b:r>150 and 50<g<120 and b<90,4000) # The same perch, much bigger
 print("PASS one striped perch, on the line, in the tank and in the book")
 
-show = capture(("thinkingItOver","backToSell","whichButton","muddyShow","theJudge","aNewJudge","lastOfSix","showTable","redRibbon","onTheTable"), width=low_width, route="build/muddyshow.txt",
+show = capture(("thinkingItOver","backToSell","whichButton","muddyShow","theFlap","theJudge","aNewJudge","lastOfSix","showTable","redRibbon","onTheTable"), width=low_width, route="build/muddyshow.txt",
                index="build/muddyshow-points.txt", verify=True)
 least(show, "thinkingItOver", (99,434,231,460), cream, 310)
 least(show, "thinkingItOver", (444,434,546,460), cream, 235)
@@ -3830,7 +3831,7 @@ def school_crossings(rows, returns):
 # the screen while the controller could still finish all three bouts.
 school = capture(("theGreenArch glassInTheMorning cressCounts theFirstBed feedTheShoot "
                   "jossAgain theSkater aBoatInTheTub watchTheWater hitThePiles aYardOfIce redValve frostOnCopper sunInTheIce bendTheLight printsInFlour "
-                  "aBrownPip leafLikeAHand threeHands aMasterInPearl wakesForLettuce shineFromTheSide "
+                  "aBrownPip leafLikeAHand threeHands thePriceOfGlass aMasterInPearl wakesForLettuce shineFromTheSide "
                   "whenTheShellTurns firstCurrent catchTheReturn aLongerTurn beforeTheSpring cuttingsTake littleLunch").split(),
                  route="build/millrace.txt", index="build/millrace-points.txt",
                  width=480, verify=True, metrics=lambda frames: list(room_budget(with_nursery(school_crossings(frames, 1), 2000))))
@@ -3957,6 +3958,44 @@ least(fixture,"twentySteps",(292,182,392,228),white_line,44)
 least(fixture,"pairOfShoes",(29,120,590,374),crystal,2920)
 least(fixture,"longAndSlow",(29,120,590,374),crystal,2550)
 least(fixture,"glassOnTheString",(29,120,590,374),crystal,1370)
+
+def home_work(market, forge, river, meal, guard, bow, goose):
+    gold = lambda r,g,b: r>205 and g>145 and b<145
+    teal = lambda r,g,b: r<160 and g>180 and b>163
+    pale = lambda r,g,b: min(r,g,b)>168
+    selected = lambda r,g,b: r<81 and 80<g<123 and 82<b<124
+    least(market, "whereItGrows", (45,122,595,157), selected, 14300)
+    least(market, "wildComb", (45,161,595,196), selected, 14300)
+    for name in ("whereItGrows", "wildComb"):
+        least(market, name, (50,225,355,252), gold, 250)
+        least(market, name, (275,413,394,443), pale, 170)
+    # Approaching the hive, its glint should still show above the traveler.
+    least(market, "onTheHive", (259,93,300,153), gold, 195)
+    least(market, "onTheHive", (177,410,470,436), gold, 430)
+    for pictures, name in ((market, "anotherBottle"), (forge, "beforeCasting"), (river, "redStepFish")):
+        least(pictures, name, (50,225,391,254), teal, 390)
+        least(pictures, name, (397,125,453,200), teal, 55)
+    least(forge, "beforeCasting", (50,338,470,376), teal, 450)
+    least(river, "redStepFish", (48,263,338,315), pale, 620)
+    least(river, "redStepFish", (501,262,581,286), pale, 230)  # Market boats
+    least(meal, "cookbook", (501,159,589,190), gold, 125)
+    least(meal, "oneBloomShort", (145,365,497,395), gold, 490)
+    least(meal, "oneFromHome", (420,124,512,154), gold, 90)
+    least(meal, "oneFromHome", (437,35,599,65), gold, 244)
+    least(guard, "thePriceOfGlass", (46,324,458,377), teal, 960)
+    for name in ("pairOfShoes", "glassOnTheString"):
+        least(bow, name, (147,351,490,382), teal, 530)
+        least(bow, name, (180,433,451,460), pale, 600)  # Confirm and cancel
+        assert pixels_in(bow[name], (30,422,192,461), pale) < 25, name  # No browse keys
+    # Wing out, then head turned. Don't mistake the bill for a dark eye.
+    least(goose, "theFlap", (201,235,264,290), pale, 1100)
+    assert pixels_in(goose["theFlap"], (310,137,353,159), lambda r,g,b:r<80 and g<70 and b<90)>420
+
+fetch = capture(("whereItGrows","wildComb","onTheHive","anotherBottle"), width=480,
+                route="build/market.txt", index="build/market-points.txt", verify=True)
+home_work(fetch, forge, road, dinner, school, fixture, show)
+print("PASS two supply rows, hive, bottle, soup, pantry, paid fittings and a turning judge")
+
 least(fixture,"threadAndFirefly",(29,120,590,374),crystal,1870)
 least(fixture,"lightUnderThePin",(242,140,391,363),rose_floor,11500)
 least(fixture,"lightUnderThePin",(197,84,352,103),crystal,900)

@@ -4,6 +4,8 @@ Use [the device table](TEKKO.md#what-each-unit-ran) for provenance. These are sc
 
 ## Comparable baselines
 
+[1.89 on the second Tekko](archive/releases/1.89.md#handhelds). Four of 690 writes above 30 ms. Only 11 of 2,658 late play intervals included a save. [Matched repeats on the second and third](archive/releases/1.89.md#matched-card-writes) separate recurring route costs from intermittent card waits.
+
 [1.88 on the second Tekko](archive/releases/1.88.md#handhelds). Four journeys, 60,679 frames and 512 durable saves. Of 2,079 gameplay intervals over 30 ms, 1,972 were in the Field. One 67.26 ms transition included 57.05 ms of file sync in the Drowned March. No gameplay interval crossed 60 ms.
 
 [1.87 on the second Tekko](archive/releases/1.87.md#handhelds). Warmbrick frame 10,064 took 190.80 ms on the load table. Directory sync took 179.12 ms of the 186.69 ms write. The same revision at that point took 11.54 ms on 1.79. Compare the checkpoint across cards. Hearthvale contributed 1,157 of 1,470 late play intervals.

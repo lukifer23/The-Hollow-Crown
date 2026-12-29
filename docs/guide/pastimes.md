@@ -1,5 +1,7 @@
 [Current page](../TRAVELERS_GUIDE.md) · [Contents](README.md) · [Previous](seasons.md) · [Next](business.md)
 
+**[Cooking from the pantry](ingredients.md)** · Fill the pot with things from home, or ask for directions to the one ingredient you’re missing.
+
 **[Gone Fishing](#gone-fishing)** · First catches earn 10 XP and 4 coins each, with one exception. The very last one earns 60 XP and 40 coins.
 
 **Purse full?** Check [Money](money.md). Fathom has a tin for coins you couldn’t carry. Make room and talk to them. If they’ve got a present for you, talk to them again afterwards.

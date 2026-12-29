@@ -21,6 +21,8 @@ Select **New journey** and choose a cloak, hairstyle, hair color, skin tone and 
 | Quick item | Down | Down |
 | Face forward or call Rowan | Tap or hold Up | Tap or hold Up |
 | [Frost, Glow or Growing](millrace.md#in-the-world) | Hold L1, then tap A, Y or click either stick | Hold F, then E, Space or H |
+| [Find a material](ingredients.md) | X on a recipe, Up / Down to pick, A to mark | X, arrows, E |
+| [Cook from home](ingredients.md#in-the-big-room) | L2 at your range, R1 then L2 for a known dish | Left Shift, R then Left Shift |
 | [Money](money.md) | Select → Pack → L2. Y for details, A to find. | Left Shift in Pack. Space for details, E to find. |
 | [Keepsakes](practice.md#what-comes-home) | In Skills press Y. Press Y again on a Watchfire piece to flip its note. | Space in Skills, then Space |
 | [Magic notes](millrace.md#learning-a-hand) | In Skills after meeting Cress, press L2 | Left Shift in Skills |

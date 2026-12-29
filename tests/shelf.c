@@ -341,6 +341,32 @@ static void clearSlots(void) {
         assert(!unlink(file) || errno == ENOENT);
     }
 }
+// A fresh press on the selected row is required, even if focus changes
+// while A is coming down. Compare both banks, not just the newest traveler.
+static void drift(int direction) {
+    int mode = g.shelf.mode;
+    assert(mode == SHELF_ERASE || mode == SHELF_LOST || mode == SHELF_SURE);
+    Card before, after;
+    readCard(&before);
+    for (int trial = 0; trial < 3; ++trial) {
+        // Enter on a chord, go away and back near the end of a hold, or
+        // arrive with a level but no new edge. The stick gives only a hit.
+        if (!trial)
+            step(&g, (Cmd){.held = A | direction, .hit = A | direction});
+        else if (trial == 1) {
+            hold(A, ERASE_TICKS - 1);
+            step(&g, (Cmd){.held = A, .hit = direction == UP ? DOWN : UP});
+            step(&g, (Cmd){.held = A, .hit = direction});
+        }
+        for (int i = 0; i <= ERASE_TICKS; i++)
+            step(&g, (Cmd){.held = A});
+        assert(g.page == TITLE && g.shelf.mode == mode && !g.shelf.hold);
+        step(&g, (Cmd){0});
+    }
+    readCard(&after);
+    for (int i = 0; i < 16; ++i)
+        assert(same(before.f + i, after.f + i));
+}
 static void toSure(void) {
     press(Y);
     press(A);
@@ -393,6 +419,9 @@ static void dawns(void) {
     press(DOWN);
     toSure();
     assert(g.shelf.into == 2);
+    press(UP);
+    drift(DOWN);
+    assert(g.row == 1);
     // Let go early, wander off the row, and hold a button that was already down.
     readCard(&before);
     hold(A, ERASE_TICKS - 1);
@@ -522,6 +551,9 @@ int main(int argc, char **argv) {
     press(DOWN);
     press(X);
     assert(g.shelf.mode == SHELF_ERASE && !g.row && g.slot == 1);
+    drift(DOWN);
+    assert(g.row == 1 && here() == 30);
+    press(UP);
     press(A);
     assert(!g.shelf.mode && g.row == 1 && here() == 30);
     press(X);
@@ -564,6 +596,12 @@ int main(int argc, char **argv) {
     for (int i = 0; i < 60; i++)
         step(&g, (Cmd){.held = A});
     assert(g.page == TITLE);
+    step(&g, (Cmd){0});
+    press(X);
+    drift(UP);
+    assert(g.row == 2 && !here() && aside() == 30);
+    press(B);
+    puts("PASS no carried A through erase or permanent removal");
     init(&g);
     assert(g.shelf.lost[1] && load(0, &p) > 0 && p.gold == 10 && load(2, &p) > 0 && p.gold == 12);
     press(DOWN);

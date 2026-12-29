@@ -1,5 +1,6 @@
 #include "pilot.h"
 #include <stdlib.h>
+#include <string.h>
 
 static int price(int shop, int id) {
     const Stall *s = stalls + shop;
@@ -61,7 +62,104 @@ static void shouldFail(Game *shop) {
     assert(!memcmp(&before, &shop->p, sizeof before) && !shop->save && shop->notice);
 }
 
+static void medicine(void) {
+    static Game visitor;
+    visitor = (Game){0};
+    visitor.p.hp = 46;
+    consume(&visitor, BELL_SOUP);
+    assert(visitor.notice && strstr(visitor.msg, "Pollard") && !strstr(visitor.msg, "inn kitchen"));
+    visitor.p.storedSoup = 2;
+    consume(&visitor, BELL_SOUP);
+    assert(strstr(visitor.msg, "pantry") && visitor.p.storedSoup == 2);
+    visitor.p.soup = visitor.p.cordial = visitor.p.tea = 2;
+    visitor.energy = visitor.mana = 0;
+    consume(&visitor, BELL_SOUP);
+    assert(visitor.p.hp == 100 && visitor.p.soup == 1 && visitor.energy == 100 && visitor.mana == 50 &&
+           strstr(visitor.msg, "+50 mana") && strstr(visitor.msg, "Stamina full"));
+    consume(&visitor, BELL_SOUP);
+    assert(!visitor.p.soup && visitor.mana == 100 && strstr(visitor.msg, "Mana full") &&
+           !strstr(visitor.msg, "+0 health"));
+    visitor.energy = 8;
+    consume(&visitor, NECTAR);
+    assert(visitor.p.cordial == 1 && visitor.energy == 38 && strstr(visitor.msg, "+30 stamina") &&
+           !strstr(visitor.msg, "Mana full"));
+    consume(&visitor, SUN_TEA);
+    assert(visitor.p.tea == 2 && !strcmp(visitor.msg, "Already full"));
+    visitor.p.outfit = PATCHWORK;
+    consume(&visitor, SUN_TEA);
+    assert(visitor.p.tea == 1 && visitor.energy == 100 && strstr(visitor.msg, "Stamina full"));
+    consume(&visitor, SUN_TEA);
+    assert(visitor.p.tea == 1);
+    puts("PASS Bell soup, honey cordial and a patchwork coat, actual gains and a bowl at home");
+}
+static void orderNotes(void) {
+    static Game t;
+    t = (Game){0};
+    for (int mask = 0; mask < 16; mask++) {
+        t.p.picked = mask;
+        int flower = recipeSource(&t, STARBLOOM);
+        assert(flower == TRADER ? mask == 15 :
+               flower >= HERB1 && flower <= HERB4 && !(mask & (1 << (flower - HERB1))));
+    }
+    for (int mask = 0; mask < 128; mask++) {
+        t.p.harvest = mask;
+        assert(recipeSource(&t, COMB) == (!(mask & 1) ? HIVE1 : !(mask & 2) ? HIVE2 : TRADER));
+        assert(recipeSource(&t, SKY_GLASS) == (!(mask & 4) ? GLASS1 : !(mask & 8) ? GLASS2 : TRADER));
+    }
+    assert(recipeSource(&t, TROUT) == FISH && recipeSource(&t, HUSHFIN_FISH) == -1 &&
+           recipeSource(&t, STAIR_EEL) == -1);
+    // A pin and the ordinary A prompt must agree about the same landing.
+    assert(!siteStands(&t, QUAY_LINE) && !siteStands(&t, STEP_LINE));
+    t.p.march = ROW_SET;
+    assert(siteStands(&t, QUAY_LINE) && !siteStands(&t, STEP_LINE));
+    assert(recipeSource(&t, HUSHFIN_FISH) == QUAY_LINE && recipeSource(&t, STAIR_EEL) == -1);
+    t.p.march |= MARKET_SET;
+    assert(siteStands(&t, QUAY_LINE) && siteStands(&t, STEP_LINE));
+    assert(recipeSource(&t, STAIR_EEL) == STEP_LINE);
+    t = (Game){0};
+    t.p = (Save){.flags = ARMED | HATCH | PAID | BOSS | DEED, .weapon = SWORD, .hp = 100,
+                 .xp = 900, .puzzle = 3, .storedHerbs = 2, .storedHoney = 1, .storedGlass = 1};
+    assert(valid(&t.p));
+    for (int shop = KITCHEN; shop <= SOUP_BOAT; shop++)
+        for (int row = 0; row < stalls[shop].count; row++) {
+            const Deal *deal = stalls[shop].deals + row;
+            if (!deal->needs[0].count)
+                continue;
+            openShop(&t, shop);
+            t.row = row;
+            followSpot(&t, TRADER);
+            int pin = t.pin;
+            Save old = t.p;
+            trading(&t, (Cmd){.hit = X | A});
+            assert(t.shopNeeds == 1 && t.page == SHOP);
+            trading(&t, (Cmd){.hit = DOWN});
+            assert(t.shopNeeds == 1 + !!deal->needs[1].count);
+            trading(&t, (Cmd){.hit = B | A});
+            assert(!t.shopNeeds && t.page == SHOP && t.row == row && t.pin == pin &&
+                   !memcmp(&t.p, &old, sizeof old));
+            trading(&t, (Cmd){.hit = X});
+            trading(&t, (Cmd){.hit = A});
+            if (shop == SOUP_BOAT) {
+                assert(t.shopNeeds && t.pin == pin);
+                trading(&t, (Cmd){.hit = X});
+            } else {
+                int want = deal->needs[0].item == TROUT ? FISH : STORE;
+                assert(t.page == PLAY && !t.shopNeeds && spotPin(&t) == want);
+            }
+        }
+    t.p.gold = 50;
+    openShop(&t, ANVIL);
+    assert(!showIngredients(&t.p, stalls[ANVIL].deals));
+    Save old = t.p;
+    trading(&t, (Cmd){.hit = X | A});
+    assert(!t.shopNeeds && !memcmp(&old, &t.p, sizeof old));
+    trading(&t, (Cmd){.hit = A});
+    assert(t.p.gold == 35 && improved(&t.p, SWORD));
+    puts("PASS 16 flower and 128 gathering states, March crossings, pantry, cancel and no payment on a pin");
+}
 void marketChecks(void) {
+    medicine();
+    orderNotes();
     catalog();
     Game shop = {0};
     resume(&shop,
@@ -188,6 +286,14 @@ void marketWalk(void) {
     press(A);
     assert(g.p.cordial == 1 && !g.p.herbs && !g.p.honey);
     mark("cooking");
+    press(X);
+    assert(g.shopNeeds == 1);
+    mark("whereItGrows");
+    press(DOWN);
+    assert(g.shopNeeds == 2);
+    mark("wildComb");
+    press(B);
+    assert(g.page == SHOP && !g.shopNeeds && g.row == 1 && g.p.cordial == 1);
     press(B);
     press(SELECT);
     press(RIGHT);
@@ -204,6 +310,33 @@ void marketWalk(void) {
     press(A);
     assert(g.page == PLAY && g.p.quick == NECTAR && g.p.gold == 6 && g.p.cordial == 1 &&
            g.p.area == INN);
+    use(HEARTH);
+    press(DOWN), press(X), press(DOWN), press(A);
+    assert(g.page == PLAY && spotPin(&g) == HIVE1);
+    go(0, -3.6f);
+    use(RETURN);
+    assert(spotPin(&g) == HIVE1);
+    strollTo(spotPin(&g));
+    assert(nearest(&g) == HIVE1);
+    mark("onTheHive");
+    press(A);
+    assert(g.p.honey == 1 && g.p.cordial == 1 && g.p.gold == 6);
+    // A second bottle with gathered ingredients. The first load above
+    // already verified the paid path before we chose another pin.
+    strollTo(HERB2);
+    use(HERB2);
+    assert(g.p.herbs == 1);
+    strollTo(DOOR);
+    use(DOOR);
+    go(0, 1.6f);
+    use(HEARTH);
+    press(DOWN);
+    press(X);
+    mark("anotherBottle");
+    press(B);
+    press(A);
+    assert(g.p.cordial == 2 && !g.p.herbs && !g.p.honey && g.p.gold == 6);
+    press(B);
 }
 
 void fishingChecks(void) {

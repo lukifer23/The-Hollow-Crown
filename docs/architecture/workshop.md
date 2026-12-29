@@ -2,6 +2,10 @@
 
 [Guide](../guide/hammer.md) · [Progression](progression.md) · [Magic](magic.md) · [Validation](../archive/releases/1.44a.md)
 
+## Cooking from the cupboard
+
+[The pot](../../src/game/cooking.c) holds at most three picks. One bit per pick remembers whether it came from the shelf. A manual undo and an unsuccessful refill must leave the source counts exact. Only the owned big room offers that shelf. A cookbook refill spends the pack first in a preview. Eating, sending or keeping rechecks the whole transaction before applying it. Learning a dish survives a change of mind. Nothing about a half-filled pot needs a new save field.
+
 ## The invitation
 
 [The notice](../../src/game/later.c) uses yardOpen. Owning the knitted owl is enough to copy a lead. An unarmed traveler gets a step to Talla for the free kit, even with the cottage deed. [The tread](../../src/game/hammer.c) and the repair still require hammerOpen, which checks the owl and the kit. Keep a copied invitation separate from a visit, first repair, return and later conversation.

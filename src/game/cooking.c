@@ -43,6 +43,12 @@ const char *larderName(int k) {
 int larderHas(const Save *p, int k) {
     return k > L_EEL ? cropsHeld(p, k - L_EEL) : stock(p, packed[k]);
 }
+bool homePot(const Save *p) {
+    return p->area == BIG_ROOM && (p->flags & DEED);
+}
+int shelfHas(const Save *p, int k) {
+    return homePot(p) && k >= L_BLOOM && k <= L_EEL ? inPantry(p, packed[k]) : 0;
+}
 bool knowsDish(const Save *p, int dish) {
     return p->pot >> dish & 1;
 }
@@ -127,16 +133,30 @@ int stirIt(const int in[], int count, int *which) {
     *which = (sum + count) % SLUDGES;
     return SLUDGE;
 }
-static int inPot(const CookingPot *c, int k) {
-    int n = 0;
+static int remaining(const Save *p, const CookingPot *c, int k, bool shelf) {
+    int n = shelf ? shelfHas(p, k) : larderHas(p, k);
     for (int i = 0; i < c->count; i++)
-        n += c->in[i] == k;
+        if (c->in[i] == k && !!(c->pantry & (1u << i)) == shelf)
+            n--;
     return n;
+}
+int leftToStir(const Game *g, int k, bool pantry) {
+    return remaining(&g->p, &g->stew, k, pantry);
+}
+static void spoon(CookingPot *c, int k, bool shelf) {
+    if (shelf)
+        c->pantry |= 1u << c->count;
+    c->in[c->count++] = k;
 }
 static bool useUp(Save *p, const CookingPot *c) {
     Save next = *p;
     for (int i = 0; i < c->count; i++) {
         int k = c->in[i];
+        if (c->pantry & (1u << i)) {
+            if (k < L_BLOOM || k > L_EEL || !spendFromShelf(&next, packed[k]))
+                return false;
+            continue;
+        }
         if (!larderHas(&next, k) || (k <= L_EEL && !changeStock(&next, packed[k], -1)))
             return false;
         if (k > L_EEL)
@@ -159,6 +179,7 @@ bool dishReady(const Save *p, int dish) {
 }
 static void emptied(CookingPot *c) {
     c->count = c->came = c->which = c->stirred = 0;
+    c->pantry = 0;
 }
 void openPot(Game *g) {
     CookingPot *c = &g->stew;
@@ -177,8 +198,10 @@ static void done(Game *g, const char *words) {
 static void eat(Game *g) {
     Save *p = &g->p;
     int d = g->stew.which;
-    if (!useUp(p, &g->stew))
+    if (!useUp(p, &g->stew)) {
+        note(g, "Check your ingredients. B puts it back.");
         return;
+    }
     p->pot = (p->pot & ~(15u * MEAL)) | (unsigned)d * MEAL;
     p->hp = 100;
     g->energy = g->mana = 100;
@@ -191,8 +214,10 @@ static void sendIt(Game *g) {
         note(g, "Make room in your purse first");
         return;
     }
-    if (!useUp(p, &g->stew))
+    if (!useUp(p, &g->stew)) {
+        note(g, "Check your ingredients. B puts it back.");
         return;
+    }
     p->gold += coins;
     p->pot |= ORDER_SENT;
     if (ordersSent(p) < 31)
@@ -237,8 +262,12 @@ static void served(Game *g, unsigned h) {
         if (h & B)
             emptied(c);
         else if (h & A) {
-            if (stock(&g->p, c->which) >= 99 || !useUp(&g->p, c)) {
-                note(g, "Pack full");
+            if (stock(&g->p, c->which) >= 99) {
+                note(g, "Pack full. B puts it all back.");
+                return;
+            }
+            if (!useUp(&g->p, c)) {
+                note(g, "Check your ingredients. B puts it back.");
                 return;
             }
             changeStock(&g->p, c->which, 1);
@@ -255,26 +284,32 @@ static void served(Game *g, unsigned h) {
         emptied(c);
 }
 // Turn to a dish you know and the things for it jump in by themselves.
-static void fillFrom(Game *g, int dish) {
+static void fillFrom(Game *g, int dish, bool useShelf) {
     CookingPot *c = &g->stew;
     if (!knowsDish(&g->p, dish)) {
         note(g, "You'll have to find that one out");
         return;
     }
-    emptied(c);
+    // A failed look through the book must leave a half-prepared pot alone.
+    CookingPot plan = *c;
+    emptied(&plan);
     for (int i = 0; i < IN_THE_POT; i++) {
         int k = dishes[dish].needs[i];
         if (!k)
             continue;
-        if (larderHas(&g->p, k) <= inPot(c, k)) {
+        bool shelf = remaining(&g->p, &plan, k, false) <= 0;
+        if (shelf && (!useShelf || remaining(&g->p, &plan, k, true) <= 0)) {
             char line[64];
-            snprintf(line, sizeof line, "You need another %s", larderName(k));
-            c->count = 0;
+            if (!useShelf && shelfHas(&g->p, k))
+                snprintf(line, sizeof line, "Try L2 for %s from the pantry.", larderName(k));
+            else
+                snprintf(line, sizeof line, "You need another %s", larderName(k));
             note(g, line);
             return;
         }
-        c->in[c->count++] = k;
+        spoon(&plan, k, shelf);
     }
+    *c = plan;
     c->page = 0;
     g->row = 0;
     g->notice = 0;
@@ -319,9 +354,10 @@ void stewInput(Game *g, unsigned h) {
         g->notice = 0;
         return;
     }
+    bool shelf = !(h & A) && (h & SPRINT) && homePot(&g->p);
     if (c->page) {
-        if (h & A)
-            fillFrom(g, g->row + 1);
+        if ((h & A) || shelf)
+            fillFrom(g, g->row + 1, shelf);
         return;
     }
     if (h & Y) {
@@ -330,19 +366,26 @@ void stewInput(Game *g, unsigned h) {
     }
     if ((h & X) && c->count) {
         c->count--;
+        c->pantry &= ~(1u << c->count);
         g->notice = 0;
         g->sound = UI;
         return;
     }
-    if (!(h & A))
+    if (!(h & A) && !shelf)
         return;
     int k = g->row + 1;
     if (c->count == IN_THE_POT)
         note(g, "It's full to the brim. Give it a stir.");
-    else if (larderHas(&g->p, k) <= inPot(c, k))
-        note(g, inPot(c, k) ? "That's all you've got" : k > L_EEL ? "They grow at the Muddy Knees Club" : "You haven't got any");
-    else {
-        c->in[c->count++] = k;
+    else if (leftToStir(g, k, shelf) <= 0) {
+        if (k > L_EEL)
+            note(g, shelf ? "Use A for crops from the barrow." : "They grow at the Muddy Knees Club");
+        else if (shelf)
+            note(g, "None left in the pantry");
+        else
+            note(g, leftToStir(g, k, true) ? "L2 takes one from the pantry." :
+                    larderHas(&g->p, k) ? "That's all you've got" : "You haven't got any");
+    } else {
+        spoon(c, k, shelf);
         g->notice = 0;
         g->sound = PLOP;
     }

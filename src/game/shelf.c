@@ -51,6 +51,22 @@ static void failure(Game *g) {
     if (!g->card)
         g->card = why ? why : CARD_IO;
 }
+// Moving the focus can never start or carry a destructive hold. This
+// includes stick repeat (direction in hit, not held) and A on the same tick.
+static void watchAnswer(Shelf *s, Cmd c) {
+    if (!(c.held & A))
+        s->armed = true;
+    else if (c.hit & (UP | DOWN))
+        s->armed = false;
+    if (!(c.held & A) || !s->armed)
+        s->hold = 0;
+}
+
+static bool heldAnswer(Shelf *s, Cmd c) {
+    if (!s->armed || !(c.held & A) || (!s->hold && !(c.hit & A)))
+        return false;
+    return ++s->hold >= ERASE_TICKS;
+}
 // The last row of both pages has to be held. Letting go starts over.
 static void question(Game *g, Cmd c) {
     Shelf *s = &g->shelf;
@@ -61,14 +77,9 @@ static void question(Game *g, Cmd c) {
         close(g);
         return;
     }
-    if (!(c.held & A))
-        s->armed = true;
+    watchAnswer(s, c);
     if (g->row == rows - 1) {
-        if (d || !s->armed || !(c.held & A)) {
-            s->hold = 0;
-            return;
-        }
-        if (++s->hold < ERASE_TICKS)
+        if (!heldAnswer(s, c))
             return;
         bool erase = s->mode == SHELF_ERASE;
         if (!(erase ? eraseSlot(g->slot) : forgetSlot(g->slot))) {
@@ -112,8 +123,7 @@ static void anotherDawn(Game *g, Cmd c) {
     int rows = s->mode == SHELF_FULL ? 1 : s->mode == SHELF_SURE ? 2 : 3;
     int d = !!(c.hit & DOWN) - !!(c.hit & UP);
     g->row = (g->row + d + rows) % rows;
-    if (!(c.held & A))
-        s->armed = true;
+    watchAnswer(s, c);
     if ((c.hit & B) || s->mode == SHELF_FULL) {
         if (!(c.hit & (A | B)))
             return;
@@ -145,11 +155,7 @@ static void anotherDawn(Game *g, Cmd c) {
         }
         return;
     }
-    if (d || !s->armed || !(c.held & A)) {
-        s->hold = 0;
-        return;
-    }
-    if (++s->hold < ERASE_TICKS)
+    if (!heldAnswer(s, c))
         return;
     // Look at the card again. It may have changed since the page opened.
     Save old, there;

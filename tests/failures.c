@@ -5,6 +5,7 @@
 #include "savetimes.h"
 #include "conversations.h"
 #include "market.h"
+#include "room.h"
 #include <assert.h>
 #include <errno.h>
 #include <stdlib.h>
@@ -111,6 +112,157 @@ static void timedWrites(void) {
 // case the previous traveler and the complete new one are both safe.
 // The book and the purse must always describe the same catch. First
 // record both awards, then take the two purses in installments.
+// Eating, selling and bottling each pay from both sides of the wall.
+// A single bank must contain either the bill and the meal or neither.
+static void kitchenWrites(const CardIssue expected[]) {
+    static Game cook;
+    for (int op = 0; op < 4; op++) {
+        Save before = {.area = BIG_ROOM, .hp = 75, .xp = 900, .z = 1, .gold = 123,
+                       .flags = HATCH | BOSS | PAID | DEED, .puzzle = 3, .pets = SAW_BIG_ROOM,
+                       .herbs = 1, .storedHerbs = 1, .storedHoney = 1, .pot = KNOWS_DISH << STAR_JAM};
+        if (op == 3) {
+            before.area = HOME;
+            before.storedHerbs = 98;
+            before.herbs = 3;
+        }
+        for (int i = FULL; i <= DIRECTORY_SYNC; ++i) {
+            assert(valid(&before) && writeSave(2, &before));
+            init(&cook);
+            cook.slot = 2;
+            resume(&cook, before);
+            if (op == 3) {
+                openPantry(&cook);
+                while (goods[cook.row].id != STARBLOOM)
+                    pantryInput(&cook, (Cmd){.hit = DOWN});
+                pantryInput(&cook, (Cmd){.hit = X});
+                assert(cook.p.storedHerbs == 99 && cook.p.herbs == 2);
+            } else {
+                openPot(&cook);
+                if (op == 2) {
+                    stewInput(&cook, A);
+                    stewInput(&cook, SPRINT);
+                } else {
+                    stewInput(&cook, R);
+                    stewInput(&cook, SPRINT);
+                }
+                stewInput(&cook, Y);
+                assert(cook.p.herbs == 1 && cook.p.storedHerbs == 1 && cook.p.storedHoney == 1);
+                stewInput(&cook, op == 1 ? X : A);
+                assert(!cook.p.herbs && !cook.p.storedHerbs && cook.p.storedHoney == (op == 2));
+                assert(mealToday(&cook.p) == (op == 0 ? STAR_JAM : 0));
+                assert(ordersSent(&cook.p) == (op == 1) && cook.p.tea == (op == 2));
+            }
+            Save after = safeProfile(&cook);
+            assert(cook.save == 1 && valid(&after));
+            failure = i;
+            finishSave(&cook);
+            failure = OK;
+            assert(!cook.saved && cook.card == (i == DIRECTORY_SYNC ? CARD_IO : expected[i]));
+            for (int retry = 0; retry < 2; retry++) {
+                if (retry) {
+                    cook.save = 3;
+                    finishSave(&cook);
+                    assert(cook.card == CARD_OK);
+                }
+                Save disk;
+                assert(load(2, &disk) == SLOT_READY);
+                bool newer = disk.herbs == after.herbs;
+                if (retry || i != DIRECTORY_SYNC)
+                    assert(newer == (retry != 0));
+                const Save *s = newer ? &after : &before;
+                assert(disk.herbs == s->herbs && disk.storedHerbs == s->storedHerbs &&
+                       disk.storedHoney == s->storedHoney && disk.honey == s->honey &&
+                       disk.pot == s->pot && disk.tea == s->tea && disk.hp == s->hp &&
+                       disk.gold == s->gold && disk.xp == s->xp);
+            }
+        }
+    }
+    puts("PASS pantry, star jam, order and tea across 28 failed writes, reloads and retries");
+}
+// The candles move between shelves. Neither a paid ingredient nor a
+// displaced jug can be lost independently of a successful placement.
+static void cottageWrites(const CardIssue expected[]) {
+    static Game t;
+    for (int op = 0; op < 3 + POTS; op++) {
+        Save before = {.area = HOME, .hp = 94, .xp = 900, .puzzle = 3, .gold = MAX_COINS - 1,
+                       .flags = HATCH | BOSS | PAID | DEED | REED,
+                       .honey = 1, .storedHoney = 1, .crafting = 99};
+        if (op == 1 || op == 2) {
+            before.room.item[BEE_CANDLE] = SILL_FIRST;
+            before.room.item[OCHRE_JUG] = LEFT_LEDGE;
+            before.honey = before.storedHoney = 99;
+        } else if (op >= 3) {
+            before.area = SUNROOM;
+            before.z = -1.9f;
+            before.cottage = (1u << WORK_SUNROOM) | ((3u * POT_STAGE) << (2 * (op - 3)));
+            before.honey = before.herbs = 98;
+        }
+        for (int i = FULL; i <= DIRECTORY_SYNC; ++i) {
+            assert(valid(&before) && writeSave(2, &before));
+            init(&t);
+            t.slot = 2;
+            resume(&t, before);
+            if (op < 3) {
+                openRoom(&t);
+                roomInput(&t, R);
+                assert(t.room.spot == SILL_FIRST);
+                if (op == 1)
+                    for (int j = SILL_FIRST; j < LEFT_LEDGE; j++)
+                        roomInput(&t, RIGHT);
+                if (op == 2)
+                    roomInput(&t, Y);
+                else {
+                    t.room.choice = BEE_CANDLE;
+                    roomInput(&t, A);
+                }
+                assert(t.room.confirm && !t.save);
+                roomInput(&t, A);
+                if (!op)
+                    assert(onDisplay(&t.p, SILL_FIRST) == BEE_CANDLE && !t.p.honey &&
+                           !t.p.storedHoney && t.p.crafting == 100);
+                else {
+                    assert(!onDisplay(&t.p, SILL_FIRST) && t.p.honey == 99 && t.p.storedHoney == 99);
+                    if (op == 1)
+                        assert(onDisplay(&t.p, LEFT_LEDGE) == BEE_CANDLE &&
+                               t.p.room.item[OCHRE_JUG] == PUT_AWAY);
+                    else
+                        assert(t.p.room.item[BEE_CANDLE] == PUT_AWAY);
+                }
+            } else {
+                assert(cottageVisit(&t, SUN_POT + op - 3));
+                assert(t.p.cottage & ((unsigned)TENDED << (op - 3)));
+                assert(t.p.honey == 98 + (op == 4) && t.p.herbs == 98 + (op == 3 || op == 5) &&
+                       t.p.gold == before.gold + (op == 6));
+            }
+            Save after = safeProfile(&t);
+            assert(t.save == 1 && valid(&after));
+            failure = i;
+            finishSave(&t);
+            failure = OK;
+            assert(!t.saved && t.card == (i == DIRECTORY_SYNC ? CARD_IO : expected[i]));
+            for (int retry = 0; retry < 2; retry++) {
+                if (retry) {
+                    t.save = 3;
+                    finishSave(&t);
+                    assert(t.card == CARD_OK);
+                }
+                Save disk;
+                assert(load(2, &disk) == SLOT_READY);
+                bool newer = op < 3 ? disk.room.item[BEE_CANDLE] == after.room.item[BEE_CANDLE]
+                                    : disk.cottage == after.cottage;
+                if (retry || i != DIRECTORY_SYNC)
+                    assert(newer == (retry != 0));
+                const Save *s = newer ? &after : &before;
+                assert(!memcmp(disk.room.item, s->room.item, sizeof disk.room.item) &&
+                       disk.crafting == s->crafting && disk.cottage == s->cottage &&
+                       disk.herbs == s->herbs && disk.honey == s->honey && disk.gold == s->gold &&
+                       disk.storedHoney == s->storedHoney && disk.flags == s->flags);
+            }
+        }
+    }
+    puts("PASS making, replacing, packing and all four sunroom gifts across 49 failed writes and retries");
+}
+
 static void prizeWrites(const CardIssue expected[]) {
     static Game t;
     Save first = shopper();
@@ -3206,6 +3358,8 @@ int main(int argc, char **argv) {
     puts("PASS read-only and full start, remount on write, directory sync, protected and rejected "
          "data, late retry");
     noticeWrites(expected);
+    kitchenWrites(expected);
+    cottageWrites(expected);
     prizeWrites(expected);
     schoolWrites(expected);
     forgeWrites(expected);

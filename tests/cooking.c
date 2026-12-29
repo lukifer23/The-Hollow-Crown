@@ -334,7 +334,119 @@ static void firstSupper(void) {
     printf("PASS %d seed to supper branches through rain and dry weather, first trout, order, purse and meal\n", tries);
 }
 
+static Save homeCook(void) {
+    Save p = cook();
+    p.flags |= DEED | PAID | ARMED;
+    p.weapon = SWORD;
+    p.area = BIG_ROOM;
+    p.z = 1;
+    p.pets = SAW_BIG_ROOM;
+    p.knock = ENTERED_BOUGH;
+    p.hold = HOLD_BITS;
+    p.march = MARCH_BITS;
+    p.marchSites = MARCH_SIGHTS;
+    for (int i = 0; i < 2; i++) {
+        p.marchCatch[i] = 8;
+        p.marchBest[i] = fishes[i + 1].low;
+    }
+    p.herbs = p.honey = p.fish = 0;
+    p.storedHerbs = p.storedHoney = p.storedFish = p.storedHush = p.storedEels = 4;
+    assert(valid(&p));
+    return p;
+}
+static void cookAtHome(void) {
+    int shared = 0;
+    Save back;
+    for (int d = 1; d <= DISHES; d++) {
+        Save p = homeCook();
+        p.pot = KNOWS_DISH << d;
+        t = (Game){0};
+        resume(&t, p);
+        openPot(&t);
+        tap(R);
+        for (int i = 1; i < d; ++i)
+            tap(DOWN);
+        int left[LARDER + 1];
+        for (int k = 1; k <= LARDER; k++)
+            left[k] = shelfHas(&p, k) + larderHas(&p, k);
+        tap(SPRINT);
+        int n = t.stew.count;
+        assert(!t.stew.page && n >= 2);
+        shared += !!t.stew.pantry;
+        for (int i = 0; i < n; i++) {
+            int k = dishes[d].needs[i];
+            assert(t.stew.in[i] == k && !!(t.stew.pantry & (1u << i)) == !!shelfHas(&p, k));
+            left[k]--;
+        }
+        tap(Y);
+        assert(t.stew.came == A_DISH && t.stew.which == d);
+        tap(B);
+        assert(!t.stew.pantry && !t.stew.count && !mealToday(&t.p));
+        for (int k = 1; k <= LARDER; k++)
+            assert(shelfHas(&p, k) == shelfHas(&t.p, k) && larderHas(&p, k) == larderHas(&t.p, k));
+        tap(R);
+        for (int i = 1; i < d; ++i)
+            tap(DOWN);
+        tap(SPRINT);
+        tap(Y);
+        tap(A);
+        assert(mealToday(&t.p) == d && !t.stew.pantry && valid(&t.p));
+        assert(writeSave(2, &t.p) && load(2, &back) == SLOT_READY && mealToday(&back) == d);
+        for (int k = 1; k <= LARDER; k++)
+            assert(shelfHas(&back, k) + larderHas(&back, k) == left[k]);
+    }
+    Save p = homeCook();
+    p.herbs = p.storedHerbs = 99;
+    p.pot = KNOWS_DISH << STAR_JAM;
+    p.tea = 99;
+    t = (Game){0};
+    resume(&t, p);
+    openPot(&t);
+    tap(SPRINT);
+    tap(X);
+    assert(!t.stew.pantry);
+    tap(A);
+    tap(SPRINT);
+    tap(Y);
+    tap(A);
+    assert(t.stew.which == SUN_TEA && t.notice && t.p.herbs == 99 && t.p.storedHerbs == 99);
+    tap(B);
+    t.p.tea--;
+    tap(A);
+    tap(SPRINT);
+    tap(Y);
+    tap(A);
+    assert(t.p.tea == 99 && t.p.herbs == 98 && t.p.storedHerbs == 98);
+    tap(SPRINT);
+    tap(R);
+    tap(A);
+    assert(t.stew.page && t.stew.count == 1 && t.stew.pantry == 1); // Missing honeycomb
+    tap(SPRINT);
+    assert(t.stew.pantry == 4 && t.stew.count == 3);
+    tap(Y);
+    assert(wantedNow(&t.p, STAR_JAM));
+    t.p.gold = MAX_COINS;
+    tap(X);
+    assert(t.notice && t.stew.came == A_DISH && t.p.storedHoney == 4);
+    t.p.gold -= dishes[STAR_JAM].coins;
+    tap(X);
+    assert(t.p.gold == MAX_COINS && t.p.herbs == 96 && t.p.storedHerbs == 98 &&
+           t.p.storedHoney == 3 && ordersSent(&t.p) == 1 && !t.stew.pantry);
+    p.area = INN;
+    p.herbs = 0;
+    t = (Game){0};
+    resume(&t, p);
+    openPot(&t);
+    tap(SPRINT);
+    tap(A);
+    tap(R);
+    tap(SPRINT);
+    tap(A);
+    assert(!t.stew.count && t.stew.page && !homePot(&p) && !spendFromShelf(&p, STARBLOOM));
+    printf("PASS ten home dinners, %d with pantry supplies, pack limits, undo, order, away and reload\n", shared);
+}
 void cookingChecks(void) {
+    cookAtHome();
     firstSupper();
     combinations();
     cookEach();
@@ -361,6 +473,21 @@ void potluckWalk(void) {
     press(B);
     strollTo(COTTAGE);
     use(COTTAGE);
+    go(0, 0);
+    go(1.53f, 1.68f);
+    use(STORE);
+    assert(g.page == PANTRY);
+    press(DOWN), press(DOWN), press(DOWN);
+    assert(goods[g.row].id == STARBLOOM);
+    int atHome = g.p.storedHerbs;
+    press(X);
+    press(RIGHT);
+    for (int i = 0; i < 3; i++)
+        press(A);
+    assert(g.p.herbs == 3 && g.p.storedHerbs == atHome + blooms + 1);
+    pauseSteps(10);
+    mark("saveOneBloom");
+    press(B);
     go(0, 0);
     go(1.2f, 3);
     strollTo(BIG_DOOR);
@@ -394,10 +521,23 @@ void potluckWalk(void) {
     press(R);
     pauseSteps(10);
     mark("cookbook");
-    press(A); // And one for the cook
+    press(A); // Only one bloom in the pack. The second is in the pantry.
+    assert(!g.stew.count && g.stew.page && g.notice);
+    pauseSteps(10);
+    mark("oneBloomShort");
+    press(SPRINT);
+    assert(g.stew.count == 3 && !g.stew.page);
+    pauseSteps(10);
+    mark("oneFromHome");
+    press(Y);
+    press(B); // Leave it all on the shelves, then change your mind.
+    assert(g.p.herbs == 1 && g.p.storedHerbs == atHome + blooms + 1 && !mealToday(&g.p));
+    press(R);
+    press(SPRINT);
     press(Y);
     press(A);
-    assert(mealToday(&g.p) == STAR_JAM && g.p.herbs == herbs - 4 && g.p.honey == honey - 2 && valid(&g.p));
+    assert(mealToday(&g.p) == STAR_JAM && !g.p.herbs && g.p.storedHerbs == atHome + blooms &&
+           g.p.honey == honey - 2 && valid(&g.p));
     press(B);
     assert(g.page == PLAY);
     // Coins that come back. The page says where, and the needle knows the way.

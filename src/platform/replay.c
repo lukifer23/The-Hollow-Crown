@@ -125,7 +125,8 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == FIELD && completed(&s, Q_LAMP) && s.rabbitName && s.rabbitBond == 1 &&
                following(&s, HARE) && !s.weapon && s.gold == 25 && s.xp == 70;
     if (!strcmp(name, "market"))
-        return s.area == INN && s.quick == NECTAR && s.cordial == 1 && !s.herbs && !s.honey &&
+        return s.area == INN && s.quick == NECTAR && s.cordial == 2 && !s.herbs && !s.honey &&
+               (s.harvest & sourceAt(HIVE1)->bit) && (s.picked & (1 << (HERB2 - HERB1))) &&
                !s.fish && s.catches == 1 && s.gold == 6 && s.xp == 20;
     if (!strcmp(name, "hunt"))
         return s.area == FIELD && completed(&s, Q_ROAD) && s.tracked == Q_ROAD &&

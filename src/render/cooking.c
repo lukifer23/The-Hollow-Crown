@@ -80,9 +80,12 @@ static void needsOf(const Save *p, const Dish *d, int x, int y) {
             int k = d->needs[i], want = 0;
             for (int j = 0; j <= i; j++)
                 want += d->needs[j] == k;
-            bool have = larderHas(p, k) >= want;
+            int packed = larderHas(p, k);
+            bool have = packed >= want, home = !have && packed + shelfHas(p, k) >= want;
             icon(x, y, 25, pictureOf(k), toneOf(k));
-            label(x + 32, y + 2, 0, have ? TEAL : MUTED, "%s", larderName(k));
+            label(x + 32, y + 2, 0, have ? TEAL : CREAM, "%s", larderName(k));
+            label(x + 205, y + 2, 0, have ? TEAL : GOLD, "%s",
+                  have ? "Ready" : home ? "Pantry" : "Need");
             y += 30;
         }
 }
@@ -109,26 +112,33 @@ static void cookbook(const Game *g) {
         if (!dishPossible(p, g->row + 1))
             paragraph("You haven't met everything that goes in it yet.", 316, 232, 270, MUTED);
     }
-    label(-320, 432, 0, CREAM, known ? "A  Put it all in      L1 / R1  The pot      B  Back" : "Up / Down      L1 / R1  The pot      B  Back");
+    label(-320, 432, 0, CREAM, !known ? "Up / Down      L1 / R1  The pot      B  Back"
+                                    : homePot(p) ? "A  Pack    L2  Pack + pantry    R1  Pot    B  Back"
+                                                 : "A  Put it all in      L1 / R1  The pot      B  Back");
 }
 static void ingredients(const Game *g) {
     const Save *p = &g->p;
     const CookingPot *c = &g->stew;
+    bool home = homePot(p);
     for (int i = 0; i < LARDER; i++) {
-        int k = i + 1, y = 84 + 27 * i, left = larderHas(p, k);
-        for (int j = 0; j < c->count; j++)
-            left -= c->in[j] == k;
+        int k = i + 1, y = 84 + 27 * i, left = leftToStir(g, k, false);
+        int stored = home ? leftToStir(g, k, true) : 0;
         if (g->row == i && !c->came)
-            rect(42, y - 1, 268, 27, SELECTED, 255);
-        icon(50, y + 2, 21, pictureOf(k), left > 0 ? toneOf(k) : MUTED);
-        label(80, y + 2, 0, left > 0 ? g->row == i ? GOLD : CREAM : MUTED, "%s", larderName(k));
-        label(280, y + 2, 0, left > 0 ? TEAL : MUTED, "%d", left);
+            rect(42, y - 1, home ? 286 : 268, 27, SELECTED, 255);
+        icon(50, y + 2, 21, pictureOf(k), left || stored ? toneOf(k) : MUTED);
+        label(80, y + 2, 0, g->row == i ? GOLD : left || stored ? CREAM : MUTED, "%s", larderName(k));
+        label(home ? -248 : 280, y + 2, 0, left > 0 ? TEAL : MUTED, "%d", left);
+        if (home && i < LARDER - BARROW_CROPS)
+            label(-309, y + 2, 0, stored ? GOLD : MUTED, "%d", stored);
     }
     for (int i = 0; i < IN_THE_POT; i++) { // What's gone in
         int x = 370 + 62 * i;
         rect(x, 84, 46, 40, 0x1f2e45, 255);
-        if (i < c->count)
+        if (i < c->count) {
             icon(x + 9, 90, 28, pictureOf(c->in[i]), toneOf(c->in[i]));
+            if (c->pantry & (1u << i))
+                label(-x - 23, 126, 0, GOLD, "Home");
+        }
     }
     thePot(g, 456, 226);
 }
@@ -138,8 +148,20 @@ static void served(const Game *g) {
     char text[220];
     if (c->came == A_DISH) {
         const Dish *d = dishes + c->which;
-        snprintf(text, sizeof text, "%s! %s %s", d->name, d->eaten, d->does);
-        paragraph(text, 52, 361, 536, CREAM);
+        int old = mealToday(p);
+        if (old && old != c->which)
+            snprintf(text, sizeof text, "%s! %s Eating it replaces %s until sunrise.", d->name,
+                     d->does, dishes[old].name);
+        else
+            snprintf(text, sizeof text, "%s! %s %s", d->name, d->eaten, d->does);
+        if (g->notice) {
+            label(-320, 369, 0, GOLD, "%s", g->msg);
+            if (old && old != c->which)
+                label(-320, 400, 0, CREAM, "%s replaces %s.", d->name, dishes[old].name);
+            else
+                label(-320, 400, 0, CREAM, "%s    /    %s", d->name, d->does);
+        } else
+            paragraph(text, 52, 361, 536, CREAM);
         char foot[90];
         if (wantedNow(p, c->which)) {
             int who;
@@ -150,7 +172,7 @@ static void served(const Game *g) {
         label(-320, 436, 0, GOLD, "%s", foot);
     } else if (c->came == AN_OLD_FRIEND) {
         snprintf(text, sizeof text, "It's %s! You could do that one with your eyes shut. It'll keep in your pack.", item(c->which)->name);
-        paragraph(text, 52, 361, 536, CREAM);
+        paragraph(g->notice ? g->msg : text, 52, 361, 536, g->notice ? GOLD : CREAM);
         label(-320, 436, 0, GOLD, "A  Keep it      B  Put it all back");
     } else {
         paragraph(sludges[c->which], 52, 361, 536, CREAM);
@@ -163,8 +185,15 @@ void stewPanel(const Game *g) {
     rect(0, 0, 640, 480, INK, 124);
     panel(23, 14, 594, 452);
     icon(48, 31, 30, c->page ? I_BOOK : I_STOVE, GOLD);
-    label(90, 28, 1, GOLD, "%s", c->page ? "Cookbook" : "The copper pot");
-    label(420, 36, 0, TEAL, "%d of %d dishes", dishesKnown(p), DISHES);
+    bool home = homePot(p) && !c->page;
+    label(90, 28, 1, GOLD, "%s", c->page ? "Cookbook" : home ? "The pot" : "The copper pot");
+    if (home) {
+        label(-248, 36, 0, TEAL, "Pack");
+        label(-309, 36, 0, GOLD, "Home");
+        label(353, 36, 0, TEAL, "A  Add");
+        label(440, 36, 0, GOLD, "L2  Use pantry");
+    } else
+        label(420, 36, 0, TEAL, "%d of %d dishes", dishesKnown(p), DISHES);
     rect(48, 72, 545, 2, GOLD, 132);
     if (c->page)
         cookbook(g);
@@ -187,5 +216,6 @@ void stewPanel(const Game *g) {
     else
         label(-320, 398, 0, MUTED, "%s", c->page ? cookTitle(p) : "A dish does you good until sunrise");
     if (!c->page)
-        label(-320, 432, 0, CREAM, "A  Put in    X  Take out    Y  Stir    R1  Cookbook    B  Back");
+        label(-320, 432, 0, CREAM, home ? "X  Take out     Y  Stir     R1  Cookbook     B  Back"
+                                       : "A  Put in    X  Take out    Y  Stir    R1  Cookbook    B  Back");
 }

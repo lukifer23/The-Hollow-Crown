@@ -1848,6 +1848,7 @@ typedef struct {
     Rod rod;
     Camera view;
     bool tired, closeUp, campKitchen, trims, atCloset;
+    unsigned char shopNeeds; // One-based material on the recipe card, zero at the counter.
     int markSlot;
     struct {
         int form, time;
@@ -3307,6 +3308,10 @@ void settleJars(Game *g);
 // The copper pot
 const char *larderName(int k);
 int larderHas(const Save *p, int k);
+bool homePot(const Save *p);
+int shelfHas(const Save *p, int k);
+int leftToStir(const Game *g, int k, bool pantry);
+bool spendFromShelf(Save *p, int id);
 bool knowsDish(const Save *p, int dish);
 int dishesKnown(const Save *p);
 int mealToday(const Save *p);

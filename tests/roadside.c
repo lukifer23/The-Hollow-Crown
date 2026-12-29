@@ -202,6 +202,11 @@ void roadsideWalk(bool returning) {
         assert(g.page == SHOP && g.shop == SOUP_BOAT);
         pauseSteps(10);
         mark("pollardsPot");
+        press(X);
+        assert(g.shopNeeds);
+        mark("redStepFish");
+        press(B);
+        assert(!g.shopNeeds && !g.p.soup);
         press(A);
         assert(g.p.soup == 1 && !g.p.hushfins && !g.p.eels);
         press(B);
@@ -379,10 +384,97 @@ static void animals(void) {
     }
     puts("PASS seven animals at home, seven stamped pages, and none of them startled");
 }
+// The parcel cupboard can be a traveler's first store. Use the same
+// ten stacks before and after buying the cottage, including March goods.
+static void sharedShelves(Save full) {
+    static Game t;
+    full.area = SCHOOLROOM;
+    full.x = full.z = 0;
+    full.placesRead |= (1 << SHAREHOUSE) | (1 << BARGE);
+    full.lark = BOTH_TRACES | EIGHTH_LIGHT;
+    for (int j = 0; j < SHUTTERS; j++)
+        full.lark |= firstRay(j) << (3 + 3 * j);
+    assert(!(full.flags & DEED) && valid(&full));
+    for (int row = 0; row < ngoods; row++) {
+        int id = goods[row].id;
+        Save p = full;
+        if (row < VALLEY_GOODS) {
+            assert(changeStock(&p, id, 99));
+            assert(transferStock(&p, id, false, true) == 99);
+            assert(changeStock(&p, id, 99));
+        }
+        assert(stock(&p, id) == 99 && inPantry(&p, id) == 99 && valid(&p));
+        assert(writeSave(2, &p) && load(2, &p) == SLOT_READY);
+        init(&t);
+        resume(&t, p);
+        interact(&t, CLASS_PANTRY);
+        assert(t.page == PANTRY && !t.take);
+        for (int j = 0; j < row; j++)
+            pantryInput(&t, (Cmd){.hit = DOWN});
+        t.save = 0;
+        pantryInput(&t, (Cmd){.hit = X});
+        assert(!t.save && t.notice && t.row == row && stock(&t.p, id) == 99 && inPantry(&t.p, id) == 99);
+        assert(changeStock(&t.p, id, -2));
+        pantryInput(&t, (Cmd){.hit = RIGHT});
+        pantryInput(&t, (Cmd){.hit = X});
+        assert(t.save && stock(&t.p, id) == 99 && inPantry(&t.p, id) == 97);
+        assert(writeSave(2, &t.p) && load(2, &p) == SLOT_READY && inPantry(&p, id) == 97);
+        p.area = HOME;
+        p.flags |= PRINTS | HATCH | BOSS | PAID | DEED;
+        p.puzzle = 3;
+        assert(valid(&p));
+        resume(&t, p);
+        interact(&t, STORE);
+        assert(t.page == PANTRY && !t.take);
+        for (int j = 0; j < row; j++)
+            pantryInput(&t, (Cmd){.hit = DOWN});
+        t.save = 0;
+        pantryInput(&t, (Cmd){.hit = A});
+        assert(t.save && stock(&t.p, id) == 98 && inPantry(&t.p, id) == 98);
+        pantryInput(&t, (Cmd){.hit = X});
+        assert(stock(&t.p, id) == 97 && inPantry(&t.p, id) == 99);
+        passTime(&t.p, DAY_TICKS * 4);
+        assert(writeSave(2, &t.p) && load(2, &p) == SLOT_READY);
+        assert(inPantry(&p, id) == 99 && stock(&p, id) == 97);
+    }
+    t = (Game){.p = full};
+    t.p.area = FIELD;
+    t.p.x = 5;
+    t.p.z = -8;
+    t.p.eels = t.p.storedEels = 0;
+    t.p.hushfins = 0;
+    assert(valid(&t.p) && !stock(&t.p, HUSHFIN_FISH) && inPantry(&t.p, HUSHFIN_FISH));
+    assert(recipeSource(&t, HUSHFIN_FISH) == CLASS_PANTRY);
+    t.p.soup = 0;
+    consume(&t, BELL_SOUP);
+    assert(t.notice && strstr(t.msg, "at school"));
+    openShop(&t, SOUP_BOAT);
+    trading(&t, (Cmd){.hit = X});
+    trading(&t, (Cmd){.hit = A});
+    assert(t.page == PLAY && spotPin(&t) == CLASS_PANTRY && spotArea(&t) == SCHOOLROOM);
+    t.p.lark = BOTH_TRACES;
+    assert(recipeSource(&t, HUSHFIN_FISH) == QUAY_LINE);
+    puts("PASS ten stacks between school and cottage, four days away, reload and parcel cupboard pin");
+}
+
 static void larder(void) {
     static Game t;
     Save p = eastern;
     p.march = ENTERED_MARCH | ROW_SET | ANSWERED_BLUE | MET_POLLARD | MARKET_SET;
+    // A stale prompt must never create a catch whose crossing isn't open.
+    t = (Game){.p = p, .page = PLAY};
+    t.p.area = MARCH;
+    t.p.march = ENTERED_MARCH | ROW_SET;
+    t.p.x = sites[QUAY_LINE].x;
+    t.p.z = sites[QUAY_LINE].z;
+    assert(siteStands(&t, QUAY_LINE) && !siteStands(&t, STEP_LINE));
+    interact(&t, STEP_LINE);
+    assert(t.page == PLAY && t.notice && !t.save && !t.p.marchCatch[1]);
+    t.p.march = ENTERED_MARCH;
+    t.notice = 0;
+    interact(&t, QUAY_LINE);
+    assert(t.page == PLAY && t.notice && !t.save && !t.p.marchCatch[0]);
+
     assert(valid(&p) && bagRows(&p) == VALLEY_GOODS && stallRows(&p, SELL) == stalls[SELL].count - 2);
     p.hushfins = 1;
     assert(!valid(&p)); // A fish nobody caught.
@@ -428,6 +520,7 @@ static void larder(void) {
            disk.storedHush == 99 && disk.storedSoup == 99 && disk.soup == 99 && disk.hushfins == 99 &&
            disk.marchCatch[0] == 1 && disk.marchCatch[1] == 9999 &&
            disk.marchBest[1] == waters[STEP_WATER].high && !disk.catches && !disk.longest);
+    sharedShelves(disk);
     // A full pack leaves the fish where it is.
     resume(&t, p);
     t.p.catchWait = 0;
