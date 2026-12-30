@@ -83,12 +83,20 @@ static void castView(const Game *g, float raise) {
 
 // The rod, the line and the ripples are all drawn at Minnow bend, and then
 // picked up and put down wherever you are.
+static bool atPond(const Game *g) {
+    return g->p.area == FIELD && built(&g->p, WORK_POND) && dist(g->p.x - POND_X, g->p.z - POND_Z) < 7;
+}
 static void carry(const Game *g, int start) {
-    const FishingSpot *k = fishingSpots + g->rod.water - BELL_WATER;
+    // Its line lands in the middle, 4.7 in front of the lens. It's a small
+    // pond, so the fish take a shorter run at it. One held up is full size.
+    static const FishingSpot garden = {POND_LINE, FIELD, POND_X, POND_Z + 4.7f, PI, POND_LEVEL + .01f};
+    bool small = g->rod.water == RIVER;
+    const FishingSpot *k = small ? &garden : fishingSpots + g->rod.water - BELL_WATER;
+    float narrow = small && g->rod.mode != LANDED ? .72f : 1;
     float s = sinf(k->yaw), c = cosf(k->yaw), mid = sites[FISH].x, z0 = k->z, up = k->level + .314f;
     if (g->rod.water == GLASS_WATER) // You go down to wherever the sea's got to
         z0 = g->p.coast & SEA_OUT ? CHANNEL_Z - .8f : SHORE_Z - .5f;
-#define PUT(v) (v) = (V){k->x + c * ((v).x - mid) + s * ((v).z - 23.49f), (v).y + up, z0 - s * ((v).x - mid) + c * ((v).z - 23.49f)}
+#define PUT(v) (v) = (V){k->x + c * narrow * ((v).x - mid) + s * ((v).z - 23.49f), (v).y + up, z0 - s * narrow * ((v).x - mid) + c * ((v).z - 23.49f)}
     PUT(eye);
     yaw = k->yaw;
     for (int i = start; i < nv; i++) {
@@ -102,7 +110,7 @@ static void carry(const Game *g, int start) {
 }
 void fishingScene(const Game *g) {
     int start = nv;
-    if (g->rod.water >= BELL_WATER) {
+    if (g->rod.water >= BELL_WATER || atPond(g)) {
         castView(g, 0);
         carry(g, start);
         if (g->rod.water == ICE_WATER)
@@ -160,7 +168,7 @@ void fishingHud(Game *g) {
     int best = catchBest(&g->p, r->water);
     panel(19, 14, 602, 55);
     icon(31, 25, 32, I_FISH, TEAL);
-    label(77, 30, 0, GOLD, "%s", !river ? bank->place : g->p.area == WINDMERE ? "Wishing pool" : g->p.x < -120 ? "Osier School" : "Minnow bend");
+    label(77, 30, 0, GOLD, "%s", !river ? bank->place : atPond(g) ? "Garden pond" : g->p.area == WINDMERE ? "Wishing pool" : g->p.x < -120 ? "Osier School" : "Minnow bend");
     if (!far)
         label(257, 30, 0, CREAM, "%s   %d", bank->plural, catchCount(&g->p, r->water));
     if (far)

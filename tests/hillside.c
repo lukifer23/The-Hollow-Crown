@@ -309,7 +309,7 @@ void hillsideChecks(void) {
     harvestAgain();
     loftHooks();
     fullPots();
-    enum { ALL = (1 << COTTAGE_WORKS) - 1 };
+    enum { ALL = ((1 << FIRST_WORKS) - 1) | POND_DUG };
     refuse(1, FIELD, false); // Somebody else's house
     refuse(COTTAGE_BITS + 1, FIELD, true);
     refuse(WALL_COLOR, FIELD, true); // Color without paint
@@ -339,8 +339,23 @@ void hillsideChecks(void) {
         assert(writeSave(0, &g.p) && load(0, &back) > 0 && back.cottage == g.p.cottage);
         assert(strlen(cottageWorks[k].words) < 110 && strlen(cottageWorks[k].done) < 110);
         assert(worksDone(&g.p) == k + 1);
+        assert(sideDone(&g.p, SIDE_COTTAGE) == (k + 1 >= FIRST_WORKS)); // Seven still close the notice
+        assert(siteStands(&g, POND_LINE) == (k >= WORK_POND));
     }
     assert(g.p.cottage == ALL && g.p.gold == 2000 - cost && sideDone(&g.p, SIDE_COTTAGE));
+    // The pond by itself, without a sunroom or a single pot of paint
+    Save wet = g.p;
+    wet.cottage = POND_DUG;
+    assert(valid(&wet) && built(&wet, WORK_POND) && worksDone(&wet) == 1 && !firstWorks(&wet) && !wallColor(&wet));
+    wet.cottage = POND_DUG | POT_STAGE;
+    assert(!valid(&wet));
+    wet.cottage = 1u << 26;
+    assert(!valid(&wet));
+    wet.cottage = POND_DUG;
+    assert(cottageBlocks(&wet, POND_X, POND_Z, .3f) && cottageBlocks(&wet, POND_X + POND_WIDE, POND_Z, .3f));
+    assert(!cottageBlocks(&wet, sites[POND_LINE].x, sites[POND_LINE].z, .3f) && !solid(FIELD, sites[POND_LINE].x, sites[POND_LINE].z, .3f));
+    wet.cottage = 0;
+    assert(!cottageBlocks(&wet, POND_X, POND_Z, .3f));
     // Up the ladder, along the hooks, and down again
     face(1.75f, 2.3f, ATTIC_LADDER);
     press(A);

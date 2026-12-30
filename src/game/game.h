@@ -1467,7 +1467,8 @@ enum {
     TURN_WAYSIDE, TURN_RIVERSIDE, TURN_HOME, TURN_FALLS, TURN_TABLE, TURN_GLASS,
     TURN_GOOSE, TURN_BELL, TURN_CHALLENGE, TURN_BARROW,
     GOOSE_TABLE, KETTLE_BOX, ROADHOUSE_BOX,
-    LAST_SITE = ROADHOUSE_BOX,
+    POND_LINE, // In the garden, once Talla's dug it
+    LAST_SITE = POND_LINE,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -3705,6 +3706,7 @@ void sweetInput(Game *g, unsigned hit);
 #define SWING_Z -15.75f
 bool built(const Save *p, int work);
 int worksDone(const Save *p);
+bool firstWorks(const Save *p);
 int wallColor(const Save *p);
 int roofColor(const Save *p);
 int potStage(const Save *p, int k);

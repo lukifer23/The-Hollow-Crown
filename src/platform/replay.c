@@ -451,6 +451,10 @@ bool verifyRun(const Game *g, const char *name) {
                s.travels[LEDGER_EARNED] == p->travels[LEDGER_EARNED] &&
                s.travels[LEDGER_SPENT] == p->travels[LEDGER_SPENT] &&
                samePages(finishedStories(&s), firstPages(QUEST_COUNT)) && !g->hamper.count && valid(p);
+    if (!strcmp(name, "pondHome")) // Stones, reeds, and at least one line in the water
+        return s.area == FIELD && built(&s, WORK_POND) && s.cottage == p->cottage && s.catches == p->catches &&
+               s.fish == p->fish && !memcmp(s.shoal, p->shoal, sizeof s.shoal) &&
+               samePages(finishedStories(&s), firstPages(QUEST_COUNT)) && valid(p);
     if (!strcmp(name, "potluck")) // One dish, sent out and then eaten
         return s.area == SWEET_SHOP && s.pot == p->pot && knowsDish(&s, STAR_JAM) && mealToday(&s) == STAR_JAM && ordersSent(&s) == 1 && s.gold == p->gold && valid(p);
     if (!strcmp(name, "gonefishing")) // One fish that nobody's going to eat

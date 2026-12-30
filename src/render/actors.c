@@ -700,7 +700,7 @@ void scene(Game *g) {
         }
         if (g->page == CARILLON || g->page == WEAVING || g->page == DRESSING ||
             g->page == ARRANGE || g->page == READING || i == LOOM || i == STORY_CHAIR || i == BOOK_STAND_SITE ||
-            i == CLOSET || (g->page == ANGLING && (i == FISH || i == WISH_POOL)))
+            i == CLOSET || (g->page == ANGLING && (i == FISH || i == WISH_POOL || i == POND_LINE)))
             continue;
         if (g->page == SKATING)
             continue;
@@ -971,6 +971,7 @@ void scene(Game *g) {
         towerSmoke(g);
         weatherStation(g);
         fathomsPitch(g);
+        pondLife(g);
         fishingStools(g);
         troveOutdoors(g);
     }
@@ -986,6 +987,8 @@ void scene(Game *g) {
         togetherScene(g);
     if (portrait && !sketch && g->page == TALK && (g->dialog == IZZY_BARR || g->dialog == WEATHER_HEN))
         weatherStation(g);
+    if (g->page == ANGLING)
+        pondLife(g);
     if (portrait && !sketch && g->page == TALK && g->dialog == FATHOM)
         fathomsPitch(g);
     foes(g);

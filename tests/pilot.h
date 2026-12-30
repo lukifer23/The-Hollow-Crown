@@ -276,6 +276,7 @@ bool secondJourney(void);
 void odysseyWalk(void);
 void flowersAfterBreakfast(void);
 void basketAfterBreakfast(void);
+void pondAfterBreakfast(void);
 void cityWalk(void);
 void armoryWalk(void);
 void cityOpens(void);

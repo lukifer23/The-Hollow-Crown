@@ -690,6 +690,58 @@ void basketAfterBreakfast(void) {
     puts("PASS an earned bill cancelled, two pots on the wagon account, a cordial from the purse, packed and continued");
 }
 
+// Three hundred and fifty of the coins that journey actually earned.
+void pondAfterBreakfast(void) {
+    Save back;
+    assert(load(0, &back) == SLOT_READY && back.area == SNUG && valid(&back) && !built(&back, WORK_POND));
+    bool closed = sideDone(&back, SIDE_COTTAGE);
+    backThroughTheHouse(&back);
+    go(2.4f, -1.9f);
+    use(COTTAGE_PLANS);
+    assert(g.page == COTTAGE_BOOK);
+    press(UP);
+    while (g.drawing.row != WORK_POND)
+        press(UP);
+    mark("talksOfPonds");
+    press(A);
+    assert(g.drawing.sure && g.p.gold == back.gold);
+    mark("dearPond");
+    press(B);
+    assert(!g.drawing.sure && !built(&g.p, WORK_POND) && g.p.gold == back.gold);
+    press(A);
+    press(A);
+    assert(built(&g.p, WORK_POND) && g.p.gold == back.gold - 350 && sideDone(&g.p, SIDE_COTTAGE) == closed);
+    mark("pondPaid");
+    press(B);
+    go(0, -1.5f);
+    go(0, -2.4f);
+    use(LEAVE);
+    assert(g.p.area == FIELD && siteStands(&g, POND_LINE));
+    trailTo(10.6f, -21.4f);
+    look(POND_X, POND_Z, .2f);
+    mark("somebodyMovedIn");
+    trailTo(sites[POND_LINE].x, sites[POND_LINE].z + .4f);
+    look(POND_X, POND_Z, .3f);
+    assert(nearest(&g) == POND_LINE);
+    mark("inYourSlippers");
+    int trout = g.p.fish, landed = g.p.catches;
+    press(A);
+    assert(g.page == ANGLING && g.rod.water == RIVER);
+    pauseSteps(50);
+    mark("gardenLine");
+    landFish();
+    assert(g.p.catches + fishKnown(&g.p) >= landed + fishKnown(&back) && valid(&g.p));
+    // Round the back, to see that it's a pond from there as well
+    trailTo(1.2f, -25.6f);
+    trailTo(1.4f, -28.6f);
+    look(8, -21, .12f);
+    mark("roundThePond");
+    resumeTrip();
+    assert(built(&g.p, WORK_POND) && g.p.gold >= back.gold - 350 && g.p.fish >= trout && g.p.tracked == back.tracked);
+    assert(samePages(finishedStories(&g.p), finishedStories(&back)) && valid(&g.p));
+    puts("PASS a pond from earned coins, refused once, one line in the water, all the way round and continued");
+}
+
 void flowersAfterBreakfast(void) {
     Save back;
     assert(load(0, &back) == SLOT_READY && back.area == SNUG && valid(&back));

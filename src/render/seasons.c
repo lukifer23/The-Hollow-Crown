@@ -200,7 +200,7 @@ static void robin(V c, float t, float hop) {
         limb((V){c.x + .03f * k, c.y - .02f, c.z}, (V){c.x + .03f * k, c.y + .06f, c.z}, .008f, .008f, 3, 0x4a3a30);
     }
 }
-static void duckling(V c, float yaw, float t, int k) {
+void duckling(V c, float yaw, float t, int k) {
     float a = sinf(yaw), b = cosf(yaw), bob = .015f * sinf(t * 3 + k * 1.9f);
     c.y += bob;
     limb((V){c.x - .09f * a, c.y + .05f, c.z - .09f * b}, (V){c.x + .06f * a, c.y + .06f, c.z + .06f * b}, .07f, .08f, 7, 0xffd84a);

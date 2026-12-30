@@ -36,7 +36,7 @@ int errandSite(const Game *g, int k) {
     case ERRAND_COOK:
         return home ? STIR_POT : HEARTH;
     case ERRAND_FISH: { // Anywhere in this place, or else the river at home
-        static const short lines[] = {FISH, QUAY_LINE, STEP_LINE, FISH_SPOT, FISH_SPOT + 1, FISH_SPOT + 2, FISH_SPOT + 3, FISH_SPOT + 4, FISH_SPOT + 5};
+        static const short lines[] = {FISH, POND_LINE, QUAY_LINE, STEP_LINE, FISH_SPOT, FISH_SPOT + 1, FISH_SPOT + 2, FISH_SPOT + 3, FISH_SPOT + 4, FISH_SPOT + 5};
         int best = FISH;
         float near = 1e9f;
         for (int i = 0; i < COUNT(lines); i++) {

@@ -657,7 +657,7 @@ bool sideDone(const Save *p, int k) {
     case SIDE_NEWCOMERS:
         return livesWithYou(p) || (favorsDone(p, 0) == FAVORS && favorsDone(p, 1) == FAVORS && favorsDone(p, 2) == FAVORS && partnerOf(p) < 0);
     case SIDE_COTTAGE:
-        return worksDone(p) == COTTAGE_WORKS;
+        return firstWorks(p); // The pond came later. Nobody's list opens again
     case SIDE_KITTENS:
         return p->homes & CATS_HOME;
     default:

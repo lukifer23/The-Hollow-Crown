@@ -1031,6 +1031,7 @@ const Site sites[SITES] = {
     [GOOSE_TABLE] = {HARES_TURN, BREAKFAST_X, BREAKFAST_Z, 0xffffad, "The goose's picnic", ""},
     [KETTLE_BOX] = {FIELD, -14.67f, 1.32f, 0xff9b6d, "Marn's letter box", ""},
     [ROADHOUSE_BOX] = {BELLWATER, 21.07f, 7.19f, 0x92deec, "Hettie's letter box", ""},
+    [POND_LINE] = {FIELD, POND_X, POND_Z + POND_DEEP + .75f, 0x6cceff, "Fish in your pond", ""},
     [KETTLE_LIGHT] = {FIELD, -9.36f, -3.28f, 0xffd45c, "Marn's night lamp", ""},
     [BELLWATER_LIGHT] = {BELLWATER, 17.77f, 11.36f, 0x9aeafc, "Hettie's night lamp", ""},
     [SLATE_RACK] = {TOLL_CUT, -5.5f, -18.4f, 0xffcd73, "Shelter shutters", ""},

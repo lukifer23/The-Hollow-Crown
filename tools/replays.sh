@@ -73,7 +73,7 @@ earnedReturns() {
             runJourneyCase "$name" "$child/log" "$@" "$child" "$name" || return 1
         done
     done
-    for name in partners moonlight handles fence stoveHome basketHome; do
+    for name in partners moonlight handles fence stoveHome basketHome pondHome; do
         child=$source/$name
         mkdir "$child" && cp "${banks[@]}" "$child/" || return 1
         runJourneyCase "$name" "$child/log" "$@" "$child" "$name" || return 1

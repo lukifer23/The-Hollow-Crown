@@ -177,7 +177,7 @@ static void floodLayout(int area, float startZ, int chair) {
         g.p.lamps = LAMPS_KEPT;
     g.p.table = TABLE_BITS & ~RETURNED_HOURS;
     g.p.again = SECOND_DAWN;
-    g.p.cottage = 127; // Porch, posts and all
+    g.p.cottage = 127 | POND_DUG; // Porch, posts and all
     // One favor at a time. The pies are eaten long before the goose turns up.
     enum { ALL_FAVORS = 7 | 63 * DID_FAVOR, SETTLED = ALL_FAVORS | PARTNER | ALL_READY | MOVED_IN };
     g.p.club = IN_CLUB | 60u << (CLUB_MARKS + 14); // Every trail, rock and bed

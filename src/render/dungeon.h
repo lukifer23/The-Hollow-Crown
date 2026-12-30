@@ -57,6 +57,8 @@ void snugScene(const Game *g);
 void winterParcel(const Save *p, float x, float y, float z, float scale);
 void house(int index);
 void cottageOutside(const Save *p);
+void duckling(V c, float yaw, float t, int k);
+void pondLife(const Game *g);
 void cottageFittings(const Save *p);
 void annexRoom(int area);
 void callRoom(int area);

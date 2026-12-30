@@ -288,6 +288,10 @@ void terrain(int area, int X, int Z, bool middle) {
                         (r > 44 && onLane(u,v,0)) ||
                         (fabsf(u) < 14 && v > -18 && v < 21 && (int)(randf() * 3)))
                         continue;
+                    // Talla's clear patch by the lane, bare until there's a pond in it.
+                    // It still draws its numbers, so the rest stays where it was.
+                    int cut = nv;
+                    bool wet = dist((u - POND_X) / (POND_WIDE + .4f), (v - POND_Z) / (POND_DEEP + .4f)) < 1;
                     for (int j = 0; j < 3; j++) {
                         float o = j * .13;
                         float top=y+.15+randf()*.36;
@@ -303,6 +307,8 @@ void terrain(int area, int X, int Z, bool middle) {
                         else
                             taper(u, y + .24, v, .12, .04, .14, 4, flower);
                     }
+                    if (wet)
+                        nv = cut;
                 }
             }
     for (int k = 0; k < count; k++) {

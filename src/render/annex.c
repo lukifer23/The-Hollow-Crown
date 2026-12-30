@@ -4,6 +4,9 @@
 #include "rig.h"
 #include <stdio.h>
 
+void tri3(V a, V b, V c, Color p, Color q, Color r);
+void quad3(V a, V b, V c, V d, Color p, Color q, Color r, Color s);
+
 // The cottage, once Talla has been at it. Everything she builds outside is one
 // small piece of geometry that is only made again when something changes.
 enum { OAK = 0x7a4a34, PALEWOOD = 0xc9955c, WHITEWASH = 0xf4ead2, COPPERY = 0xc87644, GREENERY = 0x5f9a52, DARKWOOD = 0x4d3230 };
@@ -157,6 +160,78 @@ static void glasshouse(Color wall) {
         verts[i].y += y - sill.y;
     box3(SUNROOM_X, y - .3f, z0 - .4f, .56f, .33f, .34f, 0x9a8c92);
 }
+// An oval of river stones, with the deep end toward the road. The water is
+// still here. Whatever moves on it is drawn by pondLife.
+static V onPond(float a, float out, float y) {
+    return (V){POND_X + POND_WIDE * out * sinf(a), y, POND_Z + POND_DEEP * out * cosf(a)};
+}
+static void gardenPond(void) {
+    enum { STONES = 22 };
+    float y = ground(POND_X, POND_Z), top = y + POND_LEVEL;
+    for (int i = 0; i < STONES; i++) {
+        float a = 2 * PI * i / STONES, b = 2 * PI * (i + 1) / STONES;
+        V mid = {POND_X, top, POND_Z}, u = onPond(a, .6f, top), v = onPond(b, .6f, top);
+        V s = onPond(a, 1, top), t = onPond(b, 1, top);
+        tri3(mid, u, v, 0x1f6f8c, 0x2a86a0, 0x2a86a0);
+        quad3(u, s, t, v, 0x2a86a0, 0x63b9c6, 0x63b9c6, 0x2a86a0);
+        quad(onPond(b, 1.2f, y - .1f), onPond(a, 1.2f, y - .1f), onPond(a, 1.08f, y + .17f), onPond(b, 1.08f, y + .17f), 0x7a7468);
+        V at = onPond(a, 1.08f, y - .08f);
+        taper(at.x, at.y, at.z, .29f + .05f * (i * 7 % 3), .2f + .04f * (i * 5 % 3), .3f + .06f * (i * 3 % 4), 7,
+              shade(i % 3 ? 0x9c968c : 0x837f86, .94f + .05f * (i * 5 % 4)));
+    }
+    // Two flat stones to stand on, by the rod
+    for (int k = 0; k < 2; k++)
+        taper(POND_X - .35f + .75f * k, y - .1f, POND_Z + POND_DEEP + .85f + .1f * k, .42f, .38f, .13f, 9, k ? 0xb0a898 : 0xa39c92);
+    // Reeds at both ends, never in front of the line
+    for (int i = 0; i < 16; i++) {
+        float side = i % 2 ? 1 : -1, a = side * PI / 2 + .1f * (i * 5 % 9 - 4), h = .75f + .11f * (i * 7 % 5);
+        V at = onPond(a, .9f + .02f * (i % 4), top - .05f);
+        V tip = {at.x + .12f * side, at.y + h, at.z + .05f * (i % 3 - 1)};
+        limb(at, tip, .026f, .009f, 4, i % 3 ? GREENERY : 0x7fb860);
+        if (i % 4 < 2)
+            limb((V){tip.x, tip.y - .22f, tip.z}, tip, .045f, .04f, 6, 0x7a4a2c);
+    }
+    static const float pad[][3] = {{-.62f, .3f, .26f}, {-.5f, -.34f, .21f}, {.66f, -.26f, .25f}, {.6f, .3f, .19f}};
+    for (int i = 0; i < (int)COUNT(pad); i++) {
+        float x = POND_X + POND_WIDE * pad[i][0], z = POND_Z + POND_DEEP * pad[i][1], r = pad[i][2];
+        taper(x, top + .005f, z, r, r * .94f, .025f, 9, i % 2 ? 0x5f9a52 : 0x74ad58);
+        if (i % 2 == 0) {
+            taper(x, top + .03f, z, .06f, .14f, .11f, 7, 0xf6d3e2);
+            taper(x, top + .07f, z, .045f, .03f, .08f, 5, 0xffd25a);
+        }
+    }
+    // The pipe, coming up for a look
+    limb((V){POND_X + 2.05f, y - .1f, POND_Z - 1.75f}, (V){POND_X + 2.05f, y + .56f, POND_Z - 1.75f}, .09f, .09f, 8, COPPERY);
+    limb((V){POND_X + 2.05f, y + .52f, POND_Z - 1.75f}, (V){POND_X + 1.62f, y + .46f, POND_Z - 1.36f}, .09f, .1f, 8, 0xd98a56);
+}
+void pondLife(const Game *g) {
+    if (g->p.area != FIELD || !built(&g->p, WORK_POND) || dist(POND_X - eye.x, POND_Z - eye.z) > 44 || !inView(POND_X, POND_Z, 3.4f))
+        return;
+    float t = g->poseTime * DT, y = ground(POND_X, POND_Z) + POND_LEVEL;
+    limb((V){POND_X + 1.6f, y + .3f, POND_Z - 1.34f}, (V){POND_X + 1.42f, y, POND_Z - 1.14f}, .035f, .05f, 5, 0xbfe6ee);
+    bool line = g->page == ANGLING;
+    // By day it goes round. At night, or if you're fishing, it sits on a
+    // stone at the far side and has opinions.
+    float hour = g->p.clock / (float)DAY_TICKS;
+    bool sits = line || hour > .8f || hour < .2f;
+    float a = sits ? PI + .62f : .22f * t;
+    V at = onPond(a, sits ? 1.07f : .62f, sits ? y + .2f : y - .015f);
+    int first = nv;
+    duckling(at, sits ? .5f : atan2f(POND_WIDE * cosf(a), -POND_DEEP * sinf(a)), t, 0);
+    for (int i = first; i < nv; i++) { // Grown up, on trout
+        verts[i].x = at.x + 1.8f * (verts[i].x - at.x);
+        verts[i].y = at.y + 1.8f * (verts[i].y - at.y);
+        verts[i].z = at.z + 1.8f * (verts[i].z - at.z);
+    }
+    for (int i = 0; i < 2 && !sits; i++) {
+        float s = fmodf(t * .5f + .5f * i, 1), r = .16f + .42f * s;
+        for (int k = 0; k < 12; k++) {
+            float u = k * PI / 6, v = u + PI / 6.3f, w = r + .02f * (1 - s);
+            quad((V){at.x + r * sinf(u), y + .012f, at.z + r * cosf(u)}, (V){at.x + r * sinf(v), y + .012f, at.z + r * cosf(v)},
+                 (V){at.x + w * sinf(v), y + .012f, at.z + w * cosf(v)}, (V){at.x + w * sinf(u), y + .012f, at.z + w * cosf(u)}, 0xa9e2ea);
+        }
+    }
+}
 void cottageOutside(const Save *p) {
     cottagePaint[0] = walls[wallColor(p)];
     cottagePaint[1] = roofs[roofColor(p)];
@@ -183,6 +258,8 @@ void cottageOutside(const Save *p) {
         porch(cottagePaint[1]);
     if (built(p, WORK_SUNROOM))
         glasshouse(cottagePaint[0]);
+    if (built(p, WORK_POND))
+        gardenPond();
 }
 
 static void planks(float w, float d, Color c) {
@@ -626,6 +703,13 @@ static void elevation(const Save *p, int hot, float pulse) {
             rect(x - 92 + 11 * i, y - 48, 2, 48, CREAM, a);
         rect(x - 92, y - 16, 34, 16, 0x86b8a0, a);
     }
+    if (SHOW(WORK_POND)) {
+        int a = INKED(WORK_POND);
+        rect(x + 66, y + 3, 40, 8, 0x9c968c, a);
+        rect(x + 69, y + 4, 34, 5, 0x63b9c6, a);
+        rect(x + 80, y, 7, 5, 0xffd84a, a);
+        rect(x + 85, y - 3, 5, 5, 0xffd84a, a);
+    }
     rect(x - 58, y - 62, 116, 62, wall, 255);
     FACE(-70, 58, 70, 58, 0, 132, roof, 255);
     FACE(-46, 62, 46, 62, 0, 112, shade(wall, .94f), 255);
@@ -692,20 +776,20 @@ void plansPanel(const Game *g) {
     label(511, 46, 0, CREAM, "%d", p->gold);
     panel(40, 96, 560, 322);
     for (int i = 0; i < cottageRows(p); i++) {
-        int y = 104 + 25 * i;
+        int y = 101 + 23 * i; // Ten lines, once there's paint
         bool hot = d->row == i;
         if (hot)
-            rect(50, y, 314, 25, SELECTED, 255);
+            rect(50, y, 314, 23, SELECTED, 255);
         if (i >= COTTAGE_WORKS) {
             bool wall = i == COTTAGE_WORKS;
-            label(88, y + 3, 0, hot ? GOLD : CREAM, wall ? "Walls" : "Roof");
-            label(178, y + 3, 0, hot ? GOLD : TEAL, "<  %s  >", wall ? wallNames[wallColor(p)] : roofNames[roofColor(p)]);
+            label(88, y + 2, 0, hot ? GOLD : CREAM, wall ? "Walls" : "Roof");
+            label(178, y + 2, 0, hot ? GOLD : TEAL, "<  %s  >", wall ? wallNames[wallColor(p)] : roofNames[roofColor(p)]);
             continue;
         }
-        icon(58, y + 2, 20, built(p, i) ? I_CHECK : I_HAMMER, built(p, i) ? TEAL : hot ? GOLD : MUTED);
-        label(88, y + 3, 0, hot ? GOLD : CREAM, "%s", cottageWorks[i].name);
+        icon(58, y + 1, 20, built(p, i) ? I_CHECK : I_HAMMER, built(p, i) ? TEAL : hot ? GOLD : MUTED);
+        label(88, y + 2, 0, hot ? GOLD : CREAM, "%s", cottageWorks[i].name);
         if (!built(p, i))
-            label(316, y + 3, 0, p->gold >= cottageWorks[i].price ? CREAM : MUTED, "%d", cottageWorks[i].price);
+            label(316, y + 2, 0, p->gold >= cottageWorks[i].price ? CREAM : MUTED, "%d", cottageWorks[i].price);
     }
     elevation(p, d->row, .5f + .5f * sinf(g->poseTime * DT * 4));
     rect(62, 340, 516, 1, GOLD, 145);
@@ -714,7 +798,7 @@ void plansPanel(const Game *g) {
         snprintf(text, sizeof text, "Left and Right to change it. It's dry before you've finished looking.");
     else if (d->sure)
         snprintf(text, sizeof text, "Pay %d coins for %s? Talla starts straight away. She doesn't like being watched, so look at the ceiling.",
-                 cottageWorks[d->row].price, d->row == WORK_BOXES ? "the window boxes" : d->row == WORK_PAINT ? "the paint" : d->row == WORK_LAMPS ? "the path lamps" : d->row == WORK_VANE ? "the hare" : d->row == WORK_PORCH ? "the porch" : d->row == WORK_LOFT ? "the loft" : "the sunroom");
+                 cottageWorks[d->row].price, d->row == WORK_BOXES ? "the window boxes" : d->row == WORK_PAINT ? "the paint" : d->row == WORK_LAMPS ? "the path lamps" : d->row == WORK_VANE ? "the hare" : d->row == WORK_PORCH ? "the porch" : d->row == WORK_LOFT ? "the loft" : d->row == WORK_POND ? "the pond" : "the sunroom");
     else
         snprintf(text, sizeof text, "%s", built(p, d->row) ? cottageWorks[d->row].done : cottageWorks[d->row].words);
     if (g->notice)

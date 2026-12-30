@@ -17,12 +17,14 @@ const CottageWork cottageWorks[COTTAGE_WORKS] = {
     [WORK_LOFT] = {"The loft", "There's a whole room up there with nothing in it but spiders. I'll ask them nicely. You get a ladder.",
                    "The ladder's by the loom. The spiders kept one corner. It seemed fair.", 160},
     [WORK_SUNROOM] = {"A sunroom", "Glass walls on the east side, and four pots. Tansy gave me the seeds. She wouldn't say what they were.",
-                      "The door's on the east side, round the corner. Water the pots once a day.", 200}};
+                      "The door's on the east side, round the corner. Water the pots once a day.", 200},
+    [WORK_POND] = {"A garden pond", "Stones, reeds and a pipe from the river. Trout for supper, in your slippers. Ducks are extra.",
+                   "It's by the lane. The fish found it before I'd finished. So did a duck. I didn't charge you for the duck.", 350}};
 const char *const wallNames[WALL_COLORS] = {"Cream", "Sky", "Rose", "Mint", "Butter", "Lilac"};
 const char *const roofNames[ROOF_COLORS] = {"Night blue", "Brick red", "Moss", "Plum", "Honey", "Slate"};
 
 bool built(const Save *p, int work) {
-    return p->cottage & 1u << work;
+    return p->cottage & (work == WORK_POND ? (unsigned)POND_DUG : 1u << work);
 }
 int wallColor(const Save *p) {
     return p->cottage / WALL_COLOR & 7;
@@ -38,6 +40,9 @@ int worksDone(const Save *p) {
     for (int i = 0; i < COTTAGE_WORKS; i++)
         n += built(p, i);
     return n;
+}
+bool firstWorks(const Save *p) {
+    return (p->cottage & ((1u << FIRST_WORKS) - 1)) == (1u << FIRST_WORKS) - 1;
 }
 static bool hooked(const Save *p, int k) {
     switch (k) {
@@ -74,7 +79,7 @@ bool validCottage(const Save *p) {
         return false;
     if (wallColor(p) >= WALL_COLORS || roofColor(p) >= ROOF_COLORS || ((wallColor(p) || roofColor(p)) && !built(p, WORK_PAINT)))
         return false;
-    if (!built(p, WORK_SUNROOM) && k >= POT_STAGE)
+    if (!built(p, WORK_SUNROOM) && (k & ~(unsigned)POND_DUG) >= POT_STAGE)
         return false;
     for (int i = 0; i < POTS; i++)
         if ((k & (unsigned)TENDED << i) && !potStage(p, i))
@@ -85,6 +90,8 @@ void cottageMorning(Save *p) {
     p->cottage &= ~(15u * TENDED);
 }
 bool cottageOpen(const Save *p, int site) {
+    if (site == POND_LINE)
+        return built(p, WORK_POND);
     if (site == ATTIC_LADDER)
         return built(p, WORK_LOFT);
     if (site == SUN_DOOR)
@@ -100,6 +107,8 @@ bool cottageBlocks(const Save *p, float x, float z, float r) {
     if (roostBlock(p, x, z, r))
         return true;
     if (built(p, WORK_SUNROOM) && fabsf(x - SUNROOM_X) < SUNROOM_WIDE + r && fabsf(z - SUNROOM_Z) < SUNROOM_DEEP + r)
+        return true;
+    if (built(p, WORK_POND) && dist((x - POND_X) / (POND_WIDE + .3f + r), (z - POND_Z) / (POND_DEEP + .3f + r)) < 1)
         return true;
     if (built(p, WORK_LAMPS))
         for (int k = 0; k < 4; k++)
@@ -306,7 +315,7 @@ void cottageInput(Game *g, unsigned h) {
     }
     d->sure = false;
     p->gold -= w->price;
-    p->cottage |= 1u << d->row;
+    p->cottage |= d->row == WORK_POND ? (unsigned)POND_DUG : 1u << d->row;
     g->save = 1;
     g->sound = BELL;
     note(g, "Bang. Bang. Bang. Done!");

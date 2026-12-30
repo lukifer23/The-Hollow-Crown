@@ -1256,6 +1256,7 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
               current[:92] + pack('<4I', 0x200003, 256, 0x210001, 9), # a blanket on somebody's head
               current[:92] + pack('<II', 0x200005, 0), # no plans at all
               current[:92] + pack('<II', 0x200005, 128), # sky walls without any paint
+              current[:92] + pack('<II', 0x200005, 1<<25 | 1<<13), # a pond, and a sprout in no sunroom
               current[:92] + pack('<II', 0x200004, 0), # no houses at all
               current[:92] + pack('<II', 0x200006, 0), # nobody new
               current[:92] + pack('<II', 0x200007, 0), # no club
@@ -1747,7 +1748,7 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
                       current[:92]+pack('<II',0x100002,128),
                       current[:92]+pack('<II',0x100004,1),
                       current[:92]+pack('<II',0x200004,1<<28), # a seventh house
-                      current[:92]+pack('<II',0x200005,1<<25), # a cellar
+                      current[:92]+pack('<II',0x200005,1<<26), # a cellar. The pond has the bit before
                       current[:92]+pack('<II',0x200007,1<<26), # a fourth trade
                       current[:92]+pack('<IIII',0x200007,1,0x20000a,1<<30),
                       current[:92]+pack('<II',0x200006,1<<17), # a fourth newcomer
