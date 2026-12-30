@@ -72,7 +72,7 @@ static void indoors(bool first) {
     if (first)
         mark("brushed");
 }
-static void yard(bool first) {
+static void yard(bool first, bool cheer) {
     go(5.6f, -2.3f);
     use(YARD_DOOR);
     assert(g.p.area == BACK_YARD && openAir(BACK_YARD));
@@ -94,15 +94,37 @@ static void yard(bool first) {
     look(0, 3, .1f);
     press(A);
     assert(g.page == PLAY && g.pets.dog.ball && g.pets.dog.mood == FETCHING);
+    unsigned bond = g.p.pets;
+    if (cheer) {
+        pauseSteps(80);
+        assert(!g.pets.dog.carrying && g.target == DOG_BALL);
+        press(A);
+        assert(g.page == PLAY && !strcmp(g.msg, "Go on, Sasha!") && g.pets.dog.happy);
+        mark("goOn");
+    }
     for (int i = 0; i < 1500 && !g.pets.dog.carrying; i++)
         cmd((Cmd){0});
     assert(g.pets.dog.carrying);
     pauseSteps(12);
     if (first)
         mark("fetch");
+    if (cheer) {
+        pauseSteps(20);
+        assert(g.pets.dog.carrying && g.target == DOG_BALL);
+        press(A);
+        assert(g.page == PLAY && !strcmp(g.msg, "Good girl, Sasha!") && g.pets.dog.happy);
+        mark("goodGirl");
+    }
     for (int i = 0; i < 1500 && g.pets.dog.ball; i++)
         cmd((Cmd){0});
     assert(!g.pets.dog.ball && dist(g.pets.dog.x - g.p.x, g.pets.dog.z - g.p.z) < 1.8f);
+    assert(!g.pets.dog.carrying && g.pets.dog.mood == PLAY_BOW && g.pets.dog.happy);
+    assert(g.p.pets == bond);
+    if (cheer)
+        assert(!strcmp(g.msg, "Sasha brings it back. It's a bit wet."));
+    // At the basket we're looking straight up the yard. No hiding the dog
+    // behind the traveler just as she brings back the ball.
+    assert(fabsf(cosf(g.p.yaw) * (g.pets.dog.x - g.p.x) - sinf(g.p.yaw) * (g.pets.dog.z - g.p.z)) > .9f);
 }
 static void homeAgain(void) {
     go(-1.5f, -6);
@@ -114,12 +136,94 @@ static void homeAgain(void) {
     use(BIG_OUT);
     assert(g.p.area == HOME);
 }
+// Continue from breakfast while the rest of the kingdom is finished.
+// The sitter in the yard still doesn't know this traveler.
+static void readAtHome(bool friends) {
+    static const char *const stamps[] = {"myKey", "twoEars", "onDuty", "afterDark", "oneFold"};
+    press(START);
+    press(Y);
+    press(LEFT);
+    int pin = g.pin, bookmark = g.row, start = routeTicks(), ticks = g.travels.ticks;
+    Save before = g.p;
+    assert(g.page == RECAP && bookmark > 0);
+    press(X);
+    assert(g.page == FINALE && !g.row && g.endingFrom == bookmark + 1);
+    if (friends) {
+        pauseSteps(120);
+        mark("myRoad");
+    }
+    press(Y);
+    int count = myRoad(&g.p, 0, NULL);
+    assert(count == (friends ? 5 : 4));
+    for (int i = 0; i < count; i++) {
+        int picture = i + (!friends && i >= 2);
+        assert(g.page == FINALE && g.row == MY_ROAD + i);
+        StoryCard card = finaleCard(&g.p, g.row, NULL);
+        assert(card.plate == STEP_PRINT + picture);
+        if (friends) {
+            pauseSteps(240);
+            mark(stamps[picture]);
+        } else if (i == 2) {
+            assert(strstr(card.memory, "Penny"));
+            mark("beforePaw");
+        }
+        press(A);
+    }
+    assert(!g.row && g.page == FINALE);
+    press(X);
+    assert(g.page == RECAP && g.row == bookmark && g.pin == pin && !g.endingFrom);
+    int elapsed = ticks + routeTicks() - start;
+    before.travels[LEDGER_SECONDS] += elapsed / 60;
+    assert(g.travels.ticks == elapsed % 60 && !memcmp(&before, &g.p, sizeof before));
+    if (friends)
+        mark("samePlace");
+    press(B);
+    press(B);
+    assert(g.page == PLAY);
+}
+
+void fenceWalk(void) {
+    Save back;
+    assert(load(0, &back) == SLOT_READY && valid(&back) && back.area == SNUG);
+    assert(samePages(finishedStories(&back), firstPages(QUEST_COUNT)) && !petBond(&back, SASHA_PET));
+    init(&g);
+    pauseSteps(2);
+    continueTrip(&back);
+    readAtHome(false);
+    strollTo(SNUG_OUT);
+    use(SNUG_OUT);
+    for (int day = 0; day < 2; day++) {
+        assert(g.p.area == BIG_ROOM);
+        go(0, .3f);
+        yard(false, day == 1);
+        assert(petBond(&g.p, SASHA_PET) == 2 * (day + 1));
+        assert(myRoad(&g.p, 0, NULL) == 4 + day);
+        mark(day ? "friendsAtLast" : "firstBall");
+        homeAgain();
+        if (!day) {
+            go(1.2f, 3);
+            go(0, 1);
+            go(-1.5f, 1.62f);
+            restHere();
+            resumeTrip();
+            strollTo(BIG_DOOR);
+            use(BIG_DOOR);
+        }
+    }
+    resumeTrip();
+    assert(g.p.table == back.table && petBond(&g.p, SASHA_PET) == BEST_OF_FRIENDS);
+    readAtHome(true);
+    resumeTrip();
+    assert(myRoad(&g.p, 0, NULL) == 5 && samePages(finishedStories(&g.p), finishedStories(&back)));
+    puts("PASS a friend after all 93 stories, two days, three reloads, four pages then five and the same book");
+}
+
 void petsWalk(void) {
     assert(g.p.area == HOME && g.p.flags & DEED && !g.p.pets && sideOpen(&g.p, SIDE_FRIENDS) && !sideOpen(&g.p, SIDE_SAGE) && sideSite(&g.p, SIDE_FRIENDS) == STELLUM);
     int xp = g.p.xp;
     for (int day = 0; day < BEST_OF_FRIENDS / 2; day++) {
         indoors(!day);
-        yard(!day);
+        yard(!day, false);
         for (int k = 0; k < HOUSE_PETS; k++)
             assert(petBond(&g.p, k) == 2 * day + 2);
         // Twice is enough. They'd still love it a third time.
@@ -306,6 +410,42 @@ static void days(void) {
     }
     assert(went == 15 && !(~did & (1 << LIE | 1 << STROLL | 1 << SIT_DOG | 1 << DOG_NAP | 1 << SHAKE_DOG | 1 << PLAY_BOW | 1 << GREETING)));
     puts("PASS a day in the life of all three");
+}
+// Throw towards the whole fence. Turn as she comes back, walk out to meet
+// her, or back up until the fence rules out a side approach.
+static void anotherThrow(void) {
+    for (int turn = 0; turn < 24; turn++)
+        for (int way = 0; way < 4; way++) {
+            t = (Game){0};
+            Save p = owner;
+            p.area = BACK_YARD, p.x = -2, p.z = -5.2f, p.yaw = PI * turn / 12;
+            p.pets = MET_PET << SASHA_PET;
+            resume(&t, p);
+            petsTick(&t); // Let the yard open before throwing.
+            assert(t.pets.area == BACK_YARD && t.pets.dog.mood == GREETING);
+            petsVisit(&t, DOG_BALL);
+            assert(t.pets.dog.ball && t.pets.dog.mood == FETCHING);
+            bool carried = false;
+            for (int i = 0; i < 1200 && t.pets.dog.ball; i++) {
+                if (way == 1)
+                    t.p.yaw += .04f;
+                if (way == 2)
+                    t.p.z = fminf(2, t.p.z + .033f);
+                if (way == 3)
+                    t.p.z = fmaxf(-9.4f, t.p.z - .05f);
+                assert(!solid(BACK_YARD, t.p.x, t.p.z, .3f));
+                petsTick(&t);
+                carried |= t.pets.dog.carrying;
+                assert(!solid(BACK_YARD, t.pets.dog.x, t.pets.dog.z, .3f));
+            }
+            if (!carried || t.pets.dog.ball || t.pets.dog.carrying)
+                fprintf(stderr, "Throw %d route %d: carried %d, mood %d, %.2f away\n", turn, way, carried, t.pets.dog.mood, dist(t.pets.dog.x - t.p.x, t.pets.dog.z - t.p.z));
+            assert(carried && !t.pets.dog.ball && !t.pets.dog.carrying);
+            assert(t.pets.dog.mood == PLAY_BOW && t.pets.dog.happy && t.sound == SQUEAK);
+            assert(dist(t.pets.dog.x - t.p.x, t.pets.dog.z - t.p.z) < 1.4f);
+            assert(t.p.pets == p.pets);
+        }
+    puts("PASS 96 returns to the basket, a moving traveler, a turning camera and the fence");
 }
 // If it says that she gives you a paw, she gives you a paw.
 static void wordsAndDeeds(void) {
@@ -637,6 +777,7 @@ void petsChecks(void) {
     records();
     words();
     days();
+    anotherThrow();
     wordsAndDeeds();
     friendPages();
     askingAround();

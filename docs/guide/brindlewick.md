@@ -9,6 +9,12 @@ Press **Start**, then **Y**. Read as long as you like. The world waits.
 * On a page marked **A Journal**, press **A** for that story. Read a hint with **Y**, look at the map with **A** or make an unfinished task your destination with **X**. Reading preserves the pin you already placed.
 * After the bell rings at the end of the story, press **X** on any picture to read your ending again. **A** turns a page and **B** goes back. **X** takes you straight to the picture you left. You keep your choice, and you can carry on playing.
 
+### My road
+
+After the ending, open **Story so far** again with **Start → Y**. On any picture press **X**. Look under the bell. If you see **Y My road**, press **Y**. Turn with **A** or **Right**. **B** takes you back to the bell. **X** takes you back to your place in the book.
+
+**What if I haven't got a picture yet?** Try finding a cottage of your own or making friends with [Sasha](business.md#best-friends). Come back to the book another day. If you have a paper boat, try changing your [title](watch-walk.md#paper-boats) before you look again.
+
 <!-- retained text begins -->
 ## My flags
 

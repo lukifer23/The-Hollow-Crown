@@ -733,6 +733,64 @@ static long play(const Trace *trace, long offset, int stop) {
     return end;
 }
 
+// Branch from breakfast in the mirror store. Accept a late slip and leave
+// it unfinished. The other three cases change the needle or leave Reed at
+// home. Rereading either insert must not turn in the work or move the pin.
+static void pagesAfterWork(Save morning) {
+    assert(adopted(&morning, HARE) && !heldJob(&morning, HUNT));
+    for (int way = 0; way < 4; way++) {
+        Save p = morning;
+        p.area = FIELD, p.x = -.07f, p.z = 1;
+        if (way & 1)
+            p.resting |= 1 << HARE;
+        else
+            p.resting &= ~(1 << HARE);
+        for (int day = 0; day < 8 && offeredJob(&p, HUNT) < SOFT_PRINTS; day++)
+            p.sunrises++;
+        static Game v;
+        resume(&v, p);
+        assert(valid(&v.p) && acceptJob(&v, HUNT));
+        int id = heldJob(&v.p, HUNT);
+        assert(id >= SOFT_PRINTS && !jobReady(&v.p, HUNT));
+        if (way & 2) {
+            v.p.flagsOnMap[0] = (MapFlag){39, -57, true};
+            pinDirection(&v, PERSONAL);
+        }
+        int pin = way & 2 ? PERSONAL : WORK_PIN - HUNT;
+        assert(v.pin == pin);
+        int slot = way % TRAVELERS;
+        Save begin = safeProfile(&v);
+        roundTrip(&begin, slot);
+        assert(storage("mirror") && load(slot, &p) == SLOT_READY && storage("live"));
+        resume(&v, p);
+        assert(v.pin == pin && following(&v.p, HARE) == !(way & 1));
+        assert(heldJob(&v.p, HUNT) == id && !v.save);
+        Save before = v.p;
+        v.page = RECAP;
+        v.row = 2;
+        turnStory(&v, X);
+        assert(v.page == FINALE && !v.row);
+        finaleInput(&v, Y);
+        assert(v.row == MY_ROAD);
+        int count = myRoad(&v.p, 0, NULL);
+        assert(count > 0);
+        for (int i = 0; i < count; i++)
+            finaleInput(&v, A);
+        assert(!v.row);
+        for (int i = 0; i < MEANWHILE; i++)
+            finaleInput(&v, A);
+        finaleInput(&v, Y);
+        assert(v.row == FINALE_PAGES);
+        finaleInput(&v, X);
+        assert(v.page == RECAP && v.row == 2 && !v.endingFrom);
+        turnStory(&v, START);
+        assert(v.page == PLAY && !v.save && !v.bellSwing && v.pin == pin);
+        assert(!memcmp(&before, &v.p, sizeof before));
+        compare(&begin, safeProfile(&v));
+    }
+    puts("PASS both inserts after reload with an unfinished slip, two pins and Reed home or away");
+}
+
 static void finishMatrix(const char *route) {
     assert(saves > TRAVELERS && verifyRun(&g, route));
     journalReport(route);
@@ -753,6 +811,7 @@ static void finishMatrix(const char *route) {
         experience(saved);
         measured(saved);
         dense(saved);
+        pagesAfterWork(saved);
     }
     printf("PASS %s: %d ticks, %d requests through all slots, bytes first %d last %d max %d\n",
            route, stepsRead, saves, first, last, largest);

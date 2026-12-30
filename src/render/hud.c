@@ -404,6 +404,12 @@ static void hudPlay(Game *g) {
         const char *action = g->target == ROWAN && p.sunhart & FED_ROWAN ? "Ride the post road"
                              : g->target == SNUG_GUEST ? snugName(&p)
                                                        : liveSite(g, g->target).name;
+        if (g->target == DOG_BALL) {
+            if (!metPet(&p, SASHA_PET))
+                action = "Look at the ball";
+            else if (g->pets.dog.ball)
+                action = g->pets.dog.carrying ? "Praise Sasha" : "Cheer for Sasha";
+        }
         if (g->target >= AMBER_WAGON && g->target <= TOLL_RULE)
             action = amberPrompt(g, g->target);
         if (g->target >= SALT_ROOST && g->target <= LOFT_BEACON) {

@@ -476,6 +476,27 @@ static bool fitsMemory(StoryCard card) {
     return false;
 }
 
+static void readMyRoad(void) {
+    Save p = {.flags = DEED | REED, .table = RANG_HOME, .amber = IN_YARD,
+              .pets = BEST_OF_FRIENDS << (BOND + 3 * SASHA_PET)};
+    for (int i = 0; i < 6; i++)
+        p.rabbitName = p.rabbitName * 26 + 23;
+    for (int i = 0; i < SKILL_COUNT; i++) {
+        p.convoy = PAPER_TRY << i;
+        p.room.item[BOOK_STAND] = i & 1 ? BAY_LAST : 0;
+        p.partnership = i < 2 ? 0 : i < 4 ? 1 : RUNS;
+        p.dispatch = i ? PENNY_REST : 0;
+        assert(myRoad(&p, 0, NULL) == ROAD_PRINTS);
+        for (int n = 0; n < ROAD_PRINTS; n++) {
+            StoryCard card = finaleCard(&p, MY_ROAD + n, NULL);
+            assert(card.plate == STEP_PRINT + n && lineWidth(card.title, 1) <= 278);
+            assert(rows(card.memory, 278) <= 10);
+        }
+    }
+    assert(lineWidth("Left/Right  Y Part  A Journal  X Ending & My road  B Back", 0) <= 586);
+    puts("PASS five personal pages, six boats, longest hare name and the journal prompt");
+}
+
 static bool proofMemories(void) {
     bool ok = true;
     for (int i = 0; i < 5; ++i) {
@@ -534,6 +555,7 @@ void readMemory(const Game *g) {
     static bool checked;
     if (!checked) {
         assert(proofMemories());
+        readMyRoad();
         readNotices();
         readPortraits();
         checked = true;

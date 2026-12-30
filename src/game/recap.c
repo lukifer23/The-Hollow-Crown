@@ -1,4 +1,5 @@
 #include "recap.h"
+#include "room.h"
 #include "memories.h"
 #include "conversations.h"
 #include "challenges.h"
@@ -267,6 +268,7 @@ int homeNews(const Save *p, int index, StoryCard *card) {
         {Q_WATCHFIRE, "Off duty", "Malka slept through the change of watch. There was a time when nobody could have let her."},
         {Q_POSTSCRIPT, "Another morning", "Two innkeepers have found a rare thing. A table where they can sit until the tea goes cold."}
     };
+    _Static_assert(FINALE_PAGES + COUNT(local) - 1 + COUNT(letters) <= MY_ROAD, "Leave room for all the news");
     for (int i = 0; i < COUNT(letters); i++) {
         int q = letters[i].quest;
         if (!completed(p, q))
@@ -276,6 +278,84 @@ int homeNews(const Save *p, int index, StoryCard *card) {
             *card = (StoryCard){LATER_RETURNS + q - Q_HAMMER, q, letters[i].title, letters[i].message, NULL};
     }
     return count;
+}
+
+// Things the traveler could tell someone on the doorstep. Nothing here
+// asserts which came first, or assumes today's companions came to the vote.
+// Pass no card for a count. The other path writes just the requested leaf.
+int myRoad(const Save *p, int index, StoryCard *card) {
+    if (!(p->table & RANG_HOME))
+        return 0;
+    int lesson = distinction(p) - 1;
+    if (!trainedFor(p, lesson)) {
+        // A worn discipline title chooses its own page. Otherwise print
+        // a well-practiced lesson, never an invented order of learning.
+        lesson = SKILL_COUNT;
+        for (int i = 0; i < SKILL_COUNT; ++i)
+            if (trainedFor(p, i) && (lesson == SKILL_COUNT || training(p, i) > training(p, lesson)))
+                lesson = i;
+    }
+    const bool earned[] = {
+        p->flags & DEED, adopted(p, HARE), petBond(p, SASHA_PET) == BEST_OF_FRIENDS,
+        p->amber & IN_YARD, lesson < SKILL_COUNT
+    };
+    _Static_assert(COUNT(earned) == ROAD_PRINTS, "One woodcut for each leaf");
+    int n = 0, print = -1;
+    for (int i = 0; i < COUNT(earned); i++)
+        if (earned[i] && n++ == index)
+            print = STEP_PRINT + i;
+    if (!card || print < 0)
+        return n;
+
+    static char line[180];
+    *card = (StoryCard){.plate = print, .quest = Q_MEETING};
+    switch (print) {
+    case STEP_PRINT:
+        card->title = "My key";
+        card->memory = placedAt(p, BOOK_STAND)
+            ? "My key fits the cottage with the blue roof. Inside, the big book lies open on its stand. I can spend an hour there turning pages."
+            : "Orrin gave me a key. I used to look for the blue roof. Now I know the creak of my own front step.";
+        break;
+    case EAR_PRINT: {
+        char name[48];
+        finderName(p, FIND_REED, name);
+        card->title = "Two ears";
+        snprintf(line, sizeof line, "I can pick out one little bell in all of Hearthvale. Sometimes %s sits so still I have to look for the tips of two ears.", name);
+        card->memory = line;
+        break;
+    }
+    case PAW_PRINT:
+        card->title = "On duty";
+        card->memory = "Sasha and I are best friends. She takes the long way round to check the fence. I take the short way. We inspect the same bit twice.";
+        break;
+    case LANTERN_PRINT:
+        card->title = "After dark";
+        card->quest = Q_AMBER;
+        card->memory = p->partnership == RUNS
+            ? "At Six Feet Trading we have a rope maker, a carter and a lamp beetle. Only Penny can check the wheels in the dark."
+            : p->partnership
+            ? "I have a share in the orange wagon. Iris painted our stops. In the dark Penny makes them glow, one at a time."
+            : p->dispatch & PENNY_REST
+            ? "Iris knows when Penny is asleep. The basket starts to hum. I press my ear to a wheel. The whole wagon hums with her."
+            : "Iris and Penny are out of the freight works. I saw a light under the wagon and bent down to look. Six little feet, all busy.";
+        break;
+    case FOLD_PRINT: {
+        static const char *const trick[] = {
+            [BLADES] = "The thorn catches if I chop straight down. If I draw the edge towards me, the whole hedge lets go.",
+            [ARCHERY] = "I shut my eyes after the arrow flies. One clear note tells me I hit the bell.",
+            [SORCERY] = "The ice only has to hold until the last wheel is across. I like to watch the river take it back.",
+            [DEFENSE] = "One end in the ground. My shoulder against the other. Now the wind has to move the hill.",
+            [EXPLORING] = "I followed a rabbit under a hedge. I came out two lanes over.",
+            [CRAFT] = "I tapped the pin flat and spread the tip. All that weight on a pin the length of my thumb."
+        };
+        _Static_assert(COUNT(trick) == SKILL_COUNT, "One lesson per paper boat");
+        card->title = "Paper boat";
+        snprintf(line, sizeof line, "%s. %s", cartLessons[lesson].name, trick[lesson]);
+        card->memory = line;
+        break;
+    }
+    }
+    return n;
 }
 
 static StoryCard homeward(const Save *p, int plate) {

@@ -923,6 +923,80 @@ static void allHeadlines(const Game *game) {
     }
 }
 
+// A count alone would miss a photograph of somebody else's dog. Check
+// presence, text, plate and return path on every subset of the five leaves.
+static void myRoadChecks(void) {
+    static const char *const title[] = {"My key", "Two ears", "On duty", "After dark", "Paper boat"};
+    _Static_assert(COUNT(title) == ROAD_PRINTS, "Every page");
+    for (int share = 0; share < 2; share++)
+        for (int mask = 0; mask < 1 << ROAD_PRINTS; mask++) {
+            Game v = {0};
+            v.page = FINALE;
+            v.card = CARD_IO;
+            v.pin = 17;
+            v.oldRow = 8;
+            Save *p = &v.p;
+            p->table = TABLE_SET | KING_UP | (share ? SHARED_DAWN : RETURNED_HOURS);
+            p->flags = (mask & 1 ? DEED : 0) | (mask & 2 ? REED : 0);
+            p->pets = (mask & 4 ? BEST_OF_FRIENDS : BEST_OF_FRIENDS - 1) << (BOND + 3 * SASHA_PET);
+            p->amber = mask & 8 ? IN_YARD : 0;
+            p->convoy = mask & 16 ? PAPER_TRY << CRAFT : 0;
+            p->rabbitName = 0;
+            for (int i = 0; i < 6; i++)
+                p->rabbitName = p->rabbitName * 26 + 23;
+            assert(!myRoad(p, 0, NULL));
+            p->table |= RANG_HOME;
+            Save before = *p;
+            finaleInput(&v, Y);
+            assert(v.page == FINALE && !v.row && !v.endingFrom);
+            v.endingFrom = 3;
+            int count, pos = 0;
+            assert(!strcmp(finaleCard(p, 0, &count).title, "Dong!"));
+            assert(count == __builtin_popcount(mask));
+            finaleInput(&v, Y);
+            for (int i = 0; i < ROAD_PRINTS; i++) {
+                if (!(mask & (1 << i)))
+                    continue;
+                assert(v.page == FINALE && v.row == MY_ROAD + pos);
+                int total;
+                StoryCard c = finaleCard(p, v.row, &total);
+                assert(c.plate == STEP_PRINT + i && total == count && !strcmp(c.title, title[i]));
+                assert(c.memory && !c.question && strlen(c.memory) < 145);
+                if (i == 1)
+                    assert(strstr(c.memory, "Wwwwww"));
+                if (i == 4)
+                    assert(strstr(c.memory, cartLessons[CRAFT].name));
+                if (pos) {
+                    finaleInput(&v, L);
+                    assert(v.row == MY_ROAD + pos - 1);
+                    finaleInput(&v, RIGHT);
+                }
+                finaleInput(&v, pos++ % 2 ? R : A);
+            }
+            assert(!v.row && pos == count);
+            for (int i = 0; i < 3; i++) {
+                finaleInput(&v, Y);
+                if (!count)
+                    continue;
+                assert(v.row == MY_ROAD);
+                finaleInput(&v, i == 0 ? B | A : i == 1 ? LEFT : Y);
+                assert(!v.row);
+            }
+            finaleInput(&v, Y);
+            finaleInput(&v, X);
+            assert(v.page == RECAP && v.row == 2 && !v.endingFrom && v.pin == 17);
+            assert(!v.save && v.card == CARD_IO && !v.bellSwing && !memcmp(p, &before, sizeof before));
+        }
+    Save p = {.table = RANG_HOME, .flags = REED};
+    assert(strstr(finaleCard(&p, MY_ROAD, NULL).memory, "Reed"));
+    p.flags = 0;
+    for (int i = 0; i < SKILL_COUNT; i++) {
+        p.convoy = (PAPER_TRY << i) | (unsigned)(i + 1) * WORN_TITLE | PAPER_TRY;
+        assert(strstr(finaleCard(&p, MY_ROAD, NULL).memory, cartLessons[i].name));
+    }
+    puts("PASS 32 sets of five memories after each vote, six lessons, two names and the original bookmark");
+}
+
 static void rereading(void) {
     for (int dawn = 0; dawn < 2; dawn++) {
         Game v = {0};
@@ -1096,6 +1170,7 @@ void tableChecks(void) {
     cold();
     newsTravels();
     rereading();
+    myRoadChecks();
     oldNews();
     ledgers();
 }

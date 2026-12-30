@@ -4,6 +4,8 @@ Use [the device table](TEKKO.md#what-each-unit-ran) for provenance. These are sc
 
 ## Comparable baselines
 
+[1.103](archive/releases/1.103.md#handhelds) · The return after breakfast uses the two 1.102 Odyssey banks. Count its requests separately from the four packaged recordings. The first throw moves fourteen shared routes onto slightly different timings. Use matching controls for performance comparisons.
+
 [1.102](archive/releases/1.102.md#handhelds) compares the same seven routes on both units. Separate the new commissions from Adventure, Lamp and Warmbrick when comparing releases.
 
 [1.101](archive/releases/1.101.md#handhelds) repeats Adventure and Lamp, adds Warmbrick to both and exchanges the two ending routes between devices. Compare the common stretch to Owlhold separately.

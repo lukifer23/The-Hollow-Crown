@@ -49,6 +49,8 @@ Say hello to the three at home by pressing **A**, and give each one a treat: a n
 * **Sasha** will come for a walk. Her lead is by the back door. She walks, trots or gallops to keep up, and nothing out there bothers her.
 * **Claude** will keep you. You don't get a choice, and he isn't going anywhere.
 
+**Play ball.** Say hello to Sasha in the back yard. Press **A** by the basket to throw. While she's running you can press **A** there to cheer. Try it again when she's carrying the ball. Watch her bow when she comes back. You can also just wait for her. An extra cheer won't earn another heart.
+
 **They're never hungry, lonely or cross while you're away.** Go for as long as you like. They'll only be pleased to see you.
 
 ![The big room, Sasha with her ball, Claude asleep and a page in the Friends book](../shots/pets/athome.jpg)

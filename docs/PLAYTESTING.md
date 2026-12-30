@@ -18,6 +18,8 @@ Read only the invitation aloud. Let the player decide what comes next. If they w
 
 | Card | Invitation | Watch for |
 |---|---|---|
+| An old friend | “Can you show me what you and Sasha like doing?” | Does the player notice when the ball comes back and know when to throw again? |
+| After the bell | “Is there a picture here that tells me something about you?” | On a traveler with several pictures, see whether they find My road and their own way back without a prompt. |
 | A day’s work | “What would you like to do for someone here?” | Can they find a peaceful slip, come back halfway, collect at either board and read the next offer without taking it? |
 | A passenger | “How’s Penny?” | After leaving the wagon for another adventure, can they find what she still needs or what changed? |
 | A giggle | “Who goes next?” | Can they find a clue themselves, get a name if they need one, and get back on course after a wrong guess? |

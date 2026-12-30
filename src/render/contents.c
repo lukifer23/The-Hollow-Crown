@@ -387,6 +387,7 @@ void recapPanel(const Game *g) {
         label(86, 380, 0, GOLD, "%s", done ? questTitle(card.quest) : questStep(g, card.quest)->goal);
     }
     label(-320, 424, 0, CREAM,
+          myRoad(p, 0, NULL) ? "Left/Right  Y Part  A %s  X Ending & My road  B Back" :
           p->table & RANG_HOME ? "Left/Right Turn   Y Part   A %s   X Ending   B Back" :
           parts ? "Left/Right  Turn    Y  Next part    A  %s    B  Back" :
           n > 1 ? "Left / Right   Turn     A   %s     B   Back"

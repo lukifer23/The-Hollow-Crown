@@ -6,7 +6,7 @@
 
 **Who needs a hand?** Open [Work at the bell](guide/starting.md#work-at-the-bell). Take a goose for a walk, draw a shy lamb or turn your hand to a harder job.
 
-**Can I read my ending again?** Press **Start**, then **Y**. Look for [Byways and the last bell](guide/brindlewick.md#a-place-in-the-book). If you left the king waiting, try [the way back to the throne](guide/nightwardens.md#the-way-back-to-the-throne).
+**Can I read my ending again?** Press **Start**, then **Y**. Press **X** on a picture and look for [My road](guide/brindlewick.md#my-road) under the bell. See [Byways and the last bell](guide/brindlewick.md#a-place-in-the-book). If you left the king waiting, try [the way back to the throne](guide/nightwardens.md#the-way-back-to-the-throne).
 
 **Can I leave these here?** Yes. A ripe plant waits while you make space. [Join the club](guide/doors.md#room-for-a-harvest) · [See the garden](gallery/harvest.md)
 

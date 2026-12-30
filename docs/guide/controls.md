@@ -100,7 +100,7 @@ A few steps up the road, a man in a blue hat is standing underneath a bell. Ask 
 
 **Back after a break?** Try **Start → R2**. Press **Y** twice for one step, then **A** to go. [Find the door](../gallery/wayback.md#where-is-the-door) or [ask for a lesson](skills.md#your-next-lesson).
 
-**After the Last Meeting**, you can read the ending again. Use **Start → Y** for Story so far, then **X** to reread it. On **Meanwhile**, try **Y More news** when it appears. Turn with **Left / Right**. **B** takes you back to Meanwhile. **X** takes you back to your place in the book. Other adventures can bring more news.
+**After the Last Meeting**, you can read the ending again. Use **Start → Y** for Story so far, then **X** to reread it. Under the bell, **Y** opens [My road](brindlewick.md#my-road) if you have a picture there. On **Meanwhile**, try **Y More news** when it appears. Turn with **Left / Right**. Press **B** to go back to the bell from **My road**, or to **Meanwhile** from **More news**. **X** takes you back to your place in the book. Other adventures can bring more news.
 
 ## A warning at the edge
 

@@ -1038,6 +1038,209 @@ def thorn_lamp(a):
         a.flare(x, y, GILT, 3)
 
 
+def doorstep(a):
+    """Orrin's key, with the blue roof behind it."""
+    a.stars()
+    a.halo(98, 54, 25)
+    a.ridge(96, SEA, MINT)
+    for x, h in ((13, 64), (27, 44), (133, 53), (155, 81)):
+        a.fir(x, 117, h, PINE)
+    box(a, 104, 44, 16, 38, RUST)
+    box(a, 101, 43, 22, 6, INK)
+    for x, y, r in ((109, 36, 3), (106, 28, 5), (113, 20, 4)):
+        a.disc(x, y, r, MINT)
+    a.poly(INK, (29, 117), (29, 81), (75, 46), (130, 85), (130, 117))
+    a.poly(WINE, (82, 116), (82, 67), (127, 91), (127, 116))
+    a.poly(SEA, (15, 88), (69, 42), (88, 44), (145, 92), (125, 92), (70, 56), (35, 89))
+    for x, y in ((75, 47), (80, 52), (86, 57), (92, 62)):
+        a.line(PINE, 1, (x, y), (x+10, y))
+    a.line(MINT, 2, (19, 86), (69, 42), (88, 44), (142, 90))
+    a.line(GILT, 2, (30, 88), (70, 54), (126, 92))
+    a.disc(70, 92, 12, GILT, HONEY, 2)
+    box(a, 58, 92, 24, 27, HONEY)
+    box(a, 60, 92, 20, 24, GILT)
+    a.line(MILK, 3, (62, 93), (62, 116), (80, 116))
+    a.disc(76, 103, 2, INK)
+    for x in (42, 102):
+        box(a, x, 96, 12, 13, GILT)
+        a.line(INK, 2, (x+6, 96), (x+6, 109))
+        a.line(INK, 2, (x, 102), (x+12, 102))
+    a.poly(PINE, (0, 109), (62, 116), (81, 116), (168, 104), (168, 192), (0, 192))
+    a.poly(HONEY, (62, 116), (81, 116), (139, 170), (23, 166))
+    a.poly(INK, (0, 113), (84, 149), (168, 121), (168, 192), (0, 192))
+    # The bow of the key is a window onto the path.
+    a.line(INK, 15, (63, 152), (137, 137))
+    a.line(GILT, 9, (63, 152), (137, 137))
+    a.line(MILK, 2, (64, 149), (136, 134))
+    for x, y, h in ((112, 142, 11), (122, 140, 7), (131, 138, 14)):
+        a.line(HONEY, 6, (x, y), (x+3, y+h))
+    for r, w, c in ((19, 12, INK), (19, 7, GILT), (21, 2, MILK)):
+        arc(a, 44, 155, r, 0, 360, w, c)
+    a.flare(117, 136, MILK, 7)
+
+
+def listening(a):
+    """A bell so still that a starbloom brushes the clapper."""
+    a.halo(92, 84, 51)
+    a.ridge(126, SEA, MINT)
+    a.waves(130, PINE)
+    # Both ears tilt toward a sound beyond the right edge of the frame.
+    a.poly(INK, (60, 89), (35, 48), (37, 29), (53, 36), (74, 74))
+    a.poly(HONEY, (61, 81), (39, 47), (40, 35), (50, 40), (71, 76))
+    a.poly(INK, (65, 80), (64, 48), (79, 18), (89, 10), (94, 30), (82, 76))
+    a.poly(GILT, (68, 75), (68, 48), (80, 22), (87, 17), (90, 29), (79, 80))
+    a.poly(POP, (72, 69), (74, 45), (86, 23), (84, 43))
+    a.poly(INK, (30, 171), (40, 122), (60, 101), (96, 110), (116, 161), (92, 178))
+    a.poly(HONEY, (36, 169), (46, 123), (63, 107), (91, 111), (99, 161))
+    a.poly(MILK, (73, 121), (98, 115), (112, 159), (92, 171))
+    a.poly(INK, (50, 95), (58, 71), (82, 61), (105, 73), (116, 87),
+           (129, 96), (119, 109), (96, 119), (67, 115))
+    a.poly(GILT, (54, 94), (62, 74), (82, 65), (103, 76), (117, 94), (75, 112))
+    a.poly(MILK, (74, 109), (110, 91), (122, 97), (114, 106), (96, 115))
+    a.disc(97, 85, 6.5, INK)
+    a.disc(99, 83, 2.3, MILK)
+    a.disc(122, 97, 3, WINE)
+    for y in (94, 101, 109):
+        a.line(INK, 1, (110, 100), (143, y))
+    a.line(RUST, 7, (54, 109), (76, 119), (98, 122))
+    a.line(INK, 3, (93, 122), (96, 134))
+    a.disc(96, 135, 10, GILT, INK, 2)
+    a.line(INK, 2, (89, 137), (103, 137))
+    a.disc(96, 139, 2, INK)
+    a.poly(PINE, (0, 145), (53, 162), (117, 147), (163, 153), (168, 192), (0, 192))
+    for x, y in ((27, 132), (44, 156), (115, 145), (141, 122), (138, 164)):
+        a.line(MINT, 2, (x-5, 188), (x, y))
+        for u, v in ring(x, y, 6, 5):
+            a.disc(u, v, 4.8, SEA, MINT)
+        a.disc(x, y, 2.9, MILK)
+
+
+def on_duty(a):
+    """Sasha at a gap in the rails. A second pair of footprints goes the other way."""
+    a.halo(82, 67, 37)
+    for x in range(5, 170, 14):
+        a.fir(x, 112, 42 + 19*sin(.1*x), SEA)
+    box(a, 0, 104, W, 88, MINT)
+    # A russet collar, two thumbprints and the dark mask.
+    a.poly(INK, (35, 134), (45, 91), (61, 62), (104, 60), (124, 92), (135, 136))
+    a.poly(HONEY, (38, 131), (52, 91), (108, 86), (129, 130))
+    a.poly(MILK, (48, 88), (65, 113), (74, 109), (89, 134), (108, 98), (106, 77))
+    a.line(RUST, 10, (50, 91), (80, 106), (117, 88))
+    a.disc(81, 110, 7, GILT, WINE, 2)
+    a.poly(INK, (37, 68), (48, 42), (84, 31), (116, 44), (130, 73),
+           (115, 89), (86, 103), (58, 96))
+    a.poly(HONEY, (44, 63), (55, 42), (84, 35), (120, 53), (115, 80),
+           (98, 91), (67, 92), (51, 80))
+    a.poly(MILK, (76, 37), (84, 39), (89, 37), (86, 52), (95, 70), (85, 83), (72, 70), (81, 55))
+    for s in (-1, 1):
+        x = 83 + s*19
+        a.poly(INK, (83+28*s, 41), (83+46*s, 47), (83+57*s, 78), (83+43*s, 94), (83+30*s, 73))
+        a.line(WINE, 4, (83+40*s, 54), (83+51*s, 77), (83+44*s, 84))
+        a.disc(x, 65, 13, WINE)
+        a.disc(x, 65, 7, INK)
+        a.disc(x-2, 63, 2, MILK)
+        a.line(MILK, 4, (x-s*6, 53), (x, 50), (x+4*s, 52))
+        a.disc(83+s*10, 81, 14, INK)
+    a.disc(83, 94, 9, POP, INK, 2)
+    a.line(RUST, 1, (83, 94), (83, 98))
+    a.poly(WINE, (66, 80), (78, 68), (90, 68), (101, 80), (96, 87), (84, 91), (71, 87))
+    a.poly(INK, (72, 74), (83, 71), (94, 74), (84, 84))
+    a.line(MILK, 1.5, (78, 74), (83, 73), (87, 74))
+    box(a, 0, 118, W, 17, INK)
+    box(a, 0, 120, W, 5, RUST)
+    for x in (22, 146):
+        a.poly(INK, (x-8, 150), (x-9, 89), (x, 75), (x+9, 89), (x+8, 150))
+        a.line(HONEY, 3, (x-6, 142), (x-7, 92), (x, 81))
+        a.disc(x+2, 122, 2, GILT)
+    for x in (50, 113):
+        a.disc(x, 122, 12, GILT, INK, 2)
+        for i in (-6, 0, 6):
+            a.disc(x+i, 128, 4, MILK)
+    a.poly(PINE, (0, 158), (168, 135), (168, H), (0, H))
+    for i in range(4):
+        x, y = 33 + 29*i, 167 - i*4 + (i%2)*4
+        a.disc(x, y, 4, GILT)
+        for u in (-1, 0, 1):
+            a.disc(x+6-2*abs(u), y+u*5, 1.8, GILT)
+        a.line(MINT, 4, (x+10, y+7), (x+15, y+7))
+        a.disc(x+20, y+7, 1.5, MINT)
+
+
+def after_dark(a):
+    """A wagon wheel lit from underneath, and a lamp beetle on the axle."""
+    a.stars()
+    a.ridge(88, PINE, SEA)
+    a.halo(87, 105, 41)
+    # The spokes and iron rim pass behind Penny.
+    for x, y in ring(84, 91, 66, 12):
+        a.line(INK, 8, (84, 91), (x, y))
+        a.line(RUST, 4, (84, 91), (x, y))
+    for r, w, c in ((63, 15, INK), (63, 9, POP), (66, 1.5, GILT), (61, 2, RUST)):
+        arc(a, 84, 91, r, 0, 360, w, c)
+    for x, y in ring(84, 91, 63, 12):
+        a.disc(x, y, 2, INK)
+    a.disc(84, 91, 17, HONEY, INK, 4)
+    a.disc(84, 91, 8, GILT, INK, 2)
+    a.poly(INK, (0, 128), (76, 149), (168, 130), (W, H), (0, H))
+    for s in (-1, 1):
+        for i in range(3):
+            x, y = 82 + s*17, 111 + i*12
+            a.line(INK, 5, (x, y), (x+s*12, y-5), (x+s*23, y+i*5))
+            a.line(MINT, 1.5, (x, y), (x+s*12, y-5), (x+s*23, y+i*5))
+        a.line(MINT, 2, (82, 105), (82+s*11, 86), (82+s*26, 82))
+        a.disc(82+s*26, 82, 3.5, MILK)
+    a.disc(82, 103, 14, INK)
+    a.disc(82, 129, 24, SEA, INK, 4)
+    a.line(INK, 3, (82, 107), (82, 149))
+    for x in (73, 91):
+        a.disc(x, 118, 3, MINT)
+        a.disc(x, 132, 4, MINT)
+    for x, y, w in ((83, 153, 17), (82, 160, 33), (72, 166, 14), (94, 171, 8)):
+        a.line(GILT, 2, (x-w, y), (x+w, y))
+    for side in (-1, 1):
+        a.flare(82+side*30, 123, MILK, 4)
+
+
+def folded_river(a):
+    """A river runs out of an open exercise book."""
+    a.stars()
+    a.halo(78, 56, 23)
+    a.ridge(91, SEA, MINT)
+    for s in (-1, 1):
+        for i in range(3):
+            a.fir(84+s*(51+12*i), 112, 42+i*16, PINE)
+    a.waves(102, PINE)
+    for s in (-1, 1):
+        a.poly(INK, (84, 111), (84+s*65, 98), (84+s*76, 161), (84, 175))
+        a.poly(POP, (84, 112), (84+s*62, 102), (84+s*72, 158), (84, 171))
+        a.poly(GILT, (84, 112), (84+s*55, 97), (84+s*68, 150), (84, 165))
+        a.poly(MILK, (84, 111), (84+s*17, 98), (84+s*51, 93),
+               (84+s*62, 146), (84+s*23, 151), (84, 161))
+        for i in range(6):
+            x, y = 84+s*(46+i*1.5), 104+i*7
+            a.line(HONEY, 1.5, (x, y), (x-s*(22 if i != 3 else 11), y+4))
+    a.poly(SEA, (79, 81), (91, 81), (105, 91), (77, 105), (99, 112),
+           (116, 129), (91, 145), (145, 183), (71, 185), (53, 149), (77, 126),
+           (63, 112), (60, 104), (89, 91))
+    a.line(MINT, 2, (81, 83), (89, 91), (62, 105), (78, 127), (55, 150), (68, 173))
+    for x, y, w in ((86, 100, 11), (94, 118, 7), (87, 142, 22), (77, 150, 12), (93, 162, 9), (102, 167, 16)):
+        a.line(GILT, 1.5, (x-w, y), (x+w, y))
+    paper_boat(a, 86, 91, POP)
+    a.poly(INK, (43, 122), (80, 93), (112, 120))
+    a.poly(GILT, (51, 119), (79, 99), (104, 119))
+    a.poly(HONEY, (79, 99), (78, 119), (104, 119))
+    a.poly(INK, (36, 109), (84, 120), (124, 108), (102, 139), (54, 139))
+    a.poly(POP, (44, 115), (82, 124), (116, 114), (100, 136), (58, 136))
+    a.poly(RUST, (83, 124), (116, 114), (100, 136), (73, 136))
+    a.flare(72, 146, MILK, 5)
+
+
+MY_ROAD = [
+    (doorstep, INDIGO, POP), (listening, PINE, MINT), (on_duty, SEA, GILT),
+    (after_dark, INK, PINE), (folded_river, INDIGO, RUST),
+]
+
+
 AFTERWORD = [
     (wick, INDIGO, SEA), (duty, WINE, HONEY), (hart, WINE, POP),
     (quiet, INDIGO, SEA), (feather, SEA, PINE), (voices, WINE, GILT),

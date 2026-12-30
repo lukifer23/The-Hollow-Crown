@@ -138,12 +138,13 @@ enum {
     TREE_PATTERN,
     WHEEL_PATTERN,
     THORN_LAMP_PRINT,
-    PRINT_COUNT,
+    PRINT_COUNT = FOLD_PRINT + 1,
     PRINT_COLS = 8,
     PRINT_ROWS = (PRINT_COUNT + PRINT_COLS - 1) / PRINT_COLS,
     PRINT_W = 168,
     PRINT_H = 192
 };
+_Static_assert(THORN_LAMP_PRINT + 1 == STEP_PRINT && PRINT_ROWS == 18, "Check the last row of chapter prints");
 void drawChapterAt(int x, int y, int w, int h, int i);
 void drawChapter(int x, int y, int i);
 void jigsawSheet(int x, int y, int w, int h, int plate, int side, const signed char *order, int gap);

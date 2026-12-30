@@ -2798,10 +2798,12 @@ def main():
     pages[92:92] = [(three_hands, INDIGO, SEA), (two_thousand, PINE, WINE)]
     # The next three are the loose clue drawings. Keep their seeds and
     # every old story print unchanged, including the jigsaw subjects.
-    from afterword import AFTERWORD, thorn_lamp
+    from afterword import AFTERWORD, MY_ROAD, thorn_lamp
     pages[94:94] = AFTERWORD
     pages.append((thorn_lamp, INDIGO, SEA))
     assert len(pages) == 139
+    pages.extend(MY_ROAD)
+    assert len(pages) == 144
     # As many rows as it takes. The game counts the same way.
     art = Image.new("RGB", (W*8, H*((len(pages)+7)//8)), INK)
     for i, (carve, top, bottom) in enumerate(pages):

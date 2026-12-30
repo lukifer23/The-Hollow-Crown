@@ -755,7 +755,11 @@ StoryCard finaleCard(const Save *p, int i, int *extra) {
     bool one = shares(p);
     StoryCard card = {.plate = ROPE_PLATE, .quest = Q_MEETING, .title = "Dong!",
                       .memory = "It rang all the way to the sea. In the Underdeep somebody turned over, and smiled. Nobody ever did find out who untied the rope."};
-    if (i == 1)
+    if (i == 0 || i >= MY_ROAD) {
+        int count = myRoad(p, i - MY_ROAD, i ? &card : NULL);
+        if (extra)
+            *extra = count;
+    } else if (i == 1)
         card = one ? (StoryCard){SHARED_PLATE, Q_MEETING, "The Shared Dawn",
                                  "Everybody put a bit of light in, and everybody took a bit out. The first winter, the pass road was cleared by a baker, a "
                                  "glass worker and a dragon.",
@@ -795,18 +799,26 @@ void finaleInput(Game *g, unsigned h) {
     if (g->endingFrom && (h & (START | SELECT | X))) {
         closeEnding(g, h);
     } else if (g->endingFrom && g->row >= FINALE_PAGES) {
+        bool personal = g->row >= MY_ROAD;
+        int first = personal ? MY_ROAD : FINALE_PAGES;
+        int back = personal ? 0 : MEANWHILE;
         if (h & (B | Y))
-            g->row = MEANWHILE;
+            g->row = back;
         else if (h & (LEFT | L))
-            g->row = g->row == FINALE_PAGES ? MEANWHILE : g->row - 1;
+            g->row = g->row == first ? back : g->row - 1;
         else if (h & (A | RIGHT | R)) {
-            int after = FINALE_PAGES + homeNews(&g->p, 0, NULL);
-            g->row = g->row + 1 >= after ? MEANWHILE : g->row + 1;
+            int count = personal ? myRoad(&g->p, 0, NULL) : homeNews(&g->p, 0, NULL);
+            g->row = g->row + 1 >= first + count ? back : g->row + 1;
         } else
             return;
         g->sound = RUSTLE;
-    } else if (g->endingFrom && g->row == MEANWHILE && h == Y && homeNews(&g->p, 0, NULL)) {
-        g->row = FINALE_PAGES;
+    } else if (g->endingFrom && h == Y) {
+        if (!g->row && myRoad(&g->p, 0, NULL))
+            g->row = MY_ROAD;
+        else if (g->row == MEANWHILE && homeNews(&g->p, 0, NULL))
+            g->row = FINALE_PAGES;
+        else
+            return;
         g->sound = RUSTLE;
     } else if (h & (B | LEFT | L)) {
         if (g->row) {

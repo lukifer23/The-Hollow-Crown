@@ -20,6 +20,8 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.103 · What Remains.** Sasha has the ball. Stay by the basket and cheer her on. If you’re best friends after the Last Meeting, look for paw prints in your book. [Finding My road](docs/guide/brindlewick.md#a-place-in-the-book) · [The films](docs/gallery/myroad.md) · [Release checks](docs/archive/releases/1.103.md)
+
 **1.102 · Every Errand Matters.** Ivi needs four very small hooves. Clack can hear a screw rattling. Dot has drawn the short straw. The River Warden would like to know about a hiss in the Crypt. [Four outings](docs/gallery/errands.md) · [What changed](docs/archive/releases/1.102.md)
 
 **1.101 · A Thousand Conversations.** Nod points across a room. The clerk in blue looks down. A little later, someone has to put a hand up first. [Seven short films, with spoilers](docs/gallery/voices.md) · [What changed](docs/archive/releases/1.101.md)

@@ -414,6 +414,12 @@ bool verifyRun(const Game *g, const char *name) {
         return s.skies == p->skies && s.skies & OWNS_UMBRELLA && skiesSeen(&s) == SKIES && snowmen(&s) == 1 && s.boxTune == p->boxTune && s.boxTune && sideDone(&s, SIDE_SKIES) && valid(p);
     if (!strcmp(name, "friends")) // Two of them out for a walk, and one asleep
         return s.area == FIELD && s.pets == p->pets && bestOfFriends(&s) && s.pets & WALKIES && s.pets & ON_SHOULDER && sideDone(&s, SIDE_FRIENDS) && s.gold == p->gold && valid(p);
+    if (!strcmp(name, "fence")) // Two visits after breakfast, home with the book shut
+        return s.area == HOME && s.pets == p->pets && petBond(&s, SASHA_PET) == BEST_OF_FRIENDS &&
+               s.table == p->table && (s.table & RANG_HOME) && s.rabbitName == p->rabbitName &&
+               samePages(finishedStories(&s), firstPages(QUEST_COUNT)) && samePages(finishedStories(p), finishedStories(&s)) &&
+               myRoad(&s, 0, NULL) == ROAD_PRINTS && myRoad(p, 0, NULL) == ROAD_PRINTS &&
+               !g->endingFrom && valid(p);
     if (!strcmp(name, "potluck")) // One dish, sent out and then eaten
         return s.area == SWEET_SHOP && s.pot == p->pot && knowsDish(&s, STAR_JAM) && mealToday(&s) == STAR_JAM && ordersSent(&s) == 1 && s.gold == p->gold && valid(p);
     if (!strcmp(name, "gonefishing")) // One fish that nobody's going to eat

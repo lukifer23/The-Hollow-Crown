@@ -332,7 +332,11 @@ static const char *ball(Game *g) {
     if (!metPet(&g->p, SASHA_PET))
         return "A big red ball. There are tooth marks in it. They're not small ones.";
     if (n->dog.ball || n->dog.mood == FETCHING || n->dog.mood == BRINGING) {
-        note(g, "Sasha's still got it");
+        // The basket stays in reach throughout the game. Encourage her
+        // without interrupting the run or awarding a second kindness.
+        if (n->dog.happy < 120)
+            n->dog.happy = 120;
+        note(g, n->dog.carrying ? "Good girl, Sasha!" : "Go on, Sasha!");
         return NULL;
     }
     float s = sinf(g->p.yaw), c = cosf(g->p.yaw);
@@ -664,6 +668,23 @@ static float dogStep(PetsNow *n, float x, float z, float pace) {
     n->dog.moving = true;
     return far;
 }
+// A straight run back up the camera axis hides Sasha and the ball behind
+// the traveler. Come alongside, favoring the open side of the toy basket.
+// Aim inside the handoff radius so turning in place can't keep her circling.
+static bool bringing(const Save *p, PetsNow *n) {
+    float dx = n->dog.x - p->x, dz = n->dog.z - p->z;
+    float x = cosf(p->yaw), z = -sinf(p->yaw);
+    float side = x * dx + z * dz;
+    if (fabsf(side) < .3f)
+        side = x * (p->x - sites[DOG_BALL].x) + z * (p->z - sites[DOG_BALL].z);
+    float offset = side < 0 ? -1.24f : 1.24f;
+    float tx = p->x + offset * x, tz = p->z + offset * z;
+    if (solid(BACK_YARD, tx, tz, .5f))
+        tx = p->x, tz = p->z;
+    dogStep(n, tx, tz, .036f);
+    return dist(dx, dz) < 1.35f;
+}
+
 static void yardTick(Game *g, PetsNow *n) {
     static const Point fence[] = {{4.4f, 2.2f}, {-.5f, 6.6f}, {-5, 3.2f}, {-5.6f, -3}, {-1.6f, -6.3f}, {5.4f, -6}, {6, -1}};
     static const Point dinner = {2.9f, -4.7f};
@@ -693,7 +714,7 @@ static void yardTick(Game *g, PetsNow *n) {
         }
         break;
     case BRINGING:
-        if (dogStep(n, px, pz, .036f) < 1.35f) {
+        if (bringing(&g->p, n)) {
             n->dog.ball = n->dog.carrying = false;
             n->dog.mood = PLAY_BOW; // Again?
             n->dog.left = 260;
