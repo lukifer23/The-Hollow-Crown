@@ -12,6 +12,10 @@ Look for a finger on some lips in Hushwater. Ask Nibble at the Midnight Kitchen 
 
 [Start a garden](#muddy-knees)
 
+## A pond by the lane
+
+<a name="a-garden-pond"></a>Talla’s list for [your cottage](#room-to-grow) has an eighth line. **A garden pond** costs 350 coins and you can have it dug before or after anything else on the list. Go out of the front door and look toward the lane. Stand on the flat stones and press **A** to fish. You catch what lives in the river. The duck is free. [Pictures](../gallery/pond.md)
+
 <!-- retained text begins -->
 ## Nobody Ever Knocks
 

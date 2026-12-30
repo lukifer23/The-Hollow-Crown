@@ -1,18 +1,16 @@
 # The Hollow Crown · working handoff
 
-**Paused by the owner on 30 December 2026.** Development stopped. All project consoles closed. No builds, tests, transfers or installations are running. Wait for an explicit restart before resuming development or using a handheld.
+**Active.** The owner restarted development on 30 December 2026 and handed it to Claude Code with standing authority to build, commit and push each release in turn. [How to work here](../CLAUDE.md).
 
-**Released** [1.105 · Treasures Worth Finding](archive/releases/1.105.md). Long-Road-1.105.tar.gz. 93 stories, 64 jobs, 177 packaged journeys. [A pan and a meal](gallery/number-nine.md) · [Combat films](gallery/steel.md).
+**Released** [1.106 · A Life Well Lived](archive/releases/1.106.md). Long-Road-1.106.tar.gz. 93 stories, 64 jobs. [A pond and a basket](gallery/pond.md).
 
-**Finish line** [Living Roads](roadmap/living-roads.md) ends at the breakfast table. [The Final Forging II](roadmap/kingdom.md) finishes the existing game. Reserve 2.0 for an accepted standalone release. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
+**Next** [1.107 · The Engineer’s Review](ROADMAP.md#the-final-forging), X.e. Then 1.108 and 1.109 as already planned.
+
+**Finish line** [The Final Forging II](roadmap/kingdom.md) finishes the existing game. [The Master’s Touch](roadmap/kingdom.md#what-moved) adds ten passes, 1.110 to 1.119, before the physical trials. Every earlier obligation keeps its ID. Reserve 2.0 for an accepted standalone release. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
 **Across the remaining passes** [Revised order](ROADMAP.md#the-final-forging) · [Open obligations and owners](roadmap/forging.md#mastery-meaning-prosperity-and-durability). Carry forward the five Compass passes, both votes, the new pay directions and the matched save comparisons.
 
-**Unreleased work** [1.106 · A Life Well Lived](roadmap/forging.md#acceptance-register) is preserved separately on [`wip/1.106-paused`](https://github.com/lukifer23/The-Hollow-Crown/commit/85c1a0a94153164e238298727c097833081d04ff), based on the [1.105 release](https://github.com/lukifer23/The-Hollow-Crown/commit/7ab0346daf3c64994ff9cf65c1f89fc48ba53b5c). No 1.106 package, qualification or installation. Keep the private source copy, evidence and rollback pairs.
-
-* **Owlhold** The [full purse defect](KNOWN_ISSUES.md#open-in-1105) still affects 1.105. The draft holds new unpaid hunt coins with Brock. Focused payment, failed write and migration checks passed during development. Recheck the final edits and optional save field before release. Earlier lost amounts cannot be reconstructed.
-* **Cottage** Iris can deliver goods from funded caravan routes in the draft. The `basketHome` controller continued a 1.105 Odyssey traveler, cancelled an order, paid from the wagon and purse, and reloaded. Menu review stopped with `Incomplete journey basketHome`. On an authorized restart, check the completion criteria and bill records against that run. Verify full shelves, short funds, cancellation, failed writes and reload before closing VI.c–f.
-* **References** [Money and activity traces](archive/releases/1.105.md) · [Reward audit](architecture/rewards.md) · [Household guide](guide/caravan.md). The wider work on peaceful professions, property displays and long term spending remains open.
+* **From 1.106** VI.f closed for payments, deliveries, the pond and the grips. The compared livelihoods and whole production chains in VI.c and VI.d are still open and belong to XI. The [paused draft](https://github.com/lukifer23/The-Hollow-Crown/commit/85c1a0a94153164e238298727c097833081d04ff) is included. Keep its branch, private evidence and rollback pairs.
 
 * **Carry forward** [Two watches and the last slip](KNOWN_ISSUES.md#returning-to-familiar-work) · [Current comparison](archive/releases/1.105.md#handhelds) · [Engineering follow-up](roadmap/forging.md#mastery-meaning-prosperity-and-durability)
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)

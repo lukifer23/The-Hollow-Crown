@@ -20,7 +20,7 @@ def schedule(roadmap):
     active = roadmap.partition("## Earlier section links")[0]
     labels = set(re.findall(rf"\b{EDITION}\b", active))
     last = max(number(name)[1] for name in labels)
-    assert last >= 114 and "| 2.0 |" in active, "Keep both candidates and verified publication"
+    assert last >= 124 and "| 2.0 |" in active, "Keep both candidates and verified publication"
     # Ranges name successive minor releases. Every sub-release named anywhere
     # in the active plan also needs a register entry from 1.76 onward.
     groups = re.findall(r"^\| 1\.(\d+)(?:–1\.(\d+))? \|", active, re.M)
@@ -46,9 +46,9 @@ def verify_register(releases, register):
     # including IDs sharing an edition with another requirement.
     followup = re.findall(r"^\| ([IVX]+\.[a-z]) · ", register, re.M)
     assert len(ids + followup) == len(set(ids + followup))
-    required = {"I": "abcde", "II": "abc", "III": "abcde", "IV": "abcd", "V": "abcdefghij",
-                "VI": "abcdef", "VII": "ab", "VIII": "abcde", "IX": "abcd", "X": "abcde",
-                "XI": "abcd", "XII": "abc"}
+    required = {"I": "abcdef", "II": "abcd", "III": "abcdef", "IV": "abcde", "V": "abcdefghijklm",
+                "VI": "abcdef", "VII": "abc", "VIII": "abcde", "IX": "abcde", "X": "abcde",
+                "XI": "abcde", "XII": "abc"}
     for pillar, parts in required.items():
         for part in parts:
             key = f"{pillar}.{part}"
@@ -71,7 +71,7 @@ def main():
     assert exempt == [r for r in releases if r in exempt]
     # Retain earlier exclusions and require deliberate review of any new one.
     assert exempt == ("1.34 1.43 1.43a 1.43b 1.44b 1.52 1.59 1.62 1.63 1.70.5 1.74 1.76 1.77 "
-                      "1.95 1.107 1.108 1.110 1.111 1.112 1.113 1.114").split()
+                      "1.95 1.107 1.108 1.110 1.111 1.112 1.113 1.114 1.120 1.121 1.122 1.123 1.124").split()
     content = [r for r in releases if r not in exempt]
     encounters = set()
     for row in page.splitlines():
@@ -90,7 +90,7 @@ def main():
     # The deferred encounters cannot supply coverage for the existing game.
     assert all(r in encounters for r in ("1.55", "1.57", "1.60", "1.61",
                                          "1.78", "1.81", "1.84", "1.86", "1.89", "1.91", "1.94",
-                                         "1.97", "1.99", "1.102", "1.104", "1.106"))
+                                         "1.97", "1.99", "1.102", "1.104", "1.106", "1.116", "1.117"))
     assert all(r in content for r in ("1.75", "1.78", "1.84", "1.90", "1.94"))
     gaps = windows(content, encounters)
     assert not gaps, gaps

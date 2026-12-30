@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [A Life Well Lived](gallery/pond.md) | A pond with a duck, a trout for lunch and a basket from Iris. |
 | [Treasures Worth Finding](gallery/number-nine.md) | A giant’s frying pan, a jar of star jam, four pairs of weapons and one more point of Defense. |
 | [Steel and Sorcery](gallery/steel.md) | Two sparks in the passage. Watch the last beat of a chilled swing, a counter and the end of the fight at four health. |
 | [What Remains](gallery/myroad.md) | Fetch in the back yard. Five pictures in a book that can still change after you finish the story. Two films and a closer look at Sasha’s bow. |

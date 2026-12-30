@@ -20,6 +20,8 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.106 · A Life Well Lived.** Talla will dig you a pond. The duck was already in it. [Fish at home](docs/gallery/pond.md) · [Send to Iris](docs/guide/caravan.md#iriss-basket) · [Release checks](docs/archive/releases/1.106.md)
+
 **1.105 · Treasures Worth Finding.** Eight pans went sailing towards the moon. Gran Tottle kept the one that rang. [Make supper on the road](docs/guide/seasons.md#supper-on-the-road) · [Open the Pack](docs/gallery/number-nine.md) · [Release checks](docs/archive/releases/1.105.md)
 
 **1.104 · Steel and Sorcery.** The wisp will send two sparks down the corridor. Which way will you move? [Read a swing](docs/guide/fieldcraft.md#four-ways-to-meet-a-blow) · [Watch the fights](docs/gallery/steel.md) · [Comparisons and release checks](docs/archive/releases/1.104.md)

@@ -4,9 +4,9 @@
 
 [Severity and release decisions](roadmap/forging.md#release-decisions) apply now. Fix destructive or blocking defects immediately. Keep unresolved player reports separate from related automated fixes.
 
-## Open in 1.105
+## Owlhold’s pay
 
-* **Medium · VI.f · Owlhold.** Before claiming a hunt, leave room for 30 coins each for Rattlebriar and Lampwick, 40 for Long Tom and 100 for Captain. [The book](../src/game/thornwild.c) records the rank and keepsake even when part of the payment cannot fit. Reproduced at 9,999 coins. After spending 100, saving and continuing, opening the last page again paid zero. No old record distinguishes a partial payment from a complete one. Keep the rank and protect future short payments in 1.106. The [bell boards](../src/game/jobs.c) already refuse a claim that won’t fit.
+<a name="open-in-1105"></a>**Fixed in 1.106 · VI.f.** At 9,999 coins a finished hunt used to record the rank and lose the pay that wouldn’t fit. [Dot’s settling board](../src/game/hollow.c) lost her 40 coins the same way. [Brock now keeps both](archive/releases/1.106.md#paid-in-full). No old record separates a short payment from a full one, so earlier losses can’t be worked out. Finding the book from Money needs an unaided try.
 
 ## Returning to familiar work
 

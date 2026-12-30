@@ -12,6 +12,10 @@ Find **The Amber Caravan** among your finished stories. Your journal still has n
 
 If you've finished **The sixth chair**, go and tell Orrin. Have another look in your reading chair. Look for **Note on page 5** at the top. Press **Right** to turn the pages. On page four, **A** reads the note. You can stand up with **B** and come back to it any time.
 
+## Iris’s basket
+
+Once you own the cottage and have paid for a route, open the pantry and press **R2**. **Up / Down** picks the goods, **Left / Right** picks one to five and **X** changes who pays, your purse or the wagon. **A** shows the bill and **A** again sends it. Delivery is two coins however much you order. Everything goes on the shelf. [What it looks like](../gallery/pond.md#iris-brings-the-rest)
+
 <!-- retained text begins -->
 ## The Second Knock
 
