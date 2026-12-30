@@ -2256,10 +2256,19 @@ def tally(im, box, test):
     return sum(test(*data[i:i+3]) for i in range(0, len(data), 3))
 for page in (empty, shelf, question):
     assert tally(page, (80, 60, 560, 118), lambda r, g, b: r > 235 and g > 215 and 150 < b < 200) > 5000
-# Hours at the end of the line belong to a person. An empty slot has none.
-assert tally(shelf, (242, 182, 330, 204), mint) > 120 > 5 > tally(empty, (242, 182, 330, 204), mint)
+# The numbers stay in their own column even on a new card. Also check
+# the slot on the actual erase confirmation before holding A.
+light_ink = lambda r, g, b: r > 212 and g > 175 and b > 76
+for page in (empty, shelf):
+    for y in (170, 224, 278):
+        assert tally(page, (36, y, 53, y + 23), light_ink) > 30
+assert tally(question, (285, 169, 339, 190), light_ink) > 150
+# Hours end the second line. Skip the number column and the full
+# "Nobody here yet" on an empty card, which has no time.
+hours = (266, 182, 354, 204)
+assert tally(shelf, hours, mint) > 120 > 5 > tally(empty, hours, mint)
 # The traveler stands clear of the cards.
-assert ImageStat.Stat(ImageChops.difference(shelf, empty).crop((360, 180, 620, 410))).mean[1] > 12
+assert ImageStat.Stat(ImageChops.difference(shelf, empty).crop((384, 180, 620, 410))).mean[1] > 12
 # Twelve lines, each with a figure on the right.
 assert all(tally(ledger, (230, 60+28*i, 330, 84+28*i), mint) > 45 for i in range(12))
 # Keeping the traveler is the answer already chosen.

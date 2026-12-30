@@ -561,6 +561,93 @@ static void afterBreakfast(void) {
     puts("PASS more news after all 93 stories, only earned pages and the same bookmark");
 }
 
+// A veteran can read all six improvements without touching either
+// socket, including when a reminder went by during an adventure.
+static void olderHands(void) {
+    static const char *const page[] = {"laterBlade", "laterBow", "laterSpell",
+                                      "laterWard", "laterWind", "laterStove"};
+    Save before = g.p;
+    int ticks = g.travels.ticks, pin = g.pin;
+    assert(g.page == PLAY);
+    press(SELECT);
+    press(RIGHT);
+    press(RIGHT);
+    assert(g.bookTab == SKILLS && g.row == BLADES);
+    press(A);
+    press(SHOT);
+    for (int k = 0; k < SKILL_COUNT; ++k) {
+        assert(g.page == SUNMARKS && g.row == k && g.markGrowth && !g.markLesson);
+        mark(page[k]);
+        printf("Veteran %s, practice %d, growth %d, worn %d\n", disciplines[k].name,
+               training(&g.p, k), markDepth(&g.p, k), wornDepth(&g.p, k));
+        if (k == SORCERY || k == EXPLORING)
+            assert(markDepth(&g.p, k) == MARK_STEPS);
+        if (k == DEFENSE)
+            assert(training(&g.p, k) == 34 && markDepth(&g.p, k) == 1);
+        // Finishing every story doesn't mean landing every optional
+        // fish. Even at level 258 the last recipe still needs the catch.
+        if (k == CRAFT)
+            assert(g.p.crafting == 75 && !learnedSoup(&g.p) && wornDepth(&g.p, k) == 2);
+        press(RIGHT);
+    }
+    press(B);
+    assert(!g.markGrowth && g.page == SUNMARKS && g.row == BLADES);
+    press(B);
+    assert(g.page == BOOK && pin == g.pin);
+    int elapsed = ticks + 2 * (5 + SKILL_COUNT + 2);
+    before.travels[LEDGER_SECONDS] += elapsed / 60;
+    assert(g.travels.ticks == elapsed % 60 && !memcmp(&g.p, &before, sizeof before));
+    press(B);
+    assert(g.page == PLAY);
+    puts("PASS six earned marks after breakfast, slots unchanged");
+}
+
+// Fork a disposable copy of the completed journey. Continue from the actual
+// house with both earned marks intact. No item, recipe or practice grants.
+void flowersAfterBreakfast(void) {
+    Save back;
+    assert(load(0, &back) == SLOT_READY && back.area == SNUG && valid(&back));
+    assert(wornDepth(&back, CRAFT) == 2 && back.herbs >= 3 && back.cordial < 99);
+    init(&g);
+    pauseSteps(2);
+    continueTrip(&back);
+    strollTo(SNUG_OUT);
+    use(SNUG_OUT);
+    go(0, .3f);
+    go(-5.6f, -4.2f);
+    use(BIG_OUT);
+    go(1.2f, 3);
+    go(0, 0);
+    go(0, -2.4f);
+    use(LEAVE);
+    assert(g.p.area == FIELD);
+    press(SELECT);
+    press(RIGHT);
+    press(Y);
+    press(Y);
+    assert(g.page == SHOP && g.shop == KITCHEN && g.campKitchen);
+    press(UP);
+    assert(g.row == 4 && stallRows(&g.p, KITCHEN) == 5);
+    mark("earnedStove");
+    press(X);
+    assert(g.shopNeeds);
+    mark("threeFlowers");
+    press(B);
+    assert(!g.shopNeeds && g.row == 4);
+    press(A);
+    assert(g.card == CARD_OK && g.p.cordial == back.cordial + 1);
+    mark("noHoney");
+    press(B);
+    press(SELECT);
+    assert(g.page == PLAY);
+    resumeTrip();
+    assert(g.p.herbs == back.herbs - 3 && g.p.honey == back.honey && g.p.cordial == back.cordial + 1);
+    assert(g.p.crafting == back.crafting + 5 && g.p.tracked == back.tracked &&
+           g.p.sunMark == back.sunMark && g.p.moonMark == back.moonMark &&
+           samePages(finishedStories(&g.p), finishedStories(&back)));
+    puts("PASS Continued the cottage traveler, left home, brewed without honey and reloaded");
+}
+
 void odysseyWalk(void) {
     postmarkWalk();
     reached(Q_PETALS);
@@ -1549,6 +1636,7 @@ void odysseyWalk(void) {
     distantBell();
     lampsAtHome();
     afterBreakfast();
+    olderHands();
 }
 
 int primedPipe(int side) { // Set so that the water gets through

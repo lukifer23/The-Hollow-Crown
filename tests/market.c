@@ -121,7 +121,7 @@ static void orderNotes(void) {
                  .xp = 900, .puzzle = 3, .storedHerbs = 2, .storedHoney = 1, .storedGlass = 1};
     assert(valid(&t.p));
     for (int shop = KITCHEN; shop <= SOUP_BOAT; shop++)
-        for (int row = 0; row < stalls[shop].count; row++) {
+        for (int row = 0; row < stallRows(&t.p, shop); row++) {
             const Deal *deal = stalls[shop].deals + row;
             if (!deal->needs[0].count)
                 continue;

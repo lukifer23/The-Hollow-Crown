@@ -114,6 +114,52 @@ static void timedWrites(void) {
 // record both awards, then take the two purses in installments.
 // Eating, selling and bottling each pay from both sides of the wall.
 // A single bank must contain either the bill and the meal or neither.
+// A field kitchen can spend the last two different ingredients together.
+// The meal, both costs and its practice travel in one bank, even on a retry.
+static void stoveWrites(const CardIssue expected[]) {
+    static Game cook;
+    Save before = {.hp = 100, .area = OWLHOLD, .z = -6, .knock = ENTERED_BOUGH, .hold = HOLD_BITS,
+                   .march = ENTERED_MARCH | ROW_SET | ANSWERED_BLUE | MARKET_SET | MET_POLLARD,
+                   .xp = 4950, .crafting = 60, .moonMark = POCKET_STOVE, .fish = 2, .herbs = 3,
+                   .marchCatch = {1, 1}, .marchBest = {waters[QUAY_WATER].low, waters[STEP_WATER].low},
+                   .hushfins = 1, .eels = 1};
+    assert(stallRows(&before, KITCHEN) == 6);
+    for (int row = 3; row < stallRows(&before, KITCHEN); ++row) {
+        const Deal *deal = stalls[KITCHEN].deals + row;
+        for (int i = FULL; i <= DIRECTORY_SYNC; ++i) {
+            assert(writeSave(2, &before));
+            init(&cook);
+            cook.slot = 2;
+            resume(&cook, before);
+            openShop(&cook, KITCHEN);
+            cook.row = row;
+            trading(&cook, (Cmd){.hit = A});
+            Save made = safeProfile(&cook);
+            assert(cook.save == 1 && valid(&made) && made.crafting == 65 && stock(&made, deal->item) == 1);
+            failure = i;
+            finishSave(&cook);
+            failure = OK;
+            assert(!cook.saved && cook.card == (i == DIRECTORY_SYNC ? CARD_IO : expected[i]));
+            for (int retry = 0; retry <= 1; ++retry) {
+                if (retry) {
+                    cook.save = 3;
+                    finishSave(&cook);
+                    assert(cook.card == CARD_OK);
+                }
+                Save disk;
+                assert(load(2, &disk) == SLOT_READY && learnedSoup(&disk) && disk.moonMark == POCKET_STOVE);
+                int meals = stock(&disk, deal->item);
+                assert(meals == retry || (!retry && i == DIRECTORY_SYNC && meals == 1));
+                const Save *which = meals ? &made : &before;
+                assert(disk.crafting == which->crafting && disk.xp == which->xp &&
+                       disk.herbs == which->herbs && disk.fish == which->fish &&
+                       disk.eels == which->eels && disk.hushfins == which->hushfins);
+            }
+        }
+    }
+    puts("PASS Pocket Stove costs, meals and practice through publication failure and retry");
+}
+
 static void kitchenWrites(const CardIssue expected[]) {
     static Game cook;
     for (int op = 0; op < 4; op++) {
@@ -3359,6 +3405,7 @@ int main(int argc, char **argv) {
          "data, late retry");
     noticeWrites(expected);
     kitchenWrites(expected);
+    stoveWrites(expected);
     cottageWrites(expected);
     prizeWrites(expected);
     schoolWrites(expected);

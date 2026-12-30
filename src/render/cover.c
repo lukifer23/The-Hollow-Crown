@@ -8,6 +8,9 @@
 // Everything behind them is the live valley, lit by the ordinary renderer.
 static const Point hill = {39, -57};
 enum { CARD_X = 26, CARD_Y = 156, CARD_W = 316, CARD_H = 51, CARD_STEP = 54, FOOT_Y = 397 };
+// Use the same one-based numbers as Another Dawn, even when three travelers
+// share a name and cloak. Keep the whole column clear of the time and name.
+enum { SLOT_MARGIN = 24, SLOT_TEXT = 57 + SLOT_MARGIN };
 
 static int shown(const Game *g) {
     return g->shelf.mode || g->row >= TRAVELERS ? g->slot : g->row;
@@ -52,17 +55,21 @@ void coverCompany(const Game *g) {
         return;
     }
     if (following(p, HARE)) {
-        Buddy b = {.active = true, .x = p->x - .68f, .z = p->z + .12f, .yaw = 2.6f};
+        Buddy b = {.active = true, .x = p->x - .48f, .z = p->z + .25f, .yaw = 2.6f};
         float y = ground(b.x, b.z);
         contact(FIELD, b.x, b.z, .31f, .379f, 150);
         trailHare(&b, FIELD, y, t, finerOn(p, RABBIT_PLACE));
         ++stats.actors;
     }
     if (following(p, BELLWING)) {
-        Buddy b = {.active = true, .x = p->x + 1.02f, .z = p->z + .9f, .yaw = 3.4f};
+        // A grown dragon's eyes and wing tips cross the lettering in flight.
+        // Rest beside the traveler, using the same folded wings and footing as at home.
+        bool grown = cinderGrown(p);
+        Buddy b = {.active = true, .x = p->x + 1.02f, .z = p->z + .9f, .yaw = 3.4f,
+                   .settled = grown ? 1 : 0};
         float y = ground(b.x, b.z);
         contact(FIELD, b.x, b.z, .61f, .492f, 90);
-        bellwingGrown(cinderGrown(p));
+        bellwingGrown(grown);
         trailDrake(&b, FIELD, y, t, cinderSize(p), false, finerOn(p, BELLWING_PLACE));
         ++stats.actors;
     }
@@ -126,21 +133,23 @@ static void slotCard(const Game *g, int i, const char *line, int width) {
     int y = CARD_Y + i * CARD_STEP, state = g->slotState[i];
     bool hot = g->row == i;
     card(CARD_X, y, width, CARD_H, hot);
+    label(CARD_X + 12, y + 14, 0, hot ? GOLD : CREAM, "%d", i + 1);
+    rect(CARD_X + 30, y + 10, 1, CARD_H - 20, hot ? GOLD : MUTED, 145);
     if (state > 0) {
-        swatch(CARD_X + 14, y + 9, s->traveler + i, false);
-        heading(g, i, CARD_X + 57, y + 2, width, state == SLOT_RECOVERED, hot ? GOLD : CREAM);
-        label(CARD_X + 57, y + 25, 0, hot ? TEAL : MUTED, "%s", line);
+        swatch(CARD_X + SLOT_MARGIN + 14, y + 9, s->traveler + i, false);
+        heading(g, i, CARD_X + SLOT_TEXT, y + 2, width, state == SLOT_RECOVERED, hot ? GOLD : CREAM);
+        label(CARD_X + SLOT_TEXT, y + 25, 0, hot ? TEAL : MUTED, "%s", line);
         return;
     }
     if (state < 0)
-        icon(CARD_X + 15, y + 10, 30, I_LOCK, RUST);
+        icon(CARD_X + SLOT_MARGIN + 15, y + 10, 30, I_LOCK, RUST);
     else if (s->lost[i])
-        swatch(CARD_X + 14, y + 9, s->traveler + i, true);
+        swatch(CARD_X + SLOT_MARGIN + 14, y + 9, s->traveler + i, true);
     else
-        icon(CARD_X + 15, y + 10, 30, I_SUN, hot ? GOLD : MUTED);
-    label(CARD_X + 57, y + 2, 0, hot ? GOLD : CREAM, "%s",
+        icon(CARD_X + SLOT_MARGIN + 15, y + 10, 30, I_SUN, hot ? GOLD : MUTED);
+    label(CARD_X + SLOT_TEXT, y + 2, 0, hot ? GOLD : CREAM, "%s",
           state < 0 ? "Protected save" : "New journey");
-    label(CARD_X + 57, y + 25, 0, hot ? TEAL : MUTED, "%s",
+    label(CARD_X + SLOT_TEXT, y + 25, 0, hot ? TEAL : MUTED, "%s",
           state < 0    ? "From a newer game"
           : s->lost[i] ? "X   Bring a traveler back"
                        : "Nobody here yet");
@@ -155,6 +164,7 @@ static void question(const Game *g) {
         width = CARD_W + 18;
     panel(CARD_X, 156, width, 228);
     label(CARD_X + 18, 164, 1, GOLD, "%s", erase ? "Erase traveler?" : "Set aside");
+    label(CARD_X + width - 76, 170, 0, CREAM, "Slot %d", g->slot + 1);
     swatch(CARD_X + 18, 206, s->traveler + g->slot, !erase);
     heading(g, g->slot, CARD_X + 62, 201, width, false, CREAM);
     label(CARD_X + 62, 224, 0, TEAL, "%s", line);
@@ -267,16 +277,16 @@ void coverPanel(const Game *g) {
         // Measure once, then align all three cards. A four-digit level,
         // an estimated time and a recovery notice must all fit together.
         char line[TRAVELERS][80] = {{0}};
-        int width = CARD_W;
+        int width = CARD_W + SLOT_MARGIN;
         for (int i = 0; i < TRAVELERS; i++) {
             if (g->slotState[i] <= 0)
                 continue;
             facts(g, i, line[i], sizeof line[i]);
-            int need = 57 + textWidth(line[i], 0) + 12;
+            int need = SLOT_TEXT + textWidth(line[i], 0) + 12;
             if (g->slotState[i] == SLOT_RECOVERED) {
                 char name[NAME_LETTERS + 1];
                 travelerName(s->traveler + i, name);
-                int both = 57 + textWidth(name, 0) + 15 + textWidth("Backup", 0) + 12;
+                int both = SLOT_TEXT + textWidth(name, 0) + 15 + textWidth("Backup", 0) + 12;
                 if (need < both)
                     need = both;
             }

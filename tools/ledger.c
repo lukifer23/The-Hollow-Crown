@@ -210,15 +210,16 @@ static void markets(void) {
     printf("0\t%d\t%d\t%d\t%d\n", HOOP_SIGN, rackTrade.item, rackTrade.needs[0].item,
            rackTrade.needs[0].count);
     delivered.wheel = MET_JEMIMA | RIM_UNIT * CRATE_RIM | ON_AXLE | GOODS_IN | CART_UNIT * CART_TICKS;
-    puts("#deals\tstall\trow\tname\tverb\titem\tcoins\timprove\tmake\titem1\tn1\titem2\tn2\tunloaded");
+    puts("#deals\tstall\trow\tname\tverb\titem\tcoins\timprove\tmake\titem1\tn1\titem2\tn2\tunloaded\tpocket_stove_step");
     for (int i = 0; i < SHOP_COUNT; i++) {
         Stall s = stalls[i];
         int before = stallRows(&market, i), after = stallRows(&delivered, i);
         for (int j = 0; j < s.count; j++) {
             Deal a = s.deals[j];
-            printf("%d\t%d\t%s\t%s\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\n", i, j, label(s.title),
+            int step = i == KITCHEN && j >= BASE_RECIPES ? j - BASE_RECIPES + 1 : 0;
+            printf("%d\t%d\t%s\t%s\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\n", i, j, label(s.title),
                    label(s.verb), a.item, a.coins, a.improve, a.make, a.needs[0].item,
-                   a.needs[0].count, a.needs[1].item, a.needs[1].count, j >= before && j < after);
+                   a.needs[0].count, a.needs[1].item, a.needs[1].count, j >= before && j < after, step);
         }
     }
     // Resolve each ingredient by what the actual inventory accepts, not the spelling.

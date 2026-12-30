@@ -182,7 +182,7 @@ void moneyPanel(const Game *g) {
     else
         label(-320, 386, 0, TEAL, "A share earns coins while you're out walking.");
     if (p->fishPay || p->clubPay) {
-        char fish[24] = "", club[24] = "";
+        char fish[32] = "", club[32] = "";
         if (p->fishPay)
             snprintf(fish, sizeof fish, "   L1 Fathom %u", p->fishPay);
         if (p->clubPay)

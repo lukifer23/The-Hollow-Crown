@@ -1578,6 +1578,10 @@ int main(int argc, char **argv) {
         assert(layOut(&g.p, &original));
         assert(bowLimb(&original) == ASH_BOW && bowLimb(&g.p) == HORN_BOW);
         assert(original.school == g.p.school && original.gold == g.p.gold && original.glass == g.p.glass);
+    } else if (argc == 3 && !strcmp(argv[2], "stoveHome")) {
+        if (!startRecording("stove.txt"))
+            return 2;
+        flowersAfterBreakfast();
     } else if (!strcmp(argv[2], "newWorkshop")) {
         assert(load(0, &g.p) == SLOT_MOVED && valid(&g.p));
         assert(!g.p.school && g.p.here == 183012 && g.p.active == 162713);

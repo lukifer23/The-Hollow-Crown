@@ -121,7 +121,9 @@ with tempfile.TemporaryDirectory() as folder:
         under = pixels(folder, f"area{room:03}", (x-1, y-1, x+27, y+6))
         assert sum(g > 218 and b > 193 and r < 170 for r,g,b in under) >= 120, room
     print("PASS local and world maps, baker pin, optional danger and six marked ways out")
-    for name, box in (("longJourney", (81, 180, 405, 205)), ("longName", (81, 226, 412, 244)),
+    # The shelf reserves 24 pixels for the slot number. The swatch moves
+    # with the text. Include the final digits of the longest possible time.
+    for name, box in (("longJourney", (105, 180, 429, 205)), ("longName", (81, 226, 412, 244)),
                       ("longPause", (102, 123, 540, 144))):
         strip = pixels(folder, name, box)
         assert not any(r > 1.05*g and r > 1.1*b for r, g, b in strip), name

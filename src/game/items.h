@@ -38,8 +38,9 @@ typedef struct {
 extern const Item goods[];
 extern const int ngoods;
 // The harbour goods join the lists once somebody has landed a fish in the March.
-enum { VALLEY_GOODS = 7, LIST_ROWS = 7 };
+enum { VALLEY_GOODS = 7, LIST_ROWS = 7, BASE_RECIPES = 3 };
 int bagRows(const Save *p);
+bool learnedSoup(const Save *p);
 int stallRows(const Save *p, int shop);
 bool showIngredients(const Save *p, const Deal *d);
 int recipeSource(const Game *g, int id);

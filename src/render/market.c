@@ -145,6 +145,9 @@ static void materials(const Game *g) {
         label(53, 346, 0, TEAL, "Permanent upgrade    /    %d coins too", -d->coins);
     else if (d->make)
         label(53, 346, 0, TEAL, "Keep the maul. Swap weapons at will.");
+    else if (g->shop == KITCHEN && g->row >= BASE_RECIPES)
+        label(53, 346, 0, TEAL, "%s", d->item == NECTAR ? "Flower nectar takes the place of honey." :
+              d->item == SUPPER ? "The second trout takes the place of honey." : "Pollard's recipe, cooked on your stove.");
     else
         label(53, 346, 0, MUTED, "You'll find it in your pack.");
     const char *find = target == STORE ? "A  Pin pantry" :
@@ -182,14 +185,14 @@ static void station(const Game *g) {
         }
         label(cooking ? 436 : 460, 82, 0, MUTED, "%s", cooking ? "You have" : "Costs");
     }
-    enum { DEALS = 6 };
     int rows = stallRows(p, g->shop), row = (unsigned)g->row < (unsigned)rows ? g->row : 0;
     const Deal *sel = s->deals + row;
-    int first = row < DEALS ? 0 : row - DEALS + 1;
-    slider(577, 119, 284, first, rows, DEALS);
-    for (int i = first; i < rows && i < first + DEALS; i++) {
+    int visible = merchant ? 6 : 4;
+    int first = row < visible ? 0 : row - visible + 1;
+    slider(577, 119, merchant ? 284 : 219, first, rows, visible);
+    for (int i = first; i < rows && i < first + visible; i++) {
         const Deal *d = s->deals + i;
-        bool compact = merchant || s->count > 3;
+        bool compact = merchant || rows > 3;
         int y = 116 + (i - first) * (compact ? 33 : 44);
         if (row == i)
             rect(45, y, 550, compact ? 31 : 39, SELECTED, 255);
@@ -210,7 +213,11 @@ static void station(const Game *g) {
         } else {
             bool can = !tradeProblem(p, g->shop, i); // What you can't do yet is dimmer
             icon(57, v, 25, goodsIcon(d->item), can ? goodsTint(d->item) : MUTED);
-            label(94, v, 0, can ? CREAM : MUTED, "%s", item(d->item)->name);
+            if (g->shop == KITCHEN && i >= BASE_RECIPES) {
+                const char *method = d->item == SUPPER ? "pan-fried" : d->item == NECTAR ? "wild" : "Pollard";
+                label(94, v, 0, can ? CREAM : MUTED, "%s   /   %s", item(d->item)->name, method);
+            } else
+                label(94, v, 0, can ? CREAM : MUTED, "%s", item(d->item)->name);
             label(merchant ? 384 : 463, v, 0, CREAM, "%d", stock(p, d->item));
             if (merchant)
                 icon(480, v + 2, 21, I_COIN, can ? GOLD : MUTED), label(507, v, 0, can ? CREAM : MUTED, "%d", abs(d->coins));

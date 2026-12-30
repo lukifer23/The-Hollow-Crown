@@ -25,8 +25,13 @@ const int ngoods = COUNT(goods);
 int bagRows(const Save *p) {
     return p->marchCatch[0] || p->marchCatch[1] ? ngoods : VALLEY_GOODS;
 }
+bool learnedSoup(const Save *p) {
+    return (p->march & MET_POLLARD) && p->marchCatch[0] && p->marchCatch[1];
+}
 int stallRows(const Save *p, int shop) {
     int n = stalls[shop].count;
+    if (shop == KITCHEN)
+        return BASE_RECIPES + wornDepth(p, CRAFT);
     // The last row depends on Jemima's delivery. Tippet has a separate supply.
     if (shop == BUY && (!(p->wheel & GOODS_IN) || p->area != FIELD || canTradeOutside(p)))
         return n - 1;
@@ -206,9 +211,12 @@ static const Deal selling[] = {{.item = TROUT, .coins = 4},  {.item = SUPPER, .c
                                {.item = HUSHFIN_FISH, .coins = 5}, {.item = STAIR_EEL, .coins = 6}};
 static const Deal cooking[] = {{.item = SUN_TEA, .needs = {{STARBLOOM, 2}}},
                                {.item = NECTAR, .needs = {{STARBLOOM, 1}, {COMB, 1}}},
-                               {.item = SUPPER, .needs = {{TROUT, 1}, {COMB, 1}}}};
-static const Deal soups[] = {
-    {.item = BELL_SOUP, .needs = {{HUSHFIN_FISH, 1}, {STAIR_EEL, 1}}}};
+                               {.item = SUPPER, .needs = {{TROUT, 1}, {COMB, 1}}},
+                               // Pocket Stove. Pan-fry a pair or boil down flower nectar.
+                               {.item = SUPPER, .needs = {{TROUT, 2}}},
+                               {.item = NECTAR, .needs = {{STARBLOOM, 3}}},
+                               {.item = BELL_SOUP, .needs = {{HUSHFIN_FISH, 1}, {STAIR_EEL, 1}}}};
+_Static_assert(COUNT(cooking) == BASE_RECIPES + MARK_STEPS, "One stove recipe per step");
 static const Deal forge[] = {{.coins = -15, .improve = SWORD},
                              {.coins = -12, .improve = BOW, .needs = {{SKY_GLASS, 1}}},
                              {.coins = -17, .improve = STAFF, .needs = {{SKY_GLASS, 1}}},
@@ -217,7 +225,7 @@ const Stall stalls[] = {[BUY] = {"Vico's market", "Buy", buying, COUNT(buying)},
                         [SELL] = {"Vico's market", "Sell", selling, COUNT(selling)},
                         [KITCHEN] = {"Copper Kettle", "Cook", cooking, COUNT(cooking)},
                         [ANVIL] = {"Talla's forge", "Upgrade", forge, COUNT(forge)},
-                        [SOUP_BOAT] = {"Pollard's pot", "Cook", soups, COUNT(soups)}};
+                        [SOUP_BOAT] = {"Pollard's pot", "Cook", &cooking[COUNT(cooking) - 1], 1}};
 
 // Work on a copy. A failed exchange has no effect on money, skills or stock.
 static const char *exchangeOffer(Save *next, const Deal *d, bool sellingToShop) {
@@ -320,7 +328,7 @@ int recipeSource(const Game *g, int id) {
 }
 static void readRecipe(Game *g, unsigned h) {
     const Stall *s = stalls + g->shop;
-    if ((h & (B | X | START | SELECT)) || (unsigned)g->row >= (unsigned)s->count) {
+    if ((h & (B | X | START | SELECT)) || (unsigned)g->row >= (unsigned)stallRows(&g->p, g->shop)) {
         g->shopNeeds = 0;
         g->notice = 0;
         return;
@@ -364,7 +372,7 @@ void trading(Game *g, Cmd c) {
         return;
     }
     if ((h & X) && !(h & (B | START | SELECT)) && (unsigned)g->shop < SHOP_COUNT &&
-        g->shop != BUY && g->shop != SELL && (unsigned)g->row < (unsigned)stalls[g->shop].count) {
+        g->shop != BUY && g->shop != SELL && (unsigned)g->row < (unsigned)stallRows(&g->p, g->shop)) {
         const Deal *d = stalls[g->shop].deals + g->row;
         if (showIngredients(&g->p, d)) {
             // A combined press must never buy or pin anything.

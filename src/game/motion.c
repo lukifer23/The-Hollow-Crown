@@ -794,6 +794,7 @@ void travel(Game *g, Cmd c) {
     if (m->queueDodge && g->energy >= rollCost && !g->dodge && !g->attack && !p->riding && !g->y) {
         m->queueDodge = 0;
         g->energy -= rollCost;
+        g->fight.action.rollPaid = rollCost;
         g->fight.glide = 0;
         g->sound = RUSTLE;
         g->dodge = EVADE_TICKS;
@@ -822,6 +823,10 @@ void travel(Game *g, Cmd c) {
             cost *= .67f;
         if (fedOn(p, BLUSHING_CAKE) && !p->riding)
             v *= 1.08f;
+        // A second leap makes the wind last longer. Even repeated
+        // jumps in the lightest kit must still spend some stamina.
+        if (!p->riding && bears(p, UPDRAFT))
+            cost *= 1 - windSaving(markDepth(p, EXPLORING), m->secondJump) * .01f;
         g->energy -= p->riding ? .181f : post ? cost * .75f : cost;
         if (g->energy <= 1)
             g->tired = true;
@@ -909,7 +914,7 @@ void travel(Game *g, Cmd c) {
         if (!g->dodge && !g->y) {
             g->walk = 0;
             if (p->weapon == SWORD && bears(p, SLIP_EDGE))
-                g->fight.action.slip = LANDING_REPLY;
+                g->fight.action.slip = LANDING_REPLY + (markDepth(p, BLADES) ? 8 : 0);
             if (!g->sound)
                 g->sound = FOOT;
         }

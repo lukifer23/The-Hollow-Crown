@@ -360,7 +360,51 @@ static void holdAgainstWind(int n) {
     fflush(stdout);
     assert(push[0] > 1 && !push[1] && push[2] == push[0]);
 }
+
+// An earned counter must hit. A free second roll cannot mint stamina,
+// and a discounted roll can never return more than half its price.
+static void landTheCut(void) {
+    for (int k = 0; k <= 3; ++k) {
+        for (int option = 0; option < 4; ++option) {
+            Game t;
+            meeting(&t, ROAD_HOUND);
+            fitted(&t, GLASS_WALKER);
+            t.p.xp = (int[]){400, 550, 1700, 4950}[k];
+            t.p.blades = 60;
+            if (option == 1)
+                t.p.outfit = STORMWEAVE;
+            if (option == 2)
+                t.fight.glide = 5;
+            t.energy = 60;
+            travel(&t, (Cmd){.held = B, .hit = B, .x = 1});
+            int price = option == 1 ? 18 : option == 2 ? 0 : 25;
+            assert(t.dodge && t.energy == 60 - price && t.fight.action.rollPaid == price);
+            for (int i = 0; i < 30 && t.dodge; ++i)
+                travel(&t, (Cmd){0});
+            assert(!t.dodge && t.fight.action.slip == 19 + (k ? 8 : 0));
+            // Use the same range after the dodge, to isolate the cost.
+            Enemy *target = t.enemy + ROAD_HOUND;
+            t.p.x = target->x;
+            t.p.z = target->z - 1.5f;
+            t.face = t.p.yaw = option == 3 ? PI : 0;
+            if (option == 3)
+                target->z += 12;
+            int before = target->hp;
+            t.energy = 40;
+            attackStep(&t, (Cmd){.hit = X, .held = X});
+            assert(t.attack && t.fight.action.form == SLIPCUT);
+            for (int i = 0; i < 30 && t.attack; ++i)
+                attackStep(&t, (Cmd){0});
+            int reward = option >= 2 || k < 2 ? 0 : k == 2 ? 6 : option == 1 ? 9 : 10;
+            assert((target->hp < before) == (option != 3));
+            assert(t.energy == 40 + reward);
+        }
+    }
+    puts("PASS a paid, light and free roll and a missed cut at all four costs");
+}
+
 void fieldcraftChecks(void) {
+    landTheCut();
     pairedStyles();
     roadAndCrypt(ROAD_HOUND);
     roadAndCrypt(CRYPT_FOES);

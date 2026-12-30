@@ -647,6 +647,7 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         outfit = NULL; // Embroidery belongs to the travel cloak.
     dyes(&r, &playerLook, coats[g->p.coat], outfit);
     bool keeper = g->p.area == HIGH_WALK && guestManners && guestManners->who == VESKA;
+    bool engineer = g->p.area == FIRST_FURNACE && guestManners && guestManners->who == MALKA;
     if (keeper) {
         pigment(&r, FABRIC, 0x23233a);
         pigment(&r, WOOL, 0x362642);
@@ -1071,6 +1072,17 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
             p.talking = true;
             p.gesture = clamp(t / 11.f, 0, 1) * clamp((62 - t) / 18.f, 0, 1);
             p.nod -= .15f * p.gesture;
+        } else if (keeper && g->audience.mode == VESKA_GREETS) {
+            float t = g->audience.age;
+            p.nod += .115f * clamp(t / 16, 0, 1) * clamp((56 - t) / 29, 0, 1);
+        } else if (engineer && g->audience.mode >= KEY_OFFER && g->audience.mode <= KEY_KEPT) {
+            // An offer, then an empty hand to the chest. The key may have left her.
+            float t = g->audience.age;
+            p.hand = 0;
+            p.cue = g->audience.mode == KEY_KEPT ? PROMISE : PALM_UP;
+            p.talking = true;
+            p.gesture = clamp(t / 18, 0, 1) * clamp((103 - t) / 32, 0, 1);
+            p.nod += .102f * p.gesture;
         }
         if (p.atTable && guestManners->who == 91 && g->hem.age)
             firstSupper(&p, g->hem.age);
@@ -1104,7 +1116,7 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         outfit ? (p.display ? &liveryBase : &residentsNear) : (p.display ? &townNear : &townField);
     body(&r, base, guestFar, g->p.style != 2 || guestFar > 1, p.display, g->p.features, &p);
     if (!guestFar)
-        expression(g, r.pose + NECK, playerLook.skin, -1, g->p.features);
+        expression(g, r.pose + NECK, playerLook.skin, keeper ? VESKA : engineer ? MALKA : -1, g->p.features);
     if (g->p.weapon)
         drawModel(&r, p.display ? &wristFine : &wristField);
     if (guestFar < 2)

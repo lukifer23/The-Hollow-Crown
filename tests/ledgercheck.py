@@ -40,6 +40,11 @@ def regressions(report):
         "Vico's market", "Buy", 6, -12)
     supply = report["supply"]["pack"][6]
     assert supply["after_unloading"] == supply["buy"] == [[int(bottle["stall"]), 4]]
+    stove = [r for r in report["tables"]["deals"] if int(r["pocket_stove_step"])]
+    assert [int(r["pocket_stove_step"]) for r in stove] == [1, 2, 3]
+    for step, r in enumerate(stove, 1):
+        key = [int(r["stall"]), int(r["row"]), step]
+        assert report["supply"]["pack"][int(r["item"])]["pocket_stove"] == [key]
     cart, = report["tables"]["yard_trade"]
     site = int(cart["site"])
     assert "Cooper" in report["tables"]["sites"][site]["name"]

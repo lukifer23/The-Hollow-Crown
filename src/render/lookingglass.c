@@ -204,7 +204,8 @@ static void trainingCard(const Portrait *q, const Save *p) {
         label(269, 351, 0, GOLD, "%s   /   %s", m->name, bears(p, m->id) ? "Ready" : r ? "Earned" : "Rank 1");
     } else {
         label(269, 166, 0, GOLD, "%s", m->name);
-        paragraph(m->action, 269, 199, 341, CREAM);
+        char text[100];
+        paragraph(markAction(p, k, text, sizeof text), 269, 199, 341, CREAM);
         paragraph(!r ? "Earn rank one to wear this mark." : bears(p, m->id) ? m->tip :
                   "Select, then Skills. Press A to choose a Sunmark.", 269, 298, 341, TEAL);
     }

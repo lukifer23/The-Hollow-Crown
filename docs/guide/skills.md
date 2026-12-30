@@ -18,6 +18,27 @@ You earn a level every 50 XP. At level 9 you have all 16 points of damage from X
 
 During a conversation, look above the speaker for what you received. If your purse fills up, you keep the story reward and as many coins as will fit. Sales and unopened treasure can wait. Spend some coins or use a few supplies, then try again. To check your money press **Select**, go right to **Pack**, then press **L2**.
 
+## Growth
+
+In **Sunmarks** or a lesson, press **R2** (**C** on a keyboard). Left and Right turn the pages. **B** takes you back. You can read about a mark without wearing it. Put it in either slot to use it.
+
+[Put on a Sunmark](#sunmarks) to use its gifts. The six moves below start small. Amber Eye first works from five metres, Hearthfire first costs 32 mana and Bell Ward lasts seven tenths of a second. The Pocket Stove can learn dishes you can make away from the inn.
+
+Your **level** follows your whole adventure. Your **rank** comes from practicing one skill. A cook can reach the last recipe without ever drawing a sword. Pick up an old journey and everything you already earned counts.
+
+| Mark | Level 12 and rank 2 | Level 35 and rank 3 | Level 100 and rank 4, or level 35 and rank 5 |
+|---|---|---|---|
+| Slipcut | A little longer to press X | Get up to 6 stamina back on a hit | Get up to 10 back |
+| Amber Eye | Bonus from 4½ metres | 4 metres | 3½ metres |
+| Hearthfire | Heal for 28 mana | 24 mana | 20 mana |
+| Bell Ward | Stop shots for 0.95 seconds | 1.20 seconds | 1.45 seconds |
+| Updraft | Sprint for 8% less | 16% less | 24% less |
+| Pocket Stove | Fry two trout without honey | Make cordial from three starblooms | Make bell soup from your two March fish |
+
+Slipcut gives back at most half the cost of the dodge, once. A free dodge gives nothing back. Updraft doubles the saving on your second leap. You keep every stove recipe you learn.
+
+For bell soup, meet Pollard and land a hushfin and a stair eel. **X** at the stove tells you which ingredients you have and where to look for more. [See the cook make a bottle with flowers](../gallery/growth.md#four-flowers-one-bottle).
+
 <!-- retained text begins -->
 ## The Sunstring Trail
 

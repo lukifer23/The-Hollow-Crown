@@ -16,9 +16,17 @@
 
 The two [totals](storage.md#time-in-a-slot) saturate independently of the session clock. Resume starts a visit, defeat continues it, slot changes and Another Dawn start afresh. Replays and stills never advance these counters. Keep LEDGER_SECONDS for the separate old estimate and compatibility. [Which numbers answer which questions](../duration.md).
 
+## Growth on a mark
+
+[One calculation](../../src/game/sunmarks.c) reads the traveler's current level and practice. The [three steps](../guide/skills.md#growth) need 550, 1,700 and 4,950 XP plus 15, 35 and 60 practice respectively. A specialist with 100 practice can take the last two at 1,700 XP. The opportunity follows the skill. Taking a mark off removes its use, putting it back restores it. A linked traveler starts from their own values. No new save fields, claim flags or XP damage. The reminder favors a worn mark, yields to a rank notice and never interrupts play.
+
+The [effect helpers](../../src/game/progress.h) also feed [the page](../../src/render/sunmarks.c). A shot keeps its range from release. A perfect guard fixes the ward's expiry. A landing records what the dodge cost. A missed cut or a free roll yields no stamina. [Boundaries and changes of kit](../../tests/sunmarks.c) · [Follow-through](../../tests/fieldcraft.c).
+
+The stove keeps earlier alternatives. Bell soup still needs Pollard and both actual catches. Look up the current recipe again before paying. A stale selection, missing materials, a full stack or a failed write must preserve supplies and practice. [Failure coverage](../../tests/failures.c) includes a failed directory sync and retry. [Returning home](../../tests/odyssey.c) follows a veteran from the Snug to the cottage, opens Supplies, brews a second cordial and checks the result on reload.
+
 ## Commitments after the Art Pass
 
-The level number keeps moving after its last combat benefit. Existing travelers need new ways to prepare, especially once the six ranks are filled.
+Experience stops adding direct damage at level nine. [Growth on a mark](#growth-on-a-mark) carries practice further. Measure the value of the changes in connected fights and peaceful journeys.
 
 1. **Time in Avarra.** [Shipped](../archive/releases/1.43b.md). Retest 0, 49–50, 399–400, 9,590–10,001, 65,535–65,536 and the upper boundary. Compare an award and its flag across a failed write, retry and reload.
 2. **Three Schools.** [Lessons, techniques and bindings](magic.md) use earlier proof of Frost and Glow. The three demonstrations earn six reversible choices in pairs. Look for the new willow bank, the apple tree and a light held in the ice.

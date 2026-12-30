@@ -1,4 +1,5 @@
 #include "game.h"
+#include "level.h"
 #include "earnings.h"
 #include <stddef.h>
 
@@ -41,6 +42,10 @@ void train(Game *g, int skill, int amount) {
     *points += amount > 100 - *points ? 100 - *points : amount;
     if (before != rank(p, skill)) {
         g->skillUp = skill;
+        int lv = travelerLevel(p), r = rank(p, skill);
+        int step = markDepth(p, skill);
+        // Keep the original first mark, move and field lessons.
+        g->growthNotice = r > 3 && step > unlockedSteps(lv, before);
         g->skillTimer = 156;
         g->sound = CHIME;
         g->save = 1;

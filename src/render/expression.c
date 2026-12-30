@@ -141,7 +141,13 @@ void expression(const Game *g, const Joint *head, Color skin, int who, int style
         } else if (g->page == PLAY && fabsf(g->gait.turn) > .35f)
             glance = g->gait.turn > 0 ? 1 : -1;
     } else {
-        if (who == STRANGER) {
+        if (who == VESKA) {
+            mood = 2;
+            mouth = 8;
+        } else if (who == MALKA) {
+            mood = (g->audience.mode == KEY_OFFER || g->audience.mode == KEY_CONFIRM) ? 1 : 0;
+            mouth = 1;
+        } else if (who == STRANGER) {
             mood = 2;
             mouth = 8;
         } else if (who == BESS) {

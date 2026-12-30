@@ -451,6 +451,8 @@ def supply(book):
             links["pack"][int(row["item"])][row["verb"].lower()].append(pair)
             if int(row.get("unloaded", 0)):
                 links["pack"][int(row["item"])]["after_unloading"].append(pair)
+            if step := int(row.get("pocket_stove_step", 0)):
+                links["pack"][int(row["item"])]["pocket_stove"].append([*pair, step])
         if int(row["improve"]):
             links["weapons"][int(row["improve"])]["upgrade"].append(pair)
         for j in ("1", "2"):

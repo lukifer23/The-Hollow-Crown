@@ -1,5 +1,6 @@
 #include "interface.h"
 #include "fieldcraft.h"
+#include "level.h"
 
 Color gemTint(int mark) {
     static const Color light[] = {[BLADES] = 0xff6659,    [ARCHERY] = 0xffad28,
@@ -63,6 +64,93 @@ static const char *fieldTip(const Save *p, int k, bool fits) {
     }
 }
 
+// Read a mark before committing a slot. Use the same price and range as
+// the cast and the arrow, even on an old traveler visiting for the first time.
+const char *markAction(const Save *p, int k, char *text, size_t n) {
+    int step = markDepth(p, k);
+    if (k == ARCHERY)
+        snprintf(text, n, "Arrows deal %d more damage from %.1f meters away or farther.",
+                 FAR_BONUS, amberRange(step));
+    else if (k == SORCERY)
+        snprintf(text, n, "Hold L1, then tap R1 to heal %d health for %d mana.", HEAL_AMOUNT, mendPrice(step));
+    else
+        return marks[k].action;
+    return text;
+}
+
+static void improvement(char *text, size_t n, int k, int step, const Save *p) {
+    switch (k) {
+    case BLADES:
+        if (step == 1)
+            snprintf(text, n, "A little longer to press X after a roll.");
+        else
+            snprintf(text, n, "Land the cut. Get up to %d stamina back.", slipReturn(step));
+        break;
+    case ARCHERY:
+        snprintf(text, n, "+%d arrow damage from %.1f meters.", FAR_BONUS, amberRange(step));
+        break;
+    case SORCERY:
+        snprintf(text, n, "Spend %d mana to heal %d health.", mendPrice(step), HEAL_AMOUNT);
+        break;
+    case DEFENSE:
+        snprintf(text, n, "Stop shots for %.2f s on a perfect guard.", wardTicks(step) / 60.);
+        break;
+    case EXPLORING:
+        snprintf(text, n, "Sprint costs %d%% less. %d%% on a second leap.",
+                 windSaving(step, false), windSaving(step, true));
+        break;
+    case CRAFT:
+        snprintf(text, n, "%s", step == 1 ? "Fry two trout for supper. No honey needed." :
+                 step == 2 ? "Brew cordial from three starblooms." :
+                 learnedSoup(p) ? "Cook bell soup with your two March fish." :
+                 !(p->march & MET_POLLARD) ? "For bell soup, find Pollard in the March." :
+                 !p->marchCatch[0] && !p->marchCatch[1] ? "For soup, land a hushfin and a stair eel." :
+                 !p->marchCatch[0] ? "Catch a hushfin by the cup house." :
+                 "Catch a stair eel by the red steps.");
+        break;
+    }
+}
+
+static void growthPanel(const Save *p, int k) {
+    const Inscription *m = marks + k;
+    int r = rank(p, k), depth = markDepth(p, k);
+    bool worn = bears(p, m->id);
+    icon(51, 35, 38, I_RUSH + k, gemTint(m->id));
+    label(102, 37, 1, GOLD, "%s", m->name);
+    label(409, 44, 0, worn ? TEAL : CREAM, "%s", worn ? "Wearing" : r ? "Wear for effect" : "Wear at rank 1");
+    rect(49, 85, 542, 1, GOLD, 110);
+    label(54, 98, 0, CREAM, "Level %d    /    %s    Rank %d", travelerLevel(p), disciplines[k].name, r);
+    int need = nextRank(r) - training(p, k);
+    if (need > 0)
+        label(54, 126, 0, TEAL, "%d to next rank. %s", need, disciplines[k].practice);
+    else
+        label(54, 126, 0, TEAL, "Top rank. %s", disciplines[k].practice);
+    for (int step = 1; step <= MARK_STEPS; ++step) {
+        int y = 166 + 78 * (step - 1);
+        bool learned = step <= depth;
+        bool next = step == depth + 1;
+        Color color = learned ? TEAL : next ? GOLD : MUTED;
+        rect(49, y, 542, 71, next ? SELECTED : 0x1d3047, 239);
+        icon(60, y + 8, 25, learned ? I_CHECK : next ? I_SPARK : I_LOCK, color);
+        if (step == MARK_STEPS)
+            label(95, y + 7, 0, color, "Lv %d + Rank %d   or   Lv %d + Rank 5",
+                  markLevel(step, 4), step + 1, markLevel(step, 5));
+        else
+            label(95, y + 7, 0, color, "Lv %d + Rank %d", markLevel(step, r), step + 1);
+        // Recipes accumulate. A longer guard or a cheaper heal replaces the old value.
+        bool replaces = k != CRAFT && !(k == BLADES && step == 1);
+        const char *status = !learned ? (next ? "Next" : "Later") :
+                             !replaces ? "Learned" : step < depth ? "Earlier" :
+                             worn ? "Active" : "Best";
+        label(486, y + 7, 0, color, "%s", status);
+        char text[96] = {0};
+        improvement(text, sizeof text, k, step, p);
+        label(62, y + 36, 0, CREAM, "%s", text);
+    }
+    rect(49, 410, 542, 1, GOLD, 110);
+    label(-320, 420, 0, CREAM, "Left / Right   Change skill       B   Back");
+}
+
 static void fieldLesson(const Save *p, int k) {
     int style = fieldStyleFor(k), r = rank(p, k);
     const Inscription *m = marks + k;
@@ -96,9 +184,10 @@ static void fieldLesson(const Save *p, int k) {
               frostCost(p) : style == LANTERN_KEEPER ? GLOW_COST : ROOT_COST);
     else
         label(54, 277, 0, GOLD, "%s", m->tip);
-    paragraph(art ? art->lesson : m->action, 54, 310, 532, CREAM);
+    char text[100];
+    paragraph(art ? art->lesson : markAction(p, k, text, sizeof text), 54, 310, 532, CREAM);
     rect(49, 410, 542, 1, GOLD, 110);
-    label(-320, 420, 0, CREAM, "Left / Right   Lessons       B   Sunmarks");
+    label(-320, 420, 0, CREAM, "Left / Right   Lessons    R2   Growth    B   Sunmarks");
 }
 
 void marksPanel(const Game *g) {
@@ -109,12 +198,17 @@ void marksPanel(const Game *g) {
     int level = rank(p, k);
     _Static_assert(I_STOVE - I_RUSH + 1 == SKILL_COUNT, "one inscription per skill");
     panel(25, 19, 590, 443);
+    if (g->markGrowth) {
+        growthPanel(p, k);
+        return;
+    }
     if (g->markLesson) {
         fieldLesson(p, k);
         return;
     }
     label(49, 35, 1, GOLD, "Sunmarks");
-    label(291, 42, 0, CREAM, "Wear two. Switch for free.");
+    label(238, 42, 0, CREAM, "Wear up to two");
+    label(444, 42, 0, TEAL, "R2  Growth");
     label(50, 98, 0, GOLD, "<");
     label(576, 98, 0, GOLD, ">");
     for (int i = 0; i < SKILL_COUNT; i++) {
@@ -132,7 +226,8 @@ void marksPanel(const Game *g) {
     }
     label(53, 156, 1, GOLD, "%s", m->name);
     label(330, 163, 0, level ? TEAL : MUTED, "%s    Rank %d", d->name, level);
-    paragraph(m->action, 54, 202, 531, CREAM);
+    char text[100];
+    paragraph(markAction(p, k, text, sizeof text), 54, 202, 531, CREAM);
     socketRow(g, 0);
     socketRow(g, 1);
     int active = g->markSlot ? p->moonMark : p->sunMark;
@@ -171,7 +266,9 @@ void showMarks(const Game *g) {
     float x = g->p.x, z = g->p.z;
     float y = surface(g->p.area, x, z) + g->y;
     if (g->fight.ward) {
-        float t = 1 - g->fight.ward / 42.f, r = .38f + 1.78f * clamp(6 * t, 0, 1);
+        float duration = g->fight.wardStart ? g->fight.wardStart : WARD_TICKS;
+        float t = 1 - g->fight.ward / duration;
+        float r = .38f + 1.78f * clamp((duration - g->fight.ward) / 7.f, 0, 1);
         float wave = .196f * sinf(t * 9);
         for (int i = 0; i < 18; i++) {
             float a = PI * (i / 9.f + t * .86f), b = a + PI * .084f;

@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [A traveler comes back](gallery/growth.md) | Finding the right slot, better skills, flower nectar and the woman who kept the key. |
 | [A way back in](gallery/wayback.md) | The cottage door, an early block, both prize keepers and news after the bell. |
 | [A walk to the bell](gallery/firstwalk.md) | A blue flower, a lesson in light and a hound at the ford. |
 | [One bloom short](gallery/cupboard.md) | A second jar, a wild hive, three uses for sky glass and the goose in charge. |

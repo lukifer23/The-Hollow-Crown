@@ -1849,7 +1849,7 @@ typedef struct {
     Camera view;
     bool tired, closeUp, campKitchen, trims, atCloset;
     unsigned char shopNeeds; // One-based material on the recipe card, zero at the counter.
-    bool markLesson;
+    bool markLesson, markGrowth, growthNotice;
     int markSlot;
     struct {
         int form, time;
@@ -4148,6 +4148,7 @@ bool guideRequestedStep(const Game *g);
 void chooseDirections(Game *g, unsigned hit);
 const char *guideName(int row);
 void browseMarks(Game *g, Cmd c);
+void growthFromXP(Game *g, int before);
 float ground(float x, float z);
 float surface(int area, float x, float z);
 bool cameraBlocked(int area, float x, float z, float height);

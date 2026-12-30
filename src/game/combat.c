@@ -30,11 +30,14 @@ void fire(Game *g, int n, int weaponId, float x, float z, float yaw, float reach
                            dist(x - g->enemy[CAPTAIN].x, z - g->enemy[CAPTAIN].z) >= BOW_RING,
                        n < 0 && weaponId == BOW && bears(&g->p, AMBER_EYE),
                        false,
+                       0,
                        {x, z},
                        0,
                        false,
                        false,
                        .hopped = false};
+        if (b->amber)
+            b->eye = markDepth(&g->p, ARCHERY);
         if (n<0 && g->p.area==FIELD &&
             (g->y>4.5f || dist(x,z-24)>58 ||
              dist(x+b->dx*reach,z+b->dz*reach-24)>58)) {
@@ -391,7 +394,7 @@ void hurt(Game *g, int n, bool wave) {
         }
         if (bears(&g->p, BELL_WARD)) {
             g->mana = fminf(100, g->mana + 20);
-            g->fight.ward = 42;
+            g->fight.wardStart = g->fight.ward = wardTicks(markDepth(&g->p, DEFENSE));
         }
         bool heron = g->p.outfit == SUN_HERON && g->p.area != TRAINING;
         if (heron)
@@ -610,7 +613,7 @@ static void projectileStep(Game *g, Missile *b, float length) {
         if (dist(e->x - x, e->z - z) > species[encounters[j].kind].radius + .268f ||
             !clear(p->area, x, z, e->x, e->z))
             continue;
-        bool far = b->amber && dist(e->x - b->origin.x, e->z - b->origin.z) >= FAR_RANGE;
+        bool far = b->amber && dist(e->x - b->origin.x, e->z - b->origin.z) >= amberRange(b->eye);
         if (b->firefly)
             nimbleShot(g, b, j);
         strike(g, j, b->weapon, b->damage + (far ? FAR_BONUS : 0));

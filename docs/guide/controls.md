@@ -125,4 +125,4 @@ Tap **Left** or **Right** to unfold a different weapon. Try these on the road or
 |---|---|
 | ![The blue circle of Bell Ward after guarding](../shots/catch.png) | ![Two equipped Sunmarks in the Skills book](../shots/sunmarks.png) |
 
-Each of six skills unlocks a [Sunmark](skills.md#sunmarks). Wear two at once and switch for free. For a trip into the hills, take **Updraft** for a second jump and **Pocket Stove** to cook outdoors. When you're going underground, try **Slipcut** to turn a dodge into a rising attack and **Hearthfire** to heal for 32 mana. Step clear first. Your guard comes down when you cast.
+Each of six skills unlocks a [Sunmark](skills.md#sunmarks). Wear two at once and switch for free. For a trip into the hills, take **Updraft** for a second jump and **Pocket Stove** to cook outdoors. When you're going underground, try **Slipcut** to turn a dodge into a rising attack and **Hearthfire** to heal for 32 mana at first. Press **R2** in Sunmarks to see how [practice](skills.md#growth) changes a mark. Step clear first. Your guard comes down when you cast.

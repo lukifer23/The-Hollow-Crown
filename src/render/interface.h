@@ -160,6 +160,7 @@ void lookingAt(Game *g, void (*draw)(Game *));
 void atlasView(Game *g);
 void atlasWindow(int u, int v, int pixels, float left, float top, float size);
 void flagSymbol(int k, int x, int y, int size);
+const char *markAction(const Save *p, int k, char *text, size_t n);
 void marksPanel(const Game *g);
 void showAct(const Game *g);
 void paradeHUD(const Game *g);

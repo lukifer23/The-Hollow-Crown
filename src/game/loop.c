@@ -1415,6 +1415,8 @@ void step(Game *g, Cmd c) {
     waitItsTurn(g);
     pealTick(g);
     keepLedger(g, &was);
+    if (g->p.xp > xp && was.page != TITLE && was.page != CREATE && was.page != TRAVELS)
+        growthFromXP(g, xp);
     if (g->page == TALK && (was.page != TALK || speaker != g->dialog ||
                             g->p.xp != xp || g->p.gold != was.gold)) {
         g->receipt.xp = g->p.xp > xp ? g->p.xp - xp : 0;

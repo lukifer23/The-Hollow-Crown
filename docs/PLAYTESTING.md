@@ -66,6 +66,12 @@ Try one invitation on a normal walk. Leave room for a more interesting idea.
 
 For a report, keep the build, broad starting point, first attempt, specific obstacle, help offered and whether they chose to move on. Separate curiosity from confusion. Track reproduction, related findings, correction, regression, device check and voluntary retest separately in [open reports](KNOWN_ISSUES.md#open-travel-reports). Leave unidentified cases open.
 
+## A traveler comes back
+
+With a volunteer who has been away, try “Which traveler is yours?” and “Can you show me something you got better at?” Leave time to browse. A cook might prefer “Can you make a drink without using your honey?” Avoid pointing to a page or giving the button first.
+
+Listen for a distinction between owning a mark and wearing it. See whether the player finds a next step, gets a result on the road and can put the earlier kit back. Try with sound off if they like. Do not ask anyone to erase a traveler. Keep only anonymous findings and separate what they found unaided from what they did after a hint.
+
 ## A way back in
 
 Try one invitation on a traveler the player chooses. “Can you find your way outside?” “Can you show me something you’ve learned to do?” “Who’s holding the rest of your prize?” After the ending, “What’s happened since you were away?” Let them put it down or go elsewhere.

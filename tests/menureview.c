@@ -142,9 +142,10 @@ static void calibration(void) {
 // actual controller ticks below.
 static void neighboringLessons(const Game *g) {
     Game look = *g;
-    look.markLesson = true;
-    for (int k = 0; k < SKILL_COUNT; ++k) {
-        look.row = menuRow = k;
+    for (int pageNo = 0; pageNo < 2 * SKILL_COUNT; ++pageNo) {
+        look.markGrowth = pageNo >= SKILL_COUNT;
+        look.markLesson = !look.markGrowth;
+        look.row = menuRow = pageNo % SKILL_COUNT;
         count = 0;
         marksPanel(&look);
         assert(count);

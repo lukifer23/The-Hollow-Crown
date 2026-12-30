@@ -263,6 +263,7 @@ void bothJourneys(bool share);
 void beginJourney(void); // From the title page to the first morning
 bool secondJourney(void);
 void odysseyWalk(void);
+void flowersAfterBreakfast(void);
 void cityWalk(void);
 void armoryWalk(void);
 void cityOpens(void);
@@ -464,7 +465,6 @@ void borrowersWalk(bool returning);
 void acrossTheSalt(void);
 void potteryChecks(void);
 void talkAboutCups(void);
-void odysseyWalk(void);
 void barleyWalk(bool continued);
 void beforeBrakes(void);
 void cartHome(void);

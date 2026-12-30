@@ -181,6 +181,7 @@ typedef struct {
     int owner, weapon, damage;
     float x, z, dx, dz, left, launch, rise;
     bool outsideRing, amber, reflected;
+    unsigned char eye; // Range earned at release. Swapping marks cannot change a flying arrow.
     Point origin;
     Foes passed;
     bool charged, pierce;
@@ -258,6 +259,7 @@ typedef struct {
     StarPath stars;
     Dive dive;
     int queued, buffer, counter, slip;
+    float rollPaid; // Cost after discounts, including a free Glasswalker roll.
     Foes struck;
 } Sequence;
 // A grip can fold into the traveler's bracer and open into another
@@ -273,7 +275,8 @@ typedef struct {
     Missile shots[PROJECTILES];
     Impact sparks[IMPACTS];
     int spark, parry, focus, conflict, searches;
-    int brace, ward, healing, ring;
+    int brace, healing, ring;
+    unsigned char ward, wardStart; // Snapshot the length of the wave for its animation.
     bool lowerTrigger, newBow;
     bool farShot, reflected;
     Foes iceReady; // The latest Frost fan. One landing between all its targets.

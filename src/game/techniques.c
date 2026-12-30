@@ -154,9 +154,16 @@ static void sweep(Game *g, int age) {
         float bearing = atan2f(dx * forward - dz * side, dx * side + dz * forward);
         if (!inArc(angle, extent, d, bearing) || !clear(p->area, p->x, p->z, e->x, e->z))
             continue;
+        int before = e->hp;
+        bool firstCut = a->form == SLIPCUT && !a->struck;
         a->struck |= foe(i);
         bool crest = a->form == KESTREL && a->dive.crest;
         strike(g, i, id, damage(g, id) + move->bonus + (crest ? CREST_BONUS : 0));
+        // Pay once at most, even if a sweep catches the whole group.
+        if (firstCut && e->hp < before) {
+            float back = fminf(.5f * a->rollPaid, slipReturn(wornDepth(p, BLADES)));
+            g->energy = fminf(100, g->energy + back);
+        }
         if (e->hp > 0 && (a->form == SUNFALL || a->form == RIPOSTE || crest) &&
             !is(encounters[i].kind, ROOTED) && i != ROOK &&
             i != VESPER) {
@@ -433,14 +440,17 @@ void attackStep(Game *g, Cmd c) {
     }
     if ((c.held & L) && (c.hit & R) && bears(p, HEARTHFIRE)) {
         a->buffer = a->queued = 0;
+        int cost = mendPrice(markDepth(p, SORCERY));
         if (p->hp == 100)
             note(g, "Health is full");
-        else if (g->mana < HEAL_COST)
-            note(g, "Hearthfire needs 32 mana");
-        else if (!g->shield || g->cool)
+        else if (g->mana < cost) {
+            char line[48];
+            snprintf(line, sizeof line, "Hearthfire needs %d mana", cost);
+            note(g, line);
+        } else if (!g->shield || g->cool)
             note(g, "Wait until you can guard");
         else {
-            g->mana -= HEAL_COST;
+            g->mana -= cost;
             begin(g, STAFF, MEND);
         }
         return;

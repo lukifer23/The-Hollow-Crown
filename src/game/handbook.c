@@ -44,7 +44,7 @@ static FieldLeaf growth(const Save *p, FieldInk *ink) {
         {"Practice", left > 0 ? ink->next : "Top rank. Try another skill."},
         {"Sun tea", ink->tea},
         {"Sunmarks", ready ? ink->marks : "Reach rank 1 in any skill."},
-        {"Wear a mark", "Skills, choose a skill, then A."},
+        {"Mark growth", "Skills, then A and R2."},
         {"Your purse", ink->purse}
     }};
 }
