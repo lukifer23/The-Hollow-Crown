@@ -410,12 +410,21 @@ static void prizeWrites(const CardIssue expected[]) {
     Save first = shopper();
     first.gold = MAX_COINS - 1;
     first.tackle = MET_FATHOM;
-    for (int op = 0; op < 6; op++) {
+    for (int op = 0; op < 10; op++) {
         if (op == 5)
             first.oddities |= 1u << HALF_TICKET;
         Save after = {0};
-        if (op > 1)
+        if (op > 1 && op < 6)
             first.gold -= op == 2 ? 2 : 3;
+        if (op == 6)
+            first = (Save){.hp = 100, .area = OWLHOLD, .z = -6, .knock = ENTERED_BOUGH | MET_JOSS,
+                           .hold = HOLD_BITS, .march = MARCH_BITS, .marchSites = MARCH_SIGHTS,
+                           .frost = FROST_KNOWN, .briar = BRIAR_BITS, .flags = ARMED, .weapon = SWORD,
+                           .wild = WILD_BITS & ~(PAID_QUARRY << LONG_TOM), .gold = MAX_COINS};
+        if (op == 7)
+            first.court = COURT_BITS & ~PAID_KING;
+        if (op >= 8)
+            first.gold -= op == 8 ? 1 : 139;
         for (int i = FULL; i <= DIRECTORY_SYNC; i++) {
             assert(valid(&first) && writeSave(2, &first));
             init(&t);
@@ -435,10 +444,14 @@ static void prizeWrites(const CardIssue expected[]) {
             } else if (op == 4) {
                 assert(tackleVisit(&t, FATHOM) && t.p.clubPay == 2 && !t.p.fishPay);
                 assert(clubVisit(&t, BURDOCK) && !t.p.clubPay && t.p.gold == MAX_COINS);
-            } else {
+            } else if (op == 5) {
                 passTime(&t.p, DAY_TICKS - t.p.clock);
                 assert(t.p.ferryWalk == FERRY_WALK && t.p.gold == MAX_COINS);
                 t.save = 1; // Same checkpoint as waiting at the chimes.
+            } else {
+                static const unsigned held[] = {40, 140, 139, 0};
+                assert(wildVisit(&t, HUNT_BOOK) && t.p.huntPay == held[op - 6]);
+                assert(t.p.gold == MAX_COINS && wardenRank(&t.p) == (op == 6 ? THORN_WARDEN : WARDEN_CAPTAIN));
             }
             assert(t.save == 1 && valid(&t.p));
             after = safeProfile(&t);
@@ -455,11 +468,12 @@ static void prizeWrites(const CardIssue expected[]) {
                 Save disk;
                 assert(load(2, &disk) == SLOT_READY);
                 bool newer = disk.clubPay == after.clubPay && disk.fishPay == after.fishPay &&
-                             disk.ferryWalk == after.ferryWalk;
+                             disk.ferryWalk == after.ferryWalk && disk.huntPay == after.huntPay;
                 if (retry || i != DIRECTORY_SYNC)
                     assert(newer == (retry != 0));
                 const Save *want = newer ? &after : &first;
                 assert(disk.gold == want->gold && disk.xp == want->xp && disk.club == want->club &&
+                       disk.huntPay == want->huntPay && disk.wild == want->wild && disk.court == want->court &&
                        disk.fishPay == want->fishPay && disk.clubPay == want->clubPay &&
                        disk.ferryWalk == want->ferryWalk && disk.sunrises == want->sunrises &&
                        fishBest(&disk, OLD_FISH) == fishBest(want, OLD_FISH));
@@ -468,6 +482,7 @@ static void prizeWrites(const CardIssue expected[]) {
         first = after;
     }
     puts("PASS first catch, joining, three collections and a ferry stamp through 42 failed writes and retries");
+    puts("PASS last hunt tick, a promotion, one coin and the rest through 28 failed writes and retries");
 }
 
 static void schoolWrites(const CardIssue expected[]) {

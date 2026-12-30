@@ -1,6 +1,14 @@
 #pragma once
 #include "game.h"
 
+enum { HAMPER_LIMIT = 5, DROP_FEE = 2 };
+typedef struct {
+    int item, unit, cost, balance;
+    const char *problem;
+} HamperPrice;
+bool servesCottage(const Save *p);
+HamperPrice basketPrice(const Game *g);
+
 typedef struct {
     const char *name;
     const char *source;

@@ -604,7 +604,7 @@ static void olderHands(void) {
 
 // Fork a disposable copy of the completed journey. Continue from the actual
 // house with both earned marks intact. No item, recipe or practice grants.
-void leaveBreakfast(const Save *back) {
+static void backThroughTheHouse(const Save *back) {
     init(&g);
     pauseSteps(2);
     continueTrip(back);
@@ -615,9 +615,79 @@ void leaveBreakfast(const Save *back) {
     use(BIG_OUT);
     go(1.2f, 3);
     go(0, 0);
+}
+
+void leaveBreakfast(const Save *back) {
+    backThroughTheHouse(back);
     go(0, -2.4f);
     use(LEAVE);
     assert(g.p.area == FIELD);
+}
+
+// A second visit from the unmodified 93-story traveler. Keep the starting
+// pair elsewhere so another branch can set out with the same supplies.
+void basketAfterBreakfast(void) {
+    Save back;
+    assert(load(0, &back) == SLOT_READY && back.area == SNUG && valid(&back));
+    backThroughTheHouse(&back);
+    assert(g.p.area == HOME && g.p.partnership == RUNS);
+    go(1.53f, 1.68f);
+    use(STORE);
+    assert(g.page == PANTRY && !g.hamper.count);
+    int first = g.row;
+    mark("basketAtHome");
+    Save start = g.p;
+    press(SHOT);
+    assert(g.page == PANTRY && g.hamper.count == 1);
+    assert(!g.hamper.run);
+    press(DOWN);
+    press(RIGHT);
+    HamperPrice b = basketPrice(&g);
+    printf("Basket: %d honeycomb in pack, %d stored, %d at wagon, %d in purse. Basket %d.\n",
+           g.p.honey, g.p.storedHoney, g.p.till / DAY_TICKS, g.p.gold, b.cost);
+    assert(!b.problem && b.item == COMB && b.cost == 2 * unitCost(&g.p, 1) + DROP_FEE);
+    mark("irisBasket");
+    press(A);
+    assert(g.hamper.confirm);
+    mark("basketBill");
+    press(B);
+    press(X);
+    assert(!g.hamper.confirm && g.hamper.wagon && g.p.gold == start.gold && g.p.till == start.till);
+    press(A);
+    assert(g.hamper.confirm && !basketPrice(&g).problem);
+    mark("atTheWagon");
+    press(A);
+    assert(!g.hamper.count && g.row == first && g.p.honey == start.honey);
+    assert(g.p.gold == start.gold && g.p.till == start.till - b.cost * DAY_TICKS &&
+           g.p.storedHoney == start.storedHoney + 2);
+    assert(g.p.travels[LEDGER_EARNED] == start.travels[LEDGER_EARNED] + b.cost &&
+           g.p.travels[LEDGER_SPENT] == start.travels[LEDGER_SPENT] + b.cost);
+    mark("straightToShelf");
+    press(SHOT);
+    press(UP);
+    HamperPrice c = basketPrice(&g);
+    assert(!c.problem && c.item == NECTAR && c.cost == unitCost(&g.p, 4) + DROP_FEE);
+    press(A);
+    press(A);
+    assert(g.p.storedCordial == start.storedCordial + 1 && g.p.gold == start.gold - c.cost);
+    mark("cordialAtHome");
+    press(B);
+    resumeTrip();
+    assert(g.p.storedHoney == start.storedHoney + 2 && g.p.gold == start.gold - c.cost);
+    assert(g.p.storedCordial == start.storedCordial + 1 && g.p.tracked == start.tracked);
+    assert(samePages(finishedStories(&g.p), finishedStories(&start)) && valid(&g.p));
+    use(STORE);
+    for (int k = 0; k < ngoods && goods[g.row].id != NECTAR; ++k)
+        press(DOWN);
+    assert(goods[g.row].id == NECTAR);
+    press(RIGHT);
+    press(A);
+    assert(g.p.storedCordial == start.storedCordial && g.p.cordial == start.cordial + 1);
+    mark("takeTheBottle");
+    press(B);
+    resumeTrip();
+    assert(g.p.cordial == start.cordial + 1 && g.p.till >= start.till - b.cost * DAY_TICKS);
+    puts("PASS an earned bill cancelled, two pots on the wagon account, a cordial from the purse, packed and continued");
 }
 
 void flowersAfterBreakfast(void) {

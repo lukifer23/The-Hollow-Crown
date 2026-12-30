@@ -19,17 +19,21 @@ int inPantry(const Save *p, int id) {
         return 0;
     }
 }
-// A spoonful in the big room never has to make a detour through a full pack.
-bool spendFromShelf(Save *p, int id) {
-    if (!homePot(p) || inPantry(p, id) <= 0)
+// A delivery and a meal can both use a shelf without touching the pack.
+static bool adjustShelf(Save *p, int id, int delta) {
+    int after = inPantry(p, id) + delta;
+    if (after < 0 || after > 99)
         return false;
     switch (id) {
-#define SPEND(i, field) case i: p->field--; return true;
-        PANTRY_ITEMS(SPEND)
-#undef SPEND
+#define SET(i, field) case i: p->field = after; return true;
+        PANTRY_ITEMS(SET)
+#undef SET
     default:
         return false;
     }
+}
+bool spendFromShelf(Save *p, int id) {
+    return homePot(p) && adjustShelf(p, id, -1);
 }
 int transferStock(Save *p, int id, bool take, bool stack) {
     int packed = stock(p, id), home = inPantry(p, id);
@@ -43,26 +47,121 @@ int transferStock(Save *p, int id, bool take, bool stack) {
     Save next = *p;
     if (!changeStock(&next, id, delta))
         return 0;
-    switch (id) {
-#define SET(i, field)                                                                              \
-    case i:                                                                                        \
-        next.field -= delta;                                                                       \
-        break;
-        PANTRY_ITEMS(SET)
-#undef SET
-    default:
+    if (!adjustShelf(&next, id, -delta))
         return 0;
-    }
     *p = next;
     return n;
 }
+// Iris stocks the same five lines as the wagon. A delivery goes straight
+// to the cottage. Neither the school nor the copy of the ledger can order.
+bool servesCottage(const Save *p) {
+    return p->area == HOME && (p->flags & DEED) && (p->amber & AMBER_RETURN) &&
+           p->partnership > 0 && p->partnership <= RUNS;
+}
+
+HamperPrice basketPrice(const Game *g) {
+    const Save *p = &g->p;
+    int i = g->hamper.run, n = g->hamper.count;
+    if (!servesCottage(p) || i >= p->partnership || !n || n > HAMPER_LIMIT)
+        return (HamperPrice){.problem = "Check your routes at the wagon."};
+    int id = runs[i].offer.item, unit = unitCost(p, i);
+    int amount = g->hamper.wagon ? p->till / DAY_TICKS : p->gold;
+    HamperPrice b = {.item = id, .unit = unit, .cost = n * unit + DROP_FEE, .balance = amount};
+    if (inPantry(p, id) + n > 99)
+        b.problem = "Make room in the pantry first.";
+    else if (amount < b.cost)
+        b.problem = g->hamper.wagon ? "Too little at the wagon." : "Too little in your purse.";
+    return b;
+}
+
+static void orderBasket(Game *g, unsigned h) {
+    if (h & (B | START | SELECT | SHOT)) {
+        if (!g->hamper.confirm || (h & (START | SELECT)))
+            g->hamper.count = 0;
+        g->hamper.confirm = false;
+        g->notice = 0;
+        g->sound = RUSTLE;
+        return;
+    }
+    if (!servesCottage(&g->p)) {
+        g->hamper.count = 0;
+        return;
+    }
+    if (h == A) {
+        HamperPrice b = basketPrice(g);
+        if (b.problem) {
+            g->hamper.confirm = false;
+            note(g, b.problem);
+            return;
+        }
+        if (!g->hamper.confirm) {
+            g->hamper.confirm = true;
+            g->notice = 0;
+            g->sound = UI;
+            return;
+        }
+        Save next = g->p;
+        if (!adjustShelf(&next, b.item, g->hamper.count))
+            return;
+        if (g->hamper.wagon) {
+            next.till -= b.cost * DAY_TICKS;
+            // The wagon settles this bill directly. These takings never
+            // enter the purse, so keepLedger won't see either transfer.
+            if (next.travels[LEDGER_SINCE]) {
+                tally(&next, LEDGER_EARNED, b.cost);
+                tally(&next, LEDGER_SPENT, b.cost);
+            }
+        } else
+            next.gold -= b.cost;
+        char msg[96];
+        snprintf(msg, sizeof msg, "Stored %d %s   /   %d from %s", g->hamper.count,
+                 item(b.item)->name, b.cost, g->hamper.wagon ? "wagon" : "purse");
+        g->p = next;
+        g->hamper.count = 0;
+        g->hamper.confirm = false;
+        g->save = 1;
+        g->sound = CHIME;
+        note(g, msg);
+        return;
+    }
+    if (g->hamper.confirm)
+        return;
+    int lines = g->p.partnership;
+    if (h == UP || h == DOWN)
+        g->hamper.run = (g->hamper.run + lines + (h == DOWN ? 1 : -1)) % lines;
+    else if (h == LEFT || h == RIGHT)
+        g->hamper.count = 1 + (g->hamper.count - 1 + HAMPER_LIMIT + (h == RIGHT ? 1 : -1)) % HAMPER_LIMIT;
+    else if (h == X)
+        g->hamper.wagon = !g->hamper.wagon;
+    else
+        return;
+    g->notice = 0;
+    g->sound = UI;
+}
+
 void openPantry(Game *g) {
+    g->hamper.count = 0;
     g->page = PANTRY;
     g->take = false;
     g->notice = g->row = 0;
 }
 void pantryInput(Game *g, Cmd c) {
     unsigned h = c.hit;
+    if (g->hamper.count) {
+        orderBasket(g, h);
+        return;
+    }
+    if (h == SHOT && servesCottage(&g->p)) {
+        g->hamper.run = 0;
+        for (int i = 0; i < g->p.partnership; ++i)
+            if (runs[i].offer.item == goods[g->row].id)
+                g->hamper.run = i;
+        g->hamper.count = 1;
+        g->hamper.confirm = g->hamper.wagon = false;
+        g->notice = 0;
+        g->sound = RUSTLE;
+        return;
+    }
     if (h & (B | START)) {
         g->page = PLAY;
         g->notice = 0;

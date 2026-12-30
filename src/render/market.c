@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include "interface.h"
 #include "conversations.h"
+#include "room.h"
 
 int goodsIcon(int id) {
     switch (id) {
@@ -278,7 +279,52 @@ void drawShop(Game *g) {
     rect(49, 406, 542, 1, GOLD, 110);
 }
 
+static void hamperPanel(Game *g) {
+    const Save *p = &g->p;
+    HamperPrice b = basketPrice(g);
+    bool bill = g->hamper.confirm, wagon = g->hamper.wagon;
+    int n = g->hamper.count;
+    panel(24, 18, 592, 445);
+    icon(49, 37, 30, I_PACK, GOLD);
+    label(94, 35, 1, GOLD, "Iris's basket");
+    label(359, 42, 0, TEAL, "Cottage delivery");
+    label(53, 89, 0, MUTED, "From the wagon");
+    label(300, 89, 0, MUTED, "In pantry");
+    label(476, 89, 0, MUTED, "Each");
+    for (int i = 0; i < p->partnership; ++i) {
+        int y = 117 + i * 29, id = runs[i].offer.item;
+        bool hot = i == g->hamper.run;
+        if (hot)
+            rect(48, y, 544, 29, SELECTED, 255);
+        icon(56, y + 3, 22, goodsIcon(id), goodsTint(id));
+        label(92, y + 2, 0, hot ? GOLD : CREAM, "%s", item(id)->name);
+        label(-344, y + 2, 0, CREAM, "%d / 99", inPantry(p, id));
+        label(-494, y + 2, 0, TEAL, "%d coins", unitCost(p, i));
+    }
+    if (p->partnership < RUNS)
+        label(56, 120 + p->partnership * 29, 0, MUTED, "Back another run with Iris for more goods.");
+    rect(48, 273, 544, 1, MUTED, 130);
+    label(55, 286, 0, GOLD, "%d x %d coins   +   %d delivery", n, b.unit, DROP_FEE);
+    label(419, 286, 0, GOLD, "Total   %d", b.cost);
+    label(55, 320, 0, CREAM, "%s    %d coins", wagon ? "Wagon" : "Purse", b.balance);
+    if (b.problem)
+        label(299, 320, 0, GOLD, "%s", b.problem);
+    else
+        label(419, 320, 0, TEAL, "Left    %d", b.balance - b.cost);
+    if (bill) {
+        label(-320, 370, 0, GOLD, "Send %d to the pantry?   %s", n, item(b.item)->name);
+        label(-320, 414, 0, CREAM, "A   Pay %d from %s       B   Go back", b.cost, wagon ? "wagon" : "purse");
+    } else {
+        label(-320, 370, 0, CREAM, "Up / Down   Goods     Left / Right   How many");
+        label(-320, 414, 0, CREAM, "X   Pay from %s     A   Review     B   Back", wagon ? "purse" : "wagon");
+    }
+}
+
 void pantryPanel(Game *g) {
+    if (g->hamper.count && servesCottage(&g->p)) {
+        hamperPanel(g);
+        return;
+    }
     panel(24, 18, 592, 445);
     icon(48, 39, 31, I_HOME, GOLD);
     label(98, 36, 1, GOLD, "%s", g->p.area == SCHOOLROOM ? "Parcel cupboard" : "Cottage pantry");
@@ -306,6 +352,7 @@ void pantryPanel(Game *g) {
     rect(51, 361, 536, 1, GOLD, 123);
     label(-320, 376, 0, g->notice ? GOLD : MUTED, "%s",
           g->notice ? g->msg
+          : servesCottage(&g->p) ? "R2   Iris's basket   /   Order from the wagon"
           : g->take ? "Take supplies from home"
                     : "Put supplies away");
     label(-320, 419, 0, CREAM, "A   Move one     X   Move stack     B   Close");

@@ -80,7 +80,13 @@ static bool reconcile(Game *g, int tick, int page, int coins) {
         if (same) {
             int taken = a->last + a->fresh - now;
             assert(taken >= 0 && taken % DAY_TICKS == 0);
-            if (taken) {
+            if (taken && page == PANTRY) {
+                // A bill settled by Iris never appears as cash. Preserve
+                // that distinction even when there is no room for a coin.
+                assert(i == WAGON_TRADE && p->gold == coins && g->page == PANTRY);
+                assert(!g->hamper.count && g->hamper.wagon && g->save);
+                printf("BILL %d %d %d %d\n", tick, i, taken / DAY_TICKS, now);
+            } else if (taken) {
                 paid += taken / DAY_TICKS;
                 a->collected += taken / DAY_TICKS;
                 printf("DRAW %d %d %d %d\n", tick, i, taken / DAY_TICKS, now);

@@ -275,6 +275,7 @@ void beginJourney(void); // From the title page to the first morning
 bool secondJourney(void);
 void odysseyWalk(void);
 void flowersAfterBreakfast(void);
+void basketAfterBreakfast(void);
 void cityWalk(void);
 void armoryWalk(void);
 void cityOpens(void);

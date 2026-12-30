@@ -1601,6 +1601,10 @@ int main(int argc, char **argv) {
         if (!startRecording("handles.txt"))
             return 2;
         sameHandles();
+    } else if (argc == 3 && !strcmp(argv[2], "basketHome")) {
+        if (!startRecording("basket.txt"))
+            return 2;
+        basketAfterBreakfast();
     } else if (argc == 3 && !strcmp(argv[2], "stoveHome")) {
         if (!startRecording("stove.txt"))
             return 2;
