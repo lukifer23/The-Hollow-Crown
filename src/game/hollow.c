@@ -313,11 +313,18 @@ static const char *secondBook(Game *g) {
     }
     for (int k = 0; k < HOLLOWS; k++)
         if (settledIt(p, k) && !thanked(p, k)) {
+            // Her keepsake never waits for room in a purse. Coins that
+            // won't fit go in the big book on the next stand.
+            static char page[160];
+            unsigned before = p->huntPay;
             p->thanks |= (unsigned)THANKED << k;
-            giveCoins(g, 40);
-            g->save = 1;
+            setAside(g, &p->huntPay, DOT_COINS);
             g->sound = TRUE_NOTE;
-            return nuisances[k].paid;
+            unsigned kept = p->huntPay - before;
+            if (!kept)
+                return nuisances[k].paid;
+            snprintf(page, sizeof page, "%s Purse full. Brock has %u for you.", nuisances[k].paid, kept);
+            return page;
         }
     for (int i = 0; i < HOLLOWS; i++) {
         int k = (g->tick / 60 + i) % HOLLOWS;

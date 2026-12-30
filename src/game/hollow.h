@@ -17,6 +17,7 @@ enum { // p->second
 };
 enum { // p->thanks
     THANKED = 1, // Four bits. Written up, and the keepsake taken
+    DOT_COINS = 40, // For each. See huntPay for any that don't fit
     TUCKED_AWAY = 1 << 4, // Four bits. Whatever was left in the hollow
     THANKS_BITS = (1 << 8) - 1
 };

@@ -220,7 +220,52 @@ static void passing(int ticks) {
         hollowTick(&t);
     }
 }
+// Dot pays for four pages. What doesn't fit waits next door with Brock's.
+static void dotsCoins(void) {
+    Save p = trail(0), back;
+    p.area = OWLHOLD, p.x = 0, p.z = -6; // The open floor in front of both stands
+    p.second = SECOND_BITS, p.court = COURT_BITS;
+    p.huntPay = 201; // Every one of Brock's pages, and one coin nobody earned
+    assert(!valid(&p));
+    p.huntPay = 0;
+    for (int space = 0; space <= DOT_COINS + 1; space++) {
+        p.gold = MAX_COINS - space;
+        assert(valid(&p));
+        stand(p);
+        int paid = space < DOT_COINS ? space : DOT_COINS;
+        assert(hollowVisit(&t, SECOND_BOOK) && t.save && thanked(&t.p, 0) && valid(&t.p));
+        assert(t.p.gold == p.gold + paid && t.p.huntPay == (unsigned)(DOT_COINS - paid));
+        t.p.gold -= 2 * DOT_COINS;
+        int gold = t.p.gold, owed = t.p.huntPay;
+        wildVisit(&t, HUNT_BOOK);
+        assert(t.p.gold == gold + owed && !t.p.huntPay);
+        wildVisit(&t, HUNT_BOOK);
+        assert(t.p.gold == gold + owed);
+    }
+    p.gold = MAX_COINS;
+    p.huntPay = 200;
+    stand(p);
+    for (int k = 0; k < HOLLOWS; k++) {
+        const char *said = hollowVisit(&t, SECOND_BOOK);
+        // The whole line has to fit in the speech box, coins and all.
+        assert(strlen(said) < sizeof t.msg && strstr(said, nuisances[k].paid) && strstr(said, "Brock has 40 for you."));
+        assert(nuisancesThanked(&t.p) == k + 1 && t.p.huntPay == 200u + (k + 1) * DOT_COINS && t.p.gold == MAX_COINS);
+        Save more = t.p;
+        ++more.huntPay;
+        assert(valid(&t.p) && !valid(&more));
+    }
+    assert(strstr(hollowVisit(&t, SECOND_BOOK), "DOT'S BOOK") && t.p.huntPay == 360);
+    Save kept = safeProfile(&t);
+    assert(writeSave(2, &kept) && load(2, &back) == SLOT_READY && back.huntPay == 360 && back.thanks == kept.thanks);
+    back.gold -= 359;
+    stand(back);
+    assert(strstr(wildVisit(&t, HUNT_BOOK), "other 1 back") && t.p.huntPay == 1 && t.p.gold == MAX_COINS);
+    --t.p.gold;
+    assert(strstr(wildVisit(&t, HUNT_BOOK), "bookmark") && !t.p.huntPay && t.p.gold == MAX_COINS);
+    puts("PASS Dot's four pages at every short payment, 360 held with Brock's, reloaded and collected once");
+}
 void hollowChecks(void) {
+    dotsCoins();
     enum { ALL = 0xfff * CLUE, IN = READ_SECOND | 7 * CLUE | ENTERED_HOLLOW };
     assert(may(0, 0) && may(READ_SECOND, 0) && may(READ_SECOND | CLUE, 0) && may(READ_SECOND | 3 * CLUE, 0) && may(IN, 0) && may(IN | SAW_NUISANCE | SETTLED_IT | SANG_IT, THANKED | TUCKED_AWAY) && may(SECOND_BITS, THANKS_BITS));
     assert(!may(CLUE, 0) && !may(READ_SECOND | 2 * CLUE, 0) && !may(READ_SECOND | 5 * CLUE, 0) && !may(READ_SECOND | 3 * CLUE | ENTERED_HOLLOW, 0) && !may(IN | SETTLED_IT, 0) && !may(IN | SAW_NUISANCE | SANG_IT, 0) &&

@@ -57,7 +57,8 @@ bool validWild(const Save *p) {
         return false;
     if ((k & ~(unsigned)(READ_HUNTS | ENTERED_WILD)) && !(k & ENTERED_WILD))
         return false;
-    unsigned earned = p->court & PAID_KING ? CAPTAIN_COINS : 0;
+    // Dot's four pages share the balance in Brock's book.
+    unsigned earned = (p->court & PAID_KING ? CAPTAIN_COINS : 0) + nuisancesThanked(p) * DOT_COINS;
     for (int i = 0; i < QUARRIES; i++) {
         if (k & (PAID_QUARRY << i))
             earned += hunts[i].coins;

@@ -496,7 +496,7 @@ static uint32_t crc(Buf *b) {
     X(FISH_PURSE, fishPay, 127)                                                                \
     X(CLUB_PURSE, clubPay, 127)                                                               \
     X(FERRY_STAMP, ferryWalk, 0xfff)                                                          \
-    X(HUNT_PURSE, huntPay, 255)
+    X(HUNT_PURSE, huntPay, 511)
 #define ONE(n, m) +1
 #define PAIR(id, n, m) +2
 enum {

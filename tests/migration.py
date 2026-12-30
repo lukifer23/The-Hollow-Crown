@@ -269,9 +269,9 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
     # No hunt entry can be outstanding on this older traveler.
     hunt_pay = club_pay + 4
     assert hunt_pay == 0x2000c6
-    broken += [(hunt_pay, n) for n in (0, 1, 30, 100, 200, 201, 255)]
+    broken += [(hunt_pay, n) for n in (0, 1, 30, 100, 200, 360, 511)]
     broken.append((hunt_pay, 30, hunt_pay, 30))
-    future += [(hunt_pay, n) for n in (256, 257, 0xffffffff)] + [(hunt_pay + 1, 1)]
+    future += [(hunt_pay, n) for n in (512, 513, 0xffffffff)] + [(hunt_pay + 1, 1)]
     print("PASS the dinner letter and the first guarded cart alongside an older ferry")
     print("PASS two mice over, the orchard label and the old palace choice")
     print("PASS one label, palace choice intact and no unearned deliveries")

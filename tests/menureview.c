@@ -167,7 +167,7 @@ static void waitingCoins(const Game *g) {
     for (int set = 1; set < 8; ++set) {
         look.p.fishPay = set & 1 ? 104 : 0;
         look.p.clubPay = set & 2 ? 65 : 0;
-        look.p.huntPay = set & 4 ? 200 : 0;
+        look.p.huntPay = set & 4 ? 360 : 0;
         count = 0;
         moneyPanel(&look);
         int found = 0;
@@ -181,7 +181,7 @@ static void waitingCoins(const Game *g) {
                 found |= 1;
             if (strstr(b->text, "R1 Burdock 65"))
                 found |= 2;
-            if (strstr(b->text, "R2 Brock 200"))
+            if (strstr(b->text, "R2 Brock 360"))
                 found |= 4;
         }
         assert(found == set);

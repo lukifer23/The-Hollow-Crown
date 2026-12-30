@@ -445,6 +445,12 @@ bool verifyRun(const Game *g, const char *name) {
                samePages(finishedStories(&s), firstPages(QUEST_COUNT)) && samePages(finishedStories(p), finishedStories(&s)) &&
                myRoad(&s, 0, NULL) == ROAD_PRINTS && myRoad(p, 0, NULL) == ROAD_PRINTS &&
                !g->endingFrom && valid(p);
+    if (!strcmp(name, "basketHome")) // Two pots on the wagon's account, one bottle from the purse
+        return s.area == HOME && s.partnership == RUNS && s.storedHoney == 2 && p->storedHoney == 2 &&
+               s.storedCordial == p->storedCordial && s.cordial && s.cordial == p->cordial && s.gold == 1013 &&
+               s.travels[LEDGER_EARNED] == p->travels[LEDGER_EARNED] &&
+               s.travels[LEDGER_SPENT] == p->travels[LEDGER_SPENT] &&
+               samePages(finishedStories(&s), firstPages(QUEST_COUNT)) && !g->hamper.count && valid(p);
     if (!strcmp(name, "potluck")) // One dish, sent out and then eaten
         return s.area == SWEET_SHOP && s.pot == p->pot && knowsDish(&s, STAR_JAM) && mealToday(&s) == STAR_JAM && ordersSent(&s) == 1 && s.gold == p->gold && valid(p);
     if (!strcmp(name, "gonefishing")) // One fish that nobody's going to eat
