@@ -87,7 +87,7 @@ compare("meeting", ("doorByTheCurtain roundRoom winterLine snowling flurry badWi
                     "ondraInTown muddledTable hollowKing itsWarm sunStore daylightInTheSquare untiedRope chairsOutside "
                     "finaleDawn finaleMeanwhile homeBookmark homeHours homeMeanwhile").split())
 compare("anotherdawn", "whatComesAlong setOff littleLight rememberThis windmereLight".split())
-compare("midwinter", "meetQuoits meetBodge aimHere mindYourThumb".split())
+compare("midwinter", "meetQuoits meetBodge aimHere mindYourThumb newCoatNewFriend".split())
 compare("eightdoors", ("fromTheBakery theFourthWindow fromTheBindery tailByTheRoad helloWick theHiddenCity "
                        "whiteWindmill sockMill crumbBakery luteMaker raincoatRow bookbinder threeBuckets knockHouse "
                        "findBarley findTumble millDoor afterTheMouse flourLift sockDoor sixSocks").split())

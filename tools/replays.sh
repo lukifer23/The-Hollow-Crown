@@ -73,6 +73,10 @@ earnedReturns() {
             runJourneyCase "$name" "$child/log" "$@" "$child" "$name" || return 1
         done
     done
+    name=partners
+    child=$source/$name
+    mkdir "$child" && cp "${banks[@]}" "$child/" || return 1
+    runJourneyCase "$name" "$child/log" "$@" "$child" "$name" || return 1
     echo 'PASS four styles, mixed and unmarked, and three turns away from the sparks'
 }
 

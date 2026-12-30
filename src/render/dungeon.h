@@ -145,6 +145,8 @@ void deepLid(const Game *g);
 void smallDim(V pos, float t);
 void glassCoast(void);
 void coastScene(const Game *g);
+void coastGull(V at, float yaw, float t, float scale, bool sitting);
+void partnerWindows(const Game *g);
 void tideCaves(void);
 void caveScene(const Game *g);
 void starRoom(void);

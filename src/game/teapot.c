@@ -260,6 +260,9 @@ static void arrive(Game *g) {
     snprintf(line, sizeof line, "%s   /   %d of %d rings%s", places[g->p.area].name, t->rings, POT_RINGS, t->rings == POT_RINGS ? "! Every one" : best ? ", your best yet" : "");
     t->gone = 0;
     g->page = PLAY;
+    // Flight runs on its own page. Rejoin the island from this landing,
+    // even if the traveler skipped the rings with B on the first tick.
+    updateCamera(g, true);
     g->sound = CHIME;
     note(g, line);
 }

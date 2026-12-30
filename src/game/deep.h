@@ -36,6 +36,7 @@ enum {
 };
 #define LAKE_Z 2.4f
 #define LAKE_R 5.2f
+enum { KITCHEN_NEST = 1 }; // Midnight Kitchen in deepWalls
 extern const CryptWall deepWalls[], pillowWalls[], unlitWalls[];
 extern const Point townLamps[], pillowLamps[];
 enum { TOWN_LAMPS = 6, PILLOW_LAMPS = 3 };

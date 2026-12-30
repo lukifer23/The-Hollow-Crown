@@ -35,3 +35,4 @@ typedef struct {
     const ShopPart *parts;
 } Counter;
 extern const Counter counters[TRADES_OPEN];
+extern const int shopCall[TRADES_OPEN]; // The Sugar Mouse has no call number.

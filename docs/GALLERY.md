@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [The Streets of Avarra](gallery/streets.md) | Follow the flying teapot into Drip End and go shopping with three gulls. Two films and eighteen pairs of pictures. |
 | [Beneath the Kingdom](gallery/beneath.md) | Watch the shelf change and the empty armor make a feint. Visit Quill, look for a wren on the sled and tour eight sheets of chambers and crossings. |
 | [Behind Every Door](gallery/doors.md) | Watch the search from above the rocks. Compare the rooms at the inn, meet Ebb’s cat and look through eight sheets of interiors and yards. |
 | [Ready or not](gallery/seeking.md) | Watch the stars go looking for you. Compare the first bars of the search on two recordings. |

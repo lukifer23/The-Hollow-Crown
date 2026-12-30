@@ -778,15 +778,7 @@ static void signPicture(const Wall *w, int call, float u, float y, float d) {
     }
 #undef P
 }
-void callFront(int call) {
-    if (call >= FIRST_PARLOR) {
-        parlorFront(call);
-        return;
-    }
-    if (call >= FIRST_VISIT) {
-        visitFront(call);
-        return;
-    }
+static Wall shopFace(int call) {
     const Site *site = sites + CALL_DOOR + call;
     float turn = callFacing(call), back = .7f;
     bool tree = call >= SALT_CALLS;
@@ -796,6 +788,119 @@ void callFront(int call) {
                 back = fabsf(tideHouses[i].x - site->x) - tideHouses[i].w;
     Wall w = {{site->x - back * sinf(turn), 0, site->z - back * cosf(turn)}, sinf(turn), cosf(turn)};
     w.at.y = tree ? countryGround(BELLBOUGH, site->x, site->z) : ground(site->x, site->z);
+    return w;
+}
+
+// On the other side of the window. Keep these off the walking surface
+// and out of the cached streets. Use the same shares as the indoor counter.
+static void chowderBench(const Wall *w, float t) {
+    const float u = 2, y = .86f;
+    V seat = off(w, u, y, .25f);
+    box3(seat.x, seat.y, seat.z, .23f, .12f, 1.03f, 0xb45736);
+    box3(seat.x - .21f, seat.y + .09f, seat.z, .04f, .05f, 1.06f, 0xffd261);
+    for (int i = -1; i <= 1; i++) {
+        float b = u + i * .64f;
+        limb(off(w, b, y - .37f, .05f), off(w, b, y, .43f), .065f, .065f, 5, 0x613539);
+        // The one on the end looks round for their friend.
+        float turn = i == 1 ? -.74f + .52f * sinf(t * .83f) : i ? 1.74f : .3f;
+        coastGull(off(w, b, y + .13f, .31f), turn, t + i * 1.8f, .76f, true);
+    }
+}
+
+static void bunsForTheSquare(const Wall *w, float t) {
+    float u = -1.62f, y = 1.39f + .64f * sinf(t * .7f);
+    V wheel = off(w, u, 3.17f, .98f);
+    limb(off(w, u, 3.14f, -.71f), wheel, .1f, .08f, 6, HONEYPINE);
+    limb(off(w, u, 2.76f, -.38f), off(w, u, 3.17f, .74f), .06f, .06f, 5, HONEYPINE);
+    limb(off(w, u - .11f, 3.17f, .92f), off(w, u + .11f, 3.17f, .92f), .17f, .17f, 8, BRASSY);
+    V loop = off(w, u, y + .72f, .83f);
+    limb(wheel, loop, .025f, .025f, 5, LINEN);
+    V at = off(w, u, y, .83f);
+    taper(at.x, at.y, at.z, .23f, .4f, .32f, 9, 0xb8623d);
+    taper(at.x, at.y + .27f, at.z, .4f, .41f, .08f, 9, 0xf7bd69);
+    for (int s = -1; s <= 1; s += 2) {
+        limb(loop, off(w, u + .36f * s, y + .31f, .83f), .025f, .03f, 5, LINEN);
+        for (int i = -1; i <= 1; i += 2) {
+            V bun = off(w, u + .15f * s, y + .33f, .83f + .14f * i);
+            taper(bun.x, bun.y, bun.z, .15f, .11f, .19f, 6, i > 0 ? 0xffc864 : 0xe28b3d);
+            taper(bun.x, bun.y + .19f, bun.z, .11f, .046f, .04f, 6, 0xfff2b6);
+        }
+    }
+}
+
+// Nibble's little window has to follow the curve of the quilt.
+static void kitchenQueue(float t) {
+    const CryptWall *nest = deepWalls + KITCHEN_NEST;
+    float a = callFacing(QUIET_KITCHEN) - .66f;
+    float s = sinf(a), c = cosf(a);
+    Wall w = {{nest->x + 1.2f * nest->wide * s, 0, nest->z + 1.2f * nest->deep * c}, s, c};
+    panel4(&w, 0, .24f, .03f, .73f, .77f, 0xca99e2);
+    quad(off(&w, -.73f, 1.01f, .03f), off(&w, .73f, 1.01f, .03f),
+         off(&w, .73f, 1.01f, -.48f), off(&w, -.73f, 1.01f, -.48f), 0xecc6ef);
+    for (int j = -1; j <= 1; j += 2) {
+        float u = j * .73f;
+        quad(off(&w, u, .24f, .03f), off(&w, u, 1.01f, .03f),
+             off(&w, u, 1.01f, -.48f), off(&w, u, .24f, -.48f), 0x925c87);
+    }
+    panel4(&w, 0, .3f, .04f, .62f, .62f, 0x342456);
+    limb(off(&w, -.8f, .33f, .15f), off(&w, .8f, .33f, .15f), .115f, .115f, 5, 0xffbf68);
+    for (int i = -1; i <= 1; i++) {
+        V p = off(&w, .42f * i, .44f + .034f * sinf(t * 2 + i + 1), .15f);
+        Color skin = i ? 0x9adfd0 : 0xe8906a;
+        taper(p.x, p.y, p.z, .11f, .17f, .16f, 6, skin);
+        taper(p.x, p.y + .16f, p.z, .17f, .12f, .1f, 6, skin);
+        // Tiny versions of the frilled heads in the nursery. Paws on
+        // the sill, all three watching the very same pan.
+        float u = .42f * i;
+        panel4(&w, u, p.y + .131f, .315f, .04f, .013f, 0x703947);
+        for (int j = -1; j <= 1; j += 2) {
+            V paw = off(&w, u + .085f * j, .423f, .25f);
+            taper(paw.x, paw.y, paw.z, .049f, .026f, .048f, 5, shade(skin, 1.18f));
+            for (int k = 0; k < 2; k++) {
+                float y = p.y + .12f + k * .073f;
+                tri(off(&w, u + .12f * j, y, .16f), off(&w, u + .207f * j, y + .034f + k * .06f, .17f),
+                    off(&w, u + .116f * j, y + .081f, .16f), 0xe8788a);
+            }
+            V eyeAt = off(&w, u + .082f * j, p.y + .19f, .287f);
+            taper(eyeAt.x, eyeAt.y, eyeAt.z, .039f, .035f, .076f, 5, 0x302144);
+            panel4(&w, u + .082f * j + .008f, p.y + .228f, .326f, .011f, .022f, 0xfff5e9);
+        }
+    }
+}
+
+void partnerWindows(const Game *g) {
+    const Save *p = &g->p;
+    bool coast = p->area == FIELD, tree = p->area == BELLBOUGH;
+    int trade = coast ? BOWL_TRADE : tree ? BAKERY_TRADE : QUIET_TRADE;
+    if (tradeShare(p, trade) != SHOP_PARTS)
+        return;
+    int call = shopCall[trade];
+    const Site *door = sites + callDoor(call);
+    if (p->area != door->area || fabsf(eye.x - door->x) > 31 || fabsf(eye.z - door->z) > 31 || !inView(door->x, door->z, 4))
+        return;
+    float t = g->poseTime * DT;
+    if (!tree && !coast) {
+        kitchenQueue(t);
+        return;
+    }
+    Wall w = shopFace(call);
+    if (tree)
+        bunsForTheSquare(&w, t);
+    else
+        chowderBench(&w, t);
+}
+
+void callFront(int call) {
+    if (call >= FIRST_PARLOR) {
+        parlorFront(call);
+        return;
+    }
+    if (call >= FIRST_VISIT) {
+        visitFront(call);
+        return;
+    }
+    bool tree = call >= SALT_CALLS;
+    Wall w = shopFace(call);
     Color c = callDecor[call].panel;
     if (tree) { // A round door, cut by somebody patient
         V was = {0};

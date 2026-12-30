@@ -570,6 +570,8 @@ void scene(Game *g) {
         wingCamera(g);
     }
     setSightline();
+    if (a == BELLBOUGH || a == UNDERDEEP || (a == FIELD && eye.z < -500))
+        partnerWindows(g);
     if (a==FIELD) {
         if (p.x > 221 && p.x < 450 && p.z > -191 && p.z < 25)
             shepherdHollow(g);

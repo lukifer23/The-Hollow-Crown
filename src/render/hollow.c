@@ -284,6 +284,64 @@ static void drain(float x, float z) {
         box3(x + .3f * i, .062f, z, .055f, .03f, half, IRONLIT);
     }
 }
+// Echo the clues outside. Keep the center open for the way back and
+// the low compass diamond. These are part of the retained landscape.
+static void wayBack(int k) {
+    static const Color post[] = {OAKDIM, STONE, 0x7f8aa6, BARK};
+    const float z = -17.7f;
+    box3(0, 0, z - .6f, 1.2f, 2.24f, .06f, 0x2c3450);
+    box3(0, 2.21f, z, 1.65f, .24f, .26f, post[k]);
+    for (int side = -1; side <= 1; side += 2) {
+        float x = 1.31f * side;
+        box3(x, 0, z, .15f, 2.31f, .17f, post[k]);
+        box3(x, 0, z, .21f, .44f, .24f, IRONDARK);
+        if (k == OLD_HARROW) {
+            limb((V){.8f * side, 2.2f, z}, (V){x, 1.73f, z}, .09f, .09f, 4, OAK);
+            for (int j = 0; j < 3; j++)
+                limb((V){.04f * side, 3.04f - .1f * j, z + .08f},
+                     (V){side * (1.48f + .13f * j), 2.75f - .18f * j, z + .08f},
+                     .16f, .19f, 5, j == 2 ? STRAWDIM : j ? STRAWGOLD : 0xffdd86);
+        } else if (k == THE_SPOUT) {
+            box3(x, 2.09f, z, .24f, .44f, .28f, STONELIT);
+            box3(x, .4f, z + .19f, .075f, 1.69f, .035f, WATER);
+        } else if (k == THE_DRAUGHT) {
+            box3(.83f * side, 2.43f, z, .88f, .21f, .29f, SNOW);
+            for (int j = 0; j < 3; j++)
+                taper(side * (1.54f - .4f * j), 1.67f + .22f * j, z + .28f,
+                      .012f, .13f, .87f - .22f * j, 5, j % 2 ? SNOW : 0x91d6f4);
+        } else {
+            limb((V){x, 1.15f, z}, (V){.8f * side, 2.31f, z}, .1f, .26f, 6, BARK);
+            toadstool(x, 2.37f, z, side > 0 ? .75f : .48f, .16f * side, 0xc24f77);
+            toadstool(.91f * side, 2.4f, z + .12f, .37f, -.12f * side, 0xffbd77);
+        }
+    }
+    if (k == THE_SPOUT) {
+        // A paddle wheel cut into the lintel, facing the pool.
+        limb((V){0, 2.57f, z}, (V){0, 2.57f, z + .32f}, .6f, .57f, 10, IRONDARK);
+        for (int j = 0; j < 8; j++) {
+            float a = PI * .25f * j;
+            limb((V){0, 2.57f, z + .34f}, (V){.58f * sinf(a), 2.57f + .58f * cosf(a), z + .34f},
+                 .045f, .12f, 4, WATER);
+        }
+        limb((V){0, 2.57f, z + .31f}, (V){0, 2.57f, z + .51f}, .18f, .14f, 7, SIGNCREAM);
+    }
+}
+
+// Put the lantern above the traveler's head, off the center of the
+// resting place. Both the post and the light follow the actual site.
+static void campLamp(int k) {
+    const Site *rest = sites + HOLLOW_LAMP + k;
+    float x = rest->x + 1.08f, z = rest->z - .8f;
+    box3(x + .43f, 0, z, .08f, 2.95f, .08f, OAKDIM);
+    box3(x + .2f, 2.78f, z, .45f, .12f, .075f, OAK);
+    limb((V){x + .43f, 2.26f, z}, (V){x, 2.79f, z}, .05f, .05f, 5, OAKDIM);
+    taper(x, 2.05f, z, .26f, .23f, .1f, 6, IRONDARK);
+    int first = nv;
+    taper(x, 2.15f, z, .21f, .26f, .42f, 6, 0xffe6a0);
+    aglow(first);
+    taper(x, 2.57f, z, .32f, .05f, .22f, 6, RUST);
+}
+
 void hollowRoom(int area) {
     int k = hollowOf(area), first = nv;
     for (int j = 0; j < 24; j++)
@@ -317,10 +375,8 @@ void hollowRoom(int area) {
             taper(x, -.1f, HOLLOW_LINE, 1.18f, 1, h * .7f, 8, shade(c, .92f + .16f * speckle(i + s)));
             taper(x, h * .7f - .1f, HOLLOW_LINE, 1, .42f, h * .34f, 8, shade(k == THE_DRAUGHT ? SNOW : k == OLD_HARROW ? LEAFLIT : 0x5f8f62, .94f + .1f * speckle(i)));
         }
-        limb((V){1.25f * s, 0, -17.7f}, (V){1.25f * s, 2.3f, -17.7f}, .13f, .11f, 7, OAKDIM); // The way out
     }
-    limb((V){-1.5f, 2.3f, -17.7f}, (V){1.5f, 2.3f, -17.7f}, .11f, .11f, 7, OAKDIM);
-    box3(0, 0, -18.3f, 1.2f, 2.2f, .06f, 0x2c3450);
+    wayBack(k);
     box3(0, .02f, HOLLOW_LINE - .9f, 4.1f, .045f, .13f, 0xc98d43);
     first = nv;
     box3(0, .065f, HOLLOW_LINE - .9f, 4.06f, .015f, .05f, LAMPGOLD);
@@ -337,8 +393,7 @@ void hollowRoom(int area) {
     box3(-6.4f, .72f, -13.46f, .62f, .5f, .035f, 0xf2e2b8);
     for (int i = 0; i < 4; i++)
         limb((V){-6.8f + .22f * i, .86f + .06f * (i % 2), -13.52f}, (V){-6.68f + .22f * i, 1.08f - .06f * (i % 2), -13.52f}, .018f, .018f, 3, scarves[i]);
-    limb((V){3.8f, 0, -15.2f}, (V){3.8f, 1.6f, -15.2f}, .07f, .05f, 6, OAKDIM); // The lamp's post
-    limb((V){3.8f, 1.6f, -15.2f}, (V){3.4f, 1.72f, -15.2f}, .045f, .04f, 5, OAKDIM);
+    campLamp(k);
     // Something to look at underfoot
     if (k == OLD_HARROW)
         for (int i = -8; i <= 8; i++) { // Rows, all exactly the same distance apart
@@ -471,10 +526,8 @@ void hollowScene(const Game *g) {
     int k = hollowOf(p->area);
     float t = g->poseTime * DT;
     int first = nv;
-    taper(3.4f, 1.32f, -15.2f, .13f, .17f, .3f, 8, 0xffe6a0);
-    aglow(first);
-    taper(3.4f, 1.62f, -15.2f, .2f, .03f, .14f, 8, 0xb9834a);
-    lampPool(p->area, 3.2f, -14.6f, 3.8f, 150);
+    const Site *rest = sites + HOLLOW_LAMP + k;
+    lampPool(p->area, rest->x, rest->z, 3.8f, 150);
     const Enemy *e = g->enemy + HOLLOW_FOES + k;
     const Encounter *home = encounters + HOLLOW_FOES + k;
     bool done = settledIt(p, k), resting = done && !e->fading;

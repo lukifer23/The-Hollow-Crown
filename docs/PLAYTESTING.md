@@ -18,6 +18,8 @@ Read only the invitation aloud. Let the player decide what comes next. If they w
 
 | Card | Invitation | Watch for |
 |---|---|---|
+| Coming ashore | “Can you find the path? Can you get back to the pot?” | Watch a landing and a skipped flight. Try both camera views. |
+| Two signs of life | “Where can we go inside? What has changed outside?” | Try the bed in Hushwater or the quay by Brim’s. Let the player spot what changed after investing. |
 | At the brass lines | “Can you show me a safe spot? Can you get back to the stairs?” | From the lamp, the west passage and after a detour. Let the player skip the Crypt. |
 | A choice of lessons | “Which one would you like to try?” | Can they tell where to take the sled or which hand to meet? What do they notice on the way back? Try muted if they like. |
 | A very good hiding place | “Can you keep out of sight until the stars stop looking?” | Can they see their traveler, tell where the light will fall and find the way out? Try with the sound off if they like. |

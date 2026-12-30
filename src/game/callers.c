@@ -163,6 +163,8 @@ bool callsAllDone(const Save *p) {
     return callsSeen(p) == CALLS && (p->calls & DONE) == DONE;
 }
 
+const int shopCall[TRADES_OPEN] = {-1, SECOND_BOWL, UPSIDE_BAKERY, TOAST_WORKS, QUIET_KITCHEN, COCOA_HOUSE};
+
 // Shares. The sweet shop kept its own records before there were any others.
 int tradeShare(const Save *p, int trade) {
     return trade == SWEET_TRADE ? shopShare(p) : (int)((books[trade].visit ? p->visits : p->calls) / books[trade].one & 3);

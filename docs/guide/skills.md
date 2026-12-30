@@ -237,4 +237,8 @@ Saltwake is a walk south from Brindlewick on the salt road, and it's open from y
 
 <!-- retained text ends -->
 
+### After the improvements
+
+Paid for the bench? Step outside Brim’s and look back. See who got there first. The basket at Madder’s goes all the way up and down again. Look for a [third shop](doors.md#the-littlest-customers) with something new outside.
+
 [Current page](../TRAVELERS_GUIDE.md) · [Contents](README.md) · [Previous](weapons.md) · [Next](dragon-roads.md)

@@ -20,7 +20,7 @@ PLAY, TALK = 2, 3
 SEA, COAST = 12, 47
 MOVES = {(223, 29), (224, 0), (259, 31)}  # Iris and Penny, Dot
 GROUPS = {"deals": "stall", "job_stops": "job", "investments": "trade",
-          "specialties": "trade"}
+          "specialties": "trade", "fingers": "sign"}
 ONE_BASED = {"jobs", "pack", "larder", "dishes", "furniture", "crops"}
 
 
@@ -432,6 +432,27 @@ def journeys(lines, book, expected, readings=None):
                 chapters=stories.report(expected), growth=growth, pressure=pressure)
 
 
+def roadsides(book):
+    """Directions on actual signposts. A carving can point to a named
+    waymark or home. Several signs can refer to that same destination.
+    Neither pointing nor pinning implies the traveler has been there."""
+    signs, marks = book["signs"], book["waymarks"]
+    arms = [set() for _ in signs]
+    require(len({s["key"] for s in signs}) == len(signs), "Repeated sign key")
+    sources = defaultdict(list)
+    for row in book["fingers"]:
+        i, target = int(row["sign"]), int(row["mark"])
+        require(0 <= i < len(signs) and -1 <= target < len(marks), "Unknown sign or destination", row)
+        require(row["clue"] and row["carving"] and (target == -1 or marks[target]["pointer"]) and
+                int(row["points"]) > 0, "Incomplete direction", row)
+        require(target not in arms[i], "Same destination twice", signs[i])
+        arms[i].add(target)
+        sources[target].append(int(signs[i]["key"]))
+    for sign, targets in zip(signs, arms, strict=True):
+        require(0 < len(targets) == int(sign["arms"]), "Missing direction", sign)
+    return dict(sources)
+
+
 def landscape(book, evidence, walking):
     """One row per game area. Never sum alternate grids of the same place."""
     areas, sites = book["areas"], book["sites"]
@@ -446,11 +467,16 @@ def landscape(book, evidence, walking):
     for i, pair in enumerate(evidence["thresholds"]):
         details[pair["outer"]]["doors"].append(i)
         details[pair["inner"]]["exits"].append(i)
+    fronts = []
     for row in book["buildings"]:
         area = int(row["area"])
         exterior = details[area]
         exterior["buildings"].append(int(row["id"]))
-        if row["use"] == "submerged":
+        use = row["use"]
+        front = dict(area=area, use=use, shape=row["shape"])
+        fronts.append(front)
+        if use == "submerged":
+            front["access"] = "flooded"
             continue
         # The approach is just beyond the near face. Match by position
         # rather than counting a nearby resident or roof as another door.
@@ -458,10 +484,22 @@ def landscape(book, evidence, walking):
         for i in exterior["doors"]:
             s = sites[int(book["doors"][i]["site"])]
             x, z = (abs(float(s[k]) - float(row[k])) for k in ("x", "z"))
-            if ((x < .1 and 0 < z - float(row["half_depth"]) <= 1.5) or
-                    (z < .1 and 0 < x - float(row["half_width"]) <= 1.5)):
+            w, d = float(row["half_width"]), float(row["half_depth"])
+            if row["shape"] == "dome":
+                # These quilted domes face the lake at different angles.
+                # Check the distance independently of the painted doorstep.
+                near = 1 < ((x / w) ** 2 + (z / d) ** 2) <= 1.75 ** 2
+            else:
+                near = (x < .1 and 0 < z - d <= 1.5) or (z < .1 and 0 < x - w <= 1.5)
+            if near:
                 matches.append(i)
-        require(len(matches) == 1, "Check exterior door", row, matches)
+        if use in ("nets", "fish", "bed", "topsy"):
+            require(not matches, "Blocked entrance", row, matches)
+            front["access"] = "outdoor service" if use == "bed" else "scenic"
+            continue
+        require(use in ("street", "lake", "quay", "nest") and len(matches) == 1,
+                "Check exterior door", row, matches)
+        front.update(access="threshold", door=matches[0])
         pair = evidence["thresholds"][matches[0]]
         require("building" not in pair, "Repeated facade", row)
         pair["building"] = int(row["id"])
@@ -501,7 +539,7 @@ def landscape(book, evidence, walking):
         if not evidence_type and i == 992 and sites[i]["name"] == "Your housemate":
             classes[i] = "see tests/together.c walkRound"
     require(all(classes), "No approach identified", [i for i, name in enumerate(classes) if not name])
-    return dict(areas=details, access=classes)
+    return dict(areas=details, access=classes, fronts=fronts, directions=roadsides(book))
 
 
 def inspect_places(book, rows, area_records, evidence):

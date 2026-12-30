@@ -1,5 +1,9 @@
 [Current page](../TRAVELERS_GUIDE.md) · [Contents](README.md) · [Previous](business.md) · [Next](letters.md)
 
+### The littlest customers
+
+Look for a finger on some lips in Hushwater. Ask Nibble at the Midnight Kitchen about [owning part of the shop](#nobody-ever-knocks). After you buy the hatch, step outside and look down. Three little customers are waiting. [Look for two more shops](skills.md#after-the-improvements) with something new outside.
+
 ### Room for a harvest
 
 **“The barrow’s too full.”** You can carry 31 of each crop. If you have room for one bean and two are ready, both wait on the plant. Use some at the club, cook a dish that uses them or sell the load. Then come back and press **A** at the bed. You learn a happy plant’s secret when you pick it.

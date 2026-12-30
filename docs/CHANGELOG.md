@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.98 · The Streets of Avarra** | [A queue at ankle height](gallery/streets.md) · See the last improvements outside three shops. Get a clearer view from the teapot, follow four lamps home and find the right door on the quay. [Release checks](archive/releases/1.98.md) |
 | **1.97 · Beneath the Kingdom** | [Osier’s shelf and the Last Watchfire](gallery/beneath.md) · Read the pillars and both safe lines on the map. Look across Quill’s counter and see who made it home on the sled. [Release checks](archive/releases/1.97.md) |
 | **1.96 · Behind Every Door** | [Visit Ebb in Saltwake](gallery/doors.md) · Hide from the stars, find Hettie’s tag and bring lost tunes home to the musical box. [Release checks](archive/releases/1.96.md) |
 | **1.95 · The Engineer’s Review** | [Ready or not](archive/releases/1.95.md) · A tune for hiding, five for standing your ground and a lighter touch when drawing characters. [Watch and listen](gallery/seeking.md) |

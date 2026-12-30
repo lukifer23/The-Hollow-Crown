@@ -175,8 +175,9 @@ def check_doors(report):
     for bad in (rows[:-1], rows + rows[:1], [rows[0].replace("Hearthvale", "Odd"), *rows[1:]]):
         rejects("place" if len(bad) < len(rows) else "Unrecognized or repeated place",
                 ledger.inspect_places, source, bad, blank, report)
-    rejects("Missing disposition", ledger.inspect_places, source,
-            [rows[0].replace("\topen\t", "\tcomplete\t"), *rows[1:]], blank, report)
+    wrong = rows[0].split("\t")
+    wrong[3] = "complete"
+    rejects("Missing disposition", ledger.inspect_places, source, ["\t".join(wrong), *rows[1:]], blank, report)
     rejects("Missing static floor", ledger.inspect_places,
             dict(source, floors=source["floors"][:-1]), rows, blank, report)
     rooms = report["areas"]
@@ -198,8 +199,28 @@ def check_doors(report):
         # The direct exit and immediate return are exercised in sorting().
         if source["areas"][b]["name"] != "The Sorting Office":
             assert {"direct", "continued", "reverse_direct", "reverse_continued"} & pair.keys(), row
+    fronts = report["fronts"]
+    for row, front in zip(source["buildings"], fronts, strict=True):
+        assert row["use"] == front["use"] and int(row["area"]) == front["area"]
+        if front["access"] == "threshold":
+            assert pairs[front["door"]]["building"] == int(row["id"])
+        else:
+            assert "door" not in front
+    # Keep the original three sets pinned independently of the new joins.
     assert {pair["building"] for pair in pairs if "building" in pair} == {
-        int(row["id"]) for row in source["buildings"] if row["use"] != "submerged"}
+        int(row["id"]) for row in source["buildings"] if row["use"] in ("street", "lake", "quay", "nest")}
+    for use, kinds in (("street", {"village", "inn", "training", "home"}),
+                       ("lake", {"visit"}), ("quay", {"visit"}), ("nest", {"visit"})):
+        assert kinds == {source["doors"][f["door"]]["kind"] for f in fronts if f["use"] == use}
+    for use in ("nest", "quay"):
+        real = next(row for row in source["buildings"] if row["use"] == use)
+        rejects("Blocked entrance", ledger.landscape,
+                dict(source, buildings=[dict(real, use="nets")]), report, report)
+    arms = source["fingers"]
+    rejects("Missing direction", ledger.roadsides, dict(source, fingers=arms[:-1]))
+    rejects("Same destination twice", ledger.roadsides, dict(source, fingers=arms + arms[:1]))
+    rejects("Unknown sign or destination", ledger.roadsides,
+            dict(source, fingers=[dict(arms[0], mark=str(len(source["waymarks"])))]))
 
     # Returning to the same town on another road, or using a bell to
     # arrive at the same address, is no evidence of taking this door.

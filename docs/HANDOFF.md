@@ -1,16 +1,16 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.97 · Beneath the Kingdom](archive/releases/1.97.md). Long-Road-1.97.tar.gz. 93 stories, 172 packaged journeys. [Chambers and two clips](gallery/beneath.md) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
+**Released** [1.98 · The Streets of Avarra](archive/releases/1.98.md). Long-Road-1.98.tar.gz. 93 stories, 172 packaged journeys. [Three shops and two clips](gallery/streets.md) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
 
 **Finish line** [Living Roads](roadmap/living-roads.md) ends at the breakfast table. [The Final Forging II](roadmap/kingdom.md) finishes the existing game. Reserve 2.0 for an accepted standalone release. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
 **Across the remaining passes** [Revised order](ROADMAP.md#the-final-forging) · [Open obligations and owners](roadmap/forging.md#mastery-meaning-prosperity-and-durability). Carry forward the five Compass passes, both votes, the new pay directions and the matched save comparisons.
 
-**Next** [1.98 · The Streets of Avarra](roadmap/kingdom.md#the-kingdom-in-detail). Review the [41 outdoor entries](../tools/rooms.tsv). Follow actual approaches through changes of light, weather, trade, repairs and story state. Protect camera clearance and busy settlement speed.
+**Next** [1.99 · A World Without You](roadmap/kingdom.md#the-kingdom-in-detail). Follow neighbors and keepers from a favor to the street, through dusk, Continue, long absence and both outcomes. Keep a shop reachable during later news. Revisit the [cart drill](roadmap/action.md) at the change of watch.
 
-**Start here** Join both sides of the threshold in the [Ledger](architecture/ledger.md#chambers-and-crossings). Match the approach, visible door, map and departure. Give misleading exteriors priority. Preserve manual pins, the [ferry stamp](architecture/storage.md#the-ink-on-a-ticket) and matching banks.
+**Start here** Continue from the [shop trip](archive/releases/1.98.md#a-queue-at-ankle-height) and check the notices at the counter after the ending. Use both orders of help and investment. Match display, eligibility and receipts to existing facts. Preserve pins, the [ferry stamp](architecture/storage.md#the-ink-on-a-ticket) and matching banks.
 
-* **Carry forward** [Two watches and six similar hunts](KNOWN_ISSUES.md#returning-to-familiar-work) · [Current comparison](archive/releases/1.97.md#handhelds) · [Engineering follow-up](roadmap/forging.md#mastery-meaning-prosperity-and-durability)
+* **Carry forward** [Two watches and six similar hunts](KNOWN_ISSUES.md#returning-to-familiar-work) · [Current comparison](archive/releases/1.98.md#handhelds) · [Engineering follow-up](roadmap/forging.md#mastery-meaning-prosperity-and-durability)
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.
 * **Devices** Last verified launches. Original [1.97](archive/releases/1.97.md#installed-on-the-original) · Second [1.97](archive/releases/1.97.md#installed-on-the-second) · Third [1.89](archive/releases/1.89.md#installed-on-the-third). [Isolated tests and matched rollback pairs](TEKKO.md). Recheck identity, play status and both banks first.

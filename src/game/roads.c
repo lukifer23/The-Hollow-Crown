@@ -124,6 +124,25 @@ int callDoor(int call) {
         return parlorDoor(call - FIRST_PARLOR);
     return call < FIRST_VISIT ? CALL_DOOR + call : VISIT_DOOR + call - FIRST_VISIT;
 }
+// On these two streets the buildings came before the visiting hours.
+// A door seam belongs to the wall just behind the actual doorstep. Leave
+// the other walls to the fishers and the guest bed.
+static int doorstep(int area, float x, float z) {
+    for (int call = 0; call < FIRST_LAKE; call++) {
+        int site = callDoor(call);
+        const Site *s = sites + site;
+        if (s->area == area && dist(x - s->x, z - s->z) < 1.5f)
+            return site;
+    }
+    return -1;
+}
+int saltDoor(const TideHouse *h) {
+    return doorstep(FIELD, h->x + tideFront(h) * h->w, h->z);
+}
+int nestDoor(const CryptWall *h) {
+    float a = atan2f(-h->x, LAKE_Z - h->z);
+    return doorstep(UNDERDEEP, h->x + 1.2f * h->wide * sinf(a), h->z + 1.2f * h->deep * cosf(a));
+}
 int callOut(int call) {
     if (call >= FIRST_LAKE)
         return LAKE_OUT + call - FIRST_LAKE;

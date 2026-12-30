@@ -2,6 +2,15 @@
 
 See [the second survey](chapters.md) for changes to story stages, branches, timing, remaining gaps and who follows them.
 
+## Streets and signs
+
+[1.98 survey](../../benchmarks/desktop/1.98-ledger.json.gz) · [Street index](../../benchmarks/desktop/1.98-streets.csv.gz) · [Pictures](../gallery/streets.md) · [Review by area](../../tools/rooms.tsv)
+
+* The three review passes now have notes for all 160 area IDs. Keep the 61 for IV.c, 58 for V.h and 41 for IX.d distinct from buildings or unique trips. The street index joins 223 chosen frames to local minutes, controller digests and the decoded RGB hashes in both releases. The [separate shop trip](../../tests/streetview.py) runs from the end of Odyssey.
+* For 66 structures in the surveyed groups, `fronts` pairs 21 with actual thresholds. Eight are scenery, one has an outdoor service and 36 are submerged. A house turning upside down is still one house. In Saltwake and Hushwater the scenery in place of a door uses the same classification as the survey. Check `door` against its building in both directions. These groups only cover the sampled building sets.
+* Keep the 48 waymarks separate from the 81 landmarks. The 44 arms on 16 posts may point more than once to a destination. `directions` maps destinations back to their signs. The checks reject a missing arm, repeated target, unknown destination and a real entrance mislabeled as scenery.
+* The Making Shed note about rising refers to clearing the view. The corrected camera lifts the eye slightly and orbits sideways. Only Osier retains the higher aim. The landing and departure tests include waiting, skipping, looking back and walking clear. [The first attempt and the correction](../archive/releases/1.98.md#a-way-back).
+
 ## Chambers and crossings
 
 [1.97 survey](../../benchmarks/desktop/1.97-ledger.json.gz) · [Review by area](../../tools/rooms.tsv) · [Linked chambers](../../tools/underways.tsv) · [Pictures](../gallery/beneath.md) · [Checks](../../tests/ledgercheck.py)

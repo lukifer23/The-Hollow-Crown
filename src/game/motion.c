@@ -345,6 +345,26 @@ static float overRim(const Save *p, float s, float c, float x, float z) {
     return clamp((facing - .57f) * 3, 0, 1) * clamp((4.6f - d) * .42f, 0, 1);
 }
 
+// The round pot sits immediately behind each landing. Clear its rim
+// while facing the island. Backing up or turning to board keeps the
+// normal obstacle test, as do manual and first-person views.
+static float pastThePot(const Save *p, float s, float c) {
+    float z;
+    switch (p->area) {
+    case HALFWAY: z = halfRocks[2].z; break;
+    case DRIP_END: z = seaRocks[3].z; break;
+    case DAWDLE: z = yardThings[4].z; break;
+    case TOPSY: z = topThings[0].z; break;
+    case UM: z = umThings[0].z; break;
+    default: return 0;
+    }
+    float d = p->z - z;
+    float along = p->x * s + d * c;
+    float side = p->x * c - d * s;
+    return clamp((6.2f - along) * .35f, 0, 1) * clamp(along - .62f, 0, 1) *
+           clamp((3.5f - fabsf(side)) * .69f, 0, 1);
+}
+
 // When walking along Saltwake's shopfronts, let the lens drift across
 // the cloak towards the street. Pulling the boom straight in here
 // can hide the whole traveler behind a lamp, a sign or the canvas.
@@ -449,6 +469,7 @@ void updateCamera(Game *g, bool snap) {
         lift = 1.9f * near;
         rise = .22f * near;
     }
+    float berth = 0;
     if (!g->opt.steady && g->opt.assist && !p->riding && !g->fight.conflict) {
         float close = 0;
         if (p->area == TIDE_ROOM && !(p->calls & TIDE_DONE)) {
@@ -517,6 +538,27 @@ void updateCamera(Game *g, bool snap) {
                 lift = fmaxf(lift, .91f * near);
                 close = (fixture == DUCK_PRESS ? .33f : .54f) * near;
             }
+        }
+        // These two exits put a tall flat wall at the back of the lens.
+        // Show the boardwalk over the rail at Osier. At the Making
+        // Shed turn toward the stalls instead. Raising the eye there
+        // would push the coat you just stitched below the prompt.
+        if (p->area == SNOW_FAIR) {
+            const Site *door = sites + SHED_DOOR;
+            float wall = overRim(p, -s, -c, door->x, door->z);
+            orbit = .39f * wall;
+            lift = .24f * wall;
+        } else if (p->area == OSIER_TOWN && !rowing(g)) {
+            const Site *door = sites + LAKE_DOOR + 2;
+            float wall = overRim(p, -s, -c, door->x, door->z);
+            rise = .57f * wall;
+            lift = 1.16f * wall;
+        }
+        berth = pastThePot(p, s, c);
+        if (berth > 0) {
+            lift = .65f * berth;
+            orbit = .59f * berth;
+            rise = .18f * berth;
         }
         lift = fmaxf(lift, .83f * close);
         orbit = fmaxf(orbit, .512f * close);
@@ -593,6 +635,7 @@ void updateCamera(Game *g, bool snap) {
     // Trace a short boom from the shoulder, letting low objects pass below
     // the lens. Pull in immediately and ease back after clearing the wall.
     float wanted = p->riding ? 5.85f : 4.45f - aim * 1.57f;
+    wanted -= .87f * berth * (1 - aim);
     if (!g->opt.steady)
         wanted += wings * wings * (3 - 2 * wings) * 1.566f;
     if (p->area == MERIDIAN && !g->opt.steady)

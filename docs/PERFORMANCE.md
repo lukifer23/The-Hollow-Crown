@@ -4,6 +4,8 @@ Use [the device table](TEKKO.md#what-each-unit-ran) for provenance. These are sc
 
 ## Comparable baselines
 
+[1.98](archive/releases/1.98.md#handhelds) pairs Adventure, Lamp, Warmbrick, Gone Fishing and Midwinter across both units. The longer Day Out route includes every teapot landing on the original. [100 matched desktop samples](archive/releases/1.98.md#a-second-look) separate added geometry from the cost of looking in a different direction. [Ashbank](archive/releases/1.98.md#the-pause-at-ashbank) took 180.02 ms to resume play on the original. Directory sync alone took 166.14 ms there and 168.50 ms on a separate 183.75 ms Midwinter transition.
+
 [1.97](archive/releases/1.97.md#handhelds) adds the same sled journey on both devices, the Crypt on the original and Kingsrest on the second. The [regulator ceiling](archive/releases/1.97.md#gears-in-view) limits submitted geometry. Examine frame times separately.
 
 [1.96](archive/releases/1.96.md#handhelds) adds the three Saltwake calls on both units, the windmill and other regional doors on the original and the full search on the second. [Four repeat runs](archive/releases/1.96.md#repeating-the-opening-walks) had similar pacing to 1.95. See the 95 matched durable requests on each unit separately from the longer, different walks.

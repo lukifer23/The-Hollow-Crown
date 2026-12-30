@@ -79,6 +79,41 @@ static void grate(float x, float y, float z, float half, bool east, bool lit) {
     box3(x, y + half * 1.66f, z, east ? .271f : half, .065f, east ? half : .271f, TEAK);
 }
 
+// Two fronts face the lane without a public door. One dries fish over
+// the sill. At the other, the cork line still runs through the net.
+static void dryingRack(const Face *f, float y, bool net) {
+    slab(f, 0, y + 2.18f, .12f, .8f, .1f, .15f, TEAK);
+    if (net) {
+        // Pull the middle down a little as the corks take the weight.
+        // Each crossing is two flat strands on the limewash.
+        for (int i = 0; i < 6; i++) {
+            float x = (i - 2.5f) * .275f, drop = 1.38f - .56f * fabsf(x);
+            float base = y + 2.2f - drop;
+            V knot = upon(f, x, base, .27f);
+            taper(knot.x, base - .12f, knot.z, .071f, .118f, .13f, 5, i % 2 ? LIME : REEF);
+            taper(knot.x, base + .01f, knot.z, .118f, .071f, .094f, 5, i % 2 ? REEF : LIME);
+            for (int k = -1; k <= 1; k += 2) {
+                if ((i == 0 && k < 0) || (i == 5 && k > 0))
+                    continue;
+                float u = x + k * .275f, other = 1.38f - .56f * fabsf(u);
+                for (int r = 0; r < 4; r++) {
+                    float y0 = y + 2.2f - drop * r * .25f, y1 = y + 2.2f - other * (r + 1) * .25f;
+                    float z = .16f + r * .028f + k * .007f;
+                    quad(upon(f, x - .031f, y0, z), upon(f, x + .031f, y0, z),
+                         upon(f, u + .031f, y1, z + .028f), upon(f, u - .031f, y1, z + .028f), k > 0 ? TIDE : DEEP);
+                }
+            }
+        }
+    } else
+        for (int i = -1; i <= 1; i++) {
+            float x = .52f * i, v = y + 1.9f + i * .11f;
+            facing(f, x, v, .16f, .022f, y + 2.2f - v, TEAK);
+            tri(upon(f, x - .15f, v, .2f), upon(f, x + .15f, v, .2f), upon(f, x, v - .26f, .2f), REEF);
+            quad(upon(f, x, v - .16f, .2f), upon(f, x - .18f, v - .56f, .2f), upon(f, x, v - .81f, .2f),
+                 upon(f, x + .18f, v - .56f, .2f), i ? FOAM : SURF);
+            facing(f, x + .035f, v - .64f, .21f, .04f, .079f, DEEP);
+        }
+}
 static void tideHome(const TideHouse *t, bool small) {
     float x = t->x, z = t->z, y = ground(x, z), w = t->w, d = t->d, h = t->h;
     float eave = h * .61f;
@@ -111,16 +146,20 @@ static void tideHome(const TideHouse *t, bool small) {
         }
         grate(x + w * front, y + 1.04f, z + d * .58f * s, .435f, true, s == 1);
     }
-    box3(x + front * w, y, z, .14f, 2.43f, .73f, PITCH);
-    box3(x + front * w, y, z, .17f, 2.2f, .58f, TIDE);
-    box3(x + front * w, y + 1.54f, z, .188f, .12f, .39f, SUNLIT);
-    for (int k = 0; k < 5; k++)
-        box3(x + front * (w + .43f), y + 2.44f, z + .38f * (k - 2), .64f, .14f, .19f,
-             k % 2 ? LIME : REEF);
+    Face f = {x + front * w, z, front, 0};
+    if (saltDoor(t) < 0)
+        dryingRack(&f, y, front > 0);
+    else {
+        box3(x + front * w, y, z, .14f, 2.43f, .73f, PITCH);
+        box3(x + front * w, y, z, .17f, 2.2f, .58f, TIDE);
+        box3(x + front * w, y + 1.54f, z, .188f, .12f, .39f, SUNLIT);
+        for (int k = 0; k < 5; k++)
+            box3(x + front * (w + .43f), y + 2.44f, z + .38f * (k - 2), .64f, .14f, .19f,
+                 k % 2 ? LIME : REEF);
+    }
     // Whoever lives here. Shutters, a lamp, pots and something drying outside.
     int who = abs((int)(x * 3 + z));
     const Color paint[] = {REEF, TIDE, BRASS, 0x7c5a8c};
-    Face f = {x + front * w, z, front, 0};
     for (int s = -1; s <= 1; s += 2) {
         shutterPair(&f, d * .58f * s * front, y + 1.04f, .435f, 1.08f, paint[who % 4]);
         if (s < 0)

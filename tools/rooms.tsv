@@ -1,18 +1,18 @@
 id	name	pass	status	finding
-0	Hearthvale	IX.d	open	-
+0	Hearthvale	IX.d	revised	Brindlewick’s tree parts as you near the cottage. In Saltwake the two blind doors now dry fish and a net. A third share buys Brim’s gulls their own bench.
 1	Cradle Hall	V.h	sampled	Sun, moon and star stones mark the approach to the Keeper and nest. Keep the direct climb to daylight.
 2	Copper Kettle	IV.c	sampled	The hearth faces the door. Keep the move to Marn's breakfast table for the conversation.
 3	Hillside cottage	IV.c	sampled	Visible beds, loom and cloth samples distinguish sleep from decorating. Recheck filled rooms with VI.f.
 4	The Hush Below	V.h	sampled	The well divides the cool and warm wings and brings both back to the door. Good first branching space.
 5	Singing Rill	V.h	sampled	The wheel makes the wall marks worth stopping for. Water gives this spoke a rhythm of its own.
 6	Lantern Archive	V.h	sampled	Follow five animal mirrors to the amber lens. The keeper's last page gives a reason to pause before turning back.
-7	Windmere	IX.d	open	-
-8	Bellwater Falls	IX.d	open	-
+7	Windmere	IX.d	sampled	Windmere’s flowers pick out the fork even at night. The mill comes into view beyond the stalls. Keep both approaches open.
+8	Bellwater Falls	IX.d	sampled	The wheel, narrow bridge and falling water lead the eye past the plain shop. Stand on the bridge to see how the two banks fit.
 9	The Counting House	V.h	sampled	Three outward sails from Nim keep the glass and iron weights apart until the weighing. The square anchors the way back.
-10	The White Spine	IX.d	open	-
+10	The White Spine	IX.d	sampled	The teal roof, icicles and drift frame a small pool of warmth. The threshold stays distinct against the snow.
 11	The High Watch	IV.c	sampled	The practice ring and target describe the lesson from the gate. Outdoors despite a tower entrance.
-12	The Kite Sea	IX.d	open	-
-13	Blackroot	IX.d	open	-
+12	The Kite Sea	IX.d	sampled	At the Twin Mills the high rings and colored delivery perches work as a skyline even from the far side of the water.
+13	Blackroot	IX.d	sampled	The trunks crowd the bend in the bridge. The shop lights still lead around it. Check the dark shutters before Wick returns.
 14	Pump Gallery	V.h	sampled	The founder's pump between the two seals reads well from the wheel. The north arch gives the work a destination.
 15	Rain Stair	V.h	sampled	Net and intake occupy different banks. Preserve the way in behind Greywater Veil and the descent to the pump.
 16	Paper Lock	V.h	sampled	The school post gives context to a little boat. The paw print rewards a look away from the puzzle.
@@ -30,13 +30,13 @@ id	name	pass	status	finding
 28	The Well of Hours	V.h	sampled	Paired bells and levers carry the choice down into the well. A shutter and fare pouch reward lingering before the lift.
 29	The Underfair	V.h	sampled	Six kinds of freight, two baskets and a float make the brass rule concrete. The barge exit is easy to distinguish.
 30	The Night Printer	V.h	sampled	Ribbon book and night press fit a quiet last discovery beyond the well. Keep the return short.
-31	Bellbough	IX.d	open	-
+31	Bellbough	IX.d	revised	The stems meet above the square. Madder’s last improvement now lowers a basket beside the wheel on the bakery door.
 32	Owlhold	V.h	sampled	Stove, lamp table and east doors give the wardens three centers of work. The board and book repay a later call.
-33	The Drowned March	IX.d	open	-
+33	The Drowned March	IX.d	sampled	The moorings and patched decks make sense of the scattered roofs. The houses below the water are lost. Follow the mender’s ramp.
 34	The Drowned Choir	V.h	sampled	Three tiers of doors descend from the red steps. The padded oar and window ropes deserve their separate stops.
 35	The Low Crypt	V.h	revised	Show both brass crossings and all eight piers on the map. Frame the shelf, count the shoes and point to the side door on the correct bank.
-36	Briar Edge	IX.d	open	-
-37	The Thornwild	IX.d	open	-
+36	Briar Edge	IX.d	sampled	The pond opens against the hedge and stump. Keep the thin gold line legible in the small amount of light here.
+37	The Thornwild	IX.d	sampled	A place to drink tea under the high leaves, with danger close by. Keep the clear ground between the safe table and the arrows.
 38	The Thorn Court	V.h	sampled	Lit cords pull the eye toward the throne. Keep the arch available for retreat from the Briar King.
 39	Your inn	IV.c	revised	Part the privacy curtains on the approach. Preserve the tied cloth after repairs and the view of the mended beds.
 40	The cellar	IV.c	revised	Separate the five barrel heights for the lens. Show the hinge and Hettie's tag on opening the last cask.
@@ -46,11 +46,11 @@ id	name	pass	status	finding
 44	Hushwater	V.h	sampled	Wool shelters and writing on stone soften the change of pace. A bed and quiet work bring the traveler back.
 45	The Pillow	V.h	sampled	Eider and the sleeper fill the foreground. Leave room for the gap and rope revealed later.
 46	The Unlit Rooms	V.h	sampled	Crystals interrupt the dark across the brass line. Keep the Last Bell use for Glow and a way through without it.
-47	The Glass Coast	IX.d	open	-
+47	The Glass Coast	IX.d	sampled	Shell pools by the nest and kiln give a bearing as the gulls cross. Keep the contrast between firing clay and open water.
 48	The Tide Caves	V.h	sampled	Tide jets give warning in drops. Preserve the pause before the red sign and the dry route back to the beach.
 49	The Broken Observatory	V.h	sampled	Six chairs change the meaning of the reflected light. The picture by the round window warrants a second look.
 50	The Looking Rooms	V.h	sampled	A reflection behind the frame and a jam jar lamp make a very different chamber from the caves above.
-51	King's Rest	IX.d	open	-
+51	King's Rest	IX.d	sampled	The clock stands clear of the plaza at night. The bright stripe in the paving and the narrow doors give a way home from the shops.
 52	The Long Hall	V.h	revised	Quill can greet across the desk now. Let the player see his worry, the letters and the two ways on without a camera collision.
 53	The Sun Loft	V.h	sampled	Three rings teach the order of work at different scales. The view from the window is the payoff.
 54	The Armory	V.h	sampled	Shield racks, dusters and helmet bring a touch of care to the captain's room. Leave the way to the square clear.
@@ -81,16 +81,16 @@ id	name	pass	status	finding
 79	Dab's Studio	IV.c	sampled	The open floor and easel put the color samples in front of Dab. The back wall holds finished work.
 80	The Toy Mender	IV.c	sampled	Ratchet's duck on the bench gives the repair tools a specific purpose.
 81	The Chocolate Tap	IV.c	sampled	Fudge's equipment and the chocolate stream distinguish the tap from a second sweet counter.
-82	Snaffle Gully	IX.d	open	-
+82	Snaffle Gully	IX.d	sampled	One washing line among the rocks gives Snaffle Gully its scale. The bare slope above it needs the open sky.
 83	The Treasure Cellar	IV.c	revised	Show the music box above the shoulder. Recover missing earned melodies when the key turns.
 84	The big room	IV.c	sampled	Keep the central space open for furniture. Pulling the book leads somewhere the ladder does not.
 85	The back yard	IV.c	sampled	The back yard joins the cottage to Hop Hill by a stile. Keep the outdoor sightline through the play space.
-86	The Starless Isles	IX.d	open	-
+86	The Starless Isles	IX.d	sampled	The giant boot and the tea cozy mark two different errands. Keep the impression of everyday objects marooned in very deep space.
 87	The Snug	IV.c	sampled	The hidden sitting room earns its own softer palette and seating. Recheck rearrangement with housing.
-88	The Crooked Field	IX.d	open	-
-89	The Dripping Pool	IX.d	open	-
-90	The Draughty Corrie	IX.d	open	-
-91	The Humming Hollow	IX.d	open	-
+88	The Crooked Field	IX.d	revised	The Crooked Field has a higher lamp beside the exit. Follow its gold diamond back through the grass.
+89	The Dripping Pool	IX.d	revised	The Dripping Pool shares the raised lamp. Look above the rim for the way back to the resting place.
+90	The Draughty Corrie	IX.d	revised	The Draughty Corrie has the same signal over the uneven slope. Its footing and its challenge distinguish the hollow.
+91	The Humming Hollow	IX.d	revised	The Humming Hollow has a visible lamp beside the gold marker. The player can see where the return path begins.
 92	The white windmill	IV.c	revised	Keep the miller visible over the near shoulder while approaching. The mouse scale has its own station.
 93	Bellwater mill	IV.c	sampled	Pairs of socks and the moving mechanism set Tumble apart from Barley's windmill.
 94	Crumb Bakery	IV.c	sampled	Crumb's oven and trays keep the working side distinct from the customer side.
@@ -99,27 +99,27 @@ id	name	pass	status	finding
 97	The Bookbinder	IV.c	sampled	Bound volumes, tools and work in progress distinguish Vellum from Mumble's reading room.
 98	The Three Buckets	IV.c	sampled	Three covered buckets have clear sightlines during the swap. The view returns to the traveler for the choice.
 99	The Knock-Knock House	IV.c	sampled	Leave room for Titter's interruptions. Interior knock points are separate from the way out.
-100	Osier	IX.d	open	-
+100	Osier	IX.d	revised	The Goose passes the drowned roofs. On leaving the Glass House, the view now clears the neighboring wall to show the shore.
 101	The Tin House	IV.c	sampled	Colored rods and the basket identify the Tin House even without a host introduction.
 102	The Boat House	IV.c	sampled	A sloping hull and paint pots make the name board part of a job in progress.
 103	The Glass House	IV.c	sampled	The view through the floor matters as much as the coat hooks. Keep space to look down.
-104	The Midwinter Fair	IX.d	open	-
+104	The Midwinter Fair	IX.d	revised	The tree helps locate the Making Shed but used to fill the view on the way out. Rise over the obstruction to find the fair again.
 105	The Making Shed	IV.c	sampled	Rows of unfinished toys distinguish the shed from the stalls at the fair.
-106	Halfway Rock	IX.d	open	-
+106	Halfway Rock	IX.d	revised	Halfway Rock has a short landing near the pot. Ease the camera clear of the hull to show the new footing and the traveler together.
 107	The Flying Teapot	IV.c	sampled	Keep the round window and the oversized spoon in the same small cabin. Flight determines the next landing.
-108	Drip End	IX.d	open	-
-109	High Tide	IX.d	open	-
-110	Dawdle	IX.d	open	-
+108	Drip End	IX.d	revised	From the teapot at Drip End, look past the landing to the gutters. Keep the spouts against the light.
+109	High Tide	IX.d	sampled	High Tide’s striped tower carries over the water. Keep the view from the narrow shore to the high perch.
+110	Dawdle	IX.d	revised	Give the traveler room to look around on landing at Dawdle. A school behind the long hall makes a good reason to come ashore.
 111	The Long Hallway	IV.c	sampled	The very long run, colored doors and tiny pegs give the Headwind room. Keep the playground return distinct.
-112	Topsy	IX.d	open	-
-113	Topsy, the Other Way Up	IX.d	open	-
-114	Um	IX.d	open	-
+112	Topsy	IX.d	revised	The pot used to crowd the first look at Topsy. Keep the houses overhead and the extraordinary single door down here.
+113	Topsy, the Other Way Up	IX.d	sampled	From this side the same six houses stand upright. Keep the checkered floor clear so you can read the dancers’ steps.
+114	Um	IX.d	revised	Give the teapot room on arrival at Um. The cupboard and the question of what day it is belong in the same small place.
 115	The Back of the Cupboard	IV.c	sampled	The enormous drawers and small objects make scale the clue. Preserve sight of the exit and the last tin.
 116	The Dark Bit	IV.c	revised	Reveal the traveler between rocks and show remaining seconds instead of pointing out of the game.
-117	Hop Hill	IX.d	open	-
+117	Hop Hill	IX.d	sampled	A tiny opening and lamps on the open hill. Keep the climb spare so there is something surprising to find.
 118	The Sorting Office	IV.c	sampled	Express and the sorting table occupy opposing sides. Check exiting, returning and resuming before sorting.
-119	The Old Post Road	IX.d	open	-
-120	Warm Rock	IX.d	open	-
+119	The Old Post Road	IX.d	sampled	The white lamps make the growing postal route visible from one stretch to the next. Keep room to turn and follow it back.
+120	Warm Rock	IX.d	sampled	Lesson tent and nesting places give the slope a purpose. The view needs space for a dragon to practice too.
 121	The Airing Cupboard	IV.c	sampled	Each drawer has its own mark. The flight home and the chute occupy separate corners.
 122	The Reed Loft	IV.c	sampled	The three reeds are the landmark. The laundry chute gives a different return from flying down to Hop Hill.
 123	The Dragon House	IV.c	sampled	Brush and tray identify the care routine. Review movement with a full household again during VI.f.
@@ -130,19 +130,19 @@ id	name	pass	status	finding
 128	The willow nursery	IV.c	sampled	Cress's planting bed belongs by the other growing spaces. Keep clear access to Osier.
 129	The Long Table	IV.c	sampled	The wheel on deck and the galley stairs divide navigation from preparing dinner.
 130	The galley	IV.c	sampled	Brim's galley can be recognized by the lift and work surfaces. Keep the way up clear.
-131	Tallrain	IX.d	open	-
-132	Sundrift	IX.d	open	-
+131	Tallrain	IX.d	sampled	A flag and a footpath pick out the landward end of a nearly bare wharf. Preserve the long approach.
+132	Sundrift	IX.d	sampled	The two clocks and awnings belong to a town with a particular interest in when to be somewhere. Read the square from both entries.
 133	Under Glass	V.h	sampled	One, two and four cups can be tested against the clocks. A lamp garden is worth the descent from the sand.
-134	Trestle	IX.d	open	-
-135	Farstep	IX.d	open	-
+134	Trestle	IX.d	sampled	The paint on Trestle’s deck and the tide bell make a crossing recognizable after the sun goes down.
+135	Farstep	IX.d	sampled	Red tents along the tracks stand out after dark. Leave open ground in front of them for the approach.
 136	Marn's pear yard	IV.c	sampled	Marn's green door opens to a communal yard. Preserve the sightline down the laid table.
-137	Ashbank	IX.d	open	-
-138	The Cinder Cut	IX.d	open	-
-139	The Grey Mile	IX.d	open	-
+137	Ashbank	IX.d	sampled	Watchtower, smoke and the bakery put people on either side of the road into Ashbank. Keep the working chimneys distinct from the cold ones.
+138	The Cinder Cut	IX.d	sampled	The rails and small flames give two bearings at the split in the Cinder Cut. Keep the track legible in both directions.
+139	The Grey Mile	IX.d	sampled	A shelter flap, a flag and the wire show how much wind there is on the Grey Mile. Resist filling the gaps between them.
 140	Bellows Under the Wood	V.h	sampled	Neris stands between the lifts. The stairs remain a welcome alternative and the little lift closes a loop.
 141	The upper walk	V.h	sampled	West and east weights echo the lifts below. The spiral offers a third route through the mechanism.
 142	The tuning room	V.h	sampled	One brass postbox amid the machinery makes an effective destination. Take the small lift back.
-143	Kiln Yard	IX.d	open	-
+143	Kiln Yard	IX.d	sampled	Dark masonry against yellow at the kiln mouth signals a much larger room beyond. Keep the paths back to the gate and shift clear.
 144	The Glass Abbey	V.h	sampled	Light on the floor and the lead rose draw the eye up to the prism. Keep the short stair legible on return.
 145	The prism walk	V.h	revised	Let the camera clear the prism as the path turns toward the well. The window anchors the way back.
 146	The sounding well	V.h	sampled	A weighing bell makes sense of the divided water. The short stair finishes the loop at the window.
@@ -156,6 +156,6 @@ id	name	pass	status	finding
 154	The lower regulator	V.h	revised	Mark the alternatives in wood and metal, leave the rail readable and cut away the helm when it hides the traveler.
 155	The upper regulator	V.h	revised	Distinguish the upper gear from the lower. Let mastery and a clean run change the display without crowding the landing.
 156	The House of Winter	V.h	sampled	Allow a last retreat down the stair before signing. The lift brings the player back to the familiar court.
-157	The Tooth Gate	IX.d	open	-
-158	The Slate Cut	IX.d	open	-
-159	Hares' Turn	IX.d	open	-
+157	The Tooth Gate	IX.d	sampled	Follow the striped pole to the gate. Its movement matters to the sheep as well as the traveler.
+158	The Slate Cut	IX.d	sampled	The lift makes sense of the deep cut. Read the three notches from the cart and look back along the rails.
+159	Hares' Turn	IX.d	sampled	A yellow line, a goose and a bell punctuate the bend. The goose has a professional interest in where it leads.

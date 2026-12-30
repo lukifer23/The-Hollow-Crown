@@ -29,7 +29,6 @@ void settleJars(Game *g) {
     g->save = 1;
 }
 
-static const int shopCall[TRADES_OPEN] = {-1, SECOND_BOWL, UPSIDE_BAKERY, TOAST_WORKS, QUIET_KITCHEN, COCOA_HOUSE};
 static const int keeper[TRADES_OPEN] = {DILLY, BRIM, MADDER, POP, NIBBLE, FUDGE};
 static Business wagon(const Save *p) {
     int n = p->partnership;

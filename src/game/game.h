@@ -3397,6 +3397,8 @@ int tuneNote(int at);
 const char *callsVisit(Game *g, int site);
 bool sawCall(const Save *p, int call);
 int callDoor(int call); // The sites that go with any of the sixteen
+int saltDoor(const TideHouse *h);
+int nestDoor(const CryptWall *h);
 int callOut(int call);
 int drySteps(const Game *g);
 int callAgain(int call);

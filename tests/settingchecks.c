@@ -487,10 +487,74 @@ static void marketBreak(Game *t) {
     assert(!t->p.gold && t->p.tea == 2 && valid(&t->p));
 }
 
+// Catch the first PLAY frame too. A long follow after arrival can hide
+// a stale camera inherited from the previous room or a skipped flight.
+static void landingViews(Game *t) {
+    static const int land[] = {HALFWAY, DRIP_END, DAWDLE, TOPSY, UM, SNOW_FAIR, OSIER_TOWN};
+    for (int i = 0; i < COUNT(land); i++) {
+        bool spoon = land[i] != SNOW_FAIR && land[i] != OSIER_TOWN;
+        for (int mode = 0; mode < (spoon ? 5 : 4); mode++) {
+            init(t);
+            t->page = PLAY;
+            t->opt.assist = mode != 1;
+            t->opt.steady = mode == 2;
+            t->opt.firstPerson = mode == 3;
+            Save *p = &t->p;
+            if (spoon) {
+                takeSpoon(t, land[i]);
+                assert(potFlying(t));
+                if (mode == 4) {
+                    for (int k = 0; k < FLIGHT_LONG && potFlying(t); k++)
+                        step(t, (Cmd){0});
+                } else {
+                    step(t, (Cmd){.hit = B});
+                }
+                assert(!potFlying(t) && t->page == PLAY && p->area == land[i] && !p->yaw);
+            } else {
+                bool fair = land[i] == SNOW_FAIR;
+                enter(t, land[i], fair ? 11.5f : 0, fair ? 8.9f : 11.2f);
+                p->yaw = PI;
+                t->pitch = fair ? .05f : .20f;
+                updateCamera(t, true);
+            }
+            const Camera *v = &t->view;
+            if (mode && mode < 4) {
+                assert(!v->lift && !v->rise && !v->orbit);
+                if (mode == 3)
+                    assert(v->z == p->z && v->x == p->x && !v->arm);
+                continue;
+            }
+            if (land[i] == SNOW_FAIR) {
+                assert(!v->rise && v->lift > .21f && v->lift < .26f);
+                assert(v->orbit > .36f && v->orbit < .42f);
+            } else {
+                assert(v->rise > (spoon ? .16f : .53f));
+                assert(!spoon || v->orbit > .55f);
+            }
+            float yaw = p->yaw;
+            p->yaw += PI;
+            updateCamera(t, true);
+            assert(!v->rise && !v->orbit);
+            p->yaw = yaw;
+            updateCamera(t, true);
+            for (int k = 0; k < 80; k++) {
+                assert(v->arm > (spoon ? 3.45f : 1.55f));
+                float angle = v->orbit;
+                p->z += cosf(yaw) * .078f;
+                updateCamera(t, false);
+                assert(fabsf(v->orbit - angle) < .024f);
+            }
+            assert(v->arm > 4.4f && v->orbit < .01f && !v->rise);
+        }
+    }
+    init(t);
+}
+
 void settingChecks(void) {
     Game t;
     init(&t);
     roundTheDesk(&t);
+    landingViews(&t);
     bowlWords();
     handles(&t);
     underTheAwning(&t);

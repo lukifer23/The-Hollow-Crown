@@ -59,12 +59,25 @@ static void nestHouse(const CryptWall *w, int seed) {
     float a = atan2f(-w->x, LAKE_Z - w->z), s = sinf(a), c = cosf(a), r = 1.2f * w->wide;
     V at = {w->x + s * r, 0, w->z + c * r * w->deep / w->wide};
     Stand q = {at, s, c, 1, 1};
-    part(&q, (V){-.1f, .98f, -.16f}, (V){-.1f, .98f, .1f}, .98f, .94f, 14, TIMBER);
-    part(&q, (V){-.1f, .98f, 0}, (V){-.1f, .98f, .16f}, .8f, .78f, 14, patches[(seed + 1) % 6]);
-    part(&q, (V){.34f, .9f, .16f}, (V){.34f, .9f, .26f}, .06f, .05f, 6, BRASSWORK);
-    box3(at.x + .6f * s, 0, at.z + .6f * c, .6f, .07f, .6f, PLANK);
-    for (int i = 0; i < 2; i++) // Boots, outside, in a pair
-        box3(at.x + .9f * s + (.6f + .22f * i) * c, 0, at.z + .9f * c - (.6f + .22f * i) * s, .09f, .26f, .14f, i ? 0x7a4a42 : 0x8a5648);
+    if (nestDoor(w) < 0) {
+        // The guest sleeps here, outside, under a window and a little
+        // curtain strung up on either side. No step behind the pillow.
+        part(&q, (V){0, 1.65f, -.6f}, (V){0, 1.65f, -.04f}, .62f, .6f, 14, TIMBER);
+        part(&q, (V){0, 1.65f, -.065f}, (V){0, 1.65f, 0}, .48f, .46f, 14, 0xffcf74);
+        part(&q, (V){0, 1.16f, .018f}, (V){0, 2.14f, .018f}, .04f, .04f, 4, TIMBER);
+        part(&q, (V){-.5f, 1.65f, .018f}, (V){.5f, 1.65f, .018f}, .04f, .04f, 4, TIMBER);
+        for (int i = -1; i <= 1; i += 2) {
+            part(&q, (V){i * .64f, 1.12f, -.07f}, (V){i * .69f, 1.65f, -.12f}, .18f, .085f, 6, patches[0]);
+            part(&q, (V){i * .69f, 1.65f, -.12f}, (V){i * .54f, 2.13f, -.31f}, .085f, .21f, 6, patches[0]);
+        }
+    } else {
+        part(&q, (V){-.1f, .98f, -.16f}, (V){-.1f, .98f, .1f}, .98f, .94f, 14, TIMBER);
+        part(&q, (V){-.1f, .98f, 0}, (V){-.1f, .98f, .16f}, .8f, .78f, 14, patches[(seed + 1) % 6]);
+        part(&q, (V){.34f, .9f, .16f}, (V){.34f, .9f, .26f}, .06f, .05f, 6, BRASSWORK);
+        box3(at.x + .6f * s, 0, at.z + .6f * c, .6f, .07f, .6f, PLANK);
+        for (int i = 0; i < 2; i++) // Boots, outside, in a pair
+            box3(at.x + .9f * s + (.6f + .22f * i) * c, 0, at.z + .9f * c - (.6f + .22f * i) * s, .09f, .26f, .14f, i ? 0x7a4a42 : 0x8a5648);
+    }
     int first = nv;
     float y = 2.1f;
     part(&q, (V){-1.1f, y, -.62f}, (V){-1.1f, y, -.5f}, .24f, .24f, 9, 0xffdf9a);

@@ -43,7 +43,9 @@ static void comeIn(int call, const char *outside, const char *inside) {
         fprintf(stderr, "%s: nearest is %s\n", s->name, sites[nearest(&g)].name);
     assert(nearest(&g) == callDoor(call));
     press(A);
-    assert(g.p.area == TOAST_ROOM + call - FIRST_VISIT && sawCall(&g.p, call) && valid(&g.p));
+    assert(g.p.area == callArea(call) && sawCall(&g.p, call) && valid(&g.p));
+    if (call >= FIRST_VISIT)
+        assert(g.p.area == TOAST_ROOM + call - FIRST_VISIT);
     pauseSteps(80);
     mark(inside);
 }
@@ -54,15 +56,26 @@ static void leaveBy(int call) {
     const Site *s = sites + callDoor(call);
     assert(g.p.area == callTown(call) && dist(g.p.x - s->x, g.p.z - s->z) < 2);
 }
-static void counter(int site, const char *frame) {
+static void atCounter(int site, const char *frame, int news) {
     travelTo(site);
     look(sites[site].x, sites[site].z + 1, .1f);
     assert(nearest(&g) == site);
     press(A);
+    // First local news and the sky. Brim has also used the stone.
+    for (int i = 0; i < news; i++) {
+        assert(g.page == TALK && journeyDone(&g.p) && *g.msg);
+        printf("%s   /   %s\n", sites[site].name, g.msg);
+        press(B);
+        assert(g.page == PLAY && nearest(&g) == site);
+        press(A);
+    }
     assert(g.page == SWEET_COUNTER);
     pauseSteps(10);
     if (frame)
         mark(frame);
+}
+static void counter(int site, const char *frame) {
+    atCounter(site, frame, 0);
     int gold = g.p.gold;
     press(A);
     assert(g.p.gold < gold && valid(&g.p));
@@ -149,6 +162,163 @@ static void emberDoors(void) {
     sayGoodbye();
     leaveBy(BUBBLE_HOUSE);
 }
+
+// Look through the traveler's eyes too. In a crowd of friends, a
+// dragon's wings can cover quite a bit of a shop window.
+static void closerLook(float x, float z, float pitch, const char *frame) {
+    assert(!g.opt.firstPerson);
+    viewSwitch();
+    assert(g.opt.firstPerson);
+    look(x, z, pitch);
+    pauseSteps(65);
+    mark(frame);
+    viewSwitch();
+    assert(!g.opt.firstPerson);
+}
+
+// Continue a disposable copy of the finished Odyssey. Buy improvements
+// at three doors, using only the traveler's own coins. Look back after
+// each visit from the same street, including after a reload.
+static void backTheShop(int call, int site, int trade, const char *before, const char *after) {
+    const Site *door = sites + callDoor(call);
+    const Counter *shop = counters + trade;
+    int gold = g.p.gold;
+    printf("Visiting %s at %d from %.2f %.2f with %d coins, stage %d\n",
+           shop->title, g.p.area, g.p.x, g.p.z, gold, tradeShare(&g.p, trade));
+    assert(!tradeShare(&g.p, trade));
+    assert(shopCall[trade] == call && door->area == g.p.area);
+    if (call == QUIET_KITCHEN) {
+        assert(KITCHEN_NEST < deepWallCount && nestDoor(deepWalls + KITCHEN_NEST) == callDoor(call));
+        const CryptWall *nest = deepWalls + KITCHEN_NEST;
+        float a = callFacing(call);
+        assert(dist(door->x - 3.75f * sinf(a) - nest->x, door->z - 3.75f * cosf(a) - nest->z) < .32f);
+    }
+    comeIn(call, before, shop->keeper);
+    atCounter(site, NULL, site == BRIM ? 3 : 2);
+    assert(g.household.trade == trade);
+    for (int i = 0; i < SWEETS; i++)
+        press(DOWN);
+    assert(g.row == SWEETS);
+    for (int n = 0; n < SHOP_PARTS; n++) {
+        Business plan = business(&g.p, FIRST_SHOP + trade);
+        assert(plan.known && plan.site == site && plan.cost == shop->parts[n].price && plan.steps == n);
+        press(A);
+        assert(g.household.sure && g.p.gold == gold && tradeShare(&g.p, trade) == n);
+        if (n == SHOP_PARTS - 1) {
+            press(B);
+            assert(g.page == SWEET_COUNTER && !g.household.sure && g.p.gold == gold && tradeShare(&g.p, trade) == n);
+            press(A);
+        }
+        press(A);
+        gold -= shop->parts[n].price;
+        assert(g.p.gold == gold && tradeShare(&g.p, trade) == n + 1);
+        assert(tradeRate(&g.p, trade) == shop->parts[n].rate && valid(&g.p));
+        assert(plan.more == tradeRate(&g.p, trade) - plan.rate);
+    }
+    press(B);
+    leaveBy(call);
+    resumeTrip();
+    assert(g.p.gold == gold && tradeShare(&g.p, trade) == SHOP_PARTS);
+    Business built = business(&g.p, FIRST_SHOP + trade);
+    assert(built.known && built.owned && !built.cost && built.steps == built.all && built.rate == tradeRate(&g.p, trade));
+    float a = callFacing(call);
+    trailTo(door->x + 2.2f * sinf(a), door->z + 2.2f * cosf(a));
+    look(door->x, door->z, -.12f);
+    pauseSteps(60);
+    mark(after);
+    if (call == QUIET_KITCHEN) {
+        closerLook(8.85f, -9.8f, .239f, "supperTime");
+        trailTo(6.95f, -9.4f);
+        closerLook(8.7f, -9.96f, .554f, "threeNewts");
+    } else if (call == UPSIDE_BAKERY)
+        closerLook(6.65f, 22.63f, -.07f, "catchIt");
+    else
+        closerLook(57, -568, .096f, "noSeconds");
+}
+
+void shopWindows(void) {
+    Save back;
+    assert(load(0, &back) == SLOT_READY && back.area == SNUG && valid(&back));
+    leaveBreakfast(&back);
+    trailTo(-9, -22.6f);
+    look(-10, -18.6f, .053f);
+    use(AMBER_WAGON);
+    assert(g.page == WAYBILL);
+    int till = g.p.till;
+    assert(till >= DAY_TICKS);
+    press(A);
+    int purse = back.gold + till / DAY_TICKS;
+    assert(g.p.till == till % DAY_TICKS && g.p.gold == purse);
+    printf("Caravan %d coins, purse %d to %d.\n", till / DAY_TICKS, back.gold, purse);
+    press(A);
+    assert(g.p.gold == purse);
+    press(B);
+    ringFor(MAP_HUSHWATER);
+    backTheShop(QUIET_KITCHEN, NIBBLE, QUIET_TRADE, "supper", "lowQueue");
+    trailTo(-6.3f, -4.7f);
+    look(-10.7f, -8, .12f);
+    pauseSteps(54);
+    mark("quietCorner");
+    closerLook(-9.72f, -7.3f, .13f, "sleepHere");
+    trailTo(-7.45f, -6.25f);
+    look(-9.3f, -4.9f, -.075f);
+    pauseSteps(60);
+    mark("pillow");
+    trailTo(-8.1f, -4.85f);
+    look(-10.1f, -7, .08f);
+    pauseSteps(54);
+    mark("guestBed");
+    ringFor(MAP_BELLBOUGH);
+    backTheShop(UPSIDE_BAKERY, MADDER, BAKERY_TRADE, "morningLoaf", "bunsDown");
+    ringFor(MAP_VALE);
+    assert(g.p.shore == back.shore && back.shore);
+    crossSaltPass();
+    assert(g.p.shore == back.shore);
+    followLane("lamp_steps", 6, 9);
+    backTheShop(SECOND_BOWL, BRIM, BOWL_TRADE, "firstBowl", "stillWaiting");
+    trailTo(53.3f, -571.9f);
+    look(57, -567.9f, .016f);
+    pauseSteps(66);
+    mark("seatForThree");
+    trailTo(54.6f, -568.6f);
+    look(57, -566, .068f);
+    pauseSteps(80);
+    mark("roomForAnother");
+    trailTo(55.3f, -568.2f);
+    look(57, -566.4f, .14f);
+    pauseSteps(80);
+    mark("closer");
+    trailTo(54, -558);
+    look(60, -558, .12f);
+    pauseSteps(54);
+    mark("alongShore");
+    closerLook(60, -558, .02f, "fishRack");
+    trailTo(56, -558);
+    look(60, -558, .18f);
+    pauseSteps(54);
+    mark("nearShore");
+    trailTo(55.9f, -560.35f);
+    look(58, -557.7f, .146f);
+    pauseSteps(74);
+    mark("fishWall");
+    trailTo(60.5f, -617);
+    look(55, -617, .12f);
+    pauseSteps(54);
+    mark("byTheRope");
+    closerLook(55, -617, .02f, "netRack");
+    trailTo(58.7f, -617);
+    look(55, -617, .19f);
+    pauseSteps(54);
+    mark("onTheRope");
+    trailTo(58.45f, -615.15f);
+    look(57, -617.35f, .16f);
+    pauseSteps(74);
+    mark("corkLine");
+    assert(tradeShare(&g.p, QUIET_TRADE) == SHOP_PARTS && tradeShare(&g.p, BAKERY_TRADE) == SHOP_PARTS);
+    assert(!shopShare(&g.p) && !tradeShare(&g.p, TOAST_TRADE) && !tradeShare(&g.p, COCOA_TRADE));
+    printf("PASS supper, buns and chowder. %d spent with three partners.\n", purse - g.p.gold);
+}
+
 static void hushDoors(void) {
     comeIn(QUIET_KITCHEN, "quietDoor", "midnightKitchen");
     counter(NIBBLE, "nibble");

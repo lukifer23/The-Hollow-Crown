@@ -344,8 +344,8 @@ void glassCoast(void) {
     limb((V){4.08f, 1.49f, 19.05f}, (V){4.14f, 1.52f, 19.18f}, .18f, .18f, 9, 0xf2c86a);
     farCity();
 }
-static void gull(V at, float yaw, float t, bool sitting) {
-    Stand q = {at, sinf(yaw), cosf(yaw), 1, 1};
+void coastGull(V at, float yaw, float t, float scale, bool sitting) {
+    Stand q = {at, sinf(yaw), cosf(yaw), scale, 1};
     float nod = .03f * sinf(t * 1.7f), high = sitting ? 0 : .16f;
     if (!sitting)
         for (int k = -1; k <= 1; k += 2)
@@ -521,7 +521,7 @@ void coastScene(const Game *g) {
     if (inView(14.4f, -11.6f, 1)) {
         float fuss = g->gullWait > 150 ? sinf((g->gullWait - 150) * .2f) * .3f : 0;
         contact(GLASS_COAST, 14.4f, -11.6f, .5f, .5f, 130);
-        gull((V){14.4f, .3f + fabsf(fuss) * .4f, -11.6f}, turn + (k & PIECE_WING ? .5f : 1.1f) * sinf(t * .4f) + fuss, t, true);
+        coastGull((V){14.4f, .3f + fabsf(fuss) * .4f, -11.6f}, turn + (k & PIECE_WING ? .5f : 1.1f) * sinf(t * .4f) + fuss, t, 1, true);
         if (k & PIECE_WING)
             taper(15, .3f, -11.3f, .06f, .05f, .14f, 7, 0xdfe8d0);
     }

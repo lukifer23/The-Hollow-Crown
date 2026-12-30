@@ -51,20 +51,59 @@ static void doors(void) {
     for (int i = 0; i < COUNT(pair); i++)
         printf("%d\t%d\t%d\t%s\t-1\t-1\n", n++, pair[i].enter, pair[i].leave, pair[i].kind);
 
-    // Only built structures with shared source and renderer coordinates.
+    // Structures with shared world coordinates. A second view of the upside-down
+    // houses from below still shows the same homes.
     // The upper floors in the March are above the water, not extra rooms.
-    puts("#buildings\tid\tarea\trow\tx\tz\thalf_width\thalf_depth\tuse");
+    puts("#buildings\tid\tarea\trow\tx\tz\thalf_width\thalf_depth\tshape\tuse");
     n = 0;
     for (int i = 0; i < nhouses; i++) {
         House h = houses[i];
-        printf("%d\t%d\t%d\t%.3f\t%.3f\t%.3f\t%.3f\tstreet\n", n++, FIELD, i, h.x, h.z, h.w, h.d);
+        printf("%d\t%d\t%d\t%.3f\t%.3f\t%.3f\t%.3f\tbox\tstreet\n", n++, FIELD, i, h.x, h.z, h.w, h.d);
     }
     for (int i = 0; i < nMarchHouses; i++) {
         House h = marchHouses[i];
-        printf("%d\t%d\t%d\t%.3f\t%.3f\t%.3f\t%.3f\tsubmerged\n", n++, MARCH, i, h.x, h.z, h.w, h.d);
+        printf("%d\t%d\t%d\t%.3f\t%.3f\t%.3f\t%.3f\tbox\tsubmerged\n", n++, MARCH, i, h.x, h.z, h.w, h.d);
     }
     for (int i = 0; i < LAKE_HOUSES; i++)
-        printf("%d\t%d\t%d\t%.3f\t%.3f\t2.900\t2.900\tlake\n", n++, OSIER_TOWN, i, lakeHouses[i].x, lakeHouses[i].z);
+        printf("%d\t%d\t%d\t%.3f\t%.3f\t2.900\t2.900\tbox\tlake\n", n++, OSIER_TOWN, i, lakeHouses[i].x, lakeHouses[i].z);
+    for (int i = 0; i < nTideHouses; i++) {
+        const TideHouse *h = tideHouses + i;
+        printf("%d\t%d\t%d\t%.3f\t%.3f\t%.3f\t%.3f\tbox\t%s\n", n++, FIELD, i, h->x, h->z, h->w, h->d,
+               saltDoor(h) >= 0 ? "quay" : tideFront(h) > 0 ? "nets" : "fish");
+    }
+    for (int i = 0; i < deepWallCount; i++) {
+        const CryptWall *h = deepWalls + i;
+        printf("%d\t%d\t%d\t%.3f\t%.3f\t%.3f\t%.3f\tdome\t%s\n", n++, UNDERDEEP, i, h->x, h->z, h->wide, h->deep,
+               nestDoor(h) >= 0 ? "nest" : "bed");
+    }
+    for (int i = 0; i < TOP_HOUSES; i++) {
+        const TopThing *h = topHouses + i;
+        printf("%d\t%d\t%d\t%.3f\t%.3f\t%.3f\t%.3f\tround\ttopsy\n", n++, TOPSIDE, i, h->x, h->z, h->r, h->r);
+    }
+}
+
+static void roadside(void) {
+    puts("#waymarks\tid\tkind\tx\tz\tname\treading\tpointer");
+    for (int i = 0; i < NMARKS; i++) {
+        const Waymark *m = waymarks + i;
+        printf("%d\t%d\t%.3f\t%.3f\t%s\t%s\t%s\n", i, m->kind, m->x, m->z,
+               label(m->name), label(m->line), label(destinations[i + 1].name));
+    }
+    puts("#signs\tid\tkey\tname\tx\tz\tarms");
+    for (int i = 0; i < nsigns; i++) {
+        const Sign *s = signs + i;
+        printf("%d\t%d\t%s\t%.3f\t%.3f\t%d\n", i, s->key, label(s->name), s->x, s->z, s->count);
+    }
+    puts("#fingers\tsign\trow\tmark\tcarving\tclue\tpoints");
+    for (int i = 0; i < nsigns; i++) {
+        const Sign *s = signs + i;
+        for (int k = 0; k < s->count; k++) {
+            const Finger *f = s->hands + k;
+            assert(f->destination >= SIGN_BELL && f->destination < NMARKS);
+            const Destination *v = destinations + 1 + f->destination;
+            printf("%d\t%d\t%d\t%s\t%s\t%d\n", i, k, f->destination, label(v->carving), label(v->clue), f->count);
+        }
+    }
 }
 
 // Static foot clearance. Compare like centers, including blocked
@@ -392,6 +431,7 @@ static void presentation(void) {
 int main(void) {
     world();
     geography();
+    roadside();
     doors();
     floors();
     life();
