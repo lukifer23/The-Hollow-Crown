@@ -1,5 +1,6 @@
 #include "conversations.h"
 #include "pilot.h"
+#include "room.h"
 #include <string.h>
 
 // Talla's plans. Somebody with a new cottage and sixty-one coins buys the paint,
@@ -305,7 +306,129 @@ static void fullPots(void) {
     }
     puts("PASS four mature plants, full pack and purse, retry, reload and a new morning");
 }
+// Iris's basket, away from a good day. Whose pantry it is, a full shelf, the
+// last coin, a change of mind, a closed ledger and nothing to sell on.
+static Save funded(void) {
+    Save p = settled;
+    p.area = HOME;
+    p.z = -1.5f;
+    p.amber = amberHousehold();
+    p.partnership = RUNS;
+    p.gold = 40;
+    p.till = 40 * DAY_TICKS + 17; // Seventeen ticks into the next coin
+    assert(valid(&p));
+    return p;
+}
+static void order(Game *t, const Save *p, int run, int count, bool wagon) {
+    resume(t, *p);
+    openPantry(t);
+    pantryInput(t, (Cmd){.hit = SHOT});
+    assert(t->hamper.count == 1 && !t->hamper.confirm && !t->hamper.wagon);
+    while (t->hamper.run != run)
+        pantryInput(t, (Cmd){.hit = DOWN});
+    while (t->hamper.count != count)
+        pantryInput(t, (Cmd){.hit = LEFT});
+    if (wagon)
+        pantryInput(t, (Cmd){.hit = X});
+    assert(t->hamper.wagon == wagon);
+}
+static void sameGoods(const Save *a, const Save *b) {
+    assert(a->gold == b->gold && a->till == b->till && a->stored == b->stored && a->storedHoney == b->storedHoney &&
+           a->storedCordial == b->storedCordial && a->storedFish == b->storedFish && a->storedHerbs == b->storedHerbs &&
+           a->storedGlass == b->storedGlass && a->travels[LEDGER_EARNED] == b->travels[LEDGER_EARNED] &&
+           a->travels[LEDGER_SPENT] == b->travels[LEDGER_SPENT]);
+}
+static void groceries(void) {
+    static Game t;
+    const Save home = funded();
+    init(&t);
+    for (int k = 0; k < 4; k++) { // No deed, no route, the wrong house, no wagon at all
+        Save p = home;
+        if (k == 0)
+            p.flags &= ~DEED;
+        else if (k == 1)
+            p.partnership = p.till = 0;
+        else if (k == 2)
+            p.area = BIG_ROOM;
+        else
+            p.amber = p.partnership = p.till = 0;
+        assert(!servesCottage(&p));
+        resume(&t, p);
+        openPantry(&t);
+        pantryInput(&t, (Cmd){.hit = SHOT});
+        assert(!t.hamper.count);
+    }
+    for (int run = 0; run < RUNS; run++)
+        for (int wagon = 0; wagon < 2; wagon++)
+            for (int count = 1; count <= HAMPER_LIMIT; count++) {
+                Save p = home;
+                order(&t, &p, run, count, wagon);
+                HamperPrice b = basketPrice(&t);
+                assert(b.item == runs[run].offer.item && b.cost == count * unitCost(&p, run) + DROP_FEE);
+                // One coin short, then exactly enough. The other account is never asked.
+                for (int spare = -1; spare <= 0; spare++) {
+                    p.gold = wagon ? 0 : b.cost + spare;
+                    p.till = wagon ? (b.cost + spare) * DAY_TICKS + 17 : 0;
+                    if (p.till > tillLimit(&p) * DAY_TICKS)
+                        continue;
+                    order(&t, &p, run, count, wagon);
+                    pantryInput(&t, (Cmd){.hit = A});
+                    assert(t.hamper.confirm == !spare && !t.save);
+                    pantryInput(&t, (Cmd){.hit = B}); // Not today
+                    assert(!t.hamper.confirm && !t.save);
+                    sameGoods(&t.p, &p);
+                    if (spare)
+                        continue;
+                    order(&t, &p, run, count, wagon);
+                    pantryInput(&t, (Cmd){.hit = A});
+                    pantryInput(&t, (Cmd){.hit = A});
+                    assert(t.save == 1 && !t.hamper.count && inPantry(&t.p, b.item) == inPantry(&p, b.item) + count);
+                    assert(!t.p.gold && t.p.till == (wagon ? 17 : 0) && stock(&t.p, b.item) == stock(&p, b.item) && valid(&t.p));
+                    Save back;
+                    assert(writeSave(2, &t.p) && load(2, &back) == SLOT_READY);
+                    sameGoods(&t.p, &back);
+                }
+                // No stall gives you back what the basket cost
+                for (int k = 0; k < stalls[SELL].count; k++)
+                    if (stalls[SELL].deals[k].item == b.item)
+                        assert(count * stalls[SELL].deals[k].coins < b.cost);
+            }
+    // Ninety-nine to a shelf, and nothing's charged for the hundredth
+    for (int count = 1; count <= HAMPER_LIMIT; count++) {
+        Save p = home;
+        p.gold = 500;
+        p.storedHoney = 99 - count;
+        order(&t, &p, 1, count, false);
+        assert(basketPrice(&t).item == COMB && !basketPrice(&t).problem);
+        p.storedHoney++;
+        order(&t, &p, 1, count, false);
+        pantryInput(&t, (Cmd){.hit = A});
+        assert(strstr(basketPrice(&t).problem, "room") && !t.hamper.confirm && !t.save && t.notice);
+        sameGoods(&t.p, &p);
+    }
+    // The bill's read again at the last moment
+    Save p = home;
+    order(&t, &p, 0, 1, false);
+    pantryInput(&t, (Cmd){.hit = A});
+    t.p.gold = 0;
+    pantryInput(&t, (Cmd){.hit = A});
+    assert(!t.hamper.confirm && !t.save && t.p.stored == p.stored && !t.p.gold);
+    // Nothing's written in a ledger that isn't open, and both sides if it is
+    for (int open = 0; open < 2; open++) {
+        p = home;
+        if (open)
+            p.travels[LEDGER_SINCE] = 1;
+        order(&t, &p, 0, 1, true);
+        int cost = basketPrice(&t).cost;
+        pantryInput(&t, (Cmd){.hit = A});
+        pantryInput(&t, (Cmd){.hit = A});
+        assert(t.save && t.p.gold == p.gold && t.p.till == p.till - cost * DAY_TICKS);
+        assert(t.p.travels[LEDGER_EARNED] == (open ? cost : 0) && t.p.travels[LEDGER_SPENT] == (open ? cost : 0));
+    }
+    puts("PASS five lines, both accounts, the last coin, a full shelf, a change of mind and both sides of the ledger");
+}
 void hillsideChecks(void) {
+    groceries();
     harvestAgain();
     loftHooks();
     fullPots();

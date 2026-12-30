@@ -258,7 +258,7 @@ static void wheelWrites(const CardIssue expected[]) {
 
 static void kitchenWrites(const CardIssue expected[]) {
     static Game cook;
-    for (int op = 0; op < 4; op++) {
+    for (int op = 0; op < 6; op++) { // The last two are Iris's, one from each account
         Save before = {.area = BIG_ROOM, .hp = 75, .xp = 900, .z = 1, .gold = 123,
                        .flags = HATCH | BOSS | PAID | DEED, .puzzle = 3, .pets = SAW_BIG_ROOM,
                        .herbs = 1, .storedHerbs = 1, .storedHoney = 1, .pot = KNOWS_DISH << STAR_JAM};
@@ -267,12 +267,30 @@ static void kitchenWrites(const CardIssue expected[]) {
             before.storedHerbs = 98;
             before.herbs = 3;
         }
+        if (op > 3) {
+            before.area = HOME;
+            before.amber = MET_HOBB | SAW_FAIR | FAIR_SPAN | MET_IRIS | COAXED | LED_ACROSS | IN_YARD |
+                           AMBER_RETURN | (33u << WEST_LOAD) | (22u << EAST_LOAD);
+            before.partnership = RUNS;
+            before.till = 40 * DAY_TICKS + 17;
+            before.travels[LEDGER_SINCE] = 1;
+        }
         for (int i = FULL; i <= DIRECTORY_SYNC; ++i) {
             assert(valid(&before) && writeSave(2, &before));
             init(&cook);
             cook.slot = 2;
             resume(&cook, before);
-            if (op == 3) {
+            if (op > 3) {
+                openPantry(&cook);
+                pantryInput(&cook, (Cmd){.hit = SHOT});
+                pantryInput(&cook, (Cmd){.hit = DOWN});
+                if (op == 5)
+                    pantryInput(&cook, (Cmd){.hit = X});
+                pantryInput(&cook, (Cmd){.hit = A});
+                pantryInput(&cook, (Cmd){.hit = A});
+                assert(cook.p.storedHoney == 2 && (op == 5 ? cook.p.till < before.till && cook.p.gold == before.gold
+                                                          : cook.p.gold < before.gold && cook.p.till == before.till));
+            } else if (op == 3) {
                 openPantry(&cook);
                 while (goods[cook.row].id != STARBLOOM)
                     pantryInput(&cook, (Cmd){.hit = DOWN});
@@ -308,18 +326,20 @@ static void kitchenWrites(const CardIssue expected[]) {
                 }
                 Save disk;
                 assert(load(2, &disk) == SLOT_READY);
-                bool newer = disk.herbs == after.herbs;
+                bool newer = disk.herbs == after.herbs && disk.storedHoney == after.storedHoney;
                 if (retry || i != DIRECTORY_SYNC)
                     assert(newer == (retry != 0));
                 const Save *s = newer ? &after : &before;
                 assert(disk.herbs == s->herbs && disk.storedHerbs == s->storedHerbs &&
-                       disk.storedHoney == s->storedHoney && disk.honey == s->honey &&
+                       disk.storedHoney == s->storedHoney && disk.honey == s->honey && disk.till == s->till &&
+                       disk.travels[LEDGER_EARNED] == s->travels[LEDGER_EARNED] &&
+                       disk.travels[LEDGER_SPENT] == s->travels[LEDGER_SPENT] &&
                        disk.pot == s->pot && disk.tea == s->tea && disk.hp == s->hp &&
                        disk.gold == s->gold && disk.xp == s->xp);
             }
         }
     }
-    puts("PASS pantry, star jam, order and tea across 28 failed writes, reloads and retries");
+    puts("PASS pantry, star jam, order, tea and two baskets across 42 failed writes, reloads and retries");
 }
 // The candles move between shelves. Neither a paid ingredient nor a
 // displaced jug can be lost independently of a successful placement.
