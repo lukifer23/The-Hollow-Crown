@@ -17,5 +17,6 @@ int fieldStyleFor(int skill);
 const char *styleGear(const Save *p, int style);
 bool styleReady(const Save *p, int style);
 bool fieldContact(const Game *g, int foe);
+float rollStamina(const Game *g);
 bool keepLight(const Game *g);
 bool keepRoots(const Game *g);

@@ -63,7 +63,7 @@ static void reachFor(Game *g, int at) {
 bool canHook(const GreenWater *d) {
     return d->z > 5.616f && d->z < 10.451f && d->depth > 5.45f && fabsf(d->x) < 3.28f;
 }
-void greenSwim(Game *g, Cmd c) {
+static void steer(Game *g, Cmd c) {
     GreenWater *d = &g->green;
     int near = nearDiveGoal(d);
     if (d->hold > 0)
@@ -140,4 +140,15 @@ void greenSwim(Game *g, Cmd c) {
         fmodf(d->kick + .026f + dist(d->side, d->swim) * .026f + fabsf(d->sink) * .013f, 2 * PI);
     if (near < 0 && nearDiveGoal(d) >= 0)
         g->sound = TONE_HIGH;
+}
+
+void greenSwim(Game *g, Cmd c) {
+    steer(g, c);
+    GreenWater *d = &g->green;
+    // The hook stops all three velocities at once. Bring the shoulders
+    // round over several ticks without delaying the hook or the landing.
+    float speed = d->turn ? 1 : clamp(dist(d->side, d->swim) * .261f, 0, 1);
+    float dive = .83f * speed + .131f * d->sink;
+    d->pitch += clamp((dive - d->pitch) * .195f, -.067f, .067f);
+    d->pull = clamp(d->pull + (d->turn ? .09375f : -.078125f), 0, 1);
 }

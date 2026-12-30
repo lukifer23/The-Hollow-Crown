@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [Under the arch](gallery/under-the-arch.md) | A spark in flight, six answers to a swing and two swims to the actors’ stair. |
 | [A traveler comes back](gallery/growth.md) | Finding the right slot, better skills, flower nectar and the woman who kept the key. |
 | [A way back in](gallery/wayback.md) | The cottage door, an early block, both prize keepers and news after the bell. |
 | [A walk to the bell](gallery/firstwalk.md) | A blue flower, a lesson in light and a hound at the ford. |

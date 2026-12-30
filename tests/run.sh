@@ -98,9 +98,12 @@ one() {
         name=branch-${name%%:*}
     fi
     mkdir "$dir/$name" || return 1
-    runJourneyCase "$1" "$dir/$name.log" "${@:2}" "$dir/$name" "$name"
+    runJourneyCase "$1" "$dir/$name.log" "${@:2}" "$dir/$name" "$name" || return 1
+    if [[ $name == odyssey ]]; then
+        earnedReturns "$dir/$name" "${@:2}"
+    fi
 }
-export -f one runJourneyCase
+export -f one runJourneyCase earnedReturns
 export dir shared
 # Independent banks share the worker limit. Avoid a long, single-core
 # tail on ARM and sanitizers. Single-worker diagnostics retain their

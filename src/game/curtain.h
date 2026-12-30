@@ -67,6 +67,8 @@ float greenCurrent(float z, float depth);
 typedef struct {
     int mode, row, age, time, previous, chosen, turn, message, hold;
     float x, z, depth, side, swim, sink, face, kick;
+    // Presentation only. Both freeze while considering the return to the surface.
+    float pitch, pull;
 } GreenWater;
 bool canHook(const GreenWater *d);
 

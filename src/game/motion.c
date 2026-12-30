@@ -742,6 +742,18 @@ static void jump(Game *g, Cmd c, bool vault) {
     }
 }
 
+// The meter and the press must agree, including the free landing.
+float rollStamina(const Game *g) {
+    const Save *p = &g->p;
+    float rollCost = p->outfit == STORMWEAVE ? 18.f : 25.f;
+    if (keepsake(p, RATTLEBRIAR))
+        rollCost *= 2 / 3.f;
+    rollCost *= dodgeEase(p) * (fedOn(p, HUSH_PIE) ? .67f : 1);
+    if (g->fight.glide && styleReady(p, GLASS_WALKER) && !p->riding)
+        rollCost = 0;
+    return rollCost;
+}
+
 void travel(Game *g, Cmd c) {
     Save *p = &g->p;
     Locomotion *m = &g->gait;
@@ -753,12 +765,7 @@ void travel(Game *g, Cmd c) {
     } else
         x = z = 0;
     magnitude = fminf(magnitude, 1);
-    float rollCost = p->outfit == STORMWEAVE ? 18.f : 25.f;
-    if (keepsake(p, RATTLEBRIAR))
-        rollCost *= 2 / 3.f;
-    rollCost *= dodgeEase(p) * (fedOn(p, HUSH_PIE) ? .67f : 1);
-    if (g->fight.glide && styleReady(p, GLASS_WALKER) && !p->riding)
-        rollCost = 0;
+    float rollCost = rollStamina(g);
     // A press during a quick cut waits for the edge to pass, however early it
     // came. The long techniques only remember a late one.
     if (m->queueDodge && !(g->attack && forms[g->fight.action.form].duration <= 30))

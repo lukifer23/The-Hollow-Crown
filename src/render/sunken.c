@@ -117,7 +117,7 @@ static void diver(const Game *g, V p) {
     const GreenWater *u = &g->green;
     Color jacket = coats[g->p.coat];
     float face = u->face, m = u->turn ? 1 : clamp(dist(u->side, u->swim) * .261f, 0, 1);
-    float f = u->kick, bend = .211f + .83f * m + .079f * sinf(f) + .131f * u->sink;
+    float f = u->kick, bend = .211f + u->pitch + .079f * sinf(f);
     float w = cosf(bend), h = sinf(bend);
 #define D(x, y, z) rotate(p, face, (x), (y) * w - (z) * h, (z) * w + (y) * h)
     V collar = D(0, .228f, 0), waist = D(0, -.207f, 0);
@@ -131,22 +131,35 @@ static void diver(const Game *g, V p) {
         float stroke = s * sinf(f), flutter = s * cosf(f);
         V shoulder = D(.237f * s, .136f, 0), elbow = D(.394f * s, .029f + .13f * stroke, .154f);
         V hand = D(.519f * s, .101f + .174f * stroke, .253f + .116f * flutter);
-        if (u->turn) {
-            elbow = D(.417f * s, .321f, .192f);
-            hand = D(.123f * s, .52f, .483f);
+        if (u->pull > 0) {
+            // Reach past the other fist, take the weight, draw back.
+            // Both hands stay clear of the hood on the way out.
+            float k = u->pull * u->pull * (3 - 2 * u->pull);
+            float reach = s * sinf(2 * f), sweep = s * cosf(2 * f);
+            V arm = D((.435f - .056f * reach) * s, .255f + .114f * reach,
+                      .187f + .036f * sweep);
+            V grip = D((.164f + .048f * sweep) * s, .42f + .16f * reach, .418f + .057f * sweep);
+            elbow = addV(scaleV(elbow, 1 - k), scaleV(arm, k));
+            hand = addV(scaleV(hand, 1 - k), scaleV(grip, k));
         }
         limb(shoulder, elbow, .109f, .092f, 7, jacket);
         limb(elbow, hand, .094f, .083f, 7, SAFFRON);
         ball(hand, .082f, CHESTNUT);
-        V thigh = D(.123f * s, -.192f, 0), knee = D(.169f * s, -.512f, .141f * stroke);
-        V heel = D(.181f * s, -.784f + .058f * flutter, -.114f + .261f * stroke);
+        // Bend at the joints. The shin trails the thigh, the fin trails
+        // the ankle. Each segment keeps its length through a kick.
+        float hip = .414f * stroke, shin = hip - .362f - .236f * flutter;
+        float fin = .58f + .271f * stroke - .316f * flutter;
+        float ky = -.192f - .327f * cosf(hip), kz = .327f * sinf(hip);
+        float ay = ky - .291f * cosf(shin), az = kz + .291f * sinf(shin);
+        float dy = cosf(fin), dz = sinf(fin);
+        V thigh = D(.123f * s, -.192f, 0), knee = D(.169f * s, ky, kz);
+        V heel = D(.181f * s, ay, az);
         limb(thigh, knee, .113f, .087f, 7, GREEN_INK);
         limb(knee, heel, .098f, .071f, 6, RUBBER);
-        limb(heel, D(.19f * s, -.866f + .058f * flutter, -.112f + .267f * stroke), .079f, .091f, 5,
-             SAFFRON);
-        V end = D(.221f * s, -1.031f + .061f * flutter, .037f + .304f * stroke);
+        limb(heel, D(.19f * s, ay - .082f * dy, az + .082f * dz), .079f, .091f, 5, SAFFRON);
+        V end = D(.221f * s, ay - .293f * dy, az + .293f * dz);
         limb(heel, end, .067f, .115f, 4, COPPER);
-        V lip = D(.229f * s, -1.074f + .063f * flutter, .07f + .311f * stroke);
+        V lip = D(.229f * s, ay - .347f * dy, az + .347f * dz);
         limb(end, lip, .116f, .124f, 4, BULLION);
         if (u->turn)
             linkBeam(hand, (V){0, SKIN - 7.3f, 12.48f}, .014f, .01f, 4, CITRON);

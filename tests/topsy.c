@@ -268,9 +268,12 @@ void topsyChecks(void) {
         assert(!solid(TOPSIDE, g.p.x, g.p.z, .3f) && (!g.topsy.dark || !candlesLit(&g)));
         if (g.page != PLAY)
             press(B);
-        else if (g.p.hp < 55 && g.p.tea)
-            press(R);
-        else if (e->wind && e->wind < 10 && g.energy > 20 && dist(e->x - g.p.x, e->z - g.p.z) < 5)
+        else if (g.p.hp < 55 && g.p.tea) {
+            int cups = g.p.tea;
+            assert(quickItem(&g.p) == SUN_TEA);
+            press(DOWN);
+            assert(g.p.tea == cups - 1);
+        } else if (e->wind && e->wind < 10 && g.energy > 20 && dist(e->x - g.p.x, e->z - g.p.z) < 5)
             headFor(g.p.x - (e->x - g.p.x), g.p.z - (e->z - g.p.z), .1f, B);
         else if (wick >= 0)
             headFor(g.enemy[wick].x, g.enemy[wick].z, 1.3f, n % 6 == 0 ? X : 0);

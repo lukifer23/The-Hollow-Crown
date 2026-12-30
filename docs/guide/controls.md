@@ -106,6 +106,8 @@ A few steps up the road, a man in a blue hat is standing underneath a bell. Ask 
 
 Look for a little gold **!** with a point on it. A foe outside your view is getting ready to attack or already on the move. A low flag can mean trouble behind you. A flag on the right means look right. There may be more than one foe on that side. Keep watching the ground and listen to the rhythm of the fight. [Look at two close calls](../gallery/whorl.md#beyond-the-nursery).
 
+An arrow or spark can still be coming even after the archer or wisp falls. [See the warning](../gallery/under-the-arch.md#mind-your-back) and move out of its path. **B   Low stamina** means you need a breath before the next roll. You can still walk. **Cuff rests** tells you when the cuff can help again. You can still raise your shield if your guard holds.
+
 When a blow costs you health, a pale line on the heart bar shows how much you lost. Turn on **Steady camera** to keep the line without the flash. At the ford try **B** to dodge. When the keeper sends a wave along the ground, jump with **Y**.
 
 ## A sword, a bow and a spark

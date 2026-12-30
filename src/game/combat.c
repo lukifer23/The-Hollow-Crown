@@ -421,7 +421,7 @@ void hurt(Game *g, int n, bool wave) {
             g->shield = 0;
             g->sound = WOOD_LOW;
             impact(g, g->p.x, g->p.z, 1.2f, 0xff8a5c, 3);
-            note(g, "Guard broken!   B   Step away");
+            note(g, "Guard broken!   Move clear");
         }
         // An early block costs health and stamina. It never stuns,
         // restores mana or fires the return spring like a perfect guard.

@@ -911,6 +911,47 @@ static void aroundTheLens(void) {
     assert(!threatEdges(&g));
     g.p.z += .1f;
     assert(threatEdges(&g) == RISK_BELOW);
+
+    // The wisp can finish its wind-up, even fall, while the sparks
+    // are traveling. The flying threat still needs a visible direction.
+    g.enemy[id].wind = 0;
+    assert(!threatEdges(&g));
+    fire(&g, id, 0, g.p.x, g.p.z + 3, PI, 8, 9);
+    Missile *bolt = g.fight.shots;
+    assert(bolt->left > 0 && bolt->owner == id);
+    assert(threatEdges(&g) == RISK_BELOW);
+    g.enemy[id].hp = 0;
+    assert(threatEdges(&g) == RISK_BELOW);
+    g.p.z = CRYPT_LINE;
+    assert(!threatEdges(&g));
+    g.p.z += .1f;
+    yaw = 0;
+    assert(!threatEdges(&g)); // On-screen projectile.
+    yaw = PI;
+    bolt->owner = -1;
+    assert(!threatEdges(&g)); // Including a returned enemy shot.
+    bolt->owner = id;
+    bolt->dz = 1;
+    assert(!threatEdges(&g)); // Departing.
+    bolt->dz = -1;
+    bolt->left = 1;
+    assert(!threatEdges(&g)); // Not enough reach.
+    bolt->left = 8;
+    bolt->x = g.p.x + 3;
+    assert(!threatEdges(&g)); // Passing far to one side.
+    bolt->x = g.p.x;
+    // Keep the second spark inside the near pillars.
+    fire(&g, id, 0, g.p.x + 1, g.p.z, -PI / 2, 8, 9);
+    assert(missileLine(CRYPT, g.fight.shots[1].x, g.fight.shots[1].z, g.p.x, g.p.z));
+    assert(threatEdges(&g) == (RISK_LEFT | RISK_BELOW));
+    g.fight.shots[1].left = 0;
+    bolt->x = eye.x = g.p.x = -7.1f;
+    bolt->z = -11.54f;
+    bolt->dz = 1;
+    eye.z = g.p.z = -8.46f;
+    yaw = 0;
+    assert(!threatEdges(&g)); // Pillar.
+    puts("PASS flying sparks after release, reflection, cover, expiry, two sides and the refuge");
     eye = from;
     yaw = turn;
     pitch = slope;

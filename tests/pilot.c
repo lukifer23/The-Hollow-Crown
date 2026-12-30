@@ -1,3 +1,4 @@
+#include "duels.h"
 #include "pilot.h"
 #include "fieldcraft.h"
 #include "roster.h"
@@ -95,6 +96,7 @@ static void readAloud(void) {
 // comparison when the driver chooses Continue. Never compare different slots.
 static Save observed;
 static bool continuing;
+static bool ledgerRecorded;
 static void difference(FILE *stream, const char *group, int id, int a, int b) {
     if (a == b)
         return;
@@ -192,7 +194,9 @@ static void belongings(FILE *stream, const Save *a, const Save *b) {
         difference(stream, "furniture", i, a->room.item[i], b->room.item[i]);
 }
 void continueTrip(const Save *expected) {
-    continuing = true;
+    // A recording can begin at Continue with an earned save. There
+    // is no prior ledger to diff against until its first full snapshot.
+    continuing = !visits || ledgerRecorded;
     press(A);
     continuing = false;
     assert(g.page == PLAY && g.p.area == expected->area && valid(&g.p));
@@ -247,6 +251,7 @@ static void storyPages(FILE *out, bool beginning) {
             memcpy(prior[q], key, n + 1);
         }
     }
+    ledgerRecorded = true;
 }
 static void observe(Position start, Cmd c, bool close) {
     Position end = position();
@@ -333,6 +338,8 @@ void cmd(Cmd c) {
         pickedByPlayer = &site;
     }
     step(&g, c);
+    if (watchingDuel)
+        watchDuel(&g);
     if (visits) {
         observe(start, c, false);
         readAloud();
@@ -443,6 +450,7 @@ bool startRecording(const char *filename) {
         spoken = fopen("spoken.tsv", "a");
         if (!visits || !spoken)
             return false;
+        ledgerRecorded = false;
         previousMode = -1;
         observed = g.p;
         last = tick; // The second half of Adventure appends after a reboot.

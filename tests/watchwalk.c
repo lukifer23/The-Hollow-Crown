@@ -190,18 +190,22 @@ static void bellNote(bool read) {
 // After the final story this traveler has Tuck's spell, both rail
 // marks and no plummet. Go back for both tools left in the vault.
 // Return to Hearthvale without claiming a single chest or fighting for it.
-void distantBell(void) {
-    assert(g.p.area == FIELD && (g.p.deep & KNOWS_GLOW) && !(g.p.deep & READ_UNLIT) &&
-           !(g.p.palace & PLUMMET) && !(g.p.watchfire & BELL_KEPT));
-    mark("oneMoreVisit");
-    unsigned terms = g.p.palace, before = g.p.watchfire;
-    int chosen = g.p.tracked, gold = g.p.gold, xp = g.p.xp;
+static void toRails(void) {
     ringFor(MAP_EMBER);
     visitPost(WHITE_ARCH, -ASHBANK, false);
     visitPost(KILN_GATE, -KILN_YARD, false);
     visitPost(IRON_STAIR, -FIRST_FURNACE, false);
     visitPost(WEST_FLUE, -WINTER_COURT, false);
     visitPost(COURT_RISE, -LOWER_GEAR, false);
+}
+
+void distantBell(void) {
+    assert(g.p.area == FIELD && (g.p.deep & KNOWS_GLOW) && !(g.p.deep & READ_UNLIT) &&
+           !(g.p.palace & PLUMMET) && !(g.p.watchfire & BELL_KEPT));
+    mark("oneMoreVisit");
+    unsigned terms = g.p.palace, before = g.p.watchfire;
+    int chosen = g.p.tracked, gold = g.p.gold, xp = g.p.xp;
+    toRails();
     foundry();
     resumeTrip();
     assert(g.p.watchfire == (before | BELL_KEPT));
@@ -240,9 +244,9 @@ void distantBell(void) {
     puts("PASS the Last Bell, from the palace to the Unlit Rooms and back home after all 93 stories");
 }
 
-static void emptySuit(bool high) {
+static void emptySuit(bool high, bool again) {
     // The first hint in the journal points to a peaceful lesson.
-    visitPost(high ? UPPER_RAIL : LOWER_RAIL, SIGNED_RAIL, high);
+    visitPost(high ? UPPER_RAIL : LOWER_RAIL, SIGNED_RAIL, high && !again);
     mark(high ? "lanternRail" : "hollowForge");
     if (high) {
         press(Y);
@@ -265,6 +269,19 @@ static void emptySuit(bool high) {
         visitPost(LOWER_RAIL, SIGNED_RAIL, false);
         press(A);
     }
+    if (again) {
+        // A deliberate loss on the upper rail. Retry without returning
+        // to the tower or refilling the traveler's actual health.
+        int hp = g.p.hp;
+        for (int i = 0; i < 1600 && g.palace.mode == GLOVE_FIGHT; ++i)
+            cmd((Cmd){0});
+        assert(g.palace.mode == GLOVE_LOST && g.p.hp == hp && !g.save);
+        mark("oneMoreGo");
+        press(A);
+        assert(g.palace.mode == GLOVE_FIGHT && !g.palace.rail.spoiled &&
+               g.palace.rail.lives == (g.opt.mode ? 3 : 5));
+    }
+    int start = routeTicks();
     int seen = 0;
     unsigned last = 0;
     for (int i = 0; i < 2300 && g.palace.mode == GLOVE_FIGHT; i++) {
@@ -286,16 +303,37 @@ static void emptySuit(bool high) {
         } else
             cmd(c);
     }
-    if (g.palace.mode != WATCH_RESULT || !g.palace.lesson.star)
+    if (g.palace.mode != WATCH_RESULT || g.palace.lesson.star == again)
         fprintf(stderr,
                 "Practice high %d lost, mode %d, catches %d, beat %d, lives %d, kit %d, seen %d\n",
                 high, g.palace.mode, g.palace.rail.broken, g.palace.rail.beat, g.palace.rail.lives,
                 g.p.weapon, seen);
-    assert(g.palace.mode == WATCH_RESULT && g.palace.lesson.star && g.palace.lesson.award);
+    assert(g.palace.mode == WATCH_RESULT && !!g.palace.lesson.star == !again &&
+           !!g.palace.lesson.award == !again);
+    if (again) {
+        assert(!g.palace.rail.spoiled && !g.palace.result && !g.save);
+        printf("Upper rematch %d ticks after a loss, %d lives, weapon %d, no second award\n",
+               routeTicks() - start, g.palace.rail.lives, g.p.weapon);
+    }
     assert(seen == (high ? 7 : 1));
     mark(high ? "secondWatch" : "aSmallSpring");
     press(B);
     resumeTrip();
+}
+
+void returnToRail(int kit) {
+    assert(g.p.area == CHOIR && (g.p.watchfire & GUARD_CLEAR));
+    int xp = g.p.xp, gold = g.p.gold;
+    unsigned record = g.p.watchfire;
+    visitPost(CHOIR_OUT, -MARCH, false);
+    visitPost(MARCH_OUT, -OWLHOLD, false);
+    ringFor(MAP_VALE);
+    returningHunt(kit);
+    toRails();
+    visitPost(LOWER_RISE, -UPPER_GEAR, false);
+    emptySuit(true, true);
+    assert(valid(&g.p) && g.page == PLAY && g.p.area == UPPER_GEAR);
+    assert(g.p.xp == xp && g.p.gold == gold + 14 && g.p.watchfire == record && g.p.crypt == CRYPT_BITS);
 }
 
 static void silverLetter(void) {
@@ -430,7 +468,7 @@ void practiceWalk(bool old) {
     ringFor(MAP_EMBER);
     copySled(old);
     if (old)
-        emptySuit(false);
+        emptySuit(false, false);
     else {
         sledTrip(false);
         foundry();
@@ -438,7 +476,7 @@ void practiceWalk(bool old) {
     assert(g.p.xp == before.xp + 55 && !completed(&g.p, Q_WATCHFIRE));
     visitPost(LOWER_RISE, -UPPER_GEAR, true);
     if (old)
-        emptySuit(true);
+        emptySuit(true, false);
     else
         sledTrip(true);
     assert(completed(&g.p, Q_WATCHFIRE) && !practiceTask(&g.p, Q_WATCHFIRE));

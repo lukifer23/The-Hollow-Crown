@@ -1,4 +1,5 @@
 #include "pilot.h"
+#include "fieldcraft.h"
 #include "roster.h"
 
 // How a fight feels, measured in ticks. Each number here is a promise.
@@ -350,6 +351,13 @@ static void brokenGuard(void) {
     assert(u.shield && !u.fight.parry);
     hurt(&u, CRYPT_FOES, false);
     assert(u.fight.broken == GUARD_BROKEN && !u.shield && strstr(u.msg, "Guard broken"));
+    // The bar can be nearly empty when the shield falls. The shield's
+    // timer does not forbid a dodge but this traveler cannot pay for one.
+    Game tired = u;
+    assert(tired.energy < rollStamina(&tired));
+    step(&tired, (Cmd){.hit = B, .x = 1});
+    assert(!tired.dodge && tired.gait.queueDodge);
+    assert(strstr(u.msg, "Move clear") && !strstr(u.msg, " B "));
     int t = 0;
     for (; !u.shield && t < 99; t++) {
         u.energy = 60;

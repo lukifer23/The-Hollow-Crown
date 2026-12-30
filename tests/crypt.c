@@ -1,4 +1,7 @@
 #include "conversations.h"
+#include "fieldcraft.h"
+#include "duels.h"
+#include "level.h"
 #include "pilot.h"
 #include <string.h>
 
@@ -31,7 +34,43 @@ static Cmd duel(int n, bool patient) {
         c.x = sinf(dir), c.z = cosf(dir);
     return c;
 }
-static void beat(int n, const char *warning, const char *won) {
+// Meet the first sentinel and the captain on their own timing. Take
+// other openings as they come, using the same movement and target rules.
+// The unmarked player relies on the late parry. None of these commands
+// bypass the game's attack windows, resources or damage checks.
+Cmd prepareDuel(Cmd c, int kit, int n, bool watch, int *cast) {
+    const Enemy *e = g.enemy + n;
+    float d = dist(g.p.x - e->x, g.p.z - e->z);
+    if (g.fight.action.counter || (g.fight.glide && !g.dodge)) {
+        c.held = X;
+        c.hit = 0;
+        return c;
+    }
+    bool heavy = kit == HEARTH_GUARD || (kit == TWO_STYLES && n != UNDERTOW);
+    bool light = kit == LANTERN_KEEPER, roots = kit == GREENWRIGHT || (kit == TWO_STYLES && !heavy);
+    bool free = !g.dodge && !g.attack && !g.cool && !g.y;
+    if (free && !*cast && d < 4.5f && (!e->wind || e->wind > 23)) {
+        int button = kit == GLASS_WALKER && !e->chill ? A :
+                     light && !keepLight(&g) ? Y : roots && !keepRoots(&g) ? WONDER : 0;
+        if (button) {
+            *cast = 1;
+            return (Cmd){.held = L | button, .hit = button, .turn = c.turn};
+        }
+    }
+    if (e->wind && d < 5) {
+        if (roots && keepRoots(&g))
+            return (Cmd){.turn = c.turn};
+        if (heavy || (light && keepLight(&g)))
+            return (Cmd){.turn = c.turn, .held = L};
+        if (kit == GLASS_WALKER && e->chill && e->wind < 6 && !g.dodge && g.energy >= 25)
+            return (Cmd){.turn = c.turn, .z = 1, .held = B, .hit = B};
+    }
+    if (watch && c.held == X)
+        c.held = 0;
+    return c;
+}
+
+static void beat(int kit, int n, const char *warning, const char *won) {
     unsigned facts = g.p.crypt;
     if (g.enemy[n].hp <= 0) { // One wide swing can finish two of them.
         assert(!warning);
@@ -39,9 +78,19 @@ static void beat(int n, const char *warning, const char *won) {
         return;
     }
     assert(hostile(&g, n));
+    int cast = 0, start = routeTicks(), last = g.p.hp;
+    bool watch = kit >= 0 && (n == CRYPT_FOES || n == UNDERTOW);
     for (int i = 0; i < 9000 && g.enemy[n].hp > 0; i++) {
         Cmd c = duel(n, warning); // Watch it swing once before joining in.
-        if (warning && g.enemy[n].wind == 20) {
+        if (kit >= 0) {
+            c = prepareDuel(c, kit, n, watch && i < 420, &cast);
+            if (g.enemy[n].wind == 1 || g.fight.action.counter || g.fight.glide)
+                watch = false;
+            if (i % 500 == 499)
+                fprintf(stderr, "At %d t %d: foe %d wind %d traveler %d, mana %.1f, stamina %.1f\n",
+                        n, i, g.enemy[n].hp, g.enemy[n].wind, g.p.hp, g.mana, g.energy);
+        }
+        if (warning && ((kit < 0 && g.enemy[n].wind == 20) || (kit >= 0 && g.enemy[n].wind > 0))) {
             markHeld(warning, c);
             warning = NULL;
             continue;
@@ -50,7 +99,9 @@ static void beat(int n, const char *warning, const char *won) {
         assert(g.page == PLAY && g.p.area == CRYPT && g.p.z > CRYPT_LINE);
         assert(g.p.hp > 0);
     }
-    assert(!warning && g.enemy[n].hp <= 0 && (g.p.crypt & facts) == facts);
+    assert((kit >= 0 || !warning) && g.enemy[n].hp <= 0 && (g.p.crypt & facts) == facts);
+    if (kit >= 0)
+        printf("Trial %d n %d ticks %d hp %d->%d, cast %d\n", kit, n, routeTicks() - start, last, g.p.hp, cast);
     pauseSteps(12);
     if (won)
         mark(won);
@@ -71,12 +122,7 @@ static void along(const Point *p, int n) {
         go(p[i].x, p[i].z);
 }
 
-void cryptWalk(void) {
-    visitReader(SMITH, NULL);
-    use(SMITH);
-    if (g.page != PLAY)
-        press(B);
-    assert(g.p.weapon == SWORD);
+static void lowDoor(void) {
     visitReader(SEDGE, NULL);
     static const Point steps[] = {{26, 17}, {34, 10}, {36, 0}, {30, -8}, {30.6f, -10.4f}};
     static const Point door[] = {{0, -7.8f}, {0, 3.2f}, {-11.2f, 3.2f}};
@@ -84,40 +130,30 @@ void cryptWalk(void) {
     use(CHOIR_STEPS);
     along(door, 3);
     look(-13.6f, 3.2f, .02f);
-    mark("lowDoor");
+    mark("lowDoor"); // The same door for a veteran and a new traveler.
     readSite(CRYPT_DOOR, "DANGER", "theWarning");
     assert(g.p.area == CHOIR && g.p.crypt == READ_WARNING);
     press(A);
     assert(g.p.area == CRYPT && (g.p.crypt & ENTERED_CRYPT));
     for (int n = CRYPT_FOES; n <= UNDERTOW; n++)
         assert(hostile(&g, n)); // Through the door, not only from a save.
-    int xp = g.p.xp;
-    pauseSteps(20);
-    look(0, 0, .02f);
-    mark("safeLamp");
-    // Wait as long as you like. Nothing ever crosses the line.
-    go(0, -14);
-    for (int i = 0; i < 900; i++) {
-        cmd((Cmd){0});
-        assert(g.p.hp == 100);
-        for (int n = CRYPT_FOES; n < ENCOUNTERS; n++)
-            assert(!hostile(&g, n) || g.enemy[n].z > CRYPT_LINE);
-    }
-    assert(!g.enemy[CRYPT_FOES].wind);
+}
+
+static void belowLamp(int kit, int xp) {
     go(0, -11);
-    beat(CRYPT_FOES, "sentinelSwing", "emptyAgain");
+    beat(kit, CRYPT_FOES, "sentinelSwing", "emptyAgain");
     go(-3.5f, -5.2f);
     go(-6.4f, -5.2f);
-    beat(CRYPT_FOES + 3, NULL, NULL);
+    beat(kit, CRYPT_FOES + 3, NULL, NULL);
     go(-9.6f, -6.4f);
     readSite(OSIER_SHELF, "Seven pairs", "sevenPairs");
     go(-6.4f, -5.2f);
     go(-3, -5.2f);
-    beat(CRYPT_FOES + 1, NULL, NULL);
+    beat(kit, CRYPT_FOES + 1, NULL, NULL);
     go(3, -.5f);
     go(7.2f, -.5f);
-    beat(CRYPT_FOES + 4, NULL, NULL);
-    beat(CRYPT_FOES + 2, NULL, NULL);
+    beat(kit, CRYPT_FOES + 4, NULL, NULL);
+    beat(kit, CRYPT_FOES + 2, NULL, NULL);
     go(12.4f, -7.4f);
     int gold = g.p.gold;
     readSite(EAST_CHEST, "cordial", "eastHoard");
@@ -129,13 +165,13 @@ void cryptWalk(void) {
     // Everybody is back on their feet after a rest. That's their job.
     assert(hostile(&g, CRYPT_FOES + 2) || !hostile(&g, UNDERTOW_WISPS));
     if (hostile(&g, CRYPT_FOES + 2))
-        beat(CRYPT_FOES + 2, NULL, NULL);
+        beat(kit, CRYPT_FOES + 2, NULL, NULL);
     if (hostile(&g, CRYPT_FOES + 4))
-        beat(CRYPT_FOES + 4, NULL, NULL);
+        beat(kit, CRYPT_FOES + 4, NULL, NULL);
     go(9.25f, 3.6f);
     go(9.25f, 7.6f);
     mark("lastHall");
-    beat(UNDERTOW, "anchorSwing", "stoodDown");
+    beat(kit, UNDERTOW, "anchorSwing", "stoodDown");
     assert(g.p.crypt & BEAT_UNDERTOW);
     go(0, 18.9f);
     readSite(CLASP_STAND, "Tide clasp", "tideClasp");
@@ -150,7 +186,7 @@ void cryptWalk(void) {
     go(-9.4f, 9.2f);
     go(-13.6f, 9.1f);
     readSite(WEST_CHEST, "Not treasure", "notTreasure");
-    beat(CRYPT_FOES + 5, "wispSpark", NULL);
+    beat(kit, CRYPT_FOES + 5, "wispSpark", NULL);
     go(-14.2f, -17.6f);
     go(-13.4f, -18.25f);
     readSite(SIDE_BOLT, "Clunk", "sideDoor");
@@ -166,6 +202,34 @@ void cryptWalk(void) {
     seek(CRYPT_OUT, NULL);
     use(CRYPT_OUT);
     assert(g.p.area == CHOIR && g.p.xp > xp + 60);
+}
+
+void cryptWalk(void) {
+    visitReader(SMITH, NULL);
+    use(SMITH);
+    if (g.page != PLAY)
+        press(B);
+    assert(g.p.weapon == SWORD);
+    lowDoor();
+    int xp = g.p.xp;
+    pauseSteps(20);
+    look(0, 0, .02f);
+    mark("safeLamp");
+    // Wait as long as you like. Nothing ever crosses the line.
+    go(0, -14);
+    for (int i = 0; i < 900; i++) {
+        cmd((Cmd){0});
+        assert(g.p.hp == 100);
+        for (int n = CRYPT_FOES; n < ENCOUNTERS; n++)
+            assert(!hostile(&g, n) || g.enemy[n].z > CRYPT_LINE);
+    }
+    assert(!g.enemy[CRYPT_FOES].wind);
+    printf("Low Crypt first visit level %d sword %d outfit %d cuff %d blade %d guard %d marks %d %d\n",
+           travelerLevel(&g.p), damage(&g, SWORD), g.p.outfit, cuffHand(g.p.school), g.p.blades, g.p.defense,
+           g.p.sunMark, g.p.moonMark);
+    startDuel(&g);
+    belowLamp(-1, xp);
+    finishDuel(UNMARKED);
     go(-9, 3.2f);
     go(0, 3.2f);
     go(0, 10.6f);
@@ -178,6 +242,173 @@ void cryptWalk(void) {
     resumeTrip();
     assert(g.p.crypt == CRYPT_BITS && valid(&g.p) && completed(&g.p, Q_KEEPER));
     puts("PASS three sentinels, three wisps, Undertow, two chests, two old stories and a short way home");
+}
+
+// The sword has both the Reed grip and a Bell guard. A single socket
+// selects a style. Keep both for the mixed run and clear both for the
+// reference run. Only the keeper changes weapon.
+static void readyHands(int kit) {
+    press(SELECT);
+    press(RIGHT);
+    press(RIGHT);
+    assert(g.page == BOOK && g.bookTab == SKILLS);
+    press(A);
+    assert(g.page == SUNMARKS);
+    for (int slot = 0; slot < 2; slot++) {
+        int style = kit == TWO_STYLES ? (slot ? GREENWRIGHT : HEARTH_GUARD)
+                                : !slot ? kit : UNMARKED;
+        int id = slot ? g.p.moonMark : g.p.sunMark;
+        if (!id && style == UNMARKED)
+            continue;
+        int skill = style == UNMARKED ? markSkill(id) : fieldStyles[style].skill;
+        if (style != UNMARKED && id == marks[skill].id)
+            continue;
+        for (int i = 0; i < SKILL_COUNT && g.row != skill; i++)
+            press(RIGHT);
+        assert(g.row == skill);
+        if (g.markSlot != slot)
+            press(DOWN);
+        press(A);
+        assert((slot ? g.p.moonMark : g.p.sunMark) == (style == UNMARKED ? 0 : marks[skill].id));
+    }
+    press(B);
+    press(B);
+    if (kit == LANTERN_KEEPER) {
+        press(START);
+        press(SPRINT);
+        press(R);
+        press(DOWN);
+        press(DOWN);
+        press(A);
+        press(A);
+        press(B);
+        press(B);
+    }
+    assert(g.page == PLAY && g.p.weapon == (kit == LANTERN_KEEPER ? STAFF : SWORD));
+    for (int i = 0; i < FIELD_STYLES; i++)
+        assert(styleReady(&g.p, i) == (kit == i || (kit == TWO_STYLES && (i == HEARTH_GUARD || i == GREENWRIGHT))));
+    if (kit == UNMARKED)
+        assert(!g.p.sunMark && !g.p.moonMark);
+}
+
+// Turn away from the first west wisp after passing the sentinel.
+// The launch warning ends while the pair of sparks is still coming.
+static void lookAway(void) {
+    go(0, -11);
+    beat(UNMARKED, CRYPT_FOES, "sentinelSwing", "emptyAgain");
+    go(-3.5f, -5.2f);
+    int wisp = CRYPT_FOES + 3;
+    bool launched = false, inFlight = false;
+    for (int i = 0; i < 245; i++) {
+        float turn = clamp((1.57f - g.p.yaw) * 3, -1, 1);
+        cmd((Cmd){.turn = turn});
+        int n = 0;
+        for (int s = 0; s < PROJECTILES; ++s) {
+            const Missile *m = g.fight.shots + s;
+            if (m->left <= 0 || m->owner != wisp)
+                continue;
+            ++n;
+            if (!launched) {
+                launched = true;
+                printf("First spark %d at %.2f %.2f yaw %.2f, target %.2f %.2f\n", routeTicks(),
+                       m->x, m->z, g.p.yaw, g.p.x, g.p.z);
+            }
+        }
+        if (n && !g.enemy[wisp].wind)
+            inFlight = true;
+        if (launched && !n) {
+            printf("End spark %d\n", routeTicks());
+            break;
+        }
+    }
+    assert(launched && inFlight && g.page == PLAY && g.p.hp > 0);
+    // Roll to and fro until one press cannot be paid for. Let the
+    // brief input buffer expire, then recover without re-pressing.
+    int paid = 0;
+    while (paid < 15) {
+        Cmd roll = {.held = B, .hit = B, .x = paid % 2 ? -1 : 1};
+        cmd(roll);
+        if (!g.dodge)
+            break;
+        while (g.dodge)
+            cmd((Cmd){0});
+        ++paid;
+    }
+    printf("Rolls %d energy %.2f price %.2f conflict %d queued %d at %.1f,%.1f\n",
+           paid, g.energy, g.fight.action.rollPaid, g.fight.conflict, g.gait.queueDodge, g.p.x, g.p.z);
+    assert(paid && paid < 15 && g.page == PLAY && g.gait.queueDodge && g.energy < rollStamina(&g));
+    mark("wantsToRoll");
+    pauseSteps(11);
+    printf("Buffer %d dodge %d energy %.2f conflict %d\n",
+        g.gait.queueDodge, g.dodge, g.energy, g.fight.conflict);
+    assert(!g.gait.queueDodge && !g.dodge && g.energy < rollStamina(&g));
+    mark("restForBreath");
+    for (int i = 0; i < 180 && g.energy < rollStamina(&g); ++i) {
+        cmd((Cmd){0});
+        assert(!g.dodge && g.page == PLAY);
+    }
+    assert(g.p.hp > 0 && g.energy >= rollStamina(&g));
+    mark("secondWind");
+    press(B);
+    assert(g.dodge);
+    mark("backOnTheRoad");
+}
+
+// Start every preparation from the same finished Odyssey pair, never an
+// edited copy. A first real block at the lamp takes Defense over rank 3.
+// Return to the safe side and continue before choosing a kit.
+void earnedCrypt(int kit, int mode) {
+    Save back;
+    assert(load(0, &back) == SLOT_READY && back.area == SNUG && valid(&back));
+    assert(!back.crypt && rank(&back, DEFENSE) == 2 && !back.riding && back.weapon == SWORD);
+    leaveBreakfast(&back);
+    lowDoor();
+    go(0, -11);
+    for (int i = 0; i < 900 && g.p.defense == back.defense; i++) {
+        Cmd c = duel(CRYPT_FOES, true);
+        c.held = L;
+        c.hit = i ? 0 : L;
+        cmd(c);
+    }
+    assert(g.p.defense >= 35 && rank(&g.p, DEFENSE) == 3);
+    go(0, -16);
+    pauseSteps(240);
+    resumeTrip();
+    printf("Earned #%d, defense %d, hp %d at %.1f,%.1f in %d, foe %d\n", kit, g.p.defense,
+           g.p.hp, g.p.x, g.p.z, g.p.area, g.enemy[CRYPT_FOES].hp);
+    if (g.opt.mode != mode) {
+        press(START);
+        for (int i = 0; i < 4; i++)
+            press(DOWN);
+        press(A);
+        assert(g.page == OPTIONS && !g.row && g.opt.mode == 1);
+        press(mode ? RIGHT : LEFT);
+        press(B);
+        press(B);
+    }
+    assert(g.page == PLAY && g.opt.mode == mode);
+    if (kit == FLYING_SPARKS) {
+        readyHands(UNMARKED);
+        lookAway();
+        return;
+    }
+    readyHands(kit);
+    printf("Setup %d hand %d marks %d %d\n", kit, g.p.weapon, g.p.sunMark, g.p.moonMark);
+    int start = routeTicks(), gold = g.p.gold, xp = g.p.xp;
+    startDuel(&g);
+    belowLamp(kit, g.p.xp);
+    int felled = finishDuel(kit);
+    resumeTrip();
+    assert(g.p.area == CHOIR && valid(&g.p) && g.p.crypt == CRYPT_BITS);
+    assert(g.p.gold > gold && g.p.hp > 0 && g.opt.mode == mode && g.card == CARD_OK);
+    printf("Finish %d ticks %d xp %d earned %d hp %d flags %x\n",
+           kit, routeTicks() - start, g.p.xp, g.p.gold - gold, g.p.hp, g.p.crypt);
+    // Four sentinels (including one on return), four regular wisps,
+    // two chests, the captain and only the summoned lights actually hit.
+    int lamps = g.p.gold - gold - (4 * 2 + 4 + 26 + 18 + 40);
+    assert(lamps == felled);
+    assert(lamps >= 0 && lamps <= 2 && g.p.xp == xp + 4 * 5 + (4 + lamps) * 3 + 60);
+    returnToRail(kit);
 }
 
 static void records(void) {

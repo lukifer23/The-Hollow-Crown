@@ -1,4 +1,5 @@
 #include "pilot.h"
+#include "duels.h"
 #include "memories.h"
 #include <stdlib.h>
 
@@ -722,7 +723,8 @@ void bountiesWalk(void) {
     puts("PASS four peaceful jobs, five reloads, goose home, 37 coins and no story touched");
 }
 
-static void scareWolf(int n, const char *view) {
+static void driveWolf(int n, const char *view, int kit) {
+    int cast = 0;
     Enemy *e = g.enemy + n;
     for (int i = 0; i < 2400 && e->hp > 0; i++) {
         float x = e->x - g.p.x, z = e->z - g.p.z, d = dist(x, z);
@@ -740,6 +742,8 @@ static void scareWolf(int n, const char *view) {
             if (d > 2)
                 c.x = sinf(dir), c.z = cosf(dir);
         }
+        if (kit >= 0)
+            c = prepareDuel(c, kit, n, false, &cast);
         if (view && near->wind == 20) {
             markHeld(view, c);
             view = NULL;
@@ -748,6 +752,52 @@ static void scareWolf(int n, const char *view) {
         assert(g.p.hp > 0 && g.page == PLAY);
     }
     assert(e->hp <= 0 && !hostile(&g, n));
+}
+
+static void scareWolf(int n, const char *view) {
+    driveWolf(n, view, -1);
+}
+
+void returningHunt(int kit) {
+    int gold = g.p.gold, xp = g.p.xp;
+    printf("Board approach %d hp %d tea %d hunt %d offers %d\n",
+           kit, g.p.hp, g.p.tea, heldJob(&g.p, HUNT), offeredJob(&g.p, HUNT));
+    int id = offeredJob(&g.p, HUNT);
+    assert(id == FOLD_WOLVES && !heldJob(&g.p, HUNT));
+    if (g.p.hp < 55 && g.p.tea) {
+        int before = g.p.hp, stock = g.p.tea;
+        assert(quickItem(&g.p) == SUN_TEA);
+        press(DOWN);
+        assert(g.p.hp > before && g.p.tea == stock - 1);
+        printf("Healed %d with tea before the hunt\n", g.p.hp - before);
+    }
+    strollTo(NOTICEBOARD);
+    use(NOTICEBOARD);
+    press(Y);
+    slip(HUNT);
+    mark("wolfSlip");
+    press(A);
+    assert(heldJob(&g.p, HUNT) == id);
+    press(B);
+    sameJobs();
+    approach(JOB_TARGET, 13, "byTheFold");
+    int first = ASH_WOLVES + WOLVES * jobAt(id)->item;
+    assert(hostile(&g, first) && hostile(&g, first + 1));
+    startHunt(&g, first);
+    int start = routeTicks(), hp = g.p.hp;
+    driveWolf(first, "ashWolf", kit);
+    driveWolf(first + 1, NULL, kit);
+    finishHunt();
+    printf("Flock %d ticks %d health %d to %d stamina %.1f mana %.1f\n", kit,
+           routeTicks() - start, hp, g.p.hp, g.energy, g.mana);
+    assert(jobReady(&g.p, HUNT) && g.p.hp > 0);
+    sameJobs();
+    assert(!hostile(&g, first) && !hostile(&g, first + 1));
+    homeToBell();
+    paid(HUNT, 14, "wolfThanks");
+    press(B);
+    resumeTrip();
+    assert(valid(&g.p) && g.p.xp == xp && g.p.gold == gold + 14 && !heldJob(&g.p, HUNT));
 }
 
 void wolfWalk(void) {

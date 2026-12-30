@@ -57,6 +57,25 @@ runJourneyCase() {
     fi
 }
 
+# Fork only the two ordinary synthetic banks that just finished Odyssey.
+# Each separate process enters Continue. No save, settings file or private
+# journey is contributed to the shipped roster. Reuse no other outcome.
+earnedReturns() {
+    local source=$1 mode kit child name
+    shift
+    local -a banks=("$source/dawn-0-0.save" "$source/dawn-0-1.save")
+    [[ -s ${banks[0]} && -s ${banks[1]} ]] || { echo "FAIL Odyssey banks missing"; return 1; }
+    for mode in 0 1 2; do
+        for kit in 0 1 2 3 4 5 6; do
+            name=earned$mode$kit
+            child=$source/$name
+            mkdir "$child" && cp "${banks[@]}" "$child/" || return 1
+            runJourneyCase "$name" "$child/log" "$@" "$child" "$name" || return 1
+        done
+    done
+    echo 'PASS four styles, mixed and unmarked, and three turns away from the sparks'
+}
+
 selectReplay() {
     route=${ROUTE:-adventure}
     file=$route

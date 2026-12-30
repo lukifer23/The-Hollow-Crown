@@ -4,6 +4,10 @@
 
 [Severity and release decisions](roadmap/forging.md#release-decisions) apply now. Fix destructive or blocking defects immediately. Keep unresolved player reports separate from related automated fixes.
 
+## Responding to a warning
+
+[V.e/f](roadmap/forging.md#mastery-meaning-prosperity-and-durability). [The flag](gallery/under-the-arch.md) covers an approaching shot after the attacker finishes. Several threats on the same edge share a flag. Check whether a player turning away can spot the danger and still decide how to respond, including with sound off. [A tightly timed parry](archive/releases/1.93.md#adventure) is a strong option on the recorded route. Compare ordinary play before drawing conclusions about difficulty.
+
 ## Finding a stronger mark
 
 [V.d and VIII.c](roadmap/forging.md#mastery-meaning-prosperity-and-durability). [Growth](gallery/growth.md) shows which skill and level a traveler needs. The level 258 example has four ranks in Crafting and two in Defense. Even with the third level threshold behind them they still need to catch two particular fish for soup. The return path works under recorded controls. Check whether a returning player can find it and explain the differences without a hint.

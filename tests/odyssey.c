@@ -604,13 +604,10 @@ static void olderHands(void) {
 
 // Fork a disposable copy of the completed journey. Continue from the actual
 // house with both earned marks intact. No item, recipe or practice grants.
-void flowersAfterBreakfast(void) {
-    Save back;
-    assert(load(0, &back) == SLOT_READY && back.area == SNUG && valid(&back));
-    assert(wornDepth(&back, CRAFT) == 2 && back.herbs >= 3 && back.cordial < 99);
+void leaveBreakfast(const Save *back) {
     init(&g);
     pauseSteps(2);
-    continueTrip(&back);
+    continueTrip(back);
     strollTo(SNUG_OUT);
     use(SNUG_OUT);
     go(0, .3f);
@@ -621,6 +618,13 @@ void flowersAfterBreakfast(void) {
     go(0, -2.4f);
     use(LEAVE);
     assert(g.p.area == FIELD);
+}
+
+void flowersAfterBreakfast(void) {
+    Save back;
+    assert(load(0, &back) == SLOT_READY && back.area == SNUG && valid(&back));
+    assert(wornDepth(&back, CRAFT) == 2 && back.herbs >= 3 && back.cordial < 99);
+    leaveBreakfast(&back);
     press(SELECT);
     press(RIGHT);
     press(Y);

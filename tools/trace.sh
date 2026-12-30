@@ -62,8 +62,11 @@ runJourneyCase finish "$scratch/finish.record" build/adventure "$scratch" finish
 record() {
     mkdir "$scratch/$1"
     runJourneyCase "$1" "$scratch/$1.record" build/adventure "$scratch/$1" "$1" route
+    if [[ $1 == odyssey ]]; then
+        earnedReturns "$scratch/$1" build/adventure
+    fi
 }
-export -f record runJourneyCase
+export -f record runJourneyCase earnedReturns
 export scratch
 printf '%s\n' "${routes[@]}" | xargs -P "${JOBS:-4}" -I{} bash -euc 'record {}'
 # A duplicate label in the long trip used to survive until the picture

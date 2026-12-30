@@ -412,6 +412,41 @@ static void lostWire(Game *t) {
     assert(t->page == PLAY && t->p.area == OSIER_TOWN && t->p.curtain == ticket);
 }
 
+static void rideTheLine(Game *t) {
+    diveIn(t);
+    GreenWater *d = &t->green;
+    d->x = 1.49f;
+    d->z = 6.34f;
+    d->depth = 7.5f;
+    assert(canHook(d) && !d->pitch && !d->pull);
+    int travel = 0;
+    do {
+        float pitch = d->pitch, pull = d->pull;
+        curtainInput(t, (Cmd){.hit = travel ? 0 : A});
+        assert(fabsf(d->pitch - pitch) < .068f && fabsf(d->pull - pull) < .1f);
+        assert(swimClear(d->x, d->z, d->depth));
+        if (++travel == 6) {
+            GreenWater at = *d;
+            assert(at.pull > 0 && at.pull < 1 && at.pitch > 0 && at.turn);
+            curtainInput(t, (Cmd){.hit = B});
+            assert(d->mode == SURFACE_LINE);
+            for (int i = 0; i < 45; ++i)
+                curtainInput(t, (Cmd){.held = LEFT | L});
+            curtainInput(t, (Cmd){.hit = B});
+            assert(d->mode == BELOW_WATER && d->turn && d->pull == at.pull &&
+                   d->pitch == at.pitch && d->kick == at.kick && d->z == at.z);
+        }
+        assert(travel < 60);
+    } while (d->turn);
+    assert(nearDiveGoal(d) == DOWN_THEATER && d->pull > .9f && d->pitch > .7f);
+    for (int i = 0; i < 24; ++i)
+        curtainInput(t, (Cmd){0});
+    assert(!d->pull && d->pitch < .02f && nearDiveGoal(d) == DOWN_THEATER);
+    curtainInput(t, (Cmd){.hit = B});
+    curtainInput(t, (Cmd){.hit = A});
+    assert(t->page == PLAY && !t->green.pitch && !t->green.pull);
+}
+
 static void behindPost(Game *t) {
     // The line ends short of the left post. Standing behind the post
     // blocks cuts on the way back as well. Only the exposed side counts.
@@ -451,6 +486,7 @@ void curtainChecks(void) {
     assert(t.green.mode == SPOOL_RECEIPT && !t.p.gold && (t.p.curtain & PAID_SPOOL));
     lostWire(&t);
     t.p.curtain |= LIFELINE | SAW_STAGE | SAW_SIGN;
+    rideTheLine(&t);
     t.p.area = DROWNED_STAGE;
     t.p.z = -9.44f;
     assert(valid(&t.p));

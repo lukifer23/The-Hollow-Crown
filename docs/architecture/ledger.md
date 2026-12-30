@@ -39,6 +39,10 @@ Read `pressure[journey]` alongside `tables.encounters`. Each row gives the encou
 * Of 170 input journeys, 79 have warnings. Across repeated openings there are 69,064 opponent ticks, 1,572 away from the framed opponent. On Briar, the Gloamcap at ID 42 has 60 of 144 ticks away from focus in the interval beginning at 41,114. On Turnbell the ram has 19 of 19 at 1,830. Look at those frames before assuming a player saw a blow coming.
 * This samples 102 of 152 placements and 48 of 61 families. It misses the Old cord, the Spout, Wattle and ten kinds from High Tide through the Dark Bit. The cord doesn't attack. Compare the [Spout](../../tests/hollow.c), [Tooth Gate](../../tests/watchchecks.c) and [Plug](../../tests/sea.c) checks for other resolutions. The [first attack test](../../tests/feel.c) can set up an opponent directly. None of those fixtures establishes a continuous win against every placement.
 
+### After the captain
+
+The [1.93 run](../../benchmarks/desktop/1.93-ledger.json.gz) records 69,168 warning ticks in 79 of the 170 input journeys. As before, 1,572 are away from the framed target. Warnings still cover 102 of 152 placements and 48 of 61 families. Keep those denominators separate from the [21 continuations](../archive/releases/1.93.md#six-ways-through-the-crypt) and the earlier targeted cases. The new [edge check](../../src/render/combat.c) also follows missiles in flight. Enemy preparation counts alone cannot detect a gap after release.
+
 ### Places to try
 
 | Journey | Watch for | Check again on the other side |

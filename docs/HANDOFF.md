@@ -1,14 +1,14 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.92 · The Artist’s Final Pass](archive/releases/1.92.md). Long-Road-1.92.tar.gz. 93 stories, 171 packaged journeys. [A traveler comes back](gallery/growth.md) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
+**Released** [1.93 · The Artist’s Final Pass](archive/releases/1.93.md). Long-Road-1.93.tar.gz. 93 stories, 171 packaged journeys. [Under the arch](gallery/under-the-arch.md) · [Open reports](KNOWN_ISSUES.md#open-travel-reports)
 
 **Finish line** [Living Roads](roadmap/living-roads.md) ends at the breakfast table. [The Final Forging](roadmap/forging.md) finishes the existing game for 2.0. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
 **Across the remaining passes** [Open obligations and owners](roadmap/forging.md#mastery-meaning-prosperity-and-durability). Carry forward the five Compass passes, both votes, the new pay directions and the matched save comparisons.
 
-**Next** [1.93 · The Artist’s Final Pass](roadmap/forging.md#acceptance-register). Motion, encounter readability and the six preparations. Preserve ordinary gear and peaceful routes.
+**Next** [1.94 · The Artist’s Final Pass](roadmap/forging.md#acceptance-register). Regional music, sound and visible cues. Check the value of earlier rewards, peaceful mastery and wealth.
 
-**Start here** Compare the four styles, a mixed kit and ordinary gear over complete fights. Separate controlled starts from earned journeys. Watch attacks, guard, movement and camera on consecutive frames. Check [Growth](architecture/progression.md#growth-on-a-mark) and [the warning gaps](architecture/ledger.md#a-way-out-and-another-blow) against actual use. Keep [unaided questions](PLAYTESTING.md#a-traveler-comes-back) open.
+**Start here** Exercise region changes at different mixer update rates. Compare warnings muted and audible, including [the turning wisp](gallery/under-the-arch.md#mind-your-back). Carry V.f/g and VI.c/d through [the open register](roadmap/forging.md#mastery-meaning-prosperity-and-durability). Check the costs of resident positions on the [same walks](archive/releases/1.90.md#two-full-journeys) before the engineering pass.
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.

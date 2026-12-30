@@ -247,6 +247,10 @@ static void hudPlay(Game *g) {
     } else if (!p.riding && g->fight.action.slip > 1 && !g->cool) {
         rect(14, 105, 126, 32, INK, 225);
         label(23, 108, 0, TEAL, "X   Slipcut");
+    } else if ((g->fight.conflict || g->gait.queueDodge) && !p.riding && !g->dodge &&
+               !g->attack && !g->y && g->energy < rollStamina(g)) {
+        rect(14, 103, 163, 30, INK, 231);
+        label(21, 106, 0, CREAM, "B   Low stamina");
     } else if (p.weapon == SWORD && !p.riding && !g->shield &&
                ((g->attackId == SWORD && g->attack) || g->fight.action.window)) {
         int form = g->fight.action.form;
@@ -266,7 +270,7 @@ static void hudPlay(Game *g) {
                    c->shelter ? c->shelter : c->cooldown ? c->cooldown : c->roots;
         if (wait) {
             const char *effect = mirror ? "L1  Mirror" : keepRoots(g) ? "Stop 1 hit" :
-                                 c->shelter ? "Half hit" : c->cooldown ? "Guard rests" : "Roots rest";
+                                 c->shelter ? "Half hit" : c->cooldown ? "Cuff rests" : "Roots rest";
             int y = drawing(g) && fireflyBow(&p) ? 193 : 154;
             rect(13, y, 165, 30, INK, 215);
             label(20, y + 3, 0, mirror || c->shelter ? TEAL : CREAM, "%s   %d s", effect, (wait + 59) / 60);

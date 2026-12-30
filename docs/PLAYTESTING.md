@@ -66,6 +66,10 @@ Try one invitation on a normal walk. Leave room for a more interesting idea.
 
 For a report, keep the build, broad starting point, first attempt, specific obstacle, help offered and whether they chose to move on. Separate curiosity from confusion. Track reproduction, related findings, correction, regression, device check and voluntary retest separately in [open reports](KNOWN_ISSUES.md#open-travel-reports). Leave unidentified cases open.
 
+## The last spark
+
+After a volunteer has found the Crypt, let them turn away from a wisp if they want to. Try “Where do you think that came from?” or “What can you do when you’re out of breath?” Give them time to try again. They can play with the sound off. Keep surprise, a missed signal and a hard dodge separate. [What the game shows](gallery/under-the-arch.md) can help explain a report after the session.
+
 ## A traveler comes back
 
 With a volunteer who has been away, try “Which traveler is yours?” and “Can you show me something you got better at?” Leave time to browse. A cook might prefer “Can you make a drink without using your honey?” Avoid pointing to a page or giving the button first.

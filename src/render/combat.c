@@ -1,4 +1,5 @@
 #include "interface.h"
+#include "fieldcraft.h"
 #include "dungeon.h"
 #include "roster.h"
 #include <string.h>
@@ -536,11 +537,10 @@ static void foeMarker(const Game *g) {
 // The same lens and safe margins as the first-person aiming brackets.
 // An attack coming from behind the camera belongs below the player.
 // Keep it there across a small change in bearing through dead astern.
-static int aimWindow(const Game *g, int id, int *px, int *py) {
-    const Enemy *e = &g->enemy[id];
-    float dx = e->x - eye.x, dz = e->z - eye.z;
+static int edgeOfView(float x0, float z0, float height, int *px, int *py) {
+    float dx = x0 - eye.x, dz = z0 - eye.z;
     float d = dx * sinf(yaw) + dz * cosf(yaw), across = dx * cosf(yaw) - dz * sinf(yaw);
-    float h = surface(g->p.area, e->x, e->z) + targetHeight(encounters[id].kind) - eye.y;
+    float h = height - eye.y;
     float z = d * cosf(pitch) - h * sinf(pitch), up = h * cosf(pitch) + d * sinf(pitch);
     float k = 435.2f * lensScale / fmaxf(.28f, z);
     int x = 320 + (int)(k * across), y = 240 - (int)(k * up);
@@ -551,6 +551,31 @@ static int aimWindow(const Game *g, int id, int *px, int *py) {
     if (z < .28f || x < 20 || x > 620)
         return across < 0 ? RISK_LEFT : RISK_RIGHT;
     return y < 115 ? RISK_ABOVE : y > 393 ? RISK_BELOW : 0;
+}
+
+static int aimWindow(const Game *g, int id, int *px, int *py) {
+    const Enemy *e = &g->enemy[id];
+    float h = surface(g->p.area, e->x, e->z) + targetHeight(encounters[id].kind);
+    return edgeOfView(e->x, e->z, h, px, py);
+}
+
+// A spark can outlive its wisp. Once it has left the bow or hand, follow
+// the incoming shot, even if the attacker is gone. Give a moving traveler
+// a little room on either side without flagging a whole fan of misses.
+static int flyingRisk(const Game *g, const Missile *b, int edges) {
+    if (b->left <= 0 || b->owner < 0 || behindLine(g, b->owner))
+        return 0;
+    const Save *p = &g->p;
+    float dx = p->x - b->x, dz = p->z - b->z;
+    float along = dx * b->dx + dz * b->dz;
+    if (along <= 0 || along > b->left + .6f || fabsf(dx * b->dz - dz * b->dx) > 1.2f)
+        return 0;
+    int x, y;
+    float h = surface(p->area, b->x, b->z) + 1.23f + b->rise;
+    int edge = edgeOfView(b->x, b->z, h, &x, &y);
+    if (!edge || (edges & edge) || !missileLine(p->area, b->x, b->z, p->x, p->z))
+        return 0;
+    return edge;
 }
 
 // The enemy with the next blow need not be the one we are aiming at.
@@ -569,6 +594,8 @@ int threatEdges(const Game *g) {
         if (edge && !(edges & edge) && clear(p->area, p->x, p->z, e->x, e->z))
             edges |= edge;
     }
+    for (int i = 0; i < PROJECTILES; ++i)
+        edges |= flyingRisk(g, g->fight.shots + i, edges);
     return edges;
 }
 
@@ -589,6 +616,21 @@ static void pennant(int x, int y, int dx, int dy) {
     }
     rect(x - 2, y - 9, 5, 11, INK, 255);
     rect(x - 2, y + 5, 5, 5, INK, 255);
+}
+
+// Keep the special warnings for waves, volleys and heavy swings. A
+// Greenwright inside a live shelter can stay put for one ordinary hit.
+// Do not tell a real attacker from its copies in the Unlit Rooms.
+static const char *incoming(const Game *g, int id) {
+    int kind = encounters[id].kind;
+    if (kind == LANTERN_MOTH || kind == WISP)
+        return "Move sideways!";
+    if (!g->shield && g->p.area != UNLIT_ROOMS && keepRoots(g) && fieldContact(g, id) &&
+        g->magic.shelter > g->enemy[id].wind)
+        return "Roots can hold!";
+    if (g->fight.broken || g->energy < rollStamina(g))
+        return "Move clear!";
+    return "Dodge or guard!";
 }
 
 void reticle(const Game *g, int weaponId) {
@@ -709,9 +751,7 @@ void danger(const Game *g) {
                           : def->kind == BIG_COPPER && e->toy > 0          ? "Lid's off!   Now!"
                           : e->wind && e->move == LID_TOSS                 ? "Lid!   Step aside!"
                           : e->wind && e->move == CLOCK_VOLLEY             ? "Block or move!"
-                          : e->wind
-                              ? (def->kind == LANTERN_MOTH || def->kind == WISP ? "Move sideways!" : "Dodge or guard!")
-                              : def->name;
+                          : e->wind ? incoming(g, id) : def->name;
     if (hareFoe(id)) {
         const HareWatch *t = &g->hares;
         message = t->phase == HARE_CROSS ? "Hares turning" :

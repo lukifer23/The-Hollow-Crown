@@ -1578,6 +1578,11 @@ int main(int argc, char **argv) {
         assert(layOut(&g.p, &original));
         assert(bowLimb(&original) == ASH_BOW && bowLimb(&g.p) == HORN_BOW);
         assert(original.school == g.p.school && original.gold == g.p.gold && original.glass == g.p.glass);
+    } else if (argc == 3 && !strncmp(argv[2], "earned", 6) && strlen(argv[2]) == 8 &&
+               argv[2][6] >= '0' && argv[2][6] <= '2' && argv[2][7] >= '0' && argv[2][7] <= '6') {
+        if (!startRecording("earned.txt"))
+            return 2;
+        earnedCrypt(argv[2][7] - '0', argv[2][6] - '0');
     } else if (argc == 3 && !strcmp(argv[2], "stoveHome")) {
         if (!startRecording("stove.txt"))
             return 2;

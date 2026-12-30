@@ -375,9 +375,11 @@ static void landTheCut(void) {
                 t.p.outfit = STORMWEAVE;
             if (option == 2)
                 t.fight.glide = 5;
+            float quoted = rollStamina(&t);
             t.energy = 60;
             travel(&t, (Cmd){.held = B, .hit = B, .x = 1});
             int price = option == 1 ? 18 : option == 2 ? 0 : 25;
+            assert(quoted == price);
             assert(t.dodge && t.energy == 60 - price && t.fight.action.rollPaid == price);
             for (int i = 0; i < 30 && t.dodge; ++i)
                 travel(&t, (Cmd){0});
