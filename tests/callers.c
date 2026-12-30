@@ -221,7 +221,37 @@ static void refuse(unsigned bits, int area, int bowl, int bakery) {
         fprintf(stderr, "%x in %d should not be possible\n", bits, area);
     assert(!validCalls(&p));
 }
+static void fourOClock(void) {
+    const Save visit = within(DRY_ROOM, 0);
+    Save back;
+    resume(&g, visit);
+    assert(!drySteps(&g));
+    callsVisit(&g, TIDE_LIFT + 2);
+    assert(!drySteps(&g) && !strcmp(liveSite(&g, TIDE_LIFT + 2).name, "Ask the cat"));
+    callsVisit(&g, TIDE_LIFT);
+    assert(drySteps(&g) == 1 && !strcmp(liveSite(&g, TIDE_LIFT).name, "Check the chair"));
+    assert(!strcmp(liveSite(&g, TIDE_LIFT + 1).name, "Lift the cushion"));
+    // An unfinished stack belongs to this visit, just like the rope puzzle.
+    assert(writeSave(1, &g.p) && load(1, &back) == SLOT_READY);
+    resume(&g, back);
+    assert(!drySteps(&g) && !strcmp(liveSite(&g, TIDE_LIFT).name, "Lift the chair"));
+    const char *const checks[LIFTS] = {"Check the chair", "Check the cushion", "Watch the cat"};
+    for (int i = 0; i < LIFTS; i++) {
+        callsVisit(&g, TIDE_LIFT + i);
+        assert(drySteps(&g) == i + 1 && !strcmp(liveSite(&g, TIDE_LIFT + i).name, checks[i]));
+    }
+    assert(g.p.gold == visit.gold + 20 && g.p.xp == visit.xp + 25 && (g.p.calls & TIDE_DONE));
+    assert(valid(&g.p) && writeSave(1, &g.p) && load(1, &back) == SLOT_READY);
+    resume(&g, back);
+    assert(!g.call.step && drySteps(&g) == LIFTS);
+    for (int i = 0; i < LIFTS; i++) {
+        assert(!strcmp(liveSite(&g, TIDE_LIFT + i).name, checks[i]));
+        callsVisit(&g, TIDE_LIFT + i);
+    }
+    assert(g.p.gold == back.gold && g.p.xp == back.xp && !g.save);
+}
 void callersChecks(void) {
+    fourOClock();
     enum { ALL = (1 << CALLS) - 1, PUZZLES = KNOT_DONE | CRABS_DONE | TIDE_DONE | ECHOES_DONE | TUNE_DONE };
     // Every sentence fits its box, before and after, whichever order anybody tries things in.
     int said = 0;

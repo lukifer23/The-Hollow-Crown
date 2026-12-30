@@ -157,7 +157,13 @@ void checkDirections(const Game *here) {
             continue; // the player chooses an island on the flight chart
         Point pt;
         bool guided = waypoint(&view, &pt);
-        if (outside(p->area) && completed(p, id))
+        // Hiding is a timed instruction. The stars have left their post.
+        bool hiding = id == Q_SKYFUL && p->area == DARK_BIT && view.skyful.hiding;
+        if (hiding) {
+            assert(!guided && task->site == READY_STAR && liveLead(&view, task->site));
+            assert(hidingSeconds(&view, goal(&view)) == (view.skyful.hiding + 59) / 60);
+            assert(!destination(&view, &pt) && questMetres(&view, id) == -1);
+        } else if (outside(p->area) && completed(p, id))
             assert(!guided && task->site == -1);
         else if (!guided) {
             fprintf(stderr, "%s in %s has no directions: %s\n", questTitle(id),
@@ -174,7 +180,8 @@ void checkDirections(const Game *here) {
                             places[p->area].name, questTitle(id), p->xp, task->goal, task->site);
                     abort();
                 }
-                tryNeedle(&view, questTitle(id));
+                if (!hiding)
+                    tryNeedle(&view, questTitle(id));
             }
             int metres = -1;
             if (outside(p->area) && !completed(p,id) && !gateAt(task->site) &&

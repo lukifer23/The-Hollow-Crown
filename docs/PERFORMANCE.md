@@ -4,6 +4,8 @@ Use [the device table](TEKKO.md#what-each-unit-ran) for provenance. These are sc
 
 ## Comparable baselines
 
+[1.96](archive/releases/1.96.md#handhelds) adds the three Saltwake calls on both units, the windmill and other regional doors on the original and the full search on the second. [Four repeat runs](archive/releases/1.96.md#repeating-the-opening-walks) had similar pacing to 1.95. See the 95 matched durable requests on each unit separately from the longer, different walks.
+
 [1.95](archive/releases/1.95.md#handhelds) repeats both short opening walks and the foundry and fishing on the second. [Six direct comparisons](archive/releases/1.95.md#repeating-the-194-runs) show similar play pacing. On the original, frame 854 recovered but activity revision 43 took 187.95 ms in a menu. [Matched model outputs](archive/releases/1.95.md#drawing-the-same-faces) and [repeated host laps](archive/releases/1.95.md#repeated-arrivals) separate drawing cost from whole-frame pacing and retention.
 
 [1.94, three matched routes](archive/releases/1.94.md#checking-the-three-common-routes). Adventure frame 854 wrote 232 bytes at revision 20. On the original this took 218.08 ms, including 212.56 in file sync. The play frame took 225.17 ms. The same request took 11.79 ms on the second and [14.04 ms on the original in 1.93](../benchmarks/tekko/1.93-original-adventure-full-480-stages.csv.gz). A separate title transition in Treasures on the second included 165.63 ms of file sync. All writes were durable. Repeat the matched point and check surrounding requests before attributing a delay to the build or the card.

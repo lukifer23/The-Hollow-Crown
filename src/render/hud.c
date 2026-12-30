@@ -311,7 +311,10 @@ static void hudPlay(Game *g) {
         label(210, 18, 0, CREAM, "%s", direction);
         Point pt;
         float d;
-        if (guideTurn(g, &pt, &d)) {
+        int seconds = hidingSeconds(g, q);
+        if (seconds)
+            label(-571, 18, 0, TEAL, "%d s", seconds);
+        else if (guideTurn(g, &pt, &d)) {
             bool ready = atPrompt(g, q->site);
             if (ready || atLandmark(g, q->site))
                 label(-571, 18, 0, TEAL, "%s",
@@ -418,6 +421,8 @@ static void hudPlay(Game *g) {
             action = sailAction(g, g->target);
         if (g->target == PARADE_DRUM && g->parade.active)
             action = "End this act";
+        if (g->target == READY_STAR && skyfulNow(g))
+            action = "Whisper";
         if (g->target == HOURGLASS && g->bout.running)
             action = "Stop rematch";
         if (p.area == LEDGER && (p.ledger & WEIGHED) &&

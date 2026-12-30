@@ -11,11 +11,11 @@
 
 ## Tunes away from home
 
-[1.94 sound review](archive/releases/1.94.md#a-tune-at-the-crossing) · [1.95 correction](archive/releases/1.95.md#one-two-eleventy). The new game teaches the search tune and keeps five scores in combat. Previous travelers may have settled the encounters before their themes registered. Check access at home without inventing prior listening or replaying a decision. Speaker balance and unaided recognition stay open.
+[The 1.94 sound review](archive/releases/1.94.md#a-tune-at-the-crossing) led to [six new triggers](archive/releases/1.95.md#one-two-eleventy). [The 1.96 box](archive/releases/1.96.md#tunes-you-can-bring-home) recovers eligible missed music on demand for earlier travelers. Speaker balance and unaided recognition remain open for IX.c and XI.c.
 
 ## Hiding in the Dark Bit
 
-**Medium · IV.c and VIII.e.** [Here I Come](gallery/seeking.md), desktop frame 85,635. The search begins but the interaction can still say “Say you're ready” and the compass leads back to the start. Follow the next 210 frames. When the wall pushes the camera in, the traveler vanishes and returns too close. Check what the player can see, cover and cancellation. Preserve players’ pins and the path out. Compare the same inputs, including silent play.
+**Corrected in 1.96 · IV.c.** [Matched video and pictures](gallery/doors.md). The search used to point back to the start, repeat the ready prompt and lose the traveler behind a rock. Check the new coverage, timer and route back with a returning player in VIII.e. Keep camera preferences and manual pins intact.
 
 ## Responding to a warning
 
@@ -80,7 +80,7 @@ These are development corrections. Keep the field reports above open for an inde
 * **Two requests for one person.** Ivi could start a dragon lesson instead of hearing the traveler's news. [Test both orders](../tests/kinds.c). Give the cloak, step lesson or lamp its own reply. Keep the lamp available after other visits. Back and Stories pressed together now follow Back.
 * **Losing the purchase price or a find.** A full purse could swallow part of a sale. A chest could move on without giving the traveler everything. [Exercise the exchange](../tests/money.c) at both limits. A conversation award deliberately pays only the coins that fit. Watch whether the changed amount and the [growth page](guide/skills.md#how-you-grow) are understood.
 * **A bird across the lens.** [The approach to Reed](gallery/compass.md#four-places-to-get-your-bearings), the diving hood and the perch by the flag have matched captures. Check other angles during real play. A clear frame alone gives no guarantee about the crossing.
-* **Late saves.** [1.94](PERFORMANCE.md#comparable-baselines) saw a 225 ms play frame on the original and a 182 ms transition on the second. In [1.95](archive/releases/1.95.md#repeating-the-194-runs) the same Adventure write took 11.70 ms. Frame 2,029 stalled in a menu for 192.73 ms on the original. Follow both through X.c. Keep file and directory sync. The [second handheld](archive/releases/1.62.md#handhelds) paused at the directory sync on Footlights and file sync on Detour. The [Bellwater save](archive/releases/1.70.5.md#handhelds) took 136 ms, including 131 ms of file sync. Keep measuring separately from cold arrival and ordinary play.
+* **Late saves.** [1.94](PERFORMANCE.md#comparable-baselines) saw a 225 ms play frame on the original and a 182 ms transition on the second. In [1.95](archive/releases/1.95.md#repeating-the-194-runs) the same Adventure write took 11.70 ms. Frame 2,029 stalled in a menu for 192.73 ms on the original. Neither pause recurred at those frames in [1.96](archive/releases/1.96.md#repeating-the-opening-walks). Continue investigating intermittent delays under X.c. Keep file and directory sync. The [second handheld](archive/releases/1.62.md#handhelds) paused at the directory sync on Footlights and file sync on Detour. The [Bellwater save](archive/releases/1.70.5.md#handhelds) took 136 ms, including 131 ms of file sync. Keep measuring separately from cold arrival and ordinary play.
 
 ## Confirmed in earlier builds
 

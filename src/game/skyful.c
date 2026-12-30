@@ -108,13 +108,17 @@ const Task *skyfulTask(const Save *p, int quest) {
     const int to = sites[next->site].area;
     return to == p->area ? next : roadTo(p->area, to);
 }
-const Task *skyfulNow(const Game *g) {
-    return g->skyful.hiding && g->p.area == DARK_BIT ? &hush.task : NULL;
+const Chapter *skyfulNow(const Game *g) {
+    return g->skyful.hiding && g->p.area == DARK_BIT ? &hush : NULL;
+}
+int hidingSeconds(const Game *g, const Task *task) {
+    // The same spot also has a task before the game and can be pinned.
+    return task == &hush.task && skyfulNow(g) ? (g->skyful.hiding + 59) / 60 : 0;
 }
 const char *skyfulHint(const Game *g, int quest) {
     const Task *t = skyfulTask(&g->p, quest);
     const Chapter *c = skyfulChapter(&g->p);
-    if (g->skyful.hiding && g->p.area == DARK_BIT)
+    if (quest == Q_SKYFUL && skyfulNow(g))
         return hush.hint;
     if (g->p.area == DARK_BIT && (!t || t->site != c->task.site))
         return "The way out is at the south end, where it isn't quite so dark.";

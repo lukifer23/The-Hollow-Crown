@@ -294,6 +294,7 @@ void markHeld(const char *name, Cmd c);
 void go(float x, float z);
 void use(int site);
 void look(float x, float z, float pitch);
+void lookFramed(float x, float z, float pitch, const char *frame);
 void returnWalk(bool continued);
 void fromLastSun(bool after);
 void beforeGuide(bool after);

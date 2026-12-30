@@ -59,6 +59,25 @@ static void sorting(void) {
     assert(t.page == SORT_PAGE);
     step(&t, (Cmd){.hit = B}); // Later's fine
     assert(t.page == PLAY && !(t.p.post & SORTED_POST));
+    // The door stays usable in both directions before a single letter
+    // has been sorted. The kettle gets one welcome, even after a reload.
+    const unsigned open = ASKED_POST | SAW_OFFICE | MET_SORTER;
+    const int arrived = t.p.xp;
+    at(OFFICE_OUT);
+    assert(t.p.area == HOP_HILL && t.p.post == open && valid(&t.p));
+    Save back;
+    assert(writeSave(1, &t.p) && load(1, &back) == SLOT_READY);
+    resume(&t, back);
+    wait(2);
+    step(&t, (Cmd){.hit = A});
+    assert(t.page == PLAY && t.p.area == SORTING_ROOM && t.p.post == open && t.p.xp == arrived);
+    wait(2);
+    step(&t, (Cmd){.hit = A});
+    assert(t.p.area == HOP_HILL);
+    wait(2);
+    step(&t, (Cmd){.hit = A});
+    assert(t.p.area == SORTING_ROOM && t.p.post == open && t.p.xp == arrived);
+    assert(goal(&t)->site == SORT_TABLE);
     at(SORT_TABLE);
     for (int i = 0; i < OLD_LETTERS; i++)
         for (int tries = 0; t.page == SORT_PAGE && t.post.letter == i; tries++) {

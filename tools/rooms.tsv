@@ -1,0 +1,161 @@
+id	name	pass	status	finding
+0	Hearthvale	IX.d	open	-
+1	Cradle Hall	V.h	open	-
+2	Copper Kettle	IV.c	sampled	The hearth faces the door. Keep the move to Marn's breakfast table for the conversation.
+3	Hillside cottage	IV.c	sampled	Visible beds, loom and cloth samples distinguish sleep from decorating. Recheck filled rooms with VI.f.
+4	The Hush Below	V.h	open	-
+5	Singing Rill	V.h	open	-
+6	Lantern Archive	V.h	open	-
+7	Windmere	IX.d	open	-
+8	Bellwater Falls	IX.d	open	-
+9	The Counting House	V.h	open	-
+10	The White Spine	IX.d	open	-
+11	The High Watch	IV.c	sampled	The practice ring and target describe the lesson from the gate. Outdoors despite a tower entrance.
+12	The Kite Sea	IX.d	open	-
+13	Blackroot	IX.d	open	-
+14	Pump Gallery	V.h	open	-
+15	Rain Stair	V.h	open	-
+16	Paper Lock	V.h	open	-
+17	The Branch House	V.h	open	-
+18	Willowwood School	IV.c	sampled	Keep the round stained window on the long axis between the desks. Enter from the Willowwood address.
+19	Hall of the Last Watch	V.h	open	-
+20	The Writing House	V.h	open	-
+21	The Shield Forge	V.h	open	-
+22	The Twelve Beds	V.h	open	-
+23	The Hanging Sky	V.h	open	-
+24	The Cistern of Stars	V.h	open	-
+25	The Lamplighter's Run	V.h	open	-
+26	Dead Letter Loft	V.h	open	-
+27	The Noon Cage	V.h	open	-
+28	The Well of Hours	V.h	open	-
+29	The Underfair	V.h	open	-
+30	The Night Printer	V.h	open	-
+31	Bellbough	IX.d	open	-
+32	Owlhold	V.h	open	-
+33	The Drowned March	IX.d	open	-
+34	The Drowned Choir	V.h	open	-
+35	The Low Crypt	V.h	open	-
+36	Briar Edge	IX.d	open	-
+37	The Thornwild	IX.d	open	-
+38	The Thorn Court	V.h	open	-
+39	Your inn	IV.c	revised	Part the privacy curtains on the approach. Preserve the tied cloth after repairs and the view of the mended beds.
+40	The cellar	IV.c	revised	Separate the five barrel heights for the lens. Show the hinge and Hettie's tag on opening the last cask.
+41	Emberfall	V.h	open	-
+42	The Listening Mine	V.h	open	-
+43	The Old Workings	V.h	open	-
+44	Hushwater	V.h	open	-
+45	The Pillow	V.h	open	-
+46	The Unlit Rooms	V.h	open	-
+47	The Glass Coast	IX.d	open	-
+48	The Tide Caves	V.h	open	-
+49	The Broken Observatory	V.h	open	-
+50	The Looking Rooms	V.h	open	-
+51	King's Rest	IX.d	open	-
+52	The Long Hall	V.h	open	-
+53	The Sun Loft	V.h	open	-
+54	The Armory	V.h	open	-
+55	The Round Room	V.h	open	-
+56	The Sunlight Store	V.h	open	-
+57	The Bad Winter	V.h	open	-
+58	The Sugar Mouse	IV.c	sampled	The bands of pink glass carry from the humbug kitten to Dilly's counter. Keep the two prompts apart.
+59	Talla's Kitchen	IV.c	sampled	Pots and breakfast levers make this Talla's workplace even without a host at the stove.
+60	Tor's Room	IV.c	sampled	Tor's two silhouette walls make a tiny shadow theatre. The moving goose reads against the pale paper.
+61	The Sleepy Paw	IV.c	sampled	Tibb's row of cots and the animals at different heights give the room its scale.
+62	Lost Property	IV.c	sampled	Leave the gap by Mabel's shelves. It keeps the lost property distinct from an ordinary shop.
+63	The Clock House	IV.c	sampled	Different clock faces and their movements draw the eye above Cobb's chair.
+64	The loft	IV.c	sampled	The telescope belongs by the high window. Keep the ladder visible among the souvenirs.
+65	The sunroom	IV.c	sampled	The planting space and low light through glass read as a separate extension of the cottage.
+66	The Tangle	IV.c	sampled	Preserve the line of rope and the crab at the bottom. Untying changes what can be seen from the landing.
+67	The Second Bowl	IV.c	sampled	Brim's bowls and steam have a clear approach. The meal counter and the door face different directions.
+68	The Right Shell	IV.c	sampled	Winkle's three low shells leave the floor clear enough for the crabs and their swaps.
+69	The Dry Room	IV.c	revised	Frame each refusal and the rescued cat. Check each object at its old address after moving it.
+70	The Upside-Down Bakery	IV.c	sampled	Keep the ceiling shelves. Madder's few upright buns give the room a scale and a joke.
+71	The Echo Office	IV.c	sampled	Hark's jars face the places their noises belong. Retain space between collecting and releasing.
+72	Twill's Ropes	IV.c	sampled	Twill's descending lines show where each rope can be reached. Keep the long one clear of the exit.
+73	The Toast Works	IV.c	sampled	Pop's row of toast and the heat at the bench distinguish this room from Crumb's bakery.
+74	Hats for Chimneys	IV.c	sampled	Chimney pots carry Purl's hats above eye level. Keep the lower sample in reach.
+75	The Bubble House	IV.c	sampled	Suds and the pale bubbles need the darker wall behind them. Preserve sight of the door.
+76	The Midnight Kitchen	IV.c	sampled	Nibble's preparation surfaces and night palette distinguish supper from the morning kitchen.
+77	The Newt Nursery	IV.c	sampled	Lull's little beds leave a route to the back of the nursery. Keep the newts visible at floor level.
+78	The Whispering Library	IV.c	sampled	Keep a quiet aisle between Mumble's high shelves. The books identify the room from across it.
+79	Dab's Studio	IV.c	sampled	The open floor and easel put the color samples in front of Dab. The back wall holds finished work.
+80	The Toy Mender	IV.c	sampled	Ratchet's duck on the bench gives the repair tools a specific purpose.
+81	The Chocolate Tap	IV.c	sampled	Fudge's equipment and the chocolate stream distinguish the tap from a second sweet counter.
+82	Snaffle Gully	IX.d	open	-
+83	The Treasure Cellar	IV.c	revised	Show the music box above the shoulder. Recover missing earned melodies when the key turns.
+84	The big room	IV.c	sampled	Keep the central space open for furniture. Pulling the book leads somewhere the ladder does not.
+85	The back yard	IV.c	sampled	The back yard joins the cottage to Hop Hill by a stile. Keep the outdoor sightline through the play space.
+86	The Starless Isles	IX.d	open	-
+87	The Snug	IV.c	sampled	The hidden sitting room earns its own softer palette and seating. Recheck rearrangement with housing.
+88	The Crooked Field	IX.d	open	-
+89	The Dripping Pool	IX.d	open	-
+90	The Draughty Corrie	IX.d	open	-
+91	The Humming Hollow	IX.d	open	-
+92	The white windmill	IV.c	revised	Keep the miller visible over the near shoulder while approaching. The mouse scale has its own station.
+93	Bellwater mill	IV.c	sampled	Pairs of socks and the moving mechanism set Tumble apart from Barley's windmill.
+94	Crumb Bakery	IV.c	sampled	Crumb's oven and trays keep the working side distinct from the customer side.
+95	The Lute Maker	IV.c	sampled	Fret's hanging instruments let the workshop read from the threshold.
+96	Raincoat Row	IV.c	sampled	Keep the colored raincoats and the open floor by Galosh. The dye vats are a separate destination.
+97	The Bookbinder	IV.c	sampled	Bound volumes, tools and work in progress distinguish Vellum from Mumble's reading room.
+98	The Three Buckets	IV.c	sampled	Three covered buckets have clear sightlines during the swap. The view returns to the traveler for the choice.
+99	The Knock-Knock House	IV.c	sampled	Leave room for Titter's interruptions. Interior knock points are separate from the way out.
+100	Osier	IX.d	open	-
+101	The Tin House	IV.c	sampled	Colored rods and the basket identify the Tin House even without a host introduction.
+102	The Boat House	IV.c	sampled	A sloping hull and paint pots make the name board part of a job in progress.
+103	The Glass House	IV.c	sampled	The view through the floor matters as much as the coat hooks. Keep space to look down.
+104	The Midwinter Fair	IX.d	open	-
+105	The Making Shed	IV.c	sampled	Rows of unfinished toys distinguish the shed from the stalls at the fair.
+106	Halfway Rock	IX.d	open	-
+107	The Flying Teapot	IV.c	sampled	Keep the round window and the oversized spoon in the same small cabin. Flight determines the next landing.
+108	Drip End	IX.d	open	-
+109	High Tide	IX.d	open	-
+110	Dawdle	IX.d	open	-
+111	The Long Hallway	IV.c	sampled	The very long run, colored doors and tiny pegs give the Headwind room. Keep the playground return distinct.
+112	Topsy	IX.d	open	-
+113	Topsy, the Other Way Up	IX.d	open	-
+114	Um	IX.d	open	-
+115	The Back of the Cupboard	IV.c	sampled	The enormous drawers and small objects make scale the clue. Preserve sight of the exit and the last tin.
+116	The Dark Bit	IV.c	revised	Reveal the traveler between rocks and show remaining seconds instead of pointing out of the game.
+117	Hop Hill	IX.d	open	-
+118	The Sorting Office	IV.c	sampled	Express and the sorting table occupy opposing sides. Check exiting, returning and resuming before sorting.
+119	The Old Post Road	IX.d	open	-
+120	Warm Rock	IX.d	open	-
+121	The Airing Cupboard	IV.c	sampled	Each drawer has its own mark. The flight home and the chute occupy separate corners.
+122	The Reed Loft	IV.c	sampled	The three reeds are the landmark. The laundry chute gives a different return from flying down to Hop Hill.
+123	The Dragon House	IV.c	sampled	Brush and tray identify the care routine. Review movement with a full household again during VI.f.
+124	The West Window	IV.c	sampled	The window and casebook distinguish this city home from the cottage. Keep the exit facing the square.
+125	The West Yard	IV.c	sampled	Keep Dot's training floor and the guard bench in sight of the door back to Owlhold.
+126	The Weigh House	IV.c	sampled	Two working ropes make this more than a spare store. Keep the hatch tied to the actual hoist state.
+127	The drowned stage	V.h	open	-
+128	The willow nursery	IV.c	sampled	Cress's planting bed belongs by the other growing spaces. Keep clear access to Osier.
+129	The Long Table	IV.c	sampled	The wheel on deck and the galley stairs divide navigation from preparing dinner.
+130	The galley	IV.c	sampled	Brim's galley can be recognized by the lift and work surfaces. Keep the way up clear.
+131	Tallrain	IX.d	open	-
+132	Sundrift	IX.d	open	-
+133	Under Glass	V.h	open	-
+134	Trestle	IX.d	open	-
+135	Farstep	IX.d	open	-
+136	Marn's pear yard	IV.c	sampled	Marn's green door opens to a communal yard. Preserve the sightline down the laid table.
+137	Ashbank	IX.d	open	-
+138	The Cinder Cut	IX.d	open	-
+139	The Grey Mile	IX.d	open	-
+140	Bellows Under the Wood	V.h	open	-
+141	The upper walk	V.h	open	-
+142	The tuning room	V.h	open	-
+143	Kiln Yard	IX.d	open	-
+144	The Glass Abbey	V.h	open	-
+145	The prism walk	V.h	open	-
+146	The sounding well	V.h	open	-
+147	The First Furnace	V.h	open	-
+148	The sunken store	V.h	open	-
+149	Under the crocuses	V.h	open	-
+150	The relay room	V.h	open	-
+151	The high walk	V.h	open	-
+152	The Inverted Court	V.h	open	-
+153	The plumb vault	V.h	open	-
+154	The lower regulator	V.h	open	-
+155	The upper regulator	V.h	open	-
+156	The House of Winter	V.h	open	-
+157	The Tooth Gate	IX.d	open	-
+158	The Slate Cut	IX.d	open	-
+159	Hares' Turn	IX.d	open	-

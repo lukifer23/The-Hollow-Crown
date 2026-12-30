@@ -167,6 +167,63 @@ def spoken_pages(report):
     assert again.report()["text"][0][0] == "Glass tracks"
 
 
+def check_doors(report):
+    source = report["tables"]
+    pairs = report["thresholds"]
+    rows = Path("tools/rooms.tsv").read_text(encoding="utf-8").splitlines()[1:]
+    blank = [{} for _ in source["areas"]]
+    for bad in (rows[:-1], rows + rows[:1], [rows[0].replace("Hearthvale", "Odd"), *rows[1:]]):
+        rejects("place" if len(bad) < len(rows) else "Unrecognized or repeated place",
+                ledger.inspect_places, source, bad, blank, report)
+    rejects("Missing disposition", ledger.inspect_places, source,
+            [rows[0].replace("\topen\t", "\tcomplete\t"), *rows[1:]], blank, report)
+    rejects("Missing static floor", ledger.inspect_places,
+            dict(source, floors=source["floors"][:-1]), rows, blank, report)
+    rooms = report["areas"]
+    assert sum(r.get("readings", 0) for r in rooms) == sum(map(len, report["readings"]["walks"].values()))
+    for group in report["same_floor"]:
+        assert len(group) > 1
+        assert len({source["floors"][rooms[i]["floor"]]["mask"] for i in group}) == 1
+    for record in report["chapters"]["records"]:
+        assert record["review"]["status"] == "open" and record["first_finish"]
+    seen = {row["kind"] for row in source["doors"]}
+    assert {"home", "inn", "workshop", "trade", "village", "visit", "post", "chute"} <= seen
+    for pair, row in zip(pairs, source["doors"], strict=True):
+        a, b = pair["outer"], pair["inner"]
+        assert pair["enter"] and pair["leave"], row
+        assert rooms[b]["review"]["status"] in ("sampled", "revised") or row["kind"] == "post"
+        assert int(row["id"]) in report["areas"][a]["doors"]
+        assert int(row["id"]) in report["areas"][b]["exits"]
+        # Hop Hill -> office -> Old Post Road is a through journey.
+        # The direct exit and immediate return are exercised in sorting().
+        if source["areas"][b]["name"] != "The Sorting Office":
+            assert {"direct", "continued", "reverse_direct", "reverse_continued"} & pair.keys(), row
+    assert {pair["building"] for pair in pairs if "building" in pair} == {
+        int(row["id"]) for row in source["buildings"] if row["use"] != "submerged"}
+
+    # Returning to the same town on another road, or using a bell to
+    # arrive at the same address, is no evidence of taking this door.
+    row = source["doors"][0]
+    a, b = pairs[0]["outer"], pairs[0]["inner"]
+    door, back = int(row["site"]), int(row["exit"])
+    single = dict(source, doors=[row])
+    for entered, left in ((door, -1), (-1, back), (door, back), (door, door)):
+        trace = ledger.Passages()
+        trace.observe("call", 10, a, b, False, entered)
+        trace.observe("call", 15, -1, b, True)
+        trace.observe("call", 20, b, a, False, left)
+        event, = ledger.thresholds(single, trace)
+        assert ("continued" in event) == (entered == door and left == back)
+        assert "direct" not in event and "reverse_direct" not in event
+        trace.observe("call", 30, a, b, False, door)
+        event, = ledger.thresholds(single, trace)
+        assert ("reverse_direct" in event) == (left == back)
+    rejects("Wrong room for visit", ledger.thresholds, dict(source, doors=[dict(row, host=door)]), trace)
+    rejects("Repeated door", ledger.thresholds, dict(source, doors=[row, row]), trace)
+    missing = dict(source["buildings"][0], x="9999", z="9999")
+    rejects("Check exterior door", ledger.landscape, dict(source, buildings=[missing]), report, report)
+
+
 def bad_inputs(report):
     rejects("repeated identity", ledger.tables, "#areas\tid\n0\n0\n")
     # Missing the single stairs route, blank samples or a truncated walk.
@@ -242,6 +299,7 @@ if __name__ == "__main__":
     result = ledger.record(*map(Path, sys.argv[1:]))
     spoken_pages(result)
     regressions(result)
+    check_doors(result)
     bad_inputs(result)
     stories()
     ledger.write(ledger.BUILD / "ledger.json.gz", result)

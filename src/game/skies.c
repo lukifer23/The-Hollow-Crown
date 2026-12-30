@@ -159,12 +159,38 @@ static const char *rollSnow(Game *g) {
     note(g, line);
     return NULL;
 }
+// A resolved visit can outlive the chance to hear its music, particularly
+// with an older traveler. Let the box play the missing parts on request.
+// Leave the collection and the current tune alone until the player winds it.
+static int missingAir(const Save *p) {
+    if (plugSettled(p) && !tuneHeard(p, M_HICCUPS))
+        return M_HICCUPS;
+    if (windSettled(p) && !tuneHeard(p, M_COMEIN))
+        return M_COMEIN;
+    if (chandelierSettled(p) && !tuneHeard(p, M_ONETWOTHREE))
+        return M_ONETWOTHREE;
+    if (bunnySettled(p) && !tuneHeard(p, M_BUNNYHOP))
+        return M_BUNNYHOP;
+    if ((p->skyful & HID_WELL) && !tuneHeard(p, M_HEREICOME))
+        return M_HEREICOME;
+    if (shushSettled(p) && !tuneHeard(p, M_SHHH))
+        return M_SHHH;
+    return -1;
+}
+static void rememberTune(Save *p, int tune) {
+    p->heardTunes[tune / 32] |= 1u << tune % 32;
+}
 static const char *windBox(Game *g) {
     Save *p = &g->p;
-    int at = p->boxTune;
-    do
-        at = (at + 1) % (THEMES + 1);
-    while (at && !tuneHeard(p, at - 1));
+    int tune = missingAir(p), at = p->boxTune;
+    if (tune >= 0) {
+        rememberTune(p, tune);
+        at = tune + 1;
+    } else {
+        do
+            at = (at + 1) % (THEMES + 1);
+        while (at && !tuneHeard(p, at - 1));
+    }
     if (p->boxTune == at) {
         note(g, "It only plays tunes that you've heard");
         return NULL;
@@ -173,7 +199,9 @@ static const char *windBox(Game *g) {
     g->save = 1;
     g->sound = CHIME;
     char line[96];
-    if (at)
+    if (tune >= 0)
+        snprintf(line, sizeof line, "Found a tune!   /   %s", tuneNames[tune]);
+    else if (at)
         snprintf(line, sizeof line, "%s   /   %d of %d tunes", tuneNames[at - 1], tunesHeard(p), THEMES);
     else
         snprintf(line, sizeof line, "Wound down. Back to the usual tunes");
@@ -266,7 +294,7 @@ void skyTick(Game *g) {
         int tune = listenTo(g).theme;
         if (!tuneHeard(p, tune)) {
             int before = tunesHeard(p);
-            p->heardTunes[tune / 32] |= 1u << tune % 32;
+            rememberTune(p, tune);
             if (setShown(p, LOST_BELLS) || p->arms & SAW_CELLAR)
                 g->save |= tunesHeard(p) / 10 > before / 10;
         }

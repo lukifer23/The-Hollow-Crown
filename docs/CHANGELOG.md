@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.96 · Behind Every Door** | [Visit Ebb in Saltwake](gallery/doors.md) · Hide from the stars, find Hettie’s tag and bring lost tunes home to the musical box. [Release checks](archive/releases/1.96.md) |
 | **1.95 · The Engineer’s Review** | [Ready or not](archive/releases/1.95.md) · A tune for hiding, five for standing your ground and a lighter touch when drawing characters. [Watch and listen](gallery/seeking.md) |
 | **1.94 · The Artist’s Final Pass** | [A tune at the crossing](archive/releases/1.94.md) · Steadier music between regions, distinct sounds at the forge, clearer keepsakes and a ferry ticket with ink that needs time to dry. [Listen and look](gallery/crossing.md) |
 | **1.93 · The Artist’s Final Pass** | [Under the arch](gallery/under-the-arch.md) · Spot a spark behind you, know when you can roll, trust your roots and pull yourself along a rope. [Six preparations](archive/releases/1.93.md#six-ways-through-the-crypt) |

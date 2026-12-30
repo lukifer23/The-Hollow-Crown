@@ -623,9 +623,14 @@ void innScene(const Game *g) {
         pony((V){10.8f, -.1f, -2.4f}, -PI / 2, t + 2);
         limb((V){10.5f, .1f, -3.5f}, (V){10.7f, 1.7f, -3.5f}, .3f, .3f, 4, 0x7c7468);
     }
-    for (int i = 0; i < 6; i++) { // Drawn back once there's something to see
-        float x = beds ? -10.6f + .16f * i + (i > 2 ? 6.4f : 0) : -10.4f + 1.05f * i;
-        box3(x, .5f + .05f * (i % 2), 5.1f, beds ? .1f : .5f, 2.58f - .05f * (i % 2), .05f, shade(paint, i % 2 ? .86f : 1.05f));
+    // Part the curtains as someone approaches the two broken beds.
+    // Once the beds are made, leave them tied back for the guests.
+    float fold = beds ? 1 : clamp((5.9f - fabsf(p->x + 7.2f)) * .46f, 0, 1) *
+                            clamp((4.9f - fabsf(p->z - 5.1f)) * .38f, 0, 1);
+    for (int i = 0; i < 6; i++) {
+        float shut = -10.4f + 1.05f * i, tied = -10.6f + .16f * i + (i > 2 ? 6.4f : 0);
+        float x = shut + fold * (tied - shut);
+        box3(x, .5f + .05f * (i % 2), 5.1f, .5f - .4f * fold, 2.58f - .05f * (i % 2), .05f, shade(paint, i % 2 ? .86f : 1.05f));
     }
     if (p->inn & INN_OPENED) {
         static const float at[3][2] = {{-4, -3.4f}, {2.7f, 0}, {-2.3f, 2.2f}};
@@ -830,7 +835,25 @@ static void lid(V at, float lean, float turn, float r) {
     }
     limb((V){at.x + .14f * up.x, at.y + .14f * up.y, at.z + .14f * up.z}, (V){at.x + .32f * up.x, at.y + .32f * up.y, at.z + .32f * up.z}, .1f, .12f, 7, LAMP);
 }
+// Hettie's paper tag stays on the hoop after the cordial is gone.
+static void rainyDay(bool empty) {
+    box3(7.197f, 1.02f, 10.2f, .014f, .34f, .242f, 0xffe6b8);
+    for (int i = -1; i <= 1; i += 2)
+        box3(7.175f, 1.094f, 10.2f + .068f * i, .011f, .175f, .014f, 0x673c38);
+    box3(7.175f, 1.169f, 10.2f, .011f, .028f, .06f, 0x673c38);
+    limb((V){7.18f, 1.32f, 10.2f}, (V){7.134f, 1.32f, 10.2f}, .039f, .034f, 7, 0xad4033);
+    if (empty) {
+        taper(7.9f, 1.603f, 10.2f, .527f, .527f, .01f, 10, 0x281c22);
+        box3(8.45f, 1.578f, 10.2f, .075f, .16f, .155f, IRONPOT);
+        limb((V){8.289f, 2.13f, 10.2f}, (V){8.36f, 2.154f, 10.2f}, .554f, .554f, 10, BOARD);
+        for (int i = -1; i <= 1; i += 2) {
+            float z = 10.2f + .23f * i;
+            limb((V){8.134f, 2.556f, z}, (V){8.42f, 1.70f, z}, .04f, .04f, 5, BEAM);
+        }
+    }
+}
 void cellarScene(const Game *g) {
+    rainyDay(g->p.inn & CELLAR_HOARD);
     float t = g->poseTime * DT;
     for (int i = 0; i < 4; i++) {
         float x = i % 2 ? 8.5f : -8.5f, z = i < 2 ? -8.6f : 3.2f;

@@ -124,6 +124,17 @@ bool portraitCamera(const Game *g) {
     if (g->page == HAUL_PAGE && g->haul.mode == GOOSE_GUESTS)
         return from((V){BREAKFAST_X, 2.14f, BREAKFAST_Z + 4.26f},
                     (V){BREAKFAST_X, .268f, BREAKFAST_Z});
+    if (g->page == TALK && g->dialog == CELLAR_CASK)
+        return from((V){4.46f, 2.81f, 9.33f}, (V){7.9f, .78f, 10.2f});
+    if (g->page == TALK && g->dialog >= TIDE_LIFT && g->dialog < TIDE_LIFT + LIFTS) {
+        // Look at the object where it has come to rest. Go round the
+        // traveler's shoulder if the cat has refused to budge.
+        if (g->dialog - TIDE_LIFT < drySteps(g))
+            return from((V){.67f, 2.26f, -1.63f}, (V){2.6f, 1.10f, -.6f});
+        if (g->dialog == TIDE_LIFT + 1)
+            return from((V){3.57f, 1.68f, g->p.z < 1.6f ? 2.85f : .35f}, (V){4.6f, .28f, 1.6f});
+        return from((V){g->p.x < 0 ? 1.12f : -1.12f, .88f, 2.95f}, (V){0, .22f, 3.75f});
+    }
     if (roostCamera(g) || partyCamera(g))
         return true;
     if (g->page == CART_BOOK) {

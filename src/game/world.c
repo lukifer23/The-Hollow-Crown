@@ -1071,6 +1071,29 @@ bool islandFloor(float x, float z, float r) {
         return true;
     return dist(x, z - 11.26f) <= 3.57f - r;
 }
+// The cooper stacked one tall vat between four shorter ones. Feet
+// cannot fit through that pile, but the lens can see over the corners.
+static bool cellarLens(float x, float z, float h) {
+    if (h > 4.96f)
+        return true;
+    for (int i = 0; i < cellarWallCount; i++) {
+        const CryptWall *w = cellarWalls + i;
+        float u = fabsf(x - w->x), v = fabsf(z - w->z);
+        if (u > w->wide + .25f || v > w->deep + .25f)
+            continue;
+        if (i >= 5 || (i == 4 && h < 1.42f))
+            return true; // stone pillars and the low shelf of jars
+        if (i < 4 && h < 2.6f) {
+            if (u * u + v * v < .74f * .74f)
+                return true;
+            u -= .58f;
+            v -= .8f;
+            if (h < 1.68f && u * u + v * v < .74f * .74f)
+                return true;
+        }
+    }
+    return false;
+}
 static bool blocked(int area, float x, float z, float r, float height, int except) {
     if (outside(area) && (area!=FIELD || height<7.85f) && gateBlocked(area, x, z, r))
         return true;
@@ -1096,7 +1119,7 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
             return true;
         if (area == THORN_COURT && courtSolid(x, z, r, height))
             return true;
-        if (area == INN_CELLAR && cellarSolid(x, z, r, height))
+        if (area == INN_CELLAR && (except == CAMERA_RAY ? cellarLens(x, z, height) : cellarSolid(x, z, r, height)))
             return true;
         if (area >= EMBERFALL && area <= OLD_WORKINGS && emberSolid(area, x, z, r, height))
             return true;
@@ -1134,7 +1157,7 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
             return true;
         if (area == WARM_ROCK && warmSolid(x, z, r, height))
             return true;
-        if (area == DARK_BIT && darkSolid(x, z, r, height))
+        if (area == DARK_BIT && (except == CAMERA_RAY ? darkLens(x, z, height) : darkSolid(x, z, r, height)))
             return true;
         if (area == STARLESS && isleSolid(x, z, r, height))
             return true;

@@ -1,6 +1,7 @@
 // Development only. Print the compiled identities in the order the game uses.
 // Nothing here inspects a player's files or goes into the handheld program.
 #include "barrow.h"
+#include "conversations.h"
 #include "roster.h"
 #include "room.h"
 #include "mixer.h"
@@ -12,6 +13,84 @@ static const char *label(const char *s) {
         return "";
     assert(!strpbrk(s, "\t\r\n"));
     return s;
+}
+
+// These are paired interactions, not all transitions. A voyage or a fall
+// may reach the same place without passing either threshold.
+static void doors(void) {
+    puts("#doors\tid\tsite\texit\tkind\thost\tagain");
+    int n = 0;
+    static const int local[] = {DILLY, -1, TOR_SITE, TIBB, MABEL, COBB};
+    _Static_assert(COUNT(local) == HOUSEHOLDS, "Check the Brindlewick residents");
+    for (int i = 0; i < HOUSEHOLDS; i++) {
+        assert(houseOf(sites[HOUSE_OUT + i].area) == i);
+        printf("%d\t%d\t%d\tvillage\t%d\t%d\n", n++, HOUSE_DOOR + i, HOUSE_OUT + i, local[i], HOMELY + i);
+    }
+    for (int i = 0; i < ANY_CALL; i++) {
+        int room = callArea(i);
+        assert(callOf(room) == i && sites[callDoor(i)].area == callTown(i) && sites[callOut(i)].area == room);
+        printf("%d\t%d\t%d\tvisit\t%d\t%d\n", n++, callDoor(i), callOut(i), visitHost(i), callAgain(i));
+    }
+    static const struct {
+        int enter, leave;
+        const char *kind;
+    } pair[] = {
+        {DOOR, RETURN, "inn"}, {PEAR_DOOR, PEAR_OUT, "yard"}, {COTTAGE, LEAVE, "home"},
+        {ATTIC_LADDER, ATTIC_DOWN, "home"}, {SUN_DOOR, SUN_OUT, "home"},
+        {CELLAR_HATCH, CELLAR_OUT, "home"}, {BIG_DOOR, BIG_OUT, "home"},
+        {YARD_DOOR, YARD_OUT, "yard"}, {SNUG_DOOR, SNUG_OUT, "home"},
+        {ROOST_DOOR, ROOST_OUT, "home"}, {WEST_DOOR, WEST_OUT, "home"},
+        {INN_DOOR, INN_EXIT, "inn"}, {INN_HATCH, CELLAR_STAIRS, "cellar"},
+        {WATCH_DOOR, WATCH_EXIT, "training"}, {YARD_GATE, DRILL_OUT, "training"},
+        {SHED_DOOR, SHED_OUT, "workshop"}, {OFFICE_DOOR, OFFICE_OUT, "post"},
+        {ROAD_DOOR, ROAD_BACK, "post"}, {CHUTE_BACK, LOFT_CHUTE, "chute"},
+        {SALT_HATCH, SCALE_OUT, "trade"}, {SEED_DOOR, NURSERY_OUT, "garden"},
+        {SHIP_STAIR, GALLEY_STAIR, "galley"}, {DARK_GAP, DARK_OUT, "game"},
+        {SCHOOL_DOOR, HALLWAY_OUT, "school"}, {CUPBOARD_DOOR, CUPBOARD_OUT, "game"},
+    };
+    for (int i = 0; i < COUNT(pair); i++)
+        printf("%d\t%d\t%d\t%s\t-1\t-1\n", n++, pair[i].enter, pair[i].leave, pair[i].kind);
+
+    // Only built structures with shared source and renderer coordinates.
+    // The upper floors in the March are above the water, not extra rooms.
+    puts("#buildings\tid\tarea\trow\tx\tz\thalf_width\thalf_depth\tuse");
+    n = 0;
+    for (int i = 0; i < nhouses; i++) {
+        House h = houses[i];
+        printf("%d\t%d\t%d\t%.3f\t%.3f\t%.3f\t%.3f\tstreet\n", n++, FIELD, i, h.x, h.z, h.w, h.d);
+    }
+    for (int i = 0; i < nMarchHouses; i++) {
+        House h = marchHouses[i];
+        printf("%d\t%d\t%d\t%.3f\t%.3f\t%.3f\t%.3f\tsubmerged\n", n++, MARCH, i, h.x, h.z, h.w, h.d);
+    }
+    for (int i = 0; i < LAKE_HOUSES; i++)
+        printf("%d\t%d\t%d\t%.3f\t%.3f\t2.900\t2.900\tlake\n", n++, OSIER_TOWN, i, lakeHouses[i].x, lakeHouses[i].z);
+}
+
+// Static foot clearance. Compare like centers, including blocked
+// cells. Reachability, variants and moving residents come from the
+// independent walking test. Equal masks say nothing about appearance.
+static void floors(void) {
+    puts("#floors\tid\tarea\tcolumns\trows\tmask");
+    int row = 0;
+    for (int i = 0; i < AREAS; i++) {
+        if (i == KITE_SEA || outside(i) || openAir(i))
+            continue;
+        int w = (int)(places[i].width * 2), d = (int)(places[i].depth * 2);
+        printf("%d\t%d\t%d\t%d\t", row++, i, 2 * w + 1, 2 * d + 1);
+        unsigned bits = 0, n = 0;
+        for (int z = -d; z <= d; z++)
+            for (int x = -w; x <= w; x++) {
+                bits = bits * 2 + !solid(i, x * .5f, z * .5f, .32f);
+                if (++n == 4) {
+                    putchar("0123456789abcdef"[bits]);
+                    bits = n = 0;
+                }
+            }
+        if (n)
+            putchar("0123456789abcdef"[bits << (4 - n)]);
+        putchar('\n');
+    }
 }
 
 static void geography(void) {
@@ -113,9 +192,14 @@ static void life(void) {
 }
 
 static void activities(void) {
-    puts("#stories\tid\tname");
-    for (int i = 0; i < QUEST_COUNT; i++)
-        printf("%d\t%s\n", i, label(questTitle(i)));
+    puts("#stories\tid\tname\tpass");
+    for (int i = 0; i < QUEST_COUNT; i++) {
+        // Read the road to the vote and the two Ashen settlements
+        // together first. Every story also gets the individual IV.d pass.
+        bool crown = i == Q_BELL || i == Q_LAMP || (i >= Q_COAST && i <= Q_MEETING) ||
+                     (i >= Q_FURNACE && i <= Q_WINTER);
+        printf("%d\t%s\t%s\n", i, label(questTitle(i)), crown ? "III.c" : "IV.d");
+    }
     puts("#jobs\tid\tname\tkind\tclient\tpay\titem\tquantity\trequest");
     for (int i = 1; i < JOB_END; i++) {
         const Job *j = jobAt(i);
@@ -308,6 +392,8 @@ static void presentation(void) {
 int main(void) {
     world();
     geography();
+    doors();
+    floors();
     life();
     activities();
     markets();

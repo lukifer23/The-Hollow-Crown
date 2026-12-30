@@ -1,5 +1,6 @@
 #include "conversations.h"
 #include "pilot.h"
+#include "mixer.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -256,7 +257,109 @@ static void fightShush(int mode, int hp) {
     assert(hp == 100 || g.p.tea < 3);
 }
 
+static void hidingPlace(void) {
+    static Game t;
+    Point pt;
+    float d;
+    for (int opt = USE_HANDHELD; opt < GUIDE_CHOICES; opt++) {
+        t = g;
+        t.p.guideChoice = opt;
+        const Task *task = goal(&t);
+        assert(task->site == READY_STAR && hidingSeconds(&t, task) == 40);
+        assert(strstr(questStory(&t, Q_SKYFUL), "Shh") && strstr(hintFor(&t, Q_SKYFUL), "rocks"));
+        assert(!waypoint(&t, &pt) && !destination(&t, &pt));
+        assert(!guideTurn(&t, &pt, &d) && !t.guide.found && !t.guide.count);
+        int left = t.skyful.hiding;
+        assert(strstr(skyfulVisit(&t, READY_STAR), "No talking") && t.skyful.hiding == left);
+        t.page = PAUSE;
+        skyfulTick(&t);
+        assert(t.skyful.hiding == left);
+        t.page = PLAY;
+        t.pin = SITE_PIN - DARK_OUT;
+        assert(goal(&t)->site == DARK_OUT && !hidingSeconds(&t, goal(&t)) && destination(&t, &pt));
+        skyfulTick(&t);
+        assert(t.pin == SITE_PIN - DARK_OUT && t.p.tracked == Q_SKYFUL);
+        t.pin = 0;
+        t.skyful.hiding = 60;
+        assert(hidingSeconds(&t, goal(&t)) == 1);
+        t.p.z = DARK_LINE + .1f;
+        skyfulTick(&t);
+        assert(!skyfulNow(&t) && !hidingSeconds(&t, task) && !(t.p.skyful & HID_WELL));
+        assert(goal(&t)->site == READY_STAR && destination(&t, &pt));
+    }
+    // At the south side of the second rock, looking away from it. Previously
+    // the boom collapsed, hid the traveler and returned inside their hair.
+    t = g;
+    t.p.x = 5.1f;
+    t.p.z = -11.93f;
+    t.p.yaw = PI;
+    t.pitch = .1f;
+    assert(!solid(DARK_BIT, t.p.x, t.p.z, .3f));
+    updateCamera(&t, true);
+    assert(t.view.arm > 3 && !cameraBlocked(DARK_BIT, t.view.x, t.view.z, t.view.y));
+    assert(darkSolid(5, -10, .3f, 0) && cameraBlocked(DARK_BIT, 5, -10, 1));
+    t.opt.steady = true;
+    updateCamera(&t, true);
+    assert(t.view.lift == 0 && t.view.pitch == t.pitch);
+    t.opt.firstPerson = true;
+    updateCamera(&t, true);
+    assert(t.view.x == t.p.x && t.view.z == t.p.z);
+    assert(writeSave(2, &g.p));
+    Save back;
+    assert(load(2, &back) == SLOT_READY);
+    resume(&t, back);
+    assert(!skyfulNow(&t) && goal(&t)->site == READY_STAR && destination(&t, &pt));
+}
+static void musicAtHome(void) {
+    static Game box;
+    const int tunes[] = {M_HICCUPS, M_COMEIN, M_ONETWOTHREE, M_BUNNYHOP, M_HEREICOME, M_SHHH};
+    Save p = nine(IN_THE_DARK, TREASURE_HALL, 0, -8);
+    p.arms = SAW_CELLAR;
+    assert(valid(&p));
+    resume(&box, p);
+    assert(!skyVisit(&box, MUSIC_BOX) && !box.p.boxTune && !tunesHeard(&box.p));
+    for (int combat = 0; combat < 2; ++combat) {
+        Save earned = p;
+        earned.z = 5.04f; // Approach on the Weather Book walk
+        earned.wave |= SAW_PLUG | (combat ? BEAT_PLUG : FED_PLUG);
+        earned.playtime |= SAW_HEADWIND | (combat ? BEAT_HEADWIND : SAID_SORRY);
+        earned.topsy |= SAW_CHANDELIER | (combat ? BEAT_CHANDELIER : DANCED);
+        earned.um |= SAW_BUNNY | (combat ? BEAT_BUNNY : NAMED_BUNNY);
+        earned.skyful |= HID_WELL | SAW_SHUSH | (combat ? BEAT_SHUSH : TOLD_SHUSH);
+        for (int pressKey = 0; pressKey < 2; ++pressKey) {
+            assert(valid(&earned) && writeSave(2, &earned));
+            Save back;
+            assert(load(2, &back) == SLOT_READY && !tunesHeard(&back));
+            for (int i = 0; i < COUNT(tunes); ++i) {
+                resume(&box, back);
+                assert(!tuneHeard(&box.p, tunes[i]));
+                if (pressKey) {
+                    // The first tick also samples the room before dispatch.
+                    assert(nearest(&box) == MUSIC_BOX);
+                    assert(listenTo(&box).theme == (i ? tunes[i - 1] : M_TREASURE));
+                    assert(tunesHeard(&box.p) == i + (i > 0));
+                    step(&box, (Cmd){.hit = A, .held = A});
+                    assert(box.page == PLAY && tuneHeard(&box.p, M_TREASURE));
+                } else {
+                    assert(tunesHeard(&box.p) == i);
+                    assert(!skyVisit(&box, MUSIC_BOX));
+                }
+                assert(box.save && box.p.boxTune == tunes[i] + 1 && listenTo(&box).theme == tunes[i]);
+                assert(tunesHeard(&box.p) == i + 1 + pressKey && tuneHeard(&box.p, tunes[i]));
+                assert(valid(&box.p) && writeSave(2, &box.p) && load(2, &back) == SLOT_READY);
+                assert(back.boxTune == box.p.boxTune && back.xp == p.xp && back.gold == p.gold);
+                assert(back.skyful == earned.skyful && back.wave == earned.wave && back.playtime == earned.playtime);
+                assert(back.topsy == earned.topsy && back.um == earned.um);
+            }
+            assert(!skyVisit(&box, MUSIC_BOX) && !box.p.boxTune);
+            assert(!skyVisit(&box, MUSIC_BOX) && box.p.boxTune == (pressKey ? M_TREASURE : tunes[0]) + 1);
+            assert(tunesHeard(&box.p) == COUNT(tunes) + pressKey);
+        }
+    }
+}
+
 void skyfulChecks(void) {
+    musicAtHome();
     // The bits come in the right order, or not at all
     for (unsigned k = 0; k <= SKYFUL_BITS; k++) {
         Save p = nine(k, FIELD, 0, -27);
@@ -337,6 +440,7 @@ void skyfulChecks(void) {
         strollTo(READY_STAR);
         press(A);
         assert(g.skyful.hiding && siteOf(goal(&g)) == READY_STAR);
+        hidingPlace();
         assert(!tuneHeard(&g.p, M_HEREICOME));
         if (way == 0)
             hideWell(NULL);
@@ -351,6 +455,7 @@ void skyfulChecks(void) {
         fprintf(stderr, "     hiding %s: found %d times\n", way == 0 ? "well" : way == 1 ? "in plain sight" : "by running about", g.skyful.found);
         assert(way == 0 ? g.skyful.found == 0 : g.skyful.found > 0);
         assert(g.p.skyful & HID_WELL && valid(&g.p) && siteOf(goal(&g)) == DARK_OUT);
+        assert(!hidingSeconds(&g, goal(&g)) && destination(&g, &(Point){0}));
         const int xp = g.p.xp;
         strollTo(READY_STAR);
         press(A); // And again, just for fun

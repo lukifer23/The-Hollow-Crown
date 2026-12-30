@@ -498,7 +498,7 @@ static const SideNotice sides[SIDE_NOTICES] = {
                       "Look on the ground, all over the kingdom."},
     [SIDE_SKIES] = {"Wanted: weather", "All seven kinds, for my book. You only have to stand under it. It'll be sunny all week, so there's no hurry.   - Izzy Barr",
                     "Ask Izzy, past the clock house. Ask her hen, too."},
-    [SIDE_TUNES] = {"What's that tune?", "A musical box, behind the boots! It plays all over your cottage. It only knows tunes that you've heard.   - Velvet",
+    [SIDE_TUNES] = {"What's that tune?", "Wind the box behind the boots. It knows your tunes. Back from the Isles? It may have caught one you missed.   - Velvet",
                     "Hear 40 tunes. Every place has its own."},
     [SIDE_FRIENDS] = {"Three new lodgers", "I knocked a hole in your cottage. It's a room now! Three friends live in it. One's loud, one's flat, one's HUGE.   - Talla",
                       "Say hello to each, and give each a treat, every day."},

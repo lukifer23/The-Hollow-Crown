@@ -18,6 +18,8 @@ Read only the invitation aloud. Let the player decide what comes next. If they w
 
 | Card | Invitation | Watch for |
 |---|---|---|
+| A very good hiding place | “Can you keep out of sight until the stars stop looking?” | Can they see their traveler, tell where the light will fall and find the way out? Try with the sound off if they like. |
+| The tide comes in | “Can you help Ebb’s cat?” | Let the cat say no. Can they find the next step by looking around? |
 | A missing friend | “Could you find Reed? How about Andarna?” | Let them choose who goes first. Do they try Friends before a first meeting? Do they come back to the page after a story and spot the bell or flag outdoors? |
 | A letter | “What did the Queen ask for? Can you help downstairs?” | Do they find the choice to send the letter back? Can they explain a cooling brick, undo a pull and tell who holds the key later? |
 | Art and conversation | “Go to the show. Tell me about the judge.” | Can you see the face from either approach? Can you tell the speaker from a bystander? Is it easy to see the next doorway in the dark street? |

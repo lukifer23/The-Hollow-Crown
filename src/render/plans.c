@@ -829,8 +829,11 @@ void underMap(Game *g) {
         source(CALL_AGAIN + DRY_ROOM, I_BOOK, CREAM);
         source(EBB, I_PEOPLE, GOLD);
         for (int i = 0; i < LIFTS; i++)
-            source(TIDE_LIFT + i, i == LIFTS - 1 ? I_PAW : I_PACK, p->calls & TIDE_DONE ? TEAL : GOLD);
-        line = p->calls & TIDE_DONE ? "The tide came in. The cat's quite dry." : "Everything goes up on the table before four. The cat goes last.";
+            source(TIDE_LIFT + i, i == LIFTS - 1 ? I_PAW : I_PACK, i < drySteps(g) ? TEAL : GOLD);
+        line = p->calls & TIDE_DONE ? "The tide came in. The cat's quite dry."
+               : drySteps(g) == 2   ? "The chair has its cushion. Ask the cat."
+               : drySteps(g) == 1   ? "The chair's up. The cushion is on the raft."
+                                     : "Everything goes up on the table before four. The cat goes last.";
         break;
     case TOP_BAKERY:
         BLOCK(-2.4f, 1.4f, 2.4f, 2.4f, 0xb98b58);
@@ -1613,11 +1616,13 @@ void underMap(Game *g) {
             rect(x, z, mx(k->x + r) - x, my(k->z - r) - z, i < DARK_ROCKS ? 0x7468b4 : 0xa9b6ea, 255);
         }
         source(DARK_OUT, I_HOME, CREAM);
-        source(READY_STAR, I_SPARK, p->skyful & HID_WELL ? CREAM : GOLD);
+        if (!skyfulNow(g))
+            source(READY_STAR, I_SPARK, p->skyful & HID_WELL ? CREAM : GOLD);
         rect(mx(-DARK_WIDE + 1), my(DARK_LINE) - 1, mx(DARK_WIDE - 1) - mx(-DARK_WIDE + 1), 3, GOLD, 255);
         source(HUSH_SIGN, I_BOOK, shushSettled(p) ? CREAM : GOLD);
         source(HUSH_JAR, I_SPARK, p->skyful & JAR_FOUND ? CREAM : GOLD);
-        line = !(p->skyful & HID_WELL) ? "Say you're ready, then hide. Keep a rock between you and the lights."
+        line = skyfulNow(g) ? "Keep a rock between you and the lights. Cross the gold line to stop."
+               : !(p->skyful & HID_WELL) ? "Say you're ready, then hide. Keep a rock between you and the lights."
                : shushSettled(p)       ? "It isn't quiet any more. The Shush has got three hundred years to catch up on."
                                        : "They'll play again any time. The gold line is for later. You never have to cross it.";
         break;

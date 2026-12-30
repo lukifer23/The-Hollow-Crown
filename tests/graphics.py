@@ -2454,7 +2454,7 @@ def inn_budget(frames):
         assert len(inside) > enough, (area,len(inside))
         assert all(int(r['tris']) < 40000 for r in inside)
         assert sum(int(r['upload_bytes'])>0 for r in inside) <= 2
-inn = capture(("forSale","dustyRoom","areYouSure","ledger","firstGuest","fullHouse","cellarLine","lidThrow","copperLid","ourInn","innOnMap",
+inn = capture(("forSale","dustyRoom","areYouSure","ledger","firstGuest","fullHouse","cellarLine","lidThrow","hettiesTag","partedCurtains","copperLid","ourInn","innOnMap",
                "frostNotes","briarNotes","woodNotes","innMemory","innNotes","potNotes",
                "justTheKeys","packedRepairs","whichJob","workOutside","sixPerDay","lateGarden"),
                 width=low_width, route="build/roadhouse.txt", index="build/roadhouse-points.txt", verify=True,
@@ -2469,6 +2469,12 @@ for i, name in ((27,"frostNotes"), (28,"briarNotes"), (camp_lamp,"woodNotes"),
 assert inn["innNotes"].crop((47,95,215,287)).tobytes() == inn["innMemory"].crop((47,95,215,287)).tobytes()
 assert pixels_in(inn["innMemory"],(480,26,568,56),amber)<5
 shutter = lambda r,g,b:b>r+60 and b>g+25 and b>110
+# Before the repair the blue curtain used to cover almost this entire
+# rectangle. Check the actual cloak too, then the open hoop and label.
+assert pixels_in(inn["partedCurtains"],(140,106,490,382),shutter)<8000
+least(inn,"partedCurtains",(212,161,354,354),lambda r,g,b:r>133 and r>g+70 and r>b+38,1800)
+least(inn,"hettiesTag",(260,134,389,196),lambda r,g,b:r<60 and g<42 and b<44,2100)
+least(inn,"hettiesTag",(245,180,347,280),lambda r,g,b:r>165 and g>143 and b<194 and r>b+41,900)
 least(inn,"ourInn",(160,60,460,320),shutter,2500)
 assert pixels_in(inn["forSale"],(240,60,560,300),shutter)<300
 least(inn,"dustyRoom",(0,140,210,240),lambda r,g,b:abs(r-g)<18 and abs(g-b)<22 and 90<r<190,3000)
@@ -2757,7 +2763,7 @@ def calls_budget(first, last):
             assert all(int(r['tris']) < 20000 for r in inside), (area,max(int(r['tris']) for r in inside))
             assert sum(int(r['upload_bytes'])>0 for r in inside) <= 4, area
     return check
-salt = capture(("findBrim","backForLunch","bowlDoor","chowder","tangleDoor","tangle","greenRope","crabInAKnot","secondBowl","rightShell","dryRoom","dryCat"),
+salt = capture(("findBrim","backForLunch","bowlDoor","chowder","tangleDoor","tangle","greenRope","crabInAKnot","secondBowl","rightShell","dryRoom","cushionUp","dryCat"),
                width=low_width, route="build/saltdoors.txt", index="build/saltdoors-points.txt", verify=True, metrics=calls_budget(66,70))
 tree = capture(("bakeryDoor","upsideBakery","echoDoor","echoOffice","ropeDoor","twillsRopes","supper"),
                width=low_width, route="build/treedoors.txt", index="build/treedoors-points.txt", verify=True, metrics=calls_budget(70,73))
@@ -2768,6 +2774,11 @@ assert pixels_in(salt["crabInAKnot"],room,lambda r,g,b:80<r<115 and 140<g<165 an
 least(salt,"secondBowl",room,lambda r,g,b:r>235 and 195<g<235 and 130<b<190,40000)
 least(salt,"rightShell",room,lambda r,g,b:r>225 and 185<g<225 and 170<b<215 and r>b+18,33000)
 least(salt,"dryRoom",room,lambda r,g,b:b>g+8 and g>r+25 and b>185,40000)
+# Show the red chair, then the sleeping tabby in that same chair.
+least(salt,"cushionUp",(199,113,507,284),lambda r,g,b:r>200 and r>g+72 and r>b+92,8000)
+tabby = lambda r,g,b:58<r<169 and r>g+18 and g>b+10
+lap = (273,124,379,237)
+assert pixels_in(salt["dryCat"],lap,tabby)>pixels_in(salt["cushionUp"],lap,tabby)+1100
 least(tree,"upsideBakery",room,lambda r,g,b:r>235 and 195<g<235 and 130<b<190,40000)
 least(tree,"echoOffice",room,lambda r,g,b:b>g+25 and r>g+8 and b>190,45000)
 least(tree,"twillsRopes",room,lambda r,g,b:g>r+15 and r>b+15 and g>190,30000)

@@ -66,7 +66,7 @@ compare("lowcrypt", ("lowDoor safeLamp sentinelSwing wispSpark lastHall anchorSw
 compare("briar", ("rainTub frozenTub skatingBoat sevenRings sevenStones onTheIce redSign lampPost frogStone rakeSwing "
                   "thornCharge slowPuff oldHedge bigArms fromTheLeft sitsDown inRoses").split())
 compare("thorncourt", ("wildCamp thistle rattleRun twoPuffs longRake courtThreshold thornCourt firstCord kingRuns kingWaiting beforeWord kingFlowers afterWord roseArch").split())
-compare("roadhouse", ("forSale hettie dustyRoom biscuit bram firstGuest fullHouse cellarLine lidThrow goesQuiet copperLid ourInn "
+compare("roadhouse", ("forSale hettie dustyRoom biscuit bram firstGuest fullHouse cellarLine lidThrow goesQuiet hettiesTag partedCurtains copperLid ourInn "
                       "frostNotes briarNotes woodNotes innMemory innNotes potNotes justTheKeys packedRepairs "
                       "whichJob workOutside sixPerDay lateGarden").split())
 compare("merchant", "ironTyres secondTeam ourStall".split())
@@ -94,7 +94,7 @@ compare("opendoors", "sugarMouse lostProperty torsRoom tallasKitchen clockHouse 
 compare("roomtogrow", "newPaint windowBoxes".split())
 compare("newcomers", "juniper goose gooseCaught lullaby redFlag".split())
 compare("muddyknees", "burdock atHome tuft beansOnTheVine twoSunbeans sellOrCompost soldTogether compost lockedSeeds missingCompost".split())
-compare("saltdoors", "tangleDoor tangle secondBowl rightShell dryRoom dryCat findBrim backForLunch bowlDoor chowder".split())
+compare("saltdoors", "tangleDoor tangle secondBowl rightShell dryRoom cushionUp dryCat findBrim backForLunch bowlDoor chowder".split())
 compare("neighbors", ("crownPigeons pigeonBow sandSeals sealWave mouseQueue warmBrick mittenFox foxCrouch foxLeap foxLands foxPounce buttonSquirrels buttonFound "
                       "trufflePigs lastPiglet countingSnouts caughtUp sixFrames broomBadger sweptStep leapfrog overTheTop fullFrames").split())
 compare("onehotsupper", "gullySign goldLineSnow lookout comeIn maAtTheTub theHeap heapGone backwardLookout".split())

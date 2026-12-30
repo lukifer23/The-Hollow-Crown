@@ -31,7 +31,7 @@ static void mendAt(int repair, bool barter, const char *frame) {
     const Repair *r = repairs + repair;
     int gold = g.p.gold, had = stock(&g.p, r->goods.item);
     travelTo(r->site);
-    look(sites[r->site].x, sites[r->site].z, .1f);
+    lookFramed(sites[r->site].x, sites[r->site].z, .1f, repair == MEND_ROOMS ? "partedCurtains" : NULL);
     assert(nearest(&g) == r->site && innOpen(&g.p, r->site));
     press(A);
     assert(g.page == INN_BOOK && g.lodge.review == INN_MEND && g.lodge.repair == repair && !g.lodge.agree);
@@ -260,7 +260,7 @@ void roadhouseWalk(void) {
     winAgainst(COPPER_FOE, "lidThrow", "goesQuiet");
     assert((g.p.inn & BEAT_COPPER) && g.p.gold == gold + 40);
     travelTo(CELLAR_CASK);
-    signSays(CELLAR_CASK, "rainy day", NULL);
+    signSays(CELLAR_CASK, "rainy day", "hettiesTag");
     assert(g.p.gold == gold + 70);
     travelTo(INN_DESK);
     look(4.6f, -5.9f, .1f);
@@ -670,6 +670,48 @@ static void cellar(void) {
     for (int n = CELLAR_FOES; n < CELLAR_END; n++)
         assert(!hostile(&t, n));
     Save won = t.p;
+    // Walk time matters. On the killing tick we are still showing
+    // the impact, although the pot can no longer attack.
+    assert(frameOpponent(&t) == COPPER_FOE);
+    for (int i = 0; i < 60; i++)
+        step(&t, (Cmd){0});
+    assert(frameOpponent(&t) < 0 && t.fight.conflict);
+    // A short barrel at the back of the four, the taller centre
+    // vat and a full-height stone pillar. Feet still cannot pass.
+    assert(solid(INN_CELLAR, 7.02f, 7.2f, .32f));
+    assert(cameraBlocked(INN_CELLAR, 7.02f, 7.2f, 1.35f));
+    assert(!cameraBlocked(INN_CELLAR, 7.02f, 7.2f, 1.95f));
+    assert(cameraBlocked(INN_CELLAR, 7.6f, 6.4f, 2.31f));
+    assert(cameraBlocked(INN_CELLAR, 3.6f, .2f, 3.2f));
+    assert(!cameraBlocked(INN_CELLAR, -4.4f, -11.9f, 1.5f));
+    t.p.x = 7.298f;
+    t.p.z = 8.951f;
+    t.p.yaw = 1.124f;
+    t.pitch = .1f;
+    t.opt.assist = 1;
+    updateCamera(&t, true);
+    assert(t.view.arm > 3 && t.view.y > 2.7f);
+    t.opt.steady = 1;
+    updateCamera(&t, true);
+    assert(!t.view.lift);
+    t.opt.steady = 0;
+    t.opt.firstPerson = 1;
+    updateCamera(&t, true);
+    assert(t.view.x == t.p.x && t.view.z == t.p.z);
+    t.opt.firstPerson = 0;
+    // Full bottles leave the hoop sealed. Only the successful
+    // collection changes the label, even across a relaunch.
+    t.p.cordial = 99;
+    assert(strstr(innVisit(&t, CELLAR_CASK), "bag") && !(t.p.inn & CELLAR_HOARD));
+    assert(!strcmp(liveSite(&t, CELLAR_CASK).name, "Knock on the cask"));
+    t.p.cordial--;
+    assert(strstr(innVisit(&t, CELLAR_CASK), "rainy day") && (t.p.inn & CELLAR_HOARD));
+    Save back;
+    assert(valid(&t.p) && writeSave(1, &t.p) && load(1, &back) == SLOT_READY);
+    stand(back);
+    assert(!strcmp(liveSite(&t, CELLAR_CASK).name, "Look in the cask"));
+    assert(strstr(innVisit(&t, CELLAR_CASK), "empty cask"));
+    assert(t.p.gold == won.gold + 30 && t.p.cordial == 99 && !t.save);
     stand(won);
     assert(!hostile(&t, COPPER_FOE) && hostile(&t, CELLAR_FOES));
     // The road upstairs is never dangerous.

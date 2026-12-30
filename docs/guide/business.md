@@ -1,5 +1,7 @@
 [Current page](../TRAVELERS_GUIDE.md) · [Contents](README.md) · [Previous](pastimes.md) · [Next](doors.md)
 
+**A tune from the Isles.** Go down to the Treasure Cellar and look behind the boots. Stand by the [musical box](#the-musical-box) and press **A**. If you settled something in the Isles and missed its tune, the box may play it for you. Try another turn of the key. A quiet solution counts too.
+
 **Finding Andarna.** Press **Select → Left** for Friends, then **Up / Down** to find Andarna. **A** follows the next story that will open the way. Check her page again when you finish that story. Once the way is clear, **A** points straight to her. Look for a blue flag with a fork in its tail. Say hello by her rock. Andarna teaches where she lives. She doesn’t move into your cottage.
 
 **[Money and the price of an inn](money.md)** · Check your supplies, choose a repair or come back for a prize. The old ledger below shows the earlier controls.

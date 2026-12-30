@@ -141,7 +141,7 @@ static const Task *storyStep(const Game *g, int quest) {
     // A finished chapter can still describe a repeat visit. Its old
     // destination is no longer a job, even when viewed from another region.
     if (quest == Q_SKYFUL && skyfulNow(g)) // Shh
-        return skyfulNow(g);
+        return &skyfulNow(g)->task;
     if (quest == Q_UM && umNow(g)) // The next card, or the next box
         return umNow(g);
     if (quest == Q_TOPSY && topsyNow(g)) // The next course, or the next lantern
@@ -910,6 +910,8 @@ const char *hintFor(const Game *g, int quest) {
 
 const char *questStory(const Game *g, int quest) {
     const Save *p = &g->p;
+    if (quest == Q_SKYFUL && skyfulNow(g))
+        return skyfulNow(g)->story;
     if (hasLead(p, quest) && hasPage(activeLeads(p), quest))
         return leadText(quest);
     const Chapter *c = chapter(p, quest);
@@ -1031,6 +1033,10 @@ static bool locate(const Game *g, Point *to, bool crossing, const Task *task, bo
         return true;
     }
     int id = task->site;
+    // The children have left the starting spot. It remains possible to
+    // whisper there, but the active game has no destination.
+    if (hidingSeconds(g, task))
+        return false;
     if (id == WALK_MATE && p->riding) {
         *to = (Point){p->x, p->z};
         return true;

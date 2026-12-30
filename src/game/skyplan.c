@@ -8,16 +8,34 @@ const DarkRock starStones[STAR_STONES] = {{-6.4f, 9.6f, .75f, 1.3f}, {6.4f, 10.4
 const float skySeats[SKY_GUESTS][2] = {{-3.2f, -2}, {-1.6f, -2.9f}, {3.3f, -2}, {5.4f, 1.6f}, {3.3f, 7.2f}};
 const char *const usNames[US_NAMES] = {"Us", "The Big Spoon", "The Teapot", "The Wobbly Kite", "The Lost Sock", "The Dragon", "The Good Stick", "The Squashed Bun",
                                        "The Left Boot", "The Rabbit", "The Boat", "The Button", "The Best Hat", "The Sneeze", "The Cat", "The Way Home"};
-bool darkSolid(float x, float z, float r, float height) {
+// Keep the full footprint for feet and for the seekers. A raised camera
+// can see past the shoulders of the stones (nightRock in render/skyful.c).
+static float shoulder(const DarkRock *k, float height) {
+    float u = clamp(height / k->h, 0, 1);
+    if (u < .38f)
+        return 1.02f * k->r;
+    if (u < .72f)
+        return k->r * (1 - .2f * (u - .38f) / .34f);
+    return k->r * (.8f - .54f * (u - .72f) / .28f);
+}
+static bool darkBlock(float x, float z, float r, float height, bool lens) {
     if (fabsf(x) > DARK_WIDE - r || fabsf(z) > DARK_DEEP - r)
         return true;
-    for (int i = 0; i < DARK_ROCKS; i++)
-        if (height < darkRocks[i].h && dist(x - darkRocks[i].x, z - darkRocks[i].z) < darkRocks[i].r + r)
+    for (int i = 0; i < DARK_ROCKS; i++) {
+        const DarkRock *k = darkRocks + i;
+        if (height < k->h && dist(x - k->x, z - k->z) < (lens ? shoulder(k, height) : k->r) + r)
             return true;
+    }
     for (int i = 0; i < STAR_STONES; i++)
         if (height < starStones[i].h && dist(x - starStones[i].x, z - starStones[i].z) < starStones[i].r + r)
             return true;
     return false;
+}
+bool darkSolid(float x, float z, float r, float height) {
+    return darkBlock(x, z, r, height, false);
+}
+bool darkLens(float x, float z, float height) {
+    return darkBlock(x, z, .16f, height, true);
 }
 // Three go round a rock each. The fourth goes round everything, and it takes its time.
 void seekerAt(const Game *g, int i, float *x, float *z, float *face) {

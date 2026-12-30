@@ -2,6 +2,15 @@
 
 See [the second survey](chapters.md) for changes to story stages, branches, timing, remaining gaps and who follows them.
 
+## On both sides of a door
+
+[1.96 survey](../../benchmarks/desktop/1.96-ledger.json.gz) · [Reproduction](../../tests/ledgercheck.py) · [Room index](../gallery/doors.md#room-index) · [Dispositions](../../tools/rooms.tsv)
+
+* The compiled door table names the entrance, exit, host and return conversation where present. Join each row by index to `thresholds`. Its counts require the relevant site to have been used on the actual crossing. A bell or a room entered from a different door cannot stand in. Look for `direct` to see the entry and the next exit on one recorded journey. `continued` allows a load in the same room between them. A route change, a new character or a relocation breaks the pair. `reverse_direct` and `reverse_continued` begin on the inside. Each example names the journey and both tick positions. These categories can overlap.
+* Nine street buildings and three at the lake match one approach each by position. The 36 exposed upper floors above the drowned streets are scenery. These are the three building arrays. Review individually drawn buildings in IX.d. `tables.floors` samples static collision at radius 0.32 on a half-unit grid, x varying first. A matching `same_floor` entry prompts comparison of lighting, use and dressing. A different mask does not prove that a room feels different.
+* Each area has an owner and a review status. `story_targets` records possible shared targets. `first_reading` points to a journey, tick, speaker and text. These are evidence of visits and relationships. Establish prerequisites in the actual stage code. In `chapters.records` each story remains open for a reading in context. Eight go to III.c, 85 to IV.d.
+* For the [picture index](../../benchmarks/desktop/1.96-rooms.csv.gz) use the named recording, verify its digest and request the given frame with `--snap`. Compare the uncompressed 640 × 480 RGB bytes, row by row. The frame index and simulation tick are different units. The [gallery](../gallery/doors.md) links the exact comparison scenes and reduced contact sheets. Reproduce the controls and individual shots before inferring a change from a thumbnail.
+
 ## Reading the map
 
 A house can have a door, a room, a bell and a story. Counting all four as destinations makes it impossible to see which one a traveler can’t find. Use the [1.76 survey](../../benchmarks/desktop/1.76-ledger.json.gz) as a baseline. With the build environment set, `make ledger` produces a fresh `build/ledger.json.gz`. Compare by table and ID. The program on the handheld never loads this file.

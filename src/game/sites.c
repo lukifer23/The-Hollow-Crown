@@ -2200,6 +2200,13 @@ static const char *turnName(const Save *p, int site) {
     }
 }
 
+// While visiting, the order belongs to this room. Only the rescued
+// cat stays up on her throne between visits.
+int drySteps(const Game *g) {
+    if (g->p.calls & TIDE_DONE)
+        return LIFTS;
+    return g->p.area == TIDE_ROOM ? g->call.step : 0;
+}
 Site liveSite(const Game *g, int id) {
     static const char *const within[PARLORS] = {"Into the white windmill", "Into the Sock Mill", "Into the Crumb Bakery", "Into the lute maker's", "Into Raincoat Row", "Into the bookbinder's",
                                                 "Into the Three Buckets", "Into the Knock-Knock House"};
@@ -2332,6 +2339,12 @@ Site liveSite(const Game *g, int id) {
         s.name="Into the weigh house";
     if (g && id==COLD_CUP && (g->p.thirdCup&MAUD_SAID))
         s.name=g->p.thirdCup&TEA_TOGETHER ? "Our tea stool" : "Wait for Bess and Kit";
+    if (g && id == CELLAR_CASK && (g->p.inn & CELLAR_HOARD))
+        s.name = "Look in the cask";
+    if (g && id >= TIDE_LIFT && id < TIDE_LIFT + LIFTS && id - TIDE_LIFT < drySteps(g)) {
+        static const char *const moved[LIFTS] = {"Check the chair", "Check the cushion", "Watch the cat"};
+        s.name = moved[id - TIDE_LIFT];
+    }
     int parlor = parlorAt(id);
     if (g && parlor >= 0 && parlorOpen(&g->p, parlor) && (sawParlor(&g->p, parlor) || g->knocked == id))
         s.name = within[parlor];

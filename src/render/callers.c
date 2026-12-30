@@ -420,14 +420,29 @@ void chair(V m, Color c) {
 }
 static void dryScene(const Game *g, float t) {
     bool done = g->p.calls & TIDE_DONE;
-    int step = done ? LIFTS : g->call.step;
+    int step = drySteps(g);
     figure(g, (Guest){7, 1, 2, 4, 4, FERRY_COAT}, (V){-3.4f, 0, 2.1f}, PI - .4f, 5, 94);
     V up = {2.6f, .85f, -.6f};
     chair(step > 0 ? up : (V){2.6f, .14f, -3.75f}, 0xe85a42);
     V soft = step > 1 ? (V){up.x, up.y + .47f, up.z} : (V){4.6f, .44f, 1.6f};
-    box3(soft.x, soft.y, soft.z, .25f, .12f, .25f, 0xffc55e);
+    taper(soft.x, soft.y, soft.z, .24f, .293f, .054f, 10, 0xec8945);
+    taper(soft.x, soft.y + .054f, soft.z, .296f, .296f, .018f, 10, 0x247686);
+    taper(soft.x, soft.y + .072f, soft.z, .292f, .24f, .048f, 10, 0xffbd67);
+    taper(soft.x, soft.y + .12f, soft.z, .047f, .04f, .01f, 7, 0x247686);
     V cat = step > 2 ? (V){soft.x, soft.y + .12f, soft.z} : (V){0, .17f, 3.75f};
-    kitten(cat, step > 2 ? -1.8f : PI, 5, t, step > 2);
+    kitten(cat, step > 2 ? -1.8f : step == 2 ? 2.65f : PI, 5, t, step > 2);
+    // Little dry squares where the legs used to stand, and the last
+    // two paw prints on the box Ebb no longer needs to move.
+    if (step)
+        for (int i = 0; i < 4; i++)
+            box3(2.6f + (i & 1 ? .24f : -.24f), .14f, -3.75f + (i & 2 ? .24f : -.24f), .05f, .005f, .05f, HONEYPINE);
+    if (done)
+        for (int i = -1; i <= 1; i += 2) {
+            float x = .125f * i, z = 3.75f - .07f * i;
+            taper(x, .161f, z, .073f, .073f, .004f, 6, 0xa3dbe6);
+            for (int k = -1; k <= 1; k++)
+                taper(x + .068f * k, .161f, z - .10f + .025f * k * k, .029f, .029f, .004f, 5, 0xa3dbe6);
+        }
     // The tide. Before four it's only a puddle with plans.
     float w = done || step > 2 ? 5.6f : 1.1f, d = done || step > 2 ? 4.2f : .8f;
     for (int i = 0; i < 5; i++) {

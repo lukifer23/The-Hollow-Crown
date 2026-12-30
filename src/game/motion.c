@@ -441,9 +441,29 @@ void updateCamera(Game *g, bool snap) {
             lift *= .52f;
         }
     }
+    // The last copper pot can be quiet long before the battle music
+    // ends. Ease above the short row as we turn towards the corner.
+    if (p->area == INN_CELLAR && (p->inn & BEAT_COPPER) && id < 0 && g->opt.assist && !g->opt.steady) {
+        const Site *cask = sites + CELLAR_CASK;
+        float near = clamp((6.2f - dist(p->x - cask->x, p->z - cask->z)) * .24f, 0, 1);
+        lift = 1.9f * near;
+        rise = .22f * near;
+    }
     if (!g->opt.steady && g->opt.assist && !p->riding && !g->fight.conflict) {
         float close = 0;
-        if (p->area == BELLBOUGH) {
+        if (p->area == TIDE_ROOM && !(p->calls & TIDE_DONE)) {
+            float near = overRim(p, s, c, 0, 3.75f);
+            orbit = .79f * near;
+            lift = 1.22f * near;
+        } else if (p->area == TREASURE_HALL || p->area == MILL_ROOM) {
+            // Leave the key, dancers and miller in view while walking up.
+            // Barley stands a pace behind the address where we can speak.
+            bool box = p->area == TREASURE_HALL;
+            const Site *at = sites + (box ? MUSIC_BOX : BARLEY_KEEPER);
+            float near = overRim(p, s, c, at->x, at->z + (box ? 0 : 1));
+            orbit = (box ? .78f : .59f) * near;
+            lift = (box ? 1.39f : .52f) * near;
+        } else if (p->area == BELLBOUGH) {
             close = overRim(p, s, c, RAIN_TUB_X, RAIN_TUB_Z);
             if (schoolSite(p, FROST_RILL))
                 close = fmaxf(close, overRim(p, s, c, PAPER_BOAT_X, PAPER_BOAT_Z));
@@ -521,6 +541,10 @@ void updateCamera(Game *g, bool snap) {
         rise = fmaxf(rise, facing * (.72f + .89f * clamp(1 - range / 11, 0, 1)));
         lift *= .23f;
     }
+    // Show the pools of light and the hiding place in the same frame.
+    // One gentle rise for the search. No change to steering or aim.
+    if (p->area == DARK_BIT && g->skyful.hiding && !g->opt.steady)
+        lift = 3;
     float porch = g->opt.assist && !g->opt.steady && !orbit ? porchTurn(g, s, c) : 0;
     orbit += porch;
     lift *= 1 - aim;
@@ -556,7 +580,8 @@ void updateCamera(Game *g, bool snap) {
     view->crowd = snap ? crowd : view->crowd + clamp(crowd - view->crowd, -.012f, .022f);
     wanted += view->crowd;
     float slope = tanf(view->pitch);
-    float shoulder = .115f + .163f * view->lift + .248f * aim;
+    float side = p->area == DARK_BIT ? fminf(view->lift, .5f) : view->lift;
+    float shoulder = .115f + .163f * side + .248f * aim;
     shoulder *= (1 - .657f * turnRoom) * (1 - wings * .87f);
     if (p->area == MERIDIAN)
         shoulder += .191f * (1 - aim);

@@ -3398,6 +3398,7 @@ const char *callsVisit(Game *g, int site);
 bool sawCall(const Save *p, int call);
 int callDoor(int call); // The sites that go with any of the sixteen
 int callOut(int call);
+int drySteps(const Game *g);
 int callAgain(int call);
 void callReward(Game *g, unsigned *word, unsigned done, int coins, int xp);
 void feedCaller(Game *g);
@@ -3530,7 +3531,8 @@ bool validSkyful(const Save *p);
 bool skyfulSiteOpen(const Save *p, int site);
 const Chapter *skyfulChapter(const Save *p);
 const Task *skyfulTask(const Save *p, int quest);
-const Task *skyfulNow(const Game *g);
+const Chapter *skyfulNow(const Game *g);
+int hidingSeconds(const Game *g, const Task *task);
 const char *skyfulHint(const Game *g, int quest);
 const char *noughtSkyful(Game *g);
 const char *skyfulInvite(Game *g, int site); // NULL if they've been asked, or needn't be
@@ -3540,6 +3542,7 @@ void starInput(Game *g, unsigned hit);
 void unpackUs(const Save *p, int at[US_STARS], int *name);
 void packUs(Save *p, const signed char at[US_STARS], int name);
 bool darkSolid(float x, float z, float r, float height);
+bool darkLens(float x, float z, float height);
 void seekerAt(const Game *g, int i, float *x, float *z, float *face);
 bool seekerSees(const Game *g, int i);
 bool hushFoe(int n);

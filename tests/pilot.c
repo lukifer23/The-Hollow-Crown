@@ -427,6 +427,9 @@ void use(int i) {
 }
 
 void look(float x, float z, float pitch) {
+    lookFramed(x, z, pitch, NULL);
+}
+void lookFramed(float x, float z, float pitch, const char *frame) {
     float angle = atan2f(x - g.p.x, z - g.p.z);
     float speed = .016f + .006f * g.opt.speed;
     for (int j = 0; j < 200; j++) { // Right round, if it has to be
@@ -436,8 +439,13 @@ void look(float x, float z, float pitch) {
             break;
         cmd((Cmd){.turn = clamp(turn, -1, 1), .tilt = clamp(tilt, -1, 1)});
     }
-    for (int n = 0; n < 18; n++)
+    for (int n = 0; n < 18; n++) {
         cmd((Cmd){0});
+        // Select the last complete replay frame without inserting a
+        // tick between the camera move and the next button press.
+        if (frame && n >= 16 && !(tick & 1))
+            mark(frame);
+    }
     if (g.page != PLAY || fabsf(g.pitch - pitch) >= .01f)
         fprintf(stderr, "Looking from page %d at %.2f, not %.2f\n", g.page, g.pitch, pitch);
     assert(fabsf(remainderf(g.p.yaw - angle, 2 * PI)) < .01f && fabsf(g.pitch - pitch) < .01f);

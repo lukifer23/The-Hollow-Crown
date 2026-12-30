@@ -258,8 +258,10 @@ class Passages:
         self.returns = {}
         self.loads = 0
         self.examples = defaultdict(dict)
+        self.doors = defaultdict(dict)
+        self.crossings = {}
 
-    def observe(self, route, end, a, b, loaded):
+    def observe(self, route, end, a, b, loaded, used=-1):
         if (route != self.route or b < 0 or
                 (b if loaded else a) != self.room or (a < 0 and not loaded)):
             self.returns.clear()
@@ -270,8 +272,14 @@ class Passages:
             self.loads += 1
         if a < 0 or b < 0 or a == b:
             return
+        if used >= 0:
+            event = self.crossings.setdefault((a, b, used), dict(count=0, first=[route, end]))
+            event["count"] += 1
         if self.arrival:
-            origin, first, loads = self.arrival
+            origin, first, loads, door = self.arrival
+            if origin == b and door >= 0 and used >= 0:
+                key = "continued" if self.loads != loads else "direct"
+                self.doors[door, used].setdefault(key, [route, first, end])
             name = "out_and_back" if origin == b else "through"
             if self.loads != loads:
                 name += "_continued"
@@ -281,7 +289,29 @@ class Passages:
             name = "revisit" if self.loads == loads else "revisit_continued"
             self.examples[b].setdefault(name, [route, first, end])
         self.returns[a] = end, self.loads
-        self.arrival = a, end, self.loads
+        self.arrival = a, end, self.loads, used
+
+
+def thresholds(book, passages):
+    """Join only the two exact interactions. An arrival by bell is not a door."""
+    sites, seen, result = book["sites"], set(), []
+    for row in book["doors"]:
+        door, back, host, again = (int(row[k]) for k in ("site", "exit", "host", "again"))
+        require(0 <= door < len(sites) and 0 <= back < len(sites), "Bad door", row)
+        outer, inner = (int(sites[k]["area"]) for k in (door, back))
+        require(outer != inner and not seen.intersection((door, back)), "Repeated door", row)
+        seen.update((door, back))
+        for addr in (host, again):
+            require(addr == -1 or (0 <= addr < len(sites) and int(sites[addr]["area"]) == inner),
+                    "Wrong room for visit", row)
+        entry = passages.crossings.get((outer, inner, door))
+        exit_ = passages.crossings.get((inner, outer, back))
+        evidence = dict(outer=outer, inner=inner, enter=entry, leave=exit_,
+                        **passages.doors.get((door, back), {}))
+        for key, sample in passages.doors.get((back, door), {}).items():
+            evidence["reverse_" + key] = sample
+        result.append(evidence)
+    return result
 
 
 def journeys(lines, book, expected, readings=None):
@@ -335,7 +365,7 @@ def journeys(lines, book, expected, readings=None):
         require(not save or b < 0 or fields[17].strip(), "Missing story checkpoint", route, end)
         sample = fields[18].strip()
         pressure[route].extend(warnings(fields[19], book["encounters"], a, end, span, page))
-        passages.observe(route, end, a, b, code == "R")
+        passages.observe(route, end, a, b, code == "R", used)
         require(sample or b < 0 or not (xp or save or a < 0), "Missing strength", route, end)
         if sample:
             require(b >= 0, "Strength at title", route, end)
@@ -383,6 +413,7 @@ def journeys(lines, book, expected, readings=None):
             row[kind + "_at"] = examples[i, kind]
     crossings = [[a, b, n, *examples[a, b]] for (a, b), n in sorted(edges.items())]
     return dict(visits=counts, prompts=events, journeys=total, crossings=crossings, holdings=items,
+                thresholds=thresholds(book, passages),
                 chapters=stories.report(expected), growth=growth, pressure=pressure)
 
 
@@ -397,6 +428,28 @@ def landscape(book, evidence, walking):
         for entry in book[key]:
             area = int(sites[int(entry["site"])]["area"])
             details[area][key].append(int(entry["id"]))
+    for i, pair in enumerate(evidence["thresholds"]):
+        details[pair["outer"]]["doors"].append(i)
+        details[pair["inner"]]["exits"].append(i)
+    for row in book["buildings"]:
+        area = int(row["area"])
+        exterior = details[area]
+        exterior["buildings"].append(int(row["id"]))
+        if row["use"] == "submerged":
+            continue
+        # The approach is just beyond the near face. Match by position
+        # rather than counting a nearby resident or roof as another door.
+        matches = []
+        for i in exterior["doors"]:
+            s = sites[int(book["doors"][i]["site"])]
+            x, z = (abs(float(s[k]) - float(row[k])) for k in ("x", "z"))
+            if ((x < .1 and 0 < z - float(row["half_depth"]) <= 1.5) or
+                    (z < .1 and 0 < x - float(row["half_width"]) <= 1.5)):
+                matches.append(i)
+        require(len(matches) == 1, "Check exterior door", row, matches)
+        pair = evidence["thresholds"][matches[0]]
+        require("building" not in pair, "Repeated facade", row)
+        pair["building"] = int(row["id"])
     for a, b, *_ in evidence["crossings"]:
         details[a]["toward"].append(b)
         details[b]["from"].append(a)
@@ -434,6 +487,52 @@ def landscape(book, evidence, walking):
             classes[i] = "see tests/together.c walkRound"
     require(all(classes), "No approach identified", [i for i, name in enumerate(classes) if not name])
     return dict(areas=details, access=classes)
+
+
+def inspect_places(book, rows, area_records, evidence):
+    """Associate a review with a compiled identity, never just a row number."""
+    by_place = {}
+    for line in rows:
+        key, title, owner, status, finding = line.split("\t")
+        i = int(key)
+        require(0 <= i < len(area_records) and key not in by_place and
+                book["areas"][i]["name"] == title, "Unrecognized or repeated place", line)
+        require(owner in ("IV.c", "IX.d", "V.h") and status in ("open", "sampled", "revised")
+                and finding.strip() and (finding == "-") == (status == "open"),
+                "Missing disposition", line)
+        by_place[key] = dict(owner=owner, status=status, finding=None if status == "open" else finding)
+    require(len(by_place) == len(area_records), "Missing place review")
+    masks = defaultdict(list)
+    linked = set()
+    for row in book["floors"]:
+        a, cols, height = (int(row[k]) for k in ("area", "columns", "rows"))
+        mask = row["mask"]
+        require(a not in linked and cols > 0 and height > 0 and len(mask) == (cols * height + 3) // 4
+                and re.fullmatch("[0-9a-f]+", mask), "Check static floor", a)
+        linked.add(a)
+        masks[cols, height, mask].append(a)
+        area_records[a]["floor"] = int(row["id"])
+    require(linked == {i for i, place in enumerate(book["areas"])
+                       if place["open_air"] == "0" and i != SEA}, "Missing static floor")
+    for i, place in enumerate(area_records):
+        place["review"] = by_place[str(i)]
+
+    # A recorded target can be a notice, a possible detour or a way
+    # through a shared room. Do not turn the links into prerequisites.
+    regional = defaultdict(set)
+    for site, stories in evidence["chapters"]["story_sites"].items():
+        regional[int(book["sites"][int(site)]["area"])].update(stories)
+    for i, group in regional.items():
+        area_records[i]["story_targets"] = sorted(group)
+    for route, walk in evidence["readings"]["walks"].items():
+        for tick, a, speaker, _, text in walk:
+            place = area_records[a]
+            place.setdefault("first_reading", [route, tick, speaker, text])
+            place["readings"] = place.get("readings", 0) + 1
+    for story, record in zip(book["stories"], evidence["chapters"]["records"], strict=True):
+        require(story["pass"] in ("III.c", "IV.d"), "Missing story owner", story)
+        record["review"] = dict(owner=story["pass"], status="open")
+    return [group for group in masks.values() if len(group) > 1]
 
 
 def supply(book):
@@ -531,6 +630,8 @@ def assemble(source, walk, spans, routes, spoken):
     evidence = journeys(spans, book, routes, readings)
     evidence["readings"] = readings.report()
     atlas = landscape(book, evidence, walking)
+    reviews = Path(__file__).with_name("rooms.tsv").read_text(encoding="utf-8").splitlines()
+    atlas["same_floor"] = inspect_places(book, reviews[1:], atlas["areas"], evidence)
     return dict(tables=book, **walking, **evidence, **atlas, supply=supply(book),
                 presentation=presentation(book, evidence["journeys"]))
 

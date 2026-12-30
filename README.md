@@ -20,6 +20,8 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.96 · Behind Every Door.** A paper tag on an old cask. A cat with strong opinions on upholstery. A better hiding place among the stars. [Look inside](docs/gallery/doors.md) · [What changed](docs/archive/releases/1.96.md)
+
 **1.95 · The Engineer’s Review.** [Ready or not](docs/gallery/seeking.md). The stars have their own idea of how to count to ten. Listen for the change when they come looking for you. Five optional encounters keep their music through a fight.
 
 **1.94 · The Artist’s Final Pass.** [Listen to the road](docs/gallery/crossing.md). Softer footsteps on grass, music that holds across a border and distinct sounds at the forge. Read the labels on your treasures when you’re back home.
