@@ -1,6 +1,7 @@
 #include "game.h"
 #include "roster.h"
 #include "hoofbeat.h"
+#include "warning.h"
 
 const Encounter encounters[] = {
     [CAPTAIN] = {"Captain Clack", BRASS_OWL, TRAINING, 0, 1.5f, 1, 0, 0, 0, 0},
@@ -307,53 +308,143 @@ void enemyStep(Game *g, int n, Point goal, float pace, float stop) {
     e->yaw = remainderf(e->yaw + clamp(turn, -.18f, .18f), 2 * PI);
 }
 
+enum {
+    END_GUST, END_CHARGE, END_RING, END_PAIR, END_LID, END_THORNS, END_RUBBLE, END_INK, END_SHOT, END_BLOW
+};
+static int releaseKind(int kind, const Enemy *e) {
+    if (windGust(kind, e))
+        return END_GUST;
+    if (is(kind, CHARGER) || (is(kind, RAMMER) && e->move == CLOCK_RUSH && !e->pulse))
+        return END_CHARGE;
+    if (e->pulse)
+        return END_RING;
+    if (kind == WISP)
+        return END_PAIR;
+    if (kind == BIG_COPPER && e->move == LID_TOSS)
+        return END_LID;
+    if (kind == BRIAR_KING && e->move == KING_TOSS)
+        return END_THORNS;
+    if (kind == COLOSSUS && e->move == RUBBLE)
+        return END_RUBBLE;
+    if (throwsBlots(kind) && e->move == BLOTS)
+        return END_INK;
+    if (kind == LANTERN_MOTH || kind == SNUFFER || kind == MOTHLIGHT || kind == FLURRY || kind == SLINGER)
+        return END_SHOT;
+    return END_BLOW;
+}
+
+// The painted lanes and the actual volley share the same count,
+// direction and reach. A returning lid uses its own swept strip.
+ShotPlan shotPlan(int n, const Enemy *e, int mode) {
+    int kind = encounters[n].kind;
+    const Species *s = species + kind;
+    ShotPlan a = {.damage = s->damage};
+    if (n >= BOLT && n <= ROOK) {
+        if (e->move == CLOCK_VOLLEY) {
+            int fan = n == ROOK ? 1 : 0;
+            for (int j = -fan; j <= fan; ++j)
+                a.angle[a.count++] = e->aim + j * FAN_ANGLE;
+            a.reach = 22;
+            a.damage = 1;
+        }
+        return a;
+    }
+    switch (releaseKind(kind, e)) {
+    case END_SHOT:
+        a.angle[a.count++] = e->aim;
+        a.reach = s->reach + 1.5f;
+        break;
+    case END_PAIR:
+    case END_RUBBLE: {
+        bool sparks = kind == WISP;
+        for (int k = mode ? -1 : 0; k <= (mode ? 1 : 0); k += 2)
+            a.angle[a.count++] = e->aim + (sparks ? .15f : .2f) * k;
+        a.reach = sparks ? s->reach + 2 : 14;
+        if (!sparks)
+            a.damage = s->damage * 2 / 3;
+        break;
+    }
+    case END_THORNS:
+    case END_INK:
+        for (int k = mode ? -1 : 0; k <= 1; ++k)
+            a.angle[a.count++] = e->aim + (mode ? .3f * k : .5f * k - .25f);
+        a.reach = kind == BRIAR_KING ? 16 : 14;
+        a.damage = s->damage * 2 / 3;
+        break;
+    }
+    return a;
+}
+
+void firePlan(Game *g, int n) {
+    const Enemy *e = &g->enemy[n];
+    ShotPlan a = shotPlan(n, e, g->opt.mode);
+    for (int i = 0; i < a.count; ++i)
+        fire(g, n, 0, e->x, e->z, a.angle[i], a.reach, a.damage);
+}
+
+// The shelter spends its last tick before the hit test. Do not count
+// on it if a chilled swing will outlast the roots.
+bool rootsInTime(const Game *g, int n) {
+    if (g->shield || g->p.area == UNLIT_ROOMS || !keepRoots(g) || !fieldContact(g, n))
+        return false;
+    const Enemy *e = g->enemy + n;
+    int ticks = releaseDelay(e);
+    return ticks && releaseKind(encounters[n].kind, e) == END_BLOW &&
+           g->magic.roots > ticks && g->magic.shelter > ticks;
+}
+
+// On ice the shared clock runs on alternate ticks, starting with
+// a pause for an even chill count. Movement spends the first dodge
+// tick before contact. The last chance is the last *active* tick.
+int glassCue(const Game *g, int n) {
+    if (n < 0 || !(g->fight.iceReady & foe(n)) || g->p.area == UNLIT_ROOMS ||
+        hareFoe(n) || watchFoe(n) || slateFoe(n) || !fieldContact(g, n))
+        return NO_ICE_STEP;
+    const Enemy *e = &g->enemy[n];
+    int kind = encounters[n].kind;
+    if (!e->wind || e->stun || e->drive || !e->chill || releaseKind(kind, e) != END_BLOW ||
+        g->dodge || g->attack || g->y || g->energy < rollStamina(g) || !styleReady(&g->p, GLASS_WALKER))
+        return NO_ICE_STEP;
+    int ticks = releaseDelay(e);
+    if (e->chill <= ticks || g->invul > ticks ||
+        dist(e->x - g->p.x, e->z - g->p.z) >= species[kind].reach ||
+        !clear(g->p.area, g->p.x, g->p.z, e->x, e->z))
+        return NO_ICE_STEP;
+    return ticks < EVADE_TICKS ? ROLL_ON_ICE : WAIT_FOR_ICE;
+}
+
 static void release(Game *g, int n, bool line, float distance) {
     Enemy *e = &g->enemy[n];
     int kind = encounters[n].kind;
     const Species *s = &species[kind];
+    int end = releaseKind(kind, e);
     e->state = RECOVER;
     ++e->attacks;
     if (kind == HOUND)
         e->pounce = HOUND_LANDING;
     e->wait = e->pulse ? 83 : s->rest;
     g->sound = ROAR;
-    if (kind == HUFFER || (kind == DRAUGHT && !e->pulse && !e->move)) {
+    if (end == END_GUST) {
         e->drive = GUST;
         e->hitWave = e->wait = 0;
         g->sound = WHIRL;
         return;
     }
-    if (is(kind, CHARGER) || (is(kind, RAMMER) && e->move == CLOCK_RUSH && !e->pulse)) {
+    if (end == END_CHARGE) {
         e->drive = CHARGE;
         e->hitWave = 0;
         e->wait = 0;
         g->sound = WHIRL;
         return;
     }
-    if (e->pulse) {
+    if (end == END_RING) {
         e->wave = 26;
         e->hitWave = 0;
         impact(g, e->x, e->z, .1f, 0xffbc56, 2);
-    } else if (kind == WISP) {
-        // Two sparks with a gap between them. One, in the gentlest mode.
-        for (int k = g->opt.mode ? -1 : 0; k <= (g->opt.mode ? 1 : 0); k += 2)
-            fire(g, n, 0, e->x, e->z, e->aim + .15f * k, s->reach + 2, s->damage);
-    } else if (kind == BIG_COPPER && e->move == LID_TOSS) {
+    } else if (end == END_LID) {
         throwLid(g, n);
-    } else if (kind == BRIAR_KING && e->move == KING_TOSS) {
-        // Three thorns with gaps you can stand in. Two, in the gentlest mode.
-        for (int k = g->opt.mode ? -1 : 0; k <= 1; k++)
-            fire(g, n, 0, e->x, e->z, e->aim + (g->opt.mode ? .3f * k : .5f * k - .25f), 16, s->damage * 2 / 3);
-    } else if (kind == COLOSSUS && e->move == RUBBLE) {
-        // Two hot stones, one either side of where you were. One, in the gentlest mode.
-        for (int k = g->opt.mode ? -1 : 0; k <= (g->opt.mode ? 1 : 0); k += 2)
-            fire(g, n, 0, e->x, e->z, e->aim + .2f * k, 14, s->damage * 2 / 3);
-    } else if (throwsBlots(kind) && e->move == BLOTS) {
-        // Three blots with gaps to stand in. Two, in the gentlest mode.
-        for (int k = g->opt.mode ? -1 : 0; k <= 1; k++)
-            fire(g, n, 0, e->x, e->z, e->aim + (g->opt.mode ? .3f * k : .5f * k - .25f), 14, s->damage * 2 / 3);
-    } else if (kind == LANTERN_MOTH || kind == SNUFFER || kind == MOTHLIGHT || kind == FLURRY || kind == SLINGER) {
-        fire(g, n, 0, e->x, e->z, e->aim, s->reach + 1.5f, s->damage);
+    } else if (end != END_BLOW) {
+        firePlan(g, n);
     } else {
         float x = g->p.x - e->x, z = g->p.z - e->z;
         float dot = x * sinf(e->aim) + z * cosf(e->aim);

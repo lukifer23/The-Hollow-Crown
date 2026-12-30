@@ -435,7 +435,8 @@ void attackStep(Game *g, Cmd c) {
         else if (!g->attack && !g->cool && !g->dodge && !g->y) {
             // A cold breath may find only air. Pay on contact.
             begin(g, STAFF, FROST_FAN);
-        }
+        } else
+            note(g, "Frost   /   Wait for your feet to settle");
         return;
     }
     if ((c.held & L) && (c.hit & R) && bears(p, HEARTHFIRE)) {

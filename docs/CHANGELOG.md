@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.104 · Steel and Sorcery** | [Wait for the ice step](guide/fieldcraft.md#four-ways-to-meet-a-blow). Read a shot on the floor, brace for a counter and keep the victory after Undertow surrenders. [Three films](gallery/steel.md) · [Checks](archive/releases/1.104.md) |
 | **1.103 · What Remains** | [My road](guide/brindlewick.md#a-place-in-the-book) · Open the book after the bell for up to five personal pictures. Cheer for Sasha, watch the handoff and come home to a different page. [Films](gallery/myroad.md) · [Checks](archive/releases/1.103.md) |
 | **1.102 · Every Errand Matters** | [The fifth slip](gallery/errands.md) · Four new jobs on the two boards. Find the right customer on the receipt, keep the lamb in view and see what becomes of a small passenger. [Stories, work and payments](archive/releases/1.102.md) |
 | **1.101 · A Thousand Conversations** | [The clerk in blue](gallery/voices.md) · Follow a glance across the table, find a page tucked into a familiar book and get the next cloud in line. [Voices, words and gestures](archive/releases/1.101.md) |

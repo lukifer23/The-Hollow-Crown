@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [Steel and Sorcery](gallery/steel.md) | Two sparks in the passage. Watch the last beat of a chilled swing, a counter and the end of the fight at four health. |
 | [What Remains](gallery/myroad.md) | Fetch in the back yard. Five pictures in a book that can still change after you finish the story. Two films and a closer look at Sasha’s bow. |
 | [Every Errand Matters](gallery/errands.md) | Four short films from the job boards. A lamb in a busy lane, a rattle, a bridge and two sounds below. Compare the caravan journal before and after. |
 | [A Thousand Conversations](gallery/voices.md) | Watch Nod put a hand up, Quill take a question and Malka hear the names. Seven short comparisons. Spoilers for the meeting and a story at home. |

@@ -15,6 +15,17 @@
 
 </details>
 
+<details>
+<summary>Two red doors · When to step aside</summary>
+
+* A **Snowling** needs to get close. Step back as its little twigs lift.
+* A **Flurry** can reach you from across the ice. Look for a line on the floor and step out of it.
+* **Mothlights** also draw a line. Move before the light reaches you.
+
+[See the warnings in motion](../gallery/steel.md)
+
+</details>
+
 <!-- retained text begins -->
 ## The Last Meeting
 

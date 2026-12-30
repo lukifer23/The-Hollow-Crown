@@ -3792,6 +3792,7 @@ void cryptTick(Game *g);
 int guardCost(const Save *p);
 int foesNear(const Game *g, float range);
 bool switchFoe(Game *g);
+bool frostAvailable(const Game *g);
 bool askFrost(Game *g, Cmd c);
 void frostSpell(Game *g);
 bool knowsFrost(const Save *p);

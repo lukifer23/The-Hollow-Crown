@@ -1,5 +1,6 @@
 #include "charge.h"
 #include "fieldcraft.h"
+#include "warning.h"
 #include <string.h>
 
 static void meeting(Game *t, int n) {
@@ -198,6 +199,68 @@ static void beforeAndAfter(void) {
     }
 }
 
+// Keep the one-tick difference between an even and an odd chill.
+// A step on the first offered frame should still be live at contact.
+static void throughTheSwing(void) {
+    static Game t;
+    int n = CRYPT_FOES;
+    for (int mode = 0; mode < 3; ++mode)
+        for (int ticks = 1; ticks <= 20; ++ticks) {
+            meeting(&t, n);
+            fitted(&t, GLASS_WALKER);
+            t.opt.mode = mode;
+            frostSpell(&t);
+            Enemy *e = &t.enemy[n];
+            e->windLength = species[SENTINEL].windup;
+            e->wind = (ticks + 1) / 2;
+            e->chill = 100 + (ticks & 1);
+            e->aim = PI;
+            e->state = WARNING;
+            assert(glassCue(&t, n) == (ticks < EVADE_TICKS ? ROLL_ON_ICE : WAIT_FOR_ICE));
+            // An early roll is the control. It can miss the blow or
+            // take it, but can never earn the second step.
+            for (int i = 1; i <= ticks; ++i) {
+                Cmd c = i == 1 ? (Cmd){.held = B, .hit = B, .z = 1} : (Cmd){0};
+                travel(&t, c);
+                assert(combat(&t, c) && e->attacks == (i == ticks));
+                if (i < ticks)
+                    assert(!t.fight.glide);
+            }
+            if (!!t.fight.glide != (ticks < EVADE_TICKS))
+                fprintf(stderr,"Mode %d, roll %d, distance %.3f hp %d\n", mode,ticks,dist(t.p.x-e->x,t.p.z-e->z),t.p.hp);
+            assert(!!t.fight.glide == (ticks < EVADE_TICKS));
+        }
+    meeting(&t, n);
+    fitted(&t, GLASS_WALKER);
+    frostSpell(&t);
+    Enemy *e = &t.enemy[n];
+    e->wind = 4;
+    assert(glassCue(&t, n) == ROLL_ON_ICE);
+    t.energy = rollStamina(&t) - .01f;
+    assert(!glassCue(&t, n));
+    t.energy = rollStamina(&t);
+    assert(glassCue(&t, n));
+    t.p.sunMark = 0;
+    assert(!glassCue(&t, n));
+    fitted(&t, GLASS_WALKER);
+    e->pulse = 1;
+    assert(!glassCue(&t, n));
+    e->pulse = 0;
+    e->chill = 8;
+    assert(!glassCue(&t, n));
+    e->chill = 10;
+    assert(glassCue(&t, n) == ROLL_ON_ICE);
+    e->stun = 1;
+    assert(!glassCue(&t, n));
+    n = CRYPT_FOES + 3;
+    meeting(&t, n);
+    fitted(&t, GLASS_WALKER);
+    frostSpell(&t);
+    t.enemy[n].wind = 4;
+    assert(t.fight.iceReady && !glassCue(&t, n));
+    puts("PASS 60 rolls across a chilled swing, low stamina, melting ice, sparks, waves and changed marks");
+}
+
 static void oldIce(void) {
     const int n = CRYPT_FOES, other = n + 1;
     Game t;
@@ -279,6 +342,32 @@ static void keepTheLamp(void) {
     t.magic.beacon = 1;
     tickMagic(&t);
     assert(!t.fight.lampGuard);
+}
+
+static void melting(void) {
+    const int n = CRYPT_FOES;
+    static Game t;
+    for (int chill = 0; chill <= 21; ++chill)
+        for (int spare = 0; spare <= 1; ++spare) {
+            meeting(&t, n);
+            fitted(&t, GREENWRIGHT);
+            castGrowing(&t);
+            Enemy *e = &t.enemy[n];
+            e->state = WARNING;
+            e->stun = 0;
+            e->wind = 8;
+            e->aim = PI;
+            e->chill = chill;
+            int ticks = releaseDelay(e);
+            t.magic.shelter = ticks + spare;
+            assert(rootsInTime(&t, n) == (spare != 0));
+            for (int i = 0; i < ticks; ++i) {
+                assert(releaseDelay(e) == ticks - i && !e->attacks);
+                tickMagic(&t);
+                assert(combat(&t, (Cmd){0}));
+            }
+            assert(e->attacks == 1 && (t.p.hp == 100) == (spare != 0));
+        }
 }
 
 static void awayFromShelter(void) {
@@ -502,6 +591,8 @@ void fieldcraftChecks(void) {
     roadAndCrypt(CRYPT_FOES);
     roadAndCrypt(UNDERTOW);
     beforeAndAfter();
+    throughTheSwing();
+    melting();
     oldIce();
     keepTheLamp();
     awayFromShelter();

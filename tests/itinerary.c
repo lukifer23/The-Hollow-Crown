@@ -1,5 +1,6 @@
 // Sharing belongs to the test driver. Never resume a similar-looking
 // game from a catalog of saves, another build or an earlier invocation.
+#include "beats.h"
 #include "charge.h"
 #include "itinerary.h"
 #include "bankcopy.h"
@@ -43,6 +44,10 @@ static void through(int i) {
     if (parent)
         through(parent);
     trip[i].run();
+}
+
+void approachChoir(void) {
+    through(FROM__choir);
 }
 
 bool directTrip(const char *name) {

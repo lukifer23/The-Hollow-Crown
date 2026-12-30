@@ -14,7 +14,7 @@ CHECKS := src/platform/replay.c tests/adventure.c tests/itinerary.c tests/region
     tests/line.c tests/saltwake.c tests/flags.c tests/tern.c tests/decorator.c tests/pottery.c \
     tests/watch.c tests/sailback.c tests/refusal.c tests/notices.c tests/forks.c tests/barley.c \
     tests/orbits.c tests/vesper.c tests/nightprint.c tests/knock.c tests/owlhold.c \
-    tests/march.c tests/roadside.c tests/choir.c tests/crypt.c tests/duels.c tests/briar.c tests/lodge.c \
+    tests/march.c tests/roadside.c tests/choir.c tests/crypt.c tests/duels.c tests/beats.c tests/briar.c tests/lodge.c \
     tests/ember.c tests/deep.c tests/coast.c tests/city.c tests/table.c tests/again.c \
     tests/discover.c tests/homes.c tests/callers.c tests/visits.c tests/neighbors.c \
     tests/gully.c tests/trove.c tests/skies.c tests/pets.c tests/fireside.c tests/hollow.c \

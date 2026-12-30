@@ -1,4 +1,4 @@
-#include "fieldcraft.h"
+#include "warning.h"
 #include "earnings.h"
 #include "roster.h"
 #include "game.h"
@@ -34,12 +34,16 @@ bool frostOpen(const Save *p, int site) {
 bool canChill(const Game *g, int n) {
     return hostile(g, n) && !behindLine(g, n) && n != CAPTAIN && n != VESPER && (n < BOLT || n > ROOK) && !winterFoe(n); // They're cold already.
 }
+bool frostAvailable(const Game *g) {
+    const Save *p = &g->p;
+    return knowsFrost(p) && p->weapon && !p->riding && !g->parade.active &&
+           (outside(p->area) || p->area == VAULT || signedDanger(p->area) ||
+            propNear(g, ASKS_FROST, 4) >= 0);
+}
 // Held shield and A. The label by the foe says so, and nothing has to be learned
 // by heart. With nobody about it is only a pretty cold breath.
 bool askFrost(Game *g, Cmd c) {
-    const Save *p = &g->p;
-    if (!(c.held & L) || !knowsFrost(p) || !p->weapon || p->riding || g->parade.active ||
-        (!outside(p->area) && p->area != VAULT && !signedDanger(p->area) && propNear(g, ASKS_FROST, 4) < 0))
+    if (!(c.held & L) || !frostAvailable(g))
         return false;
     g->fight.askFrost = true;
     return true;
@@ -68,7 +72,7 @@ void frostSpell(Game *g) {
         Enemy *e = g->enemy + n;
         float x = e->x - p->x, z = e->z - p->z, d = dist(x, z);
         float r = species[encounters[n].kind].radius;
-        if (d > FROST_REACH + r || x * s + z * c < d * ((p->school & TUB_LESSON) && !(p->school & LONG_FROST) ? .61f : .86f) - r ||
+        if (d > fanReach(n) || x * s + z * c < d * ((p->school & TUB_LESSON) && !(p->school & LONG_FROST) ? .61f : .86f) - r ||
             !clear(p->area, p->x, p->z, e->x, e->z))
             continue;
         touched |= foe(n);
@@ -93,7 +97,7 @@ void frostSpell(Game *g) {
     g->fight.conflict = 180;
     train(g, SORCERY, 2);
     if (!g->notice)
-        note(g, g->fight.iceReady ? "Slowed!   B   Roll through its blow" :
+        note(g, g->fight.iceReady ? "Slowed!   Roll with B late in the swing" :
                                        "Slowed!   /   Now something heavy");
 }
 bool heavyHit(const Game *g, int weaponId) {

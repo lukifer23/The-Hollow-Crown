@@ -125,6 +125,13 @@ void cryptWon(Game *g, int n) {
                 g->enemy[k].hp = 0;
                 g->enemy[k].fading = STILL_TICKS;
             }
+        // His lights are gone. Their last sparks can still be halfway
+        // across the chamber when he gives in, even from an earlier kill.
+        for (int i = 0; i < PROJECTILES; ++i) {
+            Missile *b = g->fight.shots + i;
+            if (b->owner >= UNDERTOW_WISPS && b->owner < CRYPT_END)
+                b->left = 0;
+        }
         reward(g, "Undertow gives in", 60, 40);
         g->sound = DEEP_BELL;
         return;

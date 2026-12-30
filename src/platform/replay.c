@@ -1,6 +1,7 @@
 #include "platform.h"
 #include "conversations.h"
 #include "room.h"
+#include "fieldcraft.h"
 #include <ctype.h>
 #include <errno.h>
 #include <stdlib.h>
@@ -352,6 +353,30 @@ bool verifyRun(const Game *g, const char *name) {
                completed(&s, Q_KEEPER) && research(&s, LEAF_UNDERTOW) == FIELD_NOTE &&
                s.jobs[HUNT] == (1u << 19) && !s.followWork &&
                !memcmp(s.jobs, p->jobs, sizeof s.jobs) && valid(p);
+    // Extra recorded paths out of the same Odyssey. Check Continue
+    // after both a defeat and a win that left only four health.
+    if (!strncmp(name, "timing", 6)) {
+        if (g->slot || g->opt.mode != 1 || !g->opt.assist || !g->opt.guide ||
+            s.hp != p->hp || s.crypt != p->crypt || s.weapon != p->weapon ||
+            s.sunMark != p->sunMark || s.moonMark != p->moonMark || !valid(p) ||
+            !samePages(finishedStories(p), firstPages(QUEST_COUNT)))
+            return false;
+        if (!strcmp(name, "timing1100"))
+            return s.area == CRYPT && !inDanger(p) && p->hp == 100 && (s.crypt & EAST_HOARD) &&
+                   !(s.crypt & BEAT_UNDERTOW) && s.xp == 12889 && s.gold == 1060 && styleReady(p, GLASS_WALKER);
+        if (s.area != CHOIR || s.crypt != CRYPT_BITS || research(&s, LEAF_UNDERTOW) != FIELD_NOTE)
+            return false;
+        if (!strcmp(name, "timing1230"))
+            return s.gold == 1118 && s.xp == 12949 && s.hp == 4 && s.weapon == STAFF &&
+                   styleReady(p, LANTERN_KEEPER);
+        if (s.gold != 1119 || s.xp != 12952 || s.weapon != SWORD)
+            return false;
+        if (!strcmp(name, "timing1160"))
+            return s.hp == 78 && styleReady(p, GLASS_WALKER);
+        if (!strcmp(name, "timing1461"))
+            return s.hp == 89 && styleReady(p, HEARTH_GUARD) && styleReady(p, GREENWRIGHT);
+        return false;
+    }
     if (!strcmp(name, "lowcrypt") || !strcmp(name, "dryshoes")) {
         bool shoes = !strcmp(name, "dryshoes");
         unsigned receipt = DRAWER_OPEN | ((unsigned)(THREAD_GOT | THREAD_HOME) << NELLS_SHOES);

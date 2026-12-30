@@ -86,6 +86,10 @@ For each area look under `visits[area]["passages"]`. A witness gives the journey
 * 103 areas have a separate example of departure and return. A route can finish at home without showing a second visit to every bedroom. Neither the underground flag nor the number of exits counts dungeons. An encounter area can be an open field.
 * Follow `crossings` for individual transitions and `access` for actions. Seeing a way out in one state says nothing by itself about a locked shortcut in another.
 
+### At the first call
+
+[1.104 opening survey](blows.md) · [All placements](../../benchmarks/desktop/1.104-reach.csv.gz) · [Scripted timings](../../benchmarks/desktop/1.104-crypt.csv.gz). The 176 journey streams in the latest pressure table include the newer streets and jobs. Keep the earlier counts below with their original workload.
+
 ### Warnings
 
 Read `pressure[journey]` alongside `tables.encounters`. Each row gives the encounter ID, first tick, warning ticks, final beats, ticks with another or no framed opponent, shield ticks and dodge ticks in a recorded interval. These are [observations before input](../../tests/pilot.c) in Play with a hostile warning outside the refuge. A long warning may span several intervals. Two attackers can both count the same tick. Framing here is the game's choice of opponent. Test the lens separately to find out what's actually in view.

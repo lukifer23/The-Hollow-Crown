@@ -1,3 +1,4 @@
+#include "beats.h"
 #include "pilot.h"
 #include "charge.h"
 #include "itinerary.h"
@@ -1576,6 +1577,12 @@ int main(int argc, char **argv) {
         assert(layOut(&g.p, &original));
         assert(bowLimb(&original) == ASH_BOW && bowLimb(&g.p) == HORN_BOW);
         assert(original.school == g.p.school && original.gold == g.p.gold && original.glass == g.p.glass);
+    } else if (argc == 3 && !strncmp(argv[2], "timing", 6) && strlen(argv[2]) == 10 &&
+               strspn(argv[2] + 6, "01234567") == 4 && argv[2][6] <= '2' &&
+               argv[2][8] < '0' + HABITS && argv[2][9] <= '2') {
+        if (!startRecording("timing.txt"))
+            return 2;
+        practiceCrypt(argv[2][7] - '0', argv[2][6] - '0', argv[2][8] - '0', argv[2][9] - '0');
     } else if (argc == 3 && !strncmp(argv[2], "earned", 6) && strlen(argv[2]) == 8 &&
                argv[2][6] >= '0' && argv[2][6] <= '2' && argv[2][7] >= '0' && argv[2][7] <= '6') {
         if (!startRecording("earned.txt"))

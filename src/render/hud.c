@@ -197,8 +197,10 @@ static void hudPlay(Game *g) {
         if (cut)
             label(23, 126, 0, TEAL, "X   Slipcut");
     } else if (g->shield) {
-        rect(15, 101, 103, 30, INK, 243);
-        label(23, 104, 0, GOLD, "Guarding");
+        bool timed = g->fight.parry > 1;
+        bool held = g->fight.brace == BRACE_TICKS && styleReady(&p, HEARTH_GUARD);
+        rect(15, 101, timed ? 136 : 103, 30, INK, 243);
+        label(23, 104, 0, timed ? TEAL : GOLD, "%s", timed ? "Parry ready" : held ? "Braced" : "Guarding");
     } else if (drawing(g)) {
         int n = g->fight.action.tension;
         rect(14, 103, 163, 54, INK, 226);

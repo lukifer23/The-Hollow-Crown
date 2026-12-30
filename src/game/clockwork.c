@@ -1,4 +1,5 @@
 #include "game.h"
+#include "warning.h"
 
 // Rush distance and the painted lane share a single step length. Stop
 // on contact, even when blocked. A dodge also lets the traveler evade the hit.
@@ -44,10 +45,8 @@ static void perform(Game *g, int n) {
         g->sound = LAND;
         break;
     case CLOCK_VOLLEY: {
-        int fan = n == ROOK ? 1 : 0;
-        for (int j = -fan; j <= fan; j++)
-            fire(g, n, 0, e->x, e->z, e->aim + j * FAN_ANGLE, 22, 1);
-        e->wait = fan ? 41 : 83;
+        firePlan(g, n);
+        e->wait = n == ROOK ? 41 : 83;
         break;
     }
     }

@@ -1,6 +1,8 @@
 #include "pilot.h"
 #include "fieldcraft.h"
 #include "roster.h"
+#include "tells.h"
+#include <stdlib.h>
 
 // How a fight feels, measured in ticks. Each number here is a promise.
 static Game hall(int mode, int weaponId) {
@@ -436,10 +438,52 @@ static void leftOn(void) {
     assert(u.poseTime > 600);
     puts("PASS the clock that everything sways by starts again at a door");
 }
+// Each placement, including fighters governed by group signals, first
+// warning through the first contact. Do not mistake a shadow or coaching
+// swing for lost health, or score a ribbon as an injury.
+static void readTheRoom(void) {
+    int strikes = 0, shots = 0, delayed = 0, ribbons = 0;
+    for (int mode = 0; mode < 3; ++mode)
+        for (int n = 0; n < ENCOUNTERS; ++n) {
+            FirstBlow b;
+            if (!firstBlow(n, mode, 0, &b, NULL)) {
+                fprintf(stderr, "Bad opening call at %d mode %d wait %d ticks %d shots %d\n",
+                        n, mode, b.wait, b.wind, b.shots);
+                abort();
+            }
+            const int kind = encounters[n].kind;
+            if (kind == OLD_CORD) {
+                assert(!b.wind && !b.loss && !b.ribbons);
+                continue;
+            }
+            if (n == CAPTAIN || decoy(n))
+                assert(b.first == -1 && !b.loss && !b.guard);
+            else if (n >= BOLT && n <= ROOK) {
+                assert(!b.loss && !b.guard && b.ribbons == 1 && !b.held);
+                ++ribbons;
+            } else {
+                assert(b.loss > 0 && b.loss > b.guard && b.stamina > 0);
+                ++strikes;
+            }
+            delayed += b.first > 0;
+            if (kind == WISP)
+                assert(b.shots == (mode ? 2 : 1));
+            if (n == ROOK)
+                assert(b.shots == 3);
+            if (kind == SLINGER || kind == SNUFFER || kind == MOTHLIGHT || kind == FLURRY ||
+                kind == LANTERN_MOTH)
+                assert(b.shots == 1);
+            shots += b.shots;
+        }
+    printf("PASS early guards against %d blows and %d ribbon losses, %d delayed, %d projectiles\n",
+           strikes, ribbons, delayed, shots);
+}
+
 void feelChecks(void) {
     lastStep();
     everyRefuge();
     firstCall();
+    readTheRoom();
     missingPad();
     safeAgain();
     againstTheHedge();

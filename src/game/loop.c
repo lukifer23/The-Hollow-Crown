@@ -1,6 +1,7 @@
 #include "handbook.h"
 #include "fieldmagic.h"
 #include "memories.h"
+#include "warning.h"
 #include "room.h"
 #include "conversations.h"
 int deadPercent(int index) {
@@ -1287,9 +1288,12 @@ static void playTick(Game *g, Cmd c) {
             fieldMagic(g, ICE_HAND);
         }
     }
-    bool cast =
-        valve || ((c.hit & A) && ((foesNear(g, 6) && askLull(g, c)) ||
-                                  ((g->target == FROST_TUB || foesNear(g, 6)) && askFrost(g, c))));
+    bool cast = valve;
+    if (!cast && (c.hit & A) && (c.held & L) && !storyButton(g)) {
+        bool close = foesNear(g, 6);
+        cast = (close && askLull(g, c)) ||
+               ((close || g->target == FROST_TUB || frostOpponent(g, frameOpponent(g))) && askFrost(g, c));
+    }
     if (cast)
         g->target = -1;
     else if ((c.hit & A) && g->target >= 0 && !g->wild.progress) {

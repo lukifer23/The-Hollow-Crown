@@ -1,5 +1,6 @@
 // Sample ordinary steps in the controller driver. No probes in the game,
 // no injected inputs. Save visits and the resulting trace independently.
+#include "beats.h"
 #include <stdlib.h>
 #include "duels.h"
 #include "fieldcraft.h"
@@ -58,6 +59,24 @@ void watchDuel(const Game *t) {
     if (!p.fighting || !m.fighting)
         return; // Reloading also refreshes enemies and resources.
     ++score.ticks;
+    if (first == CRYPT_FOES && (t->p.crypt & BEAT_UNDERTOW)) {
+        if (p.enemy[UNDERTOW - CRYPT_FOES] > 0)
+            printf("Surrender at tick %d hp %d\n", m.tick, m.hp);
+        for (int i = 0; i < PROJECTILES; i++) {
+            const Missile *b = t->fight.shots + i;
+            assert(b->left <= 0 || b->owner < UNDERTOW_WISPS || b->owner >= CRYPT_END);
+        }
+    }
+    // A defeat restores all three bars and repopulates the Crypt on
+    // the same tick. Cap lost health at what remained. Keep the refill,
+    // return trip and recreated wisps out of the combat totals.
+    if (first == CRYPT_FOES && p.z > CRYPT_LINE && m.z <= CRYPT_LINE && m.z == refugeAt(CRYPT)) {
+        assert(m.hp == 100 && m.mana == 100 && m.energy == 100);
+        ++score.hits;
+        score.lost += p.hp;
+        printf("Lamp took last %d at tick %d from %.2f %.2f\n", p.hp, m.tick, p.x, p.z);
+        return;
+    }
     float moved = dist(m.x - p.x, m.z - p.z);
     score.travel += moved;
     score.gainMana += fmaxf(m.mana - p.mana, 0);
@@ -122,8 +141,8 @@ void watchDuel(const Game *t) {
     score.light += turned;
     score.root += caught;
     score.glide += glide;
-    if (braced || perfect || caught || glide || wound > 0 || (m.attack > p.attack &&
-        (t->fight.action.form == SLIPCUT || t->fight.action.form == RIPOSTE)))
+    if (getenv("CROWN_SPLIT") && (braced || perfect || caught || glide || wound > 0 ||
+        (m.attack > p.attack && (t->fight.action.form == SLIPCUT || t->fight.action.form == RIPOSTE))))
         printf("Contact %d cost %d brace %d perfect %d glide %d light %d root %d counter %d form %d %s\n",
             m.tick, wound, braced, perfect, glide, turned, caught, m.counter,
             m.attack ? t->fight.action.form : -1, t->msg);
@@ -138,6 +157,14 @@ static void report(const char *leg, DuelLog s) {
     printf("Pace %s distance %.2f hitSteps %.2f gained %.1f %.1f empty %d tired %d "
            "guardLost %d summoned %d\n", leg, s.travel, s.contact, s.gainEnergy, s.gainMana,
            s.dry, s.spent, s.stagger, s.lamps);
+}
+
+void reportPractice(int fell) {
+    assert(watchingDuel && first == CRYPT_FOES && score.ticks > 0);
+    watchingDuel = false;
+    if (fell)
+        printf("Refuge at tick %d after the lamp restored health\n", prior.tick);
+    report("Duel", score);
 }
 
 void finishHunt(void) {

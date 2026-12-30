@@ -130,7 +130,9 @@ static void theShush(V pos, float face, float calm, bool eyes, float tell, bool 
         part(&q, (V){0, 1.86f, .62f}, (V){0, 1.86f, .73f}, .16f, wide, 9, LIPS);
     }
     int first = nv;
-    float blink = fmodf(t, 3.7f) < .14f ? .25f : 1;
+    // These eyes are the whole silhouette in the dark. Hold them open
+    // throughout the warning and widen them just before the strike.
+    float blink = eyes && tell > 0 ? 1 + .25f * tell : fmodf(t, 3.7f) < .14f ? .25f : 1;
     for (int s = -1; s <= 1; s += 2)
         part(&q, (V){.27f * s, 2.26f, .46f}, (V){.27f * s, 2.26f, .66f}, .21f * blink, .19f * blink, 11, eyes ? 0xfff0b8 : 0xffffff);
     aglow(first);
@@ -169,7 +171,7 @@ void hushBody(const Enemy *e, int kind, V pos, float t) {
         pos.x += (home->x - pos.x) * u, pos.z += (home->z - pos.z) * u;
         face += remainderf(PI - face, 2 * PI) * u;
     }
-    theShush(pos, face, u, unseen && !e->fading, windUp(e), e->flash, t);
+    theShush(pos, face, u, unseen && !e->fading, e->wind ? fmaxf(.01f, windUp(e)) : 0, e->flash, t);
 }
 static float towardYou(const Game *g, float x, float z) {
     const bool talk = g->page == TALK;

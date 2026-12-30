@@ -1103,7 +1103,10 @@ static void bigNumbers(void) {
     __real_frame(&h);
     picture("clockShelf");
 }
+#include "callview.h"
 bool __wrap_frame(Game *g) {
+    if (getenv("FIRST_BLOW"))
+        allCalls(g->opt.res, atoi(getenv("FIRST_BLOW")));
     if (getenv("MAP_BOOK")) {
         paperMaps(*getenv("MAP_BOOK") != 0);
         exit(0);

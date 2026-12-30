@@ -1,4 +1,5 @@
 #include "interface.h"
+#include "warning.h"
 #include "fieldcraft.h"
 #include "dungeon.h"
 #include "roster.h"
@@ -24,7 +25,8 @@ static void dangerArc(int area, const Enemy *e, float radius, float span, Color 
         }
     }
 }
-static void warning(int area, const Enemy *e, int kind, int mode) {
+static void warning(int area, const Enemy *e, int id, int mode) {
+    int kind = encounters[id].kind;
     if (e->wave)
         dangerArc(area, e, (26 - e->wave) * ringReach(kind) / 26 + .13f, PI, 0xffcc59, .118f);
     if (!e->wind)
@@ -117,37 +119,24 @@ static void warning(int area, const Enemy *e, int kind, int mode) {
         }
         return;
     }
-    if ((kind == BRIAR_KING && e->move == KING_TOSS) || (throwsBlots(kind) && e->move == BLOTS)) { // Stand in a gap.
-        for (int j = -1; j <= 1; j++) {
-            if (!mode && !j)
-                continue;
-            V start = at(area, e, e->aim, 0, .089f);
-            for (int i = 1; i <= 24; i++) {
-                V end = at(area, e, e->aim + (mode ? .3f : .25f) * j, 16.f * i / 24, .089f);
+    ShotPlan plan = shotPlan(id, e, mode);
+    if (plan.count) {
+        int pieces = plan.count == 1 || kind == CROWN_ROOK ? 28 : 24;
+        float width = kind == COLOSSUS ? .11f : .087f;
+        for (int j = 0; j < plan.count; ++j) {
+            V start = at(area, e, plan.angle[j], 0, .089f);
+            for (int i = 1; i <= pieces; ++i) {
+                V end = at(area, e, plan.angle[j], plan.reach * i / pieces, .089f);
                 if (!missileLine(area, start.x, start.z, end.x, end.z))
                     break;
                 if (i % 3)
-                    limb(start, end, .087f, .087f, 4, c);
+                    limb(start, end, width, width, 4, c);
                 start = end;
             }
         }
         return;
     }
-    if (kind == COLOSSUS && e->move == RUBBLE) { // Two hot stones. Stand still, or go wide.
-        for (int j = mode ? -1 : 0; j <= (mode ? 1 : 0); j += 2) {
-            V start = at(area, e, e->aim + .2f * j, 0, .089f);
-            for (int i = 1; i <= 24; i++) {
-                V end = at(area, e, e->aim + .2f * j, 14.f * i / 24, .089f);
-                if (!missileLine(area, start.x, start.z, end.x, end.z))
-                    break;
-                if (i % 3)
-                    limb(start, end, .11f, .11f, 4, c);
-                start = end;
-            }
-        }
-        return;
-    }
-    if (kind == HUFFER) { // The whole width of the wind
+    if (windGust(kind, e)) { // The whole width of the wind
         dangerArc(area, e, r + 1, .64f, c, .069f);
         for (int j = -1; j <= 1; j += 2)
             limb(at(area, e, e->aim + .64f * j, near, .079f), at(area, e, e->aim + .64f * j, r + 1, .079f), .045f, .04f, 3, c);
@@ -158,22 +147,6 @@ static void warning(int area, const Enemy *e, int kind, int mode) {
             V side = {.7f * s * cosf(e->aim), 0, -.7f * s * sinf(e->aim)}, start = addV(at(area, e, e->aim, 1, .089f), side);
             for (int i = 1; i <= 18; i++) {
                 V end = addV(at(area, e, e->aim, 1 + 8.f * i / 18, .089f), side);
-                if (!missileLine(area, start.x, start.z, end.x, end.z))
-                    break;
-                if (i % 3)
-                    limb(start, end, .087f, .087f, 4, c);
-                start = end;
-            }
-        }
-        return;
-    }
-    if (kind == LANTERN_MOTH || kind == WISP || kind == SNUFFER || (kind != DROWNED_CAPTAIN && e->move == CLOCK_VOLLEY)) {
-        int fan = kind == CROWN_ROOK ? 1 : 0;
-        for (int j = -fan; j <= fan; j++) {
-            V start = at(area, e, e->aim, 0, .089f);
-            for (int i = 1; i <= 28; i++) {
-                V end =
-                    at(area, e, e->aim + j * FAN_ANGLE, (e->toy ? 22.f : r + 1.5f) * i / 28, .089f);
                 if (!missileLine(area, start.x, start.z, end.x, end.z))
                     break;
                 if (i % 3)
@@ -373,7 +346,7 @@ void foes(Game *g) {
             continue;
         bool guard = is(def->kind, TALL);
         if (e->wind || e->wave)
-            warning(a, e, def->kind, g->opt.mode);
+            warning(a, e, i, g->opt.mode);
         if (!inView(e->x, e->z, 2.44f))
             continue;
         float x = e->x, z = e->z;
@@ -622,11 +595,9 @@ static void pennant(int x, int y, int dx, int dy) {
 // Greenwright inside a live shelter can stay put for one ordinary hit.
 // Do not tell a real attacker from its copies in the Unlit Rooms.
 static const char *incoming(const Game *g, int id) {
-    int kind = encounters[id].kind;
-    if (kind == LANTERN_MOTH || kind == WISP)
+    if (shotPlan(id, &g->enemy[id], g->opt.mode).count)
         return "Move sideways!";
-    if (!g->shield && g->p.area != UNLIT_ROOMS && keepRoots(g) && fieldContact(g, id) &&
-        g->magic.shelter > g->enemy[id].wind)
+    if (rootsInTime(g, id))
         return "Roots can hold!";
     if (g->fight.broken || g->energy < rollStamina(g))
         return "Move clear!";
@@ -721,6 +692,7 @@ void danger(const Game *g) {
                             id == g->reedWatch.next                        ? "Break the pass!"
                           : watchFoe(id) && screened(g, id)                 ? "Go round the shield"
                           : e->pulse && (e->wave || e->wind)               ? def->kind == GLOAMCAP ? "Jump the puff!" : def->kind == BIG_CAP ? "Jump!   Then again!" : def->kind == HARP ? "Jump the notes!" : "Y   Jump the wave!"
+                          : (e->wind || e->drive) && windGust(def->kind, e) ? "Shield or step aside!"
                           : (e->drive || e->wind) && heavyBlow(g, id) && !e->move ? "Heavy!   Step back!"
                           : e->drive || (e->wind && e->move == CLOCK_RUSH) ? "Dodge the rush!"
                           : e->wind && e->move == KING_TOSS                ? "Stand in a gap!"
@@ -745,7 +717,6 @@ void danger(const Game *g) {
                           : def->kind == BAD_WINTER_FOE && !e->wind && !e->stun && stovesBurning(g) < 4 ? "Light a stove!"
                           : def->kind == EMPTY_ARMOR && !e->wind && !e->stun ? "It copies you"
                           : lookFoe(id) && def->kind != GLIMMER && !e->wind ? admiring(g, id) ? "It's admiring itself!   Now!" : "Wait for it..."
-                          : def->kind == HUFFER && (e->wind || e->drive)   ? "Shield or step aside!"
                           : e->wind && e->move == RUBBLE                   ? g->opt.mode ? "Stand between!" : "Step aside!"
                           : def->kind == COLOSSUS && e->chill              ? "It's cooling!   Now!"
                           : def->kind == BIG_COPPER && e->toy > 0          ? "Lid's off!   Now!"
@@ -809,14 +780,19 @@ void danger(const Game *g) {
         rect(222, top + 32, 196, 6, 0x523048, 255);
         rect(222, top + 32, 196 * e->hp / def->hp, 6, e->stun ? TEAL : 0xe96452, 255);
         // The same button does one thing with the shield up and one with it down.
-        bool cold = knowsFrost(&g->p) && g->p.weapon && !g->parade.active && canChill(g, id);
+        bool cold = frostOpponent(g, id);
         const char *does = NULL;
-        if (cold && (g->shield || (!e->chill && foesNear(g, SIGHT_FOE) < 2)))
-            does = g->shield ? "A   Frost" : "L1 + A   Frost";
-        else if (g->target < 0 && !g->parade.active && foesNear(g, SIGHT_FOE) > 1)
+        if (cold && (g->shield || (!e->chill && foesNear(g, SIGHT_FOE) < 2))) {
+            bool far = dist(e->x - g->p.x, e->z - g->p.z) > fanReach(id);
+            does = far ? "Closer for Frost" : g->shield && g->target < 0 ? "A   Frost" : "L1 + A   Frost";
+        } else if (g->target < 0 && !g->parade.active && foesNear(g, SIGHT_FOE) > 1)
             does = "A   Switch";
-        if (knowsLull(&g->p) && g->p.weapon && !g->parade.active && nearTired(g) >= 0) // It's had enough
+        if (knowsLull(&g->p) && g->p.weapon && !g->p.riding && !g->parade.active && nearTired(g) >= 0 &&
+            !storyButton(g) && !canCool(g) && foesNear(g, 6))
             does = "L1 + A   Dot's song";
+        int ice = glassCue(g, id);
+        if (ice)
+            does = ice == ROLL_ON_ICE ? "B   Ice step!" : "Ice   /   Wait...";
         // In the dark rooms the light matters more than anything else.
         if ((g->p.deep & KNOWS_GLOW) && g->p.weapon && !g->fight.glow && deepFoe(id) && !e->pulse)
             does = g->shield ? "Y   Glow" : "L1 + Y   Glow";
@@ -838,7 +814,7 @@ void danger(const Game *g) {
         }
         if (does) {
             rect(211, top + 52, 218, 28, INK, 210);
-            label(-320, top + 55, 0, does[4] == 'S' ? TEAL : strstr(does, "song") ? g->mana < lullCost(&g->p) ? MUTED : 0xffd9f0 : strstr(does, "Glow") ? g->mana < GLOW_COST ? MUTED : 0xffe6a0 : g->mana < frostCost(&g->p) ? MUTED : 0xbdf3ff, "%s", does);
+            label(-320, top + 55, 0, ice == ROLL_ON_ICE ? GOLD : ice ? 0xbdf3ff : does[4] == 'S' ? TEAL : strstr(does, "song") ? g->mana < lullCost(&g->p) ? MUTED : 0xffd9f0 : strstr(does, "Glow") ? g->mana < GLOW_COST ? MUTED : 0xffe6a0 : g->mana < frostCost(&g->p) ? MUTED : 0xbdf3ff, "%s", does);
         }
     }
     if (f->impactTime && f->lastTarget == id) {
@@ -846,10 +822,6 @@ void danger(const Game *g) {
         rect(438, top + 6 - rise, 184, 34, INK, 218);
         label(-530, top + 11 - rise, 0, TEAL, "%s    %d", name, f->amount);
     }
-    if (e->wind) {
-        int n = e->windLength
-                    ? e->windLength
-                    : (e->pulse ? 72 : species[def->kind].windup) + (g->opt.mode == 0 ? 12 : 0);
-        rect(211, top + 45, 218 * (n - e->wind) / n, 4, GOLD, 255);
-    }
+    if (e->wind)
+        rect(211, top + 45, warningStrip(g, id), 4, GOLD, 255);
 }
