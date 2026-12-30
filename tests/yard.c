@@ -666,8 +666,52 @@ static void testLight(void) {
         }
     puts("PASS two handles without a helper, one extra step, six guard setups, early block, loss, pause and retry");
 }
+// The same lamp with three grips. Dot calls just before the blow. Raise the
+// guard at one fixed moment of the wind-up instead, and see who forgives a guess.
+static int wickGuesses(int fit, int mode) {
+    static Game a;
+    int kept = 0;
+    for (int press = 1; press <= 98 + 10; press++) {
+        memset(&a, 0, sizeof a);
+        Yard *y = &a.yard;
+        lastTrial(&a, true);
+        a.opt.mode = mode;
+        y->fit = fit;
+        bool early = false, up = false;
+        int into = 0;
+        for (int i = 0; i < 3100 && y->mode == YARD_FLOOR && !early; i++) {
+            Cmd c = coverMove(y);
+            const YardRival *r = &y->rival[y->active];
+            if (y->protect && y->active == HARE_MASK) { // The long wind-up, with a false cut in it
+                into = r->mode == LIFT_SHIELD ? r->age : r->mode == YARD_RUSH ? into + 1 : 0;
+                bool now = into >= press;
+                c = (Cmd){.held = now ? L : 0, .hit = now && !up ? L : 0};
+                up = now;
+            } else
+                up = false;
+            yardInput(&a, c);
+            early |= y->message == SAY_EARLY;
+        }
+        kept += !early && y->won && y->lives == 3;
+    }
+    return kept;
+}
+static void threeGrips(void) {
+    int guesses[2][FITTINGS];
+    for (int mode = 0; mode < 2; mode++) {
+        for (int fit = 0; fit < FITTINGS; fit++) {
+            guesses[mode][fit] = wickGuesses(fit, mode);
+            printf("Lamp drill, %s, %s. %d moments to raise a guard and keep the wick lit. %d ticks between swings\n",
+                   mode ? "Adventure" : "Story", gripName(fit), guesses[mode][fit], yardDelay(fit));
+        }
+        const int *k = guesses[mode];
+        assert(k[QUICK_GRIP] >= 22 && k[ORIGINAL_GRIP] == k[QUICK_GRIP] + 3 && k[HEAVY_GRIP] == k[ORIGINAL_GRIP] + 4);
+    }
+    assert(yardDelay(QUICK_GRIP) < yardDelay(ORIGINAL_GRIP) && yardDelay(ORIGINAL_GRIP) < yardDelay(HEAVY_GRIP));
+}
 void yardChecks(void) {
     testLight();
+    threeGrips();
     threshold();
     yardDirections();
     yardWords();
