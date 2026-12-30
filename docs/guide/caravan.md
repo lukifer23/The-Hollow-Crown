@@ -4,6 +4,10 @@
 
 Find **The Amber Caravan** among your finished stories. Your journal still has news after the rescue. If Iris has asked for wool, check there for the next step. Look in **Story so far** after you've helped with the basket or put some coins into the business.
 
+## A point for the carpenter
+
+[Make a new piece](#things-to-make) for a point of Crafting practice until you reach the top rank. Turn it or move it as often as you like. You only earn the point when you make it.
+
 ## Something tucked inside
 
 If you've finished **The sixth chair**, go and tell Orrin. Have another look in your reading chair. Look for **Note on page 5** at the top. Press **Right** to turn the pages. On page four, **A** reads the note. You can stand up with **B** and come back to it any time.

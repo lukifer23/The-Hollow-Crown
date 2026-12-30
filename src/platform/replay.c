@@ -460,9 +460,13 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == FIELD && s.isles == p->isles && completed(&s, Q_STARS) && s.outfit == STAR_CAPE && s.gold == p->gold && valid(p);
     if (!strcmp(name, "underarug")) // One boot, a few small things, and a visitor already
         return s.area == TREASURE_HALL && s.arms == p->arms && treasured(&s, LEFT_BOOT) && s.keeping == p->keeping && cellarGuest(&s) && s.gold == p->gold && valid(p);
-    if (!strcmp(name, "treasures")) // All forty
-        return s.arms == p->arms && s.oddities == p->oddities && s.keeping == p->keeping && armsOwned(&s) == ARMS && treasuresFound(&s) == ODDITIES &&
-               onShow(&s) == ODDITIES + ARMS + SETS * SET_SIZE && s.gold == p->gold && valid(p);
+    if (!strcmp(name, "treasures")) // All forty, then a supper from Number Nine
+        return s.arms == p->arms && s.oddities == p->oddities && s.keeping == p->keeping &&
+               armsOwned(&s) == ARMS && treasuresFound(&s) == ODDITIES &&
+               onShow(&s) == ODDITIES + ARMS + SETS * SET_SIZE && s.area == FIELD &&
+               panInHand(&s) && panInHand(p) && !bears(&s, POCKET_STOVE) && !bears(p, POCKET_STOVE) &&
+               s.pot == p->pot && knowsDish(&s, STAR_JAM) && mealToday(&s) == STAR_JAM && !ordersSent(&s) &&
+               !s.herbs && !p->herbs && !s.honey && !p->honey && s.gold == 618 && s.xp == 1241 && valid(p);
     if (!strcmp(name, "onehotsupper")) // One trout, and nobody was so much as poked
         return s.area == SPINE && s.gully == p->gully && (s.gully & HAD_SUPPER) && !(s.gully & BEAT_MA) && gullyDone(&s) && !s.weapon &&
                !s.supper && s.gold == p->gold && valid(p);

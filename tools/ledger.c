@@ -328,13 +328,41 @@ static void activities(void) {
         printf("%d\t%s\t%d\t%d\t%d\t%d\n", i, label(f.name), f.duration, f.contact, f.through,
                f.bonus);
     }
-    puts("#trails\tid\tname\tuse\tfirst_site");
-    for (int i = 0; i < ARMS; i++)
-        printf("%d\t%s\t%s\t%d\n", i, label(armTrails[i].name), label(armTrails[i].trick),
-               armTrails[i].steps[0]);
-    puts("#oddities\tid\tname\tclue");
+    puts("#trails\tid\tname\tuse\tfirst_site\tsecond_site\tlast_site\tstand\tweapon\tbase_change\treach");
+    _Static_assert(ARM_STEPS == 3 && ARMS == COUNT(gear), "Revisit the weapon trail columns");
+    for (int i = 0; i < ARMS; i++) {
+        // A step indexes a hiding place. Its matching site lives in a
+        // different table. The compass can also detour to a teacher.
+        const ArmTrail *t = armTrails + i;
+        int id = gear[i].id;
+        assert(armOf(id) == i);
+        Save p = {.weapon = id, .flags = ARMED, .maul = 1, .arms = ARM_STEPS << (2 * i)};
+        int ordinary = armDamage(&p, id);
+        swapArm(&p, id);
+        assert(holds(&p, id));
+        printf("%d\t%s\t%s\t%d\t%d\t%d\t%d\t%d\t%d\t%.3f\n", i, label(t->name), label(t->trick),
+               ODD_PLACE + t->steps[0], ODD_PLACE + t->steps[1], ODD_PLACE + t->steps[2],
+               ARM_ARCH + i, id, armDamage(&p, id) - ordinary, weaponReach(&p, id));
+    }
+    puts("#oddities\tid\tname\tclue\tsite\tstand\tfound");
     for (int i = 0; i < ODDITIES; i++)
-        printf("%d\t%s\t%s\n", i, label(oddities[i].name), label(oddities[i].closed));
+        printf("%d\t%s\t%s\t%d\t%d\t%s\n", i, label(oddities[i].name), label(oddities[i].closed),
+               ODD_PLACE + i, PLINTH + i, label(oddities[i].found));
+    puts("#hiding_places\tid\tsite\tarea\tasks\tfirst_stop");
+    for (int i = 0; i < PROPS; ++i) {
+        const Save untrained = {0};
+        printf("%d\t%d\t%d\t%d\t%d\n", i, ODD_PLACE + i, sites[ODD_PLACE + i].area,
+               propAsks(i), propSite(&untrained, i));
+    }
+    puts("#outfits\tid\tcode\tname\tquest\tsource\tbenefit\tcarry");
+    for (int i = 0; i < noutfits; ++i) {
+        const Outfit *o = outfits + i;
+        const Save packed = {.trunk = TRUNK_BITS};
+        const char *carry = broughtCoat(&packed, o->id) ? "trunk" : o->quest == BY_HAND ? "made" :
+                            o->id == WAYFARER ? "start" : "none";
+        printf("%d\t%d\t%s\t%d\t%s\t%s\t%s\n", i, o->id, label(o->name), o->quest,
+               label(o->source), label(o->benefit), carry);
+    }
     puts("#finery\tid\tname\tplace\tprice\tdescription");
     for (int i = 0; i < FINERY_COUNT; i++) {
         Finery f = finery[i];

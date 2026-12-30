@@ -17,6 +17,6 @@ typedef struct {
 int fieldLeaves(const Save *p);
 // Scratch text for one draw, never retained in Game or in a save.
 typedef struct {
-    char level[24], xp[56], bonus[48], skill[56], next[48], tea[48], marks[48], purse[48];
+    char level[24], xp[56], bonus[48], skill[56], next[48], tea[48], marks[48], purse[48], nearby[56];
 } FieldInk;
 FieldLeaf fieldLeaf(const Save *p, int page, FieldInk *ink);

@@ -116,6 +116,47 @@ static void timedWrites(void) {
 // A single bank must contain either the bill and the meal or neither.
 // A field kitchen can spend the last two different ingredients together.
 // The meal, both costs and its practice travel in one bank, even on a retry.
+static void panWrites(const CardIssue expected[]) {
+    static Game cook;
+    Save before = {.hp = 61, .area = FIELD, .z = -5, .weapon = MAUL, .maul = 1,
+                   .flags = ARMED, .arms = (3u << (2 * NUMBER_NINE)) | (ARM_READY << NUMBER_NINE),
+                   .xp = 900, .gold = MAX_COINS, .herbs = 2, .honey = 1,
+                   .pot = (KNOWS_DISH << STAR_JAM) | (KNOWS_DISH << BLUE_TROUT) | BLUE_TROUT * MEAL};
+    assert(valid(&before) && panInHand(&before));
+    for (int i = FULL; i <= DIRECTORY_SYNC; ++i) {
+        assert(writeSave(2, &before));
+        init(&cook);
+        cook.slot = 2;
+        resume(&cook, before);
+        cook.page = SUPPLIES;
+        supplies(&cook, (Cmd){.hit = Y});
+        assert(cook.page == STEWPOT && panBook(&cook));
+        stewInput(&cook, A);
+        assert(!cook.save && cook.stew.which == STAR_JAM);
+        stewInput(&cook, A);
+        assert(cook.save && cook.p.hp == 100 && !cook.p.herbs && !cook.p.honey);
+        failure = i;
+        finishSave(&cook);
+        failure = OK;
+        assert(!cook.saved && cook.card == (i == DIRECTORY_SYNC ? CARD_IO : expected[i]));
+        for (int retry = 0; retry <= 1; ++retry) {
+            if (retry) {
+                cook.save = 3;
+                finishSave(&cook);
+                assert(cook.card == CARD_OK);
+            }
+            Save disk;
+            assert(load(2, &disk) == SLOT_READY && panInHand(&disk));
+            bool eaten = mealToday(&disk) == STAR_JAM;
+            assert(eaten == !!retry || (!retry && i == DIRECTORY_SYNC && eaten));
+            const Save *which = eaten ? &cook.p : &before;
+            assert(disk.pot == which->pot && disk.herbs == which->herbs && disk.honey == which->honey &&
+                   disk.hp == which->hp && disk.xp == before.xp && disk.gold == MAX_COINS);
+        }
+    }
+    puts("PASS pan supper, replaced meal, health and both ingredients stay together across seven failures and retries");
+}
+
 static void stoveWrites(const CardIssue expected[]) {
     static Game cook;
     Save before = {.hp = 100, .area = OWLHOLD, .z = -6, .knock = ENTERED_BOUGH, .hold = HOLD_BITS,
@@ -3470,6 +3511,7 @@ int main(int argc, char **argv) {
     wheelWrites(expected);
     kitchenWrites(expected);
     stoveWrites(expected);
+    panWrites(expected);
     cottageWrites(expected);
     prizeWrites(expected);
     schoolWrites(expected);

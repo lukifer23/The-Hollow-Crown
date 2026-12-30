@@ -474,13 +474,13 @@ def number_nine():
     base=[(.255*sin(tau*(j+.5)/14),-.095,z+.255*cos(tau*(j+.5)/14)) for j in range(14)]
     for j in range(14):
         m.poly("GRIP","SUN_INK",(0,-.045,z),floor[j-1],floor[j],light=9)
-        m.poly("GRIP","FACE",(0,-.1,z),base[j],base[j-1],light=12 if j%2 else 10)
+        m.poly("GRIP","ENAMEL",(0,-.1,z),base[j],base[j-1],light=12 if j%2 else 10)
     for s in (-1,1): # Three rivets, and one of them is only there for company
         m.profile("GRIP","GILT",5,(.052,.02,.02,s*.034,.72),(.07,0,0,s*.034,.72))
-    # The nine
+    # Read the stamp from underneath, looking along local +Y.
     pts=[(.055,.05),(.03,.1),(-.03,.1),(-.06,.05),(-.03,0),(.03,0),(.055,.05),(.05,-.05),(.02,-.12),(-.04,-.12)]
     for a,b in zip(pts,pts[1:]):
-        m.stem("GRIP","GILT",(a[0],-.102,z+a[1]),(b[0],-.102,z+b[1]),.014,.014,4)
+        m.stem("GRIP","GILT",(-a[0],-.105,z+a[1]),(-b[0],-.105,z+b[1]),.017,.017,4)
     return m
 
 

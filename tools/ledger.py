@@ -63,15 +63,28 @@ def tables(text):
     return result
 
 
+FIND_SITES = {"oddities": ("site",), "trails": ("first_site", "second_site", "last_site")}
+
+
 def links(book):
     """Check the references before attaching observations or costs."""
     valid = {k: {int(r["id"]) for r in rows} for k, rows in book.items() if "id" in rows[0]}
     for section, rows in book.items():
         for r in rows:
             for key, target in (("area", "areas"), ("map_area", "areas"), ("site", "sites"),
-                                ("job", "jobs"), ("animal", "animals"), ("first_site", "sites")):
+                                ("job", "jobs"), ("animal", "animals"), ("first_site", "sites"),
+                                ("second_site", "sites"), ("last_site", "sites"),
+                                ("stand", "sites"), ("first_stop", "sites")):
                 if key in r:
                     require(int(r[key]) in valid[target], section, "bad", key, r)
+    hiding = {row["site"] for row in book["hiding_places"]}
+    for where in book["hiding_places"]:
+        require(where["area"] == book["sites"][int(where["site"])]["area"], "Wrong hiding area", where)
+    finds = [r[col] for group, cols in FIND_SITES.items() for r in book[group] for col in cols]
+    require(len(finds) == len(hiding) == len(book["hiding_places"]) and set(finds) == hiding,
+            "Missing or repeated hiding place")
+    require({r["weapon"] for r in book["trails"]} == {r["id"] for r in book["weapons"]},
+            "Unpaired weapon")
     for site in book["sites"]:
         gate = int(site["gate_to"])
         if gate != -1:
@@ -153,7 +166,8 @@ def account(book):
     return result
 
 
-def changed(items, pending, code, route, tick, area, page, sites):
+def changed(items, pending, code, route, tick, area, page, book, used):
+    sites = book["sites"]
     # These are checkpoint deltas, not proof of the reason for a change.
     for part in code.split():
         key, who, old, fresh = part.split("/")
@@ -163,6 +177,11 @@ def changed(items, pending, code, route, tick, area, page, sites):
         verb = "gained" if not a else "lost" if not b else "changed"
         out[verb] += 1
         out.setdefault(verb + "_at", [route, tick, area, page, a, b])
+        if key in FIND_SITES:
+            cols = FIND_SITES[key]
+            require(b == a + 1 and b <= len(cols) and used == int(book[key][i][cols[a]]) and
+                    int(sites[used]["area"]) == area, "Wrong discovery site", part, route, tick, used)
+            out.setdefault("finds", []).append([route, tick, b, used])
         if key == "addresses":
             require(max(a, b) < len(sites), "Unknown address", part)
             out.setdefault("sites", {}).setdefault(str(a), [route, tick])
@@ -411,7 +430,7 @@ def journeys(lines, book, expected, readings=None):
             pending.clear()  # New character or an ordinary unchecked reload.
         elif code:
             require(a >= 0 and b >= 0, "Change at title", route, end)
-            changed(items, pending, code, route, end, a, page, sites)
+            changed(items, pending, code, route, end, a, page, book, used)
         require(not save or b < 0 or fields[17].strip(), "Missing story checkpoint", route, end)
         sample = fields[18].strip()
         pressure[route].extend(warnings(fields[19], book["encounters"], a, end, span, page))

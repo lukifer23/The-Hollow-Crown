@@ -4,6 +4,10 @@
 
 [Severity and release decisions](roadmap/forging.md#release-decisions) apply now. Fix destructive or blocking defects immediately. Keep unresolved player reports separate from related automated fixes.
 
+## Open in 1.105
+
+* **Medium · VI.f · Owlhold.** Before claiming a hunt, leave room for 30 coins each for Rattlebriar and Lampwick, 40 for Long Tom and 100 for Captain. [The book](../src/game/thornwild.c) records the rank and keepsake even when part of the payment cannot fit. Reproduced at 9,999 coins. After spending 100, saving and continuing, opening the last page again paid zero. No old record distinguishes a partial payment from a complete one. Keep the rank and protect future short payments in 1.106. The [bell boards](../src/game/jobs.c) already refuse a claim that won’t fit.
+
 ## Returning to familiar work
 
 * **Revised in 1.102 · IV.d.** [The fifth slip](gallery/errands.md) used to offer six variations of one wolf job. Veterans can now find four other tasks across the two boards. A passerby could hide the animal being drawn. A receipt could put the next offer over the last client’s words and take the job on A. The sketch now stays visible and A previews the slip. Check natural discovery and how often someone chooses another day of work in XI.

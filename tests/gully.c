@@ -16,8 +16,9 @@ static void upTheMountain(void) {
     resumeTrip();
     assert(sideOpen(&g.p, SIDE_GULLY) && farState(&g.p, MAP_GULLY) == PLACE_NEW && sideSite(&g.p, SIDE_GULLY) < 0);
     // The needle, off the notice board
-    followArea(&g, sideArea(&g.p, SIDE_GULLY));
-    assert(goal(&g)->site == GULLY_GATE);
+    Game scout = g;
+    followArea(&scout, sideArea(&g.p, SIDE_GULLY));
+    assert(goal(&scout)->site == GULLY_GATE);
     travelTo(GULLY_GATE);
     look(sites[GULLY_GATE].x, sites[GULLY_GATE].z + 2, .1f);
     signSays(GULLY_GATE, "never need to go in", "gullySign");

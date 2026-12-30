@@ -446,12 +446,17 @@ void trading(Game *g, Cmd c) {
 
 void supplies(Game *g, Cmd c) {
     int h = c.hit;
-    if ((h & Y) && !(h & (SELECT | B)) && bears(&g->p, POCKET_STOVE)) {
+    bool stove = bears(&g->p, POCKET_STOVE);
+    if ((h & Y) && !(h & (SELECT | B)) && (stove || panInHand(&g->p))) {
         if (!outside(g->p.area) || g->p.riding || g->y || g->dodge)
             note(g, "Stand outdoors on foot to cook");
         else if (g->attack || g->fight.conflict)
             note(g, "Wait until the fighting stops");
-        else {
+        else if (!stove) {
+            // The stove can still experiment and take orders. The pan can
+            // only make a meal you've already learned, for yourself.
+            openPot(g);
+        } else {
             g->oldRow = g->row;
             openShop(g, KITCHEN);
             g->campKitchen = true;

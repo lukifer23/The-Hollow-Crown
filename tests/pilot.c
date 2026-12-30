@@ -353,6 +353,9 @@ void markProtection(const char *name, int area, bool wounded) {
     expectWound = wounded;
 }
 void cmd(Cmd c) {
+    // A recorded save must come from a recorded action. In particular
+    // planning a walk must not change the player's pin between commands.
+    assert(!trace || !g.save);
     tick++;
     if (trace)
         fprintf(trace, "%.9g %.9g %u %u %.9g %.9g\n", c.x, c.z, c.held, c.hit, c.turn, c.tilt);
@@ -580,6 +583,41 @@ void seek(int expected, const char *frame) {
     approach(expected, 0, frame);
 }
 
+static void twoSteps(Point t) {
+    for (int k = 0; k < 2; k++) {
+        float x = t.x - g.p.x, z = t.z - g.p.z;
+        float angle = atan2f(x, z);
+        float turn = clamp(remainderf(angle - g.p.yaw, 2 * PI) * 3, -.67f, .67f);
+        float dir = angle - g.p.yaw - turn * (.016f + .006f * g.opt.speed);
+        cmd((Cmd){.turn = turn, .x = sinf(dir), .z = cosf(dir)});
+        assert(g.page == PLAY && g.p.hp > 0);
+    }
+}
+
+// Some controllers know the next landmark without having tracked it.
+// Plan on a copy. Only the stick commands reach the playing traveler.
+// Retain the bends between turns, exactly as the on-screen guide does.
+void approachSite(int site, float remaining) {
+    assert(g.page == PLAY && g.opt.guide && site >= 0 && remaining > 0);
+    GuidePath path = g.guide;
+    for (int ticks = 0; ticks < (g.p.area == FIELD ? 9300 : 4400); ticks += 2) {
+        if (g.target == site)
+            return;
+        Game scout = g;
+        scout.guide = path;
+        followSpot(&scout, site);
+        Point aim;
+        float gap;
+        assert(goal(&scout)->site == site && guideTurn(&scout, &aim, &gap));
+        assert(scout.guide.found && isfinite(gap));
+        if (gap <= remaining)
+            return;
+        path = scout.guide;
+        twoSteps(aim);
+    }
+    assert(0 && "No path to the planned stop");
+}
+
 void approach(int expected, float remaining, const char *frame) {
     assert(g.page == PLAY && g.opt.guide);
     // A full walk across Hearthvale can exceed 500 m, plus bridge turns.
@@ -632,14 +670,7 @@ void approach(int expected, float remaining, const char *frame) {
                 mark(frame);
             return;
         }
-        for (int k = 0; k < 2; k++) {
-            float x = t.x - g.p.x, z = t.z - g.p.z;
-            float angle = atan2f(x, z);
-            float turn = clamp(remainderf(angle - g.p.yaw, 2 * PI) * 3, -.67f, .67f);
-            float dir = angle - g.p.yaw - turn * (.016f + .006f * g.opt.speed);
-            cmd((Cmd){.turn = turn, .x = sinf(dir), .z = cosf(dir)});
-            assert(g.page == PLAY && g.p.hp > 0);
-        }
+        twoSteps(t);
     }
     Point next;
     if (guideTurn(&g,&next,&remaining)) {

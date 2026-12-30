@@ -1,4 +1,5 @@
 #include "pilot.h"
+#include "platform.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -11,6 +12,8 @@ static void word(int site, const char *has, const char *frame) {
     if (g.page != TALK || !strstr(g.msg, has))
         fprintf(stderr, "Site %d, %s, page %d, says: %s\n", site, sites[site].name, g.page, g.msg);
     assert(g.page == TALK && g.dialog == site && strstr(g.msg, has));
+    if (site == ODD_PLACE + armTrails[NUMBER_NINE].steps[ARM_STEPS - 1] && panInHand(&g.p))
+        mark("foundPan");
     if (site == ODD_PLACE + HALF_TICKET && treasured(&g.p, HALF_TICKET)) {
         assert(strstr(g.msg, "Travel an hour"));
         mark("inkAtDawn");
@@ -117,8 +120,7 @@ static void visitAt(int site, Site there) {
     // The far shores have their own skies and no overland route. Their
     // opposite landings can still be farther apart than our 40 m local search.
     else if ((outside(s->area) || s->area == TALLRAIN || s->area == SUNDRIFT || s->area == TRESTLE || s->area == FARSTEP) && dist(g.p.x - s->x, g.p.z - s->z) > 14) {
-        followSpot(&g, site);
-        approach(site, 11, NULL);
+        approachSite(site, 11);
     }
     for (float r = .9f; r < 2.5f; r += .3f) {
         float from = atan2f(g.p.x - s->x, g.p.z - s->z);
@@ -290,6 +292,102 @@ void cellarWalk(void) {
     assert(valid(&g.p) && onShow(&g.p) >= 4);
     puts("PASS a palace under a rug, a mole with a duster, and one very smart boot");
 }
+// Back from four trails. Learn a recipe at the Copper Kettle and
+// take it out on the road, with no stove or developer setup.
+static void panSupper(void) {
+    assert(g.p.area == FIELD && !knowsDish(&g.p, STAR_JAM) && !bears(&g.p, POCKET_STOVE));
+    strollTo(TRADER);
+    press(A);
+    for (int i = 0; i < 4 && g.page != SHOP; i++)
+        press(A);
+    assert(g.page == SHOP && g.shop == BUY);
+    int cost = 0, coins = g.p.gold;
+    press(DOWN);
+    while (g.p.herbs < 2) {
+        press(A);
+        cost += 3;
+        assert(cost <= 6);
+    }
+    press(DOWN);
+    if (!g.p.honey)
+        press(A), cost += 5;
+    assert(g.p.gold == coins - cost && g.p.honey);
+    press(B);
+    strollTo(DOOR);
+    use(DOOR);
+    go(0, 1.65f);
+    use(HEARTH);
+    press(Y);
+    assert(g.page == STEWPOT && !panBook(&g));
+    press(A);
+    press(A);
+    press(DOWN);
+    press(A);
+    press(Y);
+    assert(g.stew.which == STAR_JAM && knowsDish(&g.p, STAR_JAM));
+    mark("learnJam");
+    press(B);
+    press(B);
+    press(B);
+    assert(g.page == PLAY);
+    go(0, -3);
+    use(RETURN);
+    go(-6, -3);
+    go(0, -6);
+    for (int i = 0; i < ARMS && !panInHand(&g.p); ++i)
+        press(RIGHT);
+    assert(panInHand(&g.p));
+    pauseSteps(26);
+    mark("giantPan");
+    press(SELECT);
+    press(RIGHT);
+    assert(g.page == BOOK);
+    unsigned arms = g.p.arms;
+    static const char *const rare[] = {"foundBlade", "foundBow", "foundStaff", "panTip"};
+    static const char *const plain[] = {"oldBlade", "oldBow", "oldStaff", "oldMaul"};
+    for (int i = 0; i < ARMS; ++i) {
+        for (int j = 0; j < ARMS && g.row != i; ++j)
+            press(DOWN);
+        int id = gear[i].id;
+        assert(g.row == i && holds(&g.p, id));
+        if (g.p.weapon != id)
+            press(A);
+        assert(g.p.weapon == id && holds(&g.p, id));
+        mark(rare[i]);
+        int base = damage(&g, id);
+        press(A);
+        assert(!holds(&g.p, id) && damage(&g, id) > base);
+        mark(plain[i]);
+        press(A);
+        assert(holds(&g.p, id) && g.p.arms == arms && damage(&g, id) == base);
+    }
+    assert(panInHand(&g.p));
+    press(Y);
+    assert(g.page == SUPPLIES);
+    mark("panBag");
+    press(Y);
+    assert(g.page == STEWPOT && panBook(&g) && !g.row);
+    mark("panBook");
+    int herbs = g.p.herbs, honey = g.p.honey, xp = g.p.xp, gold = g.p.gold;
+    press(A);
+    mark("panMeal");
+    press(B);
+    assert(!mealToday(&g.p) && g.p.herbs == herbs && g.p.honey == honey);
+    press(A);
+    press(A);
+    assert(fedOn(&g.p, STAR_JAM) && g.p.herbs == herbs - 2 && g.p.honey == honey - 1);
+    assert(g.p.xp == xp && g.p.gold == gold && !ordersSent(&g.p));
+    mark("jamRoad");
+    press(B);
+    press(SELECT);
+    assert(g.page == PLAY);
+    resumeTrip();
+    assert(g.page == PLAY && valid(&g.p) && panInHand(&g.p) && armsOwned(&g.p) == ARMS);
+    assert(fedOn(&g.p, STAR_JAM) && g.p.herbs == herbs - 2 && g.p.honey == honey - 1);
+    assert(g.p.xp == xp && g.p.gold == gold && !ordersSent(&g.p));
+    puts("PASS Gran Tottle's pan, inn recipe, supper outdoors, title and Continue");
+}
+
 void treasuresWalk(void) {
     // A maul from Talla first, if there isn't one, and the cottage.
     toArea(FIELD);
@@ -378,6 +476,8 @@ void treasuresWalk(void) {
         assert(sideDone(&g.p, k) && !sideOpen(&g.p, k));
     assert(valid(&g.p));
     puts("PASS twelve odd things, four trails, twenty-four small ones, and all of it on show");
+    assert(!verifyRun(&g, "treasures")); // The old stopping point misses supper.
+    panSupper();
 }
 
 // Somebody who's been everywhere and picked up everything takes it all home at once.

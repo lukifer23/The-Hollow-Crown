@@ -59,8 +59,7 @@ static void cord(int place, const char *view) {
     if (!completed(&g.p, Q_THURSDAY))
         assert(goal(&g)->site == site);
     if (view) {
-        followSpot(&g, site);
-        approach(site, 3.235f, NULL);
+        approachSite(site, 3.235f);
         float x = sites[site].x, z = sites[site].z;
         look(x - .435f * (z - g.p.z), z + .435f * (x - g.p.x), -.253f);
         pauseSteps(126);

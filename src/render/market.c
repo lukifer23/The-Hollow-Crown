@@ -70,7 +70,7 @@ static void bag(const Game *g) {
     }
     int id = goods[g->row].id;
     description(g, id);
-    const char *stove = bears(p, POCKET_STOVE) ? "Y  Cook     " : "";
+    const char *stove = bears(p, POCKET_STOVE) ? "Y  Cook     " : panInHand(p) ? "Y  Pan     " : "";
     label(-320, 418, 0, CREAM, "%s%sB  Pack", edible(id) ? "A  Use     X  Set quick item     " : "",
           stove);
 }

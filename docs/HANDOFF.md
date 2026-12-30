@@ -1,16 +1,16 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.104 · Steel and Sorcery](archive/releases/1.104.md). Long-Road-1.104.tar.gz. 93 stories, 64 jobs, 177 packaged journeys. [Combat films](gallery/steel.md) · [My road](gallery/myroad.md).
+**Released** [1.105 · Treasures Worth Finding](archive/releases/1.105.md). Long-Road-1.105.tar.gz. 93 stories, 64 jobs, 177 packaged journeys. [A pan and a meal](gallery/number-nine.md) · [Combat films](gallery/steel.md).
 
 **Finish line** [Living Roads](roadmap/living-roads.md) ends at the breakfast table. [The Final Forging II](roadmap/kingdom.md) finishes the existing game. Reserve 2.0 for an accepted standalone release. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
 **Across the remaining passes** [Revised order](ROADMAP.md#the-final-forging) · [Open obligations and owners](roadmap/forging.md#mastery-meaning-prosperity-and-durability). Carry forward the five Compass passes, both votes, the new pay directions and the matched save comparisons.
 
-**Next** [1.105 · Treasures Worth Finding](roadmap/forging.md#acceptance-register). Trace the [Last Bell](architecture/magic.md#a-second-use-for-the-bell), rare rewards and fittings through the [six skills](guide/skills.md#growth), their costs, return visits and linked replay.
+**Next** [1.106 · A Life Well Lived](roadmap/forging.md#acceptance-register). Connect peaceful work with a useful purchase or a visible change at home. Carry VI.c–e through actual earnings, travel, finished goods, returns and reload.
 
-**Start here** Compare what the player is told with what each reward actually changes. Check a veteran above level 100, a first specialist and an ordinary kit. Follow at least one underused reward from discovery to a new choice in a familiar place. Reuse the [Crypt measurements](archive/releases/1.104.md#repeat-the-comparison).
+**Start here** Use the [money and activity traces](archive/releases/1.105.md), [reward audit](architecture/rewards.md) and [household guide](guide/caravan.md). Compare an empty purse, a specialist, a wealthy veteran and a linked traveler. Check capacity before payment, home arrangements, cancellation and later recovery.
 
-* **Carry forward** [Two watches and the last slip](KNOWN_ISSUES.md#returning-to-familiar-work) · [Current comparison](archive/releases/1.104.md#handhelds) · [Engineering follow-up](roadmap/forging.md#mastery-meaning-prosperity-and-durability)
+* **Carry forward** [Two watches and the last slip](KNOWN_ISSUES.md#returning-to-familiar-work) · [Current comparison](archive/releases/1.105.md#handhelds) · [Engineering follow-up](roadmap/forging.md#mastery-meaning-prosperity-and-durability)
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.
 * **Devices** Last verified launches. Original [1.101](archive/releases/1.101.md#installed-on-the-original) · Second [1.104](archive/releases/1.104.md#installed-on-the-second) · Third [1.101](archive/releases/1.101.md#installed-on-the-third). [Isolated tests and matched rollback pairs](TEKKO.md). Recheck identity, play status and both banks first.

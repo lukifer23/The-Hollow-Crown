@@ -26,8 +26,9 @@ static void align(int station, bool fast) {
     int xp = g.p.xp;
     assert(!(g.p.sundrift & bit));
     if (goal(&g)->site != i)
-        followSpot(&g, i);
-    approach(i, 7, NULL);
+        approachSite(i, 7);
+    else
+        approach(i, 7, NULL);
     look(sites[i].x, sites[i].z + 1.7f, -.14f);
     pauseSteps(62);
     mark(station ? "clockOfThree" : "clockOfFive");
@@ -198,8 +199,7 @@ static void growGarden(bool late) {
         assert(g.p.area == SUNDRIFT);
     }
     int bed = late ? LAMP_BED : MARKET_BED;
-    followSpot(&g, bed);
-    approach(bed, 4.3f, NULL);
+    approachSite(bed, 4.3f);
     look(sites[bed].x, sites[bed].z + 1.7f, .16f);
     pauseSteps(80);
     mark(late ? "underTheLamps" : "inTheMarket");

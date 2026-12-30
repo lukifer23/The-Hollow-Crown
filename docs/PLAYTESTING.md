@@ -20,6 +20,7 @@ Read only the invitation aloud. Let the player decide what comes next. If they w
 |---|---|---|
 | An old friend | “Can you show me what you and Sasha like doing?” | Does the player notice when the ball comes back and know when to throw again? |
 | After the bell | “Is there a picture here that tells me something about you?” | On a traveler with several pictures, see whether they find My road and their own way back without a prompt. |
+| What comes home | “Can you show me what you found?” | Let them choose what to show. Can they find a second use for a reward, see its tradeoff or get their old kit back? Keep the surprise. |
 | In the passage | “How did you know when to move?” | Can they see both sparks without sound, tell a fresh parry from a brace or find the right moment on ice? Only ask about a fight they chose. |
 | A day’s work | “What would you like to do for someone here?” | Can they find a peaceful slip, come back halfway, collect at either board and read the next offer without taking it? |
 | A passenger | “How’s Penny?” | After leaving the wagon for another adventure, can they find what she still needs or what changed? |

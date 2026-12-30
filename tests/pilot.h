@@ -503,6 +503,7 @@ void lampWalk(void);
 bool startRecording(const char *filename);
 void stopRecording(void);
 void approach(int expected, float remaining, const char *frame);
+void approachSite(int site, float remaining);
 void findCottage(const char *view);
 void seek(int expected, const char *frame);
 void bellNest(void);

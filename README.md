@@ -20,6 +20,8 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.105 · Treasures Worth Finding.** Eight pans went sailing towards the moon. Gran Tottle kept the one that rang. [Make supper on the road](docs/guide/seasons.md#supper-on-the-road) · [Open the Pack](docs/gallery/number-nine.md) · [Release checks](docs/archive/releases/1.105.md)
+
 **1.104 · Steel and Sorcery.** The wisp will send two sparks down the corridor. Which way will you move? [Read a swing](docs/guide/fieldcraft.md#four-ways-to-meet-a-blow) · [Watch the fights](docs/gallery/steel.md) · [Comparisons and release checks](docs/archive/releases/1.104.md)
 
 **1.103 · What Remains.** Sasha has the ball. Stay by the basket and cheer her on. If you’re best friends after the Last Meeting, look for paw prints in your book. [Finding My road](docs/guide/brindlewick.md#a-place-in-the-book) · [The films](docs/gallery/myroad.md) · [Release checks](docs/archive/releases/1.103.md)

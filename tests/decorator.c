@@ -572,6 +572,41 @@ void roomHistory(bool after) {
     puts("PASS 0.58 home, all 24 stories and gifts before and after first rearrangement");
 }
 
+// Crossing a rank while making furniture deserves the same lesson as
+// forging a fitting. No lesson for previewing or moving the same piece.
+static void candleLesson(Save before) {
+    Game t;
+    const int skill[] = {4, 14, 34, 59, 99, 100};
+    for (int i = 0; i < COUNT(skill); ++i) {
+        before.crafting = skill[i];
+        before.xp = 4950;
+        before.knock = ENTERED_BOUGH;
+        before.hold = HOLD_BITS;
+        before.march = ENTERED_MARCH | ROW_SET | ANSWERED_BLUE | MARKET_SET | MET_POLLARD;
+        before.marchCatch[0] = before.marchCatch[1] = 1;
+        before.marchBest[0] = waters[QUAY_WATER].low;
+        before.marchBest[1] = waters[STEP_WATER].low;
+        assert(valid(&before) && learnedSoup(&before));
+        t = (Game){.p = before, .page = WEAVING};
+        openRoom(&t);
+        roomInput(&t, R);
+        t.room.choice = BEE_CANDLE;
+        roomInput(&t, A);
+        assert(t.room.confirm && !t.skillTimer && !t.save);
+        roomInput(&t, A);
+        assert(t.save && valid(&t.p) && !t.p.honey && !t.p.storedHoney);
+        assert(t.p.crafting == skill[i] + (skill[i] < 100));
+        assert(!!t.skillTimer == (skill[i] < 100));
+        if (t.skillTimer)
+            assert(t.skillUp == CRAFT && t.growthNotice == (skill[i] == 59));
+        t.skillTimer = t.save = 0;
+        roomInput(&t, X);
+        roomInput(&t, A);
+        roomInput(&t, A);
+        assert(t.save && !t.skillTimer && t.p.crafting == skill[i] + (skill[i] < 100));
+    }
+}
+
 void roomChecks(void) {
     Save before = {.hp = 94,
                    .area = HOME,
@@ -580,6 +615,7 @@ void roomChecks(void) {
                    .honey = 1,
                    .storedHoney = 1,
                    .crafting = 99};
+    candleLesson(before);
     assert(valid(&before) && !knownDesign(&before, MOTH_SPINNER) &&
            !knownDesign(&before, TIDE_SHIP));
     assert(!onDisplay(&before, LEFT_LEDGE) && onDisplay(&before, BAY_FIRST) == SEED_CHEST);

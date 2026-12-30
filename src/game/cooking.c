@@ -49,6 +49,14 @@ bool homePot(const Save *p) {
 int shelfHas(const Save *p, int k) {
     return homePot(p) && k >= L_BLOOM && k <= L_EEL ? inPantry(p, packed[k]) : 0;
 }
+bool panInHand(const Save *p) {
+    return p->weapon == MAUL && ownsArm(p, NUMBER_NINE) && holds(p, MAUL);
+}
+// The kitchen (including Pocket Stove) comes via the shop. Only a hot
+// pan opens the book directly from Supplies. No new inventory or flags.
+bool panBook(const Game *g) {
+    return g->stew.from == SUPPLIES;
+}
 bool knowsDish(const Save *p, int dish) {
     return p->pot >> dish & 1;
 }
@@ -184,8 +192,15 @@ static void emptied(CookingPot *c) {
 void openPot(Game *g) {
     CookingPot *c = &g->stew;
     *c = (CookingPot){.from = g->page, .row = g->row};
+    if (panBook(g)) {
+        c->page = 1;
+        g->campKitchen = false;
+    }
     g->page = STEWPOT;
     g->row = 0;
+    if (panBook(g) && dishesKnown(&g->p))
+        while (!knowsDish(&g->p, g->row + 1))
+            g->row++;
     g->notice = 0;
     g->sound = UI;
 }
@@ -310,8 +325,15 @@ static void fillFrom(Game *g, int dish, bool useShelf) {
         spoon(&plan, k, shelf);
     }
     *c = plan;
-    c->page = 0;
-    g->row = 0;
+    if (panBook(g)) {
+        // Stay on the recipe so cancel, a missed ingredient and the
+        // next meal all keep their place. Only eat() spends anything.
+        c->came = A_DISH;
+        c->which = dish;
+    } else {
+        c->page = 0;
+        g->row = 0;
+    }
     g->notice = 0;
     g->sound = RUSTLE;
 }
@@ -326,15 +348,28 @@ void stewInput(Game *g, unsigned h) {
     }
     if (!h)
         return;
+    bool pan = panBook(g);
     if (c->came) {
-        served(g, h);
+        if (!pan)
+            served(g, h);
+        else if (h & B) {
+            emptied(c);
+            g->notice = 0;
+        } else if (h == A)
+            eat(g);
         return;
     }
-    if (h & (L | R)) {
+    if (!pan && (h & (L | R))) {
         c->page = !c->page;
         g->row = 0;
         g->notice = 0;
         g->sound = RUSTLE;
+        return;
+    }
+    if (pan && (h & B)) {
+        g->page = c->from;
+        g->row = c->row;
+        g->notice = 0;
         return;
     }
     if (h & (UP | DOWN)) {

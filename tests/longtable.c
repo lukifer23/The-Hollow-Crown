@@ -28,7 +28,6 @@ static void boardShip(bool first) {
         press(X);
         resumeTrip();
         assert(g.p.tracked == Q_VOYAGE && hasLead(&g.p, Q_VOYAGE) && goal(&g)->site == SALT_TENDER);
-        followSpot(&g, SALT_TENDER);
         // The cottage to the daymark is over 700 m. Keep the view
         // from the edge of the lamp road as well as the last steps.
         if (g.p.z > -300) {

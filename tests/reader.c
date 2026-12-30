@@ -48,7 +48,30 @@ static void checkLeaves(const Save *p) {
             checkLeaf(p, i);
 }
 
+static void veteranNotes(void) {
+    Save p = {.xp = 12852, .blades = 39, .archery = 42, .magic = 91,
+              .defense = 34, .exploration = 100, .crafting = 75};
+    FieldInk ink;
+    FieldLeaf page = fieldLeaf(&p, NOTE_GROWTH, &ink);
+    assert(strstr(page.lines[1].use, "+16 since Lv 9") && strstr(page.lines[6].use, "Defense needs 1."));
+    p.defense++;
+    page = fieldLeaf(&p, NOTE_GROWTH, &ink);
+    assert(strstr(page.lines[6].use, "Magic needs 9."));
+    p = (Save){.xp = 4949, .exploration = 60};
+    page = fieldLeaf(&p, NOTE_GROWTH, &ink);
+    assert(!strcmp(page.lines[6].name, "Mark growth"));
+    ++p.xp;
+    checkLeaf(&p, NOTE_GROWTH);
+    page = fieldLeaf(&p, NOTE_GROWTH, &ink);
+    assert(strstr(page.lines[6].use, "Exploration needs 40."));
+    p.exploration = 100;
+    page = fieldLeaf(&p, NOTE_GROWTH, &ink);
+    assert(!strcmp(page.lines[6].name, "Mark growth"));
+}
+
 void checkGrowth(Save p) {
+    if (p.xp == MAX_XP)
+        veteranNotes();
     char line[56];
     int level = 1 + p.xp / 50;
     assert(travelerLevel(&p) == level);
@@ -75,6 +98,10 @@ void checkGrowth(Save p) {
             snprintf(line, sizeof line, "Rank %d.", j / 2);
             assert(!strncmp(ink.skill, line, strlen(line)));
             assert(!!strstr(leaf.lines[3].use, "Top rank") == (points[j] == 100));
+            if (points[j] == 100) {
+                assert(strstr(leaf.lines[3].use, "all six") && !strstr(ink.bonus, "Train for ranks"));
+                assert(!strcmp(leaf.lines[6].name, "Mark growth"));
+            }
             assert(!!strstr(leaf.lines[5].use, "6 ready") == (points[j] >= 5));
         }
     }

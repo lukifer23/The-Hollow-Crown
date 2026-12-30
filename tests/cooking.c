@@ -445,7 +445,118 @@ static void cookAtHome(void) {
     assert(!t.stew.count && t.stew.page && !homePot(&p) && !spendFromShelf(&p, STARBLOOM));
     printf("PASS ten home dinners, %d with pantry supplies, pack limits, undo, order, away and reload\n", shared);
 }
+// The mark still opens the full kitchen. Gran Tottle's pan is for
+// a known meal, out of the pack, even with two other marks on.
+static Save campCook(void) {
+    Save p = homeCook();
+    p.area = FIELD;
+    p.z = -5;
+    p.weapon = MAUL;
+    p.maul = 1;
+    p.arms = (3u << (2 * NUMBER_NINE)) | (ARM_READY << NUMBER_NINE);
+    p.fish = p.hushfins = p.eels = p.herbs = p.honey = 3;
+    p.hp = 45;
+    p.blades = p.archery = p.crafting = 60;
+    p.sunMark = SLIP_EDGE;
+    p.moonMark = POCKET_STOVE;
+    assert(valid(&p) && panInHand(&p));
+    return p;
+}
+static void packCook(Save p) {
+    t = (Game){0};
+    resume(&t, p);
+    t.page = SUPPLIES;
+    t.row = 2;
+    tap(Y);
+}
+static void hotPan(void) {
+    Save p = campCook(), disk;
+    packCook(p);
+    assert(t.page == SHOP && t.campKitchen);
+    tap(Y);
+    assert(t.page == STEWPOT && !panBook(&t) && !t.stew.page);
+    tap(B);
+    tap(B);
+    assert(t.page == SUPPLIES && t.row == 2);
+    p.moonMark = AMBER_EYE;
+    p.weapon = SWORD;
+    packCook(p);
+    assert(!panInHand(&p) && t.page == BOOK);
+    p.weapon = MAUL;
+    swapArm(&p, MAUL);
+    packCook(p);
+    assert(!panInHand(&p) && t.page == BOOK);
+    swapArm(&p, MAUL);
+    p.area = BIG_ROOM;
+    p.z = 1;
+    packCook(p);
+    assert(t.page == SUPPLIES && t.notice);
+    p.area = FIELD;
+    p.z = -5;
+    t.p = p;
+    t.fight.conflict = 30;
+    tap(Y);
+    assert(t.page == SUPPLIES && t.notice);
+    packCook(p);
+    assert(t.page == STEWPOT && panBook(&t));
+    tap(L);
+    tap(R);
+    tap(Y);
+    tap(SPRINT);
+    tap(A);
+    assert(!t.stew.count && !t.stew.came && t.stew.page && !t.p.pot && t.notice);
+    p.herbs = 1;
+    p.pot = KNOWS_DISH << STAR_JAM;
+    packCook(p);
+    tap(A);
+    assert(t.notice && strstr(t.msg, "Starbloom") && !t.stew.came && !t.stew.count);
+    assert(t.p.herbs == 1 && t.p.storedHerbs == 4 && t.p.honey == 3);
+    p.herbs = 2;
+    for (int d = 1; d <= DISHES; ++d) {
+        int old = d == RAINBOW_STEW ? BLUE_TROUT : RAINBOW_STEW;
+        p.pot = (KNOWS_DISH << d) | (KNOWS_DISH << old) | (unsigned)old * MEAL;
+        assert(valid(&p));
+        packCook(p);
+        assert(t.stew.page && t.row == (d < old ? d : old) - 1);
+        while (t.row != d - 1)
+            tap(UP);
+        int n = everything(&p);
+        tap(A);
+        assert(t.stew.came == A_DISH && t.stew.which == d && !t.stew.pantry);
+        tap(X);
+        tap(A | X);
+        assert(t.stew.came == A_DISH && t.p.gold == p.gold && t.p.pot == p.pot && !t.save);
+        tap(A | B);
+        assert(!t.stew.count && !t.stew.came && everything(&t.p) == n && t.row == d - 1);
+        tap(A);
+        tap(SELECT);
+        assert(t.page == PLAY && everything(&t.p) == n && t.p.pot == p.pot);
+        packCook(p);
+        while (t.row != d - 1)
+            tap(DOWN);
+        tap(A);
+        t.energy = t.mana = 30;
+        tap(A);
+        assert(!t.stew.came && !t.stew.count && t.stew.page && t.row == d - 1);
+        assert(t.p.hp == 100 && t.energy == 100 && t.mana == 100 && mealToday(&t.p) == d);
+        assert(everything(&t.p) == n - 2 - !!dishes[d].needs[2]);
+        assert(t.p.storedHerbs == 4 && t.p.storedHoney == 4 && t.p.storedFish == 4);
+        assert(t.p.gold == p.gold && t.p.xp == p.xp && t.p.crafting == p.crafting && !ordersSent(&t.p));
+        assert(t.p.sunMark == p.sunMark && t.p.moonMark == AMBER_EYE && t.p.arms == p.arms && valid(&t.p));
+        tap(B);
+        assert(t.page == SUPPLIES && t.row == 2);
+        assert(writeSave(2, &t.p) && load(2, &disk) == SLOT_READY && mealToday(&disk) == d);
+        assert(panInHand(&disk) && everything(&disk) == everything(&t.p));
+        swapArm(&disk, MAUL);
+        assert(!panInHand(&disk) && mealToday(&disk) == d);
+        potMorning(&disk);
+        assert(!mealToday(&disk) && knowsDish(&disk, d));
+    }
+    puts("PASS Number Nine, ten meals, swaps, conflicts, one short, no remote pantry or orders, cancel, reload and sunrise");
+}
+
 void cookingChecks(void) {
+    hotPan();
     cookAtHome();
     firstSupper();
     combinations();

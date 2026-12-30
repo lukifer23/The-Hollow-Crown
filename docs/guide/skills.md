@@ -16,11 +16,15 @@ Press **Start**, open **Field notes**, then turn to **How you grow**. Try it wit
 
 You earn a level every 50 XP. At level 9 you have all 16 points of damage from XP. You can still learn from teachers, try a new fitting or earn a [Sunmark](#sunmarks). The same target can feel quite different with a new trick up your sleeve.
 
+At level 100, check **Closest rank**. It picks a skill you’ve practiced and shows how many more practice points you need. Open **Skills**, pick the skill and press **A**, then **R2** to see how its mark grows. You can keep following your own favorite skill.
+
 During a conversation, look above the speaker for what you received. If your purse fills up, you keep the story reward and as many coins as will fit. Sales and unopened treasure can wait. Spend some coins or use a few supplies, then try again. To check your money press **Select**, go right to **Pack**, then press **L2**.
 
 ## Growth
 
 In **Sunmarks** or a lesson, press **R2** (**C** on a keyboard). Left and Right turn the pages. **B** takes you back. You can read about a mark without wearing it. Put it in either slot to use it.
+
+Already know the recipe? You can make yourself supper with [Number Nine](seasons.md#supper-on-the-road) and leave both marks free.
 
 [Put on a Sunmark](#sunmarks) to use its gifts. The six moves below start small. Amber Eye first works from five metres, Hearthfire first costs 32 mana and Bell Ward lasts seven tenths of a second. The Pocket Stove can learn dishes you can make away from the inn.
 

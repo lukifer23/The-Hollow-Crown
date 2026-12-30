@@ -535,6 +535,13 @@ void wield(Pose *p) {
                 a.yaw = 1.011f;
                 a.bend = -1.288f + .025f * p->breath;
                 a.roll = -.626f;
+            } else if (p->weapon == MAUL && p->other) {
+                // Turn Gran Tottle's stamp toward the reader. Edge-on,
+                // the round pan could pass for a second blade.
+                a.right = (V){.35f, 1.033f, .357f};
+                a.yaw = 1.573f;
+                a.bend = -1.123f + .018f * p->breath;
+                a.roll = -1.48f;
             } else if (p->weapon == MAUL) {
                 a.right = (V){.402f, 1.076f, .349f};
                 a.yaw = 1.573f;

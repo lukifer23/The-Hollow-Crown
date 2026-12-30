@@ -15,17 +15,17 @@ const ArmTrail armTrails[ARMS] = {
                     "Now the arrow goes off a wall, off a bucket and round a corner. The duck looks worried. LAST ONE'S WEST OF THE BELL, AT HOME.",
                     "It's a picture of a bow, and then it's a bow. Hopscotch! Pim couldn't aim, so she taught her arrows to look for themselves. The duck was fine."}},
     [COME_BACK] = {"Come-Back",
-                   "The light flies out, turns round and comes home. It hits both ways.",
+                   "Light hits on its way out and on its way back.",
                    {21, 22, 23},
                    {"A wizard's hat, frozen solid. WENDLE, says the label. IF FOUND, I'M PROBABLY IN KING'S REST. I LOSE THINGS.",
                     "A chalk wizard, looking under a chalk chair. LOST MY STAFF. IT ALWAYS COMES BACK. LAST SEEN EAST OF THE BELL IN HEARTHVALE.",
                     "Come-Back! It was on its way home to him, three hundred years late. Throw its light and it turns round and comes back to you."}},
     [NUMBER_NINE] = {"Number Nine",
-                     "Dong! Small foes see stars, and shots go back where they came from.",
+                     "Stun small foes. Bat shots back. Cook outside with Y in Supplies.",
                      {18, 19, 20},
                      {"Crack! There's a spoon in there as long as you are. On the bowl it says COLD. YOU WANT BLACKROOT. IT'S WARMER.",
                       "Crack! An egg cup the size of a bath. WARMER. NOW TRY UNDER THE MOUNTAIN. MIND YOUR FINGERS.",
-                      "HOT! It's a frying pan! A giant called Gran Tottle threw eight at the moon and kept this one, because it rang. Number Nine!"}}};
+                      "HOT! Gran Tottle threw eight pans at the moon. She kept Number Nine because it rang. Wield it outside. Y in Supplies cooks a dish you know."}}};
 const char *const setNames[SETS] = {"Lost bells", "Odd socks", "Painted stones"};
 static const char *const pieces[SETS][SET_SIZE] = {
     {"CLONK. It's a sheep's bell. The sheep's been telling everybody that it was stolen.",

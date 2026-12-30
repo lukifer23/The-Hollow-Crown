@@ -4,6 +4,8 @@ Use [the device table](TEKKO.md#what-each-unit-ran) for provenance. These are sc
 
 ## Comparable baselines
 
+[1.105](archive/releases/1.105.md#handhelds) · Seven trips including the whole treasure hunt. The earlier controller could ask for a save while planning a route. Count physical requests from the actual player and group them by presented frame. [What changed](archive/releases/1.105.md#the-extra-saves).
+
 [1.104](archive/releases/1.104.md#handhelds) · The opening and Lamp share controls with 1.103. Four additional Crypt trials use paired Odyssey saves in isolated test storage. Compare their individual requests with the frames in which they land.
 
 [1.103](archive/releases/1.103.md#handhelds) · The return after breakfast uses the two 1.102 Odyssey banks. Count its requests separately from the four packaged recordings. The first throw moves fourteen shared routes onto slightly different timings. Use matching controls for performance comparisons.

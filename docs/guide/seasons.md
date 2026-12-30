@@ -80,6 +80,14 @@ They aren't better than your old ones. They're different, and you keep both. Eac
 
 ![The four arches, all full](../shots/treasures/arches.jpg)
 
+### Supper on the road
+
+Got **Number Nine**? Swap the bell maul for the pan in your Pack and take it in hand. Go outside on foot and wait until the fighting stops. Press **Y** in the Pack for **Supplies**, then **Y** again for **Pan**. Use **A** to check a dish you know. Press **A** again to eat or **B** to keep your ingredients.
+
+Bring everything with you. Left the honeycomb at home? The pan can’t reach the pantry. To try a new recipe or fill an order, visit a kitchen or wear the [Pocket Stove](skills.md#growth). With the stove on you get the whole kitchen even when you’re carrying the pan.
+
+[Watch for the gold nine](../gallery/number-nine.md)
+
 ### Twelve odd things
 
 There's one hidden in every big place. Each hiding place wants something done, and it always tells you what.

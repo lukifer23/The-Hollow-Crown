@@ -5,6 +5,24 @@ int fieldLeaves(const Save *p) {
     return knowsFrost(p) || (p->deep & KNOWS_GLOW) || (p->school & MET_CRESS) ? FIELD_LEAVES : NOTE_SPELLS;
 }
 
+// Once every level requirement is met, point out a skill the traveler
+// already uses. A rank can help even when its Sunmark is on the shelf.
+// Count practice points, not actions. Different activities pay differently.
+static bool nearestRank(const Save *p, char *out, size_t size) {
+    int pick = -1, least = 0;
+    for (int k = 0; k < SKILL_COUNT; ++k) {
+        int have = training(p, k), left = nextRank(rank(p, k)) - have;
+        if (have > 0 && left > 0 && (pick < 0 || left < least)) {
+            pick = k;
+            least = left;
+        }
+    }
+    if (pick < 0)
+        return false;
+    snprintf(out, size, "%s needs %d. Skills, A, R2.", disciplines[pick].name, least);
+    return true;
+}
+
 static FieldLeaf growth(const Save *p, FieldInk *ink) {
     int level = travelerLevel(p);
     snprintf(ink->level, sizeof ink->level, "Level %d", level);
@@ -15,7 +33,20 @@ static FieldLeaf growth(const Save *p, FieldInk *ink) {
     else
         snprintf(ink->xp, sizeof ink->xp, "%d XP. %d to next level.", p->xp,
                  XP_PER_LEVEL - p->xp % XP_PER_LEVEL);
-    if (level >= LAST_POWER_LEVEL)
+    int ready = 0;
+    bool all = true;
+    for (int i = 0; i < SKILL_COUNT; ++i) {
+        int r = rank(p, i);
+        ready += r > 0;
+        if (nextRank(r))
+            all = false;
+    }
+    bool veteran = level >= markLevel(MARK_STEPS, 4);
+    bool nearby = veteran && nearestRank(p, ink->nearby, sizeof ink->nearby);
+    if (veteran && !all)
+        snprintf(ink->bonus, sizeof ink->bonus, "+%d since Lv %d. Train for ranks.",
+                 experienceBonus(p), LAST_POWER_LEVEL);
+    else if (level >= LAST_POWER_LEVEL)
         snprintf(ink->bonus, sizeof ink->bonus, "+%d damage since level %d.",
                  experienceBonus(p), LAST_POWER_LEVEL);
     else
@@ -31,20 +62,17 @@ static FieldLeaf growth(const Save *p, FieldInk *ink) {
         snprintf(ink->skill, sizeof ink->skill, "Rank %d. Find new places.", r);
     if (left > 0)
         snprintf(ink->next, sizeof ink->next, "%d point%s to reach rank %d.", left, left == 1 ? "" : "s", r + 1);
-    int ready = 0;
-    for (int i = 0; i < SKILL_COUNT; ++i)
-        ready += rank(p, i) > 0;
     snprintf(ink->marks, sizeof ink->marks, "%d ready. Wear up to two.", ready);
     snprintf(ink->tea, sizeof ink->tea, "Restores up to %d health.", teaHealing(p));
     snprintf(ink->purse, sizeof ink->purse, "%d / %d coins. L2 in Pack.", p->gold, MAX_COINS);
     return (FieldLeaf){"How you grow", {
         {ink->level, ink->xp},
-        {"From XP", ink->bonus},
+        {veteran ? "XP hit bonus" : "From XP", ink->bonus},
         {disciplines[skill].name, ink->skill},
-        {"Practice", left > 0 ? ink->next : "Top rank. Try another skill."},
+        {"Practice", left > 0 ? ink->next : all ? "Top rank in all six skills." : "Top rank. Try another skill."},
         {"Sun tea", ink->tea},
         {"Sunmarks", ready ? ink->marks : "Reach rank 1 in any skill."},
-        {"Mark growth", "Skills, then A and R2."},
+        {nearby ? "Closest rank" : "Mark growth", nearby ? ink->nearby : "Skills, then A and R2."},
         {"Your purse", ink->purse}
     }};
 }

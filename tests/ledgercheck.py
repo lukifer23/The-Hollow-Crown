@@ -98,6 +98,27 @@ def regressions(report):
         assert len(addresses[i]["sites"]) >= 2 and addresses[i]["held_at_continue"], i
 
 
+def treasures(report):
+    book = report["tables"]
+    assert len({o["code"] for o in book["outfits"]}) == len(book["outfits"])
+    assert all(o["source"] and o["benefit"] and o["carry"] != "none" for o in book["outfits"])
+    for key, cols in ledger.FIND_SITES.items():
+        for i, row in enumerate(book[key]):
+            seen = report["holdings"][key][i]
+            route = [(step, place) for name, _, step, place in seen["finds"] if name == "treasures"]
+            assert route == [(n, int(row[c])) for n, c in enumerate(cols, 1)], row
+            assert seen["held_at_continue"][-1] == len(cols), row
+    # A prop index can also be a real site, in the very same area.
+    # A swapped trail can even name a different valid hiding place.
+    first, second, *rest = book["trails"]
+    wrong = dict(first, first_site=book["hiding_places"][0]["id"])
+    rejects("Missing or repeated hiding place", ledger.links, dict(book, trails=[wrong, second, *rest]))
+    found = int(first["first_site"])
+    rejects("Wrong discovery site", ledger.changed, ledger.account(book), {}, "trails/0/0/1",
+            "sample", 32, int(book["sites"][found]["area"]), ledger.PLAY,
+            book, int(first["second_site"]))
+
+
 def rejects(fragment, fn, *args):
     try:
         fn(*args)
@@ -436,6 +457,7 @@ if __name__ == "__main__":
     result = ledger.record(*map(Path, sys.argv[1:]))
     spoken_pages(result)
     regressions(result)
+    treasures(result)
     check_doors(result)
     check_underways(result)
     check_neighbors(result)

@@ -98,7 +98,7 @@ static void cookbook(const Game *g) {
             rect(42, y - 1, 250, 27, SELECTED, 255);
         icon(50, y + 2, 21, known ? I_STOVE : I_LEAF, known ? GOLD : MUTED);
         label(80, y + 2, 0, known ? g->row == i ? GOLD : CREAM : MUTED, "%s", known ? dishes[d].name : "? ? ?");
-        if (wantedNow(p, d))
+        if (!panBook(g) && wantedNow(p, d))
             icon(264, y + 3, 20, I_COIN, GOLD);
     }
     const Dish *d = dishes + g->row + 1;
@@ -111,6 +111,11 @@ static void cookbook(const Game *g) {
         paragraph(d->hint, 316, 134, 270, CREAM);
         if (!dishPossible(p, g->row + 1))
             paragraph("You haven't met everything that goes in it yet.", 316, 232, 270, MUTED);
+    }
+    if (panBook(g)) {
+        if (!g->stew.came)
+            label(-320, 432, 0, CREAM, known ? "A  Check meal     B  Supplies" : "Up / Down  Browse     B  Supplies");
+        return;
     }
     label(-320, 432, 0, CREAM, !known ? "Up / Down      L1 / R1  The pot      B  Back"
                                     : homePot(p) ? "A  Pack    L2  Pack + pantry    R1  Pot    B  Back"
@@ -163,7 +168,7 @@ static void served(const Game *g) {
         } else
             paragraph(text, 52, 361, 536, CREAM);
         char foot[90];
-        if (wantedNow(p, c->which)) {
+        if (!panBook(g) && wantedNow(p, c->which)) {
             int who;
             orderToday(p, &who);
             snprintf(foot, sizeof foot, "A  Eat it     X  Send it to %s   +%d     B  Put it all back", hungry[who], d->coins);
@@ -186,7 +191,7 @@ void stewPanel(const Game *g) {
     panel(23, 14, 594, 452);
     icon(48, 31, 30, c->page ? I_BOOK : I_STOVE, GOLD);
     bool home = homePot(p) && !c->page;
-    label(90, 28, 1, GOLD, "%s", c->page ? "Cookbook" : home ? "The pot" : "The copper pot");
+    label(90, 28, 1, GOLD, "%s", panBook(g) ? "Number Nine" : c->page ? "Cookbook" : home ? "The pot" : "The copper pot");
     if (home) {
         label(-248, 36, 0, TEAL, "Pack");
         label(-309, 36, 0, GOLD, "Home");
@@ -207,6 +212,9 @@ void stewPanel(const Game *g) {
     int who, wanted = orderToday(p, &who), had = mealToday(p);
     if (g->notice)
         label(-320, 368, 0, GOLD, "%s", g->msg);
+    else if (panBook(g))
+        label(-320, 368, 0, GOLD, "%s", knowsDish(p, g->row + 1) ? "One pan. One meal for you." :
+              "Learn this at the inn. Open the pot with Y.");
     else if (p->pot & ORDER_SENT)
         label(-320, 368, 0, TEAL, "Nobody else is hungry until tomorrow");
     else

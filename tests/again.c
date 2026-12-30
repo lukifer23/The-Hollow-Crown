@@ -282,7 +282,21 @@ static void packing(void) {
                 old.postscript = GOOSE_BAG | BOTH_DELIVERED | (share ? EAST_FIRST : 0);
                 assert(valid(&old));
             }
+            if (keep == WOODEN_SPOON) {
+                // A spoon can come along. The actual supper and pan,
+                // even in the spare roll, belong to the first traveler.
+                old.weapon = MAUL;
+                old.maul = 1;
+                old.arms = 255 | 15 * ARM_READY;
+                old.oddities = ODD_BITS;
+                old.xp = 12852;
+                old.crafting = 75;
+                old.pot = (KNOWS_DISH << STAR_JAM) | STAR_JAM * MEAL;
+                old.spare = tieRoll(&old);
+                assert(valid(&old) && panInHand(&old) && old.spare && fedOn(&old, STAR_JAM));
+            }
             Save was = old, now = dawnAgain(&old, keep), disk;
+            assert(!panInHand(&now) && !now.arms && !now.oddities && !now.pot && !now.spare);
             assert(now.guideChoice == old.guideChoice);
             assert(!now.palace && !now.watchfire && !now.whiteTrip && !now.lastTrip);
             assert(!now.postscript && !now.turn && !now.roadLamps);

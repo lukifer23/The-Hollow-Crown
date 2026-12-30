@@ -3326,6 +3326,8 @@ bool homePot(const Save *p);
 int shelfHas(const Save *p, int k);
 int leftToStir(const Game *g, int k, bool pantry);
 bool spendFromShelf(Save *p, int id);
+bool panInHand(const Save *p);
+bool panBook(const Game *g);
 bool knowsDish(const Save *p, int dish);
 int dishesKnown(const Save *p);
 int mealToday(const Save *p);

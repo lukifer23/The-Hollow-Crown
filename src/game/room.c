@@ -237,12 +237,14 @@ static bool arrange(Game *g) {
         return false;
     Save next = g->p;
     int old = onDisplay(&next, e.spot), id = e.choice;
+    bool made = false;
     if (old)
         next.room.item[old] = PUT_AWAY;
     if (id) {
         if (!fits(e.spot, id) || !readyToMake(&g->p, id))
             return false;
-        if (needsSupplies(&g->p, id)) {
+        made = needsSupplies(&g->p, id);
+        if (made) {
             for (int i = 0; i < 2; ++i) {
                 Cost c = catalogue[id].material[i];
                 if (!c.count)
@@ -253,8 +255,6 @@ static bool arrange(Game *g) {
                 if (!changeStock(&next, c.item, -c.count))
                     return false;
             }
-            if (next.crafting < 100)
-                next.crafting++;
         }
         next.room.item[id] = e.spot | (e.turn << 8);
     } else if (!old)
@@ -262,6 +262,8 @@ static bool arrange(Game *g) {
     if (!valid(&next))
         return false;
     g->p = next;
+    if (made)
+        train(g, CRAFT, 1);
     g->save = 1;
     g->sound = CHIME;
     return true;

@@ -554,6 +554,11 @@ static void packs(void) {
     p.trials &= ~(3u * FITTING);
     assert(valid(&p) && layOut(&p, &next) && valid(&next));
     assert(next.spare == tieRoll(&p) && full == tieRoll(&next));
+    assert(!panInHand(&p) && panInHand(&next));
+    swapArm(&next, MAUL);
+    assert(!panInHand(&next) && ownsArm(&next, NUMBER_NINE));
+    swapArm(&next, MAUL);
+    assert(panInHand(&next) && full == tieRoll(&next));
     portraitChoices(p);
     assert(!fireflyBow(&next) && bowLimb(&next) == ASH_BOW && next.weapon == MAUL && next.maul);
     swapArm(&next, BOW);

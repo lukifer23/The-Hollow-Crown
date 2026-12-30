@@ -2,13 +2,13 @@
 
 [Handoff](HANDOFF.md) · [Released journeys](CHANGELOG.md) · [Earlier plans and moves](archive/roadmaps/README.md) · [Defects](KNOWN_ISSUES.md)
 
-**Now** [The Final Forging II · A Kingdom Worth Remembering](roadmap/kingdom.md) · **Next** [1.105 · Treasures Worth Finding](roadmap/forging.md#acceptance-register) · **After definitive release** [maintenance](#commitments-beyond-the-schedule)
+**Now** [The Final Forging II · A Kingdom Worth Remembering](roadmap/kingdom.md) · **Next** [1.106 · A Life Well Lived](roadmap/forging.md#acceptance-register) · **After definitive release** [maintenance](#commitments-beyond-the-schedule)
 
 Build for people who want a home, people who want a formidable challenge and people who want both. Keep a serious adventure, a mixed one and a completely silly one in the rotation. Keep consequential peaceful choices and difficult optional combat. Protect discovery without a network, a shared wallet within each traveler, the world clock and the way home.
 
 ## The Dragon Roads now
 
-**Finished through 1.104.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
+**Finished through 1.105.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
 
 * [x] **1.34 · Room to Grow.** [Geometry headroom, limits, save recovery, timing and standalone deployment](archive/releases/1.34.md). [Working references and preserved archives](archive/README.md) checked by [the documentation test](../tests/docs.py). No campaign additions.
 * [x] **1.34a · Crosswinds.** [Guide](guide/crosswinds.md) · [Release evidence](archive/releases/1.34a.md). Follow-up to 1.32 and 1.33 before the cottage. Keep the first race and three rescues. Add a second course teaching different skills, personal times, optional targets, a missed-gate signal and checkpoint retries. Let a traveler read the wind with sound off, choose a sheltered rescue approach, bring someone home and hear about it later. Connect a second cloud cave by a discoverable shortcut with a puzzle, a secret and a reason to return. Make each squall teach something different. Check flight controls, terrain clearance, companion placement and recovery at every entry, failure and reload. Keep the storm a weather event.
@@ -120,7 +120,7 @@ This brings one integration check forward from [the whole-game review](#across-t
 | 1.102 | [Every Errand Matters](archive/releases/1.102.md) · [The fifth slip](gallery/errands.md). Individual story readings, a caravan and work on both boards. |
 | 1.103 | [What Remains](archive/releases/1.103.md) · [My road](gallery/myroad.md). A return after breakfast, five illustrated memories and a friend in the back yard. |
 | 1.104 | [Steel and Sorcery](archive/releases/1.104.md) · [Three fights](gallery/steel.md). Read the swing, step clear of both sparks and leave the Crypt with the reward. |
-| 1.105 | Treasures Worth Finding. Equipment, magic, loot and the long road to mastery. |
+| 1.105 | [Treasures Worth Finding](archive/releases/1.105.md) · [Number Nine](gallery/number-nine.md). Take a kitchen trick out on the road. See what you can still learn past level 100. |
 | 1.106 | A Life Well Lived. Professions, economic choices and a home worth coming back to. |
 | 1.107 | The Engineer’s Review. Revisit rendering, simulation, loading, sound and memory with the finished scenes. |
 | 1.108 | Storage, recovery, compatibility, build integrity and maintenance. |
