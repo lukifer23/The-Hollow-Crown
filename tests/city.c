@@ -496,7 +496,103 @@ static void ledgers(void) {
     }
     puts("PASS three slips with an answer in them");
 }
+// The street and the files are optional readings. Neither is required to
+// deliver the letter. Neither can give it away before it changes hands.
+static void beforeTheStamp(void) {
+    for (int read = 0; read < 2; read++) {
+        Save p = caller;
+        p.city |= MET_POSY;
+        stand(p);
+        if (read)
+            assert(strstr(cityVisit(&t, CITY_CLOCK), "five to midnight"));
+        const char *bun = cityVisit(&t, BETTANY);
+        assert(strstr(bun, "lean on the pipe") && strstr(bun, "dough") && !strstr(bun, "nearly six"));
+        assert(!!strstr(bun, "midnight") == read && !(t.p.city & MET_BETTANY));
+        assert(strstr(cityVisit(&t, WARM_PIPE), "a hammer"));
+        assert(strstr(cityVisit(&t, BETTANY), "IN the oven"));
+        p = t.p;
+        p.area = LONG_HALL;
+        p.z = -14;
+        p.city |= ENTERED_HALL;
+        assert(valid(&p));
+        stand(p);
+        if (read)
+            assert(strstr(cityVisit(&t, LETTER_HOLES), "none of them opened"));
+        assert(strstr(cityVisit(&t, QUILL), "HE WILL SEND WORD") && !(t.p.city & GAVE_LETTER));
+        p = t.p;
+        stand(p);
+        const char *hand = cityVisit(&t, QUILL);
+        assert(strstr(hand, "Please could you stop. It is asleep, and it hurts.") && strlen(hand) < 158);
+        assert(!!strstr(hand, "pass the rack") == read && t.p.city == (p.city | GAVE_LETTER));
+        assert(valid(&t.p));
+        p = t.p;
+        stand(p);
+        assert(!strstr(cityVisit(&t, QUILL), "giving it to ME") && t.p.city == p.city);
+        assert(strstr(cityVisit(&t, VOICE_HORN), "send word"));
+        assert(strstr(cityVisit(&t, VOICE_HORN), "drill in Emberfall"));
+        assert((t.p.city & SAME_COUGH) && valid(&t.p));
+    }
+    puts("PASS Bettany by the dough and letter forty-two delivered once, with or without the clock and rack");
+}
+// Both the crack and the climb are available as soon as the song ends.
+// Follow the letter when neither return visit happens on the way out.
+static void theLongWay(void) {
+    Save p = caller;
+    p.area = PILLOW;
+    p.z = -6;
+    p.city = p.coast = 0;
+    p.ember &= ~TOLD_ONDRA;
+    p.deep &= ~TOLD_NOD;
+    assert(valid(&p) && !completed(&p, Q_DEEP) && !completed(&p, Q_EMBER));
+    stand(p);
+    assert(!deepVisit(&t, SEA_CRACK) && t.p.area == GLASS_COAST && t.save && valid(&t.p));
+    assert(t.notice && strstr(t.msg, "Nod") && strstr(t.msg, "letter"));
+    assert(!completed(&t.p, Q_DEEP) && !canWear(&t.p, NIGHTCOAT));
+    stand(t.p);
+    assert(!coastVisit(&t, COAST_OUT) && !deepVisit(&t, SEA_CRACK));
+    assert(!strstr(t.msg, "letter") && !completed(&t.p, Q_DEEP));
+
+    for (int when = 0; when < 3; when++) {
+        p = caller;
+        p.deep &= ~TOLD_NOD;
+        p.area = GLASS_COAST;
+        p.z = -18;
+        p.city = 0;
+        assert(valid(&p));
+        assert(strstr(cityChapter(&p)->story, "rope"));
+        p.area = LONG_HALL;
+        p.z = -14;
+        p.city = ENTERED_CITY | MET_POSY | FELT_PIPE | MET_BETTANY | ENTERED_HALL | MET_QUILL;
+        assert(valid(&p));
+        if (when) {
+            stand(p);
+            assert(strstr(cityVisit(&t, QUILL), "Please could you stop"));
+            p = t.p;
+            assert((p.city & GAVE_LETTER) && !completed(&p, Q_DEEP));
+        }
+        if (when == 2) {
+            p.city = CITY_BITS;
+            p.table = ASKED_CHAIRS;
+        }
+        p.area = UNDERDEEP;
+        p.z = -14;
+        assert(valid(&p));
+        stand(p);
+        const char *line = deepVisit(&t, NOD);
+        assert(strlen(line) < 158 && strstr(line, "nightcoat") && strstr(line, "night light"));
+        assert(!!strstr(line, "Quill") == !!when);
+        assert(!!strstr(line, "rope") == !when);
+        assert(t.p.xp == p.xp + 100 && canWear(&t.p, NIGHTCOAT) && t.p.city == p.city && valid(&t.p));
+        stand(t.p);
+        assert(!strstr(deepVisit(&t, NOD), "nightcoat") && t.p.xp == p.xp + 100);
+        assert(!!strstr(deepChapter(&t.p)->story, "in my pocket") == !when);
+        assert(!!strstr(deepChapter(&t.p)->story, "Quill") == !!when);
+    }
+    puts("PASS first climb without the nightcoat, late visits before and after the letter and invitation");
+}
 void cityChecks(void) {
+    beforeTheStamp();
+    theLongWay();
     rings();
     records();
     guidance();

@@ -20,6 +20,8 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.100 · The Crown and Its Kingdom.** What if you take the rope before collecting your coat? Someone has a plan and a bit of blue wool. At the last meeting you can ask to hear the count again. [Spoilers and both films](docs/gallery/by-hand.md) · [What changed](docs/archive/releases/1.100.md)
+
 **1.99 · A World Without You.** Who put a sock on the bakery bell? Ask Twill. Then visit Brim at dusk and count the spoons. At Owlhold, give Brock a hand with the soup cart or stand the night watch with Dot. [Pictures and both shifts](docs/gallery/neighbors.md) · [What changed](docs/archive/releases/1.99.md)
 
 **1.98 · The Streets of Avarra.** Someone bought Brim a bench. Three gulls are still discussing who gets to sit on it. Look up for the buns, down for the newts and over the teapot for a path across the clouds. [Two short films and pictures](docs/gallery/streets.md) · [What changed](docs/archive/releases/1.98.md)

@@ -105,11 +105,16 @@ static const Chapter finished = {
     {0, -1, "The sleeper   /   Turned over"},
     "Letter forty-two is in my pocket. Nod says don't post it, because they come back. Somebody has to carry it.",
     "The lake's awake and everybody's pleased, quietly. There's a new crack in the Pillow that smells of the sea."};
+static const Chapter inQuillsHand = {
+    0,
+    {0, -1, "The sleeper   /   Turned over"},
+    "I put letter forty-two in Quill's hand. They read it out loud. This one never got a stamp.",
+    "Nod lives by the way out of Hushwater. The letter rack is past the lake."};
 const Chapter *deepChapter(const Save *p) {
     for (int i = 0; i < COUNT(walk); i++)
         if (!(p->deep & walk[i].done))
             return &walk[i].page;
-    return &finished;
+    return p->city & GAVE_LETTER ? &inQuillsHand : &finished;
 }
 const Task *deepTask(const Save *p, int quest) {
     static const Task back = {0, UNLIT_OUT, "Back to Hushwater"};
@@ -349,8 +354,14 @@ static const char *askNod(Game *g) {
         gainExperience(p, 100);
         p->deep |= TOLD_NOD;
         earnedOutfit(g, NIGHTCOAT);
-        return learn(g, TOLD_NOD, TRUE_NOTE,
-                     "It slept! Here, a nightcoat, a night light, and letter forty-two. Don't post it. They come back. Carry it, and put it in somebody's hand.");
+        const char *gift = "It slept! Here, a nightcoat, a night light, and letter forty-two. Don't post it. They come back. Carry it, and put it in somebody's hand.";
+        if (p->table & (unsigned)MET_GUEST << LAMP_SEAT)
+            gift = "I took forty-one letters and a cushion to the square. And left your nightcoat and your night light here, right by the door. Both of them!";
+        else if (p->city & GAVE_LETTER)
+            gift = "Quill read it? Out loud? Oh. Wait till I tell Tuck. Here's your nightcoat and your night light. I kept them by the door.";
+        else if (p->coast & ENTERED_COAST)
+            gift = "You found letter forty-two on the rope? Good. By hand, mind. Here's your nightcoat and your night light. I can't tie everything to a rope.";
+        return learn(g, TOLD_NOD, TRUE_NOTE, gift);
     }
     const char *lamp = lampWords(g, NOD);
     if (lamp)
@@ -463,7 +474,9 @@ const char *deepVisit(Game *g, int site) {
         return NULL;
     case LETTER_RACK:
         if (p->table & RANG_HOME)
-            return "Four coats, where the letter rack was. And letter forty-two in a frame, with its answer next to it. The answer starts with 'sorry'.";
+            return p->table & SHARED_DAWN
+                       ? "Four coats. Letter forty-two in a frame. 'I'm sorry. I'll bring the spring plans down myself. Quill.' In pencil below, 'Slippers, please.'"
+                       : "Four coats. Letter forty-two in a frame. 'I'm sorry. Did all the light get home? Quill.' In pencil below, 'Yes. You should see the lake.'";
         if (!(k & MET_NOD))
             return "A rack of letters, tied in blue wool. It seems polite to say hello to somebody first.";
         if (k & READ_LETTERS)

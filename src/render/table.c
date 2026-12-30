@@ -201,8 +201,18 @@ static void smallChair(V at, float face, bool coat) {
     }
     for (int i = 0; i < 2; i++)
         part(&q, (V){-.22f, .62f + .22f * i, -.28f}, (V){.22f, .62f + .22f * i, -.28f}, .05f, .05f, 5, wood);
-    if (coat) // Folded over the back, where he left it
+    if (coat) { // Folded over the back, where he left it
         part(&q, (V){-.2f, .84f, -.31f}, (V){.2f, .84f, -.31f}, .1f, .1f, 6, 0x5f6fa0);
+        for (int i = 0; i < 4; i++) {
+            float x = .095f * (i - 1.5f);
+            part(&q, (V){x, .86f, -.26f}, (V){x, .55f, -.18f}, .085f, .075f, 6, i % 2 ? 0x687db6 : 0x6275a6);
+        }
+        part(&q, (V){-.18f, .54f, -.13f}, (V){.18f, .54f, -.13f}, .028f, .028f, 5, 0xffcf77);
+    }
+}
+static float rising(float t) {
+    t = clamp(t, 0, 1);
+    return t * t * (3 - 2 * t);
 }
 // Old sunshine, in the shape of somebody who has been sitting still too long.
 static void hollowKing(const Game *g, V at, float face, float t) {
@@ -210,18 +220,21 @@ static void hollowKing(const Game *g, V at, float face, float t) {
     float breath = .02f * sinf(t * 1.3f), up = k & ANSWERED << 2 ? 1 : k & ANSWERED << 1 ? .66f : k & ANSWERED ? .33f : 0;
     bool going = k & KING_UP;
     float leave = going ? clamp(g->speaking / 260.f, 0, 1) : 0; // Up, and then only sunshine
-    Stand q = {{at.x, .12f + (going ? .55f + .5f * leave : 0), at.z}, sinf(face), cosf(face), 1.12f, 1};
+    float rise = rising(leave * 3), step = rising((leave - .16f) * 2.4f);
+    float glint = rising((leave - .7f) / .3f);
+    at.x -= .83f * step;
+    at.z -= .18f * rise + .18f * step;
+    Stand q = {{at.x, .12f + .5f * rise + .82f * glint, at.z}, sinf(face), cosf(face), 1.12f * (1 - glint), 1};
     Color light = blend(0xffd070, 0xfff0b8, up), pale = blend(0xffe49a, 0xfffdf0, up);
     float bow = .22f * (1 - up);
     int first = nv;
     part(&q, (V){0, .3f, 0}, (V){0, .86f + breath, .02f}, .3f, .27f, 9, light);
     part(&q, (V){0, .84f + breath, .02f}, (V){0, 1.04f + breath, .04f + bow * .3f}, .29f, .12f, 9, light);
-    if (going)
-        part(&q, (V){0, .4f, 0}, (V){0, -.62f, 0}, .28f, .42f * (1 - .8f * leave), 9, shade(light, .92f));
-    else {
-        part(&q, (V){0, .4f, .1f}, (V){0, .36f, .52f}, .26f, .2f, 8, light); // His lap, and a blanket of evening
-        part(&q, (V){0, .36f, .5f}, (V){0, -.08f, .6f}, .22f, .3f, 8, shade(light, .86f));
-    }
+    // His lap and a blanket of evening. Keep the hem on the floor
+    // until he's standing.
+    V knee = {0, .36f - .46f * rise, .52f * (1 - rise)};
+    part(&q, (V){0, .4f, .1f * (1 - rise)}, knee, .26f, .2f + .13f * rise, 8, light);
+    part(&q, knee, (V){0, -.08f - .45f * rise, .6f * (1 - rise)}, .22f + .11f * rise, .3f + .12f * rise, 8, shade(light, .86f));
     V head = {0, 1.2f + breath - bow * .3f, .06f + bow};
     part(&q, (V){0, head.y - .16f, head.z - .03f}, (V){0, head.y + .06f, head.z}, .13f, .18f, 9, pale);
     part(&q, (V){0, head.y + .06f, head.z}, (V){0, head.y + .2f, head.z - .02f}, .18f, .09f, 9, pale);
@@ -268,12 +281,8 @@ void roundScene(const Game *g) {
             glowPool(ROUND_ROOM, last.x, last.z, 3.4f + .1f * sinf(t * 1.3f), 190, MORNING);
         } else {
             glowPool(ROUND_ROOM, last.x, last.z, 1.8f, 120, MORNING);
-            if (g->page == TALK && g->dialog == SIXTH_PLACE && !(k & (HEARD_SHARED | ENTERED_STORE)) && g->speaking < 260) {
-                V up = placeAt(5, 2.9f, NULL);
-                up.x -= .75f;
-                up.z -= .5f;
-                hollowKing(g, up, face, t);
-            }
+            if (g->page == TALK && g->dialog == SIXTH_PLACE && g->kingRising && g->speaking < 260)
+                hollowKing(g, last, face, t);
             motes((V){last.x, .5f, last.z}, .6f, 5, 10, t);
         }
     } else if (everybody)
@@ -840,9 +849,33 @@ void townRope(const Game *g) {
     aglow(first);
 }
 
+static void quillsCount(void) {
+    panel(30, 20, 580, 440);
+    icon(54, 36, 33, I_SUN, GOLD);
+    label(101, 34, 1, GOLD, "Quill's count");
+    label(56, 86, 0, CREAM, "Three each. You have the last vote.");
+    for (int side = 0; side < 2; side++) {
+        int y = 126 + 144 * side;
+        label(56, y, 0, TEAL, "%s", side ? "Give it back" : "Share the light");
+        rect(55, y + 26, 530, 1, TEAL, 140);
+        for (int i = 0; i < TABLE_VOTES; i++) {
+            const DawnVote *v = &dawnVotes[i];
+            if (v->share != (side == 0))
+                continue;
+            y += 33;
+            label(58, y, 0, GOLD, "%s", v->name);
+            label(182, y, 0, CREAM, "%s", v->note);
+        }
+    }
+    label(-320, 418, 0, GOLD, "B   Back to the wheel");
+}
 void dawnPanel(const Game *g) {
     bool back = g->row;
     rect(0, 0, 640, 480, INK, 120);
+    if (g->dawnVotes) {
+        quillsCount();
+        return;
+    }
     panel(35, 56, 570, 374);
     icon(56, 74, 33, I_SUN, GOLD);
     label(103, 72, 1, GOLD, "%s", back ? "The Returned Hours" : "The Shared Dawn");
@@ -855,13 +888,13 @@ void dawnPanel(const Game *g) {
         paragraph(back ? "King's Rest will have real winters. The first one will be hard. They'll need stoves, and jumpers, and friends."
                        : "Every road has to be kept open, every winter, by all of you. And nobody can ever miss the spring meeting.",
                   61, 272, 510, TEAL);
-        label(-320, 384, 0, GOLD, "A   I've thought about it      B   Not yet");
+        label(-320, 384, 0, GOLD, "A  Think it over    X  Votes    B  Not yet");
         return;
     }
     paragraph("Both are kind. Both are hard work. You can't turn it back afterwards, and nobody at the table will be cross with you.", 61, 134, 510, CREAM);
     paragraph(back ? "Give all of it back?" : "Share it, every winter?", 61, 262, 510, GOLD);
     paragraph("You can go and ask everybody again first. There's no hurry at all.", 61, 304, 510, TEAL);
-    label(-320, 384, 0, GOLD, "A   Turn the wheel      B   Go back");
+    label(-320, 384, 0, GOLD, "A  Turn the wheel    X  Votes    B  Back");
 }
 void finalePanel(const Game *g) {
     int count, row = g->row;

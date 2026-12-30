@@ -112,11 +112,16 @@ static const Chapter finished = {
     {0, -1, "The mountain   /   Sleeping soundly"},
     "The forge hasn't gone out once. Ondra made five good hinges and one small stool from that tooth. There's always one extra. Nobody remembers why.",
     "Emberfall likes visitors. The spring is warm, and Shale's seam has a new bit of sky glass every morning."};
+static const Chapter aVisitor = {
+    0,
+    {0, -1, "The mountain   /   Sleeping soundly"},
+    "Five hinges and a small stool from a piece of the palace drill. The stool is mine. The extra hook in Emberfall was for a visitor's coat.",
+    "Emberfall likes visitors. The spring is warm, and Shale's seam has a new bit of sky glass every morning."};
 const Chapter *emberChapter(const Save *p) {
     for (int i = 0; i < COUNT(walk); i++)
         if (!(p->ember & walk[i].done))
             return &walk[i].page;
-    return &finished;
+    return p->table & RANG_HOME ? &aVisitor : &finished;
 }
 const Task *emberTask(const Save *p, int quest) {
     static const Task gate = {0, EMBER_GATE, "The warm crack in the Spine"};
@@ -331,7 +336,9 @@ static const char *askOndra(Game *g) {
         p->ember |= TOLD_ONDRA;
         earnedOutfit(g, SMITH_APRON);
         return learn(g, TOLD_ONDRA, TRUE_NOTE,
-                     "That's good iron! Five hinges and a stool. We always make one extra. Nobody remembers why. The stool's yours, and the apron. You earned the burn marks.");
+                     p->table & RANG_HOME
+                         ? "Brass outside. Good iron inside! Five hinges and one extra stool. Take it home. For a visitor. Here, my second-best apron. The jam comes out."
+                         : "Brass outside. Good iron inside! Five hinges and a stool. We always make one extra. Nobody remembers why. Take the stool and my second-best apron.");
     }
     const char *lamp = lampWords(g, ONDRA);
     if (lamp)

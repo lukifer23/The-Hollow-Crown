@@ -226,6 +226,25 @@ bool portraitCamera(const Game *g) {
         return true;
     }
     if (g->page == TALK && g->p.area == ROUND_ROOM && (g->dialog == SIXTH_PLACE || g->dialog == QUILL_STAND || g->dialog == BETTANY_STAND || (g->dialog >= PLACE_SEAT && g->dialog < PLACE_SEAT + FIRES))) {
+        if (g->dialog == SIXTH_PLACE && (g->p.table & KING_UP)) {
+            // Leave headroom as he rises. On a later visit the chair
+            // itself has to fit above the dialogue panel.
+            if (g->kingRising) {
+                // Follow the step, then wait for his face to dissolve
+                // before tilting down to the blue fold on the chair.
+                float turn = clamp((g->speaking - 20.f) / 134.f, 0, 1);
+                turn *= turn * (3 - 2 * turn);
+                eye = (V){0, 2.28f, -.47f};
+                yaw = PI - .305f * (1 - turn);
+                float coat = clamp((g->speaking - 194.f) / 108.f, 0, 1);
+                pitch = .538f - .108f * turn + .37f * coat * coat * (3 - 2 * coat);
+            } else {
+                eye = (V){-.96f, 1.97f, -1.6f};
+                yaw = atan2f(.96f, -.76f);
+                pitch = 1.06f;
+            }
+            return true;
+        }
         // From across the table, at whoever is talking
         const Site *s = sites + g->dialog;
         bool standing = g->dialog == QUILL_STAND || g->dialog == BETTANY_STAND;

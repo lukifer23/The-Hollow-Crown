@@ -2,6 +2,12 @@
 
 See [the second survey](chapters.md) for changes to story stages, branches, timing, remaining gaps and who follows them.
 
+## Reading the meeting
+
+[1.100 readings](../../benchmarks/desktop/1.100-ledger.json.gz) · [Menu and sound](../../benchmarks/desktop/1.100-sound.json.gz) · [Two outcomes](../gallery/by-hand.md)
+
+Start with [By Hand](../../tests/table.c) and Meeting. A recording can miss an optional line, and the same heading can cover several speakers. The journal depends on delivery as well as departure. Check it before and after calling on Quill and when coming back to Nod. The count reuses the six votes. Its open and confirm flags, like the gesture of rising, are transient. Test the next interaction after closing the page.
+
 ## Working hours
 
 [1.99 survey](../../benchmarks/desktop/1.99-ledger.json.gz) · [Counter and cart comparisons](../gallery/neighbors.md)

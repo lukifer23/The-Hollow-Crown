@@ -64,6 +64,54 @@ static void closeRoom(void) {
     press(B);
     assert(g.page == PLAY);
 }
+static void seeBothNooks(const char *name) {
+    go(-1.96f, -2.41f);
+    pauseSteps(130);
+    viewSwitch();
+    look(-5.66f, -2.41f, .18f);
+    mark(name);
+    viewSwitch();
+    go(0, -1.875f);
+}
+// These are gifts earned long before the deed, not purchases at a loom.
+void lateCottage(void) {
+    assert(!(g.p.flags & (HEARD | PAID | DEED)));
+    track(Q_BELL);
+    for (int i = 0; i < 10 && g.p.area != FIELD; i++) {
+        int site = goal(&g)->site;
+        task(site);
+    }
+    assert(g.p.area == FIELD);
+    seek(KEEPER, NULL);
+    press(A);
+    assert(g.page == TALK && g.dialog == KEEPER && (g.p.flags & HEARD));
+    mark("orrinAfterDawn");
+    press(A);
+    task(TRACK);
+    go(2, 40);
+    fight(ROAD_HOUND);
+    bellNest();
+    for (int i = 0; i < 3 && !(g.p.flags & PAID); i++)
+        task(KEEPER);
+    assert(g.p.flags & PAID);
+    task(COTTAGE);
+    assert((g.p.flags & DEED) && knownDesign(&g.p, EXTRA_STOOL) && knownDesign(&g.p, NIGHT_LIGHT));
+    assert(onDisplay(&g.p, BAY_FIRST) == SEED_CHEST && onDisplay(&g.p, BAY_FIRST + 1) == READING_CHAIR);
+    seeBothNooks("firstNooks");
+    int money = g.p.gold;
+    loom();
+    spot(BAY_FIRST);
+    selectItem(NIGHT_LIGHT);
+    placeItem(NIGHT_LIGHT);
+    spot(BAY_FIRST + 1);
+    selectItem(EXTRA_STOOL);
+    placeItem(EXTRA_STOOL);
+    closeRoom();
+    resumeTrip();
+    assert(g.p.gold == money && onDisplay(&g.p, BAY_FIRST) == NIGHT_LIGHT && onDisplay(&g.p, BAY_FIRST + 1) == EXTRA_STOOL);
+    assert(g.p.room.item[SEED_CHEST] == PUT_AWAY && g.p.room.item[READING_CHAIR] == PUT_AWAY);
+    seeBothNooks("giftsAtHome");
+}
 static void letSleep(int id) {
     press(SELECT);
     press(LEFT);

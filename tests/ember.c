@@ -121,8 +121,7 @@ static void takeLead(void) {
         press(B);
     assert(g.page == PLAY && g.p.tracked == Q_EMBER && !g.p.ember);
 }
-void emberWalk(void) {
-    int xp = g.p.xp;
+void mendMountain(void) {
     takeLead();
     warmDoor();
     // The lift is asleep, and nobody minds you asking.
@@ -168,8 +167,13 @@ void emberWalk(void) {
     pullTooth("slowPull");
     hears(DRILL_TOOTH, "plaster", NULL);
     hears(SHALE, g.p.choir & BELL_CHOSEN ? "bell" : "In. Out.", NULL);
+}
+void emberWalk(void) {
+    int xp = g.p.xp;
+    mendMountain();
     travelTo(ONDRA);
-    signSays(ONDRA, "Nobody remembers why", "extraStool");
+    signSays(ONDRA, "Brass outside. Good iron inside! Five hinges and a stool. We always make one extra. Nobody remembers why",
+             "extraStool");
     wearReward(SMITH_APRON, "apronFront", "apronBack");
     resumeTrip();
     assert(completed(&g.p, Q_EMBER) && g.p.xp == xp + 100 && canWear(&g.p, SMITH_APRON) && valid(&g.p));

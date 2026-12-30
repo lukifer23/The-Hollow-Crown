@@ -614,6 +614,13 @@ bool verifyRun(const Game *g, const char *name) {
                s.table == (TABLE_BITS & ~RETURNED_HOURS) && completed(&s, Q_MEETING) && canWear(&s, DAWN_COAT) && s.outfit == DAWN_COAT &&
                stock(&s, SKY_GLASS) == stock(p, SKY_GLASS) && research(&s, LEAF_WINTER) == FIELD_NOTE &&
                research(&s, LEAF_SWIFT) == FIELD_NOTE && s.city == p->city && valid(p);
+    if (!strcmp(name, "byhand")) // Two visits left until after the bell
+        return s.area == HOME && s.xp == p->xp && s.gold == p->gold && s.table == p->table && (s.table & RETURNED_HOURS) &&
+               (s.flags & DEED) && onDisplay(&s, BAY_FIRST) == NIGHT_LIGHT && onDisplay(&s, BAY_FIRST + 1) == EXTRA_STOOL &&
+               s.room.item[SEED_CHEST] == PUT_AWAY && s.room.item[READING_CHAIR] == PUT_AWAY &&
+               s.ember == p->ember && s.deep == p->deep && s.coast == p->coast && s.city == p->city && (s.city & GAVE_LETTER) &&
+               completed(&s, Q_MEETING) && completed(&s, Q_DEEP) && completed(&s, Q_EMBER) && canWear(&s, DAWN_COAT) &&
+               canWear(&s, NIGHTCOAT) && canWear(&s, SMITH_APRON) && knownDesign(&s, NIGHT_LIGHT) && knownDesign(&s, EXTRA_STOOL) && valid(p);
     if (!strcmp(name, "kingsrest")) // From a second bathtub to a seat on a bucket
         return s.area == KINGS_REST && s.weapon == SWORD && s.gold == p->gold && s.xp == p->xp && s.city == p->city &&
                s.city == CITY_BITS && completed(&s, Q_CITY) && canWear(&s, LAMP_CAPE) && s.outfit == LAMP_CAPE &&

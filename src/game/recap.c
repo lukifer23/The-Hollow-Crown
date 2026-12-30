@@ -1353,8 +1353,10 @@ static StoryCard warmWalls(const Save *p) {
                       "out. Ondra says it happens whenever the mountain winces.",
                       "Can a mountain wince?"};
     if (p->ember & TOLD_ONDRA) {
-        card.memory = "Ondra made five hinges and one small stool out of the tooth. They always make one extra in "
-                      "Emberfall. Nobody remembers why. I've got it at home now.";
+        card.memory = p->table & RANG_HOME
+                          ? "Five hinges and a little stool, all from one tooth of the palace drill. I can put the stool in my cottage. Ondra took a much heavier one to King's Rest."
+                          : "Ondra made five hinges and one small stool out of the tooth. They always make one extra in "
+                            "Emberfall. Nobody remembers why. I can put it in my cottage.";
         card.question = p->table & RANG_HOME ? "The sixth hook was for a visitor's coat. Whose coat is on it today?"
                                              : "Who was the sixth hook for?";
     } else if (p->ember & LIT_FORGE) {
@@ -1402,7 +1404,8 @@ static StoryCard townOfWhispers(const Save *p) {
         card.memory = "The palace took the light out of the rock and the sleeper rolled. Hushwater wrote to say please "
                       "stop. Forty-one times. Every letter came back. 'He will send word.'";
         card.question = p->city & GAVE_LETTER ? "I carried letter forty-two myself. What will Nod write next?"
-                                              : "Who will carry letter forty-two?";
+                        : (p->deep & TOLD_NOD) || (p->coast & ENTERED_COAST) ? "Who can I give letter forty-two to?"
+                                                                             : "Who will carry letter forty-two?";
     } else if (p->deep & LIT_LAKE) {
         card.memory = "The lake went dark when the palace took its light. We woke it up, one nudge at a time. Nod is "
                       "sixty-four and had never seen it blue.";
@@ -1513,7 +1516,11 @@ static StoryCard fiveChairs(const Save *p) {
     StoryCard card = {TABLE_PLATE, Q_MEETING, "Five chairs, and one more",
                       "They all came. Every one of them had carried a chair. The table is older than the palace, and there's a small place left over.",
                       "Whose is the small place?"};
-    if (p->table & SIXTH_SET)
+    if (p->table & KING_UP) {
+        card.title = "The hollow crown";
+        card.memory = "Five people round a table. One small place left for next year. I used to think a crown had to fit on one head.";
+        card.question = p->table & DAWN_CAME ? "Who will be here next spring?" : "Who gets the light?";
+    } else if (p->table & SIXTH_SET)
         card.question = "Who has come to sit in the small chair?";
     return card;
 }

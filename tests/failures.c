@@ -160,6 +160,61 @@ static void stoveWrites(const CardIssue expected[]) {
     puts("PASS Pocket Stove costs, meals and practice through publication failure and retry");
 }
 
+// The vote happens once. Checking the tally is free, including after
+// cancelling the first confirmation. Recovery may see either side of a
+// directory sync failure, never the other vote or a second morning.
+static void wheelWrites(const CardIssue expected[]) {
+    static Game t;
+    Save before = {.hp = 100, .area = SUN_STORE, .z = -6, .gold = 60, .flags = ARMED, .weapon = SWORD,
+                   .ember = EMBER_BITS & ~SEAM_TODAY, .deep = DEEP_BITS, .coast = COAST_BITS, .city = CITY_BITS,
+                   .table = SHARED_DAWN - 1, .clock = 340 * MINUTE_TICKS, .sunrises = 11};
+    int cases = 0;
+    assert(valid(&before));
+    for (int wheel = 0; wheel < 2; ++wheel) {
+        for (int i = FULL; i <= DIRECTORY_SYNC; ++i) {
+            assert(writeSave(2, &before));
+            init(&t);
+            t.slot = 2;
+            resume(&t, before);
+            t.page = PLAY;
+            assert(!tableVisit(&t, SHARED_WHEEL + wheel));
+            dawnInput(&t, A);
+            dawnInput(&t, X);
+            dawnInput(&t, B);
+            dawnInput(&t, A);
+            assert(!t.save && t.dawnSure && t.p.table == before.table);
+            dawnInput(&t, A);
+            Save after = safeProfile(&t);
+            assert(valid(&after) && t.save == 1 && after.sunrises == before.sunrises + 1);
+            assert(after.table == (before.table | (wheel ? RETURNED_HOURS : SHARED_DAWN)));
+            failure = i;
+            finishSave(&t);
+            failure = OK;
+            assert(!t.saved && t.card == (i == DIRECTORY_SYNC ? CARD_IO : expected[i]));
+            Save saved;
+            assert(load(2, &saved) == SLOT_READY);
+            const Save *visible = (i == DIRECTORY_SYNC && saved.table == after.table) ? &after : &before;
+            assert(saved.table == visible->table && saved.sunrises == visible->sunrises && saved.clock == visible->clock);
+            assert(t.page == PAUSE && t.row == 3 && !t.save);
+            step(&t, (Cmd){.hit = A});
+            assert(t.page == PAUSE && t.save == 3);
+            finishSave(&t);
+            assert(t.saved && t.card == CARD_OK && load(2, &saved) == SLOT_READY);
+            assert(saved.table == after.table && saved.sunrises == after.sunrises && saved.clock == after.clock);
+            assert(saved.gold == after.gold && saved.xp == after.xp && saved.city == before.city && saved.deep == before.deep);
+            step(&t, (Cmd){.hit = B});
+            assert(t.page == PLAY && !t.save);
+            assert(tableVisit(&t, SHARED_WHEEL + !wheel) && t.page == PLAY && !t.save);
+            resume(&t, saved);
+            t.page = PLAY;
+            assert(tableVisit(&t, SHARED_WHEEL + wheel) && t.page == PLAY && !t.save);
+            assert(t.p.sunrises == after.sunrises && t.p.table == after.table);
+            ++cases;
+        }
+    }
+    printf("PASS both votes and a single morning through %d interrupted writes and retries\n", cases);
+}
+
 static void kitchenWrites(const CardIssue expected[]) {
     static Game cook;
     for (int op = 0; op < 4; op++) {
@@ -3412,6 +3467,7 @@ int main(int argc, char **argv) {
     puts("PASS read-only and full start, remount on write, directory sync, protected and rejected "
          "data, late retry");
     noticeWrites(expected);
+    wheelWrites(expected);
     kitchenWrites(expected);
     stoveWrites(expected);
     cottageWrites(expected);

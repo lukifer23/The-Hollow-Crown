@@ -54,6 +54,9 @@ static const Task sail = {0, CITY_RAFT, "Take the big raft"};
 static const Chapter begin = {1, {0, CITY_RAFT, "Take the big raft"},
                               "Letter forty-two is still in my pocket. Uncle Boom has found another bathtub, and that makes it a big raft.",
                               "The big raft is on the Glass Coast, by the water, near the big shell. It wants the tide in."};
+static const Chapter knot = {1, {0, CITY_RAFT, "Take the big raft"},
+                             "Tied to the climbing rope in blue wool, letter forty-two. 'By hand, please. Nod.' Uncle Boom's raft is ready.",
+                             "The big raft is on the Glass Coast, by the water, near the big shell. It wants the tide in."};
 static const Chapter hello = {1, {0, POSY, "Say hello to the lamplighter"},
                               "It's evening here all day long. There's a lid on the sky. One window is lit, and somebody is standing under it.",
                               "The lamplighter is just past the quay, on the left."};
@@ -71,7 +74,7 @@ static const Chapter clerk = {1, {0, QUILL, "Talk to the clerk"},
                               "The clerk's desk is on the left-hand side of the hall."};
 static const Chapter give = {1, {0, QUILL, "Give Quill the letter"},
                              "Quill has the stamp. HE WILL SEND WORD. They've been waiting for him to send it since they were nineteen.",
-                             "Nod said to put letter forty-two in somebody's hand. Quill has two."};
+                             "Nod wants letter forty-two put in somebody's hand. Quill has two."};
 static const Chapter listen = {1, {0, VOICE_HORN, "Listen to the voice"},
                                "Nobody had ever handed Quill a letter before. They read it out loud, all of it, and then they had to polish their glasses.",
                                "The voice comes from a horn at the far end of the hall, by the curtain."};
@@ -97,8 +100,9 @@ static const Chapter finished = {
     "The pipes are still warm, for now. What happens next is something everybody has to talk about."};
 const Chapter *cityChapter(const Save *p) {
     unsigned k = p->city;
-    return !(k & ENTERED_CITY) ? &begin
-           : !(k & MET_POSY)     ? &hello
+    if (!(k & ENTERED_CITY))
+        return (p->coast & ENTERED_COAST) && !(p->deep & TOLD_NOD) ? &knot : &begin;
+    return !(k & MET_POSY)     ? &hello
            : !(k & FELT_PIPE)    ? &pipe
            : !(k & MET_BETTANY)  ? &baker
            : !(k & ENTERED_HALL) ? &door
@@ -192,7 +196,9 @@ static const char *askPosy(Game *g) {
 static const char *askBettany(Game *g) {
     unsigned k = g->p.city;
     if (!(k & FELT_PIPE))
-        return "Buns are up at six. It's always nearly six. Go and have a lean on the pipe, love, you look perished.";
+        return k & READ_CLOCK
+                   ? "Five to midnight? Tell that to my dough. Buns are up at six. Go and have a lean on the pipe, love, you look perished."
+                   : "Buns are up at six. I go by the dough now. Can't go by the clock. Go and have a lean on the pipe, love, you look perished.";
     if (!(k & MET_BETTANY))
         return learn(g, MET_BETTANY, TONE_LOW,
                      "My great-gran's great-gran saw bread freeze IN the oven. People got very ill. He promised it would never happen again. And it hasn't. So mind what you say.");
@@ -210,7 +216,9 @@ static const char *askQuill(Game *g) {
                      "Next! Oh. There really is a next. I'm Quill. Letters come down the chute, I stamp them HE WILL SEND WORD, and up they go. Have you got one?");
     if (!(k & GAVE_LETTER))
         return learn(g, GAVE_LETTER, DEEP_BELL,
-                     "You're giving it to ME? Nobody ever... 'Please could you stop. It is asleep, and it hurts.' Forty-one of these I stamped. I thought HE read them.");
+                     k & READ_HOLES
+                         ? "You pass the rack. 'You're giving it to ME?' Quill reads. 'Please could you stop. It is asleep, and it hurts.' A pause. 'All forty-one?'"
+                         : "You're giving it to ME? Nobody ever... 'Please could you stop. It is asleep, and it hurts.' Forty-one of these I stamped. I thought HE read them.");
     if (!(k & SAME_COUGH))
         return "He's behind the curtain. He talks through the horn. I've never been past my desk. You go. I'll hold your place in the queue.";
     if (!(k & LID_OPEN))
@@ -235,7 +243,9 @@ static const char *voice(Game *g) {
                      "'I will keep you warm, my dears. Every one of you. Only one more hour.' It coughs. 'Then I shall send word.' It sounds so kind, and so tired.");
     if (!(k & SAME_COUGH))
         return learn(g, SAME_COUGH, DEEP_BELL,
-                     "'I will keep you warm, my dears. Every one of you. Only one more hour.' It coughs. The SAME cough. Nobody is talking. It's only going round.");
+                     g->p.ember & READ_DRILL
+                         ? "'I will keep you warm, my dears.' The SAME cough. You heard it at the drill in Emberfall. 'Only one more hour.' Nobody is talking. It's going round."
+                         : "'I will keep you warm, my dears. Every one of you. Only one more hour.' It coughs. The SAME cough. Nobody is talking. It's only going round.");
     return k & SAW_THRONE ? "'...Every one of you. Only one more hour.' Cough. He meant it, once. Nobody ever told it that it could stop."
                           : "'...Only one more hour.' Cough. 'Then I shall send word.' And round again. You could sing along by now.";
 }

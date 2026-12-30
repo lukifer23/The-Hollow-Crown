@@ -1905,6 +1905,8 @@ typedef struct {
     Point stoodAt;
     Seating seating;
     bool dawnSure;             // Asked once. It asks twice.
+    bool dawnVotes;            // Quill's tally. Reading it cancels confirmation.
+    bool kingRising;           // Only the conversation that returned the chair.
     int dawnTurn, bellSwing;   // The light, and then the bell
     unsigned stovesLit;
     float winterCold; // Transient size of the storm and its keeper

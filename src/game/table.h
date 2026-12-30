@@ -36,6 +36,14 @@ enum {
 };
 enum { WINTER_LINE = -12, FIRES = 5, STOVES = 4 };
 enum { RIVER_SEAT, WING_SEAT, GLASS_SEAT, LAMP_SEAT, HAMMER_SEAT };
+
+// The five households and the baker. Quill counts the votes.
+enum { BAKER_VOTE = FIRES, TABLE_VOTES };
+typedef struct {
+    bool share;
+    const char *name, *note, *speech;
+} DawnVote;
+extern const DawnVote dawnVotes[TABLE_VOTES];
 extern const CryptWall winterWalls[];
 extern const int winterWallCount;
 extern const Point tableHeart, sunTanks[FIRES], stoves[STOVES];

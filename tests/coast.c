@@ -55,6 +55,10 @@ static void stepOut(void) {
     }
     use(SEA_CRACK);
     assert(g.p.area == GLASS_COAST && g.p.coast == ENTERED_COAST && g.p.tracked == Q_COAST && valid(&g.p));
+    if (!(g.p.deep & TOLD_NOD)) {
+        assert(g.notice && strstr(g.msg, "letter"));
+        mark("letterOnRope");
+    }
     pauseSteps(20);
 }
 // Wait for the whoosh, then walk.

@@ -141,7 +141,7 @@ static const Chapter warm = {1, {0, SIXTH_PLACE, "Tell him it's warm"},
                              "He asked who will keep them all warm. Everybody at the table put a hand up. I remember what it said on his note.",
                              "'I will get up when it is warm.' It's warm. Somebody ought to tell him."};
 static const Chapter hearTwo[] = {
-    {1, {0, BETTANY_STAND, "Hear Bettany's idea"}, "He got up. He folded his coat, and he said thank you, and then it was only sunshine. There's still all that light downstairs.",
+    {1, {0, BETTANY_STAND, "Hear Bettany's idea"}, "He said thank you. He folded his coat and got up, and then it was only sunshine. There's still all that light downstairs.",
      "Bettany is on the right, with the buns. Hear both ideas before you choose."},
     {1, {0, PLACE_SEAT + LAMP_SEAT, "Hear Nod's idea"}, "Bettany would share it, every winter, for ever. That means every road kept open, and never missing a meeting.",
      "Nod has a yellow lamp on the back of the chair. Hear both ideas before you choose."}};
@@ -360,7 +360,7 @@ static const char *const comes[FIRES] = {
     "Yara has a chair on her back and rope round her middle. 'Rime says I scream. I sing. It's different. Lead on, then!'",
     "Marram is eating a bun. 'There are bits of MY window in that lamp! I've brought a glass chair. Nobody breathe on it.'",
     "Nod whispers. 'You did it. You put it in somebody's hand. I've brought the other forty-one, in case. And a cushion.'",
-    "Ondra puts down an iron stool, and the street shakes. 'I made it this morning. Mind, it's still warm. So. Where do you want me?'"};
+    "Ondra puts down an iron stool, and the street shakes. 'Yours would fit in a bag. Mine won't. Mind, it's still warm. Where do you want me?'"};
 static const char *const badge[FIRES] = {"Sedge   /   A blue river", "Yara   /   A white wing", "Marram   /   A green glass", "Nod   /   A yellow lamp",
                                          "Ondra   /   A red hammer"};
 static const char *seat(Game *g, int i) {
@@ -382,9 +382,9 @@ static const char *seat(Game *g, int i) {
 static const char *speakUp(Game *g, int who) { // 0 to 4 are the seats, then Quill, then Bettany
     static const int knows[] = {LAMP_SEAT, FIRES, WING_SEAT};
     static const char *const say[] = {
-        "'It was somebody's,' says Nod, quite loudly. 'It belonged to somebody asleep, and it hurt.' The light goes very still. 'Oh,' he says. 'Oh, no.'",
-        "'Hushwater did,' says Quill. 'Forty-two times. I stamped forty-one of them. I'm so sorry.' They look at the letters a long while. 'Thank you for telling me.'",
-        "'It comes back every year!' says Yara. 'You put on a jumper. Then it goes!' 'It... goes?' he says. Nobody had ever told him that part."};
+        "'It was somebody's,' says Nod, quite loudly. 'You hurt the sleeper.' The light goes still. 'Oh, no. Nobody ever asked me to stop. I would have.'",
+        "'Hushwater did,' says Quill. 'Forty-two times. I stamped forty-one. I'm so sorry.' The king shivers. 'But if I stop, the winter will come back.'",
+        "'Every year!' says Yara. 'You put on a jumper. Then it goes!' 'It... goes?' he says. 'Who'll keep them warm?' Nod puts a hand up. Then everybody does."};
     static const char *const nudge[][FIRES + 2] = {
         {"'It ran warm past my boat,' says Sedge. 'But I don't know where it came from. Who lives nearest the one asleep?'",
          "'Not from the snow, I can tell you that,' says Yara. 'Try somebody from under the ground.'",
@@ -407,6 +407,21 @@ static const char *speakUp(Game *g, int who) { // 0 to 4 are the seats, then Qui
         return nudge[round][who];
     return learn(g, (unsigned)ANSWERED << round, round == 2 ? TRUE_NOTE : DEEP_BELL, say[round]);
 }
+const DawnVote dawnVotes[TABLE_VOTES] = {
+    [RIVER_SEAT] = {true, "Sedge", "A river is for sharing.",
+                    "'Share it,' says Sedge. 'A river's no good if everybody keeps their own bit.'"},
+    [WING_SEAT] = {true, "Yara", "I'll keep the pass open.",
+                   "'Share it,' says Yara. 'I'll do the pass road. I do it anyway.'"},
+    [GLASS_SEAT] = {false, "Marram", "Sunshine ought to be let out.",
+                    "'Give it back,' says Marram. 'It was sunshine. It ought to be let out.'"},
+    [LAMP_SEAT] = {false, "Nod", "Let the sleeper keep its light.",
+                   "'Give it back. All of it. Then nobody is owed. It costs, too. Real winters here, stoves to build, and the first year will be hard.'"},
+    [HAMMER_SEAT] = {false, "Ondra", "I'll teach them to build stoves.",
+                     "'Give it back,' says Ondra. 'I'll teach them stoves. Good stoves. No splinters.'"},
+    [BAKER_VOTE] = {true, "Bettany", "Warm bread for everyone in winter.",
+                    "'Share it. Everybody warm, every winter. It costs, mind. Every road kept open, for ever, by all of us. And nobody EVER misses the spring meeting.'"},
+};
+
 static const char *bettanySays(Game *g) {
     unsigned k = g->p.table;
     if ((k & KING_WOKE) && !(k & ALL_ANSWERED & ANSWERED << 2))
@@ -414,8 +429,7 @@ static const char *bettanySays(Game *g) {
     if (!(k & KING_UP))
         return "'Is that HIM?' whispers Bettany. 'He looks like my grandad. Somebody ought to go and say hello.'";
     if (!(k & HEARD_SHARED))
-        return learn(g, HEARD_SHARED, CHIME,
-                     "'Share it. Everybody warm, every winter. It costs, mind. Every road kept open, for ever, by all of us. And nobody EVER misses the spring meeting.'");
+        return learn(g, HEARD_SHARED, CHIME, dawnVotes[BAKER_VOTE].speech);
     return "'Mine's the wheel on the left. Sharing's lovely, but it's never finished. That's all I'm saying. Bun?'";
 }
 static const char *quillSays(Game *g) {
@@ -430,11 +444,6 @@ static const char *neighborSays(Game *g, int i) {
     static const char *const waiting[FIRES] = {"'It rocks a bit,' says Sedge, very pleased. 'Just like home.'", "'Best seat in the house,' says Yara. 'I can see who's got the biscuits.'",
                                                "'Nobody lean back,' says Marram.", "'It's nice to be asked,' whispers Nod.",
                                                "'The sixth stool's for a visitor to sit on,' says Ondra. 'And the sixth hook's for a visitor's COAT. All this time!'"};
-    static const char *const votes[FIRES] = {
-        "'Share it,' says Sedge. 'A river's no good if everybody keeps their own bit.'",
-        "'Share it,' says Yara. 'I'll do the pass road. I do it anyway.'",
-        "'Give it back,' says Marram. 'It was sunshine. It ought to be let out.'", "",
-        "'Give it back,' says Ondra. 'I'll teach them stoves. Good stoves. No splinters.'"};
     static const char *const later[FIRES] = {
         "Sedge has left a cushion on the chair. It's shaped like a fish.", "There's a jumper on the back of Yara's chair, for whoever's cold.",
         "Marram's chair has a small sign on it. DO NOT LEAN BACK.", "Nod's chair has a night light under it. It's on.",
@@ -448,12 +457,11 @@ static const char *neighborSays(Game *g, int i) {
     if (!(k & KING_UP))
         return "Everybody has a hand up. Even Nod. Especially Nod.";
     if (i != LAMP_SEAT)
-        return votes[i];
+        return dawnVotes[i].speech;
     if (!(k & HEARD_SHARED))
         return "'Hear Bettany first,' whispers Nod. 'It's harder for them. Then I'll say mine.'";
     if (!(k & HEARD_RETURNED))
-        return learn(g, HEARD_RETURNED, CHIME,
-                     "'Give it back. All of it. Then nobody is owed. It costs, too. Real winters here, stoves to build, and the first year will be hard.'");
+        return learn(g, HEARD_RETURNED, CHIME, dawnVotes[i].speech);
     return "'Mine's the wheel on the right,' whispers Nod. 'I'll still be your friend if it's the other one.'";
 }
 static const char *smallChair(Game *g) {
@@ -462,19 +470,27 @@ static const char *smallChair(Game *g) {
         return "A small place, with nothing worn away at all. FOR WHOEVER LIVES HERE NEXT YEAR. It needs a chair. You know where there is one.";
     if (!(k & SIXTH_SET))
         return learn(g, SIXTH_SET, TONE_LOW,
-                     "You put the small chair down. It fits. And all the gold light in the palace comes quietly down the walls, and sits on it.");
+                     g->p.ledger & KEYSTONE
+                         ? "You put the small chair down. It fits. Five faces shine in your hollow band. The light slips down the walls and sits in the sixth place."
+                         : "You put the small chair down. It fits. And all the gold light in the palace comes quietly down the walls, and sits on it.");
     if (!(k & KING_WOKE))
         return learn(g, KING_WOKE, DEEP_BELL,
                      "'Have I kept them warm?' He's made of old sunshine, and so tired. 'There was plenty. It was only lying in the ground. It wasn't anybody's.'");
     if (!(k & ANSWERED))
         return "'It was only lying in the ground,' he says. 'It wasn't anybody's.' Look round the table. Somebody can tell him.";
+    // The order is the traveler's evidence. Hearing it is optional.
+    if (!(k & ANSWERED << 1) && (g->p.choir & HEARD_ORDER))
+        return "'Nobody ever asked me to stop.' You repeat his words. 'Leave no witnesses.' He looks down at his hands. 'I gave that order. Who tried to tell me?'";
     if (!(k & ANSWERED << 1))
         return "'But nobody ever asked me to stop,' he says. 'Not once. I would have.' Look round the table. Somebody can tell him.";
     if (!(k & ANSWERED << 2))
         return "'If I stop, the winter will come back,' he says. His hands shake. Look round the table. Somebody can tell him.";
-    if (!(k & KING_UP))
+    if (!(k & KING_UP)) {
+        g->kingRising = true;
         return learn(g, KING_UP, TRUE_NOTE,
-                     "'It's warm,' you say. 'You can get up now.' He looks at everybody. 'So it is,' he says. He gives you back the chair. And he gets up.");
+                     "'It's warm,' you say. 'You can get up now.' 'So it is. Thank you.' He folds his coat. And he gets up.");
+    }
+    g->kingRising = false;
     if (!(k & DAWN_CAME))
         return "The chair is empty again. It's still a bit warm. Everybody is looking at you, in a kind way.";
     return "FOR WHOEVER LIVES HERE NEXT YEAR. It's empty. That's how you know it's working.";
@@ -507,7 +523,7 @@ static void untilMorning(Save *p, bool always) {
 static void look(Game *g, int plan) {
     g->page = DAWN_CHOICE;
     g->row = plan;
-    g->dawnSure = false;
+    g->dawnSure = g->dawnVotes = false;
     g->notice = 0;
     g->sound = UI;
 }
@@ -515,14 +531,21 @@ void dawnInput(Game *g, unsigned h) {
     if (!h)
         return;
     if (h & (B | SELECT | START)) {
-        if (h == B && g->dawnSure)
-            g->dawnSure = false;
-        else
+        if (h != B || (!g->dawnSure && !g->dawnVotes))
             g->page = PLAY;
+        g->dawnSure = g->dawnVotes = false;
         g->sound = UI;
         return;
     }
-    if (!(h & A))
+    if (h & X) {
+        // Coming back from the tally always gives you the cost and
+        // both decisions again, even if you were about to turn it.
+        g->dawnVotes = !g->dawnVotes;
+        g->dawnSure = false;
+        g->sound = UI;
+        return;
+    }
+    if (g->dawnVotes || h != A)
         return;
     g->sound = UI;
     if (!g->dawnSure) {
@@ -576,8 +599,13 @@ static const char *stoveLit(Game *g, int i) {
 const char *tableVisit(Game *g, int site) {
     Save *p = &g->p;
     unsigned k = p->table;
-    if (site >= SQUARE_GUEST && site < SQUARE_GUEST + FIRES)
-        return learn(g, (unsigned)MET_GUEST << (site - SQUARE_GUEST), GUEST_CALL, comes[site - SQUARE_GUEST]);
+    if (site >= SQUARE_GUEST && site < SQUARE_GUEST + FIRES) {
+        int who = site - SQUARE_GUEST;
+        const char *line = comes[who];
+        if (who == HAMMER_SEAT && !(p->ember & TOLD_ONDRA))
+            line = "Ondra sets down an iron stool. 'Mind, it's still warm. The fire hasn't gone out once! Come by the forge when we're home. I've got something for you.'";
+        return learn(g, (unsigned)MET_GUEST << who, GUEST_CALL, line);
+    }
     if (site >= PLACE_SEAT && site < PLACE_SEAT + FIRES)
         return k & TABLE_SET ? neighborSays(g, site - PLACE_SEAT) : seat(g, site - PLACE_SEAT);
     if (site >= STOVE && site < STOVE + STOVES)
@@ -861,6 +889,8 @@ void winterMood(Game *g, int n, float d) {
 }
 void tableTick(Game *g) {
     Save *p = &g->p;
+    if (g->kingRising && (g->page != TALK || g->dialog != SIXTH_PLACE))
+        g->kingRising = false;
     if (g->dawnTurn)
         --g->dawnTurn;
     if (g->bellSwing)

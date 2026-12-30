@@ -1,5 +1,6 @@
 #include "conversations.h"
 #include "pilot.h"
+#include "room.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -164,6 +165,12 @@ void meetingWalk(bool share) {
     sayYes(PLACE_SEAT + WING_SEAT, "put on a jumper", (unsigned)ANSWERED << 2, "yaraAnswers");
     assert(!(g.p.table & KING_UP));
     sayYes(SIXTH_PLACE, "he gets up", KING_UP, "itsWarm");
+    bool late = !(g.p.deep & TOLD_NOD);
+    if (late) {
+        assert(!g.kingRising);
+        hears(SIXTH_PLACE, "empty again", "leftBehind");
+        assert(!g.kingRising);
+    }
     // Both ideas, in full, and what each of them costs.
     hears(PLACE_SEAT + LAMP_SEAT, "Hear Bettany first", NULL);
     through(STORE_STAIRS, SUN_STORE);
@@ -194,6 +201,18 @@ void meetingWalk(bool share) {
     use(share ? SHARED_WHEEL : RETURN_WHEEL);
     press(A);
     mark("askedTwice");
+    if (late) {
+        press(X);
+        press(A);
+        press(A);
+        assert(g.page == DAWN_CHOICE && g.dawnVotes && !g.dawnSure && !(g.p.table & DAWN_CAME));
+        mark("quillsCount");
+        press(B);
+        assert(!g.dawnVotes && !g.dawnSure && g.page == DAWN_CHOICE);
+        mark("costRestored");
+        press(A);
+        assert(g.dawnSure && !(g.p.table & DAWN_CAME));
+    }
     press(A);
     assert(g.page == PLAY && (g.p.table & DAWN_CAME) == (share ? SHARED_DAWN : RETURNED_HOURS) && valid(&g.p));
     pauseSteps(40);
@@ -254,6 +273,51 @@ void meetingWalk(bool share) {
     }
     assert(completed(&g.p, Q_MEETING) && canWear(&g.p, DAWN_COAT) && valid(&g.p) && !(g.p.table & READ_WINTER) == !share);
     assert(!share || g.p.table == (TABLE_BITS & ~RETURNED_HOURS));
+}
+static void backFor(int site, const char *line, const char *frame) {
+    travelTo(site);
+    // News of the bell has a separate reward. Collect it first.
+    int xp = g.p.xp;
+    look(sites[site].x, sites[site].z, .1f);
+    assert(hasNews(&g.p, site) && nearest(&g) == site);
+    press(A);
+    assert(g.page == TALK && g.dialog == site && !hasNews(&g.p, site) && g.p.xp == xp + 2);
+    mark(site == NOD ? "heardInHushwater" : "heardInEmberfall");
+    press(A);
+    assert(g.page == PLAY);
+    resumeTrip();
+    assert(!hasNews(&g.p, site) && g.p.xp == xp + 2);
+    hears(site, line, frame);
+    assert(g.p.xp == xp + 2 + 100);
+}
+// Leave two jobs open. Go straight to the coast and vote for the
+// Returned Hours, then do the rounds at home in the opposite order.
+void byHandWalk(void) {
+    mendMountain();
+    throughLullaby();
+    coastWalk();
+    assert(!completed(&g.p, Q_EMBER) && !completed(&g.p, Q_DEEP));
+    assert(strstr(cityChapter(&g.p)->story, "rope"));
+    cityWalk();
+    meetingWalk(false);
+    unsigned choice = g.p.table;
+    assert((choice & RETURNED_HOURS) && (choice & RANG_HOME) && (g.p.city & GAVE_LETTER));
+    int xp = g.p.xp;
+    assert(!canWear(&g.p, SMITH_APRON) && !canWear(&g.p, NIGHTCOAT));
+    hears(LETTER_RACK, "You should see the lake", "quillWrites");
+    assert(g.p.xp == xp);
+    assert(!knownDesign(&g.p, EXTRA_STOOL) && !knownDesign(&g.p, NIGHT_LIGHT));
+    backFor(NOD, "letters and a cushion", "lateNightcoat");
+    assert(!(g.p.flags & DEED) && !knownDesign(&g.p, NIGHT_LIGHT));
+    assert(completed(&g.p, Q_DEEP) && canWear(&g.p, NIGHTCOAT));
+    assert(strstr(deepChapter(&g.p)->story, "Quill"));
+    backFor(ONDRA, "Take it home. For a visitor.", "lateApron");
+    assert(!knownDesign(&g.p, EXTRA_STOOL) && !knownDesign(&g.p, NIGHT_LIGHT));
+    assert(strstr(emberChapter(&g.p)->story, "visitor's coat"));
+    assert(g.p.xp == xp + 204 && completed(&g.p, Q_EMBER) && canWear(&g.p, SMITH_APRON));
+    assert(g.p.table == choice && completed(&g.p, Q_MEETING) && valid(&g.p));
+    lateCottage();
+    assert(g.p.table == choice && completed(&g.p, Q_MEETING) && valid(&g.p));
 }
 void winterWalk(void) {
     travelTo(WINTER_DOOR);
@@ -484,6 +548,113 @@ static void guidance(void) {
     }
     printf("PASS twenty steps asked %d ways, and every door both ways\n", asked);
 }
+// Compare the spoken vote with Quill's notes. The clerk is the counter,
+// not a seventh vote.
+static void ballot(Save p) {
+    int sharing = 0;
+    for (int i = 0; i < TABLE_VOTES; i++) {
+        const DawnVote *v = &dawnVotes[i];
+        assert(v->name && *v->name && v->note && *v->note && v->speech && strlen(v->speech) < 158);
+        for (int j = 0; j < i; j++)
+            assert(strcmp(v->name, dawnVotes[j].name) && strcmp(v->note, dawnVotes[j].note));
+        sharing += v->share;
+        assert(strstr(v->speech, v->share ? "Share it" : "Give it back"));
+        Save q = p;
+        q.table |= KING_UP;
+        if (i == LAMP_SEAT)
+            q.table |= HEARD_SHARED;
+        assert(valid(&q));
+        stand(q);
+        assert(tableOpen(&t.p, i == BAKER_VOTE ? BETTANY_STAND : PLACE_SEAT + i));
+        const char *said = tableVisit(&t, i == BAKER_VOTE ? BETTANY_STAND : PLACE_SEAT + i);
+        assert(!strcmp(said, v->speech));
+    }
+    assert(sharing == 3 && TABLE_VOTES == 6);
+}
+static void reviewVote(Save p, int wheel) {
+    for (int confirm = 0; confirm < 2; confirm++) {
+        for (int back = 0; back < 4; back++) {
+            stand(p);
+            int pin = t.pin = 1 + LETTER_RACK;
+            assert(!tableVisit(&t, SHARED_WHEEL + wheel) && t.page == DAWN_CHOICE);
+            unsigned char before[sizeof(Save)];
+            memcpy(before, &t.p, sizeof before);
+            if (confirm)
+                step(&t, (Cmd){.hit = A});
+            assert(t.dawnSure == confirm);
+            step(&t, (Cmd){.hit = X | (confirm ? A : 0)});
+            assert(!t.dawnSure && t.dawnVotes && t.page == DAWN_CHOICE);
+            step(&t, (Cmd){.hit = A});
+            step(&t, (Cmd){.hit = A});
+            assert(t.page == DAWN_CHOICE && t.dawnVotes && !t.dawnSure && !t.save);
+            static const unsigned leave[] = {X, B, SELECT, START};
+            step(&t, (Cmd){.hit = leave[back]});
+            assert(!t.dawnSure && !t.dawnVotes && !t.save && t.row == wheel && t.pin == pin);
+            assert(!memcmp(&t.p, before, sizeof before));
+            if (back < 2) {
+                assert(t.page == DAWN_CHOICE);
+                step(&t, (Cmd){.hit = A});
+                step(&t, (Cmd){.hit = A | RIGHT});
+                assert(t.page == DAWN_CHOICE && t.dawnSure && !t.save);
+                step(&t, (Cmd){.hit = B});
+                step(&t, (Cmd){.hit = B});
+            }
+            assert(t.page == PLAY && !t.save && t.pin == pin && !memcmp(&t.p, before, sizeof before));
+        }
+    }
+}
+static void whatWeHeard(void) {
+    // Direct to the meeting, one optional discovery, or both. A question
+    // about the order must never be a fourth lock on the empty chair.
+    for (int mask = 0; mask < 4; ++mask) {
+        Save p = caller;
+        p.area = ROUND_ROOM;
+        p.z = -6;
+        p.table = SIXTH_SET - 1;
+        if (mask & 1) {
+            p.mill = MET_ORLA | WEST_FLOW | EAST_FLOW | REVERSED | COUNTED;
+            p.westPipe = primedPipe(0);
+            p.eastPipe = primedPipe(1);
+            p.weights = 1 | (2 << 2);
+            p.ledger = MET_NIM | WEIGHED | KEYSTONE;
+        }
+        if (mask & 2) {
+            p.knock = ENTERED_BOUGH;
+            p.hold = HOLD_BITS;
+            p.march = MARCH_BITS;
+            p.marchSites = MARCH_SIGHTS;
+            p.choir = (HEARD_ORDER << 1) - 1;
+        }
+        assert(valid(&p));
+        stand(p);
+        const char *place = tableVisit(&t, SIXTH_PLACE);
+        assert(strstr(place, "It fits") && !!strstr(place, "hollow band") == !!(mask & 1));
+        assert(strstr(tableVisit(&t, SIXTH_PLACE), "kept them warm"));
+        assert(strstr(tableVisit(&t, PLACE_SEAT + LAMP_SEAT), "asked me to stop"));
+        p = t.p;
+        assert(valid(&p));
+        stand(p);
+        const char *heard = tableVisit(&t, SIXTH_PLACE);
+        assert(strstr(heard, "asked me to stop") && !!strstr(heard, "I gave that order") == !!(mask & 2));
+        assert(!t.save && t.p.table == p.table);
+        assert(strstr(tableVisit(&t, QUILL_STAND), "winter will come back"));
+        assert(strstr(tableVisit(&t, PLACE_SEAT + WING_SEAT), "hand up"));
+        assert(strstr(tableVisit(&t, SIXTH_PLACE), "He folds his coat"));
+        assert(t.kingRising);
+        t.page = TALK;
+        t.dialog = SIXTH_PLACE;
+        tableTick(&t);
+        assert(t.kingRising);
+        t.page = PLAY;
+        tableTick(&t);
+        assert(!t.kingRising && strstr(tableVisit(&t, SIXTH_PLACE), "empty again"));
+        Save leaving = t.p;
+        stand(leaving);
+        assert(strstr(tableVisit(&t, SIXTH_PLACE), "empty again") && !t.kingRising && !t.save);
+        assert(valid(&t.p) && (t.p.table & KING_UP) && t.p.choir == p.choir && t.p.ledger == p.ledger);
+    }
+    puts("PASS the band and the order separately, together and neither, with the same three witnesses");
+}
 static void kindness(void) {
     // Nobody but the right person moves it on, and nobody is ever unkind about it.
     static const int right[] = {PLACE_SEAT + LAMP_SEAT, QUILL_STAND, PLACE_SEAT + WING_SEAT};
@@ -502,9 +673,17 @@ static void kindness(void) {
             const char *line = tableVisit(&t, site);
             assert(line && *line && strlen(line) < 158);
             assert((t.p.table != k) == (site == right[round]));
+            // You may go straight to the next witness. The chair is optional
+            // between answers, even if you resume from this save tomorrow.
+            if (site == right[round]) {
+                static const char *const next[] = {"asked me to stop", "winter will come back", "hand up"};
+                assert(strstr(line, next[round]));
+            }
         }
         k |= (unsigned)ANSWERED << round;
     }
+    p.table = k;
+    ballot(p);
     // Neither wheel will turn on one press, and neither will turn twice.
     p.area = SUN_STORE;
     p.table = k | KING_UP | ENTERED_STORE | HEARD_SHARED;
@@ -512,6 +691,7 @@ static void kindness(void) {
     assert(tableVisit(&t, SHARED_WHEEL) && t.page == PLAY);
     p.table |= HEARD_RETURNED;
     for (int wheel = 0; wheel < 2; wheel++) {
+        reviewVote(p, wheel);
         stand(p);
         assert(!tableVisit(&t, SHARED_WHEEL + wheel) && t.page == DAWN_CHOICE);
         dawnInput(&t, LEFT);
@@ -525,6 +705,27 @@ static void kindness(void) {
         dawnInput(&t, A);
         assert(t.page == PLAY && (t.p.table & DAWN_CAME) == (wheel ? RETURNED_HOURS : SHARED_DAWN) && valid(&t.p));
         assert(tableVisit(&t, SHARED_WHEEL) && tableVisit(&t, RETURN_WHEEL) && t.page == PLAY);
+        Save sent = t.p;
+        sent.area = UNDERDEEP;
+        sent.x = sites[LETTER_RACK].x;
+        sent.z = sites[LETTER_RACK].z;
+        assert(valid(&sent));
+        stand(sent);
+        assert(!strstr(deepVisit(&t, LETTER_RACK), "Quill"));
+        sent.table |= RANG_HOME;
+        assert(valid(&sent));
+        stand(sent);
+        const char *reply = deepVisit(&t, LETTER_RACK);
+        assert(strstr(reply, "Quill") && strstr(reply, wheel ? "the lake" : "Slippers"));
+        assert(!strstr(reply, wheel ? "Slippers" : "the lake"));
+        assert(strlen(reply) < 158 && t.p.table == sent.table && !t.save);
+        stand(p);
+        tableVisit(&t, SHARED_WHEEL + wheel);
+        dawnInput(&t, X);
+        dawnInput(&t, B);
+        dawnInput(&t, A);
+        dawnInput(&t, A);
+        assert(t.page == PLAY && (t.p.table & DAWN_CAME) == (wheel ? RETURNED_HOURS : SHARED_DAWN) && valid(&t.p));
         // What happened next, for somebody who did everything and somebody who did one thing.
         for (int all = 0; all < 2; all++) {
             Save q = t.p;
@@ -889,7 +1090,9 @@ void tableChecks(void) {
     chairs();
     records();
     guidance();
+    whatWeHeard();
     kindness();
+    puts("PASS three questions without detours, six spoken votes, both wheels, safe review and both letters home");
     cold();
     newsTravels();
     rereading();

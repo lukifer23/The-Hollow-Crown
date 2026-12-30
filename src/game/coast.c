@@ -347,6 +347,10 @@ const char *coastVisit(Game *g, int site) {
         if (!completed(p, Q_COAST))
             leadQuest(g, Q_COAST);
         arrive(g, COAST_OUT, 0, 1);
+        // The song opens the crack. You can climb out without going
+        // back to Nod. Leave the nightcoat and light for that visit.
+        if (!(k & ENTERED_COAST) && !(p->deep & TOLD_NOD))
+            note(g, "Glass Coast   /   Nod tied a letter to the rope!");
         return NULL;
     case COAST_OUT:
         arrive(g, SEA_CRACK, -1, 0);

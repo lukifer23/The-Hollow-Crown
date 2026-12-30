@@ -125,7 +125,11 @@ static void takeLead(void) {
     assert(g.page == PLAY && g.p.tracked == Q_DEEP && !g.p.deep);
 }
 static void knockLid(void) {
-    travelTo(DEEP_LID);
+    if (g.p.area == LISTENING_MINE) {
+        mark("backAcross");
+        seek(DEEP_LID, NULL);
+    } else
+        travelTo(DEEP_LID);
     assert(goal(&g)->site == DEEP_LID);
     lookAt(10.8f, -15, "knittedLid");
     use(DEEP_LID);
@@ -134,8 +138,7 @@ static void knockLid(void) {
     trailTo(0, -13);
     lookAt(0, 3, "hushwater");
 }
-void deepWalk(void) {
-    int xp = g.p.xp;
+void throughLullaby(void) {
     takeLead();
     knockLid();
     // Everything can be asked about before its turn, and nobody minds.
@@ -181,6 +184,10 @@ void deepWalk(void) {
     lookAt(12, 1.6f, "newGap");
     hears(SEA_CRACK, "broken glass", NULL);
     hears(EIDER, g.p.histories ? "little dragon" : "asleep standing up", "eiderAsleep");
+}
+void deepWalk(void) {
+    int xp = g.p.xp;
+    throughLullaby();
     travelTo(NOD);
     signSays(NOD, "letter forty-two", "letterFortyTwo");
     wearReward(NIGHTCOAT, "nightcoatFront", "nightcoatBack");

@@ -1,5 +1,15 @@
 [Current page](../NARRATIVE.md) · [Contents](README.md) · [Previous](mystery.md) · [Next](letters.md)
 
+## The sixth chair in play
+
+[1.100](../archive/releases/1.100.md) · [The meeting](../../src/game/table.c) · [The wheels](../guide/capital.md)
+
+The band can hold the reflections of five people. When the sixth place is set, the gold on the palace walls can sit down with them. Keep the question of who gets to decide alive after the King gets up. The traveler has to listen to both costs before turning either wheel.
+
+* The cough ties a familiar voice to the drill for someone who heard it there. Nod knows about the injured sleeper. Quill knows what became of the letters. Only a traveler who heard the order can put the words back to the King. He admits giving it. Yara can tell him what happens after winter.
+* Sedge, Yara and Bettany offer to share the work. Marram, Nod and Ondra would send the light home. Quill doesn’t break the tie. The same clerk can promise a visit in spring or ask whether the light arrived. Check the reply in Hushwater.
+* Preserve the ordinary morning, the empty chair and the mystery of the rope. The older outline below records the questions at the time of writing. Follow the played scenes for what has since been answered.
+
 <!-- retained text begins -->
 ## What people can know
 

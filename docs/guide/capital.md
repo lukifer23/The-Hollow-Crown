@@ -2,6 +2,19 @@
 
 **[Another Dawn](#another-dawn)** · [See the current list of what comes along](../shots/note/whatComesAlong.png). Your new traveler starts with the same choice of guide. Change it whenever you like. The first traveler keeps their own choice.
 
+<details>
+<summary>At the last meeting · How to read the votes before choosing</summary>
+
+![The King has stood up, in front of the sixth chair](../shots/by-hand/standing.png)
+
+**Both are good endings.** You get the same XP and the same coat. You can only choose once, so take as long as you like.
+
+* At either wheel, read the cost. Want to know who put a hand up for each idea? Press **X** to [see the count](../shots/by-hand/byhand-quillsCount.png). You can do this even at the last question.
+* While you’re reading the count, **A** won’t turn anything. **B** or **X** takes you back to the cost.
+* To choose, press **A** at the cost, then **A** again when you’re sure. Changed your mind? Back out with **B**. You can walk over to the other wheel.
+
+</details>
+
 <!-- retained text begins -->
 ## The Last Meeting
 

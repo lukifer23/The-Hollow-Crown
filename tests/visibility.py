@@ -86,6 +86,9 @@ compare("kingsrest", ("kingsRestQuay quayCat posy warmPipe cityClock palaceDoor 
 compare("meeting", ("doorByTheCurtain roundRoom winterLine snowling flurry badWinter snowdrops rimeOnTheQuay sedgeInTown yaraInTown marramInTown nodInTown "
                     "ondraInTown muddledTable hollowKing itsWarm sunStore daylightInTheSquare untiedRope chairsOutside "
                     "finaleDawn finaleMeanwhile homeBookmark homeHours homeMeanwhile").split())
+compare("byhand", ("backAcross letterOnRope ondraInTown nodAnswers quillAnswers yaraAnswers itsWarm leftBehind quillsCount "
+                   "costRestored finaleChair quillWrites heardInHushwater lateNightcoat heardInEmberfall lateApron "
+                   "orrinAfterDawn firstNooks giftsAtHome").split())
 compare("anotherdawn", "whatComesAlong setOff littleLight rememberThis windmereLight".split())
 compare("midwinter", "meetQuoits meetBodge aimHere mindYourThumb newCoatNewFriend".split())
 compare("eightdoors", ("fromTheBakery theFourthWindow fromTheBindery tailByTheRoad helloWick theHiddenCity "
