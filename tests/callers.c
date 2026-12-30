@@ -250,7 +250,43 @@ static void fourOClock(void) {
     }
     assert(g.p.gold == back.gold && g.p.xp == back.xp && !g.save);
 }
+// A one-time thank-you can finish even with no coin room. Don't
+// contradict the receipt, or pay a second time after spending.
+static void giftsAtTheDoor(void) {
+    static const struct {
+        unsigned done;
+        int steps[7];
+    } visit[] = {
+        {KNOT_DONE, {NET_ROPE + 2, NET_ROPE, NET_ROPE + 1}},
+        {CRABS_DONE, {CRAB_HOUSE, CRAB_HOUSE + 1, CRAB_HOUSE + 2}},
+        {TIDE_DONE, {TIDE_LIFT, TIDE_LIFT + 1, TIDE_LIFT + 2}},
+        {ECHOES_DONE, {ECHO_JAR, ECHO_HOLE, ECHO_JAR + 1, ECHO_HOLE + 1, ECHO_JAR + 2, ECHO_HOLE + 2}},
+        {TUNE_DONE, {SMALL_BELL, SMALL_BELL + 1, SMALL_BELL + 2, SMALL_BELL + 1, SMALL_BELL + 3}},
+    };
+    static const int capacity[] = {0, 1, 19, 20, 21};
+    for (size_t i = 0; i < sizeof visit / sizeof *visit; ++i)
+        for (size_t j = 0; j < sizeof capacity / sizeof *capacity; ++j) {
+            int room = capacity[j], site = visit[i].steps[0];
+            Save p = within(callOf(sites[site].area), (1u << CALLS) - 1);
+            p.gold = MAX_COINS - room;
+            resume(&g, p);
+            const char *line = NULL;
+            for (int k = 0; visit[i].steps[k]; ++k) {
+                site = visit[i].steps[k];
+                line = callsVisit(&g, site);
+            }
+            assert((g.p.calls & visit[i].done) && valid(&g.p) && g.p.xp == p.xp + 25);
+            assert(g.p.gold == p.gold + (room < 20 ? room : 20) && g.receipt.purseFull == (room < 20));
+            assert(line && strlen(line) <= 157 && !!strstr(line, "20 coins") == (room >= 20));
+            Save back = g.p;
+            back.gold -= 20;
+            resume(&g, back);
+            callsVisit(&g, site);
+            assert(g.p.gold == back.gold && g.p.xp == back.xp && valid(&g.p));
+        }
+}
 void callersChecks(void) {
+    giftsAtTheDoor();
     fourOClock();
     enum { ALL = (1 << CALLS) - 1, PUZZLES = KNOT_DONE | CRABS_DONE | TIDE_DONE | ECHOES_DONE | TUNE_DONE };
     // Every sentence fits its box, before and after, whichever order anybody tries things in.

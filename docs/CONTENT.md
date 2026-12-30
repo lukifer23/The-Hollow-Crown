@@ -185,9 +185,9 @@ The four cut-paper patterns come from the corresponding species. In the list kee
 
 ## Work slips
 
-Jobs live in one table in `src/game/jobs.c`. IDs are permanent and stored in saves. The village has three per kind and [the wardens' board](#the-lamp-road) two. Give each a client, a request, a reply, pay from 6 to 14 and a goal for every step. `--proof-book` checks that all text fits the slip and the compass line.
+Jobs live in one table in `src/game/jobs.c`. IDs are permanent and stored in saves. The five slots are shared by the village and [the wardens' board](#the-lamp-road). Keep the original assignments available as others open. Give each a client, a request, a reply, pay from 6 to 14 and a goal for every step. `--proof-book` checks that all text fits the slip and the compass line.
 
-Keep stops and goose lanes on open ground, clear of story evidence. Pay for gathered goods must fall between Vico's buying and selling prices, or the board becomes a coin machine. Give each stop its area. A hunt lists two encounters past `ASH_WOLVES`, with no XP, coins or story flag. `tests/jobs.c` checks all of this. `bounties` and `wolfpack` are the controller routes. `wardens` does four jobs from the second board.
+Keep stops and goose lanes on open ground, clear of story evidence. Pay for gathered goods must fall between Vico's buying and selling prices, or the board becomes a coin machine. Give each stop its area. Only a den lists two encounters past `ASH_WOLVES`, with no XP, coins or story flag. The fifth slot can instead listen for two sketches, two ordinary Crypt victories or one final-round win. Use the activity's existing success event after acceptance, with no extra enemies or second activity reward. Keep both offer rotations reachable, preserve a held job through travel and load, and distinguish a signed slip from a paid one. `tests/jobs.c` checks all of this. `softprints`, `twosounds`, `loosescrew` and `shortstraw` exercise the four commissions. For the old village slips, `bounties` and `wolfpack` are the controller routes. `wardens` does four jobs from the second board.
 
 ## Signed roads
 

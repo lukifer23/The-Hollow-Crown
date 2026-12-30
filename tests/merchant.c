@@ -246,7 +246,34 @@ static void questionOnRoad(int who, const char *topic, const char *picture) {
     assert(g.page == PLAY && valid(&g.p));
 }
 
+// Check both orders of helping Penny and investing. Work on copies so
+// the traveling character keeps the original route, money and decisions.
+static void caravanPages(bool slept) {
+    static Game copy;
+    copy = g;
+    assert(!g.p.partnership && slept == !!(g.p.dispatch & PENNY_REST));
+    for (int k = 0; k <= RUNS; ++k) {
+        copy.p.partnership = k;
+        assert(valid(&copy.p));
+        const char *entry = questStory(&copy, Q_AMBER);
+        assert(!!strstr(entry, "basket") == slept && !strstr(entry, "mean to open"));
+        assert(!!strstr(entry, "partner") == !!k);
+        int cards = 0;
+        for (int i = 0; i < recapCount(&copy.p); i++) {
+            StoryCard page = storyCard(&copy.p, i);
+            if (page.quest != Q_AMBER)
+                continue;
+            cards++;
+            assert(!!strstr(page.memory, "Six Feet Trading") == (k == RUNS));
+            assert(!!strstr(page.question, "next trip") == !!k);
+            if (slept && !k)
+                assert(strstr(page.memory, "hum"));
+        }
+        assert(cards == 1 && completed(&copy.p, Q_AMBER));
+    }
+}
 void basketWalk(void) {
+    caravanPages(false);
     int before = g.p.gold, xp = g.p.xp;
     assert((g.p.amber & AMBER_RETURN) && !basketKnown(&g.p));
     press(SELECT);
@@ -260,6 +287,7 @@ void basketWalk(void) {
     assert(g.page == PLAY && g.p.tracked == Q_BASKET && !basketKnown(&g.p));
     questionOnRoad(IRIS_WAIN, "sleep on", "aCoilOfFlax");
     assert(needsWool(&g.p));
+    assert(!strcmp(hintFor(&g, Q_AMBER), basketChapter(&g.p)->hint));
     resumeTrip();
     press(SELECT);
     assert(g.page == BOOK && g.row == Q_BASKET);
@@ -267,9 +295,11 @@ void basketWalk(void) {
     press(B);
     questionOnRoad(SHEPHERD, "short wool", "lenNest");
     assert(spareWool(&g.p) && !needsWool(&g.p));
+    assert(!strcmp(hintFor(&g, Q_AMBER), basketChapter(&g.p)->hint));
     resumeTrip();
     questionOnRoad(IRIS_WAIN, "Len sent", "irisWool");
     assert(linedBasket(&g.p) && !completed(&g.p, Q_BASKET));
+    assert(!strcmp(hintFor(&g, Q_AMBER), basketChapter(&g.p)->hint));
     resumeTrip();
     seek(PENNY, NULL);
     press(A);
@@ -280,6 +310,7 @@ void basketWalk(void) {
     resumeTrip();
     use(PENNY);
     assert(completed(&g.p, Q_BASKET) && g.p.gold == before && g.p.xp == xp);
+    caravanPages(true);
     puts("PASS A bed for six feet, family notice, R1 at moving Len, lined basket and lamp");
 }
 

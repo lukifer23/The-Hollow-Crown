@@ -162,6 +162,8 @@ Press **Select → A** for the map of where you are, or **X** on the world map f
 * Save halfway and the needle remembers the place, but not which person you wanted.
 
 ## Work at the bell
+<!-- retained text ends -->
+
 
 The bell board has a second page. Press **Y** on the notices to see the **Work** page, at the bell or from **Select → L2**. **Y** or **R2** goes back to the notices. When you've been to the inn, Emberfall or anywhere past it, two slips in three at Brindlewick come from the newer places.
 
@@ -169,7 +171,7 @@ The bell board has a second page. Press **Y** on the notices to see the **Work**
 |---|---|
 | ![Five jobs on the Work page](../shots/work/workPage.png) | ![The farm says thank you](../shots/work/thankYou.png) |
 
-There are always five slips, one of each kind. Slips you haven't taken change at sunrise.
+You'll find five slips. Slips you haven't taken can change at sunrise. With more friends, the last slip can take you somewhere quite different.
 
 | Kind | What to do | Pay |
 |---|---|---|
@@ -177,11 +179,11 @@ There are always five slips, one of each kind. Slips you haven't taken change at
 | Deliver | Pick up a parcel in the village and carry it to the ribbon on a stake. | 11 to 13 |
 | Look out | Stand still for a moment at three stops, in order. | 8 to 10 |
 | Escort | Find a wandering goose and walk beside it to the farm. | 10 or 11 |
-| Hunt | Scare off two ash wolves. You need a weapon from Talla. | 13 or 14 |
+| Last slip | Scare off two ash wolves, draw for Ivi, try the drum or the yard again, or take a Crypt patrol. Read the line below the request. | 10 to 14 |
 
 * **Take a job.** **Up / Down** picks a slip. **A** accepts it and points the compass. You can hold all five at once. **A** on a held job shows the way again.
 * **Take your time.** A job you've accepted stays yours through sunrises, saves and restarts. There's no deadline.
-* **Collect your pay.** Go back to the bell, open the Work page and press **A** on a job with a check. A new slip goes up in its place. If your purse is full, the job waits until there's room.
+* **Collect your pay.** Go to either job board, open Work and press **A** on a job with a check. Read the reply. **A** shows the next slip. Press it again only if you want that job. If the whole payment won’t fit, the job waits until you have room.
 * **Changed your mind?** Press **X** twice to give a job back. It costs nothing. Progress on that job starts over if you take it again.
 
 **The wardens' board.** Once you have the knitted owl there's a second board inside Owlhold, by the stove. It has its own five slips for Bellbough, Owlhold and the March. Some only go up when you've set the boats or met the otters. Either board pays, wherever you took the job.
@@ -190,14 +192,21 @@ There are always five slips, one of each kind. Slips you haven't taken change at
 |---|---|
 | ![Five jobs from Brock and Dot](../shots/road/wardenWork.png) | ![A small wolf pup trots home up the path beside the traveler](../shots/road/kevinWalks.jpg) |
 
-Brew tea for Brock. Leave dry socks for Joss. Count the lamps, or watch the water for Pollard. Walk Kevin or Button home. The two hunts only frighten off ash wolves. Dumpling and her family are never on a slip.
+Brew tea for Brock. Leave dry socks for Joss. Count the lamps, or watch the water for Pollard. Walk Kevin or Button home. If you're asked to scare wolves away, they'll be ash wolves. Dumpling and her family are never on a slip.
 
-**Work in the choir.** After you've met the River Warden, five more slips can go up at Owlhold. Bring the snails some honeycomb, take a lost cup home, say good evening to three windows, or walk Spoon the otter back to the red steps. The fifth frightens two ash wolves off Joss's ropes.
+**Work in the choir.** After you've met the River Warden, five more slips can go up at Owlhold. Bring the snails some honeycomb, take a lost cup home, say good evening to three windows, or walk Spoon the otter back to the red steps. Joss sometimes needs two ash wolves chased off the ropes.
+
+### What else goes up?
+
+* **Thumpers and hooves.** Show Ivi all four drawings and learn to walk softly. Look on the Bell board. On foot, face a meadow hare or a cloud lamb and hold **L1** still. Draw both after you take the job. Either one can go first. You can do this without a weapon.
+* **A loose screw.** Earn the mirror shield in the Tin Parade, then watch the Bell board. Go back to Clack at the High Watch drum and win the Grand Rook act again. Out of ribbons? Try again.
+* **The short straw.** Once Dot has signed off on your trials, look on the wardens' board. Choose **Two at once** in the west yard. Win the bridge or the bout. Trying on gear is free practice.
+* **Two sounds below.** Already beaten a drowned sentinel and a lantern wisp in the Low Crypt? Check at Owlhold. Take a weapon. Stay near the lamp to rest. After one falls, follow the other. You can come back later.
+
+[Watch the four outings](../gallery/errands.md) if you'd like a hand. **A** on a job you're carrying will point you to the next step.
 
 **Walking a goose.** Stay close and it keeps pace, on foot or running. Wander off and it stops to wait. The compass leads you back. You can save halfway.
 
-**Ash wolves.** Watch for the red shape on the ground, then dodge or guard. They run for the hills when they've had enough. Nobody is hurt. The wolves are only there while you hold that job, so the other four kinds of work never lead to a fight.
-
-<!-- retained text ends -->
+**Ash wolves.** Take a weapon from Talla. Watch for the red shape on the ground, then dodge or guard. They run for the hills when they've had enough. Nobody is hurt. The wolves are only there while you hold that job, so the other four kinds of work never lead to a fight.
 
 [Current page](../TRAVELERS_GUIDE.md) · [Contents](README.md) · [Next](watch.md)

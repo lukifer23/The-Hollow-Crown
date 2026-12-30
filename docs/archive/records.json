@@ -56,6 +56,7 @@
     "docs/TRAVELERS_GUIDE.md": {
       "parts": [
         "docs/guide/starting.md",
+        "docs/archive/work-at-the-bell-1.101.md",
         "docs/guide/watch.md",
         "docs/archive/low-crypt-1.96.md",
         "docs/guide/nightwardens.md",

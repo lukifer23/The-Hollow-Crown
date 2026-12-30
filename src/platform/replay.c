@@ -333,6 +333,25 @@ bool verifyRun(const Game *g, const char *name) {
                !memcmp(s.jobs, p->jobs, sizeof s.jobs) && s.jobs[DELIVER] && s.jobs[LOOKOUT] &&
                s.jobs[ESCORT] && !heldJob(&s, DELIVER) && !heldJob(&s, LOOKOUT) &&
                !heldJob(&s, ESCORT) && valid(p);
+    if (!strcmp(name, "shortstraw") || !strcmp(name, "loosescrew")) {
+        bool yard = !strcmp(name, "shortstraw");
+        unsigned marks = (BOUT_MARK | CLEAN_MARK | BRIDGE_MARK) * 7;
+        if (yard ? s.area != OWLHOLD || s.trials != p->trials || !completed(&s, Q_TRIALS) ||
+                   (s.trials & marks) != marks || (s.flags & ARMED)
+                 : s.area != FIELD || s.hp != 100 || s.badges != GRADUATED || !mirrorShield(&s) ||
+                   s.rookTime != p->rookTime || s.boltTime != p->boltTime || s.kiteTime != p->kiteTime ||
+                   s.rosettes != p->rosettes || g->parade.active)
+            return false;
+        return s.xp == (yard ? 234 : 100) && s.gold == (yard ? 11 : 66) &&
+               p->xp == s.xp && p->gold == s.gold && s.jobs[HUNT] == (1u << 19) &&
+               !s.followWork && !memcmp(s.jobs, p->jobs, sizeof s.jobs) && valid(p);
+    }
+    if (!strcmp(name, "twosounds"))
+        return s.area == OWLHOLD && s.weapon == SWORD && s.gold == 116 && s.xp == 339 &&
+               s.crypt == CRYPT_BITS && s.crypt == p->crypt && s.choir == p->choir &&
+               completed(&s, Q_KEEPER) && research(&s, LEAF_UNDERTOW) == FIELD_NOTE &&
+               s.jobs[HUNT] == (1u << 19) && !s.followWork &&
+               !memcmp(s.jobs, p->jobs, sizeof s.jobs) && valid(p);
     if (!strcmp(name, "lowcrypt") || !strcmp(name, "dryshoes")) {
         bool shoes = !strcmp(name, "dryshoes");
         unsigned receipt = DRAWER_OPEN | ((unsigned)(THREAD_GOT | THREAD_HOME) << NELLS_SHOES);
@@ -724,6 +743,10 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == FIELD && completed(&s, Q_WILD) && !s.weapon && !(s.flags & WOOD) &&
                research(&s, LEAF_HOUND) == FIELD_NOTE && s.latestNote == LEAF_HOUND + 1 &&
                !memcmp(s.observations, p->observations, sizeof s.observations) && s.xp == 67;
+    if (!strcmp(name, "softprints"))
+        return s.area == FIELD && completed(&s, Q_WILD) && s.softStep && s.sketches == 15 &&
+               !s.weapon && s.xp == 67 && s.gold == 10 && s.jobs[HUNT] == (1u << 19) &&
+               !s.followWork && !memcmp(s.jobs, p->jobs, sizeof s.jobs) && valid(p);
     if (!strcmp(name, "wild"))
         return s.area == FIELD && completed(&s, Q_WILD) && s.softStep && s.sketches == 15 &&
                s.sketches == p->sketches && s.xp == 67;

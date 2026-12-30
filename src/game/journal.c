@@ -2,6 +2,7 @@
 #include "memories.h"
 #include "challenges.h"
 #include "friends.h"
+#include "conversations.h"
 static const Task steps[][4] = {{{FAVOR, SHEPHERD, "Bring a bloom to Len"},
                                  {REED, BURROW, "Reed, west of the fishing spot"},
                                  {BEACON, LANTERN, "Relight the flood lantern"},
@@ -414,7 +415,11 @@ static const Task *openGate(const Save *p, const Task *task) {
 }
 
 const Task *workTask(const Game *g, int slot) {
-    const Task *way = wardensWay(g->p.area, workArea(g, slot));
+    if (g->p.area == TRAINING && heldJob(&g->p, slot) == ROOK_CALL) {
+        static const Task out = {0, WATCH_EXIT, "Leave the Watch for the bell"};
+        return jobReady(&g->p, slot) ? &out : jobTask(g, slot);
+    }
+    const Task *way = areaWay(g->p.area, workArea(g, slot));
     return way ? openGate(&g->p, way) : jobTask(g, slot);
 }
 
@@ -426,7 +431,7 @@ static const Task *errand(const Game *g) {
         return &pinned;
     int here = g->p.area;
     bool network = routed(here) || here == HOME || here == INN;
-    if (workSlot(g) >= 0 && network)
+    if (workSlot(g) >= 0 && (network || (here == TRAINING && heldJob(&g->p, workSlot(g)) == ROOK_CALL)))
         return workTask(g, workSlot(g));
     // Somebody in one of the old rooms under the vale. Their way down is a
     // story's, not a road, and a visit already knows it.
@@ -536,6 +541,8 @@ const char *hintFor(const Game *g, int quest) {
     if (quest == Q_LEDGER && (p->ledger & KEYSTONE) && outside(p->area))
         return "You have the crown. Open Skills and press Y to see its five windows.";
     if (completed(p, quest) && outside(p->area)) {
+        if (quest == Q_AMBER && basketKnown(p) && !completed(p, Q_BASKET))
+            return basketChapter(p)->hint;
         const Chapter *last = chapter(p, quest);
         return last ? last->hint : "This story is complete. Explore freely or pick another quest.";
     }

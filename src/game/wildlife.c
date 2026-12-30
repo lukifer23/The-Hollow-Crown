@@ -350,8 +350,10 @@ void studyWildlife(Game *g, Cmd c) {
             !(p->observations[h->kind] & ACTION_NOTED) && !g->fight.conflict &&
             dx * sinf(p->yaw) + dz * cosf(p->yaw) > d * .818f)
             sighting(g, i, false);
-        if (d > 8.6f || d < .65f || (drawing ? w->subject != i : sketched(p, h->kind)) ||
+        if (d > 8.6f || d < .65f || (drawing && w->subject != i) ||
             g->fight.conflict || p->riding || g->attack)
+            continue;
+        if (sketched(p, h->kind) && !(drawing && w->progress == SKETCH_TIME) && !wantsPortrait(p, h->kind))
             continue;
         float dot = (dx * sinf(p->yaw) + dz * cosf(p->yaw)) / d;
         float score = d * (2 - dot);
@@ -383,6 +385,12 @@ void studyWildlife(Game *g, Cmd c) {
         g->notice = 0;
     if (++w->progress == SKETCH_TIME) {
         int species = homeOf(w, target)->kind;
+        // A second drawing belongs to Ivi. Leave the first sketch,
+        // its field notes, practice, experience and personal pin alone.
+        if (sketched(p, species)) {
+            deliverPortrait(g, species);
+            return;
+        }
         const AnimalKind *k = &kinds[species];
         sighting(g, target, true);
         if (species < IVI_PAGES)

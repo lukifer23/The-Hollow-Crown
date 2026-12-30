@@ -140,6 +140,32 @@ static void lowDoor(void) {
         assert(hostile(&g, n)); // Through the door, not only from a save.
 }
 
+void patrolling(void) {
+    int xp = g.p.xp, gold = g.p.gold;
+    Point at;
+    assert(workSlot(&g) == HUNT && waypoint(&g, &at));
+    assert(at.x == g.enemy[CRYPT_FOES].x && at.z == g.enemy[CRYPT_FOES].z);
+    go(0, -11);
+    beat(-1, CRYPT_FOES, "secondSwing", "oneSound");
+    assert(jobProgress(&g.p, HUNT) == 1 && g.p.gold == gold + 2 && g.p.xp == xp + 5);
+    go(0, -14);
+    pauseSteps(100);
+    resumeTrip();
+    assert(jobProgress(&g.p, HUNT) == 1 && hostile(&g, CRYPT_FOES) && !hostile(&g, UNDERTOW));
+    assert(waypoint(&g, &at) && strstr(goal(&g)->goal, "wisp"));
+    mark("listenAgain");
+    go(0, -11);
+    beat(-1, CRYPT_FOES, NULL, NULL);
+    assert(jobProgress(&g.p, HUNT) == 1);
+    go(-3.5f, -5.2f);
+    go(-6.4f, -5.2f);
+    beat(-1, CRYPT_FOES + 3, NULL, "twoSounds");
+    assert(jobReady(&g.p, HUNT) && g.p.gold == gold + 5 && g.p.xp == xp + 13);
+    go(-3.5f, -5.2f);
+    go(0, -11);
+    go(0, -14);
+    pauseSteps(100);
+}
 static void belowLamp(int kit, int xp) {
     go(0, -11);
     beat(kit, CRYPT_FOES, "sentinelSwing", "emptyAgain");

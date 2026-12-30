@@ -125,6 +125,21 @@ static void finishAct(int id) {
     assert(bestTime(&g.p, id) > 0 && bestTime(&g.p, id) <= g.parade.ticks && valid(&g.p));
 }
 
+void looseScrewRematch(void) {
+    assert(g.page == PLAYBILL && mirrorShield(&g.p));
+    while (g.parade.act != ROOK_ACT)
+        press(RIGHT);
+    // Fail once. No credit until the last ribbon comes home.
+    press(A);
+    for (int i = 0; i < 1500 && g.page == PLAY; ++i)
+        cmd((Cmd){0});
+    assert(g.page == PLAYBILL && g.parade.result == PARADE_LOST && !jobReady(&g.p, HUNT));
+    mark("looseAgain");
+    finishAct(ROOK_ACT);
+    assert(!g.parade.first && !g.parade.coins && !g.parade.newShield);
+    mark("foundScrew");
+    press(B);
+}
 void paradeWalk(void) {
     safety();
     earnFeathers(false);

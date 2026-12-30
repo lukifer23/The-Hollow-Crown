@@ -991,8 +991,12 @@ static StoryCard heronMemory(const Save *p) {
 static StoryCard sixFeet(const Save *p) {
     bool home = p->amber & IN_YARD;
     return (StoryCard){SIX_FEET_PRINT, Q_AMBER, "A very small lamp",
-                       p->partnership ? "I went into business with a rope maker, a carter and a "
-                                        "lamp beetle. That's why it's called Six Feet Trading."
+                       p->partnership == RUNS ? "I went into business with a rope maker, a carter and a "
+                                                "lamp beetle. That's why it's called Six Feet Trading."
+                       : p->partnership ? "I backed the orange wagon. Iris painted our stops. "
+                                          "One foot for each, Penny. Plenty to spare."
+                       : p->dispatch & PENNY_REST ? "Iris tucked the short wool round six little feet. "
+                                                    "I never knew a beetle could hum."
                        : home ? "Iris and Penny made it out of the Underfair. There's room for "
                                 "both of them beside the wagon."
                               : "I found Iris under the road. She went down there to help a little "

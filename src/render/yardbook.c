@@ -187,7 +187,8 @@ static void bridgePanel(const Yard *y) {
     controls(needsHand(y) && (!y->timeout || y->message==SAY_WEIGHT) ? "Y   Move the other end    A   Ask Dot to brace" :
              y->timeout?yardMessage(y->message):"Move    Y   Switch    X   Restart    B   Rest");
 }
-static void resultPanel(const Yard *y) {
+static void resultPanel(const Game *g) {
+    const Yard *y = &g->yard;
     panel(18,262,604,148);
     label(40,277,1,GOLD,"%s",!y->won?"A breather":y->sample?"A trial fitting":!y->bout?
           "Both across":y->lives==3?"A clean bout":"A good bout");
@@ -196,6 +197,8 @@ static void resultPanel(const Yard *y) {
         y->active==STAG_MASK?"Walk across his line after the marks fill in. Follow him to the wall and strike.":
                             "When she twitches her blade, wait for the second swing. Or tap L as the first cut lands.":
         y->sample?"Nothing spent or stamped. Try another grip or bring Sunsteel here.":
+        y->round == 2 && heldJob(&g->p, HUNT) == YARD_CALL && jobReady(&g->p, HUNT) ?
+            "'There. Just like that.' Dot signs your slip. 'Take it to the board outside.'" :
         y->lit && !y->newMark ? y->bout ?
             "'Still alight!' Dot cups her hands around the flame. 'I knew you had my side.' Same stamp." :
             y->helped ? "'We almost wore that lamp as a hat.' Dot blows it out. Same stamp." :
@@ -221,7 +224,7 @@ void yardPanel(const Game *g) {
         else
             bridgePanel(y);
         break;
-    case YARD_RESULT: resultPanel(y); break;
+    case YARD_RESULT: resultPanel(g); break;
     case YARD_RETURN:
         panel(20,264,600,146);
         paragraph("'When two wardens come in, we ring it.'\n'What if only one comes back?'\n'Then everybody goes out.'",44,278,548,CREAM);

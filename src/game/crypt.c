@@ -132,7 +132,11 @@ void cryptWon(Game *g, int n) {
     bool wisp = encounters[n].kind == WISP;
     p->crypt |= wisp ? SAW_WISP | BEAT_WISP : SAW_SENTINEL | BEAT_SENTINEL;
     bookmark(g, wisp ? LEAF_WISP : LEAF_SENTINEL);
-    reward(g, wisp ? "Wisp put out" : "Armor empty again", wisp ? 3 : 5, wisp ? 1 : 2);
+    const char *name = wisp ? "Wisp put out" : "Armor empty again";
+    if (markPatrol(g, n))
+        name = jobReady(p, HUNT) ? "Patrol done!   /   Back to the board"
+                                 : wisp ? "Wisp out   /   Find a sentinel" : "Armor empty   /   Find a wisp";
+    reward(g, name, wisp ? 3 : 5, wisp ? 1 : 2);
 }
 // Half beaten, the captain calls for light.
 void cryptPhase(Game *g) {

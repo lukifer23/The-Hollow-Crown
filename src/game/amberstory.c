@@ -95,16 +95,25 @@ const Chapter *amberChapter(const Save *p) {
          {0, HOBB, "Meet at the orange wagon"},
          "Iris is leading Penny home to Brindlewick. Her father Hobb will want to meet his new "
          "passenger.",
-         "Talk to Hobb by the wagon at the south end of town."},
-        {0,
-         {0, -1, "Quest complete"},
-         "Hobb has his daughter back. Penny likes to sleep under the cart. They mean to open a "
-         "shop together.",
-         "In Brindlewick look for the orange wagon. The stair under the old weighhouse stays "
-         "open."}};
+         "Talk to Hobb by the wagon at the south end of town."}};
+    // Two independent visits can change the account of the rescue.
+    // A growing business says nothing about where the beetle sleeps.
+    static const Chapter together[] = {
+        {0, {0, -1, "Three at the wagon"},
+         "Hobb has Iris back. There's a new sign under the orange wagon. Penny lives there too.",
+         "Ask Iris about Penny in Brindlewick. The stair under the old weighhouse stays open."},
+        {0, {0, -1, "Three at the wagon"},
+         "Hobb has Iris back. Penny hums in her woolly basket. Iris made me a lamp just like her.",
+         "Visit the orange wagon in Brindlewick to trade. The stair under the old weighhouse stays open."},
+        {0, {0, -1, "Partners on the road"},
+         "I'm a partner in the Amber Caravan. Iris ties the loads and Hobb drives. Penny keeps an eye on Hobb's pencil.",
+         "Visit the orange wagon for our routes. Ask Iris about Penny. The old weighhouse stair stays open."},
+        {0, {0, -1, "Partners on the road"},
+         "I'm a partner in the Amber Caravan. When Hobb puts the ledger away, you can hear Penny humming in her basket.",
+         "Visit the orange wagon in Brindlewick for our routes. The old weighhouse stair stays open."}};
     unsigned w = p->amber;
     if (w & AMBER_RETURN)
-        return steps + 12;
+        return &together[(p->partnership ? 2 : 0) + !!(p->dispatch & PENNY_REST)];
     if (w & IN_YARD)
         return steps + 11;
     if (w & LED_ACROSS)

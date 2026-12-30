@@ -1112,6 +1112,27 @@ bool __wrap_frame(Game *g) {
         winterWindows();
         exit(0);
     }
+    if (getenv("WAGON_PAGES")) {
+        // Seed from an earned Amber, Merchant or Basket recording.
+        static Game h;
+        Save s;
+        checkedView(load(0, &s) == SLOT_READY && (s.amber & AMBER_RETURN));
+        resume(&h, s);
+        h.page = BOOK;
+        h.bookTab = QUESTS;
+        h.row = Q_AMBER;
+        h.hint = 1;
+        __real_frame(&h);
+        picture("page");
+        h.page = RECAP;
+        int count = recapCount(&s);
+        for (h.row = 0; h.row < count && storyCard(&s, h.row).quest != Q_AMBER; ++h.row)
+            ;
+        checkedView(h.row < count);
+        __real_frame(&h);
+        picture("memory");
+        exit(0);
+    }
     if (getenv("NAMES_AT_HOME")) {
         namesAtHome();
         exit(0);

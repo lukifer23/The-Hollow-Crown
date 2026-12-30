@@ -90,6 +90,11 @@ enum {
     FUNNY_GOURDS,
     BIG_MARROW,
     WHO_ATE_IT,
+    // The last slip can also ask for field work once you've learned it.
+    SOFT_PRINTS,
+    TWO_SOUNDS,
+    ROOK_CALL,
+    YARD_CALL,
     JOB_END
 };
 typedef struct {
@@ -122,6 +127,8 @@ bool clubJob(int id);
 int jobGoods(const Save *p, int good);
 bool giveGoods(Save *p, int good, int amount);
 bool jobOpen(const Save *p, int id);
+bool needsWeapon(int id);
+bool wantsPortrait(const Save *p, int kind);
 int offeredJob(const Save *p, int slot);
 int heldJob(const Save *p, int slot);
 int shownJob(const Save *p, int slot);

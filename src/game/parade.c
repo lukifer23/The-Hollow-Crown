@@ -59,6 +59,8 @@ static void curtain(Game *g, int result) {
             gainExperience(p, a->xp);
             show.newShield = mirrorShield(p);
         }
+        if (show.act == ROOK_ACT && !show.first)
+            stampRematch(g, ROOK_CALL);
         g->save = 1;
         g->sound = show.newShield ? BELL : CHIME;
     }

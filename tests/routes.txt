@@ -169,3 +169,7 @@ turnbell
 knocker
 cushion
 innkeys
+softprints
+twosounds
+loosescrew
+shortstraw

@@ -1,16 +1,16 @@
 # The Hollow Crown · working handoff
 
-**Released** [1.101 · A Thousand Conversations](archive/releases/1.101.md). Long-Road-1.101.tar.gz. 93 stories, 173 packaged journeys. [Voices in motion](gallery/voices.md) · [What the words record](architecture/ledger.md#the-speaker-and-the-page).
+**Released** [1.102 · Every Errand Matters](archive/releases/1.102.md). Long-Road-1.102.tar.gz. 93 stories, 64 jobs, 177 packaged journeys. [The fifth slip](gallery/errands.md) · [Individual readings](architecture/ledger.md#stories-and-slips).
 
 **Finish line** [Living Roads](roadmap/living-roads.md) ends at the breakfast table. [The Final Forging II](roadmap/kingdom.md) finishes the existing game. Reserve 2.0 for an accepted standalone release. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
 **Across the remaining passes** [Revised order](ROADMAP.md#the-final-forging) · [Open obligations and owners](roadmap/forging.md#mastery-meaning-prosperity-and-durability). Carry forward the five Compass passes, both votes, the new pay directions and the matched save comparisons.
 
-**Next** [1.102 · Every Errand Matters](roadmap/kingdom.md#reading-the-kingdom). Give each story a decision, review guild work and diversify the two boards. All six current hunts lead to pairs of ash wolves.
+**Next** [1.103 · What Remains](roadmap/kingdom.md#reading-the-kingdom). Take a long-running traveler back through both endings, the optional news, old friends, home and Another Dawn.
 
-**Start here** Keep the sixty existing job identities, active assignments, board access, reward limits and the geese. Test changed work from an old job, with a full purse and beside a story involving the same people or enemies. Use [played readings](architecture/ledger.md#the-speaker-and-the-page) to revisit motives and conclusions.
+**Start here** Compare a sparse ending with a crowded one. Trace each printed fact to a durable choice. Try the same visit with a changed companion, new work and a pin, then after a fresh load. Protect the source traveler and the ending’s quiet last line.
 
-* **Carry forward** [Two watches and six similar hunts](KNOWN_ISSUES.md#returning-to-familiar-work) · [Current comparison](archive/releases/1.101.md#handhelds) · [Engineering follow-up](roadmap/forging.md#mastery-meaning-prosperity-and-durability)
+* **Carry forward** [Two watches and the last slip](KNOWN_ISSUES.md#returning-to-familiar-work) · [Current comparison](archive/releases/1.102.md#handhelds) · [Engineering follow-up](roadmap/forging.md#mastery-meaning-prosperity-and-durability)
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.
 * **Devices** Last verified launches. Original [1.101](archive/releases/1.101.md#installed-on-the-original) · Second [1.101](archive/releases/1.101.md#installed-on-the-second) · Third [1.101](archive/releases/1.101.md#installed-on-the-third). [Isolated tests and matched rollback pairs](TEKKO.md). Recheck identity, play status and both banks first.

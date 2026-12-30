@@ -60,6 +60,24 @@ def regressions(report):
     assert pages == set(range(len(report["presentation"]["pages"])))
     records = report["chapters"]["records"]
     assert len(records) == len(report["tables"]["stories"])
+    readings = Path("tools/stories.tsv").read_text(encoding="utf-8").splitlines()[1:]
+    source = report["tables"]
+    for broken, why in ((readings[:-1], "Missing story reading"),
+                        (readings + readings[:1], "Stale or repeated story"),
+                        ([readings[0].split("\t")[0] + "\tWrong\tkeep\ta\tb"] +
+                         readings[1:], "Stale or repeated story")):
+        rejects(why, ledger.read_stories, source, report["chapters"], broken)
+    overlap = [dict(source["jobs"][0], name=source["stories"][0]["name"].upper()), *source["jobs"][1:]]
+    rejects("Ambiguous work title", ledger.links, dict(source, jobs=overlap))
+    for s, record in zip(source["stories"], records, strict=True):
+        decision = record["review"]
+        assert decision["owner"] == s["pass"] and decision["status"] == "read"
+        assert decision["decision"] in ("keep", "revise") and decision["finding"] and decision["revisit"]
+        assert record["first_finish"]
+    work = {j["method"]: j for j in source["jobs"] if int(j["kind"]) == 4}
+    for name, weapon, marks in (("den", 1, 3), ("patrol", 1, 3), ("sketch", 0, 3),
+                                ("parade", 1, 1), ("bridge or bout", 0, 1)):
+        assert (int(work[name]["needs_weapon"]), int(work[name]["mark"])) == (weapon, marks)
     for i, x in enumerate(records):
         assert x.get("visible") and x.get("tracked") and x.get("finished_on"), i
         assert not (x["indirect"] or x["retired"] or x["no_witnessed_exit"]), i
@@ -212,8 +230,6 @@ def check_doors(report):
     for group in report["same_floor"]:
         assert len(group) > 1
         assert len({source["floors"][rooms[i]["floor"]]["mask"] for i in group}) == 1
-    for record in report["chapters"]["records"]:
-        assert record["review"]["status"] == "open" and record["first_finish"]
     seen = {row["kind"] for row in source["doors"]}
     assert {"home", "inn", "workshop", "trade", "village", "visit", "post", "chute"} <= seen
     for pair, row in zip(pairs, source["doors"], strict=True):

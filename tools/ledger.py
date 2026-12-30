@@ -98,7 +98,13 @@ def links(book):
         for key in ("first", "second", "third"):
             require(not int(r[key]) or int(r[key]) in valid["larder"], "Unknown ingredient", r)
     stops = Counter(r["job"] for r in book["job_stops"])
+    titles = {s["name"].casefold() for s in book["stories"]}
     for r in book["jobs"]:
+        title = r["name"].casefold()
+        require(title and title not in titles, "Ambiguous work title", title)
+        titles.add(title)
+        require(r["request"] and r["first_goal"] and r["reply"] and r["method"],
+                "Missing work text", title)
         kind, item = int(r["kind"]), int(r["item"])
         if kind == 0:
             require(item in valid["pack"] or item - 100 in valid["crops"], "Unknown delivery", r)
@@ -618,10 +624,25 @@ def inspect_places(book, rows, area_records, evidence):
             place = area_records[a]
             place.setdefault("first_reading", [route, tick, speaker, text])
             place["readings"] = place.get("readings", 0) + 1
-    for story, record in zip(book["stories"], evidence["chapters"]["records"], strict=True):
-        require(story["pass"] in ("III.c", "IV.d"), "Missing story owner", story)
-        record["review"] = dict(owner=story["pass"], status="open")
     return [group for group in masks.values() if len(group) > 1]
+
+
+def read_stories(book, chapters, lines):
+    """Keep a reading distinct from recorded completion and player feedback."""
+    by_id = {}
+    known = {s["id"]: s for s in book["stories"]}
+    for line in lines:
+        key, title, decision, why, revisit = line.split("\t")
+        require(key in known and key not in by_id and known[key]["name"] == title,
+                "Stale or repeated story", key, title)
+        owner = known[key]["pass"]
+        require(owner in ("III.c", "IV.d") and decision in ("keep", "revise") and
+                why.strip() and revisit.strip(), "Missing story decision", key)
+        by_id[key] = dict(owner=owner, status="read", decision=decision, finding=why,
+                          revisit=revisit)
+    require(len(by_id) == len(known), "Missing story reading", sorted(set(known) - set(by_id)))
+    for story, record in zip(book["stories"], chapters["records"], strict=True):
+        record["review"] = by_id[story["id"]]
 
 
 def underways(areas, lines):
@@ -805,6 +826,8 @@ def assemble(source, walk, spans, routes, spoken):
     atlas = landscape(book, evidence, walking)
     reviews = Path(__file__).with_name("rooms.tsv").read_text(encoding="utf-8").splitlines()
     atlas["same_floor"] = inspect_places(book, reviews[1:], atlas["areas"], evidence)
+    stories = Path(__file__).with_name("stories.tsv").read_text(encoding="utf-8").splitlines()
+    read_stories(book, evidence["chapters"], stories[1:])
     chambers = Path(__file__).with_name("underways.tsv").read_text(encoding="utf-8").splitlines()
     atlas["underways"] = underways(atlas["areas"], chambers[1:])
     return dict(tables=book, **walking, **evidence, **atlas, supply=supply(book),

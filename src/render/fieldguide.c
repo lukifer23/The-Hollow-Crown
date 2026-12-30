@@ -381,7 +381,8 @@ void sketchMeter(const Game *g) {
         const Animal *a = &g->wild.animal[n];
         bool close = homeOf(&g->wild, n)->kind >= IVI_PAGES &&
                      dist(a->at.x - g->p.x, a->at.z - g->p.z) < 5.7f;
-        if (!close && fieldPin(g) < 0 && (g->p.tracked != Q_WILD || g->p.softStep))
+        if (!close && fieldPin(g) < 0 && (g->p.tracked != Q_WILD || g->p.softStep) &&
+            !wantsPortrait(&g->p, homeOf(&g->wild, n)->kind))
             return;
     }
     const AnimalKind *k = kinds + homeOf(&g->wild, n)->kind;
@@ -393,8 +394,10 @@ void sketchMeter(const Game *g) {
                 rect(x, y - (j > 0 ? 27 : 0), 3, 30, CREAM, 215);
             }
         rect(157, 404, 326, 49, INK, 219);
-        label(-320, 410, 0, CREAM, "%s",
-              g->wild.progress == SKETCH_TIME ? "Added to the field guide" : k->name);
+        int species = homeOf(&g->wild, n)->kind;
+        bool copy = heldJob(&g->p, HUNT) == SOFT_PRINTS && (species == MEADOW_HARE || species == FOLD_LAMB);
+        label(-320, 410, 0, CREAM, "%s", g->wild.progress < SKETCH_TIME ? k->name
+              : !copy ? "Added to the field guide" : jobReady(&g->p, HUNT) ? "Both pictures ready" : "One picture for Ivi");
         rect(177, 439, 286, 6, 0x394954, 245);
         rect(177, 439, 286 * g->wild.progress / SKETCH_TIME, 6, GOLD, 255);
         if (g->saved)

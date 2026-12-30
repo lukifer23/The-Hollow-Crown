@@ -84,7 +84,8 @@ void resetCoach(Game *g) {
 void visitWatch(Game *g, int site) {
     Save *p = &g->p;
     if (site == WATCH_DOOR) {
-        trackQuest(g, Q_FEN);
+        if (workSlot(g) != HUNT || heldJob(p, HUNT) != ROOK_CALL)
+            trackQuest(g, Q_FEN);
         if (!p->weapon) {
             note(g, "Ask Talla for equipment first");
             return;

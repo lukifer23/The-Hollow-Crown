@@ -4,6 +4,8 @@ Use [the device table](TEKKO.md#what-each-unit-ran) for provenance. These are sc
 
 ## Comparable baselines
 
+[1.102](archive/releases/1.102.md#handhelds) compares the same seven routes on both units. Separate the new commissions from Adventure, Lamp and Warmbrick when comparing releases.
+
 [1.101](archive/releases/1.101.md#handhelds) repeats Adventure and Lamp, adds Warmbrick to both and exchanges the two ending routes between devices. Compare the common stretch to Owlhold separately.
 
 [1.100](archive/releases/1.100.md#handhelds) follows three shared routes with a different ending journey on each device. Compare the common inputs separately from those two longer journeys.

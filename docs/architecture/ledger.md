@@ -8,6 +8,14 @@ See [the second survey](chapters.md) for changes to story stages, branches, timi
 
 Start with [By Hand](../../tests/table.c) and Meeting. A recording can miss an optional line, and the same heading can cover several speakers. The journal depends on delivery as well as departure. Check it before and after calling on Quill and when coming back to Nod. The count reuses the six votes. Its open and confirm flags, like the gesture of rising, are transient. Test the next interaction after closing the page.
 
+## Stories and slips
+
+[Compiled ledger](../../benchmarks/desktop/1.102-ledger.json.gz) · [Readings by ID](../../tools/stories.tsv) · [Four outings](../gallery/errands.md)
+
+Each entry in `chapters.records` keeps a reading alongside its recorded stages and first finish. Match both ID and title before joining. A decision to keep or revise is an editorial judgment. The revisit column names an order, interruption or other condition worth checking. Look for a separate route or test before counting it as exercised. A story can reach a conclusion without a TALK page.
+
+The job table includes the actual task method, weapon requirement, progress mask, first goal and reply. A two-bit mask can mean two sketches, two Crypt enemies or a particular pair of wolves. Read it with the assignment ID. The one-bit challenges use the same slot. [Job and ledger checks](../../tests/ledgercheck.py) reject a conflicting title, missing review or stale join.
+
 ## The speaker and the page
 
 In the [1.101 ledger](../../benchmarks/desktop/1.101-ledger.json.gz), a reading joins the active heading and line to the place and moment a page appeared. Keep its index. Look up that index in `readings.changes` for the stories that advanced on **that tick**. More than one can advance together. A nearby line can belong to an entirely different conversation. [The reader](../../tools/ledger.py) takes the difference from [the same stage tracker](../../tools/storygraph.py) that builds the routes.

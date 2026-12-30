@@ -218,6 +218,34 @@ static void lastCoin(void) {
     puts("PASS every purse from empty to full, split payments and accurate notices");
 }
 
+// Just enough, one short, nothing and everything between. Keep the
+// home and the light even when the traveler can't accept every coin.
+static void giftsAtHome(void) {
+    for (int lamp = 0; lamp <= 1; lamp++) {
+        int amount = lamp ? 18 : 35, flag = lamp ? BEACON : PAID, id = lamp ? LANTERN : KEEPER;
+        for (int room = 0; room <= amount + 1; room++) {
+            Save p = shopper();
+            p.gold = MAX_COINS - room;
+            p.flags = lamp ? FAVOR | REED : ARMED | PRINTS | WOOD | BOSS | HATCH | HEARD;
+            p.herbs = lamp ? 2 : 0;
+            p.puzzle = lamp ? 0 : 3;
+            p.weapon = lamp ? 0 : SWORD;
+            p.tracked = lamp ? Q_LAMP : Q_BELL;
+            assert(valid(&p));
+            resume(&t, p);
+            interact(&t, id);
+            assert(t.page == TALK && (t.p.flags & flag) && !t.p.herbs);
+            assert(t.p.gold == p.gold + (room < amount ? room : amount) && t.p.xp == 40);
+            assert(!!strstr(t.msg, lamp ? "18 coins" : "35 coins") == (room >= amount));
+            assert(strstr(t.msg, lamp ? "heals" : "cottage") && t.receipt.purseFull == (room < amount));
+            assert(valid(&t.p));
+            p = t.p;
+            resume(&t, p);
+            interact(&t, id);
+            assert(t.p.gold == p.gold && t.p.xp == p.xp);
+        }
+    }
+}
 static void forABloom(void) {
     for (int room = 0; room <= 11; ++room) {
         Save p = shopper();
@@ -235,6 +263,7 @@ static void forABloom(void) {
         int paid = room < 10 ? room : 10;
         assert(t.page == TALK && !t.p.herbs && t.p.flags & FAVOR);
         assert(t.p.gold == p.gold + paid && t.receipt.coins == paid && t.receipt.xp == 20);
+        assert(!!strstr(t.msg, "Ten coins for") == (room >= 10) && strstr(t.msg, "Reed"));
         assert(talkReceipt(&t, text, sizeof text));
         assert(!!strstr(text, "Purse full") == (room < 10));
         if (room == 1)
@@ -789,6 +818,7 @@ void moneyChecks(void) {
     collectLater();
     purseAndJars();
     estimateChecks();
+    giftsAtHome();
     forABloom();
     lastCoin();
     unopened();

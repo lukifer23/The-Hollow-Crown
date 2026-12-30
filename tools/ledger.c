@@ -272,12 +272,17 @@ static void activities(void) {
                      (i >= Q_FURNACE && i <= Q_WINTER);
         printf("%d\t%s\t%s\n", i, label(questTitle(i)), crown ? "III.c" : "IV.d");
     }
-    puts("#jobs\tid\tname\tkind\tclient\tpay\titem\tquantity\trequest");
+    puts("#jobs\tid\tname\tkind\tclient\tpay\titem\tquantity\trequest\tmethod\tfirst_goal\tmark\tneeds_weapon\treply");
     for (int i = 1; i < JOB_END; i++) {
         const Job *j = jobAt(i);
         assert(j);
-        printf("%d\t%s\t%d\t%s\t%d\t%d\t%d\t%s\n", i, label(j->title), j->kind,
-               label(j->client), j->pay, j->item, j->count, label(j->ask));
+        static const char *const methods[JOB_SLOTS] = {"gather", "deliver", "lookout", "goose", "den"};
+        const char *method = i == SOFT_PRINTS ? "sketch" : i == TWO_SOUNDS ? "patrol"
+                             : i == ROOK_CALL ? "parade" : i == YARD_CALL ? "bridge or bout"
+                             : methods[j->kind];
+        printf("%d\t%s\t%d\t%s\t%d\t%d\t%d\t%s\t%s\t%s\t%d\t%d\t%s\n", i, label(j->title), j->kind,
+               label(j->client), j->pay, j->item, j->count, label(j->ask), method,
+               label(j->step[0].goal), jobGoal(i), needsWeapon(i), label(j->thanks));
     }
     puts("#job_stops\tjob\trow\tarea\tx\tz\tdone");
     for (int i = 1; i < JOB_END; i++) {

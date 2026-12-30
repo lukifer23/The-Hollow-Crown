@@ -60,7 +60,13 @@ compare("march", ("eastDoors marchFirst boatsLow boatStair nineteenCups quietYok
                   "greatBell oakRunners lampOne cupGlow").split())
 compare("footprints", ("smallOwl prints toastMoth curtsey birdLens slipway holt otterLens quayFloat fishLens "
                        "stepFloat redStepFish").split())
-compare("wardens", "socks lampThere dryDock foundKevin kevinHome eastWolves".split())
+compare("bounties", ["thankYou"])
+compare("wolfpack", ["wolfThanks"])
+compare("softprints", "ivisOrder hareFeet findLamb tinyHooves washstand".split())
+compare("twosounds", "patrolSlip secondSwing oneSound listenAgain twoSounds kettleHiss".split())
+compare("loosescrew", "looseScrew rookCall lap02_looseAgain lap02_foundScrew leftKnee".split())
+compare("shortstraw", "shortStraw yardCall lap02_eyesAndFeet myFeet".split())
+compare("wardens", "socks lampThere dryDock foundKevin kevinHome eastWolves kevinThanks dotThanks wolvesGone".split())
 compare("keeper", ("choirFirst firstRaft riverWarden smallCup softBop breathing spareCoat thursdayAgain smallProudBell").split())
 compare("lowcrypt", ("lowDoor safeLamp sentinelSwing sevenPairs wispSpark lastHall anchorSwing stoodDown "
                      "tideClasp alwaysHere tideBook sideDoor cryptMap").split())
@@ -74,7 +80,7 @@ compare("roadhouse", ("forSale hettie dustyRoom biscuit bram firstGuest fullHous
 compare("merchant", "ironTyres secondTeam ourStall".split())
 compare("potluck", "copperRange moneyPage saveForSweets saveOneBloom cookbook oneBloomShort oneFromHome".split())
 compare("gonefishing", "fathom wheelPerch fishTank fishBook".split())
-compare("riverjobs", "goodEvening foundSpoon spoonFollows spoonHome".split())
+compare("riverjobs", "goodEvening foundSpoon spoonFollows spoonHome spoonThanks riverThanks".split())
 compare("emberfall", ("warmDoor emberfall forgeLit standingBridge skySeam levelBridge breathingWall tooth workLine clinkerRoll hufferPuff "
                       "colossus bigSitDown outByTheLamp backToSit").split())
 compare("underdeep", ("knittedLid hushwater darkLake firstGlow blueLake thePillow newGap unlitLine dimlingHop wakerAwake snufferPuff "
@@ -99,7 +105,7 @@ compare("opendoors", "sugarMouse lostProperty torsRoom tallasKitchen clockHouse 
 compare("roomtogrow", "newPaint windowBoxes".split())
 compare("newcomers", "juniper goose gooseCaught lullaby redFlag".split())
 compare("muddyknees", "burdock atHome tuft beansOnTheVine twoSunbeans sellOrCompost soldTogether compost lockedSeeds missingCompost".split())
-compare("saltdoors", "tangleDoor tangle secondBowl rightShell dryRoom cushionUp dryCat findBrim backForLunch bowlDoor chowder".split())
+compare("saltdoors", "tangleDoor tangle crabInAKnot bibAndBob secondBowl rightShell dryRoom cushionUp dryCat findBrim backForLunch bowlDoor chowder".split())
 compare("neighbors", ("crownPigeons pigeonBow sandSeals sealWave mouseQueue warmBrick mittenFox foxCrouch foxLeap foxLands foxPounce buttonSquirrels buttonFound "
                       "trufflePigs lastPiglet countingSnouts caughtUp sixFrames broomBadger sweptStep leapfrog overTheTop fullFrames").split())
 compare("onehotsupper", "gullySign goldLineSnow lookout comeIn maAtTheTub theHeap heapGone backwardLookout".split())

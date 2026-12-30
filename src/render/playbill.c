@@ -61,6 +61,8 @@ void showAct(const Game *g) {
             label(284, y + 42, 0, TEAL, "Purse full     +%d XP", a->xp);
         else if (s->first)
             label(284, y + 42, 0, TEAL, "+%d coins     +%d XP", s->coins, a->xp);
+        else if (s->act == ROOK_ACT && heldJob(&g->p, HUNT) == ROOK_CALL && jobReady(&g->p, HUNT))
+            label(284, y + 42, 0, TEAL, "%d/%d   Pay at the bell", s->ribbons, s->initial);
         else
             label(284, y + 42, 0, TEAL, "%d of %d ribbons", s->ribbons, s->initial);
         if (s->ribbons == s->initial)

@@ -204,6 +204,8 @@ void yardResult(Game *g, bool won) {
     y->newMark = false;
     if (!won || y->sample)
         return;
+    if (y->round == 2)
+        stampRematch(g, YARD_CALL);
     unsigned add = (y->bout ? BOUT_MARK : BRIDGE_MARK) << y->round;
     if (y->bout && y->lives == 3)
         add |= CLEAN_MARK << y->round;

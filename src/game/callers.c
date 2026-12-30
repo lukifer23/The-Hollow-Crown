@@ -246,8 +246,14 @@ void callReward(Game *g, unsigned *word, unsigned done, int coins, int xp) {
     g->save = 1;
     g->sound = TRUE_NOTE;
 }
-static void reward(Game *g, unsigned done, int coins, int xp) {
-    callReward(g, &g->p.calls, done, coins, xp);
+// Keep the ending even if only part of the gift fits. The
+// conversation receipt shows the actual gain and any shortfall.
+static const char *reward(Game *g, unsigned done, const char *ending, const char *gift,
+                          const char *shortfall) {
+    static char line[158];
+    callReward(g, &g->p.calls, done, 20, 25);
+    snprintf(line, sizeof line, "%s%s", ending, g->receipt.purseFull ? shortfall : gift);
+    return line;
 }
 void feedCaller(Game *g) {
     g->p.hp = 100;
@@ -331,8 +337,9 @@ static const char *rope(Game *g, int k) {
         g->sound = CHIME;
         return comes[at];
     }
-    reward(g, KNOT_DONE, 20, 25);
-    return "The knot falls open, and there's a crab in it with a cup of tea. 'I was having some peace and quiet,' it says. You get 20 coins. The crab gets a biscuit.";
+    return reward(g, KNOT_DONE,
+                  "The knot falls open, and there's a crab in it with a cup of tea. 'I was having some peace and quiet,' it says.",
+                  " You get 20 coins. The crab gets a biscuit.", " The crab gets a biscuit.");
 }
 static const char *nettle(Game *g) {
     g->sound = CHIME;
@@ -373,8 +380,9 @@ static const char *shell(Game *g, int k) {
         g->sound = CHIME;
         return right[k];
     }
-    reward(g, CRABS_DONE, 20, 25);
-    return "Bib takes the big room. Bob takes the thumb. Then they swap. Then they swap back. Winkle gives you 20 coins and a very small rent book.";
+    return reward(g, CRABS_DONE,
+                  "Bib takes the big room. Bob takes the thumb. Then they swap. Then they swap back.",
+                  " Winkle gives you 20 coins and a very small rent book.", " Winkle gives you a very small rent book.");
 }
 
 // The Dry Room. Chair on the table, cushion on the chair, cat on the cushion.
@@ -400,8 +408,9 @@ static const char *lift(Game *g, int k) {
         g->sound = CHIME;
         return done[k];
     }
-    reward(g, TIDE_DONE, 20, 25);
-    return "The cat walks up the whole thing like a stair, turns round twice and sits. Four o'clock. In comes the tide, and it can't reach. Ebb cries a bit. 20 coins.";
+    return reward(g, TIDE_DONE,
+                  "The cat walks up the whole thing like a stair, turns round twice and sits. Four o'clock. In comes the tide, and it can't reach. Ebb cries a bit.",
+                  " 20 coins.", "");
 }
 
 // The Echo Office. Listen to a jar, and take it to where it was shouted.
@@ -441,8 +450,9 @@ static const char *echoHole(Game *g, int k) {
         return k == 0 ? "'Mooooo!' Off it goes down the pipe. Somewhere, a cow looks up." : k == 1 ? "Plop! Off it goes. A moment later a hat comes OUT. Hark puts it on."
                                                                                                     : "Off it goes, rumbling. Hark holds on to the shelf until it's finished.";
     }
-    reward(g, ECHOES_DONE, 20, 25);
-    return "The last one goes home. It's quite quiet. 'Thank you,' says Hark. 'Thank you,' says the room. 'That one's mine,' says Hark. 'It can stay.' 20 coins.";
+    return reward(g, ECHOES_DONE,
+                  "The last one goes home. It's quite quiet. 'Thank you,' says Hark. 'Thank you,' says the room. 'That one's mine,' says Hark. 'It can stay.'",
+                  " 20 coins.", "");
 }
 static const char *hark(Game *g) {
     g->sound = CHIME;
@@ -486,8 +496,9 @@ static const char *smallBell(Game *g, int k) {
     if (!(g->p.calls & TUNE_DONE)) {
         g->call.step = k == tune[g->call.step] ? g->call.step + 1 : k == tune[0];
         if (g->call.step == SUPPER_NOTES) {
-            reward(g, TUNE_DONE, 20, 25);
-            return "Ding, dong, ding, dong, DING! Doors bang all the way up the tree. Forty people arrive with spoons. Twill hasn't made any supper. 20 coins, quick!";
+            return reward(g, TUNE_DONE,
+                          "Ding, dong, ding, dong, DING! Doors bang all the way up the tree. Forty people arrive with spoons. Twill hasn't made any supper.",
+                          " 20 coins, quick!", "");
         }
         snprintf(line, sizeof line, "%s   /   %d of %d", names[k], g->call.step, SUPPER_NOTES);
     } else

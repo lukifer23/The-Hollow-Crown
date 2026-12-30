@@ -422,7 +422,7 @@ static void money(void) {
     // Ten ordinary slips of paper buy the inn. None of these ten needs a blade.
     int calm = 0, coins = 0;
     for (int id = 1; id < JOB_END; id++)
-        if (jobAt(id)->kind != HUNT)
+        if (!needsWeapon(id))
             calm++, coins += jobAt(id)->pay;
     int each = coins / calm, slips = (INN_PRICE + each - 1) / each, cost = 0;
     assert(calm > 20 && slips <= 12);

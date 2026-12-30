@@ -23,7 +23,11 @@ bool inView(float x, float z, float radius) {
 // Test a short, tapered sight line to the traveler's shoulders. Keep
 // conversations, first person and people in front of the player intact.
 bool blocksView(const Game *g, V top, float halfWidth) {
-    float dx = g->p.x - eye.x, dz = g->p.z - eye.z;
+    // While sketching, the lens points at the animal. A passer-by can
+    // be well beyond the traveler but fill the whole drawing frame.
+    bool drawing = g->page == PLAY && g->wild.progress && g->wild.subject >= 0;
+    Point target = drawing ? g->wild.animal[g->wild.subject].at : (Point){g->p.x, g->p.z};
+    float dx = target.x - eye.x, dz = target.z - eye.z;
     float r = dx * dx + dz * dz;
     if (r < .49f)
         return false;
@@ -35,7 +39,8 @@ bool blocksView(const Game *g, V top, float halfWidth) {
     float width = halfWidth + .28f * t;
     if (offset * offset >= width * width * r)
         return false;
-    float chest = surface(g->p.area, g->p.x, g->p.z) + 1.1f + g->y;
+    float chest = drawing ? eye.y - tanf(pitch) * sqrtf(r)
+                          : surface(g->p.area, g->p.x, g->p.z) + 1.1f + g->y;
     return top.y > eye.y + (chest - eye.y) * t - .28f;
 }
 
@@ -787,7 +792,8 @@ void scene(Game *g) {
             if (celebrating(g) || onTheStand(g, i)) // They're all on the green
                 continue;
             float d = dist(x - eye.x, z - eye.z);
-            if (d > 33 || d < .43f || (d < 7 && showPlayer && inTheWay(g, i, y)))
+            if (d > 33 || d < .43f || (d < 7 && (showPlayer || (sketch && g->wild.progress &&
+                                                            g->wild.subject >= 0)) && inTheWay(g, i, y)))
                 continue;
             if (!portrait && d > 5 && behindHouse(a, (V){x, y, z}, 1, 2.5f))
                 continue;

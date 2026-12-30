@@ -158,6 +158,19 @@ static void keepTheWick(void) {
     press(A);
     assert(g.page==PLAY);
 }
+void drillAgain(void) {
+    assert(g.page == YARD_PAGE && g.yard.mode == YARD_BOARD);
+    press(DOWN);
+    press(DOWN);
+    assert(g.yard.round == 2);
+    press(A);
+    press(A);
+    cross(2);
+    assert(g.yard.mode == YARD_RESULT && g.yard.won && !g.yard.newMark);
+    mark("eyesAndFeet");
+    press(A);
+    assert(g.page == PLAY);
+}
 void yardWalk(bool fight) {
     assert(yardOpen(&g.p) && !g.p.trials);
     if (g.p.area == BELLBOUGH) {

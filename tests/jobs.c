@@ -57,13 +57,17 @@ static void ready(Game *v, int slot) {
 static void tables(void) {
     for (int id = 1; id < JOB_END; id++) {
         const Job *j = jobAt(id);
-        int kind = id < LONG_NIGHT_TEA ? (id - 1) / JOB_POOL
+        int kind = id >= SOFT_PRINTS ? HUNT
+                   : id < LONG_NIGHT_TEA ? (id - 1) / JOB_POOL
                    : id < SNAIL_SUPPER ? (id - LONG_NIGHT_TEA) / ROAD_POOL
                    : id < HEDGE_FLOWERS ? id - SNAIL_SUPPER
                                          : (id - HEDGE_FLOWERS) % ESCORT;
+        for (int q = 0; q < QUEST_COUNT; q++)
+            assert(strcmp(questTitle(q), j->title));
         assert(j && j->kind == kind && j->title && j->client && j->ask &&
                j->thanks && j->pay >= 6 && j->pay <= 14);
-        assert(j->step[0].goal && j->step[0].site == JOB_TARGET);
+        int site = id == ROOK_CALL ? WATCH_DOOR : id == YARD_CALL ? YARD_POST : JOB_TARGET;
+        assert(j->step[0].goal && j->step[0].site == site);
         if (j->kind == GATHER) {
             assert((clubJob(id) ? !!crops[j->item - CROP_GOODS].name : !!item(j->item)) && j->count > 0);
             if (clubJob(id)) // Worth more than Burdock would give you, or why bother?
@@ -104,7 +108,7 @@ static void tables(void) {
                 last = at;
             }
         }
-        if (j->kind == HUNT)
+        if (j->kind == HUNT && id != YARD_CALL)
             assert(j->step[1].goal);
     }
     assert(!jobAt(0) && !jobAt(JOB_END) && !jobAt(-1));
@@ -197,7 +201,12 @@ static void holding(void) {
             if (jobAt(id)->kind == GATHER)
                 assert(!stock(&v.p, jobAt(id)->item));
             sameWorld(&before, &v.p);
-            // Pressing on takes a new slip. It can never pay the old one.
+            // The first A on a receipt just turns it over, even with a full purse.
+            Save paid = v.p;
+            v.save = 0;
+            browseContents(&v, (Cmd){.hit = A});
+            assert(!v.index.reply && !heldJob(&v.p, slot) && !v.save && !v.notice);
+            assert(!memcmp(&v.p, &paid, sizeof paid));
             assert(!finishJob(&v, slot) && v.p.gold == 9999);
         }
 }
@@ -510,7 +519,143 @@ static void everySlip(void) {
         }
     }
 }
+// Exercise the signed slip and both banks without sharing any state
+// with a recording. Walks below earn the same marks through real controls.
+static void fourthSlip(Save p, int id) {
+    bool east = eastward(&p);
+    int board = east ? WARDEN_BOARD : NOTICEBOARD;
+    p.area = sites[board].area;
+    p.x = east ? sites[board].x : -.07f;
+    p.z = east ? sites[board].z : 1;
+    for (int i = 0; i < 4 && offeredJob(&p, HUNT) != id; i++)
+        p.sunrises++;
+    assert(offeredJob(&p, HUNT) == id);
+    assert(valid(&p));
+    Game v = {.p = p, .page = PLAY};
+    pick(&v, HUNT);
+    v.p = p;
+    assert(acceptJob(&v, HUNT) && !v.labor.pack);
+    browseContents(&v, (Cmd){.hit = X});
+    assert(v.index.letGo && heldJob(&v.p, HUNT) == id);
+    browseContents(&v, (Cmd){.hit = X});
+    assert(!heldJob(&v.p, HUNT) && !v.pin && offeredJob(&v.p, HUNT) == id);
+    assert(acceptJob(&v, HUNT) && !jobReady(&v.p, HUNT));
+    for (int n = 0; n < 10; n++) {
+        v.p.sunrises++;
+        assert(shownJob(&v.p, HUNT) == id);
+    }
+    Save invalid = v.p;
+    invalid.jobs[HUNT] |= (uint32_t)(jobGoal(id) + 1) << 8;
+    assert(!valid(&invalid));
+    Save begin = safeProfile(&v);
+    assert(writeSave(2, &begin) && begin.followWork == HUNT + 1);
+    if (id == SOFT_PRINTS) {
+        assert(!deliverPortrait(&v, WIND_FAWN) && deliverPortrait(&v, FOLD_LAMB));
+        assert(!deliverPortrait(&v, FOLD_LAMB) && jobProgress(&v.p, HUNT) == 2);
+        assert(strstr(jobTask(&v, HUNT)->goal, "hare") && deliverPortrait(&v, MEADOW_HARE));
+    } else if (id == TWO_SOUNDS) {
+        int wisp = CRYPT_FOES;
+        while (wisp < UNDERTOW && encounters[wisp].kind != WISP)
+            wisp++;
+        assert(wisp < UNDERTOW && !markPatrol(&v, wisp));
+        v.p.area = CRYPT;
+        assert(!markPatrol(&v, ASH_WOLVES) && !markPatrol(&v, UNDERTOW) && !markPatrol(&v, UNDERTOW + 1));
+        assert(markPatrol(&v, wisp) && !markPatrol(&v, wisp) && jobProgress(&v.p, HUNT) == 2);
+        assert(!v.labor.pack && markPatrol(&v, CRYPT_FOES));
+        v.p.area = OWLHOLD;
+    } else if (id == YARD_CALL) {
+        v.p.area = DRILL_YARD;
+        assert(boardSite(&v.p) == WARDEN_BOARD);
+        for (int n = 0; n <= 4; n++) {
+            v.yard = (Yard){.mode = YARD_FLOOR, .round = n ? 2 : 1, .sample = n == 1, .bout = n == 4};
+            v.save = 0;
+            yardResult(&v, n != 2);
+            assert(jobReady(&v.p, HUNT) == (n >= 3));
+            if (n == 3)
+                assert(v.save); // An old stamp still signs the slip.
+        }
+        assert(workArea(&v, HUNT) == OWLHOLD);
+        v.p.area = OWLHOLD;
+    } else {
+        assert(id == ROOK_CALL);
+        stampRematch(&v, YARD_CALL);
+        assert(!jobProgress(&v.p, HUNT));
+        stampRematch(&v, ROOK_CALL);
+        stampRematch(&v, ROOK_CALL);
+    }
+    assert(jobReady(&v.p, HUNT) && valid(&v.p) && v.p.gold == p.gold && v.p.xp == p.xp);
+    int room = jobAt(id)->pay;
+    v.p.gold = MAX_COINS;
+    Save full = safeProfile(&v), disk;
+    assert(writeSave(2, &full) && load(2, &disk) == 1 && disk.followWork == HUNT + 1);
+    resume(&v, disk);
+    assert(workSlot(&v) == HUNT && jobReady(&v.p, HUNT));
+    assert(!finishJob(&v, HUNT) && jobReady(&v.p, HUNT));
+    v.p.gold -= room - 1;
+    assert(!finishJob(&v, HUNT) && jobReady(&v.p, HUNT));
+    v.p.gold--;
+    assert(finishJob(&v, HUNT) && v.p.gold == MAX_COINS && !v.pin);
+    assert(!finishJob(&v, HUNT) && !heldJob(&v.p, HUNT) && jobOpen(&v.p, id));
+    Save paid = safeProfile(&v);
+    assert(writeSave(2, &paid) && load(2, &disk) == 1 && !heldJob(&disk, HUNT) && disk.gold == MAX_COINS);
+}
+static void veteranWork(void) {
+    // Compare this week's notices with the six original dens, including
+    // somebody who's already finished the book or crossed the brass line.
+    Save p = fresh;
+    p.sketches = 15;
+    p.softStep = 1;
+    p.flags |= ARMED;
+    p.weapon = SWORD;
+    p.badges = GRADUATED;
+    p.boltTime = p.kiteTime = p.rookTime = 300;
+    Save east = {.hp = 100, .area = CRYPT, .z = -18, .knock = ENTERED_BOUGH, .hold = HOLD_BITS,
+                 .march = MARCH_BITS, .marchSites = MARCH_SIGHTS, .choir = MET_WARDEN * 2 - 1,
+                 .crypt = CRYPT_BITS, .flags = ARMED, .weapon = SWORD};
+    east.trials = YARD_ENTERED | HALL_SIGNED | (7 * BRIDGE_MARK);
+    assert(valid(&p) && valid(&east));
+    int local = 0, remote = 0;
+    for (int day = 0; day < 30; day++) {
+        p.sunrises = east.sunrises = day;
+        int id = offeredJob(&p, HUNT), far = offeredJob(&east, HUNT);
+        local += id != OAT_WOLVES && id != LANE_WOLVES && id != FOLD_WOLVES;
+        remote += far != PATH_WOLVES && far != FERN_WOLVES && far != DOCK_WOLVES;
+    }
+    fprintf(stderr, "Work other than the six dens in thirty mornings: village %d, wardens %d\n", local, remote);
+    // Room for fresh work between every pair of den visits.
+    assert(local >= 15 && remote >= 15);
+    fourthSlip(p, SOFT_PRINTS);
+    fourthSlip(p, ROOK_CALL);
+    fourthSlip(east, TWO_SOUNDS);
+    fourthSlip(east, YARD_CALL);
+    // The two-den board must still offer Fern while Dot is already
+    // teaching. Check all four combinations of each board's new gates.
+    for (int k = 0; k < 4; k++) {
+        Save a = p, b = east;
+        if (!(k & 1))
+            a.softStep = 0;
+        if (!(k & 2))
+            a.rookTime = 0;
+        b.crypt = b.choir = 0;
+        b.area = OWLHOLD;
+        if (!(k & 2))
+            b.trials = 0;
+        if (k & 1)
+            b.choir = MET_WARDEN;
+        int choices[JOB_END] = {0};
+        for (int day = 0; day < 12; day++) {
+            a.sunrises = b.sunrises = day;
+            choices[offeredJob(&a, HUNT)]++;
+            choices[offeredJob(&b, HUNT)]++;
+        }
+        assert(choices[FERN_WOLVES] && choices[PATH_WOLVES] && choices[OAT_WOLVES] &&
+               choices[LANE_WOLVES] && choices[FOLD_WOLVES]);
+        assert(!!choices[DOCK_WOLVES] == !!(k & 1) && !!choices[SOFT_PRINTS] == !!(k & 1));
+        assert(!!choices[YARD_CALL] == !!(k & 2) && !!choices[ROOK_CALL] == !!(k & 2));
+    }
+}
 void jobChecks(void) {
+    veteranWork();
     everySlip();
     tables();
     rotation();
@@ -619,6 +764,157 @@ static void paid(int slot, int coins, const char *view) {
     assert(g.p.gold == before + coins && g.index.reply == id && !heldJob(&g.p, slot));
     if (view)
         mark(view);
+}
+
+// Open both contracts from the ordinary board, keep the follow through
+// Continue and come back for exactly one payment.
+static void onTheBoard(int where) {
+    strollTo(where);
+    use(where);
+    assert(g.page == CONTENTS && g.index.leads);
+    if (!g.index.work)
+        press(Y);
+    slip(HUNT);
+}
+static void takeOrder(int id, const char *view) {
+    assert(shownJob(&g.p, HUNT) == id);
+    mark(view);
+    press(A);
+    assert(heldJob(&g.p, HUNT) == id && !jobReady(&g.p, HUNT));
+    press(B);
+    assert(g.page == PLAY && workSlot(&g) == HUNT);
+    sameJobs();
+}
+static void collectOrder(int where, int id, const char *view) {
+    int before = g.p.gold, pay = jobAt(id)->pay;
+    assert(jobReady(&g.p, HUNT));
+    sameJobs();
+    onTheBoard(where);
+    paid(HUNT, pay, view);
+    press(B);
+    assert(g.page == PLAY && !heldJob(&g.p, HUNT) && !g.pin && g.p.gold == before + pay);
+    sameJobs();
+    assert(!heldJob(&g.p, HUNT) && g.p.gold == before + pay && valid(&g.p));
+}
+static void portrait(int type, const char *view) {
+    assert(g.p.area == FIELD && goal(&g)->site == JOB_TARGET && wantsPortrait(&g.p, type));
+    for (int n = 0; n < 12 && wantsPortrait(&g.p, type); n++) {
+        Point at;
+        assert(waypoint(&g, &at));
+        float dx = at.x - g.p.x, dz = at.z - g.p.z, d = dist(dx, dz);
+        if (d > 7.5f) {
+            go(at.x - dx * 6.f / d, at.z - dz * 6.f / d);
+            continue;
+        }
+        look(at.x, at.z, .293f);
+        for (int i = 0; i < 120 && wantsPortrait(&g.p, type); i++) {
+            cmd((Cmd){.hit = i ? 0 : L, .held = L});
+            if (view && g.wild.progress == 32) {
+                assert(g.wild.subject >= 0 && homeOf(&g.wild, g.wild.subject)->kind == type);
+                markHeld(view, (Cmd){.held = L});
+                view = NULL;
+            }
+        }
+    }
+    assert(!view && !wantsPortrait(&g.p, type) && g.wild.progress == SKETCH_TIME);
+    cmd((Cmd){0});
+}
+void extraShift(int order) {
+    bool yard = order == YARD_CALL;
+    int xp = g.p.xp, gold = g.p.gold;
+    if (!yard) {
+        strollTo(WATCH_EXIT);
+        use(WATCH_EXIT);
+    }
+    assert(jobOpen(&g.p, order));
+    int board = yard ? WARDEN_BOARD : NOTICEBOARD;
+    if (offeredJob(&g.p, HUNT) != order) {
+        int day = yard && !jobOpen(&g.p, DOCK_WOLVES) ? 2 : 1;
+        if (yard)
+            ringFor(farStopOf(FIELD));
+        for (int i = 0; i < 4 && g.p.sunrises % 4 != day; i++)
+            waitForMorning();
+        if (yard)
+            ringFor(MAP_OWLHOLD);
+    }
+    onTheBoard(board);
+    takeOrder(order, yard ? "shortStraw" : "looseScrew");
+    int door = yard ? YARD_GATE : WATCH_DOOR, post = yard ? YARD_POST : PARADE_DRUM;
+    seek(door, NULL);
+    use(door);
+    assert(workSlot(&g) == HUNT && goal(&g)->site == post && !jobReady(&g.p, HUNT));
+    sameJobs();
+    assert(goal(&g)->site == post && !jobReady(&g.p, HUNT));
+    seek(post, yard ? "yardCall" : "rookCall");
+    use(post);
+    recordLap(2);
+    if (yard)
+        drillAgain();
+    else
+        looseScrewRematch();
+    recordLap(0);
+    assert(jobReady(&g.p, HUNT) && g.p.xp == xp && g.p.gold == gold);
+    sameJobs();
+    int out = yard ? DRILL_OUT : WATCH_EXIT;
+    assert(goal(&g)->site == out);
+    seek(out, NULL);
+    use(out);
+    assert(workSlot(&g) == HUNT && goal(&g)->site == JOB_TARGET);
+    collectOrder(board, order, yard ? "myFeet" : "leftKnee");
+    assert(g.p.xp == xp && g.p.gold == gold + jobAt(order)->pay);
+    printf("PASS rematch %s, no new XP, one board payment, gold %d, XP %d, mark %u, reload\n",
+           jobAt(order)->title, g.p.gold, g.p.xp, g.p.jobs[HUNT]);
+}
+void ivisOrder(void) {
+    assert(g.p.softStep && !g.p.weapon);
+    for (int day = 0; day < 4 && offeredJob(&g.p, HUNT) != SOFT_PRINTS; day++)
+        waitForMorning();
+    onTheBoard(NOTICEBOARD);
+    int xp = g.p.xp, gold = g.p.gold;
+    takeOrder(SOFT_PRINTS, "ivisOrder");
+    portrait(MEADOW_HARE, "hareFeet");
+    assert(jobProgress(&g.p, HUNT) == 1);
+    sameJobs();
+    showWay(HUNT, "findLamb");
+    go(0, 12);
+    go(-1.11f, 17.9f);
+    portrait(FOLD_LAMB, "tinyHooves");
+    collectOrder(NOTICEBOARD, SOFT_PRINTS, "washstand");
+    assert(g.p.xp == xp && !g.p.weapon && g.p.gold == gold + 10 && g.p.softStep && g.p.sketches == 15);
+    puts("PASS a second drawing of each animal, Continue between, no second training reward and one payment");
+}
+void wardensOrder(void) {
+    assert(g.p.crypt == CRYPT_BITS && g.p.area == CHOIR);
+    ringFor(MAP_OWLHOLD);
+    if (offeredJob(&g.p, HUNT) != TWO_SOUNDS) {
+        ringFor(farStopOf(FIELD));
+        for (int day = 0; day < 4 && (g.p.sunrises % 4) != 3; day++)
+            waitForMorning();
+        ringFor(MAP_OWLHOLD);
+    }
+    onTheBoard(WARDEN_BOARD);
+    takeOrder(TWO_SOUNDS, "patrolSlip");
+    showWay(HUNT, NULL);
+    for (int hop = 0; hop < 3; hop++) {
+        static const int next[] = {MARCH_DOOR, CHOIR_STEPS, CRYPT_DOOR};
+        assert(goal(&g)->site == next[hop]);
+        // Follow the actual work needle. A fresh place pin here would
+        // displace the job before the next flight of stairs.
+        assert(workSlot(&g) == HUNT);
+        seek(next[hop], NULL);
+        use(next[hop]);
+        assert(workSlot(&g) == HUNT);
+    }
+    assert(g.p.area == CRYPT && g.p.crypt == CRYPT_BITS && !hostile(&g, UNDERTOW));
+    patrolling();
+    assert(goal(&g)->site == CRYPT_OUT && g.p.crypt == CRYPT_BITS);
+    strollTo(CRYPT_OUT);
+    use(CRYPT_OUT);
+    assert(g.p.area == CHOIR);
+    ringFor(MAP_OWLHOLD);
+    collectOrder(WARDEN_BOARD, TWO_SOUNDS, "kettleHiss");
+    assert(g.p.crypt == CRYPT_BITS && completed(&g.p, Q_KEEPER));
+    puts("PASS a second visit below the choir, both sounds, no second captain and pay at Owlhold");
 }
 
 // Four peaceful jobs from one visit. No weapon, no story and no XP.

@@ -538,8 +538,11 @@ void interact(Game *g, int i) {
             // A traveler can visit the tower before ever meeting Orrin.
             // A single conversation should close the whole investigation.
             award(g, PAID, 35, 40);
-            line = "I buried the clapper myself. So it was Cinder singing through the empty bell! "
-                   "Take 35 coins and the cottage south of the forge. Welcome home.";
+            line = g->receipt.purseFull
+                       ? "So it was Cinder singing through the empty bell! Take what fits. "
+                         "The cottage south of the forge is yours. Welcome home."
+                       : "I buried the clapper myself. So it was Cinder singing through the empty bell! "
+                         "Take 35 coins and the cottage south of the forge. Welcome home.";
         } else if (p->flags & HATCH) {
             if (!(p->flags & ARMED))
                 line = "Cinder is awake! Ask Talla for weapons. The road north still needs you.";
@@ -643,7 +646,9 @@ void interact(Game *g, int i) {
         else if (p->herbs) {
             p->herbs--;
             award(g, FAVOR, 10, 20);
-            line = "Ten coins for that bloom! Look for Reed, my rabbit, west of the fishing spot.";
+            line = g->receipt.purseFull
+                       ? "You can't fit all ten. Thanks for the bloom! Look for Reed, my rabbit, west of the fishing spot."
+                       : "Ten coins for that bloom! Look for Reed, my rabbit, west of the fishing spot.";
         }
         break;
     }
@@ -678,8 +683,9 @@ void interact(Game *g, int i) {
         } else {
             p->herbs -= 2;
             award(g, BEACON, 18, 40);
-            line = "The bell sings back across the valley. Its light heals you now. Len left 18 "
-                   "coins beneath the wick.";
+            line = g->receipt.purseFull
+                       ? "The bell sings back across the valley. Its light heals you now. You can't fit all of Len's gift in your purse."
+                       : "The bell sings back across the valley. Its light heals you now. Len left 18 coins beneath the wick.";
         }
         break;
     case CLOSET:

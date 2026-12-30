@@ -397,7 +397,26 @@ static const Job jobs[JOB_END] = {
                     "Cabbage on ALL their whiskers? Well. I expect they were hungry. I'll plant one more, with a sign.", 0, 3,
                     {{28, -31.5f}, {22.5f, -44}, {6.5f, -19.5f}},
                     {GO("Look out past the club beds"), GO("Look out behind the beds"), GO("Look out by the kitchen garden")},
-                    {"A trail of very small crumbs", "Something hiccuped", "Four rabbits, whistling"}, .where = {FIELD}}};
+                    {"A trail of very small crumbs", "Something hiccuped", "Four rabbits, whistling"}, .where = {FIELD}},
+    [SOFT_PRINTS] = {HUNT, 10, "Thumpers and hooves", "Ivi",
+                     "They've drawn the ears from your book. Now they want feet. Near the bell, face a hare and a cloud lamb. Hold L1 still for each.",
+                     "Two great thumpers, four tiny hooves. I can hear them trying both out upstairs. There goes the washstand!",
+                     .step = {GO("Hare and lamb   /   Hold L1"), GO("Lamb by Len   /   Hold L1"),
+                              GO("Meadow hare   /   Hold L1")}, .where = {FIELD}},
+    [TWO_SOUNDS] = {HUNT, 14, "Two sounds below", "River Warden",
+                    "A clank and a hiss below the choir. Beat a drowned sentinel and a lantern wisp in the Low Crypt. Stay by the lamp to rest.",
+                    "No more clanking. Still a faint hiss. Ah. That's my kettle. Thank you for going down there.",
+                    .step = {GO("Beat a sentinel and a wisp"), GO("Put out a lantern wisp"),
+                             GO("Beat a drowned sentinel")}, .where = {CRYPT}},
+    [ROOK_CALL] = {HUNT, 13, "A loose screw", "Clack",
+                   "Something rattles in the Grand Rook. Beat it again at the High Watch drum. Take your time. I'm listening for the screw.",
+                   "Left knee. One more jump and we'd have had to give the front row shields. Here, for your trouble.",
+                   .step = {{0, WATCH_DOOR, "To the High Watch drum"}, {0, PARADE_DRUM, "Win the Grand Rook act"}},
+                   .where = {FIELD}},
+    [YARD_CALL] = {HUNT, 11, "The short straw", "Dot",
+                   "It's my turn to show the new ones. Join me in the west yard? Win Two at once, bridge or bout. I'll do the talking.",
+                   "They wanted to know how you knew when I'd move. I told them about the eyes. Then I showed them my feet.",
+                   .step = {{0, YARD_POST, "Two at once / Bridge or bout"}}, .where = {DRILL_YARD}}};
 static const Task toBoard = GO("Collect your pay at the bell"), vico = GO("Vico has some to sell");
 static const Task toWardens = GO("Collect your pay at Owlhold");
 
@@ -420,7 +439,7 @@ _Static_assert(HUNT + 1 == JOB_SLOTS && LONG_NIGHT_TEA == 1 + JOB_SLOTS * JOB_PO
                    SNAIL_SUPPER == LONG_NIGHT_TEA + JOB_SLOTS * ROAD_POOL &&
                    HEDGE_FLOWERS == SNAIL_SUPPER + JOB_SLOTS && HICCUP_HONEY == HEDGE_FLOWERS + ESCORT &&
                    PIES_TONIGHT == HICCUP_HONEY + ESCORT && TWO_LENSES == PIES_TONIGHT + ESCORT &&
-                   SOFT_FEET == TWO_LENSES + ESCORT && FLASK_SOUP == SOFT_FEET + ESCORT && CORNER_BUNS == FLASK_SOUP + ESCORT && TABLE_FLOWERS == CORNER_BUNS + ESCORT && CAT_SUPPER == TABLE_FLOWERS + ESCORT && FUNNY_GOURDS == CAT_SUPPER + ESCORT && JOB_END == FUNNY_GOURDS + ESCORT,
+                   SOFT_FEET == TWO_LENSES + ESCORT && FLASK_SOUP == SOFT_FEET + ESCORT && CORNER_BUNS == FLASK_SOUP + ESCORT && TABLE_FLOWERS == CORNER_BUNS + ESCORT && CAT_SUPPER == TABLE_FLOWERS + ESCORT && FUNNY_GOURDS == CAT_SUPPER + ESCORT && SOFT_PRINTS == FUNNY_GOURDS + ESCORT,
                "Fill each pool on both boards");
 _Static_assert(CRYPT_FOES == ASH_WOLVES + 6 * WOLVES, "One den for each hunt");
 _Static_assert(JOB_END <= 256 && JOB_TURNS <= 256 && LANE_END < (1 << 10),
@@ -486,7 +505,7 @@ bool riverJob(int id) {
     return id >= CAT_SUPPER && id < FUNNY_GOURDS;
 }
 bool clubJob(int id) {
-    return id >= FUNNY_GOURDS && id < JOB_END;
+    return id >= FUNNY_GOURDS && id < SOFT_PRINTS;
 }
 int jobGoods(const Save *p, int good) {
     if (good > CROP_GOODS)
@@ -499,6 +518,14 @@ bool giveGoods(Save *p, int good, int amount) {
     return changeCrop(p, good - CROP_GOODS, amount);
 }
 bool jobOpen(const Save *p, int id) {
+    if (id == ROOK_CALL)
+        return mirrorShield(p);
+    if (id == YARD_CALL)
+        return p->trials & HALL_SIGNED;
+    if (id == SOFT_PRINTS)
+        return p->softStep;
+    if (id == TWO_SOUNDS)
+        return (p->hold & OWL_BADGE) && (p->crypt & BEAT_SENTINEL) && (p->crypt & BEAT_WISP);
     if (innJob(id))
         return p->inn & (id == PIES_TONIGHT ? HIRED_BRAM : id == FIDDLE_STRING ? HIRED_FIG : INN_OPENED);
     if (emberJob(id))
@@ -547,7 +574,8 @@ bool jobOpen(const Save *p, int id) {
 }
 bool eastward(const Save *p) {
     return (p->hold & OWL_BADGE) &&
-           (p->area == BELLBOUGH || p->area == OWLHOLD || p->area == MARCH || p->area == CHOIR ||
+           (p->area == BELLBOUGH || p->area == OWLHOLD || p->area == DRILL_YARD ||
+            p->area == MARCH || p->area == CHOIR ||
             p->area == CRYPT || p->area == BRIAR || p->area == THORNWILD || p->area == THORN_COURT);
 }
 int boardSite(const Save *p) {
@@ -573,6 +601,18 @@ static int laterOffer(const Save *p, int slot, int turns) {
     }
 }
 static int offerAfter(const Save *p, int slot, int turns) {
+    // Leave every den in circulation. Before the dock opens there are
+    // only two eastern dens, so Dot must leave an odd as well as an
+    // even turn free. Giving a job back never rerolls it.
+    if (slot == HUNT) {
+        bool east = eastward(p);
+        int k = (p->sunrises + turns) % 4;
+        int extra = east && !jobOpen(p, DOCK_WOLVES) ? 2 : 1;
+        int id = k == 3 ? (east ? TWO_SOUNDS : SOFT_PRINTS)
+                        : k == extra ? (east ? YARD_CALL : ROOK_CALL) : NO_JOB;
+        if (id && jobOpen(p, id))
+            return id;
+    }
     int later = !eastward(p) && slot < ESCORT ? laterOffer(p, slot, turns) : NO_JOB;
     if (later)
         return later;
@@ -606,6 +646,10 @@ int jobGoal(int id) {
     const Job *j = jobAt(id);
     if (!j || j->kind == GATHER)
         return 0;
+    if (id == SOFT_PRINTS || id == TWO_SOUNDS)
+        return 3; // One bit for each subject. Either can come first.
+    if (id == ROOK_CALL || id == YARD_CALL)
+        return 1;
     return j->kind == ESCORT ? LANE_END : j->kind == HUNT ? (1 << WOLVES) - 1 : j->count;
 }
 bool jobReady(const Save *p, int slot) {
@@ -651,6 +695,14 @@ bool atBellBoard(const Game *g) {
     return false;
 }
 
+bool needsWeapon(int id) {
+    const Job *j = jobAt(id);
+    return j && j->kind == HUNT && id != SOFT_PRINTS && id != YARD_CALL;
+}
+static bool wolfJob(int id) {
+    return (id >= OAT_WOLVES && id <= FOLD_WOLVES) || id == PATH_WOLVES ||
+           id == FERN_WOLVES || id == DOCK_WOLVES;
+}
 static int firstWolf(int id) {
     return ASH_WOLVES + jobs[id].item * WOLVES;
 }
@@ -662,7 +714,7 @@ static void hidePack(Game *g) {
 void callPack(Game *g) {
     hidePack(g);
     int id = heldJob(&g->p, HUNT);
-    if (!id || jobReady(&g->p, HUNT))
+    if (!wolfJob(id) || jobReady(&g->p, HUNT))
         return;
     int n = firstWolf(id), gone = jobProgress(&g->p, HUNT);
     for (int k = 0; k < WOLVES; k++)
@@ -676,7 +728,7 @@ void callPack(Game *g) {
 // The defeat only opens the way home. There is no body and no bounty here.
 void routWolf(Game *g, int n) {
     int slot = HUNT, id = heldJob(&g->p, slot);
-    if (!id || n < firstWolf(id) || n >= firstWolf(id) + WOLVES)
+    if (!wolfJob(id) || n < firstWolf(id) || n >= firstWolf(id) + WOLVES)
         return;
     setProgress(&g->p, slot, jobProgress(&g->p, slot) | 1 << (n - firstWolf(id)));
     bool done = jobReady(&g->p, slot);
@@ -685,11 +737,69 @@ void routWolf(Game *g, int n) {
     g->save = 1;
 }
 
+// A commission uses the ordinary sketch or encounter. These two bits
+// never respawn anything, spend equipment or award the original prize.
+static int portraitBit(int kind) {
+    return kind == MEADOW_HARE ? 1 : kind == FOLD_LAMB ? 2 : 0;
+}
+bool wantsPortrait(const Save *p, int kind) {
+    return heldJob(p, HUNT) == SOFT_PRINTS && p->area == FIELD &&
+           (portraitBit(kind) & ~jobProgress(p, HUNT));
+}
+bool deliverPortrait(Game *g, int kind) {
+    Save *p = &g->p;
+    if (!wantsPortrait(p, kind))
+        return false;
+    setProgress(p, HUNT, jobProgress(p, HUNT) | portraitBit(kind));
+    note(g, jobReady(p, HUNT) ? "Both pictures ready!   /   Back to the board"
+                              : kind == MEADOW_HARE ? "Hare drawn   /   A lamb next" : "Lamb drawn   /   A hare next");
+    g->sound = CHIME;
+    g->save = 1;
+    return true;
+}
+static int patrolBit(int n) {
+    if (n < CRYPT_FOES || n >= UNDERTOW)
+        return 0;
+    return encounters[n].kind == SENTINEL ? 1 : encounters[n].kind == WISP ? 2 : 0;
+}
+bool markPatrol(Game *g, int n) {
+    Save *p = &g->p;
+    if (heldJob(p, HUNT) != TWO_SOUNDS || p->area != CRYPT)
+        return false;
+    int got = jobProgress(p, HUNT), bit = patrolBit(n);
+    if (!bit || (got & bit))
+        return false;
+    setProgress(p, HUNT, got | bit);
+    return true; // cryptWon owns the reward, message and durable write.
+}
+// Only the two result screens call this, after an actual win. A repeat
+// can be worth a signature even when it sets no record and adds no XP.
+void stampRematch(Game *g, int id) {
+    if ((id == ROOK_CALL || id == YARD_CALL) && heldJob(&g->p, HUNT) == id && !jobReady(&g->p, HUNT)) {
+        setProgress(&g->p, HUNT, 1);
+        g->save = 1;
+    }
+}
+static int patrolTarget(const Game *g) {
+    int target = -1, got = jobProgress(&g->p, HUNT);
+    float best = 1e6f;
+    for (int i = CRYPT_FOES; i < UNDERTOW; i++) {
+        if (!(patrolBit(i) & ~got) || !hostile(g, i))
+            continue;
+        float d = dist(g->enemy[i].x - g->p.x, g->enemy[i].z - g->p.z);
+        if (d < best) {
+            best = d;
+            target = i;
+        }
+    }
+    return target;
+}
+
 const char *jobProblem(const Game *g, int slot) {
     const Save *p = &g->p;
     const Job *j = jobAt(heldJob(p, slot));
     if (!j)
-        return slot == HUNT && !(p->flags & ARMED) ? "Ask Talla for equipment first" : NULL;
+        return slot == HUNT && !(p->flags & ARMED) && needsWeapon(offeredJob(p, slot)) ? "Ask Talla for equipment first" : NULL;
     if (!jobReady(p, slot))
         return j->kind == GATHER ? "Bring the goods in your pack" : "This job isn't done yet";
     if (!atBellBoard(g))
@@ -828,7 +938,17 @@ const Task *jobTask(const Game *g, int slot) {
         step = progress;
     else if (j->kind == ESCORT)
         step = strayed(g, id) ? progress ? 2 : 0 : 1;
-    else if (j->kind == HUNT)
+    else if (id == SOFT_PRINTS || id == TWO_SOUNDS) {
+        static const Task boots = GO("B   Dismount to draw");
+        static const Task returnLater = {0, CRYPT_OUT, "Go upstairs and come back"};
+        if (id == SOFT_PRINTS && p->area == FIELD && p->riding)
+            return &boots;
+        if (id == TWO_SOUNDS && p->area == CRYPT && patrolTarget(g) < 0)
+            return &returnLater;
+        step = progress;
+    } else if (id == ROOK_CALL)
+        step = p->area == TRAINING;
+    else if (wolfJob(id))
         step = !g->labor.pack;
     return j->step + step;
 }
@@ -841,6 +961,8 @@ int workArea(const Game *g, int slot) {
         return p->area;
     if (jobReady(p, slot))
         return sites[boardSite(p)].area;
+    if (id == ROOK_CALL && p->area == TRAINING)
+        return TRAINING;
     const Job *j = jobs + id;
     if (j->kind == GATHER)
         return j->item == STAIR_EEL ? MARCH : FIELD;
@@ -864,6 +986,16 @@ bool jobPoint(const Game *g, int slot, Point *to) {
         // Lead along the lane, just past her beak. The farm itself would pull
         // a traveler off across the field and leave the goose behind.
         *to = lanePoint(id, strayed(g, id) ? progress : progress + 6 * LANE_END / laneLength(id));
+    } else if (id == SOFT_PRINTS) {
+        *to = animalTrail(g, progress & 1 ? FOLD_LAMB : MEADOW_HARE);
+    } else if (id == TWO_SOUNDS) {
+        int n = patrolTarget(g);
+        if (n < 0)
+            return false;
+        *to = (Point){g->enemy[n].x, g->enemy[n].z};
+    } else if (id == ROOK_CALL || id == YARD_CALL) {
+        const Site *s = sites + jobTask(g, slot)->site;
+        *to = (Point){s->x, s->z};
     } else if (j->kind == HUNT) {
         int n = firstWolf(id) + (progress & 1);
         *to = (Point){g->enemy[n].x, g->enemy[n].z};
@@ -963,7 +1095,7 @@ void workStep(Game *g) {
     walkGoose(g);
     // A pack never appears around somebody already standing in its den.
     int id = heldJob(&g->p, HUNT);
-    if (id && !g->labor.pack && !jobReady(&g->p, HUNT)) {
+    if (wolfJob(id) && !g->labor.pack && !jobReady(&g->p, HUNT)) {
         const Encounter *den = encounters + firstWolf(id);
         if (den->area != g->p.area || dist(g->p.x - den->x, g->p.z - den->z) > 26)
             callPack(g);
@@ -974,7 +1106,12 @@ void jobStatus(const Game *g, int slot, char *line, int size) {
     const Save *p = &g->p;
     int id = heldJob(p, slot), progress = jobProgress(p, slot);
     if (!id) {
-        snprintf(line, size, slot == HUNT ? "Action   /   Bring a weapon" : "Peaceful work");
+        int offer = shownJob(p, slot);
+        snprintf(line, size, "%s", offer == ROOK_CALL ? "Veteran   /   Tin Parade"
+                                   : offer == YARD_CALL ? "Bridge or bout   /   West yard"
+                                   : offer == TWO_SOUNDS ? "Danger   /   Low Crypt"
+                                   : offer == SOFT_PRINTS ? "Peaceful   /   Hold L1 to draw"
+                                   : needsWeapon(offer) ? "Action   /   Bring a weapon" : "Peaceful work");
         return;
     }
     const Job *j = jobs + id;
@@ -987,6 +1124,10 @@ void jobStatus(const Game *g, int slot, char *line, int size) {
     else if (j->kind == ESCORT)
         snprintf(line, size, progress ? "%d%% of the way home" : "Waiting on the road",
                  progress * 100 / LANE_END);
+    else if (id == ROOK_CALL || id == YARD_CALL)
+        snprintf(line, size, "%s", id == ROOK_CALL ? "Choose the Grand Rook at the drum" : "Choose Two at once at the post");
+    else if (id == SOFT_PRINTS || id == TWO_SOUNDS)
+        snprintf(line, size, "%d / 2 %s", __builtin_popcount(progress), id == SOFT_PRINTS ? "pictures for Ivi" : "on patrol");
     else if (j->kind == HUNT)
         snprintf(line, size, "%d / %d wolves gone", __builtin_popcount(progress), WOLVES);
     else
@@ -1030,8 +1171,14 @@ void jobInput(Game *g, unsigned h) {
         return;
     list->letGo = 0;
     int id = heldJob(p, slot);
-    if (!id) {
+    if (list->reply) {
+        // Show the next offer before allowing A to sign for it.
         list->reply = 0;
+        g->notice = 0;
+        g->sound = RUSTLE;
+        return;
+    }
+    if (!id) {
         const char *why = jobProblem(g, slot);
         if (why)
             note(g, why);

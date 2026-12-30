@@ -16,13 +16,16 @@ void workPanel(const Game *g) {
     label(424, 32, 0, GOLD, "Y   Notices");
     rect(41, 70, 556, 1, GOLD, 150);
     for (int i = 0; i < JOB_SLOTS; i++) {
-        const Job *j = jobAt(shownJob(p, i));
+        bool receipt = i == q->slip && q->reply;
+        int id = receipt ? q->reply : shownJob(p, i);
+        const Job *j = jobAt(id);
         int y = 76 + i * 31;
-        bool hot = i == q->slip, held = heldJob(p, i), ready = jobReady(p, i);
+        bool hot = i == q->slip, held = heldJob(p, i), ready = receipt || jobReady(p, i);
         rect(41, y, 554, 29, hot ? SELECTED : 0x1a273e, 255);
         if (hot)
             rect(41, y, 4, 29, GOLD, 255);
-        icon(51, y + 2, 25, ready ? I_CHECK : slotIcon[i], ready ? TEAL : hot ? GOLD : MUTED);
+        icon(51, y + 2, 25, ready ? I_CHECK : id == SOFT_PRINTS ? I_PAW : slotIcon[i],
+             ready ? TEAL : hot ? GOLD : MUTED);
         label(87, y + 3, 0, hot ? GOLD : CREAM, "%s", j->title);
         if (held)
             icon(376, y + 3, 23, workSlot(g) == i ? I_PIN : I_BOOK, TEAL);
@@ -56,7 +59,8 @@ void workPanel(const Game *g) {
     label(582 - textWidth(purse, 0), 364, 0, MUTED, "%s", purse);
     label(-320, 397, 0, MUTED, "Up / Down   Pick          R2   Quest list");
     label(-320, 425, 0, CREAM,
-          q->letGo ? "X   Yes, give it back          B   Back"
+          q->reply ? "A   Read next slip          B   Back"
+          : q->letGo ? "X   Yes, give it back          B   Back"
           : !held  ? "A   Accept + follow          B   Back"
           : pay    ? "A   Collect pay        X   Give back        B   Back"
                    : "A   Show the way        X   Give back        B   Back");
