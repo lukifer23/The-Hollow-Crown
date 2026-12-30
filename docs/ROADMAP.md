@@ -2,7 +2,7 @@
 
 [Handoff](HANDOFF.md) · [Released journeys](CHANGELOG.md) · [Earlier plans and moves](archive/roadmaps/README.md) · [Defects](KNOWN_ISSUES.md)
 
-**Now** [The Final Forging through 2.0](#the-final-forging) · **Next** [1.95 · The Engineer’s Review](roadmap/forging.md#acceptance-register) · **Then** [maintenance](#commitments-beyond-the-schedule)
+**Now** [The Final Forging II · A Kingdom Worth Remembering](roadmap/kingdom.md) · **Next** [1.95 · The Engineer’s Review](roadmap/forging.md#acceptance-register) · **After definitive release** [maintenance](#commitments-beyond-the-schedule)
 
 Build for people who want a home, people who want a formidable challenge and people who want both. Keep a serious adventure, a mixed one and a completely silly one in the rotation. Keep consequential peaceful choices and difficult optional combat. Protect discovery without a network, a shared wallet within each traveler, the world clock and the way home.
 
@@ -87,6 +87,8 @@ This brings one integration check forward from [the whole-game review](#across-t
 
 [Mastery, meaning, prosperity and durability](roadmap/forging.md#mastery-meaning-prosperity-and-durability) extends these reviews. Measure save stalls now. Revisit personal history, awards and teachers with the Compass. Work through later growth, earned combat comparisons, equipment, trades and long-term wealth alongside the three art passes. Keep separate checkpoints for their gameplay and presentation evidence. Carry both into endurance and candidate review.
 
+**[A Kingdom Worth Remembering](roadmap/kingdom.md)** keeps engineering in progress at 1.95. Follow it with a second reading of the world, then the integrated journeys and candidates. Keep save safety, performance, compatibility and the five Compass reviews active at every step. Each row is a work assignment until its evidence is linked. Split work or combine adjacent reviews when it helps. The finish depends on the verified game. No fixed date or release count.
+
 | Releases | Result |
 |---|---|
 | 1.76 | The Adventurer’s Ledger. [Places, people and possessions](architecture/ledger.md) · [Garden repairs](archive/releases/1.76.md). |
@@ -108,14 +110,31 @@ This brings one integration check forward from [the whole-game review](#across-t
 | 1.92 | The Artist’s Final Pass. [A traveler comes back](archive/releases/1.92.md) |
 | 1.93 | The Artist’s Final Pass. [Under the arch](archive/releases/1.93.md) |
 | 1.94 | The Artist’s Final Pass. [A tune at the crossing](archive/releases/1.94.md) |
-| 1.95–1.96 | The Engineer’s Review. Predictable performance, storage, maintenance and releases. |
-| 1.97 | The Long Road Home. Connected travelers, interrupted sessions, migration and physical endurance. |
-| 1.98–1.99 | Two candidates. Correct, freeze, qualify the final artifacts and rehearse recovery. |
-| 2.0 | **The Hollow Crown — Definitive Edition.** Publish the verified product and close development. |
+| 1.95 | The Engineer’s Review. Character drawing, busy roads, long sessions and missing music. |
+| 1.96 | Behind Every Door. Extend the Ledger, then work through homes, workshops, inns and shops. |
+| 1.97 | Beneath the Kingdom. Dungeons, castles, puzzles, bosses and return routes. |
+| 1.98 | The Streets of Avarra. Outdoor landmarks, architecture, ordinary life and visible repairs. |
+| 1.99 | A World Without You. Residents, relationships, schedules and consequences over time. |
+| 1.100 | The Crown and Its Kingdom. Read the whole campaign and follow both votes. |
+| 1.101 | A Thousand Conversations. Voices, gestures, optional reading and assembled text. |
+| 1.102 | Every Errand Matters. Individual stories, guilds and variety on both boards. |
+| 1.103 | What Remains. Personal history, postgame, returning home and Another Dawn. |
+| 1.104 | Steel and Sorcery. Imperfect reactions, enemy families, bosses and the feel of contact. |
+| 1.105 | Treasures Worth Finding. Equipment, magic, loot and the long road to mastery. |
+| 1.106 | A Life Well Lived. Professions, economic choices and a home worth coming back to. |
+| 1.107 | The Engineer’s Review. Revisit rendering, simulation, loading, sound and memory with the finished scenes. |
+| 1.108 | Storage, recovery, compatibility, build integrity and maintenance. |
+| 1.109 | Finding the Way Home. Navigation, controls and accessibility from first launch to return. |
+| 1.110 | Extended physical trials and matched device comparisons. |
+| 1.111 | The Long Road Home. Continuous travelers, migration, interruptions and unusual orders. |
+| 1.112 | Independent discovery where offered, corrections and whole-game review. |
+| 1.113 | Feature freeze and first standalone candidate. |
+| 1.114 | Final candidate, fresh qualification, upgrade and recovery rehearsal. |
+| 2.0 | **The Hollow Crown — Definitive Edition.** Preferred designation when the verified product is ready. |
 
 ## Commitments beyond the schedule
 
-**2.0.x is maintenance only.** Correct confirmed defects, save or compatibility issues, installation trouble, significant regressions, inaccurate documentation and justified corrective polish. A major addition requires new explicit owner authorization. No automatic successor or expansion milestones.
+**After definitive release, maintenance only.** Correct confirmed defects, save or compatibility issues, installation trouble, significant regressions, inaccurate documentation and justified corrective polish. A major addition requires new explicit owner authorization. No automatic successor or expansion milestones.
 
 ## Decisions still open
 

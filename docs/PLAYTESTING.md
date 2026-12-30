@@ -4,6 +4,8 @@ These are optional at-home trials. Pick one when somebody wants to play. They ma
 
 **Keep it private.** No account, recording or telemetry. Use a spare traveler and leave existing slots alone. Keep raw notes offline. Never put a child’s name, age, voice, photograph, profile or identifiable details in the repository. Share only an anonymous design finding if the family wants to.
 
+**A familiar door.** “Who do you think works here?” Leave the room together. Another day, try “Can you find that place again?” Let them pick the route. Distinguish a correct guess from finding a door, using the service and choosing to come back.
+
 **Choose one invitation.** “Can you show me something you learned to do?” “What would you like to spend your coins on?” “Can you show me something that changed after your adventure?” Watch where they look first and whether they can get back to what they were doing. Leave the answer open.
 
 **Open retest.** The family reported trouble finding both Reed and Andarna. We don’t yet know which step was hard. In 1.58 check whether the names, changing directions and landmarks help without prompting. Record the first obstacle before offering a hint.

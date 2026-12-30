@@ -4,6 +4,11 @@
 
 [Severity and release decisions](roadmap/forging.md#release-decisions) apply now. Fix destructive or blocking defects immediately. Keep unresolved player reports separate from related automated fixes.
 
+## Returning to familiar work
+
+* **Medium · IV.d.** The six [hunts](../src/game/jobs.c) each point to a different pair of ash wolves. All share a two-bit progress mask and the same success condition. Keep active contracts valid. Check variety on consecutive board visits, both sides of a reload, overlap with story enemies, retreat, a full purse and collection. [Every Errand Matters](roadmap/kingdom.md#reading-the-kingdom)
+* **Review · V.h.** The 1.94 sound and award checks do not establish the [scheduled Hollow Forge tactics](roadmap/action.md). Revisit the paired courses with sound off before accepting that row. Carry the same distinction between scheduled action and played results through the remaining windows.
+
 ## Tunes away from home
 
 [1.94 sound review](archive/releases/1.94.md#a-tune-at-the-crossing). The standard routes miss six tunes. Hide-and-seek has no request for its own score. Combat can cut off special music on five optional routes. Check the music box after the encounter, all three difficulties and interruption in X.a. Listening to the desktop samples leaves speaker balance and human warning recognition open.
