@@ -192,6 +192,7 @@ static void fightBunny(int mode, int hp) {
     p.tea = 3;
     resume(&g, p);
     g.opt.mode = mode;
+    assert(!tuneHeard(&g.p, M_BUNNYHOP));
     int hides = 0, wasUnder = 0, pops = 0;
     for (int n = 0; n < 24000 && g.enemy[BUNNY_FOE].hp > 0; n++) {
         Enemy *e = g.enemy + BUNNY_FOE;
@@ -214,6 +215,7 @@ static void fightBunny(int mode, int hp) {
     assert(g.p.um & BEAT_BUNNY && hides > 1 && pops > 1 && valid(&g.p) && research(&g.p, LEAF_BUNNY) == FIELD_NOTE);
     for (int n = DUST_FOES; n < DUST_END; n++)
         assert(g.enemy[n].hp <= 0);
+    assert(tuneHeard(&g.p, M_BUNNYHOP));
     assert(hp == 100 || g.p.tea < 3);
 }
 

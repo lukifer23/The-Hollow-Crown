@@ -2,13 +2,13 @@
 
 [Handoff](HANDOFF.md) · [Released journeys](CHANGELOG.md) · [Earlier plans and moves](archive/roadmaps/README.md) · [Defects](KNOWN_ISSUES.md)
 
-**Now** [The Final Forging II · A Kingdom Worth Remembering](roadmap/kingdom.md) · **Next** [1.95 · The Engineer’s Review](roadmap/forging.md#acceptance-register) · **After definitive release** [maintenance](#commitments-beyond-the-schedule)
+**Now** [The Final Forging II · A Kingdom Worth Remembering](roadmap/kingdom.md) · **Next** [1.96 · Behind Every Door](roadmap/forging.md#acceptance-register) · **After definitive release** [maintenance](#commitments-beyond-the-schedule)
 
 Build for people who want a home, people who want a formidable challenge and people who want both. Keep a serious adventure, a mixed one and a completely silly one in the rotation. Keep consequential peaceful choices and difficult optional combat. Protect discovery without a network, a shared wallet within each traveler, the world clock and the way home.
 
 ## The Dragon Roads now
 
-**Finished through 1.94.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
+**Finished through 1.95.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
 
 * [x] **1.34 · Room to Grow.** [Geometry headroom, limits, save recovery, timing and standalone deployment](archive/releases/1.34.md). [Working references and preserved archives](archive/README.md) checked by [the documentation test](../tests/docs.py). No campaign additions.
 * [x] **1.34a · Crosswinds.** [Guide](guide/crosswinds.md) · [Release evidence](archive/releases/1.34a.md). Follow-up to 1.32 and 1.33 before the cottage. Keep the first race and three rescues. Add a second course teaching different skills, personal times, optional targets, a missed-gate signal and checkpoint retries. Let a traveler read the wind with sound off, choose a sheltered rescue approach, bring someone home and hear about it later. Connect a second cloud cave by a discoverable shortcut with a puzzle, a secret and a reason to return. Make each squall teach something different. Check flight controls, terrain clearance, companion placement and recovery at every entry, failure and reload. Keep the storm a weather event.
@@ -87,7 +87,7 @@ This brings one integration check forward from [the whole-game review](#across-t
 
 [Mastery, meaning, prosperity and durability](roadmap/forging.md#mastery-meaning-prosperity-and-durability) extends these reviews. Measure save stalls now. Revisit personal history, awards and teachers with the Compass. Work through later growth, earned combat comparisons, equipment, trades and long-term wealth alongside the three art passes. Keep separate checkpoints for their gameplay and presentation evidence. Carry both into endurance and candidate review.
 
-**[A Kingdom Worth Remembering](roadmap/kingdom.md)** keeps engineering in progress at 1.95. Follow it with a second reading of the world, then the integrated journeys and candidates. Keep save safety, performance, compatibility and the five Compass reviews active at every step. Each row is a work assignment until its evidence is linked. Split work or combine adjacent reviews when it helps. The finish depends on the verified game. No fixed date or release count.
+**[A Kingdom Worth Remembering](roadmap/kingdom.md)** keeps the first engineering pass at 1.95. Follow it with a second reading of the world, then the integrated journeys and candidates. Keep save safety, performance, compatibility and the five Compass reviews active at every step. Each row is a work assignment until its evidence is linked. Split work or combine adjacent reviews when it helps. The finish depends on the verified game. No fixed date or release count.
 
 | Releases | Result |
 |---|---|
@@ -110,7 +110,7 @@ This brings one integration check forward from [the whole-game review](#across-t
 | 1.92 | The Artist’s Final Pass. [A traveler comes back](archive/releases/1.92.md) |
 | 1.93 | The Artist’s Final Pass. [Under the arch](archive/releases/1.93.md) |
 | 1.94 | The Artist’s Final Pass. [A tune at the crossing](archive/releases/1.94.md) |
-| 1.95 | The Engineer’s Review. Character drawing, busy roads, long sessions and missing music. |
+| 1.95 | The Engineer’s Review. [Ready or not](archive/releases/1.95.md) |
 | 1.96 | Behind Every Door. Extend the Ledger, then work through homes, workshops, inns and shops. |
 | 1.97 | Beneath the Kingdom. Dungeons, castles, puzzles, bosses and return routes. |
 | 1.98 | The Streets of Avarra. Outdoor landmarks, architecture, ordinary life and visible repairs. |

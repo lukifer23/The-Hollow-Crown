@@ -959,7 +959,50 @@ static void aroundTheLens(void) {
     puts("PASS threats around the lens, group focus, zoom, cover, refuge, retreat and return");
 }
 
+// A mirrored hand changes the winding in camera space. Both cuffs still
+// face the same way. Alternate joints in one model, including the last
+// legal index, and compare exact packed vertices against ordinary triangles.
+static void bothCuffs(void) {
+    static const JointPoint points[] = {
+        {0, -128, 0, 0}, {0, -128, 0, MAX_JOINTS - 1},
+        {768, 0, 0, 0}, {768, 0, 0, MAX_JOINTS - 1},
+        {0, 768, 0, 0}, {0, 768, 0, MAX_JOINTS - 1}};
+    static const Facet faces[] = {
+        {0, 2, 4, 0, BACK_HIDDEN}, {1, 3, 5, 1, BACK_HIDDEN | 15},
+        {1, 5, 3, 0, 6}, {0, 4, 2, 1, BACK_HIDDEN | 7}};
+    const Model model = {points, faces, COUNT(points), COUNT(faces)};
+    Rig r = {0};
+    const Color cloth[] = {0x33225a, 0xf45d19};
+    paintRig(&r, cloth, COUNT(cloth));
+    r.pose[0] = (Joint){{-1, 2, 3}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
+    r.pose[MAX_JOINTS - 1] = r.pose[0];
+    r.pose[MAX_JOINTS - 1].pos.x = 1;
+    r.pose[MAX_JOINTS - 1].x.x = -1;
+    V v[COUNT(points)], saved = eye;
+    int at = nv;
+    modelVertices(&r, &model, v);
+    for (int side = -1; side <= 1; side++) {
+        eye = (V){1, 1, 3 + side};
+        nv = at;
+        if (side >= 0) {
+            tri(v[0], v[2], v[4], r.palette[0][0]);
+            tri(v[1], v[3], v[5], r.palette[1][15]);
+        }
+        tri(v[1], v[5], v[3], r.palette[0][6]);
+        if (side <= 0)
+            tri(v[0], v[4], v[2], r.palette[1][7]);
+        int end = nv;
+        drawModel(&r, &model);
+        assert(nv - end == end - at);
+        assert(!memcmp(verts + at, verts + end, sizeof *verts * (nv - end)));
+    }
+    nv = at;
+    eye = saved;
+    puts("PASS two cuffs, alternating joints, mirror, edge-on and both sides");
+}
+
 int main(void) {
+    bothCuffs();
     aroundTheLens();
     snowOnTheRoof();
     furnished();

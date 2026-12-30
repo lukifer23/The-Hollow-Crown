@@ -2,7 +2,9 @@
 #include "render.h"
 
 typedef struct {
-    int16_t x, y, z;
+    // Load a complete eight-byte point directly on the handheld.
+    _Alignas(8) int16_t x;
+    int16_t y, z;
     uint8_t joint;
 } JointPoint;
 typedef struct {

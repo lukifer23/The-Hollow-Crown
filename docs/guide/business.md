@@ -119,7 +119,7 @@ People put umbrellas up. Shy animals are braver in fog, because they can't be se
 
 ### The musical box
 
-There's one in the [Treasure Cellar](seasons.md#finders-keepers), behind the arches. It plays the tunes you’ve heard on your travels. Press **A** for the next. It plays all over your cottage. When you've been right round, it stops. Little dancers come out as you collect more.
+There's one in the [Treasure Cellar](seasons.md#finders-keepers), behind the arches. It plays the tunes you’ve heard on your travels. Try it after [playing hide-and-seek with the stars](starless.md#here-i-come). Press **A** for the next. It plays all over your cottage. When you've been right round, it stops. Little dancers come out as you collect more.
 
 ![A musical box in front of the arches](../shots/weather/box.jpg)
 

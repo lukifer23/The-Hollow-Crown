@@ -694,13 +694,15 @@ static void tricks(void) {
         t.p.yaw = t.face = 0;
         t.fight.shots[0] = (Missile){.owner = foe_, .weapon = STAFF, .damage = 9, .x = lawn.x, .z = lawn.z + 4, .dz = -1, .left = 12, .origin = {lawn.x, lawn.z + 8}};
         bool back = false;
+        bool dong = false;
         for (int i = 0; i < 60 && !back; i++) {
             float d = t.fight.shots[0].z - t.p.z;
             beat((Cmd){.hit = !t.attack && d < 4.6f ? X : 0});
+            dong |= t.sound == PAN_DONG;
             for (int k = 0; k < PROJECTILES; k++)
                 back |= t.fight.shots[k].left > 0 && t.fight.shots[k].reflected;
         }
-        assert(back == other);
+        assert(back == other && dong == other);
     }
     puts("PASS a quick sword, an arrow round a corner, a light that comes home and a very loud pan");
 }

@@ -13,6 +13,13 @@ static int valleyTune(const Save *p, const Weather *w) {
     int s = seasonOf(p); // The trees have changed, so the tune does too
     return s == AUTUMN ? M_FALLING : s == SPRING ? M_BLOSSOM : M_FIELDS;
 }
+// These encounters have their own music. A hit or a block should not
+// cut it short and restart the same tune at the next opening.
+static bool fightScore(int tune) {
+    return tune == M_HICCUPS || tune == M_COMEIN || tune == M_ONETWOTHREE ||
+           tune == M_BUNNYHOP || tune == M_SHHH;
+}
+
 Soundscape listenTo(const Game *g) {
     const Save *p = &g->p;
     int a = p->area;
@@ -400,7 +407,8 @@ Soundscape listenTo(const Game *g) {
         s.wind = hillWindy(g) ? .42f : .1f;
         s.birds = .5f;
     } else if (a == DARK_BIT) {
-        s.theme = p->z > DARK_LINE && !shushSettled(p) ? M_SHHH : M_HIDEANDSEEK;
+        s.theme = p->z > DARK_LINE && !shushSettled(p) ? M_SHHH
+                  : g->skyful.hiding ? M_HEREICOME : M_HIDEANDSEEK;
         s.birds = 0;
     } else if (a == BACK_CUPBOARD) {
         s.theme = p->z > DUST_LINE && !bunnySettled(p) ? M_BUNNYHOP : M_FORGOTTEN;
@@ -697,7 +705,7 @@ Soundscape listenTo(const Game *g) {
         if (a == HOURWELL && g->heron.pulse)
             s.horn = .81f;
     }
-    if (g->fight.conflict && a != MERIDIAN)
+    if (g->fight.conflict && a != MERIDIAN && !fightScore(s.theme))
         s.theme = a == VAULT || a == THORN_COURT || (a == INN_CELLAR && p->z > 3) || ((a == OLD_WORKINGS || a == UNLIT_ROOMS || a == LOOKING_ROOMS || a == ARMORY || a == BAD_WINTER) && p->z > 6) || ((a == CRYPT || a == BRIAR) && p->z > 6) || (a == GULLY && p->z > 10) || (hollowOf(a) >= 0 && p->z > HOLLOW_LINE) ? M_BOSS : M_CHASE;
     if (g->page == BRAID_PAGE && g->braid.mode != RACK_PACK)
         s.theme = g->braid.mode >= RACK_RETURN ? M_ONEBOOT : M_PULL;

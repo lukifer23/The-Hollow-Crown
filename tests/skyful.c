@@ -225,6 +225,7 @@ static void fightShush(int mode, int hp) {
     p.tea = 3;
     resume(&g, p);
     g.opt.mode = mode;
+    assert(!tuneHeard(&g.p, M_SHHH));
     int lit = 0, was = 0;
     for (int n = 0; n < 24000 && g.enemy[SHUSH_FOE].hp > 0; n++) {
         Enemy *e = g.enemy + SHUSH_FOE;
@@ -251,6 +252,7 @@ static void fightShush(int mode, int hp) {
     assert(g.p.skyful & BEAT_SHUSH && lit > 1 && valid(&g.p) && research(&g.p, LEAF_SHUSH) == FIELD_NOTE);
     for (int n = HUSH_FOES; n < SHUSH_END; n++)
         assert(g.enemy[n].hp <= 0);
+    assert(tuneHeard(&g.p, M_SHHH));
     assert(hp == 100 || g.p.tea < 3);
 }
 
@@ -335,6 +337,7 @@ void skyfulChecks(void) {
         strollTo(READY_STAR);
         press(A);
         assert(g.skyful.hiding && siteOf(goal(&g)) == READY_STAR);
+        assert(!tuneHeard(&g.p, M_HEREICOME));
         if (way == 0)
             hideWell(NULL);
         else
@@ -342,6 +345,9 @@ void skyfulChecks(void) {
                 assert(n < HIDE_TICKS + 10 && g.p.hp == 100);
                 way == 1 ? cmd((Cmd){0}) : headFor(5 * sinf(n * .01f), -7 + 5 * cosf(n * .013f), .3f, n % 90 == 0 ? Y : 0);
             }
+        assert(tuneHeard(&g.p, M_HIDEANDSEEK) && tuneHeard(&g.p, M_HEREICOME));
+        Save back;
+        assert(writeSave(2, &g.p) && load(2, &back) == SLOT_READY && tuneHeard(&back, M_HEREICOME));
         fprintf(stderr, "     hiding %s: found %d times\n", way == 0 ? "well" : way == 1 ? "in plain sight" : "by running about", g.skyful.found);
         assert(way == 0 ? g.skyful.found == 0 : g.skyful.found > 0);
         assert(g.p.skyful & HID_WELL && valid(&g.p) && siteOf(goal(&g)) == DARK_OUT);

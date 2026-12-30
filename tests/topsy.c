@@ -162,6 +162,7 @@ static void fightChandelier(int mode, int hp) {
     p.tea = 3;
     resume(&g, p);
     g.opt.mode = mode;
+    assert(!tuneHeard(&g.p, M_ONETWOTHREE));
     int darks = 0, wasDark = 0, paid = 0;
     for (int n = 0; n < 24000 && g.enemy[CHANDELIER_FOE].hp > 0; n++) {
         Enemy *e = g.enemy + CHANDELIER_FOE;
@@ -195,6 +196,7 @@ static void fightChandelier(int mode, int hp) {
         assert(g.enemy[n].hp <= 0);
     pauseSteps(GONE_DARK * 2); // And they stay out
     assert(!candlesLit(&g));
+    assert(tuneHeard(&g.p, M_ONETWOTHREE));
     assert(hp == 100 || g.p.tea < 3);
 }
 

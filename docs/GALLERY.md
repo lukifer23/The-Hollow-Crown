@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [Ready or not](gallery/seeking.md) | Watch the stars go looking for you. Compare the first bars of the search on two recordings. |
 | [A tune at the crossing](gallery/crossing.md) | Compare footsteps at the same point on the path. Turn the sound off in the Crypt and follow a spark. Read the ferry stamp. |
 | [Under the arch](gallery/under-the-arch.md) | A spark in flight, six answers to a swing and two swims to the actors’ stair. |
 | [A traveler comes back](gallery/growth.md) | Finding the right slot, better skills, flower nectar and the woman who kept the key. |

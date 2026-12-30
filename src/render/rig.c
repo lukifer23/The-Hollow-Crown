@@ -86,7 +86,11 @@ void drawModel(const Rig *r, const Model *m) {
     _Static_assert(sizeof(JointPoint) == 8 && offsetof(JointPoint, z) == 4, "three small numbers and a joint");
     Four out[1024];
     // Left hands are right hands in a mirror, and a mirror turns every face over.
-    float turned[MAX_JOINTS];
+    // The spare lane carries the first joint's handedness to its faces.
+    // Subtraction and tests below use only xyz. Color replaces it on output.
+    const V viewer = eye;
+    const Facet *faces = m->faces;
+    int triangles = m->triangles;
     Four x = {0}, y = {0}, z = {0}, pos = {0};
     assert(m->count <= 1024);
     if (nv + 3 * m->triangles > COUNT(verts))
@@ -98,10 +102,10 @@ void drawModel(const Rig *r, const Model *m) {
             assert(last < MAX_JOINTS);
             const Joint *j = r->pose + last;
             x = four(j->x), y = four(j->y), z = four(j->z), pos = four(j->pos);
-            turned[last] = (j->x.y * j->y.z - j->x.z * j->y.y) * j->z.x + (j->x.z * j->y.x - j->x.x * j->y.z) * j->z.y +
-                                       (j->x.x * j->y.y - j->x.y * j->y.x) * j->z.z < 0
-                               ? -1
-                               : 1;
+            float det = (j->x.y * j->y.z - j->x.z * j->y.y) * j->z.x +
+                        (j->x.z * j->y.x - j->x.x * j->y.z) * j->z.y +
+                        (j->x.x * j->y.y - j->x.y * j->y.x) * j->z.z;
+            pos[3] = det < 0 ? -1 : 1;
         }
         Packed k;
         memcpy(&k, p, sizeof k);
@@ -110,8 +114,8 @@ void drawModel(const Rig *r, const Model *m) {
                         (y * __builtin_shufflevector(at, at, 1, 1, 1, 1) + z * __builtin_shufflevector(at, at, 2, 2, 2, 2)));
     }
     Vertex *to = verts + nv;
-    for (int i = 0; i < m->triangles; i++) {
-        const Facet *t = m->faces + i;
+    for (int i = 0; i < triangles; i++) {
+        const Facet *t = faces + i;
         assert(t->paint < MAX_PAINTS && t->light < 32 && t->a < m->count && t->b < m->count &&
                t->c < m->count);
 #ifndef TEKKO
@@ -120,7 +124,10 @@ void drawModel(const Rig *r, const Model *m) {
         Four a = out[t->a], b = out[t->b], d = out[t->c];
         if (t->light & BACK_HIDDEN) {
             Four u = b - a, v = d - a;
-            if (((u[1] * v[2] - u[2] * v[1]) * (eye.x - a[0]) + (u[2] * v[0] - u[0] * v[2]) * (eye.y - a[1]) + (u[0] * v[1] - u[1] * v[0]) * (eye.z - a[2])) * turned[m->points[t->a].joint] < 0)
+            float facing = (u[1] * v[2] - u[2] * v[1]) * (viewer.x - a[0]) +
+                           (u[2] * v[0] - u[0] * v[2]) * (viewer.y - a[1]) +
+                           (u[0] * v[1] - u[1] * v[0]) * (viewer.z - a[2]);
+            if (facing * a[3] < 0)
                 continue;
         }
         // The color goes where the fourth number was. Red comes first in memory

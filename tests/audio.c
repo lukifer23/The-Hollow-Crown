@@ -235,7 +235,47 @@ static void hearEachEffect(void) {
     assert(tap->samples != turf->samples && tap->gain > .08f);
 }
 
+// The arena music belongs to the encounter. Its retreat line and the
+// peaceful outcome have to work even when combat has a lingering tail.
+static void songsAcrossTheLine(void) {
+    const struct {
+        int area, line, ordinary, danger;
+    } rooms[] = {
+        {HIGH_TIDE, TIDE_LINE, M_UPSIDE, M_HICCUPS},
+        {LONG_HALLWAY, HALL_LINE, M_INDOORS, M_COMEIN},
+        {TOPSIDE, DANCE_LINE, M_LANTERNS, M_ONETWOTHREE},
+        {BACK_CUPBOARD, DUST_LINE, M_FORGOTTEN, M_BUNNYHOP},
+        {DARK_BIT, DARK_LINE, M_HIDEANDSEEK, M_SHHH},
+    };
+    static Game test;
+    for (int k = 0; k < COUNT(rooms); ++k) {
+        test = (Game){.page = PLAY, .p = {.hp = 100, .area = rooms[k].area, .z = rooms[k].line}};
+        assert(listenTo(&test).theme == rooms[k].ordinary);
+        test.p.z += .1f;
+        assert(listenTo(&test).theme == rooms[k].danger);
+        test.fight.conflict = 1;
+        assert(listenTo(&test).theme == rooms[k].danger);
+        test.p.z -= .2f;
+        assert(listenTo(&test).theme == M_CHASE);
+        test.fight.conflict = 0;
+        test.p.z += .2f;
+        test.p.wave = FED_PLUG;
+        test.p.playtime = SAID_SORRY;
+        test.p.topsy = DANCED;
+        test.p.um = NAMED_BUNNY;
+        test.p.skyful = TOLD_SHUSH;
+        assert(listenTo(&test).theme == rooms[k].ordinary);
+    }
+    test.p.z = DARK_LINE - 4;
+    test.skyful.hiding = HIDE_TICKS;
+    assert(listenTo(&test).theme == M_HEREICOME);
+    test.skyful.hiding = 0;
+    assert(listenTo(&test).theme == M_HIDEANDSEEK);
+    puts("PASS five arena scores through combat, retreat, peaceful exits and another round of hide and seek");
+}
+
 static void soundChecks(void) {
+    songsAcrossTheLine();
     Game g = {.opt = {.music = 10, .volume = 10, .effects = 10}, .page = PLAY, .p = {.hp = 100}};
     assert(listenTo(&g).theme == M_FIELDS);
     float dry = listenTo(&g).water;

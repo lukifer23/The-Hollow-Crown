@@ -186,6 +186,7 @@ static void fightPlug(int mode, int hp) {
     p.tea = 3;
     resume(&g, p);
     g.opt.mode = mode;
+    assert(!tuneHeard(&g.p, M_HICCUPS));
     for (int n = 0; n < 24000 && g.enemy[PLUG_FOE].hp > 0; n++) {
         Enemy *e = g.enemy + PLUG_FOE;
         int bed = 0;
@@ -209,6 +210,7 @@ static void fightPlug(int mode, int hp) {
     assert(g.p.wave & BEAT_PLUG && valid(&g.p) && research(&g.p, LEAF_PLUG) == FIELD_NOTE);
     for (int n = SEA_FOES; n < SEA_END; n++)
         assert(g.enemy[n].hp <= 0);
+    assert(tuneHeard(&g.p, M_HICCUPS));
     assert(hp == 100 || g.p.tea < 3);
 }
 

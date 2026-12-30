@@ -1,5 +1,7 @@
 [Current page](../TRAVELERS_GUIDE.md) · [Contents](README.md) · [Previous](dragon-roads.md) · [Next](visitors.md)
 
+**The search.** Listen for *Here I Come* while the stars look for you. With the sound down, watch the pools of light. You can hear the tune again on your [musical box](business.md#the-musical-box).
+
 <!-- retained text begins -->
 ## Here I Come
 

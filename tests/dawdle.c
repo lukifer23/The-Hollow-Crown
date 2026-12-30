@@ -187,6 +187,7 @@ static void fightHeadwind(int mode, int hp) {
     p.tea = 3;
     resume(&g, p);
     g.opt.mode = mode;
+    assert(!tuneHeard(&g.p, M_COMEIN));
     int puffed = 0, still = 0, aside = 0;
     Point was = {0};
     for (int n = 0; n < 24000 && g.enemy[HEADWIND_FOE].hp > 0; n++) {
@@ -230,6 +231,7 @@ static void fightHeadwind(int mode, int hp) {
     assert(g.p.playtime & BEAT_HEADWIND && puffed && valid(&g.p) && research(&g.p, LEAF_HEADWIND) == FIELD_NOTE);
     for (int n = HALL_FOES; n < HALL_END; n++)
         assert(g.enemy[n].hp <= 0);
+    assert(tuneHeard(&g.p, M_COMEIN));
     assert(hp == 100 || g.p.tea < 3);
 }
 
