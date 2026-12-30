@@ -3,6 +3,7 @@
 #include "barrow.h"
 #include "conversations.h"
 #include "roster.h"
+#include "itinerary.h"
 #include "room.h"
 #include "mixer.h"
 #include <assert.h>
@@ -163,6 +164,38 @@ static void geography(void) {
     puts("#forage\tid\tsite\titem\tbit");
     for (int i = 0; i < nforage; i++)
         printf("%d\t%d\t%d\t%d\n", i, forage[i].site, forage[i].item, forage[i].bit);
+}
+
+static void daybook(void) {
+    // Actor indices describe bodies, not all speakers. Maud has her own
+    // instance of Neighbor. Include every timed site, even off the roster.
+    puts("#calendar\tid\tday\tminute");
+    printf("0\t%d\t%d\n", DAY_TICKS, MINUTE_TICKS);
+    puts("#rounds\tid\tsite\tbody\tordinary\tporch\tname");
+    int row = 0;
+    for (int site = 0; site < SITES; site++) {
+        int body = actorIndex(site);
+        if (body < 0 && !plans[site].count)
+            continue;
+        assert(body < 0 || actorSite(body) == site);
+        int rain = site < COUNT(porch) ? porch[site].count : 0;
+        printf("%d\t%d\t%d\t%d\t%d\t%s\n", row++, site, body, plans[site].count, rain, label(sites[site].name));
+    }
+    puts("#hours\tid\tsite\tporch\ttick\tuntil\tx\tz\tmoving\thome\tactivity\tcaption");
+    row = 0;
+    for (int wet = 0; wet < 2; wet++) {
+        for (int site = 0; site < (wet ? COUNT(porch) : SITES); site++) {
+            Plan plan = wet ? porch[site] : plans[site];
+            for (int j = 0; j < plan.count; j++) {
+                const Stop *a = &stops[plan.start + j];
+                int until = j + 1 < plan.count ? a[1].tick : DAY_TICKS;
+                printf("%d\t%d\t%d\t%d\t%d\t%.5f\t%.5f\t%d\t%d\t%u\t%s\n",
+                       row++, site, wet, a->tick, until, a->at.x, a->at.z,
+                       a->moving, a->home, a->activity, label(a->caption));
+            }
+        }
+    }
+    assert(row == COUNT(stops));
 }
 
 static void life(void) {
@@ -435,6 +468,7 @@ int main(void) {
     doors();
     floors();
     life();
+    daybook();
     activities();
     markets();
     presentation();

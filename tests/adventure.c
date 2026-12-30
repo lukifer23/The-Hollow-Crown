@@ -1583,10 +1583,15 @@ int main(int argc, char **argv) {
         if (!startRecording("earned.txt"))
             return 2;
         earnedCrypt(argv[2][7] - '0', argv[2][6] - '0');
-    } else if (argc == 3 && !strcmp(argv[2], "partners")) {
-        if (!startRecording("partners.txt"))
+    } else if (argc == 3 && (!strcmp(argv[2], "partners") || !strcmp(argv[2], "moonlight"))) {
+        bool late = !strcmp(argv[2], "moonlight");
+        if (!startRecording(late ? "moonlight.txt" : "partners.txt"))
             return 2;
-        shopWindows();
+        shopWindows(late);
+    } else if (argc == 3 && !strcmp(argv[2], "handles")) {
+        if (!startRecording("handles.txt"))
+            return 2;
+        sameHandles();
     } else if (argc == 3 && !strcmp(argv[2], "stoveHome")) {
         if (!startRecording("stove.txt"))
             return 2;

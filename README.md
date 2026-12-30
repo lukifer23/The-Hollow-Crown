@@ -20,6 +20,8 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.99 · A World Without You.** Who put a sock on the bakery bell? Ask Twill. Then visit Brim at dusk and count the spoons. At Owlhold, give Brock a hand with the soup cart or stand the night watch with Dot. [Pictures and both shifts](docs/gallery/neighbors.md) · [What changed](docs/archive/releases/1.99.md)
+
 **1.98 · The Streets of Avarra.** Someone bought Brim a bench. Three gulls are still discussing who gets to sit on it. Look up for the buns, down for the newts and over the teapot for a path across the clouds. [Two short films and pictures](docs/gallery/streets.md) · [What changed](docs/archive/releases/1.98.md)
 
 **1.97 · Beneath the Kingdom.** Someone still dusts seven pairs of shoes under the Drowned March. Look for the smallest pair. High above the furnaces, a wren has reserved the best seat on the sled. [Two short films and pictures](docs/gallery/beneath.md) · [What changed](docs/archive/releases/1.97.md)

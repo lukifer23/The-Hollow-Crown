@@ -99,6 +99,8 @@ void underCover(Game *g, unsigned h) {
                 landSupper(g, false);
             else if (e->turn == watchTurns(e->leg))
                 landSupper(g, true);
+            else
+                meetRelief(g);
         }
         return;
     }
@@ -112,6 +114,10 @@ void underCover(Game *g, unsigned h) {
         e->from = e->lane = f.lane;
         e->hurts = f.hurts;
         e->spent = f.spent;
+        if (e->turn < watchTurns(e->leg) / 2) {
+            // The restored row predates the help and its effect on the pot.
+            e->relief = (CartRelief){.together = e->relief.together};
+        }
         e->message = e->trick = 0;
         g->sound = RUSTLE;
     } else if (side && (unsigned)(e->lane + side) < 3) {

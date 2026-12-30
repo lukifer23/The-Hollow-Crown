@@ -46,6 +46,12 @@ Add another road only after checking shared people, anchor clearance, visibility
 
 The [address press](../../src/game/addresses.c) by the forge takes space in the lane. [Check the residents’ walks](../../tests/livingday.c) against the press and the chairs that appear after the homecoming, including turns at the end of a shift and in rain. The [walking guide](../../src/game/directions.c) invalidates its route when the table appears and checks the bends and shortcuts around it. [Return from an older seat](../../tests/table.c) as well as arriving from the road.
 
+## A change of watch
+
+[Three shop effects](../../src/game/callers.c) are read from existing progress and the local clock. They have no timer or saved claim. One change in the [street](../../src/render/callers.c), a neighbor’s words and the [counter](../../src/render/homes.c) use the same decision. At the bottom of the basket’s arc the bell may use a free sound cue. It yields to a fight and stops at dusk.
+
+[Cart relief](../../src/game/convoy.c) is part of an attempt. The cart page holds the clock still. Show the required side and the partner before the input window. [Shelter](../../src/game/shelter.c) restores the state on undo. A refill may save the serving but cannot restore the clean crossing. [Tests](../../tests/driverchecks.c) include the last legal guard tick and the first miss. No fields were added to Save.
+
 ## Two sides of Tooth Gate
 
 * [Reed](../../src/game/friends.c) follows on the near bank. A short look requires a visible pipe, a quiet moment and story guidance. Leave an explicit pin, another interaction, a found crack and combat alone. The lamp still owns the journey. [Detour](../../tests/detour.c) checks the first listen, Continue and return with both starblooms.

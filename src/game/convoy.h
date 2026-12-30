@@ -30,6 +30,15 @@ typedef struct {
     int lane, hurts;
     unsigned spent;
 } Footprint;
+enum { RELIEF_TICKS = 45, HANDLE_REACH = 12 };
+// Optional change of watch on a return trip. No new stamps or
+// persistent fields. A refill can save a run but never earns a star.
+typedef struct {
+    int time, reach, side;
+    bool together, refilled, slipped;
+    signed char step;
+} CartRelief;
+
 // Only the stamps above survive a return to title. The final bend
 // cannot pay out until the cart is actually under cover.
 typedef struct {
@@ -40,6 +49,7 @@ typedef struct {
     unsigned spent;
     int active;
     Footprint back[WATCH_TURNS];
+    CartRelief relief;
     bool portrait, armed, won, first, clean, claimed, caught, propped, rooted;
 } Escort;
 

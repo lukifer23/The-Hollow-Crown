@@ -382,6 +382,18 @@ static void neighborly(const Game *g, int id, V feet, float angle, float distanc
         own.sway *= rest;
         withManners(&p, &own);
     }
+    if (g->page == ESCORT_PAGE && g->escort.relief.time && id == reliefWarden(&g->p)) {
+        // Watch the approaching handles. Boots stay planted during the lift.
+        const CartRelief *r = &g->escort.relief;
+        float bend = sinf(PI * r->reach / RELIEF_TICKS);
+        p.nod += .18f + .142f * bend;
+        p.lean += .11f + .21f * bend;
+        p.lift -= .12f * bend;
+        p.guard = true;
+        p.ready = 1;
+        p.arms.left = (V){-.234f, .995f - .13f * bend, .264f + .295f * bend};
+        p.arms.right = (V){.23f, 1.07f - .14f * bend, .36f + .267f * bend};
+    }
     bool partner = id == DOT && g->page == YARD_PAGE && g->p.area == DRILL_YARD;
     if (partner)
         drillPose(g, &p, 3);

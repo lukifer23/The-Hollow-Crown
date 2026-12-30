@@ -1,20 +1,7 @@
-#include "conversations.h"
+#include "itinerary.h"
 
 // The first ten sites are also Brindlewick's actor indices. Locations in
 // the schedule are static. Each simulation owns its residents' progress.
-typedef struct {
-    int tick;
-    Point at;
-    float yaw;
-    const char *caption;
-    bool moving, home;
-    unsigned char activity;
-} Stop;
-typedef struct {
-    int start, count;
-} Plan;
-#include "routines.inc"
-
 const char *stationName(const Game *g, int id) {
     static const char *const work[STRANGER + 1] = {
         [KEEPER] = "By the bell",   [INNKEEPER] = "The Copper Kettle",

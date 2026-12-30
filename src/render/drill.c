@@ -1,6 +1,7 @@
 #include "dungeon.h"
 #include "humanoid.h"
 #include "joinery.h"
+#include <stdlib.h>
 
 // The old timber yard is wider than the hall is high. The clerestory
 // clears the whole floor, even when looking down the rafters during a bout.
@@ -341,6 +342,16 @@ static void onTheFloor(const Game *g, int who,V pos,float face) {
         actor.yard = (Yard){.mode=YARD_FLOOR, .bout=true, .blocking=e->guard || e->propped,
                             .swing=e->swing, .stun=e->sting, .stride=e->moving ? .84f : .0f,
                             .pace=e->age*.44f, .fit=swordGrip(p), .time=g->poseTime};
+        if (e->relief.time) {
+            actor.yard.bout = e->armed;
+            actor.yard.blocking = e->armed && e->relief.reach && !e->relief.slipped;
+            if (!e->armed) {
+                int remaining = e->relief.side * HANDLE_REACH - e->relief.step;
+                actor.yard.stepping = abs(remaining) % HANDLE_REACH * 10 / HANDLE_REACH;
+            }
+            actor.yard.stride = e->relief.step == e->relief.side * HANDLE_REACH ? 0 : .84f;
+            actor.yard.pace = e->relief.step * .44f;
+        }
     }
     actor.yard.actor=who;
     actor.opt=g->opt;
@@ -411,7 +422,9 @@ void drillHall(const Game *g) {
 bool drillCamera(const Game *g) {
     if (g->page == ESCORT_PAGE && g->p.area == DRILL_YARD && !g->escort.portrait) {
         if (g->escort.mode >= CART_WALK && g->escort.mode <= CART_RESULT) {
-            if (g->escort.armed) {
+            if (g->escort.relief.time)
+                frameYard((V){0,4.77f,-5.8f},(V){0,.614f,-.53f});
+            else if (g->escort.armed) {
                 float z = cartPosition(&g->escort);
                 frameYard((V){0,8.59f,z-5.97f},(V){0,.46f,z-.68f});
             } else

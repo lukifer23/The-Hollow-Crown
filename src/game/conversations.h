@@ -3,6 +3,21 @@
 
 uint32_t contactMask(unsigned id);
 bool validConversations(const Save *p);
+int counterOffer(const Game *g);
+const char *counterPrompt(const Game *g, int waiting);
+
+// Help given at another door of the same town. Both speakers and
+// the moving shop front read the same day's work.
+typedef struct {
+    const char *neighbor, *counter;
+    bool night;
+} ShopWork;
+const ShopWork *shopWork(const Save *p, int trade);
+
+// Nine seconds between visits of the basket. It rings as it turns
+// at the bottom, on the same pose clock as the wheel and clapper.
+enum { BASKET_TICKS = 540, BASKET_LOW = BASKET_TICKS * 3 / 4 };
+void basketBell(Game *g);
 
 // Unfinished invitations on the local noticeboard.
 int visitHost(int call);

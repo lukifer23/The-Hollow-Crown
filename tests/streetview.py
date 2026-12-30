@@ -28,18 +28,56 @@ SIGHTS = {
 }
 
 
-def visible(image, name):
-    _, box, expected = SIGHTS[name]
+def colored(image, box, expected):
     rgb = image.convert("RGB").crop(box)
     colors = {color: n for n, color in rgb.getcolors(rgb.width * rgb.height)}
     return all(colors.get(tuple(bytes.fromhex(color)), 0) >= n for color, n in expected.items())
 
 
-def render(path, game, points, frames):
-    picks = {points[k] - step: (k, step) for k in SIGHTS for step in (0, 12, 24)}
-    assert len(picks) == 3 * len(SIGHTS) and min(picks) > 0 and max(picks) < frames
+def visible(image, name):
+    _, box, expected = SIGHTS[name]
+    return colored(image, box, expected)
+
+
+def neighbors(day, night):
+    # In both watches the draft excluder is there. Only the late queue
+    # has the scarves. Only Twill's quiet bell has the sock on its tongue.
+    for images, late in ((day, False), (night, True)):
+        window = images["threeNewts", 0]
+        assert colored(window, (190, 180, 395, 301), {"ffdf9d": 600, "9c4776": 400, "dc556b": 345})
+        assert colored(window, (211, 212, 390, 283), {"f45c6e": 345, "6de4b8": 151}) == late
+        bell = images["catchIt", 0]
+        box = (191, 70, 325, 335)
+        assert colored(bell, box, {"ffbe33": 240, "ffff8b": 200})
+        assert colored(bell, box, {"dfb9ff": 115, "776399": 130}) == late
+        bench = images["noSeconds", 0]
+        spoons = [colored(bench, (x, 255, x + 33, 313), {"a19980": 33, "bbb194": 29})
+                  for x in (247, 283, 323)]
+        assert spoons == [not late, True, not late], spoons
+
+
+HANDLES = ("callBrock takeTheDay watchArrives waitForHim shareTheHandles takeTheWeight brocksPot "
+           "takeTheNight dotsPost oneSideOpen standOpposite saveTheSoup dotsPot").split()
+
+
+def watch_change(images):
+    # Pennant, lantern and chosen rings. In the night drill the open
+    # side is opposite Dot. The recorded player tries both.
+    assert colored(images["watchArrives", 0], (110, 102, 199, 216), {"ffca65": 75})
+    assert colored(images["dotsPost", 0], (431, 90, 531, 210), {"bca556": 53})
+    for name in ("shareTheHandles", "standOpposite", "oneSideOpen"):
+        for side, x in enumerate((110, 375)):
+            gold = colored(images[name, 0], (x, 219, x + 130, 335), {"ffca65": 260})
+            assert gold == (side == int(name == "oneSideOpen")), (name, side)
+
+
+def render(path, game, points, frames, journey):
+    cart = journey == "handles"
+    scenes, steps = (HANDLES, (0,)) if cart else (SIGHTS, (0, 12, 24))
+    picks = {points[k] - step: (k, step) for k in scenes for step in steps}
+    assert len(picks) == len(scenes) * len(steps) and min(picks) > 0 and max(picks) < frames
     table = path / f"{game}.csv"
-    cmd = [f"build/{game}", "--hidden", "--width", "480", "--bench", table, "--trace", path / "partners.txt",
+    cmd = [f"build/{game}", "--hidden", "--width", "480", "--bench", table, "--trace", path / f"{journey}.txt",
            "--frames", str(frames), "--seed", path / "before"]
     env = dict(os.environ, SDL_VIDEODRIVER="offscreen", SDL_AUDIODRIVER="dummy", LP_NUM_THREADS="1")
     with tempfile.TemporaryDirectory() as tmp:
@@ -54,7 +92,10 @@ def render(path, game, points, frames):
                 if i not in picks:
                     continue
                 key, step = picks[i]
-                assert row["page"] == "2" and int(row["area"]) == SIGHTS[key][0]
+                if cart:
+                    assert row["page"] == "127" and row["area"] == "125"
+                else:
+                    assert row["page"] == "2" and int(row["area"]) == SIGHTS[key][0]
                 with Image.open(Path(tmp, f"{i}.bmp")) as image:
                     assert image.size == (640, 480)
                     shots[key, step] = image.convert("RGB")
@@ -64,7 +105,7 @@ def render(path, game, points, frames):
     return shots
 
 
-def compare(seed, out):
+def trip(seed, out, journey):
     for name in ("odyssey.txt", "odyssey-points.txt"):
         assert (seed / name.removeprefix("odyssey-")).read_bytes() == (Path("build") / name).read_bytes()
     out.mkdir()
@@ -75,21 +116,35 @@ def compare(seed, out):
     for bank in banks:
         shutil.copyfile(bank, copy / bank.name)
         shutil.copyfile(bank, out / bank.name)
-    result = subprocess.check_output(["build/adventure", out, "partners"], text=True)
+    result = subprocess.check_output(["build/adventure", out, journey], text=True)
     (out / "log").write_text(result)
-    assert "PASS partners flags=" in result
+    assert f"PASS {journey} flags=" in result
     points = {name: int(i) for name, i, *_ in map(str.split, (out / "points.txt").read_text().splitlines())}
-    ticks = len((out / "partners.txt").read_bytes().splitlines())
-    assert not ticks % 2 and points["supper"] < points["lowQueue"] < points["morningLoaf"]
-    assert points["morningLoaf"] < points["bunsDown"] < points["firstBowl"] < points["stillWaiting"]
-    left, right = (render(out, game, points, ticks // 2) for game in ("crown", "fullview"))
+    ticks = len((out / f"{journey}.txt").read_bytes().splitlines())
+    assert not ticks % 2
+    if journey == "handles":
+        assert all(points[a] < points[b] for a, b in zip(HANDLES, HANDLES[1:]))
+    else:
+        assert points["supper"] < points["lowQueue"] < points["morningLoaf"]
+        assert points["morningLoaf"] < points["bunsDown"] < points["firstBowl"] < points["stillWaiting"]
+    left, right = (render(out, game, points, ticks // 2, journey) for game in ("crown", "fullview"))
     for key, image in left.items():
         assert image.tobytes() == right[key].tobytes(), key
-    for key in SIGHTS:
-        assert visible(left[key, 0], key), key
-        assert not any(visible(left[k, 0], key) for k in SIGHTS if k != key), key
     assert [bank.read_bytes() for bank in banks] == [b.read_bytes() for b in sorted(copy.glob("*.save"))] == original
-    print(f"PASS {len(left)} street views across both renderers and {len(SIGHTS)} distinct details")
+    return left
+
+
+def compare(seed, out):
+    day = trip(seed, out, "partners")
+    for key in SIGHTS:
+        assert visible(day[key, 0], key), key
+        assert not any(visible(day[k, 0], key) for k in SIGHTS if k != key), key
+    print(f"PASS {len(day)} street views across both renderers and {len(SIGHTS)} distinct details")
+    night = trip(seed, out / "moonlight", "moonlight")
+    neighbors(day, night)
+    handles = trip(seed, out / "handles", "handles")
+    watch_change(handles)
+    print(f"PASS {len(night)} evening views and {len(handles)} watch views across both renderers")
 
 
 if __name__ == "__main__":

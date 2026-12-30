@@ -1,6 +1,7 @@
 #include "boards.h"
 #include "interface.h"
 #include "joinery.h"
+#include "conversations.h"
 #include "thicket.h"
 #include <stdio.h>
 
@@ -785,9 +786,13 @@ void sweetPanel(const Game *g) {
                  shop->like, (parts[share].price + parts[share].rate - tradeRate(p, trade) - 1) / (parts[share].rate - tradeRate(p, trade)));
     else if (g->row < SWEETS)
         snprintf(text, sizeof text, "%s", g->household.eaten == g->row + 1 ? goods[g->row].eaten : goods[g->row].words);
-    else if (g->row == SWEETS)
-        snprintf(text, sizeof text, "%s %s", share ? parts[share - 1].done : "", share < SHOP_PARTS ? parts[share].words : "");
-    else if (share)
+    else if (g->row == SWEETS) {
+        const ShopWork *work = shopWork(p, trade);
+        if (work)
+            snprintf(text, sizeof text, "%s", work->counter);
+        else
+            snprintf(text, sizeof text, "%s %s", share ? parts[share - 1].done : "", share < SHOP_PARTS ? parts[share].words : "");
+    } else if (share)
         snprintf(text, sizeof text, "%d coins a day go in. It fills up while you're out, and never goes down by itself.", tradeRate(p, trade));
     else
         snprintf(text, sizeof text, "%s", shop->empty);
@@ -807,5 +812,5 @@ void sweetPanel(const Game *g) {
         label(62, 390, 0, TEAL, "%s", thanks[trade]);
     }
     rect(16, 428, 608, 38, INK, 241);
-    label(-320, 435, 0, CREAM, g->household.sure ? "A  Yes, pay     B  No, wait" : g->row < SWEETS ? "A  Buy and eat     B  Back" : g->row == SWEETS ? "A  Pay     B  Back" : "A  Empty it     B  Back");
+    label(-320, 435, 0, CREAM, "%s", counterPrompt(g, coins));
 }

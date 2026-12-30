@@ -1,4 +1,6 @@
 #include "callroom.h"
+#include "conversations.h"
+#include <stdlib.h>
 
 // Seven rooms in two other towns. The same carpenter, or the same carpenter's
 // cousin, and then whoever lives there.
@@ -793,11 +795,35 @@ static Wall shopFace(int call) {
 
 // On the other side of the window. Keep these off the walking surface
 // and out of the cached streets. Use the same shares as the indoor counter.
-static void chowderBench(const Wall *w, float t) {
+static void chowderBench(const Wall *w, float t, const ShopWork *work) {
     const float u = 2, y = .86f;
     V seat = off(w, u, y, .25f);
     box3(seat.x, seat.y, seat.z, .23f, .12f, 1.03f, 0xb45736);
     box3(seat.x - .21f, seat.y + .09f, seat.z, .04f, .05f, 1.06f, 0xffd261);
+    if (work) {
+        // Nettle's net sags under the middle plank. Knot keeps one
+        // polished spoon after the others are taken in at dusk.
+        limb(off(w, u - .74f, y - .43f, .45f), off(w, u + .74f, y - .43f, .45f), .018f, .019f, 4, 0x357f7e);
+        for (int i = -3; i <= 3; i++) {
+            float b = u + i * .246f;
+            V a = off(w, b, y - .12f, .47f);
+            for (int side = -1; side <= 1; side += 2) {
+                V knot = off(w, b + side * .123f, y - .29f, .56f);
+                limb(a, knot, .018f, .018f, 3, 0x69cdb9);
+                if (abs(i + side) <= 3)
+                    limb(knot, off(w, b, y - .43f, .45f), .016f, .019f, 3, 0x4eb5ac);
+            }
+            if (!i || (!work->night && abs(i) == 2)) {
+                V handle = off(w, b, y + .05f, .483f);
+                V scoop = off(w, b + .084f, y - .19f, .61f);
+                int polished = nv;
+                limb(handle, scoop, .022f, .013f, 4, 0xffe4a4);
+                limb(scoop, off(w, b + .117f, y - .295f, .62f), .047f, .069f, 6, 0xfff2ca);
+                if (work->night)
+                    aglow(polished);
+            }
+        }
+    }
     for (int i = -1; i <= 1; i++) {
         float b = u + i * .64f;
         limb(off(w, b, y - .37f, .05f), off(w, b, y, .43f), .065f, .065f, 5, 0x613539);
@@ -807,29 +833,49 @@ static void chowderBench(const Wall *w, float t) {
     }
 }
 
-static void bunsForTheSquare(const Wall *w, float t) {
-    float u = -1.62f, y = 1.39f + .64f * sinf(t * .7f);
+static void bunsForTheSquare(const Wall *w, int tick, const ShopWork *work) {
+    float theta = (tick % BASKET_TICKS) * (2 * PI / BASKET_TICKS);
+    float u = -1.62f, y = 1.39f + .64f * sinf(theta);
     V wheel = off(w, u, 3.17f, .98f);
     limb(off(w, u, 3.14f, -.71f), wheel, .1f, .08f, 6, HONEYPINE);
     limb(off(w, u, 2.76f, -.38f), off(w, u, 3.17f, .74f), .06f, .06f, 5, HONEYPINE);
     limb(off(w, u - .11f, 3.17f, .92f), off(w, u + .11f, 3.17f, .92f), .17f, .17f, 8, BRASSY);
     V loop = off(w, u, y + .72f, .83f);
     limb(wheel, loop, .025f, .025f, 5, LINEN);
+    if (work) {
+        // A bell rides the basket. Twill muffles the clapper at dusk.
+        V top = off(w, u + .762f, y + .46f, .942f);
+        V tip = off(w, u + .762f + .045f * cosf(theta), y + .18f, .95f);
+        limb(loop, top, .034f, .031f, 5, 0xd85142);
+        limb(off(w, u + .36f, y + .31f, .83f), top, .02f, .017f, 4, 0x9f5042);
+        // The basket passes right under the lamp on this side of the door.
+        int brass = nv;
+        limb(top, tip, .046f, .147f, 8, 0xffbb32);
+        limb(tip, off(w, u + .762f, y + .14f, .95f), .15f, .16f, 8, 0xffe676);
+        float sway = work->night ? 0 : .068f * sinf(3 * theta);
+        limb(tip, off(w, u + .762f + sway, y + .021f, .95f), .041f, work->night ? .104f : .057f, 6,
+             work->night ? 0xbd9df2 : 0x80303a);
+        if (work->night)
+            aglow(brass);
+    }
     V at = off(w, u, y, .83f);
     taper(at.x, at.y, at.z, .23f, .4f, .32f, 9, 0xb8623d);
     taper(at.x, at.y + .27f, at.z, .4f, .41f, .08f, 9, 0xf7bd69);
     for (int s = -1; s <= 1; s += 2) {
         limb(loop, off(w, u + .36f * s, y + .31f, .83f), .025f, .03f, 5, LINEN);
         for (int i = -1; i <= 1; i += 2) {
-            V bun = off(w, u + .15f * s, y + .33f, .83f + .14f * i);
+            // Leave both front rolls above the lip even at the high turn.
+            V bun = off(w, u + .15f * s, y + (i > 0 ? .387f : .35f), .83f + .15f * i);
             taper(bun.x, bun.y, bun.z, .15f, .11f, .19f, 6, i > 0 ? 0xffc864 : 0xe28b3d);
             taper(bun.x, bun.y + .19f, bun.z, .11f, .046f, .04f, 6, 0xfff2b6);
+            limb((V){bun.x - .049f, bun.y + .219f, bun.z - .072f},
+                 (V){bun.x + .049f, bun.y + .219f, bun.z + .072f}, .021f, .022f, 4, 0xcc761f);
         }
     }
 }
 
 // Nibble's little window has to follow the curve of the quilt.
-static void kitchenQueue(float t) {
+static void kitchenQueue(float t, const ShopWork *work) {
     const CryptWall *nest = deepWalls + KITCHEN_NEST;
     float a = callFacing(QUIET_KITCHEN) - .66f;
     float s = sinf(a), c = cosf(a);
@@ -843,12 +889,22 @@ static void kitchenQueue(float t) {
              off(&w, u, 1.01f, -.48f), off(&w, u, .24f, -.48f), 0x925c87);
     }
     panel4(&w, 0, .3f, .04f, .62f, .62f, 0x342456);
+    if (work) {
+        panel4(&w, 0, .135f, .205f, .69f, .113f, 0xffdf9d);
+        for (int i = -6; i <= 6; i++)
+            panel4(&w, i * .1f, .112f, .208f, .026f, .113f, i % 2 ? 0xdc556b : 0x9c4776);
+    }
     limb(off(&w, -.8f, .33f, .15f), off(&w, .8f, .33f, .15f), .115f, .115f, 5, 0xffbf68);
     for (int i = -1; i <= 1; i++) {
         V p = off(&w, .42f * i, .44f + .034f * sinf(t * 2 + i + 1), .15f);
         Color skin = i ? 0x9adfd0 : 0xe8906a;
         taper(p.x, p.y, p.z, .11f, .17f, .16f, 6, skin);
         taper(p.x, p.y + .16f, p.z, .17f, .12f, .1f, 6, skin);
+        if (work && work->night) {
+            Color wool = i ? 0xf45c6e : 0x6de4b8;
+            taper(p.x, p.y + .075f, p.z, .159f, .177f, .069f, 7, wool);
+            panel4(&w, .42f * i + .068f, p.y - .043f, .326f, .031f, .17f, wool);
+        }
         // Tiny versions of the frilled heads in the nursery. Paws on
         // the sill, all three watching the very same pan.
         float u = .42f * i;
@@ -878,16 +934,17 @@ void partnerWindows(const Game *g) {
     const Site *door = sites + callDoor(call);
     if (p->area != door->area || fabsf(eye.x - door->x) > 31 || fabsf(eye.z - door->z) > 31 || !inView(door->x, door->z, 4))
         return;
+    const ShopWork *work = shopWork(p, trade);
     float t = g->poseTime * DT;
     if (!tree && !coast) {
-        kitchenQueue(t);
+        kitchenQueue(t, work);
         return;
     }
     Wall w = shopFace(call);
     if (tree)
-        bunsForTheSquare(&w, t);
+        bunsForTheSquare(&w, g->poseTime, work);
     else
-        chowderBench(&w, t);
+        chowderBench(&w, t, work);
 }
 
 void callFront(int call) {

@@ -1,5 +1,6 @@
 #include "dungeon.h"
 #include "joinery.h"
+#include "rig.h"
 
 // Practice water, in a copper pot. The flag dips with the rocking of
 // the axle. A dark band around the bowl stays visible after a spill.
@@ -193,8 +194,46 @@ static void guardModel(const Game *g) {
              .23f, .23f, 8, 0xffeca9);
     escortPerson(g, (V){a, .101f, playerZ}, atan2f((u - a) * .23f, 1));
 }
+static void changeOfWatch(const Game *g) {
+    const Escort *e = &g->escort;
+    const CartRelief *r = &e->relief;
+    int partner = reliefSide(g);
+    float f = r->reach / (float)RELIEF_TICKS;
+    float weight = smoothRoll(f), lift = sinf(f * PI);
+    float cart = r->slipped ? -.18f * partner * lift : partner * (e->armed ? .11f : .53f) * weight;
+    float z = e->armed ? -.15f * lift : .43f * weight;
+    // The incoming warden waits beyond the handles. Even the sheltered
+    // transfer leaves the driver's tracks clear when control returns.
+    V feet = {partner * 1.842f, .102f, .975f};
+    ++stats.actors;
+    contact(DRILL_YARD, feet.x, feet.z, .46f, .38f, 155);
+    int warden = reliefWarden(&g->p);
+    villager(g, warden, feet, -2.08f * partner, 3.2f);
+    // Dot puts the lantern on the boards. Keep the old day watch's
+    // little brass flag on the same side as the person taking over.
+    float stem = partner * 2.61f;
+    box3(stem, .274f, .71f, .164f, .183f, .164f, PLUM_WOOD);
+    if (warden == DOT) {
+        taper(stem, .455f, .71f, .155f, .138f, .287f, 6, 0xffdf75);
+        taper(stem, .742f, .71f, .212f, .055f, .124f, 6, COPPER_POT);
+        lampPool(DRILL_YARD, stem, .71f, 1.26f, 145);
+    } else {
+        limb((V){stem,.439f,.71f}, (V){stem,1.124f,.71f}, .031f, .027f, 5, BIRCH);
+        tri((V){stem,1.104f,.71f}, (V){stem + .416f * partner,.923f,.789f},
+            (V){stem,.776f,.71f}, POT_LIP);
+    }
+    float reach = r->step / (float)HANDLE_REACH;
+    for (int side = -1; side <= 1; side += 2)
+        postRibbon(1.34f * side, -.994f, side == r->side, side == partner);
+    float x = 1.34f * reach;
+    escortPerson(g, (V){x, .101f, -1.011f}, (e->armed ? .48f : -.977f) * reach);
+    float filled = (3 - e->hurts) + (r->slipped ? 1 : r->refilled ? -1 : 0) * (1 - weight);
+    supperCart(cart, z, z / .303f, filled / 3.f);
+}
 void escortScene(const Game *g) {
-    if (g->escort.armed)
+    if (g->escort.relief.time)
+        changeOfWatch(g);
+    else if (g->escort.armed)
         guardModel(g);
     else
         walkModel(&g->escort);

@@ -45,7 +45,8 @@ static void approach(Game *g) {
 void loadSupper(Game *g) {
     Escort *e = &g->escort;
     *e = (Escort){.mode = CART_WALK, .armed = e->armed, .leg = e->leg,
-                  .choice = e->armed, .from = 1, .lane = 1};
+                  .choice = e->armed, .from = 1, .lane = 1,
+                  .relief = {.together = e->relief.together && (g->p.convoy & DRIVER_CUP)}};
     if (e->armed)
         approach(g);
 }
@@ -170,8 +171,11 @@ static void nextBeat(Game *g) {
             if (e->connects < watchLimit(e->leg))
                 cartNote(g, CART_NEEDED);
             landSupper(g, e->connects >= watchLimit(e->leg));
-        } else
+        } else {
             approach(g);
+            if (e->hurts < 3)
+                meetRelief(g);
+        }
         break;
     }
     if (e->hurts >= 3)

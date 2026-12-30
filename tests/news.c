@@ -1,5 +1,6 @@
 #include "catalogues.h"
 #include "conversations.h"
+#include "memories.h"
 #include "pilot.h"
 #include "room.h"
 #include <stdlib.h>
@@ -56,10 +57,46 @@ static void afterTheCart(Save p) {
     assert(t.page == PLAY);
 }
 
+// Asking to shop during a greeting must not count as a second
+// conversation. A visitor can still step away, even on a chord.
+static int newsCounter(int site) {
+    assert(t.page == TALK);
+    int trade = -1;
+    for (int k = 0; k < TRADES_OPEN; k++)
+        if (business(&t.p, FIRST_SHOP + k).site == site)
+            trade = k;
+    assert(counterOffer(&t) == trade);
+    if (trade < 0)
+        return 0;
+    t.stories.mode = QUESTIONS;
+    assert(counterOffer(&t) < 0);
+    t.stories.mode = 0;
+    int area = t.p.area;
+    t.p.area = FIELD;
+    assert(counterOffer(&t) < 0);
+    t.p.area = area;
+    assert(sharedPlace(&t) < 0 && !canTakeTea(&t));
+    int gold = t.p.gold, xp = t.p.xp;
+    for (int i = 0; i < 2; i++) {
+        t.page = TALK;
+        t.speaking = i ? 600 : 0;
+        tap(i ? Y : B | Y);
+        if (i) {
+            assert(t.page == SWEET_COUNTER && t.household.trade == trade);
+            assert(!t.household.sure && t.row == 0);
+            tap(B);
+        }
+        assert(t.page == PLAY && counterOffer(&t) < 0);
+        assert(t.p.xp == xp && t.p.gold == gold && newsHeard(&t.p) == 1);
+    }
+    return 1 << trade;
+}
+
 static void everybodyHasNews(void) {
     int told = 0;
     for (int ending = 0; ending < 2; ending++) {
         Save p = beenEverywhere();
+        int shops = 0;
         memset(p.news, 0, sizeof p.news);
     memset(p.heard, 255, sizeof p.heard), p.heard[2] >>= 96 - HEARD_LAST; // They've all had their say about the sky. See heard.c
         p.amber = amberHousehold(); // Hobb and Iris, home from under the hill
@@ -104,6 +141,8 @@ static void everybodyHasNews(void) {
                 interact(&t, site);
                 introduce(&t, site);
                 said = t.page == TALK && !strcmp(t.msg, line);
+                if (said)
+                    shops |= newsCounter(site);
                 t.page = PLAY;
             }
             if (!said) {
@@ -117,6 +156,7 @@ static void everybodyHasNews(void) {
             assert(t.page != TALK || strcmp(t.msg, line));
             told++;
         }
+        assert(shops == (1 << TRADES_OPEN) - 1);
     }
     // Before the bell nobody has any
     Save early = {.hp = 100, .z = -27, .tea = 2};

@@ -237,8 +237,14 @@ Saltwake is a walk south from Brindlewick on the salt road, and it's open from y
 
 <!-- retained text ends -->
 
+### Visiting the counter
+
+If a shopkeeper has news, look for **Y Shop** while they’re talking. It opens the counter. Check a price with **A**. You’ll get another chance to say no before buying a share. Already own all the improvements? Ask about **Your shop too**. At the jar, **Collect** means there are coins you can take. If your purse fills up, the rest stay in the jar.
+
 ### After the improvements
 
 Paid for the bench? Step outside Brim’s and look back. See who got there first. The basket at Madder’s goes all the way up and down again. Look for a [third shop](doors.md#the-littlest-customers) with something new outside.
+
+Try helping Nettle, Twill or Lull nearby. Finish the improvements at the Second Bowl, the Upside-Down Bakery or the Midnight Kitchen. It works either way round. Talk to both neighbors and look outside again after six.
 
 [Current page](../TRAVELERS_GUIDE.md) · [Contents](README.md) · [Previous](weapons.md) · [Next](dragon-roads.md)

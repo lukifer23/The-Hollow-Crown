@@ -1,4 +1,4 @@
-#include "game.h"
+#include "conversations.h"
 
 bool inBusiness(const Save *p) {
     if (p->partnership || p->inn & INN_OPENED)
@@ -30,6 +30,18 @@ void settleJars(Game *g) {
 }
 
 static const int keeper[TRADES_OPEN] = {DILLY, BRIM, MADDER, POP, NIBBLE, FUDGE};
+
+// An owner can serve you during a greeting. Keep the conversation
+// local to the shop. Questions, visits and scenes own their own keys.
+int counterOffer(const Game *g) {
+    if (g->page != TALK || g->stories.mode)
+        return -1;
+    for (int trade = 0; trade < TRADES_OPEN; trade++)
+        if (keeper[trade] == g->dialog && g->p.area == sites[g->dialog].area)
+            return trade;
+    return -1;
+}
+
 static Business wagon(const Save *p) {
     int n = p->partnership;
     Business b = {.name = "The Amber Caravan", .place = "Brindlewick", .steps = n, .all = RUNS, .rate = freightRate(p, n),

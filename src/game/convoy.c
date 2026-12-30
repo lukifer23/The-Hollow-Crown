@@ -1,4 +1,5 @@
 #include "game.h"
+#include "roadtime.h"
 
 // The night book counts the passengers. Dot has counted the hands on the reins.
 static const Chapter supperPages[] = {
@@ -19,7 +20,7 @@ static const Chapter supperPages[] = {
      "Leave by the south door. Go to the stove on the west wall and press A."},
     {0, {0, -1, "One more for the driver"},
      "A bowl with a flag stays warm for the last person in. It might be me some night.",
-     "Try the other way at each stop. A small star means you kept every drop."}
+     "At the cart, X shares a shift with Brock by day or Dot by night. A star means you kept every drop."}
 };
 
 const char *stopName(int leg) {
@@ -90,10 +91,16 @@ const char *driverAsk(Game *g, int site) {
 }
 
 const char *driverSupper(Game *g) {
-    if (g->p.convoy & DRIVER_CUP)
-        return g->p.convoy & FINISHED_ON_GUARD
-            ? "There's a nick in the ladle the shape of an oar. Your bowl has a little flag in it. Health, stamina and mana restored."
-            : "The flags on the bowls are made of old maps. Yours shows the way to the mill. Health, stamina and mana restored.";
+    if (g->p.convoy & DRIVER_CUP) {
+        bool dot = reliefWarden(&g->p) == DOT;
+        if (g->p.convoy & FINISHED_ON_GUARD)
+            return dot
+                ? "Dot left a note. 'I know who put the oar-shaped nick in the ladle. Me.' Health, stamina and mana restored."
+                : "Brock left a note. 'See the nick in the ladle? Just the size of Dot's oar.' Health, stamina and mana restored.";
+        return dot
+            ? "Dot made your flag from an old map. 'Mind the turn,' it says beside the mill. Health, stamina and mana restored."
+            : "Brock left a map on a little flag in your bowl. The road to the mill is still dry. Health, stamina and mana restored.";
+    }
     return "Potato soup under a big stone owl. Dot has stuck a flag in yours. Health, stamina and mana restored.";
 }
 
@@ -128,7 +135,7 @@ void landSupper(Game *g, bool won) {
     unsigned *k = &g->p.convoy;
     unsigned before = *k;
     e->first = watchStop(before) == e->leg;
-    e->clean = e->hurts == 0;
+    e->clean = e->hurts == 0 && !e->relief.refilled;
     *k |= (e->armed ? RED_ROAD : BLUE_ROAD) << e->leg;
     if (e->clean)
         *k |= (e->armed ? RED_SMOOTH : BLUE_SMOOTH) << e->leg;
@@ -145,6 +152,71 @@ void landSupper(Game *g, bool won) {
     g->sound = CHIME;
 }
 
+// Brock keeps the day watch. Dot takes the lantern at six. The
+// clock is stopped during the drill, including the handover and pause.
+int reliefWarden(const Save *p) {
+    return roadNight(localMinute(p)) ? DOT : BROCK;
+}
+int reliefSide(const Game *g) {
+    int side = reliefWarden(&g->p) == DOT ? 1 : -1;
+    return g->escort.leg == 1 ? -side : side;
+}
+int reliefLimit(const Game *g) {
+    return g->opt.mode == 0 ? 240 : g->opt.mode == 1 ? 180 : 144;
+}
+void meetRelief(Game *g) {
+    Escort *e = &g->escort;
+    if (e->relief.together && e->turn == watchTurns(e->leg) / 2) {
+        e->relief.time = 1;
+        e->message = e->blink = e->guard = e->press = 0;
+        g->sound = TONE_MIDDLE;
+    }
+}
+void changeWatch(Game *g, Cmd c) {
+    Escort *e = &g->escort;
+    CartRelief *r = &e->relief;
+    int to = r->side * HANDLE_REACH;
+    r->step += (r->step < to) - (r->step > to);
+    if (r->reach) {
+        if (++r->reach > RELIEF_TICKS) {
+            r->time = r->reach = 0;
+            if (e->hurts >= 3)
+                landSupper(g, false);
+        }
+        return;
+    }
+    if (!e->armed && (c.hit & B)) {
+        underCover(g, B);
+        return;
+    }
+    int dir = !!(c.hit & RIGHT) - !!(c.hit & LEFT);
+    if (dir && r->side != dir) {
+        r->side = dir;
+        g->sound = UI;
+    }
+    // Both wardens arrive from the path rather than standing on a
+    // wheel track. Taking a handle never spends a boat or moves the cart.
+    int partner = reliefSide(g);
+    bool ready = e->armed ? r->side == -partner && (c.held & L)
+                          : r->side == partner && c.hit == A;
+    if (ready) {
+        r->reach = 1;
+        if (e->hurts) {
+            e->hurts--;
+            r->refilled = true;
+        }
+        g->sound = CHIME;
+    } else if (e->armed && r->time >= reliefLimit(g)) {
+        r->slipped = true;
+        r->reach = 1;
+        ++e->hurts;
+        g->sound = SPLASH;
+    } else if (e->armed)
+        ++r->time;
+    else if (c.hit == A)
+        g->sound = WOOD_LOW;
+}
+
 void escortStep(Game *g, Cmd c) {
     Escort *e = &g->escort;
     unsigned h = c.hit;
@@ -153,6 +225,8 @@ void escortStep(Game *g, Cmd c) {
     if (e->mode == CART_WALK) {
         if (h & (START | SELECT))
             e->mode = CART_REST;
+        else if (e->relief.time)
+            changeWatch(g, c);
         else
             steerCart(g, c);
         return;
@@ -189,6 +263,8 @@ void escortStep(Game *g, Cmd c) {
             e->leg = (e->leg + count + ((h & DOWN) ? 1 : -1)) % count;
         else if (h & (RIGHT | LEFT))
             e->choice = (e->choice + 3 + ((h & RIGHT) ? 1 : -1)) % 3;
+        else if (h == X && e->choice != 2 && (g->p.convoy & DRIVER_CUP))
+            e->relief.together = !e->relief.together;
         else if (h == A) {
             if (e->choice == 2) {
                 openNotebook(g, 0);

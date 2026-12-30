@@ -248,6 +248,7 @@ headless: build/adventure
 .PHONY: ledger
 ledger: trace build/ledger
 	python3 tests/ledgercheck.py
+build/native/tools/ledger.o: build/routines.inc
 build/ledger: $(call native,$(CORE) tools/ledger.c) | build/score.h
 	$(CC) $(OPT) $(CFLAGS) $(LDFLAGS) $^ -lm -o $@
 build/adventure: $(native_test) $(call native,tests/observe.c) tests/journeys.mk

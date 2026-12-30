@@ -693,6 +693,71 @@ def presentation(book, runs):
     return dict(pages=pages, effects=names("UI = 1", "BAND_NOTE", "effects"), music=cues)
 
 
+def neighbors(book, readings, prompts):
+    """Join by site. A shared lectern, judge or creature is not a speaker ID."""
+    day, = book["calendar"]
+    ticks = int(day["day"])
+    paths = defaultdict(list)
+    owners = {}
+    bodies = {int(s["id"]) for s in book["sites"] if int(s["actor"]) >= 0}
+    for r in book["rounds"]:
+        site = int(r["site"])
+        require(site not in owners and 0 <= site < len(book["sites"])
+                and r["body"] == book["sites"][site]["actor"], "Wrong body", site)
+        owners[site] = r
+    require(bodies <= owners.keys(), "Unlisted bodies", bodies - owners.keys())
+    for move in book["hours"]:
+        site, wet = int(move["site"]), int(move["porch"])
+        require(site in owners and wet in (0, 1), "No schedule owner", site)
+        path = paths[site, wet]
+        start = int(path[-1]["until"]) if path else 0
+        require(start == int(move["tick"]) < int(move["until"]) <= ticks
+                and move["caption"].strip(), "Broken working day", site, start)
+        path.append(move)
+    for site, owner in owners.items():
+        for wet, key in enumerate(("ordinary", "porch")):
+            path = paths[site, wet]
+            require(len(path) == int(owner[key]) and
+                    (not path or int(path[-1]["until"]) == ticks), "Missing stop", site, key)
+    seats, people = {}, {}
+    for i, p in enumerate(book["people"]):
+        site = int(p["site"])
+        if site not in seats:
+            seats[site] = dict(folio=[], pages=set(), used=prompts[site].get("used_at"),
+                               round=int(owners[site]["id"]) if site in owners else None)
+        seats[site]["folio"].append(i)
+        people[p["name"]] = i
+    for visit in readings["walks"].values():
+        for _, _, site, _, page in visit:
+            if site in seats:
+                seats[site]["pages"].add(page)
+    for seat in seats.values():
+        seat["pages"] = sorted(seat["pages"])
+
+    # A small reading list of connected work. Name the actual dependency,
+    # not an inferred relationship from standing near one another.
+    examples = [
+        ("Iris", "Hobb", "Return with Penny and reopen the wagon", "caravan"),
+        ("Jemima", "Pip", "Unload the cart before a new lid", "settingchecks"),
+        ("Pip", "Ivi", "After a design, felt protects the duck", "settingchecks"),
+        ("Vico", "Marn", "Onions on the market round", "settingchecks"),
+        ("Marn", "Pip", "Yard or porch in a shower", "settingchecks"),
+        ("Kit", "Maud", "Third cup and thanks", "thirdcup"),
+        ("Bess", "Maud", "Third cup and thanks", "thirdcup"),
+        ("Nettle", "Brim", "Knot and the spoon net", "money"),
+        ("Twill", "Madder", "Mend the tune and hang a bell", "money"),
+        ("Lull", "Nibble", "Bedtime wool and scarves", "money"),
+        ("Brock", "Dot", "Leave a bowl and take a shift", "driverchecks"),
+    ]
+    edges = []
+    for left, right, change, test in examples:
+        require(all(sum(p["name"] == n for p in book["people"]) == 1 for n in (left, right)),
+                "Ambiguous neighbor", left, right)
+        edges.append(dict(left=people[left], right=people[right], change=change,
+                          check=f"tests/{test}.c"))
+    return dict(sites=seats, connections=edges)
+
+
 def assemble(source, walk, spans, routes, spoken):
     book = tables(source)
     links(book)
@@ -700,6 +765,7 @@ def assemble(source, walk, spans, routes, spoken):
     readings = Readings(spoken, routes, book)
     evidence = journeys(spans, book, routes, readings)
     evidence["readings"] = readings.report()
+    evidence["neighbors"] = neighbors(book, evidence["readings"], evidence["prompts"])
     atlas = landscape(book, evidence, walking)
     reviews = Path(__file__).with_name("rooms.tsv").read_text(encoding="utf-8").splitlines()
     atlas["same_floor"] = inspect_places(book, reviews[1:], atlas["areas"], evidence)

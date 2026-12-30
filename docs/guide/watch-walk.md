@@ -16,6 +16,16 @@ Visit the **mill**, the **wash house** and the **yard gate**, in order. Choose a
 
 After the third stop, leave the yard by the **south door**. Turn toward the **stove on Owlhold’s west wall**. Press **A** beside it to set out the bowl. You earn up to **30 XP** the first time you pass each stop and **80 XP** for the bowl. Try the other way any time for the marks.
 
+## Change of watch
+
+Once you’ve set out the spare bowl, come back to the cart. Pick a stop and choose **Shelter** or **Guard**. Press **X** to share a shift, then **A** to set off. Press **X** again before you leave if you’d rather go alone.
+
+* Brock takes the day watch. Dot has the lantern from six in the evening to six in the morning.
+* Halfway there, look for the little flag and the two circles. On **Shelter**, use **Left/Right** to stand on your partner’s side, then **A** to pass the handles. Take your time.
+* On **Guard**, cover the **other** side. Choose **Left/Right** and hold **L1** before the gold bar runs out. **Start** pauses the walk.
+
+Your partner can top up one splash. For a star, bring the pot all the way through without spilling. Try again as often as you like. [Watch both changes](../gallery/neighbors.md#whose-turn-is-it).
+
 ## Paper boats
 
 Open **Paper boats** at the cart or press **Start → L2** for the [Traveler’s Portrait](hammer.md#the-travelers-portrait). Turn to **Mastery** with **R1** twice. Choose a skill and press **L2**.

@@ -44,7 +44,7 @@ void earnedCrypt(int kit, int mode);
 void returnToRail(int kit);
 void returningHunt(int kit);
 void leaveBreakfast(const Save *back);
-void shopWindows(void);
+void shopWindows(bool late);
 void frostWalk(void);
 void frostOpens(void);
 void wildOpens(void);

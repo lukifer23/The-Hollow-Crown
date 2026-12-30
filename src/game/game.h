@@ -2821,6 +2821,11 @@ bool riderTaught(const Save *p, int skill);
 const char *learnFrom(const Save *p, int skill);
 void landSupper(Game *g, bool won);
 void cartNote(Game *g, int message);
+int reliefWarden(const Save *p);
+int reliefSide(const Game *g);
+int reliefLimit(const Game *g);
+void meetRelief(Game *g);
+void changeWatch(Game *g, Cmd c);
 
 int watchSkill(const Save *p, int n);
 int watchTrust(const Save *p);

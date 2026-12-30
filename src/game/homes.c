@@ -352,6 +352,25 @@ void openCounter(Game *g, int trade) {
     g->notice = 0;
     g->sound = UI;
 }
+// The footer promises the next action. Only a confirmed offer can
+// charge for an improvement. A finished shop still has news to share.
+const char *counterPrompt(const Game *g, int waiting) {
+    int trade = g->household.trade;
+    if (g->household.sure)
+        return "A  Yes, pay     B  No, wait";
+    if (g->row < SWEETS)
+        return "A  Buy and eat     B  Back";
+    int n = tradeShare(&g->p, trade);
+    if (g->row == SWEETS) {
+        if (n == SHOP_PARTS)
+            return "A  Ask     B  Back";
+        if (g->p.gold >= counters[trade].parts[n].price)
+            return "A  Review cost     B  Back";
+    } else if (n && canCollect(&g->p, waiting))
+        return "A  Collect     B  Back";
+    return "A  Check     B  Back";
+}
+
 void sweetInput(Game *g, unsigned h) {
     Save *p = &g->p;
     bool *sure = &g->household.sure;

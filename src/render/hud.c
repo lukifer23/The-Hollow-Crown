@@ -975,7 +975,8 @@ void hud(Game *g) {
         else if (sharedPlace(g) >= 0) {
             label(180, 444, 0, GOLD, "Y  Inspect %s", waymarks[sharedPlace(g)].name);
             label(533, 444, 0, TEAL, "A  OK");
-        }
+        } else if (counterOffer(g) >= 0)
+            label(302, 444, 0, TEAL, "Y  Shop       A  OK");
         else
             label(533, 444, 0, TEAL, "A  OK");
         break;

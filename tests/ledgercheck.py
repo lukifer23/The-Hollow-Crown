@@ -278,6 +278,32 @@ def check_underways(report):
           len(report["underways"]), "groups beneath the kingdom")
 
 
+def check_neighbors(report):
+    book, people = report["tables"], report["neighbors"]["sites"]
+    seats = {tuple(book["people"][i]["name"] for i in row["folio"]): row
+             for row in people.values()}
+    assert sorted(i for row in seats.values() for i in row["folio"]) == list(range(len(book["people"])))
+    assert len(seats["Lull", "Old Moss"]["folio"]) == 2
+    assert len([seat for seat in seats if "Mrs. Puddle" in seat and len(seat) == 6]) == 1
+    assert seats["Orrin",]["used"] and seats["Orrin",]["pages"]
+    assert all(Path(entry["check"]).is_file() for entry in report["neighbors"]["connections"])
+    rounds = book["rounds"]
+    assert all(people[int(r["site"])]["round"] == int(r["id"]) for r in rounds)
+    assert {r["name"].split()[0] for r in rounds if int(r["porch"])} == {"Pip", "Marn"}
+    assert int(rounds[seats["Maud",]["round"]]["ordinary"]) > 0
+    assert rounds[seats["Orrin",]["round"]]["ordinary"] == "0"
+    # Two individually valid slices cannot leave even one tick unowned.
+    hours = book["hours"]
+    gap = dict(hours[1], tick=str(int(hours[1]["tick"]) + 1))
+    rest = report["readings"], report["prompts"]
+    rejects("Broken working day", ledger.neighbors,
+            dict(book, hours=[hours[0], gap, *hours[2:]]), *rest)
+    rejects("Missing stop", ledger.neighbors, dict(book, hours=hours[:-1]), *rest)
+    print("PASS Ledger,", len(people), "folio sites,", sum(len(r["folio"]) > 1 for r in people.values()),
+          "shared,", sum(not r["pages"] for r in people.values()), "without a recorded TALK page,",
+          len(hours), "schedule intervals")
+
+
 def bad_inputs(report):
     rejects("repeated identity", ledger.tables, "#areas\tid\n0\n0\n")
     # Missing the single stairs route, blank samples or a truncated walk.
@@ -355,6 +381,7 @@ if __name__ == "__main__":
     regressions(result)
     check_doors(result)
     check_underways(result)
+    check_neighbors(result)
     bad_inputs(result)
     stories()
     ledger.write(ledger.BUILD / "ledger.json.gz", result)

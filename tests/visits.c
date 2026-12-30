@@ -65,6 +65,15 @@ static void atCounter(int site, const char *frame, int news) {
     for (int i = 0; i < news; i++) {
         assert(g.page == TALK && journeyDone(&g.p) && *g.msg);
         printf("%s   /   %s\n", sites[site].name, g.msg);
+        if (i == 0) {
+            int xp = g.p.xp, gold = g.p.gold, heard = newsHeard(&g.p);
+            pauseSteps(10);
+            mark(site == BRIM ? "brimSays" : site == MADDER ? "madderSays" : "nibbleSays");
+            press(Y);
+            assert(g.page == SWEET_COUNTER && g.row == 0 && !g.household.sure);
+            assert(business(&g.p, FIRST_SHOP + g.household.trade).site == site);
+            assert(g.p.xp == xp && g.p.gold == gold && newsHeard(&g.p) == heard);
+        }
         press(B);
         assert(g.page == PLAY && nearest(&g) == site);
         press(A);
@@ -163,6 +172,81 @@ static void emberDoors(void) {
     leaveBy(BUBBLE_HOUSE);
 }
 
+static void tuckIn(void) {
+    static const char *const frames[COTS] = {"oneEye", NULL, NULL};
+    for (int k = 0; k < COTS; k++) {
+        does(BLANKETS);
+        assert(g.call.jar);
+        tiptoe(-3, -.4f, frames[k]);
+        tiptoe(sites[COT + k].x, 2, NULL);
+        look(sites[COT + k].x, 4, .1f);
+        assert(g.call.jar && nearest(&g) == COT + k);
+        press(A);
+        assert(k == COTS - 1 || (g.page == PLAY && __builtin_popcount(g.call.filed) == k + 1));
+    }
+    assert(g.page == TALK && strstr(g.msg, "winks") && (g.p.visits & NEWTS_TUCKED));
+    pauseSteps(30);
+    mark("newtsAsleep");
+    sayGoodbye();
+}
+
+// Catch up with the neighbors before asking about their work. The
+// traveler knows the local news and the sky in a different order here.
+static void localWord(int site, const char *wanted, const char *frame) {
+    travelTo(site);
+    look(sites[site].x, sites[site].z, .1f);
+    for (int i = 0; i < 5; i++) {
+        assert(g.page == PLAY && nearest(&g) == site);
+        press(A);
+        assert(g.page == TALK && g.dialog == site && *g.msg && valid(&g.p));
+        printf("Word from %d: %s\n", site, g.msg);
+        bool here = strstr(g.msg, wanted) != NULL;
+        pauseSteps(30);
+        if (here && frame)
+            mark(frame);
+        sayGoodbye();
+        if (here)
+            return;
+    }
+    assert(!"Missing news from the neighbors");
+}
+
+static void visitWorker(int trade) {
+    int call = trade == QUIET_TRADE ? NEWT_NURSERY : trade == BAKERY_TRADE ? TWILLS_ROPES : TANGLE;
+    int site = trade == QUIET_TRADE ? LULL : trade == BAKERY_TRADE ? TWILL : NETTLE;
+    const char *name = trade == QUIET_TRADE ? "lullHelps" : trade == BAKERY_TRADE ? "twillHelps" : "nettleHelps";
+    comeIn(call, trade == QUIET_TRADE ? "toLull" : trade == BAKERY_TRADE ? "toTwill" : "toNettle",
+           trade == QUIET_TRADE ? "threeBeds" : trade == BAKERY_TRADE ? "fiveNotes" : "savedKnot");
+    int before = g.p.gold;
+    if (trade == QUIET_TRADE) {
+        assert(!shopWork(&g.p, trade));
+        localWord(site, "ONE EYE", NULL);
+        tuckIn();
+    } else if (trade == BAKERY_TRADE) {
+        assert(!shopWork(&g.p, trade));
+        localWord(site, "Red, gold, green, gold, blue", NULL);
+        static const int bells[] = {0, 1, 2, 1, 3};
+        for (int i = 0; i < COUNT(bells); i++) {
+            int bell = SMALL_BELL + bells[i];
+            travelTo(bell);
+            look(sites[bell].x, sites[bell].z, .1f);
+            assert(nearest(&g) == bell);
+            press(A);
+            pauseSteps(24);
+        }
+        assert(g.page == TALK && strstr(g.msg, "spoons"));
+        sayGoodbye();
+    } else
+        assert(g.p.calls & KNOT_DONE);
+    const ShopWork *work = shopWork(&g.p, trade);
+    assert(work && g.p.gold - before == (trade == BOWL_TRADE ? 0 : 20));
+    localWord(site, work->neighbor, name);
+    leaveBy(call);
+    resumeTrip();
+    assert(shopWork(&g.p, trade) && valid(&g.p));
+    assert(g.p.gold - before == (trade == BOWL_TRADE ? 0 : 20));
+}
+
 // Look through the traveler's eyes too. In a crowd of friends, a
 // dragon's wings can cover quite a bit of a shop window.
 static void closerLook(float x, float z, float pitch, const char *frame) {
@@ -215,12 +299,28 @@ static void backTheShop(int call, int site, int trade, const char *before, const
         assert(tradeRate(&g.p, trade) == shop->parts[n].rate && valid(&g.p));
         assert(plan.more == tradeRate(&g.p, trade) - plan.rate);
     }
+    assert(!!shopWork(&g.p, trade) == (trade == BOWL_TRADE));
     press(B);
     leaveBy(call);
     resumeTrip();
     assert(g.p.gold == gold && tradeShare(&g.p, trade) == SHOP_PARTS);
     Business built = business(&g.p, FIRST_SHOP + trade);
     assert(built.known && built.owned && !built.cost && built.steps == built.all && built.rate == tradeRate(&g.p, trade));
+    visitWorker(trade);
+    comeIn(call, trade == BOWL_TRADE ? "underBench" : trade == BAKERY_TRADE ? "littleBell" : "offToEat",
+           trade == BOWL_TRADE ? "askBrim" : trade == BAKERY_TRADE ? "askMadder" : "askNibble");
+    atCounter(site, NULL, 0);
+    assert(g.household.trade == trade);
+    for (int i = 0; i < SWEETS; i++)
+        press(DOWN);
+    assert(g.row == SWEETS && shopWork(&g.p, trade));
+    pauseSteps(30);
+    mark(trade == BOWL_TRADE ? "brimThanks" : trade == BAKERY_TRADE ? "madderThanks" : "nibbleThanks");
+    int coins = g.p.gold;
+    press(A);
+    assert(g.p.gold == coins && !g.household.sure);
+    press(B);
+    leaveBy(call);
     float a = callFacing(call);
     trailTo(door->x + 2.2f * sinf(a), door->z + 2.2f * cosf(a));
     look(door->x, door->z, -.12f);
@@ -236,10 +336,12 @@ static void backTheShop(int call, int site, int trade, const char *before, const
         closerLook(57, -568, .096f, "noSeconds");
 }
 
-void shopWindows(void) {
+void shopWindows(bool late) {
     Save back;
     assert(load(0, &back) == SLOT_READY && back.area == SNUG && valid(&back));
     leaveBreakfast(&back);
+    printf("Morning after Odyssey. Nursery %d, supper bells %d, mended nets %d at minute %d.\n",
+           !!(back.visits & NEWTS_TUCKED), !!(back.calls & TUNE_DONE), !!(back.calls & KNOT_DONE), localMinute(&back));
     trailTo(-9, -22.6f);
     look(-10, -18.6f, .053f);
     use(AMBER_WAGON);
@@ -253,8 +355,15 @@ void shopWindows(void) {
     press(A);
     assert(g.p.gold == purse);
     press(B);
+    if (late) {
+        // Wait outside the wagon with the same traveler and the same proceeds.
+        waitUntil(12, 0);
+        waitUntil(18, 0);
+        assert(g.p.gold == purse);
+    }
     ringFor(MAP_HUSHWATER);
     backTheShop(QUIET_KITCHEN, NIBBLE, QUIET_TRADE, "supper", "lowQueue");
+    assert(shopWork(&g.p, QUIET_TRADE)->night == late);
     trailTo(-6.3f, -4.7f);
     look(-10.7f, -8, .12f);
     pauseSteps(54);
@@ -270,12 +379,14 @@ void shopWindows(void) {
     mark("guestBed");
     ringFor(MAP_BELLBOUGH);
     backTheShop(UPSIDE_BAKERY, MADDER, BAKERY_TRADE, "morningLoaf", "bunsDown");
+    assert(shopWork(&g.p, BAKERY_TRADE)->night == late);
     ringFor(MAP_VALE);
     assert(g.p.shore == back.shore && back.shore);
     crossSaltPass();
     assert(g.p.shore == back.shore);
     followLane("lamp_steps", 6, 9);
     backTheShop(SECOND_BOWL, BRIM, BOWL_TRADE, "firstBowl", "stillWaiting");
+    assert(shopWork(&g.p, BOWL_TRADE)->night == late);
     trailTo(53.3f, -571.9f);
     look(57, -567.9f, .016f);
     pauseSteps(66);
@@ -316,7 +427,13 @@ void shopWindows(void) {
     mark("corkLine");
     assert(tradeShare(&g.p, QUIET_TRADE) == SHOP_PARTS && tradeShare(&g.p, BAKERY_TRADE) == SHOP_PARTS);
     assert(!shopShare(&g.p) && !tradeShare(&g.p, TOAST_TRADE) && !tradeShare(&g.p, COCOA_TRADE));
-    printf("PASS supper, buns and chowder. %d spent with three partners.\n", purse - g.p.gold);
+    const int made[] = {QUIET_TRADE, BAKERY_TRADE, BOWL_TRADE};
+    int spent = 0;
+    for (int i = 0; i < COUNT(made); i++)
+        for (int j = 0; j < SHOP_PARTS; j++)
+            spent += counters[made[i]].parts[j].price;
+    assert(g.p.gold == purse + 40 - spent);
+    printf("PASS supper, buns and chowder. %d spent with three partners, 40 earned helping two neighbors.\n", purse + 40 - g.p.gold);
 }
 
 static void hushDoors(void) {
@@ -326,21 +443,7 @@ static void hushDoors(void) {
     leaveBy(QUIET_KITCHEN);
     comeIn(NEWT_NURSERY, "newtDoor", "newtNursery");
     at(LULL, "ONE EYE", NULL);
-    static const char *const frames[COTS] = {"oneEye", NULL, NULL};
-    for (int k = 0; k < COTS; k++) {
-        does(BLANKETS);
-        assert(g.call.jar);
-        tiptoe(-3, -.4f, frames[k]);
-        tiptoe(sites[COT + k].x, 2, NULL);
-        look(sites[COT + k].x, 4, .1f);
-        assert(g.call.jar && nearest(&g) == COT + k);
-        press(A);
-        assert(k == COTS - 1 || (g.page == PLAY && __builtin_popcount(g.call.filed) == k + 1));
-    }
-    assert(g.page == TALK && strstr(g.msg, "winks") && (g.p.visits & NEWTS_TUCKED));
-    pauseSteps(30);
-    mark("newtsAsleep");
-    sayGoodbye();
+    tuckIn();
     leaveBy(NEWT_NURSERY);
     comeIn(BOOK_HOUSE, "bookDoor", "whisperLibrary");
     at(MUMBLE, "Thin moon on the left", NULL);

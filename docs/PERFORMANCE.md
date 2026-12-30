@@ -4,6 +4,8 @@ Use [the device table](TEKKO.md#what-each-unit-ran) for provenance. These are sc
 
 ## Comparable baselines
 
+[1.99](archive/releases/1.99.md#handhelds) repeats Warmbrick and Midwinter on both handhelds. At Ashbank and the fair the earlier pauses did not repeat. [Midwinter frame 2,406](archive/releases/1.99.md#from-ashbank-to-the-vault) took 203.22 ms in ordinary play on the original. File sync took 191.76 ms. On the second unit the same play frame took 18.29 ms. The [three extra trips](archive/releases/1.99.md#taking-the-long-way-round) start after Odyssey, outside the packaged roster. [The wait by the wagon](archive/releases/1.99.md#standing-by-the-caravan) gives a repeatable stationary view for testing frame pacing, separate from the save spikes.
+
 [1.98](archive/releases/1.98.md#handhelds) pairs Adventure, Lamp, Warmbrick, Gone Fishing and Midwinter across both units. The longer Day Out route includes every teapot landing on the original. [100 matched desktop samples](archive/releases/1.98.md#a-second-look) separate added geometry from the cost of looking in a different direction. [Ashbank](archive/releases/1.98.md#the-pause-at-ashbank) took 180.02 ms to resume play on the original. Directory sync alone took 166.14 ms there and 168.50 ms on a separate 183.75 ms Midwinter transition.
 
 [1.97](archive/releases/1.97.md#handhelds) adds the same sled journey on both devices, the Crypt on the original and Kingsrest on the second. The [regulator ceiling](archive/releases/1.97.md#gears-in-view) limits submitted geometry. Examine frame times separately.

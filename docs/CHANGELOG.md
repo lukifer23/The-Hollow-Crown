@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.99 · A World Without You** | [Neighbors at work](gallery/neighbors.md) · Three friendships leave their mark on three shops. Go straight from news to the counter, or change watch with Brock and Dot. [Release checks](archive/releases/1.99.md) |
 | **1.98 · The Streets of Avarra** | [A queue at ankle height](gallery/streets.md) · See the last improvements outside three shops. Get a clearer view from the teapot, follow four lamps home and find the right door on the quay. [Release checks](archive/releases/1.98.md) |
 | **1.97 · Beneath the Kingdom** | [Osier’s shelf and the Last Watchfire](gallery/beneath.md) · Read the pillars and both safe lines on the map. Look across Quill’s counter and see who made it home on the sled. [Release checks](archive/releases/1.97.md) |
 | **1.96 · Behind Every Door** | [Visit Ebb in Saltwake](gallery/doors.md) · Hide from the stars, find Hettie’s tag and bring lost tunes home to the musical box. [Release checks](archive/releases/1.96.md) |

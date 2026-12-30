@@ -1,6 +1,7 @@
 #include "charge.h"
 #include "memories.h"
 #include "conversations.h"
+#include <string.h>
 
 // The watch walk is also played from Brindlewick without this fixture.
 static const Save atPot = {.hp = 100, .area = DRILL_YARD, .z = -6.79f, .knock = ENTERED_BOUGH,
@@ -324,6 +325,151 @@ static void oarChecks(void) {
         assert(valid(&t.p));
     }
 }
+static void takeShift(Game *t, int leg, bool guard) {
+    openCart(t);
+    for (int i = 0; i < leg; i++)
+        pressCart(t, DOWN);
+    if (guard)
+        pressCart(t, RIGHT);
+    pressCart(t, X);
+    assert(t->escort.relief.together);
+    pressCart(t, X);
+    assert(!t->escort.relief.together);
+    pressCart(t, X);
+    pressCart(t, A);
+    pressCart(t, A);
+    assert(t->escort.leg == leg && t->escort.armed == guard);
+    assert(t->escort.relief.together && !t->escort.relief.time);
+}
+
+static void holdTheCart(Game *t) {
+    Escort *e = &t->escort;
+    int left = e->relief.time;
+    assert(left);
+    pressCart(t, START);
+    assert(e->mode == CART_REST);
+    for (int i = 0; i < 300; ++i)
+        pressCart(t, 0);
+    assert(e->relief.time == left);
+    pressCart(t, A);
+    assert(e->mode == CART_WALK && e->relief.time == left);
+}
+
+static void reliefChecks(void) {
+    Game t = {.p = atPot, .page = PLAY};
+    openCart(&t);
+    pressCart(&t, A);
+    pressCart(&t, X);
+    assert(!t.escort.relief.together);
+    t.p.convoy |= 7 * BLUE_ROAD;
+    pressCart(&t, X);
+    assert(!t.escort.relief.together && nextBowl(t.p.convoy));
+    t.p.convoy |= DRIVER_CUP;
+    Save driver = t.p;
+    assert(valid(&driver));
+    Escort *e = &t.escort;
+    CartRelief *r = &e->relief;
+    for (int night = 0; night < 2; night++) {
+        driver.clock = night ? DAY_TICKS / 2 : 0;
+        t.p = driver;
+        assert(reliefWarden(&t.p) == (night ? DOT : BROCK));
+        assert(strstr(driverHint(&t.p, Q_DRIVER), "X shares"));
+        for (int guarded = 0; guarded < 2; guarded++) {
+            if (guarded)
+                t.p.convoy |= FINISHED_ON_GUARD | (RED_ROAD << 2);
+            assert(valid(&t.p));
+            const char *meal = driverSupper(&t);
+            assert(strstr(meal, night ? "Dot " : "Brock ") == meal);
+            assert(strstr(meal, guarded ? "nick" : "mill"));
+            assert(strstr(meal, "Health, stamina and mana restored."));
+        }
+        t.p = driver;
+        takeShift(&t, 0, false);
+        through(&t, 2, false); // The first rut spills one splash.
+        assert(e->hurts == 1 && e->turn == 1 && !e->spent && r->time);
+        holdTheCart(&t);
+        unsigned pass = night ? RIGHT : LEFT;
+        assert(reliefSide(&t) == (night ? 1 : -1));
+        pressCart(&t, night ? LEFT : RIGHT);
+        pressCart(&t, A);
+        for (int i = 0; i < 999; i++)
+            pressCart(&t, 0);
+        assert(r->time && !r->reach && e->hurts == 1);
+        pressCart(&t, B);
+        assert(!e->hurts && !r->time && !e->turn);
+        through(&t, 2, false);
+        pressCart(&t, pass);
+        pressCart(&t, A);
+        assert(r->refilled && r->reach && !e->hurts);
+        for (int i = 0; i < RELIEF_TICKS; ++i)
+            pressCart(&t, B);
+        assert(!r->time && e->turn == 1 && e->lane == 2);
+        through(&t, 1, false);
+        pressCart(&t, B);
+        assert(e->turn == 1 && !r->time && r->refilled && !e->hurts);
+        pressCart(&t, B);
+        assert(!e->turn && !r->refilled && !e->hurts && !e->spent);
+        through(&t, 2, false);
+        pressCart(&t, pass);
+        pressCart(&t, A);
+        for (int i = 0; i < RELIEF_TICKS; i++)
+            pressCart(&t, 0);
+        through(&t, 1, false);
+        through(&t, 2, false);
+        assert(e->won && !e->clean && !e->hurts && !e->claimed && driver.convoy == t.p.convoy);
+
+        for (int mode = 0; mode < 3; mode++)
+            for (int leg = 0; leg < WATCH_LEGS; leg++)
+                for (int attempt = 0; attempt < 4; attempt++) {
+                    t.opt.mode = mode;
+                    t.p = driver;
+                    t.save = 0;
+                    takeShift(&t, leg, true);
+                    int caught = 0;
+                    for (int j = 0; j < 2400 && e->mode == CART_WALK; ++j) {
+                        unsigned h = 0;
+                        if (r->time) {
+                            int side = reliefSide(&t);
+                            if (r->time == 1 && !r->reach) {
+                                assert(!caught++);
+                                holdTheCart(&t);
+                                assert(side == (leg == 1 ? -1 : 1) * (night ? 1 : -1));
+                                h = (side < 0 ? LEFT : RIGHT) | L; // Covered already.
+                            } else if (r->time == reliefLimit(&t) && !r->reach && attempt < 2)
+                                h = (side < 0 ? RIGHT : LEFT) | L; // Last possible moment.
+                        } else if (e->phase == LOWER_OAR && e->age + 6 >= e->length)
+                            h = e->turn || attempt == 0 ? L : 0;
+                        else if (e->phase == REPLY_STEP && !e->strike && e->lane == e->side && !e->moving)
+                            h = X;
+                        else if (e->phase != FALSE_STEP && e->phase != SALUTE_STEP && e->side != e->lane)
+                            h = e->side < e->lane ? LEFT : RIGHT;
+                        if (attempt == 3 && !e->turn && !r->time)
+                            h = 0;
+                        pressCart(&t, h);
+                    }
+                    assert(caught == 1 && e->mode == CART_RESULT);
+                    assert(r->slipped == (attempt >= 2) && r->refilled == (attempt == 1));
+                    assert(!e->first && !e->award && t.p.xp == driver.xp && valid(&t.p));
+                    if (attempt == 3) {
+                        assert(!e->won && !t.save && t.p.convoy == driver.convoy);
+                        pressCart(&t, A);
+                        assert(r->together && !r->time && !r->refilled && !r->slipped && !e->hurts);
+                        pressCart(&t, START);
+                        pressCart(&t, B);
+                        assert(e->mode == CART_BOARD && !r->together);
+                        continue;
+                    }
+                    assert(e->won && e->claimed && e->clean == !attempt);
+                    assert(e->hurts == (attempt >= 2 ? 2 : 0));
+                    assert((t.p.convoy & driver.convoy) == driver.convoy);
+                    assert(!!(t.p.convoy & (RED_SMOOTH << leg)) == !attempt);
+                    Save back;
+                    assert(writeSave(1, &t.p) && load(1, &back) == SLOT_READY && back.convoy == t.p.convoy);
+                }
+    }
+    puts("PASS two watches, 72 guard runs, wrong handle, last tick, refill, undo, pause, missed load and old marks");
+}
+
 void driverChecks(void) {
     supperFlags();
     twoBoats();
@@ -332,5 +478,6 @@ void driverChecks(void) {
     allStops(false);
     allStops(true);
     oarChecks();
+    reliefChecks();
     puts("PASS six lessons, titles, old evidence, both watches, every stop, second chances and one bowl");
 }

@@ -18,6 +18,8 @@ Read only the invitation aloud. Let the player decide what comes next. If they w
 
 | Card | Invitation | Watch for |
 |---|---|---|
+| A second opinion | “What did these two make together?” | Try a familiar street after six. Can the traveler tell what changed, still find the shop and collect the right amount? |
+| An extra pair of hands | “Can you give the driver a hand?” | Let the player choose the watch. Watch which side they take and whether a missed change makes sense. Try with sound off. |
 | Coming ashore | “Can you find the path? Can you get back to the pot?” | Watch a landing and a skipped flight. Try both camera views. |
 | Two signs of life | “Where can we go inside? What has changed outside?” | Try the bed in Hushwater or the quay by Brim’s. Let the player spot what changed after investing. |
 | At the brass lines | “Can you show me a safe spot? Can you get back to the stairs?” | From the lamp, the west passage and after a detour. Let the player skip the Crypt. |

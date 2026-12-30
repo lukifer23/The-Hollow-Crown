@@ -146,6 +146,9 @@ static void littleFlags(unsigned k, unsigned base, int leg, int x, int y) {
     } else
         label(x, y, 0, MUTED, "Open");
 }
+static const char *reliefName(const Save *p) {
+    return reliefWarden(p) == DOT ? "Dot" : "Brock";
+}
 static void supperBoard(const Game *g) {
     const Escort *e = &g->escort;
     unsigned k = g->p.convoy;
@@ -171,11 +174,25 @@ static void supperBoard(const Game *g) {
     const char *task = n == 3 ? k & DRIVER_CUP ? "The spare bowl is warm." : "Next, take a bowl to the Owlhold stove." :
                        n == 0 ? "First, bring soup past the mill." :
                        n == 1 ? "Next stop, the wash house." : "Last stop, the yard gate.";
-    label(38, 285, 0, GOLD, "%s", task);
-    paragraph(e->choice == 2 ? "Fold up to two tricks to take along. A clean run earns a star." :
-              e->choice ? "Guard against a padded oar. No wounds or lost gear. A star means you kept every drop." :
-              "Choose a path to shelter. No fighting. Both ways count. A star means you kept every drop.",
-              38, 324, 561, CREAM);
+    if (k & DRIVER_CUP && e->choice != 2) {
+        if (e->relief.together) {
+            label(38, 285, 0, GOLD, "%s    /    %s    /    X   Go alone",
+                  reliefWarden(&g->p) == DOT ? "Night watch" : "Day watch", reliefName(&g->p));
+            paragraph(e->choice ? "At the change, guard the other side. Your partner can refill one spill. A star still takes a dry run." :
+                      "Meet your partner to pass the handles. Get one splash back. No hurry. Keep every drop to earn a star.",
+                      38, 324, 561, CREAM);
+        } else {
+            label(38, 285, 0, GOLD, "X   Take a shift with %s", reliefName(&g->p));
+            paragraph(e->choice ? "Guard against a padded oar. Take a shift to try a change of watch halfway." :
+                      "Take a quiet walk. Or take a shift and meet a friend halfway to the roof.", 38, 324, 561, CREAM);
+        }
+    } else {
+        label(38, 285, 0, GOLD, "%s", task);
+        paragraph(e->choice == 2 ? "Fold up to two tricks to take along. A clean run earns a star." :
+                  e->choice ? "Guard against a padded oar. No wounds or lost gear. A star means you kept every drop." :
+                  "Choose a path to shelter. No fighting. Both ways count. A star means you kept every drop.",
+                  38, 324, 561, CREAM);
+    }
     watchPad(n ? "Up / Down  Stop    Left / Right  Way    A  See    B  Leave" :
                  "Left / Right    Choose a way      A   See      B   Leave");
 }
@@ -195,12 +212,14 @@ static void supperBrief(const Game *g) {
         paragraph("Move to the named post. Hold L1 as the heavy end falls. If you start too early your arm tires.", 39, 105, 555, CREAM);
         paragraph("Let go. Wait out the feint. Move to meet the sweep. Press X when the oar lifts to answer it.", 39, 205, 555, CREAM);
         label(39, 309, 0, GOLD, "Land %d replies. Three spills end the run.", watchLimit(e->leg));
-        label(39, 353, 0, TEAL, "Start   Pause or leave    /    Free retries");
+        label(39, 353, 0, TEAL, "%s", e->relief.together ? "At the cart, guard the empty side with L1." :
+              "Start   Pause or leave    /    Free retries");
     } else {
         paragraph("Start at the bottom. Pick a wheel track in the next row. Go straight or move one lane across.", 39, 105, 555, CREAM);
         paragraph("Level road is safe. Thorns stop you. Bumps cost one splash. Three spills send you back to this stop.", 39, 205, 555, CREAM);
         label(39, 309, 0, GOLD, "Finish under the little roof at the top.");
-        label(39, 353, 0, TEAL, "B   Undo       Start   Pause or leave");
+        label(39, 353, 0, TEAL, "%s", e->relief.together ? "At the change, pass the cart to your friend." :
+              "B   Undo       Start   Pause or leave");
     }
     watchPad(intro ? "A   See the stops       B   Later" : "A   Set off        B   Change your mind");
 }
@@ -223,7 +242,11 @@ static void warmAgain(const Game *g) {
         else
             label(72, 292, 0, GOLD, "%s", e->first ? "Stamp   /   XP full" :
                   e->claimed ? "Your record has changed" : "Kept your best mark");
-        paragraph(n == 3 ? g->p.convoy & DRIVER_CUP ? "Dot takes the cart. There's always room for one more bowl." :
+        paragraph(e->relief.refilled ? "Your partner topped up the pot. That saved a splash. For a star, bring every drop from the start." :
+                  e->relief.together ? (reliefWarden(&g->p) == DOT ?
+                  "Dot folds up the flag. 'If the pot still looks heavy at the end, you've done it right.'" :
+                  "Brock checks the ceiling. 'No fresh spots. Good.'") :
+                  n == 3 ? g->p.convoy & DRIVER_CUP ? "Dot takes the cart. There's always room for one more bowl." :
                   "One bowl left. Go back through the yard door and press A by the stove in Owlhold." :
                   n == 1 ? "Dot lets the flag bow. Next, bring the cart past the wash house." :
                   "Dot wrings out her socks. One more stretch to the yard gate.", 37, 332, 561, CREAM);
@@ -291,6 +314,35 @@ static void oarBanner(const Game *g) {
     watchPad(skill < 0 ? "Left / Right    L1   Guard     X   Answer     Start   Pause" :
              "Left/Right   L1 Guard   X Hit   R1 Boat   Y Use   Start Pause");
 }
+static void reliefBanner(const Game *g) {
+    const Escort *e = &g->escort;
+    const CartRelief *r = &e->relief;
+    int partner = reliefSide(g), want = e->armed ? -partner : partner;
+    const char *who = reliefName(&g->p);
+    label(275, 23, 0, CREAM, "New watch");
+    panel(12, 334, 616, 77);
+    if (r->reach) {
+        label(-320, 345, 0, r->slipped ? RUST : GOLD, "%s",
+              r->slipped ? "One splash over the side" : r->refilled ? "One splash back in the pot!" :
+              e->armed ? "Both sides covered" : "Handles passed");
+        label(-320, 380, 0, CREAM, "%s", e->armed ? "Let go of L1" : "Back to your wheel track");
+    } else {
+        label(-320, 342, 0, GOLD, "%s   /   %s      %s   /   %s", who, sideName(1 + partner),
+              e->armed ? "Guard" : "Pass", sideName(1 + want));
+        if (e->armed) {
+            int left = reliefLimit(g) + 1 - r->time;
+            rect(37, 372, 565, 4, SELECTED, 255);
+            rect(37, 372, 1 + 564 * left / reliefLimit(g), 4, GOLD, 255);
+        }
+        const char *hint = e->armed ? "Cover the side your partner left open." :
+                                      "Pass the handles on your partner's side.";
+        if (r->side == want)
+            hint = e->armed ? "Hold L1 to brace the load" : "Press A to pass the cart";
+        label(-320, 381, 0, TEAL, "%s", hint);
+    }
+    watchPad(e->armed ? "Left / Right    L1   Brace     Start   Pause" :
+             "Left / Right    A   Pass     B   Undo     Start   Pause");
+}
 void escortPanel(const Game *g) {
     const Escort *e = &g->escort;
     switch (e->mode) {
@@ -306,10 +358,12 @@ void escortPanel(const Game *g) {
     }
     panel(12, 10, 616, 51);
     label(30, 23, 0, GOLD, "%s   %d/%d", stopName(e->leg), e->turn + 1, watchTurns(e->leg));
-    if (e->armed)
+    if (e->armed && !e->relief.time)
         label(275, 23, 0, CREAM, "Replies %d/%d", e->connects, watchLimit(e->leg));
     label(453, 23, 0, e->hurts ? RUST : TEAL, "Soup %d/3", 3 - e->hurts);
-    if (e->armed)
+    if (e->relief.time)
+        reliefBanner(g);
+    else if (e->armed)
         oarBanner(g);
     else
         shelterBanner(g);

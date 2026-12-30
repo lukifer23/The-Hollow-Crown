@@ -337,3 +337,123 @@ void scullWalk(void) {
     assert(g.p.xp == xp && !g.p.weapon && metBefore(&g.p, SMITH));
     puts("PASS a spill, pause, portrait, two boats, six stars, preserved first delivery and Talla's scarf");
 }
+
+// The same traveler takes both watches. All three stops and the bowl
+// came from Odyssey. The first crossing and its XP have to stay put.
+void sameHandles(void) {
+    Save back;
+    assert(load(0, &back) == SLOT_READY && valid(&back) && (back.convoy & DRIVER_CUP));
+    leaveBreakfast(&back);
+    ringFor(MAP_BELLBOUGH);
+    strollTo(HOLD_DOOR);
+    use(HOLD_DOOR);
+    strollTo(YARD_GATE);
+    use(YARD_GATE);
+    assert(g.page == PLAY && g.p.area == DRILL_YARD);
+    strollTo(SOUP_CART);
+    use(SOUP_CART);
+    Escort *e = &g.escort;
+    CartRelief *r = &e->relief;
+    assert(e->mode == CART_BOARD && !e->leg && reliefWarden(&g.p) == BROCK);
+    mark("callBrock");
+    press(X);
+    assert(r->together);
+    mark("takeTheDay");
+    press(A);
+    press(A);
+    assert(e->mode == CART_WALK && !e->armed && r->together);
+    press(RIGHT);
+    press(A);
+    pauseSteps(44);
+    assert(r->time && e->hurts == 1);
+    mark("watchArrives");
+    press(RIGHT);
+    press(A);
+    pauseSteps(48);
+    assert(!r->reach && r->time);
+    mark("waitForHim");
+    press(LEFT);
+    pauseSteps(35);
+    mark("shareTheHandles");
+    press(A);
+    pauseSteps(27);
+    assert(r->reach && r->refilled && !e->hurts);
+    mark("takeTheWeight");
+    pauseSteps(30);
+    assert(!r->time && e->lane == 2 && !e->spent);
+    for (int h = 0; h < 2; h++) {
+        press(h ? RIGHT : LEFT);
+        press(A);
+        pauseSteps(45);
+    }
+    assert(e->mode == CART_RESULT && e->won && !e->clean && !e->award);
+    mark("brocksPot");
+    press(B);
+    press(B);
+    // Odyssey guarded all three loads. This is the first shelter stamp,
+    // but the refill keeps it from claiming the star or paying again.
+    assert((back.convoy & RED_ROAD) && !(back.convoy & BLUE_ROAD));
+    unsigned earned = back.convoy | BLUE_ROAD;
+    assert(g.page == PLAY && g.p.convoy == earned && g.p.xp == back.xp);
+    resumeTrip();
+    assert(g.p.area == DRILL_YARD && g.p.convoy == earned);
+    waitUntil(12, 0);
+    waitUntil(18, 0);
+    strollTo(SOUP_CART);
+    use(SOUP_CART);
+    assert(e->mode == CART_BOARD && !e->leg && reliefWarden(&g.p) == DOT);
+    press(RIGHT);
+    press(X);
+    mark("takeTheNight");
+    press(A);
+    press(A);
+    assert(e->mode == CART_WALK && e->armed && r->together);
+    bool caught = false;
+    for (int i = 0; i < 1600 && e->mode == CART_WALK; ++i) {
+        if (r->time) {
+            assert(!caught && e->hurts == 1 && reliefSide(&g) == 1);
+            pauseSteps(35);
+            mark("dotsPost");
+            press(RIGHT);
+            pauseSteps(23);
+            press(L);
+            assert(r->time && !r->reach);
+            mark("oneSideOpen");
+            press(START);
+            int left = r->time;
+            pauseSteps(64);
+            assert(e->mode == CART_REST && r->time == left);
+            press(START);
+            press(LEFT);
+            pauseSteps(30);
+            mark("standOpposite");
+            press(L);
+            pauseSteps(20);
+            assert(r->refilled && !e->hurts);
+            mark("saveTheSoup");
+            pauseSteps(25);
+            assert(!r->time);
+            caught = true;
+        } else {
+            Cmd c = {0};
+            if (e->turn && e->phase == LOWER_OAR && e->age + 6 >= e->length)
+                c.held = L;
+            else if (e->phase == REPLY_STEP && !e->strike && e->lane == e->side && !e->moving)
+                c.hit = X;
+            else if (e->turn && e->age >= 8 && e->phase != FALSE_STEP && e->phase != SALUTE_STEP &&
+                     !e->moving && e->side != e->lane)
+                c.hit = e->side < e->lane ? LEFT : RIGHT;
+            c.held |= c.hit;
+            cmd(c);
+        }
+    }
+    assert(caught && e->mode == CART_RESULT && e->won && !e->clean && !e->award && !e->hurts);
+    assert(e->connects == watchTurns(0));
+    mark("dotsPot");
+    press(B);
+    press(B);
+    resumeTrip();
+    assert(g.p.convoy == earned && g.p.xp == back.xp && g.p.gold == back.gold);
+    assert(g.p.tracked == back.tracked && valid(&g.p) && completed(&g.p, Q_DRIVER));
+    puts("PASS Brock and Dot, same traveler through a watch change, under cover and guarding without a second bowl");
+}

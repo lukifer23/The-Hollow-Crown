@@ -401,6 +401,8 @@ static void purseAndJars(void) {
                     take = room[j];
                 assert(quote.waiting == jar[i] / DAY_TICKS && canCollect(&start, quote.waiting) == take);
                 openJar(k);
+                if (t.page == SWEET_COUNTER)
+                    assert(strstr(counterPrompt(&t, quote.waiting), take ? "Collect" : "Check"));
                 assert(t.p.gold == start.gold && *balance(&t.p, k) == jar[i]);
                 tap(A);
                 int keep = jar[i] - take * DAY_TICKS;
@@ -409,6 +411,8 @@ static void purseAndJars(void) {
                 assert(valid(&back));
                 resume(&t, back);
                 openJar(k);
+                if (t.page == SWEET_COUNTER)
+                    assert(strstr(counterPrompt(&t, keep / DAY_TICKS), "Check"));
                 tap(A);
                 assert(t.p.gold == start.gold + take && *balance(&t.p, k) == keep);
                 for (int other = 0; other < BUSINESSES; other++)
@@ -596,9 +600,10 @@ static void offers(void) {
                     tap(UP);
                     tap(UP);
                     assert(t.row == SWEETS);
+                    assert(strstr(counterPrompt(&t, 0), shortBy ? "Check" : "Review cost"));
                     tap(A);
                     if (!shortBy) {
-                        assert(t.household.sure);
+                        assert(t.household.sure && strstr(counterPrompt(&t, 0), "Yes, pay"));
                         tap(B);
                         assert(!t.household.sure);
                         tap(A);
@@ -606,6 +611,12 @@ static void offers(void) {
                 }
                 assert(t.p.gold == p.gold && business(&t.p, k).steps == level);
                 tap(A);
+                if (t.page == SWEET_COUNTER && !shortBy && level + 1 == b.all) {
+                    assert(strstr(counterPrompt(&t, 0), "Ask"));
+                    int paid = t.p.gold;
+                    tap(A);
+                    assert(t.p.gold == paid && !t.household.sure);
+                }
                 Business changed = business(&t.p, k);
                 if (shortBy) {
                     assert(t.notice && t.p.gold == p.gold && changed.steps == level && changed.rate == b.rate);
@@ -650,7 +661,130 @@ static void offers(void) {
            offers, first, firstRate, costs, daily);
 }
 
+// Follow a working relationship over both orders of introduction and
+// both endings. A rest advances the local day. Only travel fills the jar.
+static void basketByTheDoor(Save noon, Save dusk) {
+    const Site *door = sites + callDoor(UPSIDE_BAKERY);
+    for (int night = 0; night < 2; night++) {
+        Save p = night ? dusk : noon;
+        p.knock |= ENTERED_BOUGH;
+        p.area = door->area;
+        p.x = door->x;
+        p.z = door->z;
+        resume(&t, p);
+        assert(p.area == BELLBOUGH && valid(&p));
+        assert(t.page == PLAY);
+        t.poseTime = 0;
+        int peals = 0;
+        for (int j = 0; j < 2 * BASKET_TICKS; ++j) {
+            step(&t, (Cmd){0});
+            if (t.sound == TONE_MIDDLE) {
+                assert(t.poseTime % BASKET_TICKS == BASKET_LOW);
+                ++peals;
+            }
+        }
+        assert(peals == (night ? 0 : 2) && t.p.gold == p.gold && t.p.xp == p.xp);
+        t.poseTime = BASKET_LOW;
+        t.sound = SPLASH;
+        basketBell(&t);
+        assert(t.sound == SPLASH);
+        t.sound = 0;
+        t.fight.conflict = 1;
+        basketBell(&t);
+        assert(!t.sound);
+        t.fight.conflict = 0;
+        t.page = TALK;
+        basketBell(&t);
+        assert(!t.sound);
+        t.page = PLAY;
+        t.p.z = door->z - 7;
+        basketBell(&t);
+        assert(!t.sound);
+        t.p.z = door->z;
+        t.p.calls &= ~TUNE_DONE;
+        basketBell(&t);
+        assert(!t.sound);
+    }
+}
+
+static void afterClosing(void) {
+    static const int trades[] = {BOWL_TRADE, BAKERY_TRADE, QUIET_TRADE};
+    static const int help[] = {KNOT_DONE, TUNE_DONE, NEWTS_TUCKED};
+    static const int doors[] = {TANGLE, TWILLS_ROPES, NEWT_NURSERY};
+    static const char *const friends[] = {"Nettle", "Twill", "Lull"};
+    static const int days[] = {1, 3, 10, 30, 365};
+    for (int i = 0; i < COUNT(trades); i++) {
+        int k = trades[i], other = (i + 1) % COUNT(trades);
+        Save plain = shopper();
+        unsigned *book = k == QUIET_TRADE ? &plain.visits : &plain.calls;
+        *book |= 1u << (doors[i] - (k == QUIET_TRADE ? FIRST_VISIT : 0));
+        assert(valid(&plain));
+        for (int first = 0; first < 2; first++) {
+            Save p = plain;
+            unsigned *entry = k == QUIET_TRADE ? &p.visits : &p.calls;
+            if (first)
+                *entry |= help[i];
+            for (int n = 0; n < SHOP_PARTS; n++) {
+                assert(!shopWork(&p, k) && valid(&p));
+                buyShare(&p, k);
+            }
+            assert(!!shopWork(&p, k) == first);
+            *entry |= help[i];
+            assert(valid(&p) && !shopWork(&p, trades[other]));
+            const ShopWork *morning = shopWork(&p, k);
+            assert(morning && !morning->night && strstr(morning->counter, friends[i]));
+            Save early = p;
+            passTime(&p, 12 * 60 * MINUTE_TICKS - 1);
+            assert(shopWork(&p, k) == morning);
+            passTime(&p, 1);
+            const ShopWork *late = shopWork(&p, k);
+            if (k == BAKERY_TRADE && first)
+                basketByTheDoor(early, p);
+            assert(late && late->night && strstr(late->counter, friends[i]));
+            assert(strcmp(morning->counter, late->counter) && strcmp(morning->neighbor, late->neighbor));
+            assert(strlen(late->neighbor) < sizeof t.msg && strlen(morning->neighbor) < sizeof t.msg);
+            assert(writeSave(1, &p));
+            Save back;
+            assert(load(1, &back) == SLOT_READY && shopWork(&back, k) == late);
+            passTime(&back, 12 * 60 * MINUTE_TICKS - 1);
+            assert(shopWork(&back, k) == late);
+            passTime(&back, 1);
+            assert(shopWork(&back, k) == morning && !*tradeTill(&back, k));
+            resume(&t, back);
+            for (int day = 1, next = 0; next < COUNT(days); day++) {
+                if (day <= SHOP_DAYS + 1)
+                    for (int tick = 0; tick < DAY_TICKS; tick++)
+                        serveCustomers(&t, true);
+                passTime(&t.p, DAY_TICKS);
+                if (day != days[next])
+                    continue;
+                int waiting = tradeRate(&t.p, k) * (day < SHOP_DAYS ? day : SHOP_DAYS);
+                assert(shopWork(&t.p, k) == morning && *tradeTill(&t.p, k) == waiting * DAY_TICKS);
+                assert(t.p.gold == p.gold && t.p.xp == p.xp && valid(&t.p));
+                next++;
+            }
+        }
+    }
+    for (int ending = 0; ending < 2; ending++) {
+        Save p = beenEverywhere();
+        if (ending)
+            p.table ^= RETURNED_HOURS | SHARED_DAWN;
+        for (int i = 0; i < COUNT(trades); i++)
+            while (tradeShare(&p, trades[i]) < SHOP_PARTS)
+                buyShare(&p, trades[i]);
+        assert(valid(&p) && journeyDone(&p));
+        for (int pick = 0; pick < SOUVENIRS; pick++) {
+            Save linked = dawnAgain(&p, pick);
+            assert(valid(&linked));
+            for (int i = 0; i < COUNT(trades); i++)
+                assert(shopWork(&p, trades[i]) && !shopWork(&linked, trades[i]));
+        }
+    }
+    printf("PASS three neighbors, day and night, both orders, reload, 1/3/10/30/365 days, both endings and every keepsake\n");
+}
+
 void moneyChecks(void) {
+    afterClosing();
     offers();
     collectLater();
     purseAndJars();

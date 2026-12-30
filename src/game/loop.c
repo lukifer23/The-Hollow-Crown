@@ -724,6 +724,13 @@ static void menu(Game *g, Cmd c) {
         readPlace(g, sharedPlace(g));
         return;
     }
+    if (g->page == TALK && (h & Y) && !(h & (A | B | X))) {
+        int trade = counterOffer(g);
+        if (trade >= 0) {
+            openCounter(g, trade);
+            return;
+        }
+    }
     if (g->page == TALK && g->dialog == HEALER && (h & Y) && !(h & B)) {
         bindWindow(g);
         return;
@@ -1414,6 +1421,8 @@ void step(Game *g, Cmd c) {
     playTick(g, c);
     waitItsTurn(g);
     pealTick(g);
+    if (was.page == PLAY && was.area == BELLBOUGH)
+        basketBell(g);
     keepLedger(g, &was);
     if (g->p.xp > xp && was.page != TITLE && was.page != CREATE && was.page != TRAVELS)
         growthFromXP(g, xp);

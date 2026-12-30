@@ -190,6 +190,9 @@ static void mossTick(Game *g, bool moved) {
 }
 static const char *lull(Game *g) {
     g->sound = CHIME;
+    const ShopWork *work = shopWork(&g->p, QUIET_TRADE);
+    if (work)
+        return work->neighbor;
     if (g->p.visits & NEWTS_TUCKED)
         return "All three, fast asleep. Listen. That small one's snoring in tune. Old Moss says you walk like a leaf. He doesn't say that about everybody.";
     return "Shh! I'm Lull. Three newts to tuck in, one blanket each. Old Moss opens ONE EYE now and then. When he looks, stand still! When he snores, tiptoe.";

@@ -1,4 +1,5 @@
 #include "conversations.h"
+#include "roadtime.h"
 #include <stdio.h>
 
 static const Sweet bowls[SWEETS] = {
@@ -169,6 +170,36 @@ const int shopCall[TRADES_OPEN] = {-1, SECOND_BOWL, UPSIDE_BAKERY, TOAST_WORKS, 
 int tradeShare(const Save *p, int trade) {
     return trade == SWEET_TRADE ? shopShare(p) : (int)((books[trade].visit ? p->visits : p->calls) / books[trade].one & 3);
 }
+
+// No new visit, payout or order flag. Either job can come first and
+// the same people will have helped on a traveler returning years later.
+const ShopWork *shopWork(const Save *p, int trade) {
+    static const ShopWork nets[] = {
+        {"Knot and I hung a net under Brim's bench. Brim dropped a spoon to try it. Then another. Then I asked for my spoons back.",
+         "Nettle's net under our bench catches spoons. Go on, drop one.", false},
+        {"Three spoons in Brim's net by sundown. I take two back. Knot likes to see his face in the other one.",
+         "Nettle took the spoons in. See that last one? Knot's mirror.", true}};
+    static const ShopWork rope[] = {
+        {"Madder wanted a bell for the bun basket. I gave her my best one. Now, every trip down, half the tree thinks it's supper.",
+         "Twill tied a bell to our basket. I should've asked how loud.", false},
+        {"At six I put a sock over the clapper on Madder's basket. Anyone wanting a bun at midnight can keep it to themselves.",
+         "Twill's put the bell to bed. The basket's still working.", true}};
+    static const ShopWork nursery[] = {
+        {"Shh. All three asleep. I took the spare wool round to Nibble's hatch. Feel that draught under the sill? Neither do I.",
+         "Lull tucked wool under our sill. I can put my toes down now.", false},
+        {"Those three are tucked up. The big newts go out for supper. I knit them scarves, in case there's a queue at Nibble's.",
+         "See those scarves at the hatch? Lull knits by ear, in the dark.", true}};
+    if ((unsigned)trade >= TRADES_OPEN || tradeShare(p, trade) != SHOP_PARTS)
+        return NULL;
+    int night = roadNight(localMinute(p));
+    switch (trade) {
+    case BOWL_TRADE: return p->calls & KNOT_DONE ? nets + night : NULL;
+    case BAKERY_TRADE: return p->calls & TUNE_DONE ? rope + night : NULL;
+    case QUIET_TRADE: return p->visits & NEWTS_TUCKED ? nursery + night : NULL;
+    default: return NULL;
+    }
+}
+
 int tradeRate(const Save *p, int trade) {
     int n = tradeShare(p, trade);
     return n ? counters[trade].parts[n - 1].rate : 0;
@@ -305,6 +336,9 @@ static const char *rope(Game *g, int k) {
 }
 static const char *nettle(Game *g) {
     g->sound = CHIME;
+    const ShopWork *work = shopWork(&g->p, BOWL_TRADE);
+    if (work)
+        return work->neighbor;
     if (g->p.calls & KNOT_DONE)
         return "The crab's called Knot. It lives in the button tin now. It's better at mending than I am, but it only does one side.";
     return "I'm Nettle. I mend nets. This one's beaten me. Three ropes, and each one's lying on another. Pull whichever's on TOP. It keeps waving at me.";
@@ -420,12 +454,26 @@ static const char *hark(Game *g) {
 // Twill's Ropes. Four small bells, and a tune with five notes in it.
 static const int tune[SUPPER_NOTES] = {0, 1, 2, 1, 3};
 static const int notes[SMALL_BELLS] = {TONE_LOW, TONE_MIDDLE, TONE_HIGH, TONE_TOP};
+
+void basketBell(Game *g) {
+    const Save *p = &g->p;
+    if (g->sound || g->page != PLAY || p->area != BELLBOUGH || g->fight.conflict ||
+        g->poseTime % BASKET_TICKS != BASKET_LOW)
+        return;
+    const ShopWork *work = shopWork(p, BAKERY_TRADE);
+    const Site *door = sites + callDoor(UPSIDE_BAKERY);
+    if (work && !work->night && dist(p->x - door->x, p->z - door->z) < 6)
+        g->sound = notes[1];
+}
 int tuneNote(int at) {
     return (unsigned)at < SUPPER_NOTES ? tune[at] : -1;
 }
 static const char *twill(Game *g) {
     g->sound = CHIME;
     g->call.step = 0;
+    const ShopWork *work = shopWork(&g->p, BAKERY_TRADE);
+    if (work)
+        return work->neighbor;
     if (g->p.calls & TUNE_DONE)
         return "They all come up when you play it now! Even the one with the bad knee. Play what you like. The ropes don't mind.";
     return "I'm Twill. I sell ropes, and every rope needs a bell on it. Play my tune and the whole tree comes for supper! Red, gold, green, gold, blue.";

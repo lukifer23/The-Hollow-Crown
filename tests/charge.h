@@ -18,6 +18,7 @@ void watchChecks(void);
 void driverChecks(void);
 void driverWalk(bool old);
 void scullWalk(void);
+void sameHandles(void);
 void parcelWalk(bool old, bool inn);
 void parcelChecks(void);
 void buttonChecks(void);

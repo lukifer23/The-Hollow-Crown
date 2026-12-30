@@ -2,6 +2,14 @@
 
 See [the second survey](chapters.md) for changes to story stages, branches, timing, remaining gaps and who follows them.
 
+## Working hours
+
+[1.99 survey](../../benchmarks/desktop/1.99-ledger.json.gz) · [Counter and cart comparisons](../gallery/neighbors.md)
+
+* Read `tables.rounds` by site. The resident array has 26 slots. Twelve use ordinary timed routes. Maud uses a separate neighbor instance. Pip and Marn have alternatives for wet suppers. The ordinary and alternate plans together contain 387 intervals in `tables.hours`. The [compiler](../../tools/routines.py) supplies both the [simulation](../../src/game/routines.c) and [reader](../../tools/ledger.c). Check [joins and gaps](../../tests/ledgercheck.py) as well as a real walk. An itinerary does not tell you whether someone paused to speak.
+* `neighbors.sites` joins 156 book entries to 148 interaction sites. Four sites have multiple entries, including the six judges and the nursery. `pages` indexes headings and lines under `readings.text` at that site. Read them in context through `readings.walks`. A shared site cannot attribute a line to a particular speaker by itself.
+* Nine sites have use but no recorded TALK page on these routes. Check other pages and story states for Brim, Madder, Pop, Nibble, Fudge, the small clouds, Venn, Veska and Jemima. `neighbors.connections` links a selection of related favors and witnesses to their test owners. Continue that reading in III.c and III.e.
+
 ## Streets and signs
 
 [1.98 survey](../../benchmarks/desktop/1.98-ledger.json.gz) · [Street index](../../benchmarks/desktop/1.98-streets.csv.gz) · [Pictures](../gallery/streets.md) · [Review by area](../../tools/rooms.tsv)
