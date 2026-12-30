@@ -1,19 +1,23 @@
 # The Hollow Crown · working handoff
 
+**Paused by the owner on 30 December 2026.** Development stopped. All project consoles closed. No builds, tests, transfers or installations are running. Wait for an explicit restart before resuming development or using a handheld.
+
 **Released** [1.105 · Treasures Worth Finding](archive/releases/1.105.md). Long-Road-1.105.tar.gz. 93 stories, 64 jobs, 177 packaged journeys. [A pan and a meal](gallery/number-nine.md) · [Combat films](gallery/steel.md).
 
 **Finish line** [Living Roads](roadmap/living-roads.md) ends at the breakfast table. [The Final Forging II](roadmap/kingdom.md) finishes the existing game. Reserve 2.0 for an accepted standalone release. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
 **Across the remaining passes** [Revised order](ROADMAP.md#the-final-forging) · [Open obligations and owners](roadmap/forging.md#mastery-meaning-prosperity-and-durability). Carry forward the five Compass passes, both votes, the new pay directions and the matched save comparisons.
 
-**Next** [1.106 · A Life Well Lived](roadmap/forging.md#acceptance-register). Connect peaceful work with a useful purchase or a visible change at home. Carry VI.c–e through actual earnings, travel, finished goods, returns and reload.
+**Unreleased work** [1.106 · A Life Well Lived](roadmap/forging.md#acceptance-register) is preserved separately on [`wip/1.106-paused`](https://github.com/lukifer23/The-Hollow-Crown/commit/85c1a0a94153164e238298727c097833081d04ff), based on the [1.105 release](https://github.com/lukifer23/The-Hollow-Crown/commit/7ab0346daf3c64994ff9cf65c1f89fc48ba53b5c). No 1.106 package, qualification or installation. Keep the private source copy, evidence and rollback pairs.
 
-**Start here** Use the [money and activity traces](archive/releases/1.105.md), [reward audit](architecture/rewards.md) and [household guide](guide/caravan.md). Compare an empty purse, a specialist, a wealthy veteran and a linked traveler. Check capacity before payment, home arrangements, cancellation and later recovery.
+* **Owlhold** The [full purse defect](KNOWN_ISSUES.md#open-in-1105) still affects 1.105. The draft holds new unpaid hunt coins with Brock. Focused payment, failed write and migration checks passed during development. Recheck the final edits and optional save field before release. Earlier lost amounts cannot be reconstructed.
+* **Cottage** Iris can deliver goods from funded caravan routes in the draft. The `basketHome` controller continued a 1.105 Odyssey traveler, cancelled an order, paid from the wagon and purse, and reloaded. Menu review stopped with `Incomplete journey basketHome`. On an authorized restart, check the completion criteria and bill records against that run. Verify full shelves, short funds, cancellation, failed writes and reload before closing VI.c–f.
+* **References** [Money and activity traces](archive/releases/1.105.md) · [Reward audit](architecture/rewards.md) · [Household guide](guide/caravan.md). The wider work on peaceful professions, property displays and long term spending remains open.
 
 * **Carry forward** [Two watches and the last slip](KNOWN_ISSUES.md#returning-to-familiar-work) · [Current comparison](archive/releases/1.105.md#handhelds) · [Engineering follow-up](roadmap/forging.md#mastery-meaning-prosperity-and-durability)
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.
-* **Devices** Last verified launches. Original [1.101](archive/releases/1.101.md#installed-on-the-original) · Second [1.104](archive/releases/1.104.md#installed-on-the-second) · Third [1.101](archive/releases/1.101.md#installed-on-the-third). [Isolated tests and matched rollback pairs](TEKKO.md). Recheck identity, play status and both banks first.
+* **Devices** Last verified launches. Original [1.101](archive/releases/1.101.md#installed-on-the-original) · Second [1.105](archive/releases/1.105.md#installed-on-the-second) · Third [1.101](archive/releases/1.101.md#installed-on-the-third). [Isolated tests and matched rollback pairs](TEKKO.md). Recheck identity, play status and both banks first.
 
 [Compass through all five passes](roadmap/whole-road.md#the-travelers-compass) · [Who owns a direction](architecture/navigation.md) · [Five visual comparisons](gallery/quiet.md) · [After the Ashen review](roadmap/living-roads.md) · [Code map](ARCHITECTURE.md) · [Defects](KNOWN_ISSUES.md) · [Story](NARRATIVE.md) · [Players](PLAYTESTING.md) · [Earlier handoffs](archive/handoffs/README.md)
 
