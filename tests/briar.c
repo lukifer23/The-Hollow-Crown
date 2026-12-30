@@ -957,7 +957,108 @@ static void court(void) {
         }
     printf("PASS %d real histories of the Thorn Court, three cords, a tired king and a rose crown\n", good);
 }
+// A full purse must not defer a promotion or wipe out a bounty.
+// At the last page alone the old book could promise 100 and pay nothing.
+static void lastPage(void) {
+    static Game t;
+    Save p = byTheKettle, back;
+    p.area = OWLHOLD;
+    p.z = -6;
+    p.tracked = Q_BELL;
+    p.huntPay = 1;
+    assert(!valid(&p));
+    p.huntPay = 0;
+    for (int k = 0; k <= QUARRIES; ++k) {
+        bool captain = k == QUARRIES;
+        int amount = captain ? 100 : hunts[k].coins;
+        p.wild = captain ? WILD_BITS : WILD_BITS & ~(PAID_QUARRY << k);
+        p.court = captain ? COURT_BITS & ~PAID_KING : 0;
+        for (int space = 0; space <= amount + 1; ++space) {
+            p.gold = MAX_COINS - space;
+            assert(valid(&p));
+            resume(&t, p);
+            interact(&t, HUNT_BOOK);
+            int paid = space < amount ? space : amount;
+            assert(t.page == TALK && t.save && valid(&t.p) && t.p.xp == p.xp);
+            assert(wardenRank(&t.p) == (captain ? WARDEN_CAPTAIN : THORN_WARDEN));
+            assert(t.p.gold == p.gold + paid && t.p.huntPay == (unsigned)(amount - paid));
+            if (t.p.huntPay) {
+                char due[64];
+                snprintf(due, sizeof due, "Brock keeps %u coin%s in the book for you.", t.p.huntPay, t.p.huntPay == 1 ? "" : "s");
+                assert(strstr(t.msg, due) && !strstr(t.msg, "100 coins,"));
+            } else
+                assert(strstr(t.msg, captain ? "100 coins," : hunts[k].paid));
+            Save issued = safeProfile(&t);
+            resume(&t, issued);
+            wildVisit(&t, HUNT_BOOK);
+            assert(!t.save && t.p.huntPay == issued.huntPay && t.p.gold == issued.gold);
+            t.p.gold -= amount;
+            wildVisit(&t, HUNT_BOOK);
+            assert(t.p.gold == p.gold && !t.p.huntPay);
+            wildVisit(&t, HUNT_BOOK);
+            assert(t.p.gold == p.gold && t.p.xp == p.xp);
+        }
+    }
+
+    // Three unsigned pages, then the crown. Leave other people's money
+    // alone. Bring all three balances through the same pair of banks.
+    p.wild = WILD_BITS & ~(7u * PAID_QUARRY);
+    p.court = 0;
+    p.gold = MAX_COINS;
+    p.tackle = MET_FATHOM;
+    resume(&t, p);
+    t.rod.kind = OLD_FISH;
+    t.rod.size = fishes[OLD_FISH].low;
+    landed(&t);
+    assert(clubVisit(&t, BURDOCK));
+    assert(t.p.fishPay == 4 && t.p.clubPay == 5 && !t.p.huntPay);
+    for (int k = 0; k < QUARRIES; ++k) {
+        assert(huntBookDue(&t.p) && strstr(wildVisit(&t, HUNT_BOOK), hunts[k].paid));
+        assert(huntsPaid(&t.p) == k + 1 && valid(&t.p));
+        Save bad = t.p;
+        ++bad.huntPay;
+        assert(!valid(&bad));
+    }
+    assert(t.p.huntPay == 100 && courtOpen(&t.p, THORN_DOOR));
+    assert(strstr(wildVisit(&t, HUNT_BOOK), "very small crown"));
+    t.p.court = COURT_BITS & ~PAID_KING;
+    assert(strstr(wildVisit(&t, HUNT_BOOK), "Captain"));
+    assert(t.p.huntPay == 200 && t.p.court == COURT_BITS && valid(&t.p));
+    p = safeProfile(&t);
+    ++p.huntPay;
+    assert(!valid(&p) && !writeSave(2, &p));
+    --p.huntPay;
+    assert(writeSave(2, &p) && load(2, &back) == SLOT_READY && back.huntPay == 200);
+    resume(&t, back);
+    followSpot(&t, HEALER);
+    int pin = t.pin;
+    openMoney(&t);
+    step(&t, (Cmd){.hit = SHOT, .held = SHOT});
+    assert(t.page == MONEY && t.pin == pin && strstr(t.msg, "Purse full"));
+    --t.p.gold;
+    step(&t, (Cmd){.hit = SHOT | R, .held = SHOT | R});
+    assert(t.page == MONEY && t.pin == pin);
+    step(&t, (Cmd){.hit = SHOT, .held = SHOT});
+    assert(t.page == PLAY && spotPin(&t) == HUNT_BOOK && t.p.tracked == Q_BELL);
+    reachSpot(&t);
+    assert(spotPin(&t) == HUNT_BOOK && goal(&t)->site == HUNT_BOOK);
+    assert(strstr(wildVisit(&t, HUNT_BOOK), "other 199"));
+    assert(t.p.gold == MAX_COINS && t.p.huntPay == 199 && spotPin(&t) != HUNT_BOOK);
+    p = safeProfile(&t);
+    p.gold -= 200;
+    assert(writeSave(2, &p) && load(2, &back) == SLOT_READY && back.huntPay == 199);
+    resume(&t, back);
+    assert(strstr(wildVisit(&t, HUNT_BOOK), "bookmark"));
+    assert(!t.p.huntPay && t.p.gold == MAX_COINS - 1 && t.p.fishPay == 4 && t.p.clubPay == 5);
+    assert(strstr(wildVisit(&t, HUNT_BOOK), "pressed rose") && t.p.gold == MAX_COINS - 1);
+    openMoney(&t);
+    pin = t.pin;
+    moneyInput(&t, SHOT);
+    assert(t.page == MONEY && t.pin == pin);
+    puts("PASS all four hunt awards, exact and short, 200 held, one taken, two keepers and a return");
+}
 void thornwildChecks(void) {
+    lastPage();
     wildRecords();
     quarries();
     court();

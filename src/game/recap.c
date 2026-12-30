@@ -1301,7 +1301,8 @@ StoryCard activityNotes(const Save *p, int plate) {
         if (p->court & SENT_WORD) {
             note.memory = "The Briar King sleeps. I wear his rose crown. A guard just as a blow "
                           "lands gives me a little health back.";
-            note.question = p->court & PAID_KING ? "Brock wrote my name at the top. Captain!" :
+            note.question = (p->court & PAID_KING) && p->huntPay ? "Captain! My pay is in the hunt book at Owlhold." :
+                            p->court & PAID_KING ? "Brock wrote my name at the top. Captain!" :
                             "Write the last page in the hunt book at Owlhold.";
         } else if (p->court & BEAT_KING) {
             note.memory = "The cords are down for good. I can go back through the crowned door "

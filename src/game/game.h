@@ -1845,6 +1845,10 @@ typedef struct {
     RoomEdit room;
     Reader reader;
     bool take;
+    struct {
+        unsigned char count, run; // Zero count returns to the same pantry row and direction.
+        bool wagon, confirm;
+    } hamper;
     Rod rod;
     Camera view;
     bool tired, closeUp, campKitchen, trims, atCloset;

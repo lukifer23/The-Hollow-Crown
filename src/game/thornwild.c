@@ -44,6 +44,7 @@ int signsRead(const Save *p, int hunt) {
     unsigned k = p->wild / WILD_SIGNS >> (hunt * SIGNS);
     return k & 4 ? 3 : k & 2 ? 2 : k & 1;
 }
+enum { CAPTAIN_COINS = 100 };
 bool validWild(const Save *p) {
     unsigned k = p->wild;
     if (k & ~(unsigned)WILD_BITS)
@@ -56,7 +57,10 @@ bool validWild(const Save *p) {
         return false;
     if ((k & ~(unsigned)(READ_HUNTS | ENTERED_WILD)) && !(k & ENTERED_WILD))
         return false;
+    unsigned earned = p->court & PAID_KING ? CAPTAIN_COINS : 0;
     for (int i = 0; i < QUARRIES; i++) {
+        if (k & (PAID_QUARRY << i))
+            earned += hunts[i].coins;
         unsigned signs = k / WILD_SIGNS >> (i * SIGNS) & 7;
         if (signs & (signs + 1)) // 0, 1, 3 or 7. One after another.
             return false;
@@ -65,7 +69,7 @@ bool validWild(const Save *p) {
             ((k & (PAID_QUARRY << i)) && !(k & (BEAT_QUARRY << i))))
             return false;
     }
-    return true;
+    return p->huntPay <= earned;
 }
 int huntsPaid(const Save *p) {
     int n = 0;
@@ -230,14 +234,47 @@ static const char *huntBook(Game *g) {
         return "The hunt book. 'Three things in the Thornwild want settling. None of them is an animal. READ THE "
                "SIGNS FIRST. You never have to go. Brock.'";
     }
+    // A promotion and its keepsake never wait for room in a purse. One
+    // entry per visit, with any old coins included in the same receipt.
+    const char *reward = NULL;
+    int grant = 0;
     for (int i = 0; i < QUARRIES; i++)
         if ((p->wild & (BEAT_QUARRY << i)) && !(p->wild & (PAID_QUARRY << i))) {
             p->wild |= PAID_QUARRY << i;
-            giveCoins(g, hunts[i].coins);
-            g->save = 1;
-            g->sound = TRUE_NOTE;
-            return hunts[i].paid;
+            reward = hunts[i].paid;
+            grant = hunts[i].coins;
+            break;
         }
+    if (!reward && (p->court & SENT_WORD) && !(p->court & PAID_KING)) {
+        p->court |= PAID_KING;
+        grant = CAPTAIN_COINS;
+        reward = "Brock reads it twice. 'You just SAID it?' Then Brock writes your name at the very top. Captain of the "
+                 "Nightwardens. 100 coins, and first go at the biscuits.";
+    }
+    if (reward) {
+        if (p->huntPay)
+            collectPrize(g, &p->huntPay);
+        setAside(g, &p->huntPay, grant);
+        g->sound = TRUE_NOTE;
+        if (!p->huntPay)
+            return reward;
+        if (p->court & PAID_KING)
+            reward = "'You just SAID it?' Brock writes your name at the top. Captain of the Nightwardens. First biscuit!";
+        snprintf(page, sizeof page, "%s Brock keeps %u coin%s in the book for you.", reward, p->huntPay, p->huntPay == 1 ? "" : "s");
+        return page;
+    }
+    if (p->huntPay) {
+        int paid = collectPrize(g, &p->huntPay);
+        if (paid && p->huntPay) {
+            snprintf(page, sizeof page, "You take %d. Brock slips the other %u back between the pages.", paid, p->huntPay);
+            return page;
+        }
+        if (paid)
+            return "Under the last coin is a small note. 'You owe me a new bookmark. Brock.'";
+        // A full purse must never hide a clue for the next hunt.
+        if (p->court & PAID_KING)
+            return "Brock holds the page down with his elbow. 'Spend a bit first, Captain. Your pay is safe here.'";
+    }
     // Read a different page each time the book is opened.
     for (int k = 0; k < QUARRIES; k++) {
         int i = (g->tick / 60 + k) % QUARRIES;
@@ -245,14 +282,6 @@ static const char *huntBook(Game *g) {
             snprintf(page, sizeof page, "%s", hunts[i].notice);
             return page;
         }
-    }
-    if ((p->court & SENT_WORD) && !(p->court & PAID_KING)) {
-        p->court |= PAID_KING;
-        giveCoins(g, 100);
-        g->save = 1;
-        g->sound = TRUE_NOTE;
-        return "Brock reads it twice. 'You just SAID it?' Then Brock writes your name at the very top. Captain of the "
-               "Nightwardens. 100 coins, and first go at the biscuits.";
     }
     if (p->court & PAID_KING)
         return "Four pages, four ticks and a pressed rose. At the bottom, in very small letters, 'Word.'";

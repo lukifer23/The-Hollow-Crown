@@ -163,21 +163,29 @@ static void neighboringLessons(const Game *g) {
 
 static void waitingCoins(const Game *g) {
     Game look = *g;
-    look.p.fishPay = 104;
-    look.p.clubPay = 65;
     look.p.gold = MAX_COINS;
-    count = 0;
-    moneyPanel(&look);
-    bool both = false;
-    for (int i = 0; i < count; ++i) {
-        Box *b = boxes + i;
-        if (strstr(b->text, "L1 Fathom 104") && strstr(b->text, "R1 Burdock 65")) {
+    for (int set = 1; set < 8; ++set) {
+        look.p.fishPay = set & 1 ? 104 : 0;
+        look.p.clubPay = set & 2 ? 65 : 0;
+        look.p.huntPay = set & 4 ? 200 : 0;
+        count = 0;
+        moneyPanel(&look);
+        int found = 0;
+        for (int i = 0; i < count; ++i) {
+            Box *b = boxes + i;
+            if (b->y != 411)
+                continue;
             if (b->x < 40 || b->right > 600)
                 problem("outside accounts", b, NULL);
-            both = true;
+            if (strstr(b->text, "L1 Fathom 104"))
+                found |= 1;
+            if (strstr(b->text, "R1 Burdock 65"))
+                found |= 2;
+            if (strstr(b->text, "R2 Brock 200"))
+                found |= 4;
         }
+        assert(found == set);
     }
-    assert(both);
 }
 
 // Exercise the real layout with the widest legal spelling in the atlas.

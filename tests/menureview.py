@@ -14,7 +14,7 @@ from fresh import fresh
 
 
 def read_observations(lines, count):
-    tables = {"TUNE": 5, "EFFECT": 4, "PURSE": 5, "MONEY": 12, "TILL": 9, "STAKE": 6, "DRAW": 4}
+    tables = {"TUNE": 5, "EFFECT": 4, "PURSE": 5, "MONEY": 12, "TILL": 9, "STAKE": 6, "DRAW": 4, "BILL": 4}
     rows = {k: [] for k in tables}
     for line in lines:
         kind, *values = line.split()
@@ -52,15 +52,20 @@ def read_observations(lines, count):
         if not (1 <= tick <= count and amount > 0 and left >= 0):
             raise ValueError("Invalid collection")
         withdrawals[business] += amount
+    bills = Counter()
+    for tick, business, amount, left in rows["BILL"]:
+        if not (1 <= tick <= count and business == 0 and amount > 0 and left >= 0):
+            raise ValueError("Invalid delivery bill")
+        bills[business] += amount
     for tick, _, stage, cash, alternate, rate in rows["STAKE"]:
         if not (1 <= tick <= count and stage > 0 and min(cash, alternate, rate) >= 0):
             raise ValueError("Invalid investment")
     for i, quote, added, wages, capped, at_limit, taken, left, carried in rows["TILL"]:
         if (min(quote, added, wages, capped, at_limit, taken, left) < 0 or quote != added + capped
-                or added + carried != taken * day + left
+                or added + carried != (taken + bills.pop(i, 0)) * day + left
                 or at_limit > working or withdrawals.pop(i, 0) != taken):
             raise ValueError("Unreconciled business")
-    if withdrawals:
+    if withdrawals or bills:
         raise ValueError("Missing account")
     return dict(ticks=count, **rows)
 

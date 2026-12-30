@@ -376,7 +376,7 @@ void reachSpot(Game *g) {
     // coast story otherwise points back through the gap as she comes into reach.
     if (onStage(g, site) || (site == ANDARNA && !metPet(&g->p, ANDARNA_PET)))
         return;
-    if ((site == HUNT_BOOK && huntBookDue(&g->p)) ||
+    if ((site == HUNT_BOOK && (huntBookDue(&g->p) || g->p.huntPay)) ||
         (site == HEAP && gullySettled(&g->p) && !gullyDone(&g->p)))
         return;
     if (changeBoat(g, site) && osierOpen(&g->p, site))

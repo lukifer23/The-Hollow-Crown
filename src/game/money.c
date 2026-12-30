@@ -202,21 +202,22 @@ void moneyInput(Game *g, unsigned h) {
         showOrders(g, -1, g->row);
         return;
     }
-    // First catches and club prizes can outlive their story. Use an
+    // First catches, club and hunt prizes can outlive a story. Use an
     // ordinary site pin. Don't claim anything or disturb an existing
     // direction when there's no room or no balance. Require a single key.
-    if (!g->money.details && (h == L || h == R)) {
-        if (!(h == L ? g->p.fishPay : g->p.clubPay))
+    if (!g->money.details && (h == L || h == R || h == SHOT)) {
+        if (!(h == L ? g->p.fishPay : h == R ? g->p.clubPay : g->p.huntPay))
             return;
         if (g->p.gold == MAX_COINS) {
             note(g, "Purse full. Spend a few coins first.");
             return;
         }
-        followSpot(g, h == L ? FATHOM : BURDOCK);
+        followSpot(g, h == L ? FATHOM : h == R ? BURDOCK : HUNT_BOOK);
         g->page = PLAY;
         g->row = 0;
         g->sound = CHIME;
-        note(g, h == L ? "Ask Fathom for your fishing money" : "Ask Burdock for your club money");
+        note(g, h == L ? "Ask Fathom for your fishing money" :
+                h == R ? "Ask Burdock for your club money" : "Check the hunt book at Owlhold for your pay");
         return;
     }
     if (!(h & A))

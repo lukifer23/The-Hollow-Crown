@@ -323,6 +323,7 @@ typedef struct {
     unsigned show, showbook;       // Ribbons, judges, cups and two new plants. See show.h.
     unsigned isles;                // A gap in the stars. See isles.h.
     unsigned fishPay, clubPay;     // Only uncollected parts of first catches and the two club awards.
+    unsigned huntPay;              // The coins still tucked in the hunt book, after rank and keepsakes.
     unsigned tackle, shoal[5];     // Whether you've met Fathom, and the longest of each new fish. See tackle.h.
     int boxTune;                   // On the musical box, counted from one
     unsigned arms, oddities, keeping; // Everything in the cellar under the rug. See trove.h.

@@ -141,6 +141,7 @@ static void compare(const Save *p, const Save back) {
     CHECK(briar);
     CHECK(wild);
     CHECK(court);
+    CHECK(huntPay);
     CHECK(inn);
     CHECK(innTill);
     CHECK(innLarder);
@@ -160,6 +161,9 @@ static void compare(const Save *p, const Save back) {
     CHECK(homes);
     CHECK(sweetTill);
     CHECK(club);
+    CHECK(clubPay);
+    CHECK(fishPay);
+    CHECK(ferryWalk);
     CHECK(patch);
     CHECK(finds);
     CHECK(barrow);
