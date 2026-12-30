@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.101 · A Thousand Conversations** | [The clerk in blue](gallery/voices.md) · Follow a glance across the table, find a page tucked into a familiar book and get the next cloud in line. [Voices, words and gestures](archive/releases/1.101.md) |
 | **1.100 · The Crown and Its Kingdom** | [By hand](gallery/by-hand.md) · Follow the last letter, ask about the order, watch the King stand and check the count at either wheel. [Both promises](archive/releases/1.100.md) |
 | **1.99 · A World Without You** | [Neighbors at work](gallery/neighbors.md) · Three friendships leave their mark on three shops. Go straight from news to the counter, or change watch with Brock and Dot. [Release checks](archive/releases/1.99.md) |
 | **1.98 · The Streets of Avarra** | [A queue at ankle height](gallery/streets.md) · See the last improvements outside three shops. Get a clearer view from the teapot, follow four lamps home and find the right door on the quay. [Release checks](archive/releases/1.98.md) |

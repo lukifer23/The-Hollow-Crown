@@ -2,6 +2,12 @@
 
 **The search.** Once the stars start counting, move behind a rock. Watch where the light falls, even with the sound off. The number in the corner counts down the seconds. Your map still shows the way out. Back home, try the [musical box](business.md#the-musical-box).
 
+## A hand with the line
+
+**The Longest Playtime.** You can ask Miss Thimble for the next name straight away. You needn't get one wrong first. If you'd like to work it out, look for white dots on your map. They're the clouds still at play. Each has a clue. A giggle means try another one. Everyone in line will stay put while you ask around.
+
+Following this story? Once the line has started, your directions can take you to Miss Thimble. Ask her and they'll take you to the pupil she names. Try finding the last one without her. If you leave the island before they're all in line, look for Puff's badge when you come back.
+
 <!-- retained text begins -->
 ## Here I Come
 

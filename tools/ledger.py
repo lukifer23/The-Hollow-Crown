@@ -166,6 +166,25 @@ def changed(items, pending, code, route, tick, area, page, sites):
         pending[key, i] = b
 
 
+def echoes(pages):
+    """Index shared words across different headings for editorial review.
+
+    One line can pair two ends of a bell or describe a common action.
+    Report the overlap once, without judging either speaker or counting
+    repeated playback of the same page as new writing.
+    """
+    same, phrases = defaultdict(list), defaultdict(list)
+    for i, (_, line) in enumerate(pages):
+        same[line].append(i)
+        words = re.findall(r"[a-z0-9]+(?:'[a-z]+)?", line.lower())
+        for phrase in dict.fromkeys(tuple(words[j:j + 7]) for j in range(len(words) - 6)):
+            phrases[phrase].append(i)
+    groups = {tuple(rows) for rows in phrases.values()
+              if len({pages[i][0] for i in rows}) > 1 and len({pages[i][1] for i in rows}) > 1}
+    return {"same": [rows for rows in same.values() if len(rows) > 1],
+            "shared_seven": sorted(groups)}
+
+
 class Readings:
     """Match a line to the actual page and room in that recording.
 
@@ -179,6 +198,7 @@ class Readings:
         self.by_route = {name: [] for name in routes}
         self.checked = Counter()
         self.pages = {}
+        self.changes = defaultdict(list)
         for row in stream:
             route, t, a, s, m, title, line = row.rstrip("\n").split("\t")
             tick, area, site, mode = map(int, (t, a, s, m))
@@ -203,10 +223,18 @@ class Readings:
             i += 1
         self.checked[route] = i
 
+    def boundary(self, route, end, changes):
+        # Never attach a later reward to an earlier line on a page that
+        # stayed open. Only the exact tick can share this observation.
+        i = self.checked[route] - 1
+        if i >= 0 and changes and self.by_route[route][i][0] == end:
+            self.changes[route].append((i, changes))
+
     def report(self):
         for route, entries in self.by_route.items():
             require(self.checked[route] == len(entries), "Reading after the walk", route)
-        return dict(text=list(self.pages), walks=self.by_route)
+        pages = list(self.pages)
+        return dict(text=pages, walks=self.by_route, changes=dict(self.changes), echoes=echoes(pages))
 
 
 def strength(sample, weapons):
@@ -334,6 +362,7 @@ def journeys(lines, book, expected, readings=None):
     counts = [Counter() for _ in rooms]
     travel = [set() for _ in rooms]
     events = [Counter() for _ in sites]
+    responses = defaultdict(Counter)
     examples = {}
     edges = Counter()
     total = defaultdict(Counter)
@@ -386,7 +415,10 @@ def journeys(lines, book, expected, readings=None):
             require(b >= 0, "Strength at title", route, end)
             card = strength(sample, weapons)
             growth[route].append([end, b, int(code == "R"), *card])
-        stories.visit(route, end, a, b, xp, gold, used, speaker, code == "R", fields[17].rstrip("\n"))
+        changes = stories.visit(route, end, a, b, xp, gold, used, speaker, code == "R",
+                                fields[17].rstrip("\n"))
+        if readings:
+            readings.boundary(route, end, changes)
         t.update(ticks=span, save_flags=save, actions=hit, xp=xp, coins=gold,
                  foot=walk, riding=ride, play=span if page == PLAY else 0,
                  dialogue=span if page == TALK else 0, meetings=int(speaker >= 0),
@@ -410,6 +442,8 @@ def journeys(lines, book, expected, readings=None):
                 if key in ("pressed", "used"):
                     require(int(sites[site]["area"]) == a or (site, a) in MOVES,
                             "Check moving prompt", route, end, site, a)
+                if key == "used":
+                    responses[site][into] += 1
                 events[site][key] += 1
                 examples.setdefault((site, key), [route, end])
     require(set(total) == set(expected), "Missing journeys", set(expected) - set(total))
@@ -426,6 +460,8 @@ def journeys(lines, book, expected, readings=None):
     for i, row in enumerate(events):
         for kind in list(row):
             row[kind + "_at"] = examples[i, kind]
+        if i in responses:
+            row["after_use"] = sorted(responses[i].items())
     crossings = [[a, b, n, *examples[a, b]] for (a, b), n in sorted(edges.items())]
     return dict(visits=counts, prompts=events, journeys=total, crossings=crossings, holdings=items,
                 thresholds=thresholds(book, passages), stairways=stairways(passages),

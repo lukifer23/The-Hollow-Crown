@@ -381,10 +381,19 @@ static const char *seat(Game *g, int i) {
 // Three things he says, and the one person who can answer each of them.
 static const char *speakUp(Game *g, int who) { // 0 to 4 are the seats, then Quill, then Bettany
     static const int knows[] = {LAMP_SEAT, FIRES, WING_SEAT};
-    static const char *const say[] = {
-        "'It was somebody's,' says Nod, quite loudly. 'You hurt the sleeper.' The light goes still. 'Oh, no. Nobody ever asked me to stop. I would have.'",
-        "'Hushwater did,' says Quill. 'Forty-two times. I stamped forty-one. I'm so sorry.' The king shivers. 'But if I stop, the winter will come back.'",
-        "'Every year!' says Yara. 'You put on a jumper. Then it goes!' 'It... goes?' he says. 'Who'll keep them warm?' Nod puts a hand up. Then everybody does."};
+    // Preserve one page and one input. Each speaker finishes before the king replies.
+#define ANSWER(first, rest) {first " " rest, sizeof(first)}
+    static const struct {
+        const char *page;
+        uint8_t voice;
+    } say[] = {
+        ANSWER("'It was somebody's,' says Nod, quite loudly. 'You hurt the sleeper.'",
+               "The light goes still. 'Oh, no. Nobody ever asked me to stop. I would have.'"),
+        ANSWER("'Hushwater did,' says Quill. 'Forty-two times. I stamped forty-one. I'm so sorry.'",
+               "The king shivers. 'But if I stop, the winter will come back.'"),
+        ANSWER("'Every year!' says Yara. 'You put on a jumper. Then it goes!'",
+               "'It... goes?' he says. 'Who'll keep them warm?' Nod puts a hand up. Then everybody does.")};
+#undef ANSWER
     static const char *const nudge[][FIRES + 2] = {
         {"'It ran warm past my boat,' says Sedge. 'But I don't know where it came from. Who lives nearest the one asleep?'",
          "'Not from the snow, I can tell you that,' says Yara. 'Try somebody from under the ground.'",
@@ -393,7 +402,7 @@ static const char *speakUp(Game *g, int who) { // 0 to 4 are the seats, then Qui
          "'That one isn't in my files,' says Quill. 'But there's somebody here who wrote a letter about it.'",
          "'I never knew it was anybody's,' says Bettany. 'Look at the one with the lamp. They've gone pink.'"},
         {"'I shouted,' says Sedge. 'Does that count? Somebody must have had it in writing.'", "'We sent it by post,' says Yara. 'Who opens the post?'",
-         "'We wrote,' says Marram. 'Everybody wrote. Who had all the letters?'", "Nod only points, very politely, at Quill.",
+         "'We wrote,' says Marram. 'Everybody wrote. Who had all the letters?'", "Nod only points, very politely, at Quill. The clerk in blue studies the floor.",
          "'We sent a plate,' says Ondra. 'A big iron one. Ask whoever has the stamp.'", "",
          "'Don't look at me, love,' says Bettany. 'Look at the one trying to hide behind a pencil.'"},
         {"'We mostly get rain,' says Sedge. 'You want somebody who knows about snow.'", "",
@@ -403,9 +412,15 @@ static const char *speakUp(Game *g, int who) { // 0 to 4 are the seats, then Qui
          "'That's what I was scared of, too,' says Bettany. 'I'd like to hear from somebody who's done it.'"}};
     unsigned k = g->p.table;
     int round = !(k & ANSWERED) ? 0 : !(k & ANSWERED << 1) ? 1 : 2;
-    if (who != knows[round])
+    if (who != knows[round]) {
+        if (round == 1 && who == LAMP_SEAT)
+            g->roomVoice = 1; // Nod only points.
         return nudge[round][who];
-    return learn(g, (unsigned)ANSWERED << round, round == 2 ? TRUE_NOTE : DEEP_BELL, say[round]);
+    }
+    g->roomVoice = say[round].voice;
+    if (who == WING_SEAT)
+        g->offerLeft = OFFER_TICKS;
+    return learn(g, (unsigned)ANSWERED << round, round == 2 ? TRUE_NOTE : DEEP_BELL, say[round].page);
 }
 const DawnVote dawnVotes[TABLE_VOTES] = {
     [RIVER_SEAT] = {true, "Sedge", "A river is for sharing.",
@@ -454,8 +469,10 @@ static const char *neighborSays(Game *g, int i) {
         return waiting[i];
     if (!(k & ANSWERED << 2))
         return speakUp(g, i);
-    if (!(k & KING_UP))
+    if (!(k & KING_UP)) {
+        g->roomVoice = 1;
         return "Everybody has a hand up. Even Nod. Especially Nod.";
+    }
     if (i != LAMP_SEAT)
         return dawnVotes[i].speech;
     if (!(k & HEARD_SHARED))
@@ -597,6 +614,7 @@ static const char *stoveLit(Game *g, int i) {
     return NULL;
 }
 const char *tableVisit(Game *g, int site) {
+    g->roomVoice = 0;
     Save *p = &g->p;
     unsigned k = p->table;
     if (site >= SQUARE_GUEST && site < SQUARE_GUEST + FIRES) {
@@ -889,6 +907,17 @@ void winterMood(Game *g, int n, float d) {
 }
 void tableTick(Game *g) {
     Save *p = &g->p;
+    if (g->page != TALK)
+        g->roomVoice = 0;
+    if (g->offerLeft) {
+        // A resumed traveler already has everyone volunteering. A quick
+        // reader sees the hands rise in play, without a wait for input.
+        bool reading = g->page == TALK && g->dialog == PLACE_SEAT + WING_SEAT && g->roomVoice > 1;
+        if (p->area != ROUND_ROOM || (p->table & KING_UP && !g->kingRising))
+            g->offerLeft = 0;
+        else if (!g->kingRising && (g->page == PLAY || g->page == TALK) && (!reading || g->speaking > NOD_OFFERS))
+            --g->offerLeft;
+    }
     if (g->kingRising && (g->page != TALK || g->dialog != SIXTH_PLACE))
         g->kingRising = false;
     if (g->dawnTurn)

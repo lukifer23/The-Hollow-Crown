@@ -7,11 +7,13 @@
 #include "visibility.h"
 #include "manners.h"
 #include "memories.h"
+#include "table.h"
 #include "expression.h"
 #include "animal.h"
 #include "bestiary.h"
 #include "frost.h"
 #include "dungeon.h"
+#include "furnace.h"
 #include "country.h"
 #include "room.h"
 #include <string.h>
@@ -617,6 +619,140 @@ static void closePoses(void) {
     assert(!nv);
 }
 
+// Use the drawn mouth in the print sheet. Malka has a named face, while
+// Quill borrows a traveler and Yara keeps her field face at the table.
+static int speakerMouth(const Game *g, int who) {
+    assert(!guestTalking);
+    printCount = 0;
+    guestTalking = true;
+    expression(g, &(Joint){0}, 0xffbbaa, who, 2);
+    guestTalking = false;
+    assert(printCount == (who < 0 ? FIELD_FACE_POINTS : PORTRAIT_POINTS));
+    int form = prints[0].u / (128 * 128) + 4 * ((prints[0].v / 128 - 420) / 30);
+    printCount = 0;
+    return form;
+}
+// Ordinary conversation at the model's position. Neither a nearby
+// reader nor the controls on Malka's stove should answer for her.
+static void whoHasTheFloor(void) {
+    static Game t;
+    t.page = TALK;
+    t.p.area = FIRST_FURNACE;
+    V malka = {-4.45f, 0, -10.2f};
+    t.dialog = MALKA;
+    assert(speakingFrom(&t, malka));
+    strcpy(t.msg, "at");
+    t.speaking = 7;
+    assert(speakerMouth(&t, MALKA) == 4);
+    t.speaking += 3;
+    assert(speakerMouth(&t, MALKA) == 8);
+    t.p.furnace = NEW_JAWS * WHEEL_STEP;
+    t.speaking = 7;
+    assert(speakerMouth(&t, MALKA) == 5);
+    t.p.furnace = 0;
+    assert(!speakingFrom(&t, (V){0, 0, -10.2f}));
+    t.page = AUDIENCE_PAGE;
+    assert(!speakingFrom(&t, malka));
+    t.page = TALK;
+    t.dialog = THREE_HOUSES;
+    assert(!speakingFrom(&t, malka));
+
+    t.p.area = ROUND_ROOM;
+    t.p.table = TABLE_SET | ALL_GUESTS | SIXTH_SET | KING_WOKE;
+    V clerk = {-7, 0, -5}, baker = {7, 0, -5};
+    t.dialog = QUILL_STAND;
+    assert(speakingFrom(&t, clerk) && !speakingFrom(&t, baker));
+    t.dialog = BETTANY_STAND;
+    assert(!speakingFrom(&t, clerk) && speakingFrom(&t, baker));
+    for (int seat = 0; seat < FIRES; seat++) {
+        t.dialog = PLACE_SEAT + seat;
+        for (int other = 0; other < FIRES; other++) {
+            const Site *here = sites + PLACE_SEAT + other;
+            V at = {.7f * here->x, 0, 1 + .7f * (here->z - 1)};
+            assert(speakingFrom(&t, at) == (seat == other));
+        }
+        assert(!speakingFrom(&t, clerk) && !speakingFrom(&t, baker));
+    }
+    t.dialog = PLACE_SEAT + LAMP_SEAT;
+    const char *reply = tableVisit(&t, t.dialog);
+    assert(t.roomVoice > 1 && !strncmp(reply + voiceLength(&t), " The light goes still.", 22));
+    const char *direction = tableVisit(&t, t.dialog);
+    assert(strstr(direction, "only points") && strstr(direction, "clerk in blue") && voiceLength(&t) == 0);
+    t.speaking = 50;
+    Pose point = {0};
+    guestTalk(&t, &point, GUEST_POSE + LAMP_SEAT);
+    assert(point.cue == FINGER_POINT && point.gesture > .8f);
+    assert(mannersOf(&t, CLERK_POSE, clerk, 0, false, false).weight < .1f);
+    t.speaking = 50 + 118;
+    Manners shy = mannersOf(&t, CLERK_POSE, clerk, 0, false, false);
+    assert(shy.habit == CHIN_REST && shy.weight == 1 && !shy.talking);
+    point = (Pose){0};
+    guestTalk(&t, &point, GUEST_POSE + LAMP_SEAT);
+    assert(!point.gesture);
+    t.dialog = QUILL_STAND;
+    reply = tableVisit(&t, t.dialog);
+    assert(quillTroubled(&t) && !strncmp(reply + voiceLength(&t), " The king shivers.", 18));
+    assert(strlen(reply) < sizeof t.msg && strstr(reply, "ater did") && strstr(reply, "if I stop"));
+    strcpy(t.msg, reply);
+    t.speaking = 7 + 3 * (int)(strstr(reply, "ater did") - reply);
+    assert(speakerMouth(&t, -1) == 4);
+    t.speaking = 7 + 3 * (int)(strstr(reply, "if I stop") - reply);
+    assert(speakerMouth(&t, -1) == 1);
+    t.dialog = PLACE_SEAT + WING_SEAT;
+    reply = tableVisit(&t, t.dialog);
+    assert(t.roomVoice > 1 && !strncmp(reply + voiceLength(&t), " 'It... goes?'", 14));
+    const int seats[] = {VISITOR_POSE + SEDGE, VISITOR_POSE + YARA, GUEST_POSE + GLASS_SEAT,
+                         GUEST_POSE + LAMP_SEAT, GUEST_POSE + HAMMER_SEAT, BAKER_POSE, CLERK_POSE};
+    assert(t.offerLeft == OFFER_TICKS);
+    // Dismissing the reply straight away should still give Nod the first hand.
+    Game fast = t;
+    fast.page = PLAY;
+    for (int tick = 1; tick <= 100; tick++) {
+        fast.poseTime++;
+        tableTick(&fast);
+        Manners nod = mannersOf(&fast, seats[LAMP_SEAT], (V){3, 0, 3}, 0, false, false);
+        Manners other = mannersOf(&fast, seats[6], clerk, 0, false, false);
+        if (tick == 18) {
+            assert(nod.habit == OFFER_HELP && nod.weight > 0 && nod.weight < 1);
+            assert(other.habit != OFFER_HELP);
+        }
+        if (tick == 100)
+            assert(nod.habit == OFFER_HELP && other.habit == OFFER_HELP && other.weight == 1);
+    }
+    for (int tick = 0; tick <= 600; tick++) {
+        t.speaking = tick;
+        t.poseTime++;
+        tableTick(&t);
+        for (int i = 0; i < COUNT(seats); i++) {
+            V at = i == 6 ? clerk : i == 5 ? baker : (V){(float)i, 0, 2};
+            Manners m = mannersOf(&t, seats[i], at, 0, false, false);
+            if (tick <= 324)
+                assert(m.habit != OFFER_HELP);
+            if (tick == 348)
+                assert((m.habit == OFFER_HELP) == (i == LAMP_SEAT));
+            if (tick >= 410)
+                assert(m.habit == OFFER_HELP && m.weight == 1);
+        }
+    }
+    t.dialog = PLACE_SEAT + GLASS_SEAT;
+    assert(strstr(tableVisit(&t, t.dialog), "hand up") && !voiceLength(&t));
+    t.speaking = 50;
+    Pose quiet = {0};
+    guestTalk(&t, &quiet, seats[GLASS_SEAT]);
+    assert(!quiet.gesture && !quiet.talking); // A description of the whole group.
+    t.page = PLAY;
+    tableTick(&t);
+    assert(!t.roomVoice);
+    assert(mannersOf(&t, CLERK_POSE, clerk, 0, false, false).habit == OFFER_HELP);
+    assert(mannersOf(&t, 58, clerk, 0, false, false).habit != OFFER_HELP);
+    t.page = TALK;
+    t.p.table |= KING_UP;
+    assert(mannersOf(&t, CLERK_POSE, clerk, 0, false, false).habit != OFFER_HELP);
+    t.p.table |= DAWN_CAME;
+    assert(!speakingFrom(&t, (V){0, 0, 4.5f}));
+    puts("PASS a voice at the stove, two standing and five at the table");
+}
+
 // The address on the map is the place to stand, across the desk from
 // the clerk. Check the actual speaker through the handoff of the letter.
 static void aLetterForQuill(void) {
@@ -632,7 +768,7 @@ static void aLetterForQuill(void) {
         t.page = i < 30 ? PLAY : TALK;
         if (i == 30)
             t.p.city |= GAVE_LETTER;
-        Manners m = mannersOf(&t, 57, clerk, PI, true, true);
+        Manners m = mannersOf(&t, CLERK_POSE, clerk, PI, true, true);
         assert(m.talking == (i >= 30));
         if (m.habit == WAVING && m.weight > 0) {
             assert(!m.talking);
@@ -645,11 +781,11 @@ static void aLetterForQuill(void) {
     t.speaking = 47;
     Pose worried = {0}, relieved = {0};
     assert(quillTroubled(&t));
-    guestTalk(&t, &worried, 57);
+    guestTalk(&t, &worried, CLERK_POSE);
     assert(worried.talking && worried.cue == OPEN_HAND && worried.gesture > 0);
     t.p.city |= TOLD_QUILL;
     assert(!quillTroubled(&t));
-    guestTalk(&t, &relieved, 57);
+    guestTalk(&t, &relieved, CLERK_POSE);
     assert(relieved.gesture > 2 * worried.gesture);
     puts("PASS Quill greets us on approach and reads the letter from behind the desk");
 }
@@ -1107,6 +1243,7 @@ int main(void) {
     loadoutBudget();
     closePoses();
     aLetterForQuill();
+    whoHasTheFloor();
     articulated();
     bowTiming();
     stanceContinuity();

@@ -1,5 +1,6 @@
 #pragma once
 #include "rig.h"
+#include <string.h>
 enum JointID {
     WAIST,
     RIBS,
@@ -107,9 +108,14 @@ void twoBones(Joint *upper, Joint *lower, const Joint *base, V hinge, V mid, V t
 void reachHand(Joint *j, int k, V target, V pole, float wrist);
 enum { OPEN_HAND, FINGER_POINT, PALM_UP, PROMISE, SALUTE, SPECTACLES };
 void storytelling(const Game *g, Pose *p);
+// The pause after a guest's own words can belong to the room or the king.
+static inline size_t voiceLength(const Game *g) {
+    return g->roomVoice ? (size_t)g->roomVoice - 1 : strlen(g->msg);
+}
 // From the returned letter until the clerk puts away the stamp.
 static inline bool quillTroubled(const Game *g) {
-    return g->dialog == QUILL && (g->p.city & GAVE_LETTER) && !(g->p.city & TOLD_QUILL);
+    return (g->dialog == QUILL && (g->p.city & GAVE_LETTER) && !(g->p.city & TOLD_QUILL)) ||
+           (g->dialog == QUILL_STAND && g->roomVoice > 1);
 }
 void guestTalk(const Game *g, Pose *p, int seed);
 bool speakingHand(Joint *j, const Pose *p, int k);

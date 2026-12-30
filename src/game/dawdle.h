@@ -32,9 +32,10 @@ extern const YardThing yardThings[YARD_THINGS], hallDesks[HALL_DESKS];
 // None of this is saved, except by finishing it.
 typedef struct {
     int line, trot;   // How many are standing nicely, and how long since the last one set off
-    int tries, giggle; // A wrong one thinks it's very funny
+    int giggle;        // A wrong one thinks it's very funny
     int who;          // And which one that is
     int seesaw;
+    bool calledNext; // Miss Thimble has named the next pupil this turn
     bool sheltered;   // Behind a desk for the whole of one very big blow
     int blowing, breath; // It has to have one first, and it takes a while
     int rising;       // Number seven

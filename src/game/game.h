@@ -1907,6 +1907,8 @@ typedef struct {
     bool dawnSure;             // Asked once. It asks twice.
     bool dawnVotes;            // Quill's tally. Reading it cancels confirmation.
     bool kingRising;           // Only the conversation that returned the chair.
+    uint8_t roomVoice;         // First speaker's span including NUL. Zero for an ordinary line.
+    uint8_t offerLeft;         // Time for the hands to rise, even after closing the page.
     int dawnTurn, bellSwing;   // The light, and then the bell
     unsigned stovesLit;
     float winterCold; // Transient size of the storm and its keeper
@@ -3603,6 +3605,7 @@ bool validPlaytime(const Save *p);
 bool playSiteOpen(const Save *p, int site);
 const Chapter *playChapter(const Save *p);
 const Task *playTask(const Save *p, int quest);
+const Task *playNow(const Game *g); // The school door or the pupil Miss Thimble named
 const char *playHint(const Game *g, int quest);
 const char *noughtPlay(Game *g);
 const char *playVisit(Game *g, int site);

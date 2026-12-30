@@ -254,7 +254,28 @@ void playChecks(void) {
         p = yard(ASKED_BELL, area, 0, -11);
         assert(!valid(&p));
     }
-    // Every order you could ask them in. The next one always goes, a wrong one always says who it's behind, and you always get there
+    // The next direction must not point at a pupil already in line.
+    static Game follow;
+    follow = (Game){.p = yard(MET_THIMBLE * 2 - 1, DAWDLE, 0, -9), .page = PLAY};
+    follow.p.tracked = Q_PLAY;
+    for (int i = 0; i < SMALL_CLOUDS; i++) {
+        for (int choice = 0; choice < GUIDE_CHOICES; choice++) {
+            follow.p.guideChoice = choice;
+            const Task *step = goal(&follow);
+            int site = !i || i == SMALL_CLOUDS - 1 ? SMALL_CLOUD + i : THIMBLE;
+            assert(step->site == site && questStep(&follow, Q_PLAY)->site == site);
+            assert(showNeedle(&follow) == (choice >= GUIDE_TRAVELER));
+            Point to;
+            Site at = liveSite(&follow, site);
+            assert(destination(&follow, &to) && dist(at.x - to.x, at.z - to.z) < .01f);
+            const char *hint = hintFor(&follow, Q_PLAY);
+            assert(hint && strstr(hint, !i ? "badge" : site == THIMBLE ? "at play" : "next step"));
+        }
+        playVisit(&follow, SMALL_CLOUD + i);
+    }
+    assert(goal(&follow)->site == SEESAW && !playNow(&follow));
+    // Every order you could ask them in. A wrong one gives a clue.
+    // Asking the teacher names the right one until that pupil joins.
     static const char *const after[SMALL_CLOUDS] = {"FRONT", "behind Puff", "behind Drizzle", "behind Flurry", "in front of Late", "always last"};
     int orders = 0;
     for (int code = 0; code < 720; code++, orders++) {
@@ -277,9 +298,12 @@ void playChecks(void) {
                 if (standing || who != line) {
                     assert(said && strlen(said) <= 157 && t.play.line == line && (standing || strstr(said, after[who])));
                     const char *help = playVisit(&t, THIMBLE);
-                    assert(strlen(help) <= 157 && (t.play.tries <= 4 || strstr(help, names[line])));
+                    const Task *now = playNow(&t);
+                    assert(strlen(help) <= 157 && strstr(help, names[line]));
+                    assert(now && now->site == SMALL_CLOUD + line && strstr(now->goal, names[line]));
+                    assert(questStep(&t, Q_PLAY) == now);
                 } else
-                    assert(t.play.line == line + 1);
+                    assert(t.play.line == line + 1 && !t.play.calledNext);
             }
         assert(rounds <= SMALL_CLOUDS && valid(&t.p));
     }
@@ -374,6 +398,16 @@ void playChecks(void) {
     strollTo(SMALL_CLOUD);
     press(A);
     assert(g.play.line == 1);
+    g.p.tracked = Q_PLAY;
+    assert(goal(&g)->site == THIMBLE);
+    strollTo(THIMBLE);
+    hear(THIMBLE, "Drizzle");
+    shut();
+    assert(goal(&g)->site == SMALL_CLOUD + 1);
+    strollTo(SMALL_CLOUD + 5);
+    hear(SMALL_CLOUD + 5, "always last");
+    shut();
+    assert(goal(&g)->site == SMALL_CLOUD + 1 && g.play.line == 1);
     pauseSteps(CLOUD_TROT + 10);
     go(1.5f, 7);
     look(0, linePlace(0).z, .1f);
@@ -381,7 +415,8 @@ void playChecks(void) {
     shut();
     Save kept = safeProfile(&g);
     resume(&g, kept);
-    assert(!g.play.line && valid(&g.p) && playTask(&g.p, Q_PLAY)->site == SMALL_CLOUD);
+    assert(!g.play.line && !g.play.calledNext && valid(&g.p) && playTask(&g.p, Q_PLAY)->site == SMALL_CLOUD);
+    assert(goal(&g)->site == SMALL_CLOUD && strstr(hintFor(&g, Q_PLAY), "badge"));
     // Everywhere that the teapot goes, from everywhere it stops
     static const int from[] = {SEA_POT, HALF_POT, POT_WHEEL, PLAY_POT};
     for (int i = 0; i < COUNT(from); i++) {

@@ -245,6 +245,14 @@ bool portraitCamera(const Game *g) {
             }
             return true;
         }
+        // Nod points from the right foreground. Keep the clerk in shot
+        // across the table, clear of the King and the text panel.
+        if (g->dialog == PLACE_SEAT + LAMP_SEAT && g->roomVoice == 1 && !(g->p.table & (ANSWERED << 1))) {
+            eye = (V){6.35f, 2.32f, 1.76f};
+            yaw = -1.74f;
+            pitch = .401f;
+            return true;
+        }
         // From across the table, at whoever is talking
         const Site *s = sites + g->dialog;
         bool standing = g->dialog == QUILL_STAND || g->dialog == BETTANY_STAND;
@@ -252,6 +260,16 @@ bool portraitCamera(const Game *g) {
         eye = standing ? (V){s->x * .74f, 1.75f, -2.9f} : (V){x * .12f, 1.98f, 1 + (z - 1) * .12f};
         yaw = atan2f(x - eye.x, z - eye.z);
         pitch = standing ? .24f : .34f;
+        // Let Yara finish, then reveal the other people in her answer.
+        if (g->dialog == PLACE_SEAT + WING_SEAT && g->roomVoice > 1) {
+            float turn = clamp((g->speaking - YARA_FINISHES) / (float)(NOD_OFFERS - 1 - YARA_FINISHES), 0, 1);
+            turn = g->opt.steady ? 1 : turn * turn * (3 - 2 * turn);
+            eye.x *= 1 - turn;
+            eye.y += 1.82f * turn;
+            eye.z += (-6.85f - eye.z) * turn;
+            yaw *= 1 - turn;
+            pitch += .097f * turn;
+        }
         return true;
     }
     if (g->page == TALK && g->dialog == RIME_QUAY) {

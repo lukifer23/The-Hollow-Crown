@@ -144,6 +144,8 @@ static const Task *storyStep(const Game *g, int quest) {
         return &skyfulNow(g)->task;
     if (quest == Q_UM && umNow(g)) // The next card, or the next box
         return umNow(g);
+    if (quest == Q_PLAY && playNow(g))
+        return playNow(g);
     if (quest == Q_TOPSY && topsyNow(g)) // The next course, or the next lantern
         return topsyNow(g);
     static const Task finished = {0, -1, "Quest complete"};

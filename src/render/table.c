@@ -32,7 +32,7 @@ static void guest(const Game *g, int i, V at, float face, float reach, bool seat
     Guest n = neighbors[i];
     if (seated)
         n.outfit |= SITTING_DOWN;
-    figure(g, n, at, face, reach, 71 + i);
+    figure(g, n, at, face, reach, GUEST_POSE + i);
 }
 static const Guest clerk = {3, 2, 1, 1, 4, WARDEN_SASH}, baker = {1, 3, 2, 2, 3, SMITH_APRON};
 static float speck(int i) {
@@ -288,8 +288,8 @@ void roundScene(const Game *g) {
     } else if (everybody)
         glowPool(ROUND_ROOM, last.x, last.z - .6f, 1.2f, 90 + (int)(40 * sinf(t * 2)), MORNING);
     if (atTable(&g->p)) {
-        figure(g, clerk, (V){-7, 0, -5}, .6f, 6, 57);
-        figure(g, baker, (V){7, 0, -5}, -.6f, 6, 53);
+        figure(g, clerk, (V){-7, 0, -5}, .6f, 6, CLERK_POSE);
+        figure(g, baker, (V){7, 0, -5}, -.6f, 6, BAKER_POSE);
         // A plate for the table. Some of them are gone already.
         taper(1.3f, .85f, 1.6f, .4f, .44f, .04f, 10, 0xf2e6cc);
         for (int i = 0; i < 5; i++)

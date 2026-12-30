@@ -146,7 +146,8 @@ void figure(const Game *g, Guest who, V at, float home, float reach, int seed) {
     float face = m.face;
     m.asleep = who.outfit & DOZING_OFF;
     m.talking &= !m.asleep;
-    if (who.outfit & SITTING_DOWN && m.habit != WAVING && m.habit != HEAD_SCRATCH && m.habit != CHIN_REST)
+    if (who.outfit & SITTING_DOWN && m.habit != WAVING && m.habit != OFFER_HELP &&
+        m.habit != HEAD_SCRATCH && m.habit != CHIN_REST)
         m.habit = AT_EASE;
     other.p = (Save){.hp = 100, .area = g->p.area, .x = at.x, .z = at.z, .yaw = face, .hair = who.hair, .skin = who.skin,
                      .style = who.style, .coat = who.coat, .features = who.features, .outfit = who.outfit & (DOZING_OFF - 1)};
@@ -183,9 +184,12 @@ void figure(const Game *g, Guest who, V at, float home, float reach, int seed) {
     if (m.talking) { // They know what they're saying
         memcpy(other.msg, g->msg, sizeof other.msg);
         other.speaking = g->speaking;
+        other.roomVoice = g->roomVoice;
         other.dialog = g->dialog;
         if (g->dialog == QUILL)
             other.p.city = g->p.city;
+        if (g->dialog == MALKA)
+            other.p.furnace = g->p.furnace;
     }
     if (guestHabit >= 0 && !m.talking) // Somebody with a job to do
         m.habit = guestHabit, m.weight = 1;

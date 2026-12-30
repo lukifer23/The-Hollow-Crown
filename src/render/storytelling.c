@@ -51,6 +51,10 @@ static Manner delivery(const Game *g, int role) {
     return lines[role];
 }
 int glanceAt(const Game *g, int role) {
+    // A visiting engineer has her own hands and face. Only the
+    // original cast has entries in the resident delivery tables.
+    if ((unsigned)role >= COUNT(lines))
+        return 60;
     return delivery(g, role).start + 16;
 }
 static float rise(float t) {
@@ -75,7 +79,7 @@ void storytelling(const Game *g, Pose *p) {
     p->lean = -.019f + .024f * alive + .084f * turn;
     p->look = -.181f + .038f * alive + (m.cue == FINGER_POINT ? .323f : .08f) * side * turn;
     p->tilt = m.tilt * (.27f + .73f * turn) + .047f * alive;
-    float intonation = clamp((3 * strlen(g->msg) + 8.f - g->speaking) * .045f, 0, 1);
+    float intonation = clamp((3 * voiceLength(g) + 8.f - g->speaking) * .045f, 0, 1);
     p->nod = (.056f * sinf(.099f * g->speaking) + .032f * sinf(.17f * g->speaking)) * intonation;
     if (m.cue == PROMISE || m.cue == SALUTE)
         p->nod += .151f * turn;
@@ -85,14 +89,29 @@ void storytelling(const Game *g, Pose *p) {
 // their hands every couple of seconds, and stop when they've finished talking.
 void guestTalk(const Game *g, Pose *p, int seed) {
     static const uint8_t cues[] = {OPEN_HAND, PALM_UP, FINGER_POINT, OPEN_HAND, PROMISE, PALM_UP, FINGER_POINT};
+    if (g->roomVoice == 1 && (g->p.table & ALL_ANSWERED) == ALL_ANSWERED)
+        return; // The traveler is looking at the raised hands.
     int beat = g->speaking / 118, t = g->speaking % 118 - 14, pick = seed * 3 + beat;
-    float left = clamp((3 * strlen(g->msg) + 8.f - g->speaking) * .045f, 0, 1);
+    float left = clamp((3 * voiceLength(g) + 8.f - g->speaking) * .045f, 0, 1);
     float emphasis = rise(t / 24.f) * rise((86 - t) / 26.f) * left;
     float alive = sinf(.041f * g->poseTime + seed), turn = rise((t + 4) / 18.f) * rise((62 - t) / 24.f) * left;
     p->talking = true;
     p->hand = (seed + beat) & 1;
     p->cue = cues[pick % COUNT(cues)];
-    if (quillTroubled(g)) {
+    if (g->roomVoice == 1) {
+        // A silent direction. No second point when the page is left open.
+        p->hand = 0;
+        p->cue = FINGER_POINT;
+        emphasis = beat ? 0 : rise(t / 24.f) * rise((96 - t) / 24.f);
+        turn = emphasis;
+    } else if (g->dialog == MALKA) {
+        // Two measured beats. Bring her hand in on the names, then
+        // show the little stove with her palm. The oath has its own cue.
+        p->hand = beat ? 0 : 1;
+        p->cue = beat ? PALM_UP : PROMISE;
+        emphasis *= beat ? .65f : .82f;
+        turn *= .58f;
+    } else if (quillTroubled(g)) {
         p->cue = OPEN_HAND;
         emphasis *= .32f;
     }

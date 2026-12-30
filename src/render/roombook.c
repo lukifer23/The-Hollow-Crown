@@ -195,7 +195,14 @@ void bedsidePanel(const Game *g) {
         label(-320, 9, 0, TEAL, "L1 / R1    Change story");
     else
         label(-352, 9, 0, MUTED, "Look for stories in keepsakes");
-    if (t.read) {
+    // Read belongs to the original tale. It cannot tell us whether
+    // the traveler has turned to Grandad's extra page since then.
+    if (gift) {
+        if (n == t.pages)
+            label(476, 9, 0, GOLD, "Orrin's note");
+        else
+            label(465, 9, 0, GOLD, "Note on page %d", t.pages);
+    } else if (t.read) {
         icon(477, 9, 24, I_CHECK, TEAL);
         label(510, 9, 0, TEAL, "%s", g->saved ? "Saved" : "Read");
     }
@@ -214,6 +221,8 @@ void bedsidePanel(const Game *g) {
     paragraph(t.text, 40, 342, 560, CREAM);
     if (news)
         label(40, 428, 0, GOLD, "Ask Orrin about the pie");
+    else if (gift && n == t.pages - 1)
+        label(40, 428, 0, GOLD, "A   Read Orrin's note");
     else if (n < t.pages)
         label(40, 428, 0, TEAL, "A   Turn page");
     else

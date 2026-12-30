@@ -4,6 +4,8 @@ Use [the device table](TEKKO.md#what-each-unit-ran) for provenance. These are sc
 
 ## Comparable baselines
 
+[1.101](archive/releases/1.101.md#handhelds) repeats Adventure and Lamp, adds Warmbrick to both and exchanges the two ending routes between devices. Compare the common stretch to Owlhold separately.
+
 [1.100](archive/releases/1.100.md#handhelds) follows three shared routes with a different ending journey on each device. Compare the common inputs separately from those two longer journeys.
 
 [1.99](archive/releases/1.99.md#handhelds) repeats Warmbrick and Midwinter on both handhelds. At Ashbank and the fair the earlier pauses did not repeat. [Midwinter frame 2,406](archive/releases/1.99.md#from-ashbank-to-the-vault) took 203.22 ms in ordinary play on the original. File sync took 191.76 ms. On the second unit the same play frame took 18.29 ms. The [three extra trips](archive/releases/1.99.md#taking-the-long-way-round) start after Odyssey, outside the packaged roster. [The wait by the wagon](archive/releases/1.99.md#standing-by-the-caravan) gives a repeatable stationary view for testing frame pacing, separate from the save spikes.

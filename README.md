@@ -20,6 +20,8 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.101 · A Thousand Conversations.** Nod points across a room. The clerk in blue looks down. A little later, someone has to put a hand up first. [Seven short films, with spoilers](docs/gallery/voices.md) · [What changed](docs/archive/releases/1.101.md)
+
 **1.100 · The Crown and Its Kingdom.** What if you take the rope before collecting your coat? Someone has a plan and a bit of blue wool. At the last meeting you can ask to hear the count again. [Spoilers and both films](docs/gallery/by-hand.md) · [What changed](docs/archive/releases/1.100.md)
 
 **1.99 · A World Without You.** Who put a sock on the bakery bell? Ask Twill. Then visit Brim at dusk and count the spoons. At Owlhold, give Brock a hand with the soup cart or stand the night watch with Dot. [Pictures and both shifts](docs/gallery/neighbors.md) · [What changed](docs/archive/releases/1.99.md)

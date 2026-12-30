@@ -2,13 +2,13 @@
 
 [Handoff](HANDOFF.md) · [Released journeys](CHANGELOG.md) · [Earlier plans and moves](archive/roadmaps/README.md) · [Defects](KNOWN_ISSUES.md)
 
-**Now** [The Final Forging II · A Kingdom Worth Remembering](roadmap/kingdom.md) · **Next** [1.101 · A Thousand Conversations](roadmap/forging.md#acceptance-register) · **After definitive release** [maintenance](#commitments-beyond-the-schedule)
+**Now** [The Final Forging II · A Kingdom Worth Remembering](roadmap/kingdom.md) · **Next** [1.102 · Every Errand Matters](roadmap/forging.md#acceptance-register) · **After definitive release** [maintenance](#commitments-beyond-the-schedule)
 
 Build for people who want a home, people who want a formidable challenge and people who want both. Keep a serious adventure, a mixed one and a completely silly one in the rotation. Keep consequential peaceful choices and difficult optional combat. Protect discovery without a network, a shared wallet within each traveler, the world clock and the way home.
 
 ## The Dragon Roads now
 
-**Finished through 1.100.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
+**Finished through 1.101.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
 
 * [x] **1.34 · Room to Grow.** [Geometry headroom, limits, save recovery, timing and standalone deployment](archive/releases/1.34.md). [Working references and preserved archives](archive/README.md) checked by [the documentation test](../tests/docs.py). No campaign additions.
 * [x] **1.34a · Crosswinds.** [Guide](guide/crosswinds.md) · [Release evidence](archive/releases/1.34a.md). Follow-up to 1.32 and 1.33 before the cottage. Keep the first race and three rescues. Add a second course teaching different skills, personal times, optional targets, a missed-gate signal and checkpoint retries. Let a traveler read the wind with sound off, choose a sheltered rescue approach, bring someone home and hear about it later. Connect a second cloud cave by a discoverable shortcut with a puzzle, a secret and a reason to return. Make each squall teach something different. Check flight controls, terrain clearance, companion placement and recovery at every entry, failure and reload. Keep the storm a weather event.
@@ -116,7 +116,7 @@ This brings one integration check forward from [the whole-game review](#across-t
 | 1.98 | [The Streets of Avarra](archive/releases/1.98.md) · [Three shops and the view from the teapot](gallery/streets.md) |
 | 1.99 | [A World Without You](archive/releases/1.99.md) · [Evening rounds](gallery/neighbors.md). Shops, neighbors and the change of watch. |
 | 1.100 | [The Crown and Its Kingdom](archive/releases/1.100.md) · [The sixth chair](gallery/by-hand.md). Witnesses, both votes and a letter delivered by hand. |
-| 1.101 | A Thousand Conversations. Voices, gestures, optional reading and assembled text. |
+| 1.101 | [A Thousand Conversations](archive/releases/1.101.md) · [The clerk in blue](gallery/voices.md). Voices, gestures, the playground and a page at home. |
 | 1.102 | Every Errand Matters. Individual stories, guilds and variety on both boards. |
 | 1.103 | What Remains. Personal history, postgame, returning home and Another Dawn. |
 | 1.104 | Steel and Sorcery. Imperfect reactions, enemy families, bosses and the feel of contact. |

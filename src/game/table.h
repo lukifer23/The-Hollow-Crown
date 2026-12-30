@@ -35,6 +35,8 @@ enum {
     TABLE_BITS = 0x7fffffff
 };
 enum { WINTER_LINE = -12, FIRES = 5, STOVES = 4 };
+// At sixty ticks per second. Leave time for the King to ask who will help.
+enum { YARA_FINISHES = 188, NOD_OFFERS = 324, OFFER_TICKS = 90 };
 enum { RIVER_SEAT, WING_SEAT, GLASS_SEAT, LAMP_SEAT, HAMMER_SEAT };
 
 // The five households and the baker. Quill counts the votes.

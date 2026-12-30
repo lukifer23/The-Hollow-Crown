@@ -164,7 +164,34 @@ def spoken_pages(report):
     rejects("No open page", trial(sample).match, "ride", 6, 0, 0, 2, 2, -1)
     again = trial(sample)
     again.match("ride", 6, 0, 0, 3, 2, -1)
+    again.boundary("ride", 6, [(4, 0, 1)])
     assert again.report()["text"][0][0] == "Glass tracks"
+    assert again.report()["changes"] == {}  # A later step, even on the same page.
+    fresh = trial(sample)
+    fresh.match("ride", 5, 0, 0, 2, 3, 10)
+    fresh.boundary("ride", 5, [(4, 0, 1)])
+    assert fresh.report()["changes"] == {"ride": [(0, [(4, 0, 1)])]}
+
+    # Three stories move on the same tick as one visit to Talla. Count
+    # all three, without treating the page as three conversations.
+    row, = [changes for i, changes in data["changes"]["ride"]
+            if text[walks["ride"][i][-1]][0] == "Talla  /  Smith" and len(changes) == 3]
+    assert sorted(row) == [(9, 0, 1), (11, 0, 1), (67, 0, 1)]
+    for route, changes in data["changes"].items():
+        indices = [i for i, _ in changes]
+        assert indices == sorted(set(indices)) and 0 <= indices[0] <= indices[-1] < len(walks[route])
+        for _, edges in changes:
+            assert all(a != b and 0 <= q < len(report["tables"]["stories"]) for q, a, b in edges)
+
+    # One shared line, one echo, one repeated phrase under the same name.
+    same = "I have a little boat beside the river."
+    near = "I have a little boat beside the gate."
+    assert ledger.echoes([("Pier", same), ("Bank", same), ("Jetty", near)]) == {
+        "same": [[0, 1]], "shared_seven": [(0, 1, 2)]}
+    assert ledger.echoes([("Pier", same), ("Pier", near)])["shared_seven"] == []
+    assert ledger.echoes([("Pier", same), ("Gate", near.replace("the gate", "a gate"))])["shared_seven"] == []
+    print("PASS", sum(map(len, data["changes"].values())), "readings with simultaneous stage changes,",
+          len(data["echoes"]["same"]), "exact and", len(data["echoes"]["shared_seven"]), "phrase groups")
 
 
 def check_doors(report):
@@ -286,6 +313,20 @@ def check_neighbors(report):
     assert len(seats["Lull", "Old Moss"]["folio"]) == 2
     assert len([seat for seat in seats if "Mrs. Puddle" in seat and len(seat) == 6]) == 1
     assert seats["Orrin",]["used"] and seats["Orrin",]["pages"]
+    outcomes = {}
+    pages = report["presentation"]["pages"]
+    for site, prompt in enumerate(report["prompts"]):
+        uses = prompt.get("after_use", [])
+        assert sum(count for _, count in uses) == prompt.get("used", 0)
+        assert all(count > 0 and 0 <= page < len(pages) for page, count in uses)
+        if site in people:
+            for i in people[site]["folio"]:
+                outcomes[book["people"][i]["name"]] = {pages[page] for page, _ in uses}
+    for name in ("Brim", "Madder", "Pop", "Nibble", "Fudge"):
+        assert "SWEET_COUNTER" in outcomes[name]
+    assert {"CASE_PAGE", "QUAY_PAGE"} <= outcomes["Venn"]
+    assert "AUDIENCE_PAGE" in outcomes["Veska"] and "HAUL_PAGE" in outcomes["Jemima"]
+    assert "PLAY" in outcomes["The small clouds"]  # A correct step in line can be a note.
     assert all(Path(entry["check"]).is_file() for entry in report["neighbors"]["connections"])
     rounds = book["rounds"]
     assert all(people[int(r["site"])]["round"] == int(r["id"]) for r in rounds)

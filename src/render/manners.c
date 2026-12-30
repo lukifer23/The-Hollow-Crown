@@ -73,6 +73,9 @@ static Memory *moment(const Game *g, int key, V at, float goal, bool turns) {
     return m;
 }
 static bool talksBack(int site) { // Rather than a notice, or a bench
+    if (site == MALKA || site == QUILL_STAND || site == BETTANY_STAND ||
+        (site >= PLACE_SEAT && site < PLACE_SEAT + FIRES))
+        return true;
     if ((site >= DAY_OUT && site < DAY_OUT + OUTING) || (site >= JUNIPER && site <= PERRIN) || site == BURDOCK || site == GARDEN_MATE || site == INDOOR_MATE || site == WALK_MATE || site == SHOW_JUDGE ||
         (site >= SQUARE_GUEST && site < SQUARE_GUEST + FIRES) || (site >= FIRST_GUEST && site < FIRST_GUEST + INN_GUESTS))
         return true;
@@ -85,6 +88,10 @@ static bool talksBack(int site) { // Rather than a notice, or a bench
 // back, behind a counter or a stove.
 bool speakingFrom(const Game *g, V at) {
     if (g->page != TALK || g->dialog < 0 || g->dialog >= SITES || !talksBack(g->dialog))
+        return false;
+    // After the vote the same marks belong to the empty chairs.
+    if (g->dialog >= PLACE_SEAT && g->dialog < PLACE_SEAT + FIRES &&
+        (!(g->p.table & TABLE_SET) || (g->p.table & DAWN_CAME)))
         return false;
     const Site s = liveSite(g, g->dialog);
     float z = behindCounter(g->dialog, s.z), d = dist(s.x - at.x, z - at.z);
@@ -180,6 +187,29 @@ Manners mannersOf(const Game *g, int key, V at, float goal, bool turns, bool nea
     o.pivot = m->spin < 0 ? -m->step : m->step;
     o.look = turns ? clamp(left, -.75f, .75f) : 0; // Eyes first
     settle(&o, key, g->poseTime * DT);
+    if (key == CLERK_POSE && g->page == TALK && g->dialog == PLACE_SEAT + LAMP_SEAT &&
+        g->roomVoice == 1 && !(g->p.table & (ANSWERED << 1))) {
+        // Quill takes the hint. No cheery wave for the forty-one letters.
+        o.habit = CHIN_REST;
+        o.weight = ease((g->speaking - 48.f) / 41);
+        o.nod += .18f * o.weight;
+        return o;
+    }
+    // The five at the table and the two standing. Nod volunteers first.
+    if (g->p.area == ROUND_ROOM && (g->p.table & ALL_ANSWERED) == ALL_ANSWERED &&
+        (!(g->p.table & KING_UP) || g->kingRising) && !(g->p.table & DAWN_CAME) &&
+        (key == VISITOR_POSE + YARA || key == VISITOR_POSE + SEDGE || key == CLERK_POSE || key == BAKER_POSE ||
+         (key >= GUEST_POSE + GLASS_SEAT && key <= GUEST_POSE + HAMMER_SEAT))) {
+        int delay = key == GUEST_POSE + LAMP_SEAT ? 0 : 30 + key % 19;
+        float weight = ease((OFFER_TICKS - g->offerLeft - delay) / 38.f);
+        if (g->kingRising)
+            weight *= 1 - ease(g->speaking / 43.f);
+        if (weight > 0) {
+            o.habit = OFFER_HELP;
+            o.weight = weight;
+        }
+        return o;
+    }
     int age = g->poseTime - m->waved;
     if (!o.talking && age >= 0 && age < WAVE_TICKS) {
         o.habit = WAVING;
@@ -219,6 +249,9 @@ void withManners(Pose *p, const Manners *m) {
     p->habitWeight = m->weight;
     float w = m->weight, t = m->age;
     switch (m->habit) {
+    case OFFER_HELP:
+        p->talking = false; // The arm takes over from the conversational gestures.
+        break;
     case HEAD_SCRATCH:
         p->tilt += .16f * w;
         p->nod += .07f * w;
@@ -310,7 +343,7 @@ static int wavingHand(const Pose *p) {
 int helloHand(const Pose *p) {
     if (p->talking)
         return -1;
-    if (p->habit == WAVING)
+    if (p->habit == WAVING || p->habit == OFFER_HELP)
         return p->habitWeight > .25f ? wavingHand(p) : -1;
     if (p->role < 0 || p->offDuty || p->activity || p->welcome < .25f)
         return -1;
@@ -348,6 +381,12 @@ void mannerHand(Joint *j, const Pose *p, int k) {
     V to, pole = {s, -.7f, -.6f};
     float wrist = 0;
     switch (p->habit) {
+    case OFFER_HELP:
+        if (k != wavingHand(p))
+            return;
+        to = (V){s * .46f, 1.79f, .18f};
+        wrist = s * .15f;
+        break;
     case WAVING:
         if (k != wavingHand(p))
             return;
@@ -403,6 +442,6 @@ void mannerHand(Joint *j, const Pose *p, int k) {
     V now = transform(j + ELBOW_L + k, (V){s * .285f, .677f, .094f});
     V from = localVector(j + RIBS, addV(now, scaleV(j[RIBS].pos, -1)));
     reachHand(j, k, addV(scaleV(from, 1 - w), scaleV(to, w)), pole, wrist * w);
-    if (p->habit == WAVING)
-        helloPalm(j, k, sinf(t * 11));
+    if (p->habit == WAVING || p->habit == OFFER_HELP)
+        helloPalm(j, k, p->habit == WAVING ? sinf(t * 11) : 0);
 }

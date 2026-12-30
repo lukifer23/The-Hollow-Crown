@@ -9,6 +9,7 @@
 #include "news.h"
 #include "gl.h"
 #include "conversations.h"
+#include "longnames.h"
 #include <SDL.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -996,6 +997,64 @@ static void paperMaps(bool all) {
     }
 }
 
+static int rowsOfText(const char *line, int width) {
+    int count = 0;
+    while (*line) {
+        line = nextLine(line, lineSpan(line, width));
+        count++;
+    }
+    return count;
+}
+
+// These messages are assembled before the HUD sees them. A later
+// substitution in a copy of the menu cannot catch a shortened greeting.
+static void namesAtHome(void) {
+    static Game h;
+    Save p = everywhere;
+    int sign;
+    wideNames(0, p.name, &p.drakeName, &sign);
+    p.inn = (p.inn & ~((SIGNBOARDS - 1) * INN_NAME)) | sign * INN_NAME;
+    char name[NAME_LETTERS + 1], shortName[8];
+    travelerName(&p, name);
+    nameText(p.drakeName, shortName);
+    checkedView(validName(&p) && strlen(name) == NAME_LETTERS);
+    p.area = BIG_ROOM;
+    h = (Game){.opt = {.mode = 1, .res = 2, .steady = true}};
+    resume(&h, p);
+    placePets(&h);
+    Site s = liveSite(&h, STELLUM);
+    h.p.x = s.x;
+    h.p.z = s.z - 1.35f;
+    h.p.yaw = 0;
+    checkedView(!solid(p.area, h.p.x, h.p.z, .34f) && nearest(&h) == STELLUM);
+    step(&h, (Cmd){.hit = A});
+    checkedView(h.page == TALK && h.dialog == STELLUM);
+    const char *next = h.msg;
+    for (int i = 0; i < 3; ++i) {
+        next = strstr(next, name);
+        checkedView(next != NULL);
+        next += strlen(name);
+    }
+    checkedView(strstr(next, "doing it too.") && rowsOfText(h.msg, 560) <= 4);
+    for (int i = 0; i < 45; ++i)
+        step(&h, (Cmd){0});
+    __real_frame(&h);
+    picture("stellumCalls");
+    h.page = FINALE;
+    h.endingFrom = 1;
+    h.row = MEANWHILE;
+    StoryCard news = finaleCard(&h.p, h.row, NULL);
+    checkedView(strstr(news.memory, shortName) && strstr(news.memory, signboards[sign]));
+    checkedView(rowsOfText(news.memory, 278) <= 10);
+    __real_frame(&h);
+    picture("namedNews");
+    h.row = FINALE_PAGES - 1;
+    StoryCard last = finaleCard(&h.p, h.row, NULL);
+    checkedView(strstr(last.memory, name) && rowsOfText(last.memory, 278) <= 10);
+    __real_frame(&h);
+    picture("namedEnd");
+}
+
 static void bigNumbers(void) {
     static Game h;
     Save p = everywhere;
@@ -1051,6 +1110,10 @@ bool __wrap_frame(Game *g) {
     }
     if (getenv("WINTER_WINDOWS")) {
         winterWindows();
+        exit(0);
+    }
+    if (getenv("NAMES_AT_HOME")) {
+        namesAtHome();
         exit(0);
     }
     if (getenv("BIG_NUMBERS")) {

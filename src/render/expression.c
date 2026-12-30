@@ -1,6 +1,7 @@
 #include "expression.h"
 #include "dungeon.h"
 #include "humanoid.h"
+#include "furnace.h"
 #include "memories.h"
 #include <assert.h>
 
@@ -79,11 +80,11 @@ static PrintVertex vertex(const Joint *head, Color skin, int side, int r, int k,
 
 // Match short vowel poses to the line on screen, then settle into a listening pose.
 // This is an animation timer only. It never advances dialogue for the player.
-static int syllable(const Game *g, int fallback) {
+static int syllable(const Game *g, int fallback, bool grave) {
     if (g->speaking < 7)
         return fallback;
     size_t i = (size_t)(g->speaking - 7) / 3;
-    if (i >= strlen(g->msg))
+    if (i >= voiceLength(g))
         return fallback;
     unsigned char c = (unsigned char)g->msg[i];
     if (c >= 'A' && c <= 'Z')
@@ -104,10 +105,10 @@ static int syllable(const Game *g, int fallback) {
     case 't':
     case 'f':
     case 'v':
-        return 10;
+        return grave ? 8 : 10;
     case 'a':
     case 'e':
-        return 5;
+        return grave ? 4 : 5;
     case 'w':
     case 'u':
         return 9;
@@ -124,10 +125,10 @@ void expression(const Game *g, const Joint *head, Color skin, int who, int style
     int mood = 0, mouth = 0, glance = 0;
     if (player && guestTalking) {
         // The stamp is no comfort while Quill reads the returned letters.
-        bool letters = quillTroubled(g);
-        mouth = syllable(g, letters ? 1 : 11);
-        if (letters)
-            mood = 1;
+        bool grave = quillTroubled(g) || g->roomVoice;
+        mouth = syllable(g, grave ? 1 : 11, grave);
+        if (grave)
+            mood = g->roomVoice == 1 ? 0 : 1;
         else if (g->speaking % 236 > 30 && g->speaking % 236 < 92)
             mood = 7;
     } else if (player) {
@@ -202,7 +203,12 @@ void expression(const Game *g, const Joint *head, Color skin, int who, int style
                 glance = (who == SHEPHERD || who == PIP || who == HEALER) ? -1 : 1;
             if ((who == PIP || who == INNKEEPER || who == TRADER) && t >= 86 && t < 157)
                 mood = 7;
-            mouth = syllable(g, mouth);
+            // Malka has a named face even when she borrows a visitor's body.
+            // The little jaw finally gives her something to smile at.
+            bool grave = who == MALKA && chosenRepair(&g->p) != NEW_JAWS;
+            if (grave)
+                mood = 1;
+            mouth = syllable(g, mouth, grave);
         } else if (actorIndex(who) >= 0 && g->stories.mode != AT_TABLE) {
             const Neighbor *folk = &g->folk[actorIndex(who)];
             if (fabsf(folk->glance) > .17f && mood == 0)

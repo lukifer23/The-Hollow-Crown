@@ -80,6 +80,7 @@ class Stories:
         seen = set()
         finished = []
         here = [route, tick, b]
+        changes = []
         for word in words:
             q, flags, condition, site, first, line = word.split("/", 5)
             q, flags, condition, site, first = map(int, (q, flags, condition, site, first))
@@ -101,6 +102,7 @@ class Stories:
                 check((was, prior, before) != (flags, index, first), "Stale story delta", route, tick, q)
                 check(not complete or condition == 0, "Story undone", route, tick, q)
                 if prior != index:
+                    changes.append((q, prior, index))
                     edge = self.links[q].setdefault((prior, index), [0, *here, tracked, used, speaker, xp, coins])
                     edge[0] += 1
                 if not was & 1 and flags & 1:
@@ -134,6 +136,7 @@ class Stories:
                 record.setdefault("sometimes_earlier", set()).update(already)
                 record.setdefault("same_step", set()).update(set(finished) - {q})
         self.tales[tracked].setdefault("tracked", here)
+        return changes
 
     def report(self, routes):
         check(self.starts == set(routes), "Journey without a story start")

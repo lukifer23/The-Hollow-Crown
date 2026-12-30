@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [A Thousand Conversations](gallery/voices.md) | Watch Nod put a hand up, Quill take a question and Malka hear the names. Seven short comparisons. Spoilers for the meeting and a story at home. |
 | [The Crown and Its Kingdom](gallery/by-hand.md) | Watch the light leave the chair. Count six hands, follow a late letter and fit a stool in a bag. Spoilers for both endings. |
 | [A World Without You](gallery/neighbors.md) | Spot the difference after six at three shops. Watch Brock and Dot share the cart on two short trips. |
 | [The Streets of Avarra](gallery/streets.md) | Follow the flying teapot into Drip End and go shopping with three gulls. Two films and eighteen pairs of pictures. |

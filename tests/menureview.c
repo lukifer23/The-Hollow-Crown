@@ -5,7 +5,7 @@
 #include "dungeon.h"
 #include "platform.h"
 #include "roadbook.h"
-#include "textflow.h"
+#include "longnames.h"
 #include <assert.h>
 #include <stdarg.h>
 #include <string.h>
@@ -67,9 +67,12 @@ typedef struct {
 static Box boxes[384];
 static int count, tick, page, menuRow, errors;
 static const char *journey;
+static bool readingNames;
 static void problem(const char *kind, const Box *a, const Box *b) {
     if (++errors > 20 || !journey)
         return;
+    if (readingNames)
+        fputs("Wide names / ", stderr);
     fprintf(stderr, "%s frame %d, tick %d, page %d row %d, %s at %d,%d..%d  %s", journey,
             (tick - 1) / 2, tick, page, menuRow, kind, a->x, a->y, a->right, a->text);
     if (b)
@@ -177,6 +180,56 @@ static void waitingCoins(const Game *g) {
     assert(both);
 }
 
+// Exercise the real layout with the widest legal spelling in the atlas.
+// These are extra views on a copy. Keep the traveler's actual name, input,
+// displayed ticks and audio record separate.
+static void plentyOfRoom(const Game *g) {
+    switch (g->page) {
+    case TITLE:
+    case CREATE:
+    case DRESSING:
+    case PAUSE:
+    case TRAVELS:
+    case PORTRAIT_PAGE:
+    case FINALE:
+    case RECAP:
+    case BOOK:
+    case INN_BOOK:
+    case MONEY:
+        break;
+    default:
+        return;
+    }
+    static int names[2][2], pet[2], sign[2];
+    static bool ready;
+    if (!ready) {
+        for (int size = 0; size <= 1; ++size)
+            wideNames(size, names[size], &pet[size], &sign[size]);
+        ready = true;
+    }
+    readingNames = true;
+    for (int i = 0; i <= 1; ++i) {
+        if (i && !memcmp(names[0], names[1], sizeof names[0]) && pet[0] == pet[1] && sign[0] == sign[1])
+            break;
+        Game look = *g;
+        Save *p = &look.p;
+        memcpy(p->name, names[i], sizeof p->name);
+        assert(validName(p));
+        if (adopted(p, HARE))
+            p->rabbitName = pet[i];
+        if (adopted(p, BELLWING))
+            p->drakeName = pet[i];
+        if (p->inn & OWN_INN)
+            p->inn = (p->inn & ~((SIGNBOARDS - 1) * INN_NAME)) | sign[i] * INN_NAME;
+        for (int slot = 0; slot < TRAVELERS; ++slot)
+            if (look.slotState[slot] > 0 || look.shelf.lost[slot])
+                memcpy(look.shelf.traveler[slot].name, names[i], sizeof p->name);
+        count = 0;
+        hud(&look);
+    }
+    readingNames = false;
+}
+
 int main(int argc, char **argv) {
     assert(argc == 4 || (argc == 5 && !strcmp(argv[4], "--pcm")));
     bool record = argc == 5;
@@ -217,6 +270,7 @@ int main(int argc, char **argv) {
         hud(&g);
         visits[page]++;
         withInk[page] += count > 0;
+        plentyOfRoom(&g);
     }
     assert(feof(fp) && !ferror(fp) && !fclose(fp) && tick > 0 && tick % 2 == 0);
     if (record)

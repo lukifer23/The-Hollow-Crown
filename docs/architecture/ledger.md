@@ -8,6 +8,12 @@ See [the second survey](chapters.md) for changes to story stages, branches, timi
 
 Start with [By Hand](../../tests/table.c) and Meeting. A recording can miss an optional line, and the same heading can cover several speakers. The journal depends on delivery as well as departure. Check it before and after calling on Quill and when coming back to Nod. The count reuses the six votes. Its open and confirm flags, like the gesture of rising, are transient. Test the next interaction after closing the page.
 
+## The speaker and the page
+
+In the [1.101 ledger](../../benchmarks/desktop/1.101-ledger.json.gz), a reading joins the active heading and line to the place and moment a page appeared. Keep its index. Look up that index in `readings.changes` for the stories that advanced on **that tick**. More than one can advance together. A nearby line can belong to an entirely different conversation. [The reader](../../tools/ledger.py) takes the difference from [the same stage tracker](../../tools/storygraph.py) that builds the routes.
+
+Use `prompts` and `after_use` with the page names under `presentation` before inferring that a site has no answer. It may open the counter, casebook or hearing. The counts describe routes we ran. A heading may name a seat, the clerk or an object. For a line with two voices check the script, the speaker's span and the [motion](../gallery/voices.md). Use `readings.echoes` to compare exact repeats and overlapping seven-word passages across headings. A repeated warning or receipt may be exactly what the player needs.
+
 ## Working hours
 
 [1.99 survey](../../benchmarks/desktop/1.99-ledger.json.gz) · [Counter and cart comparisons](../gallery/neighbors.md)

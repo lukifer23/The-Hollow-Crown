@@ -1716,7 +1716,7 @@ void underMap(Game *g) {
         }
         line = p->playtime & FOUND_SEVENTH ? "The school door is by the front of the line. There's a sign inside, and a lot of shouting."
                : p->playtime & IN_LINE     ? "The seesaw is by the bell tower, in the north-east corner. Steer for the bell while you're up."
-               : p->playtime & MET_THIMBLE ? "The white bits are small clouds. Ask each one who it stands behind, and start with whoever's at the front."
+               : p->playtime & MET_THIMBLE ? "White dots are clouds at play. The others are in line. Miss Thimble has a clue by the school door."
                                            : "Miss Thimble is by the school, at the north end. She's the one with the cold cup of tea.";
         break;
     }

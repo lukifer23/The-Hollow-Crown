@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include "city.h"
+#include "rig.h"
 #include "masonry.h"
 #include "dungeon.h"
 #include "thicket.h"
@@ -90,7 +91,7 @@ void cityScene(const Game *g) {
     bool sun = k & LID_OPEN;
     figure(g, (Guest){4, 1, 3, 5, 2, LAMP_CAPE}, (V){-6.4f, 0, -12.2f}, PI, 7, 51);
     if (!atTable(&g->p))
-        figure(g, (Guest){1, 3, 2, 2, 3, SMITH_APRON}, (V){11.4f, 0, -5.2f}, PI, 5, 53);
+        figure(g, (Guest){1, 3, 2, 2, 3, SMITH_APRON}, (V){11.4f, 0, -5.2f}, PI, 5, BAKER_POSE);
     else
         gonePlate(11.4f, -5.2f); // Back soon. Help yourself.
     roundLid(g->p.table & DAWN_CAME);
@@ -295,7 +296,7 @@ void hallScene(const Game *g) {
     float t = g->poseTime * DT;
     bool open = g->p.city & LID_OPEN;
     if (!atTable(&g->p))
-        figure(g, (Guest){3, 2, 1, 1, 4, WARDEN_SASH}, (V){sites[QUILL].x, 0, QUILL_DESK_Z}, PI, 6, 57);
+        figure(g, (Guest){3, 2, 1, 1, 4, WARDEN_SASH}, (V){sites[QUILL].x, 0, QUILL_DESK_Z}, PI, 6, CLERK_POSE);
     static const Point lamps[] = {{-9, -13}, {9, -13}, {9, -7}, {-9, -7}};
     for (int i = 0; i < COUNT(lamps); i++)
         lampPool(LONG_HALL, lamps[i].x, lamps[i].z, 3.6f, 130);

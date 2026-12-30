@@ -49,7 +49,7 @@ static const Chapter teacher = {1, {0, THIMBLE, "Talk to Miss Thimble"},
                                 "Miss Thimble is by the school door, with a cup of tea. It's gone cold. You can tell by her face."};
 static const Chapter queue = {1, {0, SMALL_CLOUD, "Get six small clouds into a line"},
                              "The bell won't ring till everybody's in a line. Miss Thimble has asked them nicely, about nine hundred thousand times.",
-                             "Start with whoever's at the FRONT. The others all know who they stand behind. If you pick the wrong one it only giggles, and Miss Thimble will help if you ask her."};
+                             "The line leader wears a little gold badge. Ask each cloud where it stands. If you get stuck, ask Miss Thimble by the door."};
 static const Chapter bell = {1, {0, SEESAW, "Go up and look at the bell"},
                              "All six, in a line, standing nicely. And the bell didn't ring! Something's up there, and it's holding its breath.",
                              "The seesaw is near the bell tower. Six small clouds together are heavier than you'd think. Steer for the bell while you're up."};
@@ -80,7 +80,32 @@ const Task *playTask(const Save *p, int quest) {
     int to = sites[next->site].area;
     return to == p->area ? next : roadTo(p->area, to);
 }
+// Keep the riddle until the player asks the teacher. The direction
+// changes as soon as her pupil runs off to join the line. Like the
+// half-built line itself, a pointer to a pupil lasts only this visit.
+static const Task askThimble = {0, THIMBLE, "Line up clouds. Ask Miss Thimble"};
+const Task *playNow(const Game *g) {
+    static const Task next[SMALL_CLOUDS] = {
+        {0, SMALL_CLOUD, "Call Puff to the front"},
+        {0, SMALL_CLOUD + 1, "Call Drizzle behind Puff"},
+        {0, SMALL_CLOUD + 2, "Call Flurry behind Drizzle"},
+        {0, SMALL_CLOUD + 3, "Call Rumbly behind Flurry"},
+        {0, SMALL_CLOUD + 4, "Call Mist before Late"},
+        {0, SMALL_CLOUD + 5, "Call Late to the end of the line"},
+    };
+    int n = g->play.line;
+    if (g->p.area != DAWDLE || (unsigned)n >= SMALL_CLOUDS || playChapter(&g->p) != &queue)
+        return NULL;
+    if (g->play.calledNext || n == SMALL_CLOUDS - 1)
+        return next + n;
+    return n ? &askThimble : NULL;
+}
 const char *playHint(const Game *g, int quest) {
+    const Task *now = quest == Q_PLAY ? playNow(g) : NULL;
+    if (now)
+        return now == &askThimble
+                   ? "Ask the clouds still at play where they stand. The white dots on the map are the ones left to find. Miss Thimble can name the next one."
+                   : "Talk to the cloud in the next step. If somebody giggles, try again. The others will stay in line.";
     const Task *t = playTask(&g->p, quest);
     const Chapter *c = playChapter(&g->p);
     if ((g->p.area == DAWDLE || g->p.area == LONG_HALLWAY) && (!t || t->site != c->task.site))
@@ -115,9 +140,10 @@ const char *noughtPlay(Game *g) {
 }
 static const char *const cloudNames[SMALL_CLOUDS] = {"Puff", "Drizzle", "Flurry", "Rumbly", "Mist", "Late"};
 static const char *smallCloud(Game *g, int i) {
-    static const char *const before[SMALL_CLOUDS] = {"It's PLAYTIME! I'm Puff! You're it!", "I'm Drizzle. I'm not crying. I'm just like this.", "I'm Flurry! Look! Look! I did a snowflake! Oh. It's gone.",
+    static const char *const before[SMALL_CLOUDS] = {"It's PLAYTIME! I'm Puff! See my badge? It says FRONT. You're it!", "I'm Drizzle. I'm not crying. I'm just like this.", "I'm Flurry! Look! Look! I did a snowflake! Oh. It's gone.",
                                                      "I'm Rumbly. It was me. Pardon.", "I'm Mist. Did you see me? Nobody ever sees me. I'm VERY good at hide and seek.", "I'm Late. No, that's my NAME. I'm on time. It's very confusing."};
-    static const char *const clue[SMALL_CLOUDS] = {"I go at the FRONT. I've got a badge. It says FRONT.", "I go behind Puff. It's nice and dry behind Puff.", "I go behind Drizzle. We hold hands. It makes slush.",
+    // Puff can only be first or already in line.
+    static const char *const clue[SMALL_CLOUDS - 1] = {"I go behind Puff. It's nice and dry behind Puff.", "I go behind Drizzle. We hold hands. It makes slush.",
                                                    "I go behind Flurry. Flurry says I'm warm.", "I go just in front of Late. Somebody has to keep an eye on Late.", "I'm at the very end. I'm always last. I don't mind. You can see everybody from there."};
     static const char *const standing[SMALL_CLOUDS] = {"I'm at the FRONT. I'm standing SO nicely. Are you looking?", "Puff's keeping the wind off. I've hardly dripped.", "We're holding hands! It's all gone slushy!",
                                                        "I'm trying to keep it in. It's going to be a big one.", "Late's still here. I checked.", "Is it time? Are we going? What are we waiting for?"};
@@ -134,10 +160,10 @@ static const char *smallCloud(Game *g, int i) {
     if (cloudInLine(g, i))
         return standing[i];
     if (i != s->line) {
-        s->tries++;
         s->giggle = 50, s->who = i;
-        return clue[i];
+        return clue[i - 1];
     }
+    s->calledNext = false;
     s->line++, s->trot = CLOUD_TROT;
     if (s->line < SMALL_CLOUDS) {
         char said[64];
@@ -161,12 +187,17 @@ static const char *thimble(Game *g) {
         return TURN(after);
     if (k & IN_LINE)
         return "A LINE! Look at them! And not a ding. There's something up in that bell, dear. Try the seesaw. I'll look the other way.";
-    if (g->play.tries > 4) {
-        static char said[158];
-        snprintf(said, sizeof said, "Let me see. %s next, I think, dear. Then ask the others who they stand behind. They do all know. They just like being asked.", cloudNames[g->play.line]);
-        return said;
-    }
-    return "Somebody's at the front, and they all know who they stand behind. Just ask them, dear, and send them over one at a time.";
+    static const char *const call[SMALL_CLOUDS] = {
+        "Puff first, dear. The one with the gold badge. I'd pin it on myself, but then they'd all follow me home.",
+        "Drizzle goes behind Puff. Keeps the wind off. It doesn't keep my socks dry, but there we are.",
+        "Flurry next. Give Flurry and Drizzle a little room. They're going to hold hands and we'll have slush again.",
+        "Rumbly stands behind Flurry. Warm as a kettle, that one. I used to put my cup there.",
+        "Mist next, dear. Just in front of Late. I asked Mist to keep an eye on Late. I do wish I could keep an eye on Mist.",
+        "Late! Oh, I don't mean you, dear. That's the last one's name.",
+    };
+    // The sixth pupil finishes the line before another visit is possible.
+    g->play.calledNext = true;
+    return call[g->play.line];
 }
 static const char *grub(Game *g) {
     static const char *const words[] = {"Grub. School dinners. Today it's pudding, and then for afters there's pudding.", "They eat it as it comes past. I used to have tables. It's easier if you throw it.",

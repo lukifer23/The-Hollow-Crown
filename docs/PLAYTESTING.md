@@ -18,6 +18,8 @@ Read only the invitation aloud. Let the player decide what comes next. If they w
 
 | Card | Invitation | Watch for |
 |---|---|---|
+| A giggle | “Who goes next?” | Can they find a clue themselves, get a name if they need one, and get back on course after a wrong guess? |
+| Across the room | “Who do you think will help?” | Let the player set the reading pace. Can they follow a glance, tell when someone else answers and find the right person with sound off? |
 | At a big decision | “How did you decide?” | Let them weigh it first. Could they check what each person wanted and step away without deciding? Save the actual answer for them. |
 | A second opinion | “What did these two make together?” | Try a familiar street after six. Can the traveler tell what changed, still find the shop and collect the right amount? |
 | An extra pair of hands | “Can you give the driver a hand?” | Let the player choose the watch. Watch which side they take and whether a missed change makes sense. Try with sound off. |

@@ -315,6 +315,27 @@ void decoratorWalk(void) {
     go(-3.84f, -3.568f);
     use(STORY_CHAIR);
     assert(g.page == READING && bedtimePage(&g).pages == 5);
+    // Visit the extra page on a copy. Stop one page short, get up,
+    // sit back down, then read it twice. Keep the actual recording.
+    static Game chair;
+    chair = g;
+    chair.save = 0;
+    for (int i = 0; i < 3; i++)
+        readingInput(&chair, A);
+    assert(chair.reader.leaf == 3 && strstr(bedtimePage(&chair).text, "cold"));
+    readingInput(&chair, A | B);
+    assert(chair.page == PLAY && orrinEnding(&chair.p) && !chair.save);
+    sitDown(&chair);
+    assert(chair.page == READING && !chair.reader.leaf && bedtimePage(&chair).pages == 5);
+    for (int i = 0; i < 4; i++)
+        readingInput(&chair, RIGHT);
+    for (int i = 0; i < 2; i++) {
+        assert(chair.reader.leaf == 4 && strstr(bedtimePage(&chair).text, "wood to spare"));
+        readingInput(&chair, LEFT);
+        readingInput(&chair, A);
+    }
+    readingInput(&chair, A);
+    assert(chair.page == PLAY && !chair.save && !memcmp(&chair.p, &g.p, sizeof chair.p));
     for (int k = 0; k < 4; k++)
         press(A);
     assert(strstr(bedtimePage(&g).text, "wood to spare"));

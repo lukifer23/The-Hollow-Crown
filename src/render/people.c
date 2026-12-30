@@ -448,7 +448,7 @@ void visitor(const Game *g, int id, V feet, float home, float reach, bool seated
     float d = dist(g->p.x - feet.x, g->p.z - feet.z);
     float face = d < reach ? atan2f(g->p.x - feet.x, g->p.z - feet.z) : home + .18f * sinf(g->poseTime * DT * .31f + id);
     contact(g->p.area, feet.x, feet.z, .5f, .42f, 150);
-    Manners m = mannersOf(g, 400 + id, feet, face, reach > 0, d < reach);
+    Manners m = mannersOf(g, VISITOR_POSE + id, feet, face, reach > 0, d < reach);
     if (seated && g->page == TALK && g->dialog == SNUG_GUEST) {
         m.face = home;
         m.talking = true;

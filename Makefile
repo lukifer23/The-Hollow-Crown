@@ -207,7 +207,7 @@ build/film: $(filter-out build/native/src/render/gpu.o,$(native_game)) build/sit
 	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $(filter-out %.h,$^) $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=skeleton -o $@
 build/bellview: $(native_game) tests/bellview.c tests/everywhere.h tests/catalogues.h
 	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $(filter-out %.h,$^) $(SDL_LIBS) -lm -Wl,--wrap=frame,--wrap=traveler,--wrap=waybell -o $@
-build/sights: $(native_game) tests/sights.c tests/catalogues.h tests/charge.h tests/pilot.h
+build/sights: $(native_game) tests/sights.c tests/longnames.h tests/catalogues.h tests/charge.h tests/pilot.h
 	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $(filter-out %.h,$^) $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=drawModel -o $@
 build/jerks: $(native_game) tests/jerks.c
 	$(CC) $(OPT) -no-pie $(WARN) $(SDL_CFLAGS) $^ $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=drawModel -o $@

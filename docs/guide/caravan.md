@@ -1,5 +1,9 @@
 [Current page](../TRAVELERS_GUIDE.md) · [Contents](README.md) · [Previous](capital.md) · [Next](mountain.md)
 
+## Something tucked inside
+
+If you've finished **The sixth chair**, go and tell Orrin. Have another look in your reading chair. Look for **Note on page 5** at the top. Press **Right** to turn the pages. On page four, **A** reads the note. You can stand up with **B** and come back to it any time.
+
 <!-- retained text begins -->
 ## The Second Knock
 
