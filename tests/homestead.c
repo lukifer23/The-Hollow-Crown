@@ -165,7 +165,7 @@ void fleetChecks(void) {
         for (int beat = 0; beat < BOATS; beat++) {
             assert(t.folds.launch == LAUNCH_TICKS - SAIL_BEAT * beat);
             fleetInput(&t, (Cmd){0});
-            assert(t.sound == TONE_LOW + sailFor(code, beat) - 1);
+            assert((int)t.sound == TONE_LOW + sailFor(code, beat) - 1);
             for (int i = 1; i < SAIL_BEAT; i++)
                 fleetInput(&t, (Cmd){0});
         }

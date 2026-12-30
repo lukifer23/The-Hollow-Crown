@@ -3,6 +3,7 @@
 #include "duels.h"
 #include "level.h"
 #include "pilot.h"
+#include <stdlib.h>
 #include <string.h>
 
 static const Save byTheLamp = {.hp = 100, .area = CRYPT, .z = -18, .knock = ENTERED_BOUGH, .hold = HOLD_BITS,
@@ -291,6 +292,30 @@ static void readyHands(int kit) {
         assert(!g.p.sunMark && !g.p.moonMark);
 }
 
+// In a pair of fresh copies, spend the same time at the volume control.
+// No direct edits to the settings or the resumed traveler.
+static void setVolume(const char *volume) {
+    assert(!strcmp(volume, "0") || !strcmp(volume, "7"));
+    int target = volume[0] - '0';
+    press(START);
+    for (int i = 0; i < 4; ++i)
+        press(DOWN);
+    press(A);
+    assert(g.page == OPTIONS && !g.row && g.opt.volume == 7);
+    for (int i = 0; i < 5; ++i)
+        press(DOWN);
+    for (int i = 0; i < 7; ++i)
+        press(target ? 0 : LEFT);
+    assert(g.page == OPTIONS && g.row == 5 && g.opt.volume == target);
+    pauseSteps(30);
+    mark("byEar");
+    press(B);
+    press(B);
+    Settings back = {0};
+    assert(g.page == PLAY && options(&back, false));
+    assert(back.volume == target && back.mode == g.opt.mode);
+}
+
 // Turn away from the first west wisp after passing the sentinel.
 // The launch warning ends while the pair of sparks is still coming.
 static void lookAway(void) {
@@ -389,6 +414,9 @@ void earnedCrypt(int kit, int mode) {
     assert(g.page == PLAY && g.opt.mode == mode);
     if (kit == FLYING_SPARKS) {
         readyHands(UNMARKED);
+        const char *volume = getenv("CROWN_WISP_VOLUME");
+        if (volume)
+            setVolume(volume);
         lookAway();
         return;
     }

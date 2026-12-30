@@ -517,6 +517,56 @@ static void collectLater(void) {
 
 // Compare each offer with the actual confirmation and the rate afterward.
 // The household starts with introductions only, then acquires every share.
+// The same twenty-three purchases, but two collection habits. Count
+// travel ticks, not rests or time at the counter. Reload between desks.
+static void tenDays(Save start, int daily) {
+    start.inn = READ_SALE | MET_HETTIE | SAW_INN | OWN_INN | (MENDED * ((1u << REPAIRS) - 1)) |
+                INN_OPENED | HIRED_BRAM | HIRED_FIG;
+    start.innLarder = 3 * DAY_TICKS;
+    assert(valid(&start) && !start.gold && innGuests(&start) == 8 && innWages(&start) == 4);
+    for (int often = 0; often < 2; ++often) {
+        Save p = start;
+        int earned = 0, missed = 0, inn = 0, wages = 0, suppersSold = 0;
+        int held[BUSINESSES] = {0};
+        for (int day = 0; day < 10; ++day) {
+            int dinner = day < 3 ? 8 : 0;
+            int net = 16 + dinner - 4;
+            assert(coinsEachDay(&p) == daily + net);
+            inn += net;
+            wages += 4;
+            suppersSold += dinner;
+            earned += daily + net;
+            resume(&t, p);
+            for (int i = 0; i < DAY_TICKS; ++i)
+                serveCustomers(&t, true);
+            p = safeProfile(&t);
+            assert(valid(&p) && p.innLarder == (day < 3 ? (2 - day) * DAY_TICKS : 0));
+            for (int k = 0; k < BUSINESSES; ++k) {
+                Business b = business(&p, k);
+                held[k] += k == INN_TRADE ? net : b.rate;
+                if (held[k] > b.most) {
+                    missed += held[k] - b.most;
+                    held[k] = b.most;
+                }
+                assert(*balance(&p, k) == held[k] * DAY_TICKS && b.waiting == held[k]);
+                if (!often && day < 9)
+                    continue;
+                resume(&t, p);
+                openJar(k);
+                tap(A);
+                assert(t.p.gold == p.gold + held[k] && !*balance(&t.p, k));
+                held[k] = 0;
+                p = safeProfile(&t);
+                assert(valid(&p));
+            }
+        }
+        assert(earned == p.gold + missed && (often ? !missed : missed > 0));
+        printf("PASS ten travel days, collect %s. Net quoted %d, collected %d, missed %d. "
+               "Inn gross %d incl %d suppers, wages %d, net %d before supplies\n",
+               often ? "daily" : "once", earned, p.gold, missed, inn + wages, suppersSold, wages, inn);
+    }
+}
+
 static void offers(void) {
     Save p = shopper();
     p.amber = amberHousehold();
@@ -562,6 +612,8 @@ static void offers(void) {
                 } else {
                     assert(!t.p.gold && changed.steps == level + 1 && changed.rate == b.rate + b.more);
                     assert(payback(&b) * b.more >= b.cost && (payback(&b) - 1) * b.more < b.cost);
+                    printf("Stake %d step %d costs %d adds %d payback %d travel days\n",
+                           k, level + 1, b.cost, b.more, payback(&b));
                     daily += b.more;
                     costs += b.cost;
                     ++offers;
@@ -576,6 +628,7 @@ static void offers(void) {
         assert(!b.cost && !b.more && !b.next);
     }
     assert(offers == TRADES_OPEN * SHOP_PARTS + RUNS && coinsEachDay(&p) == daily);
+    tenDays(p, daily);
     // One travel day of customers. No bonus from a reload followed by a
     // long idle. Having a full purse leaves all the takings in place.
     p.gold = MAX_COINS;

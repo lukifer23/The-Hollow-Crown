@@ -2,6 +2,10 @@
 
 The current disk format is **29**. A player slot has two generations. There are three independent player slots and a fourth pair for settings. Use the [whole data directory](../TEKKO.md#launcher-and-updates) for recovery. On Linux the default comes from SDL_GetPrefPath with Dawnforge and HollowCrown. Keep tests in new disposable folders.
 
+## The ink on a ticket
+
+Keep 0x2000c3 unknown. Optional 0x2000c4 holds up to 2,160 travel ticks in 12 bits. [Writer and reader](../../src/platform/save.c) · [ownership](../../src/game/trove.c) · [travel](../../src/game/freight.c). A positive payment sets the counter. Only travel reduces it. No ticket means no wet stamp. Zero takes no space and is also the older default. Never infer a past payment. See [earlier readers, retry and rollback](../archive/releases/1.94.md#qualification).
+
 ## Jobs and unpaid prizes
 
 [Format 29](../../src/platform/save.c) still omits zero. Tag 0x2000bf pairs a one-based repair with its area, only while owned and unfinished. Keep 0x2000be and 0x2000c0 for unknown fields. Two seven-bit remainders at 0x2000c1 and 0x2000c2 are bounded by the first catches actually recorded and by membership or presidency. Fathom can hold up to 104 coins and Burdock 65. They start empty on older saves. No second record of past awards.

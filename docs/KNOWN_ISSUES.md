@@ -4,6 +4,10 @@
 
 [Severity and release decisions](roadmap/forging.md#release-decisions) apply now. Fix destructive or blocking defects immediately. Keep unresolved player reports separate from related automated fixes.
 
+## Tunes away from home
+
+[1.94 sound review](archive/releases/1.94.md#a-tune-at-the-crossing). The standard routes miss six tunes. Hide-and-seek has no request for its own score. Combat can cut off special music on five optional routes. Check the music box after the encounter, all three difficulties and interruption in X.a. Listening to the desktop samples leaves speaker balance and human warning recognition open.
+
 ## Responding to a warning
 
 [V.e/f](roadmap/forging.md#mastery-meaning-prosperity-and-durability). [The flag](gallery/under-the-arch.md) covers an approaching shot after the attacker finishes. Several threats on the same edge share a flag. Check whether a player turning away can spot the danger and still decide how to respond, including with sound off. [A tightly timed parry](archive/releases/1.93.md#adventure) is a strong option on the recorded route. Compare ordinary play before drawing conclusions about difficulty.
@@ -67,7 +71,7 @@ These are development corrections. Keep the field reports above open for an inde
 * **Two requests for one person.** Ivi could start a dragon lesson instead of hearing the traveler's news. [Test both orders](../tests/kinds.c). Give the cloak, step lesson or lamp its own reply. Keep the lamp available after other visits. Back and Stories pressed together now follow Back.
 * **Losing the purchase price or a find.** A full purse could swallow part of a sale. A chest could move on without giving the traveler everything. [Exercise the exchange](../tests/money.c) at both limits. A conversation award deliberately pays only the coins that fit. Watch whether the changed amount and the [growth page](guide/skills.md#how-you-grow) are understood.
 * **A bird across the lens.** [The approach to Reed](gallery/compass.md#four-places-to-get-your-bearings), the diving hood and the perch by the flag have matched captures. Check other angles during real play. A clear frame alone gives no guarantee about the crossing.
-* **Late saves.** The [second handheld](archive/releases/1.62.md#handhelds) paused at the directory sync on Footlights and file sync on Detour. The [Bellwater save](archive/releases/1.70.5.md#handhelds) took 136 ms, including 131 ms of file sync. Keep measuring separately from cold arrival and ordinary play.
+* **Late saves.** [1.94](PERFORMANCE.md#comparable-baselines) saw a 225 ms play frame on the original and a 182 ms transition on the second. Recheck Adventure at frame 854 in X.a. Keep file and directory sync. The [second handheld](archive/releases/1.62.md#handhelds) paused at the directory sync on Footlights and file sync on Detour. The [Bellwater save](archive/releases/1.70.5.md#handhelds) took 136 ms, including 131 ms of file sync. Keep measuring separately from cold arrival and ordinary play.
 
 ## Confirmed in earlier builds
 

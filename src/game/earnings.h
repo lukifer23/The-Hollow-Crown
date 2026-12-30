@@ -20,6 +20,9 @@ int fishPrize(int kind);
 void setAside(Game *g, unsigned *held, int coins);
 int collectPrize(Game *g, unsigned *held);
 
+// Only between a defeated foe's last hit and the end of its reward.
+void payListCoin(Game *g);
+
 // Non-blocking rewards. A full purse never holds up a story.
 void coinNotice(Game *g, int coins, const char *what);
 // Amounts actually received. A full purse contributes no coins.

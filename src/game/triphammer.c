@@ -57,7 +57,7 @@ static const char *const calls[] = {
     "Sasha heard the catch.",
     "Step clear or catch with L.",
 };
-static void cue(Game *g, int line, int sound) {
+static void cue(Game *g, int line, SoundCue sound) {
     RailFight *r = &g->furnace.ram;
     r->cue = line;
     r->fade = 68;
@@ -177,7 +177,7 @@ static void fault(Game *g, bool steam) {
     r->heat = steam ? 100 : r->heat / 2;
     r->beat = 0;
     stage(r, RAM_REST, 97);
-    cue(g, steam ? BOILED : RAM_KNOCKED, BOOM);
+    cue(g, steam ? BOILED : RAM_KNOCKED, HURT);
     if (--r->lives <= 0)
         g->furnace.mode = RAM_LOST;
 }
@@ -207,7 +207,7 @@ static void fall(Game *g) {
         cue(g, SAVED_BY_ROOT, RUSTLE);
     } else {
         r->heat += 47;
-        cue(g, r->beat + 1 < ramBeats(r) ? ANOTHER_ARM : FREE_PIN, BOOM);
+        cue(g, r->beat + 1 < ramBeats(r) ? ANOTHER_ARM : FREE_PIN, WEIGHT);
     }
     if (r->beat + 1 < ramBeats(r))
         stage(r, RAM_REBOUND, 19);

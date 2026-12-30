@@ -217,7 +217,7 @@ Press **A** at the desk. **L1** and **R1** turn the page.
 
 **The inn can't lose money.** If a day comes out badly it comes out at nothing. The till fills while you're out on the road and stops when it's full. It waits for you, and so does everybody else. Nobody minds if you're away for a week.
 
-You don't need a wagon or a shop for any of this. The inn earns by itself. See [Money](business.md#money) for everything you own on one page.
+You don't need a wagon or a shop for any of this. The inn earns by itself. See [Money](../TRAVELERS_GUIDE.md#money) for everything you own on one page.
 
 Your inn has a blue house on the Bellwater map. Once people work there, the notice board sometimes has jobs from Bram, Fig or Hettie.
 

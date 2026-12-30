@@ -16,7 +16,7 @@ The owner approved this on 24 December 2026. Each release is finished, tested an
 
 * [x] **1.02 · Tied together.** [The story pass](../validation/21-103.md#102--tied-together), and a clearer front page.
 * [x] **1.03 · A lighter valley.** [Brindlewick reached 50 frames a second](../validation/21-103.md#103--a-lighter-valley) on two real Tekkos, up from 44, to make room for everything below. The glass tracks lead somewhere.
-* [x] **1.04 · What happened next.** [Seventy-five people have news](../../guide/seasons.md#what-happened-next) after the ending, whichever ending it was, and there's a spare chair to sit in in every town.
+* [x] **1.04 · What happened next.** [Seventy-five people have news](../../TRAVELERS_GUIDE.md#what-happened-next) after the ending, whichever ending it was, and there's a spare chair to sit in in every town.
 * [x] **1.05 · The book of everybody.** [87 people and friends have a page](../../guide/pastimes.md#the-book-of-everybody) in the bestiary, with a portrait, a clue to where they are and something learned by knowing them.
 * [x] **1.06 · Never lost.** ["What shall I do next?"](../../guide/starting.md#what-shall-i-do-next) in one press, somewhere to look up any place or person, lights along the path, and easier controls for small hands.
 * [x] **1.07 · In motion.** [Better movement](../validation/25-097.md#107--in-motion) for people, pets and creatures.
@@ -28,8 +28,8 @@ The owner approved this on 24 December 2026. Each release is finished, tested an
 
 * [x] **1.11 · Home sweet home.** [The Snug](../../guide/discovery.md#an-evening-in), behind the bookcase: a fire, armchairs, company, three games and a book of colors. And a tower.
 * [x] **1.12 · The second hunt book.** [Dot's own](../../guide/nightwardens.md#dots-hunt-book): four trails, four enchanted things to settle, four keepsakes and a song that sends trouble to sleep. Still never an animal.
-* [x] **1.13 · Loose threads.** [Mabel's bottom drawer](../../guide/seasons.md#the-bottom-drawer): eight things that people in the game have been missing all along, and eight journeys to take them home.
-* [x] **1.14 · Four seasons.** [A wheel that turns the year](../../guide/seasons.md#four-seasons), with snow, blossom and falling leaves, two things to do in each season, and gardens, fish and hares to match.
+* [x] **1.13 · Loose threads.** [Mabel's bottom drawer](../../TRAVELERS_GUIDE.md#the-bottom-drawer): eight things that people in the game have been missing all along, and eight journeys to take them home.
+* [x] **1.14 · Four seasons.** [A wheel that turns the year](../../TRAVELERS_GUIDE.md#four-seasons), with snow, blossom and falling leaves, two things to do in each season, and gardens, fish and hares to match.
 * [x] **1.15 · A song for everyone.** [A bandstand, eight tunes and six instruments](../../guide/visitors.md#a-song-for-everyone), with nothing you can get wrong, and a concert at the end.
 * [x] **1.16 · More open doors.** [Eight of them](../../guide/visitors.md#more-open-doors), in Windmere, Bellwater, Blackroot and Saltwake, with eight new people and a game in every one.
 * [x] **1.17 · Better together.** [Walks for two](../../guide/visitors.md#room-for-two), six good places to sit, nine tricks and a very small circus.

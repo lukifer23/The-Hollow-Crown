@@ -92,7 +92,7 @@ In Places press **A** for directions and a map, **X** to head straight out or **
 
 ![Four views of the Snug in different colors: a blue fire with lilac walls, a pink fire with green walls, and a wall full of finished pictures](../shots/home/snug.jpg)
 
-**Finding it.** Go into your [big room](business.md#four-new-friends) and look at the bookcase to the left of the fish tank. One book's red, and there's a scratch on the floor where something swings open. Pull it. The notice board and the needle know the way too.
+**Finding it.** Go into your [big room](../TRAVELERS_GUIDE.md#four-new-friends) and look at the bookcase to the left of the fish tank. One book's red, and there's a scratch on the floor where something swings open. Pull it. The notice board and the needle know the way too.
 
 | What | What it does |
 |---|---|

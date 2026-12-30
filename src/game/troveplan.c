@@ -57,7 +57,7 @@ const Oddity oddities[ODDITIES] = {
     [OLD_BISCUIT] = {"The Emergency Biscuit", "A bare white stone. If you squint, somebody has drawn on it in something that doesn't show. Tuck, in Hushwater, knows about light.",
                      "It's a picture of a cupboard, and there's a real one behind it. The Emergency Biscuit! When you're badly hurt, it mends you a little at a time."},
     [HALF_TICKET] = {"Half a Ferry Ticket", "WAIT HERE FOR THE FERRY, says the post. WALK ROUND ONCE TO KEEP WARM. The ferry stopped running before your gran was born.",
-                     "Half a Ferry Ticket! They're ever so sorry that it's late. They pay three coins for the trouble, every sunrise."},
+                     "Half a Ferry Ticket! Three coins at sunrise for the delay. Travel an hour by the town clock to earn the next three."},
     [BOTTLED_SNEEZE] = {"A Sneeze in a Bottle", "A cracked rock. It smells of pepper. Something in there is trying very hard not to go off. A bell maul would let it out.",
                         "A Sneeze in a Bottle! The big digger saved it for a special occasion. Your staff's sparks go off with more of a bang."},
     [POCKET_DARK] = {"A Pocketful of Dark", "A bare white stone. There's something on it that only shows in the right sort of light. Tuck could teach you the right sort.",

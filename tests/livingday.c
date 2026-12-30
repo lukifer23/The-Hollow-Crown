@@ -1,4 +1,5 @@
 #include "pilot.h"
+#include "standing.h"
 #include "roadtime.h"
 #include "roster.h"
 
@@ -249,6 +250,9 @@ static void walkItineraries(Game *state) {
                 continue;
             Neighbor *n = &state->folk[i];
             Site live = liveSite(state, id);
+            Point pos;
+            assert(residentAtSite(state, area, i, &pos));
+            assert(pos.x == live.x && pos.z == live.z);
             assert(live.x == n->at.x && live.z == n->at.z);
             if (area == FIELD && companyAt(&home, area, n->at.x, n->at.z, .38f)) {
                 fprintf(stderr, "Occupied seat on itinerary %d at %.2f %.2f, tick %d\n", id, n->at.x, n->at.z, tick);
@@ -332,8 +336,13 @@ static void rosterChecks(void) {
             for (int i = 0; i < RESIDENTS; ++i) {
                 int id = actorSite(i);
                 bool possible = couldBeIn(id, a);
-                if (liveSite(&test, id).area == a)
+                Site visible = liveSite(&test, id);
+                Point pos;
+                assert(residentAtSite(&test, a, i, &pos) == (visible.area == a));
+                if (visible.area == a) {
+                    assert(pos.x == visible.x && pos.z == visible.z);
                     assert(possible && (people & (1u << i)));
+                }
                 if (possible) {
                     assert(people && takeFirst(&people) == i);
                     ++n;

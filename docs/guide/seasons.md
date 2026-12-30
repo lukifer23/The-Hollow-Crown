@@ -1,6 +1,5 @@
 [Current page](../TRAVELERS_GUIDE.md) · [Contents](README.md) · [Previous](visitors.md) · [Next](pastimes.md)
 
-<!-- retained text begins -->
 ## Four Seasons
 
 **Nothing changes until you push the wheel, and nothing here is dangerous.** Look for "It's still summer" on the notice board. The wheel is on the green in Hearthvale, beside Izzy's weather station.
@@ -110,11 +109,11 @@ Every one of them helps a little for ever.
 | An Owl's Spare Ear | Blackroot, in the west | Arrows hit harder |
 | The Acorn That Said No | Bellbough, far in the north | Stamina comes back quicker |
 | The Emergency Biscuit | Owlhold, by the west wall | Mends you a bit at a time when you're badly hurt |
-| Half a Ferry Ticket | Saltwake, in the east | Three coins every sunrise |
+| Half a Ferry Ticket | Saltwake, in the east | Up to three coins at sunrise. Travel an hour by the town clock to dry the stamp before another payment. Leave room in your purse. |
 | A Sneeze in a Bottle | Emberfall, on the east side | The staff hits harder |
 | A Pocketful of Dark | Hushwater, in the southwest | Glow lasts longer |
 | The Wave That Stayed | The Glass Coast, in the south | Frost lasts longer |
-| The King's Shopping List | King's Rest, by the water | One more coin from everybody you beat |
+| The King's Shopping List | King's Rest, by the water | One extra coin when you win a fight. Look for it in the total. |
 
 </details>
 
@@ -215,6 +214,5 @@ You get the **Star-finder's cape**, and the four stars stay over Brindlewick for
 * There's a [waybell](starting.md#waybells) by the landing. Its name is Feather.
 * Sasha can come. She can do the doggy paddle in midair, and nobody has told her that it shouldn't work.
 
-<!-- retained text ends -->
 
 [Current page](../TRAVELERS_GUIDE.md) · [Contents](README.md) · [Previous](visitors.md) · [Next](pastimes.md)

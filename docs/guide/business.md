@@ -10,7 +10,6 @@ Take a friend along. In the rain at Greywater, keep an eye on [Sasha and the fro
 
 **Mitten foxes on the White Spine** stop to listen. Look for two black feet sticking up. [See the pounce](../gallery/barley.md#on-the-white-spine).
 
-<!-- retained text begins -->
 ## Money
 
 ![Eight businesses on one page: what each one makes, what's waiting, and what to do next](../shots/pot/money.png)
@@ -120,7 +119,7 @@ People put umbrellas up. Shy animals are braver in fog, because they can't be se
 
 ### The musical box
 
-There's one in the [Treasure Cellar](seasons.md#finders-keepers), behind the arches. It knows 56 tunes, but it only plays the ones you've heard, so go and hear some. Press **A** for the next. It plays all over your cottage. When you've been right round, it stops. Little dancers come out as you collect more.
+There's one in the [Treasure Cellar](seasons.md#finders-keepers), behind the arches. It plays the tunes you’ve heard on your travels. Press **A** for the next. It plays all over your cottage. When you've been right round, it stops. Little dancers come out as you collect more.
 
 ![A musical box in front of the arches](../shots/weather/box.jpg)
 
@@ -184,6 +183,5 @@ The grumblestones in the side yards stay cross. There's a sock box over there wi
 
 ![Ma at the tub, the heap, and no more heap](../shots/wild/supper.jpg)
 
-<!-- retained text ends -->
 
 [Current page](../TRAVELERS_GUIDE.md) · [Contents](README.md) · [Previous](pastimes.md) · [Next](doors.md)

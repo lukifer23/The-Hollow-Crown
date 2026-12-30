@@ -4,6 +4,7 @@
 #include "interface.h"
 #include "dungeon.h"
 #include "platform.h"
+#include "roadbook.h"
 #include "textflow.h"
 #include <assert.h>
 #include <stdarg.h>
@@ -177,7 +178,8 @@ static void waitingCoins(const Game *g) {
 }
 
 int main(int argc, char **argv) {
-    assert(argc == 4);
+    assert(argc == 4 || (argc == 5 && !strcmp(argv[4], "--pcm")));
+    bool record = argc == 5;
     FILE *fp = fopen(argv[1], "r");
     assert(fp && !chdir(argv[2]) && storage("."));
     calibration();
@@ -185,10 +187,18 @@ int main(int argc, char **argv) {
     world();
     Game g;
     init(&g);
+    // Use the ordinary PCM writer and order of operations. No display,
+    // device callback or wall clock is involved in this recording.
+    if (record)
+        assert(audioInit("journey.pcm"));
     unsigned visits[BUTTON_PAGE + 1] = {0}, withInk[BUTTON_PAGE + 1] = {0};
     Cmd c;
     while (readCommand(fp, &c)) {
+        int from = g.page, coins = g.p.gold;
         step(&g, c);
+        if (record)
+            sound(&g);
+        hearAndCount(&g, tick + 1, from, coins);
         if (g.save)
             finishSave(&g);
         ++tick;
@@ -209,6 +219,8 @@ int main(int argc, char **argv) {
         withInk[page] += count > 0;
     }
     assert(feof(fp) && !ferror(fp) && !fclose(fp) && tick > 0 && tick % 2 == 0);
+    if (record)
+        assert(audioClose());
     if (!verifyRun(&g, journey)) {
         fprintf(stderr, "Incomplete journey %s\n", journey);
         return 2;
@@ -216,6 +228,7 @@ int main(int argc, char **argv) {
     for (int i = 0; i <= BUTTON_PAGE; ++i)
         if (visits[i])
             printf("PAGE %d %u %u\n", i, visits[i], withInk[i]);
+    closeRoadbook();
     printf("END %d %d %d\n", tick, PLAY, BUTTON_PAGE);
     if (errors)
         fprintf(stderr, "%d label issues in %s\n", errors, journey);

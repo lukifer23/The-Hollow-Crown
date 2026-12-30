@@ -156,6 +156,48 @@ void topsyWalk(void) {
     assert(valid(&kept) && writeSave(g.slot, &kept) && load(g.slot, &back) == SLOT_READY && back.topsy == g.p.topsy);
     puts("PASS supper from the end to the start, a lantern that wasn't one, and the eighth star");
 }
+static void fightChandelier(int mode, int hp) {
+    Save p = rock(HAD_THE_LOT, TOPSIDE, 0, 5.4f);
+    p.hp = hp;
+    p.tea = 3;
+    resume(&g, p);
+    g.opt.mode = mode;
+    int darks = 0, wasDark = 0, paid = 0;
+    for (int n = 0; n < 24000 && g.enemy[CHANDELIER_FOE].hp > 0; n++) {
+        Enemy *e = g.enemy + CHANDELIER_FOE;
+        int wick = -1;
+        float near = 1e9f;
+        for (int k = BALL_FOES; k < CHANDELIER_FOE; k++) {
+            float d = dist(g.enemy[k].x - g.p.x, g.enemy[k].z - g.p.z);
+            if (g.enemy[k].hp > 0 && d < near)
+                near = d, wick = k;
+        }
+        darks += g.topsy.dark && !wasDark;
+        wasDark = g.topsy.dark;
+        paid |= g.topsy.paid;
+        assert(!solid(TOPSIDE, g.p.x, g.p.z, .3f) && (!g.topsy.dark || !candlesLit(&g)));
+        if (g.page != PLAY)
+            press(B);
+        else if (g.p.hp < 55 && g.p.tea)
+            drinkTea();
+        else if (e->wind && e->wind < 10 && g.energy > 20 && dist(e->x - g.p.x, e->z - g.p.z) < 5)
+            headFor(g.p.x - (e->x - g.p.x), g.p.z - (e->z - g.p.z), .1f, B);
+        else if (wick >= 0)
+            headFor(g.enemy[wick].x, g.enemy[wick].z, 1.3f, n % 6 == 0 ? X : 0);
+        else
+            headFor(e->x, e->z, 1.9f, n % 6 == 0 ? X : 0);
+        if (g.p.area != TOPSIDE)
+            break;
+    }
+    fprintf(stderr, "     mode %d, entry %d, the Chandelier has %d left, traveler %d, %d cups, dark %d times\n", mode, hp, g.enemy[CHANDELIER_FOE].hp, g.p.hp, g.p.tea, darks);
+    assert(g.p.topsy & BEAT_CHANDELIER && darks && paid == (1 << WICKS) - 1 && valid(&g.p) && research(&g.p, LEAF_CHANDELIER) == FIELD_NOTE);
+    for (int n = BALL_FOES; n < BALL_END; n++)
+        assert(g.enemy[n].hp <= 0);
+    pauseSteps(GONE_DARK * 2); // And they stay out
+    assert(!candlesLit(&g));
+    assert(hp == 100 || g.p.tea < 3);
+}
+
 void topsyChecks(void) {
     // The bits come in the right order, or not at all
     for (unsigned k = 0; k <= TOPSY_BITS; k++) {
@@ -247,47 +289,11 @@ void topsyChecks(void) {
             strike(&g, CHANDELIER_FOE, BOW, 60);
             assert(g.enemy[CHANDELIER_FOE].hp == hp);
         }
-    // The whole fight, on your own two feet, in the ordinary mode
-    p = rock(HAD_THE_LOT, TOPSIDE, 0, 5.4f);
-    p.tea = 3;
-    resume(&g, p);
-    g.opt.mode = 1;
-    int darks = 0, wasDark = 0, paid = 0;
-    for (int n = 0; n < 24000 && g.enemy[CHANDELIER_FOE].hp > 0; n++) {
-        Enemy *e = g.enemy + CHANDELIER_FOE;
-        int wick = -1;
-        float near = 1e9f;
-        for (int k = BALL_FOES; k < CHANDELIER_FOE; k++) {
-            float d = dist(g.enemy[k].x - g.p.x, g.enemy[k].z - g.p.z);
-            if (g.enemy[k].hp > 0 && d < near)
-                near = d, wick = k;
-        }
-        darks += g.topsy.dark && !wasDark;
-        wasDark = g.topsy.dark;
-        paid |= g.topsy.paid;
-        assert(!solid(TOPSIDE, g.p.x, g.p.z, .3f) && (!g.topsy.dark || !candlesLit(&g)));
-        if (g.page != PLAY)
-            press(B);
-        else if (g.p.hp < 55 && g.p.tea) {
-            int cups = g.p.tea;
-            assert(quickItem(&g.p) == SUN_TEA);
-            press(DOWN);
-            assert(g.p.tea == cups - 1);
-        } else if (e->wind && e->wind < 10 && g.energy > 20 && dist(e->x - g.p.x, e->z - g.p.z) < 5)
-            headFor(g.p.x - (e->x - g.p.x), g.p.z - (e->z - g.p.z), .1f, B);
-        else if (wick >= 0)
-            headFor(g.enemy[wick].x, g.enemy[wick].z, 1.3f, n % 6 == 0 ? X : 0);
-        else
-            headFor(e->x, e->z, 1.9f, n % 6 == 0 ? X : 0);
-        if (g.p.area != TOPSIDE)
-            break;
-    }
-    fprintf(stderr, "     the Chandelier has %d left, traveler %d, %d cups, dark %d times\n", g.enemy[CHANDELIER_FOE].hp, g.p.hp, g.p.tea, darks);
-    assert(g.p.topsy & BEAT_CHANDELIER && darks && paid == (1 << WICKS) - 1 && valid(&g.p) && research(&g.p, LEAF_CHANDELIER) == FIELD_NOTE);
-    for (int n = BALL_FOES; n < BALL_END; n++)
-        assert(g.enemy[n].hp <= 0);
-    pauseSteps(GONE_DARK * 2); // And they stay out
-    assert(!candlesLit(&g));
+    // Keep the original Adventure fight. Repeat the whole room from
+    // below the quick-use threshold on each difficulty.
+    fightChandelier(1, 100);
+    for (int mode = 0; mode < 3; ++mode)
+        fightChandelier(mode, 54);
     // Either way it's the same Chandelier, and the same box, once
     for (int way = 0; way < 2; way++) {
         resume(&g, rock(HAD_THE_LOT | SAW_CHANDELIER | (way ? BEAT_CHANDELIER : DANCED), TOPSIDE, 0, 5.4f));

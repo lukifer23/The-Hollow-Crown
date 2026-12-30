@@ -1,4 +1,5 @@
 #include "sight.h"
+#include "standing.h"
 #include "compass.h"
 #include "room.h"
 #include <assert.h>
@@ -1999,12 +2000,29 @@ Point bandStool(int k) {
 bool onStage(const Game *g, int id) {
     return g->band.concert && g->p.area == FIELD && (id == KEEPER || id == INNKEEPER || id == SMITH || id == SHEPHERD);
 }
-static Point dailyPosition(const Game *g, int id) {
+static Point dailyPosition(const Game *g, int id, int k) {
     if (onStage(g, id))
         return bandStool(id == KEEPER ? 0 : id == INNKEEPER ? 1 : id == SMITH ? 2 : 3);
-    int k = actorIndex(id);
-    assert(k >= 0);
+    assert(k >= 0 && k < RESIDENTS && actorSite(k) == id);
     return g->folk[k].station ? g->folk[k].at : (Point){sites[id].x, sites[id].z};
+}
+bool residentAtSite(const Game *g, int area, int index, Point *at) {
+    int site = actorSite(index);
+    if (!couldBeIn(site, area))
+        return false;
+    // Schedules and the concert change coordinates within the same area.
+    // A visitor such as Iris can change area too. Ask for her full site.
+    if (g && keepsHours(site)) {
+        if (sites[site].area != area)
+            return false;
+        *at = dailyPosition(g, site, index);
+        return true;
+    }
+    Site actor = liveSite(g, site);
+    if (actor.area != area)
+        return false;
+    *at = (Point){actor.x, actor.z};
+    return true;
 }
 // Never cache a moving position or a decision about who can talk. Distant
 // residents can change shift while the traveler stands still. Leave less
@@ -2012,7 +2030,7 @@ static Point dailyPosition(const Game *g, int id) {
 bool mayReachSite(const Game *g, int id) {
     Point at;
     if (keepsHours(id))
-        at = dailyPosition(g, id);
+        at = dailyPosition(g, id, actorIndex(id));
     else if (movesAbout(id))
         return true;
     else
@@ -2036,7 +2054,7 @@ static Site siteNow(const Game *g, int id) {
         return roostSite(&g->p, id, sites[id]);
     if (g && keepsHours(id)) {
         Site s = sites[id];
-        Point at = dailyPosition(g, id);
+        Point at = dailyPosition(g, id, actorIndex(id));
         s.x = at.x, s.z = at.z;
         return s;
     }

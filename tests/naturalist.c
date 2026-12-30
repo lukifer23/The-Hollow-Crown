@@ -39,7 +39,7 @@ static void study(int k, const char *wild, const char *drawing, const char *book
     int heard = 0;
     for (int i = 0; i < 123; i++) {
         cmd((Cmd){0});
-        if (g.sound == GOOSE_CALL + (k - IVI_PAGES))
+        if ((int)g.sound == GOOSE_CALL + (k - IVI_PAGES))
             heard++;
         if (i == 74)
             mark(answer);

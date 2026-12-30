@@ -12,9 +12,9 @@ The owner asked for these on 23 December 2026. The order is a proposal. What's t
 * [x] **A bigger cottage.** Paid improvements that change how it looks. [0.97](../../guide/doors.md#room-to-grow) has a porch, a loft, a sunroom, paint, lamps, flowers and a weathervane.
 * [x] **Somebody to share it with.** [0.98](../../guide/visitors.md#room-for-two) has three newcomers, nine funny favors and a party on the green. The player picks "get married" or "best friends", and it works the same either way. Everybody in it is a grown-up. The owner has approved the best friend choice.
 * [x] **Garden, hunting and prospecting.** Each one is a skill with things to learn, find and make. [0.99](../../guide/doors.md#muddy-knees) has a club for them. The hunting is following footprints, and nobody gets hurt.
-* [x] **A livelier wild.** [0.994](../../guide/business.md#wild-neighbors). More kinds of animals and more of them, and more hostile creatures and people in the places that suit them. Danger stays behind its signs.
-* [x] **Things to find.** [0.995](../../guide/seasons.md#finders-keepers). Weapons, unique items and collections worth hunting for.
-* [x] **Music and weather.** [0.996](../../guide/business.md#whatever-the-weather). More tunes, and weather that changes how a place looks and sounds.
+* [x] **A livelier wild.** [0.994](../../TRAVELERS_GUIDE.md#wild-neighbors). More kinds of animals and more of them, and more hostile creatures and people in the places that suit them. Danger stays behind its signs.
+* [x] **Things to find.** [0.995](../../TRAVELERS_GUIDE.md#finders-keepers). Weapons, unique items and collections worth hunting for.
+* [x] **Music and weather.** [0.996](../../TRAVELERS_GUIDE.md#whatever-the-weather). More tunes, and weather that changes how a place looks and sounds.
 * [ ] **More to look at.** Buildings, bosses and interiors, alongside all of the above.
 
 Several recent stories end the same way: somebody was given a job long ago, nobody came back, and the traveler lets them rest. 0.89 gave four of them different reasons. The Undertow wants the Warden's job, the Colossus will not stop, the Big Copper is vain and the bad winter cannot be reasoned with. Keep the established facts, both endings and every reward already earned.

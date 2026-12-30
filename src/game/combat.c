@@ -89,6 +89,8 @@ static int lands(const Game *g, int n, int amount) {
     amount = (amount * share[g->opt.mode] + 10) / 20;
     return amount ? amount : 1;
 }
+static void victory(Game *g, int n);
+
 void strike(Game *g, int n, int id, int amount) {
     Enemy *e = g->enemy + n;
     const Encounter *foe = encounters + n;
@@ -182,8 +184,6 @@ void strike(Game *g, int n, int id, int amount) {
     if (e->hp > 0)
         return;
     tally(&g->p, LEDGER_FOES, 1);
-    if (treasured(&g->p, ROYAL_LIST) && g->p.gold < MAX_COINS)
-        g->p.gold++;
     e->wind = e->wave = e->drive = 0;
     e->fading = STILL_TICKS;
     float dx = e->x - g->p.x, dz = e->z - g->p.z;
@@ -196,6 +196,13 @@ void strike(Game *g, int n, int id, int amount) {
             break;
         }
     }
+    g->receipt.listCoin = treasured(&g->p, ROYAL_LIST);
+    victory(g, n);
+    payListCoin(g); // Foes without a cash reward still count.
+}
+
+static void victory(Game *g, int n) {
+    const Encounter *foe = encounters + n;
     if (n >= BOLT && n <= ROOK) {
         g->sound = CHIME;
         return;
@@ -290,7 +297,9 @@ void strike(Game *g, int n, int id, int amount) {
     int xp = p->xp;
     gainExperience(p, foe->xp);
     xp = p->xp - xp;
-    int reward = gainCoins(p, foe->coins);
+    int gold = p->gold;
+    giveCoins(g, foe->coins);
+    int reward = p->gold - gold;
     char line[72];
     snprintf(line, sizeof line, "%s stilled", foe->name);
     appendEarnings(line, sizeof line, xp, reward);

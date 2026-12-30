@@ -15,7 +15,7 @@ enum {
     SPARE_EAR,    // Arrows hit harder
     ACORN_NO,     // Stamina comes back quicker
     OLD_BISCUIT,  // Mends you a little when you're badly hurt
-    HALF_TICKET,  // Three coins at sunrise
+    HALF_TICKET,  // Three at sunrise once the stamp dries
     BOTTLED_SNEEZE, // The staff hits harder
     POCKET_DARK,  // Glow lasts longer
     STAYED_WAVE,  // Frost lasts longer

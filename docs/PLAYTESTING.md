@@ -66,6 +66,10 @@ Try one invitation on a normal walk. Leave room for a more interesting idea.
 
 For a report, keep the build, broad starting point, first attempt, specific obstacle, help offered and whether they chose to move on. Separate curiosity from confusion. Track reproduction, related findings, correction, regression, device check and voluntary retest separately in [open reports](KNOWN_ISSUES.md#open-travel-reports). Leave unidentified cases open.
 
+## Crossing the meadow
+
+With permission, listen as somebody walks between two familiar places. Try “What can you hear through the grass?” Let them choose the volume. If they return to a fight without sound, can they tell which way a shot is coming from? At home try “What does that ticket do?” Leave time for a guess and a trip outside. Keep observations anonymous. No recordings.
+
 ## The last spark
 
 After a volunteer has found the Crypt, let them turn away from a wisp if they want to. Try “Where do you think that came from?” or “What can you do when you’re out of breath?” Give them time to try again. They can play with the sound off. Keep surprise, a missed signal and a hard dodge separate. [What the game shows](gallery/under-the-arch.md) can help explain a report after the session.

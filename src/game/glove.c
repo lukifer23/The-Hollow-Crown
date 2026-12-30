@@ -30,7 +30,7 @@ enum GloveCue {
     FROST_STEP
 };
 
-static void tell(Game *g, int line, int sound) {
+static void tell(Game *g, int line, SoundCue sound) {
     RailFight *r = &g->palace.rail;
     r->cue = line;
     r->fade = 57;
@@ -274,7 +274,7 @@ static void gloveFalls(Game *g) {
              : near && r->steam ? BRACE_EARLY
              : near             ? OVER_GAUGE
                                 : MISSED_VALVE,
-             BOOM);
+             HURT);
         if (--r->lives == 0)
             w->mode = GLOVE_LOST;
         return;
@@ -324,7 +324,7 @@ static void defend(Game *g, Cmd c) {
         if (r->heat >= HOT_GLOVE) {
             r->heat = HOT_GLOVE;
             r->steam = 51;
-            tell(g, ARM_HOT, BOOM);
+            tell(g, ARM_HOT, SWEEP);
         }
     } else if (r->heat > 0)
         r->heat = r->heat > 3 ? r->heat - 3 : 0;

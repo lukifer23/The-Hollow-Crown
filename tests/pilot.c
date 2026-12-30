@@ -377,6 +377,15 @@ void cmd(Cmd c) {
     finishSave(&g);
     assert(g.save == 0);
 }
+// Quick use is Down even when the traveler has more than one weapon.
+// Without the cup check a full-health test can silently skip this branch.
+void drinkTea(void) {
+    int cups = g.p.tea;
+    assert(g.page == PLAY && cups && quickItem(&g.p) == SUN_TEA);
+    press(DOWN);
+    assert(g.p.tea == cups - 1);
+}
+
 void press(int b) {
     cmd((Cmd){.held = b, .hit = b});
     cmd((Cmd){0});

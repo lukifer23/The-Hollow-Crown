@@ -186,6 +186,37 @@ void umWalk(bool neighbor) {
     assert(valid(&kept) && writeSave(g.slot, &kept) && load(g.slot, &back) == SLOT_READY && back.um == g.p.um);
     puts("PASS four pairs, a very big cupboard, and the star who went first");
 }
+static void fightBunny(int mode, int hp) {
+    Save p = tongue(ALL_OF_IT, BACK_CUPBOARD, 0, 5.4f);
+    p.hp = hp;
+    p.tea = 3;
+    resume(&g, p);
+    g.opt.mode = mode;
+    int hides = 0, wasUnder = 0, pops = 0;
+    for (int n = 0; n < 24000 && g.enemy[BUNNY_FOE].hp > 0; n++) {
+        Enemy *e = g.enemy + BUNNY_FOE;
+        hides += g.um.under && !wasUnder;
+        pops += !g.um.under && wasUnder;
+        wasUnder = g.um.under;
+        assert(!solid(BACK_CUPBOARD, g.p.x, g.p.z, .3f) && !(g.um.under && e->wind));
+        if (g.page != PLAY)
+            press(B);
+        else if (g.p.hp < 55 && g.p.tea)
+            drinkTea();
+        else if (e->wind && e->wind < 10 && g.energy > 20 && dist(e->x - g.p.x, e->z - g.p.z) < 5)
+            headFor(g.p.x - (e->x - g.p.x), g.p.z - (e->z - g.p.z), .1f, B);
+        else
+            headFor(e->x, e->z, 1.9f, n % 6 == 0 ? X : 0);
+        if (g.p.area != BACK_CUPBOARD)
+            break;
+    }
+    fprintf(stderr, "     mode %d, entry %d, the Dust Bunny has %d left, traveler %d, %d cups, hid %d times and popped out %d\n", mode, hp, g.enemy[BUNNY_FOE].hp, g.p.hp, g.p.tea, hides, pops);
+    assert(g.p.um & BEAT_BUNNY && hides > 1 && pops > 1 && valid(&g.p) && research(&g.p, LEAF_BUNNY) == FIELD_NOTE);
+    for (int n = DUST_FOES; n < DUST_END; n++)
+        assert(g.enemy[n].hp <= 0);
+    assert(hp == 100 || g.p.tea < 3);
+}
+
 void umChecks(void) {
     // The bits come in the right order, or not at all
     for (unsigned k = 0; k <= UM_BITS; k++) {
@@ -293,33 +324,11 @@ void umChecks(void) {
             strike(&g, BUNNY_FOE, BOW, 60);
             assert(g.enemy[BUNNY_FOE].hp == hp && g.um.under);
         }
-    // The whole fight, on your own two feet, in the ordinary mode
-    p = tongue(ALL_OF_IT, BACK_CUPBOARD, 0, 5.4f);
-    p.tea = 3;
-    resume(&g, p);
-    g.opt.mode = 1;
-    int hides = 0, wasUnder = 0, pops = 0;
-    for (int n = 0; n < 24000 && g.enemy[BUNNY_FOE].hp > 0; n++) {
-        Enemy *e = g.enemy + BUNNY_FOE;
-        hides += g.um.under && !wasUnder;
-        pops += !g.um.under && wasUnder;
-        wasUnder = g.um.under;
-        assert(!solid(BACK_CUPBOARD, g.p.x, g.p.z, .3f) && !(g.um.under && e->wind));
-        if (g.page != PLAY)
-            press(B);
-        else if (g.p.hp < 55 && g.p.tea)
-            press(R);
-        else if (e->wind && e->wind < 10 && g.energy > 20 && dist(e->x - g.p.x, e->z - g.p.z) < 5)
-            headFor(g.p.x - (e->x - g.p.x), g.p.z - (e->z - g.p.z), .1f, B);
-        else
-            headFor(e->x, e->z, 1.9f, n % 6 == 0 ? X : 0);
-        if (g.p.area != BACK_CUPBOARD)
-            break;
-    }
-    fprintf(stderr, "     the Dust Bunny has %d left, traveler %d, %d cups, hid %d times and popped out %d\n", g.enemy[BUNNY_FOE].hp, g.p.hp, g.p.tea, hides, pops);
-    assert(g.p.um & BEAT_BUNNY && hides > 1 && pops > 1 && valid(&g.p) && research(&g.p, LEAF_BUNNY) == FIELD_NOTE);
-    for (int n = DUST_FOES; n < DUST_END; n++)
-        assert(g.enemy[n].hp <= 0);
+    // Keep the original Adventure fight. Repeat the whole room from
+    // below the quick-use threshold on each difficulty.
+    fightBunny(1, 100);
+    for (int mode = 0; mode < 3; ++mode)
+        fightBunny(mode, 54);
     // Either way it's the same rabbit, and the same tin, once
     for (int way = 0; way < 2; way++) {
         resume(&g, tongue(ALL_OF_IT | SAW_BUNNY | (way ? BEAT_BUNNY : NAMED_BUNNY), BACK_CUPBOARD, 0, 5.4f));

@@ -28,7 +28,7 @@ There's a striped tent just outside Brindlewick's south gate, and somebody in it
 * **Your first red ribbon** comes with cloud melon seeds.
 * **A red ribbon from all six judges** gets you grumpy sprouts.
 * **Three red ribbons in one day** is Best in Show. That's 20 more coins and a silver cup.
-* Your best ribbons and first two cups go on the mantelpiece in your [big room](business.md#four-new-friends).
+* Your best ribbons and first two cups go on the mantelpiece in your [big room](../TRAVELERS_GUIDE.md#four-new-friends).
 
 The two new plants go in Burdock's beds, and each has a secret like the others. Six red ribbons finish the notice on the board.
 
@@ -59,7 +59,7 @@ There are twenty kinds of fish now, and somebody who's been waiting forty years 
 
 **Some only come when it suits them.** One wants rain, one wants snow, and one likes the evening. The book says when, and how many days until the right weather. Press **A** on a page and the needle takes you there. **L1 / R1** turns to the other ten.
 
-**Nobody eats these.** The three old kinds still go in your pack for supper. Every new one goes to live in your [big room](business.md#four-new-friends), in a tank with a castle. The first of each kind earns 10 XP and 4 coins, and you can always go back for a longer one.
+**Nobody eats these.** The three old kinds still go in your pack for supper. Every new one goes to live in your [big room](../TRAVELERS_GUIDE.md#four-new-friends), in a tank with a castle. The first of each kind earns 10 XP and 4 coins, and you can always go back for a longer one.
 
 * **Ten kinds:** Fathom gives you a patient float. The fish come sooner.
 * **All twenty:** a golden rod with a wider gold band.

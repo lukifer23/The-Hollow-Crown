@@ -285,6 +285,7 @@ void reachByGuide(int site);
 void checkDirections(const Game *here);
 void cmd(Cmd input);
 void press(int button);
+void drinkTea(void);
 void fight(int a);
 void mark(const char *name);
 void markProtection(const char *name, int area, bool wounded);

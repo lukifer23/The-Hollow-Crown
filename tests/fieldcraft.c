@@ -1,5 +1,6 @@
 #include "charge.h"
 #include "fieldcraft.h"
+#include <string.h>
 
 static void meeting(Game *t, int n) {
     const Encounter *e = encounters + n;
@@ -405,7 +406,96 @@ static void landTheCut(void) {
     puts("PASS a paid, light and free roll and a missed cut at all four costs");
 }
 
+// A gift stays on its stand. Compare each one to the same traveler,
+// with and without a matching field style and its shorter spell.
+static void giftsOnTheRoad(void) {
+    int n = ROAD_HOUND;
+    Game t;
+    for (int shortCast = 0; shortCast < 2; ++shortCast) {
+        int glow = 0, chill = 0;
+        for (int bits = 0; bits < 4; ++bits) {
+            meeting(&t, n);
+            unsigned gifts = ((bits & 1) ? 1u << STAYED_WAVE : 0) | ((bits & 2) ? 1u << POCKET_DARK : 0);
+            t.p.oddities = gifts;
+            if (shortCast)
+                fitted(&t, GLASS_WALKER);
+            frostSpell(&t);
+            if (!bits)
+                chill = t.enemy[n].chill;
+            assert(chill > 0 && t.enemy[n].chill == chill + ((bits & 1) ? 60 : 0));
+            assert(t.mana == 100 - frostCost(&t.p));
+
+            meeting(&t, n);
+            t.p.oddities = gifts;
+            if (shortCast) {
+                fitted(&t, LANTERN_KEEPER);
+                t.p.school |= BRIEF_GLOW;
+            }
+            glowSpell(&t);
+            if (!bits)
+                glow = t.fight.glow;
+            int extra = GLOW_TICKS / 3 / (shortCast ? 2 : 1);
+            assert(glow > 0 && t.fight.glow == glow + ((bits & 2) ? extra : 0));
+        }
+    }
+    // The parade pays no cash itself. Its one extra coin may not
+    // follow us into the next transaction, even with a full purse.
+    for (int spare = 0; spare < 3; ++spare) {
+        t = (Game){.page = PLAY, .p = {.area = TRAINING, .hp = 100, .gold = MAX_COINS - spare,
+                                       .oddities = 1u << ROYAL_LIST}};
+        t.enemy[BOLT].hp = 1;
+        strike(&t, BOLT, SWORD, 10);
+        assert(t.enemy[BOLT].hp <= 0 && t.p.gold == MAX_COINS - spare + !!spare && !t.receipt.listCoin);
+        t.p.gold = 3;
+        giveCoins(&t, 1);
+        assert(t.p.gold == 4);
+    }
+    puts("PASS an extra second of Frost, longer light under either lens and a coin at the parade");
+}
+
+static void listAndPurse(void) {
+    static const struct { int foe, coins; } trips[] = {
+        {ROAD_HOUND, 8}, {CRYPT_FOES, 2}, {UNDERTOW, 40},
+    };
+    int misses = 0;
+    for (int k = 0; k < COUNT(trips); ++k) {
+        int n = trips[k].foe;
+        for (int list = 0; list < 2; ++list) {
+            int prize = trips[k].coins + list;
+            int space[] = {0, 1, prize - 1, prize, MAX_COINS};
+            for (int i = 0; i < COUNT(space); ++i) {
+                Game t;
+                meeting(&t, n);
+                if (list)
+                    t.p.oddities |= 1u << ROYAL_LIST;
+                t.p.gold = MAX_COINS - space[i];
+                int before = t.p.gold;
+                t.enemy[n].hp = 1;
+                strike(&t, n, SWORD, 100);
+                int paid = prize < space[i] ? prize : space[i];
+                assert(t.enemy[n].hp <= 0 && t.p.gold == before + paid && t.notice);
+                char part[24];
+                snprintf(part, sizeof part, "+%d coin", paid);
+                if (paid ? !strstr(t.msg, part) : strstr(t.msg, "coin") != NULL) {
+                    fprintf(stderr, "Purse grew by %d. Message: %s\n", paid, t.msg);
+                    ++misses;
+                }
+                strike(&t, n, SWORD, 100);
+                assert(t.p.gold == before + paid);
+                assert(!t.receipt.listCoin);
+                t.p.gold = 0;
+                giveCoins(&t, 5);
+                assert(t.p.gold == 5);
+            }
+        }
+    }
+    assert(!misses);
+    puts("PASS King's Shopping List and purse agree on road, sentinel and Undertow");
+}
+
 void fieldcraftChecks(void) {
+    listAndPurse();
+    giftsOnTheRoad();
     landTheCut();
     pairedStyles();
     roadAndCrypt(ROAD_HOUND);

@@ -78,9 +78,19 @@ int gainCoins(Save *p, int amount) {
     return paid;
 }
 
+// The King's Shopping List adds one coin per defeat, even if there is
+// no bounty. Pay it inside the same before/after interval as any bounty.
+void payListCoin(Game *g) {
+    if (g->receipt.listCoin) {
+        g->receipt.listCoin = false;
+        gainCoins(&g->p, 1);
+    }
+}
+
 // Keep a gift from holding up its story. Sales and finds check for room
 // before transferring anything and never enter this path.
 void giveCoins(Game *g, int coins) {
+    payListCoin(g);
     int paid = gainCoins(&g->p, coins);
     if (paid < coins)
         g->receipt.purseFull = true;

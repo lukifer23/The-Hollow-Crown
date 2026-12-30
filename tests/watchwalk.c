@@ -147,7 +147,9 @@ static void foundry(void) {
     press(A);
     press(RIGHT);
     press(RIGHT);
-    press(A);
+    cmd((Cmd){.held = A, .hit = A});
+    assert(g.sound == BELL_DROP);
+    cmd((Cmd){0});
     assert(!g.palace.result && !(g.p.watchfire & BELL_KEPT));
     press(LEFT);
     press(A);

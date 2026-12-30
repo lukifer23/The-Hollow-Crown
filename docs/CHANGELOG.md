@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.94 · The Artist’s Final Pass** | [A tune at the crossing](archive/releases/1.94.md) · Steadier music between regions, distinct sounds at the forge, clearer keepsakes and a ferry ticket with ink that needs time to dry. [Listen and look](gallery/crossing.md) |
 | **1.93 · The Artist’s Final Pass** | [Under the arch](gallery/under-the-arch.md) · Spot a spark behind you, know when you can roll, trust your roots and pull yourself along a rope. [Six preparations](archive/releases/1.93.md#six-ways-through-the-crypt) |
 | **1.92 · The Artist’s Final Pass** | [A traveler comes back](gallery/growth.md) · Grow six skills, cook by the road, tell three travelers apart and see a different side of Veska and Malka. [Release](archive/releases/1.92.md) |
 | **1.91 · The Traveler’s Compass** | [A way back in](gallery/wayback.md) · Find the door, read the six lessons, find both prize keepers and look for more news after the ending. [Checks and measurements](archive/releases/1.91.md) |

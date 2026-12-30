@@ -4,6 +4,7 @@
 #include "mixer.h"
 #include "sails.h"
 #include <assert.h>
+#include <string.h>
 #include <stdlib.h>
 #include <time.h>
 
@@ -112,6 +113,128 @@ static void twoMills(void) {
     assert(listenTo(&g).mill > .25f && listenTo(&g).water > .2f);
     puts("PASS the dry windmill, eight strokes, lift phase, distance, pause, mute and the water mill");
 }
+// Test the time heard at a border. The live game can call mixGame several
+// times between audio callbacks, or update the scene only once for a block.
+static void borderSongs(void) {
+    enum { WAIT = MIX_HZ * 5 / 2 };
+    static Game field;
+    field = (Game){.opt = {.music = 10, .volume = 10, .effects = 10},
+                   .page = PLAY, .p = {.hp = 100}};
+    static Game far, third;
+    far = field;
+    far.p.x = 96;
+    assert(listenTo(&far).theme == M_WILD);
+    int16_t a[2048], b[2048];
+    Mixer once, repeated;
+    const int tunes[] = {M_FIELDS, M_FALLING, M_BLOSSOM};
+    const int seasons[] = {SUMMER, AUTUMN, SPRING};
+    for (int season = 0; season < 3; ++season) {
+        field.p.year = YEAR_TURNS | (seasons[season] << YEAR_NOW);
+        mixInit(&once);
+        mixGame(&once, &field);
+        mixFrames(&once, a, 512);
+        assert(once.playing == tunes[season]);
+        repeated = once;
+        mixGame(&once, &far);
+        // One scene change versus a burst of commands and irregular refresh.
+        for (int n = 0; n < 211; n++)
+            mixGame(&repeated, &far);
+        for (int n = 0; n < WAIT - 1;) {
+            int chunk = n % 2 ? 512 : 367;
+            if (n + chunk >= WAIT)
+                chunk = WAIT - n - 1;
+            mixGame(&repeated, &far);
+            mixFrames(&once, a, chunk);
+            mixFrames(&repeated, b, chunk);
+            assert(once.playing == tunes[season] && repeated.playing == once.playing);
+            assert(!memcmp(a, b, chunk * sizeof *a));
+            n += chunk;
+        }
+        // Pull the last old sample and 511 new ones in one callback.
+        mixFrames(&once, a, 512);
+        mixFrames(&repeated, b, 1);
+        mixFrames(&repeated, b + 1, 511);
+        assert(once.playing == M_WILD && repeated.playing == M_WILD);
+        assert(once.position == 511 && repeated.position == 511);
+        assert(!memcmp(a, b, 512 * sizeof *a));
+        for (int i = 0; i < 40; ++i) {
+            mixGame(&once, i & 1 ? &field : &far);
+            mixFrames(&once, a, 2048);
+            assert(once.playing == M_WILD);
+        }
+        third = field;
+        third.p.z = SOUTH_EDGE - 1;
+        assert(listenTo(&third).theme == M_SALT);
+        mixGame(&once, &third);
+        for (int i = 0; i < 27; i++)
+            mixFrames(&once, a, 2048);
+        assert(once.playing == M_SALT && once.position == 27 * 2048 - WAIT);
+
+        mixGame(&once, &field);
+        mixFrames(&once, a, 512);
+        assert(once.playing == M_SALT);
+        field.fight.conflict = 1;
+        mixGame(&once, &field);
+        mixFrames(&once, a, 1);
+        assert(once.playing == M_CHASE && once.position == 1);
+        field.fight.conflict = 0;
+        mixGame(&once, &field);
+        mixFrames(&once, a, 1);
+        assert(once.playing == tunes[season] && once.position == 1);
+    }
+    puts("PASS 2.5 s country crossing in three seasons, interrupted, chained, adjacent callbacks and immediate danger");
+}
+
+// Trigger each effect with a fresh, audible mix. Compare with exactly
+// the same atmosphere so background sound cannot satisfy the test.
+static void hearEachEffect(void) {
+    Game g = {.page = PLAY, .opt = {.volume = 10, .effects = 10},
+              .p = {.area = FIELD, .x = sites[SMITH].x, .z = sites[SMITH].z}};
+    int16_t line[4096], background[4096];
+    for (int id = UI; id <= BAND_NOTE; ++id) {
+        mixInit(&a);
+        mixInit(&b);
+        g.sound = 0;
+        mixGame(&a, &g);
+        g.sound = id;
+        mixGame(&b, &g);
+        bool voice = false;
+        for (int j = MUSIC_VOICES; j < VOICES; j++)
+            voice |= b.voices[j].left && b.voices[j].gain > 0;
+        mixFrames(&a, background, COUNT(line));
+        mixFrames(&b, line, COUNT(line));
+        int peak = 0;
+        for (int i = 0; i < COUNT(line); ++i) {
+            int v = abs(line[i] - background[i]);
+            if (v > peak)
+                peak = v;
+        }
+        if (!voice || peak < 64)
+            fprintf(stderr, "No distinct effect for %d (peak %d)\n", id, peak);
+        assert(voice && peak >= 64 && !b.limited);
+    }
+    printf("PASS %d individual effects against their quiet controls\n", BAND_NOTE);
+
+    g.sound = FOOT;
+    g.moving = 1;
+    g.stride = 1;
+    mixInit(&a);
+    mixGame(&a, &g);
+    const Voice *shoe = &a.voices[MUSIC_VOICES], *turf = shoe + 1;
+    assert(a.steps == 1 && shoe->gain > .05f && shoe->gain < .07f);
+    assert(turf->left == MIX_HZ / 7 && turf->gain > .04f && turf->gain < .05f);
+    g.moving = 0;
+    mixInit(&b);
+    mixGame(&b, &g);
+    const Voice *tap = &b.voices[MUSIC_VOICES + 1];
+    assert(tap->samples == turf->samples && tap->gain > .09f && tap->left > turf->left);
+    g.p.area = INN;
+    g.moving = 1;
+    mixInit(&b);
+    mixGame(&b, &g);
+    assert(tap->samples != turf->samples && tap->gain > .08f);
+}
+
 static void soundChecks(void) {
     Game g = {.opt = {.music = 10, .volume = 10, .effects = 10}, .page = PLAY, .p = {.hp = 100}};
     assert(listenTo(&g).theme == M_FIELDS);
@@ -748,7 +871,9 @@ int main(int argc, char **argv) {
     fadeChecks();
     ferrySounds();
     twoMills();
+    borderSongs();
     soundChecks();
+    hearEachEffect();
     FILE *track = NULL;
     if (argc == 2) {
         track = fopen(argv[1], "wb");

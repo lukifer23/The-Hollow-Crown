@@ -11,6 +11,14 @@ static void word(int site, const char *has, const char *frame) {
     if (g.page != TALK || !strstr(g.msg, has))
         fprintf(stderr, "Site %d, %s, page %d, says: %s\n", site, sites[site].name, g.page, g.msg);
     assert(g.page == TALK && g.dialog == site && strstr(g.msg, has));
+    if (site == ODD_PLACE + HALF_TICKET && treasured(&g.p, HALF_TICKET)) {
+        assert(strstr(g.msg, "Travel an hour"));
+        mark("inkAtDawn");
+    }
+    if (site == ODD_PLACE + ROYAL_LIST && treasured(&g.p, ROYAL_LIST)) {
+        assert(strstr(g.msg, "one coin more"));
+        mark("niceForOthers");
+    }
     if (frame)
         pauseSteps(24), mark(frame);
     press(A);
@@ -215,8 +223,6 @@ static void openProp(int k, const char *closed, const char *opened) {
 static void treasure(int k, const char *closed, const char *opened) {
     openProp(k, closed, opened);
     int gold = g.p.gold, had = treasuresFound(&g.p);
-    char name[24];
-    snprintf(name, sizeof name, "%.12s", strstr(oddities[k].found, "!") ? oddities[k].name : "");
     word(ODD_PLACE + k, k == LEFT_BOOT ? "Left Boot" : k == LAST_SUMMER ? "Last Summer" : "", NULL);
     assert(treasured(&g.p, k) && treasuresFound(&g.p) == had + 1 && g.p.gold == gold + 25);
 }
@@ -405,6 +411,18 @@ void fullHallWalk(void) {
     visit(ARM_ARCH + HOPSCOTCH);
     look(-2.5f, 12, .04f);
     mark("fourArches");
+    // Each label gives you back the benefit you read about on the road.
+    static const char *const clue[] = {
+        "dodge", "sun tea", "mana", "maul", "arrows", "stamina", "40 health", "sunrise",
+        "staff", "Glow", "Frost", "extra coin",
+    };
+    _Static_assert(COUNT(clue) == ODDITIES, "one label for every oddity");
+    int paid = g.p.gold;
+    for (int k = 0; k < ODDITIES; ++k) {
+        visit(PLINTH + k);
+        word(PLINTH + k, clue[k], k == ROYAL_LIST ? "shoppingList" : k == HALF_TICKET ? "ferryFare" : NULL);
+        assert(g.p.gold == paid && g.p.oddities == p.oddities);
+    }
     // The pack, and which of the pair
     press(SELECT);
     for (int i = 0; i < 9 && g.bookTab != PACK; i++)
@@ -692,14 +710,35 @@ static void gifts(void) {
     stand(p);
     float ease = dodgeEase(&t.p);
     int bow = damage(&t, BOW), staff = damage(&t, STAFF), maul = damage(&t, MAUL), sword = damage(&t, SWORD);
+    int tea = teaHealing(&t.p);
+    for (int k = 0; k < ODDITIES; ++k) {
+        t.p.oddities = 1u << k;
+        assert(teaHealing(&t.p) == tea + (k == LAST_SUMMER ? 10 : 0));
+        assert(damage(&t, BOW) == bow + (k == SPARE_EAR ? 2 : 0));
+        assert(damage(&t, STAFF) == staff + (k == BOTTLED_SNEEZE ? 2 : 0));
+        assert(damage(&t, MAUL) == maul + (k == PROUD_PEBBLE ? 3 : 0));
+        assert(damage(&t, SWORD) == sword);
+        assert(dodgeEase(&t.p) == (k == LEFT_BOOT ? .8f : 1));
+    }
     t.p.oddities = 0xfff;
     assert(dodgeEase(&t.p) < ease && damage(&t, BOW) > bow && damage(&t, STAFF) > staff && damage(&t, MAUL) > maul && damage(&t, SWORD) == sword);
     int gold = t.p.gold;
     troveMorning(&t.p);
     assert(t.p.gold == gold + 3);
-    t.p.gold = 9999;
-    troveMorning(&t.p);
-    assert(t.p.gold == 9999 && valid(&t.p));
+    assert(t.p.ferryWalk == FERRY_WALK);
+    for (int room = 0; room <= 3; ++room) {
+        t.p.ferryWalk = 0;
+        t.p.gold = MAX_COINS - room;
+        const char *label = troveVisit(&t, PLINTH + HALF_TICKET);
+        assert(strstr(label, room < 3 ? "as will fit" : "dry each stamp"));
+        troveMorning(&t.p);
+        assert(t.p.gold == MAX_COINS && valid(&t.p));
+        assert(t.p.ferryWalk == (room ? FERRY_WALK : 0));
+        assert(strstr(troveVisit(&t, PLINTH + HALF_TICKET), room ? "Wet ink" : "as will fit"));
+        t.p.gold -= 5;
+        troveMorning(&t.p);
+        assert(t.p.gold == MAX_COINS - (room ? 5 : 2));
+    }
     float mana[2], puff[2];
     int health[2];
     for (int k = 0; k < 2; k++) {

@@ -205,10 +205,19 @@ static void effect(Mixer *m, const Game *g) {
             fx(m, S_HOOF, key, .177f);
             fx(m, S_DRUM, 67 + alt, .074f);
         } else {
-            fx(m, S_STEP, key, .069f + g->stride * .037f);
+            // On a run the last two brushes of each grass sample were
+            // still sounding when the other foot came down. Keep one
+            // soft contact per foot. Leave the puzzle taps at full length.
+            bool grass = !timber && outside(p->area);
+            bool walking = grass && g->page == PLAY && g->moving;
+            float weight = clamp(g->stride, 0, 1.19f);
+            float step = walking ? .041f + weight * .025f : .069f + weight * .037f;
+            fx(m, S_STEP, key, step);
             if (timber)
                 fx(m, S_WOOD, key - 4, .088f);
-            else if (outside(p->area))
+            else if (walking)
+                cue(m, 1, S_TURF, key - 3, MIX_HZ / 7, .032f + weight * .013f);
+            else if (grass)
                 fx(m, S_TURF, key - 3, .094f);
             else
                 fx(m, S_TWIG, key, .079f);
@@ -517,7 +526,9 @@ static void effect(Mixer *m, const Game *g) {
 // before changing, or somebody walking up and down one would never get past the
 // first bar.
 static bool country(int theme) {
-    return theme == M_FIELDS || theme == M_WILD || theme == M_SALT || theme == M_RAIN || theme == M_SNOWDAY || theme == M_NIGHT || theme == M_ORCHARD || theme == M_FALLS || theme == M_PASS;
+    return theme == M_FIELDS || theme == M_BLOSSOM || theme == M_FALLING ||
+           theme == M_WILD || theme == M_SALT || theme == M_RAIN || theme == M_SNOWDAY ||
+           theme == M_NIGHT || theme == M_ORCHARD || theme == M_FALLS || theme == M_PASS;
 }
 // A dry pawl on the windmill. Bellwater already has a wet wheel.
 // Remember only the last tooth heard nearby. Entering, leaving and
@@ -539,13 +550,16 @@ static void windmillSound(Mixer *m, const Game *g) {
 }
 
 void mixGame(Mixer *m, const Game *g) {
-    int before = m->playing;
+    int prior = m->scene.theme;
     m->scene = listenTo(g);
-    if (before >= 0 && before != m->scene.theme && country(before) && country(m->scene.theme) && m->patience < 150) {
-        m->scene.theme = before;
-        m->patience++;
-    } else
-        m->patience = 0;
+    int song = m->scene.theme;
+    // Keep the current bar through a short excursion across a field boundary.
+    // A sound effect can call mixGame twice in one frame. Count audio samples
+    // instead. A third tune has to earn its own two and a half seconds.
+    if (song == m->playing || !country(m->playing) || !country(song))
+        m->crossingSamples = 0;
+    else if (song != prior)
+        m->crossingSamples = MIX_HZ * 5 / 2;
     // Trigger the pair of hooves from the articulated gait. Cadence follows
     // the measured distance travelled rather than a second timer.
     bool foot = g->hart.step >= PI;
@@ -720,12 +734,12 @@ static void blend(Mixer *m, int16_t *out, unsigned count) {
 static unsigned minimum(unsigned a, unsigned b) {
     return a < b ? a : b;
 }
-void mixFrames(Mixer *m, int16_t *out, unsigned frames) {
-    const Piece *p = pieces + m->scene.theme;
-    if (m->playing != m->scene.theme) {
+static void playSong(Mixer *m, int16_t *out, unsigned frames, int song) {
+    const Piece *p = pieces + song;
+    if (m->playing != song) {
         for (int i = 0; i < MUSIC_VOICES; i++)
             release(&m->voices[i], MIX_HZ / 3);
-        m->playing = m->scene.theme;
+        m->playing = song;
         m->position = m->event = 0;
     }
     while (frames) {
@@ -752,4 +766,16 @@ void mixFrames(Mixer *m, int16_t *out, unsigned frames) {
         m->gate -= count;
         out += count;
     }
+}
+
+void mixFrames(Mixer *m, int16_t *out, unsigned frames) {
+    if (m->crossingSamples) {
+        unsigned n = minimum(m->crossingSamples, frames);
+        playSong(m, out, n, m->playing);
+        m->crossingSamples -= n;
+        out += n;
+        frames -= n;
+    }
+    if (frames)
+        playSong(m, out, frames, m->scene.theme);
 }

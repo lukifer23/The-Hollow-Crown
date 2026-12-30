@@ -1,4 +1,5 @@
 #include "pilot.h"
+#include "standing.h"
 #include "room.h"
 #include <stdlib.h>
 #include <string.h>
@@ -151,6 +152,9 @@ void bandChecks(void) {
         if (onStage(&t, who)) { // The needle follows them, and so does anybody looking
             Site s = liveSite(&t, who);
             Point at = bandStool(k);
+            Point pos;
+            assert(residentAtSite(&t, FIELD, actorIndex(who), &pos));
+            assert(pos.x == s.x && pos.z == s.z);
             Game guest = t;
             guest.page = PLAY;
             followSpot(&guest, who);

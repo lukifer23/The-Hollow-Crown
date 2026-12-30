@@ -20,7 +20,8 @@ typedef struct {
     Voice voices[VOICES];
     float tail[2], delay[2][ECHO];
     unsigned echo, steps, tack, breath, signalNote, stolen[2], peakVoices, limited;
-    int playing, patience;
+    int playing;
+    unsigned crossingSamples;
     bool hoof;
     int axle, millTooth;
 } Mixer;

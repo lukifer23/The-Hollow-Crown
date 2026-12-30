@@ -180,6 +180,38 @@ void seaWalk(void) {
     assert(valid(&kept) && writeSave(g.slot, &kept) && load(g.slot, &back) == SLOT_READY && back.wave == g.p.wave);
     puts("PASS three gutters, five jellyfish, a mug of soup and the sixth star");
 }
+static void fightPlug(int mode, int hp) {
+    Save p = soggy(BEFORE_PLUG, HIGH_TIDE, 0, 0);
+    p.hp = hp;
+    p.tea = 3;
+    resume(&g, p);
+    g.opt.mode = mode;
+    for (int n = 0; n < 24000 && g.enemy[PLUG_FOE].hp > 0; n++) {
+        Enemy *e = g.enemy + PLUG_FOE;
+        int bed = 0;
+        for (int i = 1; i < KELP_BEDS; i++)
+            if (!g.sea.kelp[i] && (g.sea.kelp[bed] || dist(kelpBeds[i].x - g.p.x, kelpBeds[i].z - g.p.z) < dist(kelpBeds[bed].x - g.p.x, kelpBeds[bed].z - g.p.z)))
+                bed = i;
+        if (g.page != PLAY)
+            press(B);
+        else if (g.p.hp < 55 && g.p.tea)
+            drinkTea();
+        else if (e->stun || (e->state == RECOVER && e->wait))
+            headFor(e->x, e->z, 1.9f, n % 6 == 0 ? X : 0);
+        else if (!g.sea.kelp[bed] && dist(e->x - kelpBeds[bed].x, e->z - kelpBeds[bed].z) < KELP_REACH - .2f && nearest(&g) == KELP_BED + bed)
+            press(A);
+        else
+            headFor(kelpBeds[bed].x, kelpBeds[bed].z - .8f, .4f, e->pulse && e->wind && e->wind < 12 ? Y : e->wind && e->wind < 10 && g.energy > 20 ? B : 0);
+        if (g.p.area != HIGH_TIDE)
+            break;
+    }
+    fprintf(stderr, "     mode %d, entry %d, the Plug has %d left, traveler %d, %d cups\n", mode, hp, g.enemy[PLUG_FOE].hp, g.p.hp, g.p.tea);
+    assert(g.p.wave & BEAT_PLUG && valid(&g.p) && research(&g.p, LEAF_PLUG) == FIELD_NOTE);
+    for (int n = SEA_FOES; n < SEA_END; n++)
+        assert(g.enemy[n].hp <= 0);
+    assert(hp == 100 || g.p.tea < 3);
+}
+
 void seaChecks(void) {
     { // Everywhere the tune's written down, it's the one that works
         static const char *const word[] = {"lowest", "low", "middle", "high"};
@@ -270,34 +302,11 @@ void seaChecks(void) {
     hp = e->hp;
     strike(&g, PLUG_FOE, SWORD, 12);
     assert(hp - e->hp > plain && plain > 0);
-    // The whole fight, on your own two feet, in the ordinary mode
-    p = soggy(BEFORE_PLUG, HIGH_TIDE, 0, 0);
-    p.tea = 3;
-    resume(&g, p);
-    g.opt.mode = 1;
-    for (int n = 0; n < 24000 && g.enemy[PLUG_FOE].hp > 0; n++) {
-        e = g.enemy + PLUG_FOE;
-        int bed = 0;
-        for (int i = 1; i < KELP_BEDS; i++)
-            if (!g.sea.kelp[i] && (g.sea.kelp[bed] || dist(kelpBeds[i].x - g.p.x, kelpBeds[i].z - g.p.z) < dist(kelpBeds[bed].x - g.p.x, kelpBeds[bed].z - g.p.z)))
-                bed = i;
-        if (g.page != PLAY)
-            press(B);
-        else if (g.p.hp < 55 && g.p.tea)
-            press(R);
-        else if (e->stun || (e->state == RECOVER && e->wait))
-            headFor(e->x, e->z, 1.9f, n % 6 == 0 ? X : 0);
-        else if (!g.sea.kelp[bed] && dist(e->x - kelpBeds[bed].x, e->z - kelpBeds[bed].z) < KELP_REACH - .2f && nearest(&g) == KELP_BED + bed)
-            press(A);
-        else
-            headFor(kelpBeds[bed].x, kelpBeds[bed].z - .8f, .4f, e->pulse && e->wind && e->wind < 12 ? Y : e->wind && e->wind < 10 && g.energy > 20 ? B : 0);
-        if (g.p.area != HIGH_TIDE)
-            break;
-    }
-    fprintf(stderr, "     the Plug has %d left, traveler %d, %d cups\n", g.enemy[PLUG_FOE].hp, g.p.hp, g.p.tea);
-    assert(g.p.wave & BEAT_PLUG && valid(&g.p) && research(&g.p, LEAF_PLUG) == FIELD_NOTE);
-    for (int n = SEA_FOES; n < SEA_END; n++)
-        assert(g.enemy[n].hp <= 0);
+    // Keep the original Adventure fight. Repeat the whole room from
+    // below the quick-use threshold on each difficulty.
+    fightPlug(1, 100);
+    for (int mode = 0; mode < 3; ++mode)
+        fightPlug(mode, 54);
     // Either way it's the same fish, and the same chest, once
     for (int way = 0; way < 2; way++) {
         resume(&g, soggy(BEFORE_PLUG | SAW_PLUG | (way ? BEAT_PLUG : FED_PLUG), HIGH_TIDE, 0, 0));

@@ -95,6 +95,7 @@ static void everyRail(void) {
         for (int i = 0; i < 1200 && onActionFloor(&t); i++)
             pushKey(&t, 0);
         assert(t.palace.mode == GLOVE_LOST && t.p.hp == 87 && !t.save);
+        assert(t.sound == HURT);
         pushKey(&t, A);
         assert(t.palace.rail.lives == 3 && !t.palace.rail.spoiled && !t.palace.rail.heat);
     }

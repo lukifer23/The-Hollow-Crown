@@ -119,8 +119,9 @@ static void differentFeet(void) {
     frames(&t, 10, LEFT);
     assert(r->x < heavyX);
     frames(&t, 10, RIGHT);
-    frames(&t, 70, L);
-    assert(!r->guard && r->steam);
+    for (int n = 0; n < 70 && !r->steam; ++n)
+        frames(&t, 1, L);
+    assert(!r->guard && r->steam && t.sound == SWEEP);
     t = challenge(false, SWORD, true);
     lastTicks(&t, 4);
     frames(&t, 4, B);

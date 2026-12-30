@@ -1,4 +1,5 @@
 #include "game.h"
+#include "earnings.h"
 
 const ArmTrail armTrails[ARMS] = {
     [BODKIN] = {"Bodkin",
@@ -108,6 +109,8 @@ int onShow(const Save *p) {
     return treasuresFound(p) + armsOwned(p) + smallOnes(p);
 }
 bool validTrove(const Save *p) {
+    if (p->ferryWalk > FERRY_WALK || (p->ferryWalk && !treasured(p, HALF_TICKET)))
+        return false;
     if (p->arms & ~(unsigned)ARMS_BITS || p->oddities & ~(unsigned)ODD_BITS || p->keeping & ~(unsigned)SET_BITS)
         return false;
     for (int k = 0; k < ARMS; k++)
@@ -282,19 +285,23 @@ static const char *arch(Game *g, int k) {
 }
 static const char *plinth(Game *g, int k) {
     static const char *const story[ODDITIES] = {
-        "Sir Nearly's Left Boot. It's facing the door. By tomorrow it'll have nearly got there.",
-        "A Jar of Last Summer. If you put your ear to it, there's a bee, a long way off, and somebody laughing.",
-        "The Fish Who Knew. You ask her what's for tea. She knows. You can tell that she knows.",
-        "A Pebble with Ambitions. It's asked for a flag on top and a small cloud.",
-        "An Owl's Spare Ear. You whisper hello into it. Somewhere in Blackroot, something says hello back.",
-        "The Acorn That Said No. Velvet gives it a drink of water every day, just in case. It says no.",
-        "The Emergency Biscuit. There are teeth marks. They're three hundred years old, and very small, and sorry.",
-        "Half a Ferry Ticket. It's punched for a window seat. You hope the other half is having a nice trip.",
-        "A Sneeze in a Bottle. DO NOT SHAKE. DO NOT TICKLE. Nobody has put a feather anywhere near it. Good.",
-        "A Pocketful of Dark. It's on black velvet, so you'll have to take the label's word for it.",
-        "The Wave That Stayed. It goes up. It goes down. It waves. That's three jokes, and it knows them all.",
-        "The King's Shopping List. Eggs. String. Candles, lots. And at the bottom, very small: something nice for the others."};
+        "Sir Nearly's Left Boot. It's facing the door. By tomorrow it'll have nearly got there. It saves you a bit of puff when you dodge.",
+        "A Jar of Last Summer. There's a bee, a long way off, and somebody laughing. Your sun tea heals ten more points.",
+        "The Fish Who Knew. She brings your mana back faster. You ask her what's for tea. She knows. You can tell that she knows.",
+        "A Pebble with Ambitions. Your maul hits harder. It's asked for a flag on top and a small cloud.",
+        "An Owl's Spare Ear. Your arrows hit harder. You whisper hello into it. Somewhere in Blackroot, something says hello back.",
+        "The Acorn That Said No. Your stamina comes back faster. Velvet offers it water every morning, just in case. It says no.",
+        "The Emergency Biscuit. It mends you below 40 health. The teeth marks are three hundred years old, very small and very sorry.",
+        "Half a Ferry Ticket. Three coins at sunrise. Travel an hour to dry each stamp. You hope the other half is having a nice trip.",
+        "A Sneeze in a Bottle. Your staff hits harder. DO NOT SHAKE. DO NOT TICKLE. Nobody's put a feather near it. Good.",
+        "A Pocketful of Dark. Your Glow lasts longer. It's on black velvet, so you'll have to take the label's word for it.",
+        "The Wave That Stayed. Your Frost lasts longer. It goes up. It goes down. It waves. That's three jokes, and it knows them all.",
+        "The King's Shopping List. One extra coin per foe you beat. Eggs. String. Candles, lots. At the foot, very small, something nice for the others."};
     g->sound = UI;
+    if (k == HALF_TICKET && treasured(&g->p, k) && !g->p.ferryWalk && !fitsPurse(&g->p, 3))
+        return "Half a Ferry Ticket. Mind your purse! At sunrise you only get as much of the three coins as will fit.";
+    if (k == HALF_TICKET && g->p.ferryWalk)
+        return "Wet ink on your ticket. Travel an hour by the town clock to dry a stamp. Then leave room for three coins at sunrise.";
     if (treasured(&g->p, k))
         return story[k];
     static char line[158];
@@ -472,8 +479,10 @@ float weaponReach(const Save *p, int id) {
     return holds(p, id) ? id == SWORD ? 3.6f : id == STAFF ? 9 : weapon(id)->reach : weapon(id)->reach;
 }
 void troveMorning(Save *p) {
-    if (treasured(p, HALF_TICKET))
-        gainCoins(p, 3);
+    // Existing ticket holders and new finders get the first sunrise.
+    // A full purse costs no stamp. A part payment fills the purse once.
+    if (!p->ferryWalk && treasured(p, HALF_TICKET) && gainCoins(p, 3))
+        p->ferryWalk = FERRY_WALK;
 }
 void troveTick(Game *g) {
     Save *p = &g->p;

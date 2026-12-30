@@ -331,7 +331,7 @@ typedef struct {
     int prior;
     int slip, reply, letGo; // Work page only. The reply is the job just paid.
 } QuestList;
-enum {
+typedef enum {
     UI = 1,
     BELL,
     STEEL,
@@ -402,7 +402,7 @@ enum {
     NIP_PORT,     // One whistle from the bow
     NIP_STARBOARD, // Two
     BAND_NOTE // Whichever one it is, on whatever you're holding. See band.h
-};
+} SoundCue;
 // These IDs are part of the persistent world format.
 enum {
     FIELD = 0,
@@ -1975,8 +1975,9 @@ typedef struct {
     Bout bout;
     Parade parade;
     float face, pitch, y, vy, walk, stride, energy, mana, dashX, dashZ;
-    int page, row, slot, target, dialog, oldRow, attack, cool, dodge, invul, shield, attackId,
-        sound, notice, saved, tick, moving, save, quit;
+    int page, row, slot, target, dialog, oldRow, attack, cool, dodge, invul, shield, attackId;
+    SoundCue sound;
+    int notice, saved, tick, moving, save, quit;
     int slotState[3], slotLevel[3], slotArea[3];
     Shelf shelf;
     Pen pen;
@@ -1991,7 +1992,7 @@ typedef struct {
     short endingFrom; // One-based Story so far row. Zero for the actual homecoming.
     int battery;
     // Shown only while the just-opened conversation owns the screen.
-    struct { int xp, coins; bool purseFull; } receipt;
+    struct { int xp, coins; bool purseFull, listCoin; } receipt;
     char msg[160], later[160]; // And one that's waiting for somebody to finish talking
 } Game;
 
@@ -4041,6 +4042,7 @@ void rideLine(Game *g, Cmd c);
 int markedPlace(const Save *p,int row);
 void guideCrossing(const Save *p, Point *to);
 enum { DAY_TICKS=51840, MINUTE_TICKS=36 };
+enum { FERRY_WALK = 60 * MINUTE_TICKS }; // One hour on a town clock
 enum { POSE_HOUR = 216000 };
 typedef struct {
     float sun, mist, cloud, rain, snow, wind;

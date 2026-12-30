@@ -20,6 +20,8 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.94 · The Artist’s Final Pass.** [Listen to the road](docs/gallery/crossing.md). Softer footsteps on grass, music that holds across a border and distinct sounds at the forge. Read the labels on your treasures when you’re back home.
+
 **1.93 · The Artist’s Final Pass.** A wisp can get the last word. [Watch a spark come in from behind](docs/gallery/under-the-arch.md), see six ways to meet the first blow and swim down to the actors’ stair. [Release checks](docs/archive/releases/1.93.md)
 
 **1.92 · The Artist’s Final Pass.** [A traveler comes back](docs/gallery/growth.md) with four flowers, one bottle and a very well-practiced stove. See what [each Sunmark](docs/guide/skills.md#growth) can do with practice. [Release checks](docs/archive/releases/1.92.md)

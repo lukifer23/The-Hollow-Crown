@@ -122,6 +122,10 @@ bool validFreight(const Save *p) {
 // taking a step. Idling, opening the book and loading can't renew that.
 void serveCustomers(Game *g, bool traveling) {
     Save *p = &g->p;
+    // Even without a business, a ticket can be earning its next stamp.
+    // Standing still, the ten-second grace and skipping to dawn do not count.
+    if (traveling && p->ferryWalk)
+        --p->ferryWalk;
     if (!inBusiness(p))
         return;
     if (traveling)

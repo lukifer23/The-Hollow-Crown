@@ -181,6 +181,58 @@ void playWalk(void) {
     assert(valid(&kept) && writeSave(g.slot, &kept) && load(g.slot, &back) == SLOT_READY && back.playtime == g.p.playtime);
     puts("PASS six small clouds in one line, a bell that wouldn't, and the seventh star");
 }
+static void fightHeadwind(int mode, int hp) {
+    Save p = yard(ALL_LINED_UP, LONG_HALLWAY, 0, 1);
+    p.hp = hp;
+    p.tea = 3;
+    resume(&g, p);
+    g.opt.mode = mode;
+    int puffed = 0, still = 0, aside = 0;
+    Point was = {0};
+    for (int n = 0; n < 24000 && g.enemy[HEADWIND_FOE].hp > 0; n++) {
+        Enemy *e = g.enemy + HEADWIND_FOE;
+        int desk = 0;
+        float near = 1e9f;
+        for (int i = 0; i < HALL_DESKS; i++) {
+            float d = dist(hallDesks[i].x - g.p.x, hallDesks[i].z - g.p.z);
+            if (d < near && hallDesks[i].z < e->z - 1)
+                near = d, desk = i;
+        }
+        float dx = hallDesks[desk].x - e->x, dz = hallDesks[desk].z - e->z, d = fmaxf(.1f, dist(dx, dz));
+        int dart = -1;
+        for (int k = HALL_FOES; k < HEADWIND_FOE; k++)
+            if (g.enemy[k].hp > 0 && !e->stun && !g.play.blowing && dist(g.enemy[k].x - g.p.x, g.enemy[k].z - g.p.z) < 3.4f)
+                dart = k;
+        puffed += e->stun == OUT_OF_PUFF - 1;
+        assert(!solid(LONG_HALLWAY, g.p.x, g.p.z, .3f));
+        still = dist(g.p.x - was.x, g.p.z - was.z) < .01f && e->stun && dist(e->x - g.p.x, e->z - g.p.z) > 3 ? still + 1 : 0;
+        was = (Point){g.p.x, g.p.z};
+        if (still > 8)
+            aside = 40, still = 0;
+        if (g.page != PLAY)
+            press(B);
+        else if (aside && aside--) // There's a desk in the way
+            headFor(g.p.x + (g.p.x > hallDesks[desk].x ? 3 : -3), g.p.z, .1f, 0);
+        else if (g.p.hp < 55 && g.p.tea)
+            drinkTea();
+        else if (dart >= 0)
+            headFor(g.enemy[dart].x, g.enemy[dart].z, 1.3f, n % 6 == 0 ? X : 0);
+        else if (e->stun && behindDesk(g.p.x, g.p.z, e->x, e->z)) // Round it, not through it
+            headFor(hallDesks[desk].x + (hallDesks[desk].x > 1 ? -1.9f : 1.9f), hallDesks[desk].z, .1f, 0);
+        else if (e->stun || (e->state == RECOVER && e->wait && !g.play.blowing))
+            headFor(e->x, e->z, 1.9f, n % 6 == 0 ? X : 0);
+        else
+            headFor(hallDesks[desk].x + 1.4f * dx / d, hallDesks[desk].z + 1.4f * dz / d, .3f, !g.play.blowing && e->wind && e->wind < 10 && g.energy > 20 ? B : 0);
+        if (g.p.area != LONG_HALLWAY)
+            break;
+    }
+    fprintf(stderr, "     mode %d, entry %d, the Headwind has %d left, traveler %d, %d cups, out of puff %d times\n", mode, hp, g.enemy[HEADWIND_FOE].hp, g.p.hp, g.p.tea, puffed);
+    assert(g.p.playtime & BEAT_HEADWIND && puffed && valid(&g.p) && research(&g.p, LEAF_HEADWIND) == FIELD_NOTE);
+    for (int n = HALL_FOES; n < HALL_END; n++)
+        assert(g.enemy[n].hp <= 0);
+    assert(hp == 100 || g.p.tea < 3);
+}
+
 void playChecks(void) {
     // The bits come in the right order, or not at all
     for (unsigned k = 0; k <= PLAYTIME_BITS; k++) {
@@ -289,54 +341,11 @@ void playChecks(void) {
         assert(behindDesk(hallDesks[i].x + 1.4f * dx / d, hallDesks[i].z + 1.4f * dz / d, ex, ez));
         assert(!behindDesk(hallDesks[i].x - 1.4f * dx / d, hallDesks[i].z - 1.4f * dz / d, ex, ez));
     }
-    // The whole fight, on your own two feet, in the ordinary mode
-    p = yard(ALL_LINED_UP, LONG_HALLWAY, 0, 1);
-    p.tea = 3;
-    resume(&g, p);
-    g.opt.mode = 1;
-    int puffed = 0, still = 0, aside = 0;
-    Point was = {0};
-    for (int n = 0; n < 24000 && g.enemy[HEADWIND_FOE].hp > 0; n++) {
-        Enemy *e = g.enemy + HEADWIND_FOE;
-        int desk = 0;
-        float near = 1e9f;
-        for (int i = 0; i < HALL_DESKS; i++) {
-            float d = dist(hallDesks[i].x - g.p.x, hallDesks[i].z - g.p.z);
-            if (d < near && hallDesks[i].z < e->z - 1)
-                near = d, desk = i;
-        }
-        float dx = hallDesks[desk].x - e->x, dz = hallDesks[desk].z - e->z, d = fmaxf(.1f, dist(dx, dz));
-        int dart = -1;
-        for (int k = HALL_FOES; k < HEADWIND_FOE; k++)
-            if (g.enemy[k].hp > 0 && !e->stun && !g.play.blowing && dist(g.enemy[k].x - g.p.x, g.enemy[k].z - g.p.z) < 3.4f)
-                dart = k;
-        puffed += e->stun == OUT_OF_PUFF - 1;
-        assert(!solid(LONG_HALLWAY, g.p.x, g.p.z, .3f));
-        still = dist(g.p.x - was.x, g.p.z - was.z) < .01f && e->stun && dist(e->x - g.p.x, e->z - g.p.z) > 3 ? still + 1 : 0;
-        was = (Point){g.p.x, g.p.z};
-        if (still > 8)
-            aside = 40, still = 0;
-        if (g.page != PLAY)
-            press(B);
-        else if (aside && aside--) // There's a desk in the way
-            headFor(g.p.x + (g.p.x > hallDesks[desk].x ? 3 : -3), g.p.z, .1f, 0);
-        else if (g.p.hp < 55 && g.p.tea)
-            press(R);
-        else if (dart >= 0)
-            headFor(g.enemy[dart].x, g.enemy[dart].z, 1.3f, n % 6 == 0 ? X : 0);
-        else if (e->stun && behindDesk(g.p.x, g.p.z, e->x, e->z)) // Round it, not through it
-            headFor(hallDesks[desk].x + (hallDesks[desk].x > 1 ? -1.9f : 1.9f), hallDesks[desk].z, .1f, 0);
-        else if (e->stun || (e->state == RECOVER && e->wait && !g.play.blowing))
-            headFor(e->x, e->z, 1.9f, n % 6 == 0 ? X : 0);
-        else
-            headFor(hallDesks[desk].x + 1.4f * dx / d, hallDesks[desk].z + 1.4f * dz / d, .3f, !g.play.blowing && e->wind && e->wind < 10 && g.energy > 20 ? B : 0);
-        if (g.p.area != LONG_HALLWAY)
-            break;
-    }
-    fprintf(stderr, "     the Headwind has %d left, traveler %d, %d cups, out of puff %d times\n", g.enemy[HEADWIND_FOE].hp, g.p.hp, g.p.tea, puffed);
-    assert(g.p.playtime & BEAT_HEADWIND && puffed && valid(&g.p) && research(&g.p, LEAF_HEADWIND) == FIELD_NOTE);
-    for (int n = HALL_FOES; n < HALL_END; n++)
-        assert(g.enemy[n].hp <= 0);
+    // Keep the original Adventure fight. Repeat the whole room from
+    // below the quick-use threshold on each difficulty.
+    fightHeadwind(1, 100);
+    for (int mode = 0; mode < 3; ++mode)
+        fightHeadwind(mode, 54);
     // Either way it's the same wind, and the same box, once
     for (int way = 0; way < 2; way++) {
         resume(&g, yard(ALL_LINED_UP | SAW_HEADWIND | (way ? BEAT_HEADWIND : SAID_SORRY), LONG_HALLWAY, 0, 1));

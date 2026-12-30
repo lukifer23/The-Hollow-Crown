@@ -162,7 +162,7 @@ static void threadChecks(void) {
                         assert(q.enemy[BOLT + i].hp == 100 - (t >= when ? amount : 0));
                         if (t == when)
                             assert(q.fight.lastTarget == BOLT + i &&
-                                   q.fight.lastForm == STARWEAVE && q.sound == THREAD_ONE + i);
+                                   q.fight.lastForm == STARWEAVE && (int)q.sound == THREAD_ONE + i);
                     }
                 }
                 assert(q.fight.action.stars.count == 3 && q.p.magic == (rankUp ? 40 : 21));

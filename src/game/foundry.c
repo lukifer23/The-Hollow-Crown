@@ -45,7 +45,7 @@ static void soundBell(Game *g, unsigned h) {
             bool match = l->turn == 2 - latch;
             l->turn = 0;
             l->message = match ? 4 : 3;
-            g->sound = match ? STEEL : BOOM;
+            g->sound = match ? STEEL : BELL_DROP;
             if (match)
                 w->result |= 1 << latch;
             if (w->result == 3) {

@@ -219,6 +219,41 @@ void skyfulWalk(void) {
     assert(valid(&kept) && writeSave(g.slot, &kept) && load(g.slot, &back) == SLOT_READY && back.skyful == g.p.skyful && back.us[0] == g.p.us[0] && back.us[1] == g.p.us[1]);
     puts("PASS five friends, ten numbers, one very good hiding place and a skyful");
 }
+static void fightShush(int mode, int hp) {
+    Save p = nine(IN_THE_DARK, DARK_BIT, 0, 6.4f);
+    p.hp = hp;
+    p.tea = 3;
+    resume(&g, p);
+    g.opt.mode = mode;
+    int lit = 0, was = 0;
+    for (int n = 0; n < 24000 && g.enemy[SHUSH_FOE].hp > 0; n++) {
+        Enemy *e = g.enemy + SHUSH_FOE;
+        lit += g.skyful.seen && !was;
+        was = g.skyful.seen;
+        int stone = 0;
+        for (int i = 1; i < STAR_STONES; i++)
+            if (g.skyful.rest[i] < g.skyful.rest[stone] || (g.skyful.rest[i] == g.skyful.rest[stone] && dist(g.p.x - starStones[i].x, g.p.z - starStones[i].z) < dist(g.p.x - starStones[stone].x, g.p.z - starStones[stone].z)))
+                stone = i;
+        if (g.page != PLAY)
+            press(B);
+        else if (g.p.hp < 55 && g.p.tea)
+            drinkTea();
+        else if (g.skyful.seen)
+            headFor(e->x, e->z, 1.9f, n % 6 == 0 ? X : 0);
+        else if (e->wind && e->wind < 10 && g.energy > 20 && dist(e->x - g.p.x, e->z - g.p.z) < 5)
+            headFor(g.p.x - (e->x - g.p.x), g.p.z - (e->z - g.p.z), .1f, B);
+        else
+            headFor(starStones[stone].x * .8f, starStones[stone].z - 1.7f, .3f, 0);
+        if (g.p.area != DARK_BIT)
+            break;
+    }
+    fprintf(stderr, "     mode %d, entry %d, the Shush has %d left, traveler %d, %d cups, lit up %d times\n", mode, hp, g.enemy[SHUSH_FOE].hp, g.p.hp, g.p.tea, lit);
+    assert(g.p.skyful & BEAT_SHUSH && lit > 1 && valid(&g.p) && research(&g.p, LEAF_SHUSH) == FIELD_NOTE);
+    for (int n = HUSH_FOES; n < SHUSH_END; n++)
+        assert(g.enemy[n].hp <= 0);
+    assert(hp == 100 || g.p.tea < 3);
+}
+
 void skyfulChecks(void) {
     // The bits come in the right order, or not at all
     for (unsigned k = 0; k <= SKYFUL_BITS; k++) {
@@ -364,37 +399,11 @@ void skyfulChecks(void) {
             strike(&g, SHUSH_FOE, BOW, 60);
             assert(g.enemy[SHUSH_FOE].hp == hp);
         }
-    // The whole fight, on your own two feet, in the ordinary mode. Go and stand by whichever stone's still got a light in it
-    p = nine(IN_THE_DARK, DARK_BIT, 0, 6.4f);
-    p.tea = 3;
-    resume(&g, p);
-    g.opt.mode = 1;
-    int lit = 0, was = 0;
-    for (int n = 0; n < 24000 && g.enemy[SHUSH_FOE].hp > 0; n++) {
-        Enemy *e = g.enemy + SHUSH_FOE;
-        lit += g.skyful.seen && !was;
-        was = g.skyful.seen;
-        int stone = 0;
-        for (int i = 1; i < STAR_STONES; i++)
-            if (g.skyful.rest[i] < g.skyful.rest[stone] || (g.skyful.rest[i] == g.skyful.rest[stone] && dist(g.p.x - starStones[i].x, g.p.z - starStones[i].z) < dist(g.p.x - starStones[stone].x, g.p.z - starStones[stone].z)))
-                stone = i;
-        if (g.page != PLAY)
-            press(B);
-        else if (g.p.hp < 55 && g.p.tea)
-            press(R);
-        else if (g.skyful.seen)
-            headFor(e->x, e->z, 1.9f, n % 6 == 0 ? X : 0);
-        else if (e->wind && e->wind < 10 && g.energy > 20 && dist(e->x - g.p.x, e->z - g.p.z) < 5)
-            headFor(g.p.x - (e->x - g.p.x), g.p.z - (e->z - g.p.z), .1f, B);
-        else
-            headFor(starStones[stone].x * .8f, starStones[stone].z - 1.7f, .3f, 0);
-        if (g.p.area != DARK_BIT)
-            break;
-    }
-    fprintf(stderr, "     the Shush has %d left, traveler %d, %d cups, lit up %d times\n", g.enemy[SHUSH_FOE].hp, g.p.hp, g.p.tea, lit);
-    assert(g.p.skyful & BEAT_SHUSH && lit > 1 && valid(&g.p) && research(&g.p, LEAF_SHUSH) == FIELD_NOTE);
-    for (int n = HUSH_FOES; n < SHUSH_END; n++)
-        assert(g.enemy[n].hp <= 0);
+    // Keep the original Adventure fight. Repeat the whole room from
+    // below the quick-use threshold on each difficulty.
+    fightShush(1, 100);
+    for (int mode = 0; mode < 3; ++mode)
+        fightShush(mode, 54);
     // Either way it's got a lot to say, and it's the same jar, once
     for (int way = 0; way < 2; way++) {
         resume(&g, nine(IN_THE_DARK | SAW_SHUSH | (way ? BEAT_SHUSH : TOLD_SHUSH), DARK_BIT, 0, 6.4f));

@@ -321,6 +321,7 @@ void furnaceChecks(void) {
     for (int i = 0; i < 1400 && rest.furnace.mode == RAM_RUN; i++)
         commandFire(&rest, 0);
     assert(rest.furnace.mode == RAM_LOST && rest.p.furnace == seed.p.furnace);
+    assert(rest.sound == HURT);
     commandFire(&rest, B);
     gauges(&rest, true);
     driftStops(&rest);

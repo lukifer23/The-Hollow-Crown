@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include "roster.h"
+#include "standing.h"
 #include "trailgrid.h"
 #include "footpaths.inc"
 
@@ -534,10 +535,10 @@ static void passResident(const Game *g, Point at, Point *aim, float *remaining) 
         int id = actorSite(i);
         if (id == g->guide.site)
             continue;
-        Site s = liveSite(g,id);
-        if (s.area != p->area || fabsf(s.x-at.x) >= near || fabsf(s.z-at.z) >= near)
+        Point pos;
+        if (!residentAtSite(g, p->area, i, &pos) ||
+            fabsf(pos.x-at.x) >= near || fabsf(pos.z-at.z) >= near)
             continue;
-        Point pos = {s.x,s.z};
         float d = gap(pos, at);
         if (d >= near || offTrack(at,*aim,pos) > space+.06f ||
             (pos.x-at.x)*(aim->x-at.x)+(pos.z-at.z)*(aim->z-at.z) <= 0)

@@ -78,7 +78,7 @@ static void shellSong(void) {
         for (int i = 0; i < 220; ++i) {
             cmd((Cmd){0});
             if (g.sound >= TONE_LOW && g.sound <= TONE_TOP) {
-                assert(heard < 6 && g.sound == melody[heard]);
+                assert(heard < 6 && (int)g.sound == melody[heard]);
                 ++heard;
             }
         }

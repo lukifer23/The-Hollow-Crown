@@ -19,7 +19,7 @@ void playPhrase(int verse) {
     for (int j = 0; j < 222 && g.recital.playback; ++j) {
         cmd((Cmd){0});
         if (g.sound >= TONE_LOW && g.sound <= TONE_TOP) {
-            assert(g.recital.flash && g.recital.key == g.sound - TONE_LOW);
+            assert(g.recital.flash && g.recital.key == (int)g.sound - TONE_LOW);
             ++played;
             if (verse == 0 && played == 2)
                 mark("listen");
@@ -180,6 +180,45 @@ void recitalChecks(void) {
     startRecital(&test);
     playChimes(&test, (Cmd){.hit = A});
     assert(!test.p.clock && !test.p.picked && !test.p.harvest);
+    // Waiting twice at the chimes cannot stand in for a day on the road.
+    test.p.oddities |= 1u << HALF_TICKET;
+    assert(valid(&test.p));
+    int before = test.p.gold;
+    for (int i = 0; i < 20; ++i) {
+        startRecital(&test);
+        playChimes(&test, (Cmd){.hit = A});
+        assert(test.page == PLAY && !test.p.clock && valid(&test.p));
+    }
+    printf("Twenty waits at the chimes gave %d coins\n", test.p.gold - before);
+    assert(test.p.gold == before + 3);
+    assert(test.p.ferryWalk == FERRY_WALK);
+    for (int n = 0; n < FERRY_WALK; ++n)
+        serveCustomers(&test, false);
+    assert(test.p.ferryWalk == FERRY_WALK);
+    for (int n = 1; n < FERRY_WALK; ++n)
+        serveCustomers(&test, true);
+    startRecital(&test);
+    playChimes(&test, (Cmd){.hit = A});
+    assert(test.p.ferryWalk == 1 && test.p.gold == before + 3);
+    Save back;
+    Save sample = safeProfile(&test);
+    assert(valid(&sample) && writeSave(2, &sample) && load(2, &back) == SLOT_READY);
+    assert(back.ferryWalk == 1 && back.gold == before + 3);
+    resume(&test, back);
+    serveCustomers(&test, true);
+    assert(!test.p.ferryWalk);
+    startRecital(&test);
+    playChimes(&test, (Cmd){.hit = A});
+    assert(test.p.gold == before + 6 && test.p.ferryWalk == FERRY_WALK);
+    for (unsigned k = FERRY_WALK; k > 0; k >>= 1) {
+        sample.ferryWalk = k;
+        assert(writeSave(2, &sample) && load(2, &back) == SLOT_READY && back.ferryWalk == k);
+    }
+    test.p.ferryWalk++;
+    assert(!valid(&test.p));
+    p.ferryWalk = 1;
+    assert(!valid(&p));
+    p.ferryWalk = 0;
     p.tales = PIPES;
     assert(!valid(&p));
     p.tales = SCORE;
