@@ -12,7 +12,7 @@
 
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.
-* **Devices** [Original](archive/releases/1.91.md#installed-on-the-original) launched 1.91 with live files unchanged. [Second](archive/releases/1.89.md#installed-on-the-second) and [third](archive/releases/1.89.md#installed-on-the-third) last verified installed at 1.89. The [second](archive/releases/1.90.md#handhelds) also ran isolated 1.90 journeys. Recheck identity, play status and banks first.
+* **Devices** [Original](archive/releases/1.91.md#installed-on-the-original) and [second](archive/releases/1.91.md#installed-on-the-second) launched 1.91 with live files unchanged. [Third](archive/releases/1.89.md#installed-on-the-third) last verified at 1.89. [Full second-unit journey](archive/releases/1.90.md#full-odyssey-on-the-second). Recheck identity, play status and banks first.
 
 [Compass through all five passes](roadmap/whole-road.md#the-travelers-compass) · [Who owns a direction](architecture/navigation.md) · [Five visual comparisons](gallery/quiet.md) · [After the Ashen review](roadmap/living-roads.md) · [Code map](ARCHITECTURE.md) · [Defects](KNOWN_ISSUES.md) · [Story](NARRATIVE.md) · [Players](PLAYTESTING.md) · [Earlier handoffs](archive/handoffs/README.md)
 

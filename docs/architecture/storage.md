@@ -119,6 +119,8 @@ Keep a whole course, its first award and its record together. The hot pot, clock
 
 ## Following one write
 
+[The complete 1.90 trip](../archive/releases/1.90.md#full-odyssey-on-the-second) has four double writes. Count individual revisions separately from presentations carrying a write. [Seven matched routes](../archive/releases/1.91.md#comparing-the-same-journeys) use the same production timing paths.
+
 [The frame loop](../../src/platform/main.c) accepts `--save-times requests.csv` with `--bench frames.csv --trace ...` for an isolated replay. Each request includes the two-tick frame number, simulation tick, trigger, page, area, generation, bytes, completion, eight measured stages, total save work and elapsed time from sampling the command to returning from swap. This last interval excludes time before the input sample and any later display scanout. It is not a measurement of human reaction or button-to-photon time.
 
 [The writer](../../src/platform/save.c) uses the calling thread. It marks completion only after syncing the directory. Ordinary play does no extra stage timing. [Join and check the two files](../../tools/save_report.py) with `python3 tools/save_report.py frames.csv requests.csv`. The script also accepts compressed files and the older diagnostic player's format. A missing or failed request invalidates the run.
