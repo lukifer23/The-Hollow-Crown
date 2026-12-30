@@ -4,7 +4,7 @@ Use [the device table](TEKKO.md#what-each-unit-ran) for provenance. These are sc
 
 ## Comparable baselines
 
-[1.90 on the second Tekko](archive/releases/1.90.md#full-odyssey-on-the-second) covers 394,485 presentations and 3,171 durable writes, with external memory samples. [Seven matching 1.91 journeys](archive/releases/1.91.md#comparing-the-same-journeys) and [repeated Lamp travel](archive/releases/1.90.md#two-more-lamp-runs) show shorter workloads. Measure the same actions before drawing conclusions about storage.
+[The 1.90 comparison](archive/releases/1.90.md#two-full-journeys) covers 394,485 presentations and 3,171 durable writes on each of two Tekkos, with external memory samples. [Seven matching 1.91 journeys](archive/releases/1.91.md#comparing-the-same-journeys) and [repeated Lamp travel](archive/releases/1.90.md#two-more-lamp-runs) show shorter workloads. Measure the same actions before drawing conclusions about storage.
 
 [1.89 on the second Tekko](archive/releases/1.89.md#handhelds). Four of 690 writes above 30 ms. Only 11 of 2,658 late play intervals included a save. [Matched repeats on the second and third](archive/releases/1.89.md#matched-card-writes) separate recurring route costs from intermittent card waits.
 
@@ -56,6 +56,7 @@ The two 1.33 rows and their [1.34 comparisons](archive/releases/1.34.md#matched-
 
 | Build, unit and trace | Play/s | Play p50 / p95 / p99 / max, ms | Peak KiB | Save frames | Save p50 / p95 / max, ms | Over 60 / over 100 |
 |---|---:|---|---:|---:|---|---|
+| [1.90 original, complete Odyssey](../benchmarks/tekko/1.90-original-odyssey-full-480.csv.gz) | 52.1 | 18.14 / 35.48 / 36.39 / 55.92 | 71,028 | [3,167](../benchmarks/tekko/1.90-original-odyssey-full-480-stages.csv.gz) | 13.04 / 17.29 / 47.77 | 0 / 0 |
 | [1.90 second, complete Odyssey](../benchmarks/tekko/1.90-second-odyssey-full-480.csv.gz) | 52.1 | 18.14 / 35.45 / 36.39 / 54.42 | 66,140 | [3,167](../benchmarks/tekko/1.90-second-odyssey-full-480-stages.csv.gz) | 12.61 / 15.10 / 45.40 | 0 / 0 |
 | [1.74 second, complete Odyssey](../benchmarks/tekko/1.74-second-odyssey-full-480.csv.gz) | 52.2 | 18.14 / 35.40 / 36.39 / 145.58 | 64,216 | [3,097](../benchmarks/tekko/1.74-second-odyssey-full-480-stages.csv.gz) | 12.56 / 15.08 / 128.97 | 1 / 1 |
 | [1.62 second, complete Odyssey](../benchmarks/tekko/1.62-second-odyssey-full-480.csv.gz) | 52.4 | 18.14 / 32.60 / 36.39 / 50.42 | 64,496 | [2,950](../benchmarks/tekko/1.62-second-odyssey-full-480-stages.csv.gz) | 12.51 / 14.73 / 40.53 | 0 / 0 |
