@@ -232,6 +232,12 @@ void winterBranches(const Save *sworn) {
         atHouse(&t, LOWER_RISE, -UPPER_GEAR);
         placeCrews(&t);
         atHouse(&t, UPPER_RISE, -WINTER_TABLE);
+        // Leave before speaking, without taking the lift. Returning
+        // must neither pick a settlement nor reset the crew rhythms.
+        unsigned plates = p->palace;
+        atHouse(&t, RING_DESCENT, -UPPER_GEAR);
+        atHouse(&t, UPPER_RISE, -WINTER_TABLE);
+        assert(p->palace == plates && p->xp == sworn->xp);
         sitDown(&t, common, chosenRepair(p) - 1);
         assert(p->audience == sworn->audience && p->debt == sworn->debt &&
                p->furnace == sworn->furnace && p->xp == sworn->xp + 180);

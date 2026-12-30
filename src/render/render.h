@@ -355,6 +355,8 @@ void brakeCart(const Game *g, int site);
 void cartCamera(const Game *g);
 void cartHUD(const Game *g);
 void box3(float x, float y, float z, float w, float h, float d, Color c);
+// Opaque, moving solids in world coordinates only. Never bake these into a retained mesh.
+void viewedBox(float x, float y, float z, float w, float h, float d, Color c);
 void taper(float x, float y, float z, float r, float top, float h, int n, Color c);
 void limb(V a, V b, float r, float t, int n, Color c);
 void linkBeam(V a, V b, float r, float t, int n, Color c);

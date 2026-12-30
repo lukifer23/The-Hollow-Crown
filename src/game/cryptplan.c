@@ -1,6 +1,7 @@
 #include "game.h"
 
 // One floor plan for walking, guidance, the map and the picture.
+const CryptSill cryptSills[2] = {{-1.8f, 1.8f}, {-16, -11.5f}};
 const CryptWall cryptWalls[] = {
     // Landing, its gate, and the short way in from the west passage
     {10.5f, -17.3f, 5.5f, 4.7f},   {-8.75f, -20.75f, 3.75f, 1.25f}, {-8.75f, -14.8f, 3.75f, 2.2f},

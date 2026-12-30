@@ -219,9 +219,11 @@ void winterStair(int site, bool open) {
 
 static void railDesk(float x, bool red) {
     Color face = red ? VESKA_RED : BOTTLE_BLUE;
-    box3(x, .463f, -.17f, 1.235f, .451f, .69f, face);
+    // The foot of each bench is in the floor, inside its collision box.
+    box3(x, 0, -.17f, 1.166f, .219f, .664f, HALL_IRON);
+    box3(x, .208f, -.17f, 1.235f, .8f, .69f, face);
     box3(x, .998f, -.17f, 1.367f, .086f, .795f, BRONZE_CAST);
-    box3(x, 1.092f, -.17f, 1.312f, .046f, .741f, HALL_DARK);
+    box3(x, 1.081f, -.17f, 1.312f, .057f, .741f, HALL_DARK);
     box3(x, .472f, -.891f, 1.044f, .298f, .041f, INLAY);
     box3(x, .485f, -.942f, .984f, .248f, .022f, face);
     if (red) {
@@ -275,7 +277,13 @@ void palaceRoom(int area) {
     if (area == PLUMB_CELLAR) {
         starFloor(w, d, 0, 4.16f);
         toTheBell(BACK_CHAIN);
-        box3(0, .607f, 5, 1.203f, .615f, .652f, BRONZE_CAST);
+        // The first engineer's three scales share a single suspension.
+        box3(0, 0, 5, 1.191f, .172f, .646f, HALL_IRON);
+        box3(0, .166f, 5, 1.157f, .944f, .617f, BRONZE_CAST);
+        box3(0, 6.328f, 6, .161f, .219f, 1.16f, HALL_IRON);
+        linkBeam((V){0, 6.36f, 5.2f}, (V){0, 5.58f, 6.85f}, .1f, .111f, 4, INLAY);
+        for (int s = -1; s <= 1; s += 2)
+            box3(s * .993f, .137f, 4.375f, .079f, .847f, .046f, GILT_WIRE);
         box3(0, .963f, 5, 1.238f, .307f, .739f, HALL_IRON);
         for (int i = -1; i <= 1; i++) {
             float x = 1.874f * i;
@@ -303,10 +311,18 @@ void palaceRoom(int area) {
             for (int a = 0; a < 6; a++)
                 taper(u, 1.53f * a + .45f, 6, .681f, .633f, .122f, 8, INLAY);
         }
-        box3(x, .54f, 4.61f, 2.756f, .54f, .867f, HALL_IRON);
+        // Bolted to the two outside columns, with the bell ropes
+        // passing between. The rail on the right supports the glove.
+        box3(x, .38f, 4.61f, 2.756f, .732f, .867f, HALL_IRON);
+        for (int s = -1; s <= 1; s += 2) {
+            float u = x + s * 1.67f;
+            box3(u, 0, 4.22f, .287f, .479f, .431f, BRONZE_CAST);
+            box3(u, 1.16f, 3.817f, .149f, 1.955f, .191f, HALL_IRON);
+            box3(u, 1.22f, 3.817f, .231f, .163f, .227f, INLAY);
+            linkBeam((V){u, 2.201f, 3.83f}, (V){u - s * .65f, 2.993f, 3.83f},
+                     .069f, .089f, 4, BRONZE_CAST);
+        }
         box3(x, 1.106f, 4.61f, 2.836f, .071f, .901f, BRONZE_CAST);
-        for (int row = 0; row < 2; row++)
-            box3(x + side * (1.67f - row * 3.34f), 2.16f, 3.76f, .14f, 1.036f, .191f, HALL_IRON);
         box3(x, 2.93f, 3.773f, 1.78f, .128f, .181f, INLAY);
     }
     chandelier(0, 6.6f, 1, 1.07f, 9.4f, BRONZE_CAST, area == UPPER_GEAR ? FROTH : HONEYED);

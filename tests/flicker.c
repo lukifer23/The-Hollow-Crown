@@ -338,6 +338,40 @@ static void travelingFaces(void) {
            scans - start, noutfits, (int)COUNT(gear), ALL_PETS);
 }
 
+// A retained block must keep every face. A model drawn just for this
+// view needs the same near faces, in the same colors and winding.
+static void modelFaces(void) {
+    V old = eye;
+    Vertex all[36];
+    nv = 0;
+    box3(1, 2, 3, .3f, .6f, .2f, 0xebe1a7);
+    assert(nv == COUNT(all));
+    memcpy(all, verts, sizeof all);
+    for (int x = -1; x <= 1; x++)
+        for (int y = -1; y <= 1; y++)
+            for (int z = -1; z <= 1; z++) {
+                eye = (V){1 + 4 * x, 2.3f + 4 * y, 3 + 4 * z};
+                nv = 0;
+                viewedBox(1, 2, 3, .3f, .6f, .2f, 0xebe1a7);
+                bool visible[] = {z < 0, x > 0, x < 0, z > 0, y > 0, y < 0};
+                int next = 0;
+                for (int i = 0; i < 6; i++)
+                    if (visible[i] || !(x || y || z)) {
+                        assert(next + 6 <= nv);
+                        assert(!memcmp(verts + next, all + 6 * i, 6 * sizeof(Vertex)));
+                        next += 6;
+                    }
+                assert(next == nv);
+            }
+    eye = (V){1, 2.3f, 2.7f}; // The near plane can cut the leading face.
+    nv = 0;
+    viewedBox(1, 2, 3, .3f, .6f, .2f, 0xebe1a7);
+    assert(nv == COUNT(all) && !memcmp(verts, all, sizeof all));
+    nv = 0;
+    eye = old;
+    puts("PASS solid model from 26 directions, inside and across the near plane");
+}
+
 int main(int argc, char **argv) {
     static Game g;
     bool one = argc == 3 && !strcmp(argv[1], "show");
@@ -351,6 +385,7 @@ int main(int argc, char **argv) {
     }
     if (argc != 2 || strcmp(argv[1], "--geometry"))
         noticeWidths();
+    modelFaces();
     lensScale = 1;
     g.p = (Save){.hp = 100, .cottage = 127, .club = 0x1e3c79, .patch = 0xb9ce949, .barrow = 0x110462};
 #define MINE(id) (one ? only == (id) : turn++ % parts == part)

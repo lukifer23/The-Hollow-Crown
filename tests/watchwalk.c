@@ -1,5 +1,6 @@
 #include "charge.h"
 #include "valvebeat.h"
+#include <stdlib.h>
 
 // Follow the book up to each lesson. Only leave the needle for the
 // optional foundry, the forge, the apple tree or the way home.
@@ -465,6 +466,9 @@ static void toolsInTheCase(bool old) {
 
 void practiceWalk(bool old) {
     assert(g.p.area == FIELD && g.page == PLAY && completed(&g.p, Q_WINTER));
+    const char *volume = getenv("CROWN_WATCH_VOLUME");
+    if (volume)
+        setPilotVolume(volume);
     Save before = g.p;
     strollTo(bellSite(MAP_VALE));
     ringFor(MAP_EMBER);
@@ -492,5 +496,11 @@ void practiceWalk(bool old) {
     assert(g.p.area == FIELD && g.p.gold == before.gold && g.p.xp == before.xp + 145);
     assert(g.p.tracked == Q_WATCHFIRE);
     toolsInTheCase(old);
+    if (volume) {
+        Settings back;
+        assert(options(&back, false) && back.volume == volume[0] - '0' && g.opt.volume == back.volume);
+        printf("Both %s at volume %d after reload, 145 XP and no change of vote\n",
+               old ? "rails" : "sleds", back.volume);
+    }
     printf("Practice %x, gold %d XP %d\n", g.p.watchfire, g.p.gold, g.p.xp);
 }

@@ -4,6 +4,8 @@ Use [the device table](TEKKO.md#what-each-unit-ran) for provenance. These are sc
 
 ## Comparable baselines
 
+[1.97](archive/releases/1.97.md#handhelds) adds the same sled journey on both devices, the Crypt on the original and Kingsrest on the second. The [regulator ceiling](archive/releases/1.97.md#gears-in-view) limits submitted geometry. Examine frame times separately.
+
 [1.96](archive/releases/1.96.md#handhelds) adds the three Saltwake calls on both units, the windmill and other regional doors on the original and the full search on the second. [Four repeat runs](archive/releases/1.96.md#repeating-the-opening-walks) had similar pacing to 1.95. See the 95 matched durable requests on each unit separately from the longer, different walks.
 
 [1.95](archive/releases/1.95.md#handhelds) repeats both short opening walks and the foundry and fishing on the second. [Six direct comparisons](archive/releases/1.95.md#repeating-the-194-runs) show similar play pacing. On the original, frame 854 recovered but activity revision 43 took 187.95 ms in a menu. [Matched model outputs](archive/releases/1.95.md#drawing-the-same-faces) and [repeated host laps](archive/releases/1.95.md#repeated-arrivals) separate drawing cost from whole-frame pacing and retention.

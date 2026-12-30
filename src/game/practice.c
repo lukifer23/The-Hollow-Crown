@@ -55,7 +55,7 @@ const Chapter *practiceChapter(const Save *p) {
         {1,
          {0, UPPER_CREW, "The last watch"},
          "The upper watch will let me try a winter night. The wren has a very small hat.",
-         "Upper gear. Bring both figures to the fire at the blue bench. Or spar at the red rail."},
+         "Upper gear. At the blue bench, take both figures to the house. Or spar at the red rail."},
         {1,
          {0, UPPER_RAIL, "The last watch"},
          "They have taken up the wide boards. Up here the armor has a mirror.",

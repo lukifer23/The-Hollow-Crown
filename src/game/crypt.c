@@ -3,8 +3,8 @@
 
 // The side door hangs in the passage until its bolt has been drawn.
 bool sideDoor(const Save *p, float x, float z, float r) {
-    return p->area == CRYPT && !(p->crypt & DREW_BOLT) && fabsf(x + 11.6f) < .2f + r &&
-           fabsf(z + 18.25f) < 1.25f + r;
+    return p->area == CRYPT && !(p->crypt & DREW_BOLT) && fabsf(x - BOLT_X) < .2f + r &&
+           fabsf(z - BOLT_Z) < 1.25f + r;
 }
 
 bool validCrypt(const Save *p) {
@@ -200,8 +200,12 @@ const char *cryptVisit(Game *g, int site) {
             g->save = 1;
         }
         g->sound = RUSTLE;
-        if (threadGot(p, NELLS_SHOES))
-            return "Six pairs of shoes, a kite, a ladle, and a card. 'Osier. Keep dry.' Somebody has added a line in new ink. 'One of them came back for hers.'";
+        if (threadHome(p, NELLS_SHOES))
+            return "Six pairs of shoes, a kite, a ladle. The card still says 'Osier. Keep dry.' "
+                   "You can picture Nell's little pair by her door.";
+        if (threadCarried(p, NELLS_SHOES))
+            return "Six pairs of shoes, all in a row. The little pair in your pack is for Veil's "
+                   "gran, Nell. A buckle taps against your back as you walk.";
         return "Seven pairs of shoes, a kite, a ladle. A card says 'Osier. Keep dry. They're "
                "coming back for these.' Someone still dusts them, very carefully.";
     case TIDE_BOOK:
@@ -220,10 +224,14 @@ const char *cryptVisit(Game *g, int site) {
                "over. We lost nine streets.' The pen lies across a clean page.";
     case SIDE_BOLT:
         if (p->crypt & DREW_BOLT)
-            return "The bolt is drawn. The lamp by the stairs is just the other side.";
+            return p->x > BOLT_X ? "The chain hangs loose. The west passage is open. There's a brass line on that side, too."
+                                 : "The bolt is drawn. The lamp by the stairs is just the other side.";
         p->crypt |= DREW_BOLT;
         g->save = 1;
         g->sound = WOOD_LOW;
+        if (p->x > BOLT_X)
+            return "Clunk! The chain pulls the bolt on the far side. A second brass line shines in "
+                   "the west passage. Stay on this side of the line to be safe.";
         return "Clunk! The side door swings open. There's the lamp, and the stairs. That's a much "
                "shorter way back.";
     case WEST_CHEST:

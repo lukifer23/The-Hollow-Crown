@@ -31,7 +31,7 @@ static void slabs(void) {
             float x = -14.93f + i * 2.133f, z = -20.9f + j * 2.2f;
             if (cryptSolid(x, z, -.9f))
                 continue;
-            bool warm = z < CRYPT_LINE && fabsf(x) < 5;
+            bool warm = z < CRYPT_LINE && (fabsf(x) < 5 || x < BOLT_X);
             float tone = .82f + .06f * ((3 * i + 5 * j + i * j) % 5);
             float drop = (i * 7 + j * 3) % 11 ? 0 : -.05f;
             quad((V){x - 1.05f, drop, z - 1.08f}, (V){x + 1.05f, drop, z - 1.08f}, (V){x + 1.05f, drop, z + 1.08f},
@@ -131,22 +131,34 @@ static void cryptThings(void) {
         box3(0, .0f, -21.9f + .02f * i, 1.7f - .05f * i, .26f * (6 - i) * .34f, .55f - .08f * i, i % 2 ? 0xa3584a : 0x8e4a40);
     box3(-3.4f, 0, -16, .9f, .42f, .4f, 0x7a4c3a); // A bench, with a cushion.
     box3(-3.4f, .42f, -16, .8f, .1f, .34f, 0xd8553f);
-    // The brass line. Nothing hostile steps over it.
-    box3(0, 0, CRYPT_LINE + .1f, 1.82f, .05f, .14f, OLDBRASS);
-    int first = nv;
-    box3(0, .05f, CRYPT_LINE + .1f, 1.8f, .015f, .05f, LAMPLIGHT);
-    aglow(first);
+    for (int i = 0; i < COUNT(cryptSills); i++) {
+        float x = (cryptSills[i].left + cryptSills[i].right) * .5f;
+        float w = x - cryptSills[i].left;
+        box3(x, 0, CRYPT_LINE, w, .05f, .14f, OLDBRASS);
+        int first = nv;
+        box3(x, .05f, CRYPT_LINE, w, .015f, .05f, LAMPLIGHT);
+        aglow(first);
+    }
     // Osier's shelf. Everything on it has been dusted.
-    float sx = -11.25f, sz = -5.2f;
+    float sx = -11.25f, sz = sites[OSIER_SHELF].z;
+    for (int k = -1; k <= 1; k += 2)
+        box3(sx - .14f, 0, sz + k * 1.4f, .08f, 1.96f, .07f, 0x664136);
     for (int k = 0; k < 3; k++)
         box3(sx, .5f + .62f * k, sz, .24f, .07f, 1.5f, 0x8a5a3e);
-    for (int i = 0; i < 7; i++) {
-        Color c = (const Color[]){0xd8553f, 0x5f8fc4, 0xe5bd66, 0x6f8f4e, 0xa98ad6, 0xc98d43, 0x7fc9b8}[i];
-        for (int k = -1; k <= 1; k += 2)
-            box3(sx + .06f, .57f, sz - 1.2f + .4f * i + .07f * k, .13f, .12f, .05f, c);
-    }
-    tri((V){sx + .12f, 1.8f, sz - .9f}, (V){sx + .16f, 1.3f, sz - .4f}, (V){sx + .14f, 1.22f, sz - 1.2f}, 0xd8553f);
-    limb((V){sx + .1f, 1.24f, sz + .5f}, (V){sx + .1f, 1.7f, sz + .8f}, .03f, .03f, 4, OLDBRASS);
+    // A patched diamond, its bow still taut, and a ladle with a copper bowl.
+    V left = {sx + .1f, 1.51f, sz - 1.24f}, right = {sx + .1f, 1.59f, sz - .37f};
+    V high = {sx + .08f, 1.73f, sz - .86f}, low = {sx + .13f, 1.2f, sz - .69f};
+    tri(left, high, right, 0xe3bb62);
+    tri(left, right, low, 0xd8553f);
+    limb(left, right, .015f, .015f, 4, BONEWHITE);
+    limb(high, low, .016f, .016f, 4, BONEWHITE);
+    taper(sx + .08f, 1.2f, sz + .62f, .065f, .15f, .125f, 8, 0xd57645);
+    taper(sx + .08f, 1.325f, sz + .62f, .13f, .13f, .004f, 8, 0x642e24);
+    limb((V){sx + .07f, 1.27f, sz + .72f}, (V){sx + .04f, 1.71f, sz + 1.14f}, .024f, .035f, 5, OLDBRASS);
+    box3(sx + .246f, .96f, sz + .09f, .013f, .25f, .29f, BONEWHITE);
+    for (int i = 0; i < 3; i++)
+        box3(sx + .263f, 1.02f + i * .056f, sz + .04f, .008f, .012f, i == 2 ? .11f : .2f, 0x5d4b3d);
+    box3(sx + .26f, 1.152f, sz + .09f, .018f, .045f, .022f, OLDBRASS);
     // Broken things in the gallery. Old pews, half a bell, a very patient statue.
     for (int i = 0; i < 3; i++) {
         float x = i == 1 ? 4.2f : -4.3f, z = -11.2f + 3.8f * i + (i == 1 ? 1.2f : 0);
@@ -413,17 +425,51 @@ void cryptBody(const Enemy *e, int kind, V pos, float t) {
     else
         armor(e, kind == DROWNED_CAPTAIN, pos, t);
 }
+// The label in Mabel's drawer lets the traveler take just the smallest pair.
+// Move the others up, as the traveler does in the story, even after a reload.
+static void dryShoes(const Save *p) {
+    static const Color dye[] = {0x5f8fc4, 0xe5bd66, 0x6f8f4e, 0xa98ad6, 0xc98d43, 0x7fc9b8};
+    bool gone = threadGot(p, NELLS_SHOES);
+    for (int i = 0; i <= COUNT(dye); i++) {
+        bool small = i == 3;
+        if (small && gone)
+            continue;
+        Color c = small ? threadWool[NELLS_SHOES] : dye[i - (i > 3)];
+        float off = (i - 3) * .39f + (gone ? (i < 3 ? .195f : -.195f) : 0);
+        float heel = small ? .12f : .17f + .04f * (i % 3), toe = small ? .08f : .12f;
+        for (int side = -1; side <= 1; side += 2) {
+            float z = sites[OSIER_SHELF].z + off + side * .074f;
+            box3(-11.22f, .575f, z, toe + .045f, .028f, .059f, 0x493335);
+            box3(-11.18f, .602f, z, toe, toe * .8f, .054f, c);
+            box3(-11.29f, .602f, z, .067f, heel, .055f, shade(c, .87f));
+            box3(-11.29f, .603f + heel, z, .044f, .005f, .038f, 0x3e303c);
+            if (small)
+                box3(-11.20f, .67f, z, .03f, .038f, .041f, 0xffd065);
+        }
+    }
+}
 void cryptScene(const Game *g) {
+    dryShoes(&g->p);
     unsigned k = g->p.crypt;
     float t = g->poseTime * DT;
     // The side door, on its hinge or against the wall.
     if (k & DREW_BOLT)
         box3(-11.05f, 0, -19.35f, .6f, 2.3f, .08f, 0x6b4a40);
     else {
-        box3(-11.6f, 0, -18.25f, .1f, 2.3f, 1.25f, 0x6b4a40);
+        box3(BOLT_X, 0, BOLT_Z, .1f, 2.3f, 1.25f, 0x6b4a40);
         for (int i = 0; i < 3; i++)
-            box3(-11.6f, .35f + .75f * i, -18.25f, .13f, .1f, 1.25f, OLDBRASS);
+            box3(BOLT_X, .35f + .75f * i, BOLT_Z, .13f, .1f, 1.25f, OLDBRASS);
         box3(-11.8f, 1.15f, -18.1f, .08f, .12f, .5f, 0xd9a441);
+        // The ring can be pulled from the lamp side as well.
+        box3(BOLT_X + .13f, 1.53f, BOLT_Z, .09f, .09f, .09f, OLDBRASS);
+        limb((V){BOLT_X + .19f, 1.57f, BOLT_Z}, (V){BOLT_X + .19f, 1.12f, BOLT_Z},
+             .034f, .034f, 5, OLDBRASS);
+        for (int i = 0; i < 8; i++) {
+            float a = PI * .25f * i, b = a + PI * .25f;
+            limb((V){BOLT_X + .19f, .94f + .18f * cosf(a), BOLT_Z + .18f * sinf(a)},
+                 (V){BOLT_X + .19f, .94f + .18f * cosf(b), BOLT_Z + .18f * sinf(b)},
+                 .038f, .038f, 4, LAMPLIGHT);
+        }
     }
     chest(sites[WEST_CHEST].x, sites[WEST_CHEST].z + .9f, 0, k & WEST_HOARD);
     chest(sites[EAST_CHEST].x + .7f, sites[EAST_CHEST].z, PI / 2, k & EAST_HOARD);

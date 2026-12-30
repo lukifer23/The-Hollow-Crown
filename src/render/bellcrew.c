@@ -1,4 +1,5 @@
 #include "ironhouse.h"
+#include "visibility.h"
 
 // The two ways in are recognisable at the foot and at the head.
 // Counterweight on the right, paired brass rails on the table lift.
@@ -92,16 +93,103 @@ static void speakingKeys(unsigned k, float y) {
         brassHand((V){-.481f, y + .216f, .093f}, 1, .396f, .25f, EGGPLANT, INLAY);
 }
 
+// Malka sets her models on the old stops once regular heat is back.
+// Red and blue mean little from the far stair. Give both choices a shape.
+static void teachingSled(float x, bool home, bool bird) {
+    const float y = 1.56f;
+    viewedBox(x, y, -.14f, 1.092f, .072f, .441f, WHITE_GLASS);
+    for (int s = -1; s <= 1; s += 2) {
+        float z = -.14f + s * .296f;
+        viewedBox(x - .097f, y + .068f, z, .832f, .088f, .067f, HALL_IRON);
+        linkBeam((V){x + .669f, y + .144f, z}, (V){x + 1.046f, y + .426f, z},
+                 .088f, .096f, 5, INLAY);
+        viewedBox(x, y + .149f, z, .773f, .189f, .091f, HONEYED);
+        // The little pine figures wait beside the sled and ride home together.
+        float u = x + s * (home ? .284f : .904f) - .012f;
+        float foot = y + (home ? .364f : .073f);
+        taper(u, foot, -.16f, .203f, .114f, .395f, 6, s < 0 ? 0xef5a41 : 0x47ccbf);
+        taper(u, foot + .381f, -.16f, .127f, .165f, .232f, 6, WHITE_GLASS);
+    }
+    viewedBox(x - .057f, y + .301f, -.16f, .638f, .063f, .281f, BRONZE_CAST);
+    if (bird) {
+        // The bonus passenger has decided to keep the best seat.
+        x += .758f;
+        viewedBox(x, y + .321f, -.273f, .196f, .312f, .126f, HONEYED);
+        viewedBox(x + .09f, y + .607f, -.274f, .125f, .24f, .13f, HONEYED);
+        viewedBox(x + .245f, y + .693f, -.279f, .102f, .061f, .06f, INLAY);
+        viewedBox(x + .121f, y + .723f, -.41f, .041f, .056f, .031f, HALL_DARK);
+        linkBeam((V){x - .14f, y + .594f, -.282f}, (V){x - .373f, y + .821f, -.25f},
+                 .092f, .047f, 4, BRONZE_CAST);
+        taper(x + .09f, y + .838f, -.274f, .208f, .204f, .055f, 6, 0xff9077);
+        taper(x + .09f, y + .88f, -.274f, .127f, .097f, .133f, 6, VESKA_RED);
+    }
+}
+
+static void teachingHelm(float x, bool high, bool won, bool star) {
+    // The mirror on the upper watch, an ordinary iron face below.
+    Color plate = high ? COLD_PANE : INLAY;
+    taper(x, 1.137f, -.15f, .227f, .133f, 1.002f, 7, BRONZE_CAST);
+    taper(x, 1.864f, -.15f, .497f, .539f, .562f, 8, plate);
+    taper(x, 2.422f, -.15f, .541f, .218f, .287f, 8, plate);
+    viewedBox(x, 2.175f, -.574f, .349f, .151f, .068f, HALL_DARK);
+    viewedBox(x, 2.317f, -.584f, .426f, .091f, .084f, WHITE_GLASS);
+    viewedBox(x, 1.974f, -.648f, .061f, .386f, .04f, WHITE_GLASS);
+    for (int s = -1; s <= 1; s += 2)
+        taper(x + .779f * s, 1.594f, -.143f, .364f, .266f, .286f, 6, plate);
+    for (int i = -2; i <= 2; ++i)
+        if (i)
+            viewedBox(x + i * .14f, 1.922f, -.559f, .025f, .159f, .046f, HALL_IRON);
+    if (won) {
+        Color plume = star ? HONEYED : VESKA_RED;
+        linkBeam((V){x, 2.573f, -.15f}, (V){x - .191f, 3.09f, -.167f},
+                 .088f, .191f, 5, plume);
+        linkBeam((V){x - .153f, 3.075f, -.167f}, (V){x - .548f, 2.889f, -.12f},
+                 .192f, .071f, 5, plume);
+    }
+}
+
+// Keep the desk and the working controls in place. As with the
+// watch posts, cut away only a foreground prop masking the traveler.
+// Use the live eye so a turn need not change either aim or steady view.
+static bool inFrontOfModel(const Game *g, const Site *bench) {
+    float dx = eye.x - g->p.x, dz = eye.z - g->p.z;
+    float x = bench->x - g->p.x, z = bench->z + .73f - g->p.z;
+    float along = x * dx + z * dz;
+    if (along <= 0)
+        return false;
+    float u = fminf(1, along / fmaxf(.001f, dx * dx + dz * dz));
+    return fabsf(x - dx * u) < 1.42f && fabsf(z - dz * u) < .87f;
+}
+
 static void regulator(const Game *g, float time) {
     unsigned k = g->p.palace;
     bool high = g->p.area == UPPER_GEAR;
     int route = palaceMethod(k, high);
     winterStair(high ? UPPER_OUT : LOWER_OUT, true);
     winterStair(high ? UPPER_RISE : LOWER_RISE, route != GEAR_STOPPED);
+    unsigned marks = g->p.watchfire;
+    if (practiceOpen(&g->p) && (!high || (marks & LOWER_STAMP))) {
+        unsigned road = high ? SLED_CLEAR : ROAD_CLEAR, rail = high ? GUARD_CLEAR : FORGE_CLEAR;
+        const Site *sled = sites + (high ? UPPER_CREW : LOWER_CREW);
+        const Site *armor = sites + (high ? UPPER_RAIL : LOWER_RAIL);
+        if (!inFrontOfModel(g, sled))
+            teachingSled(sled->x, marks & road, marks & (road << 4));
+        if (!inFrontOfModel(g, armor))
+            teachingHelm(armor->x, high, marks & rail, marks & (rail << 4));
+    }
     float turn = route ? time * .698f : .04f * sinf(time * 2.7f);
     int count = high ? 5 : 4;
+    // On the way down the camera turns away from the two large wheels.
+    // Bound the rotating teeth and studs together. Keep shifted portraits
+    // and the full-view reference renderer independent of this shortcut.
+    Frustum lens;
+    if (g->page == PLAY)
+        lens = openLens(yaw, pitch, lensScale, eye);
     for (int j = -1; j <= 1; j += 2) {
         float x = j * 5.87f;
+        Bounds wheel = {{x - 1.55f, 3.07f, 3.70f}, {x + 1.55f, 6.18f, 4.09f}};
+        if (g->page == PLAY && !inFrustum(&lens, &wheel))
+            continue;
         cogwheel((V){x, 4.622f, 3.927f}, 1.416f, 3 * count, turn * j, BRONZE_CAST);
         for (int i = 0; i < count; i++) {
             float a = turn * j + i * 2 * PI / count;

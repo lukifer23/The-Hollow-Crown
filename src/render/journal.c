@@ -3,6 +3,7 @@
 #include "interface.h"
 #include "memories.h"
 #include "conversations.h"
+#include <stdio.h>
 
 static void disc(int x, int y, int r, Color c);
 int questIcon(int id) {
@@ -610,6 +611,7 @@ static void skills(Game *g) {
     }
     const Discipline *d = disciplines + g->row;
     label(54, 336, 0, GOLD, "%s", d->effect);
+    char clasp[64];
     const char *practice = d->practice;
     if (g->row == DEFENSE && (p->court & SENT_WORD))
         practice = "Rose crown   /   A perfect guard heals you a little.";
@@ -628,9 +630,10 @@ static void skills(Game *g) {
                                  : "L1 + Y   Glow dazzles nearby foes.";
     else if (g->row == SORCERY && knowsFrost(p))
         practice = "Frost   /   L1 and A slows a foe. Then hit it hard.";
-    else if (g->row == DEFENSE && (p->crypt & TIDE_CLASP))
-        practice = "Tide clasp   /   Guarding costs half the stamina.";
-    else if (g->row == DEFENSE && (p->knock & RETURN_WIRE))
+    else if (g->row == DEFENSE && (p->crypt & TIDE_CLASP)) {
+        snprintf(clasp, sizeof clasp, "Tide clasp   /   Block a light hit for %d stamina.", guardCost(p));
+        practice = clasp;
+    } else if (g->row == DEFENSE && (p->knock & RETURN_WIRE))
         practice = hasBrace(p) ? "Perfect guard +24 stamina    Dodge a hit +15 mana"
                                : "Return wire   /   Dodge a hit for 15 mana.";
     else if (g->row == DEFENSE && hasBrace(p))

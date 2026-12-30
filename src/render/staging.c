@@ -32,6 +32,8 @@ float behindCounter(int site, float z) {
         return -9.6f;
     case BOOM:
         return -5.2f;
+    case QUILL:
+        return QUILL_DESK_Z;
     case POSY:
         return -12.2f;
     case BETTANY:
@@ -124,6 +126,8 @@ bool portraitCamera(const Game *g) {
     if (g->page == HAUL_PAGE && g->haul.mode == GOOSE_GUESTS)
         return from((V){BREAKFAST_X, 2.14f, BREAKFAST_Z + 4.26f},
                     (V){BREAKFAST_X, .268f, BREAKFAST_Z});
+    if (g->page == TALK && g->dialog == OSIER_SHELF)
+        return from((V){-8.51f, 1.585f, -5.2f}, (V){-11.15f, .47f, -5.2f});
     if (g->page == TALK && g->dialog == CELLAR_CASK)
         return from((V){4.46f, 2.81f, 9.33f}, (V){7.9f, .78f, 10.2f});
     if (g->page == TALK && g->dialog >= TIDE_LIFT && g->dialog < TIDE_LIFT + LIFTS) {

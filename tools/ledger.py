@@ -279,7 +279,7 @@ class Passages:
             origin, first, loads, door = self.arrival
             if origin == b and door >= 0 and used >= 0:
                 key = "continued" if self.loads != loads else "direct"
-                self.doors[door, used].setdefault(key, [route, first, end])
+                self.doors[origin, a, door, used].setdefault(key, [route, first, end])
             name = "out_and_back" if origin == b else "through"
             if self.loads != loads:
                 name += "_continued"
@@ -290,6 +290,21 @@ class Passages:
             self.examples[b].setdefault(name, [route, first, end])
         self.returns[a] = end, self.loads
         self.arrival = a, end, self.loads, used
+
+
+def stairways(passages):
+    """Preserve each observed action. Two stairs can connect the same floors.
+
+    A ↔ B somewhere in the survey does not identify the way back. Only
+    report a return where the same character actually went straight back
+    with a second action, possibly continuing from a save in the room.
+    """
+    returns = defaultdict(list)
+    for (a, b, site, back), sample in sorted(passages.doors.items()):
+        for when, (route, first, last) in sample.items():
+            returns[a, b, site].append(dict(site=back, when=when, route=route, ticks=[first, last]))
+    return [dict(origin=a, destination=b, site=site, returns=returns[a, b, site], **event)
+            for (a, b, site), event in sorted(passages.crossings.items())]
 
 
 def thresholds(book, passages):
@@ -307,8 +322,8 @@ def thresholds(book, passages):
         entry = passages.crossings.get((outer, inner, door))
         exit_ = passages.crossings.get((inner, outer, back))
         evidence = dict(outer=outer, inner=inner, enter=entry, leave=exit_,
-                        **passages.doors.get((door, back), {}))
-        for key, sample in passages.doors.get((back, door), {}).items():
+                        **passages.doors.get((outer, inner, door, back), {}))
+        for key, sample in passages.doors.get((inner, outer, back, door), {}).items():
             evidence["reverse_" + key] = sample
         result.append(evidence)
     return result
@@ -413,7 +428,7 @@ def journeys(lines, book, expected, readings=None):
             row[kind + "_at"] = examples[i, kind]
     crossings = [[a, b, n, *examples[a, b]] for (a, b), n in sorted(edges.items())]
     return dict(visits=counts, prompts=events, journeys=total, crossings=crossings, holdings=items,
-                thresholds=thresholds(book, passages),
+                thresholds=thresholds(book, passages), stairways=stairways(passages),
                 chapters=stories.report(expected), growth=growth, pressure=pressure)
 
 
@@ -535,6 +550,24 @@ def inspect_places(book, rows, area_records, evidence):
     return [group for group in masks.values() if len(group) > 1]
 
 
+def underways(areas, lines):
+    """Join contextual readings to the room census by checked ID."""
+    remaining = {i for i, room in enumerate(areas) if room["review"]["owner"] == "V.h"}
+    places = {}
+    for line in lines:
+        name, ids, history, choice, return_trip, checks = line.split("\t")
+        require(name and name not in places and all(s.strip() for s in
+                (ids, history, choice, return_trip, checks)), "Incomplete structure review", name)
+        rooms = [int(v) for v in ids.split()]
+        for room in rooms:
+            require(room in remaining, "Unknown or repeated chamber", room, name)
+            remaining.remove(room)
+        places[name] = dict(rooms=rooms, history=history, choice=choice,
+                            return_trip=return_trip, checks=checks.split())
+    require(not remaining, "Missing chamber review", sorted(remaining))
+    return places
+
+
 def supply(book):
     """Reverse references by stable item and table IDs. A design link is
     separate from the observed inventory deltas in holdings."""
@@ -632,6 +665,8 @@ def assemble(source, walk, spans, routes, spoken):
     atlas = landscape(book, evidence, walking)
     reviews = Path(__file__).with_name("rooms.tsv").read_text(encoding="utf-8").splitlines()
     atlas["same_floor"] = inspect_places(book, reviews[1:], atlas["areas"], evidence)
+    chambers = Path(__file__).with_name("underways.tsv").read_text(encoding="utf-8").splitlines()
+    atlas["underways"] = underways(atlas["areas"], chambers[1:])
     return dict(tables=book, **walking, **evidence, **atlas, supply=supply(book),
                 presentation=presentation(book, evidence["journeys"]))
 

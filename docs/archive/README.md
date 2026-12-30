@@ -7,6 +7,7 @@
 * [Earlier implementation references](architecture/README.md)
 * [Hardware history and procedures](hardware/README.md)
 * [Previous roadmaps and decisions](roadmaps/README.md)
+* [Earlier Low Crypt advice](low-crypt-1.96.md)
 * [Writer's reference](../lore/README.md) and [complete player routes](../guide/README.md)
 
 [Four Seasons and Finders Keepers](guide/seasons.md) and [the musical box](guide/business.md#the-musical-box) preserve earlier guide pages as they read through 1.33. See the [current guide](../guide/README.md) for the ticket and the music box.

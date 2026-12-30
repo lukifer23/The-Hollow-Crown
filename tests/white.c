@@ -81,6 +81,10 @@ void whiteChecks(void) {
     for (int i = 0; path[i]; ++i)
         tape = tape * 4 + (unsigned)(strchr(dirs, path[i]) - dirs);
     assert(readTrip(true, tape | THREAD_MODE, &s) && s.threaded && !s.used);
+    Sleigh plain;
+    assert(readTrip(true, tape, &plain) && !plain.threaded && plain.spot == s.spot);
+    assert(sledCharge(m, &plain, SLED_LEFT) == 5 && plain.coal == s.coal);
+    assert(sledStep(m, &plain, SLED_LEFT) == SLED_HOME && !plain.used && plain.coal == 1);
     assert(needleCrossing(m, &s, SLED_LEFT) && sledCharge(m, &s, SLED_LEFT) == 3);
     assert(sledStep(m, &s, SLED_LEFT) == SLED_HOME && s.used && s.coal == 3);
     assert(!readTrip(true, THREAD_MODE, &s));

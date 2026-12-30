@@ -116,6 +116,45 @@ static void underTheAwning(Game *t) {
     }
 }
 
+// On the way back from the root or the clerk the goal is behind
+// the traveler. Turning around used to collapse the boom to a handspan.
+static void roundTheDesk(Game *t) {
+    const CryptWall *desk = hallWalls + CLERK_COUNTER;
+    assert(solid(LONG_HALL, desk->x, desk->z, .35f));
+    assert(cameraBlocked(LONG_HALL, desk->x, desk->z, 1.34f));
+    assert(!cameraBlocked(LONG_HALL, desk->x, desk->z, 1.75f));
+    assert(cameraBlocked(LONG_HALL, hallWalls[0].x, hallWalls[0].z, 1.75f));
+    assert(solid(CROCUS_RUN, 0, 7.91f, .35f) && cameraBlocked(CROCUS_RUN, 0, 7.91f, 1.59f));
+    const int areas[] = {LONG_HALL, CROCUS_RUN, CHOIR_LOFT};
+    const Point at[] = {{-5.26f, -6.15f}, {.24f, 5.98f}, {-.81f, 4.56f}};
+    for (int i = 0; i < COUNT(areas); ++i) {
+        init(t);
+        t->page = PLAY;
+        t->p.area = areas[i];
+        t->p.x = at[i].x;
+        t->p.z = at[i].z;
+        t->p.city = ENTERED_HALL;
+        t->pitch = i == 1 ? .18f : .10f;
+        for (int mode = 0; mode < 3; ++mode) {
+            t->opt.assist = mode != 1;
+            t->opt.steady = mode == 2;
+            for (int f = 0; f <= 44; ++f) {
+                t->p.yaw = f * PI / 44;
+                Save saved = t->p;
+                updateCamera(t, f == 0);
+                assert(t->p.yaw == saved.yaw && t->p.x == saved.x && t->p.z == saved.z);
+                if (mode)
+                    assert(!t->view.lift && !t->view.rise && !t->view.orbit);
+                else if (i != 2)
+                    assert(t->view.arm > 3.4f && t->view.y < 4.9f);
+                else if (f == 0)
+                    assert(t->view.orbit > .3f && t->view.lift > .4f);
+            }
+        }
+    }
+    init(t);
+}
+
 static void onTheMillStep(Game *t) {
     const Site *door = sites + PADDLE_HOUSE;
     Save p = {.hp = 100, .area = BELLWATER, .x = door->x, .z = door->z - 1.1f, .yaw = PI};
@@ -451,6 +490,7 @@ static void marketBreak(Game *t) {
 void settingChecks(void) {
     Game t;
     init(&t);
+    roundTheDesk(&t);
     bowlWords();
     handles(&t);
     underTheAwning(&t);

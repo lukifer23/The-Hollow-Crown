@@ -1127,7 +1127,7 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
             return true;
         if (area >= GLASS_COAST && area <= LOOKING_ROOMS && coastSolid(area, x, z, r, height))
             return true;
-        if (area >= KINGS_REST && area <= ARMORY && citySolid(area, x, z, r, height))
+        if (area >= KINGS_REST && area <= ARMORY && citySolid(area, x, z, r, height, except == CAMERA_RAY))
             return true;
         if (area >= ROUND_ROOM && area <= BAD_WINTER && tableSolid(area, x, z, r, height))
             return true;

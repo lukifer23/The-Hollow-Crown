@@ -154,10 +154,10 @@ const char *sledCall(const Game *g) {
         return "Out of coal. X goes back a step.";
     if (l->face >= 0 && sledCharge(m, &l->sled, l->face) > l->sled.coal)
         return "Too costly. Turn or undo with X.";
-    static const char *const line[] = {"Take both people to the fire.",
-                                       "Both aboard. Find the fire.",
+    static const char *const line[] = {"Take both people to the house.",
+                                       "Both aboard. Find the house.",
                                        "Home. Find the missing riders.",
-                                       "Both aboard. Head for the fire.",
+                                       "Both aboard. Head for the house.",
                                        "One aboard. Find the other.",
                                        "The wren rides for free.",
                                        "Hot stove! Up to 7 more coal.",

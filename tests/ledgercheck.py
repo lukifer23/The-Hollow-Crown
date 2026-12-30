@@ -224,6 +224,39 @@ def check_doors(report):
     rejects("Check exterior door", ledger.landscape, dict(source, buildings=[missing]), report, report)
 
 
+def check_underways(report):
+    places = report["areas"]
+    lines = Path("tools/underways.tsv").read_text(encoding="utf-8").splitlines()[1:]
+    rejects("Missing chamber review", ledger.underways, places, lines[:-1])
+    parts = lines[0].split("\t")
+    parts[0] += " again"
+    rejects("Unknown or repeated chamber", ledger.underways, places, lines + ["\t".join(parts)])
+    parts[1] = "0"
+    rejects("Unknown or repeated chamber", ledger.underways, places, lines + ["\t".join(parts)])
+    for group in report["underways"].values():
+        assert all(places[i]["review"]["status"] in ("sampled", "revised") for i in group["rooms"])
+        assert set(group["checks"]) <= set(report["journeys"]), group
+    # The same two interactions can serve more than one floor. A
+    # different recording, or arriving by bell, cannot supply the return.
+    t = ledger.Passages()
+    t.observe("a", 3, 1, 2, False, 5)
+    t.observe("a", 6, 2, 1, False, 8)
+    t.observe("b", 8, 1, 3, False, 5)
+    t.observe("b", 10, 3, 1, False)
+    t.observe("c", 11, 3, 1, False, 8)
+    t.observe("d", 14, 4, 1, False, 9)
+    t.observe("d", 16, 1, 1, True)
+    t.observe("d", 20, 1, 4, False, 7)
+    pairs = {(row["origin"], row["destination"]): row["returns"] for row in ledger.stairways(t)}
+    assert pairs[1, 2] == [dict(site=8, when="direct", route="a", ticks=[3, 6])]
+    assert pairs[4, 1] == [dict(site=7, when="continued", route="d", ticks=[14, 20])]
+    assert not pairs[1, 3] and not pairs[3, 1]
+    witness = report["tables"]["sites"]
+    assert any(witness[step["site"]]["area"] == "35" for step in report["stairways"])
+    print("PASS distinct thresholds,", len(report["stairways"]), "observed actions between areas,",
+          len(report["underways"]), "groups beneath the kingdom")
+
+
 def bad_inputs(report):
     rejects("repeated identity", ledger.tables, "#areas\tid\n0\n0\n")
     # Missing the single stairs route, blank samples or a truncated walk.
@@ -300,6 +333,7 @@ if __name__ == "__main__":
     spoken_pages(result)
     regressions(result)
     check_doors(result)
+    check_underways(result)
     bad_inputs(result)
     stories()
     ledger.write(ledger.BUILD / "ledger.json.gz", result)

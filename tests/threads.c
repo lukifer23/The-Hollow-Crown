@@ -213,6 +213,14 @@ void drawerChecks(void) {
         Save keep = ready();
         keep.threads = t.p.threads;
         assert(valid(&keep) && writeSave(g.slot, &keep) && load(g.slot, &back) == SLOT_READY && back.threads == keep.threads);
+        if (k == NELLS_SHOES) {
+            Game shelf = {.p = back};
+            shelf.p.crypt |= READ_SHELF;
+            const char *description = cryptVisit(&shelf, OSIER_SHELF);
+            readable(description, 157);
+            assert(strstr(description, "Six pairs") && strstr(description, got ? "by her door" : "in your pack"));
+            assert(!shelf.save && !tellThread(&shelf, OSIER_SHELF) && shelf.p.threads == back.threads);
+        }
     }
     assert(trips == 2 * THREADS && t.p.gold >= gold + 15 * THREADS && threadSite(&t.p) == BOTTOM_DRAWER && !sideDone(&t.p, SIDE_THREADS) && !siteStands(&t, DADS_HAT));
     goTo(BOTTOM_DRAWER);

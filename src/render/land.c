@@ -50,19 +50,35 @@ static float shy(float w, float h, float d, Color c) {
     n ^= n >> 15;
     return (n * 2246822519u >> 16) % 13 * .00025f;
 }
-void box3(float x, float y, float z, float w, float h, float d, Color c) {
+static inline void block(float x, float y, float z, float w, float h, float d, Color c, bool viewed) {
     float s = shy(w, h, d, c);
     if (w > .03f && d > .03f && h > .03f) // Paint and paper stay as thin as they are
         w += s, d += s, y -= s, h += 2 * s;
     V a = {x - w, y, z - d}, b = {x + w, y, z - d}, e = {x + w, y, z + d}, f = {x - w, y, z + d};
     V A = {x - w, y + h, z - d}, B = {x + w, y + h, z - d}, E = {x + w, y + h, z + d},
       F = {x - w, y + h, z + d};
-    quad(a, b, B, A, c);
-    quad(b, e, E, B, shade(c, 1.15));
-    quad(f, a, A, F, shade(c, .68));
-    quad(e, f, F, E, shade(c, .84));
-    quad(A, B, E, F, shade(c, 1.25));
-    quad(a, b, e, f, shade(c, .55));
+    // A closed box hides its own far faces. At close range the near
+    // plane can cut through the box, so keep all six faces there.
+    bool all = !viewed || (fabsf(eye.x - x) < w + 1 && fabsf(eye.z - z) < d + 1 &&
+                           eye.y > y - 1 && eye.y < y + h + 1);
+    if (all || eye.z <= a.z)
+        quad(a, b, B, A, c);
+    if (all || eye.x >= b.x)
+        quad(b, e, E, B, shade(c, 1.15));
+    if (all || eye.x <= a.x)
+        quad(f, a, A, F, shade(c, .68));
+    if (all || eye.z >= e.z)
+        quad(e, f, F, E, shade(c, .84));
+    if (all || eye.y >= A.y)
+        quad(A, B, E, F, shade(c, 1.25));
+    if (all || eye.y <= a.y)
+        quad(a, b, e, f, shade(c, .55));
+}
+void box3(float x, float y, float z, float w, float h, float d, Color c) {
+    block(x, y, z, w, h, d, c, false);
+}
+void viewedBox(float x, float y, float z, float w, float h, float d, Color c) {
+    block(x, y, z, w, h, d, c, true);
 }
 static V ring(V a, V u, V v, float s, float c, float r) {
     return (V){a.x + r * (s * u.x + c * v.x), a.y + r * (s * u.y + c * v.y),

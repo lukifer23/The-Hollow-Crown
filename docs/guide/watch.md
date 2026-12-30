@@ -199,7 +199,9 @@ Tell Joss how it went. He gives you his spare **Ferry coat**, with a boat on the
 |---|---|
 | ![A small iron door under a red warning triangle](../shots/choir/lowDoor.jpg) | ![A traveler beside a warm lamp, with a brass line across the doorway ahead](../shots/choir/safeLamp.jpg) |
 
-**Nothing ever crosses the brass line in the floor.** Stand behind it as long as you like, look around and make a plan. If you fall, you wake up by the lamp with everything still in your bag.
+<!-- retained text ends -->
+
+**Stay south of the brass lines to catch your breath.** Find both gold lines on [your map](../shots/beneath/entry-now.png). The little squares are pillars. Follow the wall west from the lamp to a bolt. Pull it from either side to open a second way back. If you fall, you wake up by the lamp with everything still in your bag.
 
 | Who | What they do | What to do |
 |---|---|---|
@@ -208,7 +210,7 @@ Tell Joss how it went. He gives you his spare **Ferry coat**, with a boat on the
 
 ![A suit of empty armor raises its sword, with an orange warning on the floor](../shots/choir/sentinelSwing.jpg)
 
-There are two chests, an old shelf, a tide book and a side door that opens into a short way home. The map marks what you haven't found yet.
+There are two chests, an old shelf and a tide book. Found [Mabel’s bottom drawer](seasons.md#the-bottom-drawer)? Look twice at the shelf. The little pair has a name inside. Let the needle show you who remembers it.
 
 <details>
 <summary>The captain at the end, and what he guards</summary>
@@ -217,10 +219,8 @@ There are two chests, an old shelf, a tide book and a side door that opens into 
 
 **Undertow** has an anchor on a pole and a bell full of blue light. Dodge the anchor. **Jump** when he rings, because the ring runs along the floor. Halfway through he calls two wisps. Put them out first.
 
-Once he gives in, he stays down. The others get up again after a rest. It's their job. On the stand behind him is the **Tide clasp**. From then on, holding your guard costs half as much stamina, everywhere.
+Once he gives in, he stays down. The others get up again after a rest. It's their job. On the stand behind him is the **Tide clasp**. It halves the usual cost of blocking a light hit, rounded up. Look in your journal or on the Crypt map to see the cost with your training. A heavy blow still takes more.
 
 </details>
-
-<!-- retained text ends -->
 
 [Current page](../TRAVELERS_GUIDE.md) · [Contents](README.md) · [Previous](starting.md) · [Next](nightwardens.md)

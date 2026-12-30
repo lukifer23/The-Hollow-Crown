@@ -2,6 +2,14 @@
 
 See [the second survey](chapters.md) for changes to story stages, branches, timing, remaining gaps and who follows them.
 
+## Chambers and crossings
+
+[1.97 survey](../../benchmarks/desktop/1.97-ledger.json.gz) · [Review by area](../../tools/rooms.tsv) · [Linked chambers](../../tools/underways.tsv) · [Pictures](../gallery/beneath.md) · [Checks](../../tests/ledgercheck.py)
+
+* The new shoe journey accounts for one additional directed pair. The 404 pairs include travel and other changes of area. For a physical approach, start with `stairways`, which keys observed actions by origin, destination and site. It records 307 distinct actions. An opposite edge elsewhere in the game does not by itself establish a return.
+* For 160 actions there is a return on the same journey, possibly across Continue. Of 147 actions touching V.h, 69 have that evidence. Check the samples. A move back between areas need not use the same door. Separate a shortcut, deliberate one-way passage, retreat or untested return before filing a defect. Track unpaired exits in VIII.e and XI.a.
+* The [picture index](../../benchmarks/desktop/1.97-underways.csv.gz) joins 326 frames to controller digests, local time and RGB hashes. The two Crypt walks share a beginning. Review the approach, puzzle and return separately. The [room notes](../../tools/rooms.tsv) distinguish the seven changed rooms from 51 sampled rooms. Keep experience, hearing and small-screen clarity open for physical and voluntary review.
+
 ## On both sides of a door
 
 [1.96 survey](../../benchmarks/desktop/1.96-ledger.json.gz) · [Reproduction](../../tests/ledgercheck.py) · [Room index](../gallery/doors.md#room-index) · [Dispositions](../../tools/rooms.tsv)

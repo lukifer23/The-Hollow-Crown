@@ -92,6 +92,10 @@ void guestTalk(const Game *g, Pose *p, int seed) {
     p->talking = true;
     p->hand = (seed + beat) & 1;
     p->cue = cues[pick % COUNT(cues)];
+    if (quillTroubled(g)) {
+        p->cue = OPEN_HAND;
+        emphasis *= .32f;
+    }
     float side = p->hand ? 1 : -1;
     p->gesture = emphasis;
     p->swing = sinf(t * .201f) * emphasis;

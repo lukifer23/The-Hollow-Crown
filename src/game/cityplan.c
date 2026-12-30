@@ -27,13 +27,17 @@ bool lidClear(const LidPanel *lid) {
             return false;
     return true;
 }
-bool citySolid(int area, float x, float z, float r, float height) {
+bool citySolid(int area, float x, float z, float r, float height, bool lens) {
     const CryptWall *walls = area == KINGS_REST ? cityWalls : area == LONG_HALL ? hallWalls : armoryWalls;
     int count = area == KINGS_REST ? cityWallCount : area == LONG_HALL ? hallWallCount : area == ARMORY ? armoryWallCount : 0;
     if (height > 3.2f)
         return false;
     for (int i = 0; i < count; i++) {
         const CryptWall *w = walls + i;
+        // The papers and lamp stop below eye level. Only the camera
+        // can pass over the counter. Keep the pillars full height.
+        if (lens && w == hallWalls + CLERK_COUNTER && height > 1.59f)
+            continue;
         if (fabsf(x - w->x) < w->wide + r && fabsf(z - w->z) < w->deep + r)
             return true;
     }

@@ -67,6 +67,7 @@ footprints
 keeper
 riverjobs
 lowcrypt
+dryshoes
 briar
 wardens
 amber

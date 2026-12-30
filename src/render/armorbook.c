@@ -21,7 +21,7 @@ static void warning(const Game *g) {
         label(-320, 396, 0, RUST, "%s valve shut. Try for the next one.", side[w->last]);
     else if (!gloveKnown(g))
         label(-320, 396, 0, CREAM, "%s",
-              w->mirror ? "Two hands   /   Watch the reflection" : "The hand draws back");
+              w->mirror ? "Two hands   /   Watch for the ring" : "The hand draws back");
     else {
         bool thin = g->p.area == UPPER_GEAR && practiceOpen(&g->p);
         bool off = thin && !r->chill && !overGrate(g, 0) && !overGrate(g, 1) && !overGrate(g, 2);

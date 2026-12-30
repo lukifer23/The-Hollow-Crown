@@ -107,6 +107,10 @@ void twoBones(Joint *upper, Joint *lower, const Joint *base, V hinge, V mid, V t
 void reachHand(Joint *j, int k, V target, V pole, float wrist);
 enum { OPEN_HAND, FINGER_POINT, PALM_UP, PROMISE, SALUTE, SPECTACLES };
 void storytelling(const Game *g, Pose *p);
+// From the returned letter until the clerk puts away the stamp.
+static inline bool quillTroubled(const Game *g) {
+    return g->dialog == QUILL && (g->p.city & GAVE_LETTER) && !(g->p.city & TOLD_QUILL);
+}
 void guestTalk(const Game *g, Pose *p, int seed);
 bool speakingHand(Joint *j, const Pose *p, int k);
 int glanceAt(const Game *g, int role);

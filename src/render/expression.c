@@ -123,8 +123,12 @@ void expression(const Game *g, const Joint *head, Color skin, int who, int style
     int clock = g->poseTime + ((who + 1) * 53);
     int mood = 0, mouth = 0, glance = 0;
     if (player && guestTalking) {
-        mouth = syllable(g, 11);
-        if (g->speaking % 236 > 30 && g->speaking % 236 < 92)
+        // The stamp is no comfort while Quill reads the returned letters.
+        bool letters = quillTroubled(g);
+        mouth = syllable(g, letters ? 1 : 11);
+        if (letters)
+            mood = 1;
+        else if (g->speaking % 236 > 30 && g->speaking % 236 < 92)
             mood = 7;
     } else if (player) {
         if (g->attack || g->shield || g->dodge) {

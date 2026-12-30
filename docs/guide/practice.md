@@ -12,7 +12,7 @@ Out on the road you can [use a style of your own](fieldcraft.md). There’s no n
 
 ## The White Road
 
-Bring both little watchers to the fire. Take as long as you like. You have **14 moves**.
+Bring both little watchers to the **house**. The stoves along the way are for coal. Take as long as you like. You have **14 moves**.
 
 * Pick a road with the **arrows**. Read the price, then press **A** to go. People climb in when you reach them. Each adds one coal to every step. A double line costs more, especially with passengers upstairs. The numbers include the extra coal.
 * A stove gives up to seven coal once. Try leaving a stove hot until the way back. The wren rides for free.
@@ -21,11 +21,13 @@ Bring both little watchers to the fire. Take as long as you like. You have **14 
 
 ## The Hollow Forge
 
-Walk onto the ring under the falling hand. Press **L** just as it lands. Strike the open catch with **X**. With a bow, hold **X** to draw, then let go. Rest your guard between blows. Roll with **B** if you need to get clear. Upstairs a second hand copies the first. Look for the ring.
+Walk onto the ring under the falling hand. Press **L** just as it lands. Strike the open catch with **X**. With a bow, hold **X** to draw, then let go. Rest your guard between blows. Roll with **B** if you need to get clear. Upstairs a second hand copies the first. Wait for the bright ring. Head to that side, even if both hands have moved.
 
 Try **Start** to pause and **B** to retreat from pause. **Y** while paused explains your gear and spells. During the bout, use **A** for Frost, **Y** for Glow or **R** for Growing if you know them. You can win with ordinary gear.
 
 ## What comes home
+
+**Have another look at the tables.** Once you bring the two watchers home, their little figures sit on the sled. Rescue the wren and look for a red hat. A win at the rail earns the helmet a red plume. A star turns it gold. Visit both floors to see what you have done on each.
 
 Each lower lesson gives **55 XP** the first time. Each upper lesson gives **90 XP** the first time. Rescue the wren too or finish a bout without losing a try for a star. You can earn a missing star on a later visit.
 

@@ -4463,6 +4463,17 @@ def fire_petal(r, g, b):
     return b > 87 and r > g + 14 and b > g + 36 and r > 87
 
 
+def cold_root_flowers(view):
+    # The wider view over the root now includes the traveler below this run.
+    # Require the six ivory flowers along the near pipe individually as well.
+    def ivory(r, g, b):
+        return r >= g >= b and r > 167 and g > 153 and b > 116
+
+    least(view, "warmFlowers", (36, 178, 451, 224), ivory, 838)
+    for x, y in ((60, 215), (146, 200), (204, 214), (280, 194), (352, 214), (411, 195)):
+        least(view, "warmFlowers", (x-10, y-6, x+11, y+6), ivory, 70)
+
+
 for view in (covered, pin_driver):
     least(view, "chiefEngineer", (271, 62, 393, 211), lambda r,g,b:r>186 and g>171 and b>117, 2050)
     least(view, "thePorter", (225, 179, 380, 274), lambda r,g,b:g>84 and g>r+40 and b>r+36, 2140)
@@ -4485,7 +4496,7 @@ for view in (covered, pin_driver):
         least(view, name, (113, 340, 182, 410), lambda r,g,b:r>178 and g>188 and b<165, 963)
     least(view, "brassPea", (278, 140, 367, 231), new_metal, 1500)
     least(view, "spareHeat", (240, 173, 355, 275), fire_petal, 560)
-    least(view, "warmFlowers", (76, 246, 623, 304), lambda r,g,b:r>167 and g>153 and b>116, 838)
+    cold_root_flowers(view)
     assert view["oneShift"].tobytes() != view["firstShift"].tobytes()
     assert view["firstShift"].tobytes() != view["shiftAfterShift"].tobytes()
 

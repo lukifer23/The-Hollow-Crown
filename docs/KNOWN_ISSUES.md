@@ -7,7 +7,7 @@
 ## Returning to familiar work
 
 * **Medium · IV.d.** The six [hunts](../src/game/jobs.c) each point to a different pair of ash wolves. All share a two-bit progress mask and the same success condition. Keep active contracts valid. Check variety on consecutive board visits, both sides of a reload, overlap with story enemies, retreat, a full purse and collection. [Every Errand Matters](roadmap/kingdom.md#reading-the-kingdom)
-* **Review · V.h.** The 1.94 sound and award checks do not establish the [scheduled Hollow Forge tactics](roadmap/action.md). Revisit the paired courses with sound off before accepting that row. Carry the same distinction between scheduled action and played results through the remaining windows.
+* **Revisited in 1.97 · V.h.** [Both watches](archive/releases/1.97.md#which-hand) have controller evidence with and without sound, including the six catches upstairs. The White Road has no timer. Its goal is the house. The controller knows the sled solution and reads the hand timing. Unaided discovery and reaction time remain open for V.i, VIII.e and XI.d. Also try finding [both lines in the Crypt](gallery/beneath.md#two-lines-of-brass) on the real screen.
 
 ## Tunes away from home
 

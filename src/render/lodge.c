@@ -183,6 +183,9 @@ void figure(const Game *g, Guest who, V at, float home, float reach, int seed) {
     if (m.talking) { // They know what they're saying
         memcpy(other.msg, g->msg, sizeof other.msg);
         other.speaking = g->speaking;
+        other.dialog = g->dialog;
+        if (g->dialog == QUILL)
+            other.p.city = g->p.city;
     }
     if (guestHabit >= 0 && !m.talking) // Somebody with a job to do
         m.habit = guestHabit, m.weight = 1;

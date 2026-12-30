@@ -455,6 +455,37 @@ void updateCamera(Game *g, bool snap) {
             float near = overRim(p, s, c, 0, 3.75f);
             orbit = .79f * near;
             lift = 1.22f * near;
+        } else if (p->area == LONG_HALL && !atTable(p)) {
+            float near = overRim(p, s, c, sites[QUILL].x, QUILL_DESK_Z);
+            // Give the lens room to clear the paperwork on the way out.
+            const CryptWall *desk = hallWalls + CLERK_COUNTER;
+            float counter = clamp((5 - dist(p->x - desk->x, p->z - desk->z)) * .45f, 0, 1);
+            lift = fmaxf(.96f * near, .62f * counter);
+            orbit = .85f * near;
+            rise = .42f * counter;
+        } else if ((p->area == LOWER_GEAR || p->area == UPPER_GEAR) && practiceOpen(p)) {
+            bool high = p->area == UPPER_GEAR;
+            if (!high || (p->watchfire & LOWER_STAMP)) {
+                const Site *rail = sites + (high ? UPPER_RAIL : LOWER_RAIL);
+                float near = overRim(p, s, c, rail->x, rail->z + .73f);
+                orbit = .69f * near;
+                // Clear the rail as it passes between us and the traveler.
+                float back = overRim(p, -s, -c, rail->x, rail->z + .73f);
+                lift = 1.19f * back;
+                rise = .33f * near + .42f * back;
+            }
+        } else if (p->area == CHOIR_LOFT || p->area == CROCUS_RUN) {
+            bool prism = p->area == CHOIR_LOFT;
+            const Site *at = sites + (prism ? LEAD_PRISM : COOL_ROOT);
+            float near = overRim(p, s, c, at->x, at->z);
+            orbit = (prism ? .68f : .49f) * near;
+            lift = (prism ? .88f : 1.68f) * near;
+            if (!prism) {
+                // Look over the arching root when turning back to the beds.
+                float bed = clamp((4 - dist(p->x - at->x, p->z - at->z)) * .52f, 0, 1);
+                lift = fmaxf(lift, 1.72f * bed);
+                rise = .51f * bed;
+            }
         } else if (p->area == TREASURE_HALL || p->area == MILL_ROOM) {
             // Leave the key, dancers and miller in view while walking up.
             // Barley stands a pace behind the address where we can speak.

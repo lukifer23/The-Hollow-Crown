@@ -206,12 +206,13 @@ static void sledPanel(const Game *g) {
         wren(583, 226, PALE_WOOD);
     else
         icon(568, 210, 30, I_SPARK, MAP_PAPER);
-    label(-537, 259, 0, MUTED, "%s",
-          s->threaded ? (s->used                     ? "Thread spent"
-                         : needleCrossing(m, s, dir) ? "Use thread"
-                                                     : "Thread ready")
-          : fee       ? "Road chosen"
-                      : "Pick a road");
+    if (needleCrossing(m, s, dir)) {
+        Sleigh plain = *s;
+        plain.threaded = false;
+        label(-537, 259, 0, TEAL, "Needle   %d to %d", sledCharge(m, &plain, dir), fee);
+    } else
+        label(-537, 259, 0, MUTED, "%s", s->threaded ? (s->used ? "Thread spent" : "Thread ready")
+                                                     : fee ? "Road chosen" : "Pick a road");
     if (fee)
         label(-537, 299, 0, fee > s->coal ? RUST : GOLD, "A   Pay %d", fee);
     else
@@ -289,10 +290,10 @@ static void whiteHelp(const Game *g) {
         label(36, 94, 0, GOLD, "From the lantern, one step at a time");
         paragraph(high ? "Go up twice. Right twice to the stove. Up to the ridge. Right twice for "
                          "the first watcher. "
-                         "Down three times for the other. Left to the fire."
+                         "Down three times for the other. Left to the house."
                        : "Up twice, then right three times, right along the top. Down to the "
                          "stove. Right for "
-                         "the second watcher. Down twice to the fire.",
+                         "the second watcher. Down twice to the house.",
                   36, 152, 561, CREAM);
         label(36, 356, 0, TEAL, "L on the board starts a new trip.");
         palaceKeys("A   Rules        B   Back");

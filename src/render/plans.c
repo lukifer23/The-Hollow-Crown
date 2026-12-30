@@ -1,5 +1,6 @@
 #include "interface.h"
 #include "dungeon.h"
+#include <stdio.h>
 
 static void glyph(int x, int y, int n, Color c) {
     switch (n) {
@@ -369,16 +370,34 @@ void underMap(Game *g) {
             rect(mx(w->x - w->wide), my(w->z + w->deep), mx(w->x + w->wide) - mx(w->x - w->wide),
                  my(w->z - w->deep) - my(w->z + w->deep), 0x5a6884, 255);
         }
-        rect(mx(-1.8f), my(CRYPT_LINE) - 1, mx(1.8f) - mx(-1.8f), 3, GOLD, 255);
+        for (int i = 0; i < cryptPillarCount; i++) {
+            int x = mx(cryptPillars[i].x), y = my(cryptPillars[i].z);
+            rect(x - 4, y - 4, 9, 9, 0x5a6884, 255);
+            rect(x - 2, y - 2, 5, 5, 0xa4b6c8, 255);
+        }
+        for (int i = 0; i < COUNT(cryptSills); i++)
+            rect(mx(cryptSills[i].left), my(CRYPT_LINE) - 1,
+                 mx(cryptSills[i].right) - mx(cryptSills[i].left), 3, GOLD, 255);
         if (!(p->crypt & DREW_BOLT))
-            rect(mx(-11.6f) - 2, my(-17), 4, my(-19.5f) - my(-17), RUST, 255);
+            rect(mx(BOLT_X) - 2, my(BOLT_Z + 1.25f), 4, my(BOLT_Z - 1.25f) - my(BOLT_Z + 1.25f), RUST, 255);
+        else
+            rect(mx(BOLT_X), my(BOLT_Z - 1.25f) - 1, 10, 3, TEAL, 255);
+        if (p->crypt & BEAT_UNDERTOW)
+            source(CLASP_STAND, I_SHIELD, p->crypt & TIDE_CLASP ? TEAL : GOLD);
         source(OSIER_SHELF, I_BOOK, p->crypt & READ_SHELF ? TEAL : GOLD);
         source(TIDE_BOOK, I_BOOK, p->crypt & READ_TIDES ? TEAL : GOLD);
         source(WEST_CHEST, I_PACK, p->crypt & WEST_HOARD ? TEAL : GOLD);
         source(EAST_CHEST, I_PACK, p->crypt & EAST_HOARD ? TEAL : GOLD);
-        line = p->crypt & BEAT_UNDERTOW
-                   ? "Undertow has stood down. The others still walk their rounds."
-                   : "The gold line is safe to stand behind. Everything past it will swing at you.";
+        if ((p->crypt & (BEAT_UNDERTOW | TIDE_CLASP)) == BEAT_UNDERTOW)
+            line = "Look under the helmet on the north stand. The other guards still walk their rounds.";
+        else if (p->crypt & TIDE_CLASP) {
+            snprintf(note, sizeof note, "Tide clasp. Block a light hit for %d stamina. The guards still walk their rounds.",
+                     guardCost(p));
+            line = note;
+        } else if (p->crypt & DREW_BOLT)
+            line = "West passage open. Keep south of either gold line to stay safe.";
+        else
+            line = "South of the gold lines is safe. Go round the shield or wait for a swing.";
         break;
     case BRIAR:
         for (int i = 0; i < briarHedgeCount; i++) {

@@ -207,7 +207,7 @@ void longHall(void) {
         }
     }
     // Quill's desk, a chute, and a very tidy pile.
-    const CryptWall *desk = hallWalls + 5;
+    const CryptWall *desk = hallWalls + CLERK_COUNTER;
     box3(desk->x, 0, desk->z, desk->wide, .92f, desk->deep, HONEYWOOD);
     box3(desk->x, .92f, desk->z, desk->wide + .1f, .1f, desk->deep + .1f, shade(HONEYWOOD, 1.2f));
     for (int i = 0; i < 7; i++)
@@ -295,7 +295,7 @@ void hallScene(const Game *g) {
     float t = g->poseTime * DT;
     bool open = g->p.city & LID_OPEN;
     if (!atTable(&g->p))
-        figure(g, (Guest){3, 2, 1, 1, 4, WARDEN_SASH}, (V){-5.4f, 0, -3.1f}, PI, 6, 57);
+        figure(g, (Guest){3, 2, 1, 1, 4, WARDEN_SASH}, (V){sites[QUILL].x, 0, QUILL_DESK_Z}, PI, 6, 57);
     static const Point lamps[] = {{-9, -13}, {9, -13}, {9, -7}, {-9, -7}};
     for (int i = 0; i < COUNT(lamps); i++)
         lampPool(LONG_HALL, lamps[i].x, lamps[i].z, 3.6f, 130);

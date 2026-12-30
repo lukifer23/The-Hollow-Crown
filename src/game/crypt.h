@@ -20,6 +20,14 @@ enum {
     TIDE_CLASP = 8192, // Guarding costs half as much stamina.
     CRYPT_BITS = (1 << 14) - 1
 };
+// The lamp and the west passage both lead out of the refuge. The
+// rectangles across those gaps are shared by the floor and the map.
+typedef struct {
+    float left, right;
+} CryptSill;
+extern const CryptSill cryptSills[2];
+#define BOLT_X (-11.6f)
+#define BOLT_Z (-18.25f)
 enum { CRYPT_LINE = -13 }; // Nothing hostile crosses it, or looks over it.
 typedef struct {
     float x, z, wide, deep; // Half extents

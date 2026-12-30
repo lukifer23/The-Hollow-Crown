@@ -62,7 +62,9 @@ compare("footprints", ("smallOwl prints toastMoth curtsey birdLens slipway holt 
                        "stepFloat redStepFish").split())
 compare("wardens", "socks lampThere dryDock foundKevin kevinHome eastWolves".split())
 compare("keeper", ("choirFirst firstRaft riverWarden smallCup softBop breathing spareCoat thursdayAgain smallProudBell").split())
-compare("lowcrypt", ("lowDoor safeLamp sentinelSwing wispSpark lastHall anchorSwing stoodDown tideClasp alwaysHere tideBook").split())
+compare("lowcrypt", ("lowDoor safeLamp sentinelSwing sevenPairs wispSpark lastHall anchorSwing stoodDown "
+                     "tideClasp alwaysHere tideBook sideDoor cryptMap").split())
+compare("dryshoes", "ourDrawer sevenPairs redShoes sixPairs nellsDoor".split())
 compare("briar", ("rainTub frozenTub skatingBoat sevenRings sevenStones onTheIce redSign lampPost frogStone rakeSwing "
                   "thornCharge slowPuff oldHedge bigArms fromTheLeft sitsDown inRoses").split())
 compare("thorncourt", ("wildCamp thistle rattleRun twoPuffs longRake courtThreshold thornCourt firstCord kingRuns kingWaiting beforeWord kingFlowers afterWord roseArch").split())
@@ -79,7 +81,7 @@ compare("underdeep", ("knittedLid hushwater darkLake firstGlow blueLake thePillo
                       "bigDim smallDim wholeRim lastGlimmer stillLit oneSpark darkAtLast").split())
 compare("glasscoast", ("glassCoast patientGull tideTurning lowTide caveMouth tideCaves doorRaft starDoor observatory turnedMirror sixChairs "
                        "lookLine bottlerSkid glimmer tallMirror calmMirror learnStill learnBrave learnKind returnCoin wiseRock").split())
-compare("kingsrest", ("kingsRestQuay quayCat posy warmPipe cityClock palaceDoor palaceHall palaceClerk theVoice sunLoft bigRing sunComesIn curtainDown "
+compare("kingsrest", ("kingsRestQuay quayCat posy warmPipe cityClock palaceDoor palaceHall palaceClerk readForty theVoice sunLoft bigRing sunComesIn curtainDown "
                       "emptyThrone stripeOfSun armoryLine tinGuard mothlight emptyArmor standingStill offDuty").split())
 compare("meeting", ("doorByTheCurtain roundRoom winterLine snowling flurry badWinter snowdrops rimeOnTheQuay sedgeInTown yaraInTown marramInTown nodInTown "
                     "ondraInTown muddledTable hollowKing itsWarm sunStore daylightInTheSquare untiedRope chairsOutside "
@@ -264,10 +266,10 @@ compare("warmbrick", ("ridgeBeyond whiteGutters breadStory townPipes beforeTheBe
                     "spareHeat warmFlowers workRota eastWheel threeRepairs oneShift firstShift "
                     "shiftAfterShift pegsOfIron atTheWash outOfTheOven "
                     "intoTheHouse insideWinter theFloorAbove engineersVault flueWithFour "
-                    "courtInBalance redOrBlue crewBench singingLinen overTheCourt "
+                    "courtInBalance redOrBlue passTheRail crewBench singingLinen overTheCourt "
                     "keyUnderWool afterTheKey backToBread ordinaryMorning streetWatch brickCart warmSock lastBrick "
                     "dayOff paperRunner aboveTheAsh receiptDue pitchOfTheBell twelveSocks "
-                    "aRoadInMyPocket bellLip silverEye cheaperLine foundersCrack carryANote").split())
+                    "aLittleSled aRoadInMyPocket lastDrift twoStars bellLip silverEye cheaperLine foundersCrack carryANote").split())
 
 def paths(name):
     index = "points" if name == "adventure" else name + "-points"

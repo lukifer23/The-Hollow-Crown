@@ -617,6 +617,43 @@ static void closePoses(void) {
     assert(!nv);
 }
 
+// The address on the map is the place to stand, across the desk from
+// the clerk. Check the actual speaker through the handoff of the letter.
+static void aLetterForQuill(void) {
+    static Game t;
+    const Site *desk = sites + QUILL;
+    t.p = (Save){.area = LONG_HALL, .x = desk->x, .z = desk->z, .city = ENTERED_HALL | MET_QUILL};
+    t.dialog = QUILL;
+    V clerk = {desk->x, 0, QUILL_DESK_Z};
+    assert(behindCounter(QUILL, desk->z) == clerk.z && clerk.z - desk->z > 2.7f);
+    bool hailed = false;
+    for (int i = 0; i < 117; i++) {
+        t.poseTime = 13200 + i;
+        t.page = i < 30 ? PLAY : TALK;
+        if (i == 30)
+            t.p.city |= GAVE_LETTER;
+        Manners m = mannersOf(&t, 57, clerk, PI, true, true);
+        assert(m.talking == (i >= 30));
+        if (m.habit == WAVING && m.weight > 0) {
+            assert(!m.talking);
+            hailed = true;
+        }
+        assert(!speakingFrom(&t, (V){desk->x, 0, desk->z}));
+    }
+    assert(hailed);
+    strcpy(t.msg, "Forty-one of these I stamped. I thought HE read them.");
+    t.speaking = 47;
+    Pose worried = {0}, relieved = {0};
+    assert(quillTroubled(&t));
+    guestTalk(&t, &worried, 57);
+    assert(worried.talking && worried.cue == OPEN_HAND && worried.gesture > 0);
+    t.p.city |= TOLD_QUILL;
+    assert(!quillTroubled(&t));
+    guestTalk(&t, &relieved, 57);
+    assert(relieved.gesture > 2 * worried.gesture);
+    puts("PASS Quill greets us on approach and reads the letter from behind the desk");
+}
+
 static void smithContact(void) {
     // Follow the end cap of the hammer through each stroke and rebound.
     Game g = {.page = PLAY, .p.area = FIELD};
@@ -1069,6 +1106,7 @@ int main(void) {
     mirrorBudget();
     loadoutBudget();
     closePoses();
+    aLetterForQuill();
     articulated();
     bowTiming();
     stanceContinuity();

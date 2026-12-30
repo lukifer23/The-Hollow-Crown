@@ -290,6 +290,11 @@ static void pump(int area, float x, float z, int facts, int site) {
     assert(valid(&p));
     assert(goal(&walk)->site == site);
     followNeedle(&walk, site, -1);
+    if (site == STAIR_DOOR) {
+        step(&walk, (Cmd){.hit = A});
+        assert(walk.p.area == RAIN_STAIR && valid(&walk.p));
+        assert(goal(&walk)->site == DRIFTWOOD && walk.p.works == p.works);
+    }
 }
 // Check the full stitched path at Rowan's clearance, independent
 // of early corner turns. Include both directions around the orchard lake.
@@ -354,8 +359,37 @@ static void morningMarket(void) {
         assert(nearest(&walk)==INNKEEPER);
     }
 }
+// The long recording takes the lift away from the Vault. Leave via
+// the original stairs instead, with the star wheel still partly set.
+static void backToTheDais(void) {
+    Save midway = {.hp = 100, .area = ORRERY, .z = -14, .yaw = PI, .watch = WATCH_RECORDS,
+                   .skyworks = SAW_ORRERY | SAW_CISTERN | SAW_RISE | SKY_FOUR | (2u << SKY_HAND)};
+    assert(valid(&midway));
+    Save falseFinish = midway;
+    falseFinish.skyworks |= FIRED_POST;
+    assert(!validSky(&falseFinish));
+    Game walk = {0};
+    resume(&walk, midway);
+    assert(nearest(&walk) == SKY_STAIRS);
+    step(&walk, (Cmd){.hit = A});
+    assert(walk.p.area == GREAT_HALL && walk.page == PLAY && valid(&walk.p));
+    assert(!occupied(&walk, GREAT_HALL, walk.p.x, walk.p.z, .32f));
+    walk.p.yaw = PI / 2;
+    for (int i = 0; i < 26 && nearest(&walk) != SUN_DAIS; ++i)
+        step(&walk, (Cmd){.z = 1});
+    assert(nearest(&walk) == SUN_DAIS);
+    step(&walk, (Cmd){.hit = A});
+    assert(walk.page == TALK && skyPass(&walk));
+    step(&walk, (Cmd){.hit = Y});
+    assert(walk.page == PLAY && walk.p.area == ORRERY && valid(&walk.p));
+    assert(walk.p.skyworks == midway.skyworks && walk.p.watch == midway.watch && !walk.p.xp);
+    assert(!occupied(&walk, ORRERY, walk.p.x, walk.p.z, .32f));
+    puts("PASS leave and return under the sun dais with four lights and the wheel partly turned");
+}
+
 void walkingChecks(void) {
     morningMarket();
+    backToTheDais();
     paths = peak = 0;
     for (int i = -1; i <= 1; i++) {
         pump(PUMP_HALL, 8 * i, i ? 0 : -10, 0, STAIR_DOOR);

@@ -333,12 +333,17 @@ bool verifyRun(const Game *g, const char *name) {
                !memcmp(s.jobs, p->jobs, sizeof s.jobs) && s.jobs[DELIVER] && s.jobs[LOOKOUT] &&
                s.jobs[ESCORT] && !heldJob(&s, DELIVER) && !heldJob(&s, LOOKOUT) &&
                !heldJob(&s, ESCORT) && valid(p);
-    if (!strcmp(name, "lowcrypt"))
-        return s.area == CHOIR && s.weapon == SWORD && s.gold == 97 && s.xp == 326 &&
+    if (!strcmp(name, "lowcrypt") || !strcmp(name, "dryshoes")) {
+        bool shoes = !strcmp(name, "dryshoes");
+        unsigned receipt = DRAWER_OPEN | ((unsigned)(THREAD_GOT | THREAD_HOME) << NELLS_SHOES);
+        return s.area == (shoes ? FIELD : CHOIR) && s.weapon == SWORD &&
+               s.gold == (shoes ? 112 : 97) && s.xp == (shoes ? 338 : 326) &&
+               s.threads == (shoes ? receipt : 0) && s.threads == p->threads &&
                s.crypt == CRYPT_BITS && s.crypt == p->crypt && s.choir == p->choir &&
                completed(&s, Q_KEEPER) && research(&s, LEAF_SENTINEL) == FIELD_NOTE &&
                research(&s, LEAF_WISP) == FIELD_NOTE && research(&s, LEAF_UNDERTOW) == FIELD_NOTE &&
                valid(p);
+    }
     if (!strcmp(name, "briar"))
         return s.area == OWLHOLD && s.weapon == SWORD && s.gold == p->gold && s.xp == p->xp &&
                s.gold == 158 && s.briar == BRIAR_BITS && s.briar == p->briar &&

@@ -148,6 +148,13 @@ static void belowLamp(int kit, int xp) {
     beat(kit, CRYPT_FOES + 3, NULL, NULL);
     go(-9.6f, -6.4f);
     readSite(OSIER_SHELF, "Seven pairs", "sevenPairs");
+    if (g.p.threads & DRAWER_OPEN) {
+        int pastGuard = g.p.xp, pocket = g.p.gold;
+        readSite(OSIER_SHELF, "NELL inside", "redShoes");
+        assert(threadCarried(&g.p, NELLS_SHOES));
+        readSite(OSIER_SHELF, "in your pack", "sixPairs");
+        assert(g.p.xp == pastGuard && g.p.gold == pocket && threadCarried(&g.p, NELLS_SHOES));
+    }
     go(-6.4f, -5.2f);
     go(-3, -5.2f);
     beat(kit, CRYPT_FOES + 1, NULL, NULL);
@@ -205,12 +212,23 @@ static void belowLamp(int kit, int xp) {
     assert(g.p.area == CHOIR && g.p.xp > xp + 60);
 }
 
-void cryptWalk(void) {
+void cryptWalk(bool shoes) {
     visitReader(SMITH, NULL);
     use(SMITH);
     if (g.page != PLAY)
         press(B);
     assert(g.p.weapon == SWORD);
+    // An independent controller variant. Open the drawer before
+    // entering the Crypt, then take the same route past the sentry.
+    if (shoes) {
+        assert(!g.p.threads && g.page == PLAY);
+        strollTo(BOTTOM_DRAWER);
+        readSite(BOTTOM_DRAWER, "Eight things", "ourDrawer");
+        assert(g.p.threads == DRAWER_OPEN);
+        travelTo(HOUSE_OUT + 4);
+        use(HOUSE_OUT + 4);
+        assert(g.p.area == FIELD);
+    }
     lowDoor();
     int xp = g.p.xp;
     pauseSteps(20);
@@ -243,6 +261,26 @@ void cryptWalk(void) {
     resumeTrip();
     assert(g.p.crypt == CRYPT_BITS && valid(&g.p) && completed(&g.p, Q_KEEPER));
     puts("PASS three sentinels, three wisps, Undertow, two chests, two old stories and a short way home");
+    if (shoes) {
+        assert(threadCarried(&g.p, NELLS_SHOES));
+        ringFor(farStopOf(FIELD));
+        catchUp(STRANGER);
+        int before = g.p.xp, coins = g.p.gold;
+        for (int n = 0; n < 4 && !threadHome(&g.p, NELLS_SHOES); ++n) {
+            press(A);
+            assert(g.page == TALK && g.dialog == STRANGER);
+            if (threadHome(&g.p, NELLS_SHOES)) {
+                assert(!strcmp(g.msg, lostThings[NELLS_SHOES].home));
+                pauseSteps(35);
+                mark("nellsDoor");
+            }
+            press(B);
+        }
+        assert(threadHome(&g.p, NELLS_SHOES) && g.p.xp == before + 12 && g.p.gold == coins + 15);
+        resumeTrip();
+        assert(threadHome(&g.p, NELLS_SHOES) && g.p.xp == before + 12 && g.p.gold == coins + 15);
+        puts("PASS Nell's shoes through Undertow, Continue, delivery at home and Continue again");
+    }
 }
 
 // The sword has both the Reed grip and a Bell guard. A single socket
@@ -292,32 +330,6 @@ static void readyHands(int kit) {
         assert(!g.p.sunMark && !g.p.moonMark);
 }
 
-// In a pair of fresh copies, spend the same time at the volume control.
-// No direct edits to the settings or the resumed traveler.
-static void setVolume(const char *volume) {
-    assert(!strcmp(volume, "0") || !strcmp(volume, "7"));
-    int target = volume[0] - '0';
-    press(START);
-    for (int i = 0; i < 4; ++i)
-        press(DOWN);
-    press(A);
-    assert(g.page == OPTIONS && !g.row && g.opt.volume == 7);
-    for (int i = 0; i < 5; ++i)
-        press(DOWN);
-    for (int i = 0; i < 7; ++i)
-        press(target ? 0 : LEFT);
-    assert(g.page == OPTIONS && g.row == 5 && g.opt.volume == target);
-    pauseSteps(30);
-    mark("byEar");
-    press(B);
-    press(B);
-    Settings back = {0};
-    assert(g.page == PLAY && options(&back, false));
-    assert(back.volume == target && back.mode == g.opt.mode);
-}
-
-// Turn away from the first west wisp after passing the sentinel.
-// The launch warning ends while the pair of sparks is still coming.
 static void lookAway(void) {
     go(0, -11);
     beat(UNMARKED, CRYPT_FOES, "sentinelSwing", "emptyAgain");
@@ -416,7 +428,7 @@ void earnedCrypt(int kit, int mode) {
         readyHands(UNMARKED);
         const char *volume = getenv("CROWN_WISP_VOLUME");
         if (volume)
-            setVolume(volume);
+            setPilotVolume(volume);
         lookAway();
         return;
     }
@@ -646,7 +658,135 @@ static void tideWords(void) {
     }
 }
 
+// A player can reach the same door without fighting a single sentinel.
+static void westPassage(void) {
+    static Game t;
+    for (int west = 0; west < 2; west++) {
+        Save p = byTheLamp, disk;
+        if (west)
+            p.x = -14;
+        assert(valid(&p) && sideDoor(&p, BOLT_X, BOLT_Z, .1f));
+        resume(&t, p);
+        for (int i = 0; i < (west ? 12 : 188); i++)
+            step(&t, (Cmd){.x = west ? 1 : -1});
+        assert((t.p.x < BOLT_X) == west && !inDanger(&t.p) && t.target == SIDE_BOLT);
+        // The landing may already afford a sighting for Ivi's book.
+        t.slot = 2;
+        finishSave(&t);
+        unsigned seen = t.p.crypt;
+        assert((seen & ~(SAW_SENTINEL | SAW_WISP)) == p.crypt);
+        step(&t, (Cmd){.held = A, .hit = A});
+        assert(t.page == TALK && t.dialog == SIDE_BOLT && strstr(t.msg, west ? "lamp" : "chain"));
+        assert(t.p.crypt == (seen | DREW_BOLT) && t.save && t.sound == WOOD_LOW);
+        finishSave(&t);
+        assert(t.card == CARD_OK && load(2, &disk) == SLOT_READY);
+        assert(disk.crypt == t.p.crypt && !sideDoor(&disk, BOLT_X, BOLT_Z, .1f));
+        resume(&t, disk);
+        int old = t.p.xp;
+        for (int i = 0; i < 34; i++)
+            step(&t, (Cmd){.x = west ? 1 : -1});
+        assert((t.p.x > BOLT_X) == west && !inDanger(&t.p));
+        finishSave(&t);
+        assert(strstr(cryptVisit(&t, SIDE_BOLT), west ? "chain" : "lamp"));
+        assert(!t.save && (t.p.crypt & DREW_BOLT) && t.p.xp == old && t.p.hp == 100);
+    }
+    puts("PASS the west bolt from either side, open after reload with no fight");
+}
+// Controller responses to the first sentry. Only the guard case reads the
+// remaining wind-up (for a controlled parry). The other three replays share
+// the same opening and use fixed inputs, including a missed dodge as control.
+static void sentryOnDuty(void) {
+    static Game t;
+    enum { ANSWER, FLANK, MISS, RETREAT };
+    for (int mode = 0; mode < 3; mode++)
+        for (int tactic = ANSWER; tactic <= RETREAT; tactic++) {
+            resume(&t, byTheLamp);
+            t.opt.mode = mode;
+            Enemy *e = t.enemy + CRYPT_FOES;
+            bool shield = false, aimed = false, rocked = false;
+            for (int k = 0; k < 226; k++) {
+                Cmd c = {0};
+                if (k < 112)
+                    c.z = 1;
+                else if (tactic == ANSWER) {
+                    if (e->wind && e->wind <= 7)
+                        c.held = L, c.hit = e->wind == 7 ? L : 0;
+                    else if (e->stun)
+                        c.held = X, c.z = e->z - t.p.z > 1.6f;
+                } else if (tactic == RETREAT) {
+                    if (k >= 123 && k < 197)
+                        c.z = -1;
+                } else if (k < 136)
+                    c.x = 1;
+                else if (k >= 152 && k < 187) {
+                    c.z = 1;
+                    if (k == 152 && tactic == FLANK)
+                        c.hit = c.held = B;
+                } else if (k >= 187 && k < 218)
+                    c.x = -1;
+                step(&t, c);
+                shield |= shieldUp(&t, CRYPT_FOES);
+                aimed |= e->wind && !shieldUp(&t, CRYPT_FOES);
+                rocked |= e->stun > 0;
+            }
+            assert(shield && aimed && e->attacks == 1 && t.page == PLAY && t.p.area == CRYPT);
+            assert((t.p.hp < 100) == (tactic == MISS) && rocked == (tactic == ANSWER));
+            assert((e->hp < encounters[CRYPT_FOES].hp) == (tactic == ANSWER));
+            if (tactic == RETREAT)
+                assert(!inDanger(&t.p) && !(t.p.crypt & BEAT_SENTINEL));
+            if (tactic == FLANK)
+                assert(t.p.z > e->z + 1 && !shieldUp(&t, CRYPT_FOES) && t.p.xp == byTheLamp.xp);
+        }
+    puts("PASS the raised shield, guard and answer, roll past, missed roll and retreat in three modes");
+}
+
+// Cross the west line, draw a real wisp volley and sprint back through
+// the opening. The traveler need never press an attack or claim a win.
+static void acrossTheBrass(void) {
+    static Game t;
+    const int n = CRYPT_FOES + 5;
+    for (int mode = 0; mode < 3; mode++) {
+        resume(&t, byTheLamp);
+        t.opt.mode = mode;
+        int flying = 0;
+        bool exposed = false;
+        for (int k = 0; k <= 456; k++) {
+            Cmd c = {0};
+            if (k < 184)
+                c.x = -1;
+            else if (k == 184 || (t.page == TALK && k % 8 == 0))
+                c.held = c.hit = A;
+            else if (t.page == PLAY) {
+                if (t.p.x > -14)
+                    c.x = -1;
+                else if (k < 366)
+                    c.z = 1;
+                else if (t.p.z > -18)
+                    c.z = -1, c.held = SPRINT;
+            }
+            step(&t, c);
+            exposed |= inDanger(&t.p);
+            int volley = 0;
+            for (int j = 0; j < PROJECTILES; j++) {
+                const Missile *m = t.fight.shots + j;
+                if (m->left > 0 && m->owner == n) {
+                    assert(m->z >= CRYPT_LINE);
+                    volley++;
+                }
+            }
+            if (volley > flying)
+                flying = volley;
+        }
+        assert(exposed && t.enemy[n].attacks == 1 && flying == (mode ? 2 : 1));
+        assert(!inDanger(&t.p) && t.p.x < BOLT_X && t.p.z <= -18 && t.p.hp == 100);
+        assert((t.p.crypt & DREW_BOLT) && !(t.p.crypt & (BEAT_SENTINEL | BEAT_WISP | BEAT_UNDERTOW)));
+    }
+    puts("PASS the west passage with one or two sparks, no blows and no lost health");
+}
 void cryptChecks(void) {
+    sentryOnDuty();
+    acrossTheBrass();
+    westPassage();
     tideWords();
     bigFights();
     records();

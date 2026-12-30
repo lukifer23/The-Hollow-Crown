@@ -1,6 +1,10 @@
 #pragma once
 #include <stdbool.h>
 
+// Quill works behind the stamp. The A prompt is on the visitor's side.
+#define CLERK_COUNTER 5
+#define QUILL_DESK_Z (-3.1f)
+
 // King's Rest, over the water and under a lid. Everybody in it is warm, and
 // everybody is a bit worried about what happens if they ever aren't.
 enum {
@@ -50,4 +54,4 @@ bool lidClear(const LidPanel *lid);
 
 bool validCity(const Save *p);
 bool cityOpen(const Save *p, int site);
-bool citySolid(int area, float x, float z, float r, float height);
+bool citySolid(int area, float x, float z, float r, float height, bool lens);
