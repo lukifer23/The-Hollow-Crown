@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Build the optional on-screen campaign measurement in separate DerivedData.
+# The regular simulator and device builds contain no recording or player.
+set -euo pipefail
+source "$(dirname "$0")/env.sh"
+source "$(dirname "$0")/xcode-env.sh"
+cd "$IOS_ROOT"
+target=${1:-simulator}
+args=()
+case "$target" in
+    simulator)
+        dest='generic/platform=iOS Simulator'
+        args+=(CODE_SIGNING_ALLOWED=NO PRODUCT_BUNDLE_IDENTIFIER=com.lukifer23.thehollowcrown.journey)
+        ;;
+    device)
+        dest='generic/platform=iOS'
+        args+=(CODE_SIGNING_ALLOWED=NO)
+        ;;
+    device-signed)
+        dest='generic/platform=iOS'
+        args+=("DEVELOPMENT_TEAM=${DEVELOPMENT_TEAM:?Set your development team}"
+               "PRODUCT_BUNDLE_IDENTIFIER=${IOS_BUNDLE_ID:?Set the development bundle identifier}")
+        ;;
+    *)
+        echo "Usage: $0 [simulator|device|device-signed]" >&2
+        exit 2
+esac
+if [[ ! -d ios/TheHollowCrown.xcodeproj ]]; then ./tools/ios/bootstrap.sh; fi
+"$MAKE_BIN" -j4 -f tools/ios/host.mk CFLAGS=-ffp-contract=off headless build/ios-host/journey
+scratch=$(mktemp -d "$IOS_ROOT/build/ios-profile.XXXXXX")
+trap 'rm -rf "$scratch"' EXIT
+mkdir "$scratch/pilot"
+build/adventure "$scratch/pilot" start route
+build/adventure "$scratch/pilot" finish route
+build/ios-host/journey "$scratch/pilot/route" "$scratch/check" >"$scratch/DFMeasuredJourney.h"
+mv "$scratch/DFMeasuredJourney.h" "$IOS_ROOT/build/"
+xcodebuild -project ios/TheHollowCrown.xcodeproj -scheme TheHollowCrown \
+    -configuration Release -destination "$dest" -derivedDataPath "$IOS_ROOT/build/JourneyData" \
+    'OTHER_CFLAGS=$(inherited) -DDF_MEASURE_JOURNEY=1' \
+    'OTHER_CPLUSPLUSFLAGS=$(inherited) -DDF_MEASURE_JOURNEY=1' "${args[@]}" build

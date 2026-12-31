@@ -11,6 +11,13 @@ extern "C" {
 // manifest.txt and the generated blobs. Returns 1 on success.
 int dfHostStart(const char *dataDir, const char *resourcesDir);
 void dfHostStop(void);
+#ifdef DF_MEASURE_JOURNEY
+// Measurement builds only. Begin with a fresh, isolated profile.
+void dfHostBeginJourney(void);
+int dfHostJourneyTicks(void);
+int dfHostJourneyTotal(void);
+const char *dfHostJourneyError(void);
+#endif
 // Advance simulation/render and present into a CAMetalLayer (may be NULL for
 // offline frame runs). dt is seconds since the previous presentation.
 void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs);

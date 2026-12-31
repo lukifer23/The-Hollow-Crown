@@ -73,6 +73,36 @@ int dfHostStartAudio(void) {
 static bool paused, wantsLayout;
 static double acc;
 static char errorText[512];
+
+#ifdef DF_MEASURE_JOURNEY
+typedef struct {
+    Cmd input;
+    int page, area, hp, puzzle, attack;
+    float x, z;
+} DFJourneyStep;
+#include "DFMeasuredJourney.h"
+static int journeyTick;
+static bool measuringJourney;
+static char journeyError[256];
+int dfHostJourneyTicks(void) { return journeyTick; }
+int dfHostJourneyTotal(void) { return sizeof dfJourney / sizeof *dfJourney; }
+const char *dfHostJourneyError(void) { return journeyError; }
+void dfHostBeginJourney(void) {
+    journeyError[0]=0;
+    journeyTick=0;
+    measuringJourney=true;
+}
+static bool verifyJourney(void) {
+    const DFJourneyStep *r=dfJourney+journeyTick++;
+    if (r->page==(int)g.page && r->area==g.p.area && r->hp==g.p.hp && r->puzzle==g.p.puzzle &&
+        r->attack==g.attack && fabsf(r->x-g.p.x)<.01f && fabsf(r->z-g.p.z)<.01f) return true;
+    snprintf(journeyError,sizeof journeyError,
+             "Tick %d page %d/%d area %d/%d hp %d/%d puzzle %d/%d attack %d/%d at %.3f,%.3f expected %.3f,%.3f",
+             journeyTick,g.page,r->page,g.p.area,r->area,g.p.hp,r->hp,g.p.puzzle,r->puzzle,g.attack,
+             r->attack,g.p.x,g.p.z,r->x,r->z);
+    return false;
+}
+#endif
 static DFTouchLayout layout;
 static float padX, padY;
 static int surfaceW, surfaceH;
@@ -449,6 +479,9 @@ void dfHostStop(void) {
     if (!ready)
         return;
     dfGLDrain();
+#ifdef DF_MEASURE_JOURNEY
+    measuringJourney=false;
+#endif
     dfHostProfile(NULL);
     dfAudioClose();
     shutdownGL();
@@ -594,6 +627,10 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
         fastFrames--;
     if (!fastFrames) dfMotionReset();
     int n = ticks(&acc, dt);
+#ifdef DF_MEASURE_JOURNEY
+    if (measuringJourney && n>dfHostJourneyTotal()-journeyTick)
+        n=dfHostJourneyTotal()-journeyTick;
+#endif
     double touchToStep = -1;
     if (n && touchReceived) {
         touchToStep = nowMs() - touchReceived;
@@ -611,6 +648,9 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
         float spin = g.spin, turn = g.leaf.turn;
         bool close = g.closeUp;
         if (appleDisplay.touch) dfNavApply(&g, &c);
+#ifdef DF_MEASURE_JOURNEY
+        if (measuringJourney) c=dfJourney[journeyTick].input;
+#endif
         visitInput(&g, c);
         // A tap may be over by the time a queued swing starts. Keep the
         // timing ring on the initiating control through the follow-through.
@@ -645,6 +685,12 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
             dfInputContextChanged();
             dfNavCancel();
         }
+#ifdef DF_MEASURE_JOURNEY
+        if (measuringJourney && !verifyJourney()) {
+            n=j+1;
+            break;
+        }
+#endif
 
     }
     double renderStart = nowMs();

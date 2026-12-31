@@ -27,6 +27,11 @@
     int _memoryLimit;
     uint64_t _lastQueuedAudio;
     int _targetHz;
+#ifdef DF_MEASURE_JOURNEY
+    NSString *_journey;
+    UIButton *_stop;
+    BOOL _ended, _savedIdlePolicy;
+#endif
 }
 
 - (void)viewDidLoad {
@@ -46,7 +51,77 @@
     _errorLabel.hidden = YES;
     _errorLabel.userInteractionEnabled = NO;
     [self.view addSubview:_errorLabel];
+#ifdef DF_MEASURE_JOURNEY
+    if ([NSProcessInfo.processInfo.arguments containsObject:@"--df-measure-journey"]) {
+        NSString *key = NSProcessInfo.processInfo.environment[@"DF_MEASURE_TOKEN"];
+        NSUUID *token = key ? [[NSUUID alloc] initWithUUIDString:key] : nil;
+        // The empty string makes a missing token fail closed before storage opens.
+        _journey = token && getenv("DF_PROFILE") ?
+            [NSTemporaryDirectory() stringByAppendingPathComponent:token.UUIDString] : @"";
+    }
+#endif
 }
+
+#ifdef DF_MEASURE_JOURNEY
+- (void)beginJourney {
+    _controls.userInteractionEnabled = NO;
+    _stop = [UIButton buttonWithType:UIButtonTypeSystem];
+    [_stop setTitle:@"Stop measurement" forState:UIControlStateNormal];
+    [_stop setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
+    _stop.backgroundColor = [UIColor colorWithWhite:0 alpha:.7];
+    _stop.layer.cornerRadius = 10;
+    [_stop addTarget:self action:@selector(returnToTitle) forControlEvents:UIControlEventTouchUpInside];
+    [self.view addSubview:_stop];
+    _stop.translatesAutoresizingMaskIntoConstraints = NO;
+    [NSLayoutConstraint activateConstraints:@[
+        [_stop.centerXAnchor constraintEqualToAnchor:self.view.centerXAnchor],
+        [_stop.topAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.topAnchor],
+        [_stop.heightAnchor constraintEqualToConstant:44],
+        [_stop.widthAnchor constraintEqualToConstant:190]
+    ]];
+    _savedIdlePolicy = UIApplication.sharedApplication.idleTimerDisabled;
+    UIApplication.sharedApplication.idleTimerDisabled = YES;
+    dfHostBeginJourney();
+}
+- (void)endJourney:(NSString *)status {
+    if (_ended) return;
+    _ended = YES;
+    _link.paused = YES;
+    _metalLink.paused = YES;
+    [_controls cancelInput];
+    dfHostPause();
+    [self deactivateAudio];
+    dfHostProfile(NULL);
+    UIApplication.sharedApplication.idleTimerDisabled = _savedIdlePolicy;
+    NSString *result = [NSString stringWithFormat:@"%@ %d/%d\n",status,
+                         dfHostJourneyTicks(),dfHostJourneyTotal()];
+    [_stop setTitle:@"Back to title" forState:UIControlStateNormal];
+    _errorLabel.hidden = NO;
+    _errorLabel.text = result;
+    _errorLabel.backgroundColor = [UIColor colorWithWhite:0 alpha:.65];
+    [result writeToFile:[_journey stringByAppendingPathComponent:@"status"] atomically:YES
+               encoding:NSUTF8StringEncoding error:NULL];
+}
+- (void)returnToTitle {
+    [self endJourney:@"Stopped"];
+    [_stop removeFromSuperview];
+    _stop = nil;
+    _journey = nil;
+    _errorLabel.hidden = YES;
+    _errorLabel.backgroundColor = UIColor.clearColor;
+    dfHostStop();
+    _started = [self openGame:[self supportDirectory]];
+    if (!_started) return;
+    _controls.userInteractionEnabled = YES;
+    _drawable = CGSizeZero;
+    _safe = CGRectZero;
+    _last = 0;
+    [self updateDisplayPlan];
+    [self activateAudio];
+    _link.paused = NO;
+    _metalLink.paused = NO;
+}
+#endif
 
 - (BOOL)prefersStatusBarHidden { return YES; }
 - (BOOL)prefersHomeIndicatorAutoHidden { return YES; }
@@ -58,6 +133,13 @@
     NSArray<NSString *> *dirs = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES);
     NSString *base = dirs.firstObject;
     NSString *dir = [base stringByAppendingPathComponent:@"Dawnforge/HollowCrown"];
+#ifdef DF_MEASURE_JOURNEY
+    if (_journey) {
+        if (!_journey.length || [NSFileManager.defaultManager fileExistsAtPath:_journey] ||
+            [NSProcessInfo.processInfo.arguments containsObject:@"--df-ui-test"]) return nil;
+        dir = _journey;
+    }
+#endif
 #if TARGET_OS_SIMULATOR
     if ([NSProcessInfo.processInfo.arguments containsObject:@"--df-ui-test"]) {
         dir = [base stringByAppendingPathComponent:@"Dawnforge/UI-Tests"];
@@ -83,10 +165,7 @@
     return dir;
 }
 
-- (void)startIfNeeded {
-    if (_started)
-        return;
-    NSString *support = [self supportDirectory];
+- (BOOL)openGame:(NSString *)support {
     NSString *res = [[[NSBundle mainBundle] resourcePath] stringByAppendingPathComponent:@"DawnforgeData"];
     if (!support || !dfHostStart(support.UTF8String, res.UTF8String)) {
         fprintf(stderr, "[HollowCrown] start failed: %s (support=%s res=%s)\n",
@@ -95,7 +174,7 @@
         _errorLabel.text = [NSString stringWithFormat:@"The Hollow Crown could not start:\n%s",
                             dfHostError()];
         _errorLabel.hidden = NO;
-        return;
+        return NO;
     }
     fprintf(stderr, "[HollowCrown] host started, renderer=%s\n", dfGLRendererName());
     fflush(stderr);
@@ -104,7 +183,7 @@
     if (!metalDevice) {
         _errorLabel.text = @"The Hollow Crown could not start:\nno Metal device";
         _errorLabel.hidden = NO;
-        return;
+        return NO;
     }
     _metalView.metalLayer.device = metalDevice;
     _metalView.metalLayer.pixelFormat = MTLPixelFormatBGRA8Unorm;
@@ -112,6 +191,13 @@
     _metalView.metalLayer.contentsScale = self.view.window.windowScene.screen.scale;
     _metalView.metalLayer.drawableSize = CGSizeMake(_metalView.bounds.size.width * _metalView.metalLayer.contentsScale,
                                                     _metalView.bounds.size.height * _metalView.metalLayer.contentsScale);
+    return YES;
+}
+
+- (void)startIfNeeded {
+    if (_started) return;
+    NSString *support = [self supportDirectory];
+    if (![self openGame:support]) return;
     if ([NSProcessInfo.processInfo.arguments containsObject:@"--df-scout"])
         dfHostSelectScout();
     if (getenv("DF_PROFILE")) {
@@ -122,8 +208,23 @@
             capture = [support stringByAppendingPathComponent:record];
         }
 #endif
-        if (!dfHostProfile(capture.fileSystemRepresentation))
+#ifdef DF_MEASURE_JOURNEY
+        if (_journey) capture = [_journey stringByAppendingPathComponent:@"frames.csv"];
+#endif
+        if (!dfHostProfile(capture.fileSystemRepresentation)) {
             NSLog(@"Unable to open frame profile");
+#ifdef DF_MEASURE_JOURNEY
+            if (_journey) {
+                _errorLabel.hidden = NO;
+                _errorLabel.text = @"Unable to record the journey.";
+                dfHostStop();
+                return;
+            }
+#endif
+        }
+#ifdef DF_MEASURE_JOURNEY
+        if (_journey) [self beginJourney];
+#endif
     }
     _started = YES;
     _audioSessionQueue = dispatch_queue_create("com.dawnforge.audio.session", DISPATCH_QUEUE_SERIAL);
@@ -358,13 +459,25 @@
         [_controls refreshControls];
         return;
     }
+#ifdef DF_MEASURE_JOURNEY
+    if (!_journey) [_controls pollController];
+#else
     [_controls pollController];
+#endif
     dfHostFrame(dt, (__bridge void *)layer, (__bridge void *)drawable,
                 (deadline-CACurrentMediaTime())*1000.);
     if (dfHostGraphicsPressure()) [self reduceGraphicsMemory];
     if (_fast != dfHostFastMotion()) [self updateDisplayPlan];
     [_controls refreshControls];
     const char *err = dfHostError();
+#ifdef DF_MEASURE_JOURNEY
+    if (_journey) {
+        if (err && *err) [self endJourney:@(err)];
+        else if (*dfHostJourneyError()) [self endJourney:@(dfHostJourneyError())];
+        else if (dfHostJourneyTicks()==dfHostJourneyTotal()) [self endJourney:@"PASS"];
+        return;
+    }
+#endif
     if (err && *err) {
         _errorLabel.text = [NSString stringWithFormat:@"The Hollow Crown could not continue:\n%s", err];
         _errorLabel.hidden = NO;
@@ -374,6 +487,9 @@
 }
 - (void)willResign:(NSNotification *)n {
     (void)n;
+#ifdef DF_MEASURE_JOURNEY
+    if (_journey && _started && !_ended) [self endJourney:@"Interrupted"];
+#endif
     _link.paused = YES;
     _metalLink.paused = YES;
     [_controls cancelInput];
@@ -382,6 +498,9 @@
 }
 - (void)didBecome:(NSNotification *)n {
     (void)n;
+#ifdef DF_MEASURE_JOURNEY
+    if (_journey && _ended) return;
+#endif
     if (_started) { dfHostResume(); [self updateDisplayPlan]; }
     [self activateAudio];
     _last = 0;

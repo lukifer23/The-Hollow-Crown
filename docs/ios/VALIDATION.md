@@ -1742,3 +1742,40 @@ The compact High, Duo Ultra and mirrored Duo High route audits each
 covered 176 journeys, 129,964 screens, 417,553 action probes and 8,482
 hold and release tests. The new [cover examples](gallery/README.md#changing-weapons-while-steering)
 show the two arrangements. Physical thumb comfort still needs a play test.
+
+## Campaign performance run
+
+Build the opt-in Release measurement and pass the UDID of the simulator.
+It installs with its own bundle ID. Use a simulator with no UI test running.
+
+```sh
+tools/ios/measure-build.sh simulator
+tools/ios/measure-sim.sh "$SIM"
+```
+
+The pilot records ordinary commands from the beginning of a story through
+Cradle Hall and the return trip. A separate game on the host plays the
+commands and records the expected page, area, health, attack counter,
+puzzle state and position after every tick. The app compares these after
+stepping the simulation on the display clock. A discrepancy, interruption
+or early stop invalidates the run. The result and frame timings go in a
+new directory under `build/profiles`. Compare the Vault and Keeper lines
+with the full timing report. Use the touch tests to check the controls.
+The performance recording starts at the simulation command boundary.
+
+The normal build contains no player for this recording. A device measurement
+requires the opt-in `device-signed` build, a fresh UUID in `DF_MEASURE_TOKEN`,
+`DF_PROFILE=1` and the `--df-measure-journey` argument. Use the same developer
+team and development bundle ID as the signed port. Only start from an idle
+phone after backing up the banks. The app writes to `tmp/<UUID>` in its
+container. Retrieve `status` and `frames.csv` together. Run
+`python3 tools/ios/journey_report.py <directory>` and
+`python3 tools/ios/profile.py <directory>/frames.csv`.
+The Stop button returns to ordinary play. Once the recording has finished,
+Back to title has the same effect. Leave the regular build installed.
+
+The 1.106 baseline on the cover simulator ran 5,340 verified ticks in
+89.06 seconds. Of 5,270 callbacks, 880 showed playable Cradle Hall and
+412 faced the keeper. Fight p95 was 1.329 ms for drawing and 0.520 ms on
+the simulator GPU. These are host timings. Several callbacks arrived
+after their target timestamp. Measure displayed frames on the phone.

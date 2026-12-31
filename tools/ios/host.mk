@@ -32,6 +32,8 @@ build/ios-host/stereo: $(IOS_CORE) $(addprefix build/ios-host/,src/audio/mixer.o
 	$(CC) $(OPT) $^ -o $@
 build/ios-host/traveler: $(IOS_CORE) build/ios-host/ios/Tests/Traveler.o
 	$(CC) $(OPT) $^ -o $@
+build/ios-host/journey: $(IOS_CORE) build/native/src/platform/replay.o build/ios-host/ios/Tests/Journey.o
+	$(CC) $(OPT) $^ -o $@
 build/ios-host/visit: $(IOS_CORE) build/native/src/platform/replay.o build/ios-host/ios/Tests/Visit.o
 	$(CC) $(OPT) $^ -o $@
 .PHONY: ios-host
