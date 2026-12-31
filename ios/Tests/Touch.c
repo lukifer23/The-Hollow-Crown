@@ -66,6 +66,98 @@ static void activate(int button) {
     fprintf(stderr,"No action %d on page %d\n", button, g->page);
     abort();
 }
+// Check the physical tap targets emitted by each actual menu, including
+// both directions of the asymmetrical camera cutout. Use the normal
+// presentation and input transforms for every center.
+static void checkPanel(const char *name) {
+    const int layouts[][7] = {
+        {812,375,50,50,0,21,3}, {678,466,93,0,0,20,3}, {678,466,0,93,0,20,3},
+        {1133,744,0,0,24,20,2}, {667,375,0,0,0,0,2}, {640,480,0,0,0,0,1}
+    };
+    for (int k=0; k<COUNT(layouts); ++k) {
+        const int *p = layouts[k];
+        dfHostSetSurfaceSize(p[0],p[1],p[0]*p[6],p[1]*p[6],p[6],p[2],p[3],p[4],p[5]);
+        draw();
+        assert(appleDisplay.count>0);
+        for (int i=0; i<appleDisplay.count; ++i) {
+            DFMenuItem item;
+            assert(dfHostMenuItem(i,&item) && item.name[0]);
+            assert(item.x+1e-5>=p[2] && item.y+1e-5>=p[4]);
+            assert(item.x+item.w<=p[0]-p[3]+1e-5 && item.y+item.h<=p[1]-p[5]+1e-5);
+            if (item.w<43.99 || item.h<43.99)
+                fprintf(stderr,"Small %s %d x %d %s %.2f x %.2f\n",name,p[0],p[1],item.name,item.w,item.h);
+            assert(item.w>=43.99 && item.h>=43.99);
+            // A dense cluster intentionally opens a picker. Every map
+            // point has to hit its own layer, never an adjacent command.
+            enum TouchTarget type = appleDisplay.regions[i].target;
+            int hit = dfHostHit(item.x+item.w*.5,item.y+item.h*.5);
+            if (type==TOUCH_MARK || type==TOUCH_REGION) {
+                assert(hit>0 && appleDisplay.regions[hit-1].target==type);
+                continue;
+            }
+            assert(hit==i+1);
+            for (int j=0; j<i; ++j) {
+                DFMenuItem other;
+                assert(dfHostMenuItem(j,&other));
+                assert(item.x+item.w<=other.x+.001 || other.x+other.w<=item.x+.001 ||
+                       item.y+item.h<=other.y+.001 || other.y+other.h<=item.y+.001);
+            }
+        }
+        if (g->page==MAP) {
+            DFTouchLayout map = dfHostLayout();
+            if (g->desk.mode==MOVE_CURSOR || g->desk.mode==TRACE_PATH) {
+                assert(map.atlasScale>0 && map.atlasRight>=380);
+                if (!k) assert(map.atlasRight>500);
+                const int sizes[] = {1152,512,256,128};
+                assert(fabs(map.atlasScale*sizes[g->desk.zoom]-352)<.01);
+                DFMenuItem chart;
+                assert(dfHostReadout(DFChart,&chart) && chart.w>0 && chart.h>0);
+                assert(fabs(chart.w/map.scale-(map.atlasRight-28))<.01);
+            }
+            if (g->desk.mode==TRACE_PATH) {
+                for (int i=0; i<appleDisplay.count; ++i) {
+                    if (appleDisplay.regions[i].target!=TOUCH_TRACE) continue;
+                    DFMenuItem slider;
+                    assert(dfHostMenuItem(i,&slider));
+                    assert(dfHostScrub(i+1,slider.x+slider.w*.5));
+                    draw();
+                    assert(dfHostTracePercent(i+1)==50);
+                }
+            }
+        }
+        if (g->page==CONTENTS) {
+            DFMenuItem card;
+            assert(dfHostReadout(DFReading,&card) && strlen(card.name)>25);
+            int value = g->index.work ? g->index.slip : g->index.cursor;
+            int selected = 0;
+            for (int i=0; i<appleDisplay.count; ++i) {
+                TouchRegion *r = appleDisplay.regions+i;
+                if (r->target==(g->index.work ? TOUCH_JOB : TOUCH_NOTICE) && r->value==value) {
+                    assert(strstr(card.name,r->name)==card.name);
+                    selected++;
+                }
+            }
+            assert(selected==1);
+        }
+        if (!k || k==1) {
+            char path[64];
+            snprintf(path,sizeof path,"%s-%s",k ? "duo" : "compact",name);
+            saveFrame(path);
+        }
+    }
+    printf("PASS %s, six safe areas, unobstructed 44-point menu targets\n",name);
+}
+static void chooseRow(enum TouchTarget kind,int value,int key) {
+    for (int i=0; i<appleDisplay.count; ++i) {
+        const TouchRegion *r = appleDisplay.regions+i;
+        if (r->target==kind && r->value==value && r->button==key) {
+            tap(r->x+r->w/2,r->y+r->h/2);
+            return;
+        }
+    }
+    fprintf(stderr,"Missing row type %d index %d action %d on page %d\n",kind,value,key,g->page);
+    abort();
+}
 static void navigation(void) {
     assert(g->page == PLAY && g->slot == 2 && g->p.area == HOME);
     assert(weaponCount(&g->p) == 3 && pageCount(finishedStories(&g->p)) == 3);
@@ -88,12 +180,14 @@ static void navigation(void) {
     g->opt.res = previous;
     draw();
     action(START);
+    checkPanel("pause");
     saveFrame("pause");
-    tap(108,326);
+    chooseRow(TOUCH_ROW,4,A);
     assert(g->page == OPTIONS);
+    checkPanel("options");
     saveFrame("options");
     int music = g->opt.music;
-    tap(558,338);
+    chooseRow(TOUCH_ROW,6,RIGHT);
     assert(g->opt.music == (music+1)%11);
     dfHostScroll(0, 12);
     for (int i=0; i<12; ++i) draw();
@@ -101,26 +195,27 @@ static void navigation(void) {
     saveFrame("options-scrolled");
     activate(B);
     assert(g->page == PAUSE);
-    tap(111,368);
+    chooseRow(TOUCH_ROW,5,A);
     assert(g->page == PAD_CHECK);
     saveFrame("controls");
     activate(B);
-    tap(113,224);
+    chooseRow(TOUCH_ROW,2,A);
     assert(g->page == HELP);
     dfHostScroll(1, 1);
     draw();
     assert(g->page == HELP && g->row == 1);
     saveFrame("notes");
     activate(B);
-    tap(430,136);
+    activate(X);
     assert(g->page == CONTENTS);
+    checkPanel("quests");
     saveFrame("quests");
     activate(SPRINT);
     assert(g->index.leads && g->index.count);
     activate(SHOT);
     activate(B);
     assert(g->page == PAUSE);
-    tap(118,132);
+    chooseRow(TOUCH_ROW,0,A);
     action(SELECT);
     assert(g->page == BOOK);
     saveFrame("journal");
@@ -194,14 +289,44 @@ static void village(void) {
     dfHostMap();
     draw();
     assert(g->page == MAP && !g->desk.mode);
+    checkPanel("village");
     saveFrame("local-map");
+    int destinationPin = g->pin;
+    activate(Y);
+    assert(g->peopleChart);
+    checkPanel("people");
+    int person = g->row;
+    dfHostScroll(0,2);
+    draw(); draw();
+    assert(person!=g->row && g->pin==destinationPin);
+    activate(B);
+    assert(!g->peopleChart);
+    activate(RIGHT);
+    assert(g->desk.mode==PLACE_LIST);
+    checkPanel("places");
+    chooseRow(TOUCH_PLACE_FILTER,MISSED_NOTES,0);
+    draw();
+    assert(g->desk.stops.filter==MISSED_NOTES);
+    checkPanel("missed");
+    chooseRow(TOUCH_PLACE_FILTER,ANY_STOP,0);
+    draw();
+    assert(g->desk.stops.filter==ANY_STOP);
+    activate(B);
+    assert(!g->desk.mode && destinationPin==g->pin);
     activate(X);
     assert(g->regionChart);
+    checkPanel("region");
     saveFrame("region");
+    activate(R);
+    assert(g->chartPan!=0);
+    checkPanel("sheet");
+    activate(L);
+    assert(g->pin==destinationPin);
     activate(SHOT);
     assert(g->desk.mode == MOVE_CURSOR);
     DFTouchLayout hud = dfHostLayout();
     assert(hud.atlasScale > 0);
+    checkPanel("atlas");
     saveFrame("atlas");
     assert(canTrace(g));
     float x = g->p.x, z = g->p.z;
@@ -210,9 +335,12 @@ static void village(void) {
     activate(SPRINT);
     assert(g->desk.mode == TRACE_PATH && g->desk.distance > 0);
     hud = dfHostLayout();
+    checkPanel("trace");
     int slider = dfHostHit(hud.x+491*hud.scale,hud.y+137*hud.scale);
-    assert(slider && dfHostScrub(slider,hud.x+410*hud.scale));
-    assert(dfHostScrub(slider,hud.x+497.5*hud.scale));
+    DFMenuItem track;
+    assert(slider && dfHostMenuItem(slider-1,&track));
+    assert(dfHostScrub(slider,track.x+16));
+    assert(dfHostScrub(slider,track.x+track.w*.5));
     draw();
     assert(fabsf(g->desk.stop/g->desk.lastStop-.5f)<.001f);
     assert(dfHostTracePercent(slider)==50);
@@ -229,12 +357,28 @@ static void village(void) {
     assert(g->desk.stop == ceilf(.5f*g->desk.lastStop));
     activate(UP);
     assert(g->desk.stop == 0);
-    tap(603,137);
+    tap(610,137);
     assert(g->desk.stop == g->desk.lastStop);
     activate(B);
     assert(g->desk.mode == MOVE_CURSOR && g->desk.zoom == priorZoom);
     assert(g->p.x == x && g->p.z == z && g->desk.cursor.x == anchor.x && g->desk.cursor.z == anchor.z);
     puts("PASS route scrubbing, polyline tap, step, endpoint and map return");
+    activate(X);
+    activate(A);
+    assert(g->desk.mode==SET_FLAG);
+    chooseRow(TOUCH_FLAG,1,0);
+    assert(g->desk.slot==1 && !g->p.flagsOnMap[1].set);
+    checkPanel("choose-flag");
+    activate(B);
+    activate(SHOT);
+    assert(g->desk.mode==LIST_FLAGS);
+    checkPanel("unused-flags");
+    activate(B);
+    activate(Y);
+    assert(g->desk.mode==BELL_ROUTE);
+    checkPanel("bell-route");
+    activate(B);
+    assert(g->desk.mode==MOVE_CURSOR && !g->p.flagsOnMap[1].set);
     dfHostPoint(-14, 25);
     draw();
     assert(g->desk.cursor.x == -14 && g->desk.cursor.z == 25);
@@ -253,8 +397,13 @@ static void village(void) {
     draw();
     assert(g->page == CONTENTS && g->index.leads && g->index.count == 24);
     StoryPages before = g->p.leads;
+    const char *letter = sideNotice(SIDE_CLUB)->paper;
+    char copy[512];
+    touchWording(letter,copy,sizeof copy);
+    assert(!strcmp(copy,letter) && strstr(copy,"- B"));
+    checkPanel("notices");
     saveFrame("notices");
-    tap(125,205);
+    chooseRow(TOUCH_NOTICE,3,0);
     assert(g->index.cursor == 3 && appleDisplay.list.first == 0);
     dfHostScroll(0, 4);
     for (int i=0; i<4; i++) draw();
@@ -263,8 +412,9 @@ static void village(void) {
     saveFrame("scrolled");
     activate(Y);
     assert(g->index.work);
+    checkPanel("jobs");
     saveFrame("jobs");
-    tap(144,188);
+    chooseRow(TOUCH_JOB,3,0);
     assert(g->index.slip == 3 && !heldJob(&g->p,3));
     dfHostScroll(0,-2);
     draw(); draw();

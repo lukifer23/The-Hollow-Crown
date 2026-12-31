@@ -287,7 +287,7 @@ fragment float4 facesF(FOut in [[stage_in]], texture2d<float> tex [[texture(0)]]
 
 vertex QOut quadV(QIn in [[stage_in]], constant U &u [[buffer(1)]]) {
     QOut o;
-    o.position = float4(in.pos.x / 320.0 - 1.0, 1.0 - in.pos.y / 240.0,
+    o.position = float4(in.pos.x / max(320.f,u.mode.z) - 1.0, 1.0 - in.pos.y / 240.0,
                         (u.back + 1.0) * 0.5, 1.0);
     // The world attachment is sampled bottom-up, including the painted sky.
     if (u.fb.z > 0.5) o.position.y = -o.position.y;

@@ -151,7 +151,7 @@ static unsigned scrollCommand(Game *g) {
     pending.steps -= dir;
     int n = 0, row = g->row;
     if (appleDisplay.nearby.count) {
-        int max = appleDisplay.nearby.count-NEARBY_ROWS;
+        int max = appleDisplay.nearby.count-touchNearbyRows();
         if (max > 0) appleDisplay.nearby.first = (int)clamp(appleDisplay.nearby.first+dir,0,max);
         return 0;
     }
@@ -161,7 +161,8 @@ static unsigned scrollCommand(Game *g) {
     if (pending.horizontal) {
         if (g->page == PORTRAIT_PAGE || g->page == READING || g->page == KEEPSAKES ||
             g->page == BAND_PAGE) return dir < 0 ? L : R;
-        if (g->page == WHAT_NEXT || (g->page == MAP && g->regionChart && !g->desk.mode))
+        if (g->page == WHAT_NEXT || (g->page == MAP && (g->desk.mode==PLACE_LIST ||
+            (g->regionChart && !g->peopleChart && !g->desk.mode))))
             return dir < 0 ? L : R;
         if (g->page == OPTIONS || g->page == CREATE || g->page == DRESSING) dir = -dir;
         return dir < 0 ? LEFT : RIGHT;
@@ -186,6 +187,7 @@ static unsigned scrollCommand(Game *g) {
     case WHAT_NEXT: row = g->next.at; n = g->next.count; break;
     case MAP:
         if (g->desk.mode == MOVE_CURSOR) return dir < 0 ? R : L;
+        if (!g->desk.mode && g->peopleChart) n = townSize(&g->p);
         if (g->desk.mode == PLACE_LIST) {
             row = g->desk.stops.row;
             n = g->desk.stops.count;
@@ -213,7 +215,15 @@ static unsigned scrollCommand(Game *g) {
 static unsigned selectTarget(Game *g, TouchRegion r) {
     int i = r.value;
     switch (r.target) {
-    case TOUCH_ACTION: case TOUCH_PRESS: break;
+    case TOUCH_ACTION: case TOUCH_PRESS:
+        if (g->page==CONTENTS && g->index.work && g->index.letGo) {
+            if (r.button==B) {
+                g->index.letGo = false;
+                return 0;
+            }
+            if (r.button&(SPRINT|SHOT)) g->index.letGo = false;
+        }
+        break;
     case TOUCH_CHOICE: case TOUCH_DISMISS: return 0;
     case TOUCH_HOLD:
         g->row = i;
@@ -266,6 +276,15 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
     case TOUCH_SPY: g->spying = i; break;
     case TOUCH_ORDER: g->deskBook.agree = i; break;
     case TOUCH_FLAG: atlasFlag(g,i); break;
+    case TOUCH_PLACE_FILTER: {
+        if (g->page!=MAP || g->desk.mode!=PLACE_LIST || (unsigned)i>=PLACE_FILTERS) return 0;
+        int delta = (i+PLACE_FILTERS-g->desk.stops.filter)%PLACE_FILTERS;
+        if (!delta) return 0;
+        pending.steps = delta>PLACE_FILTERS/2 ? delta-PLACE_FILTERS : delta;
+        pending.horizontal = true;
+        appleDisplay.list.valid = false;
+        return scrollCommand(g);
+    }
     case TOUCH_STOP: g->desk.stops.row = i; break;
     case TOUCH_TRACE:
         if (g->page == MAP && g->desk.mode == TRACE_PATH)

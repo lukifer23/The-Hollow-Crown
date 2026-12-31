@@ -133,3 +133,15 @@ The [rain in town](metal-puddles.jpg) shows the wet road and cloud cover.
 Compare [evening](metal-evening.jpg) with the lights on and
 [the snowman](metal-ice.jpg) during snowfall. All three are High captures
 from the same Metal replay tool, scaled from 2034 × 1398 to 1356 pixels wide.
+
+## Compact touch panels
+
+Release on the iPhone 13 mini simulator, using Scout and a new traveler.
+The board keeps the selected slip visible while the list scrolls. Place
+filters reflect only the player's current discoveries.
+
+| Menus | Reading and travel |
+|---|---|
+| [![Pause](sim-compact-pause-menu.jpg)](sim-compact-pause-menu.jpg) | [![Work](sim-compact-work.jpg)](sim-compact-work.jpg) |
+| [![Settings](sim-compact-game-settings.jpg)](sim-compact-game-settings.jpg) | [![People after a scroll](sim-compact-people.jpg)](sim-compact-people.jpg) |
+| [![Quests](sim-compact-quest-filters.jpg)](sim-compact-quest-filters.jpg) | [![Places](sim-compact-places.jpg)](sim-compact-places.jpg) |

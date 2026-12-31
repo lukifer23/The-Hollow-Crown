@@ -28,10 +28,21 @@ lists. A drag cancels the pending tap. Flicks carry a scrollable list a short
 distance and a fresh touch stops it. Swipe horizontally to change tabs or
 settings, or tap the visible value controls. On the notice board, select a
 notice before following it. Switch to Work to inspect jobs before accepting.
+The slip on the right shows the selected job, directions and progress.
+Give back asks once more. Tap Keep job to stay on the same slip. Selecting a
+different slip cancels that prompt too.
 Use the letter grid to name a traveler. To erase, select the final
 confirmation row and then hold it for two seconds. A short press resets the
 progress. An erased traveler can be restored from that slot until replaced
 or permanently forgotten.
+
+Open Map, then People to browse villagers by name, station and distance.
+A tap selects a row. Find sets the destination. In Places, tap Nearest,
+Road signs, Look closer or Read to filter your discoveries. Follow returns
+to play and Follow + map opens the route. Use Regions to change sheets
+with arrows or a sideways swipe. A tap on the destination sheet shortcut
+moves straight to the goal's sheet. These views leave your pin alone until
+you explicitly select a navigation action.
 
 Drag on the Waypoints chart to position the cursor. Pinch for zoom or tap the
 zoom controls. A drag keeps the scale and origin from contact time so chart

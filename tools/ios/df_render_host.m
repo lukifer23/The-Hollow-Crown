@@ -70,7 +70,7 @@ static bool checkPlaces(const Game *g) {
         if (!dfHostMenuItem(k,&item)) return false;
         if (!dfHostTap(item.x+item.w*.5,item.y+item.h*.5)) return false;
         int n = appleDisplay.nearby.count;
-        if (n <= NEARBY_ROWS) {
+        if (n <= touchNearbyRows()) {
             dfHostCancel();
             continue;
         }
@@ -86,7 +86,7 @@ static bool checkPlaces(const Game *g) {
             if (!writeFrame(directory,"nearbyPlaces",pixels,width,height)) return false;
             snapped++;
         }
-        int index = NEARBY_ROWS;
+        int index = touchNearbyRows();
         int row = appleDisplay.nearby.points[index].value;
         if (!dfHostMenuItem(index,&item) ||
             appleDisplay.regions[index].target != TOUCH_CHOICE ||

@@ -57,6 +57,10 @@ static float padX, padY;
 static int surfaceW, surfaceH;
 static int context(void) { return dfNavContext(&g); }
 
+static double paperLeft(void) {
+    return layout.x-(touchWidth()-640)*layout.scale*.5;
+}
+
 DFTouchLayout dfHostLayout(void) {
     layout.context = context();
     layout.row = g.row;
@@ -81,10 +85,12 @@ DFTouchLayout dfHostLayout(void) {
                     g.page == STAR_SCOPE;
     layout.rotatable = g.page == KEEPSAKES || g.page == MOVES || g.page == PORTRAIT_PAGE ||
                        g.page == CREATE || g.page == DRESSING;
-    layout.scrollable = appleDisplay.nearby.count > NEARBY_ROWS || appleDisplay.list.count > appleDisplay.list.rows;
+    layout.scrollable = appleDisplay.nearby.count > touchNearbyRows() || appleDisplay.list.count > appleDisplay.list.rows;
+    layout.rowPitch = appleDisplay.list.pitch*layout.scale;
     layout.atlasX = appleDisplay.atlas.left;
     layout.atlasZ = appleDisplay.atlas.top;
     layout.atlasScale = appleDisplay.atlas.scale;
+    layout.atlasRight = appleDisplay.atlas.right;
     layout.screen = DFMenu;
     if (!g.pen.open) switch (g.page) {
         case CREATE: layout.screen = DFCreate; break;
@@ -95,7 +101,9 @@ DFTouchLayout dfHostLayout(void) {
         case PAUSE: layout.screen = DFPause; break;
         case OPTIONS: layout.screen = DFOptions; break;
     }
-    return layout;
+    DFTouchLayout result = layout;
+    result.x = paperLeft();
+    return result;
 }
 
 DFControlPlan dfPlayLayout(DFTouchLayout hud, double left, double top, double width,
@@ -176,14 +184,25 @@ int dfHostMenuItem(int index, DFMenuItem *item) {
     if (!ready || paused || !appleDisplay.touch || !item || index < 0 || index >= appleDisplay.count)
         return 0;
     const TouchRegion *r = &appleDisplay.regions[index];
-    *item = (DFMenuItem){layout.x+r->x*layout.scale,layout.y+r->y*layout.scale,
+    *item = (DFMenuItem){paperLeft()+r->x*layout.scale,layout.y+r->y*layout.scale,
                          r->w*layout.scale,r->h*layout.scale,r->name};
     return 1;
 }
 
 int dfHostReadout(int kind, DFMenuItem *item) {
-    if (!ready || paused || !appleDisplay.touch || g.page != PLAY || !item) return 0;
+    if (!ready || paused || !appleDisplay.touch || !item) return 0;
     double s = layout.scale;
+    if (kind == DFChart && appleDisplay.chart[0]) {
+        *item = (DFMenuItem){paperLeft()+28*s,layout.y+61*s,(appleDisplay.atlas.right-28)*s,
+                             352*s,appleDisplay.chart};
+        return 1;
+    }
+    if (kind == DFReading && appleDisplay.reading[0]) {
+        DFPrompt f = appleDisplay.readingFrame;
+        *item = (DFMenuItem){paperLeft()+f.x*s,layout.y+f.y*s,f.w*s,f.h*s,appleDisplay.reading};
+        return 1;
+    }
+    if (g.page != PLAY) return 0;
     if (kind == DFVitals)
         *item = (DFMenuItem){layout.x+13*s,layout.y+12*s,171*s,93*s,appleDisplay.vitals};
     else if (kind == DFObjective)
@@ -194,9 +213,9 @@ int dfHostReadout(int kind, DFMenuItem *item) {
 
 static bool localPoint(double *x, double *y) {
     if (!ready || paused || !appleDisplay.touch || !layout.scale) return false;
-    *x = (*x - layout.x) / layout.scale;
+    *x = (*x - paperLeft()) / layout.scale;
     *y = (*y - layout.y) / layout.scale;
-    return *x >= 0 && *y >= 0 && *x < 640 && *y < 480;
+    return *x >= 0 && *y >= 0 && *x < touchWidth() && *y < 480;
 }
 int dfHostHit(double x, double y) {
     return localPoint(&x, &y) ? dfNavHit(x,y)+1 : 0;
@@ -212,7 +231,7 @@ int dfHostTracePercent(int hit) {
 }
 int dfHostScrub(int hit, double x) {
     if (dfHostTracePercent(hit) < 0 || !isfinite(x)) return 0;
-    dfNavQueue(hit-1,(x-layout.x)/layout.scale,0);
+    dfNavQueue(hit-1,(x-paperLeft())/layout.scale,0);
     return 1;
 }
 int dfHostReelStart(int hit, double x, double *cursor, double *span) {
@@ -367,8 +386,10 @@ void dfHostSetSurfaceSize(double pointW, double pointH, double drawableW, double
     double w = pointW - safeLeft - safeRight, h = pointH - safeTop - safeBottom;
     if (w <= 0 || h <= 0) return;
     layout.scale = fmin(w / 640., h / 480.);
-    layout.x = safeLeft + (w - 640 * layout.scale) * .5;
-    layout.y = safeTop + (h - 480 * layout.scale) * .5;
+    appleDisplay.panelLimit = 2*(int)floor(fmin(460.,w*.5/layout.scale));
+    appleDisplay.minTap = (int)ceil(44./layout.scale);
+    layout.x = safeLeft + fmax(0,w - 640 * layout.scale) * .5;
+    layout.y = safeTop + fmax(0,h - 480 * layout.scale) * .5;
     appleDisplay.width = surfaceW;
     appleDisplay.height = surfaceH;
     appleDisplay.x = (int)round(layout.x * surfaceW / pointW);

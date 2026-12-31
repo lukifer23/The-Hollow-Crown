@@ -438,3 +438,36 @@ journeys, 7,062,930 ticks and 16,410 markers. The strict audit accepted
 action probes including 8,079 holds. Peak reported allocation on the
 800 × 550 host was 112,064 KiB. This sweep preceded the final doorway
 taper, which was verified separately by the cottage and motion tests.
+
+## 2026-12-31 UTC · panels and map lists
+
+The host draws live screens with the Duo cutout on either side, a compact
+phone, tablet, a 667 × 375 layout and the 640 × 480 reference surface.
+It checks named 44-point targets, safe bounds, center hits and overlap
+on Pause, settings, quests, notices, jobs, village and regional maps,
+People, Places, empty filters, Waypoints, the route inspector, flag screens
+and the home route. Overlapping pin centers must resolve to the same picker
+layer. A separate campaign branch scrolls the crowded picker and selects a
+real location. Scrolling through people and jumping across two place filters
+must leave the destination intact. Chart widths, zoom scales, traces and
+waypoint hit frames are compared with the same geometry used to render.
+
+The wide 928 × 480 High run on the first panel pass replayed all 176 routes.
+It inspected 129,815 screens and 810,381 targets with 423,884 action probes
+and 8,079 hold tests. It caught no strict audit failures after correcting a
+controller instruction inside a job and its destination text.
+
+With People and Places added, the 800 × 550 High replay reached all
+16,410 markers in 7,062,930 ticks. The strict audit passed on 1,384,795
+strings, 810,267 targets and 423,848 action probes. The input comparison
+still lists 1,483 shortcut differences, 45 automatic transitions and ten
+reel releases for manual review. High peak tracked Metal memory was
+112,064 KiB. The host passed again with Metal validation after moving the
+sheet-turn buttons in from the upper screen edge.
+
+Release on the iPhone 13 mini simulator passed all four UIKit journeys in
+242.826 seconds. These included scrolling People, changing Places filters,
+changing region sheets, canceling and confirming a job return, saving and
+keeping or removing a flag. A visual review spotted a story signature
+being expanded as a command. The host now checks Burdock's signed notice
+against the actual story text. See the [compact captures](gallery/README.md#compact-touch-panels).

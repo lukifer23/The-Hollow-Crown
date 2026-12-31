@@ -1,5 +1,8 @@
 #include "dungeon.h"
 #include "interface.h"
+#if defined(__APPLE__)
+#include "DFPanels.h"
+#endif
 
 // Five cuts across each row. Coalesce solid strokes into rectangles when
 // building a near mesh. The far silhouette uses just the painted arrow.
@@ -174,6 +177,12 @@ void signBoard(const Game *g) {
 }
 
 void placeList(const Game *g) {
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        dfPlacesPanel(g);
+        return;
+    }
+#endif
     const Save *p = &g->p;
     const PlaceList *list = &g->desk.stops;
     int n = list->count, page = list->row / PLACE_ROWS;

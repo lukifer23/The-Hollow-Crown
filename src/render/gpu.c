@@ -37,7 +37,8 @@ AppleDisplay appleDisplay = {.wide = 1, .qualityCap = 3};
 static void hudViewport(void) {
 #if defined(__APPLE__)
     if (appleDisplay.width) {
-        Viewport(appleDisplay.x, appleDisplay.y, appleDisplay.hudWidth, appleDisplay.hudHeight);
+        int side = (int)roundf((touchWidth()-640)*appleDisplay.hudWidth/1280.f);
+        Viewport(appleDisplay.x-side, appleDisplay.y, appleDisplay.hudWidth+side*2, appleDisplay.hudHeight);
         return;
     }
 #endif
@@ -498,7 +499,11 @@ static void flush(GLuint tex, int font) {
     BindTexture(GL_TEXTURE_2D, tex);
     // The opaque scene uses zero vertex alpha as the emissive material flag.
     // Never pass that private channel on to a compositing display plane.
+#if defined(__APPLE__)
+    Uniform4f(GetUniformLocation(quadP, "mode"), font, tex == view, touchWidth()*.5f, 0);
+#else
     Uniform4f(GetUniformLocation(quadP, "mode"), font, tex == view, 0, 0);
+#endif
     Uniform1f(GetUniformLocation(quadP, "back"), behind);
     VertexAttribPointer(0, 4, GL_FLOAT, 0, sizeof(Sprite), ui);
     VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Sprite), &ui[0].r);
@@ -621,7 +626,14 @@ static void showLetters(void) {
 // permit a little room beyond the paper so the crosshair remains exact.
 void atlasWindow(int u, int v, int pixels, float left, float top, float size) {
     float scale = pixels / size;
+#if defined(__APPLE__)
+    int across = pixels + appleDisplay.atlas.right-380;
+    float span = across==pixels ? size : across/scale;
+    rect(u, v, across, pixels, 0x223d47, 255);
+#else
+    float span = size;
     rect(u, v, pixels, pixels, 0x223d47, 255);
+#endif
     flush(atlas, 1);
     // Each crop stores only its own sheet. Round the screen edges, not
     // widths, to make the joins identical on both sides of every zoom.
@@ -631,7 +643,7 @@ void atlasWindow(int u, int v, int pixels, float left, float top, float size) {
         float width = (i ? SOUTH_SIDE : 2 * COUNTRY_SIDE) * FIELD_CELL;
         float height = (i ? SOUTH_SIDE : COUNTRY_ROWS) * FIELD_CELL;
         float x = fmaxf(left, west), z = fminf(top, north);
-        float east = fminf(west + width, left + size), south = fmaxf(north - height, top - size);
+        float east = fminf(west + width, left + span), south = fmaxf(north - height, top - size);
         if (east <= x || south >= z)
             continue;
         int a = roundf((x - left) * scale), b = roundf((top - z) * scale);
@@ -1705,6 +1717,20 @@ bool frame(Game *g) {
         stats.movingTris += firstPersonVertices / 3;
         Disable(GL_DEPTH_TEST);
     }
+#endif
+#if defined(__APPLE__)
+    bool waypoint = g->page==MAP && g->p.area==FIELD && !g->far.look &&
+                    g->desk.mode>=MOVE_CURSOR && g->desk.mode<=JOURNEY_MAP;
+    bool directory = g->page==MAP && g->p.area==FIELD && !g->far.look &&
+                     (g->peopleChart || g->desk.mode==PLACE_LIST);
+    if (TOUCH_UI && !g->pen.open && (g->page==PAUSE || g->page==OPTIONS || g->page==CONTENTS || waypoint || directory)) {
+        appleDisplay.panelWidth = appleDisplay.panelLimit;
+        if (waypoint) appleDisplay.atlas.right += (touchWidth()-640)*3/5;
+    }
+#ifdef DF_REPLAY_AUDIT
+    if (appleDisplay.trace && touchWidth()>640)
+        fprintf(appleDisplay.trace,"W\t%d\n",touchWidth());
+#endif
 #endif
     hudViewport();
     Enable(GL_BLEND);

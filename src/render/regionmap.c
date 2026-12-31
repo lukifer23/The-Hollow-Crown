@@ -1,5 +1,8 @@
 #include "interface.h"
 #include <stdlib.h>
+#if defined(__APPLE__)
+#include "DFPanels.h"
+#endif
 
 static int scroll, shift;
 static int paperX(float x) {
@@ -56,6 +59,10 @@ void discoveryDot(int x, int y, bool recorded) {
 void regionMap(Game *g) {
     const Save *p = &g->p;
     int selected = markedPlace(p, g->row);
+#if defined(__APPLE__)
+    if (TOUCH_UI) dfPanelPaper(640);
+    else
+#endif
     panel(15, 11, 610, 456);
     float focus = selected < 0 ? p->z : waymarks[selected].z;
     float at = selected < 0 ? p->x : waymarks[selected].x;
@@ -67,7 +74,8 @@ void regionMap(Game *g) {
              : g->chartPan ? (g->chartPan > 0 ? g->chartPan * 176 : 0)
                            : (int)clamp(roundf((-focus - 103) * .6875f), 0, PAPER_HEIGHT - 352);
     atlasWindow(28, 61, 352, east ? 0 : -256, 280 - scroll / .6875f, 512);
-    label(34, 19, 1, GOLD, "Hearthvale");
+    if (TOUCH_UI) drawText(26,15,1,GOLD,"Hearthvale",144);
+    else label(34, 19, 1, GOLD, "Hearthvale");
     discoveryDot(394, 39, false);
     label(407, 27, 0, CREAM, "%d visited", visitCount(p));
     discoveryDot(502, 39, true);
@@ -75,9 +83,11 @@ void regionMap(Game *g) {
     label(41, 72, 0, CREAM, "N");
     static const char *const sheets[] = {"Valley", "Bellcut", "Saltwake", "Pass"};
     if (TOUCH_UI) {
-        touchButton(199, 19, 42, 38, "<", L);
-        label(-293, 26, 0, CREAM, "%s", sheets[east ? PASS_SHEET : sheet]);
-        touchButton(346, 19, 42, 38, ">", R);
+        touchButton(175, 3, 61, 61, "<", L);
+        touchName("Previous sheet");
+        drawText(-280,21,0,CREAM,sheets[east ? PASS_SHEET : sheet],85);
+        touchButton(324, 3, 61, 61, ">", R);
+        touchName("Next sheet");
     } else
         label(200, 29, 0, CREAM, "L   %s   R", sheets[east ? PASS_SHEET : sheet]);
     if (roadOpen(p)) {
@@ -125,7 +135,7 @@ void regionMap(Game *g) {
             continue;
         discoveryDot(x, y, recorded);
         if (selectable) {
-            touchCell(x-17, y-17, 34, 34, TOUCH_REGION, row, 0);
+            touchMapCell(x,y,TOUCH_REGION,row);
             touchName(waymarks[i].name);
         }
     }
@@ -186,7 +196,6 @@ void regionMap(Game *g) {
     if (selected >= 0) {
         const Waymark *m = waymarks + selected;
         icon(paperX(m->x) - 14, fmaxf(61, paperY(m->z) - 26), 28, I_PIN, GOLD);
-        int last = paragraph(m->name, 391, 66, 218, GOLD);
         const char *line = seenPlace(p, selected)
                                ? inscription(p, selected)
                                : "Visited. Return and press A to record what you find.";
@@ -194,6 +203,13 @@ void regionMap(Game *g) {
             line = p->towpath & ROAD_PASS
                        ? "Ride the market cart to Brindlewick. Tippet trades on the farm road."
                        : "The lamps led to an order from the palace. Why seal a river?";
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            dfRegionCard(g,m->name,line,dist(m->x-p->x,m->z-p->z));
+            return;
+        }
+#endif
+        int last = paragraph(m->name, 391, 66, 218, GOLD);
         last = paragraph(line, 391, last + 8, 218, CREAM);
         if (last <= 282)
             label(391, 284, 0, TEAL, "%.0f m from here", dist(m->x - p->x, m->z - p->z));
@@ -210,20 +226,22 @@ void regionMap(Game *g) {
                 edge(u, v, TEAL);
                 off = true;
             }
+        }
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            int dest = off ? surveyAt(blockX(to.x),blockZ(to.z)) : -1;
+            dfRegionGuide(g,routed,sky,off ? sheets[dest] : NULL,dest,off ? to : (Point){0});
+            return;
+        }
+#endif
+        if (routed)
             paragraph(mapGoal(g), 391, 69, 216, GOLD);
-        } else
+        else
             paragraph(valleyName(p->x, p->z), 391, 69, 216, GOLD);
         if (off) {
             int dest = surveyAt(blockX(to.x), blockZ(to.z));
             int steps = (dest + SURVEY_COUNT - sheet) % SURVEY_COUNT;
-            if (TOUCH_UI) {
-                char jump[52];
-                snprintf(jump,sizeof jump,"See %s",sheets[dest]);
-                rect(391,120,214,38,0x274558,245);
-                label(404,127,0,TEAL,"%s",jump);
-                touchCell(391,120,214,38,TOUCH_SHEET,dest,0);
-                touchName(jump);
-            } else label(391, 132, 0, TEAL, "%s   %s",
+            label(391, 132, 0, TEAL, "%s   %s",
                   steps == 3   ? "L"
                   : steps == 2 ? "R R"
                   : steps      ? "R"

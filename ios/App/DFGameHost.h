@@ -39,7 +39,7 @@ typedef struct {
     int screen, context, row, target, trims, closeUp;
     int armed, home, titleSettings, zoom, analog, rotatable, scrollable;
     double x, y, scale;
-    double atlasX, atlasZ, atlasScale;
+    double atlasX, atlasZ, atlasScale, atlasRight, rowPitch;
 } DFTouchLayout;
 DFTouchLayout dfHostLayout(void);
 // Named centers are in safe UIKit points. The view and the host checks
@@ -60,7 +60,7 @@ DFControlPlan dfPlayLayout(DFTouchLayout hud, double left, double top, double wi
 
 typedef struct { double x, y, w, h; const char *name; } DFMenuItem;
 int dfHostMenuItem(int index, DFMenuItem *item);
-enum { DFVitals, DFObjective, DFReadoutCount };
+enum { DFVitals, DFObjective, DFReading, DFChart, DFReadoutCount };
 int dfHostReadout(int kind, DFMenuItem *item);
 int dfHostTap(double x, double y);
 int dfHostHit(double x, double y);

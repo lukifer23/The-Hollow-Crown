@@ -34,6 +34,9 @@ def frames(path):
                 row = dict(tick=int(tick), page=pages[int(page)], area=int(area),
                            focus=int(focus), context=int(context), label=label,
                            texts=[], hits=[], covered=[], samples=[], route=path.parent.name)
+            elif values[0] == "W":
+                row["width"] = int(values[1])
+                assert 640 <= row["width"] <= 920
             elif values[0] == "M":
                 row["metrics"] = tuple(map(int, values[1:]))
                 assert row["metrics"][-1] == len(row["hits"])
@@ -55,6 +58,7 @@ def frames(path):
 
 def inspect(frame):
     page = frame["page"]
+    width = frame.get("width",640)
     texts, hits = frame["texts"], frame["hits"]
     if not hits and page not in overlays:
         yield "no-target", " ".join(t[-1] for t in texts[:2])
@@ -96,17 +100,19 @@ def inspect(frame):
         value = s.strip()
         if not value:
             continue
-        # Single letters on the name keyboard are literal input.
-        if pattern.search(value) and not (len(value) == 1 and page in {"CREATE", "NAMING", "DRESSING"}):
+        # Single letters on the keyboard and Burdock's signed notes
+        # are literal text. Scan the rest of the line as usual.
+        line = re.sub(r"(?:^|\s)- B(?=$|\.[\'\s])", "", value) if page in {"CONTENTS","TALK"} else value
+        if pattern.search(line) and not (len(value) == 1 and page in {"CREATE", "NAMING", "DRESSING"}):
             yield "legend", value
-        if x < -1 or y < -1 or x+w > 641 or y+h > 484:
+        if x < -1 or y < -1 or x+w > width+1 or y+h > 484:
             yield "text-bounds", f"{x},{y} {w}x{h} {value}"
     for origin, winner in frame["covered"]:
         x, y, w, h, kind, _, _, s = hits[origin]
         dest = hits[winner] if winner >= 0 else None
         yield "covered", f"{kind} {s!r} at {x},{y} covered by {dest[4] if dest else '-'} {dest[-1] if dest else '-'}"
     for i, (x, y, w, h, kind, index, key, s) in enumerate(hits):
-        if x < 0 or y < 0 or x+w > 640 or y+h > 480:
+        if x < 0 or y < 0 or x+w > width or y+h > 480:
             yield "target-bounds", f"{x},{y} {w}x{h} {s}"
         if kind in (0,17):
             for u, v, a, b, other, _, _, title in hits[i+1:]:

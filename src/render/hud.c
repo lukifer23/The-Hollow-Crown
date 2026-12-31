@@ -1056,7 +1056,7 @@ void hud(Game *g) {
             label(533, 444, 0, TEAL, "A  OK");
         break;
     case PAUSE: {
-        if (g->card) {
+        if (g->card && !TOUCH_UI) {
             panel(27, 7, 586, 70);
             label(-320, 13, 0, GOLD, "Save failed! %s", cardReason(g->card));
             label(-320, 42, 0, CREAM, "%s",
@@ -1069,7 +1069,7 @@ void hud(Game *g) {
         snprintf(journey, sizeof journey, "%s%sLv %d     %s", who, *who ? "     " : "",
                  travelerLevel(&p), time);
 #if defined(__APPLE__)
-        if (TOUCH_UI) { touchPause(g,journey); break; }
+        if (TOUCH_UI) { touchPause(g,journey); return; }
 #endif
         int width = textWidth(journey, 0) + 28;
         if (width < 404)

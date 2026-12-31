@@ -10,7 +10,7 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
 @property NSInteger action;
 @property int hit, button;
 @property BOOL horizontal;
-@property CGFloat remainder, mapX, mapZ, mapScale, velocity, reelStart, reelSpan;
+@property CGFloat remainder, mapX, mapZ, mapScale, mapRight, velocity, reelStart, reelSpan;
 @property NSTimeInterval timestamp;
 @property CGPoint origin, last;
 @end
@@ -102,7 +102,8 @@ static UIColor *mint(void) {
         if (!_readouts[kind]) {
             _elements = nil;
             _readouts[kind] = [[DFMenuElement alloc] initWithAccessibilityContainer:self];
-            _readouts[kind].accessibilityIdentifier = kind == DFVitals ? @"crown.Vitals" : @"crown.Objective";
+            _readouts[kind].accessibilityIdentifier = kind == DFVitals ? @"crown.Vitals" :
+                kind == DFReading ? @"crown.Reading" : kind == DFChart ? @"crown.Chart" : @"crown.Objective";
             _readouts[kind].accessibilityTraits = UIAccessibilityTraitStaticText | UIAccessibilityTraitUpdatesFrequently;
         }
         DFMenuElement *readout = _readouts[kind];
@@ -442,11 +443,12 @@ static UIColor *mint(void) {
                 c.reelSpan = span;
             } else if (c.button) c.action = Press;
             else if (!_contacts.count && dfHostScrub(c.hit,p.x)) c.action = TraceDrag;
-            else if (_layout.atlasScale && x >= 28 && x < 380 && y >= 61 && y < 413) {
+            else if (_layout.atlasScale && x >= 28 && x < _layout.atlasRight && y >= 61 && y < 413) {
                 c.action = MapCursor;
                 c.mapX = _layout.atlasX;
                 c.mapZ = _layout.atlasZ;
                 c.mapScale = _layout.atlasScale;
+                c.mapRight = _layout.atlasRight;
             } else if (!c.hit && (_layout.screen == DFPlay || _layout.analog)) {
                 c.action = p.x < CGRectGetMidX(self.bounds) ? Move : Look;
             } else if (!c.hit && _layout.rotatable && x < 260)
@@ -478,7 +480,7 @@ static UIColor *mint(void) {
     CGFloat x = (c.last.x-_layout.x)/_layout.scale, y = (c.last.y-_layout.y)/_layout.scale;
     // Freeze the transform at contact time. The chart recenters around the
     // cursor at close zooms and must not feed that motion back into a drag.
-    dfHostPoint(c.mapX+(MIN(380,MAX(28,x))-28)/c.mapScale,
+    dfHostPoint(c.mapX+(MIN(c.mapRight,MAX(28,x))-28)/c.mapScale,
                 c.mapZ-(MIN(413,MAX(61,y))-61)/c.mapScale);
 }
 
@@ -526,7 +528,7 @@ static UIColor *mint(void) {
     case OpenMap:
         if (distance>13) c.action = Ignored;
         break;
-    case MenuTap:
+    case MenuTap: {
         if (distance < 10) break;
         if (_layout.screen == DFPlay || _layout.screen == DFReel) {
             c.action = Ignored;
@@ -536,11 +538,14 @@ static UIColor *mint(void) {
         c.horizontal = fabs(dx)>fabs(dy)*1.25;
         prev = c.origin;
         // The first row follows the finger after a short, deliberate drag.
-        c.remainder = (c.horizontal ? 45 : 14)*_layout.scale *
+        CGFloat lead = _layout.rowPitch > 0 ? .4*_layout.rowPitch : 14*_layout.scale;
+        c.remainder = (c.horizontal ? 45*_layout.scale : lead) *
                       ((c.horizontal ? dx : dy) < 0 ? 1 : -1);
         [[fallthrough]];
+    }
     case Scroll: {
-        CGFloat step = MAX(c.horizontal ? 72 : 29, (c.horizontal ? 105 : 37)*_layout.scale);
+        CGFloat step = c.horizontal ? MAX(72,105*_layout.scale) :
+                       (_layout.rowPitch>0 ? _layout.rowPitch : MAX(29,37*_layout.scale));
         if (!c.horizontal && elapsed > 0 && _layout.scrollable) {
             double weight = MIN(1., elapsed * 22.);
             c.velocity += weight * ((prev.y-p.y)/(step*elapsed) - c.velocity);

@@ -14,8 +14,13 @@ static int east(Viewport v, float x) {
 static int north(Viewport v, float z) {
     return 61 + (int)roundf((v.top - z) * v.scale);
 }
+#if defined(__APPLE__)
+static int chartEdge(void) { return appleDisplay.atlas.right; }
+#else
+#define chartEdge() 380
+#endif
 static bool inside(int x, int y, int margin) {
-    return x >= 28 + margin && x < 380 - margin && y >= 61 + margin && y < 413 - margin;
+    return x >= 28 + margin && x < chartEdge() - margin && y >= 61 + margin && y < 413 - margin;
 }
 static const Color ink[MAP_FLAGS] = {0xff846c, 0x74dfff, 0xffda68, 0xe4a3ff};
 
@@ -86,10 +91,10 @@ static void mapName(Viewport v, float x, float z, bool left, const char *name, C
         return;
     if (u - w - 23 < 29)
         left = false;
-    if (u + w + 23 > 379)
+    if (u + w + 23 > chartEdge()-1)
         left = true;
     int target = left ? u - w - 23 : u + 23;
-    if (target < 29 || target + w > 379 || (y < 109 && target < 65))
+    if (target < 29 || target + w > chartEdge()-1 || (y < 109 && target < 65))
         return;
     rect(left ? u - 23 : u + 5, y - 1, 18, 3, INK, 235);
     rect(left ? u - 23 : u + 5, y, 18, 1, tint, 235);
@@ -102,7 +107,7 @@ static void mapName(Viewport v, float x, float z, bool left, const char *name, C
 static void nameAtEnd(Viewport v, Point focus, float x, float z, const char *name, Color tint,
                       int side) {
     int a = east(v, x), b = north(v, z), w = textWidth(name, 0) + 10;
-    int u = clamp(a - w / 2, 30, 378 - w), y = b + side * 43;
+    int u = clamp(a - w / 2, 30, chartEdge()-2 - w), y = b + side * 43;
     int cx = east(v, focus.x), cy = north(v, focus.z);
     if (y < 75 || y > 399 || (y < 109 && u < 64))
         return;
@@ -181,9 +186,14 @@ static void landmarksOnPaper(const Game *g, Viewport v, Point focus) {
     int x = east(v, p->x), y = north(v, p->z);
     bool present = inside(x, y, 10);
     if (!present) {
-        float dx = x - 204.f, dy = y - 237.f;
+        float center = (chartEdge()+28)*.5f;
+        float dx = x - center, dy = y - 237.f;
         float s = 164.f / fmaxf(fabsf(dx), fabsf(dy));
-        x = roundf(204 + s * dx);
+#if defined(__APPLE__)
+        if (chartEdge()>380)
+            s = 1.f/fmaxf(fabsf(dx)/(center-40), fabsf(dy)/164.f);
+#endif
+        x = roundf(center + s * dx);
         y = roundf(237 + s * dy);
     }
     for (int i = -9; i <= 9; ++i) {
@@ -193,7 +203,7 @@ static void landmarksOnPaper(const Game *g, Viewport v, Point focus) {
             rect(x - w + 3, y + i, 2 * w - 5, 1, 0xffffff, 255);
     }
     if (!present || (dist(focus.x - p->x, focus.z - p->z) * v.scale > 67 && g->desk.zoom > 1)) {
-        int lx = x > 208 ? x - 46 : x + 11;
+        int lx = x > (chartEdge()+36)/2 ? x - 46 : x + 11;
         int ty = clamp(y - 12, 63, 385);
         rect(lx, ty, 37, 25, INK, 236);
         label(lx + 1, ty, 0, CREAM, "You");
@@ -262,15 +272,7 @@ static void showTrace(const Game *g, Point at, float passed) {
     rect(398, 134, 199, 6, 0x3e516c, 255);
     if (x > 399)
         rect(398, 134, x - 398, 6, TEAL, 255);
-#if defined(__APPLE__)
-    if (TOUCH_UI) {
-        rect(x-9,127,19,20,INK,255);
-        rect(x-6,130,13,14,GOLD,255);
-        touchCell(389,115,217,44,TOUCH_TRACE,10,0);
-        touchName("Route progress");
-    } else
-#endif
-        rect(x - 4, 130, 9, 14, GOLD, 255);
+    rect(x - 4, 130, 9, 14, GOLD, 255);
     if (d->stop == d->lastStop)
         label(391, 159, 0, GOLD, "End of the path");
     else {
@@ -301,16 +303,6 @@ static void showTrace(const Game *g, Point at, float passed) {
                       : "Go back to choose this route.",
                   391, 205, 214, CREAM);
     rect(391, 293, 217, 1, SELECTED, 255);
-#if defined(__APPLE__)
-    if (TOUCH_UI) {
-        touchButton(391,304,106,48,"Previous",LEFT);
-        touchButton(502,304,106,48,"Next",RIGHT);
-        touchButton(391,359,106,48,"Start",UP);
-        touchButton(502,359,106,48,"End",DOWN);
-        label(-320,427,0,GOLD,"L1 / R1   Zoom        B   Back to map");
-        return;
-    }
-#endif
     label(391, 309, 0, GOLD, "Left / Right   Step");
     label(391, 341, 0, CREAM, "Up   Start");
     label(391, 373, 0, CREAM, "Down   End");
@@ -493,6 +485,19 @@ static void currentJourney(const Game *g, Point here) {
     const MapDesk *d = &g->desk;
     Point end = d->proposed;
     Viewport v = routeFrame(d, here);
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        v.left -= (chartEdge()-380)*.5f/v.scale;
+        touchAtlasHeader(g,(chartEdge()-28)/v.scale);
+        atlasWindow(28,61,352,v.left,v.top,v.size);
+        bool dots = canTrace(g) && lineOfTravel(v,here,&d->trial,0);
+        landmarksOnPaper(g,v,end);
+        rect(34,68,24,26,INK,224);
+        label(39,68,0,CREAM,"N");
+        touchAtlasHelp(g,end,dots,0);
+        return;
+    }
+#endif
     panel(15, 11, 610, 456);
     label(33, 19, 1, GOLD, "%s", d->trial.byRoad ? "By road" : "Your route");
     label(207, 27, 0, MUTED, "%.0f m across", v.size);
@@ -555,19 +560,33 @@ void atlasView(Game *g) {
     float high = d->zoom ? clamp(q.z + span * .5f, SOUTH_ORIGIN + span - margin, top + margin)
                          : (top + SOUTH_ORIGIN + span) * .5f;
     Viewport v = {left, high, span, 352 / span};
-    panel(15, 11, 610, 456);
-    label(33, 19, 1, GOLD, "%s", tracing ? "Trace route" : "Waypoints");
-    if (d->zoom)
-        label(203, 27, 0, CREAM, "%.0f m across", span);
-    else
-        label(203, 27, 0, CREAM, "All Hearthvale");
-    int used = 0;
-    for (int i = 0; i < MAP_FLAGS; ++i)
-        used += g->p.flagsOnMap[i].set;
-    if (canTrace(g))
-        label(391, 27, 0, TEAL, "L2   Trace route");
-    else if (!tracing)
-        label(391, 27, 0, TEAL, "%d / %d flags saved", used, MAP_FLAGS);
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        // Keep metres per pixel constant. Extra safe width reveals land
+        // on both sides of the cursor, including around the sheet seam.
+        float across = (chartEdge()-28)/v.scale;
+        float edge = EAST_END*FIELD_CELL;
+        if (chartEdge()>380)
+            left = v.left = span>512 || across>edge-west+2*margin ? (west+edge-across)*.5f :
+                            clamp(q.x-across*.5f,west-margin,edge-across+margin);
+        touchAtlasHeader(g,across);
+    } else
+#endif
+    {
+        panel(15, 11, 610, 456);
+        label(33, 19, 1, GOLD, "%s", tracing ? "Trace route" : "Waypoints");
+        if (d->zoom)
+            label(203, 27, 0, CREAM, "%.0f m across", span);
+        else
+            label(203, 27, 0, CREAM, "All Hearthvale");
+        int used = 0;
+        for (int i = 0; i < MAP_FLAGS; ++i)
+            used += g->p.flagsOnMap[i].set;
+        if (canTrace(g))
+            label(391, 27, 0, TEAL, "L2   Trace route");
+        else if (!tracing)
+            label(391, 27, 0, TEAL, "%d / %d flags saved", used, MAP_FLAGS);
+    }
     atlasWindow(28, 61, 352, left, high, span);
 #if defined(__APPLE__)
     if (TOUCH_UI && (d->mode == MOVE_CURSOR || tracing)) {
@@ -576,7 +595,7 @@ void atlasView(Game *g) {
         appleDisplay.atlas.scale = v.scale;
     }
 #endif
-    int nx = east(v, q.x) < 78 && north(v, q.z) < 122 ? 344 : 34;
+    int nx = east(v, q.x) < 78 && north(v, q.z) < 122 ? chartEdge()-36 : 34;
     rect(nx, 68, 24, 26, INK, 224);
     label(nx + 5, 68, 0, CREAM, "N");
     bool dots = false;
@@ -585,6 +604,12 @@ void atlasView(Game *g) {
     else if ((showNeedle(g)) && g->guide.found && g->guide.pin == g->pin)
         dots = lineOfTravel(v, here, &g->guide, 0);
     landmarksOnPaper(g, v, q);
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        touchAtlasHelp(g,q,dots,passed);
+        return;
+    }
+#endif
     if (tracing)
         showTrace(g, q, passed);
     else

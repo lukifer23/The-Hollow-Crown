@@ -195,6 +195,16 @@ static void noticesPanel(const Game *g) {
 }
 
 void contentsPanel(const Game *g) {
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        const QuestList *list = &g->index;
+        int id = !list->work && list->count ? list->ids[list->cursor] : -1;
+        bool story = (unsigned)id < QUEST_COUNT;
+        touchContents(g,story ? storyKind(id) : NULL,
+                      story && !list->leads && hasPage(list->complete,id) ? outcome(&g->p,id) : NULL);
+        return;
+    }
+#endif
     if (g->index.work) {
         workPanel(g);
         return;

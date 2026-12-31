@@ -13,9 +13,10 @@
   landscape-only and full-screen configuration on iPad. Exercise
   resizing and alternate orientations before promising windowed support.
 * Travel controls have a minimum 44-point diameter on tested layouts.
-  The site button also reserves 44 points of height. Dense menu rows
-  can still be smaller on compact screens. Review row spacing, the gear
-  drawer in combat and VoiceOver navigation.
+  The site button, pause and settings, quest and work lists, map navigation
+  and flag actions meet that target in the layout checks. Other compact
+  interfaces still need review, especially the book tabs, equipment and
+  uncommon activity screens. Verify VoiceOver navigation by ear.
 * Terrain relief and animated water need motion checks on the Duo. Screen
   reflections fall back to sky at occluded and offscreen edges. Review
   plant transitions at the edge of the view, animation cadence and moving shadows.

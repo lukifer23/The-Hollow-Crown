@@ -173,7 +173,11 @@ void touchWording(const char *source, char *out, size_t capacity) {
     size_t n = 0;
     for (const char *p = source; *p && n + 1 < capacity;) {
         const char *replacement = NULL;
-        if ((p == source || !isalnum((unsigned char)p[-1])) &&
+        // Burdock signs the Muddy Knees slip and a chalk note with his
+        // initial. Both are story text, including the leading dash.
+        bool signature = p-source>=2 && p[-2]=='-' && p[-1]==' ' && *p=='B' &&
+                         (!p[1] || p[1]=='.');
+        if (!signature && (p == source || !isalnum((unsigned char)p[-1])) &&
             isalpha((unsigned char)*p)) {
             for (int i = 0; i < COUNT(terms); ++i) {
                 if (*p != terms[i].from[0] || !begins(p, terms[i].from)) continue;
@@ -203,6 +207,14 @@ void touchButton(int x, int y, int w, int h, const char *name, int button) {
     touchName(name);
 }
 
+// Dense groups open the nearby list. Keep edge targets wholly inside
+// the chart so no pin can steal a page turn or a navigation command.
+void touchMapCell(int x,int y,enum TouchTarget target,int row) {
+    int side = (int)clamp(appleDisplay.minTap,38,62);
+    touchCell((int)clamp(x-side/2,19,380-side),(int)clamp(y-side/2,65,413-side),
+              side,side,target,row,0);
+}
+
 // At a stop the player and its pin can project to the same pixel. Keep
 // the pin in place and give the player an adjacent, connected label.
 static bool nearPin(int x, int y, int w, int h) {
@@ -226,12 +238,12 @@ void touchLocation(int x, int y, enum TouchTarget target) {
             rect(u-28,v-19,56,38,0x245d59,247);
             rect(u-28,v+17,56,2,TEAL,225);
             drawText(u-16,v-11,0,CREAM,"You",42);
-            touchCell(u-28,v-19,56,38,target,0,0);
+            touchMapCell(u,v,target,0);
             touchName("Your position");
             return;
         }
     }
-    touchCell(x-17,y-17,34,34,target,0,0);
+    touchMapCell(x,y,target,0);
     touchName("Your position");
 }
 
@@ -349,28 +361,31 @@ static void nearbyPlaces(void) {
     // map card, so following and setting a pin still need confirmation.
     appleDisplay.count = 0;
     int count = appleDisplay.nearby.count, first = appleDisplay.nearby.first;
-    int rows = count < NEARBY_ROWS ? count : NEARBY_ROWS;
-    int top = (480-98-rows*46)/2;
-    rect(0,0,640,480,INK,158);
-    panel(66,top,508,98+rows*46);
-    label(89,top+15,1,GOLD,"Nearby places");
-    touchButton(456,top+10,98,44,"Close",0);
+    int capacity = touchNearbyRows(), rows = count < capacity ? count : capacity;
+    if (first+rows>count) appleDisplay.nearby.first = first = count-rows;
+    int pitch = (int)clamp(appleDisplay.minTap,48,360/capacity);
+    appleDisplay.list.pitch = pitch;
+    int top = (480-112-rows*pitch)/2;
+    rect(0,0,touchWidth(),480,INK,158);
+    panel(66,top,508,112+rows*pitch);
+    label(89,top+23,1,GOLD,"Nearby places");
+    touchButton(451,top+7,103,pitch,"Close",0);
     appleDisplay.regions[appleDisplay.count-1].target = TOUCH_DISMISS;
     for (int i=0; i<rows; i++) {
-        int y = top+62+i*46;
+        int y = top+76+i*pitch;
         const TouchRegion *p = &appleDisplay.nearby.points[first+i];
-        rect(85,y,456,43,i ? 0x1d2f48 : SELECTED,250);
-        icon(101,y+10,23,p->value ? I_PIN : I_PEOPLE,i ? TEAL : GOLD);
-        drawText(137,y+10,0,CREAM,p->name,388);
-        touchCell(85,y,456,43,TOUCH_CHOICE,first+i,0);
+        touchBox(85,y+2,456,pitch-4,9,i ? 0x1d2f48 : SELECTED,250);
+        icon(101,y+(pitch-24)/2,23,p->value ? I_PIN : I_PEOPLE,i ? TEAL : GOLD);
+        drawText(137,y+(pitch-24)/2,0,CREAM,p->name,388);
+        touchCell(85,y,456,pitch,TOUCH_CHOICE,first+i,0);
         touchName(p->name);
     }
     if (count > rows) {
-        int track = rows*46, thumb = track*rows/count;
-        rect(550,top+62,4,track,INK,255);
-        rect(550,top+62+first*(track-thumb)/(count-rows),4,thumb,TEAL,255);
-        label(-320,top+62+track,0,MUTED,"%d to %d of %d",first+1,first+rows,count);
-    } else label(-320,top+62+rows*46,0,MUTED,"Tap a place to see its map card.");
+        int track = rows*pitch, thumb = track*rows/count;
+        rect(550,top+76,4,track,INK,255);
+        rect(550,top+76+first*(track-thumb)/(count-rows),4,thumb,TEAL,255);
+        label(-320,top+79+track,0,MUTED,"%d to %d of %d",first+1,first+rows,count);
+    } else label(-320,top+79+rows*pitch,0,MUTED,"Tap a place to see its map card.");
 }
 void touchFinishActions(void) {
     if (!TOUCH_UI) return;
@@ -548,79 +563,6 @@ bool touchLabel(int x, int y, int size, Color color, char *line) {
 
 #include "handbook.h"
 #include "level.h"
-
-void touchPause(const Game *g, const char *journey) {
-    int top = g->card ? 81 : 36;
-    int spacing = g->card ? 42 : 47;
-    panel(28, top, 584, 468-top);
-    icon(52, top+18, 36, I_BELL, GOLD);
-    drawText(103, top+9, 1, GOLD, places[g->p.area].name, 470);
-    drawText(104, top+44, 0, TEAL, journey, 470);
-    const char *primary[] = {"Resume", "What next?", "Field notes", "Save now", "Settings",
-                             "Touch controls", "Save and return to title"};
-    const char *secondary[] = {"Quests", "Story", "World map", "Travels", "Portrait", "Recap"};
-    const int buttons[] = {X, Y, L, R, SPRINT, SHOT};
-    for (int i=0; i<7; ++i) {
-        int y = top+78+i*spacing;
-        bool hot = i == g->row;
-        rect(49, y, 304, spacing-4, hot ? SELECTED : 0x1d2f48, 252);
-        if (hot) rect(49, y, 4, spacing-4, GOLD, 255);
-        drawText(65, y+(spacing-28)/2, 0, hot ? GOLD : CREAM, primary[i], 281);
-        if (i == 3 && g->saved) drawText(262, y+(spacing-28)/2, 0, TEAL, "Saved", 80);
-        touchRegion(49, y, 304, spacing-4, i, A, 0);
-        touchName(primary[i]);
-        if (i < 6)
-            touchButton(371, y, 220, spacing-4, secondary[i], buttons[i]);
-    }
-}
-
-void touchSettings(const Game *g) {
-    const Settings *s = &g->opt;
-    const char *names[] = {"Difficulty", "Default guide", "Aim assist", "Look speed", "Invert vertical",
-                           "Master volume", "Music", "Effects", "World detail", "Performance",
-                           "Movement dead zone", "Steady camera", "View", "Running", "Auto turn"};
-    const char *mode[] = {"Story", "Adventure", "Legend"};
-    const char *running[] = {"Hold Run", "Tap Run", "Always"};
-    const char *detail[] = {"Low", "Balanced", "High", "Ultra"};
-    const char *values[] = {mode[s->mode], s->guide && s->trail ? "With lights" : NULL,
-                            NULL,NULL,NULL,NULL,NULL,NULL,detail[s->res],NULL,NULL,
-                            s->steady ? "On" : "Off", s->firstPerson ? "First person" : "Third person",
-                            running[s->running], NULL};
-    int numbers[] = {0,s->guide,s->assist,s->speed,s->invert,s->volume,s->music,s->effects,
-                     0,s->stats,deadPercent(s->deadzone),
-                     s->steady,s->firstPerson,s->running,s->follow};
-    panel(30, 10, 580, 460);
-    label(52, 23, 1, GOLD, "Settings");
-    if (!g->shelf.settings) touchButton(412, 20, 171, 39, "My guide", Y);
-    int first = touchList(g->row, COUNT(names), 8, g->row-3);
-    for (int i=first; i<first+8; i++) {
-        int y = 68 + (i-first)*42;
-        rect(46, y, 535, 40, i == g->row ? SELECTED : 0x1c2d45, 255);
-        drawText(57, y+8, 0, i == g->row ? GOLD : CREAM, names[i], 230);
-        char val[32];
-        if (i == 10) snprintf(val, sizeof val, "%d%%", numbers[i]);
-        else if (i == 3 || (i >= 5 && i <= 7)) snprintf(val, sizeof val, "%d", numbers[i]);
-        else snprintf(val, sizeof val, "%s", values[i] ? values[i] : numbers[i] ? "On" : "Off");
-        drawText(440-textWidth(val,0)/2, y+8, 0, TEAL, val, 160);
-        rect(294, y, 49, 40, 0x324d61, 255);
-        rect(530, y, 51, 40, 0x324d61, 255);
-        label(-318, y+8, 0, CREAM, "-");
-        label(-555, y+8, 0, CREAM, "+");
-        touchRegion(46, y, 246, 41, i, 0, 0);
-        touchName(names[i]);
-        touchRegion(294, y, 52, 41, i, LEFT, 0);
-        char action[80];
-        snprintf(action,sizeof action,"Decrease %s",names[i]);
-        touchName(action);
-        touchRegion(346, y, 235, 41, i, RIGHT, 0);
-        snprintf(action,sizeof action,"Increase %s, %s",names[i],val);
-        touchName(action);
-    }
-    rect(590, 68, 4, 334, 0x34435b, 255);
-    rect(590, 68 + 334*first/COUNT(names), 4, 334*8/COUNT(names), GOLD, 255);
-    label(54, 424, 0, MUTED, "%d / %d", g->row+1, COUNT(names));
-    touchButton(333, 414, 248, 43, "Save and back", B);
-}
 
 static FieldLeaf touchNotes(const Save *p, int page, FieldInk *ink) {
     switch (page) {

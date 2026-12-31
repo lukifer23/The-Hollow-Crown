@@ -22,7 +22,9 @@ Keep all code, validation and release notes on `ios/duo`.
    weapon finishes, detailed faces, a clearer view near walls and moving
    ground cover. The sky, rain, puddles and snow now follow the game clock.
    Keep the road, parry and rainy camera turn in the motion comparison.
-   Continue with character movement, compact menus and sustained playback.
+   Pause, settings, notice boards and charts now adapt to the safe width.
+   Improve close chart detail, character movement and equipment screens.
+   Repeat sustained playback after the graphics changes.
    High and Ultra use two shadow ranges with tighter detail
    around the traveler. Measure the cost against
    the [current results](PERFORMANCE.md).

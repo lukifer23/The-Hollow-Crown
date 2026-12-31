@@ -29,50 +29,31 @@ Do not use simulator timings for the phone's GPU or thermal budget.
 See [VALIDATION.md](VALIDATION.md), [performance](PERFORMANCE.md),
 [open issues](KNOWN_ISSUES.md) and the [plan](ROADMAP.md) for the current gates.
 
-The [current gallery](gallery/README.md) shows full-resolution High mode,
-sharper text, shadowed landscapes, richer terrain, touch menus, draggable maps
-and the equipped traveler. All 334 host journeys and checks now pass.
-High-refresh sampling and heat limits are wired up. A third simulator journey
-walks, jumps, turns, switches apps and recovers Rio from an erased slot.
-The Duo UI tests also set and remove a flag and accept and return a job.
-[Replay all 176 routes](BUILD.md#replaying-journeys-through-metal) to check
-the campaign through Metal. A single session traverses the renderer caches
-with fresh pilot and player directories for each route.
+## Current build
 
-Recent work adds a mipmapped ground material, animated water, direct
-fishing, puzzle controls and safe-area corrections. The campaign runner
-can also finish the lock, the rose window and catches by sending touch
-input from the panels. The latest [gallery](gallery/README.md) includes
-these frames. For longer UIKit profiling use `DF_SESSION_SECONDS` with
-the simulator script.
+[The gallery](gallery/README.md) shows the equipped traveler, terrain,
+villages, lighting, weather, touch activities and menus. High and Ultra
+use the enhanced sky, grass, puddles and two shadow ranges. The terrain
+and characters animate at the display rate while gameplay ticks at 60 Hz.
+For rain, a parry and a walk, run the [motion comparison](BUILD.md#comparing-motion-at-60-and-120-hz).
 
-The village now has raised frames, overlapping slates, stone, timber,
-plaster and fuller trees. The Duo completed an eight-minute session and
-the compact simulator passed the three UIKit journeys. Map now
-moves below Pause to clear the direction strip when needed. The host
-tests restart the renderer and check card locks on success and failure.
-The iPad mini also passes the three journeys. Trace route now supports
-a draggable distance indicator and projection onto the path. Interior
-materials, lit windows, moving fire, smoke and combat sparks now run on
-Metal. Use the named profile columns to see lights, particles, shadows and ground cover.
-High and Ultra now draw the detailed gear on the road. The expression
-sheet, face contours and flying projectiles use the same game state.
-The fourth simulator test leaves home and cycles all three weapons.
-The site button now fits between the movement and combat controls. A short
-outdoor camera arm shifts the view over one shoulder. See [touch controls](CONTROLS.md)
-for the new activities and [the gallery](gallery/README.md#touch-activities)
-for examples. The full replay must finish the touch checks on live game
-states. High and Ultra now draw both a close and a landscape shadow map.
-The compact phone passed all four UIKit journeys before the shadow change.
-The iPad mini passed all four with the dual shadow maps active.
-See [ground cover](gallery/README.md#ground-cover) for the outdoor changes.
-High and Ultra use instanced grass, ferns and daisies with moving shadows.
-All four touch tests passed on the Duo simulator with these changes.
-The [weather views](gallery/README.md#weather) now include drifting clouds,
-rain on gravel and snow. Run [the motion suite](BUILD.md#comparing-motion-at-60-and-120-hz)
-after changes to animation or streaming. It checks a parry, a walk and a
-turn past a windsock at 60 and 120 Hz. The host verifies the original
-journeys after recording. Continue with compact menus and sustained
-frame pacing. When the Duo returns,
-protect the existing slots and verify audio, comfort, folding and sustained frame
-delivery with the same Release revision.
+The compact phone now runs all four UIKit journeys with adaptive pause,
+settings, board and map controls. From the village, open People and scroll,
+then Map, Places and Look closer. Back returns without changing the route.
+Waypoints supports pinch, drag, trace inspection and flag editing. In Work,
+tap a slip to read it and use Keep job to cancel a return. The book and
+uncommon activities still need checks on small screens.
+
+## Repeat before release
+
+1. Run the host checks, including restart and card locks, and all 334 host
+   journeys and checks. [Replay all 176 routes](BUILD.md#replaying-journeys-through-metal)
+   through the persistent Metal renderer and run the strict touch audit.
+   Touch branches must finish their activities on real campaign states.
+2. Keep the four Release simulator journeys passing on Duo, compact and
+   tablet layouts. They cover new and progressed saves, movement, gear,
+   casting, settings, job and flag transactions, relaunch and recovery.
+   Use `DF_SESSION_SECONDS` for sustained frame sampling.
+3. When the Duo returns, protect existing slots, verify audio and touch by
+   hand and measure presentation timing, memory and thermal response on the
+   exact Release revision. Check both folded and open displays.

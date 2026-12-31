@@ -264,3 +264,21 @@ the same starting history within a tick. A full tick commits the resulting
 history once. When a display cadence skips the tick boundary, the next
 sample measures the elapsed fraction from the last available pose. These
 buffers are transient and clear when the renderer shuts down.
+
+## Touch panels and chart coordinates
+
+`DFGameHost` fits a 640 × 480 reference page inside the UIKit safe area.
+It converts 44 points to reference units before the game builds the page.
+Pause, settings, quest lists, boards, People, Places and the route planner
+can extend horizontally to 920 units. Menus use that same centered rectangle
+for the Metal viewport, vertex projection, accessibility frames, hit tests,
+scroll pitch and chart gesture origin. Travel and the authored map projections
+keep their own coordinate systems.
+
+`DFPanels.c` paints the pause, options and contents pages. `DFMapPanels.c`
+reads live station, discovery, direction, route and flag data. Visible rows
+derive their pitch from the safe area. The selected card or position is also
+a UIKit readout. Selecting a job or a place affects focus only. Confirmation
+buttons dispatch the game's normal actions. Dense locations share a picker.
+The map drag snapshots both the projection and visible right edge at touch
+down, so the cursor stays under the finger as the chart recenters.

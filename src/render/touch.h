@@ -8,7 +8,8 @@ enum TouchTarget {
     TOUCH_REGION, TOUCH_STORY, TOUCH_GUIDE, TOUCH_PRESS, TOUCH_ORDER, TOUCH_SPY, TOUCH_SHEET,
     TOUCH_GATE, TOUCH_ROPE, TOUCH_CHOICE, TOUCH_DISMISS, TOUCH_PIECE, TOUCH_COLUMN, TOUCH_SWATCH,
     TOUCH_MEMORY, TOUCH_STAMP, TOUCH_RING, TOUCH_TRACE,
-    TOUCH_LAMP, TOUCH_BLINK, TOUCH_EYE, TOUCH_DIAL, TOUCH_GLASS, TOUCH_LATCH, TOUCH_GARDEN, TOUCH_COTTAGE
+    TOUCH_LAMP, TOUCH_BLINK, TOUCH_EYE, TOUCH_DIAL, TOUCH_GLASS, TOUCH_LATCH, TOUCH_GARDEN, TOUCH_COTTAGE,
+    TOUCH_PLACE_FILTER
 };
 #if defined(__APPLE__)
 enum { REEL_FLOAT = 1, REEL_BAND = 2 };
@@ -27,17 +28,24 @@ typedef struct {
     TouchRegion regions[192];
     struct { TouchRegion points[192]; int count, first; } nearby;
     int count, page;
-    char vitals[144], objective[164];
+    char vitals[144], objective[164], reading[1536], chart[96];
+    DFPrompt readingFrame;
     int width, height, x, y, hudWidth, hudHeight;
     int sceneWidth, sceneHeight;
+    int panelLimit, panelWidth, minTap;
     DFPrompt prompt;
     float wide, poseBack, tickBack, strikeBack, dodgeBack, landBack;
     int qualityCap, quality;
     bool touch;
-    struct { int first, rows, count; bool valid; } list;
-    struct { float left, top, scale; } atlas;
+    struct { int first, rows, count, pitch; bool valid; } list;
+    struct { float left, top, scale; int right; } atlas;
 } AppleDisplay;
 extern AppleDisplay appleDisplay;
+// Some touch menus have room for a second column. Layout, hit testing,
+// accessibility and Metal must agree on the same centered content area.
+static inline int touchWidth(void) {
+    return appleDisplay.panelWidth > 640 ? appleDisplay.panelWidth : 640;
+}
 // Gameplay uses the whole drawable. Convert a projected point from
 // the camera's 480-line coordinate system back to the inset HUD.
 static inline void touchAimPoint(int *x, int *y) {
@@ -93,7 +101,12 @@ static inline int touchList(int row, int count, int rows, int initial) {
     return first;
 }
 enum { NEARBY_ROWS = 7 };
+static inline int touchNearbyRows(void) {
+    int limit = appleDisplay.minTap ? 360/appleDisplay.minTap : NEARBY_ROWS;
+    return limit>=NEARBY_ROWS ? NEARBY_ROWS : limit>=3 ? limit : 3;
+}
 void touchDuel(const Game *g, const char *hint, int recovery, int total, int frost, int glow, int vine);
+void touchMapCell(int x,int y,enum TouchTarget target,int row);
 void touchLocation(int x, int y, enum TouchTarget target);
 void touchFlight(const Game *g);
 void touchBeginActions(void);
@@ -101,13 +114,18 @@ void touchStartPrompt(int baseline);
 void touchFinishActions(void);
 static inline void touchReset(void) {
     touchBeginActions();
-    appleDisplay.list.count = 0;
+    appleDisplay.list.count = appleDisplay.list.pitch = 0;
+    appleDisplay.panelWidth = 0;
     appleDisplay.count = 0;
     appleDisplay.atlas.scale = 0;
-    appleDisplay.vitals[0] = appleDisplay.objective[0] = 0;
+    appleDisplay.atlas.right = 380;
+    appleDisplay.vitals[0] = appleDisplay.objective[0] = appleDisplay.reading[0] = appleDisplay.chart[0] = 0;
 }
 void touchPause(const Game *g, const char *journey);
 void touchSettings(const Game *g);
+void touchContents(const Game *g, const char *kind, const char *result);
+void touchAtlasHeader(const Game *g, float across);
+void touchAtlasHelp(const Game *g, Point at, bool dots, float passed);
 void touchHelp(const Game *g);
 void touchButton(int x, int y, int w, int h, const char *name, int button);
 static inline void touchChoiceButton(int x, int y, int w, int h, const char *name,
@@ -135,6 +153,7 @@ void touchWording(const char *source, char *out, size_t capacity);
 #define touchName(...) ((void)0)
 #define touchList(row,count,rows,initial) (initial)
 #define touchDuel(...) ((void)0)
+#define touchMapCell(...) ((void)0)
 #define touchLocation(...) ((void)0)
 #define touchFlight(...) ((void)0)
 #define touchReset() ((void)0)

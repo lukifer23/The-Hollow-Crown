@@ -4,6 +4,9 @@
 #include "memories.h"
 #include "conversations.h"
 #include <stdio.h>
+#if defined(__APPLE__)
+#include "DFPanels.h"
+#endif
 
 static void disc(int x, int y, int r, Color c);
 int questIcon(int id) {
@@ -694,6 +697,12 @@ static void roadChart(const Save *p) {
     label(235, roadY(-34) - 55, 0, CREAM, "Last Watch");
 }
 static void townBook(const Game *g) {
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        dfPeoplePanel(g);
+        return;
+    }
+#endif
     const Save *p=&g->p;
     static const int symbols[] = {I_BELL,I_HAMMER,I_TEA,I_COIN,I_PAW,I_BOOK,I_MOON,I_SHIELD,I_BLOOM,I_COMPASS};
     int minute=localMinute(p);
@@ -743,6 +752,10 @@ static int wardY(float z) {
 }
 static void valleyMap(Game *g) {
     const Save *p = &g->p;
+#if defined(__APPLE__)
+    if (TOUCH_UI && p->area==FIELD && !g->far.look) dfPanelPaper(640);
+    else
+#endif
     panel(17, 16, 606, 448);
     int area = chartArea(p);
     int total = discovered(p), selected = mapLandmark(p, g->row), spot = mapSpot(g, g->row);
@@ -977,7 +990,7 @@ static void valleyMap(Game *g) {
             int x = ox ? roadX(here.x) : ward ? wardX(here.x) : pass ? ledgeX(here.x) : mx(here.x);
             int y = ox ? roadY(here.z) : ward ? wardY(here.z) : pass ? ledgeY(here.z) : my(here.z);
             if (x >= 37 && x < 365 && y >= 76 && y < 404) {
-                touchCell(x-19,y-19,38,38,TOUCH_MARK,row,0);
+                touchMapCell(x,y,TOUCH_MARK,row);
                 touchName(landmark >= 0 ? landmarks[landmark].name : here.name);
             }
         }
@@ -1024,6 +1037,13 @@ static void valleyMap(Game *g) {
         if (ox && p->carriage == CART_OPEN && l->site != CART_MID)
             detail = l->site == CART_LOW ? "At the red cart press X for a free ride to the fort."
                                          : "A to drive. X for a free ride to Gannet Farm.";
+#if defined(__APPLE__)
+        if (TOUCH_UI && p->area==FIELD && !look) {
+            char line[512];
+            touchWording(detail,line,sizeof line);
+            dfPanelWrap(383,132,222,5,line,CREAM);
+        } else
+#endif
         paragraph(detail, 383, 149, 215, CREAM);
     } else if (look) {
         paragraph(places[p->area].name, 383, 96, 215, GOLD);
@@ -1040,11 +1060,18 @@ static void valleyMap(Game *g) {
         if (outside(p->area) && destination(g,&pt)) {
             if (p->area!=FIELD || dist(pt.x,pt.z-25)<61)
                 icon(mx(pt.x) - 14, my(pt.z) - 26, 28, I_PIN, TEAL);
-            if (p->area == FIELD && bottom < 230)
+            if (!TOUCH_UI && p->area == FIELD && bottom < 230)
                 label(383, 229, 0, GOLD, "L2   Show route");
         }
     }
     if (p->area == FIELD && !look) {
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            Point at;
+            dfMapButtons(g,false,selected>=0,selected<0 && destination(g,&at));
+            return;
+        }
+#endif
         label(383, 260, 0, TEAL, "X   Regions");
         label(383, 288, 0, TEAL, "Y   People");
         label(383, 316, 0, GOLD, "R2   Waypoints");

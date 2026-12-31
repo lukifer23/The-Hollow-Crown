@@ -53,6 +53,20 @@
         XCTAssertFalse(CGRectIntersectsRect(frame,guide),@"%@ obscures the objective",button.label);
     }
 }
+- (void)verifyPanel {
+    CGRect screen = self.game.frame;
+    NSUInteger count = 0;
+    for (XCUIElement *item in self.game.buttons.allElementsBoundByIndex) {
+        if (![item.identifier hasPrefix:@"crown."]) continue;
+        CGRect bounds = item.frame;
+        XCTAssertGreaterThanOrEqual(bounds.size.height,43.9,@"%@ too short",item.label);
+        XCTAssertGreaterThanOrEqual(bounds.size.width,43.9,@"%@ too narrow",item.label);
+        XCTAssertTrue(CGRectContainsRect(screen,bounds),@"%@ at %@ outside %@",item.label,
+                      NSStringFromCGRect(bounds),NSStringFromCGRect(screen));
+        ++count;
+    }
+    XCTAssertGreaterThan(count,2u);
+}
 - (void)testScoutJournalAndNotices {
     [self button:@"Slot 3, Scout"];
     [self capture:@"Scout title"];
@@ -67,10 +81,17 @@
     [self tap:@"Equip"];
     [self tap:@"Close"];
     [self tap:@"Pause"];
+    [self verifyPanel];
     [self capture:@"Pause menu"];
     [self tap:@"Settings"];
-    [[self button:@"Music"] swipeUp];
-    [[self button:@"Steady camera"] swipeUp];
+    [self button:@"Master volume"];
+    [self verifyPanel];
+    [self capture:@"Game settings"];
+    for (int i=0; i<3 && !self.game.buttons[@"crown.Running"].exists; ++i) {
+        XCUICoordinate *bottom = [self.game coordinateWithNormalizedOffset:CGVectorMake(.33,.83)];
+        [bottom pressForDuration:.08 thenDragToCoordinate:
+            [self.game coordinateWithNormalizedOffset:CGVectorMake(.33,.22)]];
+    }
     [self button:@"Running"];
     [self capture:@"Scrolled settings"];
     [self tap:@"Save and back"];
@@ -78,21 +99,41 @@
     XCUIElement *notices = [self.game.buttons matchingPredicate:
                             [NSPredicate predicateWithFormat:@"label BEGINSWITH %@",@"Notices"]].firstMatch;
     XCTAssertTrue([notices waitForExistenceWithTimeout:4]);
+    [self verifyPanel];
+    [self capture:@"Quest filters"];
     [notices tap];
+    XCUIElement *reading = self.game.staticTexts[@"crown.Reading"];
+    XCTAssertTrue([reading waitForExistenceWithTimeout:4]);
+    XCTAssertGreaterThan(reading.label.length,25u);
+    [self verifyPanel];
     [self tap:@"Work"];
+    [self verifyPanel];
+    [self tap:@"Hinges for Gannet Farm"];
+    XCTAssertTrue([reading.label hasPrefix:@"Hinges for Gannet Farm"]);
+    [self tap:@"A pot of blue"];
+    XCTAssertTrue([reading.label hasPrefix:@"A pot of blue"]);
     [self button:@"Accept + follow"];
     [self capture:@"Work"];
     [self tap:@"Accept + follow"];
     [self button:@"Give back"];
     [self capture:@"Accepted job"];
     [self tap:@"Give back"];
+    [self tap:@"Keep job"];
+    [self button:@"Give back"];
+    XCTAssertFalse(self.game.buttons[@"crown.Yes, give it back"].exists);
+    [self tap:@"Give back"];
     [self tap:@"Yes, give it back"];
     [self button:@"Accept + follow"];
     [self tap:@"Notices"];
     [self button:@"Follow + map"];
-    XCUICoordinate *start = [self.game coordinateWithNormalizedOffset:CGVectorMake(.46,.43)];
-    [start pressForDuration:.08 thenDragToCoordinate:[self.game coordinateWithNormalizedOffset:CGVectorMake(.46,.19)]];
+    NSString *prior = reading.label;
+    XCUICoordinate *start = [self.game coordinateWithNormalizedOffset:CGVectorMake(.33,.63)];
+    [start pressForDuration:.08 thenDragToCoordinate:[self.game coordinateWithNormalizedOffset:CGVectorMake(.33,.22)]];
+    XCTAssertNotEqualObjects(prior,reading.label);
     [self button:@"Follow + map"];
+    if ([reading.label hasPrefix:@"Members wanted"]) {
+        XCTAssertTrue([reading.label containsString:@"- B"]);
+    }
     [self capture:@"Notices after drag"];
 }
 - (void)verifySite:(NSString *)name {
@@ -252,13 +293,46 @@
     NSTimeInterval session = [NSProcessInfo.processInfo.environment[@"DF_SESSION_SECONDS"] doubleValue];
     if (session > 0) [self exerciseVillageFor:session];
     [self tap:@"Map"];
+    [self verifyPanel];
+    [self capture:@"Village"];
+    [self tap:@"People"];
+    [self verifyPanel];
+    XCUIElement *focus = self.game.staticTexts[@"crown.Reading"];
+    XCTAssertTrue([focus waitForExistenceWithTimeout:5]);
+    NSString *person = focus.label;
+    [[self.game coordinateWithNormalizedOffset:CGVectorMake(.48,.68)]
+        pressForDuration:.09 thenDragToCoordinate:
+        [self.game coordinateWithNormalizedOffset:CGVectorMake(.48,.24)]];
+    XCTAssertNotEqualObjects(person,focus.label);
+    [self capture:@"People"];
+    [self tap:@"Map"];
+    [self tap:@"Places"];
+    [self verifyPanel];
+    [self tap:@"Road signs"];
+    [self tap:@"Look closer"];
+    [self verifyPanel];
+    [self tap:@"Nearest"];
+    [self button:@"Follow + map"];
+    [self capture:@"Places"];
+    [self tap:@"Back"];
     [self tap:@"Regions"];
+    [self verifyPanel];
+    [self tap:@"Next sheet"];
+    [self capture:@"Next sheet"];
+    [self tap:@"Previous sheet"];
+    [self capture:@"Regions"];
     [self tap:@"Waypoints"];
+    [self verifyPanel];
+    XCUIElement *chart = self.game.staticTexts[@"crown.Chart"];
+    XCTAssertTrue([chart waitForExistenceWithTimeout:5]);
+    NSString *initialScale = chart.label;
     [self capture:@"Waypoints"];
     [self tap:@"Trace route"];
     XCUIElement *track = [self.game descendantsMatchingType:XCUIElementTypeAny][@"crown.Route progress"].firstMatch;
     XCTAssertTrue([track waitForExistenceWithTimeout:6]);
     XCTAssertEqualObjects(track.value,@"0%");
+    XCTAssertGreaterThanOrEqual(track.frame.size.height,43.9);
+    [self verifyPanel];
     [[track coordinateWithNormalizedOffset:CGVectorMake(.1,.5)]
         pressForDuration:.08 thenDragToCoordinate:[track coordinateWithNormalizedOffset:CGVectorMake(.64,.5)]];
     XCTAssertGreaterThan([track.value intValue],40);
@@ -272,13 +346,21 @@
     [self tap:@"Next"];
     [self tap:@"Back to map"];
     [self button:@"Find me"];
-    XCUICoordinate *cursor = [self.game coordinateWithNormalizedOffset:CGVectorMake(.34,.51)];
-    [cursor pressForDuration:.08 thenDragToCoordinate:[self.game coordinateWithNormalizedOffset:CGVectorMake(.41,.43)]];
+    XCTAssertEqualObjects(chart.label,initialScale);
+    XCUIElement *detail = self.game.staticTexts[@"crown.Reading"];
+    NSString *start = detail.label;
+    XCUICoordinate *cursor = [chart coordinateWithNormalizedOffset:CGVectorMake(.43,.51)];
+    [cursor pressForDuration:.08 thenDragToCoordinate:[chart coordinateWithNormalizedOffset:CGVectorMake(.82,.39)]];
+    XCTAssertNotEqualObjects(start,detail.label);
+    [chart pinchWithScale:1.55 velocity:1.5];
+    XCTAssertNotEqualObjects(initialScale,chart.label);
+    [self tap:@"Zoom -"];
     [self tap:@"Zoom +"];
     [self capture:@"Waypoint after drag"];
     [self tap:@"Find me"];
     [self tap:@"Place a flag"];
     [self tap:@"Blue shell"];
+    [self verifyPanel];
     [self capture:@"Flag choice"];
     [self tap:@"Save and follow"];
     [self tap:@"Map"];
@@ -286,6 +368,7 @@
     [self tap:@"My flags"];
     [self tap:@"Blue shell"];
     [self tap:@"Remove flag"];
+    [self verifyPanel];
     [self capture:@"Keep a flag"];
     [self tap:@"Keep it"];
     [self tap:@"Remove flag"];

@@ -42,6 +42,8 @@ targets:
       - path: Platform/DFAudio.c
       - path: Rendering/DFEffects.cpp
       - path: Rendering/DFMeadow.c
+      - path: Rendering/DFPanels.c
+      - path: Rendering/DFMapPanels.c
       - path: Rendering/DFMetalGL.mm
         compilerFlags: "-fno-objc-arc -std=c++17"
     settings:
