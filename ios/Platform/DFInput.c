@@ -14,6 +14,10 @@ static int autoRepeat = 1;
 static int navDirection, repeatIn;
 static int waitForCenter = 1;
 static int statesReady;
+// The bandstand accepts a single onset per tick. Keep two complete sweeps
+// in touch order, including repeated taps on the same key between frames.
+static unsigned keys[NOTE_KEYS*2];
+static int firstKey, keyCount;
 
 void dfInputInit(void) {
     memset(srcMoveX, 0, sizeof srcMoveX);
@@ -21,6 +25,7 @@ void dfInputInit(void) {
     memset(srcHeld, 0, sizeof srcHeld);
     blocked = 0;
     memset(edges, 0, sizeof edges);
+    keyCount = firstKey = 0;
     lookX = lookY = 0;
     draggingReel = 0;
     controllerActive = 0;
@@ -77,6 +82,15 @@ void dfInputTap(unsigned bit) {
     edges[DF_SOURCE_TOUCH] |= bit;
 }
 
+void dfInputKey(unsigned bit) {
+    ensure();
+    if (!bit || controllerActive) return;
+    if (keyCount==(int)COUNT(keys)) {
+        firstKey=(firstKey+1)%COUNT(keys);
+        --keyCount;
+    }
+    keys[(firstKey+keyCount++)%COUNT(keys)]=bit;
+}
 void dfInputAddLook(float turn, float tilt) {
     ensure();
     // UIKit can batch a whole swipe into one callback. Integrate by
@@ -101,6 +115,7 @@ void dfInputContextChanged(void) {
     ensure();
     blocked |= anyHeld();
     memset(edges, 0, sizeof edges);
+    keyCount = firstKey = 0;
     lookX = lookY = 0;
     navDirection = repeatIn = 0;
     waitForCenter = 1;
@@ -115,6 +130,7 @@ void dfInputFocusLost(void) {
         srcMoveX[i] = srcMoveZ[i] = 0;
     }
     memset(edges, 0, sizeof edges);
+    keyCount = firstKey = 0;
     lookX = lookY = 0;
     navDirection = repeatIn = 0;
     waitForCenter = 1;
@@ -132,7 +148,7 @@ void dfInputCancelSource(int source) {
     srcMoveX[source] = srcMoveZ[source] = 0;
     unsigned newAny = anyHeld();
     blocked &= ~(oldAny & ~newAny);
-    if (source == DF_SOURCE_TOUCH) draggingReel = 0;
+    if (source == DF_SOURCE_TOUCH) keyCount = firstKey = draggingReel = 0;
     if (source == DF_SOURCE_CONTROLLER)
         controllerActive = 0;
 }
@@ -180,6 +196,14 @@ Cmd dfInputBuild(Game *g, int consumeMotion) {
     // blocked bits stay unavailable until their physical holders are released.
     blocked &= raw;
     unsigned hit = (edges[0] | edges[1]) & ~blocked;
+    if (keyCount) {
+        if (!g || g->page!=BAND_PAGE || controllerActive || hit) keyCount=0;
+        else {
+            hit=keys[firstKey];
+            firstKey=(firstKey+1)%COUNT(keys);
+            --keyCount;
+        }
+    }
     // A touch which began and ended between display callbacks still occupies
     // one simulation tick (including any modifier that went down with it).
     unsigned held = (raw | hit) & ~blocked;

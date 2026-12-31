@@ -68,13 +68,17 @@ if [[ ! -s build/farink.bin || tools/ios/world_paper.py -nt build/farink.bin ||
       tools/ios/block_texture.py -nt build/farink.bin ]]; then
     "$IOS_PY" tools/ios/world_paper.py build/farink.bin
 fi
+if [[ ! -s build/nightroad.bin || tools/ios/night_road.py -nt build/nightroad.bin ||
+      tools/ios/block_texture.py -nt build/nightroad.bin ]]; then
+    "$IOS_PY" tools/ios/night_road.py build/nightroad.bin
+fi
 if [[ ! -s build/studio.bin || tools/ios/studio.py -nt build/studio.bin ||
       tools/ios/block_texture.py -nt build/studio.bin || tools/atelier.py -nt build/studio.bin ]]; then
     "$IOS_PY" tools/ios/studio.py build/studio.bin
 fi
 # Stage the Apple resource table in DFArt.c.
 staging=$(mktemp -d "$IOS_ROOT/ios/Generated/.resources.XXXXXX")
-blobs="ground craft yarn skyline cloudbanks type4x fieldink studio expressions cirrus postcards chapters gloam sky cloud valley windmere falls winter march bellbough blackroot fields bellcut reach watch charts farink grain bank"
+blobs="ground craft yarn skyline cloudbanks type4x fieldink studio expressions cirrus postcards chapters gloam sky cloud valley windmere falls winter march bellbough blackroot fields bellcut reach watch charts farink nightroad grain bank"
 manifest="$staging/manifest.txt"
 : > "$manifest"
 for name in $blobs; do

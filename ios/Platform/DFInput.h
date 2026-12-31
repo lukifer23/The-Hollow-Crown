@@ -22,6 +22,7 @@ void dfInputCancelSource(int source);
 void dfInputSetMove(int source, float x, float z);
 void dfInputSetHeld(unsigned buttons, int source);
 void dfInputTap(unsigned bit);
+void dfInputKey(unsigned bit);
 void dfInputAddLook(float turn, float tilt);
 void dfInputSetControllerActive(int active);
 void dfInputSetAutoRepeat(int enabled);

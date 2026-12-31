@@ -945,6 +945,9 @@ static GLuint paintedTexture(const unsigned char *data,NSString *label,int w,int
     }
     return name;
 }
+unsigned dfMetalNightSheet(void) {
+    return paintedTexture(nightPaper,@"Night roads",DF_NIGHT_WIDTH,DF_NIGHT_HEIGHT,6,0);
+}
 unsigned dfMetalWorldSheet(void) {
     return paintedTexture(worldPaper,@"Chart of the world",DF_WORLD_WIDTH,DF_WORLD_HEIGHT,6,0);
 }

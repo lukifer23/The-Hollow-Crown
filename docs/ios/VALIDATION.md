@@ -934,3 +934,29 @@ The simulator reported a 10 ms I/O buffer. The wait for a first refill
 after resume ranged from 33.25 to 62.71 ms. The source queue remains
 three buffers of 256 frames. The simulator muted its output gain, so
 device listening and physical route changes still need verification.
+
+## Cover activities
+
+Metal validation on the host with the Duo cover dimensions and a left
+camera inset passed `keeper`, `flyinglessons`, `onesong` and `wings`.
+The four replays covered 167,362 simulation ticks and 2,589 screen
+checks. Interactive activity targets had to fit the safe bounds, span
+44 points on both axes, stay separate and pick their own centers.
+
+* The three night roads, both great lamp choices, three reflected-light
+  puzzles, their hints, resets and the last inscription passed. The
+  light test used 25 moves including the three deliberate resets.
+* Three pets completed three tricks each. The test used 54 sign taps
+  across the lessons and repeats.
+* Each of the eight bandstand lessons accepted an extra key and then
+  the rest of its tune. Free play covered all eight practice cards, a
+  forward and backward sweep in two movement events, a repeated key,
+  a canceled sweep, instrument changes, dancing and leaving. The
+  compact phone geometry also passed the instrument checks.
+* These inputs went through the iOS hit, navigation and game code on
+  the Mac. A physical swipe and speaker audition remain device checks.
+
+The compact 176-route sweep passed strict review with 129,855 screens,
+962,379 targets, 415,744 action probes and 8,133 hold/release checks.
+All 31 additional screens without targets on the water wall were the
+automatic 80-tick reveal. The game ignores commands during this interval.

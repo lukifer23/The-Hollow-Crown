@@ -111,6 +111,7 @@ static bool checkPlaces(const Game *g) {
 // pilot. Finish each on a second Game using hit tests and ordinary game
 // ticks. Never write out this branch or consume the pilot's next command.
 static bool checkedLock, checkedGlass, checkedFish[WATERS];
+static bool checkedTricks[HOUSE_PETS], readWall, checkedKeys, checkedSong[TUNE_KINDS];
 static bool checkedPost[ROADS], checkedBlink, checkedSleeve[FRAMES_TO_SEW];
 static bool checkedSupper[2], checkedButton[2];
 static bool checkedDial[2], checkedWater, checkedGarden, checkedWire, checkedPaint, checkedPlans;
@@ -621,8 +622,189 @@ static bool readLocalMaps(Game *play) {
     return true;
 }
 static bool checkedRepairs, checkedTransfer;
+static bool activityControls(const char *name) {
+    for (int i=0;i<appleDisplay.count;++i) {
+        DFMenuItem b;
+        if (!dfHostMenuItem(i,&b) || !inSafeArea(b) || b.w<43.99 || b.h<43.99 ||
+            dfHostHit(b.x+b.w*.5,b.y+b.h*.5)!=i+1) {
+            fprintf(stderr,"Invalid touch control %d on %s\n",i,name);
+            return false;
+        }
+        for (int j=0;j<i;++j) {
+            DFMenuItem other;
+            if (!dfHostMenuItem(j,&other) || !separate(other,b)) return false;
+        }
+    }
+    return appleDisplay.count>0;
+}
+
+static bool teachCompanion(Game *play,int pet) {
+    Together *s=&play->together;
+    int taps=0;
+    for (int j=0;j<TRICKS_EACH;++j) {
+        int pick=(s->row+1)%TRICKS_EACH;
+        if (!renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,R) || s->row!=pick ||
+            s->at || s->tried) return false;
+        int key=pet*TRICKS_EACH+pick;
+        int attempts=knowsTrick(&play->p,key) ? 1 : 2;
+        for (int attempt=0;attempt<attempts;++attempt) {
+            for (int i=0;i<HAND_SIGNS;++i) {
+                int signal=petTricks[key].signal[i];
+                if (!renderTurn(play) || !checkReadingPage(play) ||
+                    !puzzleTap(play,TOUCH_ACTION,i+1,signal) || s->at!=(i+1)%HAND_SIGNS) return false;
+                ++taps;
+            }
+            if (!s->showing || !renderTurn(play) || !*appleDisplay.reading ||
+                knowsTrick(&play->p,key)!=(attempt==attempts-1)) return false;
+        }
+    }
+    if (!puzzleTap(play,TOUCH_ACTION,0,B) || play->page!=PLAY) return false;
+    printf("PASS pet %d, three tricks, %d sign taps, exit\n",pet,taps);
+    return true;
+}
+
+static bool solveLights(Game *play) {
+    static const int keys[]={LEFT,RIGHT,DOWN,UP,L,R};
+    LightPanel *s=&play->light;
+    int taps=0;
+    for (int b=0;b<GLIMMER_BOARDS;++b) {
+        const GlimmerBoard *board=glimmerBoards+b;
+        if (play->page!=WATER_LIGHT || s->round!=b || s->help || !renderTurn(play) ||
+            !activityControls("light controls") || !puzzleTap(play,TOUCH_ACTION,0,Y) || !s->help)
+            return false;
+        bool reset=false;
+        while (!s->wait) {
+            int move=-1;
+            if (++taps>72 || glimmerHint(board,s->state,&move)<=0 ||
+                (unsigned)move>=GLIMMER_MOVES || !renderTurn(play) ||
+                !activityControls("reflected light")) return false;
+            int expect=glimmerMove(board,s->state,move);
+            if (!puzzleTap(play,TOUCH_ACTION,0,keys[move]) || s->state!=expect) return false;
+            if (!reset) {
+                if (!renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,X) ||
+                    s->state!=board->start || s->moves) return false;
+                reset=true;
+            }
+        }
+        if (!glimmerRead(s->state) || !renderTurn(play) || appleDisplay.count) return false;
+        for (int t=0;t<90 && s->wait;++t) step(play,(Cmd){0});
+    }
+    if (play->page!=TALK || !(play->p.choir&READ_WATERLIGHT) || !play->save) return false;
+    printf("PASS reflected light, all %d boards, hints, resets and %d moves, inscription read\n",
+           GLIMMER_BOARDS,taps);
+    return true;
+}
+
+static bool keyboard(DFMenuItem *keys) {
+    int k=0;
+    for (int i=0;i<appleDisplay.count;++i)
+        if (appleDisplay.regions[i].target==TOUCH_PRESS &&
+            (k>=NOTE_KEYS || !dfHostMenuItem(i,&keys[k++]))) return false;
+    return k==NOTE_KEYS && activityControls("instrument keys");
+}
+
+static int playKey(int prior,const DFMenuItem *keys,int key) {
+    DFMenuItem b=keys[key];
+    return dfHostKey(prior,b.x+b.w*.5,b.y+b.h*.5);
+}
+
+static bool expectKey(Game *play,int k) {
+    Cmd c=dfInputBuild(play,1);
+    dfNavApply(play,&c);
+    if (!c.hit || c.held!=c.hit) return false;
+    step(play,c);
+    return play->band.note==k && play->band.ring;
+}
+
+static bool learnSong(Game *play,int tune) {
+    // Use the actual lesson cursor and game score, including its tolerance
+    // for an extra note. Never edit the player's song or instrument flags.
+    const BandTune *t=bandTunes+tune;
+    DFMenuItem keys[NOTE_KEYS];
+    if (!renderTurn(play) || !keyboard(keys)) return false;
+    int next=play->band.at, other=(t->note[next]+1)%NOTE_KEYS;
+    if (!playKey(0,keys,other) || !expectKey(play,other) || play->band.at!=next) return false;
+    for (int i=next;i<t->length;++i)
+        if (!playKey(0,keys,t->note[i]) || !expectKey(play,t->note[i])) return false;
+    if (play->page!=TALK || !tuneKnown(&play->p,tune) || !play->save) return false;
+    printf("PASS instrument lesson %d, extra key and %d lesson taps\n",tune,t->length-next);
+    return true;
+}
+
+static bool tryBandstand(Game *play) {
+    DFMenuItem keys[NOTE_KEYS];
+    if (!renderTurn(play) || !keyboard(keys)) return false;
+    int initial=instrumentNow(&play->p);
+    if (!puzzleTap(play,TOUCH_ACTION,0,R) || instrumentNow(&play->p)==initial ||
+        !renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,L) || instrumentNow(&play->p)!=initial)
+        return false;
+    // A single change of touch location can span every intermediate key.
+    int prior=playKey(0,keys,0);
+    if (!prior || !(prior=playKey(prior,keys,NOTE_KEYS-1)) || !playKey(prior,keys,0)) return false;
+    for (int i=0;i<NOTE_KEYS;++i) if (!expectKey(play,i)) return false;
+    for (int i=NOTE_KEYS-2;i>=0;--i) if (!expectKey(play,i)) return false;
+    if (dfInputBuild(play,1).hit || !playKey(0,keys,1) || !playKey(0,keys,1) ||
+        !expectKey(play,1) || !expectKey(play,1)) return false;
+    prior=playKey(0,keys,1);
+    if (!prior || !playKey(prior,keys,5)) return false;
+    dfTouchCancel();
+    if (dfInputBuild(play,1).hit) return false;
+    for (int tune=0;tune<TUNE_KINDS;++tune) {
+        if (tune) {
+            dfNavScroll(0,1);
+            Cmd move={0};
+            dfNavApply(play,&move);
+            if (move.hit || appleDisplay.tuneAt!=tune) return false;
+        }
+        if (!renderTurn(play) || !keyboard(keys) || !puzzleTap(play,TOUCH_TUNE,tune+1,0) ||
+            appleDisplay.studying!=tune+1 || !renderTurn(play) || !keyboard(keys)) return false;
+        const BandTune *t=bandTunes+tune;
+        for (int i=0;i<t->length;++i)
+            if (!playKey(0,keys,t->note[i]) || !expectKey(play,t->note[i])) return false;
+        if (!play->band.dance || play->band.tune!=tune+1 || !renderTurn(play) ||
+            !puzzleTap(play,TOUCH_TUNE,0,0) || appleDisplay.studying) return false;
+    }
+    if (!renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,START) || play->page!=PLAY) return false;
+    dfNavCancel();
+    appleDisplay.tuneAt=0;
+    printf("PASS all %d tune cards, two sweeps, repeat, cancel, change instruments, dance and leave\n",TUNE_KINDS);
+    return true;
+}
+
 static bool checkPuzzles(const Game *g) {
     static Game play;
+    if (g->page==BAND_PAGE) {
+        int tune=g->band.lesson-1;
+        if (!activityControls("bandstand")) return false;
+        if (tune>=0 && !checkedSong[tune]) {
+            play=*g;
+            checkedSong[tune]=learnSong(&play,tune);
+            return checkedSong[tune];
+        }
+        if (tune<0 && !checkedKeys && tunesKnown(&g->p)==TUNE_KINDS) {
+            play=*g;
+            checkedKeys=tryBandstand(&play);
+            return checkedKeys;
+        }
+        return true;
+    }
+    if (g->page==WATER_LIGHT) {
+        if (!g->light.wait && !activityControls("water light")) return false;
+        if (readWall || g->light.round || g->light.moves || g->light.help) return true;
+        play=*g;
+        readWall=solveLights(&play);
+        return readWall;
+    }
+    if (g->page==LAMP_TABLE && !activityControls("night road")) return false;
+    if (g->page==TRICKS_PAGE) {
+        int pet=trickPet(g);
+        if ((unsigned)pet>=HOUSE_PETS || !checkReadingPage(g)) return false;
+        if (checkedTricks[pet]) return true;
+        play=*g;
+        if (!teachCompanion(&play,pet)) return false;
+        checkedTricks[pet]=true;
+        return true;
+    }
     if (g->page==FAR_MAP) {
         if (!worldLayout(g)) return false;
         if (g->far.ring && !rangBell && farFound(&g->p)>=23 && appleDisplay.count>=37) {
@@ -1182,10 +1364,12 @@ static int journey(char **args) {
 // A green full sweep also means the pilots actually visited the screens
 // where the extra hands-on checks ran. Partial review sets stay independent.
 static bool completedTouchChecks(void) {
-    if (!checkedLock || !checkedGlass || !checkedBlink || !checkedGarden ||
+    for (int i=0;i<TUNE_KINDS;++i) if (!checkedSong[i]) return false;
+    if (!checkedKeys || !readWall || !checkedLock || !checkedGlass || !checkedBlink || !checkedGarden ||
         !checkedWater || !checkedWire || !checkedPlans || !checkedPaint ||
         !rangBell || !readWorld || !checkedTransfer || !checkedRepairs || !asked || !stitched || !stamped || !painted) return false;
     for (int i=0; i<ROADS; ++i) if (!checkedPost[i]) return false;
+    for (int i=0; i<HOUSE_PETS; ++i) if (!checkedTricks[i]) return false;
     for (int i=0; i<FRAMES_TO_SEW; ++i) if (!checkedSleeve[i]) return false;
     for (int i=0; i<2; ++i) if (!checkedDial[i] || !checkedSupper[i] || !checkedButton[i]) return false;
     for (int i=RIVER; i<=BELL_WATER; ++i) if (!checkedFish[i]) return false;

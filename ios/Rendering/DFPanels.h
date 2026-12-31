@@ -11,6 +11,7 @@ void dfLocalIndex(Game *g);
 void dfLocalPoints(const Game *g,int (*x)(float),int (*y)(float));
 void dfLocalActions(const Game *g,bool selected);
 void dfSpotNote(const Game *g,int site,int left,int top,const char *title,const char *kind,bool danger);
+void dfRoadPicture(int x,int y,int w,int h);
 void dfWorldPicture(int x,int y,int w,int h);
 void dfWorldPanel(const Game *g,const unsigned char badges[FAR_STOPS]);
 void dfPeoplePanel(const Game *g);
@@ -48,3 +49,8 @@ void dfReserveMessage(int x,int y,int w,int h);
 void dfStudyMeter(const char *name,const char *status,int ticks,int duration,Color tint,bool pulses);
 bool dfLinkNumber(int *x,int *y);
 void dfPlayMessage(int symbol,Color tint,const char *text,const char *detail,int preferredY);
+
+void dfTricks(const Game *g,int pet,const char *whose);
+void dfRoadPanel(const Game *g);
+void dfWaterLight(const Game *g);
+void dfBandPanel(const Game *g,const Color *rainbow);

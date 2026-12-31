@@ -626,3 +626,18 @@ before considering the next one. A two-line version avoids squeezing long
 messages between the thumbs. VoiceOver receives the full text and frame
 of each card. A spell's target number can move to an adjacent open spot.
 The aiming brackets stay on the actual shot.
+
+## Touch activities
+
+`DFActivities.c` draws the wardens' roads, pet tricks, water inscription
+and bandstand. The road uses a 2048 × 960 mipmapped ASTC background.
+Edges, post locations, lit paths, dens and remaining lamps all come
+from the current board. The water ray uses the moving lamp, water level
+and angle, with the same reflection geometry as the game.
+
+The instrument keyboard covers its seams. `dfHostKey` walks every
+intervening key after coalesced finger movement. The touch queue holds
+two full sweeps and delivers one onset per game tick in arrival order.
+Cancelling touches, leaving the page and losing focus discard pending
+input. Tune selection is presentation state. The game still decides
+when a lesson finishes, an instrument is earned or the crowd dances.

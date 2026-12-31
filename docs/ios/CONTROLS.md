@@ -173,13 +173,18 @@ Back to map restores the original zoom and cursor.
   The copper line has separate Brake, Reverse and Face line controls.
 * In the drowned choir, tap doors and ropes directly. The lamp puzzle has
   separate lamp, water and tilt controls. Choose the bell's fate and confirm it.
-* Tap a pet trick and then tap the hand signs in order. On a musical page,
-  press the colored notes. Lift your fingers between repeated notes.
+* Tap a pet trick on the left. Tap the signs on the right from top to bottom.
+  A check appears after each correct sign. Tap Finish to leave.
+* Tap a numbered key or slide across several. Lift between repeats on
+  the same key. Previous and Next change the instrument. In free play,
+  scroll the tune list and tap a learned tune to practice it. Back to
+  tunes returns to the list. Put it away returns to the world.
 * At the cottage table, tap the jigsaw pieces to swap, the face-down cards
   to turn them over or a column to drop an apple. Tap a swatch to choose
   a room color.
 * At the warden's table, tap a post to place a lantern or take it back.
-  Test lights the road when the puzzle is solved. At the great lamp,
+  Use Hint for the next post. When every post is lit and all dens are
+  dark, tap Light the road. At the great lamp,
   choose your reply and then tap Blink.
 * At a sewing frame tap the upper or lower half of a column to turn it.
   The lock marks the fixed column. Brass columns turn together. In the

@@ -7,7 +7,7 @@
 
 // Each finger keeps its initial target. A weapon drag can also aim without
 // releasing that weapon or activating anything along its path.
-enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6, Scroll = -7, MapCursor = -8, Pinch = -9, Press = -10, MenuButton = -11, ReelDrag = -12, TraceDrag = -13, Rotate = -14 };
+enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6, Scroll = -7, MapCursor = -8, Pinch = -9, Press = -10, MenuButton = -11, ReelDrag = -12, TraceDrag = -13, Rotate = -14, PlayKey = -15 };
 @interface DFContact : NSObject
 @property NSInteger action;
 @property int hit, button;
@@ -431,7 +431,8 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
             c.button = dfHostPress(p.x,p.y);
             CGFloat x = (p.x-_layout.x)/_layout.scale, y = (p.y-_layout.y)/_layout.scale;
             double cursor,span;
-            if (c.button && _layout.screen == DFReel && dfHostReelStart(c.hit,p.x,&cursor,&span)) {
+            if (c.button && _layout.screen == DFBand) c.action = PlayKey;
+            else if (c.button && _layout.screen == DFReel && dfHostReelStart(c.hit,p.x,&cursor,&span)) {
                 c.action = ReelDrag;
                 c.reelStart = cursor;
                 c.reelSpan = span;
@@ -459,6 +460,8 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
                 if (_layout.zoom && _contacts.count == 1 && c.action != Press) {
                     old.action = c.action = Pinch;
                     _pinchDistance = MAX(1,hypot(old.last.x-p.x,old.last.y-p.y));
+                } else if (old.action == PlayKey && c.action == PlayKey) {
+                    continue;
                 } else if (old.action == Press && c.action == Press && old.button != c.button) {
                     // Two distinct notes or a held guard and a second action.
                     continue;
@@ -466,6 +469,7 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
                            (_layout.screen != DFPlay && !_layout.analog))
                     c.action = Ignored;
             }
+            if (c.action == PlayKey) c.hit = dfHostKey(0,p.x,p.y);
             if (c.action == ReelDrag) dfTouchSetReel(1,c.reelStart);
             if (c.action == Move) {
                 c.steering=YES;
@@ -547,6 +551,9 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
         break;
     case ReelDrag:
         dfTouchSetReel(1,c.reelStart+dx/c.reelSpan);
+        break;
+    case PlayKey:
+        c.hit = dfHostKey(c.hit,p.x,p.y);
         break;
     case Press:
         if (dfHostPress(p.x,p.y) != c.button || distance > 18) {

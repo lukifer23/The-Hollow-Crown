@@ -1,4 +1,7 @@
 #include "interface.h"
+#if defined(__APPLE__)
+#include "DFPanels.h"
+#endif
 
 // Puzzle pages for the drowned choir. Height, number and shape carry every
 // answer. Color only repeats it.
@@ -203,17 +206,6 @@ static void lightBoard(const Game *g) {
     else
         label(-320, 322, 0, MUTED, "Turn %d of %d.   %s", t->round + 1, GLIMMER_BOARDS,
               line > 0 ? "The light is on the wall." : "The light is missing the wall.");
-    if (TOUCH_UI) {
-        // Lamp travel, water level and tilt are independent axes.
-        const int keys[] = {LEFT, RIGHT, DOWN, UP, L, R};
-        const char *const names[] = {"Lamp left", "Lamp right", "Lower", "Raise", "Flatter", "Steeper"};
-        for (int i=0; i<6; ++i)
-            touchButton(36+95*i + 6*(i/2),356,90,46,names[i],keys[i]);
-        touchButton(92,410,148,44,"Start again",X);
-        touchButton(246,410,148,44,t->help ? "Hide hint" : "Hint",Y);
-        touchButton(400,410,148,44,"Leave",B);
-        return;
-    }
     label(-320, 352, 0, CREAM, "Left / Right   Lamp        Up / Down   Water");
     label(-320, 378, 0, CREAM, "L1 / R1   Tilt the light        X   Start again");
     label(-320, 422, 0, TEAL, "Y   %s      B   Leave the lamp", t->help ? "Hide hint" : "Hint");
@@ -269,6 +261,9 @@ static void boutPage(const Game *g) {
     } else label(-320, 429, 0, MUTED, "Left / Up / Right   Meet it      B   Put it back");
 }
 void choirPanel(const Game *g) {
+#if defined(__APPLE__)
+    if (TOUCH_UI && g->page==WATER_LIGHT) { dfWaterLight(g); return; }
+#endif
     if (g->page == OAR_BOUT) {
         boutPage(g);
         return;

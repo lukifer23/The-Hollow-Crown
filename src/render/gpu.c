@@ -34,7 +34,7 @@ static Weather weather;
 static int season; // Whichever quarter of the wheel is at the top
 static bool nearLight;
 #if defined(__APPLE__)
-static GLuint chartTextures[DF_CHARTS], worldTexture;
+static GLuint chartTextures[DF_CHARTS], worldTexture, nightTexture;
 #else
 static GLuint atlasTex, passTex;
 #endif
@@ -395,6 +395,8 @@ bool renderer(const Game *start) {
 #if defined(__APPLE__)
     worldTexture = dfMetalWorldSheet();
     if (!worldTexture) return false;
+    nightTexture=dfMetalNightSheet();
+    if (!nightTexture) return false;
     for (int i=0; i<DF_CHARTS; ++i) {
         chartTextures[i] = dfMetalChartSheet(i);
         if (!chartTextures[i]) return false;
@@ -647,6 +649,13 @@ static void showLetters(void) {
     flush(letterTex, 0);
 }
 #if defined(__APPLE__)
+void dfRoadPicture(int x,int y,int w,int h) {
+    flush(atlas,1);
+    float aspect=(float)w*DF_NIGHT_HEIGHT/(h*DF_NIGHT_WIDTH);
+    float u=fminf(1,aspect),v=fminf(1,1/aspect);
+    sprite(x,y,w,h,(1-u)*.5f,(1-v)*.5f,u,v,0xffffff,255);
+    flush(nightTexture,0);
+}
 void dfWorldPicture(int x,int y,int w,int h) {
     flush(atlas,1);
     sprite(x,y,w,h,0,0,1,1,0xffffff,255);
@@ -1451,6 +1460,7 @@ SceneCosts costs;
 bool frame(Game *g) {
 #if defined(__APPLE__)
     touchReset();
+    if (g->page!=BAND_PAGE) appleDisplay.tuneAt=appleDisplay.studying=0;
     appleDisplay.page = g->page;
 #endif
     if (timeScenes)
@@ -1828,7 +1838,9 @@ bool frame(Game *g) {
     if (TOUCH_UI && !g->pen.open && (g->page==PAUSE || g->page==OPTIONS || g->page==CONTENTS ||
                                     g->page==SUPPLIES || g->page==SHOP || g->page==MOVES ||
                                     g->page==MONEY || g->page==PANTRY || g->page==TALK || g->page==FAR_MAP ||
-                                    g->page==ALBUM || waypoint || directory)) {
+                                    g->page==ALBUM || g->page==TRICKS_PAGE || g->page==LAMP_TABLE ||
+                                    g->page==WATER_LIGHT || g->page==BAND_PAGE ||
+                                    waypoint || directory)) {
         appleDisplay.panelWidth = appleDisplay.panelLimit;
         if (waypoint) appleDisplay.atlas.right += (touchWidth()-640)*3/5;
     }
@@ -2133,6 +2145,8 @@ void shutdownGL(void) {
 #if defined(__APPLE__)
     DeleteTextures(1, &worldTexture);
     worldTexture = 0;
+    DeleteTextures(1,&nightTexture);
+    nightTexture=0;
     DeleteTextures(DF_CHARTS,chartTextures);
     memset(chartTextures,0,sizeof chartTextures);
 #else

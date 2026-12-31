@@ -355,3 +355,14 @@ conversation choices. The second view shows the full equipment tray.
 | Approaching Orrin | Equipment and combat |
 |---|---|
 | [![Exploration rank](sim-duo-approach-to-the-bell.jpg)](sim-duo-approach-to-the-bell.jpg) | [![Gear open](sim-duo-field-equipment.jpg)](sim-duo-field-equipment.jpg) |
+
+## Activities on the cover
+
+Offscreen Metal at 2034 × 1398 with a leading camera inset. The controls
+shown here come from the game panels. The keyboard uses the traveler's
+earned instruments and tunes.
+
+| The long road | Reflected light |
+|---|---|
+| [![Four lamps on the road](metal-long-road.jpg)](metal-long-road.jpg) | [![Water and tilt controls](metal-water-wall.jpg)](metal-water-wall.jpg) |
+| [![Sasha rolling over](metal-roll-over.jpg)](metal-roll-over.jpg) | [![Bandstand keys](metal-keys.jpg)](metal-keys.jpg) |

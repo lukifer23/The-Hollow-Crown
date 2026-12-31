@@ -171,6 +171,7 @@
 		368D8033B86C794BE5A05E09 /* looking.c in Sources */ = {isa = PBXBuildFile; fileRef = C67925682712FEA98448AA98 /* looking.c */; };
 		370F9B73DDD4EA0B1BF54DF9 /* skyplan.c in Sources */ = {isa = PBXBuildFile; fileRef = 62B474F618322527F6F85CFC /* skyplan.c */; };
 		37186DC3F306C835533120B3 /* GameController.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E74AE73B0E95533395ADC55E /* GameController.framework */; };
+		3768FDA0F846A12C54C13A12 /* DFActivities.c in Sources */ = {isa = PBXBuildFile; fileRef = 6756ED79D900097F9E3FF0CB /* DFActivities.c */; };
 		37D2B078152B073E5ECCFC43 /* footbridge.c in Sources */ = {isa = PBXBuildFile; fileRef = 0EC5CFAF29186434B058F16B /* footbridge.c */; };
 		38081A9D45AC4E2CB5CC4B38 /* day.c in Sources */ = {isa = PBXBuildFile; fileRef = 07D943E2EA25BDC545D28EC7 /* day.c */; };
 		387A014221ECA2322EEA7551 /* recap.c in Sources */ = {isa = PBXBuildFile; fileRef = 58200E5A2F21ADFB9EF13572 /* recap.c */; };
@@ -932,6 +933,7 @@
 		66C1D36A982E72C35D25909E /* steam.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = steam.c; sourceTree = "<group>"; };
 		6728BB78BDBA3A5E8D49EC2D /* airmail.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = airmail.c; sourceTree = "<group>"; };
 		673F7311A1743720E04693DD /* quilt.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = quilt.c; sourceTree = "<group>"; };
+		6756ED79D900097F9E3FF0CB /* DFActivities.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFActivities.c; sourceTree = "<group>"; };
 		677ABD6924F0915E7909FAA9 /* joinery.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = joinery.c; sourceTree = "<group>"; };
 		678FA76C54DE77760363866C /* kindplan.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = kindplan.c; sourceTree = "<group>"; };
 		68AB5BB137100440EB3526C9 /* nursery.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = nursery.c; sourceTree = "<group>"; };
@@ -1774,6 +1776,7 @@
 			children = (
 				5023CB9038DE4A41FB04E3E2 /* Dawnforge.metal */,
 				1CB9B04BF6BDA29E476FA861 /* DFAccounts.c */,
+				6756ED79D900097F9E3FF0CB /* DFActivities.c */,
 				44B2811BFC6EAB6B8D54FDC8 /* DFBattleHUD.c */,
 				AD0B4A17801152CA25344E76 /* DFBook.c */,
 				0F20DF170E98EA9D50649BB6 /* DFCloth.c */,
@@ -2306,6 +2309,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C9ED6A068F7F14730525675B /* DFAccounts.c in Sources */,
+				3768FDA0F846A12C54C13A12 /* DFActivities.c in Sources */,
 				2E5AD0CACD5132E88CF26112 /* DFArt.c in Sources */,
 				2C7C90ECE43C66B9BAFB4938 /* DFAudio.c in Sources */,
 				180120627E1E377B47A74782 /* DFBattleHUD.c in Sources */,

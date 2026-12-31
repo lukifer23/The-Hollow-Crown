@@ -206,6 +206,10 @@ static unsigned scrollCommand(Game *g) {
     }
     switch (g->page) {
     case TITLE: if (!g->shelf.mode) n = TRAVELERS+1; break;
+    case BAND_PAGE:
+        if (!g->band.lesson && !appleDisplay.studying)
+            appleDisplay.tuneAt=(int)clamp(appleDisplay.tuneAt+dir,0,TUNE_KINDS-1);
+        return 0;
     case PAUSE: n = 7; break;
     case SUPPLIES: n = bagRows(&g->p); break;
     case FINERY_BOX: n = FINERY_COUNT; break;
@@ -287,6 +291,15 @@ static unsigned scrollCommand(Game *g) {
 static unsigned selectTarget(Game *g, TouchRegion r) {
     int i = r.value;
     switch (r.target) {
+    case TOUCH_TUNE:
+        if (g->page==BAND_PAGE && !g->band.lesson) {
+            if (i==0) appleDisplay.studying=0;
+            else if ((unsigned)(i-1)<TUNE_KINDS && tuneKnown(&g->p,i-1)) {
+                appleDisplay.tuneAt=i-1;
+                appleDisplay.studying=i;
+            }
+        }
+        return 0;
     case TOUCH_ACTION: case TOUCH_PRESS:
         if (g->page==CONTENTS && g->index.work && g->index.letGo) {
             if (r.button==B) {

@@ -46,8 +46,10 @@ Keep all code, validation and release notes on `ios/duo`.
    The two design choices require a separate confirmation. World and
    Closer support direct selection, scrollable directories and explicit
    navigation actions. All 26 quilt patches and their two story sides
-   have direct controls. Continue with personal ledgers, workstations and
-   smaller activities.
+   have direct controls. The night roads, reflected lamp puzzle, nine
+   companion tricks and eight instrument lessons have larger targets
+   and end-to-end input checks. Continue with personal ledgers,
+   workstations and smaller activities.
    Repeat sustained playback after the graphics changes.
    High and Ultra use two shadow ranges with tighter detail
    around the traveler. Measure the cost against

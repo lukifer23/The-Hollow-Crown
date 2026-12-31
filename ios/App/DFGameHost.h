@@ -34,7 +34,7 @@ const void *dfHostGame(void);
 int dfHostReady(void);
 const char *dfHostError(void);
 int dfHostPage(void);
-enum DFScreen { DFMenu, DFPlay, DFTalk, DFPause, DFOptions, DFReel };
+enum DFScreen { DFMenu, DFPlay, DFTalk, DFPause, DFOptions, DFReel, DFBand };
 typedef struct {
     int screen, context, row, target;
     int armed, home, titleSettings, zoom, analog, rotatable, preview, lesson, scrollable;
@@ -89,6 +89,7 @@ int dfHostTap(double x, double y);
 int dfHostHit(double x, double y);
 int dfHostReadingTap(double x, double y);
 int dfHostPress(double x, double y);
+int dfHostKey(int prior, double x, double y);
 int dfHostScrub(int hit, double x);
 int dfHostSliderPercent(int hit);
 void dfHostAdjustSlider(int hit, int direction);

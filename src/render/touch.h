@@ -10,7 +10,7 @@ enum TouchTarget {
     TOUCH_MEMORY, TOUCH_STAMP, TOUCH_RING, TOUCH_TRACE,
     TOUCH_LAMP, TOUCH_BLINK, TOUCH_EYE, TOUCH_DIAL, TOUCH_GLASS, TOUCH_LATCH, TOUCH_GARDEN, TOUCH_COTTAGE,
     TOUCH_PLACE_FILTER, TOUCH_INGREDIENT, TOUCH_PLAYBACK, TOUCH_REPAIR, TOUCH_DELIVERY, TOUCH_QUANTITY,
-    TOUCH_FAR_LIST, TOUCH_SITE_LIST, TOUCH_PATCH, TOUCH_ADJUST
+    TOUCH_FAR_LIST, TOUCH_SITE_LIST, TOUCH_PATCH, TOUCH_ADJUST, TOUCH_TUNE
 };
 #if defined(__APPLE__)
 enum { REEL_FLOAT = 1, REEL_BAND = 2 };
@@ -56,6 +56,7 @@ typedef struct {
     DFPrompt readingFrame;
     bool tapReading;
     DFMirrorState mirror;
+    int tuneAt, studying;
     // Borrowed only during the draw of an interpolated gameplay step.
     struct { const Game *source; int cells, rows; bool prepared; } paging;
     int width, height, x, y, hudWidth, hudHeight;

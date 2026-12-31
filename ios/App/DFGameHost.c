@@ -105,6 +105,7 @@ DFTouchLayout dfHostLayout(void) {
         case TALK: if (!g.stories.mode) layout.screen = DFTalk; break;
         case PAUSE: layout.screen = DFPause; break;
         case OPTIONS: layout.screen = DFOptions; break;
+        case BAND_PAGE: layout.screen = DFBand; break;
     }
     DFTouchLayout result = layout;
     result.x = paperLeft();
@@ -214,6 +215,24 @@ int dfHostReadingTap(double x,double y) {
 }
 int dfHostPress(double x, double y) {
     return localPoint(&x, &y) ? dfNavPress(&g,x,y) : 0;
+}
+// UIKit can coalesce a fast sweep across several keys into one movement.
+// Hit cells cover the entire playing surface, including the key seams.
+int dfHostKey(int prior, double x, double y) {
+    if (appleDisplay.page!=BAND_PAGE || !localPoint(&x,&y)) return 0;
+    int key=dfNavHit(x,y);
+    if (key<0 || appleDisplay.regions[key].target!=TOUCH_PRESS) return 0;
+    int first=key;
+    if (prior>0 && prior<=appleDisplay.count && appleDisplay.regions[prior-1].target==TOUCH_PRESS) {
+        if (key==prior-1) return prior;
+        first=prior-1+(key>prior-1 ? 1 : -1);
+    }
+    for (int i=first;;i+=key>i ? 1 : -1) {
+        TouchRegion *r=&appleDisplay.regions[i];
+        if (r->target==TOUCH_PRESS) dfInputKey(r->button);
+        if (i==key) break;
+    }
+    return key+1;
 }
 int dfHostSliderPercent(int hit) {
     if (!ready || paused || hit<=0 || hit>appleDisplay.count || !layout.scale || !appleDisplay.touch ||
