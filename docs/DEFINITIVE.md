@@ -2,20 +2,20 @@
 
 [Start here](START_HERE.md) · [Booklet](manual/hollow-crown.pdf) · [Known issues](KNOWN_ISSUES.md) · [Release evidence](VALIDATION.md)
 
-What has to be true before we call this 2.0, and what shows that it is. A row stays **open** until the final build itself has passed. Nothing here is a person’s opinion of the game. Nobody has given us one yet.
+What has to be true before we call this 2.0, and what shows that it is. A row stays **open** until the final build itself has passed. That’s the game in [1.124](archive/releases/1.124.md), and 2.0 will be the same file. Nothing here is a person’s opinion of the game. Nobody has given us one yet.
 
 ## What has to be true
 
 | Promise | What checks it | On the final build |
 |---|---|---|
-| Every story can be finished, even if it’s the last thing you do | [Every story, left until last](../tests/lastfirst.py) | Open |
-| Fourteen kinds of people can live here without getting lost | [Lives](../tests/lives.c) | Open |
-| After two fights in the first story, the main story never needs anybody beaten | [Who has to fight](../tests/peace.py) | Open |
-| Another Dawn leaves the first traveler alone | [Again](../tests/again.c), [old games](../tests/migration.py) | Open |
-| Old travelers open, and damaged ones are refused | [Migration](../tests/migration.py), [save failures](../tests/failures.c) | Open |
-| You can update, go back, and update again | [Handing a traveler over](../tests/handover.py), here and on both Tekkos | Open |
-| A fresh copy builds | [First build](../tests/firstbuild.py) | Open |
-| The package is what we tested | [Packaged journeys](../tests/packaged.py) and its checksums | Open |
+| Every story can be finished, even if it’s the last thing you do | [Every story, left until last](../tests/lastfirst.py) | Passed. 9,653 steps with 93 finished stories underneath |
+| Fourteen kinds of people can live here without getting lost | [Lives](../tests/lives.c) | Passed. 121 lives, 39 hours, 195 times put down. One got lost jumping between rocks in the Starless Isles, where the needle can only point |
+| After two fights in the first story, the main story never needs anybody beaten | [Who has to fight](../tests/peace.py) | Passed. The stone hound and the brass keeper |
+| Another Dawn leaves the first traveler alone | [Again](../tests/again.c), [old games](../tests/migration.py) | Passed |
+| Old travelers open, and damaged ones are refused | [Migration](../tests/migration.py), [save failures](../tests/failures.c) | Passed. 107 old games |
+| You can update, go back, and update again | [Handing a traveler over](../tests/handover.py), here and on both Tekkos | Passed. [98 times here and 18 on two cards](archive/releases/1.124.md#going-back) |
+| A fresh copy builds | [First build](../tests/firstbuild.py) | Passed |
+| The package is what we tested | [Packaged journeys](../tests/packaged.py) and its checksums | Passed |
 | It keeps going for hours on a handheld | The whole journey, played by a script on a Tekko | Open |
 | It starts, saves, stops and starts again on a handheld | The installed copy and a made-up traveler in a separate folder | Open |
 
