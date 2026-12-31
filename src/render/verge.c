@@ -125,6 +125,25 @@ static void tufts(FieldMesh *p, int i, int j) {
                         float u = x + k * (crop ? .178f : .09f);
                         float lean = .13f * k - .13f;
                         V head = {u + lean, y + h * (1.1f - .12f * (k % 3)), z + .086f * k};
+#if defined(__APPLE__)
+                        float a = (n & 255) * (2.f*PI/256.f) + k*2.4f;
+                        float dx = cosf(a), dz = sinf(a);
+                        float width = crop ? .035f : .052f;
+                        float v = z + .05f * sinf(k*1.91f+a);
+                        head.x = u + lean*.48f + .093f*dz;
+                        head.z = v + .113f*dx;
+                        head.y = y + (head.y-y) * (.88f+.117f*dx);
+                        meadowBlade((V){u,y,v},head,dx*width,dz*width,shade(hue,.85f+.127f*(k%3)));
+                        if (crop) {
+                            // Each seed head has its own profile and follows the stem.
+                            Color seed = k % 2 ? 0xffdb7a : 0xf5b64c;
+                            V tip = {head.x+.046f,head.y+.17f,head.z+.023f};
+                            V a = {head.x-.027f,head.y+.061f,head.z-.019f};
+                            V b = {head.x+.067f,head.y+.061f,head.z+.041f};
+                            quad(head,a,tip,b,seed);
+                            for (int j=nv-6;j<nv;++j) verts[j].a = 253;
+                        }
+#else
                         tri((V){u - .14f, y, z - .13f}, (V){u + .122f, y, z + .14f}, head,
                             shade(hue, .85f + .21f * (k % 3)));
                         if (crop) {
@@ -132,6 +151,7 @@ static void tufts(FieldMesh *p, int i, int j) {
                                 (V){head.x + .08f, head.y + .28f, head.z},
                                 k % 2 ? 0xffdc71 : 0xffc135);
                         }
+#endif
                     }
                     if (!crop && (n >> 18) < 13) {
                         Color petal = river             ? 0xe693b4

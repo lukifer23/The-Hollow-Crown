@@ -2,7 +2,7 @@
 from math import sin, cos, pi
 from PIL import Image, ImageDraw
 
-def draw_icons(sheet):
+def draw_icons(sheet, scale=1):
     symbols=[]
     def new():
         nonlocal draw
@@ -144,4 +144,5 @@ def draw_icons(sheet):
     disk(16,18,2.4,0);line([16,18,16,24],2,0)
     assert len(symbols)<=48
     for i,icon in enumerate(symbols):
-        sheet.paste(icon.resize((32,32), Image.Resampling.LANCZOS), (i%16*32,412+i//16*32))
+        edge = 32 * scale
+        sheet.paste(icon.resize((edge, edge), Image.Resampling.LANCZOS), (i%16*edge,412*scale+i//16*edge))

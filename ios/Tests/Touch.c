@@ -9,6 +9,8 @@
 #include <assert.h>
 #include <stdlib.h>
 
+void meshChecks(void);
+
 static Game *g;
 static const char *gallery;
 
@@ -242,6 +244,8 @@ int main(int argc, char **argv) {
     controls();
     dfGLDrain();
     dfHostStop();
+    appleDisplay.wide = 1.f;
+    meshChecks();
     puts("PASS touch navigation, inventory, map, notice board, settings, audio settings and save round trip");
     return 0;
 }

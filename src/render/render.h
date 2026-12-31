@@ -346,6 +346,9 @@ void coverCamera(const Game *g);
 bool coverTraveler(const Game *g);
 void coverCompany(const Game *g);
 void tri(V a, V b, V c, Color col);
+#if defined(__APPLE__)
+void meadowBlade(V foot, V head, float dx, float dz, Color color);
+#endif
 void quad(V a, V b, V c, V d, Color col);
 void wingCamera(const Game *g);
 void shepherdHollow(const Game *g);

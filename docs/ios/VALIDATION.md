@@ -148,3 +148,21 @@ earlier pending simulator checks.
   `04842ece`. See [open issues](KNOWN_ISSUES.md).
 * The unsigned Release build for the generic iOS device SDK passed.
   `python3 tests/action.py` and `python3 tests/docs.py` passed.
+
+## 2026-12-31 UTC · native resolution and lighting
+
+* The full host suite passed all 334 routes and checks including migration.
+  In `snaffles` the arm64 pilot could reach sword range across a boulder
+  and swing at an occluded enemy. The Apple test pilot now uses the same
+  line check as the weapon before stopping. The game rules and assertions
+  are unchanged.
+* `MTL_DEBUG_LAYER=1 tools/ios/check.sh` passed with Metal API validation
+  enabled. All 448 terrain pages, 16 neighbor masks, two levels of detail,
+  paired edges and 192 test lenses passed. Peak near geometry was 7,945
+  triangles per page. Hearthvale generated 134,502 landscape triangles.
+  The worst measured static geometry allocation was 16,592 KiB.
+* Both Release simulator touch journeys passed after the typography,
+  geometry, lighting and presentation changes. See the [gallery](gallery/README.md)
+  and [measurements](PERFORMANCE.md). Generic unsigned iOS Release also built.
+* The existing 1× symbol sheet remained byte-identical. The Apple bundle
+  uses the separate 4× sheet with the original logical positions.

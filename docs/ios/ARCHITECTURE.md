@@ -53,3 +53,20 @@ rules and save handling. Isolate renderer, timing, touch and audio platform
 choices on the Apple side. Persistent IDs and save contents are independent
 of the renderer's display settings. Validate changes against [parity](PARITY.md)
 and record measured regressions alongside improvements.
+
+## Image quality
+
+The interface draws at drawable resolution. Scene quality controls the world
+budget independently. High allows up to 4.2 million pixels, including the full
+Duo simulator surface. The UI uses a 2048² single-channel sheet rasterized
+from the original fonts and symbols with unchanged layout metrics. The sampler
+has mip levels to filter smaller glyphs.
+
+Outdoor lighting uses the camera, sun, clock and weather from the game. A local
+orthographic light view reuses submitted opaque geometry for filtered shadows.
+Weighted leaves and blades bend identically in the color and shadow passes.
+The composite reconstructs world positions from scene depth, applies lighting,
+contact shading, wet highlights and edge filtering, and writes to the drawable.
+First-person objects and the HUD draw afterward. Offscreen tests use the same
+pipeline with a readable surface. Apple-specific geometry and cache capacity
+are isolated by platform conditions in the scene builders.

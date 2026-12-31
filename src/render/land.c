@@ -2,6 +2,54 @@
 #include "wildflowers.h"
 #include <assert.h>
 #include <stdlib.h>
+#if defined(__APPLE__)
+// Static mesh vertices carry three bend weights. The root stays anchored
+// while the shoulder and tip follow the weather in both Metal passes.
+static Vertex bladePoint(V p, Color color, int weight) {
+    return (Vertex){p.x, p.y, p.z, color >> 16, color >> 8, color, 250 + weight};
+}
+void meadowBlade(V foot, V head, float dx, float dz, Color color) {
+    if (nv + 9 > COUNT(verts)) abort();
+    V shoulder = {foot.x + .31f*(head.x-foot.x), foot.y + .61f*(head.y-foot.y),
+                  foot.z + .31f*(head.z-foot.z)};
+    V a = {foot.x-dx, foot.y, foot.z-dz}, b = {foot.x+dx, foot.y, foot.z+dz};
+    V c = {shoulder.x+.57f*dx, shoulder.y, shoulder.z+.57f*dz};
+    V d = {shoulder.x-.57f*dx, shoulder.y, shoulder.z-.57f*dz};
+    Vertex baseL = bladePoint(a,shade(color,.52f),0);
+    Vertex baseR = bladePoint(b,shade(color,.67f),0);
+    Vertex bendR = bladePoint(c,shade(color,.98f),1);
+    Vertex bendL = bladePoint(d,shade(color,.91f),1);
+    Vertex tip = bladePoint(head,shade(color,1.23f),3);
+    Vertex *v = verts + nv;
+    v[0] = baseL; v[1] = baseR; v[2] = bendR;
+    v[3] = bendR; v[4] = bendL; v[5] = baseL;
+    v[6] = bendL; v[7] = bendR; v[8] = tip;
+    nv += 9;
+}
+
+// Form a scalloped bough with an underside and a folded outer edge.
+// Adjacent layers rotate independently around the trunk.
+static void pineSpray(float x, float y, float z, float r, float h, float seed, Color col) {
+    const int sides = 16;
+    V rim[sides], crown[sides], top = {x+.034f*h*sinf(seed),y+h,z+.04f*h*cosf(seed)};
+    for (int k=0;k<sides;++k) {
+        float angle = seed + k*(2.f*PI/sides), dx = cosf(angle), dz = sinf(angle);
+        float wave = sinf(angle*3 + seed);
+        float radius = r*((k & 1 ? .73f : 1.f)+wave*.056f);
+        float drop = (k & 1 ? .087f : -.052f)*h + wave*.032f*h;
+        rim[k] = (V){x+radius*dx,y+drop,z+radius*dz};
+        crown[k] = (V){x+radius*.59f*dx,y+h*.325f+drop*.4f,z+radius*.59f*dz};
+    }
+    for (int k=0;k<sides;++k) {
+        int j=(k+1)%sides;
+        float light = .94f + .105f*(rim[k].x-x)/r + (k & 1 ? .07f : -.04f);
+        tri(rim[k],rim[j],(V){x,y+.15f*h,z},shade(col, .62f*light));
+        quad(rim[k],crown[k],crown[j],rim[j],shade(col,light));
+        tri(crown[k],top,crown[j],shade(col,light*1.13f));
+    }
+}
+#endif
+
 static inline int lit(float component) {
     return component < 255 ? (int)component : 255;
 }
@@ -296,6 +344,16 @@ void terrain(int area, int X, int Z, bool middle) {
                         float o = j * .13;
                         float top=y+.15+randf()*.36;
                         if(middle && j!=1) continue;
+#if defined(__APPLE__)
+                        if (!middle) {
+                            float dx = j == 1 ? -.028f : .045f;
+                            float dz = j == 0 ? -.038f : .031f;
+                            V foot = {u + o, y, v + .03f*j};
+                            V tip = {u + o*1.55f - .049f, top, v + .12f*j};
+                            meadowBlade(foot,tip,dx,dz,j ? 0x659448 : 0x99bc4f);
+                            continue;
+                        }
+#endif
                         float spread=middle?.09f:0;
                         tri((V){u + o - .11 - spread, y, v}, (V){u + o + .09 + spread, y, v + .08},
                             (V){u + o * 1.5, top, v}, j ? 0x537e49 : 0xa8c853);
@@ -344,6 +402,16 @@ void terrain(int area, int X, int Z, bool middle) {
         }
         linkBeam((V){x, y - .5, z}, (V){x, y - .5 + 4 * h, z}, .32 * h, .14 * h, 5, 0x683f36); // It ends inside the leaves
         if (b.kind < 2) {
+#if defined(__APPLE__)
+            if (area == FIELD) {
+                Color base = b.kind ? 0x236252 : 0x265356;
+                for (int j=0; j<4; ++j)
+                    pineSpray(x,y+h*(1.24f+j*1.01f),z,h*(1.88f-.29f*j),3.08f*h,
+                               x*.17f+z*.31f+j*.44f,shade(base,.94f+.135f*j));
+                plantRange(i, begin, full);
+                continue;
+            }
+#endif
             for (int j = 0; j < 3; j++)
                 taper(x, y + h * (1.2 + j * 1.35), z, h * (1.86 - j * .34), 0, h * 3.3, 7,
                       shade(b.kind ? 0x206353 : 0x244e51, 1 + j * .14));

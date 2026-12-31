@@ -10,6 +10,7 @@ content or save format.
 
 ## Start here
 
+* [Simulator gallery](gallery/README.md) — captured gameplay and touch screens.
 * [HANDOFF.md](HANDOFF.md) — current state, what works, next task.
 * [ROADMAP.md](ROADMAP.md) — authoritative milestone order.
 * [ARCHITECTURE.md](ARCHITECTURE.md) — target structure and platform boundaries.

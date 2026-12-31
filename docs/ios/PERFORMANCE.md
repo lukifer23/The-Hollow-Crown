@@ -35,3 +35,22 @@ Measure cold startup separately from warm play. Use the original device for
 thermal, energy, audio latency, display rate and final frame-time acceptance.
 Record dense crowds, Windmere, combat, snow, long sightlines, streaming,
 camera rotation, saves, folded display changes and a sustained walk.
+
+## Native resolution and real-time shadows
+
+Release on the same Duo simulator, High quality. The Scout journey recorded
+1,800 callbacks in 30.21 seconds, 665,472 new audio samples and peak sampled
+resident memory of 355.4 MiB. The world and UI both ran at 2034 × 1398.
+The first 60 callbacks are excluded below.
+
+| Scene | Samples | CPU p95 | Callback p95 | Submissions/s | Upload/frame | Passes |
+|---|---:|---:|---:|---:|---:|---:|
+| Title | 141 | 1.49 ms | 16.67 ms | 58.75 | 269.9 KB | 3 |
+| Hillside cottage | 240 | 1.29 ms | 16.67 ms | 58.77 | 314.8 KB | 2 |
+| Bell board | 493 | 1.34 ms | 16.67 ms | 60.00 | 351.5 KB | 2 |
+
+The title runs a 1024² shadow pass in addition to the world and composite
+passes. Indoor views skip the sun pass. The composite and HUD share the
+drawable, removing the extra presentation copy. These are short test routes
+with screenshot pauses. Compare like-for-like pages before attributing changes
+to the renderer. Sustained hardware performance remains unmeasured.

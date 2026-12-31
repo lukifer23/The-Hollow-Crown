@@ -114,7 +114,7 @@ bool groupOffscreenFrames(void) {
 #endif
 static void forgetDepth(void) {
 #if defined(__APPLE__)
-    dfMetalDiscardDepth();
+    dfMetalFinishWorld();
 #endif
     if (forget)
         forget(GL_FRAMEBUFFER, 1, (GLenum[]){GL_DEPTH_ATTACHMENT});
@@ -359,7 +359,12 @@ bool renderer(const Game *start) {
         "t=texture2D(tex,uv);gl_FragColor=tint*vec4(mix(t.rgb,vec3(1.),mode.x),max(t.a,mode.y));}");
 #endif
     startLap("shaders");
+#if defined(__APPLE__)
+    texture(&atlas, DF_TYPE_EDGE, DF_TYPE_EDGE, GL_ALPHA, sheet);
+    TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+#else
     texture(&atlas, 512, 512, GL_ALPHA, sheet);
+#endif
     texture(&facesTex, 512, 512, GL_RGBA, pigments);
     texture(&windowTex, 640, 480, GL_RGB, windowView);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -1419,8 +1424,10 @@ bool frame(Game *g) {
 #if defined(__APPLE__)
     if (appleDisplay.width) {
         // Keep the original settings indices for portable saves.
-        static const float quality[] = {.5f, .67f, .85f, 1.f};
-        float scale = quality[g->opt.res];
+        static const float quality[] = {.60f, .80f, 1.f, 1.125f};
+        static const float budgets[] = {1600000, 2800000, 4200000, 6250000};
+        float pixels = (float)appleDisplay.width * appleDisplay.height;
+        float scale = fminf(quality[g->opt.res], sqrtf(budgets[g->opt.res]/pixels));
         w = (int)roundf(appleDisplay.width * scale);
         h = (int)roundf(appleDisplay.height * scale);
         appleDisplay.sceneWidth = w;
@@ -1500,6 +1507,21 @@ bool frame(Game *g) {
     ClearColor(.09, .085, .16, 1);
     Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     Enable(GL_DEPTH_TEST);
+#if defined(__APPLE__)
+    // Use the same lens parameters for projection and depth reconstruction.
+    bool skyLens = a == KITE_SEA && lensShift == 0 && !stage;
+    bool valleyLens = a == FIELD && lensShift == 0 && !stage;
+    DFEnvironment environment = {
+        eye.x, eye.y, eye.z, yaw, pitch, lensScale, lensShift, WORLD_WIDE,
+        skyLens ? 1.0135f : valleyLens ? 1.0018f : 1.007f,
+        skyLens ? 2.8f : valleyLens ? .5605f : .56f,
+        g->poseTime * DT, day,
+        g->page == TITLE ? 395.f : localMinute(&g->p) + (g->p.clock % MINUTE_TICKS) / (float)MINUTE_TICKS,
+        weather.cloud, weather.rain, weather.wind, g->opt.res,
+        !fitting && !stage && (outside(a) || openAir(a)) && g->page != KEEPSAKES
+    };
+    dfMetalBeginWorld(&environment);
+#endif
     // Nearest first. The traveler and the people around them hide walls, walls
     // hide woods, and all of them hide the painted ground, which is the
     // dearest surface to fill.
@@ -1574,17 +1596,24 @@ bool frame(Game *g) {
         DepthMask(1);
         Disable(GL_BLEND);
     }
+#if defined(__APPLE__)
+    int firstPersonVertices = 0;
+#endif
     if (g->opt.firstPerson && !g->cart.active && !g->line.active && g->page == PLAY &&
         a != KITE_SEA) {
         // One camera-local submission. The world color is retained even
         // when a wall is closer to the eye than the tip of a sword.
         nv = 0;
         firstArms(g);
+#if !defined(__APPLE__)
         if (nv) {
             Clear(GL_DEPTH_BUFFER_BIT);
             aim(worldP, (V){0}, 0, 1, 0, 1, 0, 1, 1.007f, .56f);
             batch(0, nv);
         }
+#else
+        firstPersonVertices = nv;
+#endif
     }
     stats.movingTris += stats.tris - before;
     Uint64 actorsDone = SDL_GetPerformanceCounter();
@@ -1599,6 +1628,21 @@ bool frame(Game *g) {
     Disable(GL_DEPTH_TEST);
     sprite(0, 0, 640, 480, 0, 1, 1, -1, 0xffffff, 255);
     flush(view, 0);
+#if defined(__APPLE__)
+    // The final target has a fresh depth plane. Keep the hands in front
+    // of close walls without erasing the depth used for world lighting.
+    if (firstPersonVertices) {
+        Enable(GL_DEPTH_TEST);
+        UseProgram(worldP);
+        BindBuffer(GL_ARRAY_BUFFER, 0);
+        VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), verts);
+        VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), &verts[0].r);
+        aim(worldP, (V){0}, 0, 1, 0, 1, 0, 1, 1.007f, .56f);
+        batch(0, firstPersonVertices);
+        stats.movingTris += firstPersonVertices / 3;
+        Disable(GL_DEPTH_TEST);
+    }
+#endif
     hudViewport();
     Enable(GL_BLEND);
     drawHud(g, player);

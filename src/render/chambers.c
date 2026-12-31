@@ -164,7 +164,14 @@ bool firstRooms(int landscapes) {
     fprintf(stderr, "Pinned %d interiors (%d KiB), %d rooms on demand, worst geometry %d KiB\n",
             COUNT(pinned), (homeBytes - landscapes) / 1024, ROOM_SLOTS,
             (homeBytes + ROOM_POOL) / 1024);
+#if defined(__APPLE__)
+    // The larger meadow and pine meshes use resident Metal storage.
+    // Bound the combined landscape and room allocations independently
+    // of the streamed terrain and render targets.
+    return homeBytes + ROOM_POOL <= 20 * 1024 * 1024;
+#else
     return homeBytes + ROOM_POOL <= 15000 * 1024;
+#endif
 }
 
 bool prepareRoom(int area) {

@@ -3,6 +3,7 @@
 // Apple builds map the same bytes from bundle resources through DFArt.c.
 #include <stddef.h>
 #if defined(__APPLE__)
+enum { DF_TYPE_EDGE = 512 * 4 };
 extern const unsigned char *sheet, *fieldInk, *fieldInkEnd, *windowView, *pigments,
     *cirrus, *cards, *chapters, *gloam, *sky, *cloudCover, *valleyPaper, *grain,
     *recordings;

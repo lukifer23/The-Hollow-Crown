@@ -542,8 +542,10 @@ static void hudPlay(Game *g) {
         rect(0, 474, 640, 6, 0xe85a46, 200);
     }
     if (g->saved) {
-        rect(542, 377, 82, 30, INK, 212);
-        label(551, 380, 0, TEAL, "Saved");
+        int left = TOUCH_UI ? 279 : 542;
+        int top = TOUCH_UI ? 67 : 377;
+        rect(left, top, 82, 30, INK, 212);
+        label(left + 9, top + 3, 0, TEAL, "Saved");
     }
 }
 void hud(Game *g) {
@@ -1218,8 +1220,25 @@ void hud(Game *g) {
             y = 345;
         if (g->page == PLAY && y >= 280 && y < 377 && (g->skillTimer || g->storyTimer || g->outfitTimer || g->foundTimer))
             y = 270;
-        rect(62, y, 516, 38, INK, 238);
-        label(-320, y + 7, 0, GOLD, "%s", g->msg);
+#if defined(__APPLE__)
+        if (TOUCH_UI && g->page == PLAY) {
+            // Keep notices clear of Guide/Gear and out of the combat cluster.
+            int left = y == 110 ? 119 : 62;
+            if (y >= 300) y = 168;
+            char text[256];
+            touchWording(g->msg,text,sizeof text);
+            int width = textWidth(text,0);
+            int space = 603 - left;
+            if (width > space - 24) width = space - 24;
+            int x = left + (space-width)/2;
+            rect(x-12, y, width+24, 38, INK, 236);
+            drawText(x, y+7, 0, GOLD, text, width);
+        } else
+#endif
+        {
+            rect(62, y, 516, 38, INK, 238);
+            label(-320, y + 7, 0, GOLD, "%s", g->msg);
+        }
     }
     if (g->opt.stats && (g->page == PLAY || (g->page == ROOT_RUN && g->leaf.state == CARVING))) {
         rect(6, 106, 346, g->p.area==FIELD ? 241 : 148, INK, 222);

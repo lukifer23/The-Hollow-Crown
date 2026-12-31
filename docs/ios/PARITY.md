@@ -6,8 +6,8 @@ Compiling every source does not prove that touch can complete every route.
 
 | Area | Current evidence | Remaining gate |
 |---|---|---|
-| Simulation | macOS journey runner and migration fixtures | Close the outstanding Briar check and repeat the full suite |
-| Images and Metal | Actual offscreen Metal frames plus iOS simulator presentation | Compare far terrain, weather, dense towns, combat and interiors |
+| Simulation | All 334 host routes and checks including migration | Repeat after engine changes and verify movement with touch |
+| Images and Metal | Metal validation, all 448 terrain pages and Duo simulator captures | Compare far terrain, weather, dense towns, combat and interiors |
 | New game | Simulator creates Duo, opens both charts, drags a waypoint, zooms and saves | Reopen after cold launch on hardware |
 | Progressed save | Homestead creates a valid Scout with three weapons and three completed quests | Install only to a safe empty slot on the returning phone |
 | Touch | Name grid, book, weapon selection, settings swipe, notices, jobs and maps | Exercise rarer activities, gamepad handoff and edge cases |

@@ -1,6 +1,6 @@
 // Read-only loader for the generated art blobs on Apple platforms.
 // The upstream Linux/Tekko build links assets.S; here the same bytes are
-// bundled resources, checked against a manifest of names, sizes and hashes,
+// bundled resources, checked against manifest names and sizes,
 // and mapped privately for the lifetime of the app.
 #include "art.h"
 #include <errno.h>
@@ -28,7 +28,7 @@ typedef struct {
 
 static Blob blobs[] = {
 #define B(file, sym) {#file, #sym, &sym, NULL, 0, 0}
-    B(type, sheet), B(fieldink, fieldInk), B(atelier, windowView), B(portraits, pigments),
+    B(type4x, sheet), B(fieldink, fieldInk), B(atelier, windowView), B(portraits, pigments),
     B(cirrus, cirrus), B(postcards, cards), B(chapters, chapters), B(gloam, gloam), B(sky, sky),
     B(cloud, cloudCover), B(valley, tile_valley), B(windmere, tile_windmere), B(falls, tile_falls),
     B(winter, tile_winter), B(march, tile_march), B(bellbough, tile_bellbough),
@@ -96,7 +96,8 @@ int artLoad(const char *dir) {
             break;
         }
         struct stat st;
-        if (fstat(fd, &st) || st.st_size <= 0 || (unsigned long long)st.st_size != want) {
+        if (fstat(fd, &st) || st.st_size <= 0 || (unsigned long long)st.st_size != want ||
+            (b->slot == &sheet && want != DF_TYPE_EDGE * DF_TYPE_EDGE)) {
             snprintf(failure, sizeof failure, "resource size mismatch: %s", name);
             close(fd);
             bad = 1;

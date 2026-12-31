@@ -15,12 +15,12 @@ Keep all code, validation and release notes on `ios/duo`.
 
 ## Next iterations
 
-1. Use the remaining simulator time to improve typography, scene detail, lighting,
-   animation and effects. Compare against the first playable build and measure
-   the cost. Keep the original low-poly silhouettes, palette and readable HUD.
+1. The first visual pass covers native text, terrain, lighting and shadows.
+   Improve high-refresh motion, expressive animation, close materials and
+   effects. Measure the cost against the [current results](PERFORMANCE.md).
 2. Test both fresh and progressed journeys. Extend input coverage beyond the
-   main screens, cover destructive confirmations with disposable saves and
-   investigate the outstanding host combat test.
+   main screens and cover destructive confirmations with disposable saves.
+   Keep the full journey and migration suite passing.
 3. Repeat the checks at multiple aspect ratios. Protect the player's existing
    saves on reconnection. Verify the exact Release build on the Duo before
    making device-specific quality or frame-rate claims.

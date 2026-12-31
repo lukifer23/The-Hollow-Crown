@@ -7,6 +7,8 @@
 #import <QuartzCore/CAMetalLayer.h>
 #include "glapple.h"
 #include "DFMetalGL.h"
+#include "DFLighting.h"
+#include <algorithm>
 #include <stdarg.h>
 #include <vector>
 #include <stdio.h>
@@ -39,7 +41,9 @@ static const char *const uniformNames[UN_COUNT] = {
 static id<MTLDevice> dev;
 static id<MTLCommandQueue> queue;
 static id<MTLLibrary> library;
-static id<MTLRenderPipelineState> presentPipe;
+static CAMetalLayer *displayLayer;
+static id<CAMetalDrawable> frameDrawable;
+static bool requestedDrawable;
 static id<MTLTexture> defaultColor, defaultDepth;
 static char lastError[512];
 static int glReady;
@@ -110,7 +114,7 @@ static Prog gProg[MAX_PROG];
 // state
 static GLuint gBoundTex[2], gActiveUnit = GL_TEXTURE0;
 static GLuint gBoundBuf[2]; // ARRAY, ELEMENT
-static GLuint gUseProg, gCurFbo;
+static GLuint gUseProg, gCurFbo, gCurDepth;
 static int gBlend, gDepthTest, gDepthWrite = 1;
 static GLenum gDepthFunc = GL_LESS;
 static GLfloat gClearColor[4] = {0, 0, 0, 1};
@@ -130,7 +134,6 @@ static Attr gAttr[3];
 
 static id<MTLCommandBuffer> cmd;
 static id<MTLRenderCommandEncoder> enc;
-static id<MTLSamplerState> clampSmp;
 static id<MTLDepthStencilState> dsLessW, dsLessNoW, dsLequalW, dsLequalNoW, dsNone;
 
 static id<MTLDepthStencilState> makeDepth(id<MTLDevice> d, MTLCompareFunction cmp, BOOL write) {
@@ -222,23 +225,148 @@ static id<MTLBuffer> reserveBytes(size_t bytes, size_t *offset) {
     s.offset += (bytes + 255) & ~size_t(255);
     return s.pages[s.page];
 }
+// A world pass owns the exact vertex/index ranges submitted for opaque
+// geometry. The command buffer retains those buffers through both passes.
+struct Caster {
+    id<MTLBuffer> vertices, indices;
+    size_t vertexOffset, vertexCount, indexOffset, indexCount;
+};
+static std::vector<Caster> casters;
+static DFLighting frameLight;
+static bool lightingWorld, compositePending;
+static id<MTLTexture> lightDepth, worldDepth;
+static id<MTLRenderPipelineState> shadowPipe, compositePipe;
+
+static simd_float4 axisWithOffset(simd_float3 axis, float offset) {
+    return simd_make_float4(axis, offset);
+}
+void dfMetalBeginWorld(const DFEnvironment *env) {
+    casters.clear();
+    lightingWorld = true;
+    compositePending = false;
+    worldDepth = gRbo[gFbo[gCurFbo].depthRbo].tex;
+    const float s = sinf(env->yaw), c = cosf(env->yaw);
+    const float sp = sinf(env->pitch), cp = cosf(env->pitch);
+    simd_float3 eye = {env->x,env->y,env->z};
+    simd_float3 right = {c,0,-s}, up = {s*sp,cp,c*sp}, ahead = {s*cp,-sp,c*cp};
+    const float sx = 1.f / (1.36f * env->lens);
+    frameLight.eye = axisWithOffset(eye, env->seconds);
+    frameLight.right = axisWithOffset(right * sx * env->wide, env->clipOffset * .5f);
+    frameLight.up = axisWithOffset(up / (1.8133f * env->lens), (1.f + env->clipScale) * .5f);
+    frameLight.forward = axisWithOffset(ahead - right * sx * env->shift, env->wind);
+
+    // The sun travels east to west. Below the horizon the diffuse sky and
+    // reflected light take over, with a softer moonlit key for visibility.
+    float phase = (env->minute - 360.f) * (float(M_PI) / 720.f);
+    float sunHeight = std::max(0.f, sinf(phase));
+    float day = std::clamp(env->day,0.f,1.f);
+    float cloud = std::clamp(env->cloud,0.f,1.f);
+    float warm = 4.f * day * (1.f-day) * (1.f-cloud);
+    bool exterior = env->exterior;
+    simd_float3 key = exterior ? simd_float3{cosf(phase), .49f + .94f*sunHeight, -.45f}
+                               : simd_float3{-.58f, .82f, -.61f};
+    simd_float3 sun = simd_normalize(key);
+    bool cast = exterior && env->quality >= 2;
+    float strength = cast ? (.09f + .25f*day) * (1.f - .78f*cloud) : 0.f;
+    frameLight.sun = axisWithOffset(sun, strength);
+    frameLight.ambience = {day, cloud, env->rain, exterior ? 1.f : 0.f};
+    const unsigned resolution = env->quality >= 3 ? 1536 : 1024;
+    frameLight.detail = {float(env->quality), 1.f/resolution, exterior ? .36f : .50f, warm};
+
+    // Center the high-detail shadow region slightly ahead of the eye.
+    // Round translations in light space so walking doesn't shimmer.
+    constexpr float radius = 19.f;
+    const simd_float3 center = eye + ahead * 8.f;
+    simd_float3 u = simd_normalize(simd_cross(simd_float3{0,1,0},sun));
+    simd_float3 v = simd_cross(sun,u);
+    auto axis = [&](simd_float3 a) {
+        a /= radius;
+        float offset = -roundf(simd_dot(a,center) * (.5f*resolution)) * (2.f/resolution);
+        return axisWithOffset(a,offset);
+    };
+    frameLight.lightX = axis(u);
+    frameLight.lightY = axis(v);
+    frameLight.lightZ = axisWithOffset(-sun / 96.f,.5f + simd_dot(center,sun)/96.f);
+    if (cast && (!lightDepth || lightDepth.width != resolution)) {
+        [lightDepth release];
+        lightDepth = makeTexture(resolution, resolution, MTLPixelFormatDepth32Float, NO,
+                                 MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead, 1);
+        lightDepth.label = @"Near directional shadows";
+        if (!lightDepth) {
+            fail("Unable to allocate %u-square shadow depth", resolution);
+            gError = GL_OUT_OF_MEMORY;
+            frameLight.sun.w = 0;
+        }
+    }
+}
+
+void dfMetalFinishWorld(void) {
+    if (!lightingWorld) {
+        if (enc) [enc setDepthStoreAction:MTLStoreActionDontCare];
+        return;
+    }
+    lightingWorld = false;
+    endEncoder();
+    compositePending = frameLight.detail.x > 0;
+    if (casters.empty() || frameLight.sun.w <= 0) {
+        frameLight.sun.w = 0;
+        return;
+    }
+    MTLRenderPassDescriptor *pass = [MTLRenderPassDescriptor renderPassDescriptor];
+    pass.depthAttachment.texture = lightDepth;
+    pass.depthAttachment.loadAction = MTLLoadActionClear;
+    pass.depthAttachment.storeAction = MTLStoreActionStore;
+    pass.depthAttachment.clearDepth = 1;
+    auto shadow = [command() renderCommandEncoderWithDescriptor:pass];
+    shadow.label = @"Near directional shadows";
+    [shadow setRenderPipelineState:shadowPipe];
+    [shadow setDepthStencilState:dsLessW];
+    [shadow setDepthBias:1.25f slopeScale:1.25f clamp:.0015f];
+    [shadow setVertexBytes:&frameLight length:sizeof frameLight atIndex:1];
+    metrics.passes++;
+    metrics.shadowSize = (unsigned)lightDepth.width;
+    for (const auto &draw : casters) {
+        [shadow setVertexBuffer:draw.vertices offset:draw.vertexOffset atIndex:0];
+        if (draw.indices)
+            [shadow drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:draw.indexCount
+                                indexType:MTLIndexTypeUInt16 indexBuffer:draw.indices
+                        indexBufferOffset:draw.indexOffset];
+        else
+            [shadow drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:draw.vertexCount];
+        metrics.shadowDraws++;
+        metrics.shadowTriangles += (unsigned)(draw.indices ? draw.indexCount : draw.vertexCount)/3;
+    }
+    [shadow endEncoding];
+    casters.clear();
+}
+
 void dfGLDrain(void) {
     commitWait();
     for (auto &s : streams) waitFor(s);
 }
-int dfGLBeginFrame(int w, int h) {
+int dfGLBeginFrame(int w, int h, void *layer) {
     if (!glReady || w <= 0 || h <= 0) return 0;
     // Warm-up and explicit offline frames have no presentation fence.
     if (cmd) commitWait();
     Stream &s = streams[current];
     metrics = {};
+    casters.clear();
+    lightingWorld = compositePending = false;
+    worldDepth = nil;
     if (!waitFor(s)) return 0;
     s.offset = s.page = 0;
-    if (defaultColor.width == (NSUInteger)w && defaultColor.height == (NSUInteger)h) return 1;
-    auto color = makeTexture(w, h, MTLPixelFormatRGBA8Unorm, NO,
-                             MTLTextureUsageShaderRead | MTLTextureUsageRenderTarget, 1);
+    displayLayer = (CAMetalLayer *)layer;
+    [frameDrawable release];
+    frameDrawable = nil;
+    requestedDrawable = false;
+    if (defaultDepth.width == (NSUInteger)w && defaultDepth.height == (NSUInteger)h &&
+        (displayLayer || (defaultColor.width == (NSUInteger)w && defaultColor.height == (NSUInteger)h)))
+        return 1;
+    id<MTLTexture> color = nil;
+    if (!displayLayer)
+        color = makeTexture(w, h, MTLPixelFormatBGRA8Unorm, NO, MTLTextureUsageRenderTarget, 1);
     auto depth = makeTexture(w, h, MTLPixelFormatDepth32Float, NO, MTLTextureUsageRenderTarget, 1);
-    if (!color || !depth) {
+    if ((!displayLayer && !color) || !depth) {
         [color release]; [depth release];
         fail("Unable to allocate %dx%d surface", w, h);
         return 0;
@@ -329,6 +457,19 @@ static void uploadLevel(Tex *t, int level, int x, int y, int w, int h, GLenum fm
                         const void *data) {
     if (!data || !t->tex)
         return;
+    if (fmt == GL_ALPHA) {
+        // All current single-channel sheets are immutable. Copy their
+        // native bytes directly. Small text benefits from prefiltered mips.
+        [t->tex replaceRegion:MTLRegionMake2D(x,y,w,h) mipmapLevel:level
+                    withBytes:data bytesPerRow:alignUp(w,gUnpackAlign)];
+        if (!level && t->tex.mipmapLevelCount > 1) {
+            endEncoder();
+            auto blit = [command() blitCommandEncoder];
+            [blit generateMipmapsForTexture:t->tex];
+            [blit endEncoding];
+        }
+        return;
+    }
     if (t->sampled) {
         // replaceRegion is a CPU write. Order updates to previously sampled
         // atlas pages on the same GPU queue as the draws using those pages.
@@ -417,14 +558,24 @@ void glPixelStorei(GLenum pname, GLint value) {
     if (pname == GL_UNPACK_ALIGNMENT)
         gUnpackAlign = value < 1 ? 1 : value;
 }
-static void allocateTexture(Tex *t, int w, int h) {
-    if (t->tex)
-        [t->tex release];
+static void allocateTexture(Tex *t, int w, int h, GLenum fmt, GLenum type, bool scene) {
+    [t->tex release];
     t->sampled = false;
     t->w = w;
     t->h = h;
-    t->tex = makeTexture(w, h, MTLPixelFormatRGBA8Unorm, YES,
-                         MTLTextureUsageShaderRead | MTLTextureUsageRenderTarget, levelsFor(w, h));
+    t->fmt = fmt;
+    bool coverage = fmt == GL_ALPHA;
+    bool chain = type == GL_UNSIGNED_SHORT_5_6_5 || fmt == GL_LUMINANCE;
+    int levels = chain ? levelsFor(w,h) : coverage && w >= 1024 ? 3 : 1;
+    MTLTextureUsage usage = MTLTextureUsageShaderRead;
+    if (scene) usage |= MTLTextureUsageRenderTarget;
+    t->tex = makeTexture(w, h, scene ? MTLPixelFormatBGRA8Unorm :
+                         coverage ? MTLPixelFormatR8Unorm : MTLPixelFormatRGBA8Unorm,
+                         levels > 1, usage, levels);
+    if (!t->tex) {
+        fail("Could not allocate a %dx%d Metal texture",w,h);
+        gError = GL_OUT_OF_MEMORY;
+    }
 }
 void glTexImage2D(GLenum target, GLint level, GLint internal, GLsizei w, GLsizei h, GLint border,
                   GLenum format, GLenum type, const void *data) {
@@ -437,27 +588,18 @@ void glTexImage2D(GLenum target, GLint level, GLint internal, GLsizei w, GLsizei
     Tex *t = &gTex[id];
     if (t->tex && enc)
         endEncoder();
-    if (level == 0 && (!t->tex || t->w != w || t->h != h)) {
-        allocateTexture(t, w, h);
-        t->fmt = format;
-    }
-    if (!t->tex) {
-        allocateTexture(t, w, h);
-        t->fmt = format;
+    bool scene = !data && format == GL_RGBA;
+    if (!level && (!t->tex || t->w != w || t->h != h || t->fmt != format))
+        allocateTexture(t, w, h, format, type, scene);
+    if (!t->tex) return;
+    if (level < 0 || (NSUInteger)level >= t->tex.mipmapLevelCount) {
+        fail("Texture level %d outside %dx%d mip chain", level, t->w, t->h);
+        return;
     }
     if (data)
         uploadLevel(t, level, 0, 0, w, h, format, type, data);
-    else if (level == 0) {
-        // Uninitialised attachment: clear once so a missing upload is visible.
-        uint8_t *z = (uint8_t *)calloc((size_t)w * h * 4, 1);
-        if (z) {
-            [t->tex replaceRegion:MTLRegionMake2D(0, 0, w, h)
-                       mipmapLevel:0
-                         withBytes:z
-                       bytesPerRow:(NSUInteger)w * 4];
-            free(z);
-        }
-    }
+    // Scene color starts with a render-pass clear. Allocating a zeroed
+    // full-size temporary and uploading it defeats tile-based rendering.
 }
 void glTexSubImage2D(GLenum target, GLint level, GLint x, GLint y, GLsizei w, GLsizei h,
                      GLenum format, GLenum type, const void *data) {
@@ -600,24 +742,18 @@ void glGenRenderbuffers(GLsizei n, GLuint *ids) {
 }
 void glBindRenderbuffer(GLenum target, GLuint id) {
     (void)target;
-    (void)id;
+    if (id < MAX_RBO && (!id || gRbo[id].used)) gCurDepth = id;
 }
 void glRenderbufferStorage(GLenum target, GLenum fmt, GLsizei w, GLsizei h) {
     (void)target;
     (void)fmt;
-    GLuint id = 1;
-    // The engine creates one renderbuffer and attaches it immediately; track
-    // the most recently generated one as the bound depth storage.
-    for (int i = MAX_RBO - 1; i >= 1; i--)
-        if (gRbo[i].used) {
-            id = (GLuint)i;
-            break;
-        }
-    if (id >= MAX_RBO)
-        return;
+    GLuint id = gCurDepth;
+    if (!id || w <= 0 || h <= 0) return;
     if (gRbo[id].tex)
         [gRbo[id].tex release];
-    gRbo[id].tex = makeTexture(w, h, MTLPixelFormatDepth32Float, NO, MTLTextureUsageRenderTarget, 1);
+    gRbo[id].tex = makeTexture(w, h, MTLPixelFormatDepth32Float, NO,
+                                   MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead, 1);
+    if (!gRbo[id].tex) gError = GL_OUT_OF_MEMORY;
     gRbo[id].kind = 1;
 }
 void glFramebufferRenderbuffer(GLenum target, GLenum attachment, GLenum rbTarget, GLuint rb) {
@@ -629,7 +765,17 @@ void glFramebufferRenderbuffer(GLenum target, GLenum attachment, GLenum rbTarget
 }
 GLenum glCheckFramebufferStatus(GLenum target) {
     (void)target;
-    return GL_FRAMEBUFFER_COMPLETE;
+    id<MTLTexture> color = defaultColor, depth = defaultDepth;
+    if (gCurFbo) {
+        const Fbo &target = gFbo[gCurFbo];
+        if (!target.used || (unsigned)target.colorTex >= MAX_TEX ||
+            (unsigned)target.depthRbo >= MAX_RBO) return GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT;
+        color = gTex[target.colorTex].tex;
+        depth = gRbo[target.depthRbo].tex;
+    }
+    return color && depth && color.width == depth.width && color.height == depth.height &&
+           (color.usage & MTLTextureUsageRenderTarget) && (depth.usage & MTLTextureUsageRenderTarget)
+        ? GL_FRAMEBUFFER_COMPLETE : GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT;
 }
 void glDeleteFramebuffers(GLsizei n, const GLuint *ids) {
     for (GLsizei k = 0; k < n; k++) {
@@ -645,6 +791,7 @@ void glDeleteRenderbuffers(GLsizei n, const GLuint *ids) {
         GLuint id = ids[k];
         if (!id || id >= MAX_RBO)
             continue;
+        if (id == gCurDepth) gCurDepth = 0;
         if (gRbo[id].tex)
             [gRbo[id].tex release];
         memset(&gRbo[id], 0, sizeof gRbo[id]);
@@ -676,11 +823,14 @@ static const char *fsNameOf(int kind) {
     }
     return NULL;
 }
-static id<MTLRenderPipelineState> makePipeline(int kind, int blend) {
-    const char *vn = vsNameOf(kind), *fn = fsNameOf(kind);
+enum PipelinePass { SurfacePass, ShadowPass, CompositePass };
+static id<MTLRenderPipelineState> makePipeline(int kind, int blend, PipelinePass pass = SurfacePass) {
+    const bool depthOnly = pass == ShadowPass;
+    const char *vn = depthOnly ? "shadowV" : vsNameOf(kind);
+    const char *fn = pass == CompositePass ? "compositeF" : depthOnly ? "shadow depth" : fsNameOf(kind);
     id<MTLFunction> vf = [library newFunctionWithName:[NSString stringWithUTF8String:vn]];
-    id<MTLFunction> ff = [library newFunctionWithName:[NSString stringWithUTF8String:fn]];
-    if (!vf || !ff) {
+    id<MTLFunction> ff = depthOnly ? nil : [library newFunctionWithName:[NSString stringWithUTF8String:fn]];
+    if (!vf || (!ff && !depthOnly)) {
         fail("missing Metal shader function %s/%s", vn, fn);
         if (vf) [vf release];
         if (ff) [ff release];
@@ -689,7 +839,7 @@ static id<MTLRenderPipelineState> makePipeline(int kind, int blend) {
     MTLRenderPipelineDescriptor *d = [MTLRenderPipelineDescriptor new];
     d.vertexFunction = vf;
     d.fragmentFunction = ff;
-    d.colorAttachments[0].pixelFormat = MTLPixelFormatRGBA8Unorm;
+    if (!depthOnly) d.colorAttachments[0].pixelFormat = MTLPixelFormatBGRA8Unorm;
     d.depthAttachmentPixelFormat = MTLPixelFormatDepth32Float;
     if (blend) {
         d.colorAttachments[0].blendingEnabled = YES;
@@ -888,7 +1038,24 @@ static void startEncoder(BOOL clearColor, BOOL clearDepth, BOOL store) {
     id<MTLTexture> color = NULL;
     id<MTLTexture> depth = NULL;
     if (gCurFbo == 0) {
-        color = defaultColor;
+        if (displayLayer) {
+            // Acquire as late as possible. The world is already encoded.
+            // Compose the scene and paint UIKit-aligned panels directly
+            // into the native drawable, eliminating an extra full-screen pass.
+            if (!requestedDrawable) {
+                frameDrawable = [[displayLayer nextDrawable] retain];
+                requestedDrawable = true;
+            }
+            if (!frameDrawable) return;
+            color = frameDrawable.texture;
+            if (color.width != defaultDepth.width || color.height != defaultDepth.height) {
+                // A resize landed between layout and acquisition. Retry on
+                // the next callback with the new drawable geometry.
+                [frameDrawable release];
+                frameDrawable = nil;
+                return;
+            }
+        } else color = defaultColor;
         depth = defaultDepth;
     } else {
         int ct = gFbo[gCurFbo].colorTex;
@@ -983,13 +1150,20 @@ static void drawPrepared(int kind, id<MTLBuffer> vb, size_t vo, size_t vertexCou
     if (!enc)
         return;
     Prog *p = &gProg[gUseProg];
-    id<MTLRenderPipelineState> ps = p->pipes[gBlend != 0];
+    bool composite = compositePending && !gCurFbo && kind == K_QUAD && p->u.mode[1] > .5f;
+    id<MTLRenderPipelineState> ps = composite ? compositePipe : p->pipes[gBlend != 0];
     if (!ps)
         return;
     metrics.draws++;
     metrics.triangles += (unsigned)(icount ? icount : vertexCount) / 3;
+    if (lightingWorld && frameLight.sun.w > 0 && gDepthTest && gDepthWrite && !gBlend &&
+        kind != K_QUAD && kind != K_FACES) {
+        casters.push_back({vb,ib,vo,vertexCount,io,icount});
+    }
     U u = p->u;
     u.fb[2] = gCurFbo != 0;
+    u.fb[3] = frameLight.eye.w;
+    u.gain[3] = frameLight.forward.w;
     if (gCurFbo == 0) {
         u.fb[0] = gVpW;
         u.fb[1] = gVpH;
@@ -1015,6 +1189,12 @@ static void drawPrepared(int kind, id<MTLBuffer> vb, size_t vo, size_t vertexCou
         gTex[t0].sampled = true;
         [enc setFragmentTexture:gTex[t0].tex atIndex:0];
         [enc setFragmentSamplerState:samplerFor(&gTex[t0]) atIndex:0];
+    }
+    if (composite) {
+        [enc setFragmentBytes:&frameLight length:sizeof frameLight atIndex:1];
+        [enc setFragmentTexture:worldDepth atIndex:1];
+        [enc setFragmentTexture:frameLight.sun.w > 0 ? lightDepth : worldDepth atIndex:2];
+        compositePending = false;
     }
     if (kind == K_MEADOW || kind == K_MEADOW_SNOW) {
         GLuint t1 = gBoundTex[1];
@@ -1185,19 +1365,16 @@ void glReadPixels(GLint x, GLint y, GLsizei w, GLsizei h, GLenum format, GLenum 
         for (int col = 0; col < w; ++col) {
             int rawCol = flip ? gVpX + (int)((x + col + .5) * gVpW / 640.) : x + col;
             uint8_t *dst = out + ((size_t)r * w + col) * 4;
-            if ((unsigned)rawRow < (unsigned)th && (unsigned)rawCol < (unsigned)tw)
-                memcpy(dst, raw + ((size_t)rawRow * tw + rawCol) * 4, 4);
-            else memset(dst, 0, 4);
+            if ((unsigned)rawRow < (unsigned)th && (unsigned)rawCol < (unsigned)tw) {
+                const uint8_t *pixel = raw + ((size_t)rawRow * tw + rawCol) * 4;
+                dst[0] = pixel[2]; dst[1] = pixel[1]; dst[2] = pixel[0]; dst[3] = pixel[3];
+            } else memset(dst, 0, 4);
         }
     }
     free(raw);
 }
 void glFinish(void) { commitWait(); streams[current].offset = streams[current].page = 0; }
 void glFlush(void) { commitWait(); }
-void dfMetalDiscardDepth(void) {
-    if (enc) [enc setDepthStoreAction:MTLStoreActionDontCare];
-}
-
 // Initialization and presentation -------------------------------------------
 int dfGLInit(void) {
     if (glReady)
@@ -1216,10 +1393,16 @@ int dfGLInit(void) {
         dfGLShutdown();
         return 0;
     }
-    defaultColor = makeTexture(640, 480, MTLPixelFormatRGBA8Unorm, NO, MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead, 1);
+    defaultColor = makeTexture(640, 480, MTLPixelFormatBGRA8Unorm, NO, MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead, 1);
     defaultDepth = makeTexture(640, 480, MTLPixelFormatDepth32Float, NO, MTLTextureUsageRenderTarget, 1);
     if (!defaultColor || !defaultDepth) {
         fail("could not allocate the default render target");
+        return 0;
+    }
+    shadowPipe = makePipeline(K_WORLD, 0, ShadowPass);
+    compositePipe = makePipeline(K_QUAD, 0, CompositePass);
+    if (!shadowPipe || !compositePipe) {
+        dfGLShutdown();
         return 0;
     }
     dsLessW = makeDepth(dev, MTLCompareFunctionLess, YES);
@@ -1243,8 +1426,9 @@ void dfGLShutdown(void) {
         s.pages.clear();
         s.offset = s.page = 0;
     }
-    [clampSmp release];
-    clampSmp = nil;
+    [frameDrawable release];
+    frameDrawable = nil;
+    displayLayer = nil;
     // The renderer deletes its own programs and resources first.
     for (int i = 0; i < MAX_TEX; i++)
         if (gTex[i].used) {
@@ -1270,71 +1454,34 @@ void dfGLShutdown(void) {
     if (dsLequalNoW) [dsLequalNoW release];
     if (dsNone) [dsNone release];
     dsLessW = dsLessNoW = dsLequalW = dsLequalNoW = dsNone = nil;
-    if (presentPipe) [presentPipe release];
+    [shadowPipe release]; shadowPipe = nil;
+    [compositePipe release]; compositePipe = nil;
+    [lightDepth release]; lightDepth = worldDepth = nil;
+    casters.clear();
     if (library) [library release];
     if (queue) [queue release];
     if (dev) [dev release];
     defaultColor = defaultDepth = nil;
-    presentPipe = nil;
     library = nil;
     queue = nil;
     dev = nil;
     glReady = 0;
 }
-extern "C" int dfGLPresent(void *layer, int dw, int dh) {
-    if (!glReady || !layer || dw <= 0 || dh <= 0)
-        return 0;
+int dfGLPresent(void) {
+    if (!glReady || !displayLayer || !cmd) return 0;
+    if (enc && !gCurFbo) [enc setDepthStoreAction:MTLStoreActionDontCare];
     endEncoder();
-    CAMetalLayer *ml = (CAMetalLayer *)layer;
-    id<CAMetalDrawable> drawable = [ml nextDrawable];
-    if (!drawable) {
-        commitWait(); // The scene may be going inactive.
-        return 1;
+    if (frameDrawable) {
+        [cmd presentDrawable:frameDrawable];
+        metrics.presented = 1;
+        [frameDrawable release];
+        frameDrawable = nil;
     }
-    if (!presentPipe) {
-        id<MTLFunction> vf = [library newFunctionWithName:@"presentV"];
-        id<MTLFunction> ff = [library newFunctionWithName:@"presentF"];
-        MTLRenderPipelineDescriptor *d = [MTLRenderPipelineDescriptor new];
-        d.vertexFunction = vf;
-        d.fragmentFunction = ff;
-        d.colorAttachments[0].pixelFormat = ml.pixelFormat;
-        NSError *err = nil;
-        presentPipe = [dev newRenderPipelineStateWithDescriptor:d error:&err];
-        [d release];
-        [vf release];
-        [ff release];
-        if (!presentPipe) {
-            fail("present pipeline failed: %s", err ? [[err description] UTF8String] : "unknown");
-            return 0;
-        }
-    }
-    id<MTLCommandBuffer> c = command();
-    MTLRenderPassDescriptor *rp = [MTLRenderPassDescriptor renderPassDescriptor];
-    rp.colorAttachments[0].texture = drawable.texture;
-    rp.colorAttachments[0].loadAction = MTLLoadActionClear;
-    rp.colorAttachments[0].storeAction = MTLStoreActionStore;
-    rp.colorAttachments[0].clearColor = MTLClearColorMake(0, 0, 0, 1);
-    id<MTLRenderCommandEncoder> e = [c renderCommandEncoderWithDescriptor:rp];
-    [e setRenderPipelineState:presentPipe];
-    [e setViewport:(MTLViewport){0, 0, (double)drawable.texture.width, (double)drawable.texture.height, 0, 1}];
-    [e setFragmentTexture:defaultColor atIndex:0];
-    if (!clampSmp) {
-        MTLSamplerDescriptor *sd = [MTLSamplerDescriptor new];
-        sd.minFilter = MTLSamplerMinMagFilterLinear;
-        sd.magFilter = MTLSamplerMinMagFilterLinear;
-        sd.sAddressMode = MTLSamplerAddressModeClampToEdge;
-        sd.tAddressMode = MTLSamplerAddressModeClampToEdge;
-        clampSmp = [dev newSamplerStateWithDescriptor:sd];
-        [sd release];
-    }
-    [e setFragmentSamplerState:clampSmp atIndex:0];
-    [e drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:4];
-    [e endEncoding];
-    metrics.presented = 1;
-    [c presentDrawable:drawable];
-    [c commit];
-    streams[current].fence = c; // transfer command()'s retained reference
+    // Submit outstanding work even when paused during drawable acquisition.
+    [cmd commit];
+    streams[current].fence = cmd;
     cmd = nil;
+    displayLayer = nil;
     current = (current + 1) % 3;
     return 1;
 }

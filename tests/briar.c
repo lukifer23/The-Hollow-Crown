@@ -217,14 +217,21 @@ static Cmd duel(int n, bool frost) {
         to = (Point){s.x + 1.6f * sx / sd, s.z + 1.6f * sz / sd};
         wall = 1;
     }
-    if (chase && !wall && d < 2 + species[kind].radius * .6f) {
+    bool inSight = true;
+#if defined(__APPLE__)
+    // On arm64 a rush can put a boulder between the two fighters even
+    // inside sword reach. Use the same line check as sweep() and keep
+    // walking around the obstruction until the pilot can really hit.
+    inSight = clear(g.p.area, g.p.x, g.p.z, e->x, e->z);
+#endif
+    if (chase && !wall && inSight && d < 2 + species[kind].radius * .6f) {
         c.held |= X;
         return c;
     }
     if (e->stun && d < 3.2f)
         c.held |= X;
     float gap = dist(to.x - g.p.x, to.z - g.p.z);
-    if (gap < .3f || (chase && !wall && d < 1.6f))
+    if (gap < .3f || (chase && !wall && inSight && d < 1.6f))
         return c;
     Point from = {g.p.x, g.p.z}, next = to;
     if (!walkableLine(g.p.area, from, to, .32f))

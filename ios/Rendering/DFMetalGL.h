@@ -10,14 +10,22 @@ enum DFMetalSurface {
     K_WORLD, K_WORLD_SNOW, K_LEAVES, K_SOIL, K_MEADOW, K_SOIL_SNOW, K_MEADOW_SNOW, K_FACES, K_QUAD
 };
 unsigned dfMetalProgram(enum DFMetalSurface surface);
-void dfMetalDiscardDepth(void);
+typedef struct {
+    float x, y, z, yaw, pitch, lens, shift, wide;
+    float clipScale, clipOffset;
+    float seconds, day, minute, cloud, rain, wind;
+    int quality, exterior;
+} DFEnvironment;
+void dfMetalBeginWorld(const DFEnvironment *environment);
+void dfMetalFinishWorld(void);
 // Allocates the Metal device, command queue, shader library and the 640x480
 // default surface. Returns 1 on success; on failure dfGLLastError() explains.
 int dfGLInit(void);
 void dfGLShutdown(void);
-int dfGLBeginFrame(int width, int height);
+int dfGLBeginFrame(int width, int height, void *metalLayer);
 typedef struct {
     unsigned draws, triangles, uploadBytes, residentDraws, passes;
+    unsigned shadowDraws, shadowTriangles, shadowSize;
     double gpuMs;
     int presented;
 } DFMetalMetrics;
@@ -28,9 +36,8 @@ const char *dfGLRendererName(void);
 // The actual MTLDevice owned by the backend. The CAMetalLayer must use this
 // same object before any drawable is acquired; call after dfGLInit succeeds.
 void *dfGLDevice(void);
-// Matches the presentation surface to the logical render surface. Width and
-// height are drawable pixels. Not needed for offscreen host tests.
-int dfGLPresent(void *metalLayer, int drawableWidth, int drawableHeight);
+// Present the drawable acquired during the compositing pass.
+int dfGLPresent(void);
 #ifdef __cplusplus
 }
 #endif

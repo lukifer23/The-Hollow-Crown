@@ -10,3 +10,18 @@ Actual game output only. Host captures are not phone captures.
 
 Raw first-generation captures stay in ignored `build/ios-captures/`. Full-resolution
 device screenshot: 2034 × 1398 pixels (landscape). No personal player data is shown.
+
+## Release on the iPhone Duo simulator
+
+The following images come from full-screen XCTest attachments on iOS 27.3
+running at 2034 × 1398. The gallery scales them to 1356 × 932. The scripted
+journeys use disposable save slots. The UI is the actual Metal and UIKit output.
+
+| Starting a journey | Playing |
+|---|---|
+| [![Scout on title](sim-scout-title.jpg)](sim-scout-title.jpg) | [![Brindlewick](sim-brindlewick.jpg)](sim-brindlewick.jpg) |
+| [![New traveler](sim-new-traveler.jpg)](sim-new-traveler.jpg) | [![Hillside cottage](sim-hillside-cottage.jpg)](sim-hillside-cottage.jpg) |
+| [![Waypoints](sim-waypoints.jpg)](sim-waypoints.jpg) | [![Equipment](sim-ash-bow.jpg)](sim-ash-bow.jpg) |
+| [![Notices after a drag](sim-notices-after-drag.jpg)](sim-notices-after-drag.jpg) | [![Work](sim-work.jpg)](sim-work.jpg) |
+
+[Pause and navigation](sim-pause-menu.jpg) also shows the touch help entry.

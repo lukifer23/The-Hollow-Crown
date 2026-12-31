@@ -212,7 +212,7 @@ static UIColor *mint(void) {
         dfTouchCancel();
         _expanded = NO;
     }
-    if (changed || now.saved != _layout.saved || now.target != _layout.target ||
+    if (changed || now.trims != _layout.trims || now.target != _layout.target ||
         now.armed != _layout.armed || now.home != _layout.home ||
         now.closeUp != _layout.closeUp || now.scale != _layout.scale)
         [self setNeedsLayout];
@@ -268,21 +268,13 @@ static UIColor *mint(void) {
     CGRect safe = UIEdgeInsetsInsetRect(self.bounds, self.safeAreaInsets);
     CGFloat left = CGRectGetMinX(safe), right = CGRectGetMaxX(safe);
     CGFloat top = CGRectGetMinY(safe), bottom = CGRectGetMaxY(safe);
-    CGFloat mid = CGRectGetMidX(safe), w = safe.size.width, h = safe.size.height;
+    CGFloat w = safe.size.width, h = safe.size.height;
     CGFloat unit = MIN(64, MAX(46, MIN(h/7.2, w/13.)));
     CGFloat gap = unit+6, l = left+gap*.55, r = right-gap*.55;
     CGFloat low = bottom-gap*.56, high = top+gap*.56;
 #define BUTTON(bit,txt,icon,px,py) [self add:DF_BIT_##bit label:@txt symbol:@icon x:(px) y:(py) size:unit]
 #define MAIN(txt,icon,px,py) [self add:DF_BIT_A label:(txt) symbol:@icon x:(px) y:(py) size:unit+8]
     switch (_layout.screen) {
-        case DFTitle:
-            if (_layout.saved) {
-                MAIN(_layout.saved > 0 ? @"Continue" : @"Begin","play.fill",mid+gap,low);
-                if (_layout.saved > 0) BUTTON(Y,"Travels","map.fill",mid,low);
-                [self add:DF_BIT_X label:_layout.saved > 0 ? @"Erase" : @"Restore"
-                   symbol:_layout.saved > 0 ? @"trash" : @"arrow.uturn.backward" x:mid-gap y:low size:unit];
-            }
-            break;
         case DFCreate:
         case DFDress:
             BUTTON(B,"Back","chevron.left",l,high);

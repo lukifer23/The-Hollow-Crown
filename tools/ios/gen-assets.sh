@@ -35,9 +35,14 @@ bash tools/ios/fetch-fonts.sh
 export PATH="$IOS_VENV/bin:$PATH"
 "$MAKE_BIN" -j4 ios-generated CFLAGS=-ffp-contract=off
 
-# Stage only the .bin blobs referenced by src/render/assets.S.
+# Use the original fonts and drawings with higher sampling density on iOS.
+if [[ ! -s build/type4x.bin || tools/ios/type_sheet.py -nt build/type4x.bin ||
+      tools/icons.py -nt build/type4x.bin || build/type.bin -nt build/type4x.bin ]]; then
+    "$IOS_PY" tools/ios/type_sheet.py build/type4x.bin
+fi
+# Stage the Apple resource table in DFArt.c.
 staging=$(mktemp -d "$IOS_ROOT/ios/Generated/.resources.XXXXXX")
-blobs="type fieldink atelier portraits cirrus postcards chapters gloam sky cloud valley windmere falls winter march bellbough blackroot fields bellcut reach watch chart grain bank"
+blobs="type4x fieldink atelier portraits cirrus postcards chapters gloam sky cloud valley windmere falls winter march bellbough blackroot fields bellcut reach watch chart grain bank"
 manifest="$staging/manifest.txt"
 : > "$manifest"
 for name in $blobs; do

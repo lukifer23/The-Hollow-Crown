@@ -29,9 +29,10 @@ Do not use simulator timings for the phone's GPU or thermal budget.
 See [VALIDATION.md](VALIDATION.md), [performance](PERFORMANCE.md),
 [open issues](KNOWN_ISSUES.md) and the [plan](ROADMAP.md) for the current gates.
 
-The first interactive build now has screen hit testing, scrollable lists, a
-draggable atlas, safe-area layout, a Metal library compiled at build time,
-resident geometry and a working audio queue. Continue testing uncommon screens,
-visual quality, hitching and lifecycle behavior. When the Duo returns, protect
+The [current gallery](gallery/README.md) shows full-resolution High mode,
+sharper text, shadowed landscapes, richer terrain, touch menus, draggable maps
+and the equipped traveler. All 334 host journeys and checks now pass. Next,
+measure motion and frame pacing, improve close surfaces, and test more screens
+and lifecycle transitions. When the Duo returns, protect
 its existing slots and verify audio, touch comfort, folding and sustained frame
 delivery with the same Release revision.

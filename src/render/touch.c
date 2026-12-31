@@ -231,12 +231,13 @@ void touchSettings(const Game *g) {
                            "Movement dead zone", "Steady camera", "View", "Running", "Auto turn"};
     const char *mode[] = {"Story", "Adventure", "Legend"};
     const char *running[] = {"Hold Run", "Tap Run", "Always"};
+    const char *detail[] = {"Low", "Balanced", "High", "Ultra"};
     const char *values[] = {mode[s->mode], s->guide && s->trail ? "With lights" : NULL,
-                            NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,
+                            NULL,NULL,NULL,NULL,NULL,NULL,detail[s->res],NULL,NULL,
                             s->steady ? "On" : "Off", s->firstPerson ? "First person" : "Third person",
                             running[s->running], NULL};
     int numbers[] = {0,s->guide,s->assist,s->speed,s->invert,s->volume,s->music,s->effects,
-                     (int[]){50,67,85,100}[s->res],s->stats,deadPercent(s->deadzone),
+                     0,s->stats,deadPercent(s->deadzone),
                      s->steady,s->firstPerson,s->running,s->follow};
     panel(30, 10, 580, 460);
     label(52, 23, 1, GOLD, "Settings");
@@ -247,7 +248,7 @@ void touchSettings(const Game *g) {
         rect(46, y, 535, 40, i == g->row ? SELECTED : 0x1c2d45, 255);
         drawText(57, y+8, 0, i == g->row ? GOLD : CREAM, names[i], 230);
         char val[32];
-        if (i == 8 || i == 10) snprintf(val, sizeof val, "%d%%", numbers[i]);
+        if (i == 10) snprintf(val, sizeof val, "%d%%", numbers[i]);
         else if (i == 3 || (i >= 5 && i <= 7)) snprintf(val, sizeof val, "%d", numbers[i]);
         else snprintf(val, sizeof val, "%s", values[i] ? values[i] : numbers[i] ? "On" : "Off");
         drawText(440-textWidth(val,0)/2, y+8, 0, TEAL, val, 160);

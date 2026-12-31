@@ -151,7 +151,7 @@ static void slotCard(const Game *g, int i, const char *line, int width) {
           state < 0 ? "Protected save" : "New journey");
     label(CARD_X + SLOT_TEXT, y + 25, 0, hot ? TEAL : MUTED, "%s",
           state < 0    ? "From a newer game"
-          : s->lost[i] ? "X   Bring a traveler back"
+          : s->lost[i] ? (TOUCH_UI ? "Available to restore" : "X   Bring a traveler back")
                        : "Nobody here yet");
 }
 static void question(const Game *g) {
@@ -179,6 +179,7 @@ static void question(const Game *g) {
         bool last = i == n - 1;
         touchCell(CARD_X + 14, y, w, 36, last ? TOUCH_HOLD : TOUCH_ROW, i, A);
         bool release = last && g->row == i && !s->armed;
+        touchName(last ? (erase ? "Hold to erase" : "Hold to forget forever") : words[!erase][i]);
         choice(CARD_X + 14, y, w, g->row == i,
                release ? "Let go of A first" : words[!erase][i]);
         if (last && s->hold) {
@@ -305,6 +306,17 @@ void coverPanel(const Game *g) {
             slotCard(g, i, line[i], width);
         choice(CARD_X, 322, width, g->row == TRAVELERS, "Settings");
 #if defined(__APPLE__)
+        if (TOUCH_UI && !g->card && (unsigned)g->row < TRAVELERS) {
+            int y = 367, x = CARD_X;
+            if (g->slotState[g->row] > 0) {
+                touchButton(x,y,width-208,50,"Continue",A);
+                touchButton(x+width-202,y,103,50,"Travels",Y);
+                touchButton(x+width-93,y,93,50,"Erase",X);
+            } else if (s->lost[g->row]) {
+                touchButton(x,y,width/2-3,50,"Begin",A);
+                touchButton(x+width/2+3,y,width/2-3,50,"Restore",X);
+            }
+        }
         for (int i = 0; i < TRAVELERS; i++) {
             touchRegion(CARD_X, CARD_Y + i * CARD_STEP, width, CARD_STEP, i, A, 0);
             char name[NAME_LETTERS+1] = {0}, title[80];
@@ -330,17 +342,18 @@ void coverPanel(const Game *g) {
         return;
     }
     if (g->notice || g->lowPower) {
-        rect(26, FOOT_Y, 588, 33, INK, 232);
+        int y = TOUCH_UI ? 428 : FOOT_Y;
+        rect(26, y, 588, 33, INK, 232);
         if (g->notice)
-            label(-320, FOOT_Y + 5, 0, GOLD, "%s", g->msg);
+            label(-320, y + 5, 0, GOLD, "%s", g->msg);
         else
-            label(-320, FOOT_Y + 5, 0, GOLD, "Battery %d%%    Plug in before you play", g->battery);
+            label(-320, y + 5, 0, GOLD, "Battery %d%%    Plug in before you play", g->battery);
     }
     int state = g->row < TRAVELERS ? g->slotState[g->row] : 0;
     bool lost = g->row < TRAVELERS && s->lost[g->row];
 #if defined(__APPLE__)
     if (!s->mode && appleDisplay.touch) {
-        if (state <= 0 && !lost) {
+        if (state == 0 && !lost && g->row < TRAVELERS) {
             rect(26, 371, 340, 34, INK, 170);
             label(40, 376, 0, CREAM, "Tap a traveler to begin");
         }

@@ -26,7 +26,7 @@ int dfHostProfile(const char *path, int displayHz) {
     samples = 0;
     if (!profile) return 0;
     fputs("frame,page,area,hz,dt_ms,ticks,sim_ms,draw_ms,present_ms,gpu_ms,presented,width,height,"
-          "triangles,draws,upload_bytes,resident_draws,passes,rss_kib,audio_samples\n", profile);
+          "triangles,draws,upload_bytes,resident_draws,passes,shadow_draws,shadow_triangles,shadow_size,rss_kib,audio_samples\n", profile);
     return 1;
 }
 static int residentKiB(void) {
@@ -58,8 +58,6 @@ static int context(void) { return dfNavContext(&g); }
 DFTouchLayout dfHostLayout(void) {
     layout.context = context();
     layout.row = g.row;
-    layout.saved = (unsigned)g.row < TRAVELERS ?
-        (g.slotState[g.row] > 0 ? 1 : g.shelf.lost[g.row] ? -1 : 0) : 0;
     layout.target = g.target >= 0;
     layout.trims = g.trims;
     layout.closeUp = g.closeUp;
@@ -75,7 +73,6 @@ DFTouchLayout dfHostLayout(void) {
     layout.atlasScale = appleDisplay.atlas.scale;
     layout.screen = DFMenu;
     if (!g.pen.open) switch (g.page) {
-        case TITLE: if (g.shelf.mode == SHELF_SLOTS) layout.screen = DFTitle; break;
         case CREATE: layout.screen = DFCreate; break;
         case DRESSING: layout.screen = DFDress; break;
         case PLAY: layout.screen = DFPlay; break;
@@ -207,10 +204,10 @@ void dfHostSetSurfaceSize(double pointW, double pointH, double drawableW, double
                           double safeBottom) {
     (void)scale;
     if (pointW <= 0 || pointH <= 0 || drawableW < 1 || drawableH < 1) return;
-    // Cap the number of shaded pixels on large displays, never the aspect.
-    double k = fmin(1., sqrt(3200000. / (drawableW * drawableH)));
-    surfaceW = (int)round(drawableW * k);
-    surfaceH = (int)round(drawableH * k);
+    // UI and presentation always match the screen. The scene alone
+    // scales with the selected quality and per-frame pixel budget.
+    surfaceW = (int)round(drawableW);
+    surfaceH = (int)round(drawableH);
     double w = pointW - safeLeft - safeRight, h = pointH - safeTop - safeBottom;
     if (w <= 0 || h <= 0) return;
     layout.scale = fmin(w / 640., h / 480.);
@@ -278,7 +275,7 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
     }
     double renderStart = nowMs();
     stats.sim = renderStart-start;
-    if (!dfGLBeginFrame(surfaceW ?: 640, surfaceH ?: 480)) {
+    if (!dfGLBeginFrame(surfaceW ?: 640, surfaceH ?: 480, metalLayer)) {
         snprintf(errorText, sizeof errorText, "surface: %s", dfGLLastError());
         return;
     }
@@ -290,17 +287,18 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
     double presentStart = nowMs();
     stats.render = presentStart - renderStart;
     if (metalLayer && drawableWidth > 0 && drawableHeight > 0) {
-        if (!dfGLPresent(metalLayer, drawableWidth, drawableHeight))
+        if (!dfGLPresent())
             snprintf(errorText, sizeof errorText, "present: %s", dfGLLastError());
     }
     stats.present = nowMs() - presentStart;
     if ((profile || g.opt.stats) && samples%60 == 0) stats.rss = residentKiB();
     if (profile) {
         DFMetalMetrics m = dfMetalMetrics();
-        fprintf(profile, "%d,%d,%d,%d,%.3f,%d,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%u,%u,%u,%u,%u,%d,%llu\n",
+        fprintf(profile, "%d,%d,%d,%d,%.3f,%d,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%d,%llu\n",
                 samples, g.page, g.p.area, screenHz, frameMs, n, stats.sim, stats.render,
                 stats.present, m.gpuMs, m.presented, appleDisplay.sceneWidth, appleDisplay.sceneHeight,
-                m.triangles, m.draws, m.uploadBytes, m.residentDraws, m.passes, stats.rss,
+                m.triangles, m.draws, m.uploadBytes, m.residentDraws, m.passes,
+                m.shadowDraws, m.shadowTriangles, m.shadowSize, stats.rss,
                 (unsigned long long)dfAudioSamples());
         if (samples%60 == 59) fflush(profile);
         // Bound the cache even if a profiling launch is left running overnight.

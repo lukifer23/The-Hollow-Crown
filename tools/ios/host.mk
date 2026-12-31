@@ -11,14 +11,14 @@ IOS_RENDER := $(patsubst %.c,build/ios-host/%.o,$(wildcard src/render/*.c) \
 build/ios-host/%.o: %.c tools/ios/host.mk
 	@mkdir -p $(@D)
 	$(CC) $(WARN) $(OPT) $(IOS_FLAGS) -MMD -MP -c "$<" -o "$@"
-build/ios-host/DFMetalGL.o: ios/Rendering/DFMetalGL.mm tools/ios/host.mk
+build/ios-host/DFMetalGL.o: ios/Rendering/DFMetalGL.mm ios/Rendering/DFLighting.h ios/Rendering/DFMetalGL.h tools/ios/host.mk
 	@mkdir -p $(@D)
 	$(CXX) -std=c++17 -fno-objc-arc -Isrc/render $(IOS_FLAGS) $(OPT) -MMD -MP -c $< -o $@
-build/ios-host/default.metallib: ios/Rendering/Dawnforge.metal
+build/ios-host/default.metallib: ios/Rendering/Dawnforge.metal ios/Rendering/DFLighting.h
 	@mkdir -p $(@D)
 	xcrun --sdk macosx metal -c $< -o build/ios-host/Dawnforge.air
 	xcrun --sdk macosx metallib build/ios-host/Dawnforge.air -o $@
-build/ios-host/check: $(IOS_CORE) $(IOS_RENDER) build/ios-host/ios/Tests/Touch.o | build/ios-host/default.metallib
+build/ios-host/check: $(IOS_CORE) $(IOS_RENDER) build/ios-host/ios/Tests/Touch.o build/ios-host/tests/mesh.o | build/ios-host/default.metallib
 	$(CXX) $(OPT) $^ $(IOS_LIBS) -o $@
 build/ios-host/audio: $(IOS_CORE) $(addprefix build/ios-host/,src/audio/mixer.o ios/Platform/DFArt.o ios/Tests/AudioBank.o tests/audio.o)
 	$(CC) $(OPT) $^ -o $@
