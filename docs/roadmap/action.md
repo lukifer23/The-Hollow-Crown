@@ -1,6 +1,6 @@
 # Optional combat and quiet routes
 
-The [release schedule](../ROADMAP.md) counts every gameplay release from 1.33, including lettered steps and refinements. The engineering, presentation, census and qualification passes **1.34, 1.43, 1.43a, 1.43b, 1.44b, 1.52, 1.59, 1.62, 1.63, 1.70.5, 1.74, 1.76, 1.77, 1.95, 1.107, 1.108, 1.110, 1.111, 1.112, 1.113, 1.114, 1.120, 1.121, 1.122, 1.123 and 1.124** are outside the count. Restore any that gain gameplay. The final 2.0 publication ships the verified candidate. [Check](../../tests/action.py) every rolling group of three, including across the 1.75 boundary. Only release records establish what passed.
+The [release schedule](../ROADMAP.md) counts every gameplay release from 1.33, including lettered steps and refinements. The engineering, presentation, census and qualification passes **1.34, 1.43, 1.43a, 1.43b, 1.44b, 1.52, 1.59, 1.62, 1.63, 1.70.5, 1.74, 1.76, 1.77, 1.95, 1.107, 1.108, 1.110, 1.111, 1.112, 1.113, 1.114, 1.120, 1.121, 1.122, 1.123, 1.124 and 1.125** are outside the count. Restore any that gain gameplay. The final 2.0 publication ships the verified candidate. [Check](../../tests/action.py) every rolling group of three, including across the 1.75 boundary. Only release records establish what passed.
 
 The 1.70.5 patch corrects the presentation and controls of 1.70. It adds no adventure or gameplay release to this sequence. The two patrols and sheltered approach stay in 1.71.
 

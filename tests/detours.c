@@ -28,6 +28,7 @@ static bool somewhere(const Game *g, const float *box, Point *p) {
     return false;
 }
 static int through, planned, unplanned, worst;
+
 static void tryOut(const char *name, Game *g, const float *box, int pairs) {
     int bad = 0, none = 0;
     for (int i = 0; i < pairs; i++) {
@@ -61,6 +62,28 @@ static void tryOut(const char *name, Game *g, const float *box, int pairs) {
     }
     through += bad, unplanned += none;
     printf("%-28s %4d pairs, %d through something, %d with no way\n", name, pairs, bad, none);
+}
+// Stand right up against something and ask the way. There's no first step that's
+// clear of it, and finding that out one slope at a time froze a Tekko for a
+// fifth of a second. Count the metres of hillside it tries, not the time.
+static void upAgainst(const char *name, Game *g, const float *box, int pairs) {
+    int stood = 0;
+    float most = 0;
+    for (int i = 0; i < pairs * 4000 && stood < pairs; i++) {
+        Point from = {between(box[0], box[1]), between(box[2], box[3])}, to;
+        const float foot = g->p.riding ? .47f : .3f;
+        if (!empty(g, from, foot) || !blockedAt(g, from, .485f) || !somewhere(g, box, &to))
+            continue;
+        g->p.x = from.x, g->p.z = from.z;
+        static GuidePath t;
+        t = (GuidePath){0};
+        previewTrail(g, &t, to);
+        stood++;
+        if (t.found && t.felt > most)
+            most = t.felt;
+    }
+    printf("%-28s %4d up against something, %.0f m of slope tried at most\n", name, stood, most);
+    assert(stood == pairs && most < 400);
 }
 // Follow the needle, and only the needle, to everything there is. Somebody who
 // starts in a corner behind the furniture that nobody could be in doesn't count.
@@ -136,6 +159,7 @@ void detourChecks(void) {
         resume(&g, p);
         tryOut(k ? "The yard, on Rowan" : "The yard, all built", &g, yard, 1500);
         tryOut(k ? "The valley, on Rowan" : "The valley", &g, valley, 1500);
+        upAgainst(k ? "The yard, on Rowan" : "The yard", &g, yard, 200);
     }
     for (int k = 0; k < 3; k++) {
         Save p = full;

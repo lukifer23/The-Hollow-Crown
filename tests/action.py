@@ -71,7 +71,7 @@ def main():
     assert exempt == [r for r in releases if r in exempt]
     # Retain earlier exclusions and require deliberate review of any new one.
     assert exempt == ("1.34 1.43 1.43a 1.43b 1.44b 1.52 1.59 1.62 1.63 1.70.5 1.74 1.76 1.77 "
-                      "1.95 1.107 1.108 1.110 1.111 1.112 1.113 1.114 1.120 1.121 1.122 1.123 1.124").split()
+                      "1.95 1.107 1.108 1.110 1.111 1.112 1.113 1.114 1.120 1.121 1.122 1.123 1.124 1.125").split()
     content = [r for r in releases if r not in exempt]
     encounters = set()
     for row in page.splitlines():

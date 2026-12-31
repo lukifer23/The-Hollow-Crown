@@ -20,6 +20,8 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.125 · Release Candidate Three.** The picture doesn’t stop any more when you ask the way from right beside something. [Release notes](docs/archive/releases/1.125.md)
+
 **1.124 · Release Candidate Two.** Which fights you can’t skip, and what happens if you go back to the version before. [Release notes](docs/archive/releases/1.124.md)
 
 **1.123 · Release Candidate One.** A booklet to print, and it builds from a fresh copy. [Booklet](docs/manual/hollow-crown.pdf) · [Release notes](docs/archive/releases/1.123.md)
