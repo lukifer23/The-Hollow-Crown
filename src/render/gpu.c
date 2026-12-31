@@ -95,11 +95,6 @@ static int depthBits;
 // tile's depth out to memory at the end, and reads the old screen back in at
 // the start. Nobody looks at either.
 static void (*forget)(GLenum target, GLsizei count, const GLenum *what);
-#ifndef TEKKO
-// An offscreen NVIDIA replay has no flip to wait for. The driver retains
-// submission records for explicit flushes and depth discards even after
-// glFinish. Use the replay's existing 30-frame fences for both instead.
-static bool deferred;
 // On a desktop, do either of these the long way round to compare against
 static bool longWay(const char *what) {
 #ifdef TEKKO
@@ -110,6 +105,11 @@ static bool longWay(const char *what) {
     return way && !strcmp(way, what);
 #endif
 }
+#ifndef TEKKO
+// An offscreen NVIDIA replay has no flip to wait for. The driver retains
+// submission records for explicit flushes and depth discards even after
+// glFinish. Use the replay's existing 30-frame fences for both instead.
+static bool deferred;
 bool groupOffscreenFrames(void) {
     const char *vendor = (const char *)GetString(GL_VENDOR);
     deferred = vendor && strstr(vendor, "NVIDIA");

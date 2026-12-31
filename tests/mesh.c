@@ -133,6 +133,33 @@ static void walls(void) {
     assert(inFrustum(&f, &opposite));
 }
 
+// The cloth down the middle of Iris's wagon hides what's behind it from
+// both sides. Not over the roof, past the wheels or under the boards.
+static void wagon(void) {
+    float y = ground(WAGON_X, WAGON_Z);
+    for (int side = -1; side <= 1; side += 2) {
+        V from = {WAGON_X, y + 1.9f, WAGON_Z - side * 5};
+        Frustum f = landscapeLens(side > 0 ? 0 : PI, 0, 1, from), open = f;
+        open.walls = 0;
+        Bounds b = {{WAGON_X - 1, y + 1.4f, WAGON_Z + side * 3 - .5f}, {WAGON_X + 1, y + 2.6f, WAGON_Z + side * 3 + .5f}};
+        assert(inFrustum(&open, &b) && !inFrustum(&f, &b));
+        for (int k = 0; k < 4; k++) {
+            Bounds out = b;
+            if (k == 0)
+                out.hi.y = y + 5;
+            else if (k == 1)
+                out.lo.y = y - 1.2f;
+            else if (k == 2)
+                out.lo.x = WAGON_X - 4;
+            else
+                out.hi.x = WAGON_X + 4;
+            assert(inFrustum(&f, &out));
+        }
+        Bounds near = {{WAGON_X - 1, y + 1.4f, WAGON_Z - side * 2 - .5f}, {WAGON_X + 1, y + 2.6f, WAGON_Z - side * 2 + .5f}};
+        assert(inFrustum(&f, &near));
+    }
+}
+
 // A rejected box cannot peek over either mesh. Walk the corners and
 // middle of each top edge at grid crossings independently of the test.
 static bool blocked(V e, V p) {
@@ -194,6 +221,7 @@ void meshChecks(void) {
     world();
     cameras();
     walls();
+    wagon();
     ridges();
     static Vertex data[SHEET_VERTICES];
     Seams above[HORIZON_SIDE] = {0}, left = {0};

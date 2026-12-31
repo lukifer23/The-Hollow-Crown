@@ -10,8 +10,9 @@ release_checks := emulate check-pictures check-flashes package check-faces check
                   check-arm-capacity check-battered check-nosy check-arm-audio check-sanitized \
                   check-mash check-fullwidth check-core check-geometry check-map
 .PHONY: check-release check-reading check-pictures check-core check-native check-sanitized
-# Optional inspection of the other handheld graphics settings. The
-# mandatory run below always uses the factory setting on every journey.
+# Optional inspection of the other handheld graphics settings. The mandatory
+# run below always uses 480, where small things are hardest to see. Since 1.107
+# the game starts at 640. check-fullwidth covers what that does differently.
 .PHONY: check-presets
 check-presets: desktop trace build/bellview
 	python3 tests/bellview.py --presets

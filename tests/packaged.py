@@ -84,7 +84,7 @@ echo "disk 1000000 20 $free 1% $2"
 test "$1" = --bench
 test ! -e "$2"
 test "$3" = --tekko
-test "$4 $5" = "--width 480"
+test "$4 $5" = "--width 640"
 test "$7" = --trace && test -s "$8"
 test "$9" = --frames && test "$((2 * ${10}))" = "$(wc -l < "$8")"
 test "${11}" = --card-test && test "$#" = 11
